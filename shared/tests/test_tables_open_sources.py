@@ -44,6 +44,17 @@ class OpenSources(unittest.TestCase):
         self.assertEqual(self.ask(fetch.FetchError("o site respondeu 403"), KEY), ({}, {}, 1))
         self.assertEqual(list(self.ask(fetch.FetchError("o site respondeu 404"), KEY)[0]), ["Loja"])
 
+    def test_the_documentation_still_has_the_fields(self):
+        """A API que não aceita robô é conferida pela documentação dela."""
+        def page(*names):
+            answer = {"get": {"responses": {"200": {"content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Bank"}}}}}}}}
+            spec = {"paths": {"/banks/v1": answer, "/banks/v2": {}}, "components": {"schemas": {"Bank": {"properties": {n: {} for n in names}}}}}
+            return f'<script id="__NEXT_DATA__" type="application/json">{json.dumps({"props": {"pageProps": {"spec": spec}}})}</script>'.encode()
+        source = ("Bancos", "o GerencIA", "https://exemplo.com/docs", "", O.documented({"/banks/": ("name", "code")}))
+        self.assertEqual(self.ask(page("name", "code", "ispb"), source), ({}, {}, 1))
+        for gone, said in ((page("name"), "nenhuma resposta de /banks/"), (b"<html>", "TypeError")):
+            self.assertIn(said, self.ask(gone, source)[0]["Bancos"][2])
+
     def test_the_version_comes_from_the_table(self):
         changed, _, _ = self.ask(b"{}", ("Livros", "o OdisseIA", "fipe", "/isbn/{livros}/978", O.fields("title")))
         self.assertEqual(changed["Livros"][1], "https://fipe.exemplo.com/isbn/v2/978")

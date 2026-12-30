@@ -227,7 +227,7 @@ def run_holidays(folder, today, save, download=fetch.download):
     except holidays.WrongList as e:
         say(f"Feriados: não conferi. {e}")
         return [{"mark": f"holidays {today[:7]} {watch.fingerprint(str(e))[:16]}", "title": "Feriados: não entendi a lista da BrasilAPI",
-                 "body": f"**Onde:** {holidays.API.format(today[:4])}\n\nContinuam valendo as datas de antes.\n\n{quote(str(e))}\n\n**O que fazer:** abra o endereço. Se a lista mudou de forma, o "
+                 "body": f"**Onde:** {holidays.LIST}\n\nContinuam valendo as datas de antes.\n\n{quote(str(e))}\n\n**O que fazer:** abra o endereço. Se a lista mudou de forma, o "
                          "`robot/holidays.py` precisa aprender a nova."}], [], ""
     except fetch.FetchError as e:
         say(f"Feriados: não conferi. {e}")
@@ -237,7 +237,7 @@ def run_holidays(folder, today, save, download=fetch.download):
         return [], [], ""
     difference = "\n".join(lines)
     return [{"mark": f"holidays {watch.fingerprint(difference)[:16]}", "title": "Feriados: a BrasilAPI tem uma data diferente",
-             "body": f"**Onde:** {holidays.API.format(today[:4])}\n\n{quote(difference)}\n\n**O que fazer:** se é uma lei nova, ponha a data em `tables/holidays.json`, com o ano em `desde`, e o "
+             "body": f"**Onde:** {holidays.LIST}\n\n{quote(difference)}\n\n**O que fazer:** se é uma lei nova, ponha a data em `tables/holidays.json`, com o ano em `desde`, e o "
                      "dia de hoje em `updated`. Se o erro é da BrasilAPI, feche esta issue."}], [], ""
 
 
@@ -636,7 +636,7 @@ def sources(folder):
         **pages,
         PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)),
         AIRPORTS: (airports.SOURCE, ("airports",)),
-        HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",)),
+        HOLIDAYS: (holidays.LIST, ("holidays",)),
         ANDROID: (android_levels.VERSIONS, ()),
         TREASURY: (treasury.SITE, ("service-addresses",)),
         receipt_portals.NAME: (receipt_portals.SOURCE, ("receipt-portals",)),

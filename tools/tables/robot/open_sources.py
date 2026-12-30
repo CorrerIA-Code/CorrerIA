@@ -35,6 +35,21 @@ def phrases(*texts):
     return check
 
 
+def documented(wanted):
+    """A documentação (OpenAPI, dentro da página) ainda tem, no começo de cada endereço, uma resposta com esses campos."""
+    def check(data):
+        spec = json.loads(re.search(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', data.decode("utf-8", "replace"), re.DOTALL)[1])["props"]["pageProps"]["spec"]
+        for start, names in wanted.items():
+            found = []
+            for path, what in spec["paths"].items():
+                schema = (((what.get("get") or {}).get("responses") or {}).get("200") or {}).get("content", {}).get("application/json", {}).get("schema", {}) if path.startswith(start) else {}
+                schema = schema.get("items", schema)
+                found.append(set(spec["components"]["schemas"].get(schema.get("$ref", "").rpartition("/")[2], schema).get("properties", {})))
+            if not any(set(names) <= f for f in found):
+                raise LookupError(f"nenhuma resposta de {start} tem mais: {', '.join(names)}")
+    return check
+
+
 def fuel_files(data):
     """A página da ANP aponta os arquivos das quatro últimas semanas."""
     page = data.decode("utf-8", "replace")
@@ -64,14 +79,13 @@ OPEN = (
     ("Jogos grátis da Epic", "o OdisseIA (`game_prices.py`)", "epic_free_games", "?locale=pt-BR&country=BR&allowCountries=BR",
      fields("data.Catalog.searchStore.elements.0.title", "data.Catalog.searchStore.elements.0.promotions")),
     ("Jogos grátis da GamerPower", "o OdisseIA (`gamerpower.py`)", "gamerpower", "/giveaways?platform=steam", fields("0.id", "0.title", "0.platforms", "0.end_date", "0.open_giveaway_url")),
-    ("Steam", "o OdisseIA (`game_stores.py`)", "steam", "/ISteamUser/ResolveVanityURL/{steam_vanity}/", None),
     ("Combustíveis da ANP", "o EconomIA (`anp.py`)", "anp_prices", "", fuel_files),
     ("Tabela FIPE", "o InventarIA (`fipe.py`)", "fipe", "/001004-9", fields("0.valor", "0.anoModelo", "0.modelo", "0.mesReferencia")),
     ("Tabela FIPE, a segunda fonte", "o InventarIA (`fipe.py`)", "fipe_spare", "/cars/001004-9/years", fields("0.code", "0.name")),
     ("CEP do ViaCEP", "o EconomIA (`postal_code.py`)", "viacep", "/01001000/json/", fields("localidade", "uf", "logradouro")),
-    ("CEP da BrasilAPI", "o EconomIA (`postal_code.py`)", "brasilapi", "/cep/{brasilapi_postal_code}/01001000", fields("city", "state", "street", "neighborhood")),
-    ("Livros da BrasilAPI", "o OdisseIA (`book_search.py`)", "brasilapi", "/isbn/{brasilapi_books}/9788545702870", fields("title", "authors")),
-    ("Bancos da BrasilAPI", "o GerencIA (`brasilapi.py`)", "brasilapi", "/banks/{brasilapi_banks}", fields("0.ispb", "0.name", "0.code")),
+    # o robots.txt da BrasilAPI não deixa um robô perguntar à API, e a documentação dela diz os campos de cada resposta
+    ("CEP, livros e bancos da BrasilAPI", "o EconomIA (`postal_code.py`), o OdisseIA (`book_search.py`) e o GerencIA (`brasilapi.py`)", "https://brasilapi.com.br/docs", "",
+     documented({"/cep/": ("city", "state", "street", "neighborhood", "location"), "/isbn/": ("title", "authors"), "/banks/": ("ispb", "name", "code")})),
     ("Índices do Banco Central", "o GerencIA (`central_bank.py`)", "bcb_series", "/bcdata.sgs.432/dados/ultimos/1?formato=json", fields("0.data", "0.valor")),
     ("Câmbio do Banco Central", "o GerencIA (`exchange_rates.py`)", "bcb_ptax", "/Moedas?$top=1&$format=json", fields("value.0.simbolo")),
     ("Foto do dia da NASA", "o CorrerIA (`nasa_photo.py`)", "nasa_photo", "?page=1&per_page=1", fields("0.date", "0.title")),

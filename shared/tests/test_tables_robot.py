@@ -710,11 +710,16 @@ class TestHolidays(unittest.TestCase):
             self.table = json.load(f)
 
     def answer(self, extra=(), missing=()):
-        def download(url):
-            year = int(url[-4:])
-            days = {**holidays.calculated(self.table["data"], year), **{f"{year}-{d}": n for d, n in extra}}
-            return json.dumps([{"date": d, "name": n, "type": "national"} for d, n in days.items() if d[5:] not in missing]).encode()
-        return download
+        """O arquivo do projeto da BrasilAPI, com as nossas datas."""
+        moving, after, moves = sorted(self.table["data"]["da_pascoa"], key=lambda x: (x["dias"] != 0, x["dias"])), 0, []
+        for x in moving:
+            step, after = x["dias"] - after, x["dias"]
+            moves.append((f"movingDate.setDate(movingDate.getDate() {'-' if step < 0 else '+'} {abs(step)});\n" if step else "") + f"holidays.push({{ name: '{x['nome']}' }});")
+        fixed = [x for x in self.table["data"]["fixos"] if x["dia"] not in missing] + [{"dia": d, "nome": n} for d, n in extra]
+        row = lambda x: f"['{x['dia']}', '{x['nome']}'],"  # noqa: E731
+        page = "const easterDate = 1;\n" + "\n".join(moves) + "\nexport function getNationalHolidays(year) {\n" + "\n".join(row(x) for x in fixed if not x.get("desde"))
+        page += "".join(f"\nif (year >= {x['desde']}) {{ fixedHolidays.splice(1, 0, [\n '{x['dia']}',\n '{x['nome']}',\n]); }}" for x in fixed if x.get("desde")) + "\nreturn fixedHolidays.map();"
+        return lambda url: page.encode()
 
     def run_it(self, download):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
@@ -735,7 +740,8 @@ class TestHolidays(unittest.TestCase):
         def offline(url):
             raise fetch.FetchError("sem resposta (TimeoutError)")
         self.assertEqual(self.run_it(offline), ([], ["Feriados: sem resposta (TimeoutError)"]))
-        for download, said in ((lambda url: b"[]", "só tem 0"), (lambda url: b"{", "noutro formato"), (lambda url: b'[{"date": 1}]', "noutro formato")):
+        empty = b"const easterDate\nfunction getNationalHolidays\nreturn fixedHolidays"
+        for download, said in ((lambda url: empty, "só tem 0"), (lambda url: b"{", "noutro formato")):
             with self.subTest(said):
                 found, failed = self.run_it(download)
                 self.assertEqual((found[0]["title"], failed), ("Feriados: não entendi a lista da BrasilAPI", []))

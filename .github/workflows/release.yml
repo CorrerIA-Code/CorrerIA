@@ -108,7 +108,8 @@ jobs:
           echo "$APPS" | jq -r '.[] | "\(.image) \(.version)"' | while read -r image version; do
             docker buildx imagetools create -t "$image:$version" "$image:$version-amd64" "$image:$version-aarch64"
           done
-          python3 tools/ci_plan.py --missing | tee missing.txt
+          python3 tools/ci_plan.py --missing > missing.txt # sem o cano: com ele, a pergunta que falhou passava por imagem fechada
+          cat missing.txt
           if ! grep -q '^apps=\[\]$' missing.txt; then
             echo "::error title=A versão não saiu::Uma imagem não baixa sem senha. O pacote é público? (a página dele no GitHub: Package settings, Change visibility)"; exit 1
           fi

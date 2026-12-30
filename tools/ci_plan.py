@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -91,8 +92,8 @@ def version(app):
     return re.search(r'^version:\s*"?([\d.]+)', text, re.M).group(1), re.search(r"^image:\s*(\S+)", text, re.M).group(1)
 
 
-def in_registry(image, tag):
-    """A mesma pergunta que o Home Assistant faz, sem senha."""
+def in_registry(image, tag, pauses=(5, 15, 30)):
+    """A mesma pergunta que o Home Assistant faz, sem senha. O registro às vezes não responde: pergunta de novo antes de desistir."""
     name = image.removeprefix("ghcr.io/")
     try:
         with urllib.request.urlopen(f"https://ghcr.io/token?scope=repository:{name}:pull", timeout=20) as r:
@@ -103,7 +104,13 @@ def in_registry(image, tag):
     except urllib.error.HTTPError as e:
         if e.code in (401, 403, 404):
             return False
-        raise
+        if not pauses or e.code < 500 and e.code != 429:
+            raise
+    except (urllib.error.URLError, TimeoutError):
+        if not pauses:
+            raise
+    time.sleep(pauses[0])
+    return in_registry(image, tag, pauses[1:])
 
 
 def images(latest=False):

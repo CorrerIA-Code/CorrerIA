@@ -1,8 +1,10 @@
 """O que o GitHub testa (tools/ci_plan.py): cada app com os visuais dele também no Firefox e no WebKit, e só arquivos que existem."""
+import io
 import os
 import sys
 import unittest
 import unittest.mock as mock
+import urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -35,6 +37,36 @@ class Browsers(unittest.TestCase):
 
     def test_sem_nada_mudado_sem_trabalho(self):
         self.assertEqual({k: v for k, v in ci_plan.tests([]).items() if v}, {})
+
+
+class Registry(unittest.TestCase):
+    """O registro que não responde não é uma imagem fechada."""
+
+    def ask(self, *answers):
+        turn, waited = iter(answers), []
+
+        def urlopen(request, timeout):
+            if isinstance(request, str):
+                return io.BytesIO(b'{"token": "de-mentira"}')
+            answer = next(turn)
+            if isinstance(answer, Exception):
+                raise answer
+            return io.BytesIO(b"{}")
+        with mock.patch.object(ci_plan.urllib.request, "urlopen", urlopen), mock.patch.object(ci_plan.time, "sleep", waited.append):
+            return ci_plan.in_registry("ghcr.io/correria-code/correria", "1.0.0"), waited
+
+    def refusal(self, code):
+        return urllib.error.HTTPError("https://ghcr.io", code, "", {}, None)
+
+    def test_it_asks_again(self):
+        self.assertEqual(self.ask(b""), (True, []))
+        self.assertEqual(self.ask(urllib.error.URLError("timed out"), self.refusal(503), TimeoutError(), b""), (True, [5, 15, 30]))
+        self.assertEqual(self.ask(urllib.error.URLError("timed out"), self.refusal(404)), (False, [5]), "a imagem que não existe")
+
+    def test_it_gives_up(self):
+        for error, times in ((urllib.error.URLError("timed out"), 4), (self.refusal(500), 4), (self.refusal(400), 1)):
+            with self.subTest(str(error)), self.assertRaises(urllib.error.URLError):
+                self.ask(*[error] * times)
 
 
 class Extras(unittest.TestCase):

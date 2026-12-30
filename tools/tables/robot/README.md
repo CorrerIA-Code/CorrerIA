@@ -27,7 +27,7 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `store-codes.json` | na quarta, os códigos dos programas das lojas de jogos, dos projetos abertos (legendary, heroic-gogdl, nile, Lutris, psn-api, psnawp e outros): entra o que dois projetos dizem igual |
 | `browser.json` | na quarta, a versão estável do Chrome, da lista oficial do Google |
 | `starting-rates.json` | na quarta, o CDI, a Selic, o IPCA e a TR de partida, do Banco Central |
-| `holidays.json` | na quarta, compara com a BrasilAPI os feriados deste ano e dos dois que vêm, e abre uma issue quando uma data não bate |
+| `holidays.json` | na quarta, compara os feriados deste ano e dos dois que vêm com os da BrasilAPI, lidos no projeto aberto dela (o `robots.txt` proíbe a API), e abre uma issue quando uma data não bate |
 | `receipt-portals.json` | na quarta, onde cada estado mostra a nota do consumidor pela chave, da lista do ENCAT: o endereço que mudou entra sozinho, se é do governo do próprio estado; vigia também a lista do QR Code, que diz antes quem vai mudar |
 | `openrouter-limits.json` | na quarta, os limites grátis do OpenRouter, da página dele, e se o modelo automático continua na lista |
 | `google-photos.json` | na quarta, compara os dois códigos com que o CorrerIA lê um álbum do Google Fotos com os do projeto aberto de onde vieram, e confere se ele ainda lê do mesmo jeito. O que mudou vira uma issue: o Google não documenta nada disso |
