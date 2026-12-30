@@ -13,6 +13,7 @@ import { Ligacao } from "./lib/connection.js";
 import { Pessoas } from "./lib/people.js";
 import { Ponte } from "./lib/bridge.js";
 import { Portao } from "./lib/gate.js";
+import { createTables, keepFresh } from "./lib/tables.js";
 
 const log = (...t) => console.log(new Date().toLocaleString("sv-SE"), ...t);
 
@@ -81,7 +82,8 @@ export function abrir(env = process.env) {
     const l = ponte.base === "site" ? [] : await doHA();
     return l && [...l, ...pessoas.d.daqui.map((p) => ({ ...p, daqui: true }))].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   };
-  const avisos = (acervo.avisos = new Avisos(dados, { pessoas, admins: async () => ((await logins()) || []).filter((u) => u.admin).map((u) => u.id), mudou: () => acervo.mudouGente(), emitir: (...x) => acervo.emitir(...x), log }));
+  const tables = createTables(dados, log);
+  const avisos = (acervo.avisos = new Avisos(dados, { pessoas, isPushService: tables.isPushService, admins: async () => ((await logins()) || []).filter((u) => u.admin).map((u) => u.id), mudou: () => acervo.mudouGente(), emitir: (...x) => acervo.emitir(...x), log }));
   acervo.aparelho = new Aparelhos(dados, { pessoas, casa: acervo });
   avisos.idDe = (sessao) => acervo.aparelho.idDe(sessao);
   const perfis = String(env.SITE_PERFIL || "").split(",").map((x) => x.trim());
@@ -101,7 +103,7 @@ export function abrir(env = process.env) {
     }
     for (const l of portao.ligadas) l.socket.destroy();
   };
-  return { portao, ponte, pessoas, avisos, apps, logins, pronto, fechar };
+  return { portao, ponte, pessoas, avisos, tables, apps, logins, pronto, fechar };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -115,5 +117,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     log("O site não abriu:", e.message);
     process.exit(1);
   });
+  keepFresh(s.tables);
   for (const sinal of ["SIGTERM", "SIGINT"]) process.on(sinal, () => (s.fechar(), process.exit(0)));
 }

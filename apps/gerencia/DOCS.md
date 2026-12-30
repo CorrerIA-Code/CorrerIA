@@ -457,17 +457,21 @@ O GerencIA lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem
 
 **Pelo Home Assistant**:
 
-1. Adicione lá a integração **IMAP** com o seu e-mail. No Gmail, ligue a verificação em duas etapas, crie uma **senha de app** na Conta Google e use o servidor `imap.gmail.com`, porta `993`, o seu e-mail e a senha de app (16 letras, sem espaços). A busca padrão, os não lidos, serve.
+1. Adicione lá a integração **IMAP** com o seu e-mail. No Gmail, ligue a verificação em duas etapas, crie uma **senha de app** na Conta Google e escreva o seu e-mail e a senha de app, sem espaços. O servidor e a porta aparecem no cartão **Faturas por e-mail** do GerencIA. Na busca, deixe o que já vem: só os e-mails não lidos.
 2. Em **Mais › Configurações › Integrações › Faturas por e-mail**, ligue **Ler as faturas do e-mail**.
 3. Em **De quem**, ponha os remetentes: o endereço (`fatura@bancoazul.com.br`) ou só o fim dele. Sem nenhum, valem os e-mails com PDF e uma palavra como fatura, boleto, recibo, cobrança, nota fiscal, assinatura ou mensalidade.
 
 **Sem o Home Assistant**, o GerencIA abre a caixa de entrada sozinho:
 
-1. Crie uma senha de app na sua conta de e-mail. No Gmail, em [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
-2. No mesmo cartão, escreva o e-mail e a senha de app e toque em **Salvar e testar**. Se o GerencIA não conhece o seu provedor, ele pede o servidor IMAP.
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/conta-de-email.webp" width="260" alt="A conta de e-mail, com a senha que o provedor aceita"></p>
+
+1. No mesmo cartão, escreva o seu e-mail. O cartão diz qual senha o seu provedor aceita e tem o link **Criar a senha de app**. No Gmail, ligue antes a verificação em duas etapas.
+2. Cole a senha e toque em **Salvar e testar**. Se o GerencIA não conhece o seu provedor, ele pede o servidor IMAP.
+3. Para usar outro servidor, toque em **Servidor** e escreva o nome dele. O servidor que você escrever é o usado. Com o campo vazio, volta o do provedor.
 
 - Ele confere a cada 5 minutos, em até 5 contas, e só lê: nada é apagado, movido ou marcado como lido. A senha fica só no GerencIA e não vai no Exportar nem nos backups.
-- O Outlook e o Hotmail não aceitam senha de app: encaminhe as faturas para outro e-mail.
+- Alguns provedores, como o Outlook e o Hotmail, não deixam o GerencIA entrar com senha. O cartão avisa quando você escreve o e-mail: encaminhe as faturas para um e-mail de outro provedor.
+- O servidor de cada provedor e a senha que ele aceita vêm da tabela **Servidores de e-mail**, em **Mais › Configurações › Dados › Tabelas**. Se um provedor muda, a conta já ligada passa para o servidor novo sozinha.
 
 A fatura lida aparece nos **Avisos** do Agora. **Adicionar** grava o que está marcado, e o que ficou desmarcado continua em **Para conferir**. **Ignorar** encerra. Se o PDF tem senha, toque e digite: ela abre também as outras que esperavam. Se a leitura deu erro, tocar lê de novo.
 

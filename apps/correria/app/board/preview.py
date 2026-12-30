@@ -15,6 +15,7 @@ from board import energy
 from board import feeds
 from board import nasa
 from board import now
+from board import photos
 from board import screen
 
 
@@ -118,7 +119,7 @@ def quadro_previa(lista, pessoa):
     if pronta and (not isinstance(pronta, str) or (pronta not in dict(catalog.PRONTAS) and pronta not in catalog.MODELO)):
         raise ValueError("Esse quadro pronto não existe.")
     if pronta == "fotos":  # Uma das cópias, sem perguntar nada ao Google; sem nenhuma, a paisagem desenhada
-        ids = screen.ALBUM_FOTOS.ids()
+        ids = photos.ids(lista.get("origem") == photos.FROM_FOLDER)
         ex = {} if ids else {"exemplo": True}
         return {"pagina": {"id": "fotos", "titulo": "Fotos", "fotos": {"n": len(ids), "uma": secrets.choice(ids) if ids else ""}, **ex}, **ex}
     if pronta == "nasa":  # A de hoje, sem perguntar nada à NASA; sem ela, a paisagem desenhada

@@ -12,10 +12,11 @@ import { Recusa } from "./people.js";
 export const EVENTO = "mobile_app_notification_action";
 const DIA = 24 * 60 * 60; // em segundos: um aviso que não chega em um dia não serve mais
 const GUARDA = 90 * DIA * 1000; // como uma sessão
-/** Os serviços de avisos dos navegadores: para outro endereço, o site não manda nada. */
-const SERVICOS = /^(?:fcm\.googleapis\.com|(?:[\w-]+\.)*push\.services\.mozilla\.com|(?:[\w-]+\.)*notify\.windows\.com|(?:[\w-]+\.)*push\.apple\.com)$/;
+const MAX_UNKNOWN = 20; // os serviços desconhecidos que entram no registro, um por vez que o site liga
 const COMANDO = /^(?:command_|request_location_update$|delete_alert$|update_|TTS$)/; // ordens ao aplicativo do Home Assistant: um navegador não faz
 const NAO_FOI = "O aparelho não recebeu o aviso.";
+const NAO_RECEBE = "Este navegador não recebe os avisos do site. Use o Chrome, o Edge, o Firefox ou o Safari.";
+const DESCONHECIDO = "O site não manda avisos para este navegador. Use o Chrome, o Edge, o Firefox ou o Safari. Quem administra vê o endereço do serviço no registro do site.";
 
 const erro = (codigo, frase) => Object.assign(new Error(frase), { codigo });
 const b64 = (b) => Buffer.from(b).toString("base64url");
@@ -81,10 +82,11 @@ export function doSino({ notification_id, title, message }) {
 }
 
 export class Avisos {
-  /** pessoas: Pessoas (de quem é cada sessão). admins(): os logins de quem administra. mudou(): um aparelho entrou ou saiu. emitir(tipo, dados,
-   *  login): o evento aos apps. */
-  constructor(pasta, { pessoas, admins = async () => [], mudou = () => {}, emitir = () => {}, servicos = SERVICOS, http = false, agora = () => Date.now(), log = console.log }) {
-    Object.assign(this, { pessoas, admins, mudou, emitir, servicosDeAviso: servicos, http, agora, log });
+  /** pessoas: Pessoas (de quem é cada sessão). isPushService(host): o servidor é de um navegador conhecido (tables.js); para outro, o site não manda nada. admins(): os
+   *  logins de quem administra. mudou(): um aparelho entrou ou saiu. emitir(tipo, dados, login): o evento aos apps. */
+  constructor(pasta, { pessoas, isPushService, admins = async () => [], mudou = () => {}, emitir = () => {}, http = false, agora = () => Date.now(), log = console.log }) {
+    Object.assign(this, { pessoas, isPushService, admins, mudou, emitir, http, agora, log });
+    this.unknownServices = new Set();
     this.arq = path.join(pasta, "avisos.json");
     this.d = ler(this.arq, null) || { chaves: novasChaves(), aparelhos: [] };
     this.deNovo = 3000; // o quanto esperar para mandar de novo a um registro que acabou de nascer
@@ -144,9 +146,19 @@ export class Avisos {
         return false;
       }
     };
-    const certa = u && r.endereco.length < 2000 && (u.protocol === "https:" || this.http) && this.servicosDeAviso.test(u.hostname) && Buffer.from(r.auth, "base64url").length === 16 && chaveCerta();
-    if (!certa) throw new Recusa("Este navegador não recebe os avisos do site. Use o Chrome, o Edge ou o Firefox.");
+    if (!u || r.endereco.length >= 2000 || !(this.http || (u.protocol === "https:" && !u.port && !u.username)) || Buffer.from(r.auth, "base64url").length !== 16 || !chaveCerta()) throw new Recusa(NAO_RECEBE);
+    if (!this.isPushService(u.hostname)) {
+      this._logUnknown(u.hostname);
+      throw new Recusa(DESCONHECIDO);
+    }
     return r;
+  }
+
+  /** Só o nome do servidor: o resto do endereço é o segredo do aparelho. */
+  _logUnknown(host) {
+    if (this.unknownServices.has(host) || this.unknownServices.size >= MAX_UNKNOWN) return;
+    this.unknownServices.add(host);
+    this.log(`Avisos: um navegador recebe por ${host.slice(0, 100)}, que não está na tabela dos serviços de avisos.`);
   }
 
   /** O aparelho da pessoa passa a receber. deNovo: o site abriu num navegador que já recebia; só vale se era da mesma pessoa. */

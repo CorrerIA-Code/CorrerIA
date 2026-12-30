@@ -5,7 +5,7 @@ from datetime import date
 
 import settings
 from integrations import brasilapi
-from services import calc, card_iof, holidays, income_tax, investment_tax, known_banks, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
+from services import calc, card_iof, holidays, income_tax, investment_tax, known_banks, mail_servers, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
 from shared import ai_errors, browser_agent, suggested_names
 from shared.live_tables import LiveTables, check_addresses
 
@@ -14,11 +14,12 @@ ADDRESSES, DOMAINS = "service-addresses", {"treasury_today": "tesourodireto.com.
                                              "cvm_daily": "cvm.gov.br", "cvm_registry": "cvm.gov.br", "cvm_fund_page": "gov.br"}
 TITLES = {TAX: "Imposto dos investimentos", INCOME_TAX: "Limite da educação no Imposto de renda", NOTICES: "Avisos dos bancos", HOLIDAYS: "Feriados nacionais", PEAK_HOURS: "Hora mais cara da luz",
           HEALTH_PLAN: "Reembolso do plano de saúde", card_iof.TABLE: "IOF da compra no exterior",
-          savings_rule.TABLE: "Regra da poupança", BANKS: "Bancos mais comuns", SUBSCRIPTIONS: "Assinaturas", starting_rates.TABLE: "Índices de partida"}  # O nome de cada uma para a pessoa
-CHECK = {TAX: investment_tax.check_table, INCOME_TAX: income_tax.check_table, NOTICES: unread_notices.check_table, HOLIDAYS: holidays.check_table, PEAK_HOURS: peak_hours.check_table,
+          savings_rule.TABLE: "Regra da poupança", BANKS: "Bancos mais comuns", SUBSCRIPTIONS: "Assinaturas", starting_rates.TABLE: "Índices de partida",
+          mail_servers.TABLE: "Servidores de e-mail"}  # O nome de cada uma para a pessoa
+CHECK = {mail_servers.TABLE: mail_servers.check_table, TAX: investment_tax.check_table, INCOME_TAX: income_tax.check_table, NOTICES: unread_notices.check_table, HOLIDAYS: holidays.check_table, PEAK_HOURS: peak_hours.check_table,
          HEALTH_PLAN: refund.check_table, card_iof.TABLE: card_iof.check_table, savings_rule.TABLE: savings_rule.check_table, suggested_names.TABLE: suggested_names.check_table,
          BANKS: known_banks.check_table, SUBSCRIPTIONS: subscription_list.check_table, starting_rates.TABLE: starting_rates.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table, ADDRESSES: lambda data: check_addresses(data, DOMAINS)}
-USE = {TAX: investment_tax.use_table, INCOME_TAX: income_tax.use_table, NOTICES: purchase_notices.use_table, HOLIDAYS: holidays.use_table, PEAK_HOURS: peak_hours.use_table,
+USE = {mail_servers.TABLE: mail_servers.use_table, TAX: investment_tax.use_table, INCOME_TAX: income_tax.use_table, NOTICES: purchase_notices.use_table, HOLIDAYS: holidays.use_table, PEAK_HOURS: peak_hours.use_table,
        HEALTH_PLAN: refund.use_table, card_iof.TABLE: card_iof.use_table, savings_rule.TABLE: savings_rule.use_table,
        BANKS: brasilapi.use_table, SUBSCRIPTIONS: subscription_list.use_table,
        starting_rates.TABLE: starting_rates.use_table, browser_agent.TABLE: browser_agent.use_table, ai_errors.TABLE: ai_errors.use_table}
@@ -36,7 +37,7 @@ def address(name):
 def for_screen():
     """O que a tela recebe com os dados: a lista do cartão e as tabelas com que ela faz a mesma conta."""
     return {"tables": TABLES.list(TITLES), "investment_tax": TABLES.data(TAX), "holiday_rules": TABLES.data(HOLIDAYS), "health_plan": TABLES.data(HEALTH_PLAN), "savings_rule": TABLES.data(savings_rule.TABLE), "suggested_names": TABLES.data(suggested_names.TABLE),
-            "common_banks": TABLES.data(BANKS)}
+            "common_banks": TABLES.data(BANKS), "mail_servers": TABLES.data(mail_servers.TABLE)}
 
 
 def numbers_for_ai():

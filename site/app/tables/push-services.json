@@ -1,0 +1,14 @@
+{
+ "name": "push-services",
+ "updated": "2026-12-29",
+ "source": "https://chromium.googlesource.com/chromium/src/+/main/components/push_messaging/push_messaging_constants.cc",
+ "about": "Quem entrega o aviso de um site em cada navegador (Web Push): o site do CorrerIA só manda um aviso para estes servidores. dono: a empresa do navegador; os domínios de cada uma ficam no código do site, e a tabela só pode dizer um nome dentro deles. abaixo: vale também para os nomes embaixo dele, como updates.push.services.mozilla.com. O robô vigia o código do Chromium e a documentação da Mozilla, da Microsoft e da Apple.",
+ "data": {
+  "servicos": [
+   {"dono": "google", "servidor": "fcm.googleapis.com"},
+   {"dono": "mozilla", "servidor": "push.services.mozilla.com", "abaixo": true},
+   {"dono": "microsoft", "servidor": "notify.windows.com", "abaixo": true},
+   {"dono": "apple", "servidor": "push.apple.com", "abaixo": true}
+  ]
+ }
+}

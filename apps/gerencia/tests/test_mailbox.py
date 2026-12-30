@@ -50,7 +50,7 @@ class TestCaixas(Falso):
     def test_liga_e_a_tela_nao_ve_a_senha(self):
         self.imap.caixa = {3: mensagem(), 9: mensagem()}
         cid = self.ligar()
-        self.assertEqual(self.x.publico(), [{"id": cid, "nome": "ana@exemplo.com", "ok": True, "recusada": False, "erro": ""}])
+        self.assertEqual(self.x.publico(), [{"id": cid, "nome": "ana@exemplo.com", "ok": True, "recusada": False, "servidor": "imap.exemplo.com", "erro": ""}])
         c = self.x.conta(cid)
         self.assertEqual((c["senha"], c["servidor"], c["ultimo"], c["validade"]), ("abcdefghijklmnop", "imap.exemplo.com", 9, 7), "a senha do Google sem os espaços; começa do mais novo")
         self.assertTrue(self.x.tem(cid) and not self.x.tem("imap-ana") and not self.x.tem(None))
@@ -63,15 +63,13 @@ class TestCaixas(Falso):
             self.x.tirar(cid)
 
     def test_o_servidor_dos_conhecidos(self):
-        for e, s in (("a@gmail.com", "imap.gmail.com"), ("a@Yahoo.com.br", "imap.mail.yahoo.com"), ("a@icloud.com", "imap.mail.me.com"), ("a@exemplo.com", ""), ("", "")):
-            self.assertEqual(C.servidor_de(e), s)
         self.imap.email = "ana@gmail.com"
         self.ligar(email="ana@gmail.com", servidor="")
         self.assertEqual(self.servidor, "imap.gmail.com")
 
     def test_o_que_nao_vale(self):
-        for k, frase in (({"email": "ana"}, "Escreva o e-mail inteiro"), ({"email": "ana@hotmail.com"}, "A Microsoft não aceita"), ({"email": "ana@outlook.com.br"}, "A Microsoft não aceita"),
-                         ({"senha": " "}, "Cole a senha de app"), ({"servidor": ""}, "Escreva o servidor IMAP"), ({"servidor": "http://x"}, "Escreva o servidor IMAP"),
+        for k, frase in (({"email": "ana"}, "Escreva o e-mail inteiro"), ({"email": "ana@hotmail.com", "servidor": ""}, "O Outlook não aceita senha"), ({"email": "ana@outlook.com.br", "servidor": "outlook.office365.com"}, "como o Gmail, e ligue"),
+                         ({"senha": " "}, "Cole a senha de app"), ({"email": "ana@terra.com.br", "servidor": "", "senha": ""}, "Escreva a senha do e-mail"), ({"servidor": ""}, "Escreva o servidor IMAP"), ({"servidor": "http://x"}, "Escreva o servidor IMAP"),
                          ({"senha": "errada"}, "não foi aceito"), ({"senha": "não"}, "não foi aceito")):
             with self.assertRaisesRegex(C.Erro, frase):
                 self.ligar(**k)
@@ -139,7 +137,7 @@ class TestCaixas(Falso):
         self.imap.senha = "trocada"
         self.x.uma_volta(lambda: True, None)
         p = self.x.publico()[0]
-        self.assertEqual((p["ok"], p["recusada"], p["erro"]), (False, True, C.RECUSADA))
+        self.assertEqual((p["ok"], p["recusada"], p["erro"]), (False, True, "O e-mail ou a senha não foi aceito. Se o provedor cria senha de app, use essa senha."))
         n = len(self.imap.pedidos)
         self.x.uma_volta(lambda: True, None)
         with self.assertRaisesRegex(C.Erro, "não foi aceito"):

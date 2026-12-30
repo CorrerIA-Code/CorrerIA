@@ -50,7 +50,7 @@ MUDAR_QUADRO_F = {"nome": "mudar_quadro", "titulo": "Mudar o Quadro", "grava": T
                                "automatico true volta aos aparelhos da Energia do Home Assistant), o Tempo, o Placar (e o tamanho: compacto ou conforto), "
                                "A seguir, Depois, Tarefas do dia, a Folha do MemorIA e o Acontecendo agora (os do CronologIA: só mudam de bloco, ligam e desligam; "
                                "o Acontecendo agora começa desligado e, ligado, tira o que acontece agora de cima do A seguir e põe no bloco dele). "
-                               "O quadro Fotos passa as fotos de um álbum compartilhado do Google Fotos na Tela cheia (album: o link que a pessoa der). "
+                               "O quadro Fotos passa na Tela cheia as fotos de um álbum compartilhado do Google Fotos (album: o link que a pessoa der) ou da pasta da casa, a media/correria/fotos (fotos_de pasta). "
                                "Os quadros prontos (o correria_quadro lista os que faltam: Clima da casa, Luzes acesas, Portas e janelas, Baterias "
                                "fracas e um de cada módulo ligado, como Tarefas, Agenda de hoje e Contas) entram com lista = o nome deles, sem sensores, "
                                "e saem com apagar true. estilo (proprio, linhas ou cartoes) e colunas (1, 2 ou 3, nas linhas e nos cartões) mudam como "
@@ -68,6 +68,7 @@ MUDAR_QUADRO_F = {"nome": "mudar_quadro", "titulo": "Mudar o Quadro", "grava": T
                       "tamanho": {"type": "string", "enum": list(catalog.TAMANHOS), "description": "Só no Placar: compacto (cabe num quadro menor) ou conforto (o de sempre)."},
                       "some_com_visita": {"type": "boolean"},
                       "album": {"type": "string", "description": "Só no quadro Fotos: o link compartilhado do álbum do Google Fotos."},
+                      "fotos_de": {"type": "string", "enum": ["google", "pasta"], "description": "Só no quadro Fotos: de onde vêm as fotos, o álbum do Google Fotos ou a pasta da casa."},
                       "limites": {"type": "object", "description": "No Ar da casa (co2_bom e co2_medio em ppm, pm25_bom e pm25_medio em µg/m³) e no Plantas (terra_seca, em %): a partir de quanto avisa. null volta ao número de início.",
                                   "properties": {k: {"type": ["integer", "null"]} for fields in catalog.LIMITES.values() for k in fields}, "additionalProperties": False},
                       "novo_nome": {"type": "string"}, "ligada": {"type": "boolean"}, "apagar": {"type": "boolean"}}, "additionalProperties": False}}

@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.248.0
+
+- **Faturas por e-mail, sem o Home Assistant**: ao escrever o e-mail, o cartão mostra qual senha o provedor aceita e onde ela é criada. Se ele não deixa o GerencIA entrar com senha, como o Outlook, o cartão avisa antes.
+- **Servidor do e-mail**: toque em **Servidor** para ver o do seu provedor ou escrever outro. O servidor que você escrever é o usado.
+- **Servidor novo do provedor**: se o seu provedor de e-mail muda de servidor, a conta já ligada passa para o novo sozinha.
+
 ## 1.247.5
 
 - **Como faço para…?**: a IA diz o número de hoje do limite da educação, do imposto dos investimentos, do reembolso do plano de saúde e do IOF. O manual só dizia onde olhar.

@@ -24,6 +24,7 @@ class ImapFalso:
         self.pedidos = []
         self.cair_em = ""     # o comando em que a ligação cai
         self.sem_caixa = False
+        self.oferece = "IMAP4rev1"  # o que ele diz que aceita, antes do login
         fora = self
 
         class Um(socketserver.StreamRequestHandler):
@@ -44,7 +45,7 @@ class ImapFalso:
             def responder(self, tag, r):
                 uids = sorted(fora.caixa)
                 if r == "CAPABILITY":
-                    self.diz("* CAPABILITY IMAP4rev1", f"{tag} OK feito")
+                    self.diz(f"* CAPABILITY {fora.oferece}", f"{tag} OK feito")
                 elif r.startswith("LOGIN "):
                     certo = r.split(" ", 2)[1].strip('"') == fora.email and r.split(" ", 2)[2].strip('"') == fora.senha
                     self.diz(f"{tag} OK feito" if certo else f"{tag} NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)")

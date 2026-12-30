@@ -20,6 +20,7 @@
 /correria/app/shared/moved_app.py
 /correria/app/shared/nfce.py
 /correria/app/shared/only_once.py
+/correria/app/shared/payment_codes.py
 /correria/app/shared/pdf.py
 /correria/app/shared/pdf_parts.py
 /correria/app/shared/pdf_tags.py
@@ -48,6 +49,7 @@
 /correria/app/tables/home-limits.json
 /correria/app/tables/known-networks.json
 /correria/app/tables/openrouter-limits.json
+/correria/app/tables/payment-codes.json
 /correria/app/tables/receipt-portals.json
 /correria/app/tables/robot-walls.json
 /correria/app/tables/scam-signs.json
@@ -431,6 +433,7 @@
 /gerencia/app/tables/holidays.json
 /gerencia/app/tables/income-tax.json
 /gerencia/app/tables/investment-tax.json
+/gerencia/app/tables/mail-servers.json
 /gerencia/app/tables/peak-hours.json
 /gerencia/app/tables/savings-rule.json
 /gerencia/app/tables/service-addresses.json
@@ -527,6 +530,7 @@
 /inventaria/app/shared/moved_app.py
 /inventaria/app/shared/nfce.py
 /inventaria/app/shared/open_facts.py
+/inventaria/app/shared/payment_codes.py
 /inventaria/app/shared/pdf.py
 /inventaria/app/shared/pdf_parts.py
 /inventaria/app/shared/pdf_tags.py
@@ -545,6 +549,7 @@
 /inventaria/app/tables/ai-errors.json
 /inventaria/app/tables/consumer-law.json
 /inventaria/app/tables/google-limits.json
+/inventaria/app/tables/payment-codes.json
 /inventaria/app/tables/receipt-portals.json
 /inventaria/app/tables/service-addresses.json
 /inventaria/app/tables/speech-privacy.json

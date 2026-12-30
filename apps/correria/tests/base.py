@@ -251,7 +251,7 @@ def certificado(pasta):
 
 
 # onde moram as funções do servidor: os testes usam tudo pelo nome server (o facade.py)
-SERVER_MODULES = """ai.answer ai.app_tools ai.home_ai ai.mcp_server ai.memory ai.providers ai.round_tools ai.screen_chat board.apps board.catalog board.energy board.feeds board.flights board.house board.lines board.now board.pages board.preview board.screen board.settings board.states
+SERVER_MODULES = """ai.answer ai.app_tools ai.home_ai ai.mcp_server ai.memory ai.providers ai.round_tools ai.screen_chat board.apps board.catalog board.energy board.feeds board.flights board.house board.lines board.now board.pages board.photos board.preview board.screen board.settings board.states
 context data.backup data.store
 integrations.alexa_devices integrations.browser_bridge integrations.calendars integrations.home_assistant integrations.notebooks
 integrations.outside_mcp integrations.receipts integrations.sensors integrations.spotify_player integrations.whatsapp_account integrations.youtube_player

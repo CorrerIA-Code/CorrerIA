@@ -21,7 +21,7 @@ import { ADICIONADO, FBEN, abrirBeneficio, abrirVerBeneficios, contaBen, depoisD
 import { BLER, abrirLerBeneficios, benDe, blerFotos, blerLer, blerPegarArquivo, salvarLerBeneficios } from "../screens/benefits-reader.js";
 import { CARTOES_META, cartoesMeta, ehMilhas, nomeMilhas } from "../screens/benefits.js";
 import { bankNoticeAction } from "../screens/bank-notices.js";
-import { FREM, abrirEmail, abrirFixoIA, abrirMenuEmail, abrirRemetente, aplicarEmails, carregarEmails, emailAcao, emailDeAdicionar, mailAcao, openFinanceAcao, rascOF, salvarRemetente, usarFixoIA } from "../screens/bill-emails.js";
+import { FREM, abrirEmail, abrirFixoIA, abrirMenuEmail, abrirRemetente, aplicarEmails, carregarEmails, emailAcao, emailDeAdicionar, chosenServer, mailAcao, openFinanceAcao, rascOF, salvarRemetente, usarFixoIA } from "../screens/bill-emails.js";
 import { CAT_ANO, CAT_PER, abrirMesCat, limiteCat, setCAT_ANO, ymOk } from "../screens/cash-categories.js";
 import { COFRE, FCOF, abrirCofre, abrirContasAno, abrirMovCofre, abrirPeriodo, abrirPix, abrirQuerCofre, acertar, acharCofre, aplicarPeriodo, contasDoAno, gerarPix, salvarMovCofre, salvarQuerCofre } from "../screens/cash-flow.js";
 import { LT, alternarAlto, lselAlterar, lselApagar, lselComecar, lselFim, lselSalvar, mesCaixa } from "../screens/cash.js";
@@ -219,7 +219,7 @@ document.addEventListener('click', ev => {
     case 'email-ler': emailAcao('ler', v, 'Lendo com IA'); break;
     case 'mail-nova': S.mailNova = true; render(); break;
     case 'mail-salvar': { const r = k => String(($('#mail-' + k) || {}).value || '').trim();
-      mailAcao({ email: r('email'), senha: r('senha'), servidor: $('#mail-serv').hidden ? '' : r('servidor') }, 'Conta de e-mail ligada', 'Testando a senha…'); break; }
+      mailAcao({ email: r('email'), senha: r('senha'), servidor: chosenServer(r('email')) }, 'Conta de e-mail ligada', 'Testando a senha…'); break; }
     case 'mail-tirar': { const c = ((S.emails && S.emails.caixas) || []).find(x => x.id === v); if (!c) break;
       confirmar({ titulo: 'Tirar esta conta?', texto: 'As faturas de ' + c.nome + ' param de chegar. As que já chegaram continuam.', botao: 'Tirar', perigo: true, acao: () => mailAcao({ tirar: v }, 'Conta tirada') }); break; }
     case 'email-procurar': travar(el); api.emailProcurar().then(aplicarEmails, e => { el.disabled = false; toast(e.message); }); break;

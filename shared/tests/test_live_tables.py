@@ -126,6 +126,7 @@ SOURCES = {"service-errors.json": r"^https://learn\.microsoft\.com/en-us/entra/i
            "bank-notices.json": r"^https://github\.com/CorrerIA-Code/\.github/", "scam-signs.json": r"^https://registro\.br/", "whatsapp-price.json": r"^https://developers\.facebook\.com/",
            "consumer-law.json": r"^https://www2\.camara\.leg\.br/", "amazon-app.json": r"^https://github\.com/chemelli74/aioamazondevices$", "store-codes.json": r"^https://github\.com/lutris/lutris$",
            "ai-models.json": r"^https://ai\.google\.dev/", "browser.json": r"^https://versionhistory\.googleapis\.com/", "openrouter-limits.json": r"^https://openrouter\.ai/docs/", "receipt-portals.json": r"^https://nfce\.encat\.org/",
+           "mail-servers.json": r"^https://github\.com/thunderbird/autoconfig/", "push-services.json": r"^https://chromium\.googlesource\.com/",
            **dict.fromkeys(("stores.json", "subscriptions.json"), r"^https://github\.com/CorrerIA-Code/\.github/")}
 
 

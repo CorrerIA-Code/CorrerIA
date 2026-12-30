@@ -2,7 +2,7 @@
 dados, e a tela só lê as cópias. O Google é consultado quando o álbum muda e uma vez por dia; se ele não responde, as cópias ficam.
 
 O jeito de ler o álbum (a página do link e a rota snAcKc) é o do Album Slideshow (github.com/eyalgal/album_slideshow, MIT); não é um
-caminho oficial do Google. O link nunca vai para o registro nem para a IA."""
+caminho oficial do Google: se um dia parar, há a pasta da casa (photo_folder.py). O link nunca vai para o registro nem para a IA."""
 import hashlib
 import http.client
 import json
@@ -140,10 +140,10 @@ def escolher(fotos, maximo=None, novas=None):
 
 
 class Fotos:
-    """As cópias de um álbum. album: o link do quadro agora ("" sem o quadro)."""
+    """As cópias de um álbum. album: o link do quadro agora ("" sem o quadro). paused: o quadro mostra a pasta da casa; as cópias ficam, e o Google não é consultado."""
 
-    def __init__(self, pasta, album, log=print, abrir=_abrir):
-        self.pasta, self.album, self.log, self.abrir = pasta, album, log, abrir
+    def __init__(self, pasta, album, log=print, abrir=_abrir, paused=lambda: False):
+        self.pasta, self.album, self.log, self.abrir, self.paused = pasta, album, log, abrir, paused
         self.acorda = threading.Event()
         self._uma = threading.Lock()   # uma cópia de cada vez
         self._trava = threading.Lock()
@@ -179,20 +179,10 @@ class Fotos:
                     self._ids = set()
             return sorted(self._ids)
 
-    def lista(self):
-        """GET /api/fotos: {v (muda quando as cópias mudam), ids}."""
-        ids = self.ids()
-        return {"v": hashlib.sha256("".join(ids).encode()).hexdigest()[:12] if ids else "", "ids": ids}
-
-    def resumo(self):
-        """Para a página do quadro: {n, v}, ou None sem nenhuma cópia."""
-        r = self.lista()
-        return {"n": len(r["ids"]), "v": r["v"]} if r["ids"] else None
-
     def estado(self):
-        """Para a tela: quantas há, quantas serão, se está copiando e o último erro."""
+        """Para a tela: quantas há, quantas serão, se está copiando, o último erro e se foi o Google que parou."""
         e, n = self._estado(), len(self.ids())
-        return {"n": n, "total": max(n, self._total), "copiando": self._copiando, "erro": str(e.get("erro") or "")}
+        return {"n": n, "total": max(n, self._total), "copiando": self._copiando, "erro": str(e.get("erro") or ""), "parou": e.get("erro") in (SEM_RESPOSTA, NAO_LEU)}
 
     def ler(self, i):
         """Os bytes de uma cópia, ou None."""
@@ -241,6 +231,8 @@ class Fotos:
                 if os.path.isdir(self.pasta):
                     self.esquecer()
                 return
+            if self.paused():
+                return
             e = self._estado()
             if e.get("album") == _marca(link) and 0 <= agora - (e.get("em") or 0) < (DIA if e.get("erro") in (None, "", SEM_ESPACO) else HORA - 60):
                 return
@@ -272,7 +264,7 @@ class Fotos:
         for f in fotos:
             if f["id"] in tem:
                 continue
-            if self.album() != link:
+            if self.album() != link or self.paused():
                 return ""
             os.makedirs(self.pasta, mode=0o700, exist_ok=True)
             if ocupa > MAX_PASTA or shutil.disk_usage(self.pasta).free < LIVRE:

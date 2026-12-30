@@ -119,7 +119,7 @@ def paginas(q, estados, mapa=None, energia=None, previsao=None, apps=None, ar=No
         if l.get("pronta") in catalog.FIXOS:  # A seguir, Depois, Tarefas do dia e a folha: a CronologIA desenha a dela
             out.append({"id": l["id"], "titulo": l["nome"], "bloco": l["bloco"], "fixo": l["pronta"]})
             continue
-        if l.get("pronta") == "fotos":  # Quantas cópias há e o código da lista; a tela sorteia (GET /api/fotos)
+        if l.get("pronta") == "fotos":  # Quantas fotos há e o código da lista; a tela sorteia (GET /api/fotos)
             if (apps or {}).get("correria:fotos"):
                 out.append({"id": l["id"], "titulo": l["nome"], "bloco": l["bloco"], "fotos": apps["correria:fotos"]})
             continue
@@ -244,8 +244,8 @@ def texto(q, estados, mapa=None, energia=None, previsao=None, apps=None, apps_li
             mostra = "o Placar do CronologIA" if l.get("pronta") == "placar" else \
                 "o CronologIA desenha, só na Tela cheia e só com algo acontecendo" if l.get("pronta") == "agora" else \
                 "o CronologIA desenha, só na Tela cheia" if l.get("pronta") in catalog.FIXOS else \
-                f"{p['fotos']['n']} fotos do álbum, uma de cada vez, só na Tela cheia" if p and p.get("fotos") else \
-                "nenhuma foto copiada do álbum" if l.get("pronta") == "fotos" else \
+                f"{p['fotos']['n']} fotos, uma de cada vez, só na Tela cheia" if p and p.get("fotos") else \
+                "nenhuma foto" if l.get("pronta") == "fotos" else \
                 nasa_photo.describe(p["nasa"]) if p and p.get("nasa") else \
                 "a foto de hoje não chegou" if l.get("pronta") == "nasa" else \
                 "; ".join(f"{x['nome']} {x['valor']}".rstrip() for x in p["linhas"]) if p else \

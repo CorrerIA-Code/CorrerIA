@@ -157,6 +157,10 @@ class EmCadaEstado(Desenhos):
         self.assertEqual(sub(fotos + "{ erro: 'O álbum saiu do ar.' };"), "O álbum saiu do ar.")
         self.assertEqual(sub(fotos + "{ erro: 'O álbum saiu do ar.', n: 1 };"), "O álbum saiu do ar. A foto guardada continua na Tela cheia.")
         self.assertEqual(sub(fotos + "{ erro: 'O álbum saiu do ar.', n: 7 };"), "O álbum saiu do ar. As 7 fotos guardadas continuam na Tela cheia.")
+        self.assertEqual(sub(fotos + "{ erro: 'O álbum saiu do ar.', parou: true };"), "O álbum saiu do ar. Se o Google Fotos não voltar, use a Pasta da casa.")
+        for folder, said in (("n: 0", "Nenhuma foto na pasta."), ("n: 1", "1 foto na pasta."), ("n: 1200, fora: { formato: 1, tamanho: 2, estragadas: 1 }",
+                             "1.200 fotos na pasta. 1 arquivo HEIC ou parecido ficou de fora: salve em JPEG. 2 fotos grandes demais ficaram de fora. 1 arquivo não abriu.")):
+            self.assertEqual(sub(fotos + "{ origem: 'pasta', " + folder + " };"), said)
         self.assertEqual(sub(fotos + "{ n: 1 };"), "1 foto do álbum.")
         self.assertEqual(sub(fotos + "{ n: 7 };"), "7 fotos do álbum, em ordem aleatória.")
         self.assertEqual(sub("", "{ id: 'q1', nome: 'Um', sensores: [{ id: 's.a' }] }"), "1 sensor.")

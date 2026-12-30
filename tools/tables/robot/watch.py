@@ -12,6 +12,7 @@ import fetch
 
 RECEITA = "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas"
 CMED = "https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos"
+CODE = "https://raw.githubusercontent.com"  # o código aberto, no GitHub
 SHEET_BYTES = 12 * 1024 * 1024  # do começo de cada parte da planilha: o cabeçalho está nas primeiras linhas
 STATES = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
 # o dia em que alguém imprimiu ou gerou o arquivo não é mudança
@@ -199,6 +200,14 @@ PAGES = [
      read_matches(r"\b[a-zA-Z]+(?:LimitExceeded|QuotaExceeded)\b")),
     ("gemini-terms", ("speech-privacy",), "Google: o que os termos da Gemini API dizem do que ele faz com o que recebe, no nível grátis e no pago", "https://ai.google.dev/gemini-api/terms",
      read_phrases(r"When you use Unpaid Services.{1,900}?consistent with our", r"human reviewers may.{1,200}?\.", r"When you use Paid Services.{1,500}?to improve our products")),
+    # quem entrega o aviso de cada navegador: o código dele ou a documentação da empresa
+    ("push-chrome", ("push-services",), "Chromium: o servidor dos avisos do Chrome e do Edge no Android", f"{CODE}/chromium/chromium/main/components/push_messaging/push_messaging_constants.cc", read_matches(r"https://[\w.-]+(?=/)")),
+    ("push-firefox", ("push-services",), "Firefox: o serviço de avisos que ele usa", f"{CODE}/mozilla-firefox/firefox/main/modules/libpref/init/all.js", read_phrases(r'dom\.push\.serverURL", "[^"]{1,200}"')),
+    ("push-mozilla", ("push-services",), "Mozilla: o endereço dos avisos na documentação do serviço dela", f"{CODE}/mozilla-services/autopush-rs/master/docs/src/http.md", read_matches(r"https://[\w.-]+(?=/wpush/)")),
+    ("push-windows", ("push-services",), "Microsoft: os servidores de avisos do Windows (o Edge no computador)", "https://learn.microsoft.com/en-us/windows/apps/develop/notifications/push-notifications/firewall-allowlist-config",
+     read_matches(r"\*\.[\w.]{1,80}\.com\b")),
+    ("push-safari", ("push-services",), "Apple: os servidores de avisos do Safari", "https://developer.apple.com/tutorials/data/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers.json",
+     read_matches(r"https:\\?/\\?/\*\.[\w.]{1,80}\w")),
     ("peak-hours", ("peak-hours",), "ANEEL: o painel dos postos tarifários das distribuidoras (só abre na tela: aqui, só se ele muda de endereço)",
      "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras", read_link("Postos Tarifários das Distribuidoras")),
     ("icms-columns", ("medicine-icms",), "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),

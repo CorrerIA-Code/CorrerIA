@@ -13,7 +13,9 @@ import unittest.mock as mock
 from tests.test_board import Base, Q, S, pedir_url
 from tests.test_screen_read_only_connections import Tela166
 from tests.test_screen_last_backup import CasaEmDia
+from tests.photo_samples import PLACE, jpeg, png
 from integrations import photo_album as F
+from integrations import photo_folder
 
 LINK, OUTRO = "https://photos.app.goo.gl/AlbumDaAna123", "https://photos.app.goo.gl/AlbumDoBeto45"
 JPG = b"\xff\xd8\xff\xe0foto inventada"
@@ -109,36 +111,36 @@ class ACopia(unittest.TestCase):
         return F.Fotos(self.pasta, lambda: self.link, lambda *a: self.logs.append(" ".join(map(str, a))), self.g)
 
     def test_copia_uma_vez_e_so_volta_ao_google_no_dia_seguinte(self):
-        self.assertEqual((self.f.resumo(), self.f.lista(), self.f.ler("0" * 16)), (None, {"v": "", "ids": []}, None))
+        self.assertEqual((self.f.ids(), self.f.ler("0" * 16)), ([], None))
         self.f.rodada(1000)
-        r = self.f.lista()
-        self.assertEqual((len(r["ids"]), self.f.resumo(), self.f.ler(r["ids"][0])), (4, {"n": 4, "v": r["v"]}, JPG))
+        r = self.f.ids()
+        self.assertEqual((len(r), self.f.ler(r[0])), (4, JPG))
         self.assertTrue(all(u.endswith(F.TAMANHO) for u in self.g.baixadas()))
-        self.assertEqual(self.f.estado(), {"n": 4, "total": 4, "copiando": False, "erro": ""})
+        self.assertEqual(self.f.estado(), {"n": 4, "total": 4, "copiando": False, "erro": "", "parou": False})
         n = len(self.g.pedidos)
         self.f.rodada(1000 + F.DIA - 1)
         self.assertEqual(len(self.g.pedidos), n, "no mesmo dia, nada é pedido ao Google")
         # reiniciou: as cópias continuam; no dia seguinte, só a nova é baixada, e a que saiu do álbum sai daqui
         self.g.albuns[LINK] = self.g.albuns[LINK][1:] + [item("e", 9)]
         g = self.nova()
-        self.assertEqual(g.lista(), r)
+        self.assertEqual(g.ids(), r)
         g.rodada(1000 + F.DIA)
         self.assertEqual((len(self.g.baixadas()), len(g.ids()), "/pw/e=" in self.g.baixadas()[-1]), (5, 4, True))
-        self.assertNotEqual(g.lista()["v"], r["v"])
+        self.assertNotEqual(g.ids(), r)
         self.assertNotIn("AlbumDaAna", " ".join(self.logs), "o link não vai para o registro")
 
     def test_o_google_falhou_as_copias_ficam(self):
         self.f.rodada(1000)
-        antes = self.f.lista()
+        antes = self.f.ids()
         self.g.albuns = {}
         self.f.rodada(1000 + F.DIA)
-        self.assertEqual((self.f.lista(), self.f.estado()["erro"]), (antes, F.NAO_LEU))
+        self.assertEqual((self.f.ids(), self.f.estado()["erro"], self.f.estado()["parou"]), (antes, F.NAO_LEU, True))
         n = len(self.g.pedidos)
         self.f.rodada(1000 + F.DIA + 600)
         self.assertEqual(len(self.g.pedidos), n, "espera uma hora")
         self.g.albuns = {LINK: []}
         self.f.rodada(1000 + F.DIA + F.HORA)
-        self.assertEqual((self.f.lista(), self.f.estado()["erro"]), (antes, F.SEM_FOTOS))
+        self.assertEqual((self.f.ids(), self.f.estado()["erro"]), (antes, F.SEM_FOTOS))
 
     def test_fotos_que_nao_vieram(self):
         self.g.fora = {"/pw/b="}
@@ -182,6 +184,19 @@ class ACopia(unittest.TestCase):
         self.assertEqual((self.f.ids(), os.path.isdir(self.pasta)), ([], False), "sem o quadro, as cópias saem")
         self.f.rodada(1004)
 
+    def test_com_a_pasta_da_casa_as_copias_ficam(self):
+        self.f.rodada(1000)
+        ids, n, folder = self.f.ids(), len(self.g.pedidos), [True]
+        self.f = F.Fotos(self.pasta, lambda: self.link, lambda *a: None, self.g, paused=lambda: folder[0])
+        self.f.rodada(1000 + 5 * F.DIA)
+        self.assertEqual((self.f.ids(), len(self.g.pedidos)), (ids, n), "o Google não é consultado")
+        folder[0] = False
+        self.f.rodada(1000 + 5 * F.DIA)
+        self.assertGreater(len(self.g.pedidos), n, "de volta ao Google Fotos")
+        folder[0], self.link = True, ""
+        self.f.rodada(1000 + 6 * F.DIA)
+        self.assertEqual((self.f.ids(), os.path.isdir(self.pasta)), ([], False), "sem o quadro, as cópias saem")
+
     def test_o_laco(self):
         self.f.rodada = mock.Mock(side_effect=[OSError("disco"), None])
         self.f.acorda = mock.Mock(wait=mock.Mock(side_effect=[None, SystemExit]))
@@ -221,10 +236,36 @@ class OQuadro(unittest.TestCase):
             Q.mudar(q, {"album": LINK}, [])
         q, txt = Q.mudar(q, {"lista": "fotos", "album": LINK, "bloco": "dir_baixo"}, [])
         self.assertIn("«Fotos» com o álbum do link", txt)
-        for apps, diz in ((None, "nenhuma foto copiada"), ({"correria:fotos": {"n": 3, "v": "a"}}, "3 fotos do álbum")):
+        for apps, diz in ((None, "nenhuma foto"), ({"correria:fotos": {"n": 3, "v": "a"}}, "3 fotos, uma de cada vez")):
             t = Q.texto(q, [], apps=apps)
             self.assertIn(diz, t)
             self.assertNotIn("goo.gl", t + txt, "o link não vai para a IA")
+
+
+    def test_a_pasta_da_casa(self):
+        q = Q.limpar({"listas": [{"pronta": "fotos", "origem": "pasta"}]})
+        l = next(x for x in q["listas"] if x["id"] == "fotos")
+        self.assertEqual((l["origem"], "album" in l), ("pasta", False))
+        for album, kept in ((LINK, LINK), ("lixo", None)):
+            l = next(x for x in Q.limpar({"listas": [{"pronta": "fotos", "origem": "pasta", "album": album}]})["listas"] if x["id"] == "fotos")
+            self.assertEqual((l["origem"], l.get("album")), ("pasta", kept), "o link continua guardado, para voltar")
+        l = next(x for x in Q.limpar({"listas": [{"pronta": "fotos", "origem": "outra", "album": LINK}]})["listas"] if x["id"] == "fotos")
+        self.assertNotIn("origem", l)
+        self.assertFalse(any(x["id"] == "fotos" for x in Q.limpar({"listas": [{"pronta": "fotos", "origem": "outra"}]})["listas"]))
+
+    def test_a_pasta_pela_ia(self):
+        q, txt = Q.mudar(Q.limpar({}), {"lista": "Fotos", "fotos_de": "pasta"}, {})
+        self.assertIn("com as fotos da pasta da casa", txt)
+        with self.assertRaisesRegex(ValueError, "Falta o album"):
+            Q.mudar(q, {"lista": "Fotos", "fotos_de": "google"}, {})
+        q, txt = Q.mudar(q, {"lista": "Fotos", "album": LINK}, {})
+        self.assertFalse(any("origem" in l for l in q["listas"]), "o link novo volta ao Google Fotos")
+        q = Q.mudar(q, {"lista": "Fotos", "fotos_de": "pasta"}, {})[0]
+        q, txt = Q.mudar(q, {"lista": "Fotos", "fotos_de": "google"}, {})
+        self.assertEqual((next(l["album"] for l in q["listas"] if l["id"] == "fotos"), "com o álbum do Google Fotos" in txt), (LINK, True))
+        for args in ({"lista": "Fotos", "fotos_de": "nuvem"}, {"lista": "Placar", "fotos_de": "pasta"}, {"fotos_de": "pasta"}):
+            with self.assertRaises(ValueError):
+                Q.mudar(q, args, {})
 
 
 class NoServidor(Base):
@@ -250,7 +291,7 @@ class NoServidor(Base):
         self.assertEqual((st, r["erro"], S.album_do_quadro()), (400, F.NAO_LEU, ""), "um álbum que não abre não é salvo")
         st, r = self.salvar(LINK)
         self.assertEqual((st, S.album_do_quadro(), S.ALBUM_FOTOS.acorda.is_set()), (200, LINK, True))
-        self.assertEqual(r["quadro"]["fotos"], {"n": 0, "total": 0, "copiando": False, "erro": ""})
+        self.assertEqual(r["quadro"]["fotos"], {"n": 0, "total": 0, "copiando": False, "erro": "", "parou": False})
         n = len(self.g.pedidos)
         self.assertEqual((self.salvar(LINK)[0], len(self.g.pedidos)), (200, n), "o mesmo álbum não é conferido de novo")
         with mock.patch.object(S, "sem_painel_de_fotos", return_value=""):
@@ -267,6 +308,34 @@ class NoServidor(Base):
         pr = json.loads(pedir_url(self.url + "/api/quadro/previa", "POST", {"lista": {"pronta": "fotos"}}, self.CAB)[1])
         self.assertIn(pr["pagina"]["fotos"]["uma"], r["ids"])
         self.assertNotIn("exemplo", pr)
+
+    def test_da_pasta_da_casa_a_tela_cheia(self):
+        folder = photo_folder.PhotoFolder(os.path.dirname(self.pasta), S.log)
+        with mock.patch.object(S, "HOUSE_PHOTOS", folder), mock.patch.object(S, "sem_painel_de_fotos", return_value=""):
+            self.assertEqual(json.loads(pedir_url(self.url + "/api/fotos/pasta", "POST", {}, self.CAB)[1]), {"n": 0, "fora": {"formato": 0, "tamanho": 0, "estragadas": 0}})
+            self.assertTrue(os.path.isdir(folder.root), "a pasta fica pronta para receber as fotos")
+            for name, data in (("a.jpg", jpeg(6)), ("b.png", png()), ("c.heic", b"x")):
+                with open(os.path.join(folder.root, name), "wb") as f:
+                    f.write(data)
+            st, r = pedir_url(self.url + "/api/config", "POST", {"quadro_mudar": {"lista": {"id": "fotos", "pronta": "fotos", "origem": "pasta", "bloco": "dir_meio"}}}, self.CAB)
+            self.assertEqual((st, json.loads(r)["quadro"]["fotos"]), (200, {"origem": "pasta", "n": 2, "fora": {"formato": 1, "tamanho": 0, "estragadas": 0}, "copiadas": 0}))
+            self.assertEqual(self.g.pedidos, [], "nada vai ao Google")
+            r = self.ver("/api/fotos")[1]
+            page = next(p for p in self.ver("/api/quadro")[1]["paginas"] if p["id"] == "fotos")
+            self.assertEqual((page["fotos"], len(r["ids"])), ({"n": 2, "v": r["v"]}, 2))
+            kinds = set()
+            for code in r["ids"]:
+                with S.urllib.request.urlopen(S.urllib.request.Request(self.url + "/api/fotos/" + code, headers=self.CAB), timeout=10) as x:
+                    kinds.add(x.headers["Content-Type"])
+                    self.assertNotIn(PLACE, x.read(), "o local gravado na foto não sai")
+            self.assertEqual(kinds, {"image/jpeg", "image/png"})
+            shown = json.loads(pedir_url(self.url + "/api/quadro/previa", "POST", {"lista": {"pronta": "fotos", "origem": "pasta"}}, self.CAB)[1])
+            self.assertIn(shown["pagina"]["fotos"]["uma"], r["ids"])
+
+    def test_a_pasta_que_nao_aceita_gravacao(self):
+        with mock.patch.object(S, "HOUSE_PHOTOS", photo_folder.PhotoFolder(self.pasta, S.log)), mock.patch.object(photo_folder.os, "makedirs", side_effect=PermissionError):
+            st, r = pedir_url(self.url + "/api/fotos/pasta", "POST", {}, self.CAB)
+        self.assertEqual((st, "Não consegui criar a pasta das fotos" in json.loads(r)["erro"]), (400, True))
 
     def test_pela_ia_e_a_cronologia_de_antes(self):
         with self.assertRaisesRegex(ValueError, "Não consegui ler"):
@@ -364,6 +433,52 @@ class NaTela(Tela166):
         fr.evaluate("window.__n = __b.at(-1).dir_meio.foto")
         fr.wait_for_function("() => __b.at(-1).dir_meio.foto !== __n", timeout=9000)  # e sozinha, no tempo do lugar
         self.assertEqual(len(self.g.pedidos), pedidas, "a tela só lê as cópias: nada vai ao Google")
+
+    def test_a_pasta_da_casa_na_janela(self):
+        folder = photo_folder.PhotoFolder(os.path.dirname(self.pasta), S.log)
+        p = mock.patch.object(S, "HOUSE_PHOTOS", folder)
+        p.start()
+        self.addCleanup(p.stop)
+        self.abrir(largura=390, altura=844)
+        self.ir("quadros")
+        self.pg.click('[data-aqui="qd-nova"]')
+        self.pg.click('#qd-pronto [data-a="qd-modelo"][data-v="fotos"]')
+        self.assertEqual(self.pg.locator('#qd-photos-from [role="radio"]').all_inner_texts(), ["Google Fotos", "Pasta da casa"])
+        self.assertEqual(self.pg.get_attribute('#qd-photos-from [data-v=""]', "aria-checked"), "true")
+        self.pg.click('#qd-photos-from [data-v="pasta"]')
+        self.pg.wait_for_function("() => document.querySelector('#qd-pasta-tem').textContent === 'Nenhuma foto na pasta.'")
+        self.assertEqual(self.pg.locator("#qd-album").count(), 0)
+        self.assertIn("media/correria/fotos do Home Assistant", self.pg.inner_text("#qd-pasta"))
+        for name, data in (("a.jpg", jpeg()), ("b.jpg", jpeg(6)), ("c.heic", b"x")):
+            with open(os.path.join(folder.root, name), "wb") as f:
+                f.write(data)
+        self.pg.click('[data-a="qd-photos-again"]')
+        self.pg.wait_for_function("() => document.querySelector('#qd-pasta-tem').textContent.startsWith('2 fotos na pasta. 1 arquivo HEIC')")
+        self.foto("pasta-da-casa-390")
+        self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth"), 390)
+        self.pg.click('[data-a="qd-salvar"]')
+        row = '.qd-lista[data-qd="fotos"]'
+        self.pg.wait_for_function("(s) => { const l = document.querySelector(s); return l && l.innerText.includes('2 fotos na pasta.'); }", arg=row)
+        self.assertEqual(self.g.pedidos, [])
+        self.pg.click(f'{row} [data-a="qd-editar"]')
+        self.pg.wait_for_selector("#qd-pasta")
+        self.assertEqual(self.pg.get_attribute('#qd-photos-from [data-v="pasta"]', "aria-checked"), "true")
+
+    def test_o_google_parou_e_a_tela_oferece_a_pasta(self):
+        S.salvar_config({"quadro_mudar": {"lista": {"id": "fotos", "pronta": "fotos", "album": LINK, "bloco": "dir_meio"}}})
+        S.ALBUM_FOTOS.rodada(1000)
+        self.g.albuns.clear()
+        S.ALBUM_FOTOS.rodada(1000 + F.DIA)
+        self.abrir(largura=390, altura=844)
+        self.ir("quadros")
+        row = '.qd-lista[data-qd="fotos"]'
+        for said in ("Não consegui ler esse álbum", "As 4 fotos guardadas continuam na Tela cheia.", "use a Pasta da casa."):
+            self.assertIn(said, self.pg.inner_text(row))
+        self.pg.click(f'{row} [data-a="qd-editar"]')
+        self.assertIn("use a Pasta da casa.", self.pg.inner_text("#qd-photos-problem"))
+        self.pg.click('#qd-photos-from [data-v="pasta"]')
+        self.pg.wait_for_selector("#qd-pasta")
+        self.assertIn("4 fotos copiadas do Google Fotos continuam guardadas", self.pg.inner_text("#qd-pasta"))
 
 
 if __name__ == "__main__":

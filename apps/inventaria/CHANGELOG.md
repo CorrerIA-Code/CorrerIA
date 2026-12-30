@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.262.3
+
+- **Nota fiscal**: a janela mostra o nome de todas as formas de pagamento e de todas as bandeiras de cartão. Um código que o InventarIA não conhece aparece como **Outra forma**.
+- **Crédito em loja**: uma nota paga assim não vem mais marcada como cartão de crédito.
+
 ## 1.262.2
 
 - **Preço de mercado**: quais anúncios do Mercado Livre são usados, é ele que diz. Se um dia não disser, eles ficam de fora, e o texto do preço avisa.

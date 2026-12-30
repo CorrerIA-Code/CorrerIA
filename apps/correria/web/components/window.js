@@ -58,7 +58,7 @@ function janelaConteudo(e) {
    saiu da entrada do editor quando o app fica sabendo: o app volta para ela com o history.forward (nenhuma entrada nova, que o Chrome pularia) e
    mostra a pergunta; o Voltar com a pergunta aberta fecha o editor sem salvar. */
 export const sigEd = ed => JSON.stringify([ed.nome || '', ed.resumo || '', !!ed.onde, ed.etapas.map(x => [x.de || x.ferramenta || x.id || '', x.pergunta || '', x.quando || '', x.pedido || ''])]);
-export const sigQd = qd => JSON.stringify([qd.nome || '', qd.album || '', qd.bloco || '', qd.modo || '', qd.sensores.map(x => [x.id, x.nome || '']), qd.estilo || '', qd.colunas || 0, qd.tamanho || '', !!qd.visita, Object.entries(qd.limites || {}).filter(([, v]) => v !== '').map(([k, v]) => [k, String(v)]).sort()]);
+export const sigQd = qd => JSON.stringify([qd.nome || '', qd.album || '', qd.origem || '', qd.bloco || '', qd.modo || '', qd.sensores.map(x => [x.id, x.nome || '']), qd.estilo || '', qd.colunas || 0, qd.tamanho || '', !!qd.visita, Object.entries(qd.limites || {}).filter(([, v]) => v !== '').map(([k, v]) => [k, String(v)]).sort()]);
 // O estilo e as colunas de cada lista (os de início, como o quadro.estilo_de do servidor)
 const ESTILO_INICIO = {};  // Os prontos começam no desenho próprio (o do Ar-condicionado são os cartões)
 export const proprios = () => (S.e && S.e.quadro && S.e.quadro.proprios) || [];  // Os quadros com desenho próprio (quadro.VIS)

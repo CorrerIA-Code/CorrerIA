@@ -159,6 +159,10 @@
 .email-l small.of-parou { color: var(--danger); }
 #openfinance .passos-box + .campo, #email :is(.passos-box, .email-contas) + .campo { margin-top: 18px; }
 #email .btn.larga + .btn.larga { margin-top: 8px; }
+#email .btn.larga + .email-campo { margin-top: 18px; }
+#email .campo + .recolhido { margin: 0 0 18px; }
+#email .campo + .recolhido > .recolhido-c { padding: 0; }
+#email .campo + .recolhido > .recolhido-c > .campo { margin: 8px 0 0; }
 #email .email-contas { margin-top: 14px; }
 .recolhido-t { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 10px 0 6px; color: var(--accent-text); font: 600 15px/1.2 var(--font); text-align: left; }
 .recolhido-t > .ic-s:first-child { transition: transform .15s; }

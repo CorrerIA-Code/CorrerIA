@@ -9,6 +9,7 @@ import { FIXOS_CR, estiloDe, fecharJanela, sigQd } from "../components/window.js
 import { adNovo, escolherApp, fecharMenu, mostrarSub, mudouMenu, pedirFecharNovo, pintarAdd } from "../screens/add-menu.js";
 import { abrirChegada, chegadaMudar, salvarChegada } from "../screens/arrival.js";
 import { buscarSensores, listaDoEditor, mudarQuadro, someVisita } from "../screens/board-editor.js";
+import { lookInFolder } from "../screens/photos-source.js";
 import { blocoDe, irAoBloco, juntarE, modeloDe, tempoTxt } from "../screens/boards.js";
 import { ORDEM } from "../screens/charts.js";
 import { caminhoDe, mapaTelas } from "../screens/chat.js";
@@ -143,7 +144,7 @@ document.addEventListener('click', async ev => {
     const l = a === 'qd-editar' ? S.e.quadro.listas.find(x => x.id === el.dataset.v) : null;
     S.qd = l ? { id: l.id, nome: l.nome, pronta: l.pronta || '', bloco: blocoDe(l.bloco), modo: l.sensores.length ? 'escolher' : 'auto', ligada: l.ligada, sensores: l.sensores.map(s => ({ ...s })) }
       : { id: '', nome: '', pronta: '', bloco: 'esq_baixo', ligada: true, sensores: [], lista: true };
-    S.qd.album = (l && l.album) || '';
+    S.qd.album = (l && l.album) || ''; S.qd.origem = (l && l.origem) || '';
     S.qd.limites = { ...(l && l.limites) };
     [S.qd.estilo, S.qd.colunas] = estiloDe(l || {});
     S.qd.tamanho = l && l.tamanho === 'compacto' ? 'compacto' : '';
@@ -151,6 +152,7 @@ document.addEventListener('click', async ev => {
     S.qd.orig = sigQd(S.qd);
     S.qdBusca = ''; S.qdAchados = null; S.qdAuto = null; S.confirma = null; delete S.busca.modelos;
     render();
+    if (S.qd.origem) lookInFolder();
     if (S.qd.pronta !== 'placar' && S.qd.pronta !== 'tempo' && !FIXOS_CR.includes(S.qd.pronta)) buscarSensores('');
   } else if (a === 'qd-modelo' || (a === 'qd-ver' && el.dataset.v !== undefined && S.qd && el.dataset.v !== (S.qd.pronta || ''))) {  // No Novo quadro, um quadro pronto ou Meus sensores
     const m = modeloDe(el.dataset.v);
@@ -164,6 +166,10 @@ document.addEventListener('click', async ev => {
         if (jn) { jn.scrollTop = 0; if (teclado()) jn.focus({ preventScroll: true }); }
       }
     }
+  } else if (a === 'qd-photos-from') {  // O quadro Fotos: o Google Fotos ou a pasta da casa
+    if (S.qd && (S.qd.origem || '') !== el.dataset.v) { S.qd.origem = el.dataset.v; S.qd.falta = false; if (S.qd.origem) lookInFolder(); else render(); }
+  } else if (a === 'qd-photos-again') {
+    if (S.qd) lookInFolder();
   } else if (a === 'qd-ver') {  // A janelinha da Prévia
     if (S.qd) { S.qdVer = true; render(); }
   } else if (a === 'qd-ver-fechar' || (a === 'qd-ver-fora' && ev.target === el)) {
@@ -180,7 +186,7 @@ document.addEventListener('click', async ev => {
     if (!qd) return;
     // O nome que o servidor recusaria, recusado aqui, com o campo à vista
     if (a !== 'qd-apagar' && !qd.pronta && !String(qd.nome || '').trim()) { qd.falta = true; toast('Dê um nome ao quadro.'); render(); recusar($('#qd-nome')); return; }
-    if (a !== 'qd-apagar' && qd.pronta === 'fotos' && !String(qd.album || '').trim()) { qd.falta = true; toast('Cole o link do álbum.'); render(); recusar($('#qd-album')); return; }
+    if (a !== 'qd-apagar' && qd.pronta === 'fotos' && !qd.origem && !String(qd.album || '').trim()) { qd.falta = true; toast('Cole o link do álbum.'); render(); recusar($('#qd-album')); return; }
     // A mesma lista que a Prévia mostra (listaDoEditor), com o código e o bloco (a chave fica como está)
     const m = a === 'qd-apagar' ? { apagar: qd.id }
       : { lista: { id: qd.id || (modeloDe(qd.pronta) ? qd.pronta : 'q' + Math.random().toString(36).slice(2, 8)), ...listaDoEditor(qd), bloco: blocoDe(qd.bloco) } };

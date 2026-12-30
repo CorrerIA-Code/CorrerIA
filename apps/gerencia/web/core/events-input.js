@@ -13,10 +13,11 @@ import { OUTRO_ATE, categoriaAprendida, diasTxt, maiuscula, numeroOutro } from "
 import { NF0, NF2, brl, hoje, iso, numDinheiro, parseNum, pct } from "../helpers/format.js";
 import { dateDecides } from "../helpers/investment-tax.js";
 import { taxaPartes, tipoDe, valorHoje } from "../helpers/investments-math.js";
+import { isWholeEmail, providerOf } from "../helpers/mail-providers.js";
 import { FB, bancoNomeDigitado, textoLimite, textoMeta } from "../screens/bank-form.js";
 import { FBEN, comGarantia, formOrigem } from "../screens/benefit-form.js";
 import { BLER } from "../screens/benefits-reader.js";
-import { CONHECIDOS, FREM, emailDeAdicionar } from "../screens/bill-emails.js";
+import { FREM, emailDeAdicionar } from "../screens/bill-emails.js";
 import { FCOF, PIX } from "../screens/cash-flow.js";
 import { CH, ajustarAlturaChat, botaoFalar2, chatMainAction, enviarChat, perguntaNova } from "../screens/chat.js";
 import { energiaAcao, setEnT } from "../screens/energy.js";
@@ -56,8 +57,9 @@ document.addEventListener('input', ev => {
   if (el.dataset.milhar != null) { const dig = el.value.replace(/\D/g, '').slice(0, 10); el.value = dig ? NF0.format(+dig) : ''; }
   if (el.id === 'en-preco' || el.id === 'en-extra' || el.id === 'en-onde') { (S.enRasc = S.enRasc || {})[el.id.slice(3)] = el.value; return; }
   if (el.dataset.mail) {
+    const asked = ({ email, servidor }) => [providerOf(email), isWholeEmail(email), !!servidor], before = asked(S.mailRasc || {});
     S.mailRasc = { ...S.mailRasc, [el.dataset.mail]: el.value };
-    if (el.dataset.mail === 'email') $('#mail-serv').hidden = !/@.+\../.test(el.value) || CONHECIDOS.test(el.value.trim());
+    if (asked(S.mailRasc).some((x, k) => x !== before[k])) render();  // Cada provedor pede uma coisa
     return;
   }
   if (el.dataset.of) { S.ofRasc = { ...S.ofRasc, [el.dataset.of]: el.value }; return; }  // o que foi colado não some quando outro cartão termina de carregar

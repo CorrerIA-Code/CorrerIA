@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.231.0
+
+- **Fotos na Tela cheia**: as fotos também vêm de uma pasta da casa. Em **Mais › Quadros**, no quadro **Fotos**, escolha **Pasta da casa** em **De onde vêm as fotos**. A janela diz onde pôr as fotos e quantas achou. A Tela cheia não recebe onde cada foto foi tirada.
+- **Google Fotos**: se ele parar de responder, as fotos já copiadas continuam na Tela cheia, e a linha do quadro mostra o que fazer.
+- **Nota fiscal**: o CorrerIA conhece todas as formas de pagamento e todas as bandeiras de cartão da nota. Uma forma nova chega sem atualizar o módulo.
+- **Avisos no navegador, no site próprio**: se o site não puder mandar avisos para o seu navegador, a tela diz quais servem. O registro mostra o endereço do serviço a quem administra.
+
 ## 1.230.0
 
 - **Correção urgente**: depois de 3 dias sem conseguir ler a lista de falhas do Home Assistant, o cartão **Avisos**, o quadro **Casa em dia** e a IA dizem desde quando.

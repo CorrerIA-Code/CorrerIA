@@ -12,7 +12,8 @@ As regras do programa do site (`site/`): a entrada, os avisos, os lugares, os ap
   que precisa dos aparelhos entra em `DOS_APARELHOS`, no `board/catalog.py`.
 - **Os avisos do site**: cada navegador com o Receber avisos é, para os apps, um `notify.mobile_app_site_<id>` com o
   rastreador `device_tracker.site_<id>` na pessoa: nenhum app sabe a diferença, e um serviço ou um campo de aviso novo entra ali. O endereço que o navegador
-  manda só vale nos serviços de aviso conhecidos (`SERVICOS`): fora deles, o site mandaria pedidos a qualquer lugar. Só recebe o aparelho com a sessão aberta. O
+  manda só vale nos serviços de aviso conhecidos (a tabela viva `push-services.json`, conferida no `lib/push-services.js`, que guarda os domínios de cada empresa): fora deles, o site mandaria pedidos a
+  qualquer lugar. O que não está nela vai para o registro, só com o nome do servidor. Só recebe o aparelho com a sessão aberta. O
   corpo do aviso e o segredo de um botão nunca vão para o registro, e o botão que pede o aparelho desbloqueado só vale tocado dentro do site (`/-/responder`).
 - **Os lugares e o tempo do site**: com a base no site, a casa, os lugares, o tempo e quem está em cada um são
   `zone.home`, `zone.site_<lugar>`, `weather.site_casa` e `device_tracker.site_<id>`, com as palavras do Home Assistant: nenhum app sabe a diferença. Um serviço

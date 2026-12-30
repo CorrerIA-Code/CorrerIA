@@ -3,6 +3,10 @@ import os
 import unittest
 
 from tests import test_screen_email as E
+from tests.base import importar_servidor
+
+importar_servidor()
+from services import mail_servers  # noqa: E402
 
 FOTOS = os.environ.get("GE_FOTOS", "")
 CAMPOS = "[...document.querySelectorAll('#email [data-mail]')].filter(x => x.offsetParent).map(x => x.id)"
@@ -59,6 +63,52 @@ class CaixaDeEntrada(E.TelaEmail):
         self.assertIn("não foi aceito", self.texto("#email .of-parou"))
         self.assertEqual((self.js(CAMPOS), self.js("document.querySelector('#mail-email').value")), (["mail-email", "mail-senha"], "ana@exemplo.com"), "só falta a senha nova")
         self.foto("recusada")
+
+    def test_cada_provedor_diz_qual_senha(self):
+        self.abrir_com([], ui=E.INTEG)
+        self.pg.fill("#mail-email", "ana@gmail.com")
+        self.assertIn("O Gmail só aceita a senha de app.", self.texto("#email"))
+        self.assertEqual(self.js("document.querySelector('#email .campo .ajuda a').href"), "https://myaccount.google.com/apppasswords")
+        self.assertIn("Servidor: imap.gmail.com", self.texto("#email"))
+        self.assertEqual(self.js("document.activeElement.id"), "mail-email", "quem escreve continua no campo")
+        self.pg.fill("#mail-email", "ana@terra.com.br")
+        self.assertIn("Senha do e-mail", self.texto("#email"))
+        self.pg.fill("#mail-email", "ana@uol.com.br")
+        self.assertIn("Antes, ligue o IMAP nas configurações do site do UOL.", self.texto("#email"))
+        self.foto("provedor")
+
+    def test_o_provedor_que_nao_aceita_senha_avisa_antes(self):
+        self.abrir_com([], ui=E.INTEG)
+        self.pg.fill("#mail-email", "ana@hotmail.com")
+        self.assertEqual(self.js(CAMPOS), ["mail-email"])
+        self.assertEqual(self.texto("#mail-refused"), mail_servers.no_password_text("ana@hotmail.com"), "a mesma frase do servidor")
+        self.assertFalse(self.js("!!document.querySelector('#email [data-a=\"mail-salvar\"]')"))
+        self.foto("sem-senha")
+        self.clicar('#email [data-v="mail-servidor"]')
+        self.pg.fill("#mail-servidor", "imap.exemplo.com")
+        self.assertEqual(self.js(CAMPOS), ["mail-email", "mail-senha", "mail-servidor"], "com outro servidor, o da pessoa vale mais")
+
+    def test_o_servidor_que_a_pessoa_escreve(self):
+        self.abrir_com([], ui=E.INTEG)
+        self.addCleanup(lambda: self.js("(T.ABERTOS.delete('mail-servidor'), true)"))
+        self.trocar_api("emailConta", "async function (c) { this.__foi = c; return window.__api0.emailConta.call(this, c); }")
+        self.pg.fill("#mail-email", "ana@gmail.com")
+        self.pg.fill("#mail-senha", "abcd efgh ijkl mnop")
+        self.clicar('#email [data-v="mail-servidor"]')
+        self.assertEqual(self.js("document.querySelector('#mail-servidor').placeholder"), "imap.gmail.com")
+        for typed, sent in (("", "imap.gmail.com"), ("imap.exemplo.com", "imap.exemplo.com")):
+            self.pg.fill("#mail-servidor", typed)
+            self.assertEqual(self.js("T.chosenServer('ana@gmail.com')"), sent)
+        self.clicar('#email [data-a="mail-salvar"]')
+        self.pg.wait_for_selector('#email [data-a="mail-tirar"]')
+        self.assertEqual(self.js("T.api.__foi.servidor"), "imap.exemplo.com")
+
+    def test_um_provedor_novo_na_tabela(self):
+        self.addCleanup(lambda: self.js("(T.useOutsideRules(null), true)"))
+        self.abrir_com([], ui=E.INTEG)
+        self.js("(T.useOutsideRules({ mail_servers: { provedores: [{ nome: 'Lua', dominios: ['lua.exemplo.com.br'], servidor: 'imap.lua.exemplo.com.br', senha: 'nao' }] } }), true)")
+        self.pg.fill("#mail-email", "ana@lua.exemplo.com.br")
+        self.assertEqual(self.texto("#mail-refused"), "O Lua não deixa o GerencIA entrar com senha. Encaminhe as faturas para um e-mail de outro provedor e ligue esse e-mail aqui.")
 
 
 if __name__ == "__main__":

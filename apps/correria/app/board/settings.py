@@ -28,10 +28,13 @@ def limpar(q):
                     and len(sens) < teto and all(x["id"] != s["id"] for x in sens):
                 nome = " ".join(str(s.get("nome") or "").split())[:catalog.MAX_NOME]
                 sens.append({"id": s["id"], **({"nome": nome} if nome else {})})
-        try:  # O quadro Fotos é o link do álbum; sem ele, não há quadro
+        folder = pronta == "fotos" and l.get("origem") == "pasta"  # As fotos vêm da pasta da casa (photos.py)
+        try:  # Do Google Fotos, o quadro é o link do álbum; sem ele, não há quadro
             album = photo_album.limpar_link(l.get("album")) if pronta == "fotos" else ""
         except ValueError:
-            continue
+            if not folder:
+                continue
+            album = ""
         nome = dict(catalog.PRONTAS)[pronta] if pronta in dict(catalog.PRONTAS) else catalog.MODELO[pronta][1] if pronta else " ".join(str(l.get("nome") or "").split())[:catalog.MAX_NOME]
         if not nome:
             continue
@@ -46,7 +49,7 @@ def limpar(q):
         if catalog.some_visita(l) != (pronta in catalog.SOME_VISITA):  # Só o que a pessoa mudou
             forma["some_visita"] = catalog.some_visita(l)
         limites = catalog.valid_limits(pronta, l.get("limites"))
-        listas.append({"id": lid, "nome": nome, **({"pronta": pronta} if pronta else {}), "bloco": bloco, "ligada": l.get("ligada") is not False, "sensores": sens, **({"album": album} if album else {}), **({"limites": limites} if limites else {}), **forma})
+        listas.append({"id": lid, "nome": nome, **({"pronta": pronta} if pronta else {}), "bloco": bloco, "ligada": l.get("ligada") is not False, "sensores": sens, **({"album": album} if album else {}), **({"origem": "pasta"} if folder else {}), **({"limites": limites} if limites else {}), **forma})
     novo = not isinstance(q.get("listas"), list)
     for p, n in catalog.PRONTAS:
         if p not in vistos:  # A pronta nova chega desligada numa casa que já tinha o quadro
@@ -85,7 +88,7 @@ def conferir(q):
             raise ValueError("Esconder com visita liga ou desliga.")
         if l.get("pronta") and not isinstance(l["pronta"], str):  # pode vir um número ou uma lista
             raise ValueError("Esse quadro pronto não existe.")
-        if l.get("pronta") == "fotos":
+        if l.get("pronta") == "fotos" and l.get("origem") != "pasta":
             photo_album.limpar_link(l.get("album"))
         if "limites" in l:
             catalog.check_limits(l["limites"], tables.limits())
@@ -186,8 +189,8 @@ def mudar(q, args, estados):
             if m:
                 if len(q["listas"]) >= catalog.MAX_LISTAS:
                     raise ValueError(f"Já há {catalog.MAX_LISTAS} listas.")
-                if m[0] == "fotos" and not args.get("album"):
-                    raise ValueError("Falta o album: o link compartilhado do álbum do Google Fotos. Peça à pessoa.")
+                if m[0] == "fotos" and not args.get("album") and args.get("fotos_de") != "pasta":
+                    raise ValueError("Falta dizer de onde vêm as fotos. Pergunte à pessoa: o link compartilhado de um álbum do Google Fotos (album) ou a pasta da casa (fotos_de pasta).")
                 atual = {"id": m[0], "nome": m[1], "pronta": m[0], "bloco": "esq_baixo", "ligada": True, "sensores": []}
                 q["listas"].append(atual)
                 feito.append(f"quadro pronto «{m[1]}» adicionado")
@@ -261,7 +264,17 @@ def mudar(q, args, estados):
                 if atual.get("pronta") != "fotos":
                     raise ValueError("album vale só no quadro Fotos.")
                 atual["album"] = photo_album.limpar_link(args["album"])
+                atual.pop("origem", None)
                 feito.append(f"«{atual['nome']}» com o álbum do link")
+            if "fotos_de" in args and "album" not in args:
+                if atual.get("pronta") != "fotos" or args["fotos_de"] not in ("google", "pasta"):
+                    raise ValueError("fotos_de vale só no quadro Fotos: google ou pasta.")
+                if args["fotos_de"] == "google" and not atual.get("album"):
+                    raise ValueError("Falta o album: o link compartilhado do álbum do Google Fotos. Peça à pessoa.")
+                atual.pop("origem", None)
+                if args["fotos_de"] == "pasta":
+                    atual["origem"] = "pasta"
+                feito.append(f"«{atual['nome']}» com {'as fotos da pasta da casa' if args['fotos_de'] == 'pasta' else 'o álbum do Google Fotos'}")
             if "limites" in args:  # null num limite volta ao da tabela
                 fields = catalog.LIMITES.get(atual.get("pronta"))
                 if not fields or not isinstance(args["limites"], dict) or any(k not in fields for k in args["limites"]):
@@ -273,7 +286,7 @@ def mudar(q, args, estados):
             if "some_com_visita" in args:
                 atual["some_visita"] = args["some_com_visita"] is True
                 feito.append(f"«{atual['nome']}» {'sai' if atual['some_visita'] else 'fica'} com a visita")
-    elif any(k in args for k in ("sensores", "novo_nome", "ligada", "apagar", "automatico", "estilo", "colunas", "tamanho", "album", "limites", "some_com_visita")) or ("bloco" in args and "segundos" not in args):
+    elif any(k in args for k in ("sensores", "novo_nome", "ligada", "apagar", "automatico", "estilo", "colunas", "tamanho", "album", "fotos_de", "limites", "some_com_visita")) or ("bloco" in args and "segundos" not in args):
         raise ValueError("Falta a lista (o nome dela).")
     if not feito:
         raise ValueError("Nada a mudar: mande ligado, segundos (com o bloco) ou uma lista (com sensores, automatico, bloco, novo_nome, ligada ou apagar).")

@@ -30,7 +30,7 @@ class TestTables(Base):
                 self.assertEqual(self.pg.evaluate(ROWS), shown)
                 self.assertEqual(self.pg.evaluate(BUTTON), {"gaps": [14, 18], "same": True, "inside": True, "wide": False})
         self.assertEqual([t[0] for t in shown], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra", "Sites oficiais, para o É golpe?", "Preço do WhatsApp",
-                                                   "Entrada na Amazon, para a Alexa", "Consulta da nota em cada estado", "Para onde vai o áudio do Falar", "Limites do OpenRouter", "Limites do Google", "Fim dos modelos de IA"])
+                                                   "Entrada na Amazon, para a Alexa", "Consulta da nota em cada estado", "Formas de pagamento da nota", "Para onde vai o áudio do Falar", "Limites do OpenRouter", "Limites do Google", "Fim dos modelos de IA"])
 
     def test_update_now(self):
         self.card()

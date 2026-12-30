@@ -8,7 +8,7 @@ from services import hourly_salary
 from services import emergency_fund
 from services import due_notices
 
-VERSAO = "1.247.5"
+VERSAO = "1.248.0"
 PORTA = int(os.environ.get("GERENCIA_PORTA", "8099"))
 DATA_DIR = os.environ.get("GERENCIA_DATA", "/data")
 SHARE_DIR = os.environ.get("GERENCIA_SHARE", "/share/gerencia")

@@ -2,7 +2,7 @@
 """Leva os arquivos de shared/ para onde cada app os procura.
 
 O que os apps têm em comum mora uma vez só em shared/. Antes dos testes e de montar a imagem, este programa põe a cópia no lugar
-(shared/python/pdf.py → apps/gerencia/app/pdf.py). As cópias não vão para o git e não se editam: mude em shared/ e rode de novo.
+(shared/python/pdf.py → apps/gerencia/app/pdf.py). As cópias não vão para o git e não se editam: mude em shared/ e rode de novo. As do site (SITE) vão.
 
   python3 tools/sync_shared.py                 põe as cópias em dia
   python3 tools/sync_shared.py --check         só confere (o GitHub usa): nada falta no manifesto e nenhuma cópia está no git
@@ -21,6 +21,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, ".sync-shared.json")  # o que foi entregue da última vez: é como se vê que uma cópia foi editada
 IGNORE = os.path.join(ROOT, "apps", ".gitignore")
+# o site se monta na máquina de cada casa, só com a pasta site/: estas cópias vão para o git, e o --check confere que são iguais
+SITE = {"shared/node/live-tables.js": "site/app/lib/live-tables.js", "shared/tables/push-services.json": "site/app/tables/push-services.json"}
 
 
 def load():
@@ -77,6 +79,10 @@ def sync(force=False):
     for dst in set(state) - {d for _, d, _ in ts}:  # um app que deixou de usar o arquivo
         if digest(os.path.join(ROOT, dst)) == state[dst]:
             os.remove(os.path.join(ROOT, dst))
+    for src, dst in SITE.items():
+        if digest(os.path.join(ROOT, src)) != digest(os.path.join(ROOT, dst)):
+            os.makedirs(os.path.dirname(os.path.join(ROOT, dst)), exist_ok=True)
+            shutil.copyfile(os.path.join(ROOT, src), os.path.join(ROOT, dst))
     write_ignore(ts)
     with open(STATE, "w", encoding="utf-8", newline="\n") as f:
         json.dump({**{d: state[d] for _, d in edited if d in state}, **new}, f, indent=0, sort_keys=True)
@@ -91,7 +97,8 @@ def check():
     for src in sorted({s for s, _, _ in ts}):
         if not os.path.exists(os.path.join(ROOT, src)):
             bad.append(f"{src}: está no manifesto e não existe")
-    known = {s for s, _, _ in ts} | {"shared/manifest.json"}
+    known = {s for s, _, _ in ts} | {"shared/manifest.json"} | set(SITE)
+    bad += [f"{dst}: não é igual a {src}; rode tools/sync_shared.py e guarde" for src, dst in SITE.items() if digest(os.path.join(ROOT, src)) != digest(os.path.join(ROOT, dst))]
     for folder, _, names in os.walk(os.path.join(ROOT, "shared")):
         for n in names:
             p = os.path.relpath(os.path.join(folder, n), ROOT).replace(os.sep, "/")

@@ -15,6 +15,7 @@ from services import coding, config, from_phone, government_emails, home_alerts,
 import settings
 from board import catalog
 from board import nasa
+from board import photos
 from board import screen
 
 # ---------------------------------------------------------------- a tela (porta 8099, pelo painel)
@@ -121,7 +122,7 @@ def estado(chave=None):
                        limites=tables.for_boards(),  # os campos dos quadros que avisam a partir de um número
                        placar_off=screen.quadro_desligado("placar"),  # As Recompensas desligadas na CronologIA
                        nasa=nasa.status(),
-                       fotos=screen.ALBUM_FOTOS.estado(),  # Quantas cópias do álbum há, se está copiando e o último erro
+                       fotos=photos.screen_state(),  # Quantas fotos há, de onde vêm e o que falta
                        escondidos=sorted(catalog.DOS_APARELHOS) if context.AGENDAS.base == "site" else [],
                        proprios=sorted(catalog.VIS)),  # Os quadros com desenho próprio
         # As rondas: o prazo do aviso, os cômodos atrasados (conferidos de hora em hora) e as últimas 30 do histórico

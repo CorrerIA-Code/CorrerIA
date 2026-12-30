@@ -36,7 +36,7 @@ from board import catalog
 from board import settings as board_settings
 from board import now
 from board import nasa
-from board import screen
+from board import photos
 import contextlib
 
 # ---------------------------------------------------------------- configuração
@@ -562,7 +562,7 @@ def salvar_config(corpo):
     if "alexa_compras" in corpo or "alexa_tarefas" in corpo:
         alexa_devices.ALEXA.acorda.set()
     if "quadro" in corpo or "quadro_mudar" in corpo:  # O quadro Fotos entrou, saiu ou trocou de álbum
-        screen.ALBUM_FOTOS.acorda.set()
+        photos.ALBUM_FOTOS.acorda.set()
         nasa.PHOTO.wake.set()
     if "saiu_aviso" in corpo:  # Ligado, já olha quem está em casa; desligado, o aviso aberto sai dos celulares
         threading.Thread(target=home_alerts.SAIDA.volta, args=(True,), daemon=True).start()

@@ -10,6 +10,7 @@ import { attrs, html, keyedRow, keyedRows, nothing, pedacos, valorVivo } from ".
 import { comAddAqui } from "./add-menu.js";
 import { comBlocos } from "./find-things.js";
 import { topoTela } from "./more.js";
+import { albumProblem, folderCount } from "./photos-source.js";
 import { digitado } from "./settings-messages.js";
 
 export function cardQuadro(e) {
@@ -95,8 +96,9 @@ const nSens = k => `${k} ${k === 1 ? 'sensor' : 'sensores'}`;
 // (ou o que falta), e não o que ele é
 function subFotos() {
   const F = (S.e.quadro || {}).fotos || {}, uma = F.n === 1;
+  if (F.origem) return folderCount(F);
   return F.copiando || (!F.n && !F.erro) ? `Copiando as fotos do álbum${F.total ? `: ${F.n} de ${F.total}` : ''}.`
-    : F.erro ? `${F.erro}${F.n ? ` ${uma ? 'A foto guardada continua' : `As ${F.n} fotos guardadas continuam`} na Tela cheia.` : ''}`
+    : F.erro ? albumProblem(F)
       : uma ? '1 foto do álbum.' : `${F.n} fotos do álbum, em ordem aleatória.`;
 }
 const subNasa = l => { const n = (S.e.quadro || {}).nasa || {}; return l.id && n.erro && !n.dia ? n.erro : modeloDe('nasa').sub; };

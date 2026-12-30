@@ -1,5 +1,5 @@
 """Nota fiscal (nfce.py), os casos de borda que o test_u_nfce.py não pega: o endereço e a chave que entram, os números
-e os nomes do cupom, o pagamento, o XML e o HTML estragados, a verificação da SEFAZ, a SI5 Global e as bases abertas
+e os nomes do cupom, o XML e o HTML estragados, a verificação da SEFAZ, a SI5 Global e as bases abertas
 que falham, e a base local de EAN (o cache). Sem rede: a resposta é trocada por dentro. Lojas, itens e valores
 inventados."""
 import io
@@ -11,8 +11,9 @@ import urllib.error
 
 from shared import nfce
 
-with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", "receipt-portals.json"), encoding="utf-8") as _f:
-    nfce.receipt_portals.use_table(json.load(_f)["data"])
+for _module in (nfce.receipt_portals, nfce.payment_codes):
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables", f"{_module.TABLE}.json"), encoding="utf-8") as _f:
+        _module.use_table(json.load(_f)["data"])
 
 EAN13 = "7891000100103"  # EAN-13 válido
 EAN13_B = "7891000053508"  # outro EAN-13 válido
@@ -128,20 +129,6 @@ class TestNumerosNomesEPagamento(unittest.TestCase):
         self.assertEqual(nfce.sugerir_destino("PECA EXEMPLO", "55"), "item")
         self.assertEqual(nfce.sugerir_destino("PANELA EXEMPLO 20CM", "65"), "item")
         self.assertEqual(nfce.sugerir_destino("BISCOITO EXEMPLO", "65"), "consumivel")
-
-    def test_pagamento(self):
-        P = nfce._normalizar_pagamento
-        self.assertEqual(P("17"), {"meio": "pix", "rotulo": "PIX"})
-        self.assertEqual(P("Cartão de Crédito", "Mastercard"), {"meio": "credito", "rotulo": "Cartão de crédito (Mastercard)"})
-        self.assertEqual(P("Cartao de debito", "06"), {"meio": "debito", "rotulo": "Cartão de débito (Elo)"})
-        self.assertEqual(P("Pagamento Instantâneo"), {"meio": "pix", "rotulo": "PIX"})
-        self.assertEqual(P("Dinheiro"), {"meio": "dinheiro", "rotulo": "Dinheiro"})
-        self.assertEqual(P("Vale Refeição"), {"meio": "vale", "rotulo": "Vale"})
-        self.assertEqual(P("Crédito", "99 - Outros"), {"meio": "credito", "rotulo": "Cartão de crédito"})
-        self.assertEqual(P("Débito", "7 - Bandeira Exemplo"), {"meio": "debito", "rotulo": "Cartão de débito (Bandeira Exemplo)"})
-        self.assertEqual(P("Dinheiro", "Visa"), {"meio": "dinheiro", "rotulo": "Dinheiro"})  # bandeira só no cartão
-        self.assertEqual(P(""), {"meio": "", "rotulo": ""})
-        self.assertEqual(P("Boleto"), {"meio": "", "rotulo": ""})
 
     def test_agrupar_e_finalizar(self):
         self.assertIsNone(nfce._finalizar_item("   "))

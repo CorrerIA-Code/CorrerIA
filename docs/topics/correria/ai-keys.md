@@ -62,6 +62,7 @@ O mesmo cartão tem outras, que o CorrerIA também busca uma vez por dia:
 - **Preço do WhatsApp**: quantas respostas a Meta dá de graça por mês e quanto custa cada uma depois.
 - **Entrada na Amazon, para a Alexa**: a versão do aplicativo com que o CorrerIA entra na sua conta.
 - **Consulta da nota em cada estado**: onde a nota fiscal abre pela chave, da lista das secretarias da Fazenda.
+- **Formas de pagamento da nota**: o nome de cada forma de pagamento e de cada bandeira de cartão da nota fiscal, das tabelas do [Portal da NF-e](https://www.nfe.fazenda.gov.br/).
 - **Limites do OpenRouter**: quantos pedidos grátis ele dá, para antes de a sua conta responder.
 - **Limites do Google**: quantas buscas por dia a chave do YouTube dá.
 - **Fim dos modelos de IA**: o dia em que cada modelo sai do ar e o que usar no lugar, das páginas da Anthropic, do Google e da OpenAI.

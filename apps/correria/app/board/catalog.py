@@ -139,7 +139,7 @@ MODELOS_DO_QUADRO = (
     ("cotas", "Cotas das integrações", "Quanto do limite gratuito das integrações de cada módulo já foi usado.", ""),
     ("voo", "Próximo voo", "Quanto tempo falta para o voo, destino, horário e portão.", "cronologia"),
     # Painel único de atrasados + lista rápida de itens amados e odiados. As cópias de um álbum do Google Fotos (photo_album.py); só na Tela cheia
-    ("fotos", "Fotos", "As fotos de um álbum do Google Fotos, em ordem aleatória, na Tela cheia.", ""),
+    ("fotos", "Fotos", "As fotos de um álbum do Google Fotos ou de uma pasta da casa, em ordem aleatória, na Tela cheia.", ""),
     ("nasa", "Foto da NASA do dia", "A foto de astronomia que a NASA escolhe a cada dia, com o nome de quem fez, na Tela cheia.", ""),
     ("atencao", "Atenção agora", "Só o que está atrasado agora: remédios, rotinas, contas e tarefas.", ""),
     ("amados", "Amados e odiados", "Os itens amados e odiados do InventarIA, para acertar nas compras.", "inventario"),

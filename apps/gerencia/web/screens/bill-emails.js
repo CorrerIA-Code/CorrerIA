@@ -13,6 +13,7 @@ import { S, normalizar } from "../core/state.js";
 import { SO_CHAVES, onlyAdminNote } from "../core/theme.js";
 import { contaDe, materializar, ymDe, ymHoje } from "../helpers/cash-math.js";
 import { brl, clone, fData, fDataC, hoje, junta, pData, plural, uid } from "../helpers/format.js";
+import { appPasswordProvider, isWholeEmail, noPasswordText, providerOf, refusesPassword } from "../helpers/mail-providers.js";
 import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
@@ -102,6 +103,11 @@ export function abrirEmail(id) {
     iaLer();
   }).catch(e => { if (IAS && IAS.email === id) { IAS.erro = e.message; pintarFolha(); } });
 }
+/* O servidor de quem usa o Home Assistant vai na integração de lá */
+function imapExample() {
+  const p = appPasswordProvider();
+  return `Adicione a integração IMAP${p ? `: no ${p.nome}, ${p.servidor}, porta ${p.porta || 993}, com uma senha de app` : ''}.`;
+}
 export function cardEmail() {
   const a = S.d.ajustes, on = a.email === true;
   if (on && S.emails === undefined) carregarEmails(true);
@@ -114,7 +120,7 @@ export function cardEmail() {
   if (!E) h = juntar(h, faltaCartao('emails') || html`<div class="status manual">Procurando as contas de e-mail…</div>`);
   else if (daqui) h = juntar(h, contasDeEmail(E), procurarEmail(E));
   else if (!C) h = juntar(h, html`<div class="status manual">Não consegui ver as contas de e-mail do Home Assistant.</div>`);
-  else if (!C.length) h = juntar(h, html`<div class="status manual">Nenhuma conta de e-mail no Home Assistant. Adicione a integração IMAP: no Gmail, imap.gmail.com, porta 993, com uma senha de app.</div>`);
+  else if (!C.length) h = juntar(h, html`<div class="status manual">Nenhuma conta de e-mail no Home Assistant. ${imapExample()}</div>`);
   else h = juntar(h, html`<div class="status${C.every(c => c.ok) && E.conectada ? '' : ' manual'}">${C.map(c => emTexto(c.nome) + (c.ok ? '' : ' (com erro no Home Assistant)')).join(' · ')}${E.conectada ? '' : ' · conectando…'}</div>`,
     procurarEmail(E));
   const de = a.email_de || [];
@@ -207,19 +213,35 @@ export function openFinanceAcao(corpo, ok, espera) {
 }
 export const rascOF = k => String(($('#of-' + k) || {}).value || '').trim();
 /* As contas de e-mail sem o Home Assistant. A senha é a de app, só para isto: o app só lê, e ela não volta para a tela */
-export const CONHECIDOS = /@(gmail|googlemail|icloud|me|mac|yahoo|aol|zoho|fastmail)\.com$|@yahoo\.com\.br$|@(uol|bol|terra)\.com\.br$/i;
+/* O servidor que vai com o Salvar: o escrito; o campo apagado volta ao do provedor */
+export function chosenServer(email) {
+  const field = $('#mail-servidor'), draft = String((field || S.mailRasc || {})[field ? 'value' : 'servidor'] || '').trim();
+  return draft || (field && (providerOf(email) || {}).servidor) || '';
+}
+/* Qual senha o provedor aceita e onde ela é criada */
+function passwordHint(p) {
+  const kind = p.senha === 'app' ? `O ${p.nome} só aceita a senha de app.` : p.senha === 'conta' ? `O ${p.nome} usa a senha do próprio e-mail.` : `Se o ${p.nome} tiver senha de app, crie uma e use aqui. Se não, use a senha do e-mail.`;
+  return html`<div class="ajuda">${kind}${p.ativar ? ` Antes, ligue o IMAP nas configurações do site do ${p.nome}.` : ''}${p.pagina ? html` ${site(p.pagina, 'Criar a senha de app')}` : ''}</div>`;
+}
+function mailForm(bad) {
+  const R = S.mailRasc || {}, email = R.email != null ? R.email : bad ? bad.nome : '', p = providerOf(email), isBad = !!bad && bad.nome === email;
+  const own = R.servidor != null ? R.servidor : (isBad && bad.servidor) || '', account = !!p && p.senha === 'conta', refused = refusesPassword(p) && !own;
+  const field = (k, icon, title, example, value, type, hint = '') => html`<div class="campo">${rotuloCampo(icon, title, 'mail-' + k)}
+    <input class="inp" id="mail-${k}" data-mail="${k}" type="${type}" inputmode=${type === 'email' ? 'email' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo(value || '')} placeholder="${example}">${hint}</div>`;
+  const serverField = () => field('servidor', 'globe', 'Servidor IMAP', p ? p.servidor : 'imap.exemplo.com.br', own, 'text');
+  const server = p || isBad ? recolhido('mail-servidor', !refused && (own || p) ? `Servidor: ${own || p.servidor}` : 'Usar outro servidor', 1, serverField, 'globe', false) : isWholeEmail(email) ? serverField() : '';
+  return pedacos([field('email', 'mail', 'E-mail', 'ana@exemplo.com', email, 'email'),
+    refused ? html`<div class="status manual" id="mail-refused" role="status">${noPasswordText(p)}</div>` : field('senha', 'lock', account ? 'Senha do e-mail' : 'Senha de app', account ? 'Escreva aqui' : 'Cole aqui', R.senha, 'password', p ? passwordHint(p) : ''),
+    server, refused ? '' : html`<button class="btn out larga" data-a="mail-salvar" ${attrs(S.mailBusca ? { disabled: true } : null)}>${ic('check')}Salvar e testar</button>`]);
+}
 function contasDeEmail(E) {
-  const dono = administra(), L = E.caixas || [], R = S.mailRasc || {}, ruim = L.find(c => c.recusada), novo = !L.length || ruim || S.mailNova, ocupado = S.mailBusca ? { disabled: true } : null;
-  const end = R.email != null ? R.email : ruim ? ruim.nome : '';
-  const campo = (k, icone, titulo, dica, valor, tipo) => html`<div class="campo">${rotuloCampo(icone, titulo, 'mail-' + k)}
-    <input class="inp" id="mail-${k}" data-mail="${k}" type="${tipo}" inputmode=${tipo === 'email' ? 'email' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo(valor || '')} placeholder="${dica}"></div>`;
+  const dono = administra(), L = E.caixas || [], ruim = L.find(c => c.recusada), novo = !L.length || ruim || S.mailNova;
   return pedacos([L.length ? html`<div class="email-contas">${L.map(c => html`<div class="email-l"><span><b>${c.nome}</b>${c.erro ? html`<small class="of-parou">${c.erro}</small>` : html`<small>Confere a caixa de entrada a cada 5 minutos.</small>`}</span>${dono ? html`
       <button class="icbtn" data-a="mail-tirar" data-v="${c.id}" tabindex="-1" aria-label="Tirar ${c.nome}">${ic('trash', 'ic-s')}</button>` : ''}</div>`)}</div>` : !dono ? html`<div class="status manual">Nenhuma conta de e-mail ligada.</div>` : html`<div class="passos-box"><b>Como configurar</b><ol class="passos">
-      <li>No Gmail, ligue a verificação em duas etapas e crie uma ${site('https://myaccount.google.com/apppasswords', 'senha de app')}. Nos outros provedores, ela fica na parte de segurança da conta.</li>
-      <li>Escreva aqui o seu e-mail e a senha de app. O GerencIA só lê: nada muda na sua caixa de entrada.</li></ol></div>`, !dono ? onlyAdminNote('nota antes') : !novo ? html`<button class="btn out larga" data-a="mail-nova">${ic('plus')}Outra conta de e-mail</button>`
-      : html`${campo('email', 'mail', 'E-mail', 'ana@exemplo.com', end, 'email')}${campo('senha', 'lock', 'Senha de app', 'Cole aqui', R.senha, 'password')}
-    <div id="mail-serv" ?hidden=${live(!!(!/@.+\../.test(end) || CONHECIDOS.test(end) || (ruim && ruim.nome === end)))}>${campo('servidor', 'globe', 'Servidor IMAP', 'imap.exemplo.com.br', R.servidor, 'text')}</div>
-    <button class="btn out larga" data-a="mail-salvar" ${attrs(ocupado)}>${ic('check')}Salvar e testar</button>`]);
+      <li>Escreva o seu e-mail. O cartão mostra qual senha o provedor aceita.</li>
+      <li>Se o cartão pedir senha de app, crie uma. No Gmail, ligue antes a verificação em duas etapas.</li>
+      <li>Cole a senha aqui. O GerencIA só lê: nada muda na sua caixa de entrada.</li></ol></div>`,
+    !dono ? onlyAdminNote('nota antes') : !novo ? html`<button class="btn out larga" data-a="mail-nova">${ic('plus')}Outra conta de e-mail</button>` : mailForm(ruim)]);
 }
 export function mailAcao(corpo, ok, espera) {
   if (S.mailBusca) return Promise.resolve();

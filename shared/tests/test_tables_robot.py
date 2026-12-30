@@ -287,6 +287,9 @@ class WatchBase(unittest.TestCase):
                                                       "<h3>Which traffic uses which range</h3><code>153.61.216.0/21</code>").encode(),
                      "https://www.cloudflare.com/ips-v4": b"173.245.48.0/20\n103.21.244.0/22\n", "https://www.cloudflare.com/ips-v6": b"2400:cb00::/32\n2a06:98c0::/29\n",
                      self.SOURCES["robot-walls"]: b"<p>The page will have the <code>cf-mitigated</code> header present and set to <code>challenge</code>. For the cf-mitigated header, challenge is the only valid value.</p>",
+                     **{next(url for name, _, _, url, _ in watch.PAGES if name == page): text for page, text in (
+                         ("push-chrome", b'const char kEndpoint[] = "https://fcm.googleapis.com/fcm/send/"; const char kWeb[] = "https://fcm.googleapis.com/wp/";'), ("push-firefox", b'pref("dom.push.serverURL", "wss://push.services.mozilla.com/");'),
+                         ("push-mozilla", b"POST https://updates.push.services.mozilla.com/wpush/v1/..."), ("push-windows", b'<DNS FQDN="*.notify.windows.com"/>'.replace(b"<", b"&lt;")), ("push-safari", b'{"code":"https:\\/\\/*.push.apple.com"}'))},
                      self.SOURCES["age-ratings"]: "<p>Atualizado em 19/01/2026</p><b>Portaria MJSP nº 1.048, de 2025</b>: baixar <b>Portaria MJ nº 502 de 2021</b> e a Portaria MJ nº 502 de 2021".encode(),
                      self.SOURCES["savings-rule"]: "<p>II - como remuneração adicional, por juros de:</p><p>a) 1% ao mês; ou</p><p>b) metade da Selic, nos demais casos. Outro artigo.</p>".encode(),
                      self.SOURCES["card-iof"]: ("<p>V - cartão emitido no exterior: zero;</p><p>VII - nas operações de câmbio destinadas a compras no exterior, observado o disposto no inciso VIII: 3,5% (três e meio); <i>(redação dada "
@@ -529,7 +532,7 @@ class EveryTableTest(unittest.TestCase):
         pages = update.sources(TABLES)
         self.assertLessEqual({*update.WEEKLY, *(name for name, *_ in watch.PAGES)}, set(pages))
         for name, (url, tables) in pages.items():
-            self.assertTrue(url.startswith("https://") and (tables or name in (update.ANDROID, update.MCP) or any(p[0] == name and "`" in p[2] for p in watch.PAGES)), name)
+            self.assertTrue(url.startswith("https://") and (tables or name in (update.ANDROID, update.MCP, update.google_album.NAME) or any(p[0] == name and "`" in p[2] for p in watch.PAGES)), name)
 
     def test_a_tabela_sem_robo_e_a_que_ninguem_ligou(self):
         with tempfile.TemporaryDirectory() as folder:

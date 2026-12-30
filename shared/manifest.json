@@ -743,6 +743,10 @@
     "correria",
     "inventaria"
    ],
+   "payment_codes.py": [
+    "correria",
+    "inventaria"
+   ],
    "open_facts.py": [
     "economia",
     "inventaria"
@@ -1636,6 +1640,9 @@
    "banks.json": [
     "gerencia"
    ],
+   "mail-servers.json": [
+    "gerencia"
+   ],
    "subscriptions.json": [
     "gerencia"
    ],
@@ -1643,6 +1650,10 @@
     "economia"
    ],
    "receipt-portals.json": [
+    "correria",
+    "inventaria"
+   ],
+   "payment-codes.json": [
     "correria",
     "inventaria"
    ],

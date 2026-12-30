@@ -32,8 +32,10 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `openrouter-limits.json` | na quarta, os limites grátis do OpenRouter, da página dele, e se o modelo automático continua na lista |
 | `banks.json` | na quarta, vê se cada banco continua nos dados abertos do Banco Central: o que sumiu vira issue |
 | `receipt-portals.json`, `banks.json`, `stores.json`, `subscriptions.json` | na quarta, abre cada endereço: os que morreram viram uma issue só, com a lista. Nenhum é trocado sozinho |
+| `mail-servers.json` | na quarta, compara cada provedor de e-mail com a lista aberta do Thunderbird e pergunta ao servidor dele, sem entrar em conta nenhuma, se ainda aceita senha. O que mudou vira uma issue por provedor |
+| `payment-codes.json` | na quarta, acha no Portal da NF-e a tabela mais nova dos meios de pagamento e a das bandeiras de cartão, e abre uma issue quando um código entra, sai ou muda de nome |
 | `popular-pharmacy.json` | acha o PDF mais novo do Ministério da Saúde, lê, confere e faz o commit sozinho |
-| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json`, `health-plan.json`, `card-iof.json`, `savings-rule.json`, `age-ratings.json`, `speech-privacy.json`, `known-networks.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
+| `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json`, `health-plan.json`, `card-iof.json`, `savings-rule.json`, `age-ratings.json`, `speech-privacy.json`, `known-networks.json`, `push-services.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
 | `bank-notices.json`, `home-limits.json`, `service-addresses.json`, `peak-hours.json`, `suggested-names.json`, `streamings.json`, `ai-errors.json` | nada: nenhuma página traz isso de um jeito que o robô leia (a ANEEL só mostra as horas num painel; o robô avisa se ele muda de endereço). Com mais de 1 ano sem conferência, abre uma issue. Corrige-se à mão; as frases dos bancos, com um exemplo novo em `exemplos` |
 | `starting-models.json` | nada: a nota de cada modelo não tem uma fonte que o robô possa ler. No começo de cada trimestre, abre uma issue para uma pessoa conferir. O CorrerIA já escolhe sozinho o mais novo da mesma linha |
 | `service-limits.json` | vigia as páginas do Gemini Notebook, do Telegram e do Tavily (este diz os créditos na própria resposta, e a página diz se ela muda de forma). A da Meta e a do Mercado Livre não deixam um robô ler, e a Amazon não publica: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
@@ -65,6 +67,9 @@ meses. A lista é a `HOME_ASSISTANT`, no mesmo arquivo. **A versão da API do Cl
 
 **Os aplicativos do Android** não têm tabela: o número é de cada versão deles. Na quarta, o robô compara o `targetSdk` do repositório CorrerIA com o Android mais novo e com o
 mínimo do Google Play, e abre uma issue com o que conferir, uma por Android.
+
+**O álbum do Google Fotos** do quadro Fotos não tem um caminho oficial, e o Google não deixa um robô abrir um álbum. Na quarta, o robô lê o projeto aberto de onde veio o jeito de ler
+(o album_slideshow) e abre uma issue quando ele passa a fazer de outro jeito: é lá que o conserto aparece primeiro.
 
 **Uma lista nova da Farmácia Popular só entra** se a tabela do PDF foi entendida inteira, com pelo menos 25 remédios, e se não some nem entra mais de um terço dos
 códigos ou dos remédios. Senão, fica a de antes, e uma issue diz o motivo.

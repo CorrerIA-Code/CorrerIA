@@ -26,7 +26,7 @@ async function abrir(t, base = "site") {
   const casa = new Casa(pasta, { modo: () => ponte.modo(), gente: () => gente }), lugar = { veio: [], foi: [] };
   const { posicao, esquecer } = casa.lugar;
   Object.assign(casa.lugar, { posicao: (p) => (lugar.veio.push(p), posicao.call(casa.lugar, p)), esquecer: (id) => (lugar.foi.push(id), esquecer.call(casa.lugar, id)) });
-  casa.avisos = new Avisos(pasta, { pessoas, mudou: () => casa.mudouGente(), emitir: (...x) => casa.emitir(...x), agora: () => relogio.agora, log() {} });
+  casa.avisos = new Avisos(pasta, { pessoas, isPushService: (host) => host === "fcm.googleapis.com", mudou: () => casa.mudouGente(), emitir: (...x) => casa.emitir(...x), agora: () => relogio.agora, log() {} });
   const novo = () => (casa.aparelho = new Aparelhos(pasta, { pessoas, casa, agora: () => relogio.agora }));
   novo();
   casa.avisos.idDe = (s) => casa.aparelho.idDe(s);

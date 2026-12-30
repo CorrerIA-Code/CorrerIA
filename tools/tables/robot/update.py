@@ -21,14 +21,17 @@ import app_codes
 import central_bank
 import cvm_funds
 import fetch
+import google_album
 import google_limits
 import holidays
 import home_assistant_alerts
 import links
+import mail_servers
 import mcp_versions
 import official_sites
 import open_sources
 import openrouter_limits
+import payment_codes
 import popular_pharmacy
 import receipt_portals
 import treasury
@@ -332,6 +335,64 @@ def run_funds(folder, today, _save, review=cvm_funds.review):
     return [], [], ""
 
 
+def run_google_album(_folder, today, _save, review=google_album.review):
+    """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque não é tabela)."""
+    try:
+        said = review()
+    except fetch.WrongPage as e:
+        say(f"{google_album.NAME}: mudou. {e}")
+        return [{"mark": f"google-album {today[:7]} {watch.fingerprint(str(e))[:16]}", "title": f"{google_album.NAME}: o jeito de ler mudou",
+                 "body": f"**Onde:** {google_album.FILE}\n\n{quote(str(e))}\n\n**O que fazer:** veja no projeto o que mudou e por quê. Se o Google mudou, o `photo_album.py` do CorrerIA precisa aprender o jeito novo, e as casas "
+                         "ficam com as fotos já copiadas até lá. Se foi só o código do projeto, ensine o `robot/google_album.py`."}], [], ""
+    except fetch.FetchError as e:
+        say(f"{google_album.NAME}: não conferi. {e}")
+        return [], [f"{google_album.NAME}: {e}"], ""
+    say(f"{google_album.NAME}: {said}")
+    return [], [], ""
+
+
+def run_payment_codes(folder, today, _save, compare=payment_codes.compare):
+    """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque quem corrige é uma pessoa)."""
+    try:
+        news = compare(load(folder, payment_codes.TABLE)["data"])
+    except fetch.WrongPage as e:
+        news = [str(e)]
+    except fetch.FetchError as e:
+        say(f"{payment_codes.NAME}: não li. {e}")
+        return [], [f"{payment_codes.NAME}: {e}"], ""
+    say(f"{payment_codes.NAME}: {'; '.join(news) or 'igual ao Portal'}")
+    return [{"mark": f"payment-codes {watch.fingerprint(' '.join(news))[:16]}", "title": f"{payment_codes.NAME}: o Portal da NF-e mudou",
+             "body": f"**Onde:** {payment_codes.SOURCE}\n\n{quote(chr(10).join(news))}\n\n**O que fazer:** ponha em `tables/payment-codes.json` o código novo, com um nome curto, o `oficial` do Portal e o `meio`, e o dia de hoje em `updated`. "
+                     "Até lá, as casas mostram «Outra forma»."}] if news else [], [], ""
+
+
+def mail_providers(folder):
+    return load(folder, mail_servers.TABLE)["data"]["provedores"] if os.path.exists(os.path.join(folder, f"{mail_servers.TABLE}.json")) else []
+
+
+def run_mail_servers(folder, today, _save, due=lambda name: True, compare=mail_servers.compare):
+    """Uma leitura por provedor: (as issues, o que não deu para ler, a frase do commit: nenhuma, porque quem corrige é uma pessoa)."""
+    issues, failed = [], []
+    for row in mail_providers(folder):
+        name = mail_servers.reading(row)
+        if not due(name):
+            continue
+        try:
+            news = compare(row)
+        except fetch.WrongPage as e:
+            news = [str(e)]
+        except fetch.FetchError as e:
+            failed.append(f"{name}: {e}")
+            continue
+        say(f"{name}: {'; '.join(news) or 'igual à tabela'}")
+        if news:
+            issues.append({"mark": f"mail {row['servidor']} {watch.fingerprint(' '.join(news))[:16]}", "title": f"{name}: mudou",
+                           "body": f"**Onde:** {mail_servers.SOURCE}\n\n{quote(chr(10).join(news))}\n\n**O que fazer:** confira na ajuda do {row['nome']}. Se mudou, corrija o provedor em `tables/mail-servers.json` "
+                                   "(`senha`: `nao` quando ele não aceita mais nenhuma) e ponha o dia de hoje em `updated`. As casas avisam a pessoa antes de ela tentar. Um servidor de outro domínio também pede o "
+                                   "`mail_servers.py` do GerencIA: a senha só vai para um domínio que está nele."})
+    return issues, failed, ""
+
+
 def run_official_sites(folder, today, save, due=lambda name: True, update=official_sites.update):
     """(as issues, o que não deu para ler, a frase do commit)."""
     names = official_sites.NAMES
@@ -498,6 +559,7 @@ def sources(folder):
     pages = {f"Preços do {name}": (ai_prices.PAGES[company], ("ai-prices",)) for company, name in ai_prices.NAMES.items()}
     pages |= {f"Fim dos modelos do {name}": (ai_models.READABLE[company], ("ai-models",)) for company, name in ai_prices.NAMES.items()}
     pages |= {f"Limites do {name}": (google_limits.READABLE[page], ("google-limits",)) for page, name in google_limits.NAMES.items()}
+    pages |= {mail_servers.reading(row): (f"https://{row['servidor']}", (mail_servers.TABLE,)) for row in mail_providers(folder)}
     pages |= {name: (official_sites.PAGES[source], ("scam-signs",)) for source, name in official_sites.NAMES.items()}
     for table in app_codes.NAMES:
         pages |= {name: (url, (*pages.get(name, ("", ()))[1], table)) for name, url in app_codes.projects(table).items()}
@@ -508,7 +570,8 @@ def sources(folder):
     pages |= {CHROME: (weekly_numbers.CHROME, ("browser",)), RATES: (weekly_numbers.BANK.format(weekly_numbers.SERIES["cdi"]), ("starting-rates",))}
     return {**pages, PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)), AIRPORTS: (airports.SOURCE, ("airports",)), HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",)), ANDROID: (android_levels.VERSIONS, ()),
             TREASURY: (treasury.SITE, ("service-addresses",)), receipt_portals.NAME: (receipt_portals.SOURCE, ("receipt-portals",)), openrouter_limits.NAME: (openrouter_limits.SOURCE, ("openrouter-limits",)), BANKS: (central_bank.SOURCE, ("banks",)), LINKS: (links.HOME, links.TABLES), FUNDS: (cvm_funds.SITE, ("service-addresses",)),
-            HOME_ASSISTANT: ("https://alerts.home-assistant.io", ("service-addresses",)), MCP: (mcp_versions.SPEC, ())}
+            HOME_ASSISTANT: ("https://alerts.home-assistant.io", ("service-addresses",)), MCP: (mcp_versions.SPEC, ()),
+            google_album.NAME: (google_album.SOURCE, ()), payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,))}
 
 
 def neglected(folder, pages):
@@ -575,7 +638,8 @@ WEEKLY = {CHROME: run_number("browser", CHROME, lambda today: {"chrome": weekly_
           receipt_portals.NAME: run_receipt_portals, openrouter_limits.NAME: run_openrouter, BANKS: run_banks, LINKS: run_links, FUNDS: run_funds,
           HOME_ASSISTANT: run_review(HOME_ASSISTANT, "https://alerts.home-assistant.io e https://github.com/home-assistant/core/security/advisories",
                                      lambda folder, _today: home_assistant_alerts.review(load(folder, "service-addresses")["data"]), "home_assistant_alerts"),
-          MCP: run_review(MCP, mcp_versions.SPEC, lambda _folder, _today: mcp_versions.review(), "mcp_versions")}
+          MCP: run_review(MCP, mcp_versions.SPEC, lambda _folder, _today: mcp_versions.review(), "mcp_versions"),
+          google_album.NAME: run_google_album, payment_codes.NAME: run_payment_codes}
 
 
 def main(args=None):
@@ -593,7 +657,7 @@ def main(args=None):
     models = run_ai_models(options.tables, today, save)
     *done, summary = run_ai_prices(options.tables, today, save)
     rounds = [done, models, *(run(options.tables, today, save) for name, run in WEEKLY.items() if due(name)), run_google_limits(options.tables, today, save, due),
-              run_open_sources(options.tables, today, save, due), run_official_sites(options.tables, today, save, due), run_app_codes(options.tables, today, save, due),
+              run_open_sources(options.tables, today, save, due), run_official_sites(options.tables, today, save, due), run_app_codes(options.tables, today, save, due), run_mail_servers(options.tables, today, save, due),
               (*run_watch(options.tables, today, save, due), "")]
     issues, failed = [x for r in rounds for x in r[0]], [x for r in rounds for x in r[1]]
     messages = sorted((r[2] for r in rounds if r[2]), key=lambda m: m.endswith("sem mudança"))  # a primeira é o título do commit

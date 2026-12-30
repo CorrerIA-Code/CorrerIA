@@ -21,6 +21,7 @@ tabela. Se já existe uma do mesmo assunto, entre nela: endereço vai na `servic
    (`check_addresses`). Uma tabela ruim nunca derruba nada: vale a de antes. **O domínio fica no código**: é o que impede uma tabela trocada de mandar dados para outro lugar.
 3. **O módulo**: em Python, no `LiveTables` do `app/data/tables.py`; em Node, no `live-tables.js` do `services/context.js`. Quem usa o valor pede a tabela na hora, sem guardar numa
    constante. Ela aparece no cartão **Tabelas** (Configurações › Dados) com o nome em português, o dia e a fonte. O `shared/manifest.json` diz quem recebe o arquivo.
+   No site, é o `site/app/lib/tables.js`: a cópia da tabela entra no `SITE` do `tools/sync_shared.py` e vai para o git, porque o site se monta na máquina de cada casa.
 4. **O robô** (`tools/tables/robot/`, o `README.md` dele explica cada caminho). Um destes, sempre:
    - **lê** a página e grava, quando dá para conferir o que leu (`run_…` no `update.py`);
    - **vigia** a página e abre uma issue quando ela muda (`PAGES`, no `watch.py`): lei, e o que só uma pessoa entende;

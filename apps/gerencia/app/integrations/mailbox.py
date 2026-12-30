@@ -14,34 +14,24 @@ import ssl
 import threading
 import contextlib
 
-PORTA = 993
+from services import mail_servers
+
 ESPERA = 300           # de quanto em quanto tempo olha a caixa (s)
 MAX_CONTAS = 5
 MAX_BYTES = 30_000_000  # um e-mail maior que isto não é uma fatura
 POR_VEZ = 200          # os e-mails novos de cada olhada; o resto fica para a seguinte
 VOLTA = 30             # a pasta que o provedor refez (outro UIDVALIDITY): quantos olha de novo
-SERVIDORES = {"gmail.com": "imap.gmail.com", "googlemail.com": "imap.gmail.com", "icloud.com": "imap.mail.me.com", "me.com": "imap.mail.me.com",
-              "mac.com": "imap.mail.me.com", "yahoo.com": "imap.mail.yahoo.com", "yahoo.com.br": "imap.mail.yahoo.com", "aol.com": "imap.aol.com",
-              "uol.com.br": "imap.uol.com.br", "bol.com.br": "imap.bol.com.br", "terra.com.br": "imap.terra.com.br", "zoho.com": "imap.zoho.com",
-              "fastmail.com": "imap.fastmail.com"}
-RE_MICROSOFT = re.compile(r"(outlook|hotmail|live|msn)\.[a-z.]+")
 RE_EMAIL = re.compile(r"[^\s@<>\"]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)", re.I)
 RE_SERVIDOR = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
 RE_PDF = re.compile(rb'"pdf"|\.pdf|"octet-stream"', re.I)
-RECUSADA = "O e-mail ou a senha não foi aceito. A senha é a de app, não a da conta."
 
 
 class Erro(ValueError):
-    """recusada: o provedor não aceitou a senha (só a pessoa resolve)."""
+    """recusada: o provedor não aceitou a senha (só a pessoa resolve). sem_senha: ele não aceita nenhuma."""
 
-    def __init__(self, frase, recusada=False):
+    def __init__(self, frase, recusada=False, sem_senha=False):
         super().__init__(frase)
-        self.recusada = recusada
-
-
-def servidor_de(endereco):
-    """O servidor IMAP de um e-mail conhecido, ou "" (a pessoa escreve)."""
-    return SERVIDORES.get(str(endereco or "").rsplit("@", 1)[-1].strip().lower(), "")
+        self.recusada, self.sem_senha = recusada, sem_senha
 
 
 def _texto(v):
@@ -67,8 +57,14 @@ def evento(entry, uid, bruto):
     return {"entry_id": entry, "uid": str(uid), "sender": _texto(m["From"]), "subject": _texto(m["Subject"]), "date": _data(m["Date"]), "parts": partes}
 
 
+def _takes_password(connection):
+    """O servidor diz, antes do login, se aceita uma senha: o que só deixa entrar pela página do provedor traz o LOGINDISABLED."""
+    offers = set(getattr(connection, "capabilities", ()))
+    return "LOGINDISABLED" not in offers or "AUTH=PLAIN" in offers
+
+
 def _conectar(servidor):
-    return imaplib.IMAP4_SSL(servidor, PORTA, ssl_context=ssl.create_default_context(), timeout=25)
+    return imaplib.IMAP4_SSL(servidor, mail_servers.port_of(servidor), ssl_context=ssl.create_default_context(), timeout=25)
 
 
 class Pasta:
@@ -81,12 +77,14 @@ class Pasta:
         except (OSError, imaplib.IMAP4.error):
             raise Erro(f"Não consegui abrir o servidor {serv}. Confira o nome e tente de novo.") from None
         try:
+            if not _takes_password(self.c):
+                raise Erro(mail_servers.no_password_text(conta["email"]), recusada=True, sem_senha=True)
             try:
                 self.c.login(conta["email"], conta["senha"])
             except imaplib.IMAP4.abort:
                 raise
             except (imaplib.IMAP4.error, UnicodeError):
-                raise Erro(RECUSADA, recusada=True) from None
+                raise Erro(mail_servers.refused_text(conta["email"]), recusada=True) from None
             t, d = self.c.select("INBOX", readonly=True)
             if t != "OK":
                 raise Erro("O provedor não deixou abrir a caixa de entrada.")
@@ -179,10 +177,28 @@ class Caixas:
     def tem(self, entry):
         return str(entry or "").startswith("caixa-")
 
+    @staticmethod
+    def _servidor(c):
+        """O que a pessoa escreveu; senão, o da tabela de hoje, e o guardado quando a tabela não conhece o provedor."""
+        return c["servidor"] if c.get("servidor_proprio") else mail_servers.server_for(c["email"]) or c["servidor"]
+
+    @staticmethod
+    def _recusa(c):
+        """Por que a conta parou: o provedor não aceita mais senha nenhuma, ou esta não vale."""
+        gone = c.get("sem_senha") or (mail_servers.refuses_password(c["email"]) and not c.get("servidor_proprio"))
+        return mail_servers.no_password_text(c["email"]) if gone else mail_servers.refused_text(c["email"])
+
+    def marcar_proprios(self):
+        """As contas guardadas antes de existir a tabela: o servidor diferente do dela é o que a pessoa escreveu."""
+        with self._trava:
+            L = self.contas()
+            if any("servidor_proprio" not in c for c in L):
+                self._guardar([{**c, "servidor_proprio": c.get("servidor_proprio", c.get("servidor") != mail_servers.server_for(c["email"]))} for c in L])
+
     def publico(self):
-        """Para a tela: sem a senha."""
+        """Para a tela: sem a senha. servidor: só o que a pessoa escreveu."""
         return [{"id": c["id"], "nome": c["email"], "ok": not c.get("recusada") and not self.erros.get(c["id"]), "recusada": c.get("recusada") is True,
-                 "erro": RECUSADA if c.get("recusada") else self.erros.get(c["id"], "")} for c in self.contas()]
+                 "servidor": c["servidor"] if c.get("servidor_proprio") else "", "erro": self._recusa(c) if c.get("recusada") else self.erros.get(c["id"], "")} for c in self.contas()]
 
     # ---- a tela
     def ligar(self, c):
@@ -191,23 +207,25 @@ class Caixas:
         m = RE_EMAIL.fullmatch(end)
         if not m or len(end) > 120:
             raise Erro("Escreva o e-mail inteiro, como ana@exemplo.com.")
-        if RE_MICROSOFT.fullmatch(m.group(1)):
-            raise Erro("A Microsoft não aceita senha de app no Outlook e no Hotmail. Encaminhe as faturas para outro e-mail, como um Gmail, e ligue ele aqui.")
+        antes, da_tabela = next((x for x in self.contas() if x["email"] == end), {}), mail_servers.server_for(end)
+        # o que a pessoa escreveu, agora ou antes, vale mais que o da tabela
+        serv = str(c.get("servidor") or "").strip().lower() or (antes.get("servidor") if antes.get("servidor_proprio") else "") or da_tabela or antes.get("servidor") or ""
+        proprio = serv != da_tabela
+        if mail_servers.refuses_password(end) and not proprio:
+            raise Erro(mail_servers.no_password_text(end))
         senha = str(c.get("senha") or "").strip()
         if re.fullmatch(r"[a-z]{4}(\s[a-z]{4}){3}", senha):  # o Google mostra a senha de app em quatro grupos
             senha = re.sub(r"\s", "", senha)
         if not senha or len(senha) > 200:
-            raise Erro("Cole a senha de app.")
-        antes = next((x for x in self.contas() if x["email"] == end), None)
-        serv = str(c.get("servidor") or "").strip().lower() or servidor_de(end) or (antes or {}).get("servidor") or ""
+            raise Erro("Escreva a senha do e-mail." if mail_servers.find(end).get("senha") == "conta" else "Cole a senha de app.")
         if not RE_SERVIDOR.fullmatch(serv):
             raise Erro("Escreva o servidor IMAP do seu e-mail, como imap.exemplo.com.br. O provedor informa na ajuda dele.")
         if not antes and len(self.contas()) >= MAX_CONTAS:
             raise Erro(f"São até {MAX_CONTAS} contas.")
-        nova = {"id": (antes or {}).get("id") or "caixa-" + secrets.token_hex(6), "email": end, "senha": senha, "servidor": serv}
+        nova = {"id": antes.get("id") or "caixa-" + secrets.token_hex(6), "email": end, "senha": senha, "servidor": serv, "servidor_proprio": proprio}
         with Pasta(nova, self.conectar) as p:
             nova.update(validade=p.validade, ultimo=(p.ultimos(1) or [0])[-1])
-        if antes and antes.get("validade") == nova["validade"]:
+        if antes.get("validade") == nova["validade"]:
             nova["ultimo"] = antes.get("ultimo", nova["ultimo"])  # os que chegaram com a senha recusada ainda valem
         with self._trava:
             self._guardar([x for x in self.contas() if x["email"] != end] + [nova])
@@ -230,7 +248,8 @@ class Caixas:
         if not c:
             raise Erro("Esta conta de e-mail não está mais ligada.")
         if c.get("recusada"):
-            raise Erro(RECUSADA, recusada=True)
+            raise Erro(self._recusa(c), recusada=True)
+        c = {**c, "servidor": self._servidor(c)}
         try:
             with Pasta(c, self.conectar) as p:
                 r = fazer(p, c)
@@ -239,7 +258,7 @@ class Caixas:
             raise Erro(self.erros[cid]) from None
         except Erro as e:
             if e.recusada:  # não insiste: muitas tentativas com a senha errada bloqueiam a conta
-                self._mudar(cid, recusada=True)
+                self._mudar(cid, recusada=True, **({"sem_senha": True} if e.sem_senha else {}))
             else:
                 self.erros[cid] = str(e)
             raise
@@ -296,6 +315,7 @@ class Caixas:
 
     # ---- a volta
     def iniciar(self, ligada, chegou, espera=ESPERA):
+        self.marcar_proprios()
         if not (self._thread and self._thread.is_alive()):
             self._thread = threading.Thread(target=self._laco, args=(ligada, chegou, espera), daemon=True)
             self._thread.start()

@@ -107,6 +107,7 @@
   Object.assign(E.telegram, { token: "••••mplo", bot: { name: "Casa de Exemplo", username: "casa_exemplo_bot", url: "https://t.me/BotFather" } });
   E.telegram.people.forEach((p) => (p.account = p.name === "Ana" ? "Ana Exemplo" : ""));
   D.grava["api/telegram/link"] = ({ person }) => ({ person, code: "KXMP-47RT", url: "https://t.me/casa_exemplo_bot?start=KXMP47RT", seconds: 600 });
+  D.grava["api/fotos/pasta"] = () => ({ n: 38, fora: { formato: 2, tamanho: 0, estragadas: 0 } });
   D.grava["api/config"] = (c) => {
     const nomes = Object.keys(c);
     if (!nomes.length || nomes.some((k) => !OPCOES[k])) throw new Error(NAO);

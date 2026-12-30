@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { montar } from "../app/lib/apps.js";
 import { Avisos, EVENTO, assinar, cifrar, doApp, doSino, novasChaves } from "../app/lib/notices.js";
 import { Casa } from "../app/lib/house.js";
+import { createTables } from "../app/lib/tables.js";
 import { Ponte } from "../app/lib/bridge.js";
 import { TOKEN, ligarHA } from "./_ha.mjs";
 import { ligarPush, navegador } from "./_push.mjs";
@@ -24,7 +25,7 @@ async function abrir(t, base = "site") {
   const pessoas = { d: { sessoes: [{ id: "s-ana", login: "u-ana" }, { id: "s-beto", login: "u-beto" }] }, doLogin: (l) => ["u-ana", "u-beto"].includes(l) };
   const gente = base === "ha" ? [] : [{ id: "u-ana", nome: "Ana", admin: true }, { id: "u-beto", nome: "Beto", admin: false }];
   const casa = new Casa(pasta, { modo: () => ponte.modo(), gente: () => gente });
-  const novo = () => new Avisos(pasta, { pessoas, admins: async () => ["u-ana"], mudou: () => casa.mudouGente(), emitir: (...x) => casa.emitir(...x), servicos: /^127\.0\.0\.1$/, http: true, agora: () => relogio.agora, log });
+  const novo = () => new Avisos(pasta, { pessoas, admins: async () => ["u-ana"], mudou: () => casa.mudouGente(), emitir: (...x) => casa.emitir(...x), isPushService: (host) => host === "127.0.0.1", http: true, agora: () => relogio.agora, log });
   const avisos = (casa.avisos = novo());
   const ponte = new Ponte({ ha: ha ? ha.url : "", token: TOKEN, base, chave: CHAVE, apps: montar({ segredo: "s" }), casa, log });
   await new Promise((ok) => ponte.servidor.listen(0, "127.0.0.1", ok));
@@ -120,11 +121,18 @@ test("cada aparelho é de uma pessoa, e quem saiu do site não recebe mais", asy
 });
 
 test("só entra o endereço de um serviço de avisos de navegador, com as chaves certas", async (t) => {
-  const { pasta, pessoas } = await abrir(t), avisos = new Avisos(pasta, { pessoas }), certa = navegador("https://fcm.googleapis.com/fcm/send").assinatura;
+  const { pasta, pessoas } = await abrir(t), registro = [], tabelas = createTables(pasta, () => {}), avisos = new Avisos(pasta, { pessoas, isPushService: tabelas.isPushService, log: (...x) => registro.push(x.join(" ")) }), certa = navegador("https://fcm.googleapis.com/fcm/send").assinatura;
   assert.equal(avisos.ligar(ANA, certa), true);
   for (const e of ["https://updates.push.services.mozilla.com/wpush/v2/x", "https://wns2-par02p.notify.windows.com/w/?token=x", "https://web.push.apple.com/x"]) assert.equal(avisos.ligar(ANA, { ...certa, endpoint: e }), true, e);
-  for (const e of ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com.exemplo.net/x", "https://192.168.1.10/x", "nada", `https://fcm.googleapis.com/${"x".repeat(2000)}`])
+  for (const e of ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com:8443/x", "https://ana@fcm.googleapis.com/x", "nada", `https://fcm.googleapis.com/${"x".repeat(2000)}`])
     assert.throws(() => avisos.ligar(ANA, { ...certa, endpoint: e }), /não recebe os avisos/, e);
+  // o navegador que o site não conhece: a tela diz, e o registro leva só o nome do servidor, uma vez
+  for (const e of ["https://fcm.googleapis.com.exemplo.net/segredo", "https://fcm.googleapis.com.exemplo.net/outro", "https://192.168.1.10/x", "https://x.fcm.googleapis.com/x", "https://storage.googleapis.com/x"])
+    assert.throws(() => avisos.ligar(ANA, { ...certa, endpoint: e }), /não manda avisos para este navegador/, e);
+  assert.deepEqual(registro.map((x) => /por (\S+), que não está na tabela/.exec(x)[1]), ["fcm.googleapis.com.exemplo.net", "192.168.1.10", "x.fcm.googleapis.com", "storage.googleapis.com"]);
+  assert.ok(!registro.join().includes("segredo"));
+  for (let n = 0; n < 40; n++) assert.throws(() => avisos.ligar(ANA, { ...certa, endpoint: `https://n${n}.exemplo.net/x` }), /não conhece/);
+  assert.equal(registro.length, 20, "o registro não enche");
   for (const keys of [null, {}, { ...certa.keys, auth: "curta" }, { ...certa.keys, p256dh: Buffer.concat([Buffer.from([4]), crypto.randomBytes(64)]).toString("base64url") }]) assert.throws(() => avisos.ligar(ANA, { ...certa, keys }), /não recebe os avisos/);
   assert.throws(() => avisos.ligar(ANA, null), /não recebe os avisos/);
 });

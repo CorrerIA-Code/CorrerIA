@@ -48,6 +48,7 @@ from services import (
 from board import house
 from board import nasa
 from board import pages
+from board import photos
 from board import states
 from board import now
 from board import preview
@@ -382,11 +383,10 @@ class Tela(Pedido):
             return self.enviar(200, {"lembrancas": memory.lembrancas(), "max": memory.MAX_LEMBRANCAS})
         if p == "/api/quadro":  # O que o Quadro da Tela cheia mostra agora
             return self.enviar(200, screen.quadro_paginas())
-        if p == "/api/fotos":  # As cópias do álbum do quadro Fotos; a tela sorteia
-            return self.enviar(200, screen.ALBUM_FOTOS.lista())
+        if p == "/api/fotos":  # As fotos do quadro Fotos; a tela sorteia
+            return self.enviar(200, photos.listing())
         if p.startswith("/api/fotos/"):  # o código é da própria foto: a cópia nunca muda, e o navegador guarda
-            foto = screen.ALBUM_FOTOS.ler(p[len("/api/fotos/"):])
-            foto, kind = (foto, "image/jpeg") if foto else nasa.PHOTO.image(p[len("/api/fotos/"):]) or (None, "")
+            foto, kind = photos.read(p[len("/api/fotos/"):]) or nasa.PHOTO.image(p[len("/api/fotos/"):]) or (None, "")
             return self.enviar(200, foto, kind, {"Cache-Control": "private, max-age=31536000, immutable"}) if foto else self.enviar(404, {"erro": "não encontrado"})
         if p == "/api/agora":  # A tela Agora (?novo=1 lê de novo)
             novo = "novo=1" in (urllib.parse.urlparse(self.path).query or "")
@@ -549,9 +549,11 @@ class Tela(Pedido):
                 for k in ("acesso_aviso", "mcp_telas", "voz_on", "voz_muda", "voz_fora", "crawl4ai_url", "crawl4ai_token"):
                     c.pop(k, None)
                 if isinstance(c.get("quadro_mudar"), dict):
-                    screen.conferir_album(c["quadro_mudar"].get("lista"))
+                    photos.check_source(c["quadro_mudar"].get("lista"))
                 config.salvar_config(c)
                 return self.enviar(200, state.estado())
+            if p == "/api/fotos/pasta":  # A pasta da casa, no quadro Fotos: onde pôr as fotos e quantas há
+                return self.enviar(200, photos.look_in_folder())
             if p == "/api/services/key":  # A chave de um serviço grátis de fora: confere e guarda (vazia, apaga)
                 config.salvar_config(outside_keys.tested(c))
                 return self.enviar(200, state.estado())
@@ -757,7 +759,7 @@ def main():
     threading.Thread(target=calendars.laco_agendas, daemon=True).start()
     threading.Thread(target=mcp_server.laco_voz, daemon=True).start()
     threading.Thread(target=access.ACESSO.laco, daemon=True).start()
-    threading.Thread(target=screen.ALBUM_FOTOS.laco, daemon=True).start()
+    threading.Thread(target=photos.ALBUM_FOTOS.laco, daemon=True).start()
     threading.Thread(target=nasa.PHOTO.loop, daemon=True).start()
     threading.Thread(target=outside_mcp.MCPS.laco, daemon=True).start()
     threading.Thread(target=alexa_devices.ALEXA.laco, daemon=True).start()

@@ -14,6 +14,7 @@ import { toast } from "../shared/toast.js";
 import { BLOCOS_IDS, BLOCOS_Q, IC_MODELO, SUB_FIXO, blocoDe, exemploFixo, icLista, modeloDe, subLista } from "./boards.js";
 import { comBlocos } from "./find-things.js";
 import { cardPagina, cardPlacarAgora, urlFoto } from "./home.js";
+import { photosSource } from "./photos-source.js";
 import { apagarPe, confirma } from "./settings-data.js";
 
 /* A Prévia da janela do quadro. A lista como a janela está agora (listaDoEditor, a mesma que o Salvar grava) vai para o POST
@@ -29,7 +30,7 @@ export const listaDoEditor = qd => ({ nome: String(qd.nome || '').trim(), ...(qd
   sensores: qd.pronta && qd.modo !== 'escolher' ? [] : qd.sensores.map(s => ({ id: s.id, ...(s.nome ? { nome: s.nome } : {}) })),
   ...(SEM_ESTILO.includes(qd.pronta) ? {} : { estilo: qd.estilo, colunas: qd.colunas }),  // o servidor guarda só o que não é o de início
   ...(qd.pronta === 'placar' && qd.tamanho === 'compacto' ? { tamanho: 'compacto' } : {}),
-  ...(qd.pronta === 'fotos' ? { album: String(qd.album || '').trim() } : {}),
+  ...(qd.pronta === 'fotos' ? { album: String(qd.album || '').trim(), ...(qd.origem ? { origem: qd.origem } : {}) } : {}),
   ...(limitsOf(qd.pronta).length ? { limites: Object.fromEntries(Object.entries(qd.limites || {}).filter(([, v]) => String(v).trim()).map(([k, v]) => [k, Number(v)])) } : {}),
   ...(!!qd.visita === someVisita({ pronta: qd.pronta }) ? {} : { some_visita: !!qd.visita }) });  // Só o que não é o de início
 export function setBoardLimit(k, v) {  // Em branco, vale o da tabela
@@ -139,8 +140,7 @@ export function editorQuadro(e) {
         <div class="qd-campos">
         ${/* O de um quadro da pessoa; o de um pronto é fixo */ ''}${pronta ? '' : html`<div class="campo">${rotulo('qd-nome', 'gauge', 'Nome do quadro')}<input id="qd-nome" class="inp" maxlength="40" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing} autocomplete="off" .value=${valorVivo(qd.nome)}></div>`}
         ${escolha}${escolha && qd.lista ? '' : html`<div class="campo qd-ver-linha"><button class="btn out" data-a="qd-ver">${ic('eye', 'ic-s')}Ver prévia</button></div>`}
-        ${pronta === 'fotos' ? html`<div class="campo">${rotulo('qd-album', 'image', 'Link do álbum')}<input id="qd-album" class="inp" inputmode="url" maxlength="700" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://photos.app.goo.gl/…" .value=${valorVivo(qd.album || '')}>
-          <span class="dica">No Google Fotos, abra o álbum, toque em Compartilhar e em Criar link. Copie o link e cole aqui.</span></div>` : ''}
+        ${pronta === 'fotos' ? photosSource(qd) : ''}
         ${limitsOf(pronta).map(f => html`<div class="campo">${rotulo('qd-lim-' + f.k, 'gauge', f.nome)}<input id="qd-lim-${f.k}" class="inp" type="text" inputmode="numeric" data-digitos data-qd-limit="${f.k}" maxlength="4" autocomplete="off" placeholder="${f.valor}" .value=${valorVivo((qd.limites || {})[f.k] ?? '')}></div>`)}
         ${blocos ? html`<div class="campo" id="qd-onde">${tituloLinha('colunas', 'Bloco na Tela cheia')}
           <div class="sub-op"><div class="sub-box"><div class="qd-grade" role="radiogroup" aria-label="Bloco na Tela cheia">${[['cima', 'Em cima'], ['meio', 'No meio'], ['baixo', 'Embaixo']].map(([r, rn]) => html`<span class="qd-grade-l">${rn}</span>

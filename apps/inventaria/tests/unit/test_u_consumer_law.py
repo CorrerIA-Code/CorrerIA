@@ -12,7 +12,7 @@ from _boot import UnitBase
 
 from data import tables
 from services import return_period
-from shared import internet, nfce, receipt_portals
+from shared import internet, nfce, payment_codes, receipt_portals
 
 DAY = date(2026, 11, 4)
 LAW = {"desistir": 7, "reclamar_duravel": 90, "reclamar_nao_duravel": 30}
@@ -52,6 +52,7 @@ class TestConsumerLaw(UnitBase):
         self.all._tables.clear()
         self.all._tried.clear()
         receipt_portals.use_table(self.all.data("receipt-portals"))
+        payment_codes.use_table(self.all.data("payment-codes"))
 
     def publish(self, data, name="consumer-law"):
         Site.table = {"name": name, "updated": "2027-12-01", "source": "https://exemplo.test/lei", "data": data}
@@ -59,7 +60,7 @@ class TestConsumerLaw(UnitBase):
 
     def test_the_law_of_today(self):
         self.assertEqual(tables.law(), LAW)
-        self.assertEqual([t["nome"] for t in tables.LIMITS.for_screen()], ["Prazos do Código do Consumidor", "Consulta da nota em cada estado", "Limites do Google"])
+        self.assertEqual([t["nome"] for t in tables.LIMITS.for_screen()], ["Prazos do Código do Consumidor", "Consulta da nota em cada estado", "Formas de pagamento da nota", "Limites do Google"])
 
     def test_a_state_that_moved_counts_at_once(self):
         key = "42" + "2612" + "12345678000190" + "65" + "002000012345" + "1000123456"
@@ -68,6 +69,13 @@ class TestConsumerLaw(UnitBase):
         portals["estados"]["SC"]["consulta"] = "https://nota.sef.sc.gov.br/nova"
         self.assertEqual(self.publish(portals, "receipt-portals")["changed"], ["Consulta da nota em cada estado"])
         self.assertEqual(nfce.normalizar_destino(key)["url"], "https://nota.sef.sc.gov.br/nova")
+
+    def test_a_new_payment_code_counts_at_once(self):
+        self.assertEqual(payment_codes.read("98")["rotulo"], "Outra forma")
+        codes = copy.deepcopy(self.all.data("payment-codes"))
+        codes["formas"].append({"codigo": "98", "meio": "outro", "nome": "Moeda nova"})
+        self.assertEqual(self.publish(codes, "payment-codes")["changed"], ["Formas de pagamento da nota"])
+        self.assertEqual(payment_codes.read("98")["rotulo"], "Moeda nova")
 
     def test_a_new_law_counts_at_once(self):
         self.assertEqual(return_period.prazo("2026-10-27", "", DAY), ("defeito", "2027-01-25", 82))

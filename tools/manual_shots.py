@@ -70,6 +70,8 @@ SHOP = "js:__stage.shop() › ~2500"
 # o InventarIA com os outros módulos ligados, e uma nota fiscal inventada aberta nele
 LINKED = "js:__stage.house('linked') › ~1800"
 RECEIPT = f"{LINKED} › Adicionar › Nota fiscal › Cole aqui := {'4326'.ljust(44, '0')} › Abrir a nota › ~600"
+# a mesma tela na casa sem o Home Assistant
+NO_HOME_ASSISTANT = "((before = window.appsDoSite) => (window.appsDoSite = { ...before, site: () => true, casa: () => ({ ...before.casa(), ha: false, aparelhos: false }) }, 0))()"
 # dois avisos do banco que o GerencIA não entendeu, com o dia de hoje
 UNREAD_NOTICES = """() => { const T = GERENCIA_TESTE, day = T.iso(new Date());
   T.api._unread = [{ id: 'a1', banco: 'Banco Lua', pessoa: 'Ana', quando: `${day}T09:20:00`, loja: '', valor: 32.4, total: 32.4, vezes: 0, cartao: true, texto: 'Cartão usado · Passou R$ 32,40 no cartão final ••••: PADARIA EXEMPLO' },
@@ -243,6 +245,7 @@ SHOTS = {
         "extrato": "Caixa › Adicionar › Trazer o extrato",
         "senhas": f"{INTEG} › Adicionar senha",
         "faturas-email": f"{INTEG} › +Ler as faturas do e-mail › [Faturas por e-mail]",
+        "conta-de-email": f"js:{NO_HOME_ASSISTANT} › {INTEG} › +Ler as faturas do e-mail › E-mail := ana@gmail.com › ~300 › [Faturas por e-mail]",
         "compras-cartao": f"{INTEG} › +Trazer as compras do aviso › [Compras do cartão]",
         "avisos-banco": f"{INTEG} › +Trazer as compras do aviso › js:({UNREAD_NOTICES})() › ~300 › css:[data-a=bank-notices] › ~400",
         "open-finance": f"{INTEG} › +Trazer o extrato sozinho › [Bancos pelo Open Finance]",
@@ -485,6 +488,7 @@ SHOTS = {
         "tela-cheia": "@largo › Tela cheia › ~2500",
         "tela-cheia-ajustes": f"{OPCOES} › ^Tela cheia",
         "quadros": "Mais › Quadros",
+        "quadro-fotos": 'Mais › Quadros › css:[data-aqui="qd-nova"] › css:#qd-pronto [data-v="fotos"] › Pasta da casa › ~400',
         "quadro-limites": 'Mais › Quadros › css:[data-aqui="qd-nova"] › css:#qd-pronto [data-v="ar_casa"] › ~400',
         "youtube": f"{INTEG} › [YouTube]",
         "spotify": f"{FULL} › {PANEL}('Spotify') › ~1200",

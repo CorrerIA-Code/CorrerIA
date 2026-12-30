@@ -43,14 +43,29 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/fotos.webp" width="620" alt="O quadro Fotos na Tela cheia"></p>
 
-O quadro **Fotos** passa as fotos de um álbum do Google Fotos.
+O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta da casa. No Novo quadro, escolha **Fotos**. Em **De onde vêm as fotos**, escolha **Google Fotos** ou **Pasta da casa**. **Trocar a cada** diz de quanto em quanto tempo.
+
+**Google Fotos**:
 
 1. No Google Fotos, abra o álbum, toque em **Compartilhar** e em **Criar link**.
-2. No Novo quadro, escolha **Fotos**, cole o link e escolha o lugar. **Trocar a cada** diz de quanto em quanto tempo.
+2. Cole o link em **Link do álbum** e toque em **Salvar**.
 
 - As fotos são copiadas para o servidor uma vez por dia, até 1.000; num álbum maior, as 300 mais recentes e um sorteio. Os vídeos ficam de fora. Apagar o quadro apaga as cópias. Elas não vão no backup.
 - **Quem tem o link do álbum vê as fotos dele.** Para cortar, desligue o link no próprio álbum.
-- Não é um caminho oficial do Google e pode parar. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
+- Não é um caminho oficial do Google e pode parar. As fotos já copiadas continuam na Tela cheia, e a linha do quadro em **Mais › Quadros** avisa. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
+
+**Pasta da casa**:
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/quadro-fotos.webp" width="260" alt="O quadro Fotos com a Pasta da casa"></p>
+
+1. Escolha **Pasta da casa**: o CorrerIA cria a pasta e diz quantas fotos há nela.
+2. Ponha as fotos lá. No Home Assistant, a pasta é a `media/correria/fotos`. Sem o Home Assistant, a `dados/media/correria/fotos`, no computador do site. Elas podem ficar em pastas dentro dela.
+3. Toque em **Verificar de novo** e em **Salvar**. Uma foto nova entra na Tela cheia em até 5 minutos.
+
+- Valem JPEG, PNG e WebP. Com mais de 1.000 fotos na pasta, passam 1.000: as 300 mais recentes e outras 700 sorteadas. Uma foto do iPhone em HEIC fica de fora: salve em JPEG. A janela diz quantas ficaram de fora.
+- As fotos não são copiadas nem mudadas. A Tela cheia não recebe onde a foto foi tirada, nem o aparelho, nem o dia.
+- Atalhos para fotos de outro lugar não valem: copie as fotos para a pasta.
+- Ao trocar para a pasta, as fotos copiadas do Google Fotos continuam guardadas e voltam se você escolher **Google Fotos** de novo.
 
 ### Foto da NASA do dia
 

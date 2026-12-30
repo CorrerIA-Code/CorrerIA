@@ -4,7 +4,6 @@ import os
 from datetime import datetime
 from integrations import apps
 from integrations import house_assist
-from integrations import photo_album as album_fotos
 import context
 from services import config
 from services import home_alerts
@@ -15,6 +14,7 @@ from board import catalog
 from board import settings as board_settings
 from board import apps as board_apps
 from board import pages
+from board import photos
 from board import states
 from board import energy
 from board import feeds
@@ -35,7 +35,7 @@ def _leituras_do_quadro(usa):
     if usa("encomendas"):
         apps_ = {**(apps_ or {}), "correria:encomendas": parcels.board_lines()}
     if usa("fotos"):
-        apps_ = {**(apps_ or {}), "correria:fotos": ALBUM_FOTOS.resumo()}
+        apps_ = {**(apps_ or {}), "correria:fotos": photos.summary()}
     if usa("nasa"):
         apps_ = {**(apps_ or {}), "correria:nasa": nasa.PHOTO.page()}
     if usa("saude"):
@@ -79,25 +79,7 @@ def _app_do_quadro(tipo):
     return catalog.MODELO[tipo][3] if tipo in catalog.MODELO else catalog.SO_COM.get(tipo, "").split(".")[0]
 
 
-# ---------------------------------------------------------------- O quadro Fotos (photo_album.py)
 PAINEL_FOTOS = (1, 261, 0)  # a versão a partir da qual o painel da CronologIA desenha uma foto
-
-
-def album_do_quadro():
-    """O link do álbum do quadro Fotos ("" sem o quadro)."""
-    return next((l["album"] for l in config.ler_config()["quadro"]["listas"] if l.get("pronta") == "fotos"), "")
-
-
-ALBUM_FOTOS = album_fotos.Fotos(os.path.join(settings.DATA_DIR, "fotos"), album_do_quadro, settings.log)
-
-
-def conferir_album(lista):
-    """Antes de salvar o quadro Fotos com outro álbum: o link abre no Google Fotos? ValueError diz o que não vale. Fora da TRAVA:
-    pode levar alguns segundos."""
-    if isinstance(lista, dict) and lista.get("pronta") == "fotos":
-        link = album_fotos.limpar_link(lista.get("album"))
-        if link != album_do_quadro():
-            ALBUM_FOTOS.conferir(link)
 
 
 def sem_painel_de_fotos():
@@ -187,13 +169,13 @@ def quadro_mudar(args):
     """correria_mudar_quadro: ValueError diz o que vale (a IA lê e tenta de novo)."""
     if not config.ler_config()["quadros_on"]:
         raise ValueError(QUADROS_DESLIGADOS)
-    if isinstance(args, dict) and args.get("album"):
-        conferir_album({"pronta": "fotos", "album": args["album"]})
+    if isinstance(args, dict) and (args.get("album") or args.get("fotos_de") == photos.FROM_FOLDER):
+        photos.check_source({"pronta": "fotos", "album": args.get("album"), "origem": "" if args.get("album") else photos.FROM_FOLDER})
     est = states.quadro_estados()[0]
     with settings.TRAVA:  # na vez, como o salvar_config: a tela e a IA podem mudar juntas
         c = config.ler_config()
         c["quadro"], txt = board_settings.mudar(c["quadro"], args if isinstance(args, dict) else {}, est)
         config.gravar_config(c)
-    ALBUM_FOTOS.acorda.set()
+    photos.ALBUM_FOTOS.acorda.set()
     nasa.PHOTO.wake.set()
     return txt

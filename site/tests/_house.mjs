@@ -53,7 +53,7 @@ const tempo = await ligarTempo();
 Object.assign(s.portao.acervo.lugar, { bases: tempo.bases, cidades: tempo.url });
 // o serviço de avisos do navegador é o de mentira: o que chega nele sai no registro, aberto
 const push = await ligarPush(), daTela = navegador(push.url, "tela");
-Object.assign(s.avisos, { servicosDeAviso: /^127\.0\.0\.1$/, http: true });
+Object.assign(s.avisos, { isPushService: (host) => host === "127.0.0.1", http: true });
 const emitir = s.avisos.emitir;
 s.avisos.emitir = (...x) => (console.log(`TOCOU ${JSON.stringify(x)}`), emitir(...x));
 setInterval(() => push.veio.splice(0).forEach((x) => console.log(`AVISO ${JSON.stringify(daTela.abrir(x.corpo))}`)), 50);

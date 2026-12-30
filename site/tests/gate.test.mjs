@@ -287,7 +287,7 @@ test("os avisos: cada um liga no aparelho em que entrou, e quem sai não recebe 
   const { s, api, cru, ana, criar } = await site(t);
   const push = await ligarPush(), dela = navegador(push.url, "ana"), outro = navegador(push.url, "beto");
   t.after(() => push.fechar());
-  Object.assign(s.avisos, { servicosDeAviso: /^127\.0\.0\.1$/, http: true });
+  Object.assign(s.avisos, { isPushService: (host) => host === "127.0.0.1", http: true });
   const tocou = [];
   s.avisos.emitir = (...x) => tocou.push(x);
   const beto = await criar("u-beto");
@@ -296,7 +296,7 @@ test("os avisos: cada um liga no aparelho em que entrou, e quem sai não recebe 
   assert.equal((await api("avisos/ligar", { assinatura: dela.assinatura })).status, 401);
   assert.equal((await api("avisos/ligar", { assinatura: dela.assinatura }, { cookie: ana, origin: "https://outro.exemplo" })).status, 403);
   const ruim = await api("avisos/ligar", { assinatura: { ...dela.assinatura, endpoint: "http://192.168.0.1/x" } }, { cookie: ana });
-  assert.deepEqual([ruim.status, ruim.json().erro], [400, "Este navegador não recebe os avisos do site. Use o Chrome, o Edge ou o Firefox."]);
+  assert.deepEqual([ruim.status, ruim.json().erro], [400, "O site não manda avisos para este navegador. Use o Chrome, o Edge, o Firefox ou o Safari. Quem administra vê o endereço do serviço no registro do site."]);
   assert.match((await api("avisos/testar", {}, { cookie: ana })).json().erro, /^Ligue o Receber avisos/);
   assert.match((await api("avisos/tocou", { acao: "X" }, { cookie: ana })).json().erro, /não recebe os avisos/);
 

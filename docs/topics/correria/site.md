@@ -101,6 +101,7 @@ O site manda os lembretes e os avisos de todos os módulos para o Android e para
 - **Quem recebe** continua em cada módulo: o aviso vai a todos os aparelhos em que a pessoa ligou. **Aparelhos conectados** mostra quais.
 - **Avisos do sino**: sem o Home Assistant, eles chegam a quem administra o site.
 - Se a tela disser que os avisos estão bloqueados, toque no cadeado ao lado do endereço e permita as notificações. Eles pedem o `https`.
+- Os avisos do site funcionam no Chrome, no Edge, no Firefox e no Safari. Se a tela disser que o site não manda avisos para o seu navegador, use um desses. O registro do site mostra o endereço do serviço a quem administra.
 
 O aviso passa pelo serviço do navegador, cifrado: só o seu aparelho lê.
 

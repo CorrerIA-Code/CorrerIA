@@ -1,0 +1,20 @@
+{
+ "name": "mail-servers",
+ "updated": "2026-12-29",
+ "source": "https://github.com/thunderbird/autoconfig/tree/master/ispdb",
+ "about": "Por onde um programa lê o e-mail de cada provedor (IMAP): o GerencIA preenche o servidor sozinho. dominios: o fim do e-mail; com .* no fim, a marca em qualquer país. servidor e porta: sempre com a conexão protegida, e só um servidor do próprio provedor (os domínios de cada um ficam no código do módulo). senha: app, só a senha de app; conta, a do próprio e-mail; nao, nenhuma; sem o campo, o provedor não diz. ativar: antes, a pessoa liga o IMAP no site do provedor. pagina: onde ele ensina a criar a senha de app. thunderbird: o arquivo dele na lista aberta do Thunderbird. Toda semana, o robô compara com essa lista e pergunta a cada servidor se ele aceita senha.",
+ "data": {
+  "provedores": [
+   {"nome": "Gmail", "dominios": ["gmail.com", "googlemail.com"], "servidor": "imap.gmail.com", "porta": 993, "senha": "app", "pagina": "https://myaccount.google.com/apppasswords", "thunderbird": "googlemail.com"},
+   {"nome": "iCloud", "dominios": ["icloud.com", "me.com", "mac.com"], "servidor": "imap.mail.me.com", "porta": 993, "senha": "app", "pagina": "https://support.apple.com/pt-br/102654", "thunderbird": "me.com"},
+   {"nome": "Yahoo", "dominios": ["yahoo.com", "yahoo.com.br", "ymail.com", "rocketmail.com"], "servidor": "imap.mail.yahoo.com", "porta": 993, "senha": "app", "pagina": "https://help.yahoo.com/kb/SLN15241.html", "thunderbird": "yahoo.com"},
+   {"nome": "AOL", "dominios": ["aol.com"], "servidor": "imap.aol.com", "porta": 993, "thunderbird": "aol.com"},
+   {"nome": "UOL", "dominios": ["uol.com.br"], "servidor": "imap.uol.com.br", "porta": 993, "ativar": true, "thunderbird": "uol.com.br"},
+   {"nome": "BOL", "dominios": ["bol.com.br"], "servidor": "imap.bol.com.br", "porta": 993, "thunderbird": "bol.com.br"},
+   {"nome": "Terra", "dominios": ["terra.com.br"], "servidor": "imap.terra.com.br", "porta": 993, "senha": "conta"},
+   {"nome": "Zoho", "dominios": ["zoho.com", "zohomail.com"], "servidor": "imap.zoho.com", "porta": 993, "ativar": true, "thunderbird": "zoho.com"},
+   {"nome": "Fastmail", "dominios": ["fastmail.com"], "servidor": "imap.fastmail.com", "porta": 993, "senha": "app", "pagina": "https://www.fastmail.com/help/articles/1500000278342/"},
+   {"nome": "Outlook", "dominios": ["outlook.*", "hotmail.*", "live.*", "msn.*"], "servidor": "outlook.office365.com", "porta": 993, "senha": "nao", "thunderbird": "hotmail.com"}
+  ]
+ }
+}
