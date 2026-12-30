@@ -4,7 +4,7 @@ import { noAccent } from "../components/photos.js";
 import { foldLabel, moreHeader, moreLead } from "../components/search.js";
 import { S } from "../core/state.js";
 import { addYm, stillValid, everyTxt, compYm, accountOf, daysTxt, isContribution, isRec, entriesBetween, recurringMonths, otherNumber, byDuration, ymToday } from "../helpers/cash-math.js";
-import { NF0, NF2, OC, daysBetween, fData, today, iso, pData } from "../helpers/format.js";
+import { NF0, NF2, OC, addMonths, daysBetween, fData, today, iso, pData } from "../helpers/format.js";
 import { attrs, asText, html, doMerge, chunks } from "../shared/lit.js";
 import { RE_STATEMENT_PAY, isStatementPayment } from "./ai-reader.js";
 import { investedInAccount, collapsed } from "./bank-form.js";
@@ -23,12 +23,11 @@ export function benefitStep(b) {  // ['meses', 1], ['dias', 15]…; vazio, no qu
 }
 export const renewalTxt = b => { const [unit, n] = benefitStep(b); return !n ? '' : unit === 'dias' ? daysTxt(n) : everyTxt(n); };
 const sumDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-export function addMonthsD(d, n) { const m = d.getMonth() + n, a = d.getFullYear() + Math.floor(m / 12), mm = ((m % 12) + 12) % 12; const last = new Date(a, mm + 1, 0).getDate(); return new Date(a, mm, Math.min(d.getDate(), last)); }
 export function benefitCycle(b, h = today()) {
   const anchor = pData(b.desde) || h, [unit, step] = benefitStep(b);
   let start = anchor, end = null;
   if (unit === 'dias') { start = sumDays(anchor, Math.max(0, Math.floor(daysBetween(anchor, h) / step)) * step); end = sumDays(start, step); }
-  else if (step) { let k = 0; while (addMonthsD(anchor, (k + 1) * step) <= h) k++; start = addMonthsD(anchor, k * step); end = addMonthsD(anchor, (k + 1) * step); }
+  else if (step) { let k = 0; while (addMonths(anchor, (k + 1) * step) <= h) k++; start = addMonths(anchor, k * step); end = addMonths(anchor, (k + 1) * step); }
   let used = 0;
   for (const u of b.usos || []) { const d = pData(u && u.data); if (d && d >= start && (!end || d < end)) used += +u.qtd || 0; }
   const validity = pData(b.validade), untils = [end ? sumDays(end, -1) : null, validity].filter(Boolean);

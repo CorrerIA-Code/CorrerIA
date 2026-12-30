@@ -5,12 +5,11 @@ import { TOP_SHEET, openSheet, confirm, closeSheet, renderSheet } from "../compo
 import { persist, refuse } from "../core/save.js";
 import { S } from "../core/state.js";
 import { LONG_MONTHS, compToday, longDayText, memo } from "../helpers/cash-math.js";
-import { NF2, brl, outsideBrl, daysBetween, today, iso, pData, pct, plural, uid } from "../helpers/format.js";
+import { NF2, addMonths, brl, outsideBrl, daysBetween, today, iso, pData, pct, plural, uid } from "../helpers/format.js";
 import { taxBands, taxRate } from "../helpers/investment-tax.js";
 import { byScope, rateLabel, annualRate, todayValue } from "../helpers/investments-math.js";
 import { classes, asText, html, chunks, renderInto, valorVivo } from "../shared/lit.js";
 import { trashFooter } from "./benefit-form.js";
-import { addMonthsD } from "./benefits.js";
 import { btOther, round2 } from "./entry-form-parts.js";
 import { installmentOf } from "./entry-form.js";
 import { monthEnd } from "./home.js";
@@ -84,7 +83,7 @@ const icFin = f => (FIN_KINDS.find(t => t[0] === f.tipo) || FIN_KINDS[3])[2];
 const financeMonthRate = f => f.juros_em === 'mes' ? f.juros / 100 : Math.pow(1 + f.juros / 100, 1 / 12) - 1;
 const finLoanPayment = (balance, i, n) => round2(i > 0 ? balance * i / (1 - Math.pow(1 + i, -n)) : balance / n);
 function finInstallments(f, extra) {
-  const i = financeMonthRate(f), b = f.banco, start = pData(f.primeira), due = k => iso(addMonthsD(start, k)), sac = f.sac;
+  const i = financeMonthRate(f), b = f.banco, start = pData(f.primeira), due = k => iso(addMonths(start, k)), sac = f.sac;
   let k = 0, balance = f.valor, n = f.vezes;
   if (b) { balance = b.valor; n = b.faltam; while (k < 600 && due(k) <= b.data) k++; }
   const before = k, queue = [...f.extras, ...(extra ? [extra] : [])].filter(e => !b || e.data > b.data).sort((x, y) => x.data < y.data ? -1 : x.data > y.data ? 1 : 0), out = [];

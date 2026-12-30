@@ -68,6 +68,14 @@ class TestProjection(Screen):
         self.use(base(investimentos=list(invs)))
         return self.js(f"T.projectAhead(T.S.d.investimentos, 1, {contribution}, true).pts.at(-1).valor")
 
+    def test_at_the_end_of_a_month_no_month_is_missing(self):
+        """No dia 31, a projeção dizia mar/27 duas vezes e nenhum fev/27: o mês sem esse dia fica com o último dele."""
+        self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
+        self.pg.clock.set_fixed_time("2027-01-31T10:00:00-03:00")
+        self.use(base(investimentos=[inv()]))
+        self.assertEqual(self.js("T.projectAhead(T.S.d.investimentos, 1, 0, true).pts.map(p => T.iso(new Date(p.t)).slice(5))"),
+                         ["01-31", "02-28", "03-31", "04-30", "05-31", "06-30", "07-31", "08-31", "09-30", "10-31", "11-30", "12-31", "01-31"])
+
     def test_each_one_pays_its_own(self):
         self.assertAlmostEqual(self.last(inv()), 11200, places=4)
         self.assertAlmostEqual(self.last(inv(aplicado_em="2027-01-01")), 10000 + 1200 * 0.95, places=4)

@@ -1,7 +1,6 @@
 /* O campo de data com o calendário. */
 import { LONG_MONTHS } from "../helpers/cash-math.js";
-import { MONTHS, today, iso, pData } from "../helpers/format.js";
-import { addMonthsD } from "../screens/benefits.js";
+import { MONTHS, addMonths, today, iso, pData } from "../helpers/format.js";
 import { append, attrs, desenhoSvg, html, live, nothing, renderAtEnd } from "../shared/lit.js";
 import { P } from "./icons.js";
 
@@ -23,7 +22,7 @@ function dateShortcuts(kind, h = today()) {
   if (kind === 'passado') return [['Hoje', iso(h)], ['Ontem', iso(addDays(h, -1))]];
   if (kind === 'livre') return [['Hoje', iso(h)], ['Ontem', iso(addDays(h, -1))], ['Amanhã', iso(addDays(h, 1))]];
   // O vencimento de um investimento, a validade de um benefício e as milhas que vencem: daqui a meses ou anos
-  if (kind === 'longe') return [['6 meses', 6], ['1 ano', 12], ['2 anos', 24]].map(([t, n]) => [t, iso(addMonthsD(h, n))]);
+  if (kind === 'longe') return [['6 meses', 6], ['1 ano', 12], ['2 anos', 24]].map(([t, n]) => [t, iso(addMonths(h, n))]);
   const dow = h.getDay(), sab = (6 - dow + 7) % 7 || 7, sec = (1 - dow + 7) % 7 || 7;
   const r = [['Hoje', iso(h)], ['Amanhã', iso(addDays(h, 1))]];
   if (sab > 1) r.push(['Sábado', iso(addDays(h, sab))]);

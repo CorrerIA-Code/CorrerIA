@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.249.7
+
+- **Evolução do dinheiro**: nos dias 29, 30 e 31, a projeção pulava fevereiro e mostrava março duas vezes. Agora cada mês aparece uma vez.
+
 ## 1.249.6
 
 - **Índices, câmbio, bancos e feriados**: se o Banco Central ou a BrasilAPI mudarem de endereço, o GerencIA segue sem esperar uma versão nova.
