@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.233.0
+
+- **Rastreio de encomendas**: as transportadoras são as que o PacoteVício acompanha hoje. Uma nova chega sem atualizar o módulo, e a janela **Acompanhar encomenda** mostra a lista.
+- **CPF de quem recebe**: o cartão diz quais transportadoras pedem. O CPF só vai para elas.
+- **PacoteVício**: se o endereço dele mudar, o CorrerIA acompanha sozinho.
+
 ## 1.232.0
 
 - **Encomendas por e-mail sem a IA**: a encomenda aparece também com a IA desligada, com a situação, o número e o dia. O nome do produto continua precisando dela.

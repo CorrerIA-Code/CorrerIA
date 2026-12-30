@@ -1,5 +1,5 @@
-"""A compra do cartão pelo aviso do banco no celular. O app Home Assistant do Android conta à casa o último aviso de cada aplicativo
-escolhido (o sensor Última notificação), e a compra aprovada entra em Conferir lançamentos. Daqui sai só o que se lança (a loja, o valor,
+"""A compra do cartão pelo aviso do banco no celular. O celular Android conta à casa o último aviso de cada aplicativo escolhido (o sensor que a
+pessoa marcou, no notice_sensors.py), e a compra aprovada entra em Conferir lançamentos. Daqui sai só o que se lança (a loja, o valor,
 o banco, as parcelas), e nada passa pela IA. As frases de cada banco vêm da tabela viva (shared/tables/bank-notices.json, o notice_table.py); o aviso
 que ela não entende vai para o unread_notices.py."""
 import json
@@ -10,9 +10,6 @@ from datetime import datetime
 
 from services import notice_table
 
-# a entidade tem o nome na língua do celular; no registro do Home Assistant, o unique_id termina sempre assim
-UNICO = "last_notification"
-SENSOR = re.compile(r"sensor\.([a-z0-9_]+)_(?:last_notification|ultima_notificacao)")
 VALOR = r"(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}"
 DINHEIRO = re.compile(r"R\$?S?\s*(" + VALOR + ")", re.I)
 MINUSCULAS = {"de", "da", "do", "das", "dos", "e"}
@@ -114,7 +111,7 @@ def quando(estado):
 
 
 def do_sensor(estado, bancos=()):
-    """O lançamento para conferir (como o da leitura por IA) do estado de um sensor Última notificação, ou None."""
+    """O lançamento para conferir (como o da leitura por IA) do estado de um sensor do aviso, ou None."""
     a = (estado or {}).get("attributes")
     if not isinstance(a, dict):
         return None
@@ -125,24 +122,6 @@ def do_sensor(estado, bancos=()):
     return {"tipo": "despesa", "descricao": c["loja"] or "Compra no cartão", "valor": c["valor"], "data": q.date().isoformat(), "categoria": "",
             "parcela_atual": 1 if c["parcelas_total"] else 0, "parcelas_total": c["parcelas_total"], "cartao": c["cartao"],
             "banco": banco_do_aviso(pacote, f"{titulo or ''} {texto or ''}", bancos), "situacao": "feito", "confianca": "alta"}
-
-
-def celulares(registro, dispositivos, estados):
-    """Os celulares com o sensor: [{"ent", "nome", "aparelho"}], pelo registro do Home Assistant e, sem ele, pelo nome da entidade."""
-    nomes = {x.get("id"): x.get("name_by_user") or x.get("name") or "" for x in dispositivos or [] if isinstance(x, dict)}
-    fabrica = {x.get("id"): x.get("name") or "" for x in dispositivos or [] if isinstance(x, dict)}
-    out = {}
-    for e in registro or []:
-        ent = str((e or {}).get("entity_id") or "") if isinstance(e, dict) else ""
-        if ent.startswith("sensor.") and e.get("platform") == "mobile_app" and str(e.get("unique_id") or "").endswith(UNICO) and not e.get("disabled_by"):
-            nome = nomes.get(e.get("device_id")) or ent[7:].replace("_", " ")
-            out[ent] = {"ent": ent, "nome": nome, "aparelho": fabrica.get(e.get("device_id")) or nome}
-    for s in estados or []:
-        m = SENSOR.fullmatch(str((s or {}).get("entity_id") or "")) if isinstance(s, dict) else None
-        if m and m.group(0) not in out:
-            nome = m.group(1).replace("_", " ").capitalize()
-            out[m.group(0)] = {"ent": m.group(0), "nome": nome, "aparelho": nome}
-    return sorted(out.values(), key=lambda x: (chato(x["nome"]), x["ent"]))
 
 
 def donos(registro, estados):

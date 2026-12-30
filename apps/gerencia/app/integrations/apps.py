@@ -103,7 +103,7 @@ def recursos(d):
     aj = d.get("ajustes", {})
     return {"horas": aj.get("hora_on") is True, "beneficios": True, "oportunidades": investment_offers.oport_on(d), "promocoes": promotions.promos_on(d),
             "email": aj.get("email") is True, "openfinance": aj.get("openfinance") is True, "dicas": aj.get("dicas") is not False, "integracao": integracao_ligada(d),
-            "ia": usage.ia_ligada(d), "financiamentos": financing.ligado(d), "reembolsos": refund.ligado(d), "fundos": fund_quotas.is_on()}
+            "ia": usage.ia_ligada(d), "compras": aj.get("compras") is True, "financiamentos": financing.ligado(d), "reembolsos": refund.ligado(d), "fundos": fund_quotas.is_on()}
 
 
 # As chaves de Mais › Configurações, com o nome da tela e o ajuste de cada uma

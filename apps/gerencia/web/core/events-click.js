@@ -21,7 +21,7 @@ import { ADICIONADO, FBEN, abrirBeneficio, abrirVerBeneficios, contaBen, depoisD
 import { BLER, abrirLerBeneficios, benDe, blerFotos, blerLer, blerPegarArquivo, salvarLerBeneficios } from "../screens/benefits-reader.js";
 import { CARTOES_META, cartoesMeta, ehMilhas, nomeMilhas } from "../screens/benefits.js";
 import { bankNoticeAction } from "../screens/bank-notices.js";
-import { FREM, abrirEmail, abrirFixoIA, abrirMenuEmail, abrirRemetente, aplicarEmails, carregarEmails, emailAcao, emailDeAdicionar, chosenServer, mailAcao, openFinanceAcao, rascOF, salvarRemetente, usarFixoIA } from "../screens/bill-emails.js";
+import { FREM, abrirEmail, abrirFixoIA, abrirMenuEmail, abrirRemetente, aplicarEmails, carregarEmails, chooseNoticeSensor, emailAcao, emailDeAdicionar, chosenServer, mailAcao, openFinanceAcao, rascOF, salvarRemetente, usarFixoIA } from "../screens/bill-emails.js";
 import { CAT_ANO, CAT_PER, abrirMesCat, limiteCat, setCAT_ANO, ymOk } from "../screens/cash-categories.js";
 import { COFRE, FCOF, abrirCofre, abrirContasAno, abrirMovCofre, abrirPeriodo, abrirPix, abrirQuerCofre, acertar, acharCofre, aplicarPeriodo, contasDoAno, gerarPix, salvarMovCofre, salvarQuerCofre } from "../screens/cash-flow.js";
 import { LT, alternarAlto, lselAlterar, lselApagar, lselComecar, lselFim, lselSalvar, mesCaixa } from "../screens/cash.js";
@@ -214,7 +214,7 @@ document.addEventListener('click', ev => {
     case 'aviso-pessoa': { const k = ['email_para', 'op_para', 'en_para', 'ben_para', 'hora_aviso_para', 'conta_aviso_para', 'inv_aviso_para'].includes(el.dataset.k) ? el.dataset.k : 'dicas_para'; persistir(d => { const p = new Set(d.ajustes[k] || []); if (p.has(v)) p.delete(v); else p.add(v); d.ajustes[k] = [...p]; }); break; }
     case 'email-abrir': abrirEmail(v); break;
     case 'email-ignorar': { const s = IAS || {}; fecharFolha(); if (s.email) emailAcao('ignorar', s.email, s.celular ? 'Compras ignoradas' : 'Fatura ignorada', s.vistas); break; }
-    case 'compra-cel': { const phone = el.dataset.k; persistir(d => { const f = d.ajustes.compras_fora || []; d.ajustes.compras_fora = f.includes(phone) ? f.filter(x => x !== phone) : [...f, phone]; }).then(ok => { if (ok) carregarEmails(); }); break; }
+    case 'compra-cel': { const sensor = el.dataset.k; chooseNoticeSensor(sensor, !(sensor in (S.d.ajustes.compras_sensores || {}))); break; }
     case 'bank-notices': case 'bank-notice-yes': case 'bank-notice-no': case 'bank-notices-dismiss': case 'bank-notice-forget': bankNoticeAction(a, id); break;
     case 'email-ler': emailAcao('ler', v, 'Lendo com IA'); break;
     case 'mail-nova': S.mailNova = true; render(); break;

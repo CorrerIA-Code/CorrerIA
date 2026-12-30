@@ -1,8 +1,8 @@
-// Peso, pressão e temperatura: as contas (services/measure-rules.js), o que se guarda e o que vem do celular (services/measures.js) e a parte da
+// Peso, pressão e temperatura: as contas (services/measure-rules.js), o que se guarda e o que vem dos sensores (services/measures.js) e a parte da
 // folha do médico.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { chaveDe, confere, doPeriodo, grafico, junta, lerEstado, lerNumero, limpaMarcas, limpaMedidas, limpaOpcoes, quando, sensoresDoCelular, texto, ultimas } from "../rootfs/app/services/measure-rules.js";
+import { chaveDe, confere, doPeriodo, grafico, junta, lerEstado, lerNumero, limpaMarcas, limpaMedidas, quando, texto, ultimas } from "../rootfs/app/services/measure-rules.js";
 import { Medidas } from "../rootfs/app/services/measures.js";
 import { comecos, dadosDaFolha, folhaPdf, pessoasDaFolha } from "../rootfs/app/reports/doctor-sheet.js";
 
@@ -36,9 +36,8 @@ describe("medidas: as contas", () => {
     assert.deepEqual(limpaMedidas({ Ana: [null, med("a", "peso", 9999, 1), { ...med("b", "peso", 60, 1), em: "ontem" }, med("X!", "peso", 60, 1)], " ": [med("a", "peso", 60, 1)], Beto: 3 }), {});
     assert.equal(limpaMedidas({ Ana: [med("a", "peso", 60, 1), med("a", "peso", 61, 2)] }).Ana.length, 1);
     for (const x of [null, [], "x"]) assert.deepEqual(limpaMedidas(x), {});
-    assert.deepEqual(limpaMarcas({ "ap1|peso": "62.4", b: 3, c: "x".repeat(60) }), { "ap1|peso": "62.4" });
+    assert.deepEqual(limpaMarcas({ "Ana|sensor.peso": "62.4", b: 3, c: "x".repeat(60), ["k".repeat(300)]: "1" }), { "Ana|sensor.peso": "62.4" });
     assert.deepEqual(limpaMarcas(null), {});
-    assert.deepEqual([limpaOpcoes({ on: true }), limpaOpcoes({ on: 1 }), limpaOpcoes(null)], [{ on: true, celular: false }, null, null]);
   });
   it("junta: a mesma no mesmo minuto não entra duas vezes", () => {
     const a = junta([], { t: "peso", v: 62, em: AGORA + 5000 }, "a");
@@ -74,13 +73,13 @@ describe("medidas: as contas", () => {
   });
 });
 
-// ------------------------------------------------------------------ o que vem do celular
+// ------------------------------------------------------------------ o que vem dos sensores
 
 const ent = (id, unique, extra = {}) => ({ entity_id: `sensor.${id}`, platform: "mobile_app", device_id: "ap1", unique_id: `9f_${unique}`, ...extra });
 const est = (id, state, un, date) => ({ entity_id: `sensor.${id}`, state: String(state), attributes: { unit_of_measurement: un, ...(date ? { date } : {}) } });
 
-function casa({ app = { on: true, celular: true }, ents = [], estados = [], medidas = {} } = {}) {
-  const store = { data: { app: { medidas: app }, medidas, medidas_cel: {} }, gravou: 0, save: () => store.gravou++ };
+function casa({ sensores = {}, app = { on: true, celular: true, ...(sensores ? { sensores } : {}) }, ents = [], estados = [], medidas = {}, marcas = {} } = {}) {
+  const store = { data: { app: { medidas: app }, medidas, medidas_cel: marcas }, gravou: 0, save: () => store.gravou++, setApp: (p) => Object.assign(store.data.app, p) };
   const home = { mudou: 0, changed: () => home.mudou++, trackerDevices: new Map([["device_tracker.fone", { id: "ap1", mobile: true }]]), persons: new Map([["person.ana", { name: "Ana", trackers: ["device_tracker.fone"] }]]) };
   const ha = { pedidos: 0, send: async (m) => (ha.pedidos++, m.type === "get_states" ? estados : ents) };
   const avisos = [];
@@ -109,20 +108,17 @@ describe("medidas: guardar", () => {
   });
   it("o índice: a última de cada tipo, e nada com a opção desligada", () => {
     const { m, store } = casa({ medidas: { Ana: [med("a", "peso", 63, 90), med("b", "pressao", 120, 1, 80)] } });
-    assert.deepEqual(m.indice(AGORA), { pessoas: [{ quem: "Ana", ultimas: [{ t: "pressao", v: 120, w: 80, em: iso(1), recente: true }, { t: "peso", v: 63, em: iso(90) }] }], sensores: 0 });
+    assert.deepEqual(m.indice(AGORA), { pessoas: [{ quem: "Ana", ultimas: [{ t: "pressao", v: 120, w: 80, em: iso(1), recente: true }, { t: "peso", v: 63, em: iso(90) }] }] });
     store.data.app.medidas = { on: true, celular: false };
-    assert.ok(!("sensores" in m.indice(AGORA)));
+    assert.ok(!("sumiram" in m.indice(AGORA)));
     store.data.app.medidas = null;
     assert.equal(m.indice(AGORA), null);
   });
 });
 
-describe("medidas: do celular", () => {
-  it("acha os sensores pelo unique_id e lê cada unidade", () => {
-    const s = sensoresDoCelular([ent("peso", "health_connect_weight"), ent("sis", "health_blood_pressure_systolic"), ent("passos", "health_connect_steps_record"), ent("bat", "battery_level"), ent("t", "health_body_temperature", { disabled_by: "user" }), ent("x", "health_body_mass", { platform: "outra" }), null]);
-    assert.deepEqual([...s.keys()], ["sensor.peso", "sensor.sis"]);
-    assert.deepEqual(s.get("sensor.sis"), { aparelho: "ap1", t: "pressao", parte: "v" });
-    assert.equal(sensoresDoCelular(null).size, 0);
+describe("medidas: dos sensores escolhidos", () => {
+  const PESO = { Ana: { peso: "sensor.peso" } };
+  it("lê cada unidade", () => {
     assert.deepEqual(lerEstado("peso", est("p", 62400, "g", "2026-12-20T10:00:00Z")), { n: 62.4, em: Date.parse("2026-12-20T10:00:00Z") });
     assert.equal(Math.round(lerEstado("peso", est("p", 137.5, "lb")).n), 62);
     assert.equal(Math.round(lerEstado("peso", est("p", 2200, "oz")).n), 62);
@@ -134,15 +130,16 @@ describe("medidas: do celular", () => {
     for (const x of [null, est("p", "unavailable", "kg"), est("p", "", "kg"), est("p", 62, "metros"), est("p", "abc", "kg")]) assert.equal(lerEstado("peso", x), null);
   });
   it("o Android diz o dia: entra com ele, uma vez só, e a apagada não volta", async () => {
-    const c = casa({ ents: [ent("peso", "health_connect_weight")], estados: [est("peso", 62400, "g", iso(2))] });
+    const c = casa({ sensores: PESO, estados: [est("peso", 62400, "g", iso(2))] });
     await c.m.tick(AGORA);
     assert.deepEqual(c.m.de("Ana").map((x) => [x.v, x.em, x.de]), [[62.4, iso(2), "cel"]]);
-    assert.equal(c.m.indice(AGORA).sensores, 1);
+    assert.deepEqual(c.m.indice(AGORA).sumiram, []);
     c.m.apaga("Ana", c.m.de("Ana")[0].id);
     await c.m.tick(AGORA + 2 * 3600000);
     assert.deepEqual(c.m.de("Ana"), []);
     await c.m.tick(AGORA + 2 * 3600000 + 1000); // antes de 1 hora, não lê de novo
-    assert.equal(c.ha.pedidos, 4);
+    assert.equal(c.ha.pedidos, 2);
+    assert.equal(c.m.estado("sensor.outro", est("outro", 62000, "g", iso(1))), false);
     assert.equal(c.m.estado("sensor.peso", est("peso", 62000, "g", iso(1))), true);
     await new Promise((ok) => setTimeout(ok, 40));
     assert.deepEqual(c.m.de("Ana").map((x) => x.v), [62]);
@@ -151,43 +148,60 @@ describe("medidas: do celular", () => {
     assert.equal(c.m.de("Ana").length, 1);
   });
   it("a pressão espera as duas, da mesma vez", async () => {
-    const c = casa({ ents: [ent("s", "health_connect_systolic_blood_pressure"), ent("d", "health_connect_diastolic_blood_pressure")], estados: [est("s", 120, "mmHg", iso(2)), est("d", 80, "mmHg", iso(2))] });
+    const c = casa({ sensores: { Ana: { maxima: "sensor.s", minima: "sensor.d" } }, estados: [est("s", 120, "mmHg", iso(2)), est("d", 80, "mmHg", iso(2))] });
     await c.m.tick(AGORA);
     c.m.estado("sensor.s", est("s", 131, "mmHg", iso(1)));
-    c.m.guarda("ap1", "pressao", AGORA); // só a máxima chegou
+    c.m.guarda("Ana", "pressao", AGORA); // só a máxima chegou
     assert.equal(c.m.de("Ana").length, 1);
     c.m.estado("sensor.d", est("d", 86, "mmHg", iso(1)));
     await new Promise((ok) => setTimeout(ok, 40));
     assert.deepEqual(c.m.de("Ana").map((x) => `${x.v}/${x.w}`), ["120/80", "131/86"]);
   });
-  it("o iPhone não diz o dia: a primeira só marca, a que muda entra agora", async () => {
-    const c = casa({ ents: [ent("p", "health_body_mass")], estados: [est("p", 62, "kg")] });
+  it("sem o dia: a primeira só marca, a que muda entra agora; o mesmo sensor pode ser de um pet", async () => {
+    const c = casa({ sensores: { Mimi: { peso: "sensor.balanca" } }, estados: [est("balanca", 4.2, "kg")] });
     await c.m.tick(AGORA);
-    assert.deepEqual(c.m.de("Ana"), []);
-    c.m.estado("sensor.p", est("p", "unavailable", "kg"));
-    c.m.estados.set("sensor.p", est("p", 61.5, "kg"));
-    c.m.guarda("ap1", "peso", AGORA);
-    c.m.guarda("ap1", "peso", AGORA + 1000);
-    assert.deepEqual(c.m.de("Ana").map((x) => [x.v, x.em]), [[61.5, new Date(AGORA).toISOString()]]);
+    assert.deepEqual(c.m.de("Mimi"), []);
+    c.m.estados.set("sensor.balanca", est("balanca", 4.4, "kg"));
+    c.m.guarda("Mimi", "peso", AGORA);
+    c.m.guarda("Mimi", "peso", AGORA + 1000);
+    assert.deepEqual(c.m.de("Mimi").map((x) => [x.v, x.em]), [[4.4, new Date(AGORA).toISOString()]]);
   });
-  it("desligada, sem dono ou com número absurdo: nada entra", async () => {
-    const off = casa({ app: { on: true, celular: false }, ents: [ent("p", "health_body_mass")] });
+  it("desligada ou com número absurdo, nada entra; o sensor que saiu da casa é dito", async () => {
+    const off = casa({ app: { on: true, celular: false, sensores: PESO } });
     await off.m.tick(AGORA);
     assert.equal(off.ha.pedidos, 0);
-    assert.equal(off.m.estado("sensor.p", est("p", 62, "kg")), false);
-    const c = casa({ ents: [ent("p", "health_connect_weight")], estados: [est("p", 900, "kg", iso(1))] });
+    assert.equal(off.m.estado("sensor.peso", est("peso", 62, "kg")), false);
+    const c = casa({ sensores: { Ana: { peso: "sensor.peso", temperatura: "sensor.t" } }, estados: [est("peso", 900, "kg", iso(1))] });
     await c.m.tick(AGORA);
     assert.match(c.avisos[0], /Medida do celular: Peso/);
-    c.home.persons = new Map([["person.beto", { name: "Beto" }]]);
-    c.m.estados.set("sensor.p", est("p", 60, "kg", iso(0)));
-    c.m.guarda("ap1", "peso", AGORA);
-    c.home.trackerDevices = null;
-    c.m.guarda("ap1", "peso", AGORA);
-    assert.deepEqual(c.m.todas, {});
-    const vazio = casa();
+    assert.deepEqual([c.m.todas, c.m.indice(AGORA).sumiram], [{}, [{ quem: "Ana", campo: "temperatura" }]]);
+    const vazio = casa({ sensores: PESO });
     vazio.ha.send = async () => null;
     await vazio.m.tick(AGORA);
-    assert.equal(vazio.m.sensores.size, 0);
+    assert.equal(vazio.m.estados.size, 0);
+  });
+  it("o sensor que mudou de id leva a escolha e a marca", async () => {
+    const c = casa({ sensores: PESO, estados: [est("peso", 62, "kg", iso(2))] });
+    await c.m.tick(AGORA);
+    c.m.trocou("sensor.nada", "sensor.x");
+    c.m.trocou("sensor.peso", "sensor.peso_novo");
+    assert.deepEqual(c.m.opcoes().sensores, { Ana: { peso: "sensor.peso_novo" } });
+    assert.equal(c.store.data.medidas_cel["Ana|sensor.peso_novo"], iso(2));
+  });
+  it("quem já usava: os sensores achados pelo nome ficam escolhidos, e a última medida não entra de novo", async () => {
+    const ents = [ent("peso", "health_connect_weight"), ent("s", "health_connect_systolic_blood_pressure"), ent("d", "health_connect_diastolic_blood_pressure"), ent("p2", "health_body_mass", { device_id: "ap2" })];
+    const c = casa({ sensores: null, ents, estados: [est("peso", 62, "kg", iso(2))], marcas: { "ap1|peso": iso(2) } });
+    let avisou = 0;
+    c.home.onPrefs = () => avisou++;
+    c.home.trackerDevices = null;
+    await c.m.tick(AGORA);
+    assert.equal(c.m.opcoes().sensores, undefined, "sem saber de quem é cada celular, espera");
+    c.home.trackerDevices = new Map([["device_tracker.fone", { id: "ap1", mobile: true }]]);
+    await c.m.tick(AGORA + 20000);
+    assert.deepEqual(c.m.opcoes(), { on: true, celular: true, sensores: { Ana: { peso: "sensor.peso", maxima: "sensor.s", minima: "sensor.d" } } }, "o celular sem dono não entra");
+    assert.deepEqual([c.m.de("Ana"), avisou], [[], 1]);
+    await c.m.tick(AGORA + 2 * 3600000);
+    assert.equal(avisou, 1, "uma vez só");
   });
 });
 

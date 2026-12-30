@@ -736,12 +736,12 @@ O mesmo texto com o mesmo título nunca vai duas vezes. Com o notebook cheio, o 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/rastreio.webp" width="260" alt="O Rastreio de encomendas"></p>
 
-Mostra onde está cada compra, pelo código de rastreio: Correios, Shopee, AliExpress, J&T, Total Express, Jadlog e Anjun. Não precisa ler e-mails nem ter conta do Google. As consultas são do [PacoteVício](https://pacotevicio.dev), com uma chave grátis sua, que dá 1.000 por mês.
+Mostra onde está cada compra, pelo código de rastreio dos Correios e de outras transportadoras. A janela **Acompanhar encomenda** diz quais. Não precisa ler e-mails nem ter conta do Google. As consultas são do [PacoteVício](https://pacotevicio.dev), com uma chave sua. O site dele diz quantas consultas o plano grátis dá, e o cartão mostra quantas você já usou no mês.
 
 Para ligar (só quem administra põe a chave):
 
 1. Abra **Mais › Configurações › Integrações › Rastreio de encomendas** e ligue **Acompanhar pelo código**.
-2. No site do [PacoteVício](https://pacotevicio.dev), crie a conta, confirme o telefone e escolha o plano **Básico**, que é grátis.
+2. No site do [PacoteVício](https://pacotevicio.dev), crie a conta, confirme o telefone e escolha o plano. O site mostra qual é grátis.
 3. Em **Chaves de API**, crie uma chave e copie.
 4. Cole no cartão e toque em **Salvar e testar**. O teste não gasta consulta.
 
@@ -752,7 +752,7 @@ Para acompanhar uma encomenda, abra **Mais › Encomendas**, toque em **Acompanh
 - O CorrerIA pergunta sozinho 4 vezes por dia, das 7h às 22h, e de hora em hora quando a encomenda sai para entrega. Com muitas encomendas, pergunta menos vezes, para as consultas durarem o mês.
 - Perto do fim das consultas, ele para e guarda as últimas para o **Atualizar agora**. A tela diz até quando.
 - Depois de 30 dias sem notícia, ele para de perguntar por aquela encomenda. São até 40 de cada vez.
-- **J&T**: só ela pede o CPF de quem recebe. Escreva em **CPF de quem recebe**, no cartão. O CPF vai junto da consulta das encomendas da J&T.
+- **CPF**: algumas transportadoras só respondem com o CPF de quem recebe. O cartão diz quais. Escreva em **CPF de quem recebe**: ele só vai na consulta das encomendas dessas transportadoras.
 - **Avisar no celular**: saiu para entrega, esperando você retirar, tem imposto a pagar, a entrega não deu certo e chegou. Um aviso para cada mudança, nunca de madrugada. O **Quem recebe** é o mesmo das [Encomendas por e-mail](#encomendas-por-e-mail).
 - Com as **Encomendas por e-mail** ligadas, a compra que traz um código dos Correios no e-mail passa a ser acompanhada sozinha, e as duas aparecem como uma só.
 - **Rastreio fornecido por PacoteVicio.dev** aparece no histórico e embaixo da lista: é o que o plano grátis pede.
@@ -1708,5 +1708,6 @@ O que sai para cada serviço grátis, só com ele ligado:
 - **Qualidade do ar** (`air-quality-api.open-meteo.com`): a posição da casa, arredondada para perto de 1 km.
 - **Google Safe Browsing** (`safebrowsing.googleapis.com`): a sua chave e os 4 primeiros bytes do código (SHA-256) de cada pedaço do link. O link e a mensagem não vão.
 - **Tavily** (`api.tavily.com`): a sua chave e o texto da pesquisa, sem telefone nem número de série. A conversa não vai.
+- **PacoteVício** (`api.pacotevicio.dev`), com o **Rastreio de encomendas**: a sua chave e o código de cada encomenda. O CPF de quem recebe só vai para a transportadora que o pede. O nome da encomenda não vai.
 - **Leitor de página** e **Páginas vigiadas**: o endereço da página vai para o site dela, sem nada da casa. Com o **Crawl4AI** no site deles (`api.crawl4ai.com`), vão a sua chave e o endereço da página.
 - **NASA** (`science.nasa.gov` e `assets.science.nasa.gov`), sem chave, com o quadro Foto da NASA do dia: só o pedido da foto. Nada da casa vai.

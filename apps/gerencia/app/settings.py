@@ -8,7 +8,7 @@ from services import hourly_salary
 from services import emergency_fund
 from services import due_notices
 
-VERSAO = "1.248.1"
+VERSAO = "1.249.0"
 PORTA = int(os.environ.get("GERENCIA_PORTA", "8099"))
 DATA_DIR = os.environ.get("GERENCIA_DATA", "/data")
 SHARE_DIR = os.environ.get("GERENCIA_SHARE", "/share/gerencia")
@@ -58,7 +58,8 @@ INDICES_PADRAO = {"auto": True, "fonte": "padrao", "atualizado_em": None, "datas
 AJUSTES_PADRAO = {"tema": "auto", "cor": "#62B5FF", "cor_dia": True, "corrigir": True, "sensores": False, "sensores_v": 2, "ia_entidade": "", "ia_fotos": "", "ia_pesquisa": "", "voz_motor": "", "integracao": True, "bens": True, "bens_taxas": {},
                   "ia": True, "dicas": True, "dicas_auto": True, "dicas_freq": "mes", "dicas_hora": "08:00", "dicas_aviso": False, "dicas_para": [],
                   "email": False, "email_de": [], "email_remetentes": [], "email_aviso": False, "email_para": [], "correria": False,
-                  "compras": False, "compras_fora": [],  # A compra do cartão pelo aviso do banco; os celulares deixados de fora
+                  "compras": False, "compras_sensores": {},  # A compra do cartão pelo aviso do banco: {o sensor: de quem é}; None: a escolha da versão de antes ainda não veio
+                  "compras_fora": [],  # Só até ela vir: os celulares que tinham ficado de fora
                   "openfinance": False,  # O extrato dos bancos pelo Open Finance (as chaves ficam no bancos.json)
                   # Oportunidades de investimento (Mais › Invest): o que a pessoa quer (Avisar quando passar de: % do CDI,
                   # % ao ano, IPCA + %; None = não escolheu), as páginas de ofertas e o aviso no celular no horário

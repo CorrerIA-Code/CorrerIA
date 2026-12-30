@@ -1751,6 +1751,21 @@ describe("1.123.0: what only the screen did", () => {
     assert.equal((await s.call("mudar_opcoes", { google_health: false })).texto, "Opções mudadas: sem a noite de cada pessoa no Agora.");
     assert.ok(!s.store.data.app.sono_on);
   });
+  it("sensor_de_saude: a escolha pelo id ou pelo nome, sem dizer o número de ninguém", async () => {
+    const s = setup();
+    const opcoes = { peso: [{ id: "sensor.balanca", nome: "Balança do banheiro", onde: "", agora: "62,4 kg" }], temperatura: [], dormiu: [{ id: "sensor.pulseira", nome: "Pulseira", onde: "", agora: "440 min" }] };
+    s.home.medidas.sensoresPara = async () => ({ opcoes, sugestoes: {} });
+    assert.equal((await s.call("mudar_opcoes", { sensor_de_saude: { pessoa: "ana", campo: "peso", sensor: "balança do banheiro" } })).texto, "Opções mudadas: Peso de Ana: Balança do banheiro.");
+    await s.call("mudar_opcoes", { sensor_de_saude: { pessoa: "Ana", campo: "dormiu", sensor: "sensor.pulseira" } });
+    assert.deepEqual([s.store.data.app.medidas.sensores, s.store.data.app.sono_sensores], [{ Ana: { peso: "sensor.balanca" } }, { Ana: { dormiu: "sensor.pulseira" } }]);
+    const r = await s.call("opcoes");
+    assert.deepEqual(JSON.parse(r.texto).opcoes.sensores_de_saude, { medidas: { Ana: { peso: "sensor.balanca" } }, sono: { Ana: { dormiu: "sensor.pulseira" } } });
+    await assert.rejects(s.call("mudar_opcoes", { sensor_de_saude: { pessoa: "Ana", campo: "peso", sensor: "sensor.geladeira" } }), (e) => /não serve para Peso\. Servem: Balança do banheiro \(sensor\.balanca\)/.test(e.message) && !/62,4/.test(e.message));
+    await assert.rejects(s.call("mudar_opcoes", { sensor_de_saude: { pessoa: "Ana", campo: "temperatura", sensor: "x" } }), /Nenhum sensor da casa serve para Temperatura/);
+    await assert.rejects(s.call("mudar_opcoes", { sensor_de_saude: { pessoa: "Ana", campo: "altura", sensor: "x" } }), /campo desconhecido/);
+    assert.match((await s.call("mudar_opcoes", { sensor_de_saude: { pessoa: "Ana", campo: "peso", sensor: "nenhum" } })).texto, /Peso de Ana: nenhum sensor/);
+    assert.deepEqual(s.store.data.app.medidas.sensores, { Ana: {} });
+  });
 
   it("opcoes e mudar_opcoes", async () => {
     const s = setup();

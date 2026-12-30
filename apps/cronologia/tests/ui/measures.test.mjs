@@ -46,7 +46,7 @@ const janela = async (app, quem = "Davi") => {
 };
 
 describe("as opções, a Família e o Agora", () => {
-  it("desligado: nada; a chave liga, e a do celular mostra os passos ou quantos mandam", async () => {
+  it("desligado: nada; a chave liga, e a do celular mostra os passos até alguém escolher um sensor", async () => {
     const app = await novoApp({}, null);
     assert.equal(text(app._renderMedidasAgora()) + text(app._renderMedidasPainel()), "");
     assert.doesNotMatch(text(app._renderNowCardsSheet()), /Peso, pressão/);
@@ -55,15 +55,15 @@ describe("as opções, a Família e o Agora", () => {
     fire(app._renderMedidasOpcoes(), "Peso, pressão e febre", "change", { target: { checked: true } });
     assert.deepEqual(salvou, [{ on: true, celular: false }]);
     app._medOpcoes = () => ({ on: true, celular: true });
-    app._ix = () => ({ medidas: { sensores: 0 } });
+    app._ix = () => ({ people: [{ name: "Davi" }], medidas: {} });
     assert.match(text(app._renderMedidasOpcoes()), /Configurações › Aplicativo complementar.*Gerenciar sensores.*Apple Health/);
     const { casa } = window.appsDoSite;
     window.appsDoSite.casa = () => ({ ...casa(), ha: false }); // no site, sem o Home Assistant, quem conta é o aplicativo dele
     assert.match(text(app._renderMedidasOpcoes()), /no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam.*Ligue Peso, pressão e febre/);
     assert.doesNotMatch(text(app._renderMedidasOpcoes()), /Home Assistant/);
     window.appsDoSite.casa = casa;
-    app._ix = () => ({ medidas: { sensores: 2 } });
-    assert.match(text(app._renderMedidasOpcoes()), /2 celulares mandam as medidas/);
+    app._medOpcoes = () => ({ on: true, celular: true, sensores: { Davi: { peso: "sensor.a", maxima: "sensor.b" } } });
+    assert.match(text(app._renderMedidasOpcoes()), /Davi Peso, pressão máxima/);
     assert.doesNotMatch(text(app._renderMedidasOpcoes()), /Aplicativo complementar/);
   });
   it("a última de cada um; quem saiu da casa continua; na Tela cheia, não", async () => {

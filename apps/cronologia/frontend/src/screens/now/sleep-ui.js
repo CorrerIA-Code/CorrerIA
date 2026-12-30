@@ -1,10 +1,10 @@
-// «A noite»: quanto cada pessoa da casa dormiu, do Google Health do Home Assistant (as contas estão no integrations/sleep.js). No Agora, um cartão
-// com uma linha por pessoa; o toque abre a ficha, com o que o aparelho mediu. Em Configurações › Integrações, o cartão Google Health: a chave,
-// desligada de início, e o aparelho de cada pessoa, que pode não mostrar a noite dela. Só os números: nada de conselho. Mixed into <cronologia-app>.
+// «A noite»: quanto cada pessoa da casa dormiu (as contas estão no integrations/sleep.js). No Agora, um cartão com uma linha por pessoa; o toque
+// abre a ficha, com o que o aparelho mediu. Em Configurações › Integrações, o cartão Sono: a chave, desligada de início, e os sensores de cada
+// pessoa (sensors-ui.js). Só os números: nada de conselho. Mixed into <cronologia-app>.
 import { html, nothing, unsafeSVG } from "../../../vendor/lit-all.min.js";
 import { ICONS } from "../../helpers/icons.js";
 import { corPessoa } from "../family/calendar-owners.js";
-import { durationLabel, plural } from "../../helpers/util.js";
+import { durationLabel } from "../../helpers/util.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.moon)}</svg>`;
@@ -12,8 +12,8 @@ const icon = (name, cls = "") =>
 const dura = (min) => durationLabel(min * 60000);
 const num = (n) => n.toLocaleString("pt-BR");
 
-/** «das 23:10 às 06:45»; sem a hora de dormir, «até as 06:45». */
-export const noiteHoras = (n) => (n.inicio ? `das ${n.inicio} às ${n.fim}` : `até as ${n.fim}`);
+/** «das 23:10 às 06:45»; só com a de acordar, «até as 06:45»; sem nenhuma, «hoje». */
+export const noiteHoras = (n) => (n.inicio && n.fim ? `das ${n.inicio} às ${n.fim}` : n.fim ? `até as ${n.fim}` : "hoje");
 
 // o que a ficha mostra, na ordem: o campo da noite, o ícone, o nome e o texto do valor; o que o aparelho não mediu não aparece
 const MEDIDAS = [
@@ -60,42 +60,25 @@ export const SonoMixin = (Base) =>
       const { quem } = this._form;
       const n = (this._sono().noites || []).find((x) => x.quem === quem);
       return html`
-        ${this._fichaHead("moon", `A noite de ${quem}`, n ? html`Google Health · <b>${noiteHoras(n)}</b>` : "Google Health")}
+        ${this._fichaHead("moon", `A noite de ${quem}`, n ? html`Sono · <b>${noiteHoras(n)}</b>` : "Sono")}
         ${n
           ? html`<div class="ev-facts">${noiteMedidas(n).map(([ic, nome, valor]) => html`<div class="fact">${icon(ic)}<span>${nome}: <b>${valor}</b></span></div>`)}</div>`
           : html`<p class="sheet-note">${icon("info")} Nada da noite de hoje.</p>`}`;
     }
 
-    /** Integrações › Google Health: só aparece quando o Home Assistant tem a integração (ou enquanto a chave está ligada). */
+    /** Integrações › Sono: só com os aparelhos do Home Assistant (ou enquanto a chave está ligada). */
     _renderSonoPanel() {
       const on = this._sonoOn();
-      const s = this._sono();
-      if (!on && !s.tem) return nothing;
-      const escolhe = (quem, v) => this._saveAppPrefs({ sono_de: { ...(this._app("sono_de", null) || {}), [quem]: v } });
-      const botao = (p, v, ic, nome) => {
-        const este = v ? p.aparelho === v : !p.aparelho;
-        return html`<button type="button" class="pick ${este ? "on" : ""}" aria-pressed=${este ? "true" : "false"} @click=${() => escolhe(p.quem, v)}>${icon(ic)}<span>${nome}</span></button>`;
-      };
-      const n = (s.noites || []).length;
-      return html`<div class="panel" id="google-health">
-        ${this._secHead("moon", "Google Health")}
+      if (!on && !window.appsDoSite.casa().aparelhos) return nothing;
+      const pessoas = (this._ix().people || []).filter((p) => !p.pet).map((p) => p.name);
+      const escolheu = Object.values(this._sensoresDe("sono")).some((v) => Object.keys(v).length);
+      return html`<div class="panel" id="sono">
+        ${this._secHead("moon", "Sono")}
         <div class="row switch-row integ-switch">
-          <div class="grow"><div class="label">A noite no Agora</div><div class="hint" style="white-space:normal">Quanto cada pessoa da casa dormiu.</div></div>
+          <div class="grow"><div class="label">A noite no Agora</div><div class="hint" style="white-space:normal">Quanto cada pessoa da casa dormiu, pelo relógio, pela pulseira ou pelo celular.</div></div>
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(e) => this._saveAppPrefs({ sono_on: e.target.checked ? true : null })} aria-label="Mostrar no Agora quanto cada pessoa dormiu" /><span class="track"></span></label>
         </div>
-        ${on && s.ligado
-          ? html`<div class="sub-op"><div class="sub-box"><div class="ai-state ${s.tem ? "ok" : "off"}"><span class="dot"></span><div>
-              <b>${s.tem ? "Conectado ao Google Health" : "Google Health não encontrado"}</b>
-              <span>${!s.tem ? "Configure a integração Google Health no Home Assistant." : n ? `${plural(n, "noite", "noites")} de hoje no Agora.` : "Nada da noite de hoje."}</span>
-            </div></div></div></div>
-            ${s.tem ? html`<div class="sub-op"><div class="sub-box sono-de">${(s.pessoas || []).map((p) => html`<div class="field">
-              <span class="flabel">${icon("user-round", "lbl-ic")}${p.quem}</span>
-              <div class="chip-row grid" role="group" aria-label="Google Health de ${p.quem}">
-                ${(s.aparelhos || []).map((a) => botao(p, a.id, "heart", a.nome))}
-                ${botao(p, false, "eye-off", "Não mostrar")}
-              </div>
-            </div>`)}</div></div>` : nothing}`
-          : nothing}
+        ${on ? html`<div class="sub-op"><div class="sub-box">${this._renderSensoresPessoas("sono", pessoas)}${escolheu ? nothing : this._passosSensores("sono")}</div></div>` : nothing}
       </div>`;
     }
   };

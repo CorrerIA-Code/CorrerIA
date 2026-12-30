@@ -12,6 +12,7 @@ from tests.base import pelo_painel
 from tests.fake_tracking import CPF, CREDIT, DOG_FOOD, JT_CODE, KEY, LAMP, OTHER_KEY, SHOES, SHOPEE_CODE, error, event, package, serve
 from tests.test_email_server import ANA, CAB_BETO, S
 from tests.test_parcels import Base, diz
+from data import tables
 from integrations import pacotevicio
 from services import parcel_rules as E
 from services import tracking as T
@@ -210,8 +211,18 @@ class TheApi(unittest.TestCase):
         self.assertNotIn("X-Tracking-Document", {k.title() for k in headers})
         pacotevicio.track(KEY, SHOES, "correios", CPF)
         self.assertEqual(self.api.asked[-1], (f"correios/{SHOES}", CPF))
-        names, _ = pacotevicio.couriers(KEY)
-        self.assertEqual(names, {"correios": "Correios", "jtexpress": "J&T Express", "nova": "Transportadora Nova"})
+        names, asks, _ = pacotevicio.couriers(KEY)
+        self.assertEqual((names, asks), ({"correios": "Correios", "jtexpress": "J&T Express", "nova": "Transportadora Nova"}, ["jtexpress"]))
+        self.api.couriers = [{"id": "nova", "required_headers": "X-Tracking-Document"}, {"id": "outra", "name": "Outra", "required_headers": ["x-tracking-document", 1]}, "x"]
+        self.assertEqual(pacotevicio.couriers(KEY)[:2], ({"nova": "nova", "outra": "Outra"}, ["outra"]), "um catálogo torto não derruba nada")
+
+    def test_the_address_comes_from_the_table(self):
+        with mock.patch.object(pacotevicio, "API", ""), mock.patch.object(tables, "address", {"pacotevicio": self.api.url + "/v9"}.__getitem__):
+            self.assertEqual(self.fails(KEY, SHOES).code, "tracking_not_found")
+        self.assertEqual(self.api.pedidos[-1][1], f"/v9/track/{SHOES}")
+        for wrong in ("https://pacotevicio.dev.exemplo.org/v1", "http://api.pacotevicio.dev/v1", "https://api.pacotevicio.dev/v1/"):
+            with self.assertRaises(ValueError, msg="a chave da casa nunca vai para outro site"):
+                tables.check_services({"pacotevicio": wrong})
 
     def test_each_refusal(self):
         for answer, code, wait in ((error(429, "rate_limit_exceeded", {"Retry-After": "7"}), "rate_limit_exceeded", 7), (error(503, "service_unavailable", {"Retry-After": "amanhã"}), "service_unavailable", 0),
@@ -394,12 +405,57 @@ class OnTheServer(ServerBase):
         self.api.packages[JT_CODE] = None
         self.later(minutes=2)
         self.certo("/api/encomendas/atualizar", {"id": x["id"]})
-        self.assertIn("Na J&T, o CPF tem de ser o de quem comprou.", next(p for p in self.tela() if p["id"] == x["id"])["rastreio"]["porque"])
+        self.assertIn("Nessa transportadora, o CPF tem de ser o de quem comprou.", next(p for p in self.tela() if p["id"] == x["id"])["rastreio"]["porque"])
         self.api.packages[JT_CODE] = package(JT_CODE, courier="jtexpress")
         self.api.asked.clear()
         self.certo("/api/encomendas/mudar", {"id": x["id"], "acao": "tirar"})
         self.follow(JT_CODE)
         self.assertEqual(self.api.asked, [(JT_CODE, None), (JT_CODE, CPF)], "só depois que o PacoteVício diz que é da J&T")
+
+    def test_the_catalog_says_who_asks_for_the_cpf(self):
+        self.on()
+        e = self.certo("/api/rastreio/documento", {"documento": CPF})["rastreio"]
+        self.assertEqual((e["transportadoras"], e["pedem_cpf"]), (["Correios", "J&T Express", "Transportadora Nova"], ["J&T Express"]))
+        self.api.couriers = [{"id": "correios", "name": "Correios", "required_headers": ["X-Tracking-Document"]}, {"id": "jtexpress", "name": "J&T Express", "required_headers": []}]
+        self.follow(SHOES)
+        self.assertEqual(self.api.asked[-1], (SHOES, None))
+        self.t.read_catalog()
+        self.assertEqual(self.t.account()["pedem_cpf"], ["jtexpress"], "lido há pouco")
+        self.later(days=8)
+        self.t.read_catalog()
+        self.assertEqual((self.t.account()["pedem_cpf"], sorted(self.t.account()["nomes"])), (["correios"], ["correios", "jtexpress"]))
+        self.t.refresh(self.tela()[0]["id"])
+        self.assertEqual(self.api.asked[-1], (f"correios/{SHOES}", CPF), "agora são os Correios que pedem")
+
+    def test_a_silent_catalog_keeps_the_one_before(self):
+        self.on()
+        before = self.t.account()
+        for answer in ((500, "x"), (200, {"data": []})):
+            self.later(days=8)
+            self.api.down = answer
+            self.t.read_catalog()
+            now = self.t.account()
+            self.assertEqual((now["nomes"], now["pedem_cpf"]), (before["nomes"], before["pedem_cpf"]))
+            n = len(self.api.pedidos)
+            self.later(hours=2)
+            self.t.read_catalog()
+            self.assertEqual(len(self.api.pedidos), n, "de novo só no dia seguinte")
+
+    def test_who_already_had_the_key(self):
+        """A conta gravada por uma versão antiga não tem o catálogo inteiro: ele vem na primeira volta, e o CPF chega a quem pede mesmo antes."""
+        self.on()
+        self.certo("/api/rastreio/documento", {"documento": CPF})
+        with open(self.t.account_path, encoding="utf-8") as f:
+            old = {k: v for k, v in json.load(f).items() if k not in ("pedem_cpf", "catalogo")}
+        with open(self.t.account_path, "w", encoding="utf-8") as f:
+            json.dump(old, f)
+        self.assertIsNone(self.certo("/api/rastreio/mudar", {"avisos": True})["rastreio"]["pedem_cpf"])
+        self.follow(JT_CODE)
+        self.assertEqual(self.api.asked, [(JT_CODE, None), (JT_CODE, CPF)])
+        self.t.read_catalog()
+        self.assertEqual(self.t.account()["pedem_cpf"], ["jtexpress"])
+        self.t.forget()
+        self.assertEqual(self.tela()[0]["rastreio"]["transportadora"], "J&T Express", "sem a chave, o nome fica na encomenda")
 
     def test_update_now(self):
         self.on()

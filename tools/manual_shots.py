@@ -78,6 +78,11 @@ UNREAD_NOTICES = """() => { const T = GERENCIA_TESTE, day = T.iso(new Date());
     { id: 'a2', banco: 'Banco Sol', pessoa: 'Beto', quando: `${day}T08:05:00`, loja: '', valor: 58, total: 58, vezes: 0, cartao: false, texto: 'Movimentação · Saída de R$ 58,00 na conta ••••, Loja Exemplo' }];
   T.S.ui.tab = 'inicio'; T.carregarEmails(); return 0; }"""
 
+# dois celulares que contam o aviso do banco à casa
+NOTICE_SENSORS = """() => { GERENCIA_TESTE.api._sensores = [{ ent: 'sensor.celular_da_ana_aviso', nome: 'Celular da Ana Última notificação', agora: 'Compra de R$ 25,90 APROVADA em PADARIA EXEMPLO', pessoa: 'Ana', sugestao: true },
+    { ent: 'sensor.celular_do_beto_aviso', nome: 'Celular do Beto Última notificação', agora: 'Compra de R$ 58,00 APROVADA em LOJA EXEMPLO', pessoa: 'Beto', sugestao: true },
+    { ent: 'sensor.impressora_estado', nome: 'Impressora', agora: 'Pronta', pessoa: '', sugestao: false }]; return 0; }"""
+
 # os assuntos de docs/topics/common: cada app que recebe o assunto tem a sua imagem, com o mesmo nome
 COMMON = {
     "computador": "@largo",
@@ -184,7 +189,8 @@ SHOTS = {
         "football": f"{INTEG} › js:document.querySelector('cronologia-app')._saveFootballKey('0123456789abcdef') › js:document.querySelector('cronologia-app')._pickFootballTeam('10') › ~4500 › [Futebol]",
         "vacinas": f"{OPCOES} › +Vacinas › Mais › Família › [Vacinas]",
         "medidas": f"{OPCOES} › +Peso, pressão e febre › Mais › Família › [Peso, pressão e febre]",
-        "noite": f"{INTEG} › +Mostrar no Agora quanto › [Google Health]",
+        "sensores-medidas": f"{OPCOES} › +Peso, pressão e febre › +Trazer do celular › css:.di-op .person-row:nth-of-type(2) › ~500",
+        "noite": f"{INTEG} › +Mostrar no Agora quanto › css:#sono .person-row:nth-of-type(2) › ~500 › Usar as sugestões › ~300",
         "documentos": f"{OPCOES} › +Documentos que vencem › Mais › Família › [Documentos que vencem]",
         "carro": f"{OPCOES} › +Carro pelos quilômetros › Mais › Família › Novo carro",
         "diarista": f"{OPCOES} › +Preparar a mensagem › [Dia da diarista]",
@@ -246,7 +252,7 @@ SHOTS = {
         "senhas": f"{INTEG} › Adicionar senha",
         "faturas-email": f"{INTEG} › +Ler as faturas do e-mail › [Faturas por e-mail]",
         "conta-de-email": f"js:{NO_HOME_ASSISTANT} › {INTEG} › +Ler as faturas do e-mail › E-mail := ana@gmail.com › ~300 › [Faturas por e-mail]",
-        "compras-cartao": f"{INTEG} › +Trazer as compras do aviso › [Compras do cartão]",
+        "compras-cartao": f"js:({NOTICE_SENSORS})() › {INTEG} › +Trazer as compras do aviso › ~300 › +Celular da Ana › ~300 › [Compras do cartão]",
         "avisos-banco": f"{INTEG} › +Trazer as compras do aviso › js:({UNREAD_NOTICES})() › ~300 › css:[data-a=bank-notices] › ~400",
         "open-finance": f"{INTEG} › +Trazer o extrato sozinho › [Bancos pelo Open Finance]",
         "saldos": "Invest › Adicionar › Atualizar vários investimentos",

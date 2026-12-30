@@ -14,6 +14,7 @@ import { chegarPedido, chegarTexto, podeSair } from "../services/leave-time.js";
 import { NAO_SAIR } from "../services/leave-notice.js";
 import { DIA_MAX, foneBonito, foneLimpo, guideNumbers, guideRule, limpaDiarista, linkDoZap, PALAVRA } from "../services/cleaner-rules.js";
 import { acharCarro, CADA_KM_MAX, CADA_KM_MIN, comLeitura, kmNoDia, kmTexto, lerKm } from "../services/car-rules.js";
+import { SENSOR_FIELD, chooseSensor, measureTools } from "./health-tools.js";
 import { QUAIS as QUAIS_MED, TIPOS as TIPOS_MED, doPeriodo, quando as quandoMediu, texto as textoMedida } from "../services/measure-rules.js";
 import { acha, calendarVersion, dataBR, dosesDe, idadeTexto, marca, repete } from "../services/vaccine-rules.js";
 import { DIAS_MAX, MAX_TAREFAS as MAX_PREPAROS, diasAntes, modelosDe } from "../services/preparation-rules.js";
@@ -443,7 +444,7 @@ export const FERRAMENTAS = [
       memoria: { type: "boolean" },
       odisseia: { type: "boolean", description: "O que sai no OdisseIA (episódios, filmes e jogos), na agenda." },
       futebol: { type: "boolean", description: "Os jogos do time na agenda. O time e a chave se escolhem só na tela." },
-      google_health: { type: "boolean", description: "Quanto cada pessoa dormiu, no Agora, pela integração Google Health do Home Assistant." },
+      google_health: { type: "boolean", description: "A opção Sono: quanto cada pessoa dormiu, no Agora, pelos sensores escolhidos (sensor_de_saude)." },
       tempo: { type: "boolean", description: "A chuva e a temperatura na hora de cada compromisso, pela previsão do Home Assistant." },
       hora_de_sair: { type: "boolean", description: "O celular pode avisar a hora de sair para os compromissos com local, com o trânsito que o EconomIA pergunta ao TomTom ou ao Google." },
       // Opções › Dia da diarista
@@ -458,7 +459,8 @@ export const FERRAMENTAS = [
       vacinas: { type: "boolean", description: "A lista de vacinas de cada pessoa e pet, em Mais › Família, com as que faltam no Agora." },
       vacinas_avisar: { type: "boolean", description: "Avisa no celular uma semana antes de cada dose." },
       medidas: { type: "boolean", description: "Peso, pressão e febre: anotar a medida de cada pessoa e pet, com o gráfico." },
-      medidas_do_celular: { type: "boolean", description: "O peso, a pressão e a temperatura do Saúde do celular entram sozinhos, pelo app Home Assistant." },
+      medidas_do_celular: { type: "boolean", description: "O peso, a pressão e a temperatura entram sozinhos, dos sensores escolhidos (sensor_de_saude): o celular, a balança." },
+      sensor_de_saude: SENSOR_FIELD,
       documentos: { type: "boolean", description: "Documentos que vencem: a habilitação, o passaporte e o seguro de cada pessoa e pet, com a validade." },
       documentos_avisar: { type: "boolean", description: "Avisa no celular 90 e 30 dias antes de cada documento vencer, e no dia." },
     }),
@@ -772,35 +774,7 @@ export const FERRAMENTAS = [
       [],
     ),
   },
-  {
-    nome: "medidas",
-    titulo: "Peso, pressão e temperatura",
-    grava: false,
-    descricao:
-      "As medidas anotadas no CronologIA para cada pessoa e pet: peso, pressão e temperatura, da mais nova para a mais antiga. Diga só os números e as datas: não diga se estão bons ou ruins nem dê conselho de saúde; quem avalia é o médico.",
-    entrada: obj({
-      pessoa: { type: "string", description: "O nome da pessoa ou do pet. Sem ele, todos." },
-      tipo: { type: "string", enum: QUAIS_MED, description: "Só um tipo de medida." },
-      dias: { type: "integer", description: "Quantos dias para trás (1 a 3650). Sem ele, 90." },
-    }),
-  },
-  {
-    nome: "anotar_medida",
-    titulo: "Anotar uma medida",
-    grava: true,
-    descricao: "Anota o peso (kg), a pressão (máxima e mínima, em mmHg; «12 por 8» é 120 e 80) ou a temperatura (°C) de uma pessoa ou de um pet. Com apagar, tira a medida desse id (cronologia_medidas).",
-    entrada: obj(
-      {
-        pessoa: { type: "string", description: "O nome da pessoa ou do pet." },
-        tipo: { type: "string", enum: QUAIS_MED },
-        valor: { type: "number", description: "O peso, a temperatura ou, na pressão, a máxima." },
-        minima: { type: "number", description: "Só na pressão: a mínima." },
-        quando: { type: "string", description: "AAAA-MM-DD HH:MM. Sem ele, agora." },
-        apagar: { type: "string", description: "O id da medida a apagar." },
-      },
-      ["pessoa"],
-    ),
-  },
+  ...measureTools(obj),
   {
     nome: "informacoes_medicas",
     titulo: "Informações médicas dos remédios",
@@ -1105,6 +1079,7 @@ export class Ferramentas {
         ...(app.vacinas && app.vacinas.on ? { vacinas_avisar: !!app.vacinas.avisar } : {}),
         medidas: !!(app.medidas && app.medidas.on),
         ...(app.medidas && app.medidas.on ? { medidas_do_celular: !!app.medidas.celular } : {}),
+        sensores_de_saude: { ...((app.medidas || {}).sensores ? { medidas: app.medidas.sensores } : {}), ...(app.sono_sensores ? { sono: app.sono_sensores } : {}) },
         documentos: !!(app.documentos && app.documentos.on),
         ...(app.documentos && app.documentos.on ? { documentos_avisar: !!app.documentos.avisar } : {}),
         ...(di.on ? { diarista: { nome: di.palavra, whatsapp: foneBonito(di.fone) || "nao", avisar: di.avisar, valor: di.conta ? di.valor : 0, dia_da_guia: di.dia || guideRule(ymdOf(new Date()).slice(0, 7)).dia } } : {}),
@@ -1170,6 +1145,9 @@ export class Ferramentas {
         p[key] = { ...vazia, ...(p[key] || this.store.data.app[key] || {}), [chave]: a[campo] };
         mudou.push(`${nome}: ${a[campo] ? "sim" : "não"}`);
       }
+    }
+    if (a.sensor_de_saude !== undefined) {
+      mudou.push(await chooseSensor(a.sensor_de_saude || {}, p, { home: this.home, app: this.store.data.app, person: (v) => this._pessoa(v, "sensor_de_saude.pessoa"), fail: erro }));
     }
     if (a.listas_de_fora !== undefined) {
       if (!Array.isArray(a.listas_de_fora)) throw erro("listas_de_fora: a lista dos nomes (vazia: todas entram).");

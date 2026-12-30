@@ -1,6 +1,6 @@
-"""O PacoteVício (https://pacotevicio.dev), que diz onde está uma encomenda pelo código dela: Correios, Shopee, AliExpress, J&T e outras.
+"""O PacoteVício (https://pacotevicio.dev), que diz onde está uma encomenda pelo código dela. As transportadoras, e o que cada uma pede, são as do catálogo deles.
 
-Só três coisas saem daqui: a chave da casa, o código e, quando a transportadora é a J&T, o CPF de quem recebe. Nada disso vai para o
+Só três coisas saem daqui: a chave da casa, o código e, quando a transportadora pede, o CPF de quem recebe. Nada disso vai para o
 registro. A resposta é de fora: tem limite de tamanho e de tempo, e o que ela diz é dado, nunca uma ordem.
 
 No plano grátis, a resposta começa com um evento que não é da transportadora («Rastreio fornecido por PacoteVicio.dev»). As regras deles
@@ -14,15 +14,14 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from data import tables
 from shared import internet
 
-API = os.environ.get("CORRERIA_PACOTEVICIO_API", "https://api.pacotevicio.dev/v1")
+API = os.environ.get("CORRERIA_PACOTEVICIO_API", "")  # só para testes, no lugar do da tabela
 SITE = "https://pacotevicio.dev"
 CREDIT = "Rastreio fornecido por PacoteVicio.dev"  # onde não cabe o histórico: o quadro, o aviso no celular
 KEY_RE = re.compile(r"pv1_[A-Za-z0-9_-]{16,200}")
-JT = "jtexpress"
-COURIERS = {"correios": "Correios", "aliexpress": "AliExpress", "anjun": "Anjun", "shopee": "Shopee", JT: "J&T Express", "totalexpress": "Total Express",
-            "jadlog": "Jadlog"}  # até a primeira leitura do catálogo, que cresce
+DOCUMENT = "X-Tracking-Document"  # o cabeçalho do CPF; o catálogo diz quem o exige
 COURIER_RE = re.compile(r"[a-z0-9_-]{2,30}")
 TIMEOUT = 35  # lá, a espera pela transportadora vai até 30 segundos
 MAX_BODY = 1024 * 1024
@@ -86,9 +85,9 @@ def _failure(error):
 
 
 def _get(path, key, document=""):
-    headers = {"X-API-Key": key, "User-Agent": "CorrerIA", "Accept": "application/json", **({"X-Tracking-Document": document} if document else {})}
+    headers = {"X-API-Key": key, "User-Agent": "CorrerIA", "Accept": "application/json", **({DOCUMENT: document} if document else {})}
     try:
-        with _open(urllib.request.Request(API + path, headers=headers), timeout=TIMEOUT) as r:
+        with _open(urllib.request.Request((API or tables.address("pacotevicio")) + path, headers=headers), timeout=TIMEOUT) as r:
             return _read(r), quota_of(r.headers)
     except urllib.error.HTTPError as e:
         with e:
@@ -98,10 +97,12 @@ def _get(path, key, document=""):
 
 
 def couriers(key):
-    """({código: nome} das transportadoras, a cota ou None). Não conta na cota: é por aqui que se testa a chave."""
+    """({código: nome} das transportadoras, [as que pedem o CPF], a cota ou None). Não conta na cota: é por aqui que se testa a chave."""
     data, quota = _get("/couriers", key)
     listed = data.get("data") if isinstance(data.get("data"), list) else []
-    return {c["id"]: " ".join(str(c.get("name") or c["id"]).split())[:40] for c in listed if isinstance(c, dict) and COURIER_RE.fullmatch(str(c.get("id") or ""))}, quota
+    known = [c for c in listed if isinstance(c, dict) and COURIER_RE.fullmatch(str(c.get("id") or ""))]
+    asks = [c["id"] for c in known if DOCUMENT.lower() in [str(h).lower() for h in (c.get("required_headers") if isinstance(c.get("required_headers"), list) else [])]]
+    return {c["id"]: " ".join(str(c.get("name") or c["id"]).split())[:40] for c in known}, asks, quota
 
 
 def track(key, code, courier="", document=""):

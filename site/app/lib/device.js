@@ -21,7 +21,7 @@ const lista = (v, n) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x 
 const objeto = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : null);
 
 /** O que se conta → os sensores: [o fim do nome, o fim do unique_id, o nome na tela, os atributos]. O unique_id é o do aplicativo do Home
- *  Assistant: é por ele que o CronologIA, o GerencIA e o InventarIA acham o sensor. */
+ *  Assistant: é por ele que o InventarIA acha o sensor. */
 export const CONTA = {
   posicao: [],
   bateria: [["battery_level", "battery_level", "bateria", MOEDA], ["battery_state", "battery_state", "carregador", {}]],

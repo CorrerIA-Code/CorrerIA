@@ -153,6 +153,7 @@
 /* Inativos no fim, recolhidos (padrão de todos os apps): o título com a contagem abre num toque */
 .recolhido { margin-top: 14px; }
 #compras .sub-op + .recolhido { margin-top: 0; }
+#compras .sub-op > .campo { margin-top: 18px; }
 /* Os bancos pelo Open Finance, cada um com as contas dele embaixo */
 .of-banco { margin-top: 14px; border-top: 1px solid var(--line); }
 .of-banco .email-l { padding-bottom: 2px; }

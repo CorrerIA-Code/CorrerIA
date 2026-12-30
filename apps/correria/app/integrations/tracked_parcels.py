@@ -18,10 +18,11 @@ from services import parcel_rules
 from services import tracking
 from services import tracking_codes
 
-A_ROUND = 4  # por minuto; o limite do plano grátis é 10, e o resto fica para quem toca em Atualizar agora
+A_ROUND = 4  # por minuto; o resto do limite deles fica para quem toca em Atualizar agora
 WAITS = {**dict.fromkeys(tracking.ACCOUNT_ERRORS, 6 * 3600), "quota_exceeded": 86400, "rate_limit_exceeded": 60, "service_unavailable": 900, "internal_error": 900, "offline": 900}
 FOR_ALL = ("quota_exceeded", "rate_limit_exceeded")  # esperar vale também para quem toca em Atualizar agora
 LATER = 3600  # a transportadora que não respondeu: em uma hora
+CATALOG_EVERY, CATALOG_RETRY = 7 * 86400, 86400  # as transportadoras e quem pede o CPF: a leitura não gasta consulta
 
 
 class TrackedParcels:
@@ -41,7 +42,8 @@ class TrackedParcels:
         d = d if isinstance(d, dict) else {}
         quota = d.get("cota") if isinstance(d.get("cota"), dict) and {"limite", "resta", "volta"} <= set(d["cota"]) else None
         return {"chave": str(d.get("chave") or ""), "documento": str(d.get("documento") or ""), "cota": quota, "espera": float(d.get("espera") or 0), "motivo": str(d.get("motivo") or ""), "todos": d.get("todos") is True,
-                "erro": str(d.get("erro") or ""), "nomes": d.get("nomes") if isinstance(d.get("nomes"), dict) else {}}
+                "erro": str(d.get("erro") or ""), "nomes": d.get("nomes") if isinstance(d.get("nomes"), dict) else {}, "pedem_cpf": d.get("pedem_cpf") if isinstance(d.get("pedem_cpf"), list) else None,
+                "catalogo": float(d.get("catalogo") or 0)}
 
     def quota(self):
         """A cota do mês, com o rastreio ligado e o mês dela não acabado; senão, None."""
@@ -58,8 +60,24 @@ class TrackedParcels:
 
     def save_key(self, key):
         """Confere a chave com o PacoteVício e guarda. TrackingError: não valeu, e fica a de antes."""
-        names, quota = self.api.couriers(key)
-        self._save_account(chave=key, nomes=names, cota=self._dated(quota), espera=0, todos=False, erro="")
+        names, asks, quota = self.api.couriers(key)
+        self._save_account(chave=key, nomes=names, pedem_cpf=asks, catalogo=self.now() + CATALOG_EVERY, cota=self._dated(quota), espera=0, todos=False, erro="")
+
+    def read_catalog(self):
+        """As transportadoras de agora, uma vez por semana. Sem resposta, ou com a lista vazia, valem as de antes, e a pergunta volta no dia seguinte."""
+        a = self.account()
+        if not self.is_ready() or a["catalogo"] > self.now() or a["espera"] > self.now():
+            return
+        try:
+            names, asks, _ = self.api.couriers(a["chave"])
+        except TrackingError as e:
+            self._note(e)
+            names, asks = {}, []
+        self._save_account(**({"nomes": names, "pedem_cpf": asks, "catalogo": self.now() + CATALOG_EVERY} if names else {"catalogo": self.now() + CATALOG_RETRY}))
+
+    def asks_document(self, courier):
+        """Esta transportadora pede o CPF? Antes da primeira leitura do catálogo, ninguém sabe: a recusa diz."""
+        return courier in (self.account()["pedem_cpf"] or [])
 
     def save_document(self, document):
         """O CPF de quem recebe; as encomendas que esperavam por ele perguntam de novo logo."""
@@ -189,10 +207,10 @@ class TrackedParcels:
         return tracking.explain(account["motivo"]) + back
 
     def _ask(self, parcel):
-        """Pergunta e põe a resposta nesta encomenda; TrackingError: não veio nenhuma. O CPF só vai depois que o PacoteVício diz que o código é
-        da J&T."""
-        a, moment = self.account(), self._moment()
-        document = a["documento"] if parcel["transportadora"] == pacotevicio.JT else ""
+        """Pergunta e põe a resposta nesta encomenda; TrackingError: não veio nenhuma. O CPF só vai depois que o PacoteVício diz que a
+        transportadora do código o pede."""
+        a, moment, before = self.account(), self._moment(), parcel["transportadora"]
+        document = a["documento"] if self.asks_document(parcel["transportadora"]) else ""
         courier = parcel["transportadora"] if tracking.moves(parcel) else ""
         try:
             try:
@@ -204,14 +222,21 @@ class TrackedParcels:
         except TrackingError as e:
             self._note(e)
             if e.code == "tracking_not_found" or e.code in tracking.NEEDS_HAND:
-                tracking.miss(parcel, e.code, pacotevicio.JT if e.code == "document_required" else e.courier)
+                tracking.miss(parcel, e.code, e.courier)
+                self._name(parcel, before)
                 parcel.update(lida=self.now(), proxima=self._next(parcel, moment))
             else:
                 parcel.update(falta=parcel["falta"] or ("" if parcel["eventos"] else "sem_resposta"), proxima=self.now() + LATER)
             raise
         self._save_account(erro="", espera=0, todos=False, **({"cota": self._dated(quota)} if quota else {}))
         tracking.apply(parcel, answer, moment)
+        self._name(parcel, before)
         parcel.update(lida=self.now(), proxima=self._next(parcel, moment))
+
+    def _name(self, parcel, before):
+        """O nome da transportadora fica na encomenda: sem a chave, ou num backup restaurado, a lista ainda o diz. before: a de antes desta resposta."""
+        same = parcel["transportadora_nome"] if parcel["transportadora"] == before else ""
+        parcel["transportadora_nome"] = self.account()["nomes"].get(parcel["transportadora"]) or same
 
     def _next(self, parcel, moment):
         followed = sum(tracking.is_followed(p, moment.date()) for p in self.parcels())

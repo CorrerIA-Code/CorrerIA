@@ -297,6 +297,9 @@ class WatchBase(unittest.TestCase):
                          ("map-terms", ("<h2>Darf ich den Dienst kommerziell nutzen?</h2><p>Ja. Mehr.</p><h2>Brauche ich einen API-Schlüssel?</h2><p>Nein. Ein User-Agent ist gern gesehen.</p><h2>Was gilt als faire Nutzung?</h2>"
                                         "<p>Klein.</p><h2>Daten</h2><h3>Welcher Endpunkt?</h3><h3>Welche Limits gibt es?</h3><p>bis zu 4</p><p>Dein Kontingent</p>").encode()),
                          ("map-terms-spare", b"<h2>4. User Obligations</h2><p>Be Kind.</p><h2>7. Reliability</h2>"),
+                         ("parcel-couriers", b'<pre>{ "id": "correios", "name": "Correios", "required_headers": [] }, { "id": "jtexpress", "name": "J&amp;T Express", "required_headers": ["X-Tracking-Document"] }</pre>'),
+                         ("parcel-api", "<p>Todos ficam sob o prefixo de versão <code>/v1</code> .</p><p>No plano, o primeiro item é a atribuição ao site. Não esconda. A conta pode perder as chaves de API.</p>".encode()),
+                         ("parcel-errors", b"<td>401</td><td>invalid_api_key</td><td>403</td><td>account_suspended</td>"), ("parcel-plans", "| Plano | Preço/mês | Requisições/mês | Limite |\n| Básico | R$ 0 | 500 | Não informado |".encode()),
                          ("claude-version", b"anthropic-version: 2023-06-01"), ("claude-web-search", b"web_search_20260209"), ("claude-tool-search", b"tool_search_tool_bm25_20251119"),
                          ("brapi-plan", "<p>Gratuito</p> · <p>R$ 0 /mês</p> <p>para testar, 1 ativo por requisição</p> · <p>15 mil por mês</p> ·".encode()), ("pluggy-news", "<b>v 2026.12</b> Publicado 1 de dezembro de 2026".encode()),
                          ("push-mozilla", b"POST https://updates.push.services.mozilla.com/wpush/v1/..."), ("push-windows", b'<DNS FQDN="*.notify.windows.com"/>'.replace(b"<", b"&lt;")), ("push-safari", b'{"code":"https:\\/\\/*.push.apple.com"}'))},
@@ -337,6 +340,9 @@ class WatchTest(WatchBase):
         self.assertEqual(texts["mercado-livre-condition"], '"name": "Novo", "value": "ITEM_CONDITION:1"\n"name": "Usado", "value": "ITEM_CONDITION:2"')
         self.assertEqual(texts["map-servers"], "https://mapa.exemplo.org/api/interpreter\nhttps://outro.exemplo.org/api/interpreter", "cada servidor uma vez: um novo na wiki vira issue")
         self.assertEqual([len(texts[name].split("\n")) for name in ("map-terms", "map-terms-spare")], [4, 1])
+        self.assertEqual(texts["parcel-couriers"].split("\n")[1], '"id": "jtexpress", "name": "J&T Express", "required_headers": ["X-Tracking-Document"]')
+        self.assertEqual((texts["parcel-errors"], texts["parcel-plans"]), ("401 invalid_api_key\n403 account_suspended", "| Básico | R$ 0 | 500 | Não informado |"))
+        self.assertTrue(texts["parcel-api"].startswith("prefixo de versão /v1\no primeiro item é a atribuição"), texts["parcel-api"])
         self.assertEqual(texts["tavily-usage"], "plan_usage\nplan_limit")
         self.assertEqual(texts["claude-callback"], "https://claude.ai/api/mcp/auth_callback")
         self.assertNotIn("AADSTS700016", texts["microsoft-errors"].split("\n")[0], "cada código só com a explicação dele")

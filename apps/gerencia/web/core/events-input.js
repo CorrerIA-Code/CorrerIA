@@ -17,7 +17,7 @@ import { isWholeEmail, providerOf } from "../helpers/mail-providers.js";
 import { FB, bancoNomeDigitado, textoLimite, textoMeta } from "../screens/bank-form.js";
 import { FBEN, comGarantia, formOrigem } from "../screens/benefit-form.js";
 import { BLER } from "../screens/benefits-reader.js";
-import { FREM, emailDeAdicionar } from "../screens/bill-emails.js";
+import { FREM, chooseNoticeSensor, emailDeAdicionar } from "../screens/bill-emails.js";
 import { FCOF, PIX } from "../screens/cash-flow.js";
 import { CH, ajustarAlturaChat, botaoFalar2, chatMainAction, enviarChat, perguntaNova } from "../screens/chat.js";
 import { energiaAcao, setEnT } from "../screens/energy.js";
@@ -363,6 +363,8 @@ document.addEventListener('keydown', ev => {
 document.addEventListener('change', ev => {
   const el = ev.target;
   // um instante depois: o toque que tirou o foco do campo (o Ligar, o Buscar) acontece antes de a tela ser redesenhada
+  if ('noticeSensor' in el.dataset) { if (el.value) chooseNoticeSensor(el.value, true); return; }
+  if (el.dataset.noticeOwner) { chooseNoticeSensor(el.dataset.noticeOwner, true, el.value); return; }
   if (el.dataset.en) { const k = el.dataset.en, v = el.value; setEnT(setTimeout(() => { setEnT(null); energiaAcao({ [k]: v }, 'Guardado'); }, 250)); return; }
   if (el.dataset.bensTaxa) {
     // a % vai com o Perde ou Valoriza escolhido ao lado; digitar um número negativo também vira Valoriza

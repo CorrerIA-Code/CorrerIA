@@ -1,4 +1,4 @@
-// Integration, «A noite»: o Google Health do Home Assistant no índice da casa, no servidor de verdade contra o Home Assistant de mentira
+// Integration, «A noite»: os sensores do sono no índice da casa, no servidor de verdade contra o Home Assistant de mentira
 // (FAKE_SONO=1: a pulseira de Davi e o relógio de Aurora, com a noite de hoje inventada).
 import { startStack } from "./harness.mjs";
 import { describe, it, before, after } from "node:test";
@@ -21,15 +21,21 @@ describe("CR-R49: a noite de cada pessoa", () => {
     if (stack) await stack.stop();
   });
 
-  it("desligado de início: a tela só sabe que a integração existe", async () => {
-    const ix = await h.wait((x) => x.sono && x.sono.tem, "o Google Health encontrado");
-    assert.deepEqual(ix.sono, { ligado: false, tem: true });
+  it("desligado de início: nada de ninguém", async () => {
+    const ix = await h.wait((x) => x.sono && x.tracked.length, "o índice");
+    assert.deepEqual(ix.sono, { ligado: false });
   });
-  it("ligado: o aparelho de cada um pelo nome, e a noite de hoje na hora", async () => {
+  it("a lista dos sensores que servem, com a sugestão de cada pessoa, sem olhar o nome da integração", async () => {
+    const r = await c.call("cronologia/sensores/lista", { grupo: "sono" });
+    assert.deepEqual([r.sugestoes.Davi.dormiu, r.sugestoes.Davi.fim, r.sugestoes.Davi.variacao, r.sugestoes.Aurora.acordado], ["sensor.dev_sono_davi_sleep_asleep", "sensor.dev_sono_davi_sleep_end_time", "sensor.dev_sono_davi_heart_rate_variability", "sensor.dev_sono_aurora_sleep_awake"]);
+    assert.ok(r.opcoes.dormiu.some((x) => x.id === "sensor.dev_sono_davi_sleep_deep" && x.agora === "70 min"));
+    await assert.rejects(c.call("cronologia/sensores/lista", { grupo: "outro" }));
+  });
+  it("ligado e com os sensores escolhidos, a noite de hoje na hora", async () => {
     await poe(c, { sono_on: true });
+    assert.deepEqual((await c.call("cronologia/bootstrap")).prefs.app.sono_sensores, {}, "ligar agora não escolhe por ninguém");
+    await poe(c, { sono_sensores: (await c.call("cronologia/sensores/lista", { grupo: "sono" })).sugestoes });
     const ix = await h.wait((x) => noite(x, "Davi") && noite(x, "Aurora"), "as duas noites");
-    assert.deepEqual(ix.sono.aparelhos.map((a) => a.nome), ["Pulseira Davi", "Relógio da Aurora"]);
-    assert.equal(ix.sono.pessoas.find((p) => p.quem === "Davi").aparelho, "dev_sono_davi");
     const davi = noite(ix, "Davi");
     assert.deepEqual([davi.dormiu, davi.profundo, davi.leve, davi.rem, davi.acordado, davi.cama, davi.batimentos, davi.variacao, davi.oxigenio, "respiracao" in davi], [440, 70, 260, 110, 15, 455, 58, 42.5, 96, false]);
     assert.match(`${davi.inicio} ${davi.fim}`, /^\d\d:\d\d \d\d:\d\d$/);
@@ -41,13 +47,14 @@ describe("CR-R49: a noite de cada pessoa", () => {
     await muda("sleep_end_time", "unavailable");
     await h.wait((x) => x.sono.noites.length === 1, "só a noite de Aurora");
   });
-  it("cada pessoa escolhe o aparelho ou não mostra a noite dela; o que não é id de aparelho não entra", async () => {
-    const r = await poe(c, { sono_de: { Aurora: false, Davi: "dev_sono_aurora", "": "x", Beto: "../nada", Mimi: 3 } });
-    assert.deepEqual(r.app.sono_de, { Aurora: false, Davi: "dev_sono_aurora" });
+  it("cada pessoa escolhe os sensores ou nenhum; o que não é id de sensor não entra", async () => {
+    const aurora = { inicio: "sensor.dev_sono_aurora_sleep_start_time", fim: "sensor.dev_sono_aurora_sleep_end_time", acordado: "sensor.dev_sono_aurora_sleep_awake" };
+    const r = await poe(c, { sono_sensores: { Aurora: {}, Davi: { ...aurora, rem: "../nada" }, "": { fim: "sensor.x" }, Mimi: 3 } });
+    assert.deepEqual(r.app.sono_sensores, { Aurora: {}, Davi: aurora });
     const ix = await h.wait((x) => noite(x, "Davi") && !noite(x, "Aurora"), "a escolha de cada um");
     assert.equal(noite(ix, "Davi").dormiu, 480);
-    assert.equal("sono_de" in (await poe(c, { sono_de: {} })).app, false);
-    await h.wait((x) => noite(x, "Aurora"), "de volta ao nome");
+    await poe(c, { sono_sensores: { Aurora: aurora } });
+    await h.wait((x) => noite(x, "Aurora"), "de volta");
   });
   it("reaberto, lê de novo; desligado, nenhum número fica", async () => {
     await stack.reabrirApp();
@@ -56,18 +63,25 @@ describe("CR-R49: a noite de cada pessoa", () => {
     await h.wait((x) => noite(x, "Aurora"), "a noite depois de reabrir");
     await poe(c, { sono_on: false });
     const ix = await h.wait((x) => x.sono && !x.sono.ligado, "desligado");
-    assert.deepEqual(ix.sono, { ligado: false, tem: true });
+    assert.deepEqual(ix.sono, { ligado: false });
     assert.equal("sono_on" in (await c.call("cronologia/bootstrap")).prefs.app, false);
   });
 });
 
-describe("CR-R49: sem o Google Health no Home Assistant", () => {
-  it("nem o cartão das Integrações tem o que mostrar", async () => {
-    const stack = await startStack();
+describe("CR-R49: quem já usava", () => {
+  it("o aparelho com o nome da pessoa vira a escolha dos sensores dela, e quem não mostrava continua sem", async () => {
+    const stack = await startStack({ fakeEnv: { FAKE_SONO: "1" } });
     try {
-      const h = await stack.home(await stack.client());
-      const ix = await h.wait((x) => x.sono && x.tracked.length, "o índice");
-      assert.deepEqual(ix.sono, { ligado: false, tem: false });
+      let c = await stack.client();
+      await (await stack.home(c)).wait((x) => x.tracked.length, "o índice");
+      await poe(c, { sono_de: { Aurora: false } });
+      await poe(c, { sono_on: true });
+      await stack.reabrirApp();
+      c = await stack.client();
+      const ix = await (await stack.home(c)).wait((x) => (x.sono.noites || []).length, "a noite de Davi");
+      assert.deepEqual(ix.sono.noites.map((n) => n.quem), ["Davi"]);
+      const { sono_sensores } = (await c.call("cronologia/bootstrap")).prefs.app;
+      assert.deepEqual([Object.keys(sono_sensores), sono_sensores.Davi.dormiu], [["Davi"], "sensor.dev_sono_davi_sleep_asleep"]);
     } finally {
       await stack.stop();
     }

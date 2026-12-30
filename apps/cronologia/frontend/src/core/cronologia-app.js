@@ -45,7 +45,8 @@ import { EtiquetaMixin } from "../screens/routines/touch-tag-ui.js"; // A Etique
 import { AparelhoMixin } from "../screens/routines/device-ui.js"; // O aparelho que marca a rotina
 import { FolhaMixin } from "../screens/routines/doctor-sheet-ui.js"; // Levar para o médico
 import { MudouMixin } from "../screens/calendar/edit-conflict.js"; // Outra pessoa mudou o compromisso com a janela aberta
-import { SonoMixin } from "../screens/now/sleep-ui.js"; // A noite (o Google Health do Home Assistant)
+import { SensoresMixin } from "../screens/settings/sensors-ui.js"; // O sensor de cada medida e do sono
+import { SonoMixin } from "../screens/now/sleep-ui.js"; // A noite
 import { EstoqueMixin } from "../screens/routines/stock-ui.js"; // Quanto resta do remédio
 import { cleanBlocos, cleanPedido, cleanQuadro } from "../screens/now/panel-cards.js";
 import { PainelMixin } from "../screens/now/wall-panel.js";
@@ -90,7 +91,7 @@ const JANELA = typeof location !== "undefined" ? janelaDe(location.search) : nul
 // O histórico da janela na memória (a caixa de seleção e a de horário também não tocam no do navegador)
 if (JANELA && typeof window !== "undefined") historicoNaMemoria(window);
 
-class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(NavigationMixin(EmbeddedMixin(AwayMixin(EditEvent(EventSheet(ImportScreen(CameraMixin(ShellMixin(SheetsMixin(ExportScreen(FullScreen(DayRows(NowScreen(CalendarScreen(CalendarsScreen(SettingsScreen(SettingsAi(MalaMixin(ComoMixin(CarroMixin(ContagemMixin(CombinarMixin(PreparosMixin(AparelhoMixin(DocumentosMixin(MedidasMixin(VacinasMixin(DiaristaMixin(SairMixin(FootballMixin(TempoMixin(FolhaMixin(EtiquetaMixin(AvisarMixin(LembrarMixin(TituloDataMixin(EstoqueMixin(SonoMixin(MudouMixin(MedInfoMixin(AnexosMixin(AgoraResumoMixin(AcessoMixin(DadosAvisoMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(PainelMixin(ChatMixin(CopiasMixin(ApagadosMixin(DataMixin(MemoriaMixin(TasksMixin(RewardsMixin(ModelsMixin(LitElement))))))))))))), "CronologIA"))))))))))))))))))))))))))))))))))))))))))))))) {
+class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(NavigationMixin(EmbeddedMixin(AwayMixin(EditEvent(EventSheet(ImportScreen(CameraMixin(ShellMixin(SheetsMixin(ExportScreen(FullScreen(DayRows(NowScreen(CalendarScreen(CalendarsScreen(SettingsScreen(SettingsAi(MalaMixin(ComoMixin(CarroMixin(ContagemMixin(CombinarMixin(PreparosMixin(AparelhoMixin(DocumentosMixin(MedidasMixin(VacinasMixin(DiaristaMixin(SairMixin(FootballMixin(TempoMixin(FolhaMixin(EtiquetaMixin(AvisarMixin(LembrarMixin(TituloDataMixin(EstoqueMixin(SensoresMixin(SonoMixin(MudouMixin(MedInfoMixin(AnexosMixin(AgoraResumoMixin(AcessoMixin(DadosAvisoMixin(GuardaMixin(BuscaMixin(MemoriaIaMixin(PainelMixin(ChatMixin(CopiasMixin(ApagadosMixin(DataMixin(MemoriaMixin(TasksMixin(RewardsMixin(ModelsMixin(LitElement))))))))))))), "CronologIA")))))))))))))))))))))))))))))))))))))))))))))))) {
   static properties = {
     _ladoCurto: { state: true }, // A barra lateral recolhida
     _busca: { state: true }, // A busca rápida ({chave: texto})
@@ -449,8 +450,6 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
         this._loadFootball();
         if (this._memoriaOn()) this._loadMemoria(true);
         this._loadFolhas(); // Se há um MemorIA que conta as folhas
-        // O servidor lê o registro de novo: o Google Health que acabou de entrar no Home Assistant aparece aqui
-        if (this.api.registry) this.api.registry().catch(() => {});
       }
       if (tab === "avisos") this._loadVoos();
       if (tab === "dados") this._loadBackups();

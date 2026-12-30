@@ -71,6 +71,9 @@ estão na mesma lista: o endereço novo de um deles entra no `extras/mcp-brasil/
 cada um e vigia três páginas: a lista dos servidores na wiki do OpenStreetMap e as condições dos dois. Um servidor novo na lista ou uma condição diferente abre uma issue. Só serve quem aceita um
 aplicativo, sem chave: o `overpass-api.de` pede para um aplicativo não usar. O módulo só aceita os domínios do `MAP_DOMAINS`, no `official_tables.py`.
 
+**O PacoteVício**, do rastreio de encomendas, tem só o endereço na tabela, com a versão da API. As consultas do mês, as transportadoras e quem pede o CPF, o CorrerIA lê da resposta. Na quarta, o
+robô confere que o endereço existe (a recusa sem chave prova) e vigia quatro páginas da documentação: o catálogo, a versão com a regra do crédito, os códigos de erro e os planos.
+
 **Os nomes do Home Assistant** que os módulos usam (as ações, os pedidos, os endereços e as partes da tela em volta do módulo) são conferidos na versão que ainda vai sair, o ramo `dev`: um que some ali some nas casas em um ou dois
 meses. A lista é a `HOME_ASSISTANT`, no mesmo arquivo. **A versão da API do Claude, as ferramentas de busca dele, o plano grátis da brapi e as novidades da Pluggy** ficam na vigia
 (`robot/watch.py`), sem tabela: a issue diz qual programa precisa aprender a novidade.

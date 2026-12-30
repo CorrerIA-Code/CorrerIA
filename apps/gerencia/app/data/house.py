@@ -13,6 +13,7 @@ from services import hourly_salary
 from services import rate_opportunities
 from services import refund
 from services import emergency_fund
+from services import notice_sensors
 from services import due_notices
 import settings
 from shared import phone_notice
@@ -93,6 +94,8 @@ def normalizar(d):
     aj["openfinance"] = aj.get("openfinance") is True
     fora = aj.get("compras_fora") if isinstance(aj.get("compras_fora"), list) else []
     aj["compras_fora"] = list(dict.fromkeys(x for x in fora if isinstance(x, str) and re.fullmatch(r"sensor\.[a-z0-9_]{1,200}", x)))[:40]
+    sensors = (d.get("ajustes") if isinstance(d.get("ajustes"), dict) else {}).get("compras_sensores")
+    aj["compras_sensores"] = notice_sensors.clean_choices(sensors) if isinstance(sensors, dict) else None if aj["compras"] else {}
     aj["email_aviso"] = aj.get("email_aviso") is True
     de = aj.get("email_de") if isinstance(aj.get("email_de"), list) else []
     aj["email_de"] = list(dict.fromkeys(x for x in (emails.limpar_remetente(r) for r in de if isinstance(r, str)) if x))[:20]

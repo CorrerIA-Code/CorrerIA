@@ -231,7 +231,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
       medidas: ["activity", "Peso, pressão e febre", () => ""],
       documentos: ["id-card", "Documentos que vencem", () => (this._renderDocumentosAgora() === nothing ? "Só quando um está para vencer" : "")],
       preparos: ["list-checks", "Preparativos", () => (this._renderPreparosAgora() === nothing ? "Só quando um compromisso sai da agenda" : "")],
-      noite: ["moon", "A noite", () => (off("sono_on") ? "Integração desligada" : this._renderNoite() === nothing ? "Sem nada agora" : "")],
+      noite: ["moon", "A noite", () => (this._renderNoite() === nothing ? "Sem nada agora" : "")],
       memoria: ["notebook-pen", "MemorIA", () => (off("memoria_on") ? "Integração desligada" : this._renderMemoriaPanel() === nothing ? "Sem nada agora" : "")],
       home: ["spray-can", "Rotina da casa", () => (this._renderHomePanel() === nothing ? "Sem nada agora" : "")],
       todos: ["list-checks", "Tarefas do ResolvIA", () => (off("resolvia_on") ? "Integração desligada" : this._renderTodosPanel() === nothing ? "Sem nada agora" : "")],
@@ -239,9 +239,8 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     // A mesma janela dos Gráficos (card-order-window.js). A chave Mostrar; o escondido fica apagado, sem a frase de baixo (que é só dos ligados); o
     // Voltar à ordem de sempre volta só a ordem
     const hidden = this._nowHidden();
-    // Sem o Google Health no Home Assistant, A noite não entra na janela (e guarda o lugar dela na ordem) 1.242.0: o da diarista, o das vacinas, o
-    // das medidas e o dos documentos também, só com a opção ligada
-    const mostra = (id) => (id === "diarista" ? this._diaristaOpcoes().on : id === "vacinas" ? this._vacOpcoes().on : id === "medidas" ? this._medOpcoes().on : id === "documentos" ? this._docOpcoes().on : id === "preparos" ? this._prepIx().on : id === "contagem" ? this._contaOn() : id !== "noite" || this._sonoOn() || !!this._sono().tem);
+    // Com a opção desligada, o cartão não entra na janela (e guarda o lugar dele na ordem)
+    const mostra = (id) => (id === "diarista" ? this._diaristaOpcoes().on : id === "vacinas" ? this._vacOpcoes().on : id === "medidas" ? this._medOpcoes().on : id === "documentos" ? this._docOpcoes().on : id === "preparos" ? this._prepIx().on : id === "contagem" ? this._contaOn() : id !== "noite" || this._sonoOn());
     return ordemJanela(this, icon, {
       note: "A ordem do Agora e quais cartões aparecem, só para você.",
       rows: ids.filter(mostra).map((id) => ({ id, ic: meta[id][0], name: meta[id][1], sub: hidden.has(id) ? "" : meta[id][2](), off: hidden.has(id) })),

@@ -58,11 +58,8 @@ export function limpaMedidas(raw) {
 }
 const porDia = (a, b) => a.em.localeCompare(b.em);
 
-/** A última medida que cada celular mandou: {"aparelho|tipo": o dia ou os números}. */
-export const limpaMarcas = (raw) => Object.fromEntries(Object.entries(raw && typeof raw === "object" ? raw : {}).filter(([k, v]) => k.length <= 120 && typeof v === "string" && v.length <= 40).slice(-200));
-
-/** As opções: {on, celular}, ou null com tudo desligado. */
-export const limpaOpcoes = (v) => (v && typeof v === "object" && (v.on === true || v.celular === true) ? { on: v.on === true, celular: v.celular === true } : null);
+/** A última medida que cada sensor mandou: {"pessoa|sensor": o dia ou os números}. */
+export const limpaMarcas = (raw) => Object.fromEntries(Object.entries(raw && typeof raw === "object" ? raw : {}).filter(([k, v]) => k.length <= 260 && typeof v === "string" && v.length <= 40).slice(-200));
 
 /** Junta uma medida à lista de alguém: {lista, medida}; a mesma no mesmo minuto não entra duas vezes. */
 export function junta(lista, { t, v, w, em, de }, id) {
@@ -124,39 +121,13 @@ export function grafico(lista, remedios = []) {
   return { linhas: lista[0].t === "pressao" ? [linha("v"), linha("w")] : [linha("v")], marcas, escala, de: lista[0].em, ate: lista[lista.length - 1].em };
 }
 
-// ---------------------------------------------------------------- o celular (o app Home Assistant: Conexão Saúde e Saúde do iPhone)
+// ---------------------------------------------------------------- o sensor que a pessoa escolheu (o celular, a balança)
 
-// o fim do unique_id do sensor do app Home Assistant: o do Android (health_connect_…) e o do iPhone (health_…)
-const SENSORES = {
-  health_connect_weight: ["peso", "v"],
-  health_body_mass: ["peso", "v"],
-  health_connect_systolic_blood_pressure: ["pressao", "v"],
-  health_blood_pressure_systolic: ["pressao", "v"],
-  health_connect_diastolic_blood_pressure: ["pressao", "w"],
-  health_blood_pressure_diastolic: ["pressao", "w"],
-  health_connect_body_temperature: ["temperatura", "v"],
-  health_body_temperature: ["temperatura", "v"],
-};
-const UNIDADES = {
+export const UNIDADES = {
   peso: { kg: (n) => n, g: (n) => n / 1000, lb: (n) => n * 0.45359237, oz: (n) => n * 0.028349523125, st: (n) => n * 6.35029318 },
   pressao: { mmHg: (n) => n, kPa: (n) => n * 7.50062, cbar: (n) => n * 7.50062, bar: (n) => n * 750.062, psi: (n) => n * 51.7149 },
   temperatura: { "°C": (n) => n, "°F": (n) => ((n - 32) * 5) / 9, K: (n) => n - 273.15 },
 };
-
-/**
- * Os sensores de medida de cada aparelho: Map entity_id → {aparelho, t, parte}. ents: config/entity_registry/list, o único que diz o
- * unique_id (o nome do sensor vem no idioma do celular).
- */
-export function sensoresDoCelular(ents) {
-  const out = new Map();
-  for (const e of Array.isArray(ents) ? ents : []) {
-    if (!e || e.platform !== "mobile_app" || !e.device_id || e.disabled_by || !/^sensor\./.test(e.entity_id || "")) continue;
-    const fim = /_(health_[a-z_]+)$/.exec(e.unique_id || "");
-    const s = fim && SENSORES[fim[1]];
-    if (s) out.set(e.entity_id, { aparelho: e.device_id, t: s[0], parte: s[1] });
-  }
-  return out;
-}
 
 /** O número de um estado, na unidade do app, e quando foi medido (o Android diz; o iPhone não): {n, em} ou null. */
 export function lerEstado(t, st) {

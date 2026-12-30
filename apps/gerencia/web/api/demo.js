@@ -215,9 +215,14 @@ export function apiDemo() {
     async senhas() { return { senhas: (this._senhas || []).map(x => ({ id: x.id, nome: x.nome, fim: '••••' + (x.senha.length >= 4 ? x.senha.slice(-2) : '') })) }; },
     async senhaNova(nome, senha) { if (!String(senha || '').trim()) throw new Error('Digite a senha.'); (this._senhas = this._senhas || []).push({ id: uid(), nome: nome || 'Senha', senha: String(senha).trim() }); return this.senhas(); },
     async senhaApagar(id) { this._senhas = (this._senhas || []).filter(x => x.id !== id); return this.senhas(); },
+    // os sensores do aviso do banco, como o compras_estado do servidor; os testes põem os deles em _sensores
+    _noticeSensors() {
+      const chosen = S.d.ajustes.compras_sensores || {}, all = this._sensores || [];
+      return { sensores: all.filter(x => x.ent in chosen || x.sugestao).map(x => ({ ...x, on: x.ent in chosen, dono: x.pessoa, pessoa: chosen[x.ent] || x.pessoa })), outros: all.filter(x => !(x.ent in chosen) && !x.sugestao), pessoas: ['Ana', 'Beto'] };
+    },
     // faturas por e-mail na prévia: sem Home Assistant, a lista fica na memória (vazia; os testes põem e-mails inventados)
     async emails() { const ligado = S.d.ajustes.email === true && iaOn(); return { ligado, conectada: ligado, caixas: ligado ? clone(this._caixas || []) : [], contas: ligado && daCasa().ha ? [{ id: 'imap-previa', nome: 'ana@exemplo.com', ok: true }] : null,
-      ...(comprasOn() ? { compras: { celulares: (this._celulares || []).map(c => ({ ...c, on: !(S.d.ajustes.compras_fora || []).includes(c.ent) })), nao_entendidos: clone(this._unread || []), aprendidos: clone(this._learned || []) } } : {}), ...(openFinanceOn() ? { bancos: clone(this._of || { tem: false, fim: '', atualizado_em: '', erro: '', trocar: false, bancos: [] }) } : {}), itens: clone((this._emails || []).filter(it => (regraEmail(it.endereco) || {}).acao !== 'nunca')) }; },
+      ...(comprasOn() ? { compras: { ...this._noticeSensors(), nao_entendidos: clone(this._unread || []), aprendidos: clone(this._learned || []) } } : {}), ...(openFinanceOn() ? { bancos: clone(this._of || { tem: false, fim: '', atualizado_em: '', erro: '', trocar: false, bancos: [] }) } : {}), itens: clone((this._emails || []).filter(it => (regraEmail(it.endereco) || {}).acao !== 'nunca')) }; },
     // o Open Finance na prévia: qualquer chave serve, e o banco e as contas são inventados
     async bancosMudar(c) {
       const of = this._of = this._of || { tem: false, fim: '', atualizado_em: '', erro: '', trocar: false, bancos: [] }, cod = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

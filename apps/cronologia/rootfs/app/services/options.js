@@ -7,15 +7,25 @@ import { backupSozinho } from "./copies.js";
 import { nextSensor } from "./alerts.js";
 import { publishPresence } from "../integrations/presence.js";
 
+/** Quem manda só a chave não desfaz a escolha dos sensores; e ligar agora começa sem nenhum: só quem já usava recebe os que eram achados pelo nome. */
+function keepSensors(p) {
+  const app = store.data.app;
+  const era = app.medidas || {};
+  if (p && p.medidas && !("sensores" in p.medidas)) p = { ...p, medidas: { ...p.medidas, ...(era.sensores ? { sensores: era.sensores } : p.medidas.celular === true && era.celular !== true ? { sensores: {} } : {}) } };
+  if (p && p.sono_on && !("sono_sensores" in p) && app.sono_on !== true && !app.sono_sensores && !app.sono_de) p = { ...p, sono_sensores: {} };
+  return p;
+}
+
 /** Mais › Configurações (and the tools of the CorrerIA, 1.123.0): the settings saved, with what each one sets going. */
 export function applyApp(p) {
+  p = keepSensors(p);
   const prefs = store.setApp(p);
   if (p && "gerencia_on" in p) gerencia.refresh().catch(() => {});
   if (p && "backup_auto" in p) backupSozinho(); // ligou: já olha se falta um
   if (p && "memoria_on" in p) memoria.forget();
   if (p && "odisseia_on" in p) odisseia.refresh();
   if (p && ("football_on" in p || "football_team" in p)) football.changed();
-  if (p && ("sono_on" in p || "sono_de" in p)) noites.ler().then(() => home.changed());
+  if (p && ("sono_on" in p || "sono_sensores" in p)) noites.ler().then(() => home.changed());
   // CorrerIA: on writes share/cronologia/correria.json, off removes it (and the key stops working)
   if (p && "correria_on" in p) {
     correria.publish();

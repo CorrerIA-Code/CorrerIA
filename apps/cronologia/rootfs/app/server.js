@@ -96,7 +96,7 @@ home.correria = () => correria.state();
 home.onPrefs = () => pushPrefs();
 ha.subscribe({ type: "subscribe_events", event_type: "entity_registry_updated" }, (ev) => {
   const { action, entity_id: id, old_entity_id: antes } = (ev && ev.data) || {};
-  if (action === "update" && antes && antes !== id) home.aparelhos.trocou(antes, id);
+  if (action === "update" && antes && antes !== id) for (const x of [home.aparelhos, home.medidas, noites]) x.trocou(antes, id);
   if (!isTodo(id)) return;
   // (o Home Assistant avisa antes de o estado da nova chegar)
   if (action === "update" && isTodo(antes) && antes !== id) trocarListas({ [antes]: id });
@@ -108,8 +108,8 @@ ha.subscribe({ type: "subscribe_events", event_type: "state_changed" }, (ev) => 
   const id = ev && ev.data && ev.data.entity_id;
   if (isTodo(id)) return todos.setState(id, ev.data.new_state);
   home.aparelhos.estado(id, ev.data.new_state);
-  if (noites.estado(id, ev.data.new_state)) return;
-  if (home.medidas.estado(id, ev.data.new_state)) return;
+  noites.estado(id, ev.data.new_state);
+  home.medidas.estado(id, ev.data.new_state);
   if (!isCal(id)) return;
   // A new calendar (or one removed) changes the groups too.
   const novo = !calStates.has(id);

@@ -24,7 +24,7 @@ CODE_RE = re.compile(r"[A-Z]{3}")
 # O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto: nunca pode ser outro
 DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me",
            "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com", "rdap_list": "iana.org",
-           "ha_alerts": "home-assistant.io", "ha_advisories": "api.github.com"}
+           "ha_alerts": "home-assistant.io", "ha_advisories": "api.github.com", "pacotevicio": "pacotevicio.dev"}
 ADVISORIES_URL = re.compile(r"https://api\.github\.com/repos/home-assistant/[\w.-]+/security-advisories")  # no GitHub, o dono é quem diz de quem é a lista
 OUTSIDE_IP = ("outside_ip", "outside_ip_spare")  # o que diz o IP da casa visto de fora, e o de reserva
 OUTSIDE_URL = re.compile(r"https://(?:[a-z0-9-]+\.)+[a-z0-9-]+(?:/[a-z0-9./-]*)?")

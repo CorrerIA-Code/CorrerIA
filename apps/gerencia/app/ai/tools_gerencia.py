@@ -117,6 +117,8 @@ def chamar(nome, argumentos, d, hoje=None, bens=None, extras="", moedas=None, lu
         raise LookupError(f"{nome}: só pelo servidor.")
     if nome == "regra_remetente" and a.get("acao") is None and not a.get("de"):
         return email_bills._regra_remetente(d, a, hoje), False  # só lista as regras
+    if nome == "sensores_do_aviso_do_banco" and not a.get("sensor"):
+        return email_bills._bank_notice_sensors(d, a, hoje), False  # só lista
     if nome == "avisos_do_que_vence" and not analysis._muda_avisos(a):
         return analysis._avisos_vence(d, a), False  # só diz como está
     if nome == "editar_lancamento" and luz:
@@ -127,7 +129,7 @@ def chamar(nome, argumentos, d, hoje=None, bens=None, extras="", moedas=None, lu
            "atualizar_investimento": investments._atualizar_inv, "novo_investimento": investments._novo_inv, "novo_fixo": fixed._novo_fixo,
            "ajustar_saldo": investments._ajustar_saldo, "editar_fixo": fixed._editar_fixo, "encerrar_fixo": fixed._encerrar_fixo, "reabrir_fixo": fixed._reabrir_fixo, "usar_beneficio": benefits._usar_beneficio,
            "novo_beneficio": benefits._novo_beneficio, "editar_beneficio": benefits._editar_beneficio,
-           "depreciacao": lambda d, a, hoje: investments._depreciacao(d, a, hoje, bens), "regra_remetente": email_bills._regra_remetente,
+           "depreciacao": lambda d, a, hoje: investments._depreciacao(d, a, hoje, bens), "regra_remetente": email_bills._regra_remetente, "sensores_do_aviso_do_banco": email_bills._bank_notice_sensors,
            "transferir_investimento": investments._transferir_inv, "apagar_investimento": investments._apagar_inv, "nova_meta": registers._nova_meta, "editar_meta": registers._editar_meta,
            "novo_programa_milhas": benefits._novo_programa_milhas,
            "atualizar_milhas": benefits._atualizar_milhas, "nova_categoria": registers._nova_categoria, "novo_banco": registers._novo_banco,

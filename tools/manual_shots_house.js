@@ -112,7 +112,7 @@
       E.google.ligado = true;
       E.google.listas.forEach((l, k) => { l.on = k !== 1; if (l.on) l.em = hora(0, "06:00"); });
       Object.assign(E.emails, { on: true, permitido: true, agenda_on: true, entregas_on: true, agenda: ["clinica.exemplo.com"], entregas: ["loja.exemplo.com"], ultima: hora(0, "09:10") });
-      E.rastreio = { ligado: true, avisos: true, chave: "••••c3d4", documento: "", erro: "", parou: "", cota: { limite: 1000, usado: 212, volta: "28/01/2027" } };
+      E.rastreio = { ligado: true, avisos: true, chave: "••••c3d4", documento: "", erro: "", parou: "", transportadoras: ["Correios", "J&T Express", "Shopee"], pedem_cpf: ["J&T Express"], cota: { limite: 1000, usado: 212, volta: "28/01/2027" } };
       E.paginas = { ligado: true, recebe: ["person.ana"] };
       Object.assign(E.notebook, { ligado: true, conectado: true, tem_segredo: true, notebook: { id: "n1", nome: "Casa" }, fontes: 12 });
       Object.assign(E.youtube, { ligado: true });

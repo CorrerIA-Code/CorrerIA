@@ -45,8 +45,16 @@ export const gerencia = new Gerencia({ shareDir: SHARE_DIR, log, onChange: () =>
 export const odisseia = new Odisseia({ shareDir: SHARE_DIR, log, onChange: () => home.changed(), enabled: odisseiaOn });
 // Integrações › Futebol: os jogos do time na agenda (desligado de início)
 export const football = new Football({ dir: DATA_DIR, log, onChange: () => home.changed(), settings: () => ({ on: store.data.app.football_on === true, team: store.data.app.football_team || null }) });
-// Integrações › Google Health: a noite de cada pessoa no Agora (desligado de início)
-export const noites = new Noites({ ha, log, onChange: () => home.changed(), enabled: () => store.data.app.sono_on === true, escolhas: () => store.data.app.sono_de });
+// Integrações › Sono: a noite de cada pessoa no Agora (desligado de início), dos sensores escolhidos
+export const noites = new Noites({
+  ha,
+  log,
+  onChange: () => home.changed(),
+  enabled: () => store.data.app.sono_on === true,
+  escolhas: () => store.data.app.sono_sensores,
+  antes: () => store.data.app.sono_de,
+  guardar: (sono_sensores) => (store.setApp({ sono_sensores }), home.onPrefs && home.onPrefs()),
+});
 // A lista de compras do EconomIA, para o Pôr na lista do remédio que está acabando
 export const compras = new Compras({ shareDir: SHARE_DIR, log, onChange: () => home.changed() });
 export const todos = new Todos({ ha, log, onChange: () => (home.changed(), mirror.schedule()), readApp: () => JSON.parse(fs.readFileSync(path.join(SHARE_DIR, "resolvia", "integracao.json"), "utf8")) });

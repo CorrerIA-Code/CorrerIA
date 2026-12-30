@@ -39,6 +39,8 @@ export const SheetsMixin = (Base) => class extends Base {
     else if (this._sheet === "documentos") body = this._renderDocumentosSheet();
     else if (this._sheet === "documento") body = this._renderDocumentoSheet();
     else if (this._sheet === "aparelho") body = this._renderAparelhoSheet();
+    else if (this._sheet === "sensores") body = this._renderSensoresSheet();
+    else if (this._sheet === "sensor") body = this._renderSensorSheet();
     else if (this._sheet === "preparar") body = this._renderPreparar();
     else if (this._sheet === "livre") body = this._renderLivreSheet();
     else if (this._sheet === "mandar") body = this._renderMandarSheet();

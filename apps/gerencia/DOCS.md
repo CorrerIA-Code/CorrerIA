@@ -490,9 +490,11 @@ O banco avisou no celular, e a compra aparece no **Agora** para conferir. Não u
 1. Em **Mais › Configurações › Integrações › Compras do cartão**, ligue **Trazer as compras do aviso do banco**.
 2. No app do Home Assistant do Android, em **Configurações > Aplicativo complementar > Gerenciar sensores**, ligue **Última notificação** e deixe o app ler os avisos.
 3. Na lista de permissão desse sensor, marque só os aplicativos dos bancos (e o de mensagens, se o seu avisa por SMS). Sem a lista, o celular contaria os avisos de todos.
-4. O celular aparece no cartão depois do próximo aviso. Cada um tem uma chave.
+4. Depois do próximo aviso, o celular aparece no cartão como **Sugestão**, com o texto do aviso. Ligue a chave dele.
 
-**Sem o Home Assistant**, use o aplicativo CorrerIA do Android: em **A sua conta › Este celular › Escolher o que os módulos usam**, ligue **Compras do cartão** e, em **Escolher os bancos**, marque só os dos bancos.
+O sensor certo não apareceu? Escolha em **Outro sensor**, que mostra o nome e o valor de agora de cada um. Quando o celular não diz de quem é, o cartão pergunta em **De quem é**.
+
+**Sem o Home Assistant**, use o aplicativo CorrerIA do Android: em **A sua conta › Este celular › Escolher o que os módulos usam**, ligue **Compras do cartão** e, em **Escolher os bancos**, marque só os dos bancos. Depois do próximo aviso, ligue a chave do celular no cartão.
 
 - As compras se juntam num aviso só, cada uma com a loja, o valor, o dia, a categoria de costume e a conta. **Adicionar** lança as marcadas; **Ignorar** tira todas.
 - Entram as compras aprovadas no crédito e no débito. Ficam de fora a negada, o estorno, a fatura, a propaganda e a compra em outra moeda.

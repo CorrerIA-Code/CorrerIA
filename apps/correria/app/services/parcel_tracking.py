@@ -28,25 +28,27 @@ def on_screen():
     a, quota = t.account(), t.quota()
     ended = tracking.has_ended(quota, now)
     return {**t.choices(), "chave": config._fim(a["chave"]), "documento": config._fim(a["documento"]), "erro": tracking.explain(a["erro"]) if a["erro"] else "",
+            "transportadoras": sorted(a["nomes"].values(), key=str.casefold), "pedem_cpf": None if a["pedem_cpf"] is None else [a["nomes"].get(slug, slug.title()) for slug in a["pedem_cpf"]],
             "cota": {"limite": quota["limite"], "usado": quota["limite"] - quota["resta"], "volta": _date(quota["volta"])} if quota else None,
             "parou": f"As consultas do mês estão no fim. Até {_date(quota['volta'])}, as encomendas só mudam quando você toca em Atualizar agora." if ended else ""}
 
 
-def courier_name(slug):
-    return context.TRACKED.account()["nomes"].get(slug) or pacotevicio.COURIERS.get(slug) or slug.title()
+def courier_name(parcel):
+    slug = parcel["transportadora"]
+    return context.TRACKED.account()["nomes"].get(slug) or parcel["transportadora_nome"] or slug.title()
 
 
 def why_silent(parcel):
     """O porquê de não haver notícia, com o que fazer; vazio quando há."""
-    maybe_document = parcel["falta"] == "tracking_not_found" and parcel["transportadora"] == pacotevicio.JT
-    return (tracking.explain(parcel["falta"]) if parcel["falta"] else "") + (" Na J&T, o CPF tem de ser o de quem comprou." if maybe_document else "")
+    maybe_document = parcel["falta"] == "tracking_not_found" and context.TRACKED.asks_document(parcel["transportadora"])
+    return (tracking.explain(parcel["falta"]) if parcel["falta"] else "") + (" Nessa transportadora, o CPF tem de ser o de quem comprou." if maybe_document else "")
 
 
 def details(parcel):
     """O rastreio de uma encomenda, para a tela: o código, a transportadora, a última movimentação e o histórico inteiro, com o crédito do
     PacoteVício como veio."""
     moves = tracking.moves(parcel)
-    return {"codigo": parcel["codigo"], "transportadora": courier_name(parcel["transportadora"]) if parcel["transportadora"] else "", "ultima": moves[-1] if moves else None,
+    return {"codigo": parcel["codigo"], "transportadora": courier_name(parcel), "ultima": moves[-1] if moves else None,
             "eventos": parcel["eventos"], "porque": why_silent(parcel), "vista_em": datetime.fromtimestamp(parcel["lida"]).isoformat(timespec="minutes") if parcel["lida"] else ""}
 
 
@@ -100,7 +102,7 @@ def follow_by_tool(args, person):
     """correria_acompanhar_encomenda."""
     parcel = context.TRACKED.add(args.get("codigo"), args.get("nome"))
     today = context.EMAILS.hoje()
-    of = ", ".join(x for x in (courier_name(parcel["transportadora"]) if parcel["transportadora"] else "", parcel["codigo"]) if x)
+    of = ", ".join(x for x in (courier_name(parcel), parcel["codigo"]) if x)
     said = " ".join(x for x in (parcel_rules.frase(parcel, today) + ".", why_silent(parcel), SOURCE + ".") if x)
     return (f"Acompanhando {parcel_rules.nome(parcel)} ({of}): {said} "
             f"Para tirar da lista: correria_mudar_encomenda, id {parcel['id']}, acao tirar.")
@@ -110,7 +112,7 @@ def for_ai(parcel):
     """O rastreio de uma encomenda, para a correria_encomendas: as últimas movimentações, sempre com o crédito na frente."""
     credit, moves = [e for e in parcel["eventos"] if e.get("credito")], tracking.moves(parcel)
     history = [{"quando": e["quando"], "o_que": e["texto"], **({"onde": e["onde"]} if e["onde"] else {})} for e in [*credit, *moves[-TOLD_EVENTS:]]]
-    return {"codigo": parcel["codigo"], **({"transportadora": courier_name(parcel["transportadora"])} if parcel["transportadora"] else {}), **({"historico": history} if history else {}),
+    return {"codigo": parcel["codigo"], **({"transportadora": courier_name(parcel)} if parcel["transportadora"] else {}), **({"historico": history} if history else {}),
             **({"porque": why_silent(parcel)} if parcel["falta"] else {})}
 
 
@@ -143,6 +145,7 @@ def tick():
     if not t.is_ready():
         return
     t.adopt(parcel_rules.arrumar(context.EMAILS.estado()["encomendas"], context.EMAILS.hoje()) if context.EMAILS.le_entregas() else [])
+    t.read_catalog()
     t.round()
     notify()
 

@@ -516,6 +516,10 @@ FERRAMENTAS = [
                   "fixo (acao fixo, com o nome do fixo), nunca entram (acao nunca) ou a regra sai (acao tirar). Sem acao, só lista as regras.",
      "entrada": _obj({"de": {"type": "string", "description": "O endereço ou o domínio, como loja.com.br."},
                       "acao": {"type": "string", "enum": ["fixo", "nunca", "tirar"]}, "fixo": {"type": "string", "description": "O id ou o nome do fixo."}})},
+    {"nome": "sensores_do_aviso_do_banco", "titulo": "Sensores do aviso do banco", "grava": True,
+     "descricao": "Quais sensores da casa trazem o aviso do banco para as Compras do cartão. Sem sensor, só lista os escolhidos e os que podem servir. usar false tira.",
+     "entrada": _obj({"sensor": {"type": "string", "description": "O id (sensor.…) ou o nome."}, "usar": {"type": "boolean"},
+                      "de_quem": {"type": "string", "description": "O nome da pessoa, quando o celular não diz de quem é."}})},
     {"nome": "dispensar_dica", "titulo": "Dispensar uma dica de economia", "grava": True,
      "descricao": "Dispensa uma dica de economia (ela não aparece mais), pelo nome da assinatura como está em gerencia_dicas; ou, com "
                   "voltar_todas true, traz de volta as dispensadas.",
@@ -629,7 +633,7 @@ POR_NOME = {f["nome"]: f for f in FERRAMENTAS}
 # A lista segue as chaves, como o toolList do ResolvIA. A ferramenta de um recurso desligado (o recursos do correria.json, server.recursos) sai da
 # lista; o pedido dela continua recusado no servidor. Sem os recursos, todas.
 DO_RECURSO = {"horas": "horas", "lancar_horas": "horas", "apagar_horas": "horas", "nao_trabalhei": "horas", "dicas": "dicas", "dispensar_dica": "dicas",
-              "oportunidades": "oportunidades", "regra_remetente": "email", "faturas_do_email": "ia",
+              "oportunidades": "oportunidades", "regra_remetente": "email", "sensores_do_aviso_do_banco": "compras", "faturas_do_email": "ia",
               "lancar_fatura_do_email": "ia", "ignorar_fatura_do_email": "ia", "ler_arquivo": "ia",
               "identificar_beneficios": "ia", "procurar_beneficios": "ia", "financiamentos": "financiamentos", "mudar_financiamento": "financiamentos",
               "reembolsos": "reembolsos", "mudar_reembolso": "reembolsos", "procurar_fundo": "fundos"}

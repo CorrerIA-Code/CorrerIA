@@ -26,7 +26,7 @@ DAY_RE = re.compile(r"\d{4}-\d\d-\d\d")
 
 
 def new(parcel_id, code, name, today, from_email=False):
-    return {"id": parcel_id, "codigo": code, "numero": code, "de": "", "site": "", "produto": name, "transportadora": "", "situacao": "a_caminho", "data": "", "ate": "", "hora": "",
+    return {"id": parcel_id, "codigo": code, "numero": code, "de": "", "site": "", "produto": name, "transportadora": "", "transportadora_nome": "", "situacao": "a_caminho", "data": "", "ate": "", "hora": "",
             "saiu": "", "entregue": "", "chegou": "", "tirada": False, "avisou": "", "desde": today, "dia": today, "eventos": [], "falta": "", "lida": 0, "proxima": 0,
             "vista": "", "avisar": "", "do_email": from_email}
 
@@ -208,13 +208,13 @@ _BAD_CODE = "Nenhuma transportadora conhece esse código. Confira e cole de novo
 _NO_ANSWER = "O PacoteVício não respondeu. Tente de novo daqui a pouco."
 MESSAGES = {
     "missing_api_key": _BAD_KEY, "invalid_api_key": _BAD_KEY,
-    "subscription_inactive": "A conta do PacoteVício está sem plano. Ative o plano Básico no site do PacoteVício.",
+    "subscription_inactive": "A conta do PacoteVício está sem plano. Escolha um plano no site do PacoteVício.",
     "account_suspended": "O PacoteVício suspendeu a conta. Fale com o suporte do PacoteVício.",
     "phone_verification_required": "Falta confirmar o telefone no site do PacoteVício.",
     "quota_exceeded": "As consultas do mês acabaram.", "rate_limit_exceeded": "Foram muitas consultas seguidas. Espere um minuto e tente de novo.",
     "courier_unavailable": "A transportadora não respondeu. Tente de novo mais tarde.", "courier_timeout": "A transportadora não respondeu. Tente de novo mais tarde.",
     "courier_not_detected": _BAD_CODE, "invalid_tracking_code": _BAD_CODE, "courier_not_supported": _BAD_CODE,
-    "document_required": f"A J&T só responde com o CPF de quem recebe. Escreva o CPF em {WHERE}.", "invalid_document": f"A J&T não aceitou o CPF de quem recebe. Confira o CPF em {WHERE}.",
+    "document_required": f"A transportadora só responde com o CPF de quem recebe. Escreva o CPF em {WHERE}.", "invalid_document": f"A transportadora não aceitou o CPF de quem recebe. Confira o CPF em {WHERE}.",
     "multiple_shipments": "Esse código vale por várias encomendas. Acompanhe cada uma pelo código dela",
     "tracking_not_found": "A transportadora não conhece este código. Confira o código ou espere a loja postar.",
     "sem_resposta": "O CorrerIA pergunta de novo sozinho.",

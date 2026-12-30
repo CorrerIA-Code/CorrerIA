@@ -225,7 +225,7 @@ MUDAR_ENCOMENDA_F = {"nome": "mudar_encomenda", "titulo": "Marcar uma encomenda"
                          "comodo": {"type": "string", "description": "Só no guardar: o cômodo do InventarIA, ou Consumíveis para o que se gasta (a ração, o café)."}},
                          "required": ["id", "acao"], "additionalProperties": False}}
 ACOMPANHAR_ENCOMENDA_F = {"nome": "acompanhar_encomenda", "titulo": "Acompanhar uma encomenda", "grava": True, "apaga": False,
-                          "descricao": "Passa a acompanhar uma encomenda pelo código de rastreio (Correios, Shopee, AliExpress, J&T, Total Express, Jadlog, Anjun) e diz onde ela está agora. "
+                          "descricao": "Passa a acompanhar uma encomenda pelo código de rastreio (dos Correios e de outras transportadoras) e diz onde ela está agora. "
                                        "Use em «acompanha a encomenda AA123456785BR, é o tênis da Ana». Só com um código que a pessoa escreveu. Para ver as que já estão na lista, use correria_encomendas.",
                           "entrada": {"type": "object", "properties": {"codigo": {"type": "string", "description": "O código de rastreio, como a pessoa escreveu."},
                                                                        "nome": {"type": "string", "description": "O que é, como a pessoa diria: Tênis da Ana."}},

@@ -6,7 +6,8 @@ from tests.screen_base import Tela
 from tests.test_screen_email import INTEG, TelaEmail as _TelaEmail, email, lanc
 
 FOTOS = os.environ.get("GE_FOTOS", "")
-CELS = [{"ent": "sensor.a_last_notification", "nome": "Celular da Ana", "pessoa": "Ana"}, {"ent": "sensor.b_last_notification", "nome": "Celular do Beto", "pessoa": ""}]
+CELS = [{"ent": "sensor.a", "nome": "Celular da Ana", "agora": "Compra de R$ 25,90 APROVADA em PADARIA LUME", "pessoa": "Ana", "sugestao": True},
+        {"ent": "sensor.b", "nome": "Celular do Beto", "agora": "", "pessoa": "", "sugestao": True}, {"ent": "sensor.c", "nome": "Impressora", "agora": "Pronta", "pessoa": "", "sugestao": False}]
 
 
 UNREAD = [{"id": "a1", "app": "com.bancolua.app", "banco": "Banco Lua", "pessoa": "Ana", "quando": "2026-11-02T09:20:00", "loja": "Padaria Lume", "valor": 32.4, "total": 32.4, "vezes": 0, "cartao": True,
@@ -31,8 +32,8 @@ class Compras(_TelaEmail):
             (self.pg.locator(sel) if sel else self.pg).screenshot(path=f"{FOTOS}/ge-compras-{nome}.png")
 
     def com(self, itens=(), ui=None, cels=CELS, **aj):
-        self.js("(T.api._celulares = a, true)", cels)
-        self.abrir_com(itens, ui=ui, **dict({"email": False, "ia": False, "compras": True, "compras_fora": []}, **aj))
+        self.js("(T.api._sensores = a, true)", cels)
+        self.abrir_com(itens, ui=ui, **dict({"email": False, "ia": False, "compras": True, "compras_sensores": {"sensor.a": ""}}, **aj))
 
     def com_avisos(self, avisos=UNREAD, aprendidos=(), **mais):
         self.js("(T.api._unread = a[0], T.api._learned = a[1], T.api.__respostas = [], T.api.__banco = T.api.__banco || T.api.bankNotice,"
@@ -161,16 +162,28 @@ class Compras(_TelaEmail):
         self.assertEqual(r, ["z2", "z1", "z1"])
 
     def test_o_cartao_das_integracoes(self):
-        self.com([], ui=INTEG, compras=False)
+        self.com([], ui=INTEG, compras=False, compras_sensores={})
         self.assertEqual((self.texto("#compras h2"), self.js("document.querySelectorAll('#compras .linha-sw').length")), ("Compras do cartão", 1))
         self.clicar('#compras [data-k="compras"]')
         self.esperar()
         self.assertTrue(self.dados()["ajustes"]["compras"])
         self.assertEqual(self.js("[...document.querySelectorAll('#compras .sub-op .linha-sw b')].map(b => b.textContent)"), ["Celular da Ana", "Celular do Beto"])
         self.assertFalse(self.js("!!document.querySelector('#compras .passos')"), "os passos ficam fechados")
-        self.clicar('#compras [data-k="sensor.b_last_notification"]')
-        self.pg.wait_for_function("() => document.querySelector('#compras [data-k=\"sensor.b_last_notification\"]').getAttribute('aria-checked') === 'false'")
-        self.assertEqual(self.dados()["ajustes"]["compras_fora"], ["sensor.b_last_notification"])
+        self.assertIn("Sugestão · Ana · Compra de R$ 25,90 APROVADA em PADARIA LUME", self.texto("#compras").replace("\xa0", " "))
+        self.clicar('#compras [data-k="sensor.b"]')
+        self.pg.wait_for_function("() => document.querySelector('#compras [data-k=\"sensor.b\"]').getAttribute('aria-checked') === 'true'")
+        self.assertEqual(self.dados()["ajustes"]["compras_sensores"], {"sensor.b": ""}, "só o que a pessoa ligou")
+        self.pg.select_option('[data-notice-owner="sensor.b"]', "Beto")
+        self.esperar()
+        self.assertEqual(self.dados()["ajustes"]["compras_sensores"], {"sensor.b": "Beto"}, "o celular não diz de quem é: a pessoa diz")
+        self.pg.select_option("#compra-outro", "sensor.c")
+        self.pg.wait_for_function("() => document.querySelector('#compras [data-k=\"sensor.c\"]')")
+        self.assertEqual(self.dados()["ajustes"]["compras_sensores"], {"sensor.b": "Beto", "sensor.c": ""})
+        self.clicar('#compras [data-k="sensor.c"]')
+        self.esperar()
+        self.assertEqual(self.dados()["ajustes"]["compras_sensores"], {"sensor.b": "Beto"})
+        self.js("(T.S.emails.compras.sensores = [{ent: 'sensor.z', nome: 'sensor.z', agora: '', pessoa: '', dono: '', on: true, sumiu: true}], T.render(), true)")
+        self.assertIn("O sensor não existe mais. Desligue e escolha outro.", self.texto("#compras"))
         self.clicar('#compras [data-a="recolher"]')
         self.assertEqual(self.js("document.querySelectorAll('#compras .passos li').length"), 4)
         for w in (390, 320, 1280):
@@ -192,8 +205,8 @@ class Compras(_TelaEmail):
         for w in (390, 320):
             self.pg.set_viewport_size({"width": w, "height": 844})
             self.assertTrue(self.js("document.documentElement.scrollWidth <= innerWidth"), w)
-        self.js("(T.S.emails.compras = { celulares: null }, T.render(), true)")
-        self.assertIn("Não consegui ver os celulares da casa.", self.texto("#compras"))
+        self.js("(T.S.emails.compras = { sensores: null }, T.render(), true)")
+        self.assertIn("Não consegui ver os sensores da casa.", self.texto("#compras"))
 
 
 del Tela, _TelaEmail

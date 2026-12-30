@@ -67,6 +67,7 @@ OPEN = (
     ("Registro dos sites, da IANA", "o CorrerIA e o EconomIA (`site_registry.py`)", "rdap_list", "", fields("services.0.0", "services.0.1")),
     ("Mapa das lojas", "o EconomIA (`overpass.py`)", "overpass", MAP_SAMPLE, fields("elements.0.tags")),
     ("Mapa das lojas, o segundo servidor", "o EconomIA (`overpass.py`)", "overpass_spare", MAP_SAMPLE, fields("elements.0.tags")),
+    ("PacoteVício", "o CorrerIA (`pacotevicio.py`)", "pacotevicio", "/couriers", None),
     # o que o MCP Brasil lê: a lista fechada do outbound.py, um pedido por endereço. O do Diário Oficial fica fora: às vezes ele pede para provar que não é um robô
     ("Séries do Banco Central", MCP_BRASIL, "https://api.bcb.gov.br", "/dados/serie/bcdata.sgs.11/dados/ultimos/1?formato=json", fields("0.data", "0.valor")),
     ("Moedas do Banco Central", MCP_BRASIL, "https://olinda.bcb.gov.br", "/olinda/servico/PTAX/versao/v1/odata/Moedas?$top=1&$format=json", fields("value.0.simbolo")),

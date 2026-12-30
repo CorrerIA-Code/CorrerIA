@@ -54,7 +54,7 @@ class TestLista(unittest.TestCase):
                                  "editar_lancamento", "alterar_lancamentos", "apagar_lancamento", "marcar_pago", "atualizar_investimento",
                                  "transferir_investimento", "apagar_investimento", "novo_investimento",
                                  "ajustar_saldo", "lancar_fatura_do_email", "ignorar_fatura_do_email", "editar_fixo", "encerrar_fixo", "reabrir_fixo",
-                                 "usar_beneficio", "novo_beneficio", "editar_beneficio", "nova_meta", "editar_meta", "novo_programa_milhas", "atualizar_milhas", "nova_categoria", "editar_categoria", "editar_banco", "depreciacao", "regra_remetente", "dispensar_dica", "lancar_horas", "apagar_horas", "nao_trabalhei", "salario_por_hora", "mes_fecha", "avisos_do_que_vence", "guardar_contas_do_ano", "meta_da_reserva", "acertar", "mudar_cofrinho", "mudar_financiamento", "mudar_reembolso", "novo_banco", "novo_fixo"])
+                                 "usar_beneficio", "novo_beneficio", "editar_beneficio", "nova_meta", "editar_meta", "novo_programa_milhas", "atualizar_milhas", "nova_categoria", "editar_categoria", "editar_banco", "depreciacao", "regra_remetente", "sensores_do_aviso_do_banco", "dispensar_dica", "lancar_horas", "apagar_horas", "nao_trabalhei", "salario_por_hora", "mes_fecha", "avisos_do_que_vence", "guardar_contas_do_ano", "meta_da_reserva", "acertar", "mudar_cofrinho", "mudar_financiamento", "mudar_reembolso", "novo_banco", "novo_fixo"])
         for f in fs:
             self.assertRegex(f["nome"], r"^[a-z0-9_]{1,40}$")
             self.assertTrue(f["titulo"] and f["descricao"])

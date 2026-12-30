@@ -170,6 +170,11 @@ export class Api extends ApiBase {
     return this.meu("aparelho/lista", {});
   }
 
+  /** Os sensores que servem em cada campo («medidas» ou «sono»): {opcoes: {campo: [{id, nome, onde, agora}]}, sugestoes: {pessoa: {campo: id}}}. */
+  sensoresDaCasa(grupo) {
+    return this.meu("sensores/lista", { grupo });
+  }
+
   /** O aparelho de uma rotina: {id, faz, modo, aparelho}; null tira. */
   guardarAparelho(entityId, uid, aparelho) {
     return this.meu("aparelho/guardar", { entity_id: entityId, uid, aparelho });

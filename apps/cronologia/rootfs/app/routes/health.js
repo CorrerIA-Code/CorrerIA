@@ -130,6 +130,12 @@ export const healthRoutes = {
     return this.result(id, { medidas: home.medidas.de(String(msg.quem || "")) });
   },
 
+  // Os sensores da casa que servem para as medidas ou para o sono, com a sugestão para cada pessoa
+  async "cronologia/sensores/lista"(id, type, msg) {
+    if (!["medidas", "sono"].includes(msg.grupo)) return this.error(id, "invalid_format", "Grupo inválido");
+    return this.result(id, await home.medidas.sensoresPara(msg.grupo));
+  },
+
   "cronologia/medidas/anota"(id, type, msg) {
     const { t, v, w, em, id: qual } = (msg.medida && typeof msg.medida === "object" && msg.medida) || {};
     return this.result(id, { medida: home.medidas.anota(String(msg.quem || ""), { t, v, w, em, id: qual }) });

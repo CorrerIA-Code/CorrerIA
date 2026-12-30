@@ -21,7 +21,8 @@ import { limpaDiarista, limpaFaxina } from "../services/cleaner-rules.js";
 import { limpaVacinas } from "../services/vaccine-rules.js";
 import { limpaDocs } from "../services/document-rules.js";
 import { limpaAlergias } from "../services/allergies.js";
-import { limpaMarcas, limpaMedidas, limpaOpcoes } from "../services/measure-rules.js";
+import { limpaOpcoes, limpaSensores } from "../services/health-sensors.js";
+import { limpaMarcas, limpaMedidas } from "../services/measure-rules.js";
 import { limpaCarros, limpaPostos, limpaSaidos } from "../services/car-rules.js";
 import { limpaEtiquetas } from "../integrations/touch-tags.js";
 import { limpaAparelhos } from "../integrations/devices.js";
@@ -92,9 +93,7 @@ function cleanApp(raw) {
   if ("resolvia_on" in raw) out.resolvia_on = raw.resolvia_on ? true : null;
   if ("gerencia_on" in raw) out.gerencia_on = raw.gerencia_on ? true : null;
   Object.assign(out, cleanShowOnly(raw)); // o que aparece na agenda só para ver: o que sai no OdisseIA e os jogos do time
-  // Google Health: a noite de cada pessoa no Agora (desligado de início) e o aparelho de cada uma: o id dele, ou false para não mostrar; sem
-  // escolha, o que tem o nome da pessoa (integrations/sleep.js)
-  if ("sono_on" in raw) out.sono_on = raw.sono_on ? true : null;
+  if ("sono_on" in raw) out.sono_on = raw.sono_on ? true : null; // A noite no Agora. O sono_de é a escolha de antes, do aparelho inteiro: só a mudança para os sensores o lê
   if ("sono_de" in raw) {
     const de = {};
     for (const [nome, v] of Object.entries(raw.sono_de && typeof raw.sono_de === "object" ? raw.sono_de : {}).slice(0, 30)) {
@@ -103,6 +102,7 @@ function cleanApp(raw) {
     }
     out.sono_de = Object.keys(de).length ? de : null;
   }
+  if ("sono_sensores" in raw) out.sono_sensores = raw.sono_sensores && typeof raw.sono_sensores === "object" ? limpaSensores(raw.sono_sensores, "sono") : null;
   // CorrerIA: the WhatsApp, the Claude and the Gemini read and change the agenda (ai/tools.js); off by default,
   // and apart from Usar IA (the AI that thinks is the CorrerIA's)
   if ("correria_on" in raw) out.correria_on = raw.correria_on ? true : null;

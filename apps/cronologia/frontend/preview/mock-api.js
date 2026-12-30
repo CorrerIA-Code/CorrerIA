@@ -11,6 +11,8 @@ import { buildIndex, occurrenceKey, parseKind, maintDone, ymdOf } from "../../ro
 import { rotinasEsquecidas } from "../../rootfs/app/services/forgotten.js";
 import { scoreSettings, periodOf, tally, winnerOf } from "../../rootfs/app/services/score.js";
 import { Noites } from "../../rootfs/app/integrations/sleep.js";
+import { sensoresParaEscolher } from "../../rootfs/app/services/health-sensors.js";
+import { houseSensors } from "./mock-sensors.js";
 import { medInfoKey as medKey } from "../src/screens/routines/medicine-info-ui.js";
 import { estoqueDaCasa, saiDaDose, tira, soma } from "../../rootfs/app/services/medicine-stock.js";
 import { etiquetaDo } from "../../rootfs/app/services/touch-tag.js";
@@ -193,25 +195,15 @@ export class MockApi extends withFootball(withVoice(Object)) {
     };
   }
 
-  // O Google Health da prévia, desligado de início como no app: um aparelho de cada pessoa, com a noite de hoje inventada
+  async sensoresDaCasa(grupo) {
+    await wait(200);
+    const pessoas = (this._homeIndex().people || []).filter((p) => grupo !== "sono" || !p.pet).map((p) => ({ nome: p.name, rastreadores: [] }));
+    return sensoresParaEscolher(grupo, { ...houseSensors(), pessoas });
+  }
+
   _sono(names) {
-    const noites = new Noites({ ha: { send: async () => [] }, log: console, onChange() {}, enabled: () => this.prefs.app.sono_on === true, escolhas: () => this.prefs.app.sono_de });
-    const hoje = (h, m) => new Date().setHours(h, m, 0, 0);
-    const contas = [
-      ["sono_davi", "Pulseira Davi", hoje(6, 45), 455, { sleep_asleep: [440, "min"], sleep_deep: [70, "min"], sleep_light: [260, "min"], sleep_rem: [110, "min"], sleep_awake: [15, "min"], resting_heart_rate: [58, "bpm"], oxygen_saturation: [96, "%"] }],
-      ["sono_aurora", "Relógio da Aurora", hoje(7, 10), 505, { sleep_awake: [25, "min"] }],
-    ];
-    const entities = [];
-    const estados = [];
-    for (const [id, , acordou, cama, sensores] of contas) {
-      const fim = Math.max(hoje(0, 1), Math.min(acordou, Date.now() - 60000));
-      for (const [tk, [state, unidade]] of Object.entries({ sleep_start_time: [new Date(fim - cama * 60000).toISOString()], sleep_end_time: [new Date(fim).toISOString()], ...sensores })) {
-        entities.push({ ei: `sensor.${id}_${tk}`, pl: "google_health", di: id, tk });
-        estados.push({ entity_id: `sensor.${id}_${tk}`, state: String(state), attributes: unidade ? { unit_of_measurement: unidade } : {} });
-      }
-    }
-    noites.registro({ entities }, contas.map(([id, name]) => ({ id, name })));
-    for (const st of estados) noites.estado(st.entity_id, st, false);
+    const noites = new Noites({ ha: { send: async () => [] }, log: console, onChange() {}, enabled: () => this.prefs.app.sono_on === true, escolhas: () => this.prefs.app.sono_sensores || {} });
+    for (const st of houseSensors().states) noites.estado(st.entity_id, st, false);
     return noites.index(names.map((name) => ({ name, pet: !!((this.prefs.app.people || {})[name] || {}).pet })));
   }
 
@@ -266,7 +258,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
       tempo: this.tempo || { tem: true }, // A previsão e os avisos do INMET
       diarista: this._diarista(), // O dia da diarista
       // A última medida de cada um
-      medidas: (this.prefs.app.medidas || {}).on ? { pessoas: Object.entries(this._medidas()).map(([quem, l]) => ({ quem, ultimas: ultimas(l).map((x) => ({ ...x, recente: true })) })), sensores: this.semCelular ? 0 : 1 } : null,
+      medidas: (this.prefs.app.medidas || {}).on ? { pessoas: Object.entries(this._medidas()).map(([quem, l]) => ({ quem, ultimas: ultimas(l).map((x) => ({ ...x, recente: true })) })) } : null,
       sair: { tem: this.semEconomia !== true, de: this.sair || {}, ...(this.sairAgora ? { agora: this.sairAgora } : {}) }, // A hora de sair
       // As Mais puladas e as Esquecidas de Mais › Rotinas, como o servidor
       esquecidas: rotinasEsquecidas({ occurrences, checks: this.checks, away: this.prefs.app.away || null, now }),

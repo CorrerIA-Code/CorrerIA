@@ -10,10 +10,12 @@ import { emTexto, html, live, nothing, travar, valorVivo } from "../shared/lit.j
 import { recusar } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
 import { quandoG } from "./find-things.js";
+import { juntarE } from "./boards.js";
 import { carregarRondas, digitado, quemRecebe } from "./settings-messages.js";
 
 const SITE = 'https://pacotevicio.dev';
 const FIELDS = ['trk-code', 'trk-name'];
+const MAX_LISTED = 12;
 const typed = id => String(S.num[id] || '').trim();
 const setting = e => (e || {}).rastreio || {};
 export const isTrackingOn = e => !!setting(e).ligado;
@@ -23,7 +25,7 @@ export const canTrack = e => isTrackingOn(e) && !!setting(e).chave;
 export const trackingCredit = () => html`<p class="dica trk-credit">Rastreio fornecido por ${site(SITE, 'PacoteVicio.dev')}</p>`;
 
 const steps = again => html`<div class="yt-saiba"><ol>
-    ${again ? html`<li>Entre em ${site(SITE, 'PacoteVício')}.</li>` : html`<li>Em ${site(SITE, 'PacoteVício')}, crie a conta e confirme o telefone.</li><li>Escolha o plano <b>Básico</b>, que é grátis.</li>`}
+    ${again ? html`<li>Entre em ${site(SITE, 'PacoteVício')}.</li>` : html`<li>Em ${site(SITE, 'PacoteVício')}, crie a conta e confirme o telefone.</li><li>Escolha o plano. O site mostra qual é grátis e quantas consultas ele dá.</li>`}
     <li>Em <b>Chaves de API</b>, crie uma chave e copie.</li><li>Cole ${again ? 'aqui em cima' : 'aqui embaixo'} e toque em <b>Salvar e testar</b>.</li></ol></div>`;
 
 function keyPart(R) {
@@ -34,11 +36,12 @@ function keyPart(R) {
       <div class="dados-acoes${R.chave ? ' dois' : ''}">${R.chave ? html`<button class="btn perigo" data-a="trk-key-delete">${ic('trash', 'ic-s')}Apagar a chave</button>` : ''}<button class="btn pri" data-a="trk-key-save">${ic('check', 'ic-s')}Salvar e testar</button></div>`;
 }
 
-const documentPart = R => html`<div class="campo" id="trk-document">${rotulo('f-trk-cpf', 'user', 'CPF de quem recebe')}
+/* Quem pede o CPF, o catálogo do PacoteVício diz; antes da primeira leitura dele, o campo fica à vista sem o nome */
+const documentPart = R => (R.pedem_cpf || ['?']).length || R.documento ? html`<div class="campo" id="trk-document">${rotulo('f-trk-cpf', 'user', 'CPF de quem recebe')}
       <div class="ch-ed-nova ronda-outro"><input id="f-trk-cpf" class="inp" type="text" inputmode="numeric" data-escrito maxlength="18" autocomplete="off" placeholder="${R.documento ? emTexto(R.documento) : 'Só números'}" .value=${valorVivo(digitado('f-trk-cpf', ''))}>
         <button class="btn pri" data-a="trk-cpf-save">${ic('check', 'ic-s')}Salvar</button></div>
-      <span class="dica">Só a J&T pede. O CPF vai junto da consulta das encomendas da J&T.</span>
-      ${R.documento ? html`<button class="btn perigo op-testar" data-a="trk-cpf-delete">${ic('trash', 'ic-s')}Apagar o CPF</button>` : ''}</div>`;
+      <span class="dica">${(R.pedem_cpf || []).length ? `Quem pede: ${juntarE(R.pedem_cpf)}. ` : ''}O CPF só vai na consulta das encomendas de quem pede.</span>
+      ${R.documento ? html`<button class="btn perigo op-testar" data-a="trk-cpf-delete">${ic('trash', 'ic-s')}Apagar o CPF</button>` : ''}</div>` : '';
 
 export function trackingCard(e) {
   const R = setting(e), on = !!R.ligado, sw = (action, value, icon, name, text) => html`<div class="linha-sw"><div>${tituloLinha(icon, name)}<span>${text}</span></div>
@@ -83,9 +86,9 @@ export const followButton = e => (canTrack(e) ? html`<div class="dados-acoes nov
 /* ---------- a janela */
 export const isNewParcelDirty = () => S.janela === 'trk-new' && FIELDS.some(typed);
 export function newParcelBody() {
-  const busy = !!S.trackAdding;
+  const busy = !!S.trackAdding, names = setting(S.e).transportadoras || [];
   return html`<div class="campo">${rotulo('trk-code', 'hash', 'Código')}<input id="trk-code" class="inp" type="text" data-escrito maxlength="60" aria-required="true" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AA123456785BR" .value=${valorVivo(digitado('trk-code', ''))}>
-        <span class="dica">Dos Correios, da Shopee, do AliExpress, da J&T, da Total Express, da Jadlog ou da Anjun.</span></div>
+        ${names.length ? html`<span class="dica">Vale para ${juntarE(names.length > MAX_LISTED ? [...names.slice(0, MAX_LISTED), 'outras'] : names)}.</span>` : ''}</div>
       <div class="campo">${rotulo('trk-name', 'package', 'Nome')}<input id="trk-name" class="inp" type="text" data-escrito maxlength="60" autocomplete="off" placeholder="Tênis da Ana" .value=${valorVivo(digitado('trk-name', ''))}></div>
       <div class="jn-pe"><div class="dados-acoes dois outro-pe"><button class="btn out outro" data-a="trk-add-more" ?disabled=${busy}>${ic('plus', 'ic-s')}Adicionar e abrir outro</button>
         <button class="btn pri" data-a="trk-add" ?disabled=${busy} aria-busy=${busy ? 'true' : nothing}>${ic('plus', 'ic-s')}${busy ? 'Procurando…' : 'Adicionar'}</button></div></div>`;

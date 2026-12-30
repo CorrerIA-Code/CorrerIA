@@ -1,5 +1,11 @@
 # Mudanças
 
+## 1.249.0
+
+- **Compras do cartão**: você escolhe qual sensor da casa traz o aviso do banco. O cartão mostra o nome e o texto de agora de cada um, e o celular que já recebeu um aviso vem como **Sugestão**. Quem já usava continua com os mesmos celulares.
+- **Outro sensor** e **De quem é**: para o celular que não aparece na lista ou que não diz de quem é.
+- **Pelo CorrerIA**: «quais sensores trazem o aviso do banco?» e «usa o celular do Beto nas compras do cartão».
+
 ## 1.248.1
 
 - **Luz por horário**: quando a ANEEL troca o arquivo dos preços ou das bandeiras, o GerencIA acha o novo sozinho.

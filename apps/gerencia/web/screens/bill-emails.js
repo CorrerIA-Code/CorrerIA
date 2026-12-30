@@ -21,7 +21,7 @@ import { attrs, classes, emTexto, html, juntar, live, nothing, pedacos, valorViv
 import { toast } from "../shared/toast.js";
 import { abrirIA, iaLer, iaResultado, semPagamentosFatura } from "./ai-reader.js";
 import { quebraEnd, recolhido } from "./bank-form.js";
-import { learnedNotices } from "./bank-notices.js";
+import { learnedNotices, noticeText } from "./bank-notices.js";
 import { fixosAtivos } from "./cash-categories.js";
 
 /* --------- Faturas por e-mail: a integração IMAP do Home Assistant (o Gmail, com uma senha de app) avisa cada e-mail
@@ -140,27 +140,36 @@ export function cardEmail() {
     recolhido('email-nunca', 'Nunca considerar', nunca.length, html`<div class="email-regras">${nunca.map(regra)}</div>`));
   return html`<section class="card" id="email">${h}</section>`;
 }
-/* A compra do cartão pelo aviso do banco. O app Home Assistant do Android conta à casa o último aviso dos aplicativos que a pessoa escolheu nele; a
-   compra aprovada entra no Agora, para conferir. Cada celular tem a chave dele. */
+/* A compra do cartão pelo aviso do banco. O celular Android conta à casa o último aviso dos aplicativos que a pessoa escolheu nele; a compra aprovada
+   entra no Agora, para conferir. A pessoa escolhe o sensor: o que já trouxe um aviso vem como sugestão, e os outros ficam na caixa. */
+const noticeOption = (list, value, empty) => html`<option value="" .selected=${live(!value)}>${empty}</option>${list.map(x => html`<option value="${x.id}" .selected=${live(x.id === value)}>${x.name}</option>`)}`;
+function noticeSensor(x, people) {
+  const now = x.sumiu ? 'O sensor não existe mais. Desligue e escolha outro.' : junta([x.on ? '' : 'Sugestão', x.pessoa, x.agora ? noticeText(x.agora) : 'Sem aviso agora']);
+  return html`<div class="linha-sw"><div>${tituloLinha('smartphone', x.nome)}<span>${now}</span></div>
+      <button class="sw${x.on ? ' on' : ''}" data-a="compra-cel" data-k="${x.ent}" role="switch" aria-checked="${!!x.on}" aria-label="${x.nome}"></button></div>
+    ${x.on && !x.dono && !x.sumiu && people.length ? html`<div class="campo">${rotuloCampo('user', 'De quem é', 'compra-de-' + x.ent)}<select class="inp" id="compra-de-${x.ent}" data-notice-owner="${x.ent}">${noticeOption(people.map(p => ({ id: p, name: p })), x.pessoa, 'Não dizer')}</select></div>` : ''}`;
+}
+export function chooseNoticeSensor(sensor, use, owner = '') {
+  persistir(d => { const { [sensor]: _, ...others } = d.ajustes.compras_sensores || {}; d.ajustes.compras_sensores = use ? { ...others, [sensor]: owner } : others; }).then(ok => { if (ok) carregarEmails(); });
+}
 export function cardCompras() {
   const on = comprasOn();
   if (on && S.emails === undefined) carregarEmails(true);
-  const C = S.emails && S.emails.compras, L = (C && C.celulares) || [];
+  const C = S.emails && S.emails.compras, L = (C && C.sensores) || [], others = (C && C.outros) || [];
   let h = juntar(html`${maisCab('card', 'Compras do cartão')}
     ${linhaChave('compras', on, 'Trazer as compras do aviso do banco', 'A compra aprovada aparece no Agora com a loja e o valor, para você conferir.')}`);
   if (!on) return html`<section class="card" id="compras">${h}</section>`;
-  if (!C) h = juntar(h, faltaCartao('emails') || html`<div class="status manual">Procurando os celulares…</div>`);
-  else if (!C.celulares) h = juntar(h, html`<div class="status manual">Não consegui ver os celulares ${daCasa().ha ? 'do Home Assistant' : 'da casa'}.</div>`);
-  else h = juntar(h, L.length ? html`<div class="sub-op">${L.map(c => html`<div class="linha-sw"><div>${tituloLinha('smartphone', c.nome)}${c.pessoa ? html`<span>${c.pessoa}</span>` : ''}</div>
-      <button class="sw${c.on ? ' on' : ''}" data-a="compra-cel" data-k="${c.ent}" role="switch" aria-checked="${!!c.on}" aria-label="${c.nome}"></button></div>`)}</div>` : '');
+  if (!C) h = juntar(h, faltaCartao('emails') || html`<div class="status manual">Procurando os sensores…</div>`);
+  else if (!C.sensores) h = juntar(h, html`<div class="status manual">Não consegui ver os sensores ${daCasa().ha ? 'do Home Assistant' : 'da casa'}.</div>`);
+  else if (L.length || others.length) h = juntar(h, html`<div class="sub-op">${L.map(x => noticeSensor(x, C.pessoas || []))}${others.length ? html`<div class="campo">${rotuloCampo('plus', 'Outro sensor', 'compra-outro')}<select class="inp" id="compra-outro" data-notice-sensor>${noticeOption(others.map(x => ({ id: x.ent, name: junta([x.nome, x.agora ? noticeText(x.agora).slice(0, 40) : '']) })), '', 'Escolha')}</select></div>` : ''}</div>`);
   const passos = !daCasa().ha ? html`<ol class="passos"><li>No celular Android, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os módulos usam</b>.</li>
       <li>Ligue <b>Compras do cartão</b> e deixe o aplicativo ler os avisos.</li>
       <li>Em <b>Escolher os bancos</b>, marque só os aplicativos dos bancos.</li>
-      <li>Volte aqui: o celular aparece em até 5 minutos.</li></ol>` : html`<ol class="passos"><li>No celular Android, abra o app do Home Assistant em <b>Configurações › Aplicativo complementar › Gerenciar sensores</b>.</li>
+      <li>Depois do próximo aviso do banco, o celular aparece aqui como sugestão. Ligue a chave dele.</li></ol>` : html`<ol class="passos"><li>No celular Android, abra o app do Home Assistant em <b>Configurações › Aplicativo complementar › Gerenciar sensores</b>.</li>
       <li>Ligue <b>Última notificação</b> e deixe o app ler os avisos.</li>
       <li>Na lista de permissão desse sensor, marque só os aplicativos dos bancos.</li>
-      <li>O celular aparece aqui depois do próximo aviso do banco.</li></ol>`;
-  h = juntar(h, (C && C.celulares) ? (L.length ? recolhido('compras-como', 'Outro celular', 1, passos, 'plus', false) : html`<div class="passos-box"><b>Como configurar</b>${passos}</div>`) : '', learnedNotices());
+      <li>Depois do próximo aviso do banco, o celular aparece aqui como sugestão. Ligue a chave dele.</li></ol>`;
+  h = juntar(h, (C && C.sensores) ? (L.length ? recolhido('compras-como', 'Outro celular', 1, passos, 'plus', false) : html`<div class="passos-box"><b>Como configurar</b>${passos}</div>`) : '', learnedNotices());
   return html`<section class="card" id="compras">${h}</section>`;
 }
 /* O extrato que chega sozinho, pelo Open Finance. A pessoa liga os bancos no Meu Pluggy e cola aqui as chaves e o código de cada banco; o que é novo

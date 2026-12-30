@@ -4,13 +4,39 @@ import re
 from datetime import date
 from datetime import timedelta
 from services import calc
+from services import notice_sensors
 from services import yearly_bills
+from integrations import card_purchases
 from integrations import emails
 from integrations import shared_data
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import entries
 from assistant import fixed
+
+
+def _bank_notice_sensors(d, a, _hoje):
+    """Quais sensores da casa trazem o aviso do banco (o cartão Compras do cartão). Sem o sensor, só lista."""
+    house, chosen = card_purchases.notice_sensors_of_house() or [], dict(card_purchases.chosen_sensors(d))
+
+    def show(x):
+        return f"{x['nome']} ({x['ent']})" + (f", de {chosen.get(x['ent']) or x['pessoa']}" if chosen.get(x["ent"]) or x["pessoa"] else "")
+    if not a.get("sensor"):
+        used, others = [show(x) for x in house if x["ent"] in chosen], [show(x) for x in house if x["ent"] not in chosen]
+        return (("Trazem as compras: " + "; ".join(used) if used else "Nenhum sensor traz as compras") + (". Outros que podem trazer: " + "; ".join(others[:20]) if others else "") + ".")
+    asked = values._texto(a["sensor"], 200)
+    found = next((x for x in house if x["ent"] == asked.lower() or calc._sem_acento(x["nome"]).lower() == calc._sem_acento(asked).lower()), None)
+    if a.get("usar") is False:
+        ent = found["ent"] if found else asked.lower()
+        if ent not in chosen:
+            raise definitions.ErroFerramenta(f"«{asked}» não está entre os sensores que trazem as compras.")
+        chosen.pop(ent)
+    elif not found:
+        raise definitions.ErroFerramenta(f"Não achei o sensor «{asked}». Sem o sensor, esta ferramenta lista os que servem.")
+    else:
+        chosen[found["ent"]] = values._texto(a.get("de_quem"), 40) or chosen.get(found["ent"], "")
+    d["ajustes"]["compras_sensores"] = notice_sensors.clean_choices(chosen)
+    return f"{found['nome'] if found else asked}: {'não traz mais' if a.get('usar') is False else 'traz'} as compras do aviso do banco."
 
 
 def _regra_remetente(d, a, hoje):

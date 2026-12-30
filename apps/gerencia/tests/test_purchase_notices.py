@@ -6,12 +6,16 @@ import sys
 import time
 import unittest
 import unittest.mock as mock
+from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
-from assistant import email_bills  # noqa: E402
+from ai import tools_gerencia  # noqa: E402
+from assistant import definitions_gerencia, email_bills  # noqa: E402
+from services import notice_sensors as NS  # noqa: E402
 from services import purchase_notices as C  # noqa: E402
 from tests.test_emails import S, ComServidor, WSFalso, esperar  # noqa: E402
 
+TODAY = date(2026, 12, 20)
 VALEM = [
     ("Compra no crédito aprovada", "Compra de R$ 25,90 APROVADA em PADARIA LUME para o cartão com final 1234.", "Padaria Lume", 25.9, True, 0),
     ("Compra no débito aprovada", "Compra de R$ 1.025,90 APROVADA em Mercado Solaris", "Mercado Solaris", 1025.9, False, 0),
@@ -66,16 +70,6 @@ class Compras(unittest.TestCase):
         self.assertIsNone(C.do_sensor({"state": "Compra"}))
         self.assertIsNone(C.do_sensor(None))
 
-    def test_os_celulares(self):
-        reg = [{"entity_id": "sensor.celular_da_ana_ultima_notificacao", "platform": "mobile_app", "unique_id": "abc_last_notification", "device_id": "d1"},
-               {"entity_id": "sensor.celular_da_ana_removida", "platform": "mobile_app", "unique_id": "abc_last_removed_notification", "device_id": "d1"},
-               {"entity_id": "sensor.velho", "platform": "mobile_app", "unique_id": "z_last_notification", "disabled_by": "user"}, None]
-        ests = [{"entity_id": "sensor.celular_do_beto_last_notification"}, {"entity_id": "sensor.celular_da_ana_ultima_notificacao"}, {"entity_id": "sun.sun"}, None]
-        self.assertEqual(C.celulares(reg, [{"id": "d1", "name": "Aparelho da Ana", "name_by_user": "Celular da Ana"}, None], ests),
-                         [{"ent": "sensor.celular_da_ana_ultima_notificacao", "nome": "Celular da Ana", "aparelho": "Aparelho da Ana"},
-                          {"ent": "sensor.celular_do_beto_last_notification", "nome": "Celular do beto", "aparelho": "Celular do beto"}])
-        self.assertEqual(C.celulares(None, None, None), [])
-
     def test_de_quem_e_o_celular_que_nao_recebe_os_avisos(self):
         reg = [{"entity_id": "device_tracker.site_ab", "device_id": "d1"}, {"entity_id": "sensor.site_ab_last_notification", "device_id": "d1"},
                {"entity_id": "sensor.site_cd_last_notification", "device_id": "d2"}, {"entity_id": "device_tracker.roteador"}, None]
@@ -87,7 +81,7 @@ class Compras(unittest.TestCase):
         self.assertEqual(C.donos(None, None), {})
 
 
-ANA, BETO = "sensor.celular_da_ana_last_notification", "sensor.celular_do_beto_last_notification"
+ANA, BETO = "sensor.fone_azul_avisos", "sensor.tela_do_beto"  # o nome não diz nada
 
 
 def aviso(texto="Compra de R$ 25,90 APROVADA em PADARIA LUME para o cartão com final 1234.", ent=ANA, s=0, pacote="com.bancolua.app"):
@@ -98,14 +92,14 @@ def aviso(texto="Compra de R$ 25,90 APROVADA em PADARIA LUME para o cartão com 
 class Servidor(ComServidor):
     def setUp(self):
         super().setUp()
-        self.ajustar(email=False, ia=False, compras=True, compras_fora=[])
+        self.ajustar(email=False, ia=False, compras=True, compras_sensores={ANA: "", BETO: ""})
         with S.TRAVA:
             d = S.ler()
             d["bancos"] = [{"id": "b-lua", "nome": "Banco Lua", "contas": [{"id": "c-beto", "pessoa": "Beto", "cartao": True}, {"id": "c-ana", "pessoa": "Ana", "cartao": True}]}]
             S.salvar(d, versao=False)
-        cel = [{"ent": ANA, "nome": "Celular da Ana", "pessoa": "Ana Maria"}, {"ent": BETO, "nome": "Celular do Beto", "pessoa": ""}]
-        self.cel = mock.patch.object(S, "compras_celulares", lambda forcar=False: cel)
-        self.cel.start()
+        self.house = [{"ent": ANA, "nome": "Fone azul Avisos", "agora": "Compra…", "pessoa": "Ana Maria", "sugestao": True}, {"ent": BETO, "nome": "Tela do Beto", "agora": "", "pessoa": "", "sugestao": False},
+                      {"ent": "sensor.impressora", "nome": "Impressora", "agora": "Pronta", "pessoa": "", "sugestao": False}]
+        mock.patch.object(S, "notice_sensors_of_house", lambda force=False: self.house).start()
         self.addCleanup(mock.patch.stopall)
 
     def linhas(self):
@@ -136,8 +130,8 @@ class Servidor(ComServidor):
         meio = "Compra de R$ 50,00 APROVADA em CANTINA SOLARIS"  # sem o final do cartão, podem ser os dois dividindo a conta
         S.compra_chegou(aviso(meio, s=10)), S.compra_chegou(aviso(meio, ent=BETO, s=11))
         self.assertEqual(self.linhas().count("Cantina Solaris"), 2)
-        self.ajustar(compras_fora=[BETO, "lixo", BETO])
-        self.assertEqual(S.ler()["ajustes"]["compras_fora"], [BETO])
+        self.ajustar(compras_sensores={ANA: "", "lixo": "", 3: "x"})
+        self.assertEqual(S.ler()["ajustes"]["compras_sensores"], {ANA: ""})
         self.assertIsNone(S.compra_chegou(aviso("Compra de R$ 8,00 APROVADA em LOJA X1", ent=BETO, s=30)))
 
     def test_a_compra_que_entrou_com_a_janela_aberta_fica(self):
@@ -167,9 +161,28 @@ class Servidor(ComServidor):
         self.assertIn("compras do cartão", t)
         self.assertEqual(S.emails_pendentes(S.ler()), [])
 
+    def test_a_escolha_pela_ia(self):
+        with S.TRAVA:
+            d = S.ler()
+            text, changed = tools_gerencia.chamar("sensores_do_aviso_do_banco", {}, d, TODAY)
+            self.assertEqual((changed, "Fone azul Avisos (" + ANA + "), de Ana Maria" in text, "Impressora" in text), (False, True, True))
+            self.assertEqual(tools_gerencia.chamar("sensores_do_aviso_do_banco", {"sensor": "impressora", "de_quem": "Beto"}, d, TODAY)[0], "Impressora: traz as compras do aviso do banco.")
+            self.assertEqual(d["ajustes"]["compras_sensores"]["sensor.impressora"], "Beto")
+            tools_gerencia.chamar("sensores_do_aviso_do_banco", {"sensor": ANA, "usar": False}, d, TODAY)
+            self.assertNotIn(ANA, d["ajustes"]["compras_sensores"])
+            for wrong in ({"sensor": "geladeira"}, {"sensor": ANA, "usar": False}):
+                with self.assertRaises(definitions_gerencia.ErroFerramenta):
+                    tools_gerencia.chamar("sensores_do_aviso_do_banco", wrong, d, TODAY)
+
     def test_a_escuta(self):
         with mock.patch.object(S, "ESCUTA_COMPRAS", None):
-            self.assertEqual([(c["pessoa"], c["on"]) for c in S.compras_estado(S.ler())["celulares"]], [("Ana Maria", True), ("", True)])
+            self.ajustar(compras_sensores={BETO: "Beto", "sensor.sumiu": ""})
+            state = S.compras_estado(S.ler())
+            self.assertEqual([(x["ent"], x["pessoa"], x["dono"], x["on"], x["sugestao"], x.get("sumiu", False)) for x in state["sensores"]],
+                             [(ANA, "Ana Maria", "Ana Maria", False, True, False), (BETO, "Beto", "", True, False, False), ("sensor.sumiu", "", "", True, False, True)])
+            self.assertEqual([x["ent"] for x in state["outros"]], ["sensor.impressora"])
+            self.assertEqual(S.owner_of(BETO), "Beto")
+            self.ajustar(compras_sensores={ANA: "", BETO: ""})
         p = S._compras_pedido()
         self.assertEqual((p["type"], p["trigger"]["entity_id"]), ("subscribe_trigger", [ANA, BETO]))
         self.resposta = aviso()
@@ -178,7 +191,7 @@ class Servidor(ComServidor):
         self.assertEqual(self.linhas(), ["Padaria Lume"])
         self.assertEqual(S._compras_dados({"variables": {"trigger": {"to_state": {"a": 1}}}}), {"a": 1})
         self.assertIsNone(S._compras_dados({}))
-        self.ajustar(compras_fora=[ANA, BETO])
+        self.ajustar(compras_sensores={})
         self.assertIsNone(S._compras_pedido())
         # a Escuta com o pedido dela: liga, trata o de agora e o que chega; mudou o pedido, conecta de novo
         pedidos, chegou, agora = [], [], []
@@ -197,29 +210,62 @@ class Servidor(ComServidor):
         self.assertTrue(esperar(lambda: len(pedidos) >= 2 and pedidos[-1]["n"] == 2))
 
 
-class Celulares(unittest.TestCase):
+class NoticeSensors(unittest.TestCase):
+    PHONE = {"entity_id": ANA, "state": "Compra aprovada", "attributes": {"friendly_name": "Fone azul Avisos", "package": "com.bancolua.app", "android.title": "Banco Lua"}}
+    PRINTER = {"entity_id": "sensor.impressora", "state": "Pronta", "attributes": {"friendly_name": "Impressora"}}
+
+    def setUp(self):
+        self.addCleanup(S._house.update, t=0, v=None)
+        S._house.update(t=0, v=None)
+
+    def test_a_sugestao_sai_dos_campos_do_aviso(self):
+        others = [{"entity_id": "sensor.luz", "state": "12", "attributes": {"unit_of_measurement": "W"}}, {"entity_id": "sensor.hora", "state": "2026-12-20T10:00:00", "attributes": {}},
+                  {"entity_id": "sensor.fase", "state": "nova", "attributes": {"device_class": "enum"}}, {"entity_id": "light.sala", "state": "on"}, "lixo", None]
+        got = NS.candidates([self.PRINTER, *others, self.PHONE, {"entity_id": "sensor.vazio", "state": "unknown", "attributes": {}}], {ANA: "Ana"})
+        self.assertEqual([(x["ent"], x["nome"], x["agora"], x["pessoa"], x["sugestao"]) for x in got],
+                         [(ANA, "Fone azul Avisos", "Compra aprovada", "Ana", True), ("sensor.impressora", "Impressora", "Pronta", "", False), ("sensor.vazio", "sensor.vazio", "", "", False)])
+        self.assertEqual(NS.candidates(None, {}), [])
+        self.assertEqual(NS.clean_choices({ANA: "  Ana   Maria ", "light.x": "", 4: ""}), {ANA: "Ana Maria"})
+
+    def test_quem_ja_usava_nao_perde_nada(self):
+        reg = [{"entity_id": "sensor.fone", "platform": "mobile_app", "unique_id": "x_last_notification"}, {"entity_id": "sensor.fora", "platform": "mobile_app", "unique_id": "y_last_notification"},
+               {"entity_id": "sensor.desligado", "platform": "mobile_app", "unique_id": "z_last_notification", "disabled_by": "user"}, {"entity_id": "sensor.outro", "platform": "x", "unique_id": "last_notification"}, 3]
+        states = [{"entity_id": "sensor.tablet_ultima_notificacao"}, {"entity_id": "sensor.fone"}, None]
+        self.assertEqual(NS.old_choice(reg, states, ["sensor.fora"]), {"sensor.fone": "", "sensor.tablet_ultima_notificacao": ""})
+        self.assertEqual(NS.old_choice(None, None, []), {})
+
+    def test_a_casa_antiga_e_a_nova(self):
+        base = {"ajustes": {"compras": True, "compras_fora": [BETO]}}
+        self.assertIsNone(S.normalizar(base)["ajustes"]["compras_sensores"], "a escolha de antes ainda não veio")
+        self.assertEqual(S.normalizar({"ajustes": {"compras": False}})["ajustes"]["compras_sensores"], {}, "quem ligar agora escolhe na tela")
+        self.assertEqual(S.normalizar({"ajustes": {"compras": True, "compras_sensores": {ANA: "Ana"}}})["ajustes"]["compras_sensores"], {ANA: "Ana"})
+
     def test_pelos_registros_do_home_assistant(self):
         reg = [{"entity_id": ANA, "platform": "mobile_app", "unique_id": "x_last_notification", "device_id": "d1"}]
         falso = lambda url, token, c: reg if "entity" in c["type"] else [{"id": "d1", "name": "Aparelho da Ana", "name_by_user": "Celular da Ana"}]  # noqa: E731
         pessoas = mock.Mock(pessoas=lambda: [{"nome": "Ana", "celulares": ["mobile_app_aparelho_da_ana"]}])
-        S._cels.update(t=0, v=None)
-        self.addCleanup(S._cels.update, t=0, v=None)
         with mock.patch.object(S, "TOKEN", ""), mock.patch.object(S, "IA_MOCK", False):
-            self.assertIsNone(S.compras_celulares())
+            self.assertIsNone(S.notice_sensors_of_house())
+        antes = S.ler()
+        self.addCleanup(lambda: S.salvar(antes, versao=False))
+        with S.TRAVA:
+            d = S.ler()
+            d["ajustes"].update(compras=True, compras_sensores=None)
+            S.salvar(d, versao=False)
         with mock.patch.object(S, "TOKEN", "t"), mock.patch.object(S, "IA_MOCK", False), mock.patch.object(S.ws_ha, "perguntar", falso), \
-                mock.patch.object(S, "AVISOS", pessoas), mock.patch.object(S, "ha_request", lambda *a, **k: []):
-            quero = [{"ent": ANA, "nome": "Celular da Ana", "pessoa": "Ana"}]
-            self.assertEqual(S.compras_celulares(), quero)
+                mock.patch.object(S, "AVISOS", pessoas), mock.patch.object(S, "ha_request", lambda *a, **k: [self.PHONE]):
+            self.assertEqual(S.chosen_sensors(), {ANA: ""}, "o que era achado pelo nome fica escolhido na primeira leitura")
+            self.assertEqual([(x["ent"], x["pessoa"]) for x in S.notice_sensors_of_house()], [(ANA, "Ana")])
             with mock.patch.object(S.ws_ha, "perguntar", side_effect=OSError("caiu")):
-                self.assertEqual((S.compras_celulares(), S.compras_celulares(True)), (quero, quero), "guardado, e o de antes quando não responde")
+                self.assertEqual([len(S.notice_sensors_of_house()), len(S.notice_sensors_of_house(True))], [1, 1], "guardado, e o de antes quando não responde")
             # os avisos desligados no celular: sem o serviço notify, a pessoa vem do rastreador do mesmo aparelho
             reg.append({"entity_id": "device_tracker.celular_da_ana", "platform": "mobile_app", "device_id": "d1"})
             ana = {"entity_id": "person.ana", "attributes": {"friendly_name": "Ana", "device_trackers": ["device_tracker.celular_da_ana"]}}
-            with mock.patch.object(S, "AVISOS", mock.Mock(pessoas=lambda: [{"nome": "Ana", "celulares": []}])), mock.patch.object(S, "ha_request", lambda *a, **k: [ana]):
-                self.assertEqual(S.compras_celulares(True), quero)
+            with mock.patch.object(S, "AVISOS", mock.Mock(pessoas=lambda: [{"nome": "Ana", "celulares": []}])), mock.patch.object(S, "ha_request", lambda *a, **k: [ana, self.PHONE]):
+                self.assertEqual(S.notice_sensors_of_house(True)[0]["pessoa"], "Ana")
         with mock.patch.object(S, "IA_MOCK", True), mock.patch.dict(os.environ):
             os.environ.pop("GERENCIA_HA_WS", None)
-            self.assertEqual(S.compras_celulares()[0]["pessoa"], "Ana")
+            self.assertEqual(S.notice_sensors_of_house()[0]["pessoa"], "Ana")
 
 
 if __name__ == "__main__":

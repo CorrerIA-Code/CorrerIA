@@ -32,25 +32,36 @@ As medidas de cada pessoa e de cada pet, com o gráfico. Começa desligado, em *
 - O CronologIA mostra os números e não diz se estão bons ou ruins. Quem avalia é o médico ou o veterinário.
 - O cartão do **Agora** mostra as medidas dos últimos 60 dias. Na Tela cheia, ele não aparece.
 
-**Trazer do Saúde do celular** lê os sensores que o app do Home Assistant manda de cada celular:
+### As medidas que chegam sozinhas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/sensores-medidas.webp" width="260" alt="Os sensores de uma pessoa"></p>
+
+Com **Trazer do celular ou da balança**, embaixo de **Peso, pressão e febre**, a medida entra sem ninguém digitar. Você escolhe qual sensor da casa vale para cada pessoa e pet:
+
+1. Toque no nome da pessoa. Se o CronologIA achar os sensores no celular dela, toque em **Usar as sugestões**.
+2. Para escolher outro, toque em **Escolher** ou **Mudar**. A lista mostra o nome e o valor de agora de cada sensor que serve. **Nenhum** tira.
+
+A pressão só entra com a máxima e a mínima. Se um sensor sair do Home Assistant, a linha da pessoa pede para escolher de novo.
+
+O celular ainda não aparece na lista? Ligue os sensores nele:
 
 1. No celular de cada pessoa, no app Home Assistant, abra **Configurações > Aplicativo complementar**.
 2. No Android, abra **Gerenciar sensores**. No iPhone, abra **Sensores > Apple Health**.
 3. Ligue o peso, as duas pressões e a temperatura do corpo, e deixe o app ler os dados do Saúde.
 
-**Sem o Home Assistant**, quem manda é o aplicativo CorrerIA, no Android 14 ou mais novo: no celular, abra **A sua conta › Este celular › Escolher o que os módulos usam** e ligue **Peso, pressão e febre**. A primeira medida pode levar até 1 hora.
+**Sem o Home Assistant**, quem manda é o aplicativo CorrerIA, no Android 14 ou mais novo: no celular, abra **A sua conta › Este celular › Escolher o que os módulos usam** e ligue **Peso, pressão e febre**. A primeira medida pode levar até 1 hora. Depois, escolha os sensores aqui do mesmo jeito.
 
-A medida vai para a pessoa dona do celular em **Configurações > Pessoas** do Home Assistant. O celular manda só a última medida, então as de antes não vêm. No iPhone, a primeira que chega não entra na lista, porque ele não diz de que dia ela é. As que vieram do celular têm o ícone dele. A lista dos sensores está na [documentação do aplicativo](https://companion.home-assistant.io/docs/core/sensors/).
+O sensor manda só a última medida, então as de antes não vêm. O iPhone e a balança não dizem de que dia é a medida: a primeira que chega não entra na lista. As que vieram de um sensor têm o ícone do celular. A lista dos sensores do celular está na [documentação do aplicativo](https://companion.home-assistant.io/docs/core/sensors/).
 
 ## A noite
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/noite.webp" width="260" alt="O cartão Google Health"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/noite.webp" width="260" alt="Os sensores do sono"></p>
 
-Com a integração **Google Health** do Home Assistant, o **Agora** mostra quanto cada pessoa dormiu e de que horas a que horas. O toque abre a ficha com o que o aparelho mediu: o sono profundo, leve e REM, o tempo acordado, os batimentos em repouso, a oxigenação e a respiração. Só a noite que acabou hoje aparece.
+O **Agora** mostra quanto cada pessoa dormiu e de que horas a que horas, pelo relógio, pela pulseira ou pelo celular ligado ao Home Assistant. O toque abre a ficha com o que o aparelho mediu: o sono profundo, leve e REM, o tempo acordado, os batimentos em repouso, a oxigenação e a respiração. Só a noite que acabou hoje aparece.
 
-1. No Home Assistant, configure a integração **Google Health** com a conta do Google de cada pessoa.
-2. Aqui, ligue **Mais › Configurações › Integrações › Google Health › A noite no Agora** (vem desligado; o cartão só aparece com a integração no Home Assistant).
-3. Embaixo da chave, confira o aparelho de cada pessoa. **Não mostrar** tira a pessoa do cartão.
+1. No Home Assistant, configure o que mede o sono: a integração do relógio ou da pulseira (como a **Google Health**) ou, no celular, os sensores do sono do app Home Assistant.
+2. Aqui, ligue **Mais › Configurações › Integrações › Sono › A noite no Agora** (vem desligado).
+3. Toque no nome da pessoa e em **Usar as sugestões**, ou escolha o sensor de cada campo. Basta o **Quanto dormiu**, ou as duas horas. Quem fica sem nenhum sensor não aparece no cartão.
 
 O sono de cada pessoa só aparece no CronologIA: não vai para a IA, para o CorrerIA nem para os outros módulos.
 

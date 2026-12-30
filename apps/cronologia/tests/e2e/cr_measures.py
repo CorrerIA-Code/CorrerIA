@@ -39,7 +39,7 @@ async def main():
         await vai("/config/opcoes"); await opcoes.wait_for()
         await opcoes.locator("label.switch:has(input[aria-label='Peso, pressão e febre'])").click()
         await wait_for(lambda: (st.stored()["app"].get("medidas") or {}).get("on") is True, "ligado")
-        await opcoes.locator("label.switch:has(input[aria-label='Trazer do Saúde do celular'])").click()
+        await opcoes.locator("label.switch:has(input[aria-label='Trazer do celular ou da balança'])").click()
         await wait_for(lambda: (st.stored()["app"].get("medidas") or {}).get("celular") is True, "e o celular")
         await wait_for(lambda: opcoes.locator("ol.steps li").count(), "os passos")
         await foto("opcoes", opcoes)

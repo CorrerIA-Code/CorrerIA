@@ -355,14 +355,19 @@ export const healthStyles = css`
   .sub-box.di-op > .row {
     padding: 0;
   }
-  .sub-box.di-op,
-  .sub-box.sono-de {
+  .sub-box.di-op {
     display: grid;
     gap: 18px;
   }
-  .sub-box.di-op > .field,
-  .sub-box.sono-de > .field {
+  .sub-box.di-op > .field {
     margin: 0;
+  }
+  /* A sugestão dos sensores: o botão da largura da janela, a 18 px do primeiro campo */
+  .sen-sug {
+    margin-bottom: 18px;
+  }
+  .sen-sug .btn {
+    width: 100%;
   }
   a.bill.gav {
     color: inherit;

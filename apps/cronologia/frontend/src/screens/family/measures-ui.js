@@ -283,7 +283,7 @@ export const MedidasMixin = (Base) =>
 
     _renderMedidasOpcoes() {
       const o = this._medOpcoes();
-      const s = (this._ix().medidas || {}).sensores || 0;
+      const escolheu = Object.values(this._sensoresDe("medidas")).some((v) => Object.keys(v).length);
       const chave = (id, nome, frase) => html`<div class="row switch-row">
         <div class="grow"><div class="label">${nome}</div><div class="hint">${frase}</div></div>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${o[id]} @change=${(e) => this._saveAppPrefs({ medidas: { ...o, [id]: e.target.checked } })} aria-label=${nome} /><span class="track"></span></label>
@@ -291,21 +291,8 @@ export const MedidasMixin = (Base) =>
       return html`${chave("on", "Peso, pressão e febre", "Para anotar a medida de cada pessoa e pet e levar o gráfico ao médico.")}
         ${o.on
           ? html`<div class="sub-op"><div class="sub-box di-op">
-              ${chave("celular", "Trazer do Saúde do celular", "O peso da balança, a pressão e a temperatura entram sem ninguém digitar.")}
-              ${o.celular
-                ? s
-                  ? html`<div class="ai-state ok"><span class="dot"></span><div><b>${plural(s, "celular manda", "celulares mandam")} as medidas</b></div></div>`
-                  : !window.appsDoSite.casa().ha
-                  ? html`<ol class="steps">
-                      <li>No celular Android de cada pessoa, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os módulos usam</b>.</li>
-                      <li>Ligue <b>Peso, pressão e febre</b> e deixe o aplicativo ler o Conexão Saúde.</li>
-                    </ol>`
-                  : html`<ol class="steps">
-                      <li>No celular de cada pessoa, no app Home Assistant: <b>Configurações › Aplicativo complementar</b>.</li>
-                      <li>No Android, em <b>Gerenciar sensores</b>; no iPhone, em <b>Sensores › Apple Health</b>: ligue o peso, as duas pressões e a temperatura do corpo.</li>
-                      <li>Deixe o app ler os dados do Saúde quando o celular perguntar.</li>
-                    </ol>`
-                : nothing}
+              ${chave("celular", "Trazer do celular ou da balança", "O peso, a pressão e a temperatura entram sem ninguém digitar.")}
+              ${o.celular ? html`${this._renderSensoresPessoas("medidas", (this._ix().people || []).map((p) => p.name))}${escolheu ? nothing : this._passosSensores("medidas")}` : nothing}
             </div></div>`
           : nothing}`;
     }

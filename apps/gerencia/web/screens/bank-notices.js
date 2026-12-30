@@ -16,6 +16,8 @@ import { abrirLancamento } from "./entry-form-parts.js";
 import { aviso } from "./home.js";
 
 const MONEY = /R\$?S?\s*([\d.]+,\d{2})/gi;
+/** O texto de um aviso, sem os valores com o olho fechado. */
+export const noticeText = text => text.replace(MONEY, (_, value) => RS + (S.oculto ? OC : value));
 const fromServer = key => (comprasOn() && S.emails && S.emails.compras && S.emails.compras[key]) || [];
 const unread = () => fromServer('nao_entendidos');
 const bankName = x => x.banco || 'Aviso do celular';
@@ -26,7 +28,7 @@ export function bankNoticeAlerts() {
 }
 
 function row(x) {
-  const label = `${bankName(x)}, ${brl(x.total)}`, text = x.texto.replace(MONEY, (_, value) => RS + (S.oculto ? OC : value));
+  const label = `${bankName(x)}, ${brl(x.total)}`, text = noticeText(x.texto);
   return html`<div class="reemb"><div class="banco-row"><div class="op-t"><b>${bankName(x)}</b><span>${junta([quandoCurto(x.quando), x.pessoa])}</span><span>${text}</span></div><span class="op-n">${brl(x.total)}</span></div>
     <div class="btns-2 reemb-btns"><button class="btn out" data-a="bank-notice-no" data-id="${x.id}" aria-label="Não é uma compra: ${label}">${ic('x')}Não é</button><button class="btn out" data-a="bank-notice-yes" data-id="${x.id}" aria-label="É uma compra: ${label}">${ic('card')}É uma compra</button></div></div>`;
 }

@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.279.0
+
+- **Peso, pressão e febre**: você escolhe qual sensor da casa traz as medidas de cada pessoa e pet, com o valor de agora de cada um. Além do celular, serve uma balança ligada ao Home Assistant. A opção agora se chama **Trazer do celular ou da balança**.
+- **Sono**: o cartão **Google Health** virou **Sono** e aceita qualquer relógio, pulseira ou celular ligado ao Home Assistant. Toque na pessoa e em **Usar as sugestões**, ou escolha o sensor de cada campo.
+- **Quem já usava** continua com os mesmos sensores, já escolhidos.
+- **Sensor que saiu do Home Assistant**: a linha da pessoa avisa e pede outro.
+- **Pelo CorrerIA**: «usa a balança do banheiro para o peso da Ana».
+
 ## 1.278.4
 
 - **Guia do eSocial**: quantos dias por semana a lei deixa para uma diarista vem da tabela da guia, na tela, no manual e na resposta da IA.

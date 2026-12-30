@@ -130,14 +130,14 @@ class House(ComServidor):
         for path in (S.PENDING_FILE, S.LEARNED_FILE):
             if os.path.exists(path):
                 os.remove(path)
-        self.ajustar(email=False, ia=False, compras=True, compras_fora=[], openfinance=False)
+        self.ajustar(email=False, ia=False, compras=True, compras_sensores={ANA: "", BETO: ""}, openfinance=False)
         with S.TRAVA:
             d = S.ler()
             d["lancamentos"] = []
             d["bancos"] = [{"id": "b-lua", "nome": "Banco Lua", "contas": [{"id": "c-beto", "pessoa": "Beto", "cartao": True}, {"id": "c-ana", "pessoa": "Ana", "cartao": True}]}]
             S.salvar(d, versao=False)
-        phones = [{"ent": ANA, "nome": "Celular da Ana", "pessoa": "Ana Maria"}, {"ent": BETO, "nome": "Celular do Beto", "pessoa": ""}]
-        mock.patch.object(S, "compras_celulares", lambda forcar=False: phones).start()
+        phones = [{"ent": ANA, "nome": "Celular da Ana", "agora": "", "pessoa": "Ana Maria", "sugestao": True}, {"ent": BETO, "nome": "Celular do Beto", "agora": "", "pessoa": "", "sugestao": True}]
+        mock.patch.object(S, "notice_sensors_of_house", lambda force=False: phones).start()
         self.logged = []
         mock.patch.object(S, "log", lambda *a: self.logged.append(" ".join(map(str, a)))).start()
         self.addCleanup(mock.patch.stopall)

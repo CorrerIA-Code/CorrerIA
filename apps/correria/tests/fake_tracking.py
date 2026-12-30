@@ -36,6 +36,8 @@ class FakeTracking(ServidorFalso):
     def __init__(self):
         super().__init__()
         self.packages, self.asked, self.left, self.limit, self.quota_header, self.down = {}, [], 1000, 1000, True, None
+        self.couriers = [{"id": "correios", "name": "Correios", "required_headers": []}, {"id": "jtexpress", "name": "J&T Express", "required_headers": ["X-Tracking-Document"]},
+                         {"id": "nova", "name": "Transportadora Nova", "required_headers": []}, {"id": "<b>", "name": "x"}]
         self.rotas = self
 
     def headers_now(self):
@@ -52,8 +54,7 @@ class FakeTracking(ServidorFalso):
         if handler.headers.get("X-API-Key") != KEY:
             return error(401, "invalid_api_key")
         if path == "/v1/couriers":
-            return 200, {"data": [{"id": "correios", "name": "Correios", "required_headers": []}, {"id": "jtexpress", "name": "J&T Express", "required_headers": ["X-Tracking-Document"]},
-                                  {"id": "nova", "name": "Transportadora Nova", "required_headers": []}, {"id": "<b>", "name": "x"}]}, self.headers_now()
+            return 200, {"data": self.couriers}, self.headers_now()
         code, document = path.rsplit("/", 1)[-1], handler.headers.get("X-Tracking-Document")
         self.asked.append((path.removeprefix("/v1/track/"), document))
         if self.left <= 0:
