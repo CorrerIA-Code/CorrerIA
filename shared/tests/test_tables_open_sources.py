@@ -4,6 +4,7 @@ import os
 import re
 import sys
 import unittest
+from pathlib import Path
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -60,7 +61,7 @@ class OpenSources(unittest.TestCase):
         self.assertEqual(changed["Livros"][1], "https://fipe.exemplo.com/isbn/v2/978")
 
     def test_the_addresses_are_allowed_and_exist(self):
-        table, versions = (json.loads(open(os.path.join(ROOT, "shared", "tables", f"{name}.json"), encoding="utf-8").read())["data"] for name in ("service-addresses", "api-versions"))
+        table, versions = (json.loads(Path(ROOT, "shared", "tables", f"{name}.json").read_text(encoding="utf-8"))["data"] for name in ("service-addresses", "api-versions"))
         for name, _, place, rest, _ in O.OPEN:
             address = O.full_address(place, rest, table, versions)
             self.assertTrue(fetch.allowed(address) and "{" not in address, name)

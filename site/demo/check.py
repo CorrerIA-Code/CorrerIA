@@ -53,7 +53,7 @@ def full_screen(browser, base, photos):
     page.goto(base + "#/correria")
     app = page.frame_locator("iframe")
     app.locator("[data-a=cheia]:visible").first.click(timeout=9000)
-    app.frame_locator("#painel").locator("[title=Spotify]").click(timeout=9000)
+    app.frame_locator("#wall-panel").locator("[title=Spotify]").click(timeout=9000)
     app.locator("spotify-card", has_text="Café na Janela").wait_for(timeout=5000)
     app.locator("spotify-card [aria-label='Próxima']").click()
     app.locator("spotify-card .spotify-name", has_text="Domingo de Chuva").wait_for(timeout=5000)

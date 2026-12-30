@@ -59,7 +59,7 @@ class TheSameRule(UnitBase):
         news._dismiss(v, dismissed, "pc:jogo")
         self.assertEqual(v["news"], {"novidades": [], "apagadas": 3, "resto": 5})
         self.assertEqual(dismissed["pc:jogo"][0], "antiga")
-        self.assertTrue(set(news.news_keys({"titulo": "Versão 3", "url": "https://loja.example/3"})) <= set(dismissed["pc:jogo"]))
+        self.assertLessEqual(set(news.news_keys({"titulo": "Versão 3", "url": "https://loja.example/3"})), set(dismissed["pc:jogo"]))
         self.assertNotIn(7, dismissed["pc:jogo"])
 
     def test_stop_forgets_and_marks(self):

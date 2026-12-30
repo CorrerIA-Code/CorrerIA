@@ -4,7 +4,7 @@ import importlib
 import re
 import tempfile
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 importlib.import_module("tests.test_server")  # abre o servidor de teste, com o app no caminho
 

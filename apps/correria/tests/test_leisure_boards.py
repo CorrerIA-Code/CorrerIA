@@ -1,5 +1,4 @@
 """Os quadros do lazer: os jogos grátis e em promoção, o próximo jogo do time e os assuntos acompanhados. Jogos, times e lojas inventados."""
-import json
 import unittest
 import unittest.mock as mock
 from datetime import date

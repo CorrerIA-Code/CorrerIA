@@ -22,7 +22,6 @@ ROBOT, TABLES = os.path.join(ROOT, "tools", "tables", "robot"), os.path.join(ROO
 sys.path.insert(0, ROBOT)
 import airports  # noqa: E402
 import fetch  # noqa: E402
-import holidays  # noqa: E402
 import issues  # noqa: E402
 import open_sources  # noqa: E402
 import popular_pharmacy as pharmacy  # noqa: E402

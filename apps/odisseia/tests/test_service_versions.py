@@ -1,9 +1,10 @@
 """A versão da API de cada serviço de fora vem da tabela api-versions: o TMDB, o IGDB, o que sai do streaming, os preços e as lojas de jogos pedem com a de agora, sem reiniciar."""
 import contextlib
+import importlib
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
-from tests import support  # noqa: F401  (põe o app no caminho)
+importlib.import_module("tests.support")  # o caminho do app
 
 from integrations import game_prices, game_stores, igdb, tmdb
 from services import leaving_soon

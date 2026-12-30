@@ -2,7 +2,7 @@
 Depois de um comando, ela não vale mais. Um Home Assistant de mentira, com uma lâmpada que liga."""
 import copy
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from integrations import house_states
 from tests.base import FakeServer, import_server
