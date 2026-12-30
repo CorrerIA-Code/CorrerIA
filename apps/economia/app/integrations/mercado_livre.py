@@ -19,9 +19,10 @@ import settings
 ML_API = os.environ.get("OFERTAS_ML_API", "https://api.mercadolibre.com")
 ML_AUTH = os.environ.get("OFERTAS_ML_AUTH", "https://auth.mercadolivre.com.br/authorization")
 CATEGORIAS_ML = os.path.join(settings.DATA, "categorias_ml.json")
-ML_POR_HORA = 400  # consultas novas por hora, no máximo (o resto fica para a próxima busca)
+ML_POR_HORA = 400  # consultas novas por hora, para uma busca não demorar demais (o resto fica para a próxima). Não é o limite dele, que não é publicado: quando é demais, ele responde 429
+PAUSE, LONGEST_PAUSE = 600, 6 * 3600  # sem o Retry-After, 10 minutos, e o dobro a cada recusa seguida
 _ml_trava = threading.Lock()
-_ml = {"cache": None, "mudou": False, "horas": [], "pausa": 0.0, "erro": None}
+_ml = {"cache": None, "mudou": False, "horas": [], "pausa": 0.0, "recusas": 0, "erro": None}
 
 
 def ml_conf():
@@ -41,6 +42,19 @@ def ml_autorizar_url(c=None):
     return ML_AUTH + "?" + urllib.parse.urlencode({"response_type": "code", "client_id": c["app_id"], "redirect_uri": c["url_retorno"]})
 
 
+def _wait_after_429(headers):
+    """Os segundos até perguntar de novo: os que o Mercado Livre disse ou, sem eles, cada vez mais."""
+    said = str(headers.get("Retry-After") or "")
+    wait = int(said) if said.isdigit() and int(said) else PAUSE * 2 ** min(_ml["recusas"], 6)
+    _ml["recusas"] += 1
+    return min(wait, LONGEST_PAUSE)
+
+
+def _wait_text(seconds):
+    minutes = max(1, round(seconds / 60))
+    return f"{minutes} {'minuto' if minutes == 1 else 'minutos'}" if minutes < 60 else f"{round(minutes / 60)} {'hora' if round(minutes / 60) == 1 else 'horas'}"
+
+
 def ml_pede(caminho, dados=None, token=None):
     """Chamada à API do Mercado Livre: POST de formulário (dados) ou GET; devolve o JSON ou levanta ErroBusca."""
     h = {"Accept": "application/json", "User-Agent": "EconomIA (Home Assistant)"}
@@ -52,7 +66,9 @@ def ml_pede(caminho, dados=None, token=None):
     req = urllib.request.Request(ML_API + caminho, data=corpo, headers=h, method="POST" if corpo is not None else "GET")
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
-            return json.loads(web._le(r, 2_000_000).decode("utf-8") or "null")
+            answer = json.loads(web._le(r, 2_000_000).decode("utf-8") or "null")
+        _ml["recusas"] = 0
+        return answer
     except urllib.error.HTTPError as e:
         try:
             j = json.loads(web._le(e, 20000).decode("utf-8") or "{}")
@@ -61,8 +77,9 @@ def ml_pede(caminho, dados=None, token=None):
         motivo = str((j or {}).get("error") or "")
         msg = str((j or {}).get("message") or (j or {}).get("error_description") or motivo or "")[:160]
         if e.code == 429:
-            _ml["pausa"] = time.time() + 600
-            raise settings.ErroBusca("O Mercado Livre pediu para esperar (consultas demais). Tento de novo em 10 minutos.") from e
+            wait = _wait_after_429(e.headers)
+            _ml["pausa"] = time.time() + wait
+            raise settings.ErroBusca(f"O Mercado Livre pediu para esperar (consultas demais). Tento de novo em {_wait_text(wait)}.") from e
         if motivo == "invalid_grant":
             raise settings.ErroBusca("O Mercado Livre não aceitou a autorização, que pode ter vencido. Autorize de novo em Mais › Configurações › Integrações › Mais fontes de preço.") from e
         if motivo == "invalid_client":

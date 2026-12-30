@@ -15,7 +15,7 @@ from services import charts_gerencia as graficos
 from integrations import shared_data
 from services import rate_opportunities
 from ai import conversation, usage, whatsapp
-from data import backup, store
+from data import backup, store, tables
 from helpers import pdf_passwords
 from integrations import apps, bill_emails, energy, fund_quotas, open_finance, quotes, unread_purchases
 from services import benefits, card_limit, investment_offers, promotions, savings_tips
@@ -118,7 +118,7 @@ def usar_ferramenta(corpo):
         if not pergunta:
             raise definitions.ErroFerramenta("pergunta: o que a pessoa quer saber fazer no GerencIA.")
         apps.CORRERIA_USO["ultimo"] = {"app": cliente, "em": settings.agora_iso(), "nome": nome}
-        return {"texto": chat.MANUAL.resposta(pergunta, apps.o_que_esta_ligado(store.ler()))}
+        return {"texto": chat.MANUAL.resposta(pergunta, apps.o_que_esta_ligado(store.ler()), tables.numbers_for_ai)}
     if nome == "oportunidades":
         d = store.ler()
         if not investment_offers.oport_on(d):

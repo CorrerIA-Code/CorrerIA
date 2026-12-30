@@ -7,7 +7,7 @@ import { IC_PICK } from "../components/icons.js";
 import { pintaLado } from "../components/nav.js";
 import { $, arr } from "../core/boot.js";
 import { salvar } from "../core/save.js";
-import { COMB_TIPOS, MODO, estado } from "../core/state.js";
+import { COMB_TIPOS, ETHANOL_LIMIT, ETHANOL_RANGE, MODO, estado, ethanolLimit } from "../core/state.js";
 import { daCasa, noSite } from "../shared/house.js";
 import { desenhar, html, juntar, nothing, pedacos, travar } from "../shared/lit.js";
 import { PALETA } from "../shared/palette.js";
@@ -87,7 +87,15 @@ $('opLojasSec').addEventListener('click', function(e){
 export function pintaOpComb(){
   picks('opComb', COMB_TIPOS.map(function(t){ return {id:t[0], nome:t[1], ic:IC_PICK.comb}; }), combSel());
   pintaPrazo('opCombCada');
+  $('opEthanol').placeholder = ETHANOL_LIMIT; $('opEthanol').value = estado.etanol_ate || '';
 }
+$('opEthanol').addEventListener('input', function(){ var v = this.value.replace(/\D/g, ''); if (v !== this.value) this.value = v; });
+$('opEthanol').addEventListener('change', function(){
+  var n = ethanolLimit(this.value);
+  if (this.value && !n){ toast('Ponha um número de ' + ETHANOL_RANGE[0] + ' a ' + ETHANOL_RANGE[1] + '.'); pintaOpComb(); return; }
+  estado.etanol_ate = n;
+  salvar('O etanol compensa até ' + (n || ETHANOL_LIMIT) + '% da gasolina'); pintaOpComb();
+});
 $('opComb').addEventListener('click', function(e){
   var b = e.target.closest('.pick'); if (!b) return;
   var sel = combSel(), k = b.dataset.v, i = sel.indexOf(k);

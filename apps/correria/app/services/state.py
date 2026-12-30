@@ -11,7 +11,7 @@ from ai import answer, mcp_server, providers, screen_chat
 import context
 from data import store, tables
 from integrations import alexa_devices, home_assistant, sensors
-from services import coding, config, from_phone, government_emails, house_search, messages, notices, outside_keys, page_watch, parcel_tracking, public_door, round_steps, telegram_inbox
+from services import coding, config, from_phone, government_emails, home_alerts, house_search, messages, notices, outside_keys, page_watch, parcel_tracking, public_door, round_steps, telegram_inbox
 import settings
 from board import catalog
 from board import nasa
@@ -156,6 +156,7 @@ def estado(chave=None):
         "sem_banco": bool(store.BANCO.falhou),
         "backup_auto": c["backup_auto"],
         "avisos": {"parado": c["avisa_parado"], "modelo": c["modelo_aviso"], "para": c["modelo_para"], "urgente": c["urgente_aviso"],
+                   **({"urgente_sem_ler": stale} if (stale := home_alerts.urgent_stale_since()) else {}),
                    "saiu": {"on": c["saiu_aviso"], "conta": c["saiu_conta"], "para": c["saiu_para"], "fora": c["saiu_fora"]},
                    "chegada": {"on": c["chegada_on"]},
                    "desp": {"on": c["desp_on"], "hora": c["desp_hora"], "folga": c["desp_folga"], "para": c["desp_para"]}},

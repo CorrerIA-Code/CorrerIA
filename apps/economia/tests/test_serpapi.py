@@ -5,6 +5,7 @@ import json
 import os
 import re
 import threading
+import time
 import unittest
 
 from support import APP, Cenario, categoria
@@ -283,6 +284,14 @@ class SerpApiTestes(Cenario):
 CAFE = "Café Pilão 500 g"
 
 
+CODES = {"novo": "ITEM_CONDITION:2230284", "usado": "ITEM_CONDITION:2230581"}
+
+
+def know_the_codes(S):
+    """Os códigos de novo e de usado já perguntados neste mês (shared/tests/test_mercado_livre_condition.py prova a pergunta)."""
+    S.gravar_json(S.ML_CONDITIONS.path, {**CODES, "em": time.time()})
+
+
 def anuncio(titulo, preco, link="", **mais):
     """Um anúncio do Mercado Livre como o SerpApi manda (o organic_results do engine=mercado_libre)."""
     return dict({"position": 1, "title": titulo, "link": link or "https://www.mercadolivre.com.br/cafe-pilao/p/MLB19000001#polycard_client=search-nordic&position=1",
@@ -295,6 +304,7 @@ class MercadoLivrePeloSerpApi(Cenario):
     def setUp(self):
         super().setUp()
         self.S.grava_segredos({"serpapi": {"key": "chave-serpapi", "amazon": False, "shopping": False, "ml": True}})
+        know_the_codes(self.S)
         self.pedidos = []
         self.anuncios = []
 
@@ -378,6 +388,19 @@ class MercadoLivrePeloSerpApi(Cenario):
         self.assertEqual((rel["mercadolivre"], rel["google_shopping"], ja["online"]), (1, 1, ["Mercado Livre"]))
         self.assertEqual(S.juntar_categorias([p for _, p in res])[CAFE]["precos"]["onli-mercado-livre"]["preco"], 20.9)
 
+    def test_without_the_codes_nothing_is_mixed(self):
+        S = self.S
+        os.remove(S.ML_CONDITIONS.path)
+        self.anuncios = [anuncio("Café Pilão Tradicional 500g", 19.9)]
+        self.assertEqual(S.busca_serpapi_ml(self.cfg()), [], "a resposta não diz o que é novo")
+        self.assertEqual([p.get("filters") for p in self.pedidos], [None], "só a pergunta, e nenhuma busca misturada")
+        self.assertIn(S.ML_NOT_SEPARATED, "\n".join(self.log))
+        self.lojas.rotas["/serpapi"] = lambda p: self.pedidos.append(p.query) or {"organic_results": self.anuncios, "filters": [{"id": "ITEM_CONDITION", "name": "Condição", "options": [
+            {"name": "Novo", "value": "ITEM_CONDITION:777"}, {"name": "Usado", "value": "ITEM_CONDITION:888"}]}]}
+        os.remove(S.ML_CONDITIONS.path)
+        [(_, parcial)] = S.busca_serpapi_ml(self.cfg())
+        self.assertEqual((parcial[CAFE]["precos"]["onli-mercado-livre"]["preco"], self.pedidos[-1]["filters"]), (19.9, ["ITEM_CONDITION:777"]), "o código é o da resposta")
+
     def test_um_erro_nao_para_a_busca_das_outras(self):
         S = self.S
         S.busca_serpapi_ml = lambda cfg, itens=None: 1 / 0
@@ -392,6 +415,7 @@ class NasLojas(Cenario):
     def setUp(self):
         super().setUp()
         self.S.grava_segredos({"serpapi": {"key": "k"}})
+        know_the_codes(self.S)
         self.pedidos, self.resposta = [], {"organic_results": [anuncio("Café Pilão Tradicional 500g", 0), anuncio("Filtro de Papel 30 unidades", 5.5), anuncio("Café Pilão Tradicional 500g", 19.9)]}
 
         def serp(p):

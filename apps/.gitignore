@@ -296,6 +296,7 @@
 /economia/app/shared/late_call.py
 /economia/app/shared/live_tables.py
 /economia/app/shared/manual.py
+/economia/app/shared/mercado_livre_condition.py
 /economia/app/shared/model_lifecycle.py
 /economia/app/shared/moved_app.py
 /economia/app/shared/open_facts.py
@@ -522,6 +523,7 @@
 /inventaria/app/shared/late_call.py
 /inventaria/app/shared/live_tables.py
 /inventaria/app/shared/manual.py
+/inventaria/app/shared/mercado_livre_condition.py
 /inventaria/app/shared/moved_app.py
 /inventaria/app/shared/nfce.py
 /inventaria/app/shared/open_facts.py

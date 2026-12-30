@@ -71,6 +71,27 @@ class TestWhatCounts(unittest.TestCase):
                 tables.OTHERS.valid[N.TABLE](bad)
 
 
+class TestClaudeHosts(unittest.TestCase):
+    def check(self, hosts):
+        tables.OTHERS.valid[N.TABLE]({**tables.OTHERS.data(N.TABLE), N.CLAUDE_HOSTS: hosts})
+
+    def test_only_a_site_of_the_company(self):
+        for good in (["claude.ai"], ["claude.ai", "claude.com", "conectores.claude.com", "claude.app"], ["login.anthropic.com"]):
+            self.check(good)
+        for bad in ([], "claude.ai", {"claude.ai": 1}, [None], [""], ["com"], ["claude"], ["*.claude.ai"], ["*"], [".claude.ai"], ["claude.ai."], ["https://claude.ai"], ["claude.ai/volta"], ["claude.ai:443"], ["Claude.ai"],
+                    ["claude.ai", "exemplo.com"], ["claude.exemplo.com"], ["claude.ai.exemplo.com"], ["claude-login.com"], ["meuclaude.ai"], ["cl\u0430ude.ai"], ["claude.ai\n"], ["-x.claude.ai"], ["claude.ai"] * 11):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                self.check(bad)
+
+    def test_a_table_from_before_uses_the_ones_of_the_module(self):
+        old = {k: v for k, v in tables.OTHERS.data(N.TABLE).items() if k != N.CLAUDE_HOSTS}
+        tables.OTHERS.valid[N.TABLE](old)
+        with mock.patch.object(tables.OTHERS, "data", lambda name: old):
+            self.assertEqual(tables.claude_hosts(), ["claude.ai", "claude.com"])
+        with mock.patch.object(tables.OTHERS, "data", lambda name: {**old, N.CLAUDE_HOSTS: ["claude.app"]}):
+            self.assertEqual(tables.claude_hosts(), ["claude.app"], "o da tabela vale sem reiniciar")
+
+
 class TestCloudflare(unittest.TestCase):
     def setUp(self):
         self.path, self.logs, self.when, self.asked = os.path.join(pasta_temp(self), "redes.json"), [], 1_800_000_000.0, []

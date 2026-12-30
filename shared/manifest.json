@@ -704,6 +704,10 @@
     "correria",
     "economia"
    ],
+   "mercado_livre_condition.py": [
+    "inventaria",
+    "economia"
+   ],
    "google_limits.py": [
     "correria",
     "inventaria",

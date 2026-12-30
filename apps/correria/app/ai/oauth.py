@@ -18,6 +18,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime
 
+from data import tables
+
 ESCOPO = "casa"
 MAX_CLIENTES = 50
 MAX_PEDIDOS = 20         # esperando aprovação ao mesmo tempo
@@ -31,7 +33,6 @@ MAX_CONEXOES = 30
 CIMD_VALE = 24 * 3600    # o documento do cliente (CIMD): lido de novo depois de um dia
 CIMD_MAX = 5 * 1024      # o tamanho máximo do documento
 MAX_VOLTAS = 10          # endereços de retorno de um cliente
-VOLTA_DO_CLAUDE = {"claude.ai", "claude.com"}  # Https://claude.com/docs/connectors/building/authentication: hoje, só o claude.ai
 
 
 class ErroOAuth(Exception):
@@ -482,7 +483,8 @@ class Autorizacao:
             with self.trava:
                 d = self._ler()
         uris = (d["clientes"].get(con.get("cliente")) or {}).get("redirect_uris") or []
-        return bool(uris) and all(urllib.parse.urlparse(u).scheme == "https" and _host(u) in VOLTA_DO_CLAUDE for u in uris)
+        hosts = tables.claude_hosts()
+        return bool(uris) and all(urllib.parse.urlparse(u).scheme == "https" and _host(u) in hosts for u in uris)
 
     def conexoes(self):
         with self.trava:

@@ -125,6 +125,17 @@ class Previsor(Base):
         self.assertIsNone(S.ml_prever("outra coisa"), "pausado")
         self.assertGreater(S._ml["pausa"], time.time() + 500)
 
+    def test_the_wait_is_the_one_it_asks_for(self):
+        S = self.S
+        S._ml["recusas"] = 0
+        self.assertEqual([S._wait_after_429({}) for _ in range(8)], [600, 1200, 2400, 4800, 9600, 19200, 21600, 21600], "cada recusa seguida, o dobro, até 6 horas")
+        self.assertEqual(S._wait_after_429({"Retry-After": "90"}), 90)
+        self.assertEqual(S._wait_after_429({"Retry-After": "999999"}), 21600)
+        self.assertEqual([S._wait_text(x) for x in (20, 90, 600, 3600, 21600)], ["1 minuto", "2 minutos", "10 minutos", "1 hora", "6 horas"])
+        self.conecta()
+        self.assertIsNotNone(S.ml_prever("Leite"))
+        self.assertEqual(S._ml["recusas"], 0, "respondeu: a conta recomeça")
+
     def test_testar(self):
         S = self.S
         self.assertFalse(S.testar_ml()["ok"])

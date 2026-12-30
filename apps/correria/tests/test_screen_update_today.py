@@ -57,6 +57,11 @@ class Chave(CasaEmDia):
                 self.pg.click(sw)
                 self.pg.wait_for_selector("#urgente-para")
                 self.assertEqual(self.texto("#urgente-para"), "Chega para Ana.")
+                self.assertEqual(self.pg.locator("#urgente-sem-ler").count(), 0, "em dia, nada")
+                with mock.patch.object(S.ALERTAS_HA, "stale_since", lambda: "2026-12-20"):
+                    self.pg.evaluate("() => { const C = CORRERIA_TESTE; C.S.e.avisos.urgente_sem_ler = '2026-12-20'; C.render(); }")
+                    self.assertIn("Desde 20/12/2026 o CorrerIA não consegue ler a lista de falhas do Home Assistant.", self.texto("#urgente-sem-ler"))
+                self.pg.evaluate("() => { const C = CORRERIA_TESTE; delete C.S.e.avisos.urgente_sem_ler; C.render(); }")
                 self.assertTrue(S.ler_config()["urgente_aviso"])
                 self.pg.evaluate("document.querySelector('#avisos').scrollIntoView()")  # não o do Playwright: a tela pode se redesenhar no meio
                 self.cabe()

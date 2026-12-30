@@ -42,7 +42,7 @@ O **Resumo do mês** (um por mês) e os **Blocos do MemorIA** que você escolher
 
 **E-mails do governo** (desligada de início) traz os avisos que os órgãos mandam para o seu Gmail. Cada um vira uma mensagem na Conversa e um aviso no celular, com o resumo, o valor e o vencimento. Vale o que chegar depois de ligar. O CorrerIA só lê: no Gmail nada muda.
 
-Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A multa e a Carteira de Trabalho avisam pelos aplicativos **CNH do Brasil** e **Carteira de Trabalho Digital**, e não aparecem aqui.
+Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A multa e a Carteira de Trabalho avisam pelos aplicativos da CNH e da Carteira de Trabalho, e não aparecem aqui.
 
 - **De quem**: **Todo endereço .gov.br** já vem marcado. Em **Outro**, escreva um endereço ou só o que vem depois do @. São até 12.
 - **Conferir a cada**: **15 min**, **30 min**, **1 hora**, **6 horas**, **1 dia** ou **Outro** (de 1 a 168 horas). **Conferir agora** faz na hora.

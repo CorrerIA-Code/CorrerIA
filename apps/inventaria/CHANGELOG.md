@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.262.2
+
+- **Preço de mercado**: quais anúncios do Mercado Livre são usados, é ele que diz. Se um dia não disser, eles ficam de fora, e o texto do preço avisa.
+
 ## 1.262.1
 
 - **Telas**: os espaços entre campos e botões e o tamanho dos ícones ficaram iguais nos oito módulos.

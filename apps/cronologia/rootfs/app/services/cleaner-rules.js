@@ -80,6 +80,12 @@ export function guideRule(ym) {
   return rows.filter((r) => r.desde <= ym).pop() || rows[0];
 }
 
+/** Os números da guia que o manual manda olhar em Tabelas, para a IA que responde por ele. */
+export function guideNumbers(today = new Date()) {
+  const { dia, dia_util: when, mais_de_dias: days } = guideRule(ymdOf(today).slice(0, 7));
+  return `A guia do eSocial vence no dia ${dia} do mês seguinte (se não é dia útil, no dia útil de ${when}). Quem trabalha mais de ${days} dias por semana na mesma casa é empregado doméstico.`;
+}
+
 /** O vencimento da guia do mês (AAAA-MM), no mês seguinte: o dia da pessoa ou o da tabela; no fim de semana ou no feriado, o dia útil de antes ou de depois. */
 export function venceGuia(ym, dia = 0) {
   const [a, m] = ym.split("-").map(Number);

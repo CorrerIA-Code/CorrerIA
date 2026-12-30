@@ -469,7 +469,7 @@ O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só av
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/serpapi.webp" width="260" alt="A chave do SerpApi"></p>
 
-Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá buscas todo mês, e o cartão mostra quantas faltam. Cada item da lista gasta uma busca na Amazon, uma no Google Shopping e uma no Mercado Livre, nos que estiverem ligados. O preço fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos.
+Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá buscas todo mês, e o cartão mostra quantas faltam. Cada item da lista gasta uma busca na Amazon, uma no Google Shopping e uma no Mercado Livre, nos que estiverem ligados. O preço fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos: uma vez por mês, mais uma busca pergunta a ele como separar os novos dos usados. Se ele não disser, os preços dele ficam de fora, e o cartão avisa.
 
 ### Shopee
 
@@ -518,12 +518,13 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/fuel.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Combustível
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis.webp" width="260" alt="Os Combustíveis"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis.webp" width="260" alt="Os Combustíveis"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis-opcoes.webp" width="260" alt="As opções dos Combustíveis"></p>
 
 **Mais › Combustíveis** mostra a média e os postos mais baratos perto de casa, na distância da **Casa**. O **Mapa** abre o endereço no Google Maps. **Procurar** acha um posto ou um bairro.
 
 - Os preços vêm da pesquisa semanal da ANP, que visita uma amostra: nem todo posto aparece, e o preço pode ter mudado. O cartão diz de quando é, e avisa quando a ANP para de mandar preço novo.
 - O EconomIA busca quando você toca em **Ver preços dos postos** ou pergunta pelo CorrerIA. **Buscar o preço a cada**, em **Mais › Configurações › Opções › Combustíveis**, faz sozinho: Nunca (de início), 7, 15, 30 dias ou **Outro**, até 365. Ali você escolhe também quais combustíveis aparecem.
+- **Etanol vale até quantos % da gasolina**, no mesmo cartão, é o número do seu carro: divida os km com um litro de etanol pelos km com um de gasolina. Um carro que faz 7,4 km no etanol e 10 km na gasolina põe 74. Sem um número, vale 70%, que serve para a maioria dos carros. Esse número decide o «abasteça com etanol» dos **Gráficos**, do **Relatório**, do sensor da gasolina e da resposta da IA.
 - Um posto que o mapa não tem fica de fora. Sem o mapa, aparecem os da cidade toda, com o aviso.
 - **Postos de combustível**, em **Configurações › Casa › Onde** (ligados de início): desligados, o Combustíveis some.
 
@@ -538,7 +539,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 - **Gasto por mês e por loja**: as 3 lojas onde você mais gasta e as **Outras**, contra a média dos 3 meses antes.
 - **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que você compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
 - **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
-- **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. O etanol compensa até 70% da gasolina.
+- **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. Embaixo, qual dos dois abastecer no seu carro (o número fica em **Mais › Configurações › Opções › Combustíveis**).
 
 Sem histórico, o cartão diz o que falta. O EconomIA guarda o total das compras por 400 dias e o preço da ANP por 36 meses. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
 
@@ -798,7 +799,7 @@ Quando o Home Assistant reinicia, ele esquece os sensores: o EconomIA confere a 
 - `sensor.economia_melhor_loja`: a loja onde a lista toda sai mais barata, entre as que têm preço de mais itens, com a quantidade e o clube, com `total`, `itens` (com preço lá), `faltam`, `economia` (contra a média das lojas), `distancia_km`, `segunda` e `atualizado`; as online ficam de fora;
 - `binary_sensor.economia_oferta`: ligado quando uma oferta das lojas acompanhadas bate com um item da lista, com `itens`, `maior_desconto` e `ofertas` (o item, a oferta, a loja, o preço, o normal, o desconto e a validade);
 - `sensor.economia_hora_de_repor`: quantos itens da **Reposição** estão na hora e não estão na lista, com `itens` (o nome e `desde`) e `proximos_7_dias` (o nome e `quando` volta);
-- `sensor.economia_gasolina` (com os **Postos de combustível** ligados): o preço médio da gasolina do mês na sua cidade, em R$/L, com `etanol`, `abasteca_com` (`etanol` até 70% da gasolina; senão `gasolina`) e `variacao_mes` (em %); sem preço, fica desconhecido.
+- `sensor.economia_gasolina` (com os **Postos de combustível** ligados): o preço médio da gasolina do mês na sua cidade, em R$/L, com `etanol`, `abasteca_com` (`etanol` quando compensa no seu carro, pelo número de **Mais › Configurações › Opções › Combustíveis**; senão `gasolina`) e `variacao_mes` (em %); sem preço, fica desconhecido.
 
 Exemplos de automação:
 

@@ -63,6 +63,14 @@ class AFerramenta(unittest.TestCase):
                 S.usar_ferramenta({"nome": "como_usar", "argumentos": a})
             self.assertEqual(str(e.exception), "pergunta: o que a pessoa quer saber fazer no GerencIA.")
 
+    def test_numbers_of_the_tables(self):
+        """O manual manda olhar em Tabelas; a IA que responde por ele recebe o número de lá."""
+        ask = lambda q: S.usar_ferramenta({"nome": "como_usar", "argumentos": {"pergunta": q}, "cliente": "CorrerIA"})["texto"]  # noqa: E731
+        self.assertRegex(ask("qual o limite da educação no imposto de renda"), r"Os números de hoje, das tabelas que o manual cita: .*a educação abate até R\$\s?[\d.]+,\d\d por pessoa no ano")
+        self.assertRegex(ask("quanto a LCI paga de imposto de renda"), r"LCI, LCA, CRI e CRA: .*aplicado a partir de 01/01/2027")
+        self.assertNotIn("Os números de hoje", ask("dividir um gasto"))
+        self.assertRegex(S.tables.numbers_for_ai(), r"Reembolso do plano de saúde: \d+ dias\. IOF da compra no exterior: [\d,]+%\.")
+
     def test_o_que_esta_ligado(self):
         """Cada chave com o nome da tela: a que tem o ajuste desligado, desligada; a que não tem o ajuste, como começa (ligada)."""
         d = S.ler()

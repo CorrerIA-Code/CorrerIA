@@ -307,7 +307,7 @@ Num investimento aberto:
 | Tipo | Quanto paga |
 |---|---|
 | CDB, Tesouro, Caixinha, Fundo e Outro | uma parte do que rendeu, menor a cada faixa de tempo |
-| LCI/LCA, com CRI e CRA | nada, se aplicada até 31/12/2026; uma parte pequena do que rendeu, depois disso |
+| LCI/LCA, com CRI e CRA | depende do dia da aplicação: nada nas antigas, uma parte pequena do que rendeu nas novas |
 | Ações, com ETF e BDR | uma parte do ganho na venda |
 | Fundo imobiliário | uma parte do ganho na venda, maior que a das ações |
 | Ouro | uma parte do ganho |
@@ -316,7 +316,7 @@ Num investimento aberto:
 
 **Quanto é**: abra o investimento e, nele, **Imposto de renda**. A linha embaixo do campo diz a alíquota de hoje daquele tipo.
 
-- **LCI e LCA**: abra o investimento e confira o **Aplicado em**. A data da aplicação decide o imposto, e quem aplicou até 31/12/2026 fica isento até o fim. Aplicou mais em 2027? Cadastre como outro investimento.
+- **LCI e LCA**: abra o investimento e confira o **Aplicado em**. A data da aplicação decide o imposto, e quem aplicou antes de a lei mudar fica isento até o fim. A linha embaixo do **Imposto de renda** diz quanto a sua paga. Aplicou mais depois da mudança? Cadastre como outro investimento.
 - **Fundo imobiliário**: antes, ele ficava no tipo **Ações/FII**. O que você já cadastrou continua em **Ações** até você trocar. Abra o investimento e, embaixo do código que termina em 11, toque em **Mudar o tipo**.
 - **Outra alíquota**: abra **Imposto de renda** no investimento e escreva a sua. Sem um número, vale a da tabela.
 

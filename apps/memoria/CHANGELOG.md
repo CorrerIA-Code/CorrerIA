@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.154.5
+
+- **Como faço para…?**: a parte comum aos módulos foi atualizada. Nada muda na tela.
+
 ## 1.154.4
 
 - **Telas**: os espaços entre campos e botões e o tamanho dos ícones ficaram iguais nos oito módulos.

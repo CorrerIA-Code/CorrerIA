@@ -1,6 +1,6 @@
 // O dia da diarista. Na véspera e no dia do compromisso dela, o Agora mostra por onde a limpeza começa (os cômodos com rotina ou manutenção
 // atrasada) e os produtos que faltam (o EconomIA 1.160.0 diz), com a mensagem pronta para o WhatsApp: quem manda é a pessoa. No dia, o valor entra
-// em Contas a pagar no GerencIA. Para quem vem 3 dias ou mais por semana, a guia do eSocial.
+// em Contas a pagar no GerencIA. Para quem vem mais dias por semana do que a lei deixa, a guia do eSocial.
 import { hashDe, quandoE } from "./calendar-notices.js";
 import { Compras, VALE } from "../integrations/shopping-list.js";
 import { awayOn, foldText, occurrenceKey, parseKind, ymdOf } from "./kinds.js";
@@ -106,7 +106,8 @@ export class Diarista {
     if (!o) return null;
     const v = this.visita(o, agora);
     const guia = this.guia(o, agora);
-    return { tem: !!(this.limpeza && this.limpeza.info()), diaDaTabela: guideRule(ymdOf(new Date(agora)).slice(0, 7)).dia, ...(v ? { visita: this.pronta(o, v, ix, agora) } : {}), ...(guia ? { guia } : {}) };
+    const rule = guideRule(guia ? guia.mes : ymdOf(new Date(agora)).slice(0, 7));
+    return { tem: !!(this.limpeza && this.limpeza.info()), diaDaTabela: rule.dia, diasSemGuia: rule.mais_de_dias, ...(v ? { visita: this.pronta(o, v, ix, agora) } : {}), ...(guia ? { guia } : {}) };
   }
 
   /** O cartão: o que falta, por onde começar e a mensagem. */

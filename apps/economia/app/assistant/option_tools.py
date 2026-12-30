@@ -8,7 +8,7 @@ from assistant import common
 from data import export
 from helpers import money, text_economia as text
 from integrations import postal_code
-from services import fuel, generics, offers, options, restock
+from services import ethanol, fuel, generics, offers, options, restock
 from stores import benefits, names, region, routine
 from assistant import schema
 
@@ -36,6 +36,7 @@ def _ferr_opcoes(a, cfg, of):
         "descontos": {(info.get(r) or {}).get("nome") or str(r).removeprefix("nome:"): d for r, d in (cfg.get("descontos") or {}).items() if money.desconto_pct(cfg, r)} if isinstance(cfg.get("descontos"), dict) else {},
         "combustiveis": [anp.nome_produto(k) for k in fuel.combustiveis_cfg(cfg)],
         "postos": fuel.postos_on(cfg), "distancia_postos_km": fuel.comb_raio(cfg), "buscar_preco_a_cada_dias": fuel.comb_cada(cfg),
+        "etanol_compensa_ate_pct": ethanol.ethanol_limit(cfg),
         "encontrar_lojas_a_cada_dias": routine.lojas_cada(cfg), "avisar_lojas_novas": cfg.get("lojas_aviso") is True,
         "beneficios_a_cada_dias": benefits.ben_cada(cfg), "avisar_beneficios_novos": cfg.get("ben_aviso") is True,
         "usar_ia": cfg.get("usar_ia") is not False,
@@ -126,6 +127,12 @@ def _ferr_mudar_opcoes(a, cfg, of):
             raise schema.ErroFerramenta("combustiveis: pelo menos um de gasolina, gasolina aditivada, etanol, diesel, diesel s10 e gnv.")
         cfg["combustiveis"] = [k for k, _ in anp.PRODUTOS if k in ks]
         mud.append("combustíveis: " + ", ".join(anp.nome_produto(k) for k in cfg["combustiveis"]))
+    if a.get("etanol_compensa_ate_pct") is not None:
+        v = a["etanol_compensa_ate_pct"]
+        if type(v) is not int or not ethanol.ETHANOL_RANGE[0] <= v <= ethanol.ETHANOL_RANGE[1]:
+            raise schema.ErroFerramenta("etanol_compensa_ate_pct: de %d a %d, em %% do preço da gasolina." % ethanol.ETHANOL_RANGE)
+        cfg["etanol_ate"] = v
+        mud.append(f"o etanol compensa até {v}% da gasolina")
     if a.get("postos") is not None:  # Os Postos de combustível do Onde
         if not isinstance(a["postos"], bool):
             raise schema.ErroFerramenta("postos: true ou false.")

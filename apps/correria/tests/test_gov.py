@@ -272,7 +272,7 @@ class AIa(unittest.TestCase):
         self.assertEqual(gov_rules._datas("10/11 e 15/08", HOJE), {date(2026, 11, 10), date(2027, 8, 15)})
 
     def test_onde_conferir(self):
-        cnh, orgao = "Confira no aplicativo CNH do Brasil.", "Confira no site ou no aplicativo do órgão."
+        cnh, orgao = "Confira no aplicativo da CNH.", "Confira no site ou no aplicativo do órgão."
         for a, certo in (("Notificação de infração de trânsito", cnh), ("Multa de trânsito", cnh), ("Pedágio eletrônico", cnh), ("Free flow: passagem em aberto", cnh), ("Sua CNH vence", cnh),
                          ("Multa por atraso na declaração", orgao), ("Consulta marcada", orgao)):
             self.assertEqual(gov_rules.onde_conferir(a), certo, a)

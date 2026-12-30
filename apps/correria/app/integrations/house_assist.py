@@ -207,7 +207,7 @@ def agora(casa):
 
 
 class Casa:
-    def __init__(self, get, post, log, texto=None, recado=None, preco_kwh=None, expostos=None, backup=None, urgente=None, sem_aparelhos=None, ar=None):
+    def __init__(self, get, post, log, texto=None, recado=None, preco_kwh=None, expostos=None, backup=None, urgente=None, urgent_stale=None, sem_aparelhos=None, ar=None):
         self.get, self.post, self.log = get, post, log  # get(caminho) e post(caminho, corpo): a API do Home Assistant
         # Expostos -> os ids expostos ao Assist (o que a IA pode ler), ou None: sem filtro (fora do Home Assistant)
         self.expostos = expostos
@@ -219,6 +219,7 @@ class Casa:
         self.sem_aparelhos = sem_aparelhos or (lambda: False)  # O site sem o Home Assistant: ficam o tempo e os recados
         self.ar = ar or (lambda: None)  # Ar -> a leitura da qualidade do ar (air_quality.py), ou None: desligada
         self.urgente = urgente  # Urgente -> a correção grave que falta no Home Assistant (ha_alerts.py), ou None
+        self.urgent_stale = urgent_stale or (lambda: "")  # o dia em que as listas das falhas pararam de abrir, ou vazio
 
     def _preco(self):
         try:
@@ -358,6 +359,9 @@ class Casa:
                         and (ok is None or s.get("entity_id") in ok)), key=dobrar)
         u = self.urgente() if self.urgente else None
         linhas = [f"Atualize o Home Assistant hoje. {ha_alerts.frase(u)}"] if u else []
+        stale = self.urgent_stale()
+        if stale:
+            linhas.append(f"Desde {stale[8:]}/{stale[5:7]} o CorrerIA não consegue ler a lista de falhas graves do Home Assistant: pode haver uma correção que ele não viu.")
         linhas += [f"{len(ups)} {'atualização pendente' if len(ups) == 1 else 'atualizações pendentes'}" + (":" if ups else ".")]
         for s in ups[:12]:
             a = s.get("attributes") or {}

@@ -22,6 +22,8 @@ def anuncio(titulo, preco, link=LINK + "#polycard_client=busca&position=2", **ma
 def serp(p):
     eng, q = p.query["engine"][0], (p.query.get("q") or p.query.get("k") or [""])[0]
     PEDIDOS.append((eng, q, (p.query.get("filters") or [""])[0]))
+    if eng == "mercado_libre" and "filters" not in p.query:
+        return {"organic_results": [], "filters": [{"id": "ITEM_CONDITION", "options": [{"name": "Novo", "value": "ITEM_CONDITION:2230284"}, {"name": "Usado", "value": "ITEM_CONDITION:2230581"}]}]}
     if eng != "mercado_libre" or "café" not in q.lower():
         return {"organic_results": []}
     return {"organic_results": [anuncio("Café Solar Torrado e Moído 500 g", 9.9, "https://click1.mercadolivre.com.br/mclics/clicks/external/MLB/count?a=propaganda"),
@@ -45,7 +47,7 @@ async def uma_largura(app, p, largura, escuro):
     await espera(pg, "() => document.querySelectorAll('#wish li.item').length === 2")
     await pg.click("#buscarTop" if largura >= 1000 else "#buscar")
     await espera(pg, "() => /21,90/.test(document.querySelector('#wish').textContent)", 60000)
-    check({x[0] for x in PEDIDOS} == {"google_shopping", "amazon", "mercado_libre"} and {x[2] for x in PEDIDOS if x[0] == "mercado_libre"} == {"ITEM_CONDITION:2230284"},
+    check({x[0] for x in PEDIDOS} == {"google_shopping", "amazon", "mercado_libre"} and {x[2] for x in PEDIDOS if x[0] == "mercado_libre" and x[1] != "celular"} == {"ITEM_CONDITION:2230284"},
           f"{largura} px: os três do SerpApi, e no Mercado Livre só produto novo ({sorted({(x[0], x[2]) for x in PEDIDOS})})")
     t = " ".join((await pg.locator("#wish li.item", has_text="Solar").first.inner_text()).split())
     check("Mercado Livre" in t and "R$ 21,90" in t and "9,90" not in t.replace("19,90", "") and "5,50" not in t, f"{largura} px: o preço do anúncio certo, sem a propaganda nem o outro produto ({t[:220]})")

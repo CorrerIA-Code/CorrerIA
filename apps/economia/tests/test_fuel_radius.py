@@ -203,6 +203,20 @@ class Servidor(Base):
         S.combustivel_estado(buscar=True, esperar=True)
         self.assertGreater(len(self.f.pedidos), n)
 
+    def test_ethanol_limit_of_the_car(self):
+        S = self.S
+        self.assertEqual([S.ethanol.ethanol_limit(x) for x in ({}, {"etanol_ate": 74}, {"etanol_ate": 49}, {"etanol_ate": 101}, {"etanol_ate": True}, {"etanol_ate": "74"}, None)],
+                         [70, 74, 70, 70, 70, 70, 70])
+        cfg = S.ler_config()
+        self.assertIn('"etanol_compensa_ate_pct": 70', S._ferr_opcoes({}, cfg, {}))
+        texto, _ = S._ferr_mudar_opcoes({"etanol_compensa_ate_pct": 74}, cfg, {})
+        self.assertIn("o etanol compensa até 74% da gasolina", texto)
+        self.assertEqual(cfg["etanol_ate"], 74)
+        self.assertIn('"etanol_compensa_ate_pct": 74', S._ferr_opcoes({}, cfg, {}))
+        for bad in (49, 101, True, "74", 70.5):
+            with self.assertRaises(S.ErroFerramenta):
+                S._ferr_mudar_opcoes({"etanol_compensa_ate_pct": bad}, dict(cfg), {})
+
     def test_opcoes_e_a_ferramenta(self):
         S = self.S
         cfg = S.ler_config()

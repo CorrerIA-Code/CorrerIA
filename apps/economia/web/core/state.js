@@ -94,6 +94,9 @@ export function indexa(){
 export function n0(v, d){ v = Number(v); return isFinite(v) && v >= 0 ? Math.min(Math.round(v), 20) : d; }
 // Os setores de cada item (Minha lista: onde comprar)
 export var SETORES = {mercados:'Mercado', farmacias:'Farmácia', petshops:'Pet shop'};
+// até quantos % da gasolina o etanol compensa no carro da casa; vazio, o ETHANOL_LIMIT do servidor
+export var ETHANOL_LIMIT = 70, ETHANOL_RANGE = [50, 100];
+export function ethanolLimit(v){ var n = Number(v); return Number.isInteger(n) && n >= ETHANOL_RANGE[0] && n <= ETHANOL_RANGE[1] ? n : null; }
 export var COMB_TIPOS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasolina aditivada'], ['etanol', 'Etanol'], ['diesel', 'Diesel'], ['diesel s10', 'Diesel S10'], ['gnv', 'GNV']];
 export function normaliza(c){
   c = c && typeof c === 'object' ? structuredClone(c) : {};
@@ -141,6 +144,7 @@ export function normaliza(c){
     // Os Postos de combustível ligam no Onde (de início, ligados), com a distância dele; o preço buscado sozinho a cada comb_cada dias
     postos: c.postos !== false,
     comb_cada: diasCada(c.comb_cada),
+    etanol_ate: ethanolLimit(c.etanol_ate),
     // O Encontrar lojas a cada e o Procurar os benefícios a cada (dias; 0: Nunca), com o Avisar no celular e o Quem recebe
     lojas_cada: diasCada(c.lojas_cada), lojas_aviso: c.lojas_aviso === true, lojas_para: pessoasDe(c.lojas_para),
     ben_cada: diasCada(c.ben_cada), ben_aviso: c.ben_aviso === true, ben_para: pessoasDe(c.ben_para),

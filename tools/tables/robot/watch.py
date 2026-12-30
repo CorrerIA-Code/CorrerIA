@@ -163,7 +163,7 @@ def _page(url, get):
 
 # ---------- o que vigiar ----------
 
-# (nome, as tabelas que dependem dela, o que é, o endereço ou None: o source da primeira, como ler)
+# (nome, as tabelas que dependem dela, o que é, o endereço ou None: o source da primeira, como ler). Sem tabela, quem lê o serviço é o próprio módulo, e o «o que é» diz qual
 PAGES = [
     ("vaccines-instruction", ("vaccines",), "Instrução Normativa do Calendário Nacional de Vacinação", None, read_pdf),
     ("vaccines-list", ("vaccines",), "Publicações de vacinação do Ministério da Saúde (a instrução do ano que vem)", "https://www.gov.br/saude/pt-br/vacinacao/publicacoes",
@@ -183,12 +183,16 @@ PAGES = [
     ("age-ratings", ("age-ratings",), "Ministério da Justiça: as portarias da classificação indicativa (uma nova pode criar uma faixa)", None, read_matches(r"Portaria MJ(?:SP)? ?n[º°] ?[\d.]+,? de \d{4}")),
     ("cloudflare-check", ("robot-walls",), "Cloudflare: como se reconhece uma página de verificação dela", None, read_phrases(r"will have the cf-mitigated header.{1,60}", r"For the cf-mitigated header,.{1,60}? valid value")),
     ("claude-networks", ("known-networks",), "Anthropic: os endereços de onde o Claude chama um conector (Outbound IP addresses)", None, read_networks("Outbound IP addresses", "Which traffic uses which range")),
+    ("claude-callback", ("known-networks",), "Anthropic: para onde o Claude volta depois do login num conector (Callback URLs). O manual também diz, em `docs/topics/correria/mcp.md` do CorrerIA", "https://claude.com/docs/connectors/building/authentication.md",
+     read_matches(r"https?://[\w.-]+/[\w./-]*auth_callback\b")),
     ("cloudflare-ipv4", ("known-networks",), "Cloudflare: as redes dela em IPv4. As casas leem sozinhas; a tabela é a reserva", "https://www.cloudflare.com/ips-v4", read_networks()),
     ("cloudflare-ipv6", ("known-networks",), "Cloudflare: as redes dela em IPv6. As casas leem sozinhas; a tabela é a reserva", "https://www.cloudflare.com/ips-v6", read_networks()),
     ("notebook-limits", ("service-limits",), "Google: os limites da API do Gemini Notebook", None,
      read_phrases(r"CreateSource \d[\d,]* requests per minute \(RPM\) per user", r"Maximum inline text_content payload size .{1,40}?\)", r"Maximum uploaded file size .{1,60}?bytes\)")),
     ("telegram-limits", ("service-limits",), "Telegram: o tamanho de uma mensagem e o do arquivo que um bot baixa", "https://core.telegram.org/bots/api",
      read_phrases(r"Text of the message to be sent, 1-\d+ characters", r"bots can download files of up to \d+ ?MB")),
+    ("tavily-usage", (), "Tavily: a rota que diz os créditos da conta. Quem lê é o `apps/correria/app/integrations/tavily.py`", "https://docs.tavily.com/documentation/api-reference/endpoint/usage.md",
+     read_matches(r"\b[a-z]+_(?:usage|limit)\b")),
     ("microsoft-errors", ("service-errors",), "Microsoft: o que quer dizer cada código do login que o CorrerIA explica", None,
      read_phrases(*(rf"{code} (?:(?!AADSTS).){{20,120}}" for code in ("AADSTS7000218", "AADSTS700016", "AADSTS50194", "AADSTS650059")))),
     ("google-errors", ("service-errors",), "Google Drive: os motivos de recusa por limite e por falta de espaço", "https://developers.google.com/workspace/drive/api/guides/handle-errors",
@@ -198,12 +202,23 @@ PAGES = [
     ("peak-hours", ("peak-hours",), "ANEEL: o painel dos postos tarifários das distribuidoras (só abre na tela: aqui, só se ele muda de endereço)",
      "https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras", read_link("Postos Tarifários das Distribuidoras")),
     ("icms-columns", ("medicine-icms",), "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),
+    ("mercado-livre-condition", (), "SerpApi: como a resposta do Mercado Livre separa os novos dos usados. Quem lê é o `shared/python/mercado_livre_condition.py`, no EconomIA e no InventarIA", "https://serpapi.com/mercado-libre-search-api",
+     read_matches(r'"name": "(?:Novo|Usado)", "value": "[^"]{3,60}"')),
     # o texto da RDC está no Diário Oficial, que não deixa robô ler; este documento da Anvisa diz os alimentos e ganha edição nova quando a lista muda
     ("allergens-list", ("allergens",), "Anvisa, perguntas e respostas sobre alergênicos: os alimentos que o rótulo destaca", "https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/alimentos/perguntas-e-respostas-arquivos/rotulagem-de-alergenicos.pdf/@@download/file",
      read_pdf_section(r"17\. Como foi definida a lista dos principais alimentos alergênicos\?", r"18\. Como faço")),
     # quando um estado vai mudar de endereço, esta lista diz antes, com as datas; a da consulta pela chave se põe em dia sozinha (o receipt_portals.py)
     ("receipt-portals-qr", ("receipt-portals",), "ENCAT: o endereço do QR Code da nota em cada estado", "https://nfce.encat.org/desenvolvedor/qrcode/", read_table),
     ("icms-states", ("medicine-icms",), "Brasil Indicadores: o ICMS geral de cada estado (não é fonte oficial: confira na lei do estado)", "https://brasilindicadores.com.br/icms/", read_states),
+    # sem tabela: quem aprende a novidade é o código
+    ("claude-version", (), "Anthropic: a versão da API do Claude (o `provider_apis.py`, no CorrerIA)", "https://platform.claude.com/docs/en/api/versioning.md", read_matches(r"\b20\d\d-\d\d-\d\d\b")),
+    ("claude-web-search", (), "Anthropic: as versões da busca na internet do Claude (o `provider_apis.py`, no CorrerIA)", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool.md",
+     read_matches(r"web_search_20\d{6}")),
+    ("claude-tool-search", (), "Anthropic: as versões da busca de ferramentas do Claude (o `direct.py`, no CorrerIA)", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md",
+     read_matches(r"tool_search_tool_bm25_20\d{6}")),
+    ("brapi-plan", (), "brapi: o que o plano grátis dá (o `stock_quotes.py`, no GerencIA)", "https://brapi.dev/pricing", read_phrases(r"Gratuito · R\$ 0 /mês .{10,120}?ativos? por requisição · [^·]{3,60}")),
+    ("pluggy-news", (), "Pluggy: as novidades de cada mês, onde ela avisa o que vai acabar (o `pluggy.py`, no GerencIA)", "https://docs.pluggy.ai/changelog",
+     read_matches(r"v 20\d\d\.\d\d Publicado \d+ de \w+ de 20\d\d")),
 ]
 
 

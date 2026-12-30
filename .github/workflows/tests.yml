@@ -48,7 +48,7 @@ jobs:
         with: {fetch-depth: 0}  # o together.py compara com o main
       - uses: ./.github/actions/setup
         with:
-          pip: ruff==0.17.8
+          pip: -r tools/requirements.txt
       - run: python tools/check.py
       - name: Shared Python code
         run: python shared/tests/run.py

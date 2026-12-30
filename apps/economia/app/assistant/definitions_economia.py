@@ -1,6 +1,7 @@
 """A lista das ferramentas que o CorrerIA vê."""
 
 from helpers import money
+from services import ethanol
 from stores import region
 from assistant import schema
 
@@ -70,7 +71,7 @@ FERRAMENTAS_CORRERIA = [
                   "de uma loja. O CEP e o endereço da casa não saem do EconomIA: sem cep, pergunte qual é.",
      "entrada": schema._obj({"cep": {"type": "string", "description": "Os 8 números, como 01000-000."}}, ["cep"])},
     {"nome": "combustivel", "titulo": "Preço dos combustíveis", "grava": False, "apaga": False,
-     "descricao": "O preço da gasolina, do etanol, do diesel e do GNV nos postos da cidade da casa, pela pesquisa semanal da ANP: "
+     "descricao": "O preço da gasolina, do etanol, do diesel e do GNV nos postos da cidade da casa, pela pesquisa semanal da ANP, e se o etanol compensa no carro da casa: "
                   "a média e os postos mais baratos. Com produto, só ele (com mais postos).",
      "entrada": schema._obj({"produto": {"type": "string", "description": "gasolina, gasolina aditivada, etanol, diesel, diesel s10 ou gnv. Vazio: todos."}})},
     {"nome": "carrinho", "titulo": "Simular o carrinho no site", "grava": False, "apaga": False,
@@ -226,6 +227,7 @@ FERRAMENTAS_CORRERIA = [
                   "do MemorIA vão para a lista), limite_do_mercado (o Roteiro diz se a compra cabe no Limite por mês do GerencIA), ja_tem_em_casa (a lista diz o que a casa já tem, pelo InventarIA), alergias_da_familia (a lista avisa o que alguém não pode comer, pelo CronologIA), remedio_mais_barato (a lista diz os genéricos do remédio e o preço máximo por lei, pela tabela da Anvisa), icms_do_remedio (o ICMS do remédio no estado da casa, em %, no lugar do da tabela; vazio, o da tabela), foto_do_que_compram (a lista e o Comprar agora mostram a foto e o preço da última compra), backup_sozinho (um backup por semana na pasta "
                   "share) e sensores; combustiveis: os que aparecem na tela "
                   "Combustíveis e no economia_combustivel; postos: liga ou desliga os Postos de combustível (os postos ficam a até raio_km de casa); "
+                  "etanol_compensa_ate_pct: até quantos % do preço da gasolina o etanol compensa no carro da casa (os km por litro no etanol divididos pelos da gasolina); "
                   "buscar_preco_a_cada_dias (o preço dos postos), encontrar_lojas_a_cada_dias e beneficios_a_cada_dias: de quantos em quantos "
                   "dias o EconomIA faz sozinho, de 1 a 365, ou 0 (nunca); avisar_lojas_novas e avisar_beneficios_novos, o aviso no celular de "
                   "quem foi escolhido na tela; mercados_que_entregam: liga ou desliga os mercados da região que entregam no CEP, e "
@@ -239,6 +241,7 @@ FERRAMENTAS_CORRERIA = [
                                                           "consumiveis_do_inventario", "receitas_do_memoria", "limite_do_mercado", "ja_tem_em_casa", "alergias_da_familia", "remedio_mais_barato", "foto_do_que_compram", "hora_de_sair_do_cronologia", "backup_sozinho", "sensores")},
                       "combustiveis": {"type": "array", "items": {"type": "string"}},
                       "postos": {"type": "boolean"}, "buscar_preco_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
+                      "etanol_compensa_ate_pct": {"type": "integer", "minimum": ethanol.ETHANOL_RANGE[0], "maximum": ethanol.ETHANOL_RANGE[1]},
                       "encontrar_lojas_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
                       "beneficios_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.CADA_MAX},
                       "avisar_lojas_novas": {"type": "boolean"}, "avisar_beneficios_novos": {"type": "boolean"},

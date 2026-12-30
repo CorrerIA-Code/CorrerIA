@@ -32,7 +32,7 @@ SEM_APP = f"Nenhum módulo ligado. {LIGAR_APPS}"
 CASA = house_assist.Casa(depois(home_assistant, "ha_get"), depois(home_assistant, "ha_post"), settings.log, lambda m: home_assistant.ha_texto("/template", {"template": m}),
                  recado=depois(notices, "mandar_recado"),
                  preco_kwh=depois(config, "kwh_do_gerencia"), expostos=depois(states, "assist_expostos"),
-                 backup=lambda estados: energy.BACKUP.ver(estados, esperar=12), urgente=depois(home_alerts, "correcao_urgente"), sem_aparelhos=lambda: context.AGENDAS.base == "site",
+                 backup=lambda estados: energy.BACKUP.ver(estados, esperar=12), urgente=depois(home_alerts, "correcao_urgente"), urgent_stale=depois(home_alerts, "urgent_stale_since"), sem_aparelhos=lambda: context.AGENDAS.base == "site",
                  ar=lambda: context.AIR.now(wait=True))
 # A casa do Home Assistant (o Assist) entra como mais um app, ligada de início (Configurações › Integrações › Casa): as rondas também pela IA («tem
 # ronda atrasada?»): o Quadro da Tela cheia também pela IA
@@ -250,8 +250,8 @@ def texto_cotas(forcar=False) -> str:
     if cfg.get("youtube_chave"):
         c = context.YT.cota_hoje(settings.agora_iso()[:10])
         apis_correria.append({"nome": "YouTube", "periodo": "dia", "usadas": c["usadas"], "limite": c["limite"], "restam": c["restam"], "real": False})
-    if cfg.get("tavily_key"):
-        apis_correria.append(dict(context.TAVILY.quota(), nome="Tavily", periodo="mes", real=True))
+    if quota := context.TAVILY.quota() if cfg.get("tavily_key") else None:
+        apis_correria.append(dict(quota, nome="Tavily", periodo="mes", real=True))
     if day := openrouter.DAY.show() if cfg.get("openrouter_chave") else None:
         apis_correria.append({"nome": "OpenRouter grátis", "periodo": "dia", "usadas": day["usados"], "limite": day["limite"], "restam": day["limite"] - day["usados"], "real": True})
     if cfg.get("notebook_on") and context.NB.pronto():

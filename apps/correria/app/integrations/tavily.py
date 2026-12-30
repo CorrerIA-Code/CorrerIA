@@ -1,5 +1,5 @@
-"""A pesquisa na internet da Conversa pelo Tavily (1.000 créditos grátis por mês, sem cartão), no lugar da busca da IA paga. Uma pesquisa básica gasta 1
-crédito. Sem crédito, desligado ou sem resposta, devolve None, e a IA de sempre pesquisa. https://docs.tavily.com/documentation/api-reference/endpoint/search"""
+"""A pesquisa na internet da Conversa pelo Tavily (créditos grátis todo mês, sem cartão), no lugar da busca da IA paga. Quantos créditos o plano dá e
+quantos já foram, é ele que diz (o /usage); até a primeira resposta, ninguém mostra um número. Sem crédito, desligado ou sem resposta, devolve None, e a IA de sempre pesquisa. https://docs.tavily.com/documentation/api-reference/endpoint/search"""
 import http.client
 import json
 import os
@@ -11,7 +11,6 @@ import urllib.request
 
 API = os.environ.get("CORRERIA_TAVILY", "https://api.tavily.com")
 KEY_RE = re.compile(r"^tvly-[A-Za-z0-9_-]{16,80}$")
-FREE = 1000
 MAX_BYTES = 2 * 1024 * 1024
 MAX_RESULTS = 6
 MAX_TEXT = 6000
@@ -54,11 +53,11 @@ def _count(value):
 
 
 def read_usage(answer):
-    """(os créditos usados, o limite) da conta: o da chave, se ela tem um, ou o do plano."""
+    """(os créditos usados, o limite) da conta: o da chave, se ela tem um, ou o do plano. O limite que o Tavily não disse é None."""
     account, own = answer.get("account") or {}, answer.get("key") or {}
     pairs = [(_count(own.get("usage")), _count(own.get("limit"))), (_count(account.get("plan_usage")), _count(account.get("plan_limit")))]
     full = [(used, limit) for used, limit in pairs if used is not None and limit]
-    return min(full, key=lambda p: p[1] - p[0]) if full else (next((used for used, _ in pairs if used is not None), 0), FREE)
+    return min(full, key=lambda p: p[1] - p[0]) if full else (next((used for used, _ in pairs if used is not None), 0), None)
 
 
 def test_key(key):
@@ -113,8 +112,9 @@ class Tavily:
         self._save(synced=now)
         try:
             used, limit = read_usage(_ask(self.config()["tavily_key"], "/usage", timeout=8))
-            back = used < limit and state.get("spent")
-            self._save(used=used, limit=limit, spent=used >= limit, **({"wait_until": 0, "error": ""} if back else {}))
+            spent = limit is not None and used >= limit
+            back = not spent and state.get("spent")
+            self._save(used=used, limit=limit, spent=spent, **({"wait_until": 0, "error": ""} if back else {}))
         except TavilyError as e:
             self.log("Tavily: a conta do mês não veio:", e)
 
@@ -145,9 +145,10 @@ class Tavily:
         return as_text(answer) or None
 
     def quota(self):
+        """{usadas, limite, restam}, ou None enquanto o Tavily não disse o limite."""
         state = self._state()
-        used, limit = _count(state.get("used")) or 0, state.get("limit") or FREE
-        return {"usadas": used, "limite": limit, "restam": 0 if state.get("spent") else max(0, limit - used)}
+        used, limit = _count(state.get("used")) or 0, _count(state.get("limit"))
+        return None if not limit else {"usadas": used, "limite": limit, "restam": 0 if state.get("spent") else max(0, limit - used)}
 
     def card(self):
         """Para o cartão das Integrações; None sem a chave."""

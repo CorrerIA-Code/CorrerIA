@@ -157,6 +157,8 @@ class Gasolina(Cenario):
         self.serie({mes: {"gasolina": [6.0, 10], "etanol": [4.5, 8]}})
         a = S.estado_gasolina()["attributes"]
         self.assertEqual((a["abasteca_com"], a["variacao_mes"]), ("gasolina", None), "75%: gasolina; sem o mês de antes, sem a variação")
+        self.config(etanol_ate=76)
+        self.assertEqual(S.estados_lista()[S.SENSOR_GASOLINA]["attributes"]["abasteca_com"], "etanol", "o número do carro da casa")
 
     def test_sem_preco_e_sem_os_postos(self):
         S = self.S

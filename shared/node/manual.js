@@ -5,6 +5,7 @@
 // - procurar(texto): os trechos do manual que falam disso, pelas palavras, sem IA e sem internet.
 // - bloco(falas, ligado): o que entra no pedido à IA: os trechos, o que está ligado agora e as regras (curto, só o que está escrito).
 // - resposta(pergunta, ligado): a ferramenta como_usar, para o CorrerIA e as outras IAs.
+// - numbers, nos dois: uma função que diz os números de hoje das tabelas. O manual manda olhar em Tabelas, e a IA que responde precisa do número.
 // - caminhos(resposta): os caminhos da tela que a resposta diz e que estão mesmo no manual: viram o botão Abrir (open-path.js).
 import fs from "node:fs";
 import path from "node:path";
@@ -34,6 +35,7 @@ export function raiz(p) {
   return p.slice(0, 8);
 }
 
+const tableNumbers = (found, numbers) => (numbers && dobrar(found).includes("tabela") ? `Os números de hoje, das tabelas que o manual cita: ${numbers()}` : "");
 const palavras = (s) => (dobrar(s).match(/[a-z0-9]{2,}/g) || []).filter((p) => !VAZIAS.has(p)).map(raiz);
 
 export const como = (texto) => COMO.test(`${dobrar(texto).replace(/[^a-z0-9]+/g, " ").trim()} `);
@@ -203,7 +205,7 @@ export class Manual {
   }
 
   /** O que entra no pedido à IA quando a última fala da pessoa pergunta como usar o app; "" nas outras. falas: as da pessoa, em ordem. */
-  bloco(falas, ligado = "") {
+  bloco(falas, ligado = "", numbers = null) {
     const fs_ = (falas || []).map((f) => String(f || ""));
     if (!fs_.length || !como(fs_.at(-1)) || !this.trechos().length) return "";
     const curta = new Set(palavras(fs_.at(-1))).size < 2 && fs_.length > 1; // «e onde liga?»: vale também a pergunta de antes
@@ -216,6 +218,7 @@ export class Manual {
       `- Se os trechos não respondem, diga «Não achei isso no manual do ${this.nome}.» Não invente botão, tela nem opção.`,
       "Se a pergunta é sobre os dados da casa, responda pelos dados, sem o manual.",
       `Manual do ${this.nome}:\n${achou || "(nenhum trecho fala disso)"}`,
+      tableNumbers(achou, numbers),
       ligado ? `O que está ligado agora: ${ligado.slice(0, LIGADO)}` : "",
     ].filter(Boolean).join("\n");
   }
@@ -226,13 +229,14 @@ export class Manual {
   }
 
   /** A ferramenta como_usar: o que o manual diz, as telas de que ele fala e as regras de responder. */
-  resposta(pergunta, ligado = "") {
+  resposta(pergunta, ligado = "", numbers = null) {
     const achou = this.texto(pergunta);
     if (!achou) return `O manual do ${this.nome} não fala disso. Diga que não achou no manual; não invente botão, tela nem opção.`;
     const telas = this.caminhos(achou, 8).map((ps) => ps.join(" › ")).join("; ");
     return [
       `O que o manual do ${this.nome} diz. Responda em até 5 frases curtas, só com isto e com o caminho da tela por inteiro; se estiver desligado, diga primeiro onde se liga:`,
       achou,
+      tableNumbers(achou, numbers),
       telas ? `Telas: ${telas}` : "",
       ligado ? `O que está ligado agora: ${ligado.slice(0, LIGADO)}` : "",
     ].filter(Boolean).join("\n");

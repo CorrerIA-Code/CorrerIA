@@ -89,6 +89,11 @@ def correcao_urgente(forcar=False):
     return ALERTAS_HA.para(v) if v else None
 
 
+def urgent_stale_since():
+    """Desde que dia o app não consegue ler as listas, com o aviso ou o quadro ligado; vazio com tudo em dia."""
+    return ALERTAS_HA.stale_since() if settings.TOKEN and _urgent_is_used(config.ler_config()) else ""
+
+
 def quem_administra(forcar=True):
     """As pessoas da casa que administram o Home Assistant e têm celular, [{nome, celulares…}]."""
     usuarios = ws_ha.perguntar(settings.HA_WS, settings.TOKEN, {"type": "config/auth/list"})
@@ -105,10 +110,14 @@ def avisar_urgente(u):
     return bool(notices.mandar_aviso(list(dict.fromkeys(alvos)), TITULO_URGENTE, ha_alerts.frase(u), "correria-urgente", grupo="correria-urgente", canal="Correção urgente", tela="/config/updates"))
 
 
+def _urgent_is_used(c):
+    return c["urgente_aviso"] or c["quadros_on"] and any(l["ligada"] and l.get("pronta") == "casa_em_dia" for l in c["quadro"]["listas"])
+
+
 def conferir_urgente():
     """De hora em hora (e ao ligar o aviso), num fio: lê as listas com mais de um dia e avisa uma vez de cada correção."""
     c = config.ler_config()
-    if not settings.TOKEN or not (c["urgente_aviso"] or c["quadros_on"] and any(l["ligada"] and l.get("pronta") == "casa_em_dia" for l in c["quadro"]["listas"])):
+    if not settings.TOKEN or not _urgent_is_used(c):
         return
     ALERTAS_HA.conferir()
     if config.ler_config()["urgente_aviso"]:

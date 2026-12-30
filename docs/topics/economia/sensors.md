@@ -2,7 +2,7 @@
 - `sensor.economia_melhor_loja`: a loja onde a lista toda sai mais barata, entre as que têm preço de mais itens, com a quantidade e o clube, com `total`, `itens` (com preço lá), `faltam`, `economia` (contra a média das lojas), `distancia_km`, `segunda` e `atualizado`; as online ficam de fora;
 - `binary_sensor.economia_oferta`: ligado quando uma oferta das lojas acompanhadas bate com um item da lista, com `itens`, `maior_desconto` e `ofertas` (o item, a oferta, a loja, o preço, o normal, o desconto e a validade);
 - `sensor.economia_hora_de_repor`: quantos itens da **Reposição** estão na hora e não estão na lista, com `itens` (o nome e `desde`) e `proximos_7_dias` (o nome e `quando` volta);
-- `sensor.economia_gasolina` (com os **Postos de combustível** ligados): o preço médio da gasolina do mês na sua cidade, em R$/L, com `etanol`, `abasteca_com` (`etanol` até 70% da gasolina; senão `gasolina`) e `variacao_mes` (em %); sem preço, fica desconhecido.
+- `sensor.economia_gasolina` (com os **Postos de combustível** ligados): o preço médio da gasolina do mês na sua cidade, em R$/L, com `etanol`, `abasteca_com` (`etanol` quando compensa no seu carro, pelo número de **Mais › Configurações › Opções › Combustíveis**; senão `gasolina`) e `variacao_mes` (em %); sem preço, fica desconhecido.
 
 Exemplos de automação:
 

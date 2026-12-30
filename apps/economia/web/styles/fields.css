@@ -141,6 +141,8 @@ input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2
    .panel somava com as margens do .sub-lbl (21 e 46 px) */
 .panel.campos{gap:18px}
 .op-campo > .sub-lbl{margin:0 0 7px}
+.op-campo > .field{width:100%}
+.op-campo > .field + .hint{margin-top:8px}
 .op-campo > .prazo + .sub-op,#opAcessoC > .picks + .sub-op{margin-top:14px}
 .op-campo > .sub-op,#opAcessoC > .sub-op{padding-bottom:0}
 .op-campo > .set-row{padding:0}

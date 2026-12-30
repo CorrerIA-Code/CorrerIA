@@ -3,12 +3,14 @@
 
     python tools/build.py && python site/demo/build.py <antes>     no commit de antes
     python tools/build.py && python site/demo/build.py <depois>    com a mudança
-    python tools/compare_screens.py <antes> <depois> [módulo …] [--out <pasta>]
+    python tools/compare_screens.py <antes> <depois> [módulo …] [--out <pasta>] [--after-tools <pasta tools/ da mudança>]
 
 Abre as mesmas telas nas duas demonstrações, na mesma hora parada, no celular e no computador, no claro e no escuro, e conta os pontos diferentes. Diz as telas que mudaram e guarda, de cada
-uma, o antes, o depois e onde mudou. Sai com 1 se alguma mudou. Os oito levam uns 5 minutos: rode em segundo plano. Pede o playwright."""
+uma, o antes, o depois e onde mudou. Sai com 1 se alguma mudou. Uma troca de nomes muda também os do programa que prepara a casa de exemplo
+(manual_shots_house.js): o --after-tools diz onde está o de depois. Os oito levam uns 5 minutos: rode em segundo plano. Pede o playwright."""
 import base64
 import concurrent.futures
+import importlib.util
 import json
 import os
 import subprocess
@@ -16,6 +18,7 @@ import sys
 
 APPS = ("correria", "resolvia", "cronologia", "memoria", "gerencia", "inventaria", "economia", "odisseia")
 SETTINGS = ("Integrações", "Dados", "Aparência", "Opções", "Casa", "WhatsApp", "MCP")
+HERE = os.path.dirname(os.path.abspath(__file__))
 NOW = "2026-12-29T10:00:00-03:00"
 VIEWS = ((390, 3000, "dark"), (390, 3000, "light"), (1280, 2000, "dark"))
 WAYS = """() => {
@@ -37,11 +40,24 @@ DIFFERENT = """async ([a, b]) => {
 }"""
 
 
-def screens(app, view, folders, out):
+def load_shots(folder):
+    """O manual_shots.py de uma pasta tools/, com os arquivos dele."""
+    spec = importlib.util.spec_from_file_location("shots_" + str(abs(hash(folder))), os.path.join(folder, "manual_shots.py"))
+    module = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, folder)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path.remove(folder)
+    return module
+
+
+def screens(app, view, folders, out, after_tools=HERE):
     """[[tela, pontos diferentes ou o erro]] de um módulo, num tamanho e num tema."""
     from playwright.sync_api import Error, sync_playwright
 
-    import manual_shots as shots
+    both = [load_shots(HERE), load_shots(after_tools)]
+    shots, lost = both[0], (both[0].Missing, both[1].Missing, Error)
     found = []
     with sync_playwright() as p:
         b, bases = shots.browser(p), [shots.serve(f) for f in folders]
@@ -49,7 +65,8 @@ def screens(app, view, folders, out):
 
         width, height, scheme = view
 
-        def picture(base, way):
+        def picture(n, way):
+            shots, base = both[n], bases[n]
             page = shots.open_app(b, base, app, now=NOW, scheme=scheme)
             try:
                 page.set_viewport_size({"width": width, "height": height})
@@ -66,15 +83,19 @@ def screens(app, view, folders, out):
         for way in ways:
             name = f"{app} {' › '.join(way) or 'ao abrir'} ({width} px, {'escuro' if scheme == 'dark' else 'claro'})"
             try:
-                before = picture(bases[0], way)
-            except (shots.Missing, Error):
+                before = picture(0, way)
+            except lost:
                 continue  # não há esta tela
             try:
-                after = picture(bases[1], way)
-            except (shots.Missing, Error) as e:
+                after = picture(1, way)
+                many, where = judge.evaluate(DIFFERENT, [before, after])
+                for _ in range(2):  # um relógio que virou o minuto entre as duas fotos não é uma mudança: na segunda vez, elas saem iguais
+                    if many:
+                        before, after = picture(0, way), picture(1, way)
+                        many, where = judge.evaluate(DIFFERENT, [before, after])
+            except lost as e:
                 found.append([name, f"não abriu mais: {str(e).splitlines()[0][:80]}"])
                 continue
-            many, where = judge.evaluate(DIFFERENT, [before, after])
             found.append([name, many])
             if many and out:
                 place = os.path.join(out, "".join(c if c.isalnum() else "-" for c in name))
@@ -87,9 +108,10 @@ def screens(app, view, folders, out):
 
 def main(args):
     out = os.path.abspath(args.pop(args.index("--out") + 1)) if "--out" in args else ""
-    args = [a for a in args if a != "--out"]
+    tools = os.path.abspath(args.pop(args.index("--after-tools") + 1)) if "--after-tools" in args else HERE
+    args = [a for a in args if a not in ("--out", "--after-tools")]
     if args[0] == "--one":
-        print(json.dumps(screens(args[1], VIEWS[int(args[2])], args[3:5], out), ensure_ascii=False))
+        print(json.dumps(screens(args[1], VIEWS[int(args[2])], args[3:5], out, tools), ensure_ascii=False))
         return 0
     if out:
         os.makedirs(out, exist_ok=True)
@@ -97,7 +119,7 @@ def main(args):
 
     def one(job):
         app, view = job
-        r = subprocess.run([sys.executable, __file__, "--one", app, str(view), *folders, *(["--out", out] if out else [])], capture_output=True, text=True, encoding="utf-8", check=False)
+        r = subprocess.run([sys.executable, __file__, "--one", app, str(view), *folders, "--after-tools", tools, *(["--out", out] if out else [])], capture_output=True, text=True, encoding="utf-8", check=False)
         return json.loads(r.stdout.strip().split("\n")[-1]) if r.returncode == 0 else [[app, "o programa parou: " + r.stderr.strip()[-300:]]]
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         rows = [row for part in pool.map(one, [(app, view) for app in apps for view in range(len(VIEWS))]) for row in part]

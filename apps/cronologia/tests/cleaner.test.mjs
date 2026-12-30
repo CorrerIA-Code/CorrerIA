@@ -290,6 +290,7 @@ describe("a guia do eSocial", () => {
     await c.em(1, 9);
     assert.deepEqual(c.cartao().guia, { mes: "2026-10", vence: "2026-11-03", dias: 2 });
     assert.equal(c.cartao().diaDaTabela, 20);
+    assert.equal(c.cartao().diasSemGuia, 2, "a tela diz os dias da tabela");
     const d = casa({ eventos: [2, 4, 6, 9, 11, 13].map((x) => vem(x)), opcoes: { dia: 1 } });
     await d.em(27, 9);
     assert.deepEqual(d.cartao().guia, { mes: "2026-11", vence: "2026-12-01", dias: 4 });

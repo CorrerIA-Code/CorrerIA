@@ -9,7 +9,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 - **Gasto por mês e por loja**: as 3 lojas onde você mais gasta e as **Outras**, contra a média dos 3 meses antes.
 - **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que você compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
 - **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
-- **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. O etanol compensa até 70% da gasolina.
+- **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. Embaixo, qual dos dois abastecer no seu carro (o número fica em **Mais › Configurações › Opções › Combustíveis**).
 
 Sem histórico, o cartão diz o que falta. O EconomIA guarda o total das compras por 400 dias e o preço da ANP por 36 meses. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
 

@@ -12,6 +12,9 @@ const ESOCIAL = "https://www.gov.br/esocial/pt-br";
 const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
 /** «vence amanhã», «venceu sexta, 18/12». */
+// o que a lei deixa sem contrato, da tabela da guia
+const perWeek = (days) => `mais de ${days} ${days === 1 ? "dia" : "dias"} por semana`;
+
 export function guiaQuando({ vence, dias }) {
   if (dias >= 0 && dias < 2) return `vence ${dias ? "amanhã" : "hoje"}`;
   return `${dias < 0 ? "venceu" : "vence"} ${SEMANA[fromYmd(vence).getDay()]}, ${vence.slice(8)}/${vence.slice(5, 7)}`;
@@ -42,7 +45,7 @@ export const DiaristaMixin = (Base) =>
           : nothing}
         ${guia
           ? html`${this._panelHead("receipt", "gold", "Guia do eSocial", guiaQuando(guia), { cls: v ? "sub" : "", smallCls: guia.dias < 0 ? "late" : "" })}
-              <p class="empty-line di-frase">É a guia de ${guia.mes.slice(5)}/${guia.mes.slice(0, 4)}: a diarista veio 3 dias ou mais por semana.</p>
+              <p class="empty-line di-frase">É a guia de ${guia.mes.slice(5)}/${guia.mes.slice(0, 4)}: a diarista veio ${perWeek(this._ix().diarista.diasSemGuia)}.</p>
               <div class="bill-cod di-acoes">
                 <a class="btn outline" href=${ESOCIAL} target="_blank" rel="noopener noreferrer">${icon("external-link")}Abrir o eSocial</a>
                 <button class="btn outline" @click=${() => this._pagouGuia(guia.mes)}>${icon("check")}Já paguei</button>
@@ -98,7 +101,7 @@ export const DiaristaMixin = (Base) =>
                 ? html`<div class="field"><span class="flabel">Valor do dia</span><span class="money"><span>R$</span><input type="text" id="di-valor" aria-label="Valor do dia" inputmode="decimal" maxlength="10" placeholder="0,00" .value=${o.valor ? o.valor.toFixed(2).replace(".", ",") : ""} @change=${(e) => muda({ valor: parseMoney(e.target.value) || 0 })} /></span></div>`
                 : nothing}
               <div class="field"><span class="flabel">Vencimento da guia do eSocial</span><input type="text" id="di-dia" aria-label="Vencimento da guia do eSocial" inputmode="numeric" maxlength="2" placeholder=${(ix.diarista || {}).diaDaTabela || ""} .value=${o.dia ? String(o.dia) : ""} @change=${dia} />
-                <div class="field-hint">${icon("info")}<span>Sem um dia aqui, vale o da lei. A guia aparece no Agora quando ela vem mais de 2 dias por semana.</span></div></div>
+                <div class="field-hint">${icon("info")}<span>Sem um dia aqui, vale o da lei.${ix.diarista ? ` A guia aparece no Agora quando a diarista vem ${perWeek(ix.diarista.diasSemGuia)}.` : ""}</span></div></div>
               ${ix.diarista && ix.diarista.tem === false ? html`<div class="field-hint" data-sem-economia>${icon("info")}<span>Para a mensagem dizer o que falta comprar, ligue no EconomIA: Mais › Configurações › Opções › Reposição › Remédios do CronologIA.</span></div>` : nothing}
             </div></div>`
           : nothing}

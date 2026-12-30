@@ -2,7 +2,7 @@
  "name": "service-addresses",
  "updated": "2026-12-29",
  "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/service-addresses.json",
- "about": "O endereço de cada serviço de fora que os módulos usam sem a pessoa escolher. Cada módulo só aceita um endereço do domínio de sempre. outside_ip e outside_ip_spare dizem ao CorrerIA o IP da casa visto de fora, e o segundo só entra quando o primeiro não responde.",
+ "about": "O endereço de cada serviço de fora que os módulos usam sem a pessoa escolher. Cada módulo só aceita um endereço do domínio de sempre. outside_ip e outside_ip_spare dizem ao CorrerIA o IP da casa visto de fora, e o segundo só entra quando o primeiro não responde. ha_advisories: o dono e o nome do repositório também dizem como o Core aparece na lista.",
  "data": {
   "nasa_photo": "https://science.nasa.gov/wp-json/wp/v2/apod-basic",
   "itad": "https://api.isthereanydeal.com",
@@ -27,6 +27,8 @@
   "fipe": "https://brasilapi.com.br/api/fipe/preco/v1",
   "fipe_spare": "https://fipe.parallelum.com.br/api/v2",
   "rdap_list": "https://data.iana.org/rdap/dns.json",
+  "ha_alerts": "https://alerts.home-assistant.io/alerts.json",
+  "ha_advisories": "https://api.github.com/repos/home-assistant/core/security-advisories",
   "outside_ip": "https://1.1.1.1/cdn-cgi/trace",
   "outside_ip_spare": "https://checkip.amazonaws.com"
  }

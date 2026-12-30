@@ -294,6 +294,10 @@ class PeloConector(PelaPorta):
             cli = S.AUT.registrar({"client_name": "Claude", "redirect_uris": uris, "token_endpoint_auth_method": "none"})
             self.assertIs(S.AUT.do_claude({"cliente": cli["client_id"]}), sim, uris)
         self.assertIs(S.AUT.do_claude({"cliente": "sumiu"}), False)
+        cli = S.AUT.registrar({"client_name": "Claude", "redirect_uris": ["https://claude.app/volta"], "token_endpoint_auth_method": "none"})
+        self.assertIs(S.AUT.do_claude({"cliente": cli["client_id"]}), False)
+        with mock.patch.object(S.tables, "claude_hosts", lambda: ["claude.app"]):
+            self.assertIs(S.AUT.do_claude({"cliente": cli["client_id"]}), True, "o site novo chega pela tabela")
 
     def test_pelo_tunel(self):
         S.salvar_config({"acesso_aviso": True})

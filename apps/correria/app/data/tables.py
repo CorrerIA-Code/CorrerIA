@@ -23,7 +23,9 @@ OTHER_NAMES = {AIRPORTS: "Cidades dos aeroportos", LIMITS: "Limites do ar e da t
 CODE_RE = re.compile(r"[A-Z]{3}")
 # O domínio de cada endereço usado aqui. O do Telegram leva o token do bot junto: nunca pode ser outro
 DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me",
-           "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com", "rdap_list": "iana.org"}
+           "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com", "rdap_list": "iana.org",
+           "ha_alerts": "home-assistant.io", "ha_advisories": "api.github.com"}
+ADVISORIES_URL = re.compile(r"https://api\.github\.com/repos/home-assistant/[\w.-]+/security-advisories")  # no GitHub, o dono é quem diz de quem é a lista
 OUTSIDE_IP = ("outside_ip", "outside_ip_spare")  # o que diz o IP da casa visto de fora, e o de reserva
 OUTSIDE_URL = re.compile(r"https://(?:[a-z0-9-]+\.)+[a-z0-9-]+(?:/[a-z0-9./-]*)?")
 
@@ -42,6 +44,8 @@ def check_services(data):
     check_addresses(data, {name: domain for name, domain in DOMAINS.items() if not isinstance(data, dict) or name in data})
     if not all(OUTSIDE_URL.fullmatch(str(data[name])) for name in OUTSIDE_IP if name in data):
         raise ValueError("o endereço que diz o IP de fora")
+    if "ha_advisories" in data and not ADVISORIES_URL.fullmatch(data["ha_advisories"]):
+        raise ValueError("o endereço das falhas do Home Assistant")
 
 
 def check_limits(data):
@@ -91,13 +95,18 @@ def whatsapp_price():
     return {"gratis": data["gratis_por_mes"], "dolar": data["dolar_por_resposta"]}
 
 
+def _field(table, name):
+    """Um campo da tabela; se a baixada é de antes dele, o que veio com o módulo."""
+    data = OTHERS.data(table)
+    if name not in data:
+        with open(os.path.join(_BUNDLED, f"{table}.json"), encoding="utf-8") as f:
+            data = json.load(f)["data"]
+    return data[name]
+
+
 def address(name):
     """O endereço de um serviço de fora que a pessoa não escolhe."""
-    known = OTHERS.data(ADDRESSES)
-    if name not in known:
-        with open(os.path.join(_BUNDLED, f"{ADDRESSES}.json"), encoding="utf-8") as f:
-            known = json.load(f)["data"]
-    return known[name]
+    return _field(ADDRESSES, name)
 
 
 scam_signs.REGISTRY = site_registry.Registry(os.path.join(settings.DATA_DIR, "rdap_servers.json"), lambda: address("rdap_list"), "CorrerIA", 3600)
@@ -106,6 +115,11 @@ scam_signs.REGISTRY = site_registry.Registry(os.path.join(settings.DATA_DIR, "rd
 def networks(company):
     """As redes do Claude ou da Cloudflare, como a tabela traz (services/known_networks.py)."""
     return OTHERS.data(known_networks.TABLE)[company]
+
+
+def claude_hosts():
+    """Os sites para onde o Claude volta depois do login no conector."""
+    return _field(known_networks.TABLE, known_networks.CLAUDE_HOSTS)
 
 
 def service_limit(service, field):

@@ -250,7 +250,7 @@ A lista vem de cada empresa e se atualiza ao ligar, a cada 12 horas e no **Salva
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-Os preços vêm das páginas da Anthropic, do Google e da OpenAI, numa tabela que o CorrerIA busca todo dia, sem você atualizar o módulo. Um preço com dia marcado, como o do Gemini 3.8 Flash em 01/01/2027, troca sozinho no dia certo.
+Os preços vêm das páginas da Anthropic, do Google e da OpenAI, numa tabela que o CorrerIA busca todo dia, sem você atualizar o módulo. Um preço com dia marcado para mudar troca sozinho no dia certo.
 
 Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. O modelo que a tabela não tem usa o preço do [models.dev](https://models.dev/), e todos usam se ela ficar mais de 7 dias sem leitura nova.
 
@@ -347,12 +347,12 @@ O **É golpe?** da Conversa, do WhatsApp e do Telegram confere cada link da mens
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tavily.webp" width="260" alt="O cartão Tavily"></p>
 
-A Conversa pesquisa na internet pelo [Tavily](https://www.tavily.com/), em vez da busca paga do Claude, do Gemini ou do ChatGPT. O plano grátis dá 1.000 créditos por mês, sem cartão, e cada pesquisa gasta 1:
+A Conversa pesquisa na internet pelo [Tavily](https://www.tavily.com/), em vez da busca paga do Claude, do Gemini ou do ChatGPT. O plano grátis dá créditos todo mês, sem cartão, e cada pesquisa gasta um pouco:
 
 1. Crie uma conta grátis em [app.tavily.com](https://app.tavily.com/) e copie a chave, que começa com `tvly-`.
 2. Em **Mais › Configurações › Integrações › Tavily**, cole e toque em **Salvar e testar**. O teste não gasta crédito.
 
-- O cartão mostra quantos créditos já foram neste mês. **Pesquisar pelo Tavily** desliga sem apagar a chave.
+- O cartão mostra quantos créditos já foram neste mês e quantos o seu plano dá. Quem diz os dois é o Tavily, depois que você salva a chave. **Pesquisar pelo Tavily** desliga sem apagar a chave.
 - Quando os créditos acabam, ou o Tavily não responde, quem pesquisa é a IA escolhida em **Para pesquisar na internet**. Ele volta sozinho quando os créditos voltam.
 - Para fora vai só o texto da pesquisa, sem telefone nem número de série. A conversa não vai.
 - Vale para a Conversa do CorrerIA. As pesquisas que os outros módulos fazem pelo CorrerIA continuam pela IA escolhida em cada um.
@@ -672,7 +672,7 @@ O **Resumo do mês** (um por mês) e os **Blocos do MemorIA** que você escolher
 
 **E-mails do governo** (desligada de início) traz os avisos que os órgãos mandam para o seu Gmail. Cada um vira uma mensagem na Conversa e um aviso no celular, com o resumo, o valor e o vencimento. Vale o que chegar depois de ligar. O CorrerIA só lê: no Gmail nada muda.
 
-Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A multa e a Carteira de Trabalho avisam pelos aplicativos **CNH do Brasil** e **Carteira de Trabalho Digital**, e não aparecem aqui.
+Chegam por e-mail o do pedágio eletrônico e os avisos de muitos órgãos. A multa e a Carteira de Trabalho avisam pelos aplicativos da CNH e da Carteira de Trabalho, e não aparecem aqui.
 
 - **De quem**: **Todo endereço .gov.br** já vem marcado. Em **Outro**, escreva um endereço ou só o que vem depois do @. São até 12.
 - **Conferir a cada**: **15 min**, **30 min**, **1 hora**, **6 horas**, **1 dia** ou **Outro** (de 1 a 168 horas). **Conferir agora** faz na hora.
@@ -808,7 +808,7 @@ O texto inteiro fica na Conversa de cada pessoa. É uma chamada à IA por dia (d
 Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem recebe** e o **Testar no meu celular**. Os celulares são os ligados a cada pessoa no Home Assistant, em **Configurações > Pessoas**. Pela Conversa dá para ver e mudar as opções.
 
 - **Módulo parado** (ligado de início): depois de 30 minutos sem resposta de um módulo, um aviso no sino do Home Assistant (no site, no aparelho de quem administra). Some sozinho quando o módulo volta.
-- **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, entre as 8h e as 22h, para quem administra.
+- **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, entre as 8h e as 22h, para quem administra. Quando faz 3 dias que o CorrerIA não consegue ler a lista de falhas, o cartão e o quadro **Casa em dia** dizem desde quando.
 - **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): os modelos novos que a lista oferece e, 30 dias antes, o escolhido que vai sair do ar.
 
 ### Saiu e esqueceu ligado

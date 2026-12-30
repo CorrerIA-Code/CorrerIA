@@ -1,0 +1,2 @@
+# o que o GitHub instala para conferir o código (tools/check.py); o Dependabot traz as versões novas
+ruff==0.17.8

@@ -1,6 +1,8 @@
 """EC-R45: o Mercado Livre no preço de mercado, pelo SerpApi: os usados sempre, os novos quando falta anúncio, cada um com a sua etiqueta. As
 respostas são inventadas, no formato da documentação (engine mercado_libre)."""
 import json
+import os
+import time
 import unittest
 import unittest.mock as mock
 from urllib.parse import parse_qs, urlsplit
@@ -27,6 +29,7 @@ class MercadoLivreUnit(UnitBase):
             p.start()
             self.addCleanup(p.stop)
         S.segredos_gravar({"serpapi": {"key": "chave-serp", "fotos": True, "mercado": True}})
+        S.write_json_atomic(S.ML_CONDITIONS.path, {"novo": "ITEM_CONDITION:2230284", "usado": "ITEM_CONDITION:2230581", "em": time.time()})
         S.write_json_atomic(S.APIS_CACHE_FILE, {"serpapi_conta": {"usadas": 10, "restam": 240, "mes": 250}})
         self.google, self.usados, self.novos, self.amazon = [], [], [], []
         self.api.rotas["/serpapi_api"] = self.responde
@@ -36,7 +39,7 @@ class MercadoLivreUnit(UnitBase):
         if q["engine"] == "google_shopping":
             r, campo = self.google, "shopping_results"
         elif q["engine"] == "mercado_libre":
-            r, campo = (self.usados if q["filters"] == "ITEM_CONDITION:2230581" else self.novos), "organic_results"
+            r, campo = (self.usados if q.get("filters") == "ITEM_CONDITION:2230581" else self.novos), "organic_results"
         else:
             r, campo = self.amazon, "organic_results"
         if isinstance(r, tuple):
@@ -164,6 +167,17 @@ class MercadoLivreUnit(UnitBase):
         com = {**self.furadeira, "name": "Furadeira com controle"}
         self.usados = [anuncio("Furadeira Exemplo FE 650", 200.0, "MLB3000000001"), anuncio("Furadeira Exemplo FE 650", 220.0, "MLB3000000002"), anuncio("Controle Exemplo FE 650", 150.0, "MLB3000000003")]
         self.assertEqual(S.serpapi_find_merc(com)["preco_min"], 200.0)
+
+    def test_without_the_codes_the_price_says_so(self):
+        os.remove(S.ML_CONDITIONS.path)
+        self.google = [{"title": "Furadeira Exemplo FE 650", "extracted_price": p, "source": "Loja Ana", "product_link": f"https://loja.com.br/{p}"} for p in (400.0, 420.0)]
+        self.novos = [anuncio("Furadeira Exemplo FE 650", 100.0, "MLB3000000001")]
+        m = S.serpapi_find_merc(self.furadeira)
+        self.assertEqual(self.buscas(), ["google_shopping", "mercado_libre"], "pergunta os códigos e, sem eles, não procura misturado")
+        self.assertTrue(m["resumo"].endswith(S.ML_NOT_SEPARATED), m["resumo"])
+        self.assertEqual(m["preco_medio"], 287.0, "70% do novo, só com o Google Shopping")
+        self.google = []
+        self.assertApiError(404, S.serpapi_find_merc, self.furadeira, msg_part=S.ML_NOT_SEPARATED)
 
     def lote(self, quantos):
         its = self.store.create_items([{"room": self.furadeira["room"], "name": f"Lixadeira {k}", "brand": "Exemplo", "model": f"LX {k}0", "cat": "eletronicos"} for k in range(1, quantos + 1)], "Ana")

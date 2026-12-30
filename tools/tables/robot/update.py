@@ -23,8 +23,11 @@ import cvm_funds
 import fetch
 import google_limits
 import holidays
+import home_assistant_alerts
 import links
+import mcp_versions
 import official_sites
+import open_sources
 import openrouter_limits
 import popular_pharmacy
 import receipt_portals
@@ -34,6 +37,7 @@ import weekly_numbers
 
 BRASILIA = datetime.timezone(datetime.timedelta(hours=-3))
 PHARMACY, AIRPORTS, HOLIDAYS, ANDROID, TREASURY, BANKS, LINKS, FUNDS = "Farmácia Popular", "Aeroportos", "Feriados", "Android", "Tesouro Direto", "Bancos em funcionamento", "Endereços dos módulos", "Fundos da CVM"
+HOME_ASSISTANT, MCP = "Falhas do Home Assistant", "Versões do MCP"
 OLD_DAYS = 365
 
 
@@ -50,11 +54,12 @@ def is_last_quarter(updated, today):
 YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fonte dela.")
 BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "suggested-names", "streamings"), YEARLY),
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
-           "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa."),
+           "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa. O Mercado Livre também não deixa: veja se ele passou a dizer o limite em https://developers.mercadolivre.com.br/pt-br/rate-limit-erro-429, para o EconomIA usar."),
            "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google, mas a Meta não deixa um robô ler a do WhatsApp."),
            "whatsapp-price": (is_last_quarter, "começou um trimestre", "A Meta só muda o preço no primeiro dia de um trimestre, e não deixa um robô ler a página dela.")}
 LATE_DAYS = 7  # há quantos dias uma página não responde para a rodada ficar vermelha e abrir uma issue
 ALIVE_DAYS = 28  # o GitHub desliga a ação agendada de um repositório parado há 60 dias: o dia da conferência é gravado antes disso
+NO_TABLE = ("**O que fazer:** abra a página e veja se o módulo dito em cima continua certo. Se ele precisar mudar, corrija no repositório CorrerIA. Se não, feche esta issue.")
 WHAT_TO_DO = ("**O que fazer:** abra a página, veja se {tables} muda e, se mudar, corrija a tabela e ponha o dia de hoje em `updated`. "
               "As casas recebem em até um dia. Se não mudar nada, feche esta issue.")
 
@@ -240,6 +245,26 @@ def run_number(table, name, read):
     return run
 
 
+def run_open_sources(folder, today, _save, due, review=open_sources.review, home=open_sources.review_home_assistant):
+    """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque quem lê essas fontes é o módulo)."""
+    asked = [source for source in open_sources.OPEN if due(source[0])]
+    changed, unread, right = review(load(folder, "service-addresses")["data"], sources=asked) if asked else ({}, {}, 0)
+    issues = [{"mark": f"source {watch.fingerprint(name + why)[:16]}", "title": f"{name}: a resposta mudou",
+               "body": f"**Quem lê:** {reader}\n\n**Onde:** {address}\n\n{quote(why)}\n\n**O que fazer:** abra o endereço. Se ele mudou, corrija onde ele mora (`tables/service-addresses.json` ou o módulo). Se a "
+                       "resposta mudou de forma, o módulo e o `robot/open_sources.py` precisam aprender a nova."} for name, (reader, address, why) in changed.items()]
+    say(f"Fontes abertas: {right} certas" + "".join(f"; {name} mudou" for name in changed) + "".join(f"; {name}: {why}" for name, why in unread.items()))
+    failed = [f"{name}: {why}" for name, why in unread.items()]
+    if due(HOME_NAMES):
+        gone, unseen, there = home()
+        say(f"{HOME_NAMES}: {there} nomes no lugar" + "".join(f"; sumiu {x}" for x in gone))
+        if gone:
+            issues.append({"mark": f"home-assistant {watch.fingerprint(' '.join(gone))[:16]}", "title": "Home Assistant: um nome que os módulos usam some na próxima versão",
+                           "body": "Na versão que ainda vai sair (o ramo `dev`):\n\n" + "\n".join(f"- {x}" for x in gone) + "\n\n**Onde:** https://github.com/home-assistant/core/tree/dev/homeassistant/components\n\n"
+                                   "**O que fazer:** veja no repositório do Home Assistant o que entrou no lugar e ensine os módulos antes de a versão sair, sem perder a de hoje."})
+        failed += [f"{HOME_NAMES}: {file}, {why}" for file, why in unseen.items()][:1]
+    return issues, failed, ""
+
+
 def run_android(_folder, today, _save, review=android_levels.review):
     """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque não é tabela)."""
     try:
@@ -254,6 +279,23 @@ def run_android(_folder, today, _save, review=android_levels.review):
         return [], [f"{ANDROID}: {e}"], ""
     say(f"{ANDROID}: {said}")
     return issues, [], ""
+
+
+def run_review(name, where, review, program):
+    """Quem só confere, sem mudar tabela: review(folder, today) devolve (as issues, o resumo). where: a página, para a issue de quando ela muda de forma."""
+    def run(folder, today, _save, review=review):
+        try:
+            issues, said = review(folder, today)
+        except fetch.WrongPage as e:
+            say(f"{name}: não conferi. {e}")
+            return [{"mark": f"{program} {watch.fingerprint(str(e))[:16]}", "title": f"{name}: não entendi a página",
+                     "body": f"**Onde:** {where}\n\n{quote(str(e))}\n\n**O que fazer:** abra a página. Se ela mudou de forma, o módulo que a lê e o `robot/{program}.py` precisam aprender a nova."}], [], ""
+        except fetch.FetchError as e:
+            say(f"{name}: não conferi. {e}")
+            return [], [f"{name}: {e}"], ""
+        say(f"{name}: {said}")
+        return issues, [], ""
+    return run
 
 
 def run_treasury(folder, today, _save, review=treasury.review):
@@ -442,11 +484,12 @@ def run_watch(folder, today, save, due=lambda name: True, read_all=watch.read_al
             if pages[name] != state["pages"].get(name):
                 write(os.path.join(texts_folder, f"{name}.txt"), texts[name])
         write(path, json.dumps({"checked": today, "pages": pages}, ensure_ascii=False, indent=1) + "\n")
-    issues = [{"mark": f"{c['name']} {c['fingerprint'][:16]}", "title": f"Conferir {' e '.join(c['tables'])}: a página oficial mudou",
-               "body": f"**Mudou:** {c['title']}\n\n**Onde:** {c['url']}\n\n{quote(c['difference'])}\n\n{WHAT_TO_DO.format(tables=' ou '.join(f"a tabela `tables/{t}.json`" for t in c['tables']))}"} for c in changes]
-    issues += [{"mark": f"watch {name} {today[:7]} {watch.fingerprint(wrong[name])[:16]}", "title": f"Conferir {' e '.join(tables)}: não entendi a página oficial",
-                "body": f"**Página:** {title}\n\n**Onde:** {url or sources[tables[0]]}\n\nEla mudou de forma, e o robô não sabe dizer se a tabela muda. Continua valendo a de antes.\n\n{quote(wrong[name])}\n\n"
-                        "**O que fazer:** abra a página e confira a tabela. Depois, o `robot/watch.py` precisa aprender a forma nova."} for name, tables, title, url, _ in watch.PAGES if name in wrong]
+    subject = lambda tables, title: " e ".join(tables) or title.partition(":")[0]  # noqa: E731
+    issues = [{"mark": f"{c['name']} {c['fingerprint'][:16]}", "title": f"Conferir {subject(c['tables'], c['title'])}: a página oficial mudou",
+               "body": f"**Mudou:** {c['title']}\n\n**Onde:** {c['url']}\n\n{quote(c['difference'])}\n\n{WHAT_TO_DO.format(tables=' ou '.join(f"a tabela `tables/{t}.json`" for t in c['tables'])) if c['tables'] else NO_TABLE}"} for c in changes]
+    issues += [{"mark": f"watch {name} {today[:7]} {watch.fingerprint(wrong[name])[:16]}", "title": f"Conferir {subject(tables, title)}: não entendi a página oficial",
+                "body": f"**Página:** {title}\n\n**Onde:** {url or sources[tables[0]]}\n\nEla mudou de forma, e o robô não sabe dizer o que muda para os módulos. Continua valendo o de antes.\n\n{quote(wrong[name])}\n\n"
+                        f"**O que fazer:** abra a página e confira {'a tabela' if tables else 'o módulo dito em cima'}. Depois, o `robot/watch.py` precisa aprender a forma nova."} for name, tables, title, url, _ in watch.PAGES if name in wrong]
     return issues, [f"{name}: {reason}" for name, reason in failed.items()]
 
 
@@ -459,9 +502,13 @@ def sources(folder):
     for table in app_codes.NAMES:
         pages |= {name: (url, (*pages.get(name, ("", ()))[1], table)) for name, url in app_codes.projects(table).items()}
     pages |= {name: (url or load(folder, tables[0])["source"], tables) for name, tables, _, url, _ in watch.PAGES}
+    addresses = load(folder, "service-addresses")["data"]
+    pages |= {name: ((place if place.startswith("https://") else addresses[place]) + rest, ()) for name, _, place, rest, _ in open_sources.OPEN}
+    pages |= {HOME_NAMES: (open_sources.CORE, ())}
     pages |= {CHROME: (weekly_numbers.CHROME, ("browser",)), RATES: (weekly_numbers.BANK.format(weekly_numbers.SERIES["cdi"]), ("starting-rates",))}
     return {**pages, PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)), AIRPORTS: (airports.SOURCE, ("airports",)), HOLIDAYS: (holidays.API.format(datetime.date.today().year), ("holidays",)), ANDROID: (android_levels.VERSIONS, ()),
-            TREASURY: (treasury.SITE, ("service-addresses",)), receipt_portals.NAME: (receipt_portals.SOURCE, ("receipt-portals",)), openrouter_limits.NAME: (openrouter_limits.SOURCE, ("openrouter-limits",)), BANKS: (central_bank.SOURCE, ("banks",)), LINKS: (links.HOME, links.TABLES), FUNDS: (cvm_funds.SITE, ("service-addresses",))}
+            TREASURY: (treasury.SITE, ("service-addresses",)), receipt_portals.NAME: (receipt_portals.SOURCE, ("receipt-portals",)), openrouter_limits.NAME: (openrouter_limits.SOURCE, ("openrouter-limits",)), BANKS: (central_bank.SOURCE, ("banks",)), LINKS: (links.HOME, links.TABLES), FUNDS: (cvm_funds.SITE, ("service-addresses",)),
+            HOME_ASSISTANT: ("https://alerts.home-assistant.io", ("service-addresses",)), MCP: (mcp_versions.SPEC, ())}
 
 
 def neglected(folder, pages):
@@ -523,8 +570,12 @@ def settle(pending, failed, today, pages):
 
 # {o que diz quando não consegue ler: como lê}, uma vez por semana. Os limites do Google, os sites oficiais, os códigos e a vigia têm várias páginas, e cada uma é tentada à parte
 CHROME, RATES = "Versão do Chrome", "Índices de partida"
+HOME_NAMES = "Nomes do Home Assistant"
 WEEKLY = {CHROME: run_number("browser", CHROME, lambda today: {"chrome": weekly_numbers.chrome()}), RATES: run_number("starting-rates", RATES, weekly_numbers.rates), PHARMACY: run_popular_pharmacy, AIRPORTS: run_airports, HOLIDAYS: run_holidays, ANDROID: run_android, TREASURY: run_treasury,
-          receipt_portals.NAME: run_receipt_portals, openrouter_limits.NAME: run_openrouter, BANKS: run_banks, LINKS: run_links, FUNDS: run_funds}
+          receipt_portals.NAME: run_receipt_portals, openrouter_limits.NAME: run_openrouter, BANKS: run_banks, LINKS: run_links, FUNDS: run_funds,
+          HOME_ASSISTANT: run_review(HOME_ASSISTANT, "https://alerts.home-assistant.io e https://github.com/home-assistant/core/security/advisories",
+                                     lambda folder, _today: home_assistant_alerts.review(load(folder, "service-addresses")["data"]), "home_assistant_alerts"),
+          MCP: run_review(MCP, mcp_versions.SPEC, lambda _folder, _today: mcp_versions.review(), "mcp_versions")}
 
 
 def main(args=None):
@@ -542,7 +593,7 @@ def main(args=None):
     models = run_ai_models(options.tables, today, save)
     *done, summary = run_ai_prices(options.tables, today, save)
     rounds = [done, models, *(run(options.tables, today, save) for name, run in WEEKLY.items() if due(name)), run_google_limits(options.tables, today, save, due),
-              run_official_sites(options.tables, today, save, due), run_app_codes(options.tables, today, save, due),
+              run_open_sources(options.tables, today, save, due), run_official_sites(options.tables, today, save, due), run_app_codes(options.tables, today, save, due),
               (*run_watch(options.tables, today, save, due), "")]
     issues, failed = [x for r in rounds for x in r[0]], [x for r in rounds for x in r[1]]
     messages = sorted((r[2] for r in rounds if r[2]), key=lambda m: m.endswith("sem mudança"))  # a primeira é o título do commit

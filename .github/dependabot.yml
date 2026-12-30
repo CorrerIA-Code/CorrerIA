@@ -41,6 +41,12 @@ updates:
     schedule: { interval: monthly }
     groups: { android: { patterns: ["*"] } }
     commit-message: { prefix: "Versões" }
+  # a conferência do código Python
+  - package-ecosystem: pip
+    directory: "/tools"
+    schedule: { interval: monthly }
+    groups: { conferencia: { patterns: ["*"] } }
+    commit-message: { prefix: "Versões" }
   # o MCP Brasil é código de terceiro: antes de aceitar, releia o que mudou nele (extras/mcp-brasil/README.md)
   - package-ecosystem: pip
     directory: "/extras/mcp-brasil"

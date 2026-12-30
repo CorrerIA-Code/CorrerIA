@@ -43,7 +43,7 @@ const KEYS = {
   },
   tavily: {
     name: 'Tavily', icon: 'globe',
-    lead: 'Pesquisa na internet para a Conversa, sem gastar a busca da IA. São 1.000 pesquisas grátis por mês.',
+    lead: 'Pesquisa na internet para a Conversa, sem gastar a busca da IA. O plano grátis dá pesquisas todo mês, e o cartão mostra quantas já foram.',
     steps: () => html`<li>Crie uma conta grátis em ${site('https://app.tavily.com/', 'app.tavily.com')}. Não pede cartão.</li>
         <li>Copie a chave, que começa com tvly-, cole aqui e toque em <b>Salvar e testar</b>.</li>`,
   },
@@ -64,7 +64,7 @@ export function keyCard(e, id, extra = '') {
 export function tavilyCard(e) {
   const T = e.tavily;
   return keyCard(e, 'tavily', !T ? '' : html`${toggleRow('tavily', T.on, 'globe', 'Pesquisar pelo Tavily', 'Quando os créditos do mês acabam, a IA de sempre pesquisa.')}
-      ${T.on ? faixaCota('Usado neste mês', T.cota.usadas, T.cota.limite, 'créditos', T.acabou) : ''}
+      ${T.on && T.cota ? faixaCota('Usado neste mês', T.cota.usadas, T.cota.limite, 'créditos', T.acabou) : T.on && T.acabou ? html`<div class="status erro">Os créditos do mês acabaram.</div>` : ''}
       ${T.on && T.erro ? html`<div class="status manual">${T.erro}</div>` : ''}`);
 }
 

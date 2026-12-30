@@ -104,7 +104,7 @@ resto que sai de propósito (a Tela cheia, a letra à mão, a folha impressa) es
    `git diff -U0 -- apps/<app> | grep -n -E '^\+.*(letter-spacing|flex-direction: *column)'`
 3. **A régua dos oito módulos**: `python3 tools/measures.py <pasta da demonstração> [módulo]` abre as telas e mede o que o navegador desenhou: altura, cantos, borda, letra e ícone dos botões e dos
    campos, a chave, os cartões, os vãos, a fileira de botões, o alinhamento à esquerda, o texto cortado e o link na cor do navegador (azul, e roxo depois de aberto). Com `--where <palavra>`, diz a
-   aba, o cartão e o texto. É ela que acha as duas regras certas que dão uma tela errada, o que o CSS sozinho não mostra. Medida nova na tabela daqui entra no `STANDARD` dela.
+   aba, o cartão e o texto. Com `--same`, compara **o mesmo cartão nos oito**: a letra, a cor, o ícone, os cantos e o fundo que mudam de um módulo para outro. É ela que acha as duas regras certas que dão uma tela errada, o que o CSS sozinho não mostra. Medida nova na tabela daqui entra no `STANDARD` dela.
 4. No teste de tela do app (o arquivo da tela, nunca a bateria inteira), a **régua** de `reference/measures.md`: o
    elemento novo contra a referência do mesmo papel (letra, peso, altura, padding, borda, cantos, vão, ícone) devolve `[]`.
 5. O respiro de cima do cartão é igual ao de baixo (±2 px), medido no mesmo teste.

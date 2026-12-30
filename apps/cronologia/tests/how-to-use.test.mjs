@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { novaPagina } from "./_page.mjs";
 import { AI } from "../rootfs/app/ai/ai.js";
 import { Ferramentas, MANUAL } from "../rootfs/app/ai/tools.js";
+import { guideNumbers } from "../rootfs/app/services/cleaner-rules.js";
 
 novaPagina();
 await import("../frontend/src/shared/open-path.js");
@@ -32,6 +33,14 @@ test("a pergunta de como usar leva o manual e o que está ligado; a resposta vol
   assert.match(sem.pedido, /Manual do CronologIA/);
   assert.ok(!sem.pedido.includes("ligado agora"));
   assert.ok(!("caminhos" in sem.out));
+});
+
+test("o manual manda olhar em Tabelas, e a IA recebe o número de hoje", async () => {
+  assert.equal(guideNumbers(new Date(2026, 10, 5)), "A guia do eSocial vence no dia 20 do mês seguinte (se não é dia útil, no dia útil de antes). Quem trabalha mais de 2 dias por semana na mesma casa é empregado doméstico.");
+  assert.match(MANUAL.resposta("quando vence a guia do eSocial da diarista", "", guideNumbers), /\nOs números de hoje, das tabelas que o manual cita: A guia do eSocial vence no dia 20/);
+  assert.ok(!MANUAL.resposta("contar os dias para a viagem", "", guideNumbers).includes("números de hoje"), "só quando o trecho fala de tabela");
+  const { pedido } = await conversa(["Como faço para ver a guia do eSocial da diarista?"], "No Agora.", { numbers: guideNumbers });
+  assert.match(pedido, /Os números de hoje, das tabelas que o manual cita: A guia do eSocial/);
 });
 
 test("a pergunta dos dados não leva o manual, nem vira botão", async () => {

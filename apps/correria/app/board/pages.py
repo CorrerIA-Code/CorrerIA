@@ -27,7 +27,7 @@ def linhas_modelo(tipo, estados, mapa=None, apps=None, limites=None):
     if tipo in casa:
         return casa[tipo](estados, mapa)
     if tipo == "casa_em_dia":
-        return house._casa_em_dia(estados, backup=(apps or {}).get("casa:backup"), urgente=(apps or {}).get("casa:urgente"))
+        return house._casa_em_dia(estados, backup=(apps or {}).get("casa:backup"), urgente=(apps or {}).get("casa:urgente"), stale_since=(apps or {}).get("casa:urgente_sem_ler"))
     casa177 = {"presenca": board_apps._presenca, "movimento": house._movimento, "ligados": house._ligados, "aspirador": house._aspirador, "despertadores": house._despertadores}
     if tipo in casa177:
         return casa177[tipo](estados, mapa)

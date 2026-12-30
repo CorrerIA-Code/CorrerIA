@@ -8,6 +8,7 @@ import math
 import unicodedata
 from datetime import date, timedelta
 
+from services import ethanol
 from services.chart_drawing import PDF_COR, no_pdf, rgb, spoken, svg
 from shared import pdf, pdf_parts
 
@@ -25,7 +26,6 @@ GASTO_RUIM, GASTO_BOM = 15, -10  # % contra a média dos 3 meses antes
 CESTA_ITENS = 3  # os itens com preço nos dois meses: com menos, a conta de um item só viraria a da casa
 CESTA_RUIM, CESTA_BOM = 5, -2  # % no período do cartão
 COMB_PRODUTOS = (("gasolina", "Gasolina", "traco"), ("etanol", "Etanol", "etanol"))
-ETANOL_VALE = 0.70  # o etanol compensa até 70% do preço da gasolina
 
 
 def norm(s):
@@ -367,9 +367,9 @@ def texto_cesta(c):
     return t + (f". O que mais {'puxou' if c['pct'] > 0 else 'baixou'}: {_juntar(c['puxou'])}" if c["puxou"] else "")
 
 
-def combustivel(serie, hoje):
+def combustivel(serie, hoje, ethanol_limit=ethanol.ETHANOL_LIMIT):
     """O preço médio da gasolina e do etanol por mês, na cidade da casa (a ANP, guardada a cada leitura em
-    `/data/combustivel_mes.json`: {meses: {AAAA-MM: {produto: [média, postos]}}})."""
+    `/data/combustivel_mes.json`: {meses: {AAAA-MM: {produto: [média, postos]}}}). abasteca: o que sai mais barato no carro da casa."""
     meses = meses_ate(hoje)
     ms = (serie or {}).get("meses") or {}
     linhas = [{"mes": m, **{p: (num((ms.get(m) or {}).get(p, [None])[0]) if isinstance((ms.get(m) or {}).get(p), list) else None)
@@ -384,7 +384,7 @@ def combustivel(serie, hoje):
     ult = com[-1] if com else {}
     razao = round(ult["etanol"] / ult["gasolina"], 2) if ult and ult.get("etanol") else None
     return {"meses": linhas, "n": len(com), "pct": pct, "ref": ref, "sinal": sinal, "gasolina": ult.get("gasolina"), "etanol": ult.get("etanol"),
-            "razao": razao, "cidade": (serie or {}).get("cidade") or ""}
+            "razao": razao, "abasteca": ethanol.fuel_to_buy(razao, ethanol_limit), "cidade": (serie or {}).get("cidade") or ""}
 
 
 def texto_combustivel(c):
@@ -395,7 +395,7 @@ def texto_combustivel(c):
         t += (f", quase o mesmo de {nome_mes(c['ref'])}" if abs(c["pct"]) <= 2
               else f", {fmt_num(abs(c['pct']), 1).replace(',0', '')}% {'mais cara' if c['pct'] > 0 else 'mais barata'} que em {nome_mes(c['ref'])}")
     if c["razao"]:
-        t += f". O etanol custa {round(c['razao'] * 100)}% dela: abasteça com {'etanol' if c['razao'] <= ETANOL_VALE else 'gasolina'}"
+        t += f". O etanol custa {round(c['razao'] * 100)}% dela: abasteça com {c['abasteca']}"
     return t
 
 
@@ -645,14 +645,14 @@ def blocos(d, larg=W, letra=0):
     return out
 
 
-def dados(pagos, precos_dia, gastos, rep_itens, compras, hoje, comb=None, lista=None, hora_de_repor=0, tipo_da_loja=None, para_repor=0):
+def dados(pagos, precos_dia, gastos, rep_itens, compras, hoje, comb=None, lista=None, hora_de_repor=0, tipo_da_loja=None, para_repor=0, ethanol_limit=ethanol.ETHANOL_LIMIT):
     """Tudo o que a tela, o relatório, o PDF e o CorrerIA mostram. comb: None com os Postos desligados (o gráfico some); lista: os itens da
     lista com o mais barato (o Mostrar itens); tipo_da_loja: o tipo de cada loja dos gastos; para_repor: quantos o Para repor do Agora
     mostra; hora_de_repor: os que já estão na hora e fora da lista (o sensor e o indicador do CorrerIA)."""
     comps = comparacoes(pagos, precos_dia)
     d = {"em": hoje, "pago": pago_acima(comps, hoje), "economia": economia(comps, hoje), "gasto": gasto(gastos, hoje, tipo_da_loja),
          "cesta": cesta(precos_dia, rep_itens, compras, hoje),
-         "reposicao": reposicao(rep_itens, compras), "combustivel": combustivel(comb, hoje) if comb is not None else None,
+         "reposicao": reposicao(rep_itens, compras), "combustivel": combustivel(comb, hoje, ethanol_limit) if comb is not None else None,
          "lista": lista or [], "hora_de_repor": hora_de_repor, "para_repor": para_repor}
     d["blocos"] = blocos(d)
     d["resumo"] = resumo(d)

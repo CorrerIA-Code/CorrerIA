@@ -45,6 +45,10 @@ def use_table(data):
     _table = data
 
 
+def plan_days():
+    return _table["reembolso"]
+
+
 def _nome(x):
     return " ".join(str(x or "").split())[:60]
 

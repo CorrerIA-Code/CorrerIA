@@ -48,6 +48,7 @@ export class AiBase {
     this.conversa = conversa;
     this.semHa = semHa;
     this.manual = null; // o manual (shared/manual.js) e o que está ligado no app, para o «Como faço para…?»: o servidor põe
+    this.numbers = null; // os números de hoje das tabelas que o manual cita: o servidor põe
     this.ligado = async () => "";
     this.usage = usage; // Uso da IA: every call to ai_task.generate_data is counted
     // the CorrerIA (shared/correria.js): its Claude and Gemini in the selects, and the way to them (the server sets it)
@@ -248,7 +249,7 @@ export class AiBase {
     if (files.length) last.anexos = files.map((f) => f.nome);
     const entity = await this._para(files.length);
     // «Como faço para…?»: numa pergunta de como usar o app, os trechos do manual e o que está ligado vão junto
-    const manual = this.manual ? this.manual.bloco(payload.messages.filter((m) => m.role === "user").map((m) => m.text), await this.ligado().catch(() => "")) : "";
+    const manual = this.manual ? this.manual.bloco(payload.messages.filter((m) => m.role === "user").map((m) => m.text), await this.ligado().catch(() => ""), this.numbers) : "";
     const prompt = soMaterial(chatInstructions({ ...payload, arquivos: files.length, manual }, now));
     return this._pedido({ entity, kind: "conversa", prompt, structure: CHAT_STRUCTURE, files }, (out, uso) => {
       const reply = replyOf(out);

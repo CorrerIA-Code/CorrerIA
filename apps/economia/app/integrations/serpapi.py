@@ -15,7 +15,7 @@ from services import shopping_list
 import settings
 import state
 from stores import names, store_list
-from shared import safe_files
+from shared import mercado_livre_condition, safe_files
 
 # O SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA. A chave fica em /data/segredos.json, com as
 # opções amazon, shopping (padrão True) e ml (serpapi_ml_opcao). Os resultados ficam guardados por 12 h, para economizar buscas do plano
@@ -26,6 +26,7 @@ SERPAPI_MAX_CACHE = 300
 
 
 SERPAPI_MUDO = "O SerpApi não respondeu. Tente de novo."
+ML_NOT_SEPARATED = "O Mercado Livre não separou os produtos novos dos usados: os preços dele ficam de fora hoje."
 
 
 class ErroSerpApi(Exception):
@@ -271,10 +272,20 @@ def busca_serpapi_amazon(cfg, itens=None):
     return _busca_serpapi_loja(cfg, nomes, "Amazon", _achados_amazon)
 
 
+def _ml_search(params):
+    kept = f"ml|{params['filters']}|{text.norm(params['q'])}" if "filters" in params else None
+    return serpapi_busca({"engine": "mercado_libre", **params}, cache_key=kept)
+
+
+ML_CONDITIONS = mercado_livre_condition.Conditions(os.path.join(settings.DATA, "mercado_livre_condicao.json"), _ml_search)
+
+
 def serpapi_ml_produtos(termo):
     """Os anúncios do Mercado Livre, só de produto novo (o filtro é o do próprio site)."""
-    params = {"engine": "mercado_libre", "filters": "ITEM_CONDITION:2230284", "q": str(termo)[:80]}
-    d = serpapi_busca(params, cache_key=f"ml|{text.norm(termo)}")
+    try:
+        d = ML_CONDITIONS.ask(mercado_livre_condition.NEW, str(termo)[:80])
+    except mercado_livre_condition.NotSeparated as e:
+        raise ErroSerpApi(ML_NOT_SEPARATED) from e
     return [x for x in (d.get("organic_results") or []) if isinstance(x, dict)]
 
 

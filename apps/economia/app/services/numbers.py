@@ -4,7 +4,7 @@ import os
 from services import charts_economia as graficos
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
-from services import fuel, price_history, restock, spending
+from services import ethanol, fuel, price_history, restock, spending
 import settings
 from stores import names
 from shared import safe_files
@@ -56,7 +56,8 @@ def dados_graficos(cfg=None, of=None, hoje=None):
     comb = (data_files.ler_json(COMB_MES, {}) or {}) if fuel.postos_on(cfg) else None
     return graficos.dados(pagos if isinstance(pagos, dict) else {}, precos if isinstance(precos, dict) else {}, spending.gastos_ler(hoje), restock.itens_reposicao(cfg),
                           {k: sorted(v) for k, v in compras.items()}, hoje, comb=comb if comb is None or isinstance(comb, dict) else {},
-                          lista=lista, hora_de_repor=hora, tipo_da_loja=tipo_da_loja(cfg, of), para_repor=vez)
+                          lista=lista, hora_de_repor=hora, tipo_da_loja=tipo_da_loja(cfg, of), para_repor=vez,
+                          ethanol_limit=ethanol.ethanol_limit(cfg))
 
 
 # O gasto de cada mês por tipo de loja (`mercado`, `farmacia`, `petshop` no `mensal` do indicadores), para o Orçamento × realizado do CorrerIA.

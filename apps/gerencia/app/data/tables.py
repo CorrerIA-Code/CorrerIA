@@ -1,10 +1,11 @@
 """As tabelas que mudam por fora (shared/live_tables.py): o imposto dos investimentos, o limite da educação no Imposto de renda, as frases dos avisos dos bancos, as datas dos feriados, a hora mais cara da luz,
 o prazo de reembolso do plano de saúde, o IOF da compra no exterior, a regra da poupança, os endereços das taxas do Tesouro Direto e das cotas da CVM, os bancos comuns, as assinaturas e os nomes sugeridos de milhas e de níveis de conta. O cartão Tabelas de Configurações › Dados mostra o dia das que estão em TITLES."""
 import os
+from datetime import date
 
 import settings
 from integrations import brasilapi
-from services import card_iof, holidays, income_tax, investment_tax, known_banks, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
+from services import calc, card_iof, holidays, income_tax, investment_tax, known_banks, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
 from shared import ai_errors, browser_agent, suggested_names
 from shared.live_tables import LiveTables, check_addresses
 
@@ -36,6 +37,15 @@ def for_screen():
     """O que a tela recebe com os dados: a lista do cartão e as tabelas com que ela faz a mesma conta."""
     return {"tables": TABLES.list(TITLES), "investment_tax": TABLES.data(TAX), "holiday_rules": TABLES.data(HOLIDAYS), "health_plan": TABLES.data(HEALTH_PLAN), "savings_rule": TABLES.data(savings_rule.TABLE), "suggested_names": TABLES.data(suggested_names.TABLE),
             "common_banks": TABLES.data(BANKS)}
+
+
+def numbers_for_ai():
+    """Os números que o manual manda olhar em Tabelas, para a IA que responde por ele."""
+    today = date.today()
+    limit, year = income_tax.education_limit(today.year)
+    iof = str(card_iof.rate(today.isoformat())).replace(".", ",")
+    return (f"{investment_tax.describe_table()} Imposto de renda: a educação abate até {calc.fmt_brl(limit)} por pessoa no ano, pela regra de {year}. "
+            f"Reembolso do plano de saúde: {refund.plan_days()} dias. IOF da compra no exterior: {iof}%.")
 
 
 def refresh_now():

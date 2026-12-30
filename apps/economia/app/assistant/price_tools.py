@@ -12,7 +12,7 @@ from helpers import dates, money, text_economia as text
 from integrations import google_quota, quotas, serpapi, tomtom
 from matching import size, vocabulary
 from search import brands, compare, focused, queue, run as search_run
-from services import allergy, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending
+from services import allergy, ethanol, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending
 import settings
 from stores import cart, map as map_mod, names, sites
 from assistant import schema
@@ -345,6 +345,10 @@ def _ferr_combustivel(a, cfg, of):
         for x in p["postos"][:5 if prod else 3]:
             onde = ", ".join(v for v in (x["rua"], x["bairro"], x.get("cidade"), f"a {str(x['km']).replace('.', ',')} km" if x.get("km") is not None else "") if v)
             out.append(f"- {money._reais3(x['preco'])}: {x['posto']}" + (f" ({onde})" if onde else "") + (f", {dm(x['data'])}" if x["data"] != p["data"] else ""))
+    average = {p["produto"]: p["media"] for p in e["produtos"]}
+    if prod in ("", "gasolina", "etanol") and average.get("gasolina") and average.get("etanol"):
+        ratio, limit = average["etanol"] / average["gasolina"], ethanol.ethanol_limit(cfg)
+        out.append(f"Na média, o etanol custa {round(ratio * 100)}% da gasolina. No carro desta casa, compensa até {limit}%: abasteça com {ethanol.fuel_to_buy(ratio, limit)}.")
     if e["velho"]:
         out.append(e["velho"])
     if e["buscando"]:

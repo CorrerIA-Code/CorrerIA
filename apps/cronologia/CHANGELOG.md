@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.278.4
+
+- **Guia do eSocial**: quantos dias por semana a lei deixa para uma diarista vem da tabela da guia, na tela, no manual e na resposta da IA.
+
 ## 1.278.3
 
 - **Telas**: os espaços entre campos e botões e o tamanho dos ícones ficaram iguais nos oito módulos.

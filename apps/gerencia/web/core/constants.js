@@ -5,7 +5,7 @@ import { S } from "./state.js";
 
 export const DEMO = !!window.GERENCIA_DEMO;
 export const noCelular = () => typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
-export const VERSAO = '1.247.4';
+export const VERSAO = '1.247.5';
 
 // ordem para sugerir cor a um banco novo
 export const CORES_BANCO = ['#62B5FF', '#B99BFF', '#4ED3A6', '#FFA23E', '#FF77A9', '#F2C14E', '#FF8A65', '#3CCBDA', '#FF5A4F', '#8F9BFF', '#8BD45F', '#B5B9C2'];

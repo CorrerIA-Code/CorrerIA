@@ -358,10 +358,10 @@ def _sem_resposta(estados, mapa):
         [{"nome": settings._nome_de(s), "valor": mapa.get(s["entity_id"]) or "", "tom": "atrasado"} for s in mudos[:catalog.MAX_SENSORES - 1]]  # Em vermelho
 
 
-def _casa_em_dia(estados, agora=None, backup=None, urgente=None):
+def _casa_em_dia(estados, agora=None, backup=None, urgente=None, stale_since=""):
     """Casa em dia: as atualizações pendentes (update.* ligado), as automações desligadas e o último backup (a mesma regra do
     casa_manutencao, no backup_ha.py). backup: o que o Home Assistant diz de onde ele está. urgente: a correção grave que falta nesta
-    versão ({corrigido, seguranca}), que vem primeiro."""
+    versão ({corrigido, seguranca}), que vem primeiro. stale_since: o dia em que as listas das falhas pararam de abrir."""
     ups = sorted((s for s in estados if str(s.get("entity_id") or "").startswith("update.") and s.get("state") == "on"), key=lambda s: dobrar(settings._nome_de(s)))
     autos = [s for s in estados if str(s.get("entity_id") or "").startswith("automation.") and s.get("state") == "off"]
     ha = next((s for s in ups if (s.get("attributes") or {}).get("title") == "Home Assistant Core"), None) if urgente else None
@@ -372,6 +372,8 @@ def _casa_em_dia(estados, agora=None, backup=None, urgente=None):
         nova = ha_alerts.versao(((ha or {}).get("attributes") or {}).get("latest_version"))
         nova = ha_alerts.por_extenso(nova) if nova and nova >= ha_alerts.versao(urgente["corrigido"]) else urgente["corrigido"]
         linhas.append({"nome": "Home Assistant", "valor": f"Atualize hoje · {nova}", "tom": "atrasado", "urgente": urgente})
+    if stale_since:
+        linhas.append({"nome": "Falhas graves do Home Assistant", "valor": f"sem resposta desde {stale_since[8:]}/{stale_since[5:7]}"})
     linhas += [{"nome": _corta((s.get("attributes") or {}).get("title") or settings._nome_de(s)), "valor": _corta((s.get("attributes") or {}).get("latest_version") or "", 20)}
                for s in ups[:3 if urgente else 4]]
     linhas.append({"nome": "Automações desligadas", "valor": str(len(autos)) if autos else "nenhuma"})

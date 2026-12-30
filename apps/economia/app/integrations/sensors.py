@@ -10,7 +10,7 @@ from ai import usage
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import home_assistant
-from services import fuel, numbers, offers, options, restock
+from services import ethanol, fuel, numbers, offers, options, restock
 import settings
 from stores import site_age
 
@@ -49,7 +49,7 @@ def estados_lista(cfg=None, of=None):
         "itens": len(com), "maior_desconto": achadas[0]["desconto"] if achadas else None, "ofertas": achadas[:10]}}
     out = {"sensor.economia_melhor_loja": melhor, "binary_sensor.economia_oferta": oferta, SENSOR_REPOR: estado_hora_de_repor(cfg)}
     if fuel.postos_on(cfg):
-        out[SENSOR_GASOLINA] = estado_gasolina()
+        out[SENSOR_GASOLINA] = estado_gasolina(cfg=cfg)
     return out
 
 
@@ -74,13 +74,13 @@ def estado_hora_de_repor(cfg, hoje=None):
         "unit_of_measurement": "itens", "state_class": "measurement", "itens": hora[:SENSOR_ITENS], "proximos_7_dias": prox[:SENSOR_ITENS]}}
 
 
-def estado_gasolina(hoje=None):
+def estado_gasolina(hoje=None, cfg=None):
     """O preço médio da gasolina do mês na cidade da casa, o mesmo do gráfico Combustível; sem preço, unknown. R$/L sem device_class: o
-    monetary do Home Assistant não aceita por litro. etanol, abasteca_com (etanol até 70% da gasolina, graficos.ETANOL_VALE) e
+    monetary do Home Assistant não aceita por litro. etanol, abasteca_com (pelo carro da casa, o ethanol.py) e
     variacao_mes (em %, contra o mês de antes; vazio sem ele)."""
     hoje = hoje or dates.hoje_br()
     serie = data_files.ler_json(numbers.COMB_MES, {}) or {}
-    c = graficos.combustivel(serie if isinstance(serie, dict) else {}, hoje)
+    c = graficos.combustivel(serie if isinstance(serie, dict) else {}, hoje, ethanol.ethanol_limit(config.ler_config() if cfg is None else cfg))
     com = [x for x in c["meses"] if x["gasolina"]]
     var = None
     if len(com) >= 2 and c["meses"].index(com[-2]) == c["meses"].index(com[-1]) - 1:
@@ -88,7 +88,7 @@ def estado_gasolina(hoje=None):
     return {"state": round(c["gasolina"], 2) if c["gasolina"] else "unknown", "attributes": {
         "friendly_name": "EconomIA: gasolina", "icon": "mdi:gas-station", "unit_of_measurement": "R$/L", "state_class": "measurement",
         "etanol": round(c["etanol"], 2) if c["etanol"] else None,
-        "abasteca_com": ("etanol" if c["razao"] <= graficos.ETANOL_VALE else "gasolina") if c["razao"] else None,
+        "abasteca_com": c["abasteca"],
         "variacao_mes": var}}
 
 

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.120.4
+
+- **Como faço para…?**: a parte comum aos módulos foi atualizada. Nada muda na tela.
+
 ## 0.120.3
 
 - **Telas**: os espaços entre campos e botões e o tamanho dos ícones ficaram iguais nos oito módulos.

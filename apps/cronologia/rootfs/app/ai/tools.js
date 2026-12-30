@@ -12,7 +12,7 @@ import { asActor } from "../helpers/actor.js";
 import { antesPedido, antesTexto, avisaSozinho } from "../services/notify-before.js";
 import { chegarPedido, chegarTexto, podeSair } from "../services/leave-time.js";
 import { NAO_SAIR } from "../services/leave-notice.js";
-import { DIA_MAX, foneBonito, foneLimpo, guideRule, limpaDiarista, linkDoZap, PALAVRA } from "../services/cleaner-rules.js";
+import { DIA_MAX, foneBonito, foneLimpo, guideNumbers, guideRule, limpaDiarista, linkDoZap, PALAVRA } from "../services/cleaner-rules.js";
 import { acharCarro, CADA_KM_MAX, CADA_KM_MIN, comLeitura, kmNoDia, kmTexto, lerKm } from "../services/car-rules.js";
 import { QUAIS as QUAIS_MED, TIPOS as TIPOS_MED, doPeriodo, quando as quandoMediu, texto as textoMedida } from "../services/measure-rules.js";
 import { acha, calendarVersion, dataBR, dosesDe, idadeTexto, marca, repete } from "../services/vaccine-rules.js";
@@ -659,7 +659,7 @@ export const FERRAMENTAS = [
     titulo: "Dia da diarista",
     grava: false,
     descricao:
-      "O dia da diarista, na véspera e no dia do compromisso dela: quando ela vem, os cômodos por onde começar (os que têm limpeza atrasada), os produtos que faltam comprar, a mensagem pronta e o link que abre o WhatsApp com ela. Nada é mandado: quem manda é a pessoa. Também a guia do eSocial perto de vencer, para quem vem 3 dias ou mais por semana.",
+      "O dia da diarista, na véspera e no dia do compromisso dela: quando ela vem, os cômodos por onde começar (os que têm limpeza atrasada), os produtos que faltam comprar, a mensagem pronta e o link que abre o WhatsApp com ela. Nada é mandado: quem manda é a pessoa. Também a guia do eSocial perto de vencer, para quem vem mais dias por semana do que a lei deixa.",
     entrada: obj({}),
   },
   {
@@ -1066,7 +1066,7 @@ export class Ferramentas {
   async _como_usar(a) {
     const pergunta = String(a.pergunta || "").trim().slice(0, 300);
     if (!pergunta) throw erro("pergunta: o que a pessoa quer saber fazer no CronologIA.");
-    return MANUAL.resposta(pergunta, await this._opcoes());
+    return MANUAL.resposta(pergunta, await this._opcoes(), guideNumbers);
   }
 
   async _opcoes() {

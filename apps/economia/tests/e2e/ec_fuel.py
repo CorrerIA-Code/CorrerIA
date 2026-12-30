@@ -111,6 +111,14 @@ async def main():
             await espera(pg, "() => document.querySelector('#opCombCada .pick[data-v=\"15\"]').getAttribute('aria-pressed') === 'true'")
             await pg.wait_for_timeout(500)
             check(app.config_salva().get("comb_cada") == 15, f"o prazo guardado ({app.config_salva().get('comb_cada')})")
+            # Até quanto o etanol compensa no carro da casa: vazio, o 70%
+            ethanol = pg.locator("#opEthanol")
+            check([await ethanol.input_value(), await ethanol.get_attribute("placeholder")] == ["", "70"], "sem o número da pessoa, o campo mostra o 70")
+            for typed, saved in (("7a4", 74), ("20", 74), ("", None)):
+                await ethanol.fill(typed)
+                await ethanol.blur()
+                await pg.wait_for_timeout(500)
+                check(app.config_salva().get("etanol_ate") == saved, f"«{typed}» guarda {saved} ({app.config_salva().get('etanol_ate')})")
             await abrir_mais(pg, "combustivel")
             await pg.wait_for_selector("#combCorpo .comb-card")
             check(await pg.evaluate(CARTOES) == ["Gasolina", "Pesquisa da ANP"], "na tela, só a gasolina")

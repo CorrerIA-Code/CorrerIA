@@ -351,5 +351,5 @@ def confere(dados, texto_, assunto_, hoje):
 def onde_conferir(assunto_, texto_=""):
     """Onde a pessoa confere, no lugar do link do e-mail."""
     if re.search(r"(multas?|infra[cç](ão|ao|ões|oes)|autua[cç](ão|ao|ões|oes)) de tr[aâ]nsito|ped[aá]gio|free[\s-]?flow|\bcnh\b|carteira de habilita", f"{assunto_}\n{texto_}", re.I):
-        return "Confira no aplicativo CNH do Brasil."
+        return "Confira no aplicativo da CNH."
     return "Confira no site ou no aplicativo do órgão."

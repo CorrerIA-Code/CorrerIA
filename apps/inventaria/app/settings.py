@@ -55,6 +55,7 @@ MERC_FILE = os.path.join(DATA_DIR, "precos_mercado.json")  # Preço médio de ve
 APAGADOS_ARQ = os.path.join(DATA_DIR, "apagados.json")  # O que saiu nos últimos 30 dias (Dados › Apagados; não entra no inventário)
 SEGREDOS_FILE = os.path.join(DATA_DIR, "segredos.json")  # chaves de APIs externas (600; nunca saem para a tela)
 APIS_CACHE_FILE = os.path.join(DATA_DIR, "apis_cache.json")  # cota mensal de Google Cloud Vision e SerpApi
+ML_CONDITION_FILE = os.path.join(DATA_DIR, "mercado_livre_condicao.json")  # os códigos de novo e de usado (mercado_livre_condition.py)
 VISION_API = os.environ.get("INV_VISION_API", "https://vision.googleapis.com/v1/images:annotate")
 SERPAPI_API = os.environ.get("INV_SERPAPI", "https://serpapi.com/search.json")
 SERPAPI_CONTA = os.environ.get("INV_SERPAPI_CONTA", "https://serpapi.com/account")

@@ -1,0 +1,65 @@
+"""As fontes que um módulo lê direto (tools/tables/robot/open_sources.py): o que conta como mudança, o que é só o site fora do ar, e os nomes do Home Assistant."""
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "tables", "robot"))
+import fetch  # noqa: E402
+import open_sources as O  # noqa: E402
+
+FIPE = ("Tabela FIPE", "o InventarIA", "fipe", "/001004-9", O.fields("0.valor", "0.anoModelo"))
+KEY = ("Loja", "o OdisseIA", "https://loja.exemplo.com", "/perfil", None)
+
+
+def answering(what):
+    def get(_url, _limit, _start):
+        if isinstance(what, Exception):
+            raise what
+        return what
+    return get
+
+
+class OpenSources(unittest.TestCase):
+    def ask(self, what, source=FIPE):
+        return O.review({"fipe": "https://fipe.exemplo.com"}, answering(what), (source,))
+
+    def test_the_answer_the_module_knows(self):
+        self.assertEqual(self.ask(b'[{"valor": "R$ 1", "anoModelo": 2020}]'), ({}, {}, 1))
+
+    def test_another_shape_opens_an_issue(self):
+        for body in (b'[{"preco": 1}]', b"[]", b"<html>", b'{"erro": "x"}'):
+            changed, unread, right = self.ask(body)
+            self.assertEqual((list(changed), unread, right), (["Tabela FIPE"], {}, 0), body)
+            self.assertEqual(changed["Tabela FIPE"][1], "https://fipe.exemplo.com/001004-9")
+
+    def test_a_site_out_of_the_air_is_not_a_change(self):
+        self.assertEqual(self.ask(fetch.FetchError("o site respondeu 500")), ({}, {"Tabela FIPE": "o site respondeu 500"}, 0))
+        self.assertEqual(list(self.ask(fetch.FetchError("o site respondeu 404"))[0]), ["Tabela FIPE"])
+
+    def test_the_one_that_asks_for_a_key(self):
+        self.assertEqual(self.ask(fetch.FetchError("o site respondeu 403"), KEY), ({}, {}, 1))
+        self.assertEqual(list(self.ask(fetch.FetchError("o site respondeu 404"), KEY)[0]), ["Loja"])
+
+    def test_the_addresses_are_allowed_and_exist(self):
+        with open(os.path.join(ROOT, "shared", "tables", "service-addresses.json"), encoding="utf-8") as f:
+            table = json.load(f)["data"]
+        for name, _, place, rest, _ in O.OPEN:
+            self.assertTrue(fetch.allowed((place if place.startswith("https://") else table[place]) + rest), name)
+
+    def test_the_names_of_home_assistant(self):
+        files = (("ai_task/services.yaml", ("generate_data", "outra")), ("sumiu.py", ("x",)))
+
+        def get(url, _limit, _start):
+            if url.endswith("sumiu.py"):
+                raise fetch.FetchError("o site respondeu 404")
+            return b"generate_data:"
+        gone, unread, there = O.review_home_assistant(get, files)
+        self.assertEqual((len(gone), unread, there), (2, {}, 1))
+        self.assertIn("outra", gone[0])
+        self.assertIn("sumiu.py", gone[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

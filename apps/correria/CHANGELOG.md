@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.230.0
+
+- **Correção urgente**: depois de 3 dias sem conseguir ler a lista de falhas do Home Assistant, o cartão **Avisos**, o quadro **Casa em dia** e a IA dizem desde quando.
+- **Tavily**: quantos créditos o plano dá, é o Tavily que diz. Até ele responder, o cartão não mostra um número.
+- **Avisos do governo**: a multa e o pedágio mandam conferir «no aplicativo da CNH», sem o nome dele, que muda.
+- **IAs conectadas**: um site novo do Claude passa a ser reconhecido sem atualizar o módulo.
+
 ## 1.229.2
 
 - **Telas**: os espaços entre campos e botões e o tamanho dos ícones ficaram iguais nos oito módulos.

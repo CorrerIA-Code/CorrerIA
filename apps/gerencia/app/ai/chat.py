@@ -13,6 +13,7 @@ from services.house_goods import frase_aviso
 from services import free_trials
 from services import hourly_salary
 from services import investment_tax
+from data import tables
 from integrations import shared_data
 from shared import manual
 from services import refund
@@ -395,7 +396,7 @@ def do_manual(historico, ligado):
     """O que o manual do app diz, quando a última mensagem pergunta como usar o app; "" nas
     outras. ligado: o que está ligado agora."""
     falas = [str(m.get("texto") or "") for m in historico if m.get("papel") != "ia"]
-    return MANUAL.bloco(falas, ligado()) if falas and manual.como(falas[-1]) else ""
+    return MANUAL.bloco(falas, ligado(), tables.numbers_for_ai) if falas and manual.como(falas[-1]) else ""
 
 
 def _resumo_acoes(m):

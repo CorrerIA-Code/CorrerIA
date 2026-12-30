@@ -4,6 +4,7 @@
 - `procurar(texto)`: os trechos do manual que falam disso, pelas palavras, sem IA e sem internet.
 - `bloco(texto, ligado)`: o que entra no pedido à IA: os trechos, o que está ligado agora e as regras.
 - `resposta(pergunta, ligado)`: a ferramenta como_usar, para o CorrerIA e as outras IAs.
+- `numbers`, nos dois: uma função que diz os números de hoje das tabelas. O manual manda olhar em Tabelas, e a IA que responde precisa do número.
 - `caminhos(resposta)`: os caminhos da tela que a resposta diz e que estão mesmo no manual: viram o botão Abrir."""
 import math
 import os
@@ -199,7 +200,11 @@ class Manual:
             out.append(t["texto"])
         return "\n".join(out)
 
-    def bloco(self, falas, ligado=""):
+    @staticmethod
+    def _numbers(found, numbers):
+        return f"Os números de hoje, das tabelas que o manual cita: {numbers()}" if numbers and "tabela" in dobrar(found) else ""
+
+    def bloco(self, falas, ligado="", numbers=None):
         """O que entra no pedido à IA quando a última fala da pessoa pergunta como usar o app; "" nas outras. falas: as da pessoa, em ordem."""
         falas = [str(f or "") for f in falas]
         if not falas or not como(falas[-1]) or not self.trechos():
@@ -214,6 +219,7 @@ class Manual:
             f"- Se os trechos não respondem, diga «Não achei isso no manual do {self.nome}.» Não invente botão, tela nem opção.",
             "Se a pergunta é sobre os dados da casa, responda pelos dados, sem o manual.",
             f"Manual do {self.nome}:\n{achou or '(nenhum trecho fala disso)'}",
+            self._numbers(achou, numbers),
             f"O que está ligado agora: {ligado[:LIGADO]}" if ligado else "",
         ] if x)
 
@@ -222,7 +228,7 @@ class Manual:
         return (f"Como se faz uma coisa no {self.nome}, pelo manual dele: o que tocar, em que tela fica e onde se liga. Use quando a pessoa pergunta como usar o {self.nome} ou onde fica uma opção "
                 "(«como faço para…», «onde ligo…», «dá para…»), não para ver ou mudar dados da casa.")
 
-    def resposta(self, pergunta, ligado=""):
+    def resposta(self, pergunta, ligado="", numbers=None):
         """A ferramenta como_usar: o que o manual diz, as telas de que ele fala e as regras de responder."""
         achou = self.texto(pergunta)
         if not achou:
@@ -230,4 +236,4 @@ class Manual:
         telas = "; ".join(" › ".join(ps) for ps in self.caminhos(achou, 8))
         return "\n".join(x for x in [
             f"O que o manual do {self.nome} diz. Responda em até 5 frases curtas, só com isto e com o caminho da tela por inteiro; se estiver desligado, diga primeiro onde se liga:",
-            achou, f"Telas: {telas}" if telas else "", f"O que está ligado agora: {ligado[:LIGADO]}" if ligado else ""] if x)
+            achou, self._numbers(achou, numbers), f"Telas: {telas}" if telas else "", f"O que está ligado agora: {ligado[:LIGADO]}" if ligado else ""] if x)

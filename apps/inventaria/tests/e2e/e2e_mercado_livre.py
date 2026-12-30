@@ -29,6 +29,8 @@ class SerpFalso(BaseHTTPRequestHandler):
             nome = q.get("q") or q.get("query") or q.get("search_query") or ""
             if q["engine"] == "google_shopping":
                 r = {"shopping_results": [{"title": nome, "extracted_price": p, "source": loja, "product_link": f"https://loja.exemplo.com.br/{int(p)}"} for p, loja in ((399.0, "Loja Ana"), (459.0, "Loja Beto"))]}
+            elif "filters" not in q:
+                r = {"filters": [{"id": "ITEM_CONDITION", "options": [{"name": "Novo", "value": "ITEM_CONDITION:2230284"}, {"name": "Usado", "value": "ITEM_CONDITION:2230581"}]}]}
             else:
                 r = {"organic_results": [{"position": n, "title": f"{nome} {fim}".strip(), "link": f"https://produto.mercadolivre.com.br/MLB-300000000{n}-anuncio", "product_id": f"MLB300000000{n}",
                                           "price": {"raw": f"R$ {p}", "extracted": p, "currency": "R$"}} for n, p, fim in ((1, 210.0, "usado"), (2, 240.0, ""), (3, 260.0, "seminovo"))]}
@@ -76,7 +78,7 @@ async def body(r, p):
         await pg.evaluate("document.querySelector('[data-slot=\"item-merc\"]').scrollIntoView({ block: 'center' })")
         await r.shot(pg, f"ficha-{size}")
         await ctx.close()
-    r.eq(PEDIDOS, ["google_shopping", "mercado_libre"], "duas buscas; abrir de novo não gasta outra")
+    r.eq(PEDIDOS, ["google_shopping", "mercado_libre", "mercado_libre"], "duas buscas e, uma vez por mês, a que pergunta os códigos; abrir de novo não gasta outra")
 
     # -- com a IA desligada, o Mais tem os Preços de mercado, e a tela, só eles
     ctx, pg = await r.page(b, "c390", "dark")

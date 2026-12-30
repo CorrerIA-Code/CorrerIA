@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.247.5
+
+- **Como faço para…?**: a IA diz o número de hoje do limite da educação, do imposto dos investimentos, do reembolso do plano de saúde e do IOF. O manual só dizia onde olhar.
+- **Manual**: o imposto de LCI e LCA sem data escrita, porque a data vem da tabela.
+
 ## 1.247.4
 
 - **Telas**: os espaços entre campos e botões e o tamanho dos ícones ficaram iguais nos oito módulos.

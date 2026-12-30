@@ -15,6 +15,7 @@ import { Rotas } from "./services/leave-notice.js";
 import { Limpeza } from "./services/cleaner.js";
 import { ROTA as FERRAMENTAS_ROTA } from "./shared/correria.js";
 import { MANUAL } from "./ai/tools.js";
+import { guideNumbers } from "./services/cleaner-rules.js";
 // the version is written only in config.yaml (copied into the image next to this file)
 import { VERSION } from "./helpers/version.js";
 import { naoAbre } from "./services/per-person.js";
@@ -166,6 +167,7 @@ Object.assign(home.trocas, {
   espera: Number(process.env.CRONOLOGIA_ESPERA_MS) || 30000, // o env: só nos testes
 });
 ai.manual = MANUAL; // «Como faço para…?», com o DOCS.md e as opções de agora
+ai.numbers = guideNumbers;
 ai.ligado = () => ferramentas._opcoes();
 ha.subscribe({ type: "subscribe_events", event_type: "mobile_app_notification_action" }, (ev) => lembrar.chegou(ev && ev.data).catch((err) => log.warn(`Lembrete: ${err.message}`)));
 setInterval(() => lembrar.tick().catch((err) => log.warn(`Lembretes: ${err.message}`)), 60 * 1000);

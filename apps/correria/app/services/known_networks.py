@@ -2,7 +2,9 @@
 que ela publica, uma vez por semana, só com o Avisar acesso estranho ligado; a última boa fica em /data/redes_cloudflare.json.
 
 Uma rede a mais esconde um acesso copiado, e uma a menos dá alarme falso. Por isso a lista vale inteira ou não vale: uma linha torta, uma rede larga demais ou de dentro
-da casa, ou uma lista curta demais, e fica a de antes."""
+da casa, ou uma lista curta demais, e fica a de antes.
+
+A mesma tabela diz para que sites o Claude pede para voltar depois do login: é por eles que o CorrerIA sabe que uma conexão é a do Claude (ai/oauth.py)."""
 import ipaddress
 import json
 import re
@@ -17,6 +19,10 @@ CLAUDE, CLOUDFLARE = "claude", "cloudflare"
 WIDEST = {4: 8, 6: 19}  # o menor prefixo que vale
 FEWEST = {CLAUDE: {4: 1, 6: 0}, CLOUDFLARE: {4: 8, 6: 4}}
 MOST = 200
+CLAUDE_HOSTS = "claude_volta"  # no data da tabela
+# O nome da empresa tem de ser o do dono do domínio: claude.exemplo.com, claude-login.com e *.claude.ai não passam
+HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*(?:claude|anthropic)\.[a-z]{2,10}")
+MOST_HOSTS = 10
 EVERY, RETRY = 7 * 86400, 6 * 3600
 MAX_BYTES, TIMEOUT = 32 * 1024, 15
 DOMAIN = "cloudflare.com"
@@ -51,11 +57,15 @@ def read(texts, company, before=()):
 
 
 def check_table(data):
-    """Confere a tabela inteira ({claude: [redes], cloudflare: [redes]}); levanta ValueError."""
+    """Confere a tabela inteira ({claude: [redes], cloudflare: [redes], claude_volta?: [sites]}); levanta ValueError. A tabela de antes não tem o claude_volta."""
     if not isinstance(data, dict):
         raise ValueError("as redes: a forma")
     for company in FEWEST:
         read(data.get(company), company)
+    if CLAUDE_HOSTS in data:
+        hosts = data[CLAUDE_HOSTS]
+        if not isinstance(hosts, list) or not 1 <= len(hosts) <= MOST_HOSTS or not all(isinstance(h, str) and HOST.fullmatch(h) for h in hosts):
+            raise ValueError("os sites do Claude")
 
 
 class CloudflareList:

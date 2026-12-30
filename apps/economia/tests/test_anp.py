@@ -220,7 +220,11 @@ class Servidor(Base):
         self.assertEqual(t[1:4], ["Gasolina: média R$ 6,09 em 2 postos (coleta de 24/11). Os mais baratos:", "- R$ 5,99: Posto Da Ana Ltda (Rua Das Flores 10, Centro), 23/11",
                                   "- R$ 6,19: Posto Do Beto Ltda (Rua Do Sol 10, Estação)"])
         t = S.usar_ferramenta("combustivel", {"produto": "álcool"}, "Claude").split("\n")
-        self.assertEqual(t[1:], ["Etanol: média R$ 4,19 em 1 posto (coleta de 23/11). Os mais baratos:", "- R$ 4,19: Posto Da Ana Ltda (Rua Das Flores 10, Centro)"])
+        self.assertEqual(t[1:], ["Etanol: média R$ 4,19 em 1 posto (coleta de 23/11). Os mais baratos:", "- R$ 4,19: Posto Da Ana Ltda (Rua Das Flores 10, Centro)",
+                                 "Na média, o etanol custa 69% da gasolina. No carro desta casa, compensa até 70%: abasteça com etanol."])
+        S.gravar_config(dict(S.ler_config(), etanol_ate=65))
+        self.assertTrue(S.usar_ferramenta("combustivel", {}, "Claude").endswith("No carro desta casa, compensa até 65%: abasteça com gasolina."))
+        self.assertNotIn("compensa", S.usar_ferramenta("combustivel", {"produto": "diesel s10"}, "Claude"), "só para quem pergunta de gasolina ou etanol")
         self.assertIn("não tem gnv pesquisado em Exemplópolis", S.usar_ferramenta("combustivel", {"produto": "gnv"}, "Claude"))
         with self.assertRaises(S.ErroFerramenta) as cm:
             S.usar_ferramenta("combustivel", {"produto": "querosene"}, "Claude")

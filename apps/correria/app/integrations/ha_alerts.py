@@ -7,7 +7,8 @@ Só conta o que a casa resolve atualizando o Home Assistant:
 - dos avisos de segurança, os graves e os críticos do Core, com a versão que corrige. As faixas são escritas à mão, cada uma de um jeito;
 a que não dá para entender fica de fora, sem alarme falso.
 
-O arquivo, fora do backup, guarda o que veio e a versão já avisada: a mesma correção, nas duas listas, avisa uma vez só."""
+O arquivo, fora do backup, guarda o que veio e a versão já avisada: a mesma correção, nas duas listas, avisa uma vez só. Guarda também desde
+quando uma lista não abre, para a tela dizer depois de STALE_DAYS dias."""
 import json
 import re
 import threading
@@ -16,16 +17,33 @@ import urllib.request
 from datetime import datetime
 
 from ai import central as C
+from data import tables
 
-LISTAS = {"alertas": "https://alerts.home-assistant.io/alerts.json",
-          "falhas": "https://api.github.com/repos/home-assistant/core/security-advisories?state=published&per_page=100"}
+LISTAS = {"alertas": "ha_alerts", "falhas": "ha_advisories"}  # o nome de cada endereço na tabela service-addresses
+QUERY = {"falhas": "?state=published&per_page=100"}
+FIELDS = {"alertas": {"integrations", "homeassistant"}, "falhas": {"severity", "state", "vulnerabilities"}}  # sem eles, a lista mudou de forma
+STALE_DAYS = 3
+PHONE_APPS = {"ios", "android"}  # o aplicativo do celular às vezes vem com o nome do Home Assistant
 DIA_SEG = 24 * 3600
 MAX_BYTES = 8_000_000
 DE_DIA = range(8, 22)  # as horas em que o aviso sai: a correção é de hoje, e não das 3 da manhã
-DO_CORE = {"home assistant core", "home assistant", "homeassistant", "home-assistant"}
 VERSAO = r"(20\d\d)\.(\d{1,2})(?:\.(\d+))?((?:b|rc|\.?dev)\d*)?"
 VERSAO_RE = re.compile(VERSAO)
 SEGURANCA_RE = re.compile(r"secur|vulnerab|GHSA|CVE", re.I)
+
+
+def address(k):
+    return tables.address(LISTAS[k]) + QUERY.get(k, "")
+
+
+def _letters(name):
+    return re.sub(r"[^a-z0-9]", "", str(name or "").lower())
+
+
+def core_names():
+    """Como o Core aparece nas listas, escritas à mão («Home Assistant», «homeassistant», «Home Assistant Core»): o dono e o repositório do endereço das falhas."""
+    owner, repository = tables.address(LISTAS["falhas"]).split("/")[4:6]
+    return {_letters(owner), _letters(owner + repository)}
 
 
 def versao(texto):
@@ -40,10 +58,10 @@ def por_extenso(v):
 
 def dos_alertas(lista):
     """[{de, corrigido, seguranca}] da lista de alertas."""
-    out = []
+    out, names = [], core_names()
     for a in lista if isinstance(lista, list) else []:
         ha = a.get("homeassistant") if isinstance(a, dict) else None
-        do_ha = any(isinstance(i, dict) and i.get("package") == "homeassistant" for i in (a.get("integrations") or [] if isinstance(a, dict) else []))
+        do_ha = any(isinstance(i, dict) and _letters(i.get("package")) in names for i in (a.get("integrations") or [] if isinstance(a, dict) else []))
         fim = versao(ha.get("resolved_in_version")) if isinstance(ha, dict) else None
         if do_ha and fim:
             de = versao(ha.get("affected_from_version") or ha.get("min"))
@@ -68,14 +86,13 @@ def faixa(vulneravel, corrigidas):
 
 def das_falhas(lista):
     """[{de, corrigido, seguranca}] da lista de falhas corrigidas."""
-    out = []
+    out, names = [], core_names()
     for a in lista if isinstance(lista, list) else []:
         if not isinstance(a, dict) or a.get("severity") not in ("high", "critical") or a.get("withdrawn_at") or a.get("state") != "published":
             continue
         for x in a.get("vulnerabilities") or []:
             p = (x.get("package") if isinstance(x, dict) else None) or {}
-            onde, nome = str(p.get("ecosystem") or "").lower(), str(p.get("name") or "").strip().lower()
-            if not (onde in ("", "pip", "other") and nome in DO_CORE or not nome and onde in DO_CORE):
+            if _letters(p.get("name") or p.get("ecosystem")) not in names or str(p.get("ecosystem") or "").lower() in PHONE_APPS:
                 continue
             f = faixa(x.get("vulnerable_version_range"), x.get("patched_versions"))
             if f:
@@ -119,6 +136,8 @@ class Alertas:
             em = d.get(f"{k}_em")
             out[k] = [{"de": str(x.get("de") or ""), "corrigido": str(x["corrigido"]), "seguranca": x.get("seguranca") is True} for x in d.get(k) or [] if serve(x)] if isinstance(d.get(k), list) else []
             out[f"{k}_em"] = em if isinstance(em, (int, float)) and not isinstance(em, bool) else 0
+            failing = d.get(f"{k}_sem_ler_desde")
+            out[f"{k}_sem_ler_desde"] = failing if isinstance(failing, (int, float)) and not isinstance(failing, bool) else 0
         return out
 
     def _gravar(self, d):
@@ -131,22 +150,30 @@ class Alertas:
         """Lê de novo as listas com mais de um dia. O que falhou fica como estava, para a próxima hora."""
         with self.trava:
             d, mudou = self._ler(), False
-            for k, url in LISTAS.items():
+            for k in LISTAS:
                 if 0 <= self.relogio() - d[f"{k}_em"] < DIA_SEG:
                     continue
                 try:
-                    lista = self.baixar(url)
-                    if not isinstance(lista, list):
+                    lista = self.baixar(address(k))
+                    if not isinstance(lista, list) or lista and not any(isinstance(x, dict) and FIELDS[k] <= x.keys() for x in lista):
                         raise ValueError("a lista mudou de formato")
-                    d.update({k: LER[k](lista), f"{k}_em": self.relogio()})
+                    d.update({k: LER[k](lista), f"{k}_em": self.relogio(), f"{k}_sem_ler_desde": 0})
                     mudou = True
                     self.calado.discard(k)
                 except Exception as e:  # noqa: BLE001 (sem internet, o site fora do ar ou com outro formato)
                     if k not in self.calado:  # uma vez só, até voltar
                         self.log(f"Correção urgente do Home Assistant: não consegui ler a lista de {k}:", str(e) or type(e).__name__)
                     self.calado.add(k)
+                    if not 0 < d[f"{k}_sem_ler_desde"] <= self.relogio():
+                        d[f"{k}_sem_ler_desde"], mudou = self.relogio(), True
             if mudou:
                 self._gravar(d)
+
+    def stale_since(self):
+        """O dia (AAAA-MM-DD) em que uma das listas parou de abrir, quando já faz STALE_DAYS dias; vazio com as duas em dia."""
+        d = self._ler()
+        since = min((d[f"{k}_sem_ler_desde"] for k in LISTAS if d[f"{k}_sem_ler_desde"]), default=0)
+        return datetime.fromtimestamp(since).strftime("%Y-%m-%d") if since and self.relogio() - since >= STALE_DAYS * DIA_SEG else ""
 
     def para(self, da_casa):
         """{corrigido, seguranca} da correção que falta nesta versão, ou None."""

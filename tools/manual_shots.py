@@ -388,6 +388,7 @@ SHOTS = {
            for name, source, status in (("tomtom", "TomTom", "tSt"), ("shopee", "Shopee", "shSt"), ("aliexpress", "AliExpress", "alSt"), ("serpapi", "SerpApi", "spSt"), ("brave", "Brave Search", "bSt"), ("instagram", "Instagram", "iSt"))},
         "casa": "Mais › Configurações › Casa",
         "combustiveis": "Mais › Combustíveis › Ver preços dos postos › ~900",
+        "combustiveis-opcoes": f"{OPCOES} › [Combustíveis]",
         "alergias": f"{OPCOES} › +Alergias da família › Agora › ~400 › ^Leite UHT integral",
         "setor": "Ações › ^Onde comprar",
         "foto-compra": f"{SHOP} › ^Café torrado e moído",

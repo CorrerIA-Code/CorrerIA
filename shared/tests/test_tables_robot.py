@@ -277,6 +277,9 @@ class WatchBase(unittest.TestCase):
                                                       "When you use Paid Services, Google doesn't use your prompts to improve our products.</p>").encode(),
                      self.SOURCES["service-limits"]: ("<td>CreateSource</td><td>20 requests per minute (RPM) per user</td><p>Maximum inline text_content payload size 1,000,000 bytes (1 MB)</p>"
                                                       "<p>Maximum uploaded file size (<code>UploadSource</code>) 200 MiB (209,715,200 bytes)</p>").encode(),
+                     "https://docs.tavily.com/documentation/api-reference/endpoint/usage.md": b"key: usage: limit: plan_usage: plan_limit: plan_usage:",
+                     "https://serpapi.com/mercado-libre-search-api": b'<pre>"options": [ { "name": "Novo",\n "value": "ITEM_CONDITION:1" }, { "name": "Usado", "value": "ITEM_CONDITION:2" }, { "name": "Marca", "value": "BRAND:3" }]</pre>',
+                     "https://claude.com/docs/connectors/building/authentication.md": b"register exactly this: https://claude.ai/api/mcp/auth_callback. Again, `https://claude.ai/api/mcp/auth_callback`",
                      "https://core.telegram.org/bots/api": b"<td>Text of the message to be sent, 1-4096 characters after entities parsing</td><p>For the moment, bots can download files of up to 20MB in size.</p>",
                      self.SOURCES["service-errors"]: "".join(f"<tr><td>{code}</td><td>O que este código do exemplo quer dizer.</td></tr>" for code in ("AADSTS50194", "AADSTS650059", "AADSTS700016", "AADSTS7000218")).encode(),
                      "https://developers.google.com/workspace/drive/api/guides/handle-errors": b"<code>rateLimitExceeded</code> <code>storageQuotaExceeded</code> <code>rateLimitExceeded</code>",
@@ -318,6 +321,9 @@ class WatchTest(WatchBase):
         self.assertEqual(texts["health-plan"], "efetuar o pagamento do reembolso no prazo máximo de 30 dias, contados da data da solicitação de reembolso pelo beneficiário")
         self.assertEqual([len(texts[name].split("\n")) for name in ("notebook-limits", "telegram-limits", "microsoft-errors", "google-errors")], [3, 2, 4, 2])
         self.assertIn("1-4096 characters", texts["telegram-limits"])
+        self.assertEqual(texts["mercado-livre-condition"], '"name": "Novo", "value": "ITEM_CONDITION:1"\n"name": "Usado", "value": "ITEM_CONDITION:2"')
+        self.assertEqual(texts["tavily-usage"], "plan_usage\nplan_limit")
+        self.assertEqual(texts["claude-callback"], "https://claude.ai/api/mcp/auth_callback")
         self.assertNotIn("AADSTS700016", texts["microsoft-errors"].split("\n")[0], "cada código só com a explicação dele")
         self.assertEqual((texts["claude-networks"], texts["cloudflare-ipv4"], texts["cloudflare-ipv6"]), ("160.79.104.0/21\n153.61.208.0/20", "173.245.48.0/20\n103.21.244.0/22", "2400:cb00::/32\n2a06:98c0::/29"))
         self.assertEqual(len(texts["gemini-terms"].split("\n")), 3, "o nível grátis, quem pode ler e o nível pago")
@@ -340,7 +346,7 @@ class WatchTest(WatchBase):
         self.site[watch.CMED] = self.site[self.ENCAT] = b"<html>"
         self.site[self.SOURCES["consumer-law"]] = b"<p>Art. 26. Revogado.</p><p>Art. 27."
         texts, failed, wrong = self.read()
-        self.assertEqual((set(texts), failed, wrong["icms-states"]), ({"vaccines-instruction", "allergens-list", "health-plan", "card-iof", "savings-law", "age-ratings", "gemini-terms", "cloudflare-check", "claude-networks", "cloudflare-ipv4", "cloudflare-ipv6", "notebook-limits", "telegram-limits", "microsoft-errors", "google-errors"}, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
+        self.assertEqual((set(texts), failed, wrong["icms-states"]), ({"vaccines-instruction", "allergens-list", "health-plan", "card-iof", "savings-law", "age-ratings", "gemini-terms", "cloudflare-check", "claude-networks", "claude-callback", "cloudflare-ipv4", "cloudflare-ipv6", "notebook-limits", "telegram-limits", "tavily-usage", "mercado-livre-condition", "microsoft-errors", "google-errors"}, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
         self.assertIn("não achei «Art", wrong["consumer-law"])
         self.assertIn("não achei a planilha", wrong["icms-columns"])
         self.assertIn("não achei a tabela", wrong["receipt-portals-qr"])
@@ -387,6 +393,16 @@ class UpdateTest(WatchBase):
 
     def files(self):
         return {os.path.relpath(os.path.join(d, n), self.tables).replace("\\", "/"): pathlib.Path(d, n).read_text(encoding="utf-8") for d, _, ns in os.walk(self.tables) for n in ns}
+
+    def test_a_page_of_no_table_says_which_module_reads_it(self):
+        self.run_it()
+        page = "https://docs.tavily.com/documentation/api-reference/endpoint/usage.md"
+        self.site[page] = b"key: usage: plan_usage: plan_limit: free_limit:"
+        found = self.run_it(31)[0]
+        self.assertEqual([x["title"] for x in found], ["Conferir Tavily: a página oficial mudou"])
+        self.assertIn("`apps/correria/app/integrations/tavily.py`", found[0]["body"])
+        self.assertIn("veja se o módulo dito em cima continua certo", found[0]["body"])
+        self.assertIn("+free_limit", found[0]["body"])
 
     def test_a_primeira_rodada_so_guarda_e_a_mudanca_vira_uma_issue(self):
         before = self.files()
@@ -513,7 +529,7 @@ class EveryTableTest(unittest.TestCase):
         pages = update.sources(TABLES)
         self.assertLessEqual({*update.WEEKLY, *(name for name, *_ in watch.PAGES)}, set(pages))
         for name, (url, tables) in pages.items():
-            self.assertTrue(url.startswith("https://") and (tables or name == update.ANDROID), name)
+            self.assertTrue(url.startswith("https://") and (tables or name in (update.ANDROID, update.MCP) or any(p[0] == name and "`" in p[2] for p in watch.PAGES)), name)
 
     def test_a_tabela_sem_robo_e_a_que_ninguem_ligou(self):
         with tempfile.TemporaryDirectory() as folder:

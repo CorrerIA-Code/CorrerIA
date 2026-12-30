@@ -62,6 +62,19 @@ class Listas(unittest.TestCase):
             self.assertEqual(A.das_falhas([fora]), [], fora)
         self.assertEqual(A.das_falhas({"message": "API rate limit exceeded"}), [])
 
+    def test_the_names_come_from_the_address(self):
+        self.assertEqual(A.core_names(), {"homeassistant", "homeassistantcore"})
+        data = {**S.tables.OTHERS.data("service-addresses"), "ha_advisories": "https://api.github.com/repos/home-assistant/nucleo/security-advisories"}
+        S.tables.check_services(data)
+        with mock.patch.object(S.tables, "address", data.get):
+            self.assertEqual(len(A.das_falhas([falha(nome="Home Assistant Nucleo"), falha(nome="Home Assistant Core")])), 1)
+        for bad in ("https://api.github.com/repos/outra-pessoa/core/security-advisories", "http://api.github.com/repos/home-assistant/core/security-advisories", "https://api.github.com/repos/home-assistant/core",
+                    "https://exemplo.org/repos/home-assistant/core/security-advisories"):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                S.tables.check_services({**data, "ha_advisories": bad})
+        with self.assertRaises(ValueError):
+            S.tables.check_services({**data, "ha_alerts": "https://alertas.exemplo.org/alerts.json"})
+
     def test_o_que_atinge_a_casa(self):
         itens = A.dos_alertas([alerta()]) + A.das_falhas([falha("2025.1.0 to 2025.10.1", "2025.10.2"), falha()])
         self.assertIsNone(A.atinge("2026.12.2", itens), "já atualizada")
@@ -82,7 +95,7 @@ class Listas(unittest.TestCase):
             pedidos.append((req.full_url, dict(req.header_items()), req.data))
             return io.BytesIO(b"[]")
         with mock.patch.object(A.urllib.request, "urlopen", abrir):
-            self.assertEqual([A.baixar(u) for u in A.LISTAS.values()], [[], []])
+            self.assertEqual([A.baixar(A.address(k)) for k in A.LISTAS], [[], []])
         self.assertEqual([p[0] for p in pedidos], ["https://alerts.home-assistant.io/alerts.json", "https://api.github.com/repos/home-assistant/core/security-advisories?state=published&per_page=100"])
         self.assertTrue(all(p[1:] == ({"Accept": "application/json", "User-agent": "Mozilla/5.0"}, None) for p in pedidos), pedidos)
 
@@ -98,7 +111,7 @@ class Guardadas(unittest.TestCase):
         return A.Alertas(self.arq, lambda *a: self.log.append(" ".join(map(str, a))), self.baixar, lambda: self.t, lambda: self.hora)
 
     def baixar(self, url):
-        k = next(k for k, u in A.LISTAS.items() if u == url)
+        k = next(k for k in A.LISTAS if A.address(k) == url)
         self.lidas.append(k)
         if isinstance(self.site[k], Exception):
             raise self.site[k]
@@ -136,6 +149,26 @@ class Guardadas(unittest.TestCase):
         self.site.update(alertas=[], falhas=[falha()])
         self.a.conferir()
         self.assertEqual(self.a.para("2026.5.0")["corrigido"], "2026.6.0")
+
+    def test_days_without_reading(self):
+        self.site["falhas"] = OSError("sem rede")
+        self.a.conferir()
+        self.t += (A.STALE_DAYS - 1) * A.DIA_SEG
+        self.a.conferir()
+        self.assertEqual(self.a.stale_since(), "", "um dia ou dois fora do ar não preocupam ninguém")
+        self.t += A.DIA_SEG
+        self.assertEqual(self.nova().stale_since(), datetime.fromtimestamp(1_000_000).strftime("%Y-%m-%d"), "o app reiniciou, e o primeiro dia continua")
+        self.site["falhas"] = [falha()]
+        self.a.conferir()
+        self.assertEqual(self.a.stale_since(), "", "voltou")
+
+    def test_a_list_with_another_shape_is_not_read(self):
+        self.site["alertas"] = [{"titulo": "Exemplo", "integracoes": []}]
+        self.a.conferir()
+        self.assertIn("a lista mudou de formato", self.log[0])
+        self.site["alertas"] = []
+        self.a.conferir()
+        self.assertEqual(self.a._ler()["alertas_sem_ler_desde"], 0, "nenhum alerta hoje é uma resposta boa")
 
     def test_o_arquivo_estragado(self):
         for d in ("não é json", json.dumps([1]), json.dumps({"alertas": 3, "falhas": [1, {"corrigido": "x"}, {"corrigido": "2026.1.0", "de": "y"}], "alertas_em": True, "avisado": "z"})):
@@ -242,6 +275,18 @@ class NoServidor(Base):
         self.versao = "2026.12.1"
         S.conferir_urgente()
         self.assertEqual(len(self.idos), 1)
+
+    def test_the_screen_says_it_cannot_read(self):
+        with mock.patch.object(S.ALERTAS_HA, "stale_since", lambda: "2026-12-20"):
+            self.assertNotIn("urgente_sem_ler", S.estado()["avisos"], "desligado, ninguém procura")
+            S.gravar_config({"urgente_aviso": True})
+            self.assertEqual(S.estado()["avisos"]["urgente_sem_ler"], "2026-12-20")
+            S.gravar_config({"urgente_aviso": False, "quadros_on": True, "quadro": self.CASA_EM_DIA})
+            read = S._leituras_do_quadro(lambda *p: "casa_em_dia" in p)
+            self.assertEqual(read["casa:urgente_sem_ler"], "2026-12-20")
+            self.assertIn({"nome": "Falhas graves do Home Assistant", "valor": "sem resposta desde 20/12"}, Q.linhas_modelo("casa_em_dia", [], {}, read))
+        S.gravar_config({"urgente_aviso": True})
+        self.assertNotIn("urgente_sem_ler", S.estado()["avisos"], "em dia")
 
     def test_a_chave(self):
         with mock.patch.object(S, "conferir_urgente") as confere:

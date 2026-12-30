@@ -119,10 +119,25 @@ class Key(Base):
         self.assertEqual((S.estado()["services"]["tavily"], S.estado()["tavily"]["cota"]["usadas"]), ({"key": "••••1234"}, 150))
         self.assertNotIn(KEY, json.dumps(S.estado()))
 
+    def test_no_number_until_tavily_says_one(self):
+        self.on()
+        self.api.usage_status = 500
+        self.assertIsNone(S.estado()["tavily"]["cota"])
+        self.assertNotIn("Tavily", S.texto_cotas())
+        self.api.usage_status, self.api.limit = 200, None
+        self.now += V.SYNC + 1
+        S.TAVILY.sync()
+        self.assertIsNone(S.TAVILY.quota(), "um plano sem limite não ganha um número daqui")
+        self.assertTrue(S.TAVILY.ready())
+        self.api.limit = 4000
+        self.now += V.SYNC + 1
+        S.TAVILY.sync()
+        self.assertEqual(S.TAVILY.quota(), {"usadas": 150, "limite": 4000, "restam": 3850})
+
     def test_the_smallest_of_the_two_limits(self):
         self.assertEqual(V.read_usage({"key": {"usage": 90, "limit": 100}, "account": {"plan_usage": 200, "plan_limit": 1000}}), (90, 100))
-        self.assertEqual(V.read_usage({"key": {"usage": 9, "limit": None}}), (9, 1000))
-        self.assertEqual(V.read_usage({}), (0, 1000))
+        self.assertEqual(V.read_usage({"key": {"usage": 9, "limit": None}}), (9, None), "sem limite dito, nenhum é inventado")
+        self.assertEqual(V.read_usage({}), (0, None))
 
 
 del TS

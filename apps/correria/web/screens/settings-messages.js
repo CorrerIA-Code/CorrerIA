@@ -14,6 +14,7 @@ import { PALETA } from "../shared/palette.js";
 import { toast } from "../shared/toast.js";
 import { chegadaOpcoes } from "./arrival.js";
 import { juntarE } from "./boards.js";
+import { diaBR } from "./more.js";
 import { guardarRondas } from "./rounds-ask.js";
 import { noCel } from "./settings-apps.js";
 import { paraQuem } from "./settings-mcp.js";
@@ -135,6 +136,7 @@ export function cardAvisos(e) {
       ${e.apps.length ? chave('aviso-parado', A.parado, 'plug', 'Módulo parado', daCasa().ha ? 'Depois de 30 minutos sem resposta de um módulo, avisa no sino do Home Assistant.' : 'Depois de 30 minutos sem resposta de um módulo, avisa quem administra o site.', 'Aviso de módulo parado') : ''}
       ${!daCasa().aparelhos ? '' : chave('aviso-urgente', A.urgente, 'alert', 'Correção urgente', 'Quando sai a correção de uma falha grave da sua versão do Home Assistant, avisa no celular quem administra.', 'Aviso de correção urgente')}
       ${A.urgente && admins && daCasa().aparelhos ? paraQuem(admins, 'urgente-para') : ''}
+      ${A.urgente && A.urgente_sem_ler && daCasa().aparelhos ? html`<p class="dica" id="urgente-sem-ler">Desde ${diaBR(A.urgente_sem_ler)} o CorrerIA não consegue ler a lista de falhas do Home Assistant. Até ela voltar, veja se há versão nova em Configurações › Sistema › Atualizações, no Home Assistant.</p>` : ''}
       ${!daCasa().aparelhos ? '' : chave('aviso-saiu', Q.on, 'door-open', 'Saiu e esqueceu ligado', 'Cinco minutos depois que o último sai de casa, avisa no celular o que ficou ligado ou aberto.', 'Saiu e esqueceu ligado')}
       ${Q.on && daCasa().aparelhos ? html`<div class="sub-op"><div class="sub-box" id="saiu-aviso">${saiuOpcoes(Q)}</div></div>` : ''}
       ${administra() ? chave('aviso-chegada', G.on, 'casa', 'Chegou em casa', 'Avisa no celular quando a pessoa chega e, na hora marcada, se ela ainda não chegou.', 'Chegou em casa')

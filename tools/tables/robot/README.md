@@ -36,18 +36,32 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `vaccines.json`, `investment-tax.json`, `income-tax.json`, `medicine-icms.json`, `domestic-worker.json`, `allergens.json`, `consumer-law.json`, `health-plan.json`, `card-iof.json`, `savings-rule.json`, `age-ratings.json`, `speech-privacy.json`, `known-networks.json` | só vigia: quando a página oficial muda, abre uma issue com o que mudou e onde olhar, uma por mudança |
 | `bank-notices.json`, `home-limits.json`, `service-addresses.json`, `peak-hours.json`, `suggested-names.json`, `streamings.json`, `ai-errors.json` | nada: nenhuma página traz isso de um jeito que o robô leia (a ANEEL só mostra as horas num painel; o robô avisa se ele muda de endereço). Com mais de 1 ano sem conferência, abre uma issue. Corrige-se à mão; as frases dos bancos, com um exemplo novo em `exemplos` |
 | `starting-models.json` | nada: a nota de cada modelo não tem uma fonte que o robô possa ler. No começo de cada trimestre, abre uma issue para uma pessoa conferir. O CorrerIA já escolhe sozinho o mais novo da mesma linha |
-| `service-limits.json` | vigia as páginas do Gemini Notebook e do Telegram. A da Meta não deixa um robô ler, e a Amazon não publica: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
+| `service-limits.json` | vigia as páginas do Gemini Notebook, do Telegram e do Tavily (este diz os créditos na própria resposta, e a página diz se ela muda de forma). A da Meta e a do Mercado Livre não deixam um robô ler, e a Amazon não publica: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
 | `service-errors.json` | vigia os códigos da Microsoft e do Google. A página da Meta não deixa um robô ler: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
 | `whatsapp-price.json` | nada: a Meta não deixa um robô ler as páginas dela. O preço só muda no primeiro dia de um trimestre, e é aí que abre uma issue para uma pessoa conferir |
 
 **As taxas do Tesouro Direto** não são tabela: o GerencIA baixa o arquivo dos dados abertos do Tesouro Transparente, no endereço que a ficha do conjunto diz. Na quarta, o robô confere que o arquivo
 está lá, com as colunas que o módulo lê e com menos de 10 dias. O site do Tesouro Direto pede verificação de robô: o endereço dele, em `service-addresses.json`, só uma pessoa confere.
 
+**As falhas graves do Home Assistant** saem de duas listas oficiais, que o CorrerIA lê na casa, com os endereços da `service-addresses.json`. Na quarta, o robô confere os campos
+das duas e abre uma issue quando aparece um nome que ele não conhece ou uma correção sem a versão escrita: as duas coisas fariam o aviso ficar mudo.
+
+**As versões do MCP** não têm tabela: uma versão nova pede código novo. Na quarta, o robô compara as que o CorrerIA fala, no repositório dele, com a da especificação e a da extensão
+das telas, e abre uma issue por versão nova, com o endereço do que mudou. Rascunho e candidata a lançamento não contam.
+
 **A cota dos fundos** também não é tabela: o GerencIA acha os arquivos na lista das pastas da CVM e as colunas no cabeçalho. Na quarta, o robô confere as duas pastas e os nomes das colunas, com
 10 segundos entre um pedido e outro, como o `robots.txt` dela pede. A `/api/` dela não aceita robô: não use.
 
 **Os sinais de que um site barrou** (`robot-walls.json`): só a Cloudflare escreve os dela numa página, que o robô vigia. Os dos outros uma pessoa confere uma vez por ano. Uma palavra nova
 entra só se nenhuma página comum a tem.
+
+**As fontes abertas que um módulo lê direto** também não são tabela: os avisos do INMET, o IBGE, os combustíveis da ANP, a Tabela FIPE (as duas fontes), o CEP, os livros, os jogos grátis, a foto da
+NASA, a previsão e o registro dos sites. Na quarta, o `robot/open_sources.py` faz o mesmo pedido do módulo, com um exemplo, e confere que a resposta ainda traz o que ele procura. A que muda de
+forma ou some abre uma issue, com quem lê e o começo da resposta. Módulo novo que lê uma fonte sem tabela: ponha uma linha na lista `OPEN`.
+
+**Os nomes do Home Assistant** que os módulos usam (as ações, os pedidos, os endereços) são conferidos na versão que ainda vai sair, o ramo `dev`: um que some ali some nas casas em um ou dois
+meses. A lista é a `HOME_ASSISTANT`, no mesmo arquivo. **A versão da API do Claude, as ferramentas de busca dele, o plano grátis da brapi e as novidades da Pluggy** ficam na vigia
+(`robot/watch.py`), sem tabela: a issue diz qual programa precisa aprender a novidade.
 
 **Os aplicativos do Android** não têm tabela: o número é de cada versão deles. Na quarta, o robô compara o `targetSdk` do repositório CorrerIA com o Android mais novo e com o
 mínimo do Google Play, e abre uma issue com o que conferir, uma por Android.

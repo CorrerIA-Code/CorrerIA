@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.192.0
+
+- **Etanol ou gasolina**: o carro de cada casa tem o seu número, em **Mais › Configurações › Opções › Combustíveis**. Ele vale nos Gráficos, no Relatório, no sensor da gasolina e na resposta da IA. Sem um número, continuam os 70%.
+- **Combustíveis pela IA**: a resposta diz também qual dos dois abastecer.
+- **Mercado Livre**: quais produtos são novos, é ele que diz. Se um dia não disser, os preços dele ficam de fora, e o cartão do SerpApi avisa.
+- **Mercado Livre: categorias**: quando ele pede para esperar, o EconomIA espera o tempo que ele disser.
+
 ## 1.191.2
 
 - **Telas**: os espaços entre campos e botões e o tamanho dos ícones ficaram iguais nos oito módulos.

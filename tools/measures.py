@@ -4,6 +4,7 @@
     python tools/build.py && python site/demo/build.py <pasta>    a demonstração
     python tools/measures.py <pasta> [módulo …]                    o resumo: cada regra, quantos casos por módulo e as medidas que aparecem
     python tools/measures.py <pasta> <módulo> --where [palavra]    cada caso, com a aba, o cartão e o texto (só as regras com a palavra)
+    python tools/measures.py <pasta> --same                        o mesmo cartão nos oito: a letra, a cor, o ícone, os cantos e o fundo que mudam de um para o outro
 
 Olha as Configurações, aba por aba, com os cartões abertos, e o Sobre. Mede a altura, os cantos e a borda dos botões e dos campos, a letra, os ícones, a chave, os cartões, os vãos, a fileira de
 botões, o alinhamento, o texto cortado e o link sem cor. O tools/style.py lê o CSS; aqui é o que o navegador desenhou, que é onde duas regras certas dão uma tela errada. Pede o playwright."""
@@ -100,8 +101,38 @@ MEASURE = r"""() => {
 }"""
 
 
-def measure(folder, app):
-    """[[aba, cartão, regra, medida, texto, o de baixo ou do lado]] de um módulo."""
+SAME = r"""() => {
+  const all = (root) => { let out = []; for (const n of root.querySelectorAll('*')) { out.push(n); if (n.shadowRoot) out = out.concat(all(n.shadowRoot)); } return out; };
+  const up = (n) => n.parentElement || (n.getRootNode() && n.getRootNode().host) || null;
+  const own = (n) => [...n.childNodes].filter((c) => c.nodeType === 3).map((c) => c.data).join(' ').replace(/\s+/g, ' ').trim();
+  const light = (c) => { const m = c.match(/[\d.]+/g); return m && (m.length < 4 || +m[3] > 0) ? Math.round((+m[0] * 0.3 + +m[1] * 0.59 + +m[2] * 0.11) / 12) * 12 : null; };
+  const back = (n) => { for (let p = n; p; p = up(p)) { const l = light(getComputedStyle(p).backgroundColor); if (l !== null) return l; } return 0; };
+  const nodes = all(document).filter((n) => n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden'), out = [];
+  for (const c of nodes) {
+    const s = getComputedStyle(c); if (parseFloat(s.borderTopLeftRadius) < 18 || c.getBoundingClientRect().width < 240) continue;
+    const inside = all(c).filter((n) => n.getClientRects().length), head = inside.find((n) => parseFloat(getComputedStyle(n).fontSize) >= 22 && (own(n) || n.textContent.trim()));
+    if (!head) continue;
+    const name = head.textContent.replace(/\s+/g, ' ').trim();
+    for (const n of inside) {
+      const g = getComputedStyle(n), r = n.getBoundingClientRect(), field = /^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName) && r.height >= 40, title = parseFloat(g.fontSize) >= 22;
+      const button = n.tagName === 'BUTTON' && r.height >= 30 && r.width >= 30 && !title && n.getAttribute('role') !== 'switch';
+      const says = field ? 'campo' : (button && !n.textContent.trim() ? `botão ${n.getAttribute('aria-label') || ''}` : own(n) || (button ? n.textContent : '')).replace(/\s+/g, ' ').trim();
+      if (says.length < 3 || says.length > 60 || (!own(n) && !field && !button)) continue;
+      const icon = n.querySelector('svg') || (n.previousElementSibling && n.previousElementSibling.tagName === 'svg' ? n.previousElementSibling : null), at = {};
+      at.letra = field || own(n) ? `${parseFloat(g.fontSize)}/${g.fontWeight}` : ''; at.cor = own(n) && !field ? light(g.color) : ''; at.fundo = field || button ? back(n) - back(up(n)) : '';
+      at.cantos = field || button ? (parseFloat(g.borderTopLeftRadius) * 2 >= r.height ? 'redondo' : parseFloat(g.borderTopLeftRadius)) : ''; at.altura = button || (field && n.tagName !== 'TEXTAREA') ? Math.round(r.height) : '';
+      if (button && !n.textContent.trim()) at.largura = Math.round(r.width);
+      const drawn = icon && (icon.querySelector('use') ? document.querySelector(icon.querySelector('use').getAttribute('href')) || icon : icon);
+      if (icon) at['ícone'] = [...drawn.children].map((x) => (x.getAttribute('d') || x.tagName + (x.getAttribute('r') || '')).replace(/[^\da-zA-Z.-]/g, '')).join('').slice(0, 24);
+      out.push([name, says, at]);
+    }
+  }
+  return out;
+}"""
+
+
+def measure(folder, app, script=MEASURE):
+    """[[aba, cartão, regra, medida, texto, o de baixo ou do lado]] de um módulo; com o SAME, [[aba, cartão, texto, {o que se vê: quanto}]]."""
     from playwright.sync_api import Error, sync_playwright
 
     import manual_shots as shots
@@ -118,9 +149,9 @@ def measure(folder, app):
                     shots.step(page, s)
                 page.evaluate("() => { for (const b of document.querySelectorAll('button')) if (b.textContent.trim() === 'Abrir tudo') b.click(); }")
                 shots.settle(page, 400)
-                for row in page.evaluate(MEASURE):
-                    if tuple(row) not in seen:
-                        seen.add(tuple(row))
+                for row in page.evaluate(script):
+                    if repr(row) not in seen:
+                        seen.add(repr(row))
                         found.append([tab, *row])
             except (shots.Missing, Error):
                 pass  # o módulo não tem esta aba
@@ -128,6 +159,28 @@ def measure(folder, app):
                 page.context.close()
         b.close()
     return found
+
+
+def compare_same(results):
+    """O mesmo texto no mesmo cartão, em três módulos ou mais: o que se vê tem de ser igual."""
+    seen = collections.defaultdict(dict)
+    for app, rows in results.items():
+        for _, card, says, looks in rows:
+            seen[card, says].setdefault(app, looks)
+    wrong = 0
+    for (card, says), by_app in sorted(seen.items()):
+        if len(by_app) < 3:
+            continue
+        for what in dict.fromkeys(k for looks in by_app.values() for k in looks):
+            groups = collections.defaultdict(list)
+            for app, looks in by_app.items():
+                if looks.get(what, "") != "":  # num módulo é um botão, noutro um título: aí só se compara o que os dois têm
+                    groups[looks[what]].append(app)
+            if len(groups) > 1:
+                wrong += 1
+                print(f"{card} › «{says}», {what}: " + "; ".join(f"{value or 'sem'} em {', '.join(apps)}" for value, apps in sorted(groups.items(), key=lambda g: -len(g[1]))))
+    print(f"\n{wrong} diferenças em {sum(len(v) > 2 for v in seen.values())} textos que se repetem")
+    return 1 if wrong else 0
 
 
 def off(rule, px):
@@ -138,17 +191,21 @@ def off(rule, px):
 
 def main(args):
     if args[:1] == ["--one"]:
-        print(json.dumps(measure(args[1], args[2]), ensure_ascii=False))
+        print(json.dumps(measure(args[1], args[2], SAME if "--same" in args else MEASURE), ensure_ascii=False))
         return 0
+    same = "--same" in args
+    args = [a for a in args if a != "--same"]
     where = args.index("--where") if "--where" in args else len(args)
     (folder, *apps), word = args[:where], " ".join(args[where + 1:])
     apps = apps or APPS
 
     def one(app):
-        r = subprocess.run([sys.executable, __file__, "--one", folder, app], capture_output=True, text=True, encoding="utf-8", check=False)
+        r = subprocess.run([sys.executable, __file__, "--one", folder, app, *(["--same"] if same else [])], capture_output=True, text=True, encoding="utf-8", check=False)
         return app, json.loads(r.stdout.strip().split("\n")[-1]) if r.returncode == 0 else print(app, r.stderr[-400:], file=sys.stderr) or []
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         results = dict(pool.map(one, apps))
+    if same:
+        return compare_same(results)
     wrong = 0
     for rule, (low, high) in STANDARD.items():
         lines = []

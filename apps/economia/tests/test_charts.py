@@ -180,6 +180,15 @@ class Contas(Cenario):
         self.assertEqual((c["pct"], G.texto_combustivel(c)), (None, "A gasolina está R$\u00a06,10"))
         self.assertEqual(G.texto_combustivel(G.combustivel({}, HOJE)), "")
 
+    def test_ethanol_follows_the_car_of_the_house(self):
+        s = comb()
+        s["meses"]["2026-12"] = {"gasolina": [6.0, 3], "etanol": [4.32, 2]}
+        self.assertEqual([G.combustivel(s, HOJE, x)["abasteca"] for x in (70, 71, 72, 75)], ["gasolina", "gasolina", "etanol", "etanol"])
+        self.assertTrue(G.texto_combustivel(G.combustivel(s, HOJE, 75)).endswith("O etanol custa 72% dela: abasteça com etanol"))
+        d = G.dados({}, {}, [], [], {}, HOJE, comb=s, ethanol_limit=75)
+        self.assertEqual(d["combustivel"]["abasteca"], "etanol")
+        self.assertIn("abasteça com etanol", next(b for b in d["blocos"] if b["id"] == "combustivel")["texto"], "o gráfico e o Relatório")
+
 
 def item(nome, meses, *dias):
     """O histórico de um item: {mês: preço}, no dia 5 (e nos outros dias, o mesmo)."""

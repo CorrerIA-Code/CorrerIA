@@ -13,6 +13,7 @@ from integrations import web_pages
 from services import market_price, news
 import settings
 from integrations import barcodes
+from shared import mercado_livre_condition
 import contextlib
 
 
@@ -392,7 +393,10 @@ def _serp_tokens(s: str) -> list[str]:
 
 
 # o Mercado Livre, pelo SerpApi. O anúncio não diz se é usado: cada condição é uma busca, e a etiqueta é a dela
-ML_USADO, ML_NOVO = "ITEM_CONDITION:2230581", "ITEM_CONDITION:2230284"
+ML_CONDITIONS = mercado_livre_condition.Conditions(settings.ML_CONDITION_FILE, lambda params: serpapi_busca({"engine": "mercado_libre", **params}))
+
+
+ML_NOT_SEPARATED = "O Mercado Livre ficou de fora: hoje ele não separou os usados dos novos."
 
 
 def _ml_link(x: dict) -> str:
@@ -488,16 +492,19 @@ def serpapi_find_merc(it: dict) -> dict:
     """O preço de usado de um item pelos anúncios: o Google Shopping e os usados do Mercado Livre; com menos de dois anúncios, também
     os novos do Mercado Livre e, por fim, a Amazon (cada busca conta no plano do SerpApi)."""
     termo = _serp_termo(it)
-    anuncios = []
+    anuncios, mixed = [], False
     for n, (params, campo, onde, usado) in enumerate((
             ({"engine": "google_shopping", "google_domain": "google.com.br", "gl": "br", "hl": "pt", "q": termo}, "shopping_results", "Google Shopping", None),
-            ({"engine": "mercado_libre", "q": termo, "filters": ML_USADO}, "organic_results", "Mercado Livre", True),
-            ({"engine": "mercado_libre", "q": termo, "filters": ML_NOVO}, "organic_results", "Mercado Livre", False),
+            (mercado_livre_condition.USED, "organic_results", "Mercado Livre", True),
+            (mercado_livre_condition.NEW, "organic_results", "Mercado Livre", False),
             ({"engine": "amazon", "amazon_domain": "amazon.com.br", "language": "pt_BR", "k": termo}, "organic_results", "Amazon", None))):
         if n > 1 and len(anuncios) > 1:
             break
         try:
-            lista = serpapi_busca(params).get(campo)
+            lista = (serpapi_busca(params) if isinstance(params, dict) else ML_CONDITIONS.ask(params, termo)).get(campo)
+        except mercado_livre_condition.NotSeparated:
+            mixed = True
+            continue
         except settings.ApiError as e:
             if e.status == 404:  # nada nesta loja: as outras ainda podem ter
                 continue
@@ -507,7 +514,7 @@ def serpapi_find_merc(it: dict) -> dict:
         vistos = {(_serp_norm(a["titulo"]), a["preco"]) for a in anuncios}  # o mesmo anúncio nas duas buscas conta uma vez
         anuncios += [a for a in _serp_anuncios(lista, termo, onde, usado, it.get("name")) if (_serp_norm(a["titulo"]), a["preco"]) not in vistos]
     if not anuncios:
-        raise settings.ApiError(404, "Não achei anúncios desse produto no SerpApi. Ponha a marca e o modelo e tente de novo.")
+        raise settings.ApiError(404, "Não achei anúncios desse produto no SerpApi. Ponha a marca e o modelo e tente de novo." + (f" {ML_NOT_SEPARATED}" if mixed else ""))
 
     # prioriza anúncios cujo título bate de verdade com o produto (evita modelos diferentes e acessórios)
     fortes = [a for a in anuncios if a["acerto"] >= 0.6 and a["codigo"]]
@@ -537,6 +544,8 @@ def serpapi_find_merc(it: dict) -> dict:
             resumo += f" Um novo sai {entre([a['preco'] for a in _serp_faixa(novos)[0]])}."
     else:
         resumo = f"Estimativa: 70% do preço de um novo, em {quantos}, {entre(precos)}."
+    if mixed:
+        resumo += " " + ML_NOT_SEPARATED
     # as fontes: os anúncios mais perto do meio e um da outra condição, cada um com a sua etiqueta
     outros = novos if por_usados else usados
     perto = sorted((a for a in base if a["url"]), key=lambda a: abs(a["preco"] - meio))
