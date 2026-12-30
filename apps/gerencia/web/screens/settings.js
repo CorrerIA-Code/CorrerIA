@@ -42,11 +42,11 @@ function statementSensors() {
 }
 /* --------- Integrações: outros apps, IA, uso da IA e sensores */
 export function moreIntegrations() {
-  const a = S.d.ajustes, sens = a.sensores === true;
+  const a = S.d.ajustes, sens = a.sensores === true, withAssets = a.bens !== false && !!(S.bens && S.bens.ok);
   // só os sensores que o servidor cria: o da IA com Usar IA ligado; o dos bens com o InventarIA respondendo. Como no ResolvIA: a chave Criar
   // sensores e, num quadro embaixo dela, cada sensor numa linha com o que mostra
   const itemList = [
-    ['sensor.gerencia_patrimonio', 'o patrimônio, com os bens'],
+    ['sensor.gerencia_patrimonio', withAssets ? 'o patrimônio, com os bens' : 'o patrimônio'],
     ['sensor.gerencia_meu', 'o seu dinheiro'],
     ['sensor.gerencia_terceiros', 'o dinheiro de terceiros'],
     ['sensor.gerencia_rendimento_mensal', 'quanto rende por mês'],
@@ -58,7 +58,7 @@ export function moreIntegrations() {
     ['sensor.gerencia_proxima_conta', 'a próxima conta a pagar, com as dos 30 dias'],
     ['binary_sensor.gerencia_conta_vencida', 'ligado com uma conta vencida'],
     ...statementSensors(),
-    ...(a.bens !== false && S.bens && S.bens.ok ? [['sensor.gerencia_bens', 'os bens da casa, com o valor de hoje']] : []),
+    ...(withAssets ? [['sensor.gerencia_bens', 'os bens da casa, com o valor de hoje']] : []),
     ...(iaOn() ? [['sensor.gerencia_ia_hoje', 'pedidos à IA hoje, com erros, limite e tokens estimados']] : []),
   ];
   // a ordem da família: os outros apps › CorrerIA › IA › Falar › Uso da IA › (as faturas por e-mail) › Sensores
@@ -106,8 +106,7 @@ const investNotice = () => chunks([keyRow('inv_aviso', S.d.ajustes.inv_aviso ===
 export function moreOptions() {
   const a = S.d.ajustes;
   return html`<section class="card" id="op-inicio">${moreHeader('clock', 'Agora')}
-      ${keyRow('dicas', a.dicas !== false, 'Dicas de economia', iaOn() ? 'No Agora, os planos anuais mais baratos e as categorias acima da média.'
-        : 'No Agora, as categorias acima da média. Os planos anuais precisam da IA.')}</section>
+      ${keyRow('dicas', a.dicas !== false, 'Dicas de economia', `No Agora, ${iaOn() ? 'os planos anuais mais baratos e ' : ''}as categorias acima da média.`)}</section>
     ${tipsOptions()}
     ${emailOptions()}
     <section class="card" id="op-caixa">${moreHeader('fluxo', 'Fluxo de caixa')}

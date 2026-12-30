@@ -558,10 +558,10 @@ test("1.104.0: agora: o diário parado (nada escrito há 14 dias) vem primeiro, 
 // A lista das ferramentas segue as chaves
 test("1.105.0: recursosDe: os ids da família (categorias, comodos, equipamentos, bens e ia) e a chave de cada um", async () => {
   const { featuresOf } = await import("../rootfs/app/ai/tools.js");
-  assert.deepEqual(featuresOf(undefined), { categorias: true, comodos: false, equipamentos: false, bens: false, ia: true, notebook: false, compras: false, cardapio: false, receita: false });
-  assert.deepEqual(featuresOf({ cats_off: true, ai_off: true, bens_on: true }), { categorias: false, comodos: false, equipamentos: false, bens: false, ia: false, notebook: false, compras: false, cardapio: false, receita: false }, "bens só com os cômodos ou os equipamentos");
-  assert.deepEqual(featuresOf({ rooms_on: true, bens_on: true }), { categorias: true, comodos: true, equipamentos: false, bens: true, ia: true, notebook: false, compras: false, cardapio: false, receita: false });
-  assert.deepEqual(featuresOf({ equips_on: true }, { notebook: true }), { categorias: true, comodos: false, equipamentos: true, bens: false, ia: true, notebook: true, compras: false, cardapio: false, receita: false });
+  assert.deepEqual(featuresOf(undefined), { categorias: true, responsaveis: true, comodos: false, equipamentos: false, bens: false, ia: true, notebook: false, compras: false, cardapio: false, receita: false });
+  assert.deepEqual(featuresOf({ cats_off: true, ai_off: true, bens_on: true }), { categorias: false, responsaveis: true, comodos: false, equipamentos: false, bens: false, ia: false, notebook: false, compras: false, cardapio: false, receita: false }, "bens só com os cômodos ou os equipamentos");
+  assert.deepEqual(featuresOf({ rooms_on: true, bens_on: true }), { categorias: true, responsaveis: true, comodos: true, equipamentos: false, bens: true, ia: true, notebook: false, compras: false, cardapio: false, receita: false });
+  assert.deepEqual(featuresOf({ equips_on: true }, { notebook: true }), { categorias: true, responsaveis: true, comodos: false, equipamentos: true, bens: false, ia: true, notebook: true, compras: false, cardapio: false, receita: false });
   assert.equal(featuresOf({}, { notebook: "sim" }).notebook, false);
 });
 
@@ -599,6 +599,41 @@ test("1.105.0: listTools(on): o que está desligado sai da lista (as ferramentas
   assert.deepEqual(names(everything).filter((n) => !names(listTools(featuresOf({ ai_off: true, receita_on: true }, { notebook: true, compras: true, cardapio: true }))).includes(n)), ["ler_arquivo"]);
   // Sem o Gemini Notebook conectado (o de início): sem mandar_ao_notebook
   assert.deepEqual(names(everything).filter((n) => !names(listTools(featuresOf({ rooms_on: true, equips_on: true }))).includes(n)), ["receita_do_link", "mandar_ao_notebook", "por_na_lista", "cardapio", "mudar_cardapio"]); // E sem o EconomIA; E sem um bloco com o cardápio
+});
+
+test("o Controle por pessoa desligado: o De quem é sai das ferramentas e das respostas, e o dono continua guardado", async () => {
+  const { featuresOf } = await import("../rootfs/app/ai/tools.js");
+  const s = house();
+  const block = s.data.blocks.find((b) => !b.archived);
+  run(s, "editar_bloco", { bloco: block.id, de: "Ana" });
+  assert.equal(block.owner, "Ana");
+  const said = () => ["resumo", "ler_bloco", "editar_bloco"].map((n) => run(s, n, n === "resumo" ? {} : { bloco: block.id, ...(n === "editar_bloco" ? { cor: "azul" } : {}) }).texto).join("\n");
+  assert.match(said(), /"de": ?"Ana"[\s\S]*· de Ana ·/);
+  s.data.app.owners_off = true;
+  assert.doesNotMatch(said(), /"de":|de Ana/);
+  bad(s, "editar_bloco", { bloco: block.id, de: "Beto" }, /Controle por pessoa está desligado no MemorIA/);
+  run(s, "editar_bloco", { bloco: block.id, de: "", nome: "Outro nome" });
+  assert.deepEqual([block.owner, block.name], ["Ana", "Outro nome"], "vazio não tira o dono que ficou guardado");
+  const off = listTools(featuresOf(s.data.app));
+  for (const f of off.ferramentas) {
+    if (["novo_bloco", "editar_bloco", "alterar_blocos"].includes(f.nome)) assert.equal("de" in f.entrada.properties, false, f.nome);
+    if (!["opcoes", "mudar_opcoes"].includes(f.nome)) assert.doesNotMatch(f.descricao, /de quem é/i, f.nome);
+  }
+  assert.ok("de" in off.ferramentas.find((f) => f.nome === "buscar").entrada.properties, "o De do período de uma busca é outro campo");
+  assert.doesNotMatch(off.instrucoes, /sem dono/);
+  assert.ok(off.ferramentas.some((f) => f.nome === "alterar_blocos"), "ainda muda a categoria");
+  assert.equal(listTools(featuresOf({ owners_off: true, cats_off: true })).ferramentas.some((f) => f.nome === "alterar_blocos"), false, "sem as duas, nada a mudar");
+  s.data.app.owners_off = undefined;
+  assert.match(said(), /de Ana/, "ligado de novo, volta");
+});
+
+test("sem as categorias, a categoria vazia não tira a que ficou guardada", () => {
+  const s = house();
+  const block = s.data.blocks.find((b) => b.category && !b.archived);
+  const before = block.category;
+  s.data.app.cats_off = true;
+  run(s, "editar_bloco", { bloco: block.id, categoria: "", cor: "azul" });
+  assert.equal(block.category, before);
 });
 
 test("1.106.0: mandar_ao_notebook: só com o Gemini Notebook conectado; o bloco vai pela função do servidor", () => {

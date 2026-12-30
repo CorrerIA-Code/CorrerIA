@@ -39,7 +39,7 @@ class Screen1136(unittest.TestCase):
         self.assertRegex(self.js, r'</form>\s+\$\{foldGroups\("#results"\)\}\s+</div>')
         self.assertIn('<span class="ssum-n">${plural(list.length, "item", "itens")}${consumablesOnly ? "" : html` · <b>${moneyR(sum)}</b>`}</span>${pickable.length ? html`<button type="button" class="sel-go"', self.js)
         for screen in ('searchField("cons", "Procurar consumível", foldGroups(".mscreen.cons"))',
-                     'searchField("vendas", "Procurar item", foldGroups(".mscreen.vendas"))'):
+                     'searchField("vendas", `Procurar ${one}`, foldGroups(".mscreen.vendas"))'):
             self.assertIn(screen, self.js)
         self.assertNotIn('${foldGroups("#results") /*', self.js)
         self.assertIn(".ssum > .fold-all-button { flex: none; margin: -8px 4px -8px auto; }", self.css)

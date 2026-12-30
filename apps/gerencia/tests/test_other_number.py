@@ -253,7 +253,7 @@ class TestRenews(unittest.TestCase):
         self.assertEqual([calc.renewal_txt(b) for b in ({"renova": "mes"}, {"renova": "ano"}, {"renova": "nunca"}, {"renova": "dias", "cada": 1}, {"renova": "dias", "cada": 15}, {"renova": "meses", "cada": 24})],
                          ["todo mês", "todo ano", "", "todo dia", "a cada 15 dias", "a cada 2 anos"])
         d = dict(S.empty(), beneficios=[dict(self.B, renova="dias", cada=15), dict(self.B, id="b2", nome="Crédito", renova="mes")])
-        r = S.ob_report_data(d, "beneficios", now=datetime(2026, 11, 2, 9), inputs_data={"avaliadas": [], "tesouro_dia": "", "promos": [], "dicas": [], "ia": True})
+        r = S.ob_report_data(d, "beneficios", now=datetime(2026, 11, 2, 9), inputs_data={"avaliadas": [], "tesouro_dia": "", "promos": [], "dicas": []})
         self.assertEqual({l["nome"]: l["c2"] for l in r["secoes"][0]["linhas"]}, {"Sala VIP": "6 a cada 15 dias · renova em 04/11/2026", "Crédito": "6 por mês · renova em 20/11/2026"})
 
 

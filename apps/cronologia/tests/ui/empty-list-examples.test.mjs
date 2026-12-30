@@ -340,7 +340,7 @@ describe("a Ordem dos cartões do Relatório", () => {
   });
   const home = (app = {}, data = st()) => {
     const h = {
-      abriu: [], salvou: [], _app_: app, _now: NOW.getTime(), _desk: true, _relData: data, _cals: () => [], _scoreOn: () => false, _loadReportChart() {}, requestUpdate() {},
+      abriu: [], salvou: [], _app_: app, _now: NOW.getTime(), _desk: true, _relData: data, _cals: () => [], _scoreOn: () => true, _loadReportChart() {}, requestUpdate() {},
       _secHead: (i, t, sub = "") => html`<h2>${t}</h2><p>${sub}</p>`, _renderHead: (t) => html`<h1>${t}</h1>`, _sheetHead: (t) => html`<h3>${t}</h3>`,
       _app: (k, d) => h._app_[k] ?? d, _openSheet: (n) => h.abriu.push(n), _saveAppPrefs: (p) => (h.salvou.push(p), Object.assign(h._app_, p)),
       renderRoot: { querySelector: () => null, querySelectorAll: () => [] },

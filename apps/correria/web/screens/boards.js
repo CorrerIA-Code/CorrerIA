@@ -17,7 +17,7 @@ export function boardCard(e) {
   if (!e.quadro || !e.quadro.disponivel) return '';
   const on = !!e.quadro.usar;
   return html`<section class="card" id="quadro">${hdr('gauge', 'Quadros')}
-      <div class="line-sw" id="boards-key"><div>${rowTitle('gauge', 'Usar os Quadros')}<span>Você monta quadros com os sensores, o tempo e o placar e acompanha nos Gráficos${e.painel ? ' e na Tela cheia' : ''}.</span></div>
+      <div class="line-sw" id="boards-key"><div>${rowTitle('gauge', 'Usar os Quadros')}<span>Você monta quadros com os sensores, o tempo e o placar e acompanha nos Gráficos${e.painel && e.cheia && e.quadro.ligado ? ' e na Tela cheia' : ''}.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="quadros-ligar" role="switch" aria-checked="${on}" aria-label="Usar os Quadros"></button></div></section>`;
 }
 export function searchCardBoards(e) {
@@ -91,13 +91,14 @@ export const icList = l => (IC_MODEL[l.pronta] || IC_RECURRING[l.pronta] || (l.p
 // O Placar só com a CronologIA ligada no CorrerIA (o Agora lê o placar por ela) ou nos blocos da Tela cheia (o painel dela desenha)
 const withScoreboard = e => e.apps.some(a => a.app === 'cronologia') || withBlocks(e);
 // Os fixos da CronologIA (A seguir, Depois, Tarefas do dia, a folha) só valem nos blocos da Tela cheia
-const boardLists = (e, ls) => ls.filter(l => (l.pronta !== 'placar' || withScoreboard(e)) && (!CR_RECURRINGS.includes(l.pronta) || withBlocks(e)) && !(e.quadro.escondidos || []).includes(l.pronta));
+const boardLists = (e, ls) => ls.filter(l => (l.pronta !== 'placar' || withScoreboard(e)) && (![...CR_RECURRINGS, 'fotos', 'nasa'].includes(l.pronta) || withBlocks(e)) && !(e.quadro.escondidos || []).includes(l.pronta));
 const nSensors = k => `${k} ${k === 1 ? 'sensor' : 'sensores'}`;
 // o que a lista mostra (a linha de baixo do nome nos Quadros; E na Prévia, quando agora não há nada). O quadro Fotos diz quantas cópias há
 // (ou o que falta), e não o que ele é
 function uploadPhotos() {
   const F = (S.e.quadro || {}).fotos || {}, single = F.n === 1;
   if (F.origem) return folderCount(F);
+  if (F.parado && !F.n) return modelOf('fotos').sub;  // Desligado, nada está sendo copiado
   return F.copiando || (!F.n && !F.erro) ? `Copiando as fotos do álbum${F.total ? `: ${F.n} de ${F.total}` : ''}.`
     : F.erro ? albumProblem(F)
       : single ? '1 foto do álbum.' : `${F.n} fotos do álbum, em ordem aleatória.`;

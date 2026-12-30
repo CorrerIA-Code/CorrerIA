@@ -3178,6 +3178,15 @@ class TestSensors(Base):
         self.assertEqual(set(self.sent("DELETE")), {"binary_sensor.correria_whatsapp"}, "desligado o WhatsApp, o sensor dele sai")
         self.assertNotIn("binary_sensor.correria_whatsapp", self.sent())
 
+    def test_sem_a_ia_o_do_whatsapp_sai_e_a_meta_nao_e_perguntada(self):
+        self.configure(people_list=False, app=False)
+        S.save_config({"sensores": True, "whatsapp": True, "ia_on": False})
+        S.sensors_iteration()
+        self.assertEqual((self.meta.requests, "binary_sensor.correria_whatsapp" in self.sent(), "sensor.correria_certificado" in self.sent()), ([], False, True))
+        S.save_config({"ia_on": True})
+        S.sensors_iteration()
+        self.assertEqual(self.sent()["binary_sensor.correria_whatsapp"]["state"], "on", "religada, volta como estava")
+
     def test_desligado_tira_uma_vez(self):
         self.configure(people_list=False, app=False)
         S.sensors_iteration()

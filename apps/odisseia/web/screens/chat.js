@@ -45,21 +45,24 @@ function md(t) {
 /* as perguntas prontas: 6 à vista e, em Editar perguntas, as Mais perguntas (20 modelos; um toque põe), guardadas no aparelho
    (odisseia-perguntas). Todas gerais, que valem em qualquer casa: nada de títulos, pessoas ou categorias inventadas (o pedido com o
    detalhe é o que a pessoa escreve). */
-const QUESTIONS = ['O que tem de novo para ver?', 'Em que episódio paramos?', 'O que sai esta semana?', 'Me sugere um filme da nossa lista',
-  'Quais jogos vão sair?', 'O que está em alta para ver?',
-  'O que a casa viu este mês?', 'Quais séries estão em andamento?', 'O que tem em Quero ver?', 'Quais jogos estão em Quero jogar?',
-  'Onde assistir o que está na lista?', 'Me sugere uma série para começar', 'Me sugere um jogo da nossa lista', 'Quais coleções estão pela metade?',
-  'Qual série está mais perto do fim?', 'O que a casa viu por último?', 'Como faço para importar o que já vi?', 'Quais estreias valem a pena?',
-  'Quais séries vão ter episódio novo?', 'O que está nos cinemas agora?', 'Quais são os mais bem avaliados para ver?', 'Me sugere algo para ver em família',
-  'Quantos títulos a casa já concluiu?', 'Quais títulos estão sem categoria?', 'O que cada pessoa está vendo?', 'O que da lista está em algum streaming?',
-  'O que estou lendo?', 'Me sugere um livro da nossa lista', 'Quantas páginas li este mês?'];
-const QUESTIONS_BOOKS = ['O que estou lendo?', 'Me sugere um livro da nossa lista', 'Quantas páginas li este mês?'];  // Com os livros ligados
+// Cada uma com os tipos de que ela fala: some quando a casa não tem nenhum deles; sem tipo, vale sempre
+const WATCHING = ['filme', 'serie'], RELEASED = [...WATCHING, 'jogo'];
+const QUESTIONS = [['O que tem de novo para ver?', WATCHING], ['Em que episódio paramos?', ['serie']], ['O que sai esta semana?', RELEASED], ['Me sugere um filme da nossa lista', ['filme']],
+  ['Quais jogos vão sair?', ['jogo']], ['O que está em alta para ver?', WATCHING],
+  ['O que a casa viu este mês?', WATCHING], ['Quais séries estão em andamento?', ['serie']], ['O que tem em Quero ver?', WATCHING], ['Quais jogos estão em Quero jogar?', ['jogo']],
+  ['Onde assistir o que está na lista?', WATCHING], ['Me sugere uma série para começar', ['serie']], ['Me sugere um jogo da nossa lista', ['jogo']], ['Quais coleções estão pela metade?', ['filme', 'jogo']],
+  ['Qual série está mais perto do fim?', ['serie']], ['O que a casa viu por último?', WATCHING], ['Como faço para importar o que já vi?', WATCHING], ['Quais estreias valem a pena?', RELEASED],
+  ['Quais séries vão ter episódio novo?', ['serie']], ['O que está nos cinemas agora?', ['filme']], ['Quais são os mais bem avaliados para ver?', WATCHING], ['Me sugere algo para ver em família', WATCHING],
+  ['Quantos títulos a casa já concluiu?'], ['Quais títulos estão sem categoria?'], ['O que cada pessoa está vendo?', WATCHING], ['O que da lista está em algum streaming?', WATCHING],
+  ['O que estou lendo?', ['livro']], ['Me sugere um livro da nossa lista', ['livro']], ['Quantas páginas li este mês?', ['livro']]];
 export const QUESTION_UI = 'odisseia-perguntas';
-const QUESTIONS_COMPLETED = ['O que a casa viu este mês?', 'O que a casa viu por último?', 'Quantos títulos a casa já concluiu?'];
+const QUESTION_PEOPLE = 'O que cada pessoa está vendo?';
+const QUESTIONS_COMPLETED = ['O que a casa viu este mês?', 'O que a casa viu por último?', 'Quantos títulos a casa já concluiu?', 'Como faço para importar o que já vi?', 'Quais coleções estão pela metade?'];
 export function questions() {
-  // Sem guardar o que foi concluído, as perguntas do que a casa já viu saem das Mais perguntas
-  const pad = QUESTIONS.slice(0, 6), v = readJSON(QUESTION_UI, null);
-  const modelList = QUESTIONS.slice(6).filter(q => (stashes() || !QUESTIONS_COMPLETED.includes(q)) && (enabled().includes('livro') || !QUESTIONS_BOOKS.includes(q)));
+  // Sem guardar o que foi concluído, as perguntas do que a casa já viu também saem; sem o Marcar quem vê, a de cada pessoa
+  const kinds = enabled(), v = readJSON(QUESTION_UI, null);
+  const every = QUESTIONS.filter(([q, of]) => (!of || of.some(k => kinds.includes(k))) && (stashes() || !QUESTIONS_COMPLETED.includes(q)) && (S.e.ajustes.quem || q !== QUESTION_PEOPLE)).map(([q]) => q);
+  const pad = every.slice(0, 6), modelList = every.slice(6);
   return { lista: Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()) : pad, pad, modelos: modelList };
 }
 // em Editar perguntas, as Perguntas prontas e as Mais perguntas fecham num toque no título (o aparelho lembra)

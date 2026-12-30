@@ -97,14 +97,15 @@ CORRERIA_SEEN = {"como": None}  # o que o último correria.json gravado disse: (
 # O que está ligado, com os nomes da família: online (a aba Online de Mais › Lojas), shopee (a Shopee marcada no Online, com as chaves),
 # postos (os Postos de combustível), repor (a Reposição de algum app), folhetos e ia (Usar IA). Vai no correria.json e decide a lista de
 # ferramentas.
-KEY_TOOLS = {"combustivel": "postos", "ler_arquivo": "ia", "avaliar_produto": "ia", "preco_bom": "preco_bom", "reclame_aqui": "reclame_aqui"}
+KEY_TOOLS = {"combustivel": "postos", "ler_arquivo": "ia", "avaliar_produto": "ia", "preco_bom": "preco_bom", "reclame_aqui": "reclame_aqui",
+             "nova_lista": "listas", "editar_lista": "listas"}
 
 
 def features(cfg=None):
     cfg = config.load_config() if cfg is None else cfg
     online = "online" in (cfg.get("categorias") or list(settings.CATEGORIES))
     return {"online": online, "shopee": online and bool(shopee.shopee_enabled(cfg)), "postos": bool(fuel.gas_stations_on(cfg)),
-            "repor": restock.restock_enabled(cfg, "inventario") or restock.restock_enabled(cfg, "cronologia"), "folhetos": options.option("folhetos", cfg), "ia": options.is_ai_enabled(cfg),
+            "repor": restock.restock_enabled(cfg, "inventario") or restock.restock_enabled(cfg, "cronologia"), "folhetos": options.option("folhetos", cfg), "ia": options.is_ai_enabled(cfg), "listas": restock.enabled_lists(cfg),
             "preco_bom": bool(fair_price.good_price_mode(cfg)), "reclame_aqui": bool(serpapi.serpapi_key())}
 
 

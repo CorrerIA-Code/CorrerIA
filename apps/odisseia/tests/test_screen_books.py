@@ -274,8 +274,8 @@ class Books(unittest.TestCase):
         self.books_only()
         pg = self.open_()
         pg.click("#app .chat-top")
-        pg.click(".page-sheet [data-a=perg-editar]")
-        pg.wait_for_selector(".page-sheet .question-template >> text=O que estou lendo?")
+        self.assertIn("O que estou lendo?", pg.inner_text(".page-sheet .conv-ideas"), "só com os livros, as deles são as prontas")
+        self.assertNotIn("filme", pg.inner_text(".page-sheet .conv-ideas"))
 
 
 if __name__ == "__main__":

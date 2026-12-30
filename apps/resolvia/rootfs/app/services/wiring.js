@@ -57,7 +57,7 @@ export const tools = new Tools({
   placar: scoreboard,
   inventaria,
   storeRepair: (c) => storeRepair(c, false),
-  on: () => ({ due: store.prefs.app.due_off !== true, repeat: repeatOn(), points: !!store.prefs.app.points_on, rooms: roomsOn(), equips: itemsOn(), consertos: repairsAreOn(), tempo: isTimeOn(), dividir: splitOnMark(), folha: sheetsOn(), ext: store.prefs.app.ext_off !== true, owners: ownersOn() }),
+  on: () => ({ due: store.prefs.app.due_off !== true, notes: store.prefs.app.notes_off !== true, repeat: repeatOn(), points: !!store.prefs.app.points_on, rooms: roomsOn(), equips: itemsOn(), consertos: repairsAreOn(), tempo: isTimeOn(), dividir: splitOnMark(), folha: sheetsOn(), ext: store.prefs.app.ext_off !== true, owners: ownersOn(), ia: store.prefs.app.ai_off !== true }),
   // O Comece por aqui (a última escolha da IA) e uma lista nova no Home Assistant, para as ferramentas do CorrerIA
   suggest: () => suggestion.last,
   // O que só a tela fazia: o Comece por aqui de novo, as opções, tirar fotos, as repetições e o backup

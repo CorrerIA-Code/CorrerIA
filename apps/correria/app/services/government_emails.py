@@ -23,7 +23,7 @@ from integrations import whatsapp
 from ai import answer, app_tools, mcp_server, providers, round_tools, screen_chat
 import context
 from data import store
-from integrations import browser_bridge, home_assistant
+from integrations import apps, browser_bridge, home_assistant
 from services import config, home_alerts, notices, parcels, state
 import settings
 
@@ -231,6 +231,12 @@ def screen_emails(key=None, conversations=None):
     return e
 
 
+def accepted_by_calendar(args, app_list):
+    """O pedido sem o local e sem as observações que o CronologIA não grava agora: o Local e observações desligado lá."""
+    off = {name for name, key in (("local", "cronologia.local"), ("notas", "cronologia.observacoes")) if not apps.feature_enabled(app_list, key)}
+    return {name: value for name, value in args.items() if name not in off}
+
+
 def email_do(mid, where, by, person):
     """O Sim da pessoa no Pôr nas contas ou no calendário (por) ou no Tirar. Devolve a frase do que houve. O que já está como ela quer
     fica como está: o toque duas vezes, ou de duas pessoas, não vira duas contas."""
@@ -245,6 +251,8 @@ def email_do(mid, where, by, person):
         if not f:
             raise ValueError(f"O {name} não respondeu. Tente de novo daqui a pouco." if any(a["app"] == app for a in context.APPS.item_list()) else
                              f"O {name} não está ligado ao CorrerIA.")
+        if tool == "criar_compromisso":
+            args = accepted_by_calendar(args, context.APPS.item_list())
         text, error = context.TOOL_DEF.use(f, args, person, "CorrerIA")
         disappeared = error and not by and bool(GONE_RE.match(text))  # apagaram no app: aqui também sai
         if error and not disappeared:

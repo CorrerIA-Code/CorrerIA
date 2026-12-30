@@ -231,7 +231,7 @@ export const SplitMixin = (Base) =>
           <div class="chip-row grid" role="group" aria-label="Quem está em casa">
             ${f.pessoas.map((p) => this._personPick(p.name, f.quem.includes(p.name), () => this._splitWho(p.name), "checkbox"))}
           </div>
-          ${can ? nothing : html`<div class="field-hint">${icon("info")}<span>${f.pessoas.length > 1 ? "Escolha pelo menos duas pessoas." : window.appsDoSite.casa().ha ? "O Home Assistant e o placar só têm uma pessoa." : "O site e o placar só têm uma pessoa."}</span></div>`}
+          ${can ? nothing : html`<div class="field-hint">${icon("info")}<span>${f.pessoas.length > 1 ? "Escolha pelo menos duas pessoas." : `${window.appsDoSite.casa().ha ? "O Home Assistant" : "O site"} ${this._ptsActive() ? "e o placar só têm" : "só tem"} uma pessoa.`}</span></div>`}
         </div>
         ${shapes.length > 1
           ? html`<div class="field">

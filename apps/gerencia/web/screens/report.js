@@ -12,6 +12,7 @@ import { filtersHtml } from "./cash.js";
 import { REL_IDS, orderButton, groupFil, secWho } from "./charts.js";
 import { didNotOpen } from "./home.js";
 import { assetsOn } from "./house-goods.js";
+import { oportOn } from "./promotions.js";
 import { hoursCfg } from "./salary-hours.js";
 
 // o relatório (uma página do servidor) abre no mesmo tema que o app está usando agora
@@ -53,21 +54,22 @@ export function reportScreen() {
   </div>${reportBody(REL)}`;
 }
 /* Mais › Relatório de oportunidades e benefícios, a mesma tela (S.ui.maisTela 'relob'): em cima, o Mostrar (Tudo, Benefícios, Oportunidades) no
-   Filtros e o Baixar PDF; embaixo, a parte do servidor (relatorio-oportunidades?parte=1). */
+   Filtros e o Baixar PDF; embaixo, a parte do servidor (relatorio-oportunidades?parte=1). Sem as Oportunidades, a aba é a Benefícios, sem o Mostrar */
 export const REL_OB = { mostrar: 'tudo', chave: null, html: '', escolhas: null };
 const SHOW_OB = [['tudo', 'Tudo', 'layers'], ['beneficios', 'Benefícios', 'gift'], ['oportunidades', 'Oportunidades', 'target']];
 const relObQuery = (part) => {
-  const q = new URLSearchParams({ mostrar: REL_OB.mostrar });
+  const q = new URLSearchParams({ mostrar: oportOn() ? REL_OB.mostrar : 'tudo' });
   if (part) q.set('tema', document.documentElement.dataset.theme === 'light' ? 'claro' : 'escuro'), q.set('parte', '1');
   return q.toString();
 };
 export function reportScreenOB() {
-  const e = REL_OB.escolhas || { mostrar: REL_OB.mostrar, pdf: 'oportunidades.pdf' };
+  const e = REL_OB.escolhas || { pdf: 'relatorio.pdf' }, pdf = pdfButton(`relatorio-oportunidades.pdf?${asText(relObQuery(false))}`, e.pdf, REL_OB);
+  if (!oportOn()) return html`<div class="report-tools report-only-pdf">${pdf}</div>${reportBody(REL_OB)}`;
   const body = groupFil('eye', 'Mostrar', secWho(REL_OB.mostrar, 'relob-mostrar', null, SHOW_OB));
   const val = (SHOW_OB.find(([k]) => k === REL_OB.mostrar) || SHOW_OB[0])[1];
   return html`<div class="report-tools">
     <div class="card upper-list">${filtersHtml('relob', val, body)}</div>
-    ${pdfButton(`relatorio-oportunidades.pdf?${asText(relObQuery(false))}`, e.pdf, REL_OB)}
+    ${pdf}
   </div>${reportBody(REL_OB)}`;
 }
 // Mais › Relatório › Gráficos, os mesmos dos Gráficos (o servidor desenha pelo graficos.py): o Baixar PDF e a parte
@@ -111,12 +113,13 @@ export function drawReport() {
 }
 // As abas do Relatório (o padrão das abas da família, as mesmas das Configurações): a aba dos gráficos se chama Financeiro (o id continua graficos)
 export const REL_TABS = [['patrimonio', 'Patrimônio', 'wallet'], ['graficos', 'Financeiro', 'chart-column'], ['ob', 'Benefícios e oportunidades', 'target']];
+const tabsShown = () => REL_TABS.map(([k, n, i]) => [k, k === 'ob' && !oportOn() ? 'Benefícios' : n, i]);
 export const relTab = () => ['ob', 'graficos'].includes(S.ui.relAba) ? S.ui.relAba : 'patrimonio';
 // As abas da família num lugar só (as Configurações, o Relatório e o Caixa)
 export const tabsHtml = (items, current, action, label, cls = '') => html`<div class="tab-row-wrap${cls ? ' ' + cls : ''}"><div class="more-tab-row" role="tablist" aria-label="${label}">${items.map(([k, n, i]) =>
   html`<button role="tab" class="${current === k ? 'on' : ''}" aria-selected="${current === k}" data-a="${action}" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`)}</div>
   <span class="tab-row-end at-left" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="tab-row-end at-right" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`;
-export const reportTabs = () => tabsHtml(REL_TABS, relTab(), 'rel-aba', 'Relatórios', 'rel-abas');
+export const reportTabs = () => tabsHtml(tabsShown(), relTab(), 'rel-aba', 'Relatórios', 'rel-abas');
 // R: a escolha e a parte de um relatório; aba: a do Relatório; url: a página do servidor; mudou: as escolhas novas pedem a tela de novo
 function renderReportPart(R, tab, url, query, changed) {
   const el = document.getElementById('report-body'), here = moreSection() === 'relatorio' && relTab() === tab;

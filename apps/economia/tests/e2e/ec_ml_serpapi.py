@@ -102,7 +102,7 @@ async def main():
             if await pg.locator('#stores-tabs [data-loja-aba="online"]').is_visible():
                 await pg.click('#stores-tabs [data-loja-aba="online"]')
             t = [" ".join((await pg.locator("#mp-lojas li.row", has_text=n).first.inner_text()).split()) for n in ("Mercado Livre", "Amazon")]
-            check("Preço direto da loja" in t[1] and "Preço direto da loja" not in t[0] and "Sem fonte de preço Ligue a IA para ter o preço" in t[0], f"e as Lojas mudam na hora ({t})")
+            check("Preço direto da loja" in t[1] and "Preço direto da loja" not in t[0] and "Sem fonte de preço" in t[0] and "Ligue a IA" not in t[0], f"e as Lojas mudam na hora ({t})")
             app.S.write_json(app.S.SERPAPI_CACHE, {})
             REQUESTS.clear()
             await pg.click('.tabbar [data-view="lista"]')

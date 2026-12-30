@@ -6,7 +6,7 @@ import os
 import threading
 import time
 import unittest
-from unittest import mock
+import unittest.mock as mock
 
 from tests.test_email_events import CLINIC, SAYS, TEXT
 from tests.test_email_server import ANA, BETO, BETO_HDR, CARLA, Base as EBase, S
@@ -121,6 +121,19 @@ class TheQuestion(Base):
         it, = self.items()
         self.assertEqual((it["feito"], it["botoes"]), (["agenda"], ["agenda"]))
         self.assertEqual(self.b.data(), {}, "o botão do Beto não vale mais")
+
+    def test_o_sim_com_o_local_e_observacoes_desligado_no_cronologia(self):
+        """O CronologIA recusa os dois num compromisso: o pedido vai sem eles, e com eles quando a opção volta. Sem dizer (o de antes), vão os dois."""
+        asked = {"titulo": "Dentista", "data": "2027-01-12", "local": "Rua das Flores, 100", "notas": "Do e-mail de Clínica Exemplo."}
+        for features, kept in (({"local": False, "observacoes": False}, {"titulo", "data"}), ({"local": True, "observacoes": False}, {"titulo", "data", "local"}),
+                               ({"local": True, "observacoes": True}, set(asked)), ({}, set(asked))):
+            self.assertEqual(set(S.accepted_by_calendar(asked, [{"app": "cronologia", "recursos": features}])), kept, features)
+        self.is_enabled()
+        self.comes()
+        item_list = S.APPS.item_list
+        with mock.patch.object(S.APPS, "item_list", lambda *a, **k: [{**a_, "recursos": {"local": False, "observacoes": False}} for a_ in item_list(*a, **k)]):
+            self.assertTrue(self.plays("mobile_app_celular_da_ana", "Sim", "u-ana"))
+        self.assertEqual(list(self.gas_stations.values()), [("cronologia", {"titulo": "Dentista", "data": "2027-01-12", "inicio": "14:30"})])
 
     def test_o_nao(self):
         self.is_enabled()
@@ -239,7 +252,6 @@ class AIa(EBase):
         self.assertIn("com os campos tipo, titulo, data, hora, local e outra, sem nada", requests[-1]["instructions"])
         S.save_config({"claude_chave": "sk-ant-inventada-0000000000", "conversa_ia": "claude"})
         self.addCleanup(S.save_config, {"claude_chave": "", "conversa_ia": "ha"})
-        import unittest.mock as mock
         with mock.patch.object(provider_apis, "generate_claude", side_effect=lambda ch, mo, p, structure, **_: (requests.append(structure) or SAYS, {"modelo": "claude-x"}, "claude-x")):
             self.assertEqual(ia("o pedido"), SAYS)
         self.assertIs(requests[-1], email_events.STRUCTURE)

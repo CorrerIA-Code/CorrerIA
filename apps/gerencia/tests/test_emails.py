@@ -423,6 +423,11 @@ class TestEmailArrived(WithServer):
         with mock.patch.object(S, "email_read_later") as read:
             S.reread_emails_with_password()
         read.assert_called_once_with(self.items()[0]["id"], se="senha")
+        self.adjust(email=False)
+        with mock.patch.object(S, "email_read_later") as read:
+            S.reread_emails_with_password()
+        read.assert_not_called()  # com as Faturas por e-mail desligadas, a que esperava fica esperando
+        self.assertEqual(self.items()[0]["estado"], "senha")
 
     def test_a_que_voce_lancou_enquanto_a_senha_era_testada_nao_volta(self):
         """A senha guardada no Ler com IA testa as faturas que esperavam; a que foi lançada (ou ignorada) nesse meio-tempo voltava para «lendo»,

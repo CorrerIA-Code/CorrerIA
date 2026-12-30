@@ -43,7 +43,7 @@ describe("1.151.0: the tela and the novos of the correria.json", () => {
     assert.deepEqual(j.novos[0], { tipo: "evento", nome: "Compromisso", ic: "calendar-plus" });
     assert.deepEqual(Object.keys(j).slice(0, 8), ["app", "nome", "assunto", "url", "ip_url", "novos", "recursos", "chave"]);
     // O que está ligado, para o CorrerIA
-    assert.deepEqual(j.recursos, { recompensas: false, remedios: true, manutencao: true, contas: true, feriados: true, resolvia: true, ia: true, anexos: true, futebol: false }, "the dev turns the ResolvIA on (1.193.0: os anexos, sempre)");
+    assert.deepEqual(j.recursos, { recompensas: false, remedios: true, manutencao: true, contas: true, feriados: true, resolvia: true, local: false, observacoes: false, ia: true, anexos: true, futebol: false }, "the dev turns the ResolvIA on (1.193.0: os anexos, sempre)");
     assert.ok(!fs.existsSync(path.join(stack.dirs.data, "tela.txt")));
   });
 
@@ -100,6 +100,14 @@ describe("1.151.0: the tela and the novos of the correria.json", () => {
     await waitFor(() => kinds(read()) === NO_TASK.join(","), { what: "the novos without the Tarefa", timeout: 30000 });
     assert.equal(read().tela, SCREEN, "the tela stays");
     assert.equal(read().recursos.resolvia, false, "1.192.0: the recursos follow the switch");
+    // O Local e observações: sem ele, a Hora de sair ainda pede o local, como na tela
+    const details = async (prefs, local, notes) => {
+      await c.call("cronologia/prefs/set_app", { prefs });
+      await waitFor(() => read().recursos.local === local && read().recursos.observacoes === notes, { what: `the recursos of the Local e observações (${JSON.stringify(prefs)})` });
+    };
+    await details({ event_details: true }, true, true);
+    await details({ event_details: null, sair_on: true }, true, false);
+    await details({ sair_on: null }, false, false);
     // The placar, the Feriados and the Usar IA, too
     await c.call("cronologia/prefs/set_app", { prefs: { score: { enabled: true, participants: ["Davi"] }, feriados: false, ai_off: true } });
     const rec = () => (read() || {}).recursos || {};

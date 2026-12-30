@@ -430,7 +430,7 @@ class Screen(Request):
             # escondidos (a Ordem dos cartões do Relatório)
             cfg = config.load_config()
             body = report.generate_pdf(dict(data_r, casa=now.home_charts()["graficos"] if context.APPS.item_list() else []), color=color,
-                                        order=cfg["relatorio_ordem"], hidden_items=cfg["relatorio_ocultos"])
+                                        order=cfg["relatorio_ordem"], hidden_items=cfg["relatorio_ocultos"], with_ai=cfg["ia_on"])
             today = datetime.now().strftime("%Y-%m-%d")
             return self.submit(200, body, "application/pdf",
                                {"Content-Disposition": f'attachment; filename="correria-rondas-{today}.pdf"'})
@@ -442,7 +442,7 @@ class Screen(Request):
                 return self.submit(400, {"erro": str(e)})
             if p == "/api/ano":
                 return self.submit(200, data_a)
-            return self.submit(200, year.generate_pdf(data_a, color=(qs.get("cor") or ["#FF5A4F"])[0]), "application/pdf",
+            return self.submit(200, year.generate_pdf(data_a, color=(qs.get("cor") or ["#FF5A4F"])[0], with_ai=config.load_config()["ia_on"]), "application/pdf",
                                {"Content-Disposition": f'attachment; filename="correria-ano-{data_a["ano"]}.pdf"'})
         if p.startswith("/api/notebook/"):  # Os notebooks da conta do Google
             try:
@@ -623,7 +623,7 @@ class Screen(Request):
                 store.forget_return()
                 return self.submit(200, state.app_state())
             if p == "/api/tables/refresh":  # Configurações › Dados › Tabelas › Atualizar agora
-                return self.submit(200, tables.refresh_now())
+                return self.submit(200, tables.refresh_now(config.load_config()["ia_on"]))
             if p.startswith("/api/dados/"):  # Backup, restaurar, importar e começar do zero
                 if p == "/api/dados/backup":
                     backup.make_backup()

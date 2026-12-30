@@ -95,10 +95,17 @@ def adjustments(d, today):
     return sorted(out, key=lambda p: (-p["valor"], calc._strip_accent(p["deve"]), calc._strip_accent(p["recebe"])))
 
 
+OFF = "Dividir gastos está desligado em Mais › Configurações › Opções › Fluxo de caixa."
+
+
+def is_enabled(d):
+    return d.get("ajustes", {}).get("dividir") is True
+
+
 def text(d, today):
     """Para o CorrerIA: quem deve a quem e por quê. A chave Pix não vai."""
-    if d.get("ajustes", {}).get("dividir") is not True:
-        return {"acertos": [], "aviso": "Dividir gastos está desligado em Mais › Configurações › Opções › Fluxo de caixa."}
+    if not is_enabled(d):
+        return {"acertos": [], "aviso": OFF}
     ps = adjustments(d, today)
     return {"acertos": [{**{k: p[k] for k in ("deve", "recebe", "valor")}, "gastos": [{k: i[k] for k in ("id", "data", "nome", "pagou", "total", "parte")} for i in p["itens"][:30]],
                          "quantos_gastos": len(p["itens"])} for p in ps], **({} if ps else {"aviso": "Ninguém deve nada."})}

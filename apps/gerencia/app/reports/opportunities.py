@@ -9,7 +9,6 @@ from datetime import date, datetime
 from services import calc
 from services import investment_tax
 from services import rate_opportunities
-from ai import usage
 from reports import common, wealth
 from services import investment_offers, promotions, savings_tips
 
@@ -23,8 +22,10 @@ MAX_OFFERS_OB = 12  # de cada família, as melhores
 MSG_NO_GOAL_OB = {"origem": "Diga de onde vem", "cartao": "A conta não tem esse cartão", "faturas": "Sem gastos nos últimos 3 meses"}
 
 
-def report_name_ob(show):
-    """oportunidades-AAAA-MM-DD.pdf (tudo) ou com -beneficios / -oportunidades; outra coisa no pedido vale como tudo."""
+def report_name_ob(show, d=None):
+    """oportunidades-AAAA-MM-DD.pdf (tudo) ou com -beneficios / -oportunidades; outra coisa no pedido vale como tudo. Sem as Oportunidades, beneficios-AAAA-MM-DD.pdf."""
+    if not investment_offers.oport_on(d):
+        return f"beneficios-{date.today().isoformat()}.pdf"
     return f"oportunidades-{date.today().isoformat()}" + (f"-{show}" if show in ("beneficios", "oportunidades") else "") + ".pdf"
 
 
@@ -32,10 +33,9 @@ def opportunity_inputs(d):
     """O que o relatório lê fora do gerencia.json, como a tela: as oportunidades de investimento de agora, avaliadas, o
     dia das taxas do Tesouro, as assinaturas em promoção e as dicas de economia (essas duas, só com a IA ligada)."""
     c = investment_offers.oport_read()
-    ia = usage.is_ai_enabled(d)
     return {"avaliadas": rate_opportunities.rate(investment_offers.oport_all(d, c), d) if investment_offers.oport_on(d) else [], "tesouro_dia": str((c.get("tesouro") or {}).get("dia") or ""),
             "promos": (promotions.promos_state(d, fire=False).get("promocoes") or []) if promotions.promos_on(d) else [],
-            "dicas": savings_tips.valid_tips(d) if ia and d["ajustes"].get("dicas") is not False else [], "ia": ia}
+            "dicas": savings_tips.valid_tips(d)}
 
 
 def _br_date(s):
@@ -71,7 +71,8 @@ def _cond_goal(m, p, thousand):
 def ob_report_data(d, show="tudo", now=None, inputs_data=None):
     """O que vai no relatório. mostrar: tudo, beneficios ou oportunidades. insumos: o que opportunity_inputs lê. Cada seção tem quatro colunas: o
     nome (com uma linha embaixo), duas no meio e o valor à direita; pct desenha a barra (o que já foi usado, o que já tem)."""
-    show = show if show in SHOW_OB else "tudo"
+    offers = investment_offers.oport_on(d)  # sem elas, a aba é a Benefícios e mostra tudo o que ficou
+    show = show if show in SHOW_OB and offers else "tudo"
     now = now or datetime.now()
     today = now.date()
     ins = inputs_data if inputs_data is not None else opportunity_inputs(d)
@@ -209,14 +210,12 @@ def ob_report_data(d, show="tudo", now=None, inputs_data=None):
                            "colunas": ["Assinatura", "Paga hoje", "Plano anual", "Sobra"], "linhas": ld})
             summary.append(("Sobra com as dicas", f"{calc.fmt_brl(grand_total, 0)} por ano"))
             notes_list.append((("dicas",), "Dicas de economia: pagar o plano anual; a sobra já desconta o que o dinheiro renderia guardado."))
-        if not ins.get("ia"):
-            notes_list.append(((), "Com a IA desligada, ficam de fora as ofertas dos bancos, as assinaturas em promoção e as dicas de economia."))
     empty = {"tudo": "Nenhum benefício nem oportunidade. Cadastre em Mais › Benefícios.", "beneficios": "Nenhum benefício. Cadastre em Mais › Benefícios.",
-             "oportunidades": "Nenhuma oportunidade. Cadastre em Mais › Benefícios."}[show]
+             "oportunidades": "Nenhuma oportunidade. Cadastre em Mais › Benefícios."}[show if offers else "beneficios"]
     rel = wealth.rel_cards(d, "ob", {*(["o_resumo"] if summary else []), *(s["id"] for s in sections)})
     # A nota sai com o cartão dela; com tudo escondido, nenhuma
     notes_list = [n for src, n in notes_list if (not src or set(src) & set(rel["ordem"])) and (rel["ordem"] or not rel["cartoes"])]
-    return {"mostrar": show, "gerado": now.strftime("%d/%m/%Y às %H:%M"), "secoes": sections, "resumo": summary,
+    return {"mostrar": show, "ofertas": offers, "gerado": now.strftime("%d/%m/%Y às %H:%M"), "secoes": sections, "resumo": summary,
             "notas": notes_list, "contagem": " · ".join(account), **calc.colors(d["ajustes"]), "vazio": empty, **rel}
 
 
@@ -271,7 +270,7 @@ def generate_ob_report(d, theme_name=None, show="tudo", part=False, inputs_data=
     dark_tone = "--at:var(--a);--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--rule-line:#2a3340;--rule-line-2:#1f2732;--border:#334051;--seg:#0b0f14"
     body = header + "\n" + _part_ob(r, e)
     if part:
-        choices = {"mostrar": r["mostrar"], "pdf": report_name_ob(r["mostrar"]), "cartoes": r["cartoes"]}
+        choices = {"mostrar": r["mostrar"], "pdf": report_name_ob(r["mostrar"], d), "cartoes": r["cartoes"]}
         return (f'<style>:host{{display:block;--a:{r["cor"]};{dark_tone if theme_name == "escuro" else light};color:var(--fg);'
                 f'font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}\n*{{box-sizing:border-box}}\n'
                 f'{wealth.CSS_REPORT}\n{CSS_OB}</style><div class="report" data-escolhas="{e(json.dumps(choices, ensure_ascii=False))}">'
@@ -306,8 +305,8 @@ main{{max-width:860px;margin:0 auto}}
 {CSS_OB}
 @media print{{:root,:root[data-theme],:root:not([data-theme="light"]){{{light};--bg:#fff;color-scheme:light}} .meter-bar,.filter{{display:none}} body{{padding:0}} section,.brand-mark{{break-inside:avoid-page}} .header,section,.overview div{{border-color:#d6dbe2}} .bolt{{box-shadow:none}}}}
 </style></head><body><main>
-<nav class="filter" aria-label="Mostrar">{filter_sel}</nav>
-<div class="meter-bar"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio-oportunidades.pdf?mostrar={r['mostrar']}" download="{report_name_ob(r['mostrar'])}" onclick="{common.DOWNLOAD}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
+{f'<nav class="filter" aria-label="Mostrar">{filter_sel}</nav>' if r["ofertas"] else ""}
+<div class="meter-bar"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio-oportunidades.pdf?mostrar={r['mostrar']}" download="{report_name_ob(r['mostrar'], d)}" onclick="{common.DOWNLOAD}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
 {body}
 </main></body></html>""".encode("utf-8")
 

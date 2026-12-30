@@ -47,11 +47,11 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `oportunidades` | **Buscar as oportunidades** (Opções › Oportunidades) |
 | | `promocoes` | as Oportunidades e a IA ligadas |
 | | `email` | **Faturas por e-mail** |
-| | `dicas` | **Dicas de economia** |
+| | `dicas` | **Dicas de economia**, com o **Usar IA**: a ferramenta só conta os planos anuais |
 | | `integracao` | **Integrações com outros módulos** |
 | | `financiamentos` | **Financiamentos** (Opções › Investimentos; `financia`) |
 | | `reembolsos` | **Reembolsos** (Opções › Fluxo de caixa) |
-| | `dividir` | **Dividir gastos** (Opções › Fluxo de caixa) |
+| | `dividir` | **Dividir gastos** (Opções › Fluxo de caixa); sem ele, saem `gerencia_acerto` e `gerencia_acertar` |
 | | `contas_do_ano` | não tem chave: ligado com o **Onde o dinheiro fica guardado** escolhido nas Contas do ano (a casa já guarda) |
 | | `ia` | **Usar IA** |
 | InventarIA | `consumiveis`, `bens`, `areas` | **Usar consumíveis**, **Usar bens** e **Usar itens da casa** (Opções › Inventário) |
@@ -68,6 +68,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `postos` | **Postos de combustível**; sem ele, saem `economia_combustivel` e a `gasolina` dos indicadores |
 | | `repor` | **Remédios e limpeza do CronologIA** ou **Consumíveis do InventarIA** (Opções › Reposição) |
 | | `folhetos` | **Folhetos** (Opções) |
+| | `listas` | **Listas prontas** (Opções › Listas); sem elas, saem `economia_nova_lista` e `economia_editar_lista` |
 | | `reclame_aqui` | a chave do SerpApi; sem ela, sai `economia_reclame_aqui` |
 | | `ia` | **Usar IA**; sem ela, saem `economia_ler_arquivo` e `economia_avaliar_produto` |
 | OdisseIA | `filmes`, `series`, `jogos`, `livros` | **Opções › O que controlar** |

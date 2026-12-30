@@ -14,6 +14,7 @@ import { joinAnd } from "./boards.js";
 import { screenTop } from "./more.js";
 import { DAYS_CHG } from "./program.js";
 import { freeTime } from "./settings-house.js";
+import { iaOn } from "./rounds-ask.js";
 import { typed } from "./settings-messages.js";
 
 export const loadAlexaLists = () => api.post('alexa/listas', {}).then(r => { S.alexaListas = r.listas; came('alexaListas'); render(); }).catch(err => { WAS_MISSING.alexaListas = err; render(); });
@@ -31,7 +32,7 @@ export function alexaCard(e) {
   const has = id => e.apps.some(a => a.app === id), L = S.alexaListas, error = (k, sentence) => (X.listas || {})[k] || sentence;
   if (manages() && has('resolvia') && !S.alexaListasPedidas) { S.alexaListasPedidas = true; loadAlexaLists(); }
   const chip = (v, name) => html`<button class="chip${X.tarefas === v ? ' on' : ''}" data-a="alexa-tarefas" data-v="${v}" role="radio" aria-checked="${X.tarefas === v}">${ic(v ? 'list-checks' : 'x', 'ic-s')}${name}</button>`;
-  return html`<section class="card" id="alexa">${head}<p class="lead">${X.conta ? `Na conta de ${asText(X.conta)}. ` : ''}Mande recado e áudio em <b>Mais › Alexa</b>, ou peça na Conversa.</p>
+  return html`<section class="card" id="alexa">${head}<p class="lead">${X.conta ? `Na conta de ${asText(X.conta)}. ` : ''}Mande recado e áudio em <b>Mais › Alexa</b>${iaOn(e) ? ', ou peça na Conversa' : ''}.</p>
       ${!manages() ? '' : html`${has('economia') ? html`<div class="line-sw"><div>${rowTitle('cart', 'Igualar a lista de compras')}<span>${error('compras', 'O que entra ou sai na Alexa muda no EconomIA, e o contrário.')}</span></div>
         <button class="sw${X.compras ? ' on' : ''}" data-a="alexa-compras" role="switch" aria-checked="${!!X.compras}" aria-label="Igualar a lista de compras"></button></div>` : ''}
       ${has('resolvia') ? html`<div class="form-field" id="alexa-tasks">${rowTitle('list-checks', 'Igualar a lista de tarefas com')}${WAS_MISSING.alexaListas ? againNewsBadge('alexaListas') : !L ? html`<p class="empty-text">Abrindo…</p>`

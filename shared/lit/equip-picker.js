@@ -60,12 +60,13 @@ function marked(html, text, query) {
  * One item: value is its id (or null); onPick(id|null).
  * Several: value is a list of ids; onPick(id) adds one, onRemove(id) takes it out; with some chosen,
  * the search opens with "Outro equipamento" (adding: open; onAdd() opens it). bens: the items are bens ("Outro bem").
+ * roomField: the window also asks the room; without it, the hint does not send the person to choose one, and nothing says Sem cômodo.
  */
-export function renderEquipPicker({ lit, icon, items, room = null, roomName = "", value = null, query = "", more = false, onQuery, onPick, onMore, onRemove, onAdd, adding = false, autofocus = false, bens: assets = false }) {
+export function renderEquipPicker({ lit, icon, items, room = null, roomName = "", value = null, query = "", more = false, onQuery, onPick, onMore, onRemove, onAdd, adding = false, autofocus = false, bens: assets = false, roomField = true }) {
   const { html, nothing } = lit;
   const card = (sel, remove) => html`<div class="eq-sel">
       <span class="eq-ic">${icon("package")}</span>
-      <span class="eq-tx"><b>${sel.nome}</b><small>${[sel.zona, sel.roomName].filter(Boolean).join(" · ") || "Sem cômodo"}</small></span>
+      <span class="eq-tx"><b>${sel.nome}</b><small>${[sel.zona, sel.roomName].filter(Boolean).join(" · ") || (roomField ? "Sem cômodo" : "")}</small></span>
       <button type="button" class="icon-btn mini" aria-label="Tirar ${sel.nome}" @click=${remove}>${icon("x")}</button>
     </div>`;
   if (Array.isArray(value)) {
@@ -93,7 +94,7 @@ export function renderEquipPicker({ lit, icon, items, room = null, roomName = ""
   const shownOut = others.slice(0, Math.max(0, limit - shownIn.length));
   const rest = inRoom.length + others.length - shownIn.length - shownOut.length;
   let hint = nothing;
-  if (!query && !room) hint = html`<p class="eq-hint">Escolha o cômodo ou busque entre ${items.length} ${items.length === 1 ? "equipamento" : "equipamentos"}.</p>`;
+  if (!query && !room) hint = html`<p class="eq-hint">${roomField ? "Escolha o cômodo ou busque" : "Busque"} entre ${items.length} ${items.length === 1 ? "equipamento" : "equipamentos"}.</p>`;
   else if (!query && room && !inRoom.length) hint = html`<p class="eq-hint">${assets ? "Nenhum bem no InventarIA." : `Nenhum equipamento em ${roomName}. Busque nos outros cômodos.`}</p>`;
   else if (query && !inRoom.length && !others.length) hint = html`<p class="eq-hint">Nada com esse nome. Tente outra palavra.</p>`;
   return html`<div class="eq-pick">

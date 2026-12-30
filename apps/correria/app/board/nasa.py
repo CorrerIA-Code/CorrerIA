@@ -10,6 +10,7 @@ from integrations import home_assistant
 from integrations import nasa_photo
 from services import config
 import settings
+from board import photos
 
 TRANSLATE = """Traduza para o português do Brasil o título e a explicação de uma foto de astronomia, para quem não é da área.
 Na primeira linha, só o título. Na segunda, a explicação em até 3 frases curtas, sem inventar nada e sem falar de links.
@@ -21,8 +22,7 @@ Explicação: {about}"""
 
 def is_on():
     c = config.load_config()
-    q = c["quadro"]
-    return c["quadros_on"] and q["ligado"] and any(l.get("pronta") == "nasa" and l["ligada"] for l in q["listas"])
+    return photos.panel_shows_boards(c) and any(l.get("pronta") == "nasa" and l["ligada"] for l in c["quadro"]["listas"])
 
 
 def _ask(c, text):

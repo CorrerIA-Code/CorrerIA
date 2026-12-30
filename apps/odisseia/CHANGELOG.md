@@ -1,5 +1,16 @@
 # Mudanças
 
+## 0.120.17
+
+- **Opções**: o que é de uma opção desligada agora some das telas e das respostas. Nada é apagado: ligou de novo, volta como estava.
+- **Tipos desligados**: as perguntas prontas da Conversa, o **Falar**, o **Colar mensagem**, os passos para importar, o **Vamos começar** e os cartões do TMDB e da OMDb só citam os tipos ligados. Em **Dados**, as **Tabelas** de um tipo desligado também saem.
+- **Livros desligados**: o OdisseIA não lê o Kindle, e o limite do Google Books sai dos Gráficos.
+- **Filmes e séries desligados**: o OdisseIA para de buscar o que sai dos streamings, e o aviso **Dá para ver agora** não chega mais.
+- **Marcar quem vê desligado**: o CorrerIA não marca nem diz mais quem vê cada título.
+- **Steam desligada**: o **Menor preço** não fala mais da lista de desejos dela.
+- **IA desligada**: a frase da **Memória da IA** sai de **Dados**.
+- **Cartão IA**: só cita o Claude, o Gemini e o ChatGPT do CorrerIA com o **Usar com o CorrerIA** ligado.
+
 ## 0.120.16
 
 - **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.

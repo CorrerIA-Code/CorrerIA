@@ -554,7 +554,7 @@ export const EditItem = (Base) => class extends Base {
       ...(this._roomsOn() ? this._formRooms(f).map((id) => this._roomName(id)) : []),
       ...(this._equipsOn() ? (f.equips || []).map((id) => (this._equipOf(id) || {}).nome) : []),
       this._extOn() && f.ext && (f.ext === true ? "Serviço externo" : f.ext),
-      f.points && plural(f.points, "ponto", "pontos"),
+      this._ptsActive() && f.points && plural(f.points, "ponto", "pontos"),
       (f.description || "").trim() && "observações",
     ].filter(Boolean).join(", ");
     return t.charAt(0).toUpperCase() + t.slice(1);

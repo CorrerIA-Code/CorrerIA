@@ -13,6 +13,8 @@ import { label, pinned, first, following, interval, firstMonth } from "../servic
 import { holiday } from "../shared/holidays.js";
 import { repairOk, warrantyDays } from "../services/repairs.js";
 import { TIME_MAX } from "../services/per-task.js";
+import { WEEK, taskProps } from "./task-fields.js";
+import { pickStart, startScore, strongestFirst } from "../services/start-here.js";
 import { loads, divide, BY } from "../services/split-tasks.js";
 import { unknownArgument } from "../shared/correria.js";
 import { readNow } from "../shared/retry.js";
@@ -26,6 +28,7 @@ const MAX_LIMIT = 500;
 const MAX_SHOW = 50; // in each part of the resumo
 const WEEKDAY = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
 const pad = (n) => String(n).padStart(2, "0");
+const NO_NOTES = "A opção Observações está desligada no ResolvIA (Mais › Configurações › Opções › Exibição).";
 const NO_REPAIRS = "Quem consertou está desligado no ResolvIA (Mais › Configurações › Opções › Quem faz).";
 const moreDays = (day, n) => {
   const d = new Date(`${day}T12:00:00Z`);
@@ -48,7 +51,6 @@ const specOf = (rule) => {
 };
 const sameSpec = (a, rule) => JSON.stringify(a) === JSON.stringify(specOf(rule));
 const repeats = (spec) => !!(spec && (spec.tipo || spec.days));
-const WEEK = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
 const NOBODY = new Set(["ninguem", "ninguem do placar", "nenhum", "sem pontos"]);
 const empty = (v) => v === undefined || v === null || v === "" || v === 0 || v === false || (Array.isArray(v) && !v.length);
 // what editar_tarefa can change
@@ -93,45 +95,11 @@ const err = (m) => new ToolError(m);
 // ------------------------------------------------------------------ the list
 
 const obj = (props, required = []) => ({ type: "object", properties: props, required, additionalProperties: false });
-const DATA = { type: "string", description: "AAAA-MM-DD, hoje ou amanhã." };
 const ID = { type: "string", description: "O id da tarefa (todo.lista:…, de resolvia_resumo ou resolvia_tarefas) ou o nome dela." };
 const ITEM_LIST = { type: "string", description: "O id da lista (todo.…) ou o nome dela." };
 const COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
 
-/** What can be set on a task, by what is on in the app (on: {due, repeat, points, rooms, equips, ext}). */
-function taskProps(on, edit) {
-  const p = {
-    texto: { type: "string", description: edit ? "O nome novo." : "O nome da tarefa, curto, como a pessoa escreveria. Várias de uma vez: uma por linha." },
-  };
-  if (on.due) {
-    p.prazo = edit ? { type: "string", description: "AAAA-MM-DD, hoje ou amanhã; vazio tira o prazo." } : DATA;
-    p.horario = { type: "string", description: edit ? "HH:MM; vazio deixa o dia todo." : "HH:MM (sem horário: o dia todo)." };
-  }
-  p.notas = { type: "string", description: edit ? "Detalhes; vazio apaga." : "Detalhes, links." };
-  // Os passos de uma tarefa (ficam no ResolvIA; o Home Assistant e a Alexa mostram só a tarefa)
-  p.passos = { type: "array", items: { type: "string" }, description: edit ? "Os passos da tarefa, na ordem, no lugar dos de antes (o que continua igual fica como estava, feito ou por fazer); [] tira todos." : "Os passos da tarefa, na ordem, para riscar um por um." };
-  if (on.tempo) p.minutos = { type: "integer", minimum: edit ? 0 : 1, maximum: TIME_MAX, description: `Quanto tempo a tarefa leva, em minutos${edit ? "; 0 tira" : ""}.` };
-  if (on.dividir) p.de_quem = { type: "string", description: `De quem é a tarefa: o nome da pessoa da casa${edit ? "; vazio tira" : ""}.` };
-  if (on.folha) p.como_se_faz = { type: "string", description: `A folha do MemorIA que explica a tarefa passo a passo: o título ou o id dela${edit ? "; vazio tira" : ""}.` };
-  // Os lugares do mapa do Home Assistant: quem chega recebe a tarefa no celular
-  p.chegar_em = { type: "array", items: { type: "string" }, description: `Lembrar no celular de quem chegar a estes lugares do mapa do Home Assistant (["Mercado"], ["Casa"]).${edit ? " [] tira todos." : ""}` };
-  if (on.repeat) {
-    p.repetir_dias = { type: "integer", minimum: edit ? 0 : 1, maximum: 365, description: `Volta sozinha N dias depois de concluída (1 todo dia, 7 toda semana, 30 todo mês)${edit ? "; 0 para de repetir" : ""}.` };
-    // The fixed ones, on the calendar
-    p.repetir_semana = { type: "array", items: { type: "string", enum: WEEK }, description: `Repetição fixa: depois de concluída, volta no próximo dia marcado da semana (["segunda"]: toda segunda, como o lixo reciclável). No lugar de repetir_dias${edit ? "; [] para de repetir" : ""}.` };
-    p.repetir_dia_mes = { type: "integer", minimum: edit ? 0 : 1, maximum: 31, description: `Repetição fixa: depois de concluída, volta todo mês nesse dia (5: todo dia 5, como uma conta; 31: o último dia do mês). No lugar de repetir_dias${edit ? "; 0 para de repetir" : ""}.` };
-    p.repetir_ano = { type: "string", description: `Repetição fixa: volta todo ano nesse dia, DD/MM (10/01: todo 10 de janeiro, como o IPTU). No lugar de repetir_dias${edit ? '; "" para de repetir' : ""}.` };
-    p.repetir_meses = { type: "integer", minimum: edit ? 0 : 2, maximum: 120, description: `Repetição fixa: volta de N em N meses, no dia do prazo da tarefa (sem prazo, no dia de hoje); 6 com o prazo em 10/01 volta em 10/07. No lugar de repetir_dias${edit ? "; 0 para de repetir" : ""}.` };
-    p.repetir_dias_uteis = { type: "boolean", description: `Somente dias úteis: a volta que cai num fim de semana ou feriado nacional vai para o dia útil seguinte (com repetir_dias 1: todo dia útil). Junto de uma repetição${edit ? " ou sozinho, na repetição que a tarefa já tem; false desliga" : ""}.` };
-  }
-  if (on.points) p.pontos = { type: "integer", minimum: 0, maximum: 1000, description: `Pontos no placar do CronologIA para quem concluir${edit ? "; 0 tira" : ""}.` };
-  if (on.rooms) p.comodos = { type: "array", items: { type: "string" }, description: `Os cômodos (nome ou id, do InventarIA)${edit ? "; [] tira" : ""}.` };
-  if (on.equips) p.equipamentos = { type: "array", items: { type: "string" }, description: `Os equipamentos ou móveis (nome, do InventarIA); o cômodo vem deles${edit ? "; [] tira" : ""}.` };
-  if (on.ext) p.externo = { type: "string", description: `Serviço externo: quem faz, de fora da casa (ex.: Eletricista); "sim" sem dizer quem${edit ? '; vazio tira' : ""}.` };
-  return p;
-}
-
-const ALL_ENABLED = { due: true, repeat: true, points: true, rooms: true, equips: true, ext: true, consertos: true, tempo: true, dividir: true, folha: true, owners: true };
+const ALL_ENABLED = { due: true, notes: true, repeat: true, points: true, rooms: true, equips: true, ext: true, consertos: true, tempo: true, dividir: true, folha: true, owners: true, ia: true };
 
 /** The tools, by what is on in the app now. */
 export function toolList(on) {
@@ -268,8 +236,10 @@ export function toolList(on) {
   tools.push({
     nome: "comece_por_aqui",
     titulo: "Comece por aqui",
-    descricao: `As tarefas que a IA do ResolvIA escolheu para começar agora (o Comece por aqui do Agora), com o porquê de cada uma e quando escolheu. Use para "o que eu faço agora?". Com de_novo true, pede à IA para escolher de novo agora, com as pendentes de hoje (gasta uma chamada da IA).${on.tempo ? " Com minutos, o que cabe nesse tempo: «tenho 20 minutos, o que dá para fazer?»." : ""}`,
-    entrada: obj({ de_novo: { type: "boolean" }, ...(on.tempo ? { minutos: { type: "integer", minimum: 1, maximum: TIME_MAX } } : {}) }),
+    descricao: `${on.ia === false
+      ? "As tarefas por onde começar agora (o Comece por aqui do Agora), com o porquê de cada uma. Use para \"o que eu faço agora?\"."
+      : "As tarefas que a IA do ResolvIA escolheu para começar agora (o Comece por aqui do Agora), com o porquê de cada uma e quando escolheu. Use para \"o que eu faço agora?\". Com de_novo true, pede à IA para escolher de novo agora, com as pendentes de hoje (gasta uma chamada da IA)."}${on.tempo ? " Com minutos, o que cabe nesse tempo: «tenho 20 minutos, o que dá para fazer?»." : ""}`,
+    entrada: obj({ ...(on.ia === false ? {} : { de_novo: { type: "boolean" } }), ...(on.tempo ? { minutos: { type: "integer", minimum: 1, maximum: TIME_MAX } } : {}) }),
     grava: false,
   });
   tools.push(
@@ -484,7 +454,7 @@ export function toolList(on) {
   );
   // O que o manual do app diz (manual.js), sem IA
   tools.push({ nome: "como_usar", titulo: "Como usar o ResolvIA", descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]), grava: false });
-  return tools.map((t) => ({ ...t, apaga: !!t.apaga }));
+  return tools.filter((t) => on.ia !== false || t.nome !== "ler_arquivo").map((t) => ({ ...t, apaga: !!t.apaga }));
 }
 
 // ------------------------------------------------------------------ dates
@@ -704,6 +674,7 @@ export class Tools {
 
   async begin(a = {}, on = {}) {
     if (on.tempo && a.minutos) return this.fitsIn(Number(a.minutos), on);
+    if (on.ia === false) return this.automaticStart(on);
     // De_novo pede à IA de novo, com as pendentes como a tela manda (o _askAi do suggest.js)
     if (a.de_novo === true) {
       if (!this.c.runSuggest) throw err("O Comece por aqui não está disponível agora.");
@@ -732,11 +703,16 @@ export class Tools {
     return [`Comece por aqui (escolhidas pela IA ${day}):`, ...out].join("\n");
   }
 
+  /** O tempo de uma tarefa; o palpite da IA, só com ela ligada, como na tela. */
+  timeOf(listId, summary, on) {
+    const t = this.c.store.ofTask("tempos", listId, summary);
+    return t && t.ia && on.ia === false ? null : t;
+  }
+
   /** O que cabe no tempo que a pessoa tem: o atrasado, o de hoje e, depois, o que espera há mais tempo. */
   async fitsIn(min, on) {
-    const st = this.c.store;
     const items = (await this.itemsToSuggest(on)).filter((i) => !i.externo); // o serviço de fora não é da casa fazer
-    const with_ = items.map((i) => ({ ...i, t: st.ofTask("tempos", i.key.slice(0, i.key.indexOf("|")), i.texto) }));
+    const with_ = items.map((i) => ({ ...i, t: this.timeOf(i.key.slice(0, i.key.indexOf("|")), i.texto, on) }));
     const theyFit = with_.filter((i) => i.t && i.t.m <= min).sort((a, b) => (a.prazo ?? 999) - (b.prazo ?? 999) || (b.dias || 0) - (a.dias || 0));
     const without = with_.filter((i) => !i.t).length;
     const missing = without ? `\n${without === 1 ? "1 tarefa não tem" : `${without} tarefas não têm`} o tempo dito: diga com resolvia_editar_tarefa (minutos).` : "";
@@ -746,6 +722,23 @@ export class Tools {
 
   /** As pendentes das listas ativas, com o que a IA do Comece por aqui leva (o _askAi do suggest.js). */
   async itemsToSuggest(on) {
+    return (await this.pendingItems(on)).map((p) => p.sent);
+  }
+
+  /** O Comece por aqui sem a IA: a escolha automática da tela, com o motivo de cada uma. O que tem prazo está nos cartões dele, e não aqui. */
+  async automaticStart(on) {
+    const items = await this.pendingItems(on);
+    const lists = new Map();
+    for (const p of items) lists.set(p.list, [...(lists.get(p.list) || []), p]);
+    const rows = [...lists].flatMap(([list, pend]) =>
+      pend.flatMap(({ sent, since }, place) => (sent.prazo != null ? [] : { ...sent, list, place, ...startScore({ age: sent.dias, since, place, count: pend.length, points: sent.pontos, repeats: !!sent.repete }) })),
+    );
+    if (!rows.length) return "Nenhuma tarefa sem prazo pendente nas listas ativas.";
+    return ["Comece por aqui:", ...pickStart(strongestFirst(rows)).map((r) => `- ${r.texto} (${r.lista}; id ${r.key.replace("|", ":")}): ${r.why}`)].join("\n");
+  }
+
+  /** As pendentes das listas ativas: {list: o id, since: a data diz desde quando, sent: o que vai para a IA}. */
+  async pendingItems(on) {
     const now = this.now();
     const ages = this.c.ages ? this.c.ages() : {};
     const st = this.c.store;
@@ -764,7 +757,7 @@ export class Tools {
         const days = since ? Math.max(0, Math.round((day(now) - dueDay.getTime()) / 86400000)) : seen ? Math.max(0, Math.floor((now.getTime() - seen) / 86400000)) : null;
         const rule = on.repeat ? this.ruleOf(l.id, i) : null;
         const ext = on.ext ? st.externalFor(l.id, i.summary) : null;
-        out.push({
+        const sent = {
           key: `${l.id}|${i.uid}`,
           lista: l.name,
           texto: stripMark(i.summary),
@@ -775,7 +768,8 @@ export class Tools {
           equipamento: on.equips ? st.equipsFor(l.id, i.summary).map((id) => (this.c.inventaria.state.itens.find((x) => x.id === id) || {}).nome).filter(Boolean).join(", ") : "",
           externo: ext === true ? "sim" : ext || "",
           prazo: l.due && dueDay ? Math.round((dueDay.getTime() - day(now)) / 86400000) : null,
-        });
+        };
+        out.push({ list: l.id, since: !!since, sent });
         if (out.length >= 150) return out;
       }
     }
@@ -1102,7 +1096,7 @@ export class Tools {
     if (photos) out.fotos = photos;
     const steps = st.stepsFor(list.id, item.summary);
     if (steps.length) out.passos = steps.map((p) => ({ passo: p.t, feito: p.f }));
-    const duration = on.tempo ? st.ofTask("tempos", list.id, item.summary) : null;
+    const duration = on.tempo ? this.timeOf(list.id, item.summary, on) : null;
     if (duration) Object.assign(out, { minutos: duration.m, ...(duration.ia ? { minutos_palpite: true } : {}) });
     const owner = on.dividir ? st.ofTask("quem", list.id, item.summary) : null;
     if (owner) out.de_quem = owner;
@@ -1198,7 +1192,10 @@ export class Tools {
         if (f.time && !date) throw err("Diga também o prazo (o horário é do dia do prazo).");
       }
     } else off("prazo", "Controlar prazos está"), off("horario", "Controlar prazos está");
-    if (a.notas !== undefined && a.notas !== null) {
+    // desligada, a tarefa que já tem uma observação fica com ela: nada aqui a muda
+    if (!on.notes) {
+      if (!empty(a.notas)) throw err(NO_NOTES);
+    } else if (a.notas !== undefined && a.notas !== null) {
       if (!has(list.features, F.DESCRIPTION)) throw err(`A lista ${list.name} não aceita notas.`);
       f.notes = String(a.notas).replace(/\r/g, "").trim().slice(0, 4000);
     }
@@ -1408,7 +1405,7 @@ export class Tools {
     for (const l of lists) {
       const items = await this.items(l);
       const pending = items.filter((i) => i.status !== "completed" && String(i.summary).trim());
-      const accepts = [has(l.features, F.CREATE) && "adicionar", has(l.features, F.UPDATE) && "concluir e editar", has(l.features, F.DELETE) && "apagar", on.due && (has(l.features, F.DUE_DATE) || has(l.features, F.DUE_DATETIME)) && "prazo", on.due && has(l.features, F.DUE_DATETIME) && "horário", has(l.features, F.DESCRIPTION) && "notas"].filter(Boolean);
+      const accepts = [has(l.features, F.CREATE) && "adicionar", has(l.features, F.UPDATE) && "concluir e editar", has(l.features, F.DELETE) && "apagar", on.due && (has(l.features, F.DUE_DATE) || has(l.features, F.DUE_DATETIME)) && "prazo", on.due && has(l.features, F.DUE_DATETIME) && "horário", on.notes && has(l.features, F.DESCRIPTION) && "notas"].filter(Boolean);
       const row = { id: l.id, nome: l.name, pendentes: pending.length };
       if (l.unavailable || this.mudas.has(l.id)) row.indisponivel = true;
       if (l.hidden) row.oculta = true;
@@ -1684,6 +1681,7 @@ export class Tools {
       const can = Object.keys(toolList(on).find((t) => t.nome === "editar_tarefa").entrada.properties).filter((k) => k !== "id" && k !== "lista");
       throw err(`Diga o que muda: ${can.join(", ")}.`);
     }
+    if (!on.notes && !EDITS.some((k) => k !== "notas" && a[k] !== undefined && a[k] !== null)) throw err(NO_NOTES);
     const target = a.mover_para ? this.findList(lists, a.mover_para, "Lista de destino") : list;
     const f = { ...this.fields(a, on, target, { edit: true, item }), ...(await this.spokenSheet(a, on)) };
     if (on.equips && f.equips === undefined) this.itemRoom(f.rooms, this.c.store.equipsFor(list.id, item.summary));

@@ -132,7 +132,7 @@ export const AiPanels = (Base) =>
     /** usar: a frase embaixo do Usar IA; mais: {detalhe, campo}, a outra escolha que só um app tem. */
     _renderAiCard(use, more = null) {
       const on = this._aiOn();
-      const head = html`${this._secHead("sparkles", "IA", hasHA() ? "Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA." : window.appsDoSite.casa().ia)}
+      const head = html`${this._secHead("sparkles", "IA", window.appsDoSite.casa().aiSource(this._app("correria_on", this._app("correria", false)) === true))}
         <div class="row switch-row ai-switch">
           <div class="grow"><div class="label">${label("sparkles")}Usar IA</div><div class="hint" style="white-space:normal">${use}</div></div>
           ${this._switch(on, "Usar IA", (e) => this._enableAi(e.target.checked))}

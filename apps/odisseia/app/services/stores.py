@@ -321,10 +321,16 @@ def kindle_move(tid, page, _pid):
 KINDLE = kindle_accounts.HomeKindle(os.path.join(settings.DATA_DIR, "kindle.json"), kindle_books, kindle_move, settings.log)
 
 
+def kindle_round():
+    """Sem os livros, o Kindle não é lido: a conta continua conectada, e a leitura volta com eles."""
+    if "livro" in R.enabled_kinds(store.read()):
+        KINDLE.back()
+
+
 def stores_loop():
     while True:
         time.sleep(STORES_TICK)
-        for name, back in (("Lojas:", stores_round), ("Kindle:", KINDLE.back)):
+        for name, back in (("Lojas:", stores_round), ("Kindle:", kindle_round)):
             try:
                 back()
             except Exception as e:  # noqa: BLE001 (o laço nunca para)

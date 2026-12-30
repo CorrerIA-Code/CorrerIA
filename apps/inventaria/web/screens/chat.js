@@ -23,7 +23,7 @@ import { setCFGALL } from "./settings-data.js";
 // com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
 const screenMap = (names = []) => ({
   telas: [itemsOn() && ["#/itens", "Itens"], itemsOn() && ["#/comodos", "Cômodos"], assetsOn() && ["#/bens", "Bens"], consOn() && ["#/consumiveis", "Consumíveis"],
-    consOn() && ["#/amados", "Gostos"], ["#/vendas", "Vendas"], ["#/graficos", "Gráficos"], researchOn() && ["#/pesquisas", researchName()],
+    consOn() && ["#/amados", "Gostos"], (itemsOn() || assetsOn()) && ["#/vendas", "Vendas"], ["#/graficos", "Gráficos"], researchOn() && ["#/pesquisas", researchName()],
     ["#/categorias", "Categorias"], ["#/relatorio", "Relatório"], ["#/config", "Configurações"], ["#/sobre", "Sobre"]].filter(Boolean),
   abas: ALL_TABS, config: "#/config",
   abre: (screen, tab) => {
@@ -69,21 +69,21 @@ function chatAbout(sc) {
   if (sc.view === "news") return "as pesquisas da IA";
   return ""; // Fora de um item, de um cômodo, da busca ou das novidades, nada (já se sabe que é o inventário)
 }
-// 6 perguntas à vista (as da tela primeiro) e, em Editar perguntas, mais 20 modelos (um toque põe); as dos bens, das zonas e das novidades só com
-// elas ligadas
+// 6 perguntas à vista (as da tela primeiro) e, em Editar perguntas, mais 20 modelos (um toque põe); as dos itens e dos cômodos, as dos bens, das
+// zonas, dos consumíveis e das novidades só com cada um ligado
 function chatPool() {
-  const q = (t, ok = true) => (ok ? [t] : []);
+  const q = (ok, ...questions) => (ok ? questions : []), valued = itemsOn() || assetsOn();  // o consumível não tem valor nem vai para o seguro
   return [
     // Só perguntas que valem em qualquer casa, sem cômodos ou itens inventados
-    "Quais cômodos valem mais?", "Quantos itens tem cada categoria?", "O que eu devia pôr no seguro?", "Quanto vale a casa toda?",
-    "Quais são os 10 itens mais caros?", "Quanto vale cada cômodo?", "Quanto vale cada categoria?", "Quais itens estão sem valor?",
-    "Quais itens estão sem foto?", "O que eu cadastrei por último?", ...q("Como faço para dividir um cômodo em zonas?", itemsOn()), "Qual categoria vale mais?",
-    ...q("Quanto valem os bens?", assetsOn()), ...q("Quais imóveis e veículos eu tenho?", assetsOn()), ...q("Quais zonas tem cada cômodo?", zonesOn()),
-    ...q("Quais consumíveis nós temos?", consOn()), ...q("Quais consumíveis estão acabando?", consOn()),
-    ...q("Alguma novidade importante nos meus itens?", newsOn()), "Quais eletrodomésticos eu tenho?", "Qual é o item mais caro de cada cômodo?",
-    "Tem algum item repetido?", "Quais cômodos têm menos itens cadastrados?", "Quais itens têm mais de uma unidade?", "O que eu cadastrei este mês?",
-    "Quais itens têm observação?", "Qual é o item mais antigo?", "Faz um resumo do inventário", "Qual cômodo eu devia revisar primeiro?",
-    "Faz uma lista do que levar numa mudança", "Quais itens eu devia fotografar para o seguro?", "Separa os itens por categoria", "Quantos itens eu tenho ao todo?",
+    ...q(itemsOn(), "Quais cômodos valem mais?", "Quantos itens tem cada categoria?"), ...q(valued, "O que eu devia pôr no seguro?"), ...q(itemsOn(), "Quanto vale a casa toda?",
+      "Quais são os 10 itens mais caros?", "Quanto vale cada cômodo?"), ...q(valued, "Quanto vale cada categoria?"), ...q(itemsOn(), "Quais itens estão sem valor?",
+      "Quais itens estão sem foto?"), "O que eu cadastrei por último?", ...q(itemsOn(), "Como faço para dividir um cômodo em zonas?"), ...q(valued, "Qual categoria vale mais?"),
+    ...q(assetsOn(), "Quanto valem os bens?", "Quais imóveis e veículos eu tenho?"), ...q(itemsOn() && zonesOn(), "Quais zonas tem cada cômodo?"),
+    ...q(consOn(), "Quais consumíveis nós temos?", "Quais consumíveis estão acabando?"),
+    ...q(itemsOn() && newsOn(), "Alguma novidade importante nos meus itens?"), ...q(itemsOn(), "Quais eletrodomésticos eu tenho?", "Qual é o item mais caro de cada cômodo?",
+      "Tem algum item repetido?", "Quais cômodos têm menos itens cadastrados?", "Quais itens têm mais de uma unidade?"), "O que eu cadastrei este mês?",
+    ...q(itemsOn(), "Quais itens têm observação?", "Qual é o item mais antigo?"), "Faz um resumo do inventário", ...q(itemsOn(), "Qual cômodo eu devia revisar primeiro?",
+      "Faz uma lista do que levar numa mudança", "Quais itens eu devia fotografar para o seguro?", "Separa os itens por categoria", "Quantos itens eu tenho ao todo?"),
   ];
 }
 function chatIdeas(sc) {

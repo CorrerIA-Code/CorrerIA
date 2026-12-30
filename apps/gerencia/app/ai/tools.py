@@ -235,10 +235,13 @@ def use_tool(body):
         d = store.load()
         est = savings_tips.tips_state(d, fire=False)
         apps.CORRERIA_USAGE["ultimo"] = {"app": client, "em": settings.now_iso(), "nome": name}
+        if not est.get("desligadas") and not usage.is_ai_enabled(d):
+            return {"texto": "A IA está desligada no GerencIA (Mais › Configurações › Integrações): sem ela, o GerencIA não confere os planos anuais."}
         return {"texto": entries.tips_text(savings_tips.valid_tips(d, est) if not est.get("desligadas") else [], est.get("assinaturas") or [], bool(est.get("desligadas")))}
     if name == "assinaturas":  # As dos fixos; o plano, o que as dicas acharam na página oficial (sem conferir nada agora)
         d = store.load()
-        plans = {x["rid"]: x["plano"] for x in savings_tips.tips_state(d, fire=False).get("assinaturas") or [] if x.get("rid") and x.get("plano")}
+        subs = savings_tips.tips_state(d, fire=False).get("assinaturas") or [] if savings_tips.yearly_tips_on(d) else []
+        plans = {x["rid"]: x["plano"] for x in subs if x.get("rid") and x.get("plano")}
         apps.CORRERIA_USAGE["ultimo"] = {"app": client, "em": settings.now_iso(), "nome": name}
         return {"texto": registers.subscriptions_text(d, date.today(), plans)}
     if name == "conta_de_luz":  # O consumo de energia do mês em reais (o atual e o projetado)

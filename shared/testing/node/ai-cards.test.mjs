@@ -57,6 +57,19 @@ describe("o cartão IA", () => {
     assert.match(t.ia, /Usando Gemini\./);
   });
 
+  it("de onde vem a IA: só cita as do CorrerIA com o Usar com o CorrerIA, com a IA ligada ou não", async () => {
+    const key = APP_NAME === "memoria" ? "correria" : "correria_on";
+    for (const off of [{}, { ai_off: true }]) {
+      for (const [prefs, sentence] of [[{ [key]: true }, "Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA."], [{}, "Usa a IA do Home Assistant."]]) {
+        const t = new Integrations({ aiStatus: READY_ONE });
+        Object.assign(t._app_, off, prefs);
+        await t._refreshAi();
+        assert.ok(t.ia.includes(sentence), t.ia);
+        assert.equal(t.ia.includes("CorrerIA"), key in prefs, t.ia);
+      }
+    }
+  });
+
   it("a que o app usa para as fotos, quando é outra, também aparece", async () => {
     const t = new Integrations({ aiStatus: { ...READY_ONE, photos: { id: "x", name: "Claude" } } });
     await t._refreshAi();

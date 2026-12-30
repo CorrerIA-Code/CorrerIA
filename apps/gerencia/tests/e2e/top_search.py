@@ -1,5 +1,5 @@
 """Buscar no alto do Invest (acima de Carteira, Evolução e Divisão): digitar nele abre a Carteira com o que achou,
-sem perder o foco; com a IA desligada, as dicas dizem que os planos anuais precisam da IA e somem com o Conferir agora."""
+sem perder o foco; com a IA desligada, os planos anuais somem das dicas e das Opções, com o Conferir agora."""
 import sys
 from playwright.sync_api import sync_playwright
 from _checks import is_equal, has, yes, state, go_to_more
@@ -25,8 +25,7 @@ with sync_playwright() as p:
     pg.click('[data-a="ajuste"][data-k="ia"]'); pg.wait_for_timeout(800)
     is_equal(state(pg)['ajustes'].get('ia'), False, 'Usar IA desligado e salvo')
     go_to_more(pg, 'invest', waits=600)
-    is_equal(pg.locator('#dicas .status').all_inner_texts(), ['Com a IA desligada, os planos anuais não são conferidos.'], 'Dicas: com a IA desligada, planos anuais não são conferidos')
-    is_equal(pg.locator('[data-a="dicas-conferir"]').count(), 0, 'sem o Conferir agora')
+    is_equal(pg.locator('#dicas').count(), 0, 'Dicas: com a IA desligada, o cartão dos planos anuais some')
     go_to_more(pg, 'config', 'opcoes', 500)
-    has(pg.inner_text('#op-inicio'), 'Os planos anuais precisam da IA.', 'Opções: a dica do Início diz que os planos anuais precisam da IA')
+    is_equal('IA' in pg.inner_text('#op-inicio'), False, 'Opções: sem a IA, a dica do Início não fala dela')
     print('ERROS', errors); b.close()

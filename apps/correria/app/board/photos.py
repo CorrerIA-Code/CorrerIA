@@ -22,7 +22,22 @@ def board_album():
     return _board().get("album", "")
 
 
-PHOTO_ALBUM = photo_album.Photos(os.path.join(settings.DATA_DIR, "fotos"), board_album, settings.log, paused=is_from_folder)
+def panel_shows_boards(c):
+    """Os quadros vão para a Tela cheia: ela, os Quadros e o Quadro no painel estão ligados. As Fotos e a Foto da NASA só aparecem lá."""
+    return bool(c["cheia"] and c["quadros_on"] and c["quadro"]["ligado"])
+
+
+def is_on():
+    """O quadro aparece na Tela cheia, e ele próprio está ligado."""
+    c = config.load_config()
+    return panel_shows_boards(c) and bool(_board().get("ligada"))
+
+
+def album_waits():
+    return is_from_folder() or not is_on()
+
+
+PHOTO_ALBUM = photo_album.Photos(os.path.join(settings.DATA_DIR, "fotos"), board_album, settings.log, paused=album_waits)
 HOUSE_PHOTOS = photo_folder.PhotoFolder(settings.MEDIA_DIR, settings.log)
 
 
@@ -44,10 +59,11 @@ def summary():
 
 
 def screen_state():
-    """Para a tela: quantas há e o que falta. copiadas: as do Google que continuam guardadas com a pasta escolhida."""
+    """Para a tela: quantas há e o que falta. copiadas: as do Google que continuam guardadas com a pasta escolhida.
+    parado: o quadro está desligado, e o álbum espera."""
     if is_from_folder():
         return {"origem": FROM_FOLDER, **HOUSE_PHOTOS.count(), "copiadas": len(PHOTO_ALBUM.ids())}
-    return PHOTO_ALBUM.state()
+    return {**PHOTO_ALBUM.state(), "parado": not is_on()}
 
 
 def read(code):

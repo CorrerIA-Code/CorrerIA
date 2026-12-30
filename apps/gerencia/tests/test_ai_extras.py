@@ -21,7 +21,7 @@ class Extras(unittest.TestCase):
         return d
 
     def extras(self, d, oport=None, promos=None, tips=None):
-        with mock.patch.object(S, "valid_tips", lambda d_: tips if tips is not None else [HINT]), \
+        with mock.patch.object(S, "valid_tips", lambda d_: [] if not S.yearly_tips_on(d_) else tips if tips is not None else [HINT]), \
              mock.patch.object(S, "oport_read", lambda: oport if oport is not None else {"tesouro": {"titulos": [TREASURY]}}), \
              mock.patch.object(S, "promos_state", lambda d_, fire=True: {"ligado": True, "promocoes": promos if promos is not None else [PROMO]}), \
              mock.patch.object(S, "promos_on", lambda d_: d_["ajustes"].get("promos") is True):
@@ -40,6 +40,7 @@ class Extras(unittest.TestCase):
         t = self.extras(self.data(dicas=False, promos=False))
         self.assertNotIn("Dicas", t)
         self.assertNotIn("promoção", t)
+        self.assertNotIn("Dicas", self.extras(self.data(ia=False)), "o preço do plano anual é a IA quem confere")
         self.assertIn("Tesouro Selic 2031", t, "as oportunidades do Tesouro não dependem da IA")
         self.assertEqual(self.extras(self.data(), oport={}, tips=[], promos=[]), "", "nada conferido: nada")
 

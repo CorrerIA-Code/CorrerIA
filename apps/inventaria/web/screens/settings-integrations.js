@@ -67,7 +67,7 @@ export function moreIntegrations() {
     </section>` : ""}
     <section class="panel" id="p-ai">
       <h2>${sectionIcon("spark")}IA</h2>
-      <p class="lead">${ofHome().ha ? "Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA." : ofHome().ia}</p>
+      <p class="lead">${ofHome().aiSource(correriaOn())}</p>
       <ul class="opts"><li class=${on ? 'has-sub' : nothing}><div class="ot"><b id="ai-on-h">${oti("spark")}Usar IA</b><span>A IA lê fotos, cataloga os itens, pesquisa na internet e conversa com você.</span></div>
         <div class="oa">${switchHtml("ai-on", on, "ai-on-h")}</div></li></ul>
       ${on ? html`<div class="sub-op"><div class="sub-box" data-slot="ai-panel"><p class="muted">Verificando…</p></div></div>` : ""}
@@ -87,11 +87,11 @@ export function moreIntegrations() {
       <p class="lead">Quantas vezes o InventarIA usou a IA, dia a dia.</p>
       <div data-slot="usage"><p class="muted">Carregando…</p></div>
     </section>
-    <section class="panel" id="p-busca">
+    ${correriaOn() ? html`<section class="panel" id="p-busca">
       <h2>${sectionIcon("search")}Manual e recall</h2>
       <p class="lead">A IA do CorrerIA procura na internet e mostra as fontes.</p>
       <div data-slot="busca-panel" ${renderInto(searchPanel())}></div>
-    </section>` : ""}
+    </section>` : ""}` : ""}
     <section class="panel" id="p-vision">
       <h2>${sectionIcon("scan")}Google Cloud Vision</h2>
       <p class="lead">Ajuda a reconhecer marca e modelo nas fotos. A chave fica em <a class="site" href="https://console.cloud.google.com/apis/library/vision.googleapis.com" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a>.</p>

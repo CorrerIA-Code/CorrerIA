@@ -8,6 +8,7 @@ import { QD, sendBoard, passBoard, requestBoard } from "../screens/board-editor.
 import { YT, openConversation, armCollapse, fullScreen, collectBack, noPanel, ytRequest } from "../screens/full-screen.js";
 import { timeOf } from "../screens/settings-messages.js";
 import { RADIO_PANEL, hasRadio, isRadioOpen, toggleRadio } from "../screens/radio.js";
+import { iaOn } from "../screens/rounds-ask.js";
 import { SPOTIFY_PANEL, isSpotifyOpen, spotifyForPanel, toggleSpotify } from "../screens/spotify-place.js";
 import { ytToggle, ytNv, ytCan } from "../screens/youtube.js";
 import { goInHA } from "../shared/go-to-panel.js";
@@ -23,13 +24,13 @@ export const panelVisit = () => S.e && S.e.visita && S.e.visita.ligada ? !!S.e.v
 export function reportToPanel() {
   const q = $('#wall-panel');
   if (!panelHdr() || !q || !q.contentWindow) return;
-  // O que vai para o painel da CronologIA. pedir: a linha de pedido rápido no alto (só com a IA ligada); recolher_ms: o Recolher daqui, que
+  // O que vai para o painel da CronologIA. pedir: a linha de pedido rápido no alto (só com a IA ligada); conversar: o botão Conversar (sem a IA, sai); recolher_ms: o Recolher daqui, que
   // as Anotações usam; adicionar: algum app da família ligado aqui; fixa: a Conversa fixada, e as Anotações abrem embaixo dela, sem
   // fechá-la; youtube e youtube_aberto. A CronologIA que desenha o botão do YouTube diz no pronto (youtube: true); para a outra, o YouTube
   // aberto conta como a Conversa aberta e fixada
   const ytA = !!(S.cheia && YT.aberto), likeConversation = (ytA && !YT.botaoPainel) || (isSpotifyOpen() && !SPOTIFY_PANEL.button), visit = panelVisit();
   saidVisit = visit;
-  try { q.contentWindow.postMessage({ conversa: { aberta: (!!S.aberta && !(isRadioOpen() && RADIO_PANEL.button)) || likeConversation, radio: hasRadio(S.e), radio_aberto: isRadioOpen(), novidade: howManyNew() > 0, novas: howManyNew(), pedir: !!(S.e && S.e.ia_on !== false && S.e.apps.length), recolher_ms: collapsesInPanel(), adicionar: canAdd(S.e), fixa: pinned() || likeConversation, youtube: ytCan(S.e), youtube_aberto: ytA, ...spotifyForPanel(), ...(visit === undefined ? {} : { visita: visit }) } }, location.origin); } catch { /* fechou */ }
+  try { q.contentWindow.postMessage({ conversa: { aberta: (!!S.aberta && !(isRadioOpen() && RADIO_PANEL.button)) || likeConversation, radio: hasRadio(S.e), radio_aberto: isRadioOpen(), novidade: howManyNew() > 0, novas: howManyNew(), conversar: iaOn(S.e), pedir: iaOn(S.e) && S.e.apps.length > 0, recolher_ms: collapsesInPanel(), adicionar: canAdd(S.e), fixa: pinned() || likeConversation, youtube: ytCan(S.e), youtube_aberto: ytA, ...spotifyForPanel(), ...(visit === undefined ? {} : { visita: visit }) } }, location.origin); } catch { /* fechou */ }
 }
 /* O painel manda {painel: "pedir", texto}; vai para a Conversa de sempre, sem abrir, e a resposta volta ao painel ({pedido: {enviando, resposta,
    confirmar, erro}}), com o Sim e o Não quando a IA espera a confirmação. */
@@ -149,7 +150,7 @@ export function waitForPlace() {  // abrindo: a Conversa aparece já no lugar da
   waitPlace = setTimeout(() => document.body.classList.remove('waiting-place'), 700);
 }
 export function toggleConversation() {
-  if (!S.cheia) return;
+  if (!S.cheia || !iaOn(S.e)) return;  // Sem a IA, o Conversar do painel de antes não abre nada
   if (S.aberta && S.tela) { openScreen(''); armCollapse(); return; }  // Aberta noutra tela, o Conversar mostra o chat
   if (S.aberta) collectBack(); else openConversation();
 }
@@ -242,4 +243,4 @@ window.addEventListener('message', ev => {
 export const collapseMs = () => timeOf('recolher') * 60 * 1000;
 // O mesmo tempo vale para as Anotações da CronologIA, que aceita até uma hora: com mais, ela volta aos 3 minutos dela
 const collapsesInPanel = () => Math.min(collapseMs(), 60 * 60 * 1000);
-export const pinned = () => stored('correria-conversa-fixa') === '1';
+export const pinned = () => iaOn(S.e) && stored('correria-conversa-fixa') === '1';

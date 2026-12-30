@@ -1,5 +1,14 @@
 # Mudanças
 
+## 2.210.17
+
+- **IA desligada**: o **Comece por aqui** pela Conversa é o mesmo da tela, e não a última escolha da IA. O palpite dela para o tempo de cada tarefa some do **Quanto tempo você tem?** e volta com ela.
+- **Quem consertou**: o campo do equipamento diz só para buscar. Antes, pedia para escolher um cômodo que a janela não tem.
+- **Recompensas desligadas**: o resumo da janela da tarefa não mostra mais os pontos.
+- **Observações desligadas**: pela Conversa, a IA também não escreve observações e diz qual opção ligar. As que já existem continuam à vista e não se perdem.
+- **Cartão IA**: só cita o Claude, o Gemini e o ChatGPT do CorrerIA com o **Usar com o CorrerIA** ligado.
+- **Repetir tarefas**: desligar agora só pausa as repetições, e elas voltam quando você liga de novo. Antes, desligar apagava todas. Para tirar todas, há o botão **Apagar** embaixo da chave.
+
 ## 2.210.16
 
 - **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.

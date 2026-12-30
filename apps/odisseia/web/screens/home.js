@@ -3,7 +3,7 @@ import { card, top } from "../components/header.js";
 import { withSide, ic } from "../components/icons.js";
 import { followingGame, inProgress, playingGame, readingBook, titleRow } from "../components/title-row.js";
 import { S, isTV } from "../core/state.js";
-import { day, ep, epOf, todayISO, togetherList, enabled, plural, thatGoOut, leaves, leavesIn, noClose } from "../helpers/format.js";
+import { day, ep, epOf, todayISO, togetherList, enabled, plural, thatGoOut, leaves, leavesIn, noClose, kindsOn } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { manages } from "../shared/home-assistant.js";
 import { asText, html, doMerge, nothing, chunks } from "../shared/lit.js";
@@ -118,8 +118,8 @@ const returnedCard = () => S.e.voltou ? card('voltou', 'alert', 'Os dados não a
 function beginning(missingTV, missingJG) {
   const l = enabled(), wants = [l.some(isTV) && 'ver', l.includes('jogo') && 'jogar', l.includes('livro') && 'ler'].filter(Boolean);
   const home = wants.length > 1 ? `${wants.slice(0, -1).join(', ')} ou ${wants[wants.length - 1]}` : wants[0] || 'ver';
-  const sentence = missingTV && missingJG ? 'Conecte as contas grátis do TMDB e da Twitch para o OdisseIA achar os filmes, as séries e os jogos.'
-    : missingTV ? 'Ponha a chave grátis do TMDB para o OdisseIA achar os filmes e as séries.'
+  const sentence = missingTV && missingJG ? `Conecte as contas grátis do TMDB e da Twitch para o OdisseIA achar ${kindsOn({ filme: 'os filmes', serie: 'as séries', jogo: 'os jogos' })}.`
+    : missingTV ? `Ponha a chave grátis do TMDB para o OdisseIA achar ${kindsOn({ filme: 'os filmes', serie: 'as séries' })}.`
       : missingJG ? 'Conecte a conta grátis da Twitch para o OdisseIA achar os jogos.' : `Adicione o que a casa quer ${home}.`;
   const accounts = html`<button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${missingTV && missingJG ? 'Conectar as contas' : missingTV ? 'Pôr a chave' : 'Conectar a conta'}</button>`;
   const add = className => html`<button class="btn ${className}" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button>`;
@@ -136,8 +136,8 @@ export function screenNow() {
   const l = enabled(), missingTV = !e.tmdb.chave && l.some(isTV), missingJG = !e.igdb.chave && l.includes('jogo');
   if (!ts.length) return doMerge(h, beginning(missingTV, missingJG));
   if (missingTV || missingJG) {
-    const txt = missingTV && missingJG ? html`Para procurar filmes e séries, crie a chave grátis no ${site('https://www.themoviedb.org/settings/api', 'TMDB')}. Para os jogos, crie um app grátis no ${site('https://dev.twitch.tv/console', 'Twitch Developers')}. Depois, cole tudo em Configurações.`
-      : missingTV ? html`Para procurar os filmes e as séries, crie a sua chave grátis no ${site('https://www.themoviedb.org/settings/api', 'TMDB')} e cole em Configurações.`
+    const txt = missingTV && missingJG ? html`Para procurar ${kindsOn({ filme: 'filmes', serie: 'séries' })}, crie a chave grátis no ${site('https://www.themoviedb.org/settings/api', 'TMDB')}. Para os jogos, crie um app grátis no ${site('https://dev.twitch.tv/console', 'Twitch Developers')}. Depois, cole tudo em Configurações.`
+      : missingTV ? html`Para procurar ${kindsOn({ filme: 'os filmes', serie: 'as séries' })}, crie a sua chave grátis no ${site('https://www.themoviedb.org/settings/api', 'TMDB')} e cole em Configurações.`
         : html`Para procurar os jogos, crie um app grátis no ${site('https://dev.twitch.tv/console', 'Twitch Developers')}. Cole o Client ID e o Client Secret em Configurações.`;
     h = doMerge(h, card('comeco', 'key', 'Comece aqui', html`<p class="lead">${txt}</p><p class="lead">Os livros não pedem conta.</p>
         <div class="actions${l.includes('livro') ? '' : ' two-cols'}">${l.includes('livro') ? '' : html`<button class="btn out" data-a="aj-tipo" data-k="livro">${ic('book-open', 'ic-s')}Ligar os livros</button>`}<button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${missingTV && missingJG ? 'Conectar as contas' : missingTV ? 'Pôr a chave' : 'Conectar a conta'}</button></div>`));

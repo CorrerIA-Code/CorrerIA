@@ -58,7 +58,6 @@ if (window.abaNova) window.abaNova.ligar(document);
 (function(){
   if (ofHome().ha) return;
   var steps = function(l){ return chunks(l.map(function(p){ return html`<li>${p}</li>`; })); }, c = ofHome();
-  document.querySelector('[aria-labelledby="h-ia"] > .set-head > .sec-meta').textContent = c.ia;
   draw(steps(c.passosIa), document.querySelector('#ai-how-to ol'));
   draw(steps(c.passosFala), document.querySelector('#speech-how-to ol'));
   document.querySelector('[aria-labelledby="h-sens"]').hidden = true;

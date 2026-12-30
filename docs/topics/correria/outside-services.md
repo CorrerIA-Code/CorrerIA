@@ -41,7 +41,7 @@ O **É golpe?** da Conversa, do WhatsApp e do Telegram confere cada link da mens
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tavily.webp" width="260" alt="O cartão Tavily"></p>
 
-A Conversa pesquisa na internet pelo [Tavily](https://www.tavily.com/), em vez da busca paga do Claude, do Gemini ou do ChatGPT. O plano grátis dá créditos todo mês, sem cartão, e cada pesquisa gasta um pouco:
+A Conversa pesquisa na internet pelo [Tavily](https://www.tavily.com/), em vez da busca paga do Claude, do Gemini ou do ChatGPT. O cartão aparece com o **Usar IA** ligado. O plano grátis dá créditos todo mês, sem cartão, e cada pesquisa gasta um pouco:
 
 1. Crie uma conta grátis em [app.tavily.com](https://app.tavily.com/) e copie a chave, que começa com `tvly-`.
 2. Em **Mais › Configurações › Integrações › Tavily**, cole e toque em **Salvar e testar**. O teste não gasta crédito.

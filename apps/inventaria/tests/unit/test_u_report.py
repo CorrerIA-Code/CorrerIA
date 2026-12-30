@@ -97,6 +97,19 @@ class Data(unittest.TestCase):
         self.assertEqual(d["valor"][-1]["titulo"], "Bens")
         self.assertTrue(all(i["foto"] is None for s in d["secoes"] for i in s["itens"]), "sem fotos")
 
+    def test_sem_os_itens_da_casa(self):
+        """Só com os bens e os consumíveis, nada de «0 itens em 0 cômodos» nem dos quadros zerados."""
+        area = [{"id": "bens", "name": "Bens", "code": "BEN", "kind": "bens", "order": 0}]
+        land = [{"id": "b1", "room": "bens", "seq": 1, "name": "Terreno na serra", "cat": "imoveis", "value": 90000, "qty": "1"}]
+        soap = [{"id": "c1", "room": "cons", "seq": 1, "name": "Sabão", "cat": "c-outros"}]
+        for rooms, items, consumables, count, numbers in ((area, land, None, "1 bem", [("Bens", "R$ 90.000")]), (area, land, soap, "1 bem", [("Bens", "R$ 90.000"), ("Consumíveis", "1")]),
+                                                          ([], [], soap, "1 consumível", [("Consumíveis", "1")]), (area, [], None, "0 bens", [("Bens", "R$ 0")])):
+            d = report.data(rooms, items, CATS, now=NOW, consumables=consumables, has_items=False)
+            self.assertEqual((d["contagem"], d["numeros"]), (count, numbers))
+            text = texts(report.generate_pdf(d, read_photo=thumb))
+            self.assertNotRegex(text, r"\([^)]*(?:[Ii]te(?:m|ns)|c\xf4modo|C\xf4modo)[^)]*\) Tj")
+        self.assertIn("(Nenhum bem cadastrado.) Tj", text)
+
     def test_formatos(self):
         self.assertEqual(report.brl(1234.5), "R$ 1.234,50")
         self.assertEqual(report.brl(28795), "R$ 28.795")

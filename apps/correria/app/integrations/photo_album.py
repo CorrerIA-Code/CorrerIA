@@ -159,7 +159,7 @@ def choose(photos, maximum=None, new_list=None):
 
 
 class Photos:
-    """As cópias de um álbum. album: o link do quadro agora ("" sem o quadro). paused: o quadro mostra a pasta da casa; as cópias ficam, e o Google não é consultado."""
+    """As cópias de um álbum. album: o link do quadro agora ("" sem o quadro). paused: o quadro mostra a pasta da casa ou está desligado; as cópias ficam, e o Google não é consultado."""
 
     def __init__(self, folder, album, log=print, open_=_open, paused=lambda: False):
         self.folder, self.album, self.log, self.open_, self.paused = folder, album, log, open_, paused
@@ -257,7 +257,7 @@ class Photos:
                 error = str(x)
             finally:
                 self._copying = False
-            if self.album() == link:  # trocado no meio: a próxima volta copia o novo
+            if self.album() == link and not self.paused():  # trocado ou desligado no meio: a próxima volta copia o novo ou o que faltou
                 self._note_down(album=_brand(link), em=now, erro=error)
             else:
                 self.wakes.set()

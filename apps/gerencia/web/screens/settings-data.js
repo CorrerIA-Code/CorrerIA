@@ -1,7 +1,7 @@
 /* Configurações › Dados: exportar, importar, backups e versões. */
 import { MISSING, missingDialog, wasMissing } from "../api/server.js";
 import { ic } from "../components/date-field.js";
-import { keyRow, moreHeader, moreLead, rowTitle } from "../components/search.js";
+import { iaOn, keyRow, moreHeader, moreLead, rowTitle } from "../components/search.js";
 import { TOP_SHEET, openSheet, renderSheet } from "../components/sheet.js";
 import { DEMO } from "../core/constants.js";
 import { render } from "../core/render.js";
@@ -16,7 +16,7 @@ import { ofHome } from "../shared/house.js";
 import { html, chunks } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { didNotOpen } from "./home.js";
-import { joinAnd } from "./saving-tips.js";
+import { joinAnd, yearlyTipsOn } from "./saving-tips.js";
 
 /* --------- Dados */
 // O que muda por lei ou pelo governo, e o servidor busca sozinho (o data/tables.py)
@@ -79,7 +79,7 @@ export function moreData() {
       ${moreLead('O GerencIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.')}
       <button class="btn" data-a="versoes">${ic('archive-restore')}Ver versões</button></section>` : ''}
     <section class="card" id="onde">${moreHeader('database', 'Onde ficam os dados')}
-      ${moreLead(html`${ofHome().dados('gerencia', html`Dentro do GerencIA. Entram no backup do Home Assistant.`)} Sem internet, só os índices, a IA e as dicas param.`)}</section>
+      ${moreLead(html`${ofHome().dados('gerencia', html`Dentro do GerencIA. Entram no backup do Home Assistant.`)} Sem internet, só ${joinAnd(['os índices', ...(iaOn() ? ['a IA'] : []), ...(yearlyTipsOn() ? ['as dicas'] : [])])} param.`)}</section>
     ${owner ? html`<section class="card" id="zerar">${moreHeader('trash', 'Começar do zero')}
       ${moreLead('Apaga os lançamentos, os fixos, os investimentos, os bancos, os benefícios, a conversa com a IA e as faturas do e-mail para conferir. As configurações ficam. Antes, o GerencIA guarda uma cópia em Versões anteriores.')}
       <button class="btn risk" data-a="apagar-tudo">${ic('trash')}Apagar tudo</button></section>` : ''}`;

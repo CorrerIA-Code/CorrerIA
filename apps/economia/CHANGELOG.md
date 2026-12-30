@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.195.12
+
+- **Opções**: o que é de uma opção desligada agora some das telas e das respostas. Nada é apagado: ligou de novo, volta como estava.
+- **IA desligada**: **Como o EconomIA busca os preços**, em Mais › Lojas, conta só o que funciona sem IA. Os **Combustíveis**, nas Opções, e o **Procurado em**, em cada item, também não falam mais de IA. As **Lojas** não pedem mais para ligar a IA, nem no **Como foi testado**, e o aviso da busca que não trouxe preço também não fala dela.
+- **Listas prontas desligadas**: o CorrerIA não muda mais o nome, não recomeça e não apaga uma lista.
+- **Cartão IA**: só cita o Claude, o Gemini e o ChatGPT do CorrerIA com o **Usar com o CorrerIA** ligado.
+- **Para reconhecer o mesmo produto**: sem o **Usar com o CorrerIA**, a escolha não aparece mais. Antes, só servia para mandar ligá-lo.
+
 ## 1.195.11
 
 - **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.

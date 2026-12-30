@@ -21,4 +21,4 @@ Em **Mais › Relatório**, em três abas, cada uma com o **Baixar PDF**, sempre
 
 - **Patrimônio**: os investimentos e os bens, por dono e por banco. **Detalhar bens e imóveis**, no **Filtros**, mostra item por item. O PDF traz o valor **Por mês**, **Em 1 ano** e **Em 5 anos**, com as taxas de hoje, sem novos aportes e antes do IR.
 - **Financeiro**: os gráficos, o **Imposto de renda**, quando há gastos marcados, e o **Apontamento de horas**.
-- **Benefícios e oportunidades**: os benefícios com o que resta, as milhas, o que falta para ganhar mais, as ofertas, as promoções e as dicas, com **Tudo**, **Benefícios** ou **Oportunidades**.
+- **Benefícios e oportunidades**: os benefícios com o que resta, as milhas, o que falta para ganhar mais, as ofertas, as promoções e as dicas, com **Tudo**, **Benefícios** ou **Oportunidades**. Com as **Oportunidades** desligadas nas **Opções**, a aba se chama só **Benefícios**.

@@ -15,7 +15,7 @@ export function iaCard() {
   const a = S.e.ajustes, i = S.ia, on = a.ia;
   const key = html`<div class="line-sw"><div><b>${ic('sparkles', 'ic-s')}Usar IA</b><span>Você pergunta e pede à IA, fala em vez de digitar e manda a foto de um pôster.</span></div>
       <button class="sw${on ? ' on' : ''}" data-a="aj" data-k="ia" role="switch" aria-checked="${on}" aria-label="Usar IA"></button></div>`;
-  if (!on) return card('ia', 'sparkles', 'IA', html`<p class="lead">${ofHome().ha ? 'Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.' : ofHome().ia}</p>${key}`);
+  if (!on) return card('ia', 'sparkles', 'IA', html`<p class="lead">${ofHome().aiSource(a.correria === true)}</p>${key}`);
   // O Claude ou o Gemini do CorrerIA que saiu: o porquê no alto do cartão (i.saiu), e ele fica na caixa
   const st = !i ? ['manual', 'Verificando a IA do Home Assistant…'] : i.pronta ? ['', `Pronta. Usando ${asText(aiName(i.conversa))}.`] : ['error', ofHome().ha ? i.motivo || 'A IA não está pronta.' : (i.entidades || []).length ? 'Nenhuma IA escolhida. Escolha uma na lista abaixo.' : 'Nenhuma IA ligada. Siga os passos abaixo.'];
   const hasLeft = i && i.pronta && i.saiu ? html`<p class="status error">${i.saiu}</p>` : '';
@@ -32,7 +32,7 @@ export function iaCard() {
     const itemList = researchTask ? ents.filter(e => !e.central || e.pesquisar) : ents, sel = a[k] || '';
     return html`<option value="">${first}</option>${itemList.map(e => html`<option value="${e.id}" .selected=${live(e.id === sel)} ?disabled=${imageOnly && !e.imagens}>${e.nome}${imageOnly && !e.imagens ? ' (só texto)' : ''}</option>`)}${IA_CENTRAL[sel] && !itemList.some(e => e.id === sel) ? html`<option value="${sel}" selected>${IA_CENTRAL[sel]}</option>` : ''}`;
   };
-  return card('ia', 'sparkles', 'IA', html`<p class="lead">${ofHome().ha ? 'Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.' : ofHome().ia}</p>${key}
+  return card('ia', 'sparkles', 'IA', html`<p class="lead">${ofHome().aiSource(a.correria === true)}</p>${key}
       <div class="sub-box"><p class="status ${st[0]}">${st[1]}</p>${hasLeft}
         ${!ofHome().ha && i && !ents.length ? html`<div class="instructions-box"><b>Como configurar</b><ol class="instructions">${stepsOf(ofHome().passosIa)}</ol></div>` : html`<div class="form-field">${lbl('chat', 'Para conversar', 'ai-conversation')}<select id="ai-conversation" class="inp select" data-aj-sel="ia_conversa">${op('ia_conversa', ofHome().ha ? 'Padrão do Home Assistant' : 'Escolha uma')}</select></div>
         <div class="form-field">${lbl('scan-text', 'Para ler fotos', 'ai-photos')}<select id="ai-photos" class="inp select" data-aj-sel="ia_fotos">${op('ia_fotos', 'Igual à de conversar', true)}</select></div>

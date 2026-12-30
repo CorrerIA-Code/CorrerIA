@@ -241,7 +241,7 @@ class Handler(Request):
                                    "application/pdf", wealth.report_name())
             if p == "/relatorio-oportunidades.pdf":
                 show, d = (q.get("mostrar") or ["tudo"])[0], store.read_correctly()
-                return self.download(opportunities.generate_ob_report_pdf(d, show), "application/pdf", opportunities.report_name_ob(show))
+                return self.download(opportunities.generate_ob_report_pdf(d, show), "application/pdf", opportunities.report_name_ob(show, d))
             if p == "/relatorio-graficos.pdf":  # Horas=1, o apontamento das horas
                 return self.download(charts.generate_charts_report_pdf(store.read_correctly(), card_limit.read_usage(), (q.get("horas") or [""])[0] == "1", charts._tax_year(q)), "application/pdf",
                                    charts.chart_report_name())
@@ -387,7 +387,8 @@ class Handler(Request):
                 promotions.start_promos(force=True)
                 return self.submit(200, promotions.promos_state(store.load(), fire=False))
             if p == "/api/dicas/conferir":
-                savings_tips.start_check(force=True, manual=True)
+                if savings_tips.yearly_tips_on(store.load()):
+                    savings_tips.start_check(force=True, manual=True)
                 return self.submit(200, savings_tips.tips_state(store.load(), fire=False))
             if p == "/api/voz":
                 return self.submit(200, speech.spoken_text(self.body()))

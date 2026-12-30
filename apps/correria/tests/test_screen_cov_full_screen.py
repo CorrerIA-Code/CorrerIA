@@ -23,7 +23,7 @@ def key(uf="35", yymm="2612", model="65", right=True):
 
 
 class FullScreen(Screens):
-    def enter(self, do_change=None, before=None):
+    def enter(self, do_change=None, before=None, **k):
         """A Tela cheia aberta, com o painel do CronologIA pronto."""
         def state(e):
             e.update(painel="/api/hassio_ingress/cron/?painel=1", painel_cabecalho=True, cheia=True, adicionar=[dict(INVENTARIA)])
@@ -41,7 +41,7 @@ class FullScreen(Screens):
             pg.add_init_script("Element.prototype.requestFullscreen = function () { return Promise.resolve(); };")
             if before:
                 before(pg)
-        self.open_(width=1440, height=900, before=route_list)
+        self.open_(width=1440, height=900, before=route_list, **k)
         self.pg.click('[data-a="cheia"]')
         self.pg.wait_for_selector("body.full-screen #wall-panel[data-pronto]", state="attached")
         self.dashboard = T.wait_board(self.pg, lambda u: "/cron/" in u)

@@ -40,7 +40,7 @@ A tela **Agora** mostra o que vale no momento: o último horário que já começ
 
 Nos ajustes do bloco, **De quem é**: **Todos** (de início) ou uma pessoa. O bloco de uma pessoa só abre sozinho no **Agora** dela e só aparece no **Seu dia** dela. Com o CronologIA, cada pessoa aparece na cor escolhida lá, em **Mais › Família**.
 
-Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em **Mais › Configurações › Opções**. Desligado, some o **De quem é** e todo bloco abre no Agora de todos. Ligado de novo, cada bloco volta a ser de quem era.
+Numa instalação nova, isso começa desligado: ligue **Controle por pessoa** em **Mais › Configurações › Opções**. Desligado, some o **De quem é**, também para a IA do CorrerIA, e todo bloco abre no Agora de todos. Ligado de novo, cada bloco volta a ser de quem era.
 
 - O MemorIA sabe quem está usando pelo login do Home Assistant. Um login que não é de uma pessoa cadastrada, como o do tablet na parede, vê todos os blocos no Agora.
 - No **Filtros**, **De quem é** começa em você: os seus blocos e os de **Todos**. Dá para escolher outra pessoa ou **Todos**.

@@ -43,7 +43,9 @@ Os nomes e as sinopses dos jogos vêm em inglês: o IGDB não tem português.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/controlar.webp" width="260" alt="O que controlar"></p>
 
-Em **Configurações › Opções › O que controlar**, ligue as séries, os filmes, os jogos e os livros: pelo menos um. Os livros começam desligados. O que fica desligado some da tela, do CorrerIA e dos sensores. Nada é apagado, e tudo volta ao ligar de novo.
+Em **Configurações › Opções › O que controlar**, ligue as séries, os filmes, os jogos e os livros: pelo menos um. Os livros começam desligados. O que fica desligado some da tela, das perguntas prontas, do CorrerIA e dos sensores. Nada é apagado, e tudo volta ao ligar de novo.
+
+Sem os filmes e as séries, o OdisseIA também não busca nem avisa o que entra e o que sai dos streamings. Sem os livros, não lê o Kindle: a sua conta continua conectada.
 
 ### Guardar o que foi concluído
 
@@ -153,7 +155,7 @@ Cada campo da ficha fecha pelo título e mostra ao lado o escolhido (**Situaçã
 - **Parou em** (séries): a temporada e o último episódio visto. **Vi o T2 E6** marca o seguinte. No último episódio de uma série que acabou, ela vira **Visto** sozinha.
 - **Cada um no seu** (séries, com o **Marcar quem vê** ligado e duas pessoas ou mais em **Quem**; desligado de início): cada pessoa marca onde parou. No começo, todos ficam onde vocês pararam. O **Continuar vendo** é o de quem está na tela. Quem não está em **Quem** vê o episódio de quem está mais à frente. A série vira **Visto** quando todos chegam ao fim. Pela Conversa e pelo CorrerIA, diga de quem é: «o Beto viu o próximo de Mar Alto».
 - **Categoria**: uma das categorias, na cor dela. **Nova** cria uma ali mesmo.
-- **Quem**: quem quer ver ou viu; **Todos** marca todo mundo. Liga em **Configurações › Opções › Quem vê** (numa instalação nova, começa desligado). Com o CronologIA, cada pessoa aparece na cor que tem lá.
+- **Quem**: quem quer ver ou viu; **Todos** marca todo mundo. Liga em **Configurações › Opções › Quem vê** (numa instalação nova, começa desligado). Desligado, o CorrerIA também não marca nem diz quem vê. Com o CronologIA, cada pessoa aparece na cor que tem lá.
 - **Idade indicada**: a classificação do Brasil, pelo TMDB. Se o cinema e o streaming têm idades diferentes, vale a maior. Sem ela, a ficha diz «Sem idade indicada no Brasil».
 - **Trailer**: abre o vídeo no YouTube, em português quando existe. Título antigo pode vir sem trailer ou só em inglês.
 - **Terminar até**: num livro em Lendo ou numa série em andamento, escolha o dia. A ficha diz quantas páginas ou quantos episódios por dia. **Tirar** desfaz.

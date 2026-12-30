@@ -3,7 +3,7 @@ import { API } from "../api/server.js";
 import { sectionIcon } from "../components/item-row.js";
 import { renderView } from "../core/render.js";
 import { base } from "../core/router.js";
-import { S, aiOn, attOn, assetsOn, consOn, itemsOn, mainTab, researchDesc, researchName, researchOn } from "../core/state.js";
+import { S, aiOn, attOn, assetsOn, consOn, goodsNoun, itemsOn, mainTab, researchDesc, researchName, researchOn } from "../core/state.js";
 import { LS, PREVIEW, ic } from "../helpers/format.js";
 import { GITHUB, ABOUT_WHY, problemUrl, aboutApps, versionsHtml } from "../shared/about.js";
 import { asText, html, nothing } from "../shared/lit.js";
@@ -20,11 +20,11 @@ export function viewMenu() {
     assetsOn() && mainTab() !== "bens" && ["#/bens", "car", "Bens", "Casa, terreno, carro: o que fica fora de casa."],
     consOn() && mainTab() !== "cons" && ["#/consumiveis", "drop", "Consumíveis", "Sabão, café, pilhas: o que se gasta."],
     consOn() && ["#/amados", "heart", "Gostos", "O que vocês amam e o que odeiam: consumíveis, marcas e produtos."],
-    ["#/vendas", "tag", "Vendas", "O que está à venda e o que já foi vendido."], // A linha diz o que é a tela, não quantos
+    (itemsOn() || assetsOn()) && ["#/vendas", "tag", "Vendas", "O que está à venda e o que já foi vendido."], // A linha diz o que é a tela, não quantos
     ["#/graficos", "bars", "Gráficos", "O que pede atenção e onde está o valor."],
     researchOn() && (aiOn() ? ["#/pesquisas", "spark", researchName(), researchDesc()] : ["#/pesquisas", "wallet", researchName(), "De itens usados, pelos anúncios da internet."]),
-    ["#/categorias", "grid", "Categorias", "Para agrupar os itens, cada uma com a sua cor."],
-    ["#/relatorio", "relatorio", "Relatório", restockSafe() ? `Para o seguro, com as fotos${attOn() ? " e as notas" : ""}. Baixa em PDF.` : repItems() ? `Por cômodo, com ${LS.get("reportPhotos", true) ? "fotos e " : ""}gráficos. Baixa em PDF.` : "Os números e os gráficos. Baixa em PDF."], // sem Mostrar fotos, não promete fotos; sem Mostrar itens, nem os cômodos
+    ["#/categorias", "grid", "Categorias", `Para agrupar os ${itemsOn() || assetsOn() ? goodsNoun()[1] : "consumíveis"}, cada uma com a sua cor.`],
+    ["#/relatorio", "relatorio", "Relatório", restockSafe() ? `Para o seguro, com as fotos${attOn() ? " e as notas" : ""}. Baixa em PDF.` : repItems() ? `${itemsOn() ? "Por cômodo, com" : "Com"} ${LS.get("reportPhotos", true) ? "fotos e " : ""}gráficos. Baixa em PDF.` : "Os números e os gráficos. Baixa em PDF."], // sem Mostrar fotos, não promete fotos; sem Mostrar itens, nem os cômodos
     ["#/config", "gear", "Configurações", "Integrações, dados e backup, aparência e opções."],
     ["#/sobre", "info", "Sobre", "CorrerIA Code, os módulos e o GitHub."],
   ].filter(Boolean);

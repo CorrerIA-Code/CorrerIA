@@ -129,7 +129,11 @@ describe("CorrerIA: the switch, the file and the key", () => {
   });
 
   it("criar_compromisso: the event in the calendar of Home Assistant, with its id; then edited and deleted by it", async () => {
-    let r = await tool("criar_compromisso", { titulo: "Reunião da escola", data: day(2), inicio: "18:30", calendario: "Pessoal", local: "Escola" });
+    const meeting = { titulo: "Reunião da escola", data: day(2), inicio: "18:30", calendario: "Pessoal", local: "Escola" };
+    let r = await tool("criar_compromisso", meeting);
+    assert.deepEqual([r.status, /Local e observações está desligado no CronologIA/.test(r.body.erro)], [400, true], "desligado, como no começo de toda casa");
+    assert.equal((await tool("mudar_opcoes", { local_e_notas: true })).status, 200);
+    r = await tool("criar_compromisso", meeting);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     const id = /id: (\S+)$/.exec(r.body.texto)[1];
     assert.match(id, /^calendar\.pessoal\|.+\|.+T18:30:00/);

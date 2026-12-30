@@ -150,7 +150,7 @@ export const SettingsScreen = (Base) => class extends Base {
                   <div class="label">${icon("repeat", "lbl-ic")}Repetir tarefas</div>
                   <div class="hint" style="white-space:normal">Depois de concluída, a tarefa volta sozinha: alguns dias depois, em dias da semana, num dia do mês ou do ano.</div>
                 </div>
-                <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(e) => this._toggleRepeat(e)} aria-label="Repetir tarefas" /><span class="track"></span></label>
+                <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} @change=${(e) => this._saveAppPrefs({ repeat_on: e.target.checked })} aria-label="Repetir tarefas" /><span class="track"></span></label>
               </div>
               ${!on && !n
                 ? nothing
@@ -158,8 +158,8 @@ export const SettingsScreen = (Base) => class extends Base {
                     <div class="sub-heading">${icon("rotate-ccw", "lbl-ic")}<span>Tarefas que se repetem</span>${n ? html`<small>${n}</small>` : nothing}</div>
                     ${n < 2 ? nothing : this._searchField("repete", "Procurar tarefa", n > 0 && !this._rules.some((r) => this._matches("repete", r.summary || r.match, (this._list(r.entity_id) || {}).name || "")))}
                     ${!on && n
-                      ? html`<p class="panel-lead">Não voltam mais sozinhas. Apague para limpar.</p>
-                          <div class="btn-row sec-actions"><button class="btn danger sm" @click=${() => this._confirmClearRules(false)}>${icon("trash")}Apagar ${plural(n, "repetição", "repetições")}</button></div>`
+                      ? html`<p class="panel-lead">Pausadas: voltam a repetir quando você ligar de novo.</p>
+                          <div class="btn-row sec-actions"><button class="btn danger sm" @click=${() => this._confirmClearRules()}>${icon("trash")}Apagar ${plural(n, "repetição", "repetições")}</button></div>`
                       : nothing}
                     ${n
                       ? html`<div data-results>${this._rules.map((r) => {
@@ -169,7 +169,7 @@ export const SettingsScreen = (Base) => class extends Base {
                             <span class="tile">${icon("repeat")}</span>
                             <button class="grow" data-abre style="text-align:left" @click=${() => this._go(`/lista/${l.id}`)}>
                               <div class="label">${r.summary || r.match}</div>
-                              <div class="hint">${l.name} · ${label(r)}${!on ? " · desligada" : r.reopen_at ? ` · ${this._returnOf(r)}` : ""}</div>
+                              <div class="hint">${l.name} · ${label(r)}${!on ? " · pausada" : r.reopen_at ? ` · ${this._returnOf(r)}` : ""}</div>
                             </button>
                             <button class="icon-btn" style="color:var(--rv-muted)" aria-label="Parar de repetir" @click=${() => this._setRule(r.entity_id, { uid: r.uid, summary: r.match || r.summary, days: null })}>${icon("x")}</button>
                           </div>`;
@@ -179,27 +179,18 @@ export const SettingsScreen = (Base) => class extends Base {
             </div>`;
   }
 
-  /** Repetir tarefas: turning it off with repetitions asks first, and deletes them. */
-  _toggleRepeat(e) {
-    const on = e.target.checked;
-    if (on || !this._rules.length) return this._saveAppPrefs({ repeat_on: on });
-    e.target.checked = true; // until confirmed
-    this._confirmClearRules(true);
-  }
-
-  _confirmClearRules(turnOff) {
+  _confirmClearRules() {
     const n = this._rules.length;
     this._openSheet("confirm", {
-      title: turnOff ? "Desligar a repetição?" : "Apagar as repetições?",
-      text: `${plural(n, "tarefa se repete", "tarefas se repetem")}. ${turnOff ? "Ao desligar, o ResolvIA apaga as repetições" : "O ResolvIA apaga as repetições"}. As tarefas continuam nas listas, mas não voltam mais sozinhas depois de concluídas.`,
-      label: turnOff ? `Apagar e desligar` : `Apagar ${plural(n, "repetição", "repetições")}`,
+      title: "Apagar as repetições?",
+      text: `${plural(n, "tarefa se repete", "tarefas se repetem")}. As tarefas continuam nas listas, mas não voltam mais sozinhas depois de concluídas.`,
+      label: `Apagar ${plural(n, "repetição", "repetições")}`,
       run: async () => {
         this._closeSheet();
         try {
           await this.hass.callWS({ type: "resolvia/recurring/clear" });
-          const didDisable = turnOff && (await this._saveAppPrefs({ repeat_on: false })) !== false;
           this._haptic("warning");
-          this._showToast(`${plural(n, "repetição apagada", "repetições apagadas")}${didDisable ? " · repetição desligada" : ""}`);
+          this._showToast(plural(n, "repetição apagada", "repetições apagadas"));
         } catch (err) {
           this._showToast(failedMsg("Não consegui apagar as repetições.", err));
         }

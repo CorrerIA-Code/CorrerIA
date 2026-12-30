@@ -76,6 +76,7 @@ async def body(r, p):
     await r.open(pg, "#/config/integracoes", ".more-tabs")
     await pg.wait_for_selector('#p-ai [data-input="ai-chat"]', timeout=10000)
     r.eq(await options(pg, "ai-chat"), ["Padrão do Home Assistant", "IA simulada (teste)"], "sem «Usar com o CorrerIA»: só as do Home Assistant")
+    r.eq(await pg.text_content("#p-ai .lead"), "Usa a IA do Home Assistant.", "sem «Usar com o CorrerIA», o texto de cima não fala das de lá")
     # -- liga «Usar com o CorrerIA»: as entradas vêm
     await pg.locator('label.switch:has([data-input="correria-on"])').click()
     await pg.locator(".toast", has_text="CorrerIA ligado").wait_for(timeout=5000)

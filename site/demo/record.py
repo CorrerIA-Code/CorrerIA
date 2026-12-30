@@ -2,6 +2,7 @@
 telas e guarda o que ele respondeu. Uso: python record.py <odisseia|correria> <a pasta do repositório> <a pasta de saída> (pede o playwright).
 
 Na saída: os arquivos da tela, no mesmo caminho em que o servidor os dá, e o gravado.js, com as respostas de api/…; quem responde é o mock-server.js."""
+import contextlib
 import json
 import os
 import socket
@@ -57,13 +58,13 @@ def stroll(pg, itinerary):
         pg.wait_for_timeout(350)
 
 
-def write(app, repo, exit_):
-    from playwright.sync_api import sync_playwright
+@contextlib.contextmanager
+def running(app, repo):
+    """O servidor de verdade do app, com a casa inventada dele: o endereço, enquanto durar o with."""
     a, port = APPS[app], free_port()
     base = f"http://127.0.0.1:{port}/"
     log = tempfile.TemporaryFile()  # noqa: SIM115  num arquivo: um cano cheio pararia o servidor
     p = subprocess.Popen([sys.executable, "-B", "-X", "utf8", *a["liga"]], cwd=repo, env={**os.environ, a["porta"]: str(port)}, stdout=log, stderr=subprocess.STDOUT)
-    responses, files = {}, {}
     try:
         for _ in range(240):
             try:
@@ -74,7 +75,17 @@ def write(app, repo, exit_):
                     log.seek(0)
                     raise SystemExit(f"{app} não ligou:\n{log.read().decode('utf-8', 'replace')[-1500:]}") from None
                 time.sleep(0.25)
+        yield base
+    finally:
+        p.kill()
+        p.wait()
+        log.close()
 
+
+def write(app, repo, exit_):
+    from playwright.sync_api import sync_playwright
+    responses, files = {}, {}
+    with running(app, repo) as base:
         def stash(url, status, kind, body):
             u = urlsplit(url)
             route = u.path[1:] + (f"?{u.query}" if u.query else "")
@@ -83,7 +94,7 @@ def write(app, repo, exit_):
             elif status == 200:
                 files[u.path[1:] or "index.html"] = body
 
-        for r in a["rotas"]:
+        for r in APPS[app]["rotas"]:
             try:
                 stash(f"{base}api/{r}", *ask_for(f"{base}api/{r}"))
             except OSError as e:
@@ -109,10 +120,6 @@ def write(app, repo, exit_):
                         except OSError as e:
                             print(f"  {route}: {e}")
             nav.close()
-    finally:
-        p.kill()
-        p.wait()
-        log.close()
     for full_path, body in files.items():
         destination = os.path.join(exit_, *full_path.split("/"))
         os.makedirs(os.path.dirname(destination), exist_ok=True)

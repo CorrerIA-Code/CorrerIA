@@ -172,6 +172,7 @@ export function setCORRERIAST(v) { return (CORRERIA_ST = v); }
 export function renderCorreria(){
   var on = !!(state && state.correria), u = CORRERIA_ST && CORRERIA_ST.ultimo;
   $('correria').checked = on;
+  $('ai-source').textContent = ofHome().aiSource(on);
   // embaixo da chave, o que o recurso faz (nunca «Ligado» ou «Desligado»). O que a pessoa faz; ligado, o último uso ou, sem uso, o que
   // fazer
   $('correriaTxt').textContent = 'Veja e mude a lista de compras pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.';

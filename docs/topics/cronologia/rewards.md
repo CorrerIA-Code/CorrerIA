@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/recompensas.png" width="260" alt="As recompensas"></p>
 
-Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configurações › Opções › Placar › Usar recompensas** e escolha quem participa. Desligado, somem o placar e os deméritos; ligado de novo, volta com as mesmas pessoas.
+Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configurações › Opções › Placar › Usar recompensas** e escolha quem participa. Desligado, somem o placar, a **Pontuação** do Mais, os deméritos e os pontos das rotinas e das manutenções; ligado de novo, volta tudo, com as mesmas pessoas.
 
 - **Pontos nas tarefas**: a **Rotina** e a **Manutenção** têm o campo **Pontos para quem fizer** (5, 10, 20, 30, 50 ou outro valor).
 - **Quem fez ganha**: ao marcar **Feito**, os pontos vão para quem está usando o CronologIA. Se foi outra pessoa, o aviso oferece **Foi Ana**. Num aparelho sem usuário conhecido, o CronologIA pergunta **Quem fez?**. **Todos** dá os pontos inteiros a cada pessoa do placar.

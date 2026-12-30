@@ -183,7 +183,7 @@ function sortCards(ids, wasSaved) {
 }
 function grApiQuotas() {
   const t = S.e && S.e.gb;
-  if (!(t && t.chave && t.cota && t.cota.limite)) return '';
+  if (!(t && t.chave && t.cota && t.cota.limite && enabled().includes('livro'))) return '';
   const u = Math.max(0, Number(t.cota.usadas) || 0);
   const lim = Math.max(1, Number(t.cota.limite) || 1000);
   const rest = Math.max(0, Number(t.cota.restam != null ? t.cota.restam : lim - u) || 0);

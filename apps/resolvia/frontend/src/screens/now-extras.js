@@ -6,7 +6,7 @@ import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { addDays, clip, dayDiff, dueInfo, F, fromYmd, has, isDone, keyOf, parseDue, plural, why, numberOnly, ymd } from "../helpers/util.js";
 import { stripMark } from "./points.js";
-import { ageText } from "./suggest.js";
+import { ageText } from "../../../rootfs/app/services/start-here.js";
 import { alreadyAsks, STOP_POINT, TIME_BATCH, TIME_MAX, isTimeOk } from "../../../rootfs/app/services/per-task.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 import { loadInto, saveTask } from "../core/load.js";
@@ -65,7 +65,8 @@ export const OnNowMixin = (Base) =>
 
     /** {m, ia} de uma tarefa, ou null; também com a chave desligada: um nome novo leva junto. */
     _timeRaw(listId, summary) {
-      return isTimeOk(this._stored("tempos", listId, summary));
+      const t = isTimeOk(this._stored("tempos", listId, summary));
+      return t && t.ia && !this._aiOn() ? null : t; // sem a IA, o palpite dela espera guardado
     }
 
     async _saveTaskTime(listId, summary, g, previous = null) {

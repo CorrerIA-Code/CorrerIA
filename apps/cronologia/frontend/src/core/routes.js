@@ -21,6 +21,10 @@ export const MENU = [
   ["sobre", "/mais/sobre", "Sobre", "info", "CorrerIA Code, os módulos e o GitHub."],
 ];
 
+/** As linhas do Mais. Sem as recompensas (score), a Pontuação sai e a dos Gráficos não cita os pontos. */
+export const menuRows = (score) =>
+  score ? MENU : MENU.filter(([k]) => k !== "recompensas").map((row) => (row[0] === "graficos" ? [...row.slice(0, 4), "Agenda, dias da semana, remédios e rotinas."] : row));
+
 /** The tabs of Mais › Configurações: [key, label, icon]. The first one is /config. */
 export const CONFIG_TABS = [
   ["integracoes", "Integrações", "blocks"],

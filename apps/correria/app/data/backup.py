@@ -47,7 +47,7 @@ def kept_ais():
 
 
 def data_state():
-    return {"backups": backups.list_items(BACKUPS_DIR), "versoes": backups.list_items(VERSIONS_DIR), "ias_ficam": kept_ais(), "tables": tables.for_screen(),
+    return {"backups": backups.list_items(BACKUPS_DIR), "versoes": backups.list_items(VERSIONS_DIR), "ias_ficam": kept_ais(), "tables": tables.for_screen(config.load_config()["ia_on"]),
             **({"sem_espaco": True} if without_space() else {})}  # O cartão diz que o backup sozinho parou
 
 

@@ -37,6 +37,7 @@ import { runsOutText, howMuchText, numberOf, HAS_MAX, LEAVE_MAX } from "../servi
 import { payWith } from "../integrations/gerencia.js";
 import { MANUAL } from "./manual.js";
 import { unknownArgument } from "../shared/correria.js";
+import { notesOfModels, withoutDetailsOff } from "./event-details.js";
 import { FOOTBALL_TOOL, QUOTAS_TOOL, footballText, quotasText } from "./outside-tools.js";
 import { IDS as ALLERGY_IDS, cleanAllergies, listNamesOf } from "../services/allergies.js";
 import { fromIsoDay } from "../shared/dates.js";
@@ -816,10 +817,10 @@ const BY_NAME_MAP = new Map(TOOLS.map((f) => [f.nome, f]));
  * A lista segue o que está ligado no app, como o toolList(on) do ResolvIA (a recusa na hora continua). on: {placar, resolvia, feriados, ia}; sem on,
  * todas. Placar desligado: sem as ferramentas dele e sem os pontos nas outras; o recompensas fica só com o que liga (ligado e participantes).
  * ResolvIA desligado: sem o levar e o trazer, nem as opções das listas. Feriados desligado: sem a ferramenta e sem o pular_feriados. Usar IA
- * desligado: sem o ler_arquivo (quem lê é a IA daqui).
+ * desligado: sem o ler_arquivo (quem lê é a IA daqui). Local e observações desligado: as notas só nos modelos, e o local só com a Hora de sair.
  */
 const ONLY_WITH = { placar: ["placar", "dar_pontos", "definir_premio", "premio_entregue", "mudar_extrato", "demeritos"], resolvia: ["levar_para_resolvia", "trazer_tarefas"], feriados: ["feriados"], ia: ["ler_arquivo"], diarista: ["diarista"], vacinas: ["vacinas", "marcar_vacina"], medidas: ["medidas", "anotar_medida"], documentos: ["documentos", "guardar_documento"], preparos: ["preparativos", "preparar_compromisso", "apagar_preparativos"], livre: ["horario_livre"], mandar: ["mandar_compromisso"], contagem: ["contar_os_dias"], mala: ["remedios_da_viagem"], carros: ["carros", "anotar_quilometros"], copias: ["copias_antigas"], futebol: ["jogos_do_time"] };
-const FIELDS_WITH = { placar: ["pontos", "placar_na_tela_cheia", "marcar_por_outros"], resolvia: ["listas_de_fora", "tarefas_sem_prazo", "tarefas_fora_do_calendario", "preparar_compromissos"], feriados: ["pular_feriados"], diarista: ["diarista_guia_paga"], vacinas: ["vacinas_avisar"], medidas: ["medidas_do_celular"], documentos: ["documentos_avisar"], carros: ["a_cada_km", "carro", "km_ultima_vez", "km"], folhas: ["como_se_faz"], familia: ["familia"] };
+const FIELDS_WITH = { placar: ["pontos", "placar_na_tela_cheia", "marcar_por_outros"], resolvia: ["listas_de_fora", "tarefas_sem_prazo", "tarefas_fora_do_calendario", "preparar_compromissos"], feriados: ["pular_feriados"], diarista: ["diarista_guia_paga"], vacinas: ["vacinas_avisar"], medidas: ["medidas_do_celular"], documentos: ["documentos_avisar"], carros: ["a_cada_km", "carro", "km_ultima_vez", "km"], folhas: ["como_se_faz"], local: ["local"], sair: ["chegar"], familia: ["familia"] };
 export function itemList(on = {}) {
   const off = Object.keys({ ...ONLY_WITH, ...FIELDS_WITH }).filter((k) => on[k] === false);
   const outside = new Set(off.flatMap((k) => ONLY_WITH[k] || []));
@@ -833,6 +834,7 @@ export function itemList(on = {}) {
     } else if (Object.keys(f.entrada.properties).some(leaves)) {
       t.entrada = { ...f.entrada, properties: Object.fromEntries(Object.entries(f.entrada.properties).filter(([k]) => !leaves(k))) };
     }
+    if (on.notas === false) t.entrada = notesOfModels(t);
     return t;
   });
 }
@@ -1018,7 +1020,8 @@ export class Tools {
   /** O que está ligado agora (a lista de ferramentas e o recursos do correria.json). */
   enabled() {
     const app = this.store.data.app || {};
-    return { placar: !!this.placarOn(), carros: app.carros_on === true, resolvia: app.resolvia_on === true, feriados: app.feriados !== false, ia: !app.ai_off, diarista: !!(app.diarista && app.diarista.on), vacinas: !!(app.vacinas && app.vacinas.on), medidas: !!(app.medidas && app.medidas.on), documentos: !!(app.documentos && app.documentos.on), preparos: app.resolvia_on === true && app.preparar_on === true, livre: app.horario_livre === true, mandar: app.mandar_on === true, contagem: app.contagem_on === true, mala: app.mala_on === true, folhas: app.folhas_on === true, copias: this.copias().length > 0, futebol: !!this.football && this.football.index().on, familia: !!((app.vacinas && app.vacinas.on) || (app.documentos && app.documentos.on)) };
+    const details = app.event_details === true;
+    return { placar: !!this.placarOn(), notas: details, local: details || app.sair_on === true, sair: app.sair_on === true, carros: app.carros_on === true, resolvia: app.resolvia_on === true, feriados: app.feriados !== false, ia: !app.ai_off, diarista: !!(app.diarista && app.diarista.on), vacinas: !!(app.vacinas && app.vacinas.on), medidas: !!(app.medidas && app.medidas.on), documentos: !!(app.documentos && app.documentos.on), preparos: app.resolvia_on === true && app.preparar_on === true, livre: app.horario_livre === true, mandar: app.mandar_on === true, contagem: app.contagem_on === true, mala: app.mala_on === true, folhas: app.folhas_on === true, copias: this.copias().length > 0, futebol: !!this.football && this.football.index().on, familia: !!((app.vacinas && app.vacinas.on) || (app.documentos && app.documentos.on)) };
   }
 
   /** A lista do GET de /api/integracao/ferramentas, só com o que está ligado. */
@@ -2182,7 +2185,7 @@ export class Tools {
       if (a) out.avisa = beforeText(a.min);
       const leaves = this.home.sair && e.uid && this.home.sair.isEnabled() ? this.home.sair.ofEvent(cal.id, e) : null;
       if (leaves) out.avisa_hora_de_sair = `para chegar ${arriveText(leaves.min)}`;
-      const duration = this.home.tempo ? timeText(this.home.tempo.ofEvent(e)) : "";
+      const duration = this.home.tempo && this.home.tempo.opcoes().mostrar ? timeText(this.home.tempo.ofEvent(e)) : ""; // o aviso de chuva também lê a previsão, e a tela não a mostra
       if (duration) out.tempo = duration;
     }
     if (e.rrule) out.repete = repeatText(e.rrule);
@@ -2552,9 +2555,10 @@ export class Tools {
 
   // ---------------------------------------------------------------- writing
 
-  async _criar_compromisso(a, ctx, now) {
-    const kind = a.tipo == null || a.tipo === "" ? "compromisso" : String(a.tipo);
-    if (!KIND_LIST.includes(kind)) throw error(`tipo inválido: ${a.tipo}. Use: ${KIND_LIST.join(", ")}.`);
+  async _criar_compromisso(asked, ctx, now) {
+    const kind = asked.tipo == null || asked.tipo === "" ? "compromisso" : String(asked.tipo);
+    if (!KIND_LIST.includes(kind)) throw error(`tipo inválido: ${asked.tipo}. Use: ${KIND_LIST.join(", ")}.`);
+    const a = withoutDetailsOff(asked, kind, this.enabled(), error);
     const title = row(a.titulo, 200);
     if (!title) throw error("Falta o titulo.");
     // fields of other models: a wrong call says so instead of losing them
@@ -2713,16 +2717,17 @@ export class Tools {
     return e;
   }
 
-  async _editar_compromisso(a, ctx, now) {
-    const fields = ["titulo", "data", "inicio", "fim", "dia_todo", "local", "notas", "quem", "revezam", "dose", "pontos", "comodos", "pular_feriados", "tocar_no_silencioso", "avisar_antes", "chegar", "valor", "repete", "no_mes", "a_cada", "repete_ate", ...(this.home.carros.ligado() ? ["a_cada_km", "carro", "km_ultima_vez"] : []), ...(this.home.como.ligado() || a.como_se_faz != null ? ["como_se_faz"] : [])];
-    if (!fields.some((c) => c in a)) throw error(`Diga o que muda: ${fields.join(", ")}.`);
-    const scope = a.escopo || "este";
+  async _editar_compromisso(asked, ctx, now) {
+    const fields = ["titulo", "data", "inicio", "fim", "dia_todo", "local", "notas", "quem", "revezam", "dose", "pontos", "comodos", "pular_feriados", "tocar_no_silencioso", "avisar_antes", "chegar", "valor", "repete", "no_mes", "a_cada", "repete_ate", ...(this.home.carros.ligado() ? ["a_cada_km", "carro", "km_ultima_vez"] : []), ...(this.home.como.ligado() || asked.como_se_faz != null ? ["como_se_faz"] : [])];
+    if (!fields.some((c) => c in asked)) throw error(`Diga o que muda: ${fields.join(", ")}.`);
+    const scope = asked.escopo || "este";
     if (!["este", "este_e_proximos"].includes(scope)) throw error("escopo: este ou este_e_proximos.");
-    const { cal, raw } = await this.findEvent(a.id);
+    const { cal, raw } = await this.findEvent(asked.id);
     if (!raw.uid) throw error("Esse compromisso não muda por aqui: o calendário não dá um identificador para ele.");
     if (!(cal.edita || (cal.cria && cal.apaga))) throw error(`O calendário ${cal.nome} não deixa mudar compromissos.`);
     const k = parseKind(raw.description);
     const kind = k ? k.kind : "compromisso";
+    const a = withoutDetailsOff(asked, kind, this.enabled(), error, fields);
     const so = { quem: ["remedio", "rotina", "manutencao"], dose: ["remedio"], pontos: ["rotina", "manutencao"], comodos: ["rotina", "manutencao"], como_se_faz: ["remedio", "rotina", "manutencao"], valor: ["conta"], revezam: ["rotina"] };
     for (const [field, kinds] of Object.entries(so)) if (field in a && !kinds.includes(kind)) throw error(`${field} só vale em ${kinds.map((t) => KINDS[t].label.toLowerCase()).join(" ou ")}${k ? `; este é ${KINDS[kind].label.toLowerCase()}` : ""}.`);
     // Estas duas não têm regra na agenda: a manutenção se repete pelo a_cada (o A cada da janela), e a rotina que volta depois de feita, pelo

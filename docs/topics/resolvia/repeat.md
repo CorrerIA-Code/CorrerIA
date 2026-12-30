@@ -29,7 +29,7 @@ Exemplo: «Passar pano» com **3 dias**. Você conclui no domingo, e ele volta c
 - Se as concluídas forem apagadas antes da hora, a tarefa é criada de novo. Desmarcar a tarefa antes da hora cancela a volta daquela vez. Apagar uma tarefa pendente remove a repetição.
 - Todas as repetições aparecem embaixo da chave, com a lista e quando cada uma volta; o **X** para de repetir. As próximas voltas ficam em **Voltam sozinhas**, no Agora, com Controlar prazos ligado.
 - No CronologIA, as tarefas aparecem por frequência: as de todo dia primeiro, e as que não se repetem por último.
-- Desligar a chave apaga todas as repetições, depois de avisar quantas são. As tarefas continuam nas listas.
+- Desligar a chave só pausa: nada volta sozinho até você ligar de novo. Para tirar todas, toque em **Apagar** embaixo da chave. As tarefas continuam nas listas.
 - Repetições pausadas que sobraram de antes aparecem no mesmo lugar, com o botão **Apagar**.
 
 Para uma rotina com horário na agenda, use a **Rotina da casa** do CronologIA.

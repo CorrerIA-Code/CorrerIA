@@ -11,6 +11,7 @@ import { attrs, draw, html } from "../shared/lit.js";
 import { SHORT, foldSide } from "../shared/side-menu.js";
 import { toast } from "../shared/toast.js";
 import { loadNow, icApp, inNow } from "./home.js";
+import { boardsOn } from "./find-things.js";
 import { roundsOn } from "./rounds-ask.js";
 
 /* O Adicionar pelo CorrerIA. O botão laranja do alto abre o menu (`#add-menu-list`, fora do `#app`) com os 7 apps da família: os ligados com o
@@ -26,7 +27,7 @@ export const canAdd = e => adApps(e).some(a => a.ligado) || adCorrerIA(e).length
 function adCorrerIA(e) {
   if (!e || S.cheia || !(e.apps || []).length) return [];
   const Q = e.quadro, out = [];
-  if (Q && Q.disponivel && (Q.listas || []).length < Q.max_listas) out.push({ a: 'qd-nova', nome: 'Quadro', ic: 'gauge' });
+  if (boardsOn(e) && (Q.listas || []).length < Q.max_listas) out.push({ a: 'qd-nova', nome: 'Quadro', ic: 'gauge' });
   if (roundsOn(e)) out.push({ a: 'rd-editar', nome: 'Ronda', ic: 'ronda' });
   return out;
 }

@@ -595,12 +595,13 @@ O GerencIA acha as assinaturas nos seus fixos e nas faturas e confere se o plano
 - **Mudar para anual**, depois de trocar no site do serviço, troca o fixo. **Agora não** esconde; **Mostrar dispensadas**, em Mais › Índices e oportunidades, traz de volta.
 - **Conferir sozinho**, em **Mais › Configurações › Opções › Dicas de economia** (ligado de início): toda semana, a cada 15 dias, todo mês (de início) ou **Outro**, de 1 a 365 dias, sempre a partir das 8h. Uma assinatura nova é conferida logo. **Conferir agora**, em **Mais › Índices e oportunidades › Dicas de economia**, diz também por que uma assinatura não virou dica.
 - **Avisar no celular** (desligado de início): só as dicas de R$ 10 por ano ou mais, uma vez cada.
+- Com o **Usar IA** desligado, o GerencIA não abre as páginas de preço, e o cartão sai de **Mais › Índices e oportunidades**. No Agora ficam as dicas de categoria. Os planos que a IA já achou voltam quando você liga a IA de novo.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/trending-up.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Oportunidades de investimento
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/oportunidades.webp" width="260" alt="As Oportunidades"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/tesouro-parado.webp" width="260" alt="O aviso de que as taxas do Tesouro pararam de chegar"></p>
 
-Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do **Tesouro Direto** e dos seus bancos, em três famílias: **Pós-fixado**, **Prefixado** e **IPCA+**. **Buscar as oportunidades**, em **Mais › Configurações › Opções › Oportunidades**, liga tudo (numa instalação nova, desligado).
+Em **Mais › Índices e oportunidades › Oportunidades**, as taxas de hoje do **Tesouro Direto** e dos seus bancos, em três famílias: **Pós-fixado**, **Prefixado** e **IPCA+**. **Buscar as oportunidades**, em **Mais › Configurações › Opções › Oportunidades**, liga tudo (numa instalação nova, desligado). Desligado, a tela se chama só **Índices**, e a **Página de ofertas** sai da janela do banco, sem apagar o endereço.
 
 - Em cada família aparecem as 3 melhores; **Ver mais** mostra todas.
 - **Alvo**: a taxa que você quer, como 120% do CDI, 15% ao ano ou IPCA + 7,5%. O que chega fica verde, com **No alvo**. Sem alvo, vale o que rende mais que o melhor dos seus na família.
@@ -689,7 +690,7 @@ Em **Mais › Relatório**, em três abas, cada uma com o **Baixar PDF**, sempre
 
 - **Patrimônio**: os investimentos e os bens, por dono e por banco. **Detalhar bens e imóveis**, no **Filtros**, mostra item por item. O PDF traz o valor **Por mês**, **Em 1 ano** e **Em 5 anos**, com as taxas de hoje, sem novos aportes e antes do IR.
 - **Financeiro**: os gráficos, o **Imposto de renda**, quando há gastos marcados, e o **Apontamento de horas**.
-- **Benefícios e oportunidades**: os benefícios com o que resta, as milhas, o que falta para ganhar mais, as ofertas, as promoções e as dicas, com **Tudo**, **Benefícios** ou **Oportunidades**.
+- **Benefícios e oportunidades**: os benefícios com o que resta, as milhas, o que falta para ganhar mais, as ofertas, as promoções e as dicas, com **Tudo**, **Benefícios** ou **Oportunidades**. Com as **Oportunidades** desligadas nas **Opções**, a aba se chama só **Benefícios**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/icons/calendar-clock.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Contas no CronologIA
 

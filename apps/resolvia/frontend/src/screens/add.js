@@ -317,6 +317,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
                     lit: { html, nothing },
                     icon,
                     items: this._equipItems(),
+                    roomField: this._roomsOn(),
                     room: this._roomsOn() && it.room !== "*" ? it.room : null,
                     roomName: this._roomsOn() && it.room && it.room !== "*" ? this._roomName(it.room) || "" : "",
                     value: null,

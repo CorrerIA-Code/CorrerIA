@@ -176,6 +176,8 @@ class InTheServer(Base):
         p = mock.patch.object(B, "PHOTO", N.NasaPhoto(folder, B.is_on, lambda *a: ("A nuvem", "Gás."), lambda: ADDRESS, S.log, self.nasa))
         p.start()
         self.addCleanup(p.stop)
+        S.save_config({"cheia": True})  # ela só aparece na Tela cheia
+        self.addCleanup(S.save_config, {"cheia": False})
 
     def see(self, path, body=None):
         return json.loads(request_url(self.url + path, "POST" if body else "GET", body, self.HDR)[1])

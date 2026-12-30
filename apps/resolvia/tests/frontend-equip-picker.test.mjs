@@ -122,6 +122,15 @@ describe("renderEquipPicker", () => {
     assert.match(picker({ items: [ITEMS[0]] }).t, /entre 1 equipamento\./);
   });
 
+  it("a window without the room field does not ask for one", () => {
+    const { t, rows } = picker({ roomField: false });
+    assert.equal(rows, 0);
+    assert.match(t, />Busque entre 8 equipamentos\.</);
+    assert.doesNotMatch(t, /cômodo/);
+    assert.doesNotMatch(picker({ roomField: false, value: "solto" }).t, /Sem cômodo/);
+    assert.match(picker({ roomField: true }).t, /Escolha o cômodo ou busque entre 8 equipamentos\./);
+  });
+
   it("a room: its items, the search placeholder names it", () => {
     const { t, rows } = picker({ room: "cozinha", roomName: "Cozinha" });
     assert.equal(rows, 3);

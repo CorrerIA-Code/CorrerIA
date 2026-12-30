@@ -80,5 +80,5 @@
   // o que aparece por cima: o «Ir para o começo», quando a tela rola, o aviso do que acabou de mudar e o de que os dados são de exemplo
   const over = (n) => n.matches('#toast, .toast, .toasts, #banner, .example') || (label(n) === 'Ir para o começo' && ['fixed', 'sticky', 'absolute'].includes(getComputedStyle(n).position));
   const clean = () => all(over).forEach((n) => { n.style.display = 'none'; });
-  window.__shots = { clean, tap, title, field, card, toggle, outline };
+  window.__shots = { clean, tap, title, field, card, toggle, outline, seen, up, kids, gone, label, near };
 })();

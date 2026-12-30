@@ -114,7 +114,6 @@
     semCelular: "Nenhum aparelho seu recebe avisos. Na lista de módulos, toque em A sua conta e ligue.",
     ninguemTem: "Ninguém da casa ligou os avisos. Cada um liga no próprio aparelho, em A sua conta.",
     comoLigar: "cada um liga os avisos no próprio aparelho, em A sua conta.",
-    ia: "Usa o Claude, o Gemini, o ChatGPT e o OpenRouter pelo CorrerIA.",
     passosIa: [
       "No CorrerIA, abra Mais › Configurações › Integrações e cole a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter.",
       "Em Chaves para os módulos, ligue Dividir com os outros módulos.",
@@ -143,12 +142,17 @@
     backups: (app) => `Os backups do Home Assistant também incluem o ${app}.`,
     dados: (folder, la) => la,
   };
+  // embaixo do título do cartão IA: de onde ela vem. Com o Usar com o CorrerIA desligado, as de lá não aparecem na escolha; sem o Home Assistant,
+  // não sobra nenhuma, e a frase diz o que ligar
+  const aiSource = (ha, correria) => ha ? `Usa a IA do Home Assistant${correria ? " ou o Claude, o Gemini e o ChatGPT pelo CorrerIA" : ""}.`
+    : correria ? "Usa o Claude, o Gemini, o ChatGPT e o OpenRouter pelo CorrerIA."
+    : "A IA vem do CorrerIA. Ligue o Usar com o CorrerIA, aqui em Integrações.";
   function home() {
     const s = site();
     const ha = !s || s.base !== "site";
     // quem abre a câmera: o navegador (no site) ou o aplicativo do Home Assistant
     const camera = s ? "Libere a câmera para este site nas permissões do navegador" : "Libere a câmera para o app do Home Assistant nas configurações do celular";
-    return { ...NO_HA, ...(ha ? HA_PHONE : {}), ...(s ? NO_SITE : IN_HA), camera, ha, aparelhos: ha || !!s.aparelhos };
+    return { ...NO_HA, ...(ha ? HA_PHONE : {}), ...(s ? NO_SITE : IN_HA), camera, ha, aparelhos: ha || !!s.aparelhos, aiSource: (correria) => aiSource(ha, correria) };
   }
 
   // para o Relatar problema: o aparelho, o sistema e por onde a tela foi aberta, e como o CorrerIA está instalado

@@ -180,7 +180,7 @@ A **Nova tarefa** abre com a **Tarefa**, a **Lista** e o **Prazo**. Numa lista d
 - **Cômodo** e **Equipamento**, com o InventarIA.
 - **Quem faz**, com **Serviços externos** ligado.
 - **Pontos para quem concluir**, com as Recompensas.
-- **Observações** e **Lista**, no fim. Trocar a lista move a tarefa. O **Observações** se desliga em **Mais › Configurações › Opções › Exibição**; as que já existem continuam aparecendo.
+- **Observações** e **Lista**, no fim. Trocar a lista move a tarefa. O **Observações** se desliga em **Mais › Configurações › Opções › Exibição**; as que já existem continuam aparecendo. Desligado, a IA também não escreve observações pela Conversa.
 
 Os campos de texto aumentam puxando o canto de baixo, e o aparelho lembra o tamanho.
 
@@ -332,7 +332,7 @@ Exemplo: «Passar pano» com **3 dias**. Você conclui no domingo, e ele volta c
 - Se as concluídas forem apagadas antes da hora, a tarefa é criada de novo. Desmarcar a tarefa antes da hora cancela a volta daquela vez. Apagar uma tarefa pendente remove a repetição.
 - Todas as repetições aparecem embaixo da chave, com a lista e quando cada uma volta; o **X** para de repetir. As próximas voltas ficam em **Voltam sozinhas**, no Agora, com Controlar prazos ligado.
 - No CronologIA, as tarefas aparecem por frequência: as de todo dia primeiro, e as que não se repetem por último.
-- Desligar a chave apaga todas as repetições, depois de avisar quantas são. As tarefas continuam nas listas.
+- Desligar a chave só pausa: nada volta sozinho até você ligar de novo. Para tirar todas, toque em **Apagar** embaixo da chave. As tarefas continuam nas listas.
 - Repetições pausadas que sobraram de antes aparecem no mesmo lugar, com o botão **Apagar**.
 
 Para uma rotina com horário na agenda, use a **Rotina da casa** do CronologIA.
@@ -631,7 +631,7 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - As tarefas que se repetem, quanto vale cada uma no placar e quantas **cada pessoa** tem abertas, atrasadas e para hoje. As das listas de todos contam como de todos.
 - Criar tarefas, várias de uma vez, com prazo, horário, observações, repetição, pontos, cômodos, equipamentos e quem faz, conforme o que a lista aceita e o que está ligado.
 - Editar, mover para outra lista, concluir, desfazer e apagar. Também várias de uma vez: o prazo, os cômodos, os equipamentos, quem faz ou a lista.
-- Ver o **Comece por aqui** ou pedir para a IA escolher de novo.
+- Ver o **Comece por aqui** e, com o **Usar IA** ligado, pedir para a IA escolher de novo.
 - Tirar as fotos de uma tarefa, ver os nomes dos **anexos** (nunca o que está dentro) e apagar todas as repetições.
 - Criar uma **lista** nova, com a cor, e **personalizar** uma lista: o nome no ResolvIA, a cor, de quem é e se fica ativa.
 - Ver e mudar as **opções** e **fazer um backup** na pasta share.

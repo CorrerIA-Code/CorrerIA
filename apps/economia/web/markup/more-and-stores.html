@@ -130,7 +130,6 @@
         <div class="sec-head"><h2 id="h-lojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg></span>Lojas perto de casa</h2></div>
         <p class="sec-meta">Desmarque as lojas que não quer ver.</p>
         <p class="hint only-ai only-leaflets" id="flyersNone" hidden></p>
-        <p class="hint" id="club-no-ai" hidden>Ligue a IA para ver o preço de clube.</p>
         <div class="more-tab-row stores-tabs" id="stores-tabs" role="tablist" aria-label="Tipo de loja"></div>
         <div id="stores-cats" class="group" data-results></div>
         <!-- Os dois botões no fim do cartão, depois da lista -->
@@ -173,26 +172,25 @@
       </section>
       <section class="panel" aria-labelledby="h-como">
         <div class="sec-head"><h2 id="h-como"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list-ordered}}</svg></span>Como o EconomIA busca os preços</h2></div>
-        <p class="sec-meta">Primeiro o que não gasta IA. A IA entra por último, só para o que faltar.</p>
+        <p class="sec-meta only-ai">Primeiro o que não gasta IA. A IA entra por último, só para o que faltar.</p>
         <ol class="instructions">
-          <li><b>Lojas perto de casa.</b> Pelo mapa (<a class="site" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> e Google Maps). Sem IA.</li>
-          <li><b>Site das lojas sem site.</b> Pela busca do Brave, com a chave em Mais fontes de preço, e, com a IA ligada, pela IA. Uma vez por mês.</li>
-          <li class="only-direct"><b>Site da loja.</b> Preço direto, quando o site permite. Sem IA.</li>
-          <li class="only-direct"><b>Busca do site.</b> A página de resultados da busca da loja. Sem IA.</li>
-          <li class="only-direct"><b>Páginas de produto.</b> Sites que só liberam a página do produto. Sem IA.</li>
-          <li class="only-direct"><b>Página de ofertas do site.</b> Lojas que mostram os preços na própria página. Sem IA.</li>
-          <li><b>Amazon, Google Shopping e Mercado Livre.</b> Pelo SerpApi, com a chave em Mais fontes de preço. Sem IA.</li>
-          <li><b>Shopee e AliExpress.</b> Pela API de afiliados de cada um, com a chave em Mais fontes de preço. Sem IA.</li>
+          <li><b>Lojas perto de casa.</b> Pelo mapa (<a class="site" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> e Google Maps).<span class="only-ai"> Sem IA.</span></li>
+          <li><b>Site das lojas sem site.</b> Pela busca do Brave, com a chave em Mais fontes de preço<span class="only-ai">, e pela IA</span>. Uma vez por mês.</li>
+          <li class="only-direct"><b>Site da loja.</b> Preço direto, quando o site permite.<span class="only-ai"> Sem IA.</span></li>
+          <li class="only-direct"><b>Busca do site.</b> A página de resultados da busca da loja.<span class="only-ai"> Sem IA.</span></li>
+          <li class="only-direct"><b>Páginas de produto.</b> Sites que só liberam a página do produto.<span class="only-ai"> Sem IA.</span></li>
+          <li class="only-direct"><b>Página de ofertas do site.</b> Lojas que mostram os preços na própria página.<span class="only-ai"> Sem IA.</span></li>
+          <li><b>Amazon, Google Shopping e Mercado Livre.</b> Pelo SerpApi, com a chave em Mais fontes de preço.<span class="only-ai"> Sem IA.</span></li>
+          <li><b>Shopee e AliExpress.</b> Pela API de afiliados de cada um, com a chave em Mais fontes de preço.<span class="only-ai"> Sem IA.</span></li>
           <li class="only-ai only-leaflets"><b>Folheto da semana.</b> <span id="flyerNames"></span>. A IA lê cada folheto uma vez.</li>
           <li class="only-ai only-leaflets"><b>Instagram das lojas.</b> Posts de oferta, lidos uma vez pela IA.</li>
           <li class="only-no-ai only-leaflets"><b>Folhetos já lidos.</b> Até vencerem.</li>
           <li class="only-ai"><b>Busca na web com IA.</b> O que faltou: outras lojas, marketplaces e cupons.</li>
           <li class="only-ai"><b>Encarte do site.</b> Sites de ofertas que você cadastrou.</li>
           <li class="only-ai only-items"><b>Itens sem preço.</b> Uma última pergunta só sobre eles.</li>
-          <li><b>Site novo.</b> Desde quando existe o site de cada loja da internet, pelo registro público do endereço (no .br, o <a class="site" href="https://registro.br/" target="_blank" rel="noopener noreferrer">Registro.br</a>). Sem IA.</li>
+          <li><b>Site novo.</b> Desde quando existe o site de cada loja da internet, pelo registro público do endereço (no .br, o <a class="site" href="https://registro.br/" target="_blank" rel="noopener noreferrer">Registro.br</a>).<span class="only-ai"> Sem IA.</span></li>
         </ol>
         <p class="hint">Cada produto achado é conferido antes de valer: pela seção onde a loja o cadastrou. Hambúrguer não entra como carne moída.</p>
         <p class="hint only-ai">Preço do site e do folheto vale mais que o da busca na web.</p>
-        <p class="hint only-no-ai">Com a IA desligada, só as etapas acima.</p>
       </section>
     </div>

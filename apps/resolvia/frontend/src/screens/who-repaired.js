@@ -187,6 +187,7 @@ export const RepairsMixin = (Base) =>
                 lit: { html, nothing },
                 icon,
                 items: this._equipItems(),
+                roomField: false,
                 room: null,
                 roomName: "",
                 value: f.equips,

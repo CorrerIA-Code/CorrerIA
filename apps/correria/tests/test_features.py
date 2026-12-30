@@ -218,6 +218,23 @@ class TestOnServer(Base):
         self.assertIn("quero_jogar", pages(), "ligado de novo no app, a página volta")
         self.assertIn("quero_jogar", [l["id"] for l in S.load_config()["quadro"]["listas"]], "a lista fica guardada")
 
+    def test_o_quadro_do_que_e_daqui_sai_com_a_opcao(self):
+        """O «Rondas para fazer» sem as Rondas e o «Encomendas» sem as encomendas ficavam no Novo quadro, sempre vazios."""
+        self.publish("cronologia", "CronologIA", [tool_def("agora")], {"agora": {"linhas": []}})
+        rounds = lambda: next(m for m in S.board_models() if m["tipo"] == "rondas")  # noqa: E731
+        S.save_config({"rondas_on": True, "quadros_on": True, "ia_on": True})
+        self.assertEqual((rounds()["disponivel"], rounds()["porque"], "fora" in rounds()), (True, "", False))
+        self.assertIn("Rondas para fazer", S.board_text())
+        for off in ({"rondas_on": False}, {"rondas_on": True, "ia_on": False}):
+            with self.subTest(off):
+                S.save_config(off)
+                self.assertEqual((rounds()["disponivel"], rounds()["porque"], rounds()["fora"]), (False, "As Rondas estão desligadas.", True))
+                self.assertNotIn("Rondas para fazer", S.board_text())
+        S.save_config({"ia_on": True})
+        self.assertTrue(rounds()["disponivel"], "ligada de novo, volta")
+        parcels = next(m for m in S.board_models() if m["tipo"] == "encomendas")
+        self.assertEqual((parcels["porque"], parcels["fora"]), ("As Encomendas estão desligadas.", True), "dizia «Desligado no .»")
+
     def test_o_app_fechado_nao_e_um_app_desligado(self):
         """Com o app fechado há mais de um minuto, a lista dele não vem: o Sim e o cupom diziam que ele não está ligado."""
         yes = lambda: S.execute([{"ferramenta": "gerencia_lancar", "resumo": "Lançar Feira."}], {"id": "person.ana", "nome": "Ana"}, "WhatsApp")  # noqa: E731

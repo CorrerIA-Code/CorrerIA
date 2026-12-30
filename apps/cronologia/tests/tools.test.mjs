@@ -59,7 +59,7 @@ const msOf = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T00:00:00`).g
 
 function setup({ app = {}, gerencia = null } = {}) {
   const store = new Store(dir, makeLog());
-  store.setApp({ score: { enabled: true, participants: ["Ana", "Beto"] }, demerits: [{ id: "toalha", title: "Toalha molhada", points: 5 }], ...app });
+  store.setApp({ score: { enabled: true, participants: ["Ana", "Beto"] }, demerits: [{ id: "toalha", title: "Toalha molhada", points: 5 }], event_details: true, ...app });
   store.setCalendar("calendar.escondido", { hidden: true });
   store.setCalendar("calendar.pessoal", { name: "Pessoal da Ana" });
   const evs = calendars();
@@ -192,10 +192,10 @@ describe("the list of tools (the contract with the CorrerIA)", () => {
     assert.deepEqual(names().filter((n) => !names({ ia: false }).includes(n)), ["ler_arquivo"]);
     // the list of the app: by its switches (the placar on in setup; the ResolvIA off)
     const { f, store } = setup();
-    assert.deepEqual(f.enabled(), { placar: true, carros: false, folhas: false, resolvia: false, feriados: true, ia: true, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false, familia: false });
+    assert.deepEqual(f.enabled(), { placar: true, notas: true, local: true, sair: false, carros: false, folhas: false, resolvia: false, feriados: true, ia: true, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false, familia: false });
     assert.deepEqual(f.listItems().map((t) => t.nome), names({ carros: false, resolvia: false, copias: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, futebol: false }));
     store.setApp({ score: { enabled: false, participants: ["Ana"] }, feriados: false, ai_off: true, resolvia_on: true });
-    assert.deepEqual(f.enabled(), { placar: false, carros: false, folhas: false, resolvia: true, feriados: false, ia: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false, familia: false });
+    assert.deepEqual(f.enabled(), { placar: false, notas: true, local: true, sair: false, carros: false, folhas: false, resolvia: true, feriados: false, ia: false, diarista: false, vacinas: false, medidas: false, documentos: false, preparos: false, livre: false, mandar: false, contagem: false, mala: false, copias: false, futebol: false, familia: false });
     assert.ok(!f.listItems().some((t) => ["placar", "feriados", "ler_arquivo"].includes(t.nome)));
   });
   it("1.192.0: Opções › Feriados by the tools: opcoes shows it, mudar_opcoes turns it off and on, the tool refuses while off", async () => {
@@ -660,6 +660,10 @@ describe("1.235.0: o Avisar antes e o Tocar no silencioso", () => {
     assert.equal(s.store.data.app.tempo_on, true);
     s.home.tempo.ofEvent = () => ({ hora: new Date(2026, 0, 1, 16).getTime(), chove: true, graus: 24 });
     assert.match((await s.call("agenda")).texto, /"tempo": ?"Chuva às 16h · 24°"/);
+    // com Avisar na véspera ligado, a previsão continua lida; a agenda não diz o tempo, como a tela
+    await s.call("mudar_opcoes", { tempo: false });
+    await s.call("avisos", { chuva: true });
+    assert.doesNotMatch((await s.call("agenda")).texto, /"tempo":/);
   });
 });
 
@@ -930,6 +934,50 @@ describe("criar_compromisso", () => {
     const r = await s.call("criar_compromisso", { titulo: "Feira", data: "2026-11-05" });
     assert.match(r.texto, /O id aparece em cronologia_agenda\.$/);
     assert.match(s.log.lines.at(-1)[1], /CorrerIA: Claude \(Ana\) criou Feira em calendar\.casa/);
+  });
+});
+
+// Desligado, como no começo de toda casa: num compromisso, o Local e as Observações somem da tela, e daqui
+describe("o Local e observações desligado", () => {
+  const OFF = { event_details: null };
+  const fieldsOf = (s, name) => s.f.listItems().find((t) => t.nome === name).entrada.properties;
+  const dentist = (s) => s.evs["calendar.pessoal"].find((e) => e.uid === "dent");
+  const DENT = "calendar.pessoal|dent|2026-11-03T15:00:00-03:00";
+
+  it("as ferramentas não oferecem o local, e as notas só para os modelos; ligado, os dois voltam", () => {
+    const s = setup({ app: OFF });
+    for (const name of ["criar_compromisso", "editar_compromisso"]) {
+      assert.equal("local" in fieldsOf(s, name), false, name);
+      assert.match(fieldsOf(s, name).notas.description, /^Só de um remedio, rotina, conta ou manutencao/);
+    }
+    s.store.setApp({ sair_on: true });
+    assert.ok("local" in fieldsOf(s, "criar_compromisso"), "a Hora de sair precisa do local, como na tela");
+    assert.ok("chegar" in fieldsOf(s, "criar_compromisso"));
+    s.store.setApp({ sair_on: null, event_details: true });
+    assert.ok("local" in fieldsOf(s, "criar_compromisso"));
+    assert.equal(fieldsOf(s, "criar_compromisso").notas.description, undefined);
+  });
+  it("criar e editar recusam, dizem qual opção ligar e não gravam nada", async () => {
+    const s = setup({ app: OFF });
+    for (const more of [{ local: "Escola" }, { notas: "Levar o boletim" }]) {
+      await s.refused("criar_compromisso", { titulo: "Reunião", data: "amanhã", ...more }, /Local e observações está desligado no CronologIA \(ligue com cronologia_mudar_opcoes, local_e_notas true\)/);
+      await s.refused("editar_compromisso", { id: DENT, ...more }, /Local e observações está desligado/);
+    }
+    await s.refused("editar_compromisso", { id: DENT, local: "" }, /Local e observações está desligado/);
+    assert.deepEqual(s.calls, []);
+    await s.call("criar_compromisso", { titulo: "Lecitina", tipo: "remedio", inicio: "08:00", notas: "Em jejum" });
+    assert.match(s.calls[0][2].description, /Em jejum/, "o remédio tem as Observações dele, com a opção ligada ou não");
+  });
+  it("o que já está escrito continua à vista e não se perde quando a IA muda outra coisa; ligado de novo, muda", async () => {
+    const s = setup({ app: OFF });
+    Object.assign(dentist(s), { location: "Clínica Boa Vista", description: "Levar o exame" });
+    const seen = async () => (await s.read("agenda", { de: "2026-11-03", ate: "2026-11-03" })).eventos.find((e) => e.titulo === "Dentista");
+    assert.deepEqual([(await seen()).local, (await seen()).notas], ["Clínica Boa Vista", "Levar o exame"]);
+    await s.call("editar_compromisso", { id: DENT, inicio: "16:30", local: "", notas: "" });
+    assert.deepEqual([dentist(s).location, dentist(s).description, dentist(s).start], ["Clínica Boa Vista", "Levar o exame", "2026-11-03T16:30:00-03:00"]);
+    await s.call("mudar_opcoes", { local_e_notas: true });
+    await s.call("editar_compromisso", { id: (await seen()).id, notas: "Levar o raio-x", local: "" });
+    assert.deepEqual([dentist(s).location, dentist(s).description], [undefined, "Levar o raio-x"]);
   });
 });
 
@@ -1775,7 +1823,7 @@ describe("1.123.0: what only the screen did", () => {
     const s = setup();
     fakeAll(s);
     let r = await s.read("opcoes");
-    assert.deepEqual(r.opcoes, { semana_comeca: "segunda", local_e_notas: false, achar_horario_livre: false, mandar_para_fora: false, contar_os_dias: false, remedios_da_viagem: false, carro_pelos_quilometros: false, esconder_o_que_passou: false, tarefas_sem_prazo: false, tarefas_fora_do_calendario: false, listas_de_fora: [], esconder_contas: false, marcar_por_outros: false, placar_na_tela_cheia: true, calendario_padrao: null, sensores: false, sensores_de_saude: {}, feriados: true, backup_sozinho: true, dia_da_diarista: false, vacinas: false, medidas: false, documentos: false, preparar_compromissos: false, como_se_faz: false });
+    assert.deepEqual(r.opcoes, { semana_comeca: "segunda", local_e_notas: true, achar_horario_livre: false, mandar_para_fora: false, contar_os_dias: false, remedios_da_viagem: false, carro_pelos_quilometros: false, esconder_o_que_passou: false, tarefas_sem_prazo: false, tarefas_fora_do_calendario: false, listas_de_fora: [], esconder_contas: false, marcar_por_outros: false, placar_na_tela_cheia: true, calendario_padrao: null, sensores: false, sensores_de_saude: {}, feriados: true, backup_sozinho: true, dia_da_diarista: false, vacinas: false, medidas: false, documentos: false, preparar_compromissos: false, como_se_faz: false });
     assert.deepEqual(r.recompensas, { ligado: true, participantes: ["Ana", "Beto"], periodo: "semana", avisar_resultado: true, pontuar_a_mao: false, lembrete: "nao", lembrete_para: "todos", mesada: false });
     assert.deepEqual(r.avisos, { remedios: true, atraso_minutos: 30, quem_cuida: [], agenda: false, chuva: false, tempestade: "nao", defesa_civil: "nao" });
     assert.deepEqual(r.pessoas, [{ nome: "Ana" }]);

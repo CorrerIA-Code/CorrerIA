@@ -17,6 +17,11 @@ export const PanelSearch = (Base) =>
       if (l.style.getPropertyValue("--findings-x") !== x) l.style.setProperty("--findings-x", x);
     }
 
+    /** O que o Procurar acha; os deméritos, só com as recompensas ligadas. */
+    _searchFinds() {
+      return `compromissos, rotinas, remédios, contas, tarefas${this._scoreOn() ? ", anotações e deméritos" : " e anotações"}`;
+    }
+
     /**
      * The search of the top of the panel, always right after the clock (with the Pedir algo, between the two). With something written (and the field
      * in use), the found ones open under it, over the panel (_pnFound); the X (only with something written) and the Esc clear it.
@@ -30,7 +35,7 @@ export const PanelSearch = (Base) =>
             if (!e.currentTarget.contains(e.relatedTarget)) this._pnBuscaAberta = false;
           }}>
           ${icon("search")}
-          <input id="wall-search-q" type="search" .value=${q} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar na tela: compromissos, rotinas, remédios, contas, tarefas, anotações e deméritos"
+          <input id="wall-search-q" type="search" .value=${q} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label=${`Procurar na tela: ${this._searchFinds()}`}
             aria-expanded=${opened ? "true" : "false"} aria-controls="wall-findings"
             @input=${(e) => {
               this._pnBusca = e.target.value;
@@ -130,7 +135,7 @@ export const PanelSearch = (Base) =>
       // Sem nada, a frase e o Limpar de toda busca (o campo continua com o cursor), sem uma lista vazia para o leitor de tela
       if (r && !r.grupos.length) return html`<div class="wall-findings" id="wall-findings" @pointerdown=${keep}>${this._searchNothing("", "", () => (this._pnBusca = ""))}</div>`;
       const body = !r
-        ? html`<p class="wall-finding-tip">Escreva mais uma letra: acha compromissos, rotinas, remédios, contas, tarefas, anotações e deméritos, também dos próximos dias.</p>`
+        ? html`<p class="wall-finding-tip">Escreva mais uma letra: acha ${this._searchFinds()}, também dos próximos dias.</p>`
         : r.grupos.map(
             (g) => html`<div class="wall-finding-grp" role="presentation">${icon(KIND_IC[g.kind] || "calendar")}<span>${g.nome}</span><small>${g.total}</small></div>
               ${repeat(g.lista, (x) => `${x.kind}|${x.ref.key || `${x.ref.cal}|${x.ref.uid}`}`, line)}

@@ -1,4 +1,6 @@
 /* Os ícones. */
+import { S } from "../core/state.js";
+import { iaOn } from "../screens/rounds-ask.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, html } from "../shared/lit.js";
 
@@ -179,6 +181,6 @@ export const ic = (n, cls = 'ic') => html`<svg class="${cls}" viewBox="0 0 24 24
 // guardada neste aparelho) Opções: o Atalho no celular, como nos outros apps; só dentro do Home Assistant (fora dele, a aba some)
 export const TABS = [['apps', 'Integrações', 'blocks'], ['whatsapp', 'WhatsApp', 'chat'], ['mcp', 'MCP', 'plug'], ['dados', 'Dados', 'archive'], ['aparencia', 'Aparência', 'palette'], ['opcoes', 'Opções', 'toggle']];
 // Opções sempre (as conversas velhas valem em qualquer lugar)
-export const tabsOf = () => TABS;
+export const tabsOf = () => TABS.filter(([k]) => k !== 'whatsapp' || iaOn(S.e));  // Quem responde no WhatsApp é a IA
 export const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
 export const stash = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só nesta vez */ } };

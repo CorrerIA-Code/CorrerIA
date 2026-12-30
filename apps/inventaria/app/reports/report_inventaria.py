@@ -77,12 +77,12 @@ def _dur_txt(d):
 
 
 def data(rooms, items, cats, zone_list=False, photos=True, now=None, today=False, colors=None, entries=True, consumables=None, cons_room=None, cons_cats=None, show_cons=True,
-          new_ones=None, card_list=None):
+          new_ones=None, card_list=None, has_items=True):
     """Os números do relatório: o cabeçalho, os números, os gráficos, o valor (os cômodos, as categorias, os mais valiosos e os bens) e as
     seções (os cômodos na ordem da casa; os bens e consumíveis por último). rooms e items: os que contam; cats: {id: nome}; hoje: os
     valores já são os de hoje, com a depreciação do GerencIA; itens=False: sem as tabelas de cada cômodo; consumiveis: os ativos, quando
     Mostrar consumíveis está ligado; novos: os gráficos do graficos.para_pdf; cartoes: os CARTOES que aparecem, na ordem da casa (sem
-    ela, todos)."""
+    ela, todos); has_items: os itens da casa ligados: sem eles, nada de itens nem de cômodos, só os bens e os consumíveis."""
     now = now or datetime.now()
     order = sorted(rooms, key=lambda r: r.get("order") or 0)
     area = next((r for r in order if r.get("kind") == "bens"), None)
@@ -145,13 +145,14 @@ def data(rooms, items, cats, zone_list=False, photos=True, now=None, today=False
                        "detalhes": (i.get("details") or "").strip(), "cat": ccats.get(i.get("cat"), "Outros"),
                        "dur": _dur_txt(i.get("dur")) or "–", "fim": str(i.get("fim") or ""), "foto": ((i.get("photos") or [None])[0] if photos else None)} for i in cons_list],
         }
+    house = [("Na casa" if assets else "Patrimônio", brl(home_total, False)), ("Itens", _thousands(len(home))), ("Cômodos", _thousands(len(room_list)))] if has_items else []
+    counted = f"{plural(len(home), 'item', 'itens')} em {plural(len(room_list), 'cômodo', 'cômodos')}" if has_items else plural(len(assets), "bem", "bens") if assets or not cons_list else plural(len(cons_list), "consumível", "consumíveis")
     out_sections = (sections if entries else []) + ([consumable_section] if consumable_section and show_cons else [])
     return {
         "quando": f"{now.day:02d}/{now.month:02d}/{now.year} às {now.hour:02d}:{now.minute:02d}",
         "dia": now.strftime("%Y-%m-%d"),
-        "contagem": f"{plural(len(home), 'item', 'itens')} em {plural(len(room_list), 'cômodo', 'cômodos')}" + (" · valor de hoje" if today else ""),
-        "numeros": [("Na casa" if assets else "Patrimônio", brl(home_total, False)), ("Itens", _thousands(len(home))),
-                    ("Cômodos", _thousands(len(room_list)))] + ([("Bens", brl(assets_total, False))] if assets else []) + ([("Consumíveis", _thousands(len(cons_list)))] if cons_list else []),
+        "contagem": counted + (" · valor de hoje" if today else ""), "vazio_diz": f"Nenhum {'item' if has_items else 'bem' if area else 'consumível'} cadastrado.",
+        "numeros": house + ([("Bens", brl(assets_total, False))] if assets or not (house or cons_list) else []) + ([("Consumíveis", _thousands(len(cons_list)))] if cons_list else []),
         "casa_total": home_total, "bens_total": assets_total, "fotos": photos, "vazio": not sections and not consumable_section,
         "graficos": list(new_ones or []),
         "valor": [g for g in [
@@ -483,7 +484,7 @@ def generate_pdf(d, color="#f5c400", ink=None, read_photo=lambda name: None):
             section(s)
     as_mosaic(together_list)
     if d.get("vazio", not d["secoes"]):  # a casa sem nenhum item (sem o Mostrar itens, as seções não vêm e a frase não aparece)
-        doc.text(M, y[0] + 12, "Nenhum item cadastrado.", 11, False, MUT)
+        doc.text(M, y[0] + 12, d["vazio_diz"], 11, False, MUT)
     elif not has_left:
         doc.text(M, y[0] + 12, "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", 11, False, MUT)
     pdf_parts.foot(doc, M, doc.page_width - M, A, T)

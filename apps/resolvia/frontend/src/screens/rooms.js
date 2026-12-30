@@ -167,6 +167,7 @@ export const RoomsMixin = (Base) =>
           icon,
           items: this._equipItems(f),
           bens: assets,
+          roomField: this._roomsOn(),
           room,
           roomName: room ? this._roomName(room) || "" : "",
           value: ids,

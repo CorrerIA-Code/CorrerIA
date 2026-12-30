@@ -16,9 +16,9 @@ import { TOP_SHEET } from "./sheet.js";
 const stepsOf = l => chunks(l.map(p => html`<li>${p}</li>`));
 export function iaCard() {
   const on = iaOn();
-  const aiKey = keyRow('ia', on, 'Usar IA', 'A IA lê as faturas e os recibos, ouve você, conversa e atualiza os saldos e os preços das dicas.');
+  const aiKey = keyRow('ia', on, 'Usar IA', `A IA lê as faturas e os recibos, ouve você, conversa e atualiza os saldos${S.d.ajustes.dicas === false ? '' : ' e os preços das dicas'}.`);
   const hdr = html`${moreHeader('ia', 'IA')}
-    ${moreLead(ofHome().ha ? 'Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.' : ofHome().ia)}
+    ${moreLead(ofHome().aiSource(S.d.ajustes.correria === true))}
     ${aiKey}`;
   if (!on) return html`<section class="card" id="ia">${hdr}</section>`;
   const s = S.ia;

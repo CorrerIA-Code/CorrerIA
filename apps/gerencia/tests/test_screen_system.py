@@ -1688,9 +1688,9 @@ class TestOptions(SystemScreen):
             self.click('#op-acesso [data-a="acesso-todos"][data-v=""]')
             self.pg.wait_for_selector("#op-acesso .chips")
 
-    def test_com_a_ia_desligada_as_dicas_explicam_que_planos_anuais_precisam_dela(self):
+    def test_com_a_ia_desligada_as_dicas_nao_falam_dela(self):
         self.open_(self.home(ia=False), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"})
-        self.assertEqual(self.options_texts()[0], "No Agora, as categorias acima da média. Os planos anuais precisam da IA.")
+        self.assertEqual(self.options_texts()[0], "No Agora, as categorias acima da média.")
 
     def test_desligar_as_dicas_tira_do_inicio(self):
         self.open_(self.home(), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"})
@@ -1703,7 +1703,7 @@ class TestOptions(SystemScreen):
         self.go_to("inicio")
         self.assertEqual(self.account(".card.tips"), 0)
         self.go_to_more("invest")
-        self.assertEqual(self.cleaned("#dicas .status"), "Desligadas em Mais › Configurações › Opções.")
+        self.assertEqual(self.account("#dicas"), 0, "nem o cartão dos Índices")
         self.go_to_more("config", "opcoes")
         self.key("dicas")
         self.go_to("inicio")

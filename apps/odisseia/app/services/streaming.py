@@ -33,7 +33,7 @@ ENTERED_WINDOW = 120  # minutos depois do Horário em que o aviso ainda sai: o q
 def gerencia_return():
     """Uma leitura das assinaturas do GerencIA (só os nomes). Sem ele, ou com ele fechado, vale a última leitura. Devolve se mudou."""
     c = ST.connection(settings.GERENCIA_FILE)
-    if not c:
+    if not c or not streaming_list.is_watching(store.read()):
         return False
     try:
         names = ST.read_subscriptions(c)
@@ -81,7 +81,7 @@ def entered_back(now=None):
     before = json.dumps(m, sort_keys=True)
     is_enabled = a["ser_aviso"] and bool(a["ser_para"]) and bool(home)
     known_items, has = set(m["casa"]), {}
-    for t in d["titulos"]:
+    for t in R.visible(d):
         if t["situacao"] == "quero" and t["tipo"] in ("filme", "serie"):
             has[t["id"]] = R.us_at_home(t, home)
             already = m["vistos"].get(t["id"])
@@ -200,7 +200,7 @@ def exits_refresh():
 def exits_return(now=None):
     """De 2 em 2 dias, ou quando a casa marca outro streaming, uma leitura; uma vez por semana, o aviso do que sai."""
     d, now = store.read(), now or news.news_now()
-    if isinstance(d, store._DidNotOpen) or not outflows_key():
+    if isinstance(d, store._DidNotOpen) or not outflows_key() or not streaming_list.is_watching(d):
         return 0
     m, home = exits_read(), SD.what_says(ST.of_home(d["ajustes"]))
     ha = lambda q, how_much: not m[q] or now - (moment_or_none(m[q]) or datetime.min) >= how_much  # noqa: E731

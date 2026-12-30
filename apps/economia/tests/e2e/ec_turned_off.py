@@ -4,6 +4,7 @@
 # do Home Assistant sem sincronizar, o Instagram e a Shopee em Integrações e a loja adicionada à mão com a IA desligada.
 import asyncio
 import copy
+import re
 
 from playwright.async_api import async_playwright
 
@@ -36,6 +37,17 @@ async def stages(pg):
     return [t.strip() for t in await pg.locator("#mp-lojas ol.instructions li:visible b").all_inner_texts()]
 
 
+async def section(pg, tab, title):
+    """O texto do cartão com esse título, como se lê, o mesmo no celular e no computador."""
+    texts = []
+    await more(pg, tab)
+    for width in (1280, 390):
+        await pg.set_viewport_size({"width": width, "height": 844})
+        texts.append(" ".join((await pg.locator(f'#v-mais section[aria-labelledby="{title}"]').inner_text()).split()))
+    check(texts[0] == texts[1], f"{title}: o mesmo no celular e no computador")
+    return texts[1]
+
+
 async def main():
     ha = FakeHA()
     ha.item_list("todo.compras", "Compras")
@@ -58,8 +70,19 @@ async def main():
             check(await pg.locator("#online-options").is_hidden(), "sem Online: as opções de mercados que entregam somem")
             await more(pg, "lojas")
             check(await stages(pg) == EVERY, f"a ordem da busca com tudo ligado ({await stages(pg)})")
-            # ----- Integrações: Instagram e Shopee -----
+            how, fuels = await section(pg, "lojas", "h-como"), await section(pg, "opcoes", "h-opcomb")
+            check(how.count("Sem IA.") == 8 and "Primeiro o que não gasta IA." in how and "e pela IA. Uma vez por mês." in how, f"com a IA, o cartão diz o que a gasta ({how})")
+            check("Os que aparecem em Mais › Combustíveis e nas respostas da IA." in fuels, f"os combustíveis nas respostas da IA ({fuels})")
+            # ----- Integrações: de onde vem a IA -----
             await more(pg, "integracoes")
+            both = "Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA."
+            for source in ("Usa a IA do Home Assistant.", both, "Usa a IA do Home Assistant."):
+                check(await pg.text_content("#ai-source") == source, f"o cartão IA só cita o CorrerIA com ele ({source})")
+                await pg.click("#correria")
+                await pg.wait_for_timeout(400)
+            await pg.click("#correria")
+            await pg.wait_for_timeout(400)
+            # ----- Integrações: Instagram e Shopee -----
             await waits(pg, "() => /Ligado/.test(document.getElementById('iSt').textContent)")
             check(await pg.text_content("#iSt") == "Ligado com a conta @casa: os encartes postados pelas lojas entram na busca.", "Instagram com IA e Folhetos: entra na busca")
             check(await pg.text_content("#shSt") == "Desligada.", f"Shopee sem a API e sem a aba Online: só Desligada ({await pg.text_content('#shSt')})")
@@ -88,9 +111,15 @@ async def main():
             check("Adicionada por você" in t and "encarte" not in t and "próxima busca" not in t, f"sem IA: a loja não promete o encarte ({t!r})")
             check(await stages(pg) == ["Lojas perto de casa.", "Site das lojas sem site.", "Site da loja.", "Busca do site.", "Páginas de produto.",
                                        "Página de ofertas do site.", "Amazon, Google Shopping e Mercado Livre.", "Shopee e AliExpress.", "Folhetos já lidos.", "Site novo."], f"sem IA: só as etapas sem IA ({await stages(pg)})")
+            without, fuels_without = await section(pg, "lojas", "h-como"), await section(pg, "opcoes", "h-opcomb")
+            near = await section(pg, "lojas", "h-lojas")
+            check(not re.search(r"\bIA\b", near) and "Mercado da Esquina" in near, f"nem as lojas pedem para ligar a IA ({near})")
+            check(not re.search(r"\bIA\b", without) and "Pela busca do Brave, com a chave em Mais fontes de preço. Uma vez por mês." in without, f"sem a IA, o cartão só conta o que funciona e não fala dela ({without})")
+            check(not re.search(r"\bIA\b", fuels_without) and "Os que aparecem em Mais › Combustíveis." in fuels_without, f"nem os combustíveis ({fuels_without})")
             await more(pg, "integracoes")
             await pg.click("#use-ai")
             await pg.wait_for_timeout(600)
+            check((await section(pg, "lojas", "h-como"), await section(pg, "opcoes", "h-opcomb")) == (how, fuels), "religada, os textos voltam")
             await more(pg, "lojas")
             t = await pg.locator("#stores-cats li.row", has_text="Mercado da Esquina").inner_text()
             check("o encarte de mercadoesquina.com.br é lido a cada busca" in t, f"com IA: o encarte é lido ({t!r})")

@@ -250,6 +250,16 @@ ONLY_WITH_KIND = {"lendo": ("livro",), "buscar_livro": ("livro",), "proximo_epis
                "lista_pronta": ("filme", "serie", "jogo"), "adicionar_colecao": ("filme", "jogo")}
 
 
+# Os campos que só valem com o Marcar quem vê
+WHO_FIELDS = ("quem", "pessoa", "de_quem", "cada_um")
+WHO_OFF = "O Marcar quem vê está desligado no OdisseIA (Mais › Configurações › Opções)."
+
+
+def marks_who(d):
+    """Sem d, vale ligado, como nas listas sem as opções."""
+    return d is None or (d.get("ajustes") or {}).get("quem") is not False
+
+
 def is_enabled(name, d):
     """A ferramenta vale com o que está ligado (Opções › O que controlar)."""
     if name == "novidades":  # Com a chave delas, o Usar IA e os jogos
@@ -295,6 +305,8 @@ def item_list(d=None):
                 p = dict(p, enum=[t for t in p["enum"] if t in lig])
             elif k in ("situacao", "data") and f["nome"] in NO_STATUS and not stashes:
                 continue  # Sem guardar o que foi concluído, sem a situacao (só sobraria o quero)
+            elif k in WHO_FIELDS and not marks_who(d):
+                continue
             props[k] = p
         g = dict(f, entrada=dict(f["entrada"], properties=props))
         if not stashes and f["nome"] in NO_HISTORY_DESC:
@@ -386,7 +398,7 @@ def row(t, people_list, d=None):
     cat = R.category_name(d, t) if d else ""
     if cat:
         s += f" · {cat}"
-    if t["quem"]:
+    if t["quem"] and marks_who(d):
         s += " · " + ", ".join(names_of(t["quem"], people_list))
     return s
 
@@ -584,6 +596,8 @@ def call_fn(name, args, d, people_list, person=None, det=None, now=None, new_lis
     if name not in BY_NAME_MAP:
         raise KeyError(name)
     a = check(name, args)
+    if not marks_who(d) and any(k in a for k in WHO_FIELDS if k != "de_quem"):  # o de_quem já é recusado com o Cada um no seu
+        raise ToolError(WHO_OFF)
     now = now or datetime.now().isoformat(timespec="seconds")
     try:
         if name == "resumo":
@@ -684,7 +698,7 @@ def call_fn(name, args, d, people_list, person=None, det=None, now=None, new_lis
                 where = "IGDB" if a.get("tipo") == "jogo" else "Google Books nem na BrasilAPI" if a.get("tipo") == "livro" else "TMDB" if a.get("tipo") or "jogo" not in R.enabled_kinds(d) else "TMDB nem no IGDB"
                 link = " Mande o link da página do jogo no IGDB (igdb.com/games/…)." if where.endswith("IGDB") else ""
                 raise ToolError(f"Não achei «{a['nome']}» no {where}.{link}")
-            who = ids_of(a["quem"], people_list) if "quem" in a else ([person] if person and person in {p["id"] for p in people_list} else [])
+            who = ids_of(a["quem"], people_list) if "quem" in a else ([person] if marks_who(d) and person in {p["id"] for p in people_list} else [])
             cat = R.find_category(d, det["tipo"], a["categoria"]) if a.get("categoria") else ""
             if a.get("situacao") == "visto" and not R.store_completed(d) and not R.already_in_list(d, det):
                 raise ToolError("O Guardar o que foi concluído está desligado: o que já foi visto não entra na lista.")
@@ -710,8 +724,6 @@ def call_fn(name, args, d, people_list, person=None, det=None, now=None, new_lis
                     raise ToolError(f"Diga também o episódio da temporada {a['temporada']} (o último visto).")
                 fields.update(temp=a.get("temporada", was[0]), ep=a.get("episodio", was[1]), pessoa=src)
             if "cada_um" in a:
-                if not d["ajustes"]["quem"]:
-                    raise ToolError("O Marcar quem vê está desligado no OdisseIA (Mais › Configurações › Opções).")
                 fields["cada"] = a["cada_um"]
             if "quem" in a:
                 fields["quem"] = ids_of(a["quem"], people_list)
@@ -790,7 +802,7 @@ def reading_text(d, people_list, pace=None, today=""):
     for t in ts:
         pct = f" ({round(100 * t['pagina'] / t['paginas'])}%)" if t.get("paginas") else ""
         out.append(f"- {t['id']} | {t['nome']}" + (" · " + t["autores"][0] if t.get("autores") else "") + " · " + R.page_txt(t) + pct
-                   + (" · " + ", ".join(names_of(t["quem"], people_list)) if t["quem"] else "") + "".join(" · " + x for x in RT.sentences(t, pace, today)))
+                   + (" · " + ", ".join(names_of(t["quem"], people_list)) if t["quem"] and marks_who(d) else "") + "".join(" · " + x for x in RT.sentences(t, pace, today)))
     return "\n".join(out)
 
 

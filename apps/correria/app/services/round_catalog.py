@@ -173,7 +173,7 @@ MORE = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
     stage("continuar", "Séries", "Continuar vendo", "odisseia", "OdisseIA", "odisseia_proximo_episodio", "Viu algum episódio novo?",
           "Use odisseia_resumo e conte só as séries em andamento (o nome, o episódio em que parou e quantos faltam; até 8).", se_tem=True),
     stage("quero_ver", "Filmes e séries", "Quero ver", "odisseia", "OdisseIA", "odisseia_marcar", "Já viu algum desses?",
-          "Use odisseia_buscar com situacao quero e conte os filmes e as séries que a casa quer ver (o nome e o ano; até 8; sem os jogos).", se_tem=True),
+          "Use odisseia_buscar com situacao quero e conte os filmes e as séries que a casa quer ver (o nome e o ano; até 8; sem os jogos).", se_tem=True, so_com="odisseia.filmes odisseia.series"),
     stage("em_alta", "Sugestões", "Em alta", "odisseia", "OdisseIA", "odisseia_lista_pronta", "Quer pôr algum desses na lista?",
           "Use odisseia_lista_pronta com lista alta e conte os títulos que ainda não estão na lista da casa (o nome e o tipo; até 8)."),
     stage("quero_jogar", "Jogos", "Quero jogar", "odisseia", "OdisseIA", "odisseia_marcar", "Já jogou algum desses?",
@@ -277,7 +277,7 @@ MORE = {"mais": {"nome": "Mais etapas", "onde": None, "resumo": "", "etapas": [
           "Use odisseia_buscar e conte os títulos sem categoria (o nome e o tipo; até 10).", se_tem=True, tambem=("odisseia_buscar",)),
     stage("quem_viu", "Concluídos", "Quem viu", "odisseia", "OdisseIA", "odisseia_marcar_varios", "Falta marcar quem viu algum desses?",
           "Use odisseia_buscar com situacao visto e conte os últimos títulos concluídos (o nome e quem viu; até 8).", se_tem=True, tambem=("odisseia_buscar",), so_com="odisseia.historico"),
-    stage("novo_titulo", "Filmes e séries", "Começou a ver", "odisseia", "OdisseIA", "odisseia_adicionar", "Começou a ver algo novo?"),
+    stage("novo_titulo", "Filmes e séries", "Começou a ver", "odisseia", "OdisseIA", "odisseia_adicionar", "Começou a ver algo novo?", so_com="odisseia.filmes odisseia.series"),
     stage("aniversarios", "Aniversários", "Próximos", "cronologia", "CronologIA", "cronologia_agenda", "Precisa comprar algum presente?",
           "Use cronologia_agenda de hoje a 30 dias com busca aniversário e conte os aniversários (de quem e o dia).", se_tem=True),
     # As duas do prêmio ficam em grupos diferentes: com o prêmio já definido (TOTAL 0), a do Entregue fica.

@@ -123,11 +123,10 @@ def chat_extras(d):
     e as assinaturas em promoção, cada uma só com a opção dela ligada. Sem buscar nada: só o que já foi conferido."""
     L = []
     try:
-        if d["ajustes"].get("dicas") is not False:
-            ds = savings_tips.valid_tips(d)
-            if ds:
-                L.append("Dicas de economia (pagar o plano anual; o quanto sobra por ano, já com o que o dinheiro renderia):")
-                L += [f"- {x['nome']}: uns {calc.fmt_brl(x['real'])} por ano" for x in ds[:10]]
+        ds = savings_tips.valid_tips(d)
+        if ds:
+            L.append("Dicas de economia (pagar o plano anual; o quanto sobra por ano, já com o que o dinheiro renderia):")
+            L += [f"- {x['nome']}: uns {calc.fmt_brl(x['real'])} por ano" for x in ds[:10]]
     except Exception as e:  # noqa: BLE001
         settings.log("Conversa (dicas):", e)
     try:

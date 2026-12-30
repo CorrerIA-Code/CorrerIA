@@ -9,6 +9,7 @@ import { ICONS } from "../helpers/icons.js";
 import { beginning } from "../shared/first-steps.js"; // o «Vamos começar» da casa nova
 import { F, has, plural, parseDue, dayDiff, dueInfo, why, countOf } from "../helpers/util.js";
 import { interval } from "../../../rootfs/app/services/repeat-types.js";
+import { pickStart, startScore, strongestFirst } from "../../../rootfs/app/services/start-here.js";
 import { NowOrderBase } from "../shared/now-order.js";
 
 const icon = (name, cls = "") =>
@@ -18,17 +19,6 @@ const icon = (name, cls = "") =>
 export const noCards = () => html`<div class="panel"><div class="empty"><p>Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p></div></div>`;
 
 const DAY = 86400000;
-const STILL_MISSING_2 = "Faltam 2 para zerar a lista";
-const TOP = 5;
-const PER_LIST = 2; // a long list doesn't take the whole top (while other lists have something to show)
-
-/** 4 dias · 2 semanas · 3 meses */
-export function ageText(days) {
-  if (days < 14) return plural(days, "dia", "dias");
-  if (days < 60) return plural(Math.floor(days / 7), "semana", "semanas");
-  if (days < 730) return plural(Math.floor(days / 30), "mês", "meses");
-  return plural(Math.floor(days / 365), "ano", "anos");
-}
 
 /** The groups of what is due, each a card of Agora with its icon (the first one that fits takes the task). */
 export const DUE_GROUPS = [
@@ -109,7 +99,7 @@ export const SuggestMixin = (Base) =>
       return this._visible().filter((l) => !l.unavailable && l.items && has(l.features, F.UPDATE));
     }
 
-    /** Every pending item with its score, the strongest first: {rows: [{l, i, idx, score, why}], pending, lists}. */
+    /** Every pending item with its score, the strongest first: {rows: [{l, i, place, score, why, rest}], pending, lists}. */
     _ranking(skip = new Set()) {
       const now = new Date();
       const rows = [];
@@ -120,66 +110,29 @@ export const SuggestMixin = (Base) =>
         if (!pend.length) continue;
         pending += pend.length;
         lists++;
-        pend.forEach((i, idx) => {
+        pend.forEach((i, place) => {
           if (skip.has(i)) return;
-          const why = [];
-          let score = 0;
-          const age = this._ageOf(l, i, now);
-          if (age != null && age >= 3) {
-            score += Math.min(age, 60) / 3;
-            why.push(this._sinceDate(l, i) ? `Assim há ${ageText(age)}` : `Na lista há ${ageText(age)}`);
-          }
-          if (pend.length === 1) {
-            score += 8;
-            why.push("É o último da lista");
-          } else if (pend.length === 2) {
-            score += 4;
-            why.push(STILL_MISSING_2);
-          }
-          const pts = this._pointsOf(l.id, i.summary, i.uid);
-          if (pts) score += 3 + Math.min(pts, 50) / 10;
-          if (this._ruleFor(l.id, i)) {
-            score += 4;
-            why.push("Voltou para fazer");
-          }
           // a date is a reason only where it is a deadline: com o Controlar prazos desligado, no app ou na lista, ela não aparece na frase nem muda
           // a ordem
           const d = !l.noDue && l.canDue && i.due ? dueInfo(i.due, now) : null;
-          if (d && d.diff <= 0) {
-            score += d.diff < 0 ? 6 : 5;
-            const m = this._mirrored(l.id, i.uid);
-            why.push(m ? `${m.tipo === "rotina" ? "Rotina" : "Manutenção"} do CronologIA ${d.diff < 0 ? "atrasada" : "para hoje"}` : d.diff < 0 ? "A data já passou" : "Tem data para hoje");
-          }
-          if (idx === 0) score += 1.5; // the top of a list is what the family put first
-          rows.push({ l, i, idx, score, why, resto: pts ? "Vale pontos" : idx === 0 ? "Primeiro da lista" : `${idx + 1}º da lista` });
+          const m = d && d.diff <= 0 ? this._mirrored(l.id, i.uid) : null;
+          rows.push({
+            l, i, list: l.id, place,
+            ...startScore({
+              age: this._ageOf(l, i, now), since: this._sinceDate(l, i), place, count: pend.length, points: this._pointsOf(l.id, i.summary, i.uid), repeats: !!this._ruleFor(l.id, i),
+              days: d ? d.diff : null, from: m ? (m.tipo === "rotina" ? "Rotina" : "Manutenção") : "",
+            }),
+          });
         });
       }
-      // the strongest reasons first; without one, the order of the list (what was put first)
-      rows.sort((a, b) => b.score - a.score || a.idx - b.idx);
+      strongestFirst(rows);
       return { rows, pending, lists };
     }
 
     /** {top: [{l, i, why}], pending, lists}; `skip`: the items already shown (what is due). */
     _suggestions(skip = new Set()) {
       const { rows, pending, lists } = this._ranking(skip);
-      const top = [];
-      const per = new Map();
-      for (const r of rows) {
-        if (r.score <= 0) continue;
-        const n = per.get(r.l.id) || 0;
-        if (n >= PER_LIST) continue;
-        per.set(r.l.id, n + 1);
-        top.push(r);
-        if (top.length >= TOP) break;
-      }
-      // new items (no age yet) or a single long list: complete the top in the order of the lists
-      for (const r of rows) {
-        if (top.length >= TOP) break;
-        if (!top.includes(r)) top.push(r);
-      }
-      // O «Faltam 2 para zerar a lista» só na primeira; repetido em todas, não dizia nada
-      const said = top.find((r) => r.why.includes(STILL_MISSING_2));
-      return { top: top.map(({ resto: rest, ...r }) => ({ ...r, why: r.why.filter((x) => x !== STILL_MISSING_2 || r.i === said.i).join(" · ") || rest })), pending, lists };
+      return { top: pickStart(rows), pending, lists };
     }
 
     /** Sugestões › Pedir à IA: the pending items (of the lists on the start screen) go to the AI. */

@@ -16,7 +16,7 @@ O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela fre
 
 **Dentro do CorrerIA**, o mesmo painel aparece na Tela cheia dele, com a Conversa ao lado. Tudo o que muda ali se escolhe no CorrerIA, em **Configurações › Opções › Tela cheia**:
 
-- **Conversar** mostra em vermelho quantas mensagens você não leu. **Pedir algo**, com a IA do CorrerIA ligada, manda um pedido curto sem abrir a Conversa; a resposta aparece embaixo, com **Sim** e **Não** quando é uma mudança.
+- **Conversar** mostra em vermelho quantas mensagens você não leu. Some quando a IA do CorrerIA está desligada. **Pedir algo**, com a IA do CorrerIA ligada, manda um pedido curto sem abrir a Conversa; a resposta aparece embaixo, com **Sim** e **Não** quando é uma mudança.
 - **Anotações** abre a folha no lugar da Conversa: a de agora; sem ela, a última aberta neste aparelho; sem nenhuma, a próxima. Ela fecha sozinha no tempo do **Recolher** da Conversa, até 120 minutos, e o **Fixar** deixa aberta. Com uma das duas fixada, ficam as duas.
 - **Visita**, com a **Visita em casa** ligada lá: tira do painel e do **Procurar** os remédios, as contas e o valor que falta no cofrinho do Placar. Dos quadros do CorrerIA, tira também as vacinas e os documentos. Volta com outro toque ou à meia-noite.
 - **Os quadros**: são nove blocos, três em cada coluna, para as listas de sensores do Home Assistant, os quadros prontos, as fotos de um álbum do Google Fotos ou de uma pasta da casa e as partes do painel (o A seguir, o Depois, as Tarefas do dia, o Acontecendo agora, a folha do MemorIA e o Placar). As setas **‹ ›** de um bloco passam de lista.

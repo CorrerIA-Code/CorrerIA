@@ -8,7 +8,7 @@ import { speakAdd, screenKind } from "../components/voice.js";
 import { openSheet } from "../core/navigation.js";
 import { render } from "../core/render.js";
 import { NAMES, S, KIND, api, isTV } from "../core/state.js";
-import { enabled, searchFor, hasSource } from "../helpers/format.js";
+import { enabled, ofKinds, searchFor, hasSource, togetherList } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { html, doMerge, live, chunks, valorVivo } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
@@ -73,7 +73,7 @@ export function addSheet() {
 }
 // O Colar mensagem abre por cima do Adicionar (o Voltar volta a ele); o Ler com IA manda o texto
 export function pasteSheet() {
-  return { titulo: 'Colar mensagem', icone: 'clipboard-paste', corpo: html`<p class="lead">Cole uma mensagem com filmes, séries, jogos ou livros. A IA acha os títulos.</p>
+  return { titulo: 'Colar mensagem', icone: 'clipboard-paste', corpo: html`<p class="lead">Cole uma mensagem com ${togetherList(enabled().map(k => NAMES[k].toLowerCase()), 'ou')}. A IA acha os títulos.</p>
       <textarea id="add-colar-txt" class="inp" rows="7" placeholder="Cole aqui a mensagem" aria-label="Mensagem" .value=${valorVivo(S.add.colar || '')}></textarea>`,
     pe: html`<button class="btn pri" data-a="add-colar-ler">${ic('sparkles', 'ic-s')}Ler com IA</button>` };
 }
@@ -94,7 +94,7 @@ export const speechTime = () => { const s = Math.max(0, Math.floor((Date.now() -
 export function speakSheet() {
   const fa = S.add.fala, isListening = fa === 'ouvindo';
   const state = fa === 'abrindo' ? 'Abrindo o microfone…' : isListening ? 'Ouvindo…' : fa === 'entendendo' ? 'Entendendo…' : 'Toque no microfone e fale';
-  const hint = isListening ? 'Diga o nome do filme, da série, do jogo ou do livro e toque em Pronto.' : fa === 'entendendo' ? 'O que você falou abre no Adicionar, para conferir.' : '';
+  const hint = isListening ? `Diga o nome ${ofKinds()} e toque em Pronto.` : fa === 'entendendo' ? 'O que você falou abre no Adicionar, para conferir.' : '';
   return { titulo: 'Falar', icone: 'mic', corpo: html`<div class="speech${isListening ? ' on' : ''}"><button type="button" class="speech-mic" id="speech-mic" data-a="voz-mic" aria-label="${isListening ? 'Pronto: buscar o que falei' : 'Começar a falar'}" ?disabled=${fa === 'abrindo' || fa === 'entendendo'}><span class="speech-ring" aria-hidden="true"></span>${ic('mic')}</button>
       <p class="speech-state" aria-live="polite">${state}</p><p class="speech-time" id="speech-time" .textContent=${live(isListening ? speechTime() : '')}></p>${hint ? html`<p class="speech-tip">${hint}</p>` : ''}</div>`,
     pe: html`<button class="btn pri" id="speech-ready" data-a="voz-pronto" ?disabled=${!isListening}>${ic('check', 'ic-s')}Pronto</button>` };

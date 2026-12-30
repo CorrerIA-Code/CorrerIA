@@ -97,6 +97,15 @@ async def main():
         check(after > before, f"os sites acharam: a página recarrega já ({before} → {after})")
         api.responses["GET api/busca"] = (200, {"rodando": False, "tipo": "itens", "fila": 0, "itens": {DISINFECTANT: {"estado": "pronto", "msg": ""}}})
         await waits(pg, "() => !/Buscando/.test(document.querySelector('" + item(DISINFECTANT).replace('"', '\\"') + " [data-buscapreco]').textContent)", 8000)
+        # com o Usar IA desligado, o Procurado em só diz as lojas; ligado de novo, volta
+        names = (DISINFECTANT, SOAP, MILK, TEA)
+        searched = [" ".join((await pg.locator(item(n)).locator(".i-searched").text_content()).split()) for n in names]
+        for on in (False, True):
+            api.state["config"]["usar_ia"] = on
+            await pg.reload()
+            await waits(pg, "() => document.querySelectorAll('#wish li.item').length > 0")
+            now = [" ".join((await pg.locator(item(n)).locator(".i-searched").text_content()).split()) for n in names]
+            check(now == searched if on else not [t for t in now if "IA" in t] and now[0].endswith(" · Mercado Livre e Amazon") and now[3] == searched[3], f"o procurado com o Usar IA {'ligado' if on else 'desligado'} ({now})")
         check(not errors, f"sem erro na página ({errors[:1]})")
         await b.close()
     summary()

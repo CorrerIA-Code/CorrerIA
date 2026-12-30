@@ -122,7 +122,7 @@ class BotBlockingSite(Base):
         self.assertEqual((st["como"], self.last(st)), ("ia", "✓ O preço desta loja vem da busca na web da IA, que pesquisa em seu nome."))
         st = self.proof("Droga Raia", {"site": b + "/raia/"}, cfg=self.config(usar_ia=False))
         self.assertEqual((st["como"], self.last(st)),
-                         ("nenhum", "✗ Sem IA, não há de onde tirar o preço desta loja. Ligue em Mais › Configurações › Integrações › Usar IA."))
+                         ("nenhum", "✗ Não há de onde tirar o preço desta loja."))
         lj.pages["/protegido/robots.txt"] = CLOSES
         st = self.proof("Farmácia Protegida", {"site": b + "/protegido/"})
         self.assertIn("é a proteção do site contra acesso de programas.", st["passos"][0])
@@ -149,7 +149,7 @@ class BotBlockingSite(Base):
         st = S.testa_marketplace(self.config(), "casas", "Casas Bahia", {})
         self.assertEqual(st["passos"][-1], "✓ O preço deste marketplace vem da busca na web da IA, que pesquisa em seu nome.")
         st = S.testa_marketplace(self.config(usar_ia=False), "casas", "Casas Bahia", {})
-        self.assertEqual(st["passos"][-1], "✗ Sem IA, não há de onde tirar o preço deste marketplace. Ligue em Mais › Configurações › Integrações › Usar IA.")
+        self.assertEqual(st["passos"][-1], "✗ Não há de onde tirar o preço deste marketplace.")
         S.MKT_SITES.pop("casas")
         st = S.testa_marketplace(self.config(), "casas", "Casas Bahia", {})
         self.assertEqual(st["passos"][-1], "Preço só pela busca na web com IA.", "sem site conhecido: nada a barrar")
@@ -191,7 +191,7 @@ class Instagram(Base):
         cfg = self.config(usar_ia=False, lojas={"adicionar": [{"nome": "Açougue Boi", "categoria": "mercados", "site": "https://www.instagram.com/boi/"}]})
         st = self.proof("Açougue Boi", {}, cat="mercados", cfg=cfg)
         self.assertEqual((st["instagram"], st["como"]), ("boi", "instagram_novo"))
-        self.assertTrue(st["passos"][-1].endswith("; ler o post precisa da IA."))
+        self.assertRegex(st["passos"][-1], r"^✓ Instagram @boi: post de oferta de \d\d/\d\d\.$", "sem a IA, o passo não fala dela")
 
     def test_post_novo_com_folhetos_desligados(self):
         """Folhetos desligados em Mais › Configurações › Opções: a busca não lê o Instagram, então o passo não diz que a IA vai ler."""
@@ -221,7 +221,7 @@ class Flyers(Base):
         self.assertEqual(st["passos"][-1], "✓ Tem folheto da semana no Kimbino; Folhetos desligados em Mais › Configurações › Opções.")
         self.assertEqual(self.S.search_flyers(cfg, [{"nome": "Mercadinho", "categoria": "mercados"}]), ([], {}), "e a busca não lê mesmo")
         st = self.proof("Mercadinho", {}, cat="mercados", cfg=self.config(usar_ia=False), force=True)
-        self.assertEqual(st["passos"][-1], "✓ Tem folheto da semana no Kimbino; ler o folheto precisa da IA.")
+        self.assertEqual(st["passos"][-1], "✓ Tem folheto da semana no Kimbino.")
 
     def test_erro_ao_procurar_folheto(self):
         S = self.S

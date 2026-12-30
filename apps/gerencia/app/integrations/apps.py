@@ -10,7 +10,7 @@ from services import refund
 from ai import reading, usage, whatsapp
 from data import store
 from integrations import energy, fund_quotas, quotes
-from services import investment_offers, promotions, work_hours, yearly_bills
+from services import investment_offers, promotions, savings_tips, who_owes, work_hours, yearly_bills
 import settings
 from shared import safe_files
 from shared import app_link
@@ -99,12 +99,12 @@ def is_enabled(connection, option):
 
 def features(d):
     """O que está ligado, no correria.json (os mesmos nomes em todos os apps; o CorrerIA esconde o que estiver desligado). promocoes não tem
-    chave própria: as Oportunidades e a IA ligadas; beneficios também não: sempre."""
+    chave própria: as Oportunidades e a IA ligadas; beneficios também não: sempre. As dicas da ferramenta são os planos anuais, que pedem a IA."""
     aj = d.get("ajustes", {})
     return {"horas": aj.get("hora_on") is True, "beneficios": True, "oportunidades": investment_offers.oport_on(d), "promocoes": promotions.promos_on(d),
-            "email": aj.get("email") is True, "openfinance": aj.get("openfinance") is True, "dicas": aj.get("dicas") is not False, "integracao": is_integration_enabled(d),
-            "ia": usage.is_ai_enabled(d), "compras": aj.get("compras") is True, "financiamentos": financing.is_enabled(d), "reembolsos": refund.is_enabled(d), "fundos": fund_quotas.is_on(),
-            "dividir": aj.get("dividir") is True, "contas_do_ano": yearly_bills.is_saving(d)}
+            "email": aj.get("email") is True, "openfinance": aj.get("openfinance") is True, "dicas": savings_tips.yearly_tips_on(d), "integracao": is_integration_enabled(d),
+            "ia": usage.is_ai_enabled(d), "compras": aj.get("compras") is True, "financiamentos": financing.is_enabled(d), "reembolsos": refund.is_enabled(d), "dividir": who_owes.is_enabled(d), "fundos": fund_quotas.is_on(),
+            "contas_do_ano": yearly_bills.is_saving(d)}
 
 
 # As chaves de Mais › Configurações, com o nome da tela e o ajuste de cada uma

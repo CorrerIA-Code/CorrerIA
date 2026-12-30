@@ -125,8 +125,7 @@ export function correriaCard(a) {
   const when = last ? whenUsed(last, last === S.correriaUso ? 'usou' : 'perguntou') : '';
   return html`<section class="card" id="correria">${moreHeader('zap', 'CorrerIA')}
     ${keyRow('correria', lig, 'Usar com o CorrerIA', 'Veja e mude as finanças pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.')}
-    ${lig ? html`<div class="status${when ? '' : ' manual'}">${when || 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</div>` : ''}
-    ${lig && !iaOn() ? html`<div class="status manual">Fotos e PDFs pelo WhatsApp precisam da IA ligada.</div>` : ''}</section>`;
+    ${lig ? html`<div class="status${when ? '' : ' manual'}">${when || 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</div>` : ''}</section>`;
 }
 export function otherAppsCard(a) {
   const lig = a.integracao !== false, when = whenUsed(S.integracaoUltimo);

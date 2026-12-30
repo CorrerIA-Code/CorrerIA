@@ -9,7 +9,7 @@ import { finalizeThen } from "../components/viewer.js";
 import { CAT, CATS, CCAT, CCATS, applyCats } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
 import { JAN, dialogAdded } from "../core/add-window.js";
-import { D, assetsOn, consOn, derive, itemsOn, setRev } from "../core/state.js";
+import { D, assetsOn, consOn, derive, goodsNoun, itemsOn, setRev } from "../core/state.js";
 import { colorField, catColor, freeColor } from "../helpers/colors.js";
 import { $, $$, cursorNo, ic, plural } from "../helpers/format.js";
 import { asText, html, nothing, chunks, valorVivo } from "../shared/lit.js";
@@ -22,18 +22,19 @@ export function viewCats() {
   // A Nova categoria só na lista em que o + da barra não cria (o openAddMenu: a da casa; só com os consumíveis, a deles), ou numa lista vazia: a
   // Nova categoria fica só no alto (o + da barra, o Adicionar do computador e o F2), que pergunta de qual lista (openCatName); no fim, só numa lista
   // vazia. Desfaz a 1.122.8 (a Nova categoria no fim das duas listas)
+  const [one, many] = goodsNoun(), house = itemsOn() || assetsOn();
   const rows = (pairs, cons) => chunks([pairs.map(([k, v]) => {
     const n = D.catTotals.get(k)?.count || 0;
     return html`<button type="button" class="catrow" data-resultado data-act="cat-open" data-cat="${k}"><span class="cat-tile" data-accent="${catColor(k)}">${ic("tag")}</span>
-        <span class="mb"><b>${v}</b><span>${n ? plural(n, cons ? "consumível" : "item", cons ? "consumíveis" : "itens") : cons ? "Nenhum consumível" : "Nenhum item"}</span></span>${ic("chev", "sm")}</button>`;
+        <span class="mb"><b>${v}</b><span>${n ? plural(n, cons ? "consumível" : one, cons ? "consumíveis" : many) : `Nenhum ${cons ? "consumível" : one}`}</span></span>${ic("chev", "sm")}</button>`;
   }), !pairs.length ? html`<div class="new-end"><button type="button" class="btn new-button new-cat" data-act="cat-new" data-kind=${cons ? 'consumiveis' : nothing}>${ic("plus")}Nova categoria</button></div>` : ""]);
   // Ao lado da busca; com um cartão só (sem os consumíveis), aparece também (data-min="1")
   const fold = html`<button type="button" class="fold-all-button" data-cabecas="section.panel > h2 > .fold-btn" data-escopo=".mscreen.cats" data-min="1" hidden></button>`;
   return html`${searchField("cats", "Procurar categoria", fold)}
-    <section class="panel" id="p-cats">
-      <h2>${sectionIcon("tag")}Categorias de itens <span class="cnt">${CATS.length}</span></h2>
+    ${house ? html`<section class="panel" id="p-cats">
+      <h2>${sectionIcon("tag")}${itemsOn() ? "Categorias de itens" : "Categorias dos bens"} <span class="cnt">${CATS.length}</span></h2>
       <div class="catlist" data-results>${rows(CATS, false)}</div>
-    </section>
+    </section>` : ""}
     ${consOn() ? html`<section class="panel" id="p-cats-cons">
       <h2>${sectionIcon("drop")}Categorias dos consumíveis <span class="cnt">${CCATS.length}</span></h2>
       <div class="catlist">${rows(CCATS, true)}</div>
@@ -47,7 +48,7 @@ export function openCatName(id = null, kind = "") {
   const color0 = id ? catColor(id) : freeColor(cons);
   // A nova, com os itens (ou os bens) e os consumíveis em uso, escolhe a lista (o Tipo); de início, a do kind
   const chooses = !id && consOn() && (itemsOn() || assetsOn());
-  const kindBtns = () => chunks([["", "tag", "Itens"], ["consumiveis", "drop", "Consumíveis"]].map(([k, i, t]) =>
+  const kindBtns = () => chunks([["", "tag", itemsOn() ? "Itens" : "Bens"], ["consumiveis", "drop", "Consumíveis"]].map(([k, i, t]) =>
     html`<button type="button" data-cn-tipo="${k}" aria-pressed="${(k === "consumiveis") === cons}">${ic(i, "sm")}<span>${t}</span></button>`));
   const entry = openDialog({
     cls: "modal narrow", label: id ? "Editar categoria" : "Nova categoria",
@@ -108,7 +109,7 @@ export function openCatName(id = null, kind = "") {
 async function deleteCat(id) {
   const name = CAT[id] || CCAT[id], n = D.catTotals.get(id)?.count || 0;
   if (!name) return;
-  const ok = await confirmBox({ title: `Apagar ${name}?`, body: n ? `${plural(n, "item vai", "itens vão")} para ${asText((CCAT[id] ? CCAT["c-outros"] : CAT.outros) || "Outros")}.` : "", ok: "Apagar categoria", danger: true });
+  const ok = await confirmBox({ title: `Apagar ${name}?`, body: n ? `${plural(n, `${CCAT[id] ? "consumível" : goodsNoun()[0]} vai`, `${CCAT[id] ? "consumíveis" : goodsNoun()[1]} vão`)} para ${asText((CCAT[id] ? CCAT["c-outros"] : CAT.outros) || "Outros")}.` : "", ok: "Apagar categoria", danger: true });
   if (!ok) return;
   try {
     await API.del(`api/cats/${encodeURIComponent(id)}`);

@@ -40,13 +40,13 @@ O que você desliga num módulo some do CorrerIA também: a IA não usa, a ronda
 
 O CorrerIA abre na **Conversa**. O **Mais** tem os **Gráficos**, as **Rondas**, os **Quadros**, o **Relatório**, o **O ano da casa**, as **Encomendas**, as **Páginas vigiadas**, os **Assuntos acompanhados**, a **Alexa**, a **Rádio**, o **Programar**, o **Do celular**, as **Configurações** e o **Sobre**, conforme o que está ligado. As Configurações têm as abas **Integrações**, **WhatsApp**, **MCP**, **Dados**, **Aparência** e **Opções**.
 
-De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados: cada um liga em **Configurações › Opções**. A chave **Usar IA**, em **Configurações › Integrações › IA**, vem ligada. Desligada, a Conversa mostra só o que já houve, o WhatsApp e o Telegram respondem que a IA está desligada, o Resumo e as Rondas param, e somem a Memória da IA, o Falar e o Uso da IA. O conector MCP e a Tela cheia continuam.
+De início, a **Tela cheia**, o **YouTube** dela e as **Rondas** vêm desligados: cada um liga em **Configurações › Opções**. A chave **Usar IA**, em **Configurações › Integrações › IA**, vem ligada. Desligada, a Conversa some e o CorrerIA abre nos **Gráficos**. O Resumo e as Rondas param. Somem também a Memória da IA, o Falar, o Uso da IA, o Telegram, o Tavily e a aba **WhatsApp**. Quem escreve no WhatsApp ou no Telegram recebe a resposta de que a IA está desligada. As chaves, os números e as conversas ficam guardados: ligue de novo, e tudo volta como estava. O conector MCP e a Tela cheia continuam, a Tela cheia só com o painel.
 
 ### Adicionar
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/adicionar.webp" width="260" alt="O Adicionar"></p>
 
-O **Adicionar**, no alto, abre a lista dos módulos. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**. A janela que abre é a do módulo. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
+O **Adicionar**, no alto, abre a lista dos módulos. Passe o mouse num deles, ou toque nele no celular, e aparece o que dá para criar: um item, um compromisso, uma despesa, uma tarefa… O do próprio CorrerIA cria um **Quadro** ou uma **Ronda**, cada um só com a opção dele ligada. A janela que abre é a do módulo. Salvou, ela fecha e aparece «Salvo no InventarIA»; no **Adicionar e abrir outro**, fica aberta para o próximo.
 
 - O X, o **Voltar**, o **Esc** e o toque fora fecham; se você escreveu algo, o CorrerIA pergunta antes. Fechada sem salvar, a janela volta para a lista.
 - Um módulo apagado diz o porquê: **Integração desligada**, **Atualize o módulo** ou **Abra pelo Home Assistant**.
@@ -348,7 +348,7 @@ O **É golpe?** da Conversa, do WhatsApp e do Telegram confere cada link da mens
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/tavily.webp" width="260" alt="O cartão Tavily"></p>
 
-A Conversa pesquisa na internet pelo [Tavily](https://www.tavily.com/), em vez da busca paga do Claude, do Gemini ou do ChatGPT. O plano grátis dá créditos todo mês, sem cartão, e cada pesquisa gasta um pouco:
+A Conversa pesquisa na internet pelo [Tavily](https://www.tavily.com/), em vez da busca paga do Claude, do Gemini ou do ChatGPT. O cartão aparece com o **Usar IA** ligado. O plano grátis dá créditos todo mês, sem cartão, e cada pesquisa gasta um pouco:
 
 1. Crie uma conta grátis em [app.tavily.com](https://app.tavily.com/) e copie a chave, que começa com `tvly-`.
 2. Em **Mais › Configurações › Integrações › Tavily**, cole e toque em **Salvar e testar**. O teste não gasta crédito.
@@ -426,7 +426,7 @@ Os preços do Claude, do Gemini e do ChatGPT são os das páginas oficiais, lida
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/whatsapp.png" width="260" alt="O WhatsApp"></p>
 
-As pessoas conversam com os módulos num contato do WhatsApp, pela **API oficial da Meta**: sem risco de o número ser bloqueado. Só os números cadastrados recebem resposta. Você precisa de:
+As pessoas conversam com os módulos num contato do WhatsApp, pela **API oficial da Meta**: sem risco de o número ser bloqueado. Só os números cadastrados recebem resposta. Quem responde é a IA: a aba **WhatsApp** só aparece com a chave **Usar IA** ligada, em **Mais › Configurações › Integrações › IA**. Você precisa de:
 
 - uma conta na Meta para desenvolvedores. A Meta dá um **número de teste**, que conversa com até 5 números. Depois, use um número só do CorrerIA, com um chip que não esteja no WhatsApp comum;
 - o CorrerIA na internet com **https**: pelo **Duck DNS** e o roteador ou pelo **túnel da Cloudflare** (veja **Conector MCP**). O Home Assistant Cloud não serve, porque ele não chega nos módulos. Sem o Home Assistant, vale o endereço em que você abre o CorrerIA.
@@ -475,6 +475,8 @@ Mande «oi» do seu WhatsApp para o número do CorrerIA.
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/telegram.webp" width="260" alt="O cartão Telegram"></p>
 
 As pessoas conversam com os módulos por um **bot** do Telegram, criado por vocês e só da casa. O bot responde como o WhatsApp, e a conversa com ele [não tem custo](https://core.telegram.org/bots/faq#broadcasting-to-users). O CorrerIA é que pergunta ao Telegram se há mensagem: não precisa de endereço na internet, de https nem de porta no roteador, com e sem o Home Assistant.
+
+Quem responde é a IA: o cartão só aparece com a chave **Usar IA** ligada, em **Mais › Configurações › Integrações › IA**.
 
 ### Criar o bot
 
@@ -692,6 +694,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 - **Sim** cria no CronologIA; **Não** dispensa. O botão vale uma vez, por até 7 dias e nunca depois da hora. A pergunta fica também na conversa **Compromissos por e-mail**.
 - O dia, a hora e o local só valem se estão escritos no e-mail. Sem o dia, nada é perguntado; sem a hora, fica no dia todo. Se há outro dia, como o da volta, a pergunta avisa.
+- O local vai junto com o **Local e observações** ligado no CronologIA, em **Mais › Configurações › Opções › Adicionar**.
 - Precisa da IA e do CronologIA ligados. O **Conferir a cada** e o **Quem recebe** são os do quadro.
 
 ### Encomendas por e-mail
@@ -704,7 +707,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 - **Avisar o que chega hoje**: às 08:00 de início, ou **Não avisar**.
 - **Mais › Encomendas** mostra **Chega hoje**, **Atrasadas**, **A caminho** e **Chegaram**. A lista é de todos: para um presente, toque no X. **Chegou** oferece guardar no InventarIA. Quando a loja diz que entregou, vai sozinha depois de 3 dias.
 - **Com e sem a IA**: o CorrerIA reconhece as frases que as lojas usam, como «saiu para entrega». Elas vêm da tabela **Frases dos e-mails de encomenda** e mudam sem atualizar o módulo. Com a IA ligada, ela diz também o que é o produto e lê os e-mails em que nenhuma frase conhecida aparece, até 10 por dia. Sem a IA, a encomenda aparece sem o nome.
-- Se os últimos 5 e-mails de uma loja não falaram de encomenda e a IA está desligada, o quadro avisa. Ligue a IA ou acompanhe pelo código de rastreio.
+- Se os últimos 5 e-mails de uma loja não falaram de encomenda e a IA está desligada, o cartão avisa. Acompanhe pelo código de rastreio.
 - Pelas IAs: «o que chega hoje?». Cada encomenda fica 30 dias depois de chegar.
 - Para ver por onde a encomenda anda, com ou sem os e-mails, use o [Rastreio de encomendas](#rastreio-de-encomendas).
 
@@ -727,7 +730,7 @@ Precisa de uma conta pessoal do Google; as de empresa ou escola não usam essa A
 **O que vai**, cada um com a sua chave:
 
 - **Resumo do mês**: no dia 1, às 6 h, uma fonte com o mês que passou. Quantas fontes cabem depende do seu plano no Google.
-- **Guardar pela Conversa**: «guarda isso no notebook».
+- **Guardar pela Conversa**: «guarda isso no notebook». Com o **Usar IA** desligado, a chave chama **Guardar por uma IA conectada**, e só aparece com o conector MCP ligado.
 - **O que os módulos mandam**: um bloco do MemorIA ou um anexo, em até um minuto.
 
 O mesmo texto com o mesmo título nunca vai duas vezes. Com o notebook cheio, o cartão diz para apagar fontes ou **Criar notebook novo**, e o que falta espera. Nunca vão o IMEI, o número de série nem um telefone. O login fica fora do backup.
@@ -1146,6 +1149,7 @@ Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa
 
 - A Conversa abre pelo botão ou com **Ctrl+Espaço** e recolhe sozinha depois de 3 minutos sem uso (1, 3, 5, 10 ou **Outro**, até 120). O **Fixar** deixa aberta.
 - **Anotações** abre a folha do MemorIA no mesmo lugar. **Pedir algo…** (com a IA ligada) manda um pedido curto sem abrir a Conversa. A resposta aparece ali, com o **Sim** e o **Não** quando é uma mudança, e some sozinha em 40 segundos.
+- Com o **Usar IA** desligado, a Tela cheia fica só com o painel, sem o **Conversar**.
 - **Sair da tela cheia** ou o **Esc** saem. Com o CronologIA parado, a tela avisa e volta sozinha.
 
 **Visita em casa**: ligue em **Mais › Configurações › Opções › Tela cheia**. O botão **Visita** tira os quadros de dinheiro, saúde e contas, os remédios, as contas, as vacinas e os documentos da agenda, e recolhe a Conversa, em todas as telas, até a meia-noite ou outro toque. As vacinas e os documentos saem também do **Hoje nos módulos**. «Chegou visita» e «a visita foi embora» fazem o mesmo. A agenda, as rotinas, as tarefas e o relógio ficam. Para mudar o que sai, use **Esconder com visita**, em cada quadro. A Visita só esconde: quem abrir a Conversa ou outro módulo vê tudo.
@@ -1160,7 +1164,7 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 - **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (20% ou menos), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
 - **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas, Próximo voo, Próximo jogo do time e o Placar (CronologIA); Anotações, Lembretes de hoje, Cardápio da semana e Diário e blocos parados (MemorIA); Contas, Contas de hoje e amanhã, Saldo e mês, Horas do mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, Amados e odiados, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler, Novidades dos jogos e Jogos grátis e em promoção (OdisseIA).
-- **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Limites das integrações, Rondas para fazer, Encomendas, Assuntos acompanhados, Fotos e Foto da NASA do dia.
+- **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Limites das integrações, Rondas para fazer (com as Rondas ligadas), Encomendas, Assuntos acompanhados, Fotos e Foto da NASA do dia.
 
 **Como mostrar**: **Próprio** (o desenho feito para ele), **Linhas** (em 1, 2 ou 3 colunas) ou **Cartões**. O Placar é **Confortável** ou **Compacto**. Um quadro sem nada para mostrar não aparece, nem o de uma função desligada no módulo.
 
@@ -1197,7 +1201,7 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/fotos.webp" width="620" alt="O quadro Fotos na Tela cheia"></p>
 
-O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta da casa. No Novo quadro, escolha **Fotos**. Em **De onde vêm as fotos**, escolha **Google Fotos** ou **Pasta da casa**. **Trocar a cada** diz de quanto em quanto tempo.
+O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta da casa. Ele só aparece na Tela cheia: antes, ligue **Usar a Tela cheia** e **Quadro no painel** em **Mais › Configurações › Opções › Tela cheia**. No Novo quadro, escolha **Fotos**. Em **De onde vêm as fotos**, escolha **Google Fotos** ou **Pasta da casa**. **Trocar a cada** diz de quanto em quanto tempo.
 
 **Google Fotos**:
 
@@ -1227,7 +1231,7 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta d
 
 O quadro **Foto da NASA do dia** mostra a foto de astronomia que a [NASA escolhe a cada dia](https://science.nasa.gov/apod/), com o título e o nome de quem fez. É grátis e sem chave.
 
-1. No **Novo quadro**, escolha **Foto da NASA do dia** e o lugar.
+1. Com **Usar a Tela cheia** e **Quadro no painel** ligados, abra o **Novo quadro** e escolha **Foto da NASA do dia** e o lugar.
 2. Abra a **Tela cheia**. Ela precisa do CronologIA atualizado.
 
 - O título vem em inglês. Com uma IA ligada, o CorrerIA traduz o título e a explicação, uma vez por foto.
@@ -1316,7 +1320,7 @@ O CorrerIA cria só os do que está ligado:
 - `sensor.correria_saude_da_casa` (com algum módulo ligado): a nota de 0 a 100, com `frase`, `piores`, `por_app` e `sem_resposta`.
 - `sensor.correria_rondas_atrasadas` (com as Rondas): quantas passaram do prazo, com `itens`.
 - `sensor.correria_resumo_do_dia` (com o resumo do dia e a IA): quando saiu o último, com o `texto`.
-- `binary_sensor.correria_whatsapp` (com o WhatsApp): ligado com a conta conferida na Meta, a cada 30 minutos, com `nome`, `respondendo`, `erro`, `conferido_em` e `ultima_mensagem`.
+- `binary_sensor.correria_whatsapp` (com o WhatsApp e a IA): ligado com a conta conferida na Meta, a cada 30 minutos, com `nome`, `respondendo`, `erro`, `conferido_em` e `ultima_mensagem`.
 
 Exemplos de automação:
 

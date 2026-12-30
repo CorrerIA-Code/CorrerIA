@@ -58,8 +58,8 @@ export function applyApp(p) {
     home.changed();
     fetchHolidays();
   }
-  // O recursos do correria.json acompanha as chaves (o placar, os feriados, o ResolvIA e o Usar IA)
-  if (p && ("score" in p || "feriados" in p || "resolvia_on" in p || "ai_off" in p)) correriaSync();
+  // O recursos do correria.json acompanha as chaves (o placar, os feriados, o ResolvIA, o Local e observações e o Usar IA)
+  if (p && ["score", "feriados", "resolvia_on", "event_details", "sair_on", "ai_off"].some((k) => k in p)) correriaSync();
   // O sensor de IA só com o Usar IA ligado
   if (p && ("sensors_on" in p || "ai_off" in p)) (usage.enabled() ? usage.publish() : usage.remove()).catch(() => {});
   // Sensores no Home Assistant: on creates them now, off removes them

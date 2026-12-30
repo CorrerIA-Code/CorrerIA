@@ -15,8 +15,8 @@ BUTTON = """() => { const b = document.querySelector('#tabelas .btn'), r = b.get
 
 
 class TestTables(Base):
-    def card(self):
-        self.open_(width=390, height=844)
+    def card(self, waits="#ch-txt"):
+        self.open_(waits, width=390, height=844)
         self.tab("dados")
         self.pg.wait_for_selector("#tabelas .export-line")
 
@@ -32,11 +32,23 @@ class TestTables(Base):
         self.assertEqual([t[0] for t in shown], ["Preços do Claude", "Preços do Gemini", "Preços do ChatGPT", "Cidades dos aeroportos", "Limites do ar e da terra", "Sites oficiais, para o É golpe?", "Preço do WhatsApp",
                                                    "Entrada na Amazon, para a Alexa", "Álbum do Google Fotos", "Consulta da nota em cada estado", "Formas de pagamento da nota", "Para onde vai o áudio do Falar", "Limites do OpenRouter", "Frases dos e-mails de encomenda", "Limites do Google", "Fim dos modelos de IA"])
 
+    def test_without_the_ai(self):
+        """Sem o Usar IA, saem o Fim dos modelos de IA e o Preço do WhatsApp; os preços das chaves, que os outros módulos usam, ficam. Religado, tudo volta."""
+        names = lambda **k: [row["nome"] for row in tables.for_screen(**k)]  # noqa: E731
+        self.assertEqual(set(names()) - set(names(ai=False)), {"Fim dos modelos de IA", "Preço do WhatsApp"})
+        self.addCleanup(config.save_config, {"ia_on": True})
+        for on in (False, True):
+            config.save_config({"ia_on": on})
+            self.card("#ch-txt" if on else "#app .header")
+            self.assertEqual([row[0] for row in self.pg.evaluate(ROWS)], names(ai=on))
+        with mock.patch.object(tables.OTHERS, "refresh", return_value={"changed": ["whatsapp-price", "airports"], "failed": []}), mock.patch.object(tables.TABLES, "refresh", return_value={"changed": [], "failed": []}):
+            self.assertEqual((tables.refresh_now(False)["changed"], tables.refresh_now()["changed"]), (["Cidades dos aeroportos"], ["Preço do WhatsApp", "Cidades dos aeroportos"]))
+
     def test_update_now(self):
         self.card()
         for answer, said in (({"changed": [], "failed": 0}, "As tabelas já estão em dia"), ({"changed": [], "failed": 1}, "Não consegui buscar agora. Continua valendo a tabela que está aqui."),
                              ({"changed": ["Preços das IAs"], "failed": 0}, "Tabela nova: Preços das IAs")):
-            with self.subTest(said), mock.patch.object(tables, "refresh_now", lambda answer=answer: {**answer, "tables": [dict(t, conferida="2027-01-02") for t in tables.for_screen()]}):
+            with self.subTest(said), mock.patch.object(tables, "refresh_now", lambda ai, answer=answer: {**answer, "tables": [dict(t, conferida="2027-01-02") for t in tables.for_screen()]}):
                 self.pg.click('[data-a="tables-refresh"]')
                 self.saw(said)
                 self.pg.wait_for_function("() => document.querySelector('[data-a=tables-refresh]').textContent.trim() === 'Atualizar agora' && !document.querySelector('[data-a=tables-refresh]').disabled")

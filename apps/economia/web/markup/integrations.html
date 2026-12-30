@@ -12,7 +12,7 @@
       <p class="hint" id="correria-usage" hidden></p>
     </section>
     <section class="panel settings" aria-labelledby="h-ia">
-      <div class="set-head"><h2 id="h-ia"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sparkles}}</svg></span>IA</h2><p class="sec-meta">Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.</p></div>
+      <div class="set-head"><h2 id="h-ia"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sparkles}}</svg></span>IA</h2><p class="sec-meta" id="ai-source"></p></div>
       <div class="set-row">
         <div><h3 class="set-t"><label for="use-ai">Usar IA</label></h3><p class="sec-meta" id="use-iatxt"></p></div>
         <input type="checkbox" class="switch" role="switch" id="use-ai">
@@ -33,7 +33,7 @@
         <select class="field" id="ai-search" aria-label="IA para pesquisar na internet"></select>
       </div>
       <!-- O Achar as ofertas certas (os vetores do Gemini pelo CorrerIA; o Claude não tem) virou o Para achar parecidos, com o Usar IA. Para reconhecer o mesmo produto nas lojas e ofertas, o nome do CorrerIA -->
-      <div class="set-row">
+      <div class="set-row" id="ai-direction-row" hidden>
         <div><h3 class="set-t field-title"><label for="ai-direction">Para reconhecer o mesmo produto nas lojas e ofertas</label></h3><p class="ai-st" id="sentSt">Acerta qual oferta é de cada item: «ovo» não traz «Ovomaltine».</p></div>
         <select class="field" id="ai-direction" aria-label="IA para reconhecer o mesmo produto nas lojas e ofertas"><option value="correria">Gemini pelo CorrerIA</option><option value="desligado">Nenhuma</option></select>
       </div>

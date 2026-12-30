@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.154.15
+
+- **Controle por pessoa desligado**: pela Conversa, a IA não pergunta, não muda e não diz mais de quem é cada bloco. O dono fica guardado e volta quando você liga de novo.
+- **Cartão IA**: só cita o Claude, o Gemini e o ChatGPT do CorrerIA com o **Usar com o CorrerIA** ligado.
+
 ## 1.154.14
 
 - **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.

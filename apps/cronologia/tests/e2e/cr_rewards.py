@@ -81,7 +81,7 @@ async def main():
         # Mais is a menu; Calendários is its first row, Configurações the last
         await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(300)
         mt = [t.strip() for t in await a.locator(".menu-row b").all_inner_texts()]
-        check(mt == ["Calendários", "Pontuação", "Família", "Gráficos", "Relatório", "Configurações", "Sobre"], f"off: Mais rows without Rotinas, with Recompensas to turn it on ({mt})")
+        check(mt == ["Calendários", "Família", "Gráficos", "Relatório", "Configurações", "Sobre"], f"off: Mais rows without Rotinas nor Pontuação (Usar recompensas is in Configurações › Opções) ({mt})")
         await open_more(a, "Calendários")
         check(await a.locator(".cal-row").count() >= 5, "Calendários: the calendars")
         await open_more(a, "Dados"); await A.wait_for_timeout(300)
@@ -239,8 +239,10 @@ async def main():
         await wait_for(lambda: stored(data)["app"]["score"]["enabled"] is False, "off: saved")
         await A.wait_for_timeout(400)
         check(await a.locator("#placar .field").count() == 0 and await use.count() == 1, "off: only the switch")
-        await open_more(a, "Pontuação"); await A.wait_for_timeout(400)
-        check(await a.locator("#demeritos-ajustes").count() == 0 and await a.locator("#recompensas-off").count() == 1, "off: Mais › Recompensas says where to turn it on, no deméritos")
+        await a.locator(".uplink").click(); await A.wait_for_timeout(400)
+        check(await a.locator(".menu-row[data-k=recompensas]").count() == 0 and "pontos" not in await a.locator(".menu-row[data-k=graficos]").inner_text(), "off: no Pontuação in Mais, no points in the line of the Gráficos")
+        await a.evaluate("(el) => el._go('/mais/recompensas')"); await A.wait_for_timeout(400)
+        check(await a.locator("#demeritos-ajustes").count() == 0 and await a.locator("#recompensas-off").count() == 1, "off: an address kept from before says where to turn it on, no deméritos")
         await open_more(a, "Integrações"); await A.wait_for_timeout(400)
         sens = await a.locator("#sensores").inner_text()
         check("cronologia_demerito" not in sens and "sensor.cronologia_placar" not in sens and "se vale pontos" not in sens, "off: no demérito, placar sensor nor points in the events")

@@ -10,7 +10,6 @@ from playwright.async_api import async_playwright
 
 from base_e2e import CEP, SHOTS, App, open_more, check, waits, page, summary
 
-HERE = "Ligue o Usar com o CorrerIA, aqui em Integrações."
 LA = "No CorrerIA, ligue Dividir com os outros módulos em Configurações › Integrações › Chaves para os módulos."
 SENTENCE = "Acerta qual oferta é de cada item: «ovo» não traz «Ovomaltine»."
 REQUESTS = []
@@ -54,13 +53,12 @@ async def main():
             ops = await pg.evaluate("[...document.querySelectorAll('#ai-direction option')].map(o => [o.value, o.textContent])")
             check(name == "Para reconhecer o mesmo produto nas lojas e ofertas" and ops == [["correria", "Gemini pelo CorrerIA"], ["desligado", "Nenhuma"]], f"a caixa no cartão da IA ({name} · {ops})")
             check(await pg.locator("#ai-detail #ai-direction").count() == 1, "dentro do cartão da IA, com as outras escolhas")
-            c = await box(pg)
-            check(c == ["desligado", True, HERE, True], f"sem o CorrerIA: Nenhuma, sem toque, e o que fazer ({c})")
+            check(not await pg.is_visible("#ai-direction"), "sem o Usar com o CorrerIA, a escolha não aparece")
             # ligar o CorrerIA aqui: sem a central, o caminho no CorrerIA (sem recarregar)
             await pg.click("#correria")
             await waits(pg, f"() => document.getElementById('sentSt').textContent === {json.dumps(LA)}")
             c = await box(pg)
-            check(c == ["desligado", True, LA, True], f"o CorrerIA sem a central: o caminho de lá ({c})")
+            check(c == ["desligado", True, LA, True] and await pg.is_visible("#ai-direction"), f"o CorrerIA sem a central: o caminho de lá ({c})")
             central(app, with_=False)
             await opens(pg, app.url)
             check((await box(pg))[2] == LA, "a central sem os vetores: o mesmo caminho")

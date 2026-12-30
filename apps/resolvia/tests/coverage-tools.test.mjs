@@ -14,7 +14,7 @@ import { tmpDir, fakeLog, local } from "./_helpers.mjs";
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const EVERY = 127;
 const NOW = local(2026, 11, 8, 10, 0); // um domingo
-const EVERYTHING = { due: true, repeat: true, points: true, rooms: true, equips: true, ext: true };
+const EVERYTHING = { due: true, notes: true, repeat: true, points: true, rooms: true, equips: true, ext: true };
 const NOTHING = { due: false, repeat: false, points: false, rooms: false, equips: false, ext: false };
 const t_ = (summary, extra = {}) => ({ summary, status: "needs_action", ...extra });
 

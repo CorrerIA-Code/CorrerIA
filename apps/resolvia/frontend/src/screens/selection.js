@@ -289,6 +289,7 @@ export const SelectionMixin = (Base) => class extends Base {
               lit: { html, nothing },
               icon,
               items: eqItems,
+              roomField: this._roomsOn(),
               room: eqIds.length ? this._roomsOfEquips(eqIds)[0] || null : this._roomsOn() && f.setRooms && rooms.length === 1 ? rooms[0] : null,
               roomName: eqIds.length ? this._roomName(this._roomsOfEquips(eqIds)[0]) || "" : this._roomsOn() && f.setRooms && rooms.length === 1 ? this._roomName(rooms[0]) || "" : "",
               value: eqIds,

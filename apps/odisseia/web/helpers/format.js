@@ -79,6 +79,8 @@ const untilEp = (s, e) => s[0] < e.temp || (s[0] === e.temp && s[1] <= e.ep);
 const alreadyLeft = (t, s) => (!!t.proximo && (t.proximo.data || '9') <= todayISO() && untilEp(s, t.proximo)) || !t.ultimo || untilEp(s, t.ultimo);
 // os tipos que a casa controla (Opções › O que controlar)
 export const enabled = () => Object.keys(NAMES).filter(k => S.e.ajustes.tipos[k]);
+/** Só os tipos ligados, numa frase, na ordem dada: kindsOn({ filme: 'os filmes', serie: 'as séries' }). */
+export const kindsOn = words => togetherList(Object.keys(words).filter(k => S.e.ajustes.tipos[k]).map(k => words[k]));
 // a fonte do tipo tem a conta posta (o TMDB nos filmes e nas séries, o IGDB nos jogos)? sem tipo: alguma dos ligados
 export function hasSource(kind) {
   const tv = S.e.tmdb.chave, jg = S.e.igdb.chave, l = enabled();
@@ -87,11 +89,13 @@ export function hasSource(kind) {
   if (kind) return tv;
   return (tv && l.some(isTV)) || (jg && l.includes('jogo')) || l.includes('livro');
 }
+// «do filme, da série ou do jogo», com os tipos ligados
+const OF_KIND = { filme: 'do filme', serie: 'da série', jogo: 'do jogo', livro: 'do livro' };
+export const ofKinds = (kinds = enabled()) => togetherList(kinds.map(k => OF_KIND[k]), 'ou');
 // «Nome do filme, da série ou do jogo», com os tipos ligados (ou o escolhido)
 function whatItIs(kind) {
-  const n = { filme: 'do filme', serie: 'da série', jogo: 'do jogo', livro: 'do livro' }, l = (kind ? [kind] : enabled()).map(k => n[k]);
-  if (l.length === 1 && l[0] === n.livro) return 'Nome do livro, autor ou ISBN';
-  return 'Nome ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' ou ' + l[l.length - 1] : l[0]);
+  const l = kind ? [kind] : enabled();
+  return l.length === 1 && l[0] === 'livro' ? 'Nome do livro, autor ou ISBN' : 'Nome ' + ofKinds(l);
 }
 // Dentro do campo, só «Procurar»; o que ele acha vai no nome para o leitor de tela («Procurar pelo nome do filme…»)
 export const searchFor = kind => 'Procurar pelo ' + whatItIs(kind).charAt(0).toLowerCase() + whatItIs(kind).slice(1);

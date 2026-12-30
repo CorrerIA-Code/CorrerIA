@@ -147,7 +147,7 @@ class Handler(Request):
             if c == "/api/ratings":  # As notas do IMDb, do Rotten Tomatoes e do Metacritic, com a ficha aberta
                 return self.submit(200, ratings.for_screen((q.get("id") or [""])[0]))
             if c == "/api/dados":
-                return self.submit(200, {"backups": backup.backups(), "versoes": store.versions(), "sem_espaco": backup.without_space(), "pages": tables.pages(), "tables": tables.LIMITS.for_screen()})
+                return self.submit(200, {"backups": backup.backups(), "versoes": store.versions(), "sem_espaco": backup.without_space(), "pages": tables.pages(), "tables": tables.for_screen(store.read()["ajustes"]["tipos"])})
             if c == "/api/assistidos":
                 if "grupo" not in q:
                     return self.submit(200, watched.watched_screen())
@@ -354,7 +354,7 @@ class Handler(Request):
                     return self.submit(200, (streaming.entered_test if body.get("qual") == "ser" else releases.leave_test)(self.user_id()))
                 raise ValueError("acao: testar.")
             if c == "/api/tables/refresh":  # Configurações › Dados › Tabelas › Atualizar agora
-                return self.submit(200, tables.LIMITS.refresh_now())
+                return self.submit(200, tables.refresh_now(store.read()["ajustes"]["tipos"]))
             if c == "/api/dados/backup":
                 return self.submit(200, {"nome": backup.make_backup(), "backups": backup.backups()})
             if c == "/api/dados/restaurar":

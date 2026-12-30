@@ -85,7 +85,7 @@ def r_report_pdf(h, query):
             it["value"] = round(enabled.item_today(it, rates), 2)
     d = report.data(rooms, items, cats, zone_list=enabled.zones_enabled(), photos=photo_list, today=today, colors=colors, entries=entries,
                         consumables=cons_items if cons_items else None, cons_room=cons_room, cons_cats=cons_cats, show_cons=show_cons,
-                        new_ones=new_ones, card_list=charts.charts_to_show(store.STORE.settings, charts.REL_CARDS, "relatorio"))
+                        new_ones=new_ones, card_list=charts.charts_to_show(store.STORE.settings, charts.REL_CARDS, "relatorio"), has_items=enabled.items_enabled())
 
     def read(name):
         p = photos.photo_path(name)

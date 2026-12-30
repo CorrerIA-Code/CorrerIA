@@ -296,7 +296,7 @@ describe("a janela Dividir", () => {
     assert.match(text(dialog(t)), /Escolha pelo menos duas pessoas/);
     const so = screen({ pessoas: [{ name: "Ana", home: true }] });
     await so._openSplit();
-    assert.match(text(dialog(so)), /só têm uma pessoa/);
+    assert.match(text(dialog(so)), /O Home Assistant só tem uma pessoa\./, "sem os pontos ligados, nada do placar");
   });
 
   it("o toque na tarefa passa para outra pessoa", async () => {
@@ -359,6 +359,7 @@ describe("a janela Dividir", () => {
 
   it("com a IA, o palpite chega e a conta se refaz, se ninguém mexeu", async () => {
     const t = screen({ app: { dividir_on: true, tempo_on: true } });
+    t._aiOn = () => true;
     await t._openSplit();
     t._guessTimes = async (rows) => {
       assert.equal(rows.length, 4);

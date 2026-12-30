@@ -63,6 +63,15 @@ test("o que a casa tem: sem o Home Assistant, ou só com os aparelhos de lá, a 
   assert.match(siteApps.casa().camera, /navegador/);
 });
 
+test("de onde vem a IA: sem o Usar com o CorrerIA, as de lá não são citadas; sem o Home Assistant, diz o que ligar", () => {
+  const source = () => [true, false].map((correria) => siteApps.casa().aiSource(correria));
+  page(false);
+  assert.deepEqual(source(), ["Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.", "Usa a IA do Home Assistant."]);
+  page();
+  p.win.parent.correriaSite.base = "site";
+  assert.deepEqual(source(), ["Usa o Claude, o Gemini, o ChatGPT e o OpenRouter pelo CorrerIA.", "A IA vem do CorrerIA. Ligue o Usar com o CorrerIA, aqui em Integrações."]);
+});
+
 test("no site, a barra lateral mostra os apps da pessoa; um toque abre, o Ctrl fica com o navegador", () => {
   const { el, foi: wasDone, r } = page();
   assert.equal(el.hidden, false);

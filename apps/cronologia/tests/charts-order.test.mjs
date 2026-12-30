@@ -29,6 +29,7 @@ const host = (app = {}, extra = {}) => ({
   _desk: false,
   _grafData: ST,
   _cals: () => [],
+  _scoreOn: () => true,
   _app(k, d) {
     return this.app[k] === undefined ? d : this.app[k];
   },

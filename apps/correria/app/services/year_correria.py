@@ -156,7 +156,7 @@ def rows(c):
     return out
 
 
-def generate_pdf(data, color="#FF5A4F", now=None):
+def generate_pdf(data, color="#FF5A4F", now=None, with_ai=True):
     """A página em A4, em duas colunas: um cartão por app, como a tela."""
     now = now or datetime.now()
     rgb_color = report.pdf_color(color)
@@ -166,7 +166,7 @@ def generate_pdf(data, color="#FF5A4F", now=None):
     M = 42.0
     W, end, gap = doc.page_width - 2 * M, doc.page_height - 64, 14
     cw = (W - gap) / 2
-    y = report.top_edge(doc, M, M, W, rgb_color, f"{TITLE} · {data['ano']}", [now.strftime("%d/%m/%Y às %H:%M")])
+    y = report.top_edge(doc, M, M, W, rgb_color, f"{TITLE} · {data['ano']}", [now.strftime("%d/%m/%Y às %H:%M")], with_ai)
     cols = [y, y]
     for c in data["apps"]:
         ls = [ln for k, t in rows(c) for ln in pdf.break_text(t, cw - 28, 9.5)]

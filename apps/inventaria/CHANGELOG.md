@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.264.11
+
+- **Opções**: o que é de uma opção desligada agora some das telas e das respostas. Nada é apagado: ligou de novo, volta como estava.
+- **Itens da casa desligados**: as perguntas prontas da Conversa não falam mais de cômodos nem de itens. No lugar, aparecem as dos bens e dos consumíveis. A linha do Relatório, no Mais, também não fala de cômodos. As **Categorias** e as **Vendas** falam de bens. O **Relatório** e o PDF não mostram mais «0 itens em 0 cômodos». Sem os bens também, as **Vendas** saem do Mais.
+- **IA desligada**: o **Odiar marca ou produto** não fala mais de IA, e o CorrerIA não mostra mais o parecer da IA sobre um consumível.
+- **Novidades desligadas**: a Conversa não usa mais as novidades conferidas antes.
+- **Cartão IA**: só cita o Claude, o Gemini e o ChatGPT do CorrerIA com o **Usar com o CorrerIA** ligado.
+- **Manual e recall**: sem o **Usar com o CorrerIA**, o cartão não aparece mais nas Integrações. Antes, só servia para mandar ligá-lo.
+
 ## 1.264.10
 
 - **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.

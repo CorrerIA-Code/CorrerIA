@@ -3,7 +3,7 @@ import { html, nothing } from "../../../vendor/lit-all.min.js";
 import { themePicker, colorPicker } from "../../shared/look.js";
 import { fold, hasAll } from "../../shared/search.js";
 import { aboutPage } from "../../shared/about.js";
-import { MENU, CONFIG_TABS, pathOf, moreTitle } from "../../core/routes.js";
+import { menuRows, CONFIG_TABS, pathOf, moreTitle } from "../../core/routes.js";
 import { PALETTE, plural } from "../../helpers/util.js";
 import { THEME_KEY, icon, local } from "../../core/keys.js";
 
@@ -21,7 +21,7 @@ export const SettingsScreen = (Base) => class extends Base {
     return html`<section class="page more-menu">
       ${this._renderHead("Mais", null)}
       <ul class="panel menu-list" aria-label="Mais">
-        ${MENU.filter(([k]) => (k !== "rotinas" || (this._scoreOn() && !this._desk)) && !((k === "graficos" || k === "relatorio") && this._desk)).map(
+        ${menuRows(this._scoreOn()).filter(([k]) => (k !== "rotinas" || (this._scoreOn() && !this._desk)) && !((k === "graficos" || k === "relatorio") && this._desk)).map(
           ([k, path, title, ic, lead]) => html`<li>
             <button class="menu-row" data-k=${k} @click=${() => this._go(path)}>
               <span class="more-ic" aria-hidden="true">${icon(ic)}</span><span class="mb"><b>${title}</b><span>${lead}</span></span>${icon("chevron-right")}
@@ -167,7 +167,7 @@ export const SettingsScreen = (Base) => class extends Base {
         </div>
       </div>
       <div class="panel">
-        ${this._secHead("calendar-days", "Semana", "Vale para o calendário e o placar.")}
+        ${this._secHead("calendar-days", "Semana", `Vale para o calendário${this._scoreOn() ? " e o placar" : ""}.`)}
         <div class="seg week-seg" role="radiogroup" aria-label="Início da semana">
           ${[
             [0, "Domingo"],

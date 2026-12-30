@@ -15,7 +15,7 @@ const icon = (name) =>
 const capitalize = (t) => t[0].toUpperCase() + t.slice(1);
 
 const MODE = {
-  marca: ["Marcar sozinha", "list-checks", "A rotina aparece feita. Os pontos não vão para ninguém."],
+  marca: ["Marcar sozinha", "list-checks", "A rotina aparece feita."],
   lembra: ["Lembrar depois", "bell", "A rotina só aparece no dia em que isso acontece, com um aviso no celular de quem faz."],
 };
 
@@ -116,7 +116,7 @@ export const DeviceMixin = (Base) =>
           <div class="chip-row grid" role="group" aria-label="O que fazer">
             ${Object.entries(MODE).map(([k, [name, ic]]) => html`<button type="button" class="pick ${f.modo === k ? "on" : ""}" aria-pressed=${f.modo === k ? "true" : "false"} @click=${() => this._setForm({ modo: k })}>${icon(ic)}<span>${name}</span></button>`)}
           </div>
-          <span class="field-hint">${icon("info")}<span>${MODE[f.modo][2]}</span></span>
+          <span class="field-hint">${icon("info")}<span>${MODE[f.modo][2]}${f.modo === "marca" && this._scoreOn() ? " Os pontos não vão para ninguém." : ""}</span></span>
         </div>
         <div class="field" data-obrigatorio="aparelho"><span class="flabel">Quando</span>
           ${itemList === null

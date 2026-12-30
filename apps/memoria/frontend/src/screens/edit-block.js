@@ -515,8 +515,9 @@ export const EditBlock = (Base) => class extends Base {
         <span class="flabel">${icon(o.bens ? "car" : "package", "lbl-ic")}${o.bens ? (equips.length > 1 ? "Bens" : "Bem") : equips.length > 1 ? "Equipamentos" : "Equipamento"}</span>
         ${renderEquipPicker({
           lit: { html, nothing },
+          roomField: rooms.length > 0,
           icon: (n) => icon(n),
-          items,
+          items: roomsOn ? items : items.map((i) => ({ ...i, roomName: "" })),
           bens: o.bens,
           room,
           roomName: room ? (all.find((c) => c.id === room) || {}).nome || "" : "",

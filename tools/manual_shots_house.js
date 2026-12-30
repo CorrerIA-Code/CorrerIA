@@ -6,6 +6,7 @@
   const page = (html) => `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
   const key = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
+  const chosen = {}; // o que a pessoa virou na tela: a chave desligada vai como null, e a casa inventada, como o servidor, para de mandar os cômodos
   const RESOLVIA = {
     "resolvia/historico/get": () => window.__reports.resolvia.hist,
     "resolvia/dividir/pessoas": () => [{ id: "person.ana", name: "Ana", home: true }, { id: "person.beto", name: "Beto", home: true }],
@@ -18,7 +19,7 @@
       ],
     }),
     "resolvia/suggest/get": () => ({ ages: window.__ages || {}, ai: null, busy: false }),
-    "resolvia/rooms/get": () => rooms,
+    "resolvia/rooms/get": () => ({ ...rooms, on: chosen.rooms_on !== null, equips_on: chosen.equips_on !== null }),
   };
   RESOLVIA["resolvia/tarefa/tempos_ia"] = RESOLVIA["resolvia/tarefa/get"];
   const deleted = [["Trocar a pilha do relógio", -2], ["Comprar cabide", -5]].map(([summary, n], k) => ({ id: `d${k}`, lista: "todo.casa", nome: "Casa", item: { summary, status: "needs_action" }, tinha: {}, em: now + n * DAY }));
@@ -35,7 +36,7 @@
       const wrap = (h) => h && {
         ...h,
         resolvia: { ...h.resolvia, data: { ...h.resolvia.data, apagados: async () => deleted }, report: () => page(window.__reports.resolvia.html) },
-        callWS: (m) => (RESOLVIA[m.type] ? Promise.resolve(RESOLVIA[m.type](m)) : h.callWS(m)),
+        callWS: (m) => (Object.assign(chosen, m.type === "resolvia/prefs/set_app" && m.prefs), RESOLVIA[m.type] ? Promise.resolve(RESOLVIA[m.type](m)) : h.callWS(m)),
       };
       const first = el.hass;
       window.__ages = Object.fromEntries([...el._items].map(([id, l]) => [id, Object.fromEntries(l.map((i, k) => [i.uid, now - (5 + ((k * 17) % 70)) * DAY]))]));

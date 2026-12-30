@@ -435,6 +435,7 @@ export const TasksMixin = (Base) =>
               <span class="flabel">${assets ? (ids.length > 1 ? "Bens" : "Bem") : ids.length > 1 ? "Equipamentos" : "Equipamento"}</span>
               ${renderEquipPicker({
                 lit: { html, nothing },
+                roomField: rooms.length > 0,
                 icon,
                 items,
                 bens: assets,

@@ -18,8 +18,8 @@ useConsumerLaw(LAW);
 const F = { CREATE: 1, DELETE: 2, UPDATE: 4, DUE_DATE: 16, DUE_DATETIME: 32, DESCRIPTION: 64 };
 const ALL = 127;
 const NOW = local(2026, 11, 8, 10, 0); // a Sunday
-const ON = { due: true, repeat: true, points: true, rooms: true, equips: true, ext: true };
-const OFF = { due: false, repeat: false, points: false, rooms: false, equips: false, ext: false };
+const ON = { due: true, notes: true, repeat: true, points: true, rooms: true, equips: true, ext: true };
+const OFF = { due: false, notes: false, repeat: false, points: false, rooms: false, equips: false, ext: false };
 
 const itValue = (summary, extra = {}) => ({ summary, status: "needs_action", ...extra });
 
@@ -224,8 +224,8 @@ describe("ferramentas: the list", () => {
   it("only what is on: no points, no repetition, no rooms", () => {
     const t = toolList(OFF);
     assert.deepEqual(t.map((x) => x.nome), ["resumo", "tarefas", "criar_tarefa", "editar_tarefa", "concluir_tarefa", "lembrar_alguem", "apagar_tarefa", "apagados", "trazer_de_volta", "anexar_foto", "ler_arquivo", "comece_por_aqui", "nova_lista", "editar_lista", "alterar_tarefas", "apagar_tarefas", "relatorio", "opcoes", "mudar_opcoes", "tirar_fotos", "anexos", "fazer_backup", "agora", "indicadores", "por_pessoa", "como_usar"]);
-    assert.deepEqual(Object.keys(t[2].entrada.properties), ["lista", "texto", "notas", "passos", "chegar_em"]);
-    assert.deepEqual(Object.keys(t[3].entrada.properties), ["id", "lista", "texto", "notas", "passos", "chegar_em", "mover_para"]);
+    assert.deepEqual(Object.keys(t[2].entrada.properties), ["lista", "texto", "passos", "chegar_em"]);
+    assert.deepEqual(Object.keys(t[3].entrada.properties), ["id", "lista", "texto", "passos", "chegar_em", "mover_para"]);
     assert.deepEqual(Object.keys(t[4].entrada.properties), ["id", "lista", "passo", "concluida"]);
     assert.deepEqual(Object.keys(t[1].entrada.properties), ["lista", "busca", "situacao", "na_lista_ha_dias", "limite"]);
     assert.equal(setup({ on: OFF }).tools.lista().length, 26);
@@ -319,7 +319,7 @@ describe("ferramentas: resumo", () => {
     assert.equal(r.ligado, "nada além das listas");
     assert.equal(r.placar, undefined);
     assert.equal(r.comodos, undefined);
-    assert.equal(r.listas.find((l) => l.id === "todo.casa").aceita, "adicionar, concluir e editar, apagar, notas");
+    assert.equal(r.listas.find((l) => l.id === "todo.casa").aceita, "adicionar, concluir e editar, apagar");
   });
   it("a list whose items do not come is shown empty", async () => {
     const r = await setup({ broken: "todo.mercado" }).read("resumo", {});
@@ -524,6 +524,26 @@ describe("ferramentas: editar_tarefa", () => {
     await assert.rejects(s.run("criar_tarefa", { lista: "Casa", texto: "Pagar a luz", comodos: ["Sala"] }), /desligado no ResolvIA/);
     await assert.rejects(s.run("resumo", { x: 1 }), { message: "Argumento desconhecido: x. Valem: nenhum." });
   });
+  it("Observações desligada: não oferece nem grava, diz qual opção ligar, e o que já está escrito fica até ela voltar", async () => {
+    const s = setup({ on: { ...ON, notes: false } });
+    for (const name of ["criar_tarefa", "editar_tarefa"]) assert.equal("notas" in toolList({ ...ON, notes: false }).find((t) => t.nome === name).entrada.properties, false, name);
+    const off = /A opção Observações está desligada no ResolvIA \(Mais › Configurações › Opções › Exibição\)/;
+    await s.fails("criar_tarefa", { lista: "Casa", texto: "Pagar a luz", notas: "Boleto no e-mail" }, off);
+    assert.equal(s.item("todo.casa", "Pagar a luz"), undefined, "nada é criado");
+    await s.fails("editar_tarefa", { id: "todo.casa:u2", notas: "Modelo Y" }, off);
+    await s.fails("editar_tarefa", { id: "todo.casa:u2", notas: "" }, off);
+    // a IA muda outra coisa, com a observação vazia junto ou sem ela: a observação e a marca do CronologIA continuam
+    await s.run("editar_tarefa", { id: "todo.casa:u2", texto: "Trocar o filtro", notas: "" });
+    await s.run("editar_tarefa", { id: "todo.casa:u2", prazo: "2026-11-20" });
+    assert.equal(s.item("todo.casa", "Trocar o filtro").description, "Modelo X [cr:0a1b2c3d]");
+    assert.equal(JSON.parse(await s.run("tarefas", { lista: "Casa" })).tarefas.find((t) => t.id === "todo.casa:u2").notas, "Modelo X", "continua à vista");
+    // movida para outra lista, vai junto
+    await s.run("editar_tarefa", { id: "todo.casa:u2", mover_para: "todo.google" });
+    assert.match(s.item("todo.google", "Trocar o filtro").description, /^Modelo X/);
+    const back = setup();
+    await back.run("editar_tarefa", { id: "todo.casa:u2", notas: "Modelo Y" });
+    assert.equal(back.item("todo.casa", "Trocar filtro do ar").description, "Modelo Y [cr:0a1b2c3d]", "religada, muda");
+  });
   it("notes keep the mark of the CronologIA; the deadline and the time can be cleared", async () => {
     const s = setup();
     await s.run("editar_tarefa", { id: "todo.casa:u2", notas: "Modelo Y" });
@@ -599,7 +619,7 @@ describe("ferramentas: editar_tarefa", () => {
     const s = setup({ placar: SCOREBOARD });
     await s.fails("editar_tarefa", { id: "todo.casa:cr1", texto: "x" }, /Rotina da manhã vem do CronologIA: para editar, use o CronologIA/);
     await s.fails("editar_tarefa", { id: "Passar pano" }, /Diga o que muda: texto, prazo, horario, notas, passos, chegar_em, repetir_dias, repetir_semana, repetir_dia_mes, repetir_ano, repetir_meses, repetir_dias_uteis, pontos, comodos, equipamentos, externo, mover_para\./);
-    await setup({ on: OFF }).fails("editar_tarefa", { id: "Passar pano", lista: "Casa" }, /Diga o que muda: texto, notas, passos, chegar_em, mover_para\./);
+    await setup({ on: OFF }).fails("editar_tarefa", { id: "Passar pano", lista: "Casa" }, /Diga o que muda: texto, passos, chegar_em, mover_para\./);
   });
 });
 
@@ -878,6 +898,32 @@ describe("ferramentas: 2.91.0, Comece por aqui and the lists", () => {
     assert.equal(txt, "Comece por aqui (escolhidas pela IA hoje às 09:05):\n- Pagar conta de luz (Casa; id todo.casa:u1): Está atrasada.\n- Café (Lista de compras; id todo.mercado:m2)");
     const doneList = setup({ suggest: { at: new Date(2026, 10, 1).getTime(), picks: [{ key: "todo.casa|u6" }] } });
     assert.match(await doneList.run("comece_por_aqui", {}), /^As tarefas que a IA escolheu \(em 01\/11\) já foram feitas/);
+  });
+  it("sem a IA: a escolha automática da tela, e não a última da IA; o palpite dela não conta, e o Ler foto ou PDF sai da lista", async () => {
+    const picks = [{ key: "todo.casa|u1", motivo: "Está atrasada." }];
+    const on = { ...ON, tempo: true, ia: false };
+    const s = setup({ on, suggest: { at: NOW.getTime(), picks }, idades: { "todo.casa": { u5: NOW.getTime() - 10 * 86400000 } } });
+    const txt = await s.run("comece_por_aqui", {});
+    assert.match(txt, /^Comece por aqui:\n- /);
+    assert.match(txt, /- Passar pano \(Casa; id todo\.casa:u5\): .*Na lista há 10 dias/);
+    assert.doesNotMatch(txt, /IA|Está atrasada|Pagar conta de luz/, "o que tem prazo está nos cartões dele, como na tela");
+    s.store.putInTasks("tempos", [{ entity_id: "todo.casa", summary: "Passar pano", valor: { m: 15, ia: true } }, { entity_id: "todo.casa", summary: "Regar as plantas", valor: 10 }]);
+    const fit = await s.run("comece_por_aqui", { minutos: 20 });
+    assert.match(fit, /Regar as plantas/);
+    assert.doesNotMatch(fit, /Passar pano|cerca de/);
+    assert.equal("minutos" in (await s.read("tarefas", { busca: "Passar pano" })).tarefas[0], false);
+    const def = s.tools.lista().find((t) => t.nome === "comece_por_aqui");
+    assert.equal("de_novo" in def.entrada.properties, false);
+    assert.doesNotMatch(def.descricao, /IA/);
+    assert.equal(s.tools.lista().some((t) => t.nome === "ler_arquivo"), false);
+    const with_ = setup({ on: { ...on, ia: true }, suggest: { at: NOW.getTime(), picks } });
+    assert.match(await with_.run("comece_por_aqui", {}), /escolhidas pela IA/, "ligada de novo, a escolha dela volta");
+    assert.ok(with_.tools.lista().some((t) => t.nome === "ler_arquivo"));
+  });
+  it("sem a IA e sem nada pendente sem prazo: diz isso", async () => {
+    const s = setup({ on: { ...ON, ia: false } });
+    s.tools.pendingItems = async () => [];
+    assert.equal(await s.run("comece_por_aqui", {}), "Nenhuma tarefa sem prazo pendente nas listas ativas.");
   });
   it("2.193.0: o tempo de cada tarefa, e o que cabe em N minutos", async () => {
     const s = setup({ on: { ...ON, tempo: true } });

@@ -15,7 +15,7 @@ import { closeSpotify } from "./spotify-place.js";
 export function spotifySwitch(e) {
   if (!e.painel_cabecalho) return '';
   const on = !!(e.spotify && e.spotify.on);
-  return html`<div class="line-sw" id="spotify-switch"><div>${rowTitle('music', 'Spotify')}<span>Um botão abre o Spotify no lugar da Conversa. A música sai desta tela, da TV, da caixa ou do celular.</span></div>
+  return html`<div class="line-sw" id="spotify-switch"><div>${rowTitle('music', 'Spotify')}<span>Um botão abre o Spotify ao lado do painel. A música sai desta tela, da TV, da caixa ou do celular.</span></div>
       <button class="sw${on ? ' on' : ''}" data-a="spotify-switch" role="switch" aria-checked="${on}" aria-label="Spotify"></button></div>`;
 }
 export async function flipSpotify() {

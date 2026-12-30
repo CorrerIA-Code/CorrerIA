@@ -18,6 +18,7 @@ import { ADDED, otherButton, afterTheOther, trashFooter } from "./benefit-form.j
 import { assetAccountButton } from "./benefits-reader.js";
 import { bankSuggestions } from "./more-sections.js";
 import { OFFERS_URL, loadOpportunities, urlDomain } from "./opportunities.js";
+import { oportOn } from "./promotions.js";
 import { subOptions } from "./settings.js";
 
 // sem o cartão de crédito: Débito ou Pix; numa conta sem cartão de débito (Mais › Bancos), só Pix. Os cartões globais de cada conta (débito
@@ -225,7 +226,7 @@ export function openBank(id, name, about) {
           <datalist id="dl-people">${accountPeople().map(p => html`<option value="${p}">`)}</datalist></div>
         <div class="form-field fold-c" data-fold="banco-obs"><div class="lbl">Observação${(FB.obs || '').trim() ? html`<span class="fl-val">· ${FB.obs.trim().split('\n')[0]}</span>` : ''}</div>
           <textarea id="b-obs" class="inp grow" rows="1" data-fb="obs" placeholder="Agência, conta, gerente…" autocomplete="off" aria-label="Observação" .value=${valorVivo(FB.obs || '')}></textarea></div>
-        ${iaOn() ? html`<div class="form-field fold-c" data-fold="banco-ofertas"><div class="lbl">Página de ofertas${(FB.ofertas || '').trim() ? html`<span class="fl-val">· ${urlDomain(FB.ofertas.trim())}</span>` : ''}</div>
+        ${iaOn() && oportOn() ? html`<div class="form-field fold-c" data-fold="banco-ofertas"><div class="lbl">Página de ofertas${(FB.ofertas || '').trim() ? html`<span class="fl-val">· ${urlDomain(FB.ofertas.trim())}</span>` : ''}</div>
           <input id="b-offers" class="inp" ${classes({ error: FB.erroOf })} data-fb="ofertas" aria-label="Página de ofertas" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo(FB.ofertas || '')}
             placeholder="${readyPage(FB.nome) ? 'Automática: ' + asText(urlDomain(readyPage(FB.nome))) : 'https://…'}">
           ${FB.erroOf ? html`<div class="msg-error">${FB.erroOf}</div>` : html`<p class="help-text">As taxas desta página entram nas Oportunidades.</p>`}</div>` : ''}

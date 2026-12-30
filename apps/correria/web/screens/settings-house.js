@@ -14,6 +14,7 @@ import { joinAnd } from "./boards.js";
 import { when } from "./conversations.js";
 import { screenTop } from "./more.js";
 import { mcpCan, whatWasRead } from "./settings-mcp.js";
+import { iaOn, talkPlaces } from "./rounds-ask.js";
 import { typed } from "./settings-messages.js";
 
 // 14:32 hoje; 11/11 14:32 nos outros dias (como nos outros apps)
@@ -28,11 +29,12 @@ export function shortWhen(iso) {
    ver como está, sem mexer), ligada de início; as mudanças, como as dos apps, depois do sim */
 export function homeCard(e) {
   if (!ofHome().aparelhos) return '';
-  const c = e.casa || {}, on = !!c.ligado;
+  const c = e.casa || {}, on = !!c.ligado, connected = !!(e.mcp || {}).ligado;
+  if (!iaOn(e) && !connected) return '';  // Só uma IA mexe na casa: a daqui ou uma conectada pelo MCP
   // O preço é o da Conta de luz do GerencIA e não aparece aqui: o lead e a frase dizem o que a pessoa ganha; o «Cada mudança espera o seu
   // sim» estava errado desde a 1.69.0 (a casa faz na hora; só trancas, alarme e portões esperam)
   return html`<section class="card" id="casa">${hdr('casa', 'Casa')}
-      <div class="line-sw"><div>${rowTitle('luz', 'Mexer na casa')}<span>${!c.disponivel ? 'Só dentro do Home Assistant.' : 'Peça pela Conversa, pelo WhatsApp ou pelo Telegram, como "liga a luz da entrada": luzes, tomadas, cortinas, ar e cenas.'}</span></div>
+      <div class="line-sw"><div>${rowTitle('luz', 'Mexer na casa')}<span>${!c.disponivel ? 'Só dentro do Home Assistant.' : `Peça ${iaOn(e) ? talkPlaces(e, 'pela Conversa', 'pelo', 'ou') : 'a uma IA conectada'}, como "liga a luz da entrada": luzes, tomadas, cortinas, ar e cenas.`}</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="casa" role="switch" aria-checked="${on}" aria-label="Mexer na casa"></button></div>
       ${on ? html`<div class="sub-op"><div class="sub-box"><p class="lead">Só o que está exposto ao Assist (no Home Assistant, <b>Configurações › Assistentes de voz › Expor</b>). Trancas, alarme e portões esperam o seu <b>sim</b>.</p></div></div>` : ''}</section>`;
 }

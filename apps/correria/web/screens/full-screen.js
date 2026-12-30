@@ -15,6 +15,7 @@ import { panelHdr, answers } from "./add-menu.js";
 import { boardInFullScreen } from "./board-editor.js";
 import { WIDE, canFullScreen } from "./chat.js";
 import { hasRadio, watchRadio } from "./radio.js";
+import { iaOn } from "./rounds-ask.js";
 import { closeSpotify, collapseSpotify } from "./spotify-place.js";
 import { waits, ytOpen, ytLoad, ytChrome, ytDraw, ytEl, ytClose, ytCan } from "./youtube.js";
 
@@ -28,7 +29,8 @@ export function armCollapse() {
     collectBack();
   }, collapseMs());
 }
-export function openConversation() {
+/** Abre a coluna ao lado do painel: na Conversa ou noutra tela, como a Rádio. */
+export function openConversation(screen = '') {
   collapseSpotify();
   const hadPlace = !!(S.cheia && YT.aberto);  // O YouTube já tem o lugar
   if (hadPlace && !ytPinned()) ytClose();
@@ -37,7 +39,7 @@ export function openConversation() {
   S.aberta = true;
   if (!hadPlace) waitForPlace();
   document.body.classList.remove('collapsed');
-  render();
+  if (screen) openScreen(screen); else render();
   armCollapse();
   setTimeout(() => { const t = $('#ch-txt'); if (t) t.focus(); }, 60);
 }
@@ -51,8 +53,8 @@ export function collectBack() {
 }
 export function rail() {
   return html`<div class="rail">
-      <button class="rail-bt pri" data-a="conversa-abrir" data-novas-nome="Abrir a Conversa" aria-label=${live(newOnesName('Abrir a Conversa'))} title="Abrir a Conversa">${ic('chat')}${newB()}</button>
-      <span class="rail-name" aria-hidden="true">Conversa</span><span class="rail-spacer"></span>
+      ${iaOn(S.e) ? html`<button class="rail-bt pri" data-a="conversa-abrir" data-novas-nome="Abrir a Conversa" aria-label=${live(newOnesName('Abrir a Conversa'))} title="Abrir a Conversa">${ic('chat')}${newB()}</button>
+      <span class="rail-name" aria-hidden="true">Conversa</span>` : ''}<span class="rail-spacer"></span>
       <button class="rail-bt" data-a="cheia" aria-label="Sair da tela cheia" title="Sair da tela cheia">${ic('minimize')}</button></div>`;
 }
 /* O YouTube da Tela cheia, no lugar da Conversa (o que o painel da CronologIA diz: --lx, --ly, --lw, --lh), num #yt fora do #app para o

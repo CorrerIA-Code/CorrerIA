@@ -67,7 +67,7 @@ export const FullScreen = (Base) => class extends Base {
       // O número, com o desenho do número do Agora; com um CorrerIA de antes, só o ponto
       const talk = c.novas ? `Conversar: ${c.novas} ${c.novas === 1 ? "mensagem não lida" : "mensagens não lidas"}` : "Conversar";
       const chat = EMBED_CHAT
-        ? html`<button class="full-btn conv ${c.aberta ? "on" : ""} ${c.novidade && !c.novas ? "is-new" : ""}" aria-pressed=${c.aberta ? "true" : "false"} @click=${() => tell("conversa")} aria-label=${talk} title=${talk}>${icon("message-circle")}<span class="top-lbl">Conversar</span>${c.novas ? html`<span class="side-badge" aria-hidden="true">${c.novas > 99 ? "99+" : c.novas}</span>` : nothing}</button>
+        ? html`${c.conversar === false ? nothing : html`<button class="full-btn conv ${c.aberta ? "on" : ""} ${c.novidade && !c.novas ? "is-new" : ""}" aria-pressed=${c.aberta ? "true" : "false"} @click=${() => tell("conversa")} aria-label=${talk} title=${talk}>${icon("message-circle")}<span class="top-lbl">Conversar</span>${c.novas ? html`<span class="side-badge" aria-hidden="true">${c.novas > 99 ? "99+" : c.novas}</span>` : nothing}</button>`}
             <button class="full-btn" @click=${() => tell("sair")} aria-label="Sair da tela cheia" title="Sair da tela cheia">${icon("minimize")}<span class="top-lbl">Sair da tela cheia</span></button>${c.adicionar ? this._renderAddPanel(tell) : nothing}`
         : nothing;
       // The quick request (the CorrerIA 1.51.0 says it takes it: pedir). Depois do relógio

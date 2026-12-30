@@ -110,6 +110,11 @@ class OnScreen(unittest.TestCase):
         self.assertEqual([has(q, *x) for x in ((None, None), ("ha", True), ("site", False), ("site", True))],
                          [[True, True, 3, 3], [True, True, 3, 3], [False, False, 3, 3], [False, True, 3, 3]])
         self.assertNotIn("Home Assistant", q.evaluate("() => JSON.stringify(appsDoSite.casa())"))
+        source = "() => [true, false].map((correria) => appsDoSite.casa().aiSource(correria))"
+        self.assertEqual(q.evaluate(source), ["Usa o Claude, o Gemini, o ChatGPT e o OpenRouter pelo CorrerIA.", "A IA vem do CorrerIA. Ligue o Usar com o CorrerIA, aqui em Integrações."])
+        has(q, "ha", True)
+        self.assertEqual(q.evaluate(source), ["Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.", "Usa a IA do Home Assistant."], "sem o Usar com o CorrerIA, só a do Home Assistant")
+        has(q, "site", True)
         self.assertIn("A sua conta", q.evaluate("() => appsDoSite.casa().semCelular"))
         self.assertIn("navegador", q.evaluate("() => appsDoSite.casa().camera"))
         q = self.open_(site=False)

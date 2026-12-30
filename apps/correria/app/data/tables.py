@@ -158,11 +158,16 @@ def for_boards():
     return {board: [{"k": k, "nome": f[0], "valor": values[k]} for k, f in fields.items()] for board, fields in catalog.LIMITS.items()}
 
 
-def for_screen():
+OF_THE_AI = {OTHER_NAMES[WHATSAPP], model_lifecycle.TITLE}  # com a IA daqui desligada, não há o WhatsApp nem um modelo escolhido para sair do ar
+
+
+def for_screen(ai=True):
+    """As linhas do cartão Tabelas. ai: o Usar IA."""
     companies = TABLES.data(AI_PRICES)["empresas"]
     companies_rows = [{"nome": name, "conferida": companies[company]["lido"], "fonte": companies[company]["fonte"]} for company, name in NAMES.items()]
-    return [*companies_rows, *OTHERS.list(OTHER_NAMES)[:-1], google_limits.row_for_screen(OTHERS.table(google_limits.TABLE), "videos"),
+    rows = [*companies_rows, *OTHERS.list(OTHER_NAMES)[:-1], google_limits.row_for_screen(OTHERS.table(google_limits.TABLE), "videos"),
             model_lifecycle.row_for_screen(OTHERS.table(model_lifecycle.TABLE))]
+    return [row for row in rows if ai or row["nome"] not in OF_THE_AI]
 
 
 def searches(used, own):
@@ -176,11 +181,12 @@ def _prices():
     return data["modelos"], {company: {k: v for k, v in info.items() if k != "lido"} for company, info in data["empresas"].items()}
 
 
-def refresh_now():
+def refresh_now(ai=True):
     """O Atualizar agora: {changed: os nomes do que mudou, failed: quantas não vieram, tables}."""
     before, searches_before, leaving = _prices(), searches(0, None), OTHERS.data(model_lifecycle.TABLE)["saem"]
     failed, others = TABLES.refresh(force=True)["failed"], OTHERS.refresh(force=True)
     # o robô relê o limite do Google toda semana: com o mesmo número, não é tabela nova
     changed = [OTHER_NAMES[name] for name in others["changed"] if name in OTHER_NAMES and (name != google_limits.TABLE or searches(0, None) != searches_before)]
     changed += [model_lifecycle.TITLE] if OTHERS.data(model_lifecycle.TABLE)["saem"] != leaving else []
-    return {"changed": (["Preços das IAs"] if _prices() != before else []) + changed, "failed": len(failed) + len(others["failed"]), "tables": for_screen()}
+    changed = [name for name in changed if ai or name not in OF_THE_AI]
+    return {"changed": (["Preços das IAs"] if _prices() != before else []) + changed, "failed": len(failed) + len(others["failed"]), "tables": for_screen(ai)}

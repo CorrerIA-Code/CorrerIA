@@ -2,7 +2,7 @@
 import { MISSING } from "../api/server.js";
 import { ic } from "../components/date-field.js";
 import { header, syncInfo } from "../components/header.js";
-import { CONFIG_TABS, MORE_SCREENS, searchField, foldTxt, iaOn, moreTab, moreSection, hasSearch, hasAll } from "../components/search.js";
+import { CONFIG_TABS, MORE_SCREENS, searchField, foldTxt, iaOn, moreTab, screenTitle, moreSection, hasSearch, hasAll } from "../components/search.js";
 import { DEMO, VERSION } from "../core/constants.js";
 import { S } from "../core/state.js";
 import { plural } from "../helpers/format.js";
@@ -12,9 +12,11 @@ import { moreBenefits } from "./benefits.js";
 import { categoriesCard, activeRecurrings } from "./cash-categories.js";
 import { chartsScreen } from "./charts.js";
 import { moreBanks, moreCash, moreInvest } from "./more-sections.js";
+import { oportOn } from "./promotions.js";
 import { finCard, finOn } from "./purchase-simulator.js";
 import { refundsCard, openRefunds, refundOn } from "./refunds.js";
 import { tabsHtml, reportTabs, relTab, reportScreen, reportChartScreen, reportScreenOB } from "./report.js";
+import { joinAnd, yearlyTipsOn } from "./saving-tips.js";
 import { moreData } from "./settings-data.js";
 import { moreAppearance, moreIntegrations, moreOptions } from "./settings.js";
 
@@ -74,11 +76,12 @@ export function moreScreen() {
       <div class="more-panel tab-row g-pairs" role="tabpanel" aria-label="${CONFIG_TABS.find(([k]) => k === tab)[1]}">${fns[tab]()}</div>`]);
   }
   // O campo no alto, com o Abrir tudo à direita; procura nas linhas dos cartões
-  if (SEARCH_MORE[screen]) body = chunks([searchField('mais-' + screen, SEARCH_MORE[screen],
+  if (SEARCH_MORE[screen]) body = chunks([searchField('mais-' + screen, screen === 'invest' ? investSearch() : SEARCH_MORE[screen],
     html`<button type="button" class="fold-all-button" data-cabecas=".card > .more-head" data-escopo=".more-panel" hidden></button>`), body]);
-  return chunks([header(MORE_SCREENS[screen], '', status, true), body]);
+  return chunks([header(screenTitle(screen), '', status, true), body]);
 }
-const SEARCH_MORE = { bancos: 'Procurar nos bancos', caixa: 'Procurar nos fixos', financia: 'Procurar nos financiamentos', reembolsos: 'Procurar nos reembolsos', categorias: 'Procurar nas categorias', invest: 'Procurar nos índices, oportunidades e dicas', beneficios: 'Procurar nos benefícios' };
+const SEARCH_MORE = { bancos: 'Procurar nos bancos', caixa: 'Procurar nos fixos', financia: 'Procurar nos financiamentos', reembolsos: 'Procurar nos reembolsos', categorias: 'Procurar nas categorias', invest: 'Procurar nos índices', beneficios: 'Procurar nos benefícios' };
+const investSearch = () => `${SEARCH_MORE.invest}${oportOn() && yearlyTipsOn() ? ', oportunidades e dicas' : oportOn() ? ' e oportunidades' : yearlyTipsOn() ? ' e dicas' : ''}`;
 // o que a busca de uma tela do Mais esconde: a linha que não casa; o grupo e o cartão sem nenhuma (o título do cartão casando,
 // o cartão fica inteiro)
 const RESULTS = '.bank-row, .benefit-row, .idx-row, .subscription-row, .op, .chip[data-a="categoria"], .chip[data-a="banco-sug"]';  // A seta para baixo do Procurar anda por elas
@@ -108,10 +111,11 @@ function moreMenu() {
     ...(refundOn() ? [['reembolsos', 'banknote-down', 'Reembolsos', 'O que pedir de volta e o que falta cair.']] : []),
     ['categorias', 'tag', 'Categorias', 'O nome e a cor de cada categoria.'],
     // O nome do que há na tela (Invest é a aba dos seus investimentos)
-    ['invest', 'trend', MORE_SCREENS.invest, 'O CDI e a Selic, onde investir e como economizar.'],
+    ['invest', 'trend', screenTitle('invest'), oportOn() && yearlyTipsOn() ? 'O CDI e a Selic, onde investir e como economizar.'
+      : `${joinAnd(['O CDI', 'a Selic', ...(oportOn() ? ['onde investir'] : yearlyTipsOn() ? ['como economizar'] : [])])}.`],
     ['beneficios', 'gift', 'Benefícios', 'Salas VIP, créditos e vantagens dos seus planos e cartões.'],
     ['graficos', 'chart-column', 'Gráficos', 'Fluxo de caixa, gastos e patrimônio.'],
-    ['relatorio', 'clipboard-list', 'Relatório', 'Patrimônio, benefícios e oportunidades, em PDF.'],
+    ['relatorio', 'clipboard-list', 'Relatório', oportOn() ? 'Patrimônio, benefícios e oportunidades, em PDF.' : 'Patrimônio e benefícios, em PDF.'],
     ['config', 'sliders', 'Configurações', 'Integrações, dados, aparência e opções.'],
     ['sobre', 'info', 'Sobre', 'CorrerIA Code, os módulos e o GitHub.'],
   ];

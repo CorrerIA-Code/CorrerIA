@@ -102,7 +102,11 @@ class TheBoard(FromScreen):
         S.save_config({"ia_on": False})
         self.addCleanup(S.save_config, {"ia_on": True})
         self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.sees("#agenda-key", "Precisa da IA ligada.")
+        self.pg.wait_for_selector("#agenda-key", state="detached")  # quem acha o compromisso é a IA: some com ela
+        self.pg.wait_for_selector("#deliveries-key")
+        S.save_config({"ia_on": True})
+        self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
+        self.pg.wait_for_selector("#agenda-key")
 
 
 class InConversation(FromScreen):

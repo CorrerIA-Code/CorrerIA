@@ -10,7 +10,7 @@ from ai import requests_inventaria as requests, usage
 from data import backup, clean, restore, store
 from helpers import dates, text_inventaria as text
 from integrations import gerencia
-from services import enabled, news, opinion
+from services import enabled, news, news_settings, opinion
 import settings
 from assistant import definitions_inventaria as definitions
 from assistant import options
@@ -128,7 +128,7 @@ def chat_context(screen: dict) -> str:
         if it.get("details"):
             lines.append("Detalhes: " + " ".join(str(it["details"]).split())[:600])
         lines.append(f"Fotos: {len(it.get('photos') or [])}. Cadastrado em {str(it.get('createdAt') or '')[:10]}.")
-        saved = (news.news_read()["itens"].get(it["id"]) or {}).get("news") or {}
+        saved = ((news.news_read()["itens"].get(it["id"]) or {}).get("news") or {}) if news_settings.news_enabled() else {}
         for n in (saved.get("novidades") or [])[:5]:
             lines.append(f"Novidade conferida: [{n.get('tipo')}] {n.get('titulo')} ({n.get('data') or 'sem data'}, {n.get('site') or ''}).")
     elif room:
@@ -160,17 +160,18 @@ def chat_context(screen: dict) -> str:
             hits = [i for i in items if all(w in text.fold(f"{i.get('name')} {i.get('details')} {i.get('zone')}") for w in words)][:40]
             lines += ["- " + _item_line(i, cats, val) for i in hits] or ["(nenhum item encontrado)"]
     elif view == "news" or (view == "data" and screen.get("tab") == "novidades"):  # a tela Novidades
-        d = news.news_read()
-        with_, seen = [], set()
-        for k, v in d["itens"].items():
-            it = store.STORE.item(k)
-            if it and (v.get("news") or {}).get("novidades") and news.news_group_key(it) not in seen:  # o mesmo equipamento uma vez só
-                seen.add(news.news_group_key(it))
-                with_.append((it, v))
-        lines.append(f"Tela Pesquisas da IA › Novidades: {len(with_)} eletrônicos com novidades conferidas.")
-        for i, v in with_[:20]:
-            ns = v["news"]["novidades"]
-            lines.append(f"- {i['name']}: " + "; ".join(f"[{n.get('tipo')}] {n.get('titulo')}" for n in ns[:3]))
+        if news_settings.news_enabled():
+            d = news.news_read()
+            with_, seen = [], set()
+            for k, v in d["itens"].items():
+                it = store.STORE.item(k)
+                if it and (v.get("news") or {}).get("novidades") and news.news_group_key(it) not in seen:  # o mesmo equipamento uma vez só
+                    seen.add(news.news_group_key(it))
+                    with_.append((it, v))
+            lines.append(f"Tela Pesquisas da IA › Novidades: {len(with_)} eletrônicos com novidades conferidas.")
+            for i, v in with_[:20]:
+                ns = v["news"]["novidades"]
+                lines.append(f"- {i['name']}: " + "; ".join(f"[{n.get('tipo')}] {n.get('titulo')}" for n in ns[:3]))
         if enabled.consumables_enabled():  # A aba Pareceres, com a nota de cada consumível avaliado
             pairz = [(i, opinion.par_of(i["id"])) for i in store.STORE.sorted_items() if store.STORE.is_cons(i["room"])]
             with_p = [(i, p) for i, p in pairz if p.get("resumo") or p.get("fortes")]

@@ -48,7 +48,7 @@ def home(today=None):
     return d, ins
 
 
-NOTHING = {"avaliadas": [], "tesouro_dia": "", "promos": [], "dicas": [], "ia": True}
+NOTHING = {"avaliadas": [], "tesouro_dia": "", "promos": [], "dicas": []}
 
 
 def texts(pdf):
@@ -100,13 +100,14 @@ class TestData(unittest.TestCase):
         self.assertEqual(r["vazio"], "Nenhum benefício nem oportunidade. Cadastre em Mais › Benefícios.")
         self.assertTrue(S.ob_report_data(S.empty(), "beneficios", inputs_data=NOTHING)["vazio"])
         self.assertTrue(S.ob_report_data(S.empty(), "oportunidades", inputs_data=NOTHING)["vazio"])
-        without_ai = S.ob_report_data(S.empty(), inputs_data=dict(NOTHING, ia=False))
-        self.assertTrue(any("IA" in n for n in without_ai["notas"]), "sem a IA, diz que as promoções e as dicas ficam de fora")
+        without_ai = S.empty()
+        without_ai["ajustes"]["ia"] = False
+        self.assertNotIn("IA", " ".join(S.ob_report_data(without_ai, inputs_data=NOTHING)["notas"]), "a nota do que a IA traria some com ela")
 
     def test_insumos_do_que_a_tela_mostra(self):
         d = S.empty()
         i = S.opportunity_inputs(d)
-        self.assertEqual(set(i), {"avaliadas", "tesouro_dia", "promos", "dicas", "ia"})
+        self.assertEqual(set(i), {"avaliadas", "tesouro_dia", "promos", "dicas"})
         self.assertIsInstance(i["avaliadas"], list)
 
     def test_nome_do_arquivo(self):
@@ -115,9 +116,26 @@ class TestData(unittest.TestCase):
         self.assertEqual(S.report_name_ob("beneficios"), f"oportunidades-{today}-beneficios.pdf")
         self.assertEqual(S.report_name_ob("oportunidades"), f"oportunidades-{today}-oportunidades.pdf")
         self.assertEqual(S.report_name_ob('x"\r\nSet-Cookie: a=1'), f"oportunidades-{today}.pdf", "nada do pedido entra no nome")
+        off = {"ajustes": {"oportunidades": False}}
+        self.assertEqual({S.report_name_ob(show, off) for show in ("tudo", "beneficios", "oportunidades")}, {f"beneficios-{today}.pdf"}, "sem as Oportunidades, o nome é o da aba")
 
 
 class TestPageAndPdf(unittest.TestCase):
+    def test_sem_as_oportunidades(self):
+        """A aba é a Benefícios: sem o Mostrar, com o Para ganhar mais e as dicas; ligadas de novo, tudo volta."""
+        d, ins = home()
+        d["ajustes"]["oportunidades"] = False
+        ins = {**ins, "avaliadas": [], "promos": []}  # o opportunity_inputs, sem elas
+        r = S.ob_report_data(d, "oportunidades", inputs_data=ins)
+        self.assertEqual((r["mostrar"], [s["titulo"] for s in r["secoes"]]), ("tudo", ["Benefícios", "Milhas", "Para ganhar mais", "Dicas de economia"]))
+        page = S.generate_ob_report(d, "claro", "oportunidades", inputs_data=ins).decode()
+        self.assertNotIn("portunidades</a>", page)
+        self.assertNotIn('aria-label="Mostrar"', page)
+        self.assertIn(f'download="beneficios-{date.today().isoformat()}.pdf"', page)
+        self.assertEqual(S.ob_report_data({**S.empty(), "ajustes": d["ajustes"]}, inputs_data=NOTHING)["vazio"], "Nenhum benefício. Cadastre em Mais › Benefícios.")
+        d["ajustes"]["oportunidades"] = True
+        self.assertIn('aria-label="Mostrar"', S.generate_ob_report(d, "claro", "oportunidades", inputs_data=ins).decode())
+
     def test_pagina(self):
         d, ins = home()
         h = S.generate_ob_report(d, "escuro", "oportunidades", inputs_data=ins).decode()

@@ -1,5 +1,17 @@
 # Mudanças
 
+## 1.250.3
+
+- **Opções**: o que é de uma opção desligada agora some das telas e das respostas. Nada é apagado: ligou de novo, volta como estava.
+- **IA desligada**: o cartão **Dicas de economia** sai dos Índices, e o GerencIA para de abrir as páginas de preço das assinaturas. O CorrerIA também não conta mais os planos anuais que a IA tinha achado. As **Opções**, o cartão **CorrerIA** e o Relatório não dizem mais o que falta por causa dela.
+- **Dicas de economia desligadas**: o cartão some dos Índices. Antes, ficava só para dizer que estava desligado.
+- **Oportunidades desligadas**: a tela se chama só **Índices**, e a **Página de ofertas** sai da janela do banco. No Relatório, a aba se chama **Benefícios**, sem o **Mostrar**.
+- **Cartão IA**: só cita o Claude, o Gemini e o ChatGPT do CorrerIA com o **Usar com o CorrerIA** ligado.
+- **Conta de luz desligada**: o gasto **Até hoje** e a **Projeção do mês** saem da tela. Antes, ficavam parados no dia em que você desligou.
+- **Dividir gastos desligado**: o CorrerIA não mostra nem marca um acerto.
+- **Faturas por e-mail desligadas**: a fatura que esperava a senha não é mais lida ao abrir o GerencIA.
+- **Textos**: a busca e a linha dos Índices no Mais, os Sensores, o cartão IA e **Onde ficam os dados** só citam o que está ligado.
+
 ## 1.250.2
 
 - **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.

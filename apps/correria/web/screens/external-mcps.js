@@ -10,6 +10,7 @@ import { ofHome } from "../shared/house.js";
 import { attrs, asText, html, nothing, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { toast } from "../shared/toast.js";
+import { talkPlaces } from "./rounds-ask.js";
 import { typed } from "./settings-messages.js";
 
 /* Quem, onde, até que horas, em que dias e quem recebe. Só quem administra muda; todos veem, também quem é acompanhado (e o celular dele recebe um
@@ -58,7 +59,7 @@ export function mcpBody() {
       ${field('url', 'globe', 'Endereço', { inputmode: 'url', autocapitalize: 'off', spellcheck: 'false', placeholder: X.id ? asText(X.onde) + ' · cole outro para trocar' : 'http://192.168.1.10:8123/api/mcp' }, X.id ? '' : 'Muitos terminam em /mcp.')}
       ${field('token', 'lock', 'Token', { type: 'password', spellcheck: 'false', placeholder: X.fim ? asText(X.fim) + ' · cole outro para trocar' : 'Só se o MCP pedir' })}
       ${field('assunto', 'chat', 'Para que serve', { maxlength: '200', placeholder: 'Automações e histórico da casa' }, 'Ajuda a IA a saber quando usar.')}
-      <div class="line-sw"><div>${rowTitle('users', 'Liberar para a casa toda')}<span>Todos podem usar, na Conversa, no WhatsApp e no Telegram.</span></div>
+      <div class="line-sw"><div>${rowTitle('users', 'Liberar para a casa toda')}<span>Todos podem usar, ${talkPlaces(S.e, 'na Conversa', 'no')}.</span></div>
         <button class="sw${X.todos ? ' on' : ''}" data-a="mc-todos" role="switch" aria-checked="${X.todos}" aria-label="Liberar para a casa toda"></button></div>
       ${X.ferramentas.length ? group('mcp-ferr', 'list-checks', 'Ferramentas', 'mc-usa', X.ferramentas, f => !X.fora.includes(f.nome), 'Desmarque o que a IA não deve usar.') : ''}
       ${freeList.length ? group('mcp-direto', 'check', 'Fazer sem pedir o Sim', 'mc-direto', freeList, f => X.direto.includes(f.nome), 'Abrir, destrancar, apagar e o alarme sempre esperam o Sim.') : ''}

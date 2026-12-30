@@ -3,6 +3,7 @@ from datetime import datetime
 import os
 import sys
 import unittest
+from unittest import mock
 
 APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app")
 if APP not in sys.path:
@@ -81,6 +82,10 @@ class TestRoundsReport(unittest.TestCase):
         self.assertIn("Correr", so)
         self.assertIn("IA", so)
         self.assertIn("· os módulos na Conversa, no WhatsApp e em outras IAs", so)
+        with mock.patch.object(report.pdf.Document, "text", text):
+            texts.clear()
+            report.generate_pdf(d, now=now, with_ai=False)
+        self.assertIn("· os módulos num lugar só", [s for _, s in texts], "sem a IA, nem a Conversa nem o WhatsApp")
         self.assertIn("90 rondas feitas · Últimos 30 dias · 09/11/2026 a 08/12/2026 · 08/12/2026 às 20:00", so)
         self.assertFalse(any("RELATÓRIO DE RONDAS" in s or s == "CorrerIA Code · CorrerIA" for s in so))
         n = so.count("DESENVOLVIMENTO DE SOFTWARES")

@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/whatsapp.png" width="260" alt="O WhatsApp"></p>
 
-As pessoas conversam com os módulos num contato do WhatsApp, pela **API oficial da Meta**: sem risco de o número ser bloqueado. Só os números cadastrados recebem resposta. Você precisa de:
+As pessoas conversam com os módulos num contato do WhatsApp, pela **API oficial da Meta**: sem risco de o número ser bloqueado. Só os números cadastrados recebem resposta. Quem responde é a IA: a aba **WhatsApp** só aparece com a chave **Usar IA** ligada, em **Mais › Configurações › Integrações › IA**. Você precisa de:
 
 - uma conta na Meta para desenvolvedores. A Meta dá um **número de teste**, que conversa com até 5 números. Depois, use um número só do CorrerIA, com um chip que não esteja no WhatsApp comum;
 - o CorrerIA na internet com **https**: pelo **Duck DNS** e o roteador ou pelo **túnel da Cloudflare** (veja **Conector MCP**). O Home Assistant Cloud não serve, porque ele não chega nos módulos. Sem o Home Assistant, vale o endereço em que você abre o CorrerIA.

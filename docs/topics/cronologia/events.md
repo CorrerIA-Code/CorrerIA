@@ -31,7 +31,7 @@ O nome vem primeiro e fica sempre aberto. Os outros campos fecham num toque no t
 - **Horário**: **Dia todo**; **Manhã**, **Tarde** e **Noite** põem a parte do dia inteira (das 8h ao meio-dia, das 13h às 17h e das 18h às 22h); **15 min**, **30 min** e **1 h** põem a duração. Embaixo ficam a hora de começar e a de terminar. O horário é sempre em 24 horas: toque na hora e depois nos minutos, de 5 em 5.
 - **Repete**: Não, Todo dia, Toda semana, Todo mês, Todo ano ou **Outro**: a cada quantos dias (até 365), semanas (até 52), meses (até 120) ou anos (até 10). Em **Toda semana**, marque um ou mais dias; o compromisso começa no primeiro deles a partir da data.
 - **No fim do mês**: o que se repete todo mês no dia 29, 30 ou 31 cai no último dia dos meses curtos. Na **Conta** e na **Rotina**, os botões embaixo do Repete dizem o dia: **No dia** da data, **Último dia do mês** ou **Último dia útil** (o último de segunda a sexta; um feriado não muda).
-- **Local** e **Observações** começam desligados: ligue em **Mais › Configurações › Opções › Adicionar**. Um compromisso que já tem um deles continua mostrando os dois.
+- **Local** e **Observações** começam desligados: ligue em **Mais › Configurações › Opções › Adicionar**. Um compromisso que já tem um deles continua mostrando os dois. Desligados, a IA também não escreve o local nem as observações de um compromisso pela Conversa. As de um remédio, uma rotina, uma conta ou uma manutenção ela escreve sempre.
 
 ### A data escrita no nome
 

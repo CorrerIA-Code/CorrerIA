@@ -24,7 +24,7 @@ export const isRadioOpen = () => !!(S.cheia && S.aberta && S.tela === 'radio');
 export function radioCard(e) {
   const on = hasRadio(e), name = 'Usar a rádio';
   return html`<section class="card" id="radio">${hdr('radio', 'Rádio')}
-      <div class="line-sw"><div>${rowTitle('radio', name)}<span>Estações do mundo todo em Mais › Rádio, na Tela cheia e nas caixas de som.</span></div>
+      <div class="line-sw"><div>${rowTitle('radio', name)}<span>Estações do mundo todo em Mais › Rádio${e.painel && e.cheia ? ', na Tela cheia' : ''} e nas caixas de som.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="radio-toggle" role="switch" aria-checked="${on}" aria-label="${name}"></button></div>
       ${on ? html`<p class="tip-text">A lista é do ${site(e.radio.site, 'Radio Browser')}, feita por voluntários.</p>` : ''}</section>`;
 }
@@ -120,9 +120,8 @@ async function changeVolume(id, by) {
 }
 export function openRadio() {
   if (!hasRadio(S.e)) return;
-  if (S.cheia && !S.aberta) openConversation();
   if (S.tela !== 'radio') S.radioFound = null;  // o campo da busca nasce vazio
-  openScreen('radio');
+  if (S.cheia && !S.aberta) openConversation('radio'); else openScreen('radio');
   loadRadio();
   if (S.cheia) { armCollapse(); reportToPanel(); }
 }

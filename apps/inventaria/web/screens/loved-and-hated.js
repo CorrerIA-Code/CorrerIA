@@ -9,7 +9,7 @@ import { LOVED_TABS, CCAT, CCATS, TASTE_NAME, viewLovedOnes, tasteOf } from "../
 import { refreshAll } from "../core/render.js";
 import { base } from "../core/router.js";
 import { JAN, dialogAdded } from "../core/add-window.js";
-import { D, S, shortDate, derive, setRev, upsertItem } from "../core/state.js";
+import { D, S, aiOn, shortDate, derive, setRev, upsertItem } from "../core/state.js";
 import { catColor } from "../helpers/colors.js";
 import { $, $$, LS, cursorNo, ic, int, plural } from "../helpers/format.js";
 import { draw, html, chunks, valorVivo } from "../shared/lit.js";
@@ -191,7 +191,7 @@ async function changeDisliked(id, src, body) {
 // marca: o Gosto (Amei ou Odiei) vem antes do Tipo; a lista de entrada é só a escolha de início
 const DISLIKED_TXT = {
   amados: { titulo: "Amar marca ou produto", ic: "heart", help: "O EconomIA mostra primeiro, com o coração, ao escolher a marca.", por: "Ex.: rende muito, cheiro bom" },
-  odiados: { titulo: "Odiar marca ou produto", ic: "thumbs-down", help: "O EconomIA nunca sugere uma oferta com ela, e a IA também não.", por: "Ex.: cheiro forte demais, acaba rápido" },
+  odiados: { titulo: "Odiar marca ou produto", ic: "thumbs-down", get help() { return `O EconomIA nunca sugere uma oferta com ela${aiOn() ? ", e a IA também não" : ""}.`; }, por: "Ex.: cheiro forte demais, acaba rápido" },
 };
 // Ed, a marca ou o produto do lápis: a mesma janela já preenchida, com o Salvar
 export function openDislike(itemList = "odiados", ed = null) {

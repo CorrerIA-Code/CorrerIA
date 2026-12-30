@@ -538,6 +538,7 @@ export const KindForm = (Base) =>
 
     /** Points for whoever does it (Recompensas). */
     _pointsField() {
+      if (!this._scoreOn()) return nothing; // os pontos que a rotina já tinha ficam nela
       const f = this._form;
       const n = Number(f.points) || 0;
       const other = !!f.ptsOutro || ![0, 5, 10, 20, 30, 50].includes(n);
@@ -548,7 +549,6 @@ export const KindForm = (Base) =>
           <button class="pick ${other ? "on" : ""}" @click=${() => this._setForm({ ptsOutro: true })}>${icon("pencil")}<span>Outro</span></button>
         </div>
         ${other ? html`<div class="time-row"><input type="text" inputmode="numeric" maxlength="4" class="num-input" .value=${String(n)} aria-label="Outro valor de pontos" @input=${(e) => this._setForm({ points: numberOnly(e), ptsOutro: true })} /><span class="tl">pontos</span></div>` : nothing}
-        ${n > 0 && !this._scoreOn() ? html`<span class="field-hint">${icon("trophy")}<span>O placar está desligado (aba <b>Recompensas</b>).</span></span>` : nothing}
       </div>`;
     }
 

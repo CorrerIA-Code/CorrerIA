@@ -37,7 +37,7 @@ Com 1000 pixels ou mais, a barra de baixo vira uma **barra lateral**, com as tel
 
 Em **Mais › Configurações › Opções › Inventário**. Pelo menos um fica ligado, e desligar não apaga nada:
 
-- **Usar itens da casa** (ligado de início): os cômodos e o que há neles. Sem ele, somem os cômodos, as zonas, o Catalogar e o Falar.
+- **Usar itens da casa** (ligado de início): os cômodos e o que há neles. Sem ele, somem os cômodos, as zonas, o Catalogar, o Falar e as perguntas prontas sobre eles.
 - **Usar bens** (ligado de início): casa, terreno, carro. Desligado, os bens somem também dos outros módulos.
 - **Usar consumíveis** (desligado de início): o que se gasta e se compra de novo.
 

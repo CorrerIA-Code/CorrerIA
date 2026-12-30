@@ -88,7 +88,7 @@ export function storeKey(name){
   return w.join(' ') || norm(base);
 }
 // Quem tem o preço pela API: a Shopee e o AliExpress, pela de afiliados; a Amazon e o Mercado Livre, pelo SerpApi. Pela chave
-// ligada (o servidor diz), e não pelo que a última busca achou: sem achado, a loja dizia «Sem fonte de preço · Ligue a IA para ter o preço». A chave
+// ligada (o servidor diz), e não pelo que a última busca achou: sem achado, a loja dizia «Sem fonte de preço». A chave
 // que entrou ou saiu agora já vale
 export var VIA_THE_API = [], MKT_API = {shopee:'shopee', aliexpress:'aliexpress', amazon:'amazon', 'mercado livre':'mercadolivre', mercadolivre:'mercadolivre'};
 export function setVIAAPI(v) { return (VIA_THE_API = v); }
@@ -105,7 +105,7 @@ function howPrice(l){
 }
 function onlineSource(name){
   if (viaApi(name)) return html`<span class="chip seal">Preço direto da loja</span>`;
-  return iaOn() ? html`<span class="chip">Preço pela busca da IA</span>` : html`<span class="chip warn">Sem fonte de preço</span><span>Ligue a IA para ter o preço</span>`;
+  return iaOn() ? html`<span class="chip">Preço pela busca da IA</span>` : html`<span class="chip warn">Sem fonte de preço</span>`;
 }
 // mesma regra do selo: "Sem fonte de preço" (teste sem fonte, ou só com IA e a IA desligada) e "Sem preços"
 var ONLY_UNSOURCED = !!ui.soSemFonte, STORE_TERM = '';
@@ -252,7 +252,6 @@ export function renderStores(){
   var kInat = STORE_TERM ? 'busca' : 'aba:' + tab;
   content = doMerge(content, allInactive.length ? html`<div class="group"><details class="inactive" data-inat="${kInat}" ?open=${live(!!(INAT_OPEN[kInat] || STORE_TERM))}><summary>Inativas (${allInactive.length})</summary><ul class="rows">${keyedRows(allInactive)}</ul></details></div>` : '');
   draw(content || (STORE_TERM ? html`<div class="search-nothing" role="status">${nothingFound('store-search')}</div>` : ONLY_UNSOURCED ? html`<p class="hint">Todas as lojas têm fonte de preço.</p>` : ''), $('stores-cats')); groupIcons($('stores-cats'));
-  $('club-no-ai').hidden = iaOn() || !state.clubes.length;
   var nWithout = countWithoutSource(allActive);
   $('n-no-source').textContent = nWithout ? '(' + nWithout + ')' : '';
   $('only-no-source').checked = ONLY_UNSOURCED;
@@ -366,14 +365,14 @@ function testaLoja(cid, rid){
     })
     .catch(function(){ TESTING = null; renderStores(); toast(noHA()); });
 }
-// parte: 'falta' só o selo e o Ligue a IA (à vista, quando falta fonte); 'det' o resto (o exemplo do teste e a próxima busca)
+// parte: 'falta' só o selo (à vista, quando falta fonte); 'det' o resto (o exemplo do teste e a próxima busca)
 function sourceHtml(l, cid, c, part){
   var f = l.preco_fonte, how = howPrice(l), labelText = SOURCE_LABEL[how] || SOURCE_LABEL.nenhum;
   // Testada com fonte, mas a última busca foi antes: os preços dela vêm na próxima
   var after = c && sourceOk(l) && noSearchPrices(c).indexOf(l) >= 0;
-  var badge = html`<span class="chip ${labelText[0]}">${labelText[1]}</span>`, ia = how === 'nenhum' && !iaOn() && !viaApi(rowName(l)) ? html`<span class="r-l">Ligue a IA para ter o preço</span>` : '';
+  var badge = html`<span class="chip ${labelText[0]}">${labelText[1]}</span>`;
   var rest = chunks([f.exemplo ? html`<span class="r-l">ex.: ${priceTogether(f.exemplo)}</span>` : '', after ? html`<span class="r-l">A última busca foi antes deste teste: os preços desta loja vêm na próxima.</span>` : '']);
-  return part === 'falta' ? chunks([badge, ia]) : part === 'det' ? rest : chunks([badge, rest, ia]);
+  return part === 'falta' ? badge : part === 'det' ? rest : chunks([badge, rest]);
 }
 // O Como foi testado fica junto dos outros recolhidos, antes dos botões da loja, e leva dentro de onde vem o preço (Preço pelo site, pela busca da
 // IA, o exemplo); só o que falta (Sem fonte de preço) fica à vista

@@ -47,6 +47,22 @@ class TestBoards146(unittest.TestCase):
         self.assertEqual(board.EXTRAS["amados"], (("inventario", "amados_e_odiados", {}),))
         self.assertLessEqual(len(board.BOARD_MODELS) + len(board.READY_LIST), board.MAX_LIST_COUNT)
 
+    def test_as_etapas_de_filmes_e_series_saem_sem_os_dois(self):
+        stages = {e["id"]: e for r in (*rounds.MORE.values(), *rounds.DEFAULT.values()) for e in r["etapas"]}
+        for films, series, there in ((True, True, True), (False, True, True), (True, False, True), (False, False, False)):
+            item_list = [{"app": "odisseia", "recursos": {"filmes": films, "series": series}}]
+            for stage in ("quero_ver", "novo_titulo"):
+                self.assertIs(rounds.is_valid(stages[stage]["so_com"], set(), item_list), there, (stage, films, series))
+        self.assertTrue(rounds.is_valid(stages["quero_ver"]["so_com"], set(), [{"app": "odisseia"}]), "o OdisseIA que não diz")
+
+    def test_as_etapas_do_que_esta_desligado_saem(self):
+        """O E2 da passada das rondas: cada etapa depende da opção certa do módulo."""
+        stages = {e["id"]: e.get("so_com") for r in (*rounds.MORE.values(), *rounds.DEFAULT.values()) for e in r["etapas"]}
+        want = {"sem_categoria": "memoria.categorias", "hoje": "resolvia.prazos", "semana": "resolvia.prazos", "sem_prazo": "resolvia.prazos", "paradas": "resolvia.prazos", "tarefas": "resolvia.prazos",
+                "quero_jogar": "odisseia.jogos", "jogos_alta": "odisseia.jogos", "quero_ler": "odisseia.livros", "quem_viu": "odisseia.historico", "externos": "resolvia.externos"}
+        self.assertEqual({k: stages[k] for k in want}, want)
+        self.assertEqual((board.ONLY_WITH["garantias"], board.ONLY_WITH["atrasadas"]), ("inventario.garantia", "resolvia.prazos"))
+
     def test_atencao_agrega_atrasados_dos_apps(self):
         self.assertEqual(board._attention({}), [])
         apps_ok = {

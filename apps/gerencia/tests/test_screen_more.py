@@ -1367,6 +1367,12 @@ class TestIntegrations(MoreScreen):
         self.assertEqual(round(speakers[0]["width"]), round(speakers[1]["width"]))
         self.assertEqual(round(self.pg.locator('#energia [data-a="en-atualizar"]').bounding_box()["height"]), 50)
         self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        # desligado, a conta parada sai da tela, e o fixo, o medidor e o preço continuam escolhidos; religado, ela volta
+        self.click('#energia [data-a="en-ligar"]')
+        self.pg.wait_for_selector("#energy-account", state="detached", timeout=15000)
+        self.assertTrue(self.pg.input_value("#energy-fixed") and self.pg.input_value("#energy-sensor") and self.pg.input_value("#en-preco"))
+        self.click('#energia [data-a="en-ligar"]')
+        self.pg.wait_for_selector("#energy-account", timeout=15000)
         # sem a IA: sem a busca, o campo livre
         self.open_(base(bancos=BANKS, recorrencias=[recurring], ajustes={"ia": False}), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
         self.pg.wait_for_selector("#energia #en-preco")
@@ -1571,7 +1577,7 @@ class TestIntegrations(MoreScreen):
     def test_correria_sem_a_ia_continua(self):
         self.open_(base(bancos=BANKS, ajustes={"ia": False, "correria": True}), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
         self.assertEqual(self.account("#correria"), 1, "as ferramentas não precisam da IA daqui")
-        self.assertEqual(self.texts("#correria .status")[-1], "Fotos e PDFs pelo WhatsApp precisam da IA ligada.")
+        self.assertNotIn("Fotos e PDFs", self.text("#correria"), "o que precisa da IA some com ela")
 
     def test_falar_so_aparece_com_a_ia_ligada(self):
         self.open_(base(bancos=BANKS, investimentos=[INV_CDB]))
@@ -1969,7 +1975,7 @@ class TestTips(MoreScreen):
 
     def test_com_a_ia_desligada_a_dica_de_categoria_continua(self):
         self.open_tips(base(lancamentos=RESTAURANTS, ajustes={"ia": False}), ui={"tab": "mais", "maisTela": "invest"}, subscriptions=False)
-        self.assertIn("Com a IA desligada, os planos anuais não são conferidos.", self.text("#dicas"))
+        self.assertEqual(self.account("#dicas"), 0, "sem a IA, o cartão dos planos anuais some")
         self.go_to("inicio")
         self.assertIn("Restaurantes acima da média", self.text(".card.tips"), "não usa IA")
 

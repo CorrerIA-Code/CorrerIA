@@ -192,7 +192,7 @@ class Search(Scenario):
         self.stores.regions.clear()
         S._regions.clear()
         S.fetch()
-        self.assertEqual(S.SEARCH["avisos"], ["Com a IA desligada, nenhum site trouxe preço agora; as lojas foram atualizadas pelo mapa."])
+        self.assertEqual(S.SEARCH["avisos"], ["Nenhum site trouxe preço agora; as lojas foram atualizadas pelo mapa."])
 
     def test_itens_sem_preco_desligado(self):
         S, ha = self.S, self.ha

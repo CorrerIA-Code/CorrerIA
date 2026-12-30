@@ -224,6 +224,17 @@ describe("Quanto tempo você tem?", () => {
     assert.doesNotMatch(text(t._renderLittleWhile()), /Nada cabe/);
   });
 
+  it("o palpite da IA some com ela desligada, no cartão e no campo, e volta com ela", () => {
+    const t = screen();
+    t._daTarefa = { tempos: { [HOME]: { "varrer a sala": { m: 15, ia: true } } } };
+    assert.equal(t._timeRaw(HOME, "Varrer a sala"), null);
+    click(t._renderLittleWhile(), "20 min");
+    assert.match(text(t._renderLittleWhile()), /Nenhuma tarefa diz quanto tempo leva/);
+    t._aiOn = () => true;
+    assert.deepEqual(t._timeRaw(HOME, "Varrer a sala"), { m: 15, ia: true });
+    assert.match(text(t._renderLittleWhile()), /Varrer a sala \(Cerca de 15.min\)/);
+  });
+
   it("com a IA, o palpite de uma vez; o serviço de fora não entra", async () => {
     const t = screen({ ia: true, itens: [{ summary: "Varrer a sala" }, { summary: "Lavar o carro" }, { summary: "Podar a árvore" }] });
     t._ext = { [HOME]: { "podar a arvore": "Beto Jardins" } };

@@ -48,9 +48,9 @@ export function energyCard() {
           ${T ? html`<p class="note-text" id="energy-tariff">${[T.distribuidora, T.bandeira && !E.bandeira ? 'bandeira ' + T.bandeira : '', T.como].filter(Boolean).join(' · ')}${T.fonte ? html` · ${site(T.fonte, 'fonte')}` : ''}. Confira com a sua conta.</p>` : ''}
           ${electricityPriceOptions()}`
         : html`<p class="note-text">Da conta de luz: o total dividido pelos kWh.</p>`}`)}
-      ${u ? html`<div class="energy-account" id="energy-account"><div><span>Até hoje (dia ${u.dia})</span><b id="energy-current">${brl(u.atual)}</b><small>${k(u.kwh)} kWh</small></div>
-        <div><span>Projeção do mês</span><b id="energy-proj">${brl(u.projetado)}</b><small>${k(u.kwh_projetado)} kWh</small></div></div>${u.pago ? html`<p class="note-text">O fixo deste mês já está pago: o valor dele não muda.</p>` : ''}${E.ligado ? electricityFlag(E.bandeira) : ''}` : ''}
-      ${E.erro ? html`<div class="status manual" id="energy-error">${E.erro}</div>` : ''}
+      ${u && E.ligado ? html`<div class="energy-account" id="energy-account"><div><span>Até hoje (dia ${u.dia})</span><b id="energy-current">${brl(u.atual)}</b><small>${k(u.kwh)} kWh</small></div>
+        <div><span>Projeção do mês</span><b id="energy-proj">${brl(u.projetado)}</b><small>${k(u.kwh_projetado)} kWh</small></div></div>${u.pago ? html`<p class="note-text">O fixo deste mês já está pago: o valor dele não muda.</p>` : ''}${electricityFlag(E.bandeira)}` : ''}
+      ${E.erro && E.ligado ? html`<div class="status manual" id="energy-error">${E.erro}</div>` : ''}
       ${E.ligado ? html`<button class="btn out footer" data-a="en-atualizar">${ic('refresh')}Atualizar agora</button>` : ''}
       ${electricityBySchedule(E, op)}`;
   }

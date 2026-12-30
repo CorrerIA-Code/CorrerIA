@@ -185,8 +185,8 @@ def feature(item_list, key):
 
 
 def feature_enabled(item_list, key):
-    """Sem chave, ou o app sem dizer: ligado. Só o false do app desliga."""
-    return not key or feature(item_list, key) is not False
+    """Sem chave, ou o app sem dizer: ligado. Só o false do app desliga; com duas chaves (separadas por um espaço), o das duas."""
+    return not key or any(feature(item_list, k) is not False for k in key.split())
 
 
 # Num pedido da tela, os apps que a pessoa não abre (o Tela.permitido, no server.py): saem da lista e, com eles, as ferramentas, os quadros,

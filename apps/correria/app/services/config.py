@@ -561,7 +561,7 @@ def save_config(body):
         from_phone.listen_phone()
     if "alexa_compras" in body or "alexa_tarefas" in body:
         alexa_devices.ALEXA.wakes.set()
-    if "quadro" in body or "quadro_mudar" in body:  # O quadro Fotos entrou, saiu ou trocou de álbum
+    if any(k in body for k in ("quadro", "quadro_mudar", "quadros_on", "cheia")):  # O quadro Fotos entrou, saiu, ligou, desligou ou trocou de álbum
         photos.PHOTO_ALBUM.wakes.set()
         nasa.PHOTO.wake.set()
     if "saiu_aviso" in body:  # Ligado, já olha quem está em casa; desligado, o aviso aberto sai dos celulares

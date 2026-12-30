@@ -45,11 +45,11 @@ def certificate_validity(full_path):
 
 def valid_sensors(c):
     """O do WhatsApp só com o
-    WhatsApp ligado; o do certificado com o WhatsApp ou o conector MCP (os dois usam a porta pública, com o certificado)."""
+    WhatsApp e a IA, que é quem responde, ligados; o do certificado com o WhatsApp ou o conector MCP (os dois usam a porta pública, com o certificado)."""
     wa = config.wa_enabled(c)
     # Os da casa com algum app ligado ao CorrerIA; o das rondas com as Rondas; o do resumo com o Resumo do dia
     has_app = bool(context.APPS.item_list())
-    return [x for x, is_valid in (("sensor.correria_certificado", wa or c["mcp"]), ("binary_sensor.correria_whatsapp", wa),
+    return [x for x, is_valid in (("sensor.correria_certificado", wa or c["mcp"]), ("binary_sensor.correria_whatsapp", wa and c["ia_on"]),
                               ("sensor.correria_hoje_nos_apps", has_app), ("sensor.correria_saude_da_casa", has_app),
                               ("sensor.correria_rondas_atrasadas", has_app and config.enabled_rounds()),
                               ("sensor.correria_resumo_do_dia", bool(c["resumo"] and c["ia_on"]))) if is_valid]
@@ -186,7 +186,7 @@ def sensors_iteration(now=None):
     if _sensors["sig"] is False:
         _sensors["sig"] = None
     now = now or time.time()
-    if c["numero_id"] and c["token"] and c["segredo"] and now - _sensors.get("conferido", 0.0) >= CHECK_EVERY:
+    if config.wa_enabled(c) and c["ia_on"] and c["numero_id"] and c["token"] and c["segredo"] and now - _sensors.get("conferido", 0.0) >= CHECK_EVERY:
         _sensors["conferido"] = now
         try:
             whatsapp_account.check_account()

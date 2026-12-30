@@ -1350,7 +1350,8 @@ describe("models: the fields of the form", () => {
     assert.equal(edit._form.skipHolidays, true);
     // sem os feriados (Configurações › Opções), sem a chave deles
     assert.doesNotMatch(text(Object.assign(new App({ app: { feriados: false } }), { _form: edit._form, _sheet: "form" })._renderKindForm()), /Pular feriados/);
-    assert.match(text(edit._pointsField()), /O placar está desligado \(aba Recompensas ?\)\./);
+    assert.equal(text(edit._pointsField()), "", "sem as recompensas, sem o campo; os pontos que ela já tinha ficam");
+    assert.equal(edit._form.points, 20);
     const daily = new App();
     daily._openKindForm({ ev: ITINERARY({ description: "#rotina", rrule: "FREQ=DAILY" }) });
     assert.match(text(daily._renderKindForm()), / Começa Até quando /);
@@ -1394,7 +1395,7 @@ describe("models: the fields of the form", () => {
     assert.deepEqual([a._form.warn, a._form.warnOutro, /dias antes/.test(text(view()))], [7, false, false]);
     const edit = new App();
     edit._openKindForm({ ev: MAN() });
-    assert.match(text(edit._renderKindForm()), /^Editar manutenção O que fazer .* Próxima vez Próxima: Domingo, 15 de nov Pontos .* Observações · filtro modelo X Salvar$/);
+    assert.match(text(edit._renderKindForm()), /^Editar manutenção O que fazer .* Próxima vez Próxima: Domingo, 15 de nov Mostrar na tela inicial, .* Observações · filtro modelo X Salvar$/, "sem as recompensas, sem os pontos");
     controls(edit._renderKindForm()).find((c) => c.tag === "date-pick").on.pick({ detail: { value: "2026-12-01" } });
     assert.equal(edit._form.date, "2026-12-01");
     // uma de 45 dias, que mostra 60 dias antes: os dois Outros marcados, com o número

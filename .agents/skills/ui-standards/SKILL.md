@@ -106,18 +106,20 @@ resto que sai de propósito (a Tela cheia, a letra à mão, a folha impressa) es
 3. **A régua dos oito módulos**: `python3 tools/measures.py <pasta da demonstração> [módulo]` abre as telas e mede o que o navegador desenhou: altura, cantos, borda, letra e ícone dos botões e dos
    campos, a chave, os cartões, os vãos, a fileira de botões, o alinhamento à esquerda, o texto cortado e o link na cor do navegador (azul, e roxo depois de aberto). Com `--where <palavra>`, diz a
    aba, o cartão e o texto. Com `--same`, compara **o mesmo cartão nos oito**: a letra, a cor, o ícone, o traço, os cantos e o fundo que mudam de um módulo para outro; o que sobra de propósito está em `reference/measures.md`, **O que a régua mostra de propósito**. É ela que acha as duas regras certas que dão uma tela errada, o que o CSS sozinho não mostra. Medida nova na tabela daqui entra no `STANDARD` dela.
-4. No teste de tela do app (o arquivo da tela, nunca a bateria inteira), a **régua** de `reference/measures.md`: o
+4. **Opção nova, ou coisa nova que depende de uma opção**: `python3 tools/options_off.py <pasta da demonstração> <módulo> --option <nome da chave>` (menos de 1 minuto; a primeira de um módulo, até 2) liga tudo, desliga essa opção, anda pelas telas e janelas e diz o que é dela e ficou
+   (`sections-and-icons.md`, **Opção desligada some de tudo**). Sem o `--option`, todas as do módulo, em segundo plano. Ela acusa e você olha: nem todo achado é erro, e o que fica de propósito entra no `EXCEPTIONS` dela, com o motivo.
+5. No teste de tela do app (o arquivo da tela, nunca a bateria inteira), a **régua** de `reference/measures.md`: o
    elemento novo contra a referência do mesmo papel (letra, peso, altura, padding, borda, cantos, vão, ícone) devolve `[]`.
-5. O respiro de cima do cartão é igual ao de baixo (±2 px), medido no mesmo teste.
-6. Com 390 px e com 320 px: nada passa da largura, nenhum texto de botão corta nem encosta na borda (a **largura** de
+6. O respiro de cima do cartão é igual ao de baixo (±2 px), medido no mesmo teste.
+7. Com 390 px e com 320 px: nada passa da largura, nenhum texto de botão corta nem encosta na borda (a **largura** de
    `reference/measures.md`) e o nome de cada linha sai inteiro, na linha de baixo quando não cabe (nunca «…»). Com 1000 px, o
    notebook com a barra lateral à vista: a grade numa linha só quando cabe, nenhuma fileira
    espremida e os Filtros abertos sem empurrar a lista para fora da tela.
-7. Janela nova: entra na lista do teste do pé de cada app (o `window_footer.py`, a skill `testing`), que mede em 390, 320 e 1280 px se o **Salvar** fica
+8. Janela nova: entra na lista do teste do pé de cada app (o `window_footer.py`, a skill `testing`), que mede em 390, 320 e 1280 px se o **Salvar** fica
    à vista e se nada fica por baixo dele.
-8. Para o leitor de tela: a janela com título, o botão só com ícone com `aria-label`, o gráfico com os números (`keyboard.md`, `reports.md`); a régua e o pé conferem.
-9. No claro e no escuro. Ao lado da tela de referência, com os olhos: se parece diferente, está diferente.
-10. Regra nova para todos: entra no arquivo do assunto em `reference/`, é feita nos 8 apps e, se é uma medida,
+9. Para o leitor de tela: a janela com título, o botão só com ícone com `aria-label`, o gráfico com os números (`keyboard.md`, `reports.md`); a régua e o pé conferem.
+10. No claro e no escuro. Ao lado da tela de referência, com os olhos: se parece diferente, está diferente.
+11. Regra nova para todos: entra no arquivo do assunto em `reference/`, é feita nos 8 apps e, se é uma medida,
    na tabela daqui.
 
 ## Qual arquivo ler

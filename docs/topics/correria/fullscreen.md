@@ -6,6 +6,7 @@ Para a TV ou o tablet na parede: o painel do CronologIA à esquerda e a Conversa
 
 - A Conversa abre pelo botão ou com **Ctrl+Espaço** e recolhe sozinha depois de 3 minutos sem uso (1, 3, 5, 10 ou **Outro**, até 120). O **Fixar** deixa aberta.
 - **Anotações** abre a folha do MemorIA no mesmo lugar. **Pedir algo…** (com a IA ligada) manda um pedido curto sem abrir a Conversa. A resposta aparece ali, com o **Sim** e o **Não** quando é uma mudança, e some sozinha em 40 segundos.
+- Com o **Usar IA** desligado, a Tela cheia fica só com o painel, sem o **Conversar**.
 - **Sair da tela cheia** ou o **Esc** saem. Com o CronologIA parado, a tela avisa e volta sozinha.
 
 **Visita em casa**: ligue em **Mais › Configurações › Opções › Tela cheia**. O botão **Visita** tira os quadros de dinheiro, saúde e contas, os remédios, as contas, as vacinas e os documentos da agenda, e recolhe a Conversa, em todas as telas, até a meia-noite ou outro toque. As vacinas e os documentos saem também do **Hoje nos módulos**. «Chegou visita» e «a visita foi embora» fazem o mesmo. A agenda, as rotinas, as tarefas e o relógio ficam. Para mudar o que sai, use **Esconder com visita**, em cada quadro. A Visita só esconde: quem abrir a Conversa ou outro módulo vê tudo.
@@ -20,7 +21,7 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 - **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (20% ou menos), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
 - **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas, Próximo voo, Próximo jogo do time e o Placar (CronologIA); Anotações, Lembretes de hoje, Cardápio da semana e Diário e blocos parados (MemorIA); Contas, Contas de hoje e amanhã, Saldo e mês, Horas do mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, Amados e odiados, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler, Novidades dos jogos e Jogos grátis e em promoção (OdisseIA).
-- **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Limites das integrações, Rondas para fazer, Encomendas, Assuntos acompanhados, Fotos e Foto da NASA do dia.
+- **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Limites das integrações, Rondas para fazer (com as Rondas ligadas), Encomendas, Assuntos acompanhados, Fotos e Foto da NASA do dia.
 
 **Como mostrar**: **Próprio** (o desenho feito para ele), **Linhas** (em 1, 2 ou 3 colunas) ou **Cartões**. O Placar é **Confortável** ou **Compacto**. Um quadro sem nada para mostrar não aparece, nem o de uma função desligada no módulo.
 
@@ -57,7 +58,7 @@ O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sens
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/fotos.webp" width="620" alt="O quadro Fotos na Tela cheia"></p>
 
-O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta da casa. No Novo quadro, escolha **Fotos**. Em **De onde vêm as fotos**, escolha **Google Fotos** ou **Pasta da casa**. **Trocar a cada** diz de quanto em quanto tempo.
+O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta da casa. Ele só aparece na Tela cheia: antes, ligue **Usar a Tela cheia** e **Quadro no painel** em **Mais › Configurações › Opções › Tela cheia**. No Novo quadro, escolha **Fotos**. Em **De onde vêm as fotos**, escolha **Google Fotos** ou **Pasta da casa**. **Trocar a cada** diz de quanto em quanto tempo.
 
 **Google Fotos**:
 
@@ -87,7 +88,7 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta d
 
 O quadro **Foto da NASA do dia** mostra a foto de astronomia que a [NASA escolhe a cada dia](https://science.nasa.gov/apod/), com o título e o nome de quem fez. É grátis e sem chave.
 
-1. No **Novo quadro**, escolha **Foto da NASA do dia** e o lugar.
+1. Com **Usar a Tela cheia** e **Quadro no painel** ligados, abra o **Novo quadro** e escolha **Foto da NASA do dia** e o lugar.
 2. Abra a **Tela cheia**. Ela precisa do CronologIA atualizado.
 
 - O título vem em inglês. Com uma IA ligada, o CorrerIA traduz o título e a explicação, uma vez por foto.

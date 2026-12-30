@@ -43,11 +43,22 @@ class Options(Scenario):
         schema = next(f for f in S.CORRERIA_TOOLS if f["nome"] == "mudar_opcoes")["entrada"]["properties"]
         self.assertEqual(schema["folhetos"], {"type": "boolean"})
 
+    def test_mudar_uma_lista_pronta_so_com_elas_ligadas(self):
+        S = self.S
+        lists = [{"id": "festa-1", "nome": "Festa", "comprados": ["Carvão"], "padrao": True}]
+        for args in ({"novo_nome": "Churrasco"}, {"recomecar": True}, {"apagar": True}):
+            cfg = self.config(listas=json.loads(json.dumps(lists)), opcoes={"listas": False})
+            with self.assertRaisesRegex(S.ToolError, "As listas prontas estão desligadas no EconomIA"):
+                S._tool_edit_list({"lista": "Festa", **args}, cfg, {})
+            self.assertEqual(cfg["listas"], lists, "nada muda, e a lista volta com a opção")
+            cfg["opcoes"]["listas"] = True
+            self.assertTrue(S._tool_edit_list({"lista": "Festa", **args}, cfg, {})[0].startswith("Lista "))
+
     def test_a_lista_de_ferramentas_pelas_chaves(self):
         S = self.S
         names = lambda cfg: [f["nome"] for f in S.enabled_tools(cfg)]  # noqa: E731
         every_one = [f["nome"] for f in S.CORRERIA_TOOLS]
-        cfg = self.config(postos=True, correria=True)  # O Esse preço está bom? vai com o Usar IA
+        cfg = self.config(postos=True, correria=True, opcoes={"listas": True})  # O Esse preço está bom? vai com o Usar IA
         self.assertEqual(names(cfg), [n for n in every_one if n != "reclame_aqui"], "1.153.0: o Reclame Aqui vem com a chave do SerpApi")
         S.write_secrets({"serpapi": {"key": "chave-inventada"}})
         self.assertEqual(names(cfg), every_one)
@@ -57,7 +68,8 @@ class Options(Scenario):
         self.assertNotIn("ler_arquivo", without)
         self.assertNotIn("avaliar_produto", without, "1.111.0: o Avaliar é da IA")
         self.assertNotIn("preco_bom", without, "1.118.0: só com o Esse preço está bom? ligado (1.125.0: o Usar IA)")
-        self.assertEqual(len(without), len(every_one) - 5)
+        self.assertEqual(len(without), len(every_one) - 7)
+        self.assertFalse({"nova_lista", "editar_lista"} & set(without), "sem as Listas prontas, nem criar nem mudar")
         desc = next(f for f in S.enabled_tools(self.config(postos=False)) if f["nome"] == "mudar_opcoes")["descricao"]
         self.assertNotIn("economia_combustivel", desc)
         self.assertIn("economia_combustivel", next(f for f in S.CORRERIA_TOOLS if f["nome"] == "mudar_opcoes")["descricao"], "a lista fixa fica")
@@ -70,7 +82,7 @@ class Route(Server):
         self.config(correria=True, postos=False, usar_ia=False, categorias=["mercados"])
         with open(os.path.join(self.folder, "share", "correria.json"), encoding="utf-8") as f:
             file = json.load(f)
-        self.assertEqual(file["recursos"], {"online": False, "shopee": False, "postos": False, "repor": False, "folhetos": True, "ia": False, "preco_bom": False, "reclame_aqui": False})
+        self.assertEqual(file["recursos"], {"online": False, "shopee": False, "postos": False, "repor": False, "folhetos": True, "ia": False, "listas": False, "preco_bom": False, "reclame_aqui": False})
         st, d = self.asks("GET", "/api/integracao/ferramentas", hdr={"Authorization": "Bearer " + file["chave"], "X-App": "CorrerIA"})
         self.assertEqual(st, 200)
         names = [f["nome"] for f in d["ferramentas"]]
@@ -83,11 +95,11 @@ class Route(Server):
         cfg = self.config(correria=True, postos=False, categorias=["mercados"], repor={"inventario": True})
         S.publish_to_correria(cfg)
         d = read(S.CORRERIA_FILE)
-        self.assertEqual(d["recursos"], {"online": False, "shopee": False, "postos": False, "repor": True, "folhetos": True, "ia": True, "preco_bom": True, "reclame_aqui": False})
+        self.assertEqual(d["recursos"], {"online": False, "shopee": False, "postos": False, "repor": True, "folhetos": True, "ia": True, "listas": False, "preco_bom": True, "reclame_aqui": False})
         cfg = self.config(correria=True, postos=True, categorias=["mercados", "online"], opcoes={"folhetos": False}, usar_ia=False)
         S.correria_check(cfg)
         d = read(S.CORRERIA_FILE)
-        self.assertEqual(d["recursos"], {"online": True, "shopee": False, "postos": True, "repor": False, "folhetos": False, "ia": False, "preco_bom": False, "reclame_aqui": False})
+        self.assertEqual(d["recursos"], {"online": True, "shopee": False, "postos": True, "repor": False, "folhetos": False, "ia": False, "listas": False, "preco_bom": False, "reclame_aqui": False})
         os.remove(S.CORRERIA_FILE)
         S.correria_check(cfg)
         self.assertFalse(os.path.exists(S.CORRERIA_FILE), "nada mudou: não grava de novo")

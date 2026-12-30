@@ -32,7 +32,7 @@ A barra de baixo tem **Agora**, **Calendário**, **Adicionar**, **Recompensas** 
 
 O **Mais** é um menu. Cada linha abre a sua tela, e o **‹ Mais** no alto, o Voltar do celular e arrastar para a direita voltam:
 
-- **Calendários**, **Rotinas**, **Pontuação**, **Gráficos**, **Relatório** e **Família**.
+- **Calendários**, **Rotinas**, **Pontuação** (com o **Usar recompensas** ligado), **Gráficos**, **Relatório** e **Família**.
 - **Configurações**, com as abas **Integrações**, **Dados**, **Aparência** e **Opções**. Nas Opções, você escolhe também se a semana começa na segunda, como vem, ou no domingo; vale para o calendário e para o placar.
 - **Sobre**.
 

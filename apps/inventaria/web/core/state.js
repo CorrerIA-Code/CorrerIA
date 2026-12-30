@@ -85,6 +85,8 @@ export const consRoomOn = () => consOn() && itemsOn() && S.settings.cons_comodo 
 export const usedIds = (it) => (it && it.usedIn ? [].concat(it.usedIn) : []);
 export const usedAt = (it) => (consRoomOn() && usedIds(it).length ? S.rooms.filter((r) => !r.kind && usedIds(it).includes(r.id)) : []);
 export const usedNames = (it) => usedAt(it).map((r) => r.name).join(", ");
+// o que tem categoria da casa e vai à venda: os itens ou, sem os itens da casa, os bens
+export const goodsNoun = () => (itemsOn() ? ["item", "itens"] : ["bem", "bens"]);
 export const kindsOn = () => [itemsOn(), assetsOn(), consOn()].filter(Boolean).length;
 // a tela principal de cada tipo: a dos itens da casa é a aba Cômodos; sem eles, a aba vira Bens (ou Consumíveis). Com os consumíveis ligados, a aba
 // é Consumíveis, e Cômodos vai para o Mais (o Agora continua com os cômodos): o tipo dos itens da casa é a tela Itens (#/itens, o Buscar só com

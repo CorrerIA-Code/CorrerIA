@@ -61,6 +61,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 
 - **Sim** cria no CronologIA; **Não** dispensa. O botão vale uma vez, por até 7 dias e nunca depois da hora. A pergunta fica também na conversa **Compromissos por e-mail**.
 - O dia, a hora e o local só valem se estão escritos no e-mail. Sem o dia, nada é perguntado; sem a hora, fica no dia todo. Se há outro dia, como o da volta, a pergunta avisa.
+- O local vai junto com o **Local e observações** ligado no CronologIA, em **Mais › Configurações › Opções › Adicionar**.
 - Precisa da IA e do CronologIA ligados. O **Conferir a cada** e o **Quem recebe** são os do quadro.
 
 ### Encomendas por e-mail
@@ -73,7 +74,7 @@ Na **Conta do Google**, no quadro dos e-mails (desligada de início): lê os e-m
 - **Avisar o que chega hoje**: às 08:00 de início, ou **Não avisar**.
 - **Mais › Encomendas** mostra **Chega hoje**, **Atrasadas**, **A caminho** e **Chegaram**. A lista é de todos: para um presente, toque no X. **Chegou** oferece guardar no InventarIA. Quando a loja diz que entregou, vai sozinha depois de 3 dias.
 - **Com e sem a IA**: o CorrerIA reconhece as frases que as lojas usam, como «saiu para entrega». Elas vêm da tabela **Frases dos e-mails de encomenda** e mudam sem atualizar o módulo. Com a IA ligada, ela diz também o que é o produto e lê os e-mails em que nenhuma frase conhecida aparece, até 10 por dia. Sem a IA, a encomenda aparece sem o nome.
-- Se os últimos 5 e-mails de uma loja não falaram de encomenda e a IA está desligada, o quadro avisa. Ligue a IA ou acompanhe pelo código de rastreio.
+- Se os últimos 5 e-mails de uma loja não falaram de encomenda e a IA está desligada, o cartão avisa. Acompanhe pelo código de rastreio.
 - Pelas IAs: «o que chega hoje?». Cada encomenda fica 30 dias depois de chegar.
 - Para ver por onde a encomenda anda, com ou sem os e-mails, use o [Rastreio de encomendas](#rastreio-de-encomendas).
 
@@ -96,7 +97,7 @@ Precisa de uma conta pessoal do Google; as de empresa ou escola não usam essa A
 **O que vai**, cada um com a sua chave:
 
 - **Resumo do mês**: no dia 1, às 6 h, uma fonte com o mês que passou. Quantas fontes cabem depende do seu plano no Google.
-- **Guardar pela Conversa**: «guarda isso no notebook».
+- **Guardar pela Conversa**: «guarda isso no notebook». Com o **Usar IA** desligado, a chave chama **Guardar por uma IA conectada**, e só aparece com o conector MCP ligado.
 - **O que os módulos mandam**: um bloco do MemorIA ou um anexo, em até um minuto.
 
 O mesmo texto com o mesmo título nunca vai duas vezes. Com o notebook cheio, o cartão diz para apagar fontes ou **Criar notebook novo**, e o que falta espera. Nunca vão o IMEI, o número de série nem um telefone. O login fica fora do backup.

@@ -62,6 +62,7 @@ export function render() {
   const rapBefore = document.querySelector('.ch-quick'), rapTop = rapBefore ? rapBefore.scrollTop : 0, yBefore = window.scrollY;
   const withMsgs = () => !!document.querySelector('#ch-lista .ch-msg'), hadMsgs = withMsgs();
   if (!iaOn(e) && S.tela === 'conversas') S.tela = '';  // Sem a IA, não há conversas
+  if (!iaOn(e) && S.cheia && S.aberta && !S.tela) { S.aberta = false; document.body.classList.add('collapsed'); }  // Sem a Conversa, ao lado do painel só fica a Rádio
   document.body.dataset.screen = S.tela || (iaOn(e) ? 'conversa' : 'agora');
   $('#app').toggleAttribute('data-no-cursor', !!S.cheia);  // Na Tela cheia, o cursor num campo ficaria com o que o leitor de código de barras lê
   fixHistory();

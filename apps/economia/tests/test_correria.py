@@ -1328,7 +1328,7 @@ class ToolsViaAPI(Server):
         st, c = self.asks("GET", "/api/combustivel")
         self.assertEqual((st, c["cidade"], c["produtos"], c["buscando"]), (200, "Exemplópolis", [], False))
         # 40, com o economia_preco_bom (o Esse preço está bom? vai pela IA de pesquisar: com o Usar IA, sem depender do Gemini do CorrerIA)
-        self.assertEqual(len(d["ferramentas"]), 44)  # Com a como_usar; Com a por_acabando; Com a promocoes; Com o carrinho; Com a repor_dias; Com a cep; Com a escolher_marca; Com a avaliar_produto; Com a indicadores; com a cotas
+        self.assertEqual(len(d["ferramentas"]), 42)  # Sem as duas das listas prontas, que começam desligadas; Com a como_usar; Com a por_acabando; Com a promocoes; Com o carrinho; Com a repor_dias; Com a cep; Com a escolher_marca; Com a avaliar_produto; Com a indicadores; com a cotas
         self.assertIn("economia_lista", d["instrucoes"])
         st, d = self.tool_def("POST", {"nome": "por_na_lista", "argumentos": {"produto": "Pão de forma"}, "pessoa": {"id": "p1", "nome": "Ana"}, "cliente": "Claude"})
         self.assertEqual((st, d), (200, {"texto": "Pus Pão de forma na lista. O preço vem na próxima busca do EconomIA."}))

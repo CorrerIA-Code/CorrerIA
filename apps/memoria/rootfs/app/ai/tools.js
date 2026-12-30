@@ -10,6 +10,7 @@
 //
 // Each tool: {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. callTool() returns {texto, events}.
 import { PERIODS, PAPERS, normTime, buildSchedule, dayReminders, currentAt, nextAfter, minutesOf, fmtMin, periodAt, periodTimes, ownerName, occurrence } from "../services/schedule.js";
+import { ONLY_WITH, featuresOf, listTools } from "./tool-list.js";
 import { saidOfPhotos, spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
 import { firstLine, appendText, appendLink, freeColor, checkOf, didFind, whereFound, putPhotos, photoExcerpt } from "../helpers/writing.js";
 import { withWhatHas, sheetItems } from "../services/ingredients.js";
@@ -31,6 +32,8 @@ const MAX_LIST = 200; // sheets in one answer
 const SUMMARY_PER_BLOCK = 15; // the last sheets of each block in the summary
 const READ_BUDGET = 40000; // characters of text in memoria_ler_bloco
 const PERIOD_IDS = PERIODS.map((p) => p.id);
+
+export { SENTENCES, featuresOf, listTools } from "./tool-list.js";
 
 export const INSTRUCTIONS =
   "MemorIA: as anotações da casa em blocos (cadernos), cada um com folhas de texto; a primeira linha da folha é o título. " +
@@ -56,9 +59,10 @@ const SHEET = {
 };
 const TIMES = { type: "array", items: { type: "string" }, description: "Horários HH:MM, como 07:00 e 22:30." };
 const ARCHIVED = { type: "boolean", description: "true: inclui os blocos arquivados." };
+export const OWNER_FIELD = { type: "string", description: "De quem é: o nome de uma pessoa da casa (só ela vê o bloco no Agora); vazio ou Todos: de todos." };
 const BLOCK_FIELDS = {
   categoria: { type: "string", description: "O id ou o nome da categoria." },
-  de: { type: "string", description: "De quem é: o nome de uma pessoa da casa (só ela vê o bloco no Agora); vazio ou Todos: de todos." },
+  de: OWNER_FIELD,
   cor: { type: "string", enum: COLORS },
   papel: { type: "string", enum: PAPERS },
   periodos: { type: "array", items: { type: "string", enum: PERIOD_IDS }, description: "Quando abre sozinho: manha, tarde e noite." },
@@ -395,50 +399,11 @@ export const MANUAL = new Manual("MemorIA"); // O DOCS.md, lido na primeira perg
 TOOLS.push({ nome: "como_usar", titulo: "Como usar o MemorIA", grava: false, descricao: MANUAL.descricao(), entrada: obj({ pergunta: { type: "string", description: "A pergunta, com as palavras da pessoa." } }, ["pergunta"]) });
 const BY_NAME = new Map(TOOLS.map((f) => [f.nome, f]));
 
-/**
- * O que está ligado em Mais › Configurações, com os ids do recursos do correria.json (o contrato da família): categorias (Opções › Usar categorias),
- * comodos e equipamentos (Integrações › InventarIA), bens (Bens do InventarIA, que só vale com os cômodos ou os equipamentos) e ia (Integrações ›
- * Usar IA).
- */
-export function featuresOf(app, { notebook = false, compras: purchases = false, cardapio: mealPlan = false } = {}) {
-  const a = app && typeof app === "object" ? app : {};
-  const rooms = a.rooms_on === true;
-  const equipmentList = a.equips_on === true;
-  // Notebook, o CorrerIA ligado aqui e conectado ao Gemini Notebook (o estado.json dele)
-  return { categorias: a.cats_off !== true, comodos: rooms, equipamentos: equipmentList, bens: a.bens_on === true && (rooms || equipmentList), ia: a.ai_off !== true, receita: a.receita_on === true, notebook: notebook === true, compras: purchases === true, cardapio: mealPlan === true };
-}
-const EVERYTHING = { categorias: true, comodos: true, equipamentos: true, bens: true, ia: true, receita: true, notebook: true, compras: true, cardapio: true };
-// o que cada chave desligada tira da lista: as ferramentas, os campos das outras e as frases que falam dela
-// ("inventario": os cômodos e os equipamentos desligados)
-const ONLY_WITH = { nova_categoria: "categorias", editar_categoria: "categorias", ler_arquivo: "ia", receita_do_link: "receita", mandar_ao_notebook: "notebook", por_na_lista: "compras", cardapio: "cardapio", mudar_cardapio: "cardapio" };
-const FIELD_OF = { categoria: "categorias", comodos: "comodos", comodo: "comodos", equipamentos: "equipamentos", equipamento: "equipamentos" };
-/** [o recurso, a ferramenta ("": as instruções), o trecho, o que fica no lugar] */
-export const SENTENCES = [
-  ["categorias", "", "Um bloco pode ter categoria e abrir sozinho", "Um bloco pode abrir sozinho"],
-  ["categorias", "resumo", "Visão geral: as categorias, os blocos (categoria, de quem é,", "Visão geral: os blocos (de quem é,"],
-  ["categorias", "buscar", "limitar a um bloco ou a uma categoria", "limitar a um bloco"],
-  ["categorias", "ler_bloco", "um arquivado): a categoria, de quem é,", "um arquivado): de quem é,"],
-  ["categorias", "editar_bloco", "o nome, a categoria (vazio tira a categoria), de quem é", "o nome, de quem é"],
-  ["categorias", "alterar_blocos", "a categoria e/ou de quem é", "de quem é"],
-  ["inventario", "resumo", " Com a ligação com o InventarIA, cada bloco diz os cômodos e os equipamentos dele, e comodo ou equipamento deixam só os desse.", ""],
-  ["inventario", "editar_bloco", " Com a ligação com o InventarIA, comodos e equipamentos (a lista toda; vazia tira).", ""],
-];
-
-/**
- * What GET /api/integracao/ferramentas answers: only what is on (on: featuresOf(app); the ResolvIA's toolList). A tool
- * called anyway still says what is off (callTool).
- */
-export function listTools(on = EVERYTHING) {
-  const off = (id) => (id === "inventario" ? !on.comodos && !on.equipamentos : on[id] === false);
-  const text = (name, s) => SENTENCES.reduce((t, [id, n, src, to]) => (n === name && off(id) ? t.replace(src, to) : t), s);
-  const tools = TOOLS.filter((f) => !(ONLY_WITH[f.nome] && off(ONLY_WITH[f.nome]))).map((f) => {
-    const properties = Object.fromEntries(Object.entries(f.entrada.properties).filter(([k]) => !(FIELD_OF[k] && off(FIELD_OF[k]))));
-    const inputData = { ...f.entrada, properties, required: f.entrada.required.filter((k) => k in properties) };
-    return { ...f, descricao: text(f.nome, f.descricao), entrada: inputData, apaga: f.apaga === true };
-  });
-  return { instrucoes: text("", INSTRUCTIONS), ferramentas: tools };
-}
 const CATS_OFF = "Usar categorias está desligado no MemorIA (Mais › Configurações › Opções). Para ligar: memoria_mudar_opcoes com usar_categorias: true.";
+const OWNERS_OFF = "O Controle por pessoa está desligado no MemorIA (Mais › Configurações › Opções). Para ligar: memoria_mudar_opcoes com controle_por_pessoa: true.";
+const ownersOn = (store) => (store.data.app || {}).owners_off !== true;
+/** De quem o bloco é; "" com o Controle por pessoa desligado (o dono continua guardado). */
+const ownerOf = (store, b) => (ownersOn(store) ? b.owner || "" : "");
 
 // ------------------------------------------------------------------ helpers
 
@@ -519,7 +484,7 @@ const archivedDay = (b) => (b.archived ? toIsoDay(b.archived) : undefined);
  * the name (accents and case ignored, a unique start also works) or the id (person.ana). Without the people (Home
  * Assistant out of reach), the name as written.
  */
-function ownerOf(v, people) {
+function readOwner(v, people) {
   const name = ownerName(oneLine(v, 200));
   if (!name) return "";
   if (!people || !people.length) return name.slice(0, 80);
@@ -748,7 +713,7 @@ function summary(store, a, now, person, ctx = {}) {
     shown += last.length;
     const out = { id: b.id, nome: b.name };
     if (catName(store, b.category)) out.categoria = catName(store, b.category);
-    if (b.owner) out.de = b.owner;
+    if (ownerOf(store, b)) out.de = b.owner;
     Object.assign(out, invOut(inv, b));
     if (b.archived) out.arquivado = archivedDay(b);
     else if (opens(store, b)) out.abre = opens(store, b);
@@ -819,7 +784,7 @@ function readBlock(store, a, now, person, ctx = {}) {
   });
   const out = { id: b.id, nome: b.name };
   if (catName(store, b.category)) out.categoria = catName(store, b.category);
-  if (b.owner) out.de = b.owner;
+  if (ownerOf(store, b)) out.de = b.owner;
   Object.assign(out, invOut(ctx.inv, b));
   if (b.archived) out.arquivado = archivedDay(b);
   else if (opens(store, b)) out.abre = opens(store, b);
@@ -953,7 +918,7 @@ function blockFields(store, a, existing, people, inv = null) {
     out.name = name;
   }
   if (has(a, "categoria")) out.category = oneLine(a.categoria, 200) ? findCategory(store, a.categoria).id : "";
-  if (has(a, "de")) out.owner = ownerOf(a.de, people);
+  if (has(a, "de")) out.owner = readOwner(a.de, people);
   if (has(a, "cor")) out.color = color(a.cor);
   if (has(a, "papel")) out.paper = paper(a.papel);
   if (has(a, "periodos")) out.periods = periods(a.periodos);
@@ -970,7 +935,7 @@ function describeBlock(store, b, inv = null) {
   return [
     b.name,
     catName(store, b.category) ? `categoria ${catName(store, b.category)}` : catsOn(store) ? "sem categoria" : "",
-    b.owner ? `de ${b.owner}` : "",
+    ownerOf(store, b) ? `de ${ownerOf(store, b)}` : "",
     lig.comodos ? `cômodo ${lig.comodos}` : "",
     lig.equipamentos ? `equipamento ${lig.equipamentos}` : "",
     b.color,
@@ -1099,7 +1064,7 @@ function updateBlocks(store, a, now, people) {
   if (!ids.length) throw new ToolError("blocos: a lista dos blocos (os ids ou os nomes).");
   const fields = {};
   if (has(a, "categoria")) fields.category = oneLine(a.categoria, 200) ? findCategory(store, a.categoria).id : "";
-  if (has(a, "de")) fields.owner = ownerOf(a.de, people);
+  if (has(a, "de")) fields.owner = readOwner(a.de, people);
   if (!Object.keys(fields).length) throw new ToolError("Diga o que muda: categoria e/ou de.");
   const blocks = [...new Map(ids.map((v) => findBlock(store, v)).map((b) => [b.id, b])).values()];
   const events = [];
@@ -1380,7 +1345,7 @@ export async function readFile(args, attachment, read, attachments = null) {
 export function callTool(name, args, { store, now = new Date(), pessoa: person = "", people = null, aplicar: apply = null, backup = null, inv = null, hist = null, notebook = null, vencendo: expiring = [] }) {
   const n = String(name || "");
   if (!BY_NAME.has(n)) throw new UnknownTool(`Ferramenta desconhecida: ${oneLine(name, 60) || "(sem nome)"}.`);
-  const a = args && typeof args === "object" && !Array.isArray(args) ? args : {};
+  let a = args && typeof args === "object" && !Array.isArray(args) ? args : {};
   const fields = (l) => Object.keys((l.find((f) => f.nome === n) || BY_NAME.get(n)).entrada.properties);
   const leftover = unknownArgument(a, fields(TOOLS), fields(listTools(featuresOf(store.data.app, { notebook: true, compras: true })).ferramentas));
   if (leftover) throw new ToolError(leftover);
@@ -1389,6 +1354,10 @@ export function callTool(name, args, { store, now = new Date(), pessoa: person =
   if (n === "receita_do_link") throw new ToolError(NO_INCOME); // ela abre o site: o linkRecipe
   // Fora da lista com Usar categorias desligado; chamada assim mesmo, diz o que está desligado
   if (!catsOn(store) && (ONLY_WITH[n] === "categorias" || (has(a, "categoria") && oneLine(a.categoria, 200)))) throw new ToolError(CATS_OFF);
+  const ownersOff = !ownersOn(store) && BY_NAME.get(n).entrada.properties.de === OWNER_FIELD;
+  if (ownersOff && has(a, "de") && oneLine(a.de, 200)) throw new ToolError(OWNERS_OFF);
+  // Vazio com a opção desligada, o campo não tira a categoria nem o dono, que ficam guardados
+  a = Object.fromEntries(Object.entries(a).filter(([k]) => !(k === "de" && ownersOff) && !(k === "categoria" && !catsOn(store))));
   try {
     if (READ[n]) return { texto: READ[n](store, a, now, person, { inv, hist, vencendo: expiring }), events: [] };
     return WRITE[n](store, a, now, people, { pessoa: person, aplicar: apply, backup, inv, notebook });

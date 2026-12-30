@@ -80,6 +80,11 @@ export function storeRounds(r) {
 }
 export const roundsOn = e => !!(e && e.rondas && e.rondas.ligado);
 export const iaOn = e => !!e && e.ia_on !== false;  // Sem a IA, some a Conversa (o app abre no Agora)
+// Onde se conversa, só com o que está ligado: talkPlaces(e, 'na Conversa', 'no') → «na Conversa, no WhatsApp e no Telegram»
+export const talkPlaces = (e, first, at, last = 'e') => {
+  const xs = [first, ...((e.config || {}).whatsapp ? [`${at} WhatsApp`] : []), ...((e.telegram || {}).on ? [`${at} Telegram`] : [])];
+  return xs.length > 1 ? `${xs.slice(0, -1).join(', ')} ${last} ${xs[xs.length - 1]}` : xs[0];
+};
 const daysAgo = d => d == null ? 'nunca' : d === 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`;
 function roundsBlock() {
   const R = S.ch.rondas, E = (S.e && S.e.rondas) || {};

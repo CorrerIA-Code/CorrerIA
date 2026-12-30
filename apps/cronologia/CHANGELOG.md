@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.283.3
+
+- **Recompensas desligadas**: a **Pontuação** sai do **Mais**, e os pontos saem da janela da rotina e da manutenção, da **Ordem dos cartões** e dos textos. Tudo volta quando você liga **Usar recompensas**, com os pontos que cada rotina já tinha.
+- **Tela cheia dentro do CorrerIA**: com a IA do CorrerIA desligada, o **Conversar** sai do alto do painel. Precisa do CorrerIA 1.239.3.
+- **O tempo nos compromissos**: desligado, ele também não vai mais nas respostas da agenda pela Conversa.
+- **Local e observações desligado**: pela Conversa, a IA também não escreve os dois num compromisso e diz qual opção ligar. O que já está escrito continua à vista e não se perde.
+- **Hora de sair desligada**: a IA não oferece mais o aviso para chegar na hora.
+- **Cartão IA**: só cita o Claude, o Gemini e o ChatGPT do CorrerIA com o **Usar com o CorrerIA** ligado.
+
 ## 1.283.2
 
 - **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.

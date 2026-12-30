@@ -11,6 +11,8 @@ from services import allergy, at_home, generics, list_sync, offers, popular_phar
 from stores import site_age
 from assistant import schema
 
+LISTS_OFF = "As listas prontas estão desligadas no EconomIA (Mais › Configurações › Opções › Listas prontas)."
+
 
 def _tool_list(a, cfg, of):
     items, generated = export.list_data(cfg, of)
@@ -295,8 +297,8 @@ def _tool_change(a, cfg, of):
             fields["setor"] = s
             mud.append(f"comprar no {common.SECTOR_NAME[s]}" if s != "farmacias" else "comprar na farmácia")
     if a.get("lista"):  # O Mover para a lista do Selecionar
-        if (cfg.get("opcoes") or {}).get("listas") is not True:
-            raise schema.ToolError("As listas prontas estão desligadas no EconomIA (Mais › Configurações › Opções › Listas prontas).")
+        if not restock.enabled_lists(cfg):
+            raise schema.ToolError(LISTS_OFF)
         target = shopping_list._ready_list(a, cfg)
         fields["listas"] = [target["id"]]
         mud.append(f'na lista {target["nome"]}')
@@ -307,8 +309,8 @@ def _tool_change(a, cfg, of):
 
 
 def _tool_new_list(a, cfg, of):
-    if (cfg.get("opcoes") or {}).get("listas") is not True:
-        raise schema.ToolError("As listas prontas estão desligadas no EconomIA (Mais › Configurações › Opções › Listas prontas).")
+    if not restock.enabled_lists(cfg):
+        raise schema.ToolError(LISTS_OFF)
     name = " ".join(str(a.get("nome") or "").split())[:30]
     if not name:
         raise schema.ToolError("Falta o nome da lista.")
@@ -344,6 +346,8 @@ def _tool_choose(a, cfg, of):
 
 
 def _tool_edit_list(a, cfg, of):
+    if not restock.enabled_lists(cfg):
+        raise schema.ToolError(LISTS_OFF)
     all_lists = [x for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id")]
     k = text.norm(a.get("lista") or "")
     target = next((x for x in all_lists if x["id"] == a.get("lista") or text.norm(x.get("nome")) == k), None) or next((x for x in all_lists if k and k in text.norm(x.get("nome"))), None)

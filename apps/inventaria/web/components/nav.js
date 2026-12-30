@@ -1,7 +1,7 @@
 /* A barra lateral e a de baixo. */
 import { viewLovedOnes } from "../core/constants.js";
 import { base, hashOf, inAppNavs, setInAppNavs } from "../core/router.js";
-import { D, S, KIND, aiOn, assetsOn, consOn, itemsOn, mainTab, researchName } from "../core/state.js";
+import { D, S, KIND, aiOn, assetsOn, consOn, goodsNoun, itemsOn, mainTab, researchName } from "../core/state.js";
 import { IN_MORE } from "../core/theme.js";
 import { roomPoint } from "../helpers/colors.js";
 import { $, $$, APP_ICON, BRAND, PREVIEW, ic, int, numTxt } from "../helpers/format.js";
@@ -108,7 +108,7 @@ function addHere(r = base) {
   const so = (act, thing, reader = thing.toLowerCase(), kind = "") => ({ act, coisa: thing, leitor: reader, kind });
   if (r.name === "cats") return so("cat-new", "Nova categoria", undefined, itemsOn() || assetsOn() ? "" : "consumiveis");
   if (r.name === "rooms" && itemsOn()) return so("room-new", "Novo cômodo");
-  if (r.name === "vendas") return so("venda-escolher", "Pôr à venda", "item à venda");
+  if (r.name === "vendas") return so("venda-escolher", "Pôr à venda", `${goodsNoun()[0]} à venda`);
   if (r.name === "amados") return viewLovedOnes() === "odiei" ? so("odiar-nova", "Odiar marca ou produto", "marca ou produto odiado")
     : so("amar-nova", "Amar marca ou produto", "marca ou produto amado"); // O Amar, o espelho do Odiar
   if (r.name === "bens") return so("add-menu", "Novo bem"); // nos Bens e nos Consumíveis, o menu abre direto o editor

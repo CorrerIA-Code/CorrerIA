@@ -8,7 +8,7 @@ from functools import partial
 from shared import pdf
 from shared.card_order import in_saved_order
 
-WHAT_IT_IS = "os módulos na Conversa, no WhatsApp e em outras IAs"
+WHAT_IT_IS, WITHOUT_AI = "os módulos na Conversa, no WhatsApp e em outras IAs", "os módulos num lugar só"  # O mesmo da tela (whatItIs)
 # O raio da marca, num quadrado de 24, e os ícones da tela do relatório (os mesmos da tela), para o PDF ficar igual à tela
 ICON_SET = {
     "ronda": '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
@@ -197,7 +197,7 @@ def pdf_color(color):
     return pdf.rgb_color(color if str(color or "").startswith("#") and len(str(color)) == 7 else "#FF5A4F")
 
 
-def top_edge(doc, M, y, W, rgb_color, title, parts):
+def top_edge(doc, M, y, W, rgb_color, title, parts, with_ai=True):
     """O cartão do alto do Relatório e do O ano da casa. partes: a contagem, o período e quando, em duas linhas quando não cabem numa."""
     rows = [""]
     for p in filter(None, parts):
@@ -206,11 +206,11 @@ def top_edge(doc, M, y, W, rgb_color, title, parts):
             rows.append(p)
         else:
             rows[-1] = together
-    return pdf_parts.top_edge(doc, M, W, rgb_color, tuple(c * 0.62 for c in rgb_color), "Correr", WHAT_IT_IS, title, rows,
+    return pdf_parts.top_edge(doc, M, W, rgb_color, tuple(c * 0.62 for c in rgb_color), "Correr", WHAT_IT_IS if with_ai else WITHOUT_AI, title, rows,
                            lambda d, x, top, size, color: pdf_parts.brand(d, x + size / 2, top + size / 2, color, 2.8), y) + 14
 
 
-def generate_pdf(data, color="#FF5A4F", now=None, order=(), hidden_items=()):
+def generate_pdf(data, color="#FF5A4F", now=None, order=(), hidden_items=(), with_ai=True):
     """Gera o PDF A4 do relatório das rondas usando pdf.Documento. ordem e ocultos: a Ordem dos cartões da tela."""
     now = now or datetime.now()
     rgb_color = pdf_color(color)
@@ -240,7 +240,7 @@ def generate_pdf(data, color="#FF5A4F", now=None, order=(), hidden_items=()):
     done_list = data["resumo"]["feitas"]
     countdown = f"{done_list} {'ronda feita' if done_list == 1 else 'rondas feitas'}"
     # O título, o mesmo nome da tela
-    y = top_edge(doc, M, y, W, rgb_color, "Relatório", [data["ronda_nome"] if data.get("ronda") else "", countdown, per["texto"], now.strftime("%d/%m/%Y às %H:%M")])
+    y = top_edge(doc, M, y, W, rgb_color, "Relatório", [data["ronda_nome"] if data.get("ronda") else "", countdown, per["texto"], now.strftime("%d/%m/%Y às %H:%M")], with_ai)
 
     # cada número no cartão dele, como na tela: o ícone num quadrado na cor do app (o atrasado em vermelho) e o nome em cima,
     # o número embaixo e a linha pequena; o Em dia com o anel das que têm prazo

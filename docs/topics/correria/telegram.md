@@ -4,6 +4,8 @@
 
 As pessoas conversam com os módulos por um **bot** do Telegram, criado por vocês e só da casa. O bot responde como o WhatsApp, e a conversa com ele [não tem custo](https://core.telegram.org/bots/faq#broadcasting-to-users). O CorrerIA é que pergunta ao Telegram se há mensagem: não precisa de endereço na internet, de https nem de porta no roteador, com e sem o Home Assistant.
 
+Quem responde é a IA: o cartão só aparece com a chave **Usar IA** ligada, em **Mais › Configurações › Integrações › IA**.
+
 ### Criar o bot
 
 1. No Telegram, abra o [@BotFather](https://t.me/BotFather), que é do próprio Telegram, e mande `/newbot`.

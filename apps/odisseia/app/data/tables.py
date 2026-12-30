@@ -7,16 +7,18 @@ import settings
 from integrations import store_codes, streaming_services
 from services import age_rating
 from shared import ai_errors, amazon_app, api_versions, outside_pages
-from shared.google_limits import OnlyTable
+from shared.google_limits import TITLE as GOOGLE, OnlyTable
 from shared.live_tables import check_addresses
 
 ADDRESSES, AMAZON, STORES = "service-addresses", "amazon-app", "store-codes"
 TITLES = {AMAZON: "Entrada na Amazon, para o Kindle", STORES: "Entrada nas lojas de jogos", age_rating.TABLE: age_rating.TITLE, streaming_services.TABLE: "Streamings do Brasil"}
+OMDB = "Limite da OMDb"
+OF_KINDS = {TITLES[AMAZON]: ("livro",), GOOGLE: ("livro",), TITLES[STORES]: ("jogo",), OMDB: ("filme", "serie"), age_rating.TITLE: ("filme", "serie"),
+            TITLES[streaming_services.TABLE]: ("filme", "serie")}  # de que tipo é cada linha do cartão
 # O da Steam leva a chave da pessoa junto: nunca pode ser outro
 DOMAINS = {"itad": "isthereanydeal.com", "cheapshark": "cheapshark.com", "epic_free_games": "epicgames.com", "steam": "steampowered.com", "gamerpower": "gamerpower.com",
            "brasilapi": "brasilapi.com.br"}
 PAGES = {"prime_history": "github.com"}  # as que a tela só abre
-
 
 
 def check_services(data):
@@ -24,11 +26,25 @@ def check_services(data):
     outside_pages.check_pages(data, PAGES)
 
 
-LIMITS = OnlyTable(os.path.join(settings.HERE, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros", more={"Limite da OMDb": ("omdb",)},
+LIMITS = OnlyTable(os.path.join(settings.HERE, "tables"), os.path.join(settings.DATA_DIR, "tabelas"), settings.log, "livros", more={OMDB: ("omdb",)},
                    others={ADDRESSES: check_services, api_versions.TABLE: api_versions.check_table, AMAZON: amazon_app.check_table, STORES: store_codes.check_table, ai_errors.TABLE: ai_errors.check_table, age_rating.TABLE: age_rating.check_table,
                            streaming_services.TABLE: streaming_services.check_table}, titles=TITLES,
                    uses={api_versions.TABLE: api_versions.use_table, streaming_services.TABLE: streaming_services.use_table, ai_errors.TABLE: ai_errors.use_table})
 TABLES = LIMITS.tables
+
+
+def _of_the_house(name, kinds):
+    return any(kinds.get(k) for k in OF_KINDS[name]) if name in OF_KINDS else True
+
+
+def for_screen(kinds):
+    """As linhas do cartão Tabelas, sem as de um tipo desligado em Mais › Opções. kinds: {tipo: ligado}. A tabela continua em dia, para quando ele voltar."""
+    return [row for row in LIMITS.for_screen() if _of_the_house(row["nome"], kinds)]
+
+
+def refresh_now(kinds):
+    done = LIMITS.refresh_now()
+    return {**done, "changed": [name for name in done["changed"] if _of_the_house(name, kinds)], "tables": [row for row in done["tables"] if _of_the_house(row["nome"], kinds)]}
 
 
 def address(name):

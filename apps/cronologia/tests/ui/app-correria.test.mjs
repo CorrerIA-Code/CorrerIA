@@ -72,6 +72,18 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     assert.equal(app._conv.fixa, true);
   });
 
+  it("com a IA do CorrerIA desligada, sem o Conversar; o Sair fica, e um CorrerIA de antes, que não diz, continua com ele", async () => {
+    const app = await open();
+    const names = () => controls(app.render()).filter((c) => /full-btn/.test(c.attrs)).map((c) => c.aria);
+    send(app, { conversa: { aberta: false, conversar: false } });
+    assert.equal(names().includes("Conversar"), false);
+    assert.ok(names().includes("Sair da tela cheia"));
+    send(app, { conversa: { aberta: false, conversar: true } });
+    assert.ok(names().includes("Conversar"), "ligada de novo, volta");
+    send(app, { conversa: { aberta: true } });
+    assert.ok(names().includes("Conversar"));
+  });
+
   it("1.221.0: quantas mensagens da Conversa a pessoa não leu, no botão Conversar; zero, sem número; um CorrerIA de antes, o ponto", async () => {
     const app = await open();
     const conv = () => controls(app.render()).find((c) => /full-btn conv/.test(c.attrs));

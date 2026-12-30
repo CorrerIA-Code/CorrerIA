@@ -9,7 +9,7 @@ import { fail, toast } from "../components/toast.js";
 import { siteOf } from "../components/web-photos.js";
 import { CCAT, durEnd, durNum, durText, stillMissing, finalDate, byExpiry, valData } from "../core/constants.js";
 import { base } from "../core/router.js";
-import { D, S, attOn, consOn, deprecOn, isArea, snippet, tagOf, vl, zonesOn } from "../core/state.js";
+import { D, S, assetsOn, attOn, consOn, deprecOn, goodsNoun, isArea, itemsOn, snippet, tagOf, vl, zonesOn } from "../core/state.js";
 import { $, APP_ICON, LS, closedTop, ic, icTxt, int, money, moneyR, plural, qtyClean, src } from "../helpers/format.js";
 import { chartsSortOrder } from "../shared/card-order.js";
 import { html, live, nothing, chunks, repeat } from "../shared/lit.js";
@@ -153,16 +153,16 @@ export function viewReport() {
   const parts = D.pat.length ? whereAmount(chartData(), "rg", false) : "";
   // Sem os itens e sem os consumíveis, o Mostrar fotos fica à vista, com a escolha guardada, só de leitura (`leitura`: o porquê no title)
   const swBtn = (cls, inp, icon, label, on, reading = "") => html`<label class="btn rep-sw ${cls}${reading ? " only-reading" : ""}" aria-disabled=${reading ? 'true' : nothing} title=${reading || nothing}>${ic(icon, "sm")}<span class="rep-sw-l">${label}</span><span class="switch"><input type="checkbox" role="switch" switch data-input="${inp}" .checked=${live(!!on)} ?disabled=${reading}><span class="track"></span></span></label>`;
-  const nTools = 3 + (nc ? 1 : 0);
+  const house = itemsOn() || assetsOn(), many = goodsNoun()[1], nTools = 2 + (house ? 1 : 0) + (nc ? 1 : 0);
   // A coluna da foto só quando algum item tem uma; as classes das colunas são do bloco do celular (style.css) e dão a largura de cada uma, a mesma
   // em todos os cômodos (o cols)
   const photoOf = (it) => (withPhotos && it.photos && it.photos[0]) || "", thPhoto = html`<th class="t"><span class="sr">Foto</span></th>`;
   const tdPhoto = (it) => html`<td class="t">${photoOf(it) ? html`<img src="${src(photoOf(it))}" alt="" width="44" height="44" loading="lazy" decoding="async">` : ""}</td>`;
   const tdName = (it) => html`<td class="c">${tagOf(it)}</td><td class="n">${it.name}${it.details ? html`<span class="d">${snippet(it.details, 140)}</span>` : ""}${photoOf(it) && (it.photoSrc || {})[photoOf(it)] ? html`<span class="d">Foto ilustrativa, de ${siteOf(it.photoSrc[photoOf(it)])}</span>` : ""}</td>`;
   const cf = D.pat.some(photoOf), cols = (zone) => html`<colgroup>${cf ? html`<col class="t">` : ""}<col class="c"><col>${zone ? html`<col class="z">` : ""}<col class="q"><col class="v"></colgroup>`;
-  const noPhotos = withItems || withCons ? "" : nc ? "Ligue o Mostrar itens ou o Mostrar consumíveis para escolher." : "Ligue o Mostrar itens para escolher.";
+  const noPhotos = withItems || withCons ? "" : `Ligue o ${[house && `Mostrar ${many}`, nc && "Mostrar consumíveis"].filter(Boolean).join(" ou o ")} para escolher.`;
   // O que se mostra fica no Filtros, que fecha pelo título, e só o Baixar PDF fora
-  const repShut = closedTop("rep-filtros"), repShow = [withItems && "itens", withCons && "consumíveis", withPhotos && "fotos"].filter(Boolean).join(", ");
+  const repShut = closedTop("rep-filtros"), repShow = [withItems && house && many, withCons && "consumíveis", withPhotos && "fotos"].filter(Boolean).join(", ");
   const repVal = `${D.houseCount ? "Completo, " : ""}${repShow ? `${D.houseCount ? "com" : "Com"} ${repShow}` : `${D.houseCount ? "só" : "Só"} os números e os gráficos`}`;
   // cada cartão da Ordem dos cartões; um sem nada para mostrar não entra
   const itemList = (r) => {
@@ -171,7 +171,7 @@ export function viewReport() {
     const assets = r === D.bens, zc = zonesOn() && !assets;
     return html`<section class="rep-room${assets ? " rep-bens" : ""}"><h2><span class="mt">${r.code}</span>${r.name}</h2>
           <p class="rs">${assets ? `${plural(its.length, "bem", "bens")} fora de casa` : plural(its.length, "item", "itens")}, ${money(D.roomTotals.get(r.id) || 0)}</p>
-          <table class="rtable rcols">${cols(zc)}<thead><tr>${cf ? thPhoto : ""}<th>Código</th><th>Item</th>${zc ? html`<th>Zona</th>` : ""}<th class="r">Qtd.</th><th class="r">Valor</th></tr></thead><tbody>
+          <table class="rtable rcols">${cols(zc)}<thead><tr>${cf ? thPhoto : ""}<th>Código</th><th>${itemsOn() ? "Item" : "Bem"}</th>${zc ? html`<th>Zona</th>` : ""}<th class="r">Qtd.</th><th class="r">Valor</th></tr></thead><tbody>
           ${its.map((it) => html`<tr>${cf ? tdPhoto(it) : ""}${tdName(it)}${zc ? html`<td class="z">${it.zone || ""}</td>` : ""}
             <td class="r q${qtyClean(it.qty) === "1" ? " one" : ""}">${qtyClean(it.qty)}</td><td class="r v">${money(vl(it))}</td></tr>`)}
           </tbody><tfoot><tr>${cf ? html`<td class="t"></td>` : ""}<td colspan="${zc ? 4 : 3}">${assets ? "Total dos bens" : "Subtotal"}</td><td class="r">${money(D.roomTotals.get(r.id) || 0)}</td></tr></tfoot></table></section>`;
@@ -189,10 +189,8 @@ export function viewReport() {
           </tbody><tfoot><tr>${cf ? html`<td class="t"></td>` : ""}<td colspan="3">Total dos consumíveis</td><td class="r">${plural(its.length, "consumível", "consumíveis")}</td></tr></tfoot></table></section>`;
   };
   const C = {
-    kpis: html`<div class="kpis rtotal" style="${kpiN(moneyR(D.houseTotal), nb ? moneyR(D.bensTotal) : "")}">
-        ${kpiCard("wallet", nb ? "Na casa" : "Patrimônio", moneyR(D.houseTotal))}
-        ${kpiCard("package", "Itens", int(D.houseCount))}
-        ${kpiCard("rooms", "Cômodos", int(D.rooms.length))}
+    kpis: html`<div class="kpis rtotal" style="${kpiN(itemsOn() ? moneyR(D.houseTotal) : "", nb ? moneyR(D.bensTotal) : "")}">
+        ${itemsOn() ? chunks([kpiCard("wallet", nb ? "Na casa" : "Patrimônio", moneyR(D.houseTotal)), kpiCard("package", "Itens", int(D.houseCount)), kpiCard("rooms", "Cômodos", int(D.rooms.length))]) : ""}
         ${nb ? kpiCard("car", "Bens", moneyR(D.bensTotal)) : ""}
         ${nc ? kpiCard("drop", "Consumíveis", int(D.consItems.length)) : ""}
       </div>`,
@@ -217,16 +215,16 @@ export function viewReport() {
       <div class="upper-list"><button type="button" class="filters-h" id="rep-filters-h" tabindex="-1" data-act="rep-filtros" aria-expanded="${!repShut}">${ic("sliders", "sm")}<span>Filtros${repShut ? html`<span class="filters-val"> · ${repVal}</span>` : ""}</span>${ic("chev", "sm arrow")}</button>
       <div class="sfilters rep-choice" ?hidden=${repShut}>${D.houseCount ? repKind(false) : ""}
       <div class="rep-filter" style="--n:${nTools - 1}">
-      ${swBtn("rep-itens", "rep-items", "list", "Mostrar itens", withItems)}
+      ${house ? swBtn("rep-itens", "rep-items", "list", `Mostrar ${many}`, withItems) : ""}
       ${nc ? swBtn("rep-cons", "rep-cons", "drop", "Mostrar consumíveis", withCons) : ""}
       ${swBtn("rep-fotos", "rep-photos", "image", "Mostrar fotos", withItems || withCons ? withPhotos : LS.get("reportPhotos", true), noPhotos)}
       </div></div></div>
       ${/* Com todos os cartões escondidos não há o que baixar */ body.length || !(D.pat.length || nc) ? html`<a class="btn primary rep-pdf" data-act="rep-pdf" href="${reportPdfHref(withPhotos, withItems, withCons)}" download="inventario-${day}.pdf">${ic("download")}Baixar PDF</a>` : html`<button type="button" class="btn primary rep-pdf" disabled>${ic("download")}Baixar PDF</button>`}
     </div>
     <article class="report">
-      ${repHeader(`${plural(D.houseCount, "item", "itens")} em ${plural(D.rooms.length, "cômodo", "cômodos")}${nc ? ` · ${plural(D.consItems.length, "consumível", "consumíveis")}` : ""}${deprecOn() ? " · valor de hoje" : ""} · ${when}`)}
+      ${repHeader(`${[itemsOn() ? `${plural(D.houseCount, "item", "itens")} em ${plural(D.rooms.length, "cômodo", "cômodos")}` : assetsOn() && plural(D.bensItems.length, "bem", "bens"), nc && plural(D.consItems.length, "consumível", "consumíveis")].filter(Boolean).join(" · ")}${deprecOn() ? " · valor de hoje" : ""} · ${when}`)}
       ${body.length ? repeat(body, (x) => x[0], (x) => x[1]) : (D.pat.length || nc ? html`<p class="muted order-empty">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>` : "")}
-      ${D.pat.length || nc ? "" : html`<p class="muted">Nenhum item cadastrado.</p>`}
+      ${D.pat.length || nc ? "" : html`<p class="muted">Nenhum ${house ? goodsNoun()[0] : "consumível"} cadastrado.</p>`}
       ${REPORT_BRAND}
     </article>
     <button type="button" class="order-end no-print" data-act="rel-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>`;

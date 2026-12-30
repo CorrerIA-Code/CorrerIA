@@ -84,7 +84,7 @@ function storeForm(x) {
 }
 function pricesCard() {
   const a = S.e.ajustes, it = S.e.lojas.itad, show = !it.chave || S.trocarITAD;
-  let h = doMerge(swSettings('precos', 'Menor preço', 'O menor preço de agora e o de todos os tempos dos jogos em Quero jogar e na lista de desejos da Steam.', 'percent'));
+  let h = doMerge(swSettings('precos', 'Menor preço', `O menor preço de agora e o de todos os tempos dos jogos em Quero jogar${a.loja_steam ? ' e na lista de desejos da Steam' : ''}.`, 'percent'));
   if (a.precos) {
     loadPre();
     const P = S.pre, opt = (v, n, current) => html`<option value="${v}" .selected=${live(String(v) === String(current))}>${n}</option>`;

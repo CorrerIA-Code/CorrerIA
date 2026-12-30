@@ -8,6 +8,7 @@ import { site } from "../shared/ai-usage.js";
 import { attrs, asText, html, chunks, valorVivo } from "../shared/lit.js";
 import { when } from "./conversations.js";
 import { icApp } from "./home.js";
+import { iaOn } from "./rounds-ask.js";
 
 // O preço da Meta, da tabela: «As 1.000 primeiras respostas do mês são grátis. Depois, a Meta cobra US$ 0,0068 por resposta.»
 const replyPrice = ({ gratis: freeOfCharge, dolar: dollar }) => (!dollar ? 'As respostas são grátis.'
@@ -121,9 +122,10 @@ export function peopleCard(e) {
     </section>`;
 }
 
-// o que a Conversa faz em cada app: consultar e mudar (as ferramentas) ou só perguntar à IA dele e, além de texto, mandar
+// o que a Conversa ou, sem a IA, uma IA conectada pelo MCP faz em cada app: consultar e mudar (as ferramentas) ou só perguntar à IA dele e, além de texto, mandar
 // fotos e PDF (pelo correria.json dele)
-function whatItDoes(a) {
+function whatItDoes(e, a) {
+  if (!iaOn(e)) return (e.mcp || {}).ligado && a.ferramentas ? `Uma IA conectada ${a.gravam ? 'consulta e muda' : 'só consulta'}.` : '';
   // O que o app recebe: o que ele lê com a IA dele (anexos) e o que as ferramentas dele recebem (guarda)
   const t = [...(a.anexos || []), ...(a.guarda || [])], photo = t.some(x => x.startsWith('image/')), pdf = t.includes('application/pdf');
   const le = photo && pdf ? 'fotos e PDF' : photo ? 'fotos' : pdf ? 'PDF' : '';
@@ -135,7 +137,7 @@ export function appsCard(e) {
   // Cada app diz Ligado (verde) ou Desligado ao lado do nome; os desligados vêm depois, embaixo de Desligados (n), com o ícone apagado
   const appName = a => html`<b class="wm">${a.nome.slice(0, -2)}<span>${a.nome.slice(-2)}</span></b>`;
   const st = on => html`<span class="app-st${on ? ' on' : ''}">${on ? 'Ligado' : 'Desligado'}</span>`;
-  const itemList = A.length ? chunks(A.map(a => html`<div class="app-l"><span class="rot-ic">${ic(icApp(a.nome))}</span><span class="app-t"><span class="app-n">${appName(a)}${st(true)}</span><small>${capitalize(a.assunto || '')}</small>${a.erro ? html`<small class="le error">${a.erro}</small>` : whatItDoes(a) ? html`<small class="le">${whatItDoes(a)}</small>` : ''}</span></div>`))
+  const itemList = A.length ? chunks(A.map(a => html`<div class="app-l"><span class="rot-ic">${ic(icApp(a.nome))}</span><span class="app-t"><span class="app-n">${appName(a)}${st(true)}</span><small>${capitalize(a.assunto || '')}</small>${a.erro ? html`<small class="le error">${a.erro}</small>` : whatItDoes(e, a) ? html`<small class="le">${whatItDoes(e, a)}</small>` : ''}</span></div>`))
     : html`<div class="status manual">Nenhum módulo ligado. ${ENABLE_APPS}</div>`;
   // Todos os apps da família aparecem; os que estão com a integração desligada, depois dos ligados, dizendo isso
   const D = e.apps_desligados || [];

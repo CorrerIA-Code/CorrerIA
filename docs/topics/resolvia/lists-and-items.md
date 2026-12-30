@@ -28,7 +28,7 @@ A **Nova tarefa** abre com a **Tarefa**, a **Lista** e o **Prazo**. Numa lista d
 - **Cômodo** e **Equipamento**, com o InventarIA.
 - **Quem faz**, com **Serviços externos** ligado.
 - **Pontos para quem concluir**, com as Recompensas.
-- **Observações** e **Lista**, no fim. Trocar a lista move a tarefa. O **Observações** se desliga em **Mais › Configurações › Opções › Exibição**; as que já existem continuam aparecendo.
+- **Observações** e **Lista**, no fim. Trocar a lista move a tarefa. O **Observações** se desliga em **Mais › Configurações › Opções › Exibição**; as que já existem continuam aparecendo. Desligado, a IA também não escreve observações pela Conversa.
 
 Os campos de texto aumentam puxando o canto de baixo, e o aparelho lembra o tamanho.
 

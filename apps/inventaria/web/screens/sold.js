@@ -9,7 +9,7 @@ import { fail, toast } from "../components/toast.js";
 import { finalizeThen } from "../components/viewer.js";
 import { refreshAll } from "../core/render.js";
 import { sheet } from "../core/router.js";
-import { S, shortDate, derive, removeItem, setRev, upsertItem, vl } from "../core/state.js";
+import { S, shortDate, derive, goodsNoun, removeItem, setRev, upsertItem, vl } from "../core/state.js";
 import { $, cursorNo, ic, int, money, moneyInput, plural } from "../helpers/format.js";
 import { clearBusy, draw, html, live, markBusy, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
@@ -19,10 +19,10 @@ import { PCTS, withPct, pctOf, pctLabel } from "./sales.js";
 // cada um sai do valor dele (o vl: o de hoje com o Valor de hoje ligado). Sem a Observação; por último, antes do Aplicar, **Como vão ficar** (o
 // preço de cada um), que fecha pelo título; o Desfazer volta o preço de antes
 export function selEditSale(its) {
-  const n = plural(its.length, "item", "itens");
+  const n = plural(its.length, ...goodsNoun());
   const base = new Map(its.map((i) => [i.id, Math.round((vl(i) || 0) * 100) / 100]));
   const noValue = its.filter((i) => !(base.get(i.id) > 0)).length;
-  if (noValue === its.length) { toast(its.length === 1 ? "O item não tem valor para calcular o preço." : "Nenhum tem valor para calcular o preço."); return; }
+  if (noValue === its.length) { toast(its.length === 1 ? `O ${goodsNoun()[0]} não tem valor para calcular o preço.` : "Nenhum tem valor para calcular o preço."); return; }
   const batch = batchDialog(n, html`
           <div class="field" data-f="pct"><span class="lbl" id="bv-l-pct">Percentual sobre o valor</span>
             <p class="help">O preço de venda sai do valor de cada um.${noValue ? ` ${noValue === 1 ? "Um sem valor fica com o preço de antes." : `${int(noValue)} sem valor ficam com o preço de antes.`}` : ""}</p>
@@ -36,7 +36,7 @@ export function selEditSale(its) {
     if (p === null) other.setAttribute("aria-invalid", "true"); else other.removeAttribute("aria-invalid");
     draw(chunks(its.map((i) => html`<li><span class="sale-price-n">${i.name}</span><span class="sale-price-v">${price(i, p) ? money(price(i, p)) : "Sem preço"}</span></li>`)), ul);
     // fechado, ao lado do título: quantos e a soma dos preços pedidos
-    previewData.dataset.vazio = `${plural(its.length, "item", "itens")} · ${money(its.reduce((t, i) => t + price(i, p), 0))}`;
+    previewData.dataset.vazio = `${plural(its.length, ...goodsNoun())} · ${money(its.reduce((t, i) => t + price(i, p), 0))}`;
     fieldValues(dlg);
     ok.disabled = p === null || p === KEEP;
   };
@@ -45,7 +45,7 @@ export function selEditSale(its) {
   applyBatch(batch, its.filter((i) => base.get(i.id) > 0), {
     muda: (i) => ({ sale: { price: withPct(base.get(i.id), pct()) } }),
     antes: (i) => ({ sale: { price: ((i || {}).sale || {}).price || "" } }), // o preço de antes ("" tira; a observação fica como está)
-    aviso: (n) => plural(n, "item alterado", "itens alterados"),
+    aviso: (n) => plural(n, ...goodsNoun().map((word, i) => `${word} ${i ? "alterados" : "alterado"}`)),
   });
 }
 /*: no Selecionar, o Tirar da venda (Vendas) e o Arquivar (Consumíveis), de uma vez pelo
@@ -60,7 +60,7 @@ async function inBatch(its, doChange, back, notice) {
   } catch (e) { fail(e); }
 }
 export const removeBatchFromSale = (its) => inBatch(its, { sale: false }, (i) => ({ id: i.id, sale: i.sale }),
-  (n) => (n === 1 ? "Fora da venda" : `${plural(n, "item", "itens")} fora da venda`));
+  (n) => (n === 1 ? "Fora da venda" : `${plural(n, ...goodsNoun())} fora da venda`));
 export const archiveBatch = (its) => inBatch(its, { archived: true }, (i) => ({ id: i.id, archived: false }),
   (n) => plural(n, "consumível arquivado", "consumíveis arquivados"));
 export const removeFromSale = (it) => changeItem(it, { sale: false }, { sale: it.sale }, "Fora da venda");

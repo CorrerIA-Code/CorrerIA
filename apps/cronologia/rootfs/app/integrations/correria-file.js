@@ -10,7 +10,7 @@ import { home, correria, football } from "../services/wiring.js";
  */
 export function featuresNow() {
   const app = store.data.app || {};
-  return { recompensas: !!home.scoreboardInfo().ativo, remedios: true, manutencao: true, contas: true, feriados: holidaysOn(), resolvia: app.resolvia_on === true, ia: !app.ai_off, anexos: true, futebol: football.index().on };
+  return { recompensas: !!home.scoreboardInfo().ativo, remedios: true, manutencao: true, contas: true, feriados: holidaysOn(), resolvia: app.resolvia_on === true, local: app.event_details === true || app.sair_on === true, observacoes: app.event_details === true, ia: !app.ai_off, anexos: true, futebol: football.index().on };
 }
 /** The novos of now: the Tarefa only with a list of tasks that takes new ones (the ResolvIA on). */
 export const newNow = () => newFromHere(home.index && home.index.todos && home.index.todos.lists, { recompensas: !!home.scoreboardInfo().ativo });

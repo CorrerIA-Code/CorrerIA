@@ -11,7 +11,7 @@ import { fail, toast } from "../components/toast.js";
 import { finalizeThen } from "../components/viewer.js";
 import { CAT, CATS } from "../core/constants.js";
 import { refreshAll } from "../core/render.js";
-import { D, S, aiOn, attOn, shortDate, derive, isArea, isAssets, isCons, removeItem, serpGroceryOn, setRev, upsertItem, vl } from "../core/state.js";
+import { D, S, aiOn, assetsOn, attOn, shortDate, derive, goodsNoun, isArea, isAssets, isCons, itemsOn, removeItem, serpGroceryOn, setRev, upsertItem, vl } from "../core/state.js";
 import { catColor, roomColor, roomPoint, roomPk } from "../helpers/colors.js";
 import { $, $$, LS, ic, icTxt, int, money, moneyInput, numTxt, plural } from "../helpers/format.js";
 import { attrs, draw, asText, html, live, chunks, valorVivo } from "../shared/lit.js";
@@ -31,10 +31,10 @@ export function viewSales() {
   const soldItems = (S.sold || []).toSorted((a, b) => String(b.soldAt || "").localeCompare(String(a.soldAt || "")) || String(b.soldTs || "").localeCompare(String(a.soldTs || "")));
   if (!its.length && !soldItems.length) {
     // Com a lista vazia, o Pôr à venda (o + também)
-    return html`<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nada à venda</h2><p>Escolha um item da casa ou um bem.</p>
+    return html`<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nada à venda</h2><p>Escolha ${[itemsOn() && "um item da casa", assetsOn() && "um bem"].filter(Boolean).join(" ou ")}.</p>
         <div class="acts"><button type="button" class="btn" data-act="venda-escolher">${ic("tag")}Pôr à venda</button></div></div></div>`;
   }
-  const how = LS.get("vendas-agrupar", "comodo");
+  const [one, many] = goodsNoun(), how = itemsOn() ? LS.get("vendas-agrupar", "comodo") : ""; // só os bens: um grupo só
   const key = (it) => how === "cat" ? (isArea(it.room) ? "Bens" : CAT[it.cat] || "Outros") : how === "comodo" ? (D.roomById.get(it.room) || {}).name || "Outros" : "";
   const names = [...new Set(its.map(key))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const request = its.reduce((t, i) => t + (+(i.sale || {}).price || 0), 0);
@@ -52,14 +52,14 @@ export function viewSales() {
         ${attOn() ? html`<button type="button" class="btn sm" data-act="vendido-anexos" data-id="${v.id}">${ic("clip", "sm")}Anexos${(v.anexos || []).length ? ` (${int(v.anexos.length)})` : ""}</button>` : ""}
         <button type="button" class="btn sm danger" data-act="vendido-apagar" data-id="${v.id}">${ic("trash", "sm")}Apagar</button></div></li>`;
   return html`<div class="mscreen vendas">
-      ${searchField("vendas", "Procurar item", foldGroups(".mscreen.vendas"))}
-      ${its.length ? html`${groupByHtml("vendas-agrupar", [["comodo", "Cômodo", "rooms"], ["cat", "Categoria", "grid"], ["", "Nenhum", "sort"]], how, "vendas-agrupar")}
+      ${searchField("vendas", `Procurar ${one}`, foldGroups(".mscreen.vendas"))}
+      ${its.length ? html`${itemsOn() ? groupByHtml("vendas-agrupar", [["comodo", "Cômodo", "rooms"], ["cat", "Categoria", "grid"], ["", "Nenhum", "sort"]], how, "vendas-agrupar") : ""}
         ${sel ? html`<div class="ssum sel"><button type="button" class="btn ghost icon sm" data-act="sel-end" aria-label="Cancelar seleção">${ic("close")}</button>
           <span class="sel-n">${ns ? plural(ns, "selecionado", "selecionados") : "Selecionar"}</span>
           <button type="button" class="btn ghost sm" data-act="sel-all">${ic("checks", "sm")}${ns && ns === its.length ? "Nenhum" : "Todos"}</button></div>`
-      : html`<div class="ssum"><span class="ssum-n">${plural(its.length, "item à venda", "itens à venda")}${request ? html` · <b>${money(request)}</b>` : ""}</span><button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button></div>`}
+      : html`<div class="ssum"><span class="ssum-n">${plural(its.length, `${one} à venda`, `${many} à venda`)}${request ? html` · <b>${money(request)}</b>` : ""}</span><button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button></div>`}
         ${how ? names.map((n) => { const ls = its.filter((i) => key(i) === n); const ck = how === "cat" && (CATS.find(([, v]) => v === n) || [])[0]; return groupMarkup("vendas-fechados", n, n, isAssets(ls[0].room) ? "home" : how === "cat" ? "grid" : "rooms", plural(ls.length, "item", "itens"), itemList(ls), "", ck ? catColor(ck) : how === "comodo" ? roomColor(ls[0].room) : ""); }) : groupMarkup("vendas-fechados", "-", "À venda", "tag", plural(its.length, "item", "itens"), itemList(its))}
-        ${sel ? selBar(ns, plural(ns, "item", "itens"), "sel-tirar-venda", "close", "Tirar da venda") : ""}`
+        ${sel ? selBar(ns, plural(ns, one, many), "sel-tirar-venda", "close", "Tirar da venda") : ""}`
       : html`<p class="muted sales-nothing">Nada à venda agora.</p>`}
       ${soldItems.length ? html`<details class="news-out sold" ?open=${live(!!(document.querySelector(".sold[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Vendidos (${int(soldItems.length)})</summary>
         <p class="sold-sum">${money(soldItems.reduce((t, v) => t + (+v.soldValue || 0), 0))} no total</p><ul class="sold-l">${soldItems.map(rowV)}</ul></details>` : ""}
@@ -70,7 +70,7 @@ export function viewSales() {
 export function openSaleChoose() {
   const its = D.items.concat(D.bensItems || []).filter((it, i, a) => !it.sale && !isCons(it.room) && a.findIndex((x) => x.id === it.id) === i)
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  if (!its.length) { toast("Nenhum item para pôr à venda."); return; }
+  if (!its.length) { toast(`Nenhum ${goodsNoun()[0]} para pôr à venda.`); return; }
   chooseItem("tag", "Pôr à venda", its, openSaleBy);
 }
 // A lista de itens com a busca no alto, para escolher um: o Pôr à venda e o Associar de um aparelho
@@ -79,7 +79,7 @@ function chooseItem(iconName, title, its, onChoose) {
   const entry = openDialog({
     cls: "modal", label: title,
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(iconName, title)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b">${searchFor({ 'data-vq': '', 'data-input': 'venda-q' }, "Procurar item")}
+        <div class="dlg-b">${searchFor({ 'data-vq': '', 'data-input': 'venda-q' }, `Procurar ${goodsNoun()[0]}`)}
           ${nothingSearch("venda-q", { 'data-vq-nada': '', hidden: true })}
           <ul class="nlist sale-choice" data-results>${its.map((it) => html`<li data-t="${fold(`${it.name} ${where(it)}`)}"><button type="button" class="nrow" data-vid="${it.id}"><span class="nb"><b>${it.name}</b><span class="nm">${where(it)}</span></span>${ic("chev", "sm")}</button></li>`)}</ul></div></div>`,
   });
@@ -238,9 +238,9 @@ export function openSaleBy(arg) {
   const one = its.length === 1, it = its[0], s = one ? it.sale || {} : {}, edit = one && !!it.sale;
   const base = new Map(its.map((i) => [i.id, Math.round((vl(i) || 0) * 100) / 100]));
   const withAmount = its.filter((i) => base.get(i.id) > 0).length;
-  const title = edit ? "À venda" : one ? "Pôr à venda" : `Pôr ${plural(its.length, "item", "itens")} à venda`;
+  const title = edit ? "À venda" : one ? "Pôr à venda" : `Pôr ${plural(its.length, ...goodsNoun())} à venda`;
   const pctField = withAmount ? html`<div class="field" data-f="pct"><span class="lbl" id="sale-price-pct-l">Percentual sobre o valor</span>
-            <p class="help">${one ? `O valor do item: ${asText(money(base.get(it.id)))}.` : `Sobre o valor de cada um.${withAmount < its.length ? ` ${plural(its.length - withAmount, "item sem valor fica", "itens sem valor ficam")} sem preço.` : ""}`}</p>
+            <p class="help">${one ? `O valor do ${goodsNoun()[0]}: ${asText(money(base.get(it.id)))}.` : `Sobre o valor de cada um.${withAmount < its.length ? ` ${plural(its.length - withAmount, `${goodsNoun()[0]} sem valor fica`, `${goodsNoun()[1]} sem valor ficam`)} sem preço.` : ""}`}</p>
             <div class="chips sale-price-pcts" role="radiogroup" aria-labelledby="sale-price-pct-l">${PCTS.map((p) => html`<label class="chip"><input type="radio" name="vp-pct" value="${p}">${icTxt("tag", pctLabel(p))}</label>`)}</div>
             <div class="sale-price-other"><input id="sale-price-pct" class="input" ?data-no-cursor=${one} name="pct" inputmode="text" placeholder="Outro: -15 ou 15" autocomplete="off" aria-label="Outro percentual"><span aria-hidden="true">%</span></div></div>` : "";
   const canGrocery = one && (aiOn() || serpGroceryOn());
@@ -346,7 +346,7 @@ export function openSaleBy(arg) {
       const before = its.map((i) => ({ id: i.id, sale: i.sale || false }));
       const done = await putItems(todo);
       unmarksAll();
-      finalizeThen(entry, () => { refreshAll(); withUndo(`${plural(done.length, "item", "itens")} à venda`, before); });
+      finalizeThen(entry, () => { refreshAll(); withUndo(`${plural(done.length, ...goodsNoun())} à venda`, before); });
     } catch (e) { err.hidden = false; err.textContent = e.message; }
   };
   form.addEventListener("submit", (e) => { e.preventDefault(); go(); });

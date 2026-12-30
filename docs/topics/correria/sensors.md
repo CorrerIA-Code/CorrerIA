@@ -5,7 +5,7 @@ O CorrerIA cria só os do que está ligado:
 - `sensor.correria_saude_da_casa` (com algum módulo ligado): a nota de 0 a 100, com `frase`, `piores`, `por_app` e `sem_resposta`.
 - `sensor.correria_rondas_atrasadas` (com as Rondas): quantas passaram do prazo, com `itens`.
 - `sensor.correria_resumo_do_dia` (com o resumo do dia e a IA): quando saiu o último, com o `texto`.
-- `binary_sensor.correria_whatsapp` (com o WhatsApp): ligado com a conta conferida na Meta, a cada 30 minutos, com `nome`, `respondendo`, `erro`, `conferido_em` e `ultima_mensagem`.
+- `binary_sensor.correria_whatsapp` (com o WhatsApp e a IA): ligado com a conta conferida na Meta, a cada 30 minutos, com `nome`, `respondendo`, `erro`, `conferido_em` e `ultima_mensagem`.
 
 Exemplos de automação:
 

@@ -264,7 +264,7 @@ def _divide(d, a, l, recurring, ym=""):
     """O Dividir com pelo CorrerIA, no lançamento l (o fixo: do mês ym em diante, o ym vazio não muda o começo)."""
     if not any(k in a for k in definitions._DIVIDE):
         return
-    if d.get("ajustes", {}).get("dividir") is not True:
+    if not who_owes.is_enabled(d):
         raise definitions.ToolError("Dividir gastos está desligado. A pessoa liga em Mais › Configurações › Opções › Fluxo de caixa.")
     before = l.get("racha") if ym else who_owes.split_of(l, {l.get("recorrencia"): recurring})
     with_ = values._text(a["dividir_com"], 60) if "dividir_com" in a else (before or {}).get("com") or ""
@@ -303,7 +303,9 @@ def _divide(d, a, l, recurring, ym=""):
 
 
 def _fix_up(d, a, today):
-    """O Acertado do cartão Acerto (o acertar da tela)."""
+    """O Acertado do cartão Acerto (o acertar da tela), que só existe com o Dividir gastos ligado."""
+    if not who_owes.is_enabled(d):
+        raise definitions.ToolError(who_owes.OFF)
     who = {values._norm(a.get("quem_deve")), values._norm(a.get("quem_recebe"))}
     p = next((x for x in who_owes.adjustments(d, today) if {values._norm(x["deve"]), values._norm(x["recebe"])} == who), None)
     if not p:

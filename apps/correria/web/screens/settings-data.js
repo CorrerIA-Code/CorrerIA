@@ -87,7 +87,7 @@ export function dataCard(e) {
         <div class="data-actions"><button class="btn out" data-a="janela" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button></div></section>` : ''}
       <section class="card" id="onde">${hdr('database', 'Onde ficam os dados')}
         <p class="lead">${ofHome().dados('correria', html`Dentro do CorrerIA. Entram no backup do Home Assistant.`)}</p>
-        <p class="lead">A Memória da IA é de todos os módulos e fica na pasta share (<code>share/familia/memoria_ia.json</code>).</p></section>
+        ${e.ia_on === false ? '' : html`<p class="lead">A Memória da IA é de todos os módulos e fica na pasta share (<code>share/familia/memoria_ia.json</code>).</p>`}</section>
       ${owner ? html`<section class="card" id="zerar">${hdr('trash', 'Começar do zero')}
         <p class="lead">Apaga as conversas, as rondas feitas, as que você criou ou mudou e o Uso da IA. As configurações e as IAs conectadas ficam. ${(e.google || {}).ligado ? 'A Conta do Google sai, e as planilhas continuam no seu Drive. ' : (e.emails || {}).on ? 'A Conta do Google sai. ' : ''}${OUTSIDE.some(x => ((e.agendas || {})[x.id] || {}).on) ? 'As agendas e as listas do Google e do Outlook saem do site e continuam lá. ' : ''}${(e.emails || {}).on ? 'Os E-mails do governo desligam. ' : ''}${(e.rastreio || {}).ligado ? 'O Rastreio de encomendas sai, com a lista e a chave. ' : ''}${(e.paginas || {}).ligado ? 'As páginas vigiadas saem. ' : ''}${(e.assuntos || {}).ligado ? 'Os assuntos acompanhados saem. ' : ''}Antes, o CorrerIA guarda uma cópia em Versões anteriores.</p>
         ${S.confirma === 'zerar' ? confirms('dados-zerar', 'Apagar tudo, menos as configurações?', 'trash', 'Apagar tudo')

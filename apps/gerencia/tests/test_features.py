@@ -41,11 +41,11 @@ class TestFeatures(unittest.TestCase):
     def test_cada_recurso_segue_a_sua_chave(self):
         r = S.features(home())
         self.assertEqual(sorted(r), ["beneficios", "compras", "contas_do_ano", "dicas", "dividir", "email", "financiamentos", "fundos", "horas", "ia", "integracao", "openfinance", "oportunidades", "promocoes", "reembolsos"])
-        self.assertEqual({k for k, v in r.items() if not v}, {"horas", "email", "compras", "financiamentos", "reembolsos", "openfinance", "fundos", "dividir", "contas_do_ano"}, "o e-mail, as compras do cartão, os bancos, a cota dos fundos e o Salário por hora começam desligados")
+        self.assertEqual({k for k, v in r.items() if not v}, {"horas", "email", "compras", "financiamentos", "reembolsos", "dividir", "openfinance", "fundos", "contas_do_ano"}, "o e-mail, as compras do cartão, os bancos, a cota dos fundos, o Dividir gastos e o Salário por hora começam desligados")
         self.assertEqual({k for k, v in S.features(home(oportunidades=False)).items() if not v},
-                         {"horas", "email", "compras", "financiamentos", "reembolsos", "openfinance", "fundos", "dividir", "contas_do_ano", "oportunidades", "promocoes"}, "as promoções vão junto com as oportunidades")
-        self.assertEqual({k for k, v in S.features(home(ia=False)).items() if not v}, {"horas", "email", "compras", "financiamentos", "reembolsos", "openfinance", "fundos", "dividir", "contas_do_ano", "ia", "promocoes"},
-                         "as promoções precisam da IA para ler as páginas")
+                         {"horas", "email", "compras", "financiamentos", "reembolsos", "dividir", "openfinance", "fundos", "contas_do_ano", "oportunidades", "promocoes"}, "as promoções vão junto com as oportunidades")
+        self.assertEqual({k for k, v in S.features(home(ia=False)).items() if not v}, {"horas", "email", "compras", "financiamentos", "reembolsos", "dividir", "openfinance", "fundos", "contas_do_ano", "ia", "promocoes", "dicas"},
+                         "as promoções e os planos anuais das dicas precisam da IA para ler as páginas")
         r = S.features(home(hora_on=True, email=True, dicas=False, integracao=False))
         self.assertEqual((r["horas"], r["email"], r["dicas"], r["integracao"], r["beneficios"]), (True, True, False, False, True))
 
@@ -72,7 +72,7 @@ class TestFeatures(unittest.TestCase):
 class TestToolList(unittest.TestCase):
     OF_FEATURE = ("horas", "lancar_horas", "apagar_horas", "nao_trabalhei", "dicas", "dispensar_dica", "oportunidades", "regra_remetente", "sensores_do_aviso_do_banco",
                   "faturas_do_email", "lancar_fatura_do_email", "ignorar_fatura_do_email", "ler_arquivo",
-                  "identificar_beneficios", "procurar_beneficios")
+                  "identificar_beneficios", "procurar_beneficios", "acerto", "acertar")
 
     def names(self, **aj):
         return [f["nome"] for f in definitions.item_list(S.features(home(**aj)))]
@@ -85,7 +85,7 @@ class TestToolList(unittest.TestCase):
         self.assertEqual([f["nome"] for f in definitions.item_list()], [f["nome"] for f in definitions.TOOLS])
 
     def test_o_que_esta_desligado_sai_da_lista(self):
-        everything = self.names(hora_on=True, email=True, compras=True)
+        everything = self.names(hora_on=True, email=True, compras=True, dividir=True)
         self.assertEqual([n for n in self.OF_FEATURE if n not in everything], [])
         without = self.names(dicas=False, oportunidades=False, ia=False)
         self.assertEqual([n for n in self.OF_FEATURE if n in without], [])

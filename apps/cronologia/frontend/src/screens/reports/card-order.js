@@ -39,7 +39,7 @@ function orderDialog(host, icon, cardList, [kOrder, kHidden], note) {
   };
   return dialogOrder(host, icon, {
     note,
-    rows: order.map((id) => {
+    rows: order.filter((id) => id !== "pontos" || host._scoreOn()).map((id) => {
       const c = cardList.find((x) => x.id === id);
       return { id, ic: c.ic, name: c.titulo, off: hiddenItems.has(id) };
     }),

@@ -5,6 +5,7 @@ import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { appColor } from "../core/theme.js";
 import { searchRows } from "../screens/more.js";
+import { oportOn } from "../screens/promotions.js";
 import { finOn } from "../screens/purchase-simulator.js";
 import { refundOn } from "../screens/refunds.js";
 import { html, live, valorVivo } from "../shared/lit.js";
@@ -17,6 +18,8 @@ import { mosaicG } from "./drag-row.js";
 // direto, depois Configurações, com as abas Integrações, Dados, Aparência e Opções, e Sobre por último.
 // A tela aberta fica em S.ui.maisTela ('' é o menu); a aba de Configurações, em S.ui.maisAba.
 export const MORE_SCREENS = { bancos: 'Bancos', caixa: 'Fixos', financia: 'Financiamentos', reembolsos: 'Reembolsos', categorias: 'Categorias', invest: 'Índices e oportunidades', beneficios: 'Benefícios', graficos: 'Gráficos', relatorio: 'Relatório', config: 'Configurações', sobre: 'Sobre' };
+// O nome na tela segue o que está ligado; o do MORE_SCREENS é o dos caminhos do manual, que valem nos dois casos
+export const screenTitle = k => k === 'invest' && !oportOn() ? 'Índices' : MORE_SCREENS[k];
 export const CONFIG_TABS = [
   ['integracoes', 'Integrações', 'blocks'], ['dados', 'Dados', 'archive'], ['aparencia', 'Aparência', 'palette'], ['opcoes', 'Opções', 'toggle-right'],
 ];

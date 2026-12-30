@@ -246,20 +246,24 @@ async def body(r, p):
     await r.open(pg, "#/config/integracoes", ".more-tabs")
     r.eq(txt(await card.locator("li:has([data-input=busca-on]) .ot > span").text_content()), sentence, "sem a escolhida que saiu, a frase de sempre")
     await ctx.close()
-    # sem a central do CorrerIA: a chave desligada, sem tocar, e a frase diz o que fazer
-    for correria, fetch, reason in ((False, True, "Ligue o Usar com o CorrerIA, aqui em Integrações."),
-                                     (True, False, "No CorrerIA, ligue Dividir com os outros módulos em Configurações › Integrações › Chaves para os módulos.")):
+    # sem a central do CorrerIA: a chave desligada, sem tocar, e a frase diz o que fazer; sem o Usar com o CorrerIA, o cartão sai
+    for correria, fetch in ((False, True), (True, False)):
         r.api("PUT", "/api/settings", {"correria": correria})
         with open(central, "w", encoding="utf-8") as f:
             json.dump({"versao": 1, "url": url, "ip_url": None, **({"buscar": {"modelo": "gemini-2.5-flash", "rota": "/api/central/buscar"}} if fetch else {})}, f)
         ctx, pg = await r.page(b, "cel", "light", accent="verde")
         await r.open(pg, "#/config/integracoes", ".more-tabs")
+        await pg.locator("#p-vision").wait_for()
         card = pg.locator("#p-busca")
-        await card.scroll_into_view_if_needed()
-        on = card.locator('[data-input="busca-on"]')
-        r.check(not await on.is_checked() and await on.is_disabled(), f"sem a central ({reason[:20]}): a chave desligada, sem tocar")
-        r.eq(txt(await card.locator("li:has([data-input=busca-on]) .reason").text_content()), reason, "a frase diz o que fazer")
-        r.eq(await card.locator('[data-input="recall-on"]').count(), 0, "sem a busca, sem a conferência de recall")
+        if not correria:
+            r.eq(await card.count(), 0, "sem o Usar com o CorrerIA, o cartão não aparece")
+        else:
+            await card.scroll_into_view_if_needed()
+            on = card.locator('[data-input="busca-on"]')
+            r.check(not await on.is_checked() and await on.is_disabled(), "sem a central: a chave desligada, sem tocar")
+            r.eq(txt(await card.locator("li:has([data-input=busca-on]) .reason").text_content()), "No CorrerIA, ligue Dividir com os outros módulos em Configurações › Integrações › Chaves para os módulos.",
+                 "a frase diz o que fazer")
+            r.eq(await card.locator('[data-input="recall-on"]').count(), 0, "sem a busca, sem a conferência de recall")
         r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
         await r.shot(pg, f"manual-sem-central-{'correria' if fetch else 'aqui'}")
         await ctx.close()

@@ -40,6 +40,8 @@ export function scheduleTips() { clearTimeout(tipsSchedule); tipsSchedule = setT
 
 const SYMBOL = { BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£' };
 const fmtPrice = (v, currency) => `${SYMBOL[currency] || ''}\u00a0${Math.abs(v - Math.round(v)) < 0.005 ? NF0.format(Math.round(v)) : NF2.format(v)}`;
+// Os planos anuais: o preço de cada um é conferido pela IA. A categoria acima da média, só no Agora, não precisa dela
+export const yearlyTipsOn = () => S.d.ajustes.dicas !== false && iaOn();
 export const joinAnd = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || '');
 function freeMonths(x) {
   const m = (12 * x.mensal - x.anual) / x.mensal, r = Math.round(m);
@@ -127,15 +129,13 @@ export function tipsCard() {
 
 // Em Mais › Invest, depois das Oportunidades
 export function moreTipsCard() {
+  if (!yearlyTipsOn()) return '';
   const st = S.dicas;
   const catalog = (st && st.catalogo) || ['Home Assistant Cloud', 'Claude', 'Spotify', 'Microsoft 365', 'Deezer'];
   const outside = (S.d.ajustes.dicas_fora || []).length;
   const subs = (st && st.assinaturas) || [];
   let h = doMerge(html`${moreHeader('percent', 'Dicas de economia')}
     ${moreLead(`Assinaturas dos fixos e faturas com plano anual mais barato, pelo preço da página oficial. Reconhece ${asText(joinAnd(catalog))}.`)}`);
-  if (S.d.ajustes.dicas === false) return html`<section class="card" id="dicas">${h}<div class="status manual">Desligadas em Mais › Configurações › Opções.</div></section>`;
-  // conferir o plano anual depende da IA; as dicas de categoria acima da média, não
-  if (!iaOn()) return html`<section class="card" id="dicas">${h}<div class="status manual">Com a IA desligada, os planos anuais não são conferidos.</div></section>`;
   if (!st && MISSING.has('dicas')) return html`<section class="card" id="dicas">${h}${missingCard('dicas')}</section>`;
   if (!st) h = doMerge(h, html`<p class="sr-only">Carregando…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:52%"></div><div class="skel-bar" style="width:86%"></div></div>`);
   else if (!subs.length) h = doMerge(h, html`<div class="status manual">Nenhuma dessas assinaturas nos seus fixos ou faturas.</div>`);

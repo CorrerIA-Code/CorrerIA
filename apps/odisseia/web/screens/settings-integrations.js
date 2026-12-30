@@ -6,7 +6,7 @@ import { willLeave } from "../components/title-row.js";
 import { render } from "../core/render.js";
 import { S, api } from "../core/state.js";
 import { ownerOnly } from "../core/theme.js";
-import { day, togetherList, enabled, plural } from "../helpers/format.js";
+import { day, togetherList, enabled, plural, kindsOn } from "../helpers/format.js";
 import { site } from "../shared/ai-usage.js";
 import { ofHome } from "../shared/house.js";
 import { asText, html, excerpts } from "../shared/lit.js";
@@ -16,8 +16,8 @@ import { preOn } from "./prices.js";
 import { hasStream } from "./search.js";
 
 export function tmdbCard() {
-  const t = S.e.tmdb, show = !t.chave || S.trocarChave;
-  return card('tmdb', 'film', 'Filmes e séries (TMDB)', html`<p class="lead">Com a chave grátis do ${site('https://www.themoviedb.org/signup', 'TMDB')}, o OdisseIA acha os filmes e as séries, as capas e onde assistir. Peça a chave de uso pessoal em ${site('https://www.themoviedb.org/settings/api', 'Configurações › API')}, no site do TMDB.</p>
+  const t = S.e.tmdb, show = !t.chave || S.trocarChave, { filme, serie } = S.e.ajustes.tipos;
+  return card('tmdb', 'film', `${filme && serie ? 'Filmes e séries' : filme ? 'Filmes' : 'Séries'} (TMDB)`, html`<p class="lead">Com a chave grátis do ${site('https://www.themoviedb.org/signup', 'TMDB')}, o OdisseIA acha ${kindsOn({ filme: 'os filmes', serie: 'as séries' })}, as capas e onde assistir. Peça a chave de uso pessoal em ${site('https://www.themoviedb.org/settings/api', 'Configurações › API')}, no site do TMDB.</p>
       <p class="credit">O OdisseIA usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Onde assistir: dados da ${site('https://www.justwatch.com/br', 'JustWatch')}.</p>
       ${t.chave ? html`<p class="status${t.erro ? ' error' : ''}">${t.erro ? t.erro : `Chave ${asText(t.fim)} · funcionando`}</p>` : ''}
       ${ownerOnly(show ? html`<div class="form-field">${lbl('key', 'Chave da API ou token de leitura', 'f-key')}<input class="inp" id="f-key" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui"></div>
@@ -64,7 +64,7 @@ const limitField = (id, route, name, unit, quota, note) => html`<div class="form
 // As notas do IMDb, do Rotten Tomatoes e do Metacritic na ficha, com a chave grátis da OMDb
 export function omdbCard() {
   const t = S.e.omdb || {}, editing = !t.chave || S.changeOmdb;
-  return card('omdb', 'star', 'Notas dos filmes e das séries (OMDb)', html`<p class="lead">A ficha mostra as notas do IMDb, do Rotten Tomatoes e do Metacritic.</p>
+  return card('omdb', 'star', `Notas ${kindsOn({ filme: 'dos filmes', serie: 'das séries' })} (OMDb)`, html`<p class="lead">A ficha mostra as notas do IMDb, do Rotten Tomatoes e do Metacritic.</p>
       ${t.chave ? html`<p class="status${t.erro ? ' error' : ''}">${t.erro ? t.erro : `Chave ${asText(t.fim)} · funcionando`}</p>${quotaBar(t.cota, 'consultas')}` : ''}
       ${ownerOnly(editing ? html`<div class="instructions-box"><b>Como configurar</b><ol class="instructions">
           <li>Em ${site('https://www.omdbapi.com/apikey.aspx', 'omdbapi.com › API Key')}, escolha <b>FREE</b> e escreva o seu e-mail.</li>

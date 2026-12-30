@@ -260,6 +260,11 @@ def tips_hour(d, now=None):
     return (now.hour, now.minute) >= (h, m)
 
 
+def yearly_tips_on(d):
+    """Os planos anuais, com a mesma conta da tela: a opção Dicas de economia e a IA, que confere o preço de cada um."""
+    return d["ajustes"].get("dicas") is not False and usage.is_ai_enabled(d)
+
+
 def tips_state(d, fire=True):
     if d["ajustes"].get("dicas") is False:
         return {"dicas": [], "assinaturas": [], "conferindo": False, "desligadas": True,
@@ -272,7 +277,7 @@ def tips_state(d, fire=True):
     # (toda semana, a cada 15 dias ou todo mês) e a procura do dia, a partir das 8h. Desligado, só no Conferir agora.
     auto = d["ajustes"].get("dicas_auto", True) is not False
     passed = tips_hour(d)
-    fire = fire and auto
+    fire = fire and auto and usage.is_ai_enabled(d)
     if fire and any(not sources.get(s["servico"]) or (passed and _stale(sources.get(s["servico"]), days_ok=tip_days(d))) for s in subs if not s["freq_anual"]):
         start_check()
     elif fire and passed and not _verifying.is_set() and str(cache.get("atualizado") or "")[:10] != datetime.now().date().isoformat():
@@ -313,7 +318,9 @@ TIP_NOTICES = notices.Notices(lambda m, full_path, body=None: home_assistant.ha_
 
 def valid_tips(d, est=None):
     """As dicas de plano anual que o app mostra: as que economizam de verdade R$ 10 ou mais por ano (já descontando o
-    que o dinheiro renderia, como no app) e não foram dispensadas, da maior para a menor."""
+    que o dinheiro renderia, como no app) e não foram dispensadas, da maior para a menor. Com a IA desligada, nenhuma."""
+    if not yearly_tips_on(d):
+        return []
     est = est or tips_state(d, fire=False)
     outside = set(d["ajustes"].get("dicas_fora") or [])
     reserve = calc.income_reserve(d)
@@ -331,7 +338,7 @@ def notify_tips(d, quiet=False):
     """Uma dica nova vai para os celulares de quem foi escolhido, uma vez cada. A que some é esquecida: volta a ser avisada se aparecer de
     novo. silencioso: só anota (o Conferir agora)."""
     aj = d["ajustes"]
-    if aj.get("dicas") is False or not usage.is_ai_enabled(d) or _verifying.is_set():
+    if not yearly_tips_on(d) or _verifying.is_set():
         return 0
     current = {x["id"]: x for x in valid_tips(d)}
     cache = read_tips()

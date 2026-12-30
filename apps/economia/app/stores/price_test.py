@@ -53,14 +53,14 @@ def ai_step(cfg, blocked, src="desta loja"):
     robots.txt), diz que a IA pesquisa em seu nome, como o Google e o Claude fazem, sem forçar a entrada no site."""
     if options.is_ai_enabled(cfg):
         return f"✓ O preço {src} vem da busca na web da IA, que pesquisa em seu nome." if blocked else "Preço só pela busca na web com IA."
-    return f"✗ Sem IA, não há de onde tirar o preço {src}. Ligue em Mais › Configurações › Integrações › Usar IA."
+    return f"✗ Não há de onde tirar o preço {src}."
 
 
 def who_reads(cfg, the_what):
     """Fim do passo de um folheto ou post achado: quem lê, e só se a busca vai mesmo ler (IA e Folhetos ligados;
-    o Instagram também segue a opção Folhetos)."""
+    o Instagram também segue a opção Folhetos). Com a IA desligada, nada fala dela."""
     if not options.is_ai_enabled(cfg):
-        return f"; ler {the_what} precisa da IA."
+        return "."
     return "; a IA lê na próxima busca." if options.option("folhetos", cfg) else "; Folhetos desligados em Mais › Configurações › Opções."
 
 

@@ -58,7 +58,7 @@ def fetch():
             state.SEARCH["chamadas_ia"] = 0
             state.SEARCH["avisos"] = silent_stores._silent_notice(had) + map_notice
             if not scripts:
-                state.SEARCH["avisos"] = ["Com a IA desligada, nenhum site trouxe preço agora" + ("; as lojas foram atualizadas pelo mapa." if map_data and not map_notice else "."), *map_notice]
+                state.SEARCH["avisos"] = ["Nenhum site trouxe preço agora" + ("; as lojas foram atualizadas pelo mapa." if map_data and not map_notice else "."), *map_notice]
             settings.log("busca sem IA: " + (", ".join(rel_s) or "nenhum site trouxe preço") + (", mapa atualizado" if map_data and not map_notice else ""))
             right = True
             return

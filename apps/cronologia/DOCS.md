@@ -38,7 +38,7 @@ A barra de baixo tem **Agora**, **Calendário**, **Adicionar**, **Recompensas** 
 
 O **Mais** é um menu. Cada linha abre a sua tela, e o **‹ Mais** no alto, o Voltar do celular e arrastar para a direita voltam:
 
-- **Calendários**, **Rotinas**, **Pontuação**, **Gráficos**, **Relatório** e **Família**.
+- **Calendários**, **Rotinas**, **Pontuação** (com o **Usar recompensas** ligado), **Gráficos**, **Relatório** e **Família**.
 - **Configurações**, com as abas **Integrações**, **Dados**, **Aparência** e **Opções**. Nas Opções, você escolhe também se a semana começa na segunda, como vem, ou no domingo; vale para o calendário e para o placar.
 - **Sobre**.
 
@@ -102,7 +102,7 @@ O **Procurar**, no alto, acha pelo nome o que a tela mostra e o que vem pela fre
 
 **Dentro do CorrerIA**, o mesmo painel aparece na Tela cheia dele, com a Conversa ao lado. Tudo o que muda ali se escolhe no CorrerIA, em **Configurações › Opções › Tela cheia**:
 
-- **Conversar** mostra em vermelho quantas mensagens você não leu. **Pedir algo**, com a IA do CorrerIA ligada, manda um pedido curto sem abrir a Conversa; a resposta aparece embaixo, com **Sim** e **Não** quando é uma mudança.
+- **Conversar** mostra em vermelho quantas mensagens você não leu. Some quando a IA do CorrerIA está desligada. **Pedir algo**, com a IA do CorrerIA ligada, manda um pedido curto sem abrir a Conversa; a resposta aparece embaixo, com **Sim** e **Não** quando é uma mudança.
 - **Anotações** abre a folha no lugar da Conversa: a de agora; sem ela, a última aberta neste aparelho; sem nenhuma, a próxima. Ela fecha sozinha no tempo do **Recolher** da Conversa, até 120 minutos, e o **Fixar** deixa aberta. Com uma das duas fixada, ficam as duas.
 - **Visita**, com a **Visita em casa** ligada lá: tira do painel e do **Procurar** os remédios, as contas e o valor que falta no cofrinho do Placar. Dos quadros do CorrerIA, tira também as vacinas e os documentos. Volta com outro toque ou à meia-noite.
 - **Os quadros**: são nove blocos, três em cada coluna, para as listas de sensores do Home Assistant, os quadros prontos, as fotos de um álbum do Google Fotos ou de uma pasta da casa e as partes do painel (o A seguir, o Depois, as Tarefas do dia, o Acontecendo agora, a folha do MemorIA e o Placar). As setas **‹ ›** de um bloco passam de lista.
@@ -177,7 +177,7 @@ O nome vem primeiro e fica sempre aberto. Os outros campos fecham num toque no t
 - **Horário**: **Dia todo**; **Manhã**, **Tarde** e **Noite** põem a parte do dia inteira (das 8h ao meio-dia, das 13h às 17h e das 18h às 22h); **15 min**, **30 min** e **1 h** põem a duração. Embaixo ficam a hora de começar e a de terminar. O horário é sempre em 24 horas: toque na hora e depois nos minutos, de 5 em 5.
 - **Repete**: Não, Todo dia, Toda semana, Todo mês, Todo ano ou **Outro**: a cada quantos dias (até 365), semanas (até 52), meses (até 120) ou anos (até 10). Em **Toda semana**, marque um ou mais dias; o compromisso começa no primeiro deles a partir da data.
 - **No fim do mês**: o que se repete todo mês no dia 29, 30 ou 31 cai no último dia dos meses curtos. Na **Conta** e na **Rotina**, os botões embaixo do Repete dizem o dia: **No dia** da data, **Último dia do mês** ou **Último dia útil** (o último de segunda a sexta; um feriado não muda).
-- **Local** e **Observações** começam desligados: ligue em **Mais › Configurações › Opções › Adicionar**. Um compromisso que já tem um deles continua mostrando os dois.
+- **Local** e **Observações** começam desligados: ligue em **Mais › Configurações › Opções › Adicionar**. Um compromisso que já tem um deles continua mostrando os dois. Desligados, a IA também não escreve o local nem as observações de um compromisso pela Conversa. As de um remédio, uma rotina, uma conta ou uma manutenção ela escreve sempre.
 
 ### A data escrita no nome
 
@@ -737,7 +737,7 @@ O nome de cada desastre vem do próprio alerta. O CronologIA troca o nome técni
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/recompensas.png" width="260" alt="As recompensas"></p>
 
-Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configurações › Opções › Placar › Usar recompensas** e escolha quem participa. Desligado, somem o placar e os deméritos; ligado de novo, volta com as mesmas pessoas.
+Um placar para quem faz mais em casa, na aba **Recompensas**. Ligue **Configurações › Opções › Placar › Usar recompensas** e escolha quem participa. Desligado, somem o placar, a **Pontuação** do Mais, os deméritos e os pontos das rotinas e das manutenções; ligado de novo, volta tudo, com as mesmas pessoas.
 
 - **Pontos nas tarefas**: a **Rotina** e a **Manutenção** têm o campo **Pontos para quem fizer** (5, 10, 20, 30, 50 ou outro valor).
 - **Quem fez ganha**: ao marcar **Feito**, os pontos vão para quem está usando o CronologIA. Se foi outra pessoa, o aviso oferece **Foi Ana**. Num aparelho sem usuário conhecido, o CronologIA pergunta **Quem fez?**. **Todos** dá os pontos inteiros a cada pessoa do placar.

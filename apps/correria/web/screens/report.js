@@ -7,7 +7,7 @@ import { S, lateral } from "../core/state.js";
 import { hdr, setNoFold, rowTitle } from "../core/theme.js";
 import { asText, html, doMerge, nothing, chunks } from "../shared/lit.js";
 import { HOME_IC, NO_CARDS, orderButton, homeCardG, loadHome, homeError, sortCards } from "./charts.js";
-import { APP_ICON, REL_DATE_RANGES, brDay, isoDay, screenTop } from "./more.js";
+import { APP_ICON, REL_DATE_RANGES, brDay, isoDay, screenTop, whatItIs } from "./more.js";
 import { ring } from "./rounds-ask.js";
 
 /* O mês no desenho da família, nunca a janela de data do navegador: as setas trocam o mês, e o nome dele mostra os meses do ano, para
@@ -142,7 +142,7 @@ function reportScreenBody() {
     });
     const missing = homeError(), grids = blocks.map(b => b.grade), cardList = blocks.map((b, i) => (b.grade ? html`<div class="now-grid" id=${i === grids.indexOf(true) ? 'rel-graficos' : nothing}>${b.html}</div>` : b.html));
     if (missing) cardList.splice(grids.includes(true) ? grids.lastIndexOf(true) + 1 : cardList.length, 0, missing);
-    body = html`<header class="card report-header">${APP_ICON}<div class="report-header-t"><p class="report-app"><span class="sb-wm">Correr<span>IA</span></span> · os módulos na Conversa, no WhatsApp e em outras IAs</p>
+    body = html`<header class="card report-header">${APP_ICON}<div class="report-header-t"><p class="report-app"><span class="sb-wm">Correr<span>IA</span></span> · ${whatItIs()}</p>
         <h2 class="report-heading">Relatório</h2>
         <p class="report-meta">${d.ronda ? `${asText(d.ronda_nome)} · ` : ''}${countdown} · ${d.periodo.texto} · ${when}</p></div></header>
         ${chunks(cardList) || html`<section class="card" id="rel-nada"><p class="empty-text">${NO_CARDS}</p></section>`}

@@ -2,13 +2,13 @@
 // CronologIA marker (points.js), the app icon, the swipe between tabs and prepareImage.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { ageText } from "../rootfs/app/services/start-here.js";
 
 // lit (vendor/lit-all.min.js) touches the DOM when it loads: just enough of it for Node
 globalThis.HTMLElement ??= class {};
 globalThis.customElements ??= { define() {}, get() {} };
 globalThis.document ??= { createTreeWalker: () => ({}) };
 globalThis.window ??= { litDisableBundleWarning: true };
-const { ageText } = await import("../frontend/src/screens/suggest.js");
 const { kTokens } = await import("../frontend/src/shared/usage-panel.js");
 const { stripMark, markOf, POINT_PICKS } = await import("../frontend/src/screens/points.js");
 const { appIcon } = await import("../frontend/src/components/app-icon.js");

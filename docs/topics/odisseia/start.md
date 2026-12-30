@@ -37,7 +37,9 @@ Os nomes e as sinopses dos jogos vêm em inglês: o IGDB não tem português.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/docs/controlar.webp" width="260" alt="O que controlar"></p>
 
-Em **Configurações › Opções › O que controlar**, ligue as séries, os filmes, os jogos e os livros: pelo menos um. Os livros começam desligados. O que fica desligado some da tela, do CorrerIA e dos sensores. Nada é apagado, e tudo volta ao ligar de novo.
+Em **Configurações › Opções › O que controlar**, ligue as séries, os filmes, os jogos e os livros: pelo menos um. Os livros começam desligados. O que fica desligado some da tela, das perguntas prontas, do CorrerIA e dos sensores. Nada é apagado, e tudo volta ao ligar de novo.
+
+Sem os filmes e as séries, o OdisseIA também não busca nem avisa o que entra e o que sai dos streamings. Sem os livros, não lê o Kindle: a sua conta continua conectada.
 
 ### Guardar o que foi concluído
 

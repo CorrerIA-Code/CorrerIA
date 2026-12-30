@@ -410,6 +410,8 @@ A busca só chama a IA para o que faltar. A ordem:
 5. O folheto da semana e o Instagram.
 6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta.
 
+Na tela, a ordem está no cartão **Como o EconomIA busca os preços**, no fim de **Mais › Lojas**. Com o **Usar IA** desligado, o cartão mostra só o que funciona sem IA.
+
 O EconomIA respeita o robots.txt de cada site e não dribla bloqueio. Um endereço que leva à rede da casa não abre.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Mais fontes de preço (opcional)

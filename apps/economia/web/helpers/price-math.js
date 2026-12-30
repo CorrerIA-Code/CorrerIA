@@ -16,6 +16,7 @@ import { DET_OPEN } from "../screens/list-item.js";
 import { joinWithAnd } from "../screens/lists.js";
 import { regional } from "../screens/offers.js";
 import { restockDays } from "../screens/restock.js";
+import { iaOn } from "../screens/settings-options.js";
 import { mktOf } from "../screens/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, desenhoSvg, asText, html, live, chunks } from "../shared/lit.js";
@@ -169,9 +170,9 @@ function wantedTxt(product){
   if (!d) return '';
   var ls = arr(d.achou).concat(arr(d.nada).map(function(n){ return n + ' (nada)'; }), arr(d.falhou).map(function(n){ return n + ' (sem resposta)'; }));
   var ia = d.ia || {}, mk = arr(ia.mkts), mkTxt = joinWithAnd(mk);
-  // Com todas as lojas online pela API, os nomes delas já estão na lista; com nenhuma marcada, isso, e não «a IA»
-  var iaTxt = ia.estado === 'ok' ? mkTxt + ' pela IA' : ia.estado === 'falhou' ? 'a IA não respondeu' : ia.estado === 'desligada' ? 'online pela IA: a IA está desligada'
-    : ia.estado === 'pela_api' ? '' : ia.estado === 'nenhuma' ? 'nenhuma loja online marcada (Mais › Lojas)' : 'online pela IA: desligado (Mais › Lojas)';
+  // Com todas as lojas online pela API, os nomes delas já estão na lista; com nenhuma marcada, isso, e não «a IA». Sem o Usar IA, nada fala dela
+  var iaTxt = ia.estado === 'nenhuma' ? 'nenhuma loja online marcada (Mais › Lojas)' : ia.estado === 'desligada' || ia.estado === 'pela_api' ? ''
+    : !iaOn() ? (ia.estado === 'ok' ? mkTxt : '') : ia.estado === 'ok' ? mkTxt + ' pela IA' : ia.estado === 'falhou' ? 'a IA não respondeu' : 'online pela IA: desligado (Mais › Lojas)';
   var txt = [ls.join(', '), iaTxt].filter(Boolean).join(' · ');
   return txt ? html`<p class="i-sub i-searched">${txt}</p>` : '';
 }

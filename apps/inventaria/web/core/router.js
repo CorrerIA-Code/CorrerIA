@@ -16,7 +16,7 @@ export function parseHash(h = location.hash) {
     case "c": return D && D.bens && parts[1] === D.bens.id ? { name: "bens", q } : D && D.cons && parts[1] === D.cons.id ? { name: "cons", q } : { name: "room", id: parts[1], q, conferir: parts[2] === "conferir" }; // #/c/<id>/conferir
     case "bens": return assetsOn() ? { name: "bens", q } : { name: "menu" }; // bens desligados: o menu Mais
     case "consumiveis": return consOn() ? { name: "cons", q } : { name: "menu" };
-    case "vendas": return { name: "vendas", q };
+    case "vendas": return { name: itemsOn() || assetsOn() ? "vendas" : mainTab(), q };
     case "amados": return consOn() ? { name: "amados", q } : { name: "menu" };
     case "i": return { name: "item", id: parts[1], q };
     case "buscar": return { name: "search", q };

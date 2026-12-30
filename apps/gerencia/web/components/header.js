@@ -35,7 +35,7 @@ export const appIcon = () => html`<svg class="app-ic" viewBox="0 0 32 32" aria-h
 // A linha embaixo do título só aparece sem conexão com o Banco Central status: [classe, texto] da linha embaixo do título (sem ele, a dos
 // índices; false, sem a linha); volta: numa tela de Mais, o caminho de volta para o menu no alto ("‹ Mais"), como no InventarIA (padrão da
 // família): o título de cada tela com o ícone (o da aba de baixo ou o da linha do Mais), como as seções
-const SCREEN_ICON = { Agora: 'clock', Caixa: 'fluxo', Investimentos: 'trend', Mais: 'dots', Bancos: 'bank', Fixos: 'repeat', Categorias: 'tag', 'Índices e oportunidades': 'trend', 'Benefícios': 'gift', 'Configurações': 'sliders', Sobre: 'info', 'Relatório': 'clipboard-list', 'Gráficos': 'chart-column' };
+const SCREEN_ICON = { Agora: 'clock', Caixa: 'fluxo', Investimentos: 'trend', Mais: 'dots', Bancos: 'bank', Fixos: 'repeat', Categorias: 'tag', 'Índices e oportunidades': 'trend', 'Índices': 'trend', 'Benefícios': 'gift', 'Configurações': 'sliders', Sobre: 'info', 'Relatório': 'clipboard-list', 'Gráficos': 'chart-column' };
 export function header(title, actions = '', status = null, back = false) {
   const [cls, txt] = status || syncInfo();
   return html`<header class="header"><div class="header-top"><p class="eyebrow"><button type="button" class="brand brand-mark" data-a="tab" data-v="inicio" tabindex="-1" aria-label="GerencIA: ir para o Agora" title="Agora">${appIcon()}Gerenc<span>IA</span></button>${S.usuario ? html`<span class="eb-sep"> · </span>Olá, ${S.usuario.split(' ')[0]}` : ''}</p>${chatButton()}${speakButton()}</div>

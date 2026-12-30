@@ -215,10 +215,11 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       // daqui do alto (o CorrerIA 1.87.0 diz quando há um app da família para criar algo) 1.184.0: fixa, a Conversa fixada lá (o alfinete; o
       // CorrerIA 1.114.0): o Anotações não a fecha, e as duas ficam uma embaixo da outra 1.193.0: o YouTube do CorrerIA 1.120.0 (youtube: ligado lá;
       // youtube_aberto: no lugar da Conversa) 1.252.0: a Visita em casa do CorrerIA 1.181.0 (sem ela, null: sem o botão; true: há visita) 1.221.0:
-      // novas, quantas mensagens a pessoa não leu (o CorrerIA 1.158.0; um de antes só manda a novidade). spotify e spotify_aberto, radio e radio_aberto: como os do YouTube
-      const now = { aberta: !!c.aberta, novidade: !!c.novidade, novas: Math.max(0, Math.trunc(Number(c.novas)) || 0), pedir: !!c.pedir, recolher_ms: collapseDelayMs(c.recolher_ms), adicionar: !!c.adicionar, fixa: !!c.fixa, youtube: !!c.youtube, youtube_aberto: !!c.youtube_aberto, spotify: !!c.spotify, spotify_aberto: !!c.spotify_aberto, radio: !!c.radio, radio_aberto: !!c.radio_aberto, visita: typeof c.visita === "boolean" ? c.visita : null };
+      // novas, quantas mensagens a pessoa não leu (o CorrerIA 1.158.0; um de antes só manda a novidade). spotify e spotify_aberto, radio e radio_aberto: como os do YouTube. conversar: false
+      // com a IA de lá desligada, e aí o Conversar sai do alto; um CorrerIA de antes não manda
+      const now = { aberta: !!c.aberta, novidade: !!c.novidade, novas: Math.max(0, Math.trunc(Number(c.novas)) || 0), conversar: c.conversar !== false, pedir: !!c.pedir, recolher_ms: collapseDelayMs(c.recolher_ms), adicionar: !!c.adicionar, fixa: !!c.fixa, youtube: !!c.youtube, youtube_aberto: !!c.youtube_aberto, spotify: !!c.spotify, spotify_aberto: !!c.spotify_aberto, radio: !!c.radio, radio_aberto: !!c.radio_aberto, visita: typeof c.visita === "boolean" ? c.visita : null };
       const before = this._conv;
-      if (!before || ["aberta", "novidade", "novas", "pedir", "recolher_ms", "adicionar", "fixa", "youtube", "youtube_aberto", "spotify", "spotify_aberto", "radio", "radio_aberto", "visita"].some((k) => before[k] !== now[k])) this._conv = now;
+      if (!before || ["aberta", "novidade", "novas", "conversar", "pedir", "recolher_ms", "adicionar", "fixa", "youtube", "youtube_aberto", "spotify", "spotify_aberto", "radio", "radio_aberto", "visita"].some((k) => before[k] !== now[k])) this._conv = now;
       this._memoConversation(before, now);
     };
     this._full = EMBED;

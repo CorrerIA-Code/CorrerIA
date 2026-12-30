@@ -4,6 +4,7 @@ import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { hdr, label, ownerOnly, rowTitle } from "../core/theme.js";
 import { when } from "../screens/conversations.js";
+import { iaOn, roundsOn, talkPlaces } from "../screens/rounds-ask.js";
 import { site, shortUsd } from "../shared/ai-usage.js";
 import { manages } from "../shared/home-assistant.js";
 import { ofHome } from "../shared/house.js";
@@ -12,9 +13,15 @@ import { ic } from "./icons.js";
 import { openRouterOptions, openRouterToday } from "./openrouter-card.js";
 import { VOICE_PT, aloud } from "./voice.js";
 
+// Ligada, só o que está em uso; desligada, tudo o que volta com ela, para a pessoa achar o WhatsApp e o Telegram
+function whatAiGives(e) {
+  if (!iaOn(e)) return 'Você conversa com os módulos aqui, no WhatsApp e no Telegram, e usa o Resumo e as Rondas.';
+  const summary = e.resumo || {}, uses = [...(summary.dia || summary.semana ? ['o Resumo'] : []), ...(roundsOn(e) ? ['as Rondas'] : [])], places = talkPlaces(e, 'aqui', 'no');
+  return `Você conversa com os módulos ${places}${uses.length ? `${places === 'aqui' ? '' : ','} e usa ${uses.join(' e ')}` : ''}.`;
+}
 export function iaCard(e) {
   const i = e.ia || {}, L = (e.ias || {}).lista || [], sel = (e.ias || {}).escolhida || '', research = (e.ias || {}).pesquisa || '';
-  if (!e.apps.some(a => a.ferramentas) && !L.length) return '';
+  if (iaOn(e) && !e.apps.some(a => a.ferramentas) && !L.length) return '';  // desligada, a chave fica sempre: é por ela que se liga
   // como nos outros apps: o estado (verde quando está tudo certo), a caixa de seleção da IA e o Verificar de novo
   const hasLeft = sel && !L.some(x => x.id === sel), name = i.nome || (L.find(x => x.id === sel) || {}).nome || (!sel && L.length === 1 ? L[0].nome : '');
   const st = i.ok === false ? html`<div class="status error"><span><b>${name || 'IA do Home Assistant'}</b> · ${i.erro}</span></div>`
@@ -54,7 +61,7 @@ export function iaCard(e) {
   // A chave Usar IA; desligada, some o resto deste cartão, a Memória da IA, o Falar, o Uso da IA, o Resumo, as Rondas e a Conversa
   const on = e.ia_on !== false;
   // Cada frase embaixo de uma chave diz o que a pessoa ganha ao ligar, como no ResolvIA
-  const key = html`<div class="line-sw" id="ai-key"><div>${rowTitle('sparkles', 'Usar IA')}<span>Você conversa com os módulos aqui, no WhatsApp e no Telegram, e usa o Resumo e as Rondas.</span></div>
+  const key = html`<div class="line-sw" id="ai-key"><div>${rowTitle('sparkles', 'Usar IA')}<span>${whatAiGives(e)}</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="ia-ligar" role="switch" aria-checked="${on}" aria-label="Usar IA"></button></div>`;
   if (!on) return html`<section class="card" id="ia">${hdr('sparkles', 'IA')}${key}</section>`;
   return html`<section class="card" id="ia">${hdr('sparkles', 'IA')}${key}<div class="sub-op"><div class="sub-box">${stWho || st}
@@ -72,20 +79,21 @@ export function aiName(v) {
 /* Configurações › Integrações › Gemini, Claude, ChatGPT e OpenRouter: a chave de cada um (só o fim volta), o Salvar e testar, os passos com os
    links, o modelo e a nota do provedor. E Chaves para os apps: a chave «Os apps podem usar estas chaves», os limites de cada app e quem
    usou. */
+const canAnswer = who => e => (iaOn(e) ? `Com a chave, ${who} pode responder na Conversa.` : `Com a chave, os módulos podem usar ${who}.`);
 export const CH = {
-  gemini: { nome: 'Gemini', ic: 'sparkles', lead: 'Com a chave, o Gemini pode responder na Conversa.',
+  gemini: { nome: 'Gemini', ic: 'sparkles', lead: canAnswer('o Gemini'),
     passos: () => html`<div class="yt-learn-more"><ol>
         <li>Entre no ${site('https://aistudio.google.com/apikey', 'Google AI Studio')} com a sua conta do Google.</li>
         <li>Toque em <b>Criar chave de API</b> e escolha um projeto (ou crie um).</li>
         <li>Ligue o faturamento do projeto em ${site('https://aistudio.google.com/billing', 'Billing')}: sem ele, a pesquisa na internet não funciona.</li>
         <li>Copie a chave (começa com AIza), cole aqui e toque em <b>Salvar e testar</b>.</li></ol></div>` },
-  claude: { nome: 'Claude', ic: 'spark', lead: 'Com a chave, o Claude pode responder na Conversa.',
+  claude: { nome: 'Claude', ic: 'spark', lead: canAnswer('o Claude'),
     passos: () => html`<div class="yt-learn-more"><ol>
         <li>Entre no ${site('https://platform.claude.com/', 'Claude Console')}.</li>
         <li>Em ${site('https://platform.claude.com/settings/billing', 'Billing')}, ponha créditos.</li>
         <li>Em ${site('https://platform.claude.com/settings/keys', 'API Keys')}, toque em <b>Create Key</b>.</li>
         <li>Copie a chave (começa com sk-ant-), cole aqui e toque em <b>Salvar e testar</b>.</li></ol></div>` },
-  chatgpt: { nome: 'ChatGPT', ic: 'aperture', lead: 'Com a chave, o ChatGPT pode responder na Conversa.',
+  chatgpt: { nome: 'ChatGPT', ic: 'aperture', lead: canAnswer('o ChatGPT'),
     passos: () => html`<div class="yt-learn-more"><ol>
         <li>Entre na ${site('https://platform.openai.com/', 'OpenAI Platform')} com a sua conta do ChatGPT.</li>
         <li>Em ${site('https://platform.openai.com/settings/organization/billing', 'Billing')}, ponha créditos.</li>
@@ -93,7 +101,7 @@ export const CH = {
         <li>Copie a chave (começa com sk-), cole aqui e toque em <b>Salvar e testar</b>.</li></ol></div>` },
   // fixedModel: os modelos dele mudam toda semana, então não há O mais novo
   openrouter: { nome: 'OpenRouter', ic: 'route', fixedModel: true, today: openRouterToday, options: openRouterOptions,
-    lead: 'É grátis, com limite de pedidos por dia. A resposta pode ser pior que a do Claude e a do Gemini. O que você escreve passa pelo OpenRouter e pela empresa do modelo. Para saúde, documentos e senhas, use outra IA.',
+    lead: () => 'É grátis, com limite de pedidos por dia. A resposta pode ser pior que a do Claude e a do Gemini. O que você escreve passa pelo OpenRouter e pela empresa do modelo. Para saúde, documentos e senhas, use outra IA.',
     passos: () => html`<div class="yt-learn-more"><ol>
         <li>Entre no ${site('https://openrouter.ai/', 'OpenRouter')} ou crie uma conta. Não precisa pôr crédito.</li>
         <li>Em ${site('https://openrouter.ai/keys', 'API Keys')}, crie uma chave e dê um nome a ela.</li>
@@ -109,7 +117,7 @@ export function keyCard(e, prov) {
   const newest = X.fixedModel ? '' : html`<option value="${NEW}" .selected=${live(isValid === NEW)}>${isValid === NEW ? `${asText(nameOnly(nameOf(testa ? C.mais_novo : C.modelo)))} · o mais novo` : 'O mais novo'}</option>`;
   const ops = html`${newest}${M.map(m => html`<option value="${m.id}" .selected=${live(m.id === isValid)}>${modelOnly(m)}</option>`)}`;
   const hint = testa ? `Testando o ${nameOf(testa === NEW ? C.mais_novo : testa)}…` : C.saiu ? `O ${C.saiu.de} saiu do ar, e o ${C.saiu.para} entrou no lugar.` : C.vai_sair || (C.novo ? AUTO_SWAP : ''), price = testa ? '' : modelPrice(M.find(m => m.id === C.modelo));
-  return html`<section class="card" id="ch-${prov}">${hdr(X.ic, X.nome)}<p class="lead">${X.lead}</p>
+  return html`<section class="card" id="ch-${prov}">${hdr(X.ic, X.nome)}<p class="lead">${X.lead(e)}</p>
       ${C.chave ? html`<div class="status">Chave ${C.chave} · funcionando</div>` : ''}${X.today ? X.today(C) : ''}
       ${ownerOnly(html`<div class="form-field">${label('f-ch-' + prov, 'key', 'Chave da API')}
         <input id="f-ch-${prov}" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${C.chave ? asText(C.chave) + ' · cole outra para trocar' : 'Cole aqui'}" .value=${valorVivo('')}></div>`)}
@@ -163,7 +171,7 @@ export function speakCard(e) {
   const notice = (ops.find(o => o.id === choice) || {}).aviso;  // para onde o áudio vai, no Gemini e no ChatGPT
   const auto = f.automatico ? `: ${asText(f.automatico)}` : '';
   return html`<section class="card" id="falar">${hdr('mic', 'Falar')}
-      <p class="lead">Quem transforma a fala em texto, no microfone da Conversa e nos áudios do WhatsApp e do Telegram.</p>
+      <p class="lead">Quem transforma a fala em texto, no microfone da Conversa${from ? ` e nos áudios ${from}` : ''}.</p>
       <div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></div>${wa}
       ${ops.length ? html`<div class="form-field">${label('f-talk', 'mic', 'Passar a fala para texto')}<select id="f-talk" class="inp" data-fala aria-label="Passar a fala para texto">
         <option value="" .selected=${live(!choice)}>Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === choice)}>${o.nome}</option>`)}</select>${notice && !f.escolha_sumiu ? html`<span class="tip-text">${notice}</span>` : ''}</div>` : ''}

@@ -175,7 +175,7 @@ def _view(a) -> str:
             out["dura_ate"] = dates.dur_until(it)
         out.update({k: v for k, v in (("validade", dates.validity_of(it)), ("lote", it.get("lote"))) if v})
         out["vencimento"] = dict(definitions.DUE)[definitions.due_group(dates.end_of(it), news_mod.news_today())]  # o grupo do Vencimento da tela
-        p = opinion.par_of(it["id"])
+        p = opinion.par_of(it["id"]) if requests.ai_enabled() else {}
         if p:  # O parecer guardado do Avaliar com IA
             out["parecer"] = {"nota": p.get("nota"), "resumo": p.get("resumo"), "em": (p.get("at") or "")[:10]}
         if it.get("archived"):  # Nos arquivados, e o que entrou no lugar

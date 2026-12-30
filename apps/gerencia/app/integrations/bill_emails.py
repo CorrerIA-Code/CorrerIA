@@ -200,11 +200,16 @@ def emails_state(force=False):
             "itens": open_finance.stalled_banks(d) + [public_email(x) for x in read_emails()["itens"] if not _email_never(x, d)]}
 
 
+def _origins_on(d):
+    """De onde vem cada papel para conferir, e se a opção dele está ligada (o pendingEmails da tela)."""
+    aj, ia = d["ajustes"], usage.is_ai_enabled(d)
+    return {"celular": aj.get("compras") is True, "banco": aj.get("openfinance") is True, "email": ia and aj.get("email") is True,
+            "whatsapp": ia and (aj.get("email") is True or aj.get("correria") is True)}
+
+
 def pending_emails(d):
     """Os e-mails e as fotos pelo WhatsApp que o Início mostra nos Avisos (pending_emails na tela), para o CronologIA."""
-    aj, ia = d["ajustes"], usage.is_ai_enabled(d)
-    is_valid = {"celular": aj.get("compras") is True, "banco": aj.get("openfinance") is True, "email": ia and aj.get("email") is True,
-            "whatsapp": ia and (aj.get("email") is True or aj.get("correria") is True)}
+    is_valid = _origins_on(d)
     if not any(is_valid.values()):
         return []
     return open_finance.stalled_banks(d) + [x for x in (public_email(it) for it in read_emails()["itens"] if not _email_never(it, d))
@@ -425,12 +430,15 @@ def email_read_later(eid, se=None):
 
 def reread_emails_with_password():
     """Uma senha nova pode abrir as faturas que esperavam a senha: as que alguma senha cadastrada abre são lidas de
-    novo (as outras continuam esperando, sem piscar "lendo"). Com a IA desligada, nada."""
-    if not usage.is_ai_enabled(store.load()):
+    novo (as outras continuam esperando, sem piscar "lendo"). Com a IA desligada, nada; com as Faturas por e-mail desligadas, as do
+    e-mail ficam como estão."""
+    d = store.load()
+    if not usage.is_ai_enabled(d):
         return
+    is_valid = _origins_on(d)
     registered_ones = [x["senha"] for x in pdf_passwords.pdf_passwords()]
     for it in read_emails()["itens"]:
-        if it["estado"] != "senha" or not registered_ones:
+        if it["estado"] != "senha" or not registered_ones or not is_valid[public_email(it)["origem"]]:
             continue
         try:
             with open(_email_pdf(it["id"]), "rb") as f:

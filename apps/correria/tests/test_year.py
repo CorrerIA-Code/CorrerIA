@@ -114,6 +114,8 @@ class TestPdf(unittest.TestCase):
         for x in ("O ano da casa · 2026", "26/12/2026 às 20:00", "12.345", "tarefas feitas", "O mês campeão foi julho, com 41.", "Entraram R$ 10 e saíram R$ 7.", "Ana 148 · Beto 120",
                   "Contado desde 10/03/2026."):
             self.assertIn(x, t)
+        self.assertIn("os módulos na Conversa, no WhatsApp e em outras IAs", t)
+        self.assertIn("os módulos num lugar só", " ".join(texts(N.generate_pdf(d, with_ai=False))))
         many = N.generate_pdf({"ano": 2026, "apps": [c] * 14}, "vermelho")
         self.assertGreater(len(texts(many)), 1, "o que não cabe vai para outra folha")
         self.assertIn("Nada registrado em 2025.", " ".join(texts(N.generate_pdf({"ano": 2025, "apps": []}))))

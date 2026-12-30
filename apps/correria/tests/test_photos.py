@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import tempfile
+import time
 import unittest
 import urllib.error
 from collections import namedtuple
@@ -221,6 +222,15 @@ class TheBackup(unittest.TestCase):
         self.f.iteration(1000 + 6 * F.DAY)
         self.assertEqual((self.f.ids(), os.path.isdir(self.folder)), ([], False), "sem o quadro, as cópias saem")
 
+    def test_o_quadro_desligado_no_meio_da_copia_continua_de_onde_parou(self):
+        self.f = F.Photos(self.folder, lambda: self.link, lambda *a: None, self.g, paused=lambda: bool(self.g.downloaded()) and stopped[0])
+        stopped = [True]
+        self.f.iteration(1000)
+        self.assertEqual(len(self.f.ids()), 1, "parou na primeira")
+        stopped[0] = False
+        self.f.iteration(1060)
+        self.assertEqual(len(self.f.ids()), 4, "religado, o resto vem na hora, sem esperar um dia")
+
     def test_o_laco(self):
         self.f.iteration = mock.Mock(side_effect=[OSError("disco"), None])
         self.f.wakes = mock.Mock(wait=mock.Mock(side_effect=[None, SystemExit]))
@@ -298,9 +308,11 @@ class InServer(Base):
         self.g = Google({LINK: [item("a"), item("b"), item("c")]})
         self.folder = os.path.join(tempfile.mkdtemp(), "fotos")
         self.addCleanup(shutil.rmtree, os.path.dirname(self.folder), True)
-        p = mock.patch.object(S, "PHOTO_ALBUM", F.Photos(self.folder, S.board_album, S.log, self.g))
+        p = mock.patch.object(S, "PHOTO_ALBUM", F.Photos(self.folder, S.board_album, S.log, self.g, S.album_waits))
         p.start()
         self.addCleanup(p.stop)
+        S.save_config({"cheia": True})  # as fotos só aparecem na Tela cheia
+        self.addCleanup(S.save_config, {"cheia": False})
 
     def view(self, full_path):
         st, r = request_url(self.url + full_path, hdr=self.HDR)
@@ -315,7 +327,7 @@ class InServer(Base):
         self.assertEqual((st, r["erro"], S.board_album()), (400, F.DID_NOT_READ, ""), "um álbum que não abre não é salvo")
         st, r = self.save(LINK)
         self.assertEqual((st, S.board_album(), S.PHOTO_ALBUM.wakes.is_set()), (200, LINK, True))
-        self.assertEqual(r["quadro"]["fotos"], {"n": 0, "total": 0, "copiando": False, "erro": "", "parou": False})
+        self.assertEqual(r["quadro"]["fotos"], {"n": 0, "total": 0, "copiando": False, "erro": "", "parou": False, "parado": False})
         n = len(self.g.requests)
         self.assertEqual((self.save(LINK)[0], len(self.g.requests)), (200, n), "o mesmo álbum não é conferido de novo")
         with mock.patch.object(S, "without_photo_panel", return_value=""):
@@ -332,6 +344,37 @@ class InServer(Base):
         pr = json.loads(request_url(self.url + "/api/quadro/previa", "POST", {"lista": {"pronta": "fotos"}}, self.HDR)[1])
         self.assertIn(pr["pagina"]["fotos"]["uma"], r["ids"])
         self.assertNotIn("exemplo", pr)
+
+    def test_sem_a_tela_cheia_o_quadro_sai_do_novo_quadro(self):
+        models = lambda: {m["tipo"]: m for m in S.board_models()}  # noqa: E731
+        with mock.patch.object(S, "without_photo_panel", return_value=""):
+            for off, on in (({"cheia": False}, {"cheia": True}), ({"quadro_mudar": {"ligado": False}}, {"quadro_mudar": {"ligado": True}})):
+                S.save_config(off)
+                for kind in ("fotos", "nasa"):
+                    self.assertEqual((models()[kind]["disponivel"], models()[kind]["porque"], models()[kind].get("fora")), (False, "Só aparece na Tela cheia, com o Quadro no painel ligado.", True), (kind, off))
+                S.save_config(on)
+                self.assertEqual([(models()[kind]["disponivel"], "fora" in models()[kind]) for kind in ("fotos", "nasa")], [(True, False)] * 2, on)
+        with mock.patch.object(S, "without_photo_panel", return_value="Precisa do CronologIA 1.261.0 ou mais novo."):
+            self.assertEqual((models()["fotos"]["porque"], "fora" in models()["fotos"]), ("Precisa do CronologIA 1.261.0 ou mais novo.", False), "a versão antiga continua dizendo o que falta")
+
+    def test_sem_os_quadros_o_album_espera_e_as_copias_ficam(self):
+        self.save(LINK)
+        S.PHOTO_ALBUM.iteration()
+        copies, asked = S.PHOTO_ALBUM.ids(), len(self.g.requests)
+        self.assertEqual(len(copies), 3)
+        tomorrow = time.time() + 2 * 86400
+        board = lambda **k: {"quadro_mudar": {"lista": {**S._board(), **k}}}  # noqa: E731
+        for off, on in (({"quadros_on": False}, {"quadros_on": True}), ({"cheia": False}, {"cheia": True}), ({"quadro_mudar": {"ligado": False}}, {"quadro_mudar": {"ligado": True}}), (board(ligada=False), board(ligada=True))):
+            with self.subTest(off):
+                S.save_config(off)
+                S.PHOTO_ALBUM.iteration(now=tomorrow)
+                self.assertEqual((len(self.g.requests), S.PHOTO_ALBUM.ids(), S.board_album()), (asked, copies, LINK), "nada vai ao Google, e nada se apaga")
+                self.assertTrue(self.view("/api/estado")[1]["quadro"]["fotos"]["parado"])
+                S.PHOTO_ALBUM.wakes.clear()
+                S.save_config(on)
+                self.assertTrue(S.PHOTO_ALBUM.wakes.is_set(), "religado, confere na hora")
+        S.PHOTO_ALBUM.iteration(now=tomorrow)
+        self.assertGreater(len(self.g.requests), asked)
 
     def test_da_pasta_da_casa_a_tela_cheia(self):
         folder = photo_folder.PhotoFolder(os.path.dirname(self.folder), S.log)
@@ -385,7 +428,7 @@ class OnScreen(Screen166):
         self.folder = os.path.join(tempfile.mkdtemp(), "fotos")
         self.addCleanup(shutil.rmtree, os.path.dirname(self.folder), True)
         self.g = Google({LINK: [item(c) for c in "abcd"]})
-        p = mock.patch.object(S, "PHOTO_ALBUM", F.Photos(self.folder, S.board_album, S.log, self.g))
+        p = mock.patch.object(S, "PHOTO_ALBUM", F.Photos(self.folder, S.board_album, S.log, self.g, S.album_waits))
         p.start()
         self.addCleanup(p.stop)
         S.save_config({"cheia": True, "quadros_on": True, "quadro": {"ligado": True, "listas": []}})

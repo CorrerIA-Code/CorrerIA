@@ -8,7 +8,7 @@ import { rowTitle } from "../core/theme.js";
 import { brandName } from "../shared/about.js";
 import { asText, html, nothing, chunks } from "../shared/lit.js";
 import { icApp } from "./home.js";
-import { APP_ICON, brDay, screenTop } from "./more.js";
+import { APP_ICON, brDay, screenTop, whatItIs } from "./more.js";
 import { relClosed } from "./report.js";
 import { brlYear } from "./settings.js";
 
@@ -50,7 +50,7 @@ export function yearScreen() {
   else if (!d) body = html`<section class="card"><p class="sr-only">Lendo o ano da casa…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:42%"></div><div class="skel-bar" style="width:92%"></div><div class="skel-bar" style="width:68%"></div></div></section>`;
   else {
     const nothingVal = d.vazios.length ? html`<p class="lead">Nada registrado em ${d.ano}: ${d.vazios.join(', ')}.</p>` : '', missing = chunks(d.faltam.map(t => html`<p class="lead">${t}</p>`));
-    body = html`<header class="card report-header">${APP_ICON}<div class="report-header-t"><p class="report-app"><span class="sb-wm">Correr<span>IA</span></span> · os módulos na Conversa, no WhatsApp e em outras IAs</p>
+    body = html`<header class="card report-header">${APP_ICON}<div class="report-header-t"><p class="report-app"><span class="sb-wm">Correr<span>IA</span></span> · ${whatItIs()}</p>
         <h2 class="report-heading">O ano da casa</h2><p class="report-meta">${d.ano}</p></div></header>
         ${has ? html`<div class="now-grid" id="year-apps">${d.apps.map(yearCard)}</div>` : ''}${nothingVal || missing ? html`<section class="card" id="ano-falta">${nothingVal}${missing}</section>` : ''}
         <footer class="report-brand"><span class="report-bolt" aria-hidden="true">${ic('zap')}</span><span><b class="sb-wm">Correr<span>IA</span> Code</b><small>desenvolvimento de softwares</small></span></footer>`;

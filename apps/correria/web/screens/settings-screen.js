@@ -8,8 +8,9 @@ import { PRODUCTS_LIST } from "../shared/about.js";
 import { manages } from "../shared/home-assistant.js";
 import { asText, html, live, chunks, valorVivo } from "../shared/lit.js";
 import { boardsOn } from "./find-things.js";
+import { iaOn } from "./rounds-ask.js";
 import { shortWhen } from "./settings-house.js";
-import { weatherChoice } from "./settings-messages.js";
+import { nameOfDuration, weatherChoice } from "./settings-messages.js";
 import { spotifySwitch } from "./spotify-settings.js";
 import { LEARN } from "./youtube.js";
 
@@ -18,17 +19,17 @@ export function fullScreenCard(e) {
   if (!e.painel) return '';
   const on = !!e.cheia, yt = !!(e.youtube && e.youtube.ligado), vis = e.visita || {};
   return html`<section class="card" id="tela-cheia">${hdr('maximize', 'Tela cheia')}
-      <div class="line-sw" id="full-screen-key"><div>${rowTitle('maximize', 'Usar a Tela cheia')}<span>Num monitor, o painel do CronologIA fica sempre à vista, com a Conversa ao lado.</span></div>
+      <div class="line-sw" id="full-screen-key"><div>${rowTitle('maximize', 'Usar a Tela cheia')}<span>Num monitor, o painel do CronologIA fica sempre à vista${iaOn(e) ? ', com a Conversa ao lado' : ''}.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="cheia-ligar" role="switch" aria-checked="${on}" aria-label="Usar a Tela cheia"></button></div>
       ${/* Sem a dica embaixo do Recolher */ ''}
-      ${on ? html`<div class="sub-op"><div class="sub-box"><div class="form-field" id="collapse">${rowTitle('hourglass', 'Recolher a Conversa sozinha')}
+      ${on ? html`<div class="sub-op"><div class="sub-box"><div class="form-field" id="collapse">${rowTitle('hourglass', nameOfDuration('recolher'))}
         ${weatherChoice('recolher')}</div>
         ${boardsOn(e) ? html`<div class="line-sw" id="board-full-screen"><div>${rowTitle('gauge', 'Quadro no painel')}<span>Os seus quadros aparecem nos blocos do painel e se revezam sozinhos, para ver tudo de longe.</span></div>
           <button class="sw${e.quadro.ligado ? ' on' : ''}" data-a="qd-ligar" role="switch" aria-checked="${!!e.quadro.ligado}" aria-label="Quadro no painel"></button></div>` : ''}
         ${/* O botão é da CronologIA; o que some a mais, na janela de cada quadro */ ''}
         ${vis.pode ? html`<div class="line-sw" id="visit-op"><div>${rowTitle('eye-off', 'Visita em casa')}<span>Um botão tira do painel o dinheiro, os remédios e as contas até a meia-noite.</span></div>
           <button class="sw${vis.ligada ? ' on' : ''}" data-a="visita-ligar" role="switch" aria-checked="${!!vis.ligada}" aria-label="Visita em casa"></button></div>` : ''}
-        ${e.painel_cabecalho ? html`<div class="line-sw" id="yt-op"><div>${rowTitle('youtube', 'YouTube')}<span>Um botão abre o YouTube no lugar da Conversa, para assistir sem sair da Tela cheia.</span></div>
+        ${e.painel_cabecalho ? html`<div class="line-sw" id="yt-op"><div>${rowTitle('youtube', 'YouTube')}<span>Um botão abre o YouTube ao lado do painel, para assistir sem sair da Tela cheia.</span></div>
           <button class="sw${yt ? ' on' : ''}" data-a="yt-ligar" role="switch" aria-checked="${yt}" aria-label="YouTube"></button></div>` : ''}
         ${e.painel_cabecalho && yt ? opChrome(e.chrome || {}) : ''}
         ${spotifySwitch(e)}</div></div>` : ''}</section>`;
@@ -124,7 +125,7 @@ function notebookBody(n) {
       ${n.cheio ? html`<div class="data-actions"><button class="btn new-button" data-a="nb-criar" data-v="${newItem}">${ic('plus', 'ic-s')}Criar notebook novo</button></div>` : ''}
       ${itemList}
       ${sw('resumo', 'calendar-days', 'Resumo do mês', 'Todo dia 1, manda o que aconteceu no mês nos módulos.')}
-      ${sw('guardar', 'chat', 'Guardar pela Conversa', 'Quando você pede, como "guarda isso no notebook".')}
+      ${iaOn(S.e) || (S.e.mcp || {}).ligado ? sw('guardar', 'chat', iaOn(S.e) ? 'Guardar pela Conversa' : 'Guardar por uma IA conectada', 'Quando você pede, como "guarda isso no notebook".') : ''}
       ${sw('pasta', 'inbox', 'O que os módulos mandam', 'O que você manda ao notebook dentro de cada módulo, como os blocos do MemorIA.')}
       <details class="usage-last nb-last" ?open=${live(!!S.nbAberto)}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Últimos envios${(n.ultimos || []).length ? ` (${n.ultimos.length})` : ''}</summary><ul>${last || html`<li>Nada enviado.</li>`}</ul></details>
       ${manages() ? '' : ADM_ONLY}

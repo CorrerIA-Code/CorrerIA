@@ -423,7 +423,7 @@ class Screen(unittest.TestCase):
         self.pg.wait_for_function("document.querySelector('#f-ia') && document.querySelector('#f-ia').value === 'ai_task.outra_ia'")
         self.pg.wait_for_function("!document.querySelector('.ss-wrap')")
         self.assertEqual(S.load_config()["ia_entidade"], "ai_task.outra_ia")
-        self.assertIn("Usando Outra IA", self.text("#ia .status"))
+        self.pg.wait_for_function("document.querySelector('#ia .status').textContent.includes('Usando Outra IA')")
         bx = self.pg.locator("#f-ia-pesquisa").bounding_box()  # A IA para pesquisar na internet
         self.pg.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2)
         self.pg.wait_for_selector(".ss-wrap.in .ss-sheet")
@@ -1767,7 +1767,7 @@ parent.postMessage({painel: 'pronto'}, location.origin);
         board = self.pg.frame_locator("#wall-panel")
         fr = self.panel_frame()
         fr.wait_for_function("() => window.__c.length >= 1")
-        self.assertEqual(fr.evaluate("window.__c.at(-1)"), {"aberta": False, "novidade": False, "novas": 0, "pedir": True, "recolher_ms": 180000, "adicionar": True,
+        self.assertEqual(fr.evaluate("window.__c.at(-1)"), {"aberta": False, "novidade": False, "novas": 0, "conversar": True, "pedir": True, "recolher_ms": 180000, "adicionar": True,
                                                                 "fixa": False, "youtube": False, "youtube_aberto": False, "spotify": False, "spotify_aberto": False, "radio": False, "radio_aberto": False},
                          "conta ao painel: recolhida; 1.51.0: a linha de pedido vale; 1.85.0: o Recolher (3 minutos de início), para as Anotações; "
                          "1.120.0: o YouTube (desligado de início)")

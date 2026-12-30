@@ -91,6 +91,11 @@ def without_photo_panel():
     return "" if (settings.DEV and not settings.TOKEN) or state.panel_version() >= PHOTOS_PANEL else "Precisa do CronologIA 1.261.0 ou mais novo."
 
 
+# O quadro que é do próprio CorrerIA: sem a opção dele, sai do Novo quadro, e o que já existe diz por quê
+ONLY_PANEL = "Só aparece na Tela cheia, com o Quadro no painel ligado."
+OWN_DISABLED = {"rondas": "As Rondas estão desligadas.", "encomendas": "As Encomendas estão desligadas.", "fotos": ONLY_PANEL, "nasa": ONLY_PANEL}
+
+
 def board_disabled(kind, item_list=None):
     """O quadro pronto cujo recurso está desligado no app (quadro.SO_COM e o recursos do correria.json)."""
     item_list = context.APPS.item_list() if item_list is None else item_list
@@ -98,13 +103,26 @@ def board_disabled(kind, item_list=None):
         return True
     if kind == "por_fazer":
         return bool(feeds.nothing_to_do(item_list))
+    if kind == "rondas":
+        return not config.enabled_rounds()
     if kind == "encomendas":
         return not parcels.has_parcels()
+    if kind in ("fotos", "nasa") and not photos.panel_shows_boards(config.load_config()):
+        return True
     if kind == "assuntos":
         return not leisure.topics_enabled()
     if kind == "fotos":
         return bool(without_photo_panel())
     return not apps.feature_enabled(item_list, catalog.ONLY_WITH.get(kind, ""))
+
+
+def why_disabled(kind, name, item_list):
+    """(por que o quadro pronto não aparece, se ele sai também do Novo quadro)."""
+    if kind == "por_fazer":
+        return feeds.nothing_to_do(item_list), True
+    if kind == "fotos" and photos.panel_shows_boards(config.load_config()):
+        return without_photo_panel(), False
+    return (OWN_DISABLED[kind], True) if kind in OWN_DISABLED else (f"Desligado no {name}.", False)
 
 
 def board_models():
@@ -118,11 +136,8 @@ def board_models():
             out.append({"tipo": t, "nome": n, "sub": sub, "app": app, "disponivel": False, "porque": f"O {names[app]} não está liberado para você.", "fora": True})
             continue
         no_app = bool(app) and app not in enabled and not (settings.DEV and not settings.TOKEN)
-        disabled = not no_app and board_disabled(t, item_list)
-        out.append({"tipo": t, "nome": n, "sub": sub, "app": app, "disponivel": not no_app and not disabled,
-                    "porque": f"Módulo desligado: o {names.get(app, app)} sem o CorrerIA ligado." if no_app
-                    else feeds.nothing_to_do(item_list) if disabled and t == "por_fazer" else without_photo_panel() if t == "fotos" else f"Desligado no {names.get(app) or 'CorrerIA'}." if disabled else "",
-                    **({"fora": True} if t == "por_fazer" and (no_app or disabled) else {})})
+        why, gone = (f"Módulo desligado: o {names.get(app, app)} sem o CorrerIA ligado.", t == "por_fazer") if no_app else why_disabled(t, names.get(app) or 'CorrerIA', item_list) if board_disabled(t, item_list) else ("", False)
+        out.append({"tipo": t, "nome": n, "sub": sub, "app": app, "disponivel": not why, "porque": why, **({"fora": True} if gone else {})})
     return out
 
 
@@ -158,7 +173,7 @@ def board_text():
     q = config.load_config()["quadro"]
     # E o Atenção agora, que lê os apps e não é de um só, e os que leem outra ferramenta do app (o Saldo e mês, a Lista de compras): a IA lia «nada
     # para mostrar agora»
-    outside = {t for t in (*catalog.ONLY_WITH, "por_fazer", "encomendas", "assuntos", "fotos") if board_disabled(t)}
+    outside = {t for t in (*catalog.ONLY_WITH, *OWN_DISABLED, "por_fazer", "assuntos", "fotos") if board_disabled(t)}
     ready = {l.get("pronta") for l in q["listas"]} - outside
     of_apps = any(p == "atencao" or p in catalog.MODEL and catalog.MODEL[p][3] for p in ready)
     read_items = {**((feeds.apps_board() or {}) if of_apps else {}), **(_board_readings(lambda *ps: any(p in ready for p in ps)) or {})}

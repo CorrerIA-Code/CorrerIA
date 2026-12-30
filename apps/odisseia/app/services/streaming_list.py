@@ -5,10 +5,12 @@ import os
 import re
 from datetime import datetime, timedelta
 
+from data import store
 from integrations import catalogs
 from integrations import streaming_services as ST
 from integrations import tmdb as T
 from services import stores
+from services import title_rules as R
 import settings
 from shared import safe_files
 from shared.dates import moment_or_none
@@ -34,13 +36,18 @@ def _is_due(saved, now):
     return older("em", EVERY) and older("tentou", AGAIN)
 
 
+def is_watching(d):
+    """Os filmes ou as séries ligados: sem os dois, nada de streaming é buscado."""
+    return any(k in R.enabled_kinds(d) for k in ("filme", "serie"))
+
+
 def refresh(now=None):
     """Lê a lista do TMDB se passou uma semana. Devolve se os streamings oferecidos mudaram."""
     now, saved = now or datetime.now(), read()
     if not catalogs.tmdb_key():
         ST.use_source([])
         return False
-    if not _is_due(saved, now):
+    if not is_watching(store.read()) or not _is_due(saved, now):
         return False
     client, checked = catalogs.client(), {k: v for k, v in saved["conferidos"].items() if (moment_or_none(v[1]) or datetime.min) >= now - CHECK_LASTS}
     saved["tentou"] = now.isoformat(timespec="seconds")

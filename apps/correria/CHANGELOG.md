@@ -1,5 +1,18 @@
 # Mudanças
 
+## 1.239.3
+
+- **IA desligada**: com o **Usar IA** desligado, somem também o **Telegram**, o **Tavily**, a aba **WhatsApp** e os textos que falavam da Conversa. As chaves, os números e o bot ficam guardados e voltam quando você liga a IA. Em **Dados**, somem a frase da **Memória da IA** e, das **Tabelas**, o **Fim dos modelos de IA** e o **Preço do WhatsApp**. Na **Conta do Google**, some o **Compromissos por e-mail**, que só a IA sabe achar.
+- **Tela cheia sem a IA**: fica só o painel, sem o **Conversar**. Precisa do CronologIA 1.283.3.
+- **Usar IA**: a frase embaixo da chave cita só o que você usa. Com a IA desligada, diz o que volta com ela.
+- **Quadros desligados**: o **Adicionar** não oferece mais o **Quadro**, e o álbum do Google Fotos não é conferido até você ligar de novo. As fotos copiadas ficam.
+- **Rondas desligadas**: o quadro **Rondas para fazer** sai da lista do **Novo quadro**. Antes, ele ficava sempre vazio.
+- **Tela cheia desligada**: os quadros **Fotos** e **Foto da NASA do dia**, que só aparecem nela, saem dos Quadros, e as fotos novas não são buscadas até você ligar de novo. O **Usar os Quadros** e a **Rádio** não falam mais dela.
+- **WhatsApp e Telegram desligados**: os cartões **Falar** e **Conversas** não falam mais deles.
+- **Rondas sem filmes e sem séries**: com os dois desligados no OdisseIA, as etapas **Quero ver** e **Começou a ver** saem.
+- **Compromissos por e-mail**: o local só vai para a agenda com o **Local e observações** ligado no CronologIA. Precisa do CronologIA 1.283.3.
+- **Encomendas por e-mail sem a IA**: quando uma loja não aparece nos e-mails, o texto só manda acompanhar pelo código, sem pedir para ligar a IA.
+
 ## 1.239.2
 
 - **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.

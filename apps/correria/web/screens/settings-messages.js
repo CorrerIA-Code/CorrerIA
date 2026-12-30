@@ -15,7 +15,7 @@ import { toast } from "../shared/toast.js";
 import { arrivalOptions } from "./arrival.js";
 import { joinAnd } from "./boards.js";
 import { brDay } from "./more.js";
-import { storeRounds } from "./rounds-ask.js";
+import { iaOn, storeRounds, talkPlaces } from "./rounds-ask.js";
 import { onPhone } from "./settings-apps.js";
 import { forWho } from "./settings-mcp.js";
 import { leftOptions } from "./settings.js";
@@ -43,17 +43,20 @@ export const DURATIONS = {
 export const timeOf = k => { const T = DURATIONS[k], n = T.ler ? T.ler(S.e || {}) : (S.e || {})[k]; return Number.isInteger(n) && n >= T.de && n <= T.max * (T.vezes || 1) ? n : T.inicio; };
 // o que se escreve no número fica no S.num: a tela redesenha sozinha a cada poucos segundos, e o campo nascia vazio de novo
 export const typed = (id, kept) => S.num[id] != null ? S.num[id] : kept;
+// Sem a Conversa, o tempo vale para o que mais abre ao lado do painel: as Anotações e a Rádio
+export const nameOfDuration = k => (k === 'recolher' && !iaOn(S.e) ? 'Recolher sozinho o que abre ao lado' : DURATIONS[k].nome);
 export function weatherChoice(k) {
   const T = DURATIONS[k], n = timeOf(k), id = 'time-' + k, other = !!S.outro[k] || !T.prontas.includes(n);
   const chip = (v, txt, on, iconName) => html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${T.a}" data-k="${k}" data-v="${v}">${ic(iconName, 'ic-s')}${txt}</button>`;
-  return html`<div class="chips-time" role="radiogroup" aria-label="${T.nome}">${T.prontas.map(v => chip(v, (T.nomes || {})[v] || (v ? `${v} ${T.un}` : 'Sempre'), !other && n === v, (T.icones || {})[v] || (v ? T.icone : 'check')))}${chip('outro', 'Outro', other, 'pencil')}</div>
+  return html`<div class="chips-time" role="radiogroup" aria-label="${nameOfDuration(k)}">${T.prontas.map(v => chip(v, (T.nomes || {})[v] || (v ? `${v} ${T.un}` : 'Sempre'), !other && n === v, (T.icones || {})[v] || (v ? T.icone : 'check')))}${chip('outro', 'Outro', other, 'pencil')}</div>
         ${other ? html`<div class="ch-ed-new round-other"><input id="${id}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="${String(T.max).length}" autocomplete="off" aria-label="${T.rotulo}" placeholder="${T.rotulo}" .value=${valorVivo(typed(id, T.prontas.includes(n) ? '' : Math.round(n / (T.vezes || 1))))}>
           <button class="btn pri" id="${id}-ok" data-a="tempo-salvar" data-k="${k}">${ic('check', 'ic-s')}Salvar</button></div><span class="tip-text">De 1 a ${T.max} ${T.uns[1]}.</span>` : ''}`;
 }
 export function conversationsCard() {
   // O que a opção faz vai no lead, em cima do campo; embaixo, nada
+  const channels = (S.e.config || {}).whatsapp || (S.e.telegram || {}).on;
   return html`<section class="card" id="conversas-velhas">${hdr('conversas', 'Conversas')}
-      <p class="lead">Apaga sozinho as conversas paradas, da tela, do WhatsApp e do Telegram.</p>
+      <p class="lead">Apaga sozinho as conversas paradas${channels ? `, ${talkPlaces(S.e, 'da tela', 'do')}` : ''}.</p>
       <div class="form-field">${rowTitle('clock', 'Guardar as conversas por')}
         ${weatherChoice('apagar_dias')}</div></section>`;
 }
@@ -156,7 +159,7 @@ export function roundsCard(e) {
   const name = id => ((S.rondas || []).find(r => r.id === id) || {}).nome || id;
   const last = chunks(H.map(x => html`<li><b>${x.onde || name(x.ronda)}</b><span>${shortDate(x.em)}${x.pessoa ? ' · ' + asText(x.pessoa) : ''}</span></li>`));
   // Desligadas, só a chave
-  const key = html`<div class="line-sw" id="rounds-key"><div>${rowTitle('ronda', 'Usar as Rondas')}<span>Um roteiro de perguntas pelos módulos, para não esquecer nada da casa, na Conversa, no WhatsApp e no Telegram.</span></div>
+  const key = html`<div class="line-sw" id="rounds-key"><div>${rowTitle('ronda', 'Usar as Rondas')}<span>Um roteiro de perguntas pelos módulos, para não esquecer nada da casa, ${talkPlaces(S.e, 'na Conversa', 'no')}.</span></div>
         <button class="sw${R.escolha ? ' on' : ''}" data-a="rondas-ligar" role="switch" aria-checked="${!!R.escolha}" aria-label="Usar as Rondas"></button></div>`;
   if (!R.ligado) return html`<section class="card" id="rondas">${hdr('ronda', 'Rondas')}${key}</section>`;
   return html`<section class="card" id="rondas">${hdr('ronda', 'Rondas')}${key}
