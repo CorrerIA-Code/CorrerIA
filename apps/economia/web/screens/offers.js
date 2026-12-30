@@ -27,6 +27,7 @@ import { ROUTE_LIST } from "./route.js";
 import { renderColors, renderProfile } from "./settings-look.js";
 import { iaOn } from "./settings-options.js";
 import { noPrices } from "./stores.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export function homeColor(){
   if (!state) return;
@@ -259,7 +260,7 @@ function offerRow(o, oc){
   if (!oc && openMenu === id && openTerm === id){
     // Nunca mostrar uma palavra: dá para trocar a palavra antes de esconder
     menu = html`<form class="hide-menu term-form" data-id="${id}"><label for="term-in">Nunca mostrar ofertas com</label><input
-      class="field" id="term-in" .value=${valorVivo(wordOf(o.produto))} maxlength="40" autocomplete="off" enterkeyhint="done"><button
+      class="field" id="term-in" .value=${valorVivo(wordOf(o.produto))} maxlength="${NAME}" autocomplete="off" enterkeyhint="done"><button
       type="submit" class="btn">Esconder</button><button type="button" class="ghost big" data-act="fechar">Cancelar</button></form>`;
   } else if (!oc && openMenu === id){
     var tp = mainTag(o), pal = wordOf(o.produto);

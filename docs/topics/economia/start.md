@@ -13,7 +13,7 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/casa.webp" width="260" alt="A aba Casa"></p>
 
 1. Abra o **EconomIA**. No começo, o **Agora** mostra **Vamos começar**, com o primeiro passo em destaque.
-2. Em **Mais › Configurações › Casa**, preencha o CEP e a distância (1, 2, 5 km ou **Outro**, até 30) e toque em **Encontrar lojas**. O EconomIA acha as lojas perto de casa pelo mapa e testa de onde sai o preço de cada uma. Preencha também quem mora na casa, quantos pets, as restrições, os interesses e os dias em que você compra.
+2. Em **Mais › Configurações › Casa**, preencha o CEP e a distância (1, 2, 5 km ou **Outro**) e toque em **Encontrar lojas**. O EconomIA acha as lojas perto de casa pelo mapa e testa de onde sai o preço de cada uma. Preencha também quem mora na casa, quantos pets, as restrições, os interesses e os dias em que você compra.
 3. No **Agora**, toque no **+** e adicione o que você compra sempre.
 4. Toque em **Buscar ofertas**. A busca leva alguns minutos, e você pode continuar usando o EconomIA.
 5. Quando comprar, toque em **Comprei hoje**: o EconomIA aprende de quanto em quanto tempo cada coisa acaba.

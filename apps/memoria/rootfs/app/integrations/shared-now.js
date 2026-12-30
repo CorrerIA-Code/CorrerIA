@@ -11,13 +11,16 @@ import { photosOf, linksToText, noPhotos } from "../helpers/links.js";
 import { firstLine, checkOf, CHECK_TODO, CHECK_DONE } from "../helpers/writing.js";
 import { hasFormat, stripFormat } from "../helpers/format.js";
 import { sheetName } from "../services/week-menu.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export const ROUTE = "/api/integracao/agora";
 // As anotações de um equipamento do InventarIA (os blocos ligados a ele)
 export const NOTES_ROUTE = "/api/integracao/anotacoes";
 // As folhas, para o ResolvIA e o CronologIA ligarem uma a uma tarefa ou rotina
 export const SHEETS_ROUTE = "/api/integracao/folhas";
+/** O trecho de cada bloco, quando a casa tem tanto texto que ele não vai inteiro no seletor; e quantas letras vão de uma vez. */
 export const MAX_TEXT_OUT = 1500;
+const BLOCKS_LETTERS = 2e6;
 const byCreated = (a, b) => a.created - b.created || (a.id < b.id ? -1 : 1);
 const KIND = { page: "trecho", period: "periodo", time: "horario" };
 const PAPERS = new Set(["pautado", "quadriculado", "pontilhado", "liso"]);
@@ -107,16 +110,13 @@ export function excerpts(data, { person = "", now = new Date(), next = 2 } = {})
       bloco_id: b.id,
       cor: b.color || "lilas",
       folha_id: page ? page.id : null,
-      titulo: firstLine(text).slice(0, 200),
-      texto: text.length > MAX_TEXT_OUT ? `${text.slice(0, MAX_TEXT_OUT - 1).trimEnd()}…` : text,
+      titulo: firstLine(text).slice(0, NAME),
+      texto: text,
       tipo: KIND[e.kind] || "horario",
       papel: PAPERS.has(b.paper) ? b.paper : "pautado",
       letra: data.app && data.app.hand === false ? "normal" : "mao",
     };
-    if (page && hasFormat(marked)) {
-      const fmt = cutMarked(linksToText(marked, { marks: true }).trim());
-      if (fmt && hasFormat(fmt)) out.texto_formatado = fmt;
-    }
+    if (page && hasFormat(marked)) out.texto_formatado = linksToText(marked, { marks: true }).trim();
     if (g.now && g.end != null) out.fim = fmtMin(g.end);
     if (e.kind === "period") out.periodo = (PERIODS.find((p) => p.id === e.period) || {}).label || "";
     out.outros = g.entries.length - 1;
@@ -137,22 +137,25 @@ export function homeBlocks(data, { person = "" } = {}) {
     .sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || String(a.name || "").localeCompare(String(b.name || ""), "pt-BR"));
   const lastOf = new Map(); // numa passada só: uma casa pode ter mil blocos e dezenas de milhares de folhas
   for (const p of pages) if (!lastOf.has(p.block) || byCreated(lastOf.get(p.block), p) < 0) lastOf.set(p.block, p);
+  let room = BLOCKS_LETTERS;
   return list.map((b) => {
     const page = lastOf.get(b.id) || null;
     const raw = page ? page.text || "" : "";
     const text = page ? linksToText(raw).trim() : "";
+    const whole = text.length <= Math.max(MAX_TEXT_OUT, room);
+    room -= text.length;
     const out = {
       bloco: b.name,
       bloco_id: b.id,
       cor: b.color || "lilas",
       folha_id: page ? page.id : null,
-      titulo: firstLine(text).slice(0, 200),
-      texto: text.length > MAX_TEXT_OUT ? `${text.slice(0, MAX_TEXT_OUT - 1).trimEnd()}…` : text,
+      titulo: firstLine(text).slice(0, NAME),
+      texto: whole ? text : `${text.slice(0, MAX_TEXT_OUT - 1).trimEnd()}…`,
       papel: PAPERS.has(b.paper) ? b.paper : "pautado",
       letra: data && data.app && data.app.hand === false ? "normal" : "mao",
     };
     if (page && hasFormat(raw)) {
-      const fmt = cutMarked(linksToText(raw, { marks: true }).trim());
+      const all = linksToText(raw, { marks: true }).trim(), fmt = whole ? all : cutMarked(all);
       if (fmt && hasFormat(fmt)) out.texto_formatado = fmt;
     }
     return out;
@@ -164,16 +167,13 @@ export function homeBlocks(data, { person = "" } = {}) {
  * trecho?, atualizada, arquivado?}], o mudado por último primeiro, os arquivados no fim, até 30. A folha é a mudada por último; o trecho, o começo
  * dela depois do título, sem as marcas e com os links pelos nomes.
  */
-export const MAX_SHEET = 4000;
-
-/** As linhas da folha depois do título: sem os espaços sobrando, no máximo uma linha vazia seguida, até MAX_SHEET. */
+/** As linhas da folha depois do título: sem os espaços sobrando, no máximo uma linha vazia seguida. */
 function text(rows) {
-  const t = rows
+  return rows
     .map((l) => l.replace(/[ \t]+/g, " ").trimEnd())
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  return t.length > MAX_SHEET ? `${t.slice(0, MAX_SHEET - 1).trimEnd()}…` : t;
 }
 
 export function itemAnnotations(data, item) {
@@ -186,19 +186,19 @@ export function itemAnnotations(data, item) {
       const message = last ? stripFormat(linksToText(last.text || "")).trim() : "";
       const lines = message.split("\n");
       const i = lines.findIndex((l) => l.trim());
-      const title = i >= 0 ? lines[i].trim().slice(0, 120) : "";
+      const title = i >= 0 ? lines[i].trim().slice(0, NAME) : "";
       const rest = i >= 0 ? lines.slice(i + 1).join(" ").replace(/\s+/g, " ").trim() : "";
       const body = i >= 0 ? text(lines.slice(i + 1)) : "";
       const when = Math.max(Number(b.updated) || 0, last ? Number(last.updated) || 0 : 0);
       return {
         bloco_id: b.id,
-        bloco: String(b.name || "").slice(0, 60),
+        bloco: b.name || "",
         cor: b.color || "lilas",
         folhas: mine.length,
         ...(last ? { folha_id: last.id } : {}),
         ...(title ? { titulo: title } : {}),
         ...(rest ? { trecho: rest.length > 140 ? `${rest.slice(0, 139).trimEnd()}…` : rest } : {}),
-        // O texto da folha depois do título, com as linhas, até MAX_SHEET letras
+        // O texto da folha depois do título, com as linhas
         ...(body ? { texto: body } : {}),
         // O papel do bloco e a Letra de mão, como nos trechos do Agora
         papel: PAPERS.has(b.paper) ? b.paper : "pautado",
@@ -222,7 +222,7 @@ export function homeSheets(data, id = "") {
     .map((p) => {
       const b = blocks.get(p.block);
       const photos = photosOf(p.text).length;
-      return { id: p.id, titulo: stripFormat(sheetName({ text: noPhotos(p.text) })).trim().slice(0, 120) || "Folha sem título", bloco: String(b.name || "").slice(0, 60), bloco_id: b.id, cor: b.color || "lilas", ...(photos ? { fotos: photos } : {}) };
+      return { id: p.id, titulo: stripFormat(sheetName({ text: noPhotos(p.text) })).trim().slice(0, NAME) || "Folha sem título", bloco: b.name || "", bloco_id: b.id, cor: b.color || "lilas", ...(photos ? { fotos: photos } : {}) };
     });
 }
 

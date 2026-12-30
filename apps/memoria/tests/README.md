@@ -11,6 +11,7 @@
 | Arquivo | O que confere |
 |---|---|
 | `tests/scroll_check.py` | Opções › Modo de ver: Caderno ou Rolar (as folhas uma embaixo da outra, a tela rola, o toque abre a folha ali, a Nova folha, o Agora) |
+| `tests/days_check.py` | Os prazos da casa: Parado depois de e Receitas do que vence em, no Ajustes do bloco, e Parar sozinha depois de, no Gravar conversa |
 | `tests/record_check.py` | Gravar conversa com um microfone de mentira: a chave no Falar, a janela, a faixa em todas as telas, a rede que cai, os cartões do Agora e O que fazer com a janela de outro app (inventada) |
 | `tests/recipe_check.py` | a Receita da internet: a chave em Opções, o passo da Nova folha, o erro no campo, a Revisar folha com a foto ao lado e a folha com a foto embaixo do nome |
 | `tests/photo_check.py` | a foto dentro da folha (pôr, abrir, Tirar com o Desfazer, a que falta) e o Procurar nas fotos: a chave, o Ler as de antes, a descrição embaixo da foto, o Corrigir e a busca |

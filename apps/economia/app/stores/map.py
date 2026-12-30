@@ -11,7 +11,7 @@ from integrations import google_quota, home_assistant, keys, overpass, web
 from services import official_tables
 import settings
 from shared import api_versions
-from stores import direct as stores_direct, names, turns
+from stores import direct as stores_direct, names, store_list, turns
 
 # As lojas do raio pelo mapa: a casa do Home Assistant + OpenStreetMap (e Google Places, com chave). A IA não tem mapa: ela acha as lojas
 # que aparecem na busca e estima a distância. O mapa diz quais existem no raio, com endereço e distância de verdade (para rede, a filial
@@ -106,7 +106,7 @@ def google_stores(lat, lon, radius_m, cats, key):
 GOOGLE_SEARCH = {"farmacias": ["farmácia", "drogaria"], "mercados": ["supermercado", "mercado", "atacadista"], "petshops": ["pet shop", "agropecuária"]}
 AGRO = re.compile(r"\bagro|\bra[cç](?:ao|ão|oes|ões)\b", re.I)
 # atacarejo (Fort, Atacadão, Assaí, Komprão) às vezes é só "wholesaler"/"warehouse_store" no Google, sem "supermarket"
-CASH_AND_CARRY = re.compile(r"\batacad\w*|\batacarejo|\bassai\b|\bmakro\b|\bkomprao\b")
+CASH_AND_CARRY = re.compile(r"\batacad\w*|\batacarejo")  # e os que o nome não diz, da tabela das lojas
 WHOLESALE_EXCLUDED = re.compile(r"\b(materia\w*|constru\w*|tintas?|embalage\w*|pisos?|ferrage\w*|roupas?|confec\w*|moda|calcados?|autope\w*|pecas|eletro\w*|"
                           r"moveis|papelaria|bebidas|aviamentos|tecidos|brinquedos|cosmeticos|utilidades)\b")
 WHOLESALE_KINDS = {"wholesaler", "warehouse_store", "food_store", "discount_store"}
@@ -141,7 +141,7 @@ def _place_row(pl, cat, lat, lon, radius_m):
         return None
     km, kinds = names.km_between(lat, lon, loc["latitude"], loc["longitude"]), set(GOOGLE_KINDS.get(cat, []))
     agro = cat == "petshops" and AGRO.search(text.norm(name))
-    wholesale = cat == "mercados" and CASH_AND_CARRY.search(text.norm(name)) and not WHOLESALE_EXCLUDED.search(text.norm(name)) and WHOLESALE_KINDS & types
+    wholesale = cat == "mercados" and (CASH_AND_CARRY.search(text.norm(name)) or store_list.WHOLESALERS & set(text.norm(name).split())) and not WHOLESALE_EXCLUDED.search(text.norm(name)) and WHOLESALE_KINDS & types
     if km * 1000 > radius_m or (kinds and not kinds & types and not agro and not wholesale) or not names.of_category(cat, name, pl.get("primaryType")):
         return None
     return {"nome": name, "categoria": cat, "endereco": text.clipped_text(pl.get("shortFormattedAddress") or pl.get("formattedAddress"), 90),

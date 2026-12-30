@@ -35,7 +35,7 @@ def choose_flyers(store, a, cands, cache, cfg):
     if missing and options.is_ai_enabled(cfg):
         city, uf = postal_code.cep_city(cfg.get("cep"), cache)
         covers = []
-        for f in missing[:16]:
+        for f in missing:
             imgs = aggregators.flyer_pages(a, f)
             if not imgs:
                 continue

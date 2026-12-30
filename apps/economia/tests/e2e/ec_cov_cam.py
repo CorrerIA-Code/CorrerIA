@@ -109,12 +109,13 @@ async def main():
               document.getElementById('barcode-cam-ready').click(); await dorme(100);
               r.push(T.CAM, T.CHAT.arqs.map((a) => a.nome)); T.CHAT.arqs = []; T.renderFiles(); return r; }""")
             check(r == [True, True, True, "1 foto. Tire outra ou toque em Pronto.", True, None, ["Foto 1.jpg"]], f"a foto da Conversa ({r})")
-            # A sexta foto fecha a câmera sozinha (a conta não espera a foto ser lida)
+            # Sem máximo: a câmera fica aberta até o Pronto, também depois da sexta foto
             r = await pg.evaluate("""async () => { const T = ECO_T; T.CHAT.arqs = [1, 2, 3, 4].map((i) => ({nome: 'F' + i, pdf: false, b64: 'x'}));
               T.openCam('chat'); const v = document.getElementById('barcode-video'); for (let i = 0; i < 20 && !v.videoWidth; i++) await dorme(100);
-              const b = document.getElementById('barcode-cam-photo'); b.click(); const a = !!T.CAM; b.click(); await dorme(600);
+              const b = document.getElementById('barcode-cam-photo'); b.click(); await dorme(600); b.click(); await dorme(600);
+              const a = !!T.CAM; document.getElementById('barcode-cam-ready').click(); await dorme(100);
               const r = [a, T.CAM, T.CHAT.arqs.map((x) => x.nome).slice(4)]; T.CHAT.arqs = []; T.renderFiles(); return r; }""")
-            check(r == [True, None, ["Foto 5.jpg", "Foto 6.jpg"]], f"a sexta foto fecha a câmera ({r})")
+            check(r == [True, None, ["Foto 5.jpg", "Foto 6.jpg"]], f"depois da sexta foto, a câmera continua; o Pronto fecha ({r})")
             # a foto do código pela câmera: vai para o leitor
             r = await pg.evaluate("""async () => { const T = ECO_T, l0 = T.readCodePhoto; let lido = null; T.readCodePhoto = (bl) => { lido = bl && bl.type; };
               DET = []; T.openCam('codigo'); const v = document.getElementById('barcode-video'); for (let i = 0; i < 20 && !v.videoWidth; i++) await dorme(100);

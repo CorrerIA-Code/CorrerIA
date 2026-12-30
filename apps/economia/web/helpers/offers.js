@@ -5,6 +5,7 @@ import { regional } from "../screens/offers.js";
 import { deliveryKm } from "../screens/settings-options.js";
 import { mktOf } from "../screens/stores.js";
 import { cuts, norm } from "./format.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // o raio que vale para a loja: o da casa; para o mercado da região que entrega (em Online), o de entrega
 export function radiusOf(id){ return G[id] && G[id].cat === 'online' ? (deliveryKm() || state.raio_km) : state.raio_km; }
@@ -47,7 +48,7 @@ export function wordOf(prod){
   return (norm(prod).split(' ')[0] || '').slice(0, 40);
 }
 export function neverProduct(t){
-  t = cuts(String(t || '').trim(), 40);
+  t = cuts(String(t || '').trim(), NAME);
   if (!norm(t)) return false;
   if (!state.perfil.nunca_produtos.some(function(x){ return norm(x) === norm(t); })) state.perfil.nunca_produtos.push(t);
   return true;

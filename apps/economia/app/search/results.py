@@ -286,7 +286,6 @@ def normalize(cat_id, raw, cfg):
 
 # ---------- similares guardados: o que a busca achou de parecido para cada item fica em /data/similares.json,
 # para o item que volta à lista (ou os similares ligados de novo) já mostrar sem outra busca ----------
-MAX_SAVED_SIMILAR = 300
 
 
 def save_similar_items(items):
@@ -297,10 +296,8 @@ def save_similar_items(items):
     with state.similar_lock:
         reg = data_files.read_json(state.SIMILAR_FILE, {}) or {}
         for k, i in findings.items():
-            if (reg.get(k) or {}).get("itens") != i["similares"][:6]:  # os mesmos de antes (o que a busca manteve): fica a data deles
-                reg[k] = {"produto": i["produto"], "em": dates.today_br(), "itens": i["similares"][:6]}
-        if len(reg) > MAX_SAVED_SIMILAR:  # ficam os mais recentes
-            reg = dict(sorted(reg.items(), key=lambda kv: str(kv[1].get("em") or ""))[-MAX_SAVED_SIMILAR:])
+            if (reg.get(k) or {}).get("itens") != i["similares"]:  # os mesmos de antes (o que a busca manteve): fica a data deles
+                reg[k] = {"produto": i["produto"], "em": dates.today_br(), "itens": i["similares"]}
         data_files.write_json(state.SIMILAR_FILE, reg)
 
 
@@ -505,14 +502,14 @@ def item_offers(prod, ent, usual=None):
             out["a_parte"] = ap
         if ent["tamanhos"]:
             per_unit = lambda t: (t["preco"] + (t.get("frete") or 0)) / t["quantidade"]  # noqa: E731
-            out["tamanhos"] = sorted(dedupe_sizes(ent["tamanhos"]), key=per_unit)[:12]
+            out["tamanhos"] = sorted(dedupe_sizes(ent["tamanhos"]), key=per_unit)
     if ent.get("similares"):
         uniques_s = {}
         for x in ent["similares"]:  # o mesmo produto da mesma loja: fica o mais recente
             if isinstance(x, dict) and money.number(x.get("preco")) and money.qty_ok(x.get("quantidade")):
                 uniques_s.pop((x.get("rede"), text.norm(x.get("nome") or "")), None)
                 uniques_s[(x.get("rede"), text.norm(x.get("nome") or ""))] = x
-        out["similares"] = sorted(uniques_s.values(), key=lambda x: x["preco"] / x["quantidade"])[:6]
+        out["similares"] = sorted(uniques_s.values(), key=lambda x: x["preco"] / x["quantidade"])
     return out
 
 

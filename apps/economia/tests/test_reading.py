@@ -6,6 +6,8 @@ import base64
 import os
 import time
 
+from unittest import mock
+
 from support import Scenario, category
 from fake_ha import Err
 
@@ -39,6 +41,43 @@ class ReadList(Scenario):
         self.assertIn('"""Amor, compra 2 leites integrais', body["instructions"])
         self.assertIn("Itens que já estão na lista: Leite integral 1 L; Café Pilão 500 g", body["instructions"])
         self.assertIn("provavelmente pelo WhatsApp", body["instructions"])
+
+    def test_a_mensagem_comprida_e_lida_ate_o_fim(self):
+        S, ha, asked = self.S, self.ha, []
+        self.config(lista=[])
+
+        def answer(body):
+            names = [line for line in body["instructions"].splitlines() if line.lstrip('"').startswith("Produto Lume")]
+            asked.append(len(names))
+            return {"itens": [{"produto": n.strip('"')} for n in names]}
+        ha.ai_answers("foto ou mensagem", answer)
+        r = self.read({"texto": "\n".join(f"Produto Lume {i}" for i in range(200))})
+        self.assertEqual((asked, len(r["itens"]), r["itens"][-1]["produto"], r["partes"]), ([80, 80, 40], 200, "Produto Lume 199", [3, 3]))
+        self.assertNotIn("resto", r)
+        self.assertEqual(S.text_parts("palavra " * 1_000)[0].split()[-1], "palavra", "uma linha enorme é cortada entre palavras")
+        self.assertEqual(" ".join(S.text_parts("palavra " * 1_000)).split(), ["palavra"] * 1_000)
+
+    def test_se_a_ia_para_no_meio_o_resto_fica_para_depois(self):
+        S, asked = self.S, []
+        self.config(lista=[])
+
+        def ask(name, instructions, usage_info=None, files=None, prefix=None):
+            asked.append(len(files or []))
+            if len(asked) == 2:
+                raise S.SearchError("A IA não respondeu.")
+            return {"itens": [{"produto": f"Item lido {len(asked)}"}], "cupons": [{"loja": "Lume", "beneficio": f"{len(asked)}0% em café"}]}
+        with mock.patch.object(S, "call_ai_task", ask):
+            r = self.read({"imagens": [data_url(PNG)] * 14})
+            self.assertEqual((r["status"], [i["produto"] for i in r["itens"]], r["resto"], r["falhou"]), ("pronto", ["Item lido 1"], {"fotos": 6, "texto": ""}, "A IA não respondeu."))
+            asked.clear()
+            r = self.read({"texto": "\n".join(f"Produto {i}" for i in range(100))})
+            self.assertEqual((r["resto"]["fotos"], r["resto"]["texto"].splitlines()), (0, [f"Produto {i}" for i in range(80, 100)]))
+            asked.clear()
+            r = self.read({"imagens": [data_url(PNG)] * 14, "tipo": "cupons"})
+            self.assertEqual((asked, len(r["cupons"]), r["resto"]["fotos"]), ([6, 6], 1, 6))
+            asked.extend([0, 0, 0])
+            r = self.read({"imagens": [data_url(PNG)] * 14, "tipo": "cupons"})
+            self.assertEqual((asked[-3:], len(r["cupons"])), ([6, 6, 2], 3), "14 prints: todos")
 
     def test_fotos_vao_como_anexo_e_sao_apagadas(self):
         S, ha = self.S, self.ha
@@ -331,8 +370,11 @@ class SiteFlyer(Scenario):
             lj.pages[f"/mb/e{i}.pdf"] = (200, b"%PDF-1.4 " + bytes([48 + i]), "application/pdf")
         S.read_flyer(self.store("/mb/muitas"), {})
         kinds = [a["media_content_type"] for a in ha.ai_calls[-1]["attachments"]]
-        self.assertEqual(kinds, ["application/pdf", "application/pdf", "image/jpeg", "image/jpeg", "image/jpeg", "image/jpeg"],
-                         "até 2 PDFs e 6 arquivos por encarte")
+        first = [a["media_content_type"] for a in ha.ai_calls[-2]["attachments"]]
+        self.assertEqual((first, kinds), (["application/pdf"] * 3 + ["image/jpeg"] * 5, ["image/jpeg"] * 3), "os 11 arquivos, em dois pedidos")
+        self.config(opcoes={"folheto_paginas": 5})
+        cat, _ = S.read_flyer(self.store("/mb/muitas"), S.load_config())
+        self.assertEqual((len(ha.ai_calls[-1]["attachments"]), cat["lojas"][0]["encarte_mais"]), (5, True), "o limite da casa, e a loja diz que há mais")
         lj.pages["/mb/gigante.pdf"] = (200, b"%PDF-1.4 " + b"0" * (3 * 1024 * 1024), "application/pdf")
         with self.assertRaisesRegex(S.SearchError, "^não consegui abrir o site$"):
             S.read_flyer(self.store("/mb/gigante.pdf"), {})

@@ -38,7 +38,7 @@ describe("as contas", () => {
     assert.deepEqual(changeMenu({ "2026-12-26": { txt: "Pizza" } }, "2026-12-26", { page: "bolofuba01" }, TODAY), { "2026-12-26": { page: "bolofuba01" } });
     assert.equal(changeMenu({ "2026-12-26": { txt: "Pizza" } }, "2026-12-26", null, TODAY), undefined);
     assert.equal(changeMenu({}, "2026-12-26", { page: "x", txt: 3 }, TODAY), undefined);
-    assert.equal(changeMenu({}, "2026-12-26", { txt: "a".repeat(80) }, TODAY)["2026-12-26"].txt.length, 60);
+    assert.equal(changeMenu({}, "2026-12-26", { txt: "a".repeat(280) }, TODAY)["2026-12-26"].txt.length, 200);
   });
   it("as semanas que já foram, da mais nova para a mais antiga, e a repetida nos dias livres, no mesmo dia da semana", () => {
     const d = data({

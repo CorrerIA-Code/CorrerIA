@@ -516,11 +516,12 @@ class Server(Scenario):
         S.expense_record(today, "Mercado Sol", 120.46, "nota")  # a mesma nota lida de novo
         S.expense_record(today, "Mercado Sol", 9.9, "item", "Café Serra Azul")
         S.expense_record(today, "Mercado Sol", 8.9, "item", "Café Serra Azul")  # o mesmo item no mesmo dia: o último preço
-        S.expense_record("2020-01-01", "Velho", 10, "item", "Arroz")  # de mais de 400 dias: sai
+        S.expense_record("2020-01-01", "Velho", 10, "item", "Arroz")  # de anos atrás: continua
         S.expense_record("ontem", "A", 10, "item")
         S.expense_record(today, "A", 0, "item")
         g = S.read_json(S.EXPENSES)
-        self.assertEqual(g, {"versao": 1, "dias": {today: [{"loja": "Mercado Sol", "total": 120.46, "fonte": "nota"},
+        self.assertEqual(g, {"versao": 1, "dias": {"2020-01-01": [{"loja": "Velho", "total": 10.0, "fonte": "item", "produto": "Arroz"}],
+                                                  today: [{"loja": "Mercado Sol", "total": 120.46, "fonte": "nota"},
                                                           {"loja": "Mercado Sol", "total": 8.9, "fonte": "item", "produto": "Café Serra Azul"}]}})
         if os.name != "nt":
             self.assertEqual(os.stat(S.DATABASE.file).st_mode & 0o777, 0o600, "só para quem mora")
@@ -532,7 +533,8 @@ class Server(Scenario):
         S = self.S
         today = S.today_br()
         S.write_json(S.PAID_ALL, {"cafe": [[today, 9.9, "Mercado Sol"], ["2020-01-01", 5, "Velho"], "x"], "arroz": "x"})
-        self.assertEqual(S.expenses_read(), {"versao": 1, "dias": {today: [{"loja": "Mercado Sol", "total": 9.9, "fonte": "item", "produto": "cafe"}]}})
+        self.assertEqual(S.expenses_read(), {"versao": 1, "dias": {today: [{"loja": "Mercado Sol", "total": 9.9, "fonte": "item", "produto": "cafe"}],
+                                                                      "2020-01-01": [{"loja": "Velho", "total": 5.0, "fonte": "item", "produto": "cafe"}]}})
         S.write_json(S.PAID_ALL, {"torto": 1})
         self.assertEqual(S.expenses_read(), {"versao": 1, "dias": {}})
 

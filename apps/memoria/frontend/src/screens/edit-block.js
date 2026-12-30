@@ -10,9 +10,21 @@ import { icon } from "../helpers/icon.js";
 import { PERIODS, PAPERS, periodTimes, normTime, sameName, ownerName } from "../../../rootfs/app/services/schedule.js";
 import { SHELF_KEY } from "../core/keys.js";
 import { typedTime } from "../core/labels.js";
+import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
+import { dueOf, idleOf } from "../../../rootfs/app/services/block-days.js";
 
 const PAPER_LABEL = { pautado: "Pautado", quadriculado: "Quadriculado", pontilhado: "Pontilhado", liso: "Liso" };
 const pad2 = (n) => String(n).padStart(2, "0");
+
+const manyDays = (n) => (n % 365 ? `${n} dias` : n === 365 ? "1 ano" : `${n / 365} anos`);
+/** Um campo de dias, com o valor de agora entre as escolhas mesmo quando veio da Conversa. */
+const daysField = (id, ic, label, choices, value, onPick, hint = "") => html`<div class="field" id=${id}>
+  <span class="flabel">${icon(ic, "lbl-ic")}${label}</span>
+  <select class="select" aria-label=${label} @change=${(e) => onPick(Number(e.target.value))}>
+    ${[...new Set([...choices, value])].sort((a, b) => a - b).map((n) => html`<option value=${n} ?selected=${n === value}>${manyDays(n)}</option>`)}
+  </select>
+  ${hint ? html`<p class="field-hint">${icon("info")}<span>${hint}</span></p>` : nothing}
+</div>`;
 
 export const EditBlock = (Base) => class extends Base {
   // ------------------------------------------------------------ blocks & settings
@@ -36,6 +48,8 @@ export const EditBlock = (Base) => class extends Base {
       so: !!(b && b.so), // A chave Só eu vejo
       archived: !!(b && b.archived), // A chave Arquivar das Opções
       cardapio: !!(b && b.cardapio), // A chave Cardápio da semana das Opções
+      parado: idleOf(b), // Parado depois de, em dias
+      vence: dueOf(b), // Receitas do que vence em, em dias
       nbAuto: !!(b && b.nb_auto), // Mandar de novo quando mudar (o Gemini Notebook)
       nb: !!b && (b.nb === true || b.nb_auto === true), // A opção Gemini Notebook (os de antes: ligada com o nb_auto)
       // Os cômodos e os equipamentos do InventarIA (eqQ e eqAdding são da tela: a busca e o Outro equipamento)
@@ -75,6 +89,8 @@ export const EditBlock = (Base) => class extends Base {
     // A opção Gemini Notebook (desligada, sai também o Mandar de novo quando mudar); ligada agora, manda depois de salvar
     if (!!f.so !== !!src.so) extra = { ...extra, so: !!f.so };
     if (f.id && !!f.cardapio !== !!src.cardapio) extra = { ...extra, cardapio: !!f.cardapio };
+    if (f.id && f.parado && f.parado !== idleOf(src)) extra = { ...extra, parado: f.parado };
+    if (f.id && f.vence && f.vence !== dueOf(src)) extra = { ...extra, vence: f.vence };
     const nbBefore = !!f.id && (src.nb === true || src.nb_auto === true);
     const nbTurnedOn = !!f.id && !!f.nb && !nbBefore;
     if (f.id && !!f.nb !== nbBefore) extra = { ...extra, nb: !!f.nb };
@@ -396,7 +412,7 @@ export const EditBlock = (Base) => class extends Base {
       ${this._sheetHead(f.id ? "Ajustes do bloco" : "Novo bloco")}
       <label class="field">
         <span class="flabel">${icon("pencil", "lbl-ic")}Nome</span>
-        <input type="text" maxlength="60" .value=${f.name} placeholder="Ex.: Diário, Treino, Trabalho" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && this._saveBlockSheet()} />
+        <input type="text" maxlength="${NAME}" .value=${f.name} placeholder="Ex.: Diário, Treino, Trabalho" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && this._saveBlockSheet()} />
       </label>
       ${/* Sem a Nova; as categorias nascem em Mais › Categorias */ this._catsOn() && this._cats().some((c) => !c.inactive || c.id === f.category) ? html`<div class="field">
         <span class="flabel">${icon("tag", "lbl-ic")}Categoria</span>
@@ -430,7 +446,7 @@ export const EditBlock = (Base) => class extends Base {
           ${f.times.map(
             (t) => html`<span class="time-chip">${t}<button aria-label="Tirar ${t}" @click=${() => this._setForm({ times: f.times.filter((x) => x !== t) })}>${icon("x")}</button></span>`,
           )}
-          ${f.times.length < 24 ? this._timePicker((t) => this._setForm({ times: [...new Set([...f.times, t])].sort() }), f.times.length ? "Outro horário" : "Horário exato") : nothing}
+          ${this._timePicker((t) => this._setForm({ times: [...new Set([...f.times, t])].sort() }), f.times.length ? "Outro horário" : "Horário exato")}
         </div>
       </div>
       ${f.periods.length || f.times.length ? this._durPick(f.dur || 0, (d) => this._setForm({ dur: d })) : nothing}
@@ -455,7 +471,9 @@ export const EditBlock = (Base) => class extends Base {
               </div>
               ${this._nbOn() && !f.so ? this._renderNotebookRows(f) : nothing}
             </div>
-          </div>`
+          </div>
+          ${f.cardapio && (this._rooms || {}).encontrado ? daysField("use-days", "hourglass", "Receitas do que vence em", [3, 7, 14, 30, 60], f.vence, (n) => this._setForm({ vence: n })) : nothing}
+          ${daysField("idle-days", "calendar-clock", "Parado depois de", [7, 15, 30, 60, 90, 180, 365, 730], f.parado, (n) => this._setForm({ parado: n }), "Sem ninguém escrever por esse tempo, o bloco entra em Blocos parados, nos Gráficos.")}`
         : nothing}
       <div class="sheet-actions">
         ${f.id ? html`<button class="btn danger" @click=${() => this._confirmDeleteBlock()} aria-label="Apagar bloco">${icon("trash")}</button>` : nothing}
@@ -528,7 +546,7 @@ export const EditBlock = (Base) => class extends Base {
           adding: !!f.eqAdding,
           onQuery: (q) => this._setForm({ eqQ: q, eqMore: false }),
           onMore: () => this._setForm({ eqMore: true }),
-          onPick: (id) => this._setForm({ equips: [...new Set([...equips, id])].slice(0, 10), eqQ: "", eqMore: false, eqAdding: false }),
+          onPick: (id) => this._setForm({ equips: [...new Set([...equips, id])], eqQ: "", eqMore: false, eqAdding: false }),
           onRemove: (id) => this._setForm({ equips: equips.filter((x) => x !== id) }),
           onAdd: () => this._setForm({ eqAdding: true, eqQ: "", eqMore: false }),
         })}
@@ -548,7 +566,7 @@ export const EditBlock = (Base) => class extends Base {
     if (!people.length || !this._ownersOn()) {
       return html`<div class="field only-field">
         <span class="flabel">${icon("user-round", "lbl-ic")}De quem é</span>
-        ${this._ownersOn() ? html`<input type="text" maxlength="80" .value=${f.owner || ""} placeholder="Todos" aria-label="De quem é" @input=${(e) => this._setForm({ owner: e.target.value, so: false })} />` : nothing}
+        ${this._ownersOn() ? html`<input type="text" maxlength="${NAME}" .value=${f.owner || ""} placeholder="Todos" aria-label="De quem é" @input=${(e) => this._setForm({ owner: e.target.value, so: false })} />` : nothing}
         ${this._renderOnlyMe(f)}
       </div>`;
     }
@@ -587,7 +605,7 @@ export const EditBlock = (Base) => class extends Base {
       ${this._sheetHead(f.id ? "Categoria" : "Nova categoria")}
       <label class="field">
         <span class="flabel">${icon("pencil", "lbl-ic")}Nome</span>
-        <input type="text" maxlength="40" data-obrigatorio="name" aria-required="true" aria-invalid=${this._missing === "name" ? "true" : "false"} .value=${f.name} placeholder="Ex.: Trabalho, Casa, Estudos" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && this._saveCategorySheet()} />
+        <input type="text" maxlength="${NAME}" data-obrigatorio="name" aria-required="true" aria-invalid=${this._missing === "name" ? "true" : "false"} .value=${f.name} placeholder="Ex.: Trabalho, Casa, Estudos" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && this._saveCategorySheet()} />
         ${this._missing === "name" ? html`<span class="field-error" role="alert">Escreva o nome.</span>` : nothing}
       </label>
       <div class="field">

@@ -6,6 +6,8 @@ import { cleanFiles } from "../shared/ai-attachments.js";
 import { validDay, rightTime } from "./conversation-page.js";
 import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../shared/ai-base.js";
 import { replyOf } from "../shared/chat-text.js";
+import { NAME } from "../shared/text-sizes.js";
+import { readInParts } from "../shared/reading-parts.js";
 
 export { withMemories, MATERIAL_ONLY, materialOnly };
 
@@ -24,7 +26,6 @@ export const TASKS = {
 export const task = (kind) => `MemorIA: ${TASKS[kind] || TASKS.mensagem}`;
 
 // A mensagem que a IA lê de uma vez. Acima disto não vai: antes ia só o começo, e o fim da mensagem sumia da folha
-const MAX_MESSAGE = 20000;
 
 const STRUCTURE = {
   text: {
@@ -122,15 +123,15 @@ const noTopic = (t) => t.replace(/^(?:[-*•☐]|\d+[.)])\s*/, "").replace(/\*\*
 /** O que a IA disse da conversa, conferido: {titulo, resumo, nomes: {"1|0": "Médica"}, fazer: [{texto, data, hora}]}. */
 export function readSaved(d) {
   const o = d && typeof d === "object" ? d : {};
-  const title = String(o.titulo || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim().slice(0, 100);
-  const summary = String(o.resumo || "").replace(/\r/g, "").split("\n").map(noTopic).filter(Boolean).slice(0, 20).map((l) => `- ${l}`).join("\n").slice(0, 5000);
+  const title = String(o.titulo || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim().slice(0, NAME);
+  const summary = String(o.resumo || "").replace(/\r/g, "").split("\n").map(noTopic).filter(Boolean).map((l) => `- ${l}`).join("\n");
   if (!title || !summary) throw coded("formato", "A IA não resumiu a conversa. Tente de novo.");
   const names = {};
   for (const [part, speechVoice, name] of rowsOf(o.vozes)) {
     const [p, z] = [/\d+/.exec(part || ""), /\d+/.exec(speechVoice || "")];
-    if (p && z && name) names[`${+p[0]}|${+z[0]}`] = name.replace(/[*:]/g, "").trim().slice(0, 40);
+    if (p && z && name) names[`${+p[0]}|${+z[0]}`] = name.replace(/[*:]/g, "").trim().slice(0, NAME);
   }
-  const make = rowsOf(o.fazer).map(([text, data, time]) => ({ texto: noTopic(text || "").slice(0, 200), data: validDay(data) ? data : "", hora: validDay(data) && rightTime(time) ? time : "" })).filter((x) => x.texto).slice(0, 40);
+  const make = rowsOf(o.fazer).map(([text, data, time]) => ({ texto: noTopic(text || ""), data: validDay(data) ? data : "", hora: validDay(data) && rightTime(time) ? time : "" })).filter((x) => x.texto).slice(0, 40);
   return { titulo: title, resumo: summary, nomes: names, fazer: make };
 }
 
@@ -159,12 +160,17 @@ export class AI extends AiBase {
 
   async extract({ text, images }) {
     // conferidas como as da Conversa: um arquivo que não é foto nem PDF é recusado (400), e não vai à IA (502)
-    images = cleanFiles(Array.isArray(images) ? images.slice(0, 6) : []);
+    images = cleanFiles(Array.isArray(images) ? images : [], Infinity);
     text = typeof text === "string" ? text.trim() : "";
     if (!text && !images.length) return { text: "", provider: null };
-    if (!images.length && text.length > MAX_MESSAGE) throw coded("grande", "Mensagem grande demais para a IA. Ela fica como veio.");
     const entity = await this._para(images.length);
-    return this._read(entity, images.length ? "fotos" : "mensagem", materialOnly(instructions({ text, images: images.length })), STRUCTURE, (d) => ({ text: cleanText(d) }), images);
+    const kind = images.length ? "fotos" : "mensagem";
+    const got = await readInParts({ texto: text, fotos: images }, ({ texto: part, fotos: photos }) =>
+      this._read(entity, kind, materialOnly(instructions({ text: part, images: photos.length })), STRUCTURE, (d) => ({ text: cleanText(d) }), photos), { linhas: Infinity });
+    return {
+      ...got.partes[0], text: got.partes.map((p) => p.text).filter(Boolean).join("\n\n"), ...(got.partes.length > 1 ? { partes: got.partes.map((p) => ({ letras: p.text.length, uso: p.uso })) } : {}),
+      ...(got.resto ? { resto: got.resto } : {}), ...(got.fotosResto ? { fotos_resto: got.fotosResto } : {}),
+    };
   }
 
   /** A conversa gravada (data/recordings.js) -> {titulo, resumo, nomes, fazer, provider, entity, uso?}. */

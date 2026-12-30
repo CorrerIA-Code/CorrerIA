@@ -12,6 +12,7 @@ from search import compare, queue, results
 from services import official_tables, price_history
 import settings
 from shared import site_registry
+from stores import store_list
 
 # Loja nova demais: o dia em que o endereço do site foi criado vem do registro público dele (shared/site_registry.py), sem chave e sem IA; só
 # o domínio vai para fora. O do antigo vale um ano (a data não muda); o do novo e o que o registro não disse, 30 dias. Com menos de 6 meses,
@@ -27,11 +28,6 @@ _SITES = {"falta": True, "de_novo": 0.0}
 REGISTRY = site_registry.Registry(os.path.join(settings.DATA, "rdap_servers.json"), lambda: os.environ.get("OFERTAS_RDAP") or official_tables.address("rdap_list"),
                                   "EconomIA (Home Assistant)", SITES_PAUSE)
 _sites_lock = threading.Lock()
-# as lojas montadas dentro de uma plataforma: o endereço é dela, e a data também (uma loja de ontem pareceria antiga)
-PLATFORMS = {"myshopify.com", "lojaintegrada.com.br", "mercadoshops.com.br", "lojavirtualnuvem.com.br", "nuvemshop.com.br", "commercesuite.com.br",
-               "tray.com.br", "myvtex.com", "vtexcommercestable.com.br", "wixsite.com", "wordpress.com", "blogspot.com", "blogspot.com.br", "weebly.com",
-               "webnode.com", "webnode.com.br", "godaddysites.com", "000webhostapp.com", "herokuapp.com", "azurewebsites.net", "cloudfront.net",
-               "facebook.com", "instagram.com", "whatsapp.com"}
 
 
 SITE_MUTED = "Não consegui saber agora desde quando o site existe. Tente de novo."
@@ -41,7 +37,7 @@ MutedSite = site_registry.Silent
 def site_do_link(link):
     """O domínio da loja de um link; "" quando ele é de um buscador, de um marketplace ou de uma plataforma de lojas."""
     d = store_rating.domain_of(link)
-    return "" if store_rating.e_de_outro(d) or d in PLATFORMS else d
+    return "" if store_rating.e_de_outro(d) or d in store_list.PLATFORMS else d
 
 
 def new_site(since, today=None):
@@ -87,7 +83,7 @@ def site_since(d):
 def store_since(name, link=None):
     """Desde quando existe o site de um preço: o do link ou, sem ele, o do marketplace com esse nome. Sem saber qual é (o Google
     Shopping, a loja dentro de uma plataforma), {"site": "", "desde": None, "novo": False}."""
-    d = site_do_link(link) or (store_rating._store_domain(name) if store_rating.domain_of(link) not in PLATFORMS else "")
+    d = site_do_link(link) or (store_rating._store_domain(name) if store_rating.domain_of(link) not in store_list.PLATFORMS else "")
     return site_since(d) if d else {"site": "", "desde": None, "novo": False}
 
 

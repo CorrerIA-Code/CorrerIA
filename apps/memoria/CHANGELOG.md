@@ -1,5 +1,16 @@
 # Mudanças
 
+## 1.156.0
+
+- **Digitalizar com IA e Colar mensagem**: muitas fotos ou uma mensagem comprida são lidas em partes, até o fim. Se a IA parar no meio, o **Ler o resto** continua. Antes, a 7ª foto ficava de fora sem dizer, e a mensagem com mais de 20 mil letras não ia para a IA.
+- **Versões desta folha**: ficam todas, e não só as 5 últimas. Em **Apagados**, tudo o que saiu nos últimos 30 dias, sem limite.
+- **Receita da internet, compras e cardápio**: todos os ingredientes, passos e itens. Antes, a partir de 80 ingredientes ou de 60 passos, o resto sumia.
+- **Gravar conversa**: escolha depois de quantas horas ela para sozinha, vendo o espaço livre. Fica em Mais › Configurações › Integrações › Falar. O resumo e o que fazer vêm inteiros.
+- **Parado depois de**, em **Ajustes do bloco**: o caderno que você usa uma vez por ano não aparece mais como parado. Num bloco de receitas, **Receitas do que vence em** escolhe com quantos dias o **Usar antes de vencer** avisa.
+- **Sem limite**: fotos escolhidas de uma vez, itens marcados no Agora, horários, cômodos e equipamentos de um bloco. Os nomes cabem 200 letras.
+- **Telefones**: um número de outro país, escrito com o **+**, também ganha o Ligar e o WhatsApp. Os DDDs vêm de uma tabela, e um DDD novo vale sem atualizar o módulo.
+- **Conversa**: a IA diz quando não viu tudo o que você tem escrito.
+
 ## 1.155.4
 
 - **Relatório**: o cartão do alto ganhou o título, e o número dos quadrinhos tem o tamanho dos outros módulos.

@@ -50,7 +50,7 @@ A partir de 1000 pixels de largura, a barra de baixo vira a barra lateral, com a
 
 O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar link**, copiar o texto, **Wi-Fi da visita**, **Versões desta folha** e apagar. Com algum item marcado, também **Limpar marcados**, com **Desfazer**. A folha apagada fica 30 dias em **Mais › Configurações › Dados › Apagados**.
 
-**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada; ficam as 5 últimas.
+**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada, e nenhuma sai.
 
 ### Caixas de marcar e Pronto
 
@@ -70,7 +70,7 @@ Fora da escrita, um toque na caixa marca como feito, e outro desmarca. No **Agor
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/foto-na-folha.webp" width="260" alt="Uma foto na folha"></p>
 
-**Foto**, na barra da escrita: **Tirar foto** abre a câmera, e **Escolher foto** abre as do aparelho, até 6 de uma vez. Elas entram embaixo da linha do cursor ou ao lado das que já estão nela.
+**Foto**, na barra da escrita: **Tirar foto** abre a câmera, e **Escolher foto** abre as do aparelho, quantas você quiser. Elas entram embaixo da linha do cursor ou ao lado das que já estão nela.
 
 - Um toque na foto abre em tela cheia. **Tirar da folha** fica ali, com o **Desfazer**.
 - Cada foto é reduzida para 1600 pontos no lado maior, uns 500 KB. No texto fica só a marca dela, como `[Foto ab12cd3h]`. Quem recebe a folha pelo **Copiar** ou pelo Gemini Notebook recebe só o texto.
@@ -101,7 +101,7 @@ Em **⋯ › Adicionar link**, cole o **Link** e, se quiser, um **Nome**, como �
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/telefones.webp" width="260" alt="O Ligar e o WhatsApp ao lado dos telefones"></p>
 
-Um telefone com DDD escrito na folha ganha o **Ligar** ao lado dele e, no celular (nove números, começando com 9), também o **WhatsApp**. Vale para `(51) 99999-1234`, `51 99999 1234`, `+55 51 99999-1234` e para o `0800` e o `0300`, que só ligam. Na resposta da **Conversa**, os botões também aparecem.
+Um telefone com DDD escrito na folha ganha o **Ligar** ao lado dele e, no celular (nove números, começando com 9), também o **WhatsApp**. Vale para `(51) 99999-1234`, `51 99999 1234`, `+55 51 99999-1234` e para o `0800` e o `0300`, que só ligam. Na resposta da **Conversa**, os botões também aparecem. Um de outro país, escrito com o **+** e o código, como `+351 912 345 678`, também ganha os botões. Numa casa fora do Brasil, são esses que valem.
 
 - O texto da folha não muda: os botões são só da tela, e somem enquanto você escreve.
 - Sem o DDD não há botão: o MemorIA não sabe de que cidade é.
@@ -248,7 +248,7 @@ No **Adicionar**:
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/mensagem-colada.webp" width="260" alt="Uma mensagem colada, com o Como está e o Organizar"></p>
 
-A mensagem colada vira uma anotação limpa, sem horários, nomes e saudações. **Como está** guarda sem mexer. Uma mensagem com mais de 20 mil letras é grande demais para a IA e fica inteira. São até 6 fotos de cada vez. **Escrever**, no mesmo lugar, abre uma folha nova no bloco escolhido. Se você fechar a janela com um texto nela, o MemorIA pergunta se quer salvar.
+A mensagem colada vira uma anotação limpa, sem horários, nomes e saudações. **Como está** guarda sem mexer. Uma mensagem comprida ou muitas fotos são lidas em partes, até o fim. Se a IA parar no meio, o que ela leu fica na tela, e o **Ler o resto** continua. **Escrever**, no mesmo lugar, abre uma folha nova no bloco escolhido. Se você fechar a janela com um texto nela, o MemorIA pergunta se quer salvar.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/icons/book-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Receitas
 
@@ -287,13 +287,13 @@ No **⋯** da folha: leva os ingredientes de uma receita para a lista do EconomI
 
 Para um bloco de receitas: ligue em **Ajustes do bloco › Opções**. No alto do bloco aparece o botão com os próximos 7 dias.
 
-- Toque num dia e escolha uma folha do bloco. Em **Outro**, escreva outra coisa, como «Pizza» (até 60 letras). Tocar na folha já escolhida tira.
+- Toque num dia e escolha uma folha do bloco. Em **Outro**, escreva outra coisa, como «Pizza». Tocar na folha já escolhida tira.
 - O Agora e a **Tela cheia** mostram «Hoje: Lasanha», e o toque abre a receita. Com mais de um bloco com cardápio, aparece o nome do bloco no lugar de «Hoje».
 - **Pôr tudo na lista** junta os ingredientes da semana na janela **Pôr na lista de compras**. O item de duas receitas entra uma vez, com a linha de cada uma embaixo. A receita repetida na semana conta uma vez.
 - **Repetir uma semana** mostra as semanas que já passaram, com o que foi em cada uma. Um toque põe tudo nos dias livres dos próximos 7, cada receita no mesmo dia da semana, com **Desfazer**. O dia que já tem algo escolhido fica como está. O botão aparece depois da primeira semana.
 - O cardápio de cada dia fica guardado. Desligar a opção não apaga o que foi escolhido.
 
-**Usar antes de vencer**, embaixo dos dias: as receitas do bloco que levam algo que está para vencer nos próximos 14 dias, como «Estrogonofe · Creme de leite vence quinta, 31/12». Um toque põe a receita no primeiro dia livre antes de vencer, com **Desfazer**. O que já vai numa receita da semana sai dali.
+**Usar antes de vencer**, embaixo dos dias: as receitas do bloco que levam algo que está para vencer, como «Estrogonofe · Creme de leite vence quinta, 31/12». Um toque põe a receita no primeiro dia livre antes de vencer, com **Desfazer**. O que já vai numa receita da semana sai dali. São 14 dias de início; outro prazo fica em **Ajustes do bloco › Receitas do que vence em**.
 
 - Precisa do InventarIA com **Usar consumíveis** ligado e a **Validade** marcada no produto. Só aparecem receitas que já estão no bloco, com os ingredientes escritos.
 - O MemorIA compara os nomes, sem a IA: «creme de leite» acha «Creme de leite Lume 200 g», mas «leite» não acha «leite condensado» nem «leite de coco».
@@ -304,8 +304,8 @@ Para um bloco de receitas: ligue em **Ajustes do bloco › Opções**. No alto d
 
 Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precisa de atenção fica em vermelho. O **Filtros** tem o **De quem é** (uma pessoa, **Da casa** ou **Todos**) e o **Incluir arquivados**.
 
-- Três números: **Parados** (blocos sem escrita há mais de 60 dias), **Sem escrever** (dias desde a última folha escrita ou mudada) e **Itens abertos** (caixas sem marcar há 30 dias ou mais).
-- **Blocos parados**: sem escrita há 30 dias ou mais; mais de 60, em vermelho.
+- Três números: **Parados** (blocos sem escrita há mais do dobro do prazo deles), **Sem escrever** (dias desde a última folha escrita ou mudada) e **Itens abertos** (caixas sem marcar há 30 dias ou mais).
+- **Blocos parados**: sem escrita há 30 dias ou mais; com o dobro disso, em vermelho. Um caderno que você usa uma vez por ano não precisa viver parado: no **⋯** dele, em **Ajustes do bloco › Parado depois de**, escolha outro prazo.
 - **Hábito de escrita**: as últimas 16 semanas, cada quadrado um dia. Sem escrever há 14 dias, **Diário parado**.
 - **Itens sem marcar há muito tempo**: os itens com caixa sem marcar há 7 dias ou mais; 30 ou mais, em vermelho.
 - **Ritmo de escrita**: as folhas novas por mês nos últimos 6 meses; em vermelho quando o mês passado teve menos da metade da média dos 4 de antes.
@@ -392,7 +392,7 @@ São duas peças: a **fala para texto** só escreve o que ouviu; quem entende é
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/gravar.webp" width="260" alt="Gravar conversa"></p>
 
-Para uma consulta, uma reunião da escola ou uma visita técnica, de até 2 horas.
+Para uma consulta, uma reunião da escola ou uma visita técnica. Ela para sozinha depois de 2 horas; para mais, mude em **Parar sozinha depois de**, embaixo da chave **Gravar conversa**, que diz também quanto espaço há.
 
 1. No CorrerIA, ponha a chave do Gemini e ligue **Dividir com os outros módulos**, em **Chaves para os módulos**. No MemorIA, ligue **Usar com o CorrerIA**.
 2. Em **Mais › Configurações › Integrações › Falar**, ligue **Gravar conversa** (desligada de início).

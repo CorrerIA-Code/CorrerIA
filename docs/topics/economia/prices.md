@@ -73,7 +73,7 @@ O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota,
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/baixou.webp" width="260" alt="O cartão Lojas"></p>
 
-Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com até 3 itens. Entra o que está 5% ou mais abaixo da média, com pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
+Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com os que mais baixaram. Em **Avisar quando baixar** você escolhe quanto abaixo da média o item precisa estar. Entra o que tem pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
 
 ### De graça na Farmácia Popular
 

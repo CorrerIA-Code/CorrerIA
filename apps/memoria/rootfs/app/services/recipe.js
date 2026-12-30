@@ -4,11 +4,10 @@
 import { undo } from "../shared/security.js";
 import { domainOf } from "../helpers/links.js";
 import { needsBrowser } from "../integrations/rendered-page.js";
+import { NAME } from "../shared/text-sizes.js";
 
-const MAX_INGREDIENTS = 80;
-const MAX_STEPS = 60;
 /** O texto da página que vai para a IA. */
-export const MAX_FOR_AI = 16000;
+export const MAX_FOR_AI = 60000;
 
 const LETTERS = { aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", acirc: "â", ecirc: "ê", ocirc: "ô", atilde: "ã", otilde: "õ", agrave: "à", ccedil: "ç", uuml: "ü" };
 const SIGNALS = { ordm: "º", ordf: "ª", deg: "°", frac12: "½", frac14: "¼", frac34: "¾", ndash: "–", mdash: "—", hellip: "…", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", times: "×", bull: "•" };
@@ -86,11 +85,11 @@ export function pageRecipe(html, url) {
     }
   }
   const readItems = found.map((r) => ({
-    titulo: row(r.name, 120),
+    titulo: row(r.name, NAME),
     rende: yieldOf(r.recipeYield),
     tempo: timeOf(r.totalTime) || timeOf(r.cookTime) || timeOf(r.prepTime),
-    ingredientes: itemList(r.recipeIngredient || r.ingredients).flatMap((x) => (typeof x === "string" ? lineBreak(x) : [])).map((x) => x.slice(0, 200)).slice(0, MAX_INGREDIENTS),
-    passos: stepsOf(r.recipeInstructions).slice(0, MAX_STEPS),
+    ingredientes: itemList(r.recipeIngredient || r.ingredients).flatMap((x) => (typeof x === "string" ? lineBreak(x) : [])),
+    passos: stepsOf(r.recipeInstructions),
     foto: integer(imageOf(r.image), url),
   })).filter((r) => r.titulo && r.ingredientes.length);
   return readItems.sort((a, b) => b.passos.length + b.ingredientes.length - (a.passos.length + a.ingredientes.length))[0] || null;
@@ -137,19 +136,28 @@ export function textSteps(text) {
     if (s.length < 15 || !/[.!;:)]$/.test(s)) break;
     out.push({ parte: "", texto: s });
   }
-  return out.slice(0, MAX_STEPS);
+  return out;
 }
 
 /** O que a IA leu na página, conferido como o do site; null sem ingredientes (a página não é de uma receita). */
 export function aiRecipe(d) {
   const o = d && typeof d === "object" ? d : {};
   const l = (v) => itemList(v).flatMap((x) => (typeof x === "string" ? lineBreak(x) : []));
-  const r = { titulo: row(o.titulo, 120), rende: yieldOf(o.rende), tempo: row(o.tempo, 40), ingredientes: l(o.ingredientes).map((x) => x.slice(0, 200)).slice(0, MAX_INGREDIENTS), passos: l(o.passos).slice(0, MAX_STEPS).map((text) => ({ parte: "", texto: text })) };
+  const r = { titulo: row(o.titulo, NAME), rende: yieldOf(o.rende), tempo: row(o.tempo, 40), ingredientes: l(o.ingredientes), passos: l(o.passos).map((text) => ({ parte: "", texto: text })) };
   return r.titulo && r.ingredientes.length ? r : null;
 }
 
-/** Um vídeo (ou uma rede social), que o app não lê? */
-export const isVideo = (url) => /(?:^|\.)(?:instagram\.com|tiktok\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|kwai\.com)$/i.test(domainOf(url));
+/** Os sites de vídeo e as redes sociais, que o app não lê (tables/video-sites.json). */
+export const VIDEO_SITES = "video-sites";
+let videoSites = [];
+export function checkVideoSites(data) {
+  if (!Array.isArray(data && data.sites) || !data.sites.length || data.sites.length > 200 || !data.sites.every((x) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(x))) throw new Error("os sites de vídeo");
+}
+export const useVideoSites = (data) => void (videoSites = data.sites);
+export const isVideo = (url) => {
+  const domain = String(domainOf(url) || "").toLowerCase();
+  return videoSites.some((site) => domain === site || domain.endsWith(`.${site}`));
+};
 
 /** A folha da receita: o nome, o rendimento e o tempo, os ingredientes, o modo de preparo e o link do site. */
 export function recipeSheet(r, url) {

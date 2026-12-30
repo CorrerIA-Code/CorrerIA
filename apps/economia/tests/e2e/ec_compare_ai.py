@@ -51,7 +51,7 @@ async def main():
             await btn.click()
             await pg.wait_for_timeout(200)
             check(all(await pg.evaluate(other_ones)), "no Comparar, abrem")
-            check(await pg.locator("#cmpBar").is_visible() and cleaned(await pg.locator("#cmpN").inner_text()) == "Toque nas opções: de 2 a 6.", "a barra do Comparar")
+            check(await pg.locator("#cmpBar").is_visible() and cleaned(await pg.locator("#cmpN").inner_text()) == "Toque nas opções: duas ou mais.", "a barra do Comparar")
             check(await pg.locator("#cmpGo").is_disabled(), "Comparar só com 2 ou mais")
             await pg.go_back()
             await pg.wait_for_timeout(400)

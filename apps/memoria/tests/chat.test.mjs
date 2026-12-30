@@ -1,7 +1,7 @@
 // Conversa com a IA (rootfs/app/ai/chat.js): what goes to the AI and what its actions may do.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanChat, chatInstructions, parseChatActions, MAX_ACTIONS, CHAT_STRUCTURE, FAMILY } from "../rootfs/app/ai/chat.js";
+import { cleanChat, chatInstructions, parseChatActions, CHAT_STRUCTURE, FAMILY } from "../rootfs/app/ai/chat.js";
 import { replyOf } from "../rootfs/app/shared/chat-text.js";
 
 const ctx = () => ({
@@ -85,9 +85,9 @@ test("parseChatActions: criar and acrescentar, checked against the blocks", () =
     { tipo: "acrescentar", bloco: "mercado0001", nome: "Mercado", folha: 2, titulo: "Churrasco do Beto", texto: "Pão de alho" },
     { tipo: "acrescentar", bloco: "mercado0001", nome: "Mercado", folha: 1, titulo: "Lista da semana", texto: "- Feijão" },
   ]);
-  // one string with several lines, the id of a block, at most MAX_ACTIONS
+  // one string with several lines, the id of a block, all of them
   assert.equal(parseChatActions("criar | Mercado | a\ncriar | mercado0001 | b", c).length, 2);
-  assert.equal(parseChatActions(Array.from({ length: 30 }, (_, i) => `criar | Mercado | item ${i}`), c).length, MAX_ACTIONS);
+  assert.equal(parseChatActions(Array.from({ length: 30 }, (_, i) => `criar | Mercado | item ${i}`), c).length, 30);
   assert.deepEqual(parseChatActions(null, c), []);
 });
 

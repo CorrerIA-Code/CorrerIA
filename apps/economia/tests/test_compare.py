@@ -172,12 +172,11 @@ class Compare(Scenario):
         self.offers(dict(OFFERS, categorias=["lixo"] + OFFERS["categorias"]))
         self.assertEqual(S.find_offer("o-protetor")[0::2], ("farmacias", "Farmácia Azul"))
 
-    def test_guarda_as_mais_recentes(self):
+    def test_guarda_todas(self):
         S = self.S
-        S.MAX_COMPARISONS = 3
         for i in range(5):
             S.store_comparison(f"o-{i}", {"em": f"2026-11-0{i + 1}T10:00:00-03:00", "precos": []})
         S.store_comparison("o-2", {"em": "2026-11-09T10:00:00-03:00", "precos": []})
-        self.assertEqual(list(S.comparisons()), ["o-3", "o-4", "o-2"], "a mais recente fica, a mais antiga sai")
+        self.assertEqual(list(S.comparisons()), ["o-0", "o-1", "o-3", "o-4", "o-2"], "cada uma gastou a IA: nenhuma sai")
         S.write_json(S.COMPARISONS, {})
         self.assertEqual(S.comparisons(), {})

@@ -92,9 +92,9 @@ class Tools(Scenario):
         self.assertTrue(txt.startswith("Nas 2 fotos (lidas pela IA do EconomIA) há 1 item:"), txt)
         with unittest.mock.patch.object(S, "call_ai_task", return_value={"itens": [{"produto": "Arroz", "preco": 10}]}) as ia:
             S.use_tool("ler_arquivo", {"nota": True}, "CorrerIA", attachment=photo, attachments=[photo] * 8)
-        self.assertEqual(len(ia.call_args.kwargs["files"]), 6, "até 6")
+        self.assertEqual(len(ia.call_args.kwargs["files"]), 8, "todas")
         self.assertEqual(ia.call_args.kwargs["prefix"], "nota")
-        self.assertIn("As 6 imagens em anexo são partes de uma nota", ia.call_args[0][1])
+        self.assertIn("As 8 imagens em anexo são partes de uma nota", ia.call_args[0][1])
         folder = os.path.join(S.MEDIA, "economia")
         self.assertFalse(os.path.isdir(folder) and [f for f in os.listdir(folder) if f.startswith("nota-")], "as fotos saem da pasta de mídia")
         for attachments, part in (([pdf, pdf], "PDF, não"), ([photo, dict(photo, b64=base64.b64encode(b"x" * (6 * 1024 * 1024 + 1)).decode())], "Uma das fotos")):
@@ -396,7 +396,7 @@ class Tools(Scenario):
         stale = {"perfil": {}}
         S.apply_daily(stale, S.JOURNAL[-1])
         self.assertEqual((stale["cep"], stale["perfil"]["adultos"]), ("01000-000", 2), "a página com a revisão velha refaz")
-        for args, error in ((dict(cep="123"), "8 números"), (dict(raio_km=50), "de 1 a 30"), (dict(tipos=["bares"]), "pelo menos um"), (dict(bebes=-1), "de 0 a 20"),
+        for args, error in ((dict(cep="123"), "8 números"), (dict(raio_km=101), "de 1 a 100"), (dict(tipos=["bares"]), "pelo menos um"), (dict(bebes=-1), "de 0 a 20"),
                            (dict(encartes="sim"), "true ou false"), (dict(remedios_do_cronologia=1), "true ou false"), (dict(sensores="x"), "true ou false"), ({}, "Nada a mudar")):
             with self.assertRaisesRegex(S.ToolError, error):
                 self.uses("mudar_opcoes", **args)
@@ -432,8 +432,8 @@ class Tools(Scenario):
             stale = {"online": {"marketplaces": ["amazon"]}}
             S.apply_daily(stale, S.JOURNAL[-1])
             self.assertEqual(stale["online"], {"marketplaces": ["amazon"], "mercados_entrega": False}, "a página com a revisão velha refaz")
-            for args, error in ((dict(mercados_que_entregam="sim"), "true ou false"), (dict(distancia_entrega_km=5), "mais que os 5 km das lojas de perto, até 50"),
-                               (dict(distancia_entrega_km=51), "até 50"), (dict(distancia_entrega_km=True), "até 50")):
+            for args, error in ((dict(mercados_que_entregam="sim"), "true ou false"), (dict(distancia_entrega_km=5), "mais que os 5 km das lojas de perto, até 200"),
+                               (dict(distancia_entrega_km=201), "até 200"), (dict(distancia_entrega_km=True), "até 200")):
                 with self.assertRaisesRegex(S.ToolError, error):
                     self.uses("mudar_opcoes", **args)
         # esconder e mostrar uma oferta
@@ -467,15 +467,14 @@ class Tools(Scenario):
         with self.assertRaisesRegex(S.ToolError, "não está em Nunca mostrar"):
             self.uses("nunca_mostrar", palavra="vinho", tirar=True)
         self.assertEqual(self.uses("nunca_mostrar"), "Nenhuma palavra em Nunca mostrar.")
-        # a revisão: o mesmo tamanho da tela (40 letras; o campo e o normaliza da página); antes, 60 aqui, e a página cortava
-        # para 40 ao gravar: o tirar com a palavra inteira não achava mais
+        # a revisão: o mesmo tamanho da tela (o campo e o normaliza da página); antes, a página cortava ao gravar, e o tirar com a palavra inteira não achava mais
         long = "Ração úmida para gatos filhotes sabor salmão ao molho"
         self.uses("nunca_mostrar", palavra=long)
-        self.assertEqual(S.load_config()["perfil"]["nunca_produtos"], [long[:40].strip()])
-        self.assertEqual(self.uses("nunca_mostrar", palavra=long, tirar=True), f"Volta a aparecer: {long[:40].strip()}.")
+        self.assertEqual(S.load_config()["perfil"]["nunca_produtos"], [long])
+        self.assertEqual(self.uses("nunca_mostrar", palavra=long, tirar=True), f"Volta a aparecer: {long}.")
         page = read_screen()
-        self.assertIn(f"nunca_produtos:arr(p.nunca_produtos).map(function(t){{ return cuts(String(t).trim(), {S.NEVER_MAX}); }})", page)
-        self.assertIn(f'id="never-prod-in" placeholder="Ex.: energético" maxlength="{S.NEVER_MAX}"', page)
+        self.assertIn("nunca_produtos:arr(p.nunca_produtos).map(function(t){ return cuts(String(t).trim(), NAME); })", page)
+        self.assertIn(f'id="never-prod-in" placeholder="Ex.: energético" maxlength="{S.NAME}"', page)
         # clube e a loja escolhida
         self.assertEqual(self.uses("clube", loja="lua", ligado=True), "Preço de clube ligado: Mercado Lua.")
         self.assertEqual(S.load_config()["clubes"], ["lua"])

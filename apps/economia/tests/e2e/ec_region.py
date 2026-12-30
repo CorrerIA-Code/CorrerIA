@@ -74,7 +74,7 @@ async def main():
             await pg.click('#delivery-km [data-v="outro"]')
             await pg.fill("#delivery-km-n", "5")
             await pg.press("#delivery-km-n", "Enter")
-            check(await pg.text_content("#delivery-km-strip") == "De 6 a 50 km." and km() == 15, f"o Outro só vale maior que a da casa ({await pg.text_content('#delivery-km-strip')}, {km()})")
+            check(await pg.text_content("#delivery-km-strip") == "De 6 a 200 km." and km() == 15, f"o Outro só vale maior que a da casa ({await pg.text_content('#delivery-km-strip')}, {km()})")
             await pg.fill("#delivery-km-n", "12,5")
             await pg.press("#delivery-km-n", "Enter")
             await pg.wait_for_timeout(800)

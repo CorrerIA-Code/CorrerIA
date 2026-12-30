@@ -11,7 +11,7 @@ import { home } from "./fixtures/home.mjs";
 import { AI, readSaved } from "../rootfs/app/ai/ai.js";
 import { Correria } from "../rootfs/app/shared/correria.js";
 import { validDay, makeFromSheet, todoRow, rowWent, buildSheet } from "../rootfs/app/ai/conversation-page.js";
-import { BYTES_S, Recordings, MAX_SECONDS, NOTHING_HEARD, withNames, whereToCut, toAi, viaCorreria } from "../rootfs/app/data/recordings.js";
+import { BYTES_S, Recordings, NOTHING_HEARD, withNames, whereToCut, toAi, viaCorreria } from "../rootfs/app/data/recordings.js";
 import { appsDialogs } from "../rootfs/app/integrations/app-windows.js";
 import { noticeFor } from "../rootfs/app/services/private.js";
 import { Store } from "../rootfs/app/data/store.js";
@@ -145,7 +145,7 @@ describe("as gravações", () => {
     assert.deepEqual([g.app.lista(), fs.readdirSync(g.dir)], [[], []], "a que ninguém abriu em 2 dias sai do Agora");
   });
 
-  it("os pedaços: repetido fica por cima, faltando diz quanto tem, sem passar de 2 horas", () => {
+  it("os pedaços: repetido fica por cima, faltando diz quanto tem, sem passar das horas escolhidas", () => {
     const g = build();
     const id = g.grava(sound(2));
     assert.deepEqual(g.app.som(id, 2 * BYTES_S, sound(1)), { tem: 3 * BYTES_S });
@@ -153,8 +153,10 @@ describe("as gravações", () => {
     assert.throws(() => g.app.som(id, 5 * BYTES_S, sound(1)), (e) => e.code === "falta" && e.tem === 3 * BYTES_S);
     for (const pos of [-2, 1, NaN]) assert.throws(() => g.app.som(id, pos, sound(1)), { code: "invalid_format" });
     assert.throws(() => g.app.som(id, 0, Buffer.alloc(3)), { code: "invalid_format" });
-    fs.truncateSync(path.join(g.dir, `${id}.pcm`), (MAX_SECONDS + 60) * BYTES_S);
-    assert.throws(() => g.app.som(id, (MAX_SECONDS + 60) * BYTES_S, sound(1)), { code: "too_big" });
+    fs.truncateSync(path.join(g.dir, `${id}.pcm`), (2 * 3600 + 60) * BYTES_S);
+    assert.throws(() => g.app.som(id, (2 * 3600 + 60) * BYTES_S, sound(1)), { code: "too_big" });
+    g.app.horas = () => 4;
+    assert.equal(g.app.som(id, (2 * 3600 + 60) * BYTES_S, sound(1)).tem, (2 * 3600 + 61) * BYTES_S, "com 4 horas, a mesma continua");
     assert.throws(() => g.app.som("outra", 0, sound(1)), { code: "gone" });
   });
 
@@ -349,7 +351,9 @@ describe("o servidor", () => {
     hubs.push(s);
     const c = await enable(home(Date.now()), { dir, env: { MEMORIA_NB_OLHAR_MS: "60", MEMORIA_GRAVAR_ESPERA: "0" } });
     const [ana, beto] = [await c.tela("u-ana"), await c.tela("u-beto")];
-    assert.deepEqual((await ana("bootstrap")).gravar, { kind: "gravacoes", da: false, aviso: "", gravacoes: [], janelas: { cronologia: "", resolvia: "" } });
+    const { livre: free, ...rest } = (await ana("bootstrap")).gravar;
+    assert.ok(free > 0, "o espaço livre, em MB, para escolher quantas horas gravar");
+    assert.deepEqual(rest, { kind: "gravacoes", da: false, aviso: "", gravacoes: [], janelas: { cronologia: "", resolvia: "" } });
     await assert.rejects(ana("gravar/comecar", { block_id: "ideias00001" }), /Ligue Gravar conversa/);
     await ana("settings/save", { app: { correria: true, gravar_on: true } });
     await until(() => (ana.avisos.filter((x) => x.kind === "gravacoes").at(-1) || {}).da === true);

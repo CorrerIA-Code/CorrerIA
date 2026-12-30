@@ -544,7 +544,6 @@ function restockChooseDur(n, unit){
   var c = RESTOCK_COMP, days = unit === 'mes' && n % 12 === 0 ? n / 12 * 365 : restockDays({cada:n, unidade:unit}); if (!c) return;
   var rep = c.rep ? restockOf(c.rep) : null;
   if (!rep){
-    if (state.reposicao.length >= 200){ toast('A Reposição chegou a 200 itens.'); return; }
     rep = {id:'r' + Math.random().toString(36).slice(2, 10), nome:c.con || c.produto, cada:n, unidade:unit, desde:c.em};  // O dia da compra, também respondendo noutro dia
     if (c.con) rep.origem = 'inventario';
     state.reposicao.push(rep);

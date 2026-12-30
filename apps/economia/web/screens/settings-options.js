@@ -8,7 +8,7 @@ import { T_IC } from "../components/title-icons.js";
 import { renderSide } from "../components/nav.js";
 import { $, arr } from "../core/boot.js";
 import { save } from "../core/save.js";
-import { COMB_KINDS, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, READ_LIMITS, state, ethanolLimit } from "../core/state.js";
+import { COMB_KINDS, DROP_PCT, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, READ_LIMITS, state, ethanolLimit } from "../core/state.js";
 import { ofHome, noSite } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, travar } from "../shared/lit.js";
@@ -58,12 +58,16 @@ export function renderStoresOp(){
     q.hidden = !(each && av);
     if (each && av){ noticePeople(); draw(whoGets(x[0], x[2]), q); }
   });
+  $('drop-pct').hidden = state.baixou_aviso !== true; renderDueDate('option-drop');
 }
 // as buscas sozinhas: lojas_cada, ben_cada e, comb_cada: os dias, que o servidor confere
 [['option-stores-every', 'lojas_cada', 'Encontrar lojas', [0, 7, 15, 30]], ['option-ben-every', 'ben_cada', 'Procurar os benefícios', [0, 30, 60, 90]], ['option-fuel-every', 'comb_cada', 'O preço', [0, 7, 15, 30]]].forEach(function(x){
   enableDueDate(x[0], {prontos:presetDays(x[3]), un:['dia'], rot:'A cada quantos dias', valor:function(){ return {n:state[x[1]] || 0, un:'dia'}; },
     guarda:function(p){ state[x[1]] = p.n; save(p.n ? x[2] + ' a cada ' + dueDateTxt(p.n, 'dia') : x[2] + ' só quando você pedir'); renderStoresOp(); }});
 });
+enableDueDate('option-drop', {prontos:[5, 10, 20].map(function(n){ return {id:String(n), n:n, un:'pct'}; }), un:['pct'], rot:'Quantos por cento', ex:15, ic:function(){ return desenhoSvg(icons.PERCENT); },
+  valor:function(){ return {n:state.opcoes.baixou_pct || DROP_PCT, un:'pct'}; },
+  guarda:function(p){ state.opcoes.baixou_pct = p.n === DROP_PCT ? undefined : p.n; save('Avisa quando baixar ' + p.n + '%'); renderStoresOp(); }});
 // quantos folhetos, páginas e encartes a IA lê: 0 é sem limite, e o de início não fica guardado
 var READ_FIELDS = [['option-flyer-pages', 'folheto_paginas', [12, 24], 'pagina', 'Quantas páginas'], ['option-flyers-each', 'folhetos_busca', [3, 6], 'loja', 'Quantas lojas'], ['option-site-flyers', 'encartes_busca', [2, 5], 'loja', 'Quantas lojas']];
 function readLimitOf(k){ var v = state.opcoes[k]; return v === undefined ? READ_LIMITS[k] : v; }

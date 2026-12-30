@@ -81,7 +81,7 @@ describe("os itens da folha", () => {
   it("uma folha que não é de comprar não tem itens", () => {
     for (const t of ["", null, "Reunião das 10h\n\nPauta:\n1. Cronograma\n2. Orçamento", "10/11 reunião\n12 anos do Davi", "Ligar para a Carla"]) assert.deepEqual(sheetItems(t), []);
   });
-  it("até 60 itens", () => assert.equal(sheetItems(Array.from({ length: 80 }, (_, i) => `☐ Item ${"abcdefghij"[i % 10]}${"abcdefgh"[Math.floor(i / 10)]}`).join("\n")).length, 60));
+  it("a lista comprida vai inteira", () => assert.equal(sheetItems(Array.from({ length: 80 }, (_, i) => `☐ Item ${"abcdefghij"[i % 10]}${"abcdefgh"[Math.floor(i / 10)]}`).join("\n")).length, 79));
 });
 
 describe("o que o EconomIA já tem", () => {

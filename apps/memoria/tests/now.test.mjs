@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildSchedule, ahead } from "../rootfs/app/services/schedule.js";
-import { excerpts, panelOf, MAX_TEXT_OUT, clockOf, cutMarked, nextOf } from "../rootfs/app/integrations/shared-now.js";
+import { excerpts, panelOf, clockOf, cutMarked, nextOf } from "../rootfs/app/integrations/shared-now.js";
 import { stripFormat } from "../rootfs/app/helpers/format.js";
 import { home } from "./fixtures/home.mjs";
 
@@ -88,12 +88,11 @@ test("trechos: the sheet of now and of the next two times, for the other apps", 
   assert.deepEqual([night[0].inicio, night[0].ontem, night[1].amanha], ["19:30", true, false]);
 });
 
-test("trechos: links as their names, long text cut, a block without sheets, the person's blocks and everyone's", () => {
+test("trechos: links as their names, the whole text, a block without sheets, the person's blocks and everyone's", () => {
   const d = home();
   d.pages[1].text = `Churrasco do Beto\n[Receita da farofa](https://exemplo.com.br/farofa)\n☐ Carvão\n☑ Sal grosso\n${"x".repeat(3000)}`;
   let out = excerpts(d, { now: when(10) });
-  assert.match(out[0].texto, /^Churrasco do Beto\nReceita da farofa\n☐ Carvão\n☑ Sal grosso\nx+…$/);
-  assert.equal(out[0].texto.length, MAX_TEXT_OUT);
+  assert.match(out[0].texto, /^Churrasco do Beto\nReceita da farofa\n☐ Carvão\n☑ Sal grosso\nx{3000}$/);
   // a block with a time and no sheet yet
   d.pages = d.pages.filter((p) => p.block !== "ingles00001");
   out = excerpts(d, { now: when(10) });
@@ -254,16 +253,17 @@ test("1.32.0: texto_formatado, the text with the marks of the bold, the bigger a
   // no part in bold or in a color: no field
   d.pages[1].text = "Churrasco do Beto\n☐ Carvão";
   assert.equal(excerpts(d, { now: when(10) })[0].texto_formatado, undefined);
-  // long: cut at the end of a line, so no mark is cut in half
+  // long: whole too; cutMarked (the picker of a very big house) stops at the end of a line, so no mark is cut in half
   d.pages[1].text = `**Título**\n${Array.from({ length: 200 }, (_, i) => `{azul:linha ${i}}`).join("\n")}`;
   out = excerpts(d, { now: when(10) });
-  const f = out[0].texto_formatado;
+  assert.equal(out[0].texto_formatado, d.pages[1].text);
+  const f = cutMarked(d.pages[1].text);
   assert.ok(f.endsWith("}…"), f.slice(-20));
   assert.ok(f.split("\n").every((l) => /^(\*\*Título\*\*|\{azul:linha \d+\}…?)$/.test(l)));
-  assert.ok(stripFormat(f).length <= MAX_TEXT_OUT);
+  assert.ok(stripFormat(f).length <= 1500);
   // one line alone longer than the cap: none (the other app shows texto)
   d.pages[1].text = `**${"x".repeat(3000)}**`;
-  assert.equal(excerpts(d, { now: when(10) })[0].texto_formatado, undefined);
+  assert.equal(cutMarked(d.pages[1].text), null);
   assert.equal(cutMarked("**a**\nb"), "**a**\nb");
 });
 

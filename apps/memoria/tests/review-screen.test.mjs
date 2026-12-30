@@ -5,6 +5,7 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
+import { unread } from "../frontend/src/shared/unread.js";
 import "./_lit.mjs"; // o api.js traz o access.js, que é da tela
 import { fold, enterKey, failedMsg } from "../frontend/src/helpers/util.js";
 import { checkOf } from "../rootfs/app/helpers/writing.js";
@@ -18,7 +19,7 @@ function method(head) {
   assert.ok(i > 0, head);
   const end = appSrc.indexOf("\n  }\n", i);
   const body = appSrc.slice(i + 1, end + 4);
-  return new Function("fold", "checkOf", "ownerName", "failedMsg", `return ({${body}});`)(fold, checkOf, ownerName, failedMsg);
+  return new Function("fold", "checkOf", "ownerName", "failedMsg", "unread", `return ({${body}});`)(fold, checkOf, ownerName, failedMsg, unread);
 }
 
 // ---------- api.js: a WebSocket e a página de mentira
@@ -856,10 +857,9 @@ describe("1.119.0: a Nova folha não perde o texto", () => {
     assert.match(appSrc, /this\._setForm\(\{ text: t, result: "", error: null \}\)/);
   });
 
-  it("a mensagem que não coube na IA (ou a IA que não respondeu) fica inteira na revisão, com o motivo", async () => {
+  it("a mensagem que a IA não respondeu fica inteira na revisão, com o motivo", async () => {
     const long = "Reunião sexta 10h\n".repeat(2000);
     for (const [err, note] of [
-      [Object.assign(new Error("Mensagem grande demais para a IA. Ela fica como veio."), { code: "grande" }), "Mensagem grande demais para a IA. Ela fica como veio."],
       [new Error("timeout"), "A IA não respondeu, então mantive o texto como veio."],
     ]) {
       const a = newOne({ text: long });

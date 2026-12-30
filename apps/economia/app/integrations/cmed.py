@@ -339,11 +339,11 @@ _NO_WAY = {"prol": r"xr|sr|er|xl|lp|ap|cr|od|retard|prolongada", "orodisp": r"od
              "subl": r"sublingua(?:l|is)", "mole": r"mole|liquigel|gelatinosas?", "vag": r"vagina(?:l|is)", "oft": r"colirio|oftalmic[oa]", "nas": r"nasa(?:l|is)", "inj": r"injetavel|ampolas?|canetas?|injecao",
              "sus": r"dispersive(?:l|is)|para suspensao"}
 _WAYS = {"prol", "orodisp", "mast", "efev", "subl", "mole", "vag", "oft", "nas", "inj", "retard", "mod", "sus"}
-# as palavras do laboratório que não dizem qual é ele; e o nome que a farmácia usa no lugar do da empresa
+# as palavras do laboratório que não dizem qual é ele
 _COMMON_LAB = set("laboratorio laboratorios industria industrial comercio produtos farmaceutica farmaceutico farmaceuticos farmaceuticas quimica quimico quimicos farmoquimica brasil brasileiro"
                  " nacional instituto pharma ltda limitada cia fundacao para remedio popular universidade federal grande norte estado cientifica biologica medicamentos importadora importacao"
                  " exportacao distribuidora uniao nova saude vida biociencias com ind sul rio sao paulo minas geral".split())
-_LAB_NAME = {"neo quimica": "brainfarma"}
+LAB_NAMES = {}  # {o nome que a farmácia usa: o da empresa que registra}, da tabela das lojas (stores/store_list.py)
 # o nome que é o do próprio produto, de qualquer laboratório: não é marca
 _NOT_A_BRAND = set("vitamina vitaminas complexo soro agua alcool polivitaminico calcio ferro sal oleo extrato xarope pomada creme gel acido colageno magnesio zinco glicose lactulose".split())
 # o fim do nome de outros princípios ativos: com um deles sobrando, o item é uma combinação
@@ -515,7 +515,7 @@ class Base:
         if not rs or len({r["subst"] for r in rs}) > 1:
             return None
         # o laboratório no nome («Losartana 50 mg EMS») escolhe o genérico dele
-        who = ps | {lab for its_name, lab in _LAB_NAME.items() if its_name in " ".join(n["palavras"])}
+        who = ps | {lab for its_name, lab in LAB_NAMES.items() if its_name in " ".join(n["palavras"])}
         from_lab = [] if brand else [r for r in rs if {p for p in re.findall(r"[a-z]{3,}", _cleaned(r["lab"])) if p not in _COMMON_LAB} & who]
         return from_lab or rs, n, bool(brand or from_lab)
 

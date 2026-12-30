@@ -14,6 +14,7 @@ from integrations import cronologia, web
 from services import restock, spending, tastes
 import settings
 import contextlib
+from shared.text_sizes import NAME
 
 INVENTARIA_NAO_COMPARTILHA = "O InventarIA não está nesta casa."
 
@@ -157,8 +158,8 @@ def _consumables_from_there():
             v = c.get("duracao_dias")
             return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= 3650 else 0
         def other_items(c):
-            return [n for n in (" ".join(str(x).split())[:120] for x in (c["tambem"][:20] if isinstance(c.get("tambem"), list) else [])) if n]
-        items = [{"nome": " ".join(str(c.get("nome") or "").split())[:120], "detalhe": " ".join(str(c.get("categoria") or "").split())[:60],
+            return [n for n in (" ".join(str(x).split())[:NAME] for x in (c["tambem"] if isinstance(c.get("tambem"), list) else [])) if n]
+        items = [{"nome": " ".join(str(c.get("nome") or "").split())[:NAME], "detalhe": " ".join(str(c.get("categoria") or "").split())[:NAME],
                   **({"dias": days(c)} if days(c) else {}),
                   # A data de vencimento do consumível (dura_ate <= hoje = Acabou no InventarIA), para o Roteiro › Acabando
                   **({"dura_ate": c["dura_ate"]} if isinstance(c.get("dura_ate"), str) and dates.data_ok(c["dura_ate"]) else {}),
@@ -177,7 +178,7 @@ def inventaria_comprado(name, days=None, at="", k=""):
     """O Comprei hoje de um item que é um consumível do InventarIA: lá, o Dura até volta a contar de hoje e, se a pessoa disse por quanto
     tempo vai ter, a Duração estimada muda. Só com a chave de Opções › Reposição ligada. Devolve {ok, dura_ate?, aviso?}. Com ele
     fechado, espera na fila. em: o dia da compra, no aviso da página que chega depois; k: o nome do aviso dela (INV_DONE)."""
-    body = {"nome": " ".join(str(name or "").split())[:120]}
+    body = {"nome": " ".join(str(name or "").split())[:NAME]}
     if days is not None:
         body["dias"] = days
     return _inventaria_compra("comprado", body, at, k)

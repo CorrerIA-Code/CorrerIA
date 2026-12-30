@@ -282,10 +282,10 @@ class Search(Base):
         self.assertEqual(sum(1 for j in S.QUEUE if j["tipo"] == "marcas"), 1)
         release.set()
         self.waits(lambda: S.item_brands("Café")["estado"] == "pronto", 15)
-        # as guardadas: só as mais recentes; a velha não é fresca
-        S.STORED_BRANDS = 1
+        # as guardadas: cada uma gastou a busca, e nenhuma sai; a velha não é fresca
         S.store_brands("Arroz", {"item": "Arroz", "em": S.now(), "linhas": []})
-        self.assertEqual(list(S._stored_brands()), ["arroz"])
+        self.assertIn("cafe", S._stored_brands())
+        self.assertIn("arroz", S._stored_brands())
         S.store_brands("Arroz", {"item": "Arroz", "em": "2020-01-01T00:00:00+00:00", "linhas": []})
         self.assertFalse(S.fresh_brands("Arroz"))
         S.store_brands("Arroz", {"item": "Arroz", "linhas": []})

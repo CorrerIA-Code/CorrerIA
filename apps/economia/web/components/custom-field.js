@@ -14,15 +14,15 @@ import { T_IC } from "./title-icons.js";
    é de 1 ao DUE_DATE_MAX ----- */
 export var RESTOCK_UNIT = {dia:['dia', 'dias'], semana:['semana', 'semanas'], mes:['mês', 'meses']};
 // o km também, com uma casa decimal (a vírgula ou o ponto)
-var UNIT_DUE_DATE = {dia:RESTOCK_UNIT.dia, semana:RESTOCK_UNIT.semana, mes:RESTOCK_UNIT.mes, km:['km', 'km'], pagina:['página', 'páginas'], loja:['loja', 'lojas']};
-export var DUE_DATE_MAX = {dia:365, semana:104, mes:120, km:30, pagina:200, loja:200}, DUE_DATES = {};
+var UNIT_DUE_DATE = {dia:RESTOCK_UNIT.dia, semana:RESTOCK_UNIT.semana, mes:RESTOCK_UNIT.mes, km:['km', 'km'], pagina:['página', 'páginas'], loja:['loja', 'lojas'], pct:['%', '%']};
+export var DUE_DATE_MAX = {dia:365, semana:104, mes:120, km:100, pagina:200, loja:200, pct:90}, DUE_DATES = {};
 export function comma(n){ return String(n).replace('.', ','); }
-export function dueDateTxt(n, unit){ return unit === 'mes' && n % 12 === 0 ? n / 12 + (n > 12 ? ' anos' : ' ano') : comma(n) + ' ' + UNIT_DUE_DATE[unit][n > 1 ? 1 : 0]; }
+export function dueDateTxt(n, unit){ return unit === 'mes' && n % 12 === 0 ? n / 12 + (n > 12 ? ' anos' : ' ano') : comma(n) + (unit === 'pct' ? '%' : ' ' + UNIT_DUE_DATE[unit][n > 1 ? 1 : 0]); }
 export function presetDays(l){ return l.map(function(n){ return {id:String(n), n:n, un:'dia'}; }); }
 export function enableDueDate(id, c){
   var o = $(id + '-other'), one = c.un.length < 2, km = c.un[0] === 'km';
   DUE_DATES[id] = c; c.unOutro = c.un[0];
-  draw(html`<div class="restock-every${one ? ' single' : ''}"><input class="field num" id="${id}-n" type="text" inputmode="${km ? 'decimal' : 'numeric'}" maxlength="${km ? 4 : 3}" autocomplete="off" enterkeyhint="done" placeholder="Ex.: ${c.ex || 10}" aria-label="${c.rot}" aria-describedby="${id}-strip">${
+  draw(html`<div class="restock-every${one ? ' single' : ''}"><input class="field num" id="${id}-n" type="text" inputmode="${km ? 'decimal' : 'numeric'}" maxlength="${km ? 5 : 3}" autocomplete="off" enterkeyhint="done" placeholder="Ex.: ${c.ex || 10}" aria-label="${c.rot}" aria-describedby="${id}-strip">${
     one ? html`<span>${UNIT_DUE_DATE[c.un[0]][1]}</span>` : html`<div class="seg choices" role="group" aria-label="Dias, semanas ou meses">${choicesHtml(c.un.map(function(k){ return [k, cap(RESTOCK_UNIT[k][1]), IC_PICK.cal]; }), c.unOutro)}</div>`}</div><p class="hint err" id="${id}-strip" aria-live="polite"></p>`, o);
   c.escolhe = function(n, unit){
     var v = c.valor(), had = document.activeElement === $(id + '-n');
@@ -33,7 +33,7 @@ export function enableDueDate(id, c){
   };
   c.tenta = function(){
     var t = $(id + '-n').value.trim(), n = (km ? /^\d+([.,]\d)?$/ : /^\d+$/).test(t) ? Number(t.replace(',', '.')) : 0, f = c.faixa ? c.faixa(c.unOutro) : [1, DUE_DATE_MAX[c.unOutro]], bom = n >= f[0] && n <= f[1];
-    $(id + '-strip').textContent = bom ? '' : 'De ' + f[0] + ' a ' + f[1] + ' ' + UNIT_DUE_DATE[c.unOutro][1] + '.';
+    $(id + '-strip').textContent = bom ? '' : 'De ' + f[0] + ' a ' + f[1] + (c.unOutro === 'pct' ? '%.' : ' ' + UNIT_DUE_DATE[c.unOutro][1] + '.');
     if (bom) c.escolhe(n, c.unOutro); else { c.aberto = true; $(id + '-n').setAttribute('aria-invalid', 'true'); }
     return bom;
   };

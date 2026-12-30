@@ -139,18 +139,22 @@ with sync_playwright() as p:
         question.locator("button", has_text="Descartar").click()
         has_left()
 
-        # a mensagem maior que a IA lê: inteira, com o motivo (antes, a folha parava no meio)
+        # a mensagem comprida em que a IA para no meio: o que ela leu fica, a tela diz o que falta, e o Ler o resto continua
         rows = [f"linha {i} da conversa" for i in range(1500)]
         paste("\n".join(rows))
+        a.evaluate("(el) => { el.api.para = true; }")
         a.locator(".sheet .btn.primary", has_text="Organizar").click()
         a.locator(".sheet textarea.review-text").wait_for()
         pg.wait_for_timeout(200)
         note = a.locator(".sheet .imp-error.soft").inner_text().strip()
-        check(note == "Mensagem grande demais para a IA. Ela fica como veio.", f"{tag}: 34 mil letras: o motivo ({note!r})")
+        check(note == "A IA parou no meio: falta ler o fim da mensagem.", f"{tag}: parou no meio, e diz o que falta ({note!r})")
         pg.screenshot(path=str(SHOTS / f"nova-grande-{w}.png"))
+        a.locator(".sheet .imp-rest").click()
+        a.locator(".sheet .imp-rest").wait_for(state="detached")
+        a.locator(".sheet textarea.review-text").wait_for()
         a.locator(".sheet .btn.primary", has_text="Adicionar").click()
         has_left()
-        check(a.evaluate("(el) => el._page(el._pad.page).text") == "\n".join(rows), f"{tag}: e a folha com todas as linhas, até a última")
+        check([l for l in a.evaluate("(el) => el._page(el._pad.page).text").split("\n") if l] == rows, f"{tag}: e a folha com todas as linhas, até a última")
 
         # maior que uma folha: segue na outra
         rows = [f"linha {i} da conversa" for i in range(3000)]

@@ -16,6 +16,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { addList } from "./item-window.js";
 import { renderList, setBOUGHTOPEN, setRESOPEN } from "./list.js";
 import { sendList, hasToSend } from "./shopping.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // ícone de cada item, para achar o item rolando a lista: pelo tipo de produto; sem tipo conhecido, pelo tipo de loja. Vale a palavra que vem
 // primeiro no nome (começando no mesmo lugar, a regra de cima), e cada fruta e cada verdura tem o desenho dela
@@ -147,7 +148,7 @@ function renderListDialog(ed){
     var padLock = !!(ed.renomear && (listObj(ed.renomear) || {}).padrao) || (ed.novo && !state.listas.length);
     tit = ed.novo ? 'Nova lista' : 'Editar lista';
     body = html`<form class="window-form list-form" id="list-form" novalidate><div
-      class="window-field"><label class="window-heading" for="list-name">${IC_L.tag}Nome</label><input class="field" id="list-name" maxlength="30" aria-required="true" autocomplete="off" enterkeyhint="done" placeholder="Ex.: Compra semanal" .value=${valorVivo(ed.nome != null ? ed.nome : ed.renomear ? listName(ed.renomear) : '')}></div>${
+      class="window-field"><label class="window-heading" for="list-name">${IC_L.tag}Nome</label><input class="field" id="list-name" maxlength="${NAME}" aria-required="true" autocomplete="off" enterkeyhint="done" placeholder="Ex.: Compra semanal" .value=${valorVivo(ed.nome != null ? ed.nome : ed.renomear ? listName(ed.renomear) : '')}></div>${
       listField('icone', IC_L.smile, 'Ícone', ed.icone || 'Nenhum', listIcons(ed.icone))}${
       listField('opcoes', IC_L.opcoes, 'Opções', ed.padrao ? 'Lista padrão' : 'Nenhuma', html`<div class="set-row"><div><h3 class="set-t">${svgT('list')}<label for="list-default">Lista padrão</label></h3><p class="sec-meta">${
         padLock ? 'Esta é a lista padrão. Para trocar, marque outra lista como padrão.' : 'Recebe o item quando você não diz a lista, como num pedido pelo CorrerIA.'}</p></div><input
@@ -251,7 +252,7 @@ function sendsList(e){
   if (e.target.id !== 'list-form') return;
   e.preventDefault();
   var other = !!(e.submitter && e.submitter.dataset.loutro);
-  var name = cuts($('list-name').value.trim(), 30), ed = LIST_ED || {};
+  var name = cuts($('list-name').value.trim(), NAME), ed = LIST_ED || {};
   var wantsPad = $('list-default') ? $('list-default').checked : !!ed.padrao;
   if (!name){ refuse($('list-name')); return; }
   if (state.listas.some(function(l){ return norm(l.nome) === norm(name) && l.id !== ed.renomear; })){ toast('Já tem uma lista ' + name + '.'); return; }

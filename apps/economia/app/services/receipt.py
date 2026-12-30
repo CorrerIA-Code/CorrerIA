@@ -10,11 +10,11 @@ from services import list_sync, offers, restock, shopping_list, spending
 import settings
 import state
 from assistant import schema
+from shared.text_sizes import NAME
 
 # O InventarIA manda as linhas da Nota fiscal que ele leu. nota_ver só lê: diz o que da lista está na nota com certeza e o que a pessoa
 # precisa escolher. nota_comprei anota a compra, o preço de cada um e o total da nota, e recomeça a Reposição. nota_desfazer volta tudo.
 # Nada volta para o InventarIA: a nota já cuidou dos consumíveis de lá
-INVOICE_ITEMS = 990  # o máximo de linhas que uma nota fiscal aceita
 INVOICE_OPTIONS = 4  # os itens da lista oferecidos em cada linha em dúvida
 DONE_INVOICES = {}  # {id: o que cada nota mudou}, as 30 últimas, até o app reiniciar
 _invoice_lock = threading.Lock()
@@ -80,12 +80,12 @@ def invoice_view(datum, app="InventarIA"):
     tem compra e preço nesse dia (a mesma nota outra vez) fica de fora."""
     cfg, data = config.load_config(), _invoice_day(datum)
     rows = []
-    for x in (datum.get("itens") if isinstance(datum.get("itens"), list) else [])[:INVOICE_ITEMS]:
+    for x in (datum.get("itens") if isinstance(datum.get("itens"), list) else []):
         x = x if isinstance(x, dict) else {}
         names = [n for n in dict.fromkeys(" ".join(str(x.get(c) or "").split())[:200] for c in ("nome", "original")) if len(text.norm(n)) >= 2]
         rows.append((names, "kg" if text.norm(x.get("un")) == "kg" else ""))
     if not any(names for names, _ in rows):
-        raise schema.ToolError(f"Mande os itens da nota, de 1 a {INVOICE_ITEMS}.")
+        raise schema.ToolError("Mande os itens da nota.")
     by_row = [[] for _ in rows]  # [(nota, palavras do item, produto)]
     for i in cfg.get("lista") or []:
         n = config.name_of_item(i)
@@ -113,7 +113,7 @@ def _invoice_store(emitter, cfg, of):
     Lume. Uma que o app não conhece fica como está na nota."""
     k = f" {text.norm(emitter)} "
     names = [i["nome"] for i in export.followed_networks(cfg, of)[0].values() if len(text.norm(i["nome"])) >= 3 and f" {text.norm(i['nome'])} " in k]
-    return max(names, key=len) if names else " ".join(str(emitter or "").split())[:60]
+    return max(names, key=len) if names else " ".join(str(emitter or "").split())[:NAME]
 
 
 def _invoice_purchase(cfg, i, data):
@@ -154,7 +154,7 @@ def invoice_bought(datum, app="InventarIA"):
     """{data, loja, total, itens: [{produto, valor, qtd}]} → {marcados: [produto], id}. produto: o nome do item na lista; valor, o
     total da linha. O mesmo item em duas linhas soma."""
     data, of, together_list = _invoice_day(datum), data_files.read_json(settings.OFFERS, {}) or {}, {}
-    for x in (datum.get("itens") if isinstance(datum.get("itens"), list) else [])[:INVOICE_ITEMS]:
+    for x in (datum.get("itens") if isinstance(datum.get("itens"), list) else []):
         k = text.norm(x.get("produto")) if isinstance(x, dict) else ""
         if k:
             j = together_list.setdefault(k, [0.0, 0.0])

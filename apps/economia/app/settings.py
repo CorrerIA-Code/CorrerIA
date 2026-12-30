@@ -41,7 +41,7 @@ ALLOW_ALL = os.environ.get("OFERTAS_ALLOW_ALL") == "1"  # só para testes fora d
 LOCAL_TEST_NETWORK = os.environ.get("OFERTAS_REDE_LOCAL") == "1"
 MAX_BODY = 2 * 1024 * 1024
 MAX_CHAT_BODY = 24 * 1024 * 1024
-MAX_PHOTOS_BODY = 16 * 1024 * 1024
+MAX_PHOTOS_BODY = 64 * 1024 * 1024
 # fotos ficam um instante na pasta de mídia do HA, para a IA ler, e são apagadas em seguida
 MEDIA = os.environ.get("OFERTAS_MEDIA", "/media")
 SHARE = os.environ.get("OFERTAS_SHARE", "/share/economia")  # a pasta que os outros apps da casa leem (o CorrerIA)

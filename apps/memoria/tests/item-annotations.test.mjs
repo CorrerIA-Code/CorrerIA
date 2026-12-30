@@ -1,7 +1,7 @@
 // As anotações de um item do InventarIA (itemAnnotations, a rota das anotações). Na, o texto da folha vai junto.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { itemAnnotations, MAX_SHEET } from "../rootfs/app/integrations/shared-now.js";
+import { itemAnnotations } from "../rootfs/app/integrations/shared-now.js";
 
 const data = {
   blocks: [
@@ -48,9 +48,8 @@ test("1.89.0: anotacoesDoItem leva o papel do bloco e a Letra de mão, como os t
   assert.equal(itemAnnotations(d("liso", { hand: false }), "x")[0].letra, "normal");
 });
 
-test("anotacoesDoItem: o texto longo para em MAX_FOLHA, com as reticências", () => {
-  const longText = { blocks: [{ id: "b", name: "B", equips: ["x"], updated: 1 }], pages: [{ id: "p", block: "b", updated: 1, text: `T\n${"a".repeat(MAX_SHEET + 50)}` }] };
+test("anotacoesDoItem: o texto longo vai inteiro", () => {
+  const longText = { blocks: [{ id: "b", name: "B", equips: ["x"], updated: 1 }], pages: [{ id: "p", block: "b", updated: 1, text: `T\n${"a".repeat(9000)}` }] };
   const t = itemAnnotations(longText, "x")[0].texto;
-  assert.equal(t.length, MAX_SHEET);
-  assert.ok(t.endsWith("…"));
+  assert.equal(t.length, 9000);
 });

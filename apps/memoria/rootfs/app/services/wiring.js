@@ -13,6 +13,7 @@ import { log } from "../shared/http.js";
 import { screen, featuresHere, newFromHere } from "../integrations/notebook-screen.js";
 import { merged, toScreen, screenData, leuInventaria } from "../integrations/inventory-screen.js";
 import { ofPerson } from "./people.js";
+import { RECORD_HOURS } from "./block-days.js";
 import {
   DEV, PORT, DATA_DIR, SHARE_DIR, store, outside, ai, aiOff, offError, sensor, usage, countAi, photos, correriaOn, roomsOn, equipsOn, assetsOn,
   watchers,
@@ -45,7 +46,7 @@ export const correria = new Correria({
 // bloco escolhido, por quem gravou
 export const voices = viaCorreria(correria, usage);
 export const recordings = new Recordings({
-  dir: path.join(DATA_DIR, "gravacoes"), log, vozes: voices, mudou: () => broadcast(recordScreen()),
+  dir: path.join(DATA_DIR, "gravacoes"), log, vozes: voices, mudou: () => broadcast(recordScreen()), horas: () => store.data.app.gravar_horas || RECORD_HOURS,
   ...(DEV && process.env.MEMORIA_GRAVAR_ESPERA ? { esperas: [Number(process.env.MEMORIA_GRAVAR_ESPERA)] } : {}),
   resumir: async (text, at) => {
     if (aiOff()) throw offError();
@@ -67,7 +68,15 @@ export const recordings = new Recordings({
   },
 });
 /** O Gravar conversa na tela: da (o CorrerIA separa as vozes), as gravações e os apps que recebem uma linha do O que fazer. */
-export const recordScreen = () => ({ kind: "gravacoes", da: voices.segundos() > 0, aviso: voices.aviso(), gravacoes: recordings.lista(), janelas: appsDialogs(path.dirname(SHARE_DIR)) });
+/** Quantos MB livres há onde as gravações ficam; null quando o disco não diz. */
+function freeForRecording() {
+  try {
+    return Math.floor(recordings.livre() / 1048576);
+  } catch {
+    return null;
+  }
+}
+export const recordScreen = () => ({ kind: "gravacoes", da: voices.segundos() > 0, aviso: voices.aviso(), gravacoes: recordings.lista(), livre: freeForRecording(), janelas: appsDialogs(path.dirname(SHARE_DIR)) });
 // the other apps of the family (the CronologIA): what holds now, always on, with the key of share/memoria/integracao.json 1.86.0: o arquivo leva
 // também as anotacoes (a rota das anotações de um equipamento), só com Usar equipamentos ligado: e a tela (o endereço da tela no navegador), para a
 // ficha do item abrir a janela Nova folha daqui (<tela>/?novo=folha&janela=1&equipamento=<id>&nome=<nome>)

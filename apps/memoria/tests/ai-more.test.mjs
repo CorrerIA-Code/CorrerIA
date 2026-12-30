@@ -101,18 +101,22 @@ describe("Ler com IA: uma mensagem colada", () => {
     await assert.rejects(newOne(homeHA(null, { ready: false, mediaDir: media }), media).extract({ text: "oi" }), { code: "no_ai", message: "Sem conexão com o Home Assistant." });
   });
 
-  it("1.119.0: uma mensagem maior que a IA lê de uma vez não vai (antes, ia só o começo, e o fim sumia da folha)", async () => {
+  it("uma mensagem maior que a IA lê de uma vez vai em partes, até a última linha; parada no meio, diz o que falta", async () => {
     const media = tmpDir();
     const ha = homeHA({ response: { data: { text: "Resumo" } } }, { mediaDir: media });
+    const sent = () => ha.pedidos.filter((m) => m.type === "call_service").map((m) => m.service_data.instructions);
     const rows = (n) => Array.from({ length: n }, (_, i) => `linha ${i}`).join("\n");
     const long = rows(3000); // umas 32 mil letras
     assert.ok(long.length > 30000);
-    await assert.rejects(newOne(ha, media).extract({ text: long }), { code: "grande", message: "Mensagem grande demais para a IA. Ela fica como veio." });
-    assert.equal(ha.pedidos.length, 0);
-    // a maior que cabe vai inteira, até a última linha
-    const fits = `${rows(1900)}\nfim`.padEnd(20000, "!");
-    assert.equal((await newOne(ha, media).extract({ text: fits })).text, "Resumo");
-    assert.ok(ha.pedidos.find((m) => m.type === "call_service").service_data.instructions.includes(fits));
+    const out = await newOne(ha, media).extract({ text: long });
+    assert.deepEqual([out.text.split("\n\n").length, out.partes.length, "resto" in out], [sent().length, sent().length, false]);
+    for (const i of [0, 1, 1499, 2998, 2999]) assert.equal(sent().filter((t) => new RegExp(`(^|\\n)linha ${i}(\\n|$)`, "m").test(t)).length, 1, `a linha ${i}, uma vez só`);
+    // com treze fotos: três pedidos; o segundo falha, e o que já foi lido vale
+    const ai = newOne(ha, media), read = ai._read.bind(ai);
+    let n = 0;
+    ai._read = (...a) => (++n === 2 ? Promise.reject(new Error("caiu")) : read(...a));
+    const half = await ai.extract({ text: long, images: Array.from({ length: 13 }, () => ({ mime: "image/png", data: "iVBORw0KGgo=" })) });
+    assert.deepEqual([half.text, half.fotos_resto, half.resto.startsWith("linha "), half.resto.endsWith("linha 2999")], ["Resumo", 7, true, true]);
   });
 
   it("a IA que não devolve nada: o texto vazio", async () => {

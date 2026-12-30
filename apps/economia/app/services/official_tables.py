@@ -10,7 +10,7 @@ from helpers import dates
 from matching import barcodes
 import settings
 from services import allergy_rules
-from shared import ai_errors, api_versions, browser_agent, google_limits, live_tables, model_lifecycle, open_facts, outside_pages, robot_walls, suggested_names
+from shared import ai_errors, api_versions, browser_agent, google_limits, live_tables, model_lifecycle, open_facts, outside_pages, robot_walls, sensor_lists, suggested_names
 from stores import store_list
 
 STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
@@ -100,6 +100,7 @@ def check_google_limits(data):
 
 def check_service_limits(data):
     open_facts.check_limits(data)
+    sensor_lists.check_limits(data)
     if not isinstance(data.get("brave"), dict) or not _is_between(data["brave"].get("por_segundo"), *BRAVE_PER_SECOND):
         raise ValueError("o limite brave.por_segundo")
 

@@ -28,6 +28,7 @@ import { setRouteView } from "./route.js";
 import { zipAddress, mask } from "./settings-house.js";
 import { iaOn } from "./settings-options.js";
 import { openSection } from "./speak.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // O Testar agora achou de onde tirar o preço (site, busca direta, páginas, folheto, Instagram ou a IA ligada)
 function sourceOk(l){ return howPrice(l) !== 'nenhum'; }
@@ -201,7 +202,7 @@ export function renderStores(){
         class="r-links">${web ? '' : mapChip(l, G[l.rede].nome)}${siteChip(l)}${instaChip(l)}${arr(l.fontes).filter(function(f){ return f !== 'Mapa' && f !== 'Clube' && !(f === 'Site' && siteOf(l)) && !(f === 'Instagram' && instaOf(l)); }).map(function(f){ return html`<span class="src">${f}</span>`; })}${
         l.instagram ? html`<a class="linkbtn" href="${l.instagram}" target="_blank" rel="noopener">Encarte do Instagram${l.instagram_ate ? ' até ' + brDate(l.instagram_ate) : ''}</a>` : ''}</span>${
         c.id === 'online' && regional(l.rede) ? deliveryHtml(l) : ''}${
-        l.encarte_auto ? html`<span class="r-l">Encarte lido do site ${host(l.site)}</span>` : ''}${l.folheto ? html`<span class="r-l">Folheto da semana${l.folheto_ate ? ' até ' + brDate(l.folheto_ate) : ''}${l.folheto_lidas ? ' · ' + l.folheto_lidas[0] + ' de ' + l.folheto_lidas[1] + ' páginas lidas' : ''}</span>` : ''}<span
+        l.encarte_auto ? html`<span class="r-l">Encarte lido do site ${host(l.site)}${l.encarte_mais ? ' · há mais páginas que as lidas' : ''}</span>` : ''}${l.folheto ? html`<span class="r-l">Folheto da semana${l.folheto_ate ? ' até ' + brDate(l.folheto_ate) : ''}${l.folheto_lidas ? ' · ' + l.folheto_lidas[0] + ' de ' + l.folheto_lidas[1] + ' páginas lidas' : ''}</span>` : ''}<span
         class="r-price">${on && changeChip(G[l.rede].nome) || (sourceMissing(l) ? sourceHtml(l, c.id, c, 'falta') : l.preco_fonte ? '' : web ? onlineSource(G[l.rede].nome) : noPriceNotice(c, l))}</span>${
         benefitsHtml(c, l)}${sourceDet(l, c.id, c)}${
         mi >= 0 ? html`<span class="r-l">Adicionada por você</span>` : ''}${storeButtons(c, l, c.id, mi)}</span>${
@@ -315,7 +316,7 @@ function openDiscount(rid){
     type="button" data-pct="outro" aria-pressed="${other}">${icPick(T_IC.edit)}<span>Outro</span></button></div><input
     type="hidden" id="discount-pct" value="${d.pct && !other ? d.pct : ''}"><input
     class="field num" id="discount-other" type="text" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Ex.: 7,5" aria-label="Outro desconto, em %" .value=${valorVivo(other ? pctTxt(d.pct) : '')} ?hidden=${!other}></div><div
-    class="window-field"><label class="window-heading" for="discount-how-to">${SVG_CARD}Como</label><input class="field" id="discount-how-to" maxlength="40" autocomplete="off" placeholder="Ex.: cartão da loja, cashback do app" .value=${valorVivo(d.como || '')} enterkeyhint="done"></div><p
+    class="window-field"><label class="window-heading" for="discount-how-to">${SVG_CARD}Como</label><input class="field" id="discount-how-to" maxlength="${NAME}" autocomplete="off" placeholder="Ex.: cartão da loja, cashback do app" .value=${valorVivo(d.como || '')} enterkeyhint="done"></div><p
     class="hint" id="discount-error" hidden></p><div
     class="row-form window-actions">${discountOf(rid) ? html`<button type="button" class="ghost big risk" id="discount-remove">${bIc('trash')}Tirar</button>` : ''}<button type="button" class="btn" id="discount-save">${bIc('check')}Salvar</button></div></div>`;
   openDialog('Desconto fixo', 'h-lojas', content, function(e){
@@ -334,7 +335,7 @@ function openDiscount(rid){
 function saveDiscount(rid){
   var other = !$('discount-other').hidden, n = Math.round(Number(other ? $('discount-other').value.replace(',', '.') : $('discount-pct').value) * 10) / 10;
   if (!(n >= 0.5 && n <= 50)){ $('discount-error').textContent = 'Escolha o desconto: de 0,5% a 50%.'; $('discount-error').hidden = false; return; }
-  removeDiscount(rid); state.descontos[rid] = {pct:n, como:cuts($('discount-how-to').value.trim(), 40)};
+  removeDiscount(rid); state.descontos[rid] = {pct:n, como:cuts($('discount-how-to').value.trim(), NAME)};
   DLG.foto = null; closeDialog();
   save('Desconto de ' + pctTxt(n) + '% em ' + discountName(rid));
   setRouteView(null); everything();

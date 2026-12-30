@@ -3,7 +3,7 @@ import { $, arr } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { HIST_OPEN, historyOrder } from "../screens/history.js";
-import { ICO_MORE, MAX_PHOTO_COUNT } from "../screens/list-photo.js";
+import { ICO_MORE } from "../screens/list-photo.js";
 import { currentList, inCurrentList } from "../screens/lists.js";
 import { draw, html, chunks } from "../shared/lit.js";
 
@@ -71,7 +71,7 @@ export function setEncT(v) { return (encT = v); }
 export function setEncSel(v) { return (encSel = v); }
 export function renderEnc(){
   $('flyer-box').hidden = !encSel.length;
-  draw(chunks([encSel.map(function(u, i){ return html`<div class="photo-th"><img src="${u}" alt="Foto ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="photo-rm" data-i="${i}" aria-label="Tirar a foto ${i + 1}">×</button></div>`; }), encSel.length && encSel.length < MAX_PHOTO_COUNT ? html`<label class="photo-add" for="flyer-file">${ICO_MORE}Mais fotos</label>` : '']), $('flyer-prev'));
+  draw(chunks([encSel.map(function(u, i){ return html`<div class="photo-th"><img src="${u}" alt="Foto ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="photo-rm" data-i="${i}" aria-label="Tirar a foto ${i + 1}">×</button></div>`; }), encSel.length ? html`<label class="photo-add" for="flyer-file">${ICO_MORE}Mais fotos</label>` : '']), $('flyer-prev'));
 }
 // as sugestões do nome do item, a partir de 2 letras: primeiro o que já esteve na lista (do que mais compra para o que
 // menos compra), depois os nomes genéricos dos produtos vistos nas lojas (sem marca e sem tamanho: "arroz" → Arroz

@@ -15,7 +15,6 @@ from shared.text import fold_words
 
 ID = re.compile(r"[0-9a-f]{16}")
 MAX = 400_000       # a página manda com 900 px no lado maior: umas 100 mil letras
-HOW_MANY_LIST = 80        # a casa inteira: vão no backup
 REMAINDER = 2 * 86400   # a de um item que saiu (ou que ninguém adicionou) espera o Desfazer
 
 
@@ -80,8 +79,7 @@ def clean(folder, they_stay, now=None):
 def stashes(folder, datum, cfg):
     """Guarda a foto e devolve o id dela. ValueError com o motivo."""
     d = le(datum)
-    if clean(folder, used(cfg)) >= HOW_MANY_LIST:
-        raise ValueError(f"A lista já tem {HOW_MANY_LIST} fotos. Tire a de um item para pôr outra.")
+    clean(folder, used(cfg))
     os.makedirs(folder, exist_ok=True)
     fid = secrets.token_hex(8)
     writes(folder, fid, d)

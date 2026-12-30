@@ -9,6 +9,7 @@ import { cardsOnly } from "../screens/charts.js";
 import { qtyOf } from "../screens/compare.js";
 import { storeKey } from "../screens/stores.js";
 import { html } from "../shared/lit.js";
+import { NAME } from "../shared/text-sizes.js";
 import { arr } from "./boot.js";
 
 export function sourceLink(u){ return /^https?:\/\//.test(u || '') ? html`<a href="${u}" target="_blank" rel="noopener">fonte</a>` : ''; }
@@ -102,6 +103,8 @@ export var DEPARTMENTS = {mercados:'Mercado', farmacias:'Farmácia', petshops:'P
 export var ETHANOL_LIMIT = 70, ETHANOL_RANGE = [50, 100];
 export function ethanolLimit(v){ var n = Number(v); return Number.isInteger(n) && n >= ETHANOL_RANGE[0] && n <= ETHANOL_RANGE[1] ? n : null; }
 export var COMB_KINDS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasolina aditivada'], ['etanol', 'Etanol'], ['diesel', 'Diesel'], ['diesel s10', 'Diesel S10'], ['gnv', 'GNV']];
+// de quanto a pessoa quer saber que um item baixou, em % da média; o de início não fica guardado
+export var DROP_PCT = 5;
 // quantos folhetos, páginas e encartes a IA lê, de início (0: sem limite); o services/options.py tem os mesmos
 export var READ_LIMITS = {folheto_paginas:12, folhetos_busca:3, encartes_busca:2};
 function readLimit(o, k){ var v = (o || {})[k]; return Number.isInteger(v) && v >= 0 && v <= 200 && v !== READ_LIMITS[k] ? v : undefined; }
@@ -111,7 +114,7 @@ export function normalizes(c){
   // as listas prontas (Compra semanal, Compra mensal…): {id, nome, padrao?}; sempre há uma lista padrão
   var allLists = arr(c.listas).filter(function(x){ return x && /^[a-z0-9-]{1,40}$/.test(String(x.id || '')) && String(x.nome || '').trim(); })
     .map(function(x){
-      var l = {id:String(x.id), nome:cuts(String(x.nome).trim(), 30), comprados:arr(x.comprados).filter(function(k){ return typeof k === 'string' && k; })};
+      var l = {id:String(x.id), nome:cuts(String(x.nome).trim(), NAME), comprados:arr(x.comprados).filter(function(k){ return typeof k === 'string' && k; })};
       if (LIST_ICONS.indexOf(x.icone) >= 0) l.icone = x.icone;  // O ícone da lista, um dos de LIST_ICONS
       if (x.padrao === true) l.padrao = true;
       return l;
@@ -138,11 +141,11 @@ export function normalizes(c){
       similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined,
       desde:/^\d{4}-\d{2}-\d{2}T/.test(String(i.desde || '')) ? String(i.desde) : undefined,
       listas:arr(i.listas).filter(function(id){ return idsLists[id]; }).length ? arr(i.listas).filter(function(id, k, a){ return idsLists[id] && a.indexOf(id) === k; }) : undefined,
-      escolha:i.escolha && i.escolha.rede ? {rede:String(i.escolha.rede), q:Number(i.escolha.q) || null, obs:cuts(i.escolha.obs || '', 120), sim:i.escolha.sim ? true : undefined} : undefined}; }).filter(function(i){ return i.produto; }),
+      escolha:i.escolha && i.escolha.rede ? {rede:String(i.escolha.rede), q:Number(i.escolha.q) || null, obs:cuts(i.escolha.obs || '', NAME), sim:i.escolha.sim ? true : undefined} : undefined}; }).filter(function(i){ return i.produto; }),
     // itens que saíram da lista, com as compras, para voltar com um toque
-    historico: arr(c.historico).filter(function(i){ return i && i.produto; }).map(function(i){ return {produto:cuts(i.produto, 120), compras:arr(i.compras).filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); }), saiu:String(i.saiu || ''), ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, similares:i.similares === true ? true : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined}; }),
+    historico: arr(c.historico).filter(function(i){ return i && i.produto; }).map(function(i){ return {produto:cuts(i.produto, NAME), compras:arr(i.compras).filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); }), saiu:String(i.saiu || ''), ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, similares:i.similares === true ? true : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined}; }),
     perfil: {adultos:n0(p.adultos, 1), criancas:n0(p.criancas, 0), bebes:n0(p.bebes, 0), pets:petsOf(p.pets), restricoes:arr(p.restricoes), interesses:arr(p.interesses), nunca:arr(p.nunca),
-      nunca_produtos:arr(p.nunca_produtos).map(function(t){ return cuts(String(t).trim(), 40); }).filter(function(t){ return norm(t); }).slice(0, 100)},
+      nunca_produtos:arr(p.nunca_produtos).map(function(t){ return cuts(String(t).trim(), NAME); }).filter(function(t){ return norm(t); })},
     cotidiano: {mercado:arr(r.mercado), farmacia:arr(r.farmacia), avisar:r.avisar || 'vespera', estoque:STOCK_ID.some(function(p){ return p.id === r.estoque; }) || otherStock(r.estoque) ? r.estoque : 'normal'},
     ia: {conversa:String((c.ia || {}).conversa || ''), busca:String((c.ia || {}).busca || ''), fotos:String((c.ia || {}).fotos || ''), voz:String((c.ia || {}).voz || '')},
     clubes: arr(c.clubes),
@@ -175,20 +178,21 @@ export function normalizes(c){
     correria: c.correria === true,
     opcoes: {itens_sem_preco:(c.opcoes || {}).itens_sem_preco !== false, encartes_auto:(c.opcoes || {}).encartes_auto !== false, lojas_diretas:(c.opcoes || {}).lojas_diretas !== false, folhetos:(c.opcoes || {}).folhetos !== false,
       folheto_paginas:readLimit(c.opcoes, 'folheto_paginas'), folhetos_busca:readLimit(c.opcoes, 'folhetos_busca'), encartes_busca:readLimit(c.opcoes, 'encartes_busca'),
+      baixou_pct:(function(v){ return Number.isInteger(v) && v >= 1 && v <= 90 && v !== DROP_PCT ? v : undefined; })((c.opcoes || {}).baixou_pct),
       listas:(c.opcoes || {}).listas === true, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined},  // O Criar backup sozinho: só o desligado fica guardado
     // Reposição: o que comprar de novo de tempos em tempos ({id, nome, cada, unidade: dia|semana|mes, desde: o dia em que o tempo começou a contar,
     // origem?: cronologia|inventario}) e as chaves de Opções (repor), desligadas de início
     reposicao: arr(c.reposicao).filter(function(x){ return x && String(x.nome || '').trim(); }).map(function(x, i){
       var n = Math.round(Number(x.cada));
-      var r = {id:/^[a-z0-9]{4,20}$/.test(String(x.id || '')) ? String(x.id) : 'r' + i + Date.now().toString(36), nome:cuts(String(x.nome).trim(), 120),
+      var r = {id:/^[a-z0-9]{4,20}$/.test(String(x.id || '')) ? String(x.id) : 'r' + i + Date.now().toString(36), nome:cuts(String(x.nome).trim(), NAME),
         cada:n >= 1 && n <= 365 ? n : 30, unidade:x.unidade === 'semana' || x.unidade === 'mes' ? x.unidade : 'dia',
         desde:/^\d{4}-\d{2}-\d{2}$/.test(String(x.desde || '')) ? String(x.desde) : todayISO()};
       if (x.origem === 'cronologia' || x.origem === 'inventario') r.origem = x.origem;
       if (x.origem === 'inventario' && /^[A-Za-z0-9_-]{1,64}$/.test(String(x.foto || ''))) r.foto = String(x.foto);  // O id do consumível
       return r;
-    }).slice(0, 200),
+    }),
     repor: {cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
-      limite:(c.repor || {}).limite === true, limite_cat:String((c.repor || {}).limite_cat || '').slice(0, 60),
+      limite:(c.repor || {}).limite === true, limite_cat:String((c.repor || {}).limite_cat || '').slice(0, NAME),
       casa:(c.repor || {}).casa === true, alergia:(c.repor || {}).alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true,
       icms:/^\d{1,2}(\.\d)?$/.test(String((c.repor || {}).icms || '')) ? String(c.repor.icms) : undefined},  // o do remédio, no lugar do da tabela
     // A escolha do Comparar pelo sentido (gravada pelo servidor, em Integrações) vai junto no Salvar (só Pelo CorrerIA ou desligado; a chave própria

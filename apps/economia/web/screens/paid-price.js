@@ -15,6 +15,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { timesOf } from "./compare.js";
 import { IC_PAID, KEY_PAID, PAID, PAID_DONE, PAID_GOES, readBrl, showUndo, paidT, setPAID, setPAIDDONE, setPAIDGOING, setPaidT } from "./list.js";
 import { storeDist } from "./route.js";
+import { NAME } from "../shared/text-sizes.js";
 
 function brlTxt(v){ return v ? Number(v).toFixed(2).replace('.', ',') : ''; }
 // as lojas da janela: as do começo (as que têm o preço) e as mais perto, sem repetir o nome; até 7, mais o Outra
@@ -51,7 +52,7 @@ function openPaid(c){
     noStore ? '' : html`<div class="seg choices" id="paid-stores" role="group" aria-label="Loja">${c.lojas.map(function(id){
         return html`<button type="button" data-ploja="${id}" aria-pressed="${id === c.loja}">${icPick(T_IC.store)}<span>${G[id].nome}</span></button>`;
       })}<button type="button" data-ploja="" aria-pressed="false">${icPick(T_IC.edit)}<span>Outra</span></button></div>`}<input
-    class="field" id="paid-other" data-sug="pagoLojas" maxlength="60" autocomplete="off" aria-label="Nome da loja" placeholder="Ex.: Mercado Sol, Atacado Estrela" ?hidden=${!noStore}></div><p
+    class="field" id="paid-other" data-sug="pagoLojas" maxlength="${NAME}" autocomplete="off" aria-label="Nome da loja" placeholder="Ex.: Mercado Sol, Atacado Estrela" ?hidden=${!noStore}></div><p
     class="hint err" id="paid-error" role="alert" hidden></p><div
     class="row-form window-actions"><button type="submit" class="btn" id="paid-save">${bIc('check')}Salvar</button></div></form>`, paidClick);
   draw(ic(IC_PAID), $('window-ic'));
@@ -83,7 +84,7 @@ function savePaid(){
   if (!c || bt.disabled) return;
   error('');
   if (!v){ error('Escreva quanto pagou, em reais.'); refuse($('paid-price')); return; }
-  var store = another ? cuts($('paid-other').value.replace(/\s+/g, ' ').trim(), 60) : G[id] ? G[id].nome : '';
+  var store = another ? cuts($('paid-other').value.replace(/\s+/g, ' ').trim(), NAME) : G[id] ? G[id].nome : '';
   if (another && $('paid-stores') && !store){ error('Escreva o nome da loja.'); refuse($('paid-other')); return; }
   var purchase = c.total != null, isEqual = purchase && Math.abs(v - c.total) < 0.005;  // o total da lista: cada item custou o que ela diz
   var body = {data:c.data, loja:store, itens:c.itens.map(function(x){ var o = {produto:x.produto, qtd:x.qtd}, y = purchase ? (isEqual ? x.preco : 0) : v; if (y) o.preco = y; return o; })};
@@ -107,7 +108,7 @@ function storePaid(body){
   return asksPaid(body).then(function(j){ return {id:j.id}; }, function(e){
     if (!(e instanceof TypeError)) throw e;
     var f = {k:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), corpo:body};
-    writeLocal(KEY_PAID, paidInQueue().concat([f]).slice(-20));
+    writeLocal(KEY_PAID, paidInQueue().concat([f]));
     clearTimeout(paidT); setPaidT(setTimeout(sendPaid, 20000));
     return {k:f.k};
   });

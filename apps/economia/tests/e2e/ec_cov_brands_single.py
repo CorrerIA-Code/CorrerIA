@@ -29,6 +29,10 @@ async def the_marks():
             api.responses["POST api/marcas"] = response
             api.requests.clear()
             await pg.evaluate("async () => { T.SEARCH_IT = {}; T.searchItem('Café'); await quieto(); await dorme(50); T.SEARCH_IT = {}; }")
+            for _ in range(40):  # numa máquina ocupada, o pedido demora mais que a pausa
+                if ("POST", "api/buscar-itens") in api.requests:
+                    break
+                await pg.wait_for_timeout(50)
             check(("POST", "api/buscar-itens") in api.requests, f"o Escolher a marca não abriu ({response[0]}): busca o preço ({api.requests})")
         # o que a janela diz em cada estado
         swap = {"produto": "Remédio da Ana 50 mg", "receita": True}
@@ -105,7 +109,7 @@ async def the_rate():
         api.responses["POST api/avaliar"] = (200, {"estado": "buscando"})
         api.responses["GET api/avaliar"] = in_order((200, {}), (None, {}), (200, {"estado": "pronto", "nada": True}))
         r = await pg.evaluate("""async () => { T.openRating('Café Sol'); T.closeDialog(); await quieto(); await dorme(40); T.readReview(); T.followsRating(); T.asksRating(); T.renderRating(); const a = !!T.DLG;
-          T.openRating('Café Sol'); await quieto(); T.readReview(); await quieto(); T.readReview(); await quieto(); const b = !!document.querySelector('.brand-rotate'); T.readReview(); await quieto(); await dorme(40);
+          T.openRating('Café Sol'); await quieto(); T.readReview(); await quieto(); T.readReview(); await quieto(); const b = !!document.querySelector('.brand-rotate'); T.readReview(); await ate(() => !document.querySelector('.brand-rotate'), 3000); await dorme(40);
           document.querySelector('[data-av]').focus(); T.renderRating(); const c = document.activeElement.dataset.av; document.querySelector('#window-body').click(); el('window-x').focus(); T.renderRating(); return [a, b, c, """ + BODY + """, document.activeElement.id]; }""")
         check(r[0] is False and r[1] is True and r[2] == "de-novo" and "Não achei avaliações desse produto." in r[3] and r[4] == "window-x", f"as leituras até a resposta ({r})")
         api.responses["POST api/avaliar"] = (None, {})

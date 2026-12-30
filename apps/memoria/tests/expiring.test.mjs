@@ -44,10 +44,10 @@ describe("os nomes que batem", () => {
 });
 
 describe("as contas", () => {
-  it("o que o InventarIA contou: de hoje a 14 dias, o que vence antes primeiro; sem validade, vencido ou estragado, fora", () => {
+  it("o que o InventarIA contou: o que ainda vai vencer, o que vence antes primeiro; sem validade, vencido ou estragado, fora", () => {
     const l = expiringIn([{ nome: "Leite", validade: "2027-01-09" }, { nome: "Iogurte", validade: "2027-01-10" }, { nome: "Queijo", validade: "2026-12-25" }, { nome: "Atum" }, null, { nome: 3, validade: "2026-12-27" },
       { nome: " Ovos ", validade: "2026-12-26", tambem: ["Ovo caipira", 4] }, { nome: "Creme", validade: "2026-12-26", tambem: "x" }, { nome: "Fubá", validade: "2026-13-01" }], TODAY);
-    assert.deepEqual(l, [{ nome: "Creme", tambem: [], vence: "2026-12-26" }, { nome: "Ovos", tambem: ["Ovo caipira"], vence: "2026-12-26" }, { nome: "Leite", tambem: [], vence: "2027-01-09" }]);
+    assert.deepEqual(l, [{ nome: "Creme", tambem: [], vence: "2026-12-26" }, { nome: "Ovos", tambem: ["Ovo caipira"], vence: "2026-12-26" }, { nome: "Leite", tambem: [], vence: "2027-01-09" }, { nome: "Iogurte", tambem: [], vence: "2027-01-10" }]);
     assert.deepEqual(expiringIn("x", TODAY), []);
   });
   it("só o que tem receita no bloco; também pelos outros nomes de lá", () => {
@@ -60,11 +60,19 @@ describe("as contas", () => {
     const with_ = (day) => { const d = data({ [day]: { page: "estrogo001" } }); return useBefore(d, d.blocks[0], d.pages, [CREAM], TODAY).length; };
     assert.deepEqual([with_("2026-12-28"), with_("2026-12-29")], [0, 1]);
   });
-  it("a receita que usa mais coisa vem antes, no mesmo dia; até 8 receitas, com 4 produtos em cada uma", () => {
+  it("a receita que usa mais coisa vem antes, no mesmo dia; todas as receitas, com todos os produtos", () => {
     const d = data();
     d.pages = Array.from({ length: 10 }, (_, i) => ({ id: `receita00${i}`, block: "receitas01", text: `Receita ${i}\n☐ 1 lata de milho${i === 7 ? "\n☐ 2 ovos\n☐ 1 xícara de leite\n☐ 1 xícara de fubá\n☐ 1 lata de atum" : ""}` }));
     const l = useBefore(d, d.blocks[0], d.pages, ["Milho", "Ovos", "Leite", "Fubá", "Atum"].map((name) => ({ nome: name, tambem: [], vence: "2026-12-30" })), TODAY);
-    assert.deepEqual([l.length, l[0].nome, l[0].usa.length, l[1].nome], [8, "Receita 7", 4, "Receita 0"]);
+    assert.deepEqual([l.length, l[0].nome, l[0].usa.length, l[1].nome], [10, "Receita 7", 5, "Receita 0"]);
+  });
+  it("cada bloco escolhe até quantos dias olha: 14 de início", () => {
+    const d = data(), late = [{ ...CREAM, vence: "2027-01-10" }]; // daqui a 15 dias
+    assert.equal(useBefore(d, d.blocks[0], d.pages, late, TODAY).length, 0);
+    d.blocks[0].vence = 30;
+    assert.equal(useBefore(d, d.blocks[0], d.pages, late, TODAY).length, 1);
+    d.blocks[0].vence = 7;
+    assert.equal(useBefore(d, d.blocks[0], d.pages, [{ ...CREAM, vence: "2027-01-03" }], TODAY).length, 0);
   });
   it("o primeiro dia livre até vencer, e a data por extenso", () => {
     const d = data({ "2026-12-26": { txt: "Pizza" } });

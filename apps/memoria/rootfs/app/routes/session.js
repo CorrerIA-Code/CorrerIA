@@ -13,6 +13,7 @@ import { peopleCache, whoWrites, peopleFor, ofPerson } from "../services/people.
 import { aiRoutes } from "./ai.js";
 import { pageRoutes, blockRoutes } from "./pages.js";
 import { dataRoutes } from "./data.js";
+import { phonesForScreen } from "../shared/phone-codes.js";
 
 const NEWS_ITEMS = lerNovidades(); // o CHANGELOG.md não muda com o app aberto
 /**
@@ -89,7 +90,7 @@ export const sessionRoutes = {
     if (inventaria.state.erro) inventaria.refresh().catch(() => {});
     const [aiStatus, who] = await Promise.all([ai.status().catch((err) => ({ ready: false, images: false, entities: [], reason: err.message })), peopleFor(this.user)]);
     // atalho: Opções › Atalho no celular, the path of the panel (null outside Home Assistant)
-    return this.result(id, { version: VERSION, atalho: panelOf(), user: { name: this.user.name, person: who.person, login: !!uid }, people: who.people, pessoas: who.pessoas, ai: aiStatus, data: screenData(seenItems(store.data, uid)), escritas: historyLog.todays(whoWrites(this.user)).slice(0, 10), correria: { ultimo: correria.last }, rooms: inventaria.state, notebook: notebookScreen(), compras: shoppingOn(), gravar: ofPerson(noticeFor(recordScreen(), store.data, uid), uid) });
+    return this.result(id, { version: VERSION, atalho: panelOf(), telefones: phonesForScreen(), user: { name: this.user.name, person: who.person, login: !!uid }, people: who.people, pessoas: who.pessoas, ai: aiStatus, data: screenData(seenItems(store.data, uid)), escritas: historyLog.todays(whoWrites(this.user)).slice(0, 10), correria: { ultimo: correria.last }, rooms: inventaria.state, notebook: notebookScreen(), compras: shoppingOn(), gravar: ofPerson(noticeFor(recordScreen(), store.data, uid), uid) });
   },
 
   // Integrações › InventarIA: os cômodos e os equipamentos lidos (refresh: lê de novo agora)

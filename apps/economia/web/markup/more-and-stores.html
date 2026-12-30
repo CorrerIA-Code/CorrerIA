@@ -87,7 +87,7 @@
           <div class="picks" id="household-never"></div>
           <p class="sec-meta never-prod-t">Produtos, em qualquer loja e em qualquer tamanho:</p>
           <div class="never-prod" id="household-never-prod"></div>
-          <form class="row-form field-and-button" id="f-never-prod"><input class="field" id="never-prod-in" placeholder="Ex.: energético" maxlength="40" autocomplete="off" aria-label="Produto para nunca mostrar" enterkeyhint="done"><button type="submit" class="btn">Adicionar</button></form>
+          <form class="row-form field-and-button" id="f-never-prod"><input class="field" id="never-prod-in" placeholder="Ex.: energético" maxlength="200" autocomplete="off" aria-label="Produto para nunca mostrar" enterkeyhint="done"><button type="submit" class="btn">Adicionar</button></form>
         </section>
       </div></div>
     </div>
@@ -103,7 +103,7 @@
       <div id="restock-form-house" hidden><form class="restock-form" id="restock-form" novalidate>
         <div class="window-field"><label class="window-heading" for="restock-name"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg>Item</label>
           <div class="restock-several" id="restock-several" hidden></div>
-          <input class="field" id="restock-name" data-sug="repor" aria-required="true" autocomplete="off" maxlength="120" placeholder="Ex.: Filtro de água, Ração 15 kg" enterkeyhint="done">
+          <input class="field" id="restock-name" data-sug="repor" aria-required="true" autocomplete="off" maxlength="200" placeholder="Ex.: Filtro de água, Ração 15 kg" enterkeyhint="done">
           <select class="field" id="restock-source" aria-label="Escolher de outro módulo" hidden></select></div>
         <div class="deadline window-field foldable" data-campo="cada"><div class="window-heading" id="restock-every-heading" role="button" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg>A cada<span class="fl-val" id="restock-every-val"></span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-down}}</svg></div>
           <div class="restock-every"><input class="field num" id="restock-every" type="text" inputmode="numeric" maxlength="3" value="30" aria-required="true" autocomplete="off" aria-label="A cada quanto"><div class="seg choices" id="restock-unit-choice" role="group" aria-label="Dias, semanas ou meses"></div><input type="hidden" id="restock-unit" value="dia"></div></div>
@@ -146,7 +146,7 @@
         <div class="window-field"><span class="window-heading"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>CEP e endereço</span>
           <div class="store-end"><!-- O CEP preenche o endereço (a BrasilAPI); a pessoa completa o número -->
             <input class="field" id="new-store-cep" name="novaLojaCep" type="text" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="CEP" aria-label="CEP da loja">
-            <input class="field" id="new-store-end" name="novaLojaEnd" type="text" maxlength="160" autocomplete="off" placeholder="Endereço" aria-label="Endereço da loja">
+            <input class="field" id="new-store-end" name="novaLojaEnd" type="text" maxlength="200" autocomplete="off" placeholder="Endereço" aria-label="Endereço da loja">
           </div></div>
         <div class="window-field"><label class="window-heading" for="new-store-site"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon globe}}</svg>Site de ofertas</label>
           <input class="field" id="new-store-site" name="novaLojaSite" type="url" inputmode="url" placeholder="Site de ofertas, ex.: www.loja.com.br/ofertas" aria-label="Site de ofertas da loja"></div>

@@ -231,8 +231,8 @@ class StoredSimilar(Base):
         S.save_similar_items([{"produto": "Coxinha da asa", "precos": {}, "similares": [about] * 8}, {"produto": "Leite integral", "precos": {}}, None])
         reg = S.read_json(S.SIMILAR_FILE, {})
         self.assertEqual(list(reg), ["coxinha da asa"], "só quem achou similar")
-        self.assertEqual((reg["coxinha da asa"]["em"], len(reg["coxinha da asa"]["itens"])), ("2026-11-02", 6), "a data da busca e até 6")
-        self.assertEqual(S.saved_similar(self.cfg), {"Coxinha da asa": {"em": "2026-11-02", "itens": [about] * 6}})
+        self.assertEqual((reg["coxinha da asa"]["em"], len(reg["coxinha da asa"]["itens"])), ("2026-11-02", 8), "a data da busca, e todos")
+        self.assertEqual(S.saved_similar(self.cfg), {"Coxinha da asa": {"em": "2026-11-02", "itens": [about] * 8}})
         self.assertEqual(S.saved_similar({"lista": [{"produto": "Leite integral"}, "Café"]}), {}, "só os itens da lista que têm")
         self.assertEqual(list(S.saved_similar({"lista": [], "historico": [{"produto": "Coxinha da asa", "compras": []}]})), ["Coxinha da asa"],
                          "1.30.0: também os do histórico (o que volta à lista já vem com eles)")
@@ -241,14 +241,13 @@ class StoredSimilar(Base):
         S.write_json(S.SIMILAR_FILE, {"coxinha da asa": {"em": "ontem", "itens": [about]}})
         self.assertEqual(S.saved_similar(self.cfg), {}, "data estranha: fica de fora")
 
-    def test_ficam_os_mais_recentes(self):
+    def test_ficam_todos(self):
         S = self.S
-        S.MAX_SAVED_SIMILAR = 3
         yes = [{"rede": "merc-mercado-sol", "nome": "X", "preco": 1, "quantidade": 1, "unidade": "kg"}]
         for d, name in (("2026-10-01", "A"), ("2026-10-02", "B"), ("2026-10-03", "C"), ("2026-10-04", "D")):
             S.today_br = lambda d=d: d
             S.save_similar_items([{"produto": name, "precos": {}, "similares": yes}])
-        self.assertEqual(sorted(S.read_json(S.SIMILAR_FILE, {})), ["b", "c", "d"])
+        self.assertEqual(sorted(S.read_json(S.SIMILAR_FILE, {})), ["a", "b", "c", "d"])
 
     def test_a_busca_guarda(self):
         S = self.S

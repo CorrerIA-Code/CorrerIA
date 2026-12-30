@@ -248,10 +248,6 @@ describe("Colar mensagem", () => {
     await c._runExtract({ text: " comprar pão " });
     assert.match(c.dialogTxt, /Texto original\. A IA não respondeu, então mantive o texto como veio\./);
     assert.equal(c._form.result, "comprar pão");
-    const big = Object.assign(new Error("A mensagem é grande demais para a IA."), { code: "grande" });
-    const g = newOne(new Notebook({ extract: big }), "text");
-    await g._runExtract({ text: "a" });
-    assert.match(g.dialogTxt, /A mensagem é grande demais para a IA\./);
     const v = newOne(new Notebook({ extract: { text: " " } }), "text");
     await v._runExtract({ text: "a" });
     assert.match(v.dialogTxt, /A IA não devolveu nada para essa mensagem\./);

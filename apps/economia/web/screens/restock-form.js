@@ -19,6 +19,7 @@ import { choicesHtml } from "./compare.js";
 import { historyOrder } from "./history.js";
 import { closedTop, setSELLUNDO, toastUndo } from "./list.js";
 import { RESTOCK_EDIT, RESTOCK_SOURCE, renderRestock, restockOf, restockOfDays, restockSources, restockWhenTxt, setREPEDIT, setREPSOURCE, setREPQ } from "./restock.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export function restockEdit(r){
   setREPEDIT(r ? r.id : null); setREPSOURCE(r && r.origem ? r.origem : '');
@@ -118,7 +119,7 @@ $('restock-source').addEventListener('change', function(){
     var isListed = state.reposicao.some(function(r){ return norm(r.nome) === norm(nomeV); });
     if (isListed) toast('"' + nomeV + '" já está na reposição');
     else if (RESTOCK_SEVERAL.some(function(x){ return norm(x.nome) === norm(nomeV); })) toast('"' + nomeV + '" já está aqui');
-    else { RESTOCK_SEVERAL.push({nome: cuts(nomeV, 120), origem: sourceV}); renderSeveral(); }
+    else { RESTOCK_SEVERAL.push({nome: cuts(nomeV, NAME), origem: sourceV}); renderSeveral(); }
     if (before || isListed){ this.value = ''; return; }  // o A cada vem do primeiro escolhido; os outros vão com ele
     setREPSOURCE(sourceV);
   } else { $('restock-name').value = v.slice(i + 1); setREPSOURCE(v.slice(0, i)); }
@@ -145,7 +146,7 @@ $('add-other').addEventListener('click', function(){ ADD_OTHER = true; $('addFor
 $('restock-form').addEventListener('submit', function(e){
   e.preventDefault();
   var other = RESTOCK_OTHER && !RESTOCK_EDIT; RESTOCK_OTHER = false;
-  var name = cuts($('restock-name').value.replace(/\s+/g, ' ').trim(), 120), n = Math.round(Number(String($('restock-every').value).replace(',', '.'))), unit = RESTOCK_UNIT[$('restock-unit').value] ? $('restock-unit').value : 'dia';
+  var name = cuts($('restock-name').value.replace(/\s+/g, ' ').trim(), NAME), n = Math.round(Number(String($('restock-every').value).replace(',', '.'))), unit = RESTOCK_UNIT[$('restock-unit').value] ? $('restock-unit').value : 'dia';
   if (!RESTOCK_EDIT && RESTOCK_SEVERAL.length){ saveSeveral(name, n, unit, other); return; }
   if (!name){ toast('Escreva o item.'); refuse($('restock-name')); return; }
   if (!(n >= 1 && n <= 365)){ toast('A cada quanto? De 1 a 365.'); refuse($('restock-every')); return; }
@@ -156,7 +157,6 @@ $('restock-form').addEventListener('submit', function(e){
   var fi = RESTOCK_SOURCE === 'inventario' ? restockSources().inventario.itens.filter(function(i){ return i && i.foto && norm(i.nome) === norm(name); })[0] : null;
   if (r){ r.nome = name; r.cada = n; r.unidade = unit; if (RESTOCK_SOURCE) r.origem = RESTOCK_SOURCE; else delete r.origem; }
   else {
-    if (state.reposicao.length >= 200){ toast('A reposição chegou a 200 itens.'); return; }
     r = {id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), nome:name, cada:n, unidade:unit, desde:todayISO()};
     if (RESTOCK_SOURCE) r.origem = RESTOCK_SOURCE;
     state.reposicao.push(r);
@@ -179,7 +179,6 @@ function saveSeveral(writtenText, n, unit, other){
   var newOnes = [], repeatedItems = [], f = restockSources();
   allItems.forEach(function(x){
     if (state.reposicao.some(function(r){ return norm(r.nome) === norm(x.nome); })){ repeatedItems.push(x.nome); return; }
-    if (state.reposicao.length >= 200) return;
     var r = {id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36) + newOnes.length, nome:x.nome, cada:n, unidade:unit, desde:todayISO()};
     if (x.origem) r.origem = x.origem;
     var fi = x.origem === 'inventario' ? f.inventario.itens.filter(function(i){ return i && i.foto && norm(i.nome) === norm(x.nome); })[0] : null;

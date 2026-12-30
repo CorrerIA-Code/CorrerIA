@@ -94,6 +94,16 @@ class Account(Base):
         S.insta_posts("solaris_oficial", {}, True)
         self.assertEqual((S.key_refusal("instagram"), S._silent_notice()), ({}, []))
 
+    def test_a_conta_na_segunda_leva_de_paginas(self):
+        asked = []
+
+        def pages(p):
+            asked.append("".join(p.query.get("after", [])))
+            return {"data": [{"name": "Só página"}], "paging": {"cursors": {"after": "seguinte"}, "next": "https://graph.exemplo/x"}} if not asked[-1] else \
+                {"data": [{"name": "Minha página", "instagram_business_account": {"id": IG, "username": "casa_da_ana"}}]}
+        self.stores.route_list["/graph/me/accounts"] = pages
+        self.assertEqual((self.S.insta_account(TOKEN), asked), ((IG, "casa_da_ana"), ["", "seguinte"]))
+
     def test_sem_conta_profissional_e_erros_da_meta(self):
         S = self.S
         self.key(ig=False)

@@ -7,7 +7,7 @@ import http from "node:http";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fromInternet, validAddress, Pages } from "../rootfs/app/integrations/web-page.js";
-import { isVideo, recipeSheet, readRecipe, textSteps, aiRecipe, pageRecipe, timeOf, pageText } from "../rootfs/app/services/recipe.js";
+import { checkVideoSites, useVideoSites, isVideo, recipeSheet, readRecipe, textSteps, aiRecipe, pageRecipe, timeOf, pageText } from "../rootfs/app/services/recipe.js";
 import { sheetItems } from "../rootfs/app/services/ingredients.js";
 import { callTool, listTools, linkRecipe, featuresOf, ToolError } from "../rootfs/app/ai/tools.js";
 import { Store } from "../rootfs/app/data/store.js";
@@ -36,6 +36,10 @@ Rende 8 porções · 1 h 30 min
 [Receita do site receitas.exemplo](${CAKE_URL})`;
 // o menor JPEG que o app aceita: o tamanho está no cabeçalho dele
 const JPEG = Buffer.concat([Buffer.from("ffd8ffc0001108000a000a03011100021100031100", "hex"), Buffer.alloc(20, 7), Buffer.from("ffd9", "hex")]);
+
+const VIDEOS = JSON.parse(fs.readFileSync(new URL("../../../shared/tables/video-sites.json", import.meta.url), "utf8")).data;
+checkVideoSites(VIDEOS);
+useVideoSites(VIDEOS);
 
 describe("o endereço", () => {
   it("só o que é da internet: nada da rede da casa, do próprio computador nem reservado", () => {
@@ -208,6 +212,11 @@ describe("a página que não a leva arrumada", () => {
     assert.equal((await readRecipe("x.exemplo", { paginas: src(ld({ ...CAKE, recipeInstructions: [] })), ia: async () => ({ dados: null }) })).passos, 0);
     for (const v of ["https://www.instagram.com/p/x", "youtu.be/x", "m.facebook.com/x"]) await assert.rejects(readRecipe(v, { paginas: null }), { code: "video" });
     assert.equal(isVideo("https://naoinstagram.com.br"), false);
+    assert.equal(isVideo("https://videos.exemplo/x"), false);
+    useVideoSites({ sites: [...VIDEOS.sites, "videos.exemplo"] });
+    assert.equal(isVideo("https://www.videos.exemplo/x"), true, "um site novo, pela tabela");
+    useVideoSites(VIDEOS);
+    for (const bad of [null, {}, { sites: [] }, { sites: ["Instagram.com"] }, { sites: ["instagram"] }, { sites: ["a.com/x"] }]) assert.throws(() => checkVideoSites(bad));
     await assert.rejects(readRecipe("x.exemplo", { paginas: { html: async () => { throw Object.assign(new Error("Não deixa."), { code: "barrou" }); } } }), /Não deixa\. Copie o texto/);
     await assert.rejects(readRecipe(null, { paginas: new Pages() }), { code: "endereco" });
   });

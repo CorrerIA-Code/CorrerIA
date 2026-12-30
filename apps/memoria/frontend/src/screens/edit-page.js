@@ -8,6 +8,7 @@ import { icon } from "../helpers/icon.js";
 import { doMerge } from "../../../rootfs/app/data/merge.js";
 import { DURATIONS, fmtDur, periodTimes, normTime } from "../../../rootfs/app/services/schedule.js";
 import { periodOf } from "../core/keys.js";
+import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
 
 export const EditPage = (Base) => class extends Base {
   _whenParts(b, withPages = true) {
@@ -155,7 +156,7 @@ export const EditPage = (Base) => class extends Base {
       </label>
       <label class="field">
         <span class="flabel">${icon("pencil", "lbl-ic")}Nome</span>
-        <textarea class="grow" rows="1" maxlength="120" .value=${f.name} placeholder="Ex.: Receita do bolo" aria-label="Nome do link" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && (e.preventDefault(), this._addLink())}></textarea>
+        <textarea class="grow" rows="1" maxlength="${NAME}" .value=${f.name} placeholder="Ex.: Receita do bolo" aria-label="Nome do link" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && (e.preventDefault(), this._addLink())}></textarea>
       </label>
       <div class="sheet-actions">
         <button class="btn outline other" @click=${() => this._addLink(true)}>${icon("plus")}Adicionar e abrir outro</button>

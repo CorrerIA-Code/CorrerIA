@@ -13,9 +13,9 @@ from stores import direct as stores_direct, map as map_mod, names
 # Mercados da região que entregam: os do mapa entre o raio da casa e o raio de entrega (na aba Online de Mais › Lojas). O site de cada um
 # diz se entrega no CEP (a consulta de entrega da VTEX); sem resposta, a loja aparece em Online sem preço, com o porquê, e a pessoa confirma
 # (online.entrega_sim, pelo nome). Os que entregam, pelo site ou confirmados, entram na busca.
-DELIVERY_KM = (10, 15, 20, 30, 50)  # as prontas da tela; Pelo Outro, qualquer uma até a última
+DELIVERY_KM, DELIVERY_MAX = (10, 15, 20, 30, 50), 200  # as prontas da tela; pelo Outro, qualquer uma até a maior
 REGION_FILE = os.path.join(settings.DATA, "mercados_regiao.json")
-MAX_REGION = 12
+SITES_A_TURN = 15  # os sites consultados numa busca; os outros vão na seguinte
 
 
 def delivery_km(cfg):
@@ -26,7 +26,7 @@ def delivery_km(cfg):
         radius = 2.0
     ok = [k for k in DELIVERY_KM if k > radius]
     v = (cfg.get("online") or {}).get("entrega_km")
-    if isinstance(v, (int, float)) and not isinstance(v, bool) and radius < v <= DELIVERY_KM[-1]:
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and radius < v <= DELIVERY_MAX:
         return v
     return 15 if 15 in ok else (ok[0] if ok else None)
 
@@ -73,7 +73,10 @@ def region_groceries(cfg, force=False):
     key = f"r1,{lat:.4f},{lon:.4f},{radius:g},{km},{re.sub(r'[^0-9]', '', str(cfg.get('cep') or ''))}"
     memo = data_files.read_json(REGION_FILE, {}) or {}
     week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds")
-    if not force and memo.get("chave") == key and memo.get("em", "") >= week:
+    fresh = not force and memo.get("chave") == key and memo.get("em", "") >= week
+    if fresh and memo.get("faltam"):  # numa cidade grande, o resto dos sites
+        return _asks_delivery(cfg, key, km, memo.get("lojas") or [], memo["em"])
+    if fresh:
         return memo.get("lojas") or []
     every_one, answered = [], False
     # primeiro os que têm marca ou site no mapa (leve, mesmo com a distância grande); depois todos os supermercados e atacados
@@ -105,11 +108,22 @@ def region_groceries(cfg, force=False):
         site = l.get("site") if names.site_store(l.get("site")) else stores_direct.network_site(l["nome"], city or "")
         out.append({"nome": names.pretty_name(l["nome"]) if l["nome"] == l["nome"].upper() else l["nome"], "distancia_km": round(l["distancia_km"], 1),
                     "endereco": l.get("endereco"), "site": site, "lat": l.get("lat"), "lon": l.get("lon")})
-    # sem o site não dá para saber se entrega: na cidade grande, os que têm entram antes
-    out = sorted(sorted(out, key=lambda x: not x["site"])[:MAX_REGION], key=lambda x: x["distancia_km"])
+    return _asks_delivery(cfg, key, km, out, dates.now())
+
+
+def _asks_delivery(cfg, key, km, out, read_at):
+    """Pergunta ao site de cada um se entrega no CEP, SITES_A_TURN por busca, os mais perto primeiro, e guarda. Quem ainda não foi perguntado aparece com o porquê."""
+    asked = waiting = 0
     for l in out:
+        if l.get("entrega") and not l["entrega"].get("espera"):
+            continue
+        if l["site"] and asked >= SITES_A_TURN:
+            waiting += 1
+            l["entrega"] = {"atende": None, "espera": True, "passos": ["✗ O site vai ser consultado na próxima busca.", "Confirme se entrega."], "em": dates.now()}
+            continue
+        asked += bool(l["site"])
         l["entrega"] = dict(testa_entrega(l["site"], cfg.get("cep")), em=dates.now())
-    data_files.write_json(REGION_FILE, {"chave": key, "em": dates.now(), "km": km, "lojas": out})
+    data_files.write_json(REGION_FILE, {"chave": key, "em": read_at, "km": km, "lojas": out, **({"faltam": waiting} if waiting else {})})
     settings.log(f"mercados da região até {km} km: " + (", ".join(f"{l['nome']} ({'entrega' if l['entrega']['atende'] else 'não entrega' if l['entrega']['atende'] is False else 'sem resposta'})" for l in out) or "nenhum"))
     return out
 

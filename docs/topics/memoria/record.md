@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/gravar.webp" width="260" alt="Gravar conversa"></p>
 
-Para uma consulta, uma reunião da escola ou uma visita técnica, de até 2 horas.
+Para uma consulta, uma reunião da escola ou uma visita técnica. Ela para sozinha depois de 2 horas; para mais, mude em **Parar sozinha depois de**, embaixo da chave **Gravar conversa**, que diz também quanto espaço há.
 
 1. No CorrerIA, ponha a chave do Gemini e ligue **Dividir com os outros módulos**, em **Chaves para os módulos**. No MemorIA, ligue **Usar com o CorrerIA**.
 2. Em **Mais › Configurações › Integrações › Falar**, ligue **Gravar conversa** (desligada de início).

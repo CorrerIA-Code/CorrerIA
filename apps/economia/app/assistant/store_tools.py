@@ -12,6 +12,7 @@ from services import month_limit, offers, restock
 import settings
 from stores import names, site_age, store_list
 from assistant import schema
+from shared.text_sizes import NAME
 
 
 def _apply_store(cfg, network, active, keep=False, mkt=None):
@@ -52,7 +53,7 @@ def _tool_stores(a, cfg, of):
 
 
 def _tool_change_store(a, cfg, of):
-    name = " ".join(str(a.get("loja") or "").split())[:80]
+    name = " ".join(str(a.get("loja") or "").split())[:NAME]
     if not name:
         raise schema.ToolError('Falta "loja": o nome da loja, como em economia_lojas.')
     if not isinstance(a.get("acompanhar"), bool):
@@ -146,18 +147,18 @@ def _tool_store_coupon(a, cfg, of):
     if not network:
         name_list = ", ".join(sorted(info[r]["nome"] for r in networks)[:30]) or "nenhuma"
         raise schema.ToolError((f"Loja não encontrada: {a['loja']}." if str(a.get("loja") or "").strip() else "Falta a loja.") + f" As lojas acompanhadas: {name_list}.")
-    ben = " ".join(str(a.get("beneficio") or "").split())[:120]
+    ben = " ".join(str(a.get("beneficio") or "").split())[:NAME]
     if not ben:
         raise schema.ToolError("Falta o beneficio (o desconto).")
     until = str(a.get("valido_ate") or "").strip() or None
     if until and not dates.data_ok(until):
         raise schema.ToolError("valido_ate: AAAA-MM-DD.")
-    code = " ".join(str(a.get("codigo") or "").split())[:40] or None
+    code = " ".join(str(a.get("codigo") or "").split())[:NAME] or None
     mine_list = cfg.setdefault("cupons_meus", [])
     if any(isinstance(k, dict) and k.get("rede") == network and text.norm(k.get("beneficio")) == text.norm(ben) and (k.get("codigo") or None) == code for k in mine_list):
         raise schema.ToolError("Esse cupom já está guardado.")
-    k = {"id": "meu-" + secrets.token_hex(4), "rede": network, "beneficio": ben, "codigo": code, "condicao": " ".join(str(a.get("condicao") or "").split())[:160],
-         "valido_ate": until, "produto": " ".join(str(a.get("produto") or "").split())[:80], "criado": dates.today_br()}
+    k = {"id": "meu-" + secrets.token_hex(4), "rede": network, "beneficio": ben, "codigo": code, "condicao": " ".join(str(a.get("condicao") or "").split())[:NAME],
+         "valido_ate": until, "produto": " ".join(str(a.get("produto") or "").split())[:NAME], "criado": dates.today_br()}
     mine_list.append(k)
     return (f"Cupom guardado: {info[network]['nome']}, {ben}" + (f" (código {code})" if code else "") + (f", até {dates.br_date(until)}" if until else "") + "."), \
         {"tipo": "cupom", "produto": ben, "cupom": k}
@@ -181,7 +182,7 @@ def _tool_cep(a, cfg, of):
 
 def _tool_complaints(a, cfg, of):
     """Economia_reclame_aqui: a nota da loja, guardada por 30 dias ou perguntada agora ao SerpApi."""
-    name = " ".join(str(a.get("loja") or "").split())[:80]
+    name = " ".join(str(a.get("loja") or "").split())[:NAME]
     if len(text.norm(name)) < 2:
         raise schema.ToolError("Mande o nome da loja.")
     try:
@@ -202,11 +203,11 @@ def _tool_complaints(a, cfg, of):
 
 def _tool_site(a, cfg, of):
     """Economia_site_da_loja: desde quando existe o site que a pessoa disse ou o da loja com esse nome."""
-    name, site = " ".join(str(a.get("loja") or "").split())[:80], store_rating.domain_of(a.get("site"))
+    name, site = " ".join(str(a.get("loja") or "").split())[:NAME], store_rating.domain_of(a.get("site"))
     if not site and len(text.norm(name)) < 2:
         raise schema.ToolError("Mande o nome da loja ou o site dela.")
     try:
-        r = site_age.site_since(site) if site and site not in site_age.PLATFORMS else site_age.store_since(name, a.get("site") or common._store_link(name, cfg, of))
+        r = site_age.site_since(site) if site and site not in store_list.PLATFORMS else site_age.store_since(name, a.get("site") or common._store_link(name, cfg, of))
     except site_age.MutedSite as e:
         raise schema.ToolError(settings.with_reason(site_age.SITE_MUTED, e)) from e
     if not r["desde"]:

@@ -4,11 +4,11 @@
 import { normTime } from "./schedule.js";
 import { linksToText } from "../helpers/links.js";
 import { CHECK_DONE, CHECK_TODO, splitText, folded } from "../helpers/writing.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const SHEET_RE = /^## Folha \d+ · (\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})(?: · às (.+))?$/;
 const DAY_RE = /^(\d{2})\/(\d{2})\/(\d{4})/;
 const DATE_RANGES = { manhã: "manha", tarde: "tarde", noite: "noite" };
-const MAX_NAME = 60;
 
 /** O texto de um arquivo (os bytes dele): UTF-8, UTF-16 ou a letra antiga do Windows. null: não é um arquivo de texto. */
 export function textOf(bytes) {
@@ -88,7 +88,7 @@ export function readText(file, text) {
   sheets = sheets.filter((f) => f.texto.trim() || f.horarios.length).flatMap((f) => splitText(f.texto).map((p, i) => ({ ...f, texto: p.texto, horarios: i ? [] : f.horarios })));
   if (!sheets.length) return null;
   const ofFile = String(file || "").replace(/^.*[\\/]/, "").replace(/\.[^.]*$/, "");
-  return { nome: linksToText((name && name[1].trim()) || ofFile).replace(/\s+/g, " ").trim().slice(0, MAX_NAME) || "Sem nome", ...hdr, folhas: sheets };
+  return { nome: linksToText((name && name[1].trim()) || ofFile).replace(/\s+/g, " ").trim().slice(0, NAME) || "Sem nome", ...hdr, folhas: sheets };
 }
 
 /** Os arquivos ([{nome, texto}]) como vão entrar na casa. Um nome que ela já tem ganha um número: «Mercado 2». */
@@ -99,7 +99,7 @@ export function readTexts(texts, home) {
     const b = t && readText(t.nome, t.texto);
     if (!b) continue;
     const base = b.nome;
-    for (let n = 2; usedItems.has(folded(b.nome)); n++) b.nome = `${base.slice(0, MAX_NAME - 1 - String(n).length)} ${n}`;
+    for (let n = 2; usedItems.has(folded(b.nome)); n++) b.nome = `${base.slice(0, NAME - 1 - String(n).length)} ${n}`;
     usedItems.add(folded(b.nome));
     out.push(b);
   }

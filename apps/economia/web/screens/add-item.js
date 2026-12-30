@@ -22,6 +22,7 @@ import { renderScreenOffers } from "./offers.js";
 import { ADD_OTHER, setADDOTHER, setOTHERNOTICE } from "./restock-form.js";
 import { PHOTO_GOES, NEW_PHOTO, renderNewPhoto, setNEWPHOTO } from "./settings-extras.js";
 import { CHAT, stopSpeech, renderRecording } from "./speak.js";
+import { NAME } from "../shared/text-sizes.js";
 
 window.addEventListener('popstate', function(){
   if (REC_RETURN){ setRECBACK(false); return; }
@@ -34,7 +35,7 @@ $('photo-add').addEventListener('click', function(){
   var newOnes = 0;
   if (!canPut()){ $('photo-msg').className = 'hint err'; $('photo-msg').textContent = byBlocked(); return; }
   [].forEach.call($('photo-items').querySelectorAll('li'), function(li){
-    var c = li.querySelector('input[type=checkbox]'), name = cuts(li.querySelector('textarea').value.trim(), 120);
+    var c = li.querySelector('input[type=checkbox]'), name = cuts(li.querySelector('textarea').value.trim(), NAME);
     if (!c.checked || c.disabled || name.length < 2 || state.lista.some(function(x){ return norm(x.produto) === norm(name); })) return;
     goesOnList(name, '', Number(li.querySelector('.quantity b').textContent)); newOnes++;
   });

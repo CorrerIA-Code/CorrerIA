@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "./_source.mjs";
 import { controls, render, text } from "./_lit.mjs";
+import { checkPhoneCodes, usePhones } from "../rootfs/app/shared/phone-codes.js";
 import { phonesOf, hasPhone } from "../rootfs/app/helpers/phone-numbers.js";
 import { hasLinks, parseLinks } from "../rootfs/app/helpers/links.js";
 import { hasChecks, checkOf } from "../rootfs/app/helpers/writing.js";
@@ -15,6 +16,11 @@ import { html, nothing } from "../frontend/vendor/lit-all.min.js";
 const CEL = "tel:+5551999991234", ZAP = "https://wa.me/5551999991234", RECURRING = "tel:+555133331234";
 const tels = (t) => phonesOf(t).map((f) => f.tel);
 const zaps = (t) => phonesOf(t).map((f) => f.zap);
+
+const CODES = JSON.parse(readFileSync(new URL("../../../shared/tables/phone-codes.json", import.meta.url), "utf8")).data;
+checkPhoneCodes(CODES);
+const BRAZIL = { dial: "55", ddds: CODES.ddds, codigos: [...new Set(Object.values(CODES.paises))] };
+usePhones(BRAZIL);
 
 describe("o que é um telefone", () => {
   it("o celular com DDD, de cada jeito que se escreve", () => {
@@ -61,9 +67,21 @@ describe("o que é um telefone", () => {
     // um código de barras e uma linha digitável
     const bars = "789" + cel + "05" + cel;
     for (const t of [bars, `1${cel}`, `${cel}1`, `a${cel}`, `${cel}a`, `${recurring}/0001-10`, `12.${recurring}`, `${cel}.10`, `${recurring},00`, `R$ ${recurring},00`, `x=${cel}`, `${cel}@casa`, `_${cel}`, `00190 50095 ${cel} 336 ${cel}`, `${recurring} 12345`]) assert.deepEqual(tels(t), [], t);
-    for (const t of ["51 2025-2026", "+1 51 3333-1234", "+351 51 99999-1234"]) assert.deepEqual(tels(t), [], t);
+    for (const t of ["51 2025-2026", "+0 51 3333-1234"]) assert.deepEqual(tels(t), [], t);
     assert.deepEqual(tels(`+55${cel}00`), []);
     assert.deepEqual(tels(`55${cel}`), [], "treze números colados, sem o +: um código");
+  });
+
+  it("os de outro país, escritos com o +, em qualquer casa; fora do Brasil, só esses", () => {
+    assert.deepEqual(tels("Hotel +351 912 345 678, Lisboa"), ["tel:+351912345678"]);
+    assert.deepEqual(phonesOf("+1 (202) 555-0123")[0].zap, "https://wa.me/12025550123");
+    assert.deepEqual(tels("+999 912 345 678"), [], "um código que não existe");
+    try {
+      usePhones({ dial: "351", ddds: CODES.ddds, codigos: [...new Set(Object.values(CODES.paises))] });
+      assert.deepEqual([tels("51 99999-1234"), tels("+55 51 99999-1234"), tels("+351 912 345 678")], [[], [CEL], ["tel:+351912345678"]]);
+    } finally {
+      usePhones(BRAZIL);
+    }
   });
 
   it("um texto vazio, sem número ou enorme", () => {

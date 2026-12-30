@@ -1,5 +1,4 @@
 // Os cômodos e os equipamentos do InventarIA como a tela os mostra.
-import { MAX_EQUIPS } from "../data/store.js";
 import { store, roomsOn, equipsOn } from "../services/context.js";
 import { inventaria, broadcast } from "../services/wiring.js";
 
@@ -10,13 +9,10 @@ const currentId = (id) => merged.get(id) || id;
 export const toScreen = (b) => (b && Array.isArray(b.equips) && b.equips.some((id) => merged.has(id)) ? { ...b, equips: [...new Set(b.equips.map(currentId))] } : b);
 export const screenData = (d) => (merged.size && d && Array.isArray(d.blocks) ? { ...d, blocks: d.blocks.map(toScreen) } : d);
 /**
- * The items of a block as the screen sends them, with the ids it had here. Past the limit, the joined ones go by the id of who stayed (the cut took
- * out the item just added).
+ * The items of a block as the screen sends them, with the ids it had here.
  */
 export function screenEquips(seenItems, had) {
-  const ids = seenItems.map((id) => { const dele = (had || []).filter((x) => currentId(x) === id); return dele.length ? dele : [id]; });
-  for (let i = ids.length - 1; i >= 0 && new Set(ids.flat()).size > MAX_EQUIPS; i--) if (ids[i].length > 1) ids[i] = [seenItems[i]];
-  return [...new Set(ids.flat())];
+  return [...new Set(seenItems.flatMap((id) => { const dele = (had || []).filter((x) => currentId(x) === id); return dele.length ? dele : [id]; }))];
 }
 export function leuInventaria() {
   const before = merged;

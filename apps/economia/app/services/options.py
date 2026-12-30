@@ -38,6 +38,14 @@ def at_most(name, cfg=None):
     return read_limit(name, cfg) or float("inf")
 
 
+DROP_PCT, DROP_SPAN = 5, (1, 90)  # quanto abaixo da média um item precisa estar para avisar, de início e entre que valores
+
+
+def drop_pct(cfg):
+    v = (cfg.get("opcoes") or {}).get("baixou_pct")
+    return v if type(v) is int and DROP_SPAN[0] <= v <= DROP_SPAN[1] else DROP_PCT
+
+
 def enabled_sensors(cfg=None):
     return (cfg if cfg is not None else config.load_config()).get("sensores") is True
 

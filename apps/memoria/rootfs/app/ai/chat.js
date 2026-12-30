@@ -7,11 +7,11 @@ import { withFiles, filesNote } from "../shared/ai-attachments.js";
 import { fold } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
 import { cleanMessages, cleanText, oneLine, whenText } from "../shared/chat-text.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const MAX_BLOCKS = 60;
 const MAX_SHEETS = 300;
 const MAX_CONTEXT = 40000; // characters of sheets in one call (more, with the archived blocks too)
-export const MAX_ACTIONS = 10;
 
 const isDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const ID_RE = /^[a-z0-9]{6,32}$/i;
@@ -52,18 +52,18 @@ export function cleanChat(raw, { categorias: categories = true } = {}) {
     for (const f of Array.isArray(b.folhas) ? b.folhas : []) {
       if (sheets <= 0 || chars <= 0) break;
       const n = Number.isInteger(f && f.n) && f.n > 0 ? f.n : pages.length + 1;
-      const body = cleanText(f && f.texto, Math.min(each, chars));
+      const whole = cleanText(f && f.texto, Infinity), body = whole.slice(0, Math.min(each, chars));
       const title = oneLine(f && f.titulo, 120) || oneLine(body.split("\n")[0], 120);
       if (!title && !body) continue;
       sheets--;
       chars -= body.length;
-      pages.push({ n, titulo: title, texto: body, escrita: isDate(f.escrita) ? f.escrita : null, horarios: oneLine(f.horarios, 60) });
+      pages.push({ n, titulo: title, texto: body, escrita: isDate(f.escrita) ? f.escrita : null, horarios: oneLine(f.horarios, NAME), ...(body.length < whole.length ? { cortada: true } : {}) });
     }
     blocks.push({
       id: b.id,
-      nome: oneLine(b.nome, 60) || "Sem nome",
+      nome: oneLine(b.nome, NAME) || "Sem nome",
       // Com Usar categorias desligado, a IA não vê a categoria (a tela também não manda)
-      categoria: categories ? oneLine(b.categoria, 40) : "",
+      categoria: categories ? oneLine(b.categoria, NAME) : "",
       dono: oneLine(b.dono, 80),
       abre: oneLine(b.abre, 120),
       aberto: b.aberto === true,
@@ -87,7 +87,7 @@ export function chatInstructions({ messages, context, arquivos: files = 0, manua
         .map((b) => {
           const head = `• Bloco "${b.nome}"${b.categoria ? ` (categoria ${b.categoria})` : ""}${b.dono ? ` (de ${b.dono})` : ""}${b.abre ? `, ${b.abre}` : ""}${b.arquivado ? " (arquivado)" : ""}${b.aberto ? " — aberto na tela" : ""}: ${b.total ? `${b.total} ${b.total === 1 ? "folha" : "folhas"}` : "nenhuma folha"}`;
           const rows = b.folhas.map((f) => {
-            const meta = [f.escrita ? `escrita em ${f.escrita}` : "", f.horarios ? `aparece às ${f.horarios}` : ""].filter(Boolean).join("; ");
+            const meta = [f.escrita ? `escrita em ${f.escrita}` : "", f.horarios ? `aparece às ${f.horarios}` : "", f.cortada ? "só o começo do texto" : ""].filter(Boolean).join("; ");
             const body = f.texto.split("\n").slice(1).join("\n").trim();
             return `  - Folha ${f.n}: ${f.titulo}${meta ? ` (${meta})` : ""}${body ? `\n${body.split("\n").map((l) => `      ${l}`).join("\n")}` : ""}`;
           });
@@ -100,7 +100,7 @@ export function chatInstructions({ messages, context, arquivos: files = 0, manua
   const talk = messages.map((m) => `${m.role === "user" ? "Pessoa" : "Você"}: ${m.role === "user" ? withFiles(m) : m.text}`).join("\n");
   return [
     "Você é a IA do MemorIA, o módulo de blocos de anotações (cadernos) da casa no Home Assistant. Converse em português do Brasil, com todos os acentos e o ç (você, às, não, alimentação), de forma curta e direta, sem palavras em inglês e sem markdown.",
-    "A pessoa pode perguntar sobre os blocos, as folhas e a tela em que está, ou sobre qualquer outro assunto: responda das duas formas. Sobre as anotações, use só os dados abaixo; não invente folhas.",
+    "A pessoa pode perguntar sobre os blocos, as folhas e a tela em que está, ou sobre qualquer outro assunto: responda das duas formas. Sobre as anotações, use só os dados abaixo; não invente folhas. Onde diz «só o começo do texto» ou «não couberam aqui», você não viu tudo: se a resposta pode estar no que falta, diga isso.",
     FAMILY,
     `Hoje é ${whenText(now)} (${toIsoDay(now)}).`,
     context.tela ? `A pessoa está na tela: ${context.tela}.` : "",
@@ -148,7 +148,6 @@ export function parseChatActions(raw, context) {
   const out = [];
   const seen = new Set();
   for (const line of lines) {
-    if (out.length >= MAX_ACTIONS) break;
     const parts = String(line || "").split("|");
     const kind = fold(parts[0]);
     if (parts.length < 3) continue;

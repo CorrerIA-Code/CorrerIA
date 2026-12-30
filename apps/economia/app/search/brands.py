@@ -28,9 +28,7 @@ import contextlib
 # Escolher uma linha põe os preços dela nas ofertas com o nome do produto (a página troca o nome do item). O amar e o odiar da linha gravam
 # no InventarIA (/api/integracao/gostos).
 BRANDS = os.path.join(settings.DATA, "marcas.json")
-STORED_BRANDS = 20  # os itens mais recentes
 BRANDS_PER_STORE = 40  # os produtos pedidos a cada loja
-BRAND_ROWS = 40  # as linhas guardadas (os amados e os odiados entram sempre)
 FRESH_BRANDS = 6 * 3600  # até quando a janela mostra a busca guardada sem buscar de novo
 BRAND_ERRORS = {}  # norm(item) -> {"msg", "em"}
 NO_BRAND_SECTIONS = ("hortifruti", "acougue", "frutas verduras")  # a granel; a Padaria, só sem linha de marca
@@ -187,7 +185,7 @@ def store_brands(name, datum):
         every_one = _stored_brands()
         every_one.pop(text.norm(name), None)
         every_one[text.norm(name)] = datum
-        data_files.write_json(BRANDS, dict(sorted(every_one.items(), key=lambda kv: str((kv[1] or {}).get("em") or ""))[-STORED_BRANDS:]))
+        data_files.write_json(BRANDS, every_one)
 
 
 def search_brands(name):
@@ -274,7 +272,7 @@ def item_brands(name, cfg=None, taste_list=None):
     rows.sort(key=lambda x: 0 if x.get("amado") else 2 if x.get("odiado") else 1)  # a ordem do preço fica dentro de cada grupo
     middle = [x for x in rows if not x.get("amado") and not x.get("odiado")]
     out.update(em=was_saved.get("em"), parecido=bool(was_saved.get("parecido")), lojas=list(was_saved.get("lojas") or []),
-               linhas=[x for x in rows if x.get("amado")] + middle[:BRAND_ROWS] + [x for x in rows if x.get("odiado")])
+               linhas=[x for x in rows if x.get("amado")] + middle + [x for x in rows if x.get("odiado")])
     return out
 
 

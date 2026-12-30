@@ -38,7 +38,7 @@ class TestRobustHttp(RouteList):
         self.assertIn("Tamanho do pedido inválido.".encode(), r)
         # o corpo grande de verdade é lido e jogado fora: quem mandou recebe o 413
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=20)
-        c.request("PUT", "/api/config", body=b"x" * (8 * self.S.MAX_BODY + 10), headers={"Content-Type": "application/json"})
+        c.request("PUT", "/api/config", body=b"x" * (self.S.MAX_BODY * 8 + 10), headers={"Content-Type": "application/json"})
         r = c.getresponse()
         self.assertEqual((r.status, json.loads(r.read())), (413, {"erro": "O pedido é grande demais."}))
         c.close()

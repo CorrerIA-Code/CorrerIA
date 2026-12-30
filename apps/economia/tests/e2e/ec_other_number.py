@@ -1,7 +1,7 @@
 # EconomIA: toda escolha de prazo termina no Outro, com o lápis, que abre embaixo o número e a unidade. São cinco: o Encontrar lojas, o Procurar os
 # benefícios e o Buscar o preço dos postos (Configurações › Opções), o Espaço para estoque (Configurações › Casa) e o Dura quanto tempo? (Agora). E
 # as chaves de uma janela no campo Opções (a Lista padrão da Nova lista) e os botões de escolha até a borda do campo. A Distância das lojas (era uma
-# caixa fechada) também: 1, 2 e 5 km e o Outro, de 1 a 30 km, com a vírgula. Casa inventada.
+# caixa fechada) também: 1, 2 e 5 km e o Outro, de 1 a 100 km, com a vírgula. Casa inventada.
 import asyncio
 import datetime
 import json
@@ -211,11 +211,11 @@ async def distance(app, pg, w):
     check(m["alt"] == [50] and not m["cortado"] and max(m["sobra"]) <= 1 and set(m["vao"]) == {8}, f"{w}: até a borda do campo, 50 px ({m})")
     await shot(pg, f"outro-distancia-{w}")
     # fora da faixa: a tela diz qual é, e o guardado fica
-    for bad in ("31", "0"):
+    for bad in ("101", "0"):
         await pg.fill("#raio-n", bad)
         await pg.keyboard.press("Enter")
         e = await pg.evaluate(CHOICE, "raio")
-        check(e["faixa"] == "De 1 a 30 km." and e["ruim"] == "true" and kept() == 3.5, f"{w}: {bad} km não vale ({e}, {kept()})")
+        check(e["faixa"] == "De 1 a 100 km." and e["ruim"] == "true" and kept() == 3.5, f"{w}: {bad} km não vale ({e}, {kept()})")
     await pg.reload()
     await pg.wait_for_timeout(900)
     await open_more(pg, "casa", computer=pc)

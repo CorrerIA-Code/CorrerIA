@@ -6,6 +6,7 @@ import { buildSchedule, currentAt, nextAfter, minutesOf, fmtMin, periodAt, perio
 import { linksToText } from "../helpers/links.js";
 import { lastWrittenDay, daysBetween } from "../services/chart-data.js";
 import { toIsoDay } from "../shared/dates.js";
+import { TEXT } from "../shared/text-sizes.js";
 
 const ENTITY = "sensor.memoria_agora";
 const NEXT_ITEM = "sensor.memoria_proximo";
@@ -57,7 +58,7 @@ export class Sensor {
         bloco_id: block ? block.id : null,
         pagina_id: page ? page.id : null,
         titulo: linksToText(text).split("\n")[0].slice(0, 120),
-        texto: text.slice(0, 4000),
+        texto: text.length > TEXT ? `${text.slice(0, TEXT - 1).trimEnd()}…` : text,
         proximo: nextBlock ? `${fmtMin(nxt.min)} ${nextBlock.name}` : null,
       },
     };

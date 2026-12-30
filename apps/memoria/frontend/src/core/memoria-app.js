@@ -51,6 +51,7 @@ import { SelectionMixin } from "../screens/selection.js";
 import { SettingsScreen } from "../screens/settings.js";
 import { SettingsAi } from "../screens/settings-ai.js";
 import { appStyles } from "../styles/index.js";
+import { usePhones } from "../../../rootfs/app/shared/phone-codes.js";
 export { foldKeyOf } from "../shared/folds.js";
 
 // A caixa de escolher um horário fora de um campo (os Períodos do dia) abre com o relógio; a de dentro de um campo já vem com o ícone dele (sem
@@ -431,6 +432,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
       const res = await this.api.bootstrap();
       this._version = res.version || "";
       this._shortcut = res.atalho || null;
+      usePhones(res.telefones);
       this._user = res.user || { name: "" };
       this._people = Array.isArray(res.people) ? res.people : [];
       this._pessoas = Array.isArray(res.pessoas) ? res.pessoas : [];

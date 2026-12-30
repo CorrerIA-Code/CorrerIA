@@ -15,7 +15,6 @@ from stores import names, routine, store_list
 # ---------- Benefícios do clube: a IA procura na web o que o clube de vantagens da loja dá (desconto, preço de
 # clube, cashback, pontos, cupons…), com a fonte; fica guardado em clubes.json (por loja) e aparece em Mais › Lojas.
 CLUBS_FILE = os.path.join(settings.DATA, "clubes.json")
-MAX_BENEFITS = 8
 
 
 def club_instructions(name, club, city, uf):
@@ -24,7 +23,7 @@ def club_instructions(name, club, city, uf):
 Diga o que o cliente ganha ao usar o clube: preço de clube nos produtos, descontos, cashback, pontos, cupons, frete grátis, ofertas no aniversário e o que mais tiver. Use a página oficial da loja ou do programa (regulamento, perguntas frequentes) e diga a fonte. Não invente: o que não achar, deixe de fora.
 Responda somente com um objeto JSON, sem texto antes ou depois:
 {{"clube": "o nome do programa", "custo": "Grátis ou o preço", "como_entrar": "como se cadastra (app, CPF no caixa…)", "beneficios": [{{"titulo": "curto", "detalhe": "uma frase"}}], "fonte": "https://..."}}
-Até {MAX_BENEFITS} benefícios, do que mais economiza para o que menos. Se a loja não tiver clube, responda {{"clube": null}}."""
+Todos os benefícios, do que mais economiza para o que menos. Se a loja não tiver clube, responda {{"clube": null}}."""
 
 
 def clean_club(r):
@@ -39,7 +38,7 @@ def clean_club(r):
     if not club and not assets:
         return {"clube": None, "beneficios": [], "em": dates.now()}
     return {"clube": club or None, "custo": text.clipped_text(r.get("custo"), 60) or None, "como_entrar": text.clipped_text(r.get("como_entrar"), 160) or None,
-            "beneficios": assets[:MAX_BENEFITS], "fonte": r.get("fonte") if text.url_ok(r.get("fonte")) else None, "em": dates.now()}
+            "beneficios": assets, "fonte": r.get("fonte") if text.url_ok(r.get("fonte")) else None, "em": dates.now()}
 
 
 def club_benefits(datum):

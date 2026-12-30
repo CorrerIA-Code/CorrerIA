@@ -84,7 +84,6 @@ def clean_rating(r, product, current=None):
         if note is None and not n:
             continue
         sources.append({"site": text.clipped_text(f.get("site"), 40) or urllib.parse.urlsplit(f["link"]).hostname or "", "nota": note, "avaliacoes": n, "link": f["link"]})
-    sources = sources[:6]
     with_ = [f for f in sources if f["nota"] is not None]
     weight = sum(f["avaliacoes"] or 1 for f in with_)
     out = {"produto": product, "em": dates.now(), "fontes": sources,

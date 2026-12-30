@@ -3,11 +3,12 @@
 // compras aparece. Só os nomes dos produtos vão; a folha fica aqui.
 import path from "node:path";
 import { readLink } from "../shared/app-link.js";
+import { NAME } from "../shared/text-sizes.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 export const NOT_ACCEPTED = "O EconomIA não está aceitando os itens do MemorIA. Lá, ligue Mais › Configurações › Opções › Lista de compras › Receitas do MemorIA.";
 const SILENCED = "O EconomIA não respondeu. Espere um pouco e tente de novo.";
-const listNamesOf = (v) => [...new Set((Array.isArray(v) ? v : []).map((x) => String(x || "").replace(/\s+/g, " ").trim().slice(0, 120)).filter((x) => x.length > 1))].slice(0, 100);
+const listNamesOf = (v) => [...new Set((Array.isArray(v) ? v : []).map((x) => String(x || "").replace(/\s+/g, " ").trim().slice(0, NAME)).filter((x) => x.length > 1))];
 const texts = (v) => (Array.isArray(v) ? v : []).filter((x) => typeof x === "string");
 
 export class Shopping {

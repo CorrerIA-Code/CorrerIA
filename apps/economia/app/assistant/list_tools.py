@@ -10,6 +10,7 @@ from integrations import inventory, purchases
 from services import allergy, at_home, generics, list_sync, offers, popular_pharmacy, price_history, restock, shopping_list, spending
 from stores import site_age
 from assistant import schema
+from shared.text_sizes import NAME
 
 LISTS_OFF = "As listas prontas estão desligadas no EconomIA (Mais › Configurações › Opções › Listas prontas)."
 
@@ -134,7 +135,7 @@ def _tool_i_bought(a, cfg, of, cons=None, notify=None):
             raise schema.ToolError("total_pago: quanto custou a compra, um número maior que zero.")
     data = spending._purchase_date(a)
     # os itens achados antes de anotar qualquer um: um nome que não está na lista não deixa a compra pela metade
-    names = list(dict.fromkeys(config.name_of_item(cfg["lista"][shopping_list._index_in_list(cfg, n)]) for n in [common._arg_text(a, "produto"), *other_items[:spending.PAID_ITEMS]]))
+    names = list(dict.fromkeys(config.name_of_item(cfg["lista"][shopping_list._index_in_list(cfg, n)]) for n in [common._arg_text(a, "produto"), *other_items]))
     texts, changes_list = [], []
     for n in names:
         t, mud = _bought_one({"produto": n, "data": data}, cfg, cons, notify)
@@ -142,7 +143,7 @@ def _tool_i_bought(a, cfg, of, cons=None, notify=None):
         if mud:
             changes_list.append(mud)
     if total:
-        store = " ".join(str(a.get("loja") or "").split())[:60]
+        store = " ".join(str(a.get("loja") or "").split())[:NAME]
         spending.expense_record(data, store, total, "compra")
         texts.append(f"Total da compra: {money.br_price(total)}" + (f" ({store})" if store else "") + ".")
     return "\n".join(texts), changes_list or None
@@ -178,7 +179,7 @@ def _bought_one(a, cfg, cons, notify):
     i = shopping_list._index_in_list(cfg, common._arg_text(a, "produto"))
     today, data = dates.today_br(), spending._purchase_date(a)
     total, price, n = spending._bought_price(a, cfg["lista"][i])
-    store = " ".join(str(a.get("loja") or "").split())[:60]
+    store = " ".join(str(a.get("loja") or "").split())[:NAME]
     each = purchases._days_in_each(a.get("dura_dias")) if a.get("dura_dias") is not None else None
     if a.get("dura_dias") is not None and not each:  # antes de anotar o preço: a compra recusada não deixa nada
         raise schema.ToolError("dura_dias vale de 1 a 3650.")
@@ -312,7 +313,7 @@ def _tool_change(a, cfg, of):
 def _tool_new_list(a, cfg, of):
     if not restock.enabled_lists(cfg):
         raise schema.ToolError(LISTS_OFF)
-    name = " ".join(str(a.get("nome") or "").split())[:30]
+    name = " ".join(str(a.get("nome") or "").split())[:NAME]
     if not name:
         raise schema.ToolError("Falta o nome da lista.")
     all_lists = cfg.setdefault("listas", [])
@@ -368,7 +369,7 @@ def _tool_edit_list(a, cfg, of):
         return f"Lista {target.get('nome')} apagada (os itens continuam na lista de compras).", common._redoes("editar_lista", dict(args, apagar=True), target.get("nome") or "lista")
     mud = []
     if a.get("novo_nome") is not None:
-        name = " ".join(str(a["novo_nome"]).split())[:30]
+        name = " ".join(str(a["novo_nome"]).split())[:NAME]
         if not name:
             raise schema.ToolError("O nome novo ficou vazio.")
         if any(x is not target and text.norm(x.get("nome")) == text.norm(name) for x in all_lists):

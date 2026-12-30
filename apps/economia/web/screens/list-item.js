@@ -1,5 +1,4 @@
 /* Lista: os detalhes de um item. */
-import { toast } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { onOpen } from "../components/title-icons.js";
 import { $, arr, brl } from "../core/boot.js";
@@ -10,7 +9,7 @@ import { openLink, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, 
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, asText, html, live } from "../shared/lit.js";
 import { opensChat, sendsChat } from "./chat.js";
-import { CMP, CMP_REG, MAX_CMP, baseOf, cmpAttr, enterCompare, cmpRow, renderCmp, q0Of, leaveCompare, timesOf } from "./compare.js";
+import { CMP, CMP_REG, baseOf, cmpAttr, enterCompare, cmpRow, renderCmp, q0Of, leaveCompare, timesOf } from "./compare.js";
 import { consOf, repFromName, restockUpcoming } from "./restock.js";
 import { aboveCls } from "./settings-extras.js";
 import { CHAT } from "./speak.js";
@@ -96,10 +95,10 @@ export function purchaseDetails(x, p, dc, mt){
   var ic = on && !mt ? html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRUCK)}</svg>`
     : html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.COMPARE_SIZES)}</svg>`;
   return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary>${ic}${labelText}</summary>${on}${
-    mt ? html`${mt.html}<div class="i-size"><p class="i-sub">${on ? 'Tamanhos (' + mt.n + '), ' : ''}do mais barato por ${mt.un} para o mais caro</p><ul class="size-list num">${mt.lista}</ul></div>` : ''}</details
+    mt ? html`${mt.html}<div class="i-size"><p class="i-sub">${on ? 'Tamanhos (' + mt.n + '), ' : ''}do mais barato por ${mt.un} para o mais caro</p><ul class="size-list num">${mt.lista}</ul>${mt.mais}</div>` : ''}</details
     >${
     mt && mt.nFora ? html`<details class="i-detail i-outside" data-det="${k + '|fora'}" ?open=${live(!!(DET_OPEN[k + '|fora']))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.BAN)}</svg>Desconsiderados (${mt.nFora})</summary><div
-      class="i-size"><p class="i-sub">${mt.foraTxt}</p><ul class="size-list num">${mt.fora}</ul></div></details>` : ''}`;
+      class="i-size"><p class="i-sub">${mt.foraTxt}</p><ul class="size-list num">${mt.fora}</ul>${mt.foraMais}</div></details>` : ''}`;
 }
 onOpen($('wish'), function(d, didOpen){ if (d.classList.contains('i-detail')) DET_OPEN[d.dataset.det] = didOpen; });
 // Comparar: o toque numa opção marca ou desmarca (e não abre o link nem escolhe)
@@ -109,7 +108,6 @@ $('wish').addEventListener('click', function(e){
   e.preventDefault(); e.stopPropagation();
   var k = el.dataset.cmp;
   if (CMP.sel[k]) delete CMP.sel[k];
-  else if (Object.keys(CMP.sel).length >= MAX_CMP){ toast('No máximo ' + MAX_CMP + ' opções'); return; }
   else if (CMP_REG[k]) CMP.sel[k] = CMP_REG[k];
   renderCmp();
 }, true);

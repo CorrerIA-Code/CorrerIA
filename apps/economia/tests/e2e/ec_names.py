@@ -1,5 +1,5 @@
 # Os nomes que não são só letras de a a z (a revisão final), com o servidor de verdade:
-# - um nome comprido com o emoji bem no corte (a letra 120) não trava mais o gravar: a página cortava o emoji ao meio, a
+# - um nome comprido com o emoji bem no corte (a letra 200) não trava mais o gravar: a página cortava o emoji ao meio, a
 #   metade não tem UTF-8 e, dali em diante, tudo dava «Sem conexão com o Home Assistant»;
 # - dois itens só com emoji, em japonês ou em russo são dois itens (o segundo era recusado como repetido);
 # - uma lista pronta com o nome só de emoji continua depois de recarregar.
@@ -10,7 +10,7 @@ from playwright.async_api import async_playwright
 
 from base_e2e import CEP, App, add, check, waits, new_entry, page, summary
 
-LONG = "Molho de tomate " + "a" * 103 + "🍅 do sítio"  # o emoji é a letra 120
+LONG = "Molho de tomate " + "a" * 183 + "🍅 do sítio"  # o emoji é a letra 200
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": "Arroz de Exemplo"}],
        "historico": [{"produto": LONG, "compras": ["2026-01-10"], "saiu": "2026-01-12"}]}
 ITEMS = "() => [...document.querySelectorAll('#wish li[data-k]')].map((li) => li.dataset.k)"
@@ -39,7 +39,7 @@ async def main():
             await add(pg, "Leite de Exemplo")
             await until(lambda: "Leite de Exemplo" in names(app), f"com o nome comprido no histórico, o app grava ({names(app)})")
             h = app.saved_config()["historico"][0]["produto"]
-            check(h == LONG[:120] and h.endswith("🍅"), f"e o emoji do corte fica inteiro ({h[-4:]})")
+            check(h == LONG[:200] and h.endswith("🍅"), f"e o emoji do corte fica inteiro ({h[-4:]})")
             check(await pg.locator("#by-save").is_hidden(), "sem «Sem conexão»")
 
             pairs = [("🍌🍌", "🍎🍎"), ("バナナ", "りんご"), ("Молоко", "Хлеб")]

@@ -2,12 +2,19 @@
 quem os importou vê os de agora."""
 import re
 
+from integrations import cmed
 from shared.live_tables import bundled, is_page
 from stores import names
 
 MARKETPLACES, MKT_SITES, SUBSCRIPTIONS = {}, {}, {}  # {id da loja: o nome}, {id da loja: o site} e {id da assinatura: o nome}
 CHAIN_KINDS = {}  # {a rede de rua: o tipo de loja, como "farmacias"}
 CHAINS = {}  # {a rede de rua, como o names.chave_loja a escreve: (o site, o nome vem com o da filial)}
+# os endereços que não são o site de uma loja: {rede social ou entrega: o nome dela na tela}, os comparadores, as plataformas de lojas (o endereço é dela, e a data também: uma
+# loja de ontem pareceria antiga) e os pedaços de endereço de guias e cadastros
+SOCIAL_NETWORKS, COMPARERS, PLATFORMS, GUIDES = {}, set(), set(), set()
+WHOLESALERS, STATION_BRANDS = set(), set()  # os atacadistas e as bandeiras de posto, em palavras
+OUTSIDE_KINDS = ("rede", "comparador", "plataforma", "guia")
+OUTSIDE_SITE, WORDS = re.compile(r"[a-z0-9][a-z0-9.-]{2,60}"), re.compile(r"[a-z0-9]{2,30}(?: [a-z0-9]{2,30}){0,4}")
 KINDS = ("farmacias", "mercados", "petshops")
 IN_CODE = {"mercadolivre", "amazon", "shopee", "aliexpress", "magalu"}  # as que o código cita: a API de cada uma, o SerpApi e o nome da Magazine Luiza
 IDENTIFIER, NICKNAME, BLANK = re.compile(r"[a-z0-9]{2,30}"), re.compile(r"[a-z0-9]+(?: [a-z0-9]+)*"), re.compile(r"\{q-?\}")
@@ -33,8 +40,23 @@ def check_table(data):
         if "busca" in store and (not isinstance(search, str) or len(BLANK.findall(search)) != 1 or not is_page(BLANK.sub("produto", search))):
             raise ValueError(f"as lojas da internet: a busca de {store['nome']}")
     _check_chains(data.get("redes", []))  # a tabela de antes não tem
+    _check_outside(data)
     if any(club.get("loja") not in ids for club in clubs):
         raise ValueError("as lojas da internet: a loja de uma assinatura")
+
+
+def _check_outside(data):
+    """O que a tabela de antes não tem: os endereços de fora, os atacadistas, as bandeiras de posto e os laboratórios."""
+    for row in data.get("de_fora", []) if isinstance(data.get("de_fora", []), list) else [None]:
+        if not isinstance(row, dict) or row.get("tipo") not in OUTSIDE_KINDS or not isinstance(row.get("site"), str) or not OUTSIDE_SITE.fullmatch(row["site"]) \
+                or (row["tipo"] == "rede") != (isinstance(row.get("nome"), str) and 3 <= len(row["nome"]) <= MAX_NAME and "<" not in row["nome"]):
+            raise ValueError(f"os endereços de fora: {str(row)[:60]}")
+    for name in ("atacados", "postos"):
+        if not isinstance(data.get(name, []), list) or not all(isinstance(w, str) and WORDS.fullmatch(w) and " " not in w for w in data.get(name, [])):
+            raise ValueError(f"as lojas: {name}")
+    labs = data.get("laboratorios", {})
+    if not isinstance(labs, dict) or not all(isinstance(v, str) and WORDS.fullmatch(k) and WORDS.fullmatch(v) for k, v in labs.items()):
+        raise ValueError("as lojas: laboratorios")
 
 
 def _check_chains(rows):
@@ -50,6 +72,14 @@ def _check_chains(rows):
         if keys & seen:
             raise ValueError(f"as redes: {name} repetida")
         seen |= keys
+
+
+def _use_outside(data):
+    of = lambda kind: [r for r in data["de_fora"] if r["tipo"] == kind]  # noqa: E731
+    for current, new in ((SOCIAL_NETWORKS, {r["site"]: r["nome"] for r in of("rede")}), (cmed.LAB_NAMES, data["laboratorios"]), (COMPARERS, {r["site"] for r in of("comparador")}),
+                         (PLATFORMS, {r["site"] for r in of("plataforma")}), (GUIDES, {r["site"] for r in of("guia")}), (WHOLESALERS, set(data["atacados"])), (STATION_BRANDS, set(data["postos"]))):
+        current.clear()
+        current.update(new)
 
 
 def _chains(rows):
@@ -68,6 +98,7 @@ def chain_kind(name):
 
 def use_table(data):
     ours = bundled("stores")["redes"]
+    _use_outside({**bundled("stores"), **data})
     for current, new in ((MARKETPLACES, {s["id"]: s["nome"] for s in data["lojas"]}), (MKT_SITES, {s["id"]: s["site"] for s in data["lojas"]}), (SUBSCRIPTIONS, {c["id"]: c["nome"] for c in data["clubes"]}),
                          (CHAINS, _chains(data.get("redes", ours))), (CHAIN_KINDS, {**_kinds(ours), **_kinds(data.get("redes", []))})):
         current.update(new)

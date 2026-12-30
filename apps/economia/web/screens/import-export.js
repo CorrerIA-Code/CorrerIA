@@ -8,6 +8,7 @@ import { cuts, norm } from "../helpers/format.js";
 import { storeVersion } from "./integrations.js";
 import { ensureDefaultList, listId, joinWithAnd, listObj } from "./lists.js";
 import { renderSettings } from "./settings-options.js";
+import { NAME } from "../shared/text-sizes.js";
 
 // exportar e importar a lista
 ['export-xlsx', 'export-json', 'export-of', 'export-bank'].forEach(function(id){
@@ -32,8 +33,6 @@ $('imp-file').addEventListener('change', function(){
 function importSpreadsheet(f){
   var msg = $('impMsg');
   if (MODE !== 'addon'){ msg.className = 'hint'; msg.textContent = 'No Home Assistant, a planilha do Exportar volta para a lista.'; return; }
-  // o servidor aceita até 8 MB em base64, uns 5 MB de planilha
-  if (f.size > 5 * 1024 * 1024){ msg.className = 'hint err'; msg.textContent = 'O arquivo passa de 5 MB, o máximo para importar.'; return; }
   var reader = new FileReader();
   reader.onload = function(){
     var b64 = String(reader.result).split(',')[1] || '';
@@ -63,7 +62,7 @@ function matters(datum){
   });
   if (noLists && state.listas.length){ state.opcoes.listas = true; ensureDefaultList(); }
   d.lista.forEach(function(i){
-    var name = cuts(i.produto.trim(), 120);
+    var name = cuts(i.produto.trim(), NAME);
     if (name.length < 3) return;
     var purchases = i.compras.filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x); });
     var ex = state.lista.filter(function(x){ return norm(x.produto) === norm(name); })[0];

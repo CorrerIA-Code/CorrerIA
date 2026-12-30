@@ -49,14 +49,14 @@ async def main():
               r.push(await aviso(() => T.putFiles([new File(['%PDF-1.4'], 'Nota.PDF', {type: ''})]), 300)); r.push(C.arqs.map((x) => x.nome + ':' + x.pdf));
               const img = await png(); r.push(await aviso(() => T.putFiles([img]), 400)); r.push(C.arqs.map((x) => x.nome + ':' + x.pdf));
               r.push(await aviso(() => T.putFiles([new File(['nao e foto'], 'ruim.jpg', {type: 'image/jpeg'})]), 400));
-              C.arqs = Array.from({length: T.CHAT_MAX_FILE}, (_, i) => ({nome: 'F' + i + '.jpg', pdf: false, b64: 'x'}));
-              r.push(await aviso(() => T.putFiles([img])));
-              T.renderFiles(); const rm = document.querySelector('#chat-files [data-chat-arq-rm="0"]'); if (rm) rm.click(); r.push(C.arqs.length, T.CHAT_MAX_FILE);
+              C.arqs = Array.from({length: 9}, (_, i) => ({nome: 'F' + i + '.jpg', pdf: false, b64: 'x'}));
+              r.push(await aviso(() => T.putFiles([img]), 400));
+              T.renderFiles(); const rm = document.querySelector('#chat-files [data-chat-arq-rm="0"]'); if (rm) rm.click(); r.push(C.arqs.length);
               C.arqs = []; T.renderFiles(); return r; }""")
             check(a[0][0] == "Escolha uma foto ou um PDF." and a[1][0] == "O arquivo passa de 15 MB. Escolha um menor.", f"o que não é foto; o PDF grande ({a[:2]})")
             check(a[3] == ["Nota.PDF:true"] and a[5] == ["Nota.PDF:true", "Foto 2.jpg:false"], f"o PDF; 1.89.0: a foto sem nome fica junto do PDF ({a[3]}, {a[5]})")
             check(a[6][0] == "Não consegui abrir essa foto. Use JPG ou PNG.", f"a foto que não abre ({a[6]})")
-            check(a[7][0] == f"Até {a[9]} arquivos por mensagem." and a[8] == a[9] - 1, f"o limite de fotos; tirar uma ({a[7:]})")
+            check(a[7][0] == "" and a[8] == 9, f"dez arquivos na mensagem; tirar um ({a[7:]})")
 
             # -- a resposta do exemplo
             ex = await pg.evaluate("""() => { const T = ECO_T, C = T.CHAT, m0 = C.msgs, e0 = C.envArqs, l0 = T.state.lista, r = [];

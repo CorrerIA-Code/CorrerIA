@@ -12,7 +12,7 @@ from integrations import keys, postal_code, quotas, web
 from services import official_tables, options
 import settings
 from shared import api_versions
-from stores import direct as stores_direct, names, price_test, turns
+from stores import direct as stores_direct, names, price_test, store_list, turns
 
 AI_SITES = os.path.join(settings.DATA, "sites_ia.json")
 SITES_A_TURN = 15  # lojas por Encontrar lojas: cada uma gasta a chave do Brave ou a IA da casa
@@ -27,13 +27,6 @@ Responda somente com um objeto JSON, sem texto antes ou depois: {{"lojas": [{{"n
 
 
 BRAVE = os.environ.get("OFERTAS_BRAVE", "https://api.search.brave.com/res/{v}/web/search")  # a versão vem da tabela (shared/api_versions.py)
-# resultados que não são o site da própria loja
-NOT_A_SITE = ("google.", "facebook.", "instagram.", "linkedin.", "youtube.", "tiktok.", "twitter.", "x.com", "wa.me", "whatsapp.",
-            "ifood.", "rappi.", "mercadolivre.", "olx.", "shopee.", "amazon.", "magazineluiza.", "americanas.", "aliexpress.",
-            "guiamais.", "apontador.", "telelistas.", "cnpj", "econodata.", "casadosdados.", "solutudo.", "cylex", "hotfrog.",
-            "tiendeo.", "kimbino.", "seusfolhetos.", "portafolhetos.", "catalogosofertas.", "reclameaqui.", "yelp.", "tripadvisor.",
-            "foursquare.", "wikipedia.", "indeed.", "glassdoor.", "infojobs.", "vagas.", "catho.", "jusbrasil.", "gov.br",
-            "linktr.ee", "keepo.bio", "listamais.", "encontra", "brasilempresas", "empresasdobrasil", "consultasocio", "waze.")
 
 
 def brave_key():
@@ -70,7 +63,7 @@ def site_via_brave(name, city, key):
     for x in brave_search(f"{name} {city}".strip(), key):
         u = x["url"]
         host = urllib.parse.urlsplit(u).netloc.lower()
-        if any(k in host for k in NOT_A_SITE) or not names.site_store(u):
+        if any(k in host for k in store_list.GUIDES) or not names.site_store(u):
             continue
         where = text.norm(u.replace(".", " ").replace("/", " ").replace("-", " ") + " " + str(x.get("title") or ""))
         if any(w in where.split() or w in text.norm(host).replace(" ", "") for w in words):

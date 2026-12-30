@@ -1,5 +1,5 @@
 // Mais › Configurações › Dados: exportar, importar, os backups, os apagados, as versões e o Começar do zero. Mixed into <memoria-app>.
-import { html } from "../../vendor/lit-all.min.js";
+import { html, nothing } from "../../vendor/lit-all.min.js";
 import { again } from "../shared/search.js";
 import { plural, clip, firstLine } from "../helpers/util.js";
 import { linksToText } from "../../../rootfs/app/helpers/links.js";
@@ -8,6 +8,7 @@ import { readTexts, textOf } from "../../../rootfs/app/services/text-files.js";
 import { didNotCome } from "../shared/search.js";
 import { DataPanelBase } from "../shared/data-panel.js";
 
+const VERSIONS_SHOWN = 10; // versões de uma folha, a cada Mostrar mais
 export const DataScreen = (Base) => class extends DataPanelBase(Base) {
   /**
    * Por que a lista de uma janela não veio. O motivo que o servidor deu (quem pode, a folha que saiu) fica; sem rede ou sem resposta, a frase da
@@ -189,13 +190,13 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
           ? html`<div class="imp-loading"><span class="spin">${icon("loader-circle")}</span><span>Carregando…</span></div>`
           : !f.list.length
             ? html`<p class="sheet-note top">Nenhuma versão desta folha. A primeira aparece quando ela mudar depois de uma hora parada.</p>`
-            : f.list.map(
+            : html`${f.list.slice(0, f.shown || VERSIONS_SHOWN).map(
                 (v) => html`<div class="version">
                   <div class="data-item"><div><b>${this._dateTime(v.em)}</b></div>
                     <button class="btn outline sm" aria-label="Voltar a ${this._dateTime(v.em)}" @click=${() => this._rollbackVersion(f.page, v)}>${icon("archive-restore")}Voltar a esta</button></div>
                   <div class="version-txt" tabindex="0" role="group" aria-label="Texto de ${this._dateTime(v.em)}">${linksToText(v.text)}</div>
                 </div>`,
-              )}
+              )}${f.list.length > (f.shown || VERSIONS_SHOWN) ? html`<button type="button" class="btn outline" @click=${() => this._setForm({ shown: (f.shown || VERSIONS_SHOWN) + VERSIONS_SHOWN })}>${icon("chevron-down")}Mostrar mais</button>` : nothing}`}
     `;
   }
 

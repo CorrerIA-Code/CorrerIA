@@ -33,16 +33,19 @@ test("blocosDaCasa: «De quem é» desligado mostra os de todos; até MAX_BLOCOS
   assert.equal(homeBlocks(many).length, 300);
 });
 
-test("blocosDaCasa: o texto comprido é cortado com reticências, e o formatado também", () => {
+test("blocosDaCasa: o texto vai inteiro; numa casa com letras demais, os últimos blocos vão cortados, com reticências", () => {
   const row = "Ana anotou mais uma linha da lista de compras.";
   const longText = Array.from({ length: 60 }, () => row).join("\n");
   const data = { blocks: [{ id: "b", name: "Compras" }], pages: [{ id: "p", block: "b", created: 1, text: `**Lista**\n${longText}` }] };
-  const [b] = homeBlocks(data);
+  assert.equal(homeBlocks(data)[0].texto, `Lista\n${longText}`, "inteiro");
+  const huge = Array.from({ length: 41 }, (_, i) => ({ id: `h${i}`, name: `A${String(i).padStart(2, "0")}` }));
+  const heavy = (last) => homeBlocks({ blocks: [...huge, { id: "b", name: "Z" }], pages: [...huge.map((x) => ({ id: `p${x.id}`, block: x.id, created: 1, text: "x".repeat(50000) })), { id: "p", block: "b", created: 1, text: last }] }).at(-1);
+  const b = heavy(`**Lista**\n${longText}`);
   assert.equal(b.texto.length, MAX_TEXT_OUT);
   assert.ok(b.texto.endsWith("…"));
   assert.ok(b.texto_formatado.startsWith("**Lista**") && b.texto_formatado.endsWith("…"));
   // uma linha só, comprida e com marca: não dá para cortar no fim de uma linha, e o formatado não vai
-  const single = homeBlocks({ blocks: [{ id: "b", name: "B" }], pages: [{ id: "p", block: "b", created: 1, text: `**${"x".repeat(MAX_TEXT_OUT + 10)}**` }] })[0];
+  const single = heavy(`**${"x".repeat(MAX_TEXT_OUT + 10)}**`);
   assert.equal("texto_formatado" in single, false);
 });
 

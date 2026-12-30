@@ -98,7 +98,7 @@ test("categories: create, rename, recolor; names unique without minding case and
   // the same name for itself is fine
   assert.equal(store.saveCategory({ id: est.id, name: "estudos" }).name, "estudos");
   assert.equal(store.data.categories.length, 2);
-  assert.equal(store.saveCategory({ name: "x".repeat(80) }).name.length, 40);
+  assert.equal(store.saveCategory({ name: "x".repeat(280) }).name.length, 200);
   store.flush();
 });
 

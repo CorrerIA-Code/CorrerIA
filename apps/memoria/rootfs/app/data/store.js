@@ -17,6 +17,8 @@ import { wifiError, cleanWifi, wifiOf } from "../services/wifi.js";
 import { cleanSpoken, spokenOf, photosOf } from "../helpers/links.js";
 import { StoreBase } from "../shared/store-base.js";
 import { fold } from "../shared/text.js";
+import { NAME } from "../shared/text-sizes.js";
+import { dueOk, hoursOk, idleOk, RECORD_HOURS } from "../services/block-days.js";
 export { stamp } from "../shared/store-base.js";
 
 // The palette of the family: the same 12 colors, in this order, in every app (the CronologIA's)
@@ -52,27 +54,27 @@ const times = (list) => {
     if (!n) fail(`horário inválido: ${t}`);
     if (!out.includes(n)) out.push(n);
   }
-  return out.sort().slice(0, 24);
+  return out.sort();
 };
 
 // Os ids dos cômodos e dos equipamentos do InventarIA de um bloco (os ids de lá, sem repetir)
 const INV_ID = /^[A-Za-z0-9_-]{1,64}$/;
-export const MAX_ROOMS = 40;
-export const MAX_EQUIPS = 10;
-export const invIds = (list, max) => (Array.isArray(list) ? [...new Set(list.filter((x) => typeof x === "string" && INV_ID.test(x)))].slice(0, max) : []);
-const idsIn = (k, v, max) => {
-  const ids = invIds(v, max);
+export const invIds = (list) => (Array.isArray(list) ? [...new Set(list.filter((x) => typeof x === "string" && INV_ID.test(x)))] : []);
+const idsIn = (k, v) => {
+  const ids = invIds(v);
   return ids.length ? { [k]: ids } : {};
 };
 
-const looseTimes = (list) => (Array.isArray(list) ? [...new Set(list.map(normTime).filter(Boolean))].sort().slice(0, 24) : []);
+const looseTimes = (list) => (Array.isArray(list) ? [...new Set(list.map(normTime).filter(Boolean))].sort() : []);
 const when = (v, fallback) => (Number.isFinite(v) && v > 0 ? v : fallback);
+/** Os prazos do bloco (Ajustes do bloco): parado, com quantos dias sem escrever ele conta como parado; vence, até quantos dias daqui a validade conta no cardápio. */
+const DAYS = { parado: idleOk, vence: dueOk };
+const daysIn = (b) => Object.fromEntries(Object.entries(DAYS).filter(([k, ok]) => ok(b[k])).map(([k]) => [k, b[k]]));
 // Fica no Agora: how long a block or a sheet with a time holds, in minutes; 0 (until the next start) isn't kept
 const durIn = (v) => (durOk(v) ? { dur: v } : {});
 // The marks of the Agora: ticked only for that time of the sheet ({at: "AAAA-MM-DDTHH:MM", lines}), apart from the text; another time of the sheet
 // starts clean. Old ones (over 3 days) and those of sheets gone are dropped.
 const OCC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
-const MAX_MARKS = 200;
 const occTime = (at) => new Date(`${at}:00`).getTime();
 function cleanMarks(raw, pageIds, now = Date.now()) {
   const out = {};
@@ -80,7 +82,7 @@ function cleanMarks(raw, pageIds, now = Date.now()) {
   for (const [id, m] of Object.entries(raw)) {
     if (!pageIds.has(id) || !m || !OCC_RE.test(m.at) || !Array.isArray(m.lines)) continue;
     if (!(now - occTime(m.at) < 3 * 864e5)) continue;
-    const lines = [...new Set(m.lines.filter((l) => typeof l === "string").map((l) => l.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean))].slice(0, MAX_MARKS);
+    const lines = [...new Set(m.lines.filter((l) => typeof l === "string").map((l) => l.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean))];
     if (lines.length) out[id] = { at: m.at, lines };
   }
   return out;
@@ -93,7 +95,7 @@ function normCategories(list, now) {
   const names = new Set();
   for (const c of Array.isArray(list) ? list : []) {
     if (!c || typeof c !== "object") continue;
-    const name = typeof c.name === "string" ? c.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+    const name = typeof c.name === "string" ? c.name.replace(/\s+/g, " ").trim().slice(0, NAME) : "";
     if (!name || names.has(fold(name))) continue;
     const id = typeof c.id === "string" && ID_RE.test(c.id) && !ids.has(c.id) ? c.id : newId();
     ids.add(id);
@@ -137,7 +139,7 @@ export function normalize(raw, current = {}) {
     blockIds.add(id);
     blocks.push({
       id,
-      name: (typeof b.name === "string" ? b.name.slice(0, 60).trim() : "") || "Sem nome",
+      name: (typeof b.name === "string" ? b.name.slice(0, NAME).trim() : "") || "Sem nome",
       color: paletteColor(b.color, "lilas"),
       paper: PAPERS.includes(b.paper) ? b.paper : "pautado",
       periods: [...new Set((Array.isArray(b.periods) ? b.periods : []).filter((p) => PERIOD_IDS.includes(p)))],
@@ -145,8 +147,9 @@ export function normalize(raw, current = {}) {
       ...durIn(b.dur),
       ...(catIds.has(b.category) ? { category: b.category } : {}),
       ...(ownerName(b.owner) ? { owner: ownerName(b.owner) } : {}),
-      ...idsIn("rooms", b.rooms, MAX_ROOMS),
-      ...idsIn("equips", b.equips, MAX_EQUIPS),
+      ...idsIn("rooms", b.rooms),
+      ...idsIn("equips", b.equips),
+      ...daysIn(b),
       // Arquivar bloco: when (old files: not archived)
       ...(Number.isFinite(b.archived) && b.archived > 0 ? { archived: b.archived } : b.archived === true ? { archived: now } : {}),
       ...(typeof b.so === "string" && SO_RE.test(b.so) ? { so: b.so } : {}), // Só eu vejo (services/private.js)
@@ -199,6 +202,7 @@ export function normalize(raw, current = {}) {
   if (a.equips_on === true) app.equips_on = true;
   if (a.bens_on === true) app.bens_on = true;
   if (a.gravar_on === true) app.gravar_on = true;
+  if (hoursOk(a.gravar_horas)) app.gravar_horas = a.gravar_horas;
   if (a.receita_on === true) app.receita_on = true;
   for (const k of ["fotos_ia", "fotos_ate"]) if (Number.isFinite(a[k]) && a[k] > 0) app[k] = a[k];
   if (listIdList(a.charts_order)) app.charts_order = listIdList(a.charts_order);
@@ -340,7 +344,7 @@ export class Store extends StoreBase {
     // Apagado em outro aparelho com os ajustes dele abertos aqui (antes, nascia um «Novo bloco» no lugar)
     if (input.id && !existing) fail("Este bloco foi apagado em outro aparelho", "gone");
     const b = existing ? { ...existing } : { id: newId(), created: now, order: this.data.blocks.length };
-    if ("name" in input || !existing) b.name = str(input.name || "Novo bloco", 60, "nome").trim() || "Sem nome";
+    if ("name" in input || !existing) b.name = str(input.name || "Novo bloco", NAME, "nome").trim() || "Sem nome";
     if ("color" in input || !existing) b.color = paletteColor(input.color, "lilas");
     if ("paper" in input || !existing) b.paper = PAPERS.includes(input.paper) ? input.paper : "pautado";
     if ("periods" in input || !existing) {
@@ -372,10 +376,10 @@ export class Store extends StoreBase {
       else delete b.so;
     }
     // Os cômodos e os equipamentos do InventarIA ([] tira)
-    for (const [k, max] of [["rooms", MAX_ROOMS], ["equips", MAX_EQUIPS]]) {
+    for (const k of ["rooms", "equips"]) {
       if (!(k in input)) continue;
       if (input[k] != null && !Array.isArray(input[k])) fail(k === "rooms" ? "cômodos inválidos" : "equipamentos inválidos");
-      const ids = invIds(input[k], max);
+      const ids = invIds(input[k]);
       if (ids.length) b[k] = ids;
       else delete b[k];
     }
@@ -402,11 +406,18 @@ export class Store extends StoreBase {
       if (input.cardapio === true) b.cardapio = true;
       else delete b.cardapio;
     }
+    // Os prazos do bloco; vazio volta ao de início
+    for (const [k, ok] of Object.entries(DAYS)) {
+      if (!(k in input)) continue;
+      if (input[k] && !ok(input[k])) fail("prazo inválido");
+      if (input[k]) b[k] = input[k];
+      else delete b[k];
+    }
     if (b.so) (delete b.nb, delete b.nb_auto); // o Gemini Notebook é da casa: um bloco Só eu vejo não vai para ele
     if ("order" in input && Number.isInteger(input.order)) b.order = input.order;
     b.updated = now;
     if (existing) {
-      for (const k of ["category", "owner", "archived", "dur", "rooms", "equips", "nb_auto", "nb", "cardapio", "so"]) if (!(k in b)) delete existing[k];
+      for (const k of ["category", "owner", "archived", "dur", "rooms", "equips", "nb_auto", "nb", "cardapio", "so", "parado", "vence"]) if (!(k in b)) delete existing[k];
       Object.assign(existing, b);
     } else this.data.blocks.push(b);
     this.save();
@@ -426,7 +437,7 @@ export class Store extends StoreBase {
     // (a que um bloco usa só fica inativa ao apagar, e continua contando)
     const c = existing ? { ...existing } : { id: newId(), created: now, order: this.data.categories.length, color: "grafite" };
     if ("name" in input || !existing) {
-      const name = str(input.name == null ? "" : input.name, 200, "nome").replace(/\s+/g, " ").trim().slice(0, 40);
+      const name = str(input.name == null ? "" : input.name, NAME, "nome").replace(/\s+/g, " ").trim();
       if (!name) fail("Dê um nome à categoria.");
       if (this.data.categories.some((x) => x.id !== c.id && fold(x.name) === fold(name))) fail(`Já existe a categoria ${name}.`);
       c.name = name;
@@ -648,7 +659,7 @@ export class Store extends StoreBase {
     if (!this.page(pageId)) fail("a folha não existe mais");
     if (!OCC_RE.test(String(at || ""))) fail("horário inválido");
     if (!Array.isArray(lines)) fail("linhas inválidas");
-    const clean = [...new Set(lines.filter((l) => typeof l === "string").map((l) => l.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean))].slice(0, MAX_MARKS);
+    const clean = [...new Set(lines.filter((l) => typeof l === "string").map((l) => l.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean))];
     const all = cleanMarks(this.data.marks, new Set(this.data.pages.map((p) => p.id)));
     delete all[pageId];
     if (clean.length) all[pageId] = { at, lines: clean };
@@ -790,6 +801,7 @@ export class Store extends StoreBase {
       if ("voice_engine" in app) next.voice_engine = /^(stt\.[a-z0-9_]+|correria\.(gemini|chatgpt))$/.test(app.voice_engine || "") ? app.voice_engine : undefined;
       // Integrações › Falar › Gravar conversa (desligado de início)
       if ("gravar_on" in app) next.gravar_on = app.gravar_on === true ? true : undefined;
+      if ("gravar_horas" in app) next.gravar_horas = hoursOk(app.gravar_horas) && app.gravar_horas !== RECORD_HOURS ? app.gravar_horas : undefined;
       // Opções › Nova folha › Receita da internet (desligado de início)
       if ("receita_on" in app) next.receita_on = app.receita_on === true ? true : undefined;
       // Opções › Procurar › Procurar nas fotos (desligado de início): desde quando; "antes": e as que já estavam nas folhas

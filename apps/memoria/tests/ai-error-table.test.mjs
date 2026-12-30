@@ -24,16 +24,18 @@ describe("a tabela dos erros da IA", () => {
   });
   const start = (data) => enable(data, { env: { TABELAS_URL: address, MEMORIA_TABELAS_MS: "100" } });
 
-  it("com Usar IA desligado, nada é pedido", async () => {
+  const ALL = ["/tables/ai-errors.json", "/tables/service-limits.json", "/tables/phone-codes.json", "/tables/video-sites.json"];
+  it("com Usar IA desligado, também descem: os telefones das folhas usam a dos DDDs", async () => {
     await start({ blocks: [], pages: [], app: { ai_off: true } });
-    await new Promise((ok) => setTimeout(ok, 900));
-    assert.deepEqual(requests, []);
+    for (let i = 0; i < 60 && requests.length < ALL.length; i++) await new Promise((ok) => setTimeout(ok, 100));
+    assert.deepEqual(requests, ALL);
   });
   it("com Usar IA ligado, a mais nova desce e fica guardada", async () => {
     const { dir } = await start({ blocks: [], pages: [] });
     const saved = path.join(dir, "tabelas", "ai-errors.json");
     for (let i = 0; i < 60 && !fs.existsSync(saved); i++) await new Promise((ok) => setTimeout(ok, 100));
     assert.equal(JSON.parse(fs.readFileSync(saved, "utf8")).updated, "2026-12-31");
-    assert.deepEqual(requests, ["/tables/ai-errors.json", "/tables/service-limits.json"]);
+    for (let i = 0; i < 60 && requests.length < 2 * ALL.length; i++) await new Promise((ok) => setTimeout(ok, 100));
+    assert.deepEqual(requests, [...ALL, ...ALL], "uma vez em cada casa");
   });
 });

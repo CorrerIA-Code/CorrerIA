@@ -9,7 +9,7 @@ import { icon } from "../helpers/icon.js";
 
 /** O lado maior de uma foto guardada: a letra de uma receita à mão se lê, e cada uma fica com uns 500 KB. */
 export const PHOTO_SIDE = 1600;
-const MAX_AT_ONCE = 6; // o mesmo da câmera
+const PREPARED = 6;
 
 export const PhotosMixin = (Base) =>
   class extends Base {
@@ -38,13 +38,16 @@ export const PhotosMixin = (Base) =>
       input.style.display = "none";
       input.addEventListener("cancel", () => input.remove());
       input.addEventListener("change", async () => {
-        const files = [...(input.files || [])].slice(0, MAX_AT_ONCE);
+        const files = [...(input.files || [])];
         input.remove();
         if (!files.length) return;
         this._showToast("Preparando a foto…");
-        const photos = [];
-        for (const f of files) photos.push(await prepareImage(f, PHOTO_SIDE));
-        await this._putPhotosOnSheet(photos, sheet);
+        // de poucas em poucas: muitas fotos grandes abertas ao mesmo tempo não cabem na memória do celular
+        for (let i = 0; i < files.length; i += PREPARED) {
+          const photos = [];
+          for (const f of files.slice(i, i + PREPARED)) photos.push(await prepareImage(f, PHOTO_SIDE));
+          sheet = (await this._putPhotosOnSheet(photos, sheet)) || sheet;
+        }
       });
       document.body.appendChild(input);
       input.click();

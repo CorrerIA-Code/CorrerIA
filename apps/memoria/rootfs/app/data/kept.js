@@ -1,7 +1,7 @@
 // O que volta sozinho, sem trocar a casa inteira por uma versão de antes.
 // - apagados: as folhas e os blocos apagados (Mais › Configurações › Dados › Apagados), com os horários e o que estava
 //   marcado no Agora. Ficam 30 dias.
-// - folhas_antes: os últimos 5 textos de cada folha (o ⋯ dela › Opções › Versões desta folha).
+// - folhas_antes: os textos de antes de cada folha (o ⋯ dela › Opções › Versões desta folha).
 // Os dois no banco (data/tables.js), gravados junto com os dados (store.js flush). Não vão no Exportar nem no Backup na pasta
 // share. Um erro ao ler ou gravar só vai para o log: nunca segura nem derruba um pedido. O que não deu para ler nunca é gravado por cima.
 import { linksToText } from "../helpers/links.js";
@@ -11,16 +11,12 @@ export const DELETED_ONES = "apagados";
 export const SHEETS = "folhas_antes";
 export const STORES = 30 * 86400000; // os apagados
 export const STOP_POINT = 3600000; // uma folha parada há uma hora: o texto dela vira uma versão quando ela muda
-export const MAX_ITEMS = 300;
-export const MAX_VERSIONS = 5;
-export const MAX_LETTERS = 5e6; // em cada arquivo: o que passa disso sai, do mais velho para o mais novo
 
 const number = (n) => Number.isFinite(n) && n > 0;
 const sheetOk = (p) => !!p && typeof p.id === "string" && typeof p.text === "string";
 const itemOk = (x) =>
   !!x && number(x.em) && !!x.bloco && typeof x.bloco.id === "string" && Array.isArray(x.folhas) && x.folhas.every(sheetOk) && (x.tipo === "bloco" || (x.tipo === "folha" && x.folhas.length === 1));
 const idOf = (x) => (x.tipo === "bloco" ? x.bloco.id : x.folhas[0].id);
-const letters = (sheets) => sheets.reduce((n, p) => n + p.text.length, 0);
 
 export class Stored {
   /** banco: o shared/database.js; agora: o relógio (os testes trocam). */
@@ -53,7 +49,7 @@ export class Stored {
     else
       for (const [id, l] of Object.entries(sheets && typeof sheets === "object" ? sheets : {})) {
         const good = (Array.isArray(l) ? l : []).filter((v) => v && number(v.em) && typeof v.text === "string");
-        if (good.length && !this.folhas.has(id)) this.folhas.set(id, good.slice(0, MAX_VERSIONS));
+        if (good.length && !this.folhas.has(id)) this.folhas.set(id, good);
       }
     this.faltaLer.delete(doc);
   }
@@ -64,10 +60,7 @@ export class Stored {
   didDelete(kind, block, sheets, brands = {}) {
     if (!block || (kind === "folha" && !sheets[0].text.trim() && !(sheets[0].times || []).length)) return;
     const item = { tipo: kind, em: this.agora(), bloco: { ...block }, folhas: sheets, marcas: brands };
-    let total = 0;
-    this.itens = [item, ...this.itens.filter((x) => idOf(x) !== idOf(item))]
-      .slice(0, MAX_ITEMS)
-      .filter((x) => x === item || (total += letters(x.folhas)) + letters(sheets) <= MAX_LETTERS);
+    this.itens = [item, ...this.itens.filter((x) => idOf(x) !== idOf(item))];
     this.sujos.add(DELETED_ONES);
   }
 
@@ -102,27 +95,13 @@ export class Stored {
   willChange(page, always = false) {
     if (!page.text.trim() || (!always && this.agora() - page.updated < STOP_POINT)) return;
     const before = this.folhas.get(page.id) || [];
-    this.folhas.set(page.id, [{ em: page.updated, text: page.text }, ...before.filter((v) => v.em !== page.updated && v.text !== page.text)].slice(0, MAX_VERSIONS));
-    this._fits();
+    this.folhas.set(page.id, [{ em: page.updated, text: page.text }, ...before.filter((v) => v.em !== page.updated && v.text !== page.text)]);
     this.sujos.add(SHEETS);
   }
 
   /** As versões da folha, da mais nova para a mais velha, sem a igual ao texto de agora: [{em, text}]. */
   versoes(page) {
     return (this.folhas.get(page.id) || []).filter((v) => v.text !== page.text);
-  }
-
-  _fits() {
-    const everyOne = [...this.folhas].flatMap(([id, l]) => l.map((v) => ({ id, v })));
-    let total = letters(everyOne.map((x) => x.v));
-    if (total <= MAX_LETTERS) return;
-    for (const { id, v } of everyOne.sort((a, b) => a.v.em - b.v.em)) {
-      if (total <= MAX_LETTERS) return;
-      total -= v.text.length;
-      const theyStay = this.folhas.get(id).filter((x) => x !== v);
-      if (theyStay.length) this.folhas.set(id, theyStay);
-      else this.folhas.delete(id);
-    }
   }
 
   // ------------------------------------------------------------ o banco

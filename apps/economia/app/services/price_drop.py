@@ -5,16 +5,16 @@ from datetime import datetime, timedelta
 from services import phone_notices
 from data import config, documents, export, files as data_files
 from helpers import dates, money, text_economia as text
-from services import notices, price_history, restock, shopping_list
+from services import notices, options, price_history, restock, shopping_list
 import settings
 
-# O item da lista que baixou de preço. No fim de uma busca que deu certo, uma mensagem só com os itens para comprar que estão DROPPED_PCT% ou
+# O item da lista que baixou de preço. No fim de uma busca que deu certo, uma mensagem só com os itens para comprar que estão a % das Opções ou
 # mais abaixo da média do histórico (com DROPPED_DAYS dias ou mais de preço), a maior diferença primeiro. O que já foi dito fica no
 # baixou.json, {produto sem acento: {preco, visto, voltou?}}: o mesmo preço (ou um maior) não avisa de novo, também depois de reiniciar. O
 # que subiu e baixou outra vez avisa quando faz DROPPED_AGAIN dias que não se via o preço baixo: a loja que não respondeu numa busca não
 # faz o aviso repetir.
 DROPPED = os.path.join(settings.DATA, "baixou.json")
-DROPPED_PCT, DROPPED_DAYS, DROPPED_AGAIN = 5, 3, 7
+DROPPED_DAYS, DROPPED_AGAIN = 3, 7
 DROPPED_NOTICE = ("economia-precos", "Preços que baixaram", "/agora")  # o grupo, o canal e a tela que o toque abre
 
 
@@ -27,14 +27,14 @@ def below_average(cfg, of=None):
     """([{produto, loja, preco, pct}] dos itens para comprar abaixo da média, a maior diferença primeiro; {os nomes, sem acento, dos que têm
     preço e não estão}). Sem o que já foi comprado. Só com os preços da última busca: o da loja que não respondeu é antigo, e não baixou."""
     hist, missing, today = data_files.read_json(price_history.DAY_PRICES, {}) or {}, restock.names_to_buy(cfg), dates.today_br()
-    lows, normal = [], set()
+    lows, normal, least = [], set(), options.drop_pct(cfg)
     for i in export.list_data(cfg, of)[0]:
         k, mb = text.norm(i["produto"]), _cheapest_now(i)
         r = price_history._prices_summary(hist[k]) if mb and isinstance(hist, dict) and isinstance(hist.get(k), dict) else None
         if not r or k not in missing or today in i["compras"]:
             continue
         pct = round((r[3] - mb["preco"]) / r[3] * 100)
-        if len(r[0]) >= DROPPED_DAYS and pct >= DROPPED_PCT:
+        if len(r[0]) >= DROPPED_DAYS and pct >= least:
             lows.append({"produto": i["produto"], "loja": mb["loja"], "preco": mb["preco"], "pct": pct})
         else:
             normal.add(k)

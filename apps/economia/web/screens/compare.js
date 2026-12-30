@@ -16,6 +16,7 @@ import { attrs, draw, desenhoSvg, html, live, nothing, chunks } from "../shared/
 import { YES_NAME } from "./benefits.js";
 import { itemFromList } from "./chat.js";
 import { DET_OPEN } from "./list-item.js";
+import { renderList } from "./list.js";
 import { ICO_STAR, rateButton } from "./review.js";
 import { iaOn } from "./settings-options.js";
 
@@ -36,10 +37,10 @@ export function similarBlock(x, p){
   var pu = function(s){ return Number(s.preco) / Number(s.quantidade); };
   var identical = function(s){ return !b || s.unidade === b.unidade; };
   var account = function(s){ return !!ref && identical(s) && !s.site_novo && pu(s) < ref * 0.98; };
-  var ss = allItems.toSorted(function(a, c){ return !!a.site_novo - !!c.site_novo || (Number(identical(c)) - Number(identical(a))) || pu(a) - pu(c); }).slice(0, 6);
+  var ss = allItems.toSorted(function(a, c){ return !!a.site_novo - !!c.site_novo || (Number(identical(c)) - Number(identical(a))) || pu(a) - pu(c); });
   var nAccount = ss.filter(account).length;
   var unit = ss[0].unidade === 'L' ? 'litro' : ss[0].unidade === 'kg' ? 'quilo' : ss[0].unidade === 'm' ? 'metro' : 'unidade';
-  var lis = chunks(ss.map(function(s){
+  var lis = chunks(firstOf(k, ss, 6).map(function(s){
     var q = Number(s.quantidade), pr = Number(s.preco), bu = {unidade:s.unidade}, cls = [isYes(x.it, s) ? 'chosen' : '', account(s) ? 'account' : ''].join(' ').trim();
     // Embaixo de cada um, pôr na lista como item novo ou trocar o item por ele. O similar que já entrou na lista (como outro item, não
     // este) diz Tirar da lista
@@ -55,8 +56,16 @@ export function similarBlock(x, p){
   var howMany = !ref ? '' : nAccount ? (nAccount === 1 ? '1 sai' : nAccount + ' saem') + ' mais em conta que o item. ' : 'Nenhum sai mais em conta que o item agora. ';
   var wasSaved = yesSavedAt(x.it);
   return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON_SIMILAR}</svg>Similares (${ss.length})</summary><div
-    class="i-size"><p class="i-sub">${wasSaved ? 'Da busca de ' + brDate(wasSaved) + '. ' : ''}${howMany}Mesma seção da loja, do mais barato por ${unit} para o mais caro. ${note}</p><ul class="size-list yes-list num">${lis}</ul></div></details>`;
+    class="i-size"><p class="i-sub">${wasSaved ? 'Da busca de ' + brDate(wasSaved) + '. ' : ''}${howMany}Mesma seção da loja, do mais barato por ${unit} para o mais caro. ${note}</p><ul class="size-list yes-list num">${lis}</ul>${moreOf(k, ss, 6)}</div></details>`;
 }
+// as listas compridas (os similares e os tamanhos de um item) abrem com as primeiras; o Mostrar mais traz todas
+var MORE_OPEN = {};
+function firstOf(k, l, n){ return MORE_OPEN[k] ? l : l.slice(0, n); }
+function moreOf(k, l, n){ return !MORE_OPEN[k] && l.length > n ? html`<button type="button" class="ghost big" data-mais-de="${k}">Mostrar mais</button>` : ''; }
+$('wish').addEventListener('click', function(e){
+  var b = e.target.closest('[data-mais-de]'); if (!b) return;
+  MORE_OPEN[b.dataset.maisDe] = true; renderList();
+});
 export function sizeOptions(info, p, withNew){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
   var q0 = Number(info.base.quantidade), ops = [];
   p.forEach(function(y){ ops.push({id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || ''}); });
@@ -119,7 +128,7 @@ export function departmentSelector(x){
 // ===== Comparar com IA. Em Comparar, as opções dos cartões (a melhor compra, as lojas, os tamanhos, os similares, de um item ou de vários) ficam
 // marcáveis; Comparar leva as escolhidas à Conversa, e a IA diz se a marca mais barata é boa e confiável, se o preço menor compensa e quanto custa o
 // que se aproveita (osso, pele, água) =====
-export var CMP = null, CMP_REG = {}, CMP_RETURN = null, MAX_CMP = 6;
+export var CMP = null, CMP_REG = {}, CMP_RETURN = null;
 export function setCMPBACK(v) { return (CMP_RETURN = v); }
 export function setCMP_REG(v) { return (CMP_REG = v); }
 export function setCMP(v) { return (CMP = v); }
@@ -142,7 +151,7 @@ export function renderCmp(){
   document.documentElement.classList.toggle('comparing', !!CMP);
   $('cmpBar').hidden = !CMP;
   $('cmpBtn').setAttribute('aria-pressed', String(!!CMP));
-  if (CMP){ $('cmpN').textContent = n < 2 ? 'Toque nas opções: de 2 a ' + MAX_CMP + '.' : n + ' escolhidas'; $('cmpGo').disabled = n < 2; }
+  if (CMP){ $('cmpN').textContent = n < 2 ? 'Toque nas opções: duas ou mais.' : n + ' escolhidas'; $('cmpGo').disabled = n < 2; }
   [].forEach.call($('wish').querySelectorAll('[data-cmp]'), function(el){ if (CMP && CMP.sel[el.dataset.cmp]) el.setAttribute('data-cmp-sel', ''); else el.removeAttribute('data-cmp-sel'); });
   // As Outras opções (recolhidas) abrem ao entrar no Comparar, e não só quando a lista se pinta de novo
   if (CMP) [].forEach.call($('wish').querySelectorAll('details.i-more:not([open])'), function(d){ d.open = true; });
@@ -221,8 +230,9 @@ export function bestSize(it, r, p){
       // O produto desse tamanho
       chooseButton(it, o.id, o.q, o.obs || o.emb, (o.emb || measurementTxt(o.q, b)) + ' no ' + G[o.id].nome + ' por ' + brl.format(o.total))}</li>`;
   };
-  var det = chunks(theyFit.slice(0, 8).map(sizeRow));
-  var detOutside = chunks(outside.slice(0, 8).map(function(o){ return sizeRow(o, -1); }));
+  var key = 'tam|' + norm(it.produto);
+  var det = chunks(firstOf(key, theyFit, 8).map(sizeRow));
+  var detOutside = chunks(firstOf(key + '|fora', outside, 8).map(function(o){ return sizeRow(o, -1); }));
   var chip, row, note = [], echo = 0, hint = null, main = false;
   // O que a dica leva: o tamanho escolhido, onde, quanto sai e por quanto de cada medida
   var hintOf = function(x, more){
@@ -264,7 +274,7 @@ export function bestSize(it, r, p){
       else note.push(label + ' sai ' + perUnit(unique.total, unique.q, b) + ', mais caro que o de ' + measurementTxt(ref.Q, b) + '.');
     }
   }
-  return {economia:echo, dica:hint, principal:main, n:theyFit.length, lista:det, un:unitName(b), fora:detOutside, nFora:outside.length,
+  return {economia:echo, dica:hint, principal:main, n:theyFit.length, lista:det, mais:moreOf(key, theyFit, 8), foraMais:moreOf(key + '|fora', outside, 8), un:unitName(b), fora:detOutside, nFora:outside.length,
     foraTxt:'Duram mais que o seu estoque (até ' + dueDateTxt(stockOf(state.cotidiano.estoque).n, stockOf(state.cotidiano.estoque).un) + (estimated ? ', para ' + who.txt : ', no seu ritmo') + ').',
     html:html`<div class="i-size">${chip}${main ? '' : html`<p>${row}</p>`}${note.length ? html`<p class="i-note">${note.join(' ')}</p>` : ''}</div>`};
 }

@@ -68,7 +68,7 @@ test("a folha pelo bloco e o número: sem número, um bloco sem folhas, um núme
   assert.equal(read(store, "ler_folha", { bloco: "Mercado", numero: " -1 " }).titulo, "Churrasco do Beto");
 });
 
-test("escrever folhas: o texto que não é texto, os horários em texto, demais ou que não são lista", () => {
+test("escrever folhas: o texto que não é texto, os horários em texto, muitos ou que não são lista", () => {
   const store = house();
   bad(store, "nova_folha", { bloco: "Mercado", texto: true }, /^Falta o texto\.$/);
   assert.match(run(store, "nova_folha", { bloco: "Mercado", texto: 42 }).texto, /^Folha criada: folha 3 de Mercado \(“42”\)\. id: /);
@@ -76,7 +76,7 @@ test("escrever folhas: o texto que não é texto, os horários em texto, demais 
   assert.match(f.texto, /Abre sozinha às 07:00, 19:30\./);
   bad(store, "nova_folha", { bloco: "Mercado", texto: "x", horarios: 7 }, /^horarios: uma lista de horários HH:MM\.$/);
   const many = Array.from({ length: 25 }, (_, i) => `${String(i % 24).padStart(2, "0")}:${i < 24 ? "00" : "30"}`);
-  bad(store, "nova_folha", { bloco: "Mercado", texto: "x", horarios: many }, /^Horários demais \(até 24\)\.$/);
+  assert.equal(store.page(/id: (\w+)/.exec(run(store, "nova_folha", { bloco: "Mercado", texto: "x", horarios: many }).texto)[1]).times.length, 25, "todos");
 });
 
 test("blocos novos: os períodos em texto, um papel que não existe, períodos que não são lista", () => {
@@ -249,6 +249,7 @@ test("opções: uma casa sem as opções gravadas lê as de início; a Tela chei
     usar_bens: false,
     backup_sozinho: true, // Ligado de início
     gravar_conversa: false,
+    gravar_ate_horas: 2,
     receita_da_internet: false,
     procurar_nas_fotos: false,
   });
@@ -260,6 +261,9 @@ test("opções: uma casa sem as opções gravadas lê as de início; a Tela chei
   assert.equal(run(s2, "mudar_opcoes", { backup_sozinho: true }).texto, "Opções mudadas: backup sozinho ligado.");
   assert.equal(read(s2, "opcoes").backup_sozinho, true);
   assert.equal(run(s2, "mudar_opcoes", { gravar_conversa: true }).texto, "Opções mudadas: Gravar conversa ligado.");
+  assert.equal(run(s2, "mudar_opcoes", { gravar_ate_horas: 4 }).texto, "Opções mudadas: a gravação para sozinha depois de 4 h.");
+  assert.equal(JSON.parse(run(s2, "opcoes").texto).gravar_ate_horas, 4);
+  bad(s2, "mudar_opcoes", { gravar_ate_horas: 40 }, /^gravar_ate_horas: de 1 a 24\.$/);
   assert.equal(read(s2, "opcoes").gravar_conversa, true);
   assert.equal(run(s2, "mudar_opcoes", { receita_da_internet: true }).texto, "Opções mudadas: Receita da internet ligada.");
   assert.equal(read(s2, "opcoes").receita_da_internet, true);

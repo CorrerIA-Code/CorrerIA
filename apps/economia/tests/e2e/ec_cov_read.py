@@ -1,7 +1,7 @@
 # A cobertura da tela: os caminhos do Ler com IA (as fotos e a mensagem da lista, o encarte e os prints de cupons) que o ec_read_ai, o ec_encarte e o
-# ec_cupons não passam: mais fotos que o limite, a imagem que não abre, tirar uma, a mensagem vazia, o envio recusado, a leitura que falha, sem
+# ec_cupons não passam: muitas fotos, a imagem que não abre, tirar uma, a mensagem vazia, o envio recusado, a leitura que falha, sem
 # itens, que cai e volta, o exemplo que separa a mensagem; o encarte sem fotos, sem a loja, com e sem ofertas e preços; os cupons (a loja pelo nome,
-# o que guardar, o repetido); o Comparar (o limite, menos de duas) e o setor de um item; o Limpar a lista e o Desfazer. Pelo window.ECO_T
+# o que guardar, o repetido); o Comparar (nove, menos de duas) e o setor de um item; o Limpar a lista e o Desfazer. Pelo window.ECO_T
 # (inside.py), com o fetch das leituras trocado pelo que cada caso pede; tudo inventado.
 import asyncio
 
@@ -47,8 +47,8 @@ async def main():
               document.querySelector('#photo-prev .photo-rm').click(); r.push(T.photosSel.length, tx('photo-msg'));
               T.photosSel = []; T.opensPhoto('fotos'); await poe('photo-file', 1, true); r.push(tx('photo-msg'));
               T.opensPhoto('texto'); document.getElementById('fotoTxt').value = ''; T.readNow(); r.push(tx('photo-msg')); return r; }""")
-            check(r[0] == "Até 8 fotos por leitura" and r[1] == "Limite de 8 fotos atingido.", f"mais fotos que o limite ({r[:2]})")
-            check(r[3] == 8 and r[4] == 7 and r[5] == "", f"cheia; tirar uma ({r[2:6]})")
+            check(r[0] == "" and r[1] == "", f"nove fotos, sem aviso nenhum ({r[:2]})")
+            check(r[3] == 10 and r[4] == 9 and r[5] == "", f"mais uma; tirar uma ({r[2:6]})")
             check(r[6] == "Não consegui abrir essa foto. Use JPG ou PNG." and r[7] == "Cole o texto da mensagem.", f"a imagem que não abre; a mensagem vazia ({r[6:]})")
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { T.readNow(); await dorme(ms); return tx('photo-msg'); };
               T.opensPhoto('fotos'); T.photosSel = []; await poe('photo-file', 1);
@@ -121,18 +121,18 @@ async def main():
               T.showReadCoupons([{rede: 'merc-azul', beneficio: 'R$ 5 de desconto', codigo: 'AZUL5'}, {rede: 'merc-azul', beneficio: 'Outro de exemplo'}]);
               await guarda(); r.push(t.textContent, T.state.cupons_meus.length - n0);
               L = {}; return r; }""")
-            check(r[0] == "Até 8 prints por leitura" and r[1].startswith("8 prints.") and r[2].startswith("7 prints."), f"os prints ({r[:3]})")
+            check(r[0] == "" and r[1].startswith("9 prints.") and r[2].startswith("8 prints."), f"os prints ({r[:3]})")
             check(r[3] == "Não consegui abrir essa foto. Use JPG ou PNG." and r[4].startswith("Não consegui enviar. Os prints") and r[5] == "A leitura demorou demais. Tente de novo.", f"falhas ({r[3:6]})")
             check(r[6].startswith("Não achei cupons nesses prints") and r[7].startswith("Achei 4 cupons."), f"sem cupons; quatro ({r[6:8]})")
             check(r[8] == ["merc-azul", "merc-verde", "merc-azul", ""] and r[9] is True, f"a loja pelo nome; escolher a loja marca ({r[8:10]})")
             check(r[10] == "Marque pelo menos um cupom e escolha a loja." and r[11] == "2 cupons guardados" and r[12] == 2, f"guardar ({r[10:13]})")
             check(r[13] == "Cupom guardado" and r[14] == 3, f"o repetido fica de fora ({r[13:]})")
 
-            # -- o Comparar: o limite e menos de duas; o setor de um item
+            # -- o Comparar: nove escolhidas, sem aviso nenhum, e menos de duas; o setor de um item
             r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = []; T.goTo('lista'); T.state.usar_ia = true; T.enterCompare();
-              const m = T.MAX_CMP; T.CMP.sel = {}; for (let i = 0; i < m; i++) T.CMP.sel['k' + i] = {item: 'A', produto: 'A', preco: 1, loja: 'L'};
+              const m = 9; T.CMP.sel = {}; for (let i = 0; i < m; i++) T.CMP.sel['k' + i] = {item: 'A', produto: 'A', preco: 1, loja: 'L'};
               const el = document.createElement('span'); el.dataset.cmp = 'outro'; document.getElementById('wish').appendChild(el);
-              await quieto(); t.hidden = true; el.click(); await dorme(30); r.push(t.textContent);
+              await quieto(); t.hidden = true; el.click(); await dorme(30); r.push(t.hidden);
               T.CMP.sel = {k0: T.CMP.sel.k0}; const n = T.CHAT.msgs.length; document.getElementById('cmpGo').click(); r.push(T.CHAT.msgs.length === n, !!T.CMP);
               document.getElementById('cmpCancel').click(); await dorme(100); r.push(T.CMP);
               // 1.144.0: o Onde comprar do item são botões (era uma caixa que abre)
@@ -143,7 +143,7 @@ async def main():
               await quieto(); t.hidden = true; b2.click(); for (let q = 0; q < 100 && !/autom/.test(t.textContent); q++) await dorme(20);  // o aviso vem depois de gravar
               r.push(t.textContent, T.state.lista[0].setor, !!T.state.lista[0].escolha);
               return r; }""")
-            check(r[0].startswith("No máximo ") and r[1] is True and r[2] is True and r[3] is None, f"o Comparar ({r[:4]})")
+            check(r[0] is True and r[1] is True and r[2] is True and r[3] is None, f"o Comparar ({r[:4]})")
             check(r[4] == "Arroz de Exemplo: automático" and r[5] is None and r[6] is True, f"o setor automático ({r[4:]})")
 
             # -- Limpar a lista e Desfazer

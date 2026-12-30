@@ -18,6 +18,7 @@ import settings
 import state
 from assistant import schema
 from shared import app_link
+from shared.text_sizes import NAME
 
 # As compras do EconomIA para os outros apps: o InventarIA (os consumíveis), o CronologIA (o remédio que está acabando) e o MemorIA (os
 # ingredientes de uma folha). O share/economia/integracao.json leva o endereço, uma chave própria e o `compras_de`, com quem pode pedir; a
@@ -220,7 +221,7 @@ def purchases_in_list(names):
     """Dos nomes pedidos, os que estão na lista para comprar (o na_lista do compras_de), de uma vez: o InventarIA pinta o
     carrinho de cada consumível, e antes só sabia dos que estavam acabando."""
     cfg = config.load_config()
-    requests = [n for n in dict.fromkeys(" ".join(str(x).split())[:120] for x in (names if isinstance(names, list) else [])[:500]) if len(text.norm(n)) >= 2]
+    requests = [n for n in dict.fromkeys(" ".join(str(x).split())[:NAME] for x in (names if isinstance(names, list) else [])) if len(text.norm(n)) >= 2]
     item_list, goes, from_over_there = _with_norm(config.name_of_item(i) for i in cfg.get("lista") or [] if config.name_of_item(i)), restock.names_to_buy(cfg), _inv_names(cfg)
     return {"versao": settings.VERSION, "na_lista": [n for n in requests if text.norm(_name_purchases(n, from_over_there, "InventarIA")(item_list) or "") in goes]}
 
@@ -263,13 +264,13 @@ def purchases_many(action, names, app):
     Alho não é o Alho poró); `postos` são os que entraram agora, e `novos`, os que o Desfazer pode tirar. tirar_varios tira só o item de
     nome igual, e o que já esteve na lista volta a ser histórico."""
     seen_items, requests = set(), []
-    for x in (names if isinstance(names, list) else [])[:100]:
-        n = " ".join(str(x).split())[:120]
+    for x in (names if isinstance(names, list) else []):
+        n = " ".join(str(x).split())[:NAME]
         if len(text.norm(n)) >= 2 and text.norm(n) not in seen_items:
             seen_items.add(text.norm(n))
             requests.append(n)
     if not requests:
-        raise schema.ToolError("Mande nomes, de 1 a 100.")
+        raise schema.ToolError("Mande nomes.")
     if action == "saber_varios":
         cfg, items = config.load_config(), []
         for n in requests:
@@ -330,7 +331,7 @@ def shopping_do(datum, app="InventarIA"):
         if action == "lista":
             a = {"produto": target}
             if datum.get("lista"):
-                a["lista"] = " ".join(str(datum.get("lista")).split())[:60]
+                a["lista"] = " ".join(str(datum.get("lista")).split())[:NAME]
             message, change_info = (_back_to_list(name, cfg) if datum.get("desfazer") is True else None) or list_tools._tool_put(a, cfg, of)
         elif action == "tirar_lista":
             if na is None:

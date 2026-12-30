@@ -1,7 +1,7 @@
 # A cobertura da tela: os caminhos da Reposição que o ec_restocking, o ec_repor e o ec_comprei não passam: o Comprei hoje de um item da Reposição a
 # cada semanas, de um consumível do InventarIA (com e sem a duração) e de nada; o Dura quanto tempo? (sem o cartão, uma duração que não existe, a
-# Reposição cheia, um item novo do InventarIA, o Agora não); o item escolhido de outro app (a duração do consumível em meses, semanas, dias, um ano e
-# mais de um ano); o nome mudado à mão; o Salvar (vazio, o A cada fora, repetido, editar com e sem a origem, cheia); o Tirar de um que sumiu; o Hora
+# Reposição com 200 itens, um item novo do InventarIA, o Agora não); o item escolhido de outro app (a duração do consumível em meses, semanas, dias, um ano e
+# mais de um ano); o nome mudado à mão; o Salvar (vazio, o A cada fora, repetido, editar com e sem a origem, com 200 itens); o Tirar de um que sumiu; o Hora
 # de repor (já na lista, sem lista aberta, de volta do histórico, o Já tenho); as sugestões e o A cada que fecha pelo teclado. Pelo window.ECO_T
 # (inside.py); itens inventados.
 import asyncio
@@ -57,12 +57,12 @@ async def main():
               T.RESTOCK_COMP = null; T.restockChooseDur(1, 'mes'); r.push(T.state.reposicao.length === n0);
               T.restockBought('Filtro de Exemplo'); document.querySelector('#restock-bought-op [data-v="outro"]').click(); document.getElementById('restock-bought-ok').click(); r.push(!!T.RESTOCK_COMP);
               const rp = T.state.reposicao; T.state.reposicao = Array.from({length: 200}, (_, i) => ({id: 'x' + i, nome: 'Item ' + i, cada: 1, unidade: 'mes', desde: '2026-01-01'}));
-              r.push(await aviso(async () => T.restockChooseDur(1, 'mes'))); T.state.reposicao = rp;
+              r.push(await aviso(async () => T.restockChooseDur(1, 'mes'))); T.state.reposicao = rp; T.restockBought('Filtro de Exemplo');
               r.push(await aviso(async () => { document.querySelector('#restock-bought-op [data-v="2mes"]').click(); }));
               const f = T.state.reposicao.find((x) => x.nome === 'Filtro de Exemplo'); r.push(f && [f.origem, f.cada, f.unidade]);
               T.restockBought('Café de Exemplo'); document.getElementById('restock-bought-no').click(); r.push(T.RESTOCK_COMP, document.getElementById('repComprou').hidden);
               return r; }""")
-            check(r[0] is True and r[1] is True and r[2] == "A Reposição chegou a 200 itens.", f"sem o cartão, o Outro sem o número, cheia ({r[:3]})")
+            check(r[0] is True and r[1] is True and r[2].startswith('"Filtro de Exemplo" volta'), f"sem o cartão, o Outro sem o número, o item 201 ({r[:3]})")
             check(r[3].startswith('"Filtro de Exemplo" volta') and r[4] == ["inventario", 2, "mes"], f"um item novo do InventarIA ({r[3:5]})")
             check(r[5] is None and r[6] is True, "o Agora não")
 
@@ -90,7 +90,7 @@ async def main():
               r.push(await envia({repNome: 'Remédio Mudado', repCada: '2', repUn: 'semana'}), m.origem === undefined, m.unidade);
               return r; }""")
             check(r[:3] == ["Escreva o item.", "A cada quanto? De 1 a 365.", '"Café de Exemplo" já está na reposição'], f"vazio, o A cada fora e repetido ({r[:3]})")
-            check(r[3] == "A reposição chegou a 200 itens." and r[4].startswith('"Remédio de Exemplo" volta') and r[5] == ["cronologia", "dia"], f"cheia; novo de outro app ({r[3:6]})")
+            check(r[3].startswith('"Leite de Exemplo" volta') and r[4].startswith('"Remédio de Exemplo" volta') and r[5] == ["cronologia", "dia"], f"com 200 itens, mais um; novo de outro app ({r[3:6]})")
             check(r[6] == "Salvo" and r[7] == "inventario", f"editar com a origem de outro app ({r[6:8]})")
             check(r[8] == "Salvo" and r[9] is True and r[10] == "semana", f"editar sem a origem ({r[8:]})")
 

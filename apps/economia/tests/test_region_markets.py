@@ -3,6 +3,7 @@ site (a consulta da VTEX), em Online com a distância e o Como foi testado, a co
 acompanhadas, a busca direta e o texto da IA."""
 import unittest
 import urllib.parse
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 
 from support import Scenario, category
@@ -42,7 +43,7 @@ class Region(Scenario):
         self.assertEqual(S.delivery_km({"raio_km": 15, "online": {"entrega_km": 10}}), 20, "o primeiro maior que o da casa")
         self.assertIsNone(S.delivery_km({"raio_km": 60}))
         # Pelo Outro, qualquer distância maior que a da casa, até 50 km
-        self.assertEqual([S.delivery_km({"raio_km": 5, "online": {"entrega_km": k}}) for k in (12, 7.5, 50, 51, 5, True, "20", None)], [12, 7.5, 50, 15, 15, 15, 15, 15])
+        self.assertEqual([S.delivery_km({"raio_km": 5, "online": {"entrega_km": k}}) for k in (12, 7.5, 120, 201, 5, True, "20", None)], [12, 7.5, 120, 15, 15, 15, 15, 15])
         self.assertFalse(S.region_enabled({"raio_km": 5, "categorias": ["mercados"]}), "sem Online")
         self.assertFalse(S.region_enabled({"raio_km": 5, "online": {"mercados_entrega": False}}))
 
@@ -129,13 +130,25 @@ class Region(Scenario):
         self.assertEqual([p["textQuery"] for p in requests], ["supermercado", "atacarejo"], "nenhuma rede escolhida por nós")
         self.assertEqual(requests[0]["locationBias"]["circle"]["radius"], 10000.0)
 
+    def test_a_big_city_is_asked_a_bit_at_a_time(self):
+        S, asked = self.S, []
+        self.osm = [grocery(f"Rede {a}{b}lume", 5.5 + n / 10, site=f"https://rede{a}{b}lume.com.br") for n, (a, b) in enumerate((a, b) for a in "bcdf" for b in "aeiou")]
+        self.stores.route_list["/overpass"] = lambda p: {"elements": self.osm}
+        with mock.patch.object(S, "testa_entrega", lambda site, cep: asked.append(site) or {"atende": True, "passos": []}):
+            found = S.region_groceries(self.cfg())
+            self.assertEqual((len(found), len(asked), sum(1 for l in found if l["entrega"].get("espera"))), (20, 15, 5), "todos aparecem; os outros sites vão na próxima busca")
+            found = S.region_groceries(self.cfg())
+            self.assertEqual((len(asked), len(set(asked)), sum(1 for l in found if l["entrega"].get("espera"))), (20, 20, 0))
+            S.region_groceries(self.cfg())
+            self.assertEqual(len(asked), 20, "por sete dias, ninguém é perguntado de novo")
+
     def test_the_ones_with_a_site_come_first_in_a_big_city(self):
         S, b = self.S, self.stores.base
         self.osm = [grocery(f"Vendinha {n}", 5.5 + i / 10) for i, n in enumerate("Azul Verde Amarela Branca Lilás Rosa Cinza Preta Prata Dourada Bege Marrom Roxa Laranja".split())] + [grocery("Rede Entrega", 9.8, b + "/entrega")]
         asked = []
         self.stores.route_list["/overpass"] = lambda p: asked.append(urllib.parse.unquote_plus(p.body)) or {"elements": self.osm}
         found = S.region_groceries(self.cfg())
-        self.assertEqual((len(found), found[-1]["nome"]), (S.MAX_REGION, "Rede Entrega"), "a mais longe, mas a única que dá para saber se entrega")
+        self.assertEqual((len(found), found[-1]["nome"]), (15, "Rede Entrega"), "todos os que o mapa mostra")
         self.assertIn("brand", asked[0])
         self.assertNotRegex("".join(asked).lower(), "giassi|angeloni|bistek|atacad")
 

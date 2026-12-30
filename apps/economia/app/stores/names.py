@@ -73,9 +73,6 @@ STORE_WORDS = {"farmacia", "farmacias", "drogaria", "drogarias", "droga", "super
                  "super", "hiper", "de", "do", "da", "dos", "das", "e", "ltda", "me", "filial", "unidade"}
 
 
-SOCIAL_NETWORKS = {"instagram.com": "o Instagram", "facebook.com": "o Facebook", "fb.com": "o Facebook", "wa.me": "o WhatsApp",
-                 "whatsapp.com": "o WhatsApp", "linktr.ee": "um Linktree", "tiktok.com": "o TikTok", "youtube.com": "o YouTube",
-                 "ifood.com.br": "o iFood", "rappi.com.br": "o Rappi", "business.site": "uma página do Google", "g.page": "uma página do Google"}
 
 
 def social_network(u):
@@ -83,7 +80,7 @@ def social_network(u):
     if not text.url_ok(u):
         return None
     h = urllib.parse.urlsplit(u).netloc.lower().split(":")[0]
-    return next((v for k, v in SOCIAL_NETWORKS.items() if h == k or h.endswith("." + k)), None)
+    return next((v for k, v in store_list.SOCIAL_NETWORKS.items() if h == k or h.endswith("." + k)), None)
 
 
 def site_store(u):

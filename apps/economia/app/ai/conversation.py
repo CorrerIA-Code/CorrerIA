@@ -13,13 +13,14 @@ from services import offers, options, popular_pharmacy, restock, tastes
 import settings
 from stores import site_age
 from assistant import schema
+from shared.text_sizes import NAME, TEXT
 
 # ---------- Conversa: o balão ao lado do microfone. A IA responde e sugere ações; quem faz é a pessoa, com um toque ----------
 CHAT_SCREENS = {"lista": "Agora", "roteiro": "Roteiro", "ofertas": "Ofertas", "mais": "Mais"}
 SCREEN_NAMES = {"lista": "lista", "minha lista": "lista", "roteiro": "roteiro", "ofertas": "ofertas", "oferta": "ofertas", "mais": "mais"}
 ITEM_ACTIONS = ("por_na_lista", "tirar_da_lista", "comprei", "buscar")
 WEEKDAYS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
-MAX_CHAT_TURNS, MAX_CHAT_TEXT, MAX_CHAT_ACTIONS = 12, 2000, 6
+MAX_CHAT_TURNS, MAX_CHAT_ACTIONS = 12, 6
 MAX_CHAT_ITEMS, MAX_CHAT_HIST, MAX_CHAT_COUPONS = 80, 15, 10
 
 
@@ -149,6 +150,8 @@ def chat_context(screen, cfg=None, of=None):
         rows.append(f"\nReposição, o que a casa compra de tempos em tempos ({occasion} para repor):")
         for r in rep[:MAX_CHAT_RESTOCK]:
             rows.append(f'- {r["nome"]}: {restock._restock_every(r)}; ' + restock_tools._restock_status(r, today))
+        if len(rep) > MAX_CHAT_RESTOCK:
+            rows.append(f"- e mais {len(rep) - MAX_CHAT_RESTOCK}")
     return "\n".join(rows)
 
 
@@ -210,7 +213,7 @@ def valid_actions(actions, cfg):
                 continue
             action = {"tipo": "abrir", "tela": screen}
         elif kind in ITEM_ACTIONS:
-            prod = " ".join(str(a.get("produto") or "").split())[:120]
+            prod = " ".join(str(a.get("produto") or "").split())[:NAME]
             k = text.norm(prod)
             if len(k) < 2:
                 continue
@@ -234,15 +237,12 @@ def valid_actions(actions, cfg):
     return out[:MAX_CHAT_ACTIONS]
 
 
-MAX_CHAT_FILE = 6  # O clipe da Conversa (Tirar foto, Escolher fotos, Escolher arquivo); Até 6, fotos e PDFs juntos
 CHAT_FILE_KINDS = {"image/jpeg", "image/png", "image/webp", "application/pdf"}
 
 
 def chat_files(datum):
-    """As fotos e os PDFs da última mensagem: [(bytes, tipo, nome)]; até 6, até 15 MB cada."""
+    """As fotos e os PDFs da última mensagem: [(bytes, tipo, nome)]; até 15 MB cada."""
     item_list = datum.get("anexos") if isinstance(datum.get("anexos"), list) else []
-    if len(item_list) > MAX_CHAT_FILE:
-        raise settings.SearchError(f"No máximo {MAX_CHAT_FILE} arquivos de cada vez.")
     out = []
     for a in item_list:
         m = re.match(r"^data:([\w/+.-]+);base64,(.+)$", str((a or {}).get("b64") or "") if isinstance(a, dict) else "", re.S)
@@ -255,7 +255,7 @@ def chat_files(datum):
         if not raw or len(raw) > 15 * 1024 * 1024:
             raise settings.SearchError("Um dos arquivos não abriu. Use uma foto JPG ou PNG, ou um PDF de até 15 MB.")
         kind = m.group(1)
-        name = " ".join(str(a.get("nome") or "").split())[:80] or ("arquivo.pdf" if kind == "application/pdf" else "foto.jpg")
+        name = " ".join(str(a.get("nome") or "").split())[:NAME] or ("arquivo.pdf" if kind == "application/pdf" else "foto.jpg")
         out.append((raw, kind, name))
     return out
 
@@ -269,8 +269,8 @@ def talk(datum):
     messages = []
     for m in (datum.get("mensagens") if isinstance(datum.get("mensagens"), list) else [])[-MAX_CHAT_TURNS:]:
         if isinstance(m, dict):
-            t = "\n".join(" ".join(row.split()) for row in str(m.get("texto") or "").strip().splitlines()).strip()[:MAX_CHAT_TEXT]
-            names = [" ".join(str(x).split())[:80] for x in (m.get("anexos") if isinstance(m.get("anexos"), list) else []) if str(x).strip()][:MAX_CHAT_FILE]
+            t = "\n".join(" ".join(row.split()) for row in str(m.get("texto") or "").strip().splitlines()).strip()[:TEXT]
+            names = [" ".join(str(x).split())[:NAME] for x in (m.get("anexos") if isinstance(m.get("anexos"), list) else []) if str(x).strip()]
             if names and m.get("de") != "ia":
                 t = ("[mandou " + ", ".join(names) + "] " + t).strip()
             if t:

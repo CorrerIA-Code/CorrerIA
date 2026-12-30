@@ -2,13 +2,13 @@
 import os
 import secrets
 import threading
-from datetime import datetime, timedelta
 
 from data import config, files as data_files
 from helpers import dates, money, text_economia as text
 import settings
 from assistant import schema
 from shared import safe_files
+from shared.text_sizes import NAME
 
 # O preço pago de cada compra, quando a pessoa diz ou a nota traz: {produto sem acento: [[AAAA-MM-DD, preço, loja],...]}, as últimas 40 de
 # cada, até 600 itens. Fica no servidor, fora da configuração que a página regrava, e vai no backup.
@@ -32,20 +32,18 @@ def _note_paid(product, data, price, store):
     return new_item, [x for x in ls if x[0] == data]
 
 
-# O registro de gastos, para o Gasto por mês e por loja: {versao, dias: {AAAA-MM-DD: [{loja, total, fonte, produto?}]}}, 400 dias. A fonte
+# O registro de gastos, para o Gasto por mês e por loja: {versao, dias: {AAAA-MM-DD: [{loja, total, fonte, produto?}]}}. A fonte
 # «nota» é o total de uma nota lida; «item», um preço pago (o comprei); «compra», o total de uma compra de vários itens (o Comprar agora).
 # No mesmo dia e loja, a nota vale pelo todo (graficos.gasto). Sem o registro, ele começa dos preços pagos. Nunca segura o pedido.
 EXPENSES = os.path.join(settings.DATA, "gastos.json")
-EXPENSES_DAYS = 400
 
 
 def _initial_expenses(today):
-    cutoff = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=EXPENSES_DAYS)).strftime("%Y-%m-%d")
     days, paid_items = {}, data_files.read_json(PAID_ALL, {}) or {}
     for k, ls in paid_items.items() if isinstance(paid_items, dict) else []:
         for x in ls if isinstance(ls, list) else []:
-            if isinstance(x, list) and len(x) >= 2 and dates.data_ok(x[0]) and x[0] >= cutoff and money.number(x[1]):
-                days.setdefault(x[0], []).append({"loja": str(x[2] if len(x) > 2 else "")[:60], "total": round(float(x[1]), 2), "fonte": "item", "produto": k[:80]})
+            if isinstance(x, list) and len(x) >= 2 and dates.data_ok(x[0]) and money.number(x[1]):
+                days.setdefault(x[0], []).append({"loja": str(x[2] if len(x) > 2 else "")[:NAME], "total": round(float(x[1]), 2), "fonte": "item", "produto": k})
     return {"versao": 1, "dias": days}
 
 
@@ -68,28 +66,26 @@ def _expense_record(data, store, total, source, product=""):
     today = dates.today_br()
     with safe_files.lock(EXPENSES):
         g = expenses_read(today)
-        store = " ".join(str(store or "").split())[:60]
+        store = " ".join(str(store or "").split())[:NAME]
         es, they_leave = [e for e in g["dias"].get(data) or [] if isinstance(e, dict)], []
         if source == "nota" and any(e.get("fonte") == "nota" and text.norm(e.get("loja")) == text.norm(store) and e.get("total") == round(total, 2) for e in es):
             return None, []  # a mesma nota lida de novo
         if source == "item":  # o mesmo item no mesmo dia e loja: vale o último preço (como no pagos.json)
             they_leave = [e for e in es if e.get("fonte") == "item" and text.norm(e.get("produto")) == text.norm(product) and text.norm(e.get("loja")) == text.norm(store)]
-        new_item = {"loja": store, "total": round(float(total), 2), "fonte": source, **({"produto": str(product)[:80]} if product else {})}
+        new_item = {"loja": store, "total": round(float(total), 2), "fonte": source, **({"produto": str(product)[:NAME]} if product else {})}
         g["dias"][data] = [e for e in es if e not in they_leave] + [new_item]
-        _expenses_write(g, today)
+        _expenses_write(g)
     return new_item, they_leave
 
 
-def _expenses_write(g, today):
-    cutoff = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=EXPENSES_DAYS)).strftime("%Y-%m-%d")
-    data_files.write_json(EXPENSES, {"versao": 1, "dias": {d: g["dias"][d] for d in sorted(g["dias"]) if d >= cutoff}}, mode=0o600)
+def _expenses_write(g):
+    data_files.write_json(EXPENSES, {"versao": 1, "dias": dict(sorted(g["dias"].items()))}, mode=0o600)
 
 
 # O «Quanto pagou?» do Comprei hoje e do Comprar agora (POST /api/pago). De um item, o preço de cada um e o gasto, vezes a quantidade; de
 # uma compra de vários, o total dela (a fonte «compra») e, quando ele é o da lista, o preço de cada item. O Desfazer do aviso desfaz a
 # compra e o preço: o que entrou e o que havia antes ficam aqui, as últimas 30 vezes, até o app reiniciar.
 PAID_DONE_LIST = {}
-PAID_ITEMS = 200
 _paid_lock = threading.Lock()
 
 
@@ -103,10 +99,10 @@ def store_paid(d, source="compra"):
     no registro de gastos («nota», o total de uma nota fiscal)."""
     today = dates.today_br()
     data = min(str(d.get("data") or today), today)  # o relógio do aparelho um pouco na frente, à meia-noite: vale o dia daqui
-    store = " ".join(str(d.get("loja") or "").split())[:60]
+    store = " ".join(str(d.get("loja") or "").split())[:NAME]
     items = []
-    for x in d["itens"][:PAID_ITEMS] if isinstance(d.get("itens"), list) else []:
-        name = " ".join(str(x.get("produto") or "").split())[:120] if isinstance(x, dict) else ""
+    for x in d["itens"] if isinstance(d.get("itens"), list) else []:
+        name = " ".join(str(x.get("produto") or "").split())[:NAME] if isinstance(x, dict) else ""
         if text.norm(name):
             items.append((name, _paid_amount(x.get("preco")), config.item_qty(x)))
     total = _paid_amount(d.get("total"))
@@ -141,7 +137,7 @@ def paid_undo(k):
             g["dias"][f["data"]] = es + f["saem"]
             if not g["dias"][f["data"]]:
                 del g["dias"][f["data"]]
-            _expenses_write(g, today)
+            _expenses_write(g)
     with safe_files.lock(PAID_ALL):
         h = data_files.read_json(PAID_ALL, {}) or {}
         for item, new_item, before in reversed(f["pagos"]):  # do último para o primeiro: o mesmo item duas vezes volta certo

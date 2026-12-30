@@ -7,6 +7,7 @@ import { micError } from "../shared/voice.js";
 import { plural } from "../helpers/util.js";
 import { icon } from "../helpers/icon.js";
 import { makeFromSheet } from "../../../rootfs/app/ai/conversation-page.js";
+import { HOUR_MB, RECORD_HOURS } from "../../../rootfs/app/services/block-days.js";
 
 const p2 = (n) => String(n).padStart(2, "0");
 const duration = (s) => (s >= 3600 ? `${Math.floor(s / 3600)}:${p2(Math.floor(s / 60) % 60)}:${p2(Math.floor(s) % 60)}` : `${Math.floor(s / 60)}:${p2(Math.floor(s) % 60)}`);
@@ -33,7 +34,25 @@ export const WriteMixin = (Base) =>
           <div class="grow"><div class="label">${icon("audio-lines", "lbl-ic")}Gravar conversa</div><div class="hint" style="white-space:normal">Grave uma consulta ou uma reunião na Nova folha. A folha sai com o resumo, o que fazer e quem falou o quê.</div></div>
           ${this._switch(on, "Gravar conversa", (e) => this._saveSettings({ app: { gravar_on: e.target.checked ? true : null } }))}
         </div>
-        ${!on ? nothing : html`<span class="field-hint recording-tip">${icon("info")}<span>${ofIt ? avisoDe(this._recording) : "Falta a chave do Gemini no CorrerIA. Lá, ligue Chaves para os módulos e, aqui, Usar com o CorrerIA."}</span></span>`}`;
+        ${!on ? nothing : html`<span class="field-hint recording-tip">${icon("info")}<span>${ofIt ? avisoDe(this._recording) : "Falta a chave do Gemini no CorrerIA. Lá, ligue Chaves para os módulos e, aqui, Usar com o CorrerIA."}</span></span>
+          ${this._renderRecordHours()}`}`;
+    }
+
+    /** Depois de quantas horas a gravação para sozinha. */
+    _recordHours() {
+      return this._app("gravar_horas", RECORD_HOURS);
+    }
+
+    _renderRecordHours() {
+      const hours = this._recordHours(), free = (this._recording || {}).livre;
+      const room = Number.isFinite(free) ? ` Livres neste momento: ${free >= 1024 ? `${Math.floor(free / 1024)} GB` : `${free} MB`}.` : "";
+      return html`<div class="field" id="record-hours">
+        <span class="flabel">${icon("clock", "lbl-ic")}Parar sozinha depois de</span>
+        <select class="select" aria-label="Parar sozinha depois de" @change=${(e) => this._saveSettings({ app: { gravar_horas: Number(e.target.value) } })}>
+          ${[...new Set([1, 2, 3, 4, 6, 8, 12, hours])].sort((a, b) => a - b).map((n) => html`<option value=${n} ?selected=${n === hours}>${n === 1 ? "1 hora" : `${n} horas`}</option>`)}
+        </select>
+        <p class="field-hint">${icon("info")}<span>Uma hora de gravação ocupa ${HOUR_MB} MB até virar texto.${room}</span></p>
+      </div>`;
     }
 
     /** As gravações daqui, menos a que está gravando neste aparelho (a faixa do alto já a mostra). */
@@ -72,7 +91,7 @@ export const WriteMixin = (Base) =>
             const r = await this.api.gravarComecar(target);
             g.id = r.id;
           }
-          g.max = 7200;
+          g.max = this._recordHours() * 3600;
         } catch (err) {
           g.rec.cancel();
           if (opened()) this._setForm({ error: err.code ? err.message : micError(err) });

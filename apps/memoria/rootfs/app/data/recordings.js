@@ -8,16 +8,16 @@ import { readCentral } from "../shared/correria.js";
 import { buildSheet } from "../ai/conversation-page.js";
 import { resultOf } from "../shared/usage.js";
 import { splitText } from "../helpers/writing.js";
+import { RECORD_HOURS } from "../services/block-days.js";
 
 const coded = (code, message) => Object.assign(new Error(message), { code });
 export const BYTES_S = 16000 * 2;
-export const MAX_SECONDS = 2 * 3600;
 /** Um pedaço do som que chega da tela (uns 60 s; ela manda a cada 5). */
 export const MAX_CHUNK = BYTES_S * 60;
 const MIN_SECONDS = 2;
 const STOP_MS = 60000; // sem som novo há 1 minuto: o celular dormiu, ficou sem rede ou fechou (voltando, continua a mesma)
 const READY_MS = 2 * 86400000; // a pronta que ninguém abriu sai do Agora
-const FREE = 400 * 1024 * 1024; // 2 horas dão 230 MB
+const SLACK = 170 * 1024 * 1024; // o que tem de sobrar no disco depois da gravação mais comprida
 const SEARCH = BYTES_S * 45; // o silêncio do corte, nos últimos 45 s da parte
 const DIALOG = BYTES_S * 0.4;
 const WAITS = [15000, 60000]; // o Google ou o CorrerIA fora do ar: mais duas tentativas
@@ -101,8 +101,8 @@ export class Recordings {
    * dir: /data/gravacoes. vozes: viaCorreria(). resumir(texto, em) -> {titulo, resumo, nomes, fazer} (ai/ai.js). criar(bloco,
    * textos, quem) -> a folha (a primeira). mudou(): as telas ouvem de novo a lista. livre, esperas, agora: os testes trocam.
    */
-  constructor({ dir, log, vozes: voices, resumir: summarize, criar: create, mudou: changed = () => {}, livre: free, esperas: waitList = WAITS, agora: now = Date.now }) {
-    Object.assign(this, { dir, log, vozes: voices, resumir: summarize, criar: create, mudou: changed, esperas: waitList, agora: now });
+  constructor({ dir, log, vozes: voices, resumir: summarize, criar: create, mudou: changed = () => {}, horas: hours = () => RECORD_HOURS, livre: free, esperas: waitList = WAITS, agora: now = Date.now }) {
+    Object.assign(this, { dir, log, vozes: voices, resumir: summarize, criar: create, mudou: changed, horas: hours, esperas: waitList, agora: now });
     this.livre = free || (() => {
       const s = fs.statfsSync(dir);
       return s.bavail * s.bsize;
@@ -158,12 +158,17 @@ export class Recordings {
 
   comecar({ bloco: block, uid = "", quem: who = "" }) {
     if (!this.vozes.segundos()) throw coded("sem_central", NO_CENTRAL);
-    if (this.livre() < FREE) throw coded("sem_espaco", "O Home Assistant está com pouco espaço livre para uma gravação.");
+    if (this.livre() < this.segundos() * BYTES_S + SLACK) throw coded("sem_espaco", `Falta espaço livre para uma gravação de até ${this.horas()} h. Libere espaço ou escolha menos horas em Mais › Configurações › Integrações › Falar.`);
     const g = { id: crypto.randomBytes(6).toString("hex"), bloco: block, uid, quem: who, em: this.agora(), visto: this.agora(), estado: "gravando", segundos: 0 };
     fs.writeFileSync(this._sound(g), "", { mode: 0o600 });
     this.itens.push(g);
     this._change(g, {});
-    return { id: g.id, max: MAX_SECONDS };
+    return { id: g.id, max: this.segundos() };
+  }
+
+  /** Até quantos segundos uma gravação vai: o Parar sozinha depois de. */
+  segundos() {
+    return this.horas() * 3600;
   }
 
   /** Um pedaço do som, a partir do byte `pos` do que a tela já mandou: repetido (a resposta se perdeu), fica por cima. */
@@ -173,7 +178,7 @@ export class Recordings {
     const has = fs.statSync(this._sound(g)).size;
     if (!Number.isInteger(pos) || pos < 0 || pos % 2 || chunk.length % 2) throw coded("invalid_format", "Pedaço inválido.");
     if (pos > has) throw Object.assign(coded("falta", "Falta um pedaço do som."), { tem: has });
-    if (pos + chunk.length > MAX_SECONDS * BYTES_S + MAX_CHUNK) throw coded("too_big", "A gravação passou de 2 horas.");
+    if (pos + chunk.length > this.segundos() * BYTES_S + MAX_CHUNK) throw coded("too_big", `A gravação passou de ${this.horas()} h.`);
     const fd = fs.openSync(this._sound(g), "r+");
     try {
       fs.writeSync(fd, chunk, 0, chunk.length, pos);

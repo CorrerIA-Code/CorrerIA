@@ -8,12 +8,14 @@ import { changeMenu, repeatWeek } from "../../rootfs/app/services/week-menu.js";
 import { readTexts } from "../../rootfs/app/services/text-files.js";
 import { wifiOf } from "../../rootfs/app/services/wifi.js";
 import { cleanSpoken, photosOf } from "../../rootfs/app/helpers/links.js";
+import { dueOk, idleOk } from "../../rootfs/app/services/block-days.js";
+import { NAME } from "../../rootfs/app/shared/text-sizes.js";
 
 const COLORS = ["vermelho", "coral", "laranja", "ouro", "verde", "menta", "turquesa", "azul", "indigo", "lilas", "rosa", "grafite"];
 const id = () => Math.random().toString(16).slice(2, 14).padEnd(12, "0");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const times = (list) => [...new Set((list || []).map(normTime).filter(Boolean))].sort().slice(0, 24);
+const times = (list) => [...new Set((list || []).map(normTime).filter(Boolean))].sort();
 
 function sample() {
   const now = Date.now();
@@ -85,7 +87,7 @@ export class MockApi {
     this.subs = new Set();
     this.lista = new Set(); // A lista do EconomIA inventado
     this.compras = true;
-    this.grava = { da: true, gravacoes: [], janelas: { cronologia: "/app/cronologia", resolvia: "/app/resolvia" } }; // 1.136.0
+    this.grava = { da: true, gravacoes: [], livre: 41000, janelas: { cronologia: "/app/cronologia", resolvia: "/app/resolvia" } }; // 1.136.0
   }
 
   // 1.136.0, o Gravar conversa (inventado): el.api.grava.gravacoes são as gravações; el.api.semRede = true, a rede caiu. O texto da
@@ -365,7 +367,7 @@ export class MockApi {
       d.blocks.push(b);
     }
     // only what came (like the server): Arquivar sends just {id, archived}
-    if ("name" in input || isNew) b.name = (input.name || "Novo bloco").slice(0, 60);
+    if ("name" in input || isNew) b.name = (input.name || "Novo bloco").slice(0, NAME);
     if ("color" in input || isNew) b.color = COLORS.includes(input.color) ? input.color : "lilas";
     if ("paper" in input || isNew) b.paper = PAPERS.includes(input.paper) ? input.paper : "pautado";
     if ("periods" in input || isNew) b.periods = (input.periods || []).filter((p) => PERIODS.some((x) => x.id === p));
@@ -374,6 +376,7 @@ export class MockApi {
       if (durOk(input.dur)) b.dur = input.dur;
       else delete b.dur;
     }
+    for (const [k, ok] of [["parado", idleOk], ["vence", dueOk]]) if (k in input && ok(input[k])) b[k] = input[k];
     if ("owner" in input) {
       const owner = ownerName(input.owner);
       if (owner) b.owner = owner;
@@ -427,7 +430,7 @@ export class MockApi {
     const key = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     let c = input.id && d.categories.find((x) => x.id === input.id);
     if ("name" in input || !c) {
-      const name = String(input.name || "").replace(/\s+/g, " ").trim().slice(0, 40);
+      const name = String(input.name || "").replace(/\s+/g, " ").trim().slice(0, NAME);
       if (!name) throw Object.assign(new Error("Dê um nome à categoria."), { code: "invalid_format" });
       if (d.categories.some((x) => x !== c && key(x.name) === key(name))) throw Object.assign(new Error(`Já existe a categoria ${name}.`), { code: "invalid_format" });
       if (!c) {
@@ -754,7 +757,12 @@ export class MockApi {
         text: "Receita do bolo de cenoura da vó\n\n3 cenouras médias\n4 ovos\n1 xícara de óleo\n2 xícaras de açúcar\n2 xícaras de farinha\n1 colher de fermento\n\nBater tudo no liquidificador, menos a farinha e o fermento. Forno 180° por 40 min.",
       };
     }
-    if (String(text || "").trim().length > 20000) throw Object.assign(new Error("Mensagem grande demais para a IA. Ela fica como veio."), { code: "grande" });
+    // el.api.para = true: a IA para no meio da próxima mensagem, e o Ler o resto manda o fim
+    if (this.para) {
+      this.para = false;
+      const all = String(text || "").split("\n"), half = Math.ceil(all.length / 2);
+      return { provider: "Google AI Task", text: all.slice(0, half).join("\n"), resto: all.slice(half).join("\n") };
+    }
     const lines = String(text || "")
       .split(/\n+/)
       .map((l) => l.replace(/^\[[^\]]*\]\s*[^:]+:\s*/, "").trim())

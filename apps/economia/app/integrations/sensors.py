@@ -10,8 +10,9 @@ from ai import usage
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import home_assistant
-from services import ethanol, fuel, numbers, offers, options, restock
+from services import ethanol, fuel, numbers, offers, official_tables, options, restock
 import settings
+from shared import sensor_lists
 from stores import site_age
 
 # Os sensores: a melhor loja e as ofertas da lista, a hora de repor e a gasolina (só com os Postos). Publicados quando mudam (o laço olha a
@@ -20,7 +21,6 @@ from stores import site_age
 SENSOR_RESTOCK = "sensor.economia_hora_de_repor"
 SENSOR_GASOLINE = "sensor.economia_gasolina"
 SENSOR_LIST = ("sensor.economia_melhor_loja", "binary_sensor.economia_oferta", SENSOR_RESTOCK, SENSOR_GASOLINE)
-SENSOR_ITEMS = 30  # até 30 em cada lista dos sensores novos, o formato da família
 CHECK_SENSORS = 300  # 5 minutos
 _sensor_list = {"sig": None, "em": 0.0, "erro": False, "pub": set(), "visto": 0.0}
 _sensors_lock = threading.Lock()
@@ -46,10 +46,15 @@ def list_states(cfg=None, of=None):
     found, with_ = offers.list_offers(cfg, of)
     offer = {"state": "on" if found else "off", "attributes": {
         "friendly_name": "EconomIA: oferta da lista", "icon": "mdi:sale" if found else "mdi:tag-outline",
-        "itens": len(with_), "maior_desconto": found[0]["desconto"] if found else None, "ofertas": found[:10]}}
+        "itens": len(with_), "maior_desconto": found[0]["desconto"] if found else None, "ofertas": found}}
     out = {"sensor.economia_melhor_loja": best, "binary_sensor.economia_oferta": offer, SENSOR_RESTOCK: restock_time_state(cfg)}
     if fuel.gas_stations_on(cfg):
         out[SENSOR_GASOLINE] = gas_state(cfg=cfg)
+    limits = official_tables.TABLES.data(sensor_lists.TABLE)
+    for x in out.values():  # as listas vão inteiras, até onde o Home Assistant guarda
+        for key in ("proximos_7_dias", "ofertas", "itens"):
+            if isinstance(x["attributes"].get(key), list):
+                x["attributes"] = sensor_lists.fit(x["attributes"], key, limits)
     return out
 
 
@@ -71,7 +76,7 @@ def restock_time_state(cfg, today=None):
             nxt.append({"nome": r["nome"], "quando": when})
     return {"state": len(hour), "attributes": {
         "friendly_name": "EconomIA: hora de repor", "icon": "mdi:cart-arrow-down" if hour else "mdi:cart-check",
-        "unit_of_measurement": "itens", "state_class": "measurement", "itens": hour[:SENSOR_ITEMS], "proximos_7_dias": nxt[:SENSOR_ITEMS]}}
+        "unit_of_measurement": "itens", "state_class": "measurement", "itens": hour, "proximos_7_dias": nxt}}
 
 
 def gas_state(today=None, cfg=None):

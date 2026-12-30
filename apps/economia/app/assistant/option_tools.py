@@ -47,7 +47,7 @@ def _tool_options(a, cfg, of):
         "beneficios_a_cada_dias": benefits.ben_each(cfg), "avisar_beneficios_novos": cfg.get("ben_aviso") is True,
         "usar_ia": cfg.get("usar_ia") is not False,
         "mercados_que_entregam": search_prompts.delivery_enabled(cfg), "distancia_entrega_km": region.delivery_km(cfg),
-        "avisar_item_que_baixou": cfg.get("baixou_aviso") is True}, ensure_ascii=False)
+        "avisar_item_que_baixou": cfg.get("baixou_aviso") is True, "avisar_quando_baixar_pct": options.drop_pct(cfg)}, ensure_ascii=False)
 
 
 def _tool_how_to_use(a, cfg, of):
@@ -69,8 +69,8 @@ def _tool_change_options(a, cfg, of):
         mud.append("CEP da casa trocado" + (" (a BrasilAPI conhece esse CEP)" if g and not g.get("nada") else " (a BrasilAPI não conhece esse CEP: confira os números)" if g else ""))
     if a.get("raio_km") is not None:
         r = a["raio_km"]
-        if isinstance(r, bool) or not isinstance(r, (int, float)) or not 1 <= r <= 30:
-            raise schema.ToolError("raio_km: de 1 a 30.")
+        if isinstance(r, bool) or not isinstance(r, (int, float)) or not 1 <= r <= money.RADIUS_MAX:
+            raise schema.ToolError(f"raio_km: de 1 a {money.RADIUS_MAX}.")
         cfg["raio_km"] = r
         mud.append(f"raio de {str(r).replace('.', ',')} km")
     if a.get("tipos") is not None:
@@ -107,6 +107,14 @@ def _tool_change_options(a, cfg, of):
         if a[k] != options.READ_LIMITS[key]:  # O de início não fica guardado
             op[key] = a[k]
         mud.append(f"{k.replace('_', ' ')}: {a[k] or 'sem limite'}")
+    if a.get("avisar_quando_baixar_pct") is not None:
+        n = a["avisar_quando_baixar_pct"]
+        if type(n) is not int or not options.DROP_SPAN[0] <= n <= options.DROP_SPAN[1]:
+            raise schema.ToolError(f"avisar_quando_baixar_pct: de {options.DROP_SPAN[0]} a {options.DROP_SPAN[1]}.")
+        op.pop("baixou_pct", None)
+        if n != options.DROP_PCT:  # O de início não fica guardado
+            op["baixou_pct"] = n
+        mud.append(f"avisar quando baixar {n}%")
     if a.get("backup_sozinho") is not None:  # Ligado de início, só o desligado fica guardado
         if not isinstance(a["backup_sozinho"], bool):
             raise schema.ToolError("backup_sozinho: true ou false.")
@@ -179,8 +187,8 @@ def _tool_change_options(a, cfg, of):
     if a.get("distancia_entrega_km") is not None:
         v, radius = a["distancia_entrega_km"], cfg.get("raio_km")
         radius = radius if isinstance(radius, (int, float)) and radius else 2
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not radius < v <= region.DELIVERY_KM[-1]:
-            raise schema.ToolError(f"distancia_entrega_km: mais que os {names._km_txt(radius)} km das lojas de perto, até {region.DELIVERY_KM[-1]}.")
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not radius < v <= region.DELIVERY_MAX:
+            raise schema.ToolError(f"distancia_entrega_km: mais que os {names._km_txt(radius)} km das lojas de perto, até {region.DELIVERY_MAX}.")
         on["entrega_km"] = v
         mud.append(f"mercados que entregam até {names._km_txt(v)} km")
     if on:

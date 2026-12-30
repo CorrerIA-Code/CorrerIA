@@ -35,11 +35,10 @@ def domain_of(u):
 
 
 # o link de um preço nem sempre é da loja dele: o Google Shopping, os comparadores e o vendedor dentro de um marketplace
-OTHERS_SITES = {"google.com", "google.com.br", "bing.com", "buscape.com.br", "zoom.com.br", "jacotei.com.br", "bondfaro.com.br"}
 
 
 def e_de_outro(domain):
-    return domain in OTHERS_SITES or any(domain == domain_of(u) for u in store_list.MKT_SITES.values())
+    return domain in store_list.COMPARERS or any(domain == domain_of(u) for u in store_list.MKT_SITES.values())
 
 
 def _store_domain(name, link=None):

@@ -1,5 +1,19 @@
 # Mudanças
 
+## 1.197.0
+
+- **Digitalizar com IA e Colar mensagem**: a IA lê todas as fotos e a mensagem inteira, em partes. Se ela parar no meio, o que leu fica na tela e o **Ler o resto** continua. Antes, uma lista com mais de 40 itens perdia o fim sem dizer, e cabiam 8 fotos. Os **cupons** e o **encarte por foto** também.
+- **Nota de compra** pela foto ou vinda de outro módulo, **Quanto pagou?**, carrinho da loja e ingredientes do MemorIA: entram todos os itens. Sem conexão, todas as compras esperam para ir, e não só as 20 últimas.
+- **Gastos**: os de mais de 400 dias não saem mais.
+- **Similares e tamanhos** de um item: o **Mostrar mais** traz todos. **Comparar** aceita quantas opções você quiser, e as comparações e as marcas já buscadas não somem.
+- **Conversa**: fica inteira no aparelho, com o **Mensagens anteriores**. Cabem mais fotos, PDFs e letras em cada mensagem, e a fala vai até 2 minutos.
+- **Avisar quando baixar**: você escolhe quanto abaixo da média um item precisa estar para o aviso sair. Fica em Mais › Configurações › Opções › Lojas, com o **Item da lista baixou de preço** ligado.
+- **Distância das lojas** até 100 km, e a dos mercados que entregam até 200. Os **Mercados da região que entregam** aparecem todos, e não só 12.
+- **Sem limite**: itens na Reposição, fotos nos itens, palavras em **Nunca mostrar**, benefícios de cada clube e o tamanho da planilha do **Importar**. Os nomes cabem 200 letras.
+- **Instagram**: o encarte com mais de 6 fotos é lido inteiro.
+- **Sites que não são loja**, atacadistas e bandeiras de posto vêm da tabela **Lojas da internet**, e mudam sem atualizar o módulo.
+- **Sensores do Home Assistant**: as listas vão inteiras. Se uma passar do que ele guarda, o atributo **mais** diz quantos ficaram de fora.
+
 ## 1.196.3
 
 - **Gráficos**: o número dos quadrinhos no mesmo tamanho dos outros módulos.

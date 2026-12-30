@@ -5,8 +5,8 @@ import { stripFormat } from "../helpers/format.js";
 import { checkOf } from "../helpers/writing.js";
 import { fold } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
+import { NAME } from "../shared/text-sizes.js";
 
-export const MAX_ITEMS = 60;
 /** Comprado há até tantos dias, o item vem desmarcado. */
 export const BOUGHT_DAYS = 7;
 
@@ -36,7 +36,7 @@ export function purchaseName(row) {
   s = s.replace(/\s*\([^)]*\)/g, " ").replace(MANNER, "");
   s = s.split(/\s*[,;]\s+/)[0].replace(/\s+(?:de|do|da|e|com|para)$/i, "").replace(/\s+/g, " ").replace(/^[\s,;.:–-]+|[\s,;.:–-]+$/g, "");
   if (fold(s).length < 2) s = whole;
-  s = s.slice(0, 120).trim();
+  s = s.slice(0, NAME).trim();
   return s && s[0].toUpperCase() + s.slice(1);
 }
 
@@ -78,7 +78,6 @@ export function sheetItems(text) {
     if (k.length < 2 || seenItems.has(k)) continue;
     seenItems.add(k);
     out.push({ linha: row.replace(/^[-–—•*·▪◦]\s+/, ""), nome: name, on: !done && !WATER.test(k) });
-    if (out.length >= MAX_ITEMS) break;
   }
   return out;
 }

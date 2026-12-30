@@ -19,7 +19,7 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/casa.webp" width="260" alt="A aba Casa"></p>
 
 1. Abra o **EconomIA**. No começo, o **Agora** mostra **Vamos começar**, com o primeiro passo em destaque.
-2. Em **Mais › Configurações › Casa**, preencha o CEP e a distância (1, 2, 5 km ou **Outro**, até 30) e toque em **Encontrar lojas**. O EconomIA acha as lojas perto de casa pelo mapa e testa de onde sai o preço de cada uma. Preencha também quem mora na casa, quantos pets, as restrições, os interesses e os dias em que você compra.
+2. Em **Mais › Configurações › Casa**, preencha o CEP e a distância (1, 2, 5 km ou **Outro**) e toque em **Encontrar lojas**. O EconomIA acha as lojas perto de casa pelo mapa e testa de onde sai o preço de cada uma. Preencha também quem mora na casa, quantos pets, as restrições, os interesses e os dias em que você compra.
 3. No **Agora**, toque no **+** e adicione o que você compra sempre.
 4. Toque em **Buscar ofertas**. A busca leva alguns minutos, e você pode continuar usando o EconomIA.
 5. Quando comprar, toque em **Comprei hoje**: o EconomIA aprende de quanto em quanto tempo cada coisa acaba.
@@ -262,7 +262,7 @@ O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota,
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/baixou.webp" width="260" alt="O cartão Lojas"></p>
 
-Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com até 3 itens. Entra o que está 5% ou mais abaixo da média, com pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
+Em **Configurações › Opções › Lojas** (desligado de início): depois de cada busca, uma mensagem no celular de **Quem recebe**, com os que mais baixaram. Em **Avisar quando baixar** você escolhe quanto abaixo da média o item precisa estar. Entra o que tem pelo menos 3 dias de preços. O mesmo preço não avisa de novo.
 
 ### De graça na Farmácia Popular
 
@@ -374,7 +374,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o encarte no site, e a IA de fotos lê. Quantos encartes por busca, você escolhe em **Encartes lidos por busca**.
 
 - Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
-- Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha até 8 fotos, diga de qual loja é e toque em **Ler com IA**. Os preços valem até a próxima busca.
+- Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha as fotos, diga de qual loja é e toque em **Ler com IA**. Os preços valem até a próxima busca. Muitas fotos são lidas em partes: se a IA parar no meio, as que faltaram ficam para o próximo toque.
 - **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos. Quais são, a opção **Folhetos dos sites de encartes** mostra, em **Mais › Configurações › Opções**: a lista vem da tabela **Sites de folhetos** e muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
 - **Quanto a IA lê**: embaixo dos **Folhetos dos sites de encartes** ficam **Páginas por folheto** e **Lojas com folheto novo por busca**. Mais páginas gastam mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas foram lidas; se você aumentar, a IA lê só as que faltavam.
 

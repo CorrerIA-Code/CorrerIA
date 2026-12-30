@@ -220,7 +220,7 @@ CORRERIA_TOOLS = [
                   "outros módulos, o backup sozinho e os sensores. Mude com economia_mudar_opcoes.",
      "entrada": schema._obj({})},
     {"nome": "mudar_opcoes", "titulo": "Mudar opções", "grava": True, "apaga": False,
-     "descricao": "Muda opções (só o que for mandado): cep, raio_km (1 a 30), tipos (as categorias de loja), a casa (adultos, criancas, "
+     "descricao": "Muda opções (só o que for mandado): cep, raio_km (1 a 100), tipos (as categorias de loja), a casa (adultos, criancas, "
                   "bebes, cachorros, gatos), listas_prontas, itens_sem_preco, encartes, lojas_diretas, folhetos (os encartes postados no "
                   "Instagram das lojas), remedios_do_cronologia e "
                   "consumiveis_do_inventario (a Reposição, e as compras que esses módulos pedem), hora_de_sair_do_cronologia (o trânsito até os compromissos, com a chave do TomTom ou do Google Places), receitas_do_memoria (os ingredientes de uma folha "
@@ -231,11 +231,11 @@ CORRERIA_TOOLS = [
                   "buscar_preco_a_cada_dias (o preço dos postos), encontrar_lojas_a_cada_dias e beneficios_a_cada_dias: de quantos em quantos "
                   "dias o EconomIA faz sozinho, de 1 a 365, ou 0 (nunca); avisar_lojas_novas e avisar_beneficios_novos, o aviso no celular de "
                   "quem foi escolhido na tela; mercados_que_entregam: liga ou desliga os mercados da região que entregam no CEP, e "
-                  "distancia_entrega_km, até onde procurar por eles (mais que raio_km, até 50); avisar_item_que_baixou, o aviso no celular "
+                  "distancia_entrega_km, até onde procurar por eles (mais que raio_km); avisar_item_que_baixou, o aviso no celular "
                   "(para quem foi escolhido na tela), depois da busca, dos itens da lista abaixo da média de preço. Mudar o CEP ou os "
                   "tipos pede uma busca nova (economia_buscar_agora). paginas_por_folheto, folhetos_por_busca (de quantas lojas a IA lê um folheto novo) e "
                   "encartes_por_busca: 0 é sem limite; mais páginas gastam mais pedidos à IA.",
-     "entrada": schema._obj({"cep": {"type": "string"}, "raio_km": {"type": "number", "minimum": 1, "maximum": 30},
+     "entrada": schema._obj({"cep": {"type": "string"}, "raio_km": {"type": "number", "minimum": 1, "maximum": money.RADIUS_MAX},
                       "tipos": {"type": "array", "items": {"type": "string", "enum": ["mercados", "farmacias", "petshops", "online"]}},
                       **{k: {"type": "integer", "minimum": 0, "maximum": 20} for k in ("adultos", "criancas", "bebes", "cachorros", "gatos")},
                       **{k: {"type": "boolean"} for k in ("listas_prontas", "itens_sem_preco", "encartes", "lojas_diretas", "folhetos", "remedios_do_cronologia",
@@ -247,8 +247,8 @@ CORRERIA_TOOLS = [
                       "encontrar_lojas_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "beneficios_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "avisar_lojas_novas": {"type": "boolean"}, "avisar_beneficios_novos": {"type": "boolean"},
-                      "mercados_que_entregam": {"type": "boolean"}, "distancia_entrega_km": {"type": "number", "minimum": 1, "maximum": region.DELIVERY_KM[-1]},
-                      "avisar_item_que_baixou": {"type": "boolean"}, "icms_do_remedio": {"type": "string", "description": "Como «20,5». Vazio: o da tabela."}})},
+                      "mercados_que_entregam": {"type": "boolean"}, "distancia_entrega_km": {"type": "number", "minimum": 1, "maximum": region.DELIVERY_MAX},
+                      "avisar_item_que_baixou": {"type": "boolean"}, "avisar_quando_baixar_pct": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Quanto abaixo da média o item precisa estar."}, "icms_do_remedio": {"type": "string", "description": "Como «20,5». Vazio: o da tabela."}})},
     {"nome": "esconder_oferta", "titulo": "Esconder uma oferta", "grava": True, "apaga": False,
      "descricao": "Esconde uma oferta (o Esconder da tela: vai para Escondidas) pelo produto e, se houver mais de uma, a loja; com "
                   "mostrar true, ela volta.",

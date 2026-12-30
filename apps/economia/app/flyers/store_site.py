@@ -9,6 +9,7 @@ from flyers import aggregators
 from helpers import dates
 from integrations import page_browser, web
 from search import results
+from services import options
 import settings
 
 # ---------- encarte do site da loja ----------
@@ -64,7 +65,10 @@ Lista de compras do morador: {'; '.join(search_prompts.items_prompt(cfg)) or 'va
 
 Responda somente com um objeto JSON, sem texto antes ou depois:
 {{"validade": "AAAA-MM-DD ou null", "ofertas": [{{"produto": "Café Pilão 500 g", "preco": 15.98, "preco_normal": null, "unidade": null, "condicao": null, "tipo": "promo", "tamanho": {{"quantidade": 500, "unidade": "g"}}, "tags": ["alimentos", "cafe"]}}], "lista": [{{"item": 1, "produto": "texto exato do item da lista", "base": {{"quantidade": 1, "unidade": "L", "rotulo": null}}, "precos": [{{"preco": 9.9}}], "tamanhos": []}}]}}
-Etiquetas permitidas em "tags": {', '.join(sorted(settings.TAGS))}. Até 40 ofertas, priorizando os itens da lista e os interesses."""
+Etiquetas permitidas em "tags": {', '.join(sorted(settings.TAGS))}. Todas as ofertas legíveis, os itens da lista e os interesses primeiro."""
+
+
+FILES_A_REQUEST = 8  # o mesmo das páginas de um folheto (weekly.PAGES_A_REQUEST)
 
 
 def read_flyer(store, cfg):
@@ -76,7 +80,7 @@ def read_flyer(store, cfg):
         page, kind = web.download(store["site"], 3 * 1024 * 1024)
     except Exception as e:  # noqa: BLE001
         raise settings.SearchError(settings.with_reason("não consegui abrir o site", f"{store['site']}: {e}")) from e
-    data, pag_text, conselho = [], "", ""
+    data, pag_text, conselho, more = [], "", "", False
     if kind == "application/pdf" or page[:4] == b"%PDF":
         data.append((page, "application/pdf"))
     elif kind.startswith("image/"):
@@ -88,8 +92,10 @@ def read_flyer(store, cfg):
             conselho = page_browser.advice() if page_browser.needs_browser(html_txt) else ""
             ready = page_browser.read(store["site"], html_txt)[0]
             pag_text, candidates = (page_text(ready), flyer_candidates(ready, store["site"])) if ready else (pag_text, [])
-        for u in candidates[:16]:
-            if len(data) >= 6:
+        most = options.at_most("folheto_paginas", cfg)
+        for u in candidates:
+            if len(data) >= most:
+                more = True
                 break
             if not aggregators.aggreg_allows(u):  # a imagem pode estar em outro servidor, com o robots.txt dele
                 continue
@@ -98,19 +104,33 @@ def read_flyer(store, cfg):
             except Exception:  # noqa: BLE001
                 continue
             if t == "application/pdf" or datum[:4] == b"%PDF":
-                if sum(1 for _, x in data if x == "application/pdf") < 2:
-                    data.append((datum, "application/pdf"))
+                data.append((datum, "application/pdf"))
             elif t in ("image/jpeg", "image/png", "image/webp") and len(datum) >= 45_000:  # logos e ícones são pequenos
                 data.append((datum, t))
     if not data and len(pag_text) < 200:
         raise settings.SearchError("não achei encarte nem ofertas no site" + (f" (ele só abre num navegador).{conselho}" if conselho else ""))
-    r = requests.call_ai_task(usage.task_ai("encarte"), flyer_instructions(store, pag_text, len(data), cfg), usage_info="fotos",
-                       files=data, prefix="encarte")
+    answers = []
+    for i in range(0, max(1, len(data)), FILES_A_REQUEST):  # um encarte grande vai em partes; se uma falha, as lidas valem
+        try:
+            some = data[i:i + FILES_A_REQUEST]
+            answers.append(requests.call_ai_task(usage.task_ai("encarte"), flyer_instructions(store, pag_text if not i else "", len(some), cfg), usage_info="fotos", files=some, prefix="encarte"))
+        except settings.SearchError as e:
+            if not i:
+                raise
+            settings.log(f"encarte de {store['nome']}: li {i} de {len(data)} arquivo(s): {e}")
+            more = True
+            break
+    answers = [r for r in answers if isinstance(r, dict)]
+    r = {"validade": next((r["validade"] for r in answers if r.get("validade")), None), **{k: [x for r in answers for x in r.get(k) or []] for k in ("ofertas", "lista")}}
     settings.log(f"encarte de {store['nome']}: {len(data)} arquivo(s)")
     val = dates.data_ok((r or {}).get("validade")) if isinstance(r, dict) else None
     if val and val < dates.today_br():
         raise settings.SearchError(f"o encarte do site é antigo: venceu em {datetime.fromisoformat(val).strftime('%d/%m/%Y')}")
-    return results.normalize(store["categoria"], flyer_raw(store, r), cfg)
+    cat, partial = results.normalize(store["categoria"], flyer_raw(store, r), cfg)
+    if more:
+        for l in cat["lojas"]:
+            l["encarte_mais"] = True
+    return cat, partial
 
 
 def flyer_raw(store, r):
@@ -140,7 +160,7 @@ def merge_category(dest, cat):
         if l["rede"] in stores:
             target = stores[l["rede"]]
             target["fontes"] = sorted(set(target.get("fontes") or []) | set(l["fontes"]))
-            for k in ("folheto", "folheto_ate", "folheto_lidas", "instagram", "instagram_ate"):
+            for k in ("folheto", "folheto_ate", "folheto_lidas", "encarte_mais", "instagram", "instagram_ate"):
                 if l.get(k):
                     target[k] = l[k]
         else:

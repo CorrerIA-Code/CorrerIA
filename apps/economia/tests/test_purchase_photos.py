@@ -105,11 +105,6 @@ class InServer(RouteList):
         S.write_config(dict(S.load_config(), historico=[]))
         self.asks("POST", "/api/foto-item", {"foto": EM64})
         self.assertEqual((os.path.exists(file), F.opens(S.ITEM_PHOTOS, another)), (False, JPG))
-        before, F.HOW_MANY_LIST = F.HOW_MANY_LIST, 1
-        try:
-            self.assertIn("já tem 1 fotos", self.asks("POST", "/api/foto-item", {"foto": EM64})[1]["erro"])
-        finally:
-            F.HOW_MANY_LIST = before
         F.stashes, from_before = (lambda *a: (_ for _ in ()).throw(OSError(28, "sem espaço"))), F.stashes
         try:
             self.assertEqual(self.asks("POST", "/api/foto-item", {"foto": EM64})[0], 507)

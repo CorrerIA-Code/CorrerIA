@@ -27,6 +27,8 @@ import { homeYear } from "../services/year.js";
 import { memoriaIndicators, lastWrittenDay, daysBetween, NO_BAD_WRITING } from "../services/chart-data.js";
 import { foldKeepSpaces } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
+import { NAME } from "../shared/text-sizes.js";
+import { DUE_DAYS, DUE_RANGE, HOUR_MB, HOURS_RANGE, IDLE_DAYS, IDLE_RANGE, RECORD_HOURS, dueOk, hoursOk, idleOk } from "../services/block-days.js";
 
 const MAX_LIST = 200; // sheets in one answer
 const SUMMARY_PER_BLOCK = 15; // the last sheets of each block in the summary
@@ -214,6 +216,8 @@ export const TOOLS = [
         categoria: { type: "string", description: "O id ou o nome da categoria; vazio tira." },
         arquivado: { type: "boolean", description: "true arquiva o bloco; false desarquiva." },
         cardapio: { type: "boolean", description: "true liga o Cardápio da semana neste bloco de receitas; false desliga." },
+        parado_depois_de: { type: "integer", minimum: IDLE_RANGE[0], maximum: IDLE_RANGE[1], description: `Com quantos dias sem escrever o bloco conta como parado nos Gráficos (${IDLE_DAYS} de início).` },
+        usar_antes_de_vencer: { type: "integer", minimum: DUE_RANGE[0], maximum: DUE_RANGE[1], description: `No cardápio, as receitas do que vence em até quantos dias (${DUE_DAYS} de início).` },
       },
       ["bloco"],
     ),
@@ -299,6 +303,7 @@ export const TOOLS = [
       usar_bens: { type: "boolean" },
       backup_sozinho: { type: "boolean", description: "Um backup por semana na pasta share." },
       gravar_conversa: { type: "boolean", description: "Gravar uma consulta ou uma reunião pela tela; a folha sai com o resumo e o que fazer." },
+      gravar_ate_horas: { type: "integer", minimum: HOURS_RANGE[0], maximum: HOURS_RANGE[1], description: `Depois de quantas horas a gravação para sozinha (${RECORD_HOURS} de início). Uma hora ocupa ${HOUR_MB} MB.` },
       receita_da_internet: { type: "boolean", description: "Criar uma folha com a receita de um link, sem a propaganda do site." },
       procurar_nas_fotos: { type: "boolean", description: "A IA descreve cada foto nova das folhas, e a busca acha por isso (uma leitura por foto; os blocos Só eu vejo ficam de fora)." },
     }),
@@ -377,7 +382,7 @@ export const TOOLS = [
     titulo: "Indicadores das anotações",
     grava: false,
     descricao:
-      "Os sinais que importam no MemorIA, cada um bom, ruim ou neutro: blocos_parados_60d (blocos sem escrita há mais de 60 dias), " +
+      "Os sinais que importam no MemorIA, cada um bom, ruim ou neutro: blocos_parados_60d (blocos sem escrita há mais do dobro do Parado depois de, que é de 30 dias de início), " +
       "dias_sem_escrever (14 ou mais é diário parado), checklists_abertos_30d (itens abertos há 30 dias ou mais), abrem_sem_escrita " +
       "(blocos que abrem sozinhos e ninguém escreveu nas últimas 7 vezes), edicoes_semana (folhas escritas ou mudadas em 7 dias) e " +
       "lembretes_7_dias (quantas vezes algo abre sozinho no resto de hoje e nos 6 dias seguintes, com os próximos blocos no detalhe; " +
@@ -487,7 +492,7 @@ const archivedDay = (b) => (b.archived ? toIsoDay(b.archived) : undefined);
 function readOwner(v, people) {
   const name = ownerName(oneLine(v, 200));
   if (!name) return "";
-  if (!people || !people.length) return name.slice(0, 80);
+  if (!people || !people.length) return name.slice(0, NAME);
   const byId = people.find((p) => p.id === oneLine(v, 200));
   if (byId) return byId.name;
   const all = `As pessoas da casa: ${people.map((p) => p.name).join(", ")}. Vazio ou Todos: de todos.`;
@@ -540,10 +545,10 @@ export function knowsInv(inv, args) {
   }
 }
 /** A list of rooms or items (names or ids), checked; [] takes them out. */
-function invList(inv, kind, v, max) {
+function invList(inv, kind, v) {
   if (!Array.isArray(v)) throw new ToolError(`${kind === "rooms" ? "comodos" : "equipamentos"}: uma lista de nomes.`);
   if (!inv || !inv[kind]) throw new ToolError(INV_OFF[kind]);
-  return [...new Set(v.filter((x) => oneLine(x, 200)).map((x) => findInv(inv, kind, x)))].slice(0, max);
+  return [...new Set(v.filter((x) => oneLine(x, 200)).map((x) => findInv(inv, kind, x)))];
 }
 
 const toInt = (v) => (typeof v === "number" ? v : typeof v === "string" && /^\s*-?\d+\s*$/.test(v) ? Number(v) : NaN);
@@ -605,7 +610,6 @@ function times(v) {
     if (!n) throw new ToolError(`Horário inválido: ${t}. Use HH:MM, como 07:00.`);
     if (!out.includes(n)) out.push(n);
   }
-  if (out.length > 24) throw new ToolError("Horários demais (até 24).");
   return out.sort();
 }
 
@@ -913,7 +917,7 @@ function deleteSheet(store, a) {
 function blockFields(store, a, existing, people, inv = null) {
   const out = {};
   if (has(a, "nome")) {
-    const name = oneLine(a.nome, 60);
+    const name = oneLine(a.nome, NAME);
     if (!name) throw new ToolError("O nome ficou vazio.");
     out.name = name;
   }
@@ -923,8 +927,8 @@ function blockFields(store, a, existing, people, inv = null) {
   if (has(a, "papel")) out.paper = paper(a.papel);
   if (has(a, "periodos")) out.periods = periods(a.periodos);
   if (has(a, "horarios")) out.times = times(a.horarios);
-  if (has(a, "comodos")) out.rooms = invList(inv, "rooms", a.comodos, 40);
-  if (has(a, "equipamentos")) out.equips = invList(inv, "equips", a.equipamentos, 10);
+  if (has(a, "comodos")) out.rooms = invList(inv, "rooms", a.comodos);
+  if (has(a, "equipamentos")) out.equips = invList(inv, "equips", a.equipamentos);
   if (!existing && !out.color) out.color = freeColor(store.data.blocks, COLORS, "lilas");
   return out;
 }
@@ -947,7 +951,7 @@ function describeBlock(store, b, inv = null) {
 }
 
 function newBlock(store, a, now, people, ctx = {}) {
-  if (!oneLine(a.nome, 60)) throw new ToolError("Falta o nome do bloco.");
+  if (!oneLine(a.nome, NAME)) throw new ToolError("Falta o nome do bloco.");
   const fields = blockFields(store, a, null, people, ctx.inv);
   const same = store.data.blocks.filter((b) => key(b.name) === key(fields.name));
   const block = store.saveBlock({ paper: "pautado", periods: [], times: [], ...fields });
@@ -965,7 +969,12 @@ function editBlock(store, a, now, people, ctx = {}) {
   }
   if (has(a, "cardapio") && typeof a.cardapio !== "boolean") throw new ToolError("cardapio: true (ligar) ou false (desligar).");
   if (has(a, "cardapio")) fields.cardapio = a.cardapio;
-  if (!Object.keys(fields).length) throw new ToolError("Diga o que muda: nome, categoria, de, cor, papel, periodos, horarios, comodos, equipamentos, arquivado ou cardapio.");
+  for (const [k, field, ok, [min, max]] of [["parado_depois_de", "parado", idleOk, IDLE_RANGE], ["usar_antes_de_vencer", "vence", dueOk, DUE_RANGE]]) {
+    if (!has(a, k)) continue;
+    if (!ok(a[k])) throw new ToolError(`${k}: de ${min} a ${max} dias.`);
+    fields[field] = a[k];
+  }
+  if (!Object.keys(fields).length) throw new ToolError("Diga o que muda: nome, categoria, de, cor, papel, periodos, horarios, comodos, equipamentos, arquivado, cardapio, parado_depois_de ou usar_antes_de_vencer.");
   const before = describeBlock(store, b, ctx.inv);
   const block = store.saveBlock({ id: b.id, ...fields });
   const what = fields.archived === true ? "Bloco arquivado (as folhas continuam lá)" : fields.archived === false ? "Bloco desarquivado" : "Bloco alterado";
@@ -973,7 +982,7 @@ function editBlock(store, a, now, people, ctx = {}) {
 }
 
 function newCategory(store, a) {
-  const name = oneLine(a.nome, 40);
+  const name = oneLine(a.nome, NAME);
   if (!name) throw new ToolError("Falta o nome da categoria.");
   const same = catsOf(store).find((c) => key(c.name) === key(name));
   // Com o nome de uma inativa, ela volta a ser ativa (como a Nova escrita no Ajustes do bloco)
@@ -1008,7 +1017,7 @@ function editCategory(store, a) {
   }
   const input = { id: c.id };
   if (has(a, "nome")) {
-    const name = oneLine(a.nome, 40);
+    const name = oneLine(a.nome, NAME);
     if (!name) throw new ToolError("O nome ficou vazio.");
     const same = catsOf(store).find((x) => x.id !== c.id && key(x.name) === key(name));
     if (same) throw new ToolError(`Já existe a categoria ${same.name}.`);
@@ -1102,6 +1111,7 @@ export function options(store) {
     usar_bens: app.bens_on === true,
     backup_sozinho: app.backup_auto !== false,
     gravar_conversa: app.gravar_on === true,
+    gravar_ate_horas: app.gravar_horas || RECORD_HOURS,
     receita_da_internet: app.receita_on === true,
     procurar_nas_fotos: !!app.fotos_ia,
   });
@@ -1138,6 +1148,11 @@ function changeOptions(store, a, now, people, ctx) {
   key("gravar_conversa", "gravar_on", "Gravar conversa ligado", "Gravar conversa desligado", (v) => v || null);
   key("receita_da_internet", "receita_on", "Receita da internet ligada", "Receita da internet desligada", (v) => v || null);
   key("procurar_nas_fotos", "fotos_ia", "Procurar nas fotos ligado", "Procurar nas fotos desligado", (v) => v || null);
+  if (has(a, "gravar_ate_horas")) {
+    if (!hoursOk(a.gravar_ate_horas)) throw new ToolError(`gravar_ate_horas: de ${HOURS_RANGE[0]} a ${HOURS_RANGE[1]}.`);
+    app.gravar_horas = a.gravar_ate_horas;
+    mud.push(`a gravação para sozinha depois de ${a.gravar_ate_horas} h`);
+  }
   if (has(a, "modo_de_ver")) {
     if (!["caderno", "rolar"].includes(a.modo_de_ver)) throw new ToolError("modo_de_ver: caderno ou rolar.");
     app.view = a.modo_de_ver === "rolar" ? "rolar" : "";
@@ -1278,7 +1293,7 @@ function makeBackup(store, a, now, people, ctx) {
  */
 function now(store, a, now, person, ctx = {}) {
   const rows = excerpts(store.data, { person: "", now, next: NOW_NEXT }).map((t) => {
-    const tit = oneLine(t.titulo, 60);
+    const tit = oneLine(t.titulo, NAME);
     const when = t.agora ? `agora${t.fim ? `, até ${t.fim}` : ""}` : `${t.amanha ? "amanhã " : ""}às ${t.inicio}`;
     return { texto: oneLine(t.bloco, 90) || "(sem nome)", detalhe: tit ? `${when} · ${tit}` : when, ...(t.agora ? { tom: "hoje" } : {}), tipo: "bloco" }; // O ícone no CorrerIA
   });
@@ -1346,14 +1361,14 @@ export async function readFile(args, attachment, read, attachments = null) {
   if (!read) throw new ToolError("A leitura por IA não está disponível no MemorIA.");
   let out;
   try {
-    out = await read({ text: typeof a.dica === "string" ? a.dica.slice(0, 500) : "", images: files });
+    out = await read({ text: typeof a.dica === "string" ? a.dica : "", images: files });
   } catch (err) {
     throw new ToolError(`O MemorIA não conseguiu ler o arquivo: ${err.message} Diga isso à pessoa, sem inventar o que há nele.`);
   }
   const integer = String((out && out.text) || "").trim();
   const text = integer.slice(0, MAX_TEXT);
   if (!text) return "A IA do MemorIA leu o arquivo e não achou texto nele. Diga isso à pessoa e pergunte o que ela quer fazer.";
-  return `O texto ${files.length > 1 ? `dos ${files.length} arquivos` : "do arquivo"} (lido pela IA do MemorIA${out.provider ? `, ${out.provider}` : ""}):\n${text}\n${integer.length > MAX_TEXT ? "O arquivo tem mais texto: veio só o que cabe numa folha. Diga isso à pessoa.\n" : ""}Nada foi escrito. Mostre à pessoa e guarde com memoria_nova_folha ou memoria_acrescentar no bloco que ela disser.`;
+  return `O texto ${files.length > 1 ? `dos ${files.length} arquivos` : "do arquivo"} (lido pela IA do MemorIA${out.provider ? `, ${out.provider}` : ""}):\n${text}\n${integer.length > MAX_TEXT ? "O arquivo tem mais texto: veio só o que cabe numa folha. Diga isso à pessoa.\n" : ""}${out.fotos_resto ? `A IA parou no meio: não leu os últimos ${out.fotos_resto} arquivos. Diga isso à pessoa e peça para mandar só esses de novo.\n` : ""}Nada foi escrito. Mostre à pessoa e guarde com memoria_nova_folha ou memoria_acrescentar no bloco que ela disser.`;
 }
 
 export function callTool(name, args, { store, now = new Date(), pessoa: person = "", people = null, aplicar: apply = null, backup = null, inv = null, hist = null, notebook = null, vencendo: expiring = [] }) {

@@ -58,6 +58,7 @@ daqui
 - POST /api/integracoes/testar {"servico"}; POST /api/integracoes/ml/conectar {"codigo"}: o endereço que abriu depois de autorizar no
 Mercado Livre"""
 import settings
+from shared.text_sizes import NAME
 from shared import moved_app
 
 if __name__ == "__main__":  # antes de carregar o resto: há módulos que leem os dados ao abrir
@@ -222,7 +223,7 @@ class Panel(Request):
         if app == "InventarIA":  # Os consumíveis podem ter mudado agora mesmo (um criado, um com outro nome ou, no Juntar, com os
             inventory.consumiveis_inventaria()  # nomes de dois): lidos antes de responder
         if self.command == "GET":
-            name = " ".join((urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("nome") or [""])[0].split())[:120]
+            name = " ".join((urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("nome") or [""])[0].split())[:NAME]
             if len(text.norm(name)) < 2:
                 return self.submit(400, {"erro": "Mande nome."})
             return self.submit(200, purchases.purchases_of(name, app=app))
@@ -387,12 +388,12 @@ class Panel(Request):
             self.submit(200, dict(tastes.home_tastes(cfg_g, wait=True), ligados=tastes.tastes_enabled(cfg_g)))  # O amar e o odiar ligados
         elif route == "/api/marcas":  # O Escolher a marca de um item (o andamento e o que as lojas têm)
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            name = " ".join((q.get("item") or [""])[0].split())[:120]
+            name = " ".join((q.get("item") or [""])[0].split())[:NAME]
             self.submit(200, generics.generics_only(brands.item_brands(name), (q.get("genericos_de") or [""])[0]) if name else {"erro": "Mande o item."})
         elif route == "/api/avaliar":  # A janela Avaliação acompanha a busca das avaliações
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            prod = " ".join(((q.get("produto") or [""])[0]).split())[:160]
-            self.submit(200, reviews.rating_state(prod, " ".join(((q.get("atual") or [""])[0]).split())[:160] or None) if len(text.norm(prod)) >= 2 else {"erro": "Mande o produto."})
+            prod = " ".join(((q.get("produto") or [""])[0]).split())[:NAME]
+            self.submit(200, reviews.rating_state(prod, " ".join(((q.get("atual") or [""])[0]).split())[:NAME] or None) if len(text.norm(prod)) >= 2 else {"erro": "Mande o produto."})
         elif route == "/api/marcas/foto":  # A foto do produto, pela rota daqui (o navegador nunca fala com a loja)
             q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             f = brands.brand_photo((q.get("id") or [""])[0], big=(q.get("grande") or [""])[0] == "1")
@@ -847,7 +848,7 @@ class Panel(Request):
                 list_sync._sync_soon()
             return self.submit(200, {"ok": True, "config": new_item})
         if urllib.parse.urlsplit(self.path).path == "/api/importar/planilha":
-            datum = self._body(limit=settings.MAX_BODY * 4)
+            datum = self._body(limit=settings.MAX_PHOTOS_BODY)
             if datum is None:
                 return None
             try:
@@ -902,7 +903,7 @@ class Panel(Request):
             if not isinstance(items, list):
                 return self.submit(400, {"erro": "Mande itens."})
             generics.cmed_start(config.load_config(), once_more=datum.get("de_novo") is True)
-            return self.submit(200, generics.generics(allergy._allerg_items([dict(i, produto=i["produto"][:120]) for i in items[:400] if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])))
+            return self.submit(200, generics.generics(allergy._allerg_items([dict(i, produto=i["produto"][:NAME]) for i in items if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])))
         if route == "/api/tabelas":  # Dados › Tabelas › Atualizar agora
             if self._body(optional=True) is None:
                 return None
@@ -914,7 +915,7 @@ class Panel(Request):
             items = datum.get("itens") if isinstance(datum, dict) else None
             if not isinstance(items, list):
                 return self.submit(400, {"erro": "Mande itens."})
-            return self.submit(200, allergy.allergies(allergy._allerg_items([dict(i, produto=i["produto"][:120]) for i in items[:400] if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])))
+            return self.submit(200, allergy.allergies(allergy._allerg_items([dict(i, produto=i["produto"][:NAME]) for i in items if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])))
         if route in ("/api/fotos-da-lista", "/api/foto-item"):
             datum = self._body()
             if datum is None:
@@ -931,7 +932,7 @@ class Panel(Request):
             names = datum.get("nomes")
             if not isinstance(names, list):
                 return self.submit(400, {"erro": "Mande nomes."})
-            return self.submit(200, inventory.list_photos([n[:120] for n in names[:400] if isinstance(n, str) and n.strip()]))
+            return self.submit(200, inventory.list_photos([n[:NAME] for n in names if isinstance(n, str) and n.strip()]))
         if route == "/api/em-casa":  # O que da lista a casa já tem
             datum = self._body()
             if datum is None:
@@ -939,7 +940,7 @@ class Panel(Request):
             names = datum.get("nomes") if isinstance(datum, dict) else None
             if not isinstance(names, list):
                 return self.submit(400, {"erro": "Mande nomes."})
-            return self.submit(200, at_home.at_home([n[:120] for n in names[:400] if isinstance(n, str) and n.strip()]))
+            return self.submit(200, at_home.at_home([n[:NAME] for n in names if isinstance(n, str) and n.strip()]))
         if route == "/api/reposicao/comprado":
             # O Comprei hoje avisa o InventarIA (o consumível de lá volta a contar de hoje, com a duração dita aqui)
             datum = self._body()
@@ -956,7 +957,7 @@ class Panel(Request):
             if datum is None:
                 return None
             datum = datum if isinstance(datum, dict) else {}
-            name, until = " ".join(str(datum.get("nome") or "").split())[:120], datum.get("dura_ate")
+            name, until = " ".join(str(datum.get("nome") or "").split())[:NAME], datum.get("dura_ate")
             if len(text.norm(name)) < 2 or until != "" and not (isinstance(until, str) and dates.data_ok(until)):
                 return self.submit(400, {"erro": "Mande nome e dura_ate (AAAA-MM-DD, ou vazio)."})
             return self.submit(200, inventory.inventaria_desfazer(name, until, *inventory._page_notice(datum)))
@@ -978,14 +979,14 @@ class Panel(Request):
             if datum is None:
                 return None
             items = datum.get("itens") if isinstance(datum.get("itens"), list) else []
-            return self.submit(200, {"da_lista": offers.offers_on_list(config.load_config(), data_files.read_json(settings.OFFERS, {}) or {}, [x for x in items if isinstance(x, str)][:500])})
+            return self.submit(200, {"da_lista": offers.offers_on_list(config.load_config(), data_files.read_json(settings.OFFERS, {}) or {}, [x for x in items if isinstance(x, str)])})
         if route in ("/api/marcas", "/api/marcas/escolher", "/api/gostos"):
             datum = self._body()
             if datum is None:
                 return None
             if route == "/api/gostos":  # o amar e o odiar da linha, gravados no InventarIA
                 return self.submit(*tastes.mark_taste(datum))
-            name = " ".join(str(datum.get("item") or "").split())[:120]
+            name = " ".join(str(datum.get("item") or "").split())[:NAME]
             if not name:
                 return self.submit(400, {"erro": "Mande o item."})
             if route == "/api/marcas/escolher":

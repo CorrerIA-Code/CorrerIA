@@ -10,7 +10,7 @@
 
 O **⋯** da folha tem o horário próprio, mover para outro bloco, **Adicionar link**, copiar o texto, **Wi-Fi da visita**, **Versões desta folha** e apagar. Com algum item marcado, também **Limpar marcados**, com **Desfazer**. A folha apagada fica 30 dias em **Mais › Configurações › Dados › Apagados**.
 
-**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada; ficam as 5 últimas.
+**Versões desta folha** mostra como ela era antes, com a data e o texto. **Voltar a esta** traz o texto de volta. O MemorIA guarda uma versão quando a folha muda depois de uma hora parada, e nenhuma sai.
 
 ### Caixas de marcar e Pronto
 
@@ -30,7 +30,7 @@ Fora da escrita, um toque na caixa marca como feito, e outro desmarca. No **Agor
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/foto-na-folha.webp" width="260" alt="Uma foto na folha"></p>
 
-**Foto**, na barra da escrita: **Tirar foto** abre a câmera, e **Escolher foto** abre as do aparelho, até 6 de uma vez. Elas entram embaixo da linha do cursor ou ao lado das que já estão nela.
+**Foto**, na barra da escrita: **Tirar foto** abre a câmera, e **Escolher foto** abre as do aparelho, quantas você quiser. Elas entram embaixo da linha do cursor ou ao lado das que já estão nela.
 
 - Um toque na foto abre em tela cheia. **Tirar da folha** fica ali, com o **Desfazer**.
 - Cada foto é reduzida para 1600 pontos no lado maior, uns 500 KB. No texto fica só a marca dela, como `[Foto ab12cd3h]`. Quem recebe a folha pelo **Copiar** ou pelo Gemini Notebook recebe só o texto.
@@ -61,7 +61,7 @@ Em **⋯ › Adicionar link**, cole o **Link** e, se quiser, um **Nome**, como �
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/telefones.webp" width="260" alt="O Ligar e o WhatsApp ao lado dos telefones"></p>
 
-Um telefone com DDD escrito na folha ganha o **Ligar** ao lado dele e, no celular (nove números, começando com 9), também o **WhatsApp**. Vale para `(51) 99999-1234`, `51 99999 1234`, `+55 51 99999-1234` e para o `0800` e o `0300`, que só ligam. Na resposta da **Conversa**, os botões também aparecem.
+Um telefone com DDD escrito na folha ganha o **Ligar** ao lado dele e, no celular (nove números, começando com 9), também o **WhatsApp**. Vale para `(51) 99999-1234`, `51 99999 1234`, `+55 51 99999-1234` e para o `0800` e o `0300`, que só ligam. Na resposta da **Conversa**, os botões também aparecem. Um de outro país, escrito com o **+** e o código, como `+351 912 345 678`, também ganha os botões. Numa casa fora do Brasil, são esses que valem.
 
 - O texto da folha não muda: os botões são só da tela, e somem enquanto você escreve.
 - Sem o DDD não há botão: o MemorIA não sabe de que cidade é.

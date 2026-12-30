@@ -20,7 +20,7 @@ import { loadsRoutes } from "./route.js";
 import { refreshesRegion, iaOn, deliveryKm } from "./settings-options.js";
 import { MKT_API, viaApi, renderStores } from "./stores.js";
 
-enableDueDate('delivery-km', {prontos:[], un:['km'], ex:25, rot:'Distância em km', faixa:function(){ return [Math.floor(state.raio_km) + 1, 50]; }, valor:function(){ return {n:deliveryKm(), un:'km'}; },
+enableDueDate('delivery-km', {prontos:[], un:['km'], ex:25, rot:'Distância em km', faixa:function(){ return [Math.floor(state.raio_km) + 1, 200]; }, valor:function(){ return {n:deliveryKm(), un:'km'}; },
   guarda:function(p){ state.online.entrega_km = p.n; save('Mercados que entregam: até ' + comma(p.n) + ' km'); refreshesRegion(); }});
 
 // ----- chave guardada: o campo aparece preenchido (••••); tocar nele limpa para colar outra -----

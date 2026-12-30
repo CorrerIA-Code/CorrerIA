@@ -153,10 +153,10 @@ class DoInventaria(RouteList):
             self.S.read_list("t", [], text)
             return self.S.READINGS["t"]["itens"]
         its = le()
-        self.assertEqual(len(its), 60)
+        self.assertEqual(len(its), 64)
         self.assertEqual([(i.get("ja_na_lista"), bool(i.get("em_casa")), bool(i.get("escola"))) for i in its[:4]], [(True, False, False), (False, True, True), (False, False, True), (False, False, False)])
         response.pop("escola")
-        self.assertEqual((len(le()), any(i.get("escola") for i in le())), (40, False), "a lista do mercado pode pedir papel higiênico")
+        self.assertEqual((len(le()), any(i.get("escola") for i in le())), (64, False), "a lista do mercado pode pedir papel higiênico")
         self.assertTrue(any(i.get("escola") for i in le("Lista de material escolar do Davi")))
         response["escola"] = True
         self.S.correria_photos = lambda a, b: [(b"x", "image/jpeg")]

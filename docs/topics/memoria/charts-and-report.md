@@ -4,8 +4,8 @@
 
 Em **Mais › Gráficos**: só os que dizem se algo vai bem ou mal. O que precisa de atenção fica em vermelho. O **Filtros** tem o **De quem é** (uma pessoa, **Da casa** ou **Todos**) e o **Incluir arquivados**.
 
-- Três números: **Parados** (blocos sem escrita há mais de 60 dias), **Sem escrever** (dias desde a última folha escrita ou mudada) e **Itens abertos** (caixas sem marcar há 30 dias ou mais).
-- **Blocos parados**: sem escrita há 30 dias ou mais; mais de 60, em vermelho.
+- Três números: **Parados** (blocos sem escrita há mais do dobro do prazo deles), **Sem escrever** (dias desde a última folha escrita ou mudada) e **Itens abertos** (caixas sem marcar há 30 dias ou mais).
+- **Blocos parados**: sem escrita há 30 dias ou mais; com o dobro disso, em vermelho. Um caderno que você usa uma vez por ano não precisa viver parado: no **⋯** dele, em **Ajustes do bloco › Parado depois de**, escolha outro prazo.
 - **Hábito de escrita**: as últimas 16 semanas, cada quadrado um dia. Sem escrever há 14 dias, **Diário parado**.
 - **Itens sem marcar há muito tempo**: os itens com caixa sem marcar há 7 dias ou mais; 30 ou mais, em vermelho.
 - **Ritmo de escrita**: as folhas novas por mês nos últimos 6 meses; em vermelho quando o mês passado teve menos da metade da média dos 4 de antes.

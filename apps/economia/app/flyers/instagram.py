@@ -21,6 +21,7 @@ from shared import api_versions
 GRAPH = os.environ.get("OFERTAS_GRAPH", "https://graph.facebook.com/{v}")  # a versão vem da tabela (shared/api_versions.py)
 INSTAGRAM = os.path.join(settings.DATA, "instagram.json")
 INSTA_DAYS = 8
+PAGES_STOP = 100  # só contra uma resposta que nunca acaba
 MAX_NEW_INSTA = 3
 OFFER_CAPTION = re.compile(r"(?i)(oferta|promo|encarte|v[aá]lid|imbat|pre[cç]o|desconto|sald[aã]o|show de|feir[aã]o|"
                             r"ter[cç]a|quarta|quinta|sexta|fim de semana|semana|R\$|a[cç]ougue|hortifr|leve \d)")
@@ -73,11 +74,17 @@ def graph_get(full_path, params, token, timeout=25):
 
 def insta_account(token):
     """A conta profissional do Instagram ligada a uma página do Facebook da chave: (id, usuário)."""
-    d = graph_get("me/accounts", {"fields": "name,instagram_business_account{id,username}", "limit": 50}, token)
-    for pg in d.get("data") or []:
-        ig = pg.get("instagram_business_account") or {}
-        if ig.get("id"):
-            return ig["id"], ig.get("username")
+    after = ""
+    for _ in range(PAGES_STOP):
+        d = graph_get("me/accounts", {"fields": "name,instagram_business_account{id,username}", "limit": 50, **({"after": after} if after else {})}, token)
+        for pg in d.get("data") or []:
+            ig = pg.get("instagram_business_account") or {}
+            if ig.get("id"):
+                return ig["id"], ig.get("username")
+        paging = d.get("paging") if isinstance(d.get("paging"), dict) else {}
+        after = ((paging.get("cursors") or {}).get("after") or "") if paging.get("next") else ""
+        if not after:
+            break
     return None, None
 
 
@@ -144,7 +151,7 @@ def insta_posts(handle, cache, force=False):
 
 
 def flyer_posts(posts):
-    """Posts de oferta dos últimos dias, pela legenda: [{id, url, de, imgs, legenda}] (até 3)."""
+    """Posts de oferta dos últimos dias, pela legenda: [{id, url, de, imgs, legenda}]."""
     limit = (datetime.fromisoformat(dates.today_br()) - timedelta(days=INSTA_DAYS)).date().isoformat()
     out = []
     for p in posts:
@@ -157,10 +164,10 @@ def flyer_posts(posts):
             imgs = [p.get("media_url")]
         else:
             imgs = [c.get("media_url") for c in ((p.get("children") or {}).get("data") or []) if c.get("media_type") == "IMAGE"]
-        imgs = [u for u in imgs if text.url_ok(u)][:6]
+        imgs = [u for u in imgs if text.url_ok(u)]
         if imgs:
             out.append({"id": str(p.get("id")), "url": p.get("permalink"), "de": ts, "imgs": imgs, "legenda": str(p.get("caption") or "")[:400]})
-    return out[:3]
+    return out
 
 
 def instagram_stores(cfg, cats=None, categories=None):

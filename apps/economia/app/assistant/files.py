@@ -11,6 +11,7 @@ from services import at_home, spending
 import settings
 import state
 from assistant import schema
+from shared.text_sizes import NAME
 
 
 def read_correria_invoice(photos, hint=""):
@@ -24,13 +25,12 @@ def read_correria_invoice(photos, hint=""):
     r = r if isinstance(r, dict) else {}
     items = []
     for it in r.get("itens") if isinstance(r.get("itens"), list) else []:
-        prod = text.clipped_text(it.get("produto"), 80) if isinstance(it, dict) else ""
+        prod = text.clipped_text(it.get("produto"), NAME) if isinstance(it, dict) else ""
         if prod and spending._paid_amount(it.get("preco")):  # o número pode vir como texto («43,00»)
             items.append((prod, spending._paid_amount(it["preco"]), spending._paid_quantity(it.get("quantidade"))))
     if not items:
         return "A IA do EconomIA leu a foto e não achou uma nota de compra com itens e preços. Diga isso à pessoa e pergunte o que ela quer fazer."
-    items = items[:60]
-    store, data = text.clipped_text(r.get("loja"), 60), str(r.get("data") or "")
+    store, data = text.clipped_text(r.get("loja"), NAME), str(r.get("data") or "")
     data = data if dates.data_ok(data) and data <= dates.today_br() else ""
     total = money.number(r.get("total"))
     total = total if total and total < 10000000 else round(sum(p for _, p, _ in items), 2)
@@ -48,12 +48,9 @@ def read_correria_invoice(photos, hint=""):
               "nota; os outros não entram. O gasto (o total) vai para o GerencIA, se houver.")
 
 
-MAX_CORRERIA_PHOTOS = 6
-
-
 def correria_photos(attachment, attachments=None):
-    """As fotos que o CorrerIA mandou (anexos, todas da mensagem; ou só o anexo), [(bruto, mime)], até 6; o PDF fica de fora."""
-    item_list = [x for x in (attachments if isinstance(attachments, list) and attachments else [attachment]) if isinstance(x, dict)][:MAX_CORRERIA_PHOTOS]
+    """As fotos que o CorrerIA mandou (anexos, todas da mensagem; ou só o anexo), [(bruto, mime)]; o PDF fica de fora."""
+    item_list = [x for x in (attachments if isinstance(attachments, list) and attachments else [attachment]) if isinstance(x, dict)]
     photos, other_items = [], 0
     for x in item_list:
         b64 = x.get("b64") if isinstance(x.get("b64"), str) else ""
@@ -114,5 +111,6 @@ def read_correria_file(a, attachment, attachments=None):
                       + (f" [{it['alergia']['txt'].rstrip('.')}]" if it.get("alergia") else ""))
     where = "Na foto (lida" if len(photos) == 1 else f"Nas {len(photos)} fotos (lidas"
     return (f"{where} pela IA do EconomIA) {'há 1 item' if len(items) == 1 else f'há {len(items)} itens'}:\n" + "\n".join(rows)
+            + (f"\nA IA parou no meio, e o resto não foi lido: {r['falhou']} Diga isso à pessoa." if r.get("resto") else "")
             + ("\nA escola não pode pedir material de uso coletivo (Lei 12.886/2013)." if any(it.get("escola") for it in items) else "")
             + "\nNada foi posto na lista. Mostre à pessoa e use economia_por_na_lista com os que ela quiser.")

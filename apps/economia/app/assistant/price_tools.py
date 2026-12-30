@@ -16,6 +16,7 @@ from services import allergy, ethanol, fair_price, fuel, generics, numbers, offe
 import settings
 from stores import cart, direct as stores_direct, map as map_mod, names, sites
 from assistant import schema
+from shared.text_sizes import NAME
 
 
 def _tool_good_price(a, cfg, of):
@@ -70,7 +71,7 @@ def _tool_offers(a, cfg, of):
     except (TypeError, ValueError):
         raise schema.ToolError("limite é um número de 1 a 50.") from None
     limit = max(1, min(schema.MAX_CORRERIA_OFFERS, limit))
-    store, search = text.norm(a.get("loja") or ""), " ".join(str(a.get("busca") or "").split())[:80]
+    store, search = text.norm(a.get("loja") or ""), " ".join(str(a.get("busca") or "").split())[:NAME]
     every_one = [o for o in offers._live_offers(cfg, of)[0] if (not cat or o["_cat"] == cat) and (not store or store in text.norm(o["_loja"]))]
     # As ordens e o filtro do cartão Ofertas (o Ordenar por e o Só o que está na lista)
     in_list = offers.offers_on_list(cfg, of, shopping_list.list_names(cfg)) if a.get("so_da_lista") or order == "para_voce" else {}
@@ -117,9 +118,9 @@ def _tool_price(a, cfg, of):
         items = []
     dl = {text.norm(i["produto"]): i for i in export.list_data(cfg, of)[0]} if items else {}
     free_of_charge = popular_pharmacy.home_free_stuff(cfg)
-    medicines = generics.generics(allergy._allerg_items(items) if items else [(prod[:120], "", "")], cfg, of)["itens"]
-    if not items and medicines.get(prod[:120]):
-        rows.append(f"{prod}: {cmed.sentence(medicines[prod[:120]], money.br_price)}.")
+    medicines = generics.generics(allergy._allerg_items(items) if items else [(prod[:NAME], "", "")], cfg, of)["itens"]
+    if not items and medicines.get(prod[:NAME]):
+        rows.append(f"{prod}: {cmed.sentence(medicines[prod[:NAME]], money.br_price)}.")
     for item in items:
         data = dl.get(text.norm(config.name_of_item(item)))
         if data and data["precos"]:
@@ -286,7 +287,7 @@ def _tool_quotas(a, cfg, of):
 
 def _tool_cart(a, cfg, of):
     """O simulate_cart pela IA (a tela faz o mesmo no Roteiro)."""
-    store = " ".join(str(a.get("loja") or "").split())[:60]
+    store = " ".join(str(a.get("loja") or "").split())[:NAME]
     if not cart.store_cart(store):
         with_cart = ", ".join(sorted(v["nome"] for v in stores_direct.all_direct().values()))
         raise schema.ToolError(f"loja: uma loja com o carrinho no site. {f'As daqui: {with_cart}.' if with_cart else 'Nenhuma das lojas daqui tem.'}")
@@ -305,12 +306,12 @@ def _tool_cart(a, cfg, of):
 
 def _tool_rate(a, cfg, of):
     """Economia_avaliar_produto: a avaliação guardada (30 dias) ou a IA com a busca na web agora, como o Avaliar."""
-    prod = " ".join(str(a.get("produto") or "").split())[:160]
+    prod = " ".join(str(a.get("produto") or "").split())[:NAME]
     if len(text.norm(prod)) < 2:
         raise schema.ToolError("Mande o produto, com a marca e o tamanho.")
     if not options.is_ai_enabled(cfg):
         raise schema.ToolError(options.AI_DISABLED)
-    current = " ".join(str(a.get("comparar_com") or "").split())[:160] or None
+    current = " ".join(str(a.get("comparar_com") or "").split())[:NAME] or None
     current = None if current and text.norm(current) == text.norm(prod) else current
     d = None if a.get("de_novo") is True else reviews.stored_rating(prod, current)
     if d is None:
@@ -357,13 +358,10 @@ def _tool_fuel(a, cfg, of):
     return "\n".join(out)
 
 
-NEVER_MAX = 40  # o tamanho de uma palavra de Nunca mostrar, o mesmo da tela (o #nuncaProdIn e o normaliza)
-
-
 def _tool_never(a, cfg, of):
     p = cfg.setdefault("perfil", {})
     item_list = p.setdefault("nunca_produtos", [])
-    word = " ".join(str(a.get("palavra") or "").split())[:NEVER_MAX].strip()
+    word = " ".join(str(a.get("palavra") or "").split())[:NAME].strip()
     if not word:
         return ("Nunca mostrar: " + ", ".join(item_list) + ".") if item_list else "Nenhuma palavra em Nunca mostrar.", None
     if a.get("tirar") is True:
@@ -374,7 +372,5 @@ def _tool_never(a, cfg, of):
         return f"Volta a aparecer: {word}.", common._redoes("nunca_mostrar", {"palavra": word, "tirar": True}, word)
     if any(text.norm(x) == text.norm(word) for x in item_list):
         return f"{word} já está em Nunca mostrar.", None
-    if len(item_list) >= 100:
-        raise schema.ToolError("Já são 100 palavras em Nunca mostrar.")
     item_list.append(word)
     return f"Nenhuma oferta com «{word}» aparece mais.", common._redoes("nunca_mostrar", {"palavra": word}, word)

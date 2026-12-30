@@ -10,8 +10,9 @@ import { log, sendJson } from "../shared/http.js";
 import { DEV, store, ai, voice, aiOff, offError, usage, countAi, MEMORY_FILE, accountOf, say } from "../services/context.js";
 import { correria, recordings } from "../services/wiring.js";
 import { whoWrites } from "../services/people.js";
+import { PHOTOS_A_REQUEST } from "../shared/reading-parts.js";
 
-const MAX_UPLOAD = 30 * 1024 * 1024;
+const MAX_UPLOAD = 120 * 1024 * 1024;
 // Opções › Usar categorias (desligado, nem a Conversa nem o CorrerIA veem as categorias)
 const catsOff = () => store.data.app.cats_off === true;
 const writeOn = () => store.data.app.gravar_on === true && !aiOff();
@@ -169,9 +170,11 @@ export function handleExtract(req, res) {
         if (!AI_CASES.includes(err.code)) countAi(kind, { input, images, started, err });
         throw err;
       }
-      if (out.provider) countAi(kind, { entity: out.entity, input, output: out.text.length, images, started, uso: out.uso });
+      // cada parte lida é um pedido à IA
+      const { partes: parts = out.provider ? [{ letras: out.text.length, uso: out.uso }] : [], ...answer } = out;
+      parts.forEach((p, n) => countAi(kind, { entity: out.entity, input: n ? 0 : input, output: p.letras, images: Math.max(0, Math.min(PHOTOS_A_REQUEST, images - n * PHOTOS_A_REQUEST)), started, uso: p.uso }));
       log.info(`Leitura por IA via ${out.provider}: ${out.text.length} caracteres em ${((Date.now() - started) / 1000).toFixed(1)}s`);
-      sendJson(res, 200, out);
+      sendJson(res, 200, answer);
     } catch (err) {
       log.warn(`Leitura por IA falhou: ${err.message}`);
       const setup = ["no_ai", "no_vision", "gone", "unavailable", "no_media", "ai_off"].includes(err.code);

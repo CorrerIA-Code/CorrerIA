@@ -274,14 +274,15 @@ test("1.17.0: Uso da IA counts the calls to the AI (the conversation and the rea
   await assert.rejects(a.call("memoria/ai/chat", { messages: [], context: {} }), /Escreva alguma coisa/);
   const res = await fetch(`${base}/api/extract`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "Reunião sexta 10h" }) });
   assert.equal(res.status, 200);
-  // A mensagem grande demais nem vai: a tela fica com ela como veio, e não conta como uso
+  // A mensagem comprida vai em partes, e cada parte conta como um pedido
   const big = await fetch(`${base}/api/extract`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: "Reunião sexta 10h\n".repeat(2000) }) });
-  assert.deepEqual([big.status, await big.json()], [413, { error: "Mensagem grande demais para a IA. Ela fica como veio.", code: "grande" }]);
+  assert.equal(big.status, 200);
+  assert.equal("partes" in (await big.json()), false, "as contas ficam no servidor");
   const u = await a.call("memoria/usage");
-  assert.equal(u.hoje.chamadas, before.hoje.chamadas + 2);
+  assert.equal(u.hoje.chamadas, before.hoje.chamadas + 6);
   assert.equal(u.hoje.tipos.conversa, (before.hoje.tipos.conversa || 0) + 1);
-  assert.equal(u.hoje.tipos.mensagem, (before.hoje.tipos.mensagem || 0) + 1);
-  assert.deepEqual(u.ultimas.slice(0, 2).map((c) => [c.tipo, c.resultado]), [["mensagem", "ok"], ["conversa", "ok"]]);
+  assert.equal(u.hoje.tipos.mensagem, (before.hoje.tipos.mensagem || 0) + 5);
+  assert.deepEqual(u.ultimas.slice(4, 6).map((c) => [c.tipo, c.resultado]), [["mensagem", "ok"], ["conversa", "ok"]]);
   assert.ok(u.hoje.tokens > 0);
   assert.equal(u.sensor, "sensor.memoria_ia_hoje");
   // One switch, Criar sensores (on from the start), for MemorIA agora and Chamadas de IA hoje
@@ -709,7 +710,7 @@ test("the edges of the server: what is too big, what is not JSON, a page already
   await a.call("memoria/block/delete", { block_id: another.id });
   await new Promise((r) => setTimeout(r, 150));
   assert.equal(b.events.length, heard, "no more events for it");
-  // a body that is not JSON; one larger than 30 MB (the Importar: 500 MB) is refused (the connection may close before the answer is read)
+  // a body that is not JSON; one larger than 120 MB (the Importar: 500 MB) is refused (the connection may close before the answer is read)
   for (const route of ["/api/extract", "/api/chat"]) {
     const res = await fetch(`${base}${route}`, { method: "POST", body: "isto não é json" });
     assert.deepEqual([res.status, res.headers.get("vary"), (await res.json()).error], [400, "Accept-Encoding", "JSON inválido"], route);
@@ -737,7 +738,7 @@ test("the edges of the server: what is too big, what is not JSON, a page already
       const chunk = Buffer.alloc(1024 * 1024, 97);
       let sent = 0;
       const more = () => {
-        while (sent < 32) {
+        while (sent < 122) {
           sent++;
           if (!req.write(chunk)) return req.once("drain", more);
         }

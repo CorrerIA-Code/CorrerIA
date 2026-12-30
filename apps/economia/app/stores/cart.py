@@ -11,7 +11,6 @@ from stores import direct as stores_direct
 # O carrinho de verdade no site da loja (VTEX): os itens de uma parada do roteiro, pelo CEP, com o preço de agora, o que tem no estoque, o
 # frete (entregar ou retirar) e as promoções. O produto de cada item é o que a busca achou; pelo link dele, a VTEX diz o SKU. Nada fica
 # guardado.
-CART_MAX = 40
 
 
 def store_cart(rid):
@@ -66,7 +65,7 @@ def simulate_cart(cfg, rid, items):
     links = {text.norm(i.get("produto")): next((v for r, v in (i.get("links") or {}).items() if store_cart(r) == k), None)
              for i in of.get("lista") or [] if isinstance(i, dict) and i.get("produto")}
     request, without = [], []
-    for it in items[:CART_MAX]:
+    for it in items:
         prod = text.clipped_text(it.get("produto"), 120) if isinstance(it, dict) else None
         if not prod:
             continue

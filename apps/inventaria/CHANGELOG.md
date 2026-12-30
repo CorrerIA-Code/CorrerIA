@@ -12,6 +12,7 @@
 
 - **Pilhas fracas**: seguem o número escolhido no CorrerIA, em **Configurações › Opções › Avisos › Avisar a bateria com**. Sem o CorrerIA, continua em 20%. Precisa do CorrerIA 1.241.0.
 - **Por dentro**: o endereço por onde o Google manda as páginas da pesquisa vem de uma tabela, que muda sem atualizar o módulo.
+- **Consertos**: o botão do WhatsApp de quem consertou usa o código do país da casa. Precisa do ResolvIA 2.212.0. O nome e o que foi feito vêm inteiros.
 
 ## 1.264.15
 

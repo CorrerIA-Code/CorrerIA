@@ -42,6 +42,33 @@ class StoreList(Scenario):
             with self.assertRaises(ValueError):
                 check(data)
 
+    def test_what_is_not_a_store_comes_from_the_table(self):
+        S = self.S
+        self.assertIsNone(S.store_list.SOCIAL_NETWORKS.get("rede.exemplo"))
+        self.data["de_fora"] += [{"site": "rede.exemplo", "tipo": "rede", "nome": "a Rede Exemplo"}, {"site": "guia.exemplo", "tipo": "guia"}]
+        self.data["atacados"].append("lualotes")
+        self.data["postos"].append("lunagas")
+        self.data["laboratorios"]["lua generico"] = "lunafarma"
+        S.store_list.use_table(self.data)
+        self.assertEqual(S.social_network("https://www.rede.exemplo/loja"), "a Rede Exemplo")
+        self.assertIn("guia.exemplo", S.store_list.GUIDES)
+        self.assertIn("lualotes", S.store_list.WHOLESALERS)
+        self.assertIn("lunagas", S.store_list.STATION_BRANDS)
+        self.assertEqual(S.cmed.LAB_NAMES["lua generico"], "lunafarma")
+
+    def test_the_table_of_before_and_a_bad_one(self):
+        S = self.S
+        old = {k: v for k, v in self.data.items() if k not in ("de_fora", "atacados", "postos", "laboratorios")}
+        S.store_list.check_table(old)
+        S.store_list.use_table(old)
+        self.assertTrue(S.store_list.SOCIAL_NETWORKS and S.store_list.WHOLESALERS and S.store_list.STATION_BRANDS, "a tabela de antes não apaga o que já se sabia")
+        for change in (lambda d: d["de_fora"].append({"site": "https://x.com", "tipo": "rede", "nome": "o X"}), lambda d: d["de_fora"].append({"site": "x.exemplo", "tipo": "outro"}), lambda d: d["de_fora"].append({"site": "x.exemplo", "tipo": "rede"}),
+                       lambda d: d["de_fora"].append({"site": "x.exemplo", "tipo": "guia", "nome": "o X"}), lambda d: d["atacados"].append("Dois Nomes"), lambda d: d.update(postos="shell"), lambda d: d["laboratorios"].update(x=3)):
+            data = copy.deepcopy(self.data)
+            change(data)
+            with self.subTest(data=str(data)[-120:]), self.assertRaises(ValueError):
+                S.store_list.check_table(data)
+
 
 if __name__ == "__main__":
     unittest.main()

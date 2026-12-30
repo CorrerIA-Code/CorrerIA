@@ -33,6 +33,7 @@ import { Session } from "./routes/session.js";
 import { autoBackup } from "./services/settings.js";
 import { handleTools, handleNow, handleNotes, handleSheets } from "./routes/other-apps.js";
 import { internalError, fromScreen } from "./routes/http.js";
+import { setCountry } from "./shared/phone-codes.js";
 if (!TOKEN) log.error("Sem SUPERVISOR_TOKEN. O homeassistant_api está ligado no MemorIA?");
 if (!store.arquivo.naoAbriu) historyLog.seed(store.data); // a casa que não abriu não tira do histórico as folhas dela
 store.onText = (page, before, who) => {
@@ -58,6 +59,7 @@ ha.on("ready", async () => {
       process.env.TZ = config.time_zone;
       log.info(`Fuso horário: ${config.time_zone}`);
     }
+    setCountry(config && config.country); // o código do telefone dos botões de ligar
   } catch (err) {
     log.warn(`get_config falhou: ${err.message}`);
   }

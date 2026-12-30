@@ -21,6 +21,8 @@ import { log } from "../shared/http.js";
 import { LiveTables } from "../shared/live-tables.js";
 import { TABLE as LIMITS, checkTable as checkLimits, notebookTextMax } from "./service-limits.js";
 import { TABLE as AI_ERRORS, checkTable as checkAiErrors, useTable as useAiErrors } from "../shared/ai-errors.js";
+import { TABLE as PHONES, checkPhoneCodes, usePhoneCodes } from "../shared/phone-codes.js";
+import { VIDEO_SITES, checkVideoSites, useVideoSites } from "./recipe.js";
 
 export const DEV = process.env.MEMORIA_DEV === "1";
 export const PORT = Number(process.env.PORT || 8099);
@@ -43,17 +45,22 @@ export const ai = new AI({ ha, log, mediaDir: MEDIA_DIR, selected: () => store.d
 export const voice = new Voice({ ha, rest: HA_REST, token: TOKEN, log, pick: () => store.data.app.voice_engine || "" });
 // Mais › Configurações › Integrações › Usar IA: off, nothing goes to the AI
 export const aiOff = () => store.data.app.ai_off === true;
-// As palavras que dizem por que a IA recusou e o tamanho que o Gemini Notebook aceita, das tabelas que ficam no GitHub: a que veio com o módulo ou a mais
-// nova, uma vez por dia e só com Usar IA ou o Gemini Notebook ligado
+// As palavras que dizem por que a IA recusou, o tamanho que o Gemini Notebook aceita, os DDDs e os códigos dos países, e os sites de vídeo, das tabelas que
+// ficam no GitHub: a que veio com o módulo ou a mais nova, uma vez por dia
 const tables = new LiveTables({
-  valid: { [AI_ERRORS]: checkAiErrors, [LIMITS]: checkLimits },
+  valid: { [AI_ERRORS]: checkAiErrors, [LIMITS]: checkLimits, [PHONES]: checkPhoneCodes, [VIDEO_SITES]: checkVideoSites },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
-  changed: () => useAiErrors(tables.data(AI_ERRORS)),
+  changed: () => useTables(),
 });
-useAiErrors(tables.data(AI_ERRORS));
-export const refreshTables = () => (aiOff() && !nbOn() ? Promise.resolve() : tables.refresh());
+function useTables() {
+  useAiErrors(tables.data(AI_ERRORS));
+  usePhoneCodes(tables.data(PHONES));
+  useVideoSites(tables.data(VIDEO_SITES));
+}
+useTables();
+export const refreshTables = () => tables.refresh();
 export const offError = () => Object.assign(new Error("A IA está desligada em Mais › Configurações › Integrações."), { code: "ai_off" });
 // Criar sensores (like the ResolvIA): one switch for all of them (MemorIA agora and Chamadas de IA hoje)
 export const sensorsOn = () => store.data.app.sensor !== false;

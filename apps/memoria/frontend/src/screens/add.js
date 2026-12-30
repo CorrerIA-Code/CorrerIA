@@ -5,6 +5,7 @@ import { INTERNET_RECIPE } from "./recipe.js";
 import { ymd, newId } from "../helpers/util.js";
 import { icon } from "../helpers/icon.js";
 import { SpeakBase } from "../shared/speak.js";
+import { restOf, unread } from "../shared/unread.js";
 
 export const AddScreen = (Base) => class extends SpeakBase(Base) {
   _speaking() {
@@ -114,27 +115,36 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     const token = (this._importToken = Date.now());
     const live = () => token === this._importToken && this._sheet === "new";
     const before = appending ? (this._form.result || "").trim() : "";
+    const pending = appending ? this._form.rest : null;
     try {
       const res = await this.api.extract({ text, images: images ? images.map(({ data, mime }) => ({ data, mime })) : undefined });
       if (!live()) return;
       const found = (res.text || "").trim();
       if (!found) {
         const msg = text ? "A IA não devolveu nada para essa mensagem." : "Não consegui ler essa foto. Tente mais de perto e com boa luz.";
-        if (appending) this._setForm({ step: "review", note: msg });
+        if (appending) this._setForm({ step: "review", note: msg, rest: pending });
         else this._setForm({ step: text ? "text" : "pick", error: msg });
         return;
       }
       this._haptic("success");
-      this._setForm({ step: "review", result: before ? `${before}\n\n${found}` : found, provider: res.provider || null, note: null, error: null });
+      const rest = unread(pending, res.resto || "", res.fotos_resto && images ? images.slice(-res.fotos_resto) : []);
+      this._setForm({ step: "review", result: before ? `${before}\n\n${found}` : found, provider: res.provider || null, note: rest ? `A IA parou no meio: ${restOf(rest)}.` : null, rest, error: null });
     } catch (err) {
       if (!live()) return;
       if (text) {
-        this._setForm({ step: "review", result: text.trim(), provider: "local", note: err.code === "grande" ? err.message : "A IA não respondeu, então mantive o texto como veio." });
+        this._setForm({ step: "review", result: before ? `${before}\n\n${text.trim()}` : text.trim(), provider: "local", rest: unread(pending, "", images || []), note: "A IA não respondeu, então mantive o texto como veio." });
         return;
       }
-      if (appending) this._setForm({ step: "review", note: err.message || "Algo deu errado" });
+      if (appending) this._setForm({ step: "review", note: err.message || "Algo deu errado", rest: unread(pending, "", images || []) });
       else this._setForm({ step: "pick", error: err.message || "Algo deu errado" });
     }
+  }
+
+  /** O fim da mensagem e as fotos que a IA não chegou a ler: o que vier entra embaixo do que já está na revisão. */
+  _readRest() {
+    const { text, images } = this._form.rest;
+    this._setForm({ step: "loading", note: null, rest: null, prevStep: "review", loadingText: "Lendo o resto…" });
+    return this._runExtract({ text, images: images.length ? images : undefined, appending: true });
   }
 
   _readText(useAi) {
@@ -265,6 +275,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
         ${f.heard ? html`<div class="heard">${icon("mic")}<span>${f.heard}</span></div>` : nothing}
         ${f.note ? html`<div class="imp-error soft">${icon(f.receita ? "info" : "sparkles")}<span>${f.note}</span></div>` : nothing}
         <textarea class="review-text" .value=${f.result} aria-label="Texto da folha" @input=${(e) => this._setForm({ result: e.target.value })}></textarea>
+        ${f.rest ? html`<div class="extra-row chip-row grid"><button class="pick imp-rest" @click=${() => this._readRest()}>${icon("scan-text")}<span>Ler o resto</span></button></div>` : nothing}
         ${ai.images && !f.receita
           ? html`<div class="extra-row chip-row grid two">
               <button class="pick" @click=${() => this._pickFiles("photos")}>${icon("images")}<span>Mais fotos</span></button>

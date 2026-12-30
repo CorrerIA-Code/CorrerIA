@@ -9,7 +9,7 @@ import { CAT, D, G, MODE } from "../core/state.js";
 import { activeCategory } from "../helpers/offers.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing, travar } from "../shared/lit.js";
-import { MAX_PHOTO_COUNT, shrinks } from "./list-photo.js";
+import { shrinks } from "./list-photo.js";
 import { storeDist } from "./route.js";
 
 // as sugestões do campo da loja: as lojas do tipo da aba (na aba Online, os mercados)
@@ -22,7 +22,7 @@ SUG_SOURCES.pagoLojas = function(){
   return Object.keys(G).filter(activeCategory).sort(function(a, b){ return storeDist(a) - storeDist(b); }).map(function(id){ return G[id].nome; });
 };
 $('flyer-file').addEventListener('change', function(){
-  var inp = this, fileList = [].slice.call(inp.files || []).slice(0, MAX_PHOTO_COUNT - encSel.length);
+  var inp = this, fileList = [].slice.call(inp.files || []);
   if (!fileList.length){ inp.value = ''; return; }
   Promise.all(fileList.map(shrinks)).then(function(urls){
     setEncSel(encSel.concat(urls)); inp.value = ''; renderEnc();
@@ -45,10 +45,11 @@ document.addEventListener('click', function(e){
   if (b.dataset.enc) $('flyer-store').value = b.dataset.enc;
   $('flyer-file').click();
 });
-function waitEnc(id, n){
+function waitEnc(id, n, done){
   setEncT(setTimeout(function(){
     fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
-      if (j.status === 'lendo' && n < 120) return waitEnc(id, n + 1);
+      var now = Number(arr(j.partes)[0]) || 0;
+      if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return waitEnc(id, now > (done || 0) ? 0 : n + 1, now);
       $('flyer-read').disabled = false;
       var msg = $('flyer-msg');
       if (j.status !== 'pronto'){ msg.className = 'hint err'; msg.textContent = j.erro || 'A leitura demorou demais. Tente de novo.'; return; }
@@ -56,9 +57,14 @@ function waitEnc(id, n){
       msg.className = 'hint ok';
       msg.textContent = (j.ofertas ? 'Li ' + j.ofertas + (j.ofertas > 1 ? ' ofertas' : ' oferta') + ' do ' + j.loja + '.' : 'Não achei ofertas legíveis do ' + j.loja + '.')
         + (itemList.length ? ' ' + (itemList.length > 1 ? itemList.length + ' itens da sua lista ganharam preço: ' : '1 item da sua lista ganhou preço: ') + itemList.join(', ') + '.' : '');
+      if (j.lidas){  // parou no meio: as fotos que faltaram ficam, para o próximo toque
+        msg.className = 'hint err'; msg.textContent += ' A IA leu ' + j.lidas[0] + ' de ' + j.lidas[1] + ' fotos. Toque em Ler com IA de novo para as outras. ' + (j.falhou || '');
+        var said = msg.textContent;
+        setEncSel(encSel.slice(j.lidas[0])); renderEnc(); msg.textContent = said; reloads(); return;
+      }
       setEncSel([]); draw(nothing, $('flyer-prev'));
       reloads();
-    }).catch(function(){ if (n < 120) waitEnc(id, n + 1); else $('flyer-read').disabled = false; });
+    }).catch(function(){ if (n < 120) waitEnc(id, n + 1, done); else $('flyer-read').disabled = false; });
   }, 1500));
 }
 $('flyer-read').addEventListener('click', function(){

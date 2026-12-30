@@ -1,5 +1,5 @@
 /* Os cupons. */
-import { errorMsg, read, noHA, toast } from "../api/server.js";
+import { errorMsg, read, noHA } from "../api/server.js";
 import { openCam, camCan } from "../components/barcode.js";
 import { onOpen, bIc } from "../components/title-icons.js";
 import { $, arr } from "../core/boot.js";
@@ -9,11 +9,12 @@ import { cuts, brDate, daysUntil, todayISO, norm, total, validity } from "../hel
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { renderHero } from "./home.js";
-import { ICO_MORE, MAX_PHOTO_COUNT, shrinks } from "./list-photo.js";
+import { ICO_MORE, shrinks } from "./list-photo.js";
 import { setSELLUNDO, toastUndo } from "./list.js";
 import { IC_L, joinWithAnd } from "./lists.js";
 import { NOTHING_FOUND, OF_SEARCH, OVERDUE_OPEN, findCoupon, renderScreenOffers, setOVERDUEOPEN } from "./offers.js";
 import { iaOn } from "./settings-options.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export function myCoupons(cat){
   return state.cupons_meus.filter(function(k){ return G[k.rede] && (!cat || G[k.rede].cat === cat) && (!k.valido_ate || daysUntil(k.valido_ate) >= 0); })
@@ -58,28 +59,29 @@ export function renderAccounts(){ renderCouponList(); }
 
 // ===== Cupons do app pelo print =====
 export var couponPhotos = [], coupT = null;
-function awaitReading(id, n, isReady, failure){
+var COUP_READ = [], COUP_REST = false;  // os cupons já lidos, e se a leitura parou no meio: os prints que faltaram ficam para o próximo toque
+function awaitReading(id, n, isReady, failure, done){
   coupT = setTimeout(function(){
     fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
-      if (j.status === 'lendo' && n < 120) return awaitReading(id, n + 1, isReady, failure);
+      var now = Number(arr(j.partes)[0]) || 0;  // muitos prints vão em partes: a cada parte lida, a espera recomeça
+      if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return awaitReading(id, now > (done || 0) ? 0 : n + 1, isReady, failure, now);
       if (j.status === 'pronto') isReady(j); else failure(j.erro || 'A leitura demorou demais. Tente de novo.');
-    }).catch(function(){ if (n < 120) awaitReading(id, n + 1, isReady, failure); else failure(noHA()); });
+    }).catch(function(){ if (n < 120) awaitReading(id, n + 1, isReady, failure, done); else failure(noHA()); });
   }, 1500);
 }
 function couponCloses(){
-  clearTimeout(coupT); couponPhotos = [];
+  clearTimeout(coupT); couponPhotos = []; COUP_READ = []; COUP_REST = false;
   $('coupon-box').hidden = true; draw(nothing, $('coupon-prev')); draw(nothing, $('coupon-items')); $('coupon-add-row').hidden = true; $('coupon-msg').textContent = ''; $('coupon-read').disabled = false;
 }
 export function renderCouponPhotos(){
   var n = couponPhotos.length;
   $('coupon-box').hidden = false; draw(nothing, $('coupon-items')); $('coupon-add-row').hidden = true; $('coupon-read').disabled = !n;
-  draw(chunks([couponPhotos.map(function(u, i){ return html`<div class="photo-th"><img src="${u}" alt="Print ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="photo-rm" data-i="${i}" aria-label="Tirar o print ${i + 1}">×</button></div>`; }), n < MAX_PHOTO_COUNT ? html`<label class="photo-add" for="coupon-file">${ICO_MORE}Mais prints</label>` : '']), $('coupon-prev'));
+  draw(chunks([couponPhotos.map(function(u, i){ return html`<div class="photo-th"><img src="${u}" alt="Print ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="photo-rm" data-i="${i}" aria-label="Tirar o print ${i + 1}">×</button></div>`; }), n ? html`<label class="photo-add" for="coupon-file">${ICO_MORE}Mais prints</label>` : '']), $('coupon-prev'));
   $('coupon-msg').className = 'hint';
   $('coupon-msg').textContent = n ? (n > 1 ? n + ' prints.' : '1 print.') + ' Junte todos e toque em Digitalizar com IA.' : 'Escolha os prints da carteira de cupons.';
 }
 $('coupon-file').addEventListener('change', function(){
-  var inp = this, allItems = [].slice.call(inp.files || []), fileList = allItems.slice(0, MAX_PHOTO_COUNT - couponPhotos.length);
-  if (allItems.length > fileList.length) toast('Até ' + MAX_PHOTO_COUNT + ' prints por leitura');
+  var inp = this, fileList = [].slice.call(inp.files || []);
   if (!fileList.length){ inp.value = ''; return; }
   Promise.all(fileList.map(shrinks)).then(function(urls){ couponPhotos = couponPhotos.concat(urls); inp.value = ''; renderCouponPhotos(); },
     function(){ inp.value = ''; $('coupon-msg').className = 'hint err'; $('coupon-msg').textContent = 'Não consegui abrir essa foto. Use JPG ou PNG.'; });
@@ -90,13 +92,18 @@ $('coupon-prev').addEventListener('click', function(e){
 });
 $('coupon-close').addEventListener('click', couponCloses);
 $('coupon-photo').addEventListener('click', function(){
-  if (couponPhotos.length >= MAX_PHOTO_COUNT){ toast('Até ' + MAX_PHOTO_COUNT + ' prints por leitura'); return; }
   if (!camCan()){ $('coupon-file').click(); return; }
   openCam('cupom');
 });
 function nameChain(name){
   var k = norm(name || ''), ids = Object.keys(G);
   return ids.filter(function(id){ return norm(G[id].nome) === k; })[0] || ids.filter(function(id){ return k && (norm(G[id].nome).indexOf(k) >= 0 || k.indexOf(norm(G[id].nome)) >= 0); })[0] || '';
+}
+function readCoupons(res){
+  COUP_READ = (COUP_REST ? COUP_READ : []).concat(arr(res.cupons)); COUP_REST = !!res.resto;
+  if (COUP_REST){ couponPhotos = couponPhotos.slice(res.resto.fotos); renderCouponPhotos(); }
+  showReadCoupons(COUP_READ);
+  if (COUP_REST){ var msg = $('coupon-msg'); msg.className = 'hint err'; msg.textContent += ' A IA parou no meio: ' + (couponPhotos.length > 1 ? 'faltam ' + couponPhotos.length + ' prints' : 'falta 1 print') + '. Toque em Digitalizar com IA de novo. ' + (res.falhou || ''); }
 }
 function showReadCoupons(coups){
   var msg = $('coupon-msg');
@@ -132,13 +139,13 @@ $('coupon-read').addEventListener('click', function(){
   }
   fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagens:couponPhotos, tipo:'cupons'})})
     .then(function(r){ return read(r, 'Não consegui enviar. Os prints podem estar grandes demais.'); })
-    .then(function(j){ awaitReading(j.id, 0, function(res){ b.disabled = false; showReadCoupons(res.cupons); }, function(err){ b.disabled = false; msg.className = 'hint err'; msg.textContent = err; }); })
+    .then(function(j){ awaitReading(j.id, 0, function(res){ b.disabled = false; readCoupons(res); }, function(err){ b.disabled = false; msg.className = 'hint err'; msg.textContent = err; }); })
     .catch(function(e){ b.disabled = false; msg.className = 'hint err'; msg.textContent = errorMsg(e); });
 });
 $('coupon-add').addEventListener('click', function(){
   var readSet = JSON.parse($('coupon-items').dataset.lidos || '[]'), newOnes = 0;
   [].forEach.call($('coupon-items').querySelectorAll('li'), function(li){
-    var c = readSet[Number(li.dataset.k)], network = li.querySelector('select').value, ben = cuts(li.querySelector('textarea').value.trim(), 60);
+    var c = readSet[Number(li.dataset.k)], network = li.querySelector('select').value, ben = cuts(li.querySelector('textarea').value.trim(), NAME);
     if (!c || !li.querySelector('input[type=checkbox]').checked || !network || ben.length < 2) return;
     if (state.cupons_meus.some(function(k){ return k.rede === network && norm(k.beneficio) === norm(ben) && (k.codigo || null) === (c.codigo || null); })) return;
     state.cupons_meus.push({id:'meu-' + Date.now().toString(36) + '-' + newOnes, rede:network, beneficio:ben, codigo:c.codigo || null, condicao:c.condicao || '', valido_ate:c.valido_ate || null, produto:c.produto || '', criado:todayISO()});

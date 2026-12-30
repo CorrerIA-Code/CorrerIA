@@ -278,10 +278,10 @@ class Merge(Base):
                [{"rede": "merc-b", "nome": f"S{i}", "preco": 10 + i, "quantidade": 1} for i in range(8)]
         out = S.item_offers("Leite", self.item({"merc-a": 5}, base=self.L1, sizes=size_list, links={"merc-a": "u", "merc-z": "v"}, similar=yeses))
         self.assertEqual(out["links"], {"merc-a": "u"}, "só os links das lojas com preço")
-        self.assertEqual(len(out["tamanhos"]), 12)
+        self.assertEqual(len(out["tamanhos"]), 15, "todos: a tela mostra os primeiros, e o Mostrar mais traz o resto")
         self.assertEqual(out["tamanhos"][0], {"rede": "merc-0", "quantidade": 2.0, "preco": 1.0}, "a mesma loja e tamanho: fica o mais recente")
         self.assertEqual([x["nome"] for x in out["similares"]][:2], ["x", "S0"], "similares: o mais recente de cada nome, do mais barato por unidade")
-        self.assertEqual(len(out["similares"]), 6)
+        self.assertEqual(len(out["similares"]), 9)
         self.assertNotIn("tamanhos", S.item_offers("X", self.item({"merc-a": 1}, sizes=size_list)), "sem base, sem tamanhos")
 
     def test_sem_repetir_tamanhos(self):

@@ -20,10 +20,11 @@ import { canPut, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { renderRestock } from "./restock.js";
 import { iaOn } from "./settings-options.js";
-import { CHAT, CHAT_MAX, CHAT_TURN_LIMIT, CHAT_VOICE_MAX_S, KEY_CHAT } from "./speak.js";
+import { CHAT, CHAT_SHOWN, CHAT_TURN_LIMIT, CHAT_VOICE_MAX_S, KEY_CHAT } from "./speak.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
 
 // Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho); o ✨ abre a qualquer momento
-export var KEY_ASK = 'ofertas-bairro:perguntas', CHAT_MAX_FILE = 6;  // Até 6, fotos e PDFs juntos
+export var KEY_ASK = 'ofertas-bairro:perguntas';
 var SVG_GLOW = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SPARKLES)}</svg>`;
 var SVG_PENCIL = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PENCIL)}</svg>`;
 var SVG_CLIP = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PAPERCLIP)}</svg>`;
@@ -61,10 +62,15 @@ function actionOk(a){ return !!(a && CHAT_ACTION[a.tipo] && (a.tipo === 'abrir' 
 (function(){
   var c = readLocal(KEY_CHAT);
   CHAT.msgs = arr(c && c.msgs).filter(function(m){ return m && (m.de === 'eu' || m.de === 'ia') && typeof m.texto === 'string'; })
-    .map(function(m){ var an = m.de === 'eu' ? arr(m.anexos).filter(function(x){ return typeof x === 'string' && x; }).slice(0, CHAT_MAX_FILE) : [];
-      return {de:m.de, texto:cuts(m.texto, 6000), acoes:m.de === 'ia' ? arr(m.acoes).filter(actionOk).slice(0, 6) : undefined, caminhos:m.de === 'ia' && arr(m.caminhos).length ? arr(m.caminhos).slice(0, 2) : undefined, web:m.web === true || undefined, anexos:an.length ? an : undefined}; }).slice(-CHAT_MAX);
+    .map(function(m){ var an = m.de === 'eu' ? arr(m.anexos).filter(function(x){ return typeof x === 'string' && x; }) : [];
+      return {de:m.de, texto:String(m.texto || ''), acoes:m.de === 'ia' ? arr(m.acoes).filter(actionOk).slice(0, 6) : undefined, caminhos:m.de === 'ia' && arr(m.caminhos).length ? arr(m.caminhos).slice(0, 2) : undefined, web:m.web === true || undefined, anexos:an.length ? an : undefined}; });
 })();
-function storeChat(){ writeLocal(KEY_CHAT, {msgs:CHAT.msgs.filter(function(m){ return m.de !== 'erro'; }).slice(-CHAT_MAX)}); }
+// A Conversa inteira fica no aparelho. Se o espaço dele acabar, saem as mais antigas, e a tela diz
+function storeChat(){
+  var kept = CHAT.msgs.filter(function(m){ return m.de !== 'erro'; }), left = kept.length;
+  while (kept.length && !writeLocal(KEY_CHAT, {msgs:kept})) kept = kept.slice(Math.ceil(kept.length / 4));
+  if (kept.length < left && kept.length) toast('O espaço deste aparelho acabou: as mensagens mais antigas saíram da Conversa.');
+}
 function actionText(a, done){ return CHAT_ACTION[a.tipo][done ? 'feito' : 'faz'] + (a.tipo === 'abrir' ? TITLES[a.tela] : a.produto); }
 function fmtChat(t){ return excerpts(String(t || '').replace(/^#+\s*/gm, ''), /\*\*([^*\n]+)\*\*|\n/g, function(m){ return m[1] ? html`<b>${m[1]}</b>` : html`<br>`; }); }
 // As telas que a resposta diz, cada uma com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
@@ -86,7 +92,10 @@ function chatScreens(m){
 export var pathOf = function(t){ try { return t.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); } catch { return []; } };  // um endereço quebrado
 function renderChat(){
   var h = doMerge(!CHAT.msgs.length && !CHAT.esperando ? html`<p class="chat-blank">Pergunte sobre a lista, as ofertas ou o que quiser. A IA sugere; você confirma.</p>` : '');
+  var hidden = Math.max(0, CHAT.msgs.length - (CHAT.vistas || CHAT_SHOWN));
+  if (hidden) h = doMerge(h, html`<button type="button" class="ghost" data-chat-antes>Mensagens anteriores</button>`);
   CHAT.msgs.forEach(function(m, i){
+    if (i < hidden) return;
     if (m.de === 'eu'){ h = doMerge(h, html`<div class="chat-msg-body from-me">${arr(m.anexos).map(function(n){ return html`<p class="chat-msg-file">${SVG_CLIP}${n}</p>`; })}${m.texto ? html`<p>${m.texto}</p>` : ''}</div>`); return; }
     if (m.de === 'erro'){ h = doMerge(h, html`<div class="chat-msg-body error" role="alert">${m.texto} <button type="button" class="link" data-chat-repete="1">Tentar de novo</button></div>`); return; }
     var actions = arr(m.acoes);
@@ -132,8 +141,8 @@ function renderSug(){
   if (ed){
     var F = editClosed(), fp = F.indexOf('prontas') >= 0, fm = F.indexOf('mais') >= 0;
     draw(html`<div class="chat-ed">${editHeader('prontas', SVG_PENCIL, 'Perguntas prontas (' + ed.lista.length + ')', fp)}${
-      fp ? '' : html`${ed.lista.map(function(t, i){ return html`<div class="chat-ed-line"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(t.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${t}”" .value=${valorVivo(t)}></textarea><button type="button" data-chat-ed="tirar" data-i="${i}" aria-label="Tirar “${t}”" title="Tirar">${SVG_X}</button></div>`; })}<div
-      class="chat-ed-add"><input id="chatEdTxt" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho)}><button
+      fp ? '' : html`${ed.lista.map(function(t, i){ return html`<div class="chat-ed-line"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(t.length / 32)))}" maxlength="${NAME}" enterkeyhint="done" data-size="off" aria-label="Mudar “${t}”" .value=${valorVivo(t)}></textarea><button type="button" data-chat-ed="tirar" data-i="${i}" aria-label="Tirar “${t}”" title="Tirar">${SVG_X}</button></div>`; })}<div
+      class="chat-ed-add"><input id="chatEdTxt" maxlength="${NAME}" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho)}><button
       type="button" class="btn new-button big" data-chat-ed="add">${SVG_MORE}Adicionar</button></div>`}${
       (function(more){ return more.length ? chunks([editHeader('mais', SVG_GLOW, 'Mais perguntas (' + more.length + ')', fm, ' chat-ed-more'), fm ? '' : more.map(function(t){ return html`<button type="button" class="chat-ed-line chat-ed-template" data-chat-ed="por" data-t="${t}" aria-label="Pôr “${t}”"><span>${t}</span><span class="chat-ed-more-ic">${SVG_MORE}</span></button>`; })]) : ''; })(
           questionModels().filter(function(t){ return ed.lista.indexOf(t) < 0; }))}<div
@@ -153,7 +162,7 @@ function renderFiles(){
   draw(chunks([CHAT.arqs.map(function(a, i){
     return html`<div class="chat-attached">${a.pdf ? html`<span class="chat-pdf">${SVG_PDF}</span>` : html`<img src="${a.b64}" alt="" width="36" height="36" decoding="async">`}<span class="chat-attached-n">${a.nome}</span><button
       type="button" data-chat-arq-rm="${i}" aria-label="Tirar ${a.nome}" tabindex="-1">${SVG_X}</button></div>`;
-  }), CHAT.arqs.length < CHAT_MAX_FILE && CHAT.voz === 'off' ? html`<button type="button" class="chat-more" data-chat-mais>${SVG_MORE}<span>Adicionar mais</span></button>` : '']), box);
+  }), CHAT.voz === 'off' ? html`<button type="button" class="chat-more" data-chat-mais>${SVG_MORE}<span>Adicionar mais</span></button>` : '']), box);
 }
 // o botão redondo da direita: com a caixa vazia, o microfone (gravando, o Pronto); com texto ou arquivo, o Enviar: com arquivo e a caixa vazia, o
 // Falar ao lado do Enviar; o que se fala vai para a caixa e segue com os arquivos
@@ -257,7 +266,7 @@ function chatSample(){
     acoes:(newItem ? [{tipo:'por_na_lista', produto:newItem}] : []).concat([{tipo:'abrir', tela:'ofertas'}])};
 }
 export function sendsChat(text, web){
-  text = cuts(String(text || '').trim(), 2000);
+  text = cuts(String(text || '').trim(), TEXT);
   var fileList = web ? [] : CHAT.arqs;
   if ((!text && !fileList.length) || CHAT.esperando) return;
   CHAT.msgs = CHAT.msgs.filter(function(m){ return m.de !== 'erro'; });
@@ -289,7 +298,7 @@ function asksChat(){
   resp.then(function(j){
     CHAT.esperando = false; CHAT.envArqs = [];
     CHAT.msgs.push({de:'ia', texto:String(j.resposta || ''), acoes:arr(j.acoes).filter(actionOk).slice(0, 6), caminhos:arr(j.caminhos).length ? arr(j.caminhos) : undefined});
-    CHAT.msgs = CHAT.msgs.slice(-CHAT_MAX); storeChat(); renderChat();
+    storeChat(); renderChat();
   }).catch(function(err){
     CHAT.esperando = false;
     CHAT.msgs.push({de:'erro', texto:errorMsg(err)}); renderChat();
@@ -322,7 +331,6 @@ export function putFiles(l){
   var pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
   if (!pdf && f.type && !/^image\//.test(f.type)){ toast('Escolha uma foto ou um PDF.'); return putFiles(l); }
   if (pdf && f.size > 15 * 1024 * 1024){ toast('O arquivo passa de 15 MB. Escolha um menor.'); return putFiles(l); }
-  if (CHAT.arqs.length >= CHAT_MAX_FILE){ toast('Até ' + CHAT_MAX_FILE + ' arquivos por mensagem.'); renderFiles(); renderSending(); return; }
   var done = function(b64){
     CHAT.arqs.push({nome:f.name || (pdf ? 'arquivo.pdf' : 'Foto ' + (CHAT.arqs.length + 1) + '.jpg'), pdf:pdf, b64:b64});
     putFiles(l);
@@ -345,7 +353,7 @@ $('chat-files').addEventListener('click', function(e){
 $('chatQ').addEventListener('click', function(){ CHAT.rapidas = !(CHAT.rapidas || CHAT.ed); CHAT.ed = null; CHAT.menu = false; renderSug(); renderFiles(); });
 function newQuestion(){
   var ed = CHAT.ed, t = ed && String(ed.rascunho || '').trim(); if (!t) return;
-  ed.lista.push(cuts(t, 120)); ed.rascunho = ''; renderSug();
+  ed.lista.push(cuts(t, NAME)); ed.rascunho = ''; renderSug();
   var i = $('chatEdTxt'); if (i) i.focus();
 }
 $('chatSug').addEventListener('input', function(e){
@@ -372,7 +380,7 @@ $('chatSug').addEventListener('click', function(e){
   else if (o === 'padrao'){ storeQuestions(null); CHAT.ed = {lista:defaultQuestions().slice(), rascunho:''}; }
   else if (o === 'pronto'){
     // uma pergunta mudada vale como ficou; uma apagada até ficar vazia sai
-    var t = String(CHAT.ed.rascunho || '').trim(), l = CHAT.ed.lista.map(function(q){ return String(q || '').trim(); }).filter(Boolean).concat(t ? [cuts(t, 120)] : []);
+    var t = String(CHAT.ed.rascunho || '').trim(), l = CHAT.ed.lista.map(function(q){ return String(q || '').trim(); }).filter(Boolean).concat(t ? [cuts(t, NAME)] : []);
     storeQuestions(l.join('\n') === defaultQuestions().join('\n') ? null : l);  // as da tela: seguem a tela
     CHAT.ed = null;
   }
@@ -413,6 +421,11 @@ function doChatAction(a){
 }
 $('chatMsgs').addEventListener('click', function(e){
   if (e.target.closest('[data-chat-repete]')){ asksChat(); return; }
+  if (e.target.closest('[data-chat-antes]')){
+    var box = $('chatMsgs'), under = box.scrollHeight - box.scrollTop;
+    CHAT.vistas = (CHAT.vistas || CHAT_SHOWN) + CHAT_SHOWN; renderChat(); box.scrollTop = box.scrollHeight - under;
+    return;
+  }
   var tl = e.target.closest('[data-chat-tela]'); if (tl){ window.abreCaminho.ir(pathOf(tl.dataset.chatTela), screenMap()); return; }
   var b = e.target.closest('[data-chat-a]'); if (!b) return;
   var m = CHAT.msgs[Number(b.dataset.chatM)], a = m && arr(m.acoes)[Number(b.dataset.chatA)];

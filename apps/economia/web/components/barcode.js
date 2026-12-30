@@ -4,10 +4,10 @@ import { $, arr, brl } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { addReady } from "../screens/add-item.js";
-import { CHAT_MAX_FILE, chooseChatFile, putFiles } from "../screens/chat.js";
+import { chooseChatFile, putFiles } from "../screens/chat.js";
 import { couponPhotos, renderCouponPhotos } from "../screens/coupons.js";
 import { goesOnList, renderHist } from "../screens/history.js";
-import { MAX_PHOTO_COUNT, closePanels, shrinks } from "../screens/list-photo.js";
+import { closePanels, shrinks } from "../screens/list-photo.js";
 import { byBlocked } from "../screens/lists.js";
 import { renderScreenOffers } from "../screens/offers.js";
 import { CHAT } from "../screens/speak.js";
@@ -105,17 +105,16 @@ $('barcode-cam-photo').addEventListener('click', function(){
   if (!W || !H) return;
   var chat = CAM && (CAM.modo === 'chat' || CAM.modo === 'cupom'), coupon = CAM && CAM.modo === 'cupom';
   var cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(v, 0, 0, W, H);
-  // Na Conversa a câmera fica aberta para a próxima foto; o Pronto fecha (ou a sexta)
+  // Na Conversa a câmera fica aberta para a próxima foto; o Pronto fecha
   if (chat){
     CAM.n++;
     var name = 'Foto ' + (CAM.antes + CAM.n) + '.jpg';
     $('barcode-cam-tip').textContent = CAM.n + (CAM.n === 1 ? ' foto' : ' fotos') + '. Tire outra ou toque em Pronto.';
     $('barcode-cam-ready').hidden = false;
-    if (CAM.antes + CAM.n >= (coupon ? MAX_PHOTO_COUNT : CHAT_MAX_FILE)) closeCam();  // a sexta: a foto ainda está sendo lida, e a conta não espera
   } else closeCam();
   cv.toBlob(function(bl){
     if (!bl) return;
-    if (coupon){ shrinks(bl).then(function(u){ if (couponPhotos.length < MAX_PHOTO_COUNT){ couponPhotos.push(u); renderCouponPhotos(); } }, function(){}); return; }
+    if (coupon){ shrinks(bl).then(function(u){ couponPhotos.push(u); renderCouponPhotos(); }, function(){}); return; }
     if (chat){ var f; try { f = new File([bl], name, {type:'image/jpeg'}); } catch { f = bl; } putFiles([f]); return; }
     readCodePhoto(bl);
   }, 'image/jpeg', 0.92);

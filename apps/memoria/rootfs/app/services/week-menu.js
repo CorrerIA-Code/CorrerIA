@@ -5,11 +5,11 @@ import { linksToText } from "../helpers/links.js";
 import { firstLine } from "../helpers/writing.js";
 import { fold } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
+import { NAME } from "../shared/text-sizes.js";
 
 /** Quantos dias a janela mostra, de hoje em diante. */
 export const MEAL_PLAN_DAYS = 7;
-export const MAX_TXT = 60;
-const MAX_IN_LIST = 100;
+export const MAX_TXT = NAME;
 const WEEK = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
 const p2 = (n) => String(n).padStart(2, "0");
@@ -123,5 +123,5 @@ export function weekItems(data, block, today) {
       out.set(k, has ? { ...has, linha: `${has.linha} · ${row}`, on: has.on || i.on } : { ...i, linha: row });
     }
   }
-  return [...out.values()].slice(0, MAX_IN_LIST);
+  return [...out.values()];
 }

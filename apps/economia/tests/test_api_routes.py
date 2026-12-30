@@ -583,7 +583,7 @@ class Readings(RouteList):
         self.assertEqual(self.asks("GET", "/api/ler-lista?id=" + d["id"])[1], r)
         self.assertEqual(r["itens"], [{"produto": "Ovos", "ja_na_lista": False}])
         self.assertEqual(self.asks("GET", "/api/ler-lista")[0], 404)
-        self.assertEqual(self.size_only("POST", "/api/ler-lista", 16 * 1024 * 1024 + 1)[0], 413)
+        self.assertEqual(self.size_only("POST", "/api/ler-lista", 64 * 1024 * 1024 + 1)[0], 413)
 
     def test_ler_encarte(self):
         self.ha.ai_answers(("Ler os encartes", "Solaris"), {"ofertas": [{"produto": "Café Pilão 500 g", "preco": 15.9}]})

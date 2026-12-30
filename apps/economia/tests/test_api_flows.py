@@ -209,7 +209,7 @@ class ReadWithAI(Server):
         job = d["id"]
         r = self.waits("/api/ler-lista?id=" + job, lambda r: r["status"] != "lendo")
         self.assertEqual(r, {"status": "pronto", "itens": [{"produto": "Leite integral", "ja_na_lista": True},
-                                                           {"produto": "Pão francês", "ja_na_lista": False, "quantidade": "6"}], "erro": None})
+                                                           {"produto": "Pão francês", "ja_na_lista": False, "quantidade": "6"}], "erro": None, "partes": [1, 1]})
         st, d = self.asks("GET", "/api/ler-lista?id=nao-existe")
         self.assertEqual((st, d), (404, {"erro": "Leitura não encontrada."}))
         self.assertEqual(os.listdir(os.path.join(self.folder, "media", "economia")), [], "a foto sai da pasta de mídia")
@@ -336,7 +336,7 @@ class Data(Server):
         st, d = self.asks("POST", "/api/nao-existe", {"x": 1})
         self.assertEqual(st, 404)
         self.assertEqual(self.size_only("PUT", "/api/config", 16 * 1024 * 1024 + 1), (413, {"erro": "O pedido é grande demais."}))
-        self.assertEqual(self.size_only("POST", "/api/ler-lista", 16 * 1024 * 1024 + 1)[0], 413, "fotos: até 16 MB")
+        self.assertEqual(self.size_only("POST", "/api/ler-lista", 64 * 1024 * 1024 + 1)[0], 413, "fotos: todas de uma vez, até 64 MB")
         self.assertEqual(self.size_only("POST", "/api/voz", self.S.voice_input.MAX_BYTES + 4097), (413, {"erro": "Fale até 2 minutos de cada vez."}))
         st, d = self.asks("PUT", "/api/config", raw=b"x" * 1000)
         self.assertEqual((st, d), (400, {"erro": "Conteúdo inválido."}))

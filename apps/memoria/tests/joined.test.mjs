@@ -78,7 +78,7 @@ describe("os itens juntados no InventarIA", () => {
     assert.ok((await asks("block/save", { block: { name: "Receitas da Ana", equips: ["tv"] } })).id, "um bloco novo");
   });
 
-  it("1.129.9: no limite de itens, o que a pessoa põe fica", async () => {
+  it("1.129.9: com muitos itens, tudo o que a pessoa põe fica", async () => {
     const block = (await asks("bootstrap")).data.blocks[2];
     const eight = Array.from({ length: 8 }, (_, i) => `item-${i}`);
     items = [TV, STALE_ITEM];
@@ -88,7 +88,7 @@ describe("os itens juntados no InventarIA", () => {
     await asks("rooms/refresh");
     assert.deepEqual((await seenItems(3))[2], ["tv", ...eight], "na tela, nove");
     assert.deepEqual((await asks("block/save", { block: { ...block, equips: ["tv", ...eight, "novo"] } })).equips, ["tv", ...eight, "novo"]);
-    await inArchive(2, ["tv", ...eight, "novo"]);
+    await inArchive(2, ["tv", "tv-2", ...eight, "novo"]);
     await asks("block/save", { block: { ...block, equips: [] } });
     await inArchive(2, []);
   });

@@ -13,7 +13,7 @@ from helpers import dates, text_economia as text
 from integrations import overpass, postal_code
 from services import numbers, official_tables
 import settings
-from stores import map as map_mod, names, routine
+from stores import map as map_mod, names, routine, store_list
 import contextlib
 
 # O levantamento semanal de preços dos postos, dos dados abertos da ANP. Só as linhas da cidade do CEP ficam guardadas (/data/combustivel.json). O
@@ -160,7 +160,6 @@ STREET_KIND = {"rua", "r", "avenida", "av", "rodovia", "rod", "estrada", "estr",
 GAS_STATION_WORDS = {"posto", "postos", "auto", "comercio", "comercial", "combustiveis", "combustivel", "derivados", "derivado", "petroleo",
                   "ltda", "me", "epp", "eireli", "sa", "de", "do", "da", "dos", "das", "e", "servicos", "servico", "abastecimento",
                   "lubrificantes", "conveniencia", "filial", "rede", "automotivo", "comb", "com", "deriv", "petr", "cia"}
-STATION_BRANDS = {"ipiranga", "shell", "petrobras", "br", "ale", "raizen", "texaco", "esso", "branca", "bandeira", "vibra", "sim", "atem"}
 
 
 def comb_radius(cfg):
@@ -224,7 +223,7 @@ def street_key(s):
 
 
 def station_key(name):
-    return {x for x in text.norm(name).split() if len(x) >= 3 and x not in GAS_STATION_WORDS and x not in STATION_BRANDS}
+    return {x for x in text.norm(name).split() if len(x) >= 3 and x not in GAS_STATION_WORDS and x not in store_list.STATION_BRANDS}
 
 
 def map_gas_station(row, gas_stations):

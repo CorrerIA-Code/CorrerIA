@@ -40,11 +40,11 @@ describe("ler um arquivo", () => {
     assert.equal(textOf(Buffer.from([0x25, 0x50, 0x00, 0x01])), null);
   });
 
-  it("um nome que a casa já tem ganha um número, também entre os arquivos e com 60 letras", () => {
-    const longText = "x".repeat(60);
+  it("um nome que a casa já tem ganha um número, também entre os arquivos e com 200 letras", () => {
+    const longText = "x".repeat(200);
     const homeOf = { blocks: [{ name: "Mercado" }, { name: "mercado 2" }, { name: longText }] };
     const names = readTexts([{ nome: "Mercado.txt", texto: "Pão" }, { nome: "mercado.md", texto: "Leite" }, { nome: "branco.txt", texto: "" }, null, { nome: `${longText}.txt`, texto: "Oi" }], homeOf).map((b) => b.nome);
-    assert.deepEqual(names, ["Mercado 3", "mercado 4", `${"x".repeat(58)} 2`]);
+    assert.deepEqual(names, ["Mercado 3", "mercado 4", `${"x".repeat(198)} 2`]);
   });
 });
 

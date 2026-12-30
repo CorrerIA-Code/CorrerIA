@@ -29,7 +29,6 @@ def screen_comparisons():
 # A oferta pode ser "−49%" numa loja e ainda assim mais cara que o preço normal de outra. O Comparar preço procura o
 # mesmo produto nas outras lojas, como o Buscar item (primeiro os sites, a IA só se faltar), sem pôr na lista.
 COMPARISONS = os.path.join(settings.DATA, "comparacoes.json")
-MAX_COMPARISONS = 60
 OFFER_GONE = "Essa oferta não está mais nas ofertas. Toque em Buscar para atualizar."
 
 
@@ -164,7 +163,7 @@ def compare_prices(ent, names, o, store):
         k = text.norm(name)
         if k not in best or equiv < best[k]["equivale"]:
             best[k] = p
-    return sorted(best.values(), key=lambda p: p["equivale"])[:6]
+    return sorted(best.values(), key=lambda p: p["equivale"])
 
 
 def comparisons():
@@ -176,8 +175,7 @@ def store_comparison(oid, datum):
     every_one = comparisons()
     every_one.pop(oid, None)
     every_one[oid] = datum
-    recents = sorted(every_one.items(), key=lambda kv: str((kv[1] or {}).get("em") or ""))[-MAX_COMPARISONS:]
-    data_files.write_json(COMPARISONS, dict(recents))
+    data_files.write_json(COMPARISONS, every_one)
 
 
 def compare_offer(oid):

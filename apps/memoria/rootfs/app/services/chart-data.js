@@ -9,10 +9,15 @@ import { buildSchedule, dayReminders, fmtMin, minutesOf } from "./schedule.js";
 import { checkOf } from "../helpers/writing.js";
 import { fold } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
+import { IDLE_DAYS, idleOf } from "./block-days.js";
 
 export const MS_PER_DAY = 86400000;
-export const STOPPED_DAYS = 30; // entra no ranking dos parados
-export const STOPPED_BAD = 60; // 🔴 parado há mais de 60 dias
+/** As palavras do prazo dos parados: os dias, quando todos os blocos têm o mesmo; senão, o prazo de cada um. */
+function idleWords(blocks) {
+  const [days, ...others] = [...new Set(blocks.map(idleOf))];
+  return others.length ? { paradosDesde: "há mais tempo que o prazo de cada um", paradosMais: "há mais do dobro do prazo" } : { paradosDesde: `há ${days || IDLE_DAYS} dias ou mais`, paradosMais: `há mais de ${(days || IDLE_DAYS) * 2} dias` };
+}
+/** Entra no ranking dos parados com o prazo do bloco (Ajustes do bloco › Parado depois de, 30 dias de início); 🔴 com mais do dobro dele. */
 export const NO_BAD_WRITING = 14; // 🔴 o diário sem nada escrito há 14 dias
 export const TIMES = 7; // abre sozinho: as últimas 7 vezes sem nada escrito
 export const LIST_ITEM = 7; // um item aberto entra na lista com uma semana
@@ -110,9 +115,10 @@ export function memoriaChartStats(data, { now = Date.now(), ownersOn = true, who
   const idle = actives
     .map((b) => {
       const last = lastWrite(b, pgsOf(b));
-      return { id: b.id, nome: b.name, cor: b.color || "lilas", dias: last ? Math.max(0, Math.floor((now - last) / MS_PER_DAY)) : 0 };
+      return { id: b.id, nome: b.name, cor: b.color || "lilas", dias: last ? Math.max(0, Math.floor((now - last) / MS_PER_DAY)) : 0, ruim: false, prazo: idleOf(b) };
     })
-    .filter((p) => p.dias >= STOPPED_DAYS)
+    .filter((p) => p.dias >= p.prazo)
+    .map(({ prazo: limit, ...p }) => ({ ...p, ruim: p.dias > limit * 2 }))
     .sort((a, b) => b.dias - a.dias || byName(a, b));
 
   // 2. Hábito de escrita: os dias com alguma folha nova ou mudada (as datas das folhas e o registro de cada dia)
@@ -246,7 +252,8 @@ export function memoriaChartStats(data, { now = Date.now(), ownersOn = true, who
       blocos: blocks.length,
       arquivados: scopedAll.filter((b) => !!b.archived).length,
       folhas: blocks.reduce((n, b) => n + pgsOf(b).length, 0),
-      parados: idle.filter((p) => p.dias > STOPPED_BAD).length,
+      parados: idle.filter((p) => p.ruim).length,
+      ...idleWords(actives),
       semEscrever: daysWithoutWriting,
       itensVelhos: staleItems,
       abremSemEscrita: noWriting.length,
@@ -272,7 +279,7 @@ export function memoryNumbers(st) {
   const r = st.resumo;
   const without = r.semEscrever;
   return [
-    { id: "parados", titulo: "Parados", ic: "archive", valor: String(r.parados), nota: `há mais de ${STOPPED_BAD} dias`, ruim: r.parados > 0 },
+    { id: "parados", titulo: "Parados", ic: "archive", valor: String(r.parados), nota: r.paradosMais, ruim: r.parados > 0 },
     { id: "sem_escrever", titulo: "Sem escrever", ic: "pen-line", valor: without == null ? "—" : plural(without, "dia", "dias"), nota: without == null ? "nenhuma folha" : without >= NO_BAD_WRITING ? "diário parado" : "desde a última folha", ruim: without != null && without >= NO_BAD_WRITING },
     { id: "itens", titulo: "Itens abertos", ic: "list-checks", valor: String(r.itensVelhos), nota: `há ${STALE_ITEM} dias ou mais`, ruim: r.itensVelhos > 0 },
   ];
@@ -331,10 +338,10 @@ export function memoryCards(st, { ownersOn = true } = {}) {
       ic: "archive",
       pergunta: "Que blocos estão sem ninguém escrever há mais tempo?",
       sinal: r.parados ? "ruim" : st.parados.length ? "neutro" : "bom",
-      sub: r.parados ? `${plural(r.parados, "bloco parado", "blocos parados")} há mais de ${STOPPED_BAD} dias` : `Sem escrita há ${STOPPED_DAYS} dias ou mais`,
-      linhas: itemList(st.parados, (p) => ({ id: p.id, nome: p.nome, cor: p.cor, valor: p.dias, texto: `${p.dias} dias`, ruim: p.dias > STOPPED_BAD })),
+      sub: r.parados ? `${plural(r.parados, "bloco parado", "blocos parados")} ${r.paradosMais}` : `Sem escrita ${r.paradosDesde}`,
+      linhas: itemList(st.parados, (p) => ({ id: p.id, nome: p.nome, cor: p.cor, valor: p.dias, texto: `${p.dias} dias`, ruim: p.ruim })),
       mais: Math.max(0, st.parados.length - MAX_LINES),
-      vazio: `Nenhum bloco sem escrita há ${STOPPED_DAYS} dias ou mais.`,
+      vazio: `Nenhum bloco sem escrita ${r.paradosDesde}.`,
     },
     {
       id: "habito",
@@ -427,11 +434,11 @@ export function memoriaIndicators(data, hist, { now = Date.now(), graficos: char
   const items = [
     {
       id: "blocos_parados_60d",
-      titulo: `Blocos parados há mais de ${STOPPED_BAD} dias`,
+      titulo: `Blocos parados ${r.paradosMais}`,
       valor: r.parados,
       unidade: "blocos",
       sinal: r.parados ? "ruim" : "bom",
-      detalhe: st.parados.length ? `${plural(st.parados.length, "bloco", "blocos")} sem escrita há ${STOPPED_DAYS} dias ou mais; o mais antigo, ${st.parados[0].dias} dias` : `nenhum bloco sem escrita há ${STOPPED_DAYS} dias`,
+      detalhe: st.parados.length ? `${plural(st.parados.length, "bloco", "blocos")} sem escrita ${r.paradosDesde}; o mais antigo, ${st.parados[0].dias} dias` : `nenhum bloco sem escrita ${r.paradosDesde}`,
     },
     {
       id: "dias_sem_escrever",

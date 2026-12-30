@@ -3,7 +3,7 @@ import { after, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { DELETED_ONES, SHEETS, STORES, Stored, MAX_ITEMS, MAX_LETTERS } from "../rootfs/app/data/kept.js";
+import { DELETED_ONES, SHEETS, STORES, Stored } from "../rootfs/app/data/kept.js";
 import { Store } from "../rootfs/app/data/store.js";
 import { appDatabase, untouched } from "../rootfs/app/data/tables.js";
 import { Backups, MAX_BACKUPS } from "../rootfs/app/data/data.js";
@@ -110,18 +110,16 @@ describe("Apagados", () => {
     assert.deepEqual([itemList(), store.guardados.folhas.size, store.guardados.sujos.size], [[], 0, 0]);
   });
 
-  it("a lista tem 300 itens e 5 milhões de letras, no máximo; o mais novo sempre entra", () => {
+  it("a lista guarda todos os dos últimos 30 dias, quantos forem e do tamanho que forem; o mais novo vem primeiro", () => {
     const g = new Stored(appDatabase(tmpDir(), fakeLog()), fakeLog(), { agora: () => T0 });
     const block = { id: "b00001", name: "Mercado" };
     const deletes = (id, text) => g.didDelete("folha", block, [{ id, text }]);
-    for (let i = 0; i < MAX_ITEMS + 5; i++) deletes(`p${i}`, "x");
-    assert.deepEqual([g.itens.length, g.itens[0].folhas[0].id], [MAX_ITEMS, `p${MAX_ITEMS + 4}`]);
-    deletes("grande1", "x".repeat(MAX_LETTERS - 10));
-    assert.equal(g.itens.length, 11);
-    deletes("grande2", "x".repeat(MAX_LETTERS + 1));
-    assert.deepEqual(g.itens.map((x) => x.folhas[0].id), ["grande2"]);
+    for (let i = 0; i < 400; i++) deletes(`p${i}`, "x");
+    assert.deepEqual([g.itens.length, g.itens[0].folhas[0].id], [400, "p399"]);
+    deletes("grande", "x".repeat(6e6));
+    assert.deepEqual([g.itens.length, g.itens[0].folhas[0].id], [401, "grande"]);
     g.didDelete("folha", undefined, [{ id: "p1", text: "x" }]);
-    assert.equal(g.itens.length, 1);
+    assert.equal(g.itens.length, 401);
   });
 
   it("um arquivo que não abre ou com itens estranhos recomeça só no que está ruim; não gravar vai para o log", () => {
@@ -215,7 +213,7 @@ describe("Versões desta folha", () => {
     assert.equal(says(() => store.versoesDaFolha("naoexiste1"))[0], "gone");
   });
 
-  it("ficam as 5 últimas, a repetida uma vez só; a folha em branco não vira versão", () => {
+  it("ficam todas, a repetida uma vez só; a folha em branco não vira versão", () => {
     let t = T0;
     const g = new Stored(appDatabase(tmpDir(), fakeLog()), fakeLog(), { agora: () => t });
     const page = { id: "p1", text: "0", updated: T0 };
@@ -224,21 +222,21 @@ describe("Versões desta folha", () => {
       g.willChange(page);
       Object.assign(page, { text: String(i), updated: t });
     }
-    assert.deepEqual(g.versoes(page).map((v) => v.text), ["6", "5", "4", "3", "2"]);
+    assert.deepEqual(g.versoes(page).map((v) => v.text), ["6", "5", "4", "3", "2", "1", "0"]);
     Object.assign(page, { text: "4", updated: t + 1 });
     g.willChange(page, true);
-    assert.deepEqual(g.versoes({ id: "p1", text: "agora" }).map((v) => v.text), ["4", "6", "5", "3", "2"]);
+    assert.deepEqual(g.versoes({ id: "p1", text: "agora" }).map((v) => v.text), ["4", "6", "5", "3", "2", "1", "0"]);
     g.willChange({ id: "p2", text: " \n", updated: 1 }, true);
     assert.equal(g.folhas.has("p2"), false);
   });
 
-  it("acima de 5 milhões de letras saem as mais velhas; as de uma folha que não existe mais saem em 30 dias", () => {
+  it("as compridas também ficam; as de uma folha que não existe mais saem em 30 dias", () => {
     const g = new Stored(appDatabase(tmpDir(), fakeLog()), fakeLog(), { agora: () => T0 });
-    const halfHour = "x".repeat(MAX_LETTERS / 2);
+    const halfHour = "x".repeat(3e6);
     g.willChange({ id: "p1", text: halfHour, updated: 1000 }, true);
     g.willChange({ id: "p2", text: "pequena", updated: 500 }, true);
     g.willChange({ id: "p1", text: `${halfHour}y`, updated: 2000 }, true);
-    assert.deepEqual([...g.folhas].map(([id, l]) => [id, l.map((v) => v.em)]), [["p1", [2000]]]);
+    assert.deepEqual([...g.folhas].map(([id, l]) => [id, l.map((v) => v.em)]), [["p1", [2000, 1000]], ["p2", [500]]]);
     g.willChange({ id: "p3", text: "de ontem", updated: T0 - DAY }, true);
     g.limpa({ blocks: [], pages: [{ id: "p1" }] });
     assert.deepEqual([...g.folhas.keys()], ["p1", "p3"]);

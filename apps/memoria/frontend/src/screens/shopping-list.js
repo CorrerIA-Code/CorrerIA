@@ -6,6 +6,7 @@ import { icon } from "../helpers/icon.js";
 import { again } from "../shared/search.js";
 import { weekItems } from "../../../rootfs/app/services/week-menu.js";
 import { withWhatHas, sheetItems } from "../../../rootfs/app/services/ingredients.js";
+import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
 
 const capitalize = (s) => s && s[0].toUpperCase() + s.slice(1);
 
@@ -102,7 +103,7 @@ export const ShoppingMixin = (Base) =>
       return html`<div class="field purchase ${i.on ? "" : "off"}">
         <button class="purchase-brand" role="checkbox" aria-checked=${i.on ? "true" : "false"} aria-label=${i.nome || i.linha} @click=${() => this._purchaseChanges(k, { on: !i.on })}><span class="sel-mark ${i.on ? "on" : ""}">${i.on ? icon("check") : nothing}</span></button>
         <div class="purchase-txt">
-          <input type="text" maxlength="120" autocomplete="off" aria-label="Nome do produto de ${i.linha}" .value=${i.nome} @input=${(e) => this._purchaseChanges(k, { nome: e.target.value, on: true, diz: "" })} />
+          <input type="text" maxlength="${NAME}" autocomplete="off" aria-label="Nome do produto de ${i.linha}" .value=${i.nome} @input=${(e) => this._purchaseChanges(k, { nome: e.target.value, on: true, diz: "" })} />
           ${underneath ? html`<span class="field-hint">${underneath}</span>` : nothing}
         </div>
       </div>`;

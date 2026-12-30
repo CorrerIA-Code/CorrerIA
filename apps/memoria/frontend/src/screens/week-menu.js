@@ -11,6 +11,7 @@ import { freeDay, when, useBefore } from "../../../rootfs/app/integrations/expir
 /** Com mais folhas que isto, a escolha do dia tem o Procurar. */
 const SEARCH = 12;
 
+const SHOWN = 8; // receitas do que vence, antes do Mostrar mais
 export const MealPlanMixin = (Base) =>
   class extends Base {
     _today() {
@@ -61,8 +62,8 @@ export const MealPlanMixin = (Base) =>
       return html`<div class="field use-before">
         <span class="flabel">${icon("hourglass", "lbl-ic")}Usar antes de vencer</span>
         <div class="meal-plan-days">
-          ${items.map((r) => html`<button class="menu-row op-tip" ?disabled=${this._form.busy} @click=${() => this._usesBefore(b, r)}><span class="op-txt"><b>${r.nome}</b><small>${r.usa.map((x) => `${x.nome} vence ${this._whenDue(x.vence)}`).join(" · ")}</small></span>${icon("plus", "arrow")}</button>`)}
-        </div>
+          ${items.slice(0, this._form.allDue ? items.length : SHOWN).map((r) => html`<button class="menu-row op-tip" ?disabled=${this._form.busy} @click=${() => this._usesBefore(b, r)}><span class="op-txt"><b>${r.nome}</b><small>${r.usa.map((x) => `${x.nome} vence ${this._whenDue(x.vence)}`).join(" · ")}</small></span>${icon("plus", "arrow")}</button>`)}
+        </div>${items.length > SHOWN && !this._form.allDue ? html`<button type="button" class="btn outline" @click=${() => this._setForm({ allDue: true })}>${icon("chevron-down")}Mostrar mais</button>` : nothing}
       </div>`;
     }
 

@@ -235,9 +235,9 @@ class Conversation(Scenario):
         S.talk({"mensagens": [{"de": "eu", "texto": "o que é isto?", "anexos": ["nota.jpg"]}, {"de": "ia", "texto": "Uma nota."}, {"de": "eu", "texto": "e agora?"}]})
         self.assertNotIn("attachments", ha.ai_calls[-1])
         self.assertIn("Pessoa: [mandou nota.jpg] o que é isto?\nEconomIA: Uma nota.\nPessoa: e agora?", ha.ai_calls[-1]["instructions"])
-        # o que não serve: os PDFs junto com as fotos, até 6
-        self.assertEqual(len(S.chat_files({"anexos": [{"b64": jpg}] * 4 + [{"b64": pdf}] * 2})), 6)
-        for attachments, msg in (([{"b64": "data:text/plain;base64,eA=="}], "não abriu"), ([{"b64": jpg}] * 7, "No máximo 6")):
+        # os PDFs junto com as fotos, quantos quiser; o que não serve
+        self.assertEqual(len(S.chat_files({"anexos": [{"b64": jpg}] * 9 + [{"b64": pdf}] * 2})), 11)
+        for attachments, msg in (([{"b64": "data:text/plain;base64,eA=="}], "não abriu"),):
             with self.subTest(msg=msg), self.assertRaisesRegex(Exception, msg):
                 S.talk({"mensagens": [{"de": "eu", "texto": "oi"}], "anexos": attachments})
 
@@ -246,7 +246,7 @@ class Conversation(Scenario):
         ha.ai_answers("Conversa", {"resposta": "Certo.", "acoes": []})
         self.prepares()
         msgs = [{"de": "eu" if i % 2 == 0 else "ia", "texto": f"mensagem {i}"} for i in range(15)]
-        msgs.append({"de": "eu", "texto": "  e agora?\n\n  com   espaços  " + "x" * 3000})
+        msgs.append({"de": "eu", "texto": "  e agora?\n\n  com   espaços  " + "x" * 5000})
         S.talk({"mensagens": msgs, "tela": "ofertas"})
         t = ha.ai_calls[-1]["instructions"]
         self.assertIn("Você é a IA do EconomIA", t)
@@ -264,7 +264,7 @@ class Conversation(Scenario):
         self.assertIn("(responda à última mensagem da pessoa):\nPessoa: mensagem 4\nEconomIA: mensagem 5\n", t)
         last = t[t.rindex("Pessoa: e agora?"):]
         self.assertTrue(last.startswith("Pessoa: e agora?\n\ncom espaços x"), "espaços de mais saem, quebras de linha ficam")
-        self.assertEqual(len(last), len("Pessoa: ") + 2000, "cada mensagem com até 2000 letras")
+        self.assertEqual(len(last), len("Pessoa: ") + 4000, "cada mensagem com até 4000 letras")
         self.assertNotIn(CEP, t, "o CEP não precisa ir")
 
     # ----- a resposta -----

@@ -17,6 +17,7 @@ import settings
 import state
 from stores import names, region
 import contextlib
+from shared.text_sizes import NAME
 
 
 def reset():
@@ -80,7 +81,7 @@ def read_sheet_file(datum):
         purchases = []
         for d in re.findall(r"(\d{2})/(\d{2})/(\d{4})", cel.get(date_list, "") if date_list else ""):
             purchases.append(f"{d[2]}-{d[1]}-{d[0]}")
-        item = {"produto": name[:120], "compras": purchases}
+        item = {"produto": name[:NAME], "compras": purchases}
         n = config.item_qty({"qtd": cel.get(qty_count)}) if qty_count and cel.get(qty_count) else 1
         if n > 1:
             item["qtd"] = n
