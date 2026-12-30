@@ -31,7 +31,7 @@ from integrations import apps as A
 from integrations.page_reader import Refused
 from services.page_reading import ENGINES
 from shared import safe_files, speech_text as F
-from ai import openrouter
+from ai import ai_files, openrouter
 from ai import private_numbers
 from ai import provider_apis as P
 from ai import starting_models
@@ -381,7 +381,7 @@ class Central:
             P.schema(structure)  # confere (ValueError: 400)
         # A IA de pesquisar dos apps, com a busca na web (Claude e ChatGPT) ou a Busca do Google (Gemini); sem anexos
         do_research = c.get("pesquisar") is True
-        attachments = P.check_attachments(c.get("anexos"))
+        attachments = ai_files.check_attachments(c.get("anexos"))
         if do_research and attachments:
             raise ValueError("anexos: não vão junto com pesquisar.")
         if do_research and AIS[c["ia"]][0] not in SEARCH_ORDER:

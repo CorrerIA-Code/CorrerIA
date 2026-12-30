@@ -11,6 +11,8 @@ from ai import app_tools, home_ai, providers
 import context
 from integrations import home_assistant
 from services import config, home_alerts, incoming, round_steps
+from services.number_options import NUMBERS
+from shared import house_numbers
 import settings
 from board import screen
 from shared.text import fold_keep_spaces
@@ -102,6 +104,7 @@ def options_text():
     c = config.load_config()
     return json.dumps({
         "usar_ia": c["ia_on"], "casa": c["casa"], "sensores": c["sensores"], "tela_cheia": c["cheia"], "youtube": c["youtube_on"], "visita_em_casa": c["visita_on"], "com_visita": screen.visit_now(c), "rondas": config.enabled_rounds(c), "quadros": c["quadros_on"], "procurar_na_casa_toda": c["procurar_on"], "mandar_do_celular": c["mandar_on"], "apagar_conversas_dias": c["apagar_dias"], "recolher_minutos": c["recolher"],
+        "numeros": house_numbers.describe(NUMBERS, c["numeros"]),
         "resumo_do_dia": c["resumo"], "resumo_da_semana": c["resumo_semana"], "horario_resumo": c["resumo_hora"],
         "resumo_para": _names_of(c["resumo_para"]), "aviso_das_rondas": c["ronda_aviso"], "horario_rondas": c["ronda_hora"], "rondas_para": _names_of(c["ronda_para"]), "backup_sozinho": c["backup_auto"],
         "aviso_app_parado": c["avisa_parado"], "aviso_modelo_novo": c["modelo_aviso"], "modelo_novo_para": _names_of(c["modelo_para"]),
@@ -146,6 +149,10 @@ def change_options(a):
         body["apagar_dias"] = a["apagar_conversas_dias"]
         n = a["apagar_conversas_dias"]
         mud.append("as conversas paradas " + ("nunca saem" if n == 0 else f"saem em {n} {'dia' if n == 1 else 'dias'}"))
+    if "numeros" in a:
+        asked = a["numeros"] if isinstance(a["numeros"], dict) and a["numeros"] else {"": None}
+        mud += [house_numbers.change(NUMBERS, {}, k, v).rstrip(".") for k, v in asked.items()]
+        body["numeros"] = asked
     if "recolher_minutos" in a:
         body["recolher"] = a["recolher_minutos"]
         mud.append(f"a Conversa recolhe em {a['recolher_minutos']} min na Tela cheia")

@@ -8,6 +8,7 @@ import { build } from "../app/lib/apps.js";
 import { Home } from "../app/lib/house.js";
 import { Bridge } from "../app/lib/bridge.js";
 import { ItemList } from "../app/lib/todo-list.js";
+import { usePhoneCodes } from "../app/lib/phone-codes.js";
 import { TOKEN, connectHA } from "./_ha.mjs";
 
 process.env.TZ = "America/Sao_Paulo";
@@ -303,4 +304,16 @@ test("um nome comprido e uma descrição enorme não perdem o fim", () => {
   const list = new ItemList(), name = "comprar ".repeat(100).trim(), text = "linha ".repeat(5_000).trim();
   const uid = list.por({ item: name, description: text });
   assert.deepEqual([list.itens.find((x) => x.uid === uid).summary, list.itens.find((x) => x.uid === uid).description], [name, text]);
+});
+
+test("o país da casa: vem da cidade escolhida ou do campo, e os módulos recebem", (t) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "pais-")), c = { casa: new Home(folder, {}) }, l = c.casa.lugar;
+  t.after(() => (c.casa.fechar(), fs.rmSync(folder, { recursive: true, force: true })));
+  usePhoneCodes(JSON.parse(fs.readFileSync(new URL("../app/tables/phone-codes.json", import.meta.url), "utf8")).data);
+  assert.deepEqual([c.casa.config().country, c.casa.config().language], ["BR", "pt-BR"], "sem ninguém dizer, o Brasil");
+  l.salvar({ id: "zone.home", onde: "Lisboa", lat: 38.72, lon: -9.14, pais: "PT" });
+  assert.deepEqual([c.casa.config().country, c.casa.config().language, l.publicItem().pais], ["PT", "pt-PT", "PT"]);
+  l.salvar({ id: "zone.home", onde: "Lisboa", lat: 38.72, lon: -9.14, pais: "<b>" });
+  assert.equal(c.casa.config().country, "PT", "o que não existe não muda");
+  assert.ok(l.publicItem().paises.length > 200);
 });

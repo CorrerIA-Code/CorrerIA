@@ -48,7 +48,7 @@ document.addEventListener('input', ev => {
     if (v !== el.value) el.value = v;
     S.num[el.id] = v; return;
   }
-  if (el.hasAttribute && el.hasAttribute('data-digitos')) { const v = el.value.replace(/\D/g, ''); if (v !== el.value) el.value = v; S.num[el.id] = v; if (S.qd && el.dataset.qdLimit) setBoardLimit(el.dataset.qdLimit, v); return; }
+  if (el.hasAttribute && el.hasAttribute('data-digitos')) { const v = el.value.replace(/\D/g, ''); if (v !== el.value) el.value = v; S.num[el.id] = v; if (S.qd && el.dataset.qdLimit) setBoardLimit(el.dataset.qdLimit, v); if (S.qd && el.id === 'qd-copies') { S.qd.quantas = v ? Number(v) : ''; S.qd.copiesOther = true; } return; }
   if (el.hasAttribute && el.hasAttribute('data-escrito')) { S.num[el.id] = el.value; return; }  // Um campo de texto de janela
   if (el.dataset.busca) { searchChanged(el); return; }
   if (el.id === 'yt-q') {  // O link ou a busca do YouTube
@@ -124,10 +124,11 @@ document.addEventListener('keydown', ev => {
 });
 async function attachFiles(fs) {
   for (const f of fs) {
-    if (f.size > 15 * 1024 * 1024) { toast('O arquivo passa de 15 MB: mande um menor.'); continue; }
+    const photo = /^image\/(jpeg|png|webp)$/.test(f.type), most = (S.e && S.e.arquivo_mb) || 15;  // a foto encolhe antes de ir
+    if (!photo && f.size > most * 1024 * 1024) { toast(`O arquivo passa de ${most} MB: mande um menor.`); continue; }
     const b64 = await new Promise((ok2, error) => { const r = new FileReader(); r.onload = () => ok2(r.result); r.onerror = error; r.readAsDataURL(f); });
     // A foto da galeria vai como a da câmera, com até 1600 px (o app guarda e manda aos outros apps)
-    if (!putAttachment({ nome: f.name || 'Foto', b64: /^image\/(jpeg|png|webp)$/.test(f.type) ? await shrink(b64) : b64 })) break;
+    if (!putAttachment({ nome: f.name || 'Foto', b64: photo ? await shrink(b64) : b64 })) break;
   }
   render();
 }

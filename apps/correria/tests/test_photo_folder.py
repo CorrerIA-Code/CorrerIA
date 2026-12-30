@@ -7,7 +7,7 @@ import unittest.mock as mock
 
 importlib.import_module("tests.base")  # o caminho do app
 from tests.photo_samples import PLACE, jpeg, png, webp
-from integrations import photo_album, photo_folder
+from integrations import photo_folder
 
 
 class FolderTest(unittest.TestCase):
@@ -106,10 +106,11 @@ class FolderTest(unittest.TestCase):
     def test_a_big_folder(self):
         for n in range(8):
             self.put(f"{n}.jpg", when=100 + n)
-        with mock.patch.object(photo_album, "MAX_PHOTO_COUNT", 5), mock.patch.object(photo_album, "NEW_LIST", 2):
-            self.assertEqual((self.f.count(force=True)["n"], len(self.f.ids())), (8, 5))
+        for n in range(1100):
+            self.put(f"muitas/{n}.jpg", when=200 + n)
+        self.assertEqual((self.f.count(force=True)["n"], len(self.f.ids())), (1108, 1108), "nada é copiado: passam todas")
         with mock.patch.object(photo_folder, "MAX_FILES", 3):
-            self.assertEqual(self.f.count(force=True)["n"], 3)
+            self.assertLessEqual(self.f.count(force=True)["n"], 3, "a pasta também conta, e a ordem é a do disco")
 
 
 if __name__ == "__main__":

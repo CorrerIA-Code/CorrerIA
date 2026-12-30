@@ -8,13 +8,13 @@ import hashlib
 import re
 
 from ai import web_search
+from data import tables
 from shared import strip_ids
 
 BY_ITEM, FOUND_ONES = 12, 8  # quantas cabem num item e quantas uma busca traz
 NAME_MAX, CODE_MAX, EVERY_LIMIT = 60, 40, 3650
 SOURCES_MAX = 30
 ID_RE = re.compile(r"[a-z0-9]{4,16}")
-GOOGLE = "vertexaisearch.cloud.google.com"  # o Gemini manda cada página por um endereço de passagem do Google
 _DOMAIN = re.compile(r"(?:www\.)?((?:[a-z0-9-]{1,63}\.)+[a-z]{2,24})", re.I)
 
 
@@ -160,7 +160,7 @@ def _site(v) -> str:
 
 def from_google(url) -> bool:
     """O endereço de passagem do Google, que vence: o server.py troca pelo da página."""
-    return web_search.site_of(str(url or "")).lower() == GOOGLE
+    return web_search.site_of(str(url or "")).lower() == web_search.site_of(tables.address("gemini_redirect"))
 
 
 def sources_of(sources) -> list:

@@ -5,6 +5,7 @@
 import path from "node:path";
 import { fold } from "./text.js";
 import { readLink } from "./app-link.js";
+import { NAME } from "./text-sizes.js";
 
 const IS_VALID = 20000; // a lista de antes, enquanto a janela está aberta
 const single = (v, max) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max).trim() : "");
@@ -13,7 +14,7 @@ const OUT_MARK = "O MemorIA não respondeu. Confira se ele está ligado.";
 /** {id, titulo} do que veio, ou null: o que se guarda de uma tarefa ou rotina. */
 export function sheetOk(v) {
   const id = v && typeof v === "object" && typeof v.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(v.id) ? v.id : "";
-  return id ? { id, titulo: single(v.titulo, 120) || "Folha" } : null;
+  return id ? { id, titulo: single(v.titulo, NAME) || "Folha" } : null;
 }
 
 export class Sheets {
@@ -45,7 +46,7 @@ export class Sheets {
         const res = await this.pedir(`${String(base).replace(/\/+$/, "")}${i.folhas}`, { headers: { authorization: `Bearer ${i.chave}`, "x-app": this.app }, signal: AbortSignal.timeout(10000) });
         const j = res.ok ? await res.json() : null;
         if (!j || !Array.isArray(j.folhas)) throw new Error(`resposta ${res.status}`);
-        const sheets = j.folhas.map((f) => ({ ...sheetOk(f), bloco: single(f && f.bloco, 60) })).filter((f) => f.id);
+        const sheets = j.folhas.map((f) => ({ ...sheetOk(f), bloco: single(f && f.bloco, NAME) })).filter((f) => f.id);
         this.lida = { em: this.agora(), folhas: sheets };
         return sheets;
       } catch (err) {

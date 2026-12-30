@@ -5,6 +5,7 @@ import { TABLE as VERSIONS, checkApiVersions, useApiVersions } from "./api-versi
 import { LiveTables } from "./live-tables.js";
 import { TABLE as PUSH, checkPushServices, isPushService } from "./push-services.js";
 import { TABLE as ERRORS, checkServiceErrors, useServiceErrors } from "./service-errors.js";
+import { TABLE as PHONES, checkPhoneCodes, usePhoneCodes } from "./phone-codes.js";
 import { WEATHER, ZONES, checkWeather, checkZones, useWeather, useZones } from "./outside-lists.js";
 
 const HOUR = 3600000;
@@ -13,9 +14,9 @@ const BUNDLED = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "t
 
 /** more: o get e a hora de mentira dos testes. */
 export function createTables(folder, log, more = {}) {
-  const uses = { [VERSIONS]: useApiVersions, [ERRORS]: useServiceErrors, [ZONES]: useZones, [WEATHER]: useWeather };
+  const uses = { [VERSIONS]: useApiVersions, [ERRORS]: useServiceErrors, [ZONES]: useZones, [WEATHER]: useWeather, [PHONES]: usePhoneCodes };
   const tables = new LiveTables({
-    valid: { [PUSH]: checkPushServices, [VERSIONS]: checkApiVersions(OWN_SERVICES), [ERRORS]: checkServiceErrors, [ZONES]: checkZones, [WEATHER]: checkWeather }, bundled: BUNDLED, saved: path.join(folder, "tabelas"), log: { info: log, warn: log },
+    valid: { [PUSH]: checkPushServices, [VERSIONS]: checkApiVersions(OWN_SERVICES), [ERRORS]: checkServiceErrors, [ZONES]: checkZones, [WEATHER]: checkWeather, [PHONES]: checkPhoneCodes }, bundled: BUNDLED, saved: path.join(folder, "tabelas"), log: { info: log, warn: log },
     changed: (name) => uses[name] && uses[name](tables.data(name)), ...more,
   });
   for (const [name, use] of Object.entries(uses)) use(tables.data(name));

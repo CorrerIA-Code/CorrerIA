@@ -98,6 +98,7 @@
     sensores: (v) => (E.sensores.ligado = v),
     youtube_on: (v) => (E.youtube.ligado = v),
     chrome_on: (v) => (E.chrome.ligado = v),
+    numeros: (v) => Object.assign(E.numeros, v),
   };
   E.air.agora = { indice: 34, nivel: "good", palavra: "Boa", evitar: "" };
   // o Leitor de página de um computador Intel/AMD, com uma página inventada no Testar: nada é aberto
@@ -127,6 +128,8 @@
       else topics.itens.push({ ...saved, id: "a" + Date.now(), pausado: false, grupo: "nada", frase: "Na demonstração, nada é pesquisado.", buscando: false, buscado: iso(now), resto: "", trouxe: 0, so_sites: false, novidades: [] });
     }),
   });
+  // a Tela cheia está ligada aqui: os quadros que só aparecem nela também se adicionam
+  for (const m of E.quadro.modelos) if (["fotos", "nasa"].includes(m.tipo)) Object.assign(m, { disponivel: true, porque: "", fora: false });
   D.grava["api/fotos/pasta"] = () => ({ n: 38, fora: { formato: 2, tamanho: 0, estragadas: 0 } });
   D.grava["api/config"] = (c) => {
     const names = Object.keys(c);

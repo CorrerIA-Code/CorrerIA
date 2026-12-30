@@ -2,12 +2,13 @@
  "name": "home-limits",
  "updated": "2026-12-29",
  "source": "https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf",
- "about": "A partir de quanto o ar da casa deixa de ser bom e a terra do vaso pede água. A poeira fina (PM2,5, em µg/m³) é a do índice oficial de qualidade do ar dos Estados Unidos, que mudou em 2024. O CO₂ (em ppm) e a umidade da terra (em %) são números de uso comum, sem uma tabela oficial.",
+ "about": "A partir de quanto o ar da casa deixa de ser bom e a terra do vaso pede água, e até quanto vai cada faixa do ar da rua no índice dos Estados Unidos (ar_da_rua: Boa, Moderada, Ruim para quem é sensível, Ruim e Muito ruim; acima da última, Péssima), em airnow.gov/aqi/aqi-basics. A poeira fina (PM2,5, em µg/m³) é a do índice oficial de qualidade do ar dos Estados Unidos, que mudou em 2024. O CO₂ (em ppm) e a umidade da terra (em %) são números de uso comum, sem uma tabela oficial.",
  "data": {
   "co2_bom": 800,
   "co2_medio": 1200,
   "pm25_bom": 9,
   "pm25_medio": 35,
-  "terra_seca": 25
+  "terra_seca": 25,
+  "ar_da_rua": [50, 100, 150, 200, 300]
  }
 }

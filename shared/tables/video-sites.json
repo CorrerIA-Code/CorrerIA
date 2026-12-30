@@ -1,0 +1,7 @@
+{
+"name": "video-sites",
+"updated": "2026-12-30",
+"source": "https://github.com/CorrerIA-Code/.github/tree/main/tables",
+"about": "Os sites de vídeo e as redes sociais, onde uma receita não vem escrita na página. Quem cola o link de um deles na Receita da internet do MemorIA vê esse motivo, em vez de «não achei a receita». O domínio vale com os endereços que terminam nele. Lista escolhida à mão.",
+"data": {"sites": ["instagram.com", "tiktok.com", "youtube.com", "youtu.be", "facebook.com", "fb.watch", "kwai.com", "threads.com", "threads.net", "x.com", "twitter.com", "vimeo.com", "dailymotion.com", "twitch.tv", "snapchat.com"]}
+}

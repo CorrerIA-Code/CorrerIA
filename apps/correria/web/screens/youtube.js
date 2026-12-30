@@ -73,7 +73,7 @@ function ytChoice() {
       ${YT.msg ? html`<p class="empty-text yt-msg">${YT.msg}</p>` : ''}
       ${YT.buscando ? html`<p class="empty-text yt-msg">Procurando…</p>` : ''}
       ${YT.res && YT.res.length ? html`<h3 class="yt-sub">${ic('busca', 'ic-s')}Resultados</h3><div class="yt-list">${YT.res.map(v => ytItem(v, false))}</div>` : ''}
-      ${rec.length ? html`<h3 class="yt-sub">${ic('clock', 'ic-s')}Recentes</h3><div class="yt-list">${rec.map(v => ytItem(v, true))}</div>`
+      ${rec.length ? html`<h3 class="yt-sub">${ic('clock', 'ic-s')}Recentes</h3><div class="yt-list">${rec.map(v => ytItem(v, true))}</div>${YT.dados.mais ? html`<button type="button" class="btn out" data-a="yt-mais">${ic('plus', 'ic-s')}Mostrar mais</button>` : ''}`
       : YT.dados && !YT.res ? html`<p class="empty-text">Os vídeos que você abrir aqui ficam em Recentes.</p>` : ''}
       ${YT.dados && !ytNv() && S.e && S.e.chrome && S.e.chrome.disponivel ? html`<p class="tip-text yt-nv-tip">${ic('chrome', 'ic-s')}Também dá para assistir num Chrome virtual. <button type="button" class="yt-link" data-a="yt-saiba" data-v="nv" aria-expanded="${YT.saiba === 'nv'}">Saiba mais</button></p>${YT.saiba === 'nv' ? LEARN.nv() : ''}` : ''}`;
 }
@@ -202,7 +202,7 @@ export async function ytPlay(body, queue) {
     if (queue && queue.length && !r.video.lista) YT.video.fila = queue.filter(id => id !== r.video.id);
     Object.assign(YT, { agora: '', playing: '', pos: null, pulos: 0 });
     YT.erro = r.video.embutivel === false ? 150 : 0;
-    if (YT.dados) YT.dados.recentes = r.recentes;
+    if (YT.dados) Object.assign(YT.dados, { recentes: r.recentes, mais: r.mais });
     if (YT.modo === 'chrome') { YT.modo = 'embutido'; stash('correria-youtube-modo', 'embutido'); }
     YT.q = ''; YT.res = null;
   } catch (err) { YT.msg = err.message; }

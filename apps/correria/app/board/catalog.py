@@ -51,7 +51,7 @@ BOARD_MODELS = (
     ("clima", "Clima da casa", "A temperatura e a umidade de cada cômodo.", ""),
     ("luzes", "Luzes acesas", "As luzes acesas agora e onde estão.", ""),
     ("aberturas", "Portas e janelas", "O que está aberto ou destrancado agora.", ""),
-    ("baterias", "Baterias fracas", "As baterias com 20% ou menos.", ""),
+    ("baterias", "Baterias fracas", "As baterias que estão acabando.", ""),
     ("tarefas", "Tarefas", "As atrasadas e as que vencem hoje.", "resolvia"),
     ("agenda", "Agenda de hoje", "Remédios, rotinas, contas e compromissos que faltam hoje.", "cronologia"),
     ("anotacoes", "Anotações", "O bloco de agora e os próximos.", "memoria"),
@@ -226,7 +226,6 @@ EXTRAS = {
     # O quadro é da casa; o InventarIA só diz a pilha de cada um
     "baterias": (("inventario", "pilhas", {}),),
 }
-LOW_BATTERY = 20
 # Os limites que a pessoa muda em cada quadro: {quadro: {campo: (o nome na tela, o menor, o maior)}}. O número de início vem da tabela home-limits
 LIMITS = {
     "ar_casa": {"co2_bom": ("CO₂ bom até (ppm)", 300, 9999), "co2_medio": ("CO₂ médio até (ppm)", 300, 9999),

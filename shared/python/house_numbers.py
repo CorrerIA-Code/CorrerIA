@@ -34,13 +34,19 @@ def clean(table, settings):
         settings[key] = get(table, settings, key)
 
 
+def _with_unit(spec, value):
+    unit = spec.unit[value != 1]
+    return f"R$ {value}" if unit == "R$" else f"{value}%" if unit == "%" else f"{value} {unit}".strip()
+
+
 def text(spec, value):
-    """«30 dias», «1 dia», «Sem limite»."""
-    return spec.unlimited if value == 0 and spec.unlimited else f"{value} {spec.unit[value != 1]}".strip()
+    """«30 dias», «1 dia», «70%», «R$ 20», «Sem limite»."""
+    return spec.unlimited if value == 0 and spec.unlimited else _with_unit(spec, value)
 
 
 def range_text(spec):
-    return f"De {spec.low} a {spec.high} {spec.unit[1]}".strip() + (f", ou 0 para «{spec.unlimited}»" if spec.unlimited else "") + "."
+    low = f"R$ {spec.low}" if spec.unit[1] == "R$" else spec.low
+    return f"De {low} a {_with_unit(spec, spec.high)}" + (f", ou 0 para «{spec.unlimited}»" if spec.unlimited else "") + "."
 
 
 def change(table, settings, key, value):

@@ -31,7 +31,7 @@ from services import data_panel as backups
 from integrations import google_account
 from shared import nfce
 from reports import report_correria as report
-from services import sold_item
+from services import number_options, sold_item
 from ai import house_voice
 from integrations import whatsapp
 from integrations import youtube
@@ -153,7 +153,8 @@ class Screen(Request):
         return self.submit(status, b"" if resp is None else resp)
 
     # o que passa de 1 MB, em MB: os anexos (em base64), o áudio e o .zip do backup
-    MAX_MB = {"/api/dados/importar": 42, "/api/central/gerar": 30, "/api/conversa": 22, "/api/central/transcrever": 17, "/api/alexa/audio": 6, "/api/nfce/ler": 4}
+    MAX_MB = {"/api/dados/importar": 42, "/api/central/gerar": 30, "/api/conversa": 80,  # quantas fotos a pessoa mandar juntas: a tela as deixa com 1.600 px
+               "/api/central/transcrever": 17, "/api/alexa/audio": 6, "/api/nfce/ler": 4}
 
     def json_body(self):
         return super().json_body(self.MAX_MB.get(self.full_path(), 1) * 1024 * 1024, "Pedido grande demais.")
@@ -768,6 +769,7 @@ def main():
     config.migrate_options()  # Uma casa que já usava a Tela cheia ou as Rondas fica como estava
     config.migrate_memories()  # A memória é de todos os apps, na pasta share
     providers.publish_central(c)  # O central.json dos outros apps (o endereço pode ter mudado)
+    number_options.publish(c)
     browser_bridge.publish_chrome(c)  # O chrome.json para o InventarIA usar o Chrome virtual no cupom fiscal
     threading.Thread(target=sensors.sensors_loop, daemon=True).start()
     threading.Thread(target=notebooks.notebook_loop, daemon=True).start()

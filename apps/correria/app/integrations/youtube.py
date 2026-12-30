@@ -21,7 +21,7 @@ ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 LIST_RE = re.compile(r"^[A-Za-z0-9_-]{10,64}$")
 KEY_RE = re.compile(r"^[A-Za-z0-9_-]{20,80}$")
 HOSTS = ("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com")
-MAX_RECENT = 20
+RECENT_PAGE = 20  # quantos dos vistos a tela mostra antes do Mostrar mais
 MAX_RESULTS = 12
 QUOTA_ENDED = "As buscas do dia da chave do YouTube acabaram. Amanhã voltam; colar o link funciona sempre."
 REQUEST_VALID = 120  # o pedido da IA espera a Tela cheia abrir por até 2 minutos
@@ -203,7 +203,12 @@ class YouTube:
             if isinstance(x, dict) and (ID_RE.match(str(x.get("id") or "")) or LIST_RE.match(str(x.get("lista") or ""))):
                 out.append({"id": str(x.get("id") or ""), "lista": str(x.get("lista") or ""), "titulo": _text(x.get("titulo")),
                             "canal": _text(x.get("canal")), "em": str(x.get("em") or "")[:19]})
-        return out[:MAX_RECENT]
+        return out
+
+    def shown(self, how_many=None):
+        """{recentes, mais}: os últimos vistos para a tela, e se há outros antes deles."""
+        every, n = self.recents(), max(how_many or 0, RECENT_PAGE)
+        return {"recentes": every[:n], "mais": len(every) > n}
 
     def _write_data(self, d):
         self._write(self.file, json.dumps(d, ensure_ascii=False, indent=1))
@@ -231,14 +236,13 @@ class YouTube:
             return self.quota(c["usadas"])
 
     def remember(self, v, now_iso):
-        """Põe o vídeo no alto dos Recentes (sem repetir)."""
+        """Põe o vídeo no alto dos Recentes (sem repetir). Todos ficam guardados."""
         with self.lock:
             d = self._read()
             item_list = [x for x in self.recents() if (x["id"], x["lista"]) != (v["id"], v.get("lista", ""))]
             item_list.insert(0, {"id": v["id"], "lista": v.get("lista", ""), "titulo": v.get("titulo") or "", "canal": v.get("canal") or "", "em": now_iso})
-            d["recentes"] = item_list[:MAX_RECENT]
+            d["recentes"] = item_list
             self._write_data(d)
-        return item_list[:MAX_RECENT]
 
     def forget(self, vid, item_list=""):
         with self.lock:

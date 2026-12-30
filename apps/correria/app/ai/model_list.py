@@ -33,13 +33,10 @@ RECURRINGS = {"gemini": P.GEMINI_MODELS, "claude": P.CLAUDE_MODELS, "chatgpt": P
 BEGINNING = {"gemini": "gemini", "claude": "claude", "chatgpt": "gpt"}  # como começa o id de cada um
 OWNER = {"gemini": "do Google", "claude": "da Anthropic", "chatgpt": "da OpenAI", "openrouter": "do OpenRouter"}
 ROWS = ("fable", "opus", "sonnet", "haiku")  # do Claude, na ordem do campo: do mais capaz ao mais barato
-# do Gemini: os de uso especial, as prévias e os que têm versão no fim do id; e os que saem do ar ou têm outro no lugar
+# do Gemini: os de uso especial, as prévias e os que têm versão no fim do id. Os que saem do ar, «o mais capaz», «o mais barato» e o que vem sem número
+# estão na tabela starting-models
 OUT_RE = re.compile(r"(?:^|-)(?:image|nano-banana|tts|live|translate|audio|embedding|robotics|computer-use|preview|exp|experimental|latest|customtools|omni[\d.]*)(?:-|$)|-\d{3,}$")
-HIDDEN_RE = re.compile(r"^gemini-(?:4-argon|4-hydrogen|2(?:\.\d+)?(?:-.*)?)$")
 FAMILY_RE = re.compile(r"^gemini-(\d+(?:\.\d+)*)(?:-(.+))?$")
-COMPARES = {"gemini-4-carbon": "o mais capaz", "gemini-3.5-flash-lite": "o mais barato"}
-# A lista do Google traz o mesmo modelo com o número (gemini-4-helium) e sem ele (gemini-helium): o campo mostra um só
-NO_NUMBER = {"gemini-helium": (4,)}
 # do ChatGPT: a linha e o número (gpt-6.2-sol); sem a linha (gpt-5.5), com o que vem depois dela (gpt-6-astra-law) ou de uso especial, fora
 GPT_RE = re.compile(r"^gpt-(\d+(?:\.\d+)*)-([a-z]+)$")
 GPT_OUT = {"audio", "chat", "codex", "cyber", "image", "instruct", "latest", "live", "mini", "nano", "preview", "pro", "realtime", "research", "rosalind",
@@ -80,7 +77,7 @@ def version(prov, model):
         g = re.match(r"^gpt-(\d+(?:\.\d+)*)(?:-(.+))?$", i)
         return (g.group(2) or "", [int(n) for n in g.group(1).split(".")]) if g else (i.removeprefix("gpt-"), [])
     f = FAMILY_RE.match(i)
-    return (f.group(2) or "", [int(n) for n in f.group(1).split(".")]) if f else (i.removeprefix("gemini-"), list(NO_NUMBER.get(i, ())))
+    return (f.group(2) or "", [int(n) for n in f.group(1).split(".")]) if f else (i.removeprefix("gemini-"), [int(n) for n in starting_models.GEMINI["sem_numero"].get(i, "").split(".") if n])
 
 
 def short(name):
@@ -146,7 +143,7 @@ def from_gemini(raw_items):
     families, order = {}, [i for i, _ in P.GEMINI_MODELS]
     for i, m in mine_list:
         methods = m.get("supportedGenerationMethods")
-        if m.get("thinking") is not True or "generateContent" not in (methods if isinstance(methods, list) else ()) or OUT_RE.search(i) or HIDDEN_RE.match(i):
+        if m.get("thinking") is not True or "generateContent" not in (methods if isinstance(methods, list) else ()) or OUT_RE.search(i) or starting_models.is_hidden(i):
             continue
         family, number = version("gemini", i)
         before = families.get(family)
@@ -188,7 +185,8 @@ def compare(prov, items):
         return items
     if prov == "gemini":
         if all(x["id"] in dict(P.GEMINI_MODELS) for x in items):
-            return [dict(x, compara=COMPARES[x["id"]]) if x["id"] in COMPARES else x for x in items]
+            labels = starting_models.GEMINI["etiquetas"]
+            return [dict(x, compara=labels[x["id"]]) if x["id"] in labels else x for x in items]
         return items
     if prov == "chatgpt":
         order = [version(prov, i)[0] for i, _ in P.CHATGPT_MODELS]

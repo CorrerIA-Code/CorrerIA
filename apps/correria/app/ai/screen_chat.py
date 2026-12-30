@@ -24,7 +24,6 @@ from shared.text import fold_keep_spaces
 # escolhido em Opções; a tela recebe a lista e a conversa aos poucos
 PAGE = 40        # as mensagens que vêm de cada vez, do fim para o começo
 LIST_PAGE = 60   # e as conversas da lista
-MAX_ATTACHMENT = 15 * 1024 * 1024
 
 
 def screen_person(hdr):
@@ -344,7 +343,7 @@ def _ai_text(m):
 
 
 def _talk(body, person, key):
-    """Uma mensagem da conversa da tela: texto e/ou um anexo ({nome, b64} em data URL). Ou anexos, até MAX_PHOTO_COUNT (as fotos de uma tarefa nova).
+    """Uma mensagem da conversa da tela: texto e/ou um anexo ({nome, b64} em data URL). Ou anexos (as fotos de uma tarefa nova).
     Devolve a conversa toda."""
     if not config.load_config()["ia_on"]:
         raise ValueError(config.AI_DISABLED)
@@ -352,8 +351,6 @@ def _talk(body, person, key):
     text = integer[:2000]
     raw_items = body.get("anexos") if isinstance(body.get("anexos"), list) else [body.get("anexo")]
     raw_items = [a for a in raw_items if isinstance(a, dict) and a.get("b64")]
-    if len(raw_items) > answer.MAX_PHOTO_COUNT:
-        raise ValueError(f"Mande até {answer.MAX_PHOTO_COUNT} arquivos de uma vez.")
     attachment = raw_items[0] if raw_items else None
     if not text and not attachment:
         raise ValueError("Escreva uma mensagem.")
@@ -375,13 +372,13 @@ def _talk(body, person, key):
     last_one = next((m.get("app_id") for m in reversed(item_list) if m.get("app_id")), None)
     me = {"papel": "eu", "texto": text, "em": settings.now_iso()}
     kind = None
-    attachments, minis = [], []
+    attachments, minis, most = [], [], answer.file_mb(config.load_config()) if raw_items else 0
     for a in raw_items:
         b64 = str(a["b64"])
         m = re.match(r"^data:([\w.+-]+/[\w.+-]+);base64,", b64)
         t = (m.group(1) if m else str(a.get("tipo") or "")).lower()
-        if len(b64) * 3 // 4 > MAX_ATTACHMENT:
-            raise ValueError("O arquivo passa de 15 MB: mande um menor.")
+        if len(b64) * 3 // 4 > most * 1024 * 1024:
+            raise ValueError(f"O arquivo passa de {most} MB: mande um menor.")
         mini = str(a.get("mini") or "")  # A miniatura que a tela fez (uns 96 px), para ver qual foto foi
         if answer.MINI_RE.match(mini) and len(mini) <= 16000:
             minis.append(mini)

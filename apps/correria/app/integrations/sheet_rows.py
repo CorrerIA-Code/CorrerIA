@@ -12,6 +12,7 @@ from calendar import monthrange
 from collections import namedtuple
 from datetime import date, timedelta
 
+from data import tables
 from integrations.notebook import MONTHS
 
 TEXT, DATA, HOUR, BRL, NUMBER = "texto", "data", "hora", "reais", "numero"
@@ -21,7 +22,7 @@ Tab = namedtuple("Aba", "id title columns rows always", defaults=(True,))
 MONTH_LIMIT, ITEMS_LIMIT, TASKS_LIMIT, CALENDAR_LIMIT = 1000, 200, 500, 500  # o máximo que cada ferramenta manda por vez
 CALENDAR_DAYS = 30
 MONTHS_BEFORE = 3  # de janeiro a março, os três últimos meses do ano passado ainda mudam (uma conta paga atrasada)
-MAX_CELL = 49_000  # o Google aceita 50 mil letras numa célula
+CELL_SPARE = 1_000  # letras de folga: um emoji conta como mais de uma no Google
 OFF_CALENDAR = ("Remédio", "Rotina da casa")  # repetem todo dia, e o remédio é da saúde de cada um
 INV_KINDS = {"cdb": "CDB", "lci": "LCI/LCA", "tesouro": "Tesouro", "poupanca": "Poupança", "caixinha": "Caixinha", "fundo": "Fundo", "acoes": "Ações", "fii": "Fundo imobiliário",
              "ouro": "Ouro", "dinheiro": "Dinheiro", "bens": "Bens", "previdencia": "Previdência", "outro": "Outro"}
@@ -100,7 +101,8 @@ def strip_numbers(text):
 def _txt(v):
     """Um texto de célula: uma linha por linha, sem os números que não saem de casa."""
     t = strip_numbers("\n".join(" ".join(x.split()) for x in str(v if v is not None else "").split("\n")).strip())
-    return t if len(t) <= MAX_CELL else t[:MAX_CELL] + "…"
+    most = tables.service_limit("planilhas", "letras_por_celula") - CELL_SPARE
+    return t if len(t) <= most else t[:most] + "…"
 
 
 def _note(v, cutoff=300):

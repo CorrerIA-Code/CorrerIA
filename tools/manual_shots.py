@@ -23,6 +23,7 @@ Os passos, separados por « › », como o manual escreve:
   __stage      em js:__stage.nome(), arma uma cena do manual_shots_stages.js: uma resposta da IA, uma chave conferida
 Sem [Título], a imagem é a tela inteira. As do site sem o Home Assistant (correria/site-…) são do manual_shots_site.py: saem numa volta só."""
 import base64
+import datetime
 import functools
 import http.server
 import json
@@ -320,7 +321,7 @@ SHOTS = {
         "parecer": "Consumíveis › Creme de barbear › Avaliar com IA › ~3500 › ^Parecer da IA",
         "apps-celular": f"{OPTIONS} › +Usar os apps do celular › ~700 › css:label:has([data-sensor=\"sensor.celular_da_ana_app\"]) › ~500 › [Apps do celular]",
         "apps-computador": f"{OPTIONS} › [Apps do computador]",
-        "manual-recall": f"{INTEG} › +Usar a busca com fonte › [Manual e recall]",
+        "manual-recall": f"{INTEG} › +Usar com o CorrerIA › ~300 › +Usar a busca com fonte › [Manual e recall]",
         "o-que-usa": f"{OPTIONS} › +Guardar as peças de cada item › Agora › Mais › Itens › Aspirador vertical › ^O que ele usa",
         "fotos-internet": f"{INTEG} › [SerpApi]",
         "aparelhos": f"{INTEG} › +Usar aparelhos do Home Assistant › ~700 › [Aparelhos do Home Assistant]",
@@ -388,7 +389,7 @@ SHOTS = {
         "tamanhos": "Comparar tamanhos (6) › ^Comparar tamanhos (6)",
         "similares": "Outras opções (6) › ^Outras opções (6)",
         "acoes": "Ações",
-        "baixou": f"{OPTIONS} › +Item da lista baixou de preço › [Lojas]",
+        "baixou": f"{OPTIONS} › +Item da lista baixou de preço › ^Item da lista baixou de preço",
         "preparacao": "Roteiro › [Preparação]",
         "comprar": "Roteiro › Comprar agora",
         "limite": f"{OPTIONS} › +Limite do mercado › ^Limite do mercado",
@@ -458,7 +459,7 @@ SHOTS = {
         "tabelas": f"{DATA} › [Tabelas]",
         "emails-governo": f"{INTEG} › ^E-mails do governo",
         "ordem": "Mais › Gráficos › Ordem dos cartões",
-        "perguntas": "Editar perguntas",
+        "perguntas": "Perguntas prontas › Editar perguntas",
         "clipe": "Anexar",
         "mudancas": "Mais › Rondas › Editar › Objetivo := Deixar a casa em dia › =Escape",
         "adicionar": "Adicionar › CronologIA",
@@ -724,14 +725,14 @@ def house():
     return f"window.__reports = {numbers};\nwindow.__charts = {python_report('economia')};\n" + "".join((ROOT / "tools" / f"manual_shots_{part}.js").read_text(encoding="utf-8") for part in ("house", "shop", "stages"))
 
 
-def open_app(b, base, app, now="", scheme="dark"):
-    """O app numa casa nova: outro contexto do navegador, sem nada guardado da imagem de antes. now: a hora em que o relógio fica parado."""
+def open_app(b, base, app, now="", scheme="dark", running=False):
+    """O app numa casa nova: outro contexto do navegador, sem nada guardado da imagem de antes. now: a hora em que o relógio fica parado ou, com o running, de onde ele anda."""
     c = b.new_context(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=SCALE, color_scheme=scheme, locale="pt-BR", timezone_id="America/Sao_Paulo",
                       reduced_motion="reduce", bypass_csp=True, permissions=["microphone", "camera"])
     c.set_default_timeout(4000)
     c.set_default_navigation_timeout(20000)
     if now:
-        c.clock.set_fixed_time(now)
+        (c.clock.set_system_time if running else c.clock.set_fixed_time)(now)
     c.add_init_script(JS + house())
     page = c.new_page()
     page.goto(f"{base}{module_id(app)}/")
@@ -741,10 +742,16 @@ def open_app(b, base, app, now="", scheme="dark"):
     return page
 
 
+def green_day():
+    """O último dia do verde, às 10h. A cor do módulo muda todo dia (a volta das 11 cores), e as imagens do manual são todas do verde de 29/12/2026: noutro dia, metade sairia de outra cor."""
+    today = datetime.date.today()
+    return f"{today - datetime.timedelta(days=(today - datetime.date(2026, 12, 29)).days % 11)}T10:00:00-03:00"
+
+
 def shoot(folder, wanted):
     """Cada imagem abre o app de novo: uma não muda a outra."""
     from playwright.sync_api import Error, sync_playwright
-    base, bad, total = serve(folder), [], 0
+    base, bad, total, now = serve(folder), [], 0, green_day()
     with sync_playwright() as p:
         b = browser(p)
         plain = b.new_page()
@@ -752,7 +759,7 @@ def shoot(folder, wanted):
             for name, steps in shots.items():
                 if wanted and app not in wanted and f"{app}/{name}" not in wanted:
                     continue
-                page = open_app(b, base, app)
+                page = open_app(b, base, app, now="" if app == "correria" else now, running=True)  # a casa do CorrerIA tem cor fixa
                 try:
                     data = webp(plain, capture(page, steps))
                     (ROOT / "apps" / app / "docs" / f"{name}.webp").write_bytes(data)

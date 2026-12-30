@@ -56,7 +56,7 @@ O **Adicionar**, no alto, abre a lista dos módulos. Passe o mouse num deles, ou
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversa.png" width="260" alt="A Conversa"></p>
 
-Pergunte, peça uma mudança ou mande uma foto ou um PDF. Embaixo de cada resposta aparece qual módulo foi usado. **Enter** envia, e **Shift+Enter** quebra a linha.
+Pergunte, peça uma mudança ou mande uma foto ou um PDF. Dá para mandar várias fotos na mesma mensagem: a IA lê todas, em partes quando são muitas, e a resposta diz de quais é cada parte. Embaixo de cada resposta aparece qual módulo foi usado. **Enter** envia, e **Shift+Enter** quebra a linha.
 
 - **Criar uma coisa nova** pedindo com todas as letras («coloca pão na lista do mercado») é na hora, com o **Desfazer**. **Esperam o Sim**: mudar ou apagar o que já existe, lançar dinheiro no GerencIA, o que vem de uma foto, de um PDF ou da internet, o pedido em forma de pergunta ou com dúvida e o nome ou o valor que você não disse.
 - Os botões **Sim** e **Não** aparecem embaixo da mensagem. Escrever «sim», «pode» ou «ok» também vale. O pedido espera até 30 minutos. Se você já pediu outra coisa, o CorrerIA avisa e mostra a de agora.
@@ -315,14 +315,7 @@ Cada um vem desligado e tem um cartão em **Mais › Configurações › Integra
 
 Ligue **Mostrar a qualidade do ar** em **Mais › Configurações › Integrações › Qualidade do ar**. O índice e a palavra aparecem no quadro **Tempo**, nos Gráficos e na Tela cheia. Quando o ar está ruim, uma linha diz o que evitar. Na Conversa, pergunte «como está o ar?» ou «dá para correr lá fora?».
 
-| Índice | O ar |
-|---|---|
-| até 50 | Boa |
-| de 51 a 100 | Moderada |
-| de 101 a 150 | Ruim para quem é sensível |
-| de 151 a 200 | Ruim |
-| de 201 a 300 | Muito ruim |
-| mais de 300 | Péssima |
+Do melhor para o pior: **Boa**, **Moderada**, **Ruim para quem é sensível**, **Ruim**, **Muito ruim** e **Péssima**. Até quanto vai cada faixa, a tabela **Limites do ar e da terra** diz.
 
 - O número é o índice americano (US AQI), que conta as últimas horas de cada poluente. Ele vem de um modelo para a sua região, não de um medidor na sua rua, e pode ser diferente do índice do seu estado.
 - Vem da [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), sem chave e grátis para uso pessoal. O CorrerIA consulta uma vez por hora. Os dados são do [CAMS](https://atmosphere.copernicus.eu/), com a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -866,6 +859,10 @@ Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem re
 - **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, entre as 8h e as 22h, para quem administra. Quando faz 3 dias que o CorrerIA não consegue ler a lista de falhas, o cartão e o quadro **Casa em dia** dizem desde quando.
 - **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): os modelos novos que a lista oferece e, 30 dias antes, o escolhido que vai sair do ar.
 
+### Avisar a bateria com
+
+No fim do cartão **Avisos**, escolha a partir de quanto a bateria é fraca. Uma fechadura que para cedo pede um número maior; um sensor que dura meses com pouco, um menor. Vale para o quadro **Baterias fracas**, o **Despertador de amanhã**, o **Chegou em casa**, as rondas, a Conversa e as **Pilhas fracas** do InventarIA.
+
 ### Saiu e esqueceu ligado
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/saiu.webp" width="260" alt="Saiu e esqueceu ligado"></p>
@@ -896,7 +893,7 @@ Desligado de início. Avisa quando a pessoa chega e, na hora marcada, se ela ain
 Desligado de início; precisa do CronologIA. Na véspera (21:00 de início), compara o despertador do celular com o primeiro compromisso da manhã. O aviso sai se ele toca depois, menos de 30 minutos antes ou não existe: «Dentista às 07:30, e o despertador está para as 08:00.»
 
 - **Quanto antes do compromisso**: 30 minutos, 1 hora, 1 hora e meia ou **Outro**, até 240 minutos.
-- Contam os compromissos com hora, antes do meio-dia. Com 20% de bateria ou menos, fora da tomada, o aviso também diz.
+- Contam os compromissos com hora, antes do meio-dia. Com a bateria fraca, fora da tomada, o aviso também diz.
 - **No Android**, ligue o sensor do próximo alarme no app do Home Assistant, ou **Despertador** no aplicativo CorrerIA. Se outro alarme toca antes da meia-noite, o de amanhã não aparece. **No iPhone**, o aviso é só da bateria.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/icons/mic.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Perguntar por voz
@@ -1070,7 +1067,7 @@ A etapa de uma função opcional, como os **Reembolsos** ou o **Cardápio da sem
 
 - **Ronda do lazer** (OdisseIA): os episódios vistos, os livros em andamento, o que vai sair, o que se quer ver, jogar e ler, o que está em alta, as coleções, as continuações, as novidades dos **Assuntos acompanhados** e as assinaturas em uso.
 - **Ronda das anotações** (MemorIA): os blocos, as últimas folhas, os horários, os lembretes de hoje e os blocos sem horário, sem categoria, parados há mais de 60 dias e arquivados.
-- **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias com 20% ou menos e a pilha de cada uma, o que o Home Assistant não alcança, o aspirador, a correção urgente, as atualizações pendentes e o último backup.
+- **Ronda dos aparelhos**: o que ficou ligado ou aberto, o que gasta energia agora e gastou ontem, as luzes, a temperatura e a umidade, as portas e as fechaduras, as baterias fracas e a pilha de cada uma, o que o Home Assistant não alcança, o aspirador, a correção urgente, as atualizações pendentes e o último backup.
 - **Ronda da viagem**: o modo férias, os documentos que vencem, os voos, as contas do período, o câmbio, os remédios para levar, as compras, as encomendas que podem chegar com a casa vazia, o combustível e a casa. Com os **Remédios da viagem** ligados no CronologIA, ela diz quantos levar e quantos faltam em casa.
 
 ### Criar e mudar rondas
@@ -1162,7 +1159,7 @@ Em **Mais › Quadros**, com **Usar os Quadros** ligado em **Configurações ›
 
 O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sensores do Home Assistant) ou um quadro pronto. O olho mostra a **Prévia**. Os prontos ficam em grupos:
 
-- **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (20% ou menos), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
+- **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (a partir de quanto, em **Configurações › Opções › Avisos › Avisar a bateria com**), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
 - **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas, Próximo voo, Próximo jogo do time e o Placar (CronologIA); Anotações, Lembretes de hoje, Cardápio da semana e Diário e blocos parados (MemorIA); Contas, Contas de hoje e amanhã, Saldo e mês, Horas do mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, Amados e odiados, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler, Novidades dos jogos e Jogos grátis e em promoção (OdisseIA).
 - **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Limites das integrações, Rondas para fazer (com as Rondas ligadas), Encomendas, Assuntos acompanhados, Fotos e Foto da NASA do dia.
 
@@ -1208,7 +1205,7 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta d
 1. No Google Fotos, abra o álbum, toque em **Compartilhar** e em **Criar link**.
 2. Cole o link em **Link do álbum** e toque em **Salvar**.
 
-- As fotos são copiadas para o servidor uma vez por dia, até 1.000; num álbum maior, as 300 mais recentes e um sorteio. Os vídeos ficam de fora. Apagar o quadro apaga as cópias. Elas não vão no backup.
+- As fotos são copiadas para o servidor uma vez por dia. **Quantas fotos copiar** diz o máximo, ou **Todas**, e mostra o espaço que elas ocupam. Num álbum maior que o escolhido, ficam as mais novas e um sorteio das outras. Com menos de 1 GB livre no disco, a cópia para. Os vídeos ficam de fora. Apagar o quadro apaga as cópias. Elas não vão no backup.
 - **Quem tem o link do álbum vê as fotos dele.** Para cortar, desligue o link no próprio álbum.
 - Não é um caminho oficial do Google e pode parar. Quando muda só um código da página, o conserto chega sozinho, na tabela **Álbum do Google Fotos**, em **Mais › Configurações › Dados › Tabelas**. As fotos já copiadas continuam na Tela cheia, e a linha do quadro em **Mais › Quadros** avisa. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
 
@@ -1220,7 +1217,7 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta d
 2. Ponha as fotos lá. No Home Assistant, a pasta é a `media/correria/fotos`. Sem o Home Assistant, a `dados/media/correria/fotos`, no computador do site. Elas podem ficar em pastas dentro dela.
 3. Toque em **Verificar de novo** e em **Salvar**. Uma foto nova entra na Tela cheia em até 5 minutos.
 
-- Valem JPEG, PNG e WebP. Com mais de 1.000 fotos na pasta, passam 1.000: as 300 mais recentes e outras 700 sorteadas. Uma foto do iPhone em HEIC fica de fora: salve em JPEG. A janela diz quantas ficaram de fora.
+- Valem JPEG, PNG e WebP. Todas as da pasta passam. Uma foto do iPhone em HEIC fica de fora: salve em JPEG. A janela diz quantas ficaram de fora.
 - As fotos não são copiadas nem mudadas. A Tela cheia não recebe onde a foto foi tirada, nem o aparelho, nem o dia.
 - Atalhos para fotos de outro lugar não valem: copie as fotos para a pasta.
 - Ao trocar para a pasta, as fotos copiadas do Google Fotos continuam guardadas e voltam se você escolher **Google Fotos** de novo.
@@ -1245,7 +1242,7 @@ O botão **Rádio** no alto do painel abre as estações de rádio no lugar da C
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube-tela.webp" width="520" alt="O YouTube na Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube.webp" width="260" alt="O cartão YouTube"></p>
 
-Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
+Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**: os vídeos que você abriu ficam todos ali, e **Mostrar mais** traz os de antes. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
 
 Para procurar pelo nome, precisa de uma chave grátis, com um limite de buscas por dia:
 
@@ -1618,7 +1615,8 @@ Em **Administrar o site**, com tudo no site. Com o Home Assistant, o lugar da ca
 
 1. Em **Casa**, toque em **Escolher**.
 2. Escreva a cidade e toque em **Procurar**, ou toque em **Onde estou**. Também servem os números do mapa: no Google Maps, segure o dedo no lugar e copie os dois.
-3. Toque em **Salvar**. A previsão se atualiza a cada meia hora.
+3. Confira o **País**, que vem da cidade escolhida. O botão **WhatsApp** dos módulos usa o código de telefone dele.
+4. Toque em **Salvar**. A previsão se atualiza a cada meia hora.
 
 Em **Previsão do tempo**, **Mudar** escolhe de onde ela vem:
 

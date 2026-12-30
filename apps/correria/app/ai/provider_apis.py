@@ -11,7 +11,6 @@ O texto que os apps mandam pela central passa antes pelo private_numbers.py: o I
 fala vão como vieram. Quem escolhe o que aparece no campo Modelo é o model_list.py."""
 import contextlib
 import base64
-import binascii
 import http.client
 import json
 import math
@@ -461,34 +460,6 @@ def to_gemini(s):
             out[k] = to_gemini(v)
         elif k in ("required", "enum", "description"):
             out[k] = v
-    return out
-
-
-# ---------------------------------------------------------------- os anexos (fotos e PDFs)
-ATTACHMENT_KINDS = ("image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf")
-MAX_ATTACHMENTS = 5
-MAX_ATTACHMENTS_BYTES = 20 * 1024 * 1024
-
-
-def check_attachments(attachments):
-    """[{nome, tipo, base64}] → [{nome, tipo, base64}] conferidos (até 5, 20 MB ao todo, os tipos que as três IAs leem)."""
-    if attachments in (None, []):
-        return []
-    if not isinstance(attachments, list) or len(attachments) > MAX_ATTACHMENTS:
-        raise ValueError(f"anexos: uma lista de até {MAX_ATTACHMENTS} arquivos.")
-    out, total = [], 0
-    for a in attachments:
-        if not isinstance(a, dict) or a.get("tipo") not in ATTACHMENT_KINDS:
-            raise ValueError("anexos: cada arquivo com tipo " + ", ".join(ATTACHMENT_KINDS) + ".")
-        b64 = str(a.get("base64") or "").split(",")[-1].strip()
-        try:
-            n = len(base64.b64decode(b64, validate=True))
-        except (binascii.Error, ValueError):
-            raise ValueError("anexos: o base64 de um arquivo não abre.") from None
-        total += n
-        if not n or total > MAX_ATTACHMENTS_BYTES:
-            raise ValueError("anexos: até 20 MB ao todo, e nenhum vazio.")
-        out.append({"nome": str(a.get("nome") or "arquivo")[:120], "tipo": a["tipo"], "base64": b64})
     return out
 
 

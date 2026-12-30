@@ -1,11 +1,10 @@
 /* A câmera dentro do app. */
-import { MAX_ATTACHMENTS, putAttachment } from "../api/chat.js";
+import { putAttachment } from "../api/chat.js";
 import { onCellphone } from "../core/events.js";
 import { render } from "../core/render.js";
 import { S } from "../core/state.js";
 import { CAM, cameraBox, camTop, disableCamera, takePhoto, startCamera, setCAM } from "../shared/camera.js";
 import { draw, html } from "../shared/lit.js";
-import { toast } from "../shared/toast.js";
 import { $, ic } from "./icons.js";
 
 /* ---------- Tirar foto: a câmera aqui dentro, como nos outros apps (em http não abre: dá para escolher a foto) */
@@ -35,7 +34,6 @@ export function camPhoto() {
   if (!putAttachment({ nome: `Foto ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`, b64 })) return camReady();
   CAM.n = (CAM.n || 0) + 1; CAM.ult = b64;
   render();
-  if (S.ch.anexos.length >= MAX_ATTACHMENTS) { toast(`Até ${MAX_ATTACHMENTS} arquivos por mensagem.`); return camReady(); }
   renderCamera();
 }
 export function camReady() {

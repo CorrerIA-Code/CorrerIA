@@ -103,7 +103,9 @@ class OLink(unittest.TestCase):
         r = F.choose(photos, 20, 5)
         self.assertEqual((len(r), [f["em"] for f in r[:5]]), (20, [49, 48, 47, 46, 45]), "as últimas que entraram vão sempre")
         self.assertEqual(r, F.choose(photos[::-1], 20, 5), "o sorteio não muda de um dia para o outro")
-        self.assertEqual(F.choose(photos), photos)
+        self.assertEqual(F.choose(photos, 0), photos, "Todas")
+        self.assertEqual(len(F.choose(photos, 5, 20)), 5, "um número menor que o das mais novas")
+        self.assertEqual([F.how_many(v) for v in (None, 0, 3000, 99, "500", True)], [1000, 0, 3000, 1000, 1000, 1000])
 
     def test_o_que_o_google_responde(self):
         def falls(e):
@@ -141,7 +143,7 @@ class TheBackup(unittest.TestCase):
         r = self.f.ids()
         self.assertEqual((len(r), self.f.read(r[0])), (4, JPG))
         self.assertTrue(all(u.endswith(F.DIMENSION) for u in self.g.downloaded()))
-        self.assertEqual(self.f.state(), {"n": 4, "total": 4, "copiando": False, "erro": "", "parou": False})
+        self.assertEqual(self.f.state(), {"n": 4, "total": 4, "mb": 0, "copiando": False, "erro": "", "parou": False})
         n = len(self.g.requests)
         self.f.iteration(1000 + F.DAY - 1)
         self.assertEqual(len(self.g.requests), n, "no mesmo dia, nada é pedido ao Google")
@@ -183,9 +185,24 @@ class TheBackup(unittest.TestCase):
         with mock.patch.object(F.shutil, "disk_usage", return_value=usage(10)):
             self.f.iteration(1000)
         self.assertEqual((self.f.ids(), self.f.state()["erro"]), ([], F.NO_SPACE))
-        with mock.patch.object(F, "MAX_FOLDER", len(JPG)):
-            self.f.iteration(1000 + F.DAY)
-        self.assertEqual(len(self.f.ids()), 2, "a pasta tem limite")
+        self.f.iteration(1000 + F.DAY)
+        self.assertEqual((len(self.f.ids()), self.f._size()), (4, 4 * len(JPG)), "com lugar no disco, todas")
+
+    def test_quantas_copiar(self):
+        """A casa escolhe quantas; ao mudar, a cópia se acerta na hora, sem esperar o dia seguinte."""
+        self.g.albums[LINK], chosen = [item(f"n{i}", i) for i in range(30)], [10]
+        self.f.most = lambda: chosen[0]
+        self.f.iteration(1000)
+        self.assertEqual(len(self.f.ids()), 10)
+        chosen[0] = 0
+        self.f.iteration(1001)
+        self.assertEqual(len(self.f.ids()), 30, "Todas")
+        chosen[0] = 5
+        self.f.iteration(1002)
+        self.assertEqual(len(self.f.ids()), 5, "menos: as que sobram saem")
+        n = len(self.g.requests)
+        self.f.iteration(1003)
+        self.assertEqual(len(self.g.requests), n, "sem mudança, só no dia seguinte")
 
     def test_troca_de_album_e_o_quadro_que_saiu(self):
         self.f.iteration(1000)
@@ -276,6 +293,17 @@ class TheBoard(unittest.TestCase):
             self.assertNotIn("goo.gl", t + txt, "o link não vai para a IA")
 
 
+    def test_quantas_no_quadro_e_pela_ia(self):
+        kept = lambda n: next(x for x in Q.clear({"listas": [{"pronta": "fotos", "album": LINK, "quantas": n}]})["listas"] if x["id"] == "fotos").get("quantas")  # noqa: E731
+        self.assertEqual([kept(n) for n in (0, 500, 1000, 7, "x")], [0, 500, None, None, None], "só o que não é o de início")
+        with self.assertRaisesRegex(ValueError, "Quantas fotos copiar: De 100 a 100000 fotos, ou 0 para «Todas»"):
+            Q.check({"listas": [{"pronta": "fotos", "album": LINK, "quantas": 7}]})
+        q, txt = Q.do_change(Q.clear({}), {"lista": "Fotos", "album": LINK, "fotos_quantas": 0}, {})
+        self.assertIn("Quantas fotos do álbum copiar: Todas", txt)
+        self.assertEqual(next(x["quantas"] for x in q["listas"] if x["id"] == "fotos"), 0)
+        with self.assertRaisesRegex(ValueError, "só no quadro Fotos"):
+            Q.do_change(q, {"lista": "Placar", "fotos_quantas": 0}, {})
+
     def test_a_pasta_da_casa(self):
         q = Q.clear({"listas": [{"pronta": "fotos", "origem": "pasta"}]})
         l = next(x for x in q["listas"] if x["id"] == "fotos")
@@ -327,7 +355,7 @@ class InServer(Base):
         self.assertEqual((st, r["erro"], S.board_album()), (400, F.DID_NOT_READ, ""), "um álbum que não abre não é salvo")
         st, r = self.save(LINK)
         self.assertEqual((st, S.board_album(), S.PHOTO_ALBUM.wakes.is_set()), (200, LINK, True))
-        self.assertEqual(r["quadro"]["fotos"], {"n": 0, "total": 0, "copiando": False, "erro": "", "parou": False, "parado": False})
+        self.assertEqual(r["quadro"]["fotos"], {"n": 0, "total": 0, "mb": 0, "copiando": False, "erro": "", "parou": False, "parado": False})
         n = len(self.g.requests)
         self.assertEqual((self.save(LINK)[0], len(self.g.requests)), (200, n), "o mesmo álbum não é conferido de novo")
         with mock.patch.object(S, "without_photo_panel", return_value=""):
@@ -470,6 +498,18 @@ class OnScreen(Screen166):
         self.pg.wait_for_function("(s) => document.querySelector(s).innerText.includes('4 fotos do álbum, em ordem aleatória.')", arg=row)
         self.pg.click(f'{row} [data-a="qd-editar"]')
         self.assertEqual(self.pg.input_value("#qd-album"), LINK)
+        self.assertIn("4 fotos guardadas ocupam 0 MB.", self.pg.inner_text("#qd-copies-field"))
+        self.pg.click('#qd-copies-field [data-v="0"]')
+        self.pg.click('#qd-copies-field [data-v="outro"]')
+        self.pg.fill("#qd-copies", "5")
+        self.pg.click('[data-a="qd-salvar"]')
+        self.pg.wait_for_function("() => /De 100 a 100000 fotos/.test(document.querySelector('#toast').textContent)")
+        self.pg.fill("#qd-copies", "2500")
+        self.pg.click('[data-a="qd-salvar"]')
+        self.pg.wait_for_selector("#qd-album", state="detached")
+        self.assertEqual(S.load_config()["quadro"]["listas"][[x["id"] for x in S.load_config()["quadro"]["listas"]].index("fotos")]["quantas"], 2500)
+        self.pg.click(f'{row} [data-a="qd-editar"]')
+        self.assertEqual(self.pg.input_value("#qd-copies"), "2500")
         self.pg.click('[data-a="qd-ver"]')
         self.pg.wait_for_function("() => { const i = document.querySelector('#qd-previa-corpo img.board-preview-photo'); return i && i.naturalWidth === 320; }")
         self.pg.keyboard.press("Escape")

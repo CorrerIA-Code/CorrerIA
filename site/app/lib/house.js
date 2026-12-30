@@ -335,10 +335,10 @@ export class Home {
   }
 
   config() {
-    const c = this.lugar.d.casa;
+    const c = this.lugar.d.casa, country = (c && c.pais) || "BR"; // o país diz o código do telefone
     return {
       ...(c ? { latitude: c.lat, longitude: c.lon, radius: c.raio } : {}),
-      location_name: "Casa", time_zone: process.env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone, version: "", state: "RUNNING", components: ["todo", "calendar"], language: "pt-BR", country: "BR", currency: "BRL",
+      location_name: "Casa", time_zone: process.env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone, version: "", state: "RUNNING", components: ["todo", "calendar"], language: country === "PT" ? "pt-PT" : "pt-BR", country, currency: "BRL",
       unit_system: { temperature: "°C", length: "km" }, external_url: this.site || null, internal_url: this.site || null,
     };
   }

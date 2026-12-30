@@ -9,7 +9,7 @@ import { CR_RECURRINGS, styleOf, closeWindow, sigQd } from "../components/window
 import { adNew, chooseApp, closeMenu, showSub, menuChanged, requestCloseNew, renderAdd } from "../screens/add-menu.js";
 import { openArrival, arrivalChange, saveArrival } from "../screens/arrival.js";
 import { fetchSensors, editorList, changeBoard, visitDisappears } from "../screens/board-editor.js";
-import { lookInFolder } from "../screens/photos-source.js";
+import { chooseCopies, lookInFolder } from "../screens/photos-source.js";
 import { blockOf, goToBlock, joinAnd, modelOf, timeTxt } from "../screens/boards.js";
 import { ORDER } from "../screens/charts.js";
 import { pathOf, screenMap } from "../screens/chat.js";
@@ -18,7 +18,7 @@ import { boardsOn } from "../screens/find-things.js";
 import { fullScreen } from "../screens/full-screen.js";
 import { relHist, replaceHist } from "../screens/report.js";
 import { SILENCES, freeTime } from "../screens/settings-house.js";
-import { DURATIONS, loadRounds } from "../screens/settings-messages.js";
+import { DURATIONS, amount, loadRounds } from "../screens/settings-messages.js";
 import { loadLeft } from "../screens/settings.js";
 import { editAccess } from "../shared/access.js";
 import { goInHA } from "../shared/go-to-panel.js";
@@ -62,7 +62,7 @@ document.addEventListener('click', async ev => {
   } else if (a === 'casa') {
     const on = !!(S.e.casa && S.e.casa.ligado);
     await action('config', { casa: !on }, on ? 'Casa desligada' : 'Casa ligada');
-  } else if (a === 'recolher' || a === 'apagar-dias' || a === 'google-cada' || a === 'gov-minutos' || a === 'tempo-salvar') {  // Com o Outro (TEMPOS)
+  } else if (a === 'recolher' || a === 'apagar-dias' || a === 'google-cada' || a === 'gov-minutos' || a === 'numero' || a === 'tempo-salvar') {  // Com o Outro (TEMPOS)
     const k = el.dataset.k, T = DURATIONS[k], id = 'time-' + k, field = $('#' + id);
     if (el.dataset.v === 'outro') {  // só abre o campo: nada muda até o Salvar
       S.outro[k] = true; render();
@@ -70,8 +70,8 @@ document.addEventListener('click', async ev => {
       return;
     }
     const v = Number(a === 'tempo-salvar' ? field && field.value : el.dataset.v), n = a === 'tempo-salvar' ? v * (T.vezes || 1) : v;
-    if (a === 'tempo-salvar' && !(v >= 1 && v <= T.max)) { refuse(field); toast(`De 1 a ${T.max} ${T.uns[1]}.`); return; }
-    const spoken = T.dito(T.vezes && a !== 'tempo-salvar' ? T.nomes[n] : v && `${v} ${T.uns[v === 1 ? 0 : 1]}`);
+    if (a === 'tempo-salvar' && !(v >= (T.low || 1) && v <= T.max)) { refuse(field); toast(`De ${T.low || 1} a ${amount(T.max, T.uns)}.`); return; }
+    const spoken = T.dito(T.vezes && a !== 'tempo-salvar' ? T.nomes[n] : v && amount(v, T.uns));
     if (!await (T.gravar ? T.gravar(n, spoken) : action('config', { [k]: n }, spoken))) return;  // não gravou: o que se escreveu fica
     delete S.outro[k]; delete S.num[id];
     if (k === 'apagar_dias') S.ch.lista = undefined;
@@ -144,7 +144,7 @@ document.addEventListener('click', async ev => {
     const l = a === 'qd-editar' ? S.e.quadro.listas.find(x => x.id === el.dataset.v) : null;
     S.qd = l ? { id: l.id, nome: l.nome, pronta: l.pronta || '', bloco: blockOf(l.bloco), modo: l.sensores.length ? 'escolher' : 'auto', ligada: l.ligada, sensores: l.sensores.map(s => ({ ...s })) }
       : { id: '', nome: '', pronta: '', bloco: 'esq_baixo', ligada: true, sensores: [], lista: true };
-    S.qd.album = (l && l.album) || ''; S.qd.origem = (l && l.origem) || '';
+    S.qd.album = (l && l.album) || ''; S.qd.origem = (l && l.origem) || ''; S.qd.quantas = l ? l.quantas : undefined;
     S.qd.limites = { ...(l && l.limites) };
     [S.qd.estilo, S.qd.colunas] = styleOf(l || {});
     S.qd.tamanho = l && l.tamanho === 'compacto' ? 'compacto' : '';
@@ -168,6 +168,8 @@ document.addEventListener('click', async ev => {
     }
   } else if (a === 'qd-photos-from') {  // O quadro Fotos: o Google Fotos ou a pasta da casa
     if (S.qd && (S.qd.origem || '') !== el.dataset.v) { S.qd.origem = el.dataset.v; S.qd.falta = false; if (S.qd.origem) lookInFolder(); else render(); }
+  } else if (a === 'qd-photos-copies') {
+    if (S.qd) chooseCopies(el.dataset.v);
   } else if (a === 'qd-photos-again') {
     if (S.qd) lookInFolder();
   } else if (a === 'qd-ver') {  // A janelinha da Prévia

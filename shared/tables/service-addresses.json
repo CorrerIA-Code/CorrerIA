@@ -48,6 +48,7 @@
   "popular_pharmacy_search": "https://infoms.saude.gov.br/extensions/SEIDIGI_DEMAS_PFPB_ENDERECOS/index.html",
   "tavily": "https://api.tavily.com",
   "openai": "https://api.openai.com",
+  "gemini_redirect": "https://vertexaisearch.cloud.google.com",
   "open_meteo_air": "https://air-quality-api.open-meteo.com",
   "open_meteo_geocoding": "https://geocoding-api.open-meteo.com",
   "inmet": "https://apiprevmet3.inmet.gov.br/avisos/rss",

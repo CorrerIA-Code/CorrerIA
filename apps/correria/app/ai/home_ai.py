@@ -14,7 +14,7 @@ from ai import direct
 from ai import ai_correria as ia
 from ai import openrouter
 from ai import private_numbers
-from ai import provider_apis
+from ai import ai_files, provider_apis
 from ai import answer, providers
 from integrations import home_assistant
 from services import config
@@ -179,20 +179,46 @@ Hoje é {hoje}. O que a pessoa quer saber: {pergunta}"""
 NO_MEDIA = "A pasta media do Home Assistant não está à mão. Atualize o CorrerIA ou escolha o Claude API, o Gemini API ou o ChatGPT API em Para ler fotos e PDFs."
 
 
+def _batches(photos, most):
+    """Os arquivos em pedidos que cabem na IA, na ordem em que vieram. Um arquivo sozinho maior que isso: um AiError que diz qual."""
+    groups, left = [], 0
+    for a in photos:
+        n = len(str(a["b64"]).split(",")[-1]) * 3 // 4
+        if n > most:
+            raise ia.AiError(f"O arquivo {a.get('nome') or 'que você mandou'} tem {n // 1024 // 1024} MB, e a IA lê até {most // 1024 // 1024} MB de uma vez. Mande um menor ou divida o PDF.")
+        if n > left:
+            groups.append([])
+            left = most
+        groups[-1].append(a)
+        left -= n
+    return groups
+
+
 def read_ai_file(attachment, question, who=None):
-    """O que há na foto ou no PDF à mão, pela IA «Para ler fotos e PDFs» (vazia: a de conversar); levanta ia.ErroIA. who: (a IA, a entidade),
-    no lugar da escolhida."""
-    photos = [a for a in (attachment if isinstance(attachment, list) else [attachment]) if isinstance(a, dict) and a.get("b64")][-provider_apis.MAX_ATTACHMENTS:]
+    """O que há nas fotos ou nos PDFs à mão, pela IA «Para ler fotos e PDFs» (vazia: a de conversar); levanta ia.ErroIA. who: (a IA, a entidade),
+    no lugar da escolhida. O que não cabe num pedido vai em mais de um, e as respostas vêm juntas."""
+    photos = [a for a in (attachment if isinstance(attachment, list) else [attachment]) if isinstance(a, dict) and a.get("b64")]
     if not photos:
         raise ia.AiError("Não há arquivo nesta conversa.")
     c = config.load_config()
     prov, ent = who or answer.ai_of(c, "fotos")
+    groups, out, first = _batches(photos, ai_files.attachments_fit(prov)), [], 1
+    for group in groups:
+        text = _read_group(c, group, question, prov, ent)
+        last = first + len(group) - 1
+        out.append(text if len(groups) == 1 else (f"Arquivos {first} a {last} de {len(photos)}:" if last > first else f"Arquivo {first} de {len(photos)}:") + f"\n{text}")
+        first = last + 1
+    return "\n\n".join(out)
+
+
+def _read_group(c, photos, question, prov, ent):
+    """Um pedido à IA, com os arquivos que cabem nele."""
     instr = READ_INSTR.format(hoje=f"{datetime.now():%d/%m/%Y}", pergunta=str(question or "o que há no arquivo").strip()[:500])
     beginning = time.time()
     if prov != "ha":
         model = c[f"{prov}_modelo"]
         try:
-            attachments = provider_apis.check_attachments([{"nome": a.get("nome"), "tipo": a.get("tipo"), "base64": str(a["b64"])} for a in photos])
+            attachments = ai_files.check_attachments([{"nome": a.get("nome"), "tipo": a.get("tipo"), "base64": str(a["b64"])} for a in photos], ai_files.attachments_fit(prov))
             text, usage_, model = provider_apis.generate(prov, c[f"{prov}_chave"], model, instr, attachments=attachments)
         except (provider_apis.ProviderError, ValueError) as e:
             technical, expense = getattr(e, "technical", str(e)), getattr(e, "usage", {})
@@ -200,7 +226,7 @@ def read_ai_file(attachment, question, who=None):
             settings.log(f"IA ({model}): a leitura do arquivo não deu certo: {technical}")
             other = openrouter.fallback(c, e)
             if other:
-                return read_ai_file(attachment, question, (other, c["ia_entidade"] if other == "ha" else "")) + f"\n\n({answer.fallback_note(other)})"
+                return read_ai_file(photos, question, (other, c["ia_entidade"] if other == "ha" else "")) + f"\n\n({answer.fallback_note(other)})"
             raise ia.AiError(direct.sentence(e) if isinstance(e, provider_apis.ProviderError) else str(e), technical) from None
         providers.record_direct(f"arquivo:{prov}", model, usage_, time.time() - beginning, None)
         return str(text).strip()[:6000]
@@ -220,7 +246,7 @@ def read_ai_file(attachment, question, who=None):
         os.makedirs(folder, exist_ok=True)
         for a in photos:
             kind = str(a.get("tipo") or "")
-            if kind not in provider_apis.ATTACHMENT_KINDS:
+            if kind not in ai_files.ATTACHMENT_KINDS:
                 continue
             file = f"{secrets.token_hex(8)}.{kind.split('/')[-1].replace('jpeg', 'jpg')}"
             tmps.append(os.path.join(folder, file))

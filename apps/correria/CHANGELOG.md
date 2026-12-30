@@ -1,5 +1,21 @@
 # Mudanças
 
+## 1.241.1
+
+- **Tela estreita**: num cartão das Configurações, o campo fica em cima do **Salvar**, na largura toda.
+
+## 1.241.0
+
+- **Quantas fotos quiser numa mensagem**: na Conversa e no WhatsApp, a IA lê todas. Quando são muitas, ela lê em partes e a resposta diz de quais é cada uma. Antes, iam até 6, e a IA lia 5.
+- **Várias fotos para um módulo**: quando ele recebe menos do que você mandou, a resposta diz quantas foram.
+- **Tamanho do arquivo**: o máximo é o da IA que lê fotos e PDFs, e a tela diz o número. Uma foto grande encolhe antes de ir.
+- **Avisar a bateria com**: em **Opções › Avisos**, escolha a partir de quanto a bateria é fraca. Vale para o quadro **Baterias fracas**, os avisos, as rondas, a Conversa e as **Pilhas fracas** do InventarIA (precisa do InventarIA 1.264.15).
+- **Quantas fotos copiar**: no quadro **Fotos** com um álbum do Google Fotos, escolha 500, 1.000, 3.000, **Todas** ou **Outro**, e veja o espaço que ocupam. As fotos da **Pasta da casa** passam todas.
+- **YouTube**: os vídeos que você abriu ficam todos em **Recentes**, com o **Mostrar mais**. Antes, só os 20 últimos.
+- **IAs conectadas**: a casa conecta quantas quiser, e nenhuma sai para dar lugar a outra. Antes, a 31ª derrubava a menos usada.
+- **WhatsApp**: entra um documento de até 100 MB, o máximo dele. Antes, 20 MB.
+- **Por dentro**: os limites do WhatsApp, das Planilhas, do Tavily e das IAs, as faixas do ar da rua, os modelos do Gemini e os países da Amazon vêm de tabelas, que mudam sem atualizar o módulo.
+
 ## 1.240.1
 
 - **Botões e espaços** no mesmo tamanho em todas as telas: as pessoas da casa, as perguntas prontas, o Rastreio e **Ver as anteriores**. Numa tela estreita, os botões de uma encomenda descem juntos.

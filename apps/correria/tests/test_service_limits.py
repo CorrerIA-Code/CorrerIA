@@ -1,4 +1,5 @@
 """O tamanho que cada serviço de fora aceita: a tabela, o que ela recusa e o número novo valendo na hora em cada um."""
+import datetime
 import importlib
 import unittest
 import unittest.mock as mock
@@ -7,7 +8,7 @@ importlib.import_module("tests.test_server")  # abre o servidor de teste, com o 
 
 from data import tables
 from ai import provider_apis, web_research
-from integrations import air_quality, alexa, notebook, tavily, telegram, whatsapp
+from integrations import air_quality, alexa, notebook, sheet_rows, tavily, telegram, whatsapp
 from services import service_limits as L
 
 
@@ -46,6 +47,23 @@ class TestUsed(unittest.TestCase):
                 alexa.Alexa._speech("x" * 301)
             with self.assertRaisesRegex(alexa.AlexaError, "grande demais para a lista"):
                 alexa.Alexa._item_text("x" * 61)
+
+    def test_the_buttons_the_search_and_the_cell(self):
+        wa, sent = whatsapp.WhatsApp("1", "t"), []
+        wa._ask_for = lambda method, path, body: sent.append(body["interactive"]["action"]["buttons"]) or {}
+        four = [(str(i), f"Botão inventado {i}") for i in range(4)]
+        with lower(whatsapp={"botoes": 4, "letras_do_botao": 10}):
+            wa.buttons("5511999990000", "Oi", four)
+        wa.buttons("5511999990000", "Oi", four)
+        self.assertEqual([[len(b["reply"]["title"]) for b in buttons] for buttons in sent], [[10] * 4, [17] * 3])
+        with lower(planilhas={"letras_por_celula": 6_000}):
+            self.assertEqual(len(sheet_rows._txt("x" * 9_000)), 5_001)
+        asked, search = [], tavily.Tavily.__new__(tavily.Tavily)
+        search._find = lambda body: asked.append((len(body["query"]), body["max_results"]))
+        with lower(tavily={"letras": 100, "paginas": 7}):
+            search.pages("x" * 900, datetime.date(2026, 12, 1))
+        search.pages("x" * 900, datetime.date(2026, 12, 1))
+        self.assertEqual(asked, [(100, 7), (400, 20)])
 
     def test_the_notebook_says_the_number(self):
         with lower(notebook={"texto_bytes": 1_500_000, "arquivo_mb": 0}):

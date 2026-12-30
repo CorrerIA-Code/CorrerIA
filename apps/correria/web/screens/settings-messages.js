@@ -40,6 +40,11 @@ export const DURATIONS = {
     nomes: { 15: '15 min', 30: '30 min', 60: '1 hora', 360: '6 horas', 1440: '1 dia' }, ler: e => (e.emails || {}).minutos, gravar: (n, spoken) => action('emails/mudar', { minutos: n }, spoken),
     dito: q => `Confere os e-mails a cada ${q}` },
 };
+/* Os números que a casa escolhe (services/number_options.py): ficam em numeros, e 0 é o Sem limite dos que têm */
+export const amount = (v, uns) => `${v}${uns[1] === '%' ? '' : ' '}${uns[v === 1 ? 0 : 1]}`;
+const houseNumber = (k, T) => { DURATIONS[k] = { a: 'numero', de: T.unlimited ? 0 : T.low, rotulo: T.nome, ...T, nomes: { ...Object.fromEntries(T.prontas.map(v => [v, v ? amount(v, T.uns) : T.unlimited])), ...T.nomes },
+  ler: e => (e.numeros || {})[k], gravar: (n, spoken) => action('config', { numeros: { [k]: n } }, spoken), dito: q => `${T.nome}: ${q || T.unlimited}` }; };
+houseNumber('bateria_fraca', { nome: 'Avisar a bateria com', icone: 'battery', prontas: [10, 20, 30], inicio: 20, low: 5, max: 50, uns: ['%', '%'] });
 export const timeOf = k => { const T = DURATIONS[k], n = T.ler ? T.ler(S.e || {}) : (S.e || {})[k]; return Number.isInteger(n) && n >= T.de && n <= T.max * (T.vezes || 1) ? n : T.inicio; };
 // o que se escreve no número fica no S.num: a tela redesenha sozinha a cada poucos segundos, e o campo nascia vazio de novo
 export const typed = (id, kept) => S.num[id] != null ? S.num[id] : kept;
@@ -50,7 +55,7 @@ export function weatherChoice(k) {
   const chip = (v, txt, on, iconName) => html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${T.a}" data-k="${k}" data-v="${v}">${ic(iconName, 'ic-s')}${txt}</button>`;
   return html`<div class="chips-time" role="radiogroup" aria-label="${nameOfDuration(k)}">${T.prontas.map(v => chip(v, (T.nomes || {})[v] || (v ? `${v} ${T.un}` : 'Sempre'), !other && n === v, (T.icones || {})[v] || (v ? T.icone : 'check')))}${chip('outro', 'Outro', other, 'pencil')}</div>
         ${other ? html`<div class="ch-ed-new round-other"><input id="${id}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="${String(T.max).length}" autocomplete="off" aria-label="${T.rotulo}" placeholder="${T.rotulo}" .value=${valorVivo(typed(id, T.prontas.includes(n) ? '' : Math.round(n / (T.vezes || 1))))}>
-          <button class="btn pri" id="${id}-ok" data-a="tempo-salvar" data-k="${k}">${ic('check', 'ic-s')}Salvar</button></div><span class="tip-text">De 1 a ${T.max} ${T.uns[1]}.</span>` : ''}`;
+          <button class="btn pri" id="${id}-ok" data-a="tempo-salvar" data-k="${k}">${ic('check', 'ic-s')}Salvar</button></div><span class="tip-text">De ${T.low || 1} a ${amount(T.max, T.uns)}.</span>` : ''}`;
 }
 export function conversationsCard() {
   // O que a opção faz vai no lead, em cima do campo; embaixo, nada
@@ -148,6 +153,8 @@ export function noticesCard(e) {
       ${e.apps.some(a => a.app === 'cronologia') ? chunks([key('aviso-desp', D.on, 'alarm-clock', 'Despertador de amanhã', 'Na véspera, avisa no celular se o despertador vai tocar tarde para o primeiro compromisso da manhã, ou se não há despertador.', 'Despertador de amanhã'), D.on ? html`<div class="sub-op"><div class="sub-box" id="expense-notice">${wakeOptions(D)}</div></div>` : '']) : ''}
       ${ais.length ? key('aviso-modelo', A.modelo, 'sparkles', 'Modelo novo de IA', `Quando sai um modelo do ${ais.join(', do ').replace(/, (?!.*, )/, ' ou ')}, ou 30 dias antes de o escolhido sair do ar, avisa no celular quem você escolher.`, 'Aviso de modelo novo de IA') : ''}
       ${ais.length && A.modelo ? html`<div class="sub-op"><div class="sub-box" id="template-notice">${whoGets(A, 'modelo-pessoa', 'modelo-testar')}</div></div>` : ''}
+      ${ofHome().aparelhos ? html`<div class="form-field" id="weak-battery">${rowTitle('battery', 'Avisar a bateria com')}${weatherChoice('bateria_fraca')}
+        <span class="tip-text">A partir de quanto a bateria é fraca: no quadro Baterias fracas, nos avisos${e.apps.some(a => a.app === 'inventario') ? ' e nas Pilhas fracas do InventarIA' : ''}.</span></div>` : ''}
     </section>`;
 }
 export function roundsCard(e) {

@@ -146,6 +146,13 @@ class Gemini(Base):
         google.return_value.request.side_effect = OSError
         self.assertEqual(R._real_link("https://vertexaisearch.cloud.google.com/x"), "")
 
+    def test_the_redirect_address_comes_from_the_table_and_stays_with_google(self):
+        with mock.patch.object(R.tables, "address", lambda name: {"gemini_redirect": "https://novo.google.com"}[name]):
+            self.assertEqual(R._real_link("https://vertexaisearch.cloud.google.com/x"), "https://vertexaisearch.cloud.google.com/x", "o velho já não é de passagem")
+        data = R.tables.OTHERS.data(R.tables.ADDRESSES)
+        with self.assertRaises(ValueError):
+            R.tables.check_services({**data, "gemini_redirect": "https://google.com.exemplo.com"})
+
 
 class Tavily(Base):
     def setUp(self):
@@ -170,7 +177,7 @@ class Tavily(Base):
 
     def test_the_most_pages_of_one_search(self):
         self.assertFalse(R.research(ask, "mods", [], SINCE)["full"])
-        self.found = [{"title": "x", "url": f"https://jogos.exemplo.com/{i}", "content": "x"} for i in range(tavily.MAX_PAGES)]
+        self.found = [{"title": "x", "url": f"https://jogos.exemplo.com/{i}", "content": "x"} for i in range(tavily.most_pages())]
         self.assertTrue(R.research(ask, "mods", [], SINCE)["full"])
 
     def test_nothing_found_does_not_spend_the_ai(self):

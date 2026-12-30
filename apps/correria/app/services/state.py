@@ -95,7 +95,7 @@ def app_state(key=None, log_size=0):
         # (kwh_gerencia: o GerencIA está ligado aqui)
         "casa": {"ligado": c["casa"], "disponivel": bool(settings.TOKEN), "kwh_preco": config.kwh_from_gerencia(),
                  "kwh_gerencia": any(a["app"] == "gerencia" for a in context.APPS.item_list())},
-        "recolher": c["recolher"], "apagar_dias": c["apagar_dias"], "cheia": c["cheia"], "ia_on": c["ia_on"],
+        "recolher": c["recolher"], "numeros": c["numeros"], "arquivo_mb": answer.file_mb(c), "apagar_dias": c["apagar_dias"], "cheia": c["cheia"], "ia_on": c["ia_on"],
         # O YouTube da Tela cheia (ligado) e a chave da busca (só o fim, ••••1234)
         "youtube": dict({"ligado": c["youtube_on"], "chave": config._end(c["youtube_chave"])},
                         **({"cota": context.YT.quota_today(settings.now_iso()[:10])} if c["youtube_chave"] else {})),

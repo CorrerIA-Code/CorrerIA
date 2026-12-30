@@ -20,14 +20,15 @@ NO_PLACE = "Falta dizer onde fica a casa."
 SILENT = "A Open-Meteo não respondeu. O CorrerIA tenta de novo em alguns minutos."
 LIMIT = "A Open-Meteo atingiu o limite de consultas. O CorrerIA tenta de novo mais tarde."
 
-# O US AQI, que já conta a média das últimas horas de cada poluente: (até, o código, a palavra, o que evitar)
+# O US AQI, que já conta a média das últimas horas de cada poluente: (o código, a palavra, o que evitar). Até quanto vai cada faixa, menos a
+# última, a tabela home-limits diz (ar_da_rua)
 LEVELS = (
-    (50, "good", "Boa", ""),
-    (100, "moderate", "Moderada", ""),
-    (150, "sensitive", "Ruim para quem é sensível", "Crianças, idosos e quem tem asma ou problema no coração: evitem exercício ao ar livre."),
-    (200, "bad", "Ruim", "Evite exercício ao ar livre e deixe as janelas fechadas."),
-    (300, "very_bad", "Muito ruim", "Fique dentro de casa, com as janelas fechadas."),
-    (float("inf"), "terrible", "Péssima", "Não saia sem precisar e deixe as janelas fechadas."),
+    ("good", "Boa", ""),
+    ("moderate", "Moderada", ""),
+    ("sensitive", "Ruim para quem é sensível", "Crianças, idosos e quem tem asma ou problema no coração: evitem exercício ao ar livre."),
+    ("bad", "Ruim", "Evite exercício ao ar livre e deixe as janelas fechadas."),
+    ("very_bad", "Muito ruim", "Fique dentro de casa, com as janelas fechadas."),
+    ("terrible", "Péssima", "Não saia sem precisar e deixe as janelas fechadas."),
 )
 EXAMPLE = 61  # no computador, sem o Home Assistant
 
@@ -39,7 +40,7 @@ class AirError(Exception):
 def describe(index):
     """{indice, nivel, palavra, evitar} de um número do US AQI, como a tela, a Tela cheia e a IA leem."""
     n = max(0, round(index))
-    _, level, word, avoid = next(x for x in LEVELS if n <= x[0])
+    level, word, avoid = LEVELS[sum(n > top for top in tables.limits()["ar_da_rua"])]
     return {"indice": n, "nivel": level, "palavra": word, "evitar": avoid}
 
 

@@ -15,6 +15,7 @@ from board import catalog
 from board import settings
 from board import lines
 from board import apps
+from services import number_options
 from shared.text import fold_keep_spaces
 
 
@@ -248,9 +249,9 @@ def _batteries(text):
 
 
 def _battery_list(states, batteries=None):
-    """Baterias fracas: as de LOW_BATTERY% ou menos (e as que o aparelho diz que estão fracas), a mais fraca antes.
+    """Baterias fracas: as que chegaram ao número da casa (Avisar a bateria com) e as que o aparelho diz que estão fracas, a mais fraca antes.
     Com a pilha que o aparelho usa, do InventarIA (pilhas: {sensor: tipo})."""
-    seen_items, weak = 0, []
+    seen_items, weak, low = 0, [], number_options.chosen("bateria_fraca")
     for s in states:
         eid, a = str(s.get("entity_id") or ""), s.get("attributes") or {}
         if a.get("device_class") != "battery":
@@ -260,7 +261,7 @@ def _battery_list(states, batteries=None):
             if n is None:
                 continue
             seen_items += 1
-            if n <= catalog.LOW_BATTERY:
+            if n <= low:
                 weak.append((n, s, f"{_br(n, 0)}%"))
         elif eid.startswith("binary_sensor."):
             seen_items += 1
@@ -270,7 +271,7 @@ def _battery_list(states, batteries=None):
         return []
     weak.sort(key=lambda x: x[0])
     kind = lambda s: (batteries or {}).get(s["entity_id"])  # noqa: E731
-    return [{"nome": "Fracas", "valor": str(len(weak)) if weak else f"todas acima de {catalog.LOW_BATTERY}%", "destaque": True}] + \
+    return [{"nome": "Fracas", "valor": str(len(weak)) if weak else f"todas acima de {low}%", "destaque": True}] + \
         [{"nome": settings._name_of(s), "valor": f"{v} · {kind(s)}" if kind(s) else v, "tom": "atrasado",
           "cartao": {"ic": "bateria", "grande": v, **({"pequeno": kind(s)} if kind(s) else {})},
           **({"n": round(n, 1), "de": 100} if n >= 0 else {})} for n, s, v in weak[:catalog.MAX_SENSORS - 1]]  # A barra de 0 a 100
@@ -594,7 +595,7 @@ def _phones(states, map_data):
                 continue
             workload = str((by_id.get(f"sensor.{slug}_battery_state") or {}).get("state") or "").lower() in ("charging", "full")
             out.append({"nome": settings._name_of(p), "valor": f"{int(b)}%" + (" · carregando" if workload else ""), "n": round(b, 1), "de": 100,
-                        **({"tom": "atrasado"} if b <= catalog.LOW_BATTERY and not workload else {})})
+                        **({"tom": "atrasado"} if b <= number_options.chosen("bateria_fraca") and not workload else {})})
             break
     return out[:catalog.MAX_SENSORS]
 

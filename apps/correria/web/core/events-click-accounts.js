@@ -67,7 +67,10 @@ export async function accountsClick(a, el, ev) {
     YT.saiba = YT.saiba === el.dataset.v ? '' : el.dataset.v;
     ytDraw();
   } else if (a === 'yt-esquecer') {
-    try { YT.dados.recentes = (await api.post('youtube/esquecer', { id: el.dataset.id, lista: el.dataset.inList })).recentes; } catch (err) { toast(err.message); }
+    try { Object.assign(YT.dados, await api.post('youtube/esquecer', { id: el.dataset.id, lista: el.dataset.inList, quantos: YT.dados.recentes.length })); } catch (err) { toast(err.message); }
+    ytDraw();
+  } else if (a === 'yt-mais') {
+    try { Object.assign(YT.dados, await askFor(`youtube?quantos=${YT.dados.recentes.length + 20}`)); } catch (err) { toast(err.message); }
     ytDraw();
   } else if (a === 'spotify-toggle') {
     toggleSpotify();

@@ -45,6 +45,7 @@ def only_with(app, f):
 
 
 # As ferramentas do próprio CorrerIA (as rondas), que valem para a IA do WhatsApp e da tela e para o MCP
+FILES_A_CALL = 6  # quantos arquivos a ferramenta de um módulo recebe por chamada (o contrato dos módulos)
 OWN = {"app": "correria", "nome": "CorrerIA", "assunto": "as rondas da casa", "ferramentas": "", "rota": "", "anexos": []}
 
 
@@ -218,19 +219,17 @@ class Tools:
 
     def use(self, f, arguments, person, client, attachment=None, refusal=None):
         """Chama a ferramenta e devolve (texto, erro); erro: o app recusou ou não respondeu. anexo: a foto mandada há pouco ou a lista das
-        fotos da mensagem (até 6); só vai para a ferramenta que recebe aquele tipo, a última em anexo e todas em anexos."""
+        fotos da mensagem; só vai para a ferramenta que recebe aquele tipo, a última em anexo e todas em anexos."""
         args = arguments if isinstance(arguments, dict) else {}
         photos = [a for a in (attachment if isinstance(attachment, list) else [attachment] if attachment else []) if isinstance(a, dict)]
-        attachments = None
+        attachments = []
         if f.get("anexo"):
             fit = [a for a in photos if str(a.get("tipo") or "").lower() in f["anexo"]]
             if not photos and not f.get("anexo_opcional"):
                 return "Falta o arquivo: peça para a pessoa mandar (pelo clipe) e tente de novo.", True
             if photos and not fit and not f.get("anexo_opcional"):  # O tipo que não serve, dito com as palavras da pessoa
                 return f"Esta ferramenta não recebe esse tipo de arquivo ({photos[-1].get('tipo') or 'desconhecido'}); recebe: {', '.join(f['anexo'])}. Diga isso à pessoa.", True
-            attachment, attachments = (fit[-1], fit) if fit else (None, None)
-        else:
-            attachment = None
+            attachments = fit
         if f["app"].get("mcp"):
             return self.mcps.use(f, args)
         if f["app"]["app"] == OWN["app"]:
@@ -258,13 +257,24 @@ class Tools:
         try:
             if f["nome"] == ASK:
                 return self.apps.ask(f["app"], str(args.get("pergunta") or "").strip()[:2000] or "Oi", [], person or {}, channel="correria"), False
-            return self.apps.use(f["app"], f["nome"], args, person, client, **({"attachment": attachment, "attachments": attachments} if attachment else {})), False
+            return self._with_files(f, args, person, client, attachments), False
         except A.ToolError as e:
             if refusal is not None:  # O app recusou os argumentos (dá para corrigir e tentar de novo)
                 refusal.append(True)
             return str(e), True
         except A.AppError as e:
             return str(e), True
+
+    def _with_files(self, f, args, person, client, files):
+        """Um módulo recebe FILES_A_CALL arquivos de cada vez. A ferramenta que só lê é chamada em partes, e as respostas voltam juntas; a que grava leva os
+        primeiros (em partes, ela criaria a mesma coisa duas vezes), e a resposta diz quantos ficaram de fora."""
+        call = lambda part: self.apps.use(f["app"], f["nome"], args, person, client, **({"attachment": part[-1], "attachments": part} if part else {}))  # noqa: E731
+        most, total = FILES_A_CALL, len(files)
+        if total <= most:
+            return call(files)
+        if f.get("grava"):
+            return f"{call(files[:most])}\n(Foram os {most} primeiros dos {total} arquivos: o {f['app']['nome']} recebe {most} de cada vez. Diga isso à pessoa.)"
+        return "\n\n".join(f"Arquivos {n + 1} a {min(n + most, total)} de {total}:\n{call(files[n:n + most])}" for n in range(0, total, most))
 
 
 class LocalOnly:

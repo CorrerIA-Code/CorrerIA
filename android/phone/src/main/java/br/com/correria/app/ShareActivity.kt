@@ -31,8 +31,13 @@ class ShareActivity : Activity() {
             .filter { it.scheme == "content" && it.authority != "$packageName.arquivos" } // um arquivo daqui de dentro não é de quem compartilhou
 
     private fun shareFiles(uris: List<Uri>) {
-        val ok = SharedFiles.save(this, uris)
-        end(if (ok) "" else "Não consegui abrir o arquivo. Compartilhe de novo.", if (ok) Intent(this, MainActivity::class.java).setAction(MainActivity.SHARED) else null)
+        val saved = SharedFiles.save(this, uris)
+        val message = when {
+            saved == 0 -> "Não consegui abrir o arquivo. Compartilhe de novo."
+            saved < uris.size -> "Foram $saved de ${uris.size} arquivos. Compartilhe os outros depois."
+            else -> ""
+        }
+        end(message, if (saved > 0) Intent(this, MainActivity::class.java).setAction(MainActivity.SHARED) else null)
     }
 
     private fun shareText() {
@@ -63,37 +68,43 @@ class ShareActivity : Activity() {
 
 /** As fotos e os PDFs que esperam a Conversa abrir. */
 object SharedFiles {
-    private const val MAX_BYTES = 25 * 1024 * 1024
+    private const val MAX_BYTES = 60 * 1024 * 1024 // de todos juntos: eles passam pela memória do celular
     private fun folder(ctx: Context) = File(ctx.cacheDir, "compartilhado")
 
-    fun save(ctx: Context, uris: List<Uri>): Boolean = try {
+    /** Quantos foram. Fica de fora o que não é foto nem PDF, o que não abre e o que passa do MAX_BYTES; quem compartilhou fica sabendo. */
+    fun save(ctx: Context, uris: List<Uri>): Int {
         folder(ctx).deleteRecursively()
         folder(ctx).mkdirs()
-        for ((n, u) in uris.take(6).withIndex()) {
-            val type = ctx.contentResolver.getType(u).orEmpty()
-            if (!type.startsWith("image/") && type != "application/pdf") continue
-            val data = (ctx.contentResolver.openInputStream(u) ?: throw IOException("não abriu")).use { input ->
-                val buffer = ByteArrayOutputStream()
-                val chunk = ByteArray(64 * 1024)
-                while (true) {
-                    val count = input.read(chunk)
-                    if (count < 0) break
-                    buffer.write(chunk, 0, count)
-                    if (buffer.size() > MAX_BYTES) throw IOException("grande demais")
-                }
-                buffer.toByteArray()
+        var saved = 0
+        var left = MAX_BYTES
+        for (u in uris) {
+            try {
+                val type = ctx.contentResolver.getType(u).orEmpty()
+                if (!type.startsWith("image/") && type != "application/pdf") continue
+                val data = read(ctx, u, left)
+                File(folder(ctx), saved.toString().padStart(4, '0') + ".json").writeText(JSONObject().put("nome", nameOf(ctx, u) ?: "arquivo").put("tipo", type).put("dados", Base64.encodeToString(data, Base64.NO_WRAP)).toString())
+                left -= data.size
+                saved++
+            } catch (e: Exception) { // o outro aplicativo pode ter tirado o arquivo, ou a permissão dele
+                logWarning("compartilhar: o arquivo não abriu", e)
             }
-            File(folder(ctx), "$n.json").writeText(JSONObject().put("nome", nameOf(ctx, u) ?: "arquivo").put("tipo", type).put("dados", Base64.encodeToString(data, Base64.NO_WRAP)).toString())
         }
-        hasAny(ctx)
-    } catch (e: Exception) { // o outro aplicativo pode ter tirado o arquivo, ou a permissão dele
-        logWarning("compartilhar: o arquivo não abriu", e)
-        false
+        return saved
+    }
+
+    private fun read(ctx: Context, u: Uri, most: Int): ByteArray = (ctx.contentResolver.openInputStream(u) ?: throw IOException("não abriu")).use { input ->
+        val buffer = ByteArrayOutputStream()
+        val chunk = ByteArray(64 * 1024)
+        while (true) {
+            val count = input.read(chunk)
+            if (count < 0) break
+            buffer.write(chunk, 0, count)
+            if (buffer.size() > most) throw IOException("grande demais")
+        }
+        buffer.toByteArray()
     }
 
     private fun nameOf(ctx: Context, u: Uri) = ctx.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
-
-    fun hasAny(ctx: Context) = !folder(ctx).list().isNullOrEmpty()
 
     /** Entrega uma vez só. */
     fun take(ctx: Context): JSONArray {

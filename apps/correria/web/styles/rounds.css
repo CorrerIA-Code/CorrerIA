@@ -25,6 +25,7 @@
 .round-card .actions .btn { width: 100%; }
 @media (min-width: 1000px) { .round-card .actions .btn { width: 280px; } }
 .round-other { margin-top: 8px; }
+@media (max-width: 359px) { .sub-box .ch-ed-new { grid-template-columns: minmax(0, 1fr); } } /* em 320 px, o campo não cabia ao lado do Salvar */
 .two-hours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; margin-top: 14px; }  /* O De e o Até do horário de silêncio */
 .two-hours .form-field { margin: 0; }
 .two-hours .btn { grid-column: 1 / -1; }

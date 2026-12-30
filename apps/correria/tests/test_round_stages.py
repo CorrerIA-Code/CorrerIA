@@ -250,7 +250,7 @@ class TestReadings(unittest.TestCase):
         self.assertIn("mais 1 se há a correção urgente", p)
 
     def test_o_ar_ruim_conta_como_a_chuva(self):
-        fine = {word for _, level, word, _ in air_quality.LEVELS if level in ("good", "moderate")}
+        fine = {word for level, word, _ in air_quality.LEVELS if level in ("good", "moderate")}
         self.assertEqual(fine, {"Boa", "Moderada"}, "as palavras que a leitura do ar usa")
         self.assertIn("se a qualidade do ar não é Boa nem Moderada", CATALOG["tempo_hoje"]["pedido"])
 

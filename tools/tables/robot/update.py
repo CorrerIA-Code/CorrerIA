@@ -65,7 +65,7 @@ def is_last_quarter(updated, today):
 
 # As tabelas sem página que um robô leia: {tabela: (quando uma pessoa confere de novo, como o título diz, por quê)}
 YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fonte dela.")
-BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "parcel-phrases", "suggested-names", "streamings"), YEARLY),
+BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "parcel-phrases", "suggested-names", "streamings", "video-sites"), YEARLY),
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
            "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa, nem a Microsoft o do Xbox. O Mercado Livre também não deixa: veja se ele passou a dizer o limite em https://developers.mercadolivre.com.br/pt-br/rate-limit-erro-429, para o EconomIA usar."),
            "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google, mas a Meta não deixa um robô ler a do WhatsApp, e a da Shopee e a do AliExpress só abrem com a conta de afiliado."),
@@ -633,7 +633,7 @@ def sources(folder):
     pages |= {name: (open_sources.full_address(place, rest, addresses, versions), ()) for name, _, place, rest, _ in open_sources.OPEN}
     pages |= {HOME_NAMES: (open_sources.CORE, ())}
     pages |= {CHROME: (weekly_numbers.CHROME, ("browser",)), RATES: (weekly_numbers.BANK.format(weekly_numbers.SERIES["cdi"]), ("starting-rates",)),
-              ZONES: (outside_lists.ZONES, ("windows-zones",)), WEATHER: (outside_lists.WEATHER, ("weather-codes",))}
+              ZONES: (outside_lists.ZONES, ("windows-zones",)), WEATHER: (outside_lists.WEATHER, ("weather-codes",)), PHONES: (outside_lists.PHONES, ("phone-codes",))}
     return {
         **pages,
         PHARMACY: (popular_pharmacy.START, ("popular-pharmacy",)),
@@ -720,13 +720,14 @@ def settle(pending, failed, today, pages):
 
 # {o que diz quando não consegue ler: como lê}, uma vez por semana. Os limites do Google, os sites oficiais, os códigos e a vigia têm várias páginas, e cada uma é tentada à parte
 CHROME, RATES = "Versão do Chrome", "Índices de partida"
-ZONES, WEATHER = "Fusos do Windows", "Códigos do WeatherAPI"
+ZONES, WEATHER, PHONES = "Fusos do Windows", "Códigos do WeatherAPI", "Códigos de telefone"
 HOME_NAMES = "Nomes do Home Assistant"
 WEEKLY = {
     CHROME: run_number("browser", CHROME, lambda today: {"chrome": weekly_numbers.chrome()}),
     RATES: run_number("starting-rates", RATES, weekly_numbers.rates),
     ZONES: run_number("windows-zones", ZONES, outside_lists.zones, outside_lists.count, "outside_lists"),
     WEATHER: run_number("weather-codes", WEATHER, outside_lists.weather, outside_lists.count, "outside_lists"),
+    PHONES: run_number("phone-codes", PHONES, outside_lists.phones, outside_lists.count, "outside_lists"),
     PHARMACY: run_popular_pharmacy,
     AIRPORTS: run_airports,
     HOLIDAYS: run_holidays,

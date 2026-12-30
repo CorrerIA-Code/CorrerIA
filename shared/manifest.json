@@ -225,6 +225,10 @@
    ]
   },
   "lit": {
+   "unread.js": [
+    "resolvia",
+    "memoria"
+   ],
    "about.js": [
     "resolvia",
     "cronologia",
@@ -451,6 +455,19 @@
    ]
   },
   "node": {
+   "phone-codes.js": [
+    "resolvia",
+    "memoria"
+   ],
+   "text-sizes.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
+   "reading-parts.js": [
+    "resolvia",
+    "memoria"
+   ],
    "access.js": [
     "resolvia",
     "cronologia",
@@ -843,7 +860,8 @@
    ],
    "text_sizes.py": [
     "economia",
-    "odisseia"
+    "odisseia",
+    "inventaria"
    ],
    "open_facts.py": [
     "economia",
@@ -909,6 +927,7 @@
     "odisseia"
    ],
    "house_numbers.py": [
+    "correria",
     "gerencia",
     "inventaria"
    ],
@@ -1927,6 +1946,13 @@
    ],
    "giveaway-stores.json": [
     "odisseia"
+   ],
+   "video-sites.json": [
+    "memoria"
+   ],
+   "phone-codes.json": [
+    "resolvia",
+    "memoria"
    ],
    "service-limits.json": [
     "correria",

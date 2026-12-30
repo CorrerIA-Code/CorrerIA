@@ -2,7 +2,7 @@
  "name": "amazon-app",
  "updated": "2026-12-30",
  "source": "https://github.com/chemelli74/aioamazondevices",
- "about": "Como o CorrerIA (Alexa) e o OdisseIA (Kindle) se apresentam para entrar na conta da Amazon: o código e as versões do aplicativo da Alexa no iPhone, os mesmos do projeto aberto aioamazondevices. O kindle é a versão do leitor do navegador, do projeto ha-kindle-reading. O chrome é o do cabeçalho com que o mesmo projeto lê o site da Amazon: anda junto com as outras versões dele, e por isso não é o da tabela browser, que é o Chrome de hoje; o robô só o troca quando o projeto troca. Ninguém testou se a Amazon aceita outro. Os outros_aparelhos são os aplicativos da Alexa no Android e no computador, que não são caixas de som. Nada aqui é de uma pessoa.",
+ "about": "Como o CorrerIA (Alexa) e o OdisseIA (Kindle) se apresentam para entrar na conta da Amazon: o código e as versões do aplicativo da Alexa no iPhone, os mesmos do projeto aberto aioamazondevices. O kindle é a versão do leitor do navegador, do projeto ha-kindle-reading. O chrome é o do cabeçalho com que o mesmo projeto lê o site da Amazon: anda junto com as outras versões dele, e por isso não é o da tabela browser, que é o Chrome de hoje; o robô só o troca quando o projeto troca. Ninguém testou se a Amazon aceita outro. Os outros_aparelhos são os aplicativos da Alexa no Android e no computador, que não são caixas de som. Os paises: o idioma, o número da loja nas listas da Alexa e a região dos alarmes (na ou eu) de cada site da Amazon; o endereço do site fica no código, porque é ele que recebe a entrada da pessoa. Nada aqui é de uma pessoa.",
  "data": {
   "aparelho": "A2IVLV5VM2W81",
   "versao": "2.2.798175.0",
@@ -13,6 +13,53 @@
   "outros_aparelhos": [
    "A2TF17PFR55MTB",
    "A1RTAM01W29CUP"
-  ]
+  ],
+  "paises": {
+   "br": {
+    "idioma": "pt-BR",
+    "loja": "A2Q3Y263D00KWC",
+    "regiao": "na"
+   },
+   "us": {
+    "idioma": "en-US",
+    "loja": "ATVPDKIKX0DER",
+    "regiao": "na"
+   },
+   "ca": {
+    "idioma": "en-CA",
+    "loja": "A2EUQ1WTGCTBG2",
+    "regiao": "na"
+   },
+   "mx": {
+    "idioma": "es-MX",
+    "loja": "A1AM78C64UM0Y8",
+    "regiao": "na"
+   },
+   "es": {
+    "idioma": "es-ES",
+    "loja": "A1RKKUPIHCS9HS",
+    "regiao": "eu"
+   },
+   "uk": {
+    "idioma": "en-GB",
+    "loja": "A1F83G8C2ARO7P",
+    "regiao": "eu"
+   },
+   "de": {
+    "idioma": "de-DE",
+    "loja": "A1PA6795UKMFR9",
+    "regiao": "eu"
+   },
+   "fr": {
+    "idioma": "fr-FR",
+    "loja": "A13V1IB3VIYZZH",
+    "regiao": "eu"
+   },
+   "it": {
+    "idioma": "it-IT",
+    "loja": "APJ6JRA9NG5V4",
+    "regiao": "eu"
+   }
+  }
  }
 }

@@ -15,13 +15,17 @@ API = os.environ.get("CORRERIA_TAVILY", "")  # só para testes, no lugar do da t
 KEY_RE = re.compile(r"^tvly-[A-Za-z0-9_-]{16,80}$")
 MAX_BYTES = 2 * 1024 * 1024
 MAX_RESULTS = 6
-MAX_PAGES = 20  # o máximo de uma busca deles
 MAX_TEXT = 6000
 SYNC = 6 * 3600  # de quanto em quanto pergunta a conta do mês (o /usage aceita 10 pedidos a cada 10 minutos)
 PAUSE = 300
 BAD_KEY = "O Tavily não aceitou a chave. Copie de novo do painel deles."
 SPENT = "Os créditos do mês acabaram. A IA de sempre pesquisa até eles voltarem."
 SILENT = "O Tavily não respondeu. A IA de sempre pesquisa no lugar."
+
+
+def most_pages():
+    """Quantas páginas cabem numa busca deles (tabela service-limits)."""
+    return tables.service_limit("tavily", "paginas")
 
 
 class TavilyError(Exception):
@@ -134,12 +138,12 @@ class Tavily:
 
     def search(self, question):
         """O texto com o que achou e as fontes; None: quem pesquisa é a IA de sempre."""
-        answer = self._find({"query": question[:400], "search_depth": "basic", "max_results": MAX_RESULTS, "country": "brazil", "include_usage": True})
+        answer = self._find({"query": question[:tables.service_limit("tavily", "letras")], "search_depth": "basic", "max_results": MAX_RESULTS, "country": "brazil", "include_usage": True})
         return answer and as_text(answer) or None
 
     def pages(self, question, since, sites=()):
         """As páginas de `since` para cá, só destes sites quando há: [{title, url, content, published_date}]; None: quem pesquisa é a IA de sempre."""
-        answer = self._find({"query": question[:400], "search_depth": "basic", "max_results": MAX_PAGES, "start_date": since.isoformat(), "include_published_date": True, "include_usage": True,
+        answer = self._find({"query": question[:tables.service_limit("tavily", "letras")], "search_depth": "basic", "max_results": most_pages(), "start_date": since.isoformat(), "include_published_date": True, "include_usage": True,
                              **({"include_domains": list(sites)} if sites else {})})
         return None if answer is None else [x for x in answer.get("results") or [] if isinstance(x, dict) and str(x.get("url") or "").startswith(("https://", "http://"))]
 

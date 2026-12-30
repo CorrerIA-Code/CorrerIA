@@ -7,6 +7,7 @@ from integrations import photo_album
 from board import catalog
 from board import house
 from board import pages
+from shared import house_numbers
 from shared.text import fold_keep_spaces
 
 
@@ -49,7 +50,8 @@ def clear(q):
         if catalog.visit_disappears(l) != (ready in catalog.VISIT_DISAPPEARS):  # Só o que a pessoa mudou
             shape["some_visita"] = catalog.visit_disappears(l)
         limits = catalog.valid_limits(ready, l.get("limites"))
-        all_lists.append({"id": lid, "nome": name, **({"pronta": ready} if ready else {}), "bloco": block, "ligada": l.get("ligada") is not False, "sensores": sens, **({"album": album} if album else {}), **({"origem": "pasta"} if folder else {}), **({"limites": limits} if limits else {}), **shape})
+        copies = photo_album.how_many(l.get("quantas")) if ready == "fotos" else photo_album.HOW_MANY.start  # As fotos do álbum; só a escolha diferente da de início
+        all_lists.append({"id": lid, "nome": name, **({"pronta": ready} if ready else {}), "bloco": block, "ligada": l.get("ligada") is not False, "sensores": sens, **({"album": album} if album else {}), **({"origem": "pasta"} if folder else {}), **({"quantas": copies} if copies != photo_album.HOW_MANY.start else {}), **({"limites": limits} if limits else {}), **shape})
     new_item = not isinstance(q.get("listas"), list)
     for p, n in catalog.READY_LIST:
         if p not in seen_items:  # A pronta nova chega desligada numa casa que já tinha o quadro
@@ -90,6 +92,8 @@ def check(q):
             raise ValueError("Esse quadro pronto não existe.")
         if l.get("pronta") == "fotos" and l.get("origem") != "pasta":
             photo_album.clean_link(l.get("album"))
+        if "quantas" in l and house_numbers.valid(photo_album.HOW_MANY, l["quantas"]) is None:
+            raise ValueError("Quantas fotos copiar: " + house_numbers.range_text(photo_album.HOW_MANY))
         if "limites" in l:
             catalog.check_limits(l["limites"], tables.limits())
         if l.get("pronta") in catalog.MODEL:  # Um quadro pronto não tem sensores
@@ -275,6 +279,10 @@ def do_change(q, args, states):
                 if args["fotos_de"] == "pasta":
                     current["origem"] = "pasta"
                 done.append(f"«{current['nome']}» com {'as fotos da pasta da casa' if args['fotos_de'] == 'pasta' else 'o álbum do Google Fotos'}")
+            if "fotos_quantas" in args:  # Do álbum do Google Fotos; 0 são todas
+                if current.get("pronta") != "fotos":
+                    raise ValueError("fotos_quantas vale só no quadro Fotos.")
+                done.append(f"«{current['nome']}»: " + house_numbers.change({"quantas": photo_album.HOW_MANY}, current, "quantas", args["fotos_quantas"]).rstrip("."))
             if "limites" in args:  # null num limite volta ao da tabela
                 fields = catalog.LIMITS.get(current.get("pronta"))
                 if not fields or not isinstance(args["limites"], dict) or any(k not in fields for k in args["limites"]):
@@ -286,7 +294,7 @@ def do_change(q, args, states):
             if "some_com_visita" in args:
                 current["some_visita"] = args["some_com_visita"] is True
                 done.append(f"«{current['nome']}» {'sai' if current['some_visita'] else 'fica'} com a visita")
-    elif any(k in args for k in ("sensores", "novo_nome", "ligada", "apagar", "automatico", "estilo", "colunas", "tamanho", "album", "fotos_de", "limites", "some_com_visita")) or ("bloco" in args and "segundos" not in args):
+    elif any(k in args for k in ("sensores", "novo_nome", "ligada", "apagar", "automatico", "estilo", "colunas", "tamanho", "album", "fotos_de", "fotos_quantas", "limites", "some_com_visita")) or ("bloco" in args and "segundos" not in args):
         raise ValueError("Falta a lista (o nome dela).")
     if not done:
         raise ValueError("Nada a mudar: mande ligado, segundos (com o bloco) ou uma lista (com sensores, automatico, bloco, novo_nome, ligada ou apagar).")

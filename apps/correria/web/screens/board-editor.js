@@ -14,7 +14,7 @@ import { toast } from "../shared/toast.js";
 import { BLOCK_IDS, BLOCKS_Q, IC_MODEL, SUB_RECURRING, blockOf, recurringSample, icList, modelOf, subList } from "./boards.js";
 import { withBlocks } from "./find-things.js";
 import { pageCard, scoreboardNowCard, photoUrl } from "./home.js";
-import { photosSource } from "./photos-source.js";
+import { copiesOf, photosSource } from "./photos-source.js";
 import { deleteFooter, confirms } from "./settings-data.js";
 
 /* A Prévia da janela do quadro. A lista como a janela está agora (editorList, a mesma que o Salvar grava) vai para o POST
@@ -30,7 +30,7 @@ export const editorList = qd => ({ nome: String(qd.nome || '').trim(), ...(qd.pr
   sensores: qd.pronta && qd.modo !== 'escolher' ? [] : qd.sensores.map(s => ({ id: s.id, ...(s.nome ? { nome: s.nome } : {}) })),
   ...(NO_STYLE.includes(qd.pronta) ? {} : { estilo: qd.estilo, colunas: qd.colunas }),  // o servidor guarda só o que não é o de início
   ...(qd.pronta === 'placar' && qd.tamanho === 'compacto' ? { tamanho: 'compacto' } : {}),
-  ...(qd.pronta === 'fotos' ? { album: String(qd.album || '').trim(), ...(qd.origem ? { origem: qd.origem } : {}) } : {}),
+  ...(qd.pronta === 'fotos' ? { album: String(qd.album || '').trim(), ...(qd.origem ? { origem: qd.origem } : {}), ...copiesOf(qd) } : {}),
   ...(limitsOf(qd.pronta).length ? { limites: Object.fromEntries(Object.entries(qd.limites || {}).filter(([, v]) => String(v).trim()).map(([k, v]) => [k, Number(v)])) } : {}),
   ...(!!qd.visita === visitDisappears({ pronta: qd.pronta }) ? {} : { some_visita: !!qd.visita }) });  // Só o que não é o de início
 export function setBoardLimit(k, v) {  // Em branco, vale o da tabela

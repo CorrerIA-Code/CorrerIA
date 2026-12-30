@@ -2,13 +2,18 @@
  "name": "starting-models",
  "updated": "2026-12-29",
  "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/starting-models.json",
- "about": "padrao: o modelo com que uma chave nova começa, em cada IA. Com a lista que a empresa manda pela chave, entra o mais novo da mesma linha que não tem dia para sair do ar; este vale sem a lista. indicados: a etiqueta Melhor custo-benefício, um por IA a partir de cada dia: a nota do Artificial Analysis no esforço médio, que é o do módulo, contra o preço oficial. Quem tira menos da metade da nota do melhor não entra; na dúvida entre dois, o padrão. Quem já escolheu um modelo continua com ele.",
+ "about": "padrao: o modelo com que uma chave nova começa, em cada IA. Com a lista que a empresa manda pela chave, entra o mais novo da mesma linha que não tem dia para sair do ar; este vale sem a lista. indicados: a etiqueta Melhor custo-benefício, um por IA a partir de cada dia: a nota do Artificial Analysis no esforço médio, que é o do módulo, contra o preço oficial. Quem tira menos da metade da nota do melhor não entra; na dúvida entre dois, o padrão. Quem já escolheu um modelo continua com ele. gemini: na lista que o Google manda, os escondidos são os que saem do ar ou têm outro no lugar (o * no fim vale para tudo o que começa assim); as etiquetas aparecem ao lado do nome; e o sem_numero é o modelo que vem também sem o número, com o número dele, para o campo mostrar um só.",
  "data": {
   "padrao": {"claude": "claude-opus-5-6", "gemini": "gemini-helium", "chatgpt": "gpt-6.2-sol"},
   "indicados": {
    "claude": [{"desde": "2026-12-01", "modelo": "claude-sonnet-5-6"}],
    "gemini": [{"desde": "2026-12-01", "modelo": "gemini-3.8-flash"}, {"desde": "2027-01-01", "modelo": "gemini-helium"}],
    "chatgpt": [{"desde": "2026-12-01", "modelo": "gpt-6.1-terra"}]
+  },
+  "gemini": {
+   "escondidos": ["gemini-4-argon", "gemini-4-hydrogen", "gemini-2", "gemini-2-*", "gemini-2.*"],
+   "etiquetas": {"gemini-4-carbon": "o mais capaz", "gemini-3.5-flash-lite": "o mais barato"},
+   "sem_numero": {"gemini-helium": "4"}
   }
  }
 }

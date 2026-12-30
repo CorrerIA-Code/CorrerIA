@@ -26,6 +26,9 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `amazon-app.json` | na quarta, o código e as versões do aplicativo da Alexa, dos projetos abertos aioamazondevices e ha-kindle-reading: a versão nova entra sozinha |
 | `store-codes.json` | na quarta, os códigos dos programas das lojas de jogos, dos projetos abertos (legendary, heroic-gogdl, nile, Lutris, psn-api, psnawp e outros): entra o que dois projetos dizem igual |
 | `browser.json` | na quarta, a versão estável do Chrome, da lista oficial do Google |
+| `phone-codes.json` | na quarta, o código de telefone de cada país e os DDDs do Brasil, da lista aberta do libphonenumber, do Google |
+| `windows-zones.json` | na quarta, o nome que o Windows e o Outlook dão a cada fuso, da lista aberta do CLDR |
+| `weather-codes.json` | na quarta, o que quer dizer cada código de tempo do WeatherAPI.com, da lista dele |
 | `starting-rates.json` | na quarta, o CDI, a Selic, o IPCA e a TR de partida, do Banco Central |
 | `holidays.json` | na quarta, compara os feriados deste ano e dos dois que vêm com os da BrasilAPI, lidos no projeto aberto dela (o `robots.txt` proíbe a API), e abre uma issue quando uma data não bate |
 | `receipt-portals.json` | na quarta, onde cada estado mostra a nota do consumidor pela chave, da lista do ENCAT: o endereço que mudou entra sozinho, se é do governo do próprio estado; vigia também a lista do QR Code, que diz antes quem vai mudar |

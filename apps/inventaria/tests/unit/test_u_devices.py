@@ -1,6 +1,7 @@
 """IN-N01 e IN-N02: os aparelhos do Home Assistant (escolher, associar a um item) e a pilha de cada item. A casa é a de teste e os aparelhos são
 inventados; o Home Assistant é o de mentira."""
 import json
+import os
 import unittest.mock as mock
 
 from _boot import UnitBase, server as S
@@ -213,6 +214,14 @@ class TheRoutes(Base):
         self.battery(21)
         self.assertEqual(self.route(S.r_batteries)["pilhas"], [], "acima de 20% não é fraca")
         self.put({"ha": ["d-cel"], "pilha": "AA"}, self.other)
+        os.makedirs(os.path.dirname(S.CORRERIA_HOUSE_FILE), exist_ok=True)
+        with open(S.CORRERIA_HOUSE_FILE, "w", encoding="utf-8") as f:
+            f.write('{"bateria_fraca": 21}')
+        self.assertEqual(sorted(p["valor"] for p in self.route(S.r_batteries)["pilhas"]), ["21%", "fraca"], "o número que a casa escolheu no CorrerIA")
+        for text in ('{"bateria_fraca": 90}', "{", "[]"):
+            with open(S.CORRERIA_HOUSE_FILE, "w", encoding="utf-8") as f:
+                f.write(text)
+            self.assertEqual([p["valor"] for p in self.route(S.r_batteries)["pilhas"]], ["fraca"], "o que não vale: o de início")
         self.battery(20)
         self.assertEqual([(p["id"], p["valor"]) for p in self.route(S.r_batteries)["pilhas"]], [(self.other["id"], "fraca"), (self.it["id"], "20%")], "a mais fraca antes")
 

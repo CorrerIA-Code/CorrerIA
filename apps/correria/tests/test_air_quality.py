@@ -7,6 +7,7 @@ import urllib.parse
 from integrations import air_quality as A
 from integrations import house_assist
 from board import house
+from data import tables
 from tests import test_server as TS
 from tests.base import FakeServer
 
@@ -46,6 +47,15 @@ class AirQuality(unittest.TestCase):
                          ["Boa", "Boa", "Moderada", "Moderada", *["Ruim para quem é sensível"] * 2, "Ruim", "Ruim", "Muito ruim", "Muito ruim", "Péssima", "Péssima"])
         self.assertEqual([bool(A.describe(n)["evitar"]) for n in (20, 80, 120, 180, 250, 400)], [False, False, True, True, True, True], "só diz o que evitar quando está ruim")
         self.assertEqual(A.text(A.describe(61)), "Moderada (índice 61).")
+
+    def test_the_bands_come_from_the_table(self):
+        """O índice muda por decisão de fora: a faixa nova vale na hora, e uma tabela sem ordem ou com uma faixa a menos não entra."""
+        good = tables.OTHERS.data(tables.LIMITS)
+        with mock.patch.object(tables, "limits", lambda own=None: {**good, "ar_da_rua": [40, 100, 150, 200, 300]}):
+            self.assertEqual([A.describe(n)["palavra"] for n in (40, 41)], ["Boa", "Moderada"])
+        for bands in ([50, 100, 150, 200], [100, 50, 150, 200, 300], [50, 50, 150, 200, 300], [0, 100, 150, 200, 300], "50", None):
+            with self.subTest(bands=bands), self.assertRaisesRegex(ValueError, "ar da rua"):
+                tables.check_limits({**good, "ar_da_rua": bands})
 
     def test_reads_once_and_sends_only_the_rounded_place(self):
         air = self.make()

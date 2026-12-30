@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/conversa.png" width="260" alt="A Conversa"></p>
 
-Pergunte, peça uma mudança ou mande uma foto ou um PDF. Embaixo de cada resposta aparece qual módulo foi usado. **Enter** envia, e **Shift+Enter** quebra a linha.
+Pergunte, peça uma mudança ou mande uma foto ou um PDF. Dá para mandar várias fotos na mesma mensagem: a IA lê todas, em partes quando são muitas, e a resposta diz de quais é cada parte. Embaixo de cada resposta aparece qual módulo foi usado. **Enter** envia, e **Shift+Enter** quebra a linha.
 
 - **Criar uma coisa nova** pedindo com todas as letras («coloca pão na lista do mercado») é na hora, com o **Desfazer**. **Esperam o Sim**: mudar ou apagar o que já existe, lançar dinheiro no GerencIA, o que vem de uma foto, de um PDF ou da internet, o pedido em forma de pergunta ou com dúvida e o nome ou o valor que você não disse.
 - Os botões **Sim** e **Não** aparecem embaixo da mensagem. Escrever «sim», «pode» ou «ok» também vale. O pedido espera até 30 minutos. Se você já pediu outra coisa, o CorrerIA avisa e mostra a de agora.

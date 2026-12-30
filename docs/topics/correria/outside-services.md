@@ -8,14 +8,7 @@ Cada um vem desligado e tem um cartão em **Mais › Configurações › Integra
 
 Ligue **Mostrar a qualidade do ar** em **Mais › Configurações › Integrações › Qualidade do ar**. O índice e a palavra aparecem no quadro **Tempo**, nos Gráficos e na Tela cheia. Quando o ar está ruim, uma linha diz o que evitar. Na Conversa, pergunte «como está o ar?» ou «dá para correr lá fora?».
 
-| Índice | O ar |
-|---|---|
-| até 50 | Boa |
-| de 51 a 100 | Moderada |
-| de 101 a 150 | Ruim para quem é sensível |
-| de 151 a 200 | Ruim |
-| de 201 a 300 | Muito ruim |
-| mais de 300 | Péssima |
+Do melhor para o pior: **Boa**, **Moderada**, **Ruim para quem é sensível**, **Ruim**, **Muito ruim** e **Péssima**. Até quanto vai cada faixa, a tabela **Limites do ar e da terra** diz.
 
 - O número é o índice americano (US AQI), que conta as últimas horas de cada poluente. Ele vem de um modelo para a sua região, não de um medidor na sua rua, e pode ser diferente do índice do seu estado.
 - Vem da [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api), sem chave e grátis para uso pessoal. O CorrerIA consulta uma vez por hora. Os dados são do [CAMS](https://atmosphere.copernicus.eu/), com a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

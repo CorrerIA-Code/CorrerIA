@@ -3115,24 +3115,25 @@ class LiveCamera(Base):
         self.pg.wait_for_selector("#camera", state="detached")
         self.assertEqual(self.pg.locator(".ch-prev").count(), 2, "as duas fotos na caixa")
         self.pg.wait_for_selector("text=Foto ")
-        # o Adicionar mais abre a câmera de novo; a sexta foto fecha sozinha, com o aviso
-        self.pg.evaluate("window.CORRERIA_TESTE.S.ch.anexos.push(...[1, 2, 3].map(i => ({ nome: 'f' + i + '.jpg', b64: 'data:image/jpeg;base64,AA==' }))); window.CORRERIA_TESTE.render()")
+        # o Adicionar mais abre a câmera de novo; com nove na caixa, a décima entra e a câmera continua aberta
+        self.pg.evaluate("window.CORRERIA_TESTE.S.ch.anexos.push(...[1, 2, 3, 4, 5, 6, 7].map(i => ({ nome: 'f' + i + '.jpg', b64: 'data:image/jpeg;base64,AA==' }))); window.CORRERIA_TESTE.render()")
+        self.pg.click('[data-a="ch-mais"]')
+        self.pg.wait_for_selector('#camera [data-a="cam-foto"]:not([disabled])')
+        self.pg.evaluate("Object.defineProperty(document.querySelector('#camera video'), 'videoWidth', { configurable: true, get: () => 64 }); Object.defineProperty(document.querySelector('#camera video'), 'videoHeight', { get: () => 48 })")
+        self.pg.click('#camera [data-a="cam-foto"]')
+        self.pg.click('#camera .cam-ready')
+        self.pg.wait_for_selector("#camera", state="detached")
+        self.assertEqual(self.pg.locator(".ch-prev").count(), 10)
+        self.assertEqual(self.pg.locator('[data-a="ch-mais"]').count(), 1, "e cabem mais")
+        # o que não cabe num pedido ao servidor: a tela diz, e o que já está na caixa fica
+        self.pg.evaluate("window.CORRERIA_TESTE.S.ch.anexos.push({ nome: 'grande.pdf', b64: 'x'.repeat(75 * 1024 * 1024 - 100) }); window.CORRERIA_TESTE.render()")
         self.pg.click('[data-a="ch-mais"]')
         self.pg.wait_for_selector('#camera [data-a="cam-foto"]:not([disabled])')
         self.pg.evaluate("Object.defineProperty(document.querySelector('#camera video'), 'videoWidth', { configurable: true, get: () => 64 }); Object.defineProperty(document.querySelector('#camera video'), 'videoHeight', { get: () => 48 })")
         self.pg.click('#camera [data-a="cam-foto"]')
         self.pg.wait_for_selector("#camera", state="detached")
-        self.saw("Até 6 arquivos por mensagem.")
-        self.assertEqual(self.pg.locator(".ch-prev").count(), 6)
-        self.assertEqual(self.pg.locator('[data-a="ch-mais"]').count(), 0, "com 6, sem o Adicionar mais")
-        # com as 6, a câmera aberta pelo clipe fecha na primeira, sem pôr a sétima
-        self.pg.click('[data-a="ch-menu"]')
-        self.pg.click('[data-a="ch-camera"]')
-        self.pg.wait_for_selector('#camera [data-a="cam-foto"]:not([disabled])')
-        self.pg.evaluate("Object.defineProperty(document.querySelector('#camera video'), 'videoWidth', { configurable: true, get: () => 64 }); Object.defineProperty(document.querySelector('#camera video'), 'videoHeight', { get: () => 48 })")
-        self.pg.click('#camera [data-a="cam-foto"]')
-        self.pg.wait_for_selector("#camera", state="detached")
-        self.assertEqual(self.pg.locator(".ch-prev").count(), 6)
+        self.saw("São arquivos demais para uma mensagem. Mande estes e depois os outros.")
+        self.assertEqual(self.pg.locator(".ch-prev").count(), 11)
 
 
 class SeveralFilesAndSpeak(Base):

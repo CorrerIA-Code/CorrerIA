@@ -301,7 +301,7 @@ def album_close(k, src):
         if not a:
             return None
         answer.store_photo(k, a["fotos"])
-        n = min(len(a["fotos"]), answer.MAX_PHOTO_COUNT)
+        n = len(a["fotos"])
         text = "\n".join(a["legendas"])[:2000] or ("Mandei uma foto." if n == 1 else f"Mandei {n} fotos.")
         channel, name = messages.channel_of(src)
         try:

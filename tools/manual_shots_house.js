@@ -50,7 +50,7 @@
     "cronologia-app": (el) => {
       const r = window.__reports.cronologia, api = el.api, people = api.prefs.app.people || {};
       api.reportData = async (qs) => r[new URLSearchParams(qs).get("periodo")] || r["30d"];
-      api.rememberPeople = async () => [{ id: "person.ana", name: "Ana", phone: true }, { id: "person.beto", name: "Beto", phone: true }];
+      api.lembrarPessoas = async () => [{ id: "person.ana", name: "Ana", phone: true }, { id: "person.beto", name: "Beto", phone: true }];
       const dose = (n) => ["sim", ymd(n)];
       api.prefs.app.people = {
         ...people,
@@ -85,6 +85,7 @@
       R["api/memoria-ia"].corpo.lista = [{ id: "l1", texto: "A Ana não gosta de filme de terror", em: time(-30, "20:30"), app: "OdisseIA", quem: "Beto" }];
       const E = R["api/estado"].corpo, movie = E.titulos.find((t) => t.nome === "A Grande Viagem"), itemList = R["api/lista?nome=alta&tipo=&pagina=1"].corpo;
       E.atalho = "/app/a1b2c3d4_odisseia";
+      Object.assign(E.ajustes, { cor_dia: false, cor: "verde" }); // a cor das outras imagens: aqui o dia é o da gravação
       E.titulos.push({ ...movie, id: "t1", tmdb: 901, nome: "A Casa das Ondas", original: "", ano: 2022, duracao: 104, colecao: null, sinopse: "Dois irmãos reformam a casa da avó na praia." });
       R["api/lista?nome=colecoes&tipo=&pagina=1"] = { status: 200, corpo: { ...itemList, mais: false, resultados: [["Coleção A Grande Viagem", 301, "/viagem.jpg"], ["Coleção Mar de Estrelas", 302, "/estrelas.jpg"]].map(([name, id, capa]) => ({ tmdb: id, tipo: "colecao", nome: name, original: "", ano: null, data: "", capa, sinopse: "", ja: null, situacao: null })) } };
     },

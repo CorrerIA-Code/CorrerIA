@@ -282,7 +282,7 @@ class Apps:
                         "kwh_preco": a.get("kwh_preco") if isinstance(a.get("kwh_preco"), (int, float)) and not isinstance(a.get("kwh_preco"), bool) else 0,
                         "anexos": [str(t).lower() for t in a.get("anexos") or [] if isinstance(t, str)] if route else [],
                         # Quantos arquivos a rota lê de uma vez (o GerencIA: 6); sem dizer, um só
-                        "anexos_max": max(1, min(6, a["anexos_max"])) if route and isinstance(a.get("anexos_max"), int) and not isinstance(a.get("anexos_max"), bool) else 1})
+                        "anexos_max": max(1, a["anexos_max"]) if route and isinstance(a.get("anexos_max"), int) and not isinstance(a.get("anexos_max"), bool) else 1})
         self._item_list, self._when = out, time.time()
         return out
 
@@ -445,7 +445,7 @@ class Apps:
 
     def use(self, app, name, arguments, person, client, timeout=60, attachment=None, attachments=None, maximum=MAX_TEXT):
         """Chama uma ferramenta do app e devolve o texto (ToolError: argumento inválido). anexo: a foto que a pessoa mandou, {tipo,
-        nome, b64}; anexos: todas (até 6, a última também é o anexo), para quem guarda mais de uma. maximo: até quantas letras; None,
+        nome, b64}; anexos: todas as desta chamada (a última também é o anexo), para quem guarda mais de uma. maximo: até quantas letras; None,
         inteira (as listas que viram planilha)."""
         r = self._ask_for(app, app["ferramentas"], {"nome": name, "argumentos": arguments if isinstance(arguments, dict) else {},
                                                   "pessoa": person or {}, "cliente": client, **({"anexo": attachment} if attachment else {}),

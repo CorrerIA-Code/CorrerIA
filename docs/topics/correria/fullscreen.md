@@ -19,7 +19,7 @@ Em **Mais › Quadros**, com **Usar os Quadros** ligado em **Configurações ›
 
 O **Novo quadro** começa pelo **O que mostrar**: **Meus sensores** (até 8 sensores do Home Assistant) ou um quadro pronto. O olho mostra a **Prévia**. Os prontos ficam em grupos:
 
-- **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (20% ou menos), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
+- **Da casa**, pelo Home Assistant: Clima da casa, Luzes acesas, Portas e janelas, Baterias fracas (a partir de quanto, em **Configurações › Opções › Avisos › Avisar a bateria com**), Tocando agora, Ar-condicionado, Fechaduras e alarme, Sem resposta, Casa em dia, Quem está em casa, Movimento agora, Ligados agora, Energia agora, Energia por cômodo, Energia de hoje, Energia do mês, Energia solar, Água de hoje, Gás de hoje, Aspirador, Despertadores, Alertas da casa, Ar da casa, Internet, Celulares da casa, Plantas, Campainha, Sol de hoje e o Tempo.
 - **Dos módulos**, com cada um ligado: Tarefas, Tarefas atrasadas, Pendências atrasadas, Por onde começar e Quem faz o quê (ResolvIA); Agenda de hoje, Compromissos de amanhã, Próximos 7 dias, Remédios de hoje, Manutenções, Aniversários, Feriados e pontes, Mais puladas e esquecidas, Próximo voo, Próximo jogo do time e o Placar (CronologIA); Anotações, Lembretes de hoje, Cardápio da semana e Diário e blocos parados (MemorIA); Contas, Contas de hoje e amanhã, Saldo e mês, Horas do mês, Gastos do mês, Gastos que subiram, Gastos fora do padrão, Orçamento × realizado, Faturas do cartão, Investimentos, Assinaturas, Câmbio, Milhas, Metas e Benefícios (GerencIA); Consumíveis e garantias, Garantias, Amados e odiados, À venda e InventarIA: por fazer (InventarIA); Compras, Compras da semana, Lista de compras, Promoções, Preço subiu ou caiu, Cupons e Combustível (EconomIA); Filmes, séries e jogos, Continuar assistindo, Episódios, Quero ver, Quero jogar, Quero ler, Novidades dos jogos e Jogos grátis e em promoção (OdisseIA).
 - **Do CorrerIA**: Atenção agora (só o que está atrasado, de todos os módulos), Saúde da casa, O que piorou no mês, O que acaba em 14 dias, Limites das integrações, Rondas para fazer (com as Rondas ligadas), Encomendas, Assuntos acompanhados, Fotos e Foto da NASA do dia.
 
@@ -65,7 +65,7 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta d
 1. No Google Fotos, abra o álbum, toque em **Compartilhar** e em **Criar link**.
 2. Cole o link em **Link do álbum** e toque em **Salvar**.
 
-- As fotos são copiadas para o servidor uma vez por dia, até 1.000; num álbum maior, as 300 mais recentes e um sorteio. Os vídeos ficam de fora. Apagar o quadro apaga as cópias. Elas não vão no backup.
+- As fotos são copiadas para o servidor uma vez por dia. **Quantas fotos copiar** diz o máximo, ou **Todas**, e mostra o espaço que elas ocupam. Num álbum maior que o escolhido, ficam as mais novas e um sorteio das outras. Com menos de 1 GB livre no disco, a cópia para. Os vídeos ficam de fora. Apagar o quadro apaga as cópias. Elas não vão no backup.
 - **Quem tem o link do álbum vê as fotos dele.** Para cortar, desligue o link no próprio álbum.
 - Não é um caminho oficial do Google e pode parar. Quando muda só um código da página, o conserto chega sozinho, na tabela **Álbum do Google Fotos**, em **Mais › Configurações › Dados › Tabelas**. As fotos já copiadas continuam na Tela cheia, e a linha do quadro em **Mais › Quadros** avisa. O jeito de ler veio do projeto [Album Slideshow](https://github.com/eyalgal/album_slideshow), licença MIT.
 
@@ -77,7 +77,7 @@ O quadro **Fotos** passa as fotos de um álbum do Google Fotos ou de uma pasta d
 2. Ponha as fotos lá. No Home Assistant, a pasta é a `media/correria/fotos`. Sem o Home Assistant, a `dados/media/correria/fotos`, no computador do site. Elas podem ficar em pastas dentro dela.
 3. Toque em **Verificar de novo** e em **Salvar**. Uma foto nova entra na Tela cheia em até 5 minutos.
 
-- Valem JPEG, PNG e WebP. Com mais de 1.000 fotos na pasta, passam 1.000: as 300 mais recentes e outras 700 sorteadas. Uma foto do iPhone em HEIC fica de fora: salve em JPEG. A janela diz quantas ficaram de fora.
+- Valem JPEG, PNG e WebP. Todas as da pasta passam. Uma foto do iPhone em HEIC fica de fora: salve em JPEG. A janela diz quantas ficaram de fora.
 - As fotos não são copiadas nem mudadas. A Tela cheia não recebe onde a foto foi tirada, nem o aparelho, nem o dia.
 - Atalhos para fotos de outro lugar não valem: copie as fotos para a pasta.
 - Ao trocar para a pasta, as fotos copiadas do Google Fotos continuam guardadas e voltam se você escolher **Google Fotos** de novo.
@@ -102,7 +102,7 @@ O botão **Rádio** no alto do painel abre as estações de rádio no lugar da C
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube-tela.webp" width="520" alt="O YouTube na Tela cheia"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/youtube.webp" width="260" alt="O cartão YouTube"></p>
 
-Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
+Ligue em **Configurações › Opções › Tela cheia › YouTube**. O botão abre o YouTube no lugar da Conversa. Cole o link de um vídeo, um Shorts ou uma playlist, ou escolha um dos **Recentes**: os vídeos que você abriu ficam todos ali, e **Mostrar mais** traz os de antes. **Próxima** passa para o seguinte, **Ampliar** põe na tela toda, e **Fixar** deixa aberto. Pela IA: «põe receita de pão no YouTube».
 
 Para procurar pelo nome, precisa de uma chave grátis, com um limite de buscas por dia:
 

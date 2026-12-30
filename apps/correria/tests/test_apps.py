@@ -225,7 +225,7 @@ class TestAsk(unittest.TestCase):
         file = os.path.join(self.share, "gerencia", "correria.json")
         with open(file, encoding="utf-8") as f:
             j = json.load(f)
-        for value, awaited in ((6, 6), (40, 6), (0, 1), (True, 1), ("6", 1)):
+        for value, awaited in ((6, 6), (40, 40), (0, 1), (True, 1), ("6", 1)):
             j.update(rota="/api/integracao/conversa", anexos_max=value)
             with open(file, "w", encoding="utf-8") as f:
                 json.dump(j, f)

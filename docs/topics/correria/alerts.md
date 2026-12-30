@@ -19,6 +19,10 @@ Em **Mais › Configurações › Opções › Avisos**. Cada um tem o **Quem re
 - **Correção urgente** (desligado de início): quando sai a correção de uma falha grave da sua versão do Home Assistant, entre as 8h e as 22h, para quem administra. Quando faz 3 dias que o CorrerIA não consegue ler a lista de falhas, o cartão e o quadro **Casa em dia** dizem desde quando.
 - **Modelo novo de IA** (desligado de início; com a chave de uma das IAs): os modelos novos que a lista oferece e, 30 dias antes, o escolhido que vai sair do ar.
 
+### Avisar a bateria com
+
+No fim do cartão **Avisos**, escolha a partir de quanto a bateria é fraca. Uma fechadura que para cedo pede um número maior; um sensor que dura meses com pouco, um menor. Vale para o quadro **Baterias fracas**, o **Despertador de amanhã**, o **Chegou em casa**, as rondas, a Conversa e as **Pilhas fracas** do InventarIA.
+
 ### Saiu e esqueceu ligado
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/saiu.webp" width="260" alt="Saiu e esqueceu ligado"></p>
@@ -49,5 +53,5 @@ Desligado de início. Avisa quando a pessoa chega e, na hora marcada, se ela ain
 Desligado de início; precisa do CronologIA. Na véspera (21:00 de início), compara o despertador do celular com o primeiro compromisso da manhã. O aviso sai se ele toca depois, menos de 30 minutos antes ou não existe: «Dentista às 07:30, e o despertador está para as 08:00.»
 
 - **Quanto antes do compromisso**: 30 minutos, 1 hora, 1 hora e meia ou **Outro**, até 240 minutos.
-- Contam os compromissos com hora, antes do meio-dia. Com 20% de bateria ou menos, fora da tomada, o aviso também diz.
+- Contam os compromissos com hora, antes do meio-dia. Com a bateria fraca, fora da tomada, o aviso também diz.
 - **No Android**, ligue o sensor do próximo alarme no app do Home Assistant, ou **Despertador** no aplicativo CorrerIA. Se outro alarme toca antes da meia-noite, o de amanhã não aparece. **No iPhone**, o aviso é só da bateria.

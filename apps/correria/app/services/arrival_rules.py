@@ -15,7 +15,7 @@ from datetime import datetime, time, timedelta
 
 from services import alarm_clock
 from integrations import house_assist
-from board import catalog
+from services import number_options
 from shared.text import fold_keep_spaces
 import contextlib
 
@@ -137,7 +137,7 @@ def was_delayed(name, place, x, where, cel, now):
     else:
         m = int(passed.total_seconds() // 60)
         parts.append(f"O celular deu notícia há {alarm_clock.duration(m)}." if m else "O celular deu notícia agora.")
-    if cel["bateria"] is not None and cel["bateria"] <= catalog.LOW_BATTERY:
+    if cel["bateria"] is not None and cel["bateria"] <= number_options.chosen("bateria_fraca"):
         parts.append(f"A bateria estava em {cel['bateria']}%.")
     return f"🕒 {name} ainda não chegou", " ".join(parts)
 

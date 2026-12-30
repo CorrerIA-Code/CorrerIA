@@ -5,7 +5,7 @@ name: CorrerIA - Demo
 on:
   push:
     branches: [main]
-    paths: ["site/demo/**", "site/app/www/**", ".github/workflows/demo.yml"]
+    paths: ["site/demo/**", "site/app/www/**", "apps/correria/tools/readme_shots.py", ".github/workflows/demo.yml"] # o readme_shots enche a casa inventada do CorrerIA
   schedule:
     - cron: "20 7 * * 1" # toda segunda, com as versões novas dos apps
   workflow_dispatch:

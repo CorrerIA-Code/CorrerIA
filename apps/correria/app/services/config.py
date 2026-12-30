@@ -31,6 +31,9 @@ import context
 from data import backup, store
 from integrations import alexa_devices, browser_bridge, sensors
 from services import from_phone, home_alerts, notices, public_door, round_steps, telegram_inbox
+from services import number_options
+from services.number_options import NUMBERS
+from shared import house_numbers
 import settings
 from board import catalog
 from board import settings as board_settings
@@ -185,6 +188,8 @@ def _config_of(c):
            # A IA é o básico daqui (a Conversa e o WhatsApp), ligada de início; o conector MCP e a Tela cheia não dependem dela
            "ia_on": c.get("ia_on") is not False,
            # As conversas paradas há mais de tantos dias saem sozinhas (0: nunca; 30 de início)
+           # Os números que a casa escolhe nas Opções (services/number_options.py)
+           "numeros": {k: house_numbers.get(NUMBERS, c.get("numeros") if isinstance(c.get("numeros"), dict) else {}, k) for k in NUMBERS},
            "apagar_dias": c.get("apagar_dias") if integer(c.get("apagar_dias"), 0, settings.DELETE_MAX) else 30,
            # Avisar quando um cômodo fica sem ronda há mais de tantos dias (0: nunca; 30 de início; até 365). O aviso no celular: a que
            # horas (de meia em meia hora; 09:00 de início) e quem recebe (person.*)
@@ -356,6 +361,10 @@ def save_config(body):
             if not integer(body.get("recolher"), 1, settings.COLLECT_MAX):
                 raise ValueError(f"De 1 a {settings.COLLECT_MAX} minutos.")
             c["recolher"] = body.get("recolher")
+        if "numeros" in body:
+            c["numeros"] = dict(c["numeros"])
+            for k, v in (body["numeros"] if isinstance(body["numeros"], dict) else {"": None}).items():
+                house_numbers.change(NUMBERS, c["numeros"], k, v)
         if "apagar_dias" in body:
             if not integer(body.get("apagar_dias"), 0, settings.DELETE_MAX):
                 raise ValueError(f"De 1 a {settings.DELETE_MAX} dias, ou 0 para guardar sempre.")
@@ -541,6 +550,8 @@ def save_config(body):
             context.MODELS.delete(prov)
         elif f"{prov}_modelo" in body:
             context.MODELS.chose(prov)
+    if "numeros" in body:
+        number_options.publish(c)
     if "apagar_dias" in body:  # As velhas saem na hora, com uma versão guardada antes
         if screen_chat.count_stale():
             backup.version_before("conversas")

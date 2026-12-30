@@ -216,7 +216,7 @@ def _electricity_expense(a) -> str:
 def _batteries() -> str:
     """{aparelhos: [{id?, nome, comodo, pilha, bateria, fraca, sensores}]}: os que têm a pilha conhecida, a mais fraca antes. O item
     ligado manda no nome e na pilha; um aparelho sem item vem com a do Battery Notes, sem o id."""
-    rows = []
+    rows, low = [], devices.weak_one()
     for a in devices.read_devices():
         it = next((i for i in store.STORE.data["items"] if set(i.get("ha") or []) & set(a["ids"])), None)
         p = (devices.item_battery(it) if it else None) or a["pilha"]
@@ -225,7 +225,7 @@ def _batteries() -> str:
             rows.append((101 if n is None else n, {
                 **({"id": it["id"]} if it else {}), "nome": (it or {}).get("name") or a["nome"],
                 "comodo": ((store.STORE.room(it["room"]) or {}).get("name") if it else a["area"]) or "", "pilha": aparelhos_m.battery_txt(p),
-                **({"bateria": aparelhos_m.battery_label(n), "fraca": n <= aparelhos_m.WEAK_ONE, "sensores": a["sensores"]} if n is not None else {})}))
+                **({"bateria": aparelhos_m.battery_label(n), "fraca": n <= low, "sensores": a["sensores"]} if n is not None else {})}))
     return values._json({"aparelhos": [x for _n, x in sorted(rows, key=lambda x: (x[0], text.fold(x[1]["nome"])))]})
 
 

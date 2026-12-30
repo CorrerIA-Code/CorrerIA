@@ -29,7 +29,6 @@ HA_NO_SEARCH = "A IA do Home Assistant não pesquisa na internet. Escolha outra 
 NO_SOURCES = "A IA não disse de que páginas tirou as novidades, e nenhuma entrou na lista."
 DID_NOT_SEARCH = "A IA respondeu sem pesquisar na internet."
 NO_MORE = "O limite de pesquisas de hoje acabou, e a busca fica para amanhã. O limite está em Mais › Configurações › Integrações › Chaves para os módulos."
-REDIRECTS = "vertexaisearch.cloud.google.com"  # o Google dá o link dele no lugar do da página
 
 
 class DayIsOver(ia.AiError):
@@ -83,11 +82,11 @@ def _chatgpt(key, model, prompt, search, sites):
 
 def _real_link(link):
     """A página para onde o link do Google leva: pergunta só ao Google, sem abrir a página."""
-    parts = urllib.parse.urlsplit(link)
-    if parts.hostname != REDIRECTS or parts.scheme != "https":
+    parts, passes = urllib.parse.urlsplit(link), urllib.parse.urlsplit(tables.address("gemini_redirect")).hostname  # o Google dá o link dele no lugar do da página
+    if parts.hostname != passes or parts.scheme != "https":
         return link
     with contextlib.suppress(OSError, http.client.HTTPException):
-        google = http.client.HTTPSConnection(REDIRECTS, timeout=8)
+        google = http.client.HTTPSConnection(passes, timeout=8)
         try:
             google.request("HEAD", parts.path)
             return google.getresponse().getheader("Location") or ""
@@ -177,7 +176,7 @@ def _by_tavily(ask, subject, sites, since):
         return {"text": '{"novidades": []}', "pages": [], "cited": []}
     clean = lambda text, size: " ".join(str(text or "").split())[:size]  # noqa: E731
     found = "\n\n".join(f"{clean(p.get('title'), 200)}{f' (de {day})' if (day := clean(p.get('published_date'), 40)) else ''}\n{p['url']}\n{clean(p.get('content'), 2000)}" for p in pages)
-    return {"text": write(ask(found=found)), "pages": [p["url"] for p in pages], "cited": [], "full": len(pages) >= tavily.MAX_PAGES}
+    return {"text": write(ask(found=found)), "pages": [p["url"] for p in pages], "cited": [], "full": len(pages) >= tavily.most_pages()}
 
 
 def _once(ask, subject, sites, since):

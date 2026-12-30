@@ -15,7 +15,7 @@ from ai import direct
 from ai import ai_correria as ia
 from ai import openrouter
 from ai import openrouter_chat
-from ai import provider_apis
+from ai import ai_files, provider_apis
 from services import rounds
 from ai import app_tools, memory, providers
 import context
@@ -73,12 +73,11 @@ NO_WAIT = "Essa mudança não espera mais o Sim. Veja como ficou."
 
 
 # As últimas fotos que cada conversa mandou, para a ferramenta que recebe foto. Só na memória, por 30 minutos: não ficam em disco nem nas
-# conversas guardadas. Até MAX_PHOTO_COUNT, das que chegam juntas (várias na mesma mensagem, o álbum do WhatsApp); a mensagem seguinte com foto é
+# conversas guardadas. Todas as que chegam juntas (várias na mesma mensagem, o álbum do WhatsApp); a mensagem seguinte com foto é
 # outro assunto e troca as de antes.
 PHOTOS = {}
 PHOTOS_LOCK = threading.RLock()  # o webhook e a tela mexem no FOTOS ao mesmo tempo
 PHOTO_SEC = 30 * 60
-MAX_PHOTO_COUNT = 6
 MINI_RE = re.compile(r"^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$")
 
 
@@ -97,7 +96,7 @@ def store_photo(key, attachment, do_merge=False):
             PHOTOS.pop(min(PHOTOS, key=lambda k: PHOTOS[k]["em"]))
         before = PHOTOS.get(key)
         item_list = (before["anexos"] if before and do_merge else []) + new_list
-        PHOTOS[key] = {"em": now, "anexos": item_list[-MAX_PHOTO_COUNT:], "lido": {}}
+        PHOTOS[key] = {"em": now, "anexos": item_list, "lido": {}}
 
 
 def read_of(key):
@@ -256,6 +255,11 @@ def who_answers(c=None):
     c = c or config.load_config()
     q = c["conversa_ia"]
     return q if q == "ha" or c[f"{q}_chave"] else "ha"
+
+
+def file_mb(c):
+    """O maior arquivo que a Conversa aceita, em MB: o que cabe num pedido da IA que lê fotos e PDFs e numa mensagem da tela."""
+    return min(ai_files.attachments_fit(ai_of(c, "fotos")[0]) // 1024 // 1024, 55)
 
 
 def ai_of(c, usage):

@@ -62,9 +62,11 @@ document.addEventListener("click", (e) => {
   const o = e.target.closest(".choice");
   if (o) {
     for (const b of o.parentElement.children) b.setAttribute("aria-pressed", String(b === o));
-    const i = o.closest(".form-field").querySelector("input");
-    i.value = o.dataset.valor;
-    i.dispatchEvent(new Event("change", { bubbles: true }));
+    const group = o.closest(".form-field"), i = group && group.querySelector("input");
+    if (i) { // as cidades achadas não têm um campo: quem as mostra cuida do toque
+      i.value = o.dataset.valor;
+      i.dispatchEvent(new Event("change", { bubbles: true }));
+    }
   }
   const c = e.target.closest("[role=switch]");
   if (c) c.setAttribute("aria-checked", String(c.getAttribute("aria-checked") !== "true"));
@@ -223,11 +225,17 @@ async function chooseFromHA(button) {
   }
 }
 
+/** [["BR", "Brasil"], …], em ordem alfabética. */
+const countryNames = (codes) => {
+  const names = new Intl.DisplayNames(["pt-BR"], { type: "region" });
+  return codes.map((k) => [k, names.of(k) || k]).sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
+};
+
 /** Administrar o site, com a base nele: onde fica a casa, os outros lugares e de onde vem a previsão do tempo. */
 async function places() {
   const where = screen.querySelector("#lugares");
   if (!where) return;
-  const { lugares: itemList, raios: radii, celulares: phones, tempo: duration } = await askFor("lugares"), home = itemList.find((x) => x.id === "zone.home"), otherItems = itemList.filter((x) => x !== home);
+  const { lugares: itemList, raios: radii, celulares: phones, tempo: duration, paises: countries, pais: country } = await askFor("lugares"), home = itemList.find((x) => x.id === "zone.home"), otherItems = itemList.filter((x) => x !== home);
   const near = (m) => (m >= 1000 ? `${m / 1000} km` : `${m} m`), f = duration.fontes.find((x) => x.id === duration.fonte);
   const row = (id, name, sentence, button) => `<li data-id="${esc(id)}"><span class="name"><b>${esc(name)}</b><small>${sentence}</small></span><span class="sidebar"><button class="btn mini" data-editar aria-label="${button[1]} ${esc(name)}">${ic(button[0])}${button[1]}</button></span></li>`;
   const ofWeather = !home ? "Primeiro, diga onde fica a casa" : duration.agora ? `${String(duration.agora.temp).replace(".", ",")} °C agora${duration.dias > 1 ? `, com ${duration.dias} dias de previsão` : ""}` : duration.erro ? esc(duration.erro) : "Buscando a previsão…";
@@ -244,6 +252,7 @@ async function places() {
       ${field("cidade", "busca", "Cidade ou números do mapa", `type="text" autocomplete="off" maxlength="${LONG}" value="${esc(x.onde || "")}"`)}
       <div class="two-cols" data-find><button type="button" class="btn" data-aqui>${ic("mira")}Onde estou</button><button type="button" class="btn" data-procurar>${ic("busca")}Procurar</button></div>
       <div data-findings role="group" aria-label="Lugares encontrados"></div>
+      ${ofHome ? `<div class="form-field"><label for="pais">${ic("lugar")}País</label><select id="pais" class="inp">${countryNames(countries).map(([k, n]) => `<option value="${k}"${k === country ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : ""}
       ${ofHome && !phones ? "" : choice("raio", "raio", "Distância que conta como chegada", radii.map((m) => [String(m), near(m), "raio"]), String(x.raio || radii[0]))}
       <p class="error" role="alert"></p><div class="two-cols${deletes ? " deletes" : ""}">${deletes ? `<button type="button" class="btn risk" data-delete>${ic("tirar")}Apagar</button>` : '<button type="button" class="btn" data-nao>Cancelar</button>'}<button class="btn pri" type="submit">${ic("certo")}Salvar</button></div></form>`);
     if (newOne) newOne.hidden = !x.id;
@@ -251,6 +260,8 @@ async function places() {
     const choose = (p) => {
       point = { lat: p.lat, lon: p.lon, onde: p.nome };
       city.value = p.nome;
+      const land = d.querySelector("#pais");
+      if (land && p.pais) land.value = p.pais;
     };
     const searchFor = async () => {
       error.textContent = "";
@@ -295,7 +306,7 @@ async function places() {
         await searchFor();
         if (findings.children.length) throw new Error("Escolha o lugar na lista e toque em Salvar.");
       }
-      await askFor("lugares/salvar", { id: x.id, nome: v.titulo, onde: point.onde, lat: point.lat, lon: point.lon, raio: Number(v.raio || x.raio || radii[0]) });
+      await askFor("lugares/salvar", { id: x.id, nome: v.titulo, onde: point.onde, lat: point.lat, lon: point.lon, raio: Number(v.raio || x.raio || radii[0]), pais: v.pais });
       await places();
       notice("Lugar salvo");
       if (ofHome) setTimeout(() => places().catch(() => {}), 4000); // a previsão chega logo depois

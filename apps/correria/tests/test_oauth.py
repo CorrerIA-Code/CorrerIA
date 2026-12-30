@@ -249,7 +249,7 @@ class TestOAuth(unittest.TestCase):
             self.client()
         with open(self.file) as f:
             d = json.load(f)
-        self.assertEqual(len(d["clientes"]), 50)
+        self.assertEqual(len(d["clientes"]), O.MAX_CLIENTS + 1, "o que já entrou não conta")
         self.assertEqual(len(self.a.connections()), 1, "o cliente com conexão fica")
 
     def test_1_158_dez_registros_por_minuto_de_cada_endereco(self):
@@ -288,7 +288,7 @@ class TestOAuth(unittest.TestCase):
         many()
         with open(self.file, encoding="utf-8") as f:
             clients = json.load(f)["clientes"]
-        self.assertEqual((len(clients), c["client_id"] in clients, r["client_id"] in clients), (O.MAX_CLIENTS, True, False))
+        self.assertEqual((len(clients), c["client_id"] in clients, r["client_id"] in clients), (O.MAX_CLIENTS + 1, True, False), "o conectado não ocupa o lugar de um registro")
 
     def test_1_158_o_endereco_de_quem_pede_em_letras_comuns(self):
         """CO-F10: o endereço é o que a pessoa confere: um claude.ai com o «a» de outro alfabeto não pode parecer o de verdade."""
@@ -343,18 +343,19 @@ class TestOAuth(unittest.TestCase):
 
     def test_limite_de_clientes_e_de_conexoes(self):
         import unittest.mock as mock
-        with mock.patch.object(O, "MAX_CLIENTS", 2):
-            self.connect()
-            self.connect()
+        tokens = []
+        with mock.patch.object(O, "MAX_CLIENTS", 2):  # só os registrados que ninguém aprovou contam
+            for _ in range(40):
+                self.rel.t += 61
+                tokens.append(self.connect()[1]["access_token"])
+            self.assertEqual(len(self.a.connections()), 40, "a casa conecta quantas IAs quiser, e nenhuma sai")
+            self.assertTrue(all(self.a.connection(t) for t in tokens[-5:]))
+            d = pkce()[1]
+            for _ in range(2):  # dois pedidos à espera da aprovação
+                self.ask_for(self.client()["client_id"], d)
             with self.assertRaises(O.OAuthError) as e:
                 self.client()
-            self.assertEqual((e.exception.error, e.exception.status), ("temporarily_unavailable", 503), "todos com conexão: não tira nenhum")
-        with mock.patch.object(O, "MAX_CONNECTIONS", 2):
-            self.rel.t += 10
-            _, tok = self.connect()
-            ids = [x["id"] for x in self.a.connections()]
-            self.assertEqual(len(ids), 2, "fica nas mais usadas")
-            self.assertTrue(self.a.connection(tok["access_token"]), "a nova fica")
+            self.assertEqual((e.exception.error, e.exception.status), ("temporarily_unavailable", 503), "o que está no meio de uma conexão não sai")
 
     def test_esquecer_tudo(self):
         _, tok = self.connect()

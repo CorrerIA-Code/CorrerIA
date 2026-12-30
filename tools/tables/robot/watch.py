@@ -295,6 +295,8 @@ PAGES = [
      read_matches(r"web_search_20\d{6}")),
     ("claude-tool-search", (), "Anthropic: as versões da busca de ferramentas do Claude (o `direct.py`, no CorrerIA)", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md",
      read_matches(r"tool_search_tool_bm25_20\d{6}")),
+    ("claude-fallback", (), "Anthropic: as versões da reserva automática do Claude (o `FALLBACK_BETA` do `provider_apis.py`, no CorrerIA)",
+     "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md", read_matches(r"server-side-fallback-20\d\d-\d\d-\d\d")),
     ("brapi-plan", (), "brapi: o que o plano grátis dá (o `stock_quotes.py`, no GerencIA)", "https://brapi.dev/pricing", read_phrases(r"Gratuito · R\$ 0 /mês .{10,120}?ativos? por requisição · [^·]{3,60}")),
     ("pluggy-news", (), "Pluggy: as novidades de cada mês, onde ela avisa o que vai acabar (o `pluggy.py`, no GerencIA)", "https://docs.pluggy.ai/changelog",
      read_matches(r"v 20\d\d\.\d\d Publicado \d+ de \w+ de 20\d\d")),

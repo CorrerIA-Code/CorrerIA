@@ -27,7 +27,8 @@ CODE_RE = re.compile(r"[A-Z]{3}")
 DOMAINS = {"nasa_photo": "nasa.gov", "telegram": "telegram.org", "telegram_chat": "t.me",
            "radio_browser": "radio-browser.info", "radio_browser_site": "radio-browser.info", "cloudflare_ips": "cloudflare.com", "rdap_list": "iana.org",
            "ha_alerts": "home-assistant.io", "ha_advisories": "api.github.com", "pacotevicio": "pacotevicio.dev",
-           "tavily": "tavily.com", "openai": "openai.com", "open_meteo_air": "open-meteo.com"}
+           "tavily": "tavily.com", "openai": "openai.com", "open_meteo_air": "open-meteo.com",
+           "gemini_redirect": "google.com"}
 PAGES = {"safe_browsing_advisory": "developers.google.com"}  # as que a tela só abre
 ADVISORIES_URL = re.compile(r"https://api\.github\.com/repos/home-assistant/[\w.-]+/security-advisories")  # no GitHub, o dono é quem diz de quem é a lista
 OUTSIDE_IP = ("outside_ip", "outside_ip_spare")  # o que diz o IP da casa visto de fora, e o de reserva
@@ -59,6 +60,9 @@ def check_limits(data):
         raise ValueError("os limites não valem")
     for fields in catalog.LIMITS.values():
         catalog.check_limits({key: data.get(key) for key in fields})
+    bands = data.get("ar_da_rua")
+    if not isinstance(bands, list) or len(bands) != 5 or not all(type(n) is int and 1 <= n <= 2000 for n in bands) or bands != sorted(set(bands)):
+        raise ValueError("as faixas do ar da rua")
 
 
 def check_whatsapp_price(data):

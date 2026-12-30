@@ -216,8 +216,8 @@ class TestClient(unittest.TestCase):
         self.meta.route_list["/arquivo/MIDIA1"] = (200, b"OggS")
         self.assertEqual(self.wa.media("MIDIA1"), (b"OggS", "audio/ogg"))
         self.assertEqual(self.meta.requests[1][2]["Authorization"], "Bearer token-teste-123", "o arquivo só abre com o token")
-        self.meta.route_list["/MIDIA2"] = (200, {"url": self.meta.url + "/x", "file_size": W.MAX_MEDIA + 1})
-        with self.assertRaisesRegex(W.WhatsAppError, "passa de 20 MB"):
+        self.meta.route_list["/MIDIA2"] = (200, {"url": self.meta.url + "/x", "file_size": W.accepted("arquivo_mb") * 1024 * 1024 + 1})
+        with self.assertRaisesRegex(W.WhatsAppError, "passa de 100 MB"):
             self.wa.media("MIDIA2")
         self.meta.route_list["/MIDIA3"] = (200, {"mime_type": "image/jpeg"})
         with self.assertRaisesRegex(W.WhatsAppError, "A Meta não deu o arquivo."):
@@ -226,9 +226,9 @@ class TestClient(unittest.TestCase):
         with self.assertRaisesRegex(W.WhatsAppError, "^A Meta não deu o arquivo. Mande de novo, por favor.$") as e:
             self.wa.media("MIDIA4")
         self.assertIn("Não consegui baixar o arquivo", e.exception.technical)
-        with unittest.mock.patch.object(W, "MAX_MEDIA", 2):
+        with unittest.mock.patch.object(W, "accepted", lambda field: 0):  # o servidor não diz o tamanho antes: conta no que chegou
             self.meta.route_list["/MIDIA5"] = (200, {"url": self.meta.url + "/arquivo/MIDIA1"})
-            with self.assertRaisesRegex(W.WhatsAppError, "passa de 20 MB"):
+            with self.assertRaisesRegex(W.WhatsAppError, "passa de 0 MB"):
                 self.wa.media("MIDIA5")
 
     def test_o_arquivo_que_chega_pela_metade(self):

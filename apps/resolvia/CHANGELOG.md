@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.211.5
+
+- **Quando avisar** e **Parada depois de**: o texto dos botões fica no meio, como nos outros.
+
 ## 2.211.4
 
 - **Medidas acertadas**: a etiqueta comprida de uma tarefa cresce até caber.

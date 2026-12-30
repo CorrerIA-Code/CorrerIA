@@ -27,19 +27,10 @@ from shared import amazon_app, api_versions, internet
 
 APP = "CorrerIA"                 # o nome do aparelho na conta da Amazon e o título do anúncio na Echo Show
 INPUT, ACCOUNT = "https://www.amazon.com", "https://api.amazon.com"
-COUNTRIES = {  # o país: o site, o idioma, o número da loja nas listas e a região dos alarmes
-    "br": ("amazon.com.br", "pt-BR", "A2Q3Y263D00KWC", "na"),
-    "us": ("amazon.com", "en-US", "ATVPDKIKX0DER", "na"),
-    "ca": ("amazon.ca", "en-CA", "A2EUQ1WTGCTBG2", "na"),
-    "mx": ("amazon.com.mx", "es-MX", "A1AM78C64UM0Y8", "na"),
-    "es": ("amazon.es", "es-ES", "A1RKKUPIHCS9HS", "eu"),
-    "uk": ("amazon.co.uk", "en-GB", "A1F83G8C2ARO7P", "eu"),
-    "de": ("amazon.de", "de-DE", "A1PA6795UKMFR9", "eu"),
-    "fr": ("amazon.fr", "fr-FR", "A13V1IB3VIYZZH", "eu"),
-    "it": ("amazon.it", "it-IT", "APJ6JRA9NG5V4", "eu"),
-}
-DO_SITE = {v[0]: v for v in COUNTRIES.values()}
-HOST_RE = re.compile(r"(?:[a-z0-9-]+\.)*(?:" + "|".join(re.escape(d) for d in DO_SITE) + r"|amazonalexa\.com)")
+# O site de cada país fica aqui, porque é ele que recebe a entrada da pessoa; o idioma, o número da loja e a região vêm da tabela amazon-app
+SITES = {"br": "amazon.com.br", "us": "amazon.com", "ca": "amazon.ca", "mx": "amazon.com.mx", "es": "amazon.es", "uk": "amazon.co.uk", "de": "amazon.de", "fr": "amazon.fr", "it": "amazon.it"}
+COUNTRY_OF = {site: country for country, site in SITES.items()}
+HOST_RE = re.compile(r"(?:[a-z0-9-]+\.)*(?:" + "|".join(re.escape(d) for d in COUNTRY_OF) + r"|amazonalexa\.com)")
 CODE_RE = re.compile(r"[\x21-\x7e]+")               # um código da conta que cabe num cabeçalho
 COOKIE_RE = re.compile(r"[\x20-\x3a\x3c-\x7e]*")  # e o valor de um cookie (sem;)
 DEAD = ("invalid_grant", "invalid_token", "unauthorized_client")  # a entrada acabou; o resto é passageiro
@@ -85,6 +76,11 @@ NO_NOTICE = "Esse alarme, lembrete ou timer não está mais na Alexa."
 BAD_HOUR = "Escolha o dia e a hora do alarme."
 ALREADY_PASSED = "Esse horário já passou. Escolha outro."
 ONE_ONLY = "O alarme toca numa Alexa só. Escolha uma, não um grupo."
+
+
+def _place(country):
+    """{idioma, loja, regiao} do país da conta (tabela amazon-app)."""
+    return amazon_app.country(tables.amazon(), country)
 
 
 class AlexaError(ValueError):
@@ -144,7 +140,7 @@ def _from_address(pasted):
         code_id = _code((urllib.parse.parse_qs(u.query).get("openid.oa2.authorization_code") or [""])[0])
     except ValueError:
         raise AlexaError(PASTE_IT) from None
-    if u.scheme != "https" or not host.startswith("www.") or host[4:] not in DO_SITE or u.path.rstrip("/") != "/ap/maplanding" or not code_id:
+    if u.scheme != "https" or not host.startswith("www.") or host[4:] not in COUNTRY_OF or u.path.rstrip("/") != "/ap/maplanding" or not code_id:
         raise AlexaError(PASTE_IT)
     return code_id
 
@@ -237,7 +233,7 @@ class Alexa:
             with open(self.file, encoding="utf-8") as f:
                 d = json.load(f)
             os.chmod(self.file, 0o600)  # um backup de volta pode ter trazido outra permissão
-            whole = isinstance(d, dict) and (not d.get("refresh") or d.get("pais") in COUNTRIES and d.get("site") in DO_SITE)
+            whole = isinstance(d, dict) and (not d.get("refresh") or d.get("pais") in SITES and d.get("site") in COUNTRY_OF)
             return d if whole else {}
         except FileNotFoundError:
             return {}
@@ -267,7 +263,7 @@ class Alexa:
     def inbound_address(self, country="br"):
         """O endereço da Amazon para a pessoa abrir no navegador dela. Pedido de novo, é o mesmo até entrar ou vencer."""
         country = str(country or "").strip().lower()
-        if country not in COUNTRIES:
+        if country not in SITES:
             raise AlexaError(COUNTRY_TXT)
         with self._lock:
             p = self._request()
@@ -293,7 +289,7 @@ class Alexa:
             "openid.oa2.code_challenge": _b64(hashlib.sha256(p["verificador"].encode()).digest()),
             "pageId": "amzn_dp_project_dee_ios",
             "accountStatusPolicy": "P1",
-            "language": COUNTRIES[country][1].replace("-", "_"),
+            "language": _place(country)["idioma"].replace("-", "_"),
         })
 
     @staticmethod
@@ -340,7 +336,7 @@ class Alexa:
             self._forget_views()
             self._turn += 1
             self._do_change({  # do que veio, só o que o app usa; o resto (as chaves do aparelho) não é guardado
-                "serie": p["serie"], "pais": p["pais"], "site": COUNTRIES[p["pais"]][0], "conta": name if isinstance(name, str) else "",
+                "serie": p["serie"], "pais": p["pais"], "site": SITES[p["pais"]], "conta": name if isinstance(name, str) else "",
                 "refresh": refresh, "acesso": access, "vence": self._due_date(_inside(r, "tokens", "bearer")),
                 "cookies": self._cookies_of({".amazon.com": _inside(r, "tokens", "website_cookies")}), "cookies_em": 0,
             }, i_need=True)
@@ -357,7 +353,7 @@ class Alexa:
         """O site da conta (amazon.com.br…), que pode não ser o do país escolhido."""
         st, _, body = self._do_send("GET", "https://alexa.amazon.com/api/welcome", None, self._headers("site", "alexa.amazon.com"))
         site = str(_inside(_json(body), "alexaHostName") or "").lower().removeprefix("alexa.")
-        if st == 200 and site in DO_SITE and site != self._d["site"]:
+        if st == 200 and site in COUNTRY_OF and site != self._d["site"]:
             self._do_change({**self._d, "site": site})
 
     def leave(self):
@@ -500,12 +496,12 @@ class Alexa:
         for domain, values in d.get("cookies", {}).items():
             if ("." + host).endswith(domain):
                 pairs.update(values)
-        hdr = {"User-Agent": amazon_app.browser_agent(tables.amazon()), "Accept": "application/json", "Accept-Language": COUNTRIES[d["pais"]][1]}
+        hdr = {"User-Agent": amazon_app.browser_agent(tables.amazon()), "Accept": "application/json", "Accept-Language": _place(d["pais"])["idioma"]}
         if mode == "lista":
-            store = DO_SITE[d["site"]]
+            store = _place(COUNTRY_OF[d["site"]])
             hdr.update({"User-Agent": amazon_app.phone_agent(tables.amazon()), "x-amz-access-token": d.get("acesso", ""), "x-amzn-as-metadata": json.dumps({
                 "requestType": "ALEXA_APP", "applicationName": "AlexaApp", "localeInfo": {
-                    "marketplaceId": store[1][3:], "localeId": store[1].replace("-", "_"), "marketplaceObfuscatedId": store[2]}})})
+                    "marketplaceId": store["idioma"][3:], "localeId": store["idioma"].replace("-", "_"), "marketplaceObfuscatedId": store["loja"]}})})
         elif self._csrf:
             pairs["csrf"] = hdr["csrf"] = self._csrf
         hdr["Cookie"] = "; ".join(f"{k}={v}" for k, v in pairs.items())
@@ -567,7 +563,7 @@ class Alexa:
         return self._d["cliente"]
 
     def _language(self):
-        return COUNTRIES.get(self._d.get("pais"), COUNTRIES["br"])[1]
+        return _place(self._d.get("pais"))["idioma"]
 
     # ---------- as caixas
     def _speakers(self, is_valid=VALID_SPEAKERS):
@@ -805,7 +801,7 @@ class Alexa:
                 url = ""
             u = urllib.parse.urlsplit(url)
             if u.scheme != "https" or not HOST_RE.fullmatch(u.hostname or "") or u.path:
-                return f"https://{DO_SITE.get(self._d.get('site'), COUNTRIES['br'])[3]}-api-alexa.amazon.com"
+                return f"https://{_place(COUNTRY_OF.get(self._d.get('site')))['regiao']}-api-alexa.amazon.com"
             with self._lock:
                 if self._d.get("refresh"):
                     self._do_change({**self._d, "alarmes": f"https://{u.hostname}"})

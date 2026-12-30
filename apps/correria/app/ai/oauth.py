@@ -22,7 +22,7 @@ from data import tables
 from shared import internet, safe_files
 
 SCOPE = "casa"
-MAX_CLIENTS = 50
+MAX_CLIENTS = 50  # registrados sem conexão nenhuma: para se registrar não precisa de login
 MAX_REQUESTS = 20         # esperando aprovação ao mesmo tempo
 MAX_PER_IP = 2  # de um mesmo endereço
 MAX_REGISTRATIONS = 10  # Por minuto, de um mesmo endereço (para se registrar não precisa de login)
@@ -30,7 +30,6 @@ REQUEST_VALID = 10 * 60    # para aprovar
 CODE_VALID = 5 * 60     # o código de autorização, para trocar pelo token
 ACCESS_VALID = 60 * 60    # o token de acesso
 RENEW_VALID = 90 * 86400
-MAX_CONNECTIONS = 30
 CIMD_VALID = 24 * 3600    # o documento do cliente (CIMD): lido de novo depois de um dia
 CIMD_MAX = 5 * 1024      # o tamanho máximo do documento
 MAX_LOOPS = 10          # endereços de retorno de um cliente
@@ -227,17 +226,19 @@ class Authorization:
     def _store(self, cid, cli):
         with self.lock:
             d = self._read()
-            if cid not in d["clientes"] and len(d["clientes"]) >= MAX_CLIENTS:
+            connected = {c.get("cliente") for c in d["conexoes"].values()}  # os que já entraram não contam: a pessoa aprovou cada um
+            loose = lambda: len(d["clientes"].keys() - connected)  # noqa: E731
+            if cid not in d["clientes"] and loose() >= MAX_CLIENTS:
                 # Tira os mais velhos, menos os que têm conexão e os que estão no meio de uma (o pedido à espera da aprovação ou o código
                 # por trocar): uma enxurrada de registros não derruba um pedido de verdade.
                 self._clear()
                 middle = [p for p in self.requests.values() if p["estado"] == "esperando"] + list(self.codes.values())
-                used_items = {c.get("cliente") for c in (*d["conexoes"].values(), *middle)}
+                used_items = connected | {c.get("cliente") for c in middle}
                 for stale in sorted((k for k in d["clientes"] if k not in used_items), key=lambda k: d["clientes"][k].get("criado", 0)):
-                    if len(d["clientes"]) < MAX_CLIENTS:
+                    if loose() < MAX_CLIENTS:
                         break
                     d["clientes"].pop(stale)
-                if len(d["clientes"]) >= MAX_CLIENTS:
+                if loose() >= MAX_CLIENTS:
                     raise OAuthError("temporarily_unavailable", "Clientes demais registrados.", 503)
             d["clientes"][cid] = cli
             self._save(d)
@@ -403,9 +404,6 @@ class Authorization:
                     con["so_ver"] = True
                 conid = "x-" + secrets.token_hex(6)
                 d["conexoes"][conid] = con
-                if len(d["conexoes"]) > MAX_CONNECTIONS:
-                    for stale in sorted(d["conexoes"], key=lambda k: d["conexoes"][k].get("usado", 0))[:len(d["conexoes"]) - MAX_CONNECTIONS]:
-                        d["conexoes"].pop(stale)
                 self.log("Conector MCP:", c["nome"], "conectado", f"({(c['pessoa'] or {}).get('nome') or 'sem pessoa'})")
             elif kind == "refresh_token":
                 conid = self._from_renewal(d, g("refresh_token"))

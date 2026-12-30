@@ -561,7 +561,7 @@ class TestWhatStays(unittest.TestCase):
         self.assertEqual([L._num(x) for x in (None, "", True, "2 pares", "3", "3,5", 4, float("nan"))], [None, None, None, None, 3, 3.5, 4, None])
         self.assertEqual([L._day(x) for x in ("2026-02-30", "x", None, "05/01/2027", "2026-12-25 10:00")], [None, None, None, date(2027, 1, 5), date(2026, 12, 25)])
         self.assertEqual([L._time(x) for x in ("", "25:00", "07:30")], [None, None, 450])
-        self.assertEqual(len(L._txt("x" * 60_000)), L.MAX_CELL + 1)
+        self.assertEqual(len(L._txt("x" * 60_000)), 49_001)
         self.assertEqual(L._txt(" a  b \n c "), "a b\nc")
         self.assertEqual(P.cell(date(2026, 12, 25), L.DATA), {"userEnteredValue": {"numberValue": 46381}})
 

@@ -1,5 +1,4 @@
 /* A Conversa. */
-import { MAX_ATTACHMENTS } from "../api/chat.js";
 import { modelRows } from "../components/ai-card.js";
 import { $, TABS, stored, stash, ic } from "../components/icons.js";
 import { WAS_MISSING, cardAgain, together, newOnesName, newB } from "../components/news-badge.js";
@@ -222,7 +221,7 @@ export function conversation(e) {
       <div class="ch-footer" data-rolagem-pe>
         ${roundRange()}
         ${isOpen ? html`<div class="ch-quick">${questionsBlock(e)}</div>` : ''}${menu}
-        ${c.anexos.length ? html`<div class="ch-prevs">${c.anexos.map((x, i) => html`<div class="ch-prev">${/^data:image\//.test(x.b64 || '') ? html`<img src="${x.b64}" alt="" width="40" height="40" decoding="async">` : ic('clip', 'ic-s')}<span>${x.nome}</span><button data-a="ch-anexo-rm" data-i="${i}" aria-label="Tirar ${x.nome}">${ic('x', 'ic-s')}</button></div>`)}${c.anexos.length < MAX_ATTACHMENTS && !f ? html`<button class="ch-more" data-a="ch-mais">${ic('plus', 'ic-s')}<span>Adicionar mais</span></button>` : ''}</div>` : ''}
+        ${c.anexos.length ? html`<div class="ch-prevs">${c.anexos.map((x, i) => html`<div class="ch-prev">${/^data:image\//.test(x.b64 || '') ? html`<img src="${x.b64}" alt="" width="40" height="40" decoding="async">` : ic('clip', 'ic-s')}<span>${x.nome}</span><button data-a="ch-anexo-rm" data-i="${i}" aria-label="Tirar ${x.nome}">${ic('x', 'ic-s')}</button></div>`)}${!f ? html`<button class="ch-more" data-a="ch-mais">${ic('plus', 'ic-s')}<span>Adicionar mais</span></button>` : ''}</div>` : ''}
         <div class="ch-bar${isListening ? ' listening' : ''}">${leftSide}
           <textarea id="ch-txt" class="inp" data-main-field rows="1" data-size="off" aria-label="Sua pergunta" placeholder="${place}" enterkeyhint="${matchMedia('(hover: none) and (pointer: coarse)').matches ? 'enter' : 'send'}" ?disabled=${f || isMuted} .value=${valorVivo(c.texto)}></textarea>
           ${rap ? html`<button class="ch-bt ch-qbt${isOpen ? ' on' : ''}" data-a="ch-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${isOpen ? 'true' : 'false'}">${ic('sparkles')}<span class="ch-bt-n">Perguntas prontas</span></button>` : ''}

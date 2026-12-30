@@ -22,8 +22,9 @@
       if (!plain && /\p{L}{4}/u.test(n.innerText) && !n.querySelector('svg, img, small, [class*=emoji], [class*=avatar]') && ![...n.querySelectorAll('*')].some((c) => !c.textContent.trim())) add('botão com texto sem ícone', Math.round(r.height), n, n.className);
       if (!plain) (rows.get(up(n)) || rows.set(up(n), []).get(up(n))).push(n);
     }
-    // o nome de uma tela, de um campo ou de um botão; o escolhido depois do «·» pode encurtar
-    if (/^(H1|H2|H3|H4|BUTTON)$/.test(n.tagName) || n.matches('.lbl, .flabel, .label')) for (const t of [n, ...n.querySelectorAll('b, span')])
+    if (n.tagName === 'H1' && n.closest('header, .brand-head, .topbar, .page-head') && !n.parentElement.querySelector('svg, img, [class*=dot], [class*=tag]')) add('título da tela sem ícone', '', n, n.className);
+    // o nome de uma tela, de um campo ou de um botão; o escolhido depois do «·» e o que a pessoa escreveu, na barra lateral, podem encurtar
+    if ((/^(H1|H2|H3|H4|BUTTON)$/.test(n.tagName) || n.matches('.lbl, .flabel, .label')) && !inside(n, 'aside, nav')) for (const t of [n, ...n.querySelectorAll('b, span')])
       if (own(t).length > 2 && getComputedStyle(t).textOverflow === 'ellipsis' && t.scrollWidth > t.clientWidth + 1 && !/^·/.test(own(t)) && !/·/.test(t.textContent)) add('nome cortado com …', t.scrollWidth - t.clientWidth, t, n.className);
   }
   // no celular, o botão de ação sozinho na linha ocupa a largura do cartão; o Limpar de uma busca sem nada fica no meio

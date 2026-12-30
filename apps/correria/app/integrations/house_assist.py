@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, time as hora_do_dia
 from integrations import air_quality
 from integrations import ha_alerts
 from integrations import backup_ha
+from services import number_options
 from shared.dates import moment_or_none
 from shared.text import fold_keep_spaces
 
@@ -93,7 +94,7 @@ TOOLS = [
                   "(também as portas e janelas com sensor). comodo: só o que está nesse cômodo (a área do Home Assistant com esse "
                   "nome). tipo: energia (o que gasta agora, em watts, do maior para o menor), temperatura (a temperatura e a umidade "
                   "de cada cômodo e o ar), luzes (as acesas, com o brilho e a cor), seguranca (as fechaduras, o alarme e as portas e "
-                  "janelas abertas), baterias (as fracas, 20% ou menos) ou "
+                  "janelas abertas), baterias (as fracas) ou "
                   "sem_resposta (o que o Home Assistant não alcança); cada linha diz o cômodo. Só o que está exposto ao Assist. "
                   "Não mexe em nada.",
      "entrada": {"type": "object", "properties": {"busca": {"type": "string"},
@@ -620,7 +621,6 @@ TIME = {"clear-night": "céu limpo", "cloudy": "nublado", "fog": "neblina", "hai
          "sunny": "sol", "windy": "vento", "windy-variant": "vento com nuvens", "exceptional": "tempo fora do comum"}
 KINDS = ("energia", "temperatura", "luzes", "seguranca", "baterias", "sem_resposta")
 METERS_A_READ = 20  # os medidores de cada pergunta ao histórico do Home Assistant
-LOW_BATTERY = 20
 # o nome da cor de uma luz pelo matiz (0 a 360) do hs_color; pouca saturação é branca
 HUES = ((15, "vermelha"), (40, "laranja"), (70, "amarela"), (160, "verde"), (200, "ciano"), (250, "azul"), (290, "roxa"),
            (345, "rosa"), (361, "vermelha"))
@@ -733,17 +733,17 @@ def by_kind(kind, all_items, map_data, area, room, note=""):
                 rows.append(f"- {name(s)}: {state_txt(s) if d == 'binary_sensor' else 'aberto'} ({s['entity_id']}){place(s)}")
         empty = f"Nenhuma fechadura, alarme nem porta aberta{where} no Home Assistant."
     elif kind == "baterias":
-        findings = []
+        findings, low = [], number_options.chosen("bateria_fraca")
         for s in states:
             if cls(s) != "battery":
                 continue
             v = _num(s.get("state"))
-            if dom(s) == "sensor" and v is not None and v <= LOW_BATTERY:
+            if dom(s) == "sensor" and v is not None and v <= low:
                 findings.append((v, f"- {name(s)}: {_br(v, 0)}% ({s['entity_id']}){place(s)}"))
             elif dom(s) == "binary_sensor" and s.get("state") == "on":
                 findings.append((-1, f"- {name(s)}: fraca ({s['entity_id']}){place(s)}"))
         rows = [t for _v, t in sorted(findings, key=lambda x: x[0])]
-        empty = f"Nenhuma bateria fraca{where} ({LOW_BATTERY}% ou menos)."
+        empty = f"Nenhuma bateria fraca{where} ({low}% ou menos)."
     else:  # sem_resposta
         outside = ("scene", "script", "button", "weather", "input_boolean")
         rows = [f"- {name(s)} ({s['entity_id']}){place(s)}" for s in states

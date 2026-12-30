@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.196.2
+
+- **Conversa**: com o **Anexar** aberto, a frase de cima aparece inteira.
+
 ## 1.196.1
 
 - **Medidas acertadas** no **Quem mora** e nos botões estreitos.

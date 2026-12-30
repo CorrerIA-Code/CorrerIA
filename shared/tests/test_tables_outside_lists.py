@@ -44,9 +44,19 @@ class OutsideLists(unittest.TestCase):
             with self.subTest(page), self.assertRaises(fetch.WrongPage):
                 lists.weather(download=lambda url, page=page: page)
 
-    def test_o_robo_le_as_duas_toda_semana(self):
-        self.assertTrue({update.ZONES, update.WEATHER} <= set(update.WEEKLY))
-        for url in (lists.ZONES, lists.WEATHER):
+    def test_os_telefones(self):
+        rows = "".join(f'<territory id="{a}{b}" countryCode="{100 + n}" x="1">' for n, (a, b) in enumerate((a, b) for a in "CDEFGHIJKL" for b in "ABCDEFGHIJKLMNOPQRSTU"))
+        page = rows + """<territory id="BR" countryCode="55" internationalPrefix="00"><fixedLine><nationalNumberPattern>
+          (?: [14689][1-9]| 2[12478]| 3[1-578]| 5[13-5]| 7[13-579] )[2-5]\\d{7}</nationalNumberPattern></fixedLine></territory>"""
+        found = lists.phones(download=lambda url: page.encode())
+        self.assertEqual((found["paises"]["BR"], len(found["ddds"]), [d in found["ddds"] for d in ("11", "20", "51", "52", "76", "99")]), ("55", 67, [True, False, True, False, False, True]))
+        for bad in (b"", rows.encode(), page.replace("[14689][1-9]", "(").encode(), page.replace("[14689]", "[1]").encode()):
+            with self.subTest(bad[-60:]), self.assertRaises(fetch.WrongPage):
+                lists.phones(download=lambda url, bad=bad: bad)
+
+    def test_o_robo_le_as_tres_toda_semana(self):
+        self.assertTrue({update.ZONES, update.WEATHER, update.PHONES} <= set(update.WEEKLY))
+        for url in (lists.ZONES, lists.WEATHER, lists.PHONES):
             self.assertTrue(fetch.allowed(url), url)
         self.assertEqual(lists.count({"fusos": {"a": "b", "c": "d"}}), "2 na lista")
 

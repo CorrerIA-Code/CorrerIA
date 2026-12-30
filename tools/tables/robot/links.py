@@ -165,5 +165,5 @@ def dump(table):
     """Uma linha da tabela por linha do arquivo: a mudança aparece no git."""
     line, data = (lambda value: json.dumps(value, ensure_ascii=False)), table["data"]
     head = "".join(f'"{k}": {line(table[k])},\n' for k in ("name", "updated", "source", "about"))
-    parts = (f'"{k}": ' + ("[\n" + ",\n".join(map(line, rows)) + "\n]" if rows and isinstance(rows[0], dict) else line(rows)) for k, rows in data.items())
+    parts = (f'"{k}": ' + ("[\n" + ",\n".join(map(line, rows)) + "\n]" if isinstance(rows, list) and rows and isinstance(rows[0], dict) else line(rows)) for k, rows in data.items())
     return f'{{\n{head}"data": {{\n' + ",\n".join(parts) + "\n}\n}\n"

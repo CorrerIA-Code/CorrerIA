@@ -88,15 +88,21 @@ def part_txt(p: dict) -> str:
     return spare_parts.name_of(p) + (f", troca a cada {dates.dur_text(p['cada'])}" if p.get("cada") else "")
 
 
+def weak_one():
+    """A partir de quantos % a bateria é fraca: o número que a casa escolheu no CorrerIA."""
+    return ha_devices.weak_one(safe_files.read_dict(settings.CORRERIA_HOUSE_FILE))
+
+
 def low_batteries() -> list:
     """Os itens ligados a um aparelho com a bateria fraca e a pilha conhecida, a mais fraca antes: [{id, valor, pilha, compra}]. A
     recarregável fica de fora: não há o que comprar."""
     if not devices_on():
         return []
     read_devices()
+    low = weak_one()
     with store.STORE.lock:
         with_ = [(min(ns), it.get("name") or "", it["id"], item_battery(it)) for it in store.STORE.data.get("items") or []
-               for ns in [[a["bateria"] for a in item_devices(it) if a["bateria"] is not None]] if ns and min(ns) <= ha_devices.WEAK_ONE]
+               for ns in [[a["bateria"] for a in item_devices(it) if a["bateria"] is not None]] if ns and min(ns) <= low]
     return [{"id": iid, "valor": ha_devices.battery_label(n), "pilha": ha_devices.battery_txt(p), "compra": ha_devices.purchase_of(p)}
             for n, _name, iid, p in sorted(with_, key=lambda x: (x[0], text.fold(x[1]))) if ha_devices.purchase_of(p)]
 

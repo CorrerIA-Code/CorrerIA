@@ -16,12 +16,12 @@ import urllib.parse
 import urllib.request
 
 from shared import browser_agent, internet, safe_files
+from shared.house_numbers import Number, valid
 from shared.live_tables import bundled, is_page
 import contextlib
 
-MAX_PHOTO_COUNT = 1000                 # as cópias guardadas de um álbum
+HOW_MANY = Number(1000, 100, 100_000, "Quantas fotos do álbum copiar", ("foto", "fotos"), "Todas")  # quem escolhe é o quadro (quantas); 0 é todas
 NEW_LIST = 300                      # num álbum maior, as que chegaram por último entram sempre; o resto, um sorteio que não muda
-MAX_FOLDER = 600 * 1024 * 1024
 FREE = 1024 * 1024 * 1024       # com menos que isso livre no disco, não copia mais
 MAX_PHOTO = 12 * 1024 * 1024
 MAX_PAGE = 12 * 1024 * 1024
@@ -67,6 +67,12 @@ def use_table(data):
 def _keys_in(page):
     """O álbum e a chave que a página põe no pedido dela."""
     return re.search(_codes["rota"] + r'[^}]*?request:\s*\[\s*"([A-Za-z0-9_-]+)"\s*,\s*null\s*,\s*null\s*,\s*"([A-Za-z0-9_-]+)"', page, re.S)
+
+
+def how_many(value):
+    """Quantas fotos copiar, do que está guardado no quadro; sem um número que valha, as de início."""
+    n = valid(HOW_MANY, value)
+    return HOW_MANY.start if n is None else n
 
 
 def clean_link(v):
@@ -148,12 +154,12 @@ def read_album(link, open_=_open):
     return list(photos.values())
 
 
-def choose(photos, maximum=None, new_list=None):
-    """As que ficam guardadas: todas ou, num álbum maior que o limite, as últimas que entraram e um sorteio do resto. O sorteio é
+def choose(photos, maximum, new_list=NEW_LIST):
+    """As que ficam guardadas: todas (maximum 0) ou, num álbum maior que o escolhido, as últimas que entraram e um sorteio do resto. O sorteio é
     pelo código da foto, sempre o mesmo: a leitura de cada dia não troca as cópias."""
-    maximum, new_list = MAX_PHOTO_COUNT if maximum is None else maximum, NEW_LIST if new_list is None else new_list
-    if len(photos) <= maximum:
+    if not maximum or len(photos) <= maximum:
         return photos
+    new_list = min(new_list, maximum)
     order = sorted(photos, key=lambda f: (-f["em"], f["id"]))
     return order[:new_list] + sorted(order[new_list:], key=lambda f: f["id"])[:maximum - new_list]
 
@@ -161,12 +167,13 @@ def choose(photos, maximum=None, new_list=None):
 class Photos:
     """As cópias de um álbum. album: o link do quadro agora ("" sem o quadro). paused: o quadro mostra a pasta da casa ou está desligado; as cópias ficam, e o Google não é consultado."""
 
-    def __init__(self, folder, album, log=print, open_=_open, paused=lambda: False):
-        self.folder, self.album, self.log, self.open_, self.paused = folder, album, log, open_, paused
+    def __init__(self, folder, album, log=print, open_=_open, paused=lambda: False, most=lambda: HOW_MANY.start):
+        self.folder, self.album, self.log, self.open_, self.paused, self.most = folder, album, log, open_, paused, most
         self.wakes = threading.Event()
         self._a_single = threading.Lock()   # uma cópia de cada vez
         self._lock = threading.Lock()
         self._ids, self._total, self._copying, self._read_data = None, 0, False, None
+        self._measured = ([], 0)
 
     # ---------- o que está guardado
     def _file(self, i):
@@ -194,9 +201,20 @@ class Photos:
             return sorted(self._ids)
 
     def state(self):
-        """Para a tela: quantas há, quantas serão, se está copiando, o último erro e se foi o Google que parou."""
+        """Para a tela: quantas há, quantas serão, quanto ocupam, se está copiando, o último erro e se foi o Google que parou."""
         e, n = self._state(), len(self.ids())
-        return {"n": n, "total": max(n, self._total), "copiando": self._copying, "erro": str(e.get("erro") or ""), "parou": e.get("erro") in (NO_ANSWER, DID_NOT_READ)}
+        return {"n": n, "total": max(n, self._total), "mb": round(self._size() / 1024 / 1024), "copiando": self._copying, "erro": str(e.get("erro") or ""), "parou": e.get("erro") in (NO_ANSWER, DID_NOT_READ)}
+
+    def _size(self):
+        """Quantos bytes as cópias ocupam. Só olha os arquivos de novo quando a lista deles muda."""
+        ids = self.ids()
+        if self._measured[0] != ids:
+            total = 0
+            for i in ids:
+                with contextlib.suppress(OSError):
+                    total += os.path.getsize(self._file(i))
+            self._measured = (ids, total)
+        return self._measured[1]
 
     def read(self, i):
         """Os bytes de uma cópia, ou None."""
@@ -247,33 +265,32 @@ class Photos:
                 return
             if self.paused():
                 return
-            e = self._state()
-            if e.get("album") == _brand(link) and 0 <= now - (e.get("em") or 0) < (DAY if e.get("erro") in (None, "", NO_SPACE) else HOUR - 60):
+            e, most = self._state(), self.most()
+            if e.get("album") == _brand(link) and e.get("quantas", HOW_MANY.start) == most and 0 <= now - (e.get("em") or 0) < (DAY if e.get("erro") in (None, "", NO_SPACE) else HOUR - 60):
                 return
             self._copying = True
             try:
-                error = self._copy(link, e.get("album") == _brand(link))
+                error = self._copy(link, e.get("album") == _brand(link), most)
             except AlbumError as x:
                 error = str(x)
             finally:
                 self._copying = False
             if self.album() == link and not self.paused():  # trocado ou desligado no meio: a próxima volta copia o novo ou o que faltou
-                self._note_down(album=_brand(link), em=now, erro=error)
+                self._note_down(album=_brand(link), em=now, erro=error, quantas=most)
             else:
                 self.wakes.set()
             if error:
                 self.log("Fotos:", error)
 
-    def _copy(self, link, same):
+    def _copy(self, link, same, most):
         """Copia o que falta e tira o que saiu do álbum. Devolve o erro ("" com tudo copiado)."""
         read_items = self._read_once(link)
         if not read_items:
             raise AlbumError(NO_PHOTOS)
-        photos = choose(read_items)
+        photos = choose(read_items, most)
         if not same:  # outro álbum: as fotos do de antes saem na hora
             self._remove([i for i in self.ids() if i not in {f["id"] for f in photos}])
         has, self._total = set(self.ids()), len(photos)
-        occupies = sum(os.path.getsize(self._file(i)) for i in has if os.path.exists(self._file(i)))
         in_arow, was_missing = 0, 0
         for f in photos:
             if f["id"] in has:
@@ -281,7 +298,7 @@ class Photos:
             if self.album() != link or self.paused():
                 return ""
             os.makedirs(self.folder, mode=0o700, exist_ok=True)
-            if occupies > MAX_FOLDER or shutil.disk_usage(self.folder).free < FREE:
+            if shutil.disk_usage(self.folder).free < FREE:
                 return NO_SPACE
             try:
                 data = self.open_(urllib.request.Request(f["url"] + DIMENSION, headers={"User-Agent": browser_agent.computer()}), MAX_PHOTO)[1]
@@ -292,7 +309,7 @@ class Photos:
                 if in_arow >= FOLLOWED:
                     return NO_ANSWER
                 continue
-            in_arow, occupies = 0, occupies + len(data)
+            in_arow = 0
             self._write(self._file(f["id"]), data)
             with self._lock:
                 self._ids.add(f["id"])

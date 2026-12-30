@@ -244,7 +244,7 @@ class TestRecommended(unittest.TestCase):
     def test_a_new_table_is_used_at_once_and_a_bad_one_never(self):
         table = tables.OTHERS.data(SM.TABLE)
         self.addCleanup(SM.use_table, table)
-        new = {"padrao": {**table["padrao"], "claude": "claude-sonnet-9"}, "indicados": {**table["indicados"], "claude": [{"desde": "2027-05-01", "modelo": "claude-haiku-9"}]}}
+        new = {**table, "padrao": {**table["padrao"], "claude": "claude-sonnet-9"}, "indicados": {**table["indicados"], "claude": [{"desde": "2027-05-01", "modelo": "claude-haiku-9"}]}}
         with mock.patch.object(tables.OTHERS, "data", lambda name: new):
             tables.OTHERS.changed(SM.TABLE)
         self.assertEqual((MD.default_model("claude"), SM.recommended("claude", date(2027, 6, 1)), SM.recommended("openrouter")), ("claude-sonnet-9", "claude-haiku-9", ""))

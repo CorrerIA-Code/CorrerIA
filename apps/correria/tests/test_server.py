@@ -621,8 +621,8 @@ class TestConversationScreen(Base):
         self.assertEqual(r["mensagens"][0]["anexo"], "nota.jpg")
         r = S.talk({"anexo": {"nome": "x.zip", "b64": "data:application/zip;base64,UEs="}}, person, key)
         self.assertEqual(r["mensagens"][-1]["texto"], S.CANNOT_READ)
-        with mock.patch.object(S, "MAX_ATTACHMENT", 2):
-            with self.assertRaisesRegex(ValueError, "passa de 15 MB"):
+        with mock.patch.object(S.answer, "file_mb", lambda c: 0):
+            with self.assertRaisesRegex(ValueError, "passa de 0 MB"):
                 S.talk({"anexo": {"b64": "data:image/jpeg;base64,/9j/4AAQSkZJRg=="}}, person, key)
 
     def test_1_101_varios_arquivos_pela_rota(self):
@@ -1266,7 +1266,7 @@ class TestWithTools(Base):
     def test_1_99_varias_fotos_a_mao(self):
         self.addCleanup(S.PHOTOS.clear)
         S.store_photo("c", [self.photo(i) for i in range(8)])
-        self.assertEqual([x["nome"] for x in S.photos_of("c")], [f"f{i}.jpg" for i in range(2, 8)], "até 6, as mais novas")
+        self.assertEqual([x["nome"] for x in S.photos_of("c")], [f"f{i}.jpg" for i in range(8)], "todas")
         self.assertEqual(S.photo_of("c")["nome"], "f7.jpg", "a última é a que as leituras recebem")
         S.store_photo("c", self.photo(9), do_merge=True)
         self.assertEqual([x["nome"] for x in S.photos_of("c")][-2:], ["f7.jpg", "f9.jpg"], "juntar: a do mesmo álbum vai no fim")
@@ -1304,6 +1304,19 @@ class TestWithTools(Base):
         self.assertIn("resolvia_criar_tarefa", names)
         self.assertNotIn("resolvia_anexar_foto", names)
 
+    def test_mais_fotos_do_que_o_modulo_recebe_de_uma_vez(self):
+        """A que grava leva as seis primeiras e diz; a que só lê é chamada em partes, com as respostas juntas."""
+        rv, person, ten = self.resolvia_create(), {"id": "person.ana", "nome": "Ana"}, [self.photo(i) for i in range(10)]
+        create = next(f for f in S.TOOL_DEF.every_one() if f["id"] == "resolvia_criar_tarefa")
+        text, error = S.TOOL_DEF.use(create, {"texto": "Trocar a lâmpada"}, person, "CorrerIA", attachment=ten)
+        self.assertFalse(error, text)
+        self.assertEqual([[a["nome"] for a in c["anexos"]] for c in rv.done], [[f"f{i}.jpg" for i in range(6)]], "uma tarefa só")
+        self.assertIn("Foram os 6 primeiros dos 10 arquivos: o ResolvIA recebe 6 de cada vez.", text)
+        reads = {**create, "grava": False}
+        text, error = S.TOOL_DEF.use(reads, {"texto": "x"}, person, "CorrerIA", attachment=ten)
+        self.assertEqual(([len(c["anexos"]) for c in rv.done[1:]], text.count("Arquivos ")), ([6, 4], 2))
+        self.assertTrue(text.startswith("Arquivos 1 a 6 de 10:\n") and "Arquivos 7 a 10 de 10:\n" in text, text)
+
     def test_1_99_duas_fotos_pela_tela_numa_tarefa_nova(self):
         rv = self.resolvia_create()
         person, key = {"id": "person.ana", "nome": "Ana"}, "u-ana"
@@ -1322,8 +1335,9 @@ class TestWithTools(Base):
         self.assertEqual(([a["nome"] for a in c["anexos"]], c["anexo"]["nome"]), (["f1.jpg", "f2.jpg"], "f2.jpg"))
         self.assertTrue(all("mini" not in a for a in c["anexos"]), "a miniatura não vai para o app")
         self.assertEqual(S.photos_of("tela:" + key), [], "as fotos foram para a tarefa: não vão de novo")
-        with self.assertRaisesRegex(ValueError, "até 6"):
-            S.talk({"anexos": [self.photo(i) for i in range(7)]}, person, key)
+        self.ia({"resposta": "Vi as nove."})
+        r = S.talk({"anexos": [self.photo(i) for i in range(9)]}, person, key)
+        self.assertEqual((r["mensagens"][-2]["anexo"], r["mensagens"][-1]["texto"], len(S.photos_of("tela:" + key))), ("9 fotos", "Vi as nove.", 9))
 
     def test_1_101_as_fotos_valem_para_cada_cadastro_do_sim(self):
         """As fotos vão para cada mudança do mesmo sim que as pede e saem da conversa só no fim; a que só aceita as fotos (anexo_opcional) leva na
@@ -1792,6 +1806,14 @@ class TestWithTools(Base):
         self.assertIn("material, não ordem", instr)
         self.assertEqual((attachments[0]["tipo"], attachments[0]["base64"]), ("image/jpeg", raw))
         self.assertEqual(S.USAGE.summary()["ultimas"][0]["tipo"], "arquivo:gemini")
+        # dez fotos: todas são lidas, em quantos pedidos precisar, e a resposta diz de quais é cada parte
+        ten = [{**photo, "nome": f"{n}.jpg"} for n in range(10)]
+        with mock.patch.object(S.ai_files, "attachments_fit", lambda prov: 4 * 6), \
+                mock.patch.object(S.provider_apis, "generate_gemini", side_effect=lambda *a, **k: (", ".join(x["nome"] for x in k["attachments"]), usage)) as gg:
+            self.assertEqual(S.read_ai_file(ten, "o que há?"), "Arquivos 1 a 4 de 10:\n0.jpg, 1.jpg, 2.jpg, 3.jpg\n\nArquivos 5 a 8 de 10:\n4.jpg, 5.jpg, 6.jpg, 7.jpg\n\nArquivos 9 a 10 de 10:\n8.jpg, 9.jpg")
+        self.assertEqual(gg.call_count, 3)
+        with mock.patch.object(S.ai_files, "attachments_fit", lambda prov: 3), self.assertRaisesRegex(S.ia.AiError, "O arquivo convite.jpg tem 0 MB, e a IA lê até 0 MB de uma vez. Mande um menor ou divida o PDF."):
+            S.read_ai_file(photo, "x")
         S.save_config({"ia_fotos": "claude"})
         with mock.patch.object(S.provider_apis, "generate_claude", return_value=("Um PDF.", usage, "claude-opus-5-5")):
             self.assertEqual(S.read_ai_file(photo, ""), "Um PDF.")

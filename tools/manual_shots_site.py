@@ -101,7 +101,7 @@ def administration(ana, house):
     page.click("#lugares button:has-text('Procurar')")
     page.wait_for_selector("[data-findings] .choice")
     yield "site-lugar", ana.photo("#lugares")
-    page.click('[data-achados] .choice >> nth=0')
+    page.click('[data-findings] .choice >> nth=0')
     page.click('#lugares button[type="submit"]')
     page.wait_for_selector("#lugares li:has-text('°C agora')")
     yield "site-tempo", ana.photo("#lugares")

@@ -8,6 +8,7 @@ import path from "node:path";
 import { personOf } from "./household.js";
 import { write, read } from "./safe-write.js";
 import { Refusal } from "./people.js";
+import { countryCodes } from "./phone-codes.js";
 import { NAME, TEXT } from "./text-sizes.js";
 import { SOURCES, findCity, readWeather, readAddresses } from "./weather.js";
 
@@ -73,12 +74,12 @@ export class Place {
   }
 
   /** {id, nome, onde, lat, lon, raio}: sem id, um lugar novo; id «zone.home», a casa. */
-  salvar({ id, nome: name, onde: where, lat, lon, raio: radius }) {
+  salvar({ id, nome: name, onde: where, lat, lon, raio: radius, pais: country }) {
     const p = point(lat, lon), r = RADII.includes(Number(radius)) ? Number(radius) : RADII[0];
     if (!p) throw new Refusal("Escolha onde fica.");
     if (id === "zone.home") {
       const changed = !this.d.casa || metersOf(this.d.casa, p) > 1000;
-      this.d.casa = { onde: String(where || "").trim().slice(0, TEXT), ...p, raio: r };
+      this.d.casa = { onde: String(where || "").trim().slice(0, TEXT), ...p, raio: r, pais: countryCodes().includes(country) ? country : (this.d.casa || {}).pais || "BR" };
       this._persist();
       if (changed) this._otherTime();
       return "zone.home";
@@ -305,7 +306,7 @@ export class Place {
   publicItem() {
     const f = this.fonte();
     return {
-      celulares: Object.keys(this.onde).length > 0, lugares: this.lugares.map(({ id, nome: name, onde: where, lat, lon, raio: radius }) => ({ id, nome: name, onde: where || `${lat.toFixed(4)}, ${lon.toFixed(4)}`, lat, lon, raio: radius })), raios: RADII,
+      paises: countryCodes(), pais: (this.d.casa || {}).pais || "BR", celulares: Object.keys(this.onde).length > 0, lugares: this.lugares.map(({ id, nome: name, onde: where, lat, lon, raio: radius }) => ({ id, nome: name, onde: where || `${lat.toFixed(4)}, ${lon.toFixed(4)}`, lat, lon, raio: radius })), raios: RADII,
       tempo: {
         fonte: f, erro: this.erro, agora: this.recent ? { cond: this.tempo.agora.cond, temp: this.tempo.agora.temp } : null, dias: this.recent ? this.tempo.dias.length : 0,
         fontes: Object.entries(SOURCES).map(([id, x]) => ({ id, nome: x.nome, site: x.site, chaves: x.chaves || "", chave: this.d.chaves[id] ? `••••${this.d.chaves[id].slice(-4)}` : "" })),

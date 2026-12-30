@@ -10,7 +10,7 @@ from tests import test_direct as TD
 from tests.test_central import CLAUDE, GEMINI, Base
 
 S = import_server()
-from ai import direct as D  # noqa: E402
+from ai import ai_files, direct as D  # noqa: E402
 from ai import model_list as MD  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
 
@@ -130,7 +130,7 @@ class TestProvider(WithOpenAI, unittest.TestCase):
 
     def test_a_foto_e_o_pdf(self):
         srv = self.openai(response(message("Uma nota.")))
-        attachments = P.check_attachments([{"nome": "nota.jpg", "tipo": "image/jpeg", "base64": "/9j/4AAQ"}, {"nome": "conta", "tipo": "application/pdf", "base64": "JVBERi0x"}])
+        attachments = ai_files.check_attachments([{"nome": "nota.jpg", "tipo": "image/jpeg", "base64": "/9j/4AAQ"}, {"nome": "conta", "tipo": "application/pdf", "base64": "JVBERi0x"}])
         P.generate_chatgpt(CHATGPT, "gpt-6.2-sol", "O que é?", attachments=attachments)
         self.assertEqual(srv.bodies()[0]["input"][0]["content"], [
             {"type": "input_image", "image_url": "data:image/jpeg;base64,/9j/4AAQ"},

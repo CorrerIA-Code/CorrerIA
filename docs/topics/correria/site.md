@@ -75,7 +75,8 @@ Em **Administrar o site**, com tudo no site. Com o Home Assistant, o lugar da ca
 
 1. Em **Casa**, toque em **Escolher**.
 2. Escreva a cidade e toque em **Procurar**, ou toque em **Onde estou**. Também servem os números do mapa: no Google Maps, segure o dedo no lugar e copie os dois.
-3. Toque em **Salvar**. A previsão se atualiza a cada meia hora.
+3. Confira o **País**, que vem da cidade escolhida. O botão **WhatsApp** dos módulos usa o código de telefone dele.
+4. Toque em **Salvar**. A previsão se atualiza a cada meia hora.
 
 Em **Previsão do tempo**, **Mudar** escolhe de onde ela vem:
 

@@ -20,11 +20,16 @@ GRAPH = "https://graph.facebook.com/{v}"  # a versão vem da tabela (shared/api_
 SPARE, SHORTEST = 96, 200  # letras: a folga de cada mensagem (um emoji conta como mais de uma) e o menor pedaço
 # Como a Meta diz que o texto passou do tamanho; o número, quando ela o escreve, é o que vale
 TOO_LONG = re.compile(r"at most (?P<n>\d{2,6}) char|too long|longer than|exceed\w*.{0,60}\b(?:length|characters)|\bmax(?:imum)?\b.{0,60}\b(?:length|characters)", re.I)
-MAX_MEDIA = 20 * 1024 * 1024  # foto, PDF ou áudio que a pessoa manda (o WhatsApp deixa documento até 100 MB)
 
 
 DIMENSION = "O WhatsApp não aceitou o tamanho da mensagem."
 NO_ANSWER = "A Meta não respondeu. Espere um pouco e tente de novo."
+
+
+def accepted(field):
+    """O tamanho que o WhatsApp aceita (tabela service-limits)."""
+    from data import tables  # aqui dentro: o settings lê o endereço da Meta deste arquivo
+    return tables.service_limit("whatsapp", field)
 
 
 class WhatsAppError(messengers.MessengerError):
@@ -157,8 +162,7 @@ class WhatsApp:
         self.smaller = {}  # {o tipo da mensagem: o tamanho que a Meta aceitou, menor que o da tabela}
 
     def _size(self, kind):
-        from data import tables  # aqui dentro: o settings lê o endereço da Meta deste arquivo
-        return min(tables.service_limit("whatsapp", kind) - (SPARE if kind == "letras" else 0), self.smaller.get(kind, 10**6))
+        return min(accepted(kind) - (SPARE if kind == "letras" else 0), self.smaller.get(kind, 10**6))
 
     def _shrink(self, kind, error, length):
         """A Meta recusou pelo tamanho? Guarda um menor e devolve se dá para mandar de novo."""
@@ -209,7 +213,7 @@ class WhatsApp:
         return ids
 
     def buttons(self, to, text, buttons):
-        """O texto com botões de resposta embaixo (até 3, como Sim e Não: [(id, título)]). O corpo de uma mensagem com botões é
+        """O texto com botões de resposta embaixo (como Sim e Não: [(id, título)]; quantos e de que tamanho, a tabela service-limits diz). O corpo de uma mensagem com botões é
         curto: o que passar vai antes, em texto. Devolve os ids das mensagens."""
         chunks = parts(to_whatsapp(text), self._size("letras_com_botoes")) or ["?"]
         ids = self.text(to, "\n\n".join(chunks[:-1])) if len(chunks) > 1 else []
@@ -217,7 +221,7 @@ class WhatsApp:
             r = self._ask_for("POST", f"{self.number_id}/messages", {
                 "messaging_product": "whatsapp", "recipient_type": "individual", "to": only_digits(to), "type": "interactive",
                 "interactive": {"type": "button", "body": {"text": chunks[-1]},
-                                "action": {"buttons": [{"type": "reply", "reply": {"id": i, "title": t[:20]}} for i, t in buttons[:3]]}}})
+                                "action": {"buttons": [{"type": "reply", "reply": {"id": i, "title": t[:accepted("letras_do_botao")]}} for i, t in buttons[:accepted("botoes")]]}}})
         except WhatsAppError as e:
             if not self._shrink("letras_com_botoes", e, len(chunks[-1])):
                 raise
@@ -238,18 +242,20 @@ class WhatsApp:
         url, kind = info.get("url"), str(info.get("mime_type") or "").split(";")[0].strip().lower()
         if not url:
             raise WhatsAppError("A Meta não deu o arquivo. Mande de novo, por favor.")
-        if int(info.get("file_size") or 0) > MAX_MEDIA:
-            raise WhatsAppError("O arquivo passa de 20 MB: mande um menor.")
+        mb = accepted("arquivo_mb")
+        most, too_big = mb * 1024 * 1024, f"O arquivo passa de {mb} MB: mande um menor."
+        if int(info.get("file_size") or 0) > most:
+            raise WhatsAppError(too_big)
         req = urllib.request.Request(url, headers={"Authorization": f"Bearer {self.token}"})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
-                data = r.read(MAX_MEDIA + 1)
-                if r.length and len(data) <= MAX_MEDIA:  # Com um limite, o read não reclama do arquivo que chegou pela metade
+                data = r.read(most + 1)
+                if r.length and len(data) <= most:  # Com um limite, o read não reclama do arquivo que chegou pela metade
                     raise http.client.IncompleteRead(data, r.length)
         except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
             raise WhatsAppError("A Meta não deu o arquivo. Mande de novo, por favor.", technical=f"Não consegui baixar o arquivo da Meta ({getattr(e, 'reason', e)}).") from None
-        if len(data) > MAX_MEDIA:
-            raise WhatsAppError("O arquivo passa de 20 MB: mande um menor.")
+        if len(data) > most:
+            raise WhatsAppError(too_big)
         return data, kind
 
     # os nomes que o incoming.py usa, os mesmos do telegram.py

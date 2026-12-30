@@ -165,5 +165,5 @@ export async function findCity(text, { base = "https://geocoding-api.open-meteo.
   } catch {
     throw refusal("tempo_mudo", "A busca de cidades não respondeu. Tente de novo daqui a pouco.");
   }
-  return (Array.isArray(d.results) ? d.results : []).map((x) => ({ nome: [...new Set([x.name, x.admin1, x.country_code === "BR" ? "" : x.country].filter(Boolean))].join(", "), lat: x.latitude, lon: x.longitude }));
+  return (Array.isArray(d.results) ? d.results : []).map((x) => ({ nome: [...new Set([x.name, x.admin1, x.country_code === "BR" ? "" : x.country].filter(Boolean))].join(", "), pais: x.country_code || "", lat: x.latitude, lon: x.longitude }));
 }

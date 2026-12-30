@@ -9,12 +9,18 @@ import re
 from shared.text import fold
 
 BY_ITEM = 8  # quantos aparelhos do Home Assistant cabem num item (a mesma TV aparece uma vez por integração)
-WEAK_ONE = 20  # a bateria fraca, em %: a mesma conta do quadro Baterias fracas do CorrerIA
+WEAK_ONE = 20  # a bateria fraca, em %, de início. O número da casa é o do CorrerIA (Avisar a bateria com), no share/correria/casa.json
 KIND_MAX, N_MAX = 20, 20
 RECHARGEABLE = "Recarregável"
 ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 NO_STATE = ("", "unknown", "unavailable", "none")
 _TIMES = re.compile(r"^\s*(\d{1,2})\s*[x×]\s*(.+)$", re.I)
+
+
+def weak_one(house) -> int:
+    """A partir de quantos % a bateria é fraca nesta casa. house: o casa.json do CorrerIA."""
+    n = house.get("bateria_fraca")
+    return n if type(n) is int and 5 <= n <= 50 else WEAK_ONE
 
 
 def clean_ha(v) -> list[str]:

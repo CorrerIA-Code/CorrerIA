@@ -18,7 +18,7 @@ from tests.base import import_server, FakeServer, delete_folder, remove
 from tests.test_server import request_url
 
 S = import_server()
-from ai import central as C  # noqa: E402
+from ai import ai_files, central as C  # noqa: E402
 from ai import model_list as MD  # noqa: E402
 from ai import private_numbers  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
@@ -799,12 +799,15 @@ class TestParts(unittest.TestCase):
                 P.schema(bad)
 
     def test_anexos(self):
-        self.assertEqual(P.check_attachments(None), [])
-        for bad in ("x", [{"tipo": "image/png", "base64": "YQ=="}] * 6, [{"tipo": "image/png", "base64": "@@"}], [{"tipo": "image/png", "base64": ""}]):
+        self.assertEqual(ai_files.check_attachments(None), [])
+        for bad in ("x", [{"tipo": "image/png", "base64": "@@"}], [{"tipo": "image/png", "base64": ""}]):
             with self.assertRaises(ValueError):
-                P.check_attachments(bad)
-        with mock.patch.object(P, "MAX_ATTACHMENTS_BYTES", 3), self.assertRaises(ValueError):
-            P.check_attachments([{"tipo": "image/gif", "base64": "YWJj"}, {"tipo": "image/gif", "base64": "YQ=="}])
+                ai_files.check_attachments(bad)
+        two = [{"tipo": "image/gif", "base64": "YWJj"}, {"tipo": "image/gif", "base64": "YQ=="}]
+        with self.assertRaisesRegex(ValueError, "ao todo"):
+            ai_files.check_attachments(two, 3)
+        self.assertEqual(len(ai_files.check_attachments(two * 20)), 40, "quantos couberem no tamanho")
+        self.assertEqual([ai_files.attachments_fit(p) // 1024 // 1024 for p in ("claude", "chatgpt", "gemini", "openrouter", "ha")], [96, 37, 37, 15, 15])
 
     def test_precos_e_json(self):
         from datetime import date

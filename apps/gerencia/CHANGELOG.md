@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.252.4
+
+- **Reembolsos** e **Financiamentos** com o ícone no título, como as outras telas.
+
 ## 1.252.3
 
 - **Medidas acertadas**: o **Resolver várias atrasadas** não encosta mais na contagem, e os três botões do reembolso ficaram iguais.

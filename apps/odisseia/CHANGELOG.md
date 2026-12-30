@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.121.2
+
+- **Por dentro**: o idioma com que o Kindle entra na Amazon vem de uma tabela, que muda sem atualizar o módulo. Nada muda na tela.
+
 ## 0.121.1
 
 - **Medidas acertadas**, e o **Outro** com o lápis, como nos outros módulos.

@@ -268,7 +268,7 @@
     /** Uma folha a mais no bloco Ideias do MemorIA, com o texto dado. */
     page: (text) => lit("memoria-app", (el) => {
       const block = el.api.data.blocks.find((b) => b.name === "Ideias"), when = Date.now();
-      el.api.photoUrl = () => cover("#cfe8f3", "#4b7a4a", '<rect y="118" width="320" height="62" fill="#b98a5a"/><rect x="118" y="96" width="84" height="54" rx="6" fill="#c8641b"/><path d="M160 96C104 88 92 44 122 28c18 14 34 36 38 68 4-32 20-54 38-68 30 16 18 60-38 68z"/>');
+      el.api.fotoUrl = () => cover("#cfe8f3", "#4b7a4a", '<rect y="118" width="320" height="62" fill="#b98a5a"/><rect x="118" y="96" width="84" height="54" rx="6" fill="#c8641b"/><path d="M160 96C104 88 92 44 122 28c18 14 34 36 38 68 4-32 20-54 38-68 30 16 18 60-38 68z"/>');
       el._putPage({ id: "p-cena", block: block.id, text, times: [], created: when, updated: when });
     }),
     /** O MemorIA com a lista de compras do EconomIA aceitando os itens. */
@@ -280,7 +280,7 @@
     }),
     shopping: () => lit("memoria-app", (el) => {
       el._compras = true;
-      el.api.purchasesKnow = async (names) => ({ itens: names.map((name) => ({ nome: name, na_lista: name === "Ovos", comprado: "" })) });
+      el.api.comprasSaber = async (names) => ({ itens: names.map((name) => ({ nome: name, na_lista: name === "Ovos", comprado: "" })) });
     }),
     /** O CorrerIA conectado ao Gemini Notebook, com o bloco já mandado uma vez. */
     sentBlock: () => lit("memoria-app", (el) => {

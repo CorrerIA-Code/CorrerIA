@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.264.16
+
+- **Pilhas fracas**: seguem o número escolhido no CorrerIA, em **Configurações › Opções › Avisos › Avisar a bateria com**. Sem o CorrerIA, continua em 20%. Precisa do CorrerIA 1.241.0.
+- **Por dentro**: o endereço por onde o Google manda as páginas da pesquisa vem de uma tabela, que muda sem atualizar o módulo.
+
 ## 1.264.15
 
 - **Medidas acertadas** no Sobre, nas opções e no **Fechar tudo** da busca.

@@ -146,7 +146,8 @@ class TestApi(unittest.TestCase):
         self.assertEqual(len(yt.forget(V2)), 3)
         for i in range(25):
             yt.remember({"id": f"Q{i:010d}", "lista": ""}, "2026-12-02T10:00:00")
-        self.assertEqual(len(yt.recents()), Y.MAX_RECENT)
+        self.assertEqual(len(yt.recents()), 28, "nada some")
+        self.assertEqual([(len(s["recentes"]), s["mais"]) for s in (yt.shown(), yt.shown(20), yt.shown(40))], [(20, True), (20, True), (28, False)])
         with open(yt.file, "w") as f:
             f.write("[1, 2]")
         self.assertEqual(yt.recents(), [], "o arquivo estragado não derruba")

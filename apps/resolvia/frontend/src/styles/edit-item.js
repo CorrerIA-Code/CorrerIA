@@ -38,6 +38,9 @@ export const editItemStyles = css`
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+  .due-who .pick {
+    justify-content: center;
+  }
   .due-who .dw {
     display: flex;
     align-items: center;

@@ -24,12 +24,17 @@ def youtube_enabled(c=None):
     return bool(pn and pn.endswith("&conversa=1"))
 
 
+def _how_many(qs):
+    asked = (qs.get("quantos") or [""])[0]
+    return int(asked) if asked.isdecimal() else None
+
+
 def youtube_get(p, qs):
     c = config.load_config()
     if not youtube_enabled(c):
         raise ValueError("O YouTube da Tela cheia está desligado.")
     if p == "/api/youtube":  # os Recentes, se há a chave da busca e o Chrome virtual (dentro do CorrerIA)
-        return {"recentes": context.YT.recents(), "chave": bool(c["youtube_chave"]), "chrome": context.CHROME.state()}
+        return {**context.YT.shown(_how_many(qs)), "chave": bool(c["youtube_chave"]), "chrome": context.CHROME.state()}
     if p == "/api/youtube/buscar":
         return {"resultados": context.YT.search(c["youtube_chave"], (qs.get("q") or [""])[0], settings.now_iso()[:10])}
     if p == "/api/youtube/titulo":  # o vídeo da vez, na fila ou na lista: o script do YouTube só diz o id
@@ -48,7 +53,8 @@ def youtube_post(p, c):
     if not youtube_enabled():
         raise ValueError("O YouTube da Tela cheia está desligado.")
     if p == "/api/youtube/abrir":  # o link colado, um da busca ou dos Recentes: entra nos Recentes, com o título
-        return {"video": context.YT.open_(c, settings.now_iso()), "recentes": context.YT.recents()}
+        return {"video": context.YT.open_(c, settings.now_iso()), **context.YT.shown()}
     if p == "/api/youtube/esquecer":  # tira dos Recentes
-        return {"recentes": context.YT.forget(c.get("id"), c.get("lista"))}
+        context.YT.forget(c.get("id"), c.get("lista"))
+        return context.YT.shown(c.get("quantos") if isinstance(c.get("quantos"), int) else None)
     raise LookupError("Não achei.")

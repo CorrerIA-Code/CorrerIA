@@ -37,7 +37,7 @@ def album_waits():
     return is_from_folder() or not is_on()
 
 
-PHOTO_ALBUM = photo_album.Photos(os.path.join(settings.DATA_DIR, "fotos"), board_album, settings.log, paused=album_waits)
+PHOTO_ALBUM = photo_album.Photos(os.path.join(settings.DATA_DIR, "fotos"), board_album, settings.log, paused=album_waits, most=lambda: photo_album.how_many(_board().get("quantas")))
 HOUSE_PHOTOS = photo_folder.PhotoFolder(settings.MEDIA_DIR, settings.log)
 
 

@@ -6,7 +6,7 @@ import re
 import urllib.request
 
 from integrations import echo_devices
-from integrations import apps
+from integrations import apps, photo_album
 from integrations import house_speakers
 from integrations import house_assist
 from ai import central
@@ -19,6 +19,7 @@ from ai import round_tools
 import context
 from integrations import alexa_devices, home_assistant
 from services import config, home_alerts, notices
+from services.number_options import NUMBERS
 import settings
 from board import catalog
 from board import states
@@ -69,6 +70,7 @@ CHANGE_BOARD_F = {"nome": "mudar_quadro", "titulo": "Mudar o Quadro", "grava": T
                       "some_com_visita": {"type": "boolean"},
                       "album": {"type": "string", "description": "Só no quadro Fotos: o link compartilhado do álbum do Google Fotos."},
                       "fotos_de": {"type": "string", "enum": ["google", "pasta"], "description": "Só no quadro Fotos: de onde vêm as fotos, o álbum do Google Fotos ou a pasta da casa."},
+                      "fotos_quantas": {"type": "integer", "minimum": 0, "maximum": photo_album.HOW_MANY.high, "description": "Só no quadro Fotos: quantas fotos do álbum do Google Fotos copiar para a casa; 0 são todas."},
                       "limites": {"type": "object", "description": "No Ar da casa (co2_bom e co2_medio em ppm, pm25_bom e pm25_medio em µg/m³) e no Plantas (terra_seca, em %): a partir de quanto avisa. null volta ao número de início.",
                                   "properties": {k: {"type": ["integer", "null"]} for fields in catalog.LIMITS.values() for k in fields}, "additionalProperties": False},
                       "novo_nome": {"type": "string"}, "ligada": {"type": "boolean"}, "apagar": {"type": "boolean"}}, "additionalProperties": False}}
@@ -122,6 +124,8 @@ CHANGE_OPTIONS_F = {"nome": "mudar_opcoes", "titulo": "Mudar opções do CorrerI
                       "casa": {"type": "boolean"}, "sensores": {"type": "boolean"}, "tela_cheia": {"type": "boolean"}, "rondas": {"type": "boolean"},
                       "youtube": {"type": "boolean"}, "radio": {"type": "boolean"}, "visita_em_casa": {"type": "boolean"}, "com_visita": {"type": "boolean"},
                       "quadros": {"type": "boolean"}, "procurar_na_casa_toda": {"type": "boolean"}, "mandar_do_celular": {"type": "boolean"}, "apagar_conversas_dias": {"type": "integer", "minimum": 0, "maximum": settings.DELETE_MAX},
+                      "numeros": {"type": "object", "description": "Os números das Opções, só os que mudam: o que cada um é e a faixa estão em numeros, no correria_opcoes; 0 é o Sem limite dos que têm.",
+                                  "properties": {k: {"type": "integer", "minimum": 0} for k in NUMBERS}, "additionalProperties": False},
                       "recolher_minutos": {"type": "integer", "minimum": 1, "maximum": settings.COLLECT_MAX},
                       "resumo_do_dia": {"type": "boolean"}, "resumo_da_semana": {"type": "boolean"}, "aviso_das_rondas": {"type": "boolean"},
                       "horario_resumo": _HOUR, "resumo_para": _WHO, "horario_rondas": _HOUR, "rondas_para": _WHO,

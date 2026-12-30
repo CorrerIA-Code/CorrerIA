@@ -30,6 +30,8 @@ CRONOLOGIA_FILE = os.environ.get("INV_CRONOLOGIA") or os.path.join(os.path.dirna
 # o central.json do CorrerIA: a central da chave do Gemini, sem segredo; com o `buscar`, a busca com fonte vai por ele
 HUB_FILE = os.environ.get("INV_CENTRAL") or os.path.join(os.path.dirname(SHARE_DIR.rstrip("/")), "correria", "central.json")
 CORRERIA_CHROME_FILE = os.environ.get("INV_CHROME_CORRERIA") or os.path.join(os.path.dirname(SHARE_DIR.rstrip("/")), "correria", "chrome.json")
+# o que a casa escolheu no CorrerIA e vale aqui também: {bateria_fraca}
+CORRERIA_HOUSE_FILE = os.environ.get("INV_CASA_CORRERIA") or os.path.join(os.path.dirname(SHARE_DIR.rstrip("/")), "correria", "casa.json")
 EAN_CACHE_FILE = os.path.join(DATA_DIR, "ean_cache.json")
 NFCE_CACHE_FILE = os.path.join(DATA_DIR, "nfce_cache.json")
 NFCE_CACHE_LOCK = threading.Lock()

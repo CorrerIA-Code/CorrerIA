@@ -169,7 +169,7 @@ test("cada código do tempo vira a palavra certa", () => {
 
 test("achar o lugar: a cidade pelo nome ou os números do mapa", async (t) => {
   const c = await open(t);
-  assert.deepEqual(await c.lugar.procurar("Campinas"), [{ nome: "Campinas, São Paulo", ...CAMPINAS }, { nome: "Campinas, Espanha", lat: 40.1, lon: -3.2 }]);
+  assert.deepEqual(await c.lugar.procurar("Campinas"), [{ nome: "Campinas, São Paulo", pais: "BR", ...CAMPINAS }, { nome: "Campinas, Espanha", pais: "ES", lat: 40.1, lon: -3.2 }]);
   assert.deepEqual([c.tempo.pedidos[0].q.language, await c.lugar.procurar("Lugar nenhum")], ["pt", []]);
   assert.deepEqual(await c.lugar.procurar("-22,9056, -47,0608"), [{ nome: "-22.9056, -47.0608", lat: -22.9056, lon: -47.0608 }]);
   assert.deepEqual(ofText("https://www.google.com/maps/@-22.90556,-47.06083,17z"), CAMPINAS);
@@ -185,7 +185,7 @@ test("a cidade é procurada no endereço da tabela, também antes de a casa ter 
     asked.push(String(url));
     return new Response(JSON.stringify(String(url).endsWith(".json") ? { name: "service-addresses", data: { open_meteo_geocoding: "https://cidades.open-meteo.com" } } : { results: [{ name: "Campinas", ...{ latitude: CAMPINAS.lat, longitude: CAMPINAS.lon }, country_code: "BR" }] }));
   } });
-  assert.deepEqual(await l.procurar("Campinas"), [{ nome: "Campinas", ...CAMPINAS }]);
+  assert.deepEqual(await l.procurar("Campinas"), [{ nome: "Campinas", pais: "BR", ...CAMPINAS }]);
   assert.match(asked[1], /^https:\/\/cidades\.open-meteo\.com\/v1\/search\?/);
 });
 

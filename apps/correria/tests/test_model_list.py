@@ -18,7 +18,9 @@ S = import_server()
 from ai import central as C  # noqa: E402
 from ai import model_list as MD  # noqa: E402
 from ai import provider_apis as P  # noqa: E402
+from ai import starting_models as SM  # noqa: E402
 from shared import safe_files  # noqa: E402
+from shared.live_tables import bundled  # noqa: E402
 
 ids = lambda item_list: [x["id"] for x in item_list]  # noqa: E731
 compares = lambda item_list: {x["id"]: x["compara"] for x in item_list if x.get("compara")}  # noqa: E731
@@ -89,6 +91,19 @@ class TestChoice(unittest.TestCase):
         bad = [{}, {"name": 3}, {"name": "models/GEMINI-9"}, {"name": "models/gemini-9/../x"}, gemini_model("gemini-9-neon", thinking=False),
                  gemini_model("gemini-9-carbon", supportedGenerationMethods=None), gemini_model("gemini-9-" + "x" * 90)]
         self.assertEqual(MD.from_gemini(bad)[0], [])
+
+    def test_what_changes_in_the_gemini_list_comes_from_the_table(self):
+        """O modelo que o Google troca: a tabela esconde o velho, diz qual é o mais barato e junta o que vem sem número."""
+        data = bundled(SM.TABLE)
+        self.addCleanup(SM.use_table, data)
+        new = {**data, "gemini": {"escondidos": ["gemini-3*"], "etiquetas": {"gemini-4-carbon": "o mais barato"}, "sem_numero": {"gemini-xenon": "6.1"}}}
+        SM.check_table(new)
+        SM.use_table(new)
+        self.assertEqual(ids(MD.from_gemini([gemini_model(i) for i in ("gemini-3.8-flash", "gemini-2.5-flash", "gemini-xenon", "gemini-6-xenon")])[0]), ["gemini-xenon", "gemini-2.5-flash"])
+        self.assertEqual(compares(MD.compare("gemini", [{"id": i} for i, _ in P.GEMINI_MODELS])), {"gemini-4-carbon": "o mais barato"})
+        for bad in (None, [], {}, {**new["gemini"], "escondidos": ["claude-*"]}, {**new["gemini"], "etiquetas": {"gemini-9": "x" * 41}}, {**new["gemini"], "sem_numero": {"gemini-xenon": 4}}):
+            with self.subTest(gemini=bad), self.assertRaisesRegex(ValueError, "gemini"):
+                SM.check_table({**data, "gemini": bad})
 
     def test_a_comparacao(self):
         c = lambda *x: compares(MD.compare("claude", [{"id": i} for i in x]))  # noqa: E731

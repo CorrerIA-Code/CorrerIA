@@ -19,7 +19,7 @@ from shared import amazon_app, internet
 from shared.text import fold_symbols_words
 from shared.text_sizes import NAME
 
-COUNTRIES = {"br": ("amazon.com.br", "ler.amazon.com.br", "pt_BR"), "us": ("amazon.com", "read.amazon.com", "en_US")}
+COUNTRIES = {"br": ("amazon.com.br", "ler.amazon.com.br"), "us": ("amazon.com", "read.amazon.com")}  # o idioma vem da tabela amazon-app
 APP = "OdisseIA"  # o nome do aparelho na conta da Amazon
 ACCOUNT = "https://api.amazon.com"
 TIME, MAX = 20, 8 * 1024 * 1024
@@ -140,7 +140,7 @@ def enter(country="br", now=None):
         "openid.pape.max_auth_age": "0", "openid.oa2.client_id": "device:" + _client(p["serie"]), "openid.oa2.response_type": "code",
         "openid.oa2.scope": "device_auth_access offline_access", "openid.oa2.code_challenge_method": "S256",
         "openid.oa2.code_challenge": _b64(hashlib.sha256(p["verificador"].encode()).digest()), "pageId": "amzn_dp_project_dee_ios",
-        "accountStatusPolicy": "P1", "language": COUNTRIES[country][2]}), p
+        "accountStatusPolicy": "P1", "language": amazon_app.country(tables.amazon(), country)["idioma"].replace("-", "_")}), p
 
 
 def _pasted_code(pasted):

@@ -8,7 +8,7 @@ a bateria."""
 from datetime import datetime, time, timedelta
 
 from integrations import house_assist
-from board import catalog
+from services import number_options
 from board import settings
 from shared.text import fold_keep_spaces
 
@@ -43,7 +43,7 @@ def phones(states, now):
                     x["certo"] = x["certo"] and says == "unavailable"
             b = house_assist._num((by_id.get(f"sensor.{slug}_battery_level") or {}).get("state"))
             workload = str((by_id.get(f"sensor.{slug}_battery_state") or {}).get("state") or "").lower() in ("charging", "full")
-            if b is not None and b <= catalog.LOW_BATTERY and not workload:
+            if b is not None and b <= number_options.chosen("bateria_fraca") and not workload:
                 x["bateria"] = int(b)
         out[pid] = x
     return out

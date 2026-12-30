@@ -9,7 +9,8 @@ from shared.google_limits import OnlyTable
 from shared.live_tables import check_addresses
 
 LAW, ADDRESSES = "consumer-law", "service-addresses"
-DOMAINS = {"fipe": "brasilapi.com.br", "fipe_spare": "parallelum.com.br", open_facts.ADDRESS: open_facts.DOMAIN, open_facts.SI5: open_facts.SI5_DOMAIN}
+DOMAINS = {"fipe": "brasilapi.com.br", "fipe_spare": "parallelum.com.br", open_facts.ADDRESS: open_facts.DOMAIN, open_facts.SI5: open_facts.SI5_DOMAIN,
+           "gemini_redirect": "google.com"}  # por onde o Gemini manda cada página que achou
 MAX_DAYS = 3650
 
 

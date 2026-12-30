@@ -13,10 +13,10 @@ import { api, askFor } from "./server.js";
 // No app do Home Assistant no Android, o Escolher fotos é de uma em uma (escolhendo várias, ele não entrega nenhuma). O Escolher arquivo
 // também escolhe vários; no app do Android, os dois de um em um, com o Adicionar mais embaixo
 if (/Home Assistant\//.test(navigator.userAgent) && /Android/.test(navigator.userAgent)) ['ch-galeria', 'ch-arquivo'].forEach(id => { const g = document.getElementById(id); if (g) g.multiple = false; });
-// Até 6 fotos (ou arquivos) por mensagem
-export const MAX_ATTACHMENTS = 6;
+// Quantos arquivos a pessoa quiser, até o que cabe num pedido ao servidor (o MAX_MB do server.py, com folga para o texto)
+const MESSAGE_MB = 75;
 export function putAttachment(a) {
-  if (S.ch.anexos.length >= MAX_ATTACHMENTS) { toast(`Até ${MAX_ATTACHMENTS} arquivos por mensagem.`); return false; }
+  if ([...S.ch.anexos, a].reduce((n, x) => n + (x.b64 || '').length, 0) > MESSAGE_MB * 1024 * 1024) { toast('São arquivos demais para uma mensagem. Mande estes e depois os outros.'); return false; }
   S.ch.anexos.push(a);
   return true;
 }

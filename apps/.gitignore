@@ -14,6 +14,7 @@
 /correria/app/shared/database.py
 /correria/app/shared/dates.py
 /correria/app/shared/google_limits.py
+/correria/app/shared/house_numbers.py
 /correria/app/shared/http_app.py
 /correria/app/shared/internet.py
 /correria/app/shared/late_call.py
@@ -248,6 +249,7 @@
 /cronologia/rootfs/app/shared/speech-privacy.js
 /cronologia/rootfs/app/shared/store-base.js
 /cronologia/rootfs/app/shared/table-addresses.js
+/cronologia/rootfs/app/shared/text-sizes.js
 /cronologia/rootfs/app/shared/text.js
 /cronologia/rootfs/app/shared/usage.js
 /cronologia/rootfs/app/shared/voice.js
@@ -615,6 +617,7 @@
 /inventaria/app/shared/speech_privacy.py
 /inventaria/app/shared/strip_ids.py
 /inventaria/app/shared/text.py
+/inventaria/app/shared/text_sizes.py
 /inventaria/app/shared/usage_days.py
 /inventaria/app/shared/ws_ha.py
 /inventaria/app/tables/ai-errors.json
@@ -750,6 +753,7 @@
 /memoria/frontend/src/shared/styles/tones.js
 /memoria/frontend/src/shared/swipe.js
 /memoria/frontend/src/shared/text-areas.js
+/memoria/frontend/src/shared/unread.js
 /memoria/frontend/src/shared/unsaved-changes.js
 /memoria/frontend/src/shared/usage-panel.js
 /memoria/frontend/src/shared/voice-recorder.js
@@ -781,20 +785,25 @@
 /memoria/rootfs/app/shared/pdf-tags.js
 /memoria/rootfs/app/shared/pdf.js
 /memoria/rootfs/app/shared/people-colors.js
+/memoria/rootfs/app/shared/phone-codes.js
+/memoria/rootfs/app/shared/reading-parts.js
 /memoria/rootfs/app/shared/release-notes.js
 /memoria/rootfs/app/shared/retry.js
 /memoria/rootfs/app/shared/security.js
 /memoria/rootfs/app/shared/session.js
 /memoria/rootfs/app/shared/speech-privacy.js
 /memoria/rootfs/app/shared/store-base.js
+/memoria/rootfs/app/shared/text-sizes.js
 /memoria/rootfs/app/shared/text.js
 /memoria/rootfs/app/shared/usage.js
 /memoria/rootfs/app/shared/voice.js
 /memoria/rootfs/app/shared/ws.js
 /memoria/rootfs/app/shared/zip.js
 /memoria/rootfs/app/tables/ai-errors.json
+/memoria/rootfs/app/tables/phone-codes.json
 /memoria/rootfs/app/tables/service-limits.json
 /memoria/rootfs/app/tables/speech-privacy.json
+/memoria/rootfs/app/tables/video-sites.json
 /memoria/tests/_old-app.mjs
 /memoria/tests/_page.mjs
 /memoria/tests/_pdf.mjs
@@ -1035,6 +1044,7 @@
 /resolvia/frontend/src/shared/styles/tones.js
 /resolvia/frontend/src/shared/swipe.js
 /resolvia/frontend/src/shared/text-areas.js
+/resolvia/frontend/src/shared/unread.js
 /resolvia/frontend/src/shared/unsaved-changes.js
 /resolvia/frontend/src/shared/usage-panel.js
 /resolvia/frontend/src/shared/voice-recorder.js
@@ -1070,7 +1080,9 @@
 /resolvia/rootfs/app/shared/pdf-tags.js
 /resolvia/rootfs/app/shared/pdf.js
 /resolvia/rootfs/app/shared/people-colors.js
+/resolvia/rootfs/app/shared/phone-codes.js
 /resolvia/rootfs/app/shared/phones.js
+/resolvia/rootfs/app/shared/reading-parts.js
 /resolvia/rootfs/app/shared/release-notes.js
 /resolvia/rootfs/app/shared/remind.js
 /resolvia/rootfs/app/shared/retry.js
@@ -1079,6 +1091,7 @@
 /resolvia/rootfs/app/shared/speech-privacy.js
 /resolvia/rootfs/app/shared/store-base.js
 /resolvia/rootfs/app/shared/table-addresses.js
+/resolvia/rootfs/app/shared/text-sizes.js
 /resolvia/rootfs/app/shared/text.js
 /resolvia/rootfs/app/shared/usage.js
 /resolvia/rootfs/app/shared/voice.js
@@ -1088,6 +1101,7 @@
 /resolvia/rootfs/app/tables/api-versions.json
 /resolvia/rootfs/app/tables/consumer-law.json
 /resolvia/rootfs/app/tables/holidays.json
+/resolvia/rootfs/app/tables/phone-codes.json
 /resolvia/rootfs/app/tables/service-addresses.json
 /resolvia/rootfs/app/tables/speech-privacy.json
 /resolvia/tests/_old-app.mjs
