@@ -5,6 +5,7 @@ import { assign as setHolidays, useHolidays } from "../../../rootfs/app/shared/h
 import { requestAccess } from "../shared/access.js";
 import { AppConnection, appEnv, fileBody, jsonBody, voiceBody, detectDark, wsAddress, mql, parentHass, askFor } from "../shared/connection.js";
 import { noConnection } from "../helpers/util.js";
+import { useHouseDial } from "../../../rootfs/app/shared/phone-codes.js";
 
 export { appEnv };
 
@@ -48,6 +49,7 @@ export async function createAppHass(onChange, onWait) {
   }
   useHolidays(boot.holidayRules);
   useConsumerLaw(boot.consumerLaw);
+  useHouseDial(boot.dial);
   setHolidays(boot.feriados); // Os da BrasilAPI (o ano que falta, a conta)
   const p = parentHass();
   hass = {
@@ -104,6 +106,7 @@ export async function createAppHass(onChange, onWait) {
           const r = await conn.sendMessagePromise({ type: "resolvia/tables/refresh" });
           useHolidays(r.holidayRules);
           useConsumerLaw(r.consumerLaw);
+          useHouseDial(r.dial);
           hass.resolvia.data.tables = r.tables;
           return r;
         },
@@ -130,6 +133,7 @@ export async function createAppHass(onChange, onWait) {
       const b = await conn.sendMessagePromise({ type: "resolvia/bootstrap" });
       useHolidays(b.holidayRules);
       useConsumerLaw(b.consumerLaw);
+      useHouseDial(b.dial);
       setHolidays(b.feriados);
       update({ states: b.states || {}, entities: b.entities || {}, devices: b.devices || {} });
     } catch {

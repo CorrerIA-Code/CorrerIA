@@ -3,7 +3,7 @@ import "./_lit.mjs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { text, click, labels, fakeHass, hostOf, controls } from "./_lit.mjs";
-import { PhotosMixin, MAX_PHOTOS } from "../frontend/src/components/photos.js";
+import { PhotosMixin } from "../frontend/src/components/photos.js";
 
 const A = "0123456789abcdef.jpg";
 const B = "fedcba9876543210.jpg";
@@ -65,8 +65,11 @@ describe("photos: the field of the item sheet", () => {
     assert.equal(text(p._renderPhotoView()), "");
     assert.equal(text(p._renderPhotosField({ mirrored: true })), "", "not on a task of the CronologIA");
     assert.match(text(p._renderPhotosField({})), /^Anexos Tirar foto Escolher arquivo$/);
-    const full = controls(p._renderPhotosField({ photos: Array.from({ length: MAX_PHOTOS }, (_, i) => `${String(i).repeat(16)}.jpg`) })).filter((c) => /disabled/.test(c.attrs));
-    assert.equal(full.length, 2, "with six, no more");
+    const many = Array.from({ length: 12 }, (_, i) => `${i.toString(16).repeat(16)}.jpg`);
+    assert.equal(controls(p._renderPhotosField({ photos: many })).filter((c) => /disabled/.test(c.attrs)).length, 0, "sem máximo");
+    p._anexoInfo = Object.fromEntries(many.map((f) => [f, { tam: 2 * 1024 * 1024 }]));
+    assert.match(text(p._renderPhotosField({ photos: many })), /Anexos \(12, 24 MB\)/, "quando ocupam muito, a tela diz quanto");
+    p._anexoInfo = {};
     // Um campo só, o mesmo na Nova tarefa e no Editar tarefa, com os botões de sempre (da 2.83.0 até aqui, a Nova tarefa com a IA punha os dois botões
     // como quadros tracejados, com outro nome, dentro do Fotos e mensagens)
     const add = p._renderPhotosField({ mode: "add", photos: [A] });
@@ -93,14 +96,11 @@ describe("photos: the field of the item sheet", () => {
     await q._setTaskPhotos("todo.casa", "x", [A]);
     assert.deepEqual(q.toasts, ["Não consegui guardar os anexos. O disco está cheio."]);
   });
-  it("adding: no file, the limit, and a photo that doesn't open", async () => {
+  it("adding: no file, a seventh one, and a photo that doesn't open", async () => {
     const p = panel();
     p._form = { photos: [] };
     await p._addPhotos({ target: { files: [], value: "x" } });
     assert.deepEqual(p._form.photos, []);
-    p._form = { photos: Array.from({ length: MAX_PHOTOS }, (_, i) => `${String(i).repeat(16)}.jpg`) };
-    await p._addPhotos({ target: { files: [{ type: "image/jpeg" }], value: "" } });
-    assert.deepEqual(p.toasts, [`No máximo ${MAX_PHOTOS} anexos por tarefa`]);
     // outside a browser there is no URL.createObjectURL of a file: the error is said, and the form is left as it was
     p._form = { photos: [] };
     p.toasts.length = 0;
@@ -148,12 +148,11 @@ describe("photos: sending (the browser parts imitated)", () => {
       assert.equal(sent[1], pdf);
       assert.deepEqual([p._form.photos, p._form.photosBusy], [[A, A], 0]);
       assert.deepEqual([p._attachment(A).nome, p._attachment(A).tipo, p._attachment(A).tam], ["conta-de-luz.pdf", "PDF", 2048]);
-      // more than fit: the first ones, and it says so
-      p._form = { photos: Array.from({ length: MAX_PHOTOS - 1 }, (_, i) => `${String(i).repeat(16)}.jpg`) };
+      // depois do sexto também cabe
+      p._form = { photos: Array.from({ length: 6 }, (_, i) => `${String(i).repeat(16)}.jpg`) };
       p.hass.resolvia.uploadPhoto = async () => B;
       await p._addPhotos({ target: { files: [{ type: "image/jpeg" }, { type: "image/jpeg" }], value: "" } });
-      assert.equal(p._form.photos.length, MAX_PHOTOS);
-      assert.deepEqual(p.toasts, [`No máximo ${MAX_PHOTOS} anexos por tarefa`]);
+      assert.deepEqual([p._form.photos.length, p.toasts], [8, []]);
       // the preview (no server): the photo stays on the screen
       const q = panel();
       q.hass.resolvia = {};

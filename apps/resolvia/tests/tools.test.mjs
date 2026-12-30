@@ -763,7 +763,7 @@ describe("ferramentas: ler_arquivo (2.87.0): the AI of the app reads the photo o
 describe("ferramentas: anexar_foto (2.82.0)", () => {
   const JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 5)]);
   const photo = (buf = JPG, url = true) => ({ tipo: "image/jpeg", nome: "foto.jpg", b64: (url ? "data:image/jpeg;base64," : "") + buf.toString("base64") });
-  it("the photo of the conversation goes to the task, up to six; the tool says it receives the file", async () => {
+  it("the photo of the conversation goes to the task, as many as they send; the tool says it receives the file", async () => {
     const s = setup();
     const def = s.tools.lista().find((t) => t.nome === "anexar_foto");
     assert.deepEqual([def.grava, def.apaga, def.anexo], [true, false, ["image/jpeg"]]);
@@ -780,21 +780,33 @@ describe("ferramentas: anexar_foto (2.82.0)", () => {
     await s.fails("anexar_foto", { id: "todo.casa:u6" }, /A foto precisa ser JPEG/, { anexo: photo(Buffer.alloc(300, 1)) });
     await s.fails("anexar_foto", { id: "todo.casa:u6" }, /grande demais \(até 4 MB\)/, { anexo: photo(Buffer.concat([JPG, Buffer.alloc(4 * 1024 * 1024)])) });
     await s.fails("anexar_foto", { id: "Não existe" }, /./, { anexo: photo() });
-    for (let i = 0; i < 4; i++) await s.run("anexar_foto", { id: "todo.casa:u6" }, { anexo: photo() });
-    await s.fails("anexar_foto", { id: "todo.casa:u6" }, /já tem 6 fotos, o máximo/, { anexo: photo() });
-    assert.equal(s.fotos.length, 6, "nothing kept when it is refused");
+    for (let i = 0; i < 6; i++) await s.run("anexar_foto", { id: "todo.casa:u6" }, { anexo: photo() });
+    assert.equal(s.fotos.length, 8, "sem máximo");
+  });
+});
+
+describe("ferramentas: muitas de uma vez", () => {
+  it("cento e vinte tarefas numa mensagem só, mudadas e apagadas juntas; e as notas compridas são recusadas com a frase", async () => {
+    const s = setup();
+    const names = Array.from({ length: 120 }, (_, i) => `Tarefa inventada ${i}`);
+    assert.match(await s.run("criar_tarefa", { lista: "Casa", texto: names.join("\n") }), /^Criadas 120 tarefas em Casa/);
+    const ids = (await s.read("tarefas", { lista: "Casa", limite: 200 })).tarefas.filter((t) => /inventada/.test(JSON.stringify(t))).map((t) => t.id);
+    assert.equal(ids.length, 120);
+    assert.match(await s.run("alterar_tarefas", { ids, prazo: "2026-12-31" }), /120/);
+    assert.match(await s.run("apagar_tarefas", { ids }), /120/);
+    await s.fails("editar_tarefa", { id: "todo.casa:u6", notas: "a".repeat(4001) }, /até 4000 letras \(o texto tem 4001\)/);
   });
 });
 
 describe("ferramentas: as fotos ao criar e ao mudar (2.141.0)", () => {
   const JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7)]);
   const photo = (buf = JPG) => ({ tipo: "image/jpeg", nome: "f.jpg", b64: "data:image/jpeg;base64," + buf.toString("base64") });
-  it("fotosDe: the list (or the one), up to six; nothing that is not a photo; the bad ones say why", () => {
+  it("fotosDe: the list (or the one), all of them; nothing that is not a photo; the bad ones say why", () => {
     assert.deepEqual(photosOf(null, null), []);
     assert.deepEqual(photosOf({ b64: 5 }, []), []);
     assert.deepEqual(photosOf(null, ["x", null, { b64: "" }]), []);
     assert.equal(photosOf(photo(), null).length, 1);
-    assert.equal(photosOf(photo(), Array(9).fill(photo())).length, 6, "the list wins over the one, up to six");
+    assert.equal(photosOf(photo(), Array(9).fill(photo())).length, 9, "the list wins over the one");
     const [bad] = photosOf(photo(Buffer.alloc(300, 1)));
     assert.match(bad.erro, /precisa ser JPEG/);
     assert.ok(photosOf(photo())[0].jpg.equals(JPG));
@@ -815,8 +827,8 @@ describe("ferramentas: as fotos ao criar e ao mudar (2.141.0)", () => {
     // a change and the photos
     const mud = await s.run("editar_tarefa", { id: "Trocar a lâmpada", texto: "Trocar a lâmpada da sala" }, { anexos: [photo(), photo(), photo(), photo()] });
     assert.match(mud, /^Alterada em Casa: Trocar a lâmpada da sala/);
-    assert.match(mud, /3 fotos guardadas em Trocar a lâmpada da sala \(Casa\): agora tem 6 fotos\. 1 não coube \(até 6 por tarefa\)\./);
-    assert.match(await s.run("editar_tarefa", { id: "Trocar a lâmpada da sala" }, { anexo: photo() }), /Nenhuma foto coube em Trocar a lâmpada da sala: a tarefa já tem 6, o máximo\./);
+    assert.match(mud, /4 fotos guardadas em Trocar a lâmpada da sala \(Casa\): agora tem 7 fotos\./);
+    assert.match(await s.run("editar_tarefa", { id: "Trocar a lâmpada da sala" }, { anexo: photo() }), /Foto guardada em Trocar a lâmpada da sala \(Casa\): agora tem 8 fotos\./);
     await s.fails("editar_tarefa", { id: "Trocar a lâmpada da sala" }, /Diga o que muda/);
   });
   it("anexar_foto with several: the good ones go, the bad ones are told", async () => {

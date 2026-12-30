@@ -8,6 +8,8 @@ import { text, click, fire, labels, controls, hostOf, render } from "./_lit.mjs"
 import { repairOk, repairsOk, cleanPhone, toApps } from "../rootfs/app/services/repairs.js";
 import { Gerencia } from "../rootfs/app/integrations/gerencia.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
+import { readFileSync } from "node:fs";
+import { checkPhoneCodes, houseDial, setCountry, useHouseDial, usePhoneCodes } from "../rootfs/app/shared/phone-codes.js";
 import { RepairsMixin, brlOf, brlBR, brPhone, zapOf, brDay, whichWarranty, guarantees } from "../frontend/src/screens/who-repaired.js";
 import { checkConsumerLaw, useConsumerLaw, warrantyDays } from "../rootfs/app/services/consumer-law.js";
 import { ExternalMixin } from "../frontend/src/components/external.js";
@@ -49,6 +51,23 @@ describe("o que o servidor guarda", () => {
     assert.equal(cleanPhone("+351 912 345 678"), "351912345678");
     assert.equal(cleanPhone(null), "");
   });
+  it("o código do telefone é o do país da casa", () => {
+    usePhoneCodes(JSON.parse(readFileSync(new URL("../../../shared/tables/phone-codes.json", import.meta.url), "utf8")).data);
+    assert.deepEqual([houseDial(), cleanPhone("+1 202 555 0123"), zapOf("+12025550123")], ["55", "+12025550123", "https://wa.me/12025550123"], "o de outro país com onze números não ganha o 55");
+    setCountry("PT");
+    assert.deepEqual([houseDial(), cleanPhone("912 345 678"), cleanPhone("+351 912 345 678"), zapOf("912345678")], ["351", "912345678", "912345678", "https://wa.me/351912345678"]);
+    setCountry("XX");
+    assert.equal(houseDial(), "55", "sem país conhecido, o Brasil");
+    useHouseDial("351");
+    assert.equal(zapOf("912345678"), "https://wa.me/351912345678", "na tela, o que o servidor disse");
+    useHouseDial("");
+  });
+  it("a tabela dos códigos é conferida inteira", () => {
+    const { data } = JSON.parse(readFileSync(new URL("../../../shared/tables/phone-codes.json", import.meta.url), "utf8"));
+    checkPhoneCodes(data);
+    for (const bad of [null, {}, { ...data, paises: { BR: "55" } }, { ...data, paises: { ...data.paises, BR: "54" } }, { ...data, paises: { ...data.paises, xx: "1" } }, { ...data, ddds: [] }, { ...data, ddds: [...data.ddds.slice(1), "1x"] }])
+      assert.throws(() => checkPhoneCodes(bad));
+  });
 
   it("a lista, do mais novo para o mais antigo, sem repetir e sem limite", () => {
     const l = repairsOk([one({ id: "11111111" }), one({ id: "22222222", data: "2026-12-01", garantia: null }), one({ id: "11111111", nome: "Outro" }), {}, one({ id: "33333333", em: 5 })]);
@@ -57,7 +76,7 @@ describe("o que o servidor guarda", () => {
     const old = { nome: "Carla Refrigeração", fone: "(51) 3333-1234", data: "1999-01-01" };
     const all = repairsOk([old, ...Array.from({ length: 3000 }, () => ({ nome: "Ana", data: "2026-01-01" }))]);
     assert.deepEqual([all.length, all.at(-1).nome, all.at(-1).fone], [3001, "Carla Refrigeração", "5133331234"], "o conserto antigo continua lá, com o telefone");
-    assert.deepEqual(toApps([one(), one({ itens: [] })]).map((c) => [c.nome, "gasto" in c, "em" in c]), [["Carla Refrigeração", false, false]], "para o InventarIA, só os de um item");
+    assert.deepEqual(toApps([one(), one({ itens: [] })]).map((c) => [c.nome, c.zap, "gasto" in c, "em" in c]), [["Carla Refrigeração", "5551999991234", false, false]], "para o InventarIA, só os de um item");
   });
 
   it("guarda, muda e apaga; o Começar do zero leva todos", () => {

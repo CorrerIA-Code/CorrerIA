@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { appDatabase } from "./tables.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
 import { pinned } from "../services/repeat-types.js";
 import { repairOk, repairsOk } from "../services/repairs.js";
 import { FIELDS, withAmount, dayOk, cleanField, withoutOverdue, STALE_DAYS, staleOk } from "../services/per-task.js";
@@ -160,12 +161,11 @@ function pointsValue(v) {
 }
 
 const LINK_ID = /^[A-Za-z0-9_-]{1,64}$/;
-const MAX_LINKS = 10;
 
 /** The rooms or items of a task: an id (one) or a list of ids (several), checked; [] when none. */
 export function linkIds(v) {
   const all = Array.isArray(v) ? v : v == null || v === "" ? [] : [v];
-  return [...new Set(all.filter((x) => typeof x === "string" && LINK_ID.test(x)))].slice(0, MAX_LINKS);
+  return [...new Set(all.filter((x) => typeof x === "string" && LINK_ID.test(x)))];
 }
 export const equipIds = linkIds;
 
@@ -179,7 +179,7 @@ const linkValue = (v) => {
 export function externalValue(v) {
   if (v === true) return true;
   if (typeof v !== "string") return null;
-  const s = v.replace(/\s+/g, " ").trim().slice(0, 60);
+  const s = v.replace(/\s+/g, " ").trim().slice(0, NAME);
   return s || null;
 }
 
@@ -192,50 +192,44 @@ export function cleanDue(v) {
 }
 
 /**
- * As notas que o app guarda para as listas cuja integração não aceita notas (a Lista de compras), como os prazos (dues): até MAX_NOTE letras cada
+ * As notas que o app guarda para as listas cuja integração não aceita notas (a Lista de compras), como os prazos (dues): até TEXT letras cada
  * uma, quantas a casa tiver. cleanNote -> o texto, sem \r e sem os espaços das pontas, ou null.
  */
-export const MAX_NOTE = 4000;
 export function cleanNote(v) {
   if (v == null || typeof v === "object") return null;
-  const s = String(v).replace(/\r/g, "").trim().slice(0, MAX_NOTE);
+  const s = String(v).replace(/\r/g, "").trim().slice(0, TEXT);
   return s || null;
 }
 
 /**
- * Os passos de uma tarefa, na ordem: [{t: o texto, f: feito}], até MAX_STEPS. Aceita só o texto de cada um; os vazios e os repetidos saem. Ficam no
+ * Os passos de uma tarefa, na ordem: [{t: o texto, f: feito}]. Aceita só o texto de cada um; os vazios e os repetidos saem. Ficam no
  * app, pelo nome da tarefa: o Home Assistant e a Alexa mostram só a tarefa.
  */
-export const MAX_STEPS = 60;
-export const MAX_STEP = 200;
 export function stepsList(v) {
   const out = [];
   const seenItems = new Set();
   for (const x of Array.isArray(v) ? v : []) {
-    const t = String((isObj(x) ? x.t : x) ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_STEP);
+    const t = String((isObj(x) ? x.t : x) ?? "").replace(/\s+/g, " ").trim().slice(0, NAME);
     const k = taskKey(t);
     if (!k || seenItems.has(k)) continue;
     seenItems.add(k);
     out.push({ t, f: isObj(x) && x.f === true });
-    if (out.length >= MAX_STEPS) break;
   }
   return out;
 }
 
 /** Os lugares do mapa do Home Assistant (zone.*) em que a tarefa é lembrada a quem chega. */
-export const MAX_PLACE_COUNT = 10;
 export function placesList(v) {
-  return [...new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && /^zone\.[a-z0-9_]+$/.test(x)))].slice(0, MAX_PLACE_COUNT);
+  return [...new Set((Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && /^zone\.[a-z0-9_]+$/.test(x)))];
 }
 
-// The photos of a task: the files kept in /data/fotos ("3f9c…a1.jpg"), up to MAX_PHOTOS for each task 2.161.0 (Anexos): also a PNG or a PDF, on the
+// The photos of a task: the files kept in /data/fotos ("3f9c…a1.jpg") 2.161.0 (Anexos): also a PNG or a PDF, on the
 // same map ("3f9c…a1.pdf")
 export const PHOTO_RE = /^[a-f0-9]{16}\.(?:jpg|png|pdf)$/;
-export const MAX_PHOTOS = 6;
 export function photoList(v) {
   const out = [];
   for (const f of Array.isArray(v) ? v : []) if (typeof f === "string" && PHOTO_RE.test(f) && !out.includes(f)) out.push(f);
-  return out.slice(0, MAX_PHOTOS);
+  return out;
 }
 
 /** The name the person's file had ("boleto.pdf"), only for the screen: never in a path. No control characters. */
@@ -245,7 +239,7 @@ export function attachmentName(v) {
         .replace(/[\u0000-\u001f\u007f<>"\\/|?*:]/g, " ")
         .replace(/\s+/g, " ")
         .trim()
-        .slice(0, 120)
+        .slice(0, NAME)
     : "";
 }
 
@@ -886,7 +880,7 @@ export class Store extends StoreBase {
   adoptOwners(fromCronologia) {
     if (this.data.owners_adopted || !isObj(fromCronologia)) return 0;
     let n = 0;
-    for (const [id, name] of Object.entries(fromCronologia).slice(0, 100)) {
+    for (const [id, name] of Object.entries(fromCronologia)) {
       const who = typeof name === "string" ? name.trim().slice(0, 80) : "";
       if (!/^todo\.[a-z0-9_]+$/.test(id) || !who || this.owners[id]) continue;
       this.data.prefs.lists = { ...this.data.prefs.lists, [id]: { ...(this.data.prefs.lists[id] || {}), owner: who } };

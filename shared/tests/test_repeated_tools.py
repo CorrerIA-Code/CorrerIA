@@ -17,7 +17,7 @@ class FixedValues(unittest.TestCase):
     def test_python(self):
         code = '"""Lê 2026."""\nPRICE = 3.5\nWAIT = 40\nRE = re.compile("compra aprovada")\ndef f():\n    x = 7\n    return "https://api.exemplo-real.com/v1", "sem nada"\n'
         found = {line: F.suspect(text, values) for line, text, values in F.python_values(code)}
-        self.assertEqual(found, {2: True, 3: False, 4: False, 7: True})
+        self.assertEqual(found, {2: True, 3: True, 4: False, 7: True})
 
     def test_javascript(self):
         code = "// const A = 'https://a.com'\nimport x from './b.js';\nconst LIMIT = 200;\nconst go = () => { return 1; };\nfunction f() {\n  open('https://b.com/x');\n}\n"

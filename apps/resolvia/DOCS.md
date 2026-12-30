@@ -376,6 +376,7 @@ Ligue em **Mais › Configurações › Opções › Quem faz**. Ao concluir uma
 - Com o GerencIA, **Lançar no GerencIA** põe o valor lá como despesa paga, no dia do conserto, na categoria de manutenção se houver uma. Vai uma vez só: mudou o valor depois, mude lá também.
 - Na próxima tarefa do mesmo equipamento, ou com o mesmo nome em **Quem faz**, aparece quem consertou da outra vez, quanto cobrou, a garantia e o botão **WhatsApp**.
 - Tudo fica em **Mais › Consertos**, para corrigir, apagar ou pôr um conserto antigo (**Novo conserto**). Com o InventarIA, os consertos aparecem também na ficha do item.
+- O **WhatsApp** usa o código do país da casa, o do Home Assistant ou o do site. Um telefone de outro país, escreva com o **+** e o código.
 - O telefone fica só na casa: a IA e o CorrerIA sabem quem consertou, o valor e a garantia, mas não o telefone.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/icons/door-open.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Cômodos e equipamentos (InventarIA)

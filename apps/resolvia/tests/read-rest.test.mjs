@@ -18,6 +18,7 @@ function screen(answers) {
     resolvia: {
       extract: async (m) => {
         t.asked.push(m.text);
+        t.photos = [...(t.photos || []), (m.images || []).length];
         const r = answers.shift();
         if (r instanceof Error) throw r;
         return { provider: "Claude", ...r };
@@ -52,12 +53,25 @@ describe("Ler o resto", () => {
     t._readText();
     await waits();
     await t._readRest();
-    assert.deepEqual([names(t), t._form.rest, t._form.step], [["Leite"], "", "review"]);
+    assert.deepEqual([names(t), t._form.rest, t._form.step], [["Leite"], null, "review"]);
     const o = screen([{ items: ["Leite"], resto: "pão\ncafé" }, new Error("x")]);
     o._readText();
     await waits();
     await o._readRest();
-    assert.deepEqual([names(o), o._form.rest], [["Leite", "Pão", "Café"], ""]);
+    assert.deepEqual([names(o), o._form.rest], [["Leite", "Pão", "Café"], null]);
     assert.match(o._form.note, /A IA não respondeu, então separei por linhas/);
+  });
+
+  it("as fotos que faltaram vão de novo, só elas; e a leitura que falha não perde quais são", async () => {
+    const t = screen([{ items: ["Leite"], fotos_resto: 7 }, new Error("x"), { items: ["Pão"] }]);
+    t._form.text = "";
+    t._runExtract({ images: Array.from({ length: 13 }, () => ({ data: "x", mime: "image/jpeg" })) });
+    await waits();
+    assert.match(text(t._renderImportSheet()), /A IA parou no meio: faltam ler 7 fotos\.\s*Ler o resto/);
+    await t._readRest();
+    assert.deepEqual([names(t), t._form.rest.images.length, t._form.step], [["Leite"], 7, "review"]);
+    assert.match(text(t._renderImportSheet()), /Ler o resto/);
+    await t._readRest();
+    assert.deepEqual([names(t), t._form.rest, t.photos], [["Leite", "Pão"], null, [13, 7, 7]]);
   });
 });

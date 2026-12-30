@@ -5,6 +5,7 @@ import { POINT_PICKS } from "./points.js";
 import { F, has, colorVars, clip, quickDates, shortDate, numberOnly, keyOf, isDone, countOf } from "../helpers/util.js";
 import { icon } from "../helpers/icon.js";
 import { quickIc, DEFAULT_TIME } from "../core/keys.js";
+import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
 
 export const SelectionMixin = (Base) => class extends Base {
   // ---------- Selecionar: several items of a list, moved to another list at once
@@ -315,7 +316,7 @@ export const SelectionMixin = (Base) => class extends Base {
               <button class="pick ${f.setExt && e ? "on" : ""}" @click=${() => this._setForm({ setExt: true, ext: e || true })}>${icon("hard-hat")}<span>Serviço externo</span></button>
             </div>
             ${f.setExt && e
-              ? html`<input type="text" class="ext-who" maxlength="60" .value=${e === true ? "" : e} placeholder="Quem? Eletricista, assistência técnica…" aria-label="Quem vai fazer"
+              ? html`<input type="text" class="ext-who" maxlength="${NAME}" .value=${e === true ? "" : e} placeholder="Quem? Eletricista, assistência técnica…" aria-label="Quem vai fazer"
                   @input=${(ev) => this._setForm({ ext: ev.target.value.replace(/\s+/g, " ").trim().slice(0, 60) || true })} />`
               : nothing}
           </div>`

@@ -1,6 +1,7 @@
 // O que o app guarda de cada tarefa e o Home Assistant não tem, pelo nome dela, como os pontos: {todo.x: {task key: valor}}. tempos: quanto tempo
 // leva; depois: o dia em que alguém deixou a tarefa parada para depois. A tela confere pelas mesmas funções.
 import { cleanByTask, withTask } from "../data/by-task.js";
+import { NAME } from "../shared/text-sizes.js";
 
 export const TIME_MAX = 600; // minutos
 export const STALE_DAYS = 30; // Parada depois de: de início; cada casa escolhe nas Opções
@@ -22,15 +23,15 @@ export function isTimeOk(v) {
   return Number.isInteger(m) && m >= 1 && m <= TIME_MAX ? { m, ...(v && v.ia === true ? { ia: true } : {}) } : null;
 }
 // Quem: a pessoa que ficou com a tarefa; nao_faz: quem não faz aquilo
-const nameOk = (v) => (typeof v === "string" ? v.replace(/[\r\n|"]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40).trim() : "") || null;
+const nameOk = (v) => (typeof v === "string" ? v.replace(/[\r\n|"]+/g, " ").replace(/\s+/g, " ").trim().slice(0, NAME).trim() : "") || null;
 const namesOk = (v) => {
-  const l = [...new Set((Array.isArray(v) ? v : []).map(nameOk).filter(Boolean))].slice(0, 20);
+  const l = [...new Set((Array.isArray(v) ? v : []).map(nameOk).filter(Boolean))];
   return l.length ? l : null;
 };
 // Folhas: a folha do MemorIA que explica a tarefa, {id, titulo}
 export function sheetOk(v) {
   const id = v && typeof v === "object" && typeof v.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(v.id) ? v.id : "";
-  return id ? { id, titulo: String(v.titulo || "").replace(/\s+/g, " ").trim().slice(0, 120).trim() || "Folha" } : null;
+  return id ? { id, titulo: String(v.titulo || "").replace(/\s+/g, " ").trim().slice(0, NAME).trim() || "Folha" } : null;
 }
 export const FIELDS = { tempos: isTimeOk, depois: dayOk, quem: nameOk, nao_faz: namesOk, folhas: sheetOk };
 

@@ -3,7 +3,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { render, text } from "./_lit.mjs"; // antes da tela: o Lit pede um HTMLElement
-import { Store, normalize, stepsList, MAX_STEPS } from "../rootfs/app/data/store.js";
+import { Store, normalize, stepsList } from "../rootfs/app/data/store.js";
 import { readList, stepsOk, mergeSteps, howManySteps } from "../frontend/src/components/steps.js";
 import { screenOf } from "./_panel.mjs";
 import { tmpDir, fakeLog } from "./_helpers.mjs";
@@ -13,10 +13,10 @@ const p = (t, f = false) => ({ t, f });
 const newOne = () => new Store(tmpDir("resolvia-passos-"), fakeLog());
 
 describe("o que o servidor guarda", () => {
-  it("cada passo com o texto limpo, sem os vazios nem os repetidos, até o limite", () => {
+  it("cada passo com o texto limpo, sem os vazios nem os repetidos, todos", () => {
     assert.deepEqual(stepsList(["  Comprar  a tinta ", "", "COMPRAR A TINTA", { t: "Lixar", f: true }, { t: "Pintar", f: 1 }, null, 7]), [p("Comprar a tinta"), p("Lixar", true), p("Pintar"), p("7")]);
     assert.deepEqual(stepsList("Comprar"), []);
-    assert.equal(stepsList(Array.from({ length: 90 }, (_, i) => `Passo ${i}`)).length, MAX_STEPS);
+    assert.equal(stepsList(Array.from({ length: 90 }, (_, i) => `Passo ${i}`)).length, 90);
     assert.equal(stepsList(["x".repeat(500)])[0].t.length, 200);
   });
 

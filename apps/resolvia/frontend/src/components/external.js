@@ -8,6 +8,7 @@ import { clip, F } from "../helpers/util.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 import { icon } from "../helpers/icon.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
+import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
 
 
 /** What the server keeps: true, the name of who does it, or nothing. */
@@ -91,7 +92,7 @@ export const ExternalMixin = (Base) =>
           <button class="pick ${e ? "on" : ""}" @click=${() => this._setForm({ ext: e || true })}>${icon("hard-hat")}<span>Serviço externo</span></button>
         </div>
         ${e
-          ? html`<input type="text" class="ext-who" maxlength="60" .value=${e === true ? "" : e} placeholder="Quem? Eletricista, assistência técnica…" aria-label="Quem vai fazer"
+          ? html`<input type="text" class="ext-who" maxlength="${NAME}" .value=${e === true ? "" : e} placeholder="Quem? Eletricista, assistência técnica…" aria-label="Quem vai fazer"
               @input=${(ev) => this._setForm({ ext: clean(ev.target.value) || true })} />
               ${this._renderWhoAlreadyCame(e === true ? "" : e, (c) => this._setForm({ ext: c.nome }))}
               ${this._renderRepairHint(f)}`

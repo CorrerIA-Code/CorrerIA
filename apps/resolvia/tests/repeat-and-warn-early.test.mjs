@@ -8,7 +8,7 @@ import { pinned, nextOne, first, following, label, interval, firstMonth } from "
 import { Recurring } from "../rootfs/app/services/recurring.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import { dueToday, dueText, alertSettings, DueAlert } from "../rootfs/app/services/due-alert.js";
-import { Stored, STORES, MAX_ITEMS } from "../rootfs/app/data/deleted.js";
+import { Stored, STORES } from "../rootfs/app/data/deleted.js";
 import { appDatabase } from "../rootfs/app/data/tables.js";
 import { Backups } from "../rootfs/app/data/data.js";
 import { hostOf, render, text, click, labels } from "./_lit.mjs";
@@ -148,7 +148,7 @@ describe("Apagados dos últimos 30 dias", () => {
     other.limpa();
   });
 
-  it("o que voltou sai; a lista que troca de nome no Home Assistant leva os dela; Começar do zero esvazia; há um limite", () => {
+  it("o que voltou sai; a lista que troca de nome no Home Assistant leva os dela; Começar do zero esvazia; todas ficam", () => {
     const g = new Stored(appDatabase(tmpDir(), fakeLog()), fakeLog());
     g.didDelete("todo.casa", "Casa", [X("Pão"), X("Água")]);
     g.voltou("todo.mercado", "Pão");
@@ -157,8 +157,8 @@ describe("Apagados dos últimos 30 dias", () => {
     g.replaceIds({ "todo.outra": "todo.nova" });
     g.replaceIds({ "todo.casa": "todo.lar" });
     assert.equal(g.itens[0].lista, "todo.lar");
-    g.didDelete("todo.casa", "Casa", Array.from({ length: MAX_ITEMS + 5 }, (_, i) => X(`Item ${i}`)));
-    assert.equal(g.itens.length, MAX_ITEMS);
+    g.didDelete("todo.casa", "Casa", Array.from({ length: 900 }, (_, i) => X(`Item ${i}`)));
+    assert.equal(g.itens.length, 901, "todas as dos últimos 30 dias");
     g.zerar();
     g.zerar();
     assert.deepEqual(g.itens, []);

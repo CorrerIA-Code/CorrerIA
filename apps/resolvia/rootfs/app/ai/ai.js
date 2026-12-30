@@ -7,6 +7,7 @@ import { MIMES } from "../shared/ai-attachments.js";
 import { AiBase, coded, withMemories, MATERIAL_ONLY, materialOnly } from "../shared/ai-base.js";
 import { foldTrim } from "../shared/text.js";
 import { replyOf } from "../shared/chat-text.js";
+import { readInParts } from "../shared/reading-parts.js";
 
 export { withMemories, MATERIAL_ONLY, materialOnly };
 
@@ -26,9 +27,6 @@ export const task = (kind) => `ResolvIA: ${TASKS[kind] || TASKS.mensagem}`;
 
 /** A IA fica do outro lado do Home Assistant: sem ele, a mesma frase das telas, com o que fazer. */
 const NO_HA = "Sem conexão com o Home Assistant. Tente de novo.";
-// Quanto texto vai em cada pedido à IA: uma lista comprida é lida em partes, até o fim, porque numa resposta só a IA para no meio
-const PART_LINES = 120;
-const PART_CHARS = 12000;
 const SUGGEST_BATCH = 300; // tarefas por pedido, no Sugerir com IA
 
 const STRUCTURE = {
@@ -139,30 +137,6 @@ export function matchList(name, lists) {
   if (exact) return exact.id;
   const near = lists.find((l) => foldTrim(l.name).includes(n) || n.includes(foldTrim(l.name)));
   return near ? near.id : null;
-}
-
-/** O texto em partes, sem cortar uma linha; a linha comprida demais (tudo separado por vírgulas) se parte numa vírgula ou num espaço. */
-export function textParts(text) {
-  const rows = [];
-  for (let row of text.split("\n")) {
-    while (row.length > PART_CHARS) {
-      const cut = row.lastIndexOf(",", PART_CHARS - 1) + 1 || row.lastIndexOf(" ", PART_CHARS - 1) + 1 || PART_CHARS;
-      rows.push(row.slice(0, cut));
-      row = row.slice(cut);
-    }
-    rows.push(row);
-  }
-  const parts = [[]];
-  let size = 0;
-  for (const row of rows) {
-    if (parts.at(-1).length >= PART_LINES || (size && size + row.length > PART_CHARS)) {
-      parts.push([]);
-      size = 0;
-    }
-    parts.at(-1).push(row);
-    size += row.length + 1;
-  }
-  return parts.map((p) => p.join("\n").trim()).filter(Boolean);
 }
 
 function instructions({ text, images, listName, lists, rooms = [], equips = [] }) {
@@ -378,8 +352,8 @@ export class AI extends AiBase {
 
   /**
    * `kind`: "arquivo" for the resolvia_ler_arquivo of the CorrerIA, in Uso da IA apart from the Colar mensagem and the photos of the screen (every
-   * call to the AI has a clear name of what it is). A long text goes in parts, one call each, and what each one brings is joined; when one fails, what
-   * was read so far comes with `resto`: the text still to read.
+   * call to the AI has a clear name of what it is). A long text and many photos go in parts, one call each, and what each one brings is joined; when one
+   * fails, what was read so far comes with `resto` (the text still to read) and `fotos_resto` (how many photos, of the last ones, are still to read).
    */
   async extract({ text, images, listName, lists, rooms, equips, kind }) {
     equips = Array.isArray(equips) ? equips.filter((e) => e && typeof e.id === "string" && e.name).map((e) => ({ id: e.id, name: String(e.name).slice(0, 140) })) : [];
@@ -391,7 +365,7 @@ export class AI extends AiBase {
           .filter((l) => l && typeof l.id === "string" && /^todo\.[a-z0-9_]+$/.test(l.id) && typeof l.name === "string")
           .map((l) => ({ id: l.id, name: l.name.slice(0, 80) }))
       : [];
-    images = Array.isArray(images) ? images.slice(0, 6) : [];
+    images = Array.isArray(images) ? images : [];
     text = typeof text === "string" ? text.trim() : "";
     if (!text && !images.length) return { items: [], provider: null };
     const entity = await this._para(images.length);
@@ -409,26 +383,17 @@ export class AI extends AiBase {
         },
         (data) => cleanItemsWithLists(data, lists, rooms, equips),
       );
-    const parts = text ? textParts(text) : [""];
+    const { partes: parts, resto: rest, fotosResto: photosLeft } = await readInParts({ texto: text, fotos: images }, ({ texto: part, fotos: photos }) => readPart(part, photos));
     const all = { items: [], lists: [], rooms: [], equips: [] };
     const seen = new Set();
-    let rest = "";
-    for (const [n, part] of parts.entries()) {
-      let got;
-      try {
-        got = await readPart(part, n ? [] : images);
-      } catch (err) {
-        if (!n) throw err;
-        rest = parts.slice(n).join("\n");
-        break;
-      }
+    for (const got of parts) {
       got.items.forEach((item, i) => {
         if (seen.has(item.toLowerCase())) return;
         seen.add(item.toLowerCase());
         for (const k of Object.keys(all)) all[k].push(got[k][i]);
       });
     }
-    return { items: all.items, lists: all.lists, rooms: rooms.length ? all.rooms : undefined, equips: equips.length ? all.equips : undefined, provider: entity.name, entity: entity.id, ...(rest ? { resto: rest } : {}) };
+    return { items: all.items, lists: all.lists, rooms: rooms.length ? all.rooms : undefined, equips: equips.length ? all.equips : undefined, provider: entity.name, entity: entity.id, ...(rest ? { resto: rest } : {}), ...(photosLeft ? { fotos_resto: photosLeft } : {}) };
   }
 
   /**

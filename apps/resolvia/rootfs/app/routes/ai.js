@@ -9,7 +9,7 @@ import { runSuggest, suggestion, saveSuggest, suggestRun } from "../services/sug
 import { snapshotNow, trendsOf } from "../services/snapshots.js";
 import { visibleLists, isTodo } from "../services/lists.js";
 
-const MAX_UPLOAD = 30 * 1024 * 1024; // what goes to the AI (extract, chat)
+const MAX_UPLOAD = 120 * 1024 * 1024; // what goes to the AI (extract, chat)
 
 /** A IA: o que há, o uso, a Conversa, a Memória da IA e o Comece por aqui. */
 export const aiRoutes = {
@@ -29,7 +29,7 @@ export const aiRoutes = {
   // Mais › Gráficos, os de tendência (do histórico): {ids?: as listas da tela} -> tendencias
   "resolvia/historico/get"(id, type, msg) {
     snapshotNow();
-    const ids = Array.isArray(msg.ids) ? msg.ids.filter(isTodo).slice(0, 200) : visibleLists();
+    const ids = Array.isArray(msg.ids) ? msg.ids.filter(isTodo) : visibleLists();
     return this.result(id, trendsOf(ids));
   },
 

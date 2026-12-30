@@ -1,5 +1,14 @@
 # Mudanças
 
+## 2.212.0
+
+- **Sem limite** de anexos e passos em cada tarefa, de equipamentos, cômodos e lugares, e de quem não faz uma tarefa. Os anexos dizem quanto ocupam quando passam de 10 MB.
+- **Pela conversa do CorrerIA**: criar, mudar, apagar e dividir muitas tarefas de uma vez vale para todas. Antes, de uma mensagem com mais de 50 linhas, as outras sumiam sem dizer.
+- **Apagados**: todas as tarefas dos últimos 30 dias, e não só as 300 últimas.
+- **Quem consertou**: o botão do WhatsApp usa o código do país da casa, o do Home Assistant ou o do site. Um telefone de outro país, escrito com o **+**, abre o número certo. Cabem mais letras no nome e no que foi feito.
+- **Digitalizar com IA**: todas as fotos são lidas, também quando são mais de 6. Se a IA parar no meio, o **Ler o resto** continua com as que faltaram.
+- **Nomes**: cabem mais letras no serviço externo e nos passos.
+
 ## 2.211.5
 
 - **Quando avisar** e **Parada depois de**: o texto dos botões fica no meio, como nos outros.

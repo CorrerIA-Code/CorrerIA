@@ -19,7 +19,8 @@ python3 tools/fixed_values.py gerencia --all       # todas as constantes, para a
 python3 tools/fixed_values.py --since <commit>     # só o que mudou desde uma versão
 ```
 
-Leva segundos e não guarda nada. `manual` são os `docs/topics`; `instalação`, as versões do `config.yaml`, dos Dockerfile, do Android e das ações do GitHub.
+Leva uns 30 segundos e não guarda nada. Além das constantes, ele mostra o que está no meio do código: `corte` (`[:50]`, `slice(0, 50)`, `length > 8`), `prazo` (dias, horas e esperas) e
+`nomes` (listas de nomes). A prova dele é o `shared/tests/test_fixed_values.py`, com as linhas já achadas à mão: achou um caso que ele não mostrou, ponha a linha lá e ensine o programa. `manual` são os `docs/topics`; `instalação`, as versões do `config.yaml`, dos Dockerfile, do Android e das ações do GitHub.
 
 ## Qual varredura
 
@@ -36,7 +37,10 @@ Leia a saída inteira de um módulo antes do seguinte. Não procure por palavra 
 **É de fora:** endereço e nome de campo de outro serviço · preço, plano grátis, limite, validade · lei, imposto, prazo, feriado, tabela do governo · nome de banco, loja, streaming,
 modelo de IA · frase que se procura na resposta, no aviso ou na página de outro · código e versão de aplicativo · passo de menu do site de outro · versão mínima exigida por uma loja.
 
-**É de cada casa**, e não pode estar no código nem em tabela: endereço, domínio, cidade, fuso, chave, nome de pessoa ou de aparelho, banco e loja de alguém. Vira um campo na tela.
+**É de cada casa**, e não pode estar no código nem em tabela: endereço, domínio, cidade, fuso, chave, nome de pessoa ou de aparelho, banco e loja de alguém. Vira um campo na tela. Também o que supõe o
+Brasil: o 55 do telefone, o fuso de São Paulo, o país e o idioma de uma busca.
+
+**Achou um caso, procure o mesmo nos oito módulos, no site e no Android** antes de entregar: o achado diz todos os lugares, não só o primeiro.
 
 **É escolha nossa:** tamanho de fila, espera, quantos cabem na tela, tamanho de letra, nome de arquivo e de campo nosso, limite que protege o servidor. Um limite nosso igual ao de outro
 serviço (o tamanho de mensagem do Telegram) é de fora.

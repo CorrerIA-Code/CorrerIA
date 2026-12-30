@@ -60,15 +60,15 @@ describe("Anexos: mandar, baixar, apagar", () => {
     assert.equal(await exists(a.file), false, "taken out of the task: the file goes, with its name");
   });
 
-  it("15 MB each: one over it is refused; the limit of 6 per task stays", async () => {
+  it("15 MB each: one over it is refused; a task takes as many as the person wants", async () => {
     const big = await rawPost(stack, "/api/photo", 15 * 1024 * 1024 + 10, { "content-type": "application/pdf" });
     assert.match(big, /^HTTP 413 .*até 15 MB/);
     const files = [];
     for (let i = 0; i < 7; i++) files.push((await up(pdf(i)))[1].file);
     const r = await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Muitos papéis", photos: files });
-    assert.equal(r.photos[HOME]["muitos papeis"].length, 6);
+    assert.deepEqual(r.photos[HOME]["muitos papeis"], files);
     await c.call("resolvia/photos/set", { entity_id: HOME, summary: "Muitos papéis", photos: [] });
-    await c.call("resolvia/anexos/apagar", { file: files[6] });
+    assert.equal(await exists(files[6]), false);
   });
 
   it("Apagar of one not saved yet: the file goes now; one in a task stays; a name that is not of an attachment is refused", async () => {

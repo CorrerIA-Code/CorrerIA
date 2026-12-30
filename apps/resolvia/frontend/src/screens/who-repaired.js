@@ -7,6 +7,8 @@ import { addDays, dayDiff, fold, fromYmd, failedMsg, number, plural, ymd } from 
 import { icon } from "../helpers/icon.js";
 import { renderEquipPicker } from "../shared/equip-picker.js";
 import { loadInto } from "../core/load.js";
+import { houseDial, wholePhone } from "../../../rootfs/app/shared/phone-codes.js";
+import { NAME, TEXT } from "../../../rootfs/app/shared/text-sizes.js";
 
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -37,9 +39,9 @@ export function brlOf(txt) {
 export const brlBR = (n) => (n ? n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "");
 /** «(51) 99999-1234»; o de outro país, só os números. */
 export const brPhone = (f) => (/^\d{10,11}$/.test(f || "") ? `(${f.slice(0, 2)}) ${f.slice(2, -4)}-${f.slice(-4)}` : f || "");
-/** A conversa do WhatsApp com esse número (o do Brasil, com o 55). */
-export const zapOf = (f) => `https://wa.me/${f.length <= 11 ? "55" : ""}${f}`;
-const phoneWorks = (txt) => { const n = String(txt || "").replace(/\D/g, "").length; return n === 0 || (n >= 10 && n <= 15); };
+/** A conversa do WhatsApp com esse número. */
+export const zapOf = (f) => `https://wa.me/${wholePhone(f)}`;
+const phoneWorks = (txt) => { const n = String(txt || "").replace(/\D/g, "").length; return n === 0 || (n >= (houseDial() === "55" ? 10 : 7) && n <= 15); };
 
 export const RepairsMixin = (Base) =>
   class extends Base {
@@ -157,14 +159,14 @@ export const RepairsMixin = (Base) =>
         </div>
         <div class="field">
           <span class="flabel">${icon("hard-hat", "lbl-ic")}Quem fez</span>
-          <input type="text" class="ext-who" maxlength="60" data-obrigatorio="nome" aria-required="true" aria-label="Quem fez" aria-invalid=${this._missing === "nome" ? "true" : "false"} aria-describedby="missing-nome" .value=${f.nome} placeholder="A pessoa ou a empresa"
+          <input type="text" class="ext-who" maxlength="${NAME}" data-obrigatorio="nome" aria-required="true" aria-label="Quem fez" aria-invalid=${this._missing === "nome" ? "true" : "false"} aria-describedby="missing-nome" .value=${f.nome} placeholder="A pessoa ou a empresa"
             @input=${(e) => ((this._missing = ""), this._setForm({ nome: e.target.value }))} />
           ${this._whatIsMissing("nome", "Escreva quem fez.")}
           ${f.id ? nothing : this._renderWhoAlreadyCame(f.nome, (c) => this._setForm({ nome: c.nome, fone: brPhone(c.fone) }))}
         </div>
         <label class="field">
           <span class="flabel">${icon("phone", "lbl-ic")}Telefone</span>
-          <input type="text" inputmode="tel" maxlength="24" .value=${f.fone} placeholder="Com o DDD" @input=${(e) => this._setForm({ fone: e.target.value })} />
+          <input type="text" inputmode="tel" maxlength="24" .value=${f.fone} placeholder=${houseDial() === "55" ? "Com o DDD" : ""} @input=${(e) => this._setForm({ fone: e.target.value })} />
         </label>
         <label class="field">
           <span class="flabel">${icon("banknote", "lbl-ic")}Valor</span>
@@ -176,7 +178,7 @@ export const RepairsMixin = (Base) =>
         </label>
         <label class="field">
           <span class="flabel">${icon("wrench", "lbl-ic")}O que foi feito</span>
-          <textarea rows="2" maxlength="200" .value=${f.oque} @input=${(e) => this._setForm({ oque: e.target.value })}></textarea>
+          <textarea rows="2" maxlength="${TEXT}" .value=${f.oque} @input=${(e) => this._setForm({ oque: e.target.value })}></textarea>
         </label>
         ${this._equipsOn()
           ? html`<div class="field" data-varios="Vários equipamentos">
@@ -247,7 +249,7 @@ export const RepairsMixin = (Base) =>
         if (el) el.scrollIntoView({ block: "center" });
         return;
       }
-      if (!phoneWorks(f.fone)) return this._saveSays({ erro: "Confira o telefone: ele precisa do DDD." });
+      if (!phoneWorks(f.fone)) return this._saveSays({ erro: houseDial() === "55" ? "Confira o telefone: ele precisa do DDD." : "Confira o telefone." });
       const value = brlOf(f.valor);
       const expense = !!(f.gasto && value && !f.noGerencia && this._consertos && this._consertos.gerencia);
       this._setForm({ busy: "salvar", erro: "" });

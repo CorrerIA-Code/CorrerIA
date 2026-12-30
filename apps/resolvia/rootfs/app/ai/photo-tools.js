@@ -1,13 +1,12 @@
 // As ferramentas das fotos: ler uma lista por foto ou arquivo, e pôr, ver e tirar as fotos de uma tarefa.
 import { correriaFiles, inArchive } from "../shared/ai-attachments.js";
-import { MAX_PHOTOS } from "../data/store.js";
 import { toIsoDay } from "../shared/dates.js";
 import { ToolError, err } from "./tool-values.js";
 
 /** As fotos que o CorrerIA mandou (anexos, todas; ou só o anexo): [{jpg}] ou [{erro}] de cada uma, até 6. */
 export function photosOf(attachment, attachments) {
   const has = (x) => !!x && typeof x === "object" && typeof x.b64 === "string" && !!x.b64;
-  const itemList = (Array.isArray(attachments) && attachments.length ? attachments : [attachment]).filter(has).slice(0, 6);
+  const itemList = (Array.isArray(attachments) && attachments.length ? attachments : [attachment]).filter(has);
   return itemList.map((x) => {
     const b64 = x.b64.replace(/^data:[^,]*,/, "");
     const jpg = Buffer.from(b64, "base64");
@@ -67,7 +66,7 @@ export const PhotoTools = (Base) => class extends Base {
     const lists = (await this.lists()).filter((l) => !l.hidden && !l.unavailable);
     let out;
     try {
-      out = await this.c.ler({ text: typeof a.dica === "string" ? a.dica.slice(0, 500) : "", images: files, lists: lists.map((l) => ({ id: l.id, name: l.name })) });
+      out = await this.c.ler({ text: typeof a.dica === "string" ? a.dica : "", images: files, lists: lists.map((l) => ({ id: l.id, name: l.name })) });
     } catch (err) {
       throw new ToolError(`O ResolvIA não conseguiu ler o arquivo: ${err.message} Diga isso à pessoa, sem inventar o que há nele.`);
     }
@@ -78,7 +77,7 @@ export const PhotoTools = (Base) => class extends Base {
       const itemList = nameOf(out.lists && out.lists[i]);
       return `- ${t}${itemList ? ` (lista sugerida: ${itemList})` : ""}`;
     });
-    return `${inArchive(files.length)} (lido pela IA do ResolvIA${out.provider ? `, ${out.provider}` : ""}) ${items.length === 1 ? "há 1 item" : `há ${items.length} itens`}:\n${lines.join("\n")}\nNada foi criado. Mostre à pessoa e crie com resolvia_criar_tarefa os que ela quiser.`;
+    return `${inArchive(files.length)} (lido pela IA do ResolvIA${out.provider ? `, ${out.provider}` : ""}) ${items.length === 1 ? "há 1 item" : `há ${items.length} itens`}:\n${lines.join("\n")}\n${out.fotos_resto ? `A IA parou no meio: não leu os últimos ${out.fotos_resto} arquivos. Diga isso à pessoa e peça para mandar só esses de novo.\n` : ""}Nada foi criado. Mostre à pessoa e crie com resolvia_criar_tarefa os que ela quiser.`;
   }
 
   async attachPhoto(a, attachment, attachments = null) {
@@ -88,18 +87,14 @@ export const PhotoTools = (Base) => class extends Base {
     if (!good.length) throw new ToolError(photos[0].erro);
     const lists = await this.lists();
     const { list, item } = await this.findTask(lists, a);
-    const cur = this.c.store.photosFor(list.id, item.summary);
-    if (cur.length >= MAX_PHOTOS) throw new ToolError(`A tarefa já tem ${MAX_PHOTOS} fotos, o máximo. Tire uma pela tela do ResolvIA antes.`);
     return this.storePhotos(list, item.summary, photos);
   }
 
-  /** As fotos da conversa numa tarefa (até MAX_PHOTOS por tarefa); devolve a frase do que ficou. */
+  /** As fotos da conversa numa tarefa; devolve a frase do que ficou. */
   storePhotos(list, summary, photos) {
     const st = this.c.store;
     const cur = st.photosFor(list.id, summary);
-    const good = photos.filter((f) => !f.erro);
-    const theyFit = good.slice(0, Math.max(0, MAX_PHOTOS - cur.length));
-    const files = theyFit.map((f) => this.c.addPhoto(f.jpg));
+    const files = photos.filter((f) => !f.erro).map((f) => this.c.addPhoto(f.jpg));
     if (files.length) {
       st.setPhotos(list.id, summary, [...cur, ...files]);
       this.c.changed();
@@ -107,8 +102,6 @@ export const PhotoTools = (Base) => class extends Base {
     const n = cur.length + files.length;
     const parts = [];
     if (files.length) parts.push(`${files.length === 1 ? "Foto guardada" : `${files.length} fotos guardadas`} em ${summary} (${list.name}): agora ${n === 1 ? "tem 1 foto" : `tem ${n} fotos`}.`);
-    else if (good.length) parts.push(`Nenhuma foto coube em ${summary}: a tarefa já tem ${MAX_PHOTOS}, o máximo.`);
-    if (good.length > theyFit.length && files.length) parts.push(`${good.length - theyFit.length} não ${good.length - theyFit.length === 1 ? "coube" : "couberam"} (até ${MAX_PHOTOS} por tarefa).`);
     const bad = photos.filter((f) => f.erro);
     if (bad.length) parts.push(`${bad.length === 1 ? "Uma foto ficou de fora" : `${bad.length} fotos ficaram de fora`}: ${bad[0].erro}`);
     return parts.join(" ");

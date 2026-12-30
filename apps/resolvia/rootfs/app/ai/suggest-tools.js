@@ -11,7 +11,7 @@ export const SuggestTools = (Base) => class extends Base {
   /** A mesma conta da tela (services/split-tasks.js): sem valer, só a proposta. */
   async dividir(a) {
     const st = this.c.store;
-    const ids = [...new Set((Array.isArray(a.ids) ? a.ids : []).filter((x) => typeof x === "string" && x.trim()))].slice(0, 100);
+    const ids = [...new Set((Array.isArray(a.ids) ? a.ids : []).filter((x) => typeof x === "string" && x.trim()))];
     if (ids.length < 2) throw err("ids: duas tarefas ou mais (os ids de resolvia_tarefas).");
     const home = await this.c.divisao.pessoas();
     const finds = (n) => {

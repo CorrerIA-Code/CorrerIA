@@ -196,7 +196,7 @@ export function toolList(on) {
     nome: "alterar_tarefas",
     titulo: "Alterar várias tarefas",
     descricao: "Muda de uma vez várias tarefas (só o que vier), como o Alterar do Selecionar: o prazo, os cômodos, os equipamentos, quem faz, ou leva todas para outra lista (mover_para).",
-    entrada: obj({ ids: { type: "array", minItems: 1, maxItems: 100, items: { type: "string" }, description: "Os ids das tarefas (todo.lista:…)." }, ...batch, mover_para: { ...ITEM_LIST, description: "Move para esta lista (id ou nome)." } }, ["ids"]),
+    entrada: obj({ ids: { type: "array", minItems: 1, items: { type: "string" }, description: "Os ids das tarefas (todo.lista:…)." }, ...batch, mover_para: { ...ITEM_LIST, description: "Move para esta lista (id ou nome)." } }, ["ids"]),
     grava: true,
   });
   // O Apagar do Selecionar
@@ -204,7 +204,7 @@ export function toolList(on) {
     nome: "apagar_tarefas",
     titulo: "Apagar várias tarefas",
     descricao: "Apaga de uma vez várias tarefas (e a repetição de cada uma), como o Apagar do Selecionar. Para marcar como feitas, use resolvia_concluir_tarefa.",
-    entrada: obj({ ids: { type: "array", minItems: 1, maxItems: 100, items: { type: "string" }, description: "Os ids das tarefas (todo.lista:…)." } }, ["ids"]),
+    entrada: obj({ ids: { type: "array", minItems: 1, items: { type: "string" }, description: "Os ids das tarefas (todo.lista:…)." } }, ["ids"]),
     grava: true,
     apaga: true,
   });
@@ -217,7 +217,7 @@ export function toolList(on) {
         "Reparte tarefas entre as pessoas da casa (um mutirão, a faxina de sábado). Primeiro chame sem valer: devolve a proposta, sem gravar nada. Mostre à pessoa e, com o sim dela, chame de novo com valer true, as mesmas tarefas e as trocas que ela pediu. Quem já disse que não faz uma tarefa não a recebe. Para uma tarefa só, use de_quem em resolvia_editar_tarefa.",
       entrada: obj(
         {
-          ids: { type: "array", minItems: 2, maxItems: 100, items: { type: "string" }, description: "Os ids das tarefas (todo.lista:…)." },
+          ids: { type: "array", minItems: 2, items: { type: "string" }, description: "Os ids das tarefas (todo.lista:…)." },
           pessoas: { type: "array", items: { type: "string" }, description: "Os nomes de quem entra. Sem isso, quem está em casa agora." },
           por: { type: "string", enum: BY.filter((p) => p === "quantidade" || on[p === "pontos" ? "points" : "tempo"]), description: "O que fica igual para todos (quantidade, se não vier)." },
           trocas: { type: "array", items: obj({ id: { type: "string" }, pessoa: { type: "string" } }, ["id", "pessoa"]), description: "As tarefas que a pessoa quis em outra mão." },

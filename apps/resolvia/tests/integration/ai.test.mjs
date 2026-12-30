@@ -92,17 +92,17 @@ describe("with the fake AI", () => {
       assert.deepEqual(await extract(stack, "{nope", true), { status: 400, body: { error: "Não deu certo. Tente de novo.", code: "invalid_format" } });
     });
 
-    it("photos over 30 MB are refused with 413 and what to do, without asking the AI (every time)", async () => {
+    it("photos over 120 MB are refused with 413 and what to do, without asking the AI (every time)", async () => {
       const lines = stack.fake.count(/fake AI call/);
       const got = [];
-      for (let i = 0; i < 3; i++) got.push(await rawPost(stack, "/api/extract", 31 * 1024 * 1024, { "content-type": "application/json" }));
+      for (let i = 0; i < 3; i++) got.push(await rawPost(stack, "/api/extract", 121 * 1024 * 1024, { "content-type": "application/json" }));
       assert.deepEqual(got, Array(3).fill('HTTP 413 {"error":"Os arquivos são grandes demais. Mande menos de cada vez.","code":"too_big"}'));
       await settle();
       assert.equal(stack.fake.count(/fake AI call/), lines);
     });
 
-    it("far too big (over 120 MB): the upload is cut, and the app keeps working", async () => {
-      const got = await rawPost(stack, "/api/extract", 125 * 1024 * 1024, { "content-type": "application/json" });
+    it("far too big (over 480 MB): the upload is cut, and the app keeps working", async () => {
+      const got = await rawPost(stack, "/api/extract", 485 * 1024 * 1024, { "content-type": "application/json" });
       assert.match(got, /^ERROR |^HTTP 413/);
       assert.equal(await c.call("ping"), "pong");
     });

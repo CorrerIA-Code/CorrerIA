@@ -4,6 +4,9 @@
 // InventarIA], gasto, em}. garantia: o último dia (AAAA-MM-DD) ou null; gasto: o id do lançamento no GerencIA, quando foi.
 import crypto from "node:crypto";
 
+import { houseDial, wholePhone } from "../shared/phone-codes.js";
+import { NAME, TEXT } from "../shared/text-sizes.js";
+
 export { warrantyDays } from "./consumer-law.js";
 
 const row = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
@@ -11,9 +14,11 @@ const day = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !N
 
 /** Só os números, com o DDD: 10 ou 11 (o 55 do Brasil sai); o de outro país fica com o código dele. "" quando não é um telefone. */
 export function cleanPhone(v) {
-  const s = String(v == null ? "" : v).replace(/\D/g, "").replace(/^0+/, "");
-  const n = /^55\d{10,11}$/.test(s) ? s.slice(2) : s;
-  return n.length >= 10 && n.length <= 15 ? n : "";
+  const t = String(v == null ? "" : v).trim(), dial = houseDial(), brazil = dial === "55", s = t.replace(/\D/g, "").replace(/^0+/, "");
+  // o do país da casa fica sem o código; o de outro, escrito com o +, leva o + junto quando ainda pareceria um daqui
+  const n = (brazil ? /^55\d{10,11}$/.test(s) : t.startsWith("+") && s.startsWith(dial)) ? s.slice(dial.length) : s;
+  if (n.length < (brazil ? 10 : 7) || n.length > 15) return "";
+  return n === s && t.startsWith("+") && n.length <= 11 ? `+${n}` : n;
 }
 
 /** Reais com os centavos, ou null. */
@@ -22,11 +27,11 @@ const brl = (v) => (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 
 /** O que veio da tela, de um arquivo ou de uma ferramenta, conferido; null sem quem fez ou sem o dia. */
 export function repairOk(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const name = row(raw.nome, 60);
+  const name = row(raw.nome, NAME);
   const data = day(raw.data);
   if (!name || !data) return null;
   const warranty = day(raw.garantia);
-  const items = [...new Set((Array.isArray(raw.itens) ? raw.itens : []).filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x)))].slice(0, 20);
+  const items = [...new Set((Array.isArray(raw.itens) ? raw.itens : []).filter((x) => typeof x === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(x)))];
   return {
     id: typeof raw.id === "string" && /^[a-f0-9]{8,20}$/.test(raw.id) ? raw.id : crypto.randomBytes(6).toString("hex"),
     nome: name,
@@ -34,9 +39,9 @@ export function repairOk(raw) {
     valor: brl(raw.valor),
     data,
     garantia: warranty && warranty >= data ? warranty : null,
-    oque: row(raw.oque, 200),
+    oque: row(raw.oque, TEXT),
     itens: items,
-    gasto: row(raw.gasto, 60),
+    gasto: row(raw.gasto, NAME),
     em: Number.isFinite(raw.em) ? raw.em : Date.now(),
   };
 }
@@ -49,4 +54,4 @@ export function repairsOk(raw) {
 }
 
 /** O que os outros apps leem (o InventarIA, na ficha do item): só os de algum item. */
-export const toApps = (itemList) => itemList.filter((c) => c.itens.length).map(({ id, nome: name, fone: phoneNum, valor: value, data, garantia: warranty, oque: what, itens: items }) => ({ id, nome: name, fone: phoneNum, valor: value, data, garantia: warranty, oque: what, itens: items }));
+export const toApps = (itemList) => itemList.filter((c) => c.itens.length).map(({ id, nome: name, fone: phoneNum, valor: value, data, garantia: warranty, oque: what, itens: items }) => ({ id, nome: name, fone: phoneNum, ...(phoneNum ? { zap: wholePhone(phoneNum) } : {}), valor: value, data, garantia: warranty, oque: what, itens: items }));

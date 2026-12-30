@@ -5,7 +5,7 @@ import "./_lit.mjs";
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { text, click, render, fakeHass, hostOf } from "./_lit.mjs";
-import { PhotosMixin, MAX_PHOTOS } from "../frontend/src/components/photos.js";
+import { PhotosMixin } from "../frontend/src/components/photos.js";
 
 const A = "0123456789abcdef.jpg";
 const Panel = hostOf(PhotosMixin);
@@ -34,11 +34,11 @@ describe("fotos: os botões do campo", () => {
     }
   });
 
-  it("as que estão sendo enviadas aparecem girando e contam no limite de 6", () => {
+  it("as que estão sendo enviadas aparecem girando, e dá para escolher mais", () => {
     const p = dashboard();
     const v = p._renderPhotosField({ photos: [A], photosBusy: 5 });
     assert.equal((render(v).html.match(/aria-label="Enviando"/g) || []).length, 5);
-    assert.match(render(v).html, /class="pick" disabled/, "cheio: os botões param");
+    assert.doesNotMatch(render(v).html, /class="pick" disabled/, "sem máximo: os botões continuam");
     assert.match(text(p._renderPhotosField({ photos: [A] })), /^Anexos \(1\) Tirar foto Escolher arquivo/);
     assert.match(text(p._renderPhotosField({ photos: [] })), /^Anexos Tirar foto/);
   });
@@ -169,6 +169,5 @@ describe("fotos: escolher e mandar", () => {
     assert.equal(done[0].multiple, true, "fora do app do Android, várias de uma vez");
     done[0].on.change();
     assert.deepEqual([done[0].removed, sentList], [1, []]);
-    assert.equal(MAX_PHOTOS, 6);
   });
 });

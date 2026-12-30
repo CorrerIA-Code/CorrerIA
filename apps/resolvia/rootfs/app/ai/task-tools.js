@@ -9,6 +9,7 @@ import { taskKey } from "../helpers/task-key.js";
 import { toIsoDay } from "../shared/dates.js";
 import { F, has, fold, line, json, stripMark, markOf, keyOf, specOf, sameSpec, repeats, empty, ToolError, err, parseDate, parseTime, dueParts, dueFields } from "./tool-values.js";
 import { MAX_LIMIT, NO_NOTES, toolList } from "./definitions.js";
+import { TEXT } from "../shared/text-sizes.js";
 
 const NOBODY = new Set(["ninguem", "ninguem do placar", "nenhum", "sem pontos"]);
 // what editar_tarefa can change
@@ -17,7 +18,7 @@ const EDITS = ["texto", "prazo", "horario", "notas", "passos", "minutos", "de_qu
 export const TaskTools = (Base) => class extends Base {
   /** O Alterar do Selecionar: a mesma mudança em várias tarefas, uma por uma, pelo editar (as mesmas regras). */
   async updateSeveral(a, on) {
-    const ids = Array.isArray(a.ids) ? [...new Set(a.ids.filter((x) => typeof x === "string" && x.trim()))].slice(0, 100) : [];
+    const ids = Array.isArray(a.ids) ? [...new Set(a.ids.filter((x) => typeof x === "string" && x.trim()))] : [];
     if (!ids.length) throw err("ids: a lista dos ids das tarefas (de resolvia_tarefas).");
     const fields = {};
     for (const k of EDITS) if (k !== "texto" && k !== "notas" && a[k] !== undefined && a[k] !== null) fields[k] = a[k];
@@ -39,7 +40,7 @@ export const TaskTools = (Base) => class extends Base {
 
   /** O Apagar do Selecionar: cada tarefa pelo apagar (as mesmas regras); o que não dá vem dito. */
   async deleteSeveral(a) {
-    const ids = Array.isArray(a.ids) ? [...new Set(a.ids.filter((x) => typeof x === "string" && x.trim()))].slice(0, 100) : [];
+    const ids = Array.isArray(a.ids) ? [...new Set(a.ids.filter((x) => typeof x === "string" && x.trim()))] : [];
     if (!ids.length) throw err("ids: a lista dos ids das tarefas (de resolvia_tarefas).");
     const failures = [];
     let doneList = 0;
@@ -167,7 +168,8 @@ export const TaskTools = (Base) => class extends Base {
       if (!empty(a.notas)) throw err(NO_NOTES);
     } else if (a.notas !== undefined && a.notas !== null) {
       if (!has(list.features, F.DESCRIPTION)) throw err(`A lista ${list.name} não aceita notas.`);
-      f.notes = String(a.notas).replace(/\r/g, "").trim().slice(0, 4000);
+      f.notes = String(a.notas).replace(/\r/g, "").trim();
+      if (f.notes.length > TEXT) throw err(`notas: até ${TEXT} letras (o texto tem ${f.notes.length}).`);
     }
     if (a.passos !== undefined && a.passos !== null) f.passos = stepsList(Array.isArray(a.passos) ? a.passos : String(a.passos).split(/\r?\n/));
     if (on.tempo) {
@@ -368,7 +370,7 @@ export const TaskTools = (Base) => class extends Base {
     if (!line(a.lista)) throw err(`Falta a lista. As listas: ${lists.map((l) => `${l.name} (${l.id})`).join(", ") || "nenhuma"}.`);
     const list = this.findList(lists, a.lista);
     this.writable(list, F.CREATE, "criar tarefas");
-    const names = [...new Set(String(a.texto ?? "").split(/\r?\n/).map((s) => line(s)).filter(Boolean))].slice(0, 50);
+    const names = [...new Set(String(a.texto ?? "").split(/\r?\n/).map((s) => line(s)).filter(Boolean))];
     if (!names.length) throw err("Falta o texto da tarefa.");
     const f = { ...this.fields(a, on, list), ...(await this.spokenSheet(a, on)) };
     const items = await this.items(list);

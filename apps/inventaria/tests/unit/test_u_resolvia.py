@@ -66,6 +66,9 @@ class TasksInResolvia(UnitBase):
         v = json.loads(items._view({"id": id_}))
         self.assertEqual(v["consertos"][1], {"quem": "Carla Refrigeração", "oque": "Trocar a borracha", "data": "2026-11-10", "valor": 250.5, "garantia_ate": "2027-02-08"})
         self.assertNotIn("99999", json.dumps(v))
+        # o WhatsApp vai com o código do país que o ResolvIA sabe; um ResolvIA de antes só mandava o do Brasil sem ele
+        publishes([{**REPAIR, "itens": [id_]}, {**REPAIR, "itens": [id_], "data": "2026-12-01", "fone": "912345678", "zap": "351912345678", "nome": "x" * 90}, {**REPAIR, "itens": [id_], "data": "2026-12-02", "fone": "", "zap": "<b>"}])
+        self.assertEqual([(c["zap"], len(c["nome"])) for c in S.resolvia_repairs(id_)], [("", 18), ("351912345678", 90), ("5551999991234", 18)])
         publishes("lixo")
         self.assertEqual(S.resolvia_repairs(id_), [])
 

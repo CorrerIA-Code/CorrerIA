@@ -13,6 +13,7 @@ import { MANUAL } from "./ai/manual.js";
 import { VERSION } from "./helpers/version.js"; // from config.yaml, by the build
 import { allowed, endsWithIt, log, parseUrl, SEC_HEADERS, noAddress } from "./shared/http.js";
 import { listenScreens } from "./shared/session.js";
+import { setCountry } from "./shared/phone-codes.js";
 import {
   DEV, PORT, TOKEN, store, stored, ha, todoStates, deletedRows, notifyData, holidaysApi, fetchHolidays, refreshTables, historyLog, backups, access, voice,
   usage, ai, MEMORY_FILE, correria, accountOf, ages, ruleWatchers,
@@ -100,6 +101,7 @@ ha.on("ready", async () => {
       process.env.TZ = config.time_zone;
       log.info(`Fuso horário: ${config.time_zone}`);
     }
+    setCountry(config && config.country); // o código do telefone de quem consertou
   } catch (err) {
     log.warn(`get_config falhou: ${err.message}`);
   }

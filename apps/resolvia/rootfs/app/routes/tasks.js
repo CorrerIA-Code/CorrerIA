@@ -95,7 +95,7 @@ export const taskRoutes = {
   },
 
   "resolvia/tarefa/set"(id, type, msg) {
-    store.putInTasks(String(msg.campo || ""), (Array.isArray(msg.itens) ? msg.itens : []).slice(0, 500).map((i) => ({ ...i, summary: String(i.summary || "") })));
+    store.putInTasks(String(msg.campo || ""), (Array.isArray(msg.itens) ? msg.itens : []).map((i) => ({ ...i, summary: String(i.summary || "") })));
     notifyData({ tarefa: true });
     return this.result(id, ofTaskScreen());
   },

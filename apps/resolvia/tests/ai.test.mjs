@@ -2,8 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { AI, textParts, matchExact, matchList, cleanItems, cleanItemsWithLists, cleanSuggestItems, suggestInstructions, parseSuggestions, stripNumbers, attachmentSuggestions } from "../rootfs/app/ai/ai.js";
+import { AI, matchExact, matchList, cleanItems, cleanItemsWithLists, cleanSuggestItems, suggestInstructions, parseSuggestions, stripNumbers, attachmentSuggestions } from "../rootfs/app/ai/ai.js";
 import { tmpDir, fakeLog, local, flushPromises } from "./_helpers.mjs";
+import { readInParts, textParts } from "../rootfs/app/shared/reading-parts.js";
 
 const LISTS = [
   { id: "todo.compras", name: "Compras" },
@@ -552,6 +553,16 @@ describe("AI.extract: what is asked", () => {
     await assert.rejects(ai.extract({ text: "leite" }));
   });
 
+  it("readInParts: every photo and every line, in turns; the one that fails says what is missing", async () => {
+    const photos = Array.from({ length: 13 }, (_, i) => i), seen = [];
+    const read = async ({ texto, fotos }) => (seen.push([texto, fotos.length]), texto);
+    assert.deepEqual(await readInParts({ texto: "leite", fotos: photos }, read), { partes: ["leite", "", ""], resto: "", fotosResto: 0 });
+    assert.deepEqual(seen, [["leite", 6], ["", 6], ["", 1]]);
+    let n = 0;
+    const stops = async (x) => (++n === 3 ? Promise.reject(new Error("caiu")) : x.fotos.length);
+    assert.deepEqual(await readInParts({ fotos: photos }, stops), { partes: [6, 6], resto: "", fotosResto: 1 });
+    await assert.rejects(readInParts({ texto: "a" }, async () => Promise.reject(new Error("caiu"))), /caiu/);
+  });
   it("textParts: by the lines; one long line, at a comma or a space", () => {
     assert.deepEqual(textParts("leite\npão"), ["leite\npão"]);
     const row = Array.from({ length: 4000 }, (_, i) => `item ${i}`).join(", ");

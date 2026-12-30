@@ -478,7 +478,7 @@ export function forgetTaken(d) {
   // Outra tarefa com o nome de uma delas na lista (as duas de antes, ou uma criada depois) fica com o que o app guarda do nome
   const uids = new Set((Array.isArray(d.uids) ? d.uids : []).map(String));
   const otherOnes = new Set((rawItems.get(d.entity_id) || []).filter((i) => uids.size && i.uid && !uids.has(i.uid)).map((i) => taskKey(i.summary)));
-  const names = (Array.isArray(d.tarefas) ? d.tarefas : []).map((x) => String(x || "")).filter((x) => x && !otherOnes.has(taskKey(x))).slice(0, 500);
+  const names = (Array.isArray(d.tarefas) ? d.tarefas : []).map((x) => String(x || "")).filter((x) => x && !otherOnes.has(taskKey(x)));
   const rules = removeRepeats(d, names);
   // what this app kept about them goes too: points, room, equipment, who does it and photos
   let n = 0;

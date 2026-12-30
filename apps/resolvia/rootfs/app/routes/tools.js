@@ -29,11 +29,11 @@ export async function handleTools(req, res) {
   const client = String(body.cliente || "CorrerIA").slice(0, 40);
   try {
     await ha.whenReady();
-    // Anexos, todas as fotos da mensagem (até 6), para criar ou mudar uma tarefa com elas
+    // Anexos, todas as fotos da mensagem, para criar ou mudar uma tarefa com elas
     const text = await tools.callFn(name, body.argumentos, {
       pessoa: person,
       anexo: body.anexo && typeof body.anexo === "object" ? body.anexo : null,
-      anexos: Array.isArray(body.anexos) ? body.anexos.filter((x) => x && typeof x === "object").slice(0, 6) : null,
+      anexos: Array.isArray(body.anexos) ? body.anexos.filter((x) => x && typeof x === "object") : null,
     });
     // The Agora of the CorrerIA asks every minute: not a use; Nor the indicadores of its charts
     if (name !== "agora" && name !== "indicadores") correria.used(client, name);

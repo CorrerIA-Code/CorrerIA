@@ -7,6 +7,7 @@ import time
 import unicodedata
 from datetime import date, timedelta
 
+from shared.text_sizes import NAME, TEXT
 from services import merge_rules
 from data import clean, files, store
 from helpers import dates, text_inventaria as text
@@ -322,9 +323,12 @@ def resolvia_repairs(item_id: str) -> list:
         if not isinstance(c, dict) or item_id not in (c.get("itens") or []) or not day(c.get("data")):
             continue
         phone_num = c.get("fone") if isinstance(c.get("fone"), str) and re.fullmatch(r"\d{10,15}", c["fone"]) else ""
+        whole = c["zap"] if isinstance(c.get("zap"), str) and re.fullmatch(r"\d{8,15}", c["zap"]) else ""  # com o código do país, do ResolvIA 2.212.0 em diante
+        if phone_num and not whole and len(phone_num) <= 11:
+            whole = "55" + phone_num  # um ResolvIA de antes, que só guardava o do Brasil assim
         value = c.get("valor")
-        out.append({"nome": str(c.get("nome") or "")[:60], "oque": str(c.get("oque") or "")[:200], "data": c["data"], "garantia": day(c.get("garantia")),
-                    "valor": value if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0 else None, "fone": phone_num})
+        out.append({"nome": str(c.get("nome") or "")[:NAME], "oque": str(c.get("oque") or "")[:TEXT], "data": c["data"], "garantia": day(c.get("garantia")),
+                    "valor": value if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0 else None, "fone": phone_num, "zap": whole or phone_num})
     return sorted(out, key=lambda c: c["data"], reverse=True)
 
 

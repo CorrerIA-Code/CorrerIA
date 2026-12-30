@@ -1,0 +1,441 @@
+js	${c.fone ? html`<a class="btn con-zap" href="https://wa.me/${c.fone.length <= 11 ? "55" : ""}${c.fone}" target="_blank" rel="noopener noreferrer" aria-label="Chamar ${c.nome} no WhatsApp">${ic("chat")}WhatsApp</a>` : ""}</li>`; })}</ul>${btn}`;
+js	${f.outra ? html`<input type="text" maxlength="160" aria-label="Outra alergia" placeholder="Ex.: Kiwi, corante" .value=${f.alergia_outra} @input=${(e) => this._setForm({ alergia_outra: e.target.value })} />` : nothing}
+js	${this._ownersOn() ? html`<input type="text" maxlength="80" .value=${f.owner || ""} placeholder="Todos" aria-label="De quem é" @input=${(e) => this._setForm({ owner: e.target.value, so: false })} />` : nothing}
+js	.filter(b => !b.dataset.inList && /^[A-Za-z0-9_-]{11}$/.test(b.dataset.id)).map(b => b.dataset.id).slice(0, 25);
+js	.slice(-MAX_TURNS)
+js	.slice(-QUEUE_MAX);
+js	.slice(0, 150)
+js	<div class="ch-ed-new"><input id="ch-ed-txt" class="inp" data-ch="rascunho" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho || '')}>
+js	<div class="form-field" data-sem-valor>${label('prog-texto', 'chat', 'O que fazer')}<textarea id="prog-texto" class="inp" data-main-field data-escrito rows="4" maxlength="8000" placeholder="Corrige o total do carrinho e roda os testes" .value=${valorVivo(typed('prog-texto', ''))}></textarea></div>
+js	<div class="form-field">${label('rd-nome', 'pencil', 'Nome')}<textarea id="rd-nome" class="inp one-line" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing} placeholder="Ronda da garagem" .value=${valorVivo(ed.nome)}></textarea></div>
+js	<div class="help-text">O Agora avisa quando os gastos do mês chegam a 90%.</div></div>` : ''}
+js	<input type="text" class="ext-who" maxlength="60" data-obrigatorio="nome" aria-required="true" aria-label="Quem fez" aria-invalid=${this._missing === "nome" ? "true" : "false"} aria-describedby="missing-nome" .value=${f.nome} placeholder="A pessoa ou a empresa"
+js	<input type="text" maxlength="120" .value=${ed.draft || ""} placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done"
+js	<input type="text" maxlength="40" data-obrigatorio="name" aria-required="true" aria-invalid=${this._missing === "name" ? "true" : "false"} .value=${f.name} placeholder="Ex.: Trabalho, Casa, Estudos" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && this._saveCategorySheet()} />
+js	<input type="text" maxlength="60" .value=${f.name} placeholder="Ex.: Diário, Treino, Trabalho" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && this._saveBlockSheet()} />
+js	<textarea class="chat-ed-txt" rows=${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))} maxlength="120" data-size="off" enterkeyhint="done" aria-label=${`Mudar “${q}”`} .value=${q}
+js	<textarea class="imp-text" rows="1" data-size="off" maxlength="200" .value=${p.t} placeholder="Escreva o passo ou cole a lista" aria-label="Passo ${i + 1}"
+js	<textarea id="mem-texto" class="inp" rows="1" maxlength="240" placeholder="Padaria é sempre Alimentação"></textarea></div>
+js	a.usos = [...a.usos, ...newOnes].filter(([, , at]) => at > this.agora() - HISTORY).slice(-MAX_USE_COUNT);
+js	al.caregivers = [...new Set(a.quem_cuida.map((v) => this._pessoa(v, "quem_cuida")))].slice(0, 10);
+js	case 'dica-fora': persist(d => { d.ajustes.dicas_fora = [...new Set([...(d.ajustes.dicas_fora || []), v])].slice(-200); }, 'Dica dispensada'); break;
+js	class="window-field"><label class="window-heading" for="list-name">${IC_L.tag}Nome</label><input class="field" id="list-name" maxlength="30" aria-required="true" autocomplete="off" enterkeyhint="done" placeholder="Ex.: Compra semanal" .value=${valorVivo(ed.nome != null ? ed.nome : ed.renomear ? listName(ed.renomear) : '')}></div>${
+js	compromissos: appointments.slice(0, 120),
+js	const AFTER = 3 * 3600000; // o «no dia», às 9h, ainda sai até o meio-dia (o app podia estar desligado)
+js	const CENTRAL_MAX_BYTES = 20 * 1024 * 1024;
+js	const DAY = 86400000, HOUR = 3600000, BEFORE = 730 * DAY, AFTER = 800 * DAY;
+js	const DAYS = 120;
+js	const DDD = "(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])";
+js	const DONE_OF = 60 * DAY; // das concluídas, só as dos últimos dois meses: uma lista antiga tem milhares
+js	const HOURS = [10, 20];
+js	const HUB_LIMIT = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo.";
+js	const KEEP_POINTS_DAYS = 400;
+js	const MAX = 3000; // por pessoa
+js	const MAX_BLOCKS = 200;
+js	const MAX_BYTES = 15 * 1024 * 1024;
+js	const MAX_CATEGORIES = 50;
+js	const MAX_DUE_COUNT = 2000; // the deadlines of each list that the app keeps
+js	const MAX_EVENTS = 50;
+js	const MAX_INGREDIENTS = 80;
+js	const MAX_IN_LIST = 100;
+js	const MAX_ITEMS = 150;
+js	const MAX_ITEMS = 40;
+js	const MAX_LOG = 3000; // Extrato: every change to the points, newest last
+js	const MAX_MARKS = 200;
+js	const MAX_PACKINGS = 40;
+js	const MAX_PAGES = 20000;
+js	const MAX_PLACES = 30, HOURS = 72;
+js	const MAX_ROOMS = 40;
+js	const MAX_STEP = 200;
+js	const MAX_STEPS = 60;
+js	const MAX_TURNS = 16;
+js	const MAX_USE_COUNT = 600;
+js	const PER_MAX = 60;
+js	const PLATFORM_IC = { google: "calendar-days", caldav: "server", ms365_calendar: "briefcase", o365: "briefcase", remote_calendar: "link", ics_calendar: "link", holiday: "party-popper", workday: "briefcase", todo: "list-checks" };
+js	const QUEUE_MAX = 60;
+js	const SITE_ASS = { disney: 'https://www.disneyplus.com/', hbo: 'https://play.hbomax.com/', globoplay: 'https://globoplay.globo.com/', apple: 'https://tv.apple.com/' };
+js	const SNOOZE_MIN = 15;
+js	const SOURCES_ASS = { netflix: ['Netflix', 'Importar da Netflix'], prime: ['Prime Video', 'Importar do Prime Video'],
+js	const STORE_DAYS = 14;
+js	const WINDOW_MS = 2 * 3600 * 1000; // sent up to 2 h after the time (the app was off at the time)
+js	const [SNOW, SNOW_AND_RAIN, STORM] = [[1066, 1114, 1117, 1210, 1213, 1216, 1219, 1222, 1225, 1255, 1258, 1279, 1282], [1069, 1072, 1168, 1171, 1198, 1201, 1204, 1207, 1249, 1252], [1192, 1195, 1243, 1246]];
+js	const [SRC, UNTIL] = [8 * 60, 22 * 60]; // o dia de quem combina alguma coisa
+js	const body = html`<div class="form-field">${lbl('pencil', 'Nome', 'cat-nome')}<textarea class="inp one-line" rows="1" id="cat-nome" maxlength="40" aria-required="true" placeholder="${uniqueOnes() ? 'Ex.: Favoritos' : SAMPLE_CAT[F.k || f.k]}" enterkeyhint="done" .value=${valorVivo(F.nome)}></textarea></div>${kind}
+js	const everyOne = appsQuestions(e), g = everyOne.length ? [SCAM] : [], pad = everyOne.slice(0, 6).concat(g), modelList = g.concat(everyOne.length ? [HOW] : [], everyOne.slice(6, 26));
+js	const looseTimes = (list) => (Array.isArray(list) ? [...new Set(list.map(normTime).filter(Boolean))].sort().slice(0, 24) : []);
+js	const modelQuestions = () => { const at = defaultQuestions(); return appQuestions().filter(t => !at.includes(t)).slice(0, 20); };
+js	const pend = entriesBetween(addYm(compToday(), -2), addYm(compToday(), 1)).filter(l => !l.pago && !(testes.has(l.recorrencia) && l.dc >= hj) && !l.ajuste && !isInflow(l) && !l.vinculo && !l.desconto);
+js	const people = s.participants.slice(0, 4);
+js	const queue = [...this.fila, { id, em: at, evento: event, dados: data }].filter(isValid).slice(-MAX_VOICE_NOTES);
+js	const zoneField = html`<div class="field"><label for="f-zone">Zona</label><input id="f-zone" class="input" name="zone" data-sug="f-zones" maxlength="120" autocomplete="off" .value=${valorVivo(F.zone)} placeholder="Ex.: Estante, Bancada"><datalist id="f-zones"></datalist></div>`;
+js	draw(chunks(lst.slice(0, 40).map(function(x){
+js	export const AVISAVAM = new Set(["google", "ms365_calendar", "office365"]);
+js	export const DUE_DAYS = 14;
+js	export const ENABLE_W = 10; // a tomada que mede: daqui para cima, está trabalhando
+js	export const GF = { renda: 70, subidas: 3, meta: [10, 20], seguidos: 3, cartao: 70, subiuMin: 20, subiuPct: 10, meses: 12, mesesHoras: 6, mesesFatura: 6, ranking: 8 };
+js	export const KEEP_CHECKS_DAYS = 120; // as marcações de Feito e de Pular; o Relatório conta por elas e, antes disso, pelo histórico
+js	export const KEEP_DAYS = 400;
+js	export const KM_MAX = 2000000;
+js	export const MAX_ACTIONS = 10;
+js	export const MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+js	export const MAX_ATTACHMENT = 15 * 1024 * 1024; // each attachment (the server and the screen say the same)
+js	export const MAX_BACKUPS = 10;
+js	export const MAX_BLOCKS_OUT = 60;
+js	export const MAX_DOCS = 30;
+js	export const MAX_EQUIPS = 10;
+js	export const MAX_FLIGHTS = 20;
+js	export const MAX_ITEMS = 300;
+js	export const MAX_NOTE = 4000;
+js	export const MAX_NOTES = 30;
+js	export const MAX_NOTE_COUNT = 2000;
+js	export const MAX_PLACE_COUNT = 10;
+js	export const MAX_READINGS = 400;
+js	export const MAX_REPAIRS = 500;
+js	export const MAX_ROOMS = 40;
+js	export const MAX_SECONDS = 2 * 3600;
+js	export const MAX_SENTENCES = 60;
+js	export const MAX_SHEET = 4000;
+js	export const MAX_SHEETS = 600;
+js	export const MAX_STEP = 200;
+js	export const MAX_STEPS = 60;
+js	export const MAX_TEXT_OUT = 1500;
+js	export const MAX_VOICE_NOTES = 300;
+js	export const NB_MAX = 1000 * 1000; // bytes de uma fonte de texto (o limite do Google é 1 MB)
+js	export const OTHER_UNTIL = { minutos: 600, horas: 10, dias: 365, meses: 120, anos: 10 };  // o número do Outro: de 1 a tanto
+js	export const SHEET_DAYS = 120; // até onde o app guarda as marcas das doses
+js	export const STOPPED_BAD = 60; // 🔴 parado há mais de 60 dias
+js	export const STOPPED_DAYS = 30; // entra no ranking dos parados
+js	export const STOP_POINT = 30; // dias na lista: as mesmas paradas dos Gráficos
+js	export const STORE_DAYS = 400;
+js	export const VOICE_MAX_S = 120;
+js	export const [MAX_TASKS, MAX_MODELS, DAYS_LIMIT, MAX_DONE] = [40, 20, 365, 60];
+js	export const clearDaysOff = v => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && iso(pData(x)) === x))].sort().slice(-400);
+js	export const defaultQuestions = () => [...new Set([...(CH_SUGGESTIONS[S.ui.tab] || []), ...appQuestions()])].slice(0, 6);
+js	export const isVideo = (url) => /(?:^|\.)(?:instagram\.com|tiktok\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|kwai\.com)$/i.test(domainOf(url));
+js	export const viaInternet = (local) => /https?:\/\/|\b(meet\.google|google meet|zoom\.us|zoom|teams\.microsoft|microsoft teams|skype|online|on-line|videochamada)\b/i.test(local || "");
+js	export const zapOf = (f) => `https://wa.me/${f.length <= 11 ? "55" : ""}${f}`;
+js	export var KEY_CHAT = 'ofertas-bairro:chat', CHAT_MAX = 40, CHAT_TURN_LIMIT = 12, CHAT_VOICE_MAX_S = 60;
+js	export var TZ = 'America/Sao_Paulo';
+js	for (const rt of rep.rotinas.slice(0, 30)) rowOf(rt.nome, [rt.tipo === "manutencao" ? "Manutenção" : "Rotina", rt.quem, rt.comodos.join(", "), restOf(rt.previstas, rt.porVir, until)], accountOf(rt.feitas, rt.previstas, rt.pct, rt.porVir), rt.pct == null ? "#667085" : "#151922");
+js	history: sc.history.slice(0, 10),
+js	html`<div class="yt-learn-more"><ol><li>Instale o Crawl4AI num computador que fica ligado, com 4 GB de memória livres. O ${site('https://docs.crawl4ai.com/core/self-hosting/', 'passo a passo')} é deles.</li>
+js	if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data > today || data < toIsoDay(addDays(now, -60))) throw coded("invalid_format", "O dia do pagamento vai de hoje até 60 dias atrás.");
+js	if (!n || n.length > 60) throw new Refusal("Escreva o nome da pessoa.");
+js	if (!video || !video.videoWidth || !this._cam || this._cam.shots.length >= 6) return;
+js	if (batches.length) b.vencem = batches.sort((a, c) => String(a.data).localeCompare(String(c.data))).slice(0, 6);
+js	if (current) itemList = [...entriesBetween(addYm(ym, -2), addYm(ym, -1)).filter(l => !l.pago && !l.ajuste && !l.vinculo && !l.desconto && l.dc < hj), ...itemList];
+js	if (d.description !== undefined) x.description = String(d.description ?? "").slice(0, 20000);
+js	if (f.size > 5 * 1024 * 1024){ msg.className = 'hint err'; msg.textContent = 'O arquivo passa de 5 MB, o máximo para importar.'; return; }
+js	if (n && good.length) out[n] = good.sort(byDay).slice(-MAX);
+js	if (out.length < 25) out.push({ name: x.charAt(0).toUpperCase() + x.slice(1), details: "", cat: "outros", qty: "1", value, zone: "", existing: "", confidence: "media", on: true });
+js	if (out.length >= 150) return out;
+js	if (state.listas.length >= 20) return;
+js	if (state.reposicao.length >= 200){ toast('A reposição chegou a 200 itens.'); return; }
+js	images = Array.isArray(images) ? images.slice(0, 6) : [];
+js	ingredientes: itemList(r.recipeIngredient || r.ingredients).flatMap((x) => (typeof x === "string" ? lineBreak(x) : [])).map((x) => x.slice(0, 200)).slice(0, MAX_INGREDIENTS),
+js	leituras: [...readings.values()].sort((a, b) => (a.em < b.em ? -1 : 1)).slice(-MAX_READINGS),
+js	name: (typeof b.name === "string" ? b.name.slice(0, 60).trim() : "") || "Sem nome",
+js	newOne.push({ conta: account, tipo: i.tipo, la: String(i.la), nome: String(i.nome || "").trim().slice(0, 60) || "Sem nome", grava: !!i.grava });
+js	notes: (e.description || "").trim().slice(0, 4000),
+js	nunca_produtos:arr(p.nunca_produtos).map(function(t){ return cuts(String(t).trim(), 40); }).filter(function(t){ return norm(t); }).slice(0, 100)},
+js	onPick: (id) => this._setForm({ equips: [...new Set([...equips, id])].slice(0, 10), eqQ: "", eqMore: false, eqAdding: false }),
+js	persist(d => { const l = d.ajustes.email_de || []; if (!l.includes(v)) d.ajustes.email_de = [...l, v].slice(0, 20); });
+js	return [...new Set((Array.isArray(products) ? products : []).map((p) => String(p || "").replace(/\s+/g, " ").trim().slice(0, 80)).filter(Boolean))].slice(0, PRODUCTS_LIST);
+js	return available && !backups.some((b) => now - b.date < 7 * 86400000);
+js	return out.sort().slice(0, 24);
+js	return this._chatPool().filter((t) => !at.includes(t)).slice(0, 20);
+js	return { current, next, later: timed.slice(next.length), soon: soon.slice(0, 3), late, groups, contas: accounts, allDay };
+js	return { lista: [...itemList, measurement].sort(byDay).slice(-MAX), medida: measurement };
+js	sessionStorage.setItem(SAVE_KEY, JSON.stringify(this._chat.messages.slice(-30)));
+js	state.historico = state.historico.slice(-300);
+js	store.putInTasks(String(msg.campo || ""), (Array.isArray(msg.itens) ? msg.itens : []).slice(0, 500).map((i) => ({ ...i, summary: String(i.summary || "") })));
+js	text = String(text || '').trim().slice(0, 2000);
+js	text ? `\nMensagem:\n"""\n${text.slice(0, 20000)}\n"""` : "",
+js	this._aiPick = await this.hass.callWS({ type: "resolvia/ai/suggest", items: items.slice(0, 150) });
+js	var ss = allItems.toSorted(function(a, c){ return !!a.site_novo - !!c.site_novo || (Number(identical(c)) - Number(identical(a))) || pu(a) - pu(c); }).slice(0, 6);
+js	{ id: 'microsoft365', nome: 'Microsoft 365', re: /microsoft ?365|office ?365/i, fonte: page('microsoft365'), dominio: 'microsoft.com', planos: [{ plano: 'Personal', moeda: 'BRL', mensal: 51, anual: 509 }, { plano: 'Family', moeda: 'BRL', mensal: 60, anual: 599 }] },
+js	{ id: 'nabucasa', nome: 'Home Assistant Cloud', re: /nabu ?casa|home assistant cloud/i, fonte: page('nabucasa'), dominio: 'nabucasa.com', planos: [{ plano: 'Mensal', moeda: 'USD', mensal: 6.5, anual: 65 }] },
+js	}).slice(0, 20), idsLists = {};
+kt	const val MAX = 100
+kt	for ((n, u) in uris.take(6).withIndex()) {
+kt	private const val MAX_PURCHASES = 60
+py	"action": {"buttons": [{"type": "reply", "reply": {"id": i, "title": t[:20]}} for i, t in buttons[:3]]}}})
+py	"beneficios": assets[:MAX_BENEFITS], "fonte": r.get("fonte") if text.url_ok(r.get("fonte")) else None, "em": dates.now()}
+py	"capa_tmdb": str(t.get("capa_tmdb") or "")[:90], "sinopse": _txt(t.get("sinopse"), 1200), "generos": genres_pt(_names(t.get("generos"), 12)),
+py	"dia": x["dia"] if re.fullmatch(r"\d{4}-\d\d-\d\d", str(x.get("dia") or "")) else "", "arquivos": [_row(a, 80) for a in file_list[:3]]})
+py	"dias": a.get("dias"), "prazo": a.get("prazo")} for a in behind[:30]]}}
+py	"historico": filtered_hist[:120],
+py	"investimentos": prompts._contribution_without_balance(prompts.ai_clean({"itens": raw.get("investimentos") or []}, d))[:20],
+py	"itens": len(with_), "maior_desconto": found[0]["desconto"] if found else None, "ofertas": found[:10]}}
+py	"itens": ran_out[:SENSOR_ITEMS], "esta_semana": week[:SENSOR_ITEMS],
+py	"lancamentos": prompts.ai_clean_cash({"itens": raw.get("lancamentos") or []}, d)[:30],
+py	"manutencoes": sorted((m for m in man if m["data"] or m["limite_km"]), key=lambda m: m["data"] or "9999")[:20]}
+py	"messages": [r for r in log if messages.channel_for(r) == "telegram"][:30]}
+py	"nome": str(it.get("nome") or "").strip()[:80] or "Investimento",
+py	"quantidade": len(out), "itens": out[:20]}}
+py	"quem": [p for p in (t.get("quem") if isinstance(t.get("quem"), list) else []) if isinstance(p, str) and PERSON_RE.match(p)][:12],
+py	"recebe": [r for r in receives if isinstance(r, str) and r][:20], "agenda_on": d.get("agenda_on") is True, "agenda": calendar[:MAX_SENDERS],
+py	"registro": [r for r in reg if messages.channel_for(r) == "whatsapp"][:30],
+py	"registro_mcp": [dict(r, texto=ia.without_ids(r.get("texto"))) for r in reg if messages.channel_for(r) == "mcp"][:30],  # Também nas gravadas antes
+py	"series": [{"nome": t["nome"], "parou": R.ep_txt(t["temp"], t["ep"])} for t in seeing[:20]]}},
+py	"tipo": kind, "descricao": str(it.get("descricao") or "").strip()[:80] or ("Recebimento" if kind == "receita" else "Gasto"),
+py	"unit_of_measurement": "garantias", "state_class": "measurement", "itens": rows[:SENSOR_ITEMS]}}
+py	"unit_of_measurement": "itens", "state_class": "measurement", "itens": hour[:SENSOR_ITEMS], "proximos_7_dias": nxt[:SENSOR_ITEMS]}}
+py	("baterias", "Baterias fracas", "As baterias com 20% ou menos.", ""),
+py	APPS_MAX = 300
+py	APPS_READ_MAX = 60
+py	ATTACHMENT_MAX = 15 * 1024 * 1024  # cada anexo, como os arquivos da Conversa (chat_attachments)
+py	BACKUPS_MAX = 10  # Ficam os últimos; os mais velhos saem (cada um leva as fotos: a pasta share enchia)
+py	BACKUP_DAYS = 7
+py	BATCH = 100  # o máximo de textos por pedido, nos dois caminhos
+py	BNET_MAX = 500
+py	BRAND_ROWS = 40  # as linhas guardadas (os amados e os odiados entram sempre)
+py	BY_GROUP = 10  # a OpenAI pede menos de 10 ferramentas por grupo; o último pode ficar menor
+py	CARD_LIMIT = 70.0       # % do limite usado: passou, vermelho
+py	CART_MAX = 40
+py	CHATGPT_WEB_SEARCH = {"type": "web_search", "user_location": {"type": "approximate", "country": "BR"}}
+py	CHAT_MAX_FILE = 6
+py	COMPARES = {"gemini-4-carbon": "o mais capaz", "gemini-3.5-flash-lite": "o mais barato"}
+py	COST_DAYS = 120
+py	COUNTRIES = {"br": ("amazon.com.br", "ler.amazon.com.br", "pt_BR"), "us": ("amazon.com", "read.amazon.com", "en_US")}
+py	COUNTRY = "BR"
+py	DAYS = 120
+py	DAYS, STAYS = 3, 7  # quantos dias antes começa a avisar; quantos dias depois de acabar ainda pergunta
+py	DAYS_LEFT = 7  # sem pedir há tantos dias, entra nos Avisos
+py	DROPPED_PCT, DROPPED_DAYS, DROPPED_AGAIN = 5, 3, 7
+py	EMAILS_MAX = 30          # os últimos e-mails com PDF guardados
+py	EPIC_BRAZIL = "?locale=pt-BR&country=BR&allowCountries=BR"
+py	FALLBACK_BETA = "server-side-fallback-2026-07-01"
+py	GOOGLE = "vertexaisearch.cloud.google.com"  # o Gemini manda cada página por um endereço de passagem do Google
+py	INCOME_LIMIT = 70.0        # % da renda comprometida: passou, vermelho
+py	INV_DAYS = 7
+py	IS_VALID = 110 * 60     # a apiKey dura 2 horas
+py	LIMIT = "Pelo CorrerIA vão até 5 arquivos de cada vez (fotos e PDFs), 20 MB ao todo."
+py	MAX = 20
+py	MAX = 200       # etiquetas de uma vez
+py	MAX = 300
+py	MAX = 60
+py	MAX, TIMES_MAX, INTEREST_MAX = 20, 600, 100
+py	MAX_ACCOUNTS = 5
+py	MAX_ATTACHMENTS = 5
+py	MAX_ATTACHMENTS_BYTES = 20 * 1024 * 1024
+py	MAX_BACKUPS = 10
+py	MAX_BACKUPS, BACKUP_DAYS = 10, 7  # Ficam os 10 últimos, e o Criar backup sozinho faz um por semana
+py	MAX_BACKUPS, MAX_VERSIONS = 10, 3
+py	MAX_BENEFITS = 200
+py	MAX_BENEFITS = 8
+py	MAX_BODY = 25 * 1024 * 1024
+py	MAX_BYTES = 20 * 1024 * 1024
+py	MAX_CARDS = 200
+py	MAX_CATALOGS = 6
+py	MAX_CATEGORIES = 40
+py	MAX_CELL = 49_000  # o Google aceita 50 mil letras numa célula
+py	MAX_CHAT_FILE = 6  # O clipe da Conversa (Tirar foto, Escolher fotos, Escolher arquivo); Até 6, fotos e PDFs juntos
+py	MAX_CHAT_TURNS, MAX_CHAT_TEXT, MAX_CHAT_ACTIONS = 12, 2000, 6
+py	MAX_CHOICES, MAX_TEXT = 40, 120
+py	MAX_CONNECTIONS = 20
+py	MAX_CONNECTIONS = 30
+py	MAX_CONVERSATIONS = 30  # as conversas guardadas de cada login (as mais velhas saem)
+py	MAX_CONVERSATION_PHOTOS = 6  # Até 6 numa mensagem
+py	MAX_CORRERIA_FILE = 6  # As fotos e os PDFs de uma mensagem do CorrerIA
+py	MAX_DAYS_OFF = 400  # Os dias marcados com Não trabalhei
+py	MAX_DIFF, MAX_TEXT = 200_000, 8000
+py	MAX_DISLIKED = 200
+py	MAX_EMAILS = 12
+py	MAX_EVENTS = 60
+py	MAX_FAVORITES = 60
+py	MAX_FILES, MAX_DEPTH = 20_000, 5
+py	MAX_FOLDER = 600 * 1024 * 1024
+py	MAX_FOUND = 12  # na lista
+py	MAX_FUNDS = 40
+py	MAX_GAMES, MAX_OTHERS = 30, 12
+py	MAX_GOALS = 10
+py	MAX_GOALS = 100
+py	MAX_HISTORY = 16            # as últimas mensagens de cada pessoa que vão junto com a pergunta
+py	MAX_HOUR_ENTRIES = 5000
+py	MAX_IMPORT = 120 * 1024 * 1024
+py	MAX_ITEMS = 1000
+py	MAX_ITEMS = 40
+py	MAX_ITEM_PHOTOS = 12
+py	MAX_LINES = 60000
+py	MAX_LIST = 200   # itens numa busca
+py	MAX_LIST_COUNT = 105  # cabem todas as prontas e mais algumas da pessoa
+py	MAX_LOG = 60             # as últimas mensagens que a tela mostra
+py	MAX_MEDIA = 20 * 1024 * 1024  # foto, PDF ou áudio que a pessoa manda (o WhatsApp deixa documento até 100 MB)
+py	MAX_MESSAGES = 60
+py	MAX_NAME, MAX_LOOK, MAX_SHOWN = 60, 80, 240  # letras
+py	MAX_NEW_FLYERS = 3  # lojas com folheto novo lido pela IA em cada busca (as outras ficam para a próxima)
+py	MAX_NOTE_COUNT = 2000
+py	MAX_OFFERS_OB = 12  # de cada família, as melhores
+py	MAX_OFFER_SEARCH = 40
+py	MAX_OPEN = 40  # ao mesmo tempo
+py	MAX_PAGES = 12
+py	MAX_PAGES = 20  # o máximo de uma busca deles
+py	MAX_PAGES = 30
+py	MAX_PARTNERS = 20
+py	MAX_PARTS = 40
+py	MAX_PCM = RATE * 2 * 121      # 2 minutos (a Alexa toca até 4)
+py	MAX_PENDING, MAX_LEARNED = 30, 60
+py	MAX_PERIOD = 400   # dias de uma busca de lançamentos
+py	MAX_PERKS = 15
+py	MAX_PER_ROOM = 60
+py	MAX_PHOTO_COUNT = 1000                 # as cópias guardadas de um álbum
+py	MAX_PHOTO_COUNT = 6
+py	MAX_READ = 12
+py	MAX_RECENT = 20
+py	MAX_REGION = 12
+py	MAX_REQUEST = 80   # letras: o pedido inteiro à vista no aviso, sem precisar abri-lo
+py	MAX_ROUNDS = 500
+py	MAX_ROUNDS, MAX_STAGES, MAX_QUESTION, MAX_REQUEST, MAX_NAME, MAX_WHEN = 20, 30, 160, 600, 40, 160
+py	MAX_SAVED = 60   # mensagens que ficam guardadas
+py	MAX_SCREEN = 40
+py	MAX_SEARCH = 8          # bancos numa busca
+py	MAX_SEARCH_SITES = 6
+py	MAX_SENDERS = 12
+py	MAX_SENSORS = 40
+py	MAX_SENTENCES, MAX_LETTERS = 60, 240
+py	MAX_SERVICES, MAX_KNOWN, FEWEST_KNOWN = 60, 24, 5
+py	MAX_SOLD = 500  # Os Vendidos guardados (os mais antigos saem)
+py	MAX_SPREADSHEETS = 40
+py	MAX_STORED = 60
+py	MAX_TEXT = 2000     # uma mensagem da pessoa
+py	MAX_TEXTS = 100
+py	MAX_TICKERS = 40
+py	MAX_TITLES = 3000
+py	MAX_TOOLS = 100  # de cada app; o GerencIA tem mais de 60, e o que passa do limite se perde
+py	MAX_TOOLS = 200    # de cada um
+py	MAX_TOPICS = 30
+py	MAX_VERSIONS = 3
+py	MIN_TITLES, MAX_TITLES = 2, 30
+py	MONTH_LIMIT, ITEMS_LIMIT, TASKS_LIMIT, CALENDAR_LIMIT = 1000, 200, 500, 500  # o máximo que cada ferramenta manda por vez
+py	NEAR_LIMIT = 0.9  # A partir de 90% do Limite por mês, o Agora avisa
+py	NEVER_MAX = 40  # o tamanho de uma palavra de Nunca mostrar, o mesmo da tela (o #nuncaProdIn e o normaliza)
+py	NOT_A_SITE = ("google.", "facebook.", "instagram.", "linkedin.", "youtube.", "tiktok.", "twitter.", "x.com", "wa.me", "whatsapp.",
+py	OF_ALL = {"gmail.com", "googlemail.com", "hotmail.com", "hotmail.com.br", "outlook.com", "outlook.com.br", "live.com", "msn.com", "icloud.com", "me.com",
+py	OTHERS_SITES = {"google.com", "google.com.br", "bing.com", "buscape.com.br", "zoom.com.br", "jacotei.com.br", "bondfaro.com.br"}
+py	PAGES_MAX = 40       # as páginas da biblioteca da Epic (100 por página)
+py	PAID_DAYS = 60  # Até quantos dias atrás vai a data do pagar
+py	PC_MAX = 200
+py	PLATFORMS = {"myshopify.com", "lojaintegrada.com.br", "mercadoshops.com.br", "lojavirtualnuvem.com.br", "nuvemshop.com.br", "commercesuite.com.br",
+py	PLAYLISTS_LIMIT = 20
+py	PRICES_DAYS_MAX = 400
+py	PRICES_ITEMS_MAX = 600
+py	PRICES_MAX = 200                   # jogos por conferência de preços
+py	PROG_DAYS = 400
+py	PSN_PAGES = 60          # cada lista: até 6.000 jogos jogados ou troféus, e 1.440 comprados
+py	PURCHASES_MAX = 300
+py	REDIRECTS = "vertexaisearch.cloud.google.com"  # o Google dá o link dele no lugar do da página
+py	REMEMBER_MAX = 2000  # produtos com a categoria escolhida; passou disso, sai o mais antigo
+py	ROSE_MIN, ROSE_PCT = 20.0, 10.0  # a categoria que subiu: pelo menos R$ 20 e 10% a mais que no mês anterior
+py	SERIES = {"selic": 432, "cdi": 4389, "ipca": 13522, "tr": 226}
+py	SITE_SEARCH_ITEMS = 15
+py	SOURCES = {"netflix": "Netflix", "prime": "Prime Video", "disney": "Disney+", "hbo": "HBO Max", "globoplay": "Globoplay", "apple": "Apple TV", "outro": "Outro"}
+py	STATION_BRANDS = {"ipiranga", "shell", "petrobras", "br", "ale", "raizen", "texaco", "esso", "branca", "bandeira", "vibra", "sim", "atem"}
+py	STORES, STEPS, MAX_BODY, MAX_MACHINES = 40, 120, 4_000_000, 5
+py	STORES_DAYS, STORES_READ, MAX_STORES = 90, 60, 12  # o Procurar lojas: os e-mails dos últimos dias, quantos lê (só o cabeçalho) e quantas mostra
+py	STORE_DAYS = 7          # o que ninguém guardou sai
+py	UPLOAD_MAX = 4 * 1024 ** 3
+py	VECTOR_BATCH = 100  # o batchEmbedContents aceita até 100 textos por pedido
+py	WAR_WINDOW = 90  # as garantias que acabam nos próximos 90 dias
+py	WEB_SEARCH = {"type": "web_search_20260318", "name": "web_search", "max_uses": 3, "user_location": {"type": "approximate", "country": "BR"}}
+py	XBOX_TITLES_MAX = 1000  # os jogos do histórico (o titlehub dá até esse tanto de uma vez)
+py	_NFCE_PEND[:] = [file, out[:30]]
+py	_save(LEARNED_FILE, "formas", items[:MAX_LEARNED])
+py	action, entries = body.get("acao"), [x for x in (body.get("itens") if isinstance(body.get("itens"), list) else []) if isinstance(x, dict)][:200]
+py	aj["pix"] = {_name(n): written_key(*pix_key(c)) for n, c in list(p.items())[:PIX_MAX] if isinstance(c, str) and _name(n) and pix_key(c)[0]}
+py	and (s.get("attributes") or {}).get("device_class") == "energy" and (s.get("attributes") or {}).get("state_class") in ("total_increasing", "total")][:20]
+py	and (s.get("attributes") or {}).get("state_class") in ("total_increasing", "total")][:20]
+py	answer = self._find({"query": question[:400], "search_depth": "basic", "max_results": MAX_PAGES, "start_date": since.isoformat(), "include_published_date": True, "include_usage": True,
+py	answer = self._find({"query": question[:400], "search_depth": "basic", "max_results": MAX_RESULTS, "country": "brazil", "include_usage": True})
+py	d = google_post(GOOGLE_TEXT, {"textQuery": q, "pageSize": 20, "languageCode": "pt-BR", "regionCode": "BR", "locationBias": around}, key, PLACE_FIELDS)
+py	d = graph_get("me/accounts", {"fields": "name,instagram_business_account{id,username}", "limit": 50}, token)
+py	d["ajustes"]["dicas_fora"] = list(dict.fromkeys([*outside, found[0]["id"]]))[-200:]
+py	data = reading.ai_task(d, "beneficios", "GerencIA: ler benefícios", benefit_reading.prompt(src, "", check[:14000], price=price, account=origin.startswith("conta:"), options=options))
+py	do_send = benefit_reading.excerpts(text) if url else text[:14000]
+py	do_send = miles.excerpts(text) if url else text[:14000]
+py	findings.append((n, {"id": mid, "de": whose(who_is, addr), "assunto": subject[:140] or "Sem assunto", "dia": when, "arquivos": [a["nome"] for a in attachments[:missing_receipt.MAX_FILES]]}))
+py	for attachment in attachments[:6]:
+py	for c in d["consumiveis"][:500] if isinstance(c, dict) and str(c.get("nome") or "").strip()]
+py	for c in item_list[:MAX]:
+py	for f in item_list[:MAX]:
+py	for f in missing[:16]:
+py	for i in ([i for i in all_items if IS_HISTORY.search(letters_only(i.filename))] or all_items)[:MAX_SPREADSHEETS]:
+py	for img in (datum.get("imagens") or [])[:8]:
+py	for it in (p.get(k) or [])[:40]:
+py	for it in _item_list(parsed)[:120]:
+py	for it in _item_list(parsed)[:20]:
+py	for it in items[:CART_MAX]:
+py	for n in sorted(set(git(r, "ls-files", "--others", "--exclude-standard")[1].splitlines()) - a["novos"])[:200]:
+py	for origin, m in [(o, m) for o, m in memo.items() if m.get("busca") and m.get("nome") and not (m.get("marketplace") and names.mkt_id(m["nome"]) not in mkts)][:MAX_SEARCH_SITES]:
+py	for origin, m in stores[:MAX_CATALOGS]:
+py	for raw in items[:25]:
+py	for raw in items_in[:120]:
+py	for raw in text.splitlines()[:MAX_LINES]:
+py	for v in actives[:4]:
+py	for x in (data.get("titulos") if isinstance(data.get("titulos"), list) else [])[:MAX_READ]:
+py	for x in (datum.get("itens") if isinstance(datum.get("itens"), list) else [])[:INVOICE_ITEMS]:
+py	for x in (names if isinstance(names, list) else [])[:100]:
+py	for x in _pages(account, api_versions.address("google_calendar", url), {"maxResults": 250, "minAccessRole": "reader", "fields": "nextPageToken,items(id,summary,summaryOverride,primary,accessRole)"}):
+py	for x in d["itens"][:PAID_ITEMS] if isinstance(d.get("itens"), list) else []:
+py	for x in items[:BOOKS] if isinstance(x, dict) and ASIN_RE.fullmatch(str(x.get("asin") or "")) and x.get("title")]
+py	h.send_json({"versao": settings.VERSION, "itens": out[:2000], "categorias": cats})
+py	h.send_json({"versao": settings.VERSION, "ligado": enabled.consumables_enabled(), "consumiveis": out[:500],
+py	if (reg.get(k) or {}).get("itens") != i["similares"][:6]:  # os mesmos de antes (o que a busca manteve): fica a data deles
+py	if len(data) > 100:
+py	if len(data) >= 6:
+py	if len(hist) > 300:  # fica o que foi mais comprado e saiu por último
+py	if len(item_list) >= 100:
+py	if len(item_list) >= 20:
+py	if not isinstance(body["nfce_ignorar"], list) or len(body["nfce_ignorar"]) > 100:
+py	if not isinstance(v, list) or len(v) > 100 or not all(isinstance(x, str) and (x in all_items if all_items else catalog.ID_RE.match(x)) for x in v):
+py	if not isinstance(v, list) or len(v) > 30 or not all(isinstance(x, str) and house_speakers.ID.fullmatch(x) for x in v):
+py	linhas=[x for x in rows if x.get("amado")] + middle[:BRAND_ROWS] + [x for x in rows if x.get("odiado")])
+py	na = economia_request("POST", body={"acao": "na_lista", "nomes": [it["name"] for it in items[:500]]}, due_date=LIST_DUE).get("na_lista")
+py	name_list = (items or shopping_list.list_names(cfg))[:SITE_SEARCH_ITEMS]
+py	o = {"descricao": str(it.get("descricao") or "").strip()[:60] or ("Crédito" if k == "creditos" else "Desconto"), "valor": v}
+py	out["vantagens"] = advantage[:MAX_PERKS]
+py	out["vencem"] = sorted(batches, key=lambda x: x["data"])[:MAX_BATCHES]
+py	overdue_limit = today - timedelta(days=62)
+py	projetos=[{"id": str(x["id"])[:20], "nome": str(x["nome"])[:80]} for x in (c.get("projetos") or [])[:200]])
+py	q = {"pageSize": 100, "filter": "notebook.is_owner = true", **({"pageToken": page} if page else {})}
+py	r = self.account.ask_for("GET", _gmail() + "?" + urllib.parse.urlencode({"q": q, "maxResults": 100, **({"pageToken": page} if page else {})}))
+py	return (datetime.now(timezone.utc) - timedelta(hours=3)).date().isoformat()
+py	return [a for a in item_list if isinstance(a, dict) and a.get("b64")][:MAX_CORRERIA_FILE]
+py	return [hero] + [x[1] for x in rows[:14]]
+py	return [x for x in (attachment_list if isinstance(attachment_list, list) and attachment_list else [attachment]) if isinstance(x, dict)][:6]
+py	return any(text.norm(m) in n for m in [*list(store_list.MARKETPLACES.values()), "magazine luiza", "aliexpress", "temu", "shein", "submarino"])
+py	return coupons[:30]
+py	return dict(list(out.items())[-REMEMBER_MAX:])
+py	return dict(list(out.items())[:MAX_SERVICES])
+py	return file_list[:300], cleaned("\n".join(text), MAX_DIFF)
+py	return list(dict.fromkeys(p for p in v if isinstance(p, str) and PERSON_RE.match(p)))[:20] if isinstance(v, list) else []
+py	return list(dict.fromkeys(x for x in (v if isinstance(v, list) else []) if isinstance(x, str) and ID_RE.fullmatch(x)))[:BY_ITEM]
+py	return list(dict.fromkeys(x for x in value if isinstance(x, str) and SENSOR_RE.fullmatch(x)))[:MAX_SENSORS]
+py	return list(out.values())[-200:]
+py	return list(tags.values())[-MAX_PER_ROOM:]
+py	return out[-MAX_HOUR_ENTRIES:]
+py	return out[:LENT_NAMES]
+py	return out[:MAX_EMAILS]
+py	return out[:MAX_SEARCH]
+py	return out[:MAX_TOOLS]
+py	return self.submit(200, allergy.allergies(allergy._allerg_items([dict(i, produto=i["produto"][:120]) for i in items[:400] if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])))
+py	return self.submit(200, at_home.at_home([n[:120] for n in names[:400] if isinstance(n, str) and n.strip()]))
+py	return self.submit(200, generics.generics(allergy._allerg_items([dict(i, produto=i["produto"][:120]) for i in items[:400] if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])))
+py	return self.submit(200, inventory.list_photos([n[:120] for n in names[:400] if isinstance(n, str) and n.strip()]))
+py	return self.submit(200, {"da_lista": offers.offers_on_list(config.load_config(), data_files.read_json(settings.OFFERS, {}) or {}, [x for x in items if isinstance(x, str)][:500])})
+py	return sorted(best.values(), key=lambda p: p["equivale"])[:6]
+py	return sorted(games, key=lambda g: (g["ate"] or "9999", g["nome"]))[:MAX_GAMES], sorted({k for g in found for k in g["lojas"]} - set(STORES))[:MAX_OTHERS]
+py	return sorted(out, key=lambda x: x["nome"].lower())[:60]
+py	return sorted(out, key=lambda y: y["preco"])[:MAX_PARTNERS]
+py	return sorted({x for x in v if isinstance(x, str) and _DATA_RE.match(x) and calc.parse_data(x)})[-MAX_DAYS_OFF:]
+py	return str(text).strip()[:6000]
+py	return text.strip()[:6000]
+py	return text[:1500]
+py	return txt.strip()[:12000] if len(re.findall(r"[A-Za-z0-9]", txt)) > 60 else ""
+py	return {"tmdb": x.get("id"), "nome": c["nome"], "capa": c["capa"], "sinopse": c["sinopse"], "itens": movies[:60]}
+py	return {k: " ".join(str(v or "").split())[:40] for k, v in list(value.items())[:MAX_CHOICES] if isinstance(k, str) and SENSOR.fullmatch(k)}
+py	sensors = (d.get("ajustes") if isinstance(d.get("ajustes"), dict) else {}).get("compras_sensores")
+py	stores[c] = sorted(stores[c], key=lambda x: x["distancia_km"])[:30]
+py	text = "\n".join(a["legendas"])[:2000] or ("Mandei uma foto." if n == 1 else f"Mandei {n} fotos.")
+py	time.sleep(1.1)  # a chave do plano grátis de antes: uma busca por segundo
+py	when, today = (f"{today}T12:00:00-03:00", today) if today else (dates.now(), dates.today_br())

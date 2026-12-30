@@ -94,7 +94,7 @@ describe("o leitor das folhas do MemorIA", () => {
     for (const ok of [sheetOk, byTask.sheetOk]) {
       assert.deepEqual(ok({ id: "a-1_B", titulo: "  Trocar   o gás ", bloco: "x", texto: "segredo" }), { id: "a-1_B", titulo: "Trocar o gás" });
       assert.deepEqual(ok({ id: "a" }), { id: "a", titulo: "Folha" });
-      assert.equal(ok({ id: "a", titulo: "x".repeat(300) }).titulo.length, 120);
+      assert.equal(ok({ id: "a", titulo: "x".repeat(300) }).titulo.length, 200);
       for (const bad of [null, "a", {}, { id: 3 }, { id: "a/b" }, { id: "x".repeat(65) }]) assert.equal(ok(bad), null);
     }
   });

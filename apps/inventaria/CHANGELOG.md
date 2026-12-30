@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.264.18
+
+- **Consertos**: o botão do WhatsApp de quem consertou usa o código do país da casa. Precisa do ResolvIA 2.212.0. O nome e o que foi feito vêm inteiros.
+
 ## 1.264.17
 
 - **Relatório e Gráficos**: o número dos quadrinhos no mesmo tamanho dos outros módulos.

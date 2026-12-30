@@ -6,6 +6,7 @@ import { F, has, colorVars, parseListText, why, taskOrItem, countOf } from "../h
 import { icon } from "../helpers/icon.js";
 import { store } from "../core/keys.js";
 import { SpeakBase } from "../shared/speak.js";
+import { restOf, unread } from "../shared/unread.js";
 
 const LAST_LIST_KEY = "resolvia.lastList";
 
@@ -122,6 +123,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     const target = this._list(this._form.target);
     const live = () => token === this._importToken && this._sheet === "import";
     const keep = appending ? this._form.items || [] : [];
+    const pending = appending ? this._form.rest : null;
     const merge = (found, lists = [], rooms = [], equips = []) => {
       const seen = new Set(keep.map((i) => i.text.trim().toLowerCase()));
       // the room of the equipment, when the AI gave the equipment but no room
@@ -139,15 +141,15 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       });
       if (!live()) return;
       const found = res.items || [];
-      const rest = res.resto || "";
+      const rest = unread(pending, res.resto || "", res.fotos_resto && images ? images.slice(-res.fotos_resto) : []);
       if (!found.length && !rest) {
         const msg = text ? "Não encontrei nada para adicionar nessa mensagem." : "Não achei nada para adicionar nessa foto. Tente mais de perto e com boa luz.";
-        if (appending) this._setForm({ step: "review", note: msg, rest: "" });
+        if (appending) this._setForm({ step: "review", note: msg, rest: pending });
         else this._setForm({ step: text ? "text" : "pick", error: msg });
         return;
       }
       this._haptic("success");
-      this._setForm({ step: "review", items: merge(found, res.lists || [], res.rooms || [], res.equips || []), provider: res.provider || null, note: rest ? "A IA parou no meio: falta ler o fim da mensagem." : null, error: null, rest });
+      this._setForm({ step: "review", items: merge(found, res.lists || [], res.rooms || [], res.equips || []), provider: res.provider || null, note: rest ? `A IA parou no meio: ${restOf(rest)}.` : null, error: null, rest });
     } catch (err) {
       if (!live()) return;
       if (text) {
@@ -158,13 +160,13 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
             items: merge(local),
             provider: "local",
             note: "A IA não respondeu, então separei por linhas e vírgulas.",
-            rest: "",
+            rest: unread(pending, "", images || []),
           });
           return;
         }
       }
       const no = why(err, "A IA não respondeu. Tente de novo.");
-      if (appending) this._setForm({ step: "review", note: no });
+      if (appending) this._setForm({ step: "review", note: no, rest: unread(pending, "", images || []) });
       else this._setForm({ step: text ? "text" : "pick", error: no });
     }
   }
@@ -185,11 +187,11 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     else this._setForm({ error: "Não encontrei nada para adicionar nesse texto." });
   }
 
-  /** O fim da mensagem que a IA não chegou a ler: o que vier se junta ao que já está na revisão. */
+  /** O fim da mensagem e as fotos que a IA não chegou a ler: o que vier se junta ao que já está na revisão. */
   _readRest() {
-    const text = this._form.rest;
-    this._setForm({ step: "loading", note: null, prevStep: "review", loadingText: "Lendo o resto…" });
-    return this._runExtract({ text, appending: true });
+    const { text, images } = this._form.rest;
+    this._setForm({ step: "loading", note: null, rest: null, prevStep: "review", loadingText: "Lendo o resto…" });
+    return this._runExtract({ text, images: images.length ? images : undefined, appending: true });
   }
 
   _setImportItem(i, changes) {

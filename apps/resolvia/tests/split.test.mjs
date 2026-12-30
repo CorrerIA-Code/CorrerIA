@@ -59,7 +59,7 @@ describe("a conta da divisão", () => {
 
 describe("o que se guarda", () => {
   it("de quem é e quem não faz: nomes curtos, sem repetir", () => {
-    assert.deepEqual(cleanField("quem", { [HOME]: { varrer: " Ana ", b: "", c: 5, d: "x".repeat(60) } }), { [HOME]: { varrer: "Ana", d: "x".repeat(40) } });
+    assert.deepEqual(cleanField("quem", { [HOME]: { varrer: " Ana ", b: "", c: 5, d: "x".repeat(260) } }), { [HOME]: { varrer: "Ana", d: "x".repeat(200) } });
     assert.deepEqual(cleanField("nao_faz", { [HOME]: { varrer: ["Ana", "Ana", "", 3, "Davi"], b: [], c: "Ana" } }), { [HOME]: { varrer: ["Ana", "Davi"] } });
   });
 

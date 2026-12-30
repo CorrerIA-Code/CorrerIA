@@ -21,7 +21,7 @@ export function repairsHtml(it) {
     const isValid = c.garantia && stillMissing(localDay(c.garantia)) >= 0;
     return html`<li><span class="ttx"><b>${c.nome}</b>${c.oque ? html`<span>${c.oque}</span>` : ""}<span>${[warBr(c.data), c.valor ? money(c.valor) : ""].filter(Boolean).join(" · ")}</span>
         ${c.garantia ? html`<span class="con-warranty${isValid ? " worth" : ""}">${ic("seguro", "sm")}${isValid ? "Na garantia até" : "A garantia acabou em"} ${warBr(c.garantia)}</span>` : ""}</span>
-        ${c.fone ? html`<a class="btn con-zap" href="https://wa.me/${c.fone.length <= 11 ? "55" : ""}${c.fone}" target="_blank" rel="noopener noreferrer" aria-label="Chamar ${c.nome} no WhatsApp">${ic("chat")}WhatsApp</a>` : ""}</li>`; })}</ul>${btn}`;
+        ${c.zap ? html`<a class="btn con-zap" href="https://wa.me/${c.zap}" target="_blank" rel="noopener noreferrer" aria-label="Chamar ${c.nome} no WhatsApp">${ic("chat")}WhatsApp</a>` : ""}</li>`; })}</ul>${btn}`;
 }
 /**
  * O preço do conserto ao lado do que o app sabe do item (quanto vale usado, quanto custa um novo, a idade, a garantia e o que já foi gasto) e o

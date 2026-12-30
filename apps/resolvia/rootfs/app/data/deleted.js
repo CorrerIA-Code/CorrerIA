@@ -6,7 +6,6 @@ import crypto from "node:crypto";
 import { taskKey } from "../helpers/task-key.js";
 
 export const STORES = 30 * 86400000;
-export const MAX_ITEMS = 300;
 
 const itemOk = (x) => !!x && typeof x.id === "string" && Number.isFinite(x.em) && typeof x.lista === "string" && !!x.item && typeof x.item.summary === "string" && !!x.tinha;
 
@@ -38,7 +37,7 @@ export class Stored {
   didDelete(itemList, name, whichOnes) {
     if (!whichOnes.length) return;
     const newOnes = whichOnes.map((x) => ({ id: crypto.randomBytes(6).toString("hex"), em: this.agora(), lista: itemList, nome: name, ...x }));
-    this.itens = [...newOnes, ...this.itens].slice(0, MAX_ITEMS);
+    this.itens = [...newOnes, ...this.itens];
     this.gravar();
   }
 

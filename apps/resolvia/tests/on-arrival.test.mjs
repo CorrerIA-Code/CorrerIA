@@ -132,7 +132,7 @@ describe("o que o ResolvIA guarda", () => {
     const dir = tmpDir("rv-chegar-st-");
     const st = new Store(dir, fakeLog());
     assert.deepEqual(placesList(["zone.a", "zone.a", "person.x", 3, "zone.B"]), ["zone.a"]);
-    assert.equal(placesList(Array.from({ length: 30 }, (_, i) => `zone.z${i}`)).length, 10);
+    assert.equal(placesList(Array.from({ length: 30 }, (_, i) => `zone.z${i}`)).length, 30);
     st.setArrive("todo.casa", "Comprar pilhas", ["zone.mercado", "zone.home"]);
     assert.deepEqual(st.arriveFor("todo.casa", " comprar  PILHAS"), ["zone.mercado", "zone.home"]);
     st.setArrive("todo.casa", "Comprar pilhas AA", ["zone.mercado"], "Comprar pilhas");

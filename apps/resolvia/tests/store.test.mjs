@@ -245,10 +245,10 @@ describe("normalize", () => {
       });
     }
 
-    it("rooms and equips: several ids per task (2.31): a list, each once, at most 10; one stays a plain id", () => {
+    it("rooms and equips: several ids per task (2.31): a list, each once, as many as there are; one stays a plain id", () => {
       const raw = { "todo.casa": { Dois: ["pia_1", "ar_1", "pia_1"], Um: ["pia_1"], Nada: [], Ruim: ["a b", 5], Meio: ["ok_1", "a b"], Muitos: Array.from({ length: 12 }, (_, i) => `i${i}`) } };
       const d = normalize({ rooms: raw, equips: raw });
-      const want = { "todo.casa": { dois: ["pia_1", "ar_1"], um: "pia_1", meio: "ok_1", muitos: Array.from({ length: 10 }, (_, i) => `i${i}`) } };
+      const want = { "todo.casa": { dois: ["pia_1", "ar_1"], um: "pia_1", meio: "ok_1", muitos: Array.from({ length: 12 }, (_, i) => `i${i}`) } };
       assert.deepEqual(d.equips, want);
       assert.deepEqual(d.rooms, want);
     });
@@ -368,15 +368,15 @@ describe("Store: points", () => {
 });
 
 describe("Store: Serviço externo", () => {
-  it("true or who (cleaned, up to 60 characters), by the folded name; null or false removes", (t) => {
+  it("true or who (cleaned, up to 200 characters), by the folded name; null or false removes", (t) => {
     const { store, onDisk } = newStore(t);
     store.setExternal("todo.casa", "Trocar a Resistência", "  Eletricista   João  ");
     store.setExternal("todo.casa", "Consertar portão", true);
     assert.equal(store.externalFor("todo.casa", "trocar a resistencia"), "Eletricista João");
     assert.equal(store.externalFor("todo.casa", "Consertar Portão"), true);
     assert.equal(store.externalFor("todo.casa", "Lavar"), null);
-    store.setExternal("todo.casa", "x", "y".repeat(80));
-    assert.equal(store.externalFor("todo.casa", "x").length, 60);
+    store.setExternal("todo.casa", "x", "y".repeat(280));
+    assert.equal(store.externalFor("todo.casa", "x").length, 200);
     store.setExternal("todo.casa", "x", false);
     store.setExternal("todo.casa", "Consertar portão", null);
     store.setExternal("todo.casa", "Trocar a resistência", "   ");
@@ -1006,13 +1006,13 @@ describe("Store: the deadlines of the app (2.58.0, the lists that take no date)"
 
 describe("Store: the notes of the app (2.166.0, the lists that take no notes)", () => {
   it("by the name of the task; a rename takes them along; a task gone loses them (the done ones keep theirs); checked on loading", async () => {
-    const { cleanNote, MAX_NOTE } = await import("../rootfs/app/data/store.js");
+    const { cleanNote } = await import("../rootfs/app/data/store.js");
     assert.equal(cleanNote("  Duas\r\ncartelas  "), "Duas\ncartelas");
     assert.equal(cleanNote("   "), null);
     assert.equal(cleanNote(null), null);
     assert.equal(cleanNote({ a: 1 }), null, "not a text");
     assert.equal(cleanNote(12), "12");
-    assert.equal(cleanNote("x".repeat(MAX_NOTE + 50)).length, MAX_NOTE);
+    assert.equal(cleanNote("x".repeat(4050)).length, 4000);
     const store = new Store(tmpDir(), fakeLog());
     const L = "todo.notas_da_assistente_shopping_list";
     assert.deepEqual(store.notas, {});
@@ -1057,11 +1057,11 @@ describe("photos of a task", () => {
   const A = "0123456789abcdef.jpg";
   const B = "fedcba9876543210.jpg";
   const C = "00112233aabbccdd.jpg";
-  it("kept by the name of the task, up to six, only file names of the app; a rename takes them along", async () => {
-    const { photoList, MAX_PHOTOS, PHOTO_RE } = await import("../rootfs/app/data/store.js");
+  it("kept by the name of the task, as many as the person wants, only file names of the app; a rename takes them along", async () => {
+    const { photoList, PHOTO_RE } = await import("../rootfs/app/data/store.js");
     assert.deepEqual(photoList([A, "../x.jpg", A, 7, "ABC.jpg", B]), [A, B]);
     assert.deepEqual(photoList("x"), []);
-    assert.equal(photoList(Array.from({ length: 9 }, (_, i) => `${String(i).repeat(16)}.jpg`)).length, MAX_PHOTOS);
+    assert.equal(photoList(Array.from({ length: 9 }, (_, i) => `${String(i).repeat(16)}.jpg`)).length, 9);
     assert.ok(PHOTO_RE.test(A) && !PHOTO_RE.test("a.jpg"));
     const store = new Store(tmpDir(), fakeLog());
     assert.deepEqual(store.photos, {});
@@ -1087,9 +1087,9 @@ describe("2.161.0: Anexos", () => {
   it("a PDF and a PNG are attachments like a photo; any other kind is not", () => {
     assert.deepEqual(photoList([P, "fedcba9876543210.png", J, "0123456789abcdef.docx", "../x.pdf"]), [P, "fedcba9876543210.png", J]);
   });
-  it("the name: no path, no control characters, up to 120 letters", () => {
+  it("the name: no path, no control characters, up to 200 letters", () => {
     assert.equal(attachmentName("../boleto\u0000 de\tluz?.pdf"), ".. boleto de luz .pdf");
-    assert.equal(attachmentName("x".repeat(300)).length, 120);
+    assert.equal(attachmentName("x".repeat(300)).length, 200);
     assert.equal(attachmentName(42), "");
   });
   it("kept with the file; out when the file leaves the task; a file in no task is left out when it opens again", () => {

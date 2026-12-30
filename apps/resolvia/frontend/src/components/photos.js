@@ -9,12 +9,12 @@ import { didNotSave, failedMsg, why, taskOrItem } from "../helpers/util.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 import { icon } from "../helpers/icon.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
+import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
 
 
-export const MAX_PHOTOS = 6;
 export const MAX_ATTACHMENT = 15 * 1024 * 1024;
 const FILE_RE = /^[a-f0-9]{16}\.(?:jpg|png|pdf)$/;
-const clean = (v) => (Array.isArray(v) ? v.filter((f) => typeof f === "string" && (FILE_RE.test(f) || f.startsWith("blob:"))) : []).slice(0, MAX_PHOTOS);
+const clean = (v) => (Array.isArray(v) ? v.filter((f) => typeof f === "string" && (FILE_RE.test(f) || f.startsWith("blob:"))) : []);
 const same = (a, b) => a.length === b.length && a.every((f, i) => f === b[i]);
 const isPdf = (x) => !!x && (x.type === "application/pdf" || /\.pdf$/i.test(x.name || ""));
 
@@ -121,32 +121,29 @@ export const PhotosMixin = (Base) =>
       const files = [...(list || [])].filter((x) => isPdf(x) || /^image\//.test(x.type || "image/"));
       const f = this._form;
       if (!f || !files.length) return;
-      const room = MAX_PHOTOS - clean(f.photos).length;
-      if (room <= 0) return this._showToast(taskOrItem(this._list(f.target), `No máximo ${MAX_PHOTOS} anexos por tarefa`, `No máximo ${MAX_PHOTOS} anexos por item`));
       const api = this.hass && this.hass.resolvia;
       // Só no formulário de onde partiram (também com outra janela por cima): com outro item aberto no meio do envio, a foto ia para ele
       const src = f.fotosDe || (this._fotosDe = (this._fotosDe || 0) + 1);
-      this._setForm({ fotosDe: src, photosBusy: (f.photosBusy || 0) + Math.min(room, files.length) });
+      this._setForm({ fotosDe: src, photosBusy: (f.photosBusy || 0) + files.length });
       const change = (fn) => {
         const parent = this._parentSheet;
         if (this._form && this._form.fotosDe === src) this._setForm(fn(this._form));
         else if (parent && parent.form && parent.form.fotosDe === src) this._parentSheet = { ...parent, form: { ...parent.form, ...fn(parent.form) } };
       };
-      for (const file of files.slice(0, room)) {
+      for (const file of files) {
         try {
           const pdf = isPdf(file);
           if (pdf && file.size > MAX_ATTACHMENT) throw new Error("O arquivo é grande demais (até 15 MB).");
           const blob = pdf ? file : await shrinkPhoto(file);
-          const itemName = String(file.name || "").slice(0, 120);
+          const itemName = String(file.name || "").slice(0, NAME);
           const name = api && api.uploadPhoto ? await api.uploadPhoto(blob, itemName) : URL.createObjectURL(blob);
           this._anexoInfo = { ...(this._anexoInfo || {}), [name]: { nome: itemName, tipo: pdf ? "PDF" : "JPG", tam: blob.size || 0, em: Date.now() } };
-          change((x) => ({ photos: [...clean(x.photos), name].slice(0, MAX_PHOTOS) }));
+          change((x) => ({ photos: [...clean(x.photos), name] }));
         } catch (err) {
           didNotSave(this, err, "um anexo", why(err, "Não consegui guardar o arquivo. Tente de novo."));
         }
         change((x) => ({ photosBusy: Math.max(0, (x.photosBusy || 1) - 1) }));
       }
-      if (files.length > room) this._showToast(taskOrItem(this._list(f.target), `No máximo ${MAX_PHOTOS} anexos por tarefa`, `No máximo ${MAX_PHOTOS} anexos por item`));
     }
 
     /**
@@ -315,7 +312,7 @@ export const PhotosMixin = (Base) =>
     _renderPhotosField(f) {
       if (f.mirrored) return nothing;
       const list = clean(f.photos);
-      const full = list.length + (f.photosBusy || 0) >= MAX_PHOTOS;
+      const mb = Math.round(list.reduce((n, x) => n + (((this._anexoInfo || {})[x] || {}).tam || 0), 0) / 1048576);
       const rows =
         list.length || f.photosBusy
           ? html`<div class="attachment-list">
@@ -324,10 +321,10 @@ export const PhotosMixin = (Base) =>
             </div>`
           : nothing;
       return html`<div class="field photos-field">
-        <span class="flabel">${icon("paperclip", "lbl-ic")}Anexos${list.length ? html` <span class="count">(${list.length})</span>` : nothing}</span>
+        <span class="flabel">${icon("paperclip", "lbl-ic")}Anexos${list.length ? html` <span class="count">(${list.length}${mb >= 10 ? `, ${mb} MB` : ""})</span>` : nothing}</span>
         <div class="chip-row photo-acts">
-          <button class="pick" ?disabled=${full} @click=${() => this._taskPhotoCamera()}>${icon("camera")}<span>Tirar foto</span></button>
-          <button class="pick" ?disabled=${full} @click=${() => this._taskPhotoInput()}>${icon("upload")}<span>Escolher arquivo</span></button>
+          <button class="pick" @click=${() => this._taskPhotoCamera()}>${icon("camera")}<span>Tirar foto</span></button>
+          <button class="pick" @click=${() => this._taskPhotoInput()}>${icon("upload")}<span>Escolher arquivo</span></button>
         </div>
         ${rows}
       </div>`;

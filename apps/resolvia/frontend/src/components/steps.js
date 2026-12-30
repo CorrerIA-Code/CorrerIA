@@ -7,10 +7,9 @@ import { rejectedField } from "../shared/rejected-field.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 import { icon } from "../helpers/icon.js";
 import { loadInto, renamedFrom, saveTask } from "../core/load.js";
+import { NAME } from "../../../rootfs/app/shared/text-sizes.js";
 
 
-export const MAX_STEPS = 60; // os mesmos do servidor (data/store.js)
-const MAX_STEP = 200;
 const BRAND = /^\s*(?:(?:[-*•–·]|\d{1,3}[.)])\s+)?(?:\[( |x|X|✓|✔)\]|([☐☑✅✔]))?\s*/u;
 
 /** Um texto colado, uma linha por passo, sem o tracinho, o número e a caixinha da frente (a marcada fica feita). */
@@ -23,14 +22,14 @@ export function readList(text) {
   );
 }
 
-/** Como o servidor guarda: sem os vazios nem os repetidos, no máximo 60. */
+/** Como o servidor guarda: sem os vazios nem os repetidos. */
 export function stepsOk(itemList) {
   const seenItems = new Set();
   const out = [];
   for (const p of itemList || []) {
-    const t = String(p.t || "").replace(/\s+/g, " ").trim().slice(0, MAX_STEP);
+    const t = String(p.t || "").replace(/\s+/g, " ").trim().slice(0, NAME);
     const k = taskKey(t);
-    if (!k || seenItems.has(k) || out.length >= MAX_STEPS) continue;
+    if (!k || seenItems.has(k)) continue;
     seenItems.add(k);
     out.push({ t, f: p.f === true });
   }
@@ -166,12 +165,12 @@ export const StepsMixin = (Base) =>
               ${f.mode === "add"
                 ? nothing
                 : html`<button type="button" class="check ${p.f ? "on" : ""}" role="checkbox" aria-checked=${p.f ? "true" : "false"} aria-label="Feito: ${p.t || "novo passo"}" @click=${() => change(i, { f: !p.f })}>${icon("check")}</button>`}
-              <textarea class="imp-text" rows="1" data-size="off" maxlength="200" .value=${p.t} placeholder="Escreva o passo ou cole a lista" aria-label="Passo ${i + 1}"
+              <textarea class="imp-text" rows="1" data-size="off" maxlength="${NAME}" .value=${p.t} placeholder="Escreva o passo ou cole a lista" aria-label="Passo ${i + 1}"
                 @keydown=${(e) => this._stepKey(e, i)} @paste=${(e) => this._pastesSteps(e, i)} @input=${(e) => change(i, { t: e.target.value })}></textarea>
               <button type="button" class="icon-btn mini" aria-label="Tirar o passo" @click=${() => this._setForm({ passos: ps.filter((_, j) => j !== i) })}>${icon("x")}</button>
             </div>`,
           )}
-          ${ps.length < MAX_STEPS ? html`<button type="button" class="pick ghost add-row" @click=${() => this._newStep(ps.length)}>${icon("plus")}<span>Adicionar passo</span></button>` : nothing}
+          <button type="button" class="pick ghost add-row" @click=${() => this._newStep(ps.length)}>${icon("plus")}<span>Adicionar passo</span></button>
         </div>
       </div>`;
     }
@@ -197,7 +196,7 @@ export const StepsMixin = (Base) =>
       const ps = this._form.passos || [];
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        if (ps[i] && ps[i].t.trim() && ps.length < MAX_STEPS) this._newStep(i + 1, true);
+        if (ps[i] && ps[i].t.trim()) this._newStep(i + 1, true);
       } else if (e.key === "Backspace" && ps[i] && !ps[i].t && i > 0) {
         e.preventDefault();
         this._setForm({ passos: ps.filter((_, j) => j !== i) });

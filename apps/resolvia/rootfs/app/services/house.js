@@ -160,7 +160,7 @@ export async function splitPeople() {
 
 /** Grava a divisão ([{entity_id, summary, quem}]) e manda a parte de cada um; devolve a quem o aviso não chegou. */
 export async function writeSplit(items, notify) {
-  const correct = (Array.isArray(items) ? items : []).slice(0, 200).map((i) => ({ entity_id: String(i.entity_id || ""), summary: String(i.summary || ""), valor: i.quem }));
+  const correct = (Array.isArray(items) ? items : []).map((i) => ({ entity_id: String(i.entity_id || ""), summary: String(i.summary || ""), valor: i.quem }));
   if (!correct.length) throw new Error("Nenhuma tarefa para dividir.");
   store.putInTasks("quem", correct);
   notifyData({ tarefa: true });
