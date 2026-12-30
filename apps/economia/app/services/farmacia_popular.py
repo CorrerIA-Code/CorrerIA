@@ -12,7 +12,6 @@ import unicodedata
 from services import official_tables
 
 TABLE = "popular-pharmacy"
-FARMACIAS = "https://infoms.saude.gov.br/extensions/SEIDIGI_DEMAS_PFPB_ENDERECOS/index.html"  # a busca oficial das farmácias do programa
 MESES = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
 
 _NUM = r"(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)"

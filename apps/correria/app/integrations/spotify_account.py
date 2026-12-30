@@ -25,9 +25,10 @@ import urllib.parse
 import urllib.request
 
 from integrations import notebook
+from shared import api_versions
 
 LOGIN = os.environ.get("CORRERIA_SPOTIFY_LOGIN", "https://accounts.spotify.com")
-API = os.environ.get("CORRERIA_SPOTIFY_API", "https://api.spotify.com/v1")
+API = os.environ.get("CORRERIA_SPOTIFY_API", "https://api.spotify.com/{v}")
 # As três primeiras são as que o tocador do navegador pede; as outras leem e mandam no que está tocando e leem as playlists
 SCOPES = "streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private"
 CLIENT_ID_RE = re.compile(r"[0-9a-f]{32}")
@@ -268,7 +269,7 @@ class SpotifyAccounts:
         left = self.wait_until.get(who, 0) - self.now()
         if left > 0:
             raise SpotifyError("busy", left)
-        url = API + path + ("?" + urllib.parse.urlencode(query) if query else "")
+        url = api_versions.address("spotify", API) + path + ("?" + urllib.parse.urlencode(query) if query else "")
         for renew in (False, True):
             request = urllib.request.Request(url, method=method, data=json.dumps(body or {}).encode() if method != "GET" else None,
                                              headers={"Authorization": f"Bearer {self.access(who, renew)[0]}", "Content-Type": "application/json"})

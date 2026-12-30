@@ -27,8 +27,9 @@ from services import missing_receipt
 from integrations import notebook
 from integrations.google_account import ErroGoogle
 import contextlib
+from shared import api_versions
 
-GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
+GMAIL = "https://gmail.googleapis.com/gmail/{v}/users/me/messages"
 LER = "https://www.googleapis.com/auth/gmail.readonly"
 PERMITIR = "Falta permitir o Gmail. Entre com o Google de novo e marque a caixa do Gmail."
 DIA = 86400
@@ -63,6 +64,10 @@ def _numero(v, padrao=0.0):
 def _puro(t):
     """Texto de fora numa mensagem da Conversa: sem os sinais que lá viram link, imagem, título ou negrito."""
     return " ".join(re.sub(r"[*_`#|~\\]", " ", str(t or "")).translate(str.maketrans("[]<>", "()‹›")).split())
+
+
+def _gmail():
+    return api_versions.address("gmail", GMAIL)
 
 
 def loja_do_dominio(dominio):
@@ -307,7 +312,7 @@ class Emails:
         achadas, usados = {}, set(self.escolhas()["remetentes"] + self.escolhas()["agenda"])
         for mid in self._ids(f"{parcel_phrases.gmail_query()} newer_than:{LOJAS_DIAS}d", 1)[:LOJAS_LE]:
             try:
-                msg = self.conta.pedir("GET", f"{GMAIL}/{urllib.parse.quote(mid, safe='')}?format=metadata&metadataHeaders=From&metadataHeaders=Authentication-Results")
+                msg = self.conta.pedir("GET", f"{_gmail()}/{urllib.parse.quote(mid, safe='')}?format=metadata&metadataHeaders=From&metadataHeaders=Authentication-Results")
             except ErroGoogle as err:
                 if err.codigo != 404:
                     raise
@@ -359,7 +364,7 @@ class Emails:
             raise ValueError("Esse e-mail não está mais no Gmail.")
         saem, cabe = [], missing_receipt.MAX_BYTES
         for a in missing_receipt.arquivos(msg)[:missing_receipt.MAX_ARQUIVOS]:
-            dado = a["dado"] or self.conta.pedir("GET", f"{GMAIL}/{urllib.parse.quote(mid, safe='')}/attachments/{urllib.parse.quote(a['id'], safe='')}").get("data")
+            dado = a["dado"] or self.conta.pedir("GET", f"{_gmail()}/{urllib.parse.quote(mid, safe='')}/attachments/{urllib.parse.quote(a['id'], safe='')}").get("data")
             try:
                 dado = missing_receipt.abre(dado)
             except ValueError:
@@ -374,7 +379,7 @@ class Emails:
     def _le_um(self, mid):
         """Um e-mail inteiro; {} se foi apagado."""
         try:
-            return self.conta.pedir("GET", f"{GMAIL}/{urllib.parse.quote(mid, safe='')}?format=full")
+            return self.conta.pedir("GET", f"{_gmail()}/{urllib.parse.quote(mid, safe='')}?format=full")
         except ErroGoogle as err:
             if err.codigo != 404:
                 raise
@@ -513,7 +518,7 @@ class Emails:
         """Os ids do que o Gmail achou, do mais novo para o mais velho. O Spam e a Lixeira ficam de fora."""
         ids, pagina = [], ""
         for _ in range(paginas):
-            r = self.conta.pedir("GET", GMAIL + "?" + urllib.parse.urlencode({"q": q, "maxResults": 100, **({"pageToken": pagina} if pagina else {})}))
+            r = self.conta.pedir("GET", _gmail() + "?" + urllib.parse.urlencode({"q": q, "maxResults": 100, **({"pageToken": pagina} if pagina else {})}))
             achados = r.get("messages")
             ids += [str(m["id"]) for m in (achados if isinstance(achados, list) else []) if isinstance(m, dict) and m.get("id")]
             pagina = r.get("nextPageToken")
@@ -526,7 +531,7 @@ class Emails:
         if not self.escolhas()["on"]:
             return 0
         try:
-            msg = self.conta.pedir("GET", f"{GMAIL}/{urllib.parse.quote(mid, safe='')}?format=full")
+            msg = self.conta.pedir("GET", f"{_gmail()}/{urllib.parse.quote(mid, safe='')}?format=full")
         except ErroGoogle as err:
             if err.codigo != 404:
                 raise

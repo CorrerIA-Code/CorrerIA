@@ -72,6 +72,12 @@ def versions():
             first = re.search(r"^## (\S+)", f.read(), re.M)[1]
         if version != first:
             bad.append(f"{os.path.basename(folder)}: o config.yaml diz {version}, e o CHANGELOG.md começa em {first}")
+        for copy in ("app/settings.py", "web/core/constants.js"):  # um módulo escreve a versão também no código
+            path = os.path.join(folder, *copy.split("/"))
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    if (found := re.search(r"""\bVERSAO = ["'](\d+\.\d+\.\d+)["']""", f.read())) and found[1] != version:
+                        bad.append(f"{os.path.basename(folder)}: o config.yaml diz {version}, e o {copy}, {found[1]}")
     return bad
 
 

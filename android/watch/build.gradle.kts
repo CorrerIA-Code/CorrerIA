@@ -10,7 +10,7 @@ android {
     defaultConfig {
         applicationId = "br.com.correria.app" // o mesmo do celular, e a mesma chave: é o que deixa um falar com o outro
         minSdk = 30
-        targetSdk = 36
+        targetSdk = 37
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0.$versionCode"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -32,7 +32,6 @@ android {
     sourceSets.named("androidTest") { kotlin.directories += "../shared/androidTest/java" }
     lint {
         abortOnError = true
-        disable += "OldTargetApi" // o mesmo do celular
     }
 }
 

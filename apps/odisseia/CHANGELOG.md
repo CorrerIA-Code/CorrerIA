@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.120.5
+
+- **Importar do Prime Video**: o link do exportador vem de uma tabela. Se ele sair do ar, o passo some e fica o caminho pela Amazon.
+
 ## 0.120.4
 
 - **Como faço para…?**: a parte comum aos módulos foi atualizada. Nada muda na tela.

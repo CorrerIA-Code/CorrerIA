@@ -101,7 +101,7 @@ def estado(chave=None):
                         **({"cota": context.YT.cota_hoje(settings.agora_iso()[:10])} if c["youtube_chave"] else {})),
         "telegram": telegram_inbox.on_screen(c, reg),
         "radio": {"on": c["radio_on"], "site": tables.address("radio_browser_site")},
-        "spotify": {"on": c["spotify_on"]}, "air": context.AIR.card(), "services": outside_keys.card(c), "tavily": context.TAVILY.card(),
+        "spotify": {"on": c["spotify_on"]}, "air": context.AIR.card(), "services": outside_keys.card(c, ["safe_browsing"] if context.SAFE_BROWSING.is_stopped else []), "tavily": context.TAVILY.card(),
         "leitor": context.CENTRAL.pages.card(c, [{"nome": u["nome"], "hoje": u["hoje"]} for u in context.CENTRAL.usado() if u["servico"] == "pagina" and u["hoje"]]),
         "graficos": {"ordem": c["graficos_ordem"], "ocultos": c["graficos_ocultos"]},
         "relatorio": {"ordem": c["relatorio_ordem"], "ocultos": c["relatorio_ocultos"]},

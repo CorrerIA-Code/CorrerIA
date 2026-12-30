@@ -7,19 +7,23 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import android.speech.RecognizerIntent
 import android.view.InputDevice
 import android.view.MotionEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import br.com.correria.app.HomeNetwork
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.regex.Pattern
 
 @RunWith(AndroidJUnit4::class)
 class WatchTest : WatchTestBase() {
@@ -55,6 +59,24 @@ class WatchTest : WatchTestBase() {
         assertFalse(home.isLinked)
         find(By.text(home.store.message))
         shot("3-wrong-code")
+    }
+
+    /** Para o emulador, o computador é o 10.0.2.2, um endereço de dentro de casa. Do Android 17 em diante, o relógio pergunta antes de falar com ele. */
+    @Test
+    fun siteAtHomeAsksFirst() {
+        assumeTrue("antes do Android 17, nada barra", Build.VERSION.SDK_INT >= 37)
+        val address = "https://10.0.2.2:8123"
+        assertTrue(HomeNetwork.isBlocked(ctx, address))
+        assertFalse(HomeNetwork.isBlocked(ctx, SITE))
+        openApp()
+        deliver("x", address)
+        find(By.text(DENY)).click()
+        find(By.text(Home.HOME_NETWORK))
+        shot("19-home-network-denied")
+        deliver("x", address)
+        find(By.text(ALLOW)).click()
+        waitUntil("a permissão") { HomeNetwork.isOpen(ctx) }
+        waitUntil("a tentativa de ligar", 40_000) { home.store.message == Home.OFFLINE } // o computador do teste não tem https
     }
 
     @Test
@@ -298,5 +320,11 @@ class WatchTest : WatchTestBase() {
         assertEquals("só a primeira tela e o que o celular chama ficam abertos", listOf("DoCelular", "Principal"), ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES).let { p ->
             (p.activities.orEmpty().filter { it.exported }.map { it.name } + p.services.orEmpty().filter { it.exported }.map { it.name }).filter { it.startsWith("br.com.correria") }.map { it.substringAfterLast('.') }.sorted()
         })
+    }
+
+    private companion object {
+        // a janela da permissão, no inglês do relógio do emulador
+        val ALLOW: Pattern = Pattern.compile("(?i)allow")
+        val DENY: Pattern = Pattern.compile("(?i)don.t allow")
     }
 }

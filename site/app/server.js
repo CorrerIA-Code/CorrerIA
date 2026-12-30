@@ -72,7 +72,8 @@ export function abrir(env = process.env) {
   const versao = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "version.json"), "utf8")).versao;
   const pessoas = new Pessoas(dados);
   const apps = montar({ segredo: pessoas.segredo, enderecos: JSON.parse(env.SITE_APPS || "{}"), quais: env.SITE_QUAIS ? env.SITE_QUAIS.split(",").map((x) => x.trim()) : null });
-  const acervo = new Casa(dados, { modo: () => ponte.modo(), gente: () => pessoas.d.daqui, site, fora: { log }, lugar: { log } });
+  const tables = createTables(dados, log);
+  const acervo = new Casa(dados, { modo: () => ponte.modo(), gente: () => pessoas.d.daqui, site, fora: { log, version: tables.apiVersion }, lugar: { log } });
   const ponte = new Ponte({ chave: env.SITE_CHAVE, site, midia: env.SITE_MIDIA || "/media", apps, ip: env.SITE_IP || "", casa: acervo, log });
   acervo.doHA = new DoHomeAssistant({ ponte, casa: acervo, log });
   const doHA = criaLogins((m) => ponte.comando(m), path.join(dados, "logins.json"));
@@ -82,7 +83,6 @@ export function abrir(env = process.env) {
     const l = ponte.base === "site" ? [] : await doHA();
     return l && [...l, ...pessoas.d.daqui.map((p) => ({ ...p, daqui: true }))].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   };
-  const tables = createTables(dados, log);
   const avisos = (acervo.avisos = new Avisos(dados, { pessoas, isPushService: tables.isPushService, admins: async () => ((await logins()) || []).filter((u) => u.admin).map((u) => u.id), mudou: () => acervo.mudouGente(), emitir: (...x) => acervo.emitir(...x), log }));
   acervo.aparelho = new Aparelhos(dados, { pessoas, casa: acervo });
   avisos.idDe = (sessao) => acervo.aparelho.idDe(sessao);

@@ -101,7 +101,7 @@ class DeviceDataActivity : Activity() {
         val card = ui.card(row, ui.text(i.description), gap = 10)
         val error = problems[i] ?: if (isOn && !DeviceData.isAllowed(this, i)) "O Android tirou a permissão. Desligue e ligue de novo." else ""
         if (error.isNotEmpty()) ui.append(card, ui.text(error, 15f, R.color.danger), 12)
-        if (problems[i] == RESTRICTED || problems[i] == DENIED) ui.append(card, ui.button("Informações do app", R.drawable.ic_info, onTap = ::openAppInfo), 12)
+        if (problems[i] == RESTRICTED || problems[i] == DENIED) ui.append(card, ui.button("Informações do app", R.drawable.ic_info) { openAppInfo() }, 12)
         if (i == Item.LOCATION && isOn && error.isEmpty() && !DeviceData.hasPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
             ui.append(card, ui.text("Com o aplicativo fechado, a localização para. Escolha «Permitir o tempo todo».", 15f, R.color.danger), 12)
             ui.append(card, ui.button("Permitir o tempo todo", R.drawable.ic_place) { requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), ALWAYS) }, 12)
@@ -151,8 +151,6 @@ class DeviceDataActivity : Activity() {
             startActivity(Intent(if (i == Item.APPS) Settings.ACTION_USAGE_ACCESS_SETTINGS else Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
     }
-
-    private fun openAppInfo() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, results: IntArray) {
         if (requestCode == ALWAYS) DeviceData.trackLocation(this)

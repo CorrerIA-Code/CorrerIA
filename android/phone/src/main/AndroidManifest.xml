@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- o site na rede da casa (HomeNetwork.kt): existe do Android 17 em diante, e só é pedida quando o endereço é de lá -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -108,11 +110,12 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- uma etiqueta de encostar nossa (TagCode.kt). Do targetSdk 37 em diante, o Android só a entrega com android:permission="android.permission.DISPATCH_NFC_MESSAGE" -->
+        <!-- uma etiqueta de encostar nossa (TagCode.kt). A permission deixa só o NFC do Android abrir aqui, e o Android 17 não entrega a etiqueta sem ela -->
         <activity
             android:name=".TagTouch"
             android:excludeFromRecents="true"
             android:exported="true"
+            android:permission="android.permission.DISPATCH_NFC_MESSAGE"
             android:taskAffinity=""
             android:theme="@style/AppTheme.Transparent">
             <intent-filter>

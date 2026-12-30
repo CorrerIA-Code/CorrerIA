@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.236.0
+
+- **Google, Microsoft, Spotify e WhatsApp**: a versão que o CorrerIA usa para falar com cada um vem de uma tabela. Quando uma delas muda, a nova chega sem atualizar o módulo.
+- **É golpe?**: se o Google mudar o endereço da lista de sites suspeitos, a resposta e o cartão **Google Safe Browsing** dizem que essa conferência está parada. O resto continua.
+- **Programar**: o guia para instalar o Codex abre no endereço de hoje.
+- **Android 17**: o aplicativo do celular e o do relógio funcionam nele. Se o seu site está na rede da casa, o Android pede para achar os dispositivos por perto. Permita: sem isso, o aplicativo não abre o site.
+
 ## 1.235.0
 
 - **Assuntos acompanhados**: escolha um assunto, como os mods de um jogo ou um autor, e a IA pesquisa na internet de tempos em tempos e conta só o que saiu de novo. Cada novidade vem com o nome, uma frase e o link, no celular, no Telegram ou nos dois. Ligue em **Mais › Configurações › Integrações › Acompanhar assuntos**, e a lista fica em **Mais › Assuntos acompanhados**.

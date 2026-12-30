@@ -15,13 +15,14 @@ import urllib.parse
 from integrations import google_account
 from integrations import microsoft_account
 from integrations.google_account import ErroGoogle
+from shared import api_versions
 
 DIA, MINUTO = 86400, 60
 DE_NOVO = 600  # a procura que falhou por um tempo (a rede, o Google fora do ar) tenta de novo em 10 minutos
 SEM_SITE = 3600  # no Home Assistant de verdade, pergunta de novo de hora em hora
 MAX_ITENS = 40
-CALENDARIOS = "https://www.googleapis.com/calendar/v3/users/me/calendarList"
-LISTAS = "https://tasks.googleapis.com/tasks/v1/users/@me/lists"
+CALENDARIOS = "https://www.googleapis.com/calendar/{v}/users/me/calendarList"
+LISTAS = "https://tasks.googleapis.com/tasks/{v}/users/@me/lists"
 DO_OUTLOOK = microsoft_account.GRAPH + "/me/calendars"
 
 
@@ -41,7 +42,7 @@ def agendas_google(conta, url=CALENDARIOS):
     e-mail como nome, e o id também é ele: vira «Agenda do Google» e «primary».
     https://developers.google.com/workspace/calendar/api/v3/reference/calendarList"""
     l = []
-    for x in _paginas(conta, url, {"maxResults": 250, "minAccessRole": "reader", "fields": "nextPageToken,items(id,summary,summaryOverride,primary,accessRole)"}):
+    for x in _paginas(conta, api_versions.address("google_calendar", url), {"maxResults": 250, "minAccessRole": "reader", "fields": "nextPageToken,items(id,summary,summaryOverride,primary,accessRole)"}):
         nome, minha = str(x.get("summaryOverride") or x.get("summary") or ""), x.get("primary") is True
         l.append({"la": "primary" if minha else str(x["id"]), "nome": "Agenda do Google" if minha and "@" in nome else nome,
                   "grava": x.get("accessRole") in ("owner", "writer", "writerWithoutPrivateAccess")})
@@ -50,11 +51,12 @@ def agendas_google(conta, url=CALENDARIOS):
 
 def listas_google(conta, url=LISTAS):
     """As listas do Google Tasks. https://developers.google.com/workspace/tasks/reference/rest/v1/tasklists/list"""
-    return [{"la": str(x["id"]), "nome": str(x.get("title") or ""), "grava": True} for x in _paginas(conta, url, {"maxResults": 100})]
+    return [{"la": str(x["id"]), "nome": str(x.get("title") or ""), "grava": True} for x in _paginas(conta, api_versions.address("google_tasks", url), {"maxResults": 100})]
 
 
 def agendas_outlook(conta, url=DO_OUTLOOK):
     """As agendas da conta, a principal primeiro. https://learn.microsoft.com/graph/api/user-list-calendars"""
+    url = api_versions.address("microsoft_graph", url)
     base, itens, onde = url.rsplit("/me/", 1)[0] + "/", [], url + "?" + urllib.parse.urlencode({"$top": 100, "$select": "id,name,canEdit,isDefaultCalendar"})
     while onde.startswith(base) and len(itens) < 1000:  # a página seguinte tem de ser do mesmo lugar: o acesso não vai para outro
         r = conta.pedir(onde)

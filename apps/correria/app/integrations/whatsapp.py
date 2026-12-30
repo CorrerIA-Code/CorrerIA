@@ -14,8 +14,9 @@ import urllib.request
 
 from helpers import messengers
 from services import service_errors
+from shared import api_versions
 
-GRAPH = "https://graph.facebook.com/v26.0"
+GRAPH = "https://graph.facebook.com/{v}"  # a versão vem da tabela (shared/api_versions.py)
 SPARE, SHORTEST = 96, 200  # letras: a folga de cada mensagem (um emoji conta como mais de uma) e o menor pedaço
 # Como a Meta diz que o texto passou do tamanho; o número, quando ela o escreve, é o que vale
 TOO_LONG = re.compile(r"at most (?P<n>\d{2,6}) char|too long|longer than|exceed\w*.{0,60}\b(?:length|characters)|\bmax(?:imum)?\b.{0,60}\b(?:length|characters)", re.I)
@@ -171,7 +172,7 @@ class WhatsApp:
     def _pedir(self, metodo, caminho, corpo=None):
         if not self.numero_id or not self.token:
             raise ErroWhatsApp("Falta configurar o WhatsApp (ID do número e token).")
-        req = urllib.request.Request(f"{self.base}/{caminho}", method=metodo,
+        req = urllib.request.Request(f"{api_versions.address('meta_graph', self.base)}/{caminho}", method=metodo,
                                      data=json.dumps(corpo).encode() if corpo is not None else None,
                                      headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"})
         try:

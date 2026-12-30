@@ -255,7 +255,7 @@ export class MockApi extends withFootball(withVoice(Object)) {
       malas: (this.malas.arruma(), this.malas.indice()), // Os remédios da viagem
       folhas: this.prefs.app.folhas_on ? this.folhasDe || {} : {}, // O Como se faz
       football: this.football.index(),
-      tempo: this.tempo || { tem: true }, // A previsão e os avisos do INMET
+      tempo: this.tempo || { tem: true }, pages: this.pages || { esocial: "https://www.gov.br/esocial/pt-br", ms365_calendar: "https://rogerselwyn.github.io/MS365-Calendar/" }, // A previsão e os avisos do INMET, e as páginas de fora
       diarista: this._diarista(), // O dia da diarista
       // A última medida de cada um
       medidas: (this.prefs.app.medidas || {}).on ? { pessoas: Object.entries(this._medidas()).map(([quem, l]) => ({ quem, ultimas: ultimas(l).map((x) => ({ ...x, recente: true })) })) } : null,

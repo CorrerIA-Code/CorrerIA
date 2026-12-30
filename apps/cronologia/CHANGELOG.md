@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.280.2
+
+- **eSocial e Outlook**: os links para as páginas de fora vêm de uma tabela. Se uma sair do ar, a tela diz onde procurar.
+
 ## 1.280.1
 
 - **Alertas da Defesa Civil**: se a lista muda de formato, a tela diz que os alertas estão parados e desde quando. Antes, parecia que não havia nenhum alerta.

@@ -147,7 +147,7 @@ class Handler(Pedido):
             if c == "/api/ratings":  # As notas do IMDb, do Rotten Tomatoes e do Metacritic, com a ficha aberta
                 return self.enviar(200, ratings.for_screen((q.get("id") or [""])[0]))
             if c == "/api/dados":
-                return self.enviar(200, {"backups": backup.backups(), "versoes": store.versoes(), "sem_espaco": backup.sem_espaco(), "tables": tables.LIMITS.for_screen()})
+                return self.enviar(200, {"backups": backup.backups(), "versoes": store.versoes(), "sem_espaco": backup.sem_espaco(), "pages": tables.pages(), "tables": tables.LIMITS.for_screen()})
             if c == "/api/assistidos":
                 if "grupo" not in q:
                     return self.enviar(200, watched.assistidos_tela())

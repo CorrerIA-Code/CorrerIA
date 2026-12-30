@@ -3,6 +3,7 @@
 {nome, titulo, descricao, entrada (JSON Schema), grava, apaga}. chamar devolve (texto, mudou)."""
 from datetime import date
 
+from data import tables
 from ai import chat
 from services import yearly_bills
 from services import hourly_salary
@@ -94,7 +95,7 @@ def chamar(nome, argumentos, d, hoje=None, bens=None, extras="", moedas=None, lu
     if nome == "horas":
         return hours._horas(d, a, hoje), False
     if nome == "imposto_de_renda":
-        return values._json(income_tax.texto(d, hoje, int(a["ano"]) if a.get("ano") else None)), False
+        return values._json(income_tax.texto(d, hoje, int(a["ano"]) if a.get("ano") else None, tables.address("health_expenses"))), False
     if nome == "acerto":
         return values._json(who_owes.texto(d, hoje)), False
     if nome == "cofrinhos":

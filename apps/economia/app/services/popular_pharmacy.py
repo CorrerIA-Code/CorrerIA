@@ -1,6 +1,6 @@
 """De graça na Farmácia Popular."""
 
-from services import farmacia_popular
+from services import farmacia_popular, official_tables
 from data import config
 from helpers import text_economia as text
 from services import restock
@@ -33,7 +33,7 @@ def de_graca_ofertas(of):
 
 def de_graca_tela(cfg, of):
     """O que a página recebe: o mês da lista, a busca oficial das farmácias e o que está nela."""
-    return {"lista": farmacia_popular.mes_da_lista(), "farmacias": farmacia_popular.FARMACIAS, "itens": de_graca_da_casa(cfg), "ofertas": de_graca_ofertas(of)}
+    return {"lista": farmacia_popular.mes_da_lista(), "farmacias": official_tables.address("popular_pharmacy_search"), "itens": de_graca_da_casa(cfg), "ofertas": de_graca_ofertas(of)}
 
 
 def de_graca_txt(g):

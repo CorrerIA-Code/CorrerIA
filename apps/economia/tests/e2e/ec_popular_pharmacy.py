@@ -3,6 +3,8 @@
 # sem a dose no nome e o que não é remédio ficam sem etiqueta, e o item que entra agora já vem com ela. 390 px escuro, 320 px claro e 1280 px claro.
 # A casa e as lojas são inventadas.
 import asyncio
+import json
+import os
 from datetime import datetime
 
 from playwright.async_api import async_playwright
@@ -21,7 +23,8 @@ FORA = """() => { const W = innerWidth, ruins = [];
     if (r.width && (r.right > W + 1 || r.left < -1)) ruins.push(e.className || e.tagName); }
   if (document.documentElement.scrollWidth > W) ruins.push('página ' + document.documentElement.scrollWidth);
   return ruins.slice(0, 4); }"""
-OFICIAL = "https://infoms.saude.gov.br/extensions/SEIDIGI_DEMAS_PFPB_ENDERECOS/index.html"
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app", "tables", "service-addresses.json"), encoding="utf-8") as _file:
+    OFICIAL = json.load(_file)["data"]["popular_pharmacy_search"]
 LINHA = "De graça na Farmácia Popular. O que levar"
 LEVAR = "O que levar Documento com foto e CPF. Receita médica na validade, do SUS ou particular. Ver farmácias do programa"
 TITULO = "De graça na Farmácia Popular "

@@ -15,7 +15,7 @@ import { digitado } from "./settings-messages.js";
 
 /* ----------: Programar. Os programas ficam no computador da pessoa; aqui vai o pedido e volta o andamento, na tela Programar e no fim da Conversa */
 const PG = { claude: 'Claude Code', agy: 'Antigravity', codex: 'Codex' }, PG_VIVO = ['fila', 'fazendo', 'pede'];
-const PG_INSTALAR = { claude: ['https://code.claude.com/docs/pt/setup', 'claude auth login'], agy: ['https://antigravity.google/docs/cli/overview/', 'agy'], codex: ['https://developers.openai.com/codex/cli', 'codex login'] };
+const PG_INSTALAR = { claude: ['https://code.claude.com/docs/pt/setup', 'claude auth login'], agy: ['https://antigravity.google/docs/cli/overview/', 'agy'], codex: ['https://learn.chatgpt.com/docs/codex/cli', 'codex login'] };
 export const comProg = e => !!((e || {}).prog || {}).tem && administra();
 const progVivos = () => ((S.prog || {}).pedidos || []).filter(p => PG_VIVO.includes(p.estado));
 function progVeio(r) {

@@ -34,6 +34,6 @@ def tested(body):
     return {field: test(key) if key else ""}
 
 
-def card(config):
-    """Para os cartões: só o fim de cada chave."""
-    return {name: {"key": ("••••" + config[field][-4:]) if config[field] else ""} for name, (field, _, _) in SERVICES.items()}
+def card(config, stopped=()):
+    """Para os cartões: só o fim de cada chave. stopped: os serviços que saíram do ar."""
+    return {name: {"key": ("••••" + config[field][-4:]) if config[field] else "", **({"stopped": True} if name in stopped and config[field] else {})} for name, (field, _, _) in SERVICES.items()}

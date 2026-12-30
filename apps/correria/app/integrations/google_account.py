@@ -88,8 +88,8 @@ def _api(url):
     """Qual das APIS é a do endereço. O caminho também diz: o do Gmail e o das planilhas são só deles."""
     u = urllib.parse.urlparse(url)
     onde = f"{u.hostname or ''}{u.path}"
-    if "/calendar/v3/" in onde or "/tasks/v1/" in onde:
-        return "calendar-json.googleapis.com" if "/calendar/v3/" in onde else "tasks.googleapis.com"
+    if "/calendar/v" in onde or "/tasks/v" in onde:
+        return "calendar-json.googleapis.com" if "/calendar/v" in onde else "tasks.googleapis.com"
     return "gmail.googleapis.com" if "gmail" in onde else "sheets.googleapis.com" if "sheets" in onde or "/spreadsheets" in onde else "drive.googleapis.com"
 
 

@@ -711,6 +711,15 @@
     "inventaria",
     "economia"
    ],
+   "api_versions.py": [
+    "correria",
+    "economia"
+   ],
+   "outside_pages.py": [
+    "economia",
+    "gerencia",
+    "odisseia"
+   ],
    "google_limits.py": [
     "correria",
     "inventaria",
@@ -1639,6 +1648,7 @@
    "service-addresses.json": [
     "cronologia",
     "correria",
+    "cronologia",
     "economia",
     "inventaria",
     "odisseia",
@@ -1668,6 +1678,10 @@
    "receipt-portals.json": [
     "correria",
     "inventaria"
+   ],
+   "api-versions.json": [
+    "correria",
+    "economia"
    ],
    "payment-codes.json": [
     "correria",

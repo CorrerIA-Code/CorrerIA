@@ -43,6 +43,7 @@ class ShareActivity : Activity() {
             Site(this).request("aparelho/mandar", d)
         } catch (e: IOException) {
             logWarning("compartilhar: o site não respondeu", e)
+            Notices.askHomeNetwork(this)
             return end("Sem ligação com o site. Compartilhe de novo.")
         }
         when {

@@ -105,7 +105,7 @@ Cole a mensagem ou o print e pergunte «é golpe?». No WhatsApp ou no Telegram,
 - **O Pix**: o tipo da chave e o valor do copia e cola. O nome escrito no código não prova nada: o verdadeiro aparece no banco, antes de pagar.
 - **O texto**: pressa, prêmio, pedido de senha, de código ou de dinheiro, número novo, programa para instalar.
 
-O CorrerIA nunca abre o link: só o nome do site sai da casa. Com o **Google Safe Browsing** ligado, a resposta diz também se o link está na lista de sites suspeitos do Google. **Sem sinal nenhum, isso não prova que é verdade.** A mensagem suspeita não entra nas próximas perguntas à IA.
+O CorrerIA nunca abre o link: só o nome do site sai da casa. Com o **Google Safe Browsing** ligado, a resposta diz também se o link está na lista de sites suspeitos do Google. Se o Google mudar o endereço da lista, a resposta e o cartão dizem que essa conferência está parada, e o resto continua. **Sem sinal nenhum, isso não prova que é verdade.** A mensagem suspeita não entra nas próximas perguntas à IA.
 
 ### O que vai para a IA em cada pergunta
 
@@ -1630,7 +1630,7 @@ O site em tela cheia, com um ícone no celular. Precisa do Android 12 ou mais no
 1. No GitHub, com a sua conta aberta, vá em **Actions**, escolha **CorrerIA - Android** e abra a execução mais nova do `main`.
 2. Em **Artifacts**, baixe o **CorrerIA-apk**. Abra o arquivo baixado e toque em `CorrerIA.apk`.
 3. O Android pede para permitir a instalação por aquele aplicativo. Permita e instale.
-4. Abra o CorrerIA, escreva o endereço do site e entre com o seu nome.
+4. Abra o CorrerIA, escreva o endereço do site e entre com o seu nome. Do Android 17 em diante, com o site na rede da casa, o celular pede para achar os dispositivos por perto. Permita: sem isso, o aplicativo não abre o site.
 5. Em **A sua conta**, ligue **Receber avisos**.
 
 **O que os módulos usam do celular**: em **A sua conta**, no cartão **Este celular**, toque em **Escolher o que os módulos usam**. Tudo começa desligado.
@@ -1660,7 +1660,7 @@ O dia, a lista de compras e as perguntas no pulso, num relógio com o Wear OS (A
 2. No relógio, abra as configurações, entre em **Sobre o relógio** e toque sete vezes no número da versão. Em **Opções do desenvolvedor**, ligue a **Depuração ADB** e a **Depuração sem fio**.
 3. No celular, no mesmo Wi-Fi, instale da Play Store o **Wear Installer 2** e mande por ele o `CorrerIA-watch.apk`.
 4. Abra o CorrerIA no relógio.
-5. No aplicativo do celular, em **A sua conta**, no cartão **Relógio**, toque em **Ligar o relógio**.
+5. No aplicativo do celular, em **A sua conta**, no cartão **Relógio**, toque em **Ligar o relógio**. Se o relógio pedir para achar os dispositivos por perto, permita.
 6. No relógio, desligue as duas opções do passo 2.
 
 - **Feito** marca a tarefa, a rotina, o remédio ou o item da lista. Outro toque desfaz.

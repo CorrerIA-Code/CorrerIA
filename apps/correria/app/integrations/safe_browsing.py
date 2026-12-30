@@ -1,4 +1,4 @@
-"""A lista de sites suspeitos do Google (Safe Browsing v5), para o «É golpe?»: sem custo, para uso não comercial, com a chave da casa. O endereço não sai
+"""A lista de sites suspeitos do Google (Safe Browsing), para o «É golpe?»: sem custo, para uso não comercial, com a chave da casa. O endereço não sai
 daqui: vai só o começo (4 bytes) do código SHA-256 de cada pedaço dele, e quem compara o código inteiro é o CorrerIA.
 https://developers.google.com/safe-browsing/reference"""
 import base64
@@ -15,24 +15,30 @@ import urllib.parse
 import urllib.request
 
 from services import scam_signs
+from shared import api_versions
 
-API = os.environ.get("CORRERIA_SAFE_BROWSING", "https://safebrowsing.googleapis.com/v5")
+API = os.environ.get("CORRERIA_SAFE_BROWSING", "https://safebrowsing.googleapis.com/{v}")  # a versão vem da tabela (shared/api_versions.py)
 KEY_RE = re.compile(r"^[A-Za-z0-9_-]{20,80}$")
 MAX_LINKS = 5
 MAX_BYTES = 512 * 1024
 MAX_KEPT = 5000
 PREFIX = 4
 ADVISORY = "https://developers.google.com/safe-browsing/v4/advisory"  # os termos pedem o crédito com este link, e «suspeito», nunca uma certeza
-TEST_URL = "http://testsafebrowsing.appspot.com/"  # o endereço do exemplo da documentação
+ANY_SITE = "example.com/"  # para testar a chave basta perguntar por um site qualquer: este é reservado para exemplos
 KINDS = {"SOCIAL_ENGINEERING": "suspeito de golpe, de imitar outro site para roubar dados", "MALWARE": "suspeito de ter vírus",
          "UNWANTED_SOFTWARE": "suspeito de instalar programa que ninguém pediu", "POTENTIALLY_HARMFUL_APPLICATION": "suspeito de ter um aplicativo perigoso"}
 BAD_KEY = "O Google não aceitou a chave. Ative a Safe Browsing API no projeto da chave e tente de novo."
 LIMIT = "As consultas da chave acabaram por hoje. Amanhã volta."
 SILENT = "O Google não respondeu. Tente de novo."
+STOPPED = "Esta conferência está parada: o Google mudou o endereço dela. O resto do «É golpe?» continua funcionando."
 
 
 class SafeBrowsingError(Exception):
     pass
+
+
+class VersionGone(SafeBrowsingError):
+    """O Google tirou do ar a versão que a tabela diz."""
 
 
 def _unescape(text):
@@ -98,14 +104,20 @@ def _bytes(text):
         return b""
 
 
+def _version():
+    return api_versions.address("safe_browsing", "{v}")
+
+
 def _ask(key, prefixes, timeout=8):
     """([(o código inteiro, os tipos)], por quantos segundos vale)."""
     query = [("key", key), ("alt", "json"), *(("hashPrefixes", base64.urlsafe_b64encode(p).decode().rstrip("=")) for p in prefixes)]
     try:
-        with urllib.request.urlopen(urllib.request.Request(f"{API}/hashes:search?{urllib.parse.urlencode(query)}", headers={"User-Agent": "CorrerIA"}), timeout=timeout) as r:
+        with urllib.request.urlopen(urllib.request.Request(f"{api_versions.address('safe_browsing', API)}/hashes:search?{urllib.parse.urlencode(query)}", headers={"User-Agent": "CorrerIA"}), timeout=timeout) as r:
             answer = json.loads(r.read(MAX_BYTES))
     except urllib.error.HTTPError as e:
         e.close()
+        if e.code in (404, 410):
+            raise VersionGone(STOPPED) from None
         raise SafeBrowsingError(LIMIT if e.code == 429 else BAD_KEY if e.code in (400, 401, 403) else SILENT) from None
     except (OSError, ValueError, http.client.HTTPException):  # o endereço leva a chave: o erro do programa não vai para o registro
         raise SafeBrowsingError(SILENT) from None
@@ -125,7 +137,13 @@ class Checker:
 
     def __init__(self, get_key, log):
         self.get_key, self.log = get_key, log
+        self.gone = ""  # a versão que o Google tirou do ar
         self.lock, self.kept = threading.Lock(), {}  # o começo do código -> (até quando vale, [(o código inteiro, os tipos)])
+
+    @property
+    def is_stopped(self):
+        """O Google tirou do ar a versão de agora? Com outra na tabela, vale a nova."""
+        return self.gone == _version()
 
     def _lookup(self, key, prefixes):
         now = time.time()
@@ -133,7 +151,12 @@ class Checker:
             missing = [p for p in prefixes if self.kept.get(p, (0,))[0] <= now]
         fresh = {}
         if missing:
-            found, seconds = _ask(key, missing)
+            try:
+                found, seconds = _ask(key, missing)
+                self.gone = ""
+            except VersionGone:
+                self.gone = _version()
+                raise
             fresh = {p: (now + seconds, [f for f in found if f[0].startswith(p)]) for p in missing}
             with self.lock:
                 if len(self.kept) > MAX_KEPT:
@@ -158,6 +181,8 @@ class Checker:
             found = self.check(links)
         except SafeBrowsingError as e:
             self.log("É golpe?: a lista do Google não respondeu:", e)
+            if isinstance(e, VersionGone):
+                return [], ["A conferência na lista de sites suspeitos do Google está parada: o Google mudou o endereço dela. O resto desta resposta continua valendo."]
             return [], ["Não consegui ver agora se o link está na lista de sites suspeitos do Google."]
         except ValueError:  # um endereço que não se lê
             return [], []
@@ -167,11 +192,11 @@ class Checker:
 
 
 def test_key(key):
-    """O Salvar e testar: pergunta pelo endereço de exemplo da documentação. ValueError com o que fazer."""
+    """O Salvar e testar: pergunta por um site de exemplo. ValueError com o que fazer."""
     if not KEY_RE.match(key):
         raise ValueError("Essa chave parece incompleta. A chave do Google começa com AIza e tem 39 letras.")
     try:
-        _ask(key, [_digest(expressions(TEST_URL)[0])[:PREFIX]])
+        _ask(key, [_digest(ANY_SITE)[:PREFIX]])
     except SafeBrowsingError as e:
         raise ValueError(str(e)) from None
     return key

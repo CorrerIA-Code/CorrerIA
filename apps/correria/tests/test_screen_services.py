@@ -81,6 +81,8 @@ class Services(Tela166):
                 self.cabe()
                 self.pg.locator(card).scroll_into_view_if_needed()
                 self.foto(f"services-safe-browsing-{width}")
+                self.assertEqual(self.pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.e.services.safe_browsing.stopped = true; render(); return document.querySelector('#stopped-safe_browsing').textContent.trim(); }"), safe_browsing.STOPPED)
+                self.cabe()
                 self.pg.click(f'{card} [data-a="service-key-delete"]')
                 self.aviso("Chave do Google Safe Browsing apagada")
                 self.assertEqual(S.ler_config()["safe_browsing_key"], "")

@@ -7,6 +7,7 @@ processo à parte (`python3 -I cmed.py planilha base`), e só as colunas usadas 
 `consulta` acha o remédio pelo código de barras ou, sem ele, pelo nome com a dose, e só com certeza: a mesma substância, a mesma dose, a
 mesma forma e a mesma quantidade. Na dúvida, nada: um preço máximo errado é pior que nenhum."""
 import codecs
+import hashlib
 import html
 import json
 import os
@@ -18,7 +19,7 @@ import zipfile
 from array import array
 from functools import lru_cache
 
-PAGINA = "https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos"
+OLD_DAYS = 60  # a Anvisa põe uma tabela nova quase todo mês: com mais que isso, o preço máximo pode ser outro
 BAIXA_MAX = 60 * 1024 * 1024  # a planilha tem uns 13 MB
 ABERTA_MAX = 400 * 1024 * 1024  # cada parte dela, aberta: a maior tem uns 70 MB
 TEXTOS_MAX, LINHAS_MAX, PEDACO = 3_000_000, 200_000, 1 << 18
@@ -26,14 +27,36 @@ TEXTOS_MAX, LINHAS_MAX, PEDACO = 3_000_000, 200_000, 1 << 18
 
 # ---------- a página e a planilha ----------
 
-def acha_link(pagina, endereco=PAGINA):
-    """(endereço, versão «20261224112947124») da lista do consumidor mais nova que a página mostra; (None, "") sem nenhuma. Só no mesmo site."""
-    melhor = (None, "")
-    for h, dia, hora in re.findall(r'href="([^"]*/lista_pmc_(\d{8})_(\d{1,12})\.xlsx(?:/@@download/file)?)"', pagina, re.I):
-        url = urllib.parse.urljoin(endereco, html.unescape(h))
-        if urllib.parse.urlsplit(url)[:2] == urllib.parse.urlsplit(endereco)[:2] and dia + hora > melhor[1]:
-            melhor = (url, dia + hora)
-    return melhor
+LINK = re.compile(r"""(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"'<>]{1,500})["'][^>]*>(.*?)</a>""")
+SHEET = re.compile(r"(?i)(.+\.xlsx)(?:/@@download/file|/view)?")
+
+
+CONSUMER = re.compile(r"(?<![a-z])(?:pmc|precos? maximos? (?:de venda )?(?:ao|do|para o) consumidor)(?![a-z])")
+GOVERNMENT = re.compile(r"(?<![a-z])(?:pmvg|governo)(?![a-z])")
+
+
+def _version(file, text):
+    """O dia e a hora do arquivo, «20261224112947124», pelo nome dele ou pelo que o link diz. Sem um dia, um código do nome, que muda quando sai outro arquivo."""
+    for year, month, day, hour in [*re.findall(r"(?<!\d)(20\d\d)[-_.]?([01]\d)[-_.]?([0-3]\d)(?:_(\d{1,12}))?(?!\d)", file),
+                                   *((y, m, d, "") for d, m, y in re.findall(r"(?<!\d)([0-3]\d)[-_./]?([01]\d)[-_./]?(20\d\d)(?!\d)", f"{file} {text}"))]:
+        if 1 <= int(month) <= 12 and 1 <= int(day) <= 31:
+            return year + month + day + hour
+    return "x" + hashlib.sha256(file.encode()).hexdigest()[:12]
+
+
+def acha_link(pagina, endereco):
+    """(endereço, versão) da lista do consumidor mais nova que a página mostra; (None, "") sem nenhuma. Acha pelo que o link diz que é, no texto ou no nome do arquivo: a Anvisa muda o
+    jeito do nome. Só uma planilha do mesmo site."""
+    found = []
+    for href, text in LINK.findall(pagina):
+        url, text = urllib.parse.urljoin(endereco, html.unescape(href).strip()), html.unescape(re.sub(r"<[^>]*>", " ", text))
+        sheet = SHEET.fullmatch(urllib.parse.urlsplit(url).path)
+        if sheet and urllib.parse.urlsplit(url)[:2] == urllib.parse.urlsplit(endereco)[:2]:
+            file = urllib.parse.unquote(sheet[1].rsplit("/", 1)[-1])
+            name = re.sub(r"[_-]+", " ", _limpo(f"{text} {file}"))
+            if CONSUMER.search(name) and not GOVERNMENT.search(name):
+                found.append((url, _version(file, text)))
+    return max(found, key=lambda x: x[1] if x[1][0] != "x" else "", default=(None, ""))
 
 
 def _pedacos(z, nome, fim):
@@ -419,7 +442,7 @@ def frase(x, reais):
         if x["receita"]:
             ps.append("com receita, a troca é com o farmacêutico ou o médico")
     if x["maximo"]:
-        ps.append(f"preço máximo por lei {reais(x['maximo'])}" + (f" ({x['quantos']})" if x.get("quantos") else "")
+        ps.append(f"preço máximo por lei {reais(x['maximo'])}" + (f", pela tabela da Anvisa de {x['tabela_velha']}, que tem mais de {OLD_DAYS} dias" if x.get("tabela_velha") else "") + (f" ({x['quantos']})" if x.get("quantos") else "")
                   + (f", e passa dele o preço de {', '.join(x['acima_nomes'])}" + ("; confirmar se é o mesmo laboratório" if x["conferir"] else "") if x.get("acima_nomes") else ""))
     return "; ".join(ps)
 

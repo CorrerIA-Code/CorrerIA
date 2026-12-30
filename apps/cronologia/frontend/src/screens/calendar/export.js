@@ -54,14 +54,14 @@ export const ExportScreen = (Base) => class extends Base {
   }
 
   _renderOutlookSheet() {
-    const admin = this._isAdmin();
+    const admin = this._isAdmin(), steps = (this._ix().pages || {}).ms365_calendar;
     return html`
       ${this._sheetHead("Outlook no Home Assistant")}
       <p class="sheet-note top">O CronologIA mostra o Outlook quando ele está no Home Assistant. Há dois caminhos:</p>
       <div class="help-card">
         <b>${icon("briefcase")}MS365 Calendar (HACS)</b>
         <p>Cria calendários normais no Home Assistant e, com a opção de editar ligada, deixa <b>criar, mudar e apagar</b> eventos do Outlook por aqui. Precisa de um registro de app no Microsoft Entra (Azure), que é gratuito; desde 2024 isso pede uma conta de trabalho/escola ou um diretório do Entra.</p>
-        <a class="text-btn" href="https://rogerselwyn.github.io/MS365-Calendar/" target="_blank" rel="noopener noreferrer">Ver o passo a passo ${icon("external-link", "sm")}</a>
+        ${steps ? html`<a class="text-btn" href=${steps} target="_blank" rel="noopener noreferrer">Ver o passo a passo ${icon("external-link", "sm")}</a>` : html`<p>Para o passo a passo, procure por <b>MS365 Calendar</b> no HACS.</p>`}
       </div>
       <div class="help-card">
         <b>${icon("link")}Link .ics publicado</b>

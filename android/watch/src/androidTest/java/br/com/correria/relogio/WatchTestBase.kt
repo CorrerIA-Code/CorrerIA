@@ -13,6 +13,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import br.com.correria.app.AccessibilityCheck
+import br.com.correria.app.forgetScreen
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,12 +53,19 @@ abstract class WatchTestBase {
 
     protected fun openApp() {
         opened += inst.startActivitySync(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)) as WatchActivity
-        waitUntil("o aplicativo na frente") { ui.currentPackageName == ctx.packageName }
+        var checks = 0
+        waitUntil("o aplicativo na frente", 40_000) {
+            // o relógio que acabou de ligar volta sozinho ao mostrador, por cima do aplicativo
+            if (++checks % 20 == 0) ui.executeShellCommand("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${ctx.packageName}/br.com.correria.relogio.Principal")
+            ui.currentPackageName == ctx.packageName
+        }
     }
 
     protected fun waitUntil(what: String, ms: Long = 20_000, condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + ms
+        var tries = 0
         while (!condition()) {
+            if (++tries % 7 == 0) forgetScreen(inst)
             ui.findObject(By.res("android:id/aerr_wait"))?.click() // o relógio do emulador trava às vezes, e o recado dele cobre o aplicativo
             if (System.currentTimeMillis() > deadline) {
                 shot("failed-${testName.methodName}")
@@ -94,11 +102,21 @@ abstract class WatchTestBase {
         return null
     }
 
+    /** No Android 11, a janela de uma tela que voltou às vezes não entrega nada para ler («null root node», no registro), com tudo à vista. Uma janela nova entrega. */
+    private fun rebuildUnreadable() {
+        if (ui.findObject(By.pkg(ctx.packageName)) != null) return
+        inst.runOnMainSync { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<WatchActivity>().firstOrNull()?.recreate() }
+        ui.waitForIdle(1000)
+    }
+
     /** Espera aparecer; o que está fora da tela é procurado para baixo e depois até o começo. */
     protected fun find(s: BySelector, ms: Long = 15_000): UiObject2 {
+        forgetScreen(inst)
         ui.wait(Until.findObject(s), 2500)?.let { return it }
+        rebuildUnreadable()
         val deadline = System.currentTimeMillis() + ms
         while (true) {
+            forgetScreen(inst)
             (scrollToEnd(true, s) ?: scrollToEnd(false, s))?.let { return it }
             if (System.currentTimeMillis() > deadline) {
                 shot("failed-${testName.methodName}")

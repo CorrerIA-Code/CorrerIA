@@ -2,6 +2,7 @@ package br.com.correria.relogio
 
 import android.content.Context
 import android.os.Build
+import br.com.correria.app.HomeNetwork
 import br.com.correria.app.SiteAddress
 import br.com.correria.app.mainThread
 import br.com.correria.app.logWarning
@@ -87,9 +88,14 @@ class Home(ctx: Context) : Source {
     }
 
     /** "" quando deu; a frase quando não. A chave que não vale mais tira a pessoa do relógio, com o que ele guardava dela. */
-    fun attempt(block: () -> Unit): String = try {
-        block()
-        ""
+    fun attempt(address: String = store.address, block: () -> Unit): String = try {
+        if (HomeNetwork.isBlocked(app, address)) {
+            isStalled = true
+            HOME_NETWORK
+        } else {
+            block()
+            ""
+        }
     } catch (e: SiteRefusal) {
         logWarning("o site respondeu ${e.status}")
         if (e.status == 401 && isLinked) {
@@ -113,10 +119,14 @@ class Home(ctx: Context) : Source {
     fun link(data: ByteArray) {
         val d = runCatching { JSONObject(data.decodeToString()) }.getOrNull() ?: return
         val address = SiteAddress.normalize(d.optString("site")) ?: return
+        if (HomeNetwork.isBlocked(app, address)) { // a MainActivity pergunta à pessoa, e o resumeLink segue daqui
+            waitingLink = data
+            return notifyChange()
+        }
         val previous = if (isLinked) site else null
         mainThread.post { isLinking = true }
         notifyChange()
-        val error = attempt {
+        val error = attempt(address) {
             val r = Site(address).request("entrar", JSONObject().put("codigo", d.optString("codigo")).put("aparelho", Build.MODEL))
             store.link(address, r.optString("chave").ifEmpty { throw SiteRefusal(0, Site.NO_ANSWER) }, r.optString("nome"))
             previous?.runCatching { request("sair", JSONObject()) } // a chave de antes não fica para trás
@@ -126,8 +136,23 @@ class Home(ctx: Context) : Source {
         notifyChange()
     }
 
+    /** A pessoa respondeu à permissão da rede da casa: o que o celular mandou segue, ou a frase diz o que falta. */
+    fun resumeLink() {
+        val data = waitingLink ?: return
+        waitingLink = null
+        if (HomeNetwork.isOpen(app)) return siteExecutor.execute { link(data) }
+        store.message = HOME_NETWORK
+        notifyChange()
+    }
+
     companion object {
         const val OFFLINE = "Sem rede"
+        const val HOME_NETWORK = "O Android não deixou o CorrerIA falar com a rede da casa. Nas configurações do relógio, abra o aplicativo CorrerIA e permita os Dispositivos por perto."
+
+        /** O que o celular mandou de um site na rede da casa, à espera da permissão. O código vale por 5 minutos. */
+        @Volatile
+        var waitingLink: ByteArray? = null
+            private set
 
         /** Os toques e as listas, na ordem. */
         val siteExecutor: ExecutorService = Executors.newSingleThreadExecutor()

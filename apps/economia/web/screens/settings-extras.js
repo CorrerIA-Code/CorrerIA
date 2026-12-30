@@ -257,7 +257,7 @@ export function pedeGenericos(ja, deNovo){
   fetch('api/genericos', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({itens:alergiaItens(), de_novo:!!deNovo})}).then(function(r){ return r.json(); }).then(function(j){
     var antes = GEN && JSON.stringify(GEN.itens);
     GEN_PEDINDO = false; GEN_T = Date.now(); GEN_K = k;
-    GEN = {aviso:j && j.aviso || '', buscando:!!(j && j.buscando), tabela:j && j.tabela || '', uf:j && j.uf || '', icms:j && j.icms || null, itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
+    GEN = {aviso:j && j.aviso || '', buscando:!!(j && j.buscando), tabela:j && j.tabela || '', velha:!!(j && j.velha), pagina:j && j.pagina || '', uf:j && j.uf || '', icms:j && j.icms || null, itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
     pintaGenericoOp();
     if (antes !== JSON.stringify(GEN.itens)) pintaLista();
     if (GEN.buscando) GEN_RELOGIO = setTimeout(function(){ if (document.hidden) GEN_T = 0; else pedeGenericos(true); }, 4000);  // a tabela está baixando
@@ -274,7 +274,7 @@ export function linhaGenerico(x){
   h = juntar(h, g.genericos ? html`<p class="i-esc-nota i-gen num">Há ${g.genericos === 1 ? '1 genérico' : g.genericos + ' genéricos'} com a mesma substância e dose.${
     g.mais_barato ? html` O mais barato, <b>${brl.format(g.mais_barato.preco)}</b> (${g.mais_barato.loja}).` : ''} <button
     type="button" class="link" data-generico="${x.i}" aria-label="Procurar genéricos de ${x.it.produto}">Procurar genéricos</button>${g.receita ? html`<br>${GEN_RECEITA}` : ''}</p>` : '');
-  h = juntar(h, g.maximo ? html`<p class="i-esc-nota i-max num">Preço máximo por lei: <b>${brl.format(g.maximo)}</b>${g.quantos ? ' (' + emTexto(g.quantos) + ')' : ''}.${
+  h = juntar(h, g.maximo ? html`<p class="i-esc-nota i-max num">Preço máximo por lei${g.tabela_velha ? ' (tabela de ' + g.tabela_velha + ')' : ''}: <b>${brl.format(g.maximo)}</b>${g.quantos ? ' (' + emTexto(g.quantos) + ')' : ''}.${
     g.acima_nomes.length ? html` <span class="i-acima">Acima dele: ${juntaE(g.acima_nomes)}.</span>${g.conferir ? ' Confira se é o mesmo laboratório.' : ''}` : ''}</p>` : '');
   return h;
 }
@@ -297,10 +297,14 @@ export function pintaGenericoOp(){
   var on = estado.repor.generico, c = MODO !== 'addon' ? {tabela:'2026-12-24', uf:'ES', icms:{tabela:'17', conferida:'2026-12-29', opcoes:['12', '17', '17.5', '18', '19', '19.5', '20', '20.5', '21', '22', '22.5', '23']}} : GEN, st = $('opGenericoSt');
   renderRate(on && c && c.icms);
   $('opGenerico').checked = on;
+  var old = on && c && c.tabela && c.velha;
   st.textContent = !on ? 'Os genéricos do remédio da lista e o preço máximo por lei, pela tabela da Anvisa.' : !c ? ''
     : !c.tabela ? (c.buscando ? 'Baixando a tabela da Anvisa…' : c.aviso || '')
-    : !c.uf ? 'Salve o CEP em Configurações › Casa para ver o preço máximo do seu estado.' : 'Tabela da Anvisa de ' + dataAno(c.tabela) + ', com o preço máximo de ' + c.uf + '.';
-  st.className = 'ia-st' + (on && c ? (c.tabela && c.uf ? ' ok' : c.tabela || c.aviso && !c.buscando ? ' erro' : '') : '');
+    : !c.uf ? 'Salve o CEP em Configurações › Casa para ver o preço máximo do seu estado.' : 'Tabela da Anvisa de ' + dataAno(c.tabela) + ', com o preço máximo de ' + c.uf + '.'
+      + (old ? ' Ela tem mais de 60 dias, e um preço pode ter mudado.' : '');
+  $('opGenericoOld').hidden = !old;
+  if (old) $('opGenericoOld').href = c.pagina;
+  st.className = 'ia-st' + (on && c ? (c.tabela && c.uf && !old ? ' ok' : c.tabela || c.aviso && !c.buscando ? ' erro' : '') : '');
 }
 $('opGenerico').addEventListener('change', function(){
   estado.repor.generico = this.checked; GEN = null; GEN_K = ''; GEN_ESPERA = this.checked;  // a pergunta, só depois de gravar a chave

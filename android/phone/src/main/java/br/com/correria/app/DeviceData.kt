@@ -183,6 +183,7 @@ object DeviceData {
                 Site(ctx).request("aparelho", d)
             } catch (e: IOException) {
                 logWarning("celular: o site não respondeu", e)
+                Notices.askHomeNetwork(ctx)
                 return false
             }
             if (r.status == 401) {

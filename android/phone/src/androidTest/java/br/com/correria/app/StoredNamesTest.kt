@@ -54,7 +54,7 @@ class StoredNamesTest : PhoneTestBase() {
             "publica" to store::publicKey, "privada" to store::privateKey, "segredo" to store::secret, "compras" to store::purchases, "touches" to store::touches,
         )) assertStored(key, property, "de antes", "de agora")
         for ((key, property) in listOf(
-            "saiu" to store::signedOut, "comHA" to store::hasHomeAssistant, "baseHA" to store::baseInHomeAssistant, "pediuEntrar" to store::askedSignIn, "avisos" to store::noticesEnabled, "contou" to store::hasReported,
+            "saiu" to store::signedOut, "comHA" to store::hasHomeAssistant, "baseHA" to store::baseInHomeAssistant, "pediuEntrar" to store::askedSignIn, "askedHomeNetwork" to store::askedHomeNetwork, "avisos" to store::noticesEnabled, "contou" to store::hasReported,
         )) assertStored(key, property, true, false)
         for ((key, property) in listOf("ultimaCompra" to store::lastPurchase, "ultimoApp" to store::lastAppUse)) assertStored(key, property, 5L, 7L)
         for ((key, property) in listOf("conta" to store::reported, "bancos" to store::banks, "places" to store::places)) assertStored(key, property, setOf("a"), setOf("a", "b"))

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.249.2
+
+- **Imposto de renda no relatório**: o link para as regras da Receita vem de uma tabela. Se a página sair do ar, o relatório diz onde procurar.
+
 ## 1.249.1
 
 - **IA**: quando a IA recusa um pedido, por limite, falta de crédito ou queda, o aviso com o motivo volta a aparecer. Desde a 1.247.0, vinha só um erro.

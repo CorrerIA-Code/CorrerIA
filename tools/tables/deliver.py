@@ -12,9 +12,11 @@ import re
 import shutil
 import sys
 
+import page_links
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TABLES, ROBOT = os.path.join(ROOT, "shared", "tables"), os.path.join(ROOT, "tools", "tables", "robot")
-OWN = {"watch.json", "pending.json"}  # do robô, só lá
+OWN = {"watch.json", "pending.json", "links.json", "page-links.json"}  # do robô, só lá
 
 
 def day(path):
@@ -45,6 +47,16 @@ def main(args):
         print(f"{name}: {'mudou' if os.path.exists(place) else 'novo'}{', copiado' if copy else ''}")
         if copy:
             shutil.copyfile(source, place)
+    place, fresh = os.path.join(target, "robot", "page-links.json"), page_links.dump()  # os links das telas e do manual, tirados do código e dos textos de agora
+    old = ""
+    if os.path.exists(place):
+        with open(place, encoding="utf-8", newline="") as f:
+            old = f.read()
+    if old != fresh:
+        print(f"robot/page-links.json: {'mudou' if old else 'novo'}{', copiado' if copy else ''}")
+        if copy:
+            with open(place, "w", encoding="utf-8", newline="\n") as f:
+                f.write(fresh)
     with open(os.path.join(target, "tables", "README.md"), encoding="utf-8") as f:
         listed = set(re.findall(r"^\| `([\w-]+\.json)`", f.read(), re.M))
     here = {n for n in os.listdir(TABLES) if n.endswith(".json")}

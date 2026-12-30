@@ -66,6 +66,8 @@ class MainActivity : Activity() {
     private var videoCallback: WebChromeClient.CustomViewCallback? = null
     private var shellChannel: JavaScriptReplyProxy? = null // a página dos apps está aberta e ouvindo
     private var hasFailed = false
+    private var wantedUrl = "" // o que a página abre assim que o site estiver ao alcance
+    private var offlineReason = NO_LINK
     @Volatile
     private var demo = false // na casa inventada de dentro do aplicativo
     private val origin get() = if (demo) Demo.ORIGIN else site.origin
@@ -79,7 +81,7 @@ class MainActivity : Activity() {
     private val permissionCallbacks = mutableMapOf<Int, () -> Unit>()
     private var lastRequest = 10
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(n: Network) = runOnUiThread { if (overlayName == OFFLINE_SCREEN) retry() }
+        override fun onAvailable(n: Network) = runOnUiThread { if (overlayName == OFFLINE_SCREEN) retry(ask = false) }
     }
 
     override fun onCreate(saved: Bundle?) {
@@ -102,6 +104,11 @@ class MainActivity : Activity() {
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
         if (site.origin.isNotEmpty()) handleIntent(i)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (overlayName == OFFLINE_SCREEN && offlineReason == HOME_NETWORK && HomeNetwork.isOpen(this)) retry() // a pessoa permitiu nas Informações do app
     }
 
     override fun onSaveInstanceState(d: Bundle) {
@@ -137,7 +144,7 @@ class MainActivity : Activity() {
             OPEN -> {
                 i.getStringExtra("tag")?.let { getSystemService(NotificationManager::class.java).cancel(it, 1) }
                 val place = i.getStringExtra("lugar").orEmpty().takeIf { it.startsWith("/correria") } ?: "/correria"
-                if (shellChannel != null) tellShell(JSONObject().put("avisa", "abrir").put("lugar", place)) else openPage(site.origin + place)
+                if (shellChannel == null) openPage(site.origin + place) else reachSite { if (it) tellShell(JSONObject().put("avisa", "abrir").put("lugar", place)) else showOffline(HOME_NETWORK) }
             }
             SHARED -> if (shellChannel != null) tellShell(JSONObject().put("avisa", "compartilhado")) else openPage("${site.origin}/correria")
             CHANGE_ADDRESS -> {
@@ -210,10 +217,12 @@ class MainActivity : Activity() {
             visibility = View.GONE
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
+        val appInfo = ui.button("Informações do app", R.drawable.ic_info) { openAppInfo() }
         lateinit var enterButton: View
         fun say(t: String) {
             error.text = t
             error.visibility = if (t.isEmpty()) View.GONE else View.VISIBLE
+            appInfo.visibility = if (t == HOME_NETWORK) View.VISIBLE else View.GONE
         }
         fun submit() {
             val t = field.text.toString()
@@ -221,17 +230,13 @@ class MainActivity : Activity() {
             say("")
             enterButton.isEnabled = false
             enterButton.alpha = .5f
-            ioExecutor.execute {
-                val problem = try {
-                    if (Site.exists(origin)) "" else "Neste endereço não está o site do CorrerIA. Confira o que você escreveu."
-                } catch (_: IOException) {
-                    "Não consegui abrir este endereço. Confira a internet e o que você escreveu."
-                }
-                runOnUiThread {
-                    enterButton.isEnabled = true
-                    enterButton.alpha = 1f
-                    if (problem.isEmpty()) onSiteChosen(origin) else say(problem)
-                }
+            fun conclude(problem: String) {
+                enterButton.isEnabled = true
+                enterButton.alpha = 1f
+                if (problem.isEmpty()) onSiteChosen(origin) else say(problem)
+            }
+            reachSite(origin) { isOpen ->
+                if (isOpen) ioExecutor.execute { problemAt(origin).let { runOnUiThread { conclude(it) } } } else conclude(HOME_NETWORK)
             }
         }
         enterButton = ui.button("Entrar", R.drawable.ic_check, primary = true) { submit() }
@@ -240,7 +245,8 @@ class MainActivity : Activity() {
             if (isSubmit && key?.action != KeyEvent.ACTION_UP) submit()
             isSubmit
         }
-        val card = ui.card(label, field, error, enterButton, gap = 8)
+        val card = ui.card(label, field, error, appInfo, enterButton, gap = 8)
+        say("")
         (enterButton.layoutParams as LinearLayout.LayoutParams).topMargin = ui.dp(14)
         if (site.origin.isNotEmpty()) ui.append(card, ui.button("Cancelar", R.drawable.ic_back) { goBack() }, 8)
         val logo = ImageView(this).apply {
@@ -249,6 +255,13 @@ class MainActivity : Activity() {
         }
         val content = ui.column(logo, centerText(ui.title("CorrerIA")), card, ui.button("Ver a demonstração", R.drawable.ic_view) { startDemo() }, gap = 18)
         showOverlay(ADDRESS_SCREEN, ui.page(content, centered = true))
+    }
+
+    /** "" quando o site do CorrerIA responde neste endereço; a frase quando não. */
+    private fun problemAt(origin: String): String = try {
+        if (Site.exists(origin)) "" else "Neste endereço não está o site do CorrerIA. Confira o que você escreveu."
+    } catch (_: IOException) {
+        "Não consegui abrir este endereço. Confira a internet e o que você escreveu."
     }
 
     private fun centerText(t: android.widget.TextView) = t.apply { textAlignment = View.TEXT_ALIGNMENT_CENTER }
@@ -350,25 +363,59 @@ class MainActivity : Activity() {
         openPage("$origin/correria")
     }
 
-    private fun showOffline(reason: String = "Confira a internet e tente de novo.") {
+    private fun showOffline(reason: String = offlineReason) {
+        offlineReason = reason
         val icon = ui.icon(R.drawable.ic_offline, R.color.brand_text, 48)
         val content = ui.column(
             icon, centerText(ui.title("Sem ligação com o site", 28f)), centerText(ui.text(reason, 16f)),
-            ui.button("Tentar de novo", R.drawable.ic_retry, primary = true, onTap = ::retry), ui.button("Trocar o endereço", R.drawable.ic_link) { showAddressScreen() }, gap = 12,
+            ui.button("Tentar de novo", R.drawable.ic_retry, primary = true) { retry() }, ui.button("Trocar o endereço", R.drawable.ic_link) { showAddressScreen() }, gap = 12,
         )
+        if (reason == HOME_NETWORK) ui.append(content, ui.button("Informações do app", R.drawable.ic_info) { openAppInfo() }, 12)
         (icon.layoutParams as LinearLayout.LayoutParams).gravity = android.view.Gravity.CENTER_HORIZONTAL
         showOverlay(OFFLINE_SCREEN, ui.page(content, centered = true))
     }
 
-    private fun retry() {
-        val w = web ?: return openPage("$origin/correria")
-        hasFailed = false
-        if (w.url == null) w.loadUrl("$origin/correria") else w.reload()
+    /** ask: false quando quem tenta de novo não é a pessoa. A janela do Android não aparece sozinha. */
+    private fun retry(ask: Boolean = true) {
+        if (web == null) return openPage("$origin/correria")
+        reachSite(ask = ask) { isOpen ->
+            when {
+                isOpen -> web?.let {
+                    hasFailed = false
+                    offlineReason = NO_LINK
+                    if (it.url == null) it.loadUrl(wantedUrl) else it.reload()
+                }
+                ask -> showOffline(HOME_NETWORK)
+            }
+        }
     }
 
     // ---- o site
     private fun openPage(url: String) {
-        (web ?: createWebView().also { web = it }).loadUrl(url)
+        if (web == null) web = createWebView()
+        wantedUrl = url
+        reachSite { isOpen ->
+            if (isOpen) web?.loadUrl(wantedUrl) else {
+                hasFailed = true
+                offlineReason = HOME_NETWORK
+                if (overlayName != ADDRESS_SCREEN) showOffline()
+            }
+        }
+    }
+
+    /** O Android deixa chegar ao site? Quando ele está na rede da casa, a pessoa permite antes (HomeNetwork.kt). */
+    private fun reachSite(address: String = origin, ask: Boolean = true, then: (Boolean) -> Unit) {
+        if (demo || HomeNetwork.isOpen(this)) return then(true)
+        ioExecutor.execute {
+            val isBlocked = HomeNetwork.isBlocked(this, address)
+            runOnUiThread {
+                when {
+                    isDestroyed -> Unit
+                    isBlocked && ask -> askPermissions(listOf(HomeNetwork.PERMISSION)) { then(HomeNetwork.isOpen(this)) }
+                    else -> then(!isBlocked)
+                }
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -547,7 +594,9 @@ class MainActivity : Activity() {
         override fun onReceivedError(w: WebView, r: WebResourceRequest, e: WebResourceError) {
             if (!r.isForMainFrame) return
             hasFailed = true
-            if (overlayName != ADDRESS_SCREEN) showOffline()
+            if (overlayName == ADDRESS_SCREEN) return
+            showOffline(NO_LINK)
+            reachSite(ask = false) { isOpen -> if (!isOpen && overlayName == OFFLINE_SCREEN) showOffline(HOME_NETWORK) } // o celular chegou em casa com a página aberta
         }
 
         @SuppressLint("WebViewClientOnReceivedSslError")
@@ -694,6 +743,8 @@ class MainActivity : Activity() {
         private const val ADDRESS_SCREEN = "address"
         private const val OFFLINE_SCREEN = "offline"
         private const val VIDEO_SCREEN = "video"
+        private const val NO_LINK = "Confira a internet e tente de novo."
+        const val HOME_NETWORK = "O Android não deixou o CorrerIA abrir o seu site, que está na rede da casa. Toque em Informações do app, abra Permissões e permita os Dispositivos por perto."
         private const val FILE_REQUEST = 1
         private const val DEMO_BAR_HEIGHT = 58 // a altura da faixa da demonstração
         private val ALLOWED_IN_DEMO = setOf("dizer", "falar", "calar", "nome", "guardar", "partilhar", "acesa", "imprimir")

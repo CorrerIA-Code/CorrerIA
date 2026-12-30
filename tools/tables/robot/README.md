@@ -34,6 +34,7 @@ nenhum desses caminhos não passa no teste do repositório CorrerIA, e o robô t
 | `flyer-sites.json` | na quarta, abre em cada site de folhetos a página de uma loja de exemplo e a de um folheto dela, se o `robots.txt` deixa. Abre uma issue quando o site proíbe, some, muda de forma ou passa as imagens para outro endereço |
 | `receipt-portals.json`, `banks.json`, `stores.json`, `subscriptions.json` | na quarta, abre cada endereço: os que morreram viram uma issue só, com a lista. Nenhum é trocado sozinho |
 | `mail-servers.json` | na quarta, compara cada provedor de e-mail com a lista aberta do Thunderbird e pergunta ao servidor dele, sem entrar em conta nenhuma, se ainda aceita senha. O que mudou vira uma issue por provedor |
+| `api-versions.json` | na quarta, vê no catálogo do Google, na página da Microsoft e no arquivo do Spotify a versão mais nova de cada API e se a nossa tem o fim marcado. Abre uma issue por versão. A da Meta não deixa um robô ler: no começo de cada trimestre, abre uma issue para uma pessoa conferir |
 | `payment-codes.json` | na quarta, acha no Portal da NF-e a tabela mais nova dos meios de pagamento e a das bandeiras de cartão, e abre uma issue quando um código entra, sai ou muda de nome |
 | `disaster-names.json` | na quarta, lê a lista de alertas da Defesa Civil inteira e abre uma issue com o desastre que a tabela não reconhece |
 | `appliance-states.json` | na quarta, lê os textos das integrações de lavadoras, secadoras, lava-louças e fornos no Home Assistant, na versão que ainda vai sair, e abre uma issue por integração com um estado que a tabela não conhece. As integrações lidas estão em `fontes` |
@@ -64,6 +65,10 @@ do conjunto e um pedaço do arquivo, com 10 segundos entre um pedido e outro.
 
 **Os sinais de que um site barrou** (`robot-walls.json`): só a Cloudflare escreve os dela numa página, que o robô vigia. Os dos outros uma pessoa confere uma vez por ano. Uma palavra nova
 entra só se nenhuma página comum a tem.
+
+**A planilha de preços da Anvisa**, que o EconomIA baixa sozinho, não é tabela: na quarta, o robô acha o link dela na página e confere se as colunas que o módulo lê pelo nome continuam lá.
+
+**Os links que uma pessoa abre**, nas telas e no manual, estão no `page-links.json`, ao lado do robô. Ninguém escreve nele: o `tools/tables/deliver.py`, no repositório CorrerIA, tira a lista do código e dos textos a cada entrega. Uma vez por mês, na quarta, o robô abre cada um, com a calma do `links.py`, junto com as páginas da `service-addresses.json` que a tela só abre. Uma issue só, com os que caíram ou mandam para outro site e em que arquivo cada um está. Os que não deixam um robô entrar (o Google Cloud, a Meta, a OpenRouter) vão noutra issue, a cada 6 meses, para uma pessoa abrir.
 
 **Os programas do Programar** (Claude Code, Antigravity e Codex) também não têm tabela. Na quarta, o `robot/coding_programs.py` confere nas fontes oficiais de cada um, na versão de agora, se as
 opções e os campos que o ajudante usa continuam lá, e se o Claude Code ganhou uma ferramenta: o ajudante recusa a que não conhece, até alguém dizer o que fazer com ela.

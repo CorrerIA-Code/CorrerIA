@@ -2,7 +2,9 @@
 com a validade da chave, os erros da Meta, os posts de oferta pela legenda (imagem e carrossel, até 8 dias), as lojas
 com Instagram, a leitura pela IA guardada até vencer, e a chave que nunca vai para a IA nem para o Home Assistant."""
 import json
+import sys
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 from support import Cenario, categoria
 
@@ -114,6 +116,14 @@ class Conta(Base):
         with self.assertRaisesRegex(S.ErroBusca, "conta não encontrada ou não é comercial"):
             self.lojas.rotas["/graph/" + IG] = self.discovery
             S.graph_get(IG, {"fields": "business_discovery.username(nao_existe){username}"}, TOKEN)
+
+    def test_the_version_comes_from_the_table(self):
+        S, asked = self.S, []
+        self.lojas.rotas["/v31.0/me/accounts"] = lambda p: asked.append(p.query["access_token"]) or {"data": []}
+        S.api_versions.use_table({**S.TABLES.data("api-versions"), "meta_graph": "v31.0"})
+        with mock.patch.object(sys.modules["flyers.instagram"], "GRAPH", self.lojas.base + "/{v}"):
+            self.assertEqual(S.graph_get("me/accounts", {}, TOKEN), {"data": []})
+        self.assertEqual(asked, [[TOKEN]])
 
     def test_handle(self):
         S = self.S

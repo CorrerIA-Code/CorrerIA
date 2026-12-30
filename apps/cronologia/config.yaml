@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/apps/configuration
 name: CronologIA
-version: "1.280.1"
+version: "1.280.2"
 image: ghcr.io/correria-code/cronologia
 slug: cronologia
 description: A agenda num visual bonito, com modelos de remédio (com aviso no celular), contas, rotinas e manutenção, e eventos criados por mensagem ou foto.

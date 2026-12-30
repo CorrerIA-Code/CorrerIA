@@ -12,8 +12,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import contextlib
+from shared import api_versions
 
-API = os.environ.get("CORRERIA_YOUTUBE_API", "https://www.googleapis.com/youtube/v3")
+API = os.environ.get("CORRERIA_YOUTUBE_API", "https://www.googleapis.com/youtube/{v}")
 OEMBED = os.environ.get("CORRERIA_YOUTUBE_OEMBED", "https://www.youtube.com/oembed")
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 LISTA_RE = re.compile(r"^[A-Za-z0-9_-]{10,64}$")
@@ -130,7 +131,7 @@ def buscar(chave, q, limite=MAX_RESULTADOS):
         return []
     if not chave:
         raise ErroYouTube("Para procurar pelo nome, ponha a chave do YouTube em Configurações › Integrações › YouTube. Colar o link funciona sem ela.")
-    url = API + "/search?" + urllib.parse.urlencode({"part": "snippet", "type": "video", "maxResults": limite, "q": q,
+    url = api_versions.address("youtube", API) + "/search?" + urllib.parse.urlencode({"part": "snippet", "type": "video", "maxResults": limite, "q": q,
                                                      "regionCode": "BR", "relevanceLanguage": "pt", "key": chave})
     try:
         d = _pegar(url)
@@ -159,7 +160,7 @@ def testar_chave(chave):
     chave = str(chave or "").strip()
     if not CHAVE_RE.match(chave):
         raise ValueError("Essa chave parece incompleta. Ela começa com AIza e tem 39 letras.")
-    url = API + "/videos?" + urllib.parse.urlencode({"part": "id", "id": TESTE_ID, "key": chave})
+    url = api_versions.address("youtube", API) + "/videos?" + urllib.parse.urlencode({"part": "id", "id": TESTE_ID, "key": chave})
     try:
         _pegar(url)
     except urllib.error.HTTPError as e:

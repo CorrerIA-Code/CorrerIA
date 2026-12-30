@@ -81,7 +81,7 @@ class NaCasa(Cenario):
             "losartana 50 mg": ("Losartana potássica 50 mg", False), "caixinha azul": ("Cloridrato de metformina 500 mg, ação prolongada", True),
             "captopril 25 mg": ("Captopril 25 mg", False), "vidrinho verde": ("Losartana potássica 50 mg", True)})
         t = self.S.de_graca_tela(self.S.ler_config(), self.OFERTAS)
-        self.assertEqual((t["lista"], t["farmacias"], list(t["ofertas"])), ("outubro de 2026", F.FARMACIAS, ["Atenolol 25 mg 30 comprimidos"]))
+        self.assertEqual((t["lista"], t["farmacias"], list(t["ofertas"])), ("outubro de 2026", self.S.TABLES.data("service-addresses")["popular_pharmacy_search"], ["Atenolol 25 mg 30 comprimidos"]))
         self.assertEqual(self.S.de_graca_tela({}, None)["itens"], {})
 
     def test_a_conversa_e_o_correria(self):

@@ -22,7 +22,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, ".sync-shared.json")  # o que foi entregue da última vez: é como se vê que uma cópia foi editada
 IGNORE = os.path.join(ROOT, "apps", ".gitignore")
 # o site se monta na máquina de cada casa, só com a pasta site/: estas cópias vão para o git, e o --check confere que são iguais
-SITE = {"shared/node/live-tables.js": "site/app/lib/live-tables.js", "shared/tables/push-services.json": "site/app/tables/push-services.json"}
+SITE = {"shared/node/live-tables.js": "site/app/lib/live-tables.js", "shared/tables/push-services.json": "site/app/tables/push-services.json",
+        "shared/tables/api-versions.json": "site/app/tables/api-versions.json"}
 
 
 def load():

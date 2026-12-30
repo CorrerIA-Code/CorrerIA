@@ -23,6 +23,7 @@ import android.os.OutcomeReceiver
 import android.provider.MediaStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.time.LocalTime
 import org.json.JSONArray
@@ -35,6 +36,7 @@ import org.junit.runner.RunWith
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 
 @RunWith(AndroidJUnit4::class)
 class AppTest : PhoneTestBase() {
@@ -120,8 +122,7 @@ class AppTest : PhoneTestBase() {
         ui.openNotification()
         find(By.text("Vitamina às 08:00"))
         shot("9-notice")
-        ui.findObject(By.text("Tomei")) ?: ui.findObject(By.text("Vitamina às 08:00")).parent.swipe(androidx.test.uiautomator.Direction.DOWN, .5f)
-        find(By.text("Tomei")).click()
+        noticeButton("Vitamina às 08:00", "Tomei").click()
         var received = ""
         waitUntil("a resposta do botão") { control("events").also { received += it }.contains("TOMEI") }
         assertTrue(received, received.contains("\"tag\":\"r1\""))
@@ -156,6 +157,14 @@ class AppTest : PhoneTestBase() {
         waitForJs("document.querySelector('#receber').getAttribute('aria-checked') === 'false'")
         waitUntil("o registro sair") { !store.noticesEnabled && store.registration.isEmpty() }
         assertEquals("{\"phones\":0}", control("notify", JSONObject().put("message", "x")))
+    }
+
+    /** O botão de um aviso na cortina. O Android só abre sozinho o primeiro da lista, que pode ser um dele: o nosso abre na seta que está na altura do texto. */
+    private fun noticeButton(text: String, button: String): UiObject2 {
+        ui.wait(Until.findObject(By.text(button)), 2_000)?.let { return it }
+        val y = find(By.text(text)).visibleBounds.centerY()
+        ui.findObjects(By.res("android:id/expand_button")).minByOrNull { abs(it.visibleBounds.centerY() - y) }?.click()
+        return find(By.text(button))
     }
 
     @Test
@@ -292,7 +301,7 @@ class AppTest : PhoneTestBase() {
         var received = ""
         waitUntil("o link no site") { control("events").also { received += it }.contains("mobile_app.share") }
         assertTrue(received, received.contains("\"url\":\"https://exemplo.com/receita\""))
-        waitForJs("location.pathname === '/correria/celular'") // sem os avisos, a tela que pergunta onde guardar
+        waitForJs("location.pathname === '/correria/celular' && document.readyState === 'complete'") // sem os avisos, a tela que pergunta onde guardar
 
         // uma foto vai para a Conversa
         val values = ContentValues().apply {

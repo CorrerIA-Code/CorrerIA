@@ -26,7 +26,7 @@ from integrations.google_account import SEM_RESPOSTA, ErroGoogle, _miolo, mascar
 import contextlib
 
 LOGIN = "https://login.microsoftonline.com"
-GRAPH = "https://graph.microsoft.com/v1.0"
+GRAPH = "https://graph.microsoft.com/{v}"  # a versão vem da tabela (shared/api_versions.py)
 AGENDA = "Calendars.ReadWrite"
 ESCOPO = f"offline_access openid email https://graph.microsoft.com/{AGENDA}"
 PAGINA = "https://www.microsoft.com/link"

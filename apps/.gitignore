@@ -5,6 +5,7 @@
 /correria/app/shared/ai_errors.py
 /correria/app/shared/ai_memory.py
 /correria/app/shared/amazon_app.py
+/correria/app/shared/api_versions.py
 /correria/app/shared/app_link.py
 /correria/app/shared/app_version.py
 /correria/app/shared/browser_agent.py
@@ -44,6 +45,7 @@
 /correria/app/tables/ai-prices.json
 /correria/app/tables/airports.json
 /correria/app/tables/amazon-app.json
+/correria/app/tables/api-versions.json
 /correria/app/tables/browser.json
 /correria/app/tables/google-limits.json
 /correria/app/tables/home-limits.json
@@ -235,6 +237,7 @@
 /cronologia/rootfs/app/tables/domestic-worker.json
 /cronologia/rootfs/app/tables/holidays.json
 /cronologia/rootfs/app/tables/service-addresses.json
+/cronologia/rootfs/app/tables/service-addresses.json
 /cronologia/rootfs/app/tables/speech-privacy.json
 /cronologia/rootfs/app/tables/vaccines.json
 /cronologia/tests/_page.mjs
@@ -292,6 +295,7 @@
 /economia/app/shared/admin_only.py
 /economia/app/shared/ai_errors.py
 /economia/app/shared/ai_memory.py
+/economia/app/shared/api_versions.py
 /economia/app/shared/app_link.py
 /economia/app/shared/app_version.py
 /economia/app/shared/browser_agent.py
@@ -307,6 +311,7 @@
 /economia/app/shared/model_lifecycle.py
 /economia/app/shared/moved_app.py
 /economia/app/shared/open_facts.py
+/economia/app/shared/outside_pages.py
 /economia/app/shared/pdf.py
 /economia/app/shared/pdf_parts.py
 /economia/app/shared/pdf_tags.py
@@ -328,6 +333,7 @@
 /economia/app/tables/ai-errors.json
 /economia/app/tables/ai-models.json
 /economia/app/tables/allergens.json
+/economia/app/tables/api-versions.json
 /economia/app/tables/browser.json
 /economia/app/tables/flyer-sites.json
 /economia/app/tables/google-limits.json
@@ -416,6 +422,7 @@
 /gerencia/app/shared/misnamed_files.py
 /gerencia/app/shared/moved_app.py
 /gerencia/app/shared/only_once.py
+/gerencia/app/shared/outside_pages.py
 /gerencia/app/shared/pdf.py
 /gerencia/app/shared/pdf_parts.py
 /gerencia/app/shared/pdf_tags.py
@@ -782,6 +789,7 @@
 /odisseia/app/shared/manual.py
 /odisseia/app/shared/moved_app.py
 /odisseia/app/shared/only_once.py
+/odisseia/app/shared/outside_pages.py
 /odisseia/app/shared/pdf.py
 /odisseia/app/shared/pdf_parts.py
 /odisseia/app/shared/pdf_tags.py

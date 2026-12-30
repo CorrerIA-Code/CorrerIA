@@ -107,6 +107,7 @@ object Touches {
         flush(app, current) { reply ->
             if (reply == TouchReply.Later) TouchSender.schedule(app)
             then(reply)
+            if (reply == TouchReply.Later) Notices.askHomeNetwork(app)
         }
     }
 

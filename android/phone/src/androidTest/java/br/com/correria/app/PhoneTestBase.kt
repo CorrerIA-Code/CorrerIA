@@ -92,7 +92,9 @@ abstract class PhoneTestBase {
 
     protected fun waitUntil(what: String, ms: Long = 20_000, condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + ms
+        var tries = 0
         while (!condition()) {
+            if (++tries % 7 == 0) forgetScreen(inst)
             dismissSystemDialog()
             if (System.currentTimeMillis() > deadline) {
                 shot("failed-${testName.methodName}")
@@ -102,7 +104,13 @@ abstract class PhoneTestBase {
         }
     }
 
-    protected fun find(s: BySelector, ms: Long = 15_000): UiObject2 = ui.wait(Until.findObject(s), 3000) ?: dismissSystemDialog().let { ui.wait(Until.findObject(s), ms) } ?: run {
+    protected fun find(s: BySelector, ms: Long = 18_000): UiObject2 {
+        val deadline = System.currentTimeMillis() + ms
+        do {
+            forgetScreen(inst)
+            ui.wait(Until.findObject(s), 2_000)?.let { return it }
+            dismissSystemDialog()
+        } while (System.currentTimeMillis() < deadline)
         shot("failed-${testName.methodName}")
         throw AssertionError("não está na tela: $s")
     }

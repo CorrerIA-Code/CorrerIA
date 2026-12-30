@@ -40,6 +40,7 @@ import { casa } from "./services/swap-data.js";
 import { backupSozinho } from "./services/copies.js";
 import { pushPrefs } from "./services/options.js";
 import { Session } from "./routes/session.js";
+import { outsidePages } from "./services/outside-pages.js";
 import { acharChave } from "./services/attachments.js";
 import { fecharHistorico } from "./services/month-history.js";
 import { handleTools } from "./routes/tools.js";
@@ -85,6 +86,7 @@ feriadosApi.carregar();
 home.feriados = () => (feriadosOn() ? feriadosApi.paraTela() : {});
 home.vaccineCalendar = () => (vaccinesOn() ? tables.data("vaccines") : null);
 home.tables = () => tables.list(tableTitles());
+home.pages = outsidePages;
 home.allergens = allergensForScreen;
 home.holidayRules = () => (feriadosOn() ? holidayRules() : null);
 // The Claude and the Gemini of the CorrerIA in the AI selects, with this option on (shared/correria.js)

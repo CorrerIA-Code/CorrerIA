@@ -1,14 +1,17 @@
 package br.com.correria.app
 
+import android.content.ComponentName
 import android.content.Intent
 import android.nfc.NdefMessage
 import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -57,6 +60,21 @@ class TagTouchTest : PhoneTestBase() {
         for (code in listOf("", "curto", "$dose-comprida")) assertNull(code, TagTouch.codeOf(intent(code)))
         assertNull("outro aplicativo sem a etiqueta", TagTouch.codeOf(Intent(NfcAdapter.ACTION_NDEF_DISCOVERED)))
         assertNull(TagTouch.codeOf(intent(dose).setAction(Intent.ACTION_VIEW)))
+    }
+
+    /** No Android 17, a etiqueta só chega a quem pede esta permissão; nos de antes, quem entrega também precisa ter. */
+    @Test
+    fun onlyTheNfcOfAndroidDelivers() {
+        val permission = "android.permission.DISPATCH_NFC_MESSAGE"
+        assertEquals(permission, ctx.packageManager.getActivityInfo(ComponentName(ctx, TagTouch::class.java), 0).permission)
+        val nfc = ui.executeShellCommand("pm list packages nfc").lines().map { it.removePrefix("package:").trim() }.filter { it in listOf("com.android.nfc", "com.google.android.nfc") }
+        for (name in nfc) assertTrue("$name entrega a etiqueta", "$permission: granted=true" in ui.executeShellCommand("dumpsys package $name"))
+        Log.w("CorrerIA-test", "quem entrega a etiqueta neste Android: $nfc")
+        // outro aplicativo não se passa por uma etiqueta
+        ui.pressHome()
+        ui.executeShellCommand("am start -W -a ${NfcAdapter.ACTION_NDEF_DISCOVERED} -t ${TagCode.MIME} -n ${ctx.packageName}/${ctx.packageName}.TagTouch")
+        Thread.sleep(2_000)
+        assertFalse("outro aplicativo abriu a etiqueta", ui.currentPackageName == ctx.packageName)
     }
 
     @Test

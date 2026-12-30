@@ -10,7 +10,7 @@ O EconomIA já procura os preços sem nada disto. Quem quer mais liga um destes 
 
 O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve para a **Hora de sair do CronologIA** e para a melhor ordem do Roteiro.
 
-1. Crie uma conta grátis em [developer.tomtom.com](https://developer.tomtom.com/user/register).
+1. Crie uma conta grátis em [developer.tomtom.com](https://developer.tomtom.com/).
 2. No painel da conta, copie a chave.
 3. Em **Mais › Configurações › Integrações › Mais fontes de preço › TomTom**, cole e toque em **Salvar e testar**.
 4. Para o aviso do CronologIA, ligue ali mesmo **Hora de sair do CronologIA**, desligada de início.

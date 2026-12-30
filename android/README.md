@@ -17,6 +17,9 @@ mais novo; as medidas de saúde, do Android 14 em diante. O endereço do site é
 Se o Android não deixar ligar o aviso do banco ou o último aplicativo usado («configuração restrita»), abra **Informações do app**, toque nos três
 pontos e em **Permitir configurações restritas**. Isso só acontece com um aplicativo instalado fora da loja.
 
+Com o site na rede da casa, do Android 17 em diante o Android pergunta se o CorrerIA pode achar os dispositivos por perto. Permita: sem isso, o aplicativo não chega ao
+site. Um site na internet não pede nada.
+
 Para trocar o endereço: segure o ícone do CorrerIA e toque em **Trocar o endereço**, ou use o botão em **A sua conta**.
 
 Antes de escrever o endereço, **Ver a demonstração** abre uma casa inventada, que vai dentro do aplicativo e funciona sem internet. A página
@@ -48,6 +51,7 @@ Em `watch/src/main/java/br/com/correria/relogio/`:
 - `DoCelular.kt`: o `WatchLink.kt` do celular manda o endereço do site e um código (5 minutos, uma vez) pela ligação que o Android já tem entre os dois
   aparelhos; só chega o que vem do mesmo aplicativo com a mesma assinatura. O relógio troca o código por uma chave (`site/app/lib/watch.js`), que só abre as
   rotas dele. A senha e a sessão da pessoa não vão para o relógio.
+  Com o site na rede da casa, o código espera a pessoa permitir (`resumeLink`), do Android 17 em diante.
 - `Home.kt`: os pedidos ao site e a fila dos toques sem rede. O toque diz como o item fica e de que dia é, então mandar duas vezes dá no mesmo, e o de ontem
   não vale hoje. `Depois.kt` manda a fila quando a rede volta. `Store.kt`: o que fica no relógio (fora do backup); some quando a chave deixa de valer.
 - `MainActivity.kt`, `ChecklistActivity.kt` e `AskActivity.kt`: as telas, em cima do `WatchActivity.kt`. `Screen.kt`: o que o CorrerIA mandou (`apps/correria/app/integrations/watch_app.py`). `Demo.kt`: a casa inventada.
@@ -81,6 +85,8 @@ Em `phone/src/main/java/br/com/correria/app/`:
 - `MainActivity.kt`: o site no WebView, a tela do endereço e a de sem ligação. A página fala com o aplicativo por um canal (`correriaCanal`) que só existe no
   endereço do site; `site/app/www/android-app.js` e `assets/page.js` são o outro lado.
 - `WatchLink.kt`: acha o relógio que tem o aplicativo e manda o código.
+- `HomeNetwork.kt` (em `shared`, também do relógio): do Android 17 em diante, a permissão `ACCESS_LOCAL_NETWORK`. Diz se o endereço do site é de dentro de casa, e só então a
+  tela pede. Sem ela, a ligação não dá erro: fica parada até o tempo acabar. Com o aplicativo fechado, sai um aviso só (`Notices.askHomeNetwork`).
 - `SiteAddress.kt` (em `shared`): o que a pessoa escreve vira a origem do site, e o que é ou não dele. `Site.kt`: os pedidos ao site com a sessão da pessoa. `Store.kt`: o que
   fica no celular (fora do backup do Android).
 - `Notices.kt` e `NoticeCipher.kt`: o Web Push do site (RFC 8291). Quem entrega é o serviço do Google do celular, pelo distribuidor do UnifiedPush que vai dentro do
@@ -91,7 +97,7 @@ Em `phone/src/main/java/br/com/correria/app/`:
   é outro site para o navegador, com os dados apagados ao entrar e ao sair, e o que não está na pasta não existe: nenhum pedido sai do celular.
 - As etiquetas de encostar (NFC): `TagCode.kt`, o que vai na etiqueta (só um código sorteado, no tipo `application/vnd.correria.etiqueta`) e quando ela é gravada;
   `TagReader.kt`, o Ler agora de uma tela (`window.CorreriaNfc`, no `assets/page.js`; os passos são do `shared/web/tag-reader.js`); `TagTouch.kt`, o que abre quando uma nossa é
-  encostada fora dele; `TouchQueue.kt`, os toques que esperam a internet, com a hora e o número de cada um, por até 7 dias. No site, é o `site/app/lib/tag-touch.js`, que
+  encostada fora dele, e que só o NFC do Android abre (a permission `DISPATCH_NFC_MESSAGE`); `TouchQueue.kt`, os toques que esperam a internet, com a hora e o número de cada um, por até 7 dias. No site, é o `site/app/lib/tag-touch.js`, que
   pergunta ao CronologIA e ao InventarIA o que o código faz. Celular sem NFC instala e usa o resto.
 - `ShareActivity.kt`: o Compartilhar do Android. `Downloader.kt`: os arquivos vão para Downloads. `Voice.kt` (em `shared`): a voz da Conversa (`window.CorreriaApp`: `falar`, `calar` e
   `falando`), porque o WebView não tem a dele. O compartilhar, a tela acesa e o imprimir, que faltam no WebView, também são do `assets/page.js`. `ViewKit.kt`: os botões, os cartões e os campos das telas daqui, com as medidas da família.
@@ -100,10 +106,10 @@ O registro do Android nunca diz o endereço, a sessão, a posição, uma medida 
 
 ## Testes
 
-A ação **CorrerIA - Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo no Android 12, no 13, no 15 e no 16, contra o site
+A ação **CorrerIA - Android** (`.github/workflows/android.yml`) monta os dois APKs, roda os testes e prova o aplicativo no Android 12, no 13, no 15, no 16 e no 17, contra o site
 de verdade com uma casa inventada (`tests/house.mjs`), nos três jeitos dele: sem o Home Assistant, com a base nele e com ele só para os aparelhos. As fotos da tela ficam na execução, e em cada tela fotografada, também as do relógio, roda a conferência de acessibilidade do Google (`shared/androidTest`). Um push num ramo `test-android…` roda tudo sem publicar nada.
 
-O do relógio passa por um relógio redondo (Android 14) e um quadrado (Android 11), com o site e o CorrerIA de verdade (`tests/correria.py`) e os apps de
+O do relógio passa por dois redondos (Android 14 e 17, o do Wear OS 7) e um quadrado (Android 11), com o site e o CorrerIA de verdade (`tests/correria.py`) e os apps de
 mentira. Uma etiqueta é o intent `NDEF_DISCOVERED` (`TagTouchTest.kt`): o emulador não tem NFC, e gravar uma de verdade só se prova num celular. O que o emulador também não tem: o celular ao lado (o teste entrega o recado no lugar dele), a voz do Google (o teste responde por ela) e o som.
 
 Com o Android SDK na máquina, de dentro desta pasta: `gradle testDebugUnitTest lintDebug assembleRelease assembleDebug assembleDebugAndroidTest`, e

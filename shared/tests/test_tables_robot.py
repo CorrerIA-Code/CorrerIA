@@ -372,7 +372,7 @@ class WatchTest(WatchBase):
         self.site[watch.CMED] = self.site[self.ENCAT] = b"<html>"
         self.site[self.SOURCES["consumer-law"]] = b"<p>Art. 26. Revogado.</p><p>Art. 27."
         texts, failed, wrong = self.read()
-        broken = {"tax-years", "tax-investments", "tax-education", "domestic-worker", "peak-hours", "icms-states", "icms-columns", "vaccines-list", "receipt-portals-qr", "consumer-law"}
+        broken = {"tax-years", "tax-investments", "tax-education", "domestic-worker", "peak-hours", "icms-states", "icms-columns", "cmed-fields", "vaccines-list", "receipt-portals-qr", "consumer-law"}
         self.assertEqual((set(texts), failed, wrong["icms-states"]), ({name for name, *_ in watch.PAGES} - broken, {"tax-years": "o site respondeu 404"}, "achei 1 dos 27 estados"))
         self.assertIn("não achei «Art", wrong["consumer-law"])
         self.assertIn("não achei a planilha", wrong["icms-columns"])
@@ -381,6 +381,11 @@ class WatchTest(WatchBase):
         for data, why in ((b"nada", "não abriu"), (sheet(["PMC 17 %"]), "não achei as colunas"), (sheet([]), "não achei as colunas")):
             with self.subTest(why), self.assertRaisesRegex(fetch.WrongPage, why):
                 watch.read_price_columns(watch.CMED, lambda url, data=data: data if url.endswith("file") else b'<a href="/lista_pmc_20261224_1.xlsx/@@download/file">')
+        page = '<a href="/a/lista_pmvg_1.xlsx">PMVG</a><a href="/a/nova.xlsx/@@download/file">Preço Máximo ao Consumidor</a>'.encode()
+        data = sheet(["SUBSTÂNCIA", "EAN 1", "PRODUTO", "TIPO DE PRODUTO (STATUS DO PRODUTO)", "OUTRA", *(f"PMC {r} %" for r in (0, 12, 17, 18, 20))])
+        read = lambda reader: reader(watch.CMED, lambda url: data if url.endswith("/a/nova.xlsx/@@download/file") else page)  # noqa: E731
+        self.assertEqual(read(watch.read_price_fields).split("\n"), ["SUBSTÂNCIA", "EAN 1", "PRODUTO", "TIPO DE PRODUTO"], "as que o EconomIA lê pelo nome")
+        self.assertEqual(read(watch.read_price_columns).split("\n")[0], "PMC 0%", "o nome do arquivo mudou, e o link ainda diz o que é")
         with mock.patch.object(fetch, "pdf_text", side_effect=IndexError):
             self.assertIn("não entendi", self.read()[2]["vaccines-instruction"])
 

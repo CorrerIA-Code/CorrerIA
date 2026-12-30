@@ -6,6 +6,7 @@ from shared import pdf
 import re
 from datetime import date, datetime
 
+from data import tables
 from services import calc
 from services import chart_output, charts_gerencia as graficos
 from services import hourly_salary
@@ -136,9 +137,11 @@ def _parte_graficos(r, e):
             if t == "nota":
                 return f"<tr class=nt><td colspan=2>{e(texto)}</td></tr>"
             return f"<tr{' class=pes' if t == 'pessoa' else ''}><td>{e(texto)}{f'<small>{e(sub)}</small>' if sub else ''}</td><td class=n>{e(valor)}</td></tr>"
+        page = tables.address("health_expenses")
+        rules = f'<a href="{e(page)}" target="_blank" rel="noopener">Ver as regras na Receita</a>' if page else "As regras estão no site da Receita, em Despesas dedutíveis."
         por["imposto"] = (f"<section><h2><span><span class=hic>{common.svg_rel('receipt')}</span>{TIT_IR} {r['imposto']['ano'] + 1}</span></h2>"
                           f"<table class=irt><tbody>{''.join(linha(*x) for x in income_tax.linhas(r['imposto']))}</tbody></table>"
-                          f"<p class=\"gnota\">{e(' '.join(income_tax.notas(r['imposto'])))} <a href=\"{income_tax.PAGINA}\" target=\"_blank\" rel=\"noopener\">Ver as regras na Receita</a></p></section>")
+                          f"<p class=\"gnota\">{e(' '.join(income_tax.notas(r['imposto'])))} {rules}</p></section>")
     for m in r.get("horas") or []:  # O apontamento das horas, um mês por seção
         cols = colunas_horas(m)
         cab = "".join(f"<th{' class=n' if t == 'Horas' else ''}>{t}</th>" for _, t in cols)

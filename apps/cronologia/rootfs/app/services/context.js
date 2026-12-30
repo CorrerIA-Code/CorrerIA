@@ -19,6 +19,7 @@ import { useAddresses } from "../integrations/weather.js";
 import { TABLE as AI_ERRORS, checkTable as checkAiErrors, useTable as useAiErrors, isQuota, phrase } from "../shared/ai-errors.js";
 import { checkGuide, useGuide } from "./cleaner-rules.js";
 import { checkStates, useStates } from "./device-rules.js";
+import { TABLE as ADDRESSES, checkPages, usePages } from "./outside-pages.js";
 import { checkCalendar, useCalendar } from "./vaccine-rules.js";
 import { Memoria } from "../integrations/memoria.js";
 import { Folhas } from "../shared/how-to-pages.js";
@@ -42,7 +43,7 @@ export const MAX_UPLOAD = 30 * 1024 * 1024;
 // As tabelas que mudam por fora (shared/live-tables.js): o calendário de vacinas, antes do Store, que confere por ele as doses guardadas, as datas
 // dos feriados, os alimentos das alergias, a regra da guia do eSocial e as palavras dos aparelhos
 export const tables = new LiveTables({
-  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, "appliance-states": checkStates, "disaster-names": checkNames, "service-addresses": (data) => checkAddresses(data, { [ADDRESS]: DOMAIN }), [AI_ERRORS]: checkAiErrors },
+  valid: { vaccines: checkCalendar, holidays: checkHolidays, allergens: checkAllergens, "domestic-worker": checkGuide, "appliance-states": checkStates, "disaster-names": checkNames, [ADDRESSES]: (data) => (checkAddresses(data, { [ADDRESS]: DOMAIN }), checkPages(data)), [AI_ERRORS]: checkAiErrors },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
@@ -57,6 +58,7 @@ function useTables() {
   useNames(tables.data("disaster-names"));
   useAddresses(tables.data("service-addresses"));
   useAiErrors(tables.data(AI_ERRORS));
+  usePages(tables.data(ADDRESSES));
 }
 useTables();
 const cleanerOn = () => !!(store.data.app.diarista && store.data.app.diarista.on);

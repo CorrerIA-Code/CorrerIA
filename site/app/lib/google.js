@@ -103,7 +103,7 @@ function regraLa(regra, dia) {
 const foraLa = (fora, dia) => (fora && fora.length ? [`EXDATE;${dia ? "VALUE=DATE" : `TZID=${fuso()}`}:${fora.join(",")}`] : []);
 const repeticao = (e) => (e.rrule ? [regraLa(e.rrule, ehDia(e.inicio)), ...foraLa(e.fora, ehDia(e.inicio)), ...(e.rdate || [])] : null);
 
-const daAgenda = (c) => `${c.base}/calendar/v3/calendars/${encodeURIComponent(c.la)}/events`;
+const daAgenda = (c) => `${c.base}/calendar/${c.version("google_calendar")}/calendars/${encodeURIComponent(c.la)}/events`;
 const doEvento = (c, uid) => `${daAgenda(c)}/${encodeURIComponent(uid)}`;
 
 async function paginas(c, url, q) {
@@ -289,7 +289,7 @@ export const agendaGoogle = {
 
 // ---- Google Tasks
 const FEITAS_DE = 60 * DIA; // das concluídas, só as dos últimos dois meses: uma lista antiga tem milhares
-const daLista = (c) => `${c.tarefas}/tasks/v1/lists/${encodeURIComponent(c.la)}/tasks`;
+const daLista = (c) => `${c.tarefas}/tasks/${c.version("google_tasks")}/lists/${encodeURIComponent(c.la)}/tasks`;
 const daTarefa = (c, uid) => `${daLista(c)}/${encodeURIComponent(uid)}`;
 const prazoLa = (due) => (due ? `${due.slice(0, 10)}T00:00:00.000Z` : null);
 const item = (t) => ({ uid: t.id, summary: t.title, status: t.status === "completed" ? "completed" : "needs_action", due: t.due ? t.due.slice(0, 10) : "", description: t.notes || "", ...(t.parent ? { mae: t.parent } : {}) });

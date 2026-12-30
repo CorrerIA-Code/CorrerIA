@@ -170,6 +170,7 @@ object Notices {
         nm.cancel(d.getString("tag"), 1)
         ioExecutor.execute {
             val r = runCatching { Site(ctx).request("avisos/tocou", JSONObject().put("acao", d.getJSONArray("acoes").getJSONObject(which).getString("acao")).put("tag", d.getString("tag"))) }.getOrNull()
+            if (r == null) askHomeNetwork(ctx)
             if (r == null || !r.isOk) {
                 val signedOut = r?.status == 401
                 val retry = JSONObject(d.toString()).put("titulo", "A resposta não foi").put("texto", "${if (signedOut) "Entre de novo no site." else "Sem ligação com o site."} ${d.optString("texto")}".trim())
@@ -188,9 +189,18 @@ object Notices {
         show(ctx, JSONObject().put("tag", "entrar").put("titulo", "Entre de novo no site").put("texto", "Os módulos pararam de receber o que você escolheu deste celular.").put("abre", "/correria"))
     }
 
+    /** Com o aplicativo fechado, o Android não pergunta nada à pessoa: um aviso só, e o toque abre a tela que pede a permissão. Quem chama não é a tela. */
+    fun askHomeNetwork(ctx: Context) {
+        val store = Store(ctx)
+        if (store.askedHomeNetwork || !HomeNetwork.isBlocked(ctx, store.address)) return
+        store.askedHomeNetwork = true
+        show(ctx, JSONObject().put("tag", "rede").put("titulo", "O Android pede uma permissão").put("texto", "O seu site está na rede da casa. Toque aqui e permita os Dispositivos por perto.").put("abre", "/correria"))
+    }
+
     fun onSignedIn(ctx: Context) {
         val store = Store(ctx)
         store.signedOut = false
+        if (HomeNetwork.isOpen(ctx)) store.askedHomeNetwork = false
         if (!store.askedSignIn) return
         store.askedSignIn = false
         ctx.getSystemService(NotificationManager::class.java).cancel("entrar", 1)

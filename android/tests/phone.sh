@@ -14,6 +14,7 @@ adb shell cmd location set-location-enabled true
 adb shell settings put global hide_error_dialogs 1 # a tela inicial do emulador trava às vezes, e o recado dela cobre o aplicativo
 adb shell cmd uimode night yes; adb shell cmd uimode night no # o Android só lê a chave de cima quando algo muda na tela
 adb shell settings put secure immersive_mode_confirmations confirmed # sem isto, a explicação da tela cheia fica por cima
+adb shell settings put system notification_cooldown_enabled 0 # sem isto, do Android 15 em diante, um aviso dele sobre isto entra na frente do nosso
 trap 'kill $HOUSE 2>/dev/null' EXIT
 
 run_test() {
@@ -26,7 +27,7 @@ run_test() {
 
 FAILED=0
 adb install -r -t $OUTPUT/debug/phone-debug.apk && adb install -r -t $OUTPUT/androidTest/debug/phone-debug-androidTest.apk || exit 1
-for t in AppTest MediaTest ThreeModesTest TagTouchTest StoredNamesTest; do run_test $t || FAILED=1; done
+for t in AppTest MediaTest ThreeModesTest TagTouchTest HomeNetworkPermissionTest StoredNamesTest; do run_test $t || FAILED=1; done
 # o registro do Android não pode dizer nada da pessoa: o endereço, a sessão, a posição, as medidas nem o texto de um aviso (sem a hora
 # e o número do processo, no começo da linha: às 21:49:20.075, a hora parecia uma posição)
 if grep -hE "CorrerIA *\(" android/shots/*.logcat.txt | sed -E 's/^.*CorrerIA *\([^)]*\)://' | grep -E "localhost|correria=|20\.[0-9]{3}|70\.?5|Padaria|Vitamina|Regar|receita|etiqueta-de-teste"; then echo "::error::o registro do Android diz o que não pode"; FAILED=1; fi

@@ -96,7 +96,7 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O EconomIA acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.
 
-Os dados vêm da tabela da Anvisa (a [CMED](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos)), conferida uma vez por semana (uns 13 MB). O pedido não leva nada da sua lista.
+Os dados vêm da tabela da Anvisa (a [CMED](https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/cmed/precos)), conferida uma vez por semana (uns 13 MB). O pedido não leva nada da sua lista. Quando a tabela guardada tem mais de 60 dias, a chave e o preço máximo mostram o dia dela, e a chave leva à página da Anvisa.
 
 O preço máximo muda com o ICMS de cada estado, que o EconomIA tira de outra tabela. Se o do seu estado mudou e a tabela não, escolha o certo em **ICMS do remédio no seu estado**, logo abaixo da chave. Aparecem só os que a Anvisa usa. **O da tabela** volta ao de antes.
 

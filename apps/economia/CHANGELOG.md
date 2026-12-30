@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.195.0
+
+- **O mesmo remédio, mais barato**: o EconomIA acha a tabela da Anvisa mesmo quando o nome do arquivo muda.
+- **Tabela da Anvisa com mais de 60 dias**: a chave e o preço máximo mostram o dia dela, e um link abre a de hoje.
+- **TomTom**: o link para criar a conta tinha saído do ar. Agora abre a página certa.
+- **Farmácia Popular** e **Instagram**: o endereço da busca de farmácias e a versão usada com o Instagram vêm de tabelas, e mudam sem atualizar o módulo.
+
 ## 1.194.1
 
 - **Código de barras**: quando o endereço ou o limite das bases de produtos muda, o EconomIA acompanha sozinho, sem esperar uma versão nova.

@@ -19,6 +19,7 @@ class Store(ctx: Context) {
     var hasHomeAssistant by flag("comHA") // o site está ligado a um Home Assistant
     var baseInHomeAssistant by flag("baseHA") // a base da casa é o Home Assistant: quem diz onde cada pessoa está é o aplicativo dele
     var askedSignIn by flag("pediuEntrar") // o aviso «Entre de novo» já apareceu
+    var askedHomeNetwork by flag("askedHomeNetwork") // e o da permissão para a rede da casa também
 
     // os avisos
     var noticesEnabled by flag("avisos")

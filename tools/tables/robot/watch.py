@@ -5,6 +5,8 @@ import hashlib
 import html
 import io
 import re
+import unicodedata
+import urllib.parse
 import zipfile
 import zlib
 
@@ -129,18 +131,45 @@ def read_states(url, get):
     return "\n".join(rows[s] for s in STATES)
 
 
+CONSUMER = re.compile(r"\b(?:pmc|precos? maximos? (?:de venda )?(?:ao|do|para o) consumidor)\b")
+
+
+def price_sheet(url, get):
+    """A planilha da lista do consumidor, achada como o `cmed.py` do EconomIA acha: pelo que o link diz que é, no texto ou no nome do arquivo."""
+    found = []
+    for href, text in re.findall(r"""(?i)<a\b[^>]*?\bhref=["']([^"'<>\s]{1,500})["'][^>]*>([^<]*)""", _page(url, get)):
+        address = urllib.parse.urljoin(url, html.unescape(href))
+        name = re.sub(r"[\s_-]+", " ", unicodedata.normalize("NFKD", f"{text} {address.split('.xlsx')[0].rsplit('/', 1)[-1]}".lower()).encode("ascii", "ignore").decode())
+        if re.search(r"(?i)\.xlsx(?:/@@download/file|/view)?$", address) and fetch.allowed(address) and CONSUMER.search(name) and not re.search(r"\b(?:pmvg|governo)\b", name):
+            found.append(address.removesuffix("/view"))
+    if not found:
+        raise fetch.WrongPage("não achei a planilha na página")
+    return get(max(found))
+
+
 def read_price_columns(url, get):
     """As colunas de preço máximo da planilha da CMED: uma nova quer dizer que um estado mudou para uma alíquota que não existia."""
-    sheets = fetch.links(_page(url, get), url, r"/lista_pmc_\d{8}_\d+\.xlsx(?:/@@download/file)?$")
-    if not sheets:
-        raise fetch.WrongPage("não achei a planilha na página")
-    rates = _header_rates(get(sheets[-1]))
+    rates = {m[1] for cell in _header(price_sheet(url, get)) if (m := RATE.fullmatch(cell))}
     if len(rates) < 5:
         raise fetch.WrongPage("não achei as colunas na planilha")
     return "\n".join(f"PMC {r}%" for r in sorted(rates, key=lambda r: float(r.replace(",", "."))))
 
 
-def _header_rates(data):
+# as colunas que o `cmed.py` lê pelo nome; as duas últimas, pelo começo: o resto muda de um ano para o outro
+PRICE_FIELDS = ("SUBSTÂNCIA", "CNPJ", "LABORATÓRIO", "EAN 1", "EAN 2", "EAN 3", "PRODUTO", "APRESENTAÇÃO", "REGIME DE PREÇO", "RESTRIÇÃO HOSPITALAR", "ICMS 0%", "TARJA", "TIPO DE PRODUTO", "COMERCIALIZAÇÃO")
+
+
+def read_price_fields(url, get):
+    """Das colunas que o EconomIA lê pelo nome, as que a planilha tem: a que some daqui parou de ser lida lá."""
+    cells = _header(price_sheet(url, get))
+    return "\n".join(name for name in PRICE_FIELDS if any(cell == name or name in PRICE_FIELDS[-2:] and cell.startswith(name) for cell in cells))
+
+
+RATE = re.compile(r"PMC (\d{1,2}(?:,\d)?) ?%")
+
+
+def _header(data):
+    """Os nomes das colunas: a primeira linha que tem o preço máximo de alguma alíquota. Vazio sem ela."""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             def start(name):
@@ -149,13 +178,12 @@ def _header_rates(data):
             texts = [html.unescape("".join(re.findall(r"<t(?:\s[^>]*)?>([^<]*)</t>", x))) for x in start("xl/sharedStrings.xml").split("</si>")]
             for name in (n for n in z.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)):
                 for row in start(name).split("</row>")[:300]:
-                    cells = [texts[int(i)] for i in re.findall(r'<c\s[^>]*t="s"[^>]*><v>(\d{1,7})</v>', row) if int(i) < len(texts)]
-                    rates = {m.group(1) for c in cells if (m := re.fullmatch(r"PMC (\d{1,2}(?:,\d)?) ?%", " ".join(c.split())))}
-                    if rates:
-                        return rates
+                    cells = [" ".join(texts[int(i)].split()) for i in re.findall(r'<c\s[^>]*t="s"[^>]*><v>(\d{1,7})</v>', row) if int(i) < len(texts)]
+                    if any(RATE.fullmatch(cell) for cell in cells):
+                        return cells
     except (KeyError, EOFError, zlib.error, zipfile.BadZipFile) as e:
         raise fetch.WrongPage("a planilha não abriu") from e
-    return set()
+    return []
 
 
 def _page(url, get):
@@ -231,6 +259,7 @@ PAGES = [
     ("si5-api", ("service-addresses",), "SI5 Global: a versão da API e o que o plano grátis dá (o InventarIA lê o limite da resposta)", "https://global.si5.com.br/openapi.json",
      read_phrases(r'"title": "SI5 Global API", "version": "[^"]{1,20}"', r"Free plan: [^.]{1,120}\.")),
     ("icms-columns", ("medicine-icms",), "Anvisa: as alíquotas que a planilha de preços tem", CMED, read_price_columns),
+    ("cmed-fields", (), "Anvisa: as colunas da planilha de preços que o EconomIA lê pelo nome. Quem lê é o `apps/economia/app/integrations/cmed.py`", CMED, read_price_fields),
     ("mercado-livre-condition", (), "SerpApi: como a resposta do Mercado Livre separa os novos dos usados. Quem lê é o `shared/python/mercado_livre_condition.py`, no EconomIA e no InventarIA", "https://serpapi.com/mercado-libre-search-api",
      read_matches(r'"name": "(?:Novo|Usado)", "value": "[^"]{3,60}"')),
     # o texto da RDC está no Diário Oficial, que não deixa robô ler; este documento da Anvisa diz os alimentos e ganha edição nova quando a lista muda

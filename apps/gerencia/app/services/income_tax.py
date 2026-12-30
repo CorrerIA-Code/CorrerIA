@@ -14,7 +14,6 @@ from services import calc
 from services import refund
 
 MAX_LIMIT = 100_000
-PAGINA = "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/preenchimento/manual-mir/pagamentos-ou-doacoes/despesas-dedutiveis"
 SAUDE = re.compile(r"saude|\bmedic[oa]s?\b|dentista|psicolog|hospital")
 EDUCACAO = re.compile(r"educa|escola|colegio|faculdade|creche")
 
@@ -181,7 +180,7 @@ def notas(r):
             "Quem escolhe o desconto simplificado não usa esses gastos."]
 
 
-def texto(d, hoje, ano=None):
+def texto(d, hoje, ano=None, page=""):
     """Para o CorrerIA: os totais e o que falta, sem nenhum CPF ou CNPJ."""
     r = resumo(d, hoje, ano)
     if not r or (ano and r["ano"] != ano):
@@ -191,4 +190,4 @@ def texto(d, hoje, ano=None):
             "pessoas": [{"nome": p["nome"], "saude": p["saude"]["total"], "educacao": p["educacao"]["total"], "educacao_que_abate": p["educacao"]["abate"],
                          "falta_para_o_limite_da_educacao": p["educacao"]["falta"], "quem_recebeu": [x["nome"] for t in ("saude", "educacao") for x in p[t]["itens"]]}
                         for p in r["pessoas"]],
-            "falta_o_cpf_ou_cnpj_de": r["sem_doc"], "regra": " ".join(notas(r)), "pagina_da_receita": PAGINA}
+            "falta_o_cpf_ou_cnpj_de": r["sem_doc"], "regra": " ".join(notas(r)), **({"pagina_da_receita": page} if page else {})}

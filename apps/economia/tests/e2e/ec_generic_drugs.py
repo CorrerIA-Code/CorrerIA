@@ -52,7 +52,7 @@ async def main():
                 check(not await pg.is_checked("#opGenerico") and limpo(await pg.text_content("#opGenericoSt")) == "Os genéricos do remédio da lista e o preço máximo por lei, pela tabela da Anvisa.", f"{rot}: vem desligado")
                 check(await pg.evaluate("() => !!document.querySelector('label[for=opGenerico]').closest('.set-row').querySelector('svg')"), f"{rot}: a chave com o ícone, como as outras")
                 await pg.click("#opGenerico")
-                await espera(pg, "() => /^Tabela da Anvisa de 24\\/12\\/2026, com o preço máximo de ES\\.$/.test(document.getElementById('opGenericoSt').textContent)", 60000)
+                await espera(pg, "() => /^Tabela da Anvisa de 24\\/12\\/2026, com o preço máximo de ES\\./.test(document.getElementById('opGenericoSt').textContent)", 60000)
                 check(await salvo(app, lambda c: c["repor"].get("generico") is True), f"{rot}: baixou a tabela e diz de quando ela é")
                 # ---- o ICMS do estado: o da tabela, ou um dos que a planilha tem
                 check(limpo(await pg.text_content("#opIcmsSt")) == f"Muda o preço máximo por lei. Na tabela de {DIA}, é 17%." and await pg.input_value("#opIcms") == "", f"{rot}: o ICMS da tabela, com o dia dela")

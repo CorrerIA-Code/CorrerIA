@@ -36,6 +36,7 @@ const KEYS = {
   safe_browsing: {
     name: 'Google Safe Browsing', icon: 'shield',
     lead: 'O «É golpe?» confere cada link na lista de sites suspeitos do Google. A lista não é perfeita: pode faltar um site ruim ou aparecer um bom.',
+    gone: 'Esta conferência está parada: o Google mudou o endereço dela. O resto do «É golpe?» continua funcionando.',
     steps: () => html`<li>No ${site('https://console.cloud.google.com/projectcreate', 'Google Cloud')}, crie um projeto ou escolha um que você já tem.</li>
         <li>Ative a ${site('https://console.cloud.google.com/apis/library/safebrowsing.googleapis.com', 'Safe Browsing API')} nele. É grátis e não pede cartão.</li>
         <li>Em ${site('https://console.cloud.google.com/apis/credentials', 'Credenciais')}, toque em <b>Criar credenciais › Chave de API</b>.</li>
@@ -51,9 +52,9 @@ const KEYS = {
 
 /** O cartão de um serviço com chave. extra: o que entra embaixo do estado, com a chave. */
 export function keyCard(e, id, extra = '') {
-  const X = KEYS[id], key = (((e.services || {})[id]) || {}).key || '', steps = html`<div class="yt-saiba"><ol>${X.steps()}</ol></div>`;
+  const X = KEYS[id], { key = '', stopped } = (e.services || {})[id] || {}, steps = html`<div class="yt-saiba"><ol>${X.steps()}</ol></div>`;
   return html`<section class="card" id="service-${id}">${cab(X.icon, X.name)}<p class="lead">${X.lead}</p>
-      ${key ? html`<div class="status">Chave ${key} · funcionando</div>${extra}` : ''}
+      ${key && stopped ? html`<div class="status erro" id="stopped-${id}"><span>${X.gone}</span></div>` : key ? html`<div class="status">Chave ${key} · funcionando</div>${extra}` : ''}
       ${soDono(html`<div class="campo">${rotulo('f-key-' + id, 'key', 'Chave da API')}
         <input id="f-key-${id}" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${key ? `${key} · cole outra para trocar` : 'Cole aqui'}" .value=${valorVivo('')}></div>
       ${key ? html`<details class="uso-ult ch-como" data-v="${id}" ?open=${live(!!((S.chComo || {})[id]))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${steps}</details>` : steps}

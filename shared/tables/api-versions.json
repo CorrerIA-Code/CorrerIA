@@ -1,0 +1,19 @@
+{
+ "name": "api-versions",
+ "updated": "2026-12-29",
+ "source": "https://github.com/CorrerIA-Code/.github/blob/main/tables/api-versions.json",
+ "about": "A versão da API de cada serviço de fora que os módulos usam. Só o número: o domínio, o caminho e as permissões ficam no código. Antes de trocar, leia o que mudou na versão nova e teste com o módulo ligado ao serviço: se a resposta mudou de forma, o código muda primeiro. Toda quarta, o robô lê onde o Google, a Microsoft e o Spotify dizem as versões. A Meta não deixa um robô ler a página dela (https://developers.facebook.com/docs/graph-api/changelog/versions): uma pessoa confere a cada trimestre.",
+ "data": {
+  "google_calendar": "v3",
+  "google_tasks": "v1",
+  "google_drive": "v3",
+  "google_sheets": "v4",
+  "gmail": "v1",
+  "youtube": "v3",
+  "gemini_notebook": "v1",
+  "safe_browsing": "v5",
+  "microsoft_graph": "v1.0",
+  "spotify": "v1",
+  "meta_graph": "v26.0"
+ }
+}

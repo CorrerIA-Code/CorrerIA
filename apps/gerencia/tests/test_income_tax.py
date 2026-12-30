@@ -141,7 +141,11 @@ class TestRelatorio(unittest.TestCase):
         h = S.gerar_relatorio_graficos(self.d, parte=True, ano_ir=self.a).decode().replace("\u00a0", " ")
         self.assertIn(f"Imposto de renda {self.a + 1}</span>", h)
         self.assertIn("<td>Dentista &lt;Lume&gt;<small>Saúde · 529.982.247-25</small></td><td class=n>R$ 300,00</td>", h)
-        self.assertIn(f'href="{I.PAGINA}" target="_blank" rel="noopener"', h)
+        self.assertIn(f'href="{tables.address("health_expenses")}" target="_blank" rel="noopener"', h)
+        with mock.patch.object(tables, "address", return_value=""):
+            h2 = S.gerar_relatorio_graficos(self.d, parte=True, ano_ir=self.a).decode()
+        self.assertNotIn("Ver as regras na Receita", h2, "a página saiu do ar: a frase diz onde procurar")
+        self.assertIn("As regras estão no site da Receita, em Despesas dedutíveis.", h2)
         self.assertIn(I.notas(I.resumo(self.d, self.hoje, self.a))[1], h)
         self.assertNotIn("Beto", h)
         esc = json.loads(h.split('data-escolhas="')[1].split('"')[0].replace("&quot;", '"'))

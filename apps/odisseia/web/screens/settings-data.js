@@ -43,7 +43,6 @@ export function folhaZips(f) {
 // Com os dados sem abrir, o Exportar e o Criar backup guardariam uma casa vazia: ficam apagados, com o motivo em cima
 /* Dados › Importar o que já vi. A janela tem os passos de cada serviço, a procura (no servidor, com a janela aberta ou não) e a conferência: Certos
    (marcados), Dúvidas (a pessoa escolhe) e Não achei. Nada entra antes de ela tocar em Importar */
-const EXPORTADOR = 'https://github.com/caret-collective/watch-history-exporter-for-amazon-prime-video';
 // Estes não têm arquivo para baixar. O nosso programa (o already-seen.js) é colado no Console do site deles, com a conta já aberta, e baixa a planilha
 const SITE_ASS = { disney: 'https://www.disneyplus.com/', hbo: 'https://play.hbomax.com/', globoplay: 'https://globoplay.globo.com/', apple: 'https://tv.apple.com/' };
 const FONTES_ASS = { netflix: ['Netflix', 'Importar da Netflix'], prime: ['Prime Video', 'Importar do Prime Video'],
@@ -103,10 +102,10 @@ export function folhaAssistidos() {
   return j(conferirAss(p), peConferirAss(p));
 }
 function passosAss() {
-  const A = S.ass, f = A.fonte, caixa = (t, ls) => html`<div class="passos-box"><b>${t}</b><ol class="passos">${ls.map(l => html`<li>${l}</li>`)}</ol></div>`;
+  const A = S.ass, f = A.fonte, exporter = (S.dados.pages || {}).prime_history, caixa = (t, ls) => html`<div class="passos-box"><b>${t}</b><ol class="passos">${ls.map(l => html`<li>${l}</li>`)}</ol></div>`;
   const colar = (nome, ph, nota = '') => html`<div class="campo">${lbl('texto', nome, 'ass-texto')}<textarea class="inp" id="ass-texto" rows="5" placeholder="${ph}" .value=${valorVivo(A.texto)}></textarea>${nota}</div>`;
   return pedacos([A.lendo ? html`<p class="status manual" role="status">Lendo o histórico…</p>` : A.erro ? html`<p class="status erro" role="status">${A.erro}</p>` : '', f === 'netflix' ? caixa('Como baixar o arquivo', [html`Abra o ${site('https://www.netflix.com/settings/viewed', 'Histórico de títulos assistidos')} no perfil certo.`, 'No fim da página, toque em Baixar tudo.', 'Escolha aqui o arquivo que baixou.'])
-      : f === 'prime' ? pedacos([caixa('Na hora, pelo computador', [html`Abra o ${site(EXPORTADOR, 'exportador no GitHub')} e siga os passos de lá. É da comunidade, não da Amazon.`, 'Escolha aqui o arquivo que baixou.']), caixa('Pela Amazon, de 1 a 3 dias', ['Na conta da Amazon, abra Dados e privacidade › Solicitar meus dados.', 'Peça os do Prime Video e espere o aviso.', 'Escolha aqui o .zip que baixou.'])])
+      : f === 'prime' ? pedacos([exporter ? caixa('Na hora, pelo computador', [html`Abra o ${site(exporter, 'exportador no GitHub')} e siga os passos de lá. É da comunidade, não da Amazon.`, 'Escolha aqui o arquivo que baixou.']) : '', caixa('Pela Amazon, de 1 a 3 dias', ['Na conta da Amazon, abra Dados e privacidade › Solicitar meus dados.', 'Peça os do Prime Video e espere o aviso.', 'Escolha aqui o .zip que baixou.'])])
         : SITE_ASS[f] ? html`${caixa('Pelo computador', [html`Abra ${f === 'hbo' || f === 'apple' ? 'a' : 'o'} ${site(SITE_ASS[f], FONTES_ASS[f][0])} no Chrome ou no Edge, no perfil certo.`, 'Toque em Copiar o programa, aqui embaixo.',
           'No site, aperte F12 e escolha a aba Console.', 'Cole e aperte Enter. Se o navegador não deixar colar, escreva o que ele pede e cole de novo.',
           'Abra as séries e os filmes que já viu. O que não entrar sozinho, marque em Escolher uma fileira da página.', 'Toque em Baixar a lista e escolha aqui o arquivo.'])}<div class="acoes"><button class="btn out" data-a="ass-programa">${ic('copy', 'ic-s')}Copiar o programa</button></div><p class="nota">O programa só lê o que o site mostra. Ele não vê a sua senha nem manda nada para fora.</p>`

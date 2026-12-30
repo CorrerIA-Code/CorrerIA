@@ -57,7 +57,7 @@ const s = abrir({ SITE_DADOS: path.join(folder, "dados"), SITE_SHARE: path.join(
   SITE_CHAVE: KEY, SITE_PORTA: String(PORT), SITE_PORTA_PONTE: "0", SITE_ESCUTA: "127.0.0.1", SITE_APPS: JSON.stringify(apps) });
 await s.pronto;
 // os avisos vão ao serviço de mentira daqui ou, no teste com o do Google, ao de verdade
-Object.assign(s.avisos, { servicosDeAviso: /^(?:127\.0\.0\.1|fcm\.googleapis\.com)$/, http: true });
+Object.assign(s.avisos, { isPushService: (host) => ["127.0.0.1", "fcm.googleapis.com"].includes(host), http: true });
 const { acervo } = s.portao, locations = [], delivered = [], events = [];
 const { posicao: addLocation, esquecer: forget } = acervo.lugar;
 Object.assign(acervo.lugar, { posicao: (p) => (locations.push(p), addLocation.call(acervo.lugar, p)), esquecer: (id) => (locations.push({ forget: id }), forget.call(acervo.lugar, id)) });

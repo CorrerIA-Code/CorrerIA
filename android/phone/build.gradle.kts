@@ -10,7 +10,7 @@ android {
     defaultConfig {
         applicationId = "br.com.correria.app"
         minSdk = 31
-        targetSdk = 36
+        targetSdk = 37
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0.$versionCode"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -35,7 +35,6 @@ android {
     }
     lint {
         abortOnError = true
-        disable += "OldTargetApi" // 36 de propósito: do 37 em diante, o Android 17 pede uma permissão a mais para falar com um site da rede da casa
     }
 }
 

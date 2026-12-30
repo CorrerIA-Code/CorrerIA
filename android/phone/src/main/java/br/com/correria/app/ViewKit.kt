@@ -1,6 +1,7 @@
 package br.com.correria.app
 
 import android.app.Activity
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Typeface
@@ -8,6 +9,8 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
+import android.net.Uri
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
@@ -18,6 +21,9 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import kotlin.math.roundToInt
+
+/** A tela do Android em que a pessoa muda as permissões deste aplicativo. */
+fun Activity.openAppInfo() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 
 /** As peças das telas do próprio aplicativo, com as cores e as medidas do site (site/app/www/site.css). */
 class ViewKit(private val activity: Activity) {

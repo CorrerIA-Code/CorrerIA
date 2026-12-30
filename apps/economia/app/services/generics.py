@@ -23,11 +23,15 @@ from shared import browser_agent
 # semana e baixa a planilha quando sai uma nova. Ela é lida num processo à parte, numa pasta que some no fim; fica a base pequena (cmed.db),
 # fora do backup. Nada da casa vai no pedido.
 CMED_BASE, CMED_ESTADO, CMED_OBRA = (os.path.join(settings.DATA, n) for n in ("cmed.db", "cmed.json", "cmed-obra"))  # cmed.json: {"conferido": dia, "versao"}
-CMED_PAGINA = os.environ.get("OFERTAS_CMED") or cmed.PAGINA  # OFERTAS_CMED: só para testes
+CMED_PAGINA = os.environ.get("OFERTAS_CMED") or ""  # só para testes; vazia, a da tabela de endereços
 CMED_DIAS, CMED_ESPERA, CMED_TEMPO = 7, 6 * 3600, 900  # de quanto em quanto confere; depois de um erro, quando tenta de novo; o tempo do processo
 CMED_SEM_ABRIR = "Não consegui abrir a tabela de preços da Anvisa agora."
 CMED = {"rodando": False, "erro": "", "falhou": 0.0, "base": None, "uf_mudo": 0.0}
 _CMED_TRAVA = threading.Lock()
+
+
+def cmed_page():
+    return CMED_PAGINA or official_tables.address("cmed_prices")
 
 
 def cmed_guardado():
@@ -88,11 +92,15 @@ def _cmed_baixar(link, versao):
 def cmed_buscar():
     """Confere a página da Anvisa e, com uma tabela nova, troca a base. O erro fica em CMED["erro"], e a base de antes segue valendo."""
     try:
-        if not aggregators.agreg_permite(CMED_PAGINA):
+        page = cmed_page()
+        if not aggregators.agreg_permite(page):
             raise settings.ErroBusca(CMED_SEM_ABRIR)
-        link, versao = cmed.acha_link(web.pagina_txt(CMED_PAGINA), CMED_PAGINA)
+        link, versao = cmed.acha_link(web.pagina_txt(page), page)
         if not link:
             raise settings.ErroBusca("Não achei a tabela de preços na página da Anvisa.")
+        if versao.startswith("x"):  # o nome não diz o dia: vale o dia em que ela chegou aqui
+            before = str(cmed_guardado().get("versao") or "")
+            versao = before if before.endswith(versao) else dates.hoje_br().replace("-", "") + versao
         if versao == cmed_guardado().get("versao") and os.path.exists(CMED_BASE) or (aggregators.agreg_permite(link) and _cmed_baixar(link, versao)):
             data_files.gravar_json(CMED_ESTADO, {"conferido": dates.hoje_br(), "versao": versao})
         elif restock.repor_ligado(config.ler_config(), "generico"):
@@ -181,11 +189,15 @@ def _generico_mais_barato(base, x, nome, teto, similares, ofertas, marcas):
     return None
 
 
+def is_old(day):
+    return day < (datetime.strptime(dates.hoje_br(), "%Y-%m-%d") - timedelta(days=cmed.OLD_DAYS)).date().isoformat()
+
+
 def genericos(itens, cfg=None, of=None):
-    """O que a página, a Conversa e o CorrerIA dizem dos remédios da lista: {ligado, buscando, aviso, tabela (o dia), uf, icms: {tabela, conferida, opcoes}, itens: {nome: {genericos,
+    """O que a página, a Conversa e o CorrerIA dizem dos remédios da lista: {ligado, buscando, aviso, tabela (o dia), velha (tem mais de 60 dias), pagina, uf, icms: {tabela, conferida, opcoes}, itens: {nome: {genericos,
     receita, maximo, quantos, acima (as redes), acima_nomes, conferir, mais_barato, busca}}}. itens: [(nome, ean, setor)]."""
     cfg = cfg if cfg is not None else config.ler_config()
-    out = {"ligado": restock.repor_ligado(cfg, "generico"), "buscando": CMED["rodando"], "aviso": CMED["erro"], "tabela": "", "uf": "", "icms": None, "itens": {}}
+    out = {"ligado": restock.repor_ligado(cfg, "generico"), "buscando": CMED["rodando"], "aviso": CMED["erro"], "tabela": "", "velha": False, "pagina": cmed_page(), "uf": "", "icms": None, "itens": {}}
     if not out["ligado"]:
         return dict(out, buscando=False, aviso="")
     of = of if of is not None else tastes.sem_odiados(data_files.ler_json(settings.OFERTAS, {}) or {}, cfg)
@@ -202,6 +214,7 @@ def genericos(itens, cfg=None, of=None):
             return out
         d = base.versao[:8]
         out["tabela"] = f"{d[:4]}-{d[4:6]}-{d[6:]}" if dates.data_ok(f"{d[:4]}-{d[4:6]}-{d[6:]}") else ""
+        out["velha"] = bool(out["tabela"]) and is_old(out["tabela"])
         general, generic = official_tables.medicine_icms(out["uf"], dates.hoje_br())
         if general:
             out["icms"] = {"tabela": general, "conferida": official_tables.TABLES.updated("medicine-icms"), "opcoes": list(base.aliquotas)}
@@ -217,7 +230,8 @@ def genericos(itens, cfg=None, of=None):
             acima = [r for r, (v, _) in meus.items() if x["maximo"] and x["nome_diz"] and v > x["maximo"] + 0.005]
             barato = _generico_mais_barato(base, x, nome, min((v for v, _ in meus.values()), default=0), sims.get(text.norm(nome)) or [], farm, marcas) if n else None
             out["itens"][nome] = {"genericos": n, "receita": x["receita"], "maximo": x["maximo"], "quantos": "" if x["nome_diz"] else x["quantos"], "acima": acima,
-                                  "acima_nomes": sorted({meus[r][1] for r in acima}), "conferir": bool(acima) and not x["lab"], "mais_barato": barato, "busca": x["busca"]}
+                                  "acima_nomes": sorted({meus[r][1] for r in acima}), "conferir": bool(acima) and not x["lab"], "mais_barato": barato, "busca": x["busca"],
+                                  **({"tabela_velha": dates.br_data(out["tabela"])} if out["velha"] else {})}
     return out
 
 

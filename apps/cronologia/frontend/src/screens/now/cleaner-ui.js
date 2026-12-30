@@ -8,7 +8,6 @@ import { fromYmd } from "../../helpers/util.js";
 
 const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name])}</svg>`;
-const ESOCIAL = "https://www.gov.br/esocial/pt-br";
 const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
 /** «vence amanhã», «venceu sexta, 18/12». */
@@ -28,7 +27,7 @@ export const DiaristaMixin = (Base) =>
 
     /** O cartão do Agora, na véspera e no dia. */
     _renderDiarista() {
-      const { visita: v, guia } = this._ix().diarista || {};
+      const { visita: v, guia } = this._ix().diarista || {}, { esocial } = this._ix().pages || {};
       if (!v && !guia) return nothing;
       const linha = (ic, nome, frase, late = false) => html`<div class="bill gav di-linha">
         <span class="bill-due gav-ic">${icon(ic)}</span><span class="bill-tx"><b>${nome}</b><small class=${late ? "late" : ""}>${frase}</small></span>
@@ -46,8 +45,9 @@ export const DiaristaMixin = (Base) =>
         ${guia
           ? html`${this._panelHead("receipt", "gold", "Guia do eSocial", guiaQuando(guia), { cls: v ? "sub" : "", smallCls: guia.dias < 0 ? "late" : "" })}
               <p class="empty-line di-frase">É a guia de ${guia.mes.slice(5)}/${guia.mes.slice(0, 4)}: a diarista veio ${perWeek(this._ix().diarista.diasSemGuia)}.</p>
+              ${esocial ? nothing : html`<p class="empty-line di-frase">Para emitir, procure por eSocial doméstico no site gov.br.</p>`}
               <div class="bill-cod di-acoes">
-                <a class="btn outline" href=${ESOCIAL} target="_blank" rel="noopener noreferrer">${icon("external-link")}Abrir o eSocial</a>
+                ${esocial ? html`<a class="btn outline" href=${esocial} target="_blank" rel="noopener noreferrer">${icon("external-link")}Abrir o eSocial</a>` : nothing}
                 <button class="btn outline" @click=${() => this._pagouGuia(guia.mes)}>${icon("check")}Já paguei</button>
               </div>`
           : nothing}

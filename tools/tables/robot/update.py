@@ -17,6 +17,7 @@ import ai_models
 import ai_prices
 import airports
 import android_levels
+import api_versions
 import app_codes
 import appliance_states
 import central_bank
@@ -37,6 +38,7 @@ import ncm_codes
 import official_sites
 import open_sources
 import openrouter_limits
+import page_links
 import payment_codes
 import popular_pharmacy
 import receipt_portals
@@ -66,6 +68,8 @@ BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "servic
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
            "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram, mas a Meta não deixa um robô ler a do WhatsApp, e a Amazon não publica o da Alexa. O Mercado Livre também não deixa: veja se ele passou a dizer o limite em https://developers.mercadolivre.com.br/pt-br/rate-limit-erro-429, para o EconomIA usar."),
            "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google, mas a Meta não deixa um robô ler a do WhatsApp."),
+           "api-versions": (is_last_quarter, "começou um trimestre", "O robô confere as do Google, da Microsoft e do Spotify, mas a Meta não deixa um robô ler a dela, em "
+                            "https://developers.facebook.com/docs/graph-api/changelog/versions. Veja se saiu uma nova e até quando vale a nossa (`meta_graph`): cada uma vale uns 2 anos."),
            "whatsapp-price": (is_last_quarter, "começou um trimestre", "A Meta só muda o preço no primeiro dia de um trimestre, e não deixa um robô ler a página dela.")}
 LATE_DAYS = 7  # há quantos dias uma página não responde para a rodada ficar vermelha e abrir uma issue
 ALIVE_DAYS = 28  # o GitHub desliga a ação agendada de um repositório parado há 60 dias: o dia da conferência é gravado antes disso
@@ -308,6 +312,16 @@ def run_review(name, where, review, program):
     return run
 
 
+def run_api_versions(folder, _today, _save, review=api_versions.review):
+    """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque uma pessoa testa antes de trocar)."""
+    issues, read, silent = review(load(folder, api_versions.TABLE)["data"])
+    for line in read:
+        say(f"{api_versions.NAME}: {line}")
+    if silent:
+        say(f"{api_versions.NAME}: não conferi {', '.join(silent)}")
+    return issues, [f"{api_versions.NAME}: {', '.join(silent)}"] if silent else [], ""
+
+
 def run_treasury(folder, today, _save, review=treasury.review):
     """(as issues, o que não deu para ler, a frase do commit: nenhuma, porque quem baixa as taxas é o módulo)."""
     address = load(folder, "service-addresses")["data"][treasury.ADDRESS]
@@ -516,16 +530,54 @@ def run_links(folder, today, save, visit=links.visit):
         for url, (_, why) in ((u, r) for u, r in found.items() if r[0] == result):
             say(f"{known[url][1]}: {result}, {why}. {url}")
     say(f"{LINKS}: {sum(r[0] == links.OPENED for r in found.values())} de {len(found)} abriram")
-    mark = f"links {watch.fingerprint(' '.join(sorted(dead)))[:16]}" if dead else ""
-    issues = []
-    if dead:
-        lines = "\n".join(f"- {known[url][1]}: {url}\n  {row['porque']}, desde {show_day(row['desde'])}. `tables/{known[url][0]}.json`" for url, row in sorted(dead.items(), key=lambda x: known[x[0]]))
-        issues.append({"mark": mark, "title": f"{len(dead)} {'endereço' if len(dead) == 1 else 'endereços'} dos módulos {'não existe' if len(dead) == 1 else 'não existem'} mais", "body": f"{lines}\n\n**O que continua valendo:** o endereço de antes. O robô não troca "
-                       "nenhum sozinho.\n\n**O que fazer:** abra cada um no navegador. Se mudou mesmo, ponha o endereço novo na tabela, com o dia de hoje em `updated`. Esta issue se fecha quando todos abrirem."})
-    if state["mark"] and state["mark"] != mark:
-        issues.append({"mark": state["mark"], "close": f"A lista mudou em {show_day(today)}: a de hoje está em outra issue." if dead else f"Todos os endereços voltaram a abrir em {show_day(today)}."})
+    lines = "\n".join(f"- {known[url][1]}: {url}\n  {row['porque']}, desde {show_day(row['desde'])}. `tables/{known[url][0]}.json`" for url, row in sorted(dead.items(), key=lambda x: known[x[0]]))
+    mark, issues = one_dead_list("links", state["mark"], dead, today, "dos módulos", f"{lines}\n\n**O que fazer:** abra cada um no navegador. Se mudou mesmo, ponha o endereço novo na tabela, com o "
+                                 "dia de hoje em `updated`. ")
     if save and dead != state["dead"]:
         write(path, json.dumps({"mark": mark, "dead": dead}, ensure_ascii=False, indent=1) + "\n")
+    return issues, [], ""
+
+
+def one_dead_list(kind, before, dead, today, of, body):
+    """(a marca de agora, as issues): uma issue só, com todos os que não existem mais. Quando a lista muda, abre a nova e fecha a de antes. body: a lista e o que fazer."""
+    mark = f"{kind} {watch.fingerprint(' '.join(sorted(dead)))[:16]}" if dead else ""
+    issues = []
+    if dead:
+        issues.append({"mark": mark, "title": f"{len(dead)} {'endereço' if len(dead) == 1 else 'endereços'} {of} {'não existe' if len(dead) == 1 else 'não existem'} mais",
+                       "body": f"{body}O robô não troca nenhum sozinho. Esta issue se fecha quando todos abrirem."})
+    if before and before != mark:
+        issues.append({"mark": before, "close": f"A lista mudou em {show_day(today)}: a de hoje está em outra issue." if dead else f"Todos os endereços voltaram a abrir em {show_day(today)}."})
+    return mark, issues
+
+
+def run_page_links(folder, today, save, visit=page_links.visit, path=page_links.LIST):
+    """Uma vez por mês, os links que uma pessoa abre nas telas e no manual: (as issues, o que não deu para ler, a frase do commit)."""
+    place, name = os.path.join(folder, f"{page_links.STATE}.json"), page_links.NAME
+    state = load(folder, page_links.STATE) if os.path.exists(place) else {"mark": "", "dead": {}, "checked": ""}
+    if not page_links.is_due(state, today):
+        say(f"{name}: já conferidos este mês")
+        return [], [], ""
+    try:
+        known = page_links.known(load(folder, page_links.TABLE)["data"], path)
+        found = visit(list(known))
+    except (fetch.FetchError, fetch.WrongPage) as e:
+        say(f"{name}: {e}")
+        return [], [f"{name}: {e}"], ""
+    dead = links.remember(state["dead"], found, today)
+    for url, (result, why) in found.items():
+        if result != links.OPENED:
+            say(f"{result}, {why}. {url}")
+    say(f"{name}: {sum(r[0] == links.OPENED for r in found.values())} de {len(found)} abriram")
+    lines = "\n".join(page_links.line(url, known[url], row, show_day(row["desde"])) for url, row in sorted(dead.items()))
+    mark, issues = one_dead_list("page-links", state["mark"], dead, today, "das telas e do manual", f"{lines}\n\n**O que fazer:** abra cada um no navegador. O que está num arquivo muda no repositório "
+                                 f"CorrerIA. O que está na `tables/{page_links.TABLE}.json` muda na tabela; sem página nova, deixe vazio (`\"\"`), e a tela tira o botão ou diz onde procurar. ")
+    asked = state.get("by_hand", "") if not page_links.is_time_for_a_person(state, today) else today
+    if closed := sorted(url for url, (_, why) in found.items() if why == links.NO_ROBOTS):  # a mesma marca não abre outra issue: vale até a próxima volta
+        issues.append({"mark": f"page-links by-hand {asked}", "title": "Abrir à mão os links que não deixam um robô entrar",
+                       "body": "\n".join(f"- {url}\n  Em {', '.join(known[url][:page_links.MAX_PLACES])}" for url in closed)
+                               + "\n\n**O que fazer:** abra cada um no navegador, com a sua conta, e veja se os botões ainda têm o nome que o passo diz. Volta em 6 meses."})
+    if save:
+        write(place, json.dumps({"mark": mark, "dead": dead, "checked": today, "by_hand": asked}, ensure_ascii=False, indent=1) + "\n")
     return issues, [], ""
 
 
@@ -597,13 +649,15 @@ def sources(folder):
         payment_codes.NAME: (payment_codes.SOURCE, (payment_codes.TABLE,)),
         ncm_codes.NAME: (ncm_codes.SOURCE, (ncm_codes.TABLE,)),
         FLYERS: (links.HOME, (flyer_sites.TABLE,)),
+        api_versions.NAME: (api_versions.DIRECTORY.format("calendar"), (api_versions.TABLE,)),
+        page_links.NAME: (page_links.HOME, (page_links.TABLE,)),
     }
 
 
 def neglected(folder, pages):
     """As tabelas que ninguém confere: nem uma página que o robô lê ou vigia, nem a lista das conferidas à mão."""
     tables = {file.removesuffix(".json") for file in os.listdir(folder) if file.endswith(".json")}
-    return sorted(tables - {table for _, of_page in pages.values() for table in of_page} - set(BY_HAND) - {"watch", "pending", "links"})
+    return sorted(tables - {table for _, of_page in pages.values() for table in of_page} - set(BY_HAND) - {"watch", "pending", "links", page_links.STATE})
 
 
 def check_by_hand(folder, pages, today):
@@ -683,6 +737,8 @@ WEEKLY = {
     payment_codes.NAME: run_payment_codes,
     ncm_codes.NAME: run_review(ncm_codes.NAME, ncm_codes.SOURCE, ncm_codes.review, "ncm_codes"),
     FLYERS: run_review(FLYERS, links.HOME, lambda folder, today: flyer_sites.review(load(folder, flyer_sites.TABLE), today), "flyer_sites"),
+    api_versions.NAME: run_api_versions,
+    page_links.NAME: run_page_links,
 }
 
 

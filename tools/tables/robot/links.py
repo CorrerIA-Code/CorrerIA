@@ -15,6 +15,7 @@ import urllib.robotparser
 import fetch
 
 OPENED, DEAD, UNKNOWN = "abriu", "morto", "não deu para saber"
+NO_ROBOTS = "o site não deixa robô abrir"
 TIMEOUT, HOPS, ROBOTS_BYTES = 20, 6, 512 * 1024
 PAUSE, SECOND_LOOK = 4, 20  # segundos: entre dois pedidos ao mesmo site, e antes de conferir de novo o que parece morto
 TOTAL_TIME, AT_ONCE = 600, 4  # a rodada inteira (o que não coube fica para a outra semana) e quantos sites ao mesmo tempo
@@ -99,7 +100,7 @@ class Visitor:
         try:
             for _ in range(HOPS):
                 if not self.may_open(url):
-                    return UNKNOWN, "o site não deixa robô abrir"
+                    return UNKNOWN, NO_ROBOTS
                 code, moved, _ = self.request(url, cookies=cookies)
                 if code in GONE:
                     return DEAD, f"a página não existe ({code})"

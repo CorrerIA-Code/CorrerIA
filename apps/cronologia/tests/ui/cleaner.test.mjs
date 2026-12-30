@@ -65,6 +65,9 @@ describe("o cartão do Agora", () => {
     const { guia } = app._home.diarista;
     app._home = { ...app._home, diarista: { tem: true, guia: { ...guia, dias: -2 } } };
     assert.match(text(app._renderDiarista()), /^Guia do eSocial venceu /);
+    assert.match(text(app._renderDiarista()), /Abrir o eSocial/);
+    app._home = { ...app._home, pages: { ...app._home.pages, esocial: "" } };
+    assert.match(text(app._renderDiarista()), /procure por eSocial doméstico no site gov\.br\. Já paguei/, "a página saiu do ar: sem o botão, a frase diz onde");
     click(app._renderDiarista(), "Já paguei");
     await espera(5);
     assert.equal(app.avisos[0][0], "Guia do eSocial: paga");

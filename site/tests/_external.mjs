@@ -12,11 +12,11 @@ export const ate = async (f, ms = 4000) => {
   for (const fim = Date.now() + ms; !f(); await new Promise((ok) => setTimeout(ok, 5))) if (Date.now() > fim) throw new Error(`não chegou: ${f}`);
 };
 
-/** enderecos: os de mentira. contas(): o que o CorrerIA traz. */
-export async function abrirFora(t, { enderecos, contas }) {
+/** enderecos: os de mentira. contas(): o que o CorrerIA traz. version(serviço): a versão da API dele. */
+export async function abrirFora(t, { enderecos, contas, version }) {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "fora-")), registro = [], log = (...x) => registro.push(x.join(" "));
   const c = { hora: Date.parse("2026-12-28T12:00:00-03:00"), pasta, registro };
-  c.casa = new Casa(pasta, { modo: () => c.ponte.modo(), site: "https://casa.exemplo", fora: { enderecos, agora: () => c.hora, log } });
+  c.casa = new Casa(pasta, { modo: () => c.ponte.modo(), site: "https://casa.exemplo", fora: { enderecos, version, agora: () => c.hora, log } });
   c.ponte = new Ponte({ base: "site", chave: CHAVE, apps: montar({ segredo: "s" }), casa: c.casa, log });
   c.fora = c.casa.fora;
   await new Promise((ok) => c.ponte.servidor.listen(0, "127.0.0.1", ok));

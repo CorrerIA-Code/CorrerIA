@@ -29,10 +29,11 @@ from integrations import sheet_rows as L
 from integrations.google_account import ErroGoogle
 from integrations.sheet_rows import ErroLista
 import contextlib
+from shared import api_versions
 
-SHEETS = "https://sheets.googleapis.com/v4/spreadsheets"
-DRIVE = "https://www.googleapis.com/drive/v3/files"
-SUBIR = "https://www.googleapis.com/upload/drive/v3/files"
+SHEETS = "https://sheets.googleapis.com/{v}/spreadsheets"
+DRIVE = "https://www.googleapis.com/drive/{v}/files"
+SUBIR = "https://www.googleapis.com/upload/drive/{v}/files"
 PLANILHA, DOCUMENTO = "application/vnd.google-apps.spreadsheet", "application/vnd.google-apps.document"
 ENDERECO = {PLANILHA: "https://docs.google.com/spreadsheets/d/{}/edit", DOCUMENTO: "https://docs.google.com/document/d/{}/edit"}
 FORMATOS = {L.DATA: {"type": "DATE", "pattern": "dd/mm/yyyy"}, L.HORA: {"type": "TIME", "pattern": "hh:mm"},
@@ -137,6 +138,9 @@ class Planilhas:
         self.fundo = fundo or (lambda f: threading.Thread(target=f, daemon=True).start())
         self.trava, self.vez = threading.RLock(), threading.Lock()  # vez: uma atualização por vez
         self.fazendo = ""  # a chave da que está sendo atualizada agora
+
+    def _url(self, which, rest):
+        return api_versions.address("google_sheets" if which == "sheets" else "google_drive", getattr(self, which)) + rest
 
     # ---- as escolhas
     def escolhas(self):
@@ -378,14 +382,14 @@ class Planilhas:
         fid = "" if novo else self._item(chave).get("id")
         if fid:
             try:
-                if not self.conta.pedir("GET", f"{self.drive}/{fid}?fields=id,trashed").get("trashed"):
+                if not self.conta.pedir("GET", self._url("drive", f"/{fid}?fields=id,trashed")).get("trashed"):
                     return fid, False
             except ErroGoogle as e:
                 if e.codigo != 404:
                     raise
         marca = re.sub(r"[^A-Za-z0-9_.:-]", "-", f"{self.escolhas()['casa']}.{marca}")[:100]
         q = {"q": f"appProperties has {{ key='correria' and value='{marca}' }} and trashed=false", "orderBy": "modifiedTime desc", "pageSize": 1, "fields": "files(id)"}
-        r = self.conta.pedir("GET", f"{self.drive}?{urllib.parse.urlencode(q)}")
+        r = self.conta.pedir("GET", self._url("drive", f"?{urllib.parse.urlencode(q)}"))
         achado = next((f["id"] for f in r.get("files") or [] if isinstance(f, dict) and f.get("id")), "")
         if achado:
             return achado, False
@@ -400,14 +404,14 @@ class Planilhas:
         self._mudar_item(chave, id=fid, **({"nova": int(self.agora())} if criado and antes else {}))
 
     def _planilha(self, chave, nome, abas):
-        fid, criado = self._arquivo(chave, chave, lambda marca: self.conta.pedir("POST", f"{self.drive}?fields=id", {"name": nome, "mimeType": PLANILHA, "appProperties": marca}))
+        fid, criado = self._arquivo(chave, chave, lambda marca: self.conta.pedir("POST", self._url("drive", "?fields=id"), {"name": nome, "mimeType": PLANILHA, "appProperties": marca}))
         self._guardar_id(chave, fid, criado)
         campos = "sheets.properties(sheetId,title,index,gridProperties(rowCount,columnCount))"
-        r = self.conta.pedir("GET", f"{self.sheets}/{fid}?{urllib.parse.urlencode({'fields': campos})}")
+        r = self.conta.pedir("GET", self._url("sheets", f"/{fid}?{urllib.parse.urlencode({'fields': campos})}"))
         folhas = [s["properties"] for s in r.get("sheets") or [] if isinstance(s, dict) and isinstance(s.get("properties"), dict)]
         for p in folhas:
             p.setdefault("sheetId", 0)  # o Google não manda o que vale zero
-        self.conta.pedir("POST", f"{self.sheets}/{fid}:batchUpdate?fields=spreadsheetId", {"requests": montar(abas, folhas, self.fuso)})
+        self.conta.pedir("POST", self._url("sheets", f"/{fid}:batchUpdate?fields=spreadsheetId"), {"requests": montar(abas, folhas, self.fuso)})
         return {"id": fid, "tipo": "planilha"}
 
     def _documento(self, chave, marca, nome, html, novo=False):
@@ -423,14 +427,14 @@ class Planilhas:
             meta = json.dumps({"name": nome, "mimeType": DOCUMENTO, "appProperties": marca}, ensure_ascii=False).encode("utf-8", "ignore")
             bruto = (f"--{limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode() + meta
                      + f"\r\n--{limite}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n".encode() + corpo + f"\r\n--{limite}--\r\n".encode())
-            return self.conta.pedir("POST", f"{self.subir}?uploadType=multipart&fields=id", bruto=bruto, tipo=f"multipart/related; boundary={limite}")
+            return self.conta.pedir("POST", self._url("subir", "?uploadType=multipart&fields=id"), bruto=bruto, tipo=f"multipart/related; boundary={limite}")
         fid, criado = self._arquivo(chave, marca, criar, novo)
         if novo:
             self._mudar_item(chave, id=fid)
         else:
             self._guardar_id(chave, fid, criado)
         if not criado and (it.get("pedida") or it.get("sha") != sha or it.get("id") != fid):
-            self.conta.pedir("PATCH", f"{self.subir}/{fid}?uploadType=media&fields=id", bruto=corpo, tipo="text/html; charset=UTF-8")
+            self.conta.pedir("PATCH", self._url("subir", f"/{fid}?uploadType=media&fields=id"), bruto=corpo, tipo="text/html; charset=UTF-8")
         return {"id": fid, "tipo": "documento", "sha": sha}
 
     # ---- para a tela e para as ferramentas

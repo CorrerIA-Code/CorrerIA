@@ -112,6 +112,7 @@ jobs:
           - { android: 13, api: 33 }
           - { android: 15, api: 35 }
           - { android: 16, api: 36 }
+          - { android: 17, api: "37.0" } # entre aspas: sem elas vira 37, e a imagem se chama android-37.0
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -157,8 +158,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { shape: round, android: 14, api: 34, arch: x86_64, profile: wearos_small_round }
-          - { shape: square, android: 11, api: 30, arch: x86, profile: wearos_square }
+          - { shape: round, android: 14, api: 34, target: android-wear, arch: x86_64, profile: wearos_small_round }
+          - { shape: square, android: 11, api: 30, target: android-wear, arch: x86, profile: wearos_square }
+          - { shape: large round, android: 17, api: "37.0", target: android-wear-signed, arch: x86_64, profile: wearos_large_round }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -179,7 +181,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          target: android-wear
+          target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
           profile: ${{ matrix.profile }}
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
@@ -188,7 +190,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: shots-watch-${{ matrix.shape }}
+          name: shots-watch-android-${{ matrix.android }}
           path: android/shots
           retention-days: 7
           if-no-files-found: ignore

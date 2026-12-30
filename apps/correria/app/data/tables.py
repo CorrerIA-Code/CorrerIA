@@ -10,7 +10,7 @@ import settings
 from ai import official_prices, openrouter, openrouter_limits, starting_models
 from board import catalog
 from services import known_networks, parcel_phrases, scam_lists, scam_signs, service_errors, service_limits
-from shared import ai_errors, amazon_app, browser_agent, google_limits, model_lifecycle, payment_codes, receipt_portals, robot_walls as walls, site_registry, speech_privacy
+from shared import ai_errors, amazon_app, api_versions, browser_agent, google_limits, model_lifecycle, payment_codes, receipt_portals, robot_walls as walls, site_registry, speech_privacy
 from shared.live_tables import LiveTables, check_addresses
 
 AI_PRICES, AIRPORTS, LIMITS, ADDRESSES = "ai-prices", "airports", "home-limits", "service-addresses"
@@ -64,7 +64,7 @@ def check_whatsapp_price(data):
 
 
 _BUNDLED, _SAVED = os.path.join(os.path.dirname(settings.WWW), "tables"), os.path.join(settings.DATA_DIR, "tabelas")
-_USES = {browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, ai_errors.TABLE: ai_errors.use_table, service_errors.TABLE: service_errors.use_table, starting_models.TABLE: starting_models.use_table,
+_USES = {api_versions.TABLE: api_versions.use_table, browser_agent.TABLE: browser_agent.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, SCAM: scam_signs.use_table, ai_errors.TABLE: ai_errors.use_table, service_errors.TABLE: service_errors.use_table, starting_models.TABLE: starting_models.use_table,
          receipt_portals.TABLE: receipt_portals.use_table, payment_codes.TABLE: payment_codes.use_table, openrouter_limits.TABLE: openrouter.use_table, parcel_phrases.TABLE: parcel_phrases.use_table}  # quem guarda a tabela para usar
 TABLES = LiveTables({AI_PRICES: official_prices.check_table}, _BUNDLED, _SAVED, settings.log, changed=lambda name: official_prices.use_table(TABLES.data(name)))
 OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, google_limits.TABLE: google_limits.check_table,
@@ -72,7 +72,7 @@ OTHERS = LiveTables({AIRPORTS: check_airports, LIMITS: check_limits, google_limi
                      SCAM: scam_lists.check_table, WHATSAPP: check_whatsapp_price, AMAZON: amazon_app.check_table, receipt_portals.TABLE: receipt_portals.check_table, payment_codes.TABLE: payment_codes.check_table,
                      speech_privacy.TABLE: speech_privacy.check_table, starting_models.TABLE: starting_models.check_table, walls.TABLE: walls.check_table,
                      openrouter_limits.TABLE: openrouter_limits.check_table, known_networks.TABLE: known_networks.check_table, browser_agent.TABLE: browser_agent.check_table,
-                     ai_errors.TABLE: ai_errors.check_table, service_limits.TABLE: service_limits.check_table, service_errors.TABLE: service_errors.check_table, parcel_phrases.TABLE: parcel_phrases.check_table}, _BUNDLED, _SAVED, settings.log,
+                     ai_errors.TABLE: ai_errors.check_table, service_limits.TABLE: service_limits.check_table, service_errors.TABLE: service_errors.check_table, parcel_phrases.TABLE: parcel_phrases.check_table, api_versions.TABLE: api_versions.check_table}, _BUNDLED, _SAVED, settings.log,
                     changed=lambda name: _USES[name](OTHERS.data(name)) if name in _USES else None)
 official_prices.use_table(TABLES.data(AI_PRICES))
 for _name, _use in _USES.items():

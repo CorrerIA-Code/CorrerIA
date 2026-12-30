@@ -27,11 +27,11 @@ from datetime import datetime
 import contextlib
 
 from data import tables
-from shared import ai_errors
+from shared import ai_errors, api_versions
 
-API = "https://notebook.googleapis.com/v1"
-UPLOAD = "https://notebook.googleapis.com/upload/v1"
-DESCOBERTA = "https://notebook.googleapis.com/$discovery/rest?version=v1"
+API = "https://notebook.googleapis.com/{v}"
+UPLOAD = "https://notebook.googleapis.com/upload/{v}"
+DESCOBERTA = "https://notebook.googleapis.com/$discovery/rest?version={v}"
 AUTORIZAR = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN = "https://oauth2.googleapis.com/token"
 ESCOPO = "https://www.googleapis.com/auth/notebook"
@@ -160,6 +160,9 @@ class Notebook:
         self.api, self.upload, self.token_url, self.descoberta = api, upload, token, descoberta
         self.trava = threading.RLock()
         self._criados = []  # quando foi cada criação de fonte (os 20 por minuto)
+
+    def _url(self, which, rest=""):
+        return api_versions.address("gemini_notebook", getattr(self, which)) + rest
 
     # ---- o arquivo (só no /data, 600)
     def ler(self):
@@ -353,7 +356,7 @@ class Notebook:
         out, pagina = [], ""
         for _ in range(10):
             q = {"pageSize": 100, "filter": "notebook.is_owner = true", **({"pageToken": pagina} if pagina else {})}
-            r = self._pedir("GET", f"{self.api}/notebooks?{urllib.parse.urlencode(q)}")
+            r = self._pedir("GET", self._url("api", f"/notebooks?{urllib.parse.urlencode(q)}"))
             out += [{"id": _id(n.get("name")), "nome": str(n.get("displayName") or n.get("display_name") or "Sem nome")}
                     for n in r.get("notebooks") or [] if isinstance(n, dict) and _id(n.get("name"))]
             pagina = r.get("nextPageToken") or ""
@@ -363,7 +366,7 @@ class Notebook:
 
     def criar_notebook(self, nome="Casa"):
         nome = " ".join(str(nome or "Casa").split())[:80] or "Casa"
-        r = self._pedir("POST", f"{self.api}/notebooks", {"display_name": nome})
+        r = self._pedir("POST", self._url("api", "/notebooks"), {"display_name": nome})
         nb = {"id": _id(r.get("name")), "nome": str(r.get("displayName") or r.get("display_name") or nome)}
         if not nb["id"]:
             raise ErroNotebook("O Google não devolveu o notebook criado.")
@@ -387,7 +390,7 @@ class Notebook:
         n, pagina = 0, ""
         for _ in range(20):
             q = {"pageSize": 100, **({"pageToken": pagina} if pagina else {})}
-            r = self._pedir("GET", f"{self.api}/notebooks/{nid}/sources?{urllib.parse.urlencode(q)}")
+            r = self._pedir("GET", self._url("api", f"/notebooks/{nid}/sources?{urllib.parse.urlencode(q)}"))
             n += len([s for s in r.get("sources") or [] if isinstance(s, dict) and s.get("state") != "DELETING"])
             pagina = r.get("nextPageToken") or ""
             if not pagina:
@@ -419,7 +422,7 @@ class Notebook:
         """Espera a fonte ficar pronta (ACTIVE) ou falhar (FAILED); devolve o estado."""
         st = "PROCESSING"
         for n in range(vezes):
-            r = self._pedir("GET", f"{self.api}/notebooks/{nid}/sources/{sid}")
+            r = self._pedir("GET", self._url("api", f"/notebooks/{nid}/sources/{sid}"))
             st = str(r.get("state") or "")
             if st in ("ACTIVE", "FAILED"):
                 return st
@@ -457,11 +460,11 @@ class Notebook:
         self._vez()
         try:
             if texto:
-                r = self._pedir("POST", f"{self.api}/notebooks/{nid}/sources",
+                r = self._pedir("POST", self._url("api", f"/notebooks/{nid}/sources"),
                                 {"display_name": titulo, "mime_type": "text/markdown", "text_content": {"content": conteudo}})
             else:
                 q = urllib.parse.urlencode({"uploadType": "media", "source.displayName": titulo})
-                r = self._pedir("POST", f"{self.upload}/notebooks/{nid}/sources:upload?{q}", bruto=bruto, tipo=tipo)
+                r = self._pedir("POST", self._url("upload", f"/notebooks/{nid}/sources:upload?{q}"), bruto=bruto, tipo=tipo)
         except ErroCheio:  # O Google disse que está cheio: com quantas fontes foi
             self.mudar(cheio_em=max(1, usadas), cheio_tentou=self.agora())
             self.escrever_estado()
@@ -580,7 +583,7 @@ class Notebook:
         if self.agora() - float(d.get("descoberta_em") or 0) < 86400:
             return sorted(d.get("novidades") or [])
         try:
-            with self.abrir(urllib.request.Request(self.descoberta), timeout=20) as r:
+            with self.abrir(urllib.request.Request(self._url("descoberta")), timeout=20) as r:
                 doc = json.loads(r.read() or b"{}")
         except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
             return sorted(d.get("novidades") or [])

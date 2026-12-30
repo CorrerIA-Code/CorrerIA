@@ -12,12 +12,13 @@ import { agendaGoogle, tarefasGoogle } from "./google.js";
 import { gravar, ler } from "./safe-write.js";
 import { Lista } from "./todo-list.js";
 import { agendaOutlook } from "./outlook.js";
+import { bundledVersion } from "./api-versions.js";
 
 const MINUTO = 60000, ESPERA = 10000, JUNTOS = 4; // JUNTOS: o Outlook só aceita 4 pedidos de uma vez por conta
 const MAX_ITENS = 40;
 export const CONTAS = {
   google: { nome: "O Google", base: "https://www.googleapis.com", tarefas: "https://tasks.googleapis.com", entrar: "Conta do Google" },
-  outlook: { nome: "O Outlook", base: "https://graph.microsoft.com/v1.0", entrar: "Conta do Outlook" },
+  outlook: { nome: "O Outlook", base: "https://graph.microsoft.com/{v}", entrar: "Conta do Outlook" },
 };
 /** Cada tipo de cada conta: o nome da entidade, o que os apps podem fazer nela (os bits do Home Assistant), de quanto em quanto lê e quem conversa. */
 const JEITOS = {
@@ -32,9 +33,9 @@ const jeito = (x) => JEITOS[`${x.conta} ${x.tipo}`];
 const quantos = (d) => (d.itens ? d.itens.length : Object.keys(d.eventos || {}).length);
 
 export class Fora {
-  /** vale(): a base da casa é o site. mudou(id), entrou(id), saiu(id): avisam os apps. */
-  constructor(pasta, { vale = () => true, mudou = () => {}, entrou = () => {}, saiu = () => {}, enderecos = {}, agora = () => Date.now(), log = () => {} } = {}) {
-    Object.assign(this, { pasta, vale, mudou, entrou, saiu, enderecos, agora, log });
+  /** version(serviço): a versão da API dele agora (tables.js). vale(): a base da casa é o site. mudou(id), entrou(id), saiu(id): avisam os apps. */
+  constructor(pasta, { vale = () => true, mudou = () => {}, entrou = () => {}, saiu = () => {}, enderecos = {}, version = bundledVersion, agora = () => Date.now(), log = () => {} } = {}) {
+    Object.assign(this, { pasta, vale, mudou, entrou, saiu, enderecos, version, agora, log });
     this.arq = path.join(pasta, "fora.json");
     this.itens = ler(this.arq, []).filter(jeito);
     this.vivos = new Map(); // id → o que só vale com o site ligado: a cópia aberta, a fila de quem muda, a leitura, o erro
@@ -228,7 +229,7 @@ export class Fora {
    *  daqui falhou ou mexeu numa série, e a cópia pode não ser mais o que está lá. */
   _conversa(x, d, dentro) {
     const { base, tarefas } = { ...CONTAS[x.conta], ...this.enderecos[x.conta] };
-    return { la: x.la, d, dentro, base, tarefas, agora: this.agora(), log: this.log, pedir: (...a) => this._pedir(x, ...a) };
+    return { la: x.la, d, dentro, base: base.replace("{v}", this.version("microsoft_graph")), tarefas, version: this.version, agora: this.agora(), log: this.log, pedir: (...a) => this._pedir(x, ...a) };
   }
 
   async _pedir(x, metodo, url, corpo, { repete = metodo !== "POST", cab = {} } = {}) {

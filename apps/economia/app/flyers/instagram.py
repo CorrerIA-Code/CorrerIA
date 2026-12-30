@@ -13,11 +13,12 @@ from integrations import keys, web
 from services import options, shopping_list
 import settings
 import state
+from shared import api_versions
 
 # Os encartes que as lojas postam no Instagram, pela API oficial (Business Discovery): com uma conta profissional ligada a uma página do
 # Facebook e uma chave da Meta, o app lê os posts públicos das contas comerciais. Post de oferta (pela legenda) dos últimos dias é lido uma
 # vez pela IA de fotos e guardado até vencer. Raspar o Instagram sem a API não é permitido.
-GRAPH = os.environ.get("OFERTAS_GRAPH", "https://graph.facebook.com/v26.0")
+GRAPH = os.environ.get("OFERTAS_GRAPH", "https://graph.facebook.com/{v}")  # a versão vem da tabela (shared/api_versions.py)
 INSTAGRAM = os.path.join(settings.DATA, "instagram.json")
 INSTA_DIAS = 8
 MAX_INSTA_NOVOS = 3
@@ -49,7 +50,7 @@ EXPIRED = "venceu ou foi cancelada"
 
 def graph_get(caminho, params, token, timeout=25):
     q = urllib.parse.urlencode(dict(params, access_token=token))
-    req = urllib.request.Request(f"{GRAPH}/{caminho.lstrip('/')}?{q}", headers={"Accept": "application/json"})
+    req = urllib.request.Request(f"{api_versions.address('meta_graph', GRAPH)}/{caminho.lstrip('/')}?{q}", headers={"Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(web._le(r, 6_000_000).decode("utf-8") or "{}")

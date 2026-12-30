@@ -6,6 +6,7 @@ import sys
 import time
 import unittest
 import zipfile
+from datetime import datetime, timedelta
 import unittest.mock as mock
 
 from support import APP
@@ -50,7 +51,20 @@ class APlanilha(unittest.TestCase):
         p = ('<a href="/cmed/arquivos/lista_pmc_20260110_101010101.xlsx/@@download/file">x</a><a href="/cmed/arquivos/lista_pmc_20261224_112947124.xlsx/@@download/file">x</a>'
              '<a href="/cmed/arquivos/lista_pf_20261225_101010101.xlsx">x</a><a href="https://outro.exemplo/lista_pmc_20991231_000000000.xlsx">x</a>')
         self.assertEqual(cmed.acha_link(p, "https://www.exemplo/cmed/precos"), ("https://www.exemplo/cmed/arquivos/lista_pmc_20261224_112947124.xlsx/@@download/file", "20261224112947124"))
-        self.assertEqual(cmed.acha_link("<a href='x'>nada</a>"), (None, ""))
+        self.assertEqual(cmed.acha_link("<a href='x'>nada</a>", "https://www.exemplo/cmed"), (None, ""))
+
+    def test_the_link_by_what_it_is_and_not_by_the_name_of_the_file(self):
+        page = "https://www.exemplo/cmed/precos"
+        for link, version in (('<a class="x" href="arquivos/PMC-2027-01-15.xlsx">Baixar</a>', "20270115"), ("<a href='/a/planilha_nova.xlsx/@@download/file' title='x'><b>PMC</b> - xls (15/01/2027)</a>", "20270115"),
+                              ('<a href="/a/xls_conformidade_15012027.xlsx">Preço Máximo ao Consumidor</a>', "20270115"), ('<a href="/a/Pre%C3%A7os%20m%C3%A1ximos%20ao%20consumidor_20270115_093000000.xlsx/view">xls</a>', "20270115093000000")):
+            with self.subTest(link):
+                url, found = cmed.acha_link('<a href="/a/lista_pmvg_20280101_1.xlsx">PMVG - xls</a><a href="/a/lista_pf_20280101_1.xlsx">PF</a><a href="/a/pmc.pdf">PMC - pdf</a>' + link, page)
+                self.assertEqual(found, version)
+                self.assertTrue(url.startswith("https://www.exemplo/"))
+        self.assertEqual(cmed.acha_link('<a href="/a/x_20270115_1.xlsx">Preço máximo de venda ao governo (PMC e PMVG)</a>', page), (None, ""))
+        first, second = (cmed.acha_link(f'<a href="/a/{name}.xlsx">PMC</a>', page)[1] for name in ("lista", "lista-nova"))
+        self.assertRegex(first, r"^x[0-9a-f]{12}$", "sem um dia, um código do nome")
+        self.assertNotEqual(first, second)
 
     def test_le_as_colunas_pelo_nome_e_de_qualquer_jeito_de_guardar_o_texto(self):
         a, b = (list(cmed.le_planilha(self.grava(planilha(textos=t)))) for t in (True, False))
@@ -257,7 +271,7 @@ class NaLista(Rotas):
         self.liga([{"produto": LOS}], ligado=False)
         self.assertIsNone(self.baixa())
         self.S.cmed_na_hora()
-        self.assertEqual((self.S.genericos([(LOS, "", "")]), self.a.pedidos), ({"ligado": False, "buscando": False, "aviso": "", "tabela": "", "uf": "", "icms": None, "itens": {}}, []))
+        self.assertEqual((self.S.genericos([(LOS, "", "")]), self.a.pedidos), ({"ligado": False, "buscando": False, "aviso": "", "tabela": "", "velha": False, "pagina": self.a.pagina, "uf": "", "icms": None, "itens": {}}, []))
 
     def test_baixa_uma_vez_e_so_troca_com_uma_nova(self):
         S = self.S
@@ -279,6 +293,31 @@ class NaLista(Rotas):
         self.assertTrue(self.baixa())
         r = S.genericos([(LOS, "", "")])
         self.assertEqual((r["tabela"], r["itens"][LOS]["genericos"]), ("2027-01-15", 2))
+
+    def test_a_file_without_a_day_in_the_name(self):
+        S = self.S
+        self.liga([{"produto": LOS}])
+        real = S.cmed.acha_link
+        with mock.patch.object(S.cmed, "acha_link", lambda page, where: (real(page, where)[0], "xabc")):
+            self.baixa()
+            self.assertEqual((S.genericos([(LOS, "", "")])["tabela"], S.cmed_guardado()["versao"]), (S.hoje_br(), S.hoje_br().replace("-", "") + "xabc"), "vale o dia em que ela chegou")
+            S.gravar_json(S.CMED_ESTADO, {"conferido": "2026-01-01", "versao": "20260101xabc"})
+            self.a.pedidos.clear()
+            self.baixa()
+            self.assertEqual((self.a.pedidos, S.cmed_guardado()["versao"]), (["/cmed/precos"], "20260101xabc"), "a mesma não baixa de novo, e o dia dela fica")
+
+    def test_the_table_with_more_than_sixty_days_says_its_day(self):
+        S, brand = self.S, "Cozalume 50 mg 30 comprimidos"
+        self.liga([{"produto": brand}])
+        for days, old in ((60, False), (61, True)):
+            day = (datetime.strptime(S.hoje_br(), "%Y-%m-%d") - timedelta(days=days)).date()
+            self.limpa()
+            self.a.versao = f"{day:%Y%m%d}_090000000"
+            self.baixa()
+            r = S.genericos([(brand, "", "")])
+            with self.subTest(days):
+                self.assertEqual((r["velha"], r["tabela"], r["itens"][brand].get("tabela_velha", "")), (old, day.isoformat(), f"{day:%d/%m/%Y}" if old else ""))
+                self.assertEqual(f"pela tabela da Anvisa de {day:%d/%m/%Y}, que tem mais de 60 dias" in S.cmed.frase(r["itens"][brand], S.br_preco), old)
 
     def test_o_que_da_errado_fica_dito_e_espera(self):
         S = self.S

@@ -1,21 +1,27 @@
-// A tabela dos serviços de avisos dos navegadores: o que entra, o que é recusado, a nova que chega sem reiniciar e a cópia do site igual à de shared/.
+// As tabelas do site. A dos serviços de avisos dos navegadores: o que entra, o que é recusado, a nova que chega sem reiniciar e a cópia do site igual à de shared/.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { TABLE, checkPushServices } from "../app/lib/push-services.js";
+import { TABLE as VERSIONS, checkApiVersions } from "../app/lib/api-versions.js";
 import { createTables, keepFresh } from "../app/lib/tables.js";
 
 const read = (name) => fs.readFileSync(new URL(`../${name}`, import.meta.url), "utf8").replaceAll("\r", "");
 const BUNDLED = JSON.parse(read(`app/tables/${TABLE}.json`));
 const withRow = (row, data = structuredClone(BUNDLED.data)) => (data.servicos.push(row), data);
 
-function open(t, answer) {
+/** answer: o que o GitHub responde pela tabela which; pelas outras, a que veio com o site. */
+function open(t, answer, which = TABLE) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "tabelas-")), log = [], asked = [];
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
   const clock = { now: Date.parse("2027-01-02T12:00:00Z") };
-  const get = async (url) => (asked.push(url), answer());
+  const get = async (url) => {
+    if (!url.endsWith(`/${which}.json`)) return reply(JSON.parse(read(`app/tables/${path.basename(url)}`)));
+    asked.push(url);
+    return answer();
+  };
   return { folder, log, asked, clock, tables: createTables(folder, (...x) => log.push(x.join(" ")), { get, clock: () => clock.now }) };
 }
 const reply = (table) => ({ ok: true, status: 200, text: async () => JSON.stringify(table) });
@@ -63,6 +69,16 @@ test("o site confere a tabela ao ligar", async (t) => {
   assert.ok(c.asked[0].endsWith(`/${TABLE}.json`));
 });
 
+test("a versão da API de cada conta de fora vem da tabela", async (t) => {
+  const bundled = JSON.parse(read(`app/tables/${VERSIONS}.json`)), data = { ...bundled.data, google_calendar: "v4", microsoft_graph: "v2.0" };
+  const c = open(t, () => reply({ ...bundled, updated: "2027-01-01", data }), VERSIONS);
+  assert.deepEqual([c.tables.apiVersion("google_calendar"), c.tables.apiVersion("google_tasks"), c.tables.apiVersion("microsoft_graph")], ["v3", "v1", "v1.0"]);
+  await c.tables.refresh();
+  assert.deepEqual([c.tables.apiVersion("google_calendar"), c.tables.apiVersion("microsoft_graph")], ["v4", "v2.0"], "sem reiniciar");
+  for (const bad of ["", "3", "v3beta", "v3/x", "v3\n", "https://exemplo.org", 3, null]) assert.throws(() => checkApiVersions({ ...bundled.data, google_tasks: bad }), String(bad));
+  for (const bad of [null, [], {}]) assert.throws(() => checkApiVersions(bad));
+});
+
 test("as cópias do site são iguais às de shared/", () => {
-  for (const [ours, theirs] of [["app/lib/live-tables.js", "../shared/node/live-tables.js"], [`app/tables/${TABLE}.json`, `../shared/tables/${TABLE}.json`]]) assert.equal(read(ours), read(theirs), "rode o tools/sync_shared.py");
+  for (const [ours, theirs] of [["app/lib/live-tables.js", "../shared/node/live-tables.js"], [`app/tables/${TABLE}.json`, `../shared/tables/${TABLE}.json`], [`app/tables/${VERSIONS}.json`, `../shared/tables/${VERSIONS}.json`]]) assert.equal(read(ours), read(theirs), "rode o tools/sync_shared.py");
 });

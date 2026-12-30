@@ -44,7 +44,7 @@ async def main():
                                              ["h-shopee", "affiliate.shopee.com.br", "https://affiliate.shopee.com.br/"], ["h-ali", "openservice.aliexpress.com", "https://openservice.aliexpress.com/"],
                                              ["h-ali", "portals.aliexpress.com", "https://portals.aliexpress.com/"],
                                              ["h-serp", "serpapi.com", "https://serpapi.com/users/sign_up?plan=free"],
-                                             ["h-tomtom", "developer.tomtom.com", "https://developer.tomtom.com/user/register"],
+                                             ["h-tomtom", "developer.tomtom.com", "https://developer.tomtom.com/"],
                                              ["h-google", "OpenStreetMap", "https://www.openstreetmap.org/"],
                                              ["h-google", "console.cloud.google.com", "https://console.cloud.google.com/"],
                                              ["h-google", "console.cloud.google.com", "https://console.cloud.google.com/"],  # Os passos

@@ -119,6 +119,31 @@ class Check(unittest.TestCase):
         self.assertNotIn("lojaazul", " ".join(self.logs))
         self.assertEqual(B.Checker(lambda: "", None).lines(BAD), ([], []), "sem a chave, some")
 
+    def test_the_version_that_left_the_air(self):
+        """O Google tirou a versão do ar: esta conferência para, a tela diz, e o resto do «É golpe?» continua."""
+        checker = self.use("entrega-lojaazul.com.br/")
+        for status in (404, 410):
+            self.google.status = status
+            with self.subTest(status):
+                bad, facts = checker.lines(BAD)
+                self.assertEqual((bad, checker.is_stopped), ([], True))
+                self.assertIn("está parada", facts[0])
+        r = scam_signs.conferir(f"Sua encomenda foi taxada. Pague em {BAD}", lambda site: None, da_lista=(bad, facts))
+        self.assertIn("está parada", r["texto"])
+        self.google.status = 500
+        checker.lines(BAD)
+        self.assertTrue(checker.is_stopped, "sem resposta não é a volta dela")
+        versions = dict(S.tables.OTHERS.data("api-versions"))
+        self.addCleanup(B.api_versions.use_table, versions)
+        B.api_versions.use_table({**versions, "safe_browsing": "v6"})
+        self.assertFalse(checker.is_stopped, "a tabela trouxe a versão nova")
+        B.api_versions.use_table(versions)
+        self.google.status = 200
+        self.assertEqual((len(checker.lines(BAD)[0]), checker.is_stopped), (1, False), "voltou")
+
+    def test_the_version_comes_from_the_table(self):
+        self.assertEqual(B.api_versions.address("safe_browsing", "https://safebrowsing.googleapis.com/{v}"), "https://safebrowsing.googleapis.com/v5")
+
     def test_in_the_answer(self):
         checker = self.use("entrega-lojaazul.com.br/")
         r = scam_signs.conferir(f"Pague em {BAD}", lambda site: "2013-05-02", da_lista=checker.lines(BAD))
@@ -131,13 +156,15 @@ class Key(TS.Base):
         google = FakeGoogle()
         self.addCleanup(google.fechar)
         with mock.patch.object(B, "API", google.url):
-            for key, status, says in (("curta", 200, "parece incompleta"), (KEY, 400, "Ative a Safe Browsing API"), (KEY, 429, "acabaram por hoje"), (KEY, 503, "não respondeu")):
+            for key, status, says in (("curta", 200, "parece incompleta"), (KEY, 400, "Ative a Safe Browsing API"), (KEY, 429, "acabaram por hoje"), (KEY, 503, "não respondeu"), (KEY, 404, "está parada")):
                 google.status = status
                 with self.subTest(says), self.assertRaisesRegex(ValueError, says):
                     S.outside_keys.tested({"service": "safe_browsing", "key": key})
             google.status = 200
             S.salvar_config(S.outside_keys.tested({"service": "safe_browsing", "key": f" {KEY} "}))
         self.assertEqual(S.estado()["services"]["safe_browsing"], {"key": "••••4567"})
+        with mock.patch.object(S.context.SAFE_BROWSING, "gone", "v5"):
+            self.assertEqual(S.estado()["services"]["safe_browsing"], {"key": "••••4567", "stopped": True})
         S.salvar_config(S.outside_keys.tested({"service": "safe_browsing", "key": ""}))
         self.assertEqual(S.estado()["services"]["safe_browsing"], {"key": ""})
         with self.assertRaises(ValueError):

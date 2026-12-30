@@ -65,8 +65,8 @@ export function linhaGratis(nome, oferta){
 export function htmlGratis(g, cls){
   return html`<div class="jn-campo"><span class="jn-tit">${IC_REMEDIO}De graça na Farmácia Popular</span><p class="av-prod"><b>${g.nome}</b><small>Para ${g.para} · lista de ${FP.lista}</small></p><p
     class="hint">${g.codigo ? 'Este produto está na lista do programa.' : 'O programa tem este remédio nesta dose. Pergunte na farmácia quais marcas saem de graça.'}</p></div><div
-    class="jn-campo"><span class="jn-tit">${IC_LEVAR}O que levar</span><ol class="passos"><li>Documento com foto e CPF.</li><li>Receita médica na validade, do SUS ou particular.</li></ol></div><div
-    class="row-form">${abreLink({url:FP.farmacias}, cls + ' ic-btn', html`${ICO_ABRIR}Ver farmácias do programa`)}</div>`;
+    class="jn-campo"><span class="jn-tit">${IC_LEVAR}O que levar</span><ol class="passos"><li>Documento com foto e CPF.</li><li>Receita médica na validade, do SUS ou particular.</li></ol></div>${FP.farmacias ? html`<div
+    class="row-form">${abreLink({url:FP.farmacias}, cls + ' ic-btn', html`${ICO_ABRIR}Ver farmácias do programa`)}</div>` : html`<p class="hint" id="fpNoSearch">Procure na fachada a placa <b>Aqui tem Farmácia Popular</b>.</p>`}`;
 }
 function abreGratis(nome, oferta){
   var g = oferta ? FP.ofertas[nome] : gratisDe(nome); if (!g) return;
