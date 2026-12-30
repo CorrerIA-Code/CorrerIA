@@ -10,13 +10,13 @@ import unittest
 from tests.screen_base import Screen, base, BANKS
 
 # a janela de cima: a largura, a distância do meio da área dela (de left até a borda direita) e se tudo cabe
-MEASUREMENT = """() => { const f = document.querySelector('#folhas .folha'), r = f.getBoundingClientRect(), c = f.querySelector('.folha-corpo');
+MEASUREMENT = """() => { const f = document.querySelector('#sheets .page-sheet'), r = f.getBoundingClientRect(), c = f.querySelector('.dialog-body');
   const esq = parseFloat(getComputedStyle(f).left) || 0, meio = (esq + document.documentElement.clientWidth) / 2;
-  const dentro = [...f.querySelectorAll('.voz-mic, .voz-estado, .voz-dica, .msg-erro, .folha-pe .btn')].every(e => {
+  const dentro = [...f.querySelectorAll('.speech-mic, .speech-state, .speech-tip, .msg-error, .dialog-footer .btn')].every(e => {
     const b = e.getBoundingClientRect(); return b.left >= r.left - 0.5 && b.right <= r.right + 0.5; });
   return { largura: Math.round(r.width), meio: Math.round(r.left + r.width / 2 - meio), dentro, corta: c.scrollWidth > c.clientWidth,
-           falar: f.classList.contains('falar') }; }"""
-STOP_POINT = "() => { const f = document.querySelector('#folhas .folha.on'); return !!f && getComputedStyle(f).transform === 'none'; }"
+           falar: f.classList.contains('speak') }; }"""
+STOP_POINT = "() => { const f = document.querySelector('#sheets .page-sheet.on'); return !!f && getComputedStyle(f).transform === 'none'; }"
 
 
 class _Speak:
@@ -27,7 +27,7 @@ class _Speak:
         self.open_(base(bancos=BANKS))
         self.js("(T.S.voz = { pronta: true }, T.render(), true)")
         self.js("(T.openIA('caixa', 'voz'), true)")
-        self.pg.wait_for_selector("#folhas .folha.falar .voz-estado")
+        self.pg.wait_for_selector("#sheets .page-sheet.speak .speech-state")
         self.pg.wait_for_function(STOP_POINT)
 
     def test_o_falar_pequeno(self):
@@ -62,7 +62,7 @@ class TestSpeakOnComputer(_Speak, Screen):
         n = self.js("history.length")
         self.pg.keyboard.press("F3")
         self.pg.wait_for_function("() => !window.GERENCIA_TESTE.TOP_SHEET && !window.GERENCIA_TESTE.CH")
-        self.pg.wait_for_selector("#folhas .folha", state="detached")
+        self.pg.wait_for_selector("#sheets .page-sheet", state="detached")
         self.pg.keyboard.press("F3")
         self.pg.wait_for_function("() => !!window.GERENCIA_TESTE.CH")
         self.assertEqual(self.js("history.length"), n, "abrir de novo usa a mesma entrada do histórico")
@@ -70,7 +70,7 @@ class TestSpeakOnComputer(_Speak, Screen):
         self.pg.wait_for_function("() => !window.GERENCIA_TESTE.TOP_SHEET")
         # com outra janela por cima (o Falar), o F3 não fecha nem abre nada
         self.js("(T.S.voz = { pronta: true }, T.render(), T.openIA('caixa', 'voz'), true)")
-        self.pg.wait_for_selector("#folhas .folha.falar")
+        self.pg.wait_for_selector("#sheets .page-sheet.speak")
         self.pg.keyboard.press("F3")
         self.wait()
         self.assertEqual(self.js("[!!T.TOP_SHEET && T.TOP_SHEET.montar === T.buildAI, T.CH]"), [True, None])

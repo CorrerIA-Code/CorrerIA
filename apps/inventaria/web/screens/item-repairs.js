@@ -17,10 +17,10 @@ export function repairsHtml(it) {
   const l = (S.resolvia && TASKS.id === it.id && TASKS.st && TASKS.st.consertos) || [];
   const btn = html`<button type="button" class="btn" data-act="conserto" data-id="${it.id}">${ic("wrench")}Consertar ou trocar?</button>`;
   if (!l.length) return html`<h3 class="inews-h">${ic("wrench")}Consertos</h3><p class="muted">Compare o preço do conserto com o de um novo.</p>${btn}`;
-  return html`<h3 class="inews-h">${ic("wrench")}Consertos</h3><ul class="tlist consertos">${l.map((c) => {
+  return html`<h3 class="inews-h">${ic("wrench")}Consertos</h3><ul class="tlist repairs">${l.map((c) => {
     const isValid = c.garantia && stillMissing(localDay(c.garantia)) >= 0;
     return html`<li><span class="ttx"><b>${c.nome}</b>${c.oque ? html`<span>${c.oque}</span>` : ""}<span>${[warBr(c.data), c.valor ? money(c.valor) : ""].filter(Boolean).join(" · ")}</span>
-        ${c.garantia ? html`<span class="con-gar${isValid ? " vale" : ""}">${ic("seguro", "sm")}${isValid ? "Na garantia até" : "A garantia acabou em"} ${warBr(c.garantia)}</span>` : ""}</span>
+        ${c.garantia ? html`<span class="con-warranty${isValid ? " worth" : ""}">${ic("seguro", "sm")}${isValid ? "Na garantia até" : "A garantia acabou em"} ${warBr(c.garantia)}</span>` : ""}</span>
         ${c.fone ? html`<a class="btn con-zap" href="https://wa.me/${c.fone.length <= 11 ? "55" : ""}${c.fone}" target="_blank" rel="noopener noreferrer" aria-label="Chamar ${c.nome} no WhatsApp">${ic("chat")}WhatsApp</a>` : ""}</li>`; })}</ul>${btn}`;
 }
 /**
@@ -35,8 +35,8 @@ export function openRepair(it) {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("wrench", "Consertar ou trocar?")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-cst><div class="form">
           <p class="muted" style="margin:0">${it.name}</p>
-          <div class="field" data-sem-dobra><label for="cst-preco">${oti("wallet")}Preço do conserto</label><div class="money"><input id="cst-preco" class="input" name="preco" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
-          <div class="cst-palp" data-slot="cst-palp" aria-live="polite" hidden></div>
+          <div class="field" data-no-fold><label for="repair-cost-price">${oti("wallet")}Preço do conserto</label><div class="money"><input id="repair-cost-price" class="input" name="preco" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+          <div class="repair-cost-palp" data-slot="cst-palp" aria-live="polite" hidden></div>
           <div data-slot="cst-dados"><p class="muted">Carregando…</p></div>
           <div data-slot="cst-novo" aria-live="polite" hidden></div>
         </div></form></div>`,
@@ -50,7 +50,7 @@ export function openRepair(it) {
     el.hidden = !price() || (!error && !c);
     if (el.hidden) return;
     draw(error ? html`<p class="formerr">${error}</p>` : p
-      ? html`<p class="cst-t">${ic("bulb", "sm")}Palpite</p><b>${p.titulo[0].toUpperCase() + p.titulo.slice(1)}</b><p>${p.motivo}</p><p class="help">É uma conta com os preços. O InventarIA não conhece o defeito.</p>`
+      ? html`<p class="repair-cost-t">${ic("bulb", "sm")}Palpite</p><b>${p.titulo[0].toUpperCase() + p.titulo.slice(1)}</b><p>${p.motivo}</p><p class="help">É uma conta com os preços. O InventarIA não conhece o defeito.</p>`
       : html`<p>Sem o preço de um novo nem o valor do item, não há com o que comparar.</p>`, el);
   };
   const renderData = () => {
@@ -134,8 +134,8 @@ export function carHtml(it) {
     if (m.por === "km" && m.limite_km) return [`Aos ${km(m.limite_km)}${m.data && !isExpired ? `, por volta de ${warBr(m.data)}` : ""}`, false];
     return [isExpired ? `Venceu em ${warBr(m.data)}` : `Até ${warBr(m.data)}${m.limite_km ? ` ou ${km(m.limite_km)}` : ""}`, isExpired];
   };
-  return html`${head}${c.km ? html`<div class="merc-val"><b>${km(c.km)}</b><span>${[c.em ? `em ${warBr(c.em)}` : "", c.por_mes ? `uns ${km(c.por_mes)} por mês` : ""].filter(Boolean).join(" · ")}</span></div>` : ""}
-      ${c.manutencoes.length ? html`<ul class="tlist consertos">${c.manutencoes.slice(0, 5).map((m) => { const [t, end] = when(m); return html`<li><span class="ttx"><b>${m.nome}</b><span class=${end ? 'fim' : nothing}>${t}</span></span></li>`; })}</ul>` : ""}
+  return html`${head}${c.km ? html`<div class="market-val"><b>${km(c.km)}</b><span>${[c.em ? `em ${warBr(c.em)}` : "", c.por_mes ? `uns ${km(c.por_mes)} por mês` : ""].filter(Boolean).join(" · ")}</span></div>` : ""}
+      ${c.manutencoes.length ? html`<ul class="tlist repairs">${c.manutencoes.slice(0, 5).map((m) => { const [t, end] = when(m); return html`<li><span class="ttx"><b>${m.nome}</b><span class=${end ? 'at-end' : nothing}>${t}</span></span></li>`; })}</ul>` : ""}
       ${st.painel ? html`<button type="button" class="btn" data-act="carro-abrir">${ic("external")}Abrir no CronologIA</button>` : ""}`;
 }
 function paintCar(it) {

@@ -60,16 +60,16 @@ export const NoticeDataMixin = (Base) =>
       const can = this._manages();
       const hdr = (text) => this._secHead("triangle-alert", "Os dados não abriram", text);
       if (d.nao_abriu)
-        return html`<div class="panel dados-aviso">
+        return html`<div class="panel data-notice">
           ${hdr(`Não consegui abrir os dados guardados. Nada foi apagado. ${can ? "Restaure um backup ou importe um arquivo." : "Quem administra pode restaurar uma versão."}${tab ? " Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma casa vazia." : ""}`)}
           ${tab || !can ? nothing : html`<div class="btn-row sec-actions"><button class="btn outline sm" @click=${() => this._openBackups()}>${icon("archive-restore")}Ver backups</button></div>`}
         </div>`;
       if (tab && d.sem_banco)
-        return html`<div class="panel dados-aviso">
+        return html`<div class="panel data-notice">
           ${this._secHead("triangle-alert", "Os dados não mudaram de lugar", `Não consegui atualizar onde os dados ficam guardados. Nada se perdeu. Confira o espaço livre e reinicie o ${this._appData()}.`)}
         </div>`;
       if (!d.voltou || tab) return nothing;
-      return html`<div class="panel dados-aviso">
+      return html`<div class="panel data-notice">
         ${hdr(`O arquivo dos dados estragou. Voltei à versão de ${dayAndTime(d.voltou)}. O que mudou depois dela se perdeu.`)}
         <div class="btn-row sec-actions ${can ? "two" : ""}">
           <button class="btn outline sm" @click=${() => this._dataGotIt()}>${icon("check")}Entendi</button>
@@ -95,13 +95,13 @@ export const NoticeDataMixin = (Base) =>
 /* O cartão usa as medidas dos botões da aba Dados: 50 px, a largura do cartão no celular (dois dividem a linha) e 280 px à
    direita no computador. */
 export const noticeDataStyles = `
-  .dados-aviso .mais-ic { background: var(--rv-late-soft); color: var(--rv-late-ink); }
-  .dados-aviso .sec-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  .dados-aviso .sec-actions.two { grid-template-columns: 1fr 1fr; }
-  .dados-aviso .sec-actions .btn { width: 100%; min-width: 0; min-height: 50px; padding: 0 10px; font-size: 15px; justify-content: center; }
+  .data-notice .more-ic { background: var(--rv-late-soft); color: var(--rv-late-ink); }
+  .data-notice .sec-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .data-notice .sec-actions.two { grid-template-columns: 1fr 1fr; }
+  .data-notice .sec-actions .btn { width: 100%; min-width: 0; min-height: 50px; padding: 0 10px; font-size: 15px; justify-content: center; }
   @media (min-width: 1000px) {
-    .dados-aviso .sec-actions { grid-template-columns: 280px; justify-content: end; }
-    .dados-aviso .sec-actions.two { grid-template-columns: 280px 280px; }
-    .cfg-pares .dados-aviso { grid-column: 1 / -1; } /* na aba Dados, a largura toda: é sobre os cartões de baixo */
+    .data-notice .sec-actions { grid-template-columns: 280px; justify-content: end; }
+    .data-notice .sec-actions.two { grid-template-columns: 280px 280px; }
+    .cfg-pairs .data-notice { grid-column: 1 / -1; } /* na aba Dados, a largura toda: é sobre os cartões de baixo */
   }
 `;

@@ -31,7 +31,7 @@ NO_ICON = """(el) => {
   const root = el.renderRoot, out = [];
   const vis = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   for (const b of root.querySelectorAll('button')) {
-    if (!vis(b) || b.closest('.day-row, .block-row, .row, .cover, .shelf, .leaf, .pad, .uso-chart, .tags, .sw-paper, .now-pick, .cat-pick .pick.list, .cat-filter .pick.list')) continue;
+    if (!vis(b) || b.closest('.day-row, .block-row, .row, .cover, .shelf, .leaf, .pad, .usage-chart, .tags, .sw-paper, .now-pick, .cat-pick .pick.list, .cat-filter .pick.list')) continue;
     const t = b.textContent.trim().replace(/\\s+/g, ' ');
     if (t && !b.querySelector('svg, img, .dot, .sw-paper')) out.push('botão: ' + t.slice(0, 30));
   }
@@ -106,38 +106,38 @@ with sync_playwright() as p:
         if not sw.is_checked():
             sw.click()
             pg.wait_for_timeout(400)
-        check(a.locator("#correria > .sub-op > .sub-box .correria-uso").count() == 1, f"{tag}: the last use of the CorrerIA in the box under the switch")
+        check(a.locator("#correria > .sub-op > .sub-box .correria-usage").count() == 1, f"{tag}: the last use of the CorrerIA in the box under the switch")
         sw.click()
         pg.wait_for_timeout(300)
 
         # ---- the tabs: at 320 px they don't fit, the arrow at the end
         cls = a.evaluate("(el) => el.renderRoot.querySelector('.tabs-wrap').className")
         fits = a.evaluate("(el) => { const t = el.renderRoot.querySelector('.more-tabs'); return t.scrollWidth <= t.clientWidth + 2 }")
-        check(("tem-dir" in cls) == (not fits), f"{tag}: the arrow only when the tabs don't fit ({cls}, fits {fits})")
+        check(("has-right" in cls) == (not fits), f"{tag}: the arrow only when the tabs don't fit ({cls}, fits {fits})")
 
         # ---- folding: Falar closes with a tap on its heading, and stays closed after opening the app again
-        heads = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.panel > .mais-head')].map((h) => [h.getAttribute('role'), h.getAttribute('aria-expanded'), getComputedStyle(h, '::after').width])")
+        heads = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.panel > .more-head')].map((h) => [h.getAttribute('role'), h.getAttribute('aria-expanded'), getComputedStyle(h, '::after').width])")
         check(heads and all(h == ["button", "true", "20px"] for h in heads), f"{tag}: every section with the arrow, open ({len(heads)})")
         card = a.locator("#leitura-ia")
         h0 = card.bounding_box()["height"]
-        card.locator(":scope > .mais-head").click()
+        card.locator(":scope > .more-head").click()
         pg.wait_for_timeout(300)
         h1 = card.bounding_box()["height"]
-        check(card.locator(":scope > .mais-head").get_attribute("aria-expanded") == "false" and not card.locator(".sub-box").is_visible() and h1 < h0 - 40, f"{tag}: a tap closes IA ({h0:.0f} → {h1:.0f})")
+        check(card.locator(":scope > .more-head").get_attribute("aria-expanded") == "false" and not card.locator(".sub-box").is_visible() and h1 < h0 - 40, f"{tag}: a tap closes IA ({h0:.0f} → {h1:.0f})")
         if w == 390:
             pg.screenshot(path=str(SHOTS / f"secoes-fechada-{scheme}.png"))
         pg.reload()
         a.locator(".page-title").first.wait_for()
         go("/config")
         if os.environ.get("MEMORIA_PREVIEW_URL"):
-            check(a.locator("#leitura-ia > .mais-head").get_attribute("aria-expanded") == "false", f"{tag}: still closed after opening the app again")
+            check(a.locator("#leitura-ia > .more-head").get_attribute("aria-expanded") == "false", f"{tag}: still closed after opening the app again")
         a.evaluate("(el) => el._fechadas = null")
         a.evaluate("(el) => { el._fechadas = new Set(['leitura-ia']); el.requestUpdate() }")
         pg.wait_for_timeout(200)
-        a.locator("#leitura-ia > .mais-head").focus()
+        a.locator("#leitura-ia > .more-head").focus()
         pg.keyboard.press("Enter")
         pg.wait_for_timeout(300)
-        check(a.locator("#leitura-ia > .mais-head").get_attribute("aria-expanded") == "true" and a.locator("#leitura-ia .sub-box").is_visible(), f"{tag}: Enter on the heading opens it again")
+        check(a.locator("#leitura-ia > .more-head").get_attribute("aria-expanded") == "true" and a.locator("#leitura-ia .sub-box").is_visible(), f"{tag}: Enter on the heading opens it again")
         check(pg.evaluate("() => localStorage.getItem('memoria-fechadas')") == "[]", f"{tag}: open again, nothing kept")
         check(not errs, f"{tag}: no page errors {errs[:3]}")
         ctx.close()

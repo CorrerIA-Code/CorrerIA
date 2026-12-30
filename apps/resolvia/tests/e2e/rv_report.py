@@ -58,13 +58,13 @@ async def main():
             url0 = pg.url
             await row.click(); await pg.wait_for_timeout(300)
             # A screen of the app, without leaving it nor loading the page again
-            await pg.wait_for_selector("rel-corpo header.cab", timeout=8000)
+            await pg.wait_for_selector("rel-corpo header.header", timeout=8000)
             check(pg.url == url0 and await pg.evaluate(VIEW) == "relatorio", f"{scheme}: a screen of the app, the same page ({pg.url})")
             check(await a.locator(".brand-head .uplink", has_text="Mais").count() == 1 and await a.locator(".brand-head .head-row .eyebrow").count() == 1, f"{scheme}: the top of every screen, with ‹ Mais")
-            head = await pg.locator("rel-corpo header.cab").inner_text()
+            head = await pg.locator("rel-corpo header.header").inner_text()
             check("ResolvIA" in head.replace("\n", "") and "Relatório" in head and "O que falta fazer" in head and re.search(r"\d\d/\d\d/\d{4} às \d\d:\d\d", head), f"{scheme}: the header ({head!r})")
-            check(await pg.locator("rel-corpo header.cab svg.ic").count() == 1, f"{scheme}: the icon of the app")
-            tiles = [t.replace("\n", " ") for t in await pg.locator("rel-corpo .resumo div").all_inner_texts()]
+            check(await pg.locator("rel-corpo header.header svg.ic").count() == 1, f"{scheme}: the icon of the app")
+            tiles = [t.replace("\n", " ") for t in await pg.locator("rel-corpo .overview div").all_inner_texts()]
             check(tiles and tiles[0].startswith("Pendentes"), f"{scheme}: the counts ({tiles})")
             # De início, sem a parte de cada lista; o PDF igual; ligado, as listas, e o aparelho lembra: the choices in Filtros, folded the first
             # time on the phone with what is on; Baixar PDF stays in sight
@@ -76,20 +76,20 @@ async def main():
             check(await fl.get_attribute("aria-expanded") == "true" and await pg.evaluate("localStorage.getItem('resolvia-relatorio-filtros-fechado')") == "false", f"{scheme}: open, and the device keeps it")
             sw = a.locator(".rep-tools .rep-sw input[role=switch]")
             check(await sw.count() == 1 and not await sw.is_checked() and "Mostrar o que falta" in await a.locator(".rep-tools .rep-sw").inner_text(), f"{scheme}: Mostrar o que falta, off at first")
-            check(await pg.locator("rel-corpo .relatorio > section").count() == 0 and await pg.locator("rel-corpo .graficos").count() == 1, f"{scheme}: off, the counts and the charts without the lists")
+            check(await pg.locator("rel-corpo .report > section").count() == 0 and await pg.locator("rel-corpo .charts").count() == 1, f"{scheme}: off, the counts and the charts without the lists")
             check("itens=0" in (await a.locator(".rep-tools a.btn").get_attribute("href")), f"{scheme}: off, the PDF without the items")
             await a.locator(".rep-tools .rep-sw").click(); await pg.wait_for_timeout(1200)
             check(await sw.is_checked() and "itens=1" in (await a.locator(".rep-tools a.btn").get_attribute("href")), f"{scheme}: on, the PDF with the items")
             check(await pg.evaluate("localStorage.getItem('resolvia.relatorioItens')") == "true", f"{scheme}: the device keeps it")
-            secs = [s.strip() for s in await pg.locator("rel-corpo .relatorio > section h2 span").all_inner_texts()]
+            secs = [s.strip() for s in await pg.locator("rel-corpo .report > section h2 span").all_inner_texts()]
             check(len(secs) >= 2, f"{scheme}: a section per marked list ({secs})")
-            card = await pg.evaluate("getComputedStyle(document.querySelector('resolvia-panel').renderRoot.querySelector('rel-corpo').shadowRoot.querySelector('.cab')).backgroundColor")
+            card = await pg.evaluate("getComputedStyle(document.querySelector('resolvia-panel').renderRoot.querySelector('rel-corpo').shadowRoot.querySelector('.header')).backgroundColor")
             lum = sum(int(x) for x in re.findall(r"\d+", card)[:3])
             check(lum < 200 if scheme == "dark" else lum > 600, f"{scheme}: the theme of the app ({card})")
-            bx = [await a.locator(sel).bounding_box() for sel in (".rep-fil .chip-row", ".rep-tools .rep-sw", ".rep-tools a.btn")]
+            bx = [await a.locator(sel).bounding_box() for sel in (".rep-filter .chip-row", ".rep-tools .rep-sw", ".rep-tools a.btn")]
             # Um botão por lista
-            pk = await a.locator(".rep-fil .pick").evaluate_all("(x) => x.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.height), Math.round(r.width), Math.round(r.left), b.scrollWidth <= b.clientWidth, !!b.querySelector('.dot, .i')]; })")
-            end = await a.evaluate("(el) => { const g = el.renderRoot.querySelector('.rep-fil .chip-row').getBoundingClientRect(), l = {}; el.renderRoot.querySelectorAll('.rep-fil .pick').forEach((b) => { const r = b.getBoundingClientRect(); l[Math.round(r.top)] = Math.round(g.right - r.right); }); return Object.values(l); }")
+            pk = await a.locator(".rep-filter .pick").evaluate_all("(x) => x.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.height), Math.round(r.width), Math.round(r.left), b.scrollWidth <= b.clientWidth, !!b.querySelector('.dot, .i')]; })")
+            end = await a.evaluate("(el) => { const g = el.renderRoot.querySelector('.rep-filter .chip-row').getBoundingClientRect(), l = {}; el.renderRoot.querySelectorAll('.rep-filter .pick').forEach((b) => { const r = b.getBoundingClientRect(); l[Math.round(r.top)] = Math.round(g.right - r.right); }); return Object.values(l); }")
             check(all(x[0] == pk[0][0] and x[3] and x[4] for x in pk) and pk[0][0] >= 44 and all(abs(f) <= 1 for f in end), f"{scheme}: the lists in buttons of one height, whole names, each line up to the edge ({pk} {end})")
             card = await a.locator(".rep-tools > .panel").bounding_box()
             check(abs(bx[0]["width"] - bx[1]["width"]) < 1.5 and all(abs(x["height"] - 50) < 1.5 for x in bx[1:]) and bx[1]["y"] > bx[0]["y"] + bx[0]["height"]
@@ -102,43 +102,43 @@ async def main():
             head = Path(path).read_bytes()[:8]
             check(d.suggested_filename.startswith("pendencias-") and d.suggested_filename.endswith(".pdf") and head.startswith(b"%PDF-"), f"{scheme}: the PDF downloads ({d.suggested_filename}, {head})")
             # The charts of Mais › Gráficos and, at the end, the mark of CorrerIA Code (as in Mais › Sobre)
-            titles = [t.strip() for t in await pg.locator("rel-corpo .graficos .g h3").all_inner_texts()]
+            titles = [t.strip() for t in await pg.locator("rel-corpo .charts .g h3").all_inner_texts()]
             check(titles == ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Por prazo", "Concluídos por pessoa", "Quem faz"][:len(titles)] and len(titles) >= 6, f"{scheme}: the trend first, then by list and by deadline, as in Gráficos ({titles})")
-            signal = pg.locator("rel-corpo .graficos .sinal").first
+            signal = pg.locator("rel-corpo .charts .sign").first
             check((await signal.inner_text()).strip() == "Diminuindo: 1 hoje, 2 há 7 dias" and "bom" in await signal.get_attribute("class"), f"{scheme}: the late ones going down, in green ({await signal.inner_text()!r})")
-            check(await pg.locator("rel-corpo .graficos .linha polyline").count() == 1 and await pg.locator("rel-corpo .graficos .cols .col").count() >= 5, f"{scheme}: the line and the columns")
-            who = [t.strip() for t in await pg.locator("rel-corpo .graficos .g", has_text="Concluídos por pessoa").locator(".nm b").all_inner_texts()]
+            check(await pg.locator("rel-corpo .charts .line polyline").count() == 1 and await pg.locator("rel-corpo .charts .cols .col").count() >= 5, f"{scheme}: the line and the columns")
+            who = [t.strip() for t in await pg.locator("rel-corpo .charts .g", has_text="Concluídos por pessoa").locator(".nm b").all_inner_texts()]
             check(who == ["Ana", "Beto", "Carla"], f"{scheme}: who did them ({who})")
-            await pg.locator("rel-corpo .graficos .g").first.screenshot(path=f"{SP}/shots/rvrp-atrasadas-{scheme}.png")
-            item_list = pg.locator("rel-corpo .graficos .g", has_text="Por lista")
+            await pg.locator("rel-corpo .charts .g").first.screenshot(path=f"{SP}/shots/rvrp-atrasadas-{scheme}.png")
+            item_list = pg.locator("rel-corpo .charts .g", has_text="Por lista")
             bars = await item_list.locator(".gl .bar i").evaluate_all("(l) => l.map(i => getComputedStyle(i).backgroundColor)")
             check(len(bars) >= 2 and len(set(bars)) == len(bars), f"{scheme}: each list in its color ({bars})")
             names = [t.strip() for t in await item_list.locator(".gl .nm b").all_inner_texts()]
             check("Shopping list" in names and not any(n.startswith("Notas da Assistente") for n in names), f"{scheme}: the names of the app ({names})")
             # Por prazo with its signal, as in Gráficos
-            ps = pg.locator("rel-corpo .graficos .g", has_text="Por prazo").locator(".sinal")
+            ps = pg.locator("rel-corpo .charts .g", has_text="Por prazo").locator(".sign")
             pst = (await ps.inner_text()).strip() if await ps.count() else ""
             check(pst.endswith("dos que têm prazo") and "ruim" in (await ps.get_attribute("class") or ""), f"{scheme}: Por prazo says the late ones, in red ({pst!r})")
-            box = await pg.locator("rel-corpo .graficos").bounding_box()
+            box = await pg.locator("rel-corpo .charts").bounding_box()
             check(box["width"] <= 360, f"{scheme}: the charts one under the other on the phone ({box['width']:.0f} px)")
-            brand = pg.locator("rel-corpo footer.marca")
+            brand = pg.locator("rel-corpo footer.brand-mark")
             check(await brand.count() == 1 and " ".join((await brand.inner_text()).split()) == "CorrerIA Code DESENVOLVIMENTO DE SOFTWARES", f"{scheme}: at the end, CorrerIA Code ({await brand.inner_text()!r})")
-            ia = await pg.locator("rel-corpo .marca .nome i").evaluate("(i) => { const r = i.getRootNode(); return [getComputedStyle(i).color, getComputedStyle(r.querySelector('.cab .wm b')).color, getComputedStyle(r.querySelector('.raio')).transform, r.querySelector('.relatorio').lastElementChild.className]; }")
+            ia = await pg.locator("rel-corpo .brand-mark .name i").evaluate("(i) => { const r = i.getRootNode(); return [getComputedStyle(i).color, getComputedStyle(r.querySelector('.header .wm b')).color, getComputedStyle(r.querySelector('.bolt')).transform, r.querySelector('.report').lastElementChild.className]; }")
             check(ia[0] == ia[1] and ia[2] != "none", f"{scheme}: the IA in the color of the app, the lightning tilted ({ia})")
-            check(ia[3] == "marca", f"{scheme}: the mark is the last thing ({ia[3]})")
-            app_line = " ".join((await pg.locator("rel-corpo .cab .app").inner_text()).split())
+            check(ia[3] == "brand-mark", f"{scheme}: the mark is the last thing ({ia[3]})")
+            app_line = " ".join((await pg.locator("rel-corpo .header .app").inner_text()).split())
             check(app_line == "ResolvIA · listas de tarefas", f"{scheme}: the app and what it is, no name of the house ({app_line!r})")
             over = await pg.evaluate("document.documentElement.scrollWidth > innerWidth")
             check(not over, f"{scheme}: nothing past the edge at 390 px")
             await pg.screenshot(path=f"{SP}/shots/rvrp-{scheme}.png", full_page=True)
             # one list: the screen asks for it again
-            opts = [x.strip() for x in await a.locator(".rep-fil .pick").all_inner_texts()]
+            opts = [x.strip() for x in await a.locator(".rep-filter .pick").all_inner_texts()]
             check(opts[0] == "Todas" and len(opts) >= 3 and await a.locator(".rep-tools select").count() == 0, f"{scheme}: Todas and every list on the screen ({opts})")
-            await a.locator(".rep-fil .pick").nth(1).click(); await pg.wait_for_timeout(1200)
-            on = [x.strip() for x in await a.locator('.rep-fil .pick.on[aria-checked="true"]').all_inner_texts()]
+            await a.locator(".rep-filter .pick").nth(1).click(); await pg.wait_for_timeout(1200)
+            on = [x.strip() for x in await a.locator('.rep-filter .pick.on[aria-checked="true"]').all_inner_texts()]
             check(on == [opts[1]], f"{scheme}: only the one chosen is marked ({on})")
-            one = await pg.locator("rel-corpo .relatorio > section").count()
-            check(one == 1 and "na lista" in await pg.locator("rel-corpo header.cab").inner_text(), f"{scheme}: one list ({one})")
+            one = await pg.locator("rel-corpo .report > section").count()
+            check(one == 1 and "na lista" in await pg.locator("rel-corpo header.header").inner_text(), f"{scheme}: one list ({one})")
             href = await a.locator(".rep-tools a.btn").get_attribute("href")
             check("/relatorio.pdf?" in href and "lista=todo." in href and "cor=%23" in href, f"{scheme}: the PDF of that list, in the color of the app ({href})")
             # Voltar: back to the menu Mais, where the report was opened
@@ -155,23 +155,23 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(1800)
         a = pg.locator("resolvia-panel")
         await a.locator(".side .side-link", has_text="Relatório").click()
-        await pg.wait_for_selector("rel-corpo header.cab", timeout=8000)
+        await pg.wait_for_selector("rel-corpo header.header", timeout=8000)
         cur = await a.locator('.side .side-link[aria-current="page"]').inner_text()
         check(await a.locator(".side").is_visible() and cur.strip() == "Relatório", f"computer: the side bar stays, with Relatório marked ({cur!r})")
-        check(await a.locator(".more-menu").count() == 0 and await pg.locator("rel-corpo .graficos").count() == 1, "computer: the report on the screen")
-        bx = [await a.locator(sel).bounding_box() for sel in (".rep-fil .chip-row", ".rep-tools .rep-sw", ".rep-tools a.btn")]
+        check(await a.locator(".more-menu").count() == 0 and await pg.locator("rel-corpo .charts").count() == 1, "computer: the report on the screen")
+        bx = [await a.locator(sel).bounding_box() for sel in (".rep-filter .chip-row", ".rep-tools .rep-sw", ".rep-tools a.btn")]
         card = await a.locator(".rep-tools > .panel").bounding_box()
         check(abs(bx[0]["width"] - bx[1]["width"]) < 1.5 and abs(bx[1]["y"] - bx[0]["y"] - bx[0]["height"] - 18) < 1.5 and bx[0]["width"] > 280, f"computer: the lists and, 18 px below, Mostrar o que falta, the width of the card ({bx})")
         check(abs(bx[2]["width"] - 280) < 1.5 and abs(bx[2]["x"] + bx[2]["width"] - card["x"] - card["width"]) < 1.5 and abs(bx[2]["y"] - card["y"] - card["height"] - 18) < 1.5, f"computer: Baixar PDF below the card, on the right, 280 px ({bx[2]} {card})")
         # the focus: a click on Baixar PDF leaves no outline; the Tab draws it
-        await pg.locator("rel-corpo header.cab").click(); await a.evaluate("(el) => el.renderRoot.querySelector('.rep-tools a.btn').focus()"); await pg.wait_for_timeout(300)
-        focus = await pg.evaluate("(() => { let x = document.activeElement; while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement; return [x && x.tagName, x && getComputedStyle(x).outlineStyle, document.querySelector('resolvia-panel').getAttribute('data-foco')]; })()")
+        await pg.locator("rel-corpo header.header").click(); await a.evaluate("(el) => el.renderRoot.querySelector('.rep-tools a.btn').focus()"); await pg.wait_for_timeout(300)
+        focus = await pg.evaluate("(() => { let x = document.activeElement; while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement; return [x && x.tagName, x && getComputedStyle(x).outlineStyle, document.querySelector('resolvia-panel').getAttribute('data-focus')]; })()")
         check(focus[1] == "none" and focus[2] == "ponteiro", f"computer: after a click, no outline ({focus})")
         await pg.keyboard.press("Shift+Tab"); await pg.wait_for_timeout(300)  # O Mostrar o que falta, o contorno na chave
         focus = await pg.evaluate("(() => { let x = document.activeElement; while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement; const t = x.nextElementSibling; return [x.tagName, x.getAttribute('aria-label'), t && getComputedStyle(t).outlineStyle]; })()")
         check(focus == ["INPUT", "Mostrar o que falta", "solid"], f"computer: the Tab stops on Mostrar o que falta, with the outline ({focus})")
         await pg.keyboard.press("Shift+Tab"); await pg.keyboard.press("Shift+Tab"); await pg.wait_for_timeout(500)  # as listas (uma parada só do Tab) e o de antes delas (sem o ‹ Mais no computador)
-        focus = await pg.evaluate("(() => { let x = document.activeElement; while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement; const s = getComputedStyle(x); return [s.outlineStyle, s.outlineWidth, document.querySelector('resolvia-panel').getAttribute('data-foco'), x.tagName + '.' + x.className]; })()")
+        focus = await pg.evaluate("(() => { let x = document.activeElement; while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement; const s = getComputedStyle(x); return [s.outlineStyle, s.outlineWidth, document.querySelector('resolvia-panel').getAttribute('data-focus'), x.tagName + '.' + x.className]; })()")
         check(focus[:3] == ["solid", "2px", "teclado"] and "uplink" not in focus[3], f"computer: with the Tab, the outline ({focus})")
         await pg.screenshot(path=f"{SP}/shots/rvrp-computador.png")
         await pg.go_back(); await pg.wait_for_timeout(700)
@@ -188,10 +188,10 @@ async def main():
         a = pg.locator("resolvia-panel")
         # what the report shows, in order: the counts, the charts, the lists
         ORDER = """(el) => { const so = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
-          return [...el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('.resumo, .graficos .g h3, .relatorio > section h2, .vazio')]
-            .map((x) => (x.matches('.resumo') ? 'Resumo' : so(x.matches('h2') ? x.firstElementChild : x))); }"""
+          return [...el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('.overview, .charts .g h3, .report > section h2, .empty-text')]
+            .map((x) => (x.matches('.overview') ? 'Resumo' : so(x.matches('h2') ? x.firstElementChild : x))); }"""
         async def opens():
-            await a.evaluate("(el) => el._go('/relatorio')"); await pg.wait_for_selector("rel-corpo header.cab", timeout=8000); await pg.wait_for_timeout(500)
+            await a.evaluate("(el) => el._go('/relatorio')"); await pg.wait_for_selector("rel-corpo header.header", timeout=8000); await pg.wait_for_timeout(500)
         view = lambda: a.evaluate(ORDER)
         await a.evaluate("(el) => el._setRepItems(false)"); await opens()
         always = await view()
@@ -241,7 +241,7 @@ async def main():
         # another device, opened before: the change of this one gets there by itself
         pg2 = await ctx.new_page(); await pg2.goto(URL); await pg2.wait_for_timeout(1500)
         b2 = pg2.locator("resolvia-panel")
-        await b2.evaluate("(el) => el._go('/relatorio')"); await pg2.wait_for_selector("rel-corpo header.cab", timeout=8000); await pg2.wait_for_timeout(500)
+        await b2.evaluate("(el) => el._go('/relatorio')"); await pg2.wait_for_selector("rel-corpo header.header", timeout=8000); await pg2.wait_for_timeout(500)
         check((await b2.evaluate(ORDER))[:3] == with_[:3], "another device: the same order, kept in the server")
         await pg2.close()
         # everything hidden: the phrase in their place, Baixar PDF off, and the button stays
@@ -282,12 +282,12 @@ async def main():
         await pg.wait_for_timeout(1200)
         fr = pg.frame_locator("#ha")
         async with pg.expect_download(timeout=30000) as dl:  # um download: o arquivo é feito no servidor e pode passar dos 8 s
-            await fr.locator(".barra a.pdf").click()
+            await fr.locator(".meter-bar a.pdf").click()
         d = await dl.value
         top = await pg.evaluate("window.__top")
         check(top and "/relatorio.pdf?" in top[0] and top[1].startswith("pendencias-") and top[2] == "_blank", f"in a frame: the link goes to the top page ({top})")
         check(d.suggested_filename.startswith("pendencias-") and Path(await d.path()).read_bytes()[:5] == b"%PDF-", f"in a frame: the PDF downloads ({d.suggested_filename})")
-        check((await fr.locator(".barra a.pdf").inner_text()).strip() == "Baixando…", "it says it is downloading")
+        check((await fr.locator(".meter-bar a.pdf").inner_text()).strip() == "Baixando…", "it says it is downloading")
         check(await pg.locator("a[download]").count() == 0, "the link of the top page goes away")
         check(not errs, f"in a frame: no page errors {errs}")
         await ctx.close()

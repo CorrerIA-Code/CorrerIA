@@ -15,20 +15,20 @@ TODAY = datetime.datetime.now(zoneinfo.ZoneInfo("America/Sao_Paulo")).date()
 day = lambda n: (TODAY + datetime.timedelta(days=n)).isoformat()  # noqa: E731
 
 # os botões de uma escolha: o texto, a marca e o lápis só no Outro; o que o Outro mostra
-CHOICE = """(id) => { const v = (e) => e.getClientRects().length > 0, o = document.getElementById(id + 'Outro'), n = document.getElementById(id + 'N');
+CHOICE = """(id) => { const v = (e) => e.getClientRects().length > 0, o = document.getElementById(id + '-other'), n = document.getElementById(id + '-n');
   return {ops: [...document.querySelectorAll('#' + id + ' .pick')].map((b) => b.textContent.trim()), marca: [...document.querySelectorAll('#' + id + ' .pick[aria-pressed="true"]')].map((b) => b.textContent.trim()),
     lapis: document.querySelector('#' + id + ' .pick:last-child svg').innerHTML.includes('M21.174 6.812'), aberto: v(o), n: n.value, ruim: n.getAttribute('aria-invalid') || '',
-    faixa: document.getElementById(id + 'Faixa').textContent, un: [...o.querySelectorAll('.escolhas [aria-pressed="true"]')].map((b) => b.textContent.trim()), foco: document.activeElement.id || document.activeElement.textContent.trim()}; }"""
+    faixa: document.getElementById(id + '-strip').textContent, un: [...o.querySelectorAll('.choices [aria-pressed="true"]')].map((b) => b.textContent.trim()), foco: document.activeElement.id || document.activeElement.textContent.trim()}; }"""
 # as fileiras até a borda do campo, com 50 px e o texto inteiro
-MEASUREMENTS = """(id) => { const c = document.getElementById(id).closest('.prazo').getBoundingClientRect(), bs = [...document.querySelectorAll('#' + id + ' .pick, #' + id + 'Outro :is(.escolhas button, .field)')].filter((e) => e.getClientRects().length), R = (e) => e.getBoundingClientRect();
+MEASUREMENTS = """(id) => { const c = document.getElementById(id).closest('.deadline').getBoundingClientRect(), bs = [...document.querySelectorAll('#' + id + ' .pick, #' + id + '-other :is(.choices button, .field)')].filter((e) => e.getClientRects().length), R = (e) => e.getBoundingClientRect();
   const lin = {}; bs.forEach((b) => { (lin[Math.round(R(b).top)] = lin[Math.round(R(b).top)] || []).push(b); });
   return {alt: [...new Set(bs.map((b) => Math.round(R(b).height)))], cortado: bs.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()), letra: [...new Set(bs.map((b) => getComputedStyle(b).fontSize))],
-    sobra: Object.values(lin).filter((l) => l.length > 1 || !l[0].matches('.field') || !document.querySelector('#' + id + 'Outro .uma')).map((l) => Math.round(c.right - Math.max(...l.map((b) => R(b).right)))),
+    sobra: Object.values(lin).filter((l) => l.length > 1 || !l[0].matches('.field') || !document.querySelector('#' + id + '-other .single')).map((l) => Math.round(c.right - Math.max(...l.map((b) => R(b).right)))),
     vao: [...new Set(Object.keys(lin).map(Number).sort((a, b) => a - b).slice(1).map((t, i) => t - Object.keys(lin).map(Number).sort((a, b) => a - b)[i] - 50))]}; }"""
 # as fileiras de botões de escolha que não chegam à borda do campo, ou que deixam um vão no fim (o − e o + da quantidade não são escolha)
 GAPS = """() => { const v = (e) => e.getClientRects().length > 0, R = (e) => e.getBoundingClientRect(), fora = [], borda = (e) => { const c = getComputedStyle(e); return R(e).right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth); };
   let n = 0;
-  document.querySelectorAll('.picks, .seg.escolhas, .listas-bar, .lista-icones, [role="radiogroup"], [role="group"]:not(.qtd)').forEach((g) => {
+  document.querySelectorAll('.picks, .seg.choices, .lists-bar, .list-icons, [role="radiogroup"], [role="group"]:not(.quantity)').forEach((g) => {
     const bs = [...g.children].filter((b) => v(b) && b.matches('button, label')); if (!v(g) || bs.length < 2) return;
     n++;
     const lin = {}; bs.forEach((b) => { const t = Math.round(R(b).top / 4); lin[t] = Math.max(lin[t] || 0, R(b).right); });
@@ -75,8 +75,8 @@ async def notice(pg, wants=""):
 async def writes_text(pg, id, text):
     """Toca no Outro e escreve o número. No celular, o teclado não abre sozinho (o phone-keyboard.js, igual em todos os apps): é o toque no campo."""
     await pg.click(f'#{id} [data-v="outro"]')
-    if await pg.evaluate("document.activeElement.id") != id + "N":
-        await pg.click(f"#{id}N")
+    if await pg.evaluate("document.activeElement.id") != id + "-n":
+        await pg.click(f"#{id}-n")
     await pg.keyboard.type(text)
 
 
@@ -84,64 +84,64 @@ async def options(app, pg, w):
     """Os três «a cada» de Configurações › Opções, em dias."""
     pc = w >= 1000
     await open_more(pg, "opcoes", computer=pc)
-    for k, ops in (("opLojasCada", ["Nunca", "7 dias", "15 dias", "30 dias", "Outro"]), ("opBenCada", ["Nunca", "30 dias", "60 dias", "90 dias", "Outro"]), ("opCombCada", ["Nunca", "7 dias", "15 dias", "30 dias", "Outro"])):
+    for k, ops in (("option-stores-every", ["Nunca", "7 dias", "15 dias", "30 dias", "Outro"]), ("option-ben-every", ["Nunca", "30 dias", "60 dias", "90 dias", "Outro"]), ("option-fuel-every", ["Nunca", "7 dias", "15 dias", "30 dias", "Outro"])):
         e = await pg.evaluate(CHOICE, k)
         check(e["ops"] == ops and e["lapis"], f"{w} {k}: o Outro no fim, com o lápis ({e['ops']})")
-    e = await pg.evaluate(CHOICE, "opBenCada")
+    e = await pg.evaluate(CHOICE, "option-ben-every")
     check(e["marca"] == ["Outro"] and e["aberto"] and e["n"] == "45", f"{w}: o guardado que não é um dos prontos abre no Outro ({e})")
-    e = await pg.evaluate(CHOICE, "opLojasCada")
+    e = await pg.evaluate(CHOICE, "option-stores-every")
     check(e["marca"] == ["Nunca"] and not e["aberto"], f"{w}: de início, Nunca, com o Outro fechado ({e})")
 
     # tocar no Outro abre o número (no computador, já com o foco) e ainda não muda nada
-    await pg.click('#opLojasCada [data-v="outro"]')
-    e = await pg.evaluate(CHOICE, "opLojasCada")
-    check(e["marca"] == ["Outro"] and e["aberto"] and e["n"] == "" and (not pc or e["foco"] == "opLojasCadaN"), f"{w}: o Outro abre o número, vazio ({e})")
+    await pg.click('#option-stores-every [data-v="outro"]')
+    e = await pg.evaluate(CHOICE, "option-stores-every")
+    check(e["marca"] == ["Outro"] and e["aberto"] and e["n"] == "" and (not pc or e["foco"] == "option-stores-every-n"), f"{w}: o Outro abre o número, vazio ({e})")
     await pg.wait_for_timeout(400)
-    check(not app.saved_config().get("lojas_cada") and await pg.locator("#opLojasAvisoOp").is_hidden(), f"{w}: sem o número, nada muda")
-    m = await pg.evaluate(MEASUREMENTS, "opLojasCada")
+    check(not app.saved_config().get("lojas_cada") and await pg.locator("#opLojas-notice-op").is_hidden(), f"{w}: sem o número, nada muda")
+    m = await pg.evaluate(MEASUREMENTS, "option-stores-every")
     check(m["alt"] == [50] and not m["cortado"] and max(m["sobra"]) <= 1 and set(m["vao"]) == {8}, f"{w}: as fileiras até a borda, 50 px e 8 px entre elas ({m})")
-    await writes_text(pg, "opLojasCada", "10")
+    await writes_text(pg, "option-stores-every", "10")
     await pg.keyboard.press("Tab")
     check(await notice(pg, "Encontrar lojas a cada 10 dias") == "Encontrar lojas a cada 10 dias", f"{w}: o aviso diz o escolhido ({await notice(pg)})")
     await pg.wait_for_timeout(300)
-    check(app.saved_config().get("lojas_cada") == 10 and await pg.locator("#opLojasAvisoOp").is_visible(), f"{w}: guardado, e o Avisar aparece ({app.saved_config().get('lojas_cada')})")
+    check(app.saved_config().get("lojas_cada") == 10 and await pg.locator("#opLojas-notice-op").is_visible(), f"{w}: guardado, e o Avisar aparece ({app.saved_config().get('lojas_cada')})")
 
     # fora da faixa: a tela diz qual é, e o guardado fica
-    await pg.fill("#opLojasCadaN", "400")
+    await pg.fill("#option-stores-every-n", "400")
     await pg.keyboard.press("Enter")
-    e = await pg.evaluate(CHOICE, "opLojasCada")
+    e = await pg.evaluate(CHOICE, "option-stores-every")
     check(e["faixa"] == "De 1 a 365 dias." and e["ruim"] == "true" and e["marca"] == ["Outro"], f"{w}: fora da faixa, a tela diz qual é ({e})")
-    await pg.locator("#opLojasAviso").click()  # a tela se refaz, e o que a pessoa está arrumando fica
+    await pg.locator("#opLojas-notice").click()  # a tela se refaz, e o que a pessoa está arrumando fica
     await pg.wait_for_timeout(400)
-    e = await pg.evaluate(CHOICE, "opLojasCada")
+    e = await pg.evaluate(CHOICE, "option-stores-every")
     check(e["n"] == "400" and e["faixa"] == "De 1 a 365 dias." and app.saved_config().get("lojas_cada") == 10, f"{w}: nada gravado, e o número fica para arrumar ({e})")
     await shot(pg, f"outro-opcoes-{w}")
 
     # um dos prontos, escrito no Outro: marca o botão dele, com o foco
-    await pg.fill("#opLojasCadaN", "15")
+    await pg.fill("#option-stores-every-n", "15")
     await pg.keyboard.press("Enter")
-    e = await pg.evaluate(CHOICE, "opLojasCada")
+    e = await pg.evaluate(CHOICE, "option-stores-every")
     check(e["marca"] == ["15 dias"] and not e["aberto"] and e["foco"] == "15 dias" and e["faixa"] == "", f"{w}: escrito 15, fica o botão de 15 dias ({e})")
     # escrever e tocar logo em outro botão: o toque não se perde
-    await writes_text(pg, "opLojasCada", "20")
-    await pg.click('#opLojasCada [data-v="7"]')
+    await writes_text(pg, "option-stores-every", "20")
+    await pg.click('#option-stores-every [data-v="7"]')
     await pg.wait_for_timeout(500)
-    e = await pg.evaluate(CHOICE, "opLojasCada")
+    e = await pg.evaluate(CHOICE, "option-stores-every")
     check(e["marca"] == ["7 dias"] and app.saved_config().get("lojas_cada") == 7, f"{w}: escrito 20 e tocado em 7 dias, valem os 7 ({e['marca']}, {app.saved_config().get('lojas_cada')})")
     # abrir o Outro e sair da tela sem o número: na volta, a escolha de antes
-    await pg.click('#opLojasCada [data-v="outro"]')
-    await pg.click("#aba-casa")
-    await pg.click("#aba-opcoes")
-    e = await pg.evaluate(CHOICE, "opLojasCada")
+    await pg.click('#option-stores-every [data-v="outro"]')
+    await pg.click("#tab-casa")
+    await pg.click("#tab-opcoes")
+    e = await pg.evaluate(CHOICE, "option-stores-every")
     check(e["marca"] == ["7 dias"] and not e["aberto"], f"{w}: aberto e largado, volta a escolha de antes ({e})")
-    await pg.click('#opLojasCada [data-v="0"]')
+    await pg.click('#option-stores-every [data-v="0"]')
     check(await notice(pg, "Encontrar lojas só quando você pedir") == "Encontrar lojas só quando você pedir", f"{w}: o Nunca ({await notice(pg)})")
 
-    await pg.fill("#opBenCadaN", "1")
+    await pg.fill("#option-ben-every-n", "1")
     await pg.keyboard.press("Enter")
     check(await notice(pg, "Procurar os benefícios a cada 1 dia") == "Procurar os benefícios a cada 1 dia", f"{w}: 1 dia, no singular ({await notice(pg)})")
-    await pg.click('#opCombCada [data-v="outro"]')
-    await pg.fill("#opCombCadaN", "120")
+    await pg.click('#option-fuel-every [data-v="outro"]')
+    await pg.fill("#option-fuel-every-n", "120")
     await pg.keyboard.press("Enter")
     check(await notice(pg, "O preço a cada 120 dias") == "O preço a cada 120 dias", f"{w}: o preço dos postos ({await notice(pg)})")
     await pg.wait_for_timeout(400)
@@ -150,7 +150,7 @@ async def options(app, pg, w):
     await pg.reload()
     await pg.wait_for_timeout(900)
     await open_more(pg, "opcoes", computer=pc)
-    e = await pg.evaluate(CHOICE, "opCombCada")
+    e = await pg.evaluate(CHOICE, "option-fuel-every")
     check(e["marca"] == ["Outro"] and e["n"] == "120", f"{w}: recarregada, o Outro com o número ({e})")
     check(not await pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{w}: nada passa da largura em Opções")
 
@@ -171,12 +171,12 @@ async def stock(app, pg, w):
     check(m["alt"] == [50] and not m["cortado"] and max(m["sobra"]) <= 1 and set(m["vao"]) == {8}, f"{w}: o número e as unidades até a borda, 50 px ({m})")
     await shot(pg, f"outro-estoque-{w}")
     # escrever e tocar na unidade: o toque não se perde
-    await pg.fill("#estoqueN", "6")
-    await pg.click('#estoqueOutro [data-v="semana"]')
+    await pg.fill("#estoque-n", "6")
+    await pg.click('#estoque-other [data-v="semana"]')
     check(await notice(pg, "Espaço para estoque: 6 semanas") == "Espaço para estoque: 6 semanas", f"{w}: 6 semanas ({await notice(pg)})")
     await pg.wait_for_timeout(300)
     check(kept() == "6semana", f"{w}: guardado ({kept()})")
-    await pg.fill("#estoqueN", "105")
+    await pg.fill("#estoque-n", "105")
     await pg.keyboard.press("Enter")
     e = await pg.evaluate(CHOICE, "estoque")
     check(e["faixa"] == "De 1 a 104 semanas." and kept() == "6semana", f"{w}: a faixa de cada unidade ({e['faixa']})")
@@ -185,8 +185,8 @@ async def stock(app, pg, w):
     await open_more(pg, "casa", computer=pc)
     e = await pg.evaluate(CHOICE, "estoque")
     check(e["marca"] == ["Outro"] and e["n"] == "6" and e["un"] == ["Semanas"], f"{w}: recarregada, o Outro com as 6 semanas ({e})")
-    await pg.fill("#estoqueN", "12")
-    await pg.click('#estoqueOutro [data-v="mes"]')
+    await pg.fill("#estoque-n", "12")
+    await pg.click('#estoque-other [data-v="mes"]')
     await pg.wait_for_timeout(500)
     e = await pg.evaluate(CHOICE, "estoque")
     check(e["marca"] == ["1 ano"] and not e["aberto"] and kept() == "bastante", f"{w}: 12 meses é o 1 ano ({e['marca']}, {kept()})")
@@ -202,7 +202,7 @@ async def distance(app, pg, w):
     before = where()
     e = await pg.evaluate(CHOICE, "raio")
     check(e["ops"] == ["1 km", "2 km", "5 km", "Outro"] and e["marca"] == ["2 km"] and e["lapis"] and not e["aberto"], f"{w}: a distância em botões, com o Outro no fim ({e})")
-    check(await pg.locator("#ondeForm select").count() == 0, f"{w}: nenhuma caixa fechada no Onde")
+    check(await pg.locator("#where-form select").count() == 0, f"{w}: nenhuma caixa fechada no Onde")
     await writes_text(pg, "raio", "3,5")
     await pg.keyboard.press("Enter")
     await waits(pg, "() => document.getElementById('toast').textContent === 'Distância salva'")  # gravado no servidor
@@ -212,7 +212,7 @@ async def distance(app, pg, w):
     await shot(pg, f"outro-distancia-{w}")
     # fora da faixa: a tela diz qual é, e o guardado fica
     for bad in ("31", "0"):
-        await pg.fill("#raioN", bad)
+        await pg.fill("#raio-n", bad)
         await pg.keyboard.press("Enter")
         e = await pg.evaluate(CHOICE, "raio")
         check(e["faixa"] == "De 1 a 30 km." and e["ruim"] == "true" and kept() == 3.5, f"{w}: {bad} km não vale ({e}, {kept()})")
@@ -222,7 +222,7 @@ async def distance(app, pg, w):
     e = await pg.evaluate(CHOICE, "raio")
     check(e["marca"] == ["Outro"] and e["aberto"] and e["n"] == "3,5", f"{w}: recarregada, o Outro aberto com os 3,5 ({e})")
     # um dos prontos, escrito no Outro, marca o botão dele; o toque no botão vale na hora
-    await pg.fill("#raioN", "5")
+    await pg.fill("#raio-n", "5")
     await pg.keyboard.press("Enter")
     await pg.wait_for_timeout(300)
     e = await pg.evaluate(CHOICE, "raio")
@@ -237,20 +237,20 @@ async def lasts(app, pg, w):
     """O Dura quanto tempo? do Agora: o pronto vale no toque; o Outro, no Salvar, e o InventarIA fica sabendo dos dias."""
     await pg.locator('#wish li[data-k="filtro de agua"] [data-comprei]').click()
     await pg.wait_for_selector("#repComprou:not([hidden])")
-    e = await pg.evaluate(CHOICE, "repComprouOp")
+    e = await pg.evaluate(CHOICE, "restock-bought-op")
     check(e["ops"][-2:] == ["2 anos", "Outro"] and e["marca"] == ["Outro"] and e["n"] == "40" and e["un"] == ["Dias"], f"{w}: o de hoje, 40 dias, vem no Outro ({e})")
-    m = await pg.evaluate(MEASUREMENTS, "repComprouOp")
+    m = await pg.evaluate(MEASUREMENTS, "restock-bought-op")
     check(m["alt"] == [50] and not m["cortado"] and max(m["sobra"]) <= 1 and set(m["vao"]) == {8}, f"{w}: as fileiras até a borda, 50 px ({m})")
     await pg.locator("#repComprou").screenshot(path=f"{SHOTS}/ec-outro-dura-{w}.png")
-    await pg.click('#repComprouOp [data-v="outro"]')
-    await pg.fill("#repComprouOpN", "")
-    await pg.click("#repComprouOk")
-    e = await pg.evaluate(CHOICE, "repComprouOp")
+    await pg.click('#restock-bought-op [data-v="outro"]')
+    await pg.fill("#restock-bought-op-n", "")
+    await pg.click("#restock-bought-ok")
+    e = await pg.evaluate(CHOICE, "restock-bought-op")
     check(e["faixa"] == "De 1 a 365 dias." and await pg.locator("#repComprou").is_visible(), f"{w}: sem o número, o Salvar diz a faixa ({e['faixa']})")
-    await pg.fill("#repComprouOpN", "10")
-    await pg.click('#repComprouOpOutro [data-v="semana"]')
+    await pg.fill("#restock-bought-op-n", "10")
+    await pg.click('#restock-bought-op-other [data-v="semana"]')
     check(app.saved_config()["reposicao"][0]["cada"] == 40, f"{w}: escolher a unidade ainda não grava: é o Salvar")
-    await pg.click("#repComprouOk")
+    await pg.click("#restock-bought-ok")
     await waits(pg, "() => document.getElementById('repComprou').hidden")
     await pg.wait_for_timeout(500)
     rep = app.saved_config()["reposicao"][0]
@@ -261,19 +261,19 @@ async def lasts(app, pg, w):
 async def list_dialog(app, pg, w):
     """a Lista padrão num campo Opções que fecha, o último antes do pé."""
     await pg.click("[data-lnova]")
-    await pg.wait_for_selector("#listaForm")
-    r = await pg.evaluate("""() => { const f = document.getElementById('listaForm'), k = [...f.children], o = f.querySelector('[data-lcampo="opcoes"]'), s = document.getElementById('listaPadrao'), R = (e) => e.getBoundingClientRect();
-      return {ordem: k.map((e) => e.dataset.lcampo || (e.querySelector('#listaNome') ? 'nome' : e.className.includes('jn-acoes') ? 'pe' : '?')), tit: o.querySelector('.jn-tit').textContent.replace(/\\s+/g, ' ').trim(), ic: !!o.querySelector('.jn-tit > svg:not(.seta)'),
+    await pg.wait_for_selector("#list-form")
+    r = await pg.evaluate("""() => { const f = document.getElementById('list-form'), k = [...f.children], o = f.querySelector('[data-lcampo="opcoes"]'), s = document.getElementById('list-default'), R = (e) => e.getBoundingClientRect();
+      return {ordem: k.map((e) => e.dataset.lcampo || (e.querySelector('#list-name') ? 'nome' : e.className.includes('window-actions') ? 'pe' : '?')), tit: o.querySelector('.window-heading').textContent.replace(/\\s+/g, ' ').trim(), ic: !!o.querySelector('.window-heading > svg:not(.arrow)'),
         dir: Math.round(R(o).right - R(s).right), chave: [Math.round(R(s).width), Math.round(R(s).height)], vaos: k.slice(1).map((e, i) => Math.round(R(e).top - R(k[i]).bottom)), soltas: [...f.querySelectorAll('.switch')].filter((e) => !e.closest('[data-lcampo="opcoes"]')).length}; }""")
     check(r["ordem"] == ["nome", "icone", "opcoes", "pe"] and r["soltas"] == 0 and r["ic"], f"{w}: o Nome, o Ícone, as Opções e o pé, sem chave solta ({r})")
     check(r["tit"] == "Opções· Nenhuma" and r["dir"] == 0 and r["chave"] == [50, 30] and set(r["vaos"]) == {18}, f"{w}: a chave no fim da linha, 18 px entre os campos ({r})")
-    await pg.click("#listaPadrao")
+    await pg.click("#list-default")
     await pg.click('[data-ldobra="opcoes"]')
-    f = await pg.evaluate("() => { const o = document.querySelector('[data-lcampo=\"opcoes\"]'); return [o.classList.contains('fechado'), o.querySelector('.fl-val').textContent, o.querySelector('.fl-val').getClientRects().length > 0, document.getElementById('listaPadrao').getClientRects().length]; }")
+    f = await pg.evaluate("() => { const o = document.querySelector('[data-lcampo=\"opcoes\"]'); return [o.classList.contains('is-closed'), o.querySelector('.fl-val').textContent, o.querySelector('.fl-val').getClientRects().length > 0, document.getElementById('list-default').getClientRects().length]; }")
     check(f == [True, "· Lista padrão", True, 0], f"{w}: fechado, o campo diz a chave ligada ({f})")
     await shot(pg, f"opcoes-lista-{w}")
-    await pg.fill("#listaNome", "Mensal")
-    await pg.click('#listaForm button.btn[type="submit"]')
+    await pg.fill("#list-name", "Mensal")
+    await pg.click('#list-form button.btn[type="submit"]')
     await pg.wait_for_timeout(600)
     ls = [(x["nome"], bool(x.get("padrao"))) for x in app.saved_config()["listas"]]
     check(ls == [("Semanal", False), ("Mensal", True)], f"{w}: com o campo fechado, a chave ligada vale ({ls})")
@@ -284,7 +284,7 @@ async def measurements(app, pg, w):
     pc = w >= 1000
     await pg.locator('#wish li[data-k="filtro de agua"] [data-comprei]').click()
     await pg.wait_for_selector("#repComprou:not([hidden])")
-    for where, ks in (("", ["repComprouOp"]), ("opcoes", ["opLojasCada", "opBenCada", "opCombCada"]), ("casa", ["raio", "estoque"])):
+    for where, ks in (("", ["restock-bought-op"]), ("opcoes", ["option-stores-every", "option-ben-every", "option-fuel-every"]), ("casa", ["raio", "estoque"])):
         if where:
             await open_more(pg, where, computer=pc)
             await pg.wait_for_timeout(200)

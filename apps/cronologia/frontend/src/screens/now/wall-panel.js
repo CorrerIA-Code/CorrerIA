@@ -62,20 +62,20 @@ export const PanelMixin = (Base) =>
       const mode = has ? "three" : "two";
       const size = pnSizes();
       const cols = Array.isArray(size[mode]) && size[mode].length === (has ? 3 : 2) ? size[mode] : null;
-      const topEdge = (col) => (size[col] > 0 ? `--pn-alto:${Math.round(size[col])}px` : "");
+      const topEdge = (col) => (size[col] > 0 ? `--wall-upper:${Math.round(size[col])}px` : "");
       const hasAny = (b) => b !== nothing && b !== "" && b != null;
       if (this._embedChat && this._blocos && this._blocos.nove) return this._renderPanel9({ head, p, now, memo, top, chat, tam: size, alto: topEdge, tem: hasAny });
       const blockE = this._pnBlock("esquerda", scoreboard);
       const blockM = this._pnBlock("meio", scoreboard);
-      return html`<section class="page now-page full-page painel">
+      return html`<section class="page now-page full-page wall-panel">
         ${head}
-        <div class="full-cols pn-cols ${mode}" style=${cols ? cols.map((v, i) => `--pn-c${i + 1}:${v}fr`).join(";") : ""}>
-          <div class="pn-col pn-time ${size.esquerda > 0 ? "alto" : ""}" data-col="esquerda" style=${topEdge("esquerda")}>${top}${this._pnNow(p, now)}${this._pnHero(p, now)}${this._pnLater(p, now)}${hasAny(blockE) ? this._pnSplitH("esquerda") : nothing}${blockE}</div>
+        <div class="full-cols wall-cols ${mode}" style=${cols ? cols.map((v, i) => `--wall-c${i + 1}:${v}fr`).join(";") : ""}>
+          <div class="wall-col wall-time ${size.esquerda > 0 ? "upper" : ""}" data-col="esquerda" style=${topEdge("esquerda")}>${top}${this._pnNow(p, now)}${this._pnHero(p, now)}${this._pnLater(p, now)}${hasAny(blockE) ? this._pnSplitH("esquerda") : nothing}${blockE}</div>
           ${this._pnSplitV(0, mode)}
-          <div class="pn-col pn-day ${size.meio > 0 ? "alto" : ""}" data-col="meio" style=${topEdge("meio")}>${this._pnTasks(p, now)}${hasAny(blockM) ? this._pnSplitH("meio") : nothing}${blockM}</div>
+          <div class="wall-col wall-day ${size.meio > 0 ? "upper" : ""}" data-col="meio" style=${topEdge("meio")}>${this._pnTasks(p, now)}${hasAny(blockM) ? this._pnSplitH("meio") : nothing}${blockM}</div>
           ${has ? this._pnSplitV(1, mode) : nothing}
           ${chat && this._memoForce && memo !== nothing
-            ? html`<div class="pn-col pn-junto">${CHAT_SLOT}<div class="full-memo">${memo}</div></div>`
+            ? html`<div class="wall-col wall-together">${CHAT_SLOT}<div class="full-memo">${memo}</div></div>`
             : chat
               ? CHAT_SLOT
               : has
@@ -87,12 +87,12 @@ export const PanelMixin = (Base) =>
 
     /**
      * Cada coluna da Tela cheia em linhas inteiras (time-column.js): o que acontece agora inteiro, três linhas do Depois e só então o placar
-     * grande; sem lugar, o mesmo duelo mais baixo (data-apertado). Nos nove blocos do CorrerIA, o mesmo com o que cada coluna tiver.
+     * grande; sem lugar, o mesmo duelo mais baixo (data-tight). Nos nove blocos do CorrerIA, o mesmo com o que cada coluna tiver.
      */
     _scoreboardFits() {
       const r = this.renderRoot;
       if (!r || !r.querySelectorAll || typeof getComputedStyle !== "function") return;
-      for (const col of r.querySelectorAll(".painel .pn-col")) tidyColumn(col, (x) => getComputedStyle(x));
+      for (const col of r.querySelectorAll(".wall-panel .wall-col")) tidyColumn(col, (x) => getComputedStyle(x));
     }
 
     /**
@@ -101,7 +101,7 @@ export const PanelMixin = (Base) =>
      */
     _tellChatSlot() {
       if (!this._embedChat) return;
-      const el = this.renderRoot && this.renderRoot.querySelector("#lugar-conversa");
+      const el = this.renderRoot && this.renderRoot.querySelector("#place-conversation");
       const r = el ? el.getBoundingClientRect() : null;
       this._chatSide(r);
       const box = r ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null;
@@ -117,16 +117,16 @@ export const PanelMixin = (Base) =>
 
     /**
      * Com a Conversa aberta no lugar dela (fixada ou não), toda janela fica no meio do lugar livre à esquerda dela e da folha das Anotações embaixo
-     * dela. Aqui, o atributo chat-lado e o --chat-livre do app (da borda esquerda da Conversa até a borda direita da página, mais o CHAT_SLACK), que
+     * dela. Aqui, o atributo chat-lado e o --chat-free do app (da borda esquerda da Conversa até a borda direita da página, mais o CHAT_SLACK), que
      * o CSS da .sheet usa; sem a Conversa, nada (as janelas como sempre). r: o lugar da Conversa, ou null.
      */
     _chatSide(r, width = (document.documentElement || {}).clientWidth || window.innerWidth) {
       const opened = !!r && r.width > 0;
-      const memos = opened ? [...this.renderRoot.querySelectorAll("#lugar-conversa ~ .full-memo")].map((m) => m.getBoundingClientRect().left) : [];
+      const memos = opened ? [...this.renderRoot.querySelectorAll("#place-conversation ~ .full-memo")].map((m) => m.getBoundingClientRect().left) : [];
       const free = opened ? Math.max(0, Math.round(width - Math.min(r.left, ...memos) + CHAT_SLACK)) : 0;
       this.toggleAttribute("chat-lado", free > 0);
-      if (free > 0) this.style.setProperty("--chat-livre", `${free}px`);
-      else this.style.removeProperty("--chat-livre");
+      if (free > 0) this.style.setProperty("--chat-free", `${free}px`);
+      else this.style.removeProperty("--chat-free");
     }
 
     /** The appointments of the whole day (a birthday, a trip), at the end of Depois: a few, then +N. */
@@ -134,13 +134,13 @@ export const PanelMixin = (Base) =>
       if (!list.length) return nothing;
       const MAX = 4;
       const shown = list.length > MAX ? list.slice(0, MAX - 1) : list;
-      return html`<div class="pn-sep"><span>O dia todo</span></div><div class="pn-allday" role="group" aria-label="O dia todo">
+      return html`<div class="wall-sep"><span>O dia todo</span></div><div class="wall-allday" role="group" aria-label="O dia todo">
         ${shown.map((e) => {
           const last = addDays(new Date(e.end), e.allDay ? -1 : 0);
           const until = e.end - e.start > 86400000 && dayDiff(last, now) >= 1 ? ` · até ${dateShort(last, now)}` : "";
-          return html`<button class="pn-chip" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>${e.odisseia || e.football ? this._kindIcon(e) : icon("calendar")}<span>${e.summary}${until}</span></button>`;
+          return html`<button class="wall-chip" style=${colorVars(this._colorOfEvent(e), this._dark)} @click=${() => this._openEvent(e)}>${e.odisseia || e.football ? this._kindIcon(e) : icon("calendar")}<span>${e.summary}${until}</span></button>`;
         })}
-        ${shown.length < list.length ? html`<span class="pn-chip more">+${list.length - shown.length}</span>` : nothing}
+        ${shown.length < list.length ? html`<span class="wall-chip more">+${list.length - shown.length}</span>` : nothing}
       </div>`;
     }
 
@@ -150,10 +150,10 @@ export const PanelMixin = (Base) =>
       // Acontecendo agora, the first thing (above A seguir), big, with the live dot and how much of it went by 1.99.0: with its big round icon at
       // the side (that pulses), like the clock of A seguir 1.221.0: dois ou mais dizem quantos são, como os grupos das Tarefas do dia: numa tela
       // baixa a lista rola
-      return html`<div class="pn-now${p.current.length > 1 ? " varios" : ""}" role="group" aria-label="Acontecendo agora" id="acontecendo-agora" style=${colorVars(this._pnColor(p.current[0]), this._dark)}>
-        <span class="pn-now-badge" aria-hidden="true">${icon("activity")}</span>
-        <div class="pn-now-body">
-          <div class="pn-now-head"><span class="overline">Acontecendo agora</span>${p.current.length > 1 ? html`<small>${p.current.length}</small>` : nothing}</div>
+      return html`<div class="wall-now${p.current.length > 1 ? " several" : ""}" role="group" aria-label="Acontecendo agora" id="happening-now" style=${colorVars(this._pnColor(p.current[0]), this._dark)}>
+        <span class="wall-now-badge" aria-hidden="true">${icon("activity")}</span>
+        <div class="wall-now-body">
+          <div class="wall-now-head"><span class="overline">Acontecendo agora</span>${p.current.length > 1 ? html`<small>${p.current.length}</small>` : nothing}</div>
           ${repeat(p.current, (x) => this._pnKey(x), (x) => this._pnLine(x, now, { live: true }))}
         </div>
       </div>`;
@@ -165,7 +165,7 @@ export const PanelMixin = (Base) =>
       if (!p.next.length) {
         // nothing more with a time today
         const done = !p.current.length;
-        return html`${strip}<div class="hero-ev ticket empty pn-hero">
+        return html`${strip}<div class="hero-ev ticket empty wall-hero">
           <span class="tk-main">
             <span class="tk-clock">${this._clock(null, now)}</span>
             <span class="tk-info"><span class="tk-top"><span class="overline">A seguir</span></span><span class="hero-title">${done ? "Nada mais com horário hoje" : "Nada depois disso hoje"}</span></span>
@@ -185,12 +185,12 @@ export const PanelMixin = (Base) =>
           now,
         })}`;
       }
-      return html`${strip}<div class="hero-ev ticket many pn-hero" role="group" aria-label="A seguir: ${whatAt(p.next)} às ${hm(first.at)}" style=${colorVars(this._pnColor(first), this._dark)}>
+      return html`${strip}<div class="hero-ev ticket many wall-hero" role="group" aria-label="A seguir: ${whatAt(p.next)} às ${hm(first.at)}" style=${colorVars(this._pnColor(first), this._dark)}>
         <span class="tk-main">
           <span class="tk-clock">${this._clock(first.kind === "evento" ? first.ref : null, first.kind === "evento" ? now : first.at)}</span>
           <span class="tk-info">
             <span class="tk-top"><span class="overline">A seguir</span><span class="tk-pill">${icon("clock", "sm")}${pill}</span></span>
-            <span class="pn-big"><b>${hm(first.at)}</b><small>${whatAt(p.next)}</small></span>
+            <span class="wall-big"><b>${hm(first.at)}</b><small>${whatAt(p.next)}</small></span>
           </span>
         </span>
         <span class="tk-cut" aria-hidden="true"></span>
@@ -201,12 +201,12 @@ export const PanelMixin = (Base) =>
     /** Depois: the rest with a time today, in order (when A seguir passes, the first one goes up); then Amanhã cedo. */
     _pnLater(p, now) {
       if (!p.later.length && !p.soon.length && !p.allDay.length) return nothing;
-      return html`<div class="panel pn-later" id="depois">
+      return html`<div class="panel wall-later" id="depois">
         ${this._panelHead("calendar-clock", "accent", "Depois", p.later.length ? `${p.later.length} até o fim do dia` : "nada mais hoje")}
-        <div class="pn-tl">
+        <div class="wall-tl">
           ${repeat(p.later, (x) => this._pnKey(x), (x) => this._pnLine(x, now, { time: true }))}
           ${p.soon.length
-            ? html`<div class="pn-sep"><span>Amanhã cedo</span></div>
+            ? html`<div class="wall-sep"><span>Amanhã cedo</span></div>
                 ${repeat(p.soon, (x) => this._pnKey(x), (x) => this._pnLine(x, now, { time: true, soon: true }))}`
             : nothing}
           ${this._pnAllDay(p.allDay, now)}
@@ -219,10 +219,10 @@ export const PanelMixin = (Base) =>
       const parts = periodsAhead(now).filter((x) => p.groups[x.id].length);
       const open = p.late.length + parts.reduce((n, x) => n + p.groups[x.id].length, 0) + p.groups.dia.length + p.contas.length;
       const routine = [p.late, p.groups.manha, p.groups.tarde, p.groups.noite, p.groups.dia].some((l) => l.some((x) => x.kind === "rotina"));
-      const grp = (ic, label, right = "", cls = "") => html`<div class="pn-grp ${cls}">${icon(ic)}<span>${label}</span>${right ? html`<small>${right}</small>` : nothing}</div>`;
+      const grp = (ic, label, right = "", cls = "") => html`<div class="wall-grp ${cls}">${icon(ic)}<span>${label}</span>${right ? html`<small>${right}</small>` : nothing}</div>`;
       const rows = (list, late = false) => repeat(list, (x) => this._pnKey(x), (x) => this._pnLine(x, now, { late }));
       // O Procurar saiu daqui e foi para o alto do painel, ao lado do Pedir algo (_pnSearchField)
-      return html`<div class="panel pn-tasks ${p.late.length ? "alert" : ""}" id="tarefas-do-dia">
+      return html`<div class="panel wall-tasks ${p.late.length ? "alert" : ""}" id="tarefas-do-dia">
         ${this._panelHead("list-checks", "ok", "Tarefas do dia", open ? `${open} para fazer` : "tudo feito")}
         ${this._pnTasksBody(p, now, parts, open, routine, grp, rows)}
       </div>`;
@@ -252,7 +252,7 @@ export const PanelMixin = (Base) =>
     _pnWho(name) {
       if (!name) return nothing;
       const pet = (this._ix().people || []).some((p) => p.pet && foldText(p.name) === foldText(name));
-      return html`<span class="pn-av ${pet ? "pet" : ""}" style=${colorVars(this._pColor(name), this._dark)} title=${name}>${pet ? icon("paw-print") : initial(name)}</span>`;
+      return html`<span class="wall-av ${pet ? "pet" : ""}" style=${colorVars(this._pColor(name), this._dark)} title=${name}>${pet ? icon("paw-print") : initial(name)}</span>`;
     }
 
     /**
@@ -303,10 +303,10 @@ export const PanelMixin = (Base) =>
       // going on now: how much of it went by (an appointment)
       const span = live && x.kind === "evento" ? it.end - it.start : 0;
       const went = span > 0 ? Math.min(100, Math.max(0, Math.round(((now - it.start) / span) * 100))) : -1;
-      return html`<div class="pn-line ${x.kind} ${late ? "late" : ""} ${soon ? "soon" : ""} ${hero || live ? "big" : ""}" style=${colorVars(this._pnColor(x), this._dark)}>
-        ${time ? html`<span class="pn-t">${hm(x.at)}</span><span class="pn-dot" aria-hidden="true"></span>` : nothing}
-        <span class="pn-ic" aria-hidden="true">${icon(KIND_IC[x.kind])}</span>
-        <span class="pn-main"><button class="pn-tx" @click=${open}><b>${title}</b>${sub ? html`<small>${sub}</small>` : nothing}${went >= 0 ? html`<span class="pn-went" aria-hidden="true"><i style="width:${went}%"></i></span>` : nothing}</button>${who || act !== nothing ? html`<span class="pn-act">${who ? this._pnWho(who) : nothing}${act}</span>` : nothing}${how}</span>
+      return html`<div class="wall-line ${x.kind} ${late ? "late" : ""} ${soon ? "soon" : ""} ${hero || live ? "big" : ""}" style=${colorVars(this._pnColor(x), this._dark)}>
+        ${time ? html`<span class="wall-t">${hm(x.at)}</span><span class="wall-dot" aria-hidden="true"></span>` : nothing}
+        <span class="wall-ic" aria-hidden="true">${icon(KIND_IC[x.kind])}</span>
+        <span class="wall-main"><button class="wall-tx" @click=${open}><b>${title}</b>${sub ? html`<small>${sub}</small>` : nothing}${went >= 0 ? html`<span class="wall-went" aria-hidden="true"><i style="width:${went}%"></i></span>` : nothing}</button>${who || act !== nothing ? html`<span class="wall-act">${who ? this._pnWho(who) : nothing}${act}</span>` : nothing}${how}</span>
       </div>`;
     }
 
@@ -316,9 +316,9 @@ export const PanelMixin = (Base) =>
       const days = dayDiff(d, now);
       const when = b.overdue ? (days === -1 ? "venceu ontem" : days < 0 ? `venceu há ${-days} dias` : "venceu") : days === 0 ? "vence hoje" : days === 1 ? "vence amanhã" : `vence em ${days} dias`;
       const money = b.value != null ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(b.value) : "";
-      return html`<div class="pn-line conta ${b.overdue ? "late" : ""}" style=${colorVars(colorById("ouro"), this._dark)}>
-        <span class="pn-ic pn-due ${days <= 0 ? "today" : ""}" aria-hidden="true"><b>${d.getDate()}</b></span>
-        <button class="pn-tx" @click=${() => (b.source === "gerencia" ? this._openSheet("bill", { b }) : this._openIndexItem(b.item))}><b>${b.title}${money ? ` · ${money}` : ""}</b><small>${[when, payTxt(b.plan, now), b.source === "gerencia" ? "GerencIA" : b.sub].filter(Boolean).join(" · ")}</small></button>
+      return html`<div class="wall-line conta ${b.overdue ? "late" : ""}" style=${colorVars(colorById("ouro"), this._dark)}>
+        <span class="wall-ic wall-due ${days <= 0 ? "today" : ""}" aria-hidden="true"><b>${d.getDate()}</b></span>
+        <button class="wall-tx" @click=${() => (b.source === "gerencia" ? this._openSheet("bill", { b }) : this._openIndexItem(b.item))}><b>${b.title}${money ? ` · ${money}` : ""}</b><small>${[when, payTxt(b.plan, now), b.source === "gerencia" ? "GerencIA" : b.sub].filter(Boolean).join(" · ")}</small></button>
         <button class="dose-btn ${b.overdue ? "atrasado" : days === 0 ? "agora" : ""}" ?disabled=${b.busy} @click=${() => this._pay(b)}>${icon("check")}Paguei</button>
       </div>`;
     }

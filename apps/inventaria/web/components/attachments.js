@@ -32,28 +32,28 @@ function attStatus(a) {
 }
 function attachmentRow(it, a, wasSold) {
   const st = attStatus(a), fid = it.id, ff = a.file;
-  return html`<li class="anx" data-file="${ff}"><div class="anx-t">${ic(a.tipo === "application/pdf" ? "file" : "image")}<span class="anx-n"><b>${a.nome}</b>
-        <span>${attKind(a.tipo)} · ${attSize(a.tam)}${a.em ? ` · ${asText(shortDate(a.em))}` : ""}</span>${st ? html`<span class="anx-nb${st.erro ? " fim" : ""}">${st.txt}</span>` : ""}</span></div>
-      <div class="anx-b" data-sc-grade><a class="btn sm" data-act="anexo-baixar" href="${attUrl(it.id, a)}" download="${a.nome}">${ic("download", "sm")}Baixar</a>
-        ${aiOn() && !wasSold ? html`<button type="button" class="btn sm tema" data-act="anexo-ler" data-id="${fid}" data-file="${ff}">${ic("spark", "sm")}Ler com a IA</button>` : ""}
+  return html`<li class="attachment-row" data-file="${ff}"><div class="attachment-t">${ic(a.tipo === "application/pdf" ? "file" : "image")}<span class="attachment-n"><b>${a.nome}</b>
+        <span>${attKind(a.tipo)} · ${attSize(a.tam)}${a.em ? ` · ${asText(shortDate(a.em))}` : ""}</span>${st ? html`<span class="attachment-nb${st.erro ? " at-end" : ""}">${st.txt}</span>` : ""}</span></div>
+      <div class="attachment-b" data-choice-grid><a class="btn sm" data-act="anexo-baixar" href="${attUrl(it.id, a)}" download="${a.nome}">${ic("download", "sm")}Baixar</a>
+        ${aiOn() && !wasSold ? html`<button type="button" class="btn sm theme" data-act="anexo-ler" data-id="${fid}" data-file="${ff}">${ic("spark", "sm")}Ler com a IA</button>` : ""}
         ${(S.notebook || {}).conectado ? html`<button type="button" class="btn sm" data-act="anexo-nb" data-id="${fid}" data-file="${ff}">${ic("send", "sm")}Mandar ao Gemini Notebook</button>` : ""}
         <button type="button" class="btn sm danger" data-act="anexo-apagar" data-id="${fid}" data-file="${ff}">${ic("trash", "sm")}Apagar</button></div></li>`;
 }
 // A linha do anexo segue a largura da lista (container query no style.css): com 720 px ou mais, uma linha; de 480 a 719, os botões em duas colunas
-// iguais; menos, como no celular. Nas duas colunas, um nome de botão que não cabe leva a lista ao jeito do celular (.anx-aperta): o nome do botão
+// iguais; menos, como no celular. Nas duas colunas, um nome de botão que não cabe leva a lista ao jeito do celular (.attachment-tight): o nome do botão
 // nunca quebra
 const attRO = window.ResizeObserver ? new ResizeObserver((es) => { for (const e of es) attShrink(e.target); }) : null;
 function attShrink(ul) {
   if (!ul.isConnected) { attRO.unobserve(ul); return; }
-  ul.classList.remove("anx-aperta");
+  ul.classList.remove("attachment-tight");
   const w = ul.clientWidth;
-  if (w >= 480 && w < 720 && $$(".anx-b > .btn", ul).some((b) => b.scrollWidth > b.clientWidth + 1)) ul.classList.add("anx-aperta");
+  if (w >= 480 && w < 720 && $$(".attachment-b > .btn", ul).some((b) => b.scrollWidth > b.clientWidth + 1)) ul.classList.add("attachment-tight");
 }
 let attRequest = false;
 if (attRO && window.MutationObserver) new MutationObserver(() => {
   if (attRequest) return;
   attRequest = true;
-  requestAnimationFrame(() => { attRequest = false; for (const ul of $$(".anx-l:not([data-anx-obs])")) { ul.dataset.anxObs = "1"; attRO.observe(ul); } });
+  requestAnimationFrame(() => { attRequest = false; for (const ul of $$(".attachment-l:not([data-anx-obs])")) { ul.dataset.anxObs = "1"; attRO.observe(ul); } });
 }).observe(document.documentElement, { childList: true, subtree: true });
 // o miolo da seção (a ficha, o Editar e os vendidos usam o mesmo; o data-anexos é redesenhado a cada mudança)
 export function attachmentsBody(it, { vendido: wasSold = false } = {}) {
@@ -61,11 +61,11 @@ export function attachmentsBody(it, { vendido: wasSold = false } = {}) {
   const hint = wasSold ? "O recibo da venda, em PDF ou foto." : isAssets(it.room) ? "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto."
     : "A nota fiscal, a garantia, o manual: em PDF ou foto.";
   const mail = !wasSold && invoiceOn() && !isCons(it.room) && !hasNote(it);
-  return html`${ls.length ? html`<ul class="anx-l">${ls.map((a) => attachmentRow(it, a, wasSold))}</ul>` : html`<p class="muted anx-vazio">${hint}</p>`}
-      ${ls.length < ATT_MAX ? html`<div class="anx-add${mail && CAMERA ? " tres" : ""}"><button type="button" class="btn" data-act="anexo-add" data-id="${fid}">${ic("plus")}Adicionar arquivo</button>
+  return html`${ls.length ? html`<ul class="attachment-l">${ls.map((a) => attachmentRow(it, a, wasSold))}</ul>` : html`<p class="muted attachment-empty">${hint}</p>`}
+      ${ls.length < ATT_MAX ? html`<div class="attachment-add${mail && CAMERA ? " three-cols" : ""}"><button type="button" class="btn" data-act="anexo-add" data-id="${fid}">${ic("plus")}Adicionar arquivo</button>
         ${CAMERA ? html`<button type="button" class="btn" data-act="anexo-cam" data-id="${fid}">${ic("camera")}Tirar foto</button>` : ""}
         ${mail ? html`<button type="button" class="btn" data-act="anexo-mail" data-id="${fid}">${ic("mail")}Procurar no e-mail</button>` : ""}</div>`
-      : html`<p class="muted anx-vazio">Já são ${ATT_MAX} anexos, o máximo. Apague um para pôr outro.</p>`}`;
+      : html`<p class="muted attachment-empty">Já são ${ATT_MAX} anexos, o máximo. Apague um para pôr outro.</p>`}`;
 }
 const attachmentsTitle = (it) => html`${ic("clip")}Anexos${(it.anexos || []).length ? ` (${int(it.anexos.length)})` : ""}`;
 export function attachmentsHtml(it, opts = {}) {
@@ -151,7 +151,7 @@ export function attachmentRead(id, file) {
   const entry = openDialog({
     cls: "modal", label: "Ler com a IA",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("spark", "Ler com a IA")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><p class="muted anx-lendo" data-slot="anx-ler" aria-live="polite"><span class="spin"></span>Lendo ${a.nome}…</p></div>
+        <div class="dlg-b"><p class="muted attachment-reading" data-slot="anx-ler" aria-live="polite"><span class="spin"></span>Lendo ${a.nome}…</p></div>
         <div class="dlg-f"><button type="button" class="btn primary" data-ok disabled>${ic("check")}Usar os marcados</button></div></div>`,
   });
   const slot = $('[data-slot="anx-ler"]', entry.dlg), okB = $("[data-ok]", entry.dlg);

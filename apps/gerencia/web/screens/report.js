@@ -16,7 +16,7 @@ import { hoursCfg } from "./salary-hours.js";
 
 // o relatório (uma página do servidor) abre no mesmo tema que o app está usando agora
 /* Mais › Relatório de patrimônio é uma tela do app (S.ui.maisTela 'relatorio'), com a barra lateral e o ‹ Mais: em cima, o Detalhar e o Baixar PDF
-   (o PDF continua o do servidor); embaixo, a parte que o servidor faz (relatorio?parte=1) num Shadow DOM só dela (#rel-corpo): o visual do relatório
+   (o PDF continua o do servidor); embaixo, a parte que o servidor faz (relatorio?parte=1) num Shadow DOM só dela (#report-body): o visual do relatório
    não mexe no do app. REL: a escolha, a parte que chegou e as escolhas dela (data-escolhas). */
 export const REL = { detalhar: false, chave: null, html: '', escolhas: null };
 const relQuery = (part) => {
@@ -25,7 +25,7 @@ const relQuery = (part) => {
   if (part) { q.set('parte', '1'); q.set('tema', document.documentElement.dataset.theme === 'light' ? 'claro' : 'escuro'); }
   return q.toString();
 };
-const REL_NOTICE = t => html`<p class="rel-aviso">${t}</p>`;
+const REL_NOTICE = t => html`<p class="report-notice">${t}</p>`;
 function partData(t) {
   const m = /<(?:main|div)\b[^>]*\sdata-escolhas="([^"]*)"/.exec(String(t || ''));
   if (!m) return null;
@@ -39,16 +39,16 @@ const pdfButton = (href, name, R) => S.d.dados.nao_abriu || relAllHidden(R) ? ht
   : html`<a class="btn pri" data-a="rel-pdf" href="${href}" download="${name}">${ic('download', 'ic-s')}Baixar PDF</a>`;
 const hasAssetsRel = () => assetsOn() || S.d.investimentos.some(i => i.tipo === 'bens' && i.titular !== 'terceiros');
 /* Embaixo de cada aba do Relatório, o botão Ordem dos cartões (o dos Gráficos), quando há cartões (escolhas.cartoes: os que têm o que mostrar) */
-const reportBody = R => html`<div id="rel-corpo" class="rel-corpo"></div>${relCards(R).length ? orderButton('rel-ordem') : ''}`;
+const reportBody = R => html`<div id="report-body" class="report-body"></div>${relCards(R).length ? orderButton('rel-ordem') : ''}`;
 export const relCards = R => (R.escolhas && R.escolhas.cartoes) || [];
 export function reportScreen() {
   const e = REL.escolhas || { tem_bens: hasAssetsRel(), rotulo_det: 'Detalhar bens', pdf: 'patrimonio.pdf' }, q = relQuery(false);
   const pdf = pdfButton(`relatorio.pdf${q ? `?${asText(q)}` : ''}`, e.pdf, REL);
-  if (!e.tem_bens) return html`<div class="rel-tools rel-so-pdf">${pdf}</div>${reportBody(REL)}`;
+  if (!e.tem_bens) return html`<div class="report-tools report-only-pdf">${pdf}</div>${reportBody(REL)}`;
   // O Detalhar no Filtros, num cartão (o alto das listas), e o Baixar PDF ao lado, com 280 px no computador
-  const body = html`<div class="linha-sw rel-det"><div>${rowTitle('car', e.rotulo_det)}<span>Um bem por linha, no relatório e no PDF.</span></div><button class="sw${REL.detalhar ? ' on' : ''}" data-a="rel-det" role="switch" aria-checked="${REL.detalhar}" aria-label="${e.rotulo_det}"></button></div>`;
-  return html`<div class="rel-tools">
-    <div class="card alto-lista">${filtersHtml('relatorio', REL.detalhar ? 'Bens detalhados' : 'Bens resumidos', body)}</div>
+  const body = html`<div class="line-sw report-detail"><div>${rowTitle('car', e.rotulo_det)}<span>Um bem por linha, no relatório e no PDF.</span></div><button class="sw${REL.detalhar ? ' on' : ''}" data-a="rel-det" role="switch" aria-checked="${REL.detalhar}" aria-label="${e.rotulo_det}"></button></div>`;
+  return html`<div class="report-tools">
+    <div class="card upper-list">${filtersHtml('relatorio', REL.detalhar ? 'Bens detalhados' : 'Bens resumidos', body)}</div>
     ${pdf}
   </div>${reportBody(REL)}`;
 }
@@ -65,8 +65,8 @@ export function reportScreenOB() {
   const e = REL_OB.escolhas || { mostrar: REL_OB.mostrar, pdf: 'oportunidades.pdf' };
   const body = groupFil('eye', 'Mostrar', secWho(REL_OB.mostrar, 'relob-mostrar', null, SHOW_OB));
   const val = (SHOW_OB.find(([k]) => k === REL_OB.mostrar) || SHOW_OB[0])[1];
-  return html`<div class="rel-tools">
-    <div class="card alto-lista">${filtersHtml('relob', val, body)}</div>
+  return html`<div class="report-tools">
+    <div class="card upper-list">${filtersHtml('relob', val, body)}</div>
     ${pdfButton(`relatorio-oportunidades.pdf?${asText(relObQuery(false))}`, e.pdf, REL_OB)}
   </div>${reportBody(REL_OB)}`;
 }
@@ -75,7 +75,7 @@ export const REL_GR = { chave: null, html: '', escolhas: null, horas: false, lar
 // O servidor desenha na largura do cartão do gráfico (sem o respiro; em duas colunas a partir de 900 px, o @container do CSS_REPORT), para a
 // letra sair com 12 px; a barra de rolagem que aparece não pede tudo de novo
 function reportChartWidth() {
-  const w = ($('#rel-corpo') || {}).clientWidth, l = w ? Math.round((w >= 900 ? (w - 18) / 2 : w) - 34) : 0;
+  const w = ($('#report-body') || {}).clientWidth, l = w ? Math.round((w >= 900 ? (w - 18) / 2 : w) - 34) : 0;
   if (l && Math.abs(l - REL_GR.larg) > 9) REL_GR.larg = l;
   return REL_GR.larg;
 }
@@ -93,14 +93,14 @@ export function reportChartScreen() {
   const pdf = pdfButton(`relatorio-graficos.pdf${q ? `?${asText(q)}` : ''}`, e.pdf, REL_GR);
   // O Imposto de renda com gastos de mais de um ano: qual deles aparece
   const years = (e.anos_ir || []).length > 1 ? groupFil('receipt', 'Ano do Imposto de renda', secWho(String(e.ano_ir), 'relgr-ano', null, e.anos_ir.map(a => [String(a), `Gastos de ${a}`, 'calendar']))) : '';
-  if (!h && !years) return html`<div class="rel-tools rel-so-pdf">${pdf}</div>${reportBody(REL_GR)}`;
-  const body = chunks([years, h ? html`<div class="linha-sw rel-det rel-horas"><div>${rowTitle('clock', 'Apontamento de horas')}<span>As horas lançadas, dia a dia, no relatório e no PDF.</span></div><button class="sw${REL_GR.horas ? ' on' : ''}" data-a="relgr-horas" role="switch" aria-checked="${REL_GR.horas}" aria-label="Apontamento de horas"></button></div>` : '']);
-  return html`<div class="rel-tools">
-    <div class="card alto-lista">${filtersHtml('relgr', [years && `Gastos de ${e.ano_ir}`, h && (REL_GR.horas ? 'Com as horas' : 'Sem as horas')].filter(Boolean).join(' · '), body)}</div>
+  if (!h && !years) return html`<div class="report-tools report-only-pdf">${pdf}</div>${reportBody(REL_GR)}`;
+  const body = chunks([years, h ? html`<div class="line-sw report-detail report-hours"><div>${rowTitle('clock', 'Apontamento de horas')}<span>As horas lançadas, dia a dia, no relatório e no PDF.</span></div><button class="sw${REL_GR.horas ? ' on' : ''}" data-a="relgr-horas" role="switch" aria-checked="${REL_GR.horas}" aria-label="Apontamento de horas"></button></div>` : '']);
+  return html`<div class="report-tools">
+    <div class="card upper-list">${filtersHtml('relgr', [years && `Gastos de ${e.ano_ir}`, h && (REL_GR.horas ? 'Com as horas' : 'Sem as horas')].filter(Boolean).join(' · '), body)}</div>
     ${pdf}
   </div>${reportBody(REL_GR)}`;
 }
-// depois de cada render: numa aba que acabou de abrir o #rel-corpo é novo, e a parte vai para ele; pede ao servidor quando a escolha muda
+// depois de cada render: numa aba que acabou de abrir o #report-body é novo, e a parte vai para ele; pede ao servidor quando a escolha muda
 export function drawReport() {
   // a tela de novo quando muda o que ela mostra (o Detalhar, o nome do PDF que o Baixar PDF dá, a Ordem dos cartões)
   const changed = (a, b) => !a || a.pdf !== b.pdf || !!a.tem_bens !== !!b.tem_bens || (a.cartoes || []).join() !== (b.cartoes || []).join()
@@ -113,13 +113,13 @@ export function drawReport() {
 export const REL_TABS = [['patrimonio', 'Patrimônio', 'wallet'], ['graficos', 'Financeiro', 'chart-column'], ['ob', 'Benefícios e oportunidades', 'target']];
 export const relTab = () => ['ob', 'graficos'].includes(S.ui.relAba) ? S.ui.relAba : 'patrimonio';
 // As abas da família num lugar só (as Configurações, o Relatório e o Caixa)
-export const tabsHtml = (items, current, action, label, cls = '') => html`<div class="abas-wrap${cls ? ' ' + cls : ''}"><div class="mais-abas" role="tablist" aria-label="${label}">${items.map(([k, n, i]) =>
+export const tabsHtml = (items, current, action, label, cls = '') => html`<div class="tab-row-wrap${cls ? ' ' + cls : ''}"><div class="more-tab-row" role="tablist" aria-label="${label}">${items.map(([k, n, i]) =>
   html`<button role="tab" class="${current === k ? 'on' : ''}" aria-selected="${current === k}" data-a="${action}" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`)}</div>
-  <span class="abas-fim esq" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="abas-fim dir" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`;
+  <span class="tab-row-end at-left" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="tab-row-end at-right" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`;
 export const reportTabs = () => tabsHtml(REL_TABS, relTab(), 'rel-aba', 'Relatórios', 'rel-abas');
 // R: a escolha e a parte de um relatório; aba: a do Relatório; url: a página do servidor; mudou: as escolhas novas pedem a tela de novo
 function renderReportPart(R, tab, url, query, changed) {
-  const el = document.getElementById('rel-corpo'), here = moreSection() === 'relatorio' && relTab() === tab;
+  const el = document.getElementById('report-body'), here = moreSection() === 'relatorio' && relTab() === tab;
   if (!here || !el) { if (!here) { R.chave = null; R.falhou = ''; } return; }
   const root = el.shadowRoot || el.attachShadow({ mode: 'open' });
   if (DEMO) { draw(REL_NOTICE('Na prévia, o relatório não abre.'), root); return; }

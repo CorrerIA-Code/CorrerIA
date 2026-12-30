@@ -298,7 +298,7 @@ export const NotebookPaper = (Base) => class extends Base {
    */
   _blank(ic, h3, text, first = false, sheet = false) {
     if (this._dataFailedToOpen()) return this._cardData();
-    return html`<div class="panel now-empty"><div class="empty"><div class="em-icon">${icon(ic)}</div><h3>${h3}</h3>${text}</div></div>
+    return html`<div class="panel now-empty"><div class="empty"><div class="emoji-icon">${icon(ic)}</div><h3>${h3}</h3>${text}</div></div>
       <div class="sheet-actions">
         ${first
           ? this._manages()
@@ -306,8 +306,8 @@ export const NotebookPaper = (Base) => class extends Base {
             : nothing
           : html`<button class="btn outline" @click=${() => this._goTab("/blocos")}>${icon("library")}Ver blocos</button>`}
         ${sheet && !first
-          ? html`<button class="btn nova" @click=${() => this._openNew()}>${icon("plus")}Adicionar</button>`
-          : html`<button class="btn nova" @click=${() => this._openBlockSheet(null)}>${icon("plus")}Novo bloco</button>`}
+          ? html`<button class="btn new-button" @click=${() => this._openNew()}>${icon("plus")}Adicionar</button>`
+          : html`<button class="btn new-button" @click=${() => this._openBlockSheet(null)}>${icon("plus")}Novo bloco</button>`}
       </div>`;
   }
 
@@ -326,7 +326,7 @@ export const NotebookPaper = (Base) => class extends Base {
         // A casa nova
         if (this._dataFailedToOpen()) return this._renderNowEmpty(null, "Comece um bloco", BEGIN, true);
         return html`<section class="page">${this._renderHead("Agora", null, false, false, "", true)}${beginning(BEGIN_TXT, [
-          ["plus", "Novo bloco", () => this._openBlockSheet(null), "nova"],
+          ["plus", "Novo bloco", () => this._openBlockSheet(null), "new-button"],
           ...(this._manages() ? [["upload", "Importar backup", () => this._pickImport()]] : []),
         ])}</section>`;
       }
@@ -341,7 +341,7 @@ export const NotebookPaper = (Base) => class extends Base {
           ${this._renderHead("Agora", null, false, false, "", true)}
           ${this._renderTline(ahead(entries, min, NOW_CARDS), null)}
           ${this._renderTodayInNow()}
-          <div class="panel now-empty now-idle"><div class="empty"><div class="em-icon">${icon("calendar-clock")}</div><h3>Nada agora</h3><p>Toque num horário para espiar.</p></div></div>
+          <div class="panel now-empty now-idle"><div class="empty"><div class="emoji-icon">${icon("calendar-clock")}</div><h3>Nada agora</h3><p>Toque num horário para espiar.</p></div></div>
         </section>`;
       }
       // blocks of this person (or everyone's), none with a time: no block pretends to be the one of the moment
@@ -398,7 +398,7 @@ export const NotebookPaper = (Base) => class extends Base {
 
   /**
    * The line at the top of Agora: what holds now (on), then the next times; the one peeked at, marked. Quatro cartões (NOW_CARDS; era três) e,
-   * entre um e o seguinte, a seta fina (.tseta, sem caixa, cinza, no meio da altura), nunca depois do último; a linha rola para o lado com as setas.
+   * entre um e o seguinte, a seta fina (.tab-arrow, sem caixa, cinza, no meio da altura), nunca depois do último; a linha rola para o lado com as setas.
    */
   _renderTline(groups, cur) {
     const gs = groups.filter((g) => this._block(g.main.block));
@@ -409,8 +409,8 @@ export const NotebookPaper = (Base) => class extends Base {
         const on = cur && g.min === cur.min && !this._peek;
         const peek = this._peek && this._peek.min === g.min;
         const kind = g.main.kind === "page" ? "pin" : g.main.kind === "period" ? periodOf(g.main.period).icon : "clock";
-        return html`${i ? html`<span class="tseta" aria-hidden="true">${icon("chevron-right")}</span>` : nothing}<button class="tchip ${on ? "on" : ""} ${peek ? "peek" : ""}" aria-current=${on ? "time" : "false"} style=${this._cv(gb)} @click=${() => this._peekAt(g)} aria-label="${fmtMin(g.min)} ${gb.name}">
-          ${icon(kind)}<b>${fmtMin(g.min)}</b><span class="dot"></span><span class="t-nome">${gb.name}</span>${g.entries.length > 1 ? html`<span class="t-mais">+${g.entries.length - 1}</span>` : nothing}
+        return html`${i ? html`<span class="tab-arrow" aria-hidden="true">${icon("chevron-right")}</span>` : nothing}<button class="tchip ${on ? "on" : ""} ${peek ? "peek" : ""}" aria-current=${on ? "time" : "false"} style=${this._cv(gb)} @click=${() => this._peekAt(g)} aria-label="${fmtMin(g.min)} ${gb.name}">
+          ${icon(kind)}<b>${fmtMin(g.min)}</b><span class="dot"></span><span class="t-name">${gb.name}</span>${g.entries.length > 1 ? html`<span class="t-more">+${g.entries.length - 1}</span>` : nothing}
         </button>`;
       })}
     </div>`;
@@ -510,7 +510,7 @@ export const NotebookPaper = (Base) => class extends Base {
         ${all.map((p, i) => (page && p.id === page.id ? leaves[0] : still(p, opts.tall ? i : idx)))}
         ${!page ? leaves[0] : nothing}
         ${opts.tall && page && !readOnly
-          ? html`<button class="btn nova roll-new" @click=${() => this._openPage(b.id, "new")}>${icon("plus")}Nova folha</button>`
+          ? html`<button class="btn new-button roll-new" @click=${() => this._openPage(b.id, "new")}>${icon("plus")}Nova folha</button>`
           : nothing}
       </div>`;
     }
@@ -578,7 +578,7 @@ export const NotebookPaper = (Base) => class extends Base {
     if (!b) {
       return html`<section class="page">
         ${this._renderBlockHead("Blocos", "", colorVars(this._accent(), this._dark))}
-        <div class="panel"><div class="empty"><div class="em-icon">${icon("circle-alert")}</div><h3>Bloco não encontrado</h3><p>O bloco pode ter sido apagado em outro aparelho.</p></div></div>
+        <div class="panel"><div class="empty"><div class="emoji-icon">${icon("circle-alert")}</div><h3>Bloco não encontrado</h3><p>O bloco pode ter sido apagado em outro aparelho.</p></div></div>
         <div class="sheet-actions"><button class="btn outline" @click=${() => this._go("/blocos", true)}>${icon("library")}Ver blocos</button></div>
       </section>`;
     }

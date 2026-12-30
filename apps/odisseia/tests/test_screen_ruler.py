@@ -17,16 +17,16 @@ def clicks(*targets):
 
 
 def tab(v):
-    return clicks("#nav [data-v=mais], #lado [data-v=mais]", "#app [data-a=ir-config]", f"#app [data-a=aba][data-v={v}]")
+    return clicks("#nav [data-v=mais], #sidebar [data-v=mais]", "#app [data-a=ir-config]", f"#app [data-a=aba][data-v={v}]")
 
 
 def more(t):
-    return clicks("#nav [data-v=mais], #lado [data-v=mais]", f"#app [data-a=ir-{t}], #lado [data-v={t}]")
+    return clicks("#nav [data-v=mais], #sidebar [data-v=mais]", f"#app [data-a=ir-{t}], #sidebar [data-v={t}]")
 
 
-NAV = "#nav [data-v={0}], #lado [data-v={0}]"
+NAV = "#nav [data-v={0}], #sidebar [data-v={0}]"
 SCREEN_LIST = [("Agora", clicks(NAV.format("agora"))), ("Mídias", clicks(NAV.format("buscar"))), ("Concluídos", clicks(NAV.format("vistos"))), ("Mais", clicks(NAV.format("mais"))), ("Categorias", more("categorias")),
-         ("Gráficos", more("graficos")), ("Relatório", more("relatorio")), ("Integrações", tab("integracoes")), ("Dados", tab("dados")), ("Aparência", tab("aparencia")), ("Opções", tab("opcoes")), ("Sobre", clicks("#nav [data-v=mais], #lado [data-v=mais]", "#app [data-a=sobre]")),
+         ("Gráficos", more("graficos")), ("Relatório", more("relatorio")), ("Integrações", tab("integracoes")), ("Dados", tab("dados")), ("Aparência", tab("aparencia")), ("Opções", tab("opcoes")), ("Sobre", clicks("#nav [data-v=mais], #sidebar [data-v=mais]", "#app [data-a=sobre]")),
          ("um título", clicks(NAV.format("agora"), "#app [data-a=abrir][data-id]"))]
 
 

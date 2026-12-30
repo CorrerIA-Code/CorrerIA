@@ -33,7 +33,7 @@ async def more(pg, tab):
 
 async def stages(pg):
     """As etapas visíveis da ordem da busca (fim de Mais › Lojas), pelo título de cada uma."""
-    return [t.strip() for t in await pg.locator("#mp-lojas ol.passos li:visible b").all_inner_texts()]
+    return [t.strip() for t in await pg.locator("#mp-lojas ol.instructions li:visible b").all_inner_texts()]
 
 
 async def main():
@@ -55,7 +55,7 @@ async def main():
             check("AVIS" not in txt.upper() and "ESPAÇO PARA ESTOQUE" in txt.upper() and "DIAS DE MERCADO" in txt.upper(), f"Rotina de compras não promete aviso ({txt!r})")
             await routine.screenshot(path=SHOTS + "/ecdl-rotina.png")
             # ----- as opções de Online: em Configurações › Casa, só com Online marcado -----
-            check(await pg.locator("#onlineOpcoes").is_hidden(), "sem Online: as opções de mercados que entregam somem")
+            check(await pg.locator("#online-options").is_hidden(), "sem Online: as opções de mercados que entregam somem")
             await more(pg, "lojas")
             check(await stages(pg) == EVERY, f"a ordem da busca com tudo ligado ({await stages(pg)})")
             # ----- Integrações: Instagram e Shopee -----
@@ -64,39 +64,39 @@ async def main():
             check(await pg.text_content("#iSt") == "Ligado com a conta @casa: os encartes postados pelas lojas entram na busca.", "Instagram com IA e Folhetos: entra na busca")
             check(await pg.text_content("#shSt") == "Desligada.", f"Shopee sem a API e sem a aba Online: só Desligada ({await pg.text_content('#shSt')})")
             # ----- Lista do Home Assistant: "aparece aqui" só sincronizando -----
-            check(await pg.locator("#syncDesc").is_hidden() and await pg.is_disabled("#syncNovos"), "Não sincronizar: sem a explicação, opções inativas")
-            await pg.select_option("#syncEnt", "todo.compras")
+            check(await pg.locator("#syncDesc").is_hidden() and await pg.is_disabled("#sync-new"), "Não sincronizar: sem a explicação, opções inativas")
+            await pg.select_option("#sync-incoming", "todo.compras")
             await pg.wait_for_timeout(500)
             check(await pg.locator("#syncDesc").is_visible() and "aparece aqui" in await pg.text_content("#syncDesc"), "sincronizando: explica o que acontece")
             await pg.locator('#v-mais section[aria-labelledby="h-ha"]').screenshot(path=SHOTS + "/ecdl-lista-ha.png")
             # ----- Usar IA desligado: o Instagram não lê, a loja adicionada à mão não entra na busca -----
-            await pg.click("#usarIA")
+            await pg.click("#use-ai")
             await pg.wait_for_timeout(600)
             check(await pg.text_content("#iSt") == "Ligado com a conta @casa.", f"Instagram sem IA: não diz que entra na busca ({await pg.text_content('#iSt')})")
             await more(pg, "lojas")
             await pg.click("#tabAdd")
-            await waits(pg, "() => !document.getElementById('janela').hidden && !!document.querySelector('#jnCorpo #addLoja')")
-            await pg.fill("#novaLoja", "Mercado da Esquina")
-            await pg.click('#novaLojaCatEsc [data-v="mercados"]')  # O Tipo de loja em botões
-            await pg.fill("#novaLojaSite", "mercadoesquina.com.br/ofertas")
-            await pg.click('#addLoja button[type="submit"]')
-            await waits(pg, "() => document.getElementById('janela').hidden")
+            await waits(pg, "() => !document.getElementById('window').hidden && !!document.querySelector('#window-body #add-store')")
+            await pg.fill("#new-store", "Mercado da Esquina")
+            await pg.click('#new-store-cat-choice [data-v="mercados"]')  # O Tipo de loja em botões
+            await pg.fill("#new-store-site", "mercadoesquina.com.br/ofertas")
+            await pg.click('#add-store button[type="submit"]')
+            await waits(pg, "() => document.getElementById('window').hidden")
             await pg.wait_for_timeout(400)
             check(await pg.text_content("#toast") == '"Mercado da Esquina" adicionada.', f"sem IA: só adicionada ({await pg.text_content('#toast')})")
-            left = pg.locator("#lojasCats li.row", has_text="Mercado da Esquina")
+            left = pg.locator("#stores-cats li.row", has_text="Mercado da Esquina")
             t = (await left.inner_text()) if await left.count() == 1 else ""
             check("Adicionada por você" in t and "encarte" not in t and "próxima busca" not in t, f"sem IA: a loja não promete o encarte ({t!r})")
             check(await stages(pg) == ["Lojas perto de casa.", "Site das lojas sem site.", "Site da loja.", "Busca do site.", "Páginas de produto.",
                                        "Página de ofertas do site.", "Amazon, Google Shopping e Mercado Livre.", "Shopee e AliExpress.", "Folhetos já lidos.", "Site novo."], f"sem IA: só as etapas sem IA ({await stages(pg)})")
             await more(pg, "integracoes")
-            await pg.click("#usarIA")
+            await pg.click("#use-ai")
             await pg.wait_for_timeout(600)
             await more(pg, "lojas")
-            t = await pg.locator("#lojasCats li.row", has_text="Mercado da Esquina").inner_text()
+            t = await pg.locator("#stores-cats li.row", has_text="Mercado da Esquina").inner_text()
             check("o encarte de mercadoesquina.com.br é lido a cada busca" in t, f"com IA: o encarte é lido ({t!r})")
             # ----- Opções desligadas: somem da ordem da busca -----
             await more(pg, "opcoes")
-            for sw in ("#opDiretas", "#opFolhetos", "#opItens"):
+            for sw in ("#option-direct", "#option-leaflets", "#option-items"):
                 await pg.click(sw)
                 await pg.wait_for_timeout(400)
             await more(pg, "lojas")
@@ -111,24 +111,24 @@ async def main():
             await pg.wait_for_timeout(400)
             # Sem a busca direta não há similares: o cartão nem oferece o Buscar similares
             meat = pg.locator("#wish li.item", has_text="Carne moída").first
-            check(await meat.locator(".i-sim").count() == 0 and await meat.locator(".i-rebusca").count() == 1, "Similares sem busca direta: sem o Buscar similares")
+            check(await meat.locator(".i-yes").count() == 0 and await meat.locator(".i-search-again").count() == 1, "Similares sem busca direta: sem o Buscar similares")
             await pg.evaluate("document.getElementById('toast').hidden = true")
             await meat.screenshot(path=SHOTS + "/ecdl-similares.png")
             await new_entry(pg)
-            await pg.click("#codBtn")
-            await pg.fill("#codNum", "7891234567895")
-            await pg.click("#codProcura")
-            await waits(pg, "() => !document.getElementById('codRes').hidden")
-            await pg.fill("#codNome", "Detergente Teste 500 ml")
-            await pg.click("#codPor")
+            await pg.click("#barcode-btn")
+            await pg.fill("#barcode-num", "7891234567895")
+            await pg.click("#barcode-find")
+            await waits(pg, "() => !document.getElementById('barcode-result').hidden")
+            await pg.fill("#barcode-name", "Detergente Teste 500 ml")
+            await pg.click("#barcode-by")
             await pg.wait_for_timeout(500)
             check(await pg.text_content("#toast") == '"Detergente Teste 500 ml" entrou na lista com o código de barras.', f"código sem busca direta ({await pg.text_content('#toast')})")
             # ----- religar a busca direta: volta o Buscar similares -----
             await more(pg, "opcoes")
-            await pg.click("#opDiretas")
+            await pg.click("#option-direct")
             await pg.wait_for_timeout(400)
             await pg.click('.tabbar [data-view="lista"]')
-            check(await pg.locator("#wish li.item", has_text="Carne moída").first.locator(".i-sim").get_attribute("aria-pressed") == "false", "com busca direta: o Similares, desligado")
+            check(await pg.locator("#wish li.item", has_text="Carne moída").first.locator(".i-yes").get_attribute("aria-pressed") == "false", "com busca direta: o Similares, desligado")
             # ----- aba Online ligada: as opções dela voltam, e a Shopee pela IA quando marcada -----
             c = app.saved_config()  # a busca ainda não trouxe nada online: liga a aba pela config, como o Salvar de Configurações › Casa
             c["categorias"] = ["mercados", "online"]
@@ -136,12 +136,12 @@ async def main():
             await pg.reload()
             await pg.wait_for_timeout(1200)
             await more(pg, "casa")
-            check(await pg.locator("#onlineOpcoes").is_visible(), "com Online: as opções de mercados que entregam em Configurações › Casa")
+            check(await pg.locator("#online-options").is_visible(), "com Online: as opções de mercados que entregam em Configurações › Casa")
             await more(pg, "lojas")
-            await pg.click('#lojasAbas [data-loja-aba="online"]')
+            await pg.click('#stores-tabs [data-loja-aba="online"]')
             await pg.wait_for_timeout(300)
             # A Shopee se liga na lista da aba Online (sem o Onde procurar de Compras online)
-            await pg.locator("#mp-lojas details.inativas > summary").click()  # os marketplaces desmarcados ficam nas Inativas
+            await pg.locator("#mp-lojas details.inactive > summary").click()  # os marketplaces desmarcados ficam nas Inativas
             await pg.locator('#mp-lojas input[data-mkt="shopee"]').check()
             await pg.wait_for_timeout(500)
             await more(pg, "integracoes")

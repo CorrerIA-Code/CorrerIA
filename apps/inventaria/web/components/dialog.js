@@ -9,7 +9,7 @@ import { showToasts } from "./toast.js";
 
 /** Uma janela «modal» com dois campos ou mais (fora a Conversa, o quadro do ResolvIA e a pergunta de sair). */
 function wideDialog(dlg) {
-  return dlg.classList.contains("modal") && !/\b(chat|rv-quadro|sair|curta)\b/.test(dlg.className) && dlg.querySelectorAll(".field").length >= 2;
+  return dlg.classList.contains("modal") && !/\b(chat|rv-board|leave|short)\b/.test(dlg.className) && dlg.querySelectorAll(".field").length >= 2;
 }
 
 export function openDialog({ cls = "modal", html: brand, routed = false, guard = null, onClose = null, label = "", over = null, backOver = null }) {
@@ -22,9 +22,9 @@ export function openDialog({ cls = "modal", html: brand, routed = false, guard =
   foldFields(dlg);
   // A janela de adicionar ou de editar (dois campos ou mais) vai até 1280 px no computador; as confirmações, as escolhas curtas, a Conversa e o
   // quadro do ResolvIA ficam com a largura delas
-  dlg.classList.toggle("larga", /\blarga\b/.test(cls) || wideDialog(dlg));  // Ou a janela que já pede (a Nota fiscal)
-  dlg.addEventListener("click", (e) => { const l = e.target.closest(".field.dobravel > .lbl"); if (l) { if (l.tagName === "LABEL") e.preventDefault(); toggleField(l); } });
-  dlg.addEventListener("keydown", (e) => { const l = (e.key === "Enter" || e.key === " ") && e.target.closest(".field.dobravel > .lbl"); if (l) { e.preventDefault(); toggleField(l); } });
+  dlg.classList.toggle("is-wide", /\bis-wide\b/.test(cls) || wideDialog(dlg));  // Ou a janela que já pede (a Nota fiscal)
+  dlg.addEventListener("click", (e) => { const l = e.target.closest(".field.foldable > .lbl"); if (l) { if (l.tagName === "LABEL") e.preventDefault(); toggleField(l); } });
+  dlg.addEventListener("keydown", (e) => { const l = (e.key === "Enter" || e.key === " ") && e.target.closest(".field.foldable > .lbl"); if (l) { e.preventDefault(); toggleField(l); } });
   // what a closed field shows follows what is chosen or written (also by the AI filling the form)
   let occasion = 0;
   const follow = () => { if (!occasion) occasion = requestAnimationFrame(() => { occasion = 0; fieldValues(dlg); }); };
@@ -189,7 +189,7 @@ export function enableForm(entry, form, go) {
 // o pé da janela de uma pesquisa da IA: perguntar outra vez, apagar o que foi achado e abrir a ficha (os dois primeiros, com resposta)
 export const footResearch = (last = html`<button type="button" class="btn primary" data-item>${ic("external")}Ver item</button>`) =>
   html`<div class="dlg-f news-f"><button type="button" class="btn" data-again hidden>${ic("refresh")}Buscar de novo</button>
-          <button type="button" class="btn danger" data-apagar hidden>${ic("trash")}Apagar</button>${last}</div>`;
+          <button type="button" class="btn danger" data-delete hidden>${ic("trash")}Apagar</button>${last}</div>`;
 export function confirmBox({ title, body = "", ok = "Confirmar", cancel = "Cancelar", danger = false }) {
   return new Promise((resolve) => {
     let answer = false;
@@ -218,7 +218,7 @@ function askSave() {
   return new Promise((resolve) => {
     let answer = "ficar";
     const entry = openDialog({
-      cls: "modal narrow sair", label: "Salvar as mudanças?", routed: true,
+      cls: "modal narrow leave", label: "Salvar as mudanças?", routed: true,
       html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("alert", "Salvar as mudanças?")}</h2></div>
           <div class="dlg-b"><p style="margin:0">Você mudou e ainda não salvou.</p></div>
           <div class="dlg-f"><button type="button" class="btn danger" data-r="descartar">${ic("close")}Descartar</button>

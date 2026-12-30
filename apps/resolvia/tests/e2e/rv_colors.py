@@ -117,11 +117,11 @@ async def screen(b, w, dark):
     await a.evaluate("(el) => el.hass.callWS({ type: 'resolvia/rooms/set', entity_id: 'todo.casa', summary: 'Passar pano na casa', rooms: ['escritorio'] })")
     await a.evaluate("(el) => el._loadRooms()"); await pg.wait_for_timeout(500)
     await a.evaluate("(el) => el._go('/lista/todo.casa')"); await pg.wait_for_timeout(800)
-    tag = a.locator(".item", has_text=f"Lavar a louça {w}").locator(".tag.room.cor")
+    tag = a.locator(".item", has_text=f"Lavar a louça {w}").locator(".tag.room.color")
     check(await tag.count() == 1, f"{w}px: a etiqueta da Cozinha na cor dela")
     check(await tag.evaluate(CSS, "background-color") == tinted(ORANGE, dark), f"{w}px: o fundo da etiqueta tingido, como o da lista")
     check(await tag.evaluate(CSS, "color") == rgb(ORANGE if dark else INK_ORANGE), f"{w}px: o texto e a porta na tinta laranja")
-    r = await pg.evaluate(RULER + "(%r, %r)" % (".item .tag.room.cor", ".item .tag.room:not(.cor)"))
+    r = await pg.evaluate(RULER + "(%r, %r)" % (".item .tag.room.color", ".item .tag.room:not(.color)"))
     check(r == [], f"{w}px: régua, a etiqueta com cor contra a sem cor: {r}")
     await a.locator(".item", has_text=f"Lavar a louça {w}").screenshot(path=f"{SHOTS}/rvc-{w}-etiqueta.png")
     # ---------- Tarefas › Agrupar por › Cômodo

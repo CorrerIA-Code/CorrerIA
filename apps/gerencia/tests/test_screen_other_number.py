@@ -27,36 +27,36 @@ def recurring_entry(ident, ym, data, paid):
 
 # o que não cabe no botão (a letra a menos de 3 px da borda), o que não tem 50 px e o respiro de cima do número
 MEASUREMENTS = """(() => { const fora = [];
-  for (const b of document.querySelectorAll('.seg:has(.on) > button')) { if (!b.getClientRects().length || !b.closest('.campo, .sub-box')?.querySelector('.outro-n')) continue;
+  for (const b of document.querySelectorAll('.seg:has(.on) > button')) { if (!b.getClientRects().length || !b.closest('.form-field, .sub-box')?.querySelector('.other-n')) continue;
     const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), e = b.getBoundingClientRect();
     if (Math.min(t.left - e.left, e.right - t.right) < 3 || Math.abs(e.height - 50) > 1 || getComputedStyle(b).fontSize !== '14px') fora.push([b.textContent.trim(), Math.round(e.width), Math.round(e.height), getComputedStyle(b).fontSize]); }
-  for (const o of document.querySelectorAll('.outro-n')) { const s = o.previousElementSibling.getBoundingClientRect(), p = o.querySelector('.pref').getBoundingClientRect(), c = o.parentElement.getBoundingClientRect();
+  for (const o of document.querySelectorAll('.other-n')) { const s = o.previousElementSibling.getBoundingClientRect(), p = o.querySelector('.prefix').getBoundingClientRect(), c = o.parentElement.getBoundingClientRect();
     if (Math.round(p.top - s.bottom) !== 10 || Math.abs(p.height - 50) > 1 || p.right > c.right + 1) fora.push(['o número', Math.round(p.top - s.bottom), Math.round(p.height)]); }
-  return [fora, document.querySelectorAll('.outro-n').length, document.documentElement.scrollWidth <= innerWidth]; })()"""
+  return [fora, document.querySelectorAll('.other-n').length, document.documentElement.scrollWidth <= innerWidth]; })()"""
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
 class _Other(_Screens):
     def number(self, v):
         """Digita o número do Outro; a janela se desenha de novo logo depois e o cursor fica nele."""
-        self.fill_in("#folhas .outro-n input", str(v))
+        self.fill_in("#sheets .other-n input", str(v))
         self.pg.wait_for_timeout(520)
-        self.assertTrue(self.js("!!document.activeElement.closest('.outro-n')"), "o cursor continua no número")
+        self.assertTrue(self.js("!!document.activeElement.closest('.other-n')"), "o cursor continua no número")
 
     def measure_unit(self, name):
-        self.click(f'#folhas [data-k="cadaUn"][data-v="{name}"]')
+        self.click(f'#sheets [data-k="cadaUn"][data-v="{name}"]')
 
     def save(self):
-        self.click("#folhas .folha-pe .btn.pri")
+        self.click("#sheets .dialog-footer .btn.pri")
 
     def other(self):
         """O Outro como está na janela: o número, a unidade marcada, o erro e a ajuda (None: não está marcado)."""
-        return self.js("""(() => { const o = document.querySelector('#folhas .outro-n'); if (!o) return null; const t = s => o.querySelector(s)?.textContent.trim() || '';
-          return [o.querySelector('input').value, t('.seg .on'), t('.msg-erro'), t('.ajuda')]; })()""")
+        return self.js("""(() => { const o = document.querySelector('#sheets .other-n'); if (!o) return null; const t = s => o.querySelector(s)?.textContent.trim() || '';
+          return [o.querySelector('input').value, t('.seg .on'), t('.msg-error'), t('.help-text')]; })()""")
 
     def closed(self, name):
         """O que o título do campo diz fechado (e abre de novo)."""
-        title = self.pg.locator("#folhas .campo.dobra-c > :is(.lbl, label)").filter(has_text=name).first
+        title = self.pg.locator("#sheets .form-field.fold-c > :is(.lbl, label)").filter(has_text=name).first
         title.click()
         self.wait()
         t = title.locator(".fl-val").inner_text()
@@ -72,7 +72,7 @@ class _Other(_Screens):
                 self.theme_name(theme_name)
                 self.pg.wait_for_timeout(200)
                 self.assertEqual(self.js(MEASUREMENTS), [[], how_many, True])
-                self.assertEqual(self.pg.evaluate(CONTRAST, ".campo:has(.outro-n) *, .sub-box:has(.outro-n) *"), [])
+                self.assertEqual(self.pg.evaluate(CONTRAST, ".form-field:has(.other-n) *, .sub-box:has(.other-n) *"), [])
 
 
 class TestRepeat(_Other):
@@ -81,14 +81,14 @@ class TestRepeat(_Other):
         self.open_(base(**home), ui={"tab": "mais", "maisTela": "caixa"})
         self.js("(T.openEntry(null, { tipo: a }), true)", kind)
         self.wait()
-        self.fill_in("#lf-valor", value)
+        self.fill_in("#lf-value", value)
         self.fill_in("#lf-desc", "Condomínio")
-        self.click('#folhas [data-k="repete"][data-v="meses"]')
+        self.click('#sheets [data-k="repete"][data-v="meses"]')
 
     def test_a_cada_tres_meses(self):
         self.new_one()
-        self.assertEqual(self.texts('#folhas [data-k="repete"]'), ["Uma vez", "Todo mês", "Todo ano", "Parcelado", "Outro"])
-        self.assertTrue(self.js("""document.querySelector('#folhas [data-k="repete"][data-v="meses"] svg').innerHTML.replace(/<!--.*?-->/g, '') === new DOMParser().parseFromString(T.ic('edit'), 'text/html').querySelector('svg').innerHTML"""), "o lápis")
+        self.assertEqual(self.texts('#sheets [data-k="repete"]'), ["Uma vez", "Todo mês", "Todo ano", "Parcelado", "Outro"])
+        self.assertTrue(self.js("""document.querySelector('#sheets [data-k="repete"][data-v="meses"] svg').innerHTML.replace(/<!--.*?-->/g, '') === new DOMParser().parseFromString(T.ic('edit'), 'text/html').querySelector('svg').innerHTML"""), "o lápis")
         self.assertEqual(self.other(), ["3", "Meses", "", "Depois desta, em 2 de fevereiro de 2027."])
         self.assertEqual(self.closed("Repetir"), "· A cada 3 meses")
         self.number("6")
@@ -145,34 +145,34 @@ class TestRepeat(_Other):
             with self.subTest(largura=w):
                 self.width(w)
                 self.pg.wait_for_timeout(200)
-                days_off = self.js("""[...document.querySelectorAll('#folhas [data-k="fds"]')].map(b => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), e = b.getBoundingClientRect();
+                days_off = self.js("""[...document.querySelectorAll('#sheets [data-k="fds"]')].map(b => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), e = b.getBoundingClientRect();
                     return [Math.round(e.height), Math.min(t.top - e.top, e.bottom - t.bottom) >= 6]; })""")
                 self.assertEqual(days_off, [[50, True]] * 3)
 
     def test_nos_fixos_o_de_tempos_em_tempos(self):
         self.open_(base(bancos=BANKS, recorrencias=[THREE_ITEMS, TWO_YEARS, dict(THREE_ITEMS, id="r-a", descricao="IPVA", freq="anual"), dict(THREE_ITEMS, id="r-m", descricao="Aluguel", freq=None)]), ui={"tab": "mais", "maisTela": "caixa"})
         self.assertEqual(self.text("#fixos-outros h2"), "De tempos em tempos")
-        rows = self.texts("#fixos-outros .banco-row")
+        rows = self.texts("#fixos-outros .bank-row")
         self.assertEqual(len(rows), 2)
         self.assertIn("A cada 3 meses, próxima em 10 de novembro", rows[0] + rows[1])
         self.assertIn("A cada 2 anos, próxima em 15 de março de 2028", rows[0] + rows[1])
-        self.assertEqual((self.texts("#fixos .banco-row b"), self.texts("#fixos-ano .banco-row b")), (["Aluguel"], ["IPVA"]), "os de antes ficam onde estavam")
-        self.assertIn("R$ 300", self.text("#fixos .mais-head"), "o total por mês dos Gastos não junta o de três em três")
+        self.assertEqual((self.texts("#fixos .bank-row b"), self.texts("#fixos-ano .bank-row b")), (["Aluguel"], ["IPVA"]), "os de antes ficam onde estavam")
+        self.assertIn("R$ 300", self.text("#fixos .more-head"), "o total por mês dos Gastos não junta o de três em três")
 
     def test_a_proxima_vez_editar_apagar_e_pagar(self):
         self.open_(base(bancos=BANKS, recorrencias=[THREE_ITEMS]), ui={"tab": "mais", "maisTela": "caixa"})
         self.click('#fixos-outros [data-id="r-3"]')
         self.assertIn("Gasto fixo, a cada 3 meses, dia 10. Valor de cada vez: R$ 300,00. Falta confirmar esta vez.", self.sheet_text())
-        self.assertEqual(self.texts("#folhas .folha-pe .btn")[-2:], ["Salvar só esta vez", "Salvar todas as vezes"])
-        self.fill_in("#lf-valor", "35000")
-        self.click('#folhas .folha-pe .btn:has-text("Salvar todas as vezes")')
+        self.assertEqual(self.texts("#sheets .dialog-footer .btn")[-2:], ["Salvar só esta vez", "Salvar todas as vezes"])
+        self.fill_in("#lf-value", "35000")
+        self.click('#sheets .dialog-footer .btn:has-text("Salvar todas as vezes")')
         self.assertEqual(self.data()["recorrencias"][0], dict(THREE_ITEMS, valor=350, obs="", cartao=False, categoria="") | {k: v for k, v in self.data()["recorrencias"][0].items() if k not in THREE_ITEMS}, "a frequência fica")
         self.click('#fixos-outros [data-id="r-3"]')
-        self.click("#folhas .folha-pe [data-a='lf-excluir']")
+        self.click("#sheets .dialog-footer [data-a='lf-excluir']")
         self.assertIn("Condomínio é um gasto fixo, a cada 3 meses.", self.sheet_text())
         # como nos outros fixos, o toque na linha abre a vez depois deste mês
-        self.assertEqual(self.texts('#folhas .folha-pe [data-a="escolha"]'), ["Só o de fevereiro de 2027", "Parar a partir de fevereiro de 2027", "Apagar o fixo"])
-        self.click('#folhas [data-a="escolha"]')
+        self.assertEqual(self.texts('#sheets .dialog-footer [data-a="escolha"]'), ["Só o de fevereiro de 2027", "Parar a partir de fevereiro de 2027", "Apagar o fixo"])
+        self.click('#sheets [data-a="escolha"]')
         self.assertEqual([(x["competencia"], x["pulado"]) for x in self.data()["lancamentos"]], [("2027-02", True)])
         self.assertEqual(self.js("T.nextTime(T.S.d.recorrencias[0])"), "2026-11-10", "a de novembro continua")
 
@@ -180,7 +180,7 @@ class TestRepeat(_Other):
         """Abre a próxima vez do fixo, leva a data para outro mês e toca em Salvar todas as vezes."""
         self.click(f'#fixos-outros [data-id="{ident}"], #fixos-ano [data-id="{ident}"]')
         self.fill_in("#lf-data", data)
-        self.click('#folhas .folha-pe .btn:has-text("Salvar tod")')
+        self.click('#sheets .dialog-footer .btn:has-text("Salvar tod")')
         return self.data()["recorrencias"][0]
 
     def test_a_data_em_outro_mes_leva_as_proximas_vezes(self):
@@ -207,7 +207,7 @@ class TestRepeat(_Other):
                    ui={"tab": "mais", "maisTela": "caixa"})
         self.js("(T.openEntry('v:r-3:2026-11'), true)")
         self.fill_in("#lf-data", "2026-12-10")
-        self.click('#folhas .folha-pe .btn:has-text("Salvar todas as vezes")')
+        self.click('#sheets .dialog-footer .btn:has-text("Salvar todas as vezes")')
         self.assertEqual(self.js("T.entriesBetween('2026-08', '2027-07').map(l => [l.dc, l.pago])"), [["2026-08-10", True], ["2026-11-01", True], ["2026-12-10", False], ["2027-06-10", False]])
 
     def test_o_de_todo_ano_muda_de_mes(self):
@@ -224,7 +224,7 @@ class TestRepeat(_Other):
         self.open_(base(bancos=BANKS, recorrencias=[dict(THREE_ITEMS, fim="2026-08")], lancamentos=[recurring_entry("l-ago", "2026-08", "2026-08-10", True)]))
         self.js("(T.openEntry('l-ago'), true)")
         self.fill_in("#lf-data", "2026-09-10")
-        self.click('#folhas .folha-pe .btn:has-text("Salvar todas as vezes")')
+        self.click('#sheets .dialog-footer .btn:has-text("Salvar todas as vezes")')
         r = self.data()["recorrencias"][0]
         self.assertEqual((r["inicio"], r["fim"]), ("2026-08", "2026-08"))
         self.assertEqual([(x["competencia"], x["data"]) for x in self.data()["lancamentos"]], [("2026-08", "2026-09-10")])
@@ -232,15 +232,15 @@ class TestRepeat(_Other):
     def test_parar_a_partir_de(self):
         self.open_(base(bancos=BANKS, recorrencias=[THREE_ITEMS]), ui={"tab": "mais", "maisTela": "caixa"})
         self.click('#fixos-outros [data-id="r-3"]')
-        self.click("#folhas .folha-pe [data-a='lf-excluir']")
-        self.click('#folhas [data-a="escolha"]', 1)
+        self.click("#sheets .dialog-footer [data-a='lf-excluir']")
+        self.click('#sheets [data-a="escolha"]', 1)
         r = self.data()["recorrencias"][0]
         self.assertEqual(r["fim"], "2027-01")
         self.assertEqual([calc.active_in(r, ym) for ym in ("2026-08", "2026-11", "2027-02")], [True, True, False])
         # sem outra vez depois deste mês, vai para os Encerrados, como os de todo mês
         self.assertEqual(self.account("#fixos-outros"), 0)
         self.click('#fixos [data-a="recolher"]')
-        self.assertIn("A cada 3 meses, próxima em 10 de novembro · até jan/27", self.text('#fixos [data-rec="fixos-encerrados"] .banco-row'))
+        self.assertIn("A cada 3 meses, próxima em 10 de novembro · até jan/27", self.text('#fixos [data-rec="fixos-encerrados"] .bank-row'))
 
     def test_o_aporte_divide_pelos_meses(self):
         self.open_(base(bancos=BANKS, recorrencias=[dict(THREE_ITEMS, aporte=True, valor=900), dict(THREE_ITEMS, id="r-m", freq=None, aporte=True, valor=100)]))
@@ -272,21 +272,21 @@ class TestPause(_Other):
     def test_quarenta_e_cinco_minutos(self):
         self.hour_list()
         self.fill_in("#hf-ini", "0730")
-        self.fill_in("#hf-fim", "1730")
-        self.assertEqual(self.pg.input_value("#hf-horas"), "9")
-        self.click('.hf-pausa [data-v="outro"]')
-        self.assertEqual((self.other(), self.pg.input_value("#hf-horas")), (["45", "Minutos", "", ""], "9,25"))
+        self.fill_in("#hf-end", "1730")
+        self.assertEqual(self.pg.input_value("#hf-hours"), "9")
+        self.click('.hf-pause [data-v="outro"]')
+        self.assertEqual((self.other(), self.pg.input_value("#hf-hours")), (["45", "Minutos", "", ""], "9,25"))
         self.assertEqual(self.closed("Horário"), "· 07:30 às 17:30, 45 min de pausa", "com os dois pontos, digitados ou não")
         self.number("20")
-        self.assertEqual(self.pg.input_value("#hf-horas"), "9,67")
+        self.assertEqual(self.pg.input_value("#hf-hours"), "9,67")
         self.number("")
-        self.assertEqual(self.pg.input_value("#hf-horas"), "9,67", "sem o número, as horas ficam")
+        self.assertEqual(self.pg.input_value("#hf-hours"), "9,67", "sem o número, as horas ficam")
         self.assertEqual(self.closed("Horário"), "· 07:30 às 17:30")
         self.save()
         self.assertEqual((self.other()[2], self.data()["horas"]), ("De 1 a 600 minutos.", []))
         self.measure_unit("horas")
         self.number("2")
-        self.assertEqual((self.pg.input_value("#hf-horas"), self.closed("Horário")), ("8", "· 07:30 às 17:30, 2 h de pausa"))
+        self.assertEqual((self.pg.input_value("#hf-hours"), self.closed("Horário")), ("8", "· 07:30 às 17:30, 2 h de pausa"))
         self.save()
         self.assertEqual([(h["horas"], h["pausa"]) for h in self.data()["horas"]], [(8, 120)])
 
@@ -294,15 +294,15 @@ class TestPause(_Other):
         """Antes, as 9,25 viravam 9,3 no campo: era o 9,3 que ficava gravado, e sem o horário."""
         self.hour_list()
         self.fill_in("#hf-ini", "0730")
-        self.fill_in("#hf-fim", "1730")
-        self.click('.hf-pausa [data-v="outro"]')
+        self.fill_in("#hf-end", "1730")
+        self.click('.hf-pause [data-v="outro"]')
         self.assertIn("Com estas 9,25 h, novembro fica com 9,3 h", self.sheet_text(), "o total, com uma casa")
         self.save()
         self.assertEqual(self.notice(), "9,25 h lançadas")
         h = self.data()["horas"][0]
         self.assertEqual((h["horas"], h["ini"], h["fim"], h["pausa"]), (9.25, "07:30", "17:30", 45))
         self.js("(T.openHours(a), true)", h["id"])
-        self.assertEqual((self.pg.input_value("#hf-horas"), self.other()), ("9,25", ["45", "Minutos", "", ""]))
+        self.assertEqual((self.pg.input_value("#hf-hours"), self.other()), ("9,25", ["45", "Minutos", "", ""]))
         self.save()
         self.assertEqual(self.data()["horas"], [h], "salvar sem mexer não muda nada")
 
@@ -312,20 +312,20 @@ class TestPause(_Other):
             with self.subTest(pausa=pause):
                 self.hour_list("h1", dict(h, pausa=pause))
                 self.assertEqual(self.other(), opens)
-                self.assertEqual(self.account(".hf-pausa .on"), 1)
+                self.assertEqual(self.account(".hf-pause .on"), 1)
                 self.js("(T.closeSheet(true), true)")
 
     def test_as_horas_a_mao_nao_pedem_a_pausa(self):
         self.hour_list()
-        self.click('.hf-pausa [data-v="outro"]')
+        self.click('.hf-pause [data-v="outro"]')
         self.number("")
-        self.fill_in("#hf-horas", "7")
+        self.fill_in("#hf-hours", "7")
         self.save()
         self.assertEqual([(h["horas"], "pausa" in h) for h in self.data()["horas"]], [(7, False)])
 
     def test_cabe_em_toda_largura(self):
         self.hour_list()
-        self.click('.hf-pausa [data-v="outro"]')
+        self.click('.hf-pause [data-v="outro"]')
         self.fits()
 
 
@@ -337,8 +337,8 @@ class TestRenews(_Other):
         self.js("(T.openBenefit(null), true)")
         self.fill_in("#fben-nome", "Sala VIP")
         self.fill_in("#fben-total", "6")
-        self.assertEqual(self.texts('#folhas [data-k="renova"]'), ["Todo mês", "Todo ano", "Não renova", "Outro"])
-        self.click('#folhas [data-k="renova"][data-v="outro"]')
+        self.assertEqual(self.texts('#sheets [data-k="renova"]'), ["Todo mês", "Todo ano", "Não renova", "Outro"])
+        self.click('#sheets [data-k="renova"][data-v="outro"]')
         self.assertEqual((self.other(), self.closed("Renova")), (["6", "Meses", "", ""], "· A cada 6 meses"))
         self.measure_unit("dias")
         self.number("500")
@@ -349,11 +349,11 @@ class TestRenews(_Other):
         self.save()
         b = self.data()["beneficios"][0]
         self.assertEqual((b["renova"], b["cada"], sorted(b)), ("dias", 15, ["cada", "desde", "id", "nome", "origem", "renova", "tipo", "total", "usos"]))
-        self.assertIn("6 a cada 15 dias · renova em 17/11/2026", self.text(".ben-row"))
+        self.assertIn("6 a cada 15 dias · renova em 17/11/2026", self.text(".benefit-row"))
 
     def test_a_guardada_abre_marcada_e_troca(self):
         self.open_(base(bancos=BANKS, beneficios=[VIP]), ui=self.ASSETS)
-        self.assertIn("6 a cada 15 dias · Crédito · renova em 04/11/2026".replace(" · Crédito", ""), self.text(".ben-row"))
+        self.assertIn("6 a cada 15 dias · Crédito · renova em 04/11/2026".replace(" · Crédito", ""), self.text(".benefit-row"))
         self.click('[data-a="ben-editar"][data-id="bn-vip"]')
         self.assertEqual(self.other(), ["15", "Dias", "", ""])
         self.measure_unit("meses")
@@ -363,7 +363,7 @@ class TestRenews(_Other):
         self.assertEqual((b["renova"], "cada" in b), ("ano", False), "12 meses são o todo ano")
         self.click('[data-a="ben-editar"][data-id="bn-vip"]')
         self.assertIsNone(self.other())
-        self.click('#folhas [data-k="renova"][data-v="nunca"]')
+        self.click('#sheets [data-k="renova"][data-v="nunca"]')
         self.save()
         self.assertEqual(self.data()["beneficios"][0]["renova"], "nunca")
 
@@ -372,9 +372,9 @@ class TestRenews(_Other):
         self.js("(T.openBenefit(null), true)")
         self.fill_in("#fben-nome", "Lavagem")
         self.fill_in("#fben-total", "2")
-        self.click('#folhas [data-k="renova"][data-v="outro"]')
+        self.click('#sheets [data-k="renova"][data-v="outro"]')
         self.number("4")
-        self.click('#folhas .folha-pe .btn:has-text("Adicionar e abrir outro")')
+        self.click('#sheets .dialog-footer .btn:has-text("Adicionar e abrir outro")')
         self.assertEqual((self.other(), self.pg.input_value("#fben-nome")), (["4", "Meses", "", ""], ""))
 
     def test_cabe_em_toda_largura(self):
@@ -389,13 +389,13 @@ class TestPeriod(_Other):
     def test_o_gasto_a_cada_tres_meses(self):
         self.open_(base(bancos=BANKS, recorrencias=[SALT]), ui=self.ASSETS)
         self.js("(T.openGoal(null), true)")
-        self.fill_in("#fmeta-ganha", "Sala VIP")
-        self.assertEqual(self.account('#folhas [data-k="periodo"]'), 0, "o investido não tem período")
-        self.click('#folhas [data-k="tipo"][data-v="gasto"]')
-        self.click('#folhas [data-a="fmeta-origem"][data-v="conta:k-ana"]')
-        self.fill_in("#fmeta-valor", "9000")
-        self.assertEqual(self.texts('#folhas [data-k="periodo"]'), ["Por mês", "Por ano", "Outro"])
-        self.click('#folhas [data-k="periodo"][data-v="meses"]')
+        self.fill_in("#fmeta-gain", "Sala VIP")
+        self.assertEqual(self.account('#sheets [data-k="periodo"]'), 0, "o investido não tem período")
+        self.click('#sheets [data-k="tipo"][data-v="gasto"]')
+        self.click('#sheets [data-a="fmeta-origem"][data-v="conta:k-ana"]')
+        self.fill_in("#fmeta-value", "9000")
+        self.assertEqual(self.texts('#sheets [data-k="periodo"]'), ["Por mês", "Por ano", "Outro"])
+        self.click('#sheets [data-k="periodo"][data-v="meses"]')
         self.assertEqual((self.other(), self.closed("Gasto pedido")), (["3", "Meses", "", ""], "· R$ 9000, A cada 3 meses"))
         self.number("200")
         self.save()
@@ -423,7 +423,7 @@ class TestPeriod(_Other):
 
 class TestConfigs(_Other):
     LIGHT = "(T.api._en = { ligado: true, fixo: '', sensor: '', preco: 0.98, extra: 10, onde: '', tarifa: null, ultimo: null, erro: '' }, T.S.energia = undefined, T.S.energiaPedido = null, true)"
-    SCREEN_LIST = (("en_cada", "#energia .en-cada", "integracoes", 7), ("ben_dias", "#op-ben .ben-dias", "opcoes", 7), ("dicas_freq", "#op-dicas .sub-box", "opcoes", "semana"))
+    SCREEN_LIST = (("en_cada", "#energia .energy-every", "integracoes", 7), ("ben_dias", "#op-ben .benefit-days", "opcoes", 7), ("dicas_freq", "#op-dicas .sub-box", "opcoes", "semana"))
 
     def view(self, tab, sel, **aj):
         self.open_(base(bancos=BANKS, ajustes=dict({"ben_auto": True}, **aj)))
@@ -442,9 +442,9 @@ class TestConfigs(_Other):
             with self.subTest(chave=key):
                 self.view(tab, sel)
                 self.assertEqual(self.texts(f"{sel} .seg > button")[-1], "Outro")
-                self.assertEqual(self.account(f"{sel} .outro-n"), 0)
+                self.assertEqual(self.account(f"{sel} .other-n"), 0)
                 self.click(f"{sel} .seg > button:last-child")
-                self.assertEqual((self.data()["ajustes"][key], self.pg.input_value(f"{sel} .outro-n input"), self.texts(f"{sel} .seg > .on")), (10, "10", ["Outro"]))
+                self.assertEqual((self.data()["ajustes"][key], self.pg.input_value(f"{sel} .other-n input"), self.texts(f"{sel} .seg > .on")), (10, "10", ["Outro"]))
                 self.click(f"{sel} .seg > button:last-child")
                 self.type_days(key, "45")
                 self.assertEqual((self.data()["ajustes"][key], self.notice()), (45, "A cada 45 dias"))
@@ -452,23 +452,23 @@ class TestConfigs(_Other):
                 self.assertEqual(self.data()["ajustes"][key], 45, "tocar de novo no Outro não volta para 10")
                 for bad in ("0", "366", "", "x"):
                     self.type_days(key, bad)
-                    self.assertEqual((self.data()["ajustes"][key], self.notice(), self.pg.input_value(f"{sel} .outro-n input")), (45, "Use de 1 a 365 dias.", "45"), bad)
+                    self.assertEqual((self.data()["ajustes"][key], self.notice(), self.pg.input_value(f"{sel} .other-n input")), (45, "Use de 1 a 365 dias.", "45"), bad)
                 self.type_days(key, "1")
-                self.assertEqual((self.data()["ajustes"][key], self.notice(), self.text(f"{sel} .outro-n .pref")[-3:]), (1, "Todo dia", "dia"))
+                self.assertEqual((self.data()["ajustes"][key], self.notice(), self.text(f"{sel} .other-n .prefix")[-3:]), (1, "Todo dia", "dia"))
                 self.type_days(key, "7")
-                self.assertEqual((self.data()["ajustes"][key], self.account(f"{sel} .outro-n")), (seven, 0), "7 dias é uma das prontas: ela fica marcada")
+                self.assertEqual((self.data()["ajustes"][key], self.account(f"{sel} .other-n")), (seven, 0), "7 dias é uma das prontas: ela fica marcada")
 
     def test_o_guardado_abre_marcado(self):
         for key, sel, tab, _ in self.SCREEN_LIST:
             with self.subTest(chave=key):
                 self.view(tab, sel, **{key: 45})
-                self.assertEqual((self.texts(f"{sel} .seg > .on"), self.pg.input_value(f"{sel} .outro-n input")), (["Outro"], "45"))
+                self.assertEqual((self.texts(f"{sel} .seg > .on"), self.pg.input_value(f"{sel} .other-n input")), (["Outro"], "45"))
         self.assertIn("A cada 45 dias, a IA procura", self.js("T.S.d.ajustes.ben_dias = 45, T.benefitOptions()"))
-        self.view("integracoes", "#energia .en-cada", en_cada=0)
-        self.assertEqual(self.texts("#energia .en-cada .on"), ["Nunca"])
+        self.view("integracoes", "#energia .energy-every", en_cada=0)
+        self.assertEqual(self.texts("#energia .energy-every .on"), ["Nunca"])
 
     def test_cabe_em_toda_largura(self):
-        for tab, sel, how_many in (("integracoes", "#energia .en-cada", 1), ("opcoes", "#op-ben .ben-dias", 2)):
+        for tab, sel, how_many in (("integracoes", "#energia .energy-every", 1), ("opcoes", "#op-ben .benefit-days", 2)):
             with self.subTest(aba=tab):
                 self.view(tab, sel, en_cada=45, ben_dias=45, dicas_freq=45)
                 self.fits(how_many)

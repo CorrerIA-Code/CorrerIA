@@ -43,7 +43,7 @@ class FullScreen(Screens):
                 before(pg)
         self.open_(width=1440, height=900, before=route_list)
         self.pg.click('[data-a="cheia"]')
-        self.pg.wait_for_selector("body.cheia #painel[data-pronto]", state="attached")
+        self.pg.wait_for_selector("body.full-screen #wall-panel[data-pronto]", state="attached")
         self.dashboard = T.wait_board(self.pg, lambda u: "/cron/" in u)
 
     def says(self, **d):
@@ -52,11 +52,11 @@ class FullScreen(Screens):
 
     def dialog(self):
         """A janela do outro app que abriu: o caminho dela."""
-        return self.pg.wait_for_selector("#nv-janela.pronto iframe").get_attribute("src")
+        return self.pg.wait_for_selector("#add-menu-window.ready iframe").get_attribute("src")
 
     def close_window(self, **d):
         T.wait_board(self.pg, lambda u: "/inv/" in u).evaluate("d => parent.postMessage({ novo: 'fechou', ...d }, location.origin)", d)
-        self.pg.wait_for_selector("#nv-janela", state="detached")
+        self.pg.wait_for_selector("#add-menu-window", state="detached")
 
     def beep(self, text, end="Enter"):
         """O leitor de código é um teclado muito rápido, com o Enter (ou o Tab, ou nada) no fim."""
@@ -101,9 +101,9 @@ class TheScannedInvoice(FullScreen):
         self.assertIn("nfce=" + "%20".join(key()[i:i + 4] for i in range(0, 44, 4)), self.dialog())
         self.close_window()
         self.pg.keyboard.press("Escape")
-        self.pg.wait_for_selector("body:not(.cheia)", state="attached")
+        self.pg.wait_for_selector("body:not(.full-screen)", state="attached")
         self.beep(key())  # fora da Tela cheia, o leitor não é ouvido
-        self.assertEqual(self.pg.locator("#nv-janela").count(), 0)
+        self.assertEqual(self.pg.locator("#add-menu-window").count(), 0)
 
     def test_sem_o_inventaria_diz_o_que_falta(self):
         self.enter(lambda e: e.update(adicionar=[{**INVENTARIA, "ligado": False}]))
@@ -125,36 +125,36 @@ class TheAddDialog(FullScreen):
     def test_adicionar_pelo_painel(self):
         self.enter()
         self.says(painel="adicionar", x="sem número", y=10, w=100, h=40)
-        self.pg.wait_for_selector("#nv-menu")
+        self.pg.wait_for_selector("#add-menu-list")
         self.says(painel="adicionar", x=1200, y=10, w=100, h=40)  # outro toque fecha
-        self.pg.wait_for_selector("#nv-menu", state="detached")
+        self.pg.wait_for_selector("#add-menu-list", state="detached")
         self.says(painel="adicionar", x=1200, y=10, w=100, h=40)
-        self.pg.click('#nv-menu .nv-app[data-v="inventario"]')
+        self.pg.click('#add-menu-list .add-menu-app[data-v="inventario"]')
         self.pg.click('[data-a="ad-novo"][data-v="inventario:item"]')
         self.dialog()
         self.close_window(erro="tipo")
         self.saw("O InventarIA não tem esse cadastro. Atualize o módulo.")
-        self.assertEqual(self.pg.locator("#nv-menu").count(), 0)
+        self.assertEqual(self.pg.locator("#add-menu-list").count(), 0)
         for error, spoken in (("salvar", "O InventarIA não salvou. Tente de novo."), ("", "")):
             self.says(painel="adicionar", x=1200, y=10, w=100, h=40)
-            self.pg.click('#nv-menu .nv-app[data-v="inventario"]')
+            self.pg.click('#add-menu-list .add-menu-app[data-v="inventario"]')
             self.pg.click('[data-a="ad-novo"][data-v="inventario:item"]')
             self.dialog()
             self.close_window(erro=error)
             if spoken:
                 self.saw(spoken)
-            self.pg.wait_for_selector("#nv-menu")  # fechada sem salvar, volta ao menu
+            self.pg.wait_for_selector("#add-menu-list")  # fechada sem salvar, volta ao menu
             self.pg.keyboard.press("Escape")
-            self.pg.wait_for_selector("#nv-menu", state="detached")
+            self.pg.wait_for_selector("#add-menu-list", state="detached")
 
     def test_com_a_visita_o_painel_esconde_o_dinheiro(self):
         self.enter(lambda e: e.update(visita={"ligada": True, "agora": False, "pode": True}))
         did_send = self.sent_items("**/api/config", {})
         self.says(painel="conversa")
-        self.pg.wait_for_selector("body.cheia:not(.recolhida)", state="attached")
+        self.pg.wait_for_selector("body.full-screen:not(.collapsed)", state="attached")
         self.says(painel="visita")
         self.saw("Com visita: o dinheiro, os remédios e as contas voltam à meia-noite")
-        self.pg.wait_for_selector("body.recolhida", state="attached")
+        self.pg.wait_for_selector("body.collapsed", state="attached")
         self.drawing("S.tela = ''; e.visita.agora = true; e.painel_cabecalho = true;")
         self.says(painel="visita")
         self.saw("O painel mostra tudo de novo")
@@ -215,7 +215,7 @@ class TheYouTube(FullScreen):
         return self.pg.evaluate(f"() => {{ const p = window.__player; return {expression}; }}")
 
     def title(self, t):
-        self.pg.wait_for_function("t => document.querySelector('.yt-tit').innerText.trim() === t", arg=t)
+        self.pg.wait_for_function("t => document.querySelector('.yt-heading').innerText.trim() === t", arg=t)
 
     def test_a_busca_a_fila_e_o_video_que_nao_toca(self):
         self.enter_yt(before=lambda pg: (self.answer("**/api/youtube/buscar?**", {"resultados": self.V}, pg),
@@ -223,33 +223,33 @@ class TheYouTube(FullScreen):
         self.pg.click('[data-a="yt-ir"]')  # sem nada escrito, nada
         self.pg.fill("#yt-q", "receita de bolo")
         self.pg.click('[data-a="yt-ir"]')
-        self.pg.click('.yt-lista [data-id="video-inv-0"]')
-        self.assertIn("playlist=video-inv-0%2Cvideo-inv-1%2Cvideo-inv-2", self.pg.wait_for_selector("#yt .yt-tela iframe").get_attribute("src"))
+        self.pg.click('.yt-list [data-id="video-inv-0"]')
+        self.assertIn("playlist=video-inv-0%2Cvideo-inv-1%2Cvideo-inv-2", self.pg.wait_for_selector("#yt .yt-screen iframe").get_attribute("src"))
         self.title("Vídeo 0")
         # na fila, o que não toca aqui dá a vez ao seguinte, com o título dele; no último, a frase
         self.player("p.fail(150)")
         self.title("Vídeo 1")
         self.assertEqual(self.player("p.called"), ["nextVideo"])
-        self.assertEqual(self.pg.locator(".yt-erro:visible").count(), 0)
+        self.assertEqual(self.pg.locator(".yt-error:visible").count(), 0)
         self.player("p.nextVideo()")
         self.pg.wait_for_selector('[data-a="yt-proxima"]', state="detached")
         self.player("p.fail('sem número')")
-        self.sees(".yt-erro", "Este vídeo não toca fora do YouTube.")
+        self.sees(".yt-error", "Este vídeo não toca fora do YouTube.")
         self.pg.click('[data-a="yt-outro"]')
-        self.sees(".yt-escolha", "Recentes", "Vídeo do YouTube")
+        self.sees(".yt-choice", "Recentes", "Vídeo do YouTube")
 
     def test_o_que_estava_aberto_nao_carrega(self):
         """Os Recentes que não vieram: a frase, e o link colado continua tocando; o Ampliar e o Fechar seguidos deixam a Tela cheia como estava."""
         self.enter_yt(data="O YouTube não respondeu.", chrome={"disponivel": True, "ligado": True},
                        before=lambda pg: self.api("**/api/youtube/abrir", post=lambda r: {"video": {**self.V[0], "embutivel": False}, "recentes": []}, pg=pg))
-        self.sees(".yt-escolha", "O YouTube não respondeu.")
+        self.sees(".yt-choice", "O YouTube não respondeu.")
         self.pg.fill("#yt-q", "https://youtu.be/video-inv-0")
         self.pg.click('[data-a="yt-ir"]')
-        self.sees(".yt-erro", "Este vídeo não toca fora do YouTube.", "Assistir no Chrome virtual")
-        self.pg.click('.yt-cab [data-a="yt-amplo"]')
-        self.pg.wait_for_selector("body.yt-amplo", state="attached")
+        self.sees(".yt-error", "Este vídeo não toca fora do YouTube.", "Assistir no Chrome virtual")
+        self.pg.click('.yt-header [data-a="yt-amplo"]')
+        self.pg.wait_for_selector("body.yt-wide", state="attached")
         self.play("yt-fechar")
-        self.pg.wait_for_selector("body.cheia:not(.yt-on):not(.yt-amplo)", state="attached")
+        self.pg.wait_for_selector("body.full-screen:not(.yt-on):not(.yt-wide)", state="attached")
         self.assertFalse(self.pg.evaluate("!!(history.state || {}).ytAmplo && window.CORRERIA_TESTE.S.cheia === false"))
 
     def test_o_que_a_ia_pede_toca_na_hora(self):
@@ -260,10 +260,10 @@ class TheYouTube(FullScreen):
         # o pedido seguinte ficava com o título do vídeo de antes
         self.request = {"n": 2, "video": {**self.V[1], "embutivel": False}}
         self.title("Vídeo 1")
-        self.sees(".yt-erro", "Este vídeo não toca fora do YouTube.")
+        self.sees(".yt-error", "Este vídeo não toca fora do YouTube.")
         self.request = {"n": 3, "video": {"id": "", "lista": "PL-inventada", "titulo": "A lista da Ana", "inicio": 5}}
         self.title("A lista da Ana")
-        src = self.pg.wait_for_selector("#yt .yt-tela iframe").get_attribute("src")
+        src = self.pg.wait_for_selector("#yt .yt-screen iframe").get_attribute("src")
         self.assertIn("/embed/videoseries?", src)
         self.assertIn("list=PL-inventada", src)
         self.assertIn("start=5", src)
@@ -275,10 +275,10 @@ class TheYouTube(FullScreen):
         self.enter_yt(before=lambda pg: (self.fail_now("**/api/youtube/buscar?**", error["buscar"], pg=pg), self.fail_now("**/api/youtube/abrir", error["abrir"], pg=pg)))
         self.pg.fill("#yt-q", "bolo")
         self.pg.click('[data-a="yt-ir"]')
-        self.sees(".yt-escolha", error["buscar"])
+        self.sees(".yt-choice", error["buscar"])
         self.pg.fill("#yt-q", "https://youtu.be/video-inv-0")
         self.pg.click('[data-a="yt-ir"]')
-        self.sees(".yt-escolha", error["abrir"])
+        self.sees(".yt-choice", error["abrir"])
 
     def test_o_chrome_virtual(self):
         r = {"ligar": {"erro": "Falta memória neste computador."}, "chrome": {}, "parou": 0}
@@ -292,7 +292,7 @@ class TheYouTube(FullScreen):
             pg.add_init_script("const s2 = window.setInterval; window.setInterval = (f, ms, ...a) => { if (f.name === 'fsCheck') window.__conferir = f; return s2(f, ms, ...a); };")
         self.enter_yt({"disponivel": True, "ligado": True, "minutos": 5}, before=route_list)
         self.pg.click('[data-a="yt-modo"]')
-        self.sees(".yt-escolha", "Falta memória neste computador.")
+        self.sees(".yt-choice", "Falta memória neste computador.")
         r["ligar"] = {"pronto": True}
         self.pg.click('[data-a="yt-nv-tentar"]')
         self.pg.wait_for_selector('#yt iframe[title="Chrome virtual"]')

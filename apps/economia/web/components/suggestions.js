@@ -40,7 +40,7 @@ function sugShowList(inp){
   draw(chunks(ops.map(function(v){ return html`<button type="button" class="sug-op" role="option" data-sugv="${v}">${v}</button>`; })), SUG.box);
   // a lista aparece inteira, acima da barra de baixo e do teclado: rola só o que falta, sem tirar o campo da tela
   var r = SUG.box.getBoundingClientRect(), bar = document.querySelector('.tabbar'), end = bar && bar.getClientRects().length ? bar.getBoundingClientRect().top : innerHeight;  // a barra é fixa (sem offsetParent)
-  var jc = inp.closest('.jn-corpo');  // Na janela (o Novo item), rola o corpo dela
+  var jc = inp.closest('.window-body');  // Na janela (o Novo item), rola o corpo dela
   if (jc) end = Math.min(jc.getBoundingClientRect().bottom, window.visualViewport ? visualViewport.height : innerHeight);
   var missing = Math.min(r.bottom + 8 - end, inp.getBoundingClientRect().top - (jc ? jc.getBoundingClientRect().top : 0) - 12);
   if (missing > 0) (jc || window).scrollBy(0, missing);
@@ -70,8 +70,8 @@ export var encSel = [], encT = null;
 export function setEncT(v) { return (encT = v); }
 export function setEncSel(v) { return (encSel = v); }
 export function renderEnc(){
-  $('encBox').hidden = !encSel.length;
-  draw(chunks([encSel.map(function(u, i){ return html`<div class="foto-th"><img src="${u}" alt="Foto ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="${i}" aria-label="Tirar a foto ${i + 1}">×</button></div>`; }), encSel.length && encSel.length < MAX_PHOTO_COUNT ? html`<label class="foto-add" for="encArq">${ICO_MORE}Mais fotos</label>` : '']), $('encPrev'));
+  $('flyer-box').hidden = !encSel.length;
+  draw(chunks([encSel.map(function(u, i){ return html`<div class="photo-th"><img src="${u}" alt="Foto ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="photo-rm" data-i="${i}" aria-label="Tirar a foto ${i + 1}">×</button></div>`; }), encSel.length && encSel.length < MAX_PHOTO_COUNT ? html`<label class="photo-add" for="flyer-file">${ICO_MORE}Mais fotos</label>` : '']), $('flyer-prev'));
 }
 // as sugestões do nome do item, a partir de 2 letras: primeiro o que já esteve na lista (do que mais compra para o que
 // menos compra), depois os nomes genéricos dos produtos vistos nas lojas (sem marca e sem tamanho: "arroz" → Arroz
@@ -100,4 +100,4 @@ function searchNameSug(inp){
   }, 180);
 }
 // só o que a pessoa digita (a sugestão escolhida também avisa o input, mas não abre outras)
-$('novoItem').addEventListener('input', function(e){ if (e.isTrusted) searchNameSug(this); });
+$('new-item').addEventListener('input', function(e){ if (e.isTrusted) searchNameSug(this); });

@@ -46,10 +46,10 @@ async def main():
             check(rows == [t for _, t in ROWS], f"the rows, Configurações then Sobre last ({rows})")
             leads = [t.strip() for t in await a.locator(".menu-row .mb > span").all_inner_texts()]
             check(len(leads) == len(ROWS) and all(0 < len(l) <= 60 for l in leads), f"each row with one short line ({leads})")
-            check(await a.locator(".menu-row .mais-ic svg").count() == len(ROWS) and await a.locator(".menu-row > svg").count() == len(ROWS), "each row: the icon in the soft square and the chevron")
+            check(await a.locator(".menu-row .more-ic svg").count() == len(ROWS) and await a.locator(".menu-row > svg").count() == len(ROWS), "each row: the icon in the soft square and the chevron")
             check(await title() == "Mais" and await a.locator(".uplink").count() == 0 and await a.locator(".more-tabs").count() == 0, "the menu: title Mais, no ‹ Mais, no tabs")
             check("on" in (await lit()).split(), "Mais lit on the menu")
-            color = await a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ia'), m = r.querySelector('.marca span');
+            color = await a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ai-mark'), m = r.querySelector('.brand-mark span');
   return ia ? { ia: getComputedStyle(ia).color, nome: getComputedStyle(b).color, marca: m ? getComputedStyle(m).color : '', texto: ia.textContent, todo: b.textContent } : null; }""")
             check(color and color["todo"] == "CronologIA" and color["texto"] == "IA" and color["ia"] == color["marca"] and color["nome"] != color["ia"], f"the «IA» of the name at the bottom in the color of the brand, the rest not ({color})")
             await pg.screenshot(path=f"{SP}/shots/crmenu-menu-dark.png")
@@ -63,7 +63,7 @@ async def main():
                 check(await title() == name and (await a.locator(".uplink").inner_text()).strip() == "Mais", f"{name}: title and ‹ Mais")
                 check(await a.locator(MARK[k]).count() >= 1, f"{name}: shows {MARK[k]}")
                 if k == "calendarios":  # The row opens the calendar and has the switch: the standing line between them
-                    sep = await a.locator(".cal-row .abre-sep").first.evaluate("(e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }")
+                    sep = await a.locator(".cal-row .opener-sep").first.evaluate("(e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }")
                     check(sep == [1, 32], f"{name}: the line before the switch ({sep})")
                 if k not in ("graficos", "relatorio"):
                     check("on" in (await lit()).split(), f"{name}: Mais stays lit")
@@ -175,7 +175,7 @@ async def main():
                     for path in (["/", "/calendario", "/rotinas"] if w == 1280 else []) + screens:
                         await pg.evaluate(f"() => document.querySelector('cronologia-app')._go({path!r})"); await pg.wait_for_timeout(450)
                         if w == 1280:
-                            bt = a.locator(".top-acts .btn.nova")
+                            bt = a.locator(".top-acts .btn.new-button")
                             names[path] = [(await bt.inner_text()).strip(), await bt.get_attribute("aria-label")] if await bt.count() == 1 else None
                         m = await pg.evaluate("""() => { const r = document.querySelector('cronologia-app').renderRoot; const main = r.querySelector('main');
                             const tabs = r.querySelector('.more-tabs');

@@ -1,30 +1,30 @@
 <!-- O Mais: o menu, a casa, a reposição, os combustíveis e as lojas. -->
   <section class="view" id="v-mais" aria-label="Mais" hidden>
-    <nav id="maisMenu" aria-label="Mais"><ul class="menu-list">
-      <li><button type="button" class="menu-row" id="menu-lojas" data-mais="lojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg></span><span class="mb"><b>Lojas</b><span>Perto de casa, clubes e cupons do app.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
-      <li><button type="button" class="menu-row" id="menu-reposicao" data-mais="reposicao"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon repeat}}</svg></span><span class="mb"><b>Reposição</b><span>O que comprar de novo de tempos em tempos.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
-      <li><button type="button" class="menu-row" id="menu-combustivel" data-mais="combustivel"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon fuel}}</svg></span><span class="mb"><b>Combustíveis</b><span>O preço dos postos perto de casa.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
-      <li><button type="button" class="menu-row" id="menu-graficos" data-mais="graficos"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon chart-column}}</svg></span><span class="mb"><b>Gráficos</b><span>O que vai bem e o que precisa de atenção nas compras.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
-      <li><button type="button" class="menu-row" id="menu-relatorio" data-mais="relatorio"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clipboard-list}}</svg></span><span class="mb"><b>Relatório</b><span>Os números e os gráficos, para baixar em PDF.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
+    <nav id="more-menu" aria-label="Mais"><ul class="menu-list">
+      <li><button type="button" class="menu-row" id="menu-stores" data-mais="lojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg></span><span class="mb"><b>Lojas</b><span>Perto de casa, clubes e cupons do app.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
+      <li><button type="button" class="menu-row" id="menu-restock" data-mais="reposicao"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon repeat}}</svg></span><span class="mb"><b>Reposição</b><span>O que comprar de novo de tempos em tempos.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
+      <li><button type="button" class="menu-row" id="menu-fuel" data-mais="combustivel"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon fuel}}</svg></span><span class="mb"><b>Combustíveis</b><span>O preço dos postos perto de casa.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
+      <li><button type="button" class="menu-row" id="menu-charts" data-mais="graficos"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon chart-column}}</svg></span><span class="mb"><b>Gráficos</b><span>O que vai bem e o que precisa de atenção nas compras.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
+      <li><button type="button" class="menu-row" id="menu-report" data-mais="relatorio"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clipboard-list}}</svg></span><span class="mb"><b>Relatório</b><span>Os números e os gráficos, para baixar em PDF.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
       <li><button type="button" class="menu-row" id="menu-config" data-mais="config"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon settings-2}}</svg></span><span class="mb"><b>Configurações</b><span>Integrações, casa, dados, aparência e opções.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
-      <li><button type="button" class="menu-row" id="sobreBtn" data-mais="sobre"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon info}}</svg></span><span class="mb"><b>Sobre</b><span>CorrerIA Code, os módulos e o GitHub.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
+      <li><button type="button" class="menu-row" id="about-btn" data-mais="sobre"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon info}}</svg></span><span class="mb"><b>Sobre</b><span>CorrerIA Code, os módulos e o GitHub.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg></button></li>
     </ul></nav>
-    <div class="busca-linha" id="cfgLinha" hidden>
-      <div class="busca-rapida" id="cfgBusca"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input type="search" id="cfgBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar nas configurações" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd><button type="button" class="busca-x" id="cfgBuscaX" aria-label="Limpar a busca" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button></div><button type="button" class="dobrar-tudo" id="cfgDobrar" data-cabecas=".mais-painel:not([hidden]) .panel > .set-head .fold-btn, .mais-painel:not([hidden]) .panel > .sec-head .fold-btn" data-escopo="#v-mais" data-todas hidden></button></div>
-    <div class="busca-nada" id="cfgBuscaNada" role="status" hidden></div>
-    <div class="mais-abas" id="maisAbas" role="tablist" aria-label="Seções de Configurações">
-      <button type="button" role="tab" id="aba-integracoes" data-aba="integracoes" aria-controls="mp-integracoes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon blocks}}</svg><span>Integrações</span></button>
-      <button type="button" role="tab" id="aba-casa" data-aba="casa" aria-controls="mp-casa" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon house}}</svg><span>Casa</span></button>
-      <button type="button" role="tab" id="aba-dados" data-aba="dados" aria-controls="mp-dados" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon archive}}</svg><span>Dados</span></button>
-      <button type="button" role="tab" id="aba-aparencia" data-aba="aparencia" aria-controls="mp-aparencia" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon palette}}</svg><span>Aparência</span></button>
-      <button type="button" role="tab" id="aba-opcoes" data-aba="opcoes" aria-controls="mp-opcoes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon toggle-right}}</svg><span>Opções</span></button>
+    <div class="search-line" id="cfg-line" hidden>
+      <div class="search-quick" id="cfg-search"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input type="search" id="cfg-search-in" class="field" placeholder="Procurar" aria-label="Procurar nas configurações" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd><button type="button" class="search-x" id="cfg-search-x" aria-label="Limpar a busca" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button></div><button type="button" class="fold-all-button" id="cfg-fold-all" data-cabecas=".more-panel:not([hidden]) .panel > .set-head .fold-btn, .more-panel:not([hidden]) .panel > .sec-head .fold-btn" data-escopo="#v-mais" data-todas hidden></button></div>
+    <div class="search-nothing" id="cfg-search-nothing" role="status" hidden></div>
+    <div class="more-tab-row" id="more-tabs" role="tablist" aria-label="Seções de Configurações">
+      <button type="button" role="tab" id="tab-integracoes" data-aba="integracoes" aria-controls="mp-integracoes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon blocks}}</svg><span>Integrações</span></button>
+      <button type="button" role="tab" id="tab-casa" data-aba="casa" aria-controls="mp-casa" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon house}}</svg><span>Casa</span></button>
+      <button type="button" role="tab" id="tab-dados" data-aba="dados" aria-controls="mp-dados" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon archive}}</svg><span>Dados</span></button>
+      <button type="button" role="tab" id="tab-aparencia" data-aba="aparencia" aria-controls="mp-aparencia" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon palette}}</svg><span>Aparência</span></button>
+      <button type="button" role="tab" id="tab-opcoes" data-aba="opcoes" aria-controls="mp-opcoes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon toggle-right}}</svg><span>Opções</span></button>
     </div>
-    <div class="mais-painel" id="mp-casa" role="tabpanel" aria-labelledby="aba-casa" hidden><!-- A Casa é uma aba das Configurações -->
+    <div class="more-panel" id="mp-casa" role="tabpanel" aria-labelledby="tab-casa" hidden><!-- A Casa é uma aba das Configurações -->
       <div class="cols even"><div class="col">
         <section class="panel" aria-labelledby="h-onde">
           <div class="sec-head"><h2 id="h-onde"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg></span>Onde</h2></div>
           <!-- Cada campo com o título e o ícone, a 18 px do outro; o CEP na letra dos campos; a chave no fim da linha -->
-          <form class="group" id="ondeForm" novalidate>
+          <form class="group" id="where-form" novalidate>
             <div class="group"><h3>CEP</h3>
               <div class="row-form">
                 <input class="field" type="text" id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" aria-label="CEP de casa">
@@ -32,167 +32,167 @@
               <p class="hint cep-end" id="cepEnd" aria-live="polite" hidden></p><!-- A rua, o bairro e a cidade do CEP (a BrasilAPI) -->
             </div>
             <!-- A distância em botões, com o Outro (a enableDueDate) -->
-            <div class="group"><h3 id="lbl-raio">Distância das lojas</h3><div class="prazo"><div class="picks" id="raio" role="group" aria-labelledby="lbl-raio"></div><div class="prazo-outro" id="raioOutro" hidden></div></div></div>
+            <div class="group"><h3 id="lbl-radius">Distância das lojas</h3><div class="deadline"><div class="picks" id="raio" role="group" aria-labelledby="lbl-radius"></div><div class="deadline-other" id="raio-other" hidden></div></div></div>
             <div class="group"><h3>O que acompanhar</h3><div class="picks" id="catsCfg" role="group" aria-label="O que acompanhar"></div></div>
             <!-- Os mercados que entregam e a distância deles em Configurações › Casa › Onde -->
-            <div class="so-ia online-opcoes" id="onlineOpcoes" hidden>
-              <div class="set-row"><div><h3 class="set-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon truck}}</svg><label for="onEntrega">Mercados da região que entregam no seu CEP</label></h3></div>
-                <input type="checkbox" class="switch" role="switch" id="onEntrega"></div>
-              <div class="sub-op" id="entregaKmG" hidden><div class="sub-box"><div class="group"><h3 id="lbl-entregaKm">Distância dos mercados que entregam</h3>
-                <div class="prazo"><div class="picks" id="entregaKm" role="group" aria-labelledby="lbl-entregaKm"></div><div class="prazo-outro" id="entregaKmOutro" hidden></div></div><p class="hint" id="entregaMsg" aria-live="polite"></p></div></div></div>
+            <div class="only-ai online-options" id="online-options" hidden>
+              <div class="set-row"><div><h3 class="set-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon truck}}</svg><label for="on-delivery">Mercados da região que entregam no seu CEP</label></h3></div>
+                <input type="checkbox" class="switch" role="switch" id="on-delivery"></div>
+              <div class="sub-op" id="delivery-km-g" hidden><div class="sub-box"><div class="group"><h3 id="lbl-delivery-km">Distância dos mercados que entregam</h3>
+                <div class="deadline"><div class="picks" id="delivery-km" role="group" aria-labelledby="lbl-delivery-km"></div><div class="deadline-other" id="delivery-km-other" hidden></div></div><p class="hint" id="delivery-msg" aria-live="polite"></p></div></div></div>
             </div>
-            <div class="row-form"><button type="button" class="ghost big" id="acharLojas"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>Encontrar lojas</button></div>
-            <p class="hint" id="ondeMsg" aria-live="polite"></p>
+            <div class="row-form"><button type="button" class="ghost big" id="find-stores"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>Encontrar lojas</button></div>
+            <p class="hint" id="where-msg" aria-live="polite"></p>
           </form>
         </section>
         <section class="panel" aria-labelledby="h-casa">
           <div class="sec-head"><h2 id="h-casa"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon users}}</svg></span>Quem mora</h2></div>
           <div class="people">
-            <label for="pAdultos"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon user}}</svg>Adultos</span><input class="field num" type="text" id="pAdultos" maxlength="2" inputmode="numeric" autocomplete="off"></label>
-            <label for="pCriancas"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon balloon}}</svg>Crianças</span><input class="field num" type="text" id="pCriancas" maxlength="2" inputmode="numeric" autocomplete="off"></label>
-            <label for="pBebes"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon baby}}</svg>Bebês</span><input class="field num" type="text" id="pBebes" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+            <label for="household-adults"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon user}}</svg>Adultos</span><input class="field num" type="text" id="household-adults" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+            <label for="household-children"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon balloon}}</svg>Crianças</span><input class="field num" type="text" id="household-children" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+            <label for="household-babies"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon baby}}</svg>Bebês</span><input class="field num" type="text" id="household-babies" maxlength="2" inputmode="numeric" autocomplete="off"></label>
           </div>
           <div class="group"><h3>Pets</h3>
             <div class="people">
-              <label for="pCaes"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon dog}}</svg>Cachorros</span><input class="field num" type="text" id="pCaes" maxlength="2" inputmode="numeric" autocomplete="off"></label>
-              <label for="pGatos"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon cat}}</svg>Gatos</span><input class="field num" type="text" id="pGatos" maxlength="2" inputmode="numeric" autocomplete="off"></label>
-              <label for="pOutros"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon fish}}</svg>Outros</span><input class="field num" type="text" id="pOutros" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+              <label for="household-dogs"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon dog}}</svg>Cachorros</span><input class="field num" type="text" id="household-dogs" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+              <label for="household-cats"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon cat}}</svg>Gatos</span><input class="field num" type="text" id="household-cats" maxlength="2" inputmode="numeric" autocomplete="off"></label>
+              <label for="household-others"><span class="lbl-t"><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon fish}}</svg>Outros</span><input class="field num" type="text" id="household-others" maxlength="2" inputmode="numeric" autocomplete="off"></label>
             </div>
           </div>
-          <p class="hint" id="casaHint"></p>
+          <p class="hint" id="house-hint"></p>
         </section>
         <section class="panel" aria-labelledby="h-rotina">
           <div class="sec-head"><h2 id="h-rotina"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon calendar}}</svg></span>Rotina de compras</h2></div>
-          <div class="group"><h3>Dias de mercado</h3><div class="picks dias" id="dMercado"></div></div>
-          <div class="group"><h3>Dias de farmácia</h3><div class="picks dias" id="dFarmacia"></div></div>
+          <div class="group"><h3>Dias de mercado</h3><div class="picks days" id="d-market"></div></div>
+          <div class="group"><h3>Dias de farmácia</h3><div class="picks days" id="d-pharmacy"></div></div>
           <div class="group">
-            <h3 id="lbl-estoque">Espaço para estoque</h3>
+            <h3 id="lbl-stock">Espaço para estoque</h3>
             <p class="sec-meta">Embalagem maior só é sugerida se acabar dentro desse prazo.</p>
-            <div class="prazo"><div class="picks" id="estoque" role="group" aria-labelledby="lbl-estoque"></div><div class="prazo-outro" id="estoqueOutro" hidden></div></div>
+            <div class="deadline"><div class="picks" id="estoque" role="group" aria-labelledby="lbl-stock"></div><div class="deadline-other" id="estoque-other" hidden></div></div>
           </div>
         </section>
       </div><div class="col">
         <section class="panel" aria-labelledby="h-restr">
           <div class="sec-head"><h2 id="h-restr"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon ban}}</svg></span>Restrições</h2></div>
-          <div class="picks" id="pRestr"></div>
+          <div class="picks" id="household-restriction"></div>
         </section>
         <section class="panel" aria-labelledby="h-int">
           <div class="sec-head"><h2 id="h-int"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon heart}}</svg></span>Interesses</h2></div>
           <p class="sec-meta">Ofertas desses tipos aparecem primeiro.</p>
-          <div class="picks" id="pInt"></div>
+          <div class="picks" id="household-int"></div>
         </section>
         <section class="panel" aria-labelledby="h-nunca">
           <div class="sec-head"><h2 id="h-nunca"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon eye-off}}</svg></span>Nunca mostrar</h2></div>
           <p class="sec-meta">O "Não mostrar" das ofertas também adiciona aqui.</p>
-          <div class="picks" id="pNunca"></div>
-          <p class="sec-meta nunca-prod-t">Produtos, em qualquer loja e em qualquer tamanho:</p>
-          <div class="nunca-prod" id="pNuncaProd"></div>
-          <form class="row-form campo-e-botao" id="fNuncaProd"><input class="field" id="nuncaProdIn" placeholder="Ex.: energético" maxlength="40" autocomplete="off" aria-label="Produto para nunca mostrar" enterkeyhint="done"><button type="submit" class="btn">Adicionar</button></form>
+          <div class="picks" id="household-never"></div>
+          <p class="sec-meta never-prod-t">Produtos, em qualquer loja e em qualquer tamanho:</p>
+          <div class="never-prod" id="household-never-prod"></div>
+          <form class="row-form field-and-button" id="f-never-prod"><input class="field" id="never-prod-in" placeholder="Ex.: energético" maxlength="40" autocomplete="off" aria-label="Produto para nunca mostrar" enterkeyhint="done"><button type="submit" class="btn">Adicionar</button></form>
         </section>
       </div></div>
     </div>
-    <div class="mais-painel" id="mp-reposicao" aria-label="Reposição" hidden>
+    <div class="more-panel" id="mp-reposicao" aria-label="Reposição" hidden>
       
-      <div class="busca-linha" id="repLinha"><div class="busca-lupa"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input class="field" type="search" id="repBusca" placeholder="Procurar" aria-label="Procurar na reposição" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></div><button type="button" class="dobrar-tudo" id="repDobrar" data-cabecas="#repLista .panel > .sec-head .fold-btn" data-escopo="#mp-reposicao" data-min="1" hidden></button></div>
-      <div class="alto-lista" id="repAlto"><div class="agrupar" id="repAgrupar"></div></div>
+      <div class="search-line" id="restock-line"><div class="search-magnifier"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input class="field" type="search" id="restock-search" placeholder="Procurar" aria-label="Procurar na reposição" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></div><button type="button" class="fold-all-button" id="restock-fold-all" data-cabecas="#restock-items .panel > .sec-head .fold-btn" data-escopo="#mp-reposicao" data-min="1" hidden></button></div>
+      <div class="upper-list" id="restock-upper"><div class="grouping" id="restock-grouping"></div></div>
       <!-- A linha da contagem com o Selecionar -->
-      <div class="lista-barra" id="repBarra" hidden><span class="lista-n num" id="repN"></span><button type="button" class="ghost big sel-btn" id="repSel"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list-checks}}</svg>Selecionar</button></div>
-      <div class="busca-nada" id="repNada" role="status" hidden></div>
-      <div id="repLista" class="rep-grupos" data-resultados></div>
+      <div class="list-bar" id="restock-bar" hidden><span class="list-n num" id="restock-n"></span><button type="button" class="ghost big sel-btn" id="restock-sel"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list-checks}}</svg>Selecionar</button></div>
+      <div class="search-nothing" id="restock-nothing" role="status" hidden></div>
+      <div id="restock-items" class="restock-groups" data-results></div>
       <!-- O formulário abre na janela da família (Nova reposição e o toque num item); fica guardado aqui fechado -->
-      <div id="repFormCasa" hidden><form class="rep-form" id="repForm" novalidate>
-        <div class="jn-campo"><label class="jn-tit" for="repNome"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg>Item</label>
-          <div class="rep-varios" id="repVarios" hidden></div>
-          <input class="field" id="repNome" data-sug="repor" aria-required="true" autocomplete="off" maxlength="120" placeholder="Ex.: Filtro de água, Ração 15 kg" enterkeyhint="done">
-          <select class="field" id="repFonte" aria-label="Escolher de outro módulo" hidden></select></div>
-        <div class="prazo jn-campo dobravel" data-campo="cada"><div class="jn-tit" id="repCadaTit" role="button" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg>A cada<span class="fl-val" id="repCadaVal"></span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-down}}</svg></div>
-          <div class="rep-cada"><input class="field num" id="repCada" type="text" inputmode="numeric" maxlength="3" value="30" aria-required="true" autocomplete="off" aria-label="A cada quanto"><div class="seg escolhas" id="repUnEsc" role="group" aria-label="Dias, semanas ou meses"></div><input type="hidden" id="repUn" value="dia"></div></div>
-        <div class="marca-corpo" id="repGratis" hidden></div>
-        <div class="row-form jn-acoes"><button type="button" class="ghost big perigo so-ic" id="repApagar" aria-label="Apagar" title="Apagar" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon trash}}</svg></button><button type="button" class="ghost big outro" id="repOutro" hidden>Adicionar e abrir outro</button><button class="btn" type="submit" id="repSalvar">Adicionar</button></div>
+      <div id="restock-form-house" hidden><form class="restock-form" id="restock-form" novalidate>
+        <div class="window-field"><label class="window-heading" for="restock-name"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg>Item</label>
+          <div class="restock-several" id="restock-several" hidden></div>
+          <input class="field" id="restock-name" data-sug="repor" aria-required="true" autocomplete="off" maxlength="120" placeholder="Ex.: Filtro de água, Ração 15 kg" enterkeyhint="done">
+          <select class="field" id="restock-source" aria-label="Escolher de outro módulo" hidden></select></div>
+        <div class="deadline window-field foldable" data-campo="cada"><div class="window-heading" id="restock-every-heading" role="button" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg>A cada<span class="fl-val" id="restock-every-val"></span><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-down}}</svg></div>
+          <div class="restock-every"><input class="field num" id="restock-every" type="text" inputmode="numeric" maxlength="3" value="30" aria-required="true" autocomplete="off" aria-label="A cada quanto"><div class="seg choices" id="restock-unit-choice" role="group" aria-label="Dias, semanas ou meses"></div><input type="hidden" id="restock-unit" value="dia"></div></div>
+        <div class="brand-body" id="restock-free" hidden></div>
+        <div class="row-form window-actions"><button type="button" class="ghost big risk only-ic" id="restock-delete" aria-label="Apagar" title="Apagar" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon trash}}</svg></button><button type="button" class="ghost big other" id="restock-other" hidden>Adicionar e abrir outro</button><button class="btn" type="submit" id="restock-save">Adicionar</button></div>
       </form></div>
     </div>
-    <div class="mais-painel" id="mp-combustivel" aria-label="Combustíveis" hidden><!-- Era um cartão de Mais › Casa -->
-      <div class="busca-linha" id="combLinha" hidden>
-        <div class="busca-lupa"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input class="field" type="search" id="combBusca" placeholder="Procurar" aria-label="Procurar posto ou bairro" autocomplete="off" enterkeyhint="search"></div><button type="button" class="dobrar-tudo" id="combDobrar" data-cabecas="#mp-combustivel .panel > .sec-head .fold-btn" data-escopo="#mp-combustivel" hidden></button>
+    <div class="more-panel" id="mp-combustivel" aria-label="Combustíveis" hidden><!-- Era um cartão de Mais › Casa -->
+      <div class="search-line" id="fuel-line" hidden>
+        <div class="search-magnifier"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input class="field" type="search" id="fuel-search" placeholder="Procurar" aria-label="Procurar posto ou bairro" autocomplete="off" enterkeyhint="search"></div><button type="button" class="fold-all-button" id="fuel-fold-all" data-cabecas="#mp-combustivel .panel > .sec-head .fold-btn" data-escopo="#mp-combustivel" hidden></button>
       </div>
-      <div class="busca-nada" id="combNada" role="status" hidden></div>
-      <div id="combCorpo" data-resultados></div>
+      <div class="search-nothing" id="fuel-nothing" role="status" hidden></div>
+      <div id="fuel-body" data-results></div>
     </div>
-    <div class="mais-painel" id="mp-lojas" aria-label="Lojas" hidden>
+    <div class="more-panel" id="mp-lojas" aria-label="Lojas" hidden>
       
-      <div class="busca-linha" id="lojasLinha">
-        <div class="busca-lupa" id="lojaBuscaCx"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input class="field" type="search" id="lojaBusca" placeholder="Procurar" aria-label="Procurar loja na lista" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></div><button type="button" class="dobrar-tudo" id="lojasDobrar" data-cabecas="#mp-lojas .panel > .sec-head .fold-btn" data-escopo="#mp-lojas" hidden></button>
+      <div class="search-line" id="stores-line">
+        <div class="search-magnifier" id="store-search-cx"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input class="field" type="search" id="store-search" placeholder="Procurar" aria-label="Procurar loja na lista" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></div><button type="button" class="fold-all-button" id="stores-fold-all" data-cabecas="#mp-lojas .panel > .sec-head .fold-btn" data-escopo="#mp-lojas" hidden></button>
       </div>
       <!-- O Filtros, num cartão, embaixo do Procurar; fecha pelo título (o aparelho lembra) -->
-      <div class="alto-lista" id="lojasAlto"><div class="agrupar" id="lojasFiltros"><button type="button" class="agrupar-l" id="lojasFiltrosL" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sliders-horizontal}}</svg><span>Filtros</span><span class="agrupar-val" id="lojasFiltrosVal" hidden></span></button>
-        <div class="lojas-filtro" id="lojasFiltrosCorpo"><label for="soSemFonte">Só sem fonte de preço <span class="n" id="nSemFonte"></span></label><input type="checkbox" class="switch" role="switch" id="soSemFonte"></div></div></div>
+      <div class="upper-list" id="stores-upper"><div class="grouping" id="stores-filters"><button type="button" class="grouping-l" id="stores-filters-l" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sliders-horizontal}}</svg><span>Filtros</span><span class="grouping-val" id="stores-filters-val" hidden></span></button>
+        <div class="stores-filter" id="stores-filters-body"><label for="only-no-source">Só sem fonte de preço <span class="n" id="n-no-source"></span></label><input type="checkbox" class="switch" role="switch" id="only-no-source"></div></div></div>
       <section class="panel" id="lojasSec" aria-labelledby="h-lojas">
         <div class="sec-head"><h2 id="h-lojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg></span>Lojas perto de casa</h2></div>
         <p class="sec-meta">Desmarque as lojas que não quer ver.</p>
-        <p class="hint so-ia so-folhetos" id="flyersNone" hidden></p>
-        <p class="hint" id="clubeSemIA" hidden>Ligue a IA para ver o preço de clube.</p>
-        <div class="mais-abas lojas-abas" id="lojasAbas" role="tablist" aria-label="Tipo de loja"></div>
-        <div id="lojasCats" class="group" data-resultados></div>
+        <p class="hint only-ai only-leaflets" id="flyersNone" hidden></p>
+        <p class="hint" id="club-no-ai" hidden>Ligue a IA para ver o preço de clube.</p>
+        <div class="more-tab-row stores-tabs" id="stores-tabs" role="tablist" aria-label="Tipo de loja"></div>
+        <div id="stores-cats" class="group" data-results></div>
         <!-- Os dois botões no fim do cartão, depois da lista -->
-        <div class="row-form"><button type="button" class="ghost big" id="acharLojas2"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>Encontrar lojas</button><button type="button" class="ghost big so-ia" id="benTodas"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon ticket}}</svg><span>Benefícios de todas</span></button></div>
-        <p class="hint" id="lojasAcharMsg" aria-live="polite" hidden></p>
-        <p class="hint so-ia" id="benTodasMsg" aria-live="polite" hidden></p>
+        <div class="row-form"><button type="button" class="ghost big" id="find-stores-2"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>Encontrar lojas</button><button type="button" class="ghost big only-ai" id="benefit-all"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon ticket}}</svg><span>Benefícios de todas</span></button></div>
+        <p class="hint" id="stores-find-msg" aria-live="polite" hidden></p>
+        <p class="hint only-ai" id="benefit-all-msg" aria-live="polite" hidden></p>
       </section>
       <!-- A janela Nova loja, como a Nova reposição -->
-      <div id="lojaFormCasa" hidden><form class="jn-form" id="addLoja" novalidate>
-        <div class="jn-campo"><label class="jn-tit" for="novaLoja"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg>Loja</label>
-          <input class="field" id="novaLoja" name="novaLoja" aria-required="true" placeholder="Loja que não apareceu, ex.: Mercado da esquina" aria-label="Nome da loja"></div>
-        <div class="jn-campo"><span class="jn-tit"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg>Tipo de loja</span>
-          <div class="seg escolhas" id="novaLojaCatEsc" role="group" aria-label="Tipo de loja"></div><input type="hidden" id="novaLojaCat" name="novaLojaCat" value=""></div>
-        <div class="jn-campo"><span class="jn-tit"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>CEP e endereço</span>
-          <div class="loja-end"><!-- O CEP preenche o endereço (a BrasilAPI); a pessoa completa o número -->
-            <input class="field" id="novaLojaCep" name="novaLojaCep" type="text" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="CEP" aria-label="CEP da loja">
-            <input class="field" id="novaLojaEnd" name="novaLojaEnd" type="text" maxlength="160" autocomplete="off" placeholder="Endereço" aria-label="Endereço da loja">
+      <div id="store-form-house" hidden><form class="window-form" id="add-store" novalidate>
+        <div class="window-field"><label class="window-heading" for="new-store"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg>Loja</label>
+          <input class="field" id="new-store" name="novaLoja" aria-required="true" placeholder="Loja que não apareceu, ex.: Mercado da esquina" aria-label="Nome da loja"></div>
+        <div class="window-field"><span class="window-heading"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg>Tipo de loja</span>
+          <div class="seg choices" id="new-store-cat-choice" role="group" aria-label="Tipo de loja"></div><input type="hidden" id="new-store-cat" name="novaLojaCat" value=""></div>
+        <div class="window-field"><span class="window-heading"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>CEP e endereço</span>
+          <div class="store-end"><!-- O CEP preenche o endereço (a BrasilAPI); a pessoa completa o número -->
+            <input class="field" id="new-store-cep" name="novaLojaCep" type="text" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="CEP" aria-label="CEP da loja">
+            <input class="field" id="new-store-end" name="novaLojaEnd" type="text" maxlength="160" autocomplete="off" placeholder="Endereço" aria-label="Endereço da loja">
           </div></div>
-        <div class="jn-campo"><label class="jn-tit" for="novaLojaSite"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon globe}}</svg>Site de ofertas</label>
-          <input class="field" id="novaLojaSite" name="novaLojaSite" type="url" inputmode="url" placeholder="Site de ofertas, ex.: www.loja.com.br/ofertas" aria-label="Site de ofertas da loja"></div>
-        <p class="hint" id="lojaMsg" aria-live="polite"></p>
-        <div class="row-form jn-acoes"><button type="button" class="ghost big outro" id="lojaOutro">Adicionar e abrir outro</button><button class="btn" type="submit" id="lojaSalvar">Adicionar</button></div>
+        <div class="window-field"><label class="window-heading" for="new-store-site"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon globe}}</svg>Site de ofertas</label>
+          <input class="field" id="new-store-site" name="novaLojaSite" type="url" inputmode="url" placeholder="Site de ofertas, ex.: www.loja.com.br/ofertas" aria-label="Site de ofertas da loja"></div>
+        <p class="hint" id="store-msg" aria-live="polite"></p>
+        <div class="row-form window-actions"><button type="button" class="ghost big other" id="store-other">Adicionar e abrir outro</button><button class="btn" type="submit" id="store-save">Adicionar</button></div>
       </form></div>
         <section class="panel" id="cupSec" aria-labelledby="h-contas">
         <div class="sec-head"><h2 id="h-contas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon ticket}}</svg></span>Cupons do app</h2></div>
-        <div class="group" id="cupMeus">
-          <p class="sec-meta so-ia">O print da carteira de cupons do app da loja.</p>
+        <div class="group" id="coupon-mine">
+          <p class="sec-meta only-ai">O print da carteira de cupons do app da loja.</p>
           <!-- A câmera do app, como na Conversa -->
-          <div class="row-form cup-fontes so-ia"><button type="button" class="ghost big" id="cupFoto"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon camera}}</svg>Tirar foto</button><label class="ghost big" for="cupArq"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon image}}</svg>Escolher prints<input type="file" id="cupArq" class="arq" data-sc-fora accept="image/*" multiple></label></div>
-          <div class="foto-box" id="cupBox" hidden>
-            <div class="fotos" id="cupPrev"></div>
-            <div class="row-form"><button type="button" class="btn" id="cupLer">Digitalizar com IA</button><button type="button" class="ghost big" id="cupFechar">Fechar</button></div>
-            <p class="hint" id="cupMsg" aria-live="polite"></p>
-            <ul class="foto-itens" id="cupItens"></ul>
-            <div class="row-form" id="cupAddRow" hidden><button type="button" class="btn" id="cupAdd">Guardar cupons</button></div>
+          <div class="row-form coupon-sources only-ai"><button type="button" class="ghost big" id="coupon-photo"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon camera}}</svg>Tirar foto</button><label class="ghost big" for="coupon-file"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon image}}</svg>Escolher prints<input type="file" id="coupon-file" class="file-chip" data-sc-fora accept="image/*" multiple></label></div>
+          <div class="photo-box" id="coupon-box" hidden>
+            <div class="photos" id="coupon-prev"></div>
+            <div class="row-form"><button type="button" class="btn" id="coupon-read">Digitalizar com IA</button><button type="button" class="ghost big" id="coupon-close">Fechar</button></div>
+            <p class="hint" id="coupon-msg" aria-live="polite"></p>
+            <ul class="photo-items" id="coupon-items"></ul>
+            <div class="row-form" id="coupon-add-row" hidden><button type="button" class="btn" id="coupon-add">Guardar cupons</button></div>
           </div>
-          <ul class="rows" id="cupLista"></ul>
-          <div id="cupVenc"></div>
+          <ul class="rows" id="coupon-list"></ul>
+          <div id="coupon-due"></div>
         </div>
       </section>
       <section class="panel" aria-labelledby="h-como">
         <div class="sec-head"><h2 id="h-como"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list-ordered}}</svg></span>Como o EconomIA busca os preços</h2></div>
         <p class="sec-meta">Primeiro o que não gasta IA. A IA entra por último, só para o que faltar.</p>
-        <ol class="passos">
+        <ol class="instructions">
           <li><b>Lojas perto de casa.</b> Pelo mapa (<a class="site" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> e Google Maps). Sem IA.</li>
           <li><b>Site das lojas sem site.</b> Pela busca do Brave, com a chave em Mais fontes de preço, e, com a IA ligada, pela IA. Uma vez por mês.</li>
-          <li class="so-diretas"><b>Site da loja.</b> Preço direto, quando o site permite. Sem IA.</li>
-          <li class="so-diretas"><b>Busca do site.</b> A página de resultados da busca da loja. Sem IA.</li>
-          <li class="so-diretas"><b>Páginas de produto.</b> Sites que só liberam a página do produto. Sem IA.</li>
-          <li class="so-diretas"><b>Página de ofertas do site.</b> Lojas que mostram os preços na própria página. Sem IA.</li>
+          <li class="only-direct"><b>Site da loja.</b> Preço direto, quando o site permite. Sem IA.</li>
+          <li class="only-direct"><b>Busca do site.</b> A página de resultados da busca da loja. Sem IA.</li>
+          <li class="only-direct"><b>Páginas de produto.</b> Sites que só liberam a página do produto. Sem IA.</li>
+          <li class="only-direct"><b>Página de ofertas do site.</b> Lojas que mostram os preços na própria página. Sem IA.</li>
           <li><b>Amazon, Google Shopping e Mercado Livre.</b> Pelo SerpApi, com a chave em Mais fontes de preço. Sem IA.</li>
           <li><b>Shopee e AliExpress.</b> Pela API de afiliados de cada um, com a chave em Mais fontes de preço. Sem IA.</li>
-          <li class="so-ia so-folhetos"><b>Folheto da semana.</b> <span id="flyerNames"></span>. A IA lê cada folheto uma vez.</li>
-          <li class="so-ia so-folhetos"><b>Instagram das lojas.</b> Posts de oferta, lidos uma vez pela IA.</li>
-          <li class="so-semia so-folhetos"><b>Folhetos já lidos.</b> Até vencerem.</li>
-          <li class="so-ia"><b>Busca na web com IA.</b> O que faltou: outras lojas, marketplaces e cupons.</li>
-          <li class="so-ia"><b>Encarte do site.</b> Sites de ofertas que você cadastrou.</li>
-          <li class="so-ia so-itens"><b>Itens sem preço.</b> Uma última pergunta só sobre eles.</li>
+          <li class="only-ai only-leaflets"><b>Folheto da semana.</b> <span id="flyerNames"></span>. A IA lê cada folheto uma vez.</li>
+          <li class="only-ai only-leaflets"><b>Instagram das lojas.</b> Posts de oferta, lidos uma vez pela IA.</li>
+          <li class="only-no-ai only-leaflets"><b>Folhetos já lidos.</b> Até vencerem.</li>
+          <li class="only-ai"><b>Busca na web com IA.</b> O que faltou: outras lojas, marketplaces e cupons.</li>
+          <li class="only-ai"><b>Encarte do site.</b> Sites de ofertas que você cadastrou.</li>
+          <li class="only-ai only-items"><b>Itens sem preço.</b> Uma última pergunta só sobre eles.</li>
           <li><b>Site novo.</b> Desde quando existe o site de cada loja da internet, pelo registro público do endereço (no .br, o <a class="site" href="https://registro.br/" target="_blank" rel="noopener noreferrer">Registro.br</a>). Sem IA.</li>
         </ol>
         <p class="hint">Cada produto achado é conferido antes de valer: pela seção onde a loja o cadastrou. Hambúrguer não entra como carne moída.</p>
-        <p class="hint so-ia">Preço do site e do folheto vale mais que o da busca na web.</p>
-        <p class="hint so-semia">Com a IA desligada, só as etapas acima.</p>
+        <p class="hint only-ai">Preço do site e do folheto vale mais que o da busca na web.</p>
+        <p class="hint only-no-ai">Com a IA desligada, só as etapas acima.</p>
       </section>
     </div>

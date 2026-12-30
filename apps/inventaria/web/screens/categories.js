@@ -26,13 +26,13 @@ export function viewCats() {
     const n = D.catTotals.get(k)?.count || 0;
     return html`<button type="button" class="catrow" data-resultado data-act="cat-open" data-cat="${k}"><span class="cat-tile" data-accent="${catColor(k)}">${ic("tag")}</span>
         <span class="mb"><b>${v}</b><span>${n ? plural(n, cons ? "consumível" : "item", cons ? "consumíveis" : "itens") : cons ? "Nenhum consumível" : "Nenhum item"}</span></span>${ic("chev", "sm")}</button>`;
-  }), !pairs.length ? html`<div class="nova-fim"><button type="button" class="btn nova nova-cat" data-act="cat-new" data-kind=${cons ? 'consumiveis' : nothing}>${ic("plus")}Nova categoria</button></div>` : ""]);
+  }), !pairs.length ? html`<div class="new-end"><button type="button" class="btn new-button new-cat" data-act="cat-new" data-kind=${cons ? 'consumiveis' : nothing}>${ic("plus")}Nova categoria</button></div>` : ""]);
   // Ao lado da busca; com um cartão só (sem os consumíveis), aparece também (data-min="1")
-  const fold = html`<button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2 > .fold-btn" data-escopo=".mscreen.cats" data-min="1" hidden></button>`;
+  const fold = html`<button type="button" class="fold-all-button" data-cabecas="section.panel > h2 > .fold-btn" data-escopo=".mscreen.cats" data-min="1" hidden></button>`;
   return html`${searchField("cats", "Procurar categoria", fold)}
     <section class="panel" id="p-cats">
       <h2>${sectionIcon("tag")}Categorias de itens <span class="cnt">${CATS.length}</span></h2>
-      <div class="catlist" data-resultados>${rows(CATS, false)}</div>
+      <div class="catlist" data-results>${rows(CATS, false)}</div>
     </section>
     ${consOn() ? html`<section class="panel" id="p-cats-cons">
       <h2>${sectionIcon("drop")}Categorias dos consumíveis <span class="cnt">${CCATS.length}</span></h2>
@@ -52,14 +52,14 @@ export function openCatName(id = null, kind = "") {
   const entry = openDialog({
     cls: "modal narrow", label: id ? "Editar categoria" : "Nova categoria",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("tag", id ? "Editar categoria" : "Nova categoria")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <form class="dlg-b" data-cn><div class="dobrar-linha dt-janela"><button type="button" class="dobrar-tudo" data-cabecas=".field.dobravel > [aria-expanded]" data-escopo="^.dlg-b" data-min="1" tabindex="-1" hidden></button></div><div class="form">
+        <form class="dlg-b" data-cn><div class="fold-all-line dt-window"><button type="button" class="fold-all-button" data-cabecas=".field.foldable > [aria-expanded]" data-escopo="^.dlg-b" data-min="1" tabindex="-1" hidden></button></div><div class="form">
           ${pinned ? html`<div><p class="news-of">${old}</p><p class="help">As novidades e os recursos usam esta categoria: o nome não muda.</p></div>`
           : html`<div class="field"><label for="cn-name">Nome</label><textarea id="cn-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" placeholder="${cons ? "Ex.: Piscina" : "Ex.: Ferramentas"}" autocomplete="off" .value=${valorVivo(old)}></textarea></div>`}
-          ${chooses ? html`<div class="field"><span class="lbl" id="cn-tipo-l">Tipo</span><div class="seg cn-tipo" role="group" aria-labelledby="cn-tipo-l">${kindBtns()}</div></div>` : ""}
+          ${chooses ? html`<div class="field"><span class="lbl" id="cn-kind-l">Tipo</span><div class="seg cn-kind" role="group" aria-labelledby="cn-kind-l">${kindBtns()}</div></div>` : ""}
           ${colorField("cn-cor", color0)}
           <div class="formerr" data-err hidden></div>
         </div></form>
-        <div class="dlg-f">${id && !pinned && !otherItems ? html`<button class="btn danger so-ic" data-del aria-label="Apagar" title="Apagar">${ic("trash")}</button>` : ""}${id ? "" : html`<button type="button" class="btn outro" data-outro>${ic("plus")}Adicionar e abrir outro</button>`}<button class="btn primary" data-ok>${ic(id ? "check" : "plus")}${id ? "Salvar" : "Adicionar"}</button></div></div>`,
+        <div class="dlg-f">${id && !pinned && !otherItems ? html`<button class="btn danger only-ic" data-del aria-label="Apagar" title="Apagar">${ic("trash")}</button>` : ""}${id ? "" : html`<button type="button" class="btn other" data-outro>${ic("plus")}Adicionar e abrir outro</button>`}<button class="btn primary" data-ok>${ic(id ? "check" : "plus")}${id ? "Salvar" : "Adicionar"}</button></div></div>`,
   });
   const form = $("[data-cn]", entry.dlg), err = $("[data-err]", entry.dlg);
   if (!pinned) cursorNo(form.name, !id);

@@ -25,7 +25,7 @@ async def main():
             ctx.set_default_timeout(8000)
             A = await ctx.new_page(); A.on("pageerror", lambda e: errs.append(str(e)))
             await A.goto(URL); await A.wait_for_timeout(1500)
-            a = A.locator("cronologia-app"); dialog = a.locator(".sheet"); field = dialog.locator(".pessoa-alergias")
+            a = A.locator("cronologia-app"); dialog = a.locator(".sheet"); field = dialog.locator(".person-allergies")
             await a.evaluate("(e) => e._go('/mais/avisos')"); await A.wait_for_timeout(600)
             await a.locator(".person-row", has_text="Mimi").click(); await dialog.wait_for()
             check(await field.count() == 0, f"{w} px: um pet não tem Alergias")

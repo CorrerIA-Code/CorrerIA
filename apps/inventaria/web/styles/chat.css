@@ -3,10 +3,10 @@
 .msg.err { background: var(--danger-soft); color: var(--ink); display: grid; gap: 8px; }
 .msg.err .btn { justify-self: start; }
 /* A tela que a resposta diz, com o Abrir */
-.msg-tela { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border: 1.5px solid var(--line-2); border-radius: 12px; }
-.msg-tela .sec-ic { width: 30px; height: 30px; border-radius: 9px; }
-.msg-tela-t small { color: var(--muted); font-size: 13px; }
-.msg-tela .btn { flex: none; width: auto; margin-left: auto; min-height: 44px; padding: 8px 12px; }
+.msg-screen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border: 1.5px solid var(--line-2); border-radius: 12px; }
+.msg-screen .sec-ic { width: 30px; height: 30px; border-radius: 9px; }
+.msg-screen-t small { color: var(--muted); font-size: 13px; }
+.msg-screen .btn { flex: none; width: auto; margin-left: auto; min-height: 44px; padding: 8px 12px; }
 .msg.typing { display: flex; gap: 4px; padding: 14px; }
 .msg.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: typing 1s infinite ease-in-out; }
 .msg.typing i:nth-child(2) { animation-delay: 0.15s; }
@@ -41,7 +41,7 @@ button.chip { font: 500 14px/1.2 var(--font); text-align: left; }
 .chat-extra { display: grid; gap: 8px; }
 .chat-extra:empty { display: none; }
 .chat-menu { display: grid; gap: 2px; padding: 6px; border-radius: 14px; background: var(--surface-2); }
-.chat-op { display: flex; align-items: center; gap: 12px; min-height: var(--altura, 50px); padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.chat-op { display: flex; align-items: center; gap: 12px; min-height: var(--height, 50px); padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
 .chat-op:active { background: var(--surface); }
 .chat-prevs { display: grid; gap: 6px; }
 .chat-prev { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 6px; border-radius: 12px; background: var(--surface-2); font-size: 14px; }
@@ -49,9 +49,9 @@ button.chip { font: 500 14px/1.2 var(--font); text-align: left; }
 .chat-prev > span:not(.chat-pdf) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-prev .btn.icon { width: 36px; height: 36px; min-height: 36px; }
 /* O Adicionar mais embaixo dos arquivos; o Falar ao lado do Enviar, no mesmo lugar */
-.chat-mais { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1.5px dashed var(--line-2); border-radius: 12px; background: none; color: var(--tag-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.chat-more { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1.5px dashed var(--line-2); border-radius: 12px; background: none; color: var(--tag-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .chat-in > [data-slot="pri"] { display: contents; }
-.msg-arq { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+.msg-file { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
 .chat-quick { max-height: 42dvh; overflow-y: auto; padding: 10px; border-radius: 14px; background: var(--surface-2); }
 .chat-ed-open { margin-top: 10px; }
 .chat-ed { display: grid; gap: 8px; color: var(--ink); }
@@ -62,15 +62,15 @@ button.chip { font: 500 14px/1.2 var(--font); text-align: left; }
 /* Um toque na pergunta muda o texto; Perguntas prontas e Mais perguntas fecham pelo título */
 .chat-ed-txt { flex: 1; min-width: 0; min-height: 24px; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.35; resize: none; field-sizing: content; overflow-wrap: anywhere; }
 .chat-ed-row:has(.chat-ed-txt:focus) { box-shadow: 0 0 0 1.5px var(--accent); }
-.chat-ed-dobra { width: 100%; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.chat-ed-dobra > span:not(.chat-ed-seta) { flex: 1; min-width: 0; }
-.chat-ed-seta { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
-.chat-ed-dobra:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+.chat-ed-fold { width: 100%; min-height: 40px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chat-ed-fold > span:not(.chat-ed-arrow) { flex: 1; min-width: 0; }
+.chat-ed-arrow { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
+.chat-ed-fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
 /* Os modelos de Editar perguntas: um toque põe na lista */
-.chat-ed-mais { margin-top: 6px; }
-.chat-ed-modelo { width: 100%; border: 1.5px dashed var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.chat-empty .chat-ed-modelo { background: none; }
-.chat-ed-mais-ic { width: 40px; height: 40px; flex: none !important; display: grid; place-items: center; color: var(--tag-text); }
+.chat-ed-more { margin-top: 6px; }
+.chat-ed-template { width: 100%; border: 1.5px dashed var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.chat-empty .chat-ed-template { background: none; }
+.chat-ed-more-ic { width: 40px; height: 40px; flex: none !important; display: grid; place-items: center; color: var(--tag-text); }
 .chat-ed-new { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .chat-ed-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 /* o microfone grande, com um anel que acompanha a voz */
@@ -97,31 +97,31 @@ button.chip { font: 500 14px/1.2 var(--font); text-align: left; }
 @media (prefers-reduced-motion: reduce) { .voice-ring { transition: none; } .voice.on .voice-ring { animation: none; } }
 
 /* uso da IA (como no EconomIA): três números, gráfico de 7 dias e as últimas chamadas */
-.uso-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 2px 0 14px; }
-.uso-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.usage-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 2px 0 14px; }
+.usage-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
 /* O nome do quadro em 13px cinza, como se escreve, sem as maiúsculas espaçadas, e em duas linhas quando não cabe (nunca «…»); a linha de baixo em
    13px, sem o meio pixel */
-.uso-tile .k { font: 400 13px/1.3 var(--font); color: var(--muted); overflow-wrap: anywhere; }
-.uso-tile .v { font: 700 30px/1.05 var(--font-c); font-variant-numeric: tabular-nums; color: var(--ink); }
-.uso-tile .s { font-size: 13px; line-height: 1.3; color: var(--muted); }
-.uso-tile .s.alerta { color: var(--danger); font-weight: 600; }
+.usage-tile .k { font: 400 13px/1.3 var(--font); color: var(--muted); overflow-wrap: anywhere; }
+.usage-tile .v { font: 700 30px/1.05 var(--font-c); font-variant-numeric: tabular-nums; color: var(--ink); }
+.usage-tile .s { font-size: 13px; line-height: 1.3; color: var(--muted); }
+.usage-tile .s.warning { color: var(--danger); font-weight: 600; }
 .api-st { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
 .api-st.ok { color: var(--ok); font-weight: 600; }
 .api-st.bad { color: var(--danger); font-weight: 600; }
 /* Faixa colorida de cota (igual ao CorrerIA) e cartão Cotas das integrações nos Gráficos */
-.api-cota { --c: var(--ok); display: grid; gap: 8px; margin: 0 0 14px; padding: 11px 13px; border-radius: 12px;
+.api-quota { --c: var(--ok); display: grid; gap: 8px; margin: 0 0 14px; padding: 11px 13px; border-radius: 12px;
   background: color-mix(in srgb, var(--c) 11%, var(--paper)); border: 1px solid color-mix(in srgb, var(--c) 32%, var(--line)); }
-.api-cota.aviso { --c: var(--warn, #c27803); }
-.api-cota.erro { --c: var(--danger-ink); }
-.api-cota-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; }
-.api-cota-k { font: 600 13px/1.3 var(--font); color: var(--c); } /* Como se escreve, sem as maiúsculas espaçadas */
-.api-cota-v { font: 700 17px/1.15 var(--font-c); color: var(--ink); font-variant-numeric: tabular-nums; }
-.api-cota-r { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--c); font-variant-numeric: tabular-nums; }
-.api-cota-bar { height: 7px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--c) 18%, transparent); }
-.api-cota-bar i { display: block; height: 100%; border-radius: 999px; background: var(--c); min-width: 0; transition: width .2s; }
+.api-quota.notice { --c: var(--warn, #c27803); }
+.api-quota.error { --c: var(--danger-ink); }
+.api-quota-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; }
+.api-quota-k { font: 600 13px/1.3 var(--font); color: var(--c); } /* Como se escreve, sem as maiúsculas espaçadas */
+.api-quota-v { font: 700 17px/1.15 var(--font-c); color: var(--ink); font-variant-numeric: tabular-nums; }
+.api-quota-r { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--c); font-variant-numeric: tabular-nums; }
+.api-quota-bar { height: 7px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--c) 18%, transparent); }
+.api-quota-bar i { display: block; height: 100%; border-radius: 999px; background: var(--c); min-width: 0; transition: width .2s; }
 .api-badge { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
   font-size: 12px; font-weight: 600; background: var(--tag-soft); color: var(--tag-text); }
 .api-sub { margin-top: 14px; }
 #p-vision .field + .field { margin-top: 18px; }
-.api-acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 18px; }
-.api-acoes > .btn { width: 100%; height: 48px; justify-content: center; font-size: 15px; padding: 0 12px; }
+.api-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 18px; }
+.api-actions > .btn { width: 100%; height: 48px; justify-content: center; font-size: 15px; padding: 0 12px; }

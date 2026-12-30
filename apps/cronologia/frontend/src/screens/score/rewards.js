@@ -14,7 +14,7 @@ import { ScoreHistory } from "./history.js";
 import { ScoreSettings } from "./score-settings.js";
 
 /** As linhas que a busca da aba Recompensas olha, cartão por cartão (o resto do cartão é o título dele). */
-export const REC_ROWS = ".chore, .demerit, .ext-row, .hist-row, .prize-person, .prize-next, .mesada-row";
+export const REC_ROWS = ".chore, .demerit, .statement-row, .hist-row, .prize-person, .prize-next, .allowance-row";
 
 /**
  * Esconde, em cada cartão da raiz, as linhas que não casam com q (já dobrado), e o dia do Extrato que ficou sem linha; o cartão sem nenhuma linha
@@ -27,20 +27,20 @@ export function searchRewards(root, q) {
     let has = false;
     for (const l of rows) {
       const v = !q || hasAll(l.textContent, q);
-      l.toggleAttribute("data-busca-fora", !v);
+      l.toggleAttribute("data-search-outside", !v);
       has = has || v;
     }
-    for (const d of p.querySelectorAll(".ext-day")) {
+    for (const d of p.querySelectorAll(".statement-day")) {
       let n = d.nextElementSibling;
       let alive = false;
-      while (n && !n.classList.contains("ext-day")) {
-        if (n.matches(REC_ROWS) && !n.hasAttribute("data-busca-fora")) alive = true;
+      while (n && !n.classList.contains("statement-day")) {
+        if (n.matches(REC_ROWS) && !n.hasAttribute("data-search-outside")) alive = true;
         n = n.nextElementSibling;
       }
-      d.toggleAttribute("data-busca-fora", !!q && !alive);
+      d.toggleAttribute("data-search-outside", !!q && !alive);
     }
     const stays = !q || has || (!rows.length && hasAll(p.textContent, q));
-    p.toggleAttribute("data-busca-fora", !stays);
+    p.toggleAttribute("data-search-outside", !stays);
     someOne = someOne || stays;
   }
   return someOne;
@@ -67,10 +67,10 @@ export const RewardsMixin = (Base) =>
       const total = s.rows.reduce((a, r) => a + r.points, 0);
       // O Procurar no alto, com o Abrir tudo na mesma linha (como em Mais › Calendários); o _searchRewards, no updated, esconde as linhas e os
       // cartões que não casam
-      const side = html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button>`;
+      const side = html`<button type="button" class="fold-all-button" data-cabecas=".panel.fold > .fold-head" data-escopo=".page" data-min="1" hidden></button>`;
       return html`<section class="page rewards">
         ${this._renderHead("Recompensas", { text: `${cap(NOUN[s.period])} de ${cur.label} · ${closes}` })}
-        ${this._searchField("recompensas", "Procurar nas recompensas", false, side)}${this._searching("recompensas") ? this._searchNothing("recompensas", "rec-nada") : nothing}
+        ${this._searchField("recompensas", "Procurar nas recompensas", false, side)}${this._searching("recompensas") ? this._searchNothing("recompensas", "rec-nothing") : nothing}
         ${this._renderLastResult(s)}
         <div class="panel board">
           ${s.rows.length === 2 ? this._renderDuel(s, total) : this._renderRanking(s)}
@@ -92,7 +92,7 @@ export const RewardsMixin = (Base) =>
       if (!root) return;
       const q = this._searching("recompensas") ? fold(this._search.recompensas) : "";
       const someOne = searchRewards(root, q);
-      const nothingVal = root.querySelector("#rec-nada");
+      const nothingVal = root.querySelector("#rec-nothing");
       if (nothingVal) nothingVal.hidden = someOne || !q;
     }
 
@@ -117,7 +117,7 @@ export const RewardsMixin = (Base) =>
       if (!this._scoreboardHere()) return nothing;
       const s = this._score();
       const total = s.rows.reduce((a, r) => a + r.points, 0);
-      return html`<div class="panel board now-board ${compact ? "compacto" : ""}" id="placar-agora">
+      return html`<div class="panel board now-board ${compact ? "is-compact" : ""}" id="placar-agora">
         ${this._panelHead("trophy", "gold", "Placar", nav === nothing ? s.current.label : "", { extra: nav })}
         ${compact ? this._renderRanking(s) : s.rows.length === 2 ? this._renderDuel(s, total) : this._renderRanking(s)}
         ${compact ? nothing : this._boardFoot(s, total)}
@@ -137,9 +137,9 @@ export const RewardsMixin = (Base) =>
     _renderAllowance(s) {
       const rows = s.mesada_agora || [];
       if (!rows.length) return nothing;
-      return html`<div class="panel mesada" id="mesada">
+      return html`<div class="panel allowance" id="mesada">
         ${this._panelHead("wallet", "gold", `Mesada ${THIS[s.period]}`)}
-        <div class="mesada-lista">${rows.map((m) => html`<div class="mesada-row" style=${colorVars(this._pColor(m.nome), this._dark)}>
+        <div class="allowance-list">${rows.map((m) => html`<div class="allowance-row" style=${colorVars(this._pColor(m.nome), this._dark)}>
           <span class="avatar">${initial(m.nome)}</span>
           <span class="rank-main"><b>${m.nome}</b>${m.saldo == null ? nothing : html`<small>No cofrinho: ${this._money(m.saldo)}</small>`}${m.quer ? this._allowanceRemaining(m) : nothing}</span>
           <span class="rank-pts">${this._money(m.valor)}</span>
@@ -151,7 +151,7 @@ export const RewardsMixin = (Base) =>
     _allowanceTargets(s) {
       const rows = (s.mesada_agora || []).filter((m) => m.quer);
       if (!rows.length) return nothing;
-      return html`<div class="mesada-lista alvos">${rows.map((m) => html`<div class="mesada-row" style=${colorVars(this._pColor(m.nome), this._dark)}>
+      return html`<div class="allowance-list targets">${rows.map((m) => html`<div class="allowance-row" style=${colorVars(this._pColor(m.nome), this._dark)}>
         <span class="avatar sm2">${initial(m.nome)}</span><span class="rank-main">${this._allowanceRemaining(m)}</span>
       </div>`)}</div>`;
     }
@@ -171,12 +171,12 @@ export const RewardsMixin = (Base) =>
         const src = m.pessoas[name] || { fixo: 0, ponto: 0 };
         if (v !== src[field]) this._scorePrefs({ mesada: { on: true, pessoas: { ...m.pessoas, [name]: { ...src, [field]: v } } } });
       };
-      const field = (name, k, label) => html`<label class="mesada-campo"><span>${label}</span><span class="money"><span>R$</span><input type="text" inputmode="decimal" maxlength="10" placeholder="0,00" aria-label="${label}, ${name}" .value=${m.pessoas[name] && m.pessoas[name][k] ? m.pessoas[name][k].toFixed(2).replace(".", ",") : ""} @change=${(e) => change(name, k, e.target.value)} /></span></label>`;
+      const field = (name, k, label) => html`<label class="allowance-field"><span>${label}</span><span class="money"><span>R$</span><input type="text" inputmode="decimal" maxlength="10" placeholder="0,00" aria-label="${label}, ${name}" .value=${m.pessoas[name] && m.pessoas[name][k] ? m.pessoas[name][k].toFixed(2).replace(".", ",") : ""} @change=${(e) => change(name, k, e.target.value)} /></span></label>`;
       return html`<div class="row switch-row">
           <div class="grow"><div class="label">Mesada pelos pontos</div><div class="hint">${missing || "Quando o placar fecha, o valor vai para o cofrinho no GerencIA."}</div></div>
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${on} ?disabled=${!!missing} @change=${(e) => this._scorePrefs({ mesada: { ...m, on: e.target.checked } })} aria-label="Mesada pelos pontos" /><span class="track"></span></label>
         </div>
-        ${on ? html`<div class="sub-op"><div class="sub-box mesada-op">${s.participants.map((n) => html`<div class="field mesada-quem"><span class="flabel">${icon("user-round", "lbl-ic")}${n}</span><div class="mesada-campos">${field(n, "fixo", BY[s.period])}${field(n, "ponto", "Por ponto")}</div></div>`)}</div></div>` : nothing}`;
+        ${on ? html`<div class="sub-op"><div class="sub-box allowance-op">${s.participants.map((n) => html`<div class="field allowance-who"><span class="flabel">${icon("user-round", "lbl-ic")}${n}</span><div class="allowance-fields">${field(n, "fixo", BY[s.period])}${field(n, "ponto", "Por ponto")}</div></div>`)}</div></div>` : nothing}`;
     }
 
     /**
@@ -323,7 +323,7 @@ export const RewardsMixin = (Base) =>
       const examples = ["Ex.: jantar fora", "Ex.: café na cama", "Ex.: escolher o filme", "Ex.: folga da louça"];
       return html`${this._sheetHead(`Prêmio ${f.which === "next" ? NEXT[s.period] : THIS[s.period]}`)}
         <p class="sheet-note top">${cap(f.label || "")}</p>
-        <div class="seg tipo-premio" role="radiogroup" aria-label="Tipo de prêmio">
+        <div class="seg kind-prize" role="radiogroup" aria-label="Tipo de prêmio">
           ${[
             ["todos", "O mesmo para todos"],
             ["cada", "Um para cada pessoa"],
@@ -400,11 +400,11 @@ export const RewardsMixin = (Base) =>
         if (d && d.ymd === c.next) d.list.push(c);
         else days.push({ ymd: c.next, list: [c] });
       }
-      return html`<div class="panel chores score-future" id="rotinas-futuras" data-resultados>
+      return html`<div class="panel chores score-future" id="rotinas-futuras" data-results>
         ${this._panelHead("calendar-range", "ok", "Rotinas futuras", String(list.length))}
         <p class="future-note">Fez antes do dia? Marque aqui.</p>
-              ${repeat(days, (d) => d.ymd, (d) => html`<p class="future-dia">${icon("calendar-days")}<span>${dayLabel(fromYmd(d.ymd), now, { long: false })}</span><small>${d.list.length}</small></p>
-              <div class="future-lista">${repeat(d.list, (c) => c.key, (c) => {
+              ${repeat(days, (d) => d.ymd, (d) => html`<p class="future-day">${icon("calendar-days")}<span>${dayLabel(fromYmd(d.ymd), now, { long: false })}</span><small>${d.list.length}</small></p>
+              <div class="future-list">${repeat(d.list, (c) => c.key, (c) => {
                 const it = { key: c.key, summary: c.summary, points: c.points };
                 // the day is in the title above; the line says the time, the back after and who
                 const sub = [c.time || "", c.after ? `volta ${everyLabel(c.after)} depois` : "", saysWho(c)].filter(Boolean).join(" · ");
@@ -454,7 +454,7 @@ export const RewardsMixin = (Base) =>
       ];
       // Os de um dia antes (o que ficou de ontem também) em cima, depois os de hoje com o período passado, depois o resto
       const inOrder = [2, 1, 0].flatMap((n) => rows.filter((l) => l.late === n));
-      return html`<div class="panel chores score-today" data-resultados>
+      return html`<div class="panel chores score-today" data-results>
         ${this._panelHead("star", "ok", "Para pontuar hoje", "", { anel: [done, total, inOrder.some((l) => l.late)] })}
         ${openChores.length ? this._renderPartPick() : nothing}
         ${repeat(inOrder, (l) => l.key, (l) => l.row())}

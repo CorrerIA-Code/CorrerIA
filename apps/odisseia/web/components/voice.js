@@ -13,7 +13,7 @@ import { $, stored } from "./icons.js";
 
 const CONVERSATION = dictation({
   onde: () => S.ch, pode: ch => !ch.enviando,
-  nivel: nv => { const b = $('#conv-pri'); if (b) b.style.setProperty('--nivel', nv.toFixed(2)); },
+  nivel: nv => { const b = $('#conv-pri'); if (b) b.style.setProperty('--level', nv.toFixed(2)); },
   ouviu: t => (t ? sendConversation(t) : render()),
 });
 export const speakConversation = () => CONVERSATION.falar(), stopSpeech = () => CONVERSATION.parar();
@@ -30,8 +30,8 @@ export function openAdder(kind) {
 const ADD = dictation({
   onde: () => S.add,
   nivel(nv) {
-    const b = $('#voz-mic'), tp = $('#voz-tempo');
-    if (b) b.style.setProperty('--nivel', nv.toFixed(2));
+    const b = $('#speech-mic'), tp = $('#speech-time');
+    if (b) b.style.setProperty('--level', nv.toFixed(2));
     if (tp && S.add && S.add.fala === 'ouvindo') tp.textContent = speechTime();
   },
   ouviu(text, a) {

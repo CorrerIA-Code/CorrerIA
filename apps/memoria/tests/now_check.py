@@ -190,7 +190,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
         ws = a.locator(".sheet .block-pick .pick").evaluate_all(WIDTHS)
         check(len(ws) == 4 and max(ws) - min(ws) <= 1, f"{tag}: Nova › No bloco with the same width ({ws})")
-        nb = a.locator(".sheet .field.dobravel", has_text="No bloco")
+        nb = a.locator(".sheet .field.foldable", has_text="No bloco")
         check(nb.locator(".new-strip .main").count() == 1 and nb.locator(".new-strip .main").is_visible(), f"{tag}: 1.95.1: Escrever dentro do No bloco")
         nb.locator(":scope > .flabel").click()
         pg.wait_for_timeout(250)

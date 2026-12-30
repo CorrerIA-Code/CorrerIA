@@ -37,7 +37,7 @@ export const IntegrationsPanels = (Base) =>
       // at the bottom, the whole width, like the alerts of every app of the family
       const me = this._me ? this._me() : "";
       const mine = people.find((p) => me && foldText(p.name) === foldText(me));
-      const testMine = html`<button class="btn outline aviso-test" ?disabled=${!(mine && mine.phone)} @click=${() => this._testAlert(mine.name, true)}>${icon("send")}Testar no meu celular</button>${
+      const testMine = html`<button class="btn outline notice-test" ?disabled=${!(mine && mine.phone)} @click=${() => this._testAlert(mine.name, true)}>${icon("send")}Testar no meu celular</button>${
         // o porquê na tela, embaixo do botão: no celular o title não aparece (a skill textos, regra 6)
         mine && mine.phone ? nothing : html`<p class="field-hint test-why">${icon("info")}<span>${mine || !window.appsDoSite.casa().ha ? window.appsDoSite.casa().semCelular : "Sua conta não está ligada a uma pessoa no Home Assistant."}</span></p>`
       }`;
@@ -60,7 +60,7 @@ export const IntegrationsPanels = (Base) =>
                     <span class="flabel">Quem cuida</span>
                     <div class="chip-row care-pick">${phoned.map((p) => {
                       const sel = care.some((n) => foldText(n) === foldText(p.name));
-                      return html`<button class="pick quem-p list ${sel ? "on" : ""}" style=${personColor(this, p.name)} aria-pressed=${sel ? "true" : "false"} @click=${() => setAlerts({ caregivers: sel ? care.filter((n) => foldText(n) !== foldText(p.name)) : [...care, p.name] })}>${icon("user-round", "dot-ic")}<b>${p.name}</b></button>`;
+                      return html`<button class="pick who-p list ${sel ? "on" : ""}" style=${personColor(this, p.name)} aria-pressed=${sel ? "true" : "false"} @click=${() => setAlerts({ caregivers: sel ? care.filter((n) => foldText(n) !== foldText(p.name)) : [...care, p.name] })}>${icon("user-round", "dot-ic")}<b>${p.name}</b></button>`;
                     })}</div>
                   </div>`
                 : nothing}
@@ -81,7 +81,7 @@ export const IntegrationsPanels = (Base) =>
             : html`<p class="hint">As pessoas ${window.appsDoSite.casa().ha ? "do Home Assistant" : "cadastradas no site"} aparecem aqui.</p>`}
           ${people.length
             ? nothing
-            : html`<button class="btn nova" @click=${() => this._openPerson()}>${icon("plus")}Adicionar pessoa ou pet</button>`}
+            : html`<button class="btn new-button" @click=${() => this._openPerson()}>${icon("plus")}Adicionar pessoa ou pet</button>`}
           ${on && !phoned.length
             ? html`<span class="field-hint">${icon("info")}<span>${window.appsDoSite.casa().ha ? "Ninguém tem celular ligado no Home Assistant. Ligue por lá, em Configurações › Pessoas." : window.appsDoSite.casa().ninguemTem}</span></span>`
             : nothing}

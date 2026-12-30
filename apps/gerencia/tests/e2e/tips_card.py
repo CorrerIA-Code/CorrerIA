@@ -15,20 +15,20 @@ with sync_playwright() as p:
         pg.goto('http://localhost:8099/'); pg.wait_for_timeout(800)
         if pg.locator('[data-a="carregar-exemplo"]').count(): pg.click('[data-a="carregar-exemplo"]')
         pg.wait_for_timeout(9000)
-        c=pg.locator('.card.dicas'); c.scroll_into_view_if_needed()
+        c=pg.locator('.card.tips'); c.scroll_into_view_if_needed()
         is_equal(c.count(), 1, f'{schema}: o quadro de dicas no Início')
-        subs = pg.locator('.card.dicas .dica:has([data-a="dica-anual"])')
-        names = sorted(x.split(' no plano anual')[0] for x in subs.locator('.dica-t b').all_inner_texts())
+        subs = pg.locator('.card.tips .tip-text:has([data-a="dica-anual"])')
+        names = sorted(x.split(' no plano anual')[0] for x in subs.locator('.tip-t b').all_inner_texts())
         is_equal(names, ['Home Assistant Cloud', 'Spotify'], f'{schema}: dicas do plano anual das assinaturas do exemplo')
         total = 0
         for i in range(subs.count()):
             d = subs.nth(i)
-            v = values(d.locator('.dica-v').inner_text())[0]; total += v
-            desc, yields = values(d.locator('.dica-calc').inner_text())[:2]
-            name = d.locator('.dica-t b').inner_text()
+            v = values(d.locator('.tip-v').inner_text())[0]; total += v
+            desc, yields = values(d.locator('.tip-calc').inner_text())[:2]
+            name = d.locator('.tip-t b').inner_text()
             yes(abs(v - (desc - yields)) <= 1, f'{schema}: {name}: economia = desconto − o que renderia', (v, desc, yields))
-            has(d.locator('.dica-fonte').inner_text(), 'Preço conferido em', f'{schema}: {name}: com a fonte do preço')
-            is_equal([x.strip() for x in d.locator('.dica-acoes .btn').all_inner_texts()], ['Mudar para anual', 'Agora não'], f'{schema}: {name}: botões')
+            has(d.locator('.tip-source').inner_text(), 'Preço conferido em', f'{schema}: {name}: com a fonte do preço')
+            is_equal([x.strip() for x in d.locator('.tip-actions .btn').all_inner_texts()], ['Mudar para anual', 'Agora não'], f'{schema}: {name}: botões')
         top = c.locator('.rot b').inner_text()
         has(top, 'até R$', f'{schema}: o total no alto (até, com mais de uma dica)')
         yes(abs(values(top)[0] - total) <= subs.count(), f'{schema}: o total soma as dicas', (top, total))

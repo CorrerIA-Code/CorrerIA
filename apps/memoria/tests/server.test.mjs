@@ -821,7 +821,7 @@ test("1.104.0: o histórico: quem escreveu cada folha, as marcas do Agora, as ca
   assert.ok(await waitFor(() => alreadyWrote("historico_edicoes", "marcas")[day]?.includes(block.id) && Object.keys(alreadyWrote("historico_checks", "itens")).some((k) => k.startsWith(`${page.id}:`))), "gravados no banco");
   // o Relatório tem os números e os gráficos dos Gráficos
   const rel = await (await fetch(`${base}/relatorio?parte=1`)).text();
-  assert.match(rel, /<div class="resumo">/);
+  assert.match(rel, /<div class="overview">/);
   assert.match(rel, /data-g="habito"/);
   // começar do zero (a Ana, que administra o Home Assistant): o histórico também
   const ana = await screen();

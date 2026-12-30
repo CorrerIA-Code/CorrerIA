@@ -110,7 +110,7 @@ describe("Qualquer hora", () => {
     for (let i = 0; i < 50 && !rows(); i++) await waits(20);
     const everyOne = rows();
     assert.ok(everyOne >= 2, `the preview has events today (${everyOne})`);
-    assert.match(render(app._renderMonth()).html, /<div class="day-busca">[\s\S]*aria-label="Procurar neste dia"/);
+    assert.match(render(app._renderMonth()).html, /<div class="day-search">[\s\S]*aria-label="Procurar neste dia"/);
     const h0 = new Date(new Date().setHours(0, 0, 0, 0));
     const seen = text(app._renderMonth());
     const title = ((app._events(h0, new Date(h0.getTime() + 864e5)).find((e) => e.summary && seen.includes(e.summary)) || {}).summary || "").split(" ")[0];
@@ -135,13 +135,13 @@ describe("Qualquer hora", () => {
     app._cursor = new Date();
     app._mode = "mes";
     const h = render(app._renderCalendar()).html;
-    assert.match(h, /<h1 class="page-title"><span class="mais-ic page-ic"[^>]*><svg[\s\S]*?<\/svg><\/span>Calendário<\/h1>/, "the title with its icon");
+    assert.match(h, /<h1 class="page-title"><span class="more-ic page-ic"[^>]*><svg[\s\S]*?<\/svg><\/span>Calendário<\/h1>/, "the title with its icon");
     assert.match(h, /<header class="brand-head">/, "the top of every screen");
-    assert.match(h, /<h2 class="cal-mes">[A-ZÇ][a-zç]+/, "the month below, smaller");
+    assert.match(h, /<h2 class="cal-month-name">[A-ZÇ][a-zç]+/, "the month below, smaller");
     assert.doesNotMatch(h, /class="cal-title"/, "not the class of the date picker (calendar.js), that centers it");
-    for (let i = 0; i < 50 && !/day-busca/.test(render(app._renderMonth()).html); i++) await waits(20);
+    for (let i = 0; i < 50 && !/day-search/.test(render(app._renderMonth()).html); i++) await waits(20);
     const m = render(app._renderMonth()).html;
-    const search = m.indexOf('class="day-busca"'), card = m.indexOf('class="panel agenda day-panel"');
+    const search = m.indexOf('class="day-search"'), card = m.indexOf('class="panel agenda day-panel"');
     assert.ok(search > 0 && card > search, `the Procurar before the day card (${search}, ${card})`);
     assert.doesNotMatch(m.slice(card), /Procurar neste dia/, "and not inside it");
   });

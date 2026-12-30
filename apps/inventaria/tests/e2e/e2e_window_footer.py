@@ -95,10 +95,10 @@ DIALOGS = [
 GAP = """async () => { const d = topo(); if (!d) return null; const p = [...d.querySelectorAll('.dlg-f')].pop(), m = d.querySelector('.dlg-b'), bs = p ? [...p.querySelectorAll('button, a')].filter((x) => x.offsetParent) : [], b = bs[0]; if (!b || !m) return null;
   const q = INV_T.dialogScroll(d), antes = q.scrollTop, rola = q.scrollHeight - q.clientHeight, linha = [];
   for (const y of [0, 0.5, 1]) { q.scrollTop = rola * y; await dorme(40); linha.push(!INVISIVEL.test(getComputedStyle(p).boxShadow)); }
-  const naTela = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.sr-only, .fora');
+  const naTela = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.sr-only, .outside');
   let fim = -1e9, quem = '';
   for (const e of m.querySelectorAll('*')) { if (!naTela(e) || e.closest('.shut > .lbl')) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (s.position === 'absolute' || s.position === 'fixed') continue;
-    const cheio = e.matches('input, textarea, select, button, a, img, svg, video, li, .switch, .prog, .field.shut') || (parseFloat(s.borderBottomWidth) > 0 && s.borderBottomStyle !== 'none') || s.backgroundColor !== 'rgba(0, 0, 0, 0)';
+    const cheio = e.matches('input, textarea, select, button, a, img, svg, video, li, .switch, .program, .field.shut') || (parseFloat(s.borderBottomWidth) > 0 && s.borderBottomStyle !== 'none') || s.backgroundColor !== 'rgba(0, 0, 0, 0)';
     let y = cheio ? r.bottom : -1e9;
     for (const t of e.childNodes) if (t.nodeType === 3 && t.data.trim()) { const g = document.createRange(); g.selectNodeContents(t); const w = [...g.getClientRects()]; if (w.length) y = Math.max(y, w[w.length - 1].bottom); }
     if (y > fim) { fim = y; quem = e.className && e.className.baseVal === undefined ? e.tagName + '.' + e.className : e.tagName; } }
@@ -160,13 +160,13 @@ class Dialogs:
         if how in ("nota", "gasto"):
             pg.evaluate("""async (gasto) => { await abreJanela(async (T) => { const v = await T.API.get('api/nfce/estado');
               if (gasto) v.gerencia = { ligado: true, contas: [1, 2, 3, 4].map((n) => ({ id: 'c' + n, nome: 'Banco ' + n, cartao: n % 2 === 0 })), categorias: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: 'k' + n, nome: 'Categoria ' + n })) };
-              F('GET', '^api/nfce/estado$', v); T.openFiscalReceipt(); await ate(() => topo() && topo().querySelector('#nfce-arq')); await dorme(200); }); }""", how == "gasto")
-            pg.set_input_files("dialog[open] #nfce-arq", self.file)
+              F('GET', '^api/nfce/estado$', v); T.openFiscalReceipt(); await ate(() => topo() && topo().querySelector('#nfce-file')); await dorme(200); }); }""", how == "gasto")
+            pg.set_input_files("dialog[open] #nfce-file", self.file)
             pg.wait_for_selector("dialog[open] .nfce-li")
             if how == "gasto":
                 pg.locator('dialog[open] [data-nfce="ir-fin"]').click()
-                pg.wait_for_selector("dialog[open] .nfce-ger")
-                pg.evaluate("async () => { const c = topo().querySelector('#nfce-ger-on'); if (!c.checked) c.click(); await dorme(120); const k = topo().querySelector('[data-nfce=\"ger-forma\"][data-v=\"credito\"]'); if (k) k.click(); await dorme(120); }")
+                pg.wait_for_selector("dialog[open] .nfce-gerencia")
+                pg.evaluate("async () => { const c = topo().querySelector('#nfce-gerencia-on'); if (!c.checked) c.click(); await dorme(120); const k = topo().querySelector('[data-nfce=\"ger-forma\"][data-v=\"credito\"]'); if (k) k.click(); await dorme(120); }")
             return
         pg.evaluate(f"async () => abreJanela(async (T) => {{ {how}; }})")
 

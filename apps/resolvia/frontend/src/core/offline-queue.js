@@ -430,8 +430,8 @@ export const QueueMixin = (Base) =>
       if (!xs.length) return nothing;
       const idle = xs.filter((e) => e.erro).length;
       const so = idle === xs.length;
-      return html`<div class="panel items fila" data-card="fila">
-        <div class="mais-head"><span class="mais-ic ${so ? "late" : ""}" aria-hidden="true">${icon(so ? "circle-alert" : "wifi-off")}</span><h2>${so ? "Não deu para mandar" : "Vai quando a conexão voltar"}</h2><small class="mh-count">${xs.length}</small></div>
+      return html`<div class="panel items queue" data-card="fila">
+        <div class="more-head"><span class="more-ic ${so ? "late" : ""}" aria-hidden="true">${icon(so ? "circle-alert" : "wifi-off")}</span><h2>${so ? "Não deu para mandar" : "Vai quando a conexão voltar"}</h2><small class="mh-count">${xs.length}</small></div>
         ${repeat(xs, (e) => e.id, (e) => this._renderFromQueue(e, !listId))}
         ${idle ? html`<div class="btn-row sec-actions"><button class="btn outline sm" @click=${() => this._queueAgain()}>${icon("rotate-cw")}Tentar de novo</button></div>` : nothing}
       </div>`;
@@ -444,7 +444,7 @@ export const QueueMixin = (Base) =>
       const due = newItem && e.novo.date && this._dueOn() ? dueInfo(e.novo.time ? `${e.novo.date}T${e.novo.time}:00` : e.novo.date) : null;
       const opens = newItem ? () => this._openFromQueue(e) : null;
       return html`<div class="item" data-key=${e.id} style=${withList && l ? colorVars(l.color, this._dark) : ""}>
-        <span class="fila-ic" aria-hidden="true">${icon(newItem ? "plus" : done ? "check" : "rotate-ccw")}</span>
+        <span class="queue-ic" aria-hidden="true">${icon(newItem ? "plus" : done ? "check" : "rotate-ccw")}</span>
         <div class="it-body" @click=${() => opens && opens()}>
           <div class="it-text" ?data-abre=${newItem} role=${newItem ? "button" : nothing} tabindex=${newItem ? "0" : nothing} @keydown=${(ev) => opens && this._key(ev, opens)}>${e.nome}</div>
           ${e.erro ? html`<div class="it-why">${icon("circle-alert")}<span>${e.erro}</span></div>` : nothing}

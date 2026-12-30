@@ -32,28 +32,28 @@
   };
 
   const OF_LIST = `
-    :host { display: block; position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding: 14px 0 10px; border-top: 1px solid var(--line, var(--rv-line, currentColor)); background: inherit; container-type: inline-size; --site-cor: var(--accent, var(--rv-accent, #ffb547)); }
+    :host { display: block; position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding: 14px 0 10px; border-top: 1px solid var(--line, var(--rv-line, currentColor)); background: inherit; container-type: inline-size; --site-color: var(--accent, var(--rv-accent, #ffb547)); }
     :host([hidden]) { display: none; }
     :host::after { content: ""; position: absolute; inset: 100% 0 auto; height: 28px; background: inherit; } /* o vão embaixo da barra, sem a lista do app aparecendo */
     @media (max-height: 700px) { :host { position: static; } :host::after { display: none; } }
     * { box-sizing: border-box; }
-    .alto { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 8px; }
-    .alto span { font: 600 17px/1.2 var(--font-d, var(--font-c, var(--font-display, var(--rv-display, system-ui)))); }
+    .upper { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 8px; }
+    .upper span { font: 600 17px/1.2 var(--font-d, var(--font-c, var(--font-display, var(--rv-display, system-ui)))); }
     a, button { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
     svg { display: block; flex: none; width: 22px; height: 22px; }
-    .conta { display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -6px -4px 0; border-radius: 10px; }
-    .conta svg, .so svg { width: 20px; height: 20px; opacity: .75; }
+    .account { display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -6px -4px 0; border-radius: 10px; }
+    .account svg, .only svg { width: 20px; height: 20px; opacity: .75; }
     .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 4px; }
     .app { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 40px; padding: 6px 8px; border-radius: 10px; font-size: 14px; line-height: 1.2; font-weight: 500; }
-    .app[aria-current] { background: var(--card, var(--surface, transparent)); box-shadow: inset 3px 0 0 var(--site-cor); font-weight: 600; }
-    .so { display: none; width: 100%; min-height: 40px; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
-    :focus-visible { outline: 2px solid var(--accent-text, var(--site-cor)); outline-offset: -2px; }
-    @container (max-width: 150px) { .alto, .apps { display: none; } .so { display: grid; } }`;
+    .app[aria-current] { background: var(--card, var(--surface, transparent)); box-shadow: inset 3px 0 0 var(--site-color); font-weight: 600; }
+    .only { display: none; width: 100%; min-height: 40px; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent-text, var(--site-color)); outline-offset: -2px; }
+    @container (max-width: 150px) { .upper, .apps { display: none; } .only { display: grid; } }`;
   // na raiz da tela: a versão embaixo da lista fica logo depois dela, e a seta diz que o nome do app abre a lista
   const FROM_SCREEN = `
     apps-do-site:not([hidden]) { display: block !important; } /* com a barra recolhida, os apps escondem o que não é tela: aqui fica o botão */
     apps-do-site:not([hidden]) ~ .side-foot { position: relative; z-index: 2; margin-top: 0; padding-top: 6px; }
-    .com-lista::after { content: ""; display: inline-block; flex: none; vertical-align: -2px; width: 16px; height: 16px; margin-left: 3px; background: currentColor; opacity: .7;
+    .with-list::after { content: ""; display: inline-block; flex: none; vertical-align: -2px; width: 16px; height: 16px; margin-left: 3px; background: currentColor; opacity: .7;
       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }`;
 
@@ -64,15 +64,15 @@
       if (!s || this.shadowRoot) return;
       const r = this.attachShadow({ mode: "open" });
       r.adoptedStyleSheets = [sheet(OF_LIST)];
-      r.innerHTML = `<div class="alto"><span>Módulos</span><a class="conta" href="${esc(s.conta)}" target="_top" aria-label="A sua conta" title="${esc(s.pessoa)}">${PERSON}</a></div>
+      r.innerHTML = `<div class="upper"><span>Módulos</span><a class="account" href="${esc(s.conta)}" target="_top" aria-label="A sua conta" title="${esc(s.pessoa)}">${PERSON}</a></div>
         <nav class="apps" aria-label="Módulos">${s.apps.map((a) => `<a class="app" href="${esc(a.endereco)}" target="_top" data-app="${esc(a.id)}"${a.id === s.atual ? ' aria-current="page"' : ""}>${a.icone || ""}<span>${esc(a.nome)}</span></a>`).join("")}</nav>
-        <button type="button" class="so" aria-label="Módulos" title="Módulos">${GRID}</button>`;
+        <button type="button" class="only" aria-label="Módulos" title="Módulos">${GRID}</button>`;
       r.addEventListener("click", (e) => {
         const a = e.target.closest("[data-app]");
         if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
           e.preventDefault();
           s.abrir(a.getAttribute("data-app"));
-        } else if (e.target.closest(".so")) s.escolher();
+        } else if (e.target.closest(".only")) s.escolher();
       });
     }
   }
@@ -94,8 +94,8 @@
     }, true);
     const mark = () => {
       for (const el of root.querySelectorAll(NAME)) {
-        if (el.classList.contains("com-lista")) continue;
-        el.classList.add("com-lista");
+        if (el.classList.contains("with-list")) continue;
+        el.classList.add("with-list");
         el.setAttribute("aria-label", "Módulos");
         el.title = "Módulos";
       }

@@ -60,7 +60,7 @@ class Screen1165(unittest.TestCase):
     def test_substituir_retrair_tudo_e_divisoria_fixa(self):
         self.assertIn(":scope > .imp-tiles", self.js)
         self.assertIn('const fixedRows = (root) => rowsBetween(root, { forma: ".dlg-b .form", campo: ".field"', self.js)
-        self.assertIn(".dlg-b .form > .fixo-fim", self.css)
+        self.assertIn(".dlg-b .form > .fixed-end", self.css)
 
 class ConsumablesReport(unittest.TestCase):
     def test_dados_e_pdf_com_consumiveis(self):

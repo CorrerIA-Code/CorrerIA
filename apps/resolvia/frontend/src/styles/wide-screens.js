@@ -15,16 +15,16 @@ export const wideScreensStyles = css`
       max-height: min(86%, calc(100% - 120px)); /* Numa tela baixa, 60 px livres embaixo: o aviso de duas linhas não cobre os botões */
       margin: auto;
       border-radius: 24px;
-      --pe-baixo: 22px;
+      --footer-bottom: 22px;
       animation-name: rv-pop;
     }
     /* A pergunta «Salvar as mudanças?» (unsaved-changes.js) no mesmo meio das outras, ao lado da barra; a página que é só a janela não tem barra (as caixas
        de escolha, que abrem fora do app: www/index.html) */
-    .root:not(.janela) .sair-fundo {
+    .root:not(.window) .leave-backdrop {
       padding-left: calc(var(--rv-side-w) + 20px);
     }
     /* As janelas de adicionar e de editar com o dobro da largura (até 1280 px), 24 px de folga de cada lado */
-    .sheet.larga {
+    .sheet.is-wide {
       max-width: min(1280px, calc(100vw - var(--rv-side-w) - 48px));
     }
   }
@@ -47,7 +47,7 @@ export const wideScreensStyles = css`
     .now-cards > .panel {
       margin: 0;
     }
-    .now-cards > .panel.fechada {
+    .now-cards > .panel.folded {
       align-self: start;
     }
     .now-cards > .panel:only-of-type {
@@ -194,7 +194,7 @@ export const wideScreensStyles = css`
       padding: 10px 0 12px; 
       border-bottom: 1px solid var(--rv-line);
     }
-    .panel.grp.fechada > .grp-head {
+    .panel.grp.folded > .grp-head {
       padding-bottom: 10px;
     }
     .grp-head .sec-ic {
@@ -256,7 +256,7 @@ export const wideScreensStyles = css`
       gap: 18px;
       margin: 0 0 18px;
     }
-    .page .home-top > .agora-linha,
+    .page .home-top > .now-line,
     .page .home-top > .home-search {
       order: -1;
       grid-column: 1 / -1;
@@ -273,21 +273,21 @@ export const wideScreensStyles = css`
     }
     /* o número da folha cresce com ela, como no InventarIA */
     .home-top .hero-big {
-      --alto: clamp(76px, 8vw, 104px);
+      --upper: clamp(76px, 8vw, 104px);
     }
     /* O resumo no cartão Resumo, sem a linha de cima (o título separa) nem a do fim */
-    .home-top > .panel.home-resumo {
+    .home-top > .panel.home-summary {
       display: block;
       margin: 0;
     }
-    .home-top > .panel.home-resumo.fechada {
+    .home-top > .panel.home-summary.folded {
       align-self: start;
     }
-    .home-resumo > .facts {
+    .home-summary > .facts {
       margin: 0;
       border-top: 0;
     }
-    .home-resumo .fact-row:last-child {
+    .home-summary .fact-row:last-child {
       border-bottom: 0;
     }
     .facts {
@@ -329,15 +329,15 @@ export const wideScreensStyles = css`
       margin-top: 22px;
       margin-bottom: 40px;
     }
-    .panel.alto-lista + .groups {
+    .panel.upper-list + .groups {
       margin-top: 8px;
     }
     /* Com a barra lateral à vista, os Gráficos e o Relatório só nela */
-    .more-menu li.na-lateral {
+    .more-menu li.in-side {
       display: none;
     }
     /* E o ‹ Mais dos Gráficos e do Relatório (abertos pela barra lateral, não pelo Mais) */
-    .uplink.na-lateral {
+    .uplink.in-side {
       display: none;
     }
   }

@@ -22,7 +22,7 @@ var ICO_X = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.
 function restoreRow(name, sub, conf, key, question, i){
   var buildButtonAttrs = function(suffix){ return attrs({['data-' + key + suffix]:i}); };
   return html`<li><div><b>${name}</b><span>${sub}</span></div>${
-    conf ? html`<span class="conf">${question}<button type="button" class="btn" ${buildButtonAttrs('-sim')}>${ICO_REST}Restaurar</button><button type="button" class="ghost big" ${buildButtonAttrs('-nao')}>${ICO_X}Cancelar</button></span>`
+    conf ? html`<span class="confirm">${question}<button type="button" class="btn" ${buildButtonAttrs('-sim')}>${ICO_REST}Restaurar</button><button type="button" class="ghost big" ${buildButtonAttrs('-nao')}>${ICO_X}Cancelar</button></span>`
       : html`<button type="button" class="ghost big" ${buildButtonAttrs('')}>${ICO_REST}Restaurar</button>`}</li>`;
 }
 
@@ -37,7 +37,7 @@ function dialogNotice(msg){ return msg ? html`<p class="hint${msg.err ? ' err' :
 function restoreList(l, msg, blank, id, m, conf, question, row){
   if (msg && !(msg.err && l.length)) return dialogNotice(msg);
   if (!l.length) return html`<p class="hint">${blank}</p>`;
-  return html`${dialogNotice(msg)}<ul class="ver-lista" id="${id}">${l.map(function(v, i){
+  return html`${dialogNotice(msg)}<ul class="see-list" id="${id}">${l.map(function(v, i){
     var t = row(v);
     return restoreRow(t[0], t[1], conf === i, m, question, i);
   })}</ul>`;
@@ -67,7 +67,7 @@ export function loadsVersions(){
   fetch('api/versoes', {cache:'no-store'}).then(jsonResponse).then(function(j){ VERSIONS = arr(j.versoes); if (DLG && DLG.ver) dialogBody(htmlVersions()); })
     .catch(function(e){ if (DLG && DLG.ver) dialogBody(dialogError(e, 'versoes')); });
 }
-$('verBtn').addEventListener('click', function(){
+$('see-btn').addEventListener('click', function(){
   viewConf = null;
   if (MODE !== 'addon'){ openDialog('Versões anteriores', 'h-ver', htmlVersions({t:'No Home Assistant, aqui aparecem as cópias.'})); return; }
   openDialog('Versões anteriores', 'h-ver', '', versionsClick);
@@ -79,9 +79,9 @@ $('verBtn').addEventListener('click', function(){
 var BACKUPS = null, bkConf = null;
 function sizeTxt(n){ return n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 export function renderBackups(){
-  $('bkCriar').disabled = $('bkAuto').disabled = !!DATA.nao_abriu || !!(BACKUPS && BACKUPS.disponivel === false);
-  $('bkMsg').className = 'hint'; tryHere($('bkMsg'));
-  $('bkMsg').textContent = BACKUPS && BACKUPS.disponivel === false ? ofHome().noFolder('EconomIA')
+  $('backup-create').disabled = $('backup-auto').disabled = !!DATA.nao_abriu || !!(BACKUPS && BACKUPS.disponivel === false);
+  $('backup-msg').className = 'hint'; tryHere($('backup-msg'));
+  $('backup-msg').textContent = BACKUPS && BACKUPS.disponivel === false ? ofHome().noFolder('EconomIA')
     : BACKUPS && BACKUPS.sem_espaco && state.opcoes.backup_auto !== false ? 'O backup sozinho está parado: há menos de 2\u00a0GB livres no ' + ofHome().maquina + '. Libere espaço.' : '';
 }
 function htmlBackups(msg){
@@ -90,7 +90,7 @@ function htmlBackups(msg){
   });
 }
 export function loadsBackups(){
-  if (MODE !== 'addon'){ $('bkMsg').className = 'hint'; $('bkMsg').textContent = 'No Home Assistant, o backup vai para a pasta share/economia.'; return; }
+  if (MODE !== 'addon'){ $('backup-msg').className = 'hint'; $('backup-msg').textContent = 'No Home Assistant, o backup vai para a pasta share/economia.'; return; }
   var na = DLG && DLG.bk ? DLG : null;
   if (na && na.semLista) dialogBody(IS_LOADING);  // o Tentar de novo da janela
   fetch('api/backups', {cache:'no-store'}).then(jsonResponse).then(function(j){
@@ -100,7 +100,7 @@ export function loadsBackups(){
     bkConf = null; if (DLG && DLG.bk){ DLG.semLista = false; dialogBody(htmlBackups()); }
   })
     .catch(function(e){
-      $('bkMsg').className = 'hint err'; $('bkMsg').textContent = noResponseTxt(e); tryHere($('bkMsg'), 'backups');
+      $('backup-msg').className = 'hint err'; $('backup-msg').textContent = noResponseTxt(e); tryHere($('backup-msg'), 'backups');
       // A lista de antes fica; sem nenhum backup nela, vale o erro (o que não respondeu não é «Nenhum backup.»)
       if (DLG && DLG.bk && !arr(BACKUPS && BACKUPS.backups).length){ DLG.semLista = true; dialogBody(dialogError(e, 'backups')); }
     });
@@ -119,26 +119,26 @@ function backupsClick(e){
     })
     .catch(function(err){ bkConf = null; dialogBody(htmlBackups({t:errorMsg(err), err:true})); });
 }
-$('bkVer').addEventListener('click', function(){
+$('backup-see').addEventListener('click', function(){
   bkConf = null;
   if (MODE !== 'addon'){ openDialog('Backups', 'h-bk', htmlBackups({t:'No Home Assistant, aqui aparecem os backups da pasta share/economia.'})); return; }
   openDialog('Backups', 'h-bk', BACKUPS ? htmlBackups() : '', backupsClick);
   DLG.bk = true; DLG.semLista = !BACKUPS;
   loadsBackups();
 });
-$('bkCriar').addEventListener('click', function(){
+$('backup-create').addEventListener('click', function(){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão grava o backup na pasta share/economia.'); return; }
   var b = this; travar(b);
   fetch('api/backup', {method:'POST'})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui criar o backup. Tente de novo.'); return j; }); })
     .then(function(j){ BACKUPS = j; bkConf = null; renderBackups(); toast('Backup criado'); })
-    .catch(function(err){ $('bkMsg').className = 'hint err'; $('bkMsg').textContent = errorMsg(err); })
+    .catch(function(err){ $('backup-msg').className = 'hint err'; $('backup-msg').textContent = errorMsg(err); })
     .then(function(){ b.disabled = !!(BACKUPS && BACKUPS.disponivel === false); });
 });
 
-$('dadosVer').addEventListener('click', function(){ $('verBtn').click(); });
-$('dadosBackups').addEventListener('click', function(){ $('bkVer').click(); });
-$('dadosEntendi').addEventListener('click', function(){
+$('data-see').addEventListener('click', function(){ $('see-btn').click(); });
+$('data-backups').addEventListener('click', function(){ $('backup-see').click(); });
+$('data-got-it').addEventListener('click', function(){
   var b = this; travar(b);
   fetch('api/dados/entendi', {method:'POST'}).then(function(r){ if (!r.ok) throw new Error(); renderData({}); })
     .catch(function(){ toast(noHA()); }).then(function(){ b.disabled = false; });
@@ -148,11 +148,11 @@ $('dadosEntendi').addEventListener('click', function(){
 $('zeroBtn').addEventListener('click', function(){
   var n = state.lista.length, h = arr(state.historico).length;
   $('zeroTxt').textContent = DATA.nao_abriu ? 'A lista, o perfil e as configurações começam vazios. O arquivo que não abriu continua guardado.' : 'Saem ' + n + (n === 1 ? ' item' : ' itens') + ' da lista' + (h ? ', ' + h + ' do histórico' : '') + ', o perfil, as lojas e as ofertas. Uma cópia fica em Versões anteriores.';
-  $('zeroConf').hidden = false; $('zeroBtn').hidden = true; $('zeroMsg').textContent = '';
+  $('zero-confirm').hidden = false; $('zeroBtn').hidden = true; $('zeroMsg').textContent = '';
 });
-$('zeroNao').addEventListener('click', function(){ $('zeroConf').hidden = true; $('zeroBtn').hidden = false; });
-$('zeroSim').addEventListener('click', function(){
-  var b = this, end = function(){ $('zeroConf').hidden = true; $('zeroBtn').hidden = false; b.disabled = false; };
+$('zero-no').addEventListener('click', function(){ $('zero-confirm').hidden = true; $('zeroBtn').hidden = false; });
+$('zero-yes').addEventListener('click', function(){
+  var b = this, end = function(){ $('zero-confirm').hidden = true; $('zeroBtn').hidden = false; b.disabled = false; };
   if (MODE !== 'addon'){ end(); toast('No Home Assistant, este botão apaga tudo (com uma cópia em Versões anteriores).'); return; }
   travar(b);
   fetch('api/zerar', {method:'POST'})

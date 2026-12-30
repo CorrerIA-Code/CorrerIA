@@ -106,16 +106,16 @@ export const WhoDid = (Base) =>
     /** Done with points: the initial of who got them, in their color, and the points. */
     _renderWon(who, points) {
       if (!who) return html`<span class="pts got">+${points}</span>`;
-      if (who === ALL) return html`<span class="won todos" title="Todos ganharam ${points}" aria-label="Todos ganharam ${points} ${points === 1 ? "ponto" : "pontos"}"><span class="won-who">${icon("users")}</span>+${points}</span>`;
+      if (who === ALL) return html`<span class="won everyone" title="Todos ganharam ${points}" aria-label="Todos ganharam ${points} ${points === 1 ? "ponto" : "pontos"}"><span class="won-who">${icon("users")}</span>+${points}</span>`;
       return html`<span class="won" style=${colorVars(this._pColor(who), this._dark)} title="${who} ganhou ${points}" aria-label="${who} ganhou ${points} ${points === 1 ? "ponto" : "pontos"}"><span class="won-who">${initial(who)}</span>+${points}</span>`;
     }
 
     /** Header of a Recompensas section: an icon tile like the Prêmios one, the name and a count. */
     _panelHead(ic, tone, title, small = "", { cls = "", smallCls = "", extra = nothing, anel: ringShape = null, cor: color = "" } = {}) {
       // `anel` [feitos, total, atrasado] no lugar do «X de Y»
-      const ring = ringShape && ringShape[1] ? html`<span class="head-anel" aria-label="${ringShape[0]} de ${ringShape[1]}">${ringOf(...ringShape)}</span>` : nothing;
+      const ring = ringShape && ringShape[1] ? html`<span class="head-ring" aria-label="${ringShape[0]} de ${ringShape[1]}">${ringOf(...ringShape)}</span>` : nothing;
       // Cor, o ícone na cor de quem o grupo é (o cômodo, a pessoa), como o de uma lista; o resto na cor do app
-      const sic = color ? html`<span class="sec-ic cor" style=${color}>${icon(ic)}</span>` : html`<span class="sec-ic ${tone}">${icon(ic)}</span>`;
+      const sic = color ? html`<span class="sec-ic color" style=${color}>${icon(ic)}</span>` : html`<span class="sec-ic ${tone}">${icon(ic)}</span>`;
       // O título e a contagem no .sec-tx: sem lugar para os dois na linha, a contagem desce para baixo do título
       return html`<div class="chores-head sec-head ${cls}">${sic}<span class="sec-tx"><span class="overline">${title}</span>${small ? html`<small class=${smallCls}>${small}</small>` : nothing}</span>${ring}${extra}</div>`;
     }
@@ -140,7 +140,7 @@ export const WhoDid = (Base) =>
       const allTip = demerit ? `Foram todos (−${points} cada)` : `Todos fizeram${points > 0 ? ` (+${points} cada)` : ""}`;
       return html`<div class="qwho" role="group" aria-label="${demerit ? "Quem foi" : "Quem fez"} ${title}">
         ${people.map((p) => html`<button class="qw-btn" style=${colorVars(this._pColor(p), this._dark)} aria-label=${one(p)} title=${hint(p)} @click=${() => go(p)}>${initial(p)}</button>`)}
-        ${s.participants.length > 1 ? html`<button class="qw-btn todos" aria-label=${allItems} title=${allTip} @click=${() => go(ALL)}>${icon("users")}</button>` : nothing}
+        ${s.participants.length > 1 ? html`<button class="qw-btn everyone" aria-label=${allItems} title=${allTip} @click=${() => go(ALL)}>${icon("users")}</button>` : nothing}
       </div>`;
     }
 
@@ -316,7 +316,7 @@ export const WhoDid = (Base) =>
           ${s.participants.map(
             (p) => html`<button class="who-btn" style=${colorVars(this._pColor(p), this._dark)} @click=${() => go(p)}><span class="avatar">${initial(p)}</span><b>${p}</b></button>`,
           )}
-          ${s.participants.length > 1 ? html`<button class="who-btn todos" @click=${() => go(ALL)} aria-label="Todos fizeram${points > 0 ? `: +${points} para cada um` : ""}"><span class="avatar">${icon("users")}</span><b>Todos</b></button>` : nothing}
+          ${s.participants.length > 1 ? html`<button class="who-btn everyone" @click=${() => go(ALL)} aria-label="Todos fizeram${points > 0 ? `: +${points} para cada um` : ""}"><span class="avatar">${icon("users")}</span><b>Todos</b></button>` : nothing}
         </div>
       </div>`;
     }
@@ -334,7 +334,7 @@ export const WhoDid = (Base) =>
               <span class="avatar xl">${initial(p)}</span><b>${p}</b>
             </button>`,
           )}
-          ${s.participants.length > 1 ? html`<button class="who-btn todos" @click=${() => f.run(ALL)} aria-label="${dm ? `Foram todos: −${f.points} para cada um` : `Todos fizeram${f.points ? `: +${f.points} para cada um` : ""}`}"><span class="avatar xl">${icon("users")}</span><b>Todos</b></button>` : nothing}
+          ${s.participants.length > 1 ? html`<button class="who-btn everyone" @click=${() => f.run(ALL)} aria-label="${dm ? `Foram todos: −${f.points} para cada um` : `Todos fizeram${f.points ? `: +${f.points} para cada um` : ""}`}"><span class="avatar xl">${icon("users")}</span><b>Todos</b></button>` : nothing}
         </div>
         ${dm ? nothing : html`<button class="btn outline" style="width:100%" @click=${() => f.run("")}>${icon("x")}Ninguém do placar (sem pontos)</button>`}`;
     }

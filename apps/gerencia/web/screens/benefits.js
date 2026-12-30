@@ -167,31 +167,31 @@ function benCards(b) {
   const c = String(b.origem || '').startsWith('conta:') ? accountOf(b.origem.slice(6)) : null, q = c && Array.isArray(b.cartoes) ? goalCards(b, c) : [];
   return q.map(x => x === 'debito' ? 'Débito' : 'Crédito' + (c.cartao_nivel ? ' ' + c.cartao_nivel : '')).join(' e ');
 }
-// O botão da linha redondo, só com o ícone (o .ia-b.so-ic do InventarIA); o nome no aria-label e no title
+// O botão da linha redondo, só com o ícone (o .ai-b.only-ic do InventarIA); o nome no aria-label e no title
 export const roundButton = (a, iconName, name, attributes = null, cls = '') =>
-  html`<button type="button" class="btn peq out redondo${cls}" data-a="${a}" ${attrs(attributes)} aria-label="${name}" title="${name}">${ic(iconName)}<span class="bt-t">${name}</span></button>`;
+  html`<button type="button" class="btn small out round${cls}" data-a="${a}" ${attrs(attributes)} aria-label="${name}" title="${name}">${ic(iconName)}<span class="bt-t">${name}</span></button>`;
 export function benefitRow(b) {
   const c = benefitCycle(b), account = c.restante != null;
   const sub = [account ? `${qtyBen(b, +b.total || 0)} ${byDuration(renewalTxt(b))}`.trim() : 'Vantagem', withWarranty(b) ? `até ${timeMonths(warrantyMonths(b))} a mais` : '', benCards(b),
     c.vencido ? `venceu em ${fData(pData(b.validade))}` : c.fim ? `renova em ${fData(pData(c.fim))}` : c.ate ? `vale até ${fData(pData(c.ate))}` : '', b.obs || ''].filter(Boolean).join(' · ');
   const pct = account && +b.total > 0 ? Math.min(100, (c.usado / +b.total) * 100) : 0;
-  return html`<div class="ben-row${c.vencido ? ' vencido' : ''}"><button class="ben-t" data-a="ben-editar" data-id="${b.id}"><b>${b.nome}</b><span>${sub}</span>${b.descricao ? html`<small class="ben-desc">${b.descricao}</small>` : ''}
-      ${account ? html`<span class="ben-barra" aria-hidden="true"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</button>
-    ${account ? html`<div class="ben-v"><b>${c.restante > 0 ? 'restam ' + asText(qtyBen(b, c.restante)) : 'acabou'}</b><small>de ${qtyBen(b, +b.total || 0)}</small></div>
-      ${roundButton('ben-usar', 'check', b.tipo === 'saldo' ? 'Usei' : 'Usei 1', { 'data-id': b.id, ...(c.restante > 0 && !c.vencido ? null : { disabled: true }) }, ' ben-usar')}` : ''}</div>`;
+  return html`<div class="benefit-row${c.vencido ? ' expired' : ''}"><button class="benefit-t" data-a="ben-editar" data-id="${b.id}"><b>${b.nome}</b><span>${sub}</span>${b.descricao ? html`<small class="benefit-desc">${b.descricao}</small>` : ''}
+      ${account ? html`<span class="benefit-bar" aria-hidden="true"><i style="width:${pct.toFixed(1)}%"></i></span>` : ''}</button>
+    ${account ? html`<div class="benefit-v"><b>${c.restante > 0 ? 'restam ' + asText(qtyBen(b, c.restante)) : 'acabou'}</b><small>de ${qtyBen(b, +b.total || 0)}</small></div>
+      ${roundButton('ben-usar', 'check', b.tipo === 'saldo' ? 'Usei' : 'Usei 1', { 'data-id': b.id, ...(c.restante > 0 && !c.vencido ? null : { disabled: true }) }, ' benefit-use')}` : ''}</div>`;
 }
 // uma linha de Milhas: o programa e a pessoa, o nível, o que vence e quantas trocas já dão; o saldo e o Resgatei
 export function milesRow(b) {
   const m = milesOf(b);
   const sub = [b.nivel || '', m.vence ? `vencem ${NF0.format(m.vence.qtd)} em ${fData(pData(m.vence.data))}` : '',
     m.da.length ? (m.da.length === 1 ? 'dá para 1 troca' : `dá para ${m.da.length} trocas`) : ''].filter(Boolean).join(' · ');
-  return html`<div class="ben-row mil-row"><button class="ben-t" data-a="ben-editar" data-id="${b.id}"><b>${milesName(b)}</b><span>${sub || 'Milhas'}</span></button>
-    <div class="ben-v"><b>${NF0.format(m.saldo)}</b><small>milhas</small></div>
-    <button class="btn peq out ben-usar" data-a="ben-usar" data-id="${b.id}" ?disabled=${!(m.saldo > 0)}>${ic('check', 'ic-s')}Resgatei</button></div>`;
+  return html`<div class="benefit-row miles-row"><button class="benefit-t" data-a="ben-editar" data-id="${b.id}"><b>${milesName(b)}</b><span>${sub || 'Milhas'}</span></button>
+    <div class="benefit-v"><b>${NF0.format(m.saldo)}</b><small>milhas</small></div>
+    <button class="btn small out benefit-use" data-a="ben-usar" data-id="${b.id}" ?disabled=${!(m.saldo > 0)}>${ic('check', 'ic-s')}Resgatei</button></div>`;
 }
 // As linhas de cada grupo no quadro recuado
-export const benBox = rows => html`<div class="sub-op ben-sub"><div class="sub-box ben-box">${rows}</div></div>`;
-export const noBenefit = outside => html`<p class="vazio">Nenhum benefício${outside.length ? ' valendo' : ''}. Toque em Adicionar.</p>`;
+export const benBox = rows => html`<div class="sub-op benefit-sub"><div class="sub-box benefit-box">${rows}</div></div>`;
+export const noBenefit = outside => html`<p class="empty-text">Nenhum benefício${outside.length ? ' valendo' : ''}. Toque em Adicionar.</p>`;
 export function moreBenefits() {
   requestBenefitBatch();
   // os vencidos e os de um fixo que acabou ou de uma conta que saiu: no fim, recolhidos (as milhas ficam sempre em cima)
@@ -199,11 +199,11 @@ export function moreBenefits() {
   // Os de uma conta com cartão de crédito ficam no Benefícios de Cartões
   const general = b => !isFromCard(b);
   const M = S.d.beneficios.filter(isMiles), L = S.d.beneficios.filter(b => !isMiles(b) && !ended(b) && general(b)), outside = S.d.beneficios.filter(b => ended(b) && general(b));
-  let h = doMerge(chunks([moreHeader('gift', 'Benefícios Gerais', '', L.length || M.length ? foldLabel('#beneficios > .ben-grupo > .ben-grupo-cab', '#beneficios') : ''), moreLead('O que você ganha por pagar um plano ou ter uma conta: créditos, vantagens e milhas. Toque no ✓ para descontar.')]));
+  let h = doMerge(chunks([moreHeader('gift', 'Benefícios Gerais', '', L.length || M.length ? foldLabel('#beneficios > .benefit-group > .benefit-group-header', '#beneficios') : ''), moreLead('O que você ganha por pagar um plano ou ter uma conta: créditos, vantagens e milhas. Toque no ✓ para descontar.')]));
   h = doMerge(h, (!L.length && !M.length) ? noBenefit(outside) : '');
   // Os grupos de dentro do cartão, com o Abrir tudo no título. Cada grupo (as milhas, cada conta ou fixo) fecha num toque no cabeçalho;
   // fechado, quantos ao lado
-  h = doMerge(h, M.length ? html`<div class="ben-grupo dobra-c" data-dobra="ben-g:milhas"><div class="ben-grupo-cab">${ic('plane', 'ic-s')}<b>Milhas</b><span class="fl-val">${M.length}</span></div>${benBox(chunks(M.map(milesRow)))}</div>` : '');
+  h = doMerge(h, M.length ? html`<div class="benefit-group fold-c" data-fold="ben-g:milhas"><div class="benefit-group-header">${ic('plane', 'ic-s')}<b>Milhas</b><span class="fl-val">${M.length}</span></div>${benBox(chunks(M.map(milesRow)))}</div>` : '');
   h = doMerge(h, byBenefitSource(L));
   // Sem o Novo benefício no fim (o Adicionar do alto, nesta tela, abre o Novo benefício)
   return html`<section class="card" id="beneficios">${h}${batchBlock('gerais')}${

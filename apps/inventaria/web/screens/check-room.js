@@ -54,17 +54,17 @@ export function viewCheck(id) {
       ${e.its.length > 6 ? searchField("conf", "Procurar neste cômodo", foldGroups(".mscreen.conferir")) : ""}
       ${zoneList.length ? zoneList.map((z) => group(`z:${z}`, z, "pin", e.its.filter((it) => zone(it) === z))) : group("todos", "Itens", "grid", e.its)}
       ${isLent.length ? groupMarkup("conferir-fechados", `${id}:emp`, "Emprestados", "user", plural(isLent.length, "item", "itens"), html`<ul class="ilist">${isLent.map((it) => itemRow(it, { mode: "room" }))}</ul>`) : ""}
-      <div class="selbar conf-pe"><p class="conf-n" role="status" data-slot="conf-n" ${renderInto(confBar(e))}></p><button type="button" class="btn primary" data-act="conf-terminar">${ic("check")}Terminar</button></div>
+      <div class="selbar confirm-footer"><p class="confirm-n" role="status" data-slot="conf-n" ${renderInto(confBar(e))}></p><button type="button" class="btn primary" data-act="conf-terminar">${ic("check")}Terminar</button></div>
     </div>`;
 }
 // terminada: o dia, quantos estavam aqui e os que não achou, cada um com o que fazer
 function confEnd(id, e) {
   const bt = (it, act, iconName, name) => html`<button type="button" class="btn${act === "item-apagar" ? " danger" : ""}" data-act="${act}" data-id="${it.id}">${ic(iconName)}${name}</button>`;
-  const row = (it) => itemRow(it, { mode: "room", pe: html`<div class="conf-acts" role="group" aria-label="${it.name}">${bt(it, "conf-achei", "achei", "Achei")}${bt(it, "item-move", "move", "Mudar de lugar")}${bt(it, "venda-vendido", "check", "Vendido")}${bt(it, "item-apagar", "trash", "Apagar")}</div>` });
+  const row = (it) => itemRow(it, { mode: "room", pe: html`<div class="confirm-acts" role="group" aria-label="${it.name}">${bt(it, "conf-achei", "achei", "Achei")}${bt(it, "item-move", "move", "Mudar de lugar")}${bt(it, "venda-vendido", "check", "Vendido")}${bt(it, "item-apagar", "trash", "Apagar")}</div>` });
   return html`<div class="mscreen conferir">
       <section class="panel" id="conf-fim"><h2>${sectionIcon("conferir")}Conferido em ${shortDate(e.fim)}</h2>
         <p class="lead">${!e.n ? "Nenhum item estava aqui." : e.n === 1 ? "1 item estava aqui." : `${e.nao.length ? "" : "Os "}${int(e.n)} itens estavam aqui.`}</p>
-        <div class="sec-acao"><button type="button" class="btn" data-act="conf-nova">${ic("refresh")}Conferir de novo</button></div></section>
+        <div class="sec-action"><button type="button" class="btn" data-act="conf-nova">${ic("refresh")}Conferir de novo</button></div></section>
       ${e.nao.length ? groupMarkup("conferir-fechados", `${id}:nao`, "Não achei", "close", plural(e.nao.length, "item", "itens"), html`<ul class="ilist">${e.nao.map(row)}</ul>`) : ""}
     </div>`;
 }
@@ -75,7 +75,7 @@ function confRender(id) {
     const on = e.marca(b.dataset.id) === b.dataset.v;
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
   }
-  for (const z of $$("#view .conferir .zone")) { const n = $('[data-slot="conf-g"]', z); if (n) n.textContent = `${int($$(".pk.on", z).length)} de ${int($$(".conf-li", z).length)}`; }
+  for (const z of $$("#view .conferir .zone")) { const n = $('[data-slot="conf-g"]', z); if (n) n.textContent = `${int($$(".pk.on", z).length)} de ${int($$(".confirm-li", z).length)}`; }
   const n = $('#view [data-slot="conf-n"]');
   if (n) draw(confBar(e), n);
 }

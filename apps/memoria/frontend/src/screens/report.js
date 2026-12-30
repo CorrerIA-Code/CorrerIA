@@ -113,7 +113,7 @@ export const ReportScreen = (Base) => class extends Base {
     // O alto de toda tela, com o título; o ‹ Mais só sem a barra lateral
     const head = this._renderHead("Relatório", null, !this._sideOn());
     // Sem folha nenhuma, quando o relatório aparece e o próximo passo (dizia só «Nenhum bloco.»)
-    if (this._dataFailedToOpen() || !hasSheet(this._data)) return html`<section class="page relatorio-tela">${head}${this._blank("clipboard-list", "Nenhuma folha", html`<p>O relatório aparece quando houver folhas escritas.</p>`, !this._allBlocks().length, true)}</section>`;
+    if (this._dataFailedToOpen() || !hasSheet(this._data)) return html`<section class="page report-screen">${head}${this._blank("clipboard-list", "Nenhuma folha", html`<p>O relatório aparece quando houver folhas escritas.</p>`, !this._allBlocks().length, true)}</section>`;
     const esc = this._repEscolhas;
     const pdf = this.api.reportUrl ? this.api.reportUrl(this._repQuery(false)).replace(/\/relatorio\?/, "/relatorio.pdf?") : "#";
     const nothingVal = !reportCards(this._data.app).length; // Todos os cartões escondidos, não há PDF
@@ -145,18 +145,18 @@ export const ReportScreen = (Base) => class extends Base {
           ${group("rep-bloco", "notebook", "Bloco", [opt("bloco", "", "Todos", "layers"), ...[...esc.blocos].sort((a, b) => !!a.arquivado - !!b.arquivado).map((b) => opt("bloco", b.id, b.nome, b.arquivado ? "archive" : "notebook", b.arquivado ? "" : color("bloco", b.id)))])}`,
         )
       : nothing;
-    return html`<section class="page relatorio-tela">
+    return html`<section class="page report-screen">
       ${head}
       ${/* Só o Filtros no cartão, e o Baixar PDF fora */ ""}
       <div class="rep-tools">
-        ${esc ? html`<div class="panel alto-lista">${filters}</div>` : nothing}
+        ${esc ? html`<div class="panel upper-list">${filters}</div>` : nothing}
         ${nothingVal
           ? html`<button type="button" class="btn primary" disabled>${icon("download")}Baixar PDF</button>`
           : html`<a class="btn primary" href=${pdf} download=${(esc && esc.pdf) || "anotacoes.pdf"} aria-disabled=${this._repEsperando ? "true" : "false"} @click=${(e) => this._downloadPdf(e)}>${icon("download")}Baixar PDF</a>`}
       </div>
       ${this._repErro
         ? again(this._repErro, () => this._repeatAgain())
-        : html`<rel-corpo class="rep-corpo" .html=${this._repHtml || ""}></rel-corpo>
+        : html`<rel-corpo class="rep-body" .html=${this._repHtml || ""}></rel-corpo>
           ${this._repHtml ? html`<button type="button" class="now-order" @click=${() => this._openSheet("relatorio")}>${icon("sliders-horizontal")}Ordem dos cartões</button>` : nothing}`}
     </section>`;
   }

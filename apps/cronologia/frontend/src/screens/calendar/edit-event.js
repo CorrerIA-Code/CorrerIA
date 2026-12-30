@@ -437,7 +437,7 @@ export const EditEvent = (Base) => class extends Base {
       </div>
       ${/* Começa › Horário › Até › Repete */ ""}
       ${f.allDay
-        ? html`<div class="field dp-field dp-ate">
+        ? html`<div class="field dp-field dp-end">
               <span class="flabel">Até${f.endDate ? html` <span class="tl">· ${plural(dayDiff(fromYmd(f.endDate), fromYmd(f.date)) + 1, "dia", "dias")}</span>` : nothing}</span>
               <date-pick .value=${f.endDate || ""} kind="nenhum" .none=${"Um dia"} .min=${f.date} .weekStart=${weekStart} .bid=${"cr-ate"} .label=${"Até"} @pick=${(e) => this._setForm({ endDate: e.detail.value > f.date ? e.detail.value : "" })}></date-pick>
             </div>`
@@ -470,7 +470,7 @@ export const EditEvent = (Base) => class extends Base {
             </div>`
         : nothing}
       <div class="sheet-actions">
-        ${f.mode === "add" && !f.dup ? html`<button class="btn outline outro" ?disabled=${f.saving} @click=${() => this._saveForm(true)}>${icon("plus")}Adicionar e abrir outro</button>` : nothing}
+        ${f.mode === "add" && !f.dup ? html`<button class="btn outline other" ?disabled=${f.saving} @click=${() => this._saveForm(true)}>${icon("plus")}Adicionar e abrir outro</button>` : nothing}
         <button class="btn primary" ?disabled=${f.saving} @click=${() => this._saveForm()}>${icon(f.mode === "add" ? "plus" : "check")}${f.saving ? "Salvando…" : f.mode === "add" ? "Adicionar" : "Salvar"}</button>
       </div>
     `;

@@ -32,7 +32,7 @@ export const WeatherMixin = (Base) =>
     _renderTime(e, before = "") {
       const t = e.allDay ? null : this._timeOf(e);
       const text = timeText(t);
-      return text ? html`${before}<span class="ev-tempo ${t.chove ? "chove" : ""}">${icon(WEATHER_IC[t.como] || (t.chove ? "cloud-rain" : "cloud"))}${text}</span>` : "";
+      return text ? html`${before}<span class="ev-weather ${t.chove ? "raining" : ""}">${icon(WEATHER_IC[t.como] || (t.chove ? "cloud-rain" : "cloud"))}${text}</span>` : "";
     }
 
     /** Na ficha, com a chance quando o serviço de tempo diz. */
@@ -46,9 +46,9 @@ export const WeatherMixin = (Base) =>
     _renderWeatherNotices() {
       const { avisos: itemList = [], silent = [] } = this._ix().tempo || {}, { inmet_page: page } = this._ix().pages || {};
       const missing = silent.length
-        ? [html`<details class="aviso-det tempo-aviso">
+        ? [html`<details class="notice-detail time-notice">
             <summary>${icon("cloud-lightning")}<span class="av-t">Os avisos de tempo não estão chegando<small>${silent.map((x) => `Os ${x.fonte}, desde ${when(x.desde, this._now)}`).join("; ")}</small></span>${icon("chevron-down", "av-ch")}</summary>
-            <div class="av-corpo"><p>${silent.some((x) => x.mudou) ? "A lista mudou de formato, e o CronologIA não consegue ler." : "O CronologIA não consegue ler a lista."} O CronologIA tenta de novo sozinho, e a previsão continua. Até lá, acompanhe pela TV, pelo rádio ou pelo site.</p>${page ? html`<a class="site" href=${page} target="_blank" rel="noopener noreferrer">Ver no INMET</a>` : nothing}</div>
+            <div class="av-body"><p>${silent.some((x) => x.mudou) ? "A lista mudou de formato, e o CronologIA não consegue ler." : "O CronologIA não consegue ler a lista."} O CronologIA tenta de novo sozinho, e a previsão continua. Até lá, acompanhe pela TV, pelo rádio ou pelo site.</p>${page ? html`<a class="site" href=${page} target="_blank" rel="noopener noreferrer">Ver no INMET</a>` : nothing}</div>
           </details>`]
         : [];
       const strips = itemList
@@ -56,9 +56,9 @@ export const WeatherMixin = (Base) =>
         .map(
           (a) => {
             const [link, opens] = a.fonte === "defesa" ? [a.link, "O que fazer em cada caso"] : [noticeLink(a, page), "Ver no INMET"];
-            return html`<details class="aviso-det tempo-aviso ${a.grau > 2 ? "grave" : ""}">
+            return html`<details class="notice-detail time-notice ${a.grau > 2 ? "serious" : ""}">
             <summary>${icon("cloud-lightning")}<span class="av-t">${noticeName(a)}<small>${whenNotice(a, this._now)}</small></span>${icon("chevron-down", "av-ch")}</summary>
-            <div class="av-corpo"><p>${a.texto}</p>${a.fazer ? html`<p>${a.fazer}</p>` : nothing}${a.quem ? html`<p>Fonte: ${a.quem}.</p>` : nothing}${link ? html`<a class="site" href=${link} target="_blank" rel="noopener noreferrer">${opens}</a>` : nothing}</div>
+            <div class="av-body"><p>${a.texto}</p>${a.fazer ? html`<p>${a.fazer}</p>` : nothing}${a.quem ? html`<p>Fonte: ${a.quem}.</p>` : nothing}${link ? html`<a class="site" href=${link} target="_blank" rel="noopener noreferrer">${opens}</a>` : nothing}</div>
           </details>`;
           },
         );

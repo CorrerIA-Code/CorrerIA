@@ -89,7 +89,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
       ${icon(ic)}<span>${label}</span>${badge ? html`<span class="side-badge" aria-label=${theyNeed(badge)}>${badge > 99 ? "99+" : badge}</span>` : nothing}${key ? html`<kbd>${key}</kbd>` : nothing}
     </button>`;
     return html`<aside class="side" aria-label="Navegação">
-      <div class="side-alto">${this._brand("side-brand", this._ladoCurto)}${this._foldsSide()}</div>
+      <div class="side-upper">${this._brand("side-brand", this._ladoCurto)}${this._foldsSide()}</div>
       <div class="side-nav">
         ${item("home", "", "Agora", "clock", attention)} ${item("search", "/buscar", "Tarefas", "square-check-big", 0, "/")}
         ${item("lists", "/minhas-listas", "Catálogo", "list-checks")}
@@ -101,12 +101,12 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
       ${lists.length
         ? html`<div class="side-h"><span>Listas</span><small>${lists.length}</small></div>
             ${'' /* O Procurar das listas; à vista também com uma lista só */}
-            <label class="side-busca">${icon("search")}<input type="search" placeholder="Procurar" aria-label="Procurar lista" .value=${this._sideQ || ""} @input=${(e) => (this._sideQ = e.target.value)} /></label>
-            <div class="side-lists" data-resultados>
-              ${sideShown.length ? nothing : html`<p class="side-vazio">${SEARCH_NOTHING}</p>`}
+            <label class="side-search">${icon("search")}<input type="search" placeholder="Procurar" aria-label="Procurar lista" .value=${this._sideQ || ""} @input=${(e) => (this._sideQ = e.target.value)} /></label>
+            <div class="side-lists" data-results>
+              ${sideShown.length ? nothing : html`<p class="side-empty">${SEARCH_NOTHING}</p>`}
               ${sideShown.map(
                 (l) => html`<button class="side-list" data-resultado data-caminho=${`/lista/${l.id}`} aria-current=${view.name === "list" && view.id === l.id ? "page" : "false"} style=${colorVars(l.color, this._dark)} @click=${() => this._go(`/lista/${l.id}`)}>
-                  ${l.icon ? html`<span class="side-tile">${icon(l.icon)}</span>` : html`<span class="side-tile sem"></span>`}<span class="sl-name">${l.name}</span><span class="sl-num">${l.pending || ""}</span>
+                  ${l.icon ? html`<span class="side-tile">${icon(l.icon)}</span>` : html`<span class="side-tile no"></span>`}<span class="sl-name">${l.name}</span><span class="sl-num">${l.pending || ""}</span>
                 </button>`,
               )}
             </div>`
@@ -123,7 +123,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     return html`<div class="top-acts">
       ${this._renderChatBtn()}${this._renderMicBtn()}
       ${'' /* Dentro de uma lista, nela, como o + da barra. O mesmo _addHere do + (em Mais › Listas, uma lista nova) */}
-      <button class="btn nova sm" aria-label=${this._addButtonLabel(this._view())} title=${this._addName(this._view())} @click=${() => this._addHere(this._view())}>${icon("plus")}Adicionar</button>
+      <button class="btn new-button sm" aria-label=${this._addButtonLabel(this._view())} title=${this._addName(this._view())} @click=${() => this._addHere(this._view())}>${icon("plus")}Adicionar</button>
     </div>`;
   }
 
@@ -136,8 +136,8 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     // Nada embaixo do título; sem conexão, quem diz é a faixa do alto (a .offline)
     return html`<header class="brand-head">
       ${this._renderBrandRow(name)}
-      ${up ? html`<button class="uplink ${up === "lateral" ? "na-lateral" : ""}" @click=${() => this._toMenu()}>${icon("chevron-left")}Mais</button>` : nothing}
-      <h1 class="page-title">${PAGE_IC[title] ? html`<span class="mais-ic page-ic" aria-hidden="true">${icon(PAGE_IC[title])}</span>` : nothing}${title}</h1>
+      ${up ? html`<button class="uplink ${up === "lateral" ? "in-side" : ""}" @click=${() => this._toMenu()}>${icon("chevron-left")}Mais</button>` : nothing}
+      <h1 class="page-title">${PAGE_IC[title] ? html`<span class="more-ic page-ic" aria-hidden="true">${icon(PAGE_IC[title])}</span>` : nothing}${title}</h1>
     </header>${title === "Agora" ? this._cardData() : nothing}`;
   }
 
@@ -198,11 +198,11 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     else if (this._sheet === "relatorio") body = this._renderRestockSheet(); // Relatório › Ordem dos cartões
     else if (this._sheet === "lista") body = this._renderNewListForm();
     else if (this._sheet === "crono") body = this._renderCrono(); // O Editar da CronologIA
-    const cr = this._sheet === "crono" ? `sheet-cr ${this._cq && this._cq.pronto ? "pronto" : ""}` : "";
+    const cr = this._sheet === "crono" ? `sheet-cr ${this._cq && this._cq.pronto ? "ready" : ""}` : "";
     const speak = this._stepSpeak();
     return html`
       <div class="scrim ${this._sheet === "chat" ? "chat-scrim" : ""}" @click=${() => this._requestClose()}></div>
-      <div class="sheet ${WIDE_DIALOGS.has(this._sheet) && !speak ? "larga" : ""} ${speak ? "falar" : ""} ${this._sheet === "chat" ? "sheet-chat" : ""} ${cr}" tabindex="-1" role="dialog" aria-modal="true" style=${this._chronoHeight()} @keydown=${(e) => e.key === "Escape" && this._requestClose()}>
+      <div class="sheet ${WIDE_DIALOGS.has(this._sheet) && !speak ? "is-wide" : ""} ${speak ? "speak" : ""} ${this._sheet === "chat" ? "sheet-chat" : ""} ${cr}" tabindex="-1" role="dialog" aria-modal="true" style=${this._chronoHeight()} @keydown=${(e) => e.key === "Escape" && this._requestClose()}>
         ${body}
       </div>
       ${this._renderLeave()}

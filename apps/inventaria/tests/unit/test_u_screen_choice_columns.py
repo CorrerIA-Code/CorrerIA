@@ -26,22 +26,22 @@ class Screen1172_2(unittest.TestCase):
     def test_mais_colunas_no_computador(self):
         self.assertIn(".pick-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5em), 1fr)); }", self.pc)
         # Num quadro estreito (o A cada do Avisar no celular), as escolhas ficam em duas colunas, e não uma por linha
-        self.assertIn(".chips.colunas { grid-template-columns: repeat(auto-fit, minmax(min(50% - 4px, 12.5em), 1fr)); }", self.pc)
+        self.assertIn(".chips.columns { grid-template-columns: repeat(auto-fit, minmax(min(50% - 4px, 12.5em), 1fr)); }", self.pc)
         self.assertIn(".chips.grid.durs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); }", self.pc)
         # no celular, as duas colunas de sempre
         self.assertIn(".pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }", self.css)
 
     def test_outra_ao_lado_do_um_ano(self):
         self.assertIn(".chips.grid.durs.sb-dur { grid-template-columns: repeat(7, minmax(0, 1fr)); }", self.pc)
-        self.assertIn(".chips.grid.sb-dur > .sb-dur-outra-c { grid-column: auto; }", self.pc)
-        self.assertIn('<div class="chips grid durs sb-dur" data-sc-grade role="radiogroup"', self.js)
+        self.assertIn(".chips.grid.sb-dur > .sb-dur-other-c { grid-column: auto; }", self.pc)
+        self.assertIn('<div class="chips grid durs sb-dur" data-choice-grid role="radiogroup"', self.js)
 
     def test_data_e_botoes_a_direita(self):
         for block in (self.css[self.css.index("@media (max-width: 680px) {"):], self.css[self.css.index("@container linha (max-width: 540px) {"):]):
             block = block[:block.index("\n}\n")]
             self.assertRegex(block, r"\.iacts\.durs \{[^}]*justify-content: flex-end; flex-wrap: wrap;")
-            # A data saiu de cima dos botões (vai na linha do nome, no .dur-li); os botões embaixo, na linha 5
-            self.assertIn(".ilist > li.ia-li.dur-li > .iacts { grid-column: 1 / -1; grid-row: 5; margin: 0; }", block)
+            # A data saiu de cima dos botões (vai na linha do nome, no .duration-li); os botões embaixo, na linha 5
+            self.assertIn(".ilist > li.ai-li.duration-li > .iacts { grid-column: 1 / -1; grid-row: 5; margin: 0; }", block)
             self.assertNotIn("> .iv-btn { flex: 1 0 100%", block)
             self.assertNotIn("justify-content: flex-start", block)
             self.assertNotIn(".ia-subst { margin-left: auto; }", block)
@@ -51,13 +51,13 @@ class Screen1172_2(unittest.TestCase):
         self.assertIn('<dd data-slot="dura-ate" class=${durTone(it) || nothing}>', self.js)
         f = self.js[self.js.index("const dateTone = "):]  # A mesma conta para o Dura até e para a validade
         f = f[:f.index("\n};\n")]
-        self.assertIn('if (g === "acabou") return "fim";', f)
-        self.assertIn('if (g === "semana") return "semana";', f)
-        self.assertIn('? "mes" : ""', f)
-        self.assertIn(".iv .ate.semana, .props dd.semana { color: var(--acaba-semana); font-weight: 600; }", self.css)
-        self.assertIn(".iv .ate.mes, .props dd.mes { color: var(--acaba-mes); font-weight: 600; }", self.css)
-        self.assertEqual(len(re.findall(r"--acaba-semana: #", self.css)), 3, "no claro e nos dois escuros")
-        self.assertEqual(len(re.findall(r"--acaba-mes: #", self.css)), 3)
+        self.assertIn('if (g === "acabou") return "at-end";', f)
+        self.assertIn('if (g === "semana") return "week";', f)
+        self.assertIn('? "month" : ""', f)
+        self.assertIn(".iv .ate.week, .props dd.week { color: var(--ends-week); font-weight: 600; }", self.css)
+        self.assertIn(".iv .ate.month, .props dd.month { color: var(--ends-month); font-weight: 600; }", self.css)
+        self.assertEqual(len(re.findall(r"--ends-week: #", self.css)), 3, "no claro e nos dois escuros")
+        self.assertEqual(len(re.findall(r"--ends-month: #", self.css)), 3)
 
     def test_anotacoes_tambem_nos_bens(self):
         self.assertIn("if (memoriaOn() && !isCons(it.room)) loadNotes(it);", self.js)

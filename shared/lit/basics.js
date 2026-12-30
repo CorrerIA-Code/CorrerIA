@@ -26,7 +26,7 @@ export function hexToRgba(hex, alpha) {
 // ---------- as escolhas em colunas (o CSS)
 /**
  * As escolhas de `sel` em n colunas, sem vão no fim. As que sobram na última linha dividem a linha toda, e a que sobra sozinha fica com ela, como o
- * .sc-duas do no-clipping.js. As trilhas são o número que se divide certo por todas as sobras: 2 para duas colunas, 6 para três, 12 para quatro e 60
+ * .choice-two do no-clipping.js. As trilhas são o número que se divide certo por todas as sobras: 2 para duas colunas, 6 para três, 12 para quatro e 60
  * para cinco e para seis.
  */
 export function inColumns(sel, n) {

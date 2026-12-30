@@ -95,7 +95,7 @@ export const SaveMixin = (Base) =>
     _showNotice() {
       if (!this.updateComplete) return;
       this.updateComplete.then(() => {
-        const el = this.renderRoot && this.renderRoot.querySelector(".sheet .salva-aviso");
+        const el = this.renderRoot && this.renderRoot.querySelector(".sheet .saved-notice");
         if (el) for (const x of [el.nextElementSibling, el]) x.scrollIntoView({ block: "nearest" });
       });
     }
@@ -103,7 +103,7 @@ export const SaveMixin = (Base) =>
     /** Em cima dos botões da janela: o que não deu certo, ou o que a pessoa precisa saber antes de salvar. */
     _noticeSave(f) {
       const text = f.erro || f.aviso || (f.sumiu ? `${f.sumiu === "lista" ? GONE_LIST : goneFrom(this._list(f.listId))} O que você escreveu está aqui.` : "");
-      return text ? html`<div class="imp-error salva-aviso ${f.erro ? "" : "soft"}" role="alert">${icon("circle-alert")}<span>${text}</span></div>` : nothing;
+      return text ? html`<div class="imp-error saved-notice ${f.erro ? "" : "soft"}" role="alert">${icon("circle-alert")}<span>${text}</span></div>` : nothing;
     }
 
     /** O ícone de um botão que salva: girando enquanto o servidor não responde. */

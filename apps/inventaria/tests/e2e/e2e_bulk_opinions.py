@@ -55,12 +55,12 @@ async def body(r, p):
     await pg.locator("#p-par-list .nrow", has_text=without).click()
     await pg.wait_for_selector("dialog.modal [data-slot=par]")
     r.eq(txt(await pg.text_content("dialog.modal .news-of")), without, "a janela diz de qual consumível")
-    await pg.wait_for_selector("dialog.modal [data-slot=par] .par", timeout=10000)
+    await pg.wait_for_selector("dialog.modal [data-slot=par] .pair", timeout=10000)
     r.check("Bem avaliado pelos compradores" in txt(await pg.text_content("dialog.modal [data-slot=par]")), "sem parecer guardado, a janela avalia e mostra o parecer")
-    r.check(await pg.locator("dialog.modal [data-again]").is_visible() and await pg.locator("dialog.modal [data-apagar]").is_visible(),
+    r.check(await pg.locator("dialog.modal [data-again]").is_visible() and await pg.locator("dialog.modal [data-delete]").is_visible(),
             "com o parecer, o Buscar de novo e o Apagar")
     await pg.click("dialog.modal [data-again]")
-    await pg.wait_for_selector("dialog.modal [data-slot=par] .par", timeout=10000)
+    await pg.wait_for_selector("dialog.modal [data-slot=par] .pair", timeout=10000)
     r.check(await pg.locator("dialog.modal [data-again]").is_visible(), "o Buscar de novo avalia e mostra de novo")
     r.check(await pg.evaluate(OVERFLOW), "a janela sem rolagem para o lado")
     await pg.click("dialog.modal [data-item]")

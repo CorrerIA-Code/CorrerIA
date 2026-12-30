@@ -11,7 +11,7 @@ const v = (version, ...items) => ({ versao: version, itens: items });
 describe("2.185.0 Sobre › Novidades da versão", () => {
   it("a de agora à vista, as de antes numa linha que dobra; sem elas, sem o cartão", () => {
     const with_ = (newsItems) => render(aboutPage({ app: "ResolvIA", version: "1.2.0", novidades: newsItems }));
-    for (const nothingVal of [undefined, null, []]) assert.doesNotMatch(with_(nothingVal).html, /about-nov/);
+    for (const nothingVal of [undefined, null, []]) assert.doesNotMatch(with_(nothingVal).html, /about-news/);
     const so = with_([v("1.2.0", "**Salvar**: fica à vista.", "Um ** sozinho")]).html;
     assert.match(so, /Novidades da versão<\/h2>/);
     assert.match(so, /Versão 1\.2\.0<\/h3>[\s\S]*<li><b>Salvar<\/b>: fica à vista\.<\/li>\s*<li>Um \*\* sozinho<\/li>/);
@@ -23,13 +23,13 @@ describe("2.185.0 Sobre › Novidades da versão", () => {
   });
   it("Versões anteriores: um toque mostra, outro esconde, e o leitor de tela sabe", () => {
     const { html, fns } = render(newsItemsCard([v("1.2.0", "a"), v("1.1.0", "b")]));
-    assert.match(html, /class="nov-antes fechado"[\s\S]*class="agrupar-l" tabindex="-1" aria-expanded="false"/);
-    const classes = new Set(["fechado"]);
+    assert.match(html, /class="news-before is-closed"[\s\S]*class="grouping-l" tabindex="-1" aria-expanded="false"/);
+    const classes = new Set(["is-closed"]);
     const row = { parentElement: { classList: { toggle: (c) => (classes.has(c) ? (classes.delete(c), false) : (classes.add(c), true)) } }, setAttribute: (k, x) => (row[k] = x) };
     fns[0]({ currentTarget: row });
     assert.deepEqual([classes.size, row["aria-expanded"]], [0, "true"]);
     fns[0]({ currentTarget: row });
-    assert.deepEqual([classes.has("fechado"), row["aria-expanded"]], [true, "false"]);
+    assert.deepEqual([classes.has("is-closed"), row["aria-expanded"]], [true, "false"]);
   });
   it("pedidas ao abrir o Sobre, uma vez; o que não veio é pedido na próxima, sem aviso nenhum", async () => {
     const t = Object.assign(new (AiPanels(class {}))(), { desenhos: 0, requestUpdate: () => t.desenhos++ });

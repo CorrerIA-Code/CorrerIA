@@ -1,5 +1,5 @@
 <!-- Configurações › Integrações. -->
-    <div class="mais-painel cfg-pares" id="mp-integracoes" role="tabpanel" aria-labelledby="aba-integracoes" hidden>
+    <div class="more-panel cfg-pairs" id="mp-integracoes" role="tabpanel" aria-labelledby="tab-integracoes" hidden>
       
       <!-- a ordem da família: os outros apps (nenhum aqui) › CorrerIA › IA (com o Para falar) › Uso da IA ›
          as integrações daqui › Sensores -->
@@ -9,117 +9,117 @@
         <div><h3 class="set-t"><label for="correria">Usar com o CorrerIA</label></h3><p class="sec-meta" id="correriaTxt"></p></div>
         <input type="checkbox" class="switch" role="switch" id="correria">
       </div>
-      <p class="hint" id="correriaUso" hidden></p>
+      <p class="hint" id="correria-usage" hidden></p>
     </section>
     <section class="panel settings" aria-labelledby="h-ia">
       <div class="set-head"><h2 id="h-ia"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sparkles}}</svg></span>IA</h2><p class="sec-meta">Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.</p></div>
       <div class="set-row">
-        <div><h3 class="set-t"><label for="usarIA">Usar IA</label></h3><p class="sec-meta" id="usarIATxt"></p></div>
-        <input type="checkbox" class="switch" role="switch" id="usarIA">
+        <div><h3 class="set-t"><label for="use-ai">Usar IA</label></h3><p class="sec-meta" id="use-iatxt"></p></div>
+        <input type="checkbox" class="switch" role="switch" id="use-ai">
       </div>
-      <div id="iaDet" class="sub-op"><div class="sub-box">
-      <p class="ia-st erro ia-motivo" id="iaMotivo" role="status" hidden></p>
-      <div class="passos-box" id="iaComo" hidden><b>Como configurar</b><ol class="passos"></ol></div>
+      <div id="ai-detail" class="sub-op"><div class="sub-box">
+      <p class="ai-st error ai-reason" id="ai-reason" role="status" hidden></p>
+      <div class="instructions-box" id="ai-how-to" hidden><b>Como configurar</b><ol class="instructions"></ol></div>
       <div class="set-row">
-        <div><h3 class="set-t field-title"><label for="iaConversa">Para conversar</label></h3><p class="ia-st" id="iaConversaSt">Quem responde na Conversa.</p></div>
-        <select class="field" id="iaConversa" aria-label="IA para conversar"></select>
-      </div>
-      <div class="set-row">
-        <div><h3 class="set-t field-title"><label for="iaFotos">Para ler fotos e PDFs</label></h3><p class="ia-st" id="iaFotosSt">Usando a IA preferida do Home Assistant.</p></div>
-        <select class="field" id="iaFotos" aria-label="IA para ler fotos e PDFs"></select>
+        <div><h3 class="set-t field-title"><label for="ai-conversation">Para conversar</label></h3><p class="ai-st" id="ai-conversation-st">Quem responde na Conversa.</p></div>
+        <select class="field" id="ai-conversation" aria-label="IA para conversar"></select>
       </div>
       <div class="set-row">
-        <div><h3 class="set-t field-title"><label for="iaBusca">Para pesquisar na internet</label></h3><p class="ia-st" id="iaBuscaSt">Toque em Verificar de novo para testar.</p></div>
-        <select class="field" id="iaBusca" aria-label="IA para pesquisar na internet"></select>
+        <div><h3 class="set-t field-title"><label for="ai-photos">Para ler fotos e PDFs</label></h3><p class="ai-st" id="ai-photos-st">Usando a IA preferida do Home Assistant.</p></div>
+        <select class="field" id="ai-photos" aria-label="IA para ler fotos e PDFs"></select>
+      </div>
+      <div class="set-row">
+        <div><h3 class="set-t field-title"><label for="ai-search">Para pesquisar na internet</label></h3><p class="ai-st" id="ai-search-st">Toque em Verificar de novo para testar.</p></div>
+        <select class="field" id="ai-search" aria-label="IA para pesquisar na internet"></select>
       </div>
       <!-- O Achar as ofertas certas (os vetores do Gemini pelo CorrerIA; o Claude não tem) virou o Para achar parecidos, com o Usar IA. Para reconhecer o mesmo produto nas lojas e ofertas, o nome do CorrerIA -->
       <div class="set-row">
-        <div><h3 class="set-t field-title"><label for="iaSentido">Para reconhecer o mesmo produto nas lojas e ofertas</label></h3><p class="ia-st" id="sentSt">Acerta qual oferta é de cada item: «ovo» não traz «Ovomaltine».</p></div>
-        <select class="field" id="iaSentido" aria-label="IA para reconhecer o mesmo produto nas lojas e ofertas"><option value="correria">Gemini pelo CorrerIA</option><option value="desligado">Nenhuma</option></select>
+        <div><h3 class="set-t field-title"><label for="ai-direction">Para reconhecer o mesmo produto nas lojas e ofertas</label></h3><p class="ai-st" id="sentSt">Acerta qual oferta é de cada item: «ovo» não traz «Ovomaltine».</p></div>
+        <select class="field" id="ai-direction" aria-label="IA para reconhecer o mesmo produto nas lojas e ofertas"><option value="correria">Gemini pelo CorrerIA</option><option value="desligado">Nenhuma</option></select>
       </div>
-      <div class="row-form"><button type="button" class="ghost big" id="iaTestar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon rotate-cw}}</svg>Verificar de novo</button></div>
+      <div class="row-form"><button type="button" class="ghost big" id="ai-test"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon rotate-cw}}</svg>Verificar de novo</button></div>
       </div>
       </div>
     </section>
-    <section class="panel settings so-ia" aria-labelledby="h-memoria" id="memoriaIa">
+    <section class="panel settings only-ai" aria-labelledby="h-memoria" id="memoriaIa">
       <div class="set-head"><h2 id="h-memoria"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sparkles}}</svg></span>Memória da IA</h2><p class="sec-meta">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.</p></div>
-      <div class="set-row mem-campo">
+      <div class="set-row mem-field">
         <div><h3 class="set-t field-title"><label for="memTexto">O que lembrar</label></h3></div>
         <textarea class="field" id="memTexto" rows="1" maxlength="240" placeholder="O café é sempre o da marca azul" aria-label="O que lembrar"></textarea>
       </div>
-      <div class="row-form"><button type="button" class="btn nova" id="memSalvar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg>Adicionar na memória</button></div>
-      <div class="busca-rapida" id="memBusca" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input type="search" id="memBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar na memória" autocomplete="off" enterkeyhint="search"><button type="button" class="busca-x" id="memBuscaX" aria-label="Limpar a busca" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button></div>
-      <div class="busca-nada" id="memBuscaNada" role="status" hidden></div>
-      <ul class="mem-lista" id="memLista"></ul>
+      <div class="row-form"><button type="button" class="btn new-button" id="mem-save"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg>Adicionar na memória</button></div>
+      <div class="search-quick" id="mem-search" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input type="search" id="mem-search-in" class="field" placeholder="Procurar" aria-label="Procurar na memória" autocomplete="off" enterkeyhint="search"><button type="button" class="search-x" id="mem-search-x" aria-label="Limpar a busca" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button></div>
+      <div class="search-nothing" id="mem-search-nothing" role="status" hidden></div>
+      <ul class="mem-list" id="mem-list"></ul>
     </section>
-    <section class="panel settings so-ia" aria-labelledby="h-falar">
+    <section class="panel settings only-ai" aria-labelledby="h-falar">
       <div class="set-head"><h2 id="h-falar"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon mic}}</svg></span>Falar</h2><p class="sec-meta">Quem transforma a sua fala em texto, na Conversa.</p></div>
-      <p class="ia-st" id="vozSt"><span><b>Verificando…</b></span></p>
-      <div class="set-row" id="vozLinha" hidden>
-        <div><h3 class="set-t field-title"><label for="iaVoz">Passar a fala para texto</label></h3></div>
-        <select class="field" id="iaVoz" aria-label="Passar a fala para texto"></select>
+      <p class="ai-st" id="speech-st"><span><b>Verificando…</b></span></p>
+      <div class="set-row" id="speech-line" hidden>
+        <div><h3 class="set-t field-title"><label for="ai-speech">Passar a fala para texto</label></h3></div>
+        <select class="field" id="ai-speech" aria-label="Passar a fala para texto"></select>
       </div>
-      <p class="sec-meta" id="vozFora" hidden></p>
-      <div class="row-form"><button type="button" class="ghost big" id="vozTestar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon rotate-cw}}</svg>Verificar de novo</button></div>
-      <div class="passos-box" id="vozComo" hidden><b>Como configurar</b><ol class="passos">
+      <p class="sec-meta" id="speech-outside" hidden></p>
+      <div class="row-form"><button type="button" class="ghost big" id="speech-test"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon rotate-cw}}</svg>Verificar de novo</button></div>
+      <div class="instructions-box" id="speech-how-to" hidden><b>Como configurar</b><ol class="instructions">
         <li>Com o <a class="site" href="https://www.nabucasa.com/" target="_blank" rel="noopener noreferrer">Home Assistant Cloud</a>, a fala para texto já vem pronta.</li>
         <li>Sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer. Ele é de graça e roda em casa.</li>
         <li>Volte aqui, toque em Verificar de novo e escolha o motor na lista.</li></ol></div>
     </section>
-    <section class="panel settings so-ia" aria-labelledby="h-uso">
+    <section class="panel settings only-ai" aria-labelledby="h-uso">
       <div class="set-head"><h2 id="h-uso"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon chart-column}}</svg></span>Uso da IA</h2><p class="sec-meta">Quantas vezes o EconomIA usou a IA, dia a dia.</p></div>
-      <!-- Como o cardUso do CorrerIA, cada parte com o título dela e o seu vão (o .uso é um bloco, sem o vão do cartão): os quadros, as barras com o dia embaixo, o Custo pelo CorrerIA (só com custo), as notas numa dobra e, por último, os Últimos pedidos. Sem o Em 7 dias -->
-      <!-- O histórico (.uso-hist) e os Últimos pedidos (.uso-cons); no computador, o cartão na largura toda e os dois lado a lado -->
-      <div class="uso" id="usoCorpo"><div class="uso-hist">
-      <div class="uso-tiles" id="usoTiles"></div>
-      <div class="uso-chart" id="usoChart" role="group" aria-label="Pedidos à IA nos últimos 7 dias"></div>
-      <p class="uso-cap num" id="usoCap" aria-live="polite"></p>
-      <div id="usoCusto" hidden></div>
+      <!-- Como o cardUso do CorrerIA, cada parte com o título dela e o seu vão (o .usage é um bloco, sem o vão do cartão): os quadros, as barras com o dia embaixo, o Custo pelo CorrerIA (só com custo), as notas numa dobra e, por último, os Últimos pedidos. Sem o Em 7 dias -->
+      <!-- O histórico (.usage-hist) e os Últimos pedidos (.usage-cons); no computador, o cartão na largura toda e os dois lado a lado -->
+      <div class="usage" id="usage-body"><div class="usage-hist">
+      <div class="usage-tiles" id="usage-tiles"></div>
+      <div class="usage-chart" id="usage-chart" role="group" aria-label="Pedidos à IA nos últimos 7 dias"></div>
+      <p class="usage-cap num" id="usage-cap" aria-live="polite"></p>
+      <div id="usage-cost-panel" hidden></div>
       <!-- As notas de onde ver numa dobra fechada de início; aberta ou fechada, só a sessão lembra (a dobra não é refeita) -->
-      <details class="uso-ult uso-onde" id="usoProv" hidden><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon info}}</svg>Onde ver o consumo e o saldo</summary><div id="usoProvNotas"></div></details>
+      <details class="usage-last usage-where" id="usage-prov" hidden><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon info}}</svg>Onde ver o consumo e o saldo</summary><div id="usage-prov-notes"></div></details>
       <!-- Os Últimos pedidos por último no cartão, com a seta (gira ao abrir) e o relógio -->
-      </div><div class="uso-cons"><details class="uso-ult"><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg>Últimos pedidos</summary><ul class="num" id="usoUlt"></ul></details></div>
+      </div><div class="usage-cons"><details class="usage-last"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg>Últimos pedidos</summary><ul class="num" id="usage-last"></ul></details></div>
       </div>
     </section>
     <!-- Os cartões da Shopee, do AliExpress, do SerpApi, do Google Places, do Brave, do Mercado Livre e do Instagram num só, fechado de início, com uma linha por serviço e o estado em cinza; o que era o cartão abre no toque da linha. O Mercado Livre com o cadastro de desenvolvedor só para quem já tem a chave guardada: hoje o Mercado Livre recusa, e os preços vêm pelo SerpApi. Dentro da linha, o estado logo embaixo do texto e acima dos campos, como o .status do CorrerIA. O Achar as ofertas certas foi para o cartão da IA (o Para reconhecer o mesmo produto) e o Esse preço está bom? usa a IA de pesquisar na internet -->
     <section class="panel settings" aria-labelledby="h-fontes" data-inicio-fechado>
       <div class="set-head"><h2 id="h-fontes"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tags}}</svg></span>Mais fontes de preço</h2><p class="sec-meta">Trazem mais preços e mais lojas. Cada uma usa uma chave sua.</p></div>
-      <p class="ia-st" id="fontesSt" hidden></p>
-      <p class="hint" id="fontesAdm" hidden>Só quem administra muda as chaves e as contas da casa.</p>
-      <div class="fontes" id="fontes">
-        <div class="agrupar fonte fechado" role="group" aria-labelledby="h-shopee" data-fonte="shopee">
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon shopee}}</svg><span id="h-shopee">Shopee</span><span class="agrupar-val"></span></button>
-          <div class="fonte-c">
+      <p class="ai-st" id="sources-st" hidden></p>
+      <p class="hint" id="sources-adm" hidden>Só quem administra muda as chaves e as contas da casa.</p>
+      <div class="sources" id="sources">
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-shopee" data-fonte="shopee">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon shopee}}</svg><span id="h-shopee">Shopee</span><span class="grouping-val"></span></button>
+          <div class="source-c">
             <p class="sec-meta">Os preços da Shopee entram nas buscas. O App ID e a senha ficam em <a class="site" href="https://affiliate.shopee.com.br/" target="_blank" rel="noopener noreferrer">affiliate.shopee.com.br</a> › Open API.</p>
-            <p class="ia-st" id="shSt"></p>
+            <p class="ai-st" id="shSt"></p>
             <div class="sh-row">
-              <label for="shApp">App ID<input class="field" id="shApp" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
-              <label for="shSenha"><span>Senha (Secret) <span class="chip selo" id="shSenhaOk" hidden>Guardada</span></span><input class="field" id="shSenha" type="password" autocomplete="new-password" spellcheck="false"></label>
+              <label for="sh-app">App ID<input class="field" id="sh-app" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+              <label for="sh-password"><span>Senha (Secret) <span class="chip seal" id="sh-password-ok" hidden>Guardada</span></span><input class="field" id="sh-password" type="password" autocomplete="new-password" spellcheck="false"></label>
             </div>
-            <div class="row-form"><button type="button" class="btn" id="shSalvar">Salvar e testar</button><button type="button" class="ghost big" id="shTestar">Testar</button><button type="button" class="ghost big perigo" id="shApagar" hidden>Apagar</button></div>
+            <div class="row-form"><button type="button" class="btn" id="sh-save">Salvar e testar</button><button type="button" class="ghost big" id="sh-test">Testar</button><button type="button" class="ghost big risk" id="sh-delete" hidden>Apagar</button></div>
           </div>
         </div>
-        <div class="agrupar fonte fechado" role="group" aria-labelledby="h-ali" data-fonte="ali">
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon globe}}</svg><span id="h-ali">AliExpress</span><span class="agrupar-val"></span></button>
-          <div class="fonte-c">
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-there" data-fonte="ali">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon globe}}</svg><span id="h-there">AliExpress</span><span class="grouping-val"></span></button>
+          <div class="source-c">
             <p class="sec-meta">Os preços do AliExpress entram nas buscas. O App Key e o App Secret ficam em <a class="site" href="https://openservice.aliexpress.com/" target="_blank" rel="noopener noreferrer">openservice.aliexpress.com</a>, com a conta de afiliado de <a class="site" href="https://portals.aliexpress.com/" target="_blank" rel="noopener noreferrer">portals.aliexpress.com</a>.</p>
-            <p class="ia-st" id="alSt"></p>
+            <p class="ai-st" id="alSt"></p>
             <div class="sh-row">
-              <label for="alApp">App Key<input class="field" id="alApp" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
-              <label for="alSenha"><span>App Secret <span class="chip selo" id="alSenhaOk" hidden>Guardada</span></span><input class="field" id="alSenha" type="password" autocomplete="new-password" spellcheck="false"></label>
+              <label for="al-app">App Key<input class="field" id="al-app" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+              <label for="al-password"><span>App Secret <span class="chip seal" id="al-password-ok" hidden>Guardada</span></span><input class="field" id="al-password" type="password" autocomplete="new-password" spellcheck="false"></label>
             </div>
-            <div class="row-form"><button type="button" class="btn" id="alSalvar">Salvar e testar</button><button type="button" class="ghost big" id="alTestar">Testar</button><button type="button" class="ghost big perigo" id="alApagar" hidden>Apagar</button></div>
+            <div class="row-form"><button type="button" class="btn" id="al-save">Salvar e testar</button><button type="button" class="ghost big" id="al-test">Testar</button><button type="button" class="ghost big risk" id="al-delete" hidden>Apagar</button></div>
           </div>
         </div>
-        <div class="agrupar fonte fechado" role="group" aria-labelledby="h-serp" data-fonte="serp">
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon zoom-in}}</svg><span id="h-serp">SerpApi</span><span class="agrupar-val"></span></button>
-          <div class="fonte-c">
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-serp" data-fonte="serp">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon zoom-in}}</svg><span id="h-serp">SerpApi</span><span class="grouping-val"></span></button>
+          <div class="source-c">
             <p class="sec-meta">Traz os preços da Amazon, do Google Shopping e do Mercado Livre, e a nota das lojas no Reclame Aqui. A chave grátis fica em <a class="site" href="https://serpapi.com/users/sign_up?plan=free" target="_blank" rel="noopener noreferrer">serpapi.com</a>.</p>
-            <p class="ia-st" id="spSt"></p>
-            <div id="spCota" hidden></div>
-            <div class="sh-row"><label for="spKey"><span>Chave <span class="chip selo" id="spKeyOk" hidden>Guardada</span></span><input class="field" id="spKey" type="password" autocomplete="off" spellcheck="false"></label></div>
+            <p class="ai-st" id="spSt"></p>
+            <div id="sp-quota" hidden></div>
+            <div class="sh-row"><label for="sp-key"><span>Chave <span class="chip seal" id="sp-key-ok" hidden>Guardada</span></span><input class="field" id="sp-key" type="password" autocomplete="off" spellcheck="false"></label></div>
             <div class="sub-box api-sub" id="spOpts" hidden>
-              <p class="api-sub-tit">Onde o SerpApi é usado no EconomIA</p>
+              <p class="api-sub-heading">Onde o SerpApi é usado no EconomIA</p>
               <div class="set-row">
                 <div><h3 class="set-t"><label for="spShopping">Google Shopping na busca de preços</label></h3><p class="sec-meta">Busca preços da Minha lista em várias lojas do Brasil de uma vez.</p></div>
                 <input type="checkbox" class="switch" role="switch" id="spShopping">
@@ -133,24 +133,24 @@
                 <input type="checkbox" class="switch" role="switch" id="spMl">
               </div>
             </div>
-            <div class="row-form"><button type="button" class="btn" id="spSalvar">Salvar e testar</button><button type="button" class="ghost big" id="spTestar">Testar</button><button type="button" class="ghost big perigo" id="spApagar" hidden>Apagar</button></div>
+            <div class="row-form"><button type="button" class="btn" id="sp-save">Salvar e testar</button><button type="button" class="ghost big" id="sp-test">Testar</button><button type="button" class="ghost big risk" id="sp-delete" hidden>Apagar</button></div>
           </div>
         </div>
         <!-- O caminho de carro com o trânsito sem o Google: a Hora de sair do CronologIA e a ordem do Roteiro -->
-        <div class="agrupar fonte fechado" role="group" aria-labelledby="h-tomtom" data-fonte="tomtom">
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon car-front}}</svg><span id="h-tomtom">TomTom</span><span class="agrupar-val"></span></button>
-          <div class="fonte-c">
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-tomtom" data-fonte="tomtom">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon car-front}}</svg><span id="h-tomtom">TomTom</span><span class="grouping-val"></span></button>
+          <div class="source-c">
             <p class="sec-meta">O tempo de carro com o trânsito, sem o Google e sem cartão: a hora de sair do CronologIA e a melhor ordem do Roteiro.</p>
-            <p class="ia-st" id="tSt"></p>
-            <div class="sh-row"><label for="tKey"><span>Chave <span class="chip selo" id="tKeyOk" hidden>Guardada</span></span><input class="field" id="tKey" type="password" autocomplete="off" spellcheck="false"></label></div>
-            <div class="row-form"><button type="button" class="btn" id="tSalvar">Salvar e testar</button><button type="button" class="ghost big" id="tTestar">Testar</button><button type="button" class="ghost big perigo" id="tApagar" hidden>Apagar</button></div>
-            <div class="set-row" id="tSair" hidden>
-              <div><h3 class="set-t"><label for="opSairT">Hora de sair do CronologIA</label></h3><p class="sec-meta">O CronologIA avisa a hora de sair, com o trânsito. O EconomIA para antes do limite grátis do mês.</p></div>
-              <input type="checkbox" class="switch" role="switch" id="opSairT">
+            <p class="ai-st" id="tSt"></p>
+            <div class="sh-row"><label for="t-key"><span>Chave <span class="chip seal" id="t-key-ok" hidden>Guardada</span></span><input class="field" id="t-key" type="password" autocomplete="off" spellcheck="false"></label></div>
+            <div class="row-form"><button type="button" class="btn" id="t-save">Salvar e testar</button><button type="button" class="ghost big" id="t-test">Testar</button><button type="button" class="ghost big risk" id="t-delete" hidden>Apagar</button></div>
+            <div class="set-row" id="t-leave" hidden>
+              <div><h3 class="set-t"><label for="option-leave-t">Hora de sair do CronologIA</label></h3><p class="sec-meta">O CronologIA avisa a hora de sair, com o trânsito. O EconomIA para antes do limite grátis do mês.</p></div>
+              <input type="checkbox" class="switch" role="switch" id="option-leave-t">
             </div>
             <div id="tLimits" hidden></div>
-            <details class="ml-como" id="tComo"><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon key}}</svg>Como conseguir a chave do TomTom</summary>
-              <ol class="passos">
+            <details class="ml-how-to" id="t-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon key}}</svg>Como conseguir a chave do TomTom</summary>
+              <ol class="instructions">
                 <li>Crie uma conta grátis em <b><a class="site" href="https://developer.tomtom.com/" target="_blank" rel="noopener noreferrer">developer.tomtom.com</a></b>.</li>
                 <li>Abra o painel da conta e copie a chave.</li>
                 <li>Cole aqui e toque em <b>Salvar e testar</b>.</li>
@@ -158,23 +158,23 @@
             </details>
           </div>
         </div>
-        <div class="agrupar fonte fechado" role="group" aria-labelledby="h-google" data-fonte="google">
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg><span id="h-google">Google Places</span><span class="agrupar-val"></span></button>
-          <div class="fonte-c">
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-google" data-fonte="google">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg><span id="h-google">Google Places</span><span class="grouping-val"></span></button>
+          <div class="source-c">
             <p class="sec-meta">Acha as lojas pequenas que o <a class="site" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> não tem. A chave da Places API (New) fica em <a class="site" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a>.</p>
-            <p class="ia-st" id="gSt"></p>
-            <p class="ia-st erro" id="gRotasSt" hidden></p>
-            <div class="sh-row"><label for="gKey"><span>Chave <span class="chip selo" id="gKeyOk" hidden>Guardada</span></span><input class="field" id="gKey" type="password" autocomplete="off" spellcheck="false"></label></div>
-            <div class="row-form"><button type="button" class="btn" id="gSalvar">Salvar e testar</button><button type="button" class="ghost big" id="gTestar">Testar</button><button type="button" class="ghost big perigo" id="gApagar" hidden>Apagar</button></div>
+            <p class="ai-st" id="gSt"></p>
+            <p class="ai-st error" id="g-routes-st" hidden></p>
+            <div class="sh-row"><label for="g-key"><span>Chave <span class="chip seal" id="g-key-ok" hidden>Guardada</span></span><input class="field" id="g-key" type="password" autocomplete="off" spellcheck="false"></label></div>
+            <div class="row-form"><button type="button" class="btn" id="g-save">Salvar e testar</button><button type="button" class="ghost big" id="g-test">Testar</button><button type="button" class="ghost big risk" id="g-delete" hidden>Apagar</button></div>
             <!-- O CronologIA pede o trânsito até um compromisso, com esta chave -->
-            <div class="set-row" id="gSair" hidden>
-              <div><h3 class="set-t"><label for="opSair">Hora de sair do CronologIA</label></h3><p class="sec-meta">O CronologIA avisa a hora de sair, com o trânsito do Google. O EconomIA para antes de o Google cobrar.</p></div>
-              <input type="checkbox" class="switch" role="switch" id="opSair">
+            <div class="set-row" id="g-leave" hidden>
+              <div><h3 class="set-t"><label for="option-leave">Hora de sair do CronologIA</label></h3><p class="sec-meta">O CronologIA avisa a hora de sair, com o trânsito do Google. O EconomIA para antes de o Google cobrar.</p></div>
+              <input type="checkbox" class="switch" role="switch" id="option-leave">
             </div>
             <div id="gLimits" hidden></div>
             <!-- A mesma chave dá os km e o tempo de carro e a melhor ordem do Roteiro, pelo Routes do Google -->
-            <details class="ml-como" id="gComo"><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon key}}</svg>Como conseguir a chave do Google</summary>
-              <ol class="passos">
+            <details class="ml-how-to" id="g-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon key}}</svg>Como conseguir a chave do Google</summary>
+              <ol class="instructions">
                 <li>Abra <b><a class="site" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a></b>, escolha um projeto (ou crie um) e cadastre o cartão no faturamento.</li>
                 <li>Em <b>APIs e serviços › Biblioteca</b>, ative a <b>Places API (New)</b>.</li>
                 <li>Ative também a <b>Routes API</b> e inclua na restrição da chave. O Roteiro mostra a distância pelas ruas, o tempo de carro e a melhor ordem das lojas.</li>
@@ -184,33 +184,33 @@
             </details>
           </div>
         </div>
-        <div class="agrupar fonte fechado" role="group" aria-labelledby="h-brave" data-fonte="brave">
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><span id="h-brave">Brave Search</span><span class="agrupar-val"></span></button>
-          <div class="fonte-c">
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-brave" data-fonte="brave">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><span id="h-brave">Brave Search</span><span class="grouping-val"></span></button>
+          <div class="source-c">
             <p class="sec-meta">Acha o site das lojas que o mapa não traz. A chave fica em <a class="site" href="https://api-dashboard.search.brave.com/" target="_blank" rel="noopener noreferrer">api-dashboard.search.brave.com</a>. O Brave pede um cartão e dá um crédito por mês: quanto é e quanto resta, o site do Brave mostra.</p>
-            <p class="ia-st" id="bSt"></p>
-            <div id="bCota" hidden></div>
-            <div class="sh-row"><label for="bKey"><span>Chave <span class="chip selo" id="bKeyOk" hidden>Guardada</span></span><input class="field" id="bKey" type="password" autocomplete="off" spellcheck="false"></label></div>
-            <div class="row-form"><button type="button" class="btn" id="bSalvar">Salvar e testar</button><button type="button" class="ghost big" id="bTestar">Testar</button><button type="button" class="ghost big perigo" id="bApagar" hidden>Apagar</button></div>
+            <p class="ai-st" id="bSt"></p>
+            <div id="b-quota" hidden></div>
+            <div class="sh-row"><label for="b-key"><span>Chave <span class="chip seal" id="b-key-ok" hidden>Guardada</span></span><input class="field" id="b-key" type="password" autocomplete="off" spellcheck="false"></label></div>
+            <div class="row-form"><button type="button" class="btn" id="b-save">Salvar e testar</button><button type="button" class="ghost big" id="b-test">Testar</button><button type="button" class="ghost big risk" id="b-delete" hidden>Apagar</button></div>
           </div>
         </div>
-        <div class="agrupar fonte fechado" role="group" aria-labelledby="h-ml" data-fonte="ml" hidden>
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg><span id="h-ml">Mercado Livre</span><span class="agrupar-val"></span></button>
-          <div class="fonte-c">
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-ml" data-fonte="ml" hidden>
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg><span id="h-ml">Mercado Livre</span><span class="grouping-val"></span></button>
+          <div class="source-c">
             <p class="sec-meta">Acerta mais qual produto é o item da lista: carne moída não é hambúrguer. Grátis, com um app seu de desenvolvedor.</p>
-            <p class="ia-st" id="mlSt"></p>
+            <p class="ai-st" id="mlSt"></p>
             <div class="sh-row">
               <label for="mlApp">App ID<input class="field" id="mlApp" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
-              <label for="mlSenha"><span>Chave secreta <span class="chip selo" id="mlSenhaOk" hidden>Guardada</span></span><input class="field" id="mlSenha" type="password" autocomplete="new-password" spellcheck="false"></label>
+              <label for="ml-password"><span>Chave secreta <span class="chip seal" id="ml-password-ok" hidden>Guardada</span></span><input class="field" id="ml-password" type="password" autocomplete="new-password" spellcheck="false"></label>
             </div>
             <div class="sh-row"><label for="mlUrl">URL de retorno (a mesma do app)<input class="field" id="mlUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.google.com"></label></div>
-            <div class="row-form"><button type="button" class="btn" id="mlSalvar">Salvar</button><a class="ghost big" id="mlAutorizar" href="#" target="_blank" rel="noopener" hidden>Autorizar no Mercado Livre</a><button type="button" class="ghost big" id="mlTestar">Testar</button><button type="button" class="ghost big perigo" id="mlApagar" hidden>Apagar</button></div>
-            <div class="ml-passo2" id="mlPasso2" hidden>
-              <div class="sh-row"><label for="mlCodigo">Endereço que abriu depois de autorizar<input class="field" id="mlCodigo" autocomplete="off" spellcheck="false" placeholder="https://www.google.com/?code=TG-…"></label></div>
-              <div class="row-form"><button type="button" class="btn" id="mlConectar">Conectar</button></div>
+            <div class="row-form"><button type="button" class="btn" id="ml-save">Salvar</button><a class="ghost big" id="ml-authorize" href="#" target="_blank" rel="noopener" hidden>Autorizar no Mercado Livre</a><button type="button" class="ghost big" id="ml-test">Testar</button><button type="button" class="ghost big risk" id="ml-delete" hidden>Apagar</button></div>
+            <div class="ml-step-2" id="ml-step-2" hidden>
+              <div class="sh-row"><label for="ml-code">Endereço que abriu depois de autorizar<input class="field" id="ml-code" autocomplete="off" spellcheck="false" placeholder="https://www.google.com/?code=TG-…"></label></div>
+              <div class="row-form"><button type="button" class="btn" id="ml-connect">Conectar</button></div>
             </div>
-            <details class="ml-como" id="mlComo"><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon info}}</svg>Como configurar</summary>
-              <ol class="passos">
+            <details class="ml-how-to" id="ml-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon info}}</svg>Como configurar</summary>
+              <ol class="instructions">
                 <li>Abra o <b><a class="site" href="https://developers.mercadolivre.com.br/devcenter" target="_blank" rel="noopener noreferrer">DevCenter do Mercado Livre</a></b>, entre com sua conta e toque em <b>Criar uma aplicação</b>. Antes, o Mercado Livre pede para validar os dados da conta. Nome e descrição podem ser "EconomIA".</li>
                 <li>Em <b>URIs de redirect</b>, ponha <b>https://www.google.com</b>. Em <b>Fluxos OAuth</b>, deixe o <b>Authorization Code</b> e marque o <b>Refresh Token</b>: é ele que deixa o EconomIA renovar o acesso sozinho.</li>
                 <li>Em <b>Negócios</b>, marque <b>Mercado Livre</b>. Nas <b>Permissões</b>, escolha <b>Leitura</b> em Usuários e <b>Sem acesso</b> nas outras. Os avisos (Catalog, Shipments…) ficam desmarcados.</li>
@@ -221,13 +221,13 @@
             </details>
           </div>
         </div>
-        <div class="agrupar fonte fechado" role="group" aria-labelledby="h-insta" data-fonte="insta">
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon instagram}}</svg><span id="h-insta">Instagram</span><span class="agrupar-val"></span></button>
-          <div class="fonte-c">
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-insta" data-fonte="insta">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon instagram}}</svg><span id="h-insta">Instagram</span><span class="grouping-val"></span></button>
+          <div class="source-c">
             <p class="sec-meta">Lê os encartes que as lojas postam no Instagram. Você precisa de uma conta profissional do Instagram ligada a uma página do Facebook. A chave de acesso fica em <a class="site" href="https://developers.facebook.com/tools/explorer" target="_blank" rel="noopener noreferrer">developers.facebook.com</a> › Explorador da Graph API.</p>
-            <p class="ia-st" id="iSt"></p>
-            <div class="sh-row"><label for="iKey"><span>Chave de acesso <span class="chip selo" id="iKeyOk" hidden>Guardada</span></span><input class="field" id="iKey" type="password" autocomplete="off" spellcheck="false"></label></div>
-            <div class="row-form"><button type="button" class="btn" id="iSalvar">Salvar e testar</button><button type="button" class="ghost big" id="iTestar">Testar</button><button type="button" class="ghost big perigo" id="iApagar" hidden>Apagar</button></div>
+            <p class="ai-st" id="iSt"></p>
+            <div class="sh-row"><label for="i-key"><span>Chave de acesso <span class="chip seal" id="i-key-ok" hidden>Guardada</span></span><input class="field" id="i-key" type="password" autocomplete="off" spellcheck="false"></label></div>
+            <div class="row-form"><button type="button" class="btn" id="i-save">Salvar e testar</button><button type="button" class="ghost big" id="i-test">Testar</button><button type="button" class="ghost big risk" id="i-delete" hidden>Apagar</button></div>
             <p class="hint">O @ da loja vem do mapa, ou escreva em Adicionar site, na loja.</p>
           </div>
         </div>
@@ -237,11 +237,11 @@
       <div class="set-head"><h2 id="h-ha"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list-checks}}</svg></span>Lista do Home Assistant</h2><p class="sec-meta" id="syncDesc">O que entrar na lista do Home Assistant aparece aqui. O que você marcar lá conta como Comprei hoje.</p></div>
       <div class="set-row">
         <div><h3 class="set-t field-title">Sincronizar com</h3><p class="sec-meta" id="syncInfo"></p></div>
-        <select class="field" id="syncEnt" aria-label="Lista do Home Assistant"></select>
+        <select class="field" id="sync-incoming" aria-label="Lista do Home Assistant"></select>
       </div>
       <!-- A integração Alexa Devices traz as listas dela como listas de tarefas -->
-      <details class="ml-como" id="alexaComo"><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon mic}}</svg>Como usar a lista da Alexa</summary>
-        <ol class="passos">
+      <details class="ml-how-to" id="alexa-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon mic}}</svg>Como usar a lista da Alexa</summary>
+        <ol class="instructions">
           <li>No site da Amazon, na sua conta, ligue a <b>verificação em duas etapas</b> com um aplicativo autenticador. O código por SMS não serve.</li>
           <li>No Home Assistant, em <b>Configurações › Dispositivos e serviços › Adicionar integração</b>, escolha <b><a class="site" href="https://www.home-assistant.io/integrations/alexa_devices/" target="_blank" rel="noopener noreferrer">Alexa Devices</a></b>. Entre com o e-mail, a senha e o código do aplicativo.</li>
           <li>Volte aqui e escolha a lista de compras da Alexa em <b>Sincronizar com</b>.</li>
@@ -249,26 +249,26 @@
         </ol>
       </details>
       <div class="set-row">
-        <div><h3 class="set-t"><label for="syncNovos">Itens novos daqui vão para lá</label></h3></div>
-        <input type="checkbox" class="switch" role="switch" id="syncNovos">
+        <div><h3 class="set-t"><label for="sync-new">Itens novos daqui vão para lá</label></h3></div>
+        <input type="checkbox" class="switch" role="switch" id="sync-new">
       </div>
       <div class="set-row">
-        <div><h3 class="set-t"><label for="syncAcabando">Itens acabando entram sozinhos</label></h3><p class="sec-meta">Pelo seu ritmo de compra.</p></div>
-        <input type="checkbox" class="switch" role="switch" id="syncAcabando">
+        <div><h3 class="set-t"><label for="sync-ending">Itens acabando entram sozinhos</label></h3><p class="sec-meta">Pelo seu ritmo de compra.</p></div>
+        <input type="checkbox" class="switch" role="switch" id="sync-ending">
       </div>
     </section>
     <section class="panel settings" aria-labelledby="h-sens">
       <div class="set-head"><h2 id="h-sens"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon activity}}</svg></span>Sensores no Home Assistant</h2></div>
       <div class="set-row">
-        <div><h3 class="set-t"><label for="sensores">Criar sensores</label></h3><p class="sec-meta" id="sensoresTxt"></p></div>
-        <input type="checkbox" class="switch" role="switch" id="sensores">
+        <div><h3 class="set-t"><label for="sensors">Criar sensores</label></h3><p class="sec-meta" id="sensors-txt"></p></div>
+        <input type="checkbox" class="switch" role="switch" id="sensors">
       </div>
-      <div class="sub-op" id="sensLista" hidden><div class="sub-box sensor-list">
-        <div class="sensor-row so-ia"><code>sensor.economia_<wbr>ia_<wbr>hoje</code><span>pedidos à IA hoje, com erros, limite e tokens estimados</span></div>
+      <div class="sub-op" id="sensors-list" hidden><div class="sub-box sensor-list">
+        <div class="sensor-row only-ai"><code>sensor.economia_<wbr>ia_<wbr>hoje</code><span>pedidos à IA hoje, com erros, limite e tokens estimados</span></div>
         <div class="sensor-row"><code>sensor.economia_<wbr>melhor_<wbr>loja</code><span>a loja onde a lista toda sai mais barata</span></div>
         <div class="sensor-row"><code>binary_<wbr>sensor.economia_<wbr>oferta</code><span>ligado com uma oferta de um item da lista</span></div>
         <div class="sensor-row"><code>sensor.economia_<wbr>hora_<wbr>de_<wbr>repor</code><span>itens da Reposição na hora de repor que não estão na lista</span></div>
-        <div class="sensor-row" id="sensGas"><code>sensor.economia_<wbr>gasolina</code><span>o preço da gasolina e com qual abastecer</span></div>
+        <div class="sensor-row" id="sensors-gas"><code>sensor.economia_<wbr>gasolina</code><span>o preço da gasolina e com qual abastecer</span></div>
       </div></div>
     </section>
     </div>

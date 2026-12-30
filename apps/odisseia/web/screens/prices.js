@@ -56,7 +56,7 @@ const inStore = x => (x.loja ? ` na ${x.loja}` : '');
 export const cutoffTxt = x => (x.corte ? ` (−${x.corte}%)` : '');
 export const untilTxt = iso => 'até ' + new Date(iso + ':00Z').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 const monthYear = iso => new Date(iso.slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '').replace(' de ', ' ');
-const swSettings = (k, name, txt, iconName) => html`<div class="linha-sw"><div><b>${ic(iconName, 'ic-s')}${name}</b><span>${txt}</span></div>
+const swSettings = (k, name, txt, iconName) => html`<div class="line-sw"><div><b>${ic(iconName, 'ic-s')}${name}</b><span>${txt}</span></div>
       <button class="sw${S.e.ajustes[k] ? ' on' : ''}" data-a="aj" data-k="${k}" role="switch" aria-checked="${!!S.e.ajustes[k]}" aria-label="${name}"></button></div>`;
 // Um cartão só, com uma chave por loja; ligada, o quadro dela abre logo abaixo (eram sete cartões, cada um com o nome repetido na chave)
 function storeBlock(x) {
@@ -65,22 +65,22 @@ function storeBlock(x) {
   if (S.e.ajustes[k] && x.conectada && STORE_FORM[x.id].colada) {
     h = doMerge(h, html`<div class="sub-box"><p class="status${x.atualizando ? ' manual' : ''}" role="status">${x.atualizando || !x.em ? 'Lendo a lista…' : `${plural(x.jogos, 'jogo', 'jogos')}, da lista colada ${whenNews(x.em)}.`}</p>
         ${S.lojaColar === x.id ? storeForm(x) : html`<p class="lead">Comprou um jogo na ${x.nome}? Cole a lista de novo.</p>
-        <div class="acoes dois"><button class="btn perigo" data-a="loja-sair" data-v="${x.id}">${ic('unlink', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-colar" data-v="${x.id}">${ic('refresh', 'ic-s')}Colar de novo</button></div>`}</div>`);
+        <div class="actions two-cols"><button class="btn risk" data-a="loja-sair" data-v="${x.id}">${ic('unlink', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-colar" data-v="${x.id}">${ic('refresh', 'ic-s')}Colar de novo</button></div>`}</div>`);
   } else if (S.e.ajustes[k]) {
     const st = x.atualizando ? `Lendo a biblioteca da ${x.nome}…` : x.erro ? x.erro
       : x.em ? `${plural(x.jogos, 'jogo', 'jogos')}${x.desejos ? ` e ${x.desejos} na lista de desejos` : ''}, lidos ${whenNews(x.em)}.` : 'Lendo a biblioteca…';
     h = doMerge(h, html`<div class="sub-box">${x.conectada ? html`<p class="lead">Conectada como <b>${x.conta}</b>${x.fim ? ` · ${asText(x.fim)}` : ''}</p>
-        <p class="status${x.atualizando ? ' manual' : x.erro ? ' erro' : ''}" role="status">${st}</p>
-        <div class="acoes dois"><button class="btn perigo" data-a="loja-sair" data-v="${x.id}">${ic('unlink', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-atualizar" data-v="${x.id}" ?disabled=${x.atualizando}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
-      : chunks([x.erro ? html`<p class="status erro" role="status">${x.erro}</p>` : '', storeForm(x)])}</div>`);
+        <p class="status${x.atualizando ? ' manual' : x.erro ? ' error' : ''}" role="status">${st}</p>
+        <div class="actions two-cols"><button class="btn risk" data-a="loja-sair" data-v="${x.id}">${ic('unlink', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-atualizar" data-v="${x.id}" ?disabled=${x.atualizando}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
+      : chunks([x.erro ? html`<p class="status error" role="status">${x.erro}</p>` : '', storeForm(x)])}</div>`);
   }
-  return html`<div class="loja" id="loja-${x.id}">${h}</div>`;
+  return html`<div class="store" id="store-${x.id}">${h}</div>`;
 }
 function storeForm(x) {
   const f = STORE_FORM[x.id];
-  return html`<p class="lead">${f.txt}</p>${f.entrar ? html`<div class="acoes"><button class="btn out" data-a="loja-entrar" data-v="${x.id}">${ic('external-link', 'ic-s')}${f.entrar}</button></div>` : ''}
-      ${f.campos.map(([k, n, i, tp, ph]) => html`<div class="campo">${lbl(i, n, `f-${x.id}-${k}`)}<input class="inp" id="f-${x.id}-${k}" data-loja="${x.id}" type="${tp}" autocomplete="${tp === 'password' ? 'new-password' : 'off'}" spellcheck="false" autocapitalize="off" placeholder="${ph}"></div>`)}
-      <div class="acoes${x.conectada ? ' dois' : ''}">${x.conectada ? html`<button class="btn out" data-a="loja-colar" data-v="">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="loja-conectar" data-v="${x.id}">${ic('check', 'ic-s')}${x.conectada ? 'Salvar a lista' : 'Conectar'}</button></div>`;
+  return html`<p class="lead">${f.txt}</p>${f.entrar ? html`<div class="actions"><button class="btn out" data-a="loja-entrar" data-v="${x.id}">${ic('external-link', 'ic-s')}${f.entrar}</button></div>` : ''}
+      ${f.campos.map(([k, n, i, tp, ph]) => html`<div class="form-field">${lbl(i, n, `f-${x.id}-${k}`)}<input class="inp" id="f-${x.id}-${k}" data-loja="${x.id}" type="${tp}" autocomplete="${tp === 'password' ? 'new-password' : 'off'}" spellcheck="false" autocapitalize="off" placeholder="${ph}"></div>`)}
+      <div class="actions${x.conectada ? ' two-cols' : ''}">${x.conectada ? html`<button class="btn out" data-a="loja-colar" data-v="">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="loja-conectar" data-v="${x.id}">${ic('check', 'ic-s')}${x.conectada ? 'Salvar a lista' : 'Conectar'}</button></div>`;
 }
 function pricesCard() {
   const a = S.e.ajustes, it = S.e.lojas.itad, show = !it.chave || S.trocarITAD;
@@ -88,15 +88,15 @@ function pricesCard() {
   if (a.precos) {
     loadPre();
     const P = S.pre, opt = (v, n, current) => html`<option value="${v}" .selected=${live(String(v) === String(current))}>${n}</option>`;
-    const st = !P ? MISSING.has('precos') ? missingHtml('precos') : '' : P.ativo ? html`<p class="status manual" role="status">Conferindo os preços…</p>` : P.erro ? html`<p class="status erro" role="status">${P.erro}</p>`
+    const st = !P ? MISSING.has('precos') ? missingHtml('precos') : '' : P.ativo ? html`<p class="status manual" role="status">Conferindo os preços…</p>` : P.erro ? html`<p class="status error" role="status">${P.erro}</p>`
       : P.ultima.at ? html`<p class="status" role="status">${`Última conferência ${whenNews(P.ultima.at)}: ${plural(P.ultima.jogos, 'jogo', 'jogos')}, ${P.ultima.promo ? plural(P.ultima.promo, 'em promoção', 'em promoção') : 'nenhum em promoção'}.`}</p>` : '';
     h = doMerge(h, html`<div class="sub-box"><p class="lead">Com a chave grátis do ${site('https://isthereanydeal.com/apps/my/', 'IsThereAnyDeal')}, os preços vêm das lojas do Brasil, em reais. Sem a chave, vêm em dólar.</p>
-        ${it.chave && !show ? html`<p class="lead">Chave do IsThereAnyDeal ${it.fim}</p>` : ''}${ownerOnly(show ? html`<div class="campo">${lbl('key', 'Chave do IsThereAnyDeal', 'f-itad')}<input class="inp" id="f-itad" type="password" autocomplete="new-password" spellcheck="false" placeholder="Cole aqui (se quiser)"></div>
-          <div class="acoes${it.chave ? ' dois' : ''}">${it.chave ? html`<button class="btn out" data-a="itad-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="itad-salvar">${ic('check', 'ic-s')}Salvar a chave</button></div>`
-      : html`<div class="acoes dois"><button class="btn perigo" data-a="itad-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn out" data-a="itad-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}
+        ${it.chave && !show ? html`<p class="lead">Chave do IsThereAnyDeal ${it.fim}</p>` : ''}${ownerOnly(show ? html`<div class="form-field">${lbl('key', 'Chave do IsThereAnyDeal', 'f-itad')}<input class="inp" id="f-itad" type="password" autocomplete="new-password" spellcheck="false" placeholder="Cole aqui (se quiser)"></div>
+          <div class="actions${it.chave ? ' two-cols' : ''}">${it.chave ? html`<button class="btn out" data-a="itad-cancelar">${ic('x', 'ic-s')}Cancelar</button>` : ''}<button class="btn pri" data-a="itad-salvar">${ic('check', 'ic-s')}Salvar a chave</button></div>`
+      : html`<div class="actions two-cols"><button class="btn risk" data-a="itad-apagar">${ic('trash', 'ic-s')}Apagar</button><button class="btn out" data-a="itad-trocar">${ic('key', 'ic-s')}Trocar</button></div>`)}
         ${everyField('pre_cada')}
-        ${a.pre_cada ? html`<div class="campo">${lbl('clock', 'Horário', 'pre-hora')}<select class="inp select" id="pre-hora" data-ic="clock">${NEWS_ITEM_HOURS.map(x => opt(x, x, a.pre_hora))}</select></div>` : ''}
-        ${st}<div class="acoes"><button class="btn out" data-a="pre-conferir" ?disabled=${P && P.ativo}>${ic('refresh', 'ic-s')}Conferir agora</button></div>
+        ${a.pre_cada ? html`<div class="form-field">${lbl('clock', 'Horário', 'pre-hora')}<select class="inp select" id="pre-hora" data-ic="clock">${NEWS_ITEM_HOURS.map(x => opt(x, x, a.pre_hora))}</select></div>` : ''}
+        ${st}<div class="actions"><button class="btn out" data-a="pre-conferir" ?disabled=${P && P.ativo}>${ic('refresh', 'ic-s')}Conferir agora</button></div>
         ${a.pre_cada ? swSettings('pre_aviso', 'Avisar no celular', 'Quando um jogo que vocês querem chega perto do menor preço de todos.', 'send') : ''}
         ${a.pre_cada && a.pre_aviso ? html`<div class="sub-box">${whoGets('pre')}</div>` : ''}</div>`);
   }
@@ -141,9 +141,9 @@ export const priceOf = k => (preOn() && S.pre && S.pre.jogos[k]) || null;
 export const shortPrice = p => (p.atual ? money(p.atual.valor, p.atual.moeda) + inStore(p.atual) + cutoffTxt(p.atual) : 'Sem oferta agora');
 export function priceHtml(p) {
   const a = p.atual, m = p.menor;
-  return html`<dl class="onde"><div><dt>Agora</dt><dd>${a ? chunks([a.link ? site(a.link, money(a.valor, a.moeda)) : money(a.valor, a.moeda), inStore(a) + cutoffTxt(a)]) : 'Sem oferta'}</dd></div>
+  return html`<dl class="where-to"><div><dt>Agora</dt><dd>${a ? chunks([a.link ? site(a.link, money(a.valor, a.moeda)) : money(a.valor, a.moeda), inStore(a) + cutoffTxt(a)]) : 'Sem oferta'}</dd></div>
       ${m ? html`<div><dt>Menor de todos</dt><dd>${money(m.valor, m.moeda) + inStore(m)}${m.em ? `, ${asText(monthYear(m.em))}` : ''}</dd></div>` : ''}</dl>
-      ${p.promo ? html`<p class="pre-promo">${ic('zap', 'ic-s')}Em promoção: perto do menor preço de todos.</p>` : ''}`;
+      ${p.promo ? html`<p class="prices-promo">${ic('zap', 'ic-s')}Em promoção: perto do menor preço de todos.</p>` : ''}`;
 }
 export const prefilledCredit = () => (S.pre.fonte === 'itad' ? html`Preços do ${site('https://isthereanydeal.com', 'IsThereAnyDeal')}, no Brasil` : html`Preços da ${site('https://www.cheapshark.com', 'CheapShark')}, em dólar`);
 // a ficha de um jogo em Quero jogar: o melhor preço de agora e o menor de todos (os que a casa já tem numa loja ficam de fora)
@@ -152,14 +152,14 @@ export function priceField(t) {
   loadPre();
   const p = priceOf(t.id);
   if (!p && !(S.pre && S.pre.alvos.includes(t.id))) return '';
-  return html`<div class="campo" data-resumo="${p ? shortPrice(p) : 'sem preço'}">${lbl('percent', 'Menor preço')}${p ? priceHtml(p) : html`<p class="vazio">Sem preço. Vem na próxima conferência.</p>`}
-      <p class="credito">${prefilledCredit()}${p && p.em ? `, de ${asText(day(p.em.slice(0, 10)))}` : ''}.</p></div>`;
+  return html`<div class="form-field" data-resumo="${p ? shortPrice(p) : 'sem preço'}">${lbl('percent', 'Menor preço')}${p ? priceHtml(p) : html`<p class="empty-text">Sem preço. Vem na próxima conferência.</p>`}
+      <p class="credit">${prefilledCredit()}${p && p.em ? `, de ${asText(day(p.em.slice(0, 10)))}` : ''}.</p></div>`;
 }
 export function promoNow() {
   loadPre();
   const promo = S.pre ? Object.entries(S.pre.jogos).filter(([, p]) => p.promo) : [];
   if (!promo.length) return '';
   const byId = new Map(S.e.titulos.map(t => [t.id, t]));
-  return card('promocao', 'zap', html`Em promoção <span class="cont">${promo.length}</span>`, html`<ul class="titulos">${promo.map(([k, p]) => (byId.has(k) ? titleRow(byId.get(k), { dest: true, sub: shortPrice(p) })
-    : html`<li class="linha-tit"><a class="tit" href="${p.atual.link}" target="_blank" rel="noopener noreferrer"><span class="t-txt"><span class="t-l1"><b>${p.nome}</b></span><small class="dest">${shortPrice(p)}</small></span>${ic('external-link', 'ic-s')}</a></li>`))}</ul>`, 'Em promoção');
+  return card('promocao', 'zap', html`Em promoção <span class="cont">${promo.length}</span>`, html`<ul class="headings">${promo.map(([k, p]) => (byId.has(k) ? titleRow(byId.get(k), { dest: true, sub: shortPrice(p) })
+    : html`<li class="line-heading"><a class="heading" href="${p.atual.link}" target="_blank" rel="noopener noreferrer"><span class="t-txt"><span class="t-l1"><b>${p.nome}</b></span><small class="dest">${shortPrice(p)}</small></span>${ic('external-link', 'ic-s')}</a></li>`))}</ul>`, 'Em promoção');
 }

@@ -53,10 +53,10 @@ describe("usage panel", () => {
     assert.deepEqual(labels(v), ["ter: 0 pedidos", "qua: 4 pedidos", "qui: 2 pedidos", "sex: 0 pedidos", "sáb: 1 pedido", "dom: 0 pedidos", "hoje: 8 pedidos"]);
     const bars = controls(v);
     assert.match(bars[6].attrs, /aria-pressed="true"/);
-    assert.match(bars[6].attrs, /class="uso-bar today"/);
+    assert.match(bars[6].attrs, /class="usage-bar today"/);
     assert.match(render(v).html, /<i style="height:50%"><\/i>/, "4 of 8 calls: half the height");
     assert.match(render(v).html, /<i style="height:0%"><\/i>/);
-    assert.doesNotMatch(render(v).html, /uso-cap/, "o dia de hoje já está no quadrinho Hoje");
+    assert.doesNotMatch(render(v).html, /usage-cap/, "o dia de hoje já está no quadrinho Hoje");
     click(v, "qua: 4 pedidos");
     assert.equal(picked, "2026-10-28");
     assert.match(text(usagePanel({ u: U(), day: "2026-10-28", head: "" })), /qua, 28\/10: 4 pedidos, 1 com erro\./);
@@ -76,12 +76,12 @@ describe("usage panel", () => {
   it("organized like the CorrerIA: the day, the cost, the notes folded and Últimos pedidos at the end", () => {
     const u = U({ hoje: { chamadas: 8, tokens: 950, custo_usd: 0.004 }, semana: { ...U().semana, custo_usd: 0.09 }, mes: { ...U().mes, custo_usd: 1.234 } });
     const h = render(usagePanel({ u, day: "2026-10-28", head: "", using: "ai_task.google_ai_task" })).html;
-    const at = ['class="uso-tiles"', 'class="uso-chart"', 'class="uso-days"', 'class="uso-cap"', "Custo pelo CorrerIA", 'class="uso-tile din"', 'class="uso-ult uso-onde"', 'class="uso-note"', 'class="uso-ult"'].map((s) => h.indexOf(s));
+    const at = ['class="usage-tiles"', 'class="usage-chart"', 'class="usage-days"', 'class="usage-cap"', "Custo pelo CorrerIA", 'class="usage-tile money-tile"', 'class="usage-last usage-where"', 'class="usage-note"', 'class="usage-last"'].map((s) => h.indexOf(s));
     assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), `in order (${at})`);
     assert.match(text(usagePanel({ u, head: "", using: "ai_task.google_ai_task" })), /Custo pelo CorrerIA Hoje US\$ 0 menos de 1 centavo 7 dias US\$ 0,09 Este mês US\$ 1,23 Onde ver o consumo e o saldo Gemini: /);
     assert.doesNotMatch(text(usagePanel({ u, head: "", using: "ai_task.google_ai_task" })), /estima o custo/, "");
     const without = render(usagePanel({ u: U(), head: "" })).html;
-    assert.ok(!without.includes("Custo") && !without.includes("Em 7 dias") && without.includes('class="uso-ult"'), "no cost: no Custo");
+    assert.ok(!without.includes("Custo") && !without.includes("Em 7 dias") && without.includes('class="usage-last"'), "no cost: no Custo");
   });
   it("where to see the exact use and the balance: a line for each provider of the AIs in use", () => {
     const panel = (using, ais = {}, names = {}) => usagePanel({ u: U({ semana: { chamadas: 0, ias: ais }, mes: { chamadas: 0 } }), head: "", using, names });
@@ -91,28 +91,28 @@ describe("usage panel", () => {
     assert.doesNotMatch(note("ai_task.google_generative_ai"), /Cloud Console/, "the Gemini API is in AI Studio, not in the Cloud Console");
     assert.match(note("", { "ai_task.openai_ai_task": 1 }), /OpenAI: veja o consumo e o custo em platform\.openai\.com\/usage\./);
     assert.match(note("ai_task.claude"), /Claude: veja o consumo e o custo no Claude Console\. O saldo fica em Billing\./);
-    assert.doesNotMatch(render(panel("ai_task.ollama")).html, /class="uso-note"/, "T5: no note that does not say where");
+    assert.doesNotMatch(render(panel("ai_task.ollama")).html, /class="usage-note"/, "T5: no note that does not say where");
     // one to chat and another to read photos: both, each with its link
     const two = render(panel(["ai_task.google_conversa", "ai_task.claude_leitura"])).html;
-    assert.equal((two.match(/class="uso-note"/g) || []).length, 2);
+    assert.equal((two.match(/class="usage-note"/g) || []).length, 2);
     for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage", "https://platform.claude.com/settings/billing"]) assert.ok(two.includes(`href="${href}"`), href);
     assert.match(note(["ai_task.google_conversa", "ai_task.claude_leitura"]), /Gemini: .*Claude: /);
     // by the name of the entity too, and an empty one of the list does not count
     assert.match(note(["ai_task.minha", ""], {}, { "ai_task.minha": "Claude Leitura" }), /Claude Console/);
-    assert.equal((render(panel(["ai_task.claude", "ai_task.claude_2"])).html.match(/class="uso-note"/g) || []).length, 1, "the same provider once");
+    assert.equal((render(panel(["ai_task.claude", "ai_task.claude_2"])).html.match(/class="usage-note"/g) || []).length, 1, "the same provider once");
     // the AIs in use all by the central of the CorrerIA (DIRETO): only its line, even with calls of before with the key of
     // the app
     const direct = panel(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3, "ai_task.claude": 2 });
-    assert.equal((render(direct).html.match(/class="uso-note"/g) || []).length, 1, "only the CorrerIA line");
+    assert.equal((render(direct).html.match(/class="usage-note"/g) || []).length, 1, "only the CorrerIA line");
     assert.match(note(["correria.claude", "correria.gemini"], { "ai_task.google_generative_ai": 3 }), /Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos\./);
     assert.doesNotMatch(text(direct), /Google AI Studio|Claude Console/);
-    assert.equal((render(panel("correria.gemini", { "ai_task.claude": 1 })).html.match(/class="uso-note"/g) || []).length, 1, "one, by the central");
+    assert.equal((render(panel("correria.gemini", { "ai_task.claude": 1 })).html.match(/class="usage-note"/g) || []).length, 1, "one, by the central");
     // one by the central and the other with the key of the app: its line and the CorrerIA's
     assert.match(note(["correria.claude", "ai_task.google_leitura"]), /Gemini: .*Claude, Gemini e ChatGPT pelo CorrerIA/);
   });
   it("as notas de onde ver numa dobra fechada de início", () => {
     const v = () => usagePanel({ u: U(), head: "", using: ["ai_task.google_conversa", "ai_task.claude_leitura"] });
-    const fold = (h) => /<details class="uso-ult uso-onde"([^>]*)>([\s\S]*?)<\/details>/.exec(h);
+    const fold = (h) => /<details class="usage-last usage-where"([^>]*)>([\s\S]*?)<\/details>/.exec(h);
     let d = fold(render(v()).html);
     assert.ok(d, "a dobra");
     assert.doesNotMatch(d[1], /\bopen\b/, "fechada de início");
@@ -124,7 +124,7 @@ describe("usage panel", () => {
     for (const href of ["https://aistudio.google.com/", "https://platform.claude.com/usage"]) assert.ok(d[2].includes(`href="${href}"`), href);
     opens(false);
     assert.doesNotMatch(fold(render(v()).html)[1], /\bopen\b/, "fechada de novo");
-    assert.doesNotMatch(render(usagePanel({ u: U({ semana: { chamadas: 0 }, mes: { chamadas: 0 } }), head: "", using: "ai_task.ollama" })).html, /uso-onde/, "sem nota, sem dobra");
+    assert.doesNotMatch(render(usagePanel({ u: U({ semana: { chamadas: 0 }, mes: { chamadas: 0 } }), head: "", using: "ai_task.ollama" })).html, /usage-where/, "sem nota, sem dobra");
   });
   it("o nome de cada tipo vem do app, o que é e de onde vem", () => {
     const u = U({ semana: { ...U().semana, tipos: { mensagem: 2, fotos: 1, conversa: 1 } }, ultimas: [{ tipo: "mensagem", ia: "", resultado: "ok", segundos: 1, tokens: 800, quando: "2026-11-02T14:05:00-03:00" }] });
@@ -151,20 +151,20 @@ describe("usage panel", () => {
 
   it("Últimos pedidos: the last thing in the card, after the notes; the arrow then the clock, like the CorrerIA", () => {
     const h = render(usagePanel({ u: U(), head: "", using: "ai_task.claude" })).html;
-    const det = h.search(/<details class="uso-ult"[\s>]/); // in the .uso-cons
-    assert.ok(det > h.lastIndexOf('class="uso-note"') && h.lastIndexOf('class="uso-note"') > 0, "after the last note");
-    assert.match(h.slice(det), /^<details class="uso-ult"[^>]*>\s*<summary><svg class="ic-s"[^>]*><path d="m9 18 6-6-6-6"\/><\/svg><svg class="ic-s"[^>]*><circle cx="12" cy="12" r="9"\/><path d="M12 7v5l3 2"\/><\/svg>Últimos pedidos \(3\)<\/summary>/);
+    const det = h.search(/<details class="usage-last"[\s>]/); // in the .usage-cons
+    assert.ok(det > h.lastIndexOf('class="usage-note"') && h.lastIndexOf('class="usage-note"') > 0, "after the last note");
+    assert.match(h.slice(det), /^<details class="usage-last"[^>]*>\s*<summary><svg class="ic-s"[^>]*><path d="m9 18 6-6-6-6"\/><\/svg><svg class="ic-s"[^>]*><circle cx="12" cy="12" r="9"\/><path d="M12 7v5l3 2"\/><\/svg>Últimos pedidos \(3\)<\/summary>/);
     assert.match(h.slice(det), /<\/details>\s*<\/div><\/div>\s*<\/div>\s*$/, "nothing after it in the card");
     assert.equal((h.slice(det).match(/<svg/g) || []).length, 2, "no arrow at the end");
     assert.match(render(usagePanel({ u: U({ ultimas: [] }), head: "" })).html, /<\/svg>Últimos pedidos<\/summary>/, "none: no count");
-    assert.match(usageStyles, /\.uso-ult\[open\] summary > \.ic-s:first-child \{ transform: rotate\(90deg\); \}/, "the arrow turns when open");
+    assert.match(usageStyles, /\.usage-last\[open\] summary > \.ic-s:first-child \{ transform: rotate\(90deg\); \}/, "the arrow turns when open");
   });
   it("the styles are plain CSS", () => {
-    assert.match(usageStyles, /\.uso-tiles \{/);
+    assert.match(usageStyles, /\.usage-tiles \{/);
     // the tiles with a border, the bars in gray and the chosen day in the app color
-    assert.match(usageStyles, /\.uso-tile \{ background: var\(--rv-surface\); border: 1px solid var\(--rv-line\);/, "the tiles with a border");
-    assert.match(usageStyles, /\.uso-bar i \{[^}]*background: color-mix\(in srgb, var\(--rv-muted\) 50%, transparent\)/, "the bars in gray");
-    assert.match(usageStyles, /\.uso-bar\[aria-pressed="true"\] i \{ background: var\(--rv-accent\); \}/, "the chosen day in the app color");
-    assert.doesNotMatch(usageStyles, /opacity: 0\.45|\.uso-bar\.today i/, "no faded app color on every bar");
+    assert.match(usageStyles, /\.usage-tile \{ background: var\(--rv-surface\); border: 1px solid var\(--rv-line\);/, "the tiles with a border");
+    assert.match(usageStyles, /\.usage-bar i \{[^}]*background: color-mix\(in srgb, var\(--rv-muted\) 50%, transparent\)/, "the bars in gray");
+    assert.match(usageStyles, /\.usage-bar\[aria-pressed="true"\] i \{ background: var\(--rv-accent\); \}/, "the chosen day in the app color");
+    assert.doesNotMatch(usageStyles, /opacity: 0\.45|\.usage-bar\.today i/, "no faded app color on every bar");
   });
 });

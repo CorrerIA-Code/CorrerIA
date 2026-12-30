@@ -88,7 +88,7 @@ async def main():
         await hist.nth(0).locator(".hist-open").click(); await A.wait_for_timeout(900)
         sx = await sheet.inner_text()
         check(f"Extrato · {LAST}" in sx and "Davi venceu" in sx and "Davi 30 × Aurora 10 · Jantar fora" in sx, f"its result ({sx[:80]!r})")
-        check("Lavou o carro" in sx and "Faxina" in sx and await sheet.locator(".ext-row .icon-btn").count() == 0, "its lines, without the × (closed)")
+        check("Lavou o carro" in sx and "Faxina" in sx and await sheet.locator(".statement-row .icon-btn").count() == 0, "its lines, without the × (closed)")
         await A.screenshot(path=f"{SP}/shots/crpz-period.png")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await A.wait_for_timeout(300)
         await hist.nth(1).locator(".hist-open").click(); await A.wait_for_timeout(900)

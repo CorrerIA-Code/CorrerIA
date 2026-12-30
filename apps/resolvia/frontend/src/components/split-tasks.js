@@ -46,7 +46,7 @@ export const SplitMixin = (Base) =>
     _renderOwnerTag(listId, item) {
       const n = this._splitOn() && !isDone(item) ? this._taskOwner(listId, item.summary) : "";
       const color = n && this._personColor(n);
-      return n ? html`<span class="tag dono ${color ? "list" : ""}" style=${color}>${icon("user-round")}${n}</span>` : nothing;
+      return n ? html`<span class="tag owner ${color ? "list" : ""}" style=${color}>${icon("user-round")}${n}</span>` : nothing;
     }
 
     async _saveTaskOwner(listId, summary, g, previous = null) {
@@ -195,8 +195,8 @@ export const SplitMixin = (Base) =>
       const says = [x.lista, f.por === "tempo" && (t ? timeTxt(t.m) : "sem tempo"), f.por === "pontos" && (pointList ? plural(pointList, "ponto", "pontos") : "sem pontos")].filter(Boolean).join(" · ");
       const passes = (n) => this._setForm({ de: { ...f.de, [x.k]: n }, abertaOpen: "" });
       return html`<div class="div-item">
-        <button type="button" class="div-linha" aria-expanded=${opened ? "true" : "false"} @click=${() => this._setForm({ abertaOpen: opened ? "" : x.k })}>
-          <span class="div-nome"><b>${x.nome}</b><small>${says}</small></span>${icon("arrow-right-left")}
+        <button type="button" class="div-line" aria-expanded=${opened ? "true" : "false"} @click=${() => this._setForm({ abertaOpen: opened ? "" : x.k })}>
+          <span class="div-name"><b>${x.nome}</b><small>${says}</small></span>${icon("arrow-right-left")}
         </button>
         ${opened
           ? html`<div class="chip-row grid" role="group" aria-label="Passar ${x.nome} para">
@@ -217,8 +217,8 @@ export const SplitMixin = (Base) =>
       const account = (c) => [plural(c.n, "tarefa", "tarefas"), f.por === "tempo" && c.m > 0 && timeTxt(c.m), f.por === "pontos" && c.pontos > 0 && plural(c.pontos, "ponto", "pontos")].filter(Boolean).join(", ");
       const nobody = f.linhas.filter((x) => !f.de[x.k]);
       const noTel = f.pessoas.filter((p) => !p.phone && workload.get(p.name) && workload.get(p.name).n).map((p) => p.name);
-      const part = (name, rows, color, says) => html`<section class="div-parte" style=${color}>
-        <h4 class="div-quem">${color ? html`<span class="dot"></span>` : icon(name === "Ninguém faz" ? "ban" : "user-round")}<span>${name}</span><small>${says}</small></h4>
+      const part = (name, rows, color, says) => html`<section class="div-part" style=${color}>
+        <h4 class="div-who">${color ? html`<span class="dot"></span>` : icon(name === "Ninguém faz" ? "ban" : "user-round")}<span>${name}</span><small>${says}</small></h4>
         ${rows.map((x) => this._renderSplitRow(x, name))}
       </section>`;
       return html`

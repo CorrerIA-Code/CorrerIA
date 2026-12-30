@@ -50,7 +50,7 @@ async def main():
             txt = " ".join((await card.inner_text()).split())
             check("Atalho no celular" in txt and "abre o CronologIA direto" in txt and "Configurações › Aplicativo complementar › Gerenciar atalhos" in txt
                   and "Atalho fixado" in txt and "Painel" in txt, f"{w} px: the steps of the Home Assistant app ({txt[:160]})")
-            inp = card.locator("#cr-atalho")
+            inp = card.locator("#cr-shortcut")
             check(await inp.input_value() == "/app/a1b2c3d4_cronologia", f"{w} px: the path of the panel")
             await card.scroll_into_view_if_needed()
             bi, bb = await inp.bounding_box(), await card.get_by_role("button", name="Copiar").bounding_box()

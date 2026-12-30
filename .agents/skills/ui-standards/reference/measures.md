@@ -20,11 +20,11 @@ papel. Antes de criar uma classe, procure a do papel aqui e no app (`grep -n` no
 | Linha fina, borda do cartão | `--line` | `--line` | `--line` | `--rv-line` |
 | Fundo do campo (o da página) | `--bg` | `--paper` | `--bg` | `--rv-bg` |
 | Fundo da busca (um tom acima do cartão) | `--card-2` | `--surface-2` | a mistura de 95% | `--rv-surface-2` |
-| Altura | `--altura` (50px) | `--altura` (50px) | `--altura` (50px) | `50px` |
+| Altura | `--height` (50px) | `--height` (50px) | `--height` (50px) | `50px` |
 | Cantos dos controles | `--r-ctl` (12) | `--r` (12) | `--r-ctl` (12) | `--rv-r-ctl` (12) |
 | Cantos do cartão | `--r-card` (20) | `--r-card` (20) | `--r-card` (20) | `--rv-r-card` (20) |
 | Letra / condensada | `--font` / `--font-d` | `--font` / `--font-c` | `--font-body` / `--font-display` | `--rv-body` / `--rv-display` |
-| Verde / laranja | `--acao` `#1a7f37` / `--nova` `#c83c0a` (iguais nos 8) | | | |
+| Verde / laranja | `--action` `#1a7f37` / `--new` `#c83c0a` (iguais nos 8) | | | |
 
 O fundo do campo é o da página nos oito: no tema escuro, mais escuro que o cartão. Use sempre o token do app, nunca um número novo.
 
@@ -37,29 +37,29 @@ para a cor do texto: sozinho ele dá 4,2 de contraste. Mudou um tom? Mude no `DE
 | Papel | CorrerIA / OdisseIA / GerencIA | InventarIA | EconomIA | ResolvIA / CronologIA / MemorIA |
 |---|---|---|---|---|
 | Cartão | `.card` | `.sec`, `.panel` | `.panel` | `.panel` |
-| Título do cartão | `.rot` + `.rot-ic` + `h2` | `.sec-h h2` + `.sec-ic` | `.sec-head h2` | `.mais-head h2` + `.sec-ic` |
-| Título de campo ou grupo | `.campo > label`, `.lbl` + `.ic-s` (GerencIA: `.g-fil-g > .lbl`, `.ben-lote > .lbl`) | `.field > .lbl` + `.ot-ic` | `.jn-campo > .jn-tit`, `.group > h3` | `.field > .flabel` + `.lbl-ic` |
-| Campo que fecha | `.campo > .dobra-campo` (GerencIA `.dobra-c > .lbl`) | `.field.dobravel > .lbl` | `.jn-campo.dobravel > .jn-tit` | `.field.dobravel > .flabel` |
-| Linha que dobra | `.agrupar-l` (OdisseIA também `.filtros-h`) | `.agrupar-l`, `.filtros-h` | `.agrupar-l` | `.agrupar-l`, `.filters-label` |
-| Botão de escolha | CorrerIA `.chips-tempo .chip`; OdisseIA `.escolhas > .escolha`; GerencIA `.seg button` | `.pick-grid .pk`, `.seg button` | `.picks .pick`, `.seg button` | `.seg button`, `.chip-row > .pick` |
-| Agrupar por | `.agrupar-seg` | `.seg.agrupar-seg` | `.seg.agrupar-seg` | `.seg.agrupar-seg` |
-| Botão de ação | `.btn`, `.btn.out`, `.btn.pri`, `button.btn.nova` | `.btn`, `.btn.primary`, `button.btn.nova`, `.btn.danger` | `.btn` (verde), `.ghost.big`, `button.btn.nova` | `.btn.outline`, `.btn.primary`, `.btn.nova`, `.btn.danger` |
+| Título do cartão | `.rot` + `.rot-ic` + `h2` | `.sec-h h2` + `.sec-ic` | `.sec-head h2` | `.more-head h2` + `.sec-ic` |
+| Título de campo ou grupo | `.form-field > label`, `.lbl` + `.ic-s` (GerencIA: `.g-filter-g > .lbl`, `.benefit-batch > .lbl`) | `.field > .lbl` + `.ot-ic` | `.window-field > .window-heading`, `.group > h3` | `.field > .flabel` + `.lbl-ic` |
+| Campo que fecha | `.form-field > .fold-field` (GerencIA `.fold-c > .lbl`) | `.field.foldable > .lbl` | `.window-field.foldable > .window-heading` | `.field.foldable > .flabel` |
+| Linha que dobra | `.grouping-l` (OdisseIA também `.filters-h`) | `.grouping-l`, `.filters-h` | `.grouping-l` | `.grouping-l`, `.filters-label` |
+| Botão de escolha | CorrerIA `.chips-time .chip`; OdisseIA `.choices > .choice`; GerencIA `.seg button` | `.pick-grid .pk`, `.seg button` | `.picks .pick`, `.seg button` | `.seg button`, `.chip-row > .pick` |
+| Agrupar por | `.grouping-seg` | `.seg.grouping-seg` | `.seg.grouping-seg` | `.seg.grouping-seg` |
+| Botão de ação | `.btn`, `.btn.out`, `.btn.pri`, `button.btn.nova` | `.btn`, `.btn.primary`, `button.btn.nova`, `.btn.danger` | `.btn` (verde), `.ghost.big`, `button.btn.nova` | `.btn.outline`, `.btn.primary`, `.btn.new-button`, `.btn.danger` |
 | Campo | `.inp`, `select.inp` | `.input`, `.select`, `.textarea` | `.field` | `.field input`, `.field textarea`, `.select`, `.pickf` |
-| Chave | `.sw` (50×30) na `.linha-sw` | `.switch` (50×30), `.check.sw-linha` | `.switch` (50×30) | `.switch` (50×30) na `.row.switch-row` |
-| Opção (nome e frase) | `.linha-sw b` / `.linha-sw span` | `.opts .ot b` / `.opts .ot > span` | `.opts .ot b` / `.opts .ot span` | `.opts .ot b` / `.opts .ot span` |
+| Chave | `.sw` (50×30) na `.line-sw` | `.switch` (50×30), `.check.sw-line` | `.switch` (50×30) | `.switch` (50×30) na `.row.switch-row` |
+| Opção (nome e frase) | `.line-sw b` / `.line-sw span` | `.opts .ot b` / `.opts .ot > span` | `.opts .ot b` / `.opts .ot span` | `.opts .ot b` / `.opts .ot span` |
 
 ## A referência de cada papel (o elemento que já está certo)
 
 | Papel | Referência | Valores |
 |---|---|---|
-| Título de grupo no cartão | GerencIA `.g-fil-g > .lbl` e `.ben-lote > .lbl`; ResolvIA `.field > .flabel` | flex, gap 8; ícone 18 na cor do app; 500 14px/1.3 `--text-2`; 8 px até os botões |
-| Título de campo da janela | CorrerIA `#janela .campo > label` | flex, gap 8, margin-bottom 8; 500 14px/1.5 `--text-2`; `.ic-s` 18 `--accent-text` |
+| Título de grupo no cartão | GerencIA `.g-filter-g > .lbl` e `.benefit-batch > .lbl`; ResolvIA `.field > .flabel` | flex, gap 8; ícone 18 na cor do app; 500 14px/1.3 `--text-2`; 8 px até os botões |
+| Título de campo da janela | CorrerIA `#window .form-field > label` | flex, gap 8, margin-bottom 8; 500 14px/1.5 `--text-2`; `.ic-s` 18 `--accent-text` |
 | Botão de escolha | ResolvIA `.seg button` / `.seg button.on` | `.seg{display:flex;gap:8px;min-height:50px;align-items:stretch}`; botão flex:1, gap 6, padding 0 6px, borda 1.5px `--rv-line-strong`, cantos 12, 500 14px `--rv-text-2`, ícone 17; marcado `--rv-accent`/`--rv-on-accent` 600 |
-| Escolha com cor própria | InventarIA `.pick-grid .pk.pk-cor` | pontinho `.dot` 10 px na `--c`; marcado `color-mix(in srgb, var(--c) 18%, var(--surface))`, borda `var(--c)` |
+| Escolha com cor própria | InventarIA `.pick-grid .pk.pk-color` | pontinho `.dot` 10 px na `--c`; marcado `color-mix(in srgb, var(--c) 18%, var(--surface))`, borda `var(--c)` |
 | Botão de ação | CorrerIA `.btn` + `.btn.out` | inline-flex, gap 9, padding 12px 18px, `--r-ctl`, 500 15px/1.2, borda 1.5px `--line-2`, 50 px |
 | Campo | CorrerIA `.inp` | 100%, borda 1.5px `--field-line`, fundo `--bg`, `--r-ctl`, padding 12px 14px, 400 16px/1.4, 50 px |
-| Campo de número | InventarIA `#nfce-ger-parc-n` | `type="text" inputmode="numeric"`, a classe `.input`, o que não é número sai no `input` |
-| Linha que dobra | `.agrupar-l` (qualquer app) | flex, gap 8, min-height 40, padding 0 2px, 500 15px/1.2, cor do texto |
+| Campo de número | InventarIA `#nfce-gerencia-installment-n` | `type="text" inputmode="numeric"`, a classe `.input`, o que não é número sai no `input` |
+| Linha que dobra | `.grouping-l` (qualquer app) | flex, gap 8, min-height 40, padding 0 2px, 500 15px/1.2, cor do texto |
 | Opção das Configurações | ResolvIA `.opts .ot b` / `.opts .ot span` | 600 16px / 400 14px/1.4 `--rv-muted`, margin-top 2; com ícone, a frase recua 26 px |
 | Cartão | CorrerIA `.card` | borda 1px `--line`, `--r-card`, padding 20px 18px, margin-bottom 18 |
 | Marca de selecionar | InventarIA `.irow .pk` | círculo 26 px, borda 2px `--line-2`, à esquerda |
@@ -115,7 +115,7 @@ Espere `{titulo: 7 ou 8, cima: X, baixo: X ± 2}`.
   const t = titulo && acha(titulo, c), k = conteudo && acha(conteudo, c);
   return { titulo: t && k ? Math.round(k.getBoundingClientRect().top - t.getBoundingClientRect().bottom) : null,
     cima: Math.round(topo - R.top), baixo: Math.round(R.bottom - fim) };
-})('#app .g-filtros', '.g-fil-g > .lbl', '.g-fil-g > .chips')
+})('#app .g-filters', '.g-filter-g > .lbl', '.g-filter-g > .chips')
 ```
 
 **Largura**: com a janela em 390 px e em 320 px (`set_viewport_size`). Espere `{passa: false, fora: [], cortados: []}`.
@@ -137,6 +137,6 @@ O que rola de lado de propósito (as abas, uma fileira com rolagem) fica de fora
 ```
 
 Exemplo num teste do GerencIA (`apps/gerencia/tests/test_screen_*.py`), com a régua guardada num texto `REGUA` do teste e `%r` no lugar
-dos dois seletores: `self.assertEqual(self.js(REGUA % ("#app .g-fil-g .seg button", "#app .agrupar .seg button")), [])`
+dos dois seletores: `self.assertEqual(self.js(REGUA % ("#app .g-filter-g .seg button", "#app .grouping .seg button")), [])`
 (o botão de escolha novo contra o do Agrupar por da mesma tela). Ela acha a letra fora da escala e o
 ícone em cima, entra no Shadow DOM e mede os vãos.

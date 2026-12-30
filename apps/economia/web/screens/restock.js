@@ -118,16 +118,16 @@ export function repCameBack(){
   }).catch(function(){ RESTOCK_F_ASKING = false; });
 }
 export function renderRestockOptions(){
-  if (!$('opRepCron')) return;
-  $('opReceitas').checked = state.repor.memoria;
+  if (!$('option-rep-cron')) return;
+  $('option-recipes').checked = state.repor.memoria;
   renderLimitOp(); renderHomeOp(); renderAllergyOp(); renderGenericOp(); renderPhotosOp();
   var f = restockSources();
-  [['cronologia', 'opRepCron', 'remédio', 'remédios', 'O CronologIA não está nesta casa.', 'Os remédios do CronologIA entram na escolha da Reposição.'],
-   ['inventario', 'opRepInv', 'consumível', 'consumíveis', 'O InventarIA não está nesta casa.', 'Os consumíveis do InventarIA entram na escolha da Reposição.']].forEach(function(x){
+  [['cronologia', 'option-rep-cron', 'remédio', 'remédios', 'O CronologIA não está nesta casa.', 'Os remédios do CronologIA entram na escolha da Reposição.'],
+   ['inventario', 'option-rep-inv', 'consumível', 'consumíveis', 'O InventarIA não está nesta casa.', 'Os consumíveis do InventarIA entram na escolha da Reposição.']].forEach(function(x){
     var on = state.repor[x[0]], a = f[x[0]], n = a.itens.length;
     $(x[1]).checked = on;
-    $(x[1] + 'St').textContent = !a.lido ? '' : !a.tem ? x[4] : !on ? x[5] : a.aviso ? a.aviso : n ? n + ' ' + x[n > 1 ? 3 : 2] + '.' : 'Nenhum ' + x[2] + ' cadastrado.';
-    $(x[1] + 'St').className = 'ia-st' + (a.lido && a.tem && on ? (a.aviso ? ' erro' : ' ok') : '');  // o ponto: ligado e lendo, ou o que falta no outro app
+    $(x[1] + '-st').textContent = !a.lido ? '' : !a.tem ? x[4] : !on ? x[5] : a.aviso ? a.aviso : n ? n + ' ' + x[n > 1 ? 3 : 2] + '.' : 'Nenhum ' + x[2] + ' cadastrado.';
+    $(x[1] + '-st').className = 'ai-st' + (a.lido && a.tem && on ? (a.aviso ? ' error' : ' ok') : '');  // o ponto: ligado e lendo, ou o que falta no outro app
   });
 }
 // quantos dias o item ainda dura: o Dura até do InventarIA, a Reposição ou o ritmo das compras; null: não dá para saber
@@ -143,29 +143,29 @@ export function openLater(){
     .sort(function(a, b){ return weight(b) - weight(a) || (weight(a) ? b.d - a.d : 0) || b.v - a.v; });
   var foot = function(){
     var stays = cent(l.soma - outside.reduce(function(s, i){ return s + its[i].v; }, 0)), missing = cent(stays - l.sobra);
-    draw(html`<b>${brl.format(stays)}</b><span>${missing < 0.005 ? 'Cabe no limite' : l.sobra > 0 ? 'Passa ' + brl.format(missing) : 'O limite já ' + (l.sobra < 0 ? 'passou' : 'acabou')}</span>`, $('cpTot'));
-    $('depFim').disabled = !outside.length;
+    draw(html`<b>${brl.format(stays)}</b><span>${missing < 0.005 ? 'Cabe no limite' : l.sobra > 0 ? 'Passa ' + brl.format(missing) : 'O limite já ' + (l.sobra < 0 ? 'passou' : 'acabou')}</span>`, $('purchase-tot'));
+    $('dep-end').disabled = !outside.length;
   };
-  openDialog('Deixar para depois', '', html`<div class="cp-lista" id="cpLista" role="group" aria-label="Itens da lista">${its.map(function(x, i){
-    return html`<button type="button" class="cp-l" role="checkbox" aria-checked="false" data-dep="${i}"><span class="sel-marca" aria-hidden="true">${CHECK}</span><span class="cp-t"><b>${x.it.produto}</b>${
-      x.q > 1 ? html`<small class="num">${x.q} unidades</small>` : ''}${x.d == null ? '' : html`<small class="r-dica">${x.d > 0 ? 'Dura mais ' + x.d + (x.d === 1 ? ' dia' : ' dias') : 'Já acabou'}</small>`}</span
-      ><span class="cp-v num">${brl.format(x.v)}</span></button>`; })}</div><div
-    class="row-form jn-acoes cp-pe"><p class="cp-tot num" id="cpTot" aria-live="polite"></p><button type="button" class="btn" id="depFim">${bIc('check')}Tirar da lista</button></div>`, function(e){
+  openDialog('Deixar para depois', '', html`<div class="purchase-list" id="purchase-list" role="group" aria-label="Itens da lista">${its.map(function(x, i){
+    return html`<button type="button" class="purchase-l" role="checkbox" aria-checked="false" data-dep="${i}"><span class="sel-brand" aria-hidden="true">${CHECK}</span><span class="purchase-t"><b>${x.it.produto}</b>${
+      x.q > 1 ? html`<small class="num">${x.q} unidades</small>` : ''}${x.d == null ? '' : html`<small class="r-tip">${x.d > 0 ? 'Dura mais ' + x.d + (x.d === 1 ? ' dia' : ' dias') : 'Já acabou'}</small>`}</span
+      ><span class="purchase-v num">${brl.format(x.v)}</span></button>`; })}</div><div
+    class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="btn" id="dep-end">${bIc('check')}Tirar da lista</button></div>`, function(e){
     var b = e.target.closest('[data-dep]');
     if (b){
       var i = Number(b.dataset.dep), j = outside.indexOf(i);
       if (j < 0) outside.push(i); else outside.splice(j, 1);
       b.setAttribute('aria-checked', String(j < 0)); foot(); return;
     }
-    if (!e.target.closest('#depFim') || !outside.length) return;
+    if (!e.target.closest('#dep-end') || !outside.length) return;
     var theyLeave = outside.map(function(n){ return its[n].it; });
     closeDialog(); afterWindow(function(){ changeList(function(){ removeFromList(theyLeave, itemList === NONE_OF_THEM ? '' : itemList); return (theyLeave.length === 1 ? '1 item saiu' : theyLeave.length + ' itens saíram') + ' da lista'; }); renderItinerary(); });
   });
-  document.querySelector('#janela .janela').classList.add('compra');
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.relogio}</svg>`, $('jnIc'));
+  document.querySelector('#window .window').classList.add('purchase');
+  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.relogio}</svg>`, $('window-ic'));
   foot();
 }
-[['opRepCron', 'cronologia'], ['opRepInv', 'inventario']].forEach(function(x){
+[['option-rep-cron', 'cronologia'], ['option-rep-inv', 'inventario']].forEach(function(x){
   $(x[0]).addEventListener('change', function(){
     state.repor[x[1]] = this.checked;
     var p = save(RESTOCK_GROUP[x[1]] + (this.checked ? ': ligado' : ': desligado'));
@@ -174,7 +174,7 @@ export function openLater(){
   });
 });
 export function renderRestock(){
-  if (!state || !$('repLista')) return;
+  if (!state || !$('restock-items')) return;
   renderRestockList();
   // escolher de outro app: só com alguma chave ligada e algo para escolher
   var f = restockSources(), has = {}, groups = '';
@@ -186,20 +186,20 @@ export function renderRestock(){
       var ft = app === 'inventario' && i.foto && !RESTOCK_PHOTO_FAILED[i.foto] ? 'api/reposicao/foto?id=' + encodeURIComponent(String(i.foto)) : nothing;
       return html`<option value="${app}|${i.nome}" data-foto=${ft}>${i.nome}${i.detalhe ? ' · ' + asText(i.detalhe) : ''}</option>`; })}</optgroup>` : '');
   });
-  $('repFonte').hidden = !groups || !!RESTOCK_EDIT;  // Só na nova
-  draw(html`<option value="">Escolher de outro módulo</option>${groups}`, $('repFonte'));
+  $('restock-source').hidden = !groups || !!RESTOCK_EDIT;  // Só na nova
+  draw(html`<option value="">Escolher de outro módulo</option>${groups}`, $('restock-source'));
   // Minha lista: o cartão Hora de repor. «na lista» é na lista aberta (com as listas prontas, a selecionada), e o Pôr na lista do que já está nela
   // vira Tirar da lista
   var occasion = restockInNowList(), photos = restockPhotos();
   $('repAgora').hidden = !occasion.length;
-  $('repAgoraN').textContent = occasion.length + (occasion.length > 1 ? ' itens' : ' item');
+  $('restock-now-n').textContent = occasion.length + (occasion.length > 1 ? ' itens' : ' item');
   // A linha diz quando (Venceu em, Hora de repor, Repor amanhã, Repor em) e, do InventarIA, tem a foto
   draw(chunks(occasion.map(function(r){
-    return html`<li class="rep-vez">${restockNowRow('', restockPhotoOf(r, photos), r.nome, restockNowTxt(r))}${freeRow(r.nome)}<div
+    return html`<li class="restock-turn">${restockNowRow('', restockPhotoOf(r, photos), r.nome, restockNowTxt(r))}${freeRow(r.nome)}<div
       class="row-form">${selectPutButton({'data-rep-por':r.id}, inSelList(r.nome))}<button
       type="button" class="ghost big" data-rep-tenho="${r.id}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>Já tenho</button></div></li>`;
-  })), $('repAgoraLista'));
-  $('repAgoraTodos').hidden = occasion.filter(function(r){ return !inSelList(r.nome); }).length < 2;
+  })), $('restock-now-list'));
+  $('restock-now-all').hidden = occasion.filter(function(r){ return !inSelList(r.nome); }).length < 2;
   renderInvNow(occasion); renderAccount();
 }
 // ----- O Pôr na lista dos dois cartões do Agora vai para a lista aberta na tela -----
@@ -277,22 +277,22 @@ function invRunsOutTxt(until){
 function renderInvNow(occasion){
   var cs = invRunningOut(occasion);
   $('invAgora').hidden = !cs.length;
-  $('invAgoraN').textContent = cs.length + (cs.length > 1 ? ' itens' : ' item');
+  $('inventory-now-n').textContent = cs.length + (cs.length > 1 ? ' itens' : ' item');
   // A foto do consumível, como na Reposição, e o toque na linha (fora do botão) abre a ficha dele no InventarIA, pelo painel do Home
   // Assistant (<painel>/i/<id>, o InventarIA); fora do Home Assistant (no exemplo), sem o toque
   var dashboard = MODE === 'addon' && RESTOCK_F && RESTOCK_F.inventario && /^\/app\/[a-z0-9_]{3,80}$/.test(String(RESTOCK_F.inventario.painel || '')) ? RESTOCK_F.inventario.painel : '';
   draw(chunks(cs.map(function(c){
     var ab = dashboard && c.id ? dashboard + '/i/' + encodeURIComponent(c.id) : '';
-    return html`<li class="rep-vez">${restockNowRow(ab, c.foto && !RESTOCK_PHOTO_FAILED[c.foto] ? String(c.foto) : '', c.nome, invRunsOutTxt(c.dura_ate))}<div
+    return html`<li class="restock-turn">${restockNowRow(ab, c.foto && !RESTOCK_PHOTO_FAILED[c.foto] ? String(c.foto) : '', c.nome, invRunsOutTxt(c.dura_ate))}<div
       class="row-form">${selectPutButton({'data-inv-por':c.nome}, inSelList(c.nome))}</div></li>`;
-  })), $('invAgoraLista'));
-  $('invAgoraTodos').hidden = cs.filter(function(c){ return !inSelList(c.nome); }).length < 2;
+  })), $('inventory-now-list'));
+  $('inventory-now-all').hidden = cs.filter(function(c){ return !inSelList(c.nome); }).length < 2;
 }
 // a parte da linha com a foto, o nome e o quando; com `ab`, um link que abre a ficha no outro app (goInHA)
 function restockNowRow(ab, ft, name, txt){
-  var inside = html`${ft ? html`<img class="rep-foto" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">` : ''}<span
-    class="rep-txt"><b>${name}</b><small>${txt}</small></span>`;
-  return ab ? html`<a class="rep-ln" href="${ab}" target="_top" title="Abrir no InventarIA">${inside}</a>` : html`<div class="rep-ln">${inside}</div>`;
+  var inside = html`${ft ? html`<img class="restock-photo" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">` : ''}<span
+    class="restock-txt"><b>${name}</b><small>${txt}</small></span>`;
+  return ab ? html`<a class="restock-ln" href="${ab}" target="_top" title="Abrir no InventarIA">${inside}</a>` : html`<div class="restock-ln">${inside}</div>`;
 }
 export function restockOf(id){ return state.reposicao.filter(function(r){ return r.id === id; })[0]; }
 // Mais › Reposição com o Procurar e o Abrir tudo no alto, o Agrupar por (Categoria, Quando repor, De onde veio, Nenhum por último; ui.repAgrupar) e
@@ -311,10 +311,10 @@ function restockGroup(r, how){
 var RESTOCK_IC = {mercados:IC_PICK.mercados, farmacias:IC_PICK.farmacias, petshops:IC_PICK.petshops, outros:'tag', hora:'clock', semana:IC_PICK.cal, mes:IC_PICK.cal, depois:IC_PICK.cal, voce:desenhoSvg(icons.USER), cronologia:IC_PICK.farmacias, inventario:desenhoSvg(icons.BOX)};
 var RESTOCK_ORDER = {mercados:1, farmacias:2, petshops:3, outros:9, hora:1, semana:2, mes:3, depois:4, voce:1, cronologia:2, inventario:3};
 function renderRestockGroupBy(){
-  var el = $('repAgrupar'), cur = restockGroupBy(), shut = closedTop('repAgruparFechado'), name = RESTOCK_GROUP_BY.filter(function(o){ return o[0] === cur; })[0][1];
-  el.className = 'agrupar' + (shut ? ' fechado' : '');
-  draw(html`<button type="button" class="agrupar-l" id="repAgruparL" tabindex="-1" data-rep-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${name}</span>` : ''}</button>${
-    shut ? '' : html`<div class="seg agrupar-seg" role="group" aria-labelledby="repAgruparL" data-n="${RESTOCK_GROUP_BY.length}" style="--n:${RESTOCK_GROUP_BY.length}">${RESTOCK_GROUP_BY.map(function(o){
+  var el = $('restock-grouping'), cur = restockGroupBy(), shut = closedTop('repAgruparFechado'), name = RESTOCK_GROUP_BY.filter(function(o){ return o[0] === cur; })[0][1];
+  el.className = 'grouping' + (shut ? ' is-closed' : '');
+  draw(html`<button type="button" class="grouping-l" id="restock-grouping-l" tabindex="-1" data-rep-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="grouping-val">· ${name}</span>` : ''}</button>${
+    shut ? '' : html`<div class="seg grouping-seg" role="group" aria-labelledby="restock-grouping-l" data-n="${RESTOCK_GROUP_BY.length}" style="--n:${RESTOCK_GROUP_BY.length}">${RESTOCK_GROUP_BY.map(function(o){
       return html`<button type="button" data-rep-agrupar="${o[0]}" aria-pressed="${o[0] === cur}">${icAg(o[2])}<span>${o[1]}</span></button>`;
     })}</div>`}`, el);
 }
@@ -327,17 +327,17 @@ function restockDaysCal(r){ return Math.round((utc(restockUpcoming(r)) - utc(res
 function restockButtons(r, big){
   var d = restockDaysCal(r), nm = r.nome;
   var b = function(n, ic, txt, off){
-    return html`<button type="button" class="${big ? 'ghost big rep-dg' : 'rep-d'}" data-rep-dias="${n}" data-id="${r.id}" aria-label="${txt}${big ? '' : ': ' + nm}" title="${txt}" ?disabled=${off}>${ic}${big ? txt : ''}</button>`;
+    return html`<button type="button" class="${big ? 'ghost big restock-dg' : 'restock-d'}" data-rep-dias="${n}" data-id="${r.id}" aria-label="${txt}${big ? '' : ': ' + nm}" title="${txt}" ?disabled=${off}>${ic}${big ? txt : ''}</button>`;
   };
-  if (big) return html`<div class="rep-dias-grandes">${b(-1, IC_DAY.menos, 'Um dia a menos', d <= 1)}${b(1, IC_DAY.mais, 'Um dia a mais', d >= 365)}</div>`;
-  return html`<div class="rep-dias" role="group" aria-label="Dias de ${nm}">${b(-1, IC_DAY.menos, 'Um dia a menos', d <= 1)}${b(1, IC_DAY.mais, 'Um dia a mais', d >= 365)}<button
-    type="button" class="rep-d rep-dapaga" data-rep-apaga="${r.id}" aria-label="Apagar: ${nm}" title="Apagar">${IC_L.lixo}</button><button
-    type="button" class="rep-d rep-dmenu" data-rep-dmenu="${r.id}" aria-label="Mudar os dias: ${nm}" title="Mudar os dias">${IC_DAY.tres}</button></div>`;
+  if (big) return html`<div class="restock-days-large">${b(-1, IC_DAY.menos, 'Um dia a menos', d <= 1)}${b(1, IC_DAY.mais, 'Um dia a mais', d >= 365)}</div>`;
+  return html`<div class="restock-days" role="group" aria-label="Dias de ${nm}">${b(-1, IC_DAY.menos, 'Um dia a menos', d <= 1)}${b(1, IC_DAY.mais, 'Um dia a mais', d >= 365)}<button
+    type="button" class="restock-d restock-erase-after" data-rep-apaga="${r.id}" aria-label="Apagar: ${nm}" title="Apagar">${IC_L.lixo}</button><button
+    type="button" class="restock-d restock-dmenu" data-rep-dmenu="${r.id}" aria-label="Mudar os dias: ${nm}" title="Mudar os dias">${IC_DAY.tres}</button></div>`;
 }
-function restockDaysBody(r){ return html`<div class="jn-form rep-dias-jn"><p class="rep-dias-val"><b>${restockEveryTxt(r)}</b><small>${restockWhen(r)}</small></p>${restockButtons(r, true)}</div>`; }
+function restockDaysBody(r){ return html`<div class="window-form restock-days-window"><p class="restock-days-val"><b>${restockEveryTxt(r)}</b><small>${restockWhen(r)}</small></p>${restockButtons(r, true)}</div>`; }
 function openRepeatDays(id){
   var r = restockOf(id); if (!r) return;
-  openDialog(r.nome, 'menu-reposicao', restockDaysBody(r), function(e){ var b = e.target.closest('[data-rep-dias]'); if (b && !b.disabled) restockStep(restockOf(b.dataset.id), Number(b.dataset.repDias)); });
+  openDialog(r.nome, 'menu-restock', restockDaysBody(r), function(e){ var b = e.target.closest('[data-rep-dias]'); if (b && !b.disabled) restockStep(restockOf(b.dataset.id), Number(b.dataset.repDias)); });
   DLG.repDias = r.id;
 }
 var RESTOCK_TAPS = {};
@@ -381,7 +381,7 @@ function restockPhotoOf(r, photos){
 function ignoreTaps(r){ var t = RESTOCK_TAPS[r.id]; return t ? Object.assign({}, r, {cada:t.cada, unidade:t.unidade}) : r; }
 function renderRestockList(){
   var allItems = state.reposicao.toSorted(function(a, b){ return utc(restockUpcoming(ignoreTaps(a))) - utc(restockUpcoming(ignoreTaps(b))) || a.nome.localeCompare(b.nome, 'pt-BR'); });
-  var q = foldTxt(RESTOCK_Q), how = restockGroupBy(), ic = $('menu-reposicao').querySelector('.h-ic');
+  var q = foldTxt(RESTOCK_Q), how = restockGroupBy(), ic = $('menu-restock').querySelector('.h-ic');
   var vis = allItems.filter(function(r){ return !q || hasAll(foldTxt(r.nome + ' ' + (r.origem ? RESTOCK_APP[r.origem] : '')), q); });
   var photos = restockPhotos(), sel = !!(SELL && SELL.rep);
   if (sel){  // Só o que está à vista fica marcado
@@ -390,38 +390,38 @@ function renderRestockList(){
   }
   var selRepRow = function(r){
     var on = !!SELL.sel[r.id], ft = restockPhotoOf(r, photos);
-    return keyedRow(r.id, html`<li class="hist-row rep-sel${on ? ' on' : ''}"><button type="button" class="rep-selb" data-selrep="${r.id}" aria-pressed="${on}"><span
-      class="sel-marca" aria-hidden="true">${CHECK}</span>${
-      ft ? html`<img class="rep-foto" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">` : ''}<span
-      class="hist-add"><b>${r.nome}${r.origem ? html`<span class="rep-de">${RESTOCK_APP[r.origem]}</span>` : ''}${freeChip(freeOf(r.nome))}</b><small>${restockEveryTxt(r)} · ${restockWhen(r)}</small></span></button></li>`);
+    return keyedRow(r.id, html`<li class="hist-row restock-sel${on ? ' on' : ''}"><button type="button" class="restock-selb" data-selrep="${r.id}" aria-pressed="${on}"><span
+      class="sel-brand" aria-hidden="true">${CHECK}</span>${
+      ft ? html`<img class="restock-photo" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">` : ''}<span
+      class="hist-add"><b>${r.nome}${r.origem ? html`<span class="restock-from">${RESTOCK_APP[r.origem]}</span>` : ''}${freeChip(freeOf(r.nome))}</b><small>${restockEveryTxt(r)} · ${restockWhen(r)}</small></span></button></li>`);
   };
   var row = function(r){
     if (sel) return selRepRow(r);
     var ft = restockPhotoOf(r, photos);  // A foto do consumível, quando há
-    return keyedRow(r.id, html`<li class="hist-row">${ft ? html`<img class="rep-foto" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-ver-foto="api/reposicao/foto?id=${encodeURIComponent(ft)}" data-ver-tit="${r.nome}" data-foto="${ft}">` : ''}<button
-      type="button" class="hist-add" data-rep="${r.id}" aria-label="Editar ${r.nome}"><b>${r.nome}${r.origem ? html`<span class="rep-de">${RESTOCK_APP[r.origem]}</span>` : ''}${freeChip(freeOf(r.nome))}</b><small
+    return keyedRow(r.id, html`<li class="hist-row">${ft ? html`<img class="restock-photo" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-ver-foto="api/reposicao/foto?id=${encodeURIComponent(ft)}" data-ver-tit="${r.nome}" data-foto="${ft}">` : ''}<button
+      type="button" class="hist-add" data-rep="${r.id}" aria-label="Editar ${r.nome}"><b>${r.nome}${r.origem ? html`<span class="restock-from">${RESTOCK_APP[r.origem]}</span>` : ''}${freeChip(freeOf(r.nome))}</b><small
       >${restockEveryTxt(r)} · ${restockWhen(r)}</small></button>${restockButtons(r)}</li>`);
   };
   var card = function(id, name, n, body, k){
-    return html`<section class="panel rep-grp" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${RESTOCK_IC[k] ? icAg(RESTOCK_IC[k]) : cloneIcon(ic)}</span>${name}${
+    return html`<section class="panel restock-grp" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${RESTOCK_IC[k] ? icAg(RESTOCK_IC[k]) : cloneIcon(ic)}</span>${name}${
       n != null ? html`<span class="sec-n">${n}</span>` : ''}</h2></div>${body}</section>`;
   };
   var h;
   // O + do meio (e o Adicionar do alto no computador) cria a reposição. Nem com a lista vazia há a Nova reposição no fim; o cartão fica só com a
   // frase
   if (!allItems.length) h = card('h-rep', 'Itens da reposição', null, html`<p class="sec-meta">O que você compra de tempos em tempos. Na hora de comprar, o item aparece no Agora.</p>`);
-  else if (how === 'nenhum') h = vis.length ? card('h-rep', 'Itens da reposição', vis.length, html`<ul class="rep-lista">${keyedRows(vis.map(row))}</ul>`) : '';
+  else if (how === 'nenhum') h = vis.length ? card('h-rep', 'Itens da reposição', vis.length, html`<ul class="rep-items">${keyedRows(vis.map(row))}</ul>`) : '';
   else {
     var gs = {}, order = [];
     vis.forEach(function(r){ var g = restockGroup(ignoreTaps(r), how); if (!gs[g[0]]){ gs[g[0]] = {nome:g[1], itens:[]}; order.push(g[0]); } gs[g[0]].itens.push(r); });
     order.sort(function(a, b){ return RESTOCK_ORDER[a] - RESTOCK_ORDER[b]; });
-    h = chunks(order.map(function(k){ return card('h-repg-' + how + '-' + k, gs[k].nome, gs[k].itens.length, html`<ul class="rep-lista">${keyedRows(gs[k].itens.map(row))}</ul>`, k); }));
+    h = chunks(order.map(function(k){ return card('h-restock-group-' + how + '-' + k, gs[k].nome, gs[k].itens.length, html`<ul class="rep-items">${keyedRows(gs[k].itens.map(row))}</ul>`, k); }));
   }
-  draw(h, $('repLista'));
-  $('repLinha').hidden = !allItems.length; $('repAlto').hidden = !allItems.length;
-  $('repNada').hidden = !allItems.length || vis.length > 0;
-  $('repBarra').hidden = !allItems.length || sel;
-  $('repN').textContent = (q && vis.length !== allItems.length ? vis.length + ' de ' + allItems.length : allItems.length) + (allItems.length === 1 ? ' item' : ' itens');
+  draw(h, $('restock-items'));
+  $('restock-line').hidden = !allItems.length; $('restock-upper').hidden = !allItems.length;
+  $('restock-nothing').hidden = !allItems.length || vis.length > 0;
+  $('restock-bar').hidden = !allItems.length || sel;
+  $('restock-n').textContent = (q && vis.length !== allItems.length ? vis.length + ' de ' + allItems.length : allItems.length) + (allItems.length === 1 ? ' item' : ' itens');
   if (sel) renderSel();
   if (allItems.length) renderRestockGroupBy();
   appliesFolds();
@@ -524,7 +524,7 @@ export function restockBought(product){
   }
   var d = !rep && con ? Math.round(Number(con.dias)) || 0 : 0, c = d > 0 ? restockOfDays(d) : null;
   RESTOCK_COMP = {produto:product, em:todaySP(), rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'};
-  DUE_DATES.repComprouOp.aberto = false;
+  DUE_DATES['restock-bought-op'].aberto = false;
   renderRestockBought();
 }
 export function renderRestockBought(){
@@ -532,13 +532,13 @@ export function renderRestockBought(){
   $('repComprou').hidden = !c;
   if (!c) return;
   restockBoughtTxt();
-  renderDueDate('repComprouOp');
+  renderDueDate('restock-bought-op');
   $('repComprou').scrollIntoView({block:'nearest'});
 }
 function restockBoughtTxt(){
   var c = RESTOCK_COMP;
   draw(html`Você comprou <b>${c.produto}</b>. Volta no Agora até 7 dias antes desse tempo${
-    c.aviso ? '. ' + asText(c.aviso) : c.con ? ', e o InventarIA mostra até quando dura.' : '.'}`, $('repComprouTxt'));
+    c.aviso ? '. ' + asText(c.aviso) : c.con ? ', e o InventarIA mostra até quando dura.' : '.'}`, $('restock-bought-txt'));
 }
 function restockChooseDur(n, unit){
   var c = RESTOCK_COMP, days = unit === 'mes' && n % 12 === 0 ? n / 12 * 365 : restockDays({cada:n, unidade:unit}); if (!c) return;
@@ -554,14 +554,14 @@ function restockChooseDur(n, unit){
   save('"' + rep.nome + '" volta ' + restockWhenTxt(rep));
   renderRestockBought(); renderRestock();
 }
-enableDueDate('repComprouOp', {prontos:RESTOCK_DUR, un:['dia', 'semana', 'mes'], rot:'Dura quanto tempo', ok:'repComprouOk',
+enableDueDate('restock-bought-op', {prontos:RESTOCK_DUR, un:['dia', 'semana', 'mes'], rot:'Dura quanto tempo', ok:'restock-bought-ok',
   valor:function(){ return RESTOCK_COMP ? {n:RESTOCK_COMP.n, un:RESTOCK_COMP.un} : {n:0}; }, guarda:function(p){ restockChooseDur(p.n, p.un); }});
-$('repComprouNao').addEventListener('click', function(){ RESTOCK_COMP = null; renderRestockBought(); });
-$('repLista').addEventListener('error', function(e){
+$('restock-bought-no').addEventListener('click', function(){ RESTOCK_COMP = null; renderRestockBought(); });
+$('restock-items').addEventListener('error', function(e){
   var im = e.target;
-  if (im && im.classList && im.classList.contains('rep-foto')){ RESTOCK_PHOTO_FAILED[im.dataset.foto] = true; paintLater(renderRestock); }
+  if (im && im.classList && im.classList.contains('restock-photo')){ RESTOCK_PHOTO_FAILED[im.dataset.foto] = true; paintLater(renderRestock); }
 }, true);
-$('repLista').addEventListener('click', function(e){
+$('restock-items').addEventListener('click', function(e){
   var sr = e.target.closest('[data-selrep]');
   if (sr && SELL && SELL.rep){  // No Selecionar, o toque marca ou desmarca
     if (SELL.sel[sr.dataset.selrep]) delete SELL.sel[sr.dataset.selrep]; else SELL.sel[sr.dataset.selrep] = true;
@@ -576,15 +576,15 @@ $('repLista').addEventListener('click', function(e){
   if (ed && restockOf(ed.dataset.rep)) openRepeat(restockOf(ed.dataset.rep));
 });
 // O Selecionar da Reposição, pelo botão ou segurando o dedo num item (no celular, o contextmenu)
-$('repSel').addEventListener('click', function(){ enterSel(null, true); });
-$('repLista').addEventListener('contextmenu', function(e){
-  var b = e.target.closest && e.target.closest('#repLista [data-rep]');
+$('restock-sel').addEventListener('click', function(){ enterSel(null, true); });
+$('restock-items').addEventListener('contextmenu', function(e){
+  var b = e.target.closest && e.target.closest('#restock-items [data-rep]');
   if (!b || SELL || CMP || !restockOf(b.dataset.rep)) return;
   e.preventDefault();
   if (navigator.vibrate) navigator.vibrate(12);
   enterSel(b.dataset.rep, true);
 });
-$('repAgoraLista').addEventListener('click', function(e){
+$('restock-now-list').addEventListener('click', function(e){
   var by = e.target.closest('[data-rep-por]'), iHave = e.target.closest('[data-rep-tenho]');
   var r = restockOf(by ? by.dataset.repPor : iHave ? iHave.dataset.repTenho : ''); if (!r) return;
   // O Pôr na lista recomeça a contagem (o item sai do cartão); o Tirar da lista, não
@@ -593,22 +593,22 @@ $('repAgoraLista').addEventListener('click', function(e){
   save('"' + r.nome + '" volta ' + restockWhenTxt(r));
   renderList(); renderScreenOffers(); renderHist(); renderSide(); renderRestock();
 });
-$('repAgoraTodos').addEventListener('click', function(){
+$('restock-now-all').addEventListener('click', function(){
   var occasion = restockInNowList();
   putAll(occasion.map(function(r){ return r.nome; }), function(n){ occasion.forEach(function(r){ if (r.nome === n) r.desde = todaySP(); }); });
 });
-$('invAgoraLista').addEventListener('click', function(e){
-  var a = e.target.closest('a.rep-ln');
+$('inventory-now-list').addEventListener('click', function(e){
+  var a = e.target.closest('a.restock-ln');
   if (a){ if (!e.ctrlKey && !e.metaKey && !e.shiftKey && goInHA(a.getAttribute('href'))) e.preventDefault(); return; }
   var b = e.target.closest('[data-inv-por]'); if (b) putOrRemove(b.dataset.invPor);
 });
-$('invAgoraTodos').addEventListener('click', function(){
+$('inventory-now-all').addEventListener('click', function(){
   putAll(invRunningOut(restockInNowList()).map(function(c){ return c.nome; }));
 });
-['repAgoraLista', 'invAgoraLista'].forEach(function(id){  // a foto que não veio sai, como na Reposição
+['restock-now-list', 'inventory-now-list'].forEach(function(id){  // a foto que não veio sai, como na Reposição
   $(id).addEventListener('error', function(e){
     var im = e.target;
-    if (im && im.classList && im.classList.contains('rep-foto')){ RESTOCK_PHOTO_FAILED[im.dataset.foto] = true; paintLater(renderRestock); }
+    if (im && im.classList && im.classList.contains('restock-photo')){ RESTOCK_PHOTO_FAILED[im.dataset.foto] = true; paintLater(renderRestock); }
   }, true);
 });
 

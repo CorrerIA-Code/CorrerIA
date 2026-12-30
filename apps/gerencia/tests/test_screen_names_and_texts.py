@@ -47,21 +47,21 @@ class TestEmptySearch(_Screens):
 
     def test_agora_caixa_e_investimentos(self):
         self.open_(base(bancos=BANKS, investimentos=INVS, recorrencias=[RECURRING], lancamentos=[entry("l1", "Mercado", 100, "2026-11-01")]))
-        for tab, field, action, sentence in (("inicio", "#ini-q", "ini-busca-limpar", NOTHING), ("investimentos", "#q", "busca-limpar", NOTHING),
-                                        ("caixa", "#cx-q", "cx-busca-limpar", "Nada com esse nome em novembro. Tente outra palavra. Limpar")):
+        for tab, field, action, sentence in (("inicio", "#home-q", "ini-busca-limpar", NOTHING), ("investimentos", "#q", "busca-limpar", NOTHING),
+                                        ("caixa", "#cash-q", "cx-busca-limpar", "Nada com esse nome em novembro. Tente outra palavra. Limpar")):
             with self.subTest(tab):
                 self.go_to(tab)
-                before = self.account("#app .vazio")
+                before = self.account("#app .empty-text")
                 self.type_in(field, "zzz")
-                self.assertEqual(self.cleaned("#app .vazio"), sentence)
-                self.assertEqual(self.js("(b => [b.className, b.querySelectorAll('svg').length])(document.querySelector('#app .vazio .btn'))"), ["btn out", 1], "o botão de contorno")
-                self.click(f'#app .vazio [data-a="{action}"]')
+                self.assertEqual(self.cleaned("#app .empty-text"), sentence)
+                self.assertEqual(self.js("(b => [b.className, b.querySelectorAll('svg').length])(document.querySelector('#app .empty-text .btn'))"), ["btn out", 1], "o botão de contorno")
+                self.click(f'#app .empty-text [data-a="{action}"]')
                 self.assertEqual(self.js("(i => [i.value, document.activeElement === i])(document.querySelector(a))", field), ["", True], "o campo limpo e com o foco")
-                self.assertEqual(self.account("#app .vazio"), before)
+                self.assertEqual(self.account("#app .empty-text"), before)
 
     def test_nas_configuracoes_e_nas_telas_do_mais(self):
         self.open_(base(bancos=BANKS, investimentos=INVS, recorrencias=[RECURRING]))
-        for screen, tab, k, some_one in (("bancos", None, "mais-bancos", ".banco-row"), ("caixa", None, "mais-caixa", "section.card"), ("categorias", None, "mais-categorias", "section.card"),
+        for screen, tab, k, some_one in (("bancos", None, "mais-bancos", ".bank-row"), ("caixa", None, "mais-caixa", "section.card"), ("categorias", None, "mais-categorias", "section.card"),
                                     ("invest", None, "mais-invest", "#indices"), ("beneficios", None, "mais-beneficios", "section.card"), ("config", "opcoes", "config", "section.card")):
             with self.subTest(screen):
                 self.go_to_more(screen, tab)
@@ -72,11 +72,11 @@ class TestEmptySearch(_Screens):
                 self.click(f'{nothing_val} [data-a="busca-x"]')
                 self.assertFalse(self.pg.locator(nothing_val).is_visible())
                 self.assertEqual(self.js("document.querySelector(a).value", f'#app input[data-busca="{k}"]'), "")
-                self.assertTrue(self.pg.locator(f"#app .mais-painel {some_one}").first.is_visible(), "a lista volta inteira")
+                self.assertTrue(self.pg.locator(f"#app .more-panel {some_one}").first.is_visible(), "a lista volta inteira")
 
     def test_so_o_filtro_diz_onde_mudar(self):
         self.open_(base(bancos=BANKS, investimentos=INVS[:1]), ui={"tab": "investimentos", "filtro": "terc"})
-        self.assertEqual(self.text("#app #inv-carteira .vazio"), "Nenhum investimento com esse filtro. Escolha outro em Filtros.")
+        self.assertEqual(self.text("#app #inv-carteira .empty-text"), "Nenhum investimento com esse filtro. Escolha outro em Filtros.")
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
@@ -91,7 +91,7 @@ class TestScreenTitle(_Screens):
             with self.subTest(name):
                 self.js("(Object.assign(T.S.ui, { tab: 'mais', maisTela: a }), T.render(), true)", screen)
                 self.wait()
-                self.assertEqual(self.js("(h => [h.textContent.trim(), ((h.querySelector('.mais-ic svg') || {}).innerHTML || '').replace(/<!--.*?-->/g, '')])(document.querySelector('#app .cab h1'))"), [name, icon_name])
+                self.assertEqual(self.js("(h => [h.textContent.trim(), ((h.querySelector('.more-ic svg') || {}).innerHTML || '').replace(/<!--.*?-->/g, '')])(document.querySelector('#app .header h1'))"), [name, icon_name])
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
@@ -100,7 +100,7 @@ class TestWhose(_Screens):
     Filtros, cada grupo com o ícone e o nome."""
 
     def measure(self):
-        return self.js("""(() => { const r = e => e.getBoundingClientRect(), g = [...document.querySelectorAll('#app .filtros-corpo > .g-fil-g')], bs = [...document.querySelectorAll('#app .seg.rel-quem > button')];
+        return self.js("""(() => { const r = e => e.getBoundingClientRect(), g = [...document.querySelectorAll('#app .filters-body > .g-filter-g')], bs = [...document.querySelectorAll('#app .seg.report-who > button')];
           return { nomes: g.map(x => x.querySelector('.lbl').textContent), icones: g.map(x => x.querySelectorAll('.lbl > svg').length), papel: g.map(x => x.getAttribute('aria-label')),
             botoes: bs.map(b => b.querySelector('span').textContent), altos: [...new Set(bs.map(b => Math.round(r(b).height)))], largos: new Set(bs.map(b => Math.round(r(b).width))).size,
             linhas: new Set(bs.map(b => Math.round(r(b).top))).size, comIcone: bs.every(b => r(b.querySelector('svg')).width > 0), letra: [...new Set(bs.map(b => getComputedStyle(b).fontSize))],
@@ -122,14 +122,14 @@ class TestWhose(_Screens):
 
     def test_as_pessoas_dentro_do_de_quem_e_o_escolhido_ao_lado(self):
         self.open_(base(bancos=BANKS, investimentos=INVS), ui={"tab": "investimentos"})
-        self.assertEqual(self.cleaned_list('#app .rel-quem button'), ["Todos 3", "Meus 1", "De terceiros 2"], "quantos há de cada um")
+        self.assertEqual(self.cleaned_list('#app .report-who button'), ["Todos 3", "Meus 1", "De terceiros 2"], "quantos há de cada um")
         self.click('#app [data-a="filtro"][data-v="terc"]')
-        self.assertEqual(self.texts('#app .g-fil-g[aria-label="De quem"] [data-a="pessoa-f"]'), ["Todas as pessoas", "Carla", "Davi"])
-        self.assertEqual(self.js("(g => Math.round(g.querySelector('.chips').getBoundingClientRect().top - g.querySelector('.seg').getBoundingClientRect().bottom))(document.querySelector('#app .g-fil-g'))"), 8)
-        self.click('#filtros-invest')
-        self.assertIn("· De terceiros · Todos os bancos", self.text("#app .alto-lista .agrupar-val"))
-        self.click('#filtros-invest')
-        self.assertEqual(self.texts('#app .card.alto-lista [data-a="inv-agrupar"]'), ["Banco", "De quem", "Vencimento", "Nenhum"])
+        self.assertEqual(self.texts('#app .g-filter-g[aria-label="De quem"] [data-a="pessoa-f"]'), ["Todas as pessoas", "Carla", "Davi"])
+        self.assertEqual(self.js("(g => Math.round(g.querySelector('.chips').getBoundingClientRect().top - g.querySelector('.seg').getBoundingClientRect().bottom))(document.querySelector('#app .g-filter-g'))"), 8)
+        self.click('#filters-invest')
+        self.assertIn("· De terceiros · Todos os bancos", self.text("#app .upper-list .grouping-val"))
+        self.click('#filters-invest')
+        self.assertEqual(self.texts('#app .card.upper-list [data-a="inv-agrupar"]'), ["Banco", "De quem", "Vencimento", "Nenhum"])
 
     def test_o_relatorio_e_da_casa_toda(self):
         """Nem com os Investimentos filtrados; o De quem fica nos Gráficos e nas listas."""
@@ -142,7 +142,7 @@ class TestWhose(_Screens):
                 with self.subTest(tab, larg=wid):
                     self.open_(d, ui={"tab": "mais", "maisTela": "relatorio", "relAba": tab, "filtro": "terc"})
                     m = self.measure()
-                    self.assertEqual((m["nomes"], self.texts("#app .rel-tools .linha-sw b"), m["passa"]), (groups, keys, False))
+                    self.assertEqual((m["nomes"], self.texts("#app .report-tools .line-sw b"), m["passa"]), (groups, keys, False))
                     self.assertNotIn("De quem", self.text("#app"))
                     self.assertEqual(self.js("document.querySelector('#app [data-a=\"rel-pdf\"]').getAttribute('href')"), pdf)
             self.open_(d, ui={"tab": "mais", "maisTela": "graficos"})
@@ -162,10 +162,10 @@ class TestNames(_Screens):
         self.open_(base(bancos=BANKS, investimentos=INVS))
         self.assertIn("Invest", self.texts("#nav button"))
         self.go_to_more("invest")
-        self.assertEqual(self.text("#app .cab h1"), "Índices e oportunidades")
+        self.assertEqual(self.text("#app .header h1"), "Índices e oportunidades")
         for w in (320, 390):
             self.width(w)
-            self.assertFalse(self.js("(h => h.scrollWidth > h.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth)(document.querySelector('#app .cab h1'))"), w)
+            self.assertFalse(self.js("(h => h.scrollWidth > h.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth)(document.querySelector('#app .header h1'))"), w)
 
     def test_a_despesa_descontada_de_um_recebimento(self):
         """«Como é pago» e «Como pagou» pareciam a mesma pergunta: o campo que liga a despesa a um recebimento diz o que faz."""
@@ -173,10 +173,10 @@ class TestNames(_Screens):
         self.open_(base(bancos=BANKS, recorrencias=[salt]))
         self.js("(T.openEntry(null, { tipo: 'despesa' }), true)")
         self.wait()
-        label_text = [t.split(" ·")[0].strip() for t in self.texts("#folhas .campo > label, #folhas .campo > .lbl")]
+        label_text = [t.split(" ·")[0].strip() for t in self.texts("#sheets .form-field > label, #sheets .form-field > .lbl")]
         self.assertIn("Descontado de", label_text)
         self.assertEqual([t for t in label_text if t.startswith("Como")], ["Como pagou"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#lf-vinc option')].map(o => o.textContent.trim())"), ["Nenhum recebimento", "Salário (dia 5)"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#lf-linked option')].map(o => o.textContent.trim())"), ["Nenhum recebimento", "Salário (dia 5)"])
         self.js("(T.closeSheet(true), true)")
 
     def test_trazer_de_mensagem_ou_imagem_e_nenhuma(self):
@@ -202,14 +202,14 @@ class TestNames(_Screens):
         self.open_(base(bancos=BANKS, recorrencias=[RECURRING]))
         self.js("(T.openEntry('v:r-alu:2026-11'), true)")
         self.wait()
-        self.assertEqual([t.strip() for t in self.texts("#folhas .folha-pe .btn")], ["", "Salvar só este mês", "Salvar todos os meses"])
+        self.assertEqual([t.strip() for t in self.texts("#sheets .dialog-footer .btn")], ["", "Salvar só este mês", "Salvar todos os meses"])
         for w, rows in ((320, 2), (360, 2), (390, 1), (430, 1), (1280, 1)):
             self.width(w)
             self.wait()
-            m = self.js("[...document.querySelectorAll('#folhas .folha-pe .btn')].map(b => (r => [Math.round(r.height), b.scrollWidth > b.clientWidth + 1, b.scrollHeight > b.clientHeight + 1, r.right > innerWidth])(b.getBoundingClientRect()))")
+            m = self.js("[...document.querySelectorAll('#sheets .dialog-footer .btn')].map(b => (r => [Math.round(r.height), b.scrollWidth > b.clientWidth + 1, b.scrollHeight > b.clientHeight + 1, r.right > innerWidth])(b.getBoundingClientRect()))")
             self.assertEqual({tuple(x) for x in m}, {(50, False, False, False)}, f"{w}: os três com 50 px e o nome inteiro")
-            self.assertEqual(self.js("new Set([...document.querySelectorAll('#folhas .folha-pe .btn')].map(b => Math.round(b.getBoundingClientRect().top))).size"), rows, w)
-            self.assertTrue(self.js("[...document.querySelectorAll('#folhas .folha-pe .btn svg')].every(i => i.getBoundingClientRect().width > 0)"), f"{w}: com o ícone")
+            self.assertEqual(self.js("new Set([...document.querySelectorAll('#sheets .dialog-footer .btn')].map(b => Math.round(b.getBoundingClientRect().top))).size"), rows, w)
+            self.assertTrue(self.js("[...document.querySelectorAll('#sheets .dialog-footer .btn svg')].every(i => i.getBoundingClientRect().width > 0)"), f"{w}: com o ícone")
         self.js("(T.closeSheet(true), true)")
 
 
@@ -220,7 +220,7 @@ class TestWhatLeaves(_Screens):
     def delete_text(self, d):
         self.open_(d, ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
         self.click('[data-a="apagar-tudo"]')
-        t = self.text("#folhas .folha-corpo")
+        t = self.text("#sheets .dialog-body")
         self.js("(T.closeSheet(true), true)")
         return t
 
@@ -243,7 +243,7 @@ class TestWhatLeaves(_Screens):
           { nome: 'c', quando: '2026-10-31T09:00:00', motivo: 'auto', lancamentos: 0, investimentos: 0, total: 0 }], T.openVersions(), true)""")
         self.addCleanup(lambda: self.js("(T.closeSheet(true), T.api.versoes = window.__versoes, true)"))
         self.wait()
-        self.assertEqual(self.texts("#folhas .versao-row > div > span"), ["214 lançamentos · 7 investimentos · R$ 12.346 · antes de importar", "1 lançamento · automática", "vazia · automática"])
+        self.assertEqual(self.texts("#sheets .version-row > div > span"), ["214 lançamentos · 7 investimentos · R$ 12.346 · antes de importar", "1 lançamento · automática", "vazia · automática"])
 
     def test_apagar_o_banco_guarda_o_vencimento_da_fatura(self):
         """As compras da fatura aberta viravam contas atrasadas (valia o dia da compra), e as pagas mudavam de mês no Caixa."""
@@ -253,10 +253,10 @@ class TestWhatLeaves(_Screens):
         self.open_(base(bancos=BANKS, investimentos=INVS, recorrencias=[dict(RECURRING, inicio="2026-11")], lancamentos=ls), ui={"tab": "mais", "maisTela": "bancos"})
         before = self.js("['2026-09', '2026-10', '2026-11', '2026-12'].map(m => { const r = T.monthSummary(m); return [r.saiu, r.aSair]; }).concat([[T.cashBalance()]])")
         self.click('[data-a="banco"][data-id="b-azul"]')
-        self.click('#folhas [data-a="b-excluir"]')
-        self.assertEqual(self.text("#folhas .folha-corpo"), "1 investimento, 4 lançamentos e 1 fixo ficam sem banco. Dá para escolher outro depois. "
+        self.click('#sheets [data-a="b-excluir"]')
+        self.assertEqual(self.text("#sheets .dialog-body"), "1 investimento, 4 lançamentos e 1 fixo ficam sem banco. Dá para escolher outro depois. "
                          "As compras da fatura aberta viram contas a pagar no vencimento dela.")
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         by = {x["id"]: x for x in self.data()["lancamentos"]}
         self.assertEqual([(by[i]["data"], by[i]["cartao"], by[i]["conta"]) for i in ("l-liv", "l-mes", "l-pag")], [("2026-12-05", False, ""), ("2026-12-05", False, ""), ("2026-11-05", False, "")])
         self.assertEqual([by[i].get("obs", "") for i in ("l-liv", "l-mes", "l-pag", "l-pix")], ["Compra de 28/10/2026", "Da sala · Compra de 30/10/2026", "Compra de 26/09/2026", ""])
@@ -274,10 +274,10 @@ class TestWhatLeaves(_Screens):
         account = "['2026-10', '2026-12'].map(m => { const r = T.monthSummary(m); return [r.saiu, r.aSair]; })"
         before = self.js(account)
         self.click('[data-a="banco"][data-id="b-azul"]')
-        self.click('#folhas [data-a="b-excluir"]')
-        self.assertEqual(self.text("#folhas .folha-corpo"), "1 lançamento e 1 fixo ficam sem banco. Dá para escolher outro depois. "
+        self.click('#sheets [data-a="b-excluir"]')
+        self.assertEqual(self.text("#sheets .dialog-body"), "1 lançamento e 1 fixo ficam sem banco. Dá para escolher outro depois. "
                          "As compras da fatura aberta viram contas a pagar no vencimento dela.")
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         new_item = [x for x in self.data()["lancamentos"] if x["id"] != "l-set"]
         self.assertEqual([(x["data"], x["competencia"], x["recorrencia"], x["pago"], x["conta"], x["cartao"], x["obs"]) for x in new_item],
                          [("2026-12-05", "2026-10", "r-str", False, "", False, "Compra de 28/10/2026")])
@@ -292,8 +292,8 @@ class TestWhatLeaves(_Screens):
     def test_apagar_um_banco_sem_nada(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "bancos"})
         self.click('[data-a="banco"][data-id="b-verde"]')
-        self.click('#folhas [data-a="b-excluir"]')
-        self.assertEqual(self.text("#folhas .folha-corpo"), "O banco sai da lista.")
+        self.click('#sheets [data-a="b-excluir"]')
+        self.assertEqual(self.text("#sheets .dialog-body"), "O banco sai da lista.")
         self.js("(T.closeSheet(true), true)")
 
 

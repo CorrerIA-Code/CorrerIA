@@ -46,7 +46,7 @@ class FromScreen(Da170):
 
     def box(self, k):
         """O quadro embaixo da chave."""
-        return self.pg.locator(f"#fora-{k} + .sub-op").inner_text()
+        return self.pg.locator(f"#outside-{k} + .sub-op").inner_text()
 
     def comes(self, selector):
         """O que muda no servidor chega à tela sozinho, de 4 em 4 segundos: aqui, sem esperar o relógio."""
@@ -85,7 +85,7 @@ class Google(FromScreen):
         self.calendars.take()
         self.pg.reload()
         self.options("apps")
-        self.pg.wait_for_selector("#fora-google_agenda")
+        self.pg.wait_for_selector("#outside-google_agenda")
         self.assertEqual(self.pg.evaluate(names), ["Listas em planilhas", "E-mails do governo", "Google Agenda", "Google Tasks"])
         self.assertEqual(self.pg.locator("#google .sub-op, #outlook .sub-op").count(), 0, "tudo desligado de início")
         self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#app .card')].map(c => c.id).slice(-3)"), ["google", "outlook", "tracking"], "logo depois da Conta do Google")
@@ -100,7 +100,7 @@ class Google(FromScreen):
             self.site.base = base
             self.calendars.take()
             self.pg.reload()
-            self.pg.wait_for_selector('.cab-bts [data-a="mais"]')
+            self.pg.wait_for_selector('.header-bts [data-a="mais"]')
             self.pg.evaluate("t => { const era = window.appsDoSite.casa(); window.appsDoSite.casa = () => ({ ...era, ha: false, aparelhos: t }); }", has)
             self.options("opcoes")
             self.pg.wait_for_selector("#avisos")
@@ -109,7 +109,7 @@ class Google(FromScreen):
             self.assertIn("Chegou em casa", seen_items)
             self.pg.reload()
             self.boards()
-            names = self.text("#quadro-listas")
+            names = self.text("#board-lists")
             self.assertIn("Tempo", names)
             self.assertEqual(("Energia agora" in names, "Home Assistant" in names), (has, has), base)
             Q = S.app_state()["quadro"]
@@ -117,18 +117,18 @@ class Google(FromScreen):
 
     def test_dos_passos_as_agendas_escolhidas(self):
         self.card()
-        self.pg.click('#fora-google_agenda [data-a="fora-ligar"]')
+        self.pg.click('#outside-google_agenda [data-a="fora-ligar"]')
         self.notice("Google Agenda ligado")
         self.sees("#google .sub-box", "Uma vez só, com a sua conta pessoal do Google:")
         self.pg.fill("#f-g-id", CID)
         self.pg.fill("#f-g-seg", SECRET)
         self.pg.click('[data-a="google-cliente"]')
         self.notice("ID do cliente salvo")
-        self.pg.click('#fora-google_tarefas [data-a="fora-ligar"]')
+        self.pg.click('#outside-google_tarefas [data-a="fora-ligar"]')
         self.notice("Google Tasks ligado")
         self.sees("#google .sub-box", "Falta entrar com o Google", "Ative o Google Agenda e o Google Tasks no mesmo projeto.")
         self.assertEqual(self.box("google_tarefas").strip(), "Falta entrar com o Google", "o login aparece uma vez")
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google .yt-saiba a')].map(a => a.href.split('apiid=')[1])"), ["calendar-json.googleapis.com", "tasks.googleapis.com"])
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google .yt-learn-more a')].map(a => a.href.split('apiid=')[1])"), ["calendar-json.googleapis.com", "tasks.googleapis.com"])
         self.photo("2-login")
         requested = self.consents()
         self.assertEqual({x.rsplit("/", 1)[-1] for x in requested if "drive" not in x and "/" in x}, {"calendar.calendarlist.readonly", "calendar.events", "tasks"})
@@ -147,12 +147,12 @@ class Google(FromScreen):
         self.photo("3-escolhidas")
         # o que mudou de nome no Google
         self.g.calendars[1]["summaryOverride"] = "Nós"
-        self.pg.click('#fora-google_agenda + .sub-op [data-a="fora-atualizar"]')
+        self.pg.click('#outside-google_agenda + .sub-op [data-a="fora-atualizar"]')
         self.notice("Atualizado")
         self.assertEqual(self.chips("Quais agendas")[1], ["Nós", True])
         self.pg.click('[role=group][aria-label="Quais agendas"] .chip:has-text("Nós")')
         self.pg.wait_for_selector('.chip[aria-pressed="false"]:has-text("Nós")')
-        self.pg.click('#fora-google_tarefas [data-a="fora-ligar"]')
+        self.pg.click('#outside-google_tarefas [data-a="fora-ligar"]')
         self.notice("Google Tasks desligado")
         self.assertEqual(self.site.carried_items[-1], {})
         self.pg.click('[data-a="google-sair"]')
@@ -184,7 +184,7 @@ class Google(FromScreen):
         t = self.box("google_agenda")
         self.assertIn("Falta ativar a API do Google Agenda. Depois de ativar, espere alguns minutos e toque em Atualizar agora. Ativar a API", t)
         self.assertIn("Família e Feriados no Brasil: O Google não respondeu. Tente de novo daqui a pouco.", t)
-        self.assertEqual(self.pg.get_attribute("#google .status.erro a", "href"), "https://console.cloud.google.com/flows/enableapi?apiid=calendar-json.googleapis.com")
+        self.assertEqual(self.pg.get_attribute("#google .status.error a", "href"), "https://console.cloud.google.com/flows/enableapi?apiid=calendar-json.googleapis.com")
         self.photo("5-erros")
 
     def test_o_login_que_venceu_avisa_na_conversa_e_diz_dos_7_dias(self):
@@ -193,21 +193,21 @@ class Google(FromScreen):
         self.clock[0] += 4000
         self.calendars.back()
         self.open_()
-        self.sees(".aviso-topo", "As agendas do Google e as listas do Google Tasks pararam: entre com o Google de novo.")
+        self.sees(".notice-top", "As agendas do Google e as listas do Google Tasks pararam: entre com o Google de novo.")
         self.pg.click('[data-a="ir-google"]')
         self.sees("#google .sub-box", "O login do Google venceu. Entre com o Google de novo.", "Para o login não vencer de novo, passe o app para Em produção em Público-alvo antes de entrar.")
         self.photo("6-venceu")
         self.consents()
         self.assertEqual([x for x in self.chips("Quais agendas") if x[1]], [["Família", True]], "as escolhas continuam")
-        self.assertEqual(self.pg.locator(".aviso-topo").count(), 0)
+        self.assertEqual(self.pg.locator(".notice-top").count(), 0)
 
 
 class Outlook(FromScreen):
     def test_dos_passos_as_agendas_escolhidas(self):
         self.card()
-        self.pg.click('#fora-outlook [data-a="fora-ligar"]')
+        self.pg.click('#outside-outlook [data-a="fora-ligar"]')
         self.notice("Agenda do Outlook ligada")
-        self.sees("#outlook .yt-saiba", "Uma vez só, com a sua conta da Microsoft:", "escolha Qualquer locatário do Entra ID + contas pessoais da Microsoft.", "ligue Permitir fluxos de clientes públicos.")
+        self.sees("#outlook .yt-learn-more", "Uma vez só, com a sua conta da Microsoft:", "escolha Qualquer locatário do Entra ID + contas pessoais da Microsoft.", "ligue Permitir fluxos de clientes públicos.")
         self.photo("7-outlook-passos", "#outlook")
         self.pg.click('[data-a="outlook-cliente"]')
         self.notice("Cole o ID do aplicativo.")
@@ -222,13 +222,13 @@ class Outlook(FromScreen):
         self.sees("#outlook .status.manual", "Falta entrar com o Outlook")
         self.photo("8-outlook-entrar", "#outlook")
         self.pg.click('[data-a="outlook-login"]')
-        self.pg.wait_for_selector("#f-o-codigo")
-        self.assertEqual((self.pg.input_value("#f-o-codigo"), self.pg.get_attribute("#outlook a.btn", "href"), self.pg.get_attribute("#outlook a.btn", "rel")),
+        self.pg.wait_for_selector("#f-o-code")
+        self.assertEqual((self.pg.input_value("#f-o-code"), self.pg.get_attribute("#outlook a.btn", "href"), self.pg.get_attribute("#outlook a.btn", "rel")),
                          ("ABCD1EFG", "https://microsoft.com/devicelogin", "noopener noreferrer"))
         self.photo("9-outlook-codigo", "#outlook")
         self.pg.click('[data-a="outlook-cancelar"]')
         self.pg.click('[data-a="outlook-login"]')
-        self.pg.wait_for_selector("#f-o-codigo")
+        self.pg.wait_for_selector("#f-o-code")
         self.ms.did_accept = True  # colou o código e aceitou na página da Microsoft
         self.comes("#outlook .chip")
         self.assertEqual(self.text("#outlook .status").replace("\u2060", ""), "Conectado · a…@exemplo.com")
@@ -245,8 +245,8 @@ class Outlook(FromScreen):
         self.notice("Você saiu da conta.")
         self.pg.click('[data-a="outlook-esquecer"]')
         self.notice("ID do aplicativo apagado")
-        self.sees("#outlook .yt-saiba", "Uma vez só")
-        self.pg.click('#fora-outlook [data-a="fora-ligar"]')
+        self.sees("#outlook .yt-learn-more", "Uma vez só")
+        self.pg.click('#outside-outlook [data-a="fora-ligar"]')
         self.notice("Agenda do Outlook desligada")
 
     def test_o_que_deu_errado_e_o_login_que_venceu(self):
@@ -259,17 +259,17 @@ class Outlook(FromScreen):
         self.pg.wait_for_selector('[data-a="outlook-login"]:not([disabled])')
         self.ms.refuse_code, self.ms.refusal = None, ("authorization_declined", "")
         self.pg.click('[data-a="outlook-login"]')
-        self.comes("#outlook .status.erro")
-        self.sees("#outlook .status.erro", "A permissão não foi dada. Entre com o Outlook de novo e toque em Aceitar.")
+        self.comes("#outlook .status.error")
+        self.sees("#outlook .status.error", "A permissão não foi dada. Entre com o Outlook de novo e toque em Aceitar.")
         self.ms.refusal = None
         self.with_outlook("Trabalho")
         self.ms.refresh = "outro"
         self.clock[0] += 4000
         self.calendars.back()
         self.pg.evaluate("window.CORRERIA_TESTE.S.tela = ''; window.CORRERIA_TESTE.carregar()")
-        self.sees(".aviso-topo", "As agendas do Outlook pararam: entre com o Outlook de novo.")
+        self.sees(".notice-top", "As agendas do Outlook pararam: entre com o Outlook de novo.")
         self.pg.click('[data-a="ir-google"]')
-        self.sees("#outlook .status.erro", "O login do Outlook venceu. Entre com o Outlook de novo.")
+        self.sees("#outlook .status.error", "O login do Outlook venceu. Entre com o Outlook de novo.")
         self.photo("11-outlook-venceu", "#outlook")
 
     def test_o_que_a_aba_dados_diz(self):
@@ -291,8 +291,8 @@ class Rules(FromScreen):
         screen_list = [(name, lambda pg, m=m: (pg.evaluate(card, m), pg.wait_for_selector("#google .sub-op"))) for name, m in (
             ("escolhidas", {}), ("falta permitir", {"a": {"falta": "permitir"}}), ("fora da conta", {"fora": True}), ("com erro", {"a": {"erro": "O Google não respondeu agora."}}),
             ("o Outlook sem o ID", {"o": {"cliente": ""}}), ("o código do Outlook", {"o": {"codigo": "ABCD1EFG", "pagina": "https://microsoft.com/devicelogin"}}))]
-        errors = Ruler(self.url, screen_list, is_ready="#app .cab-bts, #lado", outside=["Ana", "Beto", "Carla", "Família", "Trabalho"], error=False,
-                      accepted=[(r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")]).measure()
+        errors = Ruler(self.url, screen_list, is_ready="#app .header-bts, #sidebar", outside=["Ana", "Beto", "Carla", "Família", "Trabalho"], error=False,
+                      accepted=[(r"^toque: .*usage-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")]).measure()
         self.assertEqual(errors, [], "\n" + "\n".join(errors))
 
 

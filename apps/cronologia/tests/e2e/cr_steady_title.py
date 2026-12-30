@@ -11,7 +11,7 @@ st = Stack("crsempular")
 TOP = "(el) => Math.round(el.getBoundingClientRect().top)"
 # A tela parada (o CI é mais lento: os dados chegam e o mosaico se refaz depois do primeiro desenho)
 CALM = """(el) => new Promise((ok) => { const m = el.shadowRoot.querySelector('main'); let ant = '', iguais = 0, n = 0;
-  const olha = () => { const h = [...el.shadowRoot.querySelectorAll('.now-grade .panel.dobra > .fold-head')];
+  const olha = () => { const h = [...el.shadowRoot.querySelectorAll('.now-grid .panel.fold > .fold-head')];
     const agora = m.scrollHeight + ':' + m.scrollTop + ':' + h.map((x) => Math.round(x.getBoundingClientRect().top)).join(',');
     iguais = agora === ant ? iguais + 1 : 0; ant = agora; if (iguais >= 4 || ++n > 80) ok(iguais >= 4); else setTimeout(olha, 150); };
   olha(); })"""
@@ -47,7 +47,7 @@ async def main():
         a = A.locator("cronologia-app")
         check(await a.evaluate(CALM), "a tela para de se mexer depois de carregar")
         await a.evaluate(TRACE)
-        heads = a.locator(".now-grade .panel.dobra > .fold-head")
+        heads = a.locator(".now-grid .panel.fold > .fold-head")
         n = await heads.count()
         check(n >= 3, f"o Agora com cartões que fecham ({n})")
         # no meio da tela: fechar e abrir não mexe o título
@@ -65,8 +65,8 @@ async def main():
             check(scroller0 > 0 and abs(y1 - y0) < 2 and abs(y2 - y0) < 2, f"{name}: fechar e abrir sem pular ({scroller0}: {y0}, {y1}, {y2})")
         # No fim da página (a rolagem no máximo), fechar encurta a página; a folga embaixo segura o título, e sai quando o cartão abre de novo
         await a.evaluate("(el) => { const m = el.shadowRoot.querySelector('main'); m.scrollTop = m.scrollHeight; }"); await a.evaluate(CALM)
-        vis = await a.evaluate("""(el) => [...el.shadowRoot.querySelectorAll('.now-grade .panel.dobra > .fold-head')]
-          .map((h, i) => [i, Math.round(h.getBoundingClientRect().top), h.parentElement.classList.contains('fechada')])
+        vis = await a.evaluate("""(el) => [...el.shadowRoot.querySelectorAll('.now-grid .panel.fold > .fold-head')]
+          .map((h, i) => [i, Math.round(h.getBoundingClientRect().top), h.parentElement.classList.contains('folded')])
           .filter(([, t, f]) => !f && t > 140 && t < 760).map(([i]) => i)""")
         check(bool(vis), f"no fim da página, um cartão aberto com o título à vista ({vis})")
         if vis:

@@ -75,9 +75,9 @@ async def main():
             did = await pg.evaluate("""(() => {
               const ev = (id, tipo, init) => { const e = document.getElementById(id); if (!e) return id; e.dispatchEvent(tipo === 'keydown' ? new KeyboardEvent('keydown', {bubbles: true, ...init}) : new Event(tipo, {bubbles: true})); return ''; };
               document.dispatchEvent(new Event('touchcancel'));
-              return [ev('cmpCancel', 'click'), ev('memBuscaX', 'click'), ev('cfgBuscaIn', 'input'), ev('cfgBuscaX', 'click'), ev('syncAcabando', 'change'),
-                ev('repCadaTit', 'keydown', {key: 'Enter'}), ev('wish', 'keydown', {key: 'Enter'}), ev('chatArqs', 'click'),
-                ev('encPrev', 'click'), ev('cupLista', 'click'), ev('pCaes', 'change')].filter(Boolean); })()""")
+              return [ev('cmpCancel', 'click'), ev('mem-search-x', 'click'), ev('cfg-search-in', 'input'), ev('cfg-search-x', 'click'), ev('sync-ending', 'change'),
+                ev('restock-every-heading', 'keydown', {key: 'Enter'}), ev('wish', 'keydown', {key: 'Enter'}), ev('chat-files', 'click'),
+                ev('flyer-prev', 'click'), ev('coupon-list', 'click'), ev('household-dogs', 'change')].filter(Boolean); })()""")
             check(did == [], f"os elementos existem ({did})")
             await pg.wait_for_timeout(400)
             check(not errors, f"nenhum erro na tela ({errors})")

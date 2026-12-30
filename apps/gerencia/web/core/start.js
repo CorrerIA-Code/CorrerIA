@@ -57,9 +57,9 @@ async function begin() {
     if (S.d.dados.nao_abriu || S.d.dados.voltou) S.ui.tab = 'inicio';  // O cartão dos dados que não abriram fica no Agora
   } catch (e) {
     opening(false);
-    $('#app').classList.add('falhou');  // Na janela do CorrerIA também
+    $('#app').classList.add('has-failed');  // Na janela do CorrerIA também
     draw(e.semRede ? failureHtml(e.curto, { 'data-recarregar': '' })
-      : html`<div class="vazio">Não consegui abrir os dados.<br>${e.message}<br><br><button class="btn out" data-recarregar>${ic('refresh')}Tentar de novo</button></div>`, $('#app'));
+      : html`<div class="empty-text">Não consegui abrir os dados.<br>${e.message}<br><br><button class="btn out" data-recarregar>${ic('refresh')}Tentar de novo</button></div>`, $('#app'));
     if (e.semRede) whenToReturn('abrir', () => location.reload());
     $('#app [data-recarregar]').addEventListener('click', () => { opening(true); location.reload(); });  // sem onclick: a CSP só roda os scripts do app
     return;
@@ -196,7 +196,7 @@ if (window.GERENCIA_TESTE === true) {
 begin();
 // O Tab preso na janela de cima e as setas nas escolhas, no computador (o keyboard-keys.js, o mesmo em todos os apps). O Abrir tudo e o Fechar
 // tudo; Nas janelas também, numa linha no alto
-if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.folha-corpo', topo: '.folha-cab', cabecas: '.dobra-c > [aria-expanded], .campo > .abre.ttl' }] });  // o botão no .folha-cab, antes do X
+if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.dialog-body', topo: '.dialog-header', cabecas: '.fold-c > [aria-expanded], .form-field > .opener.ttl' }] });  // o botão no .dialog-header, antes do X
 // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
 document.addEventListener('dobrartudo-todas', (e) => { S.cfgTodas = !!e.detail.liga; render(); });
 // Sem o ícone, a linha de baixo, a letra menor
@@ -209,11 +209,11 @@ document.addEventListener('click', ev => {
   const s = ev.target.closest && ev.target.closest('details > summary'), det = s && s.parentElement;
   if (!det || ev.defaultPrevented) return;
   const opens = !det.open;
-  if (det.classList.contains('uso-onde')) S.usoOndeAberto = opens;
-  else if (det.classList.contains('uso-ult')) S.usoAberto = opens;
-  else if (det.classList.contains('ben-achados')) store.set('achados-aberto', opens);
+  if (det.classList.contains('usage-where')) S.usoOndeAberto = opens;
+  else if (det.classList.contains('usage-last')) S.usoAberto = opens;
+  else if (det.classList.contains('benefit-findings')) store.set('achados-aberto', opens);
 });
-if (window.tecladoComputador) window.tecladoComputador({ raiz: () => document, janelas: '#folhas .folha, .sair-caixa', grupos: '.chips, .seg, .imp-tiles, .escolhas, .cores, [role=radiogroup], [role=group]', adicionar: DIALOG ? '' : '#nav [data-a="novo"]' });  // Na janela do CorrerIA, sem o F2
+if (window.tecladoComputador) window.tecladoComputador({ raiz: () => document, janelas: '#sheets .page-sheet, .leave-box', grupos: '.chips, .seg, .imp-tiles, .choices, .colors, [role=radiogroup], [role=group]', adicionar: DIALOG ? '' : '#nav [data-a="novo"]' });  // Na janela do CorrerIA, sem o F2
 // O keyboard-keys.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta, deixa a tecla passar; aqui, com a Conversa por cima, o F3 fecha
 // pelo mesmo caminho do X dela (o 'fechar' das ações)
 document.addEventListener('keydown', ev => {

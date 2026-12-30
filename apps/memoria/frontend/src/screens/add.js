@@ -234,7 +234,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
         <textarea class="review-text" .value=${f.result || ""} aria-label="Texto da folha" placeholder="Escreva a folha…" @input=${(e) => this._setForm({ result: e.target.value })}></textarea>
         ${targets()}
         <div class="sheet-actions">
-          <button class="btn outline outro" ?disabled=${!(f.result || "").trim() || f.busy} @click=${() => this._createFromText(f.result, true)}>${icon("plus")}Adicionar e abrir outro</button>
+          <button class="btn outline other" ?disabled=${!(f.result || "").trim() || f.busy} @click=${() => this._createFromText(f.result, true)}>${icon("plus")}Adicionar e abrir outro</button>
           <button class="btn primary" ?disabled=${!(f.result || "").trim() || f.busy} @click=${() => this._createFromText(f.result)}>${icon("plus")}Adicionar</button>
         </div>
       `;
@@ -273,7 +273,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
           : nothing}
         ${targets()}
         <div class="sheet-actions">
-          <button class="btn outline outro" ?disabled=${!(f.result || "").trim() || f.busy} @click=${() => this._createFromText(f.result, true)}>${icon("plus")}Adicionar e abrir outro</button>
+          <button class="btn outline other" ?disabled=${!(f.result || "").trim() || f.busy} @click=${() => this._createFromText(f.result, true)}>${icon("plus")}Adicionar e abrir outro</button>
           <button class="btn primary" ?disabled=${!(f.result || "").trim() || f.busy} @click=${() => this._createFromText(f.result)}>${icon("plus")}Adicionar</button>
         </div>
       `;

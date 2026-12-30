@@ -25,7 +25,7 @@ class Screen1170(unittest.TestCase):
         self.assertIn('draw(resultsHtml(base.q, base.name === "itens"), el);', self.js, "e o selRender, ao sair da seleção")
 
     def test_os_botoes_da_venda_na_linha(self):
-        self.assertIn('bt("venda-por", "tag", "Pôr à venda", " ia-venda")', self.js)
+        self.assertIn('bt("venda-por", "tag", "Pôr à venda", " ai-sale")', self.js)
         self.assertIn('bt("venda-tirar", "close", "Tirar da venda"', self.js)
 
 

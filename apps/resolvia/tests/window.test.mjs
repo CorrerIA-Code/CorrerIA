@@ -93,7 +93,7 @@ describe("o endereço da janela", () => {
       new (DialogMixin(class {}))()._dialogRead(win);
       return gasStation;
     };
-    assert.deepEqual(brand(`${SCREEN}/?novo=item&janela=1`), [["data-janela", ""]]);
+    assert.deepEqual(brand(`${SCREEN}/?novo=item&janela=1`), [["data-window", ""]]);
     assert.deepEqual([brand(`${SCREEN}/?novo=item`), brand(`${SCREEN}/`)], [[], []], "o app inteiro, com a barra");
   });
 

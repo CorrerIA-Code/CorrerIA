@@ -65,7 +65,7 @@ with sync_playwright() as p:
         txt = " ".join(card.inner_text().split())
         check("abre o MemorIA direto" in txt and "Configurações › Aplicativo complementar › Gerenciar atalhos" in txt and "Atalho fixado" in txt and "Painel" in txt,
               f"{tag}: the steps of the Home Assistant app ({txt[:140]})")
-        inp = card.locator("#mm-atalho")
+        inp = card.locator("#mm-shortcut")
         check(inp.input_value() == PATH, f"{tag}: the path")
         card.scroll_into_view_if_needed()
         bi, bb = inp.bounding_box(), card.get_by_role("button", name="Copiar").bounding_box()
@@ -74,7 +74,7 @@ with sync_playwright() as p:
         check(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{tag}: nothing wider than the screen")
         card.get_by_role("button", name="Copiar").click()
         pg.wait_for_timeout(400)
-        check(a.evaluate("(el) => el.renderRoot.activeElement && el.renderRoot.activeElement.id") == "mm-atalho"
+        check(a.evaluate("(el) => el.renderRoot.activeElement && el.renderRoot.activeElement.id") == "mm-shortcut"
               or "copiado" in (a.locator(".toast").first.inner_text() if a.locator(".toast").count() else ""), f"{tag}: Copiar copies or leaves the path selected")
         card.screenshot(path=str(SHOTS / f"atalho-{scheme}-{w}.png"))
         check(not errs, f"{tag}: no page errors {errs}")

@@ -23,9 +23,9 @@ class ImportWhatIWatched(Screens):
                                         ({"mudados": 2}, "2 títulos da lista mudaram.", "O que mudou volta ao que era."), ({}, "Nada mudou.", "O que mudou volta ao que era.")):
             with self.subTest(said):
                 pg = self.card(last=last)
-                self.sees("#assistidos .ass-ultima", "Netflix, 20/11/2026: " + said)
+                self.sees("#assistidos .watched-last", "Netflix, 20/11/2026: " + said)
                 pg.click("#assistidos [data-a=conf]")
-                self.sees("#assistidos .ass-ultima", "Desfazer a importação? " + question)
+                self.sees("#assistidos .watched-last", "Desfazer a importação? " + question)
         self.refusal("#assistidos [data-a=ass-desfazer]", "assistidos")
         self.swap["POST assistidos"] = {"procura": None, "ultima": None, "ficaram": 1}
         pg.click("#assistidos [data-a=conf]")
@@ -40,28 +40,28 @@ class ImportWhatIWatched(Screens):
             with self.subTest(said):
                 pg = self.card(change)
                 pg.click("#assistidos [data-a=ass-abrir]")
-                self.sees(".folha", said)
-        self.assertEqual(pg.get_attribute(".folha [role=progressbar] i", "style"), "width:0%")
-        self.refusal(".folha [data-a=ass-ir][data-v=parar]", "assistidos")
+                self.sees(".page-sheet", said)
+        self.assertEqual(pg.get_attribute(".page-sheet [role=progressbar] i", "style"), "width:0%")
+        self.refusal(".page-sheet [data-a=ass-ir][data-v=parar]", "assistidos")
 
     def test_as_duvidas(self):
         pg = self.card({"duvida": 1, "certo": 1})
         options = [{"tipo": "filme", "tmdb": 11, "nome": "Farol Azul", "original": "Blue Light", "ano": 2020, "capa": ""}, {"tipo": "serie", "tmdb": 12, "nome": "Farol Azul", "original": "Farol Azul", "ano": 2021, "capa": ""}]
         self.swap["assistidos"] = "A lista não veio."
         pg.click("#assistidos [data-a=ass-abrir]")
-        self.sees(".folha", "A lista não veio.")
+        self.sees(".page-sheet", "A lista não veio.")
         self.swap["assistidos"] = {"itens": [{"k": 7, "nome": "Farol Azul", "dia": "", "eps": 0, "ops": options[:1], "parou": [0, 0, False], "muda": ""}], "total": 1}
-        pg.click(".folha [data-a=ass-mais]")
-        self.sees(".folha", "Farol Azul Filme · 2020 · sem o dia", "Importar 1 título")
+        pg.click(".page-sheet [data-a=ass-mais]")
+        self.sees(".page-sheet", "Farol Azul Filme · 2020 · sem o dia", "Importar 1 título")
         # desmarcar todos e marcar um só: vai o que a pessoa escolheu
-        pg.click(".folha [data-a=ass-todos]")
-        self.assertTrue(pg.is_disabled(".folha [data-a=ass-gravar]"))
-        pg.click(".folha [data-a=ass-marcar]")
+        pg.click(".page-sheet [data-a=ass-todos]")
+        self.assertTrue(pg.is_disabled(".page-sheet [data-a=ass-gravar]"))
+        pg.click(".page-sheet [data-a=ass-marcar]")
         self.swap["assistidos"] = {"itens": [{"k": 8, "nome": "Farol Azul", "dia": "2026-11-01", "eps": 0, "ops": options, "parou": None, "muda": None}], "total": 1}
-        pg.click(".folha [data-a=ass-aba][data-v=duvida]")
-        self.sees(".folha .ass-duvida", "Farol Azul · 01/11/2026", "Filme · 2020 · Blue Light", "Série · 2021")
-        pg.click(".folha [data-a=ass-opcao] >> nth=1")
-        self.refusal(".folha [data-a=ass-gravar]", "assistidos")
+        pg.click(".page-sheet [data-a=ass-aba][data-v=duvida]")
+        self.sees(".page-sheet .watched-doubt", "Farol Azul · 01/11/2026", "Filme · 2020 · Blue Light", "Série · 2021")
+        pg.click(".page-sheet [data-a=ass-opcao] >> nth=1")
+        self.refusal(".page-sheet [data-a=ass-gravar]", "assistidos")
         self.assertEqual(self.sent_items[-1], ("assistidos", {"acao": "gravar", "id": "p1", "certos": False, "escolhas": {"7": 0, "8": 1}}))
 
 
@@ -92,24 +92,24 @@ class TogetherAndDraw(Screens):
                 pg = self.open_(self.three_items(now))
                 self.sees("#juntos .lead", card)
                 pg.click("#juntos [data-a=juntos]")
-                self.sees(".folha .juntos-diz", dialog)
+                self.sees(".page-sheet .together-says", dialog)
         # a resposta que não gravou: a frase, e o título continua ali
-        self.refusal(".folha [data-a=juntos-voto][data-v=sim]", "juntos")
-        self.sees(".folha .sorte-nome", "Farol Distante")
+        self.refusal(".page-sheet [data-a=juntos-voto][data-v=sim]", "juntos")
+        self.sees(".page-sheet .lucky-name", "Farol Distante")
         # os outros terminaram a escolha: a janela diz sozinha
         self.swap["juntos"] = {"pode": [], "agora": None}
-        self.sees(".folha", "A escolha terminou.")
+        self.sees(".page-sheet", "A escolha terminou.")
 
     def test_chamar_os_dois(self):
         pg = self.open_(self.three_items())
         pg.click("#quero [data-a=sorteio]")
-        pg.click(".folha [data-a=juntos]")
-        self.sees(".folha", "3 títulos do Quero ver, um por vez. Beto e Carla recebem um aviso no celular.")
-        pg.click(".folha [data-a=juntos-quem][data-v='person.carla']")
-        self.sees(".folha", "Beto recebe um aviso no celular.")
-        pg.click(".folha [data-a=juntos-quem][data-v='person.beto']")
-        self.sees(".folha", "Escolha com quem você vai escolher.")
-        self.assertTrue(pg.is_disabled(".folha [data-a=juntos-comecar]"))
+        pg.click(".page-sheet [data-a=juntos]")
+        self.sees(".page-sheet", "3 títulos do Quero ver, um por vez. Beto e Carla recebem um aviso no celular.")
+        pg.click(".page-sheet [data-a=juntos-quem][data-v='person.carla']")
+        self.sees(".page-sheet", "Beto recebe um aviso no celular.")
+        pg.click(".page-sheet [data-a=juntos-quem][data-v='person.beto']")
+        self.sees(".page-sheet", "Escolha com quem você vai escolher.")
+        self.assertTrue(pg.is_disabled(".page-sheet [data-a=juntos-comecar]"))
 
     def test_onde_ver_o_sorteado(self):
         """O sorteado diz onde está: para alugar, no streaming marcado ou em todos os da casa que o têm; a série, quanto dura o episódio."""
@@ -126,7 +126,7 @@ class TogetherAndDraw(Screens):
             with self.subTest(said):
                 pg = self.open_(change)
                 pg.click("#quero [data-a=sorteio]")
-                self.sees(".folha .info", said)
+                self.sees(".page-sheet .info", said)
 
 
 @unittest.skipIf(T.sync_playwright is None, "sem o playwright")
@@ -143,7 +143,7 @@ class TheRecordOfEachKind(Screens):
         pg = self.open_(state, full_path=screen)
         pg.click("#nav [data-v=buscar]")
         pg.click(f"#resultado [data-a=abrir][data-id='{i}']")
-        pg.wait_for_selector(".folha .topo-tit")
+        pg.wait_for_selector(".page-sheet .top-heading")
         return pg
 
     def test_o_livro_no_ritmo(self):
@@ -152,7 +152,7 @@ class TheRecordOfEachKind(Screens):
                               ({"pagina": 98, "terminar": "2026-11-25"}, "É 1 página por dia."), ({"pagina": 60, "terminar": "2026-11-25"}, "São 20 páginas por dia.")):
             with self.subTest(said):
                 self.info_card(book, self.change(book, **fields))
-                self.sees(".folha", said)
+                self.sees(".page-sheet", said)
 
     def test_o_jogo(self):
         game, = self.by(("jogo", 703, "quero"))
@@ -162,7 +162,7 @@ class TheRecordOfEachKind(Screens):
                     self.change(game, tempo={"h": 600})(j)
                     j["jogado"] = {game: already}
                 self.info_card(game, state)
-                self.sees(".folha", "Só a história Cerca de 10 horas " + said)
+                self.sees(".page-sheet", "Só a história Cerca de 10 horas " + said)
 
     def test_as_novidades_do_jogo(self):
         S.change_settings({"novidades": True})
@@ -172,10 +172,10 @@ class TheRecordOfEachKind(Screens):
             j["jogos"] = [{"id": game, "nome": "Torre do Relógio 3", "acompanhado": True, "res": {"at": "2026-11-20T10:00:00", "novidades": []}}]
         self.swap["novidades"] = nothing_val
         pg = self.info_card(game)
-        self.sees(".folha", "Nada novo nos últimos 6 meses.")
-        self.refusal(".folha [data-a=nov-buscar]", "novidades")
-        self.refusal(".folha [data-a=nov-apagar]", "novidades")
-        self.assertEqual(pg.get_attribute(".folha .nov-campo", "data-resumo"), "nada novo")
+        self.sees(".page-sheet", "Nada novo nos últimos 6 meses.")
+        self.refusal(".page-sheet [data-a=nov-buscar]", "novidades")
+        self.refusal(".page-sheet [data-a=nov-apagar]", "novidades")
+        self.assertEqual(pg.get_attribute(".page-sheet .news-field", "data-resumo"), "nada novo")
 
     def test_editar_o_que_foi_escrito_a_mao(self):
         """O Editar abre com o que a pessoa escreveu, em cada tipo."""
@@ -183,19 +183,19 @@ class TheRecordOfEachKind(Screens):
             with self.subTest(kind):
                 i = S.write_out(dict({"tipo": kind, "nome": "Do Beto " + kind}, **fields), "person.ana")["titulo"]["id"]
                 pg = self.info_card(i)
-                pg.click(".folha [data-a=mao-editar]")
+                pg.click(".page-sheet [data-a=mao-editar]")
                 self.assertEqual({k: pg.input_value("#mao-" + k) for k in fields}, fields)
 
     def test_a_nota_no_limite(self):
         game, = self.by(("jogo", 703, "quero"))
         pg = self.info_card(game)
         pg.fill("#f-notas", "a" * 1999)
-        self.sees("#f-notas-conta", "Cabe mais 1 letra.")
+        self.sees("#f-notes-account", "Cabe mais 1 letra.")
         pg.fill("#f-notas", "a" * 2000)
-        self.sees("#f-notas-conta", "A nota chegou ao limite de 2.000 letras.")
+        self.sees("#f-notes-account", "A nota chegou ao limite de 2.000 letras.")
         self.swap["POST titulo"] = "O servidor está reiniciando. Tente de novo."
-        pg.click(".folha-tt")
-        self.sees(".folha .nota-falta", "A nota não foi salva. O servidor está reiniciando.")
+        pg.click(".dialog-tt")
+        self.sees(".page-sheet .rating-missing", "A nota não foi salva. O servidor está reiniciando.")
 
 
 @unittest.skipIf(T.sync_playwright is None, "sem o playwright")
@@ -209,35 +209,35 @@ class AddAndCharts(Screens):
         self.swap["lista"] = {"resultados": [item], "mais": True, "falhas": ["Os jogos não vieram."]}
         pg = self.open_()
         pg.click("#nav .add")
-        self.sees(".folha .add-msg", "Os jogos não vieram.")
+        self.sees(".page-sheet .add-msg", "Os jogos não vieram.")
         self.swap["lista"] = "A página 2 não veio."
-        pg.click(".folha [data-a=add-mais]")
-        self.sees(".folha .add-msg", "A página 2 não veio.")
-        self.assertEqual(pg.locator(".cartazes .cz").count(), 1, "o que já tinha vindo fica")
-        self.assertTrue(pg.is_enabled(".folha [data-a=add-mais]"))
-        pg.click(".folha [data-a=add-colar]")
+        pg.click(".page-sheet [data-a=add-mais]")
+        self.sees(".page-sheet .add-msg", "A página 2 não veio.")
+        self.assertEqual(pg.locator(".posters .poster").count(), 1, "o que já tinha vindo fica")
+        self.assertTrue(pg.is_enabled(".page-sheet [data-a=add-mais]"))
+        pg.click(".page-sheet [data-a=add-colar]")
         pg.fill("#add-colar-txt", "Farol Azul, Vale Cinza e Ninguém Conhece")
         self.swap["POST ia/ler"] = "A IA não respondeu."
-        pg.click(".folha [data-a=add-colar-ler]")
+        pg.click(".page-sheet [data-a=add-colar-ler]")
         self.did_notify("A IA não respondeu.")
         self.swap["POST ia/ler"] = {"resultados": [item, dict(item, tmdb=901, nome="Vale Cinza")], "nao_achei": ["Ninguém Conhece"]}
-        pg.click(".folha [data-a=add-colar]")
+        pg.click(".page-sheet [data-a=add-colar]")
         self.assertIn("Vale Cinza", pg.input_value("#add-colar-txt"), "o texto fica para tentar de novo")
-        pg.click(".folha [data-a=add-colar-ler]")
-        self.sees(".folha .add-lidos", "Achei 2 títulos na mensagem.")
-        self.sees(".folha", "Não achei: Ninguém Conhece. Procure pelo nome.")
+        pg.click(".page-sheet [data-a=add-colar-ler]")
+        self.sees(".page-sheet .add-read", "Achei 2 títulos na mensagem.")
+        self.sees(".page-sheet", "Não achei: Ninguém Conhece. Procure pelo nome.")
         self.swap["POST ia/ler"] = {"resultados": [item], "nao_achei": []}
-        pg.click(".folha [data-a=add-lidos-x]")
-        pg.click(".folha [data-a=add-colar]")
+        pg.click(".page-sheet [data-a=add-lidos-x]")
+        pg.click(".page-sheet [data-a=add-colar]")
         pg.fill("#add-colar-txt", "Farol Azul")
-        pg.click(".folha [data-a=add-colar-ler]")
-        self.sees(".folha .add-lidos", "Achei 1 título na mensagem.")
+        pg.click(".page-sheet [data-a=add-colar-ler]")
+        self.sees(".page-sheet .add-read", "Achei 1 título na mensagem.")
 
     def test_as_cotas_nos_graficos(self):
         def quota(**c):
             return lambda j: j.update(gb={"chave": True, "fim": "••••gggg", "erro": "", "cota": dict({"limite": 1000}, **c)})
-        for change, sel, sentence, remains in ((quota(usadas=100), ".api-cota:not(.aviso):not(.erro)", "Consumo das integrações com limite diário.", "restam 900"), (quota(usadas=700, restam=300), ".api-cota.aviso", "Consumo das integrações com limite diário.", "restam 300"),
-                                        (quota(usadas=1000), ".api-cota.erro", "Limite diário perto do fim.", "restam 0")):
+        for change, sel, sentence, remains in ((quota(usadas=100), ".api-quota:not(.notice):not(.error)", "Consumo das integrações com limite diário.", "restam 900"), (quota(usadas=700, restam=300), ".api-quota.notice", "Consumo das integrações com limite diário.", "restam 300"),
+                                        (quota(usadas=1000), ".api-quota.error", "Limite diário perto do fim.", "restam 0")):
             with self.subTest(remains):
                 self.open_(change)
                 self.go_to("graficos")
@@ -259,8 +259,8 @@ class AddAndCharts(Screens):
         self.swap["conversa"] = {"mensagens": [{"papel": "eu", "texto": "", "foto": True, "fotos": 3}, {"papel": "ia", "texto": "São três pôsteres."}, {"papel": "eu", "texto": "", "foto": True, "fotos": 1}, {"papel": "ia", "texto": "Este é o quarto."}], "pendente": None}
         pg = self.open_()
         pg.click("#app .chat-top")
-        self.sees(".folha .msgs", "3 fotos", "São três pôsteres.")
-        self.assertEqual(pg.locator(".folha .msg-foto").all_inner_texts(), ["3 fotos", "Foto"])
+        self.sees(".page-sheet .msgs", "3 fotos", "São três pôsteres.")
+        self.assertEqual(pg.locator(".page-sheet .msg-photo").all_inner_texts(), ["3 fotos", "Foto"])
 
 
 @unittest.skipIf(T.sync_playwright is None, "sem o playwright")
@@ -274,7 +274,7 @@ class PathBeforeData(Screens):
         S.save_titles(d)
         pg = self.pg
         pg.route("**/painel-de-fora", lambda r: r.fulfill(content_type="text/html", body=f'<iframe src="{self.base}/" style="width:390px;height:760px"></iframe>'))
-        for full_path, sel, has in (("/titulo/" + movie, ".folha", "A Grande Viagem"), ("/titulo/t0000000", "#toast", "Este título não está mais aqui."), ("/categoria/c0000a1", "#resultado", "A Grande Viagem")):
+        for full_path, sel, has in (("/titulo/" + movie, ".page-sheet", "A Grande Viagem"), ("/titulo/t0000000", "#toast", "Este título não está mais aqui."), ("/categoria/c0000a1", "#resultado", "A Grande Viagem")):
             with self.subTest(full_path):
                 stuck = []
 

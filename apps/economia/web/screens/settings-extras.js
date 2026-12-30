@@ -22,7 +22,7 @@ import { PURCHASE, renderItinerary } from "./route.js";
 import { renderPurchaseRows } from "./shopping.js";
 
 // Opções › Lista de compras › Receitas do MemorIA: os ingredientes de uma folha de lá vêm para a lista
-$('opReceitas').addEventListener('change', function(){
+$('option-recipes').addEventListener('change', function(){
   state.repor.memoria = this.checked;
   save('Receitas do MemorIA' + (this.checked ? ': ligado' : ': desligado'));
 });
@@ -47,20 +47,20 @@ export function asksLimit(already){
 }
 export function renderLimitOp(){
   var on = state.repor.limite, l = on && limitOf() || {}, cs = arr(l.categorias), bom = on && l.limite > 0;
-  $('opLimite').checked = on;
-  $('opLimiteSt').textContent = !on ? 'O Roteiro diz se a compra cabe no Limite por mês do GerencIA.' : l.aviso ? l.aviso
+  $('option-limit').checked = on;
+  $('option-limit-st').textContent = !on ? 'O Roteiro diz se a compra cabe no Limite por mês do GerencIA.' : l.aviso ? l.aviso
     : bom ? l.nome + ': ' + brl.format(l.gasto) + ' de ' + brl.format(l.limite) + ' neste mês.' : '';
-  $('opLimiteSt').className = 'ia-st' + (bom ? ' ok' : on && l.aviso ? ' erro' : '');
-  $('opLimiteG').hidden = !on || !cs.length;
-  draw(chunks(cs.map(function(c){ return html`<button type="button" class="pick" data-v="${c}" aria-pressed="${c === l.nome}">${icPick(T_IC.tag)}<span>${c}</span></button>`; })), $('opLimiteCat'));
+  $('option-limit-st').className = 'ai-st' + (bom ? ' ok' : on && l.aviso ? ' error' : '');
+  $('option-limit-g').hidden = !on || !cs.length;
+  draw(chunks(cs.map(function(c){ return html`<button type="button" class="pick" data-v="${c}" aria-pressed="${c === l.nome}">${icPick(T_IC.tag)}<span>${c}</span></button>`; })), $('option-limit-cat'));
 }
-$('opLimite').addEventListener('change', function(){
+$('option-limit').addEventListener('change', function(){
   state.repor.limite = this.checked; LIM = null;
   var p = save('Limite do mercado' + (this.checked ? ': ligado' : ': desligado'));
   renderLimitOp(); renderItinerary();
   if (this.checked && p && p.then) p.then(function(){ asksLimit(true); });  // o servidor só lê o GerencIA com a chave já gravada
 });
-$('opLimiteCat').addEventListener('click', function(e){
+$('option-limit-cat').addEventListener('click', function(e){
   var b = e.target.closest('.pick'); if (!b || b.dataset.v === (limitOf() || {}).nome) return;
   state.repor.limite_cat = b.dataset.v;
   var p = save();
@@ -94,15 +94,15 @@ export function asksHome(already){
 }
 export function homeRow(x, opened){
   var c = homeOf(x.it.produto);
-  return !c ? '' : html`<p class="i-esc-nota i-casa">${c.txt + (c.quais ? ' (' + c.quais + ')' : '')}. <button type="button" class="link" data-rm="${x.i}">${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button></p>`;
+  return !c ? '' : html`<p class="i-choice-note i-house">${c.txt + (c.quais ? ' (' + c.quais + ')' : '')}. <button type="button" class="link" data-rm="${x.i}">${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button></p>`;
 }
 export function renderHomeOp(){
-  var on = state.repor.casa, c = MODE !== 'addon' ? {tem:true, aviso:'', total:128} : HOME, st = $('opCasaSt');
-  $('opCasa').checked = on;
+  var on = state.repor.casa, c = MODE !== 'addon' ? {tem:true, aviso:'', total:128} : HOME, st = $('option-house-st');
+  $('option-house').checked = on;
   st.textContent = !on ? 'A lista mostra o que a casa já tem, pelo InventarIA.' : !c ? '' : c.aviso || (c.total ? c.total.toLocaleString('pt-BR') + (c.total > 1 ? ' itens' : ' item') + ' no InventarIA.' : 'Nenhum item no InventarIA.');
-  st.className = 'ia-st' + (on && c ? (c.aviso ? ' erro' : c.total ? ' ok' : '') : '');
+  st.className = 'ai-st' + (on && c ? (c.aviso ? ' error' : c.total ? ' ok' : '') : '');
 }
-$('opCasa').addEventListener('change', function(){
+$('option-house').addEventListener('change', function(){
   state.repor.casa = this.checked; HOME = null; HOME_NAMES = ''; HOME_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
   var p = save('Já tem em casa' + (this.checked ? ': ligado' : ': desligado'));
   renderHomeOp(); renderList();
@@ -136,22 +136,22 @@ export function asksPhotos(already){
   }).catch(function(){ PHOTOS_REQUESTING = false; PHOTOS_T = Date.now(); PHOTOS_K = k; PHOTOS = PHOTOS || {tem:true, aviso:'', total:0, itens:{}}; });
 }
 export function renderPhotosOp(){
-  var on = state.repor.fotos, c = MODE !== 'addon' ? {tem:true, aviso:'', total:14} : PHOTOS, st = $('opFotosSt');
-  $('opFotos').checked = on;
+  var on = state.repor.fotos, c = MODE !== 'addon' ? {tem:true, aviso:'', total:14} : PHOTOS, st = $('option-photos-st');
+  $('option-photos').checked = on;
   st.textContent = !on ? 'A lista e o Comprar agora mostram a foto e o preço da última compra.' : !c ? '' : c.aviso || (c.total ? c.total.toLocaleString('pt-BR') + (c.total > 1 ? ' consumíveis' : ' consumível') + ' com foto no InventarIA. ' : '') + 'Num item sem foto, ponha a sua nas Ações.';
-  st.className = 'ia-st' + (on && c ? (c.aviso ? ' erro' : ' ok') : '');
-  $('addFoto').hidden = !on || MODE !== 'addon';
+  st.className = 'ai-st' + (on && c ? (c.aviso ? ' error' : ' ok') : '');
+  $('add-photo').hidden = !on || MODE !== 'addon';
 }
-$('opFotos').addEventListener('change', function(){
+$('option-photos').addEventListener('change', function(){
   state.repor.fotos = this.checked; PHOTOS = null; PHOTOS_K = ''; PHOTOS_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
   var p = save('Foto do que vocês compram' + (this.checked ? ': ligado' : ': desligado'));
   renderPhotosOp(); renderList();
   if (this.checked && p && p.then) p.then(function(){ PHOTOS_WAIT = false; asksPhotos(true); });
 });
 document.addEventListener('error', function(e){  // a foto do Comprar agora que não abre: fica o desenho do item
-  var im = e.target, b = im && im.closest && im.closest('.cp-foto'); if (!b || !PURCHASE) return;
+  var im = e.target, b = im && im.closest && im.closest('.purchase-photo'); if (!b || !PURCHASE) return;
   RESTOCK_PHOTO_FAILED[im.dataset.foto] = true;
-  delete PURCHASE.fotos[b.parentNode.querySelector('.cp-l').dataset.cp]; renderPurchaseRows();
+  delete PURCHASE.fotos[b.parentNode.querySelector('.purchase-l').dataset.cp]; renderPurchaseRows();
 }, true);
 // o botão que põe também tira
 export function photoButton(x){
@@ -170,13 +170,13 @@ document.addEventListener('click', function(e){
     changeList(function(){ delete it.foto; return 'Foto tirada de ' + it.produto; }); return;
   }
   if (MODE !== 'addon'){ toast('No Home Assistant, a foto do item entra por aqui.'); return; }
-  PHOTO_FOR = b.dataset.porFoto; $('itemFotoArq').value = ''; $('itemFotoArq').click();
+  PHOTO_FOR = b.dataset.porFoto; $('item-photo-file').value = ''; $('item-photo-file').click();
 });
-$('itemFotoArq').addEventListener('change', function(){
+$('item-photo-file').addEventListener('change', function(){
   var f = this.files && this.files[0], to = PHOTO_FOR; if (!f || to == null) return;
   if (!to){  // a janela Novo item
-    travar($('novaFotoBt'));
-    PHOTO_GOES = sendPhoto(f).then(function(id){ NEW_PHOTO = id; }, function(er){ toast(er.message); }).then(function(){ PHOTO_GOES = null; $('novaFotoBt').disabled = false; renderNewPhoto(); });
+    travar($('new-photo-bt'));
+    PHOTO_GOES = sendPhoto(f).then(function(id){ NEW_PHOTO = id; }, function(er){ toast(er.message); }).then(function(){ PHOTO_GOES = null; $('new-photo-bt').disabled = false; renderNewPhoto(); });
     return;
   }
   sendPhoto(f).then(function(id){
@@ -185,13 +185,13 @@ $('itemFotoArq').addEventListener('change', function(){
   }).catch(function(er){ toast(er.message); });
 });
 export function renderNewPhoto(){
-  var v = $('novaFotoVe');
+  var v = $('new-photo-view');
   v.hidden = !NEW_PHOTO;
-  draw(NEW_PHOTO ? html`<div class="foto-th"><img src="api/foto-item?id=${NEW_PHOTO}" alt="A foto do item"><button type="button" class="foto-rm" aria-label="Tirar a foto">×</button></div>` : '', v);
-  $('novaFotoBt').querySelector('span').textContent = NEW_PHOTO ? 'Trocar a foto' : 'Escolher foto';
-  $('addFoto').querySelector('.fl-val').textContent = NEW_PHOTO ? '· 1 foto' : '· Nenhuma';
+  draw(NEW_PHOTO ? html`<div class="photo-th"><img src="api/foto-item?id=${NEW_PHOTO}" alt="A foto do item"><button type="button" class="photo-rm" aria-label="Tirar a foto">×</button></div>` : '', v);
+  $('new-photo-bt').querySelector('span').textContent = NEW_PHOTO ? 'Trocar a foto' : 'Escolher foto';
+  $('add-photo').querySelector('.fl-val').textContent = NEW_PHOTO ? '· 1 foto' : '· Nenhuma';
 }
-$('novaFotoVe').addEventListener('click', function(e){ if (e.target.closest('.foto-rm')){ NEW_PHOTO = ''; renderNewPhoto(); } });
+$('new-photo-view').addEventListener('click', function(e){ if (e.target.closest('.photo-rm')){ NEW_PHOTO = ''; renderNewPhoto(); } });
 /* =====: cada item que alguém da casa não pode comer, pelas Alergias da pessoa no CronologIA. O nome diz o que é («Leite»), e o código de barras, o
    que a base aberta sabe (allergy_rules.py). Sem saber: «Leia o rótulo». ===== */
 export var ALLERG = null, ALLERG_T = 0, ALLERG_ASKING = false, ALLERG_K = '', ALLERG_WAIT = false, ALLERG_SAID = {};
@@ -222,19 +222,19 @@ export function asksAllergy(already){
 }
 export function allergyRow(x){
   var a = allergyOf(x.it.produto);
-  return a ? html`<p class="i-esc-nota i-alergia${a.tipo === 'tem' ? ' tem' : ''}">${ICO_NOTICE}<span>${a.txt}</span></p>` : '';
+  return a ? html`<p class="i-choice-note i-allergy${a.tipo === 'tem' ? ' has' : ''}">${ICO_NOTICE}<span>${a.txt}</span></p>` : '';
 }
 export function allergyChip(name){
   var a = allergyOf(name);
-  return a ? html` <span class="chip alerg${a.tipo === 'tem' ? ' tem' : ''}">${a.curto}</span>` : '';
+  return a ? html` <span class="chip allergy${a.tipo === 'tem' ? ' has' : ''}">${a.curto}</span>` : '';
 }
 export function renderAllergyOp(){
-  var on = state.repor.alergia, c = MODE !== 'addon' ? {aviso:'', pessoas:['Davi']} : ALLERG, st = $('opAlergiaSt');
-  $('opAlergia').checked = on;
+  var on = state.repor.alergia, c = MODE !== 'addon' ? {aviso:'', pessoas:['Davi']} : ALLERG, st = $('option-allergy-st');
+  $('option-allergy').checked = on;
   st.textContent = !on ? 'A lista avisa quando alguém não pode comer o produto.' : !c ? '' : c.aviso || (c.pessoas.length ? 'De ' + joinWithAnd(c.pessoas) + '. Sem aviso não quer dizer que pode: leia o rótulo.' : '');
-  st.className = 'ia-st' + (on && c ? (c.aviso ? ' erro' : c.pessoas.length ? ' ok' : '') : '');
+  st.className = 'ai-st' + (on && c ? (c.aviso ? ' error' : c.pessoas.length ? ' ok' : '') : '');
 }
-$('opAlergia').addEventListener('change', function(){
+$('option-allergy').addEventListener('change', function(){
   state.repor.alergia = this.checked; ALLERG = null; ALLERG_K = ''; ALLERG_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
   var p = save('Alergias da família' + (this.checked ? ': ligado' : ': desligado'));
   renderAllergyOp(); renderList();
@@ -268,29 +268,29 @@ export function asksGenerics(already, again){
 }
 export function aboveCls(x, network){
   var g = network && genericOf(x.it.produto);
-  return g && g.acima.indexOf(network) >= 0 ? ' acima' : '';
+  return g && g.acima.indexOf(network) >= 0 ? ' above' : '';
 }
 export function genericRow(x){
   var g = genericOf(x.it.produto), h = '';
   if (!g) return '';
-  h = doMerge(h, g.genericos ? html`<p class="i-esc-nota i-gen num">Há ${g.genericos === 1 ? '1 genérico' : g.genericos + ' genéricos'} com a mesma substância e dose.${
+  h = doMerge(h, g.genericos ? html`<p class="i-choice-note i-gen num">Há ${g.genericos === 1 ? '1 genérico' : g.genericos + ' genéricos'} com a mesma substância e dose.${
     g.mais_barato ? html` O mais barato, <b>${brl.format(g.mais_barato.preco)}</b> (${g.mais_barato.loja}).` : ''} <button
     type="button" class="link" data-generico="${x.i}" aria-label="Procurar genéricos de ${x.it.produto}">Procurar genéricos</button>${g.receita ? html`<br>${GEN_RECIPE}` : ''}</p>` : '');
-  h = doMerge(h, g.maximo ? html`<p class="i-esc-nota i-max num">Preço máximo por lei${g.tabela_velha ? ' (tabela de ' + g.tabela_velha + ')' : ''}: <b>${brl.format(g.maximo)}</b>${g.quantos ? ' (' + asText(g.quantos) + ')' : ''}.${
-    g.acima_nomes.length ? html` <span class="i-acima">Acima dele: ${joinWithAnd(g.acima_nomes)}.</span>${g.conferir ? ' Confira se é o mesmo laboratório.' : ''}` : ''}</p>` : '');
+  h = doMerge(h, g.maximo ? html`<p class="i-choice-note i-max num">Preço máximo por lei${g.tabela_velha ? ' (tabela de ' + g.tabela_velha + ')' : ''}: <b>${brl.format(g.maximo)}</b>${g.quantos ? ' (' + asText(g.quantos) + ')' : ''}.${
+    g.acima_nomes.length ? html` <span class="i-above">Acima dele: ${joinWithAnd(g.acima_nomes)}.</span>${g.conferir ? ' Confira se é o mesmo laboratório.' : ''}` : ''}</p>` : '');
   return h;
 }
 function rateText(rate){ return rate.replace('.', ',') + '%'; }
 // o ICMS do estado da casa: o da tabela ou um dos que a planilha da Anvisa tem
 function renderRate(rate){
   var own = rate && rate.opcoes.indexOf(state.repor.icms) >= 0 ? state.repor.icms : '';
-  $('opIcmsG').hidden = !rate;
+  $('option-icms-g').hidden = !rate;
   if (!rate) return;
-  draw(html`<option value="">O da tabela</option>${rate.opcoes.map(function(r){ return html`<option value=${r}>${rateText(r)}</option>`; })}`, $('opIcms'));
-  $('opIcms').value = own;
-  $('opIcmsSt').textContent = 'Muda o preço máximo por lei. Na tabela de ' + yearDate(rate.conferida) + ', é ' + rateText(rate.tabela) + '.';
+  draw(html`<option value="">O da tabela</option>${rate.opcoes.map(function(r){ return html`<option value=${r}>${rateText(r)}</option>`; })}`, $('option-icms'));
+  $('option-icms').value = own;
+  $('option-icms-st').textContent = 'Muda o preço máximo por lei. Na tabela de ' + yearDate(rate.conferida) + ', é ' + rateText(rate.tabela) + '.';
 }
-$('opIcms').addEventListener('change', function(){
+$('option-icms').addEventListener('change', function(){
   state.repor.icms = this.value || undefined;
   var p = save('ICMS do remédio: ' + (this.value ? rateText(this.value) : 'o da tabela'));
   if (p && p.then) p.then(function(){ asksGenerics(true); });
@@ -298,19 +298,19 @@ $('opIcms').addEventListener('change', function(){
 // Na página solta, o ICMS de hoje do estado inventado, pela tabela que veio com o módulo
 function icmsOf(uf){ return icms.data.geral.filter(function(r){ return r.uf === uf && r.desde <= todaySP(); }).pop().icms; }
 export function renderGenericOp(){
-  var on = state.repor.generico, c = MODE !== 'addon' ? {tabela:'2026-12-24', uf:'ES', icms:{tabela:icmsOf('ES'), conferida:icms.updated, opcoes:['12', '17', '17.5', '18', '19', '19.5', '20', '20.5', '21', '22', '22.5', '23']}} : GEN, st = $('opGenericoSt');
+  var on = state.repor.generico, c = MODE !== 'addon' ? {tabela:'2026-12-24', uf:'ES', icms:{tabela:icmsOf('ES'), conferida:icms.updated, opcoes:['12', '17', '17.5', '18', '19', '19.5', '20', '20.5', '21', '22', '22.5', '23']}} : GEN, st = $('option-generic-st');
   renderRate(on && c && c.icms);
-  $('opGenerico').checked = on;
+  $('option-generic').checked = on;
   var old = on && c && c.tabela && c.velha;
   st.textContent = !on ? 'Os genéricos do remédio da lista e o preço máximo por lei, pela tabela da Anvisa.' : !c ? ''
     : !c.tabela ? (c.buscando ? 'Baixando a tabela da Anvisa…' : c.aviso || '')
     : !c.uf ? 'Salve o CEP em Configurações › Casa para ver o preço máximo do seu estado.' : 'Tabela da Anvisa de ' + yearDate(c.tabela) + ', com o preço máximo de ' + c.uf + '.'
       + (old ? ' Ela tem mais de 60 dias, e um preço pode ter mudado.' : '');
-  $('opGenericoOld').hidden = !old;
-  if (old) $('opGenericoOld').href = c.pagina;
-  st.className = 'ia-st' + (on && c ? (c.tabela && c.uf && !old ? ' ok' : c.tabela || c.aviso && !c.buscando ? ' erro' : '') : '');
+  $('option-generic-old').hidden = !old;
+  if (old) $('option-generic-old').href = c.pagina;
+  st.className = 'ai-st' + (on && c ? (c.tabela && c.uf && !old ? ' ok' : c.tabela || c.aviso && !c.buscando ? ' error' : '') : '');
 }
-$('opGenerico').addEventListener('change', function(){
+$('option-generic').addEventListener('change', function(){
   state.repor.generico = this.checked; GEN = null; GEN_K = ''; GEN_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
   clearTimeout(GEN_CLOCK);
   var p = save('O mesmo remédio, mais barato' + (this.checked ? ': ligado' : ': desligado'));

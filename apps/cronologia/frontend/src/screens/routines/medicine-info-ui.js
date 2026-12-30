@@ -191,7 +191,7 @@ export const MedInfoMixin = (Base) =>
         <p class="med-note">${icon("info")}<span>Gerado pela IA${at}. Não substitui o ${pet ? "veterinário" : "médico"}.</span></p>
         ${onFetch || onDelete
           ? html`<div class="med-acts">
-              ${onDelete ? html`<button type="button" class="btn danger lixeira" ?disabled=${busy} aria-label="Apagar informações médicas" @click=${onDelete}>${icon("trash")}</button>` : nothing}
+              ${onDelete ? html`<button type="button" class="btn danger trash" ?disabled=${busy} aria-label="Apagar informações médicas" @click=${onDelete}>${icon("trash")}</button>` : nothing}
               ${onFetch ? html`<button type="button" class="btn outline med-fetch-btn" ?disabled=${busy} @click=${onFetch}>${icon(busy ? "loader-circle" : "sparkles", busy ? "spin" : "")}${busy ? "Buscando…" : "Atualizar com a IA"}</button>` : nothing}
             </div>`
           : nothing}
@@ -254,7 +254,7 @@ export const medInfoStyles = `
     flex-direction: column;
     gap: 12px;
   }
-  .med-perfil {
+  .med-profile {
     display: flex;
     flex-direction: column;
     gap: 6px;

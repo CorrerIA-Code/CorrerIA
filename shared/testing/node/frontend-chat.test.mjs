@@ -92,8 +92,8 @@ describe("chat: the window", () => {
     const c = chat();
     click(c.draw(), "Editar perguntas");
     let v = c.draw();
-    assert.match(render(v).html, /data-dobra="prontas" aria-expanded="true"/);
-    assert.match(render(v).html, /data-dobra="mais" aria-expanded="true"/);
+    assert.match(render(v).html, /data-fold="prontas" aria-expanded="true"/);
+    assert.match(render(v).html, /data-fold="mais" aria-expanded="true"/);
     click(v, "Mais perguntas (20)");
     v = c.draw();
     assert.equal((render(v).html.match(/aria-label="Pôr “/g) || []).length, 0, "closed: no models");
@@ -102,12 +102,12 @@ describe("chat: the window", () => {
     v = c.draw();
     assert.ok(!labels(v).some((l) => /^Tirar /.test(l)) && !labels(v).includes("Adicionar"), "both closed");
     assert.ok(labels(v).includes("Pronto") && labels(v).includes("Padrão"), "Pronto and Padrão stay");
-    assert.match(render(v).html, /data-dobra="prontas" aria-expanded="false"/);
+    assert.match(render(v).html, /data-fold="prontas" aria-expanded="false"/);
     assert.deepEqual(JSON.parse(store.get("teste-perguntas-fechadas")).sort(), ["mais", "prontas"], "kept on the device");
     click(v, "Pronto");
     click(c.draw(), "Editar perguntas");
     v = c.draw();
-    assert.match(render(v).html, /data-dobra="mais" aria-expanded="false"/, "opening again: still closed");
+    assert.match(render(v).html, /data-fold="mais" aria-expanded="false"/, "opening again: still closed");
     click(v, "Perguntas prontas (6)");
     click(c.draw(), "Mais perguntas (20)");
     v = c.draw();
@@ -141,7 +141,7 @@ describe("chat: the window", () => {
       const c = chat();
       click(c.draw(), "Editar perguntas");
       click(c.draw(), "Mais perguntas (20)");
-      assert.match(render(c.draw()).html, /data-dobra="mais" aria-expanded="true"/, "nothing kept: open again");
+      assert.match(render(c.draw()).html, /data-fold="mais" aria-expanded="true"/, "nothing kept: open again");
       click(c.draw(), "Pronto");
     } finally {
       globalThis.localStorage = real;

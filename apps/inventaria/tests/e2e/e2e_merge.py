@@ -165,10 +165,10 @@ async def body(r, p):
     r.eq(await pg.locator('[data-slot="juntado"]').count(), 0, "nos outros, nada")
     await r.open(pg, "#/config/dados", "#p-apagados")
     await pg.click('[data-act="apagados"]')
-    await pg.wait_for_selector(".bk-lista.apagados li")
-    rows = await pg.locator(".bk-lista.apagados .ot > span").all_text_contents()
+    await pg.wait_for_selector(".bk-list.deleted li")
+    rows = await pg.locator(".bk-list.deleted .ot > span").all_text_contents()
     r.check(len(rows) == 2 and all("juntado em " in x for x in rows), f"nos Apagados, «juntado em» ({rows})")
-    await pg.click('.bk-lista.apagados li:has-text("escrivaninha") [data-volta]')
+    await pg.click('.bk-list.deleted li:has-text("escrivaninha") [data-volta]')
     await notice("De volta em Sala de estar")
     r.eq([x["id"] for x in d()[a]["joined"]], [c], "o que voltou é ele mesmo de novo")
     await pg.keyboard.press("Escape")
@@ -281,9 +281,9 @@ async def body(r, p):
         r.check(await pg.evaluate(OVERFLOW), f"[{size}] sem rolagem para o lado")
         r.check(await pg.evaluate("""(() => { const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
           const luz = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return (d[0] + d[1] + d[2]) / 3; };
-          const l = document.querySelector('.jt-r .vp-lista'), li = l.querySelector('li + li'); return !li || Math.abs(luz(getComputedStyle(li).borderTopColor) - luz(getComputedStyle(l).backgroundColor)) >= 12; })()"""),
+          const l = document.querySelector('.jt-r .sale-price-list'), li = l.querySelector('li + li'); return !li || Math.abs(luz(getComputedStyle(li).borderTopColor) - luz(getComputedStyle(l).backgroundColor)) >= 12; })()"""),
                 f"{size}: a divisória do quadro aparece ({theme_name})")
-        color = await pg.evaluate(CONTRAST, [".jt .pk.on .jt-t > b", ".jt .pk.on .jt-t > span", ".jt .pk:not(.on) .jt-t > span", ".jq .pk.on", ".jq .pk:not(.on)", ".jt-r .vp-n", ".jt-r .help"])
+        color = await pg.evaluate(CONTRAST, [".jt .pk.on .jt-t > b", ".jt .pk.on .jt-t > span", ".jt .pk:not(.on) .jt-t > span", ".jq .pk.on", ".jq .pk:not(.on)", ".jt-r .sale-price-n", ".jt-r .help"])
         r.check(all(x and x >= 4.5 for x in color), f"[{size} {theme_name}] dá para ler ({color})")
         await r.shot(pg, f"janela-{size}-{theme_name}")
         await ctx.close()

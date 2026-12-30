@@ -14,19 +14,19 @@ const ruleDef = (sel) => {
 
 describe("1.174.0: as vistas do Calendário em abas", () => {
   it("a barra é um tablist com a classe das abas", () => {
-    assert.match(app, /<div class="seg compact cal-modo" role="tablist" aria-label="Modo">/);
+    assert.match(app, /<div class="seg compact cal-mode" role="tablist" aria-label="Modo">/);
     assert.match(app, /role="tab" aria-selected=/);
   });
   it("o desenho das abas das Configurações", () => {
-    const bar = ruleDef(".cal-tools > .seg.compact.cal-modo");
+    const bar = ruleDef(".cal-tools > .seg.compact.cal-mode");
     const config = ruleDef(".tabs-wrap > .seg.compact.more-tabs");
     for (const p of ["border: 1px solid var(--rv-line)", "background: var(--rv-surface-2)", "border-radius: 14px", "min-height: 50px"]) {
       assert.ok(bar.includes(p), p);
       assert.ok(config.includes(p), p);
     }
-    const bt = ruleDef(".cal-tools > .seg.compact.cal-modo > button");
+    const bt = ruleDef(".cal-tools > .seg.compact.cal-mode > button");
     assert.ok(bt.includes("border: 0") && bt.includes("background: none"), "a aba sem borda nem fundo");
-    const on = ruleDef(".cal-tools > .seg.compact.cal-modo > button.on");
+    const on = ruleDef(".cal-tools > .seg.compact.cal-mode > button.on");
     assert.ok(on.includes("background: var(--rv-surface)") && !on.includes("--rv-accent"), "a escolhida um tom acima, sem a cor do app");
   });
 });

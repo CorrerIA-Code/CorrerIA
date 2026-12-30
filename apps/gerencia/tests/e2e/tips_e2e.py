@@ -35,12 +35,12 @@ with sync_playwright() as p:
     # mudar Home Assistant Cloud para anual
     nabu=tips['anual:r:r-nabu']
     pg.click(f'[data-a="dica-anual"][data-v="{nabu["id"]}"]'); pg.wait_for_timeout(500)
-    is_equal(pg.inner_text('.folha-cab h2'), 'Home Assistant Cloud no plano anual', 'janela de mudar para anual')
+    is_equal(pg.inner_text('.dialog-header h2'), 'Home Assistant Cloud no plano anual', 'janela de mudar para anual')
     day = 9
     prim = date(today.year, today.month, day) if day > today.day else date.fromisoformat(month(1) + f'-{day:02d}')
     is_equal(pg.input_value('#da-data'), prim.isoformat(), 'a primeira cobrança anual é a próxima no dia do fixo')
-    pg.fill('#da-valor', ''); pg.type('#da-valor', '35500'); pg.wait_for_timeout(200)
-    echo = pg.inner_text('#da-eco')
+    pg.fill('#da-value', ''); pg.type('#da-value', '35500'); pg.wait_for_timeout(200)
+    echo = pg.inner_text('#da-savings')
     real, desc, yields = values(echo)[:3]
     near(desc, round(12 * 34.9 - 355, 2), 'o desconto: 12 mensalidades − o anual digitado')
     near(real, round(desc - yields, 2), 'a economia real: desconto − o que o dinheiro renderia')
@@ -74,17 +74,17 @@ with sync_playwright() as p:
     # form com Todo ano
     pg.click('#nav [data-v="caixa"]'); pg.wait_for_timeout(400)
     pg.click('#nav [data-a="novo"]'); pg.wait_for_timeout(400)
-    pg.type('#lf-valor', '150000'); pg.fill('#lf-desc', 'IPVA')
+    pg.type('#lf-value', '150000'); pg.fill('#lf-desc', 'IPVA')
     pg.click('[data-a="lf-set"][data-k="repete"][data-v="anual"]'); pg.wait_for_timeout(300)
-    pg.locator('.folha-corpo').evaluate('e => e.scrollTop = e.scrollHeight'); pg.wait_for_timeout(200)
+    pg.locator('.dialog-body').evaluate('e => e.scrollTop = e.scrollHeight'); pg.wait_for_timeout(200)
     pg.screenshot(path=f'{SP}/shots/e6-form-anual.png')
     pg.click('[data-a="lf-salvar"]:not([data-mais])'); pg.wait_for_timeout(1200)
     d=api('api/state')
     is_equal([(r.get('freq'), r['inicio'], r['dia'], r['valor']) for r in d['recorrencias'] if r['descricao']=='IPVA'], [('anual', month(), today.day, 1500)], 'IPVA fixo todo ano, a partir de hoje')
     # fluxo
     pg.click('[data-a="cx-modo"][data-v="fluxo"]'); pg.wait_for_timeout(500)
-    pg.click('#filtros-fluxo'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado
+    pg.click('#filters-fluxo'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado
     pg.click('[data-a="cx-periodo"][data-v="futuro"]'); pg.wait_for_timeout(500)
-    is_equal((pg.inner_text('.chips.c4 .chip.on'), pg.locator('#ch-fluxo .pt-net').count()), ('Próximo ano', 12), 'Fluxo: 12 meses à frente')
+    is_equal((pg.inner_text('.chips.c4 .chip.on'), pg.locator('#ch-flow .pt-net').count()), ('Próximo ano', 12), 'Fluxo: 12 meses à frente')
     pg.screenshot(path=f'{SP}/shots/e7-fluxo-futuro.png', full_page=True)
     print('ERROS', errors); b.close()

@@ -43,7 +43,7 @@ const host = (app = {}, extra = {}) => {
     _me: () => "",
     _personColor: () => "",
     _haptic() {},
-    _renderFilters: (id, key, val, body) => html`<div class="filtros">${body}</div>`,
+    _renderFilters: (id, key, val, body) => html`<div class="filters">${body}</div>`,
     _whoField: (options) => options.map(([, name, ic]) => html`<button class="pick">${icon(ic)}${name}</button>`),
     _renderArchivedToggle: () => html`<button class="pick">Incluir arquivados</button>`,
     _switch: (on, label, ev) => html`<input type="checkbox" aria-label=${label} .checked=${on} @change=${ev} />`,
@@ -58,7 +58,7 @@ const host = (app = {}, extra = {}) => {
   return h;
 };
 const rows = (h) => [...render(renderChartsOrder(h, icon)).html.matchAll(/data-card="([^"]+)"/g)].map((m) => m[1]);
-const panels = (h) => [...render(renderMemoryCharts(h, icon)).html.matchAll(/class="panel(?: graf-full)?" id="mg-([a-z]+)"/g)].map((m) => m[1]);
+const panels = (h) => [...render(renderMemoryCharts(h, icon)).html.matchAll(/class="panel(?: chart-full)?" id="mg-([a-z]+)"/g)].map((m) => m[1]);
 
 describe("1.110.0 Gráficos: a ordem dos cartões", () => {
   it("sem nada guardado: a ordem de sempre (o Resumo, depois os gráficos)", () => {
@@ -98,11 +98,11 @@ describe("1.110.2 Gráficos › Ordem dos cartões (o botão no fim da aba, a ja
     const h = host();
     const t = render(renderMemoryCharts(h, icon)).html;
     assert.match(t, /<button type="button" class="now-order"[^>]*>.*Ordem dos cartões<\/button>\s*<\/section>/s);
-    assert.ok(t.lastIndexOf("graf-grid") < t.indexOf("now-order"), "depois dos cartões");
+    assert.ok(t.lastIndexOf("chart-grid") < t.indexOf("now-order"), "depois dos cartões");
     fire(renderMemoryCharts(h, icon), "Ordem dos cartões");
     assert.equal(h.opened, "graficos");
     // Todos escondidos: a frase diz onde mostrar (ficava só o botão), e o botão fica
-    assert.match(render(renderMemoryCharts(host({ charts_hidden: ALL }), icon)).html, /<p class="graf-empty">Todos os cartões estão escondidos\. Mostre algum em Ordem dos cartões\.<\/p>[\s\S]*Ordem dos cartões<\/button>/);
+    assert.match(render(renderMemoryCharts(host({ charts_hidden: ALL }), icon)).html, /<p class="chart-empty">Todos os cartões estão escondidos\. Mostre algum em Ordem dos cartões\.<\/p>[\s\S]*Ordem dos cartões<\/button>/);
   });
   it("a janela: o título, a frase, uma linha por cartão com a alça e a chave Mostrar, sem Subir e Descer", () => {
     const h = render(renderChartsOrder(host(), icon)).html;

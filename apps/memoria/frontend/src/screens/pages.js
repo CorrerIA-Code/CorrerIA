@@ -10,7 +10,7 @@ import { saidOfPhotos, photosOf, linksToText, noPhotos } from "../../../rootfs/a
 import { foundIn, folded, whereFound, photoExcerpt } from "../../../rootfs/app/helpers/writing.js";
 
 export const BATCH_SIZE = 200; // as linhas da primeira vez, e as que entram a cada vez
-const SLICE = 20; // as linhas vão em fatias, e o navegador só desenha as que estão perto da tela (o .fatia do CSS)
+const SLICE = 20; // as linhas vão em fatias, e o navegador só desenha as que estão perto da tela (o .slice do CSS)
 const FEW = 20; // as de um grupo aberto depois das primeiras LEVA: nunca o título sozinho
 const NEAR = 1600; // os px que faltam para chegar às que ainda não entraram, para entrarem
 const NAME = 150; // as letras de um nome; a primeira linha mais comprida que isso é um parágrafo
@@ -187,13 +187,13 @@ export const SheetsMixin = (Base) =>
       return html`
         <section class="page">
           ${this._renderHead("Folhas", null)}
-          <div class="busca-linha">
+          <div class="search-line">
             <label class="search-box">
               ${icon("search")}
               <input type="search" placeholder="Procurar" .value=${this._query} @input=${(e) => (this._query = e.target.value)} enterkeyhint="search" aria-label="Procurar nas folhas" /><kbd aria-hidden="true">/</kbd>
               ${this._query ? html`<button class="icon-btn" @click=${() => (this._query = "")} aria-label="Limpar">${icon("x")}</button>` : nothing}
             </label>
-            <button type="button" class="dobrar-tudo" data-cabecas=".shelf-grp > .grp-h" data-escopo=".page" data-min="1" hidden></button>
+            <button type="button" class="fold-all-button" data-cabecas=".shelf-grp > .grp-h" data-escopo=".page" data-min="1" hidden></button>
           </div>
           ${this._renderSearchFilters(who, this._catsFilter(seenItems), cat, withFile, sheets.length ? this._renderSearchGroupBy(ags, how) : nothing)}
           ${sheets.length
@@ -246,7 +246,7 @@ export const SheetsMixin = (Base) =>
       const sight = cashRows(groups, this._folhasAlcance.linhas);
       const today = new Date(this._now);
       // uma fatia só é montada de novo quando uma folha dela, o bloco, a busca, o dia ou o tema mudou
-      const slicePart = (l) => html`<div class="fatia">${guard([q, this._dark, today.toDateString(), ...l.folhas.flatMap((f) => [f.p, f.b])], () => repeat(l.folhas, (f) => f.p.id, (f) => this._sheetRow(f, q, today)))}</div>`;
+      const slicePart = (l) => html`<div class="slice">${guard([q, this._dark, today.toDateString(), ...l.folhas.flatMap((f) => [f.p, f.b])], () => repeat(l.folhas, (f) => f.p.id, (f) => this._sheetRow(f, q, today)))}</div>`;
       return html`<div class="sel-head"><span class="sel-n">${q ? plural(total, "folha encontrada", "folhas encontradas") : plural(total, "folha", "folhas")}</span></div>
         ${repeat(
           groups,
@@ -256,13 +256,13 @@ export const SheetsMixin = (Base) =>
             const cv = g.cor ? colorVars(colorById(g.cor) || colorById("grafite"), this._dark) : "";
             return html`<section class="shelf-grp ${g.fechado ? "shut" : ""}" data-grupo=${g.id}>
               <button type="button" class="grp-h" style=${cv} tabindex="-1" aria-expanded=${g.fechado ? "false" : "true"} @click=${(e) => this._foldsGroup(SEARCH_GROUPS_KEY, g.id, e.currentTarget)}>
-                <span class="tile">${icon(g.ic)}</span><span class="grp-t"><b>${g.nome}</b><span class="grp-n">${plural(g.folhas.length, "folha", "folhas")}</span></span>${icon("chevron-down", "seta")}
+                <span class="tile">${icon(g.ic)}</span><span class="grp-t"><b>${g.nome}</b><span class="grp-n">${plural(g.folhas.length, "folha", "folhas")}</span></span>${icon("chevron-down", "arrow")}
               </button>
               ${g.fechado
                 ? nothing
-                : html`<div class="panel shelf-list" data-resultados>
+                : html`<div class="panel shelf-list" data-results>
                     ${repeat(slices(g.folhas, 0, until), (l) => l.n, slicePart)}
-                    ${until < src ? html`<div class="faltam" data-ate=${until} data-de=${src}></div>` : nothing}
+                    ${until < src ? html`<div class="remaining" data-ate=${until} data-de=${src}></div>` : nothing}
                     ${repeat(slices(g.folhas, src, g.folhas.length), (l) => l.n, slicePart)}
                   </div>`}
             </section>`;
@@ -273,12 +273,12 @@ export const SheetsMixin = (Base) =>
     _sheetRow({ b, p }, q, today) {
       const name = nameOf(p);
       const excerpt = excerptOf(p, q);
-      return html`<button class="row block-row folha" data-resultado data-folha=${p.id} @click=${(e) => this._openNotebookPage(b, p, q, e.currentTarget)}>
+      return html`<button class="row block-row page-sheet" data-resultado data-folha=${p.id} @click=${(e) => this._openNotebookPage(b, p, q, e.currentTarget)}>
         <span class="tile" style=${this._cv(b)}>${icon("notebook")}</span>
         <span class="grow">
           <span class="label">${name ? highlighter(name, q) : (this._data.wifi || {})[p.id] ? "Wi-Fi da visita" : "Folha em branco"}</span>
-          ${excerpt ? html`<span class="hint trecho">${highlighter(excerpt, q)}</span>` : nothing}
-          <span class="hint onde"><span>${highlighter(b.name, q)}</span><span> · ${writtenAt(p.updated, today)}${b.archived ? " · arquivado" : ""}</span></span>
+          ${excerpt ? html`<span class="hint excerpt">${highlighter(excerpt, q)}</span>` : nothing}
+          <span class="hint where-to"><span>${highlighter(b.name, q)}</span><span> · ${writtenAt(p.updated, today)}${b.archived ? " · arquivado" : ""}</span></span>
         </span>
         ${icon("chevron-right", "chev")}
       </button>`;
@@ -296,7 +296,7 @@ export const SheetsMixin = (Base) =>
       const before = this._folhasDeixou;
       this._folhasDeixou = null;
       await this.updateComplete;
-      const row = before && this.renderRoot.querySelector(`.folha[data-folha="${before.id}"]`);
+      const row = before && this.renderRoot.querySelector(`.page-sheet[data-folha="${before.id}"]`);
       if (!row) return;
       const put = () => this.renderRoot.querySelector("main")?.scrollBy({ top: row.getBoundingClientRect().top - before.y, behavior: "instant" });
       put();
@@ -304,13 +304,13 @@ export const SheetsMixin = (Base) =>
       requestAnimationFrame(() => requestAnimationFrame(put));
     }
 
-    // ---------- o resto da lista entra sozinho (a .faltam marca o lugar das folhas que ainda não entraram)
+    // ---------- o resto da lista entra sozinho (a .remaining marca o lugar das folhas que ainda não entraram)
 
     /** Depois de cada desenho: vigia as listas que ainda têm folhas por entrar. */
     _sheetsWatch() {
       if (this._folhasOlho) this._folhasOlho.disconnect();
       this._folhasOlho = null;
-      const stillMissing = this.renderRoot.querySelectorAll(".faltam");
+      const stillMissing = this.renderRoot.querySelectorAll(".remaining");
       if (!stillMissing.length) return;
       this._folhasOlho = new IntersectionObserver((seenItems) => this._sheetsNearby(seenItems.filter((v) => v.isIntersecting).map((v) => v.target)), {
         root: this.renderRoot.querySelector("main"),
@@ -347,15 +347,15 @@ export const SheetsMixin = (Base) =>
     /** O End numa folha da lista vai à última de todas, também com parte da lista por entrar. */
     async _sheetsEnd(e) {
       const focus = e.key === "End" ? this.renderRoot && this.renderRoot.activeElement : null;
-      if (!focus || !focus.matches(".folha")) return;
+      if (!focus || !focus.matches(".page-sheet")) return;
       const allLists = this.renderRoot.querySelectorAll(".shelf-grp:not(.shut)");
-      const missing = allLists[allLists.length - 1].querySelector(".faltam");
+      const missing = allLists[allLists.length - 1].querySelector(".remaining");
       if (!missing) return; // a última lista está inteira: o keyboard-keys.js
       e.preventDefault();
       e.stopImmediatePropagation();
       if (!missing.nextElementSibling) this._sheetsEnter(missing, true);
       await this.updateComplete;
-      const rows = this.renderRoot.querySelectorAll(".folha");
+      const rows = this.renderRoot.querySelectorAll(".page-sheet");
       rows[rows.length - 1].focus();
     }
 
@@ -377,7 +377,7 @@ export const SheetsMixin = (Base) =>
       const applyFilter = this._whoOn() || cats.length || hasFile;
       if (!applyFilter && group === nothing) return nothing;
       const isValid = [this._filtersVal(who, cat), withFile ? "Com arquivados" : ""].filter(Boolean).join(", ") || "Todas as folhas";
-      return html`<div class="panel alto-lista">${!applyFilter
+      return html`<div class="panel upper-list">${!applyFilter
         ? nothing
         : this._renderFilters(
             "filtros",
@@ -417,11 +417,11 @@ export const SheetsMixin = (Base) =>
       const shut = closedTop(local.get(SEARCH_GROUP_CLOSED_KEY));
       const cur = how || "nenhum";
       const name = ags.find(([k]) => k === cur)[1];
-      return html`<div class="agrupar ${shut ? "fechado" : ""}">
-        <button type="button" class="agrupar-l" id="buscar-agrupar" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => (local.set(SEARCH_GROUP_CLOSED_KEY, !shut), this.requestUpdate())}>${icon("layers", "lbl-ic")}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${name}</span>` : nothing}${icon("chevron-down", "seta")}</button>
+      return html`<div class="grouping ${shut ? "is-closed" : ""}">
+        <button type="button" class="grouping-l" id="fetch-grouping" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => (local.set(SEARCH_GROUP_CLOSED_KEY, !shut), this.requestUpdate())}>${icon("layers", "lbl-ic")}<span>Agrupar por</span>${shut ? html`<span class="grouping-val">· ${name}</span>` : nothing}${icon("chevron-down", "arrow")}</button>
         ${shut
           ? nothing
-          : html`<div class="seg agrupar-seg" role="radiogroup" aria-labelledby="buscar-agrupar" style="--n:${ags.length}">
+          : html`<div class="seg grouping-seg" role="radiogroup" aria-labelledby="fetch-grouping" style="--n:${ags.length}">
               ${ags.map(([k, n, ic]) => html`<button type="button" class=${cur === k ? "on" : ""} role="radio" aria-checked=${cur === k ? "true" : "false"} @click=${() => {
                 this._haptic("light");
                 local.set(SEARCH_GROUP_KEY, k);

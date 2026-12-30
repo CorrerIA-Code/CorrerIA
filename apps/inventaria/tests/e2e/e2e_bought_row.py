@@ -20,9 +20,9 @@ SIZES.update(c360=(360, 780, True), c375=(375, 812, True), c390=(390, 844, True)
 FILTER, CREAM, BATTERIES, SOAP = "Filtro de água da geladeira", "Creme de barbear para o rosto e o pescoço da casa inteira", "Pilhas do controle", "Sabão em pó"
 # os botões à vista da linha de um item: a ação, o nome, a classe e o ícone
 BUTTONS = """([raiz, id]) => { const li = [...document.querySelectorAll(raiz + ' li')].find((l) => l.querySelector(`a.irow[href="#/i/${id}"]`));
-  return [...li.querySelectorAll('.iv-btn, .iacts .ia-b')].filter((b) => b.offsetParent).map((b) => [b.dataset.act, b.getAttribute('aria-label') || b.title || '', [...b.classList].sort().join(' '), b.querySelector('use')?.getAttribute('href') || '']); }"""
+  return [...li.querySelectorAll('.iv-btn, .iacts .ai-b')].filter((b) => b.offsetParent).map((b) => [b.dataset.act, b.getAttribute('aria-label') || b.title || '', [...b.classList].sort().join(' '), b.querySelector('use')?.getAttribute('href') || '']); }"""
 # cada linha: os botões numa linha só, embaixo do nome e do código, dentro da linha, com a altura do dedo; o nome inteiro
-ROWS = """(raiz) => [...document.querySelectorAll(raiz + ' li.ia-li')].map((li) => { const R = (e) => e.getBoundingClientRect(), nm = li.querySelector('.nm'), bs = [...li.querySelectorAll('.iacts .ia-b')].filter((b) => b.offsetParent).map(R), c = R(li);
+ROWS = """(raiz) => [...document.querySelectorAll(raiz + ' li.ai-li')].map((li) => { const R = (e) => e.getBoundingClientRect(), nm = li.querySelector('.nm'), bs = [...li.querySelectorAll('.iacts .ai-b')].filter((b) => b.offsetParent).map(R), c = R(li);
   return { nome: nm.textContent.trim(), larg: Math.round(R(nm).width), inteiro: nm.scrollHeight <= nm.clientHeight + 1 && nm.scrollWidth <= nm.clientWidth + 1 && getComputedStyle(nm).webkitLineClamp === 'none',
     n: bs.length, filas: new Set(bs.map((b) => Math.round(b.top))).size, embaixo: Math.min(...bs.map((b) => b.top)) >= R(li.querySelector('.meta')).bottom - 1,
     dentro: bs[0].left >= c.left - 1 && bs[bs.length - 1].right <= c.right + 1, vao: Math.min(...bs.slice(1).map((b, i) => b.left - bs[i].right)), lado: Math.round(Math.min(...bs.map((b) => Math.min(b.width, b.height)))), esq: Math.round(c.left) }; })"""
@@ -84,16 +84,16 @@ async def body(r, p):
                     f"{tag} «{li['nome'][:28]}»: o nome inteiro e os botões numa linha só, embaixo dele, sem encostar ({li})")
         columns = len({li["esq"] for li in rows})
         r.eq(columns, 2 if size == "pc" else 1, f"{tag} as colunas do cartão")
-        r.eq([x for x in await pg.evaluate(CONTRAST, ["#home-cons .ia-comprei", "#home-cons .iv-btn .val"]) if x is None or x < (3 if scheme == "dark" else 3)], [], f"{tag} o ícone e a data se veem")
+        r.eq([x for x in await pg.evaluate(CONTRAST, ["#home-cons .ai-bought", "#home-cons .iv-btn .val"]) if x is None or x < (3 if scheme == "dark" else 3)], [], f"{tag} o ícone e a data se veem")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} nada passa da largura")
         await pg.locator("#home-cons").scroll_into_view_if_needed()
         await r.shot(pg, f"agora-{size}")
-        await r.open(pg, "#/consumiveis", ".mscreen.cons .ia-li")
+        await r.open(pg, "#/consumiveis", ".mscreen.cons .ai-li")
         for k in before:
             r.eq(of_now[k], await pg.evaluate(BUTTONS, [".mscreen.cons", k]), f"{tag} «{item(k)['name'][:28]}»: os mesmos botões da tela Consumíveis")
         acts = [x[0] for x in of_now[filter_sel]]
         r.eq(acts, ["linha-dur", "dur-menos", "dur-mais", "linha-comprei", "item-substituir", "linha-compra", "linha-amei", *(["item-edit"] if SIZES[size][0] > 380 else [])], f"{tag} a data, o −, o +, o Comprei hoje, o Substituir, o carrinho, o Amei e o lápis")
-        r.eq([x for x in of_now[filter_sel] if x[0] == "linha-comprei"], [["linha-comprei", "Comprei hoje", "ia-b ia-comprei so-ic", "#i-comprei"]], f"{tag} o nome e o ícone do Comprei hoje")
+        r.eq([x for x in of_now[filter_sel] if x[0] == "linha-comprei"], [["linha-comprei", "Comprei hoje", "ai-b ai-bought only-ic", "#i-comprei"]], f"{tag} o nome e o ícone do Comprei hoje")
         r.check("linha-comprei" not in [x[0] for x in await pg.evaluate(BUTTONS, [".mscreen.cons", sponge])], f"{tag} sem duração, não há o que contar: sem o Comprei hoje")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} a tela Consumíveis também cabe")
         await ctx.close()
@@ -117,7 +117,7 @@ async def body(r, p):
     await pg.keyboard.press("Escape")
     await pg.wait_for_selector("dialog.sheet[open]", state="detached")
     await pg.click(bt(filter_sel, "linha-dur"))
-    await pg.wait_for_selector("dialog[open] .linha-dur")
+    await pg.wait_for_selector("dialog[open] .line-dur")
     r.check(True, "o toque na data abre a Duração, como nos Consumíveis")
     await pg.keyboard.press("Escape")
     await pg.wait_for_selector("dialog[open]", state="detached")
@@ -188,7 +188,7 @@ async def body(r, p):
     await pg.unroute(f"**/api/items/{filter_sel}")
 
     # -- na tela Consumíveis, o mesmo botão
-    await r.open(pg, "#/consumiveis", ".mscreen.cons .ia-li")
+    await r.open(pg, "#/consumiveis", ".mscreen.cons .ai-li")
     await pg.click(bt(filter_sel, "linha-comprei", ".mscreen.cons"))
     t = await notice(f"Compra registrada: {FILTER}, até {at(30)}")
     r.eq(lasts(filter_sel), (30, today.isoformat()), "nos Consumíveis: gravou igual")

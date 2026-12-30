@@ -36,11 +36,11 @@ export const WHO_G = [['todos', 'Todos', 'layers'], ['meus', 'Meus', 'user'], ['
 // As escolhas do De quem, iguais nos Investimentos (com quantos há de cada um) e nos Gráficos, e as do Mostrar do Relatório
 export function secWho(current, action, account, options = WHO_G) {
   const sel = (options.find(o => o[0] === current) || options[0])[0];
-  return html`<div class="seg rel-quem">${options.map(([k, n, i]) => html`<button class="${sel === k ? 'on' : ''}" data-a="${action}" data-v="${k}" aria-pressed="${sel === k}">${ic(i, 'ic-s')}<span>${n}</span>${account ? html` <small>${account[k]}</small>` : ''}</button>`)}</div>`;
+  return html`<div class="seg report-who">${options.map(([k, n, i]) => html`<button class="${sel === k ? 'on' : ''}" data-a="${action}" data-v="${k}" aria-pressed="${sel === k}">${ic(i, 'ic-s')}<span>${n}</span>${account ? html` <small>${account[k]}</small>` : ''}</button>`)}</div>`;
 }
 // Cada grupo do Filtros com o nome de um campo (o ícone e o nome, como o Vários de uma vez) e o vão de baixo igual ao dos lados; Também nos
 // Investimentos e no Relatório
-export const groupFil = (iconName, name, body) => html`<div class="g-fil-g" role="group" aria-label="${name}"><div class="lbl">${ic(iconName, 'ic-s')}${name}</div>${body}</div>`;
+export const groupFil = (iconName, name, body) => html`<div class="g-filter-g" role="group" aria-label="${name}"><div class="lbl">${ic(iconName, 'ic-s')}${name}</div>${body}</div>`;
 // o banco e a pessoa do Filtros do Investimentos não valem aqui (esta tela não os mostra)
 function noBankOrPerson(fn) {
   const { banco: bank, pessoa: person } = S.ui;
@@ -345,9 +345,9 @@ function svgOf(g, label, cls = '') {
   return html`<svg class="g-svg${cls ? ' ' + cls : ''}" viewBox="0 0 ${g.w} ${Math.round(g.h)}" role="img" aria-label="${g.numbers ? `${label}: ${g.numbers}` : label}">${p}</svg>`;
 }
 export const legendG = items => html`<div class="leg">${items.map(([c, t]) => html`<span><i class="sw-q" style="--kc:${c.endsWith('~') ? `color-mix(in srgb, ${colorG(c.slice(0, -1))} 45%, transparent)` : colorG(c)}"></i>${t}</span>`)}</div>`;
-export const signalTone = s => s === 'ruim' ? 'falta' : s === 'bom' ? 'bom' : '';
-const bodyG = (signal, text, inner, note) => html`<div class="graf-card g-novo">${text ? html`<p class="g-txt${signal === 'ruim' || signal === 'bom' ? ' ' + signal : ''}">${text}</p>` : ''}${inner}</div>${note ? html`<p class="nota">${note}</p>` : ''}`;
-export const emptyG = t => html`<div class="vazio g-vazio">${t}</div>`;
+export const signalTone = s => s === 'ruim' ? 'missing' : s === 'bom' ? 'bom' : '';
+const bodyG = (signal, text, inner, note) => html`<div class="chart-card g-new">${text ? html`<p class="g-txt${signal === 'ruim' || signal === 'bom' ? ' ' + signal : ''}">${text}</p>` : ''}${inner}</div>${note ? html`<p class="note-text">${note}</p>` : ''}`;
+export const emptyG = t => html`<div class="empty-text g-no-data">${t}</div>`;
 // as seções novas dos Gráficos (a ordem do Relatório › Gráficos)
 function chartSections() {
   const g = chartsData();
@@ -377,8 +377,8 @@ function chartSections() {
     const usage = (S.usoCartoes && S.usoCartoes.meses) || {};
     const inner = intercalar(c.cartoes.map(x => {
       const pts = Object.keys(usage).sort().filter(m => usage[m] && typeof usage[m][x.id] === 'number').slice(-GF.meses).map(m => [m, usage[m][x.id]]);
-      const ring = x.pct !== null ? svgG(ringG(x.pct, x.pct > GF.cartao ? 'ruim' : 'a'), `${x.nome}: ${pct(x.pct)}% do limite`, 'g-anel') : '';
-      return html`<div class="g-cartao">${ring}<div class="g-cartao-t"><b>${x.nome}</b><span>${x.limite ? `${brlG(x.usado)} de ${brlG(x.limite)}` : 'Sem limite cadastrado'}</span></div></div>
+      const ring = x.pct !== null ? svgG(ringG(x.pct, x.pct > GF.cartao ? 'ruim' : 'a'), `${x.nome}: ${pct(x.pct)}% do limite`, 'g-ring') : '';
+      return html`<div class="g-card">${ring}<div class="g-card-t"><b>${x.nome}</b><span>${x.limite ? `${brlG(x.usado)} de ${brlG(x.limite)}` : 'Sem limite cadastrado'}</span></div></div>
         ${svgG(barsG(x.faturas.map(f => shortMonth(f.mes)), x.faturas.map(f => [[Math.max(0, f.total), 'a']]), { H: 120, topo: x.faturas.map(f => f.total ? compact(f.total) : ''), destaque: GF.mesesFatura - 2, tracejar: [GF.mesesFatura - 1] }), `Faturas de ${x.nome}`)}
         ${pts.length < 2 ? '' : svgG(rowG(pts.map(([m]) => shortMonth(m)), pts.map(([, p]) => p), { H: 110, cores: Object.fromEntries(pts.map(([, p], i) => [i, p > GF.cartao ? 'ruim' : 'a'])) }), `Uso do limite de ${x.nome}`)}`;
     }), html`<div class="sep g-sep"></div>`);
@@ -419,15 +419,15 @@ export function chartsScreen() {
   const u = S.ui, d = S.d, hasInv = d.investimentos.length > 0 || assetsOn();
   const eye = html`<button class="icbtn" data-a="olho" aria-label="${S.oculto ? 'Mostrar' : 'Esconder'} valores">${ic(S.oculto ? 'eyeOff' : 'eye')}</button>`;
   let page = doMerge(header(MORE_SCREENS.graficos, eye, false, 'lateral'));
-  if (!hasBox() && !d.investimentos.length) return doMerge(page, html`<div class="vazio">Os gráficos aparecem com o primeiro lançamento no Caixa ou o primeiro investimento.<div class="btns"><button class="btn nova" data-a="novo" ${attrs(addAttrs())}>${ic('plus')}Adicionar</button></div></div>`);
+  if (!hasBox() && !d.investimentos.length) return doMerge(page, html`<div class="empty-text">Os gráficos aparecem com o primeiro lançamento no Caixa ou o primeiro investimento.<div class="btns"><button class="btn new-button" data-a="novo" ${attrs(addAttrs())}>${ic('plus')}Adicionar</button></div></div>`);
   const series = flowSeries();
   CACHE.fluxo = series;
   const [perName, chipsPer] = cashFlowDateRanges(true);
   const who = WHO_G.find(q => q[0] === u.filtro) || WHO_G[0];
   const fil = chunks([hasBox() ? groupFil('calendar', 'Período do caixa', chipsPer) : '', hasInv ? groupFil('user', 'De quem', secWho(u.filtro, 'filtro')) : '']);
   // A linha fina do Abrir tudo antes do cartão do Filtros
-  page = doMerge(page, html`<div class="dobrar-linha g-dobrar"><button type="button" class="dobrar-tudo" data-cabecas="#app .card.g-sec > .rot" data-escopo="#app" hidden></button></div>`);
-  page = doMerge(page, html`<div class="card alto-lista g-filtros">${filtersHtml('graficos', [hasBox() ? perName : '', hasInv ? who[1] : ''].filter(Boolean).join(' · '), fil)}</div>`);
+  page = doMerge(page, html`<div class="fold-all-line g-fold-all"><button type="button" class="fold-all-button" data-cabecas="#app .card.g-sec > .rot" data-escopo="#app" hidden></button></div>`);
+  page = doMerge(page, html`<div class="card upper-list g-filters">${filtersHtml('graficos', [hasBox() ? perName : '', hasInv ? who[1] : ''].filter(Boolean).join(' · '), fil)}</div>`);
   return noBankOrPerson(() => {
     const g = hasInv ? chartList() : [], assets = hasInv && withAssetsG() ? S.bens.hoje || 0 : 0;
     const should = hasInv && who[0] !== 'terc' && !S.ui.gSemBens && !S.ui.banco ? missingFin() : 0;
@@ -452,8 +452,8 @@ export function chartsScreen() {
       C.saldo = cashSec('saldo', 'wallet', 'Saldo em caixa', balanceBody(series, cm), signalTone(cm.sinal), false, 'g-');
     }
     if (hasInv) {
-      const sec = (id, iconName, title, body, hue = '') => html`<section class="card inv-sec g-sec" id="g-${id}"><div class="rot">${labelIc(iconName, hue)}<span class="rot-t">${title}</span></div>${body}</section>`;
-      if (!g.length && !withAssetsG()) C.evolucao = sec('evolucao', 'trend', 'Evolução do patrimônio', html`<div class="vazio">Nada nesse filtro.</div>`);
+      const sec = (id, iconName, title, body, hue = '') => html`<section class="card invest-sec g-sec" id="g-${id}"><div class="rot">${labelIc(iconName, hue)}<span class="rot-t">${title}</span></div>${body}</section>`;
+      if (!g.length && !withAssetsG()) C.evolucao = sec('evolucao', 'trend', 'Evolução do patrimônio', html`<div class="empty-text">Nada nesse filtro.</div>`);
       else {
         // «subiu ou caiu N% em 12 meses», do De quem escolhido, com o sinal (o Relatório: os seus)
         const v = variationSentence(g);
@@ -461,8 +461,8 @@ export function chartsScreen() {
       }
     }
     if (S.cotacoes && S.cotacoes.tem && S.cotacoes.cota && S.cotacoes.cota.limite) {
-      const b3Html = html`<div class="g-cota-item"><div class="g-cota-nome"><b>Cotações da B3 (brapi.dev)</b><small>${S.cotacoes.papeis ? plural(S.cotacoes.papeis, 'investimento com código', 'investimentos com código') : 'Chave ativa'}</small></div>${brapiQuotaHtml(S.cotacoes.cota)}</div>`;
-      C.cotas = html`<section class="card inv-sec g-sec" id="g-cotas"><div class="rot">${labelIc('gauge')}<span class="rot-t">Limites das integrações</span></div>${b3Html}</section>`;
+      const b3Html = html`<div class="g-quota-item"><div class="g-quota-name"><b>Cotações da B3 (brapi.dev)</b><small>${S.cotacoes.papeis ? plural(S.cotacoes.papeis, 'investimento com código', 'investimentos com código') : 'Chave ativa'}</small></div>${brapiQuotaHtml(S.cotacoes.cota)}</div>`;
+      C.cotas = html`<section class="card invest-sec g-sec" id="g-cotas"><div class="rot">${labelIc('gauge')}<span class="rot-t">Limites das integrações</span></div>${b3Html}</section>`;
     }
     const usageH = aiUsageCardG(S.uso);  // O Uso da IA, só com custo neste mês
     if (usageH) C.uso_ia = usageH;
@@ -472,7 +472,7 @@ export function chartsScreen() {
 /* A Ordem dos cartões do ResolvIA (o _renderOrderSheet). Os cartões na ordem de sempre, com o ícone e o nome da linha da janela; a ordem
    e os escondidos ficam nos ajustes (graficos_ordem, graficos_ocultos), os mesmos em todo aparelho. As contas são as do calc.py
    (cartoes_graficos, ordem_graficos, graficos_a_mostrar). */
-export const orderButton = action => html`<button type="button" class="ordem-fim" data-a="${action}">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
+export const orderButton = action => html`<button type="button" class="order-end" data-a="${action}">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
 const CARD_GRAPHS = [['resumo', 'layers', 'Resumo'], ['renda', 'percent', 'Renda comprometida'], ['subiu', 'trend', 'O que mais subiu no mês'],
   ['subiu3', 'trend', 'O que mais subiu em 3 meses'],
   ['sobra', 'wallet', 'Quanto sobrou'], ['horas', 'clock', 'Horas × previsão'], ['cartoes', 'card', 'Cartões'],
@@ -512,20 +512,20 @@ export function chartsToShow(aj, allItems = GRAPH_IDS) {
   return chartsSortOrder(aj && aj.graficos_ordem, allItems).filter(id => !oc.has(id));
 }
 // A aba: os cartões na Ordem dos cartões, sem os escondidos; um cartão sem nada para mostrar segue a regra dele (C não o tem). O Resumo vai na
-// largura toda e os outros em linhas de dois: um grupo antes e outro depois do Resumo, quando ele não vem primeiro. Sem o mosaico; na .g-pares, como
+// largura toda e os outros em linhas de dois: um grupo antes e outro depois do Resumo, quando ele não vem primeiro. Sem o mosaico; na .g-pairs, como
 // o .g-grid do ResolvIA, os dois de uma linha com a altura do maior No fim da aba, o botão da Ordem dos cartões (o .now-order do ResolvIA).
 // SEEN_GRAPHS: os que a aba tem, para a janela.
 let SEEN_GRAPHS = [];
 function chartCards(C) {
   SEEN_GRAPHS = chartsSortOrder(S.d.ajustes.graficos_ordem).filter(id => C[id]);
   let h = '', mos = '';
-  const closes = () => { h = doMerge(h, mos ? html`<div class="g-pares g-cartoes">${mos}</div>` : ''); mos = ''; };
+  const closes = () => { h = doMerge(h, mos ? html`<div class="g-pairs g-cards">${mos}</div>` : ''); mos = ''; };
   for (const id of chartsToShow(S.d.ajustes).filter(x => C[x])) {
     const card = keyed(id, C[id]);
     if (id === 'resumo' || id === 'uso_ia') { closes(); h = doMerge(h, card); } else mos = doMerge(mos, card);  // O Uso da IA também na largura toda
   }
   closes();
-  return chunks([h || html`<div class="vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</div>`, orderButton('graf-ordem')]);
+  return chunks([h || html`<div class="empty-text">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</div>`, orderButton('graf-ordem')]);
 }
 // A janela: a frase do ResolvIA, uma linha por cartão (o ícone, o nome, a alça e a chave Mostrar; o desligado fica apagado) e, sempre no
 // fim, o Voltar à ordem de sempre (na ordem de sempre, desativado); ele volta só a ordem. Q = 'agora', a do Agora (o sortCfg); a lista leva
@@ -537,13 +537,13 @@ export function openChartOrder(q = 'graficos') {
     const seenItems = order.filter(id => cfg.vistos.includes(id));
     const rows = chunks(seenItems.map(id => {
       const [, iconName, name] = cfg.cartoes.find(c => c[0] === id), off = oc.has(id);
-      return html`<li class="ord-linha${off ? ' off' : ''}" data-cartao="${id}"><span class="mais-ic" aria-hidden="true">${ic(iconName)}</span><b class="ord-nome">${name}</b>${
+      return html`<li class="ord-line${off ? ' off' : ''}" data-cartao="${id}"><span class="more-ic" aria-hidden="true">${ic(iconName)}</span><b class="ord-name">${name}</b>${
         seenItems.length > 1 ? html`<button type="button" class="icbtn grip" data-arrasta="graf" tabindex="-1" aria-label="Arrastar ${name}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>` : ''}<button
         type="button" class="sw${off ? '' : ' on'}" data-a="graf-mostrar" data-v="${id}" data-q="${q}" role="switch" aria-checked="${!off}" aria-label="Mostrar ${name}"></button></li>`;
     }));
     return { titulo: 'Ordem dos cartões', icone: 'sliders-horizontal',
-      corpo: html`<p class="da-intro ord-nota">${cfg.nota}</p><ol class="ord-lista" data-q="${q}">${rows}</ol>`,
-      pe: html`<button type="button" class="btn out ord-voltar" data-a="graf-ordem-voltar" data-q="${q}" ?disabled=${order.filter(id => cfg.meus.includes(id)).join() === cfg.meus.join()}>${ic('rotate-ccw')}Voltar à ordem de sempre</button>` };
+      corpo: html`<p class="da-intro ord-note">${cfg.nota}</p><ol class="ord-list" data-q="${q}">${rows}</ol>`,
+      pe: html`<button type="button" class="btn out ord-back" data-a="graf-ordem-voltar" data-q="${q}" ?disabled=${order.filter(id => cfg.meus.includes(id)).join() === cfg.meus.join()}>${ic('rotate-ccw')}Voltar à ordem de sempre</button>` };
   });
 }
 export function showChart(id, q = 'graficos') {

@@ -1,7 +1,7 @@
 """O app.js, o style.css, o keyboard-keys.js e o select-sheet.js lidos como texto.
 
 - «O contorno do foco só com o teclado»: o keyboard-keys.js
-  marca o jeito da última mexida no data-foco do <html>; o CSS só desenha o contorno com o teclado, na cor do app, sem
+  marca o jeito da última mexida no data-focus do <html>; o CSS só desenha o contorno com o teclado, na cor do app, sem
   mudar os cantos do elemento, e por dentro nas linhas de lista.
 - «Passar o mouse não pinta nada»: nenhum:hover
   do CSS pinta (fundo, borda, contorno, sombra, filtro ou cor), fora as linhas da barra lateral.
@@ -54,18 +54,18 @@ class Screen1138(unittest.TestCase):
         self.assertNotRegex(self.css, r"\n:focus-visible \{[^}]*border-radius")  # os cantos são os do elemento
         self.assertIn("--focus: var(--a-text);", self.css)  # na cor do app, também no tema claro
         self.assertFalse("--focus: #" in self.css, "o --focus sempre na cor do app")
-        stashes = self.css[self.css.index('html:not([data-foco="teclado"]) :focus-visible,'):]
+        stashes = self.css[self.css.index('html:not([data-focus="teclado"]) :focus-visible,'):]
         stashes = stashes[:stashes.index("}") + 1]
         for sel in (".switch input:focus-visible + .track", ".chip:has(input:focus-visible)", ".sw:has(input:focus-visible)"):
             with self.subTest(sel=sel):
-                self.assertIn(f'html:not([data-foco="teclado"]) {sel}', stashes)
+                self.assertIn(f'html:not([data-focus="teclado"]) {sel}', stashes)
         self.assertIn("{ outline: none !important; }", stashes)
         # nas linhas de lista, por dentro
         self.assertRegex(self.css, r"\.irow:focus-visible, \.rrow:focus-visible, \.menu-row:focus-visible[^{]*\{ outline-offset: -2px; \}")
 
     def test_a_caixa_de_selecao_tambem(self):
-        self.assertIn('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', self.ss)
-        self.assertIn('html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}', self.ss)
+        self.assertIn('html[data-focus="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', self.ss)
+        self.assertIn('html:not([data-focus="teclado"]) .ss-wrap :focus-visible{outline:none}', self.ss)
 
     # -- passar o mouse
     def test_passar_o_mouse_nao_pinta_nada(self):
@@ -93,7 +93,7 @@ class Screen1138(unittest.TestCase):
         self.assertNotIn('data-act="item-new"', actions)
         self.assertNotIn('data-act="catalog"', actions)
         self.assertNotIn('data-act="room-edit"', actions)  # o Editar cômodo é o lápis da linha, em Mais › Cômodos
-        self.assertFalse("so-pc" in self.css, "sem o .so-pc no CSS")
+        self.assertFalse("so-pc" in self.css, "sem o .only-pc no CSS")
 
     def test_no_comodo_a_busca_o_agrupar_e_as_fotos(self):
         living_room = self.js[self.js.index("function viewRoom(id, zone"):self.js.index("function zonesHtml(id)")]
@@ -121,13 +121,13 @@ class Screen1138(unittest.TestCase):
         m = re.search(r'<input id="wq"[^>]*>', self.js)
         self.assertIn('placeholder="Procurar"', m.group(0))
         self.assertIn('aria-label="Procurar foto na internet"', m.group(0))
-        self.assertIn('<label class="wq-campo">${ic("search", "sm")}', self.js)
+        self.assertIn('<label class="wq-field">${ic("search", "sm")}', self.js)
 
     def test_no_agora_o_abrir_tudo_dos_cartoes(self):
-        # Ao lado do Procurar do Agora, na .busca-linha.home-busca
-        home = self.js[self.js.index('<div class="busca-linha home-busca">'):]
-        self.assertIn('<button type="button" class="dobrar-tudo" data-cabecas="section.sec[id] > .sec-h .fold-btn" data-escopo="#view" data-min="1" hidden></button>', home[:900])
-        self.assertLess(home.index("dobrar-tudo"), home.index('id="home-comodos"'))
+        # Ao lado do Procurar do Agora, na .search-line.home-search
+        home = self.js[self.js.index('<div class="search-line home-search">'):]
+        self.assertIn('<button type="button" class="fold-all-button" data-cabecas="section.sec[id] > .sec-h .fold-btn" data-escopo="#view" data-min="1" hidden></button>', home[:900])
+        self.assertLess(home.index("fold-all-button"), home.index('id="home-comodos"'))
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,12 +13,12 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8099/'); pg.wait_for_timeout(800)
     if pg.locator('[data-a="carregar-exemplo"]').count(): pg.click('[data-a="carregar-exemplo"]'); pg.wait_for_timeout(1000)
     pg.click('#nav [data-v="investimentos"]'); pg.wait_for_timeout(500)
-    yb = pg.locator('.inv-busca').bounding_box()['y']; ys = pg.locator('#inv-carteira').bounding_box()['y']
+    yb = pg.locator('.invest-search').bounding_box()['y']; ys = pg.locator('#inv-carteira').bounding_box()['y']
     yes(yb < ys, 'a busca fica acima de Carteira, Evolução e Divisão', (yb, ys))
     pg.screenshot(path=f'{SP}/shots/invest-topo.png')
     pg.click('#q'); pg.keyboard.type('cdb'); pg.wait_for_timeout(500)
     awaited = sorted(i['nome'] for i in state(pg)['investimentos'] if 'cdb' in i['nome'].lower())
-    is_equal(sorted(pg.locator('.inv .inv-nome').all_inner_texts()), awaited, 'mostra os CDBs')
+    is_equal(sorted(pg.locator('.invest .invest-name').all_inner_texts()), awaited, 'mostra os CDBs')
     is_equal((pg.evaluate('document.activeElement.id'), pg.input_value('#q')), ('q', 'cdb'), 'o cursor continua na busca, com o que foi digitado')
     # IA desligada: dicas
     go_to_more(pg, 'config', 'integracoes', 600)

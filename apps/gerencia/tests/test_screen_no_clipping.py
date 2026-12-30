@@ -16,7 +16,7 @@ CLIPPED = """() => [...document.querySelectorAll('.seg > button, .btn, .chip')].
   && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 2 || [...b.querySelectorAll('*')].some(e => !e.closest('svg')
   && e.clientWidth && e.scrollWidth > e.clientWidth + 1))).map(b => b.textContent.replace(/\\s+/g, ' ').trim())"""
 HELPED = """(sel) => [...document.querySelectorAll(sel)].filter(b => b.offsetParent).map(b => [b.textContent.replace(/\\s+/g, ' ').trim(),
-  ['sc-sem-ic', 'sc-quebra', 'sc-parte'].filter(c => b.classList.contains(c)).join(' '), b.style.fontSize])"""
+  ['choice-no-ic', 'choice-wrap', 'choice-part'].filter(c => b.classList.contains(c)).join(' '), b.style.fontSize])"""
 # o ícone de cada botão à vista: [nome, altura, o ícone à vista]
 ICON_SET = """(sel) => [...document.querySelectorAll(sel)].filter(b => b.offsetParent).map(b => { const s = b.querySelector(':scope > svg');
   return [b.textContent.replace(/\\s+/g, ' ').trim(), b.offsetHeight, !!s && s.getBoundingClientRect().width > 0 && getComputedStyle(s).display !== 'none']; })"""
@@ -69,13 +69,13 @@ class TestNoCut(Screen):
         lane = self.pg.evaluate(HELPED, "#sc-teste > button")
         # Primeiro a linha de baixo e a letra menor (uma palavra sozinha só cabe assim), até 80%; o ícone sai só depois disso, e a fileira inteira
         # fica igual
-        self.assertTrue(all("sc-quebra" in f[1] and f[2] and 16.8 <= float(f[2][:-2]) <= 21 for f in lane), f"a letra menor, até 80%: {lane}")
+        self.assertTrue(all("choice-wrap" in f[1] and f[2] and 16.8 <= float(f[2][:-2]) <= 21 for f in lane), f"a letra menor, até 80%: {lane}")
         # Sem os ícones, a letra é a maior que cabe (ficava em 80%, com lugar sobrando): com o ícone de volta na mesma letra, um nome corta; e, sem
         # ele, 5% a mais também cortaria
-        self.assertTrue(all("sc-sem-ic" in f[1] for f in lane), f"a fileira de dois não cabe com os ícones nem em 80%: {lane}")
+        self.assertTrue(all("choice-no-ic" in f[1] for f in lane), f"a fileira de dois não cabe com os ícones nem em 80%: {lane}")
         larger = self.pg.evaluate("""() => { const bs = [...document.querySelectorAll('#sc-teste > button')], corta = () => bs.some(b => b.scrollWidth > b.clientWidth + 1);
           const antes = bs.map(b => b.style.fontSize), sem = corta();
-          bs.forEach(b => b.classList.remove('sc-sem-ic')); const com = corta(); bs.forEach(b => b.classList.add('sc-sem-ic'));
+          bs.forEach(b => b.classList.remove('choice-no-ic')); const com = corta(); bs.forEach(b => b.classList.add('choice-no-ic'));
           bs.forEach(b => b.style.setProperty('font-size', parseFloat(b.style.fontSize) + 21 * 0.05 + 'px', 'important')); const mais = corta();
           bs.forEach((b, i) => b.style.setProperty('font-size', antes[i], 'important')); return [sem, com, mais, parseFloat(antes[0])]; }""")
         self.assertEqual(larger[:2], [False, True], f"sem o ícone cabe, com ele não: {larger}")
@@ -103,12 +103,12 @@ class TestNoCut(Screen):
                                   "() => [parseFloat(getComputedStyle(document.querySelector('#sc-estreita > button')).fontSize), window.semCorte.conferir(document)]")
         self.assertGreater(helped_items, 0)
         self.assertEqual(self.pg.evaluate(CLIPPED), [], "nenhum botão corta")
-        self.assertEqual([f[1:] for f in self.pg.evaluate(HELPED, "#sc-duas > button")], [["sc-quebra", ""]] * 2,
+        self.assertEqual([f[1:] for f in self.pg.evaluate(HELPED, "#sc-duas > button")], [["choice-wrap", ""]] * 2,
                          "só a linha de baixo, com a letra de sempre")
         self.assertEqual(self.pg.evaluate(ICON_SET, "#sc-duas > button"), [["Adicionar e abrir outro", heights[0], True], ["Adicionar", heights[1], True]],
                          "com o ícone e na altura de antes")
         narrow = self.pg.evaluate(HELPED, "#sc-estreita > button")
-        self.assertTrue(all(f[1] == "sc-sem-ic sc-quebra sc-parte" and float(f[2][:-2]) == round(letter * 0.8, 2) for f in narrow),
+        self.assertTrue(all(f[1] == "choice-no-ic choice-wrap choice-part" and float(f[2][:-2]) == round(letter * 0.8, 2) for f in narrow),
                         f"nem sem o ícone cabe com a letra em 80%: a palavra quebra: {narrow}")
 
     def test_1_163_o_pe_da_nova_despesa_com_os_icones(self):
@@ -121,9 +121,9 @@ class TestNoCut(Screen):
             self.js("(T.openEntry(null, { tipo: 'despesa' }), true)")
             self.wait()
             self.pg.evaluate("() => window.semCorte.conferir(document)")
-            self.assertEqual(self.pg.evaluate(ICON_SET, "#folhas .folha-pe .btn"), [["Adicionar e abrir outro", 50, True], ["Adicionar", 50, True]], w)
-            self.assertEqual(self.pg.evaluate(HELPED, "#folhas .folha-pe .btn"), [["Adicionar e abrir outro", "", ""], ["Adicionar", "", ""]], w)
-            widths = self.js("[...document.querySelectorAll('#folhas .folha-pe .btn')].map(b => Math.round(b.getBoundingClientRect().width))")
+            self.assertEqual(self.pg.evaluate(ICON_SET, "#sheets .dialog-footer .btn"), [["Adicionar e abrir outro", 50, True], ["Adicionar", 50, True]], w)
+            self.assertEqual(self.pg.evaluate(HELPED, "#sheets .dialog-footer .btn"), [["Adicionar e abrir outro", "", ""], ["Adicionar", "", ""]], w)
+            widths = self.js("[...document.querySelectorAll('#sheets .dialog-footer .btn')].map(b => Math.round(b.getBoundingClientRect().width))")
             self.assertEqual(widths[0], widths[1], f"{w}: os dois do mesmo tamanho")
             self.assertEqual(self.pg.evaluate(CLIPPED), [], w)
 
@@ -141,7 +141,7 @@ class TestNoCut(Screen):
         self.wait()
         self.big()
         self.assertEqual(self.pg.evaluate(CLIPPED), [], "nenhum botão corta")
-        kind = " ".join(f[0] for f in self.pg.evaluate(HELPED, ".folha .tipo-seg > button"))
+        kind = " ".join(f[0] for f in self.pg.evaluate(HELPED, ".page-sheet .kind-seg > button"))
         self.assertIn("Recebimento", kind)
 
     def test_no_celular_estreito(self):

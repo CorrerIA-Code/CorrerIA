@@ -58,7 +58,7 @@ export function asksFromList(){
       DL_D = d;
       if (r) OF_LIST = r; else DL_DE = '';  // sem resposta, vale a conta daqui; a próxima pintura pergunta de novo
       if (!change) return;
-      if (!$('termoIn')) renderScreenOffers();  // a palavra que a pessoa está escrevendo no Nunca mostrar fica
+      if (!$('term-in')) renderScreenOffers();  // a palavra que a pessoa está escrevendo no Nunca mostrar fica
       // no Agora aberto, só o número muda: uma linha nova nas Oportunidades empurraria a lista
       if (ui.view !== 'lista' || document.querySelector('#heroChips .neutro')) renderHero();
     };
@@ -96,33 +96,33 @@ export function goTo(v, screen){
   if (!t) SCREEN_OF = null;
   else if (t !== before) SCREEN_OF = before || src === 'mais' ? null : src;  // do menu (ou de outra tela de Mais), o Voltar vai ao menu
   // O título com o ícone da tela num quadrado (o da aba de baixo ou o da linha de Mais)
-  var icT = t ? document.querySelector('#maisMenu [data-mais="' + t + '"] .h-ic svg') : document.querySelector('#views [data-view="' + v + '"] svg');
-  draw(chunks([icT ? html`<span class="tela-ic" aria-hidden="true">${icT.cloneNode(true)}</span>` : '', t ? MORE_SCREENS[t] : TITLES[v]]), $('screenTitle'));
+  var icT = t ? document.querySelector('#more-menu [data-mais="' + t + '"] .h-ic svg') : document.querySelector('#views [data-view="' + v + '"] svg');
+  draw(chunks([icT ? html`<span class="screen-ic" aria-hidden="true">${icT.cloneNode(true)}</span>` : '', t ? MORE_SCREENS[t] : TITLES[v]]), $('screenTitle'));
   VIEWS.forEach(function(x){ $('v-' + x).hidden = x !== v; });
   if (v === 'lista' && typeof alignBestList === 'function') requestAnimationFrame(alignBestList);
   Array.prototype.forEach.call($('views').querySelectorAll('button[data-view]'), function(b){
     if (b.dataset.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  cls.toggle('na-menu', menu); cls.toggle('na-tela', !!t); cls.toggle('na-sobre', t === 'sobre');
-  $('maisVolta').hidden = !t; $('maisVolta').classList.toggle('na-lateral', MORE_SIDE.indexOf(t) >= 0);
-  $('maisMenu').hidden = !menu;
-  $('maisAbas').hidden = t !== 'config';
-  if ($('maisAbas').parentElement.classList.contains('abas-wrap')){ $('maisAbas').parentElement.hidden = t !== 'config'; if (t === 'config') setTimeout(markTabs, 0); }
+  cls.toggle('in-menu', menu); cls.toggle('on-screen', !!t); cls.toggle('in-about', t === 'sobre');
+  $('more-back').hidden = !t; $('more-back').classList.toggle('in-side', MORE_SIDE.indexOf(t) >= 0);
+  $('more-menu').hidden = !menu;
+  $('more-tabs').hidden = t !== 'config';
+  if ($('more-tabs').parentElement.classList.contains('tab-row-wrap')){ $('more-tabs').parentElement.hidden = t !== 'config'; if (t === 'config') setTimeout(markTabs, 0); }
   ['lojas', 'reposicao', 'combustivel', 'graficos', 'relatorio', 'sobre'].forEach(function(x){ $('mp-' + x).hidden = t !== x; });
   if (t === 'reposicao' && typeof loadsRepeatSources === 'function'){ restockEdit(null); loadsRepeatSources(); }
   if (t === 'combustivel' && typeof loadsFuel === 'function') loadsFuel(false);
   if (t === 'sobre') loadsNews();
   if ((t === 'graficos' || t === 'relatorio') && typeof loadsCharts === 'function') loadsCharts();
-  $('cfgLinha').hidden = t !== 'config';  // a busca e, ao lado, o Abrir tudo e o Fechar tudo
-  if (t !== 'config' && CFG_Q){ setCFGQ(''); $('cfgBuscaIn').value = ''; applySearchCfg(); }
+  $('cfg-line').hidden = t !== 'config';  // a busca e, ao lado, o Abrir tudo e o Fechar tudo
+  if (t !== 'config' && CFG_Q){ setCFGQ(''); $('cfg-search-in').value = ''; applySearchCfg(); }
   if (t === 'config') configTab(ui.maisAba); else CONFIG_TABS.forEach(function(x){ $('mp-' + x).hidden = true; });
   if (t === 'config' && CFG_Q) applySearchCfg();
   // Em Mais › Reposição, o Adicionar do alto (e o F2) é a Nova reposição; o botão do fim fica só no celular, que não tem o Adicionar do alto: o
   // laranja do alto e o + da barra dizem sempre Adicionar, com a ação da tela; como o addButton do CorrerIA, o aria-label diz «Adicionar: <a
   // coisa>» e o title, a coisa (a janela que abre)
   var thing = t === 'reposicao' ? 'Nova reposição' : t === 'lojas' ? 'Nova loja' : (v === 'ofertas' && iaOn()) ? 'Encarte ou print de preços' : 'Novo item';
-  [$('adicionarTop'), $('tabAdd')].forEach(function(b){ b.setAttribute('aria-label', 'Adicionar: ' + thing.toLowerCase()); b.title = thing; });
-  $('maisPe').hidden = !!t;  // Só embaixo do menu Mais
+  [$('add-top'), $('tabAdd')].forEach(function(b){ b.setAttribute('aria-label', 'Adicionar: ' + thing.toLowerCase()); b.title = thing; });
+  $('more-footer').hidden = !!t;  // Só embaixo do menu Mais
   markScreen();
   renderSide();
 }
@@ -131,10 +131,10 @@ export function configTab(k){
   if (CONFIG_TABS.indexOf(k) < 0) k = 'integracoes';
   ui.maisAba = k; saveUI(); closeDueDates();
   CONFIG_TABS.forEach(function(x){
-    var b = $('aba-' + x), on = x === k;
+    var b = $('tab-' + x), on = x === k;
     b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('mp-' + x).hidden = !on;
   });
-  var t = $('maisAbas'), b = $('aba-' + k);
+  var t = $('more-tabs'), b = $('tab-' + k);
   if (t.offsetParent){ var l = b.offsetLeft - 8, r = b.offsetLeft + b.offsetWidth + 8; if (l < t.scrollLeft) t.scrollLeft = l; else if (r > t.scrollLeft + t.clientWidth) t.scrollLeft = r - t.clientWidth; }
   if (k === 'integracoes' && USAGE) loadsUsage();
   if (k === 'opcoes' && typeof loadsDirect === 'function') loadsDirect();
@@ -149,17 +149,17 @@ export function openMore(screen, tab, target){
   goTo('mais', screen);
   if (target && $(target)) $(target).scrollIntoView({block:'start'}); else window.scrollTo(0, 0);
 }
-$('maisMenu').addEventListener('click', function(e){ var b = e.target.closest('[data-mais]'); if (b) openMore(b.dataset.mais); });
-$('maisAbas').addEventListener('click', function(e){
+$('more-menu').addEventListener('click', function(e){ var b = e.target.closest('[data-mais]'); if (b) openMore(b.dataset.mais); });
+$('more-tabs').addEventListener('click', function(e){
   var b = e.target.closest('[data-aba]'); if (!b) return;
   configTab(b.dataset.aba);
   var top = $('v-mais').getBoundingClientRect().top + window.scrollY - 8;
   if (window.scrollY > top) window.scrollTo(0, top);
 });
-$('maisAbas').addEventListener('keydown', function(e){
+$('more-tabs').addEventListener('keydown', function(e){
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
   var i = CONFIG_TABS.indexOf(ui.maisAba) + (e.key === 'ArrowRight' ? 1 : -1);
-  configTab(CONFIG_TABS[(i + CONFIG_TABS.length) % CONFIG_TABS.length]); $('aba-' + ui.maisAba).focus(); e.preventDefault();
+  configTab(CONFIG_TABS[(i + CONFIG_TABS.length) % CONFIG_TABS.length]); $('tab-' + ui.maisAba).focus(); e.preventDefault();
 });
 $('views').addEventListener('click', function(e){ var b = e.target.closest('button[data-view]'); if (b){ goTo(b.dataset.view); window.scrollTo(0, 0); } });
 
@@ -168,7 +168,7 @@ $('views').addEventListener('click', function(e){ var b = e.target.closest('butt
 // a versão fica só no config.yaml: o tools/build_page.py põe aqui, na página do add-on (na fonte, fica o marcador)
 export var VERSION = '__VERSAO__';
 if (!/^\d/.test(VERSION)) VERSION = '';
-$('maisVolta').addEventListener('click', function(){ goTo('mais'); window.scrollTo(0, 0); });
+$('more-back').addEventListener('click', function(){ goTo('mais'); window.scrollTo(0, 0); });
 // Uma tela de Mais (Casa, Lojas, Configurações, Sobre) ocupa uma entrada no histórico ({tela}), como no GerencIA: o
 // Voltar do celular volta para o menu (ou para a aba de baixo do atalho que abriu a tela). Saindo de outro jeito
 // (‹ Mais, as abas de baixo, a barra lateral, arrastar), a entrada é desfeita, para o Voltar seguinte não cair nela.

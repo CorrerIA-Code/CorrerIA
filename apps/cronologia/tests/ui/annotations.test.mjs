@@ -135,14 +135,14 @@ describe("1.150.0: Anotações dentro do CorrerIA", () => {
       app._conv = { aberta: false, recolher_ms: 60000 };
       click(app._renderMemoBtn(), "Anotações");
       const sheet = app._renderMemoryPanel(true);
-      assert.match(render(sheet).html, /class="memo-fixar\s*" aria-pressed="false"/);
+      assert.match(render(sheet).html, /class="memo-pin-button\s*" aria-pressed="false"/);
       // Só o alfinete, como o Fixar da Conversa do CorrerIA; o nome fica no aria-label e no title
-      assert.match(render(sheet).html, /class="memo-fixar\s*"[^>]*title="Fixar a folha aberta"[^>]*>\s*(?:<!--[^>]*-->\s*)*<svg/);
+      assert.match(render(sheet).html, /class="memo-pin-button\s*"[^>]*title="Fixar a folha aberta"[^>]*>\s*(?:<!--[^>]*-->\s*)*<svg/);
       assert.doesNotMatch(text(sheet), /Fixar/, "sem o nome escrito ao lado");
-      assert.match(memoriaStyles.cssText, /\.memo-fixar \{[^}]*width: 40px;[^}]*height: 40px;[^}]*border-radius: 50%;/, "o círculo de 40 px da Conversa na Tela cheia");
+      assert.match(memoriaStyles.cssText, /\.memo-pin-button \{[^}]*width: 40px;[^}]*height: 40px;[^}]*border-radius: 50%;/, "o círculo de 40 px da Conversa na Tela cheia");
       click(sheet, "Fixar a folha aberta");
       assert.equal(disco.get(MEMO_PIN_KEY), "1", "guardado no aparelho");
-      assert.match(render(app._renderMemoryPanel(true)).html, /class="memo-fixar on" aria-pressed="true"/);
+      assert.match(render(app._renderMemoryPanel(true)).html, /class="memo-pin-button on" aria-pressed="true"/);
       mock.timers.tick(10 * 60000);
       assert.equal(app._memoForce, true, "fixada: fica");
       app._memoStep(1);
@@ -152,7 +152,7 @@ describe("1.150.0: Anotações dentro do CorrerIA", () => {
       assert.equal(disco.has(MEMO_PIN_KEY), false);
       mock.timers.tick(60000);
       assert.equal(app._memoForce, false, "solta: fecha no tempo");
-      assert.doesNotMatch(render(new App()._renderMemoryPanel(true)).html, /memo-fixar/, "a folha de agora sem o botão: o Fixar é da aberta pelo Anotações");
+      assert.doesNotMatch(render(new App()._renderMemoryPanel(true)).html, /memo-pin-button/, "a folha de agora sem o botão: o Fixar é da aberta pelo Anotações");
     }
   });
 
@@ -344,23 +344,23 @@ describe("1.150.0: a folha aberta pelo Anotações no lugar da Conversa", () => 
     app._conv = { aberta: true };
     h = dashboard();
     assert.equal((h.match(/full-memo/g) || []).length, 1);
-    assert.ok(h.indexOf("pn-dir") < h.indexOf("lugar-conversa") && h.indexOf("lugar-conversa") < h.indexOf("full-memo"), "a Conversa em cima, a folha embaixo");
+    assert.ok(h.indexOf("pn-dir") < h.indexOf("place-conversation") && h.indexOf("place-conversation") < h.indexOf("full-memo"), "a Conversa em cima, a folha embaixo");
     // a folha fechada: a Conversa no de cima, e a de agora no bloco Folha, embaixo
     app._memoForce = false;
     h = dashboard();
     assert.doesNotMatch(h, /quadro-dir_cima/);
-    assert.ok(h.indexOf("lugar-conversa") > 0 && h.indexOf("full-memo") > h.indexOf("lugar-conversa"));
+    assert.ok(h.indexOf("place-conversation") > 0 && h.indexOf("full-memo") > h.indexOf("place-conversation"));
     app._memoForce = true;
-    // sem os nove blocos (o Quadro desligado no CorrerIA): as duas juntas na coluna da direita (.pn-junto)
+    // sem os nove blocos (o Quadro desligado no CorrerIA): as duas juntas na coluna da direita (.wall-together)
     app._blocos = null;
-    assert.match(dashboard(), /pn-col pn-junto[\s\S]*lugar-conversa[\s\S]*full-memo/);
+    assert.match(dashboard(), /wall-col wall-together[\s\S]*place-conversation[\s\S]*full-memo/);
     app._memoForce = false;
     h = dashboard();
-    assert.doesNotMatch(h, /pn-junto|full-memo/, "só a Conversa");
-    assert.match(h, /lugar-conversa/);
+    assert.doesNotMatch(h, /wall-together|full-memo/, "só a Conversa");
+    assert.match(h, /place-conversation/);
     app._memoForce = true;
     // e sem a Conversa: na coluna da direita, como sempre
     app._conv = null;
-    assert.match(dashboard(), /pn-cols three[\s\S]*full-memo/);
+    assert.match(dashboard(), /wall-cols three[\s\S]*full-memo/);
   });
 });

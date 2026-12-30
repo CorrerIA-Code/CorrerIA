@@ -51,7 +51,7 @@ function screen(data = HOME(), extra = {}) {
     _personColor: (n) => (n === "Ana" ? "--c:#f472a6" : ""),
     _allBlocks() { return this._data.blocks; },
     _renderHead: (name) => html`<h1 class="page-title">${name}</h1>`,
-    _secHead: (ic, name, lead) => html`<div class="mais-head"><h2>${name}</h2></div>${lead ? html`<p>${lead}</p>` : ""}`,
+    _secHead: (ic, name, lead) => html`<div class="more-head"><h2>${name}</h2></div>${lead ? html`<p>${lead}</p>` : ""}`,
     _sideOn: () => false,
     _dataFailedToOpen: () => false,
     _manages: () => true,
@@ -81,8 +81,8 @@ describe("1.119.0: alguma folha escrita na casa", () => {
 describe("1.119.0: o Filtros dos Gráficos é o de Blocos e de Folhas", () => {
   it("no cartão das listas, com o De quem é: quem usa primeiro, as outras pessoas, o Da casa e o Todos no fim", () => {
     const h = render(charts(screen())).html;
-    assert.match(h, /<div class="panel alto-lista"><button type="button" class="filters-label" id="filtros"/);
-    assert.match(h, /<span class="flabel" id="filtro-quem"><i data-ic="user-round" class="lbl-ic"><\/i>De quem é<\/span><div class="chip-row who-filter" role="radiogroup"/);
+    assert.match(h, /<div class="panel upper-list"><button type="button" class="filters-label" id="filtros"/);
+    assert.match(h, /<span class="flabel" id="filter-who"><i data-ic="user-round" class="lbl-ic"><\/i>De quem é<\/span><div class="chip-row who-filter" role="radiogroup"/);
     assert.deepEqual(choices(charts(screen())), [["user-round", "Beto", false], ["pontinho", "Ana", false], ["house", "Da casa", false], ["users", "Todos", true], ["archive", "Incluir arquivados", false]]);
     assert.ok(!/graf-chip|graf-filtros|graf-arq/.test(h + chartsStyles.cssText), "sem os botões e a chave de antes");
   });
@@ -117,7 +117,7 @@ describe("1.119.0: o Filtros dos Gráficos é o de Blocos e de Folhas", () => {
   it("só o que há para filtrar: sem dono e sem arquivado, sem o Filtros; a escolha que deixou de existir não vale escondida", () => {
     const c = HOME();
     c.blocks = c.blocks.filter((b) => !b.archived).map((b) => ({ ...b, owner: "" }));
-    assert.ok(!/alto-lista/.test(render(charts(screen(c))).html));
+    assert.ok(!/upper-list/.test(render(charts(screen(c))).html));
     // só o Incluir arquivados, sem o Controle por pessoa
     assert.deepEqual(choices(charts(screen({ ...HOME(), app: { owners_off: true } }))).map((x) => x[1]), ["Incluir arquivados"]);
     // a pessoa que ficou sem bloco e o Incluir arquivados sem nenhum arquivado
@@ -148,7 +148,7 @@ describe("1.119.0: os Gráficos sem folha", () => {
     const t = screen(c, { _grafWho: "__casa__" });
     const v = charts(t);
     assert.match(text(v), /Nenhuma folha com esses filtros\. Limpar filtros$/);
-    assert.ok(!/graf-grid|now-order/.test(render(v).html));
+    assert.ok(!/chart-grid|now-order/.test(render(v).html));
     click(v, "Limpar filtros");
     assert.deepEqual([t._grafWho, t._grafArq], ["*", false]);
     assert.match(readData(t), /3 blocos · 3 folhas/);
@@ -178,16 +178,16 @@ describe("1.119.0: os números do Resumo em 320 px", () => {
   const REL = read("rootfs/app/reports/report.js");
   it("onde o nome não cabe ao lado do ícone, ele vai para a linha de baixo; a palavra não quebra no meio", () => {
     const g = chartsStyles.cssText;
-    assert.doesNotMatch(ruleDef(g, ".graf-kpi > .graf-kpi-t"), /overflow-wrap/);
-    assert.match(ruleDef(g, ".graf-kpi"), /container: kpi \/ inline-size/);
-    assert.match(g, /@container kpi \(max-width: 115\.98px\) \{\s*\.graf-kpi > \.graf-kpi-t \{\s*grid-column: 1 \/ -1;\s*grid-row: 2;/);
-    assert.match(REL, /\.resumo div\{container:kpi\/inline-size;/);
-    assert.match(REL, /@container kpi \(max-width:115\.98px\)\{\.resumo \.rt\{grid-column:1\/-1;grid-row:2\}\.resumo b\{grid-row:3\}\.resumo small\{grid-row:4\}\}/);
-    assert.doesNotMatch(REL.split("\n").find((l) => l.startsWith(".resumo .rt{")), /overflow-wrap/);
+    assert.doesNotMatch(ruleDef(g, ".chart-kpi > .chart-kpi-t"), /overflow-wrap/);
+    assert.match(ruleDef(g, ".chart-kpi"), /container: kpi \/ inline-size/);
+    assert.match(g, /@container kpi \(max-width: 115\.98px\) \{\s*\.chart-kpi > \.chart-kpi-t \{\s*grid-column: 1 \/ -1;\s*grid-row: 2;/);
+    assert.match(REL, /\.overview div\{container:kpi\/inline-size;/);
+    assert.match(REL, /@container kpi \(max-width:115\.98px\)\{\.overview \.rt\{grid-column:1\/-1;grid-row:2\}\.overview b\{grid-row:3\}\.overview small\{grid-row:4\}\}/);
+    assert.doesNotMatch(REL.split("\n").find((l) => l.startsWith(".overview .rt{")), /overflow-wrap/);
   });
   it("em duas colunas, o número que sobra ocupa a linha", () => {
-    assert.match(chartsStyles.cssText, /\.graf-kpis > :last-child:nth-child\(odd\) \{\s*grid-column: 1 \/ -1;/);
-    assert.match(REL, /\.resumo div:last-child:nth-child\(odd\)\{grid-column:1\/-1\}/);
+    assert.match(chartsStyles.cssText, /\.chart-kpis > :last-child:nth-child\(odd\) \{\s*grid-column: 1 \/ -1;/);
+    assert.match(REL, /\.overview div:last-child:nth-child\(odd\)\{grid-column:1\/-1\}/);
   });
 });
 
@@ -201,12 +201,12 @@ describe("1.119.0: a tela do Relatório", () => {
   it("o Filtros com a Categoria e o Bloco, cada um com o título e o ícone; o Baixar PDF fora da dobra", () => {
     const t = report();
     const h = render(t._renderReport()).html;
-    assert.match(h, /<div class="rep-tools">\s*<div class="panel alto-lista">/);
-    assert.match(h, /class="filtros"[\s\S]*<\/div><\/div>\s*<[^>]*class="btn[^>]*>[\s\S]*?Baixar PDF/, "1.121.1: o Baixar PDF fora do cartão");
+    assert.match(h, /<div class="rep-tools">\s*<div class="panel upper-list">/);
+    assert.match(h, /class="filters"[\s\S]*<\/div><\/div>\s*<[^>]*class="btn[^>]*>[\s\S]*?Baixar PDF/, "1.121.1: o Baixar PDF fora do cartão");
     const fields = [...h.matchAll(/<div class="field"><span class="flabel" id="?([\w-]+)"?><i data-ic="([^"]+)" class="lbl-ic"><\/i>([^<]+)<\/span><div class="chip-row grid" role="radiogroup" aria-labelledby="?([\w-]+)/g)].map((m) => m.slice(1, 5));
     assert.deepEqual(fields, [["rep-cat", "tag", "Categoria", "rep-cat"], ["rep-bloco", "notebook", "Bloco", "rep-bloco"]]);
     assert.ok(!/<select/.test(h), "1.127.0: todas as opções à vista, em botões");
-    assert.ok(h.indexOf('class="filtros"') < h.indexOf("Baixar PDF") && h.indexOf("Baixar PDF") < h.indexOf("<rel-corpo"));
+    assert.ok(h.indexOf('class="filters"') < h.indexOf("Baixar PDF") && h.indexOf("Baixar PDF") < h.indexOf("<rel-corpo"));
     const plays = (name) => controls(t._renderReport()).find((c) => c.text === name).on.click();
     plays("Receitas");
     plays("Sem categoria");
@@ -222,9 +222,9 @@ describe("1.119.0: a tela do Relatório", () => {
     assert.deepEqual([{}, { categoria: "c1" }, { categoria: "c1", bloco: "b1" }, { categoria: "sem" }, { bloco: "b4" }].map(val), ["· Todos os blocos", "· Casa", "· Casa, Receitas", "· Sem categoria", "· Antigo"]);
   });
   it("sem categorias, só o Bloco; enquanto o relatório não chega, só o Baixar PDF", () => {
-    assert.match(render(report({ _repEscolhas: { ...ESC, categorias: [] } })._renderReport()).html, /<div class="filtros"[^>]*>\s*<div class="field"><span class="flabel" id="?rep-bloco"?><i data-ic="notebook"/);
+    assert.match(render(report({ _repEscolhas: { ...ESC, categorias: [] } })._renderReport()).html, /<div class="filters"[^>]*>\s*<div class="field"><span class="flabel" id="?rep-bloco"?><i data-ic="notebook"/);
     const h = render(report({ _repEscolhas: null })._renderReport()).html;
-    assert.ok(!/alto-lista|filters-label|radiogroup/.test(h) && /Baixar PDF/.test(h));
+    assert.ok(!/upper-list|filters-label|radiogroup/.test(h) && /Baixar PDF/.test(h));
   });
   it("1.129.5: com todos os cartões escondidos na Ordem dos cartões, o Baixar PDF fica desligado; com um à vista, não", () => {
     const nothingVal = report({}, { ...HOME(), app: { relatorio_ocultos: CARDS_OF_REPORT } })._renderReport();
@@ -258,7 +258,7 @@ describe("1.119.0: o relatório que o servidor faz", () => {
   const rep = () => annotations(home(), { now: NOW });
   it("dentro do app, sem o título Relatório outra vez; na página e no PDF, com ele", () => {
     const part = reportHtml(rep(), { parte: true, tema: "claro" });
-    assert.ok(part.includes('<header class="cab">') && !part.includes("<h1"));
+    assert.ok(part.includes('<header class="header">') && !part.includes("<h1"));
     assert.match(reportHtml(rep()), /<h1>Relatório<\/h1>/);
     assert.match(reportPdf(rep()).toString("latin1"), /\(Relat\\363rio\)/);
   });
@@ -271,7 +271,7 @@ describe("1.119.0: o relatório que o servidor faz", () => {
   });
   it("o fundo das barras é o texto bem claro, como nos Gráficos, sem o azulado", () => {
     for (const h of [reportHtml(rep(), { parte: true, tema: "claro" }), reportHtml(rep(), { parte: true, tema: "escuro" }), reportHtml(rep())]) {
-      const usages = [...h.matchAll(/--linha2:([^;]+);/g)].map((m) => m[1]);
+      const usages = [...h.matchAll(/--rule-line-2:([^;]+);/g)].map((m) => m[1]);
       assert.ok(usages.length >= 1 && usages.every((v) => v === "color-mix(in srgb,var(--fg) 8%,transparent)"), usages.join(" | "));
     }
     // no PDF, o mesmo cinza, já misturado com o branco do papel (0,925 0,929 0,929), no lugar do #eef1f4
@@ -280,7 +280,7 @@ describe("1.119.0: o relatório que o servidor faz", () => {
   });
   it("a casa vazia: quando o relatório aparece; só com arquivados, onde escolher", () => {
     const empty = annotations({ blocks: [], pages: [], categories: [], settings: { app: {} } }, { now: NOW });
-    assert.match(reportHtml(empty), /<p class="vazio">O relatório aparece quando houver folhas escritas\.<\/p>/);
+    assert.match(reportHtml(empty), /<p class="empty-text">O relatório aparece quando houver folhas escritas\.<\/p>/);
     assert.match(reportPdf(empty).toString("latin1"), /\(O relat\\363rio aparece quando houver folhas escritas\.\)/);
     const c = home();
     c.blocks = c.blocks.filter((b) => b.archived);

@@ -39,7 +39,7 @@ PE = """(el) => { const s = el.shadowRoot.querySelector('.sheet'), p = s.querySe
 ROW = """(el) => getComputedStyle(el.shadowRoot.querySelector('.sheet > .sheet-actions')).boxShadow"""
 # o vão entre o último campo e os botões, com a janela no fim
 GAP = """(el) => { const s = el.shadowRoot.querySelector('.sheet'); s.scrollTop = s.scrollHeight; const p = s.querySelector(':scope > .sheet-actions'); let a = p.previousElementSibling;
-  while (a && !a.offsetHeight) a = a.previousElementSibling; if (a.classList.contains('det-campos')) { a = [...a.children].filter((x) => x.offsetHeight).pop(); }
+  while (a && !a.offsetHeight) a = a.previousElementSibling; if (a.classList.contains('detail-fields')) { a = [...a.children].filter((x) => x.offsetHeight).pop(); }
   return Math.round(p.querySelector('.btn').getBoundingClientRect().top - a.getBoundingClientRect().bottom); }"""
 FITS = """(el, sel) => [...el.shadowRoot.querySelectorAll(sel)].every((x) => { const r = x.getBoundingClientRect(), s = x.closest('.sheet, .panel').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right + 0.5 && x.scrollWidth <= x.clientWidth + 1; })"""
 
@@ -76,9 +76,9 @@ def screen(b, w, h, theme_name):
     opens()
     fields = lambda: [t.split("\n")[0].strip() for t in sheet.locator(".flabel:visible").all_inner_texts()]
     check(fields() == ["Tarefa", "Lista", "Prazo"], f"{tag}: a Nova tarefa abre com a Tarefa, a Lista e o Prazo ({fields()})")
-    line = sheet.locator(".det-linha")
+    line = sheet.locator(".detail-line")
     check(line.count() == 1 and line.get_attribute("aria-expanded") == "false" and line.inner_text().strip() == "Mais detalhes", f"{tag}: Mais detalhes, fechado")
-    sides = sheet.evaluate("(s) => ['.flabel[aria-expanded]', '.det-linha'].map((q) => { const r = s.querySelector(q).getBoundingClientRect(), i = s.querySelector(q + ' .lbl-ic').getBoundingClientRect(); return [Math.round(i.left), Math.round(r.right)]; })")
+    sides = sheet.evaluate("(s) => ['.flabel[aria-expanded]', '.detail-line'].map((q) => { const r = s.querySelector(q).getBoundingClientRect(), i = s.querySelector(q + ' .lbl-ic').getBoundingClientRect(); return [Math.round(i.left), Math.round(r.right)]; })")
     check(sides[0] == sides[1], f"{tag}: Mais detalhes alinhado com os outros campos ({sides})")
     x = a.evaluate(PE)
     check(correct_foot(x), f"{tag}: o pé da Nova tarefa no fim da janela ({x})")
@@ -101,32 +101,32 @@ def screen(b, w, h, theme_name):
     closes()
     pg.reload(); a.locator(".page-title").first.wait_for(); pg.wait_for_timeout(900)
     opens()
-    check(sheet.locator(".det-linha").get_attribute("aria-expanded") == "true", f"{tag}: o aparelho lembra que Mais detalhes estava aberto")
+    check(sheet.locator(".detail-line").get_attribute("aria-expanded") == "true", f"{tag}: o aparelho lembra que Mais detalhes estava aberto")
 
     # ---- Fechar tudo e Abrir tudo: o Mais detalhes vai junto, e os campos de dentro dele também
-    everything = sheet.locator(".sheet-head .dobrar-tudo")
-    open_items = lambda: sheet.locator(".flabel[aria-expanded=true]:visible, .det-linha[aria-expanded=true]").count()
+    everything = sheet.locator(".sheet-head .fold-all-button")
+    open_items = lambda: sheet.locator(".flabel[aria-expanded=true]:visible, .detail-line[aria-expanded=true]").count()
     everything.click(); pg.wait_for_timeout(350)
-    check(open_items() == 0 and sheet.locator(".det-linha").get_attribute("aria-expanded") == "false", f"{tag}: Fechar tudo fecha também o Mais detalhes ({open_items()})")
+    check(open_items() == 0 and sheet.locator(".detail-line").get_attribute("aria-expanded") == "false", f"{tag}: Fechar tudo fecha também o Mais detalhes ({open_items()})")
     everything.click(); pg.wait_for_timeout(350)
     closed = sheet.locator(".flabel[aria-expanded=false]").count()
-    check(sheet.locator(".det-linha").get_attribute("aria-expanded") == "true" and closed == 0, f"{tag}: Abrir tudo abre o Mais detalhes e o que há dentro ({closed} fechados)")
+    check(sheet.locator(".detail-line").get_attribute("aria-expanded") == "true" and closed == 0, f"{tag}: Abrir tudo abre o Mais detalhes e o que há dentro ({closed} fechados)")
 
     # ---- Repete: Todo ano e De meses em meses
-    mode = lambda name: (sheet.locator(".rep-modos .pick", has_text=name).click(), pg.wait_for_timeout(250))
+    mode = lambda name: (sheet.locator(".rep-modes .pick", has_text=name).click(), pg.wait_for_timeout(250))
     name = f"Pagar o seguro {w}"
     sheet.locator("textarea").first.fill(name)
     mode("Todo ano")
     nums = sheet.locator(".time-row input.num")
     nums.first.fill("10")
-    sheet.locator("select.rep-mes").select_option("1"); pg.wait_for_timeout(250)
+    sheet.locator("select.rep-month").select_option("1"); pg.wait_for_timeout(250)
     nxt = a.evaluate("(el) => el._form.date")
     check(nxt and nxt[5:] == "01-10", f"{tag}: Todo ano: o prazo já no próximo dia 10 de janeiro ({nxt})")
-    check(a.evaluate(FITS, ".rep-modos .pick, .time-row > *"), f"{tag}: Todo ano: nada passa da janela")
-    sheet.locator(".rep-modos").scroll_into_view_if_needed()
+    check(a.evaluate(FITS, ".rep-modes .pick, .time-row > *"), f"{tag}: Todo ano: nada passa da janela")
+    sheet.locator(".rep-modes").scroll_into_view_if_needed()
     photo("repete-ano")
-    sheet.locator(".det-linha").click(); pg.wait_for_timeout(300)
-    says = " ".join(sheet.locator(".det-linha").inner_text().split())
+    sheet.locator(".detail-line").click(); pg.wait_for_timeout(300)
+    says = " ".join(sheet.locator(".detail-line").inner_text().split())
     check(says == "Mais detalhes · Repete todo dia 10 de janeiro", f"{tag}: fechado, a linha diz o que há ({says})")
     photo("novo-diz")
     sheet.locator(".sheet-actions .btn.primary").click(); pg.wait_for_timeout(700)
@@ -136,13 +136,13 @@ def screen(b, w, h, theme_name):
     check((r.get("tipo"), r.get("dia"), r.get("mes")) == ("ano", 10, 1), f"{tag}: a regra de todo ano ({r})")
     edits(name)
     order = fields()
-    check(sheet.locator(".det-linha").count() == 0 and order.index("Repete") < order.index("Prazo"), f"{tag}: no Editar, os campos como sempre ({order})")
+    check(sheet.locator(".detail-line").count() == 0 and order.index("Repete") < order.index("Prazo"), f"{tag}: no Editar, os campos como sempre ({order})")
     check(correct_foot(a.evaluate(PE)), f"{tag}: o pé do Editar, com a lixeira ({a.evaluate(PE)})")
     photo("editar")
     mode("De meses em meses")
     check(nums.count() == 2 and nums.first.input_value() == "6" and nums.nth(1).input_value() == "10", f"{tag}: De meses em meses começa em 6, no dia do prazo")
-    check(a.evaluate(FITS, ".rep-modos .pick, .time-row > *"), f"{tag}: De meses em meses: nada passa da janela")
-    sheet.locator(".rep-modos").scroll_into_view_if_needed()
+    check(a.evaluate(FITS, ".rep-modes .pick, .time-row > *"), f"{tag}: De meses em meses: nada passa da janela")
+    sheet.locator(".rep-modes").scroll_into_view_if_needed()
     photo("repete-meses")
     sheet.locator(".sheet-actions .btn.primary").click(); pg.wait_for_timeout(700)
     r = rule_def(name)
@@ -154,13 +154,13 @@ def screen(b, w, h, theme_name):
     svc("add_item", {"item": f"Regar as plantas {w}", "due_date": day(1)})
     goes(""); pg.wait_for_timeout(500)
     row = a.locator(".due-group[data-card=late] .item", has_text=afternoon)
-    check(row.locator(".adiar").count() == 1 and a.locator(".due-group[data-card=tomorrow] .adiar").count() == 0, f"{tag}: Adiar só nos Atrasados")
-    m = row.locator(".adiar").evaluate("(e) => { const r = e.getBoundingClientRect(), i = e.closest('.item').getBoundingClientRect(), cs = getComputedStyle(e); return [Math.round(r.height), r.left >= i.left && r.right <= i.right, cs.fontSize, cs.borderTopWidth]; }")
+    check(row.locator(".snooze").count() == 1 and a.locator(".due-group[data-card=tomorrow] .snooze").count() == 0, f"{tag}: Adiar só nos Atrasados")
+    m = row.locator(".snooze").evaluate("(e) => { const r = e.getBoundingClientRect(), i = e.closest('.item').getBoundingClientRect(), cs = getComputedStyle(e); return [Math.round(r.height), r.left >= i.left && r.right <= i.right, cs.fontSize, cs.borderTopWidth]; }")
     check(m[0] == 36 and m[1] and m[2] == "14px", f"{tag}: o Adiar pequeno, dentro da linha ({m})")
     clipped = row.locator(".chip, .tag, .meta > *").evaluate_all("(l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1 || [...e.querySelectorAll('span')].some((s) => s.scrollWidth > s.clientWidth + 1)).map((e) => e.textContent.trim())")
     check(not clipped, f"{tag}: a lista e o prazo inteiros ao lado do Adiar ({clipped})")
     row.scroll_into_view_if_needed(); photo("atrasados")
-    row.locator(".adiar").click(); pg.wait_for_timeout(400)
+    row.locator(".snooze").click(); pg.wait_for_timeout(400)
     ops = [t.strip() for t in sheet.locator(".pick").all_inner_texts()]
     check(ops[0] == "Amanhã" and ops[-1] == "Outra data" and "Hoje" not in ops, f"{tag}: as datas do Adiar ({ops})")
     photo("adiar")
@@ -168,7 +168,7 @@ def screen(b, w, h, theme_name):
     check(finds(afternoon)["due"] == day(1) and "Adiado para amanhã" in a.locator(".toast").inner_text(), f"{tag}: adiado para amanhã, com o aviso ({a.locator('.toast').inner_text()})")
     a.locator(".toast button").click(); pg.wait_for_timeout(600)
     check(finds(afternoon)["due"] == day(-2), f"{tag}: o Desfazer devolve o prazo")
-    row.locator(".adiar").click(); pg.wait_for_timeout(300)
+    row.locator(".snooze").click(); pg.wait_for_timeout(300)
     sheet.locator(".pick", has_text="Outra data").click(); pg.wait_for_timeout(300)
     check(sheet.locator(".cal").count() == 1, f"{tag}: Outra data abre o calendário")
     photo("adiar-cal"); closes()
@@ -176,7 +176,7 @@ def screen(b, w, h, theme_name):
     # ---- Quando avisar
     a.evaluate("(el) => el._saveAppPrefs({ due_alert: true, due_alert_days: null })")
     goes("/config/opcoes"); pg.wait_for_timeout(500)
-    block = a.locator(".field:has(> #alerta-antes)")
+    block = a.locator(".field:has(> #warning-before)")
     esc = lambda: [t.strip() for t in block.locator(".pick.on").all_inner_texts()]
     days = lambda: a.evaluate("(el) => el._app('due_alert_days', 0) || 0")
     check([t.strip() for t in block.locator(".pick").all_inner_texts()] == ["No dia", "Na véspera", "3 dias antes", "Outro"] and esc() == ["No dia"], f"{tag}: Quando avisar, no dia ({esc()})")

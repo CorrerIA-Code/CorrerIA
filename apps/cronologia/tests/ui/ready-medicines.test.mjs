@@ -60,7 +60,7 @@ describe("Remédios de hoje: on top, only what is left", () => {
     assert.match(t(skipped), /Doses puladas/);
     skipped._medsDoneOpen = true;
     const hp = render(skipped._renderMedsPanel()).html;
-    assert.match(hp, /<div class="meds-tomados">/);
+    assert.match(hp, /<div class="meds-taken">/);
   });
 
   it("the warning: one late dose with whose it is, or how many", () => {

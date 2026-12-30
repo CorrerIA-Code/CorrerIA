@@ -194,10 +194,10 @@ export const awayStyles = css`
     color: var(--rv-accent-ink);
   }
   /* O Procurar da lista do dia, no Mês; Em cima do cartão do dia, como o da Lista */
-  .day-busca {
+  .day-search {
     margin: 0 0 12px;
   }
-  .day-busca .busca-rapida {
+  .day-search .search-quick {
     margin: 0;
   }
   .cell.away:not(.sel) b {
@@ -226,7 +226,7 @@ export const awayStyles = css`
   .field-hint.away-cal {
     margin-top: 10px;
   }
-  .aw-voos {
+  .aw-flights {
     position: relative;
     z-index: 1;
     display: flex;
@@ -234,7 +234,7 @@ export const awayStyles = css`
     gap: 10px;
     margin-top: 12px;
   }
-  .aw-voo {
+  .aw-flight {
     padding: 12px 14px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.84);
@@ -245,20 +245,20 @@ export const awayStyles = css`
     flex-direction: column;
     gap: 10px;
   }
-  .aw-voo.alerta {
+  .aw-flight.warning {
     border-color: color-mix(in srgb, var(--rv-late) 45%, transparent);
   }
-  :host([dark]) .aw-voo {
+  :host([dark]) .aw-flight {
     background: rgba(15, 23, 42, 0.5);
     border-color: rgba(56, 189, 248, 0.26);
   }
-  .aw-voo-top {
+  .aw-flight-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
   }
-  .aw-voo-cod {
+  .aw-flight-code {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -271,55 +271,55 @@ export const awayStyles = css`
     font-weight: 700;
     letter-spacing: 0.02em;
   }
-  .aw-voo-cod .i {
+  .aw-flight-code .i {
     width: 14px;
     height: 14px;
   }
-  .aw-voo-st {
+  .aw-flight-st {
     padding: 2px 9px;
     border-radius: 99px;
     font-size: 12px;
     font-weight: 600;
     line-height: 1.4;
   }
-  .aw-voo-st.ok {
+  .aw-flight-st.ok {
     background: color-mix(in srgb, var(--rv-ok) 14%, transparent);
     color: var(--rv-ok-ink);
   }
-  .aw-voo-st.live {
+  .aw-flight-st.live {
     background: color-mix(in srgb, var(--rv-accent) 16%, transparent);
     color: var(--rv-accent-ink);
   }
-  .aw-voo-st.bad {
+  .aw-flight-st.bad {
     background: var(--rv-late);
     color: var(--rv-on-late);
   }
-  .aw-voo-nota,
-  .aw-voo-data {
+  .aw-flight-note,
+  .aw-flight-date {
     font-size: 12px;
     color: var(--rv-muted);
   }
-  .aw-voo-data {
+  .aw-flight-date {
     margin-left: auto;
     font-weight: 600;
   }
-  .aw-voo-trilha {
+  .aw-flight-track {
     display: grid;
     grid-template-columns: auto minmax(56px, 1fr) auto;
     align-items: center;
     gap: 12px;
     padding: 4px 2px;
   }
-  .aw-voo-pt {
+  .aw-flight-pt {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
   }
-  .aw-voo-pt.dir {
+  .aw-flight-pt.at-right {
     align-items: flex-end;
   }
-  .aw-voo-pt b {
+  .aw-flight-pt b {
     font-family: var(--rv-display);
     font-size: 20px;
     font-weight: 700;
@@ -327,30 +327,30 @@ export const awayStyles = css`
     letter-spacing: 0.03em;
     color: var(--rv-text);
   }
-  .aw-voo-pt small {
+  .aw-flight-pt small {
     font-size: 13px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--rv-muted);
   }
-  .aw-voo-linha {
+  .aw-flight-line {
     display: flex;
     align-items: center;
     gap: 8px;
     color: var(--rv-accent-ink);
   }
-  .aw-voo-linha i {
+  .aw-flight-line i {
     flex: 1;
     height: 0;
     border-top: 2px dashed color-mix(in srgb, var(--rv-accent) 42%, transparent);
   }
-  .aw-voo-linha .i {
+  .aw-flight-line .i {
     width: 17px;
     height: 17px;
     flex: none;
     transform: rotate(45deg);
   }
-  .aw-voo-sub {
+  .aw-flight-sub {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -358,10 +358,10 @@ export const awayStyles = css`
     font-size: 12px;
     color: var(--rv-muted);
   }
-  .aw-voo-sub:empty {
+  .aw-flight-sub:empty {
     display: none;
   }
-  .aw-voo-chip {
+  .aw-flight-chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -373,16 +373,16 @@ export const awayStyles = css`
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  .aw-voo-chip .i {
+  .aw-flight-chip .i {
     width: 13px;
     height: 13px;
     color: var(--rv-muted);
   }
-  .aw-voo-chip.destaque {
+  .aw-flight-chip.highlight {
     background: color-mix(in srgb, var(--rv-accent) 14%, transparent);
     color: var(--rv-accent-ink);
   }
-  .aw-voo-atraso {
+  .aw-flight-delay {
     padding: 1px 7px;
     border-radius: 99px;
     background: var(--rv-late);
@@ -391,7 +391,7 @@ export const awayStyles = css`
     font-size: 12px;
     white-space: nowrap;
   }
-  .voo-ic {
+  .flight-ic {
     width: 34px;
     height: 34px;
     border-radius: 10px;
@@ -401,17 +401,17 @@ export const awayStyles = css`
     background: color-mix(in srgb, var(--rv-accent) 14%, transparent);
     color: var(--rv-accent-ink);
   }
-  .voo-ic .i {
+  .flight-ic .i {
     width: 17px;
     height: 17px;
   }
   /* Com o Ninguém em casa desligado, os voos são a primeira coisa do quadro: sem a faixa vazia e a linha */
-  .sub-box > .voos-box:first-child {
+  .sub-box > .flights-box:first-child {
     margin-top: 0;
     padding-top: 0;
     border-top: 0;
   }
-  .voos-box {
+  .flights-box {
     margin-top: 14px;
     padding-top: 12px;
     border-top: 1px solid var(--rv-line);
@@ -419,14 +419,14 @@ export const awayStyles = css`
     flex-direction: column;
     gap: 10px;
   }
-  .voos-head {
+  .flights-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
   /* O título de um campo (o ícone de 18 px na cor do app e 14 px, peso 500) */
-  .voos-head .label {
+  .flights-head .label {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -434,18 +434,18 @@ export const awayStyles = css`
     font-weight: 500;
     color: var(--rv-text-2);
   }
-  .voos-head .label .i {
+  .flights-head .label .i {
     width: 18px;
     height: 18px;
     flex: none;
     color: var(--rv-accent-ink);
   }
-  .voos-list {
+  .flights-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-  .voo-row {
+  .flight-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -455,46 +455,46 @@ export const awayStyles = css`
     border: 1px solid var(--rv-line);
     background: var(--rv-card);
   }
-  .voo-info {
+  .flight-info {
     min-width: 0;
     flex: 1;
   }
-  .voo-title {
+  .flight-title {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     font-size: 14px;
   }
-  .voo-meta {
+  .flight-meta {
     margin-top: 2px;
     font-size: 13px;
     line-height: 1.5;
     color: var(--rv-muted);
   }
-  .voo-acts {
+  .flight-acts {
     display: flex;
     gap: 4px;
     flex: none;
   }
   /* No celular, os botões na linha do código do voo, e o texto embaixo, na largura toda */
   @media (max-width: 699px) {
-    .voo-row {
+    .flight-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 4px 10px;
     }
-    .voo-ic {
+    .flight-ic {
       display: none;
     }
-    .voo-info {
+    .flight-info {
       display: contents;
     }
-    .voo-acts {
+    .flight-acts {
       grid-area: 1 / 2;
       margin: -4px -8px 0 0;
     }
-    .voo-meta {
+    .flight-meta {
       grid-column: 1 / -1;
       margin-top: 0;
     }
@@ -513,7 +513,7 @@ export const awayStyles = css`
     font-size: 13.5px;
     color: var(--rv-muted);
   }
-  .airlabs-cota {
+  .airlabs-quota {
     --c: var(--rv-ok);
     display: grid;
     gap: 8px;
@@ -523,43 +523,43 @@ export const awayStyles = css`
     background: color-mix(in srgb, var(--c) 11%, var(--rv-bg));
     border: 1px solid color-mix(in srgb, var(--c) 32%, var(--rv-line));
   }
-  .airlabs-cota.aviso { --c: var(--rv-warn, #c27803); }
+  .airlabs-quota.notice { --c: var(--rv-warn, #c27803); }
   .football-steps {
     margin-bottom: 18px;
   }
-  .airlabs-cota.erro { --c: var(--rv-late-ink); }
-  .airlabs-cota-top {
+  .airlabs-quota.error { --c: var(--rv-late-ink); }
+  .airlabs-quota-top {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
     gap: 4px 10px;
     font-size: 14px;
   }
-  .airlabs-cota-k {
+  .airlabs-quota-k {
     font-size: 14px;
     font-weight: 600;
     color: var(--c);
   }
-  .airlabs-cota-v {
+  .airlabs-quota-v {
     font-size: 16px;
     font-weight: 700;
     color: var(--rv-ink);
     font-variant-numeric: tabular-nums;
   }
-  .airlabs-cota-r {
+  .airlabs-quota-r {
     margin-left: auto;
     font-size: 13px;
     font-weight: 600;
     color: var(--c);
     font-variant-numeric: tabular-nums;
   }
-  .airlabs-cota-bar {
+  .airlabs-quota-bar {
     height: 7px;
     border-radius: 999px;
     overflow: hidden;
     background: color-mix(in srgb, var(--c) 18%, transparent);
   }
-  .airlabs-cota-bar i {
+  .airlabs-quota-bar i {
     display: block;
     height: 100%;
     border-radius: 999px;

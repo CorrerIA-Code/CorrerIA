@@ -70,7 +70,7 @@ async def main():
         await A.goto("http://127.0.0.1:8099/"); await A.wait_for_timeout(1500)
         await A.evaluate("() => { const e = document.querySelector('cronologia-app'); e._choresDoneOpen = true; e.requestUpdate(); }")  # Rotina da casa: the done ones unfolded
         a = A.locator("cronologia-app"); sheet = a.locator(".sheet")
-        ext = a.locator(".panel.extrato")
+        ext = a.locator(".panel.statement")
         # a routine worth +10
         await a.locator(".tab.fab").click(); await A.wait_for_timeout(300)
         await sheet.locator(".model", has_text="Rotina").click(); await A.wait_for_timeout(300)
@@ -94,7 +94,7 @@ async def main():
             check(False, "toast Foi Davi")
         # 3. Recompensas: the × and Desfazer
         await a.locator(".tab", has_text="Recompensas").click(); await A.wait_for_timeout(800)
-        xs = a.locator(".ext-row", has_text="Arrumar a cama").locator(".icon-btn")
+        xs = a.locator(".statement-row", has_text="Arrumar a cama").locator(".icon-btn")
         check(await xs.count() == 1, "one × for the routine (on its newest line)")
         await xs.click()
         await wait_for(lambda: has(type="tirou", who="Davi", points=-10, by="Davi"), "tirou: Davi took his own 10")
@@ -113,8 +113,8 @@ async def main():
         await ext.scroll_into_view_if_needed()
         # The whole Extrato at once, no Ver mais nor Ver menos
         n_all = len([l for l in log() if l["type"] != "fechou" and l.get("title") != "Faxina"])
-        await A.wait_for_function(f"() => document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.extrato .ext-row').length >= {n_all}", timeout=8000)
-        check(await ext.locator(".ext-row").count() == n_all, f"all {n_all} at once ({await ext.locator('.ext-row').count()})")
+        await A.wait_for_function(f"() => document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.statement .statement-row').length >= {n_all}", timeout=8000)
+        check(await ext.locator(".statement-row").count() == n_all, f"all {n_all} at once ({await ext.locator('.statement-row').count()})")
         check(await ext.locator(".add-line", has_text="Ver mais").count() == 0 and await ext.locator(".add-line", has_text="Ver menos").count() == 0, "no Ver mais nor Ver menos")
         txt = await ext.inner_text()
         print(txt)
@@ -130,18 +130,18 @@ async def main():
                          ("Davi ganhou 20 pontos", "older points (before the Extrato) are there"),
                          ("Avulso: Lavou o carro", "avulso tag")]:
             check(s.upper() in txt.upper(), f"screen: {label} ({s})")
-        check(await ext.locator(".ext-row", has_text="Arrumar a cama").locator(".icon-btn").count() == 0, "unchecked: no × left on the routine")
-        check(await ext.locator(".ext-row", has_text="Toalha molhada").locator(".icon-btn[aria-label^='Tirar do placar']").count() == 1, "the demérito: Tirar do placar")
-        check(await ext.locator(".ext-row", has_text="Lavou o carro").locator(".icon-btn").count() == 1, "older points have the × too")
-        lines = [t.strip() for t in await ext.locator(".ext-row b").all_inner_texts()]
+        check(await ext.locator(".statement-row", has_text="Arrumar a cama").locator(".icon-btn").count() == 0, "unchecked: no × left on the routine")
+        check(await ext.locator(".statement-row", has_text="Toalha molhada").locator(".icon-btn[aria-label^='Tirar do placar']").count() == 1, "the demérito: Tirar do placar")
+        check(await ext.locator(".statement-row", has_text="Lavou o carro").locator(".icon-btn").count() == 1, "older points have the × too")
+        lines = [t.strip() for t in await ext.locator(".statement-row b").all_inner_texts()]
         check(lines[0].startswith("Davi perdeu 10"), f"newest first ({lines[0]})")
         await A.screenshot(path=f"{SP}/shots/crx-extrato.png", full_page=True)
         # 6. 25 avulsos more: the older lines come from the server by themselves, page after page, until the end
         for i in range(25):
             await A.evaluate(f"() => document.querySelector('cronologia-app').api.scoreExtra('Aurora', {i + 1}, 'Item {i + 1}')")
         here = [l for l in log() if l["type"] != "fechou" and l.get("title") != "Faxina"]
-        await A.wait_for_function(f"() => document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.extrato .ext-row').length >= {len(here)}", timeout=8000)
-        n1 = await ext.locator(".ext-row").count()
+        await A.wait_for_function(f"() => document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.statement .statement-row').length >= {len(here)}", timeout=8000)
+        n1 = await ext.locator(".statement-row").count()
         check(n1 == len(here) and await ext.locator(".add-line", has_text="Ver mais").count() == 0, f"all {len(here)} of this period, no Ver mais ({n1})")
         # Histórico: the last 10; a period opens its Extrato
         hist = a.locator(".panel.history .hist-row")
@@ -154,7 +154,7 @@ async def main():
         print(st)
         check("Extrato ·" in st and "Aurora venceu" in st and "Aurora 30" in st, "sheet: the period's result")
         check("Aurora ganhou 30 pontos" in st and "Avulso: Faxina" in st and "Lavou o carro" not in st, "sheet: the period's lines only")
-        check(await sheet.locator(".ext-row .icon-btn").count() == 0, "closed period: no ×")
+        check(await sheet.locator(".statement-row .icon-btn").count() == 0, "closed period: no ×")
         await A.screenshot(path=f"{SP}/shots/crx-period.png")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await A.wait_for_timeout(300)
         await a.locator(".panel.history .hist-open").nth(3).click(); await A.wait_for_timeout(800)
@@ -163,12 +163,12 @@ async def main():
         check("Lavou o carro" in await ext.inner_text(), "the oldest is there")
         await ext.screenshot(path=f"{SP}/shots/crx-all.png")
         # 7. survives a restart
-        n_before = await ext.locator(".ext-row").count()
+        n_before = await ext.locator(".statement-row").count()
         procs[1].kill(); time.sleep(0.5); procs[1] = start(); time.sleep(1.5)
         await A.reload(); await A.wait_for_timeout(1500)
         await a.locator(".tab", has_text="Recompensas").click(); await A.wait_for_timeout(800)
-        await A.wait_for_function(f"() => document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.extrato .ext-row').length >= {n_before}", timeout=8000)
-        n2 = await ext.locator(".ext-row").count()
+        await A.wait_for_function(f"() => document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.statement .statement-row').length >= {n_before}", timeout=8000)
+        n2 = await ext.locator(".statement-row").count()
         check(n2 == n_before and "Item 25" in await ext.inner_text(), f"after a restart, the same Extrato ({n2} of {n_before})")
         check(len({l["id"] for l in log()}) == len(log()), "ids are unique")
         check(not errs, f"no page errors {errs}")

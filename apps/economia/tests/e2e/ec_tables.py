@@ -13,7 +13,7 @@ PAGE = os.path.join(APP, "www", "index.html")
 ROWS = "() => [...document.querySelectorAll('#tablesList li')].map((l) => [l.querySelector('b').textContent, l.querySelector('span').textContent.trim(), l.querySelector('a').href])"
 TOAST = "(t) => document.getElementById('toast').textContent === t"
 WIDE = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
-BUTTON = """() => { const b = document.getElementById('tablesRefresh'), r = b.getBoundingClientRect(), c = document.getElementById('cfgTabelas').getBoundingClientRect(), v = document.getElementById('bkVer').getBoundingClientRect();
+BUTTON = """() => { const b = document.getElementById('tablesRefresh'), r = b.getBoundingClientRect(), c = document.getElementById('cfgTabelas').getBoundingClientRect(), v = document.getElementById('backup-see').getBoundingClientRect();
   return {height: Math.round(r.height), same: Math.round(v.height), inside: r.left >= c.left && r.right <= c.right, icon: !!b.querySelector('svg')}; }"""
 
 
@@ -76,11 +76,11 @@ async def main():
             await pg.click("#tablesRefresh")
             await pg.wait_for_function(TOAST, arg="No Home Assistant, este botão busca as tabelas na hora.")
             await open_more(pg, "opcoes")
-            await pg.locator("#opGenerico").scroll_into_view_if_needed()
-            if not await pg.is_checked("#opGenerico"):
-                await pg.click("#opGenerico")
+            await pg.locator("#option-generic").scroll_into_view_if_needed()
+            if not await pg.is_checked("#option-generic"):
+                await pg.click("#option-generic")
             rate = [r for r in bundled("medicine-icms")["data"]["geral"] if r["uf"] == "ES" and r["desde"] <= today][-1]["icms"].replace(".", ",")
-            check(" ".join((await pg.text_content("#opIcmsSt")).split()) == f"Muda o preço máximo por lei. Na tabela de {day('medicine-icms')}, é {rate}%.", "na página solta, o ICMS e o dia são os da tabela")
+            check(" ".join((await pg.text_content("#option-icms-st")).split()) == f"Muda o preço máximo por lei. Na tabela de {day('medicine-icms')}, é {rate}%.", "na página solta, o ICMS e o dia são os da tabela")
             await b.close()
     summary()
 

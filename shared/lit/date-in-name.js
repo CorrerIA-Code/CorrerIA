@@ -171,10 +171,10 @@ export function findDate(text, { now = new Date(), hora: time = true, nao: no = 
 
 /** O texto igual ao do campo, por trás dele, com o trecho pintado (só a tinta: quem lê a tela ouve o botão de baixo). */
 export function markedBackground(html, text, found) {
-  if (!found) return html`<div class="marca-fundo" aria-hidden="true"></div>`;
+  if (!found) return html`<div class="brand-backdrop" aria-hidden="true"></div>`;
   const s = String(text || "");
   // o espaço no fim segura a última linha, como no campo
-  return html`<div class="marca-fundo" aria-hidden="true">${s.slice(0, found.ini)}<mark>${s.slice(found.ini, found.fim)}</mark>${s.slice(found.fim)} </div>`;
+  return html`<div class="brand-backdrop" aria-hidden="true">${s.slice(0, found.ini)}<mark>${s.slice(found.ini, found.fim)}</mark>${s.slice(found.fim)} </div>`;
 }
 
 /** O campo cresceu e rola: o fundo rola junto. */
@@ -185,9 +185,9 @@ export const scrollBackground = (e) => {
 
 /** cor: a do trecho pintado; fundo e canto: os do campo do app. */
 export const brandStyles = ({ cor: color, fundo: background, canto: corner }) => `
-  .com-marca { position: relative; display: grid; border-radius: ${corner}; background: ${background}; }
-  .com-marca > textarea, .field .com-marca > textarea { position: relative; background: transparent; }
-  .marca-fundo {
+  .with-brand { position: relative; display: grid; border-radius: ${corner}; background: ${background}; }
+  .with-brand > textarea, .field .with-brand > textarea { position: relative; background: transparent; }
+  .brand-backdrop {
     position: absolute;
     inset: 0;
     padding: 12px 14px;
@@ -201,11 +201,11 @@ export const brandStyles = ({ cor: color, fundo: background, canto: corner }) =>
     color: transparent;
     pointer-events: none;
   }
-  .marca-fundo mark { color: transparent; border-radius: 4px; background: ${color}; box-shadow: 0 0 0 2px ${color}; }
+  .brand-backdrop mark { color: transparent; border-radius: 4px; background: ${color}; box-shadow: 0 0 0 2px ${color}; }
   /* o Safari do iPhone põe 3 px a mais dos lados dentro de um campo de texto */
   @supports (-webkit-touch-callout: none) {
-    .marca-fundo { padding-inline: 17px; }
+    .brand-backdrop { padding-inline: 17px; }
   }
-  .marca-acao { width: 100%; }
-  .marca-acao > span { flex: 1; min-width: 0; text-align: left; }
+  .brand-action { width: 100%; }
+  .brand-action > span { flex: 1; min-width: 0; text-align: left; }
 `;

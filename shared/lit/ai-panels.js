@@ -207,7 +207,7 @@ export const AiPanels = (Base) =>
 
     /** O cartão do que não carregou: a frase e o Tentar de novo. */
     _didNotArrive(id, head, text, retry) {
-      return html`<div class="panel ${id === "uso-ia" ? "uso-panel " : ""}nao-veio" id=${id}>${head}<p>${text}</p><button type="button" class="btn outline" @click=${() => { this.requestUpdate(); retry(); }}>${icon("rotate-cw")}Tentar de novo</button></div>`;
+      return html`<div class="panel ${id === "uso-ia" ? "usage-panel " : ""}did-not-come" id=${id}>${head}<p>${text}</p><button type="button" class="btn outline" @click=${() => { this.requestUpdate(); retry(); }}>${icon("rotate-cw")}Tentar de novo</button></div>`;
     }
 
     _renderUsage() {

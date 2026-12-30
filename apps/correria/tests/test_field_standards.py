@@ -39,7 +39,7 @@ class Search(unittest.TestCase):
 
 class Required(unittest.TestCase):
     def test_o_nome_da_ronda_e_do_quadro(self):
-        self.assertIn('''<textarea id="rd-nome" class="inp umalinha" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing}''', APP)
+        self.assertIn('''<textarea id="rd-nome" class="inp one-line" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing}''', APP)
         self.assertIn('''<input id="qd-nome" class="inp" maxlength="40" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing}''', APP)
         self.assertIn("if (save && ed && !String(ed.nome || '').trim()) { ed.falta = true; toast('Dê um nome à ronda.'); render(); refuse($('#rd-nome')); return; }", APP)
         self.assertIn("if (a !== 'qd-apagar' && !qd.pronta && !String(qd.nome || '').trim()) { qd.falta = true; toast('Dê um nome ao quadro.'); render(); refuse($('#qd-nome')); return; }", APP)
@@ -68,14 +68,14 @@ console.log(JSON.stringify({ r, pc: pc.feito, cel: cel.feito, fora: fora.feito, 
 
 class Tab(unittest.TestCase):
     def test_fora_do_tab(self):
-        self.assertIn('<button class="bt-icone" data-a="janela-fechar" tabindex="-1" aria-label="Fechar">', APP)
+        self.assertIn('<button class="bt-icon" data-a="janela-fechar" tabindex="-1" aria-label="Fechar">', APP)
         for b in ('data-a="lembrar-apagar" data-v="${x.id}" tabindex="-1"', 'data-a="rd-tira" data-i="${i}" tabindex="-1"',
-                  'class="bt-icone peq perigo" data-a="conv-apagar" data-v="${x.id}" tabindex="-1"',
-                  'class="side-x" data-a="conv-apagar" data-v="${x.id}" tabindex="-1"', 'class="bt-icone grip" data-arrasta="${group}" tabindex="-1"'):
+                  'class="bt-icon small risk" data-a="conv-apagar" data-v="${x.id}" tabindex="-1"',
+                  'class="side-x" data-a="conv-apagar" data-v="${x.id}" tabindex="-1"', 'class="bt-icon grip" data-arrasta="${group}" tabindex="-1"'):
             self.assertIn(b, APP)
 
     def test_o_esc_fecha_a_janela(self):
-        self.assertRegex(APP, r"if \(ev\.key === 'Escape' && document\.getElementById\('janela'\) && !CAM[^\n]*\) \{\s*ev\.preventDefault\(\);\s*if \(S\.sair\) \{ S\.sair = false; render\(\); \} else if \(S\.qdVer\) \{ S\.qdVer = false; render\(\); \} else closeWindow\(\);")
+        self.assertRegex(APP, r"if \(ev\.key === 'Escape' && document\.getElementById\('window'\) && !CAM[^\n]*\) \{\s*ev\.preventDefault\(\);\s*if \(S\.sair\) \{ S\.sair = false; render\(\); \} else if \(S\.qdVer\) \{ S\.qdVer = false; render\(\); \} else closeWindow\(\);")
 
     @unittest.skipUnless(shutil.which("node"), "sem o Node")
     def test_o_abrir_tudo_e_o_fechar_tudo(self):
@@ -84,7 +84,7 @@ class Tab(unittest.TestCase):
         js += """const attrs = {};
 const b = { classList: { contains: () => false }, hidden: true, title: '', innerHTML: '', getAttribute: (k) => (k in attrs ? attrs[k] : null), setAttribute: (k, v) => (attrs[k] = String(v)), hasAttribute: (k) => k in attrs };
 const h = { getAttribute: () => 'true', hasAttribute: () => true, getClientRects: () => [1] };
-ctx.window.dobrarTudo.rotular({ querySelectorAll: (sel) => (sel === '.dobrar-tudo' ? [b] : [h, h]) });
+ctx.window.dobrarTudo.rotular({ querySelectorAll: (sel) => (sel === '.fold-all-button' ? [b] : [h, h]) });
 console.log(JSON.stringify({ tab: attrs.tabindex }));
 """
         self.assertEqual(node(js), {"tab": "-1"})

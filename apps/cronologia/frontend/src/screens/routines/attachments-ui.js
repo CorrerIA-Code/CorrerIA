@@ -238,15 +238,15 @@ export const AttachmentsMixin = (Base) =>
     }
 
     _attLabels(kind, current, choose) {
-      return html`<div class="seg compact anx-rotulos" role="radiogroup" aria-label="O que é o arquivo">${LABELS[kind].map(
+      return html`<div class="seg compact attachment-labels" role="radiogroup" aria-label="O que é o arquivo">${LABELS[kind].map(
         ([k, t]) => html`<button role="radio" aria-checked=${current === k ? "true" : "false"} class=${current === k ? "on" : ""} @click=${() => choose(k)}>${icon(LABEL_IC[k])}<span>${t}</span></button>`,
       )}</div>`;
     }
 
     _attButtons(onPick, sending = false) {
-      return html`<div class="anx-add">
-        <label class="btn outline anx-pick">${icon("paperclip")}<span>${sending ? "Anexando…" : "Escolher arquivo"}</span><input type="file" accept=${ACCEPTS} multiple hidden @change=${onPick} /></label>
-        <label class="btn outline anx-pick">${icon("camera")}<span>Tirar foto</span><input type="file" accept="image/*" capture="environment" hidden @change=${onPick} /></label>
+      return html`<div class="attachment-add">
+        <label class="btn outline attachment-pick">${icon("paperclip")}<span>${sending ? "Anexando…" : "Escolher arquivo"}</span><input type="file" accept=${ACCEPTS} multiple hidden @change=${onPick} /></label>
+        <label class="btn outline attachment-pick">${icon("camera")}<span>Tirar foto</span><input type="file" accept="image/*" capture="environment" hidden @change=${onPick} /></label>
       </div>`;
     }
 
@@ -257,35 +257,35 @@ export const AttachmentsMixin = (Base) =>
       // A foto de um documento fica fora da IA e do Gemini Notebook
       const ia = ctx.tipo !== "documento" && this._aiOn ? this._aiOn() : false;
       const doSend = s.notebook && ctx.tipo !== "documento" && (ctx.tipo !== "remedio" || s.receitas);
-      return html`<div class="field anexos" data-anexos=${ctx.tipo}>
+      return html`<div class="field attachments" data-anexos=${ctx.tipo}>
         <span class="flabel">Anexos${itemList.length ? html`<span class="fl-val">· ${itemList.length}</span>` : nothing}</span>
         ${s.lista == null ? html`<p class="hint">Carregando…</p>` : nothing}
-        ${s.erro ? html`<p class="hint anx-erro">Não abri os anexos: ${clip(s.erro, 80)}</p>` : nothing}
-        ${itemList.length ? html`<ul class="anx-lista">${itemList.map((a) => this._renderAttachment(a, ctx, s, ia, doSend, f))}</ul>` : nothing}
+        ${s.erro ? html`<p class="hint attachment-error">Não abri os anexos: ${clip(s.erro, 80)}</p>` : nothing}
+        ${itemList.length ? html`<ul class="attachment-list">${itemList.map((a) => this._renderAttachment(a, ctx, s, ia, doSend, f))}</ul>` : nothing}
         ${itemList.length < MAX_ATTACHMENTS
           ? this._attButtons((e) => this._attChose(e, ctx), s.enviando > 0)
           : nothing}
         ${/* Sem os tipos e o tamanho (um arquivo que não serve diz o porquê ao escolher) */ ""}
-        ${ctx.tipo === "remedio" && s.notebook && !s.receitas ? html`<p class="hint anx-hint">Para mandar a receita ao Gemini Notebook: Mais › Configurações › Opções › Anexos.</p>` : nothing}
+        ${ctx.tipo === "remedio" && s.notebook && !s.receitas ? html`<p class="hint attachment-hint">Para mandar a receita ao Gemini Notebook: Mais › Configurações › Opções › Anexos.</p>` : nothing}
       </div>`;
     }
 
     _renderAttachment(a, ctx, s, ia, doSend, f) {
       if (s.apagar === a.id)
-        return html`<li class="anx confirma"><span class="anx-txt">Apagar <b>${clip(a.nome, 40)}</b>? Não volta.</span><div class="anx-acts">
+        return html`<li class="attachment-row confirm-box"><span class="attachment-txt">Apagar <b>${clip(a.nome, 40)}</b>? Não volta.</span><div class="attachment-acts">
           <button class="btn outline sm" @click=${() => ((s.apagar = null), this.requestUpdate())}>${icon("x")}<span>Cancelar</span></button>
           <button class="btn danger sm" @click=${() => this._attDelete(a)}>${icon("trash")}<span>Apagar</span></button>
         </div></li>`;
       const meta = [labelOf(ctx.tipo, a.rotulo), formatOf(a.mime), textSize(a.tamanho), dayOf(a.em)].filter(Boolean).join(" · ");
       const nb = notebookText(a.notebook);
-      return html`<li class="anx">
-        <span class="anx-ic">${icon(a.mime === "application/pdf" ? "file-text" : "images")}</span>
-        <div class="anx-txt"><b class="anx-nome" title=${a.nome}>${a.nome}</b><span class="anx-meta">${meta}</span>${nb ? html`<span class="anx-nb">${icon("notebook-pen", "sm")}${nb}</span>` : nothing}</div>
-        <div class="anx-acts">
+      return html`<li class="attachment-row">
+        <span class="attachment-ic">${icon(a.mime === "application/pdf" ? "file-text" : "images")}</span>
+        <div class="attachment-txt"><b class="attachment-name" title=${a.nome}>${a.nome}</b><span class="attachment-meta">${meta}</span>${nb ? html`<span class="attachment-nb">${icon("notebook-pen", "sm")}${nb}</span>` : nothing}</div>
+        <div class="attachment-acts">
           <a class="btn outline sm" href=${this.api.attachmentUrl(a)} download=${a.nome}>${icon("download")}<span>Baixar</span></a>
           ${ia ? html`<button class="btn outline sm" ?disabled=${!!s.lendo} @click=${() => this._attRead(a, ctx, f)}>${icon("sparkles")}<span>${s.lendo === a.id ? "Lendo…" : "Ler com a IA"}</span></button>` : nothing}
           ${doSend ? html`<button class="btn outline sm" ?disabled=${s.mandando === a.id} @click=${() => this._attSend(a)}>${icon("send")}<span>Mandar ao Gemini Notebook</span></button>` : nothing}
-          <button class="btn outline sm anx-apagar" aria-label=${`Apagar ${a.nome}`} @click=${() => ((s.apagar = a.id), this.requestUpdate())}>${icon("trash")}<span>Apagar</span></button>
+          <button class="btn outline sm attachment-delete" aria-label=${`Apagar ${a.nome}`} @click=${() => ((s.apagar = a.id), this.requestUpdate())}>${icon("trash")}<span>Apagar</span></button>
         </div>
         ${s.sug && s.sug.id === a.id ? this._renderAttachmentSug(ctx, s, f) : nothing}
       </li>`;
@@ -298,12 +298,12 @@ export const AttachmentsMixin = (Base) =>
         else g.marcados.delete(i);
         this.requestUpdate();
       };
-      return html`<div class="anx-sug" role="group" aria-label="Sugestões da IA">
-        <p class="anx-sug-t">${icon("sparkles", "sm")}A IA sugere (marque o que usar):</p>
+      return html`<div class="attachment-sug" role="group" aria-label="Sugestões da IA">
+        <p class="attachment-sug-t">${icon("sparkles", "sm")}A IA sugere (marque o que usar):</p>
         ${g.itens.map(
-          (x, i) => html`<label class="anx-sug-l"><input type="checkbox" class="circle" .checked=${g.marcados.has(i)} @change=${(e) => brand(i, e.target.checked)} /><span><b>${x.label}</b> ${x.texto}</span></label>`,
+          (x, i) => html`<label class="attachment-sug-l"><input type="checkbox" class="circle" .checked=${g.marcados.has(i)} @change=${(e) => brand(i, e.target.checked)} /><span><b>${x.label}</b> ${x.texto}</span></label>`,
         )}
-        <div class="anx-acts">
+        <div class="attachment-acts">
           <button class="btn outline sm" @click=${() => ((s.sug = null), this.requestUpdate())}>${icon("x")}<span>Agora não</span></button>
           <button class="btn outline sm" ?disabled=${!g.marcados.size} @click=${() => this._attUse(ctx, f)}>${icon("check")}<span>Usar ${g.marcados.size > 1 ? `as ${g.marcados.size}` : "a marcada"}</span></button>
         </div>
@@ -335,13 +335,13 @@ export const AttachmentsMixin = (Base) =>
     /** No Adicionar: os arquivos escolhidos ficam aqui e vão depois de salvar. */
     _renderNewAttachments(f) {
       const newOnes = f.anexosNovos || [];
-      return html`<div class="field anexos" data-anexos=${f.kind}>
+      return html`<div class="field attachments" data-anexos=${f.kind}>
         <span class="flabel">Anexos${newOnes.length ? html`<span class="fl-val">· ${newOnes.length}</span>` : nothing}</span>
         ${newOnes.length
-          ? html`<ul class="anx-lista">${newOnes.map(
-              (n, i) => html`<li class="anx"><span class="anx-ic">${icon(/pdf/i.test(n.file.type || n.file.name) ? "file-text" : "images")}</span>
-                <div class="anx-txt"><b class="anx-nome">${n.file.name}</b><span class="anx-meta">${[labelOf(f.kind, n.rotulo), textSize(n.file.size), "vai junto ao salvar"].filter(Boolean).join(" · ")}</span></div>
-                <div class="anx-acts"><button class="icon-btn" aria-label=${`Tirar ${n.file.name}`} @click=${() => this._setForm({ anexosNovos: newOnes.filter((_, j) => j !== i) })}>${icon("x")}</button></div></li>`,
+          ? html`<ul class="attachment-list">${newOnes.map(
+              (n, i) => html`<li class="attachment-row"><span class="attachment-ic">${icon(/pdf/i.test(n.file.type || n.file.name) ? "file-text" : "images")}</span>
+                <div class="attachment-txt"><b class="attachment-name">${n.file.name}</b><span class="attachment-meta">${[labelOf(f.kind, n.rotulo), textSize(n.file.size), "vai junto ao salvar"].filter(Boolean).join(" · ")}</span></div>
+                <div class="attachment-acts"><button class="icon-btn" aria-label=${`Tirar ${n.file.name}`} @click=${() => this._setForm({ anexosNovos: newOnes.filter((_, j) => j !== i) })}>${icon("x")}</button></div></li>`,
             )}</ul>`
           : nothing}
         ${newOnes.length < MAX_ATTACHMENTS ? this._attButtons((e) => this._attNew(e)) : nothing}
@@ -410,7 +410,7 @@ export const AttachmentsMixin = (Base) =>
       const f = this._form || {};
       return html`
         ${this._sheetHead("Comprovante", null, "receipt")}
-        <p class="sheet-note anx-pago">${icon("circle-check")}<span><b>${clip(f.titulo || "A conta", 40)}</b> está paga. Quer anexar o comprovante?</span></p>
+        <p class="sheet-note attachment-paid">${icon("circle-check")}<span><b>${clip(f.titulo || "A conta", 40)}</b> está paga. Quer anexar o comprovante?</span></p>
         ${this._attButtons((e) => this._attReceipt(e), f.enviando)}
         <div class="sheet-actions"><button class="btn outline" @click=${() => this._closeSheet()}>${icon("x")}Agora não</button></div>
       `;
@@ -418,7 +418,7 @@ export const AttachmentsMixin = (Base) =>
   };
 
 export const attachmentsStyles = css`
-  .anexos .anx-lista {
+  .attachments .attachment-list {
     list-style: none;
     margin: 6px 0 8px;
     padding: 0;
@@ -426,7 +426,7 @@ export const attachmentsStyles = css`
     flex-direction: column;
     gap: 6px;
   }
-  .anx {
+  .attachment-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -436,39 +436,39 @@ export const attachmentsStyles = css`
     border-radius: 12px;
     background: var(--rv-card, transparent);
   }
-  .anx-ic {
+  .attachment-ic {
     display: inline-flex;
     color: var(--rv-accent-ink, currentColor);
     flex: none;
   }
-  .anx-txt {
+  .attachment-txt {
     flex: 1 1 160px;
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 2px;
   }
-  .anx-nome {
+  .attachment-name {
     overflow-wrap: anywhere;
     font-weight: 600;
   }
-  .anx-meta,
-  .anx-nb {
+  .attachment-meta,
+  .attachment-nb {
     font-size: 0.85em;
     opacity: 0.75;
   }
-  .anx-nb {
+  .attachment-nb {
     display: inline-flex;
     align-items: center;
     gap: 4px;
   }
-  .anx-acts {
+  .attachment-acts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
   }
-  .anx .btn.sm {
+  .attachment-row .btn.sm {
     min-height: 38px;
     padding: 4px 10px;
     font-size: 0.88em;
@@ -476,53 +476,53 @@ export const attachmentsStyles = css`
   /* Abaixo de 720 px, os botões embaixo do nome em 2 colunas iguais, como no InventarIA; o último, sozinho, ocupa a linha; o Apagar com o nome, como
      os outros */
   @container anexos (max-width: 719.98px) {
-    .anx > .anx-acts:has(> .btn) {
+    .attachment-row > .attachment-acts:has(> .btn) {
       flex: 1 1 100%;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
-    .anx > .anx-acts:has(> .btn) > * {
+    .attachment-row > .attachment-acts:has(> .btn) > * {
       min-width: 0;
       height: auto;
       justify-content: center;
       text-align: center;
     }
-    .anx > .anx-acts:has(> .btn) > :last-child:nth-child(odd) {
+    .attachment-row > .attachment-acts:has(> .btn) > :last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
   }
   /* a pergunta do Apagar numa linha de texto só («Apagar boleto.pdf? Não volta.»), não uma palavra embaixo da outra */
-  .anx.confirma > .anx-txt {
+  .attachment-row.confirm-box > .attachment-txt {
     display: block;
   }
   /* Pela largura da lista, não da tela (a mesma linha fica na ficha e nas janelas). De 720 px: uma linha só, o nome (cortado, com o tipo embaixo) e
      os botões na direita; de 480 a 719: os botões embaixo do nome, dois por linha e da mesma largura (um que não cabe na metade vai sozinho na
      linha; o último, sozinho, fica na metade); abaixo de 480, como era */
-  .anx-lista {
+  .attachment-list {
     container: anexos / inline-size;
   }
   @container anexos (min-width: 480px) and (max-width: 719.98px) {
-    .anx > .anx-acts:has(> .btn) > * {
+    .attachment-row > .attachment-acts:has(> .btn) > * {
       white-space: nowrap;
     }
   }
   @container anexos (min-width: 720px) {
-    .anx > .anx-txt {
+    .attachment-row > .attachment-txt {
       flex: 1 1 0;
     }
-    .anx-nome {
+    .attachment-name {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .anx > .anx-acts {
+    .attachment-row > .attachment-acts {
       flex: none;
       flex-wrap: nowrap;
       white-space: nowrap;
     }
   }
-  .anx-sug {
+  .attachment-sug {
     flex: 1 1 100%;
     display: flex;
     flex-direction: column;
@@ -531,20 +531,20 @@ export const attachmentsStyles = css`
     border-radius: 10px;
     background: var(--rv-accent-soft, rgba(127, 127, 127, 0.1));
   }
-  .anx-sug-t {
+  .attachment-sug-t {
     margin: 0;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-weight: 600;
   }
-  .anx-sug-l {
+  .attachment-sug-l {
     display: flex;
     align-items: flex-start;
     gap: 8px;
     cursor: pointer;
   }
-  .anx-sug-l .circle {
+  .attachment-sug-l .circle {
     appearance: none;
     flex: none;
     width: 26px;
@@ -555,11 +555,11 @@ export const attachmentsStyles = css`
     background: var(--rv-surface);
     cursor: pointer;
   }
-  .anx-sug-l .circle:checked {
+  .attachment-sug-l .circle:checked {
     border-color: var(--rv-accent);
     background: var(--rv-accent);
   }
-  .anx-sug-l .circle:checked::before {
+  .attachment-sug-l .circle:checked::before {
     content: "";
     display: block;
     width: 100%;
@@ -567,25 +567,25 @@ export const attachmentsStyles = css`
     background: var(--rv-on-accent);
     clip-path: polygon(24% 50%, 32% 42%, 43% 53%, 68% 28%, 76% 36%, 43% 69%);
   }
-  .anx-add {
+  .attachment-add {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 2px;
   }
-  .anx-lista + .anx-add {
+  .attachment-list + .attachment-add {
     margin-top: 8px;
   }
-  .anx-pick {
+  .attachment-pick {
     cursor: pointer;
   }
-  .anx-rotulos {
+  .attachment-labels {
     margin-top: 4px;
   }
-  .anx-hint {
+  .attachment-hint {
     margin: 6px 0 0;
   }
-  .anx-pago {
+  .attachment-paid {
     display: flex;
     align-items: center;
     gap: 8px;

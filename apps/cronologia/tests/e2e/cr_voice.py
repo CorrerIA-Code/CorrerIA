@@ -113,14 +113,14 @@ async def main():
         check(await D.evaluate(FOCUSED) == "buscar", "/ opens the search from a screen without a Procurar")
         # Com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
         await d.locator(".side-link", has_text="Rotinas").click(); await D.wait_for_timeout(500)
-        WHERE = """() => { const r = document.querySelector('cronologia-app').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .busca-rapida kbd')].find((x) => x.getClientRects().length);
+        WHERE = """() => { const r = document.querySelector('cronologia-app').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .search-quick kbd')].find((x) => x.getClientRects().length);
             return [i && i.type, (i && i.dataset.q) || '', !!(i && i.closest('.page')), !!k]; }"""
         await d.locator(".page-title").first.click(); await D.evaluate("() => document.querySelector('cronologia-app').renderRoot.activeElement?.blur()"); await D.wait_for_timeout(150)
         before = await D.evaluate(WHERE); await D.keyboard.press("/"); await D.wait_for_timeout(300)
         check(before[3] and (await D.evaluate(WHERE)) == ["search", "", True, False], f"nas Rotinas, a tecla / põe o cursor no Procurar de lá ({before} {await D.evaluate(WHERE)})")
         # No computador, até 440 px, no meio
         await d.locator(".mic-top:not(.chat-top):visible").click(); await D.wait_for_timeout(1500)
-        m = await d.locator(".sheet").evaluate("""(s) => { const r = s.getBoundingClientRect(); const m = s.getRootNode().querySelector('main'); const p = m ? m.getBoundingClientRect() : { left: 0, right: innerWidth }; return { w: Math.round(r.width), esq: Math.round(r.left - p.left), dir: Math.round(p.right - r.right), corta: s.scrollWidth > s.clientWidth + 1, falar: s.classList.contains('falar'), larga: s.classList.contains('larga') }; }""")
+        m = await d.locator(".sheet").evaluate("""(s) => { const r = s.getBoundingClientRect(); const m = s.getRootNode().querySelector('main'); const p = m ? m.getBoundingClientRect() : { left: 0, right: innerWidth }; return { w: Math.round(r.width), esq: Math.round(r.left - p.left), dir: Math.round(p.right - r.right), corta: s.scrollWidth > s.clientWidth + 1, falar: s.classList.contains('speak'), larga: s.classList.contains('is-wide') }; }""")
         check(m["falar"] and not m["larga"] and 300 <= m["w"] <= 440 and abs(m["esq"] - m["dir"]) <= 2 and not m["corta"], f"Falar no computador: até 440 px, no meio da área ao lado da barra, nada cortado ({m})")
         await D.screenshot(path=f"{SP}/shots/crv-falar-1200.png")
         await d.locator(".sheet .icon-btn[aria-label='Fechar']").first.click(); await D.wait_for_timeout(400)

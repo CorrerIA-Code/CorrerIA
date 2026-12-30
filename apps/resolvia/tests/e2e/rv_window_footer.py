@@ -12,8 +12,8 @@ ITEMS = "Array.from({ length: 8 }, (_, i) => ({ text: 'Item ' + (i + 1), on: tru
 HAS_SAVED = "el._setForm({ aviso: 'O item foi salvo, mas faltou salvar os pontos. Salve de novo.' })"
 NO_AI = "el._aiInfo = () => ({ ready: false })"
 revision = lambda more="{}": f"el._openImport(l.id, 'text'); el._setForm({{ step: 'review', items: {ITEMS}, ...{more} }})"
-DIALOGS = [("Nova tarefa", opens("el._openAdd(l.id)")), ("Nova tarefa, Mais detalhes", opens("el._openAdd(l.id); await el.updateComplete; el.renderRoot.querySelector('.det-linha').click()")),
-           ("Nova tarefa, Mais detalhes fechado de novo", opens("el._openAdd(l.id); await el.updateComplete; el.renderRoot.querySelector('.det-linha').click()")), ("Nova tarefa, com o aviso", opens(f"el._openAdd(l.id); {HAS_SAVED}")),
+DIALOGS = [("Nova tarefa", opens("el._openAdd(l.id)")), ("Nova tarefa, Mais detalhes", opens("el._openAdd(l.id); await el.updateComplete; el.renderRoot.querySelector('.detail-line').click()")),
+           ("Nova tarefa, Mais detalhes fechado de novo", opens("el._openAdd(l.id); await el.updateComplete; el.renderRoot.querySelector('.detail-line').click()")), ("Nova tarefa, com o aviso", opens(f"el._openAdd(l.id); {HAS_SAVED}")),
            ("Editar tarefa", opens("el._openEdit(l, its[0])")), ("Item do CronologIA", opens("el._openEdit(l, its[0]); el._setForm({ mirrored: { tipo: 'rotina' } })")),
            ("Nova lista", opens("el._openNewList()")), ("Personalizar lista", opens("el._openCustomize(l)")), ("Personalizar lista, com o aviso", opens(f"el._openCustomize(l); {HAS_SAVED}")),
            ("Alterar itens", opens("el._go('/lista/' + l.id); await el.updateComplete; el._startSelect(l); its.slice(0, 3).forEach((i) => el._toggleSel(i)); el._openBulk()")),

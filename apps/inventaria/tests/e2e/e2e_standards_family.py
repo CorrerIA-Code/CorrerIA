@@ -12,12 +12,12 @@ from e2e_lib import OVERFLOW, add, main
 
 ACTIVE = """(() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
   if (!a || a === document.body) return null; const s = getComputedStyle(a);
-  return { el: a.tagName + '.' + a.className + ' ' + (a.getAttribute('data-v') || ''), estilo: s.outlineStyle, largura: s.outlineWidth, cor: s.outlineColor, foco: document.documentElement.dataset.foco || '' }; })()"""
+  return { el: a.tagName + '.' + a.className + ' ' + (a.getAttribute('data-v') || ''), estilo: s.outlineStyle, largura: s.outlineWidth, cor: s.outlineColor, foco: document.documentElement.dataset.focus || '' }; })()"""
 APP_COLOR = "getComputedStyle(document.documentElement).getPropertyValue('--a-text').trim()"
 RENDERS = """(sel) => { const e = document.querySelector(sel); if (!e) return null; const s = getComputedStyle(e);
   return [s.backgroundColor, s.borderTopColor, s.outlineStyle, s.boxShadow, s.filter, s.color].join(' | '); }"""
 ORDER = """(() => { const v = document.querySelector('#view'); const at = (sel) => { const e = v.querySelector(sel); return e ? [...v.querySelectorAll('*')].indexOf(e) : -1; };
-  return [at('[data-input="room-filter"]'), at('.alto-lista .agrupar'), at('.strip'), at('#zones')]; })()"""
+  return [at('[data-input="room-filter"]'), at('.upper-list .grouping'), at('.strip'), at('#zones')]; })()"""
 
 
 def rgb(hexa):
@@ -33,10 +33,10 @@ async def body(r, p):
 
     # -- o foco: o clique não mostra o contorno, nem o foco que o app põe de volta; o Tab mostra
     await r.open(pg, "#/c/sala", ".rhead")
-    await pg.click('.agrupar-seg button[data-v="cat"]')
+    await pg.click('.grouping-seg button[data-v="cat"]')
     await pg.wait_for_timeout(200)
-    await pg.click('.agrupar-seg button[data-v="cat"]')
-    await pg.evaluate("document.querySelector('.agrupar-seg button[data-v=\"cat\"]').focus()")  # como o app faz depois de desenhar
+    await pg.click('.grouping-seg button[data-v="cat"]')
+    await pg.evaluate("document.querySelector('.grouping-seg button[data-v=\"cat\"]').focus()")  # como o app faz depois de desenhar
     a = await pg.evaluate(ACTIVE)
     r.eq([a["estilo"], a["foco"]], ["none", "ponteiro"], "depois do clique, o foco posto de volta não mostra o contorno")
     if await pg.locator('[data-input="room-filter"]').count():
@@ -52,11 +52,11 @@ async def body(r, p):
 
     # -- passar o mouse não pinta nada
     await r.open(pg, "#/mais", ".menu-list")
-    before = await pg.evaluate(RENDERS, ".menu-list li:not(.na-lateral) .menu-row")
-    await pg.hover(".menu-list li:not(.na-lateral) .menu-row")
-    r.eq(await pg.evaluate(RENDERS, ".menu-list li:not(.na-lateral) .menu-row"), before, "a linha do Mais não muda ao passar o mouse")
+    before = await pg.evaluate(RENDERS, ".menu-list li:not(.in-side) .menu-row")
+    await pg.hover(".menu-list li:not(.in-side) .menu-row")
+    r.eq(await pg.evaluate(RENDERS, ".menu-list li:not(.in-side) .menu-row"), before, "a linha do Mais não muda ao passar o mouse")
     await r.open(pg, "#/", ".tag")
-    for sel in ('.top-actions [data-act="add-menu"]', ".chat-top", ".home-busca .busca-rapida .input"):
+    for sel in ('.top-actions [data-act="add-menu"]', ".chat-top", ".home-search .search-quick .input"):
         before = await pg.evaluate(RENDERS, sel)
         await pg.hover(sel)
         await pg.wait_for_timeout(200)
@@ -64,7 +64,7 @@ async def body(r, p):
     await pg.mouse.move(5, 5)
 
     # -- o Agora: o Abrir tudo e o Fechar tudo dos cartões
-    dt = pg.locator(".home-busca .dobrar-tudo")  # Ao lado do Procurar
+    dt = pg.locator(".home-search .fold-all-button")  # Ao lado do Procurar
     r.check(await dt.is_visible(), "no Agora, o Fechar tudo dos cartões, ao lado do Procurar")
     r.eq((await dt.inner_text()).strip(), "Fechar tudo", "com algum aberto, Fechar tudo")
     await dt.click()
@@ -82,13 +82,13 @@ async def body(r, p):
     r.check(-1 not in o and o == sorted(o), f"a busca, o Agrupar por, as fotos e os grupos, nesta ordem ({o})")
     # Com a busca (mais de 6 itens), o Fechar tudo ao lado dela; sem ela, logo antes do Selecionar
     if await pg.locator('[data-input="room-filter"]').count():
-        r.eq(await pg.locator(".rhead + .busca-linha .dobrar-tudo").count(), 1, "o Fechar tudo ao lado do Procurar")
+        r.eq(await pg.locator(".rhead + .search-line .fold-all-button").count(), 1, "o Fechar tudo ao lado do Procurar")
     else:
-        r.eq(await pg.locator("#zones .ssum .dobrar-tudo + .sel-go").count(), 1, "o Fechar tudo logo antes do Selecionar")
+        r.eq(await pg.locator("#zones .ssum .fold-all-button + .sel-go").count(), 1, "o Fechar tudo logo antes do Selecionar")
     # embaixo do nome há o Conferir e o Imprimir etiqueta
     r.eq(await pg.locator(".rhead .btn", has_text="Editar").count(), 0, "embaixo do nome, sem o Editar cômodo (é o lápis da lista de Cômodos)")
     r.eq(await pg.get_attribute('.top-actions [data-act="add-menu"]', "data-room"), "sala", "no alto, o Adicionar item com o cômodo")
-    dt = pg.locator("#view .dobrar-tudo")
+    dt = pg.locator("#view .fold-all-button")
     if await pg.locator("#view section.zone > .zone-h").count():
         r.check(await dt.is_visible(), "o Abrir tudo e o Fechar tudo dos grupos")
         await dt.click()
@@ -107,7 +107,7 @@ async def body(r, p):
     await r.open(pg, "#/c/quarto", ".rhead")
     await add(pg, "catalog")
     await pg.wait_for_selector("#c-zone")
-    pos = await pg.evaluate("(() => { const c = document.querySelector('#c-room').closest('.field').getBoundingClientRect(), z = document.querySelector('#c-zone').closest('.field'); return [z.getBoundingClientRect().top >= c.bottom - 1, z.classList.contains('dobravel')]; })()")
+    pos = await pg.evaluate("(() => { const c = document.querySelector('#c-room').closest('.field').getBoundingClientRect(), z = document.querySelector('#c-zone').closest('.field'); return [z.getBoundingClientRect().top >= c.bottom - 1, z.classList.contains('foldable')]; })()")
     r.eq(pos, [True, True], "a Zona embaixo do Cômodo, e ela fecha")
     await pg.click("#c-zone >> xpath=../label")
     r.eq(await pg.evaluate("document.querySelector('#c-zone').closest('.field').classList.contains('shut')"), True, "a Zona fecha pelo título")

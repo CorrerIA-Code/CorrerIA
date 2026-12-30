@@ -13,25 +13,25 @@ from playwright.async_api import async_playwright
 from base_e2e import CEP, SHOTS, App, FakeHA, open_sources, open_more, check, waits, page, summary, was_saved
 
 TODAY = (datetime.now(timezone.utc) - timedelta(hours=3)).date()
-# Os Últimos pedidos: o de antes (a nota), o de depois (nenhum), o resumo (como o .uso-ult do CorrerIA), a seta e o relógio, e o título
-LAST_ITEM = """(() => { const d = document.querySelector('section[aria-labelledby="h-uso"] details.uso-ult:not(.uso-onde)'), s = d.querySelector('summary'), c = getComputedStyle(s), i = s.querySelectorAll('svg');
+# Os Últimos pedidos: o de antes (a nota), o de depois (nenhum), o resumo (como o .usage-last do CorrerIA), a seta e o relógio, e o título
+LAST_ITEM = """(() => { const d = document.querySelector('section[aria-labelledby="h-uso"] details.usage-last:not(.usage-where)'), s = d.querySelector('summary'), c = getComputedStyle(s), i = s.querySelectorAll('svg');
   return [d.parentElement.previousElementSibling.lastElementChild.id, d.nextElementSibling, c.display, c.listStyleType, c.fontWeight, i.length, i[0].innerHTML.includes('m9 18 6-6-6-6') && i[1].innerHTML.includes('M12 7v5l3 2'),
           s.textContent.trim()]; })()"""
 # As partes do Uso da IA na ordem do CorrerIA e as distâncias entre elas (16 acima do título, 10 antes da dobra das notas, 4 entre duas notas, os
 # Últimos pedidos logo embaixo da dobra); o custo em quadros e a lista do mês em linhas. Sem o Em 7 dias; as notas na dobra Onde ver o consumo e o
 # saldo
-PARTS = """(() => { const c = document.getElementById('usoCorpo'), r = (e) => e.getBoundingClientRect(), $ = (s) => c.querySelector(s);
-  const ordem = [...c.querySelectorAll(':scope > .uso-hist > *, :scope > .uso-cons > *')].filter((e) => !e.hidden && e.getClientRects().length).map((e) => e.id || e.className);
-  const notas = [...c.querySelectorAll('#usoProv .uso-nota')], sec = $('#usoCusto .uso-sec'), ult = $('details.uso-ult:not(.uso-onde)');
+PARTS = """(() => { const c = document.getElementById('usage-body'), r = (e) => e.getBoundingClientRect(), $ = (s) => c.querySelector(s);
+  const ordem = [...c.querySelectorAll(':scope > .usage-hist > *, :scope > .usage-cons > *')].filter((e) => !e.hidden && e.getClientRects().length).map((e) => e.id || e.className);
+  const notas = [...c.querySelectorAll('#usage-prov .usage-remark')], sec = $('#usage-cost-panel .usage-sec'), ult = $('details.usage-last:not(.usage-where)');
   const gap = (a, b) => Math.round(r(b).top - r(a).bottom);
-  const tiles = [...c.querySelectorAll('#usoCusto .uso-tile')].map((t) => [...t.children].map((x) => x.textContent));
-  const v = $('#usoCusto .uso-tile .v'), cv = getComputedStyle(v);
-  const linhas = [...c.querySelectorAll('#usoCusto .uso-custo li')].map((li) => { const cs = getComputedStyle(li), b = li.querySelector('b'), val = li.querySelector('.v'), t = li.querySelector('.t');
+  const tiles = [...c.querySelectorAll('#usage-cost-panel .usage-tile')].map((t) => [...t.children].map((x) => x.textContent));
+  const v = $('#usage-cost-panel .usage-tile .v'), cv = getComputedStyle(v);
+  const linhas = [...c.querySelectorAll('#usage-cost-panel .usage-cost li')].map((li) => { const cs = getComputedStyle(li), b = li.querySelector('b'), val = li.querySelector('.v'), t = li.querySelector('.t');
     return [b.textContent, val.textContent, t.textContent, cs.display, cs.borderTopWidth, cs.fontSize, getComputedStyle(val).whiteSpace,
             Math.abs(r(val).right - r(li).right) <= 1 && r(b).left - r(li).left <= 1, Math.abs(r(t).width - li.clientWidth) <= 1, r(t).top >= r(val).bottom - 1]; });
   return {ordem, em7: c.textContent.includes('Em 7 dias') || !!$('#usoTipos'),
-          custo: [sec && sec.textContent, sec ? gap($('#usoCap'), sec) : null, sec && !!sec.querySelector('svg'), tiles, cv.fontSize, cv.whiteSpace, linhas],
-          notas: [notas.map((n) => n.textContent), gap($('#usoCusto'), $('#usoProv')), notas.length > 1 ? gap(notas[0], notas[1]) : null, gap($('#usoProv'), ult)]}; })()"""
+          custo: [sec && sec.textContent, sec ? gap($('#usage-cap'), sec) : null, sec && !!sec.querySelector('svg'), tiles, cv.fontSize, cv.whiteSpace, linhas],
+          notas: [notas.map((n) => n.textContent), gap($('#usage-cost-panel'), $('#usage-prov')), notas.length > 1 ? gap(notas[0], notas[1]) : null, gap($('#usage-prov'), ult)]}; })()"""
 
 
 def shopee(p):
@@ -89,44 +89,44 @@ async def main():
             await st(pg, "shSt", "Desligada")
             check(await pg.text_content("#gSt") == "Desligada: as lojas vêm só do OpenStreetMap." and await pg.text_content("#bSt") == "Desligado.", "começa tudo desligado")
             # ----- Shopee -----
-            await pg.fill("#shApp", "18300000001")
-            await pg.fill("#shSenha", "senha-errada")
-            await pg.click("#shSalvar")
+            await pg.fill("#sh-app", "18300000001")
+            await pg.fill("#sh-password", "senha-errada")
+            await pg.click("#sh-save")
             await st(pg, "shSt", "recusou o App ID")
-            check("erro" in await pg.get_attribute("#shSt", "class"), "senha errada: a Shopee recusa (a assinatura não confere)")
-            await pg.fill("#shSenha", "segredo-shopee")
-            await pg.click("#shSalvar")
+            check("error" in await pg.get_attribute("#shSt", "class"), "senha errada: a Shopee recusa (a assinatura não confere)")
+            await pg.fill("#sh-password", "segredo-shopee")
+            await pg.click("#sh-save")
             t = await st(pg, "shSt", "Pronta")
             check(t == "Pronta. Exemplo: Café Pilão Tradicional 500g por R$ 17,90.", f"Shopee pronta ({t})")
-            check(await pg.input_value("#shSenha") == "••••••••••••••••" and await pg.locator("#shSenhaOk").is_visible(), "a senha aparece só como ••••")
+            check(await pg.input_value("#sh-password") == "••••••••••••••••" and await pg.locator("#sh-password-ok").is_visible(), "a senha aparece só como ••••")
             check((app.S.read_json(app.folder + "/segredos.json") or {}).get("shopee") == {"app_id": "18300000001", "secret": "segredo-shopee"}, "a senha fica no Home Assistant")
             # ----- Google -----
-            await pg.click("#gSalvar")
+            await pg.click("#g-save")
             check(await pg.text_content("#gSt") == "Cole a chave do Google.", "sem chave: pede a chave")
-            await pg.fill("#gKey", "chave-errada")
-            await pg.click("#gSalvar")
+            await pg.fill("#g-key", "chave-errada")
+            await pg.click("#g-save")
             t = await st(pg, "gSt", "recusou")
             check(t == "O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mais fontes de preço.", f"chave errada ({t})")
-            await pg.fill("#gKey", "chave-google")
-            await pg.click("#gSalvar")
+            await pg.fill("#g-key", "chave-google")
+            await pg.click("#g-save")
             t = await st(pg, "gSt", "Pronta")
             check(t == "Pronta: 1 farmácias a até 1 km, a mais perto é Farmácia Bem Estar (0,5 km).", f"Google pronto ({t})")
             # ----- Brave, SerpApi e Instagram -----
-            await pg.fill("#bKey", "chave-brave")
-            await pg.click("#bSalvar")
+            await pg.fill("#b-key", "chave-brave")
+            await pg.click("#b-save")
             check(await st(pg, "bSt", "Pronta") == "Pronta: o EconomIA procura o site das lojas que o mapa não traz.", "Brave pronto")
             # O uso do mês na faixa da cota, embaixo do estado
-            bc, gc = " ".join((await pg.text_content("#bCota")).split()), [" ".join(x.split()) for x in await pg.locator("#gLimits .api-cota-top").all_text_contents()]
+            bc, gc = " ".join((await pg.text_content("#b-quota")).split()), [" ".join(x.split()) for x in await pg.locator("#gLimits .api-quota-top").all_text_contents()]
             check(bc == "Usado neste mês1 buscapelo EconomIA", f"o Brave sem limite por mês: só quantas buscas foram ({bc})")
             check(len(gc) == 3 and gc[0] == "Procurar lojas1 de 900restam 899", f"Google mostra pedidos do mês ({gc})")
-            await pg.click("#spSalvar")
+            await pg.click("#sp-save")
             check(await pg.text_content("#spSt") == "Cole a chave do SerpApi.", "SerpApi sem chave: pede a chave")
-            await pg.fill("#spKey", "chave-errada")
-            await pg.click("#spSalvar")
+            await pg.fill("#sp-key", "chave-errada")
+            await pg.click("#sp-save")
             t = await st(pg, "spSt", "recusou")
-            check("recusou a chave" in t and "erro" in await pg.get_attribute("#spSt", "class"), f"SerpApi chave errada ({t})")
+            check("recusou a chave" in t and "error" in await pg.get_attribute("#spSt", "class"), f"SerpApi chave errada ({t})")
             # a recusada continua com erro ao mexer numa opção e ao reabrir o app (dizia «Ligado» de novo)
-            sp = """() => [document.getElementById('spSt').textContent, document.querySelector('[data-fonte="serp"] .agrupar-val').textContent]"""
+            sp = """() => [document.getElementById('spSt').textContent, document.querySelector('[data-fonte="serp"] .grouping-val').textContent]"""
             await pg.click("#spShopping")
             await waits(pg, "() => !document.getElementById('spShopping').checked && /recusou a chave/.test(document.getElementById('spSt').textContent)")
             await pg.click("#spShopping")
@@ -138,18 +138,18 @@ async def main():
             await open_sources(pg)
             await st(pg, "spSt", "recusou")
             check(await pg.evaluate(sp) == ["O SerpApi recusou a chave. Confira em serpapi.com.", "· Com erro"], f"reabrir o app também não ({await pg.evaluate(sp)})")
-            await pg.fill("#spKey", "chave-serpapi")
-            await pg.click("#spSalvar")
+            await pg.fill("#sp-key", "chave-serpapi")
+            await pg.click("#sp-save")
             t = await st(pg, "spSt", "Pronta")
             check(t == "Pronta: 10 de 250 buscas usadas neste mês (restam 240).", f"SerpApi pronto com cota ({t})")
-            check(await pg.input_value("#spKey") == "••••••••••••••••" and await pg.locator("#spKeyOk").is_visible() and await pg.locator("#spOpts").is_visible(),
+            check(await pg.input_value("#sp-key") == "••••••••••••••••" and await pg.locator("#sp-key-ok").is_visible() and await pg.locator("#spOpts").is_visible(),
                   "SerpApi: chave só como •••• e opções visíveis")
             await pg.click("#spShopping")
             await st(pg, "spSt", "Ligado: Amazon e Mercado Livre.")
             await pg.click("#spShopping")
             await st(pg, "spSt", "Ligado: Amazon, Google Shopping e Mercado Livre.")
-            await pg.fill("#iKey", "EAAG-chave-instagram")
-            await pg.click("#iSalvar")
+            await pg.fill("#i-key", "EAAG-chave-instagram")
+            await pg.click("#i-save")
             t = await st(pg, "iSt", "Pronta")
             check(t == "Pronta: conta @casa. Consigo ler os posts das contas comerciais das lojas. A chave não vence.", f"Instagram pronto ({t})")
             await pg.locator('#v-mais [data-fonte="shopee"]').screenshot(path=SHOTS + "/ecic-shopee.png")
@@ -162,86 +162,86 @@ async def main():
             check(await pg.text_content("#shSt") == "Ligada. Os preços da Shopee vêm direto da Shopee.", "Shopee ligada")
             check(await pg.text_content("#gSt") == "Ligada: as lojas vêm do OpenStreetMap e do Google Maps.", "Google ligado")
             check(await pg.text_content("#iSt") == "Ligado com a conta @casa: os encartes postados pelas lojas entram na busca.", "Instagram ligado, com a conta")
-            sc = " ".join((await pg.text_content("#spCota")).split())
-            check("10 de 250 buscas" in sc and "restam 240" in sc and await pg.locator("#spCota").is_visible(), f"SerpApi ligado com cota após recarregar ({sc})")
+            sc = " ".join((await pg.text_content("#sp-quota")).split())
+            check("10 de 250 buscas" in sc and "restam 240" in sc and await pg.locator("#sp-quota").is_visible(), f"SerpApi ligado com cota após recarregar ({sc})")
             html = await pg.content()
             check(all(x not in html for x in ("segredo-shopee", "chave-google", "chave-brave", "chave-serpapi", "EAAG-chave")), "nenhuma chave está na página")
-            await pg.click("#spApagar")
+            await pg.click("#sp-delete")
             await st(pg, "spSt", "Desligado")
             check("serpapi" not in (app.S.read_json(app.folder + "/segredos.json") or {}), "Apagar tira a chave do SerpApi")
-            await pg.click("#gApagar")
+            await pg.click("#g-delete")
             await st(pg, "gSt", "Desligada")
             check("google" not in (app.S.read_json(app.folder + "/segredos.json") or {}), "Apagar tira a chave do Google")
-            await pg.click("#shApagar")
+            await pg.click("#sh-delete")
             await st(pg, "shSt", "Desligada")
             # ----- IA (a IA de cada uso, como nos outros apps) -----
             title_list = [t.strip() for t in await pg.locator('section[aria-labelledby="h-ia"] .set-t').all_inner_texts()]
             check(title_list[:4] == ["Usar IA", "Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet"], f"as IAs na ordem da família ({title_list})")
             check((await pg.locator("#h-ia").inner_text()).strip() == "IA", "o cartão se chama só IA")
-            conv = [t.strip() for t in await pg.locator("#iaConversa option").all_inner_texts()]
+            conv = [t.strip() for t in await pg.locator("#ai-conversation option").all_inner_texts()]
             check(conv == ["Padrão do Home Assistant", "Claude", "OpenAI"], f"IAs para conversar: só tarefas de IA ({conv})")
-            opts = [t.strip() for t in await pg.locator("#iaBusca option").all_inner_texts()]
+            opts = [t.strip() for t in await pg.locator("#ai-search option").all_inner_texts()]
             check(opts == ["Igual à de conversar", "Tarefa de IA: Claude", "Tarefa de IA: OpenAI", "Assistente: Gemini"], f"IAs para pesquisar ({opts})")
-            photos = [t.strip() for t in await pg.locator("#iaFotos option").all_inner_texts()]
+            photos = [t.strip() for t in await pg.locator("#ai-photos option").all_inner_texts()]
             check(photos == ["Igual à de conversar", "Claude", "(não lê imagens) OpenAI"], f"IAs para fotos ({photos})")
-            await pg.select_option("#iaConversa", "ai_task.openai")
+            await pg.select_option("#ai-conversation", "ai_task.openai")
             for _ in range(80):  # até 8 s: com a máquina carregada, a gravação demora
                 if (app.saved_config().get("ia") or {}).get("conversa") == "ai_task.openai":
                     break
                 await pg.wait_for_timeout(100)
             check(app.saved_config()["ia"]["conversa"] == "ai_task.openai", "a de conversar fica gravada")
-            await pg.select_option("#iaBusca", "ai_task.claude")
-            t = await st(pg, "iaBuscaSt", "Pronta")
+            await pg.select_option("#ai-search", "ai_task.claude")
+            t = await st(pg, "ai-search-st", "Pronta")
             check(t == "Pronta para buscar ofertas. Exemplo: Mercado Sol, café por R$ 19,90", f"testa sozinho ao escolher ({t})")
             check(app.saved_config()["ia"]["busca"] == "ai_task.claude" and ha.ai_calls[-1]["entity_id"] == "ai_task.claude", "escolhida e usada")
-            await pg.select_option("#iaFotos", "ai_task.openai")
-            t = await st(pg, "iaFotosSt", "não lê")
-            check(t == "Essa IA não lê imagens." and "erro" in await pg.get_attribute("#iaFotosSt", "class"), "IA de fotos que não lê imagens")
+            await pg.select_option("#ai-photos", "ai_task.openai")
+            t = await st(pg, "ai-photos-st", "não lê")
+            check(t == "Essa IA não lê imagens." and "error" in await pg.get_attribute("#ai-photos-st", "class"), "IA de fotos que não lê imagens")
             await pg.locator('#v-mais section[aria-labelledby="h-ia"]').screenshot(path=SHOTS + "/ecic-ia.png")
             # ----- Uso da IA -----
-            await pg.click("#aba-dados")
-            await pg.click("#aba-integracoes")
-            await waits(pg, "() => document.querySelectorAll('#usoChart .uso-bar').length === 7")
+            await pg.click("#tab-dados")
+            await pg.click("#tab-integracoes")
+            await waits(pg, "() => document.querySelectorAll('#usage-chart .usage-bar').length === 7")
             try:  # o gráfico já estava desenhado com o uso de antes: espera chegar a contagem nova (o Testar de agora há pouco)
-                await waits(pg, "() => /^\\s*hoje\\s*1\\b/i.test(document.querySelector('#usoTiles .uso-tile').innerText)", 8000)
+                await waits(pg, "() => /^\\s*hoje\\s*1\\b/i.test(document.querySelector('#usage-tiles .usage-tile').innerText)", 8000)
             except Exception:  # noqa: BLE001  (o check abaixo mostra o que ficou)
                 pass
-            tiles = [t.replace("\n", " ") for t in await pg.locator("#usoTiles .uso-tile").all_inner_texts()]
+            tiles = [t.replace("\n", " ") for t in await pg.locator("#usage-tiles .usage-tile").all_inner_texts()]
             check(tiles[0].upper().startswith("HOJE 1") and tiles[1].upper().startswith("7 DIAS 3") and "1 recusado pelo limite" in tiles[1], f"quadros de uso ({tiles})")
-            check(await pg.locator("#usoCap").is_hidden(), "1.144.0: hoje, a linha do dia não aparece: o número já está no quadrinho")
-            await pg.locator("#usoChart .uso-bar").nth(5).click()
-            cap = await pg.text_content("#usoCap")
-            check(await pg.locator("#usoCap").is_visible() and cap.endswith(f"{(TODAY - timedelta(days=1)):%d/%m}: 2 pedidos, 1 recusado pelo limite."), f"tocar na barra de ontem ({cap})")
-            await waits(pg, "() => !document.querySelector('#usoChart').getAnimations({ subtree: true }).length")  # a barra é a mesma: a cor muda aos poucos
+            check(await pg.locator("#usage-cap").is_hidden(), "1.144.0: hoje, a linha do dia não aparece: o número já está no quadrinho")
+            await pg.locator("#usage-chart .usage-bar").nth(5).click()
+            cap = await pg.text_content("#usage-cap")
+            check(await pg.locator("#usage-cap").is_visible() and cap.endswith(f"{(TODAY - timedelta(days=1)):%d/%m}: 2 pedidos, 1 recusado pelo limite."), f"tocar na barra de ontem ({cap})")
+            await waits(pg, "() => !document.querySelector('#usage-chart').getAnimations({ subtree: true }).length")  # a barra é a mesma: a cor muda aos poucos
             # Os quadros com a borda, no tom do cartão; as barras cinza e a do dia
             # escolhido na cor do app, sem transparência
-            vis = await pg.evaluate("""() => { const t = getComputedStyle(document.querySelector('#usoTiles .uso-tile')), c = getComputedStyle(document.querySelector('#usoTiles').closest('section'));
-                const b = [...document.querySelectorAll('#usoChart .uso-bar i')].map(i => [getComputedStyle(i).backgroundColor, getComputedStyle(i).opacity]);
+            vis = await pg.evaluate("""() => { const t = getComputedStyle(document.querySelector('#usage-tiles .usage-tile')), c = getComputedStyle(document.querySelector('#usage-tiles').closest('section'));
+                const b = [...document.querySelectorAll('#usage-chart .usage-bar i')].map(i => [getComputedStyle(i).backgroundColor, getComputedStyle(i).opacity]);
                 const ac = document.createElement('i'); ac.style.color = 'var(--accent)'; document.body.append(ac); const cor = getComputedStyle(ac).color; ac.remove();
                 return [t.borderTopWidth, t.backgroundColor === c.backgroundColor, b, cor]; }""")
             other_ones = {x[0] for i, x in enumerate(vis[2]) if i != 5}
             check(vis[:2] == ["1px", True] and vis[2][5] == [vis[3], "1"] and len(other_ones) == 1 and vis[3] not in other_ones,
                   f"os quadros com a borda; as barras cinza e a escolhida na cor do app ({vis})")
-            last = await pg.text_content("#usoUlt")
+            last = await pg.text_content("#usage-last")
             # O teste é «Testar a IA»
             check("Testar a IA" in last and "recusado pelo limite" in last and "Claude" in last, "últimos pedidos, com o resultado e o nome da IA")
             # O último do cartão, depois da nota, com a seta e o relógio do CorrerIA
             last_det = await pg.evaluate(LAST_ITEM)
-            check(last_det[:7] == ["usoProv", None, "inline-flex", "none", "600", 2, True] and last_det[7].startswith("Últimos pedidos ("), f"Últimos pedidos: o último do cartão, no padrão do CorrerIA ({last_det})")
-            check(await pg.evaluate("document.getElementById('usoChart').getAttribute('aria-label')") == "Pedidos à IA nos últimos 7 dias", "o gráfico: pedidos")
+            check(last_det[:7] == ["usage-prov", None, "inline-flex", "none", "600", 2, True] and last_det[7].startswith("Últimos pedidos ("), f"Últimos pedidos: o último do cartão, no padrão do CorrerIA ({last_det})")
+            check(await pg.evaluate("document.getElementById('usage-chart').getAttribute('aria-label')") == "Pedidos à IA nos últimos 7 dias", "o gráfico: pedidos")
             check((await pg.text_content('section[aria-labelledby="h-uso"] .set-head .sec-meta')).strip() == "Quantas vezes o EconomIA usou a IA, dia a dia.", "o texto de cima do Uso da IA")
             # A dobra Onde ver o consumo e o saldo, fechada de início; aberta, as notas com os links
-            where = await pg.evaluate("(() => { const d = document.getElementById('usoProv'), s = d.querySelector('summary'); return [d.tagName, d.open, s.textContent.trim(), s.querySelectorAll('svg').length, !d.querySelector('.uso-nota').checkVisibility()]; })()")
+            where = await pg.evaluate("(() => { const d = document.getElementById('usage-prov'), s = d.querySelector('summary'); return [d.tagName, d.open, s.textContent.trim(), s.querySelectorAll('svg').length, !d.querySelector('.usage-remark').checkVisibility()]; })()")
             check(where == ["DETAILS", False, "Onde ver o consumo e o saldo", 2, True], f"a dobra das notas, fechada de início, com a seta e o ícone ({where})")
-            await pg.click("#usoProv summary")
+            await pg.click("#usage-prov summary")
             await pg.wait_for_timeout(200)
-            check(await pg.evaluate("document.getElementById('usoProv').open") and await pg.locator("#usoProv a[href='https://platform.claude.com/usage']").is_visible(),
+            check(await pg.evaluate("document.getElementById('usage-prov').open") and await pg.locator("#usage-prov a[href='https://platform.claude.com/usage']").is_visible(),
                   "aberta, as notas com os links")
-            prov = await pg.text_content("#usoProv")
+            prov = await pg.text_content("#usage-prov")
             check("OpenAI: veja o consumo e o custo em platform.openai.com/usage." in prov and "Claude: veja o consumo e o custo no Claude Console. O saldo fica em Billing." in prov,
                   f"1.45.0: o painel do provedor de cada IA em uso (fotos: OpenAI; as chamadas: Claude) ({prov[:160]})")
             u = await pg.evaluate(PARTS)
-            check(u["ordem"] == ["usoTiles", "usoChart", "uso-dias", "usoCap", "usoCusto", "usoProv", "uso-ult"] and not u["em7"],
+            check(u["ordem"] == ["usage-tiles", "usage-chart", "usage-day-count", "usage-cap", "usage-cost-panel", "usage-prov", "usage-last"] and not u["em7"],
                   f"a ordem do CorrerIA: números, barras, dias, linha do dia, custo, notas, Últimos pedidos; sem o Em 7 dias ({u['ordem']})")
             c = u["custo"]
             month = [x[:3] for x in c[6]]
@@ -263,17 +263,17 @@ async def main():
                 # o cartão inteiro, sem o aviso, a barra de baixo e as abas fixas por cima (só no print)
                 await pg.set_viewport_size({"width": 390, "height": 2400})
                 await pg.evaluate("""() => { document.getElementById('toast').hidden = true; const s = document.createElement('style'); s.id = 'soPrint';
-                  s.textContent = '.tabbar,#toast,.cfg-abas,.mais-abas,[role=tablist]{visibility:hidden!important}'; document.head.appendChild(s); }""")
+                  s.textContent = '.tabbar,#toast,.cfg-abas,.more-tab-row,[role=tablist]{visibility:hidden!important}'; document.head.appendChild(s); }""")
                 await pg.wait_for_timeout(300)
                 await pg.locator('#v-mais section[aria-labelledby="h-uso"]').screenshot(path=os.path.join(prints, "economia-uso-390.png"))
                 await pg.evaluate("document.getElementById('soPrint').remove()")
                 await pg.set_viewport_size({"width": 390, "height": 844})
-            links = await pg.evaluate("[...document.querySelectorAll('#usoProv a')].map(a => a.getAttribute('href'))")
+            links = await pg.evaluate("[...document.querySelectorAll('#usage-prov a')].map(a => a.getAttribute('href'))")
             check("https://platform.claude.com/usage" in links and "https://platform.claude.com/settings/billing" in links and "https://platform.openai.com/usage" in links
                   and {"console.cloud.google.com"}.isdisjoint(urllib.parse.urlsplit(h).hostname for h in links), f"com o link de cada um, sem o Cloud Console ({links})")
             # No celular, um embaixo do outro; no computador, o cartão na largura toda e os dois lado a lado
             LAY = """() => { const c = document.querySelector('section[aria-labelledby="h-uso"]'), g = c.parentElement.getBoundingClientRect(), b = c.getBoundingClientRect();
-              const h = c.querySelector('.uso-hist').getBoundingClientRect(), u = c.querySelector('.uso-cons').getBoundingClientRect();
+              const h = c.querySelector('.usage-hist').getBoundingClientRect(), u = c.querySelector('.usage-cons').getBoundingClientRect();
               return [Math.round(b.width - g.width), Math.round(u.left - h.right), Math.round(h.top - u.top), Math.abs(h.width - u.width) <= 1]; }"""
             cel = await pg.evaluate(LAY)
             check(cel[2] < 0, f"no celular, os Últimos pedidos embaixo do histórico ({cel})")

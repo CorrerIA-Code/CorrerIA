@@ -277,7 +277,7 @@ export const writingToolsStyles = css`
   }
   /* O Sair da tela cheia no alto à direita, como o do CorrerIA: o Conversar e o Falar do computador (44 px, o nome ao lado do ícone), por cima do
      canto vazio da linha do título */
-  .full-sair {
+  .full-leave {
     position: fixed;
     top: 12px;
     right: 16px;
@@ -295,7 +295,7 @@ export const writingToolsStyles = css`
     font-weight: 600;
     line-height: 1;
   }
-  .full-sair .top-lbl {
+  .full-leave .top-lbl {
     display: inline;
   }
   .full-exit {

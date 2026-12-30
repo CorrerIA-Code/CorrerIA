@@ -19,8 +19,8 @@ export function foldPanels() {
     if (!h) return;
     const button = foldButton(h), closed = closedOneOf(sec, shut);
     append(arrow(), button);
-    sec.classList.add("dobra");
-    sec.classList.toggle("fechada", closed);
+    sec.classList.add("fold");
+    sec.classList.toggle("folded", closed);
     button.setAttribute("aria-expanded", String(!closed));
   });
 }
@@ -33,34 +33,34 @@ export function foldSecs() {
     if (!hd) return;
     append(arrow(), hd);
     const closed = shut.has(sec.id);
-    sec.classList.add("dobra");
-    sec.classList.toggle("fechada", closed);
+    sec.classList.add("fold");
+    sec.classList.toggle("folded", closed);
     foldButton(hd.querySelector("h2")).setAttribute("aria-expanded", String(!closed));
   });
 }
 function toggleSec(hd) {
   const sec = hd.closest("section.sec"), shut = new Set(LS.get("fechadas", []));
-  const closed = !sec.classList.contains("fechada");
+  const closed = !sec.classList.contains("folded");
   if (closed) shut.add(sec.id); else shut.delete(sec.id);
   LS.set("fechadas", [...shut]);
-  sec.classList.toggle("fechada", closed);
+  sec.classList.toggle("folded", closed);
   foldButton(hd.querySelector("h2")).setAttribute("aria-expanded", String(!closed));
 }
 function toggleFold(h) {
   const sec = h.closest("section.panel"), key = foldKey(sec), shut = new Set(LS.get("fechadas", []));
-  const closed = !sec.classList.contains("fechada");
+  const closed = !sec.classList.contains("folded");
   if (sec.hasAttribute("data-recolhida")) { if (closed) shut.delete(`${key}:aberta`); else shut.add(`${key}:aberta`); }
   else if (closed) shut.add(key); else shut.delete(key);
   LS.set("fechadas", [...shut]);
-  sec.classList.toggle("fechada", closed);
+  sec.classList.toggle("folded", closed);
   foldButton(h).setAttribute("aria-expanded", String(!closed));
   // a altura dele mudou (num mosaico) ou o mosaico de dentro (o do «Onde está o valor») apareceu
-  if ((sec.parentElement && sec.parentElement.classList.contains("mosaico")) || sec.querySelector(".mosaico")) mosaicLater();
+  if ((sec.parentElement && sec.parentElement.classList.contains("mosaic")) || sec.querySelector(".mosaic")) mosaicLater();
 }
 // O cabeçalho inteiro fecha e abre com o mouse e o dedo; o teclado e o leitor de tela, pelo botão de dentro do título
 document.addEventListener("click", (e) => {
   if (!e.target.closest || e.target.closest("button:not(.fold-btn), a, input, label, select, summary")) return;
-  const h = e.target.closest("section.panel.dobra > h2"), hd = e.target.closest("section.sec.dobra > .sec-h");
+  const h = e.target.closest("section.panel.fold > h2"), hd = e.target.closest("section.sec.fold > .sec-h");
   if (h) toggleFold(h);
   if (hd) toggleSec(hd);
 });

@@ -35,7 +35,7 @@ class Ratings(unittest.TestCase):
 
     def sheet(self, pg):
         pg.click("#app >> text=Rio Lua >> visible=true")
-        pg.wait_for_selector(".folha >> visible=true")
+        pg.wait_for_selector(".page-sheet >> visible=true")
 
     def test_key_and_ratings(self):
         for width, theme in ((320, "dark"), (390, "light"), (1280, "dark")):
@@ -45,8 +45,8 @@ class Ratings(unittest.TestCase):
                 pg.click("[data-v=mais] >> visible=true")
                 pg.click("#app [data-a=ir-config]")
                 pg.click("[data-a=aba][data-v=integracoes]")
-                pg.wait_for_selector("#omdb .passos")
-                self.assertEqual(pg.eval_on_selector("#omdb .passos a", "a => [a.href, a.target]"), ["https://www.omdbapi.com/apikey.aspx", "_blank"])
+                pg.wait_for_selector("#omdb .instructions")
+                self.assertEqual(pg.eval_on_selector("#omdb .instructions a", "a => [a.href, a.target]"), ["https://www.omdbapi.com/apikey.aspx", "_blank"])
                 pg.click("[data-a=omdb-save]")
                 pg.wait_for_selector("#toast:has-text('Cole a chave da OMDb')")
                 self.api.reply = (401, {"Response": "False", "Error": "Invalid API key!"})
@@ -56,20 +56,20 @@ class Ratings(unittest.TestCase):
                 self.api.reply = (200, D.answer())
                 pg.click("[data-a=omdb-save]")
                 pg.wait_for_selector("#omdb .status:has-text('Chave ••••c3d4 · funcionando')")
-                self.assertRegex(pg.inner_text("#omdb .api-cota"), r"1 de 1\.000 consultas")
+                self.assertRegex(pg.inner_text("#omdb .api-quota"), r"1 de 1\.000 consultas")
                 self.assertEqual(pg.get_attribute("#f-omdb-limit", "placeholder"), "1000")
                 pg.fill("#f-omdb-limit", "5.000")
                 pg.press("#f-omdb-limit", "Tab")
-                pg.wait_for_selector("#omdb .api-cota-v:has-text('de 5.000 consultas')")
+                pg.wait_for_selector("#omdb .api-quota-v:has-text('de 5.000 consultas')")
                 pg.fill("#f-omdb-limit", "")
                 pg.press("#f-omdb-limit", "Tab")
-                pg.wait_for_selector("#omdb .api-cota-v:has-text('de 1.000 consultas')")
+                pg.wait_for_selector("#omdb .api-quota-v:has-text('de 1.000 consultas')")
                 pg.eval_on_selector("#omdb", "e => e.scrollIntoView({ block: 'center' })")
                 self.photo(pg, f"card-{width}")
                 self.assertEqual(pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
                 pg.goto(self.base + "/")
                 self.sheet(pg)
-                field = pg.locator(".campo:has(.lbl:has-text('Notas do público e da crítica')), .campo:has(:text('Notas do público e da crítica'))").first
+                field = pg.locator(".form-field:has(.lbl:has-text('Notas do público e da crítica')), .form-field:has(:text('Notas do público e da crítica'))").first
                 field.locator("dd").first.wait_for(state="attached")
                 self.assertEqual([x.strip() for x in field.locator("dd").all_text_contents()], ["8,1 de 10 · 12.345 votos", "87%", "74 de 100"])
                 self.assertEqual(field.locator("dt a").first.get_attribute("href"), "https://www.imdb.com/title/tt0000101/")

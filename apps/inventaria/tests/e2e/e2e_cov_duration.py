@@ -30,12 +30,12 @@ async def body(r, p):
 
     # -- a janela da duração: Total e Ainda dura
     r.eq(await js("""await ha('Sabão', 10, 30); const res = []; T.openDurationRow(IT('Sabão').id); await dorme(60);
-        res.push(tx('[data-dur-lbl]'), topo().querySelector('[data-slot="hoje-sub"]').hidden, topo().querySelector('#ld-qtd').value, topo().querySelector('#ld-un').value);
-        await modo('falta'); res.push(tx('[data-dur-lbl]'), tx('.qty'), tx('[data-slot="hoje-sub"]'), topo().querySelector('#ld-qtd').value);
+        res.push(tx('[data-dur-lbl]'), topo().querySelector('[data-slot="hoje-sub"]').hidden, topo().querySelector('#ld-quantity').value, topo().querySelector('#ld-unit').value);
+        await modo('falta'); res.push(tx('[data-dur-lbl]'), tx('.qty'), tx('[data-slot="hoje-sub"]'), topo().querySelector('#ld-quantity').value);
         await clica('[data-dur="7"]'); res.push(tx('.qty'), tx('[data-slot="hoje-sub"]'));
         await clica('[data-dur="-30"]'); res.push(tx('.qty')); await clica('[data-dur-set="90"]'); res.push(tx('.qty'), tx('[data-dur-set="90"][aria-pressed="true"]'));
         await modo('falta'); res.push(tx('[data-slot="hoje-sub"]'));
-        await modo('total'); res.push(topo().querySelector('#ld-qtd').value, topo().querySelector('#ld-un').value, topo().querySelector('[data-slot="hoje-sub"]').hidden);
+        await modo('total'); res.push(topo().querySelector('#ld-quantity').value, topo().querySelector('#ld-unit').value, topo().querySelector('[data-slot="hoje-sub"]').hidden);
         return res"""),
          ["Duração estimada", True, "1", "30", "Ainda dura quanto tempo?", "ainda 20 dias", "Já passaram 10 dias · nova duração estimada: 1 mês", "20", "ainda 27 dias",
           "Já passaram 10 dias · nova duração estimada: 37 dias", "ainda 1 dia", "ainda 3 meses", "3 meses", "Já passaram 10 dias · nova duração estimada: 100 dias", "100", "1", True],
@@ -67,7 +67,7 @@ async def body(r, p):
          ["O disco está cheio.", True, False, 15, 1, "Sem rede.", 15], "a duração que não gravou: a janela fica; o Desfazer que falha avisa")
     # um consumível apagado em outro aparelho com a janela aberta; o que não existe; semanas, anos e sem duração
     r.eq(await js("""const res = []; T.openDurationRow('nao-ha'); res.push(!!topo());
-        for (const n of ['Café', 'Filtro', 'Esponja']) { T.openDurationRow(IT(n).id); await dorme(50); res.push([topo().querySelector('#ld-qtd').value, topo().querySelector('#ld-un').selectedOptions[0].textContent]); await fecha(); }
+        for (const n of ['Café', 'Filtro', 'Esponja']) { T.openDurationRow(IT(n).id); await dorme(50); res.push([topo().querySelector('#ld-quantity').value, topo().querySelector('#ld-unit').selectedOptions[0].textContent]); await fecha(); }
         await ha('Café', 0, 14); T.openDurationRow(IT('Café').id); await dorme(50); await modo('falta'); res.push(tx('[data-slot="hoje-sub"]'));
         await clica('[data-dur="-30"]'); const x = IT('Café'); T.D.itemById.delete(x.id); __H.length = 0; await clica('[data-dur-ok]', 250); res.push(!!topo(), __H.length); T.derive(); return res"""),
          [False, ["2", "semanas"], ["2", "anos"], ["", "meses"], "Nova duração estimada: 2 semanas", False, 0], "a duração em semanas e em anos, a sem duração e o consumível que não existe mais")

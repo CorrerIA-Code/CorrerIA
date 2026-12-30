@@ -10,7 +10,7 @@ SP = _os.environ.get("E2E_TMP", "/tmp")
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 URL = "file://" + _os.path.join(ROOT, "preview", "resolvia-preview.html")
 H = 50
-CONTROLS = ".btn, .select, .seg, .pick, .field input[type=text], .search-box, .busca-rapida input"
+CONTROLS = ".btn, .select, .seg, .pick, .field input[type=text], .search-box, .search-quick input"
 MEASURE = """(sel) => { const out = [];
   const walk = (root) => { root.querySelectorAll(sel).forEach((e) => { const r = e.getBoundingClientRect();
       if (r.width > 4 && e.offsetHeight && getComputedStyle(e).visibility !== 'hidden' ) out.push([e.offsetHeight, e.className + ' ' + (e.textContent || e.placeholder || '').replace(/\\s+/g, ' ').trim().slice(0, 30)]); });
@@ -55,7 +55,7 @@ async def main():
                 await pg.wait_for_timeout(400)
                 await off(pg, f"{w} px › {tab}")
             await pg.screenshot(path=f"{SP}/shots/rv_heights-{w}.png")
-            await pg.locator(".tab.fab, .top-acts .btn.nova").locator("visible=true").first.click()  # o + ou, no computador, o Adicionar
+            await pg.locator(".tab.fab, .top-acts .btn.new-button").locator("visible=true").first.click()  # o + ou, no computador, o Adicionar
             await pg.wait_for_timeout(600)
             await off(pg, f"{w} px › Nova tarefa")
             await pg.close()

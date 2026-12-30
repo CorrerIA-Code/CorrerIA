@@ -29,7 +29,7 @@ SKIP = """async ([nome, pular, fazer]) => { const el = document.querySelector('c
   return vezes.length; }"""
 CASH = "(el) => { const r = (q) => { const x = el.renderRoot.querySelector(q); if (!x) return null; const b = x.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }; return [r('#cat-puladas'), r('#cat-esquecidas'), r('#cat-rotina')]; }"
 # as linhas de um cartão: [esquerda, alto, largura, altura, a linha em pé (o box-shadow inset)]
-ROWS = "(c) => [...c.querySelectorAll(':scope > .esq-linha')].map((l) => { const b = l.getBoundingClientRect(); return [b.left, b.top, b.width, b.height, getComputedStyle(l).boxShadow.includes('inset')]; })"
+ROWS = "(c) => [...c.querySelectorAll(':scope > .left-line')].map((l) => { const b = l.getBoundingClientRect(); return [b.left, b.top, b.width, b.height, getComputedStyle(l).boxShadow.includes('inset')]; })"
 
 
 def columns(tag, name, ls, two_of):
@@ -78,15 +78,15 @@ async def main():
             check("Esquecidas" in te and "Lavar a louça" in te and "Todo dia" in te and "nunca feita" in te, f"{tag}: Esquecidas, com a frequência e o nunca feita ({te[:160]!r})")
             check("Limpar filtro" in te and "A cada 30 dias" in te, f"{tag}: a de 30 dias, nunca feita em 89 dias")
             # a pior primeiro (a louça, 20 dias de todo dia, antes do resto)
-            names = [t.strip() for t in await left.locator(".esq-row .label").all_inner_texts()]
+            names = [t.strip() for t in await left.locator(".left-row .label").all_inner_texts()]
             check(names and names[0] == "Lavar a louça", f"{tag}: a pior primeiro ({names})")
-            late = await left.locator(".esq-row .hint .late").first.evaluate("(x) => getComputedStyle(x).color")
-            normal = await left.locator(".esq-row .hint").first.evaluate("(x) => getComputedStyle(x).color")
+            late = await left.locator(".left-row .hint .late").first.evaluate("(x) => getComputedStyle(x).color")
+            normal = await left.locator(".left-row .hint").first.evaluate("(x) => getComputedStyle(x).color")
             check(late != normal, f"{tag}: o atraso em vermelho ({late})")
-            check(await left.locator(".esq-anel .ring2").count() == len(names), f"{tag}: o anel quantos de quantos em cada uma")
+            check(await left.locator(".left-ring .ring2").count() == len(names), f"{tag}: o anel quantos de quantos em cada uma")
             # os dois cartões: no fim, depois das seções
             speakers = await a.evaluate(CASH)
-            end = await a.evaluate("(el) => { const s = [...el.renderRoot.querySelectorAll('.panel.cat-sec:not(.esq-card)')].pop(); return s.getBoundingClientRect().bottom; }")
+            end = await a.evaluate("(el) => { const s = [...el.renderRoot.querySelectorAll('.panel.cat-sec:not(.left-card)')].pop(); return s.getBoundingClientRect().bottom; }")
             check(speakers[0][1] >= end - 1, f"{tag}: no fim de Mais › Rotinas")
             # Um embaixo do outro, os dois na largura toda (a das seções de cima), também no computador
             check(speakers[1][1] > speakers[0][1] + speakers[0][3] - 1 and all(abs(c[0] - speakers[2][0]) < 1 and abs(c[2] - speakers[2][2]) < 1 for c in speakers[:2]), f"{tag}: um embaixo do outro, na largura toda ({speakers})")
@@ -96,37 +96,37 @@ async def main():
                 wid = await A.evaluate("() => document.documentElement.scrollWidth")
                 check(wid <= w, f"{tag}: nada passa da largura ({wid})")
             # os botões de cada linha: do mesmo tamanho, na mesma altura
-            pair = left.locator(".esq-linha", has_text="Limpar filtro").locator(".esq-acoes.two")
+            pair = left.locator(".left-line", has_text="Limpar filtro").locator(".left-actions.two")
             bs = [await x.bounding_box() for x in await pair.locator(".btn").all()]
             check(len(bs) == 2 and abs(bs[0]["width"] - bs[1]["width"]) < 2 and abs(bs[0]["y"] - bs[1]["y"]) < 1 and all(abs(x["height"] - 50) < 1.5 for x in bs), f"{tag}: Fazer hoje e Mudar a repetição do mesmo tamanho, 50 px ({[round(x['width']) for x in bs]})")
             # a de hoje (a louça, todo dia), só o Mudar a repetição: a largura toda da linha
-            so = left.locator(".esq-linha", has_text="Lavar a louça").locator(".esq-acoes")
+            so = left.locator(".left-line", has_text="Lavar a louça").locator(".left-actions")
             one, row_b = await so.locator(".btn").bounding_box(), await so.bounding_box()
             check(await so.locator(".btn").count() == 1 and abs(one["width"] - row_b["width"]) < 1, f"{tag}: um botão só, a largura toda ({round(one['width'])} de {round(row_b['width'])})")
             await A.screenshot(path=f"{SP}/shots/cresq-rotinas-{w}.png", full_page=True)
             await pul.screenshot(path=f"{SP}/shots/cresq-puladas-{w}.png")
             await left.screenshot(path=f"{SP}/shots/cresq-esquecidas-{w}.png")
             # o Abrir tudo e o Fechar tudo também cuidam dos dois
-            dt = a.locator(".cat-busca .dobrar-tudo")
+            dt = a.locator(".cat-search-box .fold-all-button")
             if "Fechar" not in (await dt.inner_text()): await dt.click(); await A.wait_for_timeout(200)
             await dt.click(); await A.wait_for_timeout(300)
-            check("fechada" in (await pul.get_attribute("class")).split() and "fechada" in (await left.get_attribute("class")).split(), f"{tag}: o Fechar tudo fecha os dois")
+            check("folded" in (await pul.get_attribute("class")).split() and "folded" in (await left.get_attribute("class")).split(), f"{tag}: o Fechar tudo fecha os dois")
             await dt.click(); await A.wait_for_timeout(300)
-            check("fechada" not in (await left.get_attribute("class")).split(), f"{tag}: o Abrir tudo abre")
+            check("folded" not in (await left.get_attribute("class")).split(), f"{tag}: o Abrir tudo abre")
             if w >= 1000:
                 # Mudar a repetição: o Editar da rotina
-                await left.locator(".esq-freq").first.click(); await A.wait_for_timeout(600)
+                await left.locator(".left-freq").first.click(); await A.wait_for_timeout(600)
                 f = await a.evaluate("(el) => el._form && [el._form.mode, el._form.title]")
                 check(await a.locator(".sheet").count() == 1 and f == ["edit", "Lavar a louça"], f"{tag}: Mudar a repetição abre o Editar da rotina ({f})")
                 await A.keyboard.press("Escape"); await A.wait_for_timeout(400)
                 if await a.locator(".sheet").count(): await A.keyboard.press("Escape"); await A.wait_for_timeout(400)
                 # Fazer hoje: a de amanhã vem para hoje (e a linha perde o botão)
-                row = left.locator(".esq-linha", has_text="Limpar filtro")
-                await row.locator(".esq-hoje").click(); await A.wait_for_timeout(1200)
+                row = left.locator(".left-line", has_text="Limpar filtro")
+                await row.locator(".left-today").click(); await A.wait_for_timeout(1200)
                 today = [e for e in st.events("calendar.casa", TODAY.isoformat() + "T00:00:00-03:00", (TODAY + datetime.timedelta(days=1)).isoformat() + "T00:00:00-03:00", "Limpar filtro")]
                 check(len(today) == 1, f"{tag}: Fazer hoje traz a de amanhã para hoje ({len(today)})")
-                await wait_for(lambda: row.locator(".esq-hoje").count(), 0)
-                check(await row.locator(".esq-hoje").count() == 0, f"{tag}: e o Fazer hoje some da linha")
+                await wait_for(lambda: row.locator(".left-today").count(), 0)
+                check(await row.locator(".left-today").count() == 0, f"{tag}: e o Fazer hoje some da linha")
             await ctx.close()
 
         # a ficha ao lado da Conversa fixada do CorrerIA
@@ -137,7 +137,7 @@ async def main():
         await A.goto(URL + "?painel=1&conversa=1"); await A.wait_for_timeout(2000)
         a = A.locator("cronologia-app")
         await A.evaluate("postMessage({conversa: {aberta: true, fixa: true}}, location.origin)"); await A.wait_for_timeout(500)
-        slot = await a.locator("#lugar-conversa").bounding_box()
+        slot = await a.locator("#place-conversation").bounding_box()
         check(slot is not None and slot["width"] > 200, f"a Conversa aberta e fixada: o lugar dela ({slot})")
         OPEN = "(nome) => { const el = document.querySelector('cronologia-app'); const r = (el._ix().routines || []).find((x) => x.summary === nome && !x.done); if (r) el._openIndexItem(r); return !!r; }"
         opened = await A.evaluate(OPEN, "Tirar o lixo")

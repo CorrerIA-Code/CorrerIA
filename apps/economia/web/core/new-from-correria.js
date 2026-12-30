@@ -8,18 +8,18 @@ import { $, NEW } from "./boot.js";
 import { everything } from "./navigation.js";
 import { state, setState } from "./state.js";
 
-$('novoListaEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ setADDLIST(b.dataset.v); renderListAdd(); } });
-$('novoSetorEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) putSectorAdd(b.dataset.v); });
+$('new-list-choice').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ setADDLIST(b.dataset.v); renderListAdd(); } });
+$('new-aisle-choice').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) putSectorAdd(b.dataset.v); });
 // os campos da janela que fecham pelo título (o aparelho lembra os fechados, como o A cada da Reposição)
 export function renderAddFields(){
   var f = closedFields();
-  Array.prototype.forEach.call($('addArea').querySelectorAll('[data-acampo]'), function(c){
-    var k = c.dataset.acampo, fe = f.indexOf('add-' + k) >= 0, tt = c.querySelector('[data-adobra]'), v = tt.querySelector('.fl-val'), s = c.querySelector('.escolhas');
-    c.classList.toggle('fechado', fe); tt.setAttribute('aria-expanded', String(!fe));
+  Array.prototype.forEach.call($('addArea').querySelectorAll('[data-add-field]'), function(c){
+    var k = c.dataset.addField, fe = f.indexOf('add-' + k) >= 0, tt = c.querySelector('[data-adobra]'), v = tt.querySelector('.fl-val'), s = c.querySelector('.choices');
+    c.classList.toggle('is-closed', fe); tt.setAttribute('aria-expanded', String(!fe));
     if (v && s) v.textContent = '· ' + ((s.querySelector('[aria-pressed="true"]') || {}).textContent || 'Nenhuma');
   });
 }
-export function openAddField(k){ var c = $('addArea').querySelector('[data-acampo="' + k + '"]'); if (c){ c.classList.remove('fechado'); c.querySelector('[data-adobra]').setAttribute('aria-expanded', 'true'); } }
+export function openAddField(k){ var c = $('addArea').querySelector('[data-add-field="' + k + '"]'); if (c){ c.classList.remove('is-closed'); c.querySelector('[data-adobra]').setAttribute('aria-expanded', 'true'); } }
 function foldAddField(tt){
   var k = 'add-' + tt.dataset.adobra, l = closedFields().filter(function(x){ return x !== k; });
   if (tt.getAttribute('aria-expanded') === 'true') l.push(k);
@@ -30,7 +30,7 @@ $('addArea').addEventListener('click', function(e){ var tt = e.target.closest('[
 $('addArea').addEventListener('keydown', function(e){ var tt = e.target.closest('[data-adobra]'); if (tt && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); foldAddField(tt); } });
 // dois por linha; com um número ímpar à vista (sem a IA, sem o Falar, sem o Histórico), o último ocupa a linha
 export function tidiesTiles(){
-  var ts = [].filter.call(document.querySelectorAll('.ler-tiles > .ler-tile'), function(x){ x.style.gridColumn = ''; return !x.hidden && getComputedStyle(x).display !== 'none'; });
+  var ts = [].filter.call(document.querySelectorAll('.read-tiles > .read-tile'), function(x){ x.style.gridColumn = ''; return !x.hidden && getComputedStyle(x).display !== 'none'; });
   if (ts.length % 2) ts[ts.length - 1].style.gridColumn = '1 / -1';
 }
 function openRepeatDialog(){
@@ -44,7 +44,7 @@ function notifiesNew(o){ if (window.parent !== window) window.parent.postMessage
    outros apps; fechada no meio, vai o erro 'salvar', e o CorrerIA avisa */
 export function onWrite(fn){ if (NEW) NEW.aoGravar = fn; else fn(); }
 if (NEW) ['click', 'submit'].forEach(function(ev){  // gravando, o segundo toque não vale; o X, sim
-  $('jnCorpo').addEventListener(ev, function(e){ if (RECORDING){ e.stopPropagation(); e.preventDefault(); } }, true);
+  $('window-body').addEventListener(ev, function(e){ if (RECORDING){ e.stopPropagation(); e.preventDefault(); } }, true);
 });
 function newEnd(ev, names, error){
   if (NEW.fim) return;
@@ -95,7 +95,7 @@ export function newSaved(ok){
 }
 window.addEventListener('message', function(e){
   if (!NEW || e.source !== window.parent || e.origin !== location.origin || !e.data || e.data.novo !== 'fechar') return;
-  if (leaveOpen()){ $('sairJn').hidden = true; DLG.foto = null; closeDialog(); }
+  if (leaveOpen()){ $('leave-window').hidden = true; DLG.foto = null; closeDialog(); }
   else if (DLG) asksClose();
   else if (NEW.novos) newEnd('fechou', null, 'salvar');  // fechada, e a gravação sem resposta
 });

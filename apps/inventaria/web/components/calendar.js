@@ -18,7 +18,7 @@ function calHtml(ym, value, until = "", months = false) {
         <button type="button" class="btn ghost icon" data-cal="-12" aria-label="Ano anterior">${ic("back", "sm")}</button>
         <button type="button" class="tcal-t" data-cal-meses aria-live="polite" aria-label="${y}: voltar aos dias">${y}</button>
         <button type="button" class="btn ghost icon tcal-next" data-cal="12" aria-label="Próximo ano">${ic("chev", "sm")}</button></div>
-        <div class="tcal-m">${SHORT_MONTHS.map((name, k) => html`<button type="button" class="tcal-mes${month(k) === String(value).slice(0, 7) ? " on" : ""}${month(k) === today.slice(0, 7) ? " hoje" : ""}" data-mes="${month(k)}" ?disabled=${until && month(k) > until.slice(0, 7)}>${name}</button>`)}</div></div>`;
+        <div class="tcal-m">${SHORT_MONTHS.map((name, k) => html`<button type="button" class="tcal-month${month(k) === String(value).slice(0, 7) ? " on" : ""}${month(k) === today.slice(0, 7) ? " hoje" : ""}" data-mes="${month(k)}" ?disabled=${until && month(k) > until.slice(0, 7)}>${name}</button>`)}</div></div>`;
   }
   const title = new Date(y, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const monthName = title.charAt(0).toUpperCase() + title.slice(1);

@@ -64,7 +64,7 @@ describe("CR-R41: o último dia do mês e o último dia útil", () => {
   it("os três botões embaixo do Todo mês; o primeiro é o de sempre, no dia da data", () => {
     const a = newOne("conta", { date: "2026-12-10" });
     assert.match(text(screen(a)), /Repete Não Todo mês Todo ano Outro No dia 10 Último dia do mês Último dia útil Calendário/);
-    assert.match(render(screen(a)).html, /class="chip-row c3 no-mes" role="radiogroup" aria-label="Em que dia do mês"/);
+    assert.match(render(screen(a)).html, /class="chip-row c3 in-month" role="radiogroup" aria-label="Em que dia do mês"/);
     assert.deepEqual([marked(a), event(a).start, event(a).rrule], [["no dia 10"], "2026-12-10", "FREQ=MONTHLY"]);
     // só na repetição em meses: no Todo ano, no Não e na rotina de todo dia, não
     for (const x of [newOne("conta", { repeat: "anual" }), newOne("conta", { repeat: "nao" }), newOne("conta", { repeat: "outro", cada: { n: 2, unit: "semanas" } }), newOne("rotina"), newOne("rotina", { freq: "intervalo", intervalU: "dias" }), newOne("remedio", { freq: "intervalo", interval: 2, intervalU: "meses" })]) assert.doesNotMatch(text(screen(x)), /Último dia/);

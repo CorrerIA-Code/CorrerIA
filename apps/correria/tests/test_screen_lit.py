@@ -37,7 +37,7 @@ class SameElement(Screens):
         self.open_(width=1280, height=900)
         self.drawing("""S.tela = 'ronda-editor'; S.editor = { catalogo: [], comodos: [], max: { pergunta: 200, quando: 160, pedido: 300 } };
             S.ed = { id: '', nome: 'Garagem', etapas: ['Luz', 'Porta', 'Gás'].map(t => ({ titulo: t, pergunta: t + ' em ordem?', aberta: true })) };""")
-        r = self.pg.evaluate("""() => { const T = window.CORRERIA_TESTE, rows = () => [...document.querySelectorAll('.rd-etapa')], last = rows()[2]; last.querySelector('textarea').focus();
+        r = self.pg.evaluate("""() => { const T = window.CORRERIA_TESTE, rows = () => [...document.querySelectorAll('.rounds-stage')], last = rows()[2]; last.querySelector('textarea').focus();
             const field = document.activeElement; T.S.ed.etapas.unshift(T.S.ed.etapas.pop()); T.render();
             return [rows()[0] === last, field === document.activeElement, field.value, field.id, rows().length]; }""")
         self.assertEqual(r, [True, True, "Gás em ordem?", "rd-p-0", 3])
@@ -47,7 +47,7 @@ class SameElement(Screens):
         self.open_()
         base = "S.tela = 'celular'; S.cel = { itens: [], onde: [], janelas: [], nunca: false }; S.janela = 'cel-guardar'; S.celG = { id: 'i1', nome: 'Bolo' };"
         self.drawing(base + "S.cel.itens = [{ id: 'i1', nome: 'Bolo', em: '2026-01-05T10:00:00' }];")
-        arrow = "() => [document.querySelectorAll('#cel-onde > .dobra-campo').length, document.querySelectorAll('#cel-onde > b > .seta').length]"
+        arrow = "() => [document.querySelectorAll('#phone-where > .fold-field').length, document.querySelectorAll('#phone-where > b > .arrow').length]"
         self.assertEqual(self.pg.evaluate(arrow), [1, 1])
         self.pg.evaluate("() => { const T = window.CORRERIA_TESTE; T.S.cel.onde = [{ id: 'memoria', app: 'memoria', nome: 'MemorIA', faz: 'Guardar' }]; T.render(); T.render(); }")
         self.assertEqual(self.pg.evaluate(arrow), [0, 0])
@@ -55,7 +55,7 @@ class SameElement(Screens):
     def test_the_unread_number_changes_by_hand_and_in_the_next_paint(self):
         self.open_()
         self.drawing(APPS + "S.tela = 'mais'; S.ch.lista = [{ id: 'c1', titulo: 'Bolo', atualizada: '2026-01-05T10:00:00', mensagens: 1 }]; S.ch.conversa = null; S.ch.novas = {};")
-        read = """n => { const T = window.CORRERIA_TESTE; T.S.tela = 'conversas'; T.S.ch.novas = n ? { c1: n } : {}; T.render(); const b = document.querySelector('#conv-corpo .n-atras'); return [b.hidden, b.textContent, b.getAttribute('aria-label')]; }"""
+        read = """n => { const T = window.CORRERIA_TESTE; T.S.tela = 'conversas'; T.S.ch.novas = n ? { c1: n } : {}; T.render(); const b = document.querySelector('#conv-body .n-behind'); return [b.hidden, b.textContent, b.getAttribute('aria-label')]; }"""
         self.assertEqual(self.pg.evaluate(read, 2), [False, "2", "2 mensagens não lidas"])
         self.assertEqual(self.pg.evaluate(read, 120), [False, "99+", "120 mensagens não lidas"])
         self.assertEqual(self.pg.evaluate(read, 0), [True, "", None])
@@ -64,7 +64,7 @@ class SameElement(Screens):
 class OnlyText(Screens):
     def test_the_answer_of_the_ai_with_the_marks_of_whatsapp(self):
         self.open_()
-        look = "=document.querySelectorAll('.ch-msg.ia .ch-bolha')[0].innerHTML.replace(/<!--.*?-->/g, '')"
+        look = "=document.querySelectorAll('.ch-msg.ai-mark .ch-bubble')[0].innerHTML.replace(/<!--.*?-->/g, '')"
         doc = "https://docs.google.com/document/d/abc_d-1/edit"
         for text, markup in [
             ("*O total _de hoje_ é* 10", "<p><b>O total <i>de hoje</i> é</b> 10</p>"),

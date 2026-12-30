@@ -144,7 +144,7 @@ describe("cada coisa com o seu nome, uma vez só", () => {
     t._missing = "";
     assert.equal(t._whatIsMissing("summary", "Escreva o nome da tarefa."), nothing);
     for (const [field, sentence] of [["summary", 'taskOrItem(target, "Escreva o nome da tarefa.", "Escreva o nome do item.")'], ["name", '"Escreva o nome da lista."']]) {
-      assert.ok(src.includes(`aria-describedby="falta-${field}"`) && src.includes(`\${this._whatIsMissing("${field}", ${sentence})}`), field);
+      assert.ok(src.includes(`aria-describedby="missing-${field}"`) && src.includes(`\${this._whatIsMissing("${field}", ${sentence})}`), field);
     }
   });
 });

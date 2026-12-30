@@ -31,7 +31,7 @@ async def body(r, p):
             ctx, pg = await r.page(b, size, theme_name)
             await pg.goto(app.base + "#/config/integracoes")
             await pg.wait_for_selector("#vis-limit")
-            r.eq([" ".join((await pg.text_content("#p-vision .api-cota-top")).split()), await pg.get_attribute("#vis-limit", "placeholder")],
+            r.eq([" ".join((await pg.text_content("#p-vision .api-quota-top")).split()), await pg.get_attribute("#vis-limit", "placeholder")],
                  ["Usado neste mês0 de 900 fotosrestam 900", "900"], f"[{size}] o limite da tabela")
             box = await pg.locator("#vis-limit").bounding_box()
             r.eq([round(box["height"]), max(0, await pg.evaluate("document.documentElement.scrollWidth - innerWidth"))], [50, 0], f"[{size}] o campo de 50 px, e nada passa da largura")
@@ -41,7 +41,7 @@ async def body(r, p):
         await pg.goto(app.base + "#/config/integracoes")
         await pg.fill("#vis-limit", "2000")
         await pg.press("#vis-limit", "Tab")
-        await pg.wait_for_function("() => document.querySelector('#p-vision .api-cota-v').textContent.includes('2.000')")
+        await pg.wait_for_function("() => document.querySelector('#p-vision .api-quota-v').textContent.includes('2.000')")
         r.eq(app.ok("GET", "api/integracoes")["vision"]["cota"]["proprio"], 2000, "o número da pessoa, guardado")
         app.ok("POST", "api/integracoes/testar", {"servico": "vision"})
         app.ok("PUT", "api/integracoes", {"vision": {"limite": 1}})
@@ -49,7 +49,7 @@ async def body(r, p):
         await pg.wait_for_selector('#p-vision .api-st.bad:has-text("Voltam no dia 1º")')
         await pg.fill("#vis-limit", "")
         await pg.press("#vis-limit", "Tab")
-        await pg.wait_for_function("() => document.querySelector('#p-vision .api-cota-v').textContent.includes('de 900')")
+        await pg.wait_for_function("() => document.querySelector('#p-vision .api-quota-v').textContent.includes('de 900')")
         await pg.goto(app.base + "#/config/dados")
         await pg.wait_for_selector("#p-tables .opts li")
         r.check("Limites do Google" in await pg.text_content("#p-tables") and "Conferida em" in await pg.text_content("#p-tables"), "o cartão Tabelas")

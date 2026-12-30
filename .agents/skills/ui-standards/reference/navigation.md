@@ -27,7 +27,7 @@ A barra, o Agora, o Mais, o alto das telas e o Voltar. As medidas estão em `mea
   sempre: os dois de uma linha começam e
   terminam juntos, com a altura do maior; um fechado fica só com o título; um cartão sozinho usa a largura toda. Quando só uma coluna tem cartões (nas férias, só os remédios), ela usa a largura toda,
   e a lista dela vai em duas colunas. Os itens de uma lista em duas colunas têm a linha fina em pé entre as colunas.
-- **Recolher a barra do lado**: o botão `.side-dobra` (40 px, `panel-left-close` e `panel-left-open`), ao lado do nome do app, recolhe a barra
+- **Recolher a barra do lado**: o botão `.side-fold` (40 px, `panel-left-close` e `panel-left-open`), ao lado do nome do app, recolhe a barra
   para 72 px, e a tela ganha a largura. Ficam o ícone do app e os das telas, cada um com o nome na dica (`title`), e o
   número vermelho no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta (no CorrerIA, fica também
   o Nova conversa). O aparelho lembra. O botão fica fora do Tab, como as setas.

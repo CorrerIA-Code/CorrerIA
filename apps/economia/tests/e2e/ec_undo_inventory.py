@@ -56,10 +56,10 @@ async def main():
 
                 async def purchase(name):
                     await pg.evaluate("n => [...document.querySelectorAll('[data-comprei]')].find(b => b.closest('li, .i-card, .item').textContent.includes(n)).click()", name)
-                    await pg.wait_for_selector("#selDesfazer", state="visible")
+                    await pg.wait_for_selector("#sel-undo", state="visible")
 
                 await purchase("Filtro de água")
-                await pg.click("#selDesfazer")
+                await pg.click("#sel-undo")
                 await until(lambda: len(sent_items) == 2)
                 check(sent_items == [("comprado", {"nome": "Filtro de água", "em": day(0)}), ("desfeito", {"nome": "Filtro de água", "dura_ate": day(-1), "em": day(0)})],
                       f"{w}: a compra e, depois dela, o Dura até de antes ({sent_items})")
@@ -69,7 +69,7 @@ async def main():
                 # sem um Dura até de antes, vai vazio (lá, a validade volta); e o Desfazer dela não repete o da outra
                 sent_items.clear()
                 await purchase("Café Solar 500 g")
-                await pg.click("#selDesfazer")
+                await pg.click("#sel-undo")
                 await until(lambda: len(sent_items) == 2)
                 await pg.wait_for_timeout(700)
                 check(sent_items == [("comprado", {"nome": "Café Solar", "em": day(0)}), ("desfeito", {"nome": "Café Solar", "dura_ate": "", "em": day(0)})], f"{w}: sem o Dura até, vai vazio ({sent_items})")

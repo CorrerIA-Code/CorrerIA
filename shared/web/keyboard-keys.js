@@ -3,7 +3,7 @@
    Arquivo igual em todos os apps. Sem exportar nada: num app com módulos, `import "./keyboard-keys.js"`; numa página comum, <script
    src="keyboard-keys.js">. Os dois põem window.tecladoComputador, que cada app chama uma vez:
 
-   tecladoComputador({ raiz: => document ou o shadowRoot, janelas: ".sheet, .sair-caixa", grupos: ".chip-row, .seg", adicionar: ".tab.fab" })
+   tecladoComputador({ raiz: => document ou o shadowRoot, janelas: ".sheet, .leave-box", grupos: ".chip-row, .seg", adicionar: ".tab.fab" })
 
    O que faz, só com teclado de verdade (o celular não tem Tab nem setas):
    - Com uma janela aberta, o Tab fica dentro dela (a última aberta, a de cima): vai e volta entre os campos e os botões
@@ -19,7 +19,7 @@
    baixo); para cima e para baixo, a opção
    da linha de cima ou de baixo, a mais perto na mesma coluna; sem linha ali, numa janela, o campo de antes ou o seguinte.
    - Busca com lista de resultados: a lista que o app marca com
-   data-resultados, logo depois de um campo de busca (input type=search ou data-busca). No campo, a seta para baixo vai
+   data-results, logo depois de um campo de busca (input type=search ou data-busca). No campo, a seta para baixo vai
    ao primeiro resultado; nos resultados, as setas sobem e descem (para cima no primeiro, volta ao campo), o Home e o
    End vão ao primeiro e ao último, e o Enter escolhe. O Tab pula os resultados: do campo ou de um resultado, vai para o
    que vem depois da lista (com o Shift, de um resultado volta ao campo). Com os resultados em vários cartões (um por
@@ -30,21 +30,21 @@
    cima (o Salvar, o Adicionar: a opção principal, conferida pela cor verde) e, sem janela, no botão verde do cartão onde
    está o foco. Passando o mouse, os dois botões dizem a tecla («Salvar (F4)»). O F1 põe o foco no campo de busca da janela de cima ou, sem
    janela, no da tela (o da barra lateral só quando a tela não tem), com o texto já escolhido; sem busca, nada. O F3 toca no Conversar do alto (a opção conversar: o seletor, ou uma
-   função), sem janela aberta. O Ctrl+> abre tudo e o Ctrl+< fecha tudo; o F6 faz o que o botão diz: o .dobrar-tudo da janela de
+   função), sem janela aberta. O Ctrl+> abre tudo e o Ctrl+< fecha tudo; o F6 faz o que o botão diz: o .fold-all-button da janela de
    cima ou, sem janela, o do cartão onde está o foco, senão o primeiro da tela.
    - A janela e a tela que abrem já com o cursor no campo são do accessibility.js, que recebe daqui as abas (a barra lateral, as abas das
    Configurações, a barra de baixo: a opção abas).
    - O contorno do foco só com o teclado: o jeito da
-   última mexida fica no data-foco do <html> e do host do app (no Shadow DOM): «teclado» com o Tab e as teclas que andam
+   última mexida fica no data-focus do <html> e do host do app (no Shadow DOM): «teclado» com o Tab e as teclas que andam
    (as setas, o Home, o End, o PageUp e o PageDown fora de um campo de texto), «ponteiro» com o mouse e o dedo. O CSS
-   de cada app só desenha o contorno com data-foco="teclado": o foco que o app põe de volta depois de desenhar a tela
+   de cada app só desenha o contorno com data-focus="teclado": o foco que o app põe de volta depois de desenhar a tela
    (o mesmo botão, a linha) não mostra o contorno depois de um clique ou de um toque. */
 (function () {
   if (typeof window === "undefined" || window.tecladoComputador) return;
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
   const ARROWS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, Home: -Infinity, End: Infinity };
   // o botão da ação principal (o Salvar, o Adicionar): o verde de todos os apps
-  const MAIN = ".btn.primary, .btn.pri, .sair-salvar, [data-principal]";
+  const MAIN = ".btn.primary, .btn.pri, .leave-save, [data-principal]";
   const GREEN = "rgb(26, 127, 55)";
   const CARD_ITEM = "form, section, .panel, .card, .sec, [role=dialog]";
   // o Conversar do alto (o balão), em todos os apps
@@ -52,7 +52,7 @@
   // as abas: as linhas da barra lateral (data-caminho), as abas das Configurações e das telas, a barra de baixo
   const TABS = "[data-caminho], [role=tab], .tabs > button, .tabbar > button, #nav button";
   // a barra lateral: a busca dela não é a da tela
-  const LATERAL = "nav, aside, .side, #side, #lado";
+  const LATERAL = "nav, aside, .side, #side, #sidebar";
   // fora do Tab: o Ver mais de uma lista (o texto do botão) e, numa janela, o ‹ Voltar do alto dela
   const SEE_MORE = /^\s*(?:(?:ver|mostrar) (?:mais|menos)\b|mais \d+\s*$)/i;
   const GO_BACK = '[aria-label="Voltar"], [data-voltar]';
@@ -96,11 +96,11 @@
   let focusRoot = null;
   const markFocus = (mode) => {
     const r = focusRoot ? focusRoot() : null;
-    for (const el of [document.documentElement, r && r.host]) if (el && el.getAttribute("data-foco") !== mode) el.setAttribute("data-foco", mode);
+    for (const el of [document.documentElement, r && r.host]) if (el && el.getAttribute("data-focus") !== mode) el.setAttribute("data-focus", mode);
   };
 
   window.tecladoComputador = function (op) {
-    const o = Object.assign({ raiz: () => document, janelas: "", grupos: ".chip-row, .seg, [role=radiogroup], [role=group]", adicionar: "", principal: MAIN, resultados: "[data-resultados]", conversar: TALK, abas: TABS }, op || {});
+    const o = Object.assign({ raiz: () => document, janelas: "", grupos: ".chip-row, .seg, [role=radiogroup], [role=group]", adicionar: "", principal: MAIN, resultados: "[data-results]", conversar: TALK, abas: TABS }, op || {});
     focusRoot = o.raiz;
     const offs = [];
     // o que a tela diz ao leitor de tela e a linha que se move pelo teclado (accessibility.js); antes das teclas daqui
@@ -256,7 +256,7 @@
       const root = o.raiz();
       const box = topDialog(root, o.janelas);
       const where = box || root;
-      const bs = where ? [...where.querySelectorAll(".dobrar-tudo")].filter((b) => !b.hidden && !b.disabled && !b.closest("[inert]") && visible(b)) : [];
+      const bs = where ? [...where.querySelectorAll(".fold-all-button")].filter((b) => !b.hidden && !b.disabled && !b.closest("[inert]") && visible(b)) : [];
       if (!bs.length) return null;
       const a = active();
       const card = !box && a && a.closest && a !== document.body ? a.closest(CARD_ITEM) : null;
@@ -279,7 +279,7 @@
         if (b === addButton()) hint(b, "F2");
         else if (b === mainButton()) hint(b, "F4");
         else if (b === talkButton()) hint(b, "F3");
-        else if (b.matches(".dobrar-tudo") && b === foldButton()) hint(b, b.getAttribute("data-estado") === "fechar" ? "F6 ou Ctrl+<" : "F6 ou Ctrl+>");
+        else if (b.matches(".fold-all-button") && b === foldButton()) hint(b, b.getAttribute("data-estado") === "fechar" ? "F6 ou Ctrl+<" : "F6 ou Ctrl+>");
       },
       true,
     );
@@ -577,59 +577,59 @@
     if (isShadow && !scroller) return () => {};
     const styleParent = isShadow ? root : document.head;
     const hostParent = isShadow ? scroller : document.body;
-    if (!hostParent || !styleParent || (isShadow ? root.querySelector?.("#mwg-rolagem-css") : document.getElementById?.("mwg-rolagem-css"))) return () => {};
+    if (!hostParent || !styleParent || (isShadow ? root.querySelector?.("#mwg-scroll-css") : document.getElementById?.("mwg-scroll-css"))) return () => {};
     const st = document.createElement("style");
-    st.id = "mwg-rolagem-css";
+    st.id = "mwg-scroll-css";
     const mkSvg = (t) => (document.createElementNS ? document.createElementNS("http://www.w3.org/2000/svg", t) : document.createElement(t));
-    const button = (background, text) => `.mwg-topo{position:fixed;right:16px;bottom:var(--mwg-baixo,calc(16px + env(safe-area-inset-bottom,0px)));z-index:25;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 16%,${background});background:${background};color:${text};box-shadow:0 4px 16px rgba(0,0,0,.16);display:grid;place-items:center;cursor:pointer;visibility:hidden;opacity:0;pointer-events:none;translate:0 12px;transition:visibility .22s,opacity .22s ease,translate .22s ease}`;
+    const button = (background, text) => `.mwg-top{position:fixed;right:16px;bottom:var(--mwg-bottom,calc(16px + env(safe-area-inset-bottom,0px)));z-index:25;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 16%,${background});background:${background};color:${text};box-shadow:0 4px 16px rgba(0,0,0,.16);display:grid;place-items:center;cursor:pointer;visibility:hidden;opacity:0;pointer-events:none;translate:0 12px;transition:visibility .22s,opacity .22s ease,translate .22s ease}`;
     const common = [
-      ".mwg-topo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}",
-      "@media (min-width:900px){.mwg-topo{bottom:var(--mwg-baixo,24px);right:24px}}",
-      "@media (prefers-reduced-motion:reduce){.mwg-topo{transition:none}}",
+      ".mwg-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}",
+      "@media (min-width:900px){.mwg-top{bottom:var(--mwg-bottom,24px);right:24px}}",
+      "@media (prefers-reduced-motion:reduce){.mwg-top{transition:none}}",
     ];
     // na Conversa: o lugar (no meio da lista, acima da caixa de escrever) e só longe do fim
     const end = (e) => [
-      `${e}[data-rolagem-modo='fim'] .mwg-topo{left:calc(var(--mwg-fim-x,50%) - 22px);right:auto;bottom:var(--mwg-fim-y,24px)}`,
-      `${e}[data-rolagem-modo='fim']:not([data-longe='1']) .mwg-topo{visibility:hidden;opacity:0;pointer-events:none;translate:0 12px}`,
-      `${e}[data-rolagem-modo='fim'][data-longe='1'] .mwg-topo{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}`,
+      `${e}[data-scroll-mode='fim'] .mwg-top{left:calc(var(--mwg-end-x,50%) - 22px);right:auto;bottom:var(--mwg-end-y,24px)}`,
+      `${e}[data-scroll-mode='fim']:not([data-far='1']) .mwg-top{visibility:hidden;opacity:0;pointer-events:none;translate:0 12px}`,
+      `${e}[data-scroll-mode='fim'][data-far='1'] .mwg-top{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}`,
     ];
     st.textContent = isShadow
       ? [
-          ".mwg-prog{position:sticky;left:0;top:0;width:100%;height:2.5px;margin-bottom:-2.5px;pointer-events:none;z-index:20;transform-origin:0 50%;transform:scaleX(0);background:var(--rv-accent,#1a7f37)}",
-          "@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:scroll()){@keyframes mwg-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.mwg-prog{animation:mwg-grow auto linear both;animation-timeline:scroll(nearest block)}}}",
-          ".mwg-sentinela{height:0;width:0;visibility:hidden;pointer-events:none}",
+          ".mwg-progress{position:sticky;left:0;top:0;width:100%;height:2.5px;margin-bottom:-2.5px;pointer-events:none;z-index:20;transform-origin:0 50%;transform:scaleX(0);background:var(--rv-accent,#1a7f37)}",
+          "@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:scroll()){@keyframes mwg-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.mwg-progress{animation:mwg-grow auto linear both;animation-timeline:scroll(nearest block)}}}",
+          ".mwg-sentinel{height:0;width:0;visibility:hidden;pointer-events:none}",
           button("var(--rv-surface,#fff)", "var(--rv-text,#111)"),
           ...common,
-          ".mwg-topo:focus-visible{outline:2px solid var(--rv-accent,#1a7f37);outline-offset:2px}",
-          "main[data-rolado='1'] .mwg-topo{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}",
+          ".mwg-top:focus-visible{outline:2px solid var(--rv-accent,#1a7f37);outline-offset:2px}",
+          "main[data-scrolled='1'] .mwg-top{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}",
           ...end("main"),
-          ".root:has(.sheet,.sair-caixa,dialog[open]) .mwg-topo{visibility:hidden!important;opacity:0!important;pointer-events:none!important}",
+          ".root:has(.sheet,.leave-box,dialog[open]) .mwg-top{visibility:hidden!important;opacity:0!important;pointer-events:none!important}",
         ].join("\n")
       : [
-          ".mwg-prog{position:fixed;left:0;top:0;width:100%;height:2.5px;pointer-events:none;z-index:28;transform-origin:0 50%;transform:scaleX(0);background:var(--a,var(--accent,var(--verde,#1a7f37)))}",
-          "@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:scroll()){@keyframes mwg-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.mwg-prog{animation:mwg-grow auto linear both;animation-timeline:scroll(root block)}}}",
+          ".mwg-progress{position:fixed;left:0;top:0;width:100%;height:2.5px;pointer-events:none;z-index:28;transform-origin:0 50%;transform:scaleX(0);background:var(--a,var(--accent,var(--green,#1a7f37)))}",
+          "@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:scroll()){@keyframes mwg-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.mwg-progress{animation:mwg-grow auto linear both;animation-timeline:scroll(root block)}}}",
           "html{container-type:scroll-state}",
-          ".mwg-sentinela{position:absolute;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none}",
+          ".mwg-sentinel{position:absolute;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none}",
           button("var(--surface,var(--card,#fff))", "var(--ink,var(--text,#111))"),
           ...common,
-          ".mwg-topo:focus-visible{outline:2px solid var(--a,var(--accent,#1a7f37));outline-offset:2px}",
-          "html[data-rolado='1'] .mwg-topo{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}",
-          "@supports (container-type:scroll-state){@container scroll-state(scrollable:top){.mwg-topo{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}}}",
+          ".mwg-top:focus-visible{outline:2px solid var(--a,var(--accent,#1a7f37));outline-offset:2px}",
+          "html[data-scrolled='1'] .mwg-top{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}",
+          "@supports (container-type:scroll-state){@container scroll-state(scrollable:top){.mwg-top{visibility:visible;opacity:1;pointer-events:auto;translate:0 0}}}",
           ...end("html"),
-          "body:has(dialog[open],.veu,.folha.on,.chat.on,.janela:not([hidden]),.jn-fundo:not([hidden]),.sair-fundo:not([hidden])) .mwg-topo{visibility:hidden!important;opacity:0!important;pointer-events:none!important}",
+          "body:has(dialog[open],.veil,.page-sheet.on,.chat.on,.window:not([hidden]),.window-backdrop:not([hidden]),.leave-backdrop:not([hidden])) .mwg-top{visibility:hidden!important;opacity:0!important;pointer-events:none!important}",
         ].join("\n");
     styleParent.appendChild(st);
     const prog = document.createElement("div");
-    prog.className = "mwg-prog";
+    prog.className = "mwg-progress";
     prog.setAttribute("aria-hidden", "true");
     const sent = document.createElement("div");
-    sent.className = "mwg-sentinela";
+    sent.className = "mwg-sentinel";
     sent.setAttribute("aria-hidden", "true");
     hostParent.insertBefore(sent, hostParent.firstChild || null);
     hostParent.insertBefore(prog, sent);
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "mwg-topo";
+    btn.className = "mwg-top";
     btn.setAttribute("aria-label", "Ir para o começo");
     btn.setAttribute("title", "Ir para o começo");
     const svg = mkSvg("svg");
@@ -720,8 +720,8 @@
       const low = bottomBar();
       if (low !== null && low !== lowBefore) {
         lowBefore = low;
-        if (low > 0) btn.style.setProperty("--mwg-baixo", low + 12 + "px");
-        else btn.style.removeProperty("--mwg-baixo");
+        if (low > 0) btn.style.setProperty("--mwg-bottom", low + 12 + "px");
+        else btn.style.removeProperty("--mwg-bottom");
       }
       // o Lit, ao trocar a tela, limpa o <main> depois da marca dele: o que foi posto aqui volta para o começo do <main>
       if (hostParent.isConnected !== false && !(btn.parentNode && sent.parentNode && prog.parentNode)) {
@@ -738,16 +738,16 @@
         btn.setAttribute("aria-label", text);
         btn.setAttribute("title", text);
         path.setAttribute("d", now ? ARROW_DOWN : ARROW_UP);
-        if (now) targetState.setAttribute("data-rolagem-modo", "fim");
-        else targetState.removeAttribute("data-rolagem-modo");
+        if (now) targetState.setAttribute("data-scroll-mode", "fim");
+        else targetState.removeAttribute("data-scroll-mode");
       }
-      if (!conversation) return targetState.removeAttribute("data-longe");
-      targetState.setAttribute("data-longe", missing() > FAR ? "1" : "0");
+      if (!conversation) return targetState.removeAttribute("data-far");
+      targetState.setAttribute("data-far", missing() > FAR ? "1" : "0");
       const r = conversation.getBoundingClientRect();
       const foot = base.querySelector?.("[data-rolagem-pe]");
       const rp = foot && foot.getClientRects().length ? foot.getBoundingClientRect() : null;
-      btn.style.setProperty("--mwg-fim-x", Math.round(r.left + r.width / 2) + "px");
-      btn.style.setProperty("--mwg-fim-y", (rp ? Math.max(0, Math.round((window.innerHeight || 0) - rp.top)) + 12 : 24) + "px");
+      btn.style.setProperty("--mwg-end-x", Math.round(r.left + r.width / 2) + "px");
+      btn.style.setProperty("--mwg-end-y", (rp ? Math.max(0, Math.round((window.innerHeight || 0) - rp.top)) + 12 : 24) + "px");
     };
     let board = false;
     const schedule = () => {
@@ -780,7 +780,7 @@
     let io = null;
     if ((isShadow || !(typeof CSS !== "undefined" && CSS.supports?.("container-type", "scroll-state"))) && typeof IntersectionObserver === "function") {
       io = new IntersectionObserver((entries) => {
-        for (const en of entries) targetState?.setAttribute("data-rolado", en.isIntersecting ? "0" : "1");
+        for (const en of entries) targetState?.setAttribute("data-scrolled", en.isIntersecting ? "0" : "1");
       }, isShadow ? { root: scroller } : undefined);
       io.observe(sent);
     }
@@ -800,17 +800,17 @@
       scrollable.removeEventListener?.("scroll", schedule, { passive: true });
       capture.removeEventListener?.("scroll", schedule, { passive: true, capture: true });
       window.removeEventListener?.("resize", schedule);
-      targetState.removeAttribute?.("data-rolagem-modo");
-      targetState.removeAttribute?.("data-longe");
+      targetState.removeAttribute?.("data-scroll-mode");
+      targetState.removeAttribute?.("data-far");
       for (const el of [st, prog, sent, btn]) if (el.parentNode) el.parentNode.removeChild(el);
     };
   }
 
   // Marca o termo procurado na área da raiz, sem acento nem maiúscula (o CSS Custom Highlight, sem mexer no texto). Fica de
   // fora o que não é resultado: os campos, a barra lateral e o alto da tela.
-  const OUT_MARK = "script, style, input, textarea, .busca-rapida, .busca, .search-box, [data-busca-fora], nav, aside, .side, #side, .brand-head, .top-acts, #tabbar";
+  const OUT_MARK = "script, style, input, textarea, .search-quick, .search, .search-box, [data-search-outside], nav, aside, .side, #side, .brand-head, .top-acts, #tabbar";
   const planData = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  function highlightSearch(root, searchTerm, name = "busca-rapida") {
+  function highlightSearch(root, searchTerm, name = "search-quick") {
     if (typeof CSS === "undefined" || !CSS.highlights || typeof Highlight === "undefined" || typeof Range === "undefined") return 0;
     CSS.highlights.delete(name);
     const q = planData(String(searchTerm || "")).replace(/\s+/g, " ").trim();

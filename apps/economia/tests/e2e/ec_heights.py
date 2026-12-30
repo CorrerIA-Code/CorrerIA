@@ -10,10 +10,10 @@ from playwright.async_api import async_playwright
 from base_e2e import CEP, App, open_more, category, check, page, summary, shot
 
 H = 50
-CONTROL_LIST = ".btn, .ghost.big, input.field, select.field, .seg:not(.escolhas), .seg.escolhas > button, .pick, .mais-abas"  # As escolhas, botão por botão (em 320 px são duas linhas)
-# Na linha da contagem da Minha lista (.lista-barra), o modo de ver, o Comparar e o Selecionar ficam sem caixa, na cor do app, como o Selecionar dos
+CONTROL_LIST = ".btn, .ghost.big, input.field, select.field, .seg:not(.choices), .seg.choices > button, .pick, .more-tab-row"  # As escolhas, botão por botão (em 320 px são duas linhas)
+# Na linha da contagem da Minha lista (.list-bar), o modo de ver, o Comparar e o Selecionar ficam sem caixa, na cor do app, como o Selecionar dos
 # outros apps: fora da conta dos 50 px
-MEASURE_IT = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.getBoundingClientRect().width > 4 && !e.closest('.tabbar, #lado, .lista-barra'))
+MEASURE_IT = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.getBoundingClientRect().width > 4 && !e.closest('.tabbar, #sidebar, .list-bar'))
   .map(e => [e.offsetHeight, (e.className || e.tagName) + ' ' + (e.textContent || e.placeholder || '').replace(/\\s+/g, ' ').trim().slice(0, 30)])"""
 OFFERS = {"versao": 2, "gerado_em": "2026-11-01T10:00:00-03:00", "categorias": [category("mercados", [("merc-mercado-sol", "Mercado Sol", 1.0), ("merc-atacado-norte", "Atacado Norte", 2.0)])],
            "lista": [{"produto": "Arroz 5 kg", "precos": {"merc-mercado-sol": 24.9, "merc-atacado-norte": 22.9}}]}
@@ -22,10 +22,10 @@ OFFERS = {"versao": 2, "gerado_em": "2026-11-01T10:00:00-03:00", "categorias": [
 # E nenhum texto cortado nos botões das linhas (o cartão do item, as lojas e as ofertas)
 CLIPPED = """() => {
   const ctx = document.createElement('canvas').getContext('2d');
-  const botoes = [...document.querySelectorAll('.i-botoes > button, .loja-botoes > button, .d-acts > .d-btn')].filter(e => e.offsetParent && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1))
+  const botoes = [...document.querySelectorAll('.i-buttons > button, .store-buttons > button, .d-acts > .d-btn')].filter(e => e.offsetParent && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1))
     .map(e => e.textContent.replace(/\\s+/g, ' ').trim());
   // 1.36.1: a caixa de seleção fechada também (o Setor automático saía Setor auto...): a opção mais longa cabe
-  const caixas = [...document.querySelectorAll('.i-botoes > select')].filter(e => e.offsetParent).flatMap(e => {
+  const caixas = [...document.querySelectorAll('.i-buttons > select')].filter(e => e.offsetParent).flatMap(e => {
     const cs = getComputedStyle(e); ctx.font = cs.font;
     const livre = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     return [...e.options].filter(o => ctx.measureText(o.text).width > livre + 1).map(o => o.text);
@@ -35,11 +35,11 @@ CLIPPED = """() => {
 
 
 # o zoom de 2: sem ele, o Chrome do teste diz 1px para a borda de 1.5
-DRAWING = """() => { const s = {}, z = document.documentElement.style; z.zoom = 2; [...document.querySelectorAll('.btn, .ghost.big')].filter((e) => e.offsetParent && !e.closest('.lista-barra, .top-acts, .tabbar, #lado')).forEach((e) => {
+DRAWING = """() => { const s = {}, z = document.documentElement.style; z.zoom = 2; [...document.querySelectorAll('.btn, .ghost.big')].filter((e) => e.offsetParent && !e.closest('.list-bar, .top-acts, .tabbar, #sidebar')).forEach((e) => {
   const c = getComputedStyle(e), i = [...e.children].find((x) => x.tagName === 'svg' && x.getClientRects().length);
   s[[c.borderTopWidth, c.borderTopLeftRadius, i ? c.columnGap + ' ' + getComputedStyle(i).width : ''].join(' ').trim()] = e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 30); }); z.zoom = ''; return s; }"""
 LETTERS = """() => { const t = [34, 23, 22, 20, 17, 16, 15, 14, 13.5, 13, 12], fora = {}, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { const e = n.parentElement; if (!n.nodeValue.trim() || !e.offsetParent || e.closest('.recibo, .brand, .uso-tile > .v, [style*="font-size"]')) continue;
+  while ((n = w.nextNode())) { const e = n.parentElement; if (!n.nodeValue.trim() || !e.offsetParent || e.closest('.receipt, .brand, .usage-tile > .v, [style*="font-size"]')) continue;
     const f = parseFloat(getComputedStyle(e).fontSize); if (!t.includes(f)) fora[f] = (e.className || e.tagName) + ': ' + n.nodeValue.trim().slice(0, 24); }
   return fora; }"""
 # onde um toque a d px do meio do botão, para cima e para baixo, ainda é do botão
@@ -60,15 +60,15 @@ async def verify(pg, where):
     check(not clipped, f"{where}: nenhum botão com o texto cortado {clipped[:4]}")
 
 
-# As Ações do item, na largura do cartão: duas colunas iguais em todas as linhas, o botão sozinho na largura toda e 8 px entre tudo (antes, o .i-tam
+# As Ações do item, na largura do cartão: duas colunas iguais em todas as linhas, o botão sozinho na largura toda e 8 px entre tudo (antes, o .i-size
 # encolhia cada grade). No meio delas, o Onde comprar em botões, com o título e 18 px em cima e embaixo
 ACTIONS = """async () => {
-  const d = document.querySelector('#v-lista details.i-acoes-det'); if (!d) return null;
+  const d = document.querySelector('#v-lista details.i-actions-detail'); if (!d) return null;
   d.open = true; await new Promise((r) => setTimeout(r, 150));
-  const dd = document.querySelector('#v-lista details.i-acoes-det'), t = dd.querySelector('.i-tam').getBoundingClientRect();
-  return [Math.round(t.width), [...dd.querySelectorAll('.i-actions > *, .i-botoes > *')].filter((e) => e.offsetParent).map((e) => {
+  const dd = document.querySelector('#v-lista details.i-actions-detail'), t = dd.querySelector('.i-size').getBoundingClientRect();
+  return [Math.round(t.width), [...dd.querySelectorAll('.i-actions > *, .i-buttons > *')].filter((e) => e.offsetParent).map((e) => {
     const r = e.getBoundingClientRect(); return [Math.round(r.left - t.left), Math.round(t.right - r.right), Math.round(r.top), Math.round(r.bottom), Math.round(r.width)]; }),
-    (() => { const o = dd.querySelector('.i-onde'); if (!o) return null; const r = o.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })()];
+    (() => { const o = dd.querySelector('.i-where'); if (!o) return null; const r = o.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })()];
 }"""
 
 
@@ -94,7 +94,7 @@ def actions_ok(m):
 # branca de 24, no claro e no escuro
 CORNERS = """() => { const um = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility());
   const r = (s) => um(s).map((e) => getComputedStyle(e).borderTopLeftRadius);
-  return [r('.panel, .menu-list, .opps, .alto-lista'), r('.btn, .ghost.big'), r('.seg button, .pick'), r('input.field, select.field'),
+  return [r('.panel, .menu-list, .opps, .upper-list'), r('.btn, .ghost.big'), r('.seg button, .pick'), r('input.field, select.field'),
     um('input.switch').map((s) => { const c = getComputedStyle(s, '::after'); return [s.offsetWidth, s.offsetHeight, c.width, c.height, c.top, c.left, c.backgroundColor].join(' '); })]; }"""
 
 
@@ -124,14 +124,14 @@ async def main():
                 b, pg = await page(p, width, height, tap=not pc)
                 await pg.goto(app.url)
                 await pg.wait_for_timeout(1200)
-                await pg.click('#lado [data-lado="lista"]' if pc else '.tabbar [data-view="lista"]')
+                await pg.click('#sidebar [data-lado="lista"]' if pc else '.tabbar [data-view="lista"]')
                 await pg.wait_for_timeout(400)
                 await verify(pg, f"{width} px › Minha lista")
                 m = await pg.evaluate(ACTIONS)
                 check(actions_ok(m), f"{width} px › as Ações do item na largura do cartão, duas colunas iguais, 8 px entre tudo ({m})")
-                await pg.evaluate("() => { const d = document.querySelector('#v-lista details.i-outras'); if (d) d.open = true; }")
+                await pg.evaluate("() => { const d = document.querySelector('#v-lista details.i-more'); if (d) d.open = true; }")
                 await pg.wait_for_timeout(200)
-                for sel in (".i-limpa-preco", ".esc-btn"):  # 22 e 30 px desenhados
+                for sel in (".i-clear-price", ".choice-btn"):  # 22 e 30 px desenhados
                     t = await pg.evaluate(TAP, [sel, 19])
                     check(t and t[1] <= 30 and t[2:] == [True, True], f"{width} px › {sel}: o mesmo desenho, com 40 px de toque ({t})")
                 if not pc:  # o Roteiro (a Compra rápida, de 1.16.0 a 1.25, saiu na 1.26.0)
@@ -139,17 +139,17 @@ async def main():
                     await pg.wait_for_timeout(300)
                     await verify(pg, f"{width} px › Roteiro")
                 # Encarte ou print de preços abre na janela pelo + Adicionar / + da barra (não fica solto em Ofertas)
-                await pg.click('#lado [data-lado="ofertas"]' if pc else '.tabbar [data-view="ofertas"]')
+                await pg.click('#sidebar [data-lado="ofertas"]' if pc else '.tabbar [data-view="ofertas"]')
                 await pg.wait_for_timeout(400)
-                check(await pg.locator("#v-ofertas #encBtn").count() == 0, f"{width} px › sem o botão Encarte solto em Ofertas")
-                await pg.click("#adicionarTop" if pc else "#tabAdd")
+                check(await pg.locator("#v-ofertas #flyer-btn").count() == 0, f"{width} px › sem o botão Encarte solto em Ofertas")
+                await pg.click("#add-top" if pc else "#tabAdd")
                 await pg.wait_for_timeout(300)
                 await verify(pg, f"{width} px › a janela do Adicionar nas Ofertas")
-                ic = await pg.evaluate("() => { const f = (s) => { const e = document.querySelector(s + ' svg'); return e ? e.innerHTML : s; }; return [f('#jnIc'), f('#v-ofertas .h-ic')]; }")
+                ic = await pg.evaluate("() => { const f = (s) => { const e = document.querySelector(s + ' svg'); return e ? e.innerHTML : s; }; return [f('#window-ic'), f('#v-ofertas .h-ic')]; }")
                 check("m21 15-3.1-3.1" in ic[0] and ic[0] != ic[1], f"{width} px › a janela do Encarte com o ícone dela, não o do Resumo ({ic[0][:60]})")
-                w = await pg.evaluate("() => { const b = document.getElementById('encBtn'); return b && b.checkVisibility() ? [Math.round(b.getBoundingClientRect().width), Math.round(b.closest('.row-form').getBoundingClientRect().width), b.offsetHeight] : null; }")
+                w = await pg.evaluate("() => { const b = document.getElementById('flyer-btn'); return b && b.checkVisibility() ? [Math.round(b.getBoundingClientRect().width), Math.round(b.closest('.row-form').getBoundingClientRect().width), b.offsetHeight] : null; }")
                 check(w and w[2] == H and (w[0] == 280 if pc else abs(w[0] - w[1]) <= 1), f"{width} px › Encarte ou print de preços na janela, altura padrão ({w})")
-                await pg.click("#jnX")
+                await pg.click("#window-x")
                 await pg.wait_for_timeout(200)
                 for where in ("casa", "lojas", "integracoes", "dados", "aparencia", "opcoes"):
                     await open_more(pg, where, computer=pc)

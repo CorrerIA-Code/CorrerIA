@@ -11,10 +11,10 @@ export const PanelSearch = (Base) =>
   class extends Base {
     /** A lista dos achados do Procurar (520 px) presa ao campo e sempre dentro da tela (o findsLeft). */
     _findsFit() {
-      const l = this.renderRoot && this.renderRoot.querySelector && this.renderRoot.querySelector("#pn-achados");
+      const l = this.renderRoot && this.renderRoot.querySelector && this.renderRoot.querySelector("#wall-findings");
       if (!l) return;
       const x = `${findsLeft(l.parentElement.getBoundingClientRect(), l.offsetWidth, document.documentElement.clientWidth)}px`;
-      if (l.style.getPropertyValue("--achados-x") !== x) l.style.setProperty("--achados-x", x);
+      if (l.style.getPropertyValue("--findings-x") !== x) l.style.setProperty("--findings-x", x);
     }
 
     /**
@@ -24,14 +24,14 @@ export const PanelSearch = (Base) =>
     _pnSearchField() {
       const q = String(this._pnBusca || "");
       const opened = !!this._pnBuscaAberta && !!q.trim();
-      return html`<form class="pn-busca ${q ? "tem" : ""}" role="search" data-no-cursor @submit=${(e) => e.preventDefault()}
+      return html`<form class="wall-search ${q ? "has" : ""}" role="search" data-no-cursor @submit=${(e) => e.preventDefault()}
           @focusin=${() => (this._pnBuscaAberta = true)}
           @focusout=${(e) => {
             if (!e.currentTarget.contains(e.relatedTarget)) this._pnBuscaAberta = false;
           }}>
           ${icon("search")}
-          <input id="pn-busca-q" type="search" .value=${q} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar na tela: compromissos, rotinas, remédios, contas, tarefas, anotações e deméritos"
-            aria-expanded=${opened ? "true" : "false"} aria-controls="pn-achados"
+          <input id="wall-search-q" type="search" .value=${q} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar na tela: compromissos, rotinas, remédios, contas, tarefas, anotações e deméritos"
+            aria-expanded=${opened ? "true" : "false"} aria-controls="wall-findings"
             @input=${(e) => {
               this._pnBusca = e.target.value;
               this._pnBuscaAberta = true;
@@ -42,7 +42,7 @@ export const PanelSearch = (Base) =>
               e.stopPropagation(); // not the Esc of the Tela cheia
               this._pnBusca = "";
             }} />
-          ${q ? html`<button type="button" class="pn-busca-x" tabindex="-1" aria-label="Limpar a busca" @click=${() => (this._pnBusca = "")}>${icon("x")}</button>` : nothing}
+          ${q ? html`<button type="button" class="wall-search-x" tabindex="-1" aria-label="Limpar a busca" @click=${() => (this._pnBusca = "")}>${icon("x")}</button>` : nothing}
           ${opened ? this._pnFound(new Date(this._now)) : nothing}
         </form>`;
     }
@@ -121,21 +121,21 @@ export const PanelSearch = (Base) =>
           return this._openIndexItem(it);
         };
         const color = x.gerencia ? colorById("ouro") : x.kind === "anotacao" ? this._memoColor(it.cor) : x.kind === "demerito" ? colorById("vermelho") : this._pnColor(x);
-        return html`<button type="button" class="pn-ach ${x.late ? "late" : ""} ${x.agora ? "agora" : ""}" role="option" style=${colorVars(color, this._dark)} @pointerdown=${keep} @click=${open}>
-          <span class="pn-ic" aria-hidden="true">${icon(KIND_IC[x.kind] || "calendar")}</span>
-          <span class="pn-ach-tx"><b>${it.summary}</b>${where.filter(Boolean).length ? html`<small>${where.filter(Boolean).join(" · ")}</small>` : nothing}</span>
-          <span class="pn-ach-q">${whenPanel(x, now)}</span>
+        return html`<button type="button" class="wall-finding ${x.late ? "late" : ""} ${x.agora ? "agora" : ""}" role="option" style=${colorVars(color, this._dark)} @pointerdown=${keep} @click=${open}>
+          <span class="wall-ic" aria-hidden="true">${icon(KIND_IC[x.kind] || "calendar")}</span>
+          <span class="wall-finding-tx"><b>${it.summary}</b>${where.filter(Boolean).length ? html`<small>${where.filter(Boolean).join(" · ")}</small>` : nothing}</span>
+          <span class="wall-finding-q">${whenPanel(x, now)}</span>
         </button>`;
       };
       // Sem nada, a frase e o Limpar de toda busca (o campo continua com o cursor), sem uma lista vazia para o leitor de tela
-      if (r && !r.grupos.length) return html`<div class="pn-achados" id="pn-achados" @pointerdown=${keep}>${this._searchNothing("", "", () => (this._pnBusca = ""))}</div>`;
+      if (r && !r.grupos.length) return html`<div class="wall-findings" id="wall-findings" @pointerdown=${keep}>${this._searchNothing("", "", () => (this._pnBusca = ""))}</div>`;
       const body = !r
-        ? html`<p class="pn-ach-dica">Escreva mais uma letra: acha compromissos, rotinas, remédios, contas, tarefas, anotações e deméritos, também dos próximos dias.</p>`
+        ? html`<p class="wall-finding-tip">Escreva mais uma letra: acha compromissos, rotinas, remédios, contas, tarefas, anotações e deméritos, também dos próximos dias.</p>`
         : r.grupos.map(
-            (g) => html`<div class="pn-ach-grp" role="presentation">${icon(KIND_IC[g.kind] || "calendar")}<span>${g.nome}</span><small>${g.total}</small></div>
+            (g) => html`<div class="wall-finding-grp" role="presentation">${icon(KIND_IC[g.kind] || "calendar")}<span>${g.nome}</span><small>${g.total}</small></div>
               ${repeat(g.lista, (x) => `${x.kind}|${x.ref.key || `${x.ref.cal}|${x.ref.uid}`}`, line)}
-              ${g.total > g.lista.length ? html`<p class="pn-ach-mais">e mais ${g.total - g.lista.length}: escreva mais do nome.</p>` : nothing}`,
+              ${g.total > g.lista.length ? html`<p class="wall-finding-more">e mais ${g.total - g.lista.length}: escreva mais do nome.</p>` : nothing}`,
           );
-      return html`<div class="pn-achados" id="pn-achados" role="listbox" tabindex="-1" aria-label="Achados" data-resultados @pointerdown=${keep}>${body}</div>`;
+      return html`<div class="wall-findings" id="wall-findings" role="listbox" tabindex="-1" aria-label="Achados" data-results @pointerdown=${keep}>${body}</div>`;
     }
   };

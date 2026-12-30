@@ -26,12 +26,12 @@ with sync_playwright() as p:
     yes({'Eletrônicos', 'Móveis', 'Outros'} <= set(cats) and cats[-1] == 'Outros', 'categorias de costume (sem o InventarIA), Outros por último', cats)
     pg.click('[data-a="f-dividir"][data-v="1"]'); pg.wait_for_timeout(300)
     is_equal(pg.locator('[data-fparte]').count(), len(cats), 'separar: um campo por categoria')
-    yes(pg.get_attribute('#f-valor', 'readonly') is not None, 'separado, o total não se digita')
+    yes(pg.get_attribute('#f-value', 'readonly') is not None, 'separado, o total não se digita')
     for k, v in PARTS.items():
         pg.locator(f'[data-fparte="{k}"]').click(); pg.keyboard.type(str(v * 100))
     pg.wait_for_timeout(200)
-    has(pg.inner_text('#partes-soma'), 'Total: R$ 580.000,00.', 'a soma das partes')
-    is_equal(pg.input_value('#f-valor'), '580.000,00', 'o total é a soma')
+    has(pg.inner_text('#parts-sum'), 'Total: R$ 580.000,00.', 'a soma das partes')
+    is_equal(pg.input_value('#f-value'), '580.000,00', 'o total é a soma')
     pg.fill('#f-nome', 'Bens da Carla')
     pg.screenshot(path=f'{SP}/shots/bens-partes.png', full_page=False)
     pg.click('[data-a="f-salvar"]:not([data-mais])'); pg.wait_for_timeout(900)
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     media = round((500000 * 0 + 60000 * 15 + 20000 * 10) / 580000, 2)
     is_equal((inv['valor'], inv['taxa'], inv['categoria_bem'], inv['titular'], inv['terceiro']), (580000, media, 'varias', 'terceiros', 'Carla'), 'salvo com o total e a taxa média ponderada')
     is_equal([(x['categoria'], x['valor'], x['taxa']) for x in inv['partes']], [('imoveis', 500000, 0), ('veiculos', 60000, 15), ('moveis', 20000, 10)], 'cada parte com a taxa da categoria')
-    card = pg.locator('.inv:has-text("Bens da Carla")').inner_text()
+    card = pg.locator('.invest:has-text("Bens da Carla")').inner_text()
     is_equal(card.split('\n')[:5], ['Bens da Carla', 'R$ 580.000,00', 'Bens · 3 categorias', 'perde 1,9% a.a.', 'De Carla'], 'cartão: total, 3 categorias, perda média e dono')
     # o "perde ≈ por mês" do cartão soma a perda de cada parte, na taxa dela (como o valor de hoje e a Evolução)
     near(values(card)[1], round(60000 * (1 - 0.85 ** (1 / 12)) + 20000 * (1 - 0.9 ** (1 / 12)), 2), 'cartão: perde por mês, somando as partes', tol=0.02)
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     is_equal([(x['categoria'], x['taxa']) for x in inv['partes']], [('imoveis', -4), ('veiculos', 15), ('moveis', 10)], 'imóveis −4%: a parte de imóveis muda')
     is_equal(inv['taxa'], round((500000 * -4 + 60000 * 15 + 20000 * 10) / 580000, 2), 'e a taxa média do bem acompanha')
     pg.click('#nav [data-v="investimentos"]'); pg.wait_for_timeout(300)
-    pg.click('#filtros-invest'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado
+    pg.click('#filters-invest'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado
     pg.locator('#inv-evolucao').scroll_into_view_if_needed(); pg.wait_for_timeout(400)
     pg.click('[data-a="filtro"][data-v="terc"]'); pg.wait_for_timeout(300)
     pg.click('[data-a="g"][data-k="gAnos"][data-v="10"]'); pg.wait_for_timeout(400)
@@ -70,6 +70,6 @@ with sync_playwright() as p:
     near(values(duo.split('bens +')[-1])[0] if 'bens +' in duo else None, round(in10 - 580000), 'cada parte com a sua taxa em 10 anos', tol=1)
     # reabrir: as partes voltam
     pg.locator('#inv-carteira').scroll_into_view_if_needed(); pg.wait_for_timeout(300)
-    pg.locator('.inv:has-text("Bens da Carla")').click(); pg.wait_for_timeout(400)
+    pg.locator('.invest:has-text("Bens da Carla")').click(); pg.wait_for_timeout(400)
     is_equal([pg.input_value(f'[data-fparte="{k}"]') for k in PARTS], ['500.000,00', '60.000,00', '20.000,00'], 'reaberto: as partes voltam')
     print('ERROS', errors); b.close()

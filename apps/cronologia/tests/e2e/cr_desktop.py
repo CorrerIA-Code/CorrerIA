@@ -69,23 +69,23 @@ async def main():
         await side.locator(".side-link", has_text="Agora").click(); await pg.wait_for_timeout(600)
         # Novo (at the top right, like the InventarIA): a window in the middle
         check(await side.locator(".side-add").count() == 0, "no Novo on the sidebar: it is at the top right")
-        await a.locator(".top-acts .btn.nova", has_text="Adicionar").click(); await pg.wait_for_timeout(600)
+        await a.locator(".top-acts .btn.new-button", has_text="Adicionar").click(); await pg.wait_for_timeout(600)
         sh = await a.locator(".sheet").bounding_box()
         check(sh and sh["y"] > 10 and sh["y"] + sh["height"] < 795 and abs((sh["x"] + sh["width"] / 2) - (272 + (1200 - 272) / 2)) < 4, f"Novo opens in the middle of the page ({sh})")
         await pg.screenshot(path=f"{SP}/shots/crdk-novo.png")
         await a.locator(".sheet .icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(300)
         # Agora: the cards in two columns, in mosaic
         await side.locator(".side-link", has_text="Agora").click(); await pg.wait_for_timeout(900)
-        check(await a.locator(".now-grade.mosaico > .panel.meds").count() == 1, "Agora: the cards in one grid, in mosaic")
-        xs = await a.locator(".now-grade > *").evaluate_all("es => es.filter(e => e.getBoundingClientRect().width < e.parentElement.getBoundingClientRect().width * 0.75).map(e => Math.round(e.getBoundingClientRect().left))")
+        check(await a.locator(".now-grid.mosaic > .panel.meds").count() == 1, "Agora: the cards in one grid, in mosaic")
+        xs = await a.locator(".now-grid > *").evaluate_all("es => es.filter(e => e.getBoundingClientRect().width < e.parentElement.getBoundingClientRect().width * 0.75).map(e => Math.round(e.getBoundingClientRect().left))")
         check(len(set(xs)) == 2, f"two columns side by side ({sorted(set(xs))})")
         # por trecho (um cartão na largura toda separa os trechos): o último aberto de cada coluna termina com o mais comprido
-        background = await a.locator(".now-grade").evaluate("""g => {
+        background = await a.locator(".now-grid").evaluate("""g => {
             const larg = g.getBoundingClientRect().width, es = [...g.children], largos = es.filter(e => e.getBoundingClientRect().width > larg * 0.75).map(e => e.getBoundingClientRect().top), trechos = [];
             // 1.160.3: os trechos pela posição (o dense leva um cartão de depois para o vão de antes do largo)
             es.forEach(e => { const r = e.getBoundingClientRect(); if (r.width > larg * 0.75) return; const t = largos.filter(y => y <= r.top).length; (trechos[t] = trechos[t] || []).push(e); });
             return trechos.filter(t => t.length).map(t => { const b = {}; t.forEach(e => { const r = e.getBoundingClientRect(), x = Math.round(r.left);
-              if (!b[x] || r.bottom > b[x].b) b[x] = { b: r.bottom, f: e.classList.contains('fechada'), c: e.className }; }); return Object.values(b); });
+              if (!b[x] || r.bottom > b[x].b) b[x] = { b: r.bottom, f: e.classList.contains('folded'), c: e.className }; }); return Object.values(b); });
         }""")
         bad = [t for t in background if len(t) == 2 and not any(c["f"] for c in t) and abs(t[0]["b"] - t[1]["b"]) > 3]
         check(any(len(t) == 2 for t in background) and not bad, f"the last of each column ends with the longest ({background})")
@@ -97,9 +97,9 @@ async def main():
         check(acts[-1] == "Adicionar" and await a.locator(".top-acts .mic-top:not(.chat-top):not(.full-top)").count() == 1, f"top right: Falar and the actions ({acts})")
         await pg.screenshot(path=f"{SP}/shots/crdk-agora.png")
         # Os cartões de cada aba das Configurações em linhas de dois, os dois de uma linha terminando juntos
-        measures = """() => { const g = document.querySelector('cronologia-app').renderRoot.querySelector('.config-page .cfg-pares'); if (!g) return null;
-          const kids = [...g.children].flatMap(c => c.classList.contains('cfg-junto') ? [...c.children] : [c]).filter(c => c.getClientRects().length && !c.classList.contains('sr'));
-          const cs = kids.map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('fechada')})), linhas = {};
+        measures = """() => { const g = document.querySelector('cronologia-app').renderRoot.querySelector('.config-page .cfg-pairs'); if (!g) return null;
+          const kids = [...g.children].flatMap(c => c.classList.contains('cfg-together') ? [...c.children] : [c]).filter(c => c.getClientRects().length && !c.classList.contains('sr'));
+          const cs = kids.map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('folded')})), linhas = {};
           cs.forEach(c => (linhas[Math.round(c.r.top)] ||= []).push(c));
           const ls = Object.values(linhas), xs = new Set(cs.map(c => Math.round(c.r.left))).size;
           // no cartão de meia largura, nenhum botão passa da borda dele (o Criar backup, os Baixar)
@@ -117,7 +117,7 @@ async def main():
         await side.locator(".side-link", has_text="Agora").click(); await pg.wait_for_timeout(700)
         # the phone stays the same
         await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(700)
-        check(await a.locator(".now-grade").count() == 0, "390 px: Agora in one column")
+        check(await a.locator(".now-grid").count() == 0, "390 px: Agora in one column")
         order = await a.evaluate("""() => { const r = document.querySelector('cronologia-app').renderRoot; const m = r.querySelector('.panel.meds'), h = r.querySelector('.hero-ev, .panel.agenda'); return m && h ? !!(m.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) : null; }""")
         check(order is True or (order is None and await a.locator(".hero-ev, .panel.agenda").count() == 0), f"390 px: the doses first, as before ({order})")
         check(not await a.locator(".top-acts").first.is_visible(), "390 px: no top actions")

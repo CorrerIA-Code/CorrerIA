@@ -299,7 +299,7 @@ FAKE_TOOLS = [
 
 
 class FakeApp(FakeServer):
-    """Um app da família com o contrato das ferramentas (GET lista, POST chama). .feitos guarda os POST."""
+    """Um app da família com o contrato das ferramentas (GET lista, POST chama). .completed-list guarda os POST."""
 
     def __init__(self, name="GerencIA", tools=None, key="chave-de-teste-" + "x" * 20):
         super().__init__()

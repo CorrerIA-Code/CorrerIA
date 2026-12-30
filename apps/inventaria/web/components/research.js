@@ -101,7 +101,7 @@ export function researchDialog(o) {
         ${footResearch(o.pe)}</div>`,
     onClose: () => { gen++; release(); },
   });
-  const dlg = entry.dlg, slot = $(`[data-slot="${o.slot}"]`, dlg), again = $("[data-again]", dlg), delete_ = $("[data-apagar]", dlg);
+  const dlg = entry.dlg, slot = $(`[data-slot="${o.slot}"]`, dlg), again = $("[data-again]", dlg), delete_ = $("[data-delete]", dlg);
   const j = {
     entry, dlg, slot, atual: null,
     mostra(brand, isReady, has = false) { draw(brand, slot); again.hidden = !isReady; delete_.hidden = !(isReady && has); if (o.aoMostrar) o.aoMostrar(isReady, dlg); },
@@ -127,7 +127,7 @@ export function researchDialog(o) {
     if (at("[data-x]")) { requestClose(entry, { force: true }); return; } // O X fechava só pelo Voltar
     if (at("[data-item]") && o.item) { finalizeThen(entry, () => nav(`#/i/${encodeURIComponent(o.item.id)}`)); return; } // a ficha; o Voltar volta para as Pesquisas da IA
     if (at("[data-again]")) j.busca();
-    if (at("[data-apagar]")) {
+    if (at("[data-delete]")) {
       const r = await o.apagar();
       if (r && o.apagado) { j.atual = null; j.mostra(html`<p class="muted">${o.apagado}</p>`, true); }
       else if (r && document.contains(dlg)) j.pinta(r);
@@ -211,4 +211,4 @@ const whereKept = (items) => { const rooms = [...new Set(items.map((x) => x.room
 export const researchRow = ({ ato: act, id, nome: name, sub, busca: search, pill = "", nova: newOne = false }) => html`<li data-busca="${search}"><button type="button" class="nrow${newOne ? " tem-nova" : ""}" data-act="${act}" data-id="${id}">
         <span class="nb"><b>${name}</b><span class="nm">${sub}</span></span>${pill}${ic("chev", "sm")}</button></li>`;
 export const researchItemRow = (act, g, st, pill, newOne) => researchRow({ ato: act, id: g.open.id, nome: g.it.name, sub: `${whereKept(g.items)} · ${st}`, busca: searchOf(g.items), pill, nova: newOne });
-export const researchList = (rows, blank) => (rows.length ? html`<ul class="nlist" data-resultados>${rows}</ul>` : html`<p class="muted">${blank}</p>`);
+export const researchList = (rows, blank) => (rows.length ? html`<ul class="nlist" data-results>${rows}</ul>` : html`<p class="muted">${blank}</p>`);

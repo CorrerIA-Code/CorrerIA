@@ -30,12 +30,12 @@ class Screen11572(unittest.TestCase):
     def test_os_quadros_do_resumo_no_celular_quebram_o_nome(self):
         # Pela largura do Resumo (no computador ele também fica estreito, ao lado da etiqueta), e as linhas dos três quadros na mesma altura (o
         # subgrid)
-        self.assertIn(".home-resumo { container: resumo / inline-size; }", self.css)
-        m = re.search(r"@container resumo \(max-width: 400px\) \{ a\.tipo \{[^}]*\} a\.tipo b \{ ([^}]*) \} \}", self.css)
+        self.assertIn(".home-summary { container: resumo / inline-size; }", self.css)
+        m = re.search(r"@container resumo \(max-width: 400px\) \{ a\.kind \{[^}]*\} a\.kind b \{ ([^}]*) \} \}", self.css)
         self.assertTrue(m, "a regra dos quadros no Resumo estreito")
         for part in ("white-space: normal", "overflow-wrap: anywhere"):
             self.assertIn(part, m.group(1))
-        self.assertRegex(self.css, r"a\.tipo \{[^}]*grid-template-rows: subgrid; grid-row: span 5;")
+        self.assertRegex(self.css, r"a\.kind \{[^}]*grid-template-rows: subgrid; grid-row: span 5;")
 
 
 if __name__ == "__main__":

@@ -108,7 +108,7 @@ export const themeStyles = css`
   .hero-big {
     font-family: var(--rv-display);
     font-weight: 700;
-    font-size: clamp(48px, 14vw, var(--alto, 76px));
+    font-size: clamp(48px, 14vw, var(--upper, 76px));
     line-height: 0.95;
     letter-spacing: 0;
     display: flex;
@@ -147,7 +147,7 @@ export const themeStyles = css`
 
   /* ---------- cards / panels ---------- */
   /* O Limpar dos concluídos apaga, então é vermelho */
-  .text-btn.perigo {
+  .text-btn.risk {
     color: var(--rv-late);
   }
   /* the heading of a group of lists: on the phone, the small overline; the icon and count are for the computer */
@@ -193,27 +193,27 @@ export const themeStyles = css`
   button.grp-head[aria-expanded="false"]::after {
     transform: rotate(-90deg);
   }
-  .panel.grp.fechada > .grp-head {
+  .panel.grp.folded > .grp-head {
     padding-bottom: 0;
     border-bottom: 0;
   }
   /* O Abrir tudo e o Fechar tudo à direita de toda busca (o Agora, o Buscar) */
-  .page .busca-linha > .search-box {
+  .page .search-line > .search-box {
     flex: 1;
     min-width: 0;
     margin: 0;
   }
-  .page .home-top > .agora-linha,
+  .page .home-top > .now-line,
   .page .home-top > .home-search {
     margin: 0 0 18px;
   }
   /* computer only: the actions at the top right and the numbers beside the notebook */
   .top-acts,
   .facts,
-  .home-top > .panel.home-resumo {
+  .home-top > .panel.home-summary {
     display: none;
   }
-  .mais-ic.late {
+  .more-ic.late {
     background: var(--rv-late-soft);
     color: var(--rv-late-ink);
   }

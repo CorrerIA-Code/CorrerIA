@@ -21,16 +21,16 @@ export function readCode() {
     const entry = openDialog({
       cls: "modal narrow", label: "Ler código de barras",
       html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("scan-barcode", "Ler código de barras")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-          <form class="dlg-b nfce-corpo" data-cod novalidate autocomplete="off">
-            <div class="cod-alto" data-cod-alto hidden><div class="nfce-qr-box" data-cod-cam hidden><video playsinline muted autoplay></video></div>
+          <form class="dlg-b nfce-body" data-cod novalidate autocomplete="off">
+            <div class="code-upper" data-cod-alto hidden><div class="nfce-qr-box" data-cod-cam hidden><video playsinline muted autoplay></video></div>
               <p class="help" data-cod-msg role="status"></p></div>
-            <div class="field"><label for="cod-txt">${oti("scan")}Números do código ou link do QR Code</label><input id="cod-txt" class="input" maxlength="400" spellcheck="false" enterkeyhint="done" aria-describedby="err-cod-txt">
-              <p id="err-cod-txt" class="err" hidden></p></div>
+            <div class="field"><label for="code-txt">${oti("scan")}Números do código ou link do QR Code</label><input id="code-txt" class="input" maxlength="400" spellcheck="false" enterkeyhint="done" aria-describedby="err-code-txt">
+              <p id="err-code-txt" class="err" hidden></p></div>
           </form>
           <div class="dlg-f"><button type="button" class="btn primary" data-ok>${ic("check")}Usar código</button></div></div>`,
       onClose: () => { stop(); resolve(out); },
     });
-    const dlg = entry.dlg, txt = $("#cod-txt", dlg), err = $("#err-cod-txt", dlg), cam = $("[data-cod-cam]", dlg), video = $("video", dlg);
+    const dlg = entry.dlg, txt = $("#code-txt", dlg), err = $("#err-code-txt", dlg), cam = $("[data-cod-cam]", dlg), video = $("video", dlg);
     const says = (t) => { $("[data-cod-msg]", dlg).textContent = t; $("[data-cod-alto]", dlg).hidden = false; };
     const use = (c) => { out = c; requestClose(entry, { force: true }); };
     const useTxt = () => {

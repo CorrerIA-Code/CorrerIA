@@ -17,7 +17,7 @@ OPTIONS = "() => [...document.querySelectorAll('.ss-list > *')].map((o) => (o.cl
 
 async def put_box(pg):
     """A Loja das Ofertas virou botões; aqui, uma caixa de teste no lugar dela."""
-    await pg.evaluate("""() => document.getElementById('ofFiltros').insertAdjacentHTML('afterend', '<select id="tLoja" class="field" aria-label="Loja">'
+    await pg.evaluate("""() => document.getElementById('of-filters').insertAdjacentHTML('afterend', '<select id="tLoja" class="field" aria-label="Loja">'
         + '<option value="todas">Todas as lojas</option><option value="sol">Mercado do Sol</option><option value="lua">Mercado da Lua</option></select>')""")
 
 
@@ -53,10 +53,10 @@ async def main():
 
         # ----- no computador: o teclado -----
         b, pg = await open_(p, width=1280, height=900, tap=False)
-        await pg.click('#lado [data-lado="ofertas"]')
+        await pg.click('#sidebar [data-lado="ofertas"]')
         await put_box(pg)
         # A caixa na largura do cartão
-        wid = await pg.evaluate("""() => { const s = document.getElementById('tLoja').getBoundingClientRect(), c = document.querySelector('.of-filtros').getBoundingClientRect();
+        wid = await pg.evaluate("""() => { const s = document.getElementById('tLoja').getBoundingClientRect(), c = document.querySelector('.of-filters').getBoundingClientRect();
           return [Math.round(s.width), Math.round(c.width)]; }""")
         check(wid[0] == wid[1] and wid[0] > 600, f"no computador, o Todas as lojas na largura do cartão ({wid})")
         before = await pg.input_value("#tLoja")

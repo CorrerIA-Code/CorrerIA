@@ -29,7 +29,7 @@ export const HowToMixin = (Base) =>
     }
 
     /** O botão Como se faz de uma tarefa ou rotina; sem a folha, a chave ou o MemorIA, nada. */
-    _renderHow(sheet, cls = "tag como") {
+    _renderHow(sheet, cls = "tag how-to") {
       const opens = sheet && this._sheetsOn() && this._folhas && this._folhas.abre;
       if (!opens) return nothing;
       return html`<button type="button" class=${cls} aria-label="Como se faz: ${sheet.titulo}" @click=${(e) => (e.stopPropagation(), this._openHAPath(opens + encodeURIComponent(sheet.id)))} @keydown=${(e) => e.stopPropagation()}>${icon("book-open")}Como se faz</button>`;
@@ -41,7 +41,7 @@ export const HowToMixin = (Base) =>
       const r = this._folhas || {};
       const hdr = html`<span class="flabel">${icon("book-open", "lbl-ic")}Como se faz</span>`;
       if (f.folha) {
-        return html`<div class="field folha-campo">${hdr}<div class="eq-sel">
+        return html`<div class="field dialog-field">${hdr}<div class="eq-sel">
           <span class="eq-ic">${icon("notebook-pen")}</span><span class="eq-tx"><b>${f.folha.titulo}</b><small>Folha do MemorIA</small></span>
           <button type="button" class="icon-btn mini" aria-label="Tirar ${f.folha.titulo}" @click=${() => (this._setForm({ folha: null, folhaQ: "", folhaMore: false }), r.folhas || this._loadSheets(true))}>${icon("x")}</button>
         </div></div>`;
@@ -54,17 +54,17 @@ export const HowToMixin = (Base) =>
       const shows = f.folhaMore ? didFind : didFind.slice(0, COMES);
       const rest = didFind.length - shows.length;
       const hint = r.erro || (!r.folhas ? "Lendo as folhas…" : !r.folhas.length ? "Nenhuma folha no MemorIA. Escreva lá o passo a passo e escolha a folha aqui." : !didFind.length ? "Nada com esse nome. Tente outra palavra." : "");
-      return html`<div class="field folha-campo" data-vazio="Nenhuma folha">${hdr}<div class="eq-pick">
+      return html`<div class="field dialog-field" data-vazio="Nenhuma folha">${hdr}<div class="eq-pick">
         ${(r.folhas || []).length > COMES
           ? html`<label class="eq-search">${icon("search")}<input type="search" .value=${q} placeholder="Procurar" aria-label="Procurar folha" @input=${(e) => this._setForm({ folhaQ: e.target.value, folhaMore: false })} /></label>`
           : nothing}
         ${shows.length
-          ? html`<div class="eq-list" data-resultados>${shows.map(
+          ? html`<div class="eq-list" data-results>${shows.map(
               (x) => html`<button type="button" class="eq-row" data-resultado @click=${() => this._setForm({ folha: { id: x.id, titulo: x.titulo }, folhaQ: "", folhaMore: false })}>
                 <span class="eq-ic">${icon("notebook-pen")}</span><span class="eq-tx"><b>${x.titulo}</b><small>${x.bloco}</small></span></button>`,
             )}</div>`
           : nothing}
-        ${rest > 0 ? html`<button type="button" class="eq-more eq-ver" @click=${() => this._setForm({ folhaMore: true })}>${icon("chevron-down")}Ver mais (${rest})</button>` : nothing}
+        ${rest > 0 ? html`<button type="button" class="eq-more eq-see" @click=${() => this._setForm({ folhaMore: true })}>${icon("chevron-down")}Ver mais (${rest})</button>` : nothing}
         ${hint ? html`<p class="eq-hint">${hint}</p>` : nothing}
         ${r.erro ? html`<button type="button" class="btn outline" @click=${() => ((this._folhas = { ...r, erro: "" }), this._loadSheets(true))}>${icon("rotate-cw")}Tentar de novo</button>` : nothing}
       </div></div>`;
@@ -82,8 +82,8 @@ export const HowToMixin = (Base) =>
   };
 
 export const howToStyles = `
-  button.tag.como { position: relative; justify-content: flex-start; padding: 2px 6px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--rv-accent); background: var(--rv-surface); color: var(--rv-accent-ink); }
-  button.tag.como::after { content: ""; position: absolute; inset: -9px -4px; }
-  .folha-campo .eq-pick > .btn, .btn.como-btn { width: 100%; }
-  .btn.como-btn { margin: 0 0 14px; }
+  button.tag.how-to { position: relative; justify-content: flex-start; padding: 2px 6px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--rv-accent); background: var(--rv-surface); color: var(--rv-accent-ink); }
+  button.tag.how-to::after { content: ""; position: absolute; inset: -9px -4px; }
+  .dialog-field .eq-pick > .btn, .btn.how-to-btn { width: 100%; }
+  .btn.how-to-btn { margin: 0 0 14px; }
 `;

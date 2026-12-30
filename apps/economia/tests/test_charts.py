@@ -268,7 +268,7 @@ class Basket(Scenario):
         self.assertEqual([f[3] for f in b["desenho"]["formas"] if f[0] == "txt" and f[6] == "direita"], ["0%", "2,5%", "5%", "7,5%"], "quanto mudou, em %")
         self.assertEqual(len([f for f in b["desenho"]["formas"] if f[0] == "cir"]), 13)
         svg = G.to_screen(d, 320)["blocos"][3]["svg"]
-        self.assertTrue(svg.startswith('<svg class="graf"') and "<a" not in svg and "onclick" not in svg)
+        self.assertTrue(svg.startswith('<svg class="chart-figure"') and "<a" not in svg and "onclick" not in svg)
         text = [t for p in read_pdf(G.generate_pdf(d)) for t in p]
         self.assertIn("A inflação da sua casa", text)
         r = G.indicators(d, True)
@@ -312,7 +312,7 @@ class Drawings(Scenario):
         d = everything(expenses={"dias": {"2026-11-01": [{"loja": "<b>Loja & Cia", "total": 10}], "2026-12-01": [{"loja": "<b>Loja & Cia", "total": 12}]}})
         t = G.to_screen(d)
         sv = {b["id"]: b["svg"] for b in t["blocos"]}
-        self.assertTrue(all(s.startswith('<svg class="graf" viewBox="0 0 360 ') for s in sv.values()))
+        self.assertTrue(all(s.startswith('<svg class="chart-figure" viewBox="0 0 360 ') for s in sv.values()))
         self.assertRegex(sv["combustivel"], r'<polyline [^>]*stroke="var\(--accent-text\)"', "a linha fina na cor da letra (a cheia some no branco)")
         self.assertIn('fill="var(--accent)"', sv["reposicao"], "a barra na cheia")
         self.assertIn('fill="var(--deal)"', sv["reposicao"], "o que acaba antes, em vermelho")
@@ -332,7 +332,7 @@ class Drawings(Scenario):
         letters = lambda t: {x for b in t["blocos"] for x in re.findall(r'font-size="([\d.]+)"', b["svg"])}  # noqa: E731
         for wid, w in (("320", 320), ("889.6", 890), (None, 360), ("", 360), ("abc", 360), ("nan", 360), ("5", 200), ("99999", 2400)):
             t = G.to_screen(d, wid)
-            self.assertTrue(all(b["svg"].startswith(f'<svg class="graf" viewBox="0 0 {w} ') for b in t["blocos"]), wid)
+            self.assertTrue(all(b["svg"].startswith(f'<svg class="chart-figure" viewBox="0 0 {w} ') for b in t["blocos"]), wid)
             self.assertEqual(letters(t), {"12"}, wid)
             self.assertFalse(any("svg_cheia" in b for b in t["blocos"]), "sem o cheia, só um desenho")
         t = G.to_screen(d, "409", "874")

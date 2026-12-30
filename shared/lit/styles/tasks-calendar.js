@@ -9,7 +9,7 @@ export const tasksCalendarStyles = css`
     margin: -8px 2px 20px;
   }
   /* A linha fina em pé entre o que abre e a chave */
-  .abre-sep {
+  .opener-sep {
     flex: none;
     align-self: center;
     width: 1px;
@@ -52,7 +52,7 @@ export const tasksCalendarStyles = css`
     color: var(--ci, var(--rv-accent-ink));
   }
   /* O cômodo com a cor do InventarIA, como a lista */
-  .tag.room.cor {
+  .tag.room.color {
     border-color: transparent;
     background: var(--cs);
     color: var(--ci);
@@ -71,7 +71,7 @@ export const tasksCalendarStyles = css`
     content-visibility: auto;
     contain-intrinsic-size: auto none auto 64px;
   }
-  .res-head.sel-head {
+  .result-head.sel-head {
     justify-content: flex-start;
   }
   mark {
@@ -100,7 +100,7 @@ export const tasksCalendarStyles = css`
     animation: rv-shimmer 1.2s linear infinite;
   }
   /* ---------- search ---------- */
-  /* A busca da Lista, a do Agora e a dos cadastros com o visual do Procurar das Configurações (o .busca-rapida do search.js): o fundo cinza, a borda
+  /* A busca da Lista, a do Agora e a dos cadastros com o visual do Procurar das Configurações (o .search-quick do search.js): o fundo cinza, a borda
      fina, os cantos de 12 px, 50 px e a lupa dentro, à esquerda */
   .search-box {
     display: flex;
@@ -406,10 +406,10 @@ export const tasksCalendarStyles = css`
       opacity: 0.6;
     }
   }
-  .page > .res-head {
+  .page > .result-head {
     margin: -10px 2px 8px;
   }
-  .page > .dobrar-linha {
+  .page > .fold-all-line {
     margin: -10px 0 8px;
   }
   .tabs-wrap {
@@ -423,7 +423,7 @@ export const tasksCalendarStyles = css`
   @media (forced-colors: active) {
     .skeleton[aria-busy="true"] { --skeleton-tone: GrayText; --skeleton-highlight: GrayText; }
   }
-  .g-panel.fechada { padding-bottom: 6px; }
+  .g-panel.folded { padding-bottom: 6px; }
   .g-row.bare { grid-template-columns: minmax(0, 1fr) auto; }
   .g-tile { grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--cs, var(--rv-surface-2)); color: var(--ci, var(--rv-text-2)); }
   .g-n { font-family: var(--rv-display); font-size: 20px; font-weight: 600; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
@@ -434,7 +434,7 @@ export const tasksCalendarStyles = css`
   .g-bar i { display: block; height: 100%; border-radius: 4px; background: var(--c, var(--rv-accent)); }
   .g-pct { font-size: 13px; line-height: 1; color: var(--rv-muted); text-align: right; font-variant-numeric: tabular-nums; }
   @media (min-width: 1000px) {
-    .g-grid > .g-panel.fechada { align-self: start; }
+    .g-grid > .g-panel.folded { align-self: start; }
     .g-grid > .g-panel.g-full { grid-column: 1 / -1; }
   }
 `;

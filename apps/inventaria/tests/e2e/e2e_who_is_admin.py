@@ -16,12 +16,12 @@ DID_NOT_OPEN = "Não consegui abrir os dados guardados. Nada foi apagado. "
 RESTORE_PROMPT, ASKS = "Restaure um backup ou importe um arquivo.", "Quem administra pode restaurar uma versão."
 DATA = """() => { const v = (e) => !!(e && e.getClientRects().length), t = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), c = document.querySelector('[data-act="backup-create"]'), s = c.closest('section'), e = getComputedStyle(s),
     p = parseFloat(e.paddingLeft) + parseFloat(e.borderLeftWidth), r = c.getBoundingClientRect(), k = s.getBoundingClientRect(), nao = document.querySelector('#p-nao-abriu');
-  return { cartoes: [...document.querySelectorAll('#mp > section')].filter(v).map((x) => x.id), bk: [...s.querySelectorAll('.sec-acao .btn')].map(t), texto: document.querySelector('#mp').innerText,
+  return { cartoes: [...document.querySelectorAll('#mp > section')].filter(v).map((x) => x.id), bk: [...s.querySelectorAll('.sec-action .btn')].map(t), texto: document.querySelector('#mp').innerText,
     largura: Math.round(r.width), dentro: Math.round(k.width - 2 * p), direita: Math.round(k.right - p - r.right), aviso: nao ? [...nao.querySelectorAll('p')].map(t) : [], sobra: document.documentElement.scrollWidth - innerWidth }; }"""
 NOW = """() => { const t = (e) => e.textContent.replace(/\\s+/g, ' ').trim(), c = document.querySelector('#home-dados'), w = document.querySelector('.welcome');
   const f = c && c.getBoundingClientRect(), u = c && [...c.children].at(-1).getBoundingClientRect();
   return { texto: c ? t(c.querySelector('.lead')) : '', botoes: c ? [...c.querySelectorAll('.btn')].map(t) : [], embaixo: c ? Math.round(f.bottom - u.bottom) : 0,
-    convite: w ? t(w.querySelector('.welcome-text > p')) : '', comecar: w ? [...w.querySelectorAll('.comeco-acts .btn')].map(t) : [], sobra: document.documentElement.scrollWidth - innerWidth }; }"""
+    convite: w ? t(w.querySelector('.welcome-text > p')) : '', comecar: w ? [...w.querySelectorAll('.intro-acts .btn')].map(t) : [], sobra: document.documentElement.scrollWidth - innerWidth }; }"""
 
 
 async def at_home(r, b, size, theme_name, user_id, who, hash_="#/", waits="#view section"):

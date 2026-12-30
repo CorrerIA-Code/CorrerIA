@@ -29,8 +29,8 @@ async def main():
             await on_the_inside(pg, app.url)
 
             r = await pg.evaluate("""() => { const T = ECO_T, r = [T.refuse(null)];
-              const c0 = document.documentElement.getAttribute('data-cor'); T.applyColor('nada'); r.push(document.documentElement.getAttribute('data-cor'));
-              document.documentElement.setAttribute('data-cor', c0);
+              const c0 = document.documentElement.getAttribute('data-color'); T.applyColor('nada'); r.push(document.documentElement.getAttribute('data-color'));
+              document.documentElement.setAttribute('data-color', c0);
               const n = T.normalizes({listas: [null, {id: 'X X', nome: 'a'}, {id: 'ok', nome: '  '}, {id: 'boa', nome: 'Boa'}], descontos: 'x', reposicao: [null, {nome: ' '}, {nome: 'Sabão de Exemplo'}]});
               r.push(n.listas.map((l) => l.id), JSON.stringify(n.descontos), n.reposicao.map((x) => x.nome));
               r.push(T.radiusOf('onl-exemplo') > 0, T.radiusOf('merc-azul'));
@@ -42,7 +42,7 @@ async def main():
             # -- o open_more e as abas das Configurações
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [];
               T.openMore('config', 'dados', 'mp-dados'); r.push(T.ui.maisAba); T.openMore('combustivel', null, 'nao-existe'); r.push(T.ui.maisTela);
-              T.openMore('config', 'integracoes'); const ab = document.getElementById('maisAbas');
+              T.openMore('config', 'integracoes'); const ab = document.getElementById('more-tabs');
               ab.dispatchEvent(new MouseEvent('click', {bubbles: true})); r.push(T.ui.maisAba);
               ab.dispatchEvent(new KeyboardEvent('keydown', {key: 'a', bubbles: true})); r.push(T.ui.maisAba);
               ab.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowLeft', bubbles: true})); r.push(T.ui.maisAba);
@@ -66,11 +66,11 @@ async def main():
               T.CMP = null; T.leaveCompare(fim); r.push(n);
               T.CMP = {sel: {}}; history.replaceState({tela: history.state && history.state.tela}, ''); T.leaveCompare(fim); r.push(n, T.CMP);
               history.pushState({cmp: true}, ''); T.enterCompare(); r.push(!!T.CMP); T.leaveCompare(); await dorme(200);
-              const sel = document.getElementById('novoSetor'); sel.value = 'petshops';  // 1.109.0: os botões do Onde comprar
-              T.renderSectorAdd(); r.push([...document.querySelectorAll('#novoSetorEsc [data-v]')].map((o) => o.dataset.v).indexOf('petshops') >= 0, sel.value);
+              const sel = document.getElementById('new-aisle'); sel.value = 'petshops';  // 1.109.0: os botões do Onde comprar
+              T.renderSectorAdd(); r.push([...document.querySelectorAll('#new-aisle-choice [data-v]')].map((o) => o.dataset.v).indexOf('petshops') >= 0, sel.value);
               T.putSectorAdd('');
               r.push(renderDetached(T.qtySelector({i: 0, it: {produto: 'Arroz', qtd: 99}})).querySelector('[aria-label="Mais"]').disabled);
-              T.HIST_OPEN = true; T.renderHist(); document.getElementById('histLista').dispatchEvent(new MouseEvent('click', {bubbles: true})); T.HIST_OPEN = false; T.renderHist();
+              T.HIST_OPEN = true; T.renderHist(); document.getElementById('hist-list').dispatchEvent(new MouseEvent('click', {bubbles: true})); T.HIST_OPEN = false; T.renderHist();
               return r; }""")
             check(r[0] == 1 and r[1] == 2 and r[2] is None, f"o Comparar sai sem a entrada no histórico ({r[:3]})")
             check(r[3] is True and r[4] is True and r[5] == "petshops" and r[6] is True, f"a entrada já posta; o setor desligado; 99 ({r[3:]})")

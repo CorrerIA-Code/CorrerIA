@@ -198,7 +198,7 @@ describe("1.151.0: ?novo=<tipo>&janela=1, only the window of the type, inside th
     cr.ordem({ novo: "fechar" });
     assert.equal(app._sheet, "form", "the window stays");
     assert.equal(app._leaving, true, "«Salvar as mudanças?»");
-    assert.match(draw(app).querySelector(".sair-caixa").textContent, /Salvar as mudanças\?/);
+    assert.match(draw(app).querySelector(".leave-box").textContent, /Salvar as mudanças\?/);
     assert.equal(cr.novos().length, 1, "nothing told yet");
     cr.ordem({ novo: "fechar" });
     assert.equal(app._sheet, null);
@@ -446,8 +446,8 @@ describe("1.209.0: the Dias fora, the Família and the Demérito in the Adiciona
     assert.equal(app._form.tinha, false, "no days away yet");
     let root = draw(app);
     assert.match(root.querySelector(".sheet").textContent, /Dias fora/);
-    assert.ok(root.querySelector('[data-fora="salvar"]'));
-    assert.equal(root.querySelector('[data-fora="tirar"]'), null, "nothing to take out");
+    assert.ok(root.querySelector('[data-outside="salvar"]'));
+    assert.equal(root.querySelector('[data-outside="tirar"]'), null, "nothing to take out");
     assert.deepEqual(cr.novos(), [{ novo: "pronto", tipo: "fora" }]);
     app._outsideOf("");
     app._outUntil(null);
@@ -474,7 +474,7 @@ describe("1.209.0: the Dias fora, the Família and the Demérito in the Adiciona
     app._openOutside();
     assert.deepEqual([app._form.from, app._form.to, app._form.tinha], ["2027-04-01", "2027-04-05", true]);
     const root = draw(app);
-    assert.ok(root.querySelector('[data-fora="tirar"]'));
+    assert.ok(root.querySelector('[data-outside="tirar"]'));
     await app._saveOutside(null);
     assert.equal(app._app("away", null), null);
     assert.deepEqual(cr.novos().at(-1), { novo: "salvo", tipo: "fora" });

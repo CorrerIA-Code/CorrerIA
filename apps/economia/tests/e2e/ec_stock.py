@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 
 from base_e2e import CEP, App, open_more, category, check, page, summary, shot
 
-DC = 'details.i-det:not([data-det*="|"])'
+DC = 'details.i-detail:not([data-det*="|"])'
 
 OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
     category("mercados", [("merc-azul", "Mercado Azul", 0.8), ("merc-sol", "Atacado Sol", 3.0)])],
@@ -38,30 +38,30 @@ async def main():
             check("Peito de frango 2 kg por R$ 29,80 · Atacado Sol" in best and "18 kg" not in best, f"2 pessoas, 2 meses de estoque: sem a caixa de 18 kg ({best})")
             # o Comparar tamanhos (o details sem «|» no data-det; As Outras opções vêm antes, com o próximo mais barato)
             await chicken.locator(DC).first.evaluate("d => { d.open = true; }")
-            nt = cleaned(await chicken.locator(DC).first.locator(".i-tam").first.inner_text())
+            nt = cleaned(await chicken.locator(DC).first.locator(".i-size").first.inner_text())
             check("Sai R$ 14,90/kg, contra R$ 16,90/kg no próximo mais barato (Peito de frango bandeja 1 kg, Mercado Azul)." in nt, f"o próximo depois dele, não a caixa que ficou de fora ({nt})")
             check("Para 2 pessoas, dura uns 18 dias." in nt and "Peito de frango caixa 18 kg sai mais barato, mas duraria uns 5 meses para 2 pessoas, mais do que você costuma guardar." in nt,
                   f"quanto dura, pelo tamanho da casa ({nt})")
             # A caixa sai do Comparar tamanhos e fica em Desconsiderados (n), recolhido logo abaixo
-            size = chicken.locator(DC + ":not(.i-fora)").first
-            check((await size.locator("summary").inner_text()).strip().endswith("Comparar tamanhos (4)") and await size.locator(".tam-list li", has_text="18 kg").count() == 0,
+            size = chicken.locator(DC + ":not(.i-outside)").first
+            check((await size.locator("summary").inner_text()).strip().endswith("Comparar tamanhos (4)") and await size.locator(".size-list li", has_text="18 kg").count() == 0,
                   "o Comparar tamanhos sem a caixa de 18 kg")
-            outside = chicken.locator("details.i-fora")
+            outside = chicken.locator("details.i-outside")
             check(await outside.count() == 1 and cleaned(await outside.locator("summary").inner_text()) == "Desconsiderados (1)" and not await outside.evaluate("d => d.open"),
                   "Desconsiderados (1), recolhido")
-            check(await outside.evaluate("d => d.previousElementSibling && d.previousElementSibling.matches('details.i-det')"), "logo abaixo do Comparar tamanhos")
+            check(await outside.evaluate("d => d.previousElementSibling && d.previousElementSibling.matches('details.i-detail')"), "logo abaixo do Comparar tamanhos")
             await outside.locator("summary").click()
             await pg.wait_for_timeout(200)
             check(cleaned(await outside.locator(".i-sub").inner_text()) == "Duram mais que o seu estoque (até 2 meses, para 2 pessoas)."
-                  and await outside.locator(".tam-list li", has_text="caixa 18 kg").count() == 1, "dentro, a caixa e o porquê")
+                  and await outside.locator(".size-list li", has_text="caixa 18 kg").count() == 1, "dentro, a caixa e o porquê")
             await chicken.screenshot(path=__import__("os").path.join(__import__("base_e2e").SHOTS, "estoque-frango.png"))
             # dá para escolher a caixa mesmo assim (deu vontade): vira Sua escolha e volta para o Comparar tamanhos
-            await outside.locator(".tam-list li", has_text="caixa 18 kg").locator(".esc-btn").click()
+            await outside.locator(".size-list li", has_text="caixa 18 kg").locator(".choice-btn").click()
             await pg.wait_for_timeout(800)
             e = next(i for i in app.saved_config()["lista"] if i["produto"] == "Peito de frango").get("escolha")
             check(e and e.get("q") == 18, f"escolher a caixa fica salvo ({e})")
             chicken = pg.locator("#wish li.item", has_text="Peito de frango").first
-            check("SUA ESCOLHA" in cleaned(await chicken.locator(".i-best").inner_text()).upper() and await chicken.locator("details.i-fora").count() == 0, "vira Sua escolha")
+            check("SUA ESCOLHA" in cleaned(await chicken.locator(".i-best").inner_text()).upper() and await chicken.locator("details.i-outside").count() == 0, "vira Sua escolha")
             await chicken.locator("[data-desescolher]").click()
             await pg.wait_for_timeout(700)
             # ----- Só o do mês -----
@@ -74,14 +74,14 @@ async def main():
             check(app.saved_config()["cotidiano"]["estoque"] == "mes", "Só o do mês fica guardado")
             # Quem mora é texto com inputmode="numeric" (sem as setas do navegador), com a medida dos outros campos e o título de campo sem
             # maiúsculas; o que não é número sai ao digitar
-            pa = await pg.evaluate("""() => { const e = document.querySelector('#pAdultos'), c = getComputedStyle(e), l = getComputedStyle(e.closest('label')), h = getComputedStyle(document.querySelector('#v-mais .group > h3'));
+            pa = await pg.evaluate("""() => { const e = document.querySelector('#household-adults'), c = getComputedStyle(e), l = getComputedStyle(e.closest('label')), h = getComputedStyle(document.querySelector('#v-mais .group > h3'));
               return [e.type, e.inputMode, c.fontSize, c.fontWeight, c.fontFamily === getComputedStyle(document.body).fontFamily, Math.round(e.getBoundingClientRect().height),
                       l.fontSize, l.fontWeight, l.textTransform, h.textTransform, h.fontSize]; }""")
             check(pa == ["text", "numeric", "16px", "400", True, 50, "14px", "500", "none", "none", "14px"], f"Quem mora: o campo de número e o título no padrão ({pa})")
-            await pg.fill("#pAdultos", "")
-            await pg.locator("#pAdultos").press_sequentially("1a")
-            check(await pg.input_value("#pAdultos") == "1", f"só o número fica ({await pg.input_value('#pAdultos')})")
-            await pg.locator("#pAdultos").dispatch_event("change")
+            await pg.fill("#household-adults", "")
+            await pg.locator("#household-adults").press_sequentially("1a")
+            check(await pg.input_value("#household-adults") == "1", f"só o número fica ({await pg.input_value('#household-adults')})")
+            await pg.locator("#household-adults").dispatch_event("change")
             await pg.wait_for_timeout(600)
             await pg.click('.tabbar [data-view="lista"]')
             await pg.wait_for_timeout(400)

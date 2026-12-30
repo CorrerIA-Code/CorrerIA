@@ -219,11 +219,11 @@ with sync_playwright() as p:
         for q in ("forma de bolo", "loja-exemplo", "cobertura+de+chocolate"):
             box.fill(q)
             pg.wait_for_timeout(300)
-            res = a.locator(".folha")
+            res = a.locator(".page-sheet")
             check(res.count() >= 1 and any("Bolo de cenoura" in t for t in res.all_inner_texts()), f"{tag}: Buscar finds “{q}”")
         box.fill("receita da vó")
         pg.wait_for_timeout(300)
-        snip = a.locator(".folha .trecho").first.inner_text()
+        snip = a.locator(".page-sheet .excerpt").first.inner_text()
         check("Receita da vó" in snip and "](" not in snip and "https://" not in snip, f"{tag}: the result shows the name ({snip[:80]!r})")
         check(not errs, f"{tag}: no page errors {errs}")
         ctx.close()

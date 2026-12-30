@@ -69,7 +69,7 @@ async def main():
         check("Notas da Assistente" in hints and "todo." not in " ".join(hints), f"with its device, or nothing ({hints})")
         check(await pg.locator(".brand-head .status").count() == 0, "2.110.0: no line under the title")
         # The row opens Personalizar and has the switch: the thin standing line between them, as on Android
-        sep = await panel.locator(".row .abre-sep").first.evaluate("(e) => { const r = e.getBoundingClientRect(); const n = e.nextElementSibling.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), r.right <= n.left + 1]; }")
+        sep = await panel.locator(".row .opener-sep").first.evaluate("(e) => { const r = e.getBoundingClientRect(); const n = e.nextElementSibling.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), r.right <= n.left + 1]; }")
         check(sep == [1, 32, True], f"the line before the switch ({sep})")
 
         # ---- Personalizar: name, color, icon (the preview follows)
@@ -118,7 +118,7 @@ async def main():
         await pg.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(300)
         await more_lists()
         # and shown again from Personalizar (in the Inativas card, closed at first)
-        await pg.locator("#listas-inativas > .mais-head").click(); await pg.wait_for_timeout(300)
+        await pg.locator("#listas-inativas > .more-head").click(); await pg.wait_for_timeout(300)
         await panel.locator(".row.inact button.grow", has_text="To-do list").click(); await pg.wait_for_timeout(300)
         sw = pg.locator(".sheet input[aria-label='Mostrar a lista']")
         check(not await sw.is_checked(), "Personalizar: Mostrar a lista off")
@@ -152,7 +152,7 @@ async def main():
         await pg.locator("resolvia-panel").evaluate("(el, t) => el._call('add_item', { item: t }, el._view().id)", "Item novo"); await pg.wait_for_timeout(900)
         check(await pg.locator(".items .item .it-text").all_inner_texts() == ["Item velho", "Item novo"], "and follows the changes")
         await pg.locator(".items .item", has_text="Item velho").locator(".check").click(); await pg.wait_for_timeout(1500)
-        check(await pg.locator(".feitos > .grp-h").count() == 1 and await pg.locator(".progress").get_attribute("aria-label") == "1 de 2 concluídos", "completing works there too")
+        check(await pg.locator(".completed-list > .grp-h").count() == 1 and await pg.locator(".progress").get_attribute("aria-label") == "1 de 2 concluídos", "completing works there too")
         await home()
 
         # ---- Criar nova lista and the links to Home Assistant (outside it: the page goes there)
@@ -160,7 +160,7 @@ async def main():
         # The other card keeps the link; with lists, no Nova lista at the end (the + of the middle and the Adicionar at the top make it here)
         rows = [t.split("\n")[0] for t in await pg.locator("main .page .panel").nth(1).locator(".row .label").all_inner_texts()]
         check(rows == ["Abrir as Tarefas do Home Assistant"], f"the standard screen ({rows})")
-        check(await pg.locator("main .page .panel.lists-panel .nova-fim").count() == 0, "with lists, no Nova lista at the end (2.149.0)")
+        check(await pg.locator("main .page .panel.lists-panel .new-end").count() == 0, "with lists, no Nova lista at the end (2.149.0)")
         # the + of the middle, on Mais › Listas, makes a list: the window Nova lista of the app (the name and the color)
         fab = pg.locator("nav .tab.fab")
         check(await fab.get_attribute("aria-label") == "Adicionar: nova lista" and await fab.get_attribute("title") == "Nova lista", "the + of the middle says Adicionar: nova lista there (2.163.4)")
@@ -170,7 +170,7 @@ async def main():
         await sheet.locator(".icon-btn[aria-label='Fechar']").click(); await pg.wait_for_timeout(400)
         check(await pg.locator(".sheet").count() == 0, "nothing written: the X closes it")
         # Só em Mais › Listas
-        check(await pg.locator(".nova-fim .btn", has_text="Nova lista").count() == 0, "Minhas listas without the Nova lista (2.112.0)")
+        check(await pg.locator(".new-end .btn", has_text="Nova lista").count() == 0, "Minhas listas without the Nova lista (2.112.0)")
         await more_lists()
         await pg.locator(".row", has_text="Abrir as Tarefas do Home Assistant").click()
         await pg.wait_for_url("**/todo", timeout=5000)
@@ -208,8 +208,8 @@ async def main():
         heads = await pg.locator(".grp-head:not(.desk-only) h2").all_text_contents()
         check(len(heads) == 3, f"grouped again ({heads})")
         await pg.locator(".list-card", has_text="Shopping list").click(); await pg.wait_for_timeout(400)
-        check(await pg.locator(".item.done", has_text="Arroz").count() == 1 and await pg.locator(".feitos > .grp-h").get_attribute("aria-expanded") == "true", "the done items show without tapping")
-        await pg.locator(".feitos > .grp-h").click(); await pg.wait_for_timeout(200)
+        check(await pg.locator(".item.done", has_text="Arroz").count() == 1 and await pg.locator(".completed-list > .grp-h").get_attribute("aria-expanded") == "true", "the done items show without tapping")
+        await pg.locator(".completed-list > .grp-h").click(); await pg.wait_for_timeout(200)
         check(await pg.locator(".item.done").count() == 0, "and can still be folded")
         check(not errs, f"no page errors {errs[:3]}")
         await b.close()

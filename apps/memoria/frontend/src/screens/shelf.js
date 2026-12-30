@@ -60,7 +60,7 @@ export const ShelfScreen = (Base) => class extends Base {
     if (!cats.length) return nothing;
     const none = this._allBlocks().some((b) => !this._cat(b.category));
     const chip = (v, label, c = null, ic = "") => html`<button class="pick ${c ? "list" : ""} ${fcat === v ? "on" : ""}" style=${c ? colorVars(colorById(c.color) || colorById("grafite"), this._dark) : ""} aria-pressed=${fcat === v ? "true" : "false"} @click=${() => this._setShelfCat(v, key)}>${c ? html`<span class="dot"></span>` : icon(ic)}<span>${label}</span></button>`;
-    return html`<div class="field"><span class="flabel" id="filtro-cat">${icon("tag", "lbl-ic")}Categoria</span><div class="chip-row cat-filter" role="group" aria-labelledby="filtro-cat"><div class="chip-track">
+    return html`<div class="field"><span class="flabel" id="filter-cat">${icon("tag", "lbl-ic")}Categoria</span><div class="chip-row cat-filter" role="group" aria-labelledby="filter-cat"><div class="chip-track">
         ${chip("", "Todas", null, "layers")} ${cats.map((c) => chip(c.id, c.name, c))} ${none ? chip("sem", "Sem categoria", null, "x") : nothing}
       </div></div></div>`;
   }
@@ -117,7 +117,7 @@ export const ShelfScreen = (Base) => class extends Base {
 
   /** O De quem é de um Filtros (Blocos, Folhas e os Gráficos): [valor, nome, ícone, cor] de cada botão. */
   _whoField(options, who, choose) {
-    return html`<div class="field"><span class="flabel" id="filtro-quem">${icon("user-round", "lbl-ic")}De quem é</span><div class="chip-row who-filter" role="radiogroup" aria-labelledby="filtro-quem"><div class="chip-track">
+    return html`<div class="field"><span class="flabel" id="filter-who">${icon("user-round", "lbl-ic")}De quem é</span><div class="chip-row who-filter" role="radiogroup" aria-labelledby="filter-who"><div class="chip-track">
       ${options.map(([v, name, ic, color]) => {
         const on = sameName(v, who);
         return html`<button class="pick ${color ? "list" : ""} ${on ? "on" : ""}" style=${color} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => choose(v)}>${color ? html`<span class="dot"></span>` : icon(ic)}<span>${name}</span></button>`;
@@ -170,14 +170,14 @@ export const ShelfScreen = (Base) => class extends Base {
     const how = this._shelfHow(ags);
     // Os grupos do Agrupar e o Seu dia; ao lado da busca ou, sem ela, no fim de uma linha fina. O Filtros e o Agrupar e ver como num cartão só, com
     // o que mostram abertos: nos grupos de uma lista, já com um
-    const fold = html`<button type="button" class="dobrar-tudo" data-cabecas=".shelf-grp > .grp-h" data-escopo=".page" data-min="1" hidden></button>`;
-    // O Procurar bloco à vista já com um bloco, com o Abrir tudo e o Fechar tudo à direita dele (.busca-linha)
+    const fold = html`<button type="button" class="fold-all-button" data-cabecas=".shelf-grp > .grp-h" data-escopo=".page" data-min="1" hidden></button>`;
+    // O Procurar bloco à vista já com um bloco, com o Abrir tudo e o Fechar tudo à direita dele (.search-line)
     return html`
       <section class="page">
         ${this._renderHead("Blocos", null)}
         ${this._searchField("blocos", "Procurar bloco", !blocks.length && !archived.length, fold)}
         ${/* A classe busca deixa o Filtros e o Agrupar por de fora da marca do que se procura (o keyboard-keys.js) */ ""}
-        <div class="panel alto-lista busca">
+        <div class="panel upper-list search">
           ${this._whoOn() || cats.length
             ? this._renderFilters("blocos-filtros", SHELF_FOLD_KEY, this._filtersVal(who, fcat) || "Todos os blocos", html`${this._renderWhoChips(who, WHO_KEY)}${this._renderCatChips(cats, fcat, SHELF_KEY)}`)
             : nothing}
@@ -189,9 +189,9 @@ export const ShelfScreen = (Base) => class extends Base {
         ${!blocks.length && !archived.length && !this._searching("blocos") ? this._noBlocks("Nenhum bloco com esses filtros.", "Limpar filtros", "x", { [WHO_KEY]: "*", [SHELF_KEY]: "" }) : nothing}
         ${/* O Seu dia é um grupo como os de Blocos (o .shelf-grp: o mesmo título, a mesma altura fechado), e fecha pelo título como eles */ ""}
         ${groups.length && !sel
-          ? html`<section class="shelf-grp seu-dia ${dayShut ? "shut" : ""}" data-grupo="seu-dia">
-              <button type="button" class="grp-h" tabindex="-1" aria-expanded=${dayShut ? "false" : "true"} @click=${(e) => this._foldsGroup(GROUPS_KEY, "seu-dia", e.currentTarget)}><span class="tile">${icon("calendar-clock")}</span><span class="grp-t"><b>Seu dia</b><span class="grp-n">${plural(groups.reduce((t, g) => t + g.entries.length, 0), "horário", "horários")}</span></span>${icon("chevron-down", "seta")}</button>
-              ${dayShut ? nothing : html`<div class="dia-linhas">${groups.map((g) =>
+          ? html`<section class="shelf-grp your-day ${dayShut ? "shut" : ""}" data-grupo="seu-dia">
+              <button type="button" class="grp-h" tabindex="-1" aria-expanded=${dayShut ? "false" : "true"} @click=${(e) => this._foldsGroup(GROUPS_KEY, "seu-dia", e.currentTarget)}><span class="tile">${icon("calendar-clock")}</span><span class="grp-t"><b>Seu dia</b><span class="grp-n">${plural(groups.reduce((t, g) => t + g.entries.length, 0), "horário", "horários")}</span></span>${icon("chevron-down", "arrow")}</button>
+              ${dayShut ? nothing : html`<div class="day-lines">${groups.map((g) =>
                 g.entries.map((e) => {
                   const eb = this._block(e.block);
                   if (!eb) return nothing;
@@ -200,10 +200,10 @@ export const ShelfScreen = (Base) => class extends Base {
                   // 1.82.0 / 1.95.2: o horário que já passou hoje (antes da hora atual, mesmo fora de um horário ativo) fica apagado, com o ✓ verde
                   const isCur = !!cur && cur.min === g.min;
                   const passed = !isCur && g.min < min;
-                  return html`<button class="day-row ${isCur ? "on" : ""} ${passed ? "passou" : ""}" aria-current=${isCur ? "time" : "false"} style=${this._cv(eb)} @click=${() => this._openPage(eb.id, e.page || null)}>
+                  return html`<button class="day-row ${isCur ? "on" : ""} ${passed ? "over" : ""}" aria-current=${isCur ? "time" : "false"} style=${this._cv(eb)} @click=${() => this._openPage(eb.id, e.page || null)}>
                     <b>${fmtMin(e.min)}</b><span class="dot"></span>
                     <span class="grow"><span class="label">${eb.name}</span><span class="hint">${why}</span></span>
-                    ${isCur ? html`<span class="now-tag">agora</span>` : passed ? html`<span class="feito" aria-label="Já passou">${icon("check")}</span>` : icon("chevron-right")}
+                    ${isCur ? html`<span class="now-tag">agora</span>` : passed ? html`<span class="completed" aria-label="Já passou">${icon("check")}</span>` : icon("chevron-right")}
                   </button>`;
                 }),
               )}</div>`}
@@ -269,18 +269,18 @@ export const ShelfScreen = (Base) => class extends Base {
     };
     const row = (id, key, ic, title, val, body) => {
       const shut = closedTop(local.get(key));
-      return html`<div class="agrupar ${shut ? "fechado" : ""}">
-        <button type="button" class="agrupar-l" id=${id} tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => (local.set(key, !shut), this.requestUpdate())}>${icon(ic, "lbl-ic")}<span>${title}</span>${shut ? html`<span class="agrupar-val">· ${val}</span>` : nothing}${icon("chevron-down", "seta")}</button>
+      return html`<div class="grouping ${shut ? "is-closed" : ""}">
+        <button type="button" class="grouping-l" id=${id} tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => (local.set(key, !shut), this.requestUpdate())}>${icon(ic, "lbl-ic")}<span>${title}</span>${shut ? html`<span class="grouping-val">· ${val}</span>` : nothing}${icon("chevron-down", "arrow")}</button>
         ${shut ? nothing : body(id)}
       </div>`;
     };
     const viewOps = [[false, "Capas", "layout-grid"], [true, "Lista", "list"]];
     return html`${groupsBy
-        ? row("blocos-agrupar", GROUP_CLOSED_KEY, "layers", "Agrupar por", (ags.find(([k]) => k === cur) || ags[0])[1], (id) => html`<div class="seg agrupar-seg" role="radiogroup" aria-labelledby=${id} style="--n:${ags.length}">
+        ? row("blocos-agrupar", GROUP_CLOSED_KEY, "layers", "Agrupar por", (ags.find(([k]) => k === cur) || ags[0])[1], (id) => html`<div class="seg grouping-seg" role="radiogroup" aria-labelledby=${id} style="--n:${ags.length}">
             ${ags.map(([k, n, ic]) => html`<button type="button" class=${cur === k ? "on" : ""} role="radio" aria-checked=${cur === k ? "true" : "false"} @click=${() => pick(k)}>${icon(ic)}<span>${n}</span></button>`)}
           </div>`)
         : nothing}
-      ${row("blocos-ver", VIEW_CLOSED_KEY, "layout-grid", "Ver como", list ? "Lista" : "Capas", (id) => html`<div class="seg agrupar-seg ver-seg" role="radiogroup" aria-labelledby=${id} style="--n:2">
+      ${row("blocos-ver", VIEW_CLOSED_KEY, "layout-grid", "Ver como", list ? "Lista" : "Capas", (id) => html`<div class="seg grouping-seg view-choice" role="radiogroup" aria-labelledby=${id} style="--n:2">
           ${viewOps.map(([v, n, ic]) => html`<button type="button" class=${list === v ? "on" : ""} role="radio" aria-checked=${list === v ? "true" : "false"} @click=${() => this._setShelfView(v)}>${icon(ic)}<span>${n}</span></button>`)}
         </div>`)}`;
   }
@@ -328,7 +328,7 @@ export const ShelfScreen = (Base) => class extends Base {
   /** Blocos grouped: each group with the icon, the name and how many, folding by its title. */
   /**
    * Cada grupo na largura toda e, em Lista, no computador (a partir de 1000 px, fora da Tela cheia), os blocos dele em duas colunas (o CSS de
-   * .shelf-grp > .panel.shelf-list). Em Capas, no computador, os grupos de até três capas (data-capas) ficam lado a lado (o .shelf-grps).
+   * .shelf-grp > .panel.shelf-list). Em Capas, no computador, os grupos de até três capas (data-covers) ficam lado a lado (o .shelf-grps).
    */
   _renderShelfGroups(blocks, how) {
     const shut = new Set(local.get(GROUPS_KEY, []) || []);
@@ -338,9 +338,9 @@ export const ShelfScreen = (Base) => class extends Base {
       const off = shut.has(id);
       const n = g.blocks.length;
       const cv = g.cor ? colorVars(colorById(g.cor) || colorById("grafite"), this._dark) : "";
-      return html`<section class="shelf-grp ${off ? "shut" : ""}" data-grupo=${id} data-capas=${!list && n <= 3 ? n : nothing}>
+      return html`<section class="shelf-grp ${off ? "shut" : ""}" data-grupo=${id} data-covers=${!list && n <= 3 ? n : nothing}>
           <button type="button" class="grp-h" style=${cv} tabindex="-1" aria-expanded=${off ? "false" : "true"} @click=${(e) => this._foldsGroup(GROUPS_KEY, id, e.currentTarget)}>
-            <span class="tile">${icon(g.ic)}</span><span class="grp-t"><b>${g.nome}</b><span class="grp-n">${plural(n, "bloco", "blocos")}</span></span>${icon("chevron-down", "seta")}
+            <span class="tile">${icon(g.ic)}</span><span class="grp-t"><b>${g.nome}</b><span class="grp-n">${plural(n, "bloco", "blocos")}</span></span>${icon("chevron-down", "arrow")}
           </button>
           ${off ? nothing : list ? this._renderShelfList(g.blocks, how, g.nome) : this._renderCovers(g.blocks)}
         </section>`;
@@ -351,7 +351,7 @@ export const ShelfScreen = (Base) => class extends Base {
   /** A lista que os filtros deixaram sem nenhum bloco: a frase e o botão que muda as escolhas guardadas no aparelho (chaves)
    *  ou, nos Gráficos, as da tela (a função). */
   _noBlocks(sentence, label, ic, keys) {
-    return html`<div class="busca-nada" role="status"><p>${sentence}</p><button type="button" class="btn outline" @click=${() => {
+    return html`<div class="search-nothing" role="status"><p>${sentence}</p><button type="button" class="btn outline" @click=${() => {
       if (typeof keys === "function") return keys();
       this._haptic("light");
       for (const [k, v] of Object.entries(keys)) local.set(k, v);
@@ -364,7 +364,7 @@ export const ShelfScreen = (Base) => class extends Base {
    * fim da linha, antes da seta. Fica no Tab (é um botão de ação); no Selecionar e na Tela cheia, não há.
    */
   _pencil(b, where) {
-    return html`<button type="button" class="lapis ${where}" aria-label="Editar bloco" title="Editar bloco" @click=${(e) => {
+    return html`<button type="button" class="pencil ${where}" aria-label="Editar bloco" title="Editar bloco" @click=${(e) => {
       e.stopPropagation();
       this._haptic("light");
       this._openBlockSheet(b);
@@ -373,19 +373,19 @@ export const ShelfScreen = (Base) => class extends Base {
 
   /** The covers of some blocks. */
   _renderCovers(blocks) {
-    return html`<div class="shelf" data-resultados>
+    return html`<div class="shelf" data-results>
       ${repeat(
         blocks,
         (b) => b.id,
         (b) => {
           const n = this._pagesOf(b.id).length;
           // Embaixo, quantas folhas o bloco tem; na etiqueta, o nome e de quem é (o quando abre fica no Ajustes)
-          return html`<div class="capa" data-resultado style=${this._cv(b)}>
+          return html`<div class="front-cover" data-resultado style=${this._cv(b)}>
             <button class="cover" @click=${() => this._openPage(b.id)} aria-label="Abrir ${b.name}">
               <div class="sticker"><b>${b.name}</b>${this._whose(b) ? html`<small><span class="owner">${clip(this._whose(b), 19)}</span></small>` : nothing}</div>
               <div class="when"><span>${icon("notebook-text")}${plural(n, "folha", "folhas")}</span></div>
             </button>
-            ${this._pencil(b, "na-capa")}
+            ${this._pencil(b, "on-cover")}
           </div>`;
         },
       )}
@@ -395,8 +395,8 @@ export const ShelfScreen = (Base) => class extends Base {
   /** Blocos em lista: uma linha por bloco (o ícone na cor dele, o nome, as folhas, de quem é, os equipamentos e quando abre),
    *  sem o que o nome do grupo já diz (como e grupo; 1.121.0). Selecionando, a linha marca (_renderSelRow). */
   _renderShelfList(blocks, how = "", group = "") {
-    if (this._sel) return html`<div class="panel shelf-list" data-resultados>${repeat(blocks, (b) => b.id, (b) => this._renderSelRow(b, how))}</div>`;
-    return html`<div class="panel shelf-list" data-resultados>
+    if (this._sel) return html`<div class="panel shelf-list" data-results>${repeat(blocks, (b) => b.id, (b) => this._renderSelRow(b, how))}</div>`;
+    return html`<div class="panel shelf-list" data-results>
       ${repeat(
         blocks,
         (b) => b.id,
@@ -408,13 +408,13 @@ export const ShelfScreen = (Base) => class extends Base {
             this._equipNames(b).filter((n) => how !== "equip" || n !== group).join(", "),
             ...(when.length ? when : ["Sem horário"]).filter((q) => how !== "hora" || q !== group),
           ].filter(Boolean).map((t) => t.replace(" ", "\u00a0")).join("\u00a0· "); // a linha não quebra entre o número e o nome dele
-          return html`<div class="bl-linha" data-resultado style=${this._cv(b)}>
+          return html`<div class="bl-line" data-resultado style=${this._cv(b)}>
             <button class="row block-row" @click=${() => this._openPage(b.id)} @contextmenu=${(e) => this._selHold(e, b)} aria-label="Abrir ${b.name}">
               <span class="tile">${icon("notebook")}</span>
               <span class="grow"><span class="label">${b.name}</span><span class="hint">${hint}</span></span>
-              <span class="lapis-lugar"></span>${icon("chevron-right", "chev")}
+              <span class="pencil-place"></span>${icon("chevron-right", "chev")}
             </button>
-            ${this._pencil(b, "na-linha")}
+            ${this._pencil(b, "in-line")}
           </div>`;
         },
       )}
@@ -425,14 +425,14 @@ export const ShelfScreen = (Base) => class extends Base {
   _renderArchived(list) {
     const open = this._archOpen;
     const sel = this._shelfList() && this._sel;
-    return html`<section class="shelf-grp arquivados ${open ? "" : "shut"}" data-grupo="arquivados">
+    return html`<section class="shelf-grp archived ${open ? "" : "shut"}" data-grupo="arquivados">
       <button type="button" class="grp-h" tabindex="-1" aria-expanded=${open ? "true" : "false"} @click=${(e) => {
         this._archOpen = !this._archOpen;
         window.semPular.segurar(e.currentTarget);
         this.requestUpdate();
-      }}><span class="tile">${icon("archive")}</span><span class="grp-t"><b>Arquivados</b><span class="grp-n">${plural(list.length, "bloco", "blocos")}</span></span>${icon("chevron-down", "seta")}</button>
+      }}><span class="tile">${icon("archive")}</span><span class="grp-t"><b>Arquivados</b><span class="grp-n">${plural(list.length, "bloco", "blocos")}</span></span>${icon("chevron-down", "arrow")}</button>
       ${open
-        ? html`<div class="panel shelf-list" data-resultados>${repeat(
+        ? html`<div class="panel shelf-list" data-results>${repeat(
             list,
             (b) => b.id,
             (b) => sel ? this._renderSelRow(b) : html`<button class="row block-row arch-row" data-resultado style=${this._cv(b)} @click=${() => this._openPage(b.id)} @contextmenu=${(e) => this._selHold(e, b)} aria-label="Abrir ${b.name} (arquivado)">

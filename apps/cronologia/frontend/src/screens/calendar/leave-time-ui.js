@@ -73,7 +73,7 @@ export const LeaveMixin = (Base) =>
       const place = (this._sairLugares || new Map()).get(String(f.location).trim());
       return html`<div class="field" data-f="sair">
         <span class="flabel">Avisar a hora de sair, para chegar<span class="fl-val">· ${spoken == null ? (other ? "Outro" : "Não") : spoken ? arriveText(spoken) : "Na hora"}</span></span>
-        <div class="chip-row cinco">
+        <div class="chip-row five-cols">
           ${bt(null, "Não", "x")}${ARRIVE_PRESETS.map(([m, name]) => bt(m, name, "car"))}
           ${otherButton({ on: !!other, dito: other && spoken != null ? `${timeBefore(spoken)} antes` : "", abre: () => !other && change({ sairOutro: beforeOf(f.sair || 30) }) })}
         </div>

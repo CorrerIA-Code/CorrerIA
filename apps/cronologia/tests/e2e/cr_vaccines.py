@@ -36,7 +36,7 @@ async def main():
             await (pg or A).wait_for_timeout(300); await (pg or A).screenshot(path=f"{SP}/shots/crvacinas-{name}.png")
         person = lambda n: st.stored()["app"]["people"].get(n) or {}
         async def undoes(): await a.locator(".toast button", has_text="Desfazer").click()
-        dose = lambda name, which="": dialog.locator(".vac-dose", has_text=name).filter(has_text=which).first
+        dose = lambda name, which="": dialog.locator(".vaccine-dose", has_text=name).filter(has_text=which).first
 
         check(await card.count() == 0, "desligado: nada no Agora")
         await goes("/mais/avisos"); check(await dashboard.count() == 0, "desligado: nada em Família")
@@ -53,32 +53,32 @@ async def main():
         check("Davi Falta a data de nascimento" in t and "Mimi 1 para marcar" in t, f"a lista da família ({t!r})")
         await photo("familia", dashboard)
         await dashboard.locator(".person-row", has_text="Davi").click(); await dialog.wait_for()
-        check("As vacinas do SUS aparecem pela data de nascimento." in await txt(dialog) and await dialog.locator(".vac-dose").count() == 0, "sem o nascimento, só ele")
+        check("As vacinas do SUS aparecem pela data de nascimento." in await txt(dialog) and await dialog.locator(".vaccine-dose").count() == 0, "sem o nascimento, só ele")
         await photo("sem-nascimento")
         await a.evaluate("(e, v) => e._vacWrite('Davi', { nasc: v })", BIRTH)
         await wait_for(lambda: person("Davi").get("nasc") == BIRTH, "o nascimento, guardado")
-        await wait_for(lambda: dialog.locator(".vac-dose").count(), "e as doses aparecem")
+        await wait_for(lambda: dialog.locator(".vaccine-dose").count(), "e as doses aparecem")
         t = await txt(dialog)
         check("Confira na caderneta" in t and "BCG" in t and "aos 2 meses" in t and "Penta" in t and "em 7 dias" in t and "Pelo calendário do SUS de outubro de 2026" in t, f"o que falta marcar e as próximas ({t[:400]!r})")
         await photo("davi")
-        await dialog.locator(".vac-longe").scroll_into_view_if_needed(); await photo("davi-longe")
+        await dialog.locator(".vaccine-far").scroll_into_view_if_needed(); await photo("davi-longe")
 
         # marcar, desfazer, não precisa, sem o dia
-        await dose("BCG").click(); await dialog.locator(".vac-abre").wait_for(); await photo("abrir-dose")
-        await dialog.locator(".vac-abre button", has_text="Ontem").click()
+        await dose("BCG").click(); await dialog.locator(".vaccine-opener").wait_for(); await photo("abrir-dose")
+        await dialog.locator(".vaccine-opener button", has_text="Ontem").click()
         await wait_for(lambda: (person("Davi").get("vac") or {}).get("bcg:1") == day(-1), "tomou ontem")
         await wait_for(lambda: dialog.locator("h4", has_text="Tomadas").count(), "vai para as Tomadas")
         await undoes(); await wait_for(lambda: "vac" not in person("Davi"), "e o Desfazer")
-        await dose("BCG").click(); await dialog.locator(".vac-abre button", has_text="Tomou, sem o dia").click()
+        await dose("BCG").click(); await dialog.locator(".vaccine-opener button", has_text="Tomou, sem o dia").click()
         await wait_for(lambda: (person("Davi").get("vac") or {}).get("bcg:1") == "sim", "tomou, sem o dia")
-        await dose("BCG").click(); await dialog.locator(".vac-abre button", has_text="Desmarcar").click()
+        await dose("BCG").click(); await dialog.locator(".vaccine-opener button", has_text="Desmarcar").click()
         await wait_for(lambda: "vac" not in person("Davi"), "desmarcada")
         every_one = dialog.locator("button", has_text="Já tomou todas")
         if await every_one.count():
             await every_one.click()
             await wait_for(lambda: len(person("Davi").get("vac") or {}) >= 2, "Já tomou todas")
         else:
-            await dose("BCG").click(); await dialog.locator(".vac-abre button", has_text="Hoje").click()
+            await dose("BCG").click(); await dialog.locator(".vaccine-opener button", has_text="Hoje").click()
             await wait_for(lambda: (person("Davi").get("vac") or {}).get("bcg:1") == day(0), "tomou hoje")
 
         # a caderneta lida pela IA: confere antes de marcar
@@ -100,7 +100,7 @@ async def main():
         check("penta:1" not in person("Davi")["vac"], "a desmarcada, não")
 
         # Pôr na agenda: o Novo compromisso já preenchido
-        await dialog.locator(".vac-dia button").first.click(); await A.wait_for_timeout(500)
+        await dialog.locator(".vaccine-day button").first.click(); await A.wait_for_timeout(500)
         t = await a.evaluate("(e) => [e._sheet, e._form.title, e._form.date, e._form.notes]")
         check(t[0] == "form" and t[1] == "Vacina: Davi" and t[2] >= day(1) and "Penta" in t[3], f"o evento preenchido ({t})")
         await photo("agenda"); await a.evaluate("(e) => e._closeSheet()"); await A.wait_for_timeout(500)
@@ -108,16 +108,16 @@ async def main():
         # a Mimi: a raiva, e uma de fora da lista que se repete
         await dashboard.locator(".person-row", has_text="Mimi").click(); await dialog.wait_for()
         await dose("Raiva").click(); await photo("mimi")
-        await dialog.locator(".vac-abre button", has_text="Hoje").click()
+        await dialog.locator(".vaccine-opener button", has_text="Hoje").click()
         await wait_for(lambda: person("Mimi")["vac"]["raiva"][-1:] == [day(0)] and len(person("Mimi")["vac"]["raiva"]) == 2, "a raiva de hoje, com a do ano passado")
-        await dialog.locator("button", has_text="Outra vacina").click(); await dialog.locator("#vac-nome").wait_for()
+        await dialog.locator("button", has_text="Outra vacina").click(); await dialog.locator("#vaccine-name").wait_for()
         await dialog.locator("button", has_text="Adicionar").click(); await A.wait_for_timeout(300)
-        check(await dialog.locator("#vac-nome").get_attribute("aria-invalid") == "true", "sem o nome, não entra")
-        await dialog.locator("#vac-nome").fill("V4"); await dialog.locator("button", has_text="Outro").click(); await photo("outra")
+        check(await dialog.locator("#vaccine-name").get_attribute("aria-invalid") == "true", "sem o nome, não entra")
+        await dialog.locator("#vaccine-name").fill("V4"); await dialog.locator("button", has_text="Outro").click(); await photo("outra")
         await dialog.locator("button", has_text="Todo ano").click(); await dialog.locator("button", has_text="Ontem").click()
         await dialog.locator(".sheet-actions button", has_text="Adicionar").click()
         await wait_for(lambda: person("Mimi").get("vacx") == [{"id": "x1", "nome": "V4", "datas": [day(-1)], "cada": {"n": 1, "unit": "anos"}}], "a V4, todo ano")
-        await wait_for(lambda: dialog.locator(".vac-dose", has_text="V4").count(), "e volta para a janela da Mimi")
+        await wait_for(lambda: dialog.locator(".vaccine-dose", has_text="V4").count(), "e volta para a janela da Mimi")
         await a.evaluate("(e) => e._closeSheet()"); await A.wait_for_timeout(500)
 
         # o Agora: o que vence em duas semanas, por pessoa
@@ -128,15 +128,15 @@ async def main():
         for w in (390, 320):
             await A.set_viewport_size({"width": w, "height": 844}); await A.wait_for_timeout(300)
             check(not await A.evaluate(WIDE), f"{w} px: nada passa da largura no Agora"); await photo(f"agora-{w}", card)
-        await card.locator(".vac-agora").first.click(); await dialog.wait_for()
+        await card.locator(".vaccine-now").first.click(); await dialog.wait_for()
         clipped = await dialog.locator(".btn, .pick, .text-btn").evaluate_all("(l) => l.filter((x) => x.scrollWidth > x.clientWidth + 1).length")
         check(clipped == 0 and not await A.evaluate(WIDE), "320 px: a janela inteira, sem cortar"); await photo("janela-320")
-        await dose("Penta").click(); await dialog.locator(".vac-abre").wait_for(); await dialog.locator(".vac-abre").scroll_into_view_if_needed(); await photo("janela-320-dose")
+        await dose("Penta").click(); await dialog.locator(".vaccine-opener").wait_for(); await dialog.locator(".vaccine-opener").scroll_into_view_if_needed(); await photo("janela-320-dose")
 
         # o computador, no escuro
         B, a2 = await page(1280, 900, "dark")
         await a2.locator("#vacinas-agora").wait_for(); await photo("pc", a2.locator("#vacinas-agora"), B)
-        await a2.locator("#vacinas-agora .vac-agora").first.click(); await a2.locator(".sheet").wait_for(); await photo("pc-janela", None, B)
+        await a2.locator("#vacinas-agora .vaccine-now").first.click(); await a2.locator(".sheet").wait_for(); await photo("pc-janela", None, B)
         check(not await B.evaluate(WIDE), "1280 px: nada passa da largura")
         check(not errs, f"nenhum erro na página {errs}")
         await b.close()

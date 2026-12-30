@@ -1,8 +1,8 @@
 /* O Uso da IA. */
-.api-acoes > .btn.danger { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.api-actions > .btn.danger { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
 @media (min-width: 1000px) {
-  .api-acoes { display: flex; justify-content: flex-end; gap: 8px; }
-  .api-acoes > .btn { width: auto; min-width: 138px; padding: 0 18px; }
+  .api-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .api-actions > .btn { width: auto; min-width: 138px; padding: 0 18px; }
 }
 .vis-bar { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 12px; }
 .vis-bar li { display: grid; gap: 4px; min-width: 0; }
@@ -14,68 +14,68 @@
 .vis-b-t i { display: block; height: 100%; border-radius: 5px; background: var(--tag); min-width: 2px; }
 .vis-bar li.atrasado .vis-b-l b { color: var(--danger); }
 .vis-bar li.atrasado .vis-b-t i { background: var(--danger); }
-.vp-merc-bts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
-.vp-merc-bts > .btn { width: 100%; height: 48px; justify-content: center; font-size: 15px; }
-.uso-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; padding: 0 4px; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.uso-bar i { display: block; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--bar-muted); transition: background 0.15s; }
-.uso-bar[aria-pressed="true"] i { background: var(--tag-text); }
-.uso-bar:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.uso-cap { margin: 0; padding: 8px 0 10px; min-height: 1.5em; font-size: 14px; color: var(--muted); }
-.uso-cap b { color: var(--ink); font-weight: 600; }
+.sale-price-market-bts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.sale-price-market-bts > .btn { width: 100%; height: 48px; justify-content: center; font-size: 15px; }
+.usage-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; padding: 0 4px; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.usage-bar i { display: block; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--bar-muted); transition: background 0.15s; }
+.usage-bar[aria-pressed="true"] i { background: var(--tag-text); }
+.usage-bar:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.usage-cap { margin: 0; padding: 8px 0 10px; min-height: 1.5em; font-size: 14px; color: var(--muted); }
+.usage-cap b { color: var(--ink); font-weight: 600; }
 /* O Uso da IA como o do CorrerIA: cada parte com o título dela (Em 7 dias, Custo pelo CorrerIA) e o seu vão, o custo em quadros como os de cima e a
    lista do mês em linhas, as notas iguais e os Últimos pedidos por último. Nenhuma lista de etiquetas encosta num parágrafo: o vão fica com o que
    vem depois (o título, a nota, os Últimos pedidos) */
-.uso-sec { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-weight: 600; color: var(--ink); }
-.uso-sec .ic { flex: none; color: var(--tag-text); }
+.usage-sec { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-weight: 600; color: var(--ink); }
+.usage-sec .ic { flex: none; color: var(--tag-text); }
 /* O Agrupar por do custo (Uso da IA), num cartão como o alto das listas */
-.uso-agrupar { margin: 12px 0 4px; }
+.usage-grouping { margin: 12px 0 4px; }
 /* O Outro das Parcelas (Nota fiscal › Lançar no GerencIA). O campo dos outros, na casa da grade ao lado do Outro, da altura dos botões, e o «18x de
    R$ …» embaixo dele (numa casa estreita, em duas linhas) */
-.nfce-parc-n { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.nfce-installment-n { display: grid; align-content: start; gap: 4px; min-width: 0; }
 /* o campo e o Outro com a altura dos botões, no alto da linha (o «18x de R$ …» embaixo não estica o Outro) */
-.pick-grid > .nfce-parc-n, .pick-grid:has(> .nfce-parc-n) > .pk[data-v="outro"] { align-self: start; }
-.nfce-parc-n .input { font-variant-numeric: tabular-nums; }
-.nfce-parc-n small { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
-.uso-tile.din .v { font-size: 20px; line-height: 1.2; white-space: nowrap; }
+.pick-grid > .nfce-installment-n, .pick-grid:has(> .nfce-installment-n) > .pk[data-v="outro"] { align-self: start; }
+.nfce-installment-n .input { font-variant-numeric: tabular-nums; }
+.nfce-installment-n small { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.usage-tile.money-tile .v { font-size: 20px; line-height: 1.2; white-space: nowrap; }
 /* Num celular estreito (até 380 px), os três quadros um embaixo do outro: lado a lado, o «US$ 0,76» não cabia */
-@media (max-width: 380px) { .uso-tiles { grid-template-columns: minmax(0, 1fr); } }
-.uso-custo { list-style: none; margin: 0; padding: 0; }
-.uso-custo li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.uso-custo li .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
-.uso-custo li .t { grid-column: 1 / -1; font-size: 13px; }
+@media (max-width: 380px) { .usage-tiles { grid-template-columns: minmax(0, 1fr); } }
+.usage-cost { list-style: none; margin: 0; padding: 0; }
+.usage-cost li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.usage-cost li .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.usage-cost li .t { grid-column: 1 / -1; font-size: 13px; }
 /* O cartão Uso da IA dos Gráficos, o do CorrerIA: os três quadros do Uso da IA (o nome e o número nunca cortados), os dois blocos meio a
    meio (numa tela estreita, um embaixo do outro) e o Tokens por tipo sozinho embaixo, na largura do cartão; os nomes quebram em duas
    linhas, nunca «…». Só na cor do tema: as barras e o Claude na cor do app, o Gemini mais claro e a IA não anotada na cor das linhas */
-.uso-ia-g .iag-ts { margin: 2px 0 16px; }
-.iag-graf > .iag-b { flex: 1 1 260px; min-width: 0; }
-.iag-graf > .iag-larga { flex-basis: 100%; }
+.usage-ai-g .ai-chart-ts { margin: 2px 0 16px; }
+.ai-chart-figure > .ai-chart-b { flex: 1 1 260px; min-width: 0; }
+.ai-chart-figure > .ai-chart-wide { flex-basis: 100%; }
 /* as linhas de uma lista nas mesmas colunas (subgrid): o nome com o que precisa (numa tela estreita, em duas linhas), as
    barras do mesmo tamanho e o valor no fim; «NFC-e/NF-e» não quebra no hífen */
-ul.iag-barras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(8em, max-content) minmax(40px, 1fr) auto; gap: 8px 10px; }
-.iag-bar { display: block; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
-.iag-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--tag); }
-.iag-div > i, ul.iag-leg i { background: var(--tag); }
-.iag-div > i.iag-gem, ul.iag-leg i.iag-gem { background: color-mix(in srgb, var(--tag) 40%, var(--surface)); }
-.iag-div > i.iag-gpt, ul.iag-leg i.iag-gpt { background: color-mix(in srgb, var(--tag) 45%, var(--ink)); }
-.iag-div > i.iag-o, ul.iag-leg i.iag-o { background: var(--line-2); }
-ul.iag-leg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
-.uso-nota { margin: 10px 0 0; max-width: 64ch; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.uso-nota + .uso-nota { margin-top: 4px; }
-.uso-nota a { color: var(--ink-2); }
-/* Os Últimos pedidos no fim do cartão, iguais aos do CorrerIA (o .uso-ult de lá): a seta (gira ao abrir) e o relógio na cor do app */
-.uso-ult { margin: 10px 0 0; }
-:is(.uso-ult, .uso-onde) summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--tag-text); font-weight: 600; cursor: pointer; list-style: none; }
-:is(.uso-ult, .uso-onde) summary .ic { transition: transform 0.15s; }
-.uso-onde a { color: var(--tag-text); }
-:is(.uso-ult, .uso-onde)[open] summary > .ic:first-child { transform: rotate(90deg); }
-.uso-ult ul { list-style: none; margin: 4px 0 0; padding: 0; }
-.uso-ult li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.uso-ult li .r-erro { color: var(--danger); font-weight: 600; }
-.uso-ult li .t { flex-basis: 100%; font-size: 13px; }
+ul.ai-chart-bars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(8em, max-content) minmax(40px, 1fr) auto; gap: 8px 10px; }
+.ai-chart-bar { display: block; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+.ai-chart-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--tag); }
+.ai-chart-div > i, ul.ai-chart-leg i { background: var(--tag); }
+.ai-chart-div > i.ai-chart-gem, ul.ai-chart-leg i.ai-chart-gem { background: color-mix(in srgb, var(--tag) 40%, var(--surface)); }
+.ai-chart-div > i.ai-chart-gpt, ul.ai-chart-leg i.ai-chart-gpt { background: color-mix(in srgb, var(--tag) 45%, var(--ink)); }
+.ai-chart-div > i.ai-chart-o, ul.ai-chart-leg i.ai-chart-o { background: var(--line-2); }
+ul.ai-chart-leg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.usage-remark { margin: 10px 0 0; max-width: 64ch; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.usage-remark + .usage-remark { margin-top: 4px; }
+.usage-remark a { color: var(--ink-2); }
+/* Os Últimos pedidos no fim do cartão, iguais aos do CorrerIA (o .usage-last de lá): a seta (gira ao abrir) e o relógio na cor do app */
+.usage-last { margin: 10px 0 0; }
+:is(.usage-last, .usage-where) summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--tag-text); font-weight: 600; cursor: pointer; list-style: none; }
+:is(.usage-last, .usage-where) summary .ic { transition: transform 0.15s; }
+.usage-where a { color: var(--tag-text); }
+:is(.usage-last, .usage-where)[open] summary > .ic:first-child { transform: rotate(90deg); }
+.usage-last ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.usage-last li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.usage-last li .r-error { color: var(--danger); font-weight: 600; }
+.usage-last li .t { flex-basis: 100%; font-size: 13px; }
 /* O que a IA ou o Home Assistant disse quando falhou (o texto técnico, que não vai para as janelas) */
-.uso-ult li .uso-motivo { flex-basis: 100%; font-size: 13px; line-height: 1.35; color: var(--danger); overflow-wrap: anywhere; }
+.usage-last li .usage-reason { flex-basis: 100%; font-size: 13px; line-height: 1.35; color: var(--danger); overflow-wrap: anywhere; }
 #p-correria .help { margin: 10px 0 0; max-width: 64ch; font-size: 14px; line-height: 1.5; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .uso-bar i, :is(.uso-ult, .uso-onde) summary .ic { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .usage-bar i, :is(.usage-last, .usage-where) summary .ic { transition: none; } }
 
 /* ---------- etiquetas (o motivo do app) */
 .mt {
@@ -94,12 +94,12 @@ ul.iag-leg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap:
 /* No computador, o Procurar e o Fechar tudo numa linha inteira em cima; embaixo, a etiqueta e o Resumo lado a lado, com a mesma altura (com menos de
    1180 px, um embaixo do outro) */
 @media (min-width: 860px) {
-  .hero > .home-busca { order: -1; grid-column: 1 / -1; }
-  .hero:has(> .home-busca) { padding-top: 14px; }
+  .hero > .home-search { order: -1; grid-column: 1 / -1; }
+  .hero:has(> .home-search) { padding-top: 14px; }
 }
 @media (min-width: 1180px) {
   .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 40px; }
-  .hero > .fechada { align-self: start; }
+  .hero > .folded { align-self: start; }
   .hero > .welcome-text { align-self: center; }
 }
 .tagwrap { position: relative; display: grid; padding: 34px 0 6px 6px; }
@@ -123,6 +123,6 @@ ul.iag-leg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap:
 .tag-label, .tag-value, .tag-sub { color: var(--tag-ink); }
 .tag-label { margin: 0; font: 600 16px/1.2 var(--font); }
 /* O valor inteiro em qualquer largura (o --n: quantos caracteres ele tem; em 320 px, o de um milhão passava da etiqueta) */
-.tag-value { --alto: 76px; --cabe: calc(100cqi / (var(--n, 5) * 0.37 + 0.52)); margin: 2px 0 0; font: 700 min(clamp(48px, 13vw, var(--alto)), var(--cabe))/0.95 var(--font-c); letter-spacing: -0.01em; white-space: nowrap; }
-@media (min-width: 1180px) { .hero .tag-value { --alto: 112px; } }
+.tag-value { --upper: 76px; --fits: calc(100cqi / (var(--n, 5) * 0.37 + 0.52)); margin: 2px 0 0; font: 700 min(clamp(48px, 13vw, var(--upper)), var(--fits))/0.95 var(--font-c); letter-spacing: -0.01em; white-space: nowrap; }
+@media (min-width: 1180px) { .hero .tag-value { --upper: 112px; } }
 .tag-value .cur { font-size: 0.42em; font-weight: 600; margin-right: 0.18em; vertical-align: 0.82em; letter-spacing: 0; }

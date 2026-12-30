@@ -28,14 +28,14 @@ export const MealPlanMixin = (Base) =>
       if (b.cardapio !== true || b.archived) return nothing;
       if (this._fullOn()) return this._todayRows([b]);
       const x = onDay(this._data, b, ymd(this._today()));
-      return html`<button class="btn outline cardapio-hoje" @click=${() => this._openMealPlan(b.id)}>${icon("utensils")}<span>${x ? html`Hoje: <b>${x.nome}</b>` : "Cardápio da semana"}</span></button>`;
+      return html`<button class="btn outline meal-plan-today" @click=${() => this._openMealPlan(b.id)}>${icon("utensils")}<span>${x ? html`Hoje: <b>${x.nome}</b>` : "Cardápio da semana"}</span></button>`;
     }
 
     _todayRows(blocks) {
       const items = todays(this._data, blocks, ymd(this._today()));
       if (!items.length) return nothing;
-      return html`<div class="cardapio-linhas">${items.map(
-        (x) => html`<button class="btn outline cardapio-hoje" @click=${() => (x.page ? this._openPage(x.bloco.id, x.page) : this._fullOn() || this._openMealPlan(x.bloco.id))}>${icon("utensils")}<span>${x.rotulo}: <b>${x.nome}</b></span></button>`,
+      return html`<div class="meal-plan-lines">${items.map(
+        (x) => html`<button class="btn outline meal-plan-today" @click=${() => (x.page ? this._openPage(x.bloco.id, x.page) : this._fullOn() || this._openMealPlan(x.bloco.id))}>${icon("utensils")}<span>${x.rotulo}: <b>${x.nome}</b></span></button>`,
       )}</div>`;
     }
 
@@ -59,10 +59,10 @@ export const MealPlanMixin = (Base) =>
     _renderUseBefore(b) {
       const items = useBefore(this._data, b, this._pagesOf(b.id), this._vencendo || [], this._today());
       if (!items.length) return nothing;
-      return html`<div class="field usar-antes">
+      return html`<div class="field use-before">
         <span class="flabel">${icon("hourglass", "lbl-ic")}Usar antes de vencer</span>
-        <div class="cardapio-dias">
-          ${items.map((r) => html`<button class="menu-row op-dica" ?disabled=${this._form.busy} @click=${() => this._usesBefore(b, r)}><span class="op-txt"><b>${r.nome}</b><small>${r.usa.map((x) => `${x.nome} vence ${this._whenDue(x.vence)}`).join(" · ")}</small></span>${icon("plus", "seta")}</button>`)}
+        <div class="meal-plan-days">
+          ${items.map((r) => html`<button class="menu-row op-tip" ?disabled=${this._form.busy} @click=${() => this._usesBefore(b, r)}><span class="op-txt"><b>${r.nome}</b><small>${r.usa.map((x) => `${x.nome} vence ${this._whenDue(x.vence)}`).join(" · ")}</small></span>${icon("plus", "arrow")}</button>`)}
         </div>
       </div>`;
     }
@@ -93,10 +93,10 @@ export const MealPlanMixin = (Base) =>
       const purchases = this._compras === true && weekItems(this._data, b, this._today()).length > 0;
       return html`
         ${this._sheetHead("Cardápio da semana", null, "utensils")}
-        <div class="cardapio-dias">
+        <div class="meal-plan-days">
           ${days.map(({ dia: day, nome: name }) => {
             const x = onDay(this._data, b, day);
-            return html`<button class="menu-row op-dica" @click=${() => this._openMealPlanDay(b.id, day, name)}><span class="op-txt"><b>${name}</b><small>${x ? x.nome : "Nada escolhido"}</small></span>${icon("chevron-right", "seta")}</button>`;
+            return html`<button class="menu-row op-tip" @click=${() => this._openMealPlanDay(b.id, day, name)}><span class="op-txt"><b>${name}</b><small>${x ? x.nome : "Nada escolhido"}</small></span>${icon("chevron-right", "arrow")}</button>`;
           })}
         </div>
         ${this._renderUseBefore(b)}
@@ -155,10 +155,10 @@ export const MealPlanMixin = (Base) =>
           ? html`<p class="sheet-note top">Nenhuma folha escrita neste bloco.</p>`
           : !sights.length
             ? html`<p class="sheet-note top">Nenhuma folha com «${f.q.trim()}».</p>`
-            : html`<div class="chip-row grid cardapio-folhas" role="group" aria-label="Folhas do bloco">${sights.map(
+            : html`<div class="chip-row grid meal-plan-sheets" role="group" aria-label="Folhas do bloco">${sights.map(
                 (p) => html`<button class="pick ${x.page === p.id ? "on" : ""}" aria-pressed=${x.page === p.id ? "true" : "false"} ?disabled=${f.busy} @click=${() => this._putOnDay(x.page === p.id ? null : { page: p.id })}><span>${p.nome}</span></button>`,
               )}</div>`}
-        <label class="field cardapio-outro">
+        <label class="field meal-plan-other">
           <span class="flabel">${icon("pencil", "lbl-ic")}Outro</span>
           <input type="text" maxlength=${MAX_TXT} .value=${f.txt} placeholder="Ex.: Pizza, sobras" @input=${(e) => this._setForm({ txt: e.target.value })} @keydown=${(e) => enterKey(e) && uses()} />
         </label>
@@ -171,25 +171,25 @@ export const MealPlanMixin = (Base) =>
   };
 
 export const mealPlanStyles = `
-  .cardapio-hoje { width: 100%; margin: 0 0 12px; }
-  .cardapio-hoje > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cardapio-hoje b { font-weight: 600; }
-  .cardapio-linhas { display: grid; gap: 8px; margin-bottom: 12px; }
-  .cardapio-linhas > .cardapio-hoje { margin: 0; }
-  .cardapio-dias > .menu-row + .menu-row { border-top: 1px solid var(--rv-line); }
-  .cardapio-dias .op-txt { flex: 1; min-width: 0; }
-  .cardapio-dias .op-txt > small { overflow-wrap: anywhere; }
-  .cardapio-dias .seta { align-self: center; color: var(--rv-muted); }
-  .cardapio-dias + .sheet-actions, .usar-antes, .usar-antes + .sheet-actions { margin-top: 18px; }
-  .sheet > .search-box:has(+ .cardapio-folhas, + .sheet-note) { margin-bottom: 12px; }
-  .cardapio-outro { margin-top: 18px; }
+  .meal-plan-today { width: 100%; margin: 0 0 12px; }
+  .meal-plan-today > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meal-plan-today b { font-weight: 600; }
+  .meal-plan-lines { display: grid; gap: 8px; margin-bottom: 12px; }
+  .meal-plan-lines > .meal-plan-today { margin: 0; }
+  .meal-plan-days > .menu-row + .menu-row { border-top: 1px solid var(--rv-line); }
+  .meal-plan-days .op-txt { flex: 1; min-width: 0; }
+  .meal-plan-days .op-txt > small { overflow-wrap: anywhere; }
+  .meal-plan-days .arrow { align-self: center; color: var(--rv-muted); }
+  .meal-plan-days + .sheet-actions, .use-before, .use-before + .sheet-actions { margin-top: 18px; }
+  .sheet > .search-box:has(+ .meal-plan-sheets, + .sheet-note) { margin-bottom: 12px; }
+  .meal-plan-other { margin-top: 18px; }
   @media (min-width: 1000px) {
-    .cardapio-linhas { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-    .cardapio-dias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
-    .cardapio-dias > .menu-row:nth-child(2) { border-top: 0; }
+    .meal-plan-lines { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .meal-plan-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+    .meal-plan-days > .menu-row:nth-child(2) { border-top: 0; }
   }
-  .page:has(> .cardapio-linhas) > .pad { --page-h: clamp(358px, calc(100vh - 392px), 980px); }
-  :host([full]) .cardapio-hoje { font-size: 20px; }
-  :host([full]) .page:has(> .cardapio-linhas) > .pad { --page-h: clamp(420px, calc(100vh - 262px), 1600px); }
-  :host([full]) .page:has(> .cardapio-linhas) > .pad.tall { --page-h: clamp(420px, calc(100vh - 212px), 1600px); }
+  .page:has(> .meal-plan-lines) > .pad { --page-h: clamp(358px, calc(100vh - 392px), 980px); }
+  :host([full]) .meal-plan-today { font-size: 20px; }
+  :host([full]) .page:has(> .meal-plan-lines) > .pad { --page-h: clamp(420px, calc(100vh - 262px), 1600px); }
+  :host([full]) .page:has(> .meal-plan-lines) > .pad.tall { --page-h: clamp(420px, calc(100vh - 212px), 1600px); }
 `;

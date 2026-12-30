@@ -115,7 +115,7 @@ with sync_playwright() as p:
         closes()
         a.evaluate("(el) => el._openBlockSheet(el._blocks()[0])")
         pg.wait_for_timeout(500)
-        a.evaluate("(el) => el.renderRoot.querySelectorAll('.sheet .field.dobravel.shut > .flabel').forEach((l) => l.click())")
+        a.evaluate("(el) => el.renderRoot.querySelectorAll('.sheet .field.foldable.shut > .flabel').forEach((l) => l.click())")
         pg.wait_for_timeout(400)
         m = foot("Ajustes do bloco, no começo")
         check(m["rola"] > 100, f"{tag}: a janela do bloco rola ({m['rola']} px)")

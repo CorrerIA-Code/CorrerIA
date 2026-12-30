@@ -35,7 +35,7 @@ export function cardFundos() {
     const missing = (s.sem_cota || []).join(', '), stopped = s.paradas || [];
     body = html`${admin ? keyRow('fundos', s.ligado, 'Acompanhar a cota', html`O valor passa a ser as suas cotas vezes a cota do dia, que a ${site('https://dados.cvm.gov.br/dataset/fi-doc-inf_diario', 'CVM')} publica com alguns dias de atraso.`, 'fun-on') : html`<div class="status manual">${s.ligado ? 'Ligado' : 'Desligado'}</div>`}
       ${s.ligado ? html`<div class="status${s.erro || missing || stopped.length ? ' manual' : ''}" id="fun-status"><span>${s.fundos ? (s.fundos === 1 ? '1 fundo' : s.fundos + ' fundos') + (s.dia ? ' · cota de ' + fData(pData(s.dia)) : '') : 'Nenhum fundo escolhido: abra um investimento do tipo Fundo e procure o seu.'}${missing ? html`<br>Sem cota na CVM: ${missing}. Se o fundo tem subclasses, escolha a sua.` : ''}${stopped.map(x => html`<br>${x.nome}: há ${plural(x.dias, 'dia útil', 'dias úteis')} sem cota nova. A última é de ${fData(pData(x.em))}.`)}${stopped.length ? html`<br>Veja o valor de hoje ${elsewhere()}.` : ''}${s.erro ? html`<br>${s.erro}` : ''}</span></div>
-      <button class="btn out pe" data-a="fun-atualizar" ?disabled=${!s.fundos || !!S.fundosBusca}>${ic('refresh')}Atualizar agora</button>` : ''}
+      <button class="btn out footer" data-a="fun-atualizar" ?disabled=${!s.fundos || !!S.fundosBusca}>${ic('refresh')}Atualizar agora</button>` : ''}
       ${admin ? '' : KEYS_SOLO}`;
   }
   return html`<section class="card" id="fundos">${moreHeader('layers', 'Cota dos fundos')}${body}</section>`;
@@ -45,7 +45,7 @@ export function carregarFundos() {
   S.fundosPedido = api.fundos().then(r => { S.fundos = r; }, e => wasMissing('fundos', e, carregarFundos)).then(() => {
     S.fundosPedido = null;
     if (S.ui.maisTela === 'config') render();
-    if (F && F.tipo === 'fundo' && $('#f-valor')) renderSheet();
+    if (F && F.tipo === 'fundo' && $('#f-value')) renderSheet();
   });
 }
 export function fundosAcao(change, done) {
@@ -66,24 +66,24 @@ export function fundField(f, error) {
   const stopped = kept && kept.preco && stoppedOf(f.original);
   const hint = stopped ? html`Cota de R$ ${NF_QUOTA.format(kept.preco)} em ${fData(pData(kept.em))}. A CVM está há ${plural(stopped.dias, 'dia útil', 'dias úteis')} sem uma nova: veja o valor de hoje ${elsewhere()}.`
     : kept && kept.preco ? `Cota de R$ ${NF_QUOTA.format(kept.preco)} em ${fData(pData(kept.em))}. O valor acompanha a cota.` : 'O valor entra quando a cota da CVM chegar.';
-  return html`<div class="campo" id="f-fundo">${f.cnpj ? html`${fieldLabel('bank', 'Fundo na CVM')}
-      <div class="fundo-atual"><span><b>${f.fundo || 'Fundo'}</b><small>${cnpjText(f.cnpj)}</small></span><button type="button" class="link" data-a="f-fundo-trocar">${ic('swap', 'ic-s')}Trocar</button></div>
-      ${fieldLabel('layers', 'Quantas cotas', 'f-qtd')}<input id="f-qtd" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(f.qtd ? String(f.qtd).replace('.', ',') : '')} placeholder="Como no extrato" autocomplete="off">
-      ${error || ''}<div class="ajuda">${hint}</div>`
+  return html`<div class="form-field" id="f-backdrop">${f.cnpj ? html`${fieldLabel('bank', 'Fundo na CVM')}
+      <div class="backdrop-current"><span><b>${f.fundo || 'Fundo'}</b><small>${cnpjText(f.cnpj)}</small></span><button type="button" class="link" data-a="f-fundo-trocar">${ic('swap', 'ic-s')}Trocar</button></div>
+      ${fieldLabel('layers', 'Quantas cotas', 'f-quantity')}<input id="f-quantity" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(f.qtd ? String(f.qtd).replace('.', ',') : '')} placeholder="Como no extrato" autocomplete="off">
+      ${error || ''}<div class="help-text">${hint}</div>`
     : html`${fieldLabel('bank', 'Fundo na CVM', 'f-fundoq')}<input id="f-fundoq" class="inp" data-fundoq .value=${valorVivo(QUERY ? QUERY.text : '')} placeholder="Nome ou CNPJ, como no extrato" autocomplete="off" spellcheck="false" enterkeyhint="search">
-      <div id="f-fundo-lista" ${renderInto(foundList())}></div>
-      <div class="ajuda">Com o fundo e quantas cotas, o valor se atualiza sozinho.</div>`}</div>`;
+      <div id="f-backdrop-list" ${renderInto(foundList())}></div>
+      <div class="help-text">Com o fundo e quantas cotas, o valor se atualiza sozinho.</div>`}</div>`;
 }
 function foundList() {
   const r = QUERY && QUERY.found;
   if (!QUERY || QUERY.text.trim().length < 3) return '';
-  if (!r) return html`<div class="ajuda" role="status">Procurando…</div>`;
-  if (r.erro) return html`<div class="msg-erro">${r.erro}</div>`;
-  if (!r.itens.length) return html`<div class="ajuda" role="status">Nenhum fundo assim. Tente menos palavras ou o CNPJ.</div>`;
-  return html`<div class="sug-box fundo-ops">${r.itens.map((x, i) => html`<button type="button" class="fundo-op" data-a="f-fundo" data-v="${i}"><b>${x.nome}</b><small>${cnpjText(x.cnpj)}</small></button>`)}</div>
-    ${r.mais ? html`<div class="ajuda">Há mais fundos: escreva outra palavra.</div>` : ''}`;
+  if (!r) return html`<div class="help-text" role="status">Procurando…</div>`;
+  if (r.erro) return html`<div class="msg-error">${r.erro}</div>`;
+  if (!r.itens.length) return html`<div class="help-text" role="status">Nenhum fundo assim. Tente menos palavras ou o CNPJ.</div>`;
+  return html`<div class="sug-box backdrop-ops">${r.itens.map((x, i) => html`<button type="button" class="backdrop-op" data-a="f-fundo" data-v="${i}"><b>${x.nome}</b><small>${cnpjText(x.cnpj)}</small></button>`)}</div>
+    ${r.mais ? html`<div class="help-text">Há mais fundos: escreva outra palavra.</div>` : ''}`;
 }
-const paintList = () => { const el = $('#f-fundo-lista'); if (el) draw(foundList(), el); };
+const paintList = () => { const el = $('#f-backdrop-list'); if (el) draw(foundList(), el); };
 export function fundTyped(text) {
   if (QUERY) clearTimeout(QUERY.timer);
   const q = QUERY = { form: F, text, found: null };
@@ -97,7 +97,7 @@ export function pickFund(index) {
   Object.assign(F, { cnpj: x.cnpj, subclasse: x.subclasse || '', fundo: x.nome });
   QUERY = null;
   renderSheet();
-  const n = $('#f-qtd'); if (n) n.focus();
+  const n = $('#f-quantity'); if (n) n.focus();
 }
 export function changeFund() {
   Object.assign(F, { cnpj: '', subclasse: '', fundo: '' });

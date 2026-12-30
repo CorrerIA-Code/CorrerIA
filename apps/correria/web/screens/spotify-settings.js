@@ -15,7 +15,7 @@ import { closeSpotify } from "./spotify-place.js";
 export function spotifySwitch(e) {
   if (!e.painel_cabecalho) return '';
   const on = !!(e.spotify && e.spotify.on);
-  return html`<div class="linha-sw" id="spotify-switch"><div>${rowTitle('music', 'Spotify')}<span>Um botão abre o Spotify no lugar da Conversa. A música sai desta tela, da TV, da caixa ou do celular.</span></div>
+  return html`<div class="line-sw" id="spotify-switch"><div>${rowTitle('music', 'Spotify')}<span>Um botão abre o Spotify no lugar da Conversa. A música sai desta tela, da TV, da caixa ou do celular.</span></div>
       <button class="sw${on ? ' on' : ''}" data-a="spotify-switch" role="switch" aria-checked="${on}" aria-label="Spotify"></button></div>`;
 }
 export async function flipSpotify() {
@@ -33,9 +33,9 @@ export const spotifySettingsCard = e => (e.cheia && e.spotify && e.spotify.on ? 
 const memory = { account: null, client: '', address: '' };
 const steps = (...items) => html`<ol>${items.map(item => html`<li>${item}</li>`)}</ol>`;
 const button = (kind, icon, text, onClick) => html`<button type="button" class="btn ${kind}" @click=${onClick}>${ic(icon, 'ic-s')}${text}</button>`;
-const actions = (...buttons) => html`<div class="dados-acoes${buttons.filter(Boolean).length > 1 ? ' dois' : ''}">${chunks(buttons.map(b => b || ''))}</div>`;
+const actions = (...buttons) => html`<div class="data-actions${buttons.filter(Boolean).length > 1 ? ' two-cols' : ''}">${chunks(buttons.map(b => b || ''))}</div>`;
 const status = (text, kind = '') => html`<div class="${`status ${kind}`.trim()}">${text}</div>`;
-const hint = text => html`<p class="dica">${text}</p>`;
+const hint = text => html`<p class="tip-text">${text}</p>`;
 
 class SpotifySettings extends HTMLElement {
   connectedCallback() {
@@ -47,7 +47,7 @@ class SpotifySettings extends HTMLElement {
     try {
       memory.account = await askSpotify('account');
       this.paint();
-    } catch (err) { if (!memory.account) draw(html`${status(err.message, 'erro')}${actions(button('out', 'refresh', 'Tentar de novo', () => this.load()))}`, this); }
+    } catch (err) { if (!memory.account) draw(html`${status(err.message, 'error')}${actions(button('out', 'refresh', 'Tentar de novo', () => this.load()))}`, this); }
   }
 
   paint() {
@@ -66,12 +66,12 @@ class SpotifySettings extends HTMLElement {
   }
 
   field(id, icon, title, key, placeholder) {
-    return html`<div class="campo">${label(id, icon, title)}<input id="${id}" class="inp" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${placeholder}" .value=${valorVivo(memory[key])} @input=${ev => { memory[key] = ev.target.value; }}></div>`;
+    return html`<div class="form-field">${label(id, icon, title)}<input id="${id}" class="inp" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${placeholder}" .value=${valorVivo(memory[key])} @input=${ev => { memory[key] = ev.target.value; }}></div>`;
   }
 
   returnField(address) {
-    return html`<div class="campo">${label('spotify-return', 'link', 'Endereço de volta')}<div class="copiar pilha"><input id="spotify-return" class="inp" readonly .value=${valorVivo(address)}>
-        <button type="button" class="btn peq out" data-a="copiar" data-v="spotify-return" aria-label="Copiar o endereço de volta">${ic('copy', 'ic-s')}Copiar</button></div></div>`;
+    return html`<div class="form-field">${label('spotify-return', 'link', 'Endereço de volta')}<div class="copy-button stack"><input id="spotify-return" class="inp" readonly .value=${valorVivo(address)}>
+        <button type="button" class="btn small out" data-a="copiar" data-v="spotify-return" aria-label="Copiar o endereço de volta">${ic('copy', 'ic-s')}Copiar</button></div></div>`;
   }
 
   clientPart(a) {
@@ -79,7 +79,7 @@ class SpotifySettings extends HTMLElement {
     const address = spotifyReturnAddress(S.e.atalho);
     return html`<p class="lead">A casa cria a chave dela no Spotify, uma vez só.</p>
       ${this.addressNotice(a, address)}${this.returnField(address || a.loopback)}
-      <div class="yt-saiba">${steps(
+      <div class="yt-learn-more">${steps(
         html`Em ${site('https://developer.spotify.com/dashboard', 'Spotify for Developers')}, entre com a sua conta e toque em <b>Create app</b>.`,
         html`Em <b>App name</b> e <b>App description</b>, escreva «Música da casa». O nome não pode ter a palavra Spotify.`,
         html`Em <b>Redirect URIs</b>, cole o <b>Endereço de volta</b> daqui de cima e toque em <b>Add</b>.`,
@@ -101,10 +101,10 @@ class SpotifySettings extends HTMLElement {
 
   loginPart(a) {
     const address = spotifyReturnAddress(S.e.atalho), admin = manages();
-    return html`${status(a.expired ? 'O acesso ao Spotify venceu' : 'Falta entrar com o Spotify', a.expired ? 'erro' : 'manual')}
+    return html`${status(a.expired ? 'O acesso ao Spotify venceu' : 'Falta entrar com o Spotify', a.expired ? 'error' : 'manual')}
       ${a.house_name && !a.expired ? hint(`Na Tela cheia já toca a conta de ${a.house_name}. Entre para poder tocar a sua.`) : ''}
       ${this.addressNotice(a, address)}${address ? '' : this.returnField(a.loopback)}
-      <div class="yt-saiba">${address ? steps(html`Toque em <b>Entrar com o Spotify</b> e aceite.`, 'O CorrerIA abre de novo aqui, já conectado.')
+      <div class="yt-learn-more">${address ? steps(html`Toque em <b>Entrar com o Spotify</b> e aceite.`, 'O CorrerIA abre de novo aqui, já conectado.')
         : steps(html`Confira se o <b>Endereço de volta</b> está em <b>Redirect URIs</b>, no site do Spotify.`, html`Toque em <b>Entrar com o Spotify</b> e aceite.`,
           'No fim, a página não abre, e tudo bem: copie o endereço inteiro da barra e cole aqui.')}
         <p>Apareceu <b>Invalid redirect URI</b>? O endereço de volta no site do Spotify tem de ser igual a <b>${address || a.loopback}</b>.</p></div>
@@ -117,15 +117,15 @@ class SpotifySettings extends HTMLElement {
 
   linkedPart(a) {
     return html`${status('Conectado')}
-      <div class="linha-sw" id="spotify-house"><div>${rowTitle('casa', 'Tocar na Tela cheia da casa')}<span>${!a.house && a.house_name ? `Hoje toca a conta de ${a.house_name}. Ligue para tocar a sua.` : 'Quem usa a Tela cheia toca pela sua conta e vê as suas playlists.'}</span></div>
+      <div class="line-sw" id="spotify-house"><div>${rowTitle('casa', 'Tocar na Tela cheia da casa')}<span>${!a.house && a.house_name ? `Hoje toca a conta de ${a.house_name}. Ligue para tocar a sua.` : 'Quem usa a Tela cheia toca pela sua conta e vê as suas playlists.'}</span></div>
         <button type="button" class="sw${a.house ? ' on' : ''}" role="switch" aria-checked="${a.house}" aria-label="Tocar na Tela cheia da casa"
           @click=${() => this.change('share', { on: !a.house }, a.house ? 'A sua conta não toca mais para a casa' : 'A sua conta toca na Tela cheia da casa')}></button></div>
-      ${this.privacy()}${actions(button('perigo', 'unlink', 'Sair da conta', () => this.change('unlink', {}, 'Saiu do Spotify. O acesso foi apagado')), manages() && this.forgetButton())}`;
+      ${this.privacy()}${actions(button('risk', 'unlink', 'Sair da conta', () => this.change('unlink', {}, 'Saiu do Spotify. O acesso foi apagado')), manages() && this.forgetButton())}`;
   }
 
   privacy() { return hint('O CorrerIA guarda só o acesso à conta. Sair da conta apaga o acesso.'); }
 
-  forgetButton() { return button('perigo', 'trash', 'Apagar o Client ID', () => this.change('forget', {}, 'Client ID apagado. Todos saíram do Spotify')); }
+  forgetButton() { return button('risk', 'trash', 'Apagar o Client ID', () => this.change('forget', {}, 'Client ID apagado. Todos saíram do Spotify')); }
 
   /* Sem endereço de volta, a página do Spotify abre em outra aba: esta fica à espera do endereço copiado */
   async enter(address) {

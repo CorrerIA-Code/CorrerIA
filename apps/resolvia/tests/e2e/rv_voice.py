@@ -81,7 +81,7 @@ async def main():
         await D.goto("http://127.0.0.1:8099/?aba=listas"); await D.wait_for_timeout(1800)
         d = D.locator("resolvia-panel")
         await d.locator(".mic-top:not(.chat-top):visible").first.click(); await D.wait_for_timeout(1500)
-        m = await d.locator(".sheet").evaluate("""(s) => { const r = s.getBoundingClientRect(); const m = s.getRootNode().querySelector('main'); const p = m ? m.getBoundingClientRect() : { left: 0, right: innerWidth }; return { w: Math.round(r.width), esq: Math.round(r.left - p.left), dir: Math.round(p.right - r.right), corta: s.scrollWidth > s.clientWidth + 1, falar: s.classList.contains('falar'), larga: s.classList.contains('larga') }; }""")
+        m = await d.locator(".sheet").evaluate("""(s) => { const r = s.getBoundingClientRect(); const m = s.getRootNode().querySelector('main'); const p = m ? m.getBoundingClientRect() : { left: 0, right: innerWidth }; return { w: Math.round(r.width), esq: Math.round(r.left - p.left), dir: Math.round(p.right - r.right), corta: s.scrollWidth > s.clientWidth + 1, falar: s.classList.contains('speak'), larga: s.classList.contains('is-wide') }; }""")
         check(m["falar"] and not m["larga"] and 300 <= m["w"] <= 440 and abs(m["esq"] - m["dir"]) <= 2 and not m["corta"], f"Falar no computador: até 440 px, no meio da área ao lado da barra, nada cortado ({m})")
         await D.screenshot(path=f"{SP}/shots/rvv-falar-1280.png")
         await d.locator(".sheet .icon-btn[aria-label='Fechar']").first.click(); await D.wait_for_timeout(400)

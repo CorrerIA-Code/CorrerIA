@@ -2,14 +2,14 @@
 import { css } from "../../vendor/lit-all.min.js";
 
 export const healthStyles = css`
-  .pn-contas {
+  .wall-bills {
     flex: none;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 8px;
     margin-bottom: 12px;
   }
-  .pn-conta {
+  .wall-account {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -21,17 +21,17 @@ export const healthStyles = css`
     border: 1px solid var(--rv-line);
     border-radius: var(--rv-r-card);
   }
-  .pn-conta-tx {
+  .wall-account-tx {
     display: grid;
     min-width: 0;
   }
-  .pn-conta-tx b {
+  .wall-account-tx b {
     font-family: var(--rv-display);
     font-size: 20px;
     font-weight: 600;
     line-height: 1.15;
   }
-  .pn-conta-tx small {
+  .wall-account-tx small {
     font-size: 14px;
     line-height: 1.25;
     color: var(--rv-text-2);
@@ -54,7 +54,7 @@ export const healthStyles = css`
   .prep-acts:not(:has(> *)) {
     display: none;
   }
-  .prep-tarefas > .btn {
+  .prep-tasks > .btn {
     width: 100%;
     margin-top: 10px;
   }
@@ -64,7 +64,7 @@ export const healthStyles = css`
   .prep-item button.chk {
     pointer-events: auto;
   }
-  .prep-abre {
+  .prep-opener {
     display: flex;
     flex: 1;
     align-items: center;
@@ -74,7 +74,7 @@ export const healthStyles = css`
     min-height: 44px;
     text-align: left;
   }
-  .prep-abre > .i {
+  .prep-opener > .i {
     flex: none;
     width: 18px;
     height: 18px;
@@ -83,22 +83,22 @@ export const healthStyles = css`
   .prep-item > .sub-box {
     margin: 4px 0 10px;
   }
-  .prep-orfao {
+  .prep-orphan {
     padding: 6px 16px 14px;
   }
-  .prep-orfao + .prep-orfao {
+  .prep-orphan + .prep-orphan {
     border-top: 1px solid var(--rv-line);
     padding-top: 14px;
   }
-  .prep-orfao .btn-row {
+  .prep-orphan .btn-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
     gap: 8px;
   }
-  .prep-apaga .opt-rows {
+  .prep-deletes .opt-rows {
     margin-left: 0;
   }
-  .prep-orfao p {
+  .prep-orphan p {
     margin: 0 0 12px;
     font-size: 15px;
     line-height: 1.45;
@@ -123,7 +123,7 @@ export const healthStyles = css`
     color: var(--rv-late-ink);
   }
   /* O aparelho e, embaixo, o que ele faz e onde fica */
-  .apa-lista .pick-sub {
+  .appearance-list .pick-sub {
     display: block;
   }
   .aw-docs {
@@ -156,80 +156,80 @@ export const healthStyles = css`
     width: 18px;
     height: 18px;
   }
-  .vac-cab {
+  .vaccine-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0 12px;
   }
-  .vac-sec .flabel,
+  .vaccine-sec .flabel,
   .med-sec .flabel {
     margin-block: 0 8px;
   }
-  .vac-dose {
+  .vaccine-dose {
     width: 100%;
     gap: 12px;
     padding: 9px 0;
     text-align: left;
   }
-  .vac-dose .hint {
+  .vaccine-dose .hint {
     white-space: normal;
   }
-  .vac-dose .late {
+  .vaccine-dose .late {
     color: var(--rv-late);
   }
-  .vac-nome {
+  .vaccine-name {
     font-weight: 500;
   }
-  .vac-nome > span {
+  .vaccine-name > span {
     margin-left: 4px;
     font-weight: 400;
     color: var(--rv-muted);
   }
-  .vac-abre {
+  .vaccine-opener {
     display: grid;
     gap: 8px;
     padding: 4px 0 14px;
   }
-  .vac-abre > .field {
+  .vaccine-opener > .field {
     margin: 0;
   }
-  .vac-dia {
+  .vaccine-day {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     padding: 12px 0 8px;
   }
-  .vac-dia b {
+  .vaccine-day b {
     display: block;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  .vac-dia div > span {
+  .vaccine-day div > span {
     font-size: 14px;
     color: var(--rv-muted);
   }
-  .vac-longe {
+  .vaccine-far {
     margin-top: 8px;
     border-top: 1px solid var(--rv-line);
   }
-  .vac-longe > .vac-dia {
+  .vaccine-far > .vaccine-day {
     padding-bottom: 0;
   }
-  .vac-lida-acts {
+  .vaccine-read-acts {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     margin-top: 10px;
   }
   /* Peso, pressão e febre: o cartão do Agora, a última medida, o gráfico (só mostra) e a lista */
-  .med-agora {
+  .med-now {
     display: grid;
     margin: 12px 16px 14px;
   }
-  .med-par {
+  .med-pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
@@ -238,79 +238,79 @@ export const healthStyles = css`
     flex: 1;
     min-width: 0;
   }
-  .med-ultima {
+  .med-last {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 10px;
   }
-  .med-ultima b {
+  .med-last b {
     font-family: var(--rv-display);
     font-size: 34px;
     font-weight: 700;
     line-height: 1.02;
     font-variant-numeric: tabular-nums;
   }
-  .med-ultima span {
+  .med-last span {
     font-size: 14px;
     color: var(--rv-muted);
   }
-  .med-graf {
+  .med-chart {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 6px 10px;
     margin: 18px 6px 0 0;
   }
-  .med-graf svg {
+  .med-chart svg {
     display: block;
     width: 100%;
     height: 150px;
     overflow: visible;
   }
-  .med-graf path {
+  .med-chart path {
     fill: none;
     vector-effect: non-scaling-stroke;
   }
-  .med-regua {
+  .med-ruler {
     stroke: var(--rv-line);
     stroke-width: 1;
   }
-  .med-marca {
+  .med-brand {
     stroke: var(--rv-muted);
     stroke-width: 1.5;
     stroke-dasharray: 4 4;
   }
-  .med-traco {
+  .med-dash {
     stroke: var(--rv-accent);
     stroke-width: 2;
     stroke-linejoin: round;
   }
-  .med-ponto {
+  .med-dot {
     stroke: var(--rv-accent);
     stroke-width: 7;
     stroke-linecap: round;
   }
-  .med-esc {
+  .med-choice {
     position: relative;
     min-width: 30px;
   }
-  .med-esc span {
+  .med-choice span {
     position: absolute;
     right: 0;
     transform: translateY(-50%);
   }
-  .med-esc span,
-  .med-eixo {
+  .med-choice span,
+  .med-axis {
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--rv-muted);
   }
-  .med-eixo {
+  .med-axis {
     grid-column: 2;
     display: flex;
     justify-content: space-between;
   }
-  .med-remedios {
+  .med-medicines {
     display: grid;
     gap: 6px;
     margin: 12px 0 0;
@@ -319,16 +319,16 @@ export const healthStyles = css`
     font-size: 14px;
     color: var(--rv-muted);
   }
-  .med-remedios li {
+  .med-medicines li {
     display: flex;
     gap: 8px;
   }
-  .med-remedios .i {
+  .med-medicines .i {
     flex: none;
     width: 17px;
     height: 17px;
   }
-  .med-lista .row {
+  .med-items .row {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -338,28 +338,28 @@ export const healthStyles = css`
     text-align: left;
     font-variant-numeric: tabular-nums;
   }
-  .med-lista .row b {
+  .med-items .row b {
     font-weight: 600;
   }
-  .med-lista .row span {
+  .med-items .row span {
     flex: 1;
     text-align: right;
     color: var(--rv-muted);
   }
-  .med-lista .row .i {
+  .med-items .row .i {
     flex: none;
     width: 18px;
     height: 18px;
     color: var(--rv-muted);
   }
-  .sub-box.di-op > .row {
+  .sub-box.cleaner-op > .row {
     padding: 0;
   }
-  .sub-box.di-op {
+  .sub-box.cleaner-op {
     display: grid;
     gap: 18px;
   }
-  .sub-box.di-op > .field {
+  .sub-box.cleaner-op > .field {
     margin: 0;
   }
   /* A sugestão dos sensores: o botão da largura da janela, a 18 px do primeiro campo */
@@ -369,33 +369,33 @@ export const healthStyles = css`
   .sen-sug .btn {
     width: 100%;
   }
-  a.bill.gav {
+  a.bill.gerencia-notice {
     color: inherit;
     text-decoration: none;
   }
-  .bill.gav {
+  .bill.gerencia-notice {
     gap: 10px;
     padding-top: 7px;
     padding-bottom: 7px;
   }
-  .gav-ic {
+  .gerencia-notice-ic {
     height: 42px;
     justify-content: center;
     color: #b58200;
     background: rgba(242, 193, 78, 0.22);
   }
-  :host([dark]) .gav-ic {
+  :host([dark]) .gerencia-notice-ic {
     color: #f2c14e;
   }
-  .gav-ic .i {
+  .gerencia-notice-ic .i {
     width: 20px;
     height: 20px;
   }
-  .bill.gav.alerta .gav-ic {
+  .bill.gerencia-notice.warning .gerencia-notice-ic {
     background: var(--rv-late-soft);
     color: var(--rv-late-ink);
   }
-  .gav-n {
+  .gerencia-notice-n {
     flex: none;
     text-align: right;
     font-family: var(--rv-display);
@@ -405,17 +405,17 @@ export const healthStyles = css`
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .gav-n.late {
+  .gerencia-notice-n.late {
     color: var(--rv-late);
   }
-  .gav-n small {
+  .gerencia-notice-n small {
     display: block;
     font-family: var(--rv-font, inherit);
     font-size: 12px;
     font-weight: 400;
     color: var(--rv-muted);
   }
-  .gav-chev {
+  .gerencia-notice-chev {
     flex: none;
     width: 18px;
     height: 18px;

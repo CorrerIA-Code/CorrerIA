@@ -23,7 +23,7 @@ with open(f"{SP}/rvsp_app.log", "w") as exit_:
     app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 
-SEL = ".panel.dobra > .mais-head"
+SEL = ".panel.fold > .more-head"
 # a caixa que rola em volta dos cartões (a mesma conta do steady-title.js), e os títulos à vista
 JS = """window.__sp = { caixa(h) { for (let n = h; n; ) { n = n.parentElement || (n.parentNode && n.parentNode.host) || null;
     if (!n || n === document.body || n === document.documentElement) break; const o = getComputedStyle(n).overflowY;
@@ -75,7 +75,7 @@ async def main():
             await a.evaluate("(el, s) => { const p = window.__sp.caixa(window.__sp.heads(el, s)[0]); p.scrollTop = p.scrollHeight; }", SEL)
             await a.evaluate("(el, s) => window.__sp.calmo(el, s)", SEL)
             r0 = await a.evaluate("(el, s) => window.__sp.rola(el, s)", SEL)
-            vis = await a.evaluate("""(el, s) => window.__sp.heads(el, s).map((h, i) => [i, h.getBoundingClientRect(), h.parentElement.classList.contains('fechada')])
+            vis = await a.evaluate("""(el, s) => window.__sp.heads(el, s).map((h, i) => [i, h.getBoundingClientRect(), h.parentElement.classList.contains('folded')])
               .filter(([, r, f]) => !f && r.top > 60 && r.bottom < innerHeight - 40).map(([i]) => i)""", SEL)
             check(r0[0] >= r0[1] - 1 and bool(vis), f"{name}: no fim da página ({r0}), um cartão aberto à vista ({vis})")
             if vis:

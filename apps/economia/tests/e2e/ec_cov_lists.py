@@ -22,12 +22,12 @@ CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "opcoes": {"listas"
 # toca no botão (pelo seletor, dentro do #listasWrap) e devolve o aviso que apareceu (ou "")
 TOUCHES = """() => { window.toca = async (sel, raiz = '#listasWrap', avisa = false) => {
   const t = document.getElementById('toast'); await quieto(); t.hidden = true; t.textContent = '';
-  const b = document.querySelector(raiz + ' ' + sel) || document.querySelector('#jnCorpo ' + sel); if (!b) return 'sem ' + sel;  // 1.107.0: ou na janela
+  const b = document.querySelector(raiz + ' ' + sel) || document.querySelector('#window-body ' + sel); if (!b) return 'sem ' + sel;  // 1.107.0: ou na janela
   b.click(); await dorme(120); await quieto();
   for (let i = 0; avisa && i < 19 && (t.hidden || !t.textContent.trim()); i++) await dorme(100);  // 1.144.0: como no envia()
   return t.hidden ? '' : t.textContent.trim(); };
   window.envia = async (nome) => { const t = document.getElementById('toast'); await quieto(); t.hidden = true; t.textContent = '';
-    document.getElementById('listaNome').value = nome; document.getElementById('listaForm').requestSubmit(); await dorme(120); await quieto();
+    document.getElementById('list-name').value = nome; document.getElementById('list-form').requestSubmit(); await dorme(120); await quieto();
     // 1.138.0: com a máquina ocupada, o aviso pode chegar depois dos 120 ms: espera até 2 s por ele
     for (let i = 0; i < 19 && (t.hidden || !t.textContent.trim()); i++) await dorme(100);
     return t.hidden ? '' : t.textContent.trim(); };
@@ -48,12 +48,12 @@ async def main():
               return [tem, await toca('[data-lrecomecar]'), ECO_T.state.listas[0].comprados.length]; }""")
             check(r == [True, "Compra semanal: pronta para a próxima compra", 0], f"o Começar de novo ({r})")
             r = await pg.evaluate("""async () => { const T = ECO_T; T.LIST_ED = null; T.renderLists();
-              const b = document.createElement('button'); b.dataset.lrecomecar = 'nao-existe'; document.getElementById('listasExtra').appendChild(b);
+              const b = document.createElement('button'); b.dataset.lrecomecar = 'nao-existe'; document.getElementById('lists-extra').appendChild(b);
               return toca('[data-lrecomecar="nao-existe"]'); }""")
             check(r == "", f"o Começar de novo de uma lista que não existe ({r})")
 
             # -- Mover itens: um destino só (já escolhido), marcar todos, desmarcar, um item, mover
-            r = await pg.evaluate("""async () => { const T = ECO_T, txt = (s) => (document.querySelector('#listasWrap ' + s) || document.querySelector('#jnCorpo ' + s) || {}).textContent;
+            r = await pg.evaluate("""async () => { const T = ECO_T, txt = (s) => (document.querySelector('#listasWrap ' + s) || document.querySelector('#window-body ' + s) || {}).textContent;
               await toca('[data-lmover]'); const r = [T.LIST_ED.alvo, txt('[data-lmok]'), document.querySelector('[data-lmok]').disabled];
               await toca('[data-lmtodos]'); r.push(txt('[data-lmok]'), txt('[data-lmtodos]'));
               await toca('[data-lmtodos]'); r.push(txt('[data-lmok]'));
@@ -74,7 +74,7 @@ async def main():
             r = await pg.evaluate("""async () => { const T = ECO_T; T.ui.listaAtual = 'semanal'; T.LIST_ED = null; T.renderList();
               await toca('[data-lren="semanal"]'); const ic = document.querySelector('[data-lic]').dataset.lic;
               await toca('[data-lic="' + ic + '"]'); const a = T.LIST_ED.icone; await toca('[data-lic="' + ic + '"]'); const b = T.LIST_ED.icone;
-              const vazio = await envia('   '), inval = document.getElementById('listaNome').getAttribute('aria-invalid');
+              const vazio = await envia('   '), inval = document.getElementById('list-name').getAttribute('aria-invalid');
               const rep = await envia('compra mensal'), ok = await envia('Compra da semana');
               return [a === ic, b, vazio, inval, rep, ok, T.state.listas[0].nome, 'icone' in T.state.listas[0]]; }""")
             check(r == [True, "", "", "true", "Já tem uma lista compra mensal.", "Lista salva", "Compra da semana", False], f"o Editar ({r})")
@@ -83,22 +83,22 @@ async def main():
               const ic = T.LIST_ED.icone, m = await envia('Compra da semana'); return [ic, m, T.state.listas[0].icone]; }""")
             check(r == ["🛒", "Lista salva", "🛒"], f"o Editar com o ícone ({r})")
             # outro formulário dentro das listas não conta; o X da janela fecha (sem o Cancelar)
-            r = await pg.evaluate("""async () => { const T = ECO_T, f = document.createElement('form'); f.id = 'outro'; document.getElementById('listasExtra').appendChild(f);
+            r = await pg.evaluate("""async () => { const T = ECO_T, f = document.createElement('form'); f.id = 'outro'; document.getElementById('lists-extra').appendChild(f);
               f.addEventListener('submit', (e) => e.preventDefault()); f.requestSubmit(); await dorme(50);
-              T.LIST_ED = {novo: true}; T.renderLists(); const lx = document.querySelectorAll('#jnCorpo [data-lx]').length;
-              document.getElementById('jnX').click(); await dorme(120); return [lx, T.LIST_ED, document.getElementById('janela').hidden]; }""")
+              T.LIST_ED = {novo: true}; T.renderLists(); const lx = document.querySelectorAll('#window-body [data-lx]').length;
+              document.getElementById('window-x').click(); await dorme(120); return [lx, T.LIST_ED, document.getElementById('window').hidden]; }""")
             check(r == [0, None, True], f"o X fecha a Nova lista ({r})")
             # Os campos da janela fecham pelo título (o aparelho lembra) e o Adicionar e abrir outro deixa a janela aberta, limpa
-            r = await pg.evaluate("""async () => { const T = ECO_T; await toca('[data-lnova]'); const t = document.querySelector('#jnCorpo [data-ldobra="icone"]');
-              t.click(); const a = [t.parentNode.classList.contains('fechado'), t.getAttribute('aria-expanded'), T.ui.listaFech.indexOf('icone') >= 0];
+            r = await pg.evaluate("""async () => { const T = ECO_T; await toca('[data-lnova]'); const t = document.querySelector('#window-body [data-ldobra="icone"]');
+              t.click(); const a = [t.parentNode.classList.contains('is-closed'), t.getAttribute('aria-expanded'), T.ui.listaFech.indexOf('icone') >= 0];
               t.click(); a.push(T.ui.listaFech.indexOf('icone') >= 0);
-              document.getElementById('listaNome').value = 'Feira'; document.querySelector('#listaForm [data-loutro]').click(); await dorme(150); await quieto();
-              a.push(document.getElementById('toast').textContent.trim(), !document.getElementById('janela').hidden, document.getElementById('listaNome').value, !!(T.LIST_ED && T.LIST_ED.novo),
+              document.getElementById('list-name').value = 'Feira'; document.querySelector('#list-form [data-loutro]').click(); await dorme(150); await quieto();
+              a.push(document.getElementById('toast').textContent.trim(), !document.getElementById('window').hidden, document.getElementById('list-name').value, !!(T.LIST_ED && T.LIST_ED.novo),
                      T.state.listas.some((l) => l.nome === 'Feira'));
-              document.getElementById('jnX').click(); await dorme(120); return a; }""")
+              document.getElementById('window-x').click(); await dorme(120); return a; }""")
             check(r == [True, "false", True, False, "Adicionado. Pode adicionar o próximo.", True, "", True, True], f"os campos que fecham e o Adicionar e abrir outro ({r})")
             # a lista nova com um nome sem letras: o id «lista-…»
-            r = await pg.evaluate("""async () => { const T = ECO_T; await toca('[data-lnova]'); return document.querySelector('#listaForm .btn[type=submit]').textContent.trim(); }""")
+            r = await pg.evaluate("""async () => { const T = ECO_T; await toca('[data-lnova]'); return document.querySelector('#list-form .btn[type=submit]').textContent.trim(); }""")
             check(r == "Adicionar", f"a lista nova com o Adicionar (1.87.3) ({r})")
             r = await pg.evaluate("""async () => { const T = ECO_T; const m = await envia('!!!');
               const l = T.state.listas[T.state.listas.length - 1]; return [m, l.id.indexOf('lista-') === 0, T.ui.listaAtual === l.id]; }""")
@@ -125,16 +125,16 @@ async def main():
               T.state.historico = Array.from({length: 120}, (_, i) => ({produto: 'Item ' + i, compras: i % 2 ? ['2026-10-0' + (i % 9 + 1)] : [], saiu: '2026-10-01'}));
               T.state.historico[1].compras = ['2026-10-01', '2026-10-02'];
               T.HIST_OPEN = true; T.renderHist(); const r = [document.getElementById('histN').textContent];
-              const ni = document.getElementById('novoItem');
+              const ni = document.getElementById('new-item');
               ni.value = 'Item 11'; ni.dispatchEvent(new Event('input', {bubbles: true})); await dorme(50); r.push(document.getElementById('histMeta').textContent);
               ni.value = 'zzz'; ni.dispatchEvent(new Event('input', {bubbles: true})); await dorme(50); r.push(document.getElementById('histMeta').textContent);
               ni.value = ''; ni.dispatchEvent(new Event('input', {bubbles: true})); await dorme(50);
-              r.push([...document.querySelectorAll('#histLista small')].slice(0, 2).map((s) => s.textContent));
-              r.push(await toca('.hist-tirar', '#histLista', true));
-              const b = document.createElement('button'); b.dataset.hist = '999'; document.getElementById('histLista').appendChild(b);
-              r.push(await toca('[data-hist="999"]', '#histLista'));
+              r.push([...document.querySelectorAll('#hist-list small')].slice(0, 2).map((s) => s.textContent));
+              r.push(await toca('.hist-remove', '#hist-list', true));
+              const b = document.createElement('button'); b.dataset.hist = '999'; document.getElementById('hist-list').appendChild(b);
+              r.push(await toca('[data-hist="999"]', '#hist-list'));
               T.state.listas = [{id: 'a', nome: 'A'}]; T.ui.listaAtual = ''; T.renderHist();
-              r.push(await toca('.hist-add', '#histLista', true));
+              r.push(await toca('.hist-add', '#hist-list', true));
               T.state.historico = []; T.renderHist(); r.push(document.getElementById('histMeta').textContent, document.getElementById('histN').hidden, document.getElementById('histBtn').hidden);
               T.state.historico = h0; T.HIST_OPEN = false; T.renderHist(); return r; }""")
             check(r[0] == "99+", f"mais de 99 no histórico ({r[0]})")
@@ -182,11 +182,11 @@ async def main():
               T.enterSel('arroz de exemplo'); await dorme(50);
               const r = [document.getElementById('selN').textContent];
               // 1.126.0: o Alterar é uma janela; o Salvar dela sem mudança só fecha
-              await toca('#selAlterar', '#selBar'); r.push(!document.getElementById('janela').hidden, document.getElementById('jnCorpo').textContent.indexOf('Mover para a lista') >= 0);
-              T.DLG.salvar(); await dorme(200); r.push(T.SELL.alt, document.getElementById('janela').hidden);
-              await toca('#selAlterar', '#selBar'); await toca('[data-selcampo="setor"][data-v="farmacias"]', '#selBar');
+              await toca('#sel-edit', '#selBar'); r.push(!document.getElementById('window').hidden, document.getElementById('window-body').textContent.indexOf('Mover para a lista') >= 0);
+              T.DLG.salvar(); await dorme(200); r.push(T.SELL.alt, document.getElementById('window').hidden);
+              await toca('#sel-edit', '#selBar'); await toca('[data-selcampo="setor"][data-v="farmacias"]', '#selBar');
               await toca('[data-selcampo="lista"][data-v="mensal"]', '#selBar');
-              await toca('#selSalvar', '#selBar'); await dorme(200);
+              await toca('#sel-save', '#selBar'); await dorme(200);
               r.push(document.getElementById('toast').textContent.trim(), T.state.lista[0].setor, T.state.lista[0].escolha === undefined, JSON.stringify(T.state.lista[0].listas));
               return r; }""")
             check(r[0] == "1 selecionado" and r[1] is True and r[2] is True and r[3] is None and r[4] is True, f"o Alterar sem mudar nada ({r[:5]})")
@@ -194,11 +194,11 @@ async def main():
             r = await pg.evaluate("""async () => { const T = ECO_T; T.leaveSel(); await dorme(80);
               T.state.lista = [{produto: 'Arroz de Exemplo', listas: ['semanal', 'mensal'], setor: 'farmacias'}, {produto: 'Café de Exemplo', listas: ['semanal']}];
               T.ui.listaAtual = 'semanal'; T.renderList(); T.enterSel(); await dorme(50);
-              await toca('#selTodos', ''); const n = document.getElementById('selN').textContent;
-              await toca('#selAlterar', '#selBar'); await toca('[data-selcampo="setor"][data-v="auto"]', '#selBar'); await toca('#selSalvar', '#selBar');
+              await toca('#sel-all', ''); const n = document.getElementById('selN').textContent;
+              await toca('#sel-edit', '#selBar'); await toca('[data-selcampo="setor"][data-v="auto"]', '#selBar'); await toca('#sel-save', '#selBar');
               await dorme(200); const s = T.state.lista[0].setor;
-              await dorme(80); T.enterSel(); await dorme(50); await toca('#selTodos', ''); await toca('#selAlterar', '#selBar');
-              await toca('#selRemover', '#selBar'); await dorme(200); const m = document.getElementById('toast').textContent.trim();
+              await dorme(80); T.enterSel(); await dorme(50); await toca('#sel-all', ''); await toca('#sel-edit', '#selBar');
+              await toca('#sel-remove', '#selBar'); await dorme(200); const m = document.getElementById('toast').textContent.trim();
               return [n, s, m, T.state.lista.map((x) => x.produto + ':' + (x.listas || []).join(','))]; }""")
             check(r[0] == "2 selecionados" and r[1] is None, f"todos e o setor automático ({r[:2]})")
             check(r[2].startswith("2 itens saíram de Compra semanal") and r[3] == ["Arroz de Exemplo:mensal"], f"tirar desta lista ({r[2:]})")

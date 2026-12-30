@@ -7,7 +7,7 @@ export function focusRejected(field, win = window) {
     field.scrollIntoView({ block: 'center' });
     return 'foco';
   }
-  const foot = field.closest && field.closest('.janela, .folha-corpo') ? document.querySelector('#janela .jn-pe, #janela .folha-pe') : null;
+  const foot = field.closest && field.closest('.window, .dialog-body') ? document.querySelector('#window .window-footer, #window .dialog-footer') : null;
   const r = field.getBoundingClientRect();
   if (r.top < 0 || r.bottom > (foot ? foot.getBoundingClientRect().top : win.innerHeight || 0)) { field.scrollIntoView({ block: 'center' }); return 'rolou'; }
   return '';

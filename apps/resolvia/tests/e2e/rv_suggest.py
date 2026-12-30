@@ -114,10 +114,10 @@ async def main():
         check(cloth and "Na lista há 2 semanas" in cloth[0], "Passar pano: 2 semanas")
         check(not any("A data já passou" in t or "Tem data para hoje" in t for t in texts), "2.175.0 (RE-T23): Controlar prazos off: the date is no reason here either")
         check(sum("Casa" in t for t in texts) <= 2, "at most 2 from the same list")
-        heads = [t.strip() for t in await pg.locator(".page .mais-head h2").all_inner_texts()]
+        heads = [t.strip() for t in await pg.locator(".page .more-head h2").all_inner_texts()]
         check(await pg.locator(".panel[data-card='shopping']").count() == 0 and "Compras" not in heads, f"no card Compras ({heads})")
         # O Resumo em cima, o Comece por aqui logo depois
-        check(heads[:2] == ["Resumo", "Comece por aqui"] and await pg.locator(".panel.items", has_text="Comece por aqui").locator(".mais-head .mais-ic").count() == 1, f"Comece por aqui with its icon ({heads})")
+        check(heads[:2] == ["Resumo", "Comece por aqui"] and await pg.locator(".panel.items", has_text="Comece por aqui").locator(".more-head .more-ic").count() == 1, f"Comece por aqui with its icon ({heads})")
         await pg.locator(".panel.items").first.screenshot(path=f"{SP}/shots/rvs-comece.png")
         await pg.screenshot(path=f"{SP}/shots/rvs-sugestoes.png", full_page=True)
 

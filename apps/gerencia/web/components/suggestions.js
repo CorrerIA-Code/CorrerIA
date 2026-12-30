@@ -17,7 +17,7 @@ function sugShowList(inp) {
     const box = document.createElement('div');
     box.className = 'sug-box'; box.setAttribute('role', 'listbox');
     // embaixo do campo (ou da linha dele, quando o campo divide a linha com um botão)
-    (inp.closest('.conta-l, .pref') || inp).insertAdjacentElement('afterend', box);
+    (inp.closest('.account-l, .prefix') || inp).insertAdjacentElement('afterend', box);
     SUG = { inp, box };
   }
   draw(chunks(ops.map(v => html`<button type="button" class="sug-op" role="option" data-sugv="${v}">${v}</button>`)), SUG.box);
@@ -28,7 +28,7 @@ document.addEventListener('focusin', e => { if (isSug(e.target) && !window.acces
 document.addEventListener('click', e => { if (!SUG && isSug(e.target)) sugShowList(e.target); });
 document.addEventListener('input', e => { if (isSug(e.target)) sugShowList(e.target); });
 // Os campos de número são de texto; o que não é dígito sai ao digitar
-document.addEventListener('input', e => { if (e.target.matches && e.target.matches('#hz-anos, #per-atras, #per-frente')) { const d = e.target.value.replace(/\D/g, ''); if (d !== e.target.value) e.target.value = d; } });
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('#horizon-years, #per-behind, #per-front')) { const d = e.target.value.replace(/\D/g, ''); if (d !== e.target.value) e.target.value = d; } });
 document.addEventListener('focusout', e => { if (SUG && e.target === SUG.inp) setTimeout(closeIdleSuggestions, 120); });
 // o toque na sugestão não tira o foco do campo (pointerdown), e o campo recebe o valor como se fosse digitado
 document.addEventListener('pointerdown', e => {

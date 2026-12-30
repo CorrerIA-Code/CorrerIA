@@ -25,11 +25,11 @@ class TestHeaderAdjusts(unittest.TestCase):
         self.assertIn(".mh-row > .top-acts { display: contents; }", CSS)
 
     def test_a_grade_com_o_minimo_dos_botoes(self):
-        self.assertRegex(CSS, r"\.cab-tela \{ display: grid; grid-template-columns: minmax\(0, max-content\) minmax\(240px, 1fr\);")
-        self.assertIn(".cab-tela > .mh-row { display: contents; }", CSS)
+        self.assertRegex(CSS, r"\.header-screen \{ display: grid; grid-template-columns: minmax\(0, max-content\) minmax\(240px, 1fr\);")
+        self.assertIn(".header-screen > .mh-row { display: contents; }", CSS)
 
     def test_os_botoes_quebram_a_linha_e_medem_a_largura(self):
-        self.assertRegex(CSS, r"\.cab-tela \.mh-row > \.top-acts \{ grid-column: 2; grid-row: 1 / span 3;[^}]*flex-wrap: wrap; justify-content: flex-end;[^}]*min-width: 0; container-type: inline-size; \}")
+        self.assertRegex(CSS, r"\.header-screen \.mh-row > \.top-acts \{ grid-column: 2; grid-row: 1 / span 3;[^}]*flex-wrap: wrap; justify-content: flex-end;[^}]*min-width: 0; container-type: inline-size; \}")
 
     def test_sem_lugar_so_o_icone(self):
         self.assertRegex(CSS, r"@container \(max-width: 340px\) \{[^@]*\.mh-row \.top-acts > \.chat-top \.top-lbl, \.mh-row \.top-acts > \.mic-top \.top-lbl \{ display: none; \}")

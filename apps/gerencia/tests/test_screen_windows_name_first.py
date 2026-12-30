@@ -21,9 +21,9 @@ DIALOGS = (
     ("T.openEntry(null, { tipo: 'despesa' })", "lf-desc", True), ("T.openEntry(null, { tipo: 'receita' })", "lf-desc", True),
     ("T.openEntry(null, { tipo: 'despesa', aporte: true })", "lf-desc", True), ("T.openEntry('l-1')", "lf-desc", False), ("T.openEntry('v:r-luz:2026-11')", "lf-desc", False),
     ("T.openInvestment(null)", "f-nome", True), ("T.openInvestment('i-cdb')", "f-nome", False),
-    ("T.openBank(null)", "b-nome", False), ("T.openBank('b-azul')", "b-nome", False), ("T.openCategory(null, 'despesa')", "cat-nome", False), ("T.openCategory('c-pet')", "cat-nome", False),
+    ("T.openBank(null)", "b-name", False), ("T.openBank('b-azul')", "b-name", False), ("T.openCategory(null, 'despesa')", "cat-nome", False), ("T.openCategory('c-pet')", "cat-nome", False),
     ("T.openBenefit(null)", "fben-nome", True), ("T.openBenefit('bn-vip')", "fben-nome", True), ("T.openBenefit(null, false, { tipo: 'milhas' })", "fben-nome", True),
-    ("T.openBenefit('bn-voa')", "fben-nome", True), ("T.openGoal(null)", "fmeta-ganha", True), ("T.openGoal('mt-1')", "fmeta-ganha", False), ("T.openNewPassword()", "sn-nome", False))
+    ("T.openBenefit('bn-voa')", "fben-nome", True), ("T.openGoal(null)", "fmeta-gain", True), ("T.openGoal('mt-1')", "fmeta-gain", False), ("T.openNewPassword()", "password-form-name", False))
 
 
 @unittest.skipUnless(sync_playwright, "precisa do playwright")
@@ -43,8 +43,8 @@ class _Dialogs(_Screens):
 class TestNameFirst(_Dialogs):
     def name(self, id):
         """[o campo é o primeiro da janela, não fecha, aparece] do nome."""
-        return self.js("""(() => { const e = document.getElementById(a), c = e && e.closest('.campo'), corpo = c && c.closest('.folha-corpo');
-            return c ? [[...corpo.children].filter(x => !x.matches('.dobrar-linha'))[0] === c, !c.matches('.dobra-c') && !c.querySelector('.lbl[role="button"]'), e.getClientRects().length > 0 && c.getBoundingClientRect().top < innerHeight] : null; })()""", id)
+        return self.js("""(() => { const e = document.getElementById(a), c = e && e.closest('.form-field'), corpo = c && c.closest('.dialog-body');
+            return c ? [[...corpo.children].filter(x => !x.matches('.fold-all-line'))[0] === c, !c.matches('.fold-c') && !c.querySelector('.lbl[role="button"]'), e.getClientRects().length > 0 && c.getBoundingClientRect().top < innerHeight] : null; })()""", id)
 
     def test_em_toda_janela_que_cria_ou_edita(self):
         self.open_(self.home())
@@ -54,12 +54,12 @@ class TestNameFirst(_Dialogs):
                 with self.subTest(janela=code_id, largura=w):
                     self.dialog(code_id)
                     self.assertEqual(self.name(id), [True, True, True])
-                    self.assertEqual(self.account("#folhas .imp-campo"), int(bring))
+                    self.assertEqual(self.account("#sheets .imp-field"), int(bring))
                     # o Fechar tudo não esconde o nome
-                    if self.account("#folhas .folha-cab .dobrar-tudo:not([hidden])"):
-                        self.click("#folhas .folha-cab .dobrar-tudo")
+                    if self.account("#sheets .dialog-header .fold-all-button:not([hidden])"):
+                        self.click("#sheets .dialog-header .fold-all-button")
                         self.assertEqual(self.name(id), [True, True, True], "com tudo fechado")
-                        self.click("#folhas .folha-cab .dobrar-tudo")
+                        self.click("#sheets .dialog-header .fold-all-button")
 
     def test_a_revisao_do_investimento_que_a_ia_leu(self):
         self.open_(self.home())
@@ -67,7 +67,7 @@ class TestNameFirst(_Dialogs):
         self.pg.wait_for_timeout(260)
         self.assertEqual(self.sheet(), "Revisar investimento novo")
         self.assertEqual(self.name("iae-nome"), [True, True, True])
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas .folha-corpo > .campo')].slice(0, 2).map(c => c.querySelector('label').textContent.trim().split('·')[0])"), ["Nome", "Valor de hoje"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets .dialog-body > .form-field')].slice(0, 2).map(c => c.querySelector('label').textContent.trim().split('·')[0])"), ["Nome", "Valor de hoje"])
 
     def test_o_tab_comeca_no_nome(self):
         """No computador, o Tab depois do X vai para o nome: a ordem é a da tela."""
@@ -76,7 +76,7 @@ class TestNameFirst(_Dialogs):
         for code_id, id, _ in DIALOGS:
             with self.subTest(janela=code_id):
                 self.dialog(code_id)
-                self.js("(document.querySelector('#folhas .folha-cab [data-a=\"fechar\"]').focus(), true)")
+                self.js("(document.querySelector('#sheets .dialog-header [data-a=\"fechar\"]').focus(), true)")
                 self.pg.keyboard.press("Tab")
                 self.assertEqual(self.js("document.activeElement.id"), id)
 
@@ -84,9 +84,9 @@ class TestNameFirst(_Dialogs):
         self.open_(self.home(lancamentos=[]))
         self.dialog("T.openEntry(null, { tipo: 'despesa' })")
         self.fill_in("#lf-desc", "Padaria")
-        self.fill_in("#lf-valor", "1550")
-        self.click("#folhas .folha-pe .btn.outro")
-        self.assertEqual(self.js("[document.activeElement.id, document.querySelector('#lf-desc').value, document.querySelector('#lf-valor').value]"), ["lf-desc", "", ""])
+        self.fill_in("#lf-value", "1550")
+        self.click("#sheets .dialog-footer .btn.other")
+        self.assertEqual(self.js("[document.activeElement.id, document.querySelector('#lf-desc').value, document.querySelector('#lf-value').value]"), ["lf-desc", "", ""])
         self.assertEqual([(x["descricao"], x["valor"]) for x in self.data()["lancamentos"]], [("Padaria", 15.5)])
 
     def test_as_linhas_em_volta_do_nome(self):
@@ -95,15 +95,15 @@ class TestNameFirst(_Dialogs):
         for code_id, id, _ in DIALOGS:
             with self.subTest(janela=code_id):
                 self.dialog(code_id)
-                self.assertEqual(self.js("""(() => { const c = document.getElementById(a).closest('.campo'), px = (e, k) => e ? parseFloat(getComputedStyle(e)[k]) : 0, prox = c.nextElementSibling;
+                self.assertEqual(self.js("""(() => { const c = document.getElementById(a).closest('.form-field'), px = (e, k) => e ? parseFloat(getComputedStyle(e)[k]) : 0, prox = c.nextElementSibling;
                     return [px(c, 'borderTopWidth'), px(c, 'borderBottomWidth') && px(prox, 'borderTopWidth') ? 'dobrada' : '']; })()""", id), [0, ""])
 
     def test_as_milhas_alinhadas(self):
         """O Saldo e o Nível lado a lado: os títulos na mesma altura e os campos com 50 px."""
         self.open_(self.home())
         self.dialog("T.openBenefit('bn-voa')")
-        self.assertEqual(self.js("""[...document.querySelectorAll('#folhas .duo')].filter(d => d.querySelector('#fben-saldo, #fben-pede')).map(d => { const y = s => [...d.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().top)), t = y('label');
-            return [t[0] === t[1], [...d.querySelectorAll('.pref, :scope > div > .inp')].map(e => Math.round(e.getBoundingClientRect().height))]; })"""), [[True, [50, 50]], [True, [50, 50]]])
+        self.assertEqual(self.js("""[...document.querySelectorAll('#sheets .duo')].filter(d => d.querySelector('#fben-balance, #fben-asks')).map(d => { const y = s => [...d.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().top)), t = y('label');
+            return [t[0] === t[1], [...d.querySelectorAll('.prefix, :scope > div > .inp')].map(e => Math.round(e.getBoundingClientRect().height))]; })"""), [[True, [50, 50]], [True, [50, 50]]])
 
     def test_da_para_ler_nos_dois_temas(self):
         self.open_(self.home())
@@ -112,7 +112,7 @@ class TestNameFirst(_Dialogs):
             for code_id, _, _ in DIALOGS[:1] + DIALOGS[5:7] + DIALOGS[11:12]:
                 with self.subTest(tema=theme_name, janela=code_id):
                     self.dialog(code_id)
-                    self.assertEqual(self.pg.evaluate(CONTRAST, "#folhas .folha-corpo > *:nth-child(-n+3) *"), [])
+                    self.assertEqual(self.pg.evaluate(CONTRAST, "#sheets .dialog-body > *:nth-child(-n+3) *"), [])
 
 
 def item(k, **more):
@@ -120,7 +120,7 @@ def item(k, **more):
 
 
 IN_INSTALLMENTS = item(0, descricao="Loja Lua", valor=64.35, data="2026-10-28", parcela_atual=1, parcelas_total=3)
-OPC = "#folhas .folha-corpo > .campo[data-opcoes]"
+OPC = "#sheets .dialog-body > .form-field[data-options]"
 
 
 class TestOptions(_Dialogs):
@@ -142,7 +142,7 @@ class TestOptions(_Dialogs):
             self.width(w)
             with self.subTest(largura=w):
                 self.check([IN_INSTALLMENTS, item(1)])
-                self.assertEqual(self.js("[...document.querySelector('#folhas .folha-corpo').children].at(-1).matches('[data-opcoes]')"), True, "o último antes do pé")
+                self.assertEqual(self.js("[...document.querySelector('#sheets .dialog-body').children].at(-1).matches('[data-options]')"), True, "o último antes do pé")
                 self.assertEqual(self.text(OPC + " > .lbl").split("·")[0].strip(), "Opções")
                 self.assertEqual(self.js("[...document.querySelectorAll(a + ' .sw')].map(b => [b.getAttribute('role'), b.getAttribute('aria-checked'), b.getAttribute('aria-label')])", OPC),
                                  [["switch", "true", "Lançar as próximas parcelas"]])
@@ -165,8 +165,8 @@ class TestOptions(_Dialogs):
                 self.theme_name(theme_name)
                 with self.subTest(largura=w, tema=theme_name):
                     self.check([IN_INSTALLMENTS, item(1)])
-                    r = self.js("""(() => { const o = document.querySelector(a), q = o.querySelector('.sub-box'), t = o.querySelector('.lbl'), l = document.querySelector('#folhas .ia-itens').getBoundingClientRect(), b = q.getBoundingClientRect(), c = o.getBoundingClientRect(), k = document.querySelector('#folhas .folha-corpo');
-                        return { vao: Math.round(t.getBoundingClientRect().top + parseFloat(getComputedStyle(t).paddingTop) - l.bottom), recuo: Math.round(b.left - c.left), direita: Math.round(c.right - b.right), fundo: getComputedStyle(q).backgroundColor !== getComputedStyle(document.querySelector('#folhas .folha')).backgroundColor, sobra: k.scrollWidth - k.clientWidth }; })()""", OPC)
+                    r = self.js("""(() => { const o = document.querySelector(a), q = o.querySelector('.sub-box'), t = o.querySelector('.lbl'), l = document.querySelector('#sheets .ai-items').getBoundingClientRect(), b = q.getBoundingClientRect(), c = o.getBoundingClientRect(), k = document.querySelector('#sheets .dialog-body');
+                        return { vao: Math.round(t.getBoundingClientRect().top + parseFloat(getComputedStyle(t).paddingTop) - l.bottom), recuo: Math.round(b.left - c.left), direita: Math.round(c.right - b.right), fundo: getComputedStyle(q).backgroundColor !== getComputedStyle(document.querySelector('#sheets .page-sheet')).backgroundColor, sobra: k.scrollWidth - k.clientWidth }; })()""", OPC)
                     self.assertEqual(r, {"vao": 18, "recuo": 10 if w == 320 else 26, "direita": 0, "fundo": True, "sobra": 0})
                     self.assertEqual(self.pg.evaluate(CONTRAST, OPC + " *"), [])
 
@@ -175,8 +175,8 @@ class TestOptions(_Dialogs):
         self.check([item(0)])
         self.assertEqual(self.account(OPC), 0)
         self.check([IN_INSTALLMENTS], [dict(WAS_READ, marcado=True, _k=1)])
-        self.assertEqual(self.texts("#folhas .ia-sec"), ["Lançamentos", "Investimentos"])
-        self.assertTrue(self.js("[...document.querySelector('#folhas .folha-corpo').children].at(-1).matches('[data-opcoes]')"), "depois dos investimentos")
+        self.assertEqual(self.texts("#sheets .ai-sec"), ["Lançamentos", "Investimentos"])
+        self.assertTrue(self.js("[...document.querySelector('#sheets .dialog-body').children].at(-1).matches('[data-options]')"), "depois dos investimentos")
 
     def test_ligada_e_desligada_no_que_grava(self):
         for is_enabled, awaited in ((True, ["1/3", "2/3", "3/3"]), (False, ["1/3"])):
@@ -185,7 +185,7 @@ class TestOptions(_Dialogs):
                 self.check([IN_INSTALLMENTS])
                 if not is_enabled:
                     self.click(OPC + " .sw")
-                self.click('#folhas .folha-pe [data-a="ia-salvar"]:not([data-mais])')
+                self.click('#sheets .dialog-footer [data-a="ia-salvar"]:not([data-mais])')
                 self.assertEqual(sorted(x["parcela"] for x in self.data()["lancamentos"]), awaited)
 
     def test_a_chave_da_senha_fica_no_campo_dela(self):
@@ -193,11 +193,11 @@ class TestOptions(_Dialogs):
         self.open_(self.home())
         self.js("(T.AIS = { dica: 'caixa', etapa: 'entrada', so: 'imagem', texto: '', erro: '', pedeSenha: true, senha: '12345', arquivo: { pdf: true, nome: 'fatura.pdf' }, invs: [], itens: [] }, T.openSheet(T.buildAI), true)")
         self.pg.wait_for_timeout(260)
-        self.assertEqual(self.account('#folhas .ia-senha [data-a="ias-guardar"]'), 1)
-        self.click("#folhas .ia-senha > .lbl")
-        self.assertEqual(self.closed("#folhas .ia-senha"), [True, "· ••••"])
-        self.assertEqual(self.account('#folhas [data-a="ias-guardar"]:visible'), 0)
-        self.click("#folhas .ia-senha > .lbl")
+        self.assertEqual(self.account('#sheets .ai-password [data-a="ias-guardar"]'), 1)
+        self.click("#sheets .ai-password > .lbl")
+        self.assertEqual(self.closed("#sheets .ai-password"), [True, "· ••••"])
+        self.assertEqual(self.account('#sheets [data-a="ias-guardar"]:visible'), 0)
+        self.click("#sheets .ai-password > .lbl")
 
     def test_nenhuma_chave_solta_nas_janelas(self):
         self.open_(self.home())
@@ -206,16 +206,16 @@ class TestOptions(_Dialogs):
             self.dialog(code_id)
             for tab in tabs if "openBank" in code_id else ("",):
                 if tab:
-                    self.js("(document.querySelectorAll('#folhas [data-a=\"bc-aba\"]').forEach(b => b.dataset.v === a && b.click()), true)", tab)
+                    self.js("(document.querySelectorAll('#sheets [data-a=\"bc-aba\"]').forEach(b => b.dataset.v === a && b.click()), true)", tab)
                 with self.subTest(janela=code_id, aba=tab):
-                    self.assertEqual(self.js("[...document.querySelectorAll('#folhas .folha-corpo .sw')].filter(b => !b.closest('.campo')).map(b => b.getAttribute('aria-label'))"), [])
+                    self.assertEqual(self.js("[...document.querySelectorAll('#sheets .dialog-body .sw')].filter(b => !b.closest('.form-field')).map(b => b.getAttribute('aria-label'))"), [])
 
 
 class TestClosedField(_Dialogs):
     """Fechado, o campo diz o que está nele, e não uma parte."""
 
     def value(self, title):
-        return self.js("(() => { const l = [...document.querySelectorAll('#folhas .dobra-c > .lbl')].find(x => x.textContent.trim().startsWith(a)), v = l.querySelector('.fl-val'); return v ? v.textContent.trim() : ''; })()", title)
+        return self.js("(() => { const l = [...document.querySelectorAll('#sheets .fold-c > .lbl')].find(x => x.textContent.trim().startsWith(a)), v = l.querySelector('.fl-val'); return v ? v.textContent.trim() : ''; })()", title)
 
     def test_o_horario_das_horas(self):
         self.open_(self.home(ajustes={"hora_on": True, "hora_valor": 50}))
@@ -224,39 +224,39 @@ class TestClosedField(_Dialogs):
         for ini, end, pause, says in (("07:30", "17:30", "60", "· 07:30 às 17:30, 1 h de pausa"), ("08:00", "12:00", "0", "· 08:00 às 12:00, sem pausa"), ("08:00", "17:15", "90", "· 08:00 às 17:15, 1h30 de pausa")):
             with self.subTest(diz=says):
                 self.fill_in("#hf-ini", ini)
-                self.fill_in("#hf-fim", end)
-                self.click(f'#folhas [data-a="hf-pausa"][data-v="{pause}"]')
-                self.click("#folhas .hf-horario > .lbl")
+                self.fill_in("#hf-end", end)
+                self.click(f'#sheets [data-a="hf-pausa"][data-v="{pause}"]')
+                self.click("#sheets .hf-schedule > .lbl")
                 self.assertEqual(self.value("Horário"), says)
                 # a Pausa é do Horário: fecha junto, e não tem a seta de um campo
-                self.assertEqual(self.account("#folhas .hf-horario > *:visible"), 1)
-                self.click("#folhas .hf-horario > .lbl")
-                self.assertEqual(self.account("#folhas .hf-horario > .lbl"), 1)
+                self.assertEqual(self.account("#sheets .hf-schedule > *:visible"), 1)
+                self.click("#sheets .hf-schedule > .lbl")
+                self.assertEqual(self.account("#sheets .hf-schedule > .lbl"), 1)
 
     def test_as_pessoas_do_banco(self):
         self.open_(self.home())
         self.dialog("T.openBank('b-azul')")
         self.assertEqual(self.value("Quem tem conta"), "· Ana, Beto")
-        self.js("(document.querySelector('#folhas [data-a=\"bc-aba\"][data-v=\"cartoes\"]').click(), true)")
+        self.js("(document.querySelector('#sheets [data-a=\"bc-aba\"][data-v=\"cartoes\"]').click(), true)")
         self.assertEqual(self.value("Quem tem conta"), "· Ana, Beto", "com a aba Cartões aberta também")
         self.dialog("T.openBank(null)")
-        self.fill_in('#folhas [data-fbc="pessoa"]', "")
-        self.click("#folhas [data-valor=pessoas] > .lbl")
+        self.fill_in('#sheets [data-fbc="pessoa"]', "")
+        self.click("#sheets [data-valor=pessoas] > .lbl")
         self.assertEqual(self.value("Quem tem conta"), "· Ninguém")
-        self.click("#folhas [data-valor=pessoas] > .lbl")
+        self.click("#sheets [data-valor=pessoas] > .lbl")
 
     def test_o_mesmo_espaco_antes_do_escolhido(self):
         """No Lançar horas, o «·» ficava a 14 px do título; nos outros campos, a 6 px."""
         self.open_(self.home(ajustes={"hora_on": True, "hora_valor": 50}))
         self.dialog("T.openHours(null)")
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas .dobra-c > .lbl')].map(l => [getComputedStyle(l).display, l.querySelectorAll('svg').length])"), [["block", 1]] * 4)
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets .fold-c > .lbl')].map(l => [getComputedStyle(l).display, l.querySelectorAll('svg').length])"), [["block", 1]] * 4)
 
 
 # as fileiras de botões de escolha que não vão de um lado ao outro do campo. As que dividem a linha com outra coisa (o Perde ou
 # Valoriza ao lado do %) ficam de fora, e a última linha de uma grade pode ter menos botões, do mesmo tamanho dos de cima
 SHORT_LANES = """(() => {
   const ve = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', q = e => e.getBoundingClientRect(), sai = [];
-  const raiz = [...document.querySelectorAll('#folhas .folha')].at(-1) || document.querySelector('#app');
+  const raiz = [...document.querySelectorAll('#sheets .page-sheet')].at(-1) || document.querySelector('#app');
   for (const f of raiz.querySelectorAll('.seg, .chips, [role="radiogroup"]')) {
     const bs = [...f.querySelectorAll('button')].filter(ve), p = f.parentElement;
     if (!ve(f) || !bs.length || [...p.children].some(x => x !== f && ve(x) && Math.min(q(x).bottom, q(f).bottom) - Math.max(q(x).top, q(f).top) > 6)) continue;
@@ -300,12 +300,12 @@ class TestFullWidth(_Dialogs):
             self.width(w)
             with self.subTest(largura=w):
                 self.dialog("T.openBenefit(null)")
-                wid = "['#fben-nome', '.pref:has(#fben-total)'].map(s => Math.round(document.querySelector('#folhas ' + s).getBoundingClientRect().width))"
+                wid = "['#fben-nome', '.prefix:has(#fben-total)'].map(s => Math.round(document.querySelector('#sheets ' + s).getBoundingClientRect().width))"
                 name, total = self.js(wid)
                 self.assertEqual(total, name)
-                self.click('#folhas [data-k="tipo"][data-v="saldo"]')
+                self.click('#sheets [data-k="tipo"][data-v="saldo"]')
                 name, total = self.js(wid)
-                self.assertEqual(self.js("[...document.querySelectorAll('#folhas [data-k=\"moeda\"]')].map(b => b.textContent.trim())"), ["Reais", "Dólares"])
+                self.assertEqual(self.js("[...document.querySelectorAll('#sheets [data-k=\"moeda\"]')].map(b => b.textContent.trim())"), ["Reais", "Dólares"])
                 self.assertLess(total, name / 2, "o valor e a moeda dividem a linha")
 
     def test_o_tudo_da_transferencia(self):
@@ -315,10 +315,10 @@ class TestFullWidth(_Dialogs):
             self.width(w)
             with self.subTest(largura=w):
                 self.dialog("T.openTransfer('i-cdb')")
-                self.assertEqual(self.js("(q => [Math.round(q('.pref').width - q('[data-a=\"tr-tudo\"]').width), Math.round(q('[data-a=\"tr-tudo\"]').height) >= 44])(s => document.querySelector('#folhas .folha-corpo > .campo ' + s).getBoundingClientRect())"),
+                self.assertEqual(self.js("(q => [Math.round(q('.prefix').width - q('[data-a=\"tr-tudo\"]').width), Math.round(q('[data-a=\"tr-tudo\"]').height) >= 44])(s => document.querySelector('#sheets .dialog-body > .form-field ' + s).getBoundingClientRect())"),
                                  [0, True], "a mesma largura do valor em cima")
-                self.click('#folhas [data-a="tr-tudo"]')
-                self.assertEqual(self.account('#folhas [data-a="tr-tudo"].on'), 1)
+                self.click('#sheets [data-a="tr-tudo"]')
+                self.assertEqual(self.account('#sheets [data-a="tr-tudo"].on'), 1)
 
 
 if __name__ == "__main__":

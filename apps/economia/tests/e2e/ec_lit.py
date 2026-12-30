@@ -14,27 +14,27 @@ CFG = {"lista": [{"produto": "Café", "compras": []}, {"produto": f"Chá {PAYLOA
 
 async def same_element():
     async with screen(config=CFG, width=1280, height=900) as (pg, api):
-        await pg.click("#ladoBuscaIn")
+        await pg.click("#side-search-in")
         await pg.keyboard.type("caf")
         r = await pg.evaluate("""async () => { const i = document.activeElement; i.setSelectionRange(1, 1); T.renderSide(); T.renderList(); await dorme(60);
-          return [i.id, document.activeElement === i, i === el('ladoBuscaIn'), i.selectionStart, i.value, [...el('ladoItens').children].filter((b) => !b.hidden).length]; }""")
-        check(r == ["ladoBuscaIn", True, True, 1, "caf", 1], f"o Procurar da barra lateral continua o mesmo, com o cursor e o filtro ({r})")
+          return [i.id, document.activeElement === i, i === el('side-search-in'), i.selectionStart, i.value, [...el('side-items').children].filter((b) => !b.hidden).length]; }""")
+        check(r == ["side-search-in", True, True, 1, "caf", 1], f"o Procurar da barra lateral continua o mesmo, com o cursor e o filtro ({r})")
         # o ícone posto pelo texto do botão: o Lit troca só o texto, no mesmo botão
         r = await pg.evaluate("""async () => { const b = document.createElement('button'), text = document.createTextNode('Salvar'), icons = () => [...b.querySelectorAll('svg')].map((s) => s.innerHTML); b.append(text); document.body.append(b);
           await dorme(60); const first = icons(); text.data = 'Cancelar'; await dorme(60); const second = icons(); text.data = 'Outra coisa'; await dorme(60); const last = icons(); b.remove(); return [first.length, second.length, first[0] !== second[0], last.length]; }""")
         check(r == [1, 1, True, 0], f"o ícone acompanha o texto do botão ({r})")
         # ler duas vezes: a quantidade que a pessoa mudou não fica na leitura seguinte
-        r = await pg.evaluate("""async () => { T.openAdd(); T.opensPhoto('texto'); const q = () => [...el('fotoItens').querySelectorAll('.qtd b')].map((b) => b.textContent), v = () => el('fotoItens').querySelector('textarea').value;
-          T.showRead([{produto: 'Arroz', quantidade: '1'}, {produto: 'Feijão', quantidade: '2'}]); const a = q(); await clica('#fotoItens [data-fq="1"]', 0); muda('#fotoItens textarea', 'Outro'); const b = [q(), v()];
-          T.showRead([{produto: 'Arroz', quantidade: '1'}]); return [a, b, q(), v(), el('fotoItens').querySelector('[data-fq="-1"]').disabled]; }""")
+        r = await pg.evaluate("""async () => { T.openAdd(); T.opensPhoto('texto'); const q = () => [...el('photo-items').querySelectorAll('.quantity b')].map((b) => b.textContent), v = () => el('photo-items').querySelector('textarea').value;
+          T.showRead([{produto: 'Arroz', quantidade: '1'}, {produto: 'Feijão', quantidade: '2'}]); const a = q(); await clica('#photo-items [data-fq="1"]', 0); muda('#photo-items textarea', 'Outro'); const b = [q(), v()];
+          T.showRead([{produto: 'Arroz', quantidade: '1'}]); return [a, b, q(), v(), el('photo-items').querySelector('[data-fq="-1"]').disabled]; }""")
         check(r == [["1", "2"], [["2", "2"], "Outro"], ["1"], "Arroz", True], f"a leitura seguinte começa do que veio ({r})")
         # o aviso: com o Desfazer, só com o texto, com um botão só e com o Desfazer de novo
         r = await pg.evaluate("""() => { const t = el('toast'), bs = () => [...t.querySelectorAll('button')].map((b) => b.id); T.showUndo('Um'); const a = bs(); T.toast('Dois'); const b = [bs(), t.textContent];
           T.toastDoes('Três', 'Desfazer', () => {}); const c = bs(); T.showUndo('Quatro'); return [a, b, c, bs(), t.querySelector('.toast-m').textContent]; }""")
-        check(r == [["selDesfazer"], [[], "Dois"], ["toastMais"], ["selDesfazer"], "Quatro"], f"o aviso nos quatro jeitos ({r})")
+        check(r == [["sel-undo"], [[], "Dois"], ["toast-more"], ["sel-undo"], "Quatro"], f"o aviso nos quatro jeitos ({r})")
         # o − e o + da Reposição não tiram a linha de baixo do dedo; ao gravar, a lista se arruma
-        r = await pg.evaluate("""async () => { T.closeDialog(); T.ui.repAgrupar = 'nenhum'; T.goTo('mais', 'reposicao'); await dorme(100); const l = () => [...document.querySelectorAll('#repLista [data-rep]')].map((b) => b.dataset.rep), a = l(), b = document.querySelector('#repLista [data-rep-dias="1"][data-id="rep1"]');
-          for (let i = 0; i < 90; i++) b.click(); const c = [l(), document.querySelector('#repLista [data-rep="rep1"] small').textContent.includes('120 dias'), b.isConnected]; await ate(() => l()[0] !== a[0], 4000); return [a, c, l()]; }""")
+        r = await pg.evaluate("""async () => { T.closeDialog(); T.ui.repAgrupar = 'nenhum'; T.goTo('mais', 'reposicao'); await dorme(100); const l = () => [...document.querySelectorAll('#restock-items [data-rep]')].map((b) => b.dataset.rep), a = l(), b = document.querySelector('#restock-items [data-rep-dias="1"][data-id="rep1"]');
+          for (let i = 0; i < 90; i++) b.click(); const c = [l(), document.querySelector('#restock-items [data-rep="rep1"] small').textContent.includes('120 dias'), b.isConnected]; await ate(() => l()[0] !== a[0], 4000); return [a, c, l()]; }""")
         check(r == [["rep1", "rep2"], [["rep1", "rep2"], True, True], ["rep2", "rep1"]], f"os dias mudam na linha, e a ordem só ao gravar ({r})")
 
 

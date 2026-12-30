@@ -1,23 +1,23 @@
 /* Os quadros do Agora: a agenda, as capas e os voos. */
 
-/* O contorno só com o teclado (o data-foco="teclado" que o keyboard-keys.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
+/* O contorno só com o teclado (o data-focus="teclado" que o keyboard-keys.js põe no <html>), na cor do app, 2 px, com os cantos do próprio elemento; nas
    linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela (o returnFocus), nada: o campo de
    texto fica só com a borda dele. */
-.linha:focus-visible, .conv:focus-visible, .conv-abrir:focus-visible, .side-link:focus-visible, .side-item:focus-visible,
-.side-conv:focus-visible, .side-nova:focus-visible, .side-todas:focus-visible { outline-offset: -2px; }
-html:not([data-foco="teclado"]) :focus-visible,
-html:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !important; }
+.line:focus-visible, .conv:focus-visible, .conv-open:focus-visible, .side-link:focus-visible, .side-item:focus-visible,
+.side-conv:focus-visible, .side-new:focus-visible, .side-all:focus-visible { outline-offset: -2px; }
+html:not([data-focus="teclado"]) :focus-visible,
+html:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !important; }
 
 /* Entre dois blocos de uma tela, 18 px; a linha sem cartão (a do Abrir tudo sozinha) com 8 px em cima e embaixo. */
-.busca-linha, .busca-rapida { margin-bottom: 18px; }
-.busca-linha > .busca-rapida { margin-bottom: 0; }
-.abas-wrap { margin: 0 0 18px; }
-#app > .dobrar-linha, .ch-ronda-esc.tela > .dobrar-linha { margin: -10px 0 8px; }
-.ag-grade { margin-top: 0; }
+.search-line, .search-quick { margin-bottom: 18px; }
+.search-line > .search-quick { margin-bottom: 0; }
+.tab-row-wrap { margin: 0 0 18px; }
+#app > .fold-all-line, .ch-round-choice.screen > .fold-all-line { margin: -10px 0 8px; }
+.now-grid { margin-top: 0; }
 
 /* Embaixo do título, a linha de 6 px, com os cantos redondos, no cinza dos campos, na largura toda. Na Tela cheia, não. */
-body:not(.cheia) .cab { flex-wrap: wrap; }
-body:not(.cheia) .cab::after {
+body:not(.full-screen) .header { flex-wrap: wrap; }
+body:not(.full-screen) .header::after {
   content: "";
   flex: 0 0 100%;
   height: 6px;
@@ -25,8 +25,8 @@ body:not(.cheia) .cab::after {
   border-radius: 3px;
   background: var(--line);
 }
-body:not(.cheia) .cab-sub .cab-tela { margin-bottom: 0; }
-body:not(.cheia) .cab-sub { margin-bottom: 18px; }
+body:not(.full-screen) .header-sub .header-screen { margin-bottom: 0; }
+body:not(.full-screen) .header-sub { margin-bottom: 18px; }
 /* No Sobre, o Meu GitHub a 18 px do último cartão (o botão é inline-flex, as margens somavam 32) */
 #app > .card + .sb-report { margin-top: 0; }
 
@@ -35,13 +35,13 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
   border-radius: 14px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--text); font-weight: 600; }
 .vis-hero > span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .vis-hero b { font: 700 24px/1.1 var(--font-d); color: var(--accent-text); text-align: right; font-variant-numeric: tabular-nums; }
-.vis-hero.so { margin: 0; }
-.vis-hero.so .ic-s { color: var(--accent-text); }
+.vis-hero.only { margin: 0; }
+.vis-hero.only .ic-s { color: var(--accent-text); }
 /* O resumo sozinho que diz que está tudo bem (Tudo certo, todas acima de 20%), em verde */
-.vis-hero.so:not(.alerta) { background: color-mix(in srgb, var(--good) 14%, transparent); }
-.vis-hero.so:not(.alerta) b, .vis-hero.so:not(.alerta) .ic-s { color: var(--good); }
-.vis-hero.alerta { background: color-mix(in srgb, var(--danger) 14%, transparent); }
-.vis-hero.alerta b, .vis-hero.alerta .ic-s { color: var(--danger-ink); }
+.vis-hero.only:not(.warning) { background: color-mix(in srgb, var(--good) 14%, transparent); }
+.vis-hero.only:not(.warning) b, .vis-hero.only:not(.warning) .ic-s { color: var(--good); }
+.vis-hero.warning { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.vis-hero.warning b, .vis-hero.warning .ic-s { color: var(--danger-ink); }
 /* numeros: cada valor grande num quadrinho; o resumo na largura toda */
 .vis-num { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .vis-n { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
@@ -70,17 +70,17 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
 .vis-b-t u { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--text); opacity: .55; }
 .vis-bar li.atrasado .vis-b-l b { color: var(--danger); }
 /* estado: um ponto por aparelho, aceso na cor do app; em vermelho o que pede atenção */
-.vis-est { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.vis-est li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); }
-.vis-est li > span { display: grid; min-width: 0; }
-.vis-est li:only-child { grid-column: 1 / -1; }  /* Um só (a Campainha, o Aspirador) na largura toda */
-.vis-est b { font-weight: 600; overflow-wrap: anywhere; }
-.vis-est small { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
+.vis-estimate { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.vis-estimate li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); }
+.vis-estimate li > span { display: grid; min-width: 0; }
+.vis-estimate li:only-child { grid-column: 1 / -1; }  /* Um só (a Campainha, o Aspirador) na largura toda */
+.vis-estimate b { font-weight: 600; overflow-wrap: anywhere; }
+.vis-estimate small { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
 .vis-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
-.vis-est li.ok .vis-dot { background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 22%, transparent); }
-.vis-est li.alerta .vis-dot { background: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 22%, transparent); }
-.vis-est li.alerta small { color: var(--danger); }
+.vis-estimate li.ok .vis-dot { background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 22%, transparent); }
+.vis-estimate li.warning .vis-dot { background: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 22%, transparent); }
+.vis-estimate li.warning small { color: var(--danger); }
 /* agenda: a hora à esquerda, a linha do dia com um ponto por compromisso */
 .vis-ag { list-style: none; margin: 0; padding: 0; }
 .vis-ag li { position: relative; display: grid; grid-template-columns: 76px 14px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 6px 0; }
@@ -111,63 +111,63 @@ body:not(.cheia) .cab-sub { margin-bottom: 18px; }
 .vis-lst li.atrasado .vis-l-t small { color: var(--danger); }
 .vis-l-v { flex: none; font: 700 17px/1.1 var(--font-d); font-variant-numeric: tabular-nums; }
 /* capas: a arte na cor do nome, com o ícone e as iniciais */
-.vis-capas { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
-.vis-capa { display: grid; gap: 4px; align-content: start; min-width: 0; }
-.vis-capa-arte { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; color: #fff;
+.vis-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+.vis-cover { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.vis-cover-art { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; color: #fff;
   background: linear-gradient(150deg, var(--c), color-mix(in srgb, var(--c) 45%, #000)); }
-.vis-capa-arte .ic { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; opacity: .85; }
-.vis-capa-arte b { font: 700 34px/1 var(--font-d); letter-spacing: .02em; text-shadow: 0 1px 3px rgb(0 0 0 / .35); }
-.vis-capa-n { font-weight: 600; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
-.vis-capa small { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
-.vis-capa.hoje .vis-capa-arte { box-shadow: 0 0 0 3px var(--accent); }
+.vis-cover-art .ic { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; opacity: .85; }
+.vis-cover-art b { font: 700 34px/1 var(--font-d); letter-spacing: .02em; text-shadow: 0 1px 3px rgb(0 0 0 / .35); }
+.vis-cover-n { font-weight: 600; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.vis-cover small { color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
+.vis-cover.hoje .vis-cover-art { box-shadow: 0 0 0 3px var(--accent); }
 /* Próximo voo (cartão de embarque, AirLabs) */
-.vis-voo { display: grid; gap: 10px; }
-.vis-voo-pass { position: relative; display: grid; gap: 14px; padding: 16px; border-radius: 16px; overflow: hidden;
+.vis-flight { display: grid; gap: 10px; }
+.vis-flight-pass { position: relative; display: grid; gap: 14px; padding: 16px; border-radius: 16px; overflow: hidden;
   background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 12%, var(--card-2)), var(--card-2) 60%);
   border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line)); }
-.vis-voo.alerta .vis-voo-pass { background: linear-gradient(155deg, color-mix(in srgb, var(--danger) 14%, var(--card-2)), var(--card-2) 62%);
+.vis-flight.warning .vis-flight-pass { background: linear-gradient(155deg, color-mix(in srgb, var(--danger) 14%, var(--card-2)), var(--card-2) 62%);
   border-color: color-mix(in srgb, var(--danger) 36%, var(--line)); }
-.vis-voo-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.vis-voo-cod { display: inline-flex; align-items: center; gap: 7px; font: 700 15px/1 var(--font-d); letter-spacing: .04em; color: var(--text); }
-.vis-voo-cod .ic-s { color: var(--accent-ink); }
-.vis-voo.alerta .vis-voo-cod .ic-s { color: var(--danger); }
-.vis-voo-nota { font: 600 12px/1 var(--font); font-style: normal; padding: 3px 8px; border-radius: 999px;
+.vis-flight-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.vis-flight-code { display: inline-flex; align-items: center; gap: 7px; font: 700 15px/1 var(--font-d); letter-spacing: .04em; color: var(--text); }
+.vis-flight-code .ic-s { color: var(--accent-ink); }
+.vis-flight.warning .vis-flight-code .ic-s { color: var(--danger); }
+.vis-flight-note { font: 600 12px/1 var(--font); font-style: normal; padding: 3px 8px; border-radius: 999px;
   background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); }
-.vis-voo-st { font: 600 12px/1 var(--font); padding: 4px 10px; border-radius: 999px;
+.vis-flight-st { font: 600 12px/1 var(--font); padding: 4px 10px; border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink); }
-.vis-voo.hoje .vis-voo-st { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
-.vis-voo.alerta .vis-voo-st { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger-ink); }
-.vis-voo-tempo { display: grid; gap: 2px; text-align: center; padding: 6px 0 2px; }
-.vis-voo-tempo small { font-size: 13px; font-weight: 600; color: var(--text-2); }
-.vis-voo-tempo b { font: 700 clamp(24px, 5vw, 34px)/1.08 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
-.vis-voo.alerta .vis-voo-tempo b { color: var(--danger); }
-.vis-voo-rota { display: grid; grid-template-columns: minmax(0, 1fr) minmax(56px, 1.1fr) minmax(0, 1fr); align-items: center; gap: 10px; }
-.vis-voo-pt { display: grid; gap: 2px; min-width: 0; }
-.vis-voo-pt.dir { text-align: right; }
-.vis-voo-pt b { font: 700 23px/1 var(--font-d); letter-spacing: .04em; color: var(--text); }
-.vis-voo-pt span { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
-.vis-voo-pt small { font: 600 13px/1.2 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
-.vis-voo-trilha { display: flex; align-items: center; gap: 6px; color: var(--accent-ink); }
-.vis-voo.alerta .vis-voo-trilha { color: var(--danger); }
-.vis-voo-trilha i { flex: 1; height: 0; border-top: 2px dashed color-mix(in srgb, currentColor 45%, transparent); }
-.vis-voo-av { width: 20px; height: 20px; flex: none; transform: rotate(45deg); }
-.vis-voo-aguarda { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; border-radius: 10px;
+.vis-flight.hoje .vis-flight-st { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.vis-flight.warning .vis-flight-st { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger-ink); }
+.vis-flight-time { display: grid; gap: 2px; text-align: center; padding: 6px 0 2px; }
+.vis-flight-time small { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.vis-flight-time b { font: 700 clamp(24px, 5vw, 34px)/1.08 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.vis-flight.warning .vis-flight-time b { color: var(--danger); }
+.vis-flight-route { display: grid; grid-template-columns: minmax(0, 1fr) minmax(56px, 1.1fr) minmax(0, 1fr); align-items: center; gap: 10px; }
+.vis-flight-pt { display: grid; gap: 2px; min-width: 0; }
+.vis-flight-pt.at-right { text-align: right; }
+.vis-flight-pt b { font: 700 23px/1 var(--font-d); letter-spacing: .04em; color: var(--text); }
+.vis-flight-pt span { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.vis-flight-pt small { font: 600 13px/1.2 var(--font-d); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.vis-flight-track { display: flex; align-items: center; gap: 6px; color: var(--accent-ink); }
+.vis-flight.warning .vis-flight-track { color: var(--danger); }
+.vis-flight-track i { flex: 1; height: 0; border-top: 2px dashed color-mix(in srgb, currentColor 45%, transparent); }
+.vis-flight-av { width: 20px; height: 20px; flex: none; transform: rotate(45deg); }
+.vis-flight-waiting { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; border-radius: 10px;
   background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text-2); font-size: 13px; text-align: center; }
-.vis-voo-perf { position: relative; margin: 2px -16px; border-top: 1.5px dashed color-mix(in srgb, var(--text) 16%, transparent); }
-.vis-voo-perf::before, .vis-voo-perf::after { content: ""; position: absolute; top: -8px; width: 15px; height: 15px; border-radius: 50%;
+.vis-flight-perforation { position: relative; margin: 2px -16px; border-top: 1.5px dashed color-mix(in srgb, var(--text) 16%, transparent); }
+.vis-flight-perforation::before, .vis-flight-perforation::after { content: ""; position: absolute; top: -8px; width: 15px; height: 15px; border-radius: 50%;
   background: var(--card); border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line)); }
-.vis-voo-perf::before { left: -8px; }
-.vis-voo-perf::after { right: -8px; }
-.vis-voo-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }
-.vis-voo-meta > div { display: grid; gap: 2px; min-width: 0; }
-.vis-voo-meta span { font-size: 13px; font-weight: 600; color: var(--text-2); }
-.vis-voo-meta b { font: 700 16px/1.15 var(--font-d); color: var(--text); font-variant-numeric: tabular-nums; }
-.vis-voo-meta > div.dest b { color: var(--accent-ink); }
-.vis-voo.alerta .vis-voo-meta > div.dest b { color: var(--danger); }
-.vis-voo-prox { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.vis-voo-prox li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); min-width: 0; }
-.vis-voo-prox .ic-s { color: var(--accent-ink); flex: none; }
-.vis-voo-prox li.atrasado .ic-s, .vis-voo-prox li.atrasado .vis-vp-f { color: var(--danger); }
+.vis-flight-perforation::before { left: -8px; }
+.vis-flight-perforation::after { right: -8px; }
+.vis-flight-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }
+.vis-flight-meta > div { display: grid; gap: 2px; min-width: 0; }
+.vis-flight-meta span { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.vis-flight-meta b { font: 700 16px/1.15 var(--font-d); color: var(--text); font-variant-numeric: tabular-nums; }
+.vis-flight-meta > div.dest b { color: var(--accent-ink); }
+.vis-flight.warning .vis-flight-meta > div.dest b { color: var(--danger); }
+.vis-flight-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vis-flight-next li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); min-width: 0; }
+.vis-flight-next .ic-s { color: var(--accent-ink); flex: none; }
+.vis-flight-next li.atrasado .ic-s, .vis-flight-next li.atrasado .vis-vp-f { color: var(--danger); }
 .vis-vp-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .vis-vp-t b { font-size: 14px; font-weight: 600; color: var(--text); }
 .vis-vp-t small { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }

@@ -265,7 +265,7 @@ class Elsewhere(Card):
         self.open_screen({**PLAYING, "track": track, "device": {**TV, "name": bad}}, more={"playlists": {"items": [{**PLAYLIST, "name": bad}], "more": LINK}, "devices": {"devices": [{**TV, "name": bad}]}})
         self.sees(".spotify-now", bad)
         self.pg.click(".spotify-where")
-        self.sees(".spotify-list .chips-tempo", bad)
+        self.sees(".spotify-list .chips-time", bad)
         self.assertIsNone(self.pg.evaluate("window.__bad || null"))
 
 
@@ -328,7 +328,7 @@ class Here(Card):
         self.open_screen(eme=False)
         self.sees(".spotify-list", "Onde tocar", "Esta tela não consegue tocar músicas do Spotify.", "TV da sala")
         self.shot("no-sound")
-        self.assertNotIn("Nesta tela", self.pg.inner_text(".spotify-list .chips-tempo"))
+        self.assertNotIn("Nesta tela", self.pg.inner_text(".spotify-list .chips-time"))
         self.pg.click("spotify-card .chip:has-text('TV da sala')")
         self.pg.click("spotify-card .spotify-item >> nth=0")
         self.posted(("play", {"uri": PLAYLIST["uri"], "context": "", "device": TV["id"]}))
@@ -337,7 +337,7 @@ class Here(Card):
         """Em http, o navegador não abre música protegida: o cartão manda tocar em outro aparelho, e a lista se atualiza."""
         self.open_screen(secure=False, more={"devices": {"devices": []}})
         self.sees(".spotify-list", "O som só sai desta tela pelo endereço que começa com https.")
-        self.assertIsNone(self.pg.query_selector(".spotify-list .chips-tempo"))
+        self.assertIsNone(self.pg.query_selector(".spotify-list .chips-time"))
         self.answers["devices"] = {"devices": [SPEAKER]}
         self.pg.click(".spotify-list .btn:has-text('Procurar aparelhos')")
         self.sees(".spotify-list", "Caixa da cozinha")
@@ -405,7 +405,7 @@ class Place(Card):
         self.shot("bar")
         for part in (".spotify-mark", ".spotify-cover", ".spotify-name", ".spotify-by"):
             self.assertTrue(self.pg.is_visible(f"spotify-card.bar {part}"), f"{part} fica à vista com a música tocando")
-        heights = self.pg.evaluate("[document.querySelector('#painel').getBoundingClientRect().bottom, document.querySelector('spotify-card').getBoundingClientRect().top]")
+        heights = self.pg.evaluate("[document.querySelector('#wall-panel').getBoundingClientRect().bottom, document.querySelector('spotify-card').getBoundingClientRect().top]")
         self.assertLessEqual(heights[0], heights[1] + 1, "a barra encolhe o painel, não cobre")
         self.assertNotIn("pause", self.calls())
         self.pg.keyboard.press("Control+Space")
@@ -509,7 +509,7 @@ class Settings(Card):
 
     def test_the_switch(self):
         self.settings()
-        self.pg.click('.abas [data-v="opcoes"]')
+        self.pg.click('.tab-row [data-v="opcoes"]')
         now = self.pg.evaluate("window.CORRERIA_TESTE.S.e")
         sent = self.sent_items("**/api/config", lambda c: {**now, "spotify": {"on": c["spotify_on"]}})
         self.pg.click('[data-a="spotify-switch"]')

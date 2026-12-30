@@ -51,9 +51,9 @@ export async function accountsClick(a, el, ev) {
     ytGo();
   } else if (a === 'yt-video') {
     // Os vídeos de baixo, na mesma lista, vão para a fila
-    const lis = [...el.closest('.yt-lista').querySelectorAll('.yt-ir')], queue = lis.slice(lis.indexOf(el) + 1)
-      .filter(b => !b.dataset.lista && /^[A-Za-z0-9_-]{11}$/.test(b.dataset.id)).map(b => b.dataset.id).slice(0, 25);
-    ytPlay({ id: el.dataset.id, lista: el.dataset.lista, titulo: el.dataset.titulo, canal: el.dataset.canal }, queue);
+    const lis = [...el.closest('.yt-list').querySelectorAll('.yt-go')], queue = lis.slice(lis.indexOf(el) + 1)
+      .filter(b => !b.dataset.inList && /^[A-Za-z0-9_-]{11}$/.test(b.dataset.id)).map(b => b.dataset.id).slice(0, 25);
+    ytPlay({ id: el.dataset.id, lista: el.dataset.inList, titulo: el.dataset.titulo, canal: el.dataset.canal }, queue);
   } else if (a === 'yt-proxima') {
     playNext();
   } else if (a === 'yt-outro') {
@@ -67,7 +67,7 @@ export async function accountsClick(a, el, ev) {
     YT.saiba = YT.saiba === el.dataset.v ? '' : el.dataset.v;
     ytDraw();
   } else if (a === 'yt-esquecer') {
-    try { YT.dados.recentes = (await api.post('youtube/esquecer', { id: el.dataset.id, lista: el.dataset.lista })).recentes; } catch (err) { toast(err.message); }
+    try { YT.dados.recentes = (await api.post('youtube/esquecer', { id: el.dataset.id, lista: el.dataset.inList })).recentes; } catch (err) { toast(err.message); }
     ytDraw();
   } else if (a === 'spotify-toggle') {
     toggleSpotify();
@@ -87,7 +87,7 @@ export async function accountsClick(a, el, ev) {
     await action('config', { chrome_on: !on }, on ? 'Chrome virtual desligado' : 'Chrome virtual ligado');
     if (on) { YT.nv = null; if (YT.aberto) ytDraw(); }
   } else if (a === 'yt-chave-salvar') {
-    const v = ($('#f-yt-chave') || {}).value || '';
+    const v = ($('#f-yt-key') || {}).value || '';
     if (!v.trim()) { toast('Cole a chave do YouTube.'); return; }
     travar(el);
     const r = await action('youtube/chave', { chave: v.trim() }, 'Chave do YouTube funcionando');
@@ -171,9 +171,9 @@ export async function accountsClick(a, el, ev) {
     if (await action('emails/mudar', { remetente: v, marca: brand }) && !brand && v !== 'gov.br') toast(`Sem os e-mails de ${v}`, { rotulo: 'Desfazer', fazer: () => action('emails/mudar', { remetente: v, marca: true }) });
   } else if (a === 'emails-outro') {
     S.outro.gov = !S.outro.gov; render();
-    const i = $('#f-gov-de'); if (i) i.focus({ preventScroll: true });
+    const i = $('#f-gov-from'); if (i) i.focus({ preventScroll: true });
   } else if (a === 'emails-de-salvar') {
-    const i = $('#f-gov-de');
+    const i = $('#f-gov-from');
     if (!i.value.trim()) { refuse(i); toast('Escreva um endereço, ou só o que vem depois do @.'); return; }
     if (await action('emails/mudar', { remetente: i.value, marca: true })) { delete S.outro.gov; delete S.form['gov-de']; render(); } else refuse(i);
   } else if (a === 'agenda-ligar') {  // Os Compromissos por e-mail
@@ -184,9 +184,9 @@ export async function accountsClick(a, el, ev) {
     if (await action('emails/mudar', { agenda: v, marca: false })) toast(`Sem os compromissos de ${v}`, { rotulo: 'Desfazer', fazer: () => action('emails/mudar', { agenda: v, marca: true }) });
   } else if (a === 'agenda-outro') {
     S.outro.agenda = !S.outro.agenda; render();
-    const i = $('#f-agenda-de'); if (i) i.focus({ preventScroll: true });
+    const i = $('#f-agenda-from'); if (i) i.focus({ preventScroll: true });
   } else if (a === 'agenda-de-salvar') {
-    const i = $('#f-agenda-de');
+    const i = $('#f-agenda-from');
     if (!i.value.trim()) { refuse(i); toast('Escreva um endereço, ou só o que vem depois do @.'); return; }
     if (await action('emails/mudar', { agenda: i.value, marca: true })) { delete S.outro.agenda; delete S.form['agenda-de']; render(); } else refuse(i);
   } else if (a === 'entregas-ligar') {  // As Encomendas por e-mail
@@ -199,9 +199,9 @@ export async function accountsClick(a, el, ev) {
     if (await action('emails/mudar', { entregas: v, marca: brand }) && !brand) toast(`Sem as encomendas de ${v}`, { rotulo: 'Desfazer', fazer: () => action('emails/mudar', { entregas: v, marca: true }) });
   } else if (a === 'entregas-outro') {
     S.outro.entregas = !S.outro.entregas; render();
-    const i = $('#f-entregas-de'); if (i) i.focus({ preventScroll: true });
+    const i = $('#f-deliveries-from'); if (i) i.focus({ preventScroll: true });
   } else if (a === 'entregas-de-salvar') {
-    const i = $('#f-entregas-de');
+    const i = $('#f-deliveries-from');
     if (!i.value.trim()) { refuse(i); toast('Escreva um endereço, ou só o que vem depois do @.'); return; }
     if (await action('emails/mudar', { entregas: i.value, marca: true })) { delete S.outro.entregas; delete S.form['entregas-de']; render(); } else refuse(i);
   } else if (a === 'entregas-lojas') {

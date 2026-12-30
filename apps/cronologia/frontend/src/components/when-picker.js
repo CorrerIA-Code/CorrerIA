@@ -92,9 +92,9 @@ const STYLE = `
 .wp .wp-cell.on,.wp .wp-day.on{background:var(--ss-a);color:var(--wp-on-a)}
 .wp .wp-cell.on:focus-visible,.wp .wp-day.on:focus-visible{outline:2px solid var(--wp-ink);outline-offset:2px}
 /* 1.147.0 (o PADROES.md, «O contorno do foco só com o teclado»): com o mouse e o dedo (o data-foco do keyboard-keys.js), nem o contorno nem o fundo do foco */
-html:not([data-foco="teclado"]) .wp :focus-visible{outline:none}
-html:not([data-foco="teclado"]) .wp .wp-cell:not(.on):focus-visible{background:var(--ss-soft2)}
-html:not([data-foco="teclado"]) .wp .wp-nav:focus-visible,html:not([data-foco="teclado"]) .wp .wp-day:not(.on):focus-visible{background:transparent}
+html:not([data-focus="teclado"]) .wp :focus-visible{outline:none}
+html:not([data-focus="teclado"]) .wp .wp-cell:not(.on):focus-visible{background:var(--ss-soft2)}
+html:not([data-focus="teclado"]) .wp .wp-nav:focus-visible,html:not([data-focus="teclado"]) .wp .wp-day:not(.on):focus-visible{background:transparent}
 
 `;
 

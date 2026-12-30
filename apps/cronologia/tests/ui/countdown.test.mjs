@@ -97,7 +97,7 @@ describe("contar os dias", () => {
     await app.conta(app.put("Festa da Ana", 0));
     const v = app._renderCountNow();
     assert.match(text(v), /Festa da Ana Hoje É hoje! Show na praça Amanhã.* 1 dia$/);
-    assert.equal(controls(v).filter((c) => /conta-linha hoje/.test(c.attrs)).length, 1);
+    assert.equal(controls(v).filter((c) => /bill-line hoje/.test(c.attrs)).length, 1);
     assert.match(text(app._renderCountPanel()), /^É hoje! Festa da Ana Falta 1 dia Show na praça$/);
   });
 

@@ -73,14 +73,14 @@ async def main():
         d10 = today + datetime.timedelta(days=10)
         check(await other.count() == 1 and f"{d10.day} de " in await other.inner_text(), f"Outra data: chosen, its day on the chip ({await other.inner_text()})")
         await sheet.locator("input[aria-label='Dia todo']").check(); await A.wait_for_timeout(300)
-        check("Até" in await sheet.inner_text() and await sheet.locator("#cr-ate").count() == 1 and (await sheet.locator(".dp-ate .pick.on").inner_text()).strip() == "Um dia" and await field_of(sheet, "Começa").count() == 0, "Dia todo: no hours, until (Um dia)")
+        check("Até" in await sheet.inner_text() and await sheet.locator("#cr-ate").count() == 1 and (await sheet.locator(".dp-end .pick.on").inner_text()).strip() == "Um dia" and await field_of(sheet, "Começa").count() == 0, "Dia todo: no hours, until (Um dia)")
         await pick_date(sheet.locator("#cr-ate"), D(12))
         check("3 dias" in await sheet.inner_text(), "until 2 days later: 3 dias")
         # Começa › Horário › Até › Repete
         order = await sheet.evaluate("""(s) => { const els = [...s.querySelectorAll('.field')]; const i = (sel) => els.findIndex((e) => e.matches(sel));
-            return [i('.ev-hours'), i('.dp-ate'), els.findIndex((e) => e.querySelector('.rep-seg'))]; }""")
+            return [i('.ev-hours'), i('.dp-end'), els.findIndex((e) => e.querySelector('.rep-seg'))]; }""")
         check(order[0] >= 0 and order[0] < order[1] < order[2], f"1.215.0: Horário, then Até, then Repete ({order})")
-        await sheet.locator(".dp-ate").scroll_into_view_if_needed(); await A.wait_for_timeout(300)
+        await sheet.locator(".dp-end").scroll_into_view_if_needed(); await A.wait_for_timeout(300)
         await A.screenshot(path=f"{SP}/shots/crnf-diatodo.png")
         await sheet.locator(".btn.primary", has_text="Adicionar").click()
         await wait_for(lambda: [(e["start"], e["end"], e["all_day"]) for e in evs("Congresso")] == [(D(10), D(13), True)], "created all day, 3 days (the end the day after, as Home Assistant keeps it)")
@@ -119,7 +119,7 @@ async def main():
         await sheet.locator(".ev-title-input").fill("Não salvar isto")
         await sheet.locator('.sheet-head [aria-label="Fechar"]').click()
         # o PADROES.md, «Mudanças sem salvar»: com o título escrito, o Cancelar pergunta «Salvar as mudanças?»; Descartar fecha
-        await a.locator(".sair-descartar").click(); await A.wait_for_timeout(500)
+        await a.locator(".leave-discard").click(); await A.wait_for_timeout(500)
         check(await a.locator(".sheet").count() == 0 and evs("Não salvar isto") == [] and "Não salvar isto" not in st.fake_log(), "Cancelar, Descartar: nothing created")
         # the sheet of the repeating one says how
         await a.locator(".tab", has_text="Calendário").click(); await A.wait_for_timeout(400)

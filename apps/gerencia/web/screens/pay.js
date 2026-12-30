@@ -28,8 +28,8 @@ export function openPay(id, chat, value) {
   openSheet(() => ({
     titulo: isRec(l) ? 'Confirmar recebimento' : isContribution(l) ? 'Confirmar aporte' : 'Confirmar pagamento',
     corpo: html`<p class="da-intro"><b style="color:var(--text)">${l.descricao}</b> · ${fData(pData(l.dc || l.data))}${r ? ` · fixo, padrão ${brl(r.valor)}` : ''}</p>
-      <div class="campo"><label for="pg-v">Quanto ${isRec(l) ? 'entrou' : isContribution(l) ? 'você aplicou' : 'saiu'}</label><div class="pref grande"><span>R$</span><input id="pg-v" data-pg="valor" inputmode="numeric" .value=${valorVivo(NF2.format(PG.valor))}></div>
-      ${r ? html`<div class="ajuda">${recurringMonths(r) > 1 ? 'As próximas vezes' : 'Os próximos meses'} continuam com ${brl(r.valor)}.</div>` : ''}</div>
+      <div class="form-field"><label for="pay-v">Quanto ${isRec(l) ? 'entrou' : isContribution(l) ? 'você aplicou' : 'saiu'}</label><div class="prefix large"><span>R$</span><input id="pay-v" data-pg="valor" inputmode="numeric" .value=${valorVivo(NF2.format(PG.valor))}></div>
+      ${r ? html`<div class="help-text">${recurringMonths(r) > 1 ? 'As próximas vezes' : 'Os próximos meses'} continuam com ${brl(r.valor)}.</div>` : ''}</div>
       ${isContribution(l) ? contributionInvestField({ get investimento() { return PG.inv; }, set investimento(x) { PG.inv = x; }, valor: PG.valor, erroInv: PG.erroInv }, 'pg-inv') : ''}`,
     pe: html`<button class="btn pri" data-a="pg-ok">${ic('check')}${isRec(l) ? 'Recebi' : isContribution(l) ? 'Apliquei' : 'Paguei'}</button>`,
   }), null, !!chat);
@@ -87,8 +87,8 @@ export function payStatement(k, chat, value) {
     return {
       titulo: 'Pagar fatura',
       corpo: html`<p class="da-intro"><b style="color:var(--text)">${accountName(accountOf(f.conta))}</b> · vence em ${fData(dc)}<br>${brl(f.total)} em ${statementItems(f)}</p>
-        <div class="campo"><label for="pf-v">Total no banco</label><div class="pref grande"><span>R$</span><input id="pf-v" data-pf="valor" inputmode="numeric" .value=${valorVivo(NF2.format(PF.valor))}></div>
-          <div id="pf-dif" ${renderInto(statementDiffHTML(f))}></div></div>`,
+        <div class="form-field"><label for="pf-v">Total no banco</label><div class="prefix large"><span>R$</span><input id="pf-v" data-pf="valor" inputmode="numeric" .value=${valorVivo(NF2.format(PF.valor))}></div>
+          <div id="pf-difference" ${renderInto(statementDiffHTML(f))}></div></div>`,
       pe: html`<button class="btn pri" data-a="pf-ok">${ic('check')}Paguei a fatura</button>`,
     };
   }, () => { PF = null; }, !!chat);
@@ -99,9 +99,9 @@ export function statementDiffHTML(f) {
   if (!diff) return '';
   const items = f.itens.toSorted((x, y) => x.data < y.data ? -1 : 1), can = diff < 0 ? statementLeftovers(items, v) : new Set();
   const itemList = [...items.filter(l => can.has(l)), ...items.filter(l => !can.has(l))];
-  return html`<div class="ajuda">${diff > 0 ? (v < 2 ? 'Falta' : 'Faltam') : (v < 2 ? 'Sobra' : 'Sobram')} <b>${brl(v)}</b> aqui. Ao pagar, essa diferença entra na fatura.</div>
-    <button type="button" class="btn larga pf-ver" data-a="pf-compras" aria-expanded="${PF.compras}">${ic('card')}${PF.compras ? 'Esconder as compras' : 'Ver as compras'}</button>
-    ${PF.compras ? html`<div class="pf-compras">${itemList.map(l => entryRow(l, true, { tag: can.has(l) ? 'Pode ser esta' : '' }))}</div>` : ''}`;
+  return html`<div class="help-text">${diff > 0 ? (v < 2 ? 'Falta' : 'Faltam') : (v < 2 ? 'Sobra' : 'Sobram')} <b>${brl(v)}</b> aqui. Ao pagar, essa diferença entra na fatura.</div>
+    <button type="button" class="btn is-wide pf-see" data-a="pf-compras" aria-expanded="${PF.compras}">${ic('card')}${PF.compras ? 'Esconder as compras' : 'Ver as compras'}</button>
+    ${PF.compras ? html`<div class="pf-shopping">${itemList.map(l => entryRow(l, true, { tag: can.has(l) ? 'Pode ser esta' : '' }))}</div>` : ''}`;
 }
 // o que pode estar sobrando na fatura: a compra repetida (a segunda) e a que tem o valor que sobra
 function statementLeftovers(items, v) {
@@ -145,9 +145,9 @@ export function openSetting() {
   AJ = { abs: Math.abs(v), neg: v < 0, get valor() { return this.neg ? -this.abs : this.abs; } };
   openSheet(() => ({
     titulo: 'Ajustar saldo',
-    corpo: html`<div class="campo"><label for="aj-v">Quanto você tem em conta hoje, somando tudo</label><div class="pref grande"><span>R$</span><input id="aj-v" data-aj="valor" inputmode="numeric" .value=${valorVivo(ajText())}></div>
-      <div class="seg aj-sinal">${[['+', 'Positivo'], ['-', 'Negativo']].map(([k, n]) => html`<button class="${(k === '-') === AJ.neg ? 'on' : ''}" data-a="aj-sinal" data-v="${k}">${ic(k === '-' ? 'minus' : 'plus', 'ic-s')}${n}</button>`)}</div>
-      <div class="ajuda">A diferença entra como "Ajuste de saldo", fora das entradas, saídas e categorias.</div></div>`,
+    corpo: html`<div class="form-field"><label for="adjust-v">Quanto você tem em conta hoje, somando tudo</label><div class="prefix large"><span>R$</span><input id="adjust-v" data-aj="valor" inputmode="numeric" .value=${valorVivo(ajText())}></div>
+      <div class="seg adjust-sign">${[['+', 'Positivo'], ['-', 'Negativo']].map(([k, n]) => html`<button class="${(k === '-') === AJ.neg ? 'on' : ''}" data-a="aj-sinal" data-v="${k}">${ic(k === '-' ? 'minus' : 'plus', 'ic-s')}${n}</button>`)}</div>
+      <div class="help-text">A diferença entra como "Ajuste de saldo", fora das entradas, saídas e categorias.</div></div>`,
     pe: html`<button class="btn pri" data-a="aj-ok">${ic('sliders')}Ajustar</button>`,
   }));
 }
@@ -173,9 +173,9 @@ export function newCategory(kind) {
 // nome não diz, pela descrição de cada gasto
 function indicatorField() {
   const v = FC.indicador || '', k0 = indicatorByName(FC.nome), auto = k0 && IND_NAMES.find(([k]) => k === k0);
-  return html`<div class="campo"><div class="lbl">No CorrerIA</div><div class="chips cat-ind">${IND_NAMES.map(([k, n]) =>
+  return html`<div class="form-field"><div class="lbl">No CorrerIA</div><div class="chips cat-ind">${IND_NAMES.map(([k, n]) =>
     html`<button class="chip${v === k ? ' on' : ''}" data-a="cat-ind" data-v="${k}" aria-pressed="${v === k}">${ic(k === '' ? 'auto' : k === 'nenhum' ? 'x' : 'chart-column', 'ic-s')}${k === '' && auto ? `${n} (${auto[1]})` : n}</button>`)}</div>
-    <div class="ajuda com-ic">${ic('info', 'ic-s')}<span>Em que gasto ela conta nos números que o CorrerIA compara mês a mês.</span></div></div>`;
+    <div class="help-text with-ic">${ic('info', 'ic-s')}<span>Em que gasto ela conta nos números que o CorrerIA compara mês a mês.</span></div></div>`;
 }
 export function openCategory(id, kind) {
   const c = id && S.d.categorias.find(x => x.id === id);
@@ -186,13 +186,13 @@ export function openCategory(id, kind) {
     const pinned = FC.id === SALARY;
     return {
       titulo: FC.id ? 'Editar categoria' : 'Nova categoria',
-      corpo: html`${pinned ? html`<div class="campo"><label for="cat-nome">Nome</label><div class="pref travado"><input id="cat-nome" readonly aria-readonly="true" value="Salário">${ic('lock', 'ic-s')}</div>
-          <div class="ajuda com-ic">${ic('info', 'ic-s')}<span>Esta categoria é dos Descontos na fonte: só a cor muda.</span></div></div>`
-        : html`<div class="campo"><label for="cat-nome">Nome</label><textarea id="cat-nome" rows="1" class="inp grow" ${classes({ erro: FC.erro })} data-fc="nome" aria-required="true" placeholder="${FC.tipo === 'despesa' ? 'Ex.: Farmácia, Viagens' : 'Ex.: Aluguel recebido'}" autocomplete="off" .value=${valorVivo(FC.nome)}></textarea>${FC.erro ? html`<div class="msg-erro">${FC.erro}</div>` : ''}</div>`}
-        ${FC.id ? '' : html`<div class="campo"><div class="lbl">Tipo</div><div class="seg" style="margin:0"><button class="${FC.tipo === 'despesa' ? 'on' : ''}" data-a="cat-tipo" data-v="despesa">${ic('minus')}Gasto</button><button class="${FC.tipo === 'receita' ? 'on' : ''}" data-a="cat-tipo" data-v="receita">${ic('plus')}Recebimento</button></div></div>`}
-        ${FC.tipo === 'despesa' ? html`<div class="campo"><label for="cat-limite">Limite por mês</label><div class="pref"><span>R$</span><input id="cat-limite" inputmode="decimal" autocomplete="off" data-fc="limite" .value=${valorVivo(typeof FC.limite === 'number' ? NF2.format(FC.limite).replace(/,00$/, '') : FC.limite || '')} placeholder="Sem limite"></div>
-          <div class="ajuda">O Agora avisa quando os gastos do mês chegam a 90%.</div></div>` : ''}
-        <div class="campo dobra-c" data-dobra="cat-cor"><div class="lbl">Cor<span class="fl-val cor-val" style="--c:${FC.cor}" aria-hidden="true"></span></div>${tagColors(colorInPalette(FC.cor), 'cat-cor', 'Cor da categoria')}</div>
+      corpo: html`${pinned ? html`<div class="form-field"><label for="cat-nome">Nome</label><div class="prefix is-locked"><input id="cat-nome" readonly aria-readonly="true" value="Salário">${ic('lock', 'ic-s')}</div>
+          <div class="help-text with-ic">${ic('info', 'ic-s')}<span>Esta categoria é dos Descontos na fonte: só a cor muda.</span></div></div>`
+        : html`<div class="form-field"><label for="cat-nome">Nome</label><textarea id="cat-nome" rows="1" class="inp grow" ${classes({ error: FC.erro })} data-fc="nome" aria-required="true" placeholder="${FC.tipo === 'despesa' ? 'Ex.: Farmácia, Viagens' : 'Ex.: Aluguel recebido'}" autocomplete="off" .value=${valorVivo(FC.nome)}></textarea>${FC.erro ? html`<div class="msg-error">${FC.erro}</div>` : ''}</div>`}
+        ${FC.id ? '' : html`<div class="form-field"><div class="lbl">Tipo</div><div class="seg" style="margin:0"><button class="${FC.tipo === 'despesa' ? 'on' : ''}" data-a="cat-tipo" data-v="despesa">${ic('minus')}Gasto</button><button class="${FC.tipo === 'receita' ? 'on' : ''}" data-a="cat-tipo" data-v="receita">${ic('plus')}Recebimento</button></div></div>`}
+        ${FC.tipo === 'despesa' ? html`<div class="form-field"><label for="cat-limit">Limite por mês</label><div class="prefix"><span>R$</span><input id="cat-limit" inputmode="decimal" autocomplete="off" data-fc="limite" .value=${valorVivo(typeof FC.limite === 'number' ? NF2.format(FC.limite).replace(/,00$/, '') : FC.limite || '')} placeholder="Sem limite"></div>
+          <div class="help-text">O Agora avisa quando os gastos do mês chegam a 90%.</div></div>` : ''}
+        <div class="form-field fold-c" data-fold="cat-cor"><div class="lbl">Cor<span class="fl-val color-val" style="--c:${FC.cor}" aria-hidden="true"></span></div>${tagColors(colorInPalette(FC.cor), 'cat-cor', 'Cor da categoria')}</div>
         ${S.d.ajustes.correria === true && FC.tipo === 'despesa' ? indicatorField() : ''}
         ${n ? html`<p style="color:var(--muted);margin:0">${plural(n, 'lançamento usa', 'lançamentos usam')} esta categoria.</p>` : ''}`,
       pe: html`${FC.id && !pinned ? trashFooter('cat-excluir') : ''}${FC.id ? '' : otherButton('cat-salvar')}<button class="btn pri" data-a="cat-salvar">${FC.id ? html`${ic('check')}Salvar` : html`${ic('plus')}Adicionar`}</button>`,

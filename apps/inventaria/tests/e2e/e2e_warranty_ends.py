@@ -84,13 +84,13 @@ async def body(r, p):
     r.eq([t.strip() for t in await pg.locator("#p-garantia .ot b").all_text_contents()], ["Controlar garantia", "Avisar a garantia que vence", "Avisar o prazo de devolver"], "a chave junto da garantia")
     r.eq((await pg.is_checked('[data-input="gar-aviso"]'), await pg.locator("#p-garantia .sub-box").count()), (False, 0), "desligada de início, sem o quadro")
     await pg.click('label.switch:has([data-input="gar-aviso"])')
-    await pg.wait_for_selector("#p-garantia .quem-p")
-    r.eq([t.strip().split("\n")[0] for t in await pg.locator("#p-garantia .quem-p").all_inner_texts()], ["Ana", "Beto", "Carla"], "Quem recebe: as pessoas da casa")
+    await pg.wait_for_selector("#p-garantia .who-p")
+    r.eq([t.strip().split("\n")[0] for t in await pg.locator("#p-garantia .who-p").all_inner_texts()], ["Ana", "Beto", "Carla"], "Quem recebe: as pessoas da casa")
     s = r.data()["settings"]
     r.eq((s["garantia_aviso"], s["garantia_hora"], s["garantia_para"]), (True, "10:00", [ANA]), "ligada: às 10:00, para quem está na tela")
     await pg.select_option("#gar-hora", "18:30")
     await pg.wait_for_function("() => document.querySelector('#gar-hora').value === '18:30'")
-    await pg.locator('#p-garantia .quem-p', has_text="Carla").click()
+    await pg.locator('#p-garantia .who-p', has_text="Carla").click()
     for _ in range(40):
         s = r.data()["settings"]
         if (s["garantia_hora"], s["garantia_para"]) == ("18:30", [ANA, "person.carla"]):
@@ -103,16 +103,16 @@ async def body(r, p):
     r.eq([x["body"]["title"] for x in c], ["InventarIA · 📅 Garantia (teste)"], "o Testar manda uma mensagem, no celular de quem está na tela")
     for size, theme_name in (("c390", "dark"), ("estreito", "light"), ("pc", "light")):
         c2, p2 = await r.page(b, size, theme_name, accent="ouro", user="Ana", user_id="u-ana")
-        await r.open(p2, "#/config/opcoes", "#p-garantia .quem-p")
+        await r.open(p2, "#/config/opcoes", "#p-garantia .who-p")
         r.check(await p2.evaluate(OVERFLOW), f"{size} {theme_name}: Opções sem rolagem para o lado")
-        m = await p2.evaluate("""() => { const c = document.querySelector('#p-garantia'), r = (s) => c.querySelector(s).getBoundingClientRect(), q = r('.sub-box'), t = r('.aviso-testar'), h = r('#gar-hora'), k = getComputedStyle(c), l = c.querySelector('.opts').getBoundingClientRect();
+        m = await p2.evaluate("""() => { const c = document.querySelector('#p-garantia'), r = (s) => c.querySelector(s).getBoundingClientRect(), q = r('.sub-box'), t = r('.notice-test'), h = r('#gar-hora'), k = getComputedStyle(c), l = c.querySelector('.opts').getBoundingClientRect();
           return [Math.round(t.left - h.left), Math.round(t.right - h.right), Math.round(t.height), Math.round(c.getBoundingClientRect().bottom - q.bottom), Math.round(parseFloat(k.paddingBottom))]; }""")
         r.check(m[0] == 0 and m[1] == 0 and m[2] >= 44, f"{size} {theme_name}: o Testar na largura do horário ({m})")
         await r.shot(p2, f"opcoes-{size}-{theme_name}")
         await c2.close()
 
     # -- tirar uma pessoa, e desligar o aviso
-    await pg.locator('#p-garantia .quem-p', has_text="Carla").click()
+    await pg.locator('#p-garantia .who-p', has_text="Carla").click()
     await pg.locator(".toast", has_text="Carla não recebe o aviso").wait_for(timeout=5000)
     r.eq(r.data()["settings"]["garantia_para"], [ANA], "sem a que saiu")
     await pg.click('label.switch:has([data-input="gar-aviso"])')

@@ -22,7 +22,7 @@ export function render() {
   if (S.tela === 'pesquisas' && !newsActive()) S.tela = 'mais';  // Sem as Novidades dos jogos, não há as Pesquisas da IA
   if (S.tela === 'biblioteca' && !libraryOn()) S.tela = 'mais';  // Sem loja ligada, não há a Biblioteca
   if (S.novSujo && !S.folha) { S.novSujo = false; loadNews(true); }  // abriu as novidades de um jogo: o Novo dele sai da lista
-  document.body.dataset.tela = S.tela;
+  document.body.dataset.screen = S.tela;
   const h = S.tela === 'pesquisas' ? researchScreen() : S.tela === 'biblioteca' ? libraryScreen() : S.tela === 'graficos' ? chartsScreen() : S.tela === 'relatorio' ? reportScreen() : S.tela === 'buscar' ? searchScreen() : S.tela === 'vistos' ? watchedScreen() : S.tela === 'mais' ? moreScreen() : S.tela === 'categorias' ? categoriesScreen() : S.tela === 'config' ? configScreen() : S.tela === 'sobre' ? aboutScreen() : screenNow();
   const app = $('#app');
   const focus = document.activeElement && app.contains(document.activeElement) ? document.activeElement.id : '';

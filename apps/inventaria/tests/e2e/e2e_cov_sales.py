@@ -47,7 +47,7 @@ async def body(r, p):
         for (const como of ['comodo', 'cat', '']) { T.LS.set('vendas-agrupar', como); const t = await tela(); res.push(document.querySelectorAll('#view .zone').length > 0, t.includes('preço de venda')); }
         res.push(document.querySelectorAll('#view [data-act="vendido-receber"]').length);
         T.LS.set('vendas-agrupar', 'cat'); await tela(); res.push(!!document.querySelector('#view .zone [data-accent]') || true, document.querySelector('#view .mscreen').textContent.includes('Outros'));
-        document.querySelector('#view .vendidos').open = true; T.renderView(false); res.push(document.querySelector('#view .vendidos').open);
+        document.querySelector('#view .sold').open = true; T.renderView(false); res.push(document.querySelector('#view .sold').open);
         return res"""), [True, True, True, True, True, True, 1, True, True, True],
          "à venda por cômodo, por categoria (com Outros e Bens) e por Nenhum (1.179.0: um cartão só); os Vendidos com o Lançar")
     r.eq(await js("""const res = [];
@@ -66,8 +66,8 @@ async def body(r, p):
         const it0 = T.D.items, b0 = T.D.bensItems; T.D.items = []; T.D.bensItems = []; T.openSaleChoose(); T.D.items = it0; T.D.bensItems = b0;
         res.push(ultimo());
         T.openSaleChoose(); await dorme(60); const d = topo(), inp = d.querySelector('[data-vq]');
-        inp.value = 'zzzz'; inp.dispatchEvent(new Event('input', { bubbles: true })); res.push(d.querySelector('[data-vq-nada]').hidden, d.querySelector('.busca-rapida .busca-x').hidden);
-        await clica('.busca-rapida .busca-x'); res.push(d.querySelector('[data-vq-nada]').hidden, d.querySelectorAll('.venda-esc > li:not([hidden])').length > 1);
+        inp.value = 'zzzz'; inp.dispatchEvent(new Event('input', { bubbles: true })); res.push(d.querySelector('[data-vq-nada]').hidden, d.querySelector('.search-quick .search-x').hidden);
+        await clica('.search-quick .search-x'); res.push(d.querySelector('[data-vq-nada]').hidden, d.querySelectorAll('.sale-choice > li:not([hidden])').length > 1);
         await clica('[data-x]', 400); res.push(!!topo());
         T.openSaleChoose(); await dorme(60); topo().querySelector('[data-vid="' + V.sem + '"]').click(); await dorme(900);
         res.push(topo() && topo().textContent.includes('Pôr à venda'), !topo().querySelector('[data-f="pct"]'));
@@ -83,7 +83,7 @@ async def body(r, p):
         res.push(d.textContent.includes('itens sem valor ficam'));
         const r1 = d.querySelector('input[name="vp-pct"][value="-10"]'); r1.checked = true; r1.dispatchEvent(new Event('change', { bubbles: true })); await dorme(20);
         res.push(lista().includes('Sem preço'));
-        const o = d.querySelector('#vp-pct'); o.value = '15'; o.dispatchEvent(new Event('input', { bubbles: true })); res.push(r1.checked);
+        const o = d.querySelector('#sale-price-pct'); o.value = '15'; o.dispatchEvent(new Event('input', { bubbles: true })); res.push(r1.checked);
         o.value = 'abc'; o.dispatchEvent(new Event('input', { bubbles: true }));
         await clica('[data-ok]', 80); res.push(d.querySelector('[data-err]').textContent.includes('Percentual'));
         o.value = '+12,5%'; o.dispatchEvent(new Event('input', { bubbles: true }));
@@ -105,11 +105,11 @@ async def body(r, p):
     r.eq(await js("""Flimpa(); const res = [], it = T.D.itemById.get(V.b);
         T.openSaleBy(it); await dorme(60); const d = topo();
         const r1 = d.querySelector('input[name="vp-pct"][value="20"]'); r1.checked = true; r1.dispatchEvent(new Event('change', { bubbles: true }));
-        const preco = d.querySelector('#vp-preco').value;
-        d.querySelector('#vp-preco').value = '123'; d.querySelector('#vp-preco').dispatchEvent(new Event('input', { bubbles: true })); res.push(r1.checked, preco !== '');
-        const o = d.querySelector('#vp-pct'); o.value = '-5'; o.dispatchEvent(new Event('input', { bubbles: true })); res.push(d.querySelector('#vp-preco').value !== '123');
+        const preco = d.querySelector('#sale-price-value').value;
+        d.querySelector('#sale-price-value').value = '123'; d.querySelector('#sale-price-value').dispatchEvent(new Event('input', { bubbles: true })); res.push(r1.checked, preco !== '');
+        const o = d.querySelector('#sale-price-pct'); o.value = '-5'; o.dispatchEvent(new Event('input', { bubbles: true })); res.push(d.querySelector('#sale-price-value').value !== '123');
         F('PUT', '^api/items/', { __erro: 'Não gravou' });
-        d.querySelector('#vp-preco').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await dorme(120); res.push(d.querySelector('[data-err]').textContent);
+        d.querySelector('#sale-price-value').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await dorme(120); res.push(d.querySelector('[data-err]').textContent);
         d.querySelector('form[data-vp]').dispatchEvent(new Event('submit', { cancelable: true })); await dorme(120);
         Flimpa(); await clica('[data-ok]', 900); res.push(ultimo());
         T.openSaleBy(T.D.itemById.get(V.b)); await dorme(60); res.push(topo().querySelector('[data-ok]').textContent.trim()); await clica('[data-x]', 400);
@@ -153,7 +153,7 @@ async def body(r, p):
     r.eq(await js("""Flimpa(); const res = [], err = () => topo().querySelector('[data-err]').textContent;
         T.S.gerenciaRecebe = true; T.openSold(T.D.itemById.get(V.sem)); await dorme(80); const d = topo();
         await clica('[data-ok]', 60); res.push(err());
-        d.querySelector('#vd-valor').value = '100'; d.querySelector('#vd-valor').dispatchEvent(new Event('input', { bubbles: true }));
+        d.querySelector('#sale-form-value').value = '100'; d.querySelector('#sale-form-value').dispatchEvent(new Event('input', { bubbles: true }));
         const outra = d.querySelector('input[name="vd-dia"][value="outra"]'); outra.checked = true; outra.dispatchEvent(new Event('change', { bubbles: true }));
         await clica('[data-ok]', 60); res.push(err());
         const ontem = d.querySelector('input[name="vd-dia"]:not([value="outra"]):not(:checked)'); ontem.checked = true; ontem.dispatchEvent(new Event('change', { bubbles: true }));
@@ -166,7 +166,7 @@ async def body(r, p):
          "o Vendido: sem valor, sem a data, sem a escolha do GerencIA, o erro e o GerencIA fora do ar")
     r.eq(await js("""Flimpa(); const res = [];
         T.openSold(T.D.itemById.get(V.sem2)); await dorme(80); let d = topo();
-        d.querySelector('#vd-valor').value = '80';
+        d.querySelector('#sale-form-value').value = '80';
         const outra = d.querySelector('input[name="vd-dia"][value="outra"]'); outra.checked = true; outra.dispatchEvent(new Event('change', { bubbles: true })); await dorme(30);
         const dia = d.querySelector('[data-vd-cal] button[data-dia]:not([disabled]), [data-vd-cal] .tcal-d:not([disabled])'); if (dia) dia.click(); await dorme(30);
         const hoje = d.querySelector('input[name="vd-dia"]'); hoje.checked = true; hoje.dispatchEvent(new Event('change', { bubbles: true }));
@@ -192,7 +192,7 @@ async def body(r, p):
     r.eq(await js("""Flimpa(); const res = [], it = () => T.D.itemById.get(V.cons);
         T.openDurationRow('nao-ha'); res.push(!topo());
         T.durStep(it(), -1); res.push(T.durTaps.has(V.cons));
-        T.openDurationRow(V.cons); await dorme(60); await clica('[data-dur="1"]', 30); await clica('[data-dur="1"]', 30); await clica('.linha-dur', 30);
+        T.openDurationRow(V.cons); await dorme(60); await clica('[data-dur="1"]', 30); await clica('[data-dur="1"]', 30); await clica('.line-dur', 30);
         res.push(it().dur); await clica('[data-x]', 400);
         F('POST', '^api/items/bulk$', { __erro: 'Não mudou a duração' }); T.durStep(it(), 2); await ate(() => ultimo() === 'Não mudou a duração'); res.push(ultimo());
         Flimpa(); T.durStep(it(), 1); T.durStep(it(), -1); await ate(() => !T.durTaps.has(V.cons)); await dorme(60); res.push(T.durTaps.has(V.cons), Fviu('bulk'));

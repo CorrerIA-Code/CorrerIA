@@ -5,7 +5,7 @@
 //   marcada cheia na cor do app; nada da barra cinza com a escolhida em branco.
 // - as escolhas de pessoas numa grade de dois por linha, na largura do campo; e as escolhas de uma grade (o De e o Até das
 //   Férias) esticam até a borda.
-// - no computador, a coluna do Agora sem nada sai e a outra fica na largura toda (.now-grade.solo,), com as doses
+// - no computador, a coluna do Agora sem nada sai e a outra fica na largura toda (.now-grid.solo,), com as doses
 //   em duas colunas.
 import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
@@ -82,7 +82,7 @@ describe("1.153.0: the choices as buttons with a border", () => {
 describe("1.153.0: the choices of people across the width", () => {
   const css = read("frontend/src/styles/cal-styles.js");
   it("Quem participa, Quem faz, Quem recebe: a grid of two per line", () => {
-    assert.match(css, /\.chip-row\.quem,\s+\.chip-row\.care-pick,\s+\.chip-row:has\(> \.pick\.person\) \{/);
+    assert.match(css, /\.chip-row\.who,\s+\.chip-row\.care-pick,\s+\.chip-row:has\(> \.pick\.person\) \{/);
     const g = css.slice(css.indexOf(".chip-row:has(> .pick.person) {"), css.indexOf("}", css.indexOf(".chip-row:has(> .pick.person) {")));
     assert.match(g, /display: grid/);
     assert.match(g, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
@@ -114,21 +114,21 @@ describe("1.153.0: the Agora on the computer with one column only", () => {
     app._desk = true;
     return app;
   }
-  // As duas colunas viraram o mosaico (.now-grade), um cartão por vez; o .solo é um cartão só
+  // As duas colunas viraram o mosaico (.now-grid), um cartão por vez; o .solo é um cartão só
   it("two cards or more: one grid, the mosaic of two columns", async () => {
     const app = await now();
     app._renderMedsPanel = () => html`<section class="panel meds">Remédios de hoje</section>`;
     app._renderBillsPanel = () => html`<section class="panel bills">Contas a pagar</section>`;
     const h = render(app._renderNow()).html;
-    assert.match(h, /class="now-grade "/);
+    assert.match(h, /class="now-grid "/);
     assert.doesNotMatch(h, /now-main|now-side|now-cols/);
   });
   // As Tarefas já ficam na largura toda; os Remédios com elas ficavam com a coluna do lado vazia
   it("one card of half width and the Tarefas (across the page): both across", async () => {
     const app = await now();
     app._renderMedsPanel = () => html`<section class="panel meds">Remédios de hoje</section>`;
-    app._renderTodosPanel = () => html`<section class="panel todos">Tarefas</section>`;
-    assert.match(render(app._renderNow()).html, /class="now-grade solo"/);
+    app._renderTodosPanel = () => html`<section class="panel everyone">Tarefas</section>`;
+    assert.match(render(app._renderNow()).html, /class="now-grid solo"/);
   });
   it("one card only (the Remédios de hoje in the férias): across the page", async () => {
     const app = await now();
@@ -136,14 +136,14 @@ describe("1.153.0: the Agora on the computer with one column only", () => {
     app._renderScoreboardNow = () => nothing;
     app._nowOrder = () => ["away", "search", "meds"];
     const h = render(app._renderNow()).html;
-    assert.match(h, /class="now-grade solo"/);
+    assert.match(h, /class="now-grid solo"/);
     assert.match(h, /Remédios de hoje/);
   });
   it("the doses of the card alone: two columns, the name of each person and the rest across the card", () => {
     const css = read("frontend/src/styles/styles.js");
-    // A folhinha e o Resumo em cima, lado a lado; e vale também para o que ficou sozinho entre dois largos (.larga)
-    assert.match(css, /\.now-grade\.solo > :not\(\.folhinha\):not\(\.home-resumo\),\s+\.now-grade > \.larga \{\s+grid-column: 1 \/ -1;/);
-    assert.match(css, /\.now-grade\.solo \.panel\.meds,\s+\.now-grade > \.panel\.meds\.larga \{\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-    assert.match(css, /\.now-grade\.solo \.panel\.meds > :not\(\.dose\),\s+\.now-grade > \.panel\.meds\.larga > :not\(\.dose\) \{\s+grid-column: 1 \/ -1;/);
+    // A folhinha e o Resumo em cima, lado a lado; e vale também para o que ficou sozinho entre dois largos (.is-wide)
+    assert.match(css, /\.now-grid\.solo > :not\(\.calendar-leaf\):not\(\.home-summary\),\s+\.now-grid > \.is-wide \{\s+grid-column: 1 \/ -1;/);
+    assert.match(css, /\.now-grid\.solo \.panel\.meds,\s+\.now-grid > \.panel\.meds\.is-wide \{\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+    assert.match(css, /\.now-grid\.solo \.panel\.meds > :not\(\.dose\),\s+\.now-grid > \.panel\.meds\.is-wide > :not\(\.dose\) \{\s+grid-column: 1 \/ -1;/);
   });
 });

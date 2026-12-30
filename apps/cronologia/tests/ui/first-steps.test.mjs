@@ -55,6 +55,6 @@ describe("1.224.0: o «Vamos começar»", () => {
     assert.deepEqual(didOpen, ["rotina", 25, "/config/dados"]);
     assert.doesNotMatch(text(screen(false)._renderNow()), /Importar/);
     const className = (t) => /<section class="([^"]*)"/.exec(render(t._renderNow()).html)[1].trim();
-    assert.deepEqual([className(screen(true)), className(Object.assign(screen(true), { _fullOn: () => true }))], ["page", "page full-page painel"], "na Tela cheia, o alto tem o desenho do painel");
+    assert.deepEqual([className(screen(true)), className(Object.assign(screen(true), { _fullOn: () => true }))], ["page", "page full-page wall-panel"], "na Tela cheia, o alto tem o desenho do painel");
   });
 });

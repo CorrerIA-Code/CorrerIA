@@ -57,7 +57,7 @@ async def run(app):
                 root = pg.locator("cronologia-app") if app == "cronologia" else pg
                 await root.locator(".tab", has_text="Mais").click(); await pg.wait_for_timeout(400)
                 await config_tab(root, "Aparência"); await pg.wait_for_timeout(500)
-                heads = [h.strip() for h in await root.locator(".mais-head h2").all_inner_texts()]
+                heads = [h.strip() for h in await root.locator(".more-head h2").all_inner_texts()]
                 if scheme == "dark":
                     check(heads == ["Tema", "Cor do módulo"], f"{name}: Aparência headings ({heads})")
                     labels = [t.strip() for t in await root.locator(".seg.themes button").all_inner_texts()]
@@ -85,7 +85,7 @@ async def run(app):
                 await pg.screenshot(path=f"{SP}/shots/look-{app}-{scheme}.png")
                 if app == "cronologia" and scheme == "dark":
                     await config_tab(root, "Opções"); await pg.wait_for_timeout(500)
-                    oh = [h.strip() for h in await root.locator(".mais-head h2").all_inner_texts()]
+                    oh = [h.strip() for h in await root.locator(".more-head h2").all_inner_texts()]
                     check(oh == ["Adicionar", "Feriados", "Anexos", "Semana", "Avisos de remédio no celular", "Avisos da agenda no celular", "Família", "Dia da diarista", "Placar", "Quem abre este módulo"], f"CronologIA: Opções tab with Adicionar, Feriados (1.192.0), Anexos (1.193.0), Semana, the medicine alerts (1.162.0) and the Placar (1.155.0) ({oh})")
                     await root.locator(".week-seg button", has_text="Segunda").click(); await pg.wait_for_timeout(500)
                     check(stored().get("week_start") == 1, "CronologIA: week start saved from Opções")

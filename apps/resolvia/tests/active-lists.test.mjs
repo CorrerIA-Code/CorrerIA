@@ -12,7 +12,7 @@ const applyFolds = FoldsMixin(class {}).prototype._applyFolds;
 
 /** Um cartão de mentira, com o id, o título e as classes. */
 function card(id, { inicio: start = false, buscando: searching = false, sobre: about = false } = {}) {
-  const cls = new Set(searching ? ["buscando"] : []);
+  const cls = new Set(searching ? ["searching"] : []);
   const attrs = {};
   const head = { setAttribute: (k, v) => (attrs[k] = v), attrs };
   const card = {
@@ -34,13 +34,13 @@ describe("2.153.0: Mais › Listas, os cartões Ativas e Inativas", () => {
     const at = card("listas-ativas");
     const ina = card("listas-inativas", { inicio: true });
     run([at, ina], []);
-    assert.deepEqual([at.classList.contains("fechada"), ina.classList.contains("fechada")], [false, true]);
+    assert.deepEqual([at.classList.contains("folded"), ina.classList.contains("folded")], [false, true]);
     assert.equal(ina.head.attrs["aria-expanded"], "false");
     run([at, ina], ["listas-ativas", "listas-inativas"]);
-    assert.deepEqual([at.classList.contains("fechada"), ina.classList.contains("fechada")], [true, false], "a chave guardada troca o de início");
+    assert.deepEqual([at.classList.contains("folded"), ina.classList.contains("folded")], [true, false], "a chave guardada troca o de início");
     const didFind = card("listas-inativas", { inicio: true, buscando: true });
     run([didFind], []);
-    assert.equal(didFind.classList.contains("fechada"), false, "procurando: aberto, para ver o que casou");
+    assert.equal(didFind.classList.contains("folded"), false, "procurando: aberto, para ver o que casou");
     run([card("")], []);
   });
 
@@ -48,15 +48,15 @@ describe("2.153.0: Mais › Listas, os cartões Ativas e Inativas", () => {
     const about = card("Por que CorrerIA?", { sobre: true });
     const other = card("falar");
     run([about, other], ["Por que CorrerIA?"]);
-    assert.deepEqual([about.classList.contains("dobra"), about.classList.contains("fechada"), about.head.attrs["aria-expanded"]], [true, true, "false"]);
-    assert.deepEqual([other.classList.contains("dobra"), other.head.attrs["aria-expanded"]], [true, "true"]);
+    assert.deepEqual([about.classList.contains("fold"), about.classList.contains("folded"), about.head.attrs["aria-expanded"]], [true, true, "false"]);
+    assert.deepEqual([other.classList.contains("fold"), other.head.attrs["aria-expanded"]], [true, "true"]);
   });
 
   it("dois cartões com o título e quantas; o Inativas só com alguma desligada; o Abrir tudo ao lado do Procurar", () => {
     const fn = src.slice(src.indexOf("  _renderListsTab() {"), src.indexOf("  _renderRulesPanels() {"));
-    assert.match(fn, /<section class="panel lists-panel" id="listas-ativas" data-resultados>\s*\$\{hdr\("list-checks", "Ativas", on\.length\)\}/);
-    assert.match(fn, /off\.length\s*\? html`<section class="panel lists-panel inativas \$\{searching \? "buscando" : ""\}" id="listas-inativas" data-inicio-fechado data-resultados>\$\{hdr\("eye-off", "Inativas", off\.length\)\}/);
-    assert.match(fn, /this\._foldAll\("\.lists-panel > \.mais-head", this\._L\.length < 2\)/);
+    assert.match(fn, /<section class="panel lists-panel" id="listas-ativas" data-results>\s*\$\{hdr\("list-checks", "Ativas", on\.length\)\}/);
+    assert.match(fn, /off\.length\s*\? html`<section class="panel lists-panel inactive \$\{searching \? "searching" : ""\}" id="listas-inativas" data-inicio-fechado data-results>\$\{hdr\("eye-off", "Inativas", off\.length\)\}/);
+    assert.match(fn, /this\._foldAll\("\.lists-panel > \.more-head", this\._L\.length < 2\)/);
     assert.match(fn, /this\._searchField\("listas", "Procurar lista", !on\.length && !off\.length, fold\)/);
     assert.doesNotMatch(src, /offFold|_renderFold|inact-head/, "saiu a linha Inativas (n)");
   });

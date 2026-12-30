@@ -10,13 +10,13 @@ export const DayRows = (Base) => class extends Base {
   /** O feriado nacional do dia, com o nome; sem feriado, nada. */
   _holidayRow(d) {
     const hol = holiday(d);
-    return hol ? html`<div class="fer-linha">${icon("party-popper")}<span>Feriado · ${hol}</span></div>` : nothing;
+    return hol ? html`<div class="holiday-line">${icon("party-popper")}<span>Feriado · ${hol}</span></div>` : nothing;
   }
 
   /** Os feriados de uma semana (ou dos 3 dias), numa linha: «Feriado · ter 21 Tiradentes». */
   _holidaysRow(days) {
     const l = days.map((d) => [d, holiday(d)]).filter(([, f]) => f);
-    return l.length ? html`<div class="fer-linha">${icon("party-popper")}<span>Feriado · ${l.map(([d, f]) => `${WEEKDAYS_SHORT[d.getDay()].slice(0, 3)} ${d.getDate()} ${f}`).join(" · ")}</span></div>` : nothing;
+    return l.length ? html`<div class="holiday-line">${icon("party-popper")}<span>Feriado · ${l.map(([d, f]) => `${WEEKDAYS_SHORT[d.getDay()].slice(0, 3)} ${d.getDate()} ${f}`).join(" · ")}</span></div>` : nothing;
   }
 
   /** O título de um dia da Lista: o toque abre o dia. Fora do Tab, como todo título que leva a outra tela. */
@@ -24,7 +24,7 @@ export const DayRows = (Base) => class extends Base {
     const now = new Date(this._now);
     return html`<button tabindex="-1" class="day-head ${sameDay(d, now) ? "today" : ""}" @click=${open}>
       <span class="dh-cal" aria-hidden="true"><small>${WEEKDAYS_SHORT[d.getDay()].slice(0, 3)}</small><b>${d.getDate()}</b></span>
-      <span class="dh-label">${dayLabel(d, now)}${holiday(d) ? html`<small class="dh-fer">${icon("party-popper")}${holiday(d)}</small>` : nothing}</span>
+      <span class="dh-label">${dayLabel(d, now)}${holiday(d) ? html`<small class="dh-holiday">${icon("party-popper")}${holiday(d)}</small>` : nothing}</span>
       <span class="dh-count">${count}</span>
     </button>`;
   }
@@ -34,7 +34,7 @@ export const DayRows = (Base) => class extends Base {
    * then the all-day ones), then, under their own label, what can be done at any time:
    * routines, tasks, maintenance and bills, the pending ones first (done or skipped at the end).
    */
-  /** grupos (o Mês): os compromissos e o resto, cada parte num .dia-grupo, que vai em duas colunas no computador. */
+  /** grupos (o Mês): os compromissos e o resto, cada parte num .day-group, que vai em duas colunas no computador. */
   _renderDayRows(list, day, { grupos: groups = false } = {}) {
     const isEvent = (e) => (!e.kind || e.kind.kind === "remedio") && !e.todo && !e.gerencia;
     const order = (a, b) => Number(a.allDay) - Number(b.allDay) || a.start - b.start;
@@ -45,7 +45,7 @@ export const DayRows = (Base) => class extends Base {
     const away = this._awayDay(day) ? html`<div class="away-day">${icon("plane")}<span>${(this._away() || {}).ferias ? "Férias" : "Ninguém em casa"}: rotinas, tarefas e manutenção pausadas</span></div>` : nothing;
     const part = (l) => {
       const rows = l.map((e) => this._renderRow(e, day));
-      return groups ? html`<div class="dia-grupo">${rows}</div>` : rows;
+      return groups ? html`<div class="day-group">${rows}</div>` : rows;
     };
     return html`${away}${events.length ? part(events) : nothing}${rest.length
       ? html`<div class="day-sep ${events.length ? "" : "first"}">Rotinas, tarefas e lembretes</div>${this._partPickFor(rest, day)}${part(rest)}`

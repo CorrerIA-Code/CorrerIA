@@ -1,7 +1,7 @@
 // tests/ui: CronologIA 1.155.0.
 // - o Agora do computador numa grade só, em mosaico (_mosaic), com a Rotina da casa na largura toda e as rotinas em duas colunas.
 // - o Tela cheia no alto, com as ações (_fullTopBtn).
-// - nos Deméritos, o Procurar e o Novo demérito (.cat-nova), como nos outros apps.
+// - nos Deméritos, o Procurar e o Novo demérito (.cat-new), como nos outros apps.
 // - na janela do calendário, o Mostrar na agenda e o Abrir tela padrão no campo Opções; em Mais › Calendários, o Procurar.
 // - o Placar em Configurações › Opções; em Recompensas, os Deméritos e o Valem pontos.
 // - a seta de cada cartão que fecha a ARROW_BORDER px da borda (_arrows).
@@ -56,12 +56,12 @@ const rootWith = (sel, el) => ({ querySelector: (s) => (s === sel ? el : null), 
 describe("1.155.0: o Agora do computador em mosaico", () => {
   it("one grid with the cards in the order of the person; the Rotina da casa across, its rows in two columns", () => {
     const css = read("frontend/src/styles/styles.js");
-    assert.match(css, /\.now-grade \{\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s+gap: 0 18px;/);
-    assert.match(css, /\.now-grade\.mosaico \{\s+grid-auto-rows: 2px;\s+grid-auto-flow: row dense;\s+row-gap: 0;\s+align-items: stretch;/);
-    assert.match(css, /\.now-grade\.mosaico > \* \{\s+margin: 0 0 18px;\s+grid-row-end: span var\(--mos, 1\);/);
-    assert.match(css, /\.now-grade\.mosaico > \.fechada \{\s+align-self: start;/);
-    assert.match(css, /\.now-grade > \.panel\.chores \{\s+grid-column: 1 \/ -1;/);
-    assert.match(css, /\.now-grade \.panel\.chores \{\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+    assert.match(css, /\.now-grid \{\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s+gap: 0 18px;/);
+    assert.match(css, /\.now-grid\.mosaic \{\s+grid-auto-rows: 2px;\s+grid-auto-flow: row dense;\s+row-gap: 0;\s+align-items: stretch;/);
+    assert.match(css, /\.now-grid\.mosaic > \* \{\s+margin: 0 0 18px;\s+grid-row-end: span var\(--mosaic, 1\);/);
+    assert.match(css, /\.now-grid\.mosaic > \.folded \{\s+align-self: start;/);
+    assert.match(css, /\.now-grid > \.panel\.chores \{\s+grid-column: 1 \/ -1;/);
+    assert.match(css, /\.now-grid \.panel\.chores \{\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
     // a linha fina em pé entre as duas colunas
     assert.match(css, /\.chore:nth-child\(odd of \.chore:not\(\.done\)\)[\s\S]{0,200}box-shadow: inset -1px 0 0 var\(--rv-line\);/);
     assert.doesNotMatch(css, /now-cols|now-main|now-side/);
@@ -73,7 +73,7 @@ describe("1.155.0: o Agora do computador em mosaico", () => {
     // duas colunas: à esquerda 100 e 300 de altura, à direita 200 (fechado, não estica) e um largo por cima
     const wide = box(rect(0, 0, 900, 50));
     const a = box(rect(0, 70, 440, 100));
-    const b = box(rect(460, 70, 440, 200), ["fechada"]);
+    const b = box(rect(460, 70, 440, 200), ["folded"]);
     const c = box(rect(0, 190, 440, 300));
     const d = box(rect(460, 290, 440, 80));
     const g = box(rect(0, 0, 900, 600));
@@ -81,25 +81,25 @@ describe("1.155.0: o Agora do computador em mosaico", () => {
     const before = globalThis.getComputedStyle;
     globalThis.getComputedStyle = () => ({ gridTemplateColumns: "440px 440px" });
     try {
-      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grade", g), configurable: true });
+      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grid", g), configurable: true });
       app._mosaic();
-      assert.ok(g.classList.contains("mosaico"));
-      assert.ok(!g.classList.contains("medindo"), "measured, then released");
-      assert.equal(a.props.get("--mos"), String(Math.ceil((100 + 18) / 2)));
-      assert.equal(wide.props.get("--mos"), String(Math.ceil((50 + 18) / 2)));
+      assert.ok(g.classList.contains("mosaic"));
+      assert.ok(!g.classList.contains("measuring"), "measured, then released");
+      assert.equal(a.props.get("--mosaic"), String(Math.ceil((100 + 18) / 2)));
+      assert.equal(wide.props.get("--mosaic"), String(Math.ceil((50 + 18) / 2)));
       // a coluna da direita termina em 370 (o d), a da esquerda em 490: o d estica 60 linhas de 2 px
-      assert.equal(d.props.get("--mos"), String(Math.ceil((80 + 18) / 2) + 60));
-      assert.equal(c.props.get("--mos"), String(Math.ceil((300 + 18) / 2)), "the longest stays");
-      assert.equal(b.props.get("--mos"), String(Math.ceil((200 + 18) / 2)), "a closed card is not stretched");
+      assert.equal(d.props.get("--mosaic"), String(Math.ceil((80 + 18) / 2) + 60));
+      assert.equal(c.props.get("--mosaic"), String(Math.ceil((300 + 18) / 2)), "the longest stays");
+      assert.equal(b.props.get("--mosaic"), String(Math.ceil((200 + 18) / 2)), "a closed card is not stretched");
       // uma coluna só: nada de mosaico
       globalThis.getComputedStyle = () => ({ gridTemplateColumns: "900px" });
       app._mosaic();
-      assert.ok(!g.classList.contains("mosaico"));
-      assert.equal(a.props.get("--mos"), undefined);
+      assert.ok(!g.classList.contains("mosaic"));
+      assert.equal(a.props.get("--mosaic"), undefined);
       app._desk = false;
       globalThis.getComputedStyle = () => ({ gridTemplateColumns: "440px 440px" });
       app._mosaic();
-      assert.ok(!g.classList.contains("mosaico"), "the phone");
+      assert.ok(!g.classList.contains("mosaic"), "the phone");
     } finally {
       globalThis.getComputedStyle = before;
     }
@@ -109,7 +109,7 @@ describe("1.155.0: o Agora do computador em mosaico", () => {
 
   it("_mosaic: a later card that fits the hole before a wide one goes there (dense), and its stretch is of that stretch", async () => {
     const css = read("frontend/src/styles/styles.js");
-    assert.match(css, /\.now-grade\.mosaico \{\s+grid-auto-rows: 2px;\s+grid-auto-flow: row dense;/);
+    assert.match(css, /\.now-grid\.mosaic \{\s+grid-auto-rows: 2px;\s+grid-auto-flow: row dense;/);
     const app = await newApp();
     app._desk = true;
     // na ordem: os Remédios, a Rotina da casa (larga), os Avisos e as Tarefas; o dense pôs as Tarefas ao lado dos Remédios
@@ -122,11 +122,11 @@ describe("1.155.0: o Agora do computador em mosaico", () => {
     const before = globalThis.getComputedStyle;
     globalThis.getComputedStyle = () => ({ gridTemplateColumns: "440px 440px" });
     try {
-      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grade", g), configurable: true });
+      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grid", g), configurable: true });
       app._mosaic();
-      assert.equal(tasks.props.get("--mos"), String(Math.ceil((250 + 18) / 2) + 75), "the Tarefas stretch to the bottom of the Remédios");
-      assert.equal(meds.props.get("--mos"), String(Math.ceil((400 + 18) / 2)));
-      assert.equal(notices.props.get("--mos"), String(Math.ceil((500 + 18) / 2)), "alone under the wide one: not stretched by the Tarefas");
+      assert.equal(tasks.props.get("--mosaic"), String(Math.ceil((250 + 18) / 2) + 75), "the Tarefas stretch to the bottom of the Remédios");
+      assert.equal(meds.props.get("--mosaic"), String(Math.ceil((400 + 18) / 2)));
+      assert.equal(notices.props.get("--mosaic"), String(Math.ceil((500 + 18) / 2)), "alone under the wide one: not stretched by the Tarefas");
     } finally {
       globalThis.getComputedStyle = before;
     }
@@ -147,7 +147,7 @@ describe("1.155.0: o Agora do computador em mosaico", () => {
     app._desk = true;
     const assemble = () => {
       const wallCalendar = box(rect(0, 0, 440, 270));
-      const summary = box(rect(460, 0, 440, 400), ["panel", "home-resumo"]);
+      const summary = box(rect(460, 0, 440, 400), ["panel", "home-summary"]);
       const routine = box(rect(0, 418, 900, 300));
       const memo = box(rect(0, 736, 440, 200));
       const tasks = box(rect(0, 954, 900, 120));
@@ -160,21 +160,21 @@ describe("1.155.0: o Agora do computador em mosaico", () => {
     try {
       const a = assemble();
       a.g.classList.add("solo");
-      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grade", a.g), configurable: true });
+      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grid", a.g), configurable: true });
       app._mosaic();
-      assert.equal(a.folhinha.props.get("--mos"), String(Math.ceil((270 + 18) / 2) + 65), "130 px more: as tall as the Resumo, also with one card only");
-      assert.equal(a.resumo.props.get("--mos"), String(Math.ceil((400 + 18) / 2)));
-      assert.deepEqual([a.memo, a.folhinha, a.resumo].map((c) => c.classList.contains("larga")), [true, false, false]);
-      assert.equal(a.memo.props.get("--mos"), String(Math.ceil((200 + 18) / 2)), "measured again in its new width");
+      assert.equal(a.folhinha.props.get("--mosaic"), String(Math.ceil((270 + 18) / 2) + 65), "130 px more: as tall as the Resumo, also with one card only");
+      assert.equal(a.resumo.props.get("--mosaic"), String(Math.ceil((400 + 18) / 2)));
+      assert.deepEqual([a.memo, a.folhinha, a.resumo].map((c) => c.classList.contains("is-wide")), [true, false, false]);
+      assert.equal(a.memo.props.get("--mosaic"), String(Math.ceil((200 + 18) / 2)), "measured again in its new width");
       // (no próximo desenho, começa de novo: com companhia, volta à coluna dela)
       a.memo.r = rect(0, 0, 440, 200);
       a.memo.getBoundingClientRect = () => rect(0, 100, 440, 200);
       app._mosaic();
-      assert.ok(!a.memo.classList.contains("larga"));
+      assert.ok(!a.memo.classList.contains("is-wide"));
       const b = assemble();
-      Object.defineProperty(app, "renderRoot", { value: rootWith(".rep-grade", b.g), configurable: true });
+      Object.defineProperty(app, "renderRoot", { value: rootWith(".rep-grid", b.g), configurable: true });
       app._mosaic();
-      assert.ok(!b.memo.classList.contains("larga"), "the Relatório stays in its columns");
+      assert.ok(!b.memo.classList.contains("is-wide"), "the Relatório stays in its columns");
     } finally {
       globalThis.getComputedStyle = before;
     }
@@ -183,28 +183,28 @@ describe("1.155.0: o Agora do computador em mosaico", () => {
   it("_mosaic: every closed card with the height of the tallest closed one; one closed alone keeps its own", async () => {
     const app = await newApp();
     app._desk = true;
-    const memo = box(rect(0, 0, 440, 86), ["fechada"]);
-    const meds = box(rect(460, 0, 440, 104), ["fechada"]);
+    const memo = box(rect(0, 0, 440, 86), ["folded"]);
+    const meds = box(rect(460, 0, 440, 104), ["folded"]);
     const isOpen = box(rect(0, 104, 440, 300));
     const g = box(rect(0, 0, 900, 600));
     g.children = [memo, meds, isOpen];
     const before = globalThis.getComputedStyle;
     globalThis.getComputedStyle = () => ({ gridTemplateColumns: "440px 440px" });
     try {
-      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grade", g), configurable: true });
+      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grid", g), configurable: true });
       app._mosaic();
-      assert.equal(g.props.get("--fechada-h"), "104px");
-      assert.equal(memo.props.get("--mos"), String(Math.ceil((104 + 18) / 2)), "the low one takes the rows of the tall one");
-      assert.equal(meds.props.get("--mos"), memo.props.get("--mos"));
-      assert.equal(isOpen.props.get("--mos"), String(Math.ceil((300 + 18) / 2)), "an open one keeps its height");
-      memo.classList.remove("fechada");
+      assert.equal(g.props.get("--folded-h"), "104px");
+      assert.equal(memo.props.get("--mosaic"), String(Math.ceil((104 + 18) / 2)), "the low one takes the rows of the tall one");
+      assert.equal(meds.props.get("--mosaic"), memo.props.get("--mosaic"));
+      assert.equal(isOpen.props.get("--mosaic"), String(Math.ceil((300 + 18) / 2)), "an open one keeps its height");
+      memo.classList.remove("folded");
       app._mosaic();
-      assert.equal(g.props.get("--fechada-h"), undefined, "one closed alone: nothing to match");
+      assert.equal(g.props.get("--folded-h"), undefined, "one closed alone: nothing to match");
     } finally {
       globalThis.getComputedStyle = before;
     }
     const css = read("frontend/src/styles/styles.js");
-    assert.match(css, /\.now-grade\.mosaico:not\(\.medindo\) > \.fechada \{\s+min-height: var\(--fechada-h, 0\);\s+display: flex;\s+flex-direction: column;\s+justify-content: center;/);
+    assert.match(css, /\.now-grid\.mosaic:not\(\.measuring\) > \.folded \{\s+min-height: var\(--folded-h, 0\);\s+display: flex;\s+flex-direction: column;\s+justify-content: center;/);
   });
 
   it("_mosaicAfter: once per frame, the mosaic and the arrows", async () => {
@@ -253,31 +253,31 @@ describe("1.159.0: a folha do MemorIA enche o cartão", () => {
     try {
       // o texto passa do lugar: 300 px de lugar são 10 linhas de 28 px
       let { p, ink } = card(900, 300);
-      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grade .panel.memo", p), configurable: true });
+      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grid .panel.memo", p), configurable: true });
       app._memoFill(true);
-      assert.equal(ink.props.get("--memo-linhas"), "10");
-      assert.ok(!p.attrs.has("data-cabe"), "the Ver mais stays");
+      assert.equal(ink.props.get("--memo-lines"), "10");
+      assert.ok(!p.attrs.has("data-fits"), "the Ver mais stays");
       app._memoFill(false);
-      assert.equal(ink.props.get("--memo-linhas"), undefined, "measured with the 6 lines of always");
+      assert.equal(ink.props.get("--memo-lines"), undefined, "measured with the 6 lines of always");
       // o texto inteiro cabe: o Ver mais some
       ({ p, ink } = card(250, 300));
-      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grade .panel.memo", p), configurable: true });
+      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grid .panel.memo", p), configurable: true });
       app._memoFill(true);
-      assert.ok(p.attrs.has("data-cabe"));
-      assert.equal(ink.props.get("--memo-linhas"), "none", "the whole text");
+      assert.ok(p.attrs.has("data-fits"));
+      assert.equal(ink.props.get("--memo-lines"), "none", "the whole text");
       app._memoFill(false);
-      assert.ok(!p.attrs.has("data-cabe"));
+      assert.ok(!p.attrs.has("data-fits"));
       // aberta (Ver menos) ou em branco: nada muda na folha
       ({ p, ink } = card(900, 300, "memo-ink open"));
-      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grade .panel.memo", p), configurable: true });
+      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grid .panel.memo", p), configurable: true });
       app._memoFill(true);
       assert.equal(ink.props.size, 0);
       // sem a linha do CSS, 28 px
       globalThis.getComputedStyle = () => ({});
       ({ p, ink } = card(900, 56));
-      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grade .panel.memo", p), configurable: true });
+      Object.defineProperty(app, "renderRoot", { value: rootWith(".now-grid .panel.memo", p), configurable: true });
       app._memoFill(true);
-      assert.equal(ink.props.get("--memo-linhas"), "2");
+      assert.equal(ink.props.get("--memo-lines"), "2");
     } finally {
       globalThis.getComputedStyle = before;
     }
@@ -287,16 +287,16 @@ describe("1.159.0: a folha do MemorIA enche o cartão", () => {
 
   it("the CSS: in the mosaic the sheet fills the card, the Ver mais at the end and gone when the text fits", () => {
     const css = read("frontend/src/screens/now/memoria-card.js");
-    assert.match(css, /\.now-grade\.mosaico > \.panel\.memo \{\s+display: flex;\s+flex-direction: column;/);
-    assert.match(css, /\.now-grade\.mosaico > \.panel\.memo > \.memo-pad \{\s+flex: 1 1 auto;\s+min-height: 0;/);
-    assert.match(css, /\.now-grade\.mosaico > \.panel\.memo \.memo-ink \{\s+flex: 1 1 auto;\s+min-height: 0;\s+-webkit-line-clamp: var\(--memo-linhas, 6\);/);
-    assert.match(css, /\.now-grade\.mosaico > \.panel\.memo\[data-cabe\] > \.memo-more \{\s+display: none;/);
+    assert.match(css, /\.now-grid\.mosaic > \.panel\.memo \{\s+display: flex;\s+flex-direction: column;/);
+    assert.match(css, /\.now-grid\.mosaic > \.panel\.memo > \.memo-pad \{\s+flex: 1 1 auto;\s+min-height: 0;/);
+    assert.match(css, /\.now-grid\.mosaic > \.panel\.memo \.memo-ink \{\s+flex: 1 1 auto;\s+min-height: 0;\s+-webkit-line-clamp: var\(--memo-lines, 6\);/);
+    assert.match(css, /\.now-grid\.mosaic > \.panel\.memo\[data-fits\] > \.memo-more \{\s+display: none;/);
     // o _mosaic mede com as 6 linhas e enche depois de esticar
     const app = read("frontend/src/core/cronologia-app.js");
     // O mesmo mosaico no Relatório (o _mosaicOf); a folha só no do Agora
-    assert.match(app, /g\.classList\.remove\("mosaico"\);\s+if \(now\) this\._memoFill\(false\);/);
+    assert.match(app, /g\.classList\.remove\("mosaic"\);\s+if \(now\) this\._memoFill\(false\);/);
     assert.match(app, /excerpts\(\)\.forEach\(end\);\s+if \(now\) this\._memoFill\(true\);/);
-    assert.match(app, /querySelector\("\.rep-grade"\);\s+if \(rel\) this\._mosaicOf\(rel, false\);/);
+    assert.match(app, /querySelector\("\.rep-grid"\);\s+if \(rel\) this\._mosaicOf\(rel, false\);/);
   });
 });
 
@@ -309,17 +309,17 @@ describe("1.159.0: a Lista em duas colunas", () => {
     app._store.ensure(src, new Date(src.getTime() + 31 * 864e5));
     for (let i = 0; i < 50 && !app._store.query(src, new Date(src.getTime() + 31 * 864e5)).length; i++) await waits(20);
     const html = render(app._renderList()).html;
-    assert.match(html, /class="panel agenda lista"/);
-    const days = html.split('class="ag-dia"').length - 1;
+    assert.match(html, /class="panel agenda item-list"/);
+    const days = html.split('class="agenda-day"').length - 1;
     assert.ok(days >= 2, `the preview has days ahead (${days})`);
     assert.equal(days, html.split('class="day-head').length - 1, "one day head in each block");
     const css = read("frontend/src/styles/cal-styles.js");
     // Uma grade, linha por linha
-    assert.match(css, /@media \(min-width: 1000px\) \{\s+\.panel\.agenda\.lista \{\s+position: relative;\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s+column-gap: 28px;\s+align-items: start;/);
+    assert.match(css, /@media \(min-width: 1000px\) \{\s+\.panel\.agenda\.item-list \{\s+position: relative;\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s+column-gap: 28px;\s+align-items: start;/);
     assert.doesNotMatch(css, /columns: 2;/, "never the columns that run top to bottom");
-    assert.match(css, /\.panel\.agenda\.lista:has\(> \.ag-dia:only-child\) \{\s+grid-template-columns: minmax\(0, 1fr\);/, "one day: the whole width");
-    assert.match(css, /\.panel\.agenda\.lista:has\(> \.ag-dia:nth-child\(2\)\)::before \{[^}]*left: 50%;\s+width: 1px;\s+background: var\(--rv-line\);/, "the thin line in the middle");
-    assert.match(css, /\.panel\.agenda\.lista > \.ag-dia:nth-child\(-n \+ 2\) > \.day-head \{\s+margin-top: 0;\s+border-top: 0;/, "the first row without the line on top");
+    assert.match(css, /\.panel\.agenda\.item-list:has\(> \.agenda-day:only-child\) \{\s+grid-template-columns: minmax\(0, 1fr\);/, "one day: the whole width");
+    assert.match(css, /\.panel\.agenda\.item-list:has\(> \.agenda-day:nth-child\(2\)\)::before \{[^}]*left: 50%;\s+width: 1px;\s+background: var\(--rv-line\);/, "the thin line in the middle");
+    assert.match(css, /\.panel\.agenda\.item-list > \.agenda-day:nth-child\(-n \+ 2\) > \.day-head \{\s+margin-top: 0;\s+border-top: 0;/, "the first row without the line on top");
   });
 });
 
@@ -330,14 +330,14 @@ describe("1.155.0: a seta dos cartões que fecham", () => {
     const withBreather = head(rect(0, 0, 500, 200), 482); // o cartão com 18 px de respiro
     const noBreather = head(rect(0, 0, 500, 200), 500); // o .chores, sem
     const hidden = head(rect(0, 0, 500, 200), 500, 0);
-    Object.defineProperty(app, "renderRoot", { value: rootWith(".panel.dobra > .fold-head", [withBreather, noBreather, hidden]), configurable: true });
+    Object.defineProperty(app, "renderRoot", { value: rootWith(".panel.fold > .fold-head", [withBreather, noBreather, hidden]), configurable: true });
     app._arrows();
-    assert.equal(withBreather.props.get("--seta-x"), "1px");
-    assert.equal(noBreather.props.get("--seta-x"), "19px");
-    assert.equal(hidden.props.get("--seta-x"), undefined);
+    assert.equal(withBreather.props.get("--arrow-x"), "1px");
+    assert.equal(noBreather.props.get("--arrow-x"), "19px");
+    assert.equal(hidden.props.get("--arrow-x"), undefined);
     const css = read("frontend/src/styles/cal-styles.js");
-    assert.match(css, /\.panel\.dobra > \.fold-head::after \{[^}]*right: var\(--seta-x, 0px\);/);
-    assert.match(css, /padding-right: calc\(30px \+ max\(var\(--seta-x, 0px\), 0px\)\) !important;/);
+    assert.match(css, /\.panel\.fold > \.fold-head::after \{[^}]*right: var\(--arrow-x, 0px\);/);
+    assert.match(css, /padding-right: calc\(30px \+ max\(var\(--arrow-x, 0px\), 0px\)\) !important;/);
     Object.defineProperty(app, "renderRoot", { value: null, configurable: true });
     app._arrows();
   });
@@ -371,9 +371,9 @@ describe("1.155.0: Mais › Calendários e a janela do calendário", () => {
   it("Procurar on top, with Abrir tudo in its line; nothing found says so", async () => {
     const app = await newApp();
     const row = app._renderCalendarsTab("lado");
-    assert.match(render(row).html, /<div class="busca-linha"><div class="busca-rapida">/);
+    assert.match(render(row).html, /<div class="search-line"><div class="search-quick">/);
     app._view = () => ({ name: "more", tab: "calendarios" });
-    assert.match(render(app._renderMore()).html, /<div class="busca-linha">[\s\S]*?<button type="button" class="dobrar-tudo" data-cabecas="\.panel\.dobra > \.fold-head" data-escopo="\.page" data-min="1"/);
+    assert.match(render(app._renderMore()).html, /<div class="search-line">[\s\S]*?<button type="button" class="fold-all-button" data-cabecas="\.panel\.fold > \.fold-head" data-escopo="\.page" data-min="1"/);
     const one = app._cals()[0];
     app._search = { cals: one.name };
     assert.match(text(app._renderCalendarsTab()), new RegExp(one.name));
@@ -439,7 +439,7 @@ describe("1.155.0: o Placar nas Opções e Mais › Recompensas", () => {
     for (const [tl, labelText] of [[screen, "Adicionar: novo demérito"], [{ name: "more", tab: "avisos" }, "Adicionar: nova pessoa ou pet"], [{ name: "routines" }, "Adicionar: nova rotina"], [{ name: "now" }, "Adicionar"], [{ name: "calendar" }, "Adicionar"]]) {
       app._view = () => tl;
       const top = render(app._renderTopActs()).html;
-      const bt = top.match(/<button class="btn nova sm"[^>]*>[\s\S]*?<\/button>/)[0];
+      const bt = top.match(/<button class="btn new-button sm"[^>]*>[\s\S]*?<\/button>/)[0];
       assert.equal(bt.split(/<[^>]+>/).join("").replace(/\s+/g, " ").trim(), "Adicionar", JSON.stringify(tl));
       assert.match(bt, new RegExp(`aria-label="${labelText}"`));
     }
@@ -490,7 +490,7 @@ describe("1.159.0: a barra lateral", () => {
     app._scoreOn = () => true;
     const v = app._renderSide({ name: "now" });
     const h = render(v).html;
-    assert.doesNotMatch(h, /Buscar|side-h|Remédios|Compromissos|side-busca/);
+    assert.doesNotMatch(h, /Buscar|side-h|Remédios|Compromissos|side-search/);
     assert.deepEqual([...h.matchAll(/<span>([^<]+)<\/span><\/button>/g)].map((m) => m[1]).filter((x) => !/^\d|^IA$/.test(x)), ["Agora", "Calendário", "Rotinas", "Recompensas", "Gráficos", "Relatório", "Mais"]);
     assert.match(h, /class="sm-day  [^"]*all-done" aria-label="Terça, 1 de dezembro: 1 compromisso, tudo feito"/);
     assert.match(h, /class="sm-day  [^"]*left" aria-label="Ontem, quarta, 2 de dezembro: 1 compromisso, algo ficou para trás"/);
@@ -565,7 +565,7 @@ describe("1.159.0: o mês da barra lateral com as regras do Mês", () => {
     app._cursor = new Date(2027, 1, 12);
     assert.match(text(app._renderSideMonth({ name: "now" })), /Fevereiro 2027 Hoje/, "the Hoje after the name of the month");
     const css = read("frontend/src/styles/styles.js");
-    assert.match(css, /\.sm-hoje \{[^}]*background: none;[^}]*color: var\(--rv-accent-ink\);/);
+    assert.match(css, /\.sm-today \{[^}]*background: none;[^}]*color: var\(--rv-accent-ink\);/);
   });
 });
 
@@ -580,23 +580,23 @@ describe("1.160.0: a lista do dia do Mês em duas colunas", () => {
     const real = app._renderDayRows.bind(app);
     let request = null;
     app._renderDayRows = (l, d, op) => ((request = op), "LINHAS");
-    assert.match(render(app._renderMonth()).html, /<div class="panel agenda day-panel">[\s\S]*<div class="mes-linhas" data-resultados>LINHAS<\/div>/);
+    assert.match(render(app._renderMonth()).html, /<div class="panel agenda day-panel">[\s\S]*<div class="month-lines" data-results>LINHAS<\/div>/);
     assert.deepEqual(request, { grupos: true });
     app._renderDayRows = real;
     app._events = () => [];
-    assert.doesNotMatch(render(app._renderMonth()).html, /mes-linhas/, "nothing on the day: no list");
-    // os compromissos e o resto, cada parte num .dia-grupo (na ordem: da esquerda para a direita, linha por linha)
+    assert.doesNotMatch(render(app._renderMonth()).html, /month-lines/, "nothing on the day: no list");
+    // os compromissos e o resto, cada parte num .day-group (na ordem: da esquerda para a direita, linha por linha)
     const ev = (h, kind) => ({ summary: `Ana ${h}`, start: new Date(2026, 11, 3, h), end: new Date(2026, 11, 3, h + 1), cal: "calendar.casa", kind });
     app._rowDone = () => false;
     app._partPickFor = () => nothing;
     app._renderRow = (e) => `[${e.summary}]`;
     const h = render(app._renderDayRows([ev(9), ev(11), ev(8, { kind: "rotina" })], new Date(2026, 11, 3), { grupos: true })).html;
-    assert.match(h, /^(<!---->)*<div class="dia-grupo">(<!---->)*\[Ana 9\](<!---->)*\[Ana 11\](<!---->)*<\/div>[\s\S]*<div class="day-sep ">Rotinas, tarefas e lembretes<\/div>[\s\S]*<div class="dia-grupo">(<!---->)*\[Ana 8\]/);
-    assert.doesNotMatch(render(app._renderDayRows([ev(9)], new Date(2026, 11, 3))).html, /dia-grupo/, "the Lista and the others: no groups");
+    assert.match(h, /^(<!---->)*<div class="day-group">(<!---->)*\[Ana 9\](<!---->)*\[Ana 11\](<!---->)*<\/div>[\s\S]*<div class="day-sep ">Rotinas, tarefas e lembretes<\/div>[\s\S]*<div class="day-group">(<!---->)*\[Ana 8\]/);
+    assert.doesNotMatch(render(app._renderDayRows([ev(9)], new Date(2026, 11, 3))).html, /day-group/, "the Lista and the others: no groups");
     const css = read("frontend/src/styles/cal-styles.js");
-    const block = css.slice(css.indexOf("@media (min-width: 1000px) {", css.indexOf(".panel.agenda.lista > .ag-dia:first-child")));
-    assert.match(block, /^@media \(min-width: 1000px\) \{[\s\S]*?\.mes-linhas > \.dia-grupo \{\s+position: relative;\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s+column-gap: 28px;/);
-    assert.match(block, /\.mes-linhas > \.dia-grupo:has\(> :nth-child\(2\)\)::before \{[^}]*left: 50%;\s+width: 1px;\s+background: var\(--rv-line\);/);
+    const block = css.slice(css.indexOf("@media (min-width: 1000px) {", css.indexOf(".panel.agenda.item-list > .agenda-day:first-child")));
+    assert.match(block, /^@media \(min-width: 1000px\) \{[\s\S]*?\.month-lines > \.day-group \{\s+position: relative;\s+display: grid;\s+grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s+column-gap: 28px;/);
+    assert.match(block, /\.month-lines > \.day-group:has\(> :nth-child\(2\)\)::before \{[^}]*left: 50%;\s+width: 1px;\s+background: var\(--rv-line\);/);
   });
 });
 

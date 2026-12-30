@@ -20,40 +20,40 @@ import { loadsRoutes } from "./route.js";
 import { refreshesRegion, iaOn, deliveryKm } from "./settings-options.js";
 import { MKT_API, viaApi, renderStores } from "./stores.js";
 
-enableDueDate('entregaKm', {prontos:[], un:['km'], ex:25, rot:'Distância em km', faixa:function(){ return [Math.floor(state.raio_km) + 1, 50]; }, valor:function(){ return {n:deliveryKm(), un:'km'}; },
+enableDueDate('delivery-km', {prontos:[], un:['km'], ex:25, rot:'Distância em km', faixa:function(){ return [Math.floor(state.raio_km) + 1, 50]; }, valor:function(){ return {n:deliveryKm(), un:'km'}; },
   guarda:function(p){ state.online.entrega_km = p.n; save('Mercados que entregam: até ' + comma(p.n) + ' km'); refreshesRegion(); }});
 
 // ----- chave guardada: o campo aparece preenchido (••••); tocar nele limpa para colar outra -----
 var HIDDEN = '••••••••••••••••';
 function kept(id, yes){
   var el = $(id); el.value = yes ? HIDDEN : ''; el.placeholder = yes ? '' : 'Cole aqui';
-  $(id + 'Ok').hidden = !yes;
+  $(id + '-ok').hidden = !yes;
 }
-['shSenha', 'alSenha', 'spKey', 'tKey', 'gKey', 'iKey', 'bKey', 'mlSenha'].forEach(function(id){
+['sh-password', 'al-password', 'sp-key', 't-key', 'g-key', 'i-key', 'b-key', 'ml-password'].forEach(function(id){
   $(id).addEventListener('focus', function(){ if (this.value === HIDDEN) this.value = ''; });
-  $(id).addEventListener('blur', function(){ if (!this.value && !$(id + 'Ok').hidden) this.value = HIDDEN; });
+  $(id).addEventListener('blur', function(){ if (!this.value && !$(id + '-ok').hidden) this.value = HIDDEN; });
 });
 // ----- O Mais fontes de preço: uma linha por serviço, com o estado em cinza, pela chave guardada -----
-var KEY_SOURCE = {shopee:'shSenha', ali:'alSenha', serp:'spKey', tomtom:'tKey', google:'gKey', brave:'bKey', ml:'mlSenha', insta:'iKey'}, READ_SOURCES = false;
-function sourceEnabled(l){ return !$(KEY_SOURCE[l.dataset.fonte] + 'Ok').hidden; }
+var KEY_SOURCE = {shopee:'sh-password', ali:'al-password', serp:'sp-key', tomtom:'t-key', google:'g-key', brave:'b-key', ml:'ml-password', insta:'i-key'}, READ_SOURCES = false;
+function sourceEnabled(l){ return !$(KEY_SOURCE[l.dataset.fonte] + '-ok').hidden; }
 function renderSources(){
-  [].forEach.call($('fontes').children, function(l){
-    l.querySelector('.agrupar-val').textContent = !READ_SOURCES ? '' : !sourceEnabled(l) ? '· Desligado' : l.querySelector('.ia-st').classList.contains('erro') ? '· Com erro' : '· Ligado';
+  [].forEach.call($('sources').children, function(l){
+    l.querySelector('.grouping-val').textContent = !READ_SOURCES ? '' : !sourceEnabled(l) ? '· Desligado' : l.querySelector('.ai-st').classList.contains('error') ? '· Com erro' : '· Ligado';
   });
 }
 // quem já está ligada fica no alto. Só ao ler as chaves e com todas as linhas fechadas: nada muda de lugar debaixo do dedo
 function sortSources(){
-  var cx = $('fontes'), ls = [].slice.call(cx.children), order = Object.keys(KEY_SOURCE);
-  if (ls.some(function(l){ return !l.classList.contains('fechado'); })) return;
+  var cx = $('sources'), ls = [].slice.call(cx.children), order = Object.keys(KEY_SOURCE);
+  if (ls.some(function(l){ return !l.classList.contains('is-closed'); })) return;
   function place(l){ return (sourceEnabled(l) ? 0 : order.length) + order.indexOf(l.dataset.fonte); }
   var newOne = ls.slice().sort(function(a, b){ return place(a) - place(b); });
   if (newOne.some(function(l, i){ return l !== ls[i]; })) newOne.forEach(function(l){ cx.appendChild(l); });
 }
-export function openSource(l, open){ l.classList.toggle('fechado', !open); l.firstElementChild.setAttribute('aria-expanded', String(!!open)); }
-$('fontes').addEventListener('click', function(e){
-  var b = e.target.closest('.agrupar-l'); if (!b) return;
+export function openSource(l, open){ l.classList.toggle('is-closed', !open); l.firstElementChild.setAttribute('aria-expanded', String(!!open)); }
+$('sources').addEventListener('click', function(e){
+  var b = e.target.closest('.grouping-l'); if (!b) return;
   window.semPular.segurar(b);
-  openSource(b.parentNode, b.parentNode.classList.contains('fechado'));
+  openSource(b.parentNode, b.parentNode.classList.contains('is-closed'));
   window.semPular.acertar();
 });
 /* As chaves e as contas da casa também são de quem administra. Para os outros, cada linha mostra o estado, o Testar da chave guardada e as opções;
@@ -62,14 +62,14 @@ function renderWhoTouches(j){
   var owner = manages(), has = {sh:(j.shopee || {}).app_id, al:(j.aliexpress || {}).app_key, ml:(j.ml || {}).app_id};
   [['sp', 'serpapi'], ['t', 'tomtom'], ['g', 'google'], ['b', 'brave'], ['i', 'instagram']].forEach(function(x){ has[x[0]] = (j[x[1]] || {}).tem_chave; });
   Object.keys(has).forEach(function(p){
-    $(p + 'Salvar').hidden = !owner; $(p + 'Apagar').hidden = !owner || !has[p]; $(p + 'Testar').hidden = !owner && !has[p];
+    $(p + '-save').hidden = !owner; $(p + '-delete').hidden = !owner || !has[p]; $(p + '-test').hidden = !owner && !has[p];
   });
-  document.querySelectorAll('#fontes .sh-row, #tComo, #gComo, #mlComo').forEach(function(e){ e.hidden = !owner; });
-  $('fontesAdm').hidden = owner;
+  document.querySelectorAll('#sources .sh-row, #t-how-to, #g-how-to, #ml-how-to').forEach(function(e){ e.hidden = !owner; });
+  $('sources-adm').hidden = owner;
 }
 // o estado de um serviço: o texto dentro da linha e o cinza ao lado do nome
 function sourceSt(id, msg, ok){
-  var el = $(id); el.className = 'ia-st' + (ok === true ? ' ok' : ok === false ? ' erro' : ''); el.textContent = msg;
+  var el = $(id); el.className = 'ai-st' + (ok === true ? ' ok' : ok === false ? ' error' : ''); el.textContent = msg;
   renderSources();
 }
 function inHA(){ if (MODE === 'addon') return true; toast('Só no Home Assistant'); return false; }
@@ -92,12 +92,12 @@ function testaInteg(service, who, st, isReady){
 function keyIn(id){ return $(id).value === HIDDEN ? '' : $(id).value.replace(/\s/g, ''); }
 // o Salvar e testar e o Testar de um serviço de uma chave só, no campo <p>Key: o vazio com a chave guardada só testa. salva(chave)
 function enableKey(p, st, missing, testa, saves){
-  $(p + 'Salvar').addEventListener('click', function(){
+  $(p + '-save').addEventListener('click', function(){
     if (!inHA()) return;
-    var k = keyIn(p + 'Key');
-    if (k) saves(k); else if ($(p + 'Key').value === HIDDEN) testa(); else st(missing, false);
+    var k = keyIn(p + '-key');
+    if (k) saves(k); else if ($(p + '-key').value === HIDDEN) testa(); else st(missing, false);
   });
-  $(p + 'Testar').addEventListener('click', function(){ if (inHA()) testa(); });
+  $(p + '-test').addEventListener('click', function(){ if (inHA()) testa(); });
 }
 // os de uma chave só sem mais nada (Google, Brave e Instagram): grava e testa
 function writeKey(p, st, name, field, testa){
@@ -105,28 +105,28 @@ function writeKey(p, st, name, field, testa){
     var body = {}; body[field] = k;
     saveInteg(st, name, body, function(){
       putInteg(name, Object.assign({}, (INTEG || {})[name], {tem_chave:true, recusada:''}));
-      kept(p + 'Key', true); $(p + 'Apagar').hidden = false; testa();
+      kept(p + '-key', true); $(p + '-delete').hidden = false; testa();
     });
   };
 }
 // a loja com o app e a senha (Shopee e AliExpress), nos campos <p>App e <p>Senha. Ligou: ela entra marcada em Mais › Lojas › Online
 // (desmarcar lá deixa de buscar)
 function enableStore(p, st, name, appField, missingApp, needsPassword, testa){
-  $(p + 'Salvar').addEventListener('click', function(){
+  $(p + '-save').addEventListener('click', function(){
     if (!inHA()) return;
-    var app = $(p + 'App').value.replace(/\s/g, ''), body = {secret:keyIn(p + 'Senha')};
+    var app = $(p + '-app').value.replace(/\s/g, ''), body = {secret:keyIn(p + '-password')};
     if (!app){ st(missingApp, false); return; }
     body[appField] = app;
     saveInteg(st, name, body, function(v){
-      kept(p + 'Senha', v.tem_senha);
-      $(p + 'Apagar').hidden = false;
+      kept(p + '-password', v.tem_senha);
+      $(p + '-delete').hidden = false;
       putInteg(name, v);
       if (!v.tem_senha){ st(needsPassword, false); return; }
       markInStores([name]);
       testa();
     });
   });
-  $(p + 'Testar').addEventListener('click', function(){ if (inHA()) testa(); });
+  $(p + '-test').addEventListener('click', function(){ if (inHA()) testa(); });
 }
 // o Apagar de uma chave (e o Desligar do Mercado Livre): só diz que apagou quando o servidor apagou
 function enableDelete(id, name, spoken, after){
@@ -153,33 +153,33 @@ export function loadsShopee(force){
   if (MODE !== 'addon'){ READ_SOURCES = true; shSt('No Home Assistant, aqui você liga a loja com as chaves dela.'); alSt('No Home Assistant, aqui você liga a loja com as chaves dela.'); spSt('No Home Assistant, aqui você liga a Amazon, o Google Shopping e o Mercado Livre com a chave do SerpApi.'); gSt('No Home Assistant, aqui você liga o Google Maps com a chave.'); iSt('No Home Assistant, aqui você liga o Instagram com a chave da Meta.'); renderSemantic({sentido:{correria:{msg:'No Home Assistant, aqui você escolhe a IA para reconhecer o mesmo produto nas lojas e ofertas.'}}}); bSt('No Home Assistant, aqui você liga o Brave com a chave.'); return; }
   fetch('api/integracoes', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     var sh = j.shopee || {}, g = j.google || {}, ig = j.instagram || {}, br = j.brave || {};
-    INTEG = j; READ_SOURCES = true; $('fontesSt').hidden = true; tryHere($('fontesSt'));
+    INTEG = j; READ_SOURCES = true; $('sources-st').hidden = true; tryHere($('sources-st'));
     renderWhoTouches(j);
     renderMl(j.ml);
     renderSemantic(j); renderGoodPrice(j);
-    kept('bKey', br.tem_chave);
+    kept('b-key', br.tem_chave);
     bSt(br.tem_chave ? 'Ligado.' : 'Desligado.', br.tem_chave ? true : null);
-    renderQuota('bCota', br.tem_chave ? br.cota : null, 'buscas');
+    renderQuota('b-quota', br.tem_chave ? br.cota : null, 'buscas');
     pintaTomTom(j.tomtom || {});
-    kept('iKey', ig.tem_chave);
-    kept('gKey', g.tem_chave); $('gComo').open = !g.tem_chave;
+    kept('i-key', ig.tem_chave);
+    kept('g-key', g.tem_chave); $('g-how-to').open = !g.tem_chave;
     gSt(g.tem_chave ? 'Ligada: as lojas vêm do OpenStreetMap e do Google Maps.' : 'Desligada: as lojas vêm só do OpenStreetMap.', g.tem_chave ? true : null);
     renderGoogleLimits(g.tem_chave ? g.limites : null);
     renderExit(g);
-    $('shApp').value = sh.app_id || '';
-    kept('shSenha', sh.tem_senha);
+    $('sh-app').value = sh.app_id || '';
+    kept('sh-password', sh.tem_senha);
     var al = j.aliexpress || {};
-    $('alApp').value = al.app_key || '';
-    kept('alSenha', al.tem_senha);
+    $('al-app').value = al.app_key || '';
+    kept('al-password', al.tem_senha);
     var sp = j.serpapi || {};
-    kept('spKey', sp.tem_chave);
+    kept('sp-key', sp.tem_chave);
     $('spOpts').hidden = !sp.tem_chave;
     $('spAmazon').checked = sp.amazon !== false;
     $('spShopping').checked = sp.shopping !== false;
     $('spMl').checked = sp.ml !== false;
     renderIntegSt();
     sortSources(); if (CFG_Q) applySearchCfg();
-  }).catch(function(e){ $('fontesSt').hidden = false; $('fontesSt').textContent = noResponseTxt(e); tryHere($('fontesSt'), 'integ'); });
+  }).catch(function(e){ $('sources-st').hidden = false; $('sources-st').textContent = noResponseTxt(e); tryHere($('sources-st'), 'integ'); });
 }
 // o que o Instagram e a Shopee trazem, só quando acontece: o Instagram precisa da IA e dos folhetos (Mais › Configurações › Opções);
 // a Shopee precisa da aba Online e, sem a API, da IA com a Shopee marcada na aba Online de Mais › Lojas
@@ -212,7 +212,7 @@ export function renderIntegSt(){
     : !online ? 'Ligado. Para os preços, marque Online em Configurações › Casa.'
     : 'Ligado. Para os preços, marque ' + joinWithAnd(spOutside) + ' em Mais › Lojas › Online.';
   spSt(spMsg, sp.tem_chave && spComing.length ? true : null);
-  renderQuota('spCota', sp.tem_chave && sp.cota && sp.cota.mes ? {usadas:sp.cota.usadas || 0, limite:sp.cota.mes, restam:sp.cota.restam} : null, 'buscas');
+  renderQuota('sp-quota', sp.tem_chave && sp.cota && sp.cota.mes ? {usadas:sp.cota.usadas || 0, limite:sp.cota.mes, restam:sp.cota.restam} : null, 'buscas');
   // A recusada no último teste, até passar em outro ou mudar
   [['shopee', shSt], ['aliexpress', alSt], ['serpapi', spSt], ['tomtom', tSt], ['google', gSt], ['brave', bSt], ['instagram', iSt], ['ml', mlSt]].forEach(function(x){
     var r = (INTEG[x[0]] || {}).recusada; if (r) x[1](r, false);
@@ -224,7 +224,7 @@ enableStore('sh', shSt, 'shopee', 'app_id', 'Escreva o App ID.', 'Falta a senha.
 function alSt(msg, ok){ sourceSt('alSt', msg, ok); }
 function testaAli(){ testaInteg('aliexpress', 'o AliExpress', alSt); }
 enableStore('al', alSt, 'aliexpress', 'app_key', 'Escreva o App Key.', 'Falta o App Secret.', testaAli);
-enableDelete('alApagar', 'aliexpress', 'Chaves do AliExpress apagadas');
+enableDelete('al-delete', 'aliexpress', 'Chaves do AliExpress apagadas');
 // ----- SerpApi: preços da Amazon Brasil e do Google Shopping pela API, sem IA -----
 function spSt(msg, ok){ sourceSt('spSt', msg, ok); }
 function testaSerp(){
@@ -251,7 +251,7 @@ function saveSerpOpts(e){
 enableKey('sp', spSt, 'Cole a chave do SerpApi.', testaSerp, function(k){
   var newOne = !(INTEG && INTEG.serpapi && INTEG.serpapi.tem_chave);  // trocar a chave não remarca o que a pessoa desmarcou nas Lojas
   saveInteg(spSt, 'serpapi', Object.assign({key:k}, serpOpts()), function(v){
-    kept('spKey', true); $('spApagar').hidden = false; $('spOpts').hidden = false;
+    kept('sp-key', true); $('sp-delete').hidden = false; $('spOpts').hidden = false;
     putInteg('serpapi', v);
     if (newOne) markInStores([v.amazon !== false && 'amazon', v.ml !== false && 'mercadolivre'].filter(Boolean));
     testaSerp();
@@ -260,7 +260,7 @@ enableKey('sp', spSt, 'Cole a chave do SerpApi.', testaSerp, function(k){
 $('spAmazon').addEventListener('change', saveSerpOpts);
 $('spShopping').addEventListener('change', saveSerpOpts);
 $('spMl').addEventListener('change', saveSerpOpts);
-enableDelete('spApagar', 'serpapi', 'Chave do SerpApi apagada');
+enableDelete('sp-delete', 'serpapi', 'Chave do SerpApi apagada');
 // ----- Limites das integrações nos Gráficos (padrão de barras do CorrerIA) e faixa colorida nos cartões -----
 function remainingTxt(n){ return (n === 1 ? 'resta ' : 'restam ') + n.toLocaleString('pt-BR'); }
 export function hasQuotas(){ return !!INTEG && ['serpapi', 'brave', 'tomtom', 'google'].some(function(k){ return (INTEG[k] || {}).tem_chave; }); }
@@ -297,22 +297,22 @@ export function quotasChartHtml(so){
   rows.sort(function(a, b){ return b.pct - a.pct; });
   var nAl = rows.filter(function(x){ return x.alerta; }).length;
   var summary = nAl ? (nAl + ' perto do limite') : (rows.length + (rows.length === 1 ? ' integração configurada' : ' integrações configuradas'));
-  return html`<section class="panel g-bloco${so ? ' so' : ''}" id="gr-cotas" data-g="cotas" aria-labelledby="gr-cotas-h"><div class="sec-head"><h2 id="gr-cotas-h"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GAUGE)}</svg></span>Limites das integrações</h2></div><p
-    class="g-frase s-${nAl ? 'ruim' : 'neutro'}">${summary} neste mês.</p><ul
+  return html`<section class="panel g-block${so ? ' only' : ''}" id="gr-cotas" data-g="cotas" aria-labelledby="gr-cotas-h"><div class="sec-head"><h2 id="gr-cotas-h"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GAUGE)}</svg></span>Limites das integrações</h2></div><p
+    class="g-phrase s-${nAl ? 'ruim' : 'neutro'}">${summary} neste mês.</p><ul
     class="vis-bar">${rows.map(function(x){
       return html`<li class=${x.alerta ? 'atrasado' : nothing}><div class="vis-b-l"><span>${x.nome}</span><b>${x.val}</b></div><span
         class="vis-b-t"><i style="width:${x.pct}%"></i></span><small>${x.sub}</small></li>`;
     })}</ul></section>`;
 }
 function renderIntegrationQuotas(){
-  if (GR && $('grCorpo')) renderCharts();
+  if (GR && $('gr-body')) renderCharts();
 }
 // a barra do que já se usou de um limite
 export function cotaBarra(name, c, unit){
   var u = Math.max(0, Number(c.usadas) || 0), lim = Math.max(1, Number(c.limite)), r = Math.max(0, Number(c.restam) || 0), pct = Math.min(100, Math.round((u * 100) / lim));
-  return html`<div class="api-cota${pct >= 90 || r === 0 ? ' erro' : pct >= 70 ? ' aviso' : ''}"><div class="api-cota-top"><span class="api-cota-k">${name}</span><b class="api-cota-v">${
-    u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')}${unit ? ' ' + unit : ''}</b><span class="api-cota-r">${remainingTxt(r)}</span></div><div
-    class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
+  return html`<div class="api-quota${pct >= 90 || r === 0 ? ' error' : pct >= 70 ? ' notice' : ''}"><div class="api-quota-top"><span class="api-quota-k">${name}</span><b class="api-quota-v">${
+    u.toLocaleString('pt-BR')} de ${lim.toLocaleString('pt-BR')}${unit ? ' ' + unit : ''}</b><span class="api-quota-r">${remainingTxt(r)}</span></div><div
+    class="api-quota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`;
 }
 function renderQuota(id, c, unit){
   var el = $(id);
@@ -322,8 +322,8 @@ function renderQuota(id, c, unit){
   var u = Math.max(0, Number(c.usadas) || 0);
   if (c.limite) draw(cotaBarra('Usado neste mês', c, unit), el);
   else {
-    draw(html`<div class="api-cota"><div class="api-cota-top"><span class="api-cota-k">Usado neste mês</span><b class="api-cota-v">${
-      u.toLocaleString('pt-BR')} ${u === 1 ? unit.replace(/s$/, '') : unit}</b><span class="api-cota-r">pelo EconomIA</span></div></div>`, el);
+    draw(html`<div class="api-quota"><div class="api-quota-top"><span class="api-quota-k">Usado neste mês</span><b class="api-quota-v">${
+      u.toLocaleString('pt-BR')} ${u === 1 ? unit.replace(/s$/, '') : unit}</b><span class="api-quota-r">pelo EconomIA</span></div></div>`, el);
   }
 }
 function bSt(msg, ok){ sourceSt('bSt', msg, ok); }
@@ -336,51 +336,51 @@ function testaComCota(service, who, st, id, unit){
     if (INTEG){ INTEG[service] = Object.assign({}, INTEG[service], {tem_chave:true, cota:j.cota}); renderIntegrationQuotas(); }
   });
 }
-function testaBrave(){ testaComCota('brave', 'o Brave', bSt, 'bCota', 'buscas'); }
+function testaBrave(){ testaComCota('brave', 'o Brave', bSt, 'b-quota', 'buscas'); }
 enableKey('b', bSt, 'Cole a chave do Brave.', testaBrave, writeKey('b', bSt, 'brave', 'key', testaBrave));
-enableDelete('bApagar', 'brave', 'Chave do Brave apagada');
+enableDelete('b-delete', 'brave', 'Chave do Brave apagada');
 // ----- Mercado Livre: previsor de categorias, com o app de desenvolvedor da pessoa -----
 function mlSt(msg, ok){ sourceSt('mlSt', msg, ok); }
 function renderMl(ml, msg){
   ml = ml || {};
   var owner = manages();
-  $('h-ml').closest('.fonte').hidden = !ml.app_id;  // O Mercado Livre recusa os cadastros novos; quem já tem continua
-  $('mlApp').value = ml.app_id || ''; kept('mlSenha', !!ml.tem_senha); $('mlUrl').value = ml.url_retorno || '';
-  $('mlApagar').hidden = !ml.app_id || !owner;
-  var a = $('mlAutorizar'); a.hidden = !ml.autorizar || !owner; a.href = ml.autorizar || '#'; a.textContent = ml.conectado ? 'Autorizar de novo' : 'Autorizar no Mercado Livre';
-  $('mlPasso2').hidden = !ml.autorizar || !!ml.conectado || !owner;
+  $('h-ml').closest('.source').hidden = !ml.app_id;  // O Mercado Livre recusa os cadastros novos; quem já tem continua
+  $('mlApp').value = ml.app_id || ''; kept('ml-password', !!ml.tem_senha); $('mlUrl').value = ml.url_retorno || '';
+  $('ml-delete').hidden = !ml.app_id || !owner;
+  var a = $('ml-authorize'); a.hidden = !ml.autorizar || !owner; a.href = ml.autorizar || '#'; a.textContent = ml.conectado ? 'Autorizar de novo' : 'Autorizar no Mercado Livre';
+  $('ml-step-2').hidden = !ml.autorizar || !!ml.conectado || !owner;
   if (msg) mlSt(msg[0], msg[1]);
   else mlSt(ml.conectado ? (ml.erro ? ml.erro : 'Conectado: a categoria confere os produtos achados.') : ml.app_id && ml.tem_senha ? 'Falta autorizar' + (owner ? ': toque em Autorizar no Mercado Livre.' : '.') : 'Desligado.', ml.conectado ? !ml.erro : ml.app_id ? false : null);
 }
 function testaMl(){ testaInteg('ml', 'o Mercado Livre', mlSt); }
-$('mlSalvar').addEventListener('click', function(){
+$('ml-save').addEventListener('click', function(){
   if (!inHA()) return;
   var app = $('mlApp').value.replace(/\D/g, ''), url = $('mlUrl').value.trim();
   if (!app){ mlSt('Escreva o App ID.', false); return; }
   if (!/^https:\/\//.test(url)){ mlSt('A URL de retorno começa com https:// e é a mesma do app no Mercado Livre.', false); return; }
-  saveInteg(mlSt, 'ml', {app_id:app, secret:keyIn('mlSenha'), url_retorno:url}, function(ml){
+  saveInteg(mlSt, 'ml', {app_id:app, secret:keyIn('ml-password'), url_retorno:url}, function(ml){
     renderMl(ml, !ml.tem_senha ? ['Falta a chave secreta.', false] : ml.conectado ? ['Salvo. Continua conectado.', true] : ['Salvo. Agora toque em Autorizar no Mercado Livre.', null]);
   });
 });
-$('mlAutorizar').addEventListener('click', function(){ $('mlPasso2').hidden = false; mlSt('Depois de aceitar, copie o endereço da página que abrir e cole abaixo.'); });
-$('mlConectar').addEventListener('click', function(){
-  var t = $('mlCodigo').value.trim();
+$('ml-authorize').addEventListener('click', function(){ $('ml-step-2').hidden = false; mlSt('Depois de aceitar, copie o endereço da página que abrir e cole abaixo.'); });
+$('ml-connect').addEventListener('click', function(){
+  var t = $('ml-code').value.trim();
   if (!t){ mlSt('Cole o endereço que abriu depois de autorizar.', false); return; }
   mlSt('Conectando…');
   fetch('api/integracoes/ml/conectar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({codigo:t})})
     .then(function(r){ return r.json(); }).then(function(j){
-      $('mlCodigo').value = '';
+      $('ml-code').value = '';
       if (!j.ok){ mlSt(j.msg || j.erro || 'Não consegui conectar. Tente de novo.', false); return; }
-      $('mlPasso2').hidden = true; $('mlAutorizar').textContent = 'Autorizar de novo'; mlSt(j.msg, true);
+      $('ml-step-2').hidden = true; $('ml-authorize').textContent = 'Autorizar de novo'; mlSt(j.msg, true);
     }).catch(function(){ mlSt(noHA(true), false); });
 });
-$('mlTestar').addEventListener('click', function(){ if (inHA()) testaMl(); });
-enableDelete('mlApagar', 'ml', 'Mercado Livre desligado');
+$('ml-test').addEventListener('click', function(){ if (inHA()) testaMl(); });
+enableDelete('ml-delete', 'ml', 'Mercado Livre desligado');
 // ----- Instagram: chave da Meta para ler os encartes que as lojas postam -----
 function iSt(msg, ok){ sourceSt('iSt', msg, ok); }
 function testaInsta(){ testaInteg('instagram', 'o Instagram', iSt); }
 enableKey('i', iSt, 'Cole a chave de acesso da Meta.', testaInsta, writeKey('i', iSt, 'instagram', 'token', testaInsta));
-enableDelete('iApagar', 'instagram', 'Chave do Instagram apagada');
+enableDelete('i-delete', 'instagram', 'Chave do Instagram apagada');
 // ----- Google Places: chave opcional para achar as lojas perto de casa -----
 function gSt(msg, ok){ sourceSt('gSt', msg, ok); }
 function testaGoogle(){
@@ -390,33 +390,33 @@ function testaGoogle(){
   });
 }
 enableKey('g', gSt, 'Cole a chave do Google.', testaGoogle, writeKey('g', gSt, 'google', 'key', testaGoogle));
-enableDelete('gApagar', 'google', 'Chave do Google apagada', loadsRoutes);
+enableDelete('g-delete', 'google', 'Chave do Google apagada', loadsRoutes);
 // ----- TomTom: o caminho de carro com o trânsito, sem o Google -----
 function tSt(msg, ok){ sourceSt('tSt', msg, ok); }
 function pintaTomTom(t){
-  kept('tKey', t.tem_chave); $('tComo').open = !t.tem_chave;
+  kept('t-key', t.tem_chave); $('t-how-to').open = !t.tem_chave;
   tSt(t.tem_chave ? 'Ligado: o tempo de carro vem do TomTom.' : 'Desligado.', t.tem_chave ? true : null);
   renderTomTomLimits(t.tem_chave ? t.limites : null);
-  $('tSair').hidden = !t.tem_chave;
-  $('opSairT').checked = state.repor.sair;
+  $('t-leave').hidden = !t.tem_chave;
+  $('option-leave-t').checked = state.repor.sair;
 }
 function testaTomTom(){
   testaInteg('tomtom', 'o TomTom', tSt, function(j){
     testou('tomtom', tSt, j);
     if (j.limites && INTEG){ INTEG.tomtom = Object.assign({}, INTEG.tomtom, {tem_chave:true, cota:j.cota, limites:j.limites}); renderTomTomLimits(j.limites); renderIntegrationQuotas(); }
   });
-  $('tSair').hidden = false;
+  $('t-leave').hidden = false;
   loadsRoutes();
 }
 enableKey('t', tSt, 'Cole a chave do TomTom.', testaTomTom, writeKey('t', tSt, 'tomtom', 'key', testaTomTom));
-enableDelete('tApagar', 'tomtom', 'Chave do TomTom apagada', loadsRoutes);
+enableDelete('t-delete', 'tomtom', 'Chave do TomTom apagada', loadsRoutes);
 // A Hora de sair do CronologIA: com a chave do TomTom ou a do Google; na do Google, ligada, as consultas do mês
 function renderExit(g){
-  $('gSair').hidden = !g.tem_chave;
-  $('opSair').checked = $('opSairT').checked = state.repor.sair;
+  $('g-leave').hidden = !g.tem_chave;
+  $('option-leave').checked = $('option-leave-t').checked = state.repor.sair;
   renderGoogleLimits(g.tem_chave ? g.limites : null);
 }
-['opSair', 'opSairT'].forEach(function(id){
+['option-leave', 'option-leave-t'].forEach(function(id){
   $(id).addEventListener('change', function(){
     state.repor.sair = this.checked;
     save('Hora de sair do CronologIA' + (this.checked ? ': ligado' : ': desligado'));
@@ -443,7 +443,7 @@ export function goodPrice(id){
     .then(function(j){ PB[id] = j; }, function(e){ PB[id] = {ok:false, msg:errorMsg(e)}; })
     .then(function(){ delete PB_ASKS[id]; renderDeals(); });
 }
-enableDelete('shApagar', 'shopee', 'Chaves da Shopee apagadas');
+enableDelete('sh-delete', 'shopee', 'Chaves da Shopee apagadas');
 
 // ----- Versões anteriores: as 3 cópias mais recentes do config.json -----
 export function storeVersion(reason){

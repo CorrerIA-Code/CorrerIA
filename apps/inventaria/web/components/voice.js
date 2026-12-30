@@ -24,11 +24,11 @@ export function renderVoicePanel(slot) {
   const using = v && v.ready ? `Transcreve com ${asText(v.name || v.engine)}.${v.missing ? " O escolhido não foi encontrado: usando o automático." : ""}${split}` : "";
   draw(html`<ul class="opts"><li><div class="ot"><b><span class="status ${v && v.ready ? "ok" : "bad"}"><i></i>${v && v.ready ? "Pronto para ouvir" : v ? "Sem fala para texto" : "Verificando…"}</span></b>
         <span>${v && v.ready ? using : v && !ofHome().ha ? "Veja abaixo como ligar." : (v && v.reason) || ""}</span></div></li>
-      ${engines.length ? /* O nome em cima, a caixa embaixo */ html`<li class="campo-li"><div class="field"><label for="voice-stt" id="voice-stt-l">${oti("mic")}Passar a fala para texto</label><select id="voice-stt" class="select" data-input="voice-stt">
+      ${engines.length ? /* O nome em cima, a caixa embaixo */ html`<li class="field-li"><div class="field"><label for="voice-stt" id="voice-stt-l">${oti("mic")}Passar a fala para texto</label><select id="voice-stt" class="select" data-input="voice-stt">
           <option value="">Automático${!sel && v.ready && innerWidth >= 384 ? `: ${asText(v.name || v.engine)}` : "" /* num celular estreito o nome não cabe na caixa: a linha de cima já diz quem transcreve */}</option>
           ${engines.map((e) => html`<option value="${e.id}" .selected=${live(e.id === sel)}>${e.name}</option>`)}
         </select>${notice && !v.missing ? html`<p class="help">${notice}</p>` : ""}</div></li>` : ""}
-      <li class="oa-fim"><div class="oa"><button class="btn" data-act="voice-refresh">${ic("refresh")}Verificar de novo</button></div></li></ul>
+      <li class="oa-end"><div class="oa"><button class="btn" data-act="voice-refresh">${ic("refresh")}Verificar de novo</button></div></li></ul>
       ${v && !v.ready && !v.fora ? html`<div class="steps-box"><b>Como configurar</b><ol class="steps">${!ofHome().ha ? stepsOf(ofHome().passosFala) : html`
         <li>Com o <a class="site" href="https://www.nabucasa.com/" target="_blank" rel="noopener noreferrer">Home Assistant Cloud</a>, a fala para texto já vem pronta.</li>
         <li>Sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer. Ele é de graça e roda em casa.</li>

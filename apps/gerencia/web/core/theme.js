@@ -11,7 +11,7 @@ import { S } from "./state.js";
 
 // As chaves e as contas da casa também. O cartão mostra o que está ligado, sem os campos e os botões de mexer
 export const onlyAdminNote = className => html`<p class="${className}">Só quem administra muda as chaves e as contas da casa.</p>`;
-export const KEYS_SOLO = onlyAdminNote('nota');
+export const KEYS_SOLO = onlyAdminNote('note-text');
 // Na prévia, o modo automático respeita o tema escolhido no visualizador.
 const THEME_HOST = document.documentElement.getAttribute('data-theme');
 // a cor que vale agora: a do dia (só um "desligado" explícito desliga) ou a escolhida em Aparência
@@ -36,7 +36,7 @@ export function applyTheme() {
   colorDay = numberOfDay();
   const color = appColor();
   renderColor(color, colorLetter(color), colorInPalette(color) === '#FF5A4F' ? '#FF7268' : color);
-  root.dataset.ia = a.ia === false ? 'off' : 'on';
+  root.dataset.aiMark = a.ia === false ? 'off' : 'on';
   const meta = $('meta[name="theme-color"]');
   if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#111111';
 }

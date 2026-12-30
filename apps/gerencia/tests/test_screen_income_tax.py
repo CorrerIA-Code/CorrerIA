@@ -26,17 +26,17 @@ class Tax(Screen):
 
     def outlay(self, lid):
         self.js("(T.openEntry(a), true)", lid)
-        self.pg.wait_for_selector("#folhas .folha")
+        self.pg.wait_for_selector("#sheets .page-sheet")
 
     def has(self):
-        return self.account('#folhas [data-a="lf-ir"]')
+        return self.account('#sheets [data-a="lf-ir"]')
 
     def turns_on(self):
-        self.click('#folhas [data-opcoes] .lbl') if not self.pg.locator('#folhas [data-a="lf-ir"]').is_visible() else None
-        self.click('#folhas [data-a="lf-ir"]')
+        self.click('#sheets [data-options] .lbl') if not self.pg.locator('#sheets [data-a="lf-ir"]').is_visible() else None
+        self.click('#sheets [data-a="lf-ir"]')
 
     def save(self, how_much=""):  # num fixo: "este" mês ou "todos"
-        self.click('#folhas .folha-pe [data-a="lf-salvar"]' + (f'[data-v="{how_much}"]' if how_much else ":not([data-mais])"))
+        self.click('#sheets .dialog-footer [data-a="lf-salvar"]' + (f'[data-v="{how_much}"]' if how_much else ":not([data-mais])"))
         self.pg.wait_for_function("() => !window.GERENCIA_TESTE.TOP_SHEET")
 
     def entry(self, lid):
@@ -52,19 +52,19 @@ class Tax(Screen):
         self.photo("fechado")
         self.turns_on()
         self.assertIn("Remédio e vacina de farmácia não abatem.", self.sheet_text())
-        self.assertEqual(self.texts('#folhas [data-opcoes] [data-a="lf-ir-quem"]'), ["Ana", "Beto", "Outra pessoa"])
-        self.click('#folhas [data-a="lf-ir-quem"][data-v="Ana"]')
-        self.type_in("#lf-ir-doc", "529.982.247-24")
-        self.click('#folhas [data-a="lf-salvar"]')
+        self.assertEqual(self.texts('#sheets [data-options] [data-a="lf-ir-quem"]'), ["Ana", "Beto", "Outra pessoa"])
+        self.click('#sheets [data-a="lf-ir-quem"][data-v="Ana"]')
+        self.type_in("#lf-go-doc", "529.982.247-24")
+        self.click('#sheets [data-a="lf-salvar"]')
         self.assertIn("Esse número não confere.", self.sheet_text())
-        self.type_in("#lf-ir-doc", CPF)
-        self.assertEqual(self.js("document.querySelector('#lf-ir-doc').value"), "529.982.247-25")
-        self.pg.wait_for_function("() => !document.querySelector('#folhas .msg-erro')")
-        self.type_in("#lf-ir-volta", "12000")
-        self.pg.evaluate("document.querySelector('#lf-ir-volta').scrollIntoView({block: 'center'})")
+        self.type_in("#lf-go-doc", CPF)
+        self.assertEqual(self.js("document.querySelector('#lf-go-doc').value"), "529.982.247-25")
+        self.pg.wait_for_function("() => !document.querySelector('#sheets .msg-error')")
+        self.type_in("#lf-go-back", "12000")
+        self.pg.evaluate("document.querySelector('#lf-go-back').scrollIntoView({block: 'center'})")
         for w in (390, 320, 1280):
             self.pg.set_viewport_size({"width": w, "height": 844})
-            self.assertTrue(self.js("[...document.querySelectorAll('#folhas .sub-box, #folhas .sub-box *')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')"), w)
+            self.assertTrue(self.js("[...document.querySelectorAll('#sheets .sub-box, #sheets .sub-box *')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline')"), w)
             self.photo(f"aberto-{w}")
         self.pg.set_viewport_size({"width": 390, "height": 844})
         self.save()
@@ -84,22 +84,22 @@ class Tax(Screen):
         self.home(wake_alarm("a", "Natação", 300, "2026-11-01", True, categoria="c-educacao"), wake_alarm("b", "Creche", 9, "2026-11-01", True, categoria="c-educacao"))
         self.outlay("a")
         self.turns_on()
-        self.assertEqual(self.account("#lf-ir-volta"), 0, "o que o plano devolveu, só na saúde")
+        self.assertEqual(self.account("#lf-go-back"), 0, "o que o plano devolveu, só na saúde")
         self.assertIn("Idiomas, material, uniforme e transporte não abatem.", self.sheet_text())
-        self.click('#folhas [data-a="lf-ir-quem"][data-v=""]')
+        self.click('#sheets [data-a="lf-ir-quem"][data-v=""]')
         self.type_in("#lf-ir-quem", "Davi")
         self.save()
         self.assertEqual(self.entry("a")["ir"], {"quem": "Davi", "doc": ""})
         self.outlay("b")
         self.turns_on()
-        self.assertIn("Davi", self.texts('#folhas [data-a="lf-ir-quem"]'), "quem já teve um gasto vira botão")
+        self.assertIn("Davi", self.texts('#sheets [data-a="lf-ir-quem"]'), "quem já teve um gasto vira botão")
 
     def test_no_fixo_e_num_mes_dele(self):
         self.home(wake_alarm("e8", "Escola Aurora", 500, "2026-08-05", True, categoria="c-educacao", recorrencia="r-esc", competencia="2026-08"), recurrings=[SCHOOL])
         self.outlay("e8")
         self.turns_on()
-        self.click('#folhas [data-a="lf-ir-quem"][data-v="Beto"]')
-        self.type_in("#lf-ir-doc", CNPJ)
+        self.click('#sheets [data-a="lf-ir-quem"][data-v="Beto"]')
+        self.type_in("#lf-go-doc", CNPJ)
         self.save("todos")
         d = self.data()
         self.assertEqual((d["recorrencias"][0]["ir"], "ir" in d["lancamentos"][0]), ({"quem": "Beto", "doc": CNPJ}, False), "fica no fixo e vale para todos os meses")
@@ -144,7 +144,7 @@ class Tax(Screen):
         self.photo("filtros")
         self.click('#app [data-a="relgr-ano"][data-v="2026"]')
         self.assertEqual(self.js("T.relGrQuery(false)"), "ano=2026")
-        self.assertEqual(self.js("document.querySelector('#app .rel-tools a').getAttribute('href')"), "relatorio-graficos.pdf?ano=2026")
+        self.assertEqual(self.js("document.querySelector('#app .report-tools a').getAttribute('href')"), "relatorio-graficos.pdf?ano=2026")
 
 
 del Screen

@@ -62,7 +62,7 @@ PICK_WEATHER = ("js:((name, value, field = document.querySelector('cronologia-ap
                 "(field.value = value, field.dispatchEvent(new Event('change')), 0))")
 DATA = "Mais › Configurações › Dados"
 # um botão do painel do CronologIA, dentro da Tela cheia do CorrerIA
-PANEL = ("js:((title) => document.querySelector('#painel').contentDocument.querySelector('cronologia-app').shadowRoot.querySelector(`[title=${title}]`).click())")
+PANEL = ("js:((title) => document.querySelector('#wall-panel').contentDocument.querySelector('cronologia-app').shadowRoot.querySelector(`[title=${title}]`).click())")
 FULL = "@largo › Tela cheia › ~2500"
 WHATSAPP = "js:__stage.whatsapp() › Mais › Configurações › WhatsApp"
 # o EconomIA com o que só o servidor dele responde (o manual_shots_shop.js)
@@ -119,7 +119,7 @@ NASA_BOARD = """() => {
   [[0, '#ffe0b0'], [.22, '#d9607f'], [.55, '#3b2a78'], [1, '#060818']].forEach(([at, color]) => g.addColorStop(at, color));
   x.fillStyle = g; x.fillRect(0, 0, 1200, 800); x.fillStyle = '#fff';
   for (let i = 0; i < 320; i++) { x.globalAlpha = (i * 37 % 10) / 10; x.fillRect(i * 613 % 1200, i * 389 % 800, 2 + i % 2, 2 + i % 2); }
-  const app = document.querySelector('#painel').contentDocument.querySelector('cronologia-app');
+  const app = document.querySelector('#wall-panel').contentDocument.querySelector('cronologia-app');
   app._blocos = { ...app._blocos, nove: true, dir_meio: { foto: c.toDataURL('image/jpeg'), titulo: 'Foto da NASA do dia', n: 1, de: 1, legenda: { titulo: 'A nebulosa do Farol',
     texto: 'Uma nuvem de gás e poeira a 4 mil anos-luz daqui. A estrela do meio está no fim da vida e ilumina o que ela mesma soltou.', credito: 'Beto Exemplo' } } };
 }"""
@@ -189,7 +189,7 @@ SHOTS = {
         "football": f"{INTEG} › js:document.querySelector('cronologia-app')._saveFootballKey('0123456789abcdef') › js:document.querySelector('cronologia-app')._pickFootballTeam('10') › ~4500 › [Futebol]",
         "vacinas": f"{OPTIONS} › +Vacinas › Mais › Família › [Vacinas]",
         "medidas": f"{OPTIONS} › +Peso, pressão e febre › Mais › Família › [Peso, pressão e febre]",
-        "sensores-medidas": f"{OPTIONS} › +Peso, pressão e febre › +Trazer do celular › css:.di-op .person-row:nth-of-type(2) › ~500",
+        "sensores-medidas": f"{OPTIONS} › +Peso, pressão e febre › +Trazer do celular › css:.cleaner-op .person-row:nth-of-type(2) › ~500",
         "noite": f"{INTEG} › +Mostrar no Agora quanto › css:#sono .person-row:nth-of-type(2) › ~500 › Usar as sugestões › ~300",
         "documentos": f"{OPTIONS} › +Documentos que vencem › Mais › Família › [Documentos que vencem]",
         "carro": f"{OPTIONS} › +Carro pelos quilômetros › Mais › Família › Novo carro",
@@ -367,7 +367,7 @@ SHOTS = {
     "economia": {
         "ordem": "Mais › Gráficos › Ordem dos cartões",
         "versoes": f"{DATA} › [Versões anteriores]",
-        "atalho": f"{OPTIONS} › js:document.getElementById('opAtalho').hidden = false; document.getElementById('opAtalhoC').value = '/app/a1b2c3d4_economia' › [Atalho no celular]",
+        "atalho": f"{OPTIONS} › js:document.getElementById('opAtalho').hidden = false; document.getElementById('option-shortcut-c').value = '/app/a1b2c3d4_economia' › [Atalho no celular]",
         "novo-item": "Adicionar › Produto para := leite › ~600",
         "ver-como": "^Itens da lista",
         "comparar": "Comparar › ^Itens da lista",
@@ -483,7 +483,7 @@ SHOTS = {
         "tavily": f"{INTEG} › [Tavily]",
         "telegram": f"{INTEG} › +Usar o Telegram › [Telegram]",
         "radio-card": f"{INTEG} › +Usar a rádio › [Rádio]",
-        "radio": f"{INTEG} › +Usar a rádio › css:.voltar › css:.mais-menu [data-a=tela-radio] › Procurar := samba › css:#radio-search .btn › ~400",
+        "radio": f"{INTEG} › +Usar a rádio › css:.go-back › css:.more-list [data-a=tela-radio] › Procurar := samba › css:#radio-search .btn › ~400",
         "page-reader": f"{INTEG} › +Abrir páginas num navegador › [Leitor de página]",
         "alexa": "Mais › Alexa",
         "alexa-ajustes": f"{INTEG} › [Alexa]",
@@ -518,8 +518,8 @@ SHOTS = {
         "chaves": f"js:__stage.keys() › {INTEG} › [Chaves para os módulos]",
         "comecar": "js:__stage.alone()",
         "dados-nao-abriram": "js:__stage.broken() › [Os dados não abriram]",
-        "campo-obrigatorio": "Mais › Rondas › Adicionar › ~300 › css:.jn-pe .btn.pri › ~400",
-        "lista-modelos": f"js:__stage.keys() › {INTEG} › js:(() => {{ const s = document.getElementById('f-ch-gemini-modelo'); s.scrollIntoView({{ block: 'center' }}); s.focus(); }})() › =Enter › ~900",
+        "campo-obrigatorio": "Mais › Rondas › Adicionar › ~300 › css:.window-footer .btn.pri › ~400",
+        "lista-modelos": f"js:__stage.keys() › {INTEG} › js:(() => {{ const s = document.getElementById('f-ch-gemini-model'); s.scrollIntoView({{ block: 'center' }}); s.focus(); }})() › =Enter › ~900",
         "modelo": f"js:__stage.leaving() › {INTEG} › [ChatGPT]",
         "openrouter-escolhas": f"js:__stage.openRouter() › {INTEG} › [OpenRouter]",
         "notebook-ligado": f"js:__stage.notebook() › {INTEG} › [Gemini Notebook]",
@@ -529,7 +529,7 @@ SHOTS = {
         "fotos": f"{FULL} › js:__stage.album() › ~900",
         "youtube-tela": f"js:__stage.youtube() › {FULL} › {PANEL}('YouTube') › ~900 › Link do vídeo ou o que procurar := receita de pão › css:#yt [data-a=yt-ir] › ~900",
         "youtube-limite": f"js:__stage.youtubeKey() › {INTEG} › [YouTube]",
-        "radio-tela": f"{INTEG} › +Usar a rádio › css:.voltar › css:.voltar › {FULL} › {PANEL}('Rádio') › ~900",
+        "radio-tela": f"{INTEG} › +Usar a rádio › css:.go-back › css:.go-back › {FULL} › {PANEL}('Rádio') › ~900",
         "whatsapp-conta": f"{WHATSAPP} › [WhatsApp]",
         "whatsapp-webhook": f"{WHATSAPP} › [Webhook na Meta]",
         "whatsapp-quem": f"{WHATSAPP} › [Quem conversa]",
@@ -608,7 +608,7 @@ def python_report(app, data=None):
 
 
 def gerencia_report(page):
-    page.evaluate("(h) => { document.getElementById('rel-corpo').shadowRoot.innerHTML = h; }", python_report("gerencia", page.evaluate("() => GERENCIA_TESTE.S.d")))
+    page.evaluate("(h) => { document.getElementById('report-body').shadowRoot.innerHTML = h; }", python_report("gerencia", page.evaluate("() => GERENCIA_TESTE.S.d")))
 
 
 def step(page, s):

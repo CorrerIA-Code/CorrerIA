@@ -15,10 +15,10 @@ ROWS = [{"chave": "a", "nome": "Café Serra Azul 500 g", "marca": "Serra Azul", 
           {"chave": "c", "nome": "Leite", "loja": "Mercado Serra", "preco": 5}]
 READY = {"estado": "pronto", "em": "2026-12-01T10:00:00-03:00", "lojas": ["Mercado Sol", "Mercado Serra"], "linhas": ROWS, "gostos": True}
 PHOTO = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40"/></svg>'
-BODY = "txt('#jnCorpo').replace(/\\u00a0/g, ' ')"
+BODY = "txt('#window-body').replace(/\\u00a0/g, ' ')"
 
 
-UNDOES = "(async () => { el('gostoDesfazer').click(); await ate(() => !el('toast').hidden && !el('gostoDesfazer')); return txt('#toast'); })()"
+UNDOES = "(async () => { el('taste-undo').click(); await ate(() => !el('toast').hidden && !el('taste-undo')); return txt('#toast'); })()"
 
 
 async def the_marks():
@@ -43,20 +43,20 @@ async def the_marks():
         # a lista chega de novo enquanto se escreve: o que se escreveu, o que está à vista e o cursor ficam
         api.responses["GET api/marcas"] = (200, READY)
         await pg.evaluate("(d) => T.openMarks('Café', d)", READY)
-        await pg.click("#marcaBuscaIn")
+        await pg.click("#brand-search-in")
         await pg.keyboard.type("azul serra")
-        r = await pg.evaluate("""async () => { el('marcaBuscaIn').setSelectionRange(4, 4); const vis = () => [...document.querySelectorAll('.marca-l')].filter((l) => !l.hidden).map((l) => l.querySelector('b').textContent);
-          const a = vis(); T.readBrands(); await quieto(); await dorme(50); const f = document.activeElement; return [a, vis(), f.id, f.value, f.selectionStart, el('marcaNada').hidden, el('marcaBuscaX').hidden]; }""")
-        check(r == [["Café Serra Azul 500 g"], ["Café Serra Azul 500 g"], "marcaBuscaIn", "azul serra", 4, True, False], f"a lista chegou de novo e o Procurar ficou como estava ({r})")
-        r = await pg.evaluate("async () => { muda('#marcaBuscaIn', 'nada disso'); T.renderBrands(); const a = el('marcaNada').hidden; document.querySelector('[data-marca-bx]').click(); return [a, el('marcaNada').hidden, document.querySelectorAll('.marca-l:not([hidden])').length]; }")
+        r = await pg.evaluate("""async () => { el('brand-search-in').setSelectionRange(4, 4); const vis = () => [...document.querySelectorAll('.brand-l')].filter((l) => !l.hidden).map((l) => l.querySelector('b').textContent);
+          const a = vis(); T.readBrands(); await quieto(); await dorme(50); const f = document.activeElement; return [a, vis(), f.id, f.value, f.selectionStart, el('brand-nothing').hidden, el('brand-search-x').hidden]; }""")
+        check(r == [["Café Serra Azul 500 g"], ["Café Serra Azul 500 g"], "brand-search-in", "azul serra", 4, True, False], f"a lista chegou de novo e o Procurar ficou como estava ({r})")
+        r = await pg.evaluate("async () => { muda('#brand-search-in', 'nada disso'); T.renderBrands(); const a = el('brand-nothing').hidden; document.querySelector('[data-marca-bx]').click(); return [a, el('brand-nothing').hidden, document.querySelectorAll('.brand-l:not([hidden])').length]; }")
         check(r == [False, True, 3], f"nada achado; o × limpa ({r})")
         # a resposta que falha não muda a janela; o foco num botão continua nele
         api.responses["GET api/marcas"] = in_order((200, {"erro": "Não deu."}), (None, {}), (200, READY))
         r = await pg.evaluate("""async () => { const r = []; for (let i = 0; i < 3; i++) { document.querySelector('[data-gosto="odiei"][data-chave="b"]').focus(); T.readBrands(); await quieto(); await dorme(40); r.push(document.activeElement.dataset.gosto + document.activeElement.dataset.chave); }
-          document.querySelector('[data-marcas]').focus(); T.renderBrands(); r.push(document.activeElement.dataset.marcas); el('jnX').focus(); T.renderBrands(); r.push(document.activeElement.id); return r; }""")
-        check(r == ["odieib", "odieib", "odieib", "de-novo", "jnX"], f"o foco fica onde estava ({r})")
+          document.querySelector('[data-marcas]').focus(); T.renderBrands(); r.push(document.activeElement.dataset.marcas); el('window-x').focus(); T.renderBrands(); r.push(document.activeElement.id); return r; }""")
+        check(r == ["odieib", "odieib", "odieib", "de-novo", "window-x"], f"o foco fica onde estava ({r})")
         # a foto amplia; o toque no vazio não faz nada; o Buscar de novo recusado volta
-        r = await pg.evaluate("async () => { document.querySelector('.marca-foto[data-ver-foto]').click(); const a = el('fotoLb').hidden; el('fotoLbX').click(); await quieto(); await dorme(80); document.querySelector('#jnCorpo .marca-corpo').click(); return [a, !!T.DLG]; }")
+        r = await pg.evaluate("async () => { document.querySelector('.brand-photo[data-ver-foto]').click(); const a = el('photo-lb').hidden; el('photo-lb-x').click(); await quieto(); await dorme(80); document.querySelector('#window-body .brand-body').click(); return [a, !!T.DLG]; }")
         check(r == [False, True], f"a foto maior e a janela por baixo ({r})")
         for response, sentence in (((500, {}), "Não consegui começar a busca. Tente de novo."), ((None, {}), WITHOUT)):
             api.responses["POST api/marcas"] = response
@@ -76,7 +76,7 @@ async def the_marks():
         api.responses["POST api/gostos"] = (200, {"gostos": {"amados": [], "odiados": []}})
         r = await pg.evaluate("""async () => { const a = await aviso(() => document.querySelector('[data-gosto=\"odiei\"][data-chave=\"b\"]').click()); return [a, await """ + UNDOES + """]; }""")
         check(r == ['"Café em cápsulas" saiu dos odiados Desfazer', "Desfeito"], f"tirar dos odiados e desfazer ({r})")
-        r = await pg.evaluate("async () => { await aviso(() => document.querySelector('[data-gosto=\"amei\"][data-chave=\"a\"]').click()); return !!el('gostoDesfazer'); }")
+        r = await pg.evaluate("async () => { await aviso(() => document.querySelector('[data-gosto=\"amei\"][data-chave=\"a\"]').click()); return !!el('taste-undo'); }")
         api.responses["POST api/gostos"] = (None, {})
         r = await pg.evaluate("() => " + UNDOES)
         check(r == WITHOUT, f"o Desfazer sem conexão ({r})")
@@ -99,21 +99,21 @@ async def the_rate():
                  ((200, {"estado": "pronto", "media": 4}), ["4de 5"])]
         for response, sentences in cases:
             api.responses["POST api/avaliar"] = response
-            r = await pg.evaluate("async () => { T.openRating('Café Sol', 'Café'); await ate(() => !document.querySelector('.marca-gira'), 2000); await dorme(30); const r = " + BODY + "; T.closeDialog(); await quieto(); return r; }")
+            r = await pg.evaluate("async () => { T.openRating('Café Sol', 'Café'); await ate(() => !document.querySelector('.brand-rotate'), 2000); await dorme(30); const r = " + BODY + "; T.closeDialog(); await quieto(); return r; }")
             check(all(f in r for f in sentences) and "Comparado com «Café»" in r, f"a avaliação, com {str(response)[:50]} ({r})")
         # fechar antes de a resposta vir; as leituras que falham continuam; o foco no Avaliar de novo fica
         api.responses["POST api/avaliar"] = (200, {"estado": "buscando"})
         api.responses["GET api/avaliar"] = in_order((200, {}), (None, {}), (200, {"estado": "pronto", "nada": True}))
         r = await pg.evaluate("""async () => { T.openRating('Café Sol'); T.closeDialog(); await quieto(); await dorme(40); T.readReview(); T.followsRating(); T.asksRating(); T.renderRating(); const a = !!T.DLG;
-          T.openRating('Café Sol'); await quieto(); T.readReview(); await quieto(); T.readReview(); await quieto(); const b = !!document.querySelector('.marca-gira'); T.readReview(); await quieto(); await dorme(40);
-          document.querySelector('[data-av]').focus(); T.renderRating(); const c = document.activeElement.dataset.av; document.querySelector('#jnCorpo').click(); el('jnX').focus(); T.renderRating(); return [a, b, c, """ + BODY + """, document.activeElement.id]; }""")
-        check(r[0] is False and r[1] is True and r[2] == "de-novo" and "Não achei avaliações desse produto." in r[3] and r[4] == "jnX", f"as leituras até a resposta ({r})")
+          T.openRating('Café Sol'); await quieto(); T.readReview(); await quieto(); T.readReview(); await quieto(); const b = !!document.querySelector('.brand-rotate'); T.readReview(); await quieto(); await dorme(40);
+          document.querySelector('[data-av]').focus(); T.renderRating(); const c = document.activeElement.dataset.av; document.querySelector('#window-body').click(); el('window-x').focus(); T.renderRating(); return [a, b, c, """ + BODY + """, document.activeElement.id]; }""")
+        check(r[0] is False and r[1] is True and r[2] == "de-novo" and "Não achei avaliações desse produto." in r[3] and r[4] == "window-x", f"as leituras até a resposta ({r})")
         api.responses["POST api/avaliar"] = (None, {})
         r = await pg.evaluate("async () => { document.querySelector('[data-av]').click(); T.closeDialog(); await quieto(); await dorme(40); return !!T.DLG; }")
         check(r is False, "fechada antes do erro: nada volta")
         # sem a IA, o Avaliar não abre; o Vocês amam e o odiado no Novo item
-        r = await pg.evaluate("""async () => { T.state.usar_ia = false; T.openRating('Café'); const a = [!!T.DLG, T.rateButton('Café')]; T.state.usar_ia = true; T.openAdd(); await dorme(60); const d = async (t) => { el('novoItem').value = t; T.tasteHint(); return txt('#addGosto'); };
-          const r = [await d('marca lua'), await d('Chá Lua'), await d('caf')]; el('addGosto').click(); document.querySelector('[data-usar-gosto]').click(); r.push(el('novoItem').value, el('addGosto').hidden); return a.concat(r); }""")
+        r = await pg.evaluate("""async () => { T.state.usar_ia = false; T.openRating('Café'); const a = [!!T.DLG, T.rateButton('Café')]; T.state.usar_ia = true; T.openAdd(); await dorme(60); const d = async (t) => { el('new-item').value = t; T.tasteHint(); return txt('#add-taste'); };
+          const r = [await d('marca lua'), await d('Chá Lua'), await d('caf')]; el('add-taste').click(); document.querySelector('[data-usar-gosto]').click(); r.push(el('new-item').value, el('add-taste').hidden); return a.concat(r); }""")
         check(r == [False, "", "Vocês marcaram a marca Marca Lua como odiada: amarga.", "Vocês marcaram Chá Lua como odiado.", "Vocês amam: Café Sol", "Café Sol", True], f"os gostos no Novo item ({r})")
 
 
@@ -133,7 +133,7 @@ async def the_good_price():
 async def the_keys():
     """O que o servidor não guardou não é dito como feito: o Apagar de cada chave, a escolha da IA e a cor."""
     async with screen(config=CFG) as (pg, api):
-        for bt, name in (("shApagar", "shopee"), ("alApagar", "aliexpress"), ("spApagar", "serpapi"), ("bApagar", "brave"), ("mlApagar", "ml"), ("iApagar", "instagram"), ("gApagar", "google")):
+        for bt, name in (("sh-delete", "shopee"), ("al-delete", "aliexpress"), ("sp-delete", "serpapi"), ("b-delete", "brave"), ("ml-delete", "ml"), ("i-delete", "instagram"), ("g-delete", "google")):
             r = []
             for response in ((500, {}), (403, {"erro": "Só quem administra o Home Assistant pode mudar isso."}), (None, {}), (200, {})):
                 api.responses["PUT api/integracoes"] = response
@@ -143,9 +143,9 @@ async def the_keys():
         for response, value, sentence in (((500, {}), "desligado", "Não consegui salvar. Tente de novo."), ((None, {}), "desligado", WITHOUT), ((200, {"sentido": {"modo": "correria", "correria": {"ok": True}}}), "correria", "O Gemini pelo CorrerIA não respondeu. Tente de novo."), ((200, {"sentido": {"modo": "correria", "erro": "Sem crédito.", "correria": {"ok": True}}}), "correria", "Sem conexão com o Home Assistant.")):
             api.responses["PUT api/integracoes"] = response
             api.responses["POST api/integracoes/testar"] = (200, {}) if "não respondeu" in sentence else (None, {})
-            r = await pg.evaluate("async (c) => { T.renderSemantic(c); muda('#iaSentido', 'correria'); await quieto(); await dorme(60); return [el('iaSentido').value, txt('#sentSt'), el('sentSt').className]; }", color)
-            check(r == [value, sentence, "ia-st erro"], f"a IA que reconhece o produto, com {response[0]} ({r})")
-        r = await pg.evaluate("() => { T.renderSemantic({sentido: {modo: 'correria', erro: 'Sem crédito.', correria: {ok: true}}}); const a = txt('#sentSt'); T.renderSemantic(null); const b = el('iaSentido').disabled; T.renderSemantic({sentido: {modo: 'correria', correria: {ok: true}}}); return [a, b, txt('#sentSt')]; }")
+            r = await pg.evaluate("async (c) => { T.renderSemantic(c); muda('#ai-direction', 'correria'); await quieto(); await dorme(60); return [el('ai-direction').value, txt('#sentSt'), el('sentSt').className]; }", color)
+            check(r == [value, sentence, "ai-st error"], f"a IA que reconhece o produto, com {response[0]} ({r})")
+        r = await pg.evaluate("() => { T.renderSemantic({sentido: {modo: 'correria', erro: 'Sem crédito.', correria: {ok: true}}}); const a = txt('#sentSt'); T.renderSemantic(null); const b = el('ai-direction').disabled; T.renderSemantic({sentido: {modo: 'correria', correria: {ok: true}}}); return [a, b, txt('#sentSt')]; }")
         check(r[:2] == ["Sem crédito.", True] and r[2].startswith("Acerta qual oferta"), f"o que a escolha diz ({r})")
         for response, sentence in (((500, {}), "Não consegui salvar a cor. Tente de novo."), ((None, {}), WITHOUT), ((200, {}), "Cor da casa")):
             api.responses["POST api/cor"] = response

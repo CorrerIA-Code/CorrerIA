@@ -17,7 +17,7 @@ YYMMDD, BR, ISO = DUE.strftime("%y%m%d"), DUE.strftime("%d/%m/%Y"), DUE.isoforma
 GS = "\x1d"
 LINK = f"https://id.gs1.org/01/0{SAUCE}/10/L77?17={YYMMDD}"
 FIELDS = """() => { const f = document.querySelector('dialog.modal form'), v = (s) => f.querySelector(s)?.value ?? null;
-  return { nome: v('#f-name'), detalhes: v('#f-details') ?? v('[name=details]'), cat: f.elements.cat.value, validade: v('#f-val'), lote: document.querySelector('#f-lote-f').hidden ? '' : v('#f-lote'), fotos: f.querySelectorAll('.pgrid .ph img, .photos img, [data-slot=photos] img').length }; }"""
+  return { nome: v('#f-name'), detalhes: v('#f-details') ?? v('[name=details]'), cat: f.elements.cat.value, validade: v('#f-val'), lote: document.querySelector('#f-batch-f').hidden ? '' : v('#f-batch'), fotos: f.querySelectorAll('.pgrid .ph img, .photos img, [data-slot=photos] img').length }; }"""
 # o leitor de mentira: devolve o que estiver em window.CODIGOS e conta as leituras; e guarda as câmeras abertas
 FAKE = """window.CODIGOS = []; window.VEZES = 0; window.CAMERAS = [];
   window.BarcodeDetector = class { constructor(o) { window.FORMATOS = o.formats; } static async getSupportedFormats() { return ['aztec', 'data_matrix', 'ean_13', 'itf', 'qr_code']; }
@@ -52,7 +52,7 @@ async def body(r, p):
         await pg.route("**/api/nfce/foto?ean=*", lambda route: route.fulfill(status=200, content_type="image/jpeg", body=jpg))
 
     async def new_item(pg):
-        await r.open(pg, "#/consumiveis", ".mscreen.cons .ia-li")
+        await r.open(pg, "#/consumiveis", ".mscreen.cons .ai-li")
         await r.add(pg, "consumivel")
         await pg.wait_for_selector("#f-name")
 
@@ -61,10 +61,10 @@ async def body(r, p):
 
     async def types(pg, code):
         await pg.click('dialog.modal [data-ed="codigo"]')
-        await pg.wait_for_selector("#cod-txt")
-        await pg.fill("#cod-txt", code)
+        await pg.wait_for_selector("#code-txt")
+        await pg.fill("#code-txt", code)
         await pg.click("dialog[open] [data-ok]")
-        await pg.wait_for_selector("#cod-txt", state="detached")
+        await pg.wait_for_selector("#code-txt", state="detached")
 
     b = await r.browser(p)
 
@@ -75,17 +75,17 @@ async def body(r, p):
         await route_list(pg)
         await new_item(pg)
         await pg.click('dialog.modal [data-ed="codigo"]')
-        await pg.wait_for_selector("#cod-txt")
+        await pg.wait_for_selector("#code-txt")
         r.eq([await pg.is_visible("[data-cod-cam]"), (await pg.text_content("[data-cod-msg]")).strip()], [False, "" if size == "pc" else "Este navegador não lê códigos pela câmera."], f"{tag} sem o leitor do navegador, só os números")
         await pg.click("dialog[open] [data-ok]")
-        r.eq(await pg.text_content("#err-cod-txt"), "Escreva os números ou cole o link do QR Code.", f"{tag} vazio")
-        await pg.fill("#cod-txt", "123")
-        r.check(await pg.is_hidden("#err-cod-txt"), f"{tag} escrevendo, o erro sai")
+        r.eq(await pg.text_content("#err-code-txt"), "Escreva os números ou cole o link do QR Code.", f"{tag} vazio")
+        await pg.fill("#code-txt", "123")
+        r.check(await pg.is_hidden("#err-code-txt"), f"{tag} escrevendo, o erro sai")
         await pg.keyboard.press("Enter")
-        r.eq(await pg.text_content("#err-cod-txt"), "Este código não é de um produto. Confira os números.", f"{tag} um número errado")
+        r.eq(await pg.text_content("#err-code-txt"), "Este código não é de um produto. Confira os números.", f"{tag} um número errado")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} a janela cabe")
         await r.shot(pg, f"numeros-{size}")
-        await pg.fill("#cod-txt", LINK)
+        await pg.fill("#code-txt", LINK)
         await pg.keyboard.press("Enter")
         await notice(pg, "Produto, validade e lote pelo código. Confira antes de salvar.")
         r.eq(await pg.evaluate(FIELDS), {"nome": "Molho de tomate", "detalhes": f"EAN {SAUCE}", "cat": "c-despensa", "validade": BR, "lote": "L77", "fotos": 1}, f"{tag} o link traz o produto, a validade e o lote")
@@ -127,7 +127,7 @@ async def body(r, p):
     await notice(pg, "Validade pelo código. Confira antes de salvar.")
     r.eq(await date_and_batch(), [BR, ""], "a validade entra, e o lote, que não veio com ela, sai")
     await types(pg, f"(01)0{SAUCE}(17){YYMMDD}(10)L77")
-    await pg.wait_for_function("() => document.querySelector('#f-lote')?.value === 'L77'")
+    await pg.wait_for_function("() => document.querySelector('#f-batch')?.value === 'L77'")
     await types(pg, f"(01)0{SAUCE}(17){YYMMDD}")
     await notice(pg, "Validade pelo código. Confira antes de salvar.")
     r.eq(await date_and_batch(), [BR, "L77"], "a mesma embalagem, por um código sem o lote: o lote fica")
@@ -240,7 +240,7 @@ async def body(r, p):
     r.check(await pg.evaluate(OVERFLOW), "a janela com a câmera cabe")
     await pg.evaluate("() => { window.QUADRO_RUIM = true; window.CODIGOS = ['https://exemplo.com.br/promocao']; }")
     await pg.wait_for_function("() => document.querySelector('[data-cod-msg]').textContent === 'Este código não é de um produto.'")
-    r.check(await pg.is_visible("#cod-txt"), "um código qualquer: a janela continua, também depois de um quadro ruim")
+    r.check(await pg.is_visible("#code-txt"), "um código qualquer: a janela continua, também depois de um quadro ruim")
     await pg.evaluate("(cs) => { window.VEZES = 0; window.CODIGOS = cs; }", [SAUCE])
     await pg.wait_for_function("() => window.VEZES > 0")
     await pg.evaluate("(cs) => { window.CODIGOS = cs; }", [SAUCE, f"010{SAUCE}17{YYMMDD}10L77{GS}21S1"])
@@ -259,15 +259,15 @@ async def body(r, p):
         await pg.evaluate("(e) => { window.ERRO_CAMERA = e; }", name)
         await pg.click('dialog.modal [data-ed="codigo"]')
         await pg.wait_for_function("(t) => document.querySelector('[data-cod-msg]')?.textContent === t", arg=sentence)
-        r.check(await pg.is_hidden("[data-cod-cam]") and await pg.is_visible("#cod-txt"), f"{name}: a frase e o campo dos números")
+        r.check(await pg.is_hidden("[data-cod-cam]") and await pg.is_visible("#code-txt"), f"{name}: a frase e o campo dos números")
         await pg.locator("dialog[open]").last.locator("[data-x]").click()
-        await pg.wait_for_selector("#cod-txt", state="detached")
+        await pg.wait_for_selector("#code-txt", state="detached")
     await pg.evaluate("() => { window.ERRO_CAMERA = ''; window.CAMERAS = []; window.CAMERA_LENTA = new Promise((f) => { window.SOLTA = f; }); }")
     await pg.click('dialog.modal [data-ed="codigo"]')
-    await pg.wait_for_selector("#cod-txt")
+    await pg.wait_for_selector("#code-txt")
     r.eq((await pg.text_content("[data-cod-msg]")).strip(), "Abrindo a câmera…", "enquanto a câmera abre")
     await pg.locator("dialog[open]").last.locator("[data-x]").click()
-    await pg.wait_for_selector("#cod-txt", state="detached")
+    await pg.wait_for_selector("#code-txt", state="detached")
     await pg.evaluate("() => { window.SOLTA(); window.CAMERA_LENTA = null; }")
     await pg.wait_for_function(LOOSE_ITEMS)
     r.check(True, "fechou antes de a câmera abrir: ela é solta")
@@ -280,7 +280,7 @@ async def body(r, p):
 
     async def note():
         await pg.evaluate("() => { window.CODIGOS = []; window.INV_T.openFiscalReceipt(); }")
-        await pg.wait_for_selector("dialog[open] #nfce-arq", state="attached")
+        await pg.wait_for_selector("dialog[open] #nfce-file", state="attached")
     await note()
     await pg.wait_for_selector('dialog[open] [data-nfce="qr"]')
     await pg.click('dialog[open] [data-nfce="qr"]')

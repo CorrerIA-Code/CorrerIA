@@ -11,12 +11,12 @@ from e2e_lib import CONTRAST, OVERFLOW, SIZES, main, short_date
 
 SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
 LONG = "Maria Aparecida de Souza Vasconcelos"
-FIELD = """() => { const f = document.querySelector('dialog[open] #f-emp-f'); if (!f) return null; const d = f.querySelector('[data-emp-dia]'), m = f.querySelector('input[name=empDia]:checked');
-  return { fechado: f.classList.contains('shut'), val: f.querySelector('.lbl').getAttribute('data-val'), nome: f.querySelector('#f-emp').value, desde: !d.hidden,
+FIELD = """() => { const f = document.querySelector('dialog[open] #f-lent-f'); if (!f) return null; const d = f.querySelector('[data-emp-dia]'), m = f.querySelector('input[name=empDia]:checked');
+  return { fechado: f.classList.contains('shut'), val: f.querySelector('.lbl').getAttribute('data-val'), nome: f.querySelector('#f-lent').value, desde: !d.hidden,
     marcado: m ? m.closest('label').textContent.trim() : null, mes: !f.querySelector('[data-emp-cal]').hidden }; }"""
-TAGS = """() => [...document.querySelectorAll('.irow')].filter((l) => l.querySelector('.emp-tag')).map((l) => [l.querySelector('.nm').textContent.trim(), l.querySelector('.emp-tag').textContent.trim()])"""
+TAGS = """() => [...document.querySelectorAll('.irow')].filter((l) => l.querySelector('.lent-tag')).map((l) => [l.querySelector('.nm').textContent.trim(), l.querySelector('.lent-tag').textContent.trim()])"""
 # a etiqueta dentro da linha e inteira (só o nome comprido termina em «…»), sem o que vem depois dela virar um pedaço de letra
-ROWS = """() => [...document.querySelectorAll('.irow')].filter((l) => l.querySelector('.emp-tag')).map((l) => { const t = l.querySelector('.emp-tag'), s = t.querySelector('span'), z = l.querySelector('.z'), m = l.querySelector('.meta').getBoundingClientRect(), r = t.getBoundingClientRect();
+ROWS = """() => [...document.querySelectorAll('.irow')].filter((l) => l.querySelector('.lent-tag')).map((l) => { const t = l.querySelector('.lent-tag'), s = t.querySelector('span'), z = l.querySelector('.z'), m = l.querySelector('.meta').getBoundingClientRect(), r = t.getBoundingClientRect();
   return { fora: r.right > m.right + 1 || r.left < m.left - 1, cortada: s.scrollWidth > s.clientWidth + 1, alto: Math.round(r.height), z: z && z.offsetParent ? Math.round(z.getBoundingClientRect().width) : null }; })"""
 
 
@@ -48,7 +48,7 @@ async def body(r, p):
 
     # -- sem uso: nada nos Filtros, na linha nem na ficha; no item novo e na cópia, o campo não existe
     await r.open(pg, "#/itens", "#results .irow")
-    r.eq((await pg.locator('[data-input="search-emp"]').count(), await pg.locator(".emp-tag").count()), (0, 0), "sem uso, sem o filtro e sem a etiqueta")
+    r.eq((await pg.locator('[data-input="search-emp"]').count(), await pg.locator(".lent-tag").count()), (0, 0), "sem uso, sem o filtro e sem a etiqueta")
     await r.open(pg, "#/i/sal-001", "dialog.sheet h1")
     r.eq(await pg.locator('[data-slot="item-emp"]').count(), 0, "nem na ficha")
     await pg.click('[data-act="item-dup"]')
@@ -59,15 +59,15 @@ async def body(r, p):
     # -- emprestar: o campo fechado diz Ninguém; com o nome, o Desde aparece, no Hoje
     await edit("sal-001")
     r.eq(await pg.evaluate(FIELD), {"fechado": True, "val": "Ninguém", "nome": "", "desde": False, "marcado": "Hoje", "mes": False}, "o campo fechado, sem ninguém")
-    r.eq(await pg.evaluate("[...document.querySelectorAll('#f-emp-l use, #f-emp-d use')].map((u) => u.getAttribute('href'))"), ["#i-user", "#i-calendar"], "cada título com o ícone dele")
-    await pg.click("#f-emp-l")
-    r.check(await pg.evaluate("document.activeElement.id") != "f-emp", "no celular, abrir o campo não abre o teclado")
-    await pg.click("#f-emp")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('#f-lent-l use, #f-lent-d use')].map((u) => u.getAttribute('href'))"), ["#i-user", "#i-calendar"], "cada título com o ícone dele")
+    await pg.click("#f-lent-l")
+    r.check(await pg.evaluate("document.activeElement.id") != "f-lent", "no celular, abrir o campo não abre o teclado")
+    await pg.click("#f-lent")
     r.eq(await pg.locator(".sug-box").count(), 0, "sem nomes de antes, sem sugestão")
-    await pg.fill("#f-emp", "Beto")
+    await pg.fill("#f-lent", "Beto")
     r.eq(await pg.evaluate(FIELD), {"fechado": False, "val": f"Beto desde {is_short(today)}", "nome": "Beto", "desde": True, "marcado": "Hoje", "mes": False}, "com o nome, o Desde em Hoje")
-    m = await pg.evaluate("""() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), c = [...document.querySelectorAll('#f-emp-f .chip')].map((x) => x.getBoundingClientRect());
-      return { ate: Math.round(q('#f-emp-d').top - q('#f-emp').bottom), titulo: Math.round(c[0].top - q('#f-emp-d').bottom), alto: c.map((x) => Math.round(x.height)), largo: Math.round(q('#f-emp').width - (c[1].right - c[0].left)), ultimo: Math.round(q('#f-emp').width - c[2].width) }; }""")
+    m = await pg.evaluate("""() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), c = [...document.querySelectorAll('#f-lent-f .chip')].map((x) => x.getBoundingClientRect());
+      return { ate: Math.round(q('#f-lent-d').top - q('#f-lent').bottom), titulo: Math.round(c[0].top - q('#f-lent-d').bottom), alto: c.map((x) => Math.round(x.height)), largo: Math.round(q('#f-lent').width - (c[1].right - c[0].left)), ultimo: Math.round(q('#f-lent').width - c[2].width) }; }""")
     r.eq(m, {"ate": 18, "titulo": 8, "alto": [50, 50, 50], "largo": 0, "ultimo": 0}, "o Desde 18 px embaixo do nome, e os três botões na largura do campo")
     await save()
     r.eq(is_lent("sal-001"), ("Beto", today.isoformat()), "gravou")
@@ -79,21 +79,21 @@ async def body(r, p):
     # -- o Outro abre o mês, até hoje; o dia escolhido vai para o botão
     await edit("sal-001")
     r.eq((await pg.evaluate(FIELD))["fechado"], False, "emprestado, o campo já vem aberto")
-    await pg.click("#f-emp-f [data-emp-outra]")
+    await pg.click("#f-lent-f [data-emp-outra]")
     r.eq((await pg.evaluate(FIELD))["mes"], True, "o Outro abre o mês")
     tomorrow = today + timedelta(days=1)
     if tomorrow.month == today.month:
-        r.check(await pg.locator(f'#f-emp-f [data-day="{tomorrow.isoformat()}"]').is_disabled(), "amanhã não dá para escolher")
-    await pg.click('#f-emp-f [data-cal="-1"]')
+        r.check(await pg.locator(f'#f-lent-f [data-day="{tomorrow.isoformat()}"]').is_disabled(), "amanhã não dá para escolher")
+    await pg.click('#f-lent-f [data-cal="-1"]')
     day = (today.replace(day=1) - timedelta(days=1)).replace(day=10)
-    await pg.click(f'#f-emp-f [data-day="{day.isoformat()}"]')
+    await pg.click(f'#f-lent-f [data-day="{day.isoformat()}"]')
     r.eq(await pg.evaluate(FIELD), {"fechado": False, "val": f"Beto desde {is_short(day)}", "nome": "Beto", "desde": True, "marcado": day.strftime("%d/%m/%Y"), "mes": False}, "o dia no botão, e o mês fecha")
-    await pg.click("#f-emp-f .chip:has-text('Ontem')")
+    await pg.click("#f-lent-f .chip:has-text('Ontem')")
     r.eq((await pg.evaluate(FIELD))["marcado"], "Ontem", "o Ontem de um toque")
-    await pg.click("#f-emp-f [data-emp-outra]")
-    await pg.click('#f-emp-f [data-cal="-1"]' if today.day > 1 else "#f-emp-l")
+    await pg.click("#f-lent-f [data-emp-outra]")
+    await pg.click('#f-lent-f [data-cal="-1"]' if today.day > 1 else "#f-lent-l")
     if today.day > 1:
-        await pg.click(f'#f-emp-f [data-day="{day.isoformat()}"]')
+        await pg.click(f'#f-lent-f [data-day="{day.isoformat()}"]')
         await save()
         r.eq(is_lent("sal-001"), ("Beto", day.isoformat()), "gravou o dia escolhido")
     else:
@@ -104,8 +104,8 @@ async def body(r, p):
     r.api("PUT", "api/items/sal-003", {"lentTo": ""})
     await pg.reload()
     await edit("coz-001")
-    await pg.click("#f-emp-l")
-    await pg.click("#f-emp")
+    await pg.click("#f-lent-l")
+    await pg.click("#f-lent")
     r.eq(await pg.locator(".sug-box .sug-op").all_inner_texts(), ["Carla", "Beto"], "as últimas pessoas, também quem já devolveu")
     await pg.locator(".sug-op", has_text="Carla").click()
     r.eq((await pg.evaluate(FIELD))["nome"], "Carla", "um toque escolhe")
@@ -116,15 +116,15 @@ async def body(r, p):
     names = {i["id"]: i["name"] for i in r.data()["items"]}
     await r.open(pg, "#/itens", "#results .irow")
     r.eq(sorted(map(tuple, await pg.evaluate(TAGS))), sorted([(names["sal-001"], "com Beto"), (names["coz-001"], "com Carla")]), "a etiqueta na linha")
-    g = pg.locator(".sf-grupo", has=pg.locator('[data-input="search-emp"]'))
+    g = pg.locator(".sf-group", has=pg.locator('[data-input="search-emp"]'))
     r.eq((await g.locator(".sf-t").inner_text(), await g.locator(".pk").all_inner_texts()), ("Mostrar", ["Todos os itens", "Emprestados"]), "o filtro aparece com algum emprestado")
     await g.locator(".pk", has_text="Emprestados").click()
     await pg.wait_for_function("() => document.querySelectorAll('#results .irow').length === 2")
     r.check("emp=1" in pg.url, f"o endereço guarda o filtro ({pg.url})")
-    await pg.click("#filtros-h")
-    r.eq((await pg.inner_text("#filtros-h .filtros-val")).strip(), "· Emprestados", "fechado, os Filtros dizem")
-    await pg.click("#filtros-h")
-    await pg.locator('.sf-grupo:has([data-input="search-room"]) .pk', has_text="Quarto").first.click()
+    await pg.click("#filters-h")
+    r.eq((await pg.inner_text("#filters-h .filters-val")).strip(), "· Emprestados", "fechado, os Filtros dizem")
+    await pg.click("#filters-h")
+    await pg.locator('.sf-group:has([data-input="search-room"]) .pk', has_text="Quarto").first.click()
     await pg.wait_for_selector("text=Nenhum item com esses filtros")
     await pg.click('#results [data-act="search-reset"]')
     await pg.wait_for_function("() => document.querySelectorAll('#results .irow').length > 2")
@@ -196,7 +196,7 @@ async def body(r, p):
     await pg.wait_for_selector("#f-name")
     r.eq(await pg.evaluate(FIELD), None, "no item novo, sem o Emprestado para")
     await pg.fill("#f-name", "Vaso de exemplo")
-    await pg.click("#f-marca-l")
+    await pg.click("#f-brand-l")
     await pg.fill("#f-brand", "Marca Y")
     await pg.fill("#f-model", "V1")
     await pg.click('[data-ed="again"]')
@@ -214,13 +214,13 @@ async def body(r, p):
     for size, theme_name in (("c390", "light"), ("estreito", "dark"), ("t1000", "light"), ("pc", "dark"), ("pc", "light")):
         ctx, pg = await r.page(b, size, theme_name, accent="ouro")
         for where, n in (("#/itens?emp=1", 3), ("#/c/sala", 3), ("#/bens", 1)):
-            await r.open(pg, where, ".emp-tag")
+            await r.open(pg, where, ".lent-tag")
             ls = await pg.evaluate(ROWS)
             r.eq(len(ls), n, f"{size} {theme_name} {where}: as etiquetas")
             r.check(all(not x["fora"] and x["alto"] <= 24 for x in ls) and sum(x["cortada"] for x in ls) <= 1 and all(x["z"] is None or x["z"] >= 60 for x in ls),
                     f"{size} {theme_name} {where}: a etiqueta dentro da linha, e o que vem depois com lugar ({ls})")
             r.check(await pg.evaluate(OVERFLOW), f"{size} {theme_name} {where}: sem rolagem para o lado")
-        c = await pg.evaluate(CONTRAST, [".emp-tag span"])
+        c = await pg.evaluate(CONTRAST, [".lent-tag span"])
         r.check(all(x and x >= 4.5 for x in c), f"{size} {theme_name}: contraste da etiqueta ({c})")
         await r.open(pg, "#/i/sal-002", '[data-slot="item-emp"]')
         stale = (today - timedelta(days=400)).strftime("%d/%m/%Y")

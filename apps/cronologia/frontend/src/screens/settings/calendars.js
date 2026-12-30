@@ -32,15 +32,15 @@ export const CalendarsScreen = (Base) => class extends Base {
         <div class="label">${c.name}</div>
         <div class="hint">${[this._calOwners().get(c.id) ? `de ${this._calOwners().get(c.id)}` : "", c.device, errors.get(c.id) ? "não carregou" : c.unavailable ? "indisponível" : c.canCreate ? (c.canUpdate ? "cria e edita" : "cria compromissos") : "só leitura"].filter(Boolean).join(" · ")}</div>
       </button>
-      <span class="abre-sep" aria-hidden="true"></span><label class="switch"><input type="checkbox" switch role="switch" .checked=${live(!c.hidden)} @change=${(e) => this._saveCalPrefs(c.id, { hidden: e.target.checked ? null : true })} aria-label="Mostrar ${c.name}" /><span class="track"></span></label>
+      <span class="opener-sep" aria-hidden="true"></span><label class="switch"><input type="checkbox" switch role="switch" .checked=${live(!c.hidden)} @change=${(e) => this._saveCalPrefs(c.id, { hidden: e.target.checked ? null : true })} aria-label="Mostrar ${c.name}" /><span class="track"></span></label>
     </div>`;
     return html`
       ${allItems.length ? this._searchField("cals", "Procurar nos calendários", !cals.length, side) : nothing}
       ${groups.map(
-        (g) => html`<div class="panel" data-resultados>
+        (g) => html`<div class="panel" data-results>
           ${this._secHead("calendar-days", g.label)}
           ${repeat(g.list, (c) => c.id, row)}
-          ${g.off.length ? html`<div class="cal-ocultos">${offFold(this, `cals:${g.label}`, "Ocultos", g.off.length, () => repeat(g.off, (c) => c.id, row))}</div>` : nothing}
+          ${g.off.length ? html`<div class="cal-hidden">${offFold(this, `cals:${g.label}`, "Ocultos", g.off.length, () => repeat(g.off, (c) => c.id, row))}</div>` : nothing}
         </div>`,
       )}
       <div class="panel" id="novos-eventos">
@@ -148,7 +148,7 @@ export const CalendarsScreen = (Base) => class extends Base {
     if (!c.canCreate || !peopleList.length) return nothing;
     const f = this._form;
     const bt = (name, label, av) => html`<button class="pick person ${name ? "list" : ""} ${foldText(f.dono || "") === foldText(name) ? "on" : ""}" style=${personColor(this, name)} @click=${() => this._setForm({ dono: name })}><span class="avatar sm">${av}</span><span>${label}</span></button>`;
-    return html`<div class="field cal-dono">
+    return html`<div class="field cal-owner">
       <span class="flabel">De quem</span>
       <div class="chip-row">${peopleList.map((p) => bt(p.name, p.name, p.name.trim().charAt(0).toUpperCase()))}${bt("", "Ninguém", icon("users"))}</div>
     </div>`;

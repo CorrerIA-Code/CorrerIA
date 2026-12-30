@@ -16,6 +16,6 @@ test("Minhas listas não renderiza seção Inativas (que fica só em Mais › Li
 test("Cartão do Agora expande sem max-width fixo e janelas têm divisória de campos fixos", () => {
   const block = /\.home-top > \.hero \{[^}]*\}/.exec(cssSrc)[0]; // A folha direto na grade do alto, da altura do Resumo
   assert.doesNotMatch(block, /max-width/);
-  assert.match(cssSrc, /\.sheet\s+\.field:not\(\.dobravel\):has\(\+\s*\.field\.dobravel\)/);
-  assert.match(cssSrc, /\.sheet\s+\.field\.dobravel\s*\+\s*\.field:not\(\.dobravel\)/);
+  assert.match(cssSrc, /\.sheet\s+\.field:not\(\.foldable\):has\(\+\s*\.field\.foldable\)/);
+  assert.match(cssSrc, /\.sheet\s+\.field\.foldable\s*\+\s*\.field:not\(\.foldable\)/);
 });

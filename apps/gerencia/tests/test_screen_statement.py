@@ -51,7 +51,7 @@ class BankStatementScreen(Screen):
 
     def choose(self, content, name="extrato.ofx"):
         with self.pg.expect_file_chooser() as fc:
-            self.pg.click('#folhas [data-a="ext-arq"]')
+            self.pg.click('#sheets [data-a="ext-arq"]')
         fc.value.set_files({"name": name, "mimeType": "application/octet-stream", "buffer": content})
         self.pg.wait_for_function("() => { const s = window.GERENCIA_TESTE.AIS; return s && s.etapa !== 'lendo' && (s.etapa === 'revisao' || s.erro); }")
         self.wait()
@@ -60,21 +60,21 @@ class BankStatementScreen(Screen):
         """Início › Adicionar › Trazer o extrato › o arquivo."""
         self.go_to("inicio")
         self.click('#nav [data-a="novo"]')
-        self.click('#folhas .op[data-a="extrato"]')
+        self.click('#sheets .op[data-a="extrato"]')
         self.choose(content, name)
 
     def post_entry(self):
-        self.click('#folhas [data-a="ia-salvar"]')
+        self.click('#sheets [data-a="ia-salvar"]')
         self.pg.wait_for_function("() => !window.GERENCIA_TESTE.AIS")
         self.wait()
 
     def rows(self):
         """O nome, a linha de baixo e o botão da baixa de cada linha à vista."""
-        return self.js("""[...document.querySelectorAll('#folhas .ia-item')].map(e => [e.querySelector('.ia-item-t b').textContent, e.querySelector('.ia-item-t > span').innerText.trim(),
+        return self.js("""[...document.querySelectorAll('#sheets .ai-item')].map(e => [e.querySelector('.ai-item-t b').textContent, e.querySelector('.ai-item-t > span').innerText.trim(),
             (e.querySelector('[data-a="ia-estava"]') || {}).innerText || '', !e.classList.contains('off')])""")
 
     def found(self):
-        return self.text("#folhas .folha-corpo > p")
+        return self.text("#sheets .dialog-body > p")
 
     def entry(self, **which_ones):
         return [l for l in self.data()["lancamentos"] if all(l.get(k) == v for k, v in which_ones.items())]
@@ -89,23 +89,23 @@ class TestTheButton(BankStatementScreen):
             with self.subTest(ia=ia):
                 self.open_(base(bancos=BANKS, ajustes=aj))
                 self.click('#nav [data-a="novo"]')
-                self.assertTrue(self.visible('#folhas .op[data-a="extrato"]'))
-                self.assertEqual(self.visible('#folhas .op[data-a="ia"]'), ia == "ligada")
+                self.assertTrue(self.visible('#sheets .op[data-a="extrato"]'))
+                self.assertEqual(self.visible('#sheets .op[data-a="ia"]'), ia == "ligada")
                 self.js("(T.closeSheet(true), true)")
                 self.go_to("caixa")
                 self.click('#nav [data-a="novo"]')
-                self.assertTrue(self.visible('#folhas .imp-saldos[data-a="extrato"]'))
+                self.assertTrue(self.visible('#sheets .imp-balances[data-a="extrato"]'))
                 self.js("(T.closeSheet(true), true)")
                 self.go_to("investimentos")
                 self.click('#nav [data-a="novo"]')
-                self.assertEqual(self.account('#folhas [data-a="extrato"]'), 0, "o extrato é do caixa")
+                self.assertEqual(self.account('#sheets [data-a="extrato"]'), 0, "o extrato é do caixa")
                 self.js("(T.closeSheet(true), true)")
 
     def test_na_nova_despesa_o_voltar_volta_para_ela(self):
         self.open_(base(bancos=BANKS))
         self.go_to("caixa")
         self.click('#nav [data-a="novo"]')
-        self.click('#folhas .imp-saldos[data-a="extrato"]')
+        self.click('#sheets .imp-balances[data-a="extrato"]')
         self.assertEqual((self.sheet(), self.levels_list()), ("Trazer o extrato", 2))
         self.go_back()
         self.assertEqual((self.sheet(), self.levels_list()), ("Nova despesa", 1))
@@ -114,10 +114,10 @@ class TestTheButton(BankStatementScreen):
         self.open_(base(bancos=BANKS))
         self.bring(b"%PDF-1.4 nada")
         self.assertEqual(self.sheet(), "Trazer o extrato")
-        self.assertEqual(self.text("#folhas .msg-erro"), "Não consegui ler o arquivo. Esse arquivo é um PDF. No site do banco, escolha OFX ou CSV.")
+        self.assertEqual(self.text("#sheets .msg-error"), "Não consegui ler o arquivo. Esse arquivo é um PDF. No site do banco, escolha OFX ou CSV.")
         self.js("(window.__foi = 0, T.api.extrato = async () => { window.__foi++; }, true)")
         self.choose(b"x" * (3 * 1024 * 1024 + 1))
-        self.assertEqual((self.text("#folhas .msg-erro"), self.js("window.__foi")), ("Não consegui ler o arquivo. O arquivo é grande demais. Baixe um período menor.", 0), "nem chega a ir")
+        self.assertEqual((self.text("#sheets .msg-error"), self.js("window.__foi")), ("Não consegui ler o arquivo. O arquivo é grande demais. Baixe um período menor.", 0), "nem chega a ir")
         self.setUp()
         self.choose(ACCOUNT)
         self.assertEqual(self.sheet(), "Conferir lançamentos")
@@ -126,9 +126,9 @@ class TestTheButton(BankStatementScreen):
         self.open_(base(bancos=BANKS))
         self.js("(T.api.extrato = () => new Promise(r => { window.__solta = () => r({ lancamentos: [], investimentos: [] }); }), true)")
         self.click('#nav [data-a="novo"]')
-        self.click('#folhas .op[data-a="extrato"]')
+        self.click('#sheets .op[data-a="extrato"]')
         with self.pg.expect_file_chooser() as fc:
-            self.pg.click('#folhas [data-a="ext-arq"]')
+            self.pg.click('#sheets [data-a="ext-arq"]')
         fc.value.set_files({"name": "e.ofx", "mimeType": "text/plain", "buffer": ACCOUNT})
         self.pg.wait_for_function("() => !!window.__solta")
         self.assertIn("Lendo o arquivo…", self.sheet_text())
@@ -156,9 +156,9 @@ class TestCheck(BankStatementScreen):
                                          ["PAG BOLETO NET SERVICOS", "01/11", "Estava a pagar: Internet, 10/11", True],
                                          ["PGTO TITULO AGUAS DO VALE", "02/11", "Estava a pagar: Conta de água, 05/11", True]])
         self.assertNotIn("Situação", self.sheet_text(), "o extrato já diz que foi")
-        self.click('#folhas [data-a="recolher"][data-v="ia-rep"]')
+        self.click('#sheets [data-a="recolher"][data-v="ia-rep"]')
         self.assertEqual(self.rows()[-1], ["COMPRA CARTAO DEBITO SUPERMERCADO BOM PRECO", "27/10 · já lançado como Mercado", "", False])
-        self.assertEqual(self.text('#folhas [data-a="ia-salvar"]'), "Adicionar 4 · R$ 3.942")
+        self.assertEqual(self.text('#sheets [data-a="ia-salvar"]'), "Adicionar 4 · R$ 3.942")
         self.post_entry()
         self.assertEqual(self.notice(), "4 lançamentos do extrato")
         ls = self.data()["lancamentos"]
@@ -173,15 +173,15 @@ class TestCheck(BankStatementScreen):
         self.bring(ACCOUNT)
         self.assertEqual(self.found(), "Achei 5 lançamentos, todos já lançados.")
         self.assertEqual(self.rows(), [], "todos no grupo fechado")
-        self.assertTrue(self.pg.locator('#folhas [data-a="ia-salvar"]').is_disabled())
+        self.assertTrue(self.pg.locator('#sheets [data-a="ia-salvar"]').is_disabled())
 
     def test_lancar_separado(self):
         self.open_(self.home(lancamentos=[], recorrencias=[RECURRING]))
         self.bring(ofx(("2026-11-01", -120, "PAG BOLETO NET SERVICOS")))
         self.assertEqual(self.found(), "Achei 1 lançamento. Desmarque o que não quiser.")
-        self.click('#folhas [data-a="ia-estava"]')
-        self.assertEqual((self.sheet(), self.texts("#folhas .folha:last-child .op-t b")), ("Estava a pagar", ["É Internet, de 10/11", "Lançar separado"]))
-        self.click('#folhas [data-a="ia-estava-usar"][data-v=""]')
+        self.click('#sheets [data-a="ia-estava"]')
+        self.assertEqual((self.sheet(), self.texts("#sheets .page-sheet:last-child .op-t b")), ("Estava a pagar", ["É Internet, de 10/11", "Lançar separado"]))
+        self.click('#sheets [data-a="ia-estava-usar"][data-v=""]')
         self.assertEqual(self.rows()[0][2], "Separado de Internet, 10/11")
         self.post_entry()
         self.assertEqual([(l["descricao"], l.get("recorrencia")) for l in self.data()["lancamentos"]], [("PAG BOLETO NET SERVICOS", None)], "a Internet continua a pagar")
@@ -190,8 +190,8 @@ class TestCheck(BankStatementScreen):
         self.open_(self.home(lancamentos=[], recorrencias=[RECURRING]))
         self.bring(ofx(("2026-11-01", -120, "PAG BOLETO NET SERVICOS")))
         for v in ("", "1"):
-            self.click('#folhas [data-a="ia-estava"]')
-            self.click(f'#folhas [data-a="ia-estava-usar"][data-v="{v}"]')
+            self.click('#sheets [data-a="ia-estava"]')
+            self.click(f'#sheets [data-a="ia-estava-usar"][data-v="{v}"]')
         self.post_entry()
         self.assertEqual([(l["descricao"], l["pago"]) for l in self.data()["lancamentos"]], [("Internet", True)])
 
@@ -235,7 +235,7 @@ class TestCheck(BankStatementScreen):
         """A pessoa troca o nome depois, e o banco às vezes muda o dia ao efetivar."""
         self.open_(self.home(lancamentos=[dict(GROCERY, id="p", descricao="Presente do Davi", valor=80, data="2026-10-20", id_banco="ABC-1")], recorrencias=[]))
         self.bring(ofx(("2026-10-24", -80, "PIX ENVIADO LOJA", "ABC-1"), ("2026-10-20", -80, "PRESENTES DO CENTRO", "ABC-2")))
-        self.click('#folhas [data-a="recolher"][data-v="ia-rep"]')
+        self.click('#sheets [data-a="recolher"][data-v="ia-rep"]')
         self.assertEqual([(x[0], x[3]) for x in self.rows()], [("PRESENTES DO CENTRO", True), ("PIX ENVIADO LOJA", False)], "o outro id, do mesmo desenho, é outra compra")
 
     def test_a_conta_de_outro_banco_nao_explica(self):
@@ -255,7 +255,7 @@ class TestCheck(BankStatementScreen):
         self.open_(self.home(lancamentos=[purchase], recorrencias=[]))
         self.bring(ofx(("2026-10-10", -900, "PAGAMENTO CARTAO DE CREDITO"), ("2026-10-13", -333.3, "DEBITO AUTOMATICO 0098"), ("2026-10-14", -59.9, "PAGTO FATURA CELULAR")))
         self.assertEqual([x[0] for x in self.rows()], ["PAGTO FATURA CELULAR"], "a fatura do celular não é a do cartão")
-        self.click('#folhas [data-a="recolher"][data-v="ia-fora"]')
+        self.click('#sheets [data-a="recolher"][data-v="ia-fora"]')
         self.assertIn("A fatura já conta pelas compras dela. Marque se quiser lançar também o pagamento.", self.sheet_text())
         self.assertEqual([x[0] for x in self.rows()][1:], ["PAGAMENTO CARTAO DE CREDITO", "DEBITO AUTOMATICO 0098"], "pelo nome, e pelo total da fatura daqui")
 
@@ -268,7 +268,7 @@ class TestCheck(BankStatementScreen):
         self.open_(self.home(lancamentos=[WATER], recorrencias=[]))
         self.bring(ofx(("2026-11-02", -88.15, "PGTO TITULO AGUAS DO VALE"), ("2026-11-01", -10, "PADARIA")))
         self.js("T.api.save(Object.assign(T.clone(T.S.d), { lancamentos: T.S.d.lancamentos.map(l => Object.assign({}, l, { pago: true })) })).then(() => true)")
-        self.click('#folhas [data-a="ia-salvar"]')
+        self.click('#sheets [data-a="ia-salvar"]')
         self.pg.wait_for_function("() => { const s = window.GERENCIA_TESTE.AIS; return !s || s.itens.some(i => i.dup); }")
         self.wait()
         self.assertTrue(self.js("T.AIS.itens[0].dup"))
@@ -277,10 +277,10 @@ class TestCheck(BankStatementScreen):
     def test_adicionar_e_abrir_outro_e_o_voltar(self):
         self.open_(self.home(lancamentos=[], recorrencias=[]))
         self.bring(ofx(("2026-11-01", -10, "PADARIA")))
-        self.click('#folhas [data-a="ia-voltar"]')
+        self.click('#sheets [data-a="ia-voltar"]')
         self.assertEqual(self.sheet(), "Trazer o extrato", "volta para o arquivo")
         self.choose(ofx(("2026-11-01", -10, "PADARIA")))
-        self.click('#folhas [data-a="ia-outro"]')
+        self.click('#sheets [data-a="ia-outro"]')
         self.pg.wait_for_function("() => document.getElementById('toast').textContent.includes('Adicionado')")
         self.assertEqual((self.sheet(), self.js("document.activeElement.dataset.a")), ("Trazer o extrato", "ext-arq"))
         self.choose(ofx(("2026-11-01", -12, "FARMACIA", "Z9")))
@@ -307,7 +307,7 @@ class TestStatement(BankStatementScreen):
         purchase = {"id": "k", "tipo": "despesa", "descricao": "Tênis", "valor": 300, "data": "2026-10-28", "categoria": "c-mercado", "conta": "k-ana", "cartao": True, "pago": False}
         self.open_(base(bancos=BANKS, lancamentos=[purchase]))
         self.bring(ofx(("2026-10-28", -300, "LOJA DE CALCADOS"), ("2026-10-29", -20, "PADARIA"), card=True))
-        self.click('#folhas [data-a="recolher"][data-v="ia-rep"]')
+        self.click('#sheets [data-a="recolher"][data-v="ia-rep"]')
         self.assertEqual([(x[0], x[1], x[2]) for x in self.rows()], [("PADARIA", "29/10 · na fatura", ""), ("LOJA DE CALCADOS", "28/10 · na fatura · já lançado como Tênis", "")])
 
 
@@ -316,7 +316,7 @@ class TestVisual(BankStatementScreen):
         """Nada passa da tela, e nenhum botão da janela corta o texto (os só de ícone têm a área do toque maior que o desenho)."""
         r = self.pg.evaluate(WIDTH)
         self.assertEqual((r["passa"], r["fora"]), (False, []))
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas button')].filter(b => b.innerText.trim() && b.scrollWidth > b.clientWidth + 1).map(b => b.innerText)"), [])
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets button')].filter(b => b.innerText.trim() && b.scrollWidth > b.clientWidth + 1).map(b => b.innerText)"), [])
 
     def test_cabe_e_segue_as_medidas(self):
         try:
@@ -327,9 +327,9 @@ class TestVisual(BankStatementScreen):
                     self.js("(T.openBankStatement(), true)")
                     self.wait()
                     self.fits()
-                    self.assertEqual(round(self.pg.locator('#folhas [data-a="ext-arq"]').bounding_box()["height"]), 50)
+                    self.assertEqual(round(self.pg.locator('#sheets [data-a="ext-arq"]').bounding_box()["height"]), 50)
                     self.choose(ACCOUNT)
-                    self.click('#folhas [data-a="recolher"][data-v="ia-rep"]')
+                    self.click('#sheets [data-a="recolher"][data-v="ia-rep"]')
                     self.fits()
                     self.js("(T.closeSheet(true), true)")
                     self.go_to("caixa") if wid < 1000 else self.js("(T.S.ui.tab = 'caixa', T.render(), true)")

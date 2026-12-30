@@ -91,7 +91,7 @@ export const ListScreen = (Base) => class extends Base {
       return html`<section class="page">
         <div class="panel">
           <div class="empty">
-            <div class="em-icon">${icon("circle-alert")}</div>
+            <div class="emoji-icon">${icon("circle-alert")}</div>
             <h3>Lista não encontrada</h3>
             <p>A lista pode ter sido apagada ou renomeada${hasHA() ? " no Home Assistant" : ""}.</p>
           </div>
@@ -118,14 +118,14 @@ export const ListScreen = (Base) => class extends Base {
         ? this._renderItem(l, i, { selecting: true, selected: this._sel.keys.has(keyOf(i)), locked: this._bulkLocked(l, i) })
         : this._renderItem(l, i, { draggable: drags && inOrder && !isDone(i), selectable: canDelete && !isDone(i) && !this._bulkLocked(l, i) });
     const queue = sel ? nothing : this._renderQueue(id); // O que espera a conexão
-    const fold = () => (sel ? nothing : this._foldAll(".grp-h, .fila > .mais-head", false, 1));
+    const fold = () => (sel ? nothing : this._foldAll(".grp-h, .queue > .more-head", false, 1));
 
     return html`
       <section class="page ${sel ? "selecting-page" : ""}">
         <header class="brand-head list-brand">${this._renderBrandRow(((this.hass.user && this.hass.user.name) || "").trim().split(/\s+/)[0], l.id)}</header>
         <div class="detail-head">
           <button class="icon-btn" @click=${() => this._back()} aria-label="Voltar">${icon("chevron-left")}</button>
-          ${l.icon ? html`<span class="mais-ic page-ic" style=${color} aria-hidden="true">${icon(l.icon)}</span>` : nothing}
+          ${l.icon ? html`<span class="more-ic page-ic" style=${color} aria-hidden="true">${icon(l.icon)}</span>` : nothing}
           <div class="dh-text">
             ${/* Sem o nome do HA em cima */ ""}
             <h1 class="display">${l.name}</h1>
@@ -141,22 +141,22 @@ export const ListScreen = (Base) => class extends Base {
         ${l.items && l.items.length > 1 ? this._searchField("itens", taskOrItem(l, "Procurar tarefa", "Procurar item"), !!items && !items.length, fold()) : nothing}
         ${queue}
         ${l.unavailable
-          ? html`<div class="panel"><div class="empty"><div class="em-icon">${icon("circle-alert")}</div><h3>Lista indisponível</h3><p>O Home Assistant não está conseguindo falar com a integração desta lista agora. Confira a integração em Configurações › Dispositivos e serviços do Home Assistant.</p></div></div>`
+          ? html`<div class="panel"><div class="empty"><div class="emoji-icon">${icon("circle-alert")}</div><h3>Lista indisponível</h3><p>O Home Assistant não está conseguindo falar com a integração desta lista agora. Confira a integração em Configurações › Dispositivos e serviços do Home Assistant.</p></div></div>`
           : !items
             ? html`<div class="panel">${[70, 52, 84].map((w) => html`<div class="skeleton" style="width:${w}%"></div>`)}</div>`
             : pending.length
               ? html`${this._renderListGroupBy(l, pending)}
                   ${sel
                     ? this._renderSelHead(this._sel.keys, pending.filter((i) => !this._bulkLocked(l, i)).map(keyOf), (keys) => (this._sel = { ...this._sel, keys }), () => this._endSelect())
-                    : html`<div class="res-head">
+                    : html`<div class="result-head">
                     <p class="page-sub">${plural(pending.filter((i) => !isDone(i)).length, "pendente", "pendentes")}</p>
                     ${l.items && l.items.length > 1 ? nothing : fold()}
                     ${canDelete ? html`<button class="text-btn" @click=${() => this._startSelect(l)}>${icon("list-checks")}Selecionar</button>` : nothing}
                   </div>`}${this._listGroupNow(pending)
                   ? this._renderListGroups(l, pending, row)
-                  : html`<div class="panel items" data-resultados>${repeat(pending, keyOf, (i) => row(i, hasOrder(pending)))}</div>`}
+                  : html`<div class="panel items" data-results>${repeat(pending, keyOf, (i) => row(i, hasOrder(pending)))}</div>`}
                   ${sel
-                    ? html`<div class="sel-bar ${["dois", "tres", "dois quatro"][Number(canDelete) + Number(this._splitOn())]}">
+                    ? html`<div class="sel-bar ${["two-cols", "three-cols", "two-cols four-cols"][Number(canDelete) + Number(this._splitOn())]}">
                         ${canDelete ? this._renderSelDelete() : nothing}
                         <button class="btn outline" ?disabled=${!this._bulkRows().length} @click=${() => this._openSheet("move", { listId: l.id })}>${icon("arrow-right-left")}Mover</button>
                         ${this._renderSelSplit()}
@@ -170,21 +170,21 @@ export const ListScreen = (Base) => class extends Base {
                     ${total
                       ? html`<div class="big-stamp">RESOLVIDO</div>
                           <h3>Nada pendente</h3>`
-                      : html`<div class="em-icon">${icon(l.icon)}</div>
+                      : html`<div class="emoji-icon">${icon(l.icon)}</div>
                           <h3>Lista vazia</h3>
                           <p>${canCreate ? taskOrItem(l, "Toque em Adicionar para pôr a primeira tarefa.", "Toque em Adicionar para pôr o primeiro item.") : taskOrItem(l, "Esta lista não aceita tarefas novas por aqui.", "Esta lista não aceita itens novos por aqui.")}</p>`}
                   </div>
                 </div>`}
         ${/* Os Concluídos são o último grupo, com o Limpar no fim dele, aberto */ ""}
         ${done.length
-          ? html`<div class="panel items search-list list-grp feitos" data-resultados data-group="feitos">
+          ? html`<div class="panel items search-list list-grp completed-list" data-results data-group="feitos">
               <button type="button" class="grp-h" tabindex="-1" aria-expanded=${doneOpen ? "true" : "false"} @click=${() => {
                 this._haptic("light");
                 this._doneOpen = { ...this._doneOpen, [id]: !doneOpen };
               }}><span class="tile">${icon("circle-check")}</span><span class="grp-t"><b>Concluídos</b><span class="grp-n">${countOf(l, done.length)}</span></span></button>
               ${doneOpen
                 ? html`${repeat(done, keyOf, (i) => this._renderItem(l, i))}
-                    ${canDelete ? html`<button class="btn outline danger limpar" @click=${() => this._confirmClearDone(l)}>${icon("trash")}Limpar</button>` : nothing}`
+                    ${canDelete ? html`<button class="btn outline danger clear" @click=${() => this._confirmClearDone(l)}>${icon("trash")}Limpar</button>` : nothing}`
                 : nothing}
             </div>`
           : nothing}
@@ -227,14 +227,14 @@ export const ListScreen = (Base) => class extends Base {
       store.set(LIST_GROUP_KEY, k);
       this.requestUpdate();
     };
-    // Num cartão (.panel.alto-lista), como o Filtros e o Agrupar por do Buscar
-    return html`<div class="panel alto-lista"><button type="button" class="filters-label agrupar-l" id="lista-agrupar" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => {
+    // Num cartão (.panel.upper-list), como o Filtros e o Agrupar por do Buscar
+    return html`<div class="panel upper-list"><button type="button" class="filters-label grouping-l" id="list-grouping" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => {
         this._haptic("light");
         store.set(LIST_GROUP_CLOSED_KEY, !shut);
         this.requestUpdate();
       }}>${icon("layers", "lbl-ic")}Agrupar por${shut ? html`<span class="filters-val">· ${name}</span>` : nothing}</button>
-      <div class="incluir ${shut ? "shut" : ""}">
-        <div class="seg agrupar-seg" role="radiogroup" aria-labelledby="lista-agrupar" style="--n:${ops.length}">
+      <div class="include ${shut ? "shut" : ""}">
+        <div class="seg grouping-seg" role="radiogroup" aria-labelledby="list-grouping" style="--n:${ops.length}">
           ${ops.map(([k, n, ic]) => html`<button type="button" class=${cur === k ? "on" : ""} role="radio" aria-checked=${cur === k ? "true" : "false"} @click=${() => pick(k)}>${icon(ic)}<span>${n}</span></button>`)}
         </div>
       </div></div>`;
@@ -282,7 +282,7 @@ export const ListScreen = (Base) => class extends Base {
       const inOrder = (how !== "prazo" || g.id === "prazo:none") && hasOrder(g.rows);
       const id = `${l.id}|${g.id}`;
       const off = shut.has(id);
-      return html`<div class="panel items search-list list-grp" data-resultados data-group=${g.id}>
+      return html`<div class="panel items search-list list-grp" data-results data-group=${g.id}>
         <button type="button" class="grp-h" tabindex="-1" aria-expanded=${off ? "false" : "true"} @click=${() => {
           this._haptic("light");
           off ? shut.delete(id) : shut.add(id);
@@ -383,7 +383,7 @@ export const ListScreen = (Base) => class extends Base {
         </div>
         ${/* Os pontos do lado do nome, antes da alça, como na CronologIA */ ""}${this._renderPointsTag(l.id, item)}
         ${opts.adiar && !done && this._canSnooze(l, item)
-          ? html`<button type="button" class="adiar" aria-label="Adiar ${item.summary || ""}" @click=${() => this._openSnooze(l, item)}>${icon("calendar-clock")}<span>Adiar</span></button>`
+          ? html`<button type="button" class="snooze" aria-label="Adiar ${item.summary || ""}" @click=${() => this._openSnooze(l, item)}>${icon("calendar-clock")}<span>Adiar</span></button>`
           : nothing}
         ${opts.draggable
           ? html`<button class="grip" tabindex="-1" aria-label="Arrastar ${item.summary || ""}" @pointerdown=${(e) => this._dragStart(e, l, item)} @row-move=${(e) => this._dragStart(e, l, item)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>`
@@ -410,7 +410,7 @@ export const ListScreen = (Base) => class extends Base {
 
   /** The heading of a card of Agora: the icon, the title and the count (like Comece por aqui and Compras). */
   _cardHead(ic, title, n, tone = "") {
-    return html`<div class="mais-head due-head"><span class="mais-ic ${tone}" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2><small class="mh-count">${n}</small></div>`;
+    return html`<div class="more-head due-head"><span class="more-ic ${tone}" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2><small class="mh-count">${n}</small></div>`;
   }
 
   /**

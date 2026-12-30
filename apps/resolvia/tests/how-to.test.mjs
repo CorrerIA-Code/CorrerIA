@@ -227,7 +227,7 @@ describe("a tela: Como se faz", () => {
     b.on.click(ev);
     b.on.keydown(ev);
     assert.deepEqual([p.foi, ev.parou, b.aria], [["/app/a1b2c3d4_memoria/folha/limpar1"], 2, "Como se faz: Limpar o filtro do ar"]);
-    assert.match(b.attrs, /tag como/);
+    assert.match(b.attrs, /tag how-to/);
     for (const q of [screen({}), screen(undefined, { tem: true, abre: null }), screen(undefined, null)]) assert.equal(text(q._renderHow(sheet)), "");
     assert.equal(text(p._renderHow(null)), "");
   });

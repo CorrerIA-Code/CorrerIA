@@ -24,8 +24,8 @@ export function cashMonth() { return S.ui.cxMes || compToday(); }
 function navMonth(ym) {
   // Com O mês fecha, embaixo do nome, de que dia a que dia ele vai
   const sub = [compOn() ? rangeComp(ym) : '', ym === compToday() ? '' : 'voltar para hoje'].filter(Boolean).join(' · ');
-  return html`<div class="mes-nav"><button class="icbtn" data-a="cx-mes" data-v="-1" aria-label="Mês anterior">${ic('chevL')}</button>
-    <button class="mes-nome" data-a="cx-mes" data-v="0">${ic('calendar', 'ic-s')}${capitalize(monthName(ym))}${sub ? html`<small>${sub}</small>` : ''}</button>
+  return html`<div class="month-nav"><button class="icbtn" data-a="cx-mes" data-v="-1" aria-label="Mês anterior">${ic('chevL')}</button>
+    <button class="month-name" data-a="cx-mes" data-v="0">${ic('calendar', 'ic-s')}${capitalize(monthName(ym))}${sub ? html`<small>${sub}</small>` : ''}</button>
     <button class="icbtn" data-a="cx-mes" data-v="1" aria-label="Próximo mês">${ic('chev')}</button></div>`;
 }
 
@@ -35,8 +35,8 @@ export function cashScreen() {
   let page = doMerge(header('Caixa', html`<button class="icbtn" data-a="olho" aria-label="${S.oculto ? 'Mostrar' : 'Esconder'} valores">${ic(S.oculto ? 'eyeOff' : 'eye')}</button>`));
   page = doMerge(page, tabsHtml(CF_TABS, CF_TABS.some(([k]) => k === u.cxModo) ? u.cxModo : 'lista', 'cx-modo', 'Partes do Caixa', 'cx-abas'));
   if (!hasBox()) {
-    return doMerge(page, html`<div class="vazio"><b>Comece pelo que entra e sai todo mês.</b><br><br>
-      <div class="btns"><button class="btn nova" data-a="lanc-novo" data-v="despesa">${ic('minus')}Despesa</button>
+    return doMerge(page, html`<div class="empty-text"><b>Comece pelo que entra e sai todo mês.</b><br><br>
+      <div class="btns"><button class="btn new-button" data-a="lanc-novo" data-v="despesa">${ic('minus')}Despesa</button>
       <button class="btn out" data-a="lanc-novo" data-v="receita">${ic('plus')}Recebimento</button>
       <button class="btn out" data-a="ia" data-v="caixa">${ic('ia')}Ler com IA</button></div></div>`, u.cxModo === 'fluxo' ? piggyBanksCard() : '');
   }
@@ -47,9 +47,9 @@ export function cashScreen() {
 
 function cashSummaryHTML(ym) {
   const r = monthSummary(ym), [name, value] = wasLeft(r.sobra);
-  return html`<div class="cx-resumo">
-    <div><span>Entrou</span><b class="ent">${brl(r.entrou, 0)}</b>${r.aEntrar ? html`<small>+ ${brl(r.aEntrar, 0)} a receber</small>` : ''}</div>
-    <div><span>Saiu</span><b class="sai">${brl(r.saiu, 0)}</b>${r.aSair ? html`<small>+ ${brl(r.aSair, 0)} a pagar</small>` : ''}</div>
+  return html`<div class="cash-summary">
+    <div><span>Entrou</span><b class="incoming">${brl(r.entrou, 0)}</b>${r.aEntrar ? html`<small>+ ${brl(r.aEntrar, 0)} a receber</small>` : ''}</div>
+    <div><span>Saiu</span><b class="outgoing">${brl(r.saiu, 0)}</b>${r.aSair ? html`<small>+ ${brl(r.aSair, 0)} a pagar</small>` : ''}</div>
     <div><span>${name}</span><b>${value}</b><small>previsto ${brl(r.previsto, 0)}</small></div>${sameDayRow(ym)}</div>`;
 }
 // No mês de hoje, os gastos contra os do mês passado até o mesmo dia (o untilSameDay), no pé do Entrou, Saiu e Sobrou. Com O mês fecha noutro dia, só
@@ -57,8 +57,8 @@ function cashSummaryHTML(ym) {
 function sameDayRow(ym) {
   const c = ym === compToday() && ym === ymToday() ? untilSameDay() : null;
   if (!c) return '';
-  const how = c.dif ? html`<b class="${c.dif > 0 ? 'sai' : 'ent'}">${brl(Math.abs(c.dif), 0)} a ${c.dif > 0 ? 'mais' : 'menos'}</b> que` : 'o mesmo que';
-  return html`<p class="cx-mesmo">Até o dia ${c.dia}: ${how} em ${longMonth(c.antes)}</p>`;
+  const how = c.dif ? html`<b class="${c.dif > 0 ? 'outgoing' : 'incoming'}">${brl(Math.abs(c.dif), 0)} a ${c.dif > 0 ? 'mais' : 'menos'}</b> que` : 'o mesmo que';
+  return html`<p class="cash-same">Até o dia ${c.dia}: ${how} em ${longMonth(c.antes)}</p>`;
 }
 
 function cashList() {
@@ -67,10 +67,10 @@ function cashList() {
   // computador, em uma linha só quando há espaço) e embaixo a lista na largura toda
   const balanceTxt = current ? 'Saldo em caixa hoje' : ym < compToday() ? 'Saldo no fim do mês' : 'Saldo previsto no fim do mês';
   const balanceV = current ? cashBalance() : ym < compToday() ? cashBalance(endComp(ym)) : expectedBalance(ym);
-  const twoColumns = list => html`<div class="cx-duas"><div class="cx-lado">${navMonth(ym)}${cashSummaryHTML(ym)}<div class="cx-saldo"><div><span>${balanceTxt}</span><b>${brl(balanceV)}</b>${current ? html`<small>${compOn() ? 'Em ' + monthDay(endComp(ym)) : 'No fim do mês'}: ${brl(expectedBalance(ym), 0)}</small>` : ''}</div>
-    ${current ? html`<button class="btn peq" data-a="cx-ajuste">${ic('sliders', 'ic-s')}Ajustar saldo</button>` : ''}</div></div><div class="cx-lista" data-resultados>${list}</div></div>`;
+  const twoColumns = list => html`<div class="cash-two"><div class="cash-side">${navMonth(ym)}${cashSummaryHTML(ym)}<div class="cash-balance"><div><span>${balanceTxt}</span><b>${brl(balanceV)}</b>${current ? html`<small>${compOn() ? 'Em ' + monthDay(endComp(ym)) : 'No fim do mês'}: ${brl(expectedBalance(ym), 0)}</small>` : ''}</div>
+    ${current ? html`<button class="btn small" data-a="cx-ajuste">${ic('sliders', 'ic-s')}Ajustar saldo</button>` : ''}</div></div><div class="cash-list" data-results>${list}</div></div>`;
   const CF_F = [['tudo', 'Tudo'], ['entradas', 'Entradas'], ['saidas', 'Saídas'], ['pendentes', 'A pagar e receber']];
-  // O Filtros e o Agrupar por num cartão só (.card.alto-lista)
+  // O Filtros e o Agrupar por num cartão só (.card.upper-list)
   const filHtml = filtersHtml('caixa', (CF_F.find(([k]) => k === u.cxFiltro) || CF_F[0])[1], html`<div class="chips c4">${CF_F.map(([k, n]) =>
     html`<button class="chip${u.cxFiltro === k ? ' on' : ''}" data-a="cx-filtro" data-v="${k}">${ic({ tudo: 'layers', entradas: 'plus', saidas: 'minus', pendentes: 'clock' }[k], 'ic-s')}${n}</button>`)}</div>`);
   let itemList = entriesBetween(ym, ym);
@@ -109,14 +109,14 @@ function cashList() {
       : statements.map(f => ({ dc: f.dc, html: statementRow(f), net: -f.total, ord: 2, f }))),
   ].sort((a, b) => a.dc < b.dc ? -1 : a.dc > b.dc ? 1 : a.ord - b.ord);
   // o Procurar no alto da lista, com o Abrir tudo e o Fechar tudo ao lado; também no Nenhum
-  const fold = html`<button type="button" class="dobrar-tudo" data-cabecas=".cx-grupo > .cx-grupo-h" data-escopo="#app" data-min="1" hidden></button>`;
-  const search = html`<div class="busca-linha cx-busca-linha"><div class="busca cx-busca">${ic('search', 'ic-s')}<input id="cx-q" type="search" data-ui="cx-busca" .value=${valorVivo(u.cxBusca || '')} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar nos lançamentos"><kbd aria-hidden="true">/</kbd>
+  const fold = html`<button type="button" class="fold-all-button" data-cabecas=".cash-group > .cash-group-h" data-escopo="#app" data-min="1" hidden></button>`;
+  const search = html`<div class="search-line cash-search-line"><div class="search cash-search">${ic('search', 'ic-s')}<input id="cash-q" type="search" data-ui="cx-busca" .value=${valorVivo(u.cxBusca || '')} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar nos lançamentos"><kbd aria-hidden="true">/</kbd>
     ${u.cxBusca ? html`<button class="icbtn mini" data-a="cx-busca-limpar" aria-label="Limpar a busca">${ic('x', 'ic-s')}</button>` : ''}</div>${fold}</div>`;
   const month = monthName(ym).split(' ')[0];
   const list = inputs.length ? chunks([sel.cab, cashGroups(inputs, how, hj), sel.pe])
-    : html`<div class="vazio">${q ? nothingFound({ 'data-a': 'cx-busca-limpar' }, ` em ${month}`) : html`Nada ${u.cxFiltro === 'tudo' ? 'lançado' : 'com esse filtro'} em ${month}.<br><br>
-      <button class="btn nova" data-a="lanc-novo" data-v="despesa">${ic('plus')}Lançar</button>`}</div>`;
-  return html`${search}<div class="card alto-lista">${filHtml}${inputs.length ? cashGroupByHtml() : ''}</div>${twoColumns(list)}`;
+    : html`<div class="empty-text">${q ? nothingFound({ 'data-a': 'cx-busca-limpar' }, ` em ${month}`) : html`Nada ${u.cxFiltro === 'tudo' ? 'lançado' : 'com esse filtro'} em ${month}.<br><br>
+      <button class="btn new-button" data-a="lanc-novo" data-v="despesa">${ic('plus')}Lançar</button>`}</div>`;
+  return html`${search}<div class="card upper-list">${filHtml}${inputs.length ? cashGroupByHtml() : ''}</div>${twoColumns(list)}`;
 }
 
 /* --------- Agrupar por: o título pequeno que fecha o bloco (fechado, o escolhido ao lado), as escolhas numa barra só, do mesmo tamanho; cada grupo
@@ -136,19 +136,19 @@ export function groupByHtml(key, options, current, attributes) {
   if (options.length < 2) return '';  // só com duas escolhas ou mais (com uma só, os grupos dela ficam)
   const shut = closedTop('agrupar-fechado', key);
   const name = (options.find(o => o[0] === current) || options[0])[1];
-  return html`<div class="agrupar${shut ? ' fechado' : ''}"><button class="agrupar-l" id="agrupar-${key}" tabindex="-1" data-a="agrupar-dobra" data-v="${key}" aria-expanded="${!shut}">${ic('layers', 'ic-s')}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${name}</span>` : ''}</button>
-    ${shut ? '' : html`<div class="seg agrupar-seg" role="radiogroup" aria-labelledby="agrupar-${key}" style="--n:${options.length}">${options.map(([k, n, i]) =>
+  return html`<div class="grouping${shut ? ' is-closed' : ''}"><button class="grouping-l" id="grouping-${key}" tabindex="-1" data-a="agrupar-dobra" data-v="${key}" aria-expanded="${!shut}">${ic('layers', 'ic-s')}<span>Agrupar por</span>${shut ? html`<span class="grouping-val">· ${name}</span>` : ''}</button>
+    ${shut ? '' : html`<div class="seg grouping-seg" role="radiogroup" aria-labelledby="grouping-${key}" style="--n:${options.length}">${options.map(([k, n, i]) =>
       html`<button class="${k === current ? 'on' : ''}" role="radio" aria-checked="${k === current}" ${attrs(attributes(k))}>${ic(i, 'ic-s')}<span>${n}</span></button>`)}</div>`}</div>`;
 }
 // o bloco dos filtros, com o escolhido ao lado do nome quando fechado (o aparelho lembra) (o mesmo bloco, com outro nome e ícone, para o
 // Horizonte da Evolução)
 export function filtersHtml(key, val, body, title = 'Filtros', iconName = 'sliders-horizontal') {
   const shut = closedTop('filtros-fechado', key);
-  return html`<div class="agrupar filtros${shut ? ' fechado' : ''}"><button class="agrupar-l" id="filtros-${key}" tabindex="-1" data-a="filtros-dobra" data-v="${key}" aria-expanded="${!shut}">${ic(iconName, 'ic-s')}<span>${title}</span>${shut ? html`<span class="agrupar-val">· ${val}</span>` : ''}</button>
-    ${shut ? '' : html`<div class="filtros-corpo">${body}</div>`}</div>`;
+  return html`<div class="grouping filters${shut ? ' is-closed' : ''}"><button class="grouping-l" id="filters-${key}" tabindex="-1" data-a="filtros-dobra" data-v="${key}" aria-expanded="${!shut}">${ic(iconName, 'ic-s')}<span>${title}</span>${shut ? html`<span class="grouping-val">· ${val}</span>` : ''}</button>
+    ${shut ? '' : html`<div class="filters-body">${body}</div>`}</div>`;
 }
 const cashGroupByHtml = () => S.lsel ? '' : groupByHtml('caixa', CF_GROUP_BY, cashGroupBy(), k => ({ 'data-a': 'cx-agrupar', 'data-v': k }));
-// As linhas de cada grupo numa .cx-itens, cada uma (com os descontos ou as compras da fatura aberta) numa .cx-it; no computador, em duas colunas; no
+// As linhas de cada grupo numa .cash-items, cada uma (com os descontos ou as compras da fatura aberta) numa .cash-it; no computador, em duas colunas; no
 // celular, como antes
 function cashGroups(inputs, how, hj) {
   const closed = new Set(store.get('cx-grupos', []));
@@ -165,7 +165,7 @@ function cashGroups(inputs, how, hj) {
     if (how === 'categoria') return k === '_ajuste' ? ['Ajuste de saldo', 'sliders', '#B5B9C2'] : k ? [catOf(k).nome, 'tag', catColor({ categoria: k })] : ['Sem categoria', 'tag', '#B5B9C2'];
     if (how === 'conta') { const c = accountOf(k); return c ? [accountName(c), c.cartao ? 'card' : 'bank', colorOk(bankOf(c.banco)?.cor) || '#B5B9C2'] : ['Sem conta', 'wallet', '#B5B9C2']; }
     if (how === 'nenhum') return ['Lançamentos', 'list-checks', 'var(--accent)'];
-    return { atras: ['Atrasados', 'alert', 'var(--danger)'], pend: ['A pagar e receber', 'clock', 'var(--terc)'], pago: ['Pagos e recebidos', 'check', 'var(--good)'] }[k];
+    return { atras: ['Atrasados', 'alert', 'var(--danger)'], pend: ['A pagar e receber', 'clock', 'var(--third)'], pago: ['Pagos e recebidos', 'check', 'var(--good)'] }[k];
   };
   const m = new Map();
   for (const e of inputs) { const k = key(e); if (!m.has(k)) m.set(k, []); m.get(k).push(e); }
@@ -174,9 +174,9 @@ function cashGroups(inputs, how, hj) {
     : [...m.keys()].sort((a, b) => (a === '') - (b === '') || (how === 'categoria' ? Math.abs(total(m.get(b))) - Math.abs(total(m.get(a))) : info(a)[0].localeCompare(info(b)[0], 'pt-BR')));
   return chunks(order.map(k => {
     const es = m.get(k), [name, iconName, color] = info(k), net = total(es), id = how + ':' + (k || '-'), off = closed.has(id);
-    return html`<section class="cx-grupo${how === 'data' ? ' dia' : ''}${off ? ' fechado' : ''}"><button class="cx-grupo-h" tabindex="-1" data-a="cx-grupo" data-v="${id}" aria-expanded="${!off}">
-      <span class="ini" style="--c:${color}">${ic(iconName)}</span><span class="cx-grupo-t"><b>${name}</b><span>${plural(es.length, 'lançamento', 'lançamentos')}</span></span>
-      <span class="cx-grupo-v ${net >= 0 ? 'ent' : 'sai'}">${net >= 0 ? '+' : '−'} ${brl(Math.abs(net), 0)}</span></button>${off ? '' : html`<div class="cx-itens">${es.map(e => html`<div class="cx-it">${e.html}</div>`)}</div>`}</section>`;
+    return html`<section class="cash-group${how === 'data' ? ' day' : ''}${off ? ' is-closed' : ''}"><button class="cash-group-h" tabindex="-1" data-a="cx-grupo" data-v="${id}" aria-expanded="${!off}">
+      <span class="home" style="--c:${color}">${ic(iconName)}</span><span class="cash-group-t"><b>${name}</b><span>${plural(es.length, 'lançamento', 'lançamentos')}</span></span>
+      <span class="cash-group-v ${net >= 0 ? 'incoming' : 'outgoing'}">${net >= 0 ? '+' : '−'} ${brl(Math.abs(net), 0)}</span></button>${off ? '' : html`<div class="cash-items">${es.map(e => html`<div class="cash-it">${e.html}</div>`)}</div>`}</section>`;
   }));
 }
 
@@ -193,14 +193,14 @@ export function entryById(l, q) {
 }
 const canSelect = l => !String(l.id).startsWith('d:') && !l.desconto && !(l.vinculo && !isRec(l)) && !l.ajuste && !isContribution(l);
 let LSEL_KIND = '';
-const NO_BRAND = html`<span class="lmarca-vaga" aria-hidden="true"></span>`;  // A coluna da marca, na linha que não se marca
+const NO_BRAND = html`<span class="brand-logo-slot" aria-hidden="true"></span>`;  // A coluna da marca, na linha que não se marca
 function selEntry(itemList, visible) {
   const LS = S.lsel;
   if (!LS) {
     LSEL_KIND = '';
     const n = itemList.filter(l => !l.desconto).length;
     // O Abrir tudo e o Fechar tudo dos grupos foram para o lado do Procurar
-    const selBt = itemList.some(canSelect) ? html`<button class="btn peq" data-a="lsel-comecar">${ic('list-checks', 'ic-s')}Selecionar</button>` : '';
+    const selBt = itemList.some(canSelect) ? html`<button class="btn small" data-a="lsel-comecar">${ic('list-checks', 'ic-s')}Selecionar</button>` : '';
     return { cab: selBt ? html`<div class="lsum"><span>${plural(n, 'lançamento', 'lançamentos')}</span>${selBt}</div>` : '', pe: '' };
   }
   const ofList = new Map(itemList.filter(canSelect).map(l => [l.id, l]));
@@ -215,8 +215,8 @@ function selEntry(itemList, visible) {
   const name = plural(n, 'lançamento', 'lançamentos');
   return {
     cab: html`<div class="lsum sel"><button class="icbtn" data-a="lsel-fim" aria-label="Cancelar seleção">${ic('x')}</button><span class="sel-n">${n ? plural(n, 'selecionado', 'selecionados') : 'Selecionar'}</span>${n ? html`<b>${brl(total)}</b>` : ''}
-      <button class="btn peq" data-a="lsel-todos" ?disabled=${!theyCan.length}>${ic('list-checks', 'ic-s')}${allItems ? 'Nenhum' : 'Todos'}</button></div>`,
-    pe: html`<div class="selbar"><button class="btn perigo" data-a="lsel-apagar" ?disabled=${!n}>${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="lsel-alterar" ?disabled=${!n}>${ic('edit', 'ic-s')}${n ? 'Alterar ' + name : 'Alterar'}</button></div>`,
+      <button class="btn small" data-a="lsel-todos" ?disabled=${!theyCan.length}>${ic('list-checks', 'ic-s')}${allItems ? 'Nenhum' : 'Todos'}</button></div>`,
+    pe: html`<div class="selbar"><button class="btn risk" data-a="lsel-apagar" ?disabled=${!n}>${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="lsel-alterar" ?disabled=${!n}>${ic('edit', 'ic-s')}${n ? 'Alterar ' + name : 'Alterar'}</button></div>`,
   };
 }
 const lselMarked = () => {
@@ -243,10 +243,10 @@ export function lselEdit() {
     const rec = LT.tipo === 'receita', n = plural(LT.ids.length, 'lançamento', 'lançamentos');
     const chip = (k, val, labelText, extra = null) => html`<button class="chip${LT[k] === val ? ' on' : ''}" data-a="lt-set" data-k="${k}" data-v="${val}" ${attrs(extra)}>${labelText}</button>`;
     const cats = S.d.categorias.filter(c => c.tipo === LT.tipo && c.id !== 'c-investimentos');
-    let c = doMerge(html`<div class="campo"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${chip('cat', LT_KEEP, html`${ic('check', 'ic-s')}Manter`)}${cats.map(k =>
-      chip('cat', k.id, html`<span class="bol"></span>${k.nome}`, { style: `--c:${colorOk(k.cor) || '#B5B9C2'}` }))}</div></div>`);
+    let c = doMerge(html`<div class="form-field"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${chip('cat', LT_KEEP, html`${ic('check', 'ic-s')}Manter`)}${cats.map(k =>
+      chip('cat', k.id, html`<span class="boleto"></span>${k.nome}`, { style: `--c:${colorOk(k.cor) || '#B5B9C2'}` }))}</div></div>`);
     // no cartão, quem paga é a fatura
-    c = doMerge(c, (!LT.cartao) ? html`<div class="campo"><div class="lbl">Situação</div><div class="chips c3" style="margin:0">${chip('sit', LT_KEEP, html`${ic('check', 'ic-s')}Manter`)}${chip('sit', 'pago', chunks([ic('wallet', 'ic-s'), rec ? 'Recebido' : 'Pago']))}${chip('sit', 'aberto', chunks([ic('clock', 'ic-s'), rec ? 'A receber' : 'A pagar']))}</div></div>` : '');
+    c = doMerge(c, (!LT.cartao) ? html`<div class="form-field"><div class="lbl">Situação</div><div class="chips c3" style="margin:0">${chip('sit', LT_KEEP, html`${ic('check', 'ic-s')}Manter`)}${chip('sit', 'pago', chunks([ic('wallet', 'ic-s'), rec ? 'Recebido' : 'Pago']))}${chip('sit', 'aberto', chunks([ic('clock', 'ic-s'), rec ? 'A receber' : 'A pagar']))}</div></div>` : '');
     return { titulo: `Alterar ${n}`, icone: 'edit', corpo: c,
       pe: html`<button class="btn pri" data-a="lt-ok">${ic('check')}Salvar</button>` };
   });
@@ -294,7 +294,7 @@ function deleteBatch(d, ls) {
 }
 // segurar o dedo num lançamento (no celular, o contextmenu) começa o Selecionar com ele marcado, como nos outros apps
 document.addEventListener('contextmenu', ev => {
-  const row = ev.target.closest && ev.target.closest('.cx-lista .lanc[data-id]');
+  const row = ev.target.closest && ev.target.closest('.cash-list .entry[data-id]');
   if (!row || S.lsel) return;
   const l = findEntry(row.dataset.id);
   if (!l || !canSelect(l)) return;
@@ -318,21 +318,21 @@ export function entryRow(l, insideStatement, op = {}) {
   const extras = [l.parcela ? 'parcela\u00a0' + l.parcela : '', l.recorrencia ? 'fixo' : '', insideStatement === true ? fDataC(pData(l.data)) : '',
     l.desconto ? 'descontado de ' + (l.paiDesc || 'recebimento') : '', l.vinculo && !isRec(l) ? 'baixa com ' + linkName(l) : ''].filter(Boolean);
   const apo = isContribution(l);
-  const state = op.tag ? html`<span class="tag alerta">${op.tag}</span>` : l.pago || insideStatement || l.desconto || l.vinculo ? '' : html`<span class="tag ${behind ? 'alerta' : 'pend'}">${behind ? (rec || apo ? 'Atrasado' : 'Atrasada') : (isReversal(l) ? 'A descontar' : rec ? 'A receber' : apo ? 'A aplicar' : 'A pagar')}</span>`;
+  const state = op.tag ? html`<span class="tag warning">${op.tag}</span>` : l.pago || insideStatement || l.desconto || l.vinculo ? '' : html`<span class="tag ${behind ? 'warning' : 'pending'}">${behind ? (rec || apo ? 'Atrasado' : 'Atrasada') : (isReversal(l) ? 'A descontar' : rec ? 'A receber' : apo ? 'A aplicar' : 'A pagar')}</span>`;
   // como no CronologIA: o que já foi pago fica verde, com o visto; o que falta tem o círculo do lado para dar baixa
   const lowers = !insideStatement && !l.desconto && !l.vinculo && !l.ajuste;
   const verbWord = rec ? 'Recebi' : apo ? 'Apliquei' : 'Paguei', done = rec ? 'Recebido' : apo ? 'Aplicado' : 'Pago';
   const LS = S.lsel, can = LS && canSelect(l) && (!LSEL_KIND || l.tipo === LSEL_KIND), on = can && LS.has(l.id);
   // A marca do Selecionar é o primeiro da linha, antes da inicial; fora da seleção, o visto da baixa continua no fim
-  const selBrand = !LS ? '' : can ? html`<span class="lmarca${on ? ' on' : ''}" aria-hidden="true">${ic('check')}</span>` : NO_BRAND;
+  const selBrand = !LS ? '' : can ? html`<span class="brand-logo${on ? ' on' : ''}" aria-hidden="true">${ic('check')}</span>` : NO_BRAND;
   const brand = LS ? ''
-    : !lowers ? '' : l.pago ? html`<span class="visto on" role="img" aria-label="${done}" title="${done}">${ic('check')}</span>`
-    : html`<button class="visto${behind ? ' atras' : ''}" data-a="lanc-pagar" data-id="${l.id}" aria-label="${verbWord}: ${l.descricao}" title="${verbWord}">${ic('check')}</button>`;
+    : !lowers ? '' : l.pago ? html`<span class="watched on" role="img" aria-label="${done}" title="${done}">${ic('check')}</span>`
+    : html`<button class="watched${behind ? ' behind' : ''}" data-a="lanc-pagar" data-id="${l.id}" aria-label="${verbWord}: ${l.descricao}" title="${verbWord}">${ic('check')}</button>`;
   const action = !LS ? { 'data-a': 'lanc' } : can ? { 'data-a': 'lsel-marcar', 'aria-pressed': on } : { 'aria-disabled': 'true' };
-  return html`<div class="lanc${insideStatement === true ? ' sub' : ''}${lowers && l.pago ? ' feito' : ''}${LS && !can ? ' fora' : ''}${on ? ' marcado' : ''}" data-resultado ${attrs(action)} data-id="${l.id}" role="button" tabindex="0">${selBrand}
-    <span class="ini${apo ? ' apo' : ''}" style="--c:${catColor(l)}">${apo ? ic('wallet') : (l.descricao || '?').slice(0, 1).toUpperCase()}</span>
-    <span class="lanc-m"><span class="lanc-t"><b>${l.descricao}</b><span>${merge([when, op.semCat ? '' : catName, partText(l), account, ...extras])}</span></span>
-    <span class="lanc-d"><b class="${rec ? 'ent' : 'sai'}">${rec ? '+' : '−'} ${brl(+l.valor || 0)}</b>${state}</span></span>${brand}
+  return html`<div class="entry${insideStatement === true ? ' sub' : ''}${lowers && l.pago ? ' completed' : ''}${LS && !can ? ' outside' : ''}${on ? ' checked' : ''}" data-resultado ${attrs(action)} data-id="${l.id}" role="button" tabindex="0">${selBrand}
+    <span class="home${apo ? ' contribution' : ''}" style="--c:${catColor(l)}">${apo ? ic('wallet') : (l.descricao || '?').slice(0, 1).toUpperCase()}</span>
+    <span class="entry-m"><span class="entry-t"><b>${l.descricao}</b><span>${merge([when, op.semCat ? '' : catName, partText(l), account, ...extras])}</span></span>
+    <span class="entry-d"><b class="${rec ? 'incoming' : 'outgoing'}">${rec ? '+' : '−'} ${brl(+l.valor || 0)}</b>${state}</span></span>${brand}
   </div>${LS || insideStatement ? '' : codeRow(l)}`;
 }
 
@@ -347,10 +347,10 @@ function statementRow(f) {
   const opened = S.ui.faturaAberta === f.k;
   const behind = !f.pago && f.dc < iso(today());
   const items = f.itens.toSorted((a, b) => a.data < b.data ? -1 : 1);
-  return html`<div class="lanc fatura${opened ? ' aberta' : ''}${f.pago ? ' feito' : ''}" data-resultado data-a="fatura-abrir" data-v="${f.k}" role="button" tabindex="0" aria-expanded="${opened}">${S.lsel ? NO_BRAND : ''}
-    <span class="ini" style="--c:${colorOk(bankOf(c?.banco)?.cor) || '#B5B9C2'}">${ic('card', 'ic-s')}</span>
-    <span class="lanc-m"><span class="lanc-t"><b>Fatura ${c ? c.bancoNome : accountName(c)}</b><span class="fat-abre">${ic('chev', 'ic-s')}${merge([c?.pessoa, 'vence\u00a0' + fDataC(pData(f.dc)), statementItems(f).replace(/(\d) /g, '$1\u00a0')])}</span></span>
-    <span class="lanc-d"><b class="${f.total < 0 ? 'ent' : 'sai'}">${f.total < 0 ? '+' : '−'} ${brl(Math.abs(f.total))}</b>${f.pago ? '' : html`<span class="tag ${behind ? 'alerta' : 'pend'}">${behind ? 'Atrasada' : 'Aberta'}</span>`}</span></span>
-    ${S.lsel ? '' : f.pago ? html`<span class="visto on" role="img" aria-label="Paga" title="Paga">${ic('check')}</span>` : html`<button class="visto${behind ? ' atras' : ''}" data-a="fatura-pagar" data-v="${f.k}" aria-label="Paguei a fatura ${accountName(c)}" title="Paguei">${ic('check')}</button>`}
-  </div>${opened ? html`<div class="fatura-itens">${items.map(l => entryRow(l, true))}</div>` : ''}`;
+  return html`<div class="entry invoice${opened ? ' is-open' : ''}${f.pago ? ' completed' : ''}" data-resultado data-a="fatura-abrir" data-v="${f.k}" role="button" tabindex="0" aria-expanded="${opened}">${S.lsel ? NO_BRAND : ''}
+    <span class="home" style="--c:${colorOk(bankOf(c?.banco)?.cor) || '#B5B9C2'}">${ic('card', 'ic-s')}</span>
+    <span class="entry-m"><span class="entry-t"><b>Fatura ${c ? c.bancoNome : accountName(c)}</b><span class="invoice-opener">${ic('chev', 'ic-s')}${merge([c?.pessoa, 'vence\u00a0' + fDataC(pData(f.dc)), statementItems(f).replace(/(\d) /g, '$1\u00a0')])}</span></span>
+    <span class="entry-d"><b class="${f.total < 0 ? 'incoming' : 'outgoing'}">${f.total < 0 ? '+' : '−'} ${brl(Math.abs(f.total))}</b>${f.pago ? '' : html`<span class="tag ${behind ? 'warning' : 'pending'}">${behind ? 'Atrasada' : 'Aberta'}</span>`}</span></span>
+    ${S.lsel ? '' : f.pago ? html`<span class="watched on" role="img" aria-label="Paga" title="Paga">${ic('check')}</span>` : html`<button class="watched${behind ? ' behind' : ''}" data-a="fatura-pagar" data-v="${f.k}" aria-label="Paguei a fatura ${accountName(c)}" title="Paguei">${ic('check')}</button>`}
+  </div>${opened ? html`<div class="invoice-items">${items.map(l => entryRow(l, true))}</div>` : ''}`;
 }

@@ -46,8 +46,8 @@ describe("Falar", () => {
     const { app } = await open();
     app._openSheet("import", { target: app._defaultCal(), step: "voice", rec: "on", text: "", images: [], items: [], error: null });
     assert.match(text(app.render()), /Ouvindo…/);
-    // o Falar sem o .larga, a janela pequena
-    assert.match(render(app.render()).html, /<div class="sheet\s+falar\s/);
+    // o Falar sem o .is-wide, a janela pequena
+    assert.match(render(app.render()).html, /<div class="sheet\s+speak\s/);
     const texts = [];
     const transcribe = app.api.voiceText.bind(app.api);
     app.api.voiceText = async (pcm) => (texts.push(pcm.length), transcribe(pcm));
@@ -55,9 +55,9 @@ describe("Falar", () => {
     controls(app.render()).find((c) => c.text === "Pronto").on.click();
     assert.equal(app._form.step, "loading");
     assert.match(text(app.render()), /Transcrevendo o que você disse/);
-    assert.match(render(app.render()).html, /<div class="sheet\s+falar\s/, "transcrevendo: ainda pequena");
+    assert.match(render(app.render()).html, /<div class="sheet\s+speak\s/, "transcrevendo: ainda pequena");
     await until(() => app._form.step === "review");
-    assert.match(render(app.render()).html, /<div class="sheet larga\s/, "a revisão: a janela larga de novo");
+    assert.match(render(app.render()).html, /<div class="sheet is-wide\s/, "a revisão: a janela larga de novo");
     assert.deepEqual(texts, [48000], "the 3 seconds went to the speech to text");
     assert.equal(app._form.heard, "Dentista quinta às 15 horas na Clínica Sorriso");
     assert.ok(app._form.items.length > 0, "the events found");

@@ -22,21 +22,21 @@ export function alexaCard(e) {
   if (!X.ligada) {
     if (!manages()) return '';
     return html`<section class="card" id="alexa">${head}<p class="lead">Mande recado e áudio, marque alarmes e ligue as listas das Alexas da casa.</p>
-        ${X.erro ? html`<p class="dica ronda-sem-aviso">${ic('alert', 'ic-s')}<span>${X.erro}</span></p>` : ''}
-        ${!S.alexaUrl ? html`<div class="dados-acoes"><button class="btn pri" data-a="alexa-comecar">${ic('plug', 'ic-s')}Entrar na Amazon</button></div>` : html`<ol class="passos"><li>Num computador, <a href="${S.alexaUrl}" target="_blank" rel="noopener noreferrer">abra a página da Amazon</a> e entre na sua conta.</li>
+        ${X.erro ? html`<p class="tip-text round-no-notice">${ic('alert', 'ic-s')}<span>${X.erro}</span></p>` : ''}
+        ${!S.alexaUrl ? html`<div class="data-actions"><button class="btn pri" data-a="alexa-comecar">${ic('plug', 'ic-s')}Entrar na Amazon</button></div>` : html`<ol class="instructions"><li>Num computador, <a href="${S.alexaUrl}" target="_blank" rel="noopener noreferrer">abra a página da Amazon</a> e entre na sua conta.</li>
           <li>No fim, a página não abre. Copie o endereço dela.</li><li>Cole aqui e toque em <b>Ligar</b>. O endereço vale por 5 minutos.</li></ol>
-        <div class="campo" data-sem-valor>${label('alexa-fim', 'globe', 'Endereço da página final')}<input id="alexa-fim" class="inp" data-escrito type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.amazon.com/ap/maplanding?…" .value=${valorVivo(typed('alexa-fim', ''))}></div>
-        <div class="dados-acoes"><button class="btn pri" data-a="alexa-entrar" ?disabled=${S.alexaIndo} aria-busy=${S.alexaIndo ? 'true' : nothing}>${ic('check', 'ic-s')}${S.alexaIndo ? 'Ligando…' : 'Ligar'}</button></div>`}</section>`;
+        <div class="form-field" data-sem-valor>${label('alexa-end', 'globe', 'Endereço da página final')}<input id="alexa-end" class="inp" data-escrito type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.amazon.com/ap/maplanding?…" .value=${valorVivo(typed('alexa-end', ''))}></div>
+        <div class="data-actions"><button class="btn pri" data-a="alexa-entrar" ?disabled=${S.alexaIndo} aria-busy=${S.alexaIndo ? 'true' : nothing}>${ic('check', 'ic-s')}${S.alexaIndo ? 'Ligando…' : 'Ligar'}</button></div>`}</section>`;
   }
   const has = id => e.apps.some(a => a.app === id), L = S.alexaListas, error = (k, sentence) => (X.listas || {})[k] || sentence;
   if (manages() && has('resolvia') && !S.alexaListasPedidas) { S.alexaListasPedidas = true; loadAlexaLists(); }
   const chip = (v, name) => html`<button class="chip${X.tarefas === v ? ' on' : ''}" data-a="alexa-tarefas" data-v="${v}" role="radio" aria-checked="${X.tarefas === v}">${ic(v ? 'list-checks' : 'x', 'ic-s')}${name}</button>`;
   return html`<section class="card" id="alexa">${head}<p class="lead">${X.conta ? `Na conta de ${asText(X.conta)}. ` : ''}Mande recado e áudio em <b>Mais › Alexa</b>, ou peça na Conversa.</p>
-      ${!manages() ? '' : html`${has('economia') ? html`<div class="linha-sw"><div>${rowTitle('cart', 'Igualar a lista de compras')}<span>${error('compras', 'O que entra ou sai na Alexa muda no EconomIA, e o contrário.')}</span></div>
+      ${!manages() ? '' : html`${has('economia') ? html`<div class="line-sw"><div>${rowTitle('cart', 'Igualar a lista de compras')}<span>${error('compras', 'O que entra ou sai na Alexa muda no EconomIA, e o contrário.')}</span></div>
         <button class="sw${X.compras ? ' on' : ''}" data-a="alexa-compras" role="switch" aria-checked="${!!X.compras}" aria-label="Igualar a lista de compras"></button></div>` : ''}
-      ${has('resolvia') ? html`<div class="campo" id="alexa-tarefas">${rowTitle('list-checks', 'Igualar a lista de tarefas com')}${WAS_MISSING.alexaListas ? againNewsBadge('alexaListas') : !L ? html`<p class="vazio">Abrindo…</p>`
-      : html`<div class="chips-tempo" role="radiogroup" aria-label="Igualar a lista de tarefas com">${chip('', 'Nenhuma')}${L.map(x => chip(x.id, x.nome))}</div>`}<span class="dica">${error('tarefas', 'As listas do ResolvIA.')}</span></div>` : ''}
-      <div class="dados-acoes"><button class="btn out" data-a="alexa-sair">${ic('x', 'ic-s')}Sair da conta</button></div>`}</section>`;
+      ${has('resolvia') ? html`<div class="form-field" id="alexa-tasks">${rowTitle('list-checks', 'Igualar a lista de tarefas com')}${WAS_MISSING.alexaListas ? againNewsBadge('alexaListas') : !L ? html`<p class="empty-text">Abrindo…</p>`
+      : html`<div class="chips-time" role="radiogroup" aria-label="Igualar a lista de tarefas com">${chip('', 'Nenhuma')}${L.map(x => chip(x.id, x.nome))}</div>`}<span class="tip-text">${error('tarefas', 'As listas do ResolvIA.')}</span></div>` : ''}
+      <div class="data-actions"><button class="btn out" data-a="alexa-sair">${ic('x', 'ic-s')}Sair da conta</button></div>`}</section>`;
 }
 const NOTICE_KIND = { alarme: ['alarm-clock', 'Alarme'], lembrete: ['bell', 'Lembrete'], timer: ['clock', 'Timer'] };
 export const alexaWhere = () => { const ha = ((S.alexa || {}).aparelhos || []).map(x => x.id); return (S.alOnde || (S.alOnde = readList('correria-alexa'))).filter(id => ha.includes(id)); };
@@ -44,32 +44,32 @@ const readList = k => { try { const v = JSON.parse(stored(k) || '[]'); return Ar
 const alexaChip = (a, x, on, role) => html`<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${x.id}" ${attrs(role)}>${ic(x.tipo === 'grupo' ? 'layers' : 'speaker', 'ic-s')}${x.nome}</button>`;
 export function alexaScreen() {
   const T = S.alexa, top = screenTop('Alexa', 'Mais');
-  if (!T) return chunks([top, WAS_MISSING.alexa ? cardAgain('alexa') : html`<p class="vazio">Abrindo…</p>`]);
-  if (!T.aparelhos.length) return html`${top}<section class="card"><p class="vazio">Nenhuma Alexa nesta conta da Amazon.</p></section>`;
+  if (!T) return chunks([top, WAS_MISSING.alexa ? cardAgain('alexa') : html`<p class="empty-text">Abrindo…</p>`]);
+  if (!T.aparelhos.length) return html`${top}<section class="card"><p class="empty-text">Nenhuma Alexa nesta conta da Amazon.</p></section>`;
   const where = alexaWhere(), outside = T.aparelhos.filter(x => where.includes(x.id) && !x.online).map(x => x.nome), g = S.alFala || '', isListening = g === 'ouvindo', lock = g && !isListening ? { disabled: true } : null;
   const row = a => html`<li data-alarme="${a.id}"><span><b>${a.quando_txt || NOTICE_KIND[a.tipo][1]}</b><small>${NOTICE_KIND[a.tipo][1]}${a.nome ? ` ${asText(a.nome)}` : ''} · ${a.onde}${a.ligado ? '' : ' · desligado'}</small></span>
-      ${a.tipo === 'alarme' ? html`<button class="bt-icone" data-a="alexa-apagar" data-v="${a.id}" aria-label="Apagar o alarme ${a.quando_txt} em ${a.onde}" title="Apagar">${ic('trash', 'ic-s')}</button>` : ''}</li>`;
+      ${a.tipo === 'alarme' ? html`<button class="bt-icon" data-a="alexa-apagar" data-v="${a.id}" aria-label="Apagar o alarme ${a.quando_txt} em ${a.onde}" title="Apagar">${ic('trash', 'ic-s')}</button>` : ''}</li>`;
   return html`${top}${WAS_MISSING.alexa ? cardAgain('alexa') : ''}<section class="card" id="alexa-recado">${hdr('speaker', 'Mandar recado')}
-        <div class="campo" id="alexa-onde" data-sem-valor>${rowTitle('speaker', 'Onde falar')}<div class="chips-tempo" role="group" aria-label="Onde falar">${T.aparelhos.map(x => alexaChip('alexa-onde', x, where.includes(x.id), { 'aria-pressed': where.includes(x.id) }))}</div>
-          ${outside.length ? html`<span class="dica">Sem internet agora: ${joinAnd(outside)}.</span>` : ''}</div>
-        <div class="campo" data-sem-valor>${label('alexa-texto', 'chat', 'O que falar')}<textarea id="alexa-texto" class="inp" data-escrito rows="3" maxlength="1500" placeholder="O jantar está pronto" .value=${valorVivo(typed('alexa-texto', ''))}></textarea></div>
-        <div class="linha-sw"><div>${rowTitle('bell', 'Sininho antes')}<span>Toca um som antes do recado escrito.</span></div>
+        <div class="form-field" id="alexa-where" data-sem-valor>${rowTitle('speaker', 'Onde falar')}<div class="chips-time" role="group" aria-label="Onde falar">${T.aparelhos.map(x => alexaChip('alexa-onde', x, where.includes(x.id), { 'aria-pressed': where.includes(x.id) }))}</div>
+          ${outside.length ? html`<span class="tip-text">Sem internet agora: ${joinAnd(outside)}.</span>` : ''}</div>
+        <div class="form-field" data-sem-valor>${label('alexa-texto', 'chat', 'O que falar')}<textarea id="alexa-texto" class="inp" data-escrito rows="3" maxlength="1500" placeholder="O jantar está pronto" .value=${valorVivo(typed('alexa-texto', ''))}></textarea></div>
+        <div class="line-sw"><div>${rowTitle('bell', 'Sininho antes')}<span>Toca um som antes do recado escrito.</span></div>
           <button class="sw${S.alSino ? ' on' : ''}" data-a="alexa-sino" role="switch" aria-checked="${!!S.alSino}" aria-label="Sininho antes"></button></div>
-        ${isListening ? html`<p class="dica" role="status">Gravando. Fale até 2 minutos.</p>` : ''}
-        <div class="dados-acoes dois"><button class="btn ${isListening ? 'pri' : 'out'}" data-a="alexa-gravar" ${attrs(T.audio ? lock : { disabled: true })}>${ic(isListening ? 'send' : 'mic', 'ic-s')}${isListening ? 'Enviar gravação' : g === 'mandando' ? 'Enviando…' : 'Gravar'}</button>
+        ${isListening ? html`<p class="tip-text" role="status">Gravando. Fale até 2 minutos.</p>` : ''}
+        <div class="data-actions two-cols"><button class="btn ${isListening ? 'pri' : 'out'}" data-a="alexa-gravar" ${attrs(T.audio ? lock : { disabled: true })}>${ic(isListening ? 'send' : 'mic', 'ic-s')}${isListening ? 'Enviar gravação' : g === 'mandando' ? 'Enviando…' : 'Gravar'}</button>
           ${isListening ? html`<button class="btn out" data-a="alexa-parar">${ic('x', 'ic-s')}Cancelar</button>` : html`<button class="btn pri" data-a="alexa-mandar" ?disabled=${g}>${ic('send', 'ic-s')}Enviar</button>`}</div>
-        ${T.audio ? '' : html`<p class="dica op-porque">Para gravar, escreva o Endereço da casa na internet em Configurações › MCP e ligue o conector.</p>`}</section>
-      <section class="card" id="alexa-alarmes">${hdr('alarm-clock', 'Alarmes')}${T.avisos.length ? html`<ul class="zips">${T.avisos.map(row)}</ul>` : html`<p class="vazio">Nenhum alarme.</p>`}
-        <div class="dados-acoes"><button class="btn nova" data-a="alexa-novo">${ic('plus', 'ic-s')}Novo alarme</button></div></section>`;
+        ${T.audio ? '' : html`<p class="tip-text op-why">Para gravar, escreva o Endereço da casa na internet em Configurações › MCP e ligue o conector.</p>`}</section>
+      <section class="card" id="alexa-alarmes">${hdr('alarm-clock', 'Alarmes')}${T.avisos.length ? html`<ul class="zips">${T.avisos.map(row)}</ul>` : html`<p class="empty-text">Nenhum alarme.</p>`}
+        <div class="data-actions"><button class="btn new-button" data-a="alexa-novo">${ic('plus', 'ic-s')}Novo alarme</button></div></section>`;
 }
-export const sigAl = x => JSON.stringify([x.onde, typed('alexa-hora', x.hora), x.dias]);
+export const sigAl = x => JSON.stringify([x.onde, typed('alexa-time', x.hora), x.dias]);
 export function alarmBody() {
   const X = S.al, speakers = S.alexa.aparelhos.filter(x => x.tipo !== 'grupo');
-  return html`<div class="campo" id="alexa-qual" data-sem-valor>${rowTitle('speaker', 'Alexa')}<div class="chips-tempo" role="radiogroup" aria-label="Alexa">${speakers.map(x => alexaChip('alexa-qual', x, X.onde === x.id, { role: 'radio', 'aria-checked': X.onde === x.id }))}</div></div>
-      <div class="campo" data-sem-valor>${label('alexa-hora', 'clock', 'Hora')}<input id="alexa-hora" class="inp" type="text" inputmode="numeric" data-hora maxlength="5" autocomplete="off" placeholder="07:00" .value=${valorVivo(typed('alexa-hora', X.hora))}></div>
-      <div class="campo" id="alexa-dias" data-sem-valor>${rowTitle('calendar-days', 'Repetir')}<div class="chips-tempo sete" data-sc-grade role="group" aria-label="Repetir">${DAYS_CHG.map((n, i) => html`<button class="chip${X.dias.includes(i) ? ' on' : ''}" data-a="alexa-dia" data-v="${i}" aria-pressed="${X.dias.includes(i)}">${n}</button>`)}</div>
-        <span class="dica">Sem nenhum dia, toca uma vez só.</span></div>
-      <div class="jn-pe"><div class="dados-acoes"><button class="btn pri" data-a="alexa-criar" ?disabled=${S.alIndo} aria-busy=${S.alIndo ? 'true' : nothing}>${ic('plus', 'ic-s')}Adicionar</button></div></div>`;
+  return html`<div class="form-field" id="alexa-which" data-sem-valor>${rowTitle('speaker', 'Alexa')}<div class="chips-time" role="radiogroup" aria-label="Alexa">${speakers.map(x => alexaChip('alexa-qual', x, X.onde === x.id, { role: 'radio', 'aria-checked': X.onde === x.id }))}</div></div>
+      <div class="form-field" data-sem-valor>${label('alexa-time', 'clock', 'Hora')}<input id="alexa-time" class="inp" type="text" inputmode="numeric" data-hora maxlength="5" autocomplete="off" placeholder="07:00" .value=${valorVivo(typed('alexa-time', X.hora))}></div>
+      <div class="form-field" id="alexa-days" data-sem-valor>${rowTitle('calendar-days', 'Repetir')}<div class="chips-time seven-cols" data-choice-grid role="group" aria-label="Repetir">${DAYS_CHG.map((n, i) => html`<button class="chip${X.dias.includes(i) ? ' on' : ''}" data-a="alexa-dia" data-v="${i}" aria-pressed="${X.dias.includes(i)}">${n}</button>`)}</div>
+        <span class="tip-text">Sem nenhum dia, toca uma vez só.</span></div>
+      <div class="window-footer"><div class="data-actions"><button class="btn pri" data-a="alexa-criar" ?disabled=${S.alIndo} aria-busy=${S.alIndo ? 'true' : nothing}>${ic('plus', 'ic-s')}Adicionar</button></div></div>`;
 }
 export async function alexaPost(route, body, spoken) {
   try {
@@ -82,13 +82,13 @@ export async function alexaPost(route, body, spoken) {
   } catch (err) { toast(err.message); return null; }
 }
 export async function createAlarm() {
-  const X = S.al, field = $('#alexa-hora'), time = freeTime(field ? field.value : '');
+  const X = S.al, field = $('#alexa-time'), time = freeTime(field ? field.value : '');
   if (!X.onde) { toast('Escolha uma Alexa.'); return; }
   if (!time) { toast('Escreva a hora do alarme.'); refuse(field); return; }
   S.alIndo = true; render();
   const gave = await alexaPost('alarme', { onde: [X.onde], hora: time, dias: X.dias });
   S.alIndo = false;
-  if (gave) { delete S.num['alexa-hora']; S.al = S.janela = null; }
+  if (gave) { delete S.num['alexa-time']; S.al = S.janela = null; }
   render();
 }
 /* a gravação do recado: o mesmo Gravador da Conversa; sair da tela cancela (stopAlexa) */

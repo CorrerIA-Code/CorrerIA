@@ -52,7 +52,7 @@ describe("2.169.0: a cor dos cômodos", () => {
   it("a etiqueta do cômodo na tarefa: na cor dele, como a da lista ao lado; sem cor e com vários, neutra", () => {
     const p = panel();
     const tag = (s) => render(p._renderRoomTag("todo.casa", { summary: s })).html;
-    assert.match(tag("Lavar a louca"), new RegExp(`^<span class="tag room cor" style="${RegExp.escape(color("laranja"))}">${SVG}Cozinha</span>$`));
+    assert.match(tag("Lavar a louca"), new RegExp(`^<span class="tag room color" style="${RegExp.escape(color("laranja"))}">${SVG}Cozinha</span>$`));
     assert.match(tag("Arrumar a cama"), new RegExp(`^<span class="tag room " style="">${SVG}Quarto</span>$`));
     assert.match(tag("Tirar o po"), new RegExp(`^<span class="tag room" title="[^"]*">${SVG}Todos os cômodos</span>$`), "a casa toda: uma etiqueta neutra");
     assert.equal(tag("Outra"), "");
@@ -78,7 +78,7 @@ describe("2.169.0: a cor dos cômodos", () => {
     assert.equal(src.split('<span class="tile" style=${g.tile || ""}>${icon(g.icon)}</span>').length - 1, 2, "o ícone do grupo com a cor dele");
     assert.ok(src.includes('<label class="imp-dest imp-room ${it.room ? "" : "none"}" style=${this._roomColor(it.room)}>'), "Fotos e mensagens: o cômodo de cada item");
     assert.ok(src.includes('${icon(this._roomIc(it.room))}<span class="dname">'), "2.177.0 (RE-T30): com o ícone do lugar, como na etiqueta do item");
-    assert.match(css, /\.tag\.room\.cor \{\n {4}border-color: transparent;\n {4}background: var\(--cs\);\n {4}color: var\(--ci\);\n {2}\}/);
+    assert.match(css, /\.tag\.room\.color \{\n {4}border-color: transparent;\n {4}background: var\(--cs\);\n {4}color: var\(--ci\);\n {2}\}/);
     assert.match(css, /\.panel\.search-list > \.grp-h \.tile\[style\*="--cs"\] \{\n {4}background: var\(--cs\);\n {4}color: var\(--ci\);/);
   });
 });
@@ -110,9 +110,9 @@ describe("2.169.0: a cor das pessoas e pets (a da CronologIA)", () => {
     assert.equal(src.split(pick).length - 1, 3, "os dois De quem é e, no mesmo desenho, a Lista do Relatório (2.182.1)");
     assert.equal(src.split('const color = n ? this._personColor(n) : "";').length - 1, 2, "Todos fica neutro");
     assert.equal(src.split('color ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")').length - 1, 2, "o pontinho no lugar do ícone");
-    assert.ok(src.includes('class="dw ${isOn(p) ? "on" : ""} ${p.phone ? "" : "off"} ${this._personColor(p.name) ? "cor" : ""}" style=${this._personColor(p.name)}'), "Quem recebe");
+    assert.ok(src.includes('class="dw ${isOn(p) ? "on" : ""} ${p.phone ? "" : "off"} ${this._personColor(p.name) ? "color" : ""}" style=${this._personColor(p.name)}'), "Quem recebe");
     assert.ok(src.includes('whoseGroups(results, (l, i) => this._whose(l, i)).map((g) => (g.id === "quem:" ? g : { ...g, tile: this._personColor(g.name) }))'), "o grupo de cada pessoa; De todos neutro");
-    assert.match(css, /\.due-who \.dw\.cor\.on \{\n {4}border-color: var\(--c\);\n {4}background: var\(--cs\);/);
+    assert.match(css, /\.due-who \.dw\.color\.on \{\n {4}border-color: var\(--c\);\n {4}background: var\(--cs\);/);
   });
 });
 

@@ -32,7 +32,7 @@ MEASURE_JS = """(el) => { const c = el.renderRoot.querySelector('#quem-abre'), r
   const linhas = (x) => { const g = document.createRange(); g.selectNodeContents([...x.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).pop()); return g.getClientRects().length; };
   return { h: bs.map((b) => Math.round(r(b).height)), y: [...c.querySelectorAll('.pick')].map((b) => Math.round(r(b).y)), pe: Math.round(box.bottom - r(c.lastElementChild).bottom), dentro: bs.every((b) => r(b).left >= box.left && r(b).right <= box.right + 0.5),
     corta: [...c.querySelectorAll('.seg button, .pick span')].filter((x) => x.scrollWidth > x.clientWidth + 1).length, linhas: Math.max(...[...c.querySelectorAll('.seg button')].map(linhas)), sai: document.documentElement.scrollWidth > innerWidth }; }"""
-ORDER = "(el) => [...el.renderRoot.querySelectorAll('[role=tabpanel] .mais-head h2')].map((x) => x.textContent.trim())"
+ORDER = "(el) => [...el.renderRoot.querySelectorAll('[role=tabpanel] .more-head h2')].map((x) => x.textContent.trim())"
 # o Home Assistant em volta: o painel do app passa o resto do endereço por mensagem
 HOME = "<!doctype html><body style='margin:0'><iframe id=q src='./' style='position:fixed;inset:0;width:100%;height:100%;border:0'></iframe></body>"
 PASSES = "(p) => document.getElementById('q').contentWindow.postMessage({ type: 'home-assistant/properties', route: { path: p } }, '*')"

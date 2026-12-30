@@ -74,14 +74,14 @@ export async function dialogsClick(a, el, ev) {
       const c = S.editor.catalogo.find(x => x.de === el.dataset.v);
       if (c) S.ed.etapas.push({ de: c.de, app: c.nome_app, grupo: c.grupo, titulo: c.titulo, pergunta: c.pergunta, pedido: '', le: c.le, ligada: c.ligada });
     } else {
-      const f = S.editor.leituras.find(x => x.id === ($('#rd-livre') || {}).value);
+      const f = S.editor.leituras.find(x => x.id === ($('#rounds-free') || {}).value);
       if (f) S.ed.etapas.push({ ferramenta: f.id, app: f.nome_app, grupo: '', titulo: f.titulo, pergunta: '', pedido: '', le: true, ligada: true, aberta: true });
     }
     const cat = $('#rd-catalogo'), before = cat ? cat.getBoundingClientRect().top : null;
     render();
     const after = $('#rd-catalogo');
     if (before != null && after) {
-      const d = after.getBoundingClientRect().top - before, dlg = document.querySelector('#janela .janela');
+      const d = after.getBoundingClientRect().top - before, dlg = document.querySelector('#window .window');
       if (dlg && dlg.contains(after)) dlg.scrollTop += d; else window.scrollBy(0, d);
     }
     toast(already >= 0 ? 'Etapa tirada' : 'Etapa adicionada');
@@ -100,7 +100,7 @@ export async function dialogsClick(a, el, ev) {
         S.ed.orig = sigEd(S.ed);
         toast('Adicionado. Pode adicionar o próximo.');
         render();
-        const dlg = document.querySelector('#janela .janela'); if (dlg) dlg.scrollTop = 0;
+        const dlg = document.querySelector('#window .window'); if (dlg) dlg.scrollTop = 0;
         loadRounds();
         return;
       }
@@ -134,7 +134,7 @@ export async function dialogsClick(a, el, ev) {
     discardEditor();
   } else if (a === 'sair-salvar') {
     S.sair = false; render();
-    const b = document.querySelector('#janela [data-a="rd-salvar"], #janela [data-a="qd-salvar"], #janela [data-a="chegada-salvar"], #janela [data-a="mc-salvar"], #janela [data-a="alexa-criar"], #janela [data-a="prog-mais-enviar"], #janela [data-a="trk-add"], #janela [data-a="pw-add"], #janela [data-a="tp-save"]');
+    const b = document.querySelector('#window [data-a="rd-salvar"], #window [data-a="qd-salvar"], #window [data-a="chegada-salvar"], #window [data-a="mc-salvar"], #window [data-a="alexa-criar"], #window [data-a="prog-mais-enviar"], #window [data-a="trk-add"], #window [data-a="pw-add"], #window [data-a="tp-save"]');
     if (b) b.click();
   } else if (a === 'busca-limpar') {  // O X limpa o campo e a lista volta inteira
     const k = el.dataset.v, everything = k === 'config' && !!noAccent(searchTxt(k));
@@ -142,7 +142,7 @@ export async function dialogsClick(a, el, ev) {
     delete S.busca[k];
     if (k === 'conv') { S.convAchadas = null; renderConversations(); }
     if (k === 'casa') searchHome();
-    if (everything) render(); else { const i = document.getElementById('busca-' + k); if (i) i.value = ''; applySearches(); }
+    if (everything) render(); else { const i = document.getElementById('search-' + k); if (i) i.value = ''; applySearches(); }
   } else if (a === 'rd-app-dobra') {  // Cada app do Adicionar etapa fecha pelo nome
     const F = rdClosedApps(), k = el.dataset.v;
     if (F.has(k)) F.delete(k); else F.add(k);
@@ -159,7 +159,7 @@ export async function dialogsClick(a, el, ev) {
   } else if (a === 'tables-refresh') {
     refreshTables();
   } else if (a === 'dados-escolher') {
-    chooseFile($('#dados-arquivo'));
+    chooseFile($('#data-file'));
   } else if (a === 'dados-backup' || a === 'dados-restaurar' || a === 'dados-importar' || a === 'dados-zerar') {
     const request = { 'dados-backup': ['dados/backup', {}, 'Backup criado'],
       'dados-restaurar': ['dados/restaurar', { origem: el.dataset.origem, nome: el.dataset.nome }, 'Restaurado'],
@@ -219,7 +219,7 @@ export async function dialogsClick(a, el, ev) {
     await celChange('tirar', { id: el.dataset.v }, 'Tirado da lista', true);
   } else if (a === 'cel-guardar' || a === 'cel-janela') {
     const v = el.dataset.v, G = S.celG, name = (S.form['cel-nome'] || '').trim();
-    if (!name) { refuse($('#f-cel-nome')); toast('Escreva o nome.'); return; }
+    if (!name) { refuse($('#f-phone-name')); toast('Escreva o nome.'); return; }
     if (a === 'cel-janela') {  // a janela do próprio app, com o nome escrito; salvou lá, sai daqui
       closeWindow();
       adNew(v, true, { nome: name, salvou: () => celChange('tirar', { id: G.id }, `Salvo no ${APP_NAME[v.split(':')[0]]}`) });
@@ -258,7 +258,7 @@ export async function dialogsClick(a, el, ev) {
     try { v.dif = (await api.post('programar/diferenca', { id: v.id })).texto; } catch (err) { v.dif = ''; toast(err.message); }
     render();
   } else if (a === 'prog-baixar') {
-    const c = $('#prog-end'), address = c.value.trim().replace(/\/+$/, '');
+    const c = $('#program-end'), address = c.value.trim().replace(/\/+$/, '');
     if (!address) { toast('Escreva o endereço do CorrerIA.'); refuse(c); return; }
     const r = await progPost('baixar', { endereco: address });
     if (r) {
@@ -282,11 +282,11 @@ export async function dialogsClick(a, el, ev) {
     const r = await alexaPost('comecar', {});
     if (r) { S.alexaUrl = r.url; render(); }
   } else if (a === 'alexa-entrar') {
-    const v = String(S.num['alexa-fim'] || '').trim();
-    if (!v) { toast('Cole o endereço da página final.'); refuse($('#alexa-fim')); return; }
+    const v = String(S.num['alexa-end'] || '').trim();
+    if (!v) { toast('Cole o endereço da página final.'); refuse($('#alexa-end')); return; }
     S.alexaIndo = true; render();
     const r = await alexaPost('entrar', { endereco: v }, 'Alexa ligada');
-    S.alexaIndo = false; delete S.num['alexa-fim'];
+    S.alexaIndo = false; delete S.num['alexa-end'];
     if (r) { S.alexaUrl = ''; S.alexaListasPedidas = false; }
     render();
   } else if (a === 'alexa-sair') {
@@ -315,7 +315,7 @@ export async function dialogsClick(a, el, ev) {
   } else if (a === 'alexa-parar') {
     stopAlexa(); render();
   } else if (a === 'alexa-novo') {
-    delete S.num['alexa-hora'];
+    delete S.num['alexa-time'];
     const speakers = S.alexa.aparelhos.filter(x => x.tipo !== 'grupo');
     S.al = { onde: speakers.length === 1 ? speakers[0].id : '', hora: '', dias: [] };
     S.al.orig = sigAl(S.al); S.janela = 'alexa-alarme'; render();
@@ -351,7 +351,7 @@ export async function dialogsClick(a, el, ev) {
     S.encG.comodo = el.dataset.v; render();
   } else if (a === 'enc-guardar-ok') {
     const G = S.encG, name = (S.form['enc-nome'] || '').trim();
-    if (!name) { refuse($('#f-enc-nome')); toast('Escreva o nome do item.'); return; }
+    if (!name) { refuse($('#f-parcel-name')); toast('Escreva o nome do item.'); return; }
     if (!G.comodo) { toast('Escolha o cômodo.'); return; }
     G.indo = true; render();
     const wasDone = await encChange({ id: G.id, acao: 'guardar', nome: name, comodo: G.comodo }, 'Guardado no InventarIA', 'nao_guardar');

@@ -56,12 +56,12 @@ async def main():
                 b, pg = await page(p, width=width, height=844 if not pc else 900, dark_tone=dark_tone, tap=not pc)
                 await pg.add_init_script(FAKES)
                 await pg.goto(app.url)
-                await waits(pg, "() => document.getElementById('mandarLista').getClientRects().length > 0")
-                g = await pg.evaluate("""() => { semCorte.conferir(document); const bs = [...document.querySelectorAll('#limparLinha button')].filter((x) => x.getClientRects().length), r = bs.map((x) => x.getBoundingClientRect()), l = document.getElementById('limparLinha').getBoundingClientRect();
+                await waits(pg, "() => document.getElementById('send-list').getClientRects().length > 0")
+                g = await pg.evaluate("""() => { semCorte.conferir(document); const bs = [...document.querySelectorAll('#clear-line button')].filter((x) => x.getClientRects().length), r = bs.map((x) => x.getBoundingClientRect()), l = document.getElementById('clear-line').getBoundingClientRect();
                   return {rot: bs.map((x) => x.textContent.trim()), ic: bs.every((x) => x.querySelector('svg')), altos: r.map((x) => Math.round(x.height)), dentro: r.every((x) => x.left >= l.left - 1 && x.right <= l.right + 1), corta: bs.some((x) => x.scrollWidth > x.clientWidth + 1), passa: document.documentElement.scrollWidth > innerWidth}; }""")
                 check(set(g["rot"]) == {"Mandar a lista", "Limpar lista"} and g["ic"] and set(g["altos"]) == {50} and g["dentro"] and not g["corta"] and not g["passa"], f"{tag}: o Mandar a lista ao lado do Limpar lista ({g})")
                 await listens_notices(pg)
-                await pg.click("#mandarLista")
+                await pg.click("#send-list")
                 await waits(pg, "() => MANDADO.length === 1")
                 m = (await pg.evaluate("() => MANDADO"))[0]
                 check(m[0] == ("copia" if pc else "share") and m[1] == EVERYTHING, f"{tag}: por loja, com o preço e o total, a lista toda (o Roteiro está no Acabando) ({m})")
@@ -74,7 +74,7 @@ async def main():
                 if width == 390:
                     # fechou sem escolher: nada; o aparelho recusou ou não tem: copia; em http, pelo campo; sem jeito, diz
                     await pg.evaluate("() => { MANDADO = []; SHARE = 'fechou'; }")
-                    await pg.click("#mandarLista")
+                    await pg.click("#send-list")
                     await pg.wait_for_timeout(300)
                     check(await pg.evaluate("() => MANDADO.length") == 0 and "Lista copiada" not in await pg.evaluate("() => window._avisos"), f"{tag}: fechou sem escolher: nada")
                     for name, js, how, sentence in (("o aparelho recusou", "SHARE = 'erro'", "copia", "Lista copiada"), ("o aparelho não tem", "SHARE = null", "copia", "Lista copiada"),
@@ -82,10 +82,10 @@ async def main():
                                                   ("sem jeito nenhum", "NAMAO = false", None, "Não consegui copiar. Tente de novo.")):
                         await pg.evaluate("() => { MANDADO = []; window." + js.replace("; ", "; window.") + "; }")
                         await listens_notices(pg)
-                        await pg.click("#mandarLista")
+                        await pg.click("#send-list")
                         spoken = await did_notify(pg, sentence)
                         m = await pg.evaluate("() => MANDADO.map((x) => x.slice(0, 2))")
-                        check(spoken == sentence and m == ([[how, EVERYTHING]] if how else []) and await pg.locator(".copia-fora").count() == 0, f"{tag}: {name}: {sentence} ({[x[0] for x in m]})")
+                        check(spoken == sentence and m == ([[how, EVERYTHING]] if how else []) and await pg.locator(".copy-outside").count() == 0, f"{tag}: {name}: {sentence} ({[x[0] for x in m]})")
                     # comprado hoje, sai do texto; uma loja só, sem repetir a soma
                     await pg.evaluate("() => { MANDADO = []; COPIA = true; }")
                     cfg = app.saved_config()
@@ -94,8 +94,8 @@ async def main():
                             i["compras"] = [TODAY]
                     app.api("PUT", "/api/config", cfg)
                     await pg.reload()
-                    await waits(pg, "() => document.getElementById('mandarLista').getClientRects().length > 0")
-                    await pg.click("#mandarLista")
+                    await waits(pg, "() => document.getElementById('send-list').getClientRects().length > 0")
+                    await pg.click("#send-list")
                     await waits(pg, "() => MANDADO.length === 1")
                     m = (await pg.evaluate("() => MANDADO"))[0][1]
                     check(m == f"Lista de compras\n\nMercado Solaris\n- {COFFEE}: R$ 18,90\n- 6 × {MILK}: R$ 27,00\n\nTotal: R$ 45,90", f"{tag}: uma loja só ({m!r})")
@@ -105,8 +105,8 @@ async def main():
                         i["compras"] = [TODAY]
                     app.api("PUT", "/api/config", cfg)
                     await pg.reload()
-                    await waits(pg, "() => document.getElementById('limpar').getClientRects().length > 0")
-                    check(await pg.locator("#mandarLista").is_hidden(), f"{tag}: tudo comprado hoje: sem o Mandar a lista")
+                    await waits(pg, "() => document.getElementById('clear').getClientRects().length > 0")
+                    check(await pg.locator("#send-list").is_hidden(), f"{tag}: tudo comprado hoje: sem o Mandar a lista")
                 check(not pg.errors, f"{tag}: sem erros na página {pg.errors}")
                 await b.close()
 
@@ -115,8 +115,8 @@ async def main():
             b, pg = await page(p, width=390, dark_tone=False)
             await pg.add_init_script(FAKES)
             await pg.goto(app.url)
-            await waits(pg, "() => document.getElementById('mandarLista').getClientRects().length > 0")
-            await pg.click("#mandarLista")
+            await waits(pg, "() => document.getElementById('send-list').getClientRects().length > 0")
+            await pg.click("#send-list")
             await waits(pg, "() => MANDADO.length === 1")
             m = (await pg.evaluate("() => MANDADO"))[0][1]
             check(m == "\n".join(["Lista de compras", "", f"- {COFFEE}", f"- 6 × {MILK}", f"- {CHEESE}", f"- {VITA}", f"- {CAPS}", f"- 2 × {BREAD}"]), f"sem preço: a lista corrida ({m!r})")
@@ -130,8 +130,8 @@ async def main():
             b, pg = await page(p, width=390, dark_tone=False)
             await pg.add_init_script(FAKES)
             await pg.goto(app.url)
-            await waits(pg, "() => document.getElementById('mandarLista').getClientRects().length > 0")
-            await pg.click("#mandarLista")
+            await waits(pg, "() => document.getElementById('send-list').getClientRects().length > 0")
+            await pg.click("#send-list")
             await waits(pg, "() => MANDADO.length === 1")
             m = (await pg.evaluate("() => MANDADO"))[0][1]
             check(m == f"Lista de compras\n\nMercado Solaris: R$ 18,90\n- {COFFEE}: R$ 18,90 (visto em 30/10)\n\nAmazon (online): R$ 14,90 + frete\n- {CAPS}: R$ 14,90 + frete\n\nTotal: R$ 33,80 + frete",
@@ -147,24 +147,24 @@ async def main():
                 b, pg = await page(p, width=width, height=900, dark_tone=False, tap=width < 1000)
                 await pg.add_init_script(FAKES)
                 await pg.goto(app.url)
-                await waits(pg, "() => !!document.querySelector('#listasExtra [data-lmandar]')")
-                check(await pg.locator("#mandarLista").is_hidden() and (await pg.inner_text("#listasExtra .listas-acoes button >> nth=0")).strip() == "Mandar a lista", f"listas, {width} px: nas ações do cartão Listas, a primeira")
-                side = "() => [document.querySelector('#lado .side-h small').textContent, [...document.querySelectorAll('#ladoItens .sl-nome')].map((x) => x.textContent)]"
+                await waits(pg, "() => !!document.querySelector('#lists-extra [data-lmandar]')")
+                check(await pg.locator("#send-list").is_hidden() and (await pg.inner_text("#lists-extra .lists-actions button >> nth=0")).strip() == "Mandar a lista", f"listas, {width} px: nas ações do cartão Listas, a primeira")
+                side = "() => [document.querySelector('#sidebar .side-h small').textContent, [...document.querySelectorAll('#side-items .sl-name')].map((x) => x.textContent)]"
                 if width >= 1000:
                     check((await pg.evaluate(side))[0] == "4", f"listas: a barra lateral com os da Semanal ({await pg.evaluate(side)})")
-                await pg.click('#listasBar [data-la="mensal"]')
+                await pg.click('#lists-bar [data-la="mensal"]')
                 await pg.evaluate("() => semCorte.conferir(document)")
-                g = await pg.evaluate("() => [...document.querySelectorAll('#listasExtra button')].map((x) => [x.textContent.trim(), Math.round(x.getBoundingClientRect().height), x.scrollWidth <= x.clientWidth + 1])")
+                g = await pg.evaluate("() => [...document.querySelectorAll('#lists-extra button')].map((x) => [x.textContent.trim(), Math.round(x.getBoundingClientRect().height), x.scrollWidth <= x.clientWidth + 1])")
                 check(g[0] == ["Mandar a lista", 50, True] and all(x[1] >= 50 and x[2] for x in g), f"listas, {width} px: as ações inteiras ({g})")
-                await pg.click("#listasExtra [data-lmandar]")
+                await pg.click("#lists-extra [data-lmandar]")
                 await waits(pg, "() => MANDADO.length === 1")
                 m = (await pg.evaluate("() => MANDADO"))[0][1]
                 check(m == f"Lista de compras: Mensal\n\nMercado Solaris\n- {COFFEE}: R$ 18,90\n\nSem preço\n- 2 × {BREAD}\n\nTotal: R$ 18,90", f"listas, {width} px: só a lista aberta ({m!r})")
                 if width >= 1000:
                     v = await pg.evaluate(side)
                     check(v[0] == "2" and sorted(v[1]) == sorted([COFFEE, BREAD]), f"listas: trocada a lista, o Para comprar da barra lateral acompanha ({v})")
-                await pg.click('#listasBar [data-la="festa"]')
-                check(await pg.locator("#listasExtra [data-lmandar]").count() == 0, f"listas, {width} px: a lista vazia, sem o botão")
+                await pg.click('#lists-bar [data-la="festa"]')
+                check(await pg.locator("#lists-extra [data-lmandar]").count() == 0, f"listas, {width} px: a lista vazia, sem o botão")
                 check(not pg.errors, f"listas, {width} px: sem erros na página {pg.errors}")
                 await b.close()
 

@@ -19,12 +19,12 @@ ALL = ["Exportar", "Backup na pasta share", "Tabelas", "Importar", "Versões ant
 SO = "Só quem administra "
 ASKS = "Quem administra pode restaurar uma versão."
 DATA = """() => { const v = (e) => !!(e && e.getClientRects().length), q = (s) => [...document.querySelectorAll(s)].filter(v);
-  const c = document.getElementById('bkCriar'), s = c.closest('section'), e = getComputedStyle(s), p = parseFloat(e.paddingLeft) + parseFloat(e.borderLeftWidth), r = c.getBoundingClientRect(), k = s.getBoundingClientRect();
-  return {cartoes: q('#mp-dados > section').map((x) => x.querySelector('h2').textContent.trim()), bk: q('#bkCriar, #bkVer').map((x) => x.textContent.trim()),
+  const c = document.getElementById('backup-create'), s = c.closest('section'), e = getComputedStyle(s), p = parseFloat(e.paddingLeft) + parseFloat(e.borderLeftWidth), r = c.getBoundingClientRect(), k = s.getBoundingClientRect();
+  return {cartoes: q('#mp-dados > section').map((x) => x.querySelector('h2').textContent.trim()), bk: q('#backup-create, #backup-see').map((x) => x.textContent.trim()),
     texto: document.getElementById('mp-dados').innerText, largura: Math.round(r.width), dentro: Math.round(k.width - 2 * p), direita: Math.round(k.right - p - r.right),
     aviso: v(document.getElementById('dadosNao')) ? document.querySelector('#dadosNao .sec-meta').textContent : '', sobra: document.documentElement.scrollWidth - innerWidth}; }"""
 NOW = """() => { const v = (e) => !!(e && e.getClientRects().length), c = document.getElementById('dadosAviso');
-  return {txt: v(c) ? document.getElementById('dadosTxt').textContent : '', botoes: [...c.querySelectorAll('button')].filter(v).map((b) => b.textContent.trim()), linha: v(c.querySelector('.row-form')),
+  return {txt: v(c) ? document.getElementById('data-txt').textContent : '', botoes: [...c.querySelectorAll('button')].filter(v).map((b) => b.textContent.trim()), linha: v(c.querySelector('.row-form')),
     comecar: [...document.querySelectorAll('#comecar button')].filter(v).map((b) => b.textContent.trim()), sobra: document.documentElement.scrollWidth - innerWidth}; }"""
 
 
@@ -61,29 +61,29 @@ async def the_server_refuses(p, app):
     before = home(app)
     b, pg, fr = await at_home(p, app, None, "u-beto")
     await open_more(fr, "dados")
-    await fr.set_input_files("#impArq", file)
+    await fr.set_input_files("#imp-file", file)
     await waits(fr, "() => document.getElementById('impMsg').textContent !== ''")
     check(await fr.text_content("#impMsg") == SO + "importa dados." and await fr.locator("#impMsg.err").count() == 1, f"o .json: a frase do servidor ({await fr.text_content('#impMsg')})")
     await fr.evaluate("() => { document.getElementById('impMsg').textContent = ''; }")
-    await fr.set_input_files("#impArq", {"name": "lista.xlsx", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "buffer": b"PK"})
+    await fr.set_input_files("#imp-file", {"name": "lista.xlsx", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "buffer": b"PK"})
     await waits(fr, "() => document.getElementById('impMsg').textContent !== ''")
     check(await fr.text_content("#impMsg") == SO + "importa dados.", "a planilha: a mesma frase")
     await fr.click("#zeroBtn")
-    await fr.click("#zeroSim")
+    await fr.click("#zero-yes")
     await waits(fr, "() => document.getElementById('zeroMsg').textContent !== ''")
     check(await fr.text_content("#zeroMsg") == SO + "apaga tudo.", f"o Apagar tudo ({await fr.text_content('#zeroMsg')})")
-    await fr.click("#verBtn")
+    await fr.click("#see-btn")
     await fr.click('#verLista [data-ver="0"]')
     await fr.click('#verLista [data-ver-sim="0"]')
-    await waits(fr, "() => !!document.querySelector('#jnCorpo .hint.err')")
-    check(await fr.text_content("#jnCorpo .hint.err") == SO + "restaura uma cópia.", "o Restaurar de uma versão")
+    await waits(fr, "() => !!document.querySelector('#window-body .hint.err')")
+    check(await fr.text_content("#window-body .hint.err") == SO + "restaura uma cópia.", "o Restaurar de uma versão")
     check(home(app) == before and await fr.evaluate("() => document.querySelectorAll('#wish li[data-k]').length") == 2, f"e a lista continua a mesma ({home(app)})")
     check(not pg.errors, f"sem erros na página {pg.errors}")
     await closes(b, pg)
     # quem administra importa
     b, pg, fr = await at_home(p, app, {"id": "u-ana", "is_admin": True}, "u-ana")
     await open_more(fr, "dados")
-    await fr.set_input_files("#impArq", file)
+    await fr.set_input_files("#imp-file", file)
     await waits(fr, "() => /entrou na lista/.test(document.getElementById('impMsg').textContent)")
     await waits(fr, "() => document.getElementById('toast').textContent === 'Lista importada'")
     check(home(app) == before + ["Detergente de Exemplo"], f"quem administra importa ({home(app)})")
@@ -127,10 +127,10 @@ async def the_now(p):
             await closes(b, pg)
 
 
-KEYS = """() => { const v = (e) => !!(e && e.getClientRects().length), f = document.getElementById('fontes'), s = f.closest('section');
+KEYS = """() => { const v = (e) => !!(e && e.getClientRects().length), f = document.getElementById('sources'), s = f.closest('section');
   return {botoes: [...f.querySelectorAll('.row-form button, .row-form a')].filter(v).map((b) => b.id), campos: [...f.querySelectorAll('input.field, details')].filter(v).map((b) => b.id),
-    chaves: [...f.querySelectorAll('.switch')].filter(v).map((b) => b.id), estado: document.getElementById('bSt').textContent, dica: v(document.getElementById('fontesAdm')),
-    diz: document.getElementById('fontesAdm').textContent, ml: document.getElementById('mlSt').textContent, sobra: document.documentElement.scrollWidth - innerWidth}; }"""
+    chaves: [...f.querySelectorAll('.switch')].filter(v).map((b) => b.id), estado: document.getElementById('bSt').textContent, dica: v(document.getElementById('sources-adm')),
+    diz: document.getElementById('sources-adm').textContent, ml: document.getElementById('mlSt').textContent, sobra: document.documentElement.scrollWidth - innerWidth}; }"""
 HINT = SO + "muda as chaves e as contas da casa."
 
 
@@ -149,13 +149,13 @@ async def the_keys(p, app):
         b, pg, fr = await at_home(p, app, {"id": "u-beto", "is_admin": False}, "u-beto", width, height, dark_tone)
         await open_more(fr, "integracoes", width > 999)
         await fr.click("#h-fontes")
-        await waits(fr, "() => document.getElementById('fontesAdm').getClientRects().length > 0")
+        await waits(fr, "() => document.getElementById('sources-adm').getClientRects().length > 0")
         await shot(pg, f"quem-administra-chaves-{width}")
         await open_sources(fr, *rows, "ml")
         await waits(fr, "() => document.getElementById('bSt').textContent === 'Ligado.'")
         v = await fr.evaluate(KEYS)
-        check(sorted(v["botoes"]) == ["bTestar", "gTestar", "mlTestar", "spTestar"] and v["campos"] == [], f"[{width}] quem não administra só testa as guardadas: {v['botoes']} {v['campos']}")
-        check(sorted(v["chaves"]) == ["opSair", "spAmazon", "spMl", "spShopping"], f"[{width}] as opções continuam ({v['chaves']})")
+        check(sorted(v["botoes"]) == ["b-test", "g-test", "ml-test", "sp-test"] and v["campos"] == [], f"[{width}] quem não administra só testa as guardadas: {v['botoes']} {v['campos']}")
+        check(sorted(v["chaves"]) == ["option-leave", "spAmazon", "spMl", "spShopping"], f"[{width}] as opções continuam ({v['chaves']})")
         check(v["dica"] and v["ml"] == "Falta autorizar." and v["sobra"] <= 0, f"[{width}] a dica e o estado do Mercado Livre ({v['ml']}, sobra {v['sobra']})")
         if width == 390:
             await fr.click("#spAmazon")
@@ -173,9 +173,9 @@ async def the_keys(p, app):
     await open_sources(fr, *rows, "ml")
     await waits(fr, "() => document.getElementById('bSt').textContent === 'Ligado.'")
     v = await fr.evaluate(KEYS)
-    check({"bSalvar", "bTestar", "bApagar", "mlAutorizar", "mlConectar", "shSalvar", "shTestar"} <= set(v["botoes"]) and "shApagar" not in v["botoes"] and {"bKey", "gComo", "mlComo", "mlCodigo"} <= set(v["campos"]) and not v["dica"],
+    check({"b-save", "b-test", "b-delete", "ml-authorize", "ml-connect", "sh-save", "sh-test"} <= set(v["botoes"]) and "sh-delete" not in v["botoes"] and {"b-key", "g-how-to", "ml-how-to", "ml-code"} <= set(v["campos"]) and not v["dica"],
           f"quem administra: {v['botoes']} {v['campos']}")
-    await fr.click("#bApagar")
+    await fr.click("#b-delete")
     await waits(fr, "() => document.getElementById('toast').textContent === 'Chave do Brave apagada'")
     check("brave" not in S.secret_keys(), "e apaga a chave")
     await closes(b, pg)
@@ -184,15 +184,15 @@ async def the_keys(p, app):
     await open_more(fr, "integracoes")
     await open_sources(fr, "google", "brave", "ml")
     await waits(fr, "() => document.getElementById('gSt').textContent.startsWith('Ligada')")
-    await fr.fill("#bKey", "brave-do-beto")
-    await fr.click("#bSalvar")
+    await fr.fill("#b-key", "brave-do-beto")
+    await fr.click("#b-save")
     await waits(fr, "() => /administra/.test(document.getElementById('bSt').textContent)")
     check(await fr.text_content("#bSt") == HINT, "o Salvar: a frase do servidor")
-    await fr.click("#gApagar")
+    await fr.click("#g-delete")
     await waits(fr, "() => /administra/.test(document.getElementById('toast').textContent)")
     check(await fr.text_content("#toast") == HINT, "o Apagar também")
-    await fr.fill("#mlCodigo", "TG-abc123")
-    await fr.click("#mlConectar")
+    await fr.fill("#ml-code", "TG-abc123")
+    await fr.click("#ml-connect")
     await waits(fr, "() => /administra/.test(document.getElementById('mlSt').textContent)")
     check(await fr.text_content("#mlSt") == HINT, "e o Conectar do Mercado Livre")
     check("brave" not in S.secret_keys() and S.secret_keys()["google"] == {"key": "google-inventada"}, "e nada mudou")

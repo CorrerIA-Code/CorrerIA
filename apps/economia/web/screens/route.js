@@ -29,7 +29,7 @@ export function loadsRoutes(){
   fetch('api/rotas').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (!j) return;
     ROUTE_LIST = j.lojas || {}; ROUTES_ENABLED = !!j.ligado; ROUTES_ERROR = j.erro || ''; ROUTE_ROT = {};
-    var st = $('gRotasSt'); st.textContent = ROUTES_ERROR; st.hidden = !ROUTES_ERROR || !!j.tomtom;
+    var st = $('g-routes-st'); st.textContent = ROUTES_ERROR; st.hidden = !ROUTES_ERROR || !!j.tomtom;
     renderItinerary(); renderDeals();
   }).catch(function(){});
 }
@@ -148,12 +148,12 @@ function routeLink(ids){
 export function stopsTxt(n){ return n + (n > 1 ? ' paradas' : ' parada'); }
 function renderRouteCtrl(){
   var ro = state.roteiro;
-  draw(chunks([1, 2, 3, 4].map(function(n){ return html`<button type="button" data-v="${n}" aria-pressed="${ro.paradas === n}">${n}</button>`; })), $('rotParadas'));
-  draw(chunks([['tudo', 'Lista toda', IC_PICK.lista], ['acabando', 'Acabando', IC_PICK.relogio]].map(function(t){ return html`<button type="button" data-v="${t[0]}" aria-pressed="${ro.escopo === t[0]}">${icPick(t[2])}<span>${t[1]}</span></button>`; })), $('rotEscopo'));
+  draw(chunks([1, 2, 3, 4].map(function(n){ return html`<button type="button" data-v="${n}" aria-pressed="${ro.paradas === n}">${n}</button>`; })), $('route-stops'));
+  draw(chunks([['tudo', 'Lista toda', IC_PICK.lista], ['acabando', 'Acabando', IC_PICK.relogio]].map(function(t){ return html`<button type="button" data-v="${t[0]}" aria-pressed="${ro.escopo === t[0]}">${icPick(t[2])}<span>${t[1]}</span></button>`; })), $('route-scope'));
   var ls = listsOn() ? state.listas : [];
-  $('rotListasG').hidden = !ls.length;
+  $('route-lists-g').hidden = !ls.length;
   var sel = routeList();  // Uma lista ou Nenhuma, sem Todas
-  draw(!ls.length ? '' : chunks(routeIds().map(function(id){ return html`<button type="button" data-rl="${id}" aria-pressed="${id === sel}">${icPick(icList(id))}<span>${listName(id)}</span></button>`; })), $('rotListas'));
+  draw(!ls.length ? '' : chunks(routeIds().map(function(id){ return html`<button type="button" data-rl="${id}" aria-pressed="${id === sel}">${icPick(icList(id))}<span>${listName(id)}</span></button>`; })), $('route-lists'));
 }
 // O carrinho de verdade no site da loja (as com busca direta), pelo CEP: em cada parada dessas lojas, o Simular carrinho põe os
 // itens da parada no carrinho do site (sem comprar) e mostra o preço de agora, o que está fora do estoque, o frete de entregar e de retirar, o frete
@@ -183,9 +183,9 @@ export function stoppedHint(z, id){
   return z.x.auto ? z.y.obs + ', o que compensa mais' : e && e.sim && e.rede === id ? 'Similar: ' + e.obs : mt && mt.dica && mt.dica.id === id ? 'Compensa levar ' + mt.dica.txt : '';
 }
 function htmlCart(j){
-  var tot = j.subtotal || 0, h = doMerge(html`<ul class="carrinho-itens">${arr(j.itens).map(function(x){
+  var tot = j.subtotal || 0, h = doMerge(html`<ul class="cart-items">${arr(j.itens).map(function(x){
     return html`<li><span>${x.quantidade > 1 ? x.quantidade + ' × ' : ''}${x.produto}${x.de ? html` <small>de ${brl.format(x.de)}</small>` : ''}</span><span class="num">${brl.format(x.total)}</span></li>`;
-  })}</ul><div class="rot-total"><span class="lbl">No site</span><span class="por num">${brl.format(tot)}</span></div>`);
+  })}</ul><div class="route-total"><span class="lbl">No site</span><span class="via num">${brl.format(tot)}</span></div>`);
   var fr = [];
   if (j.retirada) fr.push('Retirar' + (j.retirada.onde ? ' (' + j.retirada.onde + ')' : '') + ': ' + (j.retirada.preco ? brl.format(j.retirada.preco) : 'grátis'));
   if (j.entrega) fr.push('Entregar: ' + (j.entrega.preco ? brl.format(j.entrega.preco) + ', total de ' + brl.format(tot + j.entrega.preco) : 'grátis'));
@@ -207,7 +207,7 @@ function simulatesCart(id){
 }
 export function renderItinerary(){
   renderRouteCtrl();
-  var el = $('rotRes'), ofList = purchaseList();
+  var el = $('route-result'), ofList = purchaseList();
   ITINERARY = null;
   var empty = function(t){ draw(html`${loosePurchases([])}<p class="empty">${t}</p>`, el); };  // A compra começada continua à mão
   if (!state.lista.length) return empty('Adicione itens à lista para montar o roteiro.');
@@ -219,42 +219,42 @@ export function renderItinerary(){
   if (routeView != null) c.porK.forEach(function(r){ if (r.k === routeView) view = r; });
   var pl = view.pl, n = pl.ids.length, echo = economiaPlan(pl);
   ITINERARY = {pl:pl, sem:c.semPreco, limite:routeLimit(pl, c.semPreco)};
-  var h = doMerge(loosePurchases(pl.ids), html`<div class="rot-total"><span class="lbl">Total</span><span class="por num">${brl.format(pl.custo)}</span><span class="rot-sub">${
+  var h = doMerge(loosePurchases(pl.ids), html`<div class="route-total"><span class="lbl">Total</span><span class="via num">${brl.format(pl.custo)}</span><span class="route-sub">${
     n ? 'em ' + stopsTxt(n) : 'sem sair de casa'}${pl.online.length && n ? ' + pedido online' : ''}${echo > 0 ? ' · economia de ' + brl.format(echo) + ' sobre o preço médio' : ''}</span></div>`, limitHtml(ITINERARY.limite));
   if (view === c.rec && c.max.ids.length > n && c.max.cobre === pl.cobre){
     var diff = pl.custo - c.max.custo;
-    h = doMerge(h, html`<p class="i-nota">${'Com ' + stopsTxt(c.max.ids.length) + ' a economia sobe só ' + brl.format(diff) + ', por isso recomendo ' + stopsTxt(n) + '. Compare as opções abaixo.'}</p>`);
+    h = doMerge(h, html`<p class="i-note">${'Com ' + stopsTxt(c.max.ids.length) + ' a economia sobe só ' + brl.format(diff) + ', por isso recomendo ' + stopsTxt(n) + '. Compare as opções abaixo.'}</p>`);
   }
   var og = googleOrder(pl.ids), ids = og ? og.ordem.filter(function(id){ return pl.lojas[id]; }) : pl.ids;
   if (ids.length !== pl.ids.length){ ids = pl.ids; og = null; }  // uma loja sem o lugar no mapa fica fora da rota do Google
   var lis = ids.map(function(id, i){
     var its = pl.lojas[id], sub = its.reduce(function(s, z){ return s + z.y.v * z.x.n; }, 0), l = STORE[id];
-    return html`<li class="parada"><div class="parada-h"><span class="parada-n">${i + 1}</span><b>${G[id].nome}</b><span class="chip">${G[id].singular}</span><span class="sub num">${ROUTE_LIST[id] ? cartTxt(id) + ' · ' : l && l.distancia_km != null ? km(l.distancia_km) + ' · ' : ''}${brl.format(sub)}</span></div><ul
+    return html`<li class="stop"><div class="stop-h"><span class="stop-n">${i + 1}</span><b>${G[id].nome}</b><span class="chip">${G[id].singular}</span><span class="sub num">${ROUTE_LIST[id] ? cartTxt(id) + ' · ' : l && l.distancia_km != null ? km(l.distancia_km) + ' · ' : ''}${brl.format(sub)}</span></div><ul
       >${its.map(function(z){
         var hint = stoppedHint(z, id);
-        return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${hint ? html`<small class="r-dica">${hint}</small>` : ''}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.y.v * z.x.n)}${z.y.clube ? html` <small>clube</small>` : ''}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>`;
-      })}</ul><div class="row-form carrinho-row">${purchaseButton(id)}${cartButton(id, its)}</div></li>`;
+        return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${hint ? html`<small class="r-tip">${hint}</small>` : ''}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.y.v * z.x.n)}${z.y.clube ? html` <small>clube</small>` : ''}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>`;
+      })}</ul><div class="row-form cart-row">${purchaseButton(id)}${cartButton(id, its)}</div></li>`;
   });
   var byNet = {};  // um laço, não o Object.groupBy: num WebView antigo ele não existe
   pl.online.forEach(function(z){ (byNet[z.y.id] = byNet[z.y.id] || []).push(z); });
   Object.keys(byNet).forEach(function(id){
     var its = byNet[id], sub = its.reduce(function(s, z){ return s + z.y.v * z.x.n; }, 0), dueDate = Math.max.apply(null, its.map(function(z){ return z.y.prazo || 0; }));
-    lis.push(html`<li class="parada"><div class="parada-h"><span class="chip">Online</span><b>${G[id].nome}</b><span class="sub num">${dueDate ? 'chega em ' + dueDate + (dueDate > 1 ? ' dias' : ' dia') + ' · ' : ''}${brl.format(sub)}</span></div><ul
+    lis.push(html`<li class="stop"><div class="stop-h"><span class="chip">Online</span><b>${G[id].nome}</b><span class="sub num">${dueDate ? 'chega em ' + dueDate + (dueDate > 1 ? ' dias' : ' dia') + ' · ' : ''}${brl.format(sub)}</span></div><ul
       >${its.map(function(z){ return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.y.v * z.x.n)}${z.y.carrinho ? ' + frete' : z.y.frete ? ' c/ frete' : ''}</span></li>`; })}</ul></li>`);
   });
-  h = doMerge(h, html`<ol class="paradas">${lis}</ol>`);
+  h = doMerge(h, html`<ol class="stops">${lis}</ol>`);
   h = doMerge(h, n ? [og ? html`<p class="hint">Ordem pelo ${og.credito ? 'TomTom' : 'Google'}, de carro: ${km(og.km)} e ${minTxt(og.min)}, ida e volta.${og.credito ? ` ${og.credito}` : ''}</p>` : '',
     ROUTES_ERROR ? html`<p class="hint">${ROUTES_ERROR}</p>` : '',
-    html`<div class="row-form rota-row"><a class="ghost big" href="${routeLink(ids)}" target="_blank" rel="noopener">${IC_MAP}<span>Abrir rota no Maps</span></a></div>`] : '');
+    html`<div class="row-form route-row"><a class="ghost big" href="${routeLink(ids)}" target="_blank" rel="noopener">${IC_MAP}<span>Abrir rota no Maps</span></a></div>`] : '');
   function noPriceBlock(title, items){
     if (!items.length) return '';
     var qtyCount = items.length + (items.length === 1 ? ' item' : ' itens');
-    return html`<details class="rot-aviso" ?open=${live(false)}><summary><svg
+    return html`<details class="route-notice" ?open=${live(false)}><summary><svg
       class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
       class="ra-t">${title}</span><span
       class="ra-n num">${qtyCount}</span><svg
       class="ra-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary
-      ><ul class="rot-aviso-lista">${
+      ><ul class="route-notice-list">${
       items.map(function(x){ return html`<li>${x.n > 1 ? x.n + ' × ' : ''}${x.it.produto}</li>`; })}</ul
       ></details>`;
   }
@@ -265,14 +265,14 @@ export function renderItinerary(){
     var keyP = r.pl.ids.toSorted().join('|') + '#' + r.pl.online.length;
     if (seenItems[keyP]) return; seenItems[keyP] = 1;
     var m = r.pl.ids.length, missing = c.comPreco.length - r.pl.cobre;
-    ops.push(html`<li><button type="button" class="rot-op" data-rotk="${r.k}" aria-pressed="${r === view}"><span><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${m ? T_IC.pin : IC_PICK.online}</svg>${m ? stopsTxt(m) : 'Só online'}${r === c.rec ? ' · recomendado' : ''}</span><span class="num">${brl.format(r.pl.custo)}${missing ? ' · sem ' + missing + (missing > 1 ? ' itens' : ' item') : economiaPlan(r.pl) > 0 ? ' · economia de ' + brl.format(economiaPlan(r.pl)) : ''}</span></button></li>`);
+    ops.push(html`<li><button type="button" class="route-op" data-rotk="${r.k}" aria-pressed="${r === view}"><span><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${m ? T_IC.pin : IC_PICK.online}</svg>${m ? stopsTxt(m) : 'Só online'}${r === c.rec ? ' · recomendado' : ''}</span><span class="num">${brl.format(r.pl.custo)}${missing ? ' · sem ' + missing + (missing > 1 ? ' itens' : ' item') : economiaPlan(r.pl) > 0 ? ' · economia de ' + brl.format(economiaPlan(r.pl)) : ''}</span></button></li>`);
   });
-  h = doMerge(h, (ops.length > 1) ? html`<div class="group"><h3>Compare</h3><ul class="rot-ops">${ops}</ul></div>` : '');
+  h = doMerge(h, (ops.length > 1) ? html`<div class="group"><h3>Compare</h3><ul class="route-ops">${ops}</ul></div>` : '');
   h = doMerge(h, (c.ideal.n > n && c.ideal.total < pl.total - 0.004) ? html`<p class="hint">Sem limite de paradas: ${c.ideal.n} lojas, ${brl.format(c.ideal.total)}.</p>` : '');
   draw(h, el); groupIcons(el);
 }
-$('rotParadas').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; state.roteiro.paradas = Number(b.dataset.v); routeView = null; save(); renderItinerary(); renderHero(); });
-$('rotEscopo').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; state.roteiro.escopo = b.dataset.v; routeView = null; save(); renderItinerary(); renderHero(); });
+$('route-stops').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; state.roteiro.paradas = Number(b.dataset.v); routeView = null; save(); renderItinerary(); renderHero(); });
+$('route-scope').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; state.roteiro.escopo = b.dataset.v; routeView = null; save(); renderItinerary(); renderHero(); });
 // a lista do roteiro: uma lista pronta ou Nenhuma (os itens sem lista), uma escolha só; sem Todas. Sem escolha guardada, a lista aberta na Minha
 // lista, ou a primeira
 function routeIds(){ return state.listas.map(function(l){ return l.id; }).concat(hasNone() ? [NONE_OF_THEM] : []); }
@@ -280,12 +280,12 @@ function routeList(){
   var ids = routeIds(), r = state.roteiro.listas[0];
   return ids.indexOf(r) >= 0 ? r : currentList() || ids[0];
 }
-$('rotListas').addEventListener('click', function(e){
+$('route-lists').addEventListener('click', function(e){
   var b = e.target.closest('[data-rl]'); if (!b || !b.dataset.rl) return;
   state.roteiro.listas = [b.dataset.rl];
   routeView = null; save(); renderItinerary();
 });
-$('rotRes').addEventListener('click', function(e){ var c = e.target.closest('[data-carrinho]'); if (c) return simulatesCart(c.dataset.carrinho); var cp = e.target.closest('[data-comprar]'); if (cp) return openPurchase(cp.dataset.comprar); if (e.target.closest('#rotDepois')) return openLater(); var b = e.target.closest('[data-rotk]'); if (!b) return; routeView = Number(b.dataset.rotk); renderItinerary(); });
+$('route-result').addEventListener('click', function(e){ var c = e.target.closest('[data-carrinho]'); if (c) return simulatesCart(c.dataset.carrinho); var cp = e.target.closest('[data-comprar]'); if (cp) return openPurchase(cp.dataset.comprar); if (e.target.closest('#route-later')) return openLater(); var b = e.target.closest('[data-rotk]'); if (!b) return; routeView = Number(b.dataset.rotk); renderItinerary(); });
 
 /* =====: o Comprar agora de cada parada: a lista daquela loja numa tela só, para marcar com uma mão. O que está marcado fica neste aparelho, por
    loja e lista, até 12 horas depois do último toque: a tela pode fechar e a conexão cair. O Terminar é o Comprei hoje dos marcados, com o Desfazer
@@ -323,9 +323,9 @@ function routeLimit(pl, without){
 function limitHtml(l){
   if (!l) return '';
   var until = ' até ' + brDate(l.ate) + '. ', ofIt = (l.so ? 'Esta lista dá ' : 'No mercado, esta lista dá ') + brl.format(l.soma), without = l.sem ? (l.sem === 1 ? ' 1 item sem preço fica' : ' ' + l.sem + ' itens sem preço ficam') + ' fora da conta.' : '';
-  if (l.passa < 0.005) return html`<p class="hint rot-cabe" id="rotLimite">${l.nome + ': sobram ' + brl.format(l.sobra) + ' do limite' + until + ofIt + ' e cabe.' + without}</p>`;
-  return html`<div class="rot-aviso" id="rotLimite"><div class="rot-aviso ra-linha"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span class="ra-t">${
-    l.sobra > 0 ? 'Passa ' + brl.format(l.passa) + ' do limite do mês' : 'O limite do mês já ' + (l.sobra < 0 ? 'passou' : 'acabou')}</span></div><div class="rot-aviso-acoes"><p class="rot-lim-t">${
+  if (l.passa < 0.005) return html`<p class="hint route-fits" id="route-limit">${l.nome + ': sobram ' + brl.format(l.sobra) + ' do limite' + until + ofIt + ' e cabe.' + without}</p>`;
+  return html`<div class="route-notice" id="route-limit"><div class="route-notice ra-line"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span class="ra-t">${
+    l.sobra > 0 ? 'Passa ' + brl.format(l.passa) + ' do limite do mês' : 'O limite do mês já ' + (l.sobra < 0 ? 'passou' : 'acabou')}</span></div><div class="route-notice-actions"><p class="route-lim-t">${
     l.nome + ': ' + (l.sobra > 0 ? 'sobram ' + brl.format(l.sobra) : l.sobra < 0 ? brl.format(-l.sobra) + ' acima' : 'nada sobra') + until + ofIt + '.' + without}</p><div
-    class="row-form"><button type="button" class="ghost big" id="rotDepois">${icPick(IC_PICK.relogio)}<span>Deixar para depois</span></button></div></div></div>`;
+    class="row-form"><button type="button" class="ghost big" id="route-later">${icPick(IC_PICK.relogio)}<span>Deixar para depois</span></button></div></div></div>`;
 }

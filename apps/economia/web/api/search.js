@@ -59,25 +59,25 @@ function searchItems(st){  // o estado de cada item no /api/busca; devolve se al
   return finished;
 }
 function searchButton(isRunning, txt){
-  var b = $('buscar');
-  b.disabled = isRunning; b.classList.toggle('girando', isRunning);
-  b.querySelector('.ic-busca').toggleAttribute('hidden', isRunning); b.querySelector('.ic-gira').toggleAttribute('hidden', !isRunning);  // svg: sem a propriedade hidden
-  $('buscarTxt').textContent = isRunning ? (txt === 'Começando' ? 'Começando…' : txt === 'Na fila' ? 'Na fila…' : 'Buscando ofertas…') : 'Buscar ofertas';
-  var t = $('buscarTop'); t.disabled = isRunning; t.classList.toggle('girando', isRunning);
-  t.querySelector('.ic-busca').toggleAttribute('hidden', isRunning); t.querySelector('.ic-gira').toggleAttribute('hidden', !isRunning);
-  $('buscarTopTxt').textContent = isRunning ? (txt === 'Na fila' ? 'Na fila…' : 'Buscando…') : 'Buscar ofertas';
+  var b = $('fetch');
+  b.disabled = isRunning; b.classList.toggle('spinning', isRunning);
+  b.querySelector('.ic-search').toggleAttribute('hidden', isRunning); b.querySelector('.ic-rotate').toggleAttribute('hidden', !isRunning);  // svg: sem a propriedade hidden
+  $('fetch-txt').textContent = isRunning ? (txt === 'Começando' ? 'Começando…' : txt === 'Na fila' ? 'Na fila…' : 'Buscando ofertas…') : 'Buscar ofertas';
+  var t = $('fetch-top'); t.disabled = isRunning; t.classList.toggle('spinning', isRunning);
+  t.querySelector('.ic-search').toggleAttribute('hidden', isRunning); t.querySelector('.ic-rotate').toggleAttribute('hidden', !isRunning);
+  $('fetch-top-txt').textContent = isRunning ? (txt === 'Na fila' ? 'Na fila…' : 'Buscando…') : 'Buscar ofertas';
   if (SEARCHING !== isRunning){ setSEARCHING(isRunning); renderSide(); if (D && state) renderSync(); }
 }
 export function showSearch(st, initial){
-  var m = $('buscaMsg');
+  var m = $('search-msg');
   if (st.tipo === 'itens' || st.tipo === 'marcas') st = Object.assign({}, st, {erro:null, avisos:[]});  // O erro e o «não achei» ficam no card do item (e na janela Escolher a marca)
   if (st.erro && !validityError(st.erro)) st = Object.assign({}, st, {erro:null});
   // O Buscar ofertas gira só com a busca de tudo (rodando ou na fila); a de um item fica no card dele
   var everything = st.tudo != null ? st.tudo : st.rodando ? 'buscando' : '';
   if (st.rodando){
     searchButton(!!everything, everything === 'fila' ? 'Na fila' : 'Buscando');
-    m.hidden = false; m.className = 'busca-msg';
-    draw(html`<div class="rot-aviso ra-linha ra-gira"><svg
+    m.hidden = false; m.className = 'search-msg';
+    draw(html`<div class="route-notice ra-line ra-rotate"><svg
       class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span
       class="ra-t">Buscando ${st.etapa || 'ofertas'}</span>${
       st.total > 1 ? html`<span class="ra-n num">${st.atual} de ${st.total}</span>` : ''}</div
@@ -87,8 +87,8 @@ export function showSearch(st, initial){
   searchButton(false, 'Buscar');
   if (!initial && (st.erro || st.terminou_em) && ui.view !== 'ofertas') toast(st.erro ? st.erro : arr(st.avisos).length ? st.avisos[0] : 'Busca concluída');
   if (st.erro){
-    m.hidden = false; m.className = 'busca-msg err';
-    draw(html`<div class="rot-aviso ra-linha ra-err"><svg
+    m.hidden = false; m.className = 'search-msg err';
+    draw(html`<div class="route-notice ra-line ra-err"><svg
       class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
       class="ra-t">${st.erro}</span></div
       >`, m);
@@ -97,14 +97,14 @@ export function showSearch(st, initial){
   // precisar abrir a caixa
   else if (!initial && st.terminou_em && arr(st.avisos).length){
     var avs = arr(st.avisos);
-    m.hidden = false; m.className = 'busca-msg ok';
-    draw(avs.length === 1 ? html`<div class="rot-aviso ra-linha"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span class="ra-t">${avs[0]}</span></div>`
-      : html`<details class="rot-aviso" ?open=${live(false)}><summary><svg
+    m.hidden = false; m.className = 'search-msg ok';
+    draw(avs.length === 1 ? html`<div class="route-notice ra-line"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span class="ra-t">${avs[0]}</span></div>`
+      : html`<details class="route-notice" ?open=${live(false)}><summary><svg
       class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
       class="ra-t">Avisos da busca</span><span
       class="ra-n num">${avs.length}${avs.length === 1 ? ' aviso' : ' avisos'}</span><svg
       class="ra-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary
-      ><ul class="rot-aviso-lista">${
+      ><ul class="route-notice-list">${
       avs.map(function(a){ return html`<li>${a}</li>`; })}</ul
       ></details>`, m);
   }
@@ -137,7 +137,7 @@ export function reloads(comp, silenced){  // calado: só os amados e os odiados 
     if (comp && ui.view === 'ofertas' && api.busca && arr(api.busca.avisos).length) toast(api.busca.avisos[0]);
   }).catch(function(){ if (comp) renderDeals(); });
 }
-$('buscar').addEventListener('click', function(){
+$('fetch').addEventListener('click', function(){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão busca as ofertas do seu CEP na hora.'); return; }
   if (!state.cep){ openMore('config', 'casa'); toast('Salve o CEP antes de buscar.'); return; }
   searchButton(true, 'Começando');

@@ -64,10 +64,10 @@ export const listDetailStyles = css`
     color: var(--rv-accent-ink);
   }
   /* O que espera a conexão (offline-queue.js): a linha do item, com o que é no lugar do círculo e o X no fim */
-  .fila > .item {
+  .queue > .item {
     flex-wrap: nowrap;
   }
-  .fila-ic {
+  .queue-ic {
     display: grid;
     place-items: center;
     flex: none;
@@ -76,54 +76,54 @@ export const listDetailStyles = css`
     margin-top: -1px;
     color: var(--rv-muted);
   }
-  .fila-ic .i {
+  .queue-ic .i {
     width: 18px;
     height: 18px;
   }
-  .fila > .item > .icon-btn {
+  .queue > .item > .icon-btn {
     margin: -9px -10px -9px -4px;
   }
-  .fila .it-why .i {
+  .queue .it-why .i {
     color: var(--rv-late);
   }
-  .panel.start, .panel.tempinho {
+  .panel.start, .panel.short-while {
     padding-bottom: 14px;
   }
   /* Fechado, o mesmo respiro em cima e embaixo do título */
-  .panel.start.dobra.fechada,
-  .panel.tempinho.dobra.fechada {
+  .panel.start.fold.folded,
+  .panel.short-while.fold.folded {
     padding-bottom: 2px;
   }
   /* Quanto tempo você tem? e Ainda vale? (now-extras.js) */
-  .tempinho .tempinho-op,
-  .tempinho .field {
+  .short-while .short-while-op,
+  .short-while .field {
     margin: 0 0 12px;
   }
-  .chip-row.grid.tempinho-op {
+  .chip-row.grid.short-while-op {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   @media (min-width: 700px) {
-    .chip-row.grid.tempinho-op {
+    .chip-row.grid.short-while-op {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
-  .rever-txt {
+  .recheck-txt {
     margin: 0;
     font-size: 15px;
     line-height: 1.45;
     color: var(--rv-text-2);
   }
-  /* Apagar, Mover, Dividir e Alterar: dois por linha no celular (o .dois), numa linha só na tela larga */
+  /* Apagar, Mover, Dividir e Alterar: dois por linha no celular (o .two-cols), numa linha só na tela larga */
   @media (min-width: 700px) {
-    .sel-bar.quatro {
+    .sel-bar.four-cols {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   /* Dividir as tarefas (split-tasks.js): a parte de cada pessoa, com o traço na cor dela */
-  .div-parte {
+  .div-part {
     margin: 18px 0 0;
   }
-  .div-quem {
+  .div-who {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -132,19 +132,19 @@ export const listDetailStyles = css`
     font-weight: 600;
     line-height: 1.3;
   }
-  .div-quem .dot {
+  .div-who .dot {
     flex: none;
     width: 10px;
     height: 10px;
     border-radius: 50%;
     background: var(--c);
   }
-  .div-quem .i {
+  .div-who .i {
     width: 18px;
     height: 18px;
     color: var(--rv-accent-ink);
   }
-  .div-quem small {
+  .div-who small {
     margin-left: auto;
     font-size: 14px;
     font-weight: 400;
@@ -156,7 +156,7 @@ export const listDetailStyles = css`
   .div-item > .chip-row {
     padding: 2px 0 12px;
   }
-  .div-linha {
+  .div-line {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -166,54 +166,54 @@ export const listDetailStyles = css`
     text-align: left;
     color: var(--rv-text);
   }
-  .div-linha > .i {
+  .div-line > .i {
     flex: none;
     width: 18px;
     height: 18px;
     color: var(--rv-text-2);
   }
-  .div-nome {
+  .div-name {
     flex: 1;
     min-width: 0;
   }
-  .div-nome b {
+  .div-name b {
     display: block;
     font-size: 15px;
     font-weight: 500;
     line-height: 1.3;
     overflow-wrap: anywhere;
   }
-  .div-nome small {
+  .div-name small {
     display: block;
     font-size: 13px;
     line-height: 1.4;
     color: var(--rv-text-2);
   }
-  .rever-nome {
+  .recheck-name {
     margin: 6px 0 0;
     font-size: 16px;
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
-  .rever-onde {
+  .recheck-where {
     margin: 4px 0 0;
     font-size: 14px;
     line-height: 1.4;
     color: var(--rv-text-2);
   }
-  .rever-notas {
+  .recheck-notes {
     margin: 10px 0 0;
     font-size: 15px;
     line-height: 1.45;
     white-space: pre-line;
   }
-  .rever-ops {
+  .recheck-ops {
     display: grid;
     gap: 8px;
     margin-top: 18px;
   }
-  .rever-op {
+  .recheck-op {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -224,28 +224,28 @@ export const listDetailStyles = css`
     border: 1.5px solid var(--rv-line-strong);
     border-radius: 12px;
   }
-  .rever-op .i {
+  .recheck-op .i {
     flex: none;
     width: 20px;
     height: 20px;
     color: var(--rv-accent-ink);
   }
-  .rever-op b,
-  .rever-op small {
+  .recheck-op b,
+  .recheck-op small {
     display: block;
   }
-  .rever-op b {
+  .recheck-op b {
     font-size: 15px;
     font-weight: 600;
   }
-  .rever-op small {
+  .recheck-op small {
     margin-top: 2px;
     font-size: 13.5px;
     line-height: 1.4;
     color: var(--rv-text-2);
   }
-  .rever-op.perigo b,
-  .rever-op.perigo .i {
+  .recheck-op.risk b,
+  .recheck-op.risk .i {
     color: var(--rv-late);
   }
   /* Comece por aqui chosen by the AI: who chose it and when */

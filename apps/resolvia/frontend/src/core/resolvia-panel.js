@@ -193,7 +193,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     e.preventDefault();
     // O Procurar da tela em que a pessoa está; sem ele (e no Agora, que leva até lá), a busca de sempre
     const root = this.renderRoot;
-    const here = root && root.querySelectorAll ? [...root.querySelectorAll(".page .search-box input, .page .busca-rapida input")].find((i) => i.offsetWidth) : null;
+    const here = root && root.querySelectorAll ? [...root.querySelectorAll(".page .search-box input, .page .search-quick input")].find((i) => i.offsetWidth) : null;
     if (here) here.focus();
     else this._toSearch();
   };
@@ -352,9 +352,9 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
   firstUpdated() {
     this._checkHeight();
     if (this._stopTeclas) this._stopTeclas();
-    this._stopTeclas = window.tecladoComputador({ raiz: () => this.renderRoot, realce: false, janelas: ".sheet, .sair-caixa, .photo-view", adicionar: ".tab.fab" });
+    this._stopTeclas = window.tecladoComputador({ raiz: () => this.renderRoot, realce: false, janelas: ".sheet, .leave-box, .photo-view", adicionar: ".tab.fab" });
     // O Abrir tudo e o Fechar tudo; Nas janelas também, numa linha logo depois do título
-    window.dobrarTudo.observar(this.renderRoot, { janelas: [{ janela: ".sheet", cabeca: ".sheet-head", cabecas: ".field > .flabel[aria-expanded], .det-linha" }] });
+    window.dobrarTudo.observar(this.renderRoot, { janelas: [{ janela: ".sheet", cabeca: ".sheet-head", cabecas: ".field > .flabel[aria-expanded], .detail-line" }] });
     // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
     this.renderRoot.addEventListener("dobrartudo-todas", (e) => {
       this._cfgTodas = !!e.detail.liga;
@@ -366,10 +366,10 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
     window.abaNova.ligar(this.renderRoot); // A tela numa aba nova pelo botão do meio do mouse
     window.appsDoSite.ligar(this.renderRoot); // No site, o nome do app no alto abre a lista de apps
     const foldOf = (e) => {
-      const head = e.target.closest && e.target.closest(".panel.dobra > .mais-head");
+      const head = e.target.closest && e.target.closest(".panel.fold > .more-head");
       return head && !e.target.closest("button, a, input, select, textarea, label") ? head : null;
     };
-    const fieldOf = (e) => (e.target.closest && e.target.closest(".sheet .field.dobravel > .flabel")) || null;
+    const fieldOf = (e) => (e.target.closest && e.target.closest(".sheet .field.foldable > .flabel")) || null;
     this.renderRoot.addEventListener("click", (e) => {
       const head = foldOf(e);
       if (head) this._toggleFold(head);
@@ -558,7 +558,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
               <input id="rv-scan" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" @change=${(e) => this._onFiles(e)} @cancel=${() => this._leftoverGoes()} />`
           : nothing}`;
     // A página é só a janela, sem a barra de baixo, a lateral, o alto e a tela atrás
-    if (this._dialog) return html`<div class="root janela" style=${style}>${this._renderEmptyDialog()} ${extras}</div>`;
+    if (this._dialog) return html`<div class="root window" style=${style}>${this._renderEmptyDialog()} ${extras}</div>`;
     let page;
     if (view.name === "list") page = this._renderList(view.id);
     else if (view.name === "lists") page = this._renderLists();

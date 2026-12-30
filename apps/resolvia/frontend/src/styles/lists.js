@@ -33,27 +33,27 @@ export const listsStyles = css`
     order: 1;
     color: var(--rv-muted);
   }
-  .sheet .field.dobravel.shut > .flabel > .fl-val {
+  .sheet .field.foldable.shut > .flabel > .fl-val {
     display: inline;
   }
-  .passos-linhas.imp-list {
+  .instructions-lines.imp-list {
     margin-bottom: 0;
   }
-  .passos-linhas > .add-row {
+  .instructions-lines > .add-row {
     width: 100%;
     justify-content: center;
   }
   /* A janela Passos: uma linha para cada um, o círculo do Selecionar à esquerda, com 44 px de toque ou mais */
-  .passos-n {
+  .instructions-n {
     margin: 0 0 8px;
     color: var(--rv-muted);
     font-size: 15px;
     font-variant-numeric: tabular-nums;
   }
-  .passos-lista {
+  .instructions-list {
     margin-bottom: 18px;
   }
-  .passo-l {
+  .step-l {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -71,18 +71,18 @@ export const listsStyles = css`
     cursor: pointer;
     overflow-wrap: anywhere;
   }
-  .passo-l.feito > span:last-child {
+  .step-l.completed > span:last-child {
     color: var(--rv-muted);
     text-decoration: line-through;
   }
-  .mais-head .mh-count {
+  .more-head .mh-count {
     margin-left: auto;
     font-size: 14px;
     color: var(--rv-muted);
     font-variant-numeric: tabular-nums;
   }
-  .mais-head + .item,
-  .mais-head + .list-card {
+  .more-head + .item,
+  .more-head + .list-card {
     border-top: 0;
   }
   /* Mais › Listas: the line about tapping goes above the lists */
@@ -204,7 +204,7 @@ export const listsStyles = css`
     color: #f2c14e;
   }
   /* Agora › Atrasados › Adiar: pequeno, na linha do item, com 44 px de toque (como a alça) */
-  .item > .adiar {
+  .item > .snooze {
     position: relative;
     flex: none;
     display: inline-flex;
@@ -219,21 +219,21 @@ export const listsStyles = css`
     font-size: 14px;
     font-weight: 500;
   }
-  .item > .adiar::after {
+  .item > .snooze::after {
     content: "";
     position: absolute;
     inset: -5.5px;
   }
-  .item > .adiar .i {
+  .item > .snooze .i {
     width: 17px;
     height: 17px;
   }
   /* no celular estreito, só o ícone: o lugar é da lista e do prazo do item */
   @media (max-width: 374px) {
-    .item > .adiar {
+    .item > .snooze {
       padding: 0 8px;
     }
-    .item > .adiar span {
+    .item > .snooze span {
       display: none;
     }
   }
@@ -330,10 +330,10 @@ export const listsStyles = css`
   .flabel + .ext-who {
     margin-top: 0;
   }
-  .ext-who ~ .ja-veio {
+  .ext-who ~ .already-came {
     margin-top: 8px;
   }
-  .conserto-dica {
+  .repair-tip {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -342,37 +342,37 @@ export const listsStyles = css`
     border: 1px solid var(--rv-line);
     border-radius: 12px;
   }
-  .conserto-dica > div {
+  .repair-tip > div {
     flex: 1;
     min-width: 0;
   }
-  .conserto-dica b {
+  .repair-tip b {
     display: block;
     font-size: 15px;
     font-weight: 600;
     overflow-wrap: anywhere;
   }
-  .conserto-dica span {
+  .repair-tip span {
     font-size: 13px;
     color: var(--rv-muted);
     overflow-wrap: anywhere;
   }
-  .garantia.garantia {
+  .warranty.warranty {
     display: flex;
     align-items: center;
     gap: 6px;
     margin-top: 4px;
     white-space: normal;
   }
-  .garantia .i {
+  .warranty .i {
     flex: none;
     width: 16px;
     height: 16px;
   }
-  .garantia.garantia.vale {
+  .warranty.warranty.worth {
     color: var(--rv-text);
   }
-  .garantia.vale .i {
+  .warranty.worth .i {
     color: var(--rv-accent-ink);
   }
   .btn.zap {
@@ -380,7 +380,7 @@ export const listsStyles = css`
     color: var(--rv-text);
     text-decoration: none;
   }
-  .conserto {
+  .repair {
     flex: 1;
     min-width: 0;
     padding: 0;
@@ -391,19 +391,19 @@ export const listsStyles = css`
     text-align: left;
     cursor: pointer;
   }
-  .consertos .data-item span {
+  .repairs .data-item span {
     white-space: normal;
     overflow-wrap: anywhere;
   }
   @media (max-width: 599px) {
-    .consertos .data-item,
-    .conserto-dica {
+    .repairs .data-item,
+    .repair-tip {
       flex-wrap: wrap;
     }
-    .consertos .conserto,
-    .conserto-dica > div,
-    .consertos .btn.zap,
-    .conserto-dica .btn.zap {
+    .repairs .repair,
+    .repair-tip > div,
+    .repairs .btn.zap,
+    .repair-tip .btn.zap {
       flex: 1 0 100%;
     }
   }

@@ -39,7 +39,7 @@ class Kindle(unittest.TestCase):
     def open_(self, width=390, theme_name="dark"):
         pg = T.TestScreen.open_(self, width, theme_name)
         self.addCleanup(lambda: self.assertEqual(self.errors, [], "nenhum erro na página"))
-        pg.click("#nav [data-v=mais]" if width < 1000 else "#lado [data-v=mais]")
+        pg.click("#nav [data-v=mais]" if width < 1000 else "#sidebar [data-v=mais]")
         pg.click("[data-a=ir-config]")
         pg.click("[data-a=aba][data-v=integracoes]")
         pg.wait_for_selector("#correria")
@@ -57,9 +57,9 @@ class Kindle(unittest.TestCase):
     def test_entrar_ver_a_pagina_e_sair(self):
         pg = self.open_()
         self.view(pg, "Entrar na Amazon")
-        self.assertEqual(pg.locator("#kindle .escolha.on").inner_text().strip(), "Brasil")
+        self.assertEqual(pg.locator("#kindle .choice.on").inner_text().strip(), "Brasil")
         pg.click("#kindle [data-a=ki-pais][data-v=us]")
-        self.assertEqual(pg.locator("#kindle .escolha.on").inner_text().strip(), "Estados Unidos")
+        self.assertEqual(pg.locator("#kindle .choice.on").inner_text().strip(), "Estados Unidos")
         pg.click("#kindle [data-a=ki-pais][data-v=br]")
         self.default_value(pg, "o Kindle sem a conta")
         self.photo(pg, "entrar")

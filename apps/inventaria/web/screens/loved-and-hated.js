@@ -24,22 +24,22 @@ export function fileHtml(it) {
   if (it.archived) {
     const nv = it.replacedBy ? D.itemById.get(it.replacedBy) : null;
     return html`<h3 class="inews-h">${ic("archive")}Arquivado</h3>
-        <p class="venda-l" data-slot="arq-l"><b>Desde ${shortDate(it.archived)}</b>${nv ? html` · no lugar: <a href="#/i/${encodeURIComponent(nv.id)}">${nv.name}</a>` : ""}</p>
-        <div class="venda-b">${bt("item-reativar", "archive-restore", "Voltar a usar", " primary")}</div>`;
+        <p class="sale-l" data-slot="arq-l"><b>Desde ${shortDate(it.archived)}</b>${nv ? html` · no lugar: <a href="#/i/${encodeURIComponent(nv.id)}">${nv.name}</a>` : ""}</p>
+        <div class="sale-b">${bt("item-reativar", "archive-restore", "Voltar a usar", " primary")}</div>`;
   }
   return html`<h3 class="inews-h">${ic("swap")}Trocar de produto</h3>
-      <div class="venda-b">${bt("item-substituir", "swap", "Substituir")}${bt("item-arquivar", "archive", "Arquivar")}</div>`;
+      <div class="sale-b">${bt("item-substituir", "swap", "Substituir")}${bt("item-arquivar", "archive", "Arquivar")}</div>`;
 }
 // -- o Amei e o Odiei. Na ficha, Vocês gostaram?, os dois botões (um toque marca e pergunta o porquê; o marcado, outro toque tira) e o
 // porquê, com quem marcou e quando; na linha, o coração. Tudo com o Desfazer.
 export function tasteHtml(it) {
   const g = tasteOf(it);
-  const bt = (v, iconName) => html`<button type="button" class="btn gosto-b ${v}" data-act="item-gosto" data-v="${v}" data-id="${it.id}" aria-pressed="${!!(g && g.v === v)}">${ic(iconName)}${TASTE_NAME[v]}</button>`;
+  const bt = (v, iconName) => html`<button type="button" class="btn taste-b ${v}" data-act="item-gosto" data-v="${v}" data-id="${it.id}" aria-pressed="${!!(g && g.v === v)}">${ic(iconName)}${TASTE_NAME[v]}</button>`;
   const who = g ? [g.by, g.at ? shortDate(g.at) : ""].filter(Boolean).join(", ") : "";
   return html`<h3 class="inews-h">${ic("heart")}Vocês gostaram?</h3>
-      <div class="venda-b gosto-bs">${bt("amei", "heart")}${bt("odiei", "thumbs-down")}</div>
-      ${g ? html`<p class="venda-l gosto-l" data-slot="gosto-l">${g.por ? html`<b>Por quê:</b> ${g.por}` : "Sem o porquê."}${who ? html`<small> · ${who}</small>` : ""}</p>
-      <div class="venda-b"><button type="button" class="btn" data-act="gosto-por" data-id="${it.id}">${ic("edit")}${g.por ? "Mudar o porquê" : "Escrever o porquê"}</button></div>` : ""}`;
+      <div class="sale-b taste-bs">${bt("amei", "heart")}${bt("odiei", "thumbs-down")}</div>
+      ${g ? html`<p class="sale-l taste-l" data-slot="gosto-l">${g.por ? html`<b>Por quê:</b> ${g.por}` : "Sem o porquê."}${who ? html`<small> · ${who}</small>` : ""}</p>
+      <div class="sale-b"><button type="button" class="btn" data-act="gosto-por" data-id="${it.id}">${ic("edit")}${g.por ? "Mudar o porquê" : "Escrever o porquê"}</button></div>` : ""}`;
 }
 // o Desfazer volta o gosto de antes (com o porquê, o quando e o quem) ou tira
 function undoTaste(it, before, msg) {
@@ -71,7 +71,7 @@ export function openWhy(it, end = null) {
     cls: "modal narrow", label: title, onClose: () => { if (!wasSaved && end) end(); },
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(iLoved ? "heart" : "thumbs-down", title)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-gp><div class="form">
-          <p class="help gosto-nome">${it.name}</p>
+          <p class="help taste-name">${it.name}</p>
           <div class="field"><label for="gp-por">Por quê</label><textarea id="gp-por" class="input grow" rows="2" name="por" maxlength="300" autocomplete="off"
             placeholder="${iLoved ? "Ex.: não resseca a pele, cheiro suave, rende bem" : "Ex.: cheiro forte demais, acaba rápido"}" .value=${valorVivo(g.por || "")}></textarea></div>
           <div class="formerr" data-err hidden></div>
@@ -98,7 +98,7 @@ export function viewLoved() {
   if (!allItems.length && !disliked.length && !loved.length) {
     return html`<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nada amado nem odiado ainda</h2>
         <p>Toque no coração de um consumível, ou em Amei e Odiei na ficha, e escreva o porquê. Uma marca ou um produto que vocês odeiam o EconomIA nunca sugere.</p>
-        <div class="acts"><a class="btn" href="#/consumiveis">${ic("drop")}Ver os consumíveis</a><button type="button" class="btn nova" data-act="odiar-nova">${ic("thumbs-down")}Odiar marca ou produto</button></div></div></div>`;
+        <div class="acts"><a class="btn" href="#/consumiveis">${ic("drop")}Ver os consumíveis</a><button type="button" class="btn new-button" data-act="odiar-nova">${ic("thumbs-down")}Odiar marca ou produto</button></div></div></div>`;
   }
   const n = (k) => allItems.filter((it) => tasteOf(it).v === k).length + (k === "odiei" ? disliked.length : loved.length);
   const v = viewLovedOnes();
@@ -107,18 +107,18 @@ export function viewLoved() {
   const groups = CCATS.map(([k, name]) => [`c:${k}`, name, itemList.filter((it) => (CCAT[it.cat] ? it.cat : "c-outros") === k)]).filter((x) => x[2].length);
   // A barra de abas das Configurações (.more-tabs, role tab), não as escolhas em botões
   const tabs = chunks(LOVED_TABS.map(([k, t, i]) =>
-    html`<button type="button" role="tab" id="am-${k}" aria-controls="am-painel" aria-selected="${k === v}" tabindex="${k === v ? 0 : -1}" data-act="amados-ver" data-v="${k}" data-tab="${k}">${ic(i, "sm")}<span>${t} (${int(n(k))})</span></button>`));
+    html`<button type="button" role="tab" id="taste-tab-${k}" aria-controls="taste-tab-panel" aria-selected="${k === v}" tabindex="${k === v ? 0 : -1}" data-act="amados-ver" data-v="${k}" data-tab="${k}">${ic(i, "sm")}<span>${t} (${int(n(k))})</span></button>`));
   // Marcas e Produtos, cada um com o ícone, a contagem e o fechado dele. Nos Odiados, os dois sempre, com a frase de vazio e sem o botão; nos Amados
   // (os do EconomIA e o Amar), só o que tem algum
   const brands = brandCards(v === "odiei" ? disliked : loved, v);
   return html`<div class="mscreen amados">
       <div class="more-anchor" aria-hidden="true"></div>
       ${searchField("amados", "Procurar", foldGroups(".mscreen.amados"))}
-      <div class="tabs-wrap"><div class="more-tabs amados-abas" role="tablist" aria-label="Gostos">${tabs}</div></div>
-      <div class="more-panel" id="am-painel" role="tabpanel" aria-labelledby="am-${v}">
+      <div class="tabs-wrap"><div class="more-tabs loved-tabs" role="tablist" aria-label="Gostos">${tabs}</div></div>
+      <div class="more-panel" id="taste-tab-panel" role="tabpanel" aria-labelledby="taste-tab-${v}">
       ${/* A conta da aba (com as marcas e os produtos); a de cada tipo, no cartão dele */ n(v) ? html`<div class="ssum"><span class="ssum-n">${v === "odiei" ? plural(n(v), "odiado", "odiados") : plural(n(v), "amado", "amados")}</span></div>`
       // Só mostra frase de vazio quando não há consumível nem marca/produto na aba
-      : (!brands ? html`<div class="ssum am-nada"><span class="ssum-n">${v === "amei" ? "Nenhum item amado ainda." : "Nenhum item odiado."}</span></div>` : "")}
+      : (!brands ? html`<div class="ssum taste-tab-nothing"><span class="ssum-n">${v === "amei" ? "Nenhum item amado ainda." : "Nenhum item odiado."}</span></div>` : "")}
       ${groups.map(([key, name, its]) => groupMarkup("amados-fechados", key, name, "drop", plural(its.length, "consumível", "consumíveis"),
       html`<ul class="ilist">${its.sort(byName).map((it) => itemRow(it, { mode: "gosto" }))}</ul>`, "", catColor(key.slice(2))))}
       ${brands}
@@ -155,10 +155,10 @@ function migrateClosed() {
 function dislikedRow(o, itemList = "odiados") {
   const iconName = (DISLIKED_KIND[o.tipo] || DISLIKED_KIND.marca)[1];
   const meta = [o.by === "EconomIA" ? "pelo EconomIA" : "", o.por ? o.por : ""].filter(Boolean).join(" · ");
-  return html`<li class="od-li"><span class="od-ic" aria-hidden="true">${ic(iconName)}</span>
-      <span class="od-b"><b class="od-n">${o.nome}</b>${meta ? html`<span class="od-m">${meta}</span>` : ""}</span>
-      <div class="iacts"><button type="button" class="btn icon" data-act="odiado-editar" data-lista="${itemList}" data-id="${o.id}" aria-label="Editar ${o.nome}" title="Editar">${ic("edit")}</button>
-        <button type="button" class="btn icon od-tirar" data-act="odiado-tirar" data-lista="${itemList}" data-id="${o.id}" tabindex="-1" aria-label="Tirar ${o.nome} dos ${itemList}" title="Tirar dos ${itemList}">${ic("trash")}</button></div></li>`;
+  return html`<li class="hated-li"><span class="hated-ic" aria-hidden="true">${ic(iconName)}</span>
+      <span class="hated-b"><b class="hated-n">${o.nome}</b>${meta ? html`<span class="hated-m">${meta}</span>` : ""}</span>
+      <div class="iacts"><button type="button" class="btn icon" data-act="odiado-editar" data-in-list="${itemList}" data-id="${o.id}" aria-label="Editar ${o.nome}" title="Editar">${ic("edit")}</button>
+        <button type="button" class="btn icon hated-remove" data-act="odiado-tirar" data-in-list="${itemList}" data-id="${o.id}" tabindex="-1" aria-label="Tirar ${o.nome} dos ${itemList}" title="Tirar dos ${itemList}">${ic("trash")}</button></div></li>`;
 }
 // o Desfazer: o que saiu volta com o mesmo id, o porquê, o quando e o quem; o que mudou só o porquê volta ao de antes
 async function restoreDisliked(o, itemList = "odiados") {
@@ -204,17 +204,17 @@ export function openDislike(itemList = "odiados", ed = null) {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(love ? "heart" : "thumbs-down", title)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-od><div class="form">
           ${/* O Nome antes; o que a escolha faz, dentro do Gosto */ ""}
-          <div class="field" data-sem-dobra><label for="od-nome">Nome</label><input id="od-nome" class="input" name="nome" maxlength="80" autocomplete="off" aria-required="true" placeholder="${example()}" value="${ed ? ed.nome : ""}"></div>
-          <div class="field" data-f="gosto"><span class="lbl" id="od-gosto-l">Gosto</span><div class="seg agrupar-seg od-gosto" role="group" aria-labelledby="od-gosto-l" style="--n:2">
+          <div class="field" data-no-fold><label for="hated-name">Nome</label><input id="hated-name" class="input" name="nome" maxlength="80" autocomplete="off" aria-required="true" placeholder="${example()}" value="${ed ? ed.nome : ""}"></div>
+          <div class="field" data-f="gosto"><span class="lbl" id="hated-taste-l">Gosto</span><div class="seg grouping-seg hated-taste" role="group" aria-labelledby="hated-taste-l" style="--n:2">
             <button type="button" data-od-gosto="amados" aria-pressed="${love}">${ic("heart", "sm")}Amei</button><button type="button" data-od-gosto="odiados" aria-pressed="${!love}">${ic("thumbs-down", "sm")}Odiei</button></div>
             <p class="help" data-od-help>${DISLIKED_TXT[itemList].help}</p></div>
-          <div class="field" data-f="tipo"><span class="lbl" id="od-tipo-l">Tipo</span><div class="seg agrupar-seg od-tipo" role="group" aria-labelledby="od-tipo-l" style="--n:2">
+          <div class="field" data-f="tipo"><span class="lbl" id="hated-kind-l">Tipo</span><div class="seg grouping-seg hated-kind" role="group" aria-labelledby="hated-kind-l" style="--n:2">
             ${Object.entries(DISLIKED_KIND).map(([k, [t, i]]) => html`<button type="button" data-od-tipo="${k}" aria-pressed="${k === kind}">${ic(i, "sm")}${t}</button>`)}</div></div>
           <div class="field" data-f="por"><label for="od-por">Por quê</label><textarea id="od-por" class="input grow" rows="2" name="por" maxlength="300" autocomplete="off" placeholder="${DISLIKED_TXT[itemList].por}" .value=${valorVivo((ed && ed.por) || "")}></textarea></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
         ${ed ? html`<div class="dlg-f"><button class="btn primary" data-ok>${ic("check")}Salvar</button></div>`
-        : html`<div class="dlg-f"><button type="button" class="btn outro" data-outro>${ic("plus")}Adicionar e abrir outro</button><button class="btn primary" data-ok>${ic("plus")}Adicionar</button></div>`}</div>`,
+        : html`<div class="dlg-f"><button type="button" class="btn other" data-outro>${ic("plus")}Adicionar e abrir outro</button><button class="btn primary" data-ok>${ic("plus")}Adicionar</button></div>`}</div>`,
   });
   const form = $("[data-od]", entry.dlg), err = $("[data-err]", entry.dlg);
   cursorNo(form.nome); // No computador, o cursor no Nome (no celular, o foco do app não vale)

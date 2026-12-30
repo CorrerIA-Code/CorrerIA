@@ -36,18 +36,18 @@ async def main():
             check(await pg.text_content("#bannerTxt") == "As lojas e os preços daqui são inventados. Toque em Buscar ofertas para ver os do seu bairro.", "sem busca ainda: o exemplo, com o aviso")
             check(await pg.locator("#syncText").count() == 0, "sem a linha da última busca no alto")
             await pg.click('.tabbar [data-view="lista"]')
-            await pg.click("#buscar")
-            await waits(pg, "() => /Buscando mercados/.test(document.getElementById('buscaMsg').textContent)")
-            msg = await pg.text_content("#buscaMsg")
+            await pg.click("#fetch")
+            await waits(pg, "() => /Buscando mercados/.test(document.getElementById('search-msg').textContent)")
+            msg = await pg.text_content("#search-msg")
             check("Buscando mercados" in msg, f"andamento enquanto a IA pensa ({msg})")
-            check(await pg.is_disabled("#buscar") and await pg.text_content("#buscarTxt") == "Buscando ofertas…", "o botão fica Buscando ofertas…, desligado")
-            check(await pg.locator("#buscar .ic-gira").is_visible() and await pg.locator("#buscar .ic-busca").is_hidden(), "o ícone gira")
-            await pg.locator("#buscar").screenshot(path=SHOTS + "/ecb-botao-girando.png")
+            check(await pg.is_disabled("#fetch") and await pg.text_content("#fetch-txt") == "Buscando ofertas…", "o botão fica Buscando ofertas…, desligado")
+            check(await pg.locator("#fetch .ic-rotate").is_visible() and await pg.locator("#fetch .ic-search").is_hidden(), "o ícone gira")
+            await pg.locator("#fetch").screenshot(path=SHOTS + "/ecb-botao-girando.png")
             await pg.screenshot(path=SHOTS + "/ecb-buscando.png")
             release.set()
-            await waits(pg, "() => !document.getElementById('buscar').disabled", 20000)
-            check(await pg.locator("#buscaMsg").is_hidden(), "1.25.2: concluída sem aviso: a caixa some (sem o Busca concluída)")
-            check(not await pg.is_disabled("#buscar") and await pg.text_content("#buscarTxt") == "Buscar ofertas", "o botão volta")
+            await waits(pg, "() => !document.getElementById('fetch').disabled", 20000)
+            check(await pg.locator("#search-msg").is_hidden(), "1.25.2: concluída sem aviso: a caixa some (sem o Busca concluída)")
+            check(not await pg.is_disabled("#fetch") and await pg.text_content("#fetch-txt") == "Buscar ofertas", "o botão volta")
             await waits(pg, "() => document.getElementById('banner').hidden")
             check(await pg.locator("#banner").is_hidden(), "o exemplo sai")
             cox = await item(pg, "Coxinha da asa")
@@ -56,9 +56,9 @@ async def main():
             await pg.locator("#wish").screenshot(path=SHOTS + "/ecb-lista.png")
             # o limite da IA: a mensagem fica, o resultado anterior também
             ha.ai_answers(("Pesquisar preços", "de supermercados, hipermercados"), Err(429, "Too Many Requests"))
-            await pg.click("#buscar")
-            await waits(pg, "() => document.getElementById('buscaMsg').classList.contains('err')", 20000)
-            error = await pg.text_content("#buscaMsg")
+            await pg.click("#fetch")
+            await waits(pg, "() => document.getElementById('search-msg').classList.contains('err')", 20000)
+            error = await pg.text_content("#search-msg")
             check(error == "A IA chegou ao limite de uso por agora. Tente de novo mais tarde.", f"erro de cota ({error[:80]})")
             check("R$ 8,90" in await item(pg, "Abacaxi"), "o resultado anterior continua")
             # O site do Giassi fora do ar: o preço dele continua, e o aviso diz o porquê (a tela dizia «Ofertas atualizadas», com o preço apagado)
@@ -69,15 +69,15 @@ async def main():
             app.stores._get = lambda h: h._out({"erro": 1}, 500) if "/giassi/" in h.path else for_real(h)
             await pg.evaluate("""() => { window._avisos = []; const t = document.getElementById('toast');
                 new MutationObserver(() => window._avisos.push(t.textContent)).observe(t, {childList: true, characterData: true, subtree: true}); }""")
-            await pg.click("#buscar")
-            await waits(pg, "() => document.getElementById('buscaMsg').classList.contains('ok')", 20000)
+            await pg.click("#fetch")
+            await waits(pg, "() => document.getElementById('search-msg').classList.contains('ok')", 20000)
             await waits(pg, "() => /R\\$\\s8,50/.test(document.getElementById('wish').textContent)", 20000)
-            check(await pg.locator("#buscaMsg .ra-t:visible").all_inner_texts() == ["Giassi não respondeu. Os preços de antes continuam."],
-                  f"o aviso inteiro, sem precisar abrir ({await pg.inner_text('#buscaMsg')})")
+            check(await pg.locator("#search-msg .ra-t:visible").all_inner_texts() == ["Giassi não respondeu. Os preços de antes continuam."],
+                  f"o aviso inteiro, sem precisar abrir ({await pg.inner_text('#search-msg')})")
             check("R$ 21,90" in await item(pg, "Coxinha da asa") and "Giassi" in await item(pg, "Coxinha da asa"), "o preço do Giassi continua na lista")
             await pg.wait_for_timeout(400)
             check("Ofertas atualizadas" not in await pg.evaluate("window._avisos"), f"não diz Ofertas atualizadas ({await pg.evaluate('window._avisos')})")
-            await pg.locator("#buscaMsg").scroll_into_view_if_needed()
+            await pg.locator("#search-msg").scroll_into_view_if_needed()
             await pg.screenshot(path=SHOTS + "/ecb-loja-fora-do-ar.png")
             app.stores._get = for_real
             # Buscar item
@@ -89,18 +89,18 @@ async def main():
             check("SEM PREÇO" in (await det.inner_text()).upper(), "item novo sem preço")
             # Nas Ações, a quantidade e o Comprei hoje lado a lado e, embaixo, o Buscar preço e o Buscar item lado a lado, da mesma largura e da
             # altura do Comprei hoje
-            bx = [await det.locator(".i-busca").bounding_box(), await det.locator(".i-marca").bounding_box()]
-            cq = [await det.locator(".i-actions .qtd").bounding_box(), await det.locator("[data-comprei]").bounding_box()]
-            check((await det.locator(".i-busca").inner_text()).strip() == "Buscar preço" and (await det.locator(".i-marca").inner_text()).strip() == "Buscar item"
+            bx = [await det.locator(".i-search").bounding_box(), await det.locator(".i-brand").bounding_box()]
+            cq = [await det.locator(".i-actions .quantity").bounding_box(), await det.locator("[data-comprei]").bounding_box()]
+            check((await det.locator(".i-search").inner_text()).strip() == "Buscar preço" and (await det.locator(".i-brand").inner_text()).strip() == "Buscar item"
                   and abs(bx[0]["width"] - bx[1]["width"]) < 1.5 and abs(bx[0]["height"] - cq[1]["height"]) < 1.5, f"Buscar preço e Buscar item como o Comprei hoje ({bx}, {cq})")
             check(cq[1]["height"] == 50 and cq[0]["height"] == 50, "a quantidade e o Comprei hoje com os 50 px do app")
             check(abs(cq[0]["y"] - cq[1]["y"]) < 1 and cq[0]["x"] < cq[1]["x"] and abs(bx[0]["y"] - bx[1]["y"]) < 1 and bx[0]["x"] < bx[1]["x"]
                   and cq[0]["y"] + cq[0]["height"] <= bx[0]["y"], f"a quantidade e o Comprei hoje em cima, os dois botões de busca embaixo ({cq}, {bx})")
-            check(await det.locator(".i-best .i-busca").count() == 0 and "Home Assistant" not in await det.inner_text(), "o quadro só com o aviso")
+            check(await det.locator(".i-best .i-search").count() == 0 and "Home Assistant" not in await det.inner_text(), "o quadro só com o aviso")
             # cada texto do aviso fica anotado: a busca de um item é rápida e o aviso seguinte pode chegar logo
             await pg.evaluate("""() => { window._avisos = []; const t = document.getElementById('toast');
                 new MutationObserver(() => window._avisos.push(t.textContent)).observe(t, {childList: true, characterData: true, subtree: true}); }""")
-            await det.locator(".i-busca").click()
+            await det.locator(".i-search").click()
             try:
                 await waits(pg, "() => window._avisos.some(a => a.includes('Procurando o preço de Detergente Ypê neutro'))", 5000)
                 did_notify = True
@@ -116,7 +116,7 @@ async def main():
             app.api("PUT", "api/config", dict(st["config"], cep=""))
             await pg.reload()
             await pg.wait_for_timeout(1200)
-            await pg.click("#buscar")
+            await pg.click("#fetch")
             await pg.wait_for_timeout(300)
             check(await pg.text_content("#toast") == "Salve o CEP antes de buscar." and await pg.locator("#mp-casa").is_visible(), "sem CEP: pede para salvar, em Configurações › Casa")
             check(not pg.errors, f"sem erros na página {pg.errors}")

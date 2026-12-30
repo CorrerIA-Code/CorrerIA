@@ -9,7 +9,7 @@ export const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 const LONG = 12 * 3600000;
 // The place of the Conversa of the CorrerIA (it draws it over this, in its own page; _tellChatSlot)
-export const CHAT_SLOT = html`<div class="pn-chat-slot" id="lugar-conversa" aria-hidden="true"></div>`;
+export const CHAT_SLOT = html`<div class="wall-chat-slot" id="place-conversation" aria-hidden="true"></div>`;
 export const KIND_IC = { evento: "calendar", remedio: "pill", rotina: "spray-can", tarefa: "list-checks", manutencao: "wrench", conta: "receipt", anotacao: "notebook-pen", demerito: "thumbs-down" };
 
 /**

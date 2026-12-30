@@ -19,7 +19,7 @@ SCREEN_WEALTH = """(() => {
   const meus = T.byScope('meu'), tm = T.totalsList(meus.filter(i => i.tipo !== 'bens'));
   const bensT = (B ? B.hoje : 0) + meus.filter(i => i.tipo === 'bens').reduce((a, i) => a + T.todayValue(i), 0);
   const terc = T.totalsList(T.byScope('terc')).total;
-  const rot = document.querySelector('#app .placar-num')?.getAttribute('aria-label') || '';
+  const rot = document.querySelector('#app .scoreboard-num')?.getAttribute('aria-label') || '';
   return { patrimonio: tm.total + bensT, investido: tm.total, bens: bensT, de_outras_pessoas: terc, rende_por_mes: tm.mes, rotulo: rot };
 })()"""
 

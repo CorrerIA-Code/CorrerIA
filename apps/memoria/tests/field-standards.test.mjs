@@ -37,8 +37,8 @@ test("1.72.0: dentro de toda busca, só «Procurar»; o nome diz o quê", () => 
 });
 
 test("1.72.0: a busca do Buscar e a da barra lateral com o fundo cinza do Procurar das Configurações", () => {
-  assert.match(ruleDef(read("frontend/src/shared/search.js"), ".busca-rapida input"), /background: var\(--rv-surface-2\)/);
-  for (const sel of [".search-box", ".side-busca"]) {
+  assert.match(ruleDef(read("frontend/src/shared/search.js"), ".search-quick input"), /background: var\(--rv-surface-2\)/);
+  for (const sel of [".search-box", ".side-search"]) {
     const r = ruleDef(css, sel);
     assert.match(r, /background: var\(--rv-surface-2\)/, sel);
     assert.match(r, /border: 1px solid var\(--rv-field-line\)/, sel);
@@ -90,8 +90,8 @@ test("1.72.0: o título do Seu dia com a fonte e o tamanho dos grupos de Blocos 
   assert.match(group, /font-family: var\(--rv-display\)/);
   assert.match(group, /font-size: 20px/);
   assert.match(group, /font-weight: 600/);
-  // A regra .panel.seu-dia > .mais-head h2 saiu: desde a 1.81.0 o Seu dia é um grupo e o título é o .grp-h b
-  assert.doesNotMatch(css, /\.panel\.seu-dia/);
+  // A regra .panel.your-day > .more-head h2 saiu: desde a 1.81.0 o Seu dia é um grupo e o título é o .grp-h b
+  assert.doesNotMatch(css, /\.panel\.your-day/);
   // O Seu dia é um grupo como os de Blocos (o .grp-h com o ícone, o nome e quantos horários)
-  assert.match(app, /<section class="shelf-grp seu-dia [\s\S]{0,60}data-grupo="seu-dia">\s*<button type="button" class="grp-h"[\s\S]{0,500}<span class="tile">\$\{icon\("calendar-clock"\)\}<\/span><span class="grp-t"><b>Seu dia<\/b>/);
+  assert.match(app, /<section class="shelf-grp your-day [\s\S]{0,60}data-grupo="seu-dia">\s*<button type="button" class="grp-h"[\s\S]{0,500}<span class="tile">\$\{icon\("calendar-clock"\)\}<\/span><span class="grp-t"><b>Seu dia<\/b>/);
 });

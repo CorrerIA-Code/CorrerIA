@@ -30,14 +30,14 @@ async def body(r, p):
     # tela, com os Anexos desligados na casa de exemplo)
     title_list = [t.strip() for t in await pg.locator(".rep-g h2").all_inner_texts()]
     r.eq(title_list, ["Valiosos sem foto", "Onde está o valor"], "os gráficos da tela Gráficos")
-    pieces = [t.strip() for t in await pg.locator("#rg-valor .valor-parte > h3").all_inner_texts()]
+    pieces = [t.strip() for t in await pg.locator("#rg-valor .value-part > h3").all_inner_texts()]
     r.eq(pieces, ["Cômodos", "Categorias", "Itens mais valiosos"], "os cômodos, as categorias e os mais valiosos, à vista")
     parts = await pg.evaluate("[...document.querySelectorAll('#rg-rooms .hb-v span')].map(e => parseFloat(e.textContent.replace(',', '.')))")
     r.check(len(parts) == 6 and 97 <= sum(parts) <= 103, f"as partes dos cômodos somam 100% ({parts})")
     # no fim, a marca CorrerIA Code (como no Mais > Sobre)
-    brand = " ".join((await pg.inner_text(".report .marca")).split())
+    brand = " ".join((await pg.inner_text(".report .brand-mark")).split())
     r.eq(brand, "CorrerIA Code DESENVOLVIMENTO DE SOFTWARES", "no fim, a marca CorrerIA Code")
-    r.eq(await pg.evaluate("document.querySelector('.report').lastElementChild.className"), "marca", "a marca é a última coisa")
+    r.eq(await pg.evaluate("document.querySelector('.report').lastElementChild.className"), "brand-mark", "a marca é a última coisa")
     secs = await pg.locator(".rep-room").count()
     r.eq(secs, 6, "uma seção por cômodo com itens")
     subtotal = await pg.evaluate("[...document.querySelectorAll('.rep-room')].map(s => s.querySelectorAll('tbody tr').length)")

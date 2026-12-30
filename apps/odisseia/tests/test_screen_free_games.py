@@ -51,7 +51,7 @@ class FreeGames(unittest.TestCase):
                 self.assertEqual(pg.locator("#novidades [data-k=novidades]").count(), 0, "sem a IA, só os Jogos grátis")
                 self.assertEqual(pg.locator("#free-stores").count(), 0)
                 pg.click("[data-k=free_games]")
-                pg.wait_for_selector("#free-stores .nota:has-text('Marque pelo menos uma.')")
+                pg.wait_for_selector("#free-stores .note-text:has-text('Marque pelo menos uma.')")
                 pg.click("[data-a=free-store][data-v=gog]")
                 pg.wait_for_selector("[data-a=free-store][data-v=gog][aria-pressed=true]")
                 pg.click("[data-a=free-store][data-v=steam]")
@@ -65,7 +65,7 @@ class FreeGames(unittest.TestCase):
                 pg.wait_for_selector("#jogos-gratis")
                 self.assertEqual([x.strip() for x in pg.locator("#jogos-gratis li small").all_text_contents()], ["Steam, até 30/11", "GOG"])
                 self.assertEqual(pg.eval_on_selector("#jogos-gratis li a", "a => [a.href, a.target, a.rel]"), ["https://www.gamerpower.com/open/jogo-1", "_blank", "noopener noreferrer"])
-                self.assertEqual(pg.get_attribute("#jogos-gratis .nota a", "href"), "https://www.gamerpower.com", "o crédito que eles pedem")
+                self.assertEqual(pg.get_attribute("#jogos-gratis .note-text a", "href"), "https://www.gamerpower.com", "o crédito que eles pedem")
                 self.photo(pg, f"now-{width}", "#jogos-gratis")
 
     def test_a_store_that_came_from_the_source(self):

@@ -147,7 +147,7 @@ class IdentifyItemUnit(UnitBase):
         self.assertIn(".gal-id", css)
         # O botão comum, sem o fundo do tema
         self.assertIn('<div class="gal-id"><button type="button" class="btn" data-act="item-identificar"', js)
-        self.assertNotIn(".gal-id .btn.tema", css)
+        self.assertNotIn(".gal-id .btn.theme", css)
         self.assertIn('path === "api/ai/item"', prev)
         # Sem as janelas Escolher quais, sai também a busca dentro delas
         self.assertNotIn("buscaEscolhaHtml(", js)
@@ -163,16 +163,16 @@ class IdentifyItemUnit(UnitBase):
         # Separador entre seções temáticas da ficha, Substituir só com ícone e atalho para lista de compras
         html = Path(os.path.join(WEB, "index.html")).read_text(encoding="utf-8")
         self.assertIn(".inews + .inews:not(:empty)", css)
-        self.assertNotIn(".ia-b.ia-subst .ia-t { display: inline; }", css)
-        self.assertIn('bt("item-substituir", "swap", "Substituir", " ia-subst so-ic")', js)
+        self.assertNotIn(".ai-b.ia-subst .ai-t { display: inline; }", css)
+        self.assertIn('bt("item-substituir", "swap", "Substituir", " ia-subst only-ic")', js)
         # O carrinho diz se está na lista (e o mesmo toque tira)
         self.assertIn('txt = on ? "Tirar da lista de compras" : "Pôr na lista de compras";', js)
-        self.assertIn('class="ia-b ia-compra so-ic" ${classes({ "na-lista": on })} data-act="linha-compra"', js)
+        self.assertIn('class="ai-b ai-purchase only-ic" ${classes({ "in-list": on })} data-act="linha-compra"', js)
         self.assertIn("async function purchaseRow(it, b)", js)
         self.assertIn('id="i-cart"', html)
         # Data em negrito acima da duração, linha do Abrir/Fechar tudo restaurada e Outra duração no Substituir
         self.assertIn('class="val ate', js)
-        self.assertNotIn(".dlg-b > .dobrar-linha.dt-janela:first-child::before { background: transparent; }", css)
+        self.assertNotIn(".dlg-b > .fold-all-line.dt-window:first-child::before { background: transparent; }", css)
         self.assertIn('name="sb-dur" value="outra"', js)
         self.assertIn('data-sb-dur-outra', js)
 

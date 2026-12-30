@@ -82,12 +82,12 @@ async def body(r, p):
         if size == "cel":
             await pg.set_viewport_size({"width": 390, "height": 844})
         await r.open(pg, "#/graficos", "#g-deprec .area svg")
-        order = await pg.evaluate("[...document.querySelectorAll('.charts .mosaico > section.panel')].map(s => s.id)")
+        order = await pg.evaluate("[...document.querySelectorAll('.charts .mosaic > section.panel')].map(s => s.id)")
         r.eq(order[:4], IDS, f"{tag} os novos no começo do mosaico")
         r.eq(await pg.locator("#g-cons").count(), 0, f"{tag} sem o Categorias dos consumíveis")
         screen = await pg.evaluate("[...document.querySelectorAll('.charts section.panel')].map(s => s.id)")
         r.eq([i for i in screen if i != "g-time"], ["g-kpis", *IDS, "g-deprec", "g-valor"], f"{tag} os três primeiro; Onde está o valor no fim")
-        r.check("fechada" in (await pg.get_attribute("#g-valor", "class")).split() and await pg.locator("#g-bands").count() == 0,
+        r.check("folded" in (await pg.get_attribute("#g-valor", "class")).split() and await pg.locator("#g-bands").count() == 0,
                 f"{tag} Onde está o valor fechado de início; sem as Faixas de valor")
         for gid, iid in pair.items():
             lead = pg.locator(f"#{gid} > p.lead")
@@ -131,7 +131,7 @@ async def body(r, p):
             today_value = txt(await pg.text_content(".mscreen .irow .val"))
             await r.open(pg, "#/vendas", ".mscreen")
             await pg.click('.mscreen [data-act="venda-escolher"]')
-            row = txt(await pg.locator("dialog.modal .venda-esc > li", has_text="Carro do Beto").text_content())
+            row = txt(await pg.locator("dialog.modal .sale-choice > li", has_text="Carro do Beto").text_content())
             r.check(today_value.startswith("R$ ") and today_value != "R$ 41.000" and row.endswith(today_value), f"{tag} Pôr à venda: o valor de hoje ({row}; na lista, {today_value})")
         # o Relatório: os mesmos, com as mesmas frases
         await r.open(pg, "#/relatorio", "#rg-deprec .area svg")

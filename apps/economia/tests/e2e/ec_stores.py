@@ -65,7 +65,7 @@ async def main():
             await pg.goto(app.url)
             await pg.wait_for_timeout(1500)
             await open_stores(pg)
-            tabs = [t.strip() for t in await pg.locator("#lojasAbas button").all_inner_texts()]
+            tabs = [t.strip() for t in await pg.locator("#stores-tabs button").all_inner_texts()]
             check(tabs == ["Farmácias", "Mercados", "Pet shops", "Online"], f"abas por tipo de loja ({tabs})")
             # A marca de cada loja é a de selecionar dos apps, não a caixinha do navegador: um círculo de 26 px, marcado cheio
             mk = await pg.evaluate("""() => { const e = [...document.querySelectorAll('#mp-lojas input[data-rede]')].find((x) => x.getClientRects().length && x.checked), c = getComputedStyle(e);
@@ -77,32 +77,32 @@ async def main():
             for wid in (390, 320, 1280):
                 await pg.set_viewport_size({"width": wid, "height": 844})
                 await pg.wait_for_timeout(200)
-                ab = await pg.evaluate(TABS, "#lojasAbas")
+                ab = await pg.evaluate(TABS, "#stores-tabs")
                 # a 320 px, dentro do cartão, elas rolam: a ponta esmaecida com a seta diz que há mais
-                more = await pg.evaluate("() => { const w = document.querySelector('#lojasAbas').closest('.abas-wrap'); return !!w && w.className; }")
-                check((ab["cabe"] or wid == 320 and "dir" in str(more)) and ab["alto"] == 50 and ab["marcadas"] == 1 and ab["icones"] == (0 if wid < 600 else 4),
+                more = await pg.evaluate("() => { const w = document.querySelector('#stores-tabs').closest('.tab-row-wrap'); return !!w && w.className; }")
+                check((ab["cabe"] or wid == 320 and "right" in str(more)) and ab["alto"] == 50 and ab["marcadas"] == 1 and ab["icones"] == (0 if wid < 600 else 4),
                       f"{wid} px: as abas das lojas inteiras ({ab}, {more})")
             await pg.set_viewport_size({"width": 390, "height": 844})
             await pg.wait_for_timeout(200)
-            vis = await pg.evaluate("() => [...document.querySelectorAll('#lojasCats li.row')].map((l) => [...l.querySelectorAll('.loja-botoes button')].map((b) => b.textContent.trim()))")
+            vis = await pg.evaluate("() => [...document.querySelectorAll('#stores-cats li.row')].map((l) => [...l.querySelectorAll('.store-buttons button')].map((b) => b.textContent.trim()))")
             check(vis == [["Adicionar site", "Ações"], ["Sou do clube", "Ações"]], f"à vista, só o que a loja guarda ou pede (a sem preços pede o site) e as Ações ({vis})")
-            txt = await pg.inner_text("#lojasCats")
+            txt = await pg.inner_text("#stores-cats")
             check("Sem localização" not in txt and "Sem clube" not in txt, f"nada do que a loja não tem ({txt[:300]})")
-            await open_actions(pg.locator("#lojasCats"))
-            vis = await pg.evaluate("() => [...document.querySelectorAll('#lojasCats li.row')].map((l) => [...l.querySelectorAll('.loja-botoes button')].map((b) => b.textContent.trim()))")
+            await open_actions(pg.locator("#stores-cats"))
+            vis = await pg.evaluate("() => [...document.querySelectorAll('#stores-cats li.row')].map((l) => [...l.querySelectorAll('.store-buttons button')].map((b) => b.textContent.trim()))")
             check(vis == [["Adicionar site", "Ações", "Desconto", "Benefícios", "Testar agora"], ["Sou do clube", "Ações"]], f"nas Ações, o resto, só da loja tocada ({vis})")
-            await pg.locator("#lojasCats .abre-acoes").first.click()
-            check(await pg.locator("#lojasCats [data-testar]").count() == 0, "outro toque fecha")
-            await pg.click('#lojasAbas [data-loja-aba="mercados"]')
+            await pg.locator("#stores-cats .opener-actions").first.click()
+            check(await pg.locator("#stores-cats [data-testar]").count() == 0, "outro toque fecha")
+            await pg.click('#stores-tabs [data-loja-aba="mercados"]')
             await pg.wait_for_timeout(300)
             check(await names(pg) == ["Mercado Sol", "Mercado Rio", "Atacado Norte"], f"aba Mercados, da mais perto para a mais longe ({await names(pg)})")
-            check(await pg.get_attribute('#lojasAbas [data-loja-aba="mercados"]', "aria-selected") == "true", "aba marcada")
+            check(await pg.get_attribute('#stores-tabs [data-loja-aba="mercados"]', "aria-selected") == "true", "aba marcada")
             await pg.locator("#mp-lojas").screenshot(path=SHOTS + "/ecj-mercados.png")
             # loja sem localização: em Online
-            await pg.click('#lojasAbas [data-loja-aba="petshops"]')
+            await pg.click('#stores-tabs [data-loja-aba="petshops"]')
             await pg.wait_for_timeout(300)
             check("Pet Lua" not in await names(pg), "Pet Lua (sem localização) sai de Pet shops")
-            await pg.click('#lojasAbas [data-loja-aba="online"]')
+            await pg.click('#stores-tabs [data-loja-aba="online"]')
             await pg.wait_for_timeout(300)
             txt = await pg.locator("#mp-lojas").inner_text()
             check("PET SHOPS SEM LOCALIZAÇÃO" in txt.upper() and "Pet Lua" in txt, "e aparece em Online, no grupo sem localização")
@@ -126,7 +126,7 @@ async def main():
             await pg.wait_for_timeout(900)
             check("melimais" not in (app.saved_config().get("online") or {}).get("assinaturas", []), "e desmarcar tira")
             # As inativas da aba (de todos os grupos: online, mercados e pet shops sem localização) numa só, no fim
-            inat = pg.locator("#mp-lojas details.inativas")
+            inat = pg.locator("#mp-lojas details.inactive")
             n0 = await inat.locator("li.row").count()  # os marketplaces não escolhidos
             for network in ("merc-lua", "pets-pet-lua"):
                 await pg.locator(f'#mp-lojas input[data-rede="{network}"]').uncheck()
@@ -136,7 +136,7 @@ async def main():
                   f"uma só Inativas na aba, com as dos outros grupos ({await inat.count()}, {n0})")
             check(not await inat.evaluate("d => d.open"), "recolhida")
             check(await inat.evaluate("d => !d.nextElementSibling || !d.nextElementSibling.querySelector('li.row')") and
-                  await pg.evaluate("() => { const d = document.querySelector('#mp-lojas details.inativas'); return [...document.querySelectorAll('#mp-lojas li.row')].every(r => d.contains(r) || (r.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)); }"),
+                  await pg.evaluate("() => { const d = document.querySelector('#mp-lojas details.inactive'); return [...document.querySelectorAll('#mp-lojas li.row')].every(r => d.contains(r) || (r.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)); }"),
                   "no fim, depois de todas as lojas ativas")
             txt = (await pg.locator("#mp-lojas").inner_text()).upper()
             check("MERCADOS SEM LOCALIZAÇÃO" not in txt and "PET SHOPS SEM LOCALIZAÇÃO" not in txt, "os grupos sem nenhuma loja ativa somem")
@@ -148,52 +148,52 @@ async def main():
                   "marcadas de novo, voltam ao grupo delas")
             # As Inativas que o Procurar mostra abertas não ficam guardadas como abertas pela pessoa
             await inat.locator(":scope > summary").click()
-            await pg.fill("#lojaBusca", "a")
+            await pg.fill("#store-search", "a")
             await pg.wait_for_timeout(300)
             check(await inat.count() == 1 and await inat.evaluate("d => d.open"), "procurando, as Inativas aparecem abertas")
-            await pg.fill("#lojaBusca", "")
+            await pg.fill("#store-search", "")
             await pg.wait_for_timeout(300)
-            check(not await inat.evaluate("d => d.open") and await pg.evaluate("document.querySelectorAll('#mp-lojas details.inativas').length") == 1, "e, sem a busca, voltam fechadas")
-            await pg.click('#lojasAbas [data-loja-aba="farmacias"]')
-            await pg.click('#lojasAbas [data-loja-aba="online"]')
+            check(not await inat.evaluate("d => d.open") and await pg.evaluate("document.querySelectorAll('#mp-lojas details.inactive').length") == 1, "e, sem a busca, voltam fechadas")
+            await pg.click('#stores-tabs [data-loja-aba="farmacias"]')
+            await pg.click('#stores-tabs [data-loja-aba="online"]')
             check(not await inat.evaluate("d => d.open"), "também depois de ir a outra aba")
             await inat.locator(":scope > summary").click()
-            await pg.click('#lojasAbas [data-loja-aba="farmacias"]')
-            await pg.click('#lojasAbas [data-loja-aba="online"]')
+            await pg.click('#stores-tabs [data-loja-aba="farmacias"]')
+            await pg.click('#stores-tabs [data-loja-aba="online"]')
             check(await inat.evaluate("d => d.open"), "as que a pessoa abre continuam abertas")
             # procurar pelo nome: vale em todas as abas
-            await pg.fill("#lojaBusca", "serr")
+            await pg.fill("#store-search", "serr")
             await pg.wait_for_timeout(400)
             check(await names(pg) == ["Farmácias Serra"], f"procurar 'serr' acha a Drogaria Serra em outra aba ({await names(pg)})")
-            check(all(await pg.locator("#lojasAbas button").evaluate_all("bs => bs.map(b => b.getAttribute('aria-selected') === 'false')")), "procurando, nenhuma aba fica marcada")
-            await pg.fill("#lojaBusca", "")
+            check(all(await pg.locator("#stores-tabs button").evaluate_all("bs => bs.map(b => b.getAttribute('aria-selected') === 'false')")), "procurando, nenhuma aba fica marcada")
+            await pg.fill("#store-search", "")
             await pg.wait_for_timeout(300)
             # O Só sem fonte de preço no cartão do Filtros, embaixo do Procurar; fecha pelo título, com o escolhido ao lado
-            check(await pg.is_visible("#lojasAlto") and (await pg.inner_text("#lojasFiltrosL")).strip() == "Filtros", "o cartão do Filtros")
-            await pg.click("#lojasFiltrosL")
-            check(await pg.is_hidden("#lojasFiltrosCorpo") and (await pg.inner_text("#lojasFiltrosVal")).strip() == "· Todas"
-                  and await pg.get_attribute("#lojasFiltrosL", "aria-expanded") == "false", "fechado, com o «· Todas»")
-            await pg.click("#lojasFiltrosL")
-            check(await pg.is_visible("#soSemFonte"), "aberto de novo")
+            check(await pg.is_visible("#stores-upper") and (await pg.inner_text("#stores-filters-l")).strip() == "Filtros", "o cartão do Filtros")
+            await pg.click("#stores-filters-l")
+            check(await pg.is_hidden("#stores-filters-body") and (await pg.inner_text("#stores-filters-val")).strip() == "· Todas"
+                  and await pg.get_attribute("#stores-filters-l", "aria-expanded") == "false", "fechado, com o «· Todas»")
+            await pg.click("#stores-filters-l")
+            check(await pg.is_visible("#only-no-source"), "aberto de novo")
             # Só sem fonte de preço
-            await pg.click('#lojasAbas [data-loja-aba="farmacias"]')
-            await pg.check("#soSemFonte")
+            await pg.click('#stores-tabs [data-loja-aba="farmacias"]')
+            await pg.check("#only-no-source")
             await pg.wait_for_timeout(300)
             check(await names(pg) == ["Droga Raia"], f"só sem fonte: a Drogaria Serra (com site) sai ({await names(pg)})")
             # A Drogaria Serra foi testada e tem fonte, mas a última busca não trouxe preço dela: os preços vêm na próxima
-            await pg.uncheck("#soSemFonte")
+            await pg.uncheck("#only-no-source")
             await pg.wait_for_timeout(300)
             # De onde vem o preço fica dentro do Como foi testado
             ni = await pg.locator("#mp-lojas li", has=pg.locator('input[data-rede="farm-farmacias-serra"]')).first.locator("details[data-fonte]").text_content()
             check("A última busca foi antes deste teste: os preços desta loja vêm na próxima." in ni, f"Drogaria Serra testada: os preços vêm na próxima busca ({ni[:120]})")
-            await pg.check("#soSemFonte")
+            await pg.check("#only-no-source")
             await pg.wait_for_timeout(300)
-            await pg.uncheck("#soSemFonte")
+            await pg.uncheck("#only-no-source")
             await pg.wait_for_timeout(300)
             # desmarcar: vai para Inativas e para a config
             await pg.locator('#mp-lojas input[data-rede="farm-raia"]').uncheck()
             await pg.wait_for_timeout(1000)
-            inat = pg.locator("#mp-lojas details.inativas")
+            inat = pg.locator("#mp-lojas details.inactive")
             check(await inat.count() == 1 and "Inativas (1)" in await inat.locator(":scope > summary").inner_text(), "Droga Raia em Inativas")
             check("farm-raia" in (app.saved_config().get("lojas") or {}).get("ignorar", []), "gravado em lojas.ignorar")
             await inat.locator(":scope > summary").click()
@@ -206,12 +206,12 @@ async def main():
             # O Benefícios fica sempre nos botões (os benefícios mudam: procura de novo daqui a meses); dentro, só o achado
             mountains = pg.locator("#mp-lojas li.row", has=pg.locator('input[data-rede="farm-farmacias-serra"]')).first
             await open_actions(mountains)
-            check(await mountains.locator('.loja-botoes [data-clube-ben="farm-farmacias-serra"]').count() == 1 and await ben.locator("[data-clube-ben]").count() == 0,
+            check(await mountains.locator('.store-buttons [data-clube-ben="farm-farmacias-serra"]').count() == 1 and await ben.locator("[data-clube-ben]").count() == 0,
                   "Drogaria Serra: o Benefícios nos botões também com os benefícios guardados")
             # Na loja sem clube, o Benefícios para procurar de novo (sem o selo que dizia o que ela não tem)
             raia = pg.locator("#mp-lojas li.row", has=pg.locator('input[data-rede="farm-raia"]')).first
             await open_actions(raia)
-            check(await raia.locator(".chip", has_text="Sem clube").count() == 0 and await raia.locator('.loja-botoes [data-clube-ben="farm-raia"]').count() == 1,
+            check(await raia.locator(".chip", has_text="Sem clube").count() == 0 and await raia.locator('.store-buttons [data-clube-ben="farm-raia"]').count() == 1,
                   "Droga Raia, sem clube: nada escrito, com o Benefícios nas Ações")
             db = await pg.evaluate(FOLDS, "#mp-lojas details")
             check(len(db) >= 1 and all(x[1] for x in db), f"os recolhidos com a seta no fim da linha ({db})")
@@ -219,16 +219,16 @@ async def main():
             await ben.locator("summary").click()
             bt = (await ben.inner_text()).replace("\xa0", " ")
             check("Desconto de clube Até 40% em remédios marcados." in bt and "Custo: Grátis" in bt and "Como entrar: CPF no caixa" in bt and "farmaciasserra.exemplo" in bt, f"o que o clube dá, com a fonte ({bt[:160]})")
-            await pg.click('#lojasAbas [data-loja-aba="mercados"]')
+            await pg.click('#stores-tabs [data-loja-aba="mercados"]')
             await pg.wait_for_timeout(300)
-            await open_actions(pg.locator("#lojasCats"))
+            await open_actions(pg.locator("#stores-cats"))
             check(await pg.locator('#mp-lojas [data-clube-ben]').count() >= 1, "loja com clube sem os benefícios: Benefícios do clube")
             # O Mercado Rio (clube de pontos, sem o botão de início) ganha o Sou do clube depois que a IA achou os benefícios
             ang = pg.locator('#mp-lojas [data-clube="merc-mercado-rio"]')
             check(await ang.count() == 1 and "Sou do Clube Mercado Rio" in await ang.get_attribute("aria-label"), "Mercado Rio: Sou do clube, pelos benefícios achados")
             check(await pg.locator('#mp-lojas [data-clube="merc-mercado-sol"]').count() == 0, "Mercado Sol: a tabela diz que o clube só junta pontos, e o botão não aparece")
             check("Sou do Clube Norte" in (await pg.locator('#mp-lojas [data-clube="merc-atacado-norte"]').get_attribute("aria-label") or ""), "Atacado Norte: o nome do clube vem da tabela")
-            await pg.click('#lojasAbas [data-loja-aba="farmacias"]')
+            await pg.click('#stores-tabs [data-loja-aba="farmacias"]')
             await pg.wait_for_timeout(300)
             # clube na linha da loja (Drogaria Serra: Clube Serra)
             club = pg.locator('#mp-lojas [data-clube="farm-farmacias-serra"]')
@@ -261,8 +261,8 @@ def with_online(*networks):
 
 async def online_tab(pg, computer=False):
     await open_more(pg, "lojas", computer)
-    await pg.click('#lojasAbas [data-loja-aba="online"]')
-    await waits(pg, "() => document.querySelector('#lojasAbas [data-loja-aba=\"online\"]').getAttribute('aria-selected') === 'true'")
+    await pg.click('#stores-tabs [data-loja-aba="online"]')
+    await waits(pg, "() => document.querySelector('#stores-tabs [data-loja-aba=\"online\"]').getAttribute('aria-selected') === 'true'")
     return (await pg.locator("#mp-lojas .group > :not(h3)").first.inner_text()).strip()
 
 
@@ -287,7 +287,7 @@ async def all_unmarked(p):
         await pg.reload()
         t = await online_tab(pg)
         check(t == "Nenhuma loja online está marcada. Abra Inativas e marque as que quiser.", f"recarregada a página, continuam desmarcadas, e as Lojas dizem o caminho ({t})")
-        check(await pg.locator("#mp-lojas .inativas input:checked").count() == 0 and await pg.locator('#mp-lojas .inativas input[data-rede="onli-amazon"]').count() == 1, "as duas nas Inativas")
+        check(await pg.locator("#mp-lojas .inactive input:checked").count() == 0 and await pg.locator('#mp-lojas .inactive input[data-rede="onli-amazon"]').count() == 1, "as duas nas Inativas")
         await shot(pg, "lojas-online-nenhuma-390")
         await pg.click('.tabbar [data-view="ofertas"]')
         await pg.click('#cats [data-cat="online"]')
@@ -297,24 +297,24 @@ async def all_unmarked(p):
         # a busca de tudo e a de um item: só nas lojas do bairro, e o Procurado em diz por que não há online
         await pg.click('.tabbar [data-view="lista"]')
         check("17,90" not in await pg.inner_text("#wish") and "19,90" in await pg.inner_text("#wish"), "sem os preços das lojas desmarcadas")
-        await pg.click("#buscar")
+        await pg.click("#fetch")
         await waits(pg, "() => document.getElementById('toast').textContent === 'Ofertas atualizadas'", 60000)
         await pg.locator("#wish [data-buscapreco]").first.click()
         await waits(pg, "() => /nenhuma loja online marcada/.test(document.querySelector('#wish').textContent)", 60000)
-        t = await pg.locator("#wish .i-procurado").first.text_content()
+        t = await pg.locator("#wish .i-searched").first.text_content()
         check(t.endswith(" · nenhuma loja online marcada (Mais › Lojas)"), f"o Procurado em ({t})")
         check(app.stores.requests_of("/giassi") and not app.stores.requests_of("/serpapi"), f"as do bairro, e nenhuma pergunta às lojas online ({app.stores.requests_of('/serpapi')})")
 
         # só o Online ligado e nada marcado: a busca diz o que falta, no item e no alto
         app.S.write_config(dict(app.S.load_config(), categorias=["online"]))
         await pg.reload()
-        await waits(pg, "() => !document.getElementById('buscar').disabled")
+        await waits(pg, "() => !document.getElementById('fetch').disabled")
         await pg.locator("#wish [data-buscapreco]").first.click()
-        await waits(pg, "() => !!document.querySelector('#wish .i-erro')", 20000)
-        check(await pg.inner_text("#wish .i-erro") == NONE_OF_THEM, f"no item, o motivo e o caminho ({await pg.inner_text('#wish .i-erro')})")
-        await pg.click("#buscar")
-        await waits(pg, "() => document.getElementById('buscaMsg').classList.contains('err')", 20000)
-        check(await pg.inner_text("#buscaMsg .ra-t") == NONE_OF_THEM and app.stores.requests_of("/serpapi") == [], f"só com o Online, a busca diz o que falta ({await pg.inner_text('#buscaMsg')})")
+        await waits(pg, "() => !!document.querySelector('#wish .i-error')", 20000)
+        check(await pg.inner_text("#wish .i-error") == NONE_OF_THEM, f"no item, o motivo e o caminho ({await pg.inner_text('#wish .i-error')})")
+        await pg.click("#fetch")
+        await waits(pg, "() => document.getElementById('search-msg').classList.contains('err')", 20000)
+        check(await pg.inner_text("#search-msg .ra-t") == NONE_OF_THEM and app.stores.requests_of("/serpapi") == [], f"só com o Online, a busca diz o que falta ({await pg.inner_text('#search-msg')})")
         await shot(pg, "buscar-online-nenhuma-390")
         check(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "o aviso não passa da tela")
 
@@ -323,15 +323,15 @@ async def all_unmarked(p):
         app.S.write_json(app.S.OFFERS, with_online())
         await pg.reload()
         await online_tab(pg)
-        await pg.locator("#mp-lojas .inativas > summary").click()
-        check(await pg.locator("#buscaMsg").is_visible(), "o erro da última busca no alto")
+        await pg.locator("#mp-lojas .inactive > summary").click()
+        check(await pg.locator("#search-msg").is_visible(), "o erro da última busca no alto")
         await pg.check('#mp-lojas input[data-mkt="amazon"]')
-        check(await pg.locator("#buscaMsg").is_hidden(), "marcada uma loja, o «Nenhuma loja online está marcada» sai")
+        check(await pg.locator("#search-msg").is_hidden(), "marcada uma loja, o «Nenhuma loja online está marcada» sai")
         check(await was_saved(app, lambda c: marked_list(c) == ["amazon"] and c["lojas"]["ignorar"] == ["onli-mercado-livre"]), f"a Amazon volta à busca e sai das escondidas ({app.saved_config()['lojas']})")
         app.S.write_json(app.S.OFFERS, with_online("onli-amazon"))
         await pg.reload()
         await waits(pg, "() => /17,90/.test(document.querySelector('#wish').textContent)")
-        check("Amazon" in await pg.inner_text("#wish") and await pg.locator("#buscaMsg").is_hidden() and await pg.locator("#wish .i-erro").count() == 0, "a Amazon de volta ao item, com o preço, e sem o erro velho")
+        check("Amazon" in await pg.inner_text("#wish") and await pg.locator("#search-msg").is_hidden() and await pg.locator("#wish .i-error").count() == 0, "a Amazon de volta ao item, com o preço, e sem o erro velho")
         check(not pg.errors, f"sem erros na página {pg.errors}")
         await b.close()
 

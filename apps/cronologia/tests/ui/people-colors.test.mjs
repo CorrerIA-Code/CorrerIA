@@ -168,9 +168,9 @@ describe("1.213.0: a cor das pessoas e dos pets", () => {
     app._home.people = app._home.people.map((p) => ({ ...p, phone: !p.pet }));
     await app._saveAppPrefs({ alerts: { meds: true, caregivers: ["Ana"] } });
     const notices = render(app._renderAlertsPanel("aviso")).html;
-    assert.ok(notices.includes(`class="pick quem-p list on" style="${color("rosa")}"`), "a Ana, marcada");
-    assert.ok(notices.includes(`class="pick quem-p list " style="${color("menta")}"`));
-    assert.match(notices, /quem-p list on"[^>]*><svg class="i dot-ic"/, "o ícone da pessoa na cor (.dot-ic)");
+    assert.ok(notices.includes(`class="pick who-p list on" style="${color("rosa")}"`), "a Ana, marcada");
+    assert.ok(notices.includes(`class="pick who-p list " style="${color("menta")}"`));
+    assert.match(notices, /who-p list on"[^>]*><svg class="i dot-ic"/, "o ícone da pessoa na cor (.dot-ic)");
   });
 
   it("o De quem do compromisso e dos Gráficos: o calendário de uma pessoa na cor dela; o de ninguém, na cor dele", async () => {

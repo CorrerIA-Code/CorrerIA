@@ -29,7 +29,7 @@ export const editItemStyles = css`
     width: 100%;
     margin-top: 14px;
   }
-  .sheet .btn.lembrar {
+  .sheet .btn.remind {
     width: 100%;
     margin-bottom: 10px;
   }
@@ -81,10 +81,10 @@ export const editItemStyles = css`
     color: var(--rv-muted);
   }
   /* A pessoa com a cor da CronologIA: o ícone na cor; marcada, o fundo tingido e a borda */
-  .due-who .dw.cor .i {
+  .due-who .dw.color .i {
     color: var(--ci);
   }
-  .due-who .dw.cor.on {
+  .due-who .dw.color.on {
     border-color: var(--c);
     background: var(--cs);
   }
@@ -111,7 +111,7 @@ export const editItemStyles = css`
   }
   ${unsafeCSS(CHOICES_CSS)}
   /* no computador, a fileira que o no-clipping.js pôs numa linha só */
-  .chip-row.grid.sc-linha > .pick {
+  .chip-row.grid.choice-line > .pick {
     grid-column: auto !important;
   }
   .chip-row.grid .pick {
@@ -163,10 +163,10 @@ export const editItemStyles = css`
     color: var(--ci);
     box-shadow: inset 0 0 0 2px var(--c);
   }
-  .side-tile.sem {
+  .side-tile.no {
     background: none;
   }
-  .row .tile.sem {
+  .row .tile.no {
     background: var(--rv-surface-2);
     box-shadow: inset 0 0 0 1.5px var(--rv-line-strong);
   }
@@ -195,8 +195,8 @@ export const editItemStyles = css`
     background: var(--rv-surface);
     border-radius: 28px 28px 0 0;
     /* A folga de baixo, uma só para a janela e para o pé preso */
-    --pe-baixo: calc(22px + env(safe-area-inset-bottom, 0px));
-    padding: 10px 20px var(--pe-baixo);
+    --footer-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 20px var(--footer-bottom);
     scroll-padding-top: 76px;
     scroll-padding-bottom: 96px; /* o pé preso */
     box-shadow: var(--rv-shadow);
@@ -240,27 +240,27 @@ export const editItemStyles = css`
   }
   /* O que falta escrever, embaixo do campo recusado */
   .field [aria-invalid="true"] ~ .field-hint,
-  .field .com-marca:has([aria-invalid="true"]) ~ .field-hint {
+  .field .with-brand:has([aria-invalid="true"]) ~ .field-hint {
     color: var(--rv-late);
   }
   /* Repete › Todo ano: o mês ao lado do dia */
-  .field .time-row .rep-mes {
+  .field .time-row .rep-month {
     flex: 1;
     max-width: 220px;
     min-width: 0;
   }
   @media (max-width: 374px) {
-    .field .rep-modos ~ .time-row {
+    .field .rep-modes ~ .time-row {
       gap: 8px;
     }
-    .field .rep-modos ~ .time-row input.num {
+    .field .rep-modes ~ .time-row input.num {
       width: 54px;
       padding: 12px 4px;
     }
-    .field .rep-modos ~ .time-row .tl {
+    .field .rep-modes ~ .time-row .tl {
       white-space: nowrap;
     }
-    .field .rep-modos ~ .time-row .rep-mes {
+    .field .rep-modes ~ .time-row .rep-month {
       padding-left: 10px;
     }
   }
@@ -271,18 +271,18 @@ export const editItemStyles = css`
   }
   /* Depois de uma nota, de um aviso, da lista da revisão, dos cartões da Ordem dos cartões ou do Falar, os mesmos 18 px de depois de um campo;
      depois do Mais detalhes fechado, o respiro acaba na linha dele */
-  .sheet > :is(.sheet-note, .imp-error, .imp-loading, .imp-list, .now-cards, .mais-fotos, .voice) + .sheet-actions {
+  .sheet > :is(.sheet-note, .imp-error, .imp-loading, .imp-list, .now-cards, .more-photos, .voice) + .sheet-actions {
     margin-top: 18px;
   }
-  .det-campos[hidden] + .sheet-actions {
-    --pe-alto: -8px;
+  .detail-fields[hidden] + .sheet-actions {
+    --footer-upper: -8px;
   }
-  /* Nova tarefa › Mais detalhes, a linha que dobra (o mesmo .agrupar-l) entre os campos e os botões */
-  .sheet > .det-linha {
+  /* Nova tarefa › Mais detalhes, a linha que dobra (o mesmo .grouping-l) entre os campos e os botões */
+  .sheet > .detail-line {
     margin: -8px 0 8px;
     padding: 0; /* o ícone e a seta na linha dos outros campos */
   }
-  .det-campos[hidden] {
+  .detail-fields[hidden] {
     display: none;
   }
   .btn {
@@ -305,24 +305,24 @@ export const editItemStyles = css`
   }
   /* PADROES.md: a ação principal em verde, as escolhas na cor do app */
   .btn.primary {
-    background: var(--acao, #1a7f37);
+    background: var(--action, #1a7f37);
     color: #fff;
     font-weight: 600;
   }
   /* o Abrir tudo e o Fechar tudo da janela no cabeçalho, antes do X; numa tela estreita, só o ícone */
-  .sheet-head > .dobrar-tudo.dt-cab {
+  .sheet-head > .fold-all-button.dt-header {
     flex: none;
     margin-left: auto;
   }
-  .res-head .dobrar-tudo {
+  .result-head .fold-all-button {
     margin-left: auto;
   }
-  .res-head .dobrar-tudo:not([hidden]) + .text-btn {
+  .result-head .fold-all-button:not([hidden]) + .text-btn {
     margin-left: 18px;
   }
   /* PADROES.md: o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-  .btn.nova {
-    background: var(--nova, #c83c0a);
+  .btn.new-button {
+    background: var(--new, #c83c0a);
     border-color: transparent;
     color: #fff;
     font-weight: 600;

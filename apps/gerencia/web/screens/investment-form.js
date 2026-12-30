@@ -58,7 +58,7 @@ export function openInvest(invId) {
   const account = (accounts().find(c => c.id === lastAccount('despesa').conta && !c.cartao) || accounts().find(c => !c.cartao) || accounts()[0])?.id || '';
   AP = { inv: invId, modo: 'aplicou', valor: 0, total: 0, data: iso(today()), destino: pend[0] ? pend[0].id : inv.titular === 'terceiros' ? 'nenhum' : 'novo', conta: account, erro: '' };
   openSheet(buildInvest, null, !!TOP_SHEET); // aberto do investimento: Cancelar, X e Voltar voltam para ele
-  requestAnimationFrame(() => { const v = $('#ap-v'); if (v) v.focus(); });
+  requestAnimationFrame(() => { const v = $('#apply-v'); if (v) v.focus(); });
 }
 export const applyLabel = () => html`${ic('check')}Aplicar${AP.valor ? ' ' + brl(AP.valor, 0) : ''}`;
 function buildInvest() {
@@ -71,17 +71,17 @@ function buildInvest() {
   return {
     titulo: `Aplicar em ${asText(inv.nome)}`,
     // às vezes só se sabe o total novo (o app do banco mostra o saldo): o aporte é a diferença para o valor de hoje
-    corpo: html`<div class="campo"><div class="lbl">Valor</div><div class="seg ap-modo" style="margin:0"><button class="${a.modo !== 'total' ? 'on' : ''}" data-a="ap-modo" data-v="aplicou">${ic('wallet')}Quanto apliquei</button>
+    corpo: html`<div class="form-field"><div class="lbl">Valor</div><div class="seg apply-mode" style="margin:0"><button class="${a.modo !== 'total' ? 'on' : ''}" data-a="ap-modo" data-v="aplicou">${ic('wallet')}Quanto apliquei</button>
         <button class="${a.modo === 'total' ? 'on' : ''}" data-a="ap-modo" data-v="total">${ic('chart')}Quanto tem agora</button></div></div>
-      <div class="campo"><label for="ap-v">${a.modo === 'total' ? 'Quanto tem agora, no total' : 'Quanto você aplicou'}</label><div class="pref grande" ${classes({ erro: a.erro })}><span>R$</span><input id="ap-v" data-ap="${a.modo === 'total' ? 'total' : 'valor'}" aria-required="true" inputmode="numeric" .value=${valorVivo(a.modo === 'total' ? (a.total ? NF2.format(a.total) : '') : (a.valor ? NF2.format(a.valor) : ''))} placeholder="0,00"></div>
-        ${a.erro ? html`<div class="msg-erro">${a.erro}</div>` : ''}
-        <div class="ajuda" id="ap-ajuda" ${renderInto(applyHelp(current))}></div></div>
+      <div class="form-field"><label for="apply-v">${a.modo === 'total' ? 'Quanto tem agora, no total' : 'Quanto você aplicou'}</label><div class="prefix large" ${classes({ error: a.erro })}><span>R$</span><input id="apply-v" data-ap="${a.modo === 'total' ? 'total' : 'valor'}" aria-required="true" inputmode="numeric" .value=${valorVivo(a.modo === 'total' ? (a.total ? NF2.format(a.total) : '') : (a.valor ? NF2.format(a.valor) : ''))} placeholder="0,00"></div>
+        ${a.erro ? html`<div class="msg-error">${a.erro}</div>` : ''}
+        <div class="help-text" id="apply-help" ${renderInto(applyHelp(current))}></div></div>
       ${dateField('ap-data', 'Data', a.data, { 'data-ap': 'data' }, { tipo: 'passado', max: iso(today()), ajuda: otherTax(inv, a.data) })}
-      <div class="campo"><div class="lbl">No caixa</div><div class="chips" style="margin:0">
+      <div class="form-field"><div class="lbl">No caixa</div><div class="chips" style="margin:0">
         ${pend.map(l => chip(l.id, `Baixa no ${asText(l.descricao.toLowerCase().startsWith('aporte') ? 'aporte' : l.descricao)} de ${LONG_MONTHS[+String(l.competencia || l.data).slice(5, 7) - 1]} (${brl(+l.valor || 0, 0)})`))}
         ${chip('novo', pend.length ? 'Lançar à parte' : 'Lançar como aporte')}${chip('nenhum', 'Não lançar')}</div>
-        ${pl ? html`<div class="ajuda">Sai de ${accountName(accountOf(pl.conta)) || 'sem conta'}.</div>` : inv.titular === 'terceiros' && a.destino === 'nenhum' ? html`<div class="ajuda">Dinheiro de terceiros não mexe no caixa.</div>` : ''}
-        </div>${a.destino === 'novo' ? html`<div class="campo ap-conta-campo"><div class="lbl">De qual conta</div><div class="chips" style="margin:0">${accounts().map(k => html`<button class="chip${a.conta === k.id ? ' on' : ''}" data-a="ap-conta" data-v="${k.id}" style="--c:${colorOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${accountName(k)}</button>`)}</div></div>` : ''}`,
+        ${pl ? html`<div class="help-text">Sai de ${accountName(accountOf(pl.conta)) || 'sem conta'}.</div>` : inv.titular === 'terceiros' && a.destino === 'nenhum' ? html`<div class="help-text">Dinheiro de terceiros não mexe no caixa.</div>` : ''}
+        </div>${a.destino === 'novo' ? html`<div class="form-field apply-account-field"><div class="lbl">De qual conta</div><div class="chips" style="margin:0">${accounts().map(k => html`<button class="chip${a.conta === k.id ? ' on' : ''}" data-a="ap-conta" data-v="${k.id}" style="--c:${colorOk(k.cor) || '#B5B9C2'}"><span class="boleto"></span>${accountName(k)}</button>`)}</div></div>` : ''}`,
     pe: html`<button class="btn pri" data-a="ap-ok" ${renderInto(applyLabel())}></button>`,
   };
 }
@@ -152,7 +152,7 @@ export function openTransfer(invId) {
   if (!inv) return;
   TR = { de: invId, para: '', valor: 0, apagar: false, erro: '' };
   openSheet(buildTransfer, () => { TR = null; }, !!TOP_SHEET);
-  requestAnimationFrame(() => { const v = $('#tr-v'); if (v) v.focus(); });
+  requestAnimationFrame(() => { const v = $('#transfer-v'); if (v) v.focus(); });
 }
 export function transferHelp() {
   const src = S.d.investimentos.find(i => i.id === TR.de), to = S.d.investimentos.find(i => i.id === TR.para);
@@ -173,20 +173,20 @@ function buildTransfer() {
   const owner = i => i.titular === 'terceiros' ? (i.terceiro || 'terceiros') : '';
   return {
     titulo: `Transferir de ${asText(src.nome)}`,
-    corpo: html`<div class="campo"><label for="tr-v">Quanto</label><div class="pref grande" ${classes({ erro: t.erro === 'valor' })}><span>R$</span><input id="tr-v" data-tr="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(t.valor ? NF2.format(t.valor) : '')} placeholder="0,00"></div>
-        ${t.erro === 'valor' ? html`<div class="msg-erro">${t.valor > current ? `Passa do valor de hoje (${brl(current)}).` : 'Coloque o valor.'}</div>` : ''}
-        <div class="chips sob"><button class="chip${everything ? ' on' : ''}" data-a="tr-tudo">${ic('layers', 'ic-s')}Tudo (${brl(current, 0)})</button></div>
-        <div class="ajuda" id="tr-ajuda" ${renderInto(transferHelp())}></div></div>
-      <div class="campo"><div class="lbl">Para qual investimento</div>
-        <div class="chips tr-para" ${classes({ erro: t.erro === 'para' })} style="margin:0">${otherItems.map(i => { const b = bankOf(i.banco);
-          return html`<button class="chip${t.para === i.id ? ' on' : ''}" data-a="tr-para" data-v="${i.id}" style="--c:${colorOk(b?.cor) || '#B5B9C2'}"><span class="bol"></span><span>${i.nome}${owner(i) ? html` <small>· ${owner(i)}</small>` : ''}</span></button>`; })}</div>
-        ${t.erro === 'para' ? html`<div class="msg-erro">Escolha para onde vai o dinheiro.</div>` : ''}
-        ${to && (to.titular === 'terceiros') !== (src.titular === 'terceiros') ? html`<div class="ajuda">${src.titular === 'terceiros' ? 'Sai de um dinheiro de terceiros e entra num seu.' : 'Sai de um dinheiro seu e entra num de terceiros.'} </div>` : ''}</div>
-      ${everything ? html`<div class="campo"><div class="lbl">${src.nome} fica zerado</div><div class="chips c2" style="margin:0">
+    corpo: html`<div class="form-field"><label for="transfer-v">Quanto</label><div class="prefix large" ${classes({ error: t.erro === 'valor' })}><span>R$</span><input id="transfer-v" data-tr="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(t.valor ? NF2.format(t.valor) : '')} placeholder="0,00"></div>
+        ${t.erro === 'valor' ? html`<div class="msg-error">${t.valor > current ? `Passa do valor de hoje (${brl(current)}).` : 'Coloque o valor.'}</div>` : ''}
+        <div class="chips under"><button class="chip${everything ? ' on' : ''}" data-a="tr-tudo">${ic('layers', 'ic-s')}Tudo (${brl(current, 0)})</button></div>
+        <div class="help-text" id="transfer-help" ${renderInto(transferHelp())}></div></div>
+      <div class="form-field"><div class="lbl">Para qual investimento</div>
+        <div class="chips transfer-to" ${classes({ error: t.erro === 'para' })} style="margin:0">${otherItems.map(i => { const b = bankOf(i.banco);
+          return html`<button class="chip${t.para === i.id ? ' on' : ''}" data-a="tr-para" data-v="${i.id}" style="--c:${colorOk(b?.cor) || '#B5B9C2'}"><span class="boleto"></span><span>${i.nome}${owner(i) ? html` <small>· ${owner(i)}</small>` : ''}</span></button>`; })}</div>
+        ${t.erro === 'para' ? html`<div class="msg-error">Escolha para onde vai o dinheiro.</div>` : ''}
+        ${to && (to.titular === 'terceiros') !== (src.titular === 'terceiros') ? html`<div class="help-text">${src.titular === 'terceiros' ? 'Sai de um dinheiro de terceiros e entra num seu.' : 'Sai de um dinheiro seu e entra num de terceiros.'} </div>` : ''}</div>
+      ${everything ? html`<div class="form-field"><div class="lbl">${src.nome} fica zerado</div><div class="chips c2" style="margin:0">
         <button class="chip${!t.apagar ? ' on' : ''}" data-a="tr-apagar" data-v="">${ic('wallet', 'ic-s')}Manter na carteira</button>
         <button class="chip${t.apagar ? ' on' : ''}" data-a="tr-apagar" data-v="1">${ic('archive', 'ic-s')}Tirar da carteira</button></div>
-        ${t.apagar ? html`<div class="ajuda">Uma cópia fica em Mais › Configurações › Dados › Versões anteriores.</div>` : ''}</div>` : ''}
-      <p class="nota cola">Não mexe no caixa.</p>`,
+        ${t.apagar ? html`<div class="help-text">Uma cópia fica em Mais › Configurações › Dados › Versões anteriores.</div>` : ''}</div>` : ''}
+      <p class="note-text sticky">Não mexe no caixa.</p>`,
     pe: html`<button class="btn pri" data-a="tr-ok" ${renderInto(transferLabel())}></button>`,
   };
 }
@@ -217,15 +217,15 @@ export const partsTotal = total => html`Total: <b>${brl(total)}</b>. As taxas fi
 function assetFields(f) {
   if (f.dividir) {
     const total = Object.values(f.partes || {}).reduce((a, v) => a + (+v || 0), 0);
-    return html`<div class="campo"><div class="lbl">Valor por categoria</div><div class="bens-partes">${assetCats().map(([k, n]) =>
-      html`<label class="bens-tx"><span>${n}<small>${lossLabel(assetRate(k))}</small></span><span class="pref mini larga"><span>R$</span><input data-fparte="${k}" inputmode="numeric" .value=${valorVivo(f.partes && f.partes[k] ? NF2.format(f.partes[k]) : '')} placeholder="0,00" aria-label="Valor em ${n}"></span></label>`)}</div>
-      <div class="ajuda" id="partes-soma" ${renderInto(partsTotal(total))}></div>
+    return html`<div class="form-field"><div class="lbl">Valor por categoria</div><div class="assets-parts">${assetCats().map(([k, n]) =>
+      html`<label class="assets-tx"><span>${n}<small>${lossLabel(assetRate(k))}</small></span><span class="prefix mini is-wide"><span>R$</span><input data-fparte="${k}" inputmode="numeric" .value=${valorVivo(f.partes && f.partes[k] ? NF2.format(f.partes[k]) : '')} placeholder="0,00" aria-label="Valor em ${n}"></span></label>`)}</div>
+      <div class="help-text" id="parts-sum" ${renderInto(partsTotal(total))}></div>
       <button type="button" class="link" data-a="f-dividir" data-v="">${ic('tag', 'ic-s')}Usar uma categoria só</button></div>`;
   }
   const cs = assetCats(), extra = f.categoria_bem && !cs.some(c => c[0] === f.categoria_bem) ? [[f.categoria_bem, assetCatName(f.categoria_bem)]] : [];
-  return html`<div class="campo"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${[...cs, ...extra].map(([k, n]) =>
+  return html`<div class="form-field"><div class="lbl">Categoria</div><div class="chips" style="margin:0">${[...cs, ...extra].map(([k, n]) =>
       html`<button class="chip${(f.categoria_bem || 'outros') === k ? ' on' : ''}" data-a="f-set" data-k="categoria_bem" data-v="${k}">${ic('car', 'ic-s')}${n}</button>`)}</div>
-      <div class="ajuda">${lossLabel(assetRate(f.categoria_bem || 'outros'))}. As taxas ficam em Configurações › Opções.</div>
+      <div class="help-text">${lossLabel(assetRate(f.categoria_bem || 'outros'))}. As taxas ficam em Configurações › Opções.</div>
       <button type="button" class="link" data-a="f-dividir" data-v="1">${ic('tag', 'ic-s')}Separar o valor por categoria</button></div>`;
 }
 
@@ -242,10 +242,10 @@ export function paperHint(f) {
   return f.tipo === 'acoes' && /11$/.test(t) ? html`${hint}<br>É um fundo imobiliário? O imposto é outro. <button type="button" class="link" data-a="f-tipo" data-v="fii">${ic(KIND_IC.fii, 'ic-s')}Mudar o tipo</button>` : hint;
 }
 function paperFields(f, error) {
-  return html`<div class="campo papel" id="f-papel"><div class="papel-2">
+  return html`<div class="form-field paper" id="f-paper"><div class="paper-2">
       <div>${fieldLabel('trend', 'Código na bolsa', 'f-ticker')}<input id="f-ticker" class="inp" data-f="ticker" .value=${valorVivo(f.ticker || '')} placeholder="Ex.: PETR4" autocomplete="off" autocapitalize="characters" maxlength="8"></div>
-      <div>${fieldLabel('layers', 'Quantidade', 'f-qtd')}<input id="f-qtd" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(f.qtd ? String(f.qtd).replace('.', ',') : '')} placeholder="0" autocomplete="off"></div></div>
-    ${error || ''}<div class="ajuda" id="aj-papel" ${renderInto(paperHint(f))}></div></div>`;
+      <div>${fieldLabel('layers', 'Quantidade', 'f-quantity')}<input id="f-quantity" class="inp" data-f="qtd" inputmode="decimal" .value=${valorVivo(f.qtd ? String(f.qtd).replace('.', ',') : '')} placeholder="0" autocomplete="off"></div></div>
+    ${error || ''}<div class="help-text" id="adjust-paper" ${renderInto(paperHint(f))}></div></div>`;
 }
 // O imposto: a data da aplicação, só no tipo em que ela muda a alíquota, e outra alíquota, para quem não segue a da tabela
 const appliedDay = f => f.aplicado_em || [appliedOn(f), f.original && appliedOn(f.original)].filter(Boolean).sort()[0];
@@ -254,69 +254,69 @@ const taxChosen = f => html`· ${taxLabel(taxBands(taxed(f)))}`;
 function taxFields(f, error) {
   const byTable = taxBands({ ...taxed(f), aliquota: null });
   return html`${dateDecides(f.tipo) ? dateField('f-aplicado', 'Aplicado em', appliedDay(f), { 'data-f': 'aplicado_em' }, { tipo: 'passado', max: iso(today()), ajuda: rulesText(f.tipo) }) : ''}
-    <div class="campo dobra-c" data-dobra="inv-imposto" data-fechado><div class="lbl">Imposto de renda<span class="fl-val" id="aj-imposto" ${renderInto(taxChosen(f))}></span></div>
-      <div class="pref" ${classes({ erro: !!error })}><input id="f-aliquota" data-f="aliquota" inputmode="decimal" aria-label="Alíquota do imposto de renda" .value=${valorVivo(typeof f.aliquota === 'number' ? String(f.aliquota).replace('.', ',') : '')} placeholder="${byTable && byTable.length === 1 ? pct(byTable[0][1]) : ''}" autocomplete="off"><span>%</span></div>
-      ${error ? html`<div class="msg-erro">${error}</div>` : ''}<div class="ajuda">${byTable ? `Sem um número aqui, vale a alíquota da tabela: ${taxLabel(byTable).toLowerCase()}.` : 'A alíquota depende do seu plano. Sem um número aqui, o imposto não entra na conta.'}</div></div>`;
+    <div class="form-field fold-c" data-fold="inv-imposto" data-fechado><div class="lbl">Imposto de renda<span class="fl-val" id="adjust-tax" ${renderInto(taxChosen(f))}></span></div>
+      <div class="prefix" ${classes({ error: !!error })}><input id="f-tax-rate" data-f="aliquota" inputmode="decimal" aria-label="Alíquota do imposto de renda" .value=${valorVivo(typeof f.aliquota === 'number' ? String(f.aliquota).replace('.', ',') : '')} placeholder="${byTable && byTable.length === 1 ? pct(byTable[0][1]) : ''}" autocomplete="off"><span>%</span></div>
+      ${error ? html`<div class="msg-error">${error}</div>` : ''}<div class="help-text">${byTable ? `Sem um número aqui, vale a alíquota da tabela: ${taxLabel(byTable).toLowerCase()}.` : 'A alíquota depende do seu plano. Sem um número aqui, o imposto não entra na conta.'}</div></div>`;
 }
 export function buildInvForm() {
   const f = F;
   const ix = idxOf(f.indexador);
   const banks = [...S.d.bancos, ...f.bancosNovos];
   const ps = peopleList();
-  const err = k => classes({ erro: f.erros[k] });
-  const msg = k => f.erros[k] ? html`<div class="msg-erro">${f.erros[k]}</div>` : '';
+  const err = k => classes({ error: f.erros[k] });
+  const msg = k => f.erros[k] ? html`<div class="msg-error">${f.erros[k]}</div>` : '';
   const title = f.id ? 'Editar investimento' : f.duplicando ? 'Duplicar investimento' : 'Novo investimento';
-  const apply = f.id ? html`<div class="inv-aplicar"><div class="inv-acoes"><button class="btn out" data-a="inv-aplicar" data-v="${f.id}">${ic('plus', 'ic-s')}Aplicar mais</button>
+  const apply = f.id ? html`<div class="invest-apply"><div class="invest-actions"><button class="btn out" data-a="inv-aplicar" data-v="${f.id}">${ic('plus', 'ic-s')}Aplicar mais</button>
     ${S.d.investimentos.length > 1 ? html`<button class="btn out" data-a="inv-transferir" data-v="${f.id}">${ic('swap', 'ic-s')}Transferir</button>` : ''}</div>
 </div>` : '';
   // dinheiro em espécie e bens: sem banco, sem rendimento, sem vencimento (bens perdem a taxa da categoria)
   const species = f.tipo === 'dinheiro' || f.tipo === 'bens', hidden = species ? { hidden: true } : null;
   // O nome primeiro, como nas outras janelas (também antes do Trazer, do Aplicar mais e do Transferir)
-  let c = doMerge(html`<div class="campo"><label for="f-nome">Nome</label><textarea id="f-nome" rows="1" class="inp grow" data-f="nome" placeholder="${f.tipo === 'bens' ? 'Ex.: Carro da Carla' : species ? 'Ex.: Dinheiro em casa' : 'Ex.: CDB 2028'}" autocomplete="off" .value=${valorVivo(f.nome)}></textarea></div>
+  let c = doMerge(html`<div class="form-field"><label for="f-nome">Nome</label><textarea id="f-nome" rows="1" class="inp grow" data-f="nome" placeholder="${f.tipo === 'bens' ? 'Ex.: Carro da Carla' : species ? 'Ex.: Dinheiro em casa' : 'Ex.: CDB 2028'}" autocomplete="off" .value=${valorVivo(f.nome)}></textarea></div>
     ${apply}${!f.id && !f.duplicando && !f.daIA ? tilesAI('invest') : ''}
     `);
   let inside = doMerge(html`<div class="lbl">De quem</div>
-    <div class="seg dono-seg">
+    <div class="seg owner-seg">
       <button class="${f.titular !== 'terceiros' ? 'on' : ''}" data-a="f-set" data-k="titular" data-v="meu">${ic('user', 'ic-s')}Meu</button>
-      <button class="${f.titular === 'terceiros' ? 'on terc' : ''}" data-a="f-set" data-k="titular" data-v="terceiros">${ic('users', 'ic-s')}De terceiros</button></div>`);
+      <button class="${f.titular === 'terceiros' ? 'on third' : ''}" data-a="f-set" data-k="titular" data-v="terceiros">${ic('users', 'ic-s')}De terceiros</button></div>`);
   if (f.titular === 'terceiros') {
     inside = doMerge(inside, html`<input class="inp" ${err('terceiro')} data-f="terceiro" aria-required="true" .value=${valorVivo(f.terceiro)} placeholder="De quem? Ex.: Carla, Pedro, condomínio" autocomplete="off">${msg('terceiro')}`);
-    inside = doMerge(inside, ps.length ? html`<div class="chips sob">${ps.map(p => html`<button class="chip${f.terceiro === p ? ' on' : ''}" data-a="f-set" data-k="terceiro" data-v="${p}">${ic('user', 'ic-s')}${p}</button>`)}</div>` : '');
+    inside = doMerge(inside, ps.length ? html`<div class="chips under">${ps.map(p => html`<button class="chip${f.terceiro === p ? ' on' : ''}" data-a="f-set" data-k="terceiro" data-v="${p}">${ic('user', 'ic-s')}${p}</button>`)}</div>` : '');
   }
-  c = doMerge(c, html`<div class="campo">${inside}</div>
+  c = doMerge(c, html`<div class="form-field">${inside}</div>
     `);
   let dentro2 = doMerge(html`<div class="lbl">Banco${(() => { const current = f.banco ? investAccount(f, banks) : null, o = bankOptions(banks).find(o => f.banco === o.banco && (!o.conta || o.conta === current)); return o ? html`<span class="fl-val">· ${o.nome}</span>` : ''; })()}</div><div class="chips" style="margin:0">
-      ${(() => { const current = f.banco ? investAccount(f, banks) : null; return chunks(bankOptions(banks).map(o => html`<button class="chip${f.banco === o.banco && (!o.conta || o.conta === current) ? ' on' : ''}" data-a="f-banco" data-v="${o.banco}" data-conta="${o.conta}" style="--c:${colorOk(o.cor) || '#B5B9C2'}"><span class="bol"></span>${o.nome}</button>`)); })()}
+      ${(() => { const current = f.banco ? investAccount(f, banks) : null; return chunks(bankOptions(banks).map(o => html`<button class="chip${f.banco === o.banco && (!o.conta || o.conta === current) ? ' on' : ''}" data-a="f-banco" data-v="${o.banco}" data-conta="${o.conta}" style="--c:${colorOk(o.cor) || '#B5B9C2'}"><span class="boleto"></span>${o.nome}</button>`)); })()}
       <button class="chip add" data-a="f-nb">${ic('plus', 'ic-s')}Banco</button></div>`);
   if (f.novoBanco) {
-    dentro2 = doMerge(dentro2, html`<div class="novo-banco">
-      <input class="inp" ${err('nb')} data-f="nb-nome" aria-required="true" .value=${valorVivo(f.novoBanco.nome)} placeholder="Nome do banco ou corretora" data-sug="dl-bancos" autocomplete="off">${msg('nb')}
-      <datalist id="dl-bancos">${bankNames().map(n => html`<option value="${n}">`)}</datalist>
+    dentro2 = doMerge(dentro2, html`<div class="new-bank">
+      <input class="inp" ${err('nb')} data-f="nb-nome" aria-required="true" .value=${valorVivo(f.novoBanco.nome)} placeholder="Nome do banco ou corretora" data-sug="dl-banks" autocomplete="off">${msg('nb')}
+      <datalist id="dl-banks">${bankNames().map(n => html`<option value="${n}">`)}</datalist>
       ${tagColors(colorInPalette(f.novoBanco.cor), 'f-nbcor', 'Cor do banco')}
       <button class="btn out" data-a="f-nbok">${ic('check')}Usar este banco</button></div>`);
   }
-  c = doMerge(c, html`<div class="campo dobra-c" data-dobra="inv-banco" ${attrs(hidden)}>${dentro2}</div>
-    <div class="campo dobra-c" data-dobra="inv-tipo"><div class="lbl">Tipo${(KINDS.find(t => t.id === f.tipo) || {}).nome ? html`<span class="fl-val">· ${KINDS.find(t => t.id === f.tipo).nome}</span>` : ''}</div><div class="chips" style="margin:0">${KINDS.map(t =>
+  c = doMerge(c, html`<div class="form-field fold-c" data-fold="inv-banco" ${attrs(hidden)}>${dentro2}</div>
+    <div class="form-field fold-c" data-fold="inv-tipo"><div class="lbl">Tipo${(KINDS.find(t => t.id === f.tipo) || {}).nome ? html`<span class="fl-val">· ${KINDS.find(t => t.id === f.tipo).nome}</span>` : ''}</div><div class="chips" style="margin:0">${KINDS.map(t =>
       html`<button class="chip${f.tipo === t.id ? ' on' : ''}" data-a="f-tipo" data-v="${t.id}">${ic(KIND_IC[t.id] || 'wallet', 'ic-s')}${t.nome}</button>`)}</div></div>
-    <div class="campo"><label for="f-valor">Valor atual</label>
-        <div class="pref" ${err('valor')}><span>R$</span><input id="f-valor" data-f="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00" ?readonly=${f.tipo === 'bens' && f.dividir} aria-readonly=${f.tipo === 'bens' && f.dividir ? 'true' : nothing} title=${f.tipo === 'bens' && f.dividir ? 'A soma das categorias' : nothing}></div>
-        ${msg('valor')}<div class="ajuda" id="aj-valor"></div></div>
+    <div class="form-field"><label for="f-value">Valor atual</label>
+        <div class="prefix" ${err('valor')}><span>R$</span><input id="f-value" data-f="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00" ?readonly=${f.tipo === 'bens' && f.dividir} aria-readonly=${f.tipo === 'bens' && f.dividir ? 'true' : nothing} title=${f.tipo === 'bens' && f.dividir ? 'A soma das categorias' : nothing}></div>
+        ${msg('valor')}<div class="help-text" id="adjust-value"></div></div>
     ${dateField('f-data', 'Valor em', f.data_valor, { 'data-f': 'data_valor' }, { tipo: 'passado', max: iso(today()) })}
     ${PAPER_KINDS.includes(f.tipo) ? paperFields(f, msg('ticker')) : ''}
     ${f.tipo === 'fundo' ? fundField(f, msg('fundo')) : ''}
     ${f.tipo === 'bens' ? assetFields(f) : ''}
-    <div class="campo dobra-c" data-dobra="inv-rend" ${attrs(hidden)}><div class="lbl">Rendimento${ix.nome ? html`<span class="fl-val">· ${rendText(ix, f.taxa)}</span>` : ''}</div><div class="chips">${IDX.filter(x => !x.oculto || x.id === f.indexador).map(x =>
+    <div class="form-field fold-c" data-fold="inv-rend" ${attrs(hidden)}><div class="lbl">Rendimento${ix.nome ? html`<span class="fl-val">· ${rendText(ix, f.taxa)}</span>` : ''}</div><div class="chips">${IDX.filter(x => !x.oculto || x.id === f.indexador).map(x =>
       html`<button class="chip${f.indexador === x.id ? ' on' : ''}" data-a="f-idx" data-v="${x.id}">${ic('percent', 'ic-s')}${x.nome}</button>`)}</div>
-      ${ix.taxa ? html`<div class="pref" ${err('taxa')}>${ix.pre ? html`<span>${ix.pre}</span>` : ''}<input data-f="taxa" aria-required="true" inputmode="decimal" .value=${valorVivo(f.taxa === '' || f.taxa == null ? '' : String(f.taxa).replace('.', ','))} placeholder="${ix.ph}"><span>${ix.suf}</span></div>` : ''}
-      ${msg('taxa')}<div class="ajuda" id="aj-taxa"></div></div>
-    <div class="campo" ${attrs(hidden)}><div class="lbl">Liquidez</div><div class="seg" style="margin:0">
+      ${ix.taxa ? html`<div class="prefix" ${err('taxa')}>${ix.pre ? html`<span>${ix.pre}</span>` : ''}<input data-f="taxa" aria-required="true" inputmode="decimal" .value=${valorVivo(f.taxa === '' || f.taxa == null ? '' : String(f.taxa).replace('.', ','))} placeholder="${ix.ph}"><span>${ix.suf}</span></div>` : ''}
+      ${msg('taxa')}<div class="help-text" id="adjust-rate"></div></div>
+    <div class="form-field" ${attrs(hidden)}><div class="lbl">Liquidez</div><div class="seg" style="margin:0">
       <button class="${f.liquidez === 'diaria' ? 'on' : ''}" data-a="f-set" data-k="liquidez" data-v="diaria">${ic('calendar-days')}Diária</button>
       <button class="${f.liquidez !== 'diaria' ? 'on' : ''}" data-a="f-set" data-k="liquidez" data-v="vencimento">${ic('calendar')}No vencimento</button></div></div>
     ${hidden ? '' : dateField('f-venc', 'Vencimento', f.vencimento || '', { 'data-f': 'vencimento' }, { tipo: 'longe', opcional: true, dobra: 'inv-venc' })}
     ${hidden ? '' : taxFields(f, f.erros.aliquota)}
     ${photosFormHTML()}
-    <div class="campo">${obsButton(f, 'f-obs')}
-      ${f.obsAberta ? html`<textarea class="inp obs-txt" data-f="obs" rows="3" placeholder="Algo para lembrar sobre este investimento" .value=${valorVivo(f.obs)}></textarea>` : ''}</div>`);
+    <div class="form-field">${obsButton(f, 'f-obs')}
+      ${f.obsAberta ? html`<textarea class="inp remark-txt" data-f="obs" rows="3" placeholder="Algo para lembrar sobre este investimento" .value=${valorVivo(f.obs)}></textarea>` : ''}</div>`);
   const foot = f.id
     ? html`${trashFooter('f-excluir')}<button class="btn" data-a="f-duplicar">${ic('copy', 'ic-s')}Duplicar</button><button class="btn pri" data-a="f-salvar">${ic('check')}Salvar</button>`
     : html`${f.duplicando ? '' : otherButton('f-salvar')}<button class="btn pri" data-a="f-salvar">${ic('plus')}Adicionar</button>`;
@@ -325,13 +325,13 @@ export function buildInvForm() {
 
 export function helpsForm() {
   if (!F) return;
-  if ($('#aj-papel')) draw(paperHint(F), $('#aj-papel'));
-  if ($('#aj-imposto')) draw(taxChosen(F), $('#aj-imposto'));
+  if ($('#adjust-paper')) draw(paperHint(F), $('#adjust-paper'));
+  if ($('#adjust-tax')) draw(taxChosen(F), $('#adjust-tax'));
   const I = S.d.indices;
   const inv = { indexador: F.indexador, taxa: F.taxa };
   const r = annualRate(inv);
   const ix = idxOf(F.indexador);
-  const aj = $('#aj-taxa');
+  const aj = $('#adjust-rate');
   if (aj) {
     let t = '';
     const ok = !ix.taxa || (F.taxa !== '' && !isNaN(F.taxa));
@@ -344,7 +344,7 @@ export function helpsForm() {
     t = doMerge(t, (ok && r > 0 && F.valor > 0) ? html` · rende ≈ <b>${brl(yieldsMonth(F.valor, r))}</b> por mês` : '');
     draw(t, aj);
   }
-  const av = $('#aj-valor');
+  const av = $('#adjust-value');
   if (av) {
     let t = '';
     const o = F.original;
@@ -418,8 +418,8 @@ export function openIndex(k) {
   const [n, suf] = names[k];
   openSheet(() => ({
     titulo: n,
-    corpo: html`<div class="campo"><label for="i-v">Valor</label><div class="pref"><input id="i-v" inputmode="decimal" .value=${valorVivo(String(S.d.indices[k]).replace('.', ','))}><span>${suf}</span></div>
-      <div class="ajuda">Mudar à mão desliga a atualização pelo Banco Central.</div></div>`,
+    corpo: html`<div class="form-field"><label for="i-v">Valor</label><div class="prefix"><input id="i-v" inputmode="decimal" .value=${valorVivo(String(S.d.indices[k]).replace('.', ','))}><span>${suf}</span></div>
+      <div class="help-text">Mudar à mão desliga a atualização pelo Banco Central.</div></div>`,
     pe: html`<button class="btn pri" data-a="i-salvar" data-v="${k}">${ic('check')}Salvar</button>`,
   }));
 }

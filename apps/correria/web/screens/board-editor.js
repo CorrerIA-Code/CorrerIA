@@ -63,12 +63,12 @@ function previewCard(p) {
 }
 function previewBody() {
   const qd = S.qd, P = S.qdPrev && S.qdPrev.de === qd ? S.qdPrev : null;
-  const nothingVal = (b, sentence) => { setNoFold(true); try { return html`<section class="card ag-pag qp-nada">${hdr(icList(qd), qd.nome || 'Novo quadro')}<p class="qp-frase">${b ? html`<b>${b}</b>` : ''}<span>${sentence}</span></p></section>`; } finally { setNoFold(false); } };
-  if (CR_RECURRINGS.includes(qd.pronta)) return html`<p class="qp-exemplo">${ic('info', 'ic-s')}<span>Exemplo. ${SUB_RECURRING[qd.pronta]}</span></p>${previewCard(recurringSample(qd))}`;
-  if (!P || (!P.pagina && !P.vazio && !P.erro)) return html`<p class="vazio">Abrindo…</p>`;
-  if (P.erro) return html`<p class="vazio qp-erro">${P.erro}</p>`;
+  const nothingVal = (b, sentence) => { setNoFold(true); try { return html`<section class="card now-page board-preview-nothing">${hdr(icList(qd), qd.nome || 'Novo quadro')}<p class="board-preview-phrase">${b ? html`<b>${b}</b>` : ''}<span>${sentence}</span></p></section>`; } finally { setNoFold(false); } };
+  if (CR_RECURRINGS.includes(qd.pronta)) return html`<p class="board-preview-example">${ic('info', 'ic-s')}<span>Exemplo. ${SUB_RECURRING[qd.pronta]}</span></p>${previewCard(recurringSample(qd))}`;
+  if (!P || (!P.pagina && !P.vazio && !P.erro)) return html`<p class="empty-text">Abrindo…</p>`;
+  if (P.erro) return html`<p class="empty-text board-preview-error">${P.erro}</p>`;
   if (!P.pagina) return nothingVal(P.vazio, qd.pronta ? subList(qd) : 'Os sensores que você escolher.');
-  // O exemplo sem o aviso em cima; o corpo leva a classe .exemplo (previewSample)
+  // O exemplo sem o aviso em cima; o corpo leva a classe .example (previewSample)
   return previewCard(P.pagina);
 }
 const previewSample = () => !!(S.qd && !CR_RECURRINGS.includes(S.qd.pronta) && S.qdPrev && S.qdPrev.de === S.qd && S.qdPrev.exemplo && S.qdPrev.pagina && !S.qdPrev.erro);
@@ -78,30 +78,30 @@ export function renderPreview() {
   if (!box || !S.qd) return;
   // a tela não pula: no celular, com a Prévia lá em cima, fora da vista, o que muda de altura nela vai para a rolagem, e o campo que a pessoa está
   // vendo fica no mesmo lugar (a janela tem o overflow-anchor: none, então só esta conta vale)
-  const dlg = box.closest('.janela'), before = box.offsetHeight, above = !!dlg && box.getBoundingClientRect().top < dlg.getBoundingClientRect().top;
+  const dlg = box.closest('.window'), before = box.offsetHeight, above = !!dlg && box.getBoundingClientRect().top < dlg.getBoundingClientRect().top;
   draw(previewBody(), box);
-  box.classList.toggle('lendo', previewReading());
-  box.classList.toggle('exemplo', previewSample());
+  box.classList.toggle('reading', previewReading());
+  box.classList.toggle('example', previewSample());
   if (above && box.offsetHeight !== before) dlg.scrollTop += box.offsetHeight - before;
 }
 // A janelinha da Prévia, por cima do editor (o corpo é inert: só para ver; o Tab e o toque passam por ele), com Como mostrar, Colunas e Tamanho; o
 // olho de cada opção de O que mostrar abre (e escolhe a opção), o X, o Esc, o Voltar e o toque fora fecham
-const peekBoard = (v, name) => html`<button type="button" class="bt-icone qd-ver-ic" data-a="qd-ver" data-v="${v}" aria-label="Prévia de ${name}" title="Prévia">${ic('eye', 'ic-s')}</button>`;
-export const previewWindow = () => html`<div class="qd-ver-fundo" id="qd-ver" data-a="qd-ver-fora"><div class="qd-ver-caixa" role="dialog" aria-modal="true" aria-labelledby="qd-ver-t" tabindex="-1">
-      <div class="jn-cab"><span class="rot-ic">${ic('eye')}</span><h2 id="qd-ver-t">Prévia</h2>${foldAllB('.dobra-campo', '#qd-ver .qd-ver-caixa', { inHeader: true })}<button class="bt-icone" data-a="qd-ver-fechar" tabindex="-1" aria-label="Fechar">${ic('x')}</button></div>
+const peekBoard = (v, name) => html`<button type="button" class="bt-icon board-view-ic" data-a="qd-ver" data-v="${v}" aria-label="Prévia de ${name}" title="Prévia">${ic('eye', 'ic-s')}</button>`;
+export const previewWindow = () => html`<div class="board-view-backdrop" id="qd-ver" data-a="qd-ver-fora"><div class="board-view-box" role="dialog" aria-modal="true" aria-labelledby="qd-ver-t" tabindex="-1">
+      <div class="window-header"><span class="rot-ic">${ic('eye')}</span><h2 id="qd-ver-t">Prévia</h2>${foldAllB('.fold-field', '#qd-ver .board-view-box', { inHeader: true })}<button class="bt-icon" data-a="qd-ver-fechar" tabindex="-1" aria-label="Fechar">${ic('x')}</button></div>
       ${boardVisuals(S.qd, 'qd-ver-')}
-      <div class="campo" id="qd-ver-previa" data-sem-valor>${rowTitle('eye', 'Prévia')}
-      <div class="qd-previa" id="qd-previa"><div class="qp-corpo" id="qd-previa-corpo" inert ${classes({ lendo: previewReading(), exemplo: previewSample() })} ${renderInto(previewBody())}></div></div></div></div></div>`;
+      <div class="form-field" id="qd-ver-previa" data-sem-valor>${rowTitle('eye', 'Prévia')}
+      <div class="board-preview" id="qd-previa"><div class="board-preview-body" id="qd-previa-corpo" inert ${classes({ reading: previewReading(), example: previewSample() })} ${renderInto(previewBody())}></div></div></div></div></div>`;
 /* Como mostrar, Colunas e Tamanho, no editor (p = 'qd-') e na janelinha da Prévia (p = 'qd-ver-'); os dois mudam o mesmo quadro */
 function boardVisuals(qd, p) {
   const ready = qd.pronta || '';
-  return html`${NO_STYLE.includes(ready) ? '' : html`<div class="campo" id="${p}estilo">${rowTitle('layers', 'Como mostrar')}
-          <div class="chips-tempo${ownItems().includes(ready) ? ' tres' : ''}" role="radiogroup" aria-label="Como mostrar">${[...(ownItems().includes(ready) ? [['proprio', 'Próprio', 'sparkles']] : []), ['linhas', 'Linhas', 'list-checks'], ['cartoes', 'Cartões', 'colunas']].map(([v, t, i]) => html`<button role="radio" aria-checked="${qd.estilo === v}" class="chip${qd.estilo === v ? ' on' : ''}" data-a="qd-estilo" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`)}</div></div>
-        ${qd.estilo === 'proprio' && ready !== 'ar' ? '' : html`<div class="campo" id="${p}colunas">${rowTitle('colunas', 'Colunas')}
-          <div class="chips-tempo tres" role="radiogroup" aria-label="Colunas">${[1, 2, 3].map(n => html`<button role="radio" aria-checked="${qd.colunas === n}" class="chip${qd.colunas === n ? ' on' : ''}" data-a="qd-colunas" data-v="${n}">${ic('colunas', 'ic-s')}${n}</button>`)}</div></div>`}`}
-        ${ready === 'placar' ? html`<div class="campo" id="${p}tamanho">${rowTitle('layers', 'Tamanho')}
-          <div class="chips-tempo" role="radiogroup" aria-label="Tamanho">${[['conforto', 'Confortável', 'list-checks'], ['compacto', 'Compacto', 'colunas']].map(([v, t, i]) => html`<button role="radio" aria-checked="${(qd.tamanho || 'conforto') === v}" class="chip${(qd.tamanho || 'conforto') === v ? ' on' : ''}" data-a="qd-tamanho" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`)}</div>
-          <span class="dica">O compacto cabe num quadro menor.</span></div>` : ''}`;
+  return html`${NO_STYLE.includes(ready) ? '' : html`<div class="form-field" id="${p}style">${rowTitle('layers', 'Como mostrar')}
+          <div class="chips-time${ownItems().includes(ready) ? ' three-cols' : ''}" role="radiogroup" aria-label="Como mostrar">${[...(ownItems().includes(ready) ? [['proprio', 'Próprio', 'sparkles']] : []), ['linhas', 'Linhas', 'list-checks'], ['cartoes', 'Cartões', 'colunas']].map(([v, t, i]) => html`<button role="radio" aria-checked="${qd.estilo === v}" class="chip${qd.estilo === v ? ' on' : ''}" data-a="qd-estilo" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`)}</div></div>
+        ${qd.estilo === 'proprio' && ready !== 'ar' ? '' : html`<div class="form-field" id="${p}columns">${rowTitle('colunas', 'Colunas')}
+          <div class="chips-time three-cols" role="radiogroup" aria-label="Colunas">${[1, 2, 3].map(n => html`<button role="radio" aria-checked="${qd.colunas === n}" class="chip${qd.colunas === n ? ' on' : ''}" data-a="qd-colunas" data-v="${n}">${ic('colunas', 'ic-s')}${n}</button>`)}</div></div>`}`}
+        ${ready === 'placar' ? html`<div class="form-field" id="${p}size">${rowTitle('layers', 'Tamanho')}
+          <div class="chips-time" role="radiogroup" aria-label="Tamanho">${[['conforto', 'Confortável', 'list-checks'], ['compacto', 'Compacto', 'colunas']].map(([v, t, i]) => html`<button role="radio" aria-checked="${(qd.tamanho || 'conforto') === v}" class="chip${(qd.tamanho || 'conforto') === v ? ' on' : ''}" data-a="qd-tamanho" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`)}</div>
+          <span class="tip-text">O compacto cabe num quadro menor.</span></div>` : ''}`;
 }
 /* Em O que mostrar, os quadros prontos em grupos, pelo app de onde vêm (sem app, os da casa), que fecham pelo nome como os do Adicionar etapa, com a
    busca no alto. Escolhido um, a lista fecha (S.qd.lista) e o resto da janela aparece; o olho escolhe e deixa a lista aberta. */
@@ -109,17 +109,17 @@ const QD_GROUPS = [['Casa', 'casa'], ['Agenda', 'calendar-days'], ['Dinheiro', '
 const APP_GROUP = { cronologia: 'Agenda', resolvia: 'Agenda', memoria: 'Agenda', gerencia: 'Dinheiro', economia: 'Compras', inventario: 'Compras', odisseia: 'Lazer' };
 function boardChoice(qd, freeList) {
   const F = rdClosedApps(), can = m => m.disponivel !== false;
-  const op = (v, iconName, name, sub, ok, search) => html`<div class="qd-pr-op" ${attrs(search)}><button role="radio" aria-checked="${(qd.pronta || '') === v}" class="btn out rd-pronta${(qd.pronta || '') === v ? ' on' : ''}" data-resultado data-a="qd-modelo" data-v="${v}" ?disabled=${!ok}>${ic(iconName, 'ic-s')}<span>${name}<small>${sub}</small></span></button>${ok ? peekBoard(v, name) : ''}</div>`;
+  const op = (v, iconName, name, sub, ok, search) => html`<div class="board-pr-op" ${attrs(search)}><button role="radio" aria-checked="${(qd.pronta || '') === v}" class="btn out rounds-ready${(qd.pronta || '') === v ? ' on' : ''}" data-resultado data-a="qd-modelo" data-v="${v}" ?disabled=${!ok}>${ic(iconName, 'ic-s')}<span>${name}<small>${sub}</small></span></button>${ok ? peekBoard(v, name) : ''}</div>`;
   const group = ([g, iconName]) => {
     const ms = freeList.filter(m => (APP_GROUP[m.app] || 'Casa') === g), k = 'qd:' + g, closed = F.has(k);
-    return !ms.length ? '' : html`<div class="rd-app${closed ? ' fechado' : ''}" data-bq-grupo="modelos">
-          <button type="button" class="rd-app-h" data-a="rd-app-dobra" tabindex="-1" data-v="${k}" aria-expanded="${!closed}"><span class="rd-app-ic">${ic(iconName, 'ic-s')}</span><b>${g}</b><small>${ms.length}</small><span class="dobra-ic" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
-          <div class="rd-app-lista qd-prontos">${[...ms.filter(can), ...ms.filter(m => !can(m))].map(m => op(m.tipo, IC_MODEL[m.tipo] || 'gauge', m.nome, can(m) ? m.sub : m.porque || 'Ligue a opção CorrerIA no módulo.', can(m), bqAttr('modelos', g, m.nome, m.sub)))}</div></div>`;
+    return !ms.length ? '' : html`<div class="rounds-app${closed ? ' is-closed' : ''}" data-bq-group="modelos">
+          <button type="button" class="rounds-app-h" data-a="rd-app-dobra" tabindex="-1" data-v="${k}" aria-expanded="${!closed}"><span class="rounds-app-ic">${ic(iconName, 'ic-s')}</span><b>${g}</b><small>${ms.length}</small><span class="fold-arrow" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
+          <div class="rounds-app-list board-ready">${[...ms.filter(can), ...ms.filter(m => !can(m))].map(m => op(m.tipo, IC_MODEL[m.tipo] || 'gauge', m.nome, can(m) ? m.sub : m.porque || 'Ligue a opção CorrerIA no módulo.', can(m), bqAttr('modelos', g, m.nome, m.sub)))}</div></div>`;
   };
-  return html`<div class="campo" id="qd-pronto">${rowTitle('sparkles', 'O que mostrar')}
-        ${searchField('modelos', 'Procurar quadro pronto', foldAllB('.rd-app-h', '#qd-pronto'))}
-        <div class="qd-escolha" role="radiogroup" aria-label="O que mostrar" data-resultados>
-          <div class="qd-prontos">${op('', 'gauge', 'Meus sensores', 'Os sensores que você escolher.', true, bqAttr('modelos', 'Meus sensores', 'Os sensores que você escolher.'))}</div>
+  return html`<div class="form-field" id="qd-pronto">${rowTitle('sparkles', 'O que mostrar')}
+        ${searchField('modelos', 'Procurar quadro pronto', foldAllB('.rounds-app-h', '#qd-pronto'))}
+        <div class="board-choice" role="radiogroup" aria-label="O que mostrar" data-results>
+          <div class="board-ready">${op('', 'gauge', 'Meus sensores', 'Os sensores que você escolher.', true, bqAttr('modelos', 'Meus sensores', 'Os sensores que você escolher.'))}</div>
           ${QD_GROUPS.map(group)}</div></div>`;
 }
 // O editor de uma lista do Quadro, na janela
@@ -132,32 +132,32 @@ export function boardEditor(e) {
     const freeList = (Q.modelos || []).filter(m => !m.fora && !(Q.escondidos || []).includes(m.tipo) && !Q.listas.some(l => l.pronta === m.tipo));  // Fora, o InventarIA: por fazer sem os números
     const choice = !qd.id && freeList.length ? boardChoice(qd, freeList) : '';
     const findings = (S.qdAchados || []).filter(s => !qd.sensores.some(x => x.id === s.id));
-    const itemList = xs => html`<ul class="qd-esc">${keyedRows(xs.map((s, i) => keyedRow(s.id, html`<li data-ordem="${i}"><span class="qd-n"><b>${s.nome || s.rotulo || s.id}</b><small>${[s.valor, s.area].filter(Boolean).join(' · ') || s.id}</small></span>
+    const itemList = xs => html`<ul class="board-picker">${keyedRows(xs.map((s, i) => keyedRow(s.id, html`<li data-ordem="${i}"><span class="board-n"><b>${s.nome || s.rotulo || s.id}</b><small>${[s.valor, s.area].filter(Boolean).join(' · ') || s.id}</small></span>
             ${auto ? '' : html`${xs.length > 1 ? handle('qds', s.nome || s.rotulo || s.id) : ''}
-            <button class="bt-icone" data-a="qd-tirar" data-v="${i}" aria-label="Tirar">${ic('x')}</button>`}</li>`)))}</ul>`;
+            <button class="bt-icon" data-a="qd-tirar" data-v="${i}" aria-label="Tirar">${ic('x')}</button>`}</li>`)))}</ul>`;
     const autoList = S.qdAuto || [];
-    return html`<div class="qd-editor" id="qd-editor">
-        <div class="qd-campos">
-        ${/* O de um quadro da pessoa; o de um pronto é fixo */ ''}${ready ? '' : html`<div class="campo">${label('qd-nome', 'gauge', 'Nome do quadro')}<input id="qd-nome" class="inp" maxlength="40" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing} autocomplete="off" .value=${valorVivo(qd.nome)}></div>`}
-        ${choice}${choice && qd.lista ? '' : html`<div class="campo qd-ver-linha"><button class="btn out" data-a="qd-ver">${ic('eye', 'ic-s')}Ver prévia</button></div>`}
+    return html`<div class="board-editor" id="qd-editor">
+        <div class="board-fields">
+        ${/* O de um quadro da pessoa; o de um pronto é fixo */ ''}${ready ? '' : html`<div class="form-field">${label('qd-nome', 'gauge', 'Nome do quadro')}<input id="qd-nome" class="inp" maxlength="40" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing} autocomplete="off" .value=${valorVivo(qd.nome)}></div>`}
+        ${choice}${choice && qd.lista ? '' : html`<div class="form-field board-view-line"><button class="btn out" data-a="qd-ver">${ic('eye', 'ic-s')}Ver prévia</button></div>`}
         ${ready === 'fotos' ? photosSource(qd) : ''}
-        ${limitsOf(ready).map(f => html`<div class="campo">${label('qd-lim-' + f.k, 'gauge', f.nome)}<input id="qd-lim-${f.k}" class="inp" type="text" inputmode="numeric" data-digitos data-qd-limit="${f.k}" maxlength="4" autocomplete="off" placeholder="${f.valor}" .value=${valorVivo((qd.limites || {})[f.k] ?? '')}></div>`)}
-        ${blocks ? html`<div class="campo" id="qd-onde">${rowTitle('colunas', 'Bloco na Tela cheia')}
-          <div class="sub-op"><div class="sub-box"><div class="qd-grade" role="radiogroup" aria-label="Bloco na Tela cheia">${[['cima', 'Em cima'], ['meio', 'No meio'], ['baixo', 'Embaixo']].map(([r, rn]) => html`<span class="qd-grade-l">${rn}</span>
-            <div class="chips-tempo tres">${['esq', 'meio', 'dir'].map((c, k) => { const b = `${c}_${r}`, on = blockOf(qd.bloco) === b; return html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="qd-bloco" data-v="${b}" aria-label="${BLOCKS_Q.find(x => x[0] === b)[1]}">${ic('lugar_' + b, 'ic-s')}${['Esquerda', 'Meio', 'Direita'][k]}</button>`; })}</div>`)}</div></div></div></div>` : ''}
+        ${limitsOf(ready).map(f => html`<div class="form-field">${label('board-lim-' + f.k, 'gauge', f.nome)}<input id="board-lim-${f.k}" class="inp" type="text" inputmode="numeric" data-digitos data-qd-limit="${f.k}" maxlength="4" autocomplete="off" placeholder="${f.valor}" .value=${valorVivo((qd.limites || {})[f.k] ?? '')}></div>`)}
+        ${blocks ? html`<div class="form-field" id="qd-onde">${rowTitle('colunas', 'Bloco na Tela cheia')}
+          <div class="sub-op"><div class="sub-box"><div class="board-grid" role="radiogroup" aria-label="Bloco na Tela cheia">${[['cima', 'Em cima'], ['meio', 'No meio'], ['baixo', 'Embaixo']].map(([r, rn]) => html`<span class="board-grid-l">${rn}</span>
+            <div class="chips-time three-cols">${['esq', 'meio', 'dir'].map((c, k) => { const b = `${c}_${r}`, on = blockOf(qd.bloco) === b; return html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="qd-bloco" data-v="${b}" aria-label="${BLOCKS_Q.find(x => x[0] === b)[1]}">${ic('lugar_' + b, 'ic-s')}${['Esquerda', 'Meio', 'Direita'][k]}</button>`; })}</div>`)}</div></div></div></div>` : ''}
         ${boardVisuals(qd, 'qd-')}
-        ${blocks && e.visita && e.visita.pode && e.visita.ligada ? html`<div class="linha-sw" id="qd-visita"><div>${rowTitle('eye-off', 'Esconder com visita')}<span>O quadro sai do painel enquanto há visita em casa.</span></div>
+        ${blocks && e.visita && e.visita.pode && e.visita.ligada ? html`<div class="line-sw" id="qd-visita"><div>${rowTitle('eye-off', 'Esconder com visita')}<span>O quadro sai do painel enquanto há visita em casa.</span></div>
           <button class="sw${qd.visita ? ' on' : ''}" data-a="qd-visita" role="switch" aria-checked="${!!qd.visita}" aria-label="Esconder com visita"></button></div>` : ''}
-        ${ready === 'placar' || ready === 'tempo' || CR_RECURRINGS.includes(ready) || model ? '' : html`${ready ? html`<div class="campo" id="qd-modo">${rowTitle('layers', 'Sensores')}
-          <div class="chips-tempo" role="radiogroup" aria-label="Sensores">${[['auto', 'Automático'], ['escolher', 'Escolher']].map(([m, t]) => html`<button role="radio" aria-checked="${(m === 'auto') === !!auto}" class="chip${(m === 'auto') === !!auto ? ' on' : ''}" data-a="qd-modo" data-v="${m}">${ic(m === 'auto' ? 'zap' : 'check', 'ic-s')}${t}</button>`)}</div>
-          ${auto ? html`<span class="dica">${autoList.length ? 'Os aparelhos da Energia do Home Assistant:' : 'Todos os sensores de potência (a Energia do Home Assistant não tem aparelhos com potência).'}</span>${autoList.length ? itemList(autoList) : ''}` : ''}</div>` : ''}
-        ${auto ? '' : html`<div class="campo">${rowTitle('layers', `Sensores (${qd.sensores.length} de ${ceiling})`)}
-          ${qd.sensores.length ? itemList(qd.sensores) : html`<p class="vazio">Nenhum sensor.</p>`}</div>
-        ${qd.sensores.length < ceiling ? html`<div class="campo">${label('qd-busca', 'plus', 'Adicionar sensor')}<input id="qd-busca" class="inp" maxlength="80" autocomplete="off" placeholder="Nome, cômodo ou sensor" .value=${valorVivo(S.qdBusca || '')}>
-          <div class="qd-achados" id="qd-achados">${chunks(findings.slice(0, 12).map(s => html`<button class="btn out rd-pronta" data-a="qd-por" data-v="${s.id}">${ic('plus', 'ic-s')}<span>${s.nome}<small>${[s.valor, s.area].filter(Boolean).join(' · ')}</small></span></button>`)) || (!S.qdAchados || S.qdAchados.length ? '' : S.qdBusca ? html`<div class="bq-vazio">${nothingFound('sensores')}</div>` : html`<p class="vazio">Nenhum sensor no Home Assistant.</p>`)}</div></div>` : ''}`}`}
+        ${ready === 'placar' || ready === 'tempo' || CR_RECURRINGS.includes(ready) || model ? '' : html`${ready ? html`<div class="form-field" id="qd-modo">${rowTitle('layers', 'Sensores')}
+          <div class="chips-time" role="radiogroup" aria-label="Sensores">${[['auto', 'Automático'], ['escolher', 'Escolher']].map(([m, t]) => html`<button role="radio" aria-checked="${(m === 'auto') === !!auto}" class="chip${(m === 'auto') === !!auto ? ' on' : ''}" data-a="qd-modo" data-v="${m}">${ic(m === 'auto' ? 'zap' : 'check', 'ic-s')}${t}</button>`)}</div>
+          ${auto ? html`<span class="tip-text">${autoList.length ? 'Os aparelhos da Energia do Home Assistant:' : 'Todos os sensores de potência (a Energia do Home Assistant não tem aparelhos com potência).'}</span>${autoList.length ? itemList(autoList) : ''}` : ''}</div>` : ''}
+        ${auto ? '' : html`<div class="form-field">${rowTitle('layers', `Sensores (${qd.sensores.length} de ${ceiling})`)}
+          ${qd.sensores.length ? itemList(qd.sensores) : html`<p class="empty-text">Nenhum sensor.</p>`}</div>
+        ${qd.sensores.length < ceiling ? html`<div class="form-field">${label('qd-busca', 'plus', 'Adicionar sensor')}<input id="qd-busca" class="inp" maxlength="80" autocomplete="off" placeholder="Nome, cômodo ou sensor" .value=${valorVivo(S.qdBusca || '')}>
+          <div class="board-findings" id="qd-achados">${chunks(findings.slice(0, 12).map(s => html`<button class="btn out rounds-ready" data-a="qd-por" data-v="${s.id}">${ic('plus', 'ic-s')}<span>${s.nome}<small>${[s.valor, s.area].filter(Boolean).join(' · ')}</small></span></button>`)) || (!S.qdAchados || S.qdAchados.length ? '' : S.qdBusca ? html`<div class="bq-empty">${nothingFound('sensores')}</div>` : html`<p class="empty-text">Nenhum sensor no Home Assistant.</p>`)}</div></div>` : ''}`}`}
         </div></div>
-      <div class="jn-pe" id="qd-acoes">${S.confirma === 'qd-fim' ? confirms('qd-apagar', 'Apagar este quadro?', 'trash', 'Apagar')
-  : html`<div class="dados-acoes${qd.id && (!ready || model) ? ' pe-apagar' : qd.id ? '' : ' dois outro-pe'}">${qd.id && (!ready || model) ? deleteFooter('qd-fim', 'Apagar quadro') : ''}${qd.id ? '' : html`<button class="btn out outro" data-a="qd-outro">${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}<button class="btn pri" data-a="qd-salvar">${qd.id ? html`${ic('check', 'ic-s')}Salvar` : html`${ic('plus', 'ic-s')}Adicionar`}</button></div>`}</div>`;
+      <div class="window-footer" id="qd-acoes">${S.confirma === 'qd-fim' ? confirms('qd-apagar', 'Apagar este quadro?', 'trash', 'Apagar')
+  : html`<div class="data-actions${qd.id && (!ready || model) ? ' footer-delete' : qd.id ? '' : ' two-cols other-footer'}">${qd.id && (!ready || model) ? deleteFooter('qd-fim', 'Apagar quadro') : ''}${qd.id ? '' : html`<button class="btn out other" data-a="qd-outro">${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}<button class="btn pri" data-a="qd-salvar">${qd.id ? html`${ic('check', 'ic-s')}Salvar` : html`${ic('plus', 'ic-s')}Adicionar`}</button></div>`}</div>`;
 }
 
 // Só o que mudou; o servidor aplica na lista de agora (a lista inteira apagava o quadro criado noutra tela)
@@ -252,7 +252,7 @@ function pageOf(b) {
     ...(p.estilo ? { estilo: p.estilo, ic: p.ic, ...(p.vis ? { vis: p.vis } : {}) } : {}), ...(p.colunas ? { colunas: p.colunas } : {}) };  // O desenho próprio (vis). O modo e as colunas, para a CronologIA
 }
 export function sendBoard() {
-  const q = $('#painel');
+  const q = $('#wall-panel');
   if (!S.cheia || !q || !q.contentWindow) return;
   let msg;
   if (QD.blocos9) msg = { blocos: QD.ligado ? Object.fromEntries(BLOCK_IDS.map(b => [b, pageOf(b)])) : null };

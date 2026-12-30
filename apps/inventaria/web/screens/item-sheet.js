@@ -104,7 +104,7 @@ function itemSheetHtml(it) {
           <dt>Quantidade</dt><dd>${qtyLabel(it.qty)}</dd>`
             : html`<dt>Categoria</dt><dd><a tabindex="-1" href="#/buscar?cat=${CAT[it.cat] ? it.cat : "outros"}&amp;ord=val"><span class="rnm">${CAT[it.cat] || "Outros"}</span></a></dd>
           <dt>Quantidade</dt><dd>${qtyLabel(it.qty)}</dd>`}
-          ${room.kind !== "consumiveis" && warTxt(it) ? html`<dt>Garantia até</dt><dd data-slot="garantia" class=${warDays(it) < 0 ? 'fim' : nothing}>${warTxt(it)}${warUntil(it) !== String(it.warranty) ? " · com a do cartão" : ""}</dd>` : ""}
+          ${room.kind !== "consumiveis" && warTxt(it) ? html`<dt>Garantia até</dt><dd data-slot="garantia" class=${warDays(it) < 0 ? 'at-end' : nothing}>${warTxt(it)}${warUntil(it) !== String(it.warranty) ? " · com a do cartão" : ""}</dd>` : ""}
           ${room.kind !== "consumiveis" && dueDateOf(it) ? html`<dt>${dueDateOf(it).tipo === "devolver" ? "Devolver até" : "Reclamar de defeito até"}</dt><dd data-slot="prazo">${dueDateTxt(dueDateOf(it))}</dd>` : ""}
 ${apOn() && it.pilha && !isCons(it.room) ? html`<dt>Pilha</dt><dd data-slot="pilha">${pillTxt(it.pilha)}</dd>` : ""}
 ${lightOf(it) ? html`<dt>Luz</dt><dd data-slot="luz">${electricityTxt(lightOf(it))}</dd>` : ""}
@@ -114,14 +114,14 @@ ${room.kind === "bens" && it.fipe ? html`<dt>Tabela FIPE</dt><dd data-slot="fipe
           ${previousNames(it).length ? html`<dt>Juntado com</dt><dd data-slot="juntado">${previousNames(it).join(" · ")}</dd>` : ""}
           <dt>Origem</dt><dd>${SOURCES[it.source] || "Cadastro manual"}</dd>
         </dl>
-        ${isCar(it) ? html`<div class="inews icarro" data-slot="item-carro" aria-live="polite" ${renderInto(carHtml(it))}></div>` : ""}
-        ${it.lentTo && room.kind !== "consumiveis" ? html`<div class="inews iemp" data-slot="item-emp">${lentHtml(it)}</div>` : ""}
-        ${cardOf(it) && daysUntil(it.card.ate) >= 0 ? html`<div class="inews icar" data-slot="item-cartao">${cardHtml(it)}</div>` : ""}
-        ${attOn() && room.kind !== "consumiveis" ? html`<div class="inews ianx" data-slot="item-anexos">${attachmentsHtml(it)}</div>` : ""}
-        ${partsOn() && !room.kind ? html`<div class="inews iusa" data-slot="item-usa" ${renderInto(usesHtml(it))}></div>` : ""}
-        ${room.kind === "consumiveis" ? html`<div class="inews igosto" data-slot="item-gosto">${tasteHtml(it)}</div>` : ""}
-        ${room.kind === "consumiveis" ? html`<div class="inews iarq" data-slot="item-arq">${fileHtml(it)}</div>` : ""}
-        ${room.kind !== "consumiveis" ? html`<div class="inews ivenda" data-slot="item-venda">${saleHtml(it)}</div>` : ""}
+        ${isCar(it) ? html`<div class="inews item-car" data-slot="item-carro" aria-live="polite" ${renderInto(carHtml(it))}></div>` : ""}
+        ${it.lentTo && room.kind !== "consumiveis" ? html`<div class="inews item-lent" data-slot="item-emp">${lentHtml(it)}</div>` : ""}
+        ${cardOf(it) && daysUntil(it.card.ate) >= 0 ? html`<div class="inews item-car-row" data-slot="item-cartao">${cardHtml(it)}</div>` : ""}
+        ${attOn() && room.kind !== "consumiveis" ? html`<div class="inews item-attachments" data-slot="item-anexos">${attachmentsHtml(it)}</div>` : ""}
+        ${partsOn() && !room.kind ? html`<div class="inews item-used-by" data-slot="item-usa" ${renderInto(usesHtml(it))}></div>` : ""}
+        ${room.kind === "consumiveis" ? html`<div class="inews item-taste" data-slot="item-gosto">${tasteHtml(it)}</div>` : ""}
+        ${room.kind === "consumiveis" ? html`<div class="inews item-files" data-slot="item-arq">${fileHtml(it)}</div>` : ""}
+        ${room.kind !== "consumiveis" ? html`<div class="inews item-sale" data-slot="item-venda">${saleHtml(it)}</div>` : ""}
         ${S.resolvia && room.kind !== "consumiveis" ? html`<div class="inews itasks" data-slot="item-tarefas">
           <h3 class="inews-h">${ic("checks")}Tarefas no ResolvIA</h3>
           <div data-slot="tarefas-lista" aria-live="polite" ${renderInto(tasksHtml(it))}></div>
@@ -131,13 +131,13 @@ ${room.kind === "bens" && it.fipe ? html`<dt>Tabela FIPE</dt><dd data-slot="fipe
           <h3 class="inews-h">${ic("book")}Anotações no MemorIA</h3>
           <div data-slot="anotacoes-lista" aria-live="polite" ${renderInto(annotationsHtml(it))}></div>
           ${S.memoriaTela ? html`<button type="button" class="btn" data-act="folha-nova" data-id="${it.id}">${ic("plus")}Nova folha</button>` : ""}</div>` : ""}
-        ${S.economia && room.kind === "consumiveis" ? html`<div class="inews itasks icompras" data-slot="item-compras">
+        ${S.economia && room.kind === "consumiveis" ? html`<div class="inews itasks item-purchases" data-slot="item-compras">
           <h3 class="inews-h">${ic("receipt")}Compras no EconomIA</h3>
           <div data-slot="compras-lista" aria-live="polite" ${renderInto(purchasesHtml(it))}></div></div>`
-        : room.kind === "consumiveis" && (S.motivos || {}).compras ? html`<div class="inews itasks icompras" data-slot="item-compras">
-          <h3 class="inews-h">${ic("receipt")}Compras no EconomIA</h3><p class="help motivo">${S.motivos.compras}</p></div>` : ""}
+        : room.kind === "consumiveis" && (S.motivos || {}).compras ? html`<div class="inews itasks item-purchases" data-slot="item-compras">
+          <h3 class="inews-h">${ic("receipt")}Compras no EconomIA</h3><p class="help reason">${S.motivos.compras}</p></div>` : ""}
         ${parOn(it) ? html`<div class="inews ipar" data-slot="item-par" aria-live="polite" ${renderInto(researchSpecSheetHtml(IPAR, it))}></div>` : ""}
-        ${marketOn(it) ? html`<div class="inews imerc" data-slot="item-merc" aria-live="polite" ${renderInto(researchSpecSheetHtml(IMARKET, it))}></div>` : ""}
+        ${marketOn(it) ? html`<div class="inews item-market" data-slot="item-merc" aria-live="polite" ${renderInto(researchSpecSheetHtml(IMARKET, it))}></div>` : ""}
         ${manualOn(it) ? html`<div class="inews iman" data-slot="item-manual" aria-live="polite" ${renderInto(itemManualHtml(it))}></div>` : ""}
         ${recOn(it) ? html`<div class="inews irec" data-slot="item-rec" aria-live="polite" ${renderInto(researchSpecSheetHtml(IREC, it))}></div>` : ""}
         ${newsOn() && it.cat === "eletronicos" ? html`<div class="inews" data-slot="item-news" aria-live="polite" ${renderInto(researchSpecSheetHtml(INEWS, it))}></div>` : ""}

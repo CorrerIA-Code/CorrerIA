@@ -27,7 +27,7 @@ async def main():
             r = await pg.evaluate("""() => { const T = ECO_T; let fechou = 0;
               T.openDialog('Primeira', 'mp-dados', '<p>um</p>'); T.DLG.aoFechar = () => { fechou++; };
               T.openDialog('Segunda', 'nao-existe', '<p>dois</p>');
-              const r = [fechou, document.getElementById('jnIc').children.length, document.getElementById('jnTitTxt').textContent, history.state && history.state.janela];
+              const r = [fechou, document.getElementById('window-ic').children.length, document.getElementById('window-heading-txt').textContent, history.state && history.state.janela];
               T.closeDialog(); return r; }""")
             check(r == [1, 0, "Segunda", True], f"a janela por cima de outra ({r})")
 
@@ -64,7 +64,7 @@ async def main():
             r = await fr.evaluate("() => [document.getElementById('screenTitle').textContent.trim(), !!document.activeElement]")
             check(r[0] == "Agora", f"o /novo/item abre o Agora ({r})")
             await send(route("/novo/reposicao"), 500)
-            r = await fr.evaluate("() => [document.getElementById('screenTitle').textContent.trim(), !document.getElementById('janela').hidden]")
+            r = await fr.evaluate("() => [document.getElementById('screenTitle').textContent.trim(), !document.getElementById('window').hidden]")
             check(r == ["Reposição", True], f"o /novo/reposicao abre a Nova reposição ({r})")
 
             check(not errors, f"nenhum erro na tela ({errors})")

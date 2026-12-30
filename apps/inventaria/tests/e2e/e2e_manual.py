@@ -29,8 +29,8 @@ GRID = """(k) => { const r = (e) => { const b = e.getBoundingClientRect(); retur
     pontas: [Math.min(...q.map((b) => b[0])) - c[0], c[2] - Math.max(...q.map((b) => b[2]))], alto: c[1] }; }"""
 # o Horário em cima e, embaixo, na largura toda, o A cada e o Itens por mês em botões; Testar no meu celular embaixo das pessoas
 GEO = """(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
-  const box = document.querySelector('#p-busca .aviso-quando');
-  return { quando: [...box.querySelectorAll('.aviso-quando select')].map(r), larg: Math.round(box.clientWidth - parseFloat(getComputedStyle(box).paddingLeft) - parseFloat(getComputedStyle(box).paddingRight)) }; })()"""
+  const box = document.querySelector('#p-busca .notice-when');
+  return { quando: [...box.querySelectorAll('.notice-when select')].map(r), larg: Math.round(box.clientWidth - parseFloat(getComputedStyle(box).paddingLeft) - parseFloat(getComputedStyle(box).paddingRight)) }; })()"""
 SUB = """[...document.querySelectorAll('#p-busca .sub-box')].map(b => { const cima = b.closest('li').previousElementSibling;
   return [cima.querySelector('[data-input]').dataset.input, Math.round(b.getBoundingClientRect().left - cima.getBoundingClientRect().left) > 10]; })"""
 REQUESTS = []
@@ -121,12 +121,12 @@ async def body(r, p):
             r.eq([(await pg.evaluate(GRID, k))["marcado"] for k in ("recall-every", "recall-max")], [["Outro"], ["Outro"]], "os dois com o Outro marcado")
             await card.locator('label.switch:has([data-input="recall-aviso"])').click()
             await pg.locator(".toast", has_text="Aviso no celular ligado").wait_for(timeout=5000)
-            await pg.wait_for_selector("#p-busca .quem-p", timeout=8000)
+            await pg.wait_for_selector("#p-busca .who-p", timeout=8000)
             r.eq(r.api("GET", "/api/busca")["recall_para"], [ANA], "ligar o aviso sem ninguém: começa com quem está usando o app")
             r.eq(await pg.evaluate(SUB), [["recall-on", True], ["recall-aviso", True]], "um quadro recuado embaixo de Conferir recalls sozinho e outro embaixo de Avisar no celular")
-            r.eq(await pg.evaluate("[...document.querySelectorAll('#p-busca .quem-p b')].map(b => b.textContent)"), ["Ana", "Beto", "Carla"], "Quem recebe: um botão por pessoa")
-            r.check(await pg.evaluate("[...document.querySelectorAll('#p-busca .quem-p b')].every(b => b.scrollWidth <= b.clientWidth)"), "o nome inteiro em cada botão (nunca cortado)")
-            await card.locator('.quem-p[data-id="person.carla"]').click()
+            r.eq(await pg.evaluate("[...document.querySelectorAll('#p-busca .who-p b')].map(b => b.textContent)"), ["Ana", "Beto", "Carla"], "Quem recebe: um botão por pessoa")
+            r.check(await pg.evaluate("[...document.querySelectorAll('#p-busca .who-p b')].every(b => b.scrollWidth <= b.clientWidth)"), "o nome inteiro em cada botão (nunca cortado)")
+            await card.locator('.who-p[data-id="person.carla"]').click()
             await pg.locator(".toast", has_text="Carla recebe o aviso").wait_for(timeout=5000)
             r.eq(r.api("GET", "/api/busca")["recall_para"], [ANA, "person.carla"], "tocar numa pessoa a põe em Quem recebe")
             r.eq(r.data()["settings"].get("news_para") or [], [], "as pessoas da conferência de recall são só dela (as Novidades não mudam)")
@@ -149,9 +149,9 @@ async def body(r, p):
             r.check(await pg.locator('[data-slot="item-manual"]').count() == 1, "sem marca e modelo: a seção diz o que falta")
             r.check("marca e o modelo" in txt(await pg.text_content('[data-slot="item-manual"]')), "o que falta, em texto")
             await pg.click('dialog.sheet [data-act="item-edit"]')
-            await pg.wait_for_selector("#f-marca-f")
-            lbl = pg.locator("#f-marca-f > .lbl")
-            r.check("shut" in (await pg.get_attribute("#f-marca-f", "class")), "vazia, a Marca e modelo começa fechada")
+            await pg.wait_for_selector("#f-brand-f")
+            lbl = pg.locator("#f-brand-f > .lbl")
+            r.check("shut" in (await pg.get_attribute("#f-brand-f", "class")), "vazia, a Marca e modelo começa fechada")
             await lbl.click()
             await pg.fill("#f-brand", "Marca Y")
             await pg.fill("#f-model", "111111111111111")
@@ -177,12 +177,12 @@ async def body(r, p):
             r.check(await bt.count() == 1 and await bt.locator("svg").count() == 1, "o Manual e recall, com ícone")
             r.eq(round((await bt.bounding_box())["height"]), 50, "o botão com 50 px")
             await bt.click()
-        await pg.wait_for_selector('[data-slot="item-manual"] .man-fontes', timeout=8000)
+        await pg.wait_for_selector('[data-slot="item-manual"] .manual-sources', timeout=8000)
         r.eq(len(REQUESTS), 1, f"{device}: uma busca só (a outra tela usa a guardada)")
         r.eq(("ia" in json.loads(REQUESTS[0]), txt(await sec.locator(".news-foot").text_content())[:33]), (False, "Pelo Gemini com a busca do Google"),
              f"{device}: o CorrerIA antigo, sem o ia; pelo Gemini")
         r.check("Risco no compressor" in txt(await sec.text_content()), f"{device}: o recall na resposta")
-        r.eq(await sec.locator(".man-fontes a").count(), 2, f"{device}: as fontes como links")
+        r.eq(await sec.locator(".manual-sources a").count(), 2, f"{device}: as fontes como links")
         r.check(all([await a.get_attribute("target") == "_blank" for a in await sec.locator("a").all()]), f"{device}: os links abrem fora")
         r.check(await pg.evaluate(OVERFLOW), f"{device}: a ficha sem rolagem para o lado")
         await r.shot(pg, f"manual-ficha-{device}")
@@ -207,7 +207,7 @@ async def body(r, p):
         await r.open(pg, "#/config/integracoes", ".more-tabs")
         card = pg.locator("#p-busca")
         await card.scroll_into_view_if_needed()
-        r.eq((await card.locator('[data-input="busca-ia"], .busca-ia').count(), "IA da busca" in txt(await card.text_content())), (0, False),
+        r.eq((await card.locator('[data-input="busca-ia"], .search-ia').count(), "IA da busca" in txt(await card.text_content())), (0, False),
              f"{device}: sem a caixa da IA da busca")
         r.eq(txt(await card.locator("li:has([data-input=busca-on]) .ot > span").text_content()), sentence, f"{device}: a frase da chave")
         r.check(await pg.evaluate(OVERFLOW), f"{device}: sem rolagem para o lado")
@@ -235,7 +235,7 @@ async def body(r, p):
     await card.scroll_into_view_if_needed()
     has_left = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
     span = card.locator("li:has([data-input=busca-on]) .ot > span")
-    r.eq((txt(await span.text_content()), await span.get_attribute("class")), (has_left, "motivo"), "o porquê embaixo da chave")
+    r.eq((txt(await span.text_content()), await span.get_attribute("class")), (has_left, "reason"), "o porquê embaixo da chave")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "manual-ia-saiu")
     before = len(REQUESTS)
@@ -258,7 +258,7 @@ async def body(r, p):
         await card.scroll_into_view_if_needed()
         on = card.locator('[data-input="busca-on"]')
         r.check(not await on.is_checked() and await on.is_disabled(), f"sem a central ({reason[:20]}): a chave desligada, sem tocar")
-        r.eq(txt(await card.locator("li:has([data-input=busca-on]) .motivo").text_content()), reason, "a frase diz o que fazer")
+        r.eq(txt(await card.locator("li:has([data-input=busca-on]) .reason").text_content()), reason, "a frase diz o que fazer")
         r.eq(await card.locator('[data-input="recall-on"]').count(), 0, "sem a busca, sem a conferência de recall")
         r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
         await r.shot(pg, f"manual-sem-central-{'correria' if fetch else 'aqui'}")

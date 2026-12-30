@@ -93,7 +93,7 @@ with sync_playwright() as p:
         check(span[0] <= 60 and span[1] >= w - 60, f"{tag}: o caderno na largura toda, pouca borda dos lados ({span} de {w})")
         nav = a.evaluate(NAV)
         check(nav[0] >= H - 10, f"{tag}: a barra de baixo escondida, só uma faixa fina ({nav})")
-        leave = a.locator(".full-sair")
+        leave = a.locator(".full-leave")
         sb = leave.bounding_box() if leave.count() == 1 else None
         check(sb is not None and sb["y"] <= 20 and sb["x"] + sb["width"] >= w - 24 and round(sb["height"]) == 44 and leave.inner_text().strip() == "Sair da tela cheia", f"{tag}: 1.74.2: o Sair da tela cheia no alto à direita ({sb})")
         # o fim do texto do nome (o h1 ocupa a linha toda) e o alto do caderno
@@ -200,13 +200,13 @@ with sync_playwright() as p:
         a.locator("nav .full-exit").click()
         pg.wait_for_timeout(400)
         check(not a.evaluate("(el) => el.hasAttribute('full')"), f"{tag}: Sair da tela cheia sai")
-        check(a.locator(".full-sair").count() == 0, f"{tag}: 1.74.2: fora da Tela cheia, sem o Sair do alto")
+        check(a.locator(".full-leave").count() == 0, f"{tag}: 1.74.2: fora da Tela cheia, sem o Sair do alto")
         # O do alto à direita também sai
         a.locator(".brand-head .full-btn").click()
         pg.wait_for_timeout(300)
-        a.locator(".full-sair").click()
+        a.locator(".full-leave").click()
         pg.wait_for_timeout(300)
-        check(not a.evaluate("(el) => el.hasAttribute('full')") and a.locator(".full-sair").count() == 0, f"{tag}: 1.74.2: o Sair do alto sai")
+        check(not a.evaluate("(el) => el.hasAttribute('full')") and a.locator(".full-leave").count() == 0, f"{tag}: 1.74.2: o Sair do alto sai")
         check(not errs, f"{tag}: sem erros {errs}")
         ctx.close()
     b.close()

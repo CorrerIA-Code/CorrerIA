@@ -7,7 +7,7 @@ import { oti } from "./item-row.js";
 
 // ------------------------------------------------------------------ janelas (dialog) com botão voltar do celular
 export const stack = [];
-// numa janela, cada campo de escolhas (.field.dobravel) fecha e abre num toque no título, com a seta; fechado, só o título. O aparelho
+// numa janela, cada campo de escolhas (.field.foldable) fecha e abre num toque no título, com a seta; fechado, só o título. O aparelho
 // lembra os fechados (inv:campos), pelo título.
 const closedFields = () => new Set(LS.get("campos", []));
 // e o título de cada campo com o ícone pelas palavras dele, quando não traz o seu (o padrão da família)
@@ -22,7 +22,7 @@ const fieldIcon = (t) => (FIELD_ICON.find(([re]) => re.test(t)) || [0, "edit"])[
 // O nome do que se cria ou se edita fica fora das três regras de baixo, mesmo com escolhas ou um texto longo no campo
 const mainName = (l, field) => /^(nome|item|t[ií]tulo|tarefa|o que foi|descri[cç][aã]o)\b/i.test(l.textContent.trim()) || /-(name|nome)$/.test((field && field.id) || "");
 // As chaves de uma janela que não são de um campo ficam no campo Opções, o último antes dos botões do pé; fechado, o nome das ligadas
-export const optionsField = (...keys) => { const l = keys.filter(Boolean); return l.length ? html`<div class="field dobravel" data-f="opcoes" data-vazio="Nenhuma"><span class="lbl">Opções</span>${l}</div>` : ""; };
+export const optionsField = (...keys) => { const l = keys.filter(Boolean); return l.length ? html`<div class="field foldable" data-f="opcoes" data-vazio="Nenhuma"><span class="lbl">Opções</span>${l}</div>` : ""; };
 // O círculo de marcar na ponta esquerda de uma linha (a sugestão do anexo e a lista de compras da nota)
 export const circleShape = ({ checked, ...asks }) => html`<span class="nfce-ck"><input type="checkbox" class="fcheck nfce-chk" ${attrs(asks)} .checked=${live(!!checked)}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>`;
 export function fieldIcons(root) {
@@ -35,29 +35,29 @@ export function fieldIcons(root) {
     const l = f.querySelector(":scope > .lbl");
     // E as opções lado a lado (o Tipo de um bem: Imóvel, Veículo, Outro): e o bloco da Quantidade e do Valor total: e a Cor (as amostras): e o
     // Trazer de mensagem ou foto (.imp-tiles)
-    if (l && !mainName(l) && f.querySelector(":scope > .phs, :scope > .chips, :scope > .pick-grid, :scope > .seg, :scope > .row3, :scope > .swatches, :scope > .imp-tiles, :scope > [data-slot='rphotos']")) f.classList.add("dobravel");
+    if (l && !mainName(l) && f.querySelector(":scope > .phs, :scope > .chips, :scope > .pick-grid, :scope > .seg, :scope > .row3, :scope > .swatches, :scope > .imp-tiles, :scope > [data-slot='rphotos']")) f.classList.add("foldable");
   }
   // na janela do item, o texto longo e as caixas de seleção também fecham pelo título
   for (const f of root.querySelectorAll("form[data-ed-form] .form > .field, form[data-ed-form] .form > .row2 > .field")) {
     const l = f.querySelector(":scope > label:not(.sr)");
     const field = f.querySelector(":scope > textarea.textarea, :scope > select");
-    if (l && field && !mainName(l, field)) { l.classList.add("lbl"); f.classList.add("dobravel"); }
+    if (l && field && !mainName(l, field)) { l.classList.add("lbl"); f.classList.add("foldable"); }
   }
   // Em toda janela, cada campo de uma linha só (o texto, o valor, a caixa de seleção) também fecha pelo título; o nome do que se cria (Nome, Item,
   // Título, Tarefa) não fecha
   for (const f of root.querySelectorAll(".dlg-b .form > .field")) {
-    if (f.classList.contains("dobravel") || f.hasAttribute("data-sem-dobra")) continue;
+    if (f.classList.contains("foldable") || f.hasAttribute("data-no-fold")) continue;
     const l = f.querySelector(":scope > label:not(.sr):not(.switch):not(.chip)");
     const field = f.querySelector(":scope > textarea, :scope > select, :scope > .money, :scope > input.input:not([type='search'])");
     if (!l || !field || !l.textContent.trim()) continue;
     if (mainName(l, field)) continue;
-    l.classList.add("lbl"); f.classList.add("dobravel");
+    l.classList.add("lbl"); f.classList.add("foldable");
   }
 
 }
 export function foldFields(root) {
   const shut = closedFields();
-  for (const f of root.querySelectorAll(".field.dobravel")) {
+  for (const f of root.querySelectorAll(".field.foldable")) {
     const l = f.querySelector(":scope > .lbl, :scope > label");
     if (!l) continue;
     const k = l.textContent.trim();
@@ -72,9 +72,9 @@ export function foldFields(root) {
   fieldValues(root);
   fixedRows(root);
 }
-const fixedRows = (root) => rowsBetween(root, { forma: ".dlg-b .form", campo: ".field", fecha: ".dobravel", pula: ", .formerr, [hidden]" });
+const fixedRows = (root) => rowsBetween(root, { forma: ".dlg-b .form", campo: ".field", fecha: ".foldable", pula: ", .formerr, [hidden]" });
 // Fechado, o escolhido ou o escrito vem ao lado do título (o data-val do título, que o CSS desenha), como nos outros apps
-const SUB_FIELD = "small, .sub, .badge, .count, .ajuda";
+const SUB_FIELD = "small, .sub, .badge, .count, .help-text";
 const buttonText = (b) => [...b.childNodes].filter((n) => n.nodeType === 3 || (n.nodeType === 1 && !n.matches(SUB_FIELD) && n.tagName !== "svg"))
   .map((n) => n.textContent).join(" ").replace(/\s+/g, " ").trim();
 function fieldValue(f) {
@@ -149,7 +149,7 @@ export function dueDateOf(it) {
 }
 export const dueDateTxt = (p) => warBr(p.ate) + (p.n === 0 ? " · acaba hoje" : p.n <= 60 ? ` · ${p.n === 1 ? "falta 1 dia" : `faltam ${p.n} dias`}` : "");
 export function fieldValues(root) {
-  for (const f of root.querySelectorAll(".field.dobravel")) {
+  for (const f of root.querySelectorAll(".field.foldable")) {
     const l = f.querySelector(":scope > .lbl");
     if (!l) continue;
     // Sem nada, «Nenhum» (ou «Nenhuma», de uma palavra feminina; o campo pode dizer outra coisa no data-vazio)

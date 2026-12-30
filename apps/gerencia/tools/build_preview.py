@@ -58,9 +58,9 @@ html = f'''<!doctype html>
 </style>
 <main id="app"></main>
 <nav id="nav" aria-label="Menu principal"><div class="in"></div></nav>
-<div id="folhas"></div>
+<div id="sheets"></div>
 <div id="toast" role="status"></div>
-<input type="file" id="arquivo" accept=".zip,.json" hidden>
+<input type="file" id="file" accept=".zip,.json" hidden>
 <script>window.GERENCIA_DEMO = true; window.GERENCIA_NOVIDADES = {versions};</script>
 <script>
 {speakers}

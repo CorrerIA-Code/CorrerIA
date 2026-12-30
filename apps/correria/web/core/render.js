@@ -48,7 +48,7 @@ function screenMarkup(e) {
 // Só a tela, sem o histórico nem a rolagem do render: outra tela nasce de novo; a mesma só muda o que mudou. O editor da ronda é uma janela por cima
 // das Rondas
 export function drawScreen() {
-  const name = S.cheia && !S.aberta ? 'trilho' : S.tela === 'ronda-editor' ? 'rondas' : document.body.dataset.tela;
+  const name = S.cheia && !S.aberta ? 'trilho' : S.tela === 'ronda-editor' ? 'rondas' : document.body.dataset.screen;
   draw(keyed(name, screenMarkup(S.e)), $('#app'));
 }
 export function render() {
@@ -59,13 +59,13 @@ export function render() {
   const focused = document.activeElement, active = focused && focused.id;
   const sel = active && 'selectionStart' in focused ? [focused.selectionStart, focused.selectionEnd] : null;
   // Editando as perguntas, a tela fica onde está (cada toque redesenha); ao abrir, o começo do Editar perguntas
-  const rapBefore = document.querySelector('.ch-rapidas'), rapTop = rapBefore ? rapBefore.scrollTop : 0, yBefore = window.scrollY;
+  const rapBefore = document.querySelector('.ch-quick'), rapTop = rapBefore ? rapBefore.scrollTop : 0, yBefore = window.scrollY;
   const withMsgs = () => !!document.querySelector('#ch-lista .ch-msg'), hadMsgs = withMsgs();
   if (!iaOn(e) && S.tela === 'conversas') S.tela = '';  // Sem a IA, não há conversas
-  document.body.dataset.tela = S.tela || (iaOn(e) ? 'conversa' : 'agora');
+  document.body.dataset.screen = S.tela || (iaOn(e) ? 'conversa' : 'agora');
   $('#app').toggleAttribute('data-no-cursor', !!S.cheia);  // Na Tela cheia, o cursor num campo ficaria com o que o leitor de código de barras lê
   fixHistory();
-  document.body.classList.toggle('lado', lateral());
+  document.body.classList.toggle('sidebar', lateral());
   paintSide();
   applyColor();
   if (S.tela) $('#app').style.paddingBottom = '';
@@ -75,7 +75,7 @@ export function render() {
   renderDialogWindow(e);  // A janela por cima da tela
   renderAdd();  // O menu do Adicionar (fora do #app)
   applySearches();  // A busca rápida filtra o que acabou de ser desenhado
-  if (appFocus && !document.querySelector('#janela') && document.activeElement !== focused) { if (focused.isConnected) focused.focus({ preventScroll: true }); else returnFocus($('#app'), appFocus); }
+  if (appFocus && !document.querySelector('#window') && document.activeElement !== focused) { if (focused.isConnected) focused.focus({ preventScroll: true }); else returnFocus($('#app'), appFocus); }
   if (active) {
     const el = focused.isConnected ? focused : document.getElementById(active);  // a linha que mudou de lugar larga o foco
     if (el && el !== document.activeElement) el.focus();
@@ -87,14 +87,14 @@ export function render() {
     if (box && !box.value) box.style.height = '';
     // O pé da Conversa cresce (a faixa da ronda, a escolha do cômodo, as perguntas prontas): a lista ganha o espaço dele, para a última mensagem não
     // ficar atrás
-    const foot = document.querySelector('.ch-pe'), app = $('#app');
+    const foot = document.querySelector('.ch-footer'), app = $('#app');
     app.style.paddingBottom = foot && getComputedStyle(foot).position === 'fixed' && foot.offsetHeight > 130 ? (foot.offsetHeight + 20) + 'px' : '';
-    const ed = S.ch.editando && document.querySelector('.ch-ed'), rap = document.querySelector('.ch-rapidas');
+    const ed = S.ch.editando && document.querySelector('.ch-ed'), rap = document.querySelector('.ch-quick');
     if (ed && S.ch.edTopo) {  // acabou de abrir: o começo dele
       S.ch.edTopo = false;
       if (rap && rap.contains(ed)) rap.scrollTop = 0;
       else {  // embaixo do alto da tela, que fica parado
-        const hdr = document.querySelector('#app > .cab'), topEdge = hdr && getComputedStyle(hdr).position === 'sticky' ? hdr.getBoundingClientRect().bottom : 0;
+        const hdr = document.querySelector('#app > .header'), topEdge = hdr && getComputedStyle(hdr).position === 'sticky' ? hdr.getBoundingClientRect().bottom : 0;
         window.scrollTo(0, Math.max(0, ed.getBoundingClientRect().top + window.scrollY - topEdge - 12));
       }
     } else if (ed) {  // editando: fica onde estava
@@ -113,7 +113,7 @@ export function render() {
   readNew();
   if (S.cheia) ytDraw();  // A Conversa abriu ou recolheu: o YouTube divide o lugar ou fica com ele
   // as abas não cabem num celular estreito e rolam para o lado: a escolhida fica à vista (a tela é redesenhada)
-  const tab = document.querySelector('.abas .on');
+  const tab = document.querySelector('.tab-row .on');
   if (tab && tab.parentElement) {
     const nav = tab.parentElement, x = tab.offsetLeft - nav.offsetLeft;
     if (x < nav.scrollLeft || x + tab.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = Math.max(0, x - (nav.clientWidth - tab.offsetWidth) / 2);

@@ -35,7 +35,7 @@ export const icon = (name, cls = "") =>
   html`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || ICONS.calendar)}</svg>`;
 export const SHORT_SIDE = "cronologia-lado-curto"; // A barra lateral recolhida, em cada aparelho
 /** The heading of a card (Mais and the cards of the Agora): its first child, one of these. */
-export const HEAD = ".mais-head, .meds-head, .bills-head, .chores-head, .prize-head, .sec-head";
+export const HEAD = ".more-head, .meds-head, .bills-head, .chores-head, .prize-head, .sec-head";
 
 export const local = {
   get(key, fallback) {

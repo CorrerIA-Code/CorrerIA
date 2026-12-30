@@ -67,7 +67,7 @@ export const shellStyles = css`
     line-height: 1.6;
   }
   /* O «IA» do nome na cor do «IA» da marca do alto (o .brand span) */
-  .foot b .ia {
+  .foot b .ai-mark {
     color: var(--rv-accent-ink);
   }
   nav .tabs {
@@ -186,7 +186,7 @@ export const shellStyles = css`
       padding-top: 30px;
     }
   }
-  .tabs-fim {
+  .tabs-end {
     position: absolute;
     top: 1px;
     bottom: 1px;
@@ -197,21 +197,21 @@ export const shellStyles = css`
     pointer-events: none;
     color: var(--rv-text);
   }
-  .tabs-fim.dir {
+  .tabs-end.at-right {
     right: 1px;
     justify-content: flex-end;
     padding-right: 6px;
     border-radius: 0 12px 12px 0;
     background: linear-gradient(to right, transparent, var(--rv-bg) 62%);
   }
-  .tabs-fim.esq {
+  .tabs-end.at-left {
     left: 1px;
     padding-left: 6px;
     border-radius: 12px 0 0 12px;
     background: linear-gradient(to left, transparent, var(--rv-bg) 62%);
   }
-  .tabs-wrap.tem-dir > .tabs-fim.dir,
-  .tabs-wrap.tem-esq > .tabs-fim.esq {
+  .tabs-wrap.has-right > .tabs-end.at-right,
+  .tabs-wrap.has-left > .tabs-end.at-left {
     display: flex;
   }
   /* As abas são uma barra, como no CorrerIA, e não escolhas em botões: o fundo cinza com a borda fina e a escolhida um tom acima, sem a cor do app */
@@ -247,11 +247,11 @@ export const shellStyles = css`
   :host([dark]) .tabs-wrap > .seg.compact.more-tabs > button.on {
     background: color-mix(in srgb, var(--rv-surface) 84%, var(--rv-text));
   }
-  .tabs-wrap > .tabs-fim.dir {
+  .tabs-wrap > .tabs-end.at-right {
     border-radius: 0 13px 13px 0;
     background: linear-gradient(to right, transparent, var(--rv-surface-2) 62%);
   }
-  .tabs-wrap > .tabs-fim.esq {
+  .tabs-wrap > .tabs-end.at-left {
     border-radius: 13px 0 0 13px;
     background: linear-gradient(to left, transparent, var(--rv-surface-2) 62%);
   }
@@ -280,17 +280,17 @@ export const shellStyles = css`
     display: none;
   }
   /* O ícone e o nome do app são um botão que leva ao Agora */
-  button.marca {
+  button.brand-mark {
     background: none;
     border: 0;
     cursor: pointer;
     text-align: left;
     -webkit-tap-highlight-color: transparent;
   }
-  button.brand.marca {
+  button.brand.brand-mark {
     padding: 0;
   }
-  button.side-brand.marca {
+  button.side-brand.brand-mark {
     display: block;
   }
   .side-foot {
@@ -299,20 +299,20 @@ export const shellStyles = css`
     font-size: 13px;
     color: var(--rv-muted);
   }
-  /* O nome do app e o botão que recolhe a barra do lado. Recolhida (.lado-curto, só no computador), ficam os ícones, com o nome da tela na dica, e o
+  /* O nome do app e o botão que recolhe a barra do lado. Recolhida (.side-short, só no computador), ficam os ícones, com o nome da tela na dica, e o
      número no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta */
-  .side-alto {
+  .side-upper {
     display: flex;
     align-items: center;
     gap: 4px;
     padding-bottom: 8px;
   }
-  .side-alto > .side-brand {
+  .side-upper > .side-brand {
     flex: 1;
     min-width: 0;
     padding: 4px 10px;
   }
-  .side-dobra {
+  .side-fold {
     display: grid;
     place-items: center;
     flex: none;
@@ -330,13 +330,13 @@ export const shellStyles = css`
       padding-left: 14px;
       padding-right: 13px;
     }
-    :host([lado-curto]) .side > :not(.side-alto, .side-nav) {
+    :host([lado-curto]) .side > :not(.side-upper, .side-nav) {
       display: none;
     }
-    :host([lado-curto]) .side-alto {
+    :host([lado-curto]) .side-upper {
       flex-direction: column;
     }
-    :host([lado-curto]) .side-alto > .side-brand {
+    :host([lado-curto]) .side-upper > .side-brand {
       flex: none;
       width: auto;
       padding: 4px 0;

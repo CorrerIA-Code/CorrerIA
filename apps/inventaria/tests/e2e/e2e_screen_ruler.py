@@ -16,7 +16,7 @@ try:
     r.api("POST", "api/rooms", {"kind": "consumiveis"})
     for i, v in (("sal-001", 48000), ("sal-003", 11600)):
         r.api("PUT", f"api/items/{i}", {"sale": {"price": v}})
-    errors = Ruler(r.base + "/", SCREEN_LIST, is_ready="#view .tag, #view .card, #view .sec", outside=["Ana", "Beto", "Davi"], accepted=[(r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")], context={"extra_http_headers": {"X-Remote-User-Display-Name": "Ana"}}).measure()
+    errors = Ruler(r.base + "/", SCREEN_LIST, is_ready="#view .tag, #view .card, #view .sec", outside=["Ana", "Beto", "Davi"], accepted=[(r"^toque: .*usage-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")], context={"extra_http_headers": {"X-Remote-User-Display-Name": "Ana"}}).measure()
 finally:
     if r.app:
         r.app.stop()

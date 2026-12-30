@@ -1,12 +1,12 @@
 /* Os campos, os botões e as escolhas. */
 /* ---------- campos, botões, chaves */
-.campo { margin-bottom: 18px; }
-.campo:last-child { margin-bottom: 0; }
-.campo > label, .campo > .lbl { display: flex; align-items: center; gap: 8px; color: var(--text-2); font: 500 14px/1.3 var(--font); margin-bottom: 7px; }
+.form-field { margin-bottom: 18px; }
+.form-field:last-child { margin-bottom: 0; }
+.form-field > label, .form-field > .lbl { display: flex; align-items: center; gap: 8px; color: var(--text-2); font: 500 14px/1.3 var(--font); margin-bottom: 7px; }
 /* O ícone de 18 px, na cor do app */
-.campo > label > .ic-s:first-child, .campo > .lbl > .ic-s:first-child { width: 18px; height: 18px; color: var(--accent-text); }
-.ajuda { color: var(--muted); font-size: 13px; margin-top: 7px; }
-.inp { width: 100%; min-width: 0; min-height: var(--altura); border: 1.5px solid var(--field-line); background: var(--bg); border-radius: var(--r-ctl); padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; color: var(--text); }
+.form-field > label > .ic-s:first-child, .form-field > .lbl > .ic-s:first-child { width: 18px; height: 18px; color: var(--accent-text); }
+.help-text { color: var(--muted); font-size: 13px; margin-top: 7px; }
+.inp { width: 100%; min-width: 0; min-height: var(--height); border: 1.5px solid var(--field-line); background: var(--bg); border-radius: var(--r-ctl); padding: 12px 14px; font: 400 16px/1.4 var(--font); outline: none; color: var(--text); }
 .inp:focus { border-color: var(--accent); }
 /* O campo que o Salvar recusa vazio tem a borda na cor do app, misturada com a de sempre, com a mesma espessura; recusado (aria-invalid), a borda
    vermelha, a do Apagar, até a pessoa escrever */
@@ -18,83 +18,83 @@ textarea.inp { resize: vertical; min-height: 96px; display: block; }
 :root { --sel-arrow: var(--dark-sel-arrow); }
 :root[data-theme="light"] { --sel-arrow: var(--light-sel-arrow); }
 /* Em cima e embaixo, 6 px: o nome que vai para a linha de baixo cabe nos mesmos 50 px, com a letra e o ícone de sempre */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--altura); padding: 6px 18px; border-radius: var(--r-ctl); font: 500 15px/1.2 var(--font); border: 1.5px solid var(--line-2); background: var(--card-2); color: var(--text); text-decoration: none; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--height); padding: 6px 18px; border-radius: var(--r-ctl); font: 500 15px/1.2 var(--font); border: 1.5px solid var(--line-2); background: var(--card-2); color: var(--text); text-decoration: none; white-space: nowrap; }
 /* a auditoria UX de 9/12: o nome numa linha só; sem lugar, o no-clipping.js tira o ícone da fileira e só depois quebra o nome */
 /* a ação principal em verde, as escolhas na cor do app */
-.btn.pri { background: var(--acao, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
+.btn.pri { background: var(--action, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
 /* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
+button.btn.new-button { background: var(--new, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
 /* Um botão cheio por cartão ou janela; os outros com contorno, o texto na cor do texto */
 .btn.out { background: transparent; border: 1.5px solid var(--line-2); color: var(--text); }
 /* Apagar sempre em vermelho: o contorno e o texto, com a lixeira (também na confirmação, onde é o único vermelho) */
-.btn.perigo { background: transparent; border-color: color-mix(in srgb, var(--danger) 60%, transparent); color: var(--danger); }
+.btn.risk { background: transparent; border-color: color-mix(in srgb, var(--danger) 60%, transparent); color: var(--danger); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 /* O botão que espera a resposta (o Vi o episódio): apagado, sem tirar o foco do teclado */
-.btn[aria-disabled="true"], .mais1[aria-disabled="true"] { opacity: .45; cursor: default; }
-.acoes { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.acoes.dois { grid-template-columns: 1fr 1fr; }
-.acoes .btn { width: 100%; min-width: 0; }
-@media (max-width: 430px) { .acoes.dois .btn { padding-left: 12px; padding-right: 12px; } }  /* Dois por linha no celular */
-.acoes + .acoes, .status + .acoes { margin-top: 8px; }
-.campo + .acoes, .acoes + .campo { margin-top: 18px; }
-.inp + .acoes { margin-top: 18px; }
-@media (min-width: 1000px) { .card .acoes { grid-template-columns: 280px; justify-content: end; } .card .acoes.dois { grid-template-columns: 280px 280px; } }
+.btn[aria-disabled="true"], .plus-one[aria-disabled="true"] { opacity: .45; cursor: default; }
+.actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.actions.two-cols { grid-template-columns: 1fr 1fr; }
+.actions .btn { width: 100%; min-width: 0; }
+@media (max-width: 430px) { .actions.two-cols .btn { padding-left: 12px; padding-right: 12px; } }  /* Dois por linha no celular */
+.actions + .actions, .status + .actions { margin-top: 8px; }
+.form-field + .actions, .actions + .form-field { margin-top: 18px; }
+.inp + .actions { margin-top: 18px; }
+@media (min-width: 1000px) { .card .actions { grid-template-columns: 280px; justify-content: end; } .card .actions.two-cols { grid-template-columns: 280px 280px; } }
 /* O Testar no meu celular, a largura toda */
-@media (min-width: 1000px) { .card .acoes.larga, .cfg-grade .card .acoes.larga { grid-template-columns: 1fr; justify-content: stretch; } }
+@media (min-width: 1000px) { .card .actions.is-wide, .cfg-grid .card .actions.is-wide { grid-template-columns: 1fr; justify-content: stretch; } }
 /* O Mostrar mais das listas do TMDB também */
-@media (min-width: 1000px) { .acoes.mais-pe { grid-template-columns: 280px; justify-content: end; } }
+@media (min-width: 1000px) { .actions.more-footer { grid-template-columns: 280px; justify-content: end; } }
 .sw { position: relative; width: 50px; height: 30px; border-radius: 999px; flex: none; background: var(--line-2); transition: background .15s; }
 .sw.on { background: var(--accent); }
 .sw.on::after { transform: translateX(20px); }
-.linha-sw { display: flex; align-items: center; gap: 14px; }
-.linha-sw + .linha-sw { margin-top: 16px; }
-.escolhas + .linha-sw { margin-top: 18px; }  /* A chave embaixo dos botões (os Streamings da casa) */
-.linha-sw > div { flex: 1; min-width: 0; }
-.linha-sw b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
-:is(.linha-sw, .exp-linha) b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
-:is(.linha-sw, .exp-linha) b:has(> .ic-s) + span { display: block; padding-left: 26px; }  /* a frase alinhada ao nome */
-.linha-sw span { color: var(--muted); font-size: 14px; }
+.line-sw { display: flex; align-items: center; gap: 14px; }
+.line-sw + .line-sw { margin-top: 16px; }
+.choices + .line-sw { margin-top: 18px; }  /* A chave embaixo dos botões (os Streamings da casa) */
+.line-sw > div { flex: 1; min-width: 0; }
+.line-sw b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+:is(.line-sw, .export-line) b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
+:is(.line-sw, .export-line) b:has(> .ic-s) + span { display: block; padding-left: 26px; }  /* a frase alinhada ao nome */
+.line-sw span { color: var(--muted); font-size: 14px; }
 /* Exportar, uma linha por formato (o ícone pequeno, o nome, uma frase e o botão), como nos outros apps */
-.exp-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
-.exp-linha > div { flex: 1 1 200px; min-width: 0; }
-.exp-linha b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
-.exp-linha span { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
-.exp-linha > .btn { flex: 1 1 100%; }
-.exp-linha + .acoes { margin-top: 18px; }
-@media (min-width: 1000px) { .exp-linha > .btn { flex: none; width: 280px; } }
+.export-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
+.export-line > div { flex: 1 1 200px; min-width: 0; }
+.export-line b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.export-line span { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
+.export-line > .btn { flex: 1 1 100%; }
+.export-line + .actions { margin-top: 18px; }
+@media (min-width: 1000px) { .export-line > .btn { flex: none; width: 280px; } }
 ul.zips b { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* escolhas em botões do mesmo tamanho (como nos outros apps) */
 .seg { display: flex; gap: 8px; }
 .seg button { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1.5px solid var(--line-2); border-radius: 12px; color: var(--text-2); font: 500 15px/1.2 var(--font); white-space: nowrap; }
 .seg button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-.escolhas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.escolhas.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.escolhas.c1 { grid-template-columns: minmax(0, 1fr); }  /* O Cada um no seu: uma linha por pessoa */
-/* A que sobra sozinha ocupa a linha toda. No Conferir a cada (.cada), quem fica na linha toda é a primeira, o Só quando eu pedir, de nome comprido;
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.choices.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choices.c1 { grid-template-columns: minmax(0, 1fr); }  /* O Cada um no seu: uma linha por pessoa */
+/* A que sobra sozinha ocupa a linha toda. No Conferir a cada (.every), quem fica na linha toda é a primeira, o Só quando eu pedir, de nome comprido;
    e as sete das Novidades (.c4), com lugar, são quatro por linha, com a largura da última linha dividida entre as que sobraram */
-.escolhas:not(.sc-linha) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-.escolhas.cada:not(.sc-linha, .sc-duas) > :first-child { grid-column: 1 / -1; }
-.escolhas.cada:not(.sc-linha) > :last-child { grid-column: auto; }
+.choices:not(.choice-line) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.choices.every:not(.choice-line, .choice-two) > :first-child { grid-column: 1 / -1; }
+.choices.every:not(.choice-line) > :last-child { grid-column: auto; }
 @media (min-width: 700px) {
-  .escolhas.c4:not(.sc-linha) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .escolhas.c4:not(.sc-linha) > :nth-child(n) { grid-column: span 3; }
-  .escolhas.c4:not(.sc-linha) > :nth-child(4n+1):nth-last-child(3), .escolhas.c4:not(.sc-linha) > :nth-child(4n+1):nth-last-child(3) ~ * { grid-column: span 4; }
-  .escolhas.c4:not(.sc-linha) > :nth-child(4n+1):nth-last-child(2), .escolhas.c4:not(.sc-linha) > :nth-child(4n+1):nth-last-child(2) ~ * { grid-column: span 6; }
-  .escolhas.c4:not(.sc-linha) > :nth-child(4n+1):last-child { grid-column: 1 / -1; }
+  .choices.c4:not(.choice-line) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .choices.c4:not(.choice-line) > :nth-child(n) { grid-column: span 3; }
+  .choices.c4:not(.choice-line) > :nth-child(4n+1):nth-last-child(3), .choices.c4:not(.choice-line) > :nth-child(4n+1):nth-last-child(3) ~ * { grid-column: span 4; }
+  .choices.c4:not(.choice-line) > :nth-child(4n+1):nth-last-child(2), .choices.c4:not(.choice-line) > :nth-child(4n+1):nth-last-child(2) ~ * { grid-column: span 6; }
+  .choices.c4:not(.choice-line) > :nth-child(4n+1):last-child { grid-column: 1 / -1; }
 }
 /* O Outro: o número logo abaixo dos botões, no mesmo campo, e embaixo dele a faixa que vale */
-.escolhas + .pag-sel, .pag-sel + .status { margin-top: 10px; margin-bottom: 0; }
+.choices + .page-sel, .page-sel + .status { margin-top: 10px; margin-bottom: 0; }
 .status[hidden] { display: none; }
-.escolha { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--altura); min-width: 0; padding: 6px 10px; border-radius: 12px; border: 1.5px solid var(--line-2); color: var(--text-2); font: 500 14px/1.2 var(--font); text-align: center; }
-.escolha.on { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; }
-.escolha .ic-s { flex: none; }
+.choice { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--height); min-width: 0; padding: 6px 10px; border-radius: 12px; border: 1.5px solid var(--line-2); color: var(--text-2); font: 500 14px/1.2 var(--font); text-align: center; }
+.choice.on { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; }
+.choice .ic-s { flex: none; }
 
 /* ---------- a lista de títulos */
-.titulos { list-style: none; margin: 0; padding: 0; }
-.titulos > li + li { border-top: 1px solid var(--line); }
-.tit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; text-align: left; color: inherit; min-width: 0; }
-.tit .t-txt { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; container-type: inline-size; }
+.headings { list-style: none; margin: 0; padding: 0; }
+.headings > li + li { border-top: 1px solid var(--line); }
+.heading { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; text-align: left; color: inherit; min-width: 0; }
+.heading .t-txt { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; container-type: inline-size; }
 /* O nome e quem na linha de cima; na coluna estreita (o celular com o botão do episódio, as duas colunas do computador), as bolinhas descem para o
    fim da linha de baixo, e o nome fica com a linha inteira */
 .t-g { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; }
@@ -104,62 +104,62 @@ ul.zips b { font-weight: 600; font-variant-numeric: tabular-nums; }
   .t-g > b { flex: 0 0 100%; }
   .t-b { display: contents; }
   .t-b > * { order: 1; }
-  .t-g > .pessoas-mini { order: 2; margin-left: auto; }
+  .t-g > .people-mini { order: 2; margin-left: auto; }
 }
-.t-visto { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; color: var(--accent-text); font-weight: 600; vertical-align: bottom; }
-.t-visto .ic-s { width: 15px; height: 15px; }
-.t-l1 > .t-visto { flex: none; margin-right: 0; }
+.t-watched { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; color: var(--accent-text); font-weight: 600; vertical-align: bottom; }
+.t-watched .ic-s { width: 15px; height: 15px; }
+.t-l1 > .t-watched { flex: none; margin-right: 0; }
 /* O que vai sair do streaming, numa linha só dele */
-.t-sai { display: flex; align-items: center; gap: 4px; color: var(--accent-text); font: 600 13px/1.3 var(--font); }
-.t-sai .ic-s { flex: none; width: 15px; height: 15px; }
+.t-out { display: flex; align-items: center; gap: 4px; color: var(--accent-text); font: 600 13px/1.3 var(--font); }
+.t-out .ic-s { flex: none; width: 15px; height: 15px; }
 .t-l1 > .cat-dot { flex: none; }
-.tit b { font: 600 19px/1.15 var(--font-d); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.tit small { color: var(--muted); font-size: 14px; line-height: 1.3; }
-.tit small.dest { color: var(--accent-text); font-weight: 600; }
-.capa { flex: none; width: 46px; height: 69px; border-radius: 8px; background: var(--card-2); object-fit: cover; display: grid; place-items: center; color: var(--muted); overflow: hidden; }
-.capa.g { width: 108px; height: 162px; border-radius: 12px; }
-.capa .ic { width: 20px; height: 20px; }
+.heading b { font: 600 19px/1.15 var(--font-d); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.heading small { color: var(--muted); font-size: 14px; line-height: 1.3; }
+.heading small.dest { color: var(--accent-text); font-weight: 600; }
+.front-cover { flex: none; width: 46px; height: 69px; border-radius: 8px; background: var(--card-2); object-fit: cover; display: grid; place-items: center; color: var(--muted); overflow: hidden; }
+.front-cover.g { width: 108px; height: 162px; border-radius: 12px; }
+.front-cover .ic { width: 20px; height: 20px; }
 /* A etiqueta da idade indicada, nas cores da classificação do Brasil (a de 6, de 10/2025, é rosa), com a letra que se lê em cada uma; uma
    faixa nova fica cinza. Por cima da
    capa, no canto de cima, à direita: a capa não muda de lugar. O filete claro separa a preta de um fundo escuro */
-[data-idade="L"] { --c: #00843D; --ci: #fff; }
-[data-idade="6"] { --c: #C2187F; --ci: #fff; }
-[data-idade="10"] { --c: #0A6EBD; --ci: #fff; }
-[data-idade="12"] { --c: #FFCC00; --ci: #111; }
-[data-idade="14"] { --c: #F08000; --ci: #111; }
-[data-idade="16"] { --c: #D71920; --ci: #fff; }
-[data-idade="18"] { --c: #111; --ci: #fff; }
-.idade { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: var(--c, #5B6470); color: var(--ci, #fff); font: 600 13px/1 var(--font); box-shadow: 0 0 0 1px rgba(255, 255, 255, .45); }
-.capa-i { position: relative; flex: none; display: block; }
-.capa-i > .idade, .cz-capa > .idade { position: absolute; right: 3px; top: 3px; width: 19px; height: 19px; font-size: 12px; }
-.cz-capa > .idade { right: 6px; top: 6px; width: 22px; height: 22px; font-size: 13px; }
-.topo-tit .meta:has(> .idade) { display: flex; align-items: center; gap: 8px; }
-.topo-tit .meta > .idade { flex: none; }
-.dot[data-idade] { box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); }
-.linha-tit { display: flex; align-items: center; gap: 8px; }
-.linha-tit .tit { flex: 1; }
-.mais1 { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 600 14px/1 var(--font); }
-.mais1:active { transform: scale(.96); }
+[data-age="L"] { --c: #00843D; --ci: #fff; }
+[data-age="6"] { --c: #C2187F; --ci: #fff; }
+[data-age="10"] { --c: #0A6EBD; --ci: #fff; }
+[data-age="12"] { --c: #FFCC00; --ci: #111; }
+[data-age="14"] { --c: #F08000; --ci: #111; }
+[data-age="16"] { --c: #D71920; --ci: #fff; }
+[data-age="18"] { --c: #111; --ci: #fff; }
+.age { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: var(--c, #5B6470); color: var(--ci, #fff); font: 600 13px/1 var(--font); box-shadow: 0 0 0 1px rgba(255, 255, 255, .45); }
+.cover-i { position: relative; flex: none; display: block; }
+.cover-i > .age, .poster-cover > .age { position: absolute; right: 3px; top: 3px; width: 19px; height: 19px; font-size: 12px; }
+.poster-cover > .age { right: 6px; top: 6px; width: 22px; height: 22px; font-size: 13px; }
+.top-heading .meta:has(> .age) { display: flex; align-items: center; gap: 8px; }
+.top-heading .meta > .age { flex: none; }
+.dot[data-age] { box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); }
+.line-heading { display: flex; align-items: center; gap: 8px; }
+.line-heading .heading { flex: 1; }
+.plus-one { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 600 14px/1 var(--font); }
+.plus-one:active { transform: scale(.96); }
 /* A situação de agora na linha de Mídias (o toque abre as outras): no celular, só o ícone */
-.sit-toque { min-width: 50px; justify-content: center; border: 1.5px solid var(--line-2); background: none; color: var(--text-2); }
-.sit-toque .ic-s { color: var(--accent-text); }
-@media (max-width: 999.98px) { .sit-toque { padding: 0; } .sit-toque > span { display: none; } }
-.pessoas-mini { display: inline-flex; gap: 3px; vertical-align: middle; }
+.status-tap { min-width: 50px; justify-content: center; border: 1.5px solid var(--line-2); background: none; color: var(--text-2); }
+.status-tap .ic-s { color: var(--accent-text); }
+@media (max-width: 999.98px) { .status-tap { padding: 0; } .status-tap > span { display: none; } }
+.people-mini { display: inline-flex; gap: 3px; vertical-align: middle; }
 .av { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--c, var(--card-2)); color: #141a22; font: 700 12px/1 var(--font); }
-.av.mais { width: auto; min-width: 22px; padding: 0 4px; border-radius: 11px; color: var(--text-2); }
+.av.more-screen { width: auto; min-width: 22px; padding: 0 4px; border-radius: 11px; color: var(--text-2); }
 .tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: var(--card-2); color: var(--text-2); font: 600 12px/1.4 var(--font); }
-.ver-todos { margin-top: 10px; }
-.ic-s.abaixo { transform: rotate(90deg); }
+.see-all { margin-top: 10px; }
+.ic-s.below { transform: rotate(90deg); }
 /* O cartão termina com o respiro de cima: sem o vão de baixo da última linha */
-.card > .titulos:last-child { margin-bottom: -10px; }
-.card > .titulos.curtas:last-child { margin-bottom: -11px; }
+.card > .headings:last-child { margin-bottom: -10px; }
+.card > .headings.short-ones:last-child { margin-bottom: -11px; }
 /* No computador, as linhas de cada grupo do Buscar e dos Concluídos em duas colunas, com a linha fina em pé entre elas; a última linha do cartão,
    sem a de baixo */
 @media (min-width: 1200px) {
-  :is(.gcard, .largo) > .titulos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  :is(.gcard, .largo) > .titulos > li { min-width: 0; border-top: 0; border-bottom: 1px solid var(--line); }
-  :is(.gcard, .largo) > .titulos > li:nth-child(odd) { padding-right: 14px; box-shadow: inset -1px 0 0 var(--line); }
-  :is(.gcard, .largo) > .titulos > li:nth-child(even) { padding-left: 14px; }
-  :is(.gcard, .largo) > .titulos > li:only-child { padding-right: 0; box-shadow: none; }
-  :is(.gcard, .largo) > .titulos > li:last-child, :is(.gcard, .largo) > .titulos > li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  :is(.gcard, .broad) > .headings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.gcard, .broad) > .headings > li { min-width: 0; border-top: 0; border-bottom: 1px solid var(--line); }
+  :is(.gcard, .broad) > .headings > li:nth-child(odd) { padding-right: 14px; box-shadow: inset -1px 0 0 var(--line); }
+  :is(.gcard, .broad) > .headings > li:nth-child(even) { padding-left: 14px; }
+  :is(.gcard, .broad) > .headings > li:only-child { padding-right: 0; box-shadow: none; }
+  :is(.gcard, .broad) > .headings > li:last-child, :is(.gcard, .broad) > .headings > li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
 }

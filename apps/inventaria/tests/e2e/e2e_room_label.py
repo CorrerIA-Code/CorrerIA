@@ -63,7 +63,7 @@ async def body(r, p):
         await r.shot(pg, f"janela-{size}")
         if size == "pc":
             await pg.click(f'{J} .chip:has([name="etq-n"][value="outra"])')
-            r.eq(await pg.evaluate("document.activeElement.id"), "etq-n-n", f"{tag} no computador, o cursor já no campo do Outro")
+            r.eq(await pg.evaluate("document.activeElement.id"), "label-n-n", f"{tag} no computador, o cursor já no campo do Outro")
         await ctx.close()
 
     # -- as escolhas e o PDF, num aparelho em que o Relatório ficou em Para o seguro
@@ -84,14 +84,14 @@ async def body(r, p):
     await pg.click('[data-etq-z=""]')
     r.eq([await account(pg), await pg.locator(f"{J} [data-etq-ok]").count(), await pg.is_disabled(f"{J} .dlg-f .primary")], ["Marque de onde é a etiqueta.", 0, True], "sem nada marcado, não baixa")
     await pg.click('[data-etq-z="Geladeira"]')
-    r.eq(await pg.is_visible("#etq-n-n"), False, "o campo do Outro só com ele")
+    r.eq(await pg.is_visible("#label-n-n"), False, "o campo do Outro só com ele")
     await pg.click(f'{J} .chip:has([name="etq-n"][value="outra"])')
     r.eq([await account(pg), await pg.is_disabled(f"{J} .dlg-f .primary")], ["Quantas etiquetas?", True], "o Outro sem número")
     r.eq(await pg.evaluate("document.activeElement.id"), "", "no celular, o teclado não abre sozinho")
-    await pg.fill("#etq-n-n", "300")
-    r.eq([await account(pg), await pg.get_attribute("#etq-n-n", "aria-invalid")], ["No máximo 200 etiquetas por vez.", "true"], "mais do que dá")
-    await pg.fill("#etq-n-n", "3")
-    r.eq([await account(pg), await pg.get_attribute("#etq-n-n", "aria-invalid")], ["3 etiquetas em 2 folhas A4.", None], "três da mesma")
+    await pg.fill("#label-n-n", "300")
+    r.eq([await account(pg), await pg.get_attribute("#label-n-n", "aria-invalid")], ["No máximo 200 etiquetas por vez.", "true"], "mais do que dá")
+    await pg.fill("#label-n-n", "3")
+    r.eq([await account(pg), await pg.get_attribute("#label-n-n", "aria-invalid")], ["3 etiquetas em 2 folhas A4.", None], "três da mesma")
     r.eq((await pg.text_content("[data-etq-end] .help")).strip(), "O QR Code abre em casa e fora.", "o endereço de fora")
     await pg.click(f'{J} .chip:has([name="etq-end"][value="http://homeassistant.local:8123"])')
     r.eq((await pg.text_content("[data-etq-end] .help")).strip(), "O QR Code só abre no Wi-Fi de casa.", "o de dentro de casa")
@@ -115,12 +115,12 @@ async def body(r, p):
     bad = lambda route: route.fulfill(status=502, content_type="application/json", body=json.dumps({"error": "O InventarIA não respondeu."}))  # noqa: E731
     await pg.route("**/api/etiqueta?*", bad)
     await pg.click('.rhead-acts [data-act="etiqueta"]')
-    await pg.wait_for_selector(f"{J} .nao-veio")
-    r.eq([(await pg.text_content(f"{J} .nao-veio p")).strip(), await pg.is_disabled(f"{J} .dlg-f .primary")], ["O InventarIA não respondeu.", True], "o endereço não veio")
+    await pg.wait_for_selector(f"{J} .did-not-come")
+    r.eq([(await pg.text_content(f"{J} .did-not-come p")).strip(), await pg.is_disabled(f"{J} .dlg-f .primary")], ["O InventarIA não respondeu.", True], "o endereço não veio")
     await pg.unroute("**/api/etiqueta?*", bad)
     await pg.click("[data-etq-de-novo]")
     await pg.wait_for_selector(f"{J} [data-etq-ok]")
-    r.eq(await pg.locator(f"{J} .nao-veio").count(), 0, "o Tentar de novo traz")
+    r.eq(await pg.locator(f"{J} .did-not-come").count(), 0, "o Tentar de novo traz")
     if await pg.is_hidden("[data-etq-end]"):
         await pg.click(ends)
     await pg.click(f"{J} .dlg-h [data-x]")
@@ -134,7 +134,7 @@ async def body(r, p):
     await pg.click(f"{J} .dlg-f [data-x]")
     await pg.wait_for_selector(J, state="detached")
     await opens(pg)
-    r.eq([await pg.evaluate(CHIPS, "etq-end"), (await pg.text_content(".etq-end")).strip()], [[], "casa.exemplo.com.br"], "um endereço só: não há o que escolher")
+    r.eq([await pg.evaluate(CHIPS, "etq-end"), (await pg.text_content(".label-end")).strip()], [[], "casa.exemplo.com.br"], "um endereço só: não há o que escolher")
     await ctx.close()
 
     # -- o QR Code da etiqueta: a tela da zona

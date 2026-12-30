@@ -79,7 +79,7 @@ export function webPhotoSearch({ name, details = "", qty = "1", fills = null, co
     const entry = openDialog({
       cls: "modal", label: "Buscar foto na internet",
       html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("search", `Buscar foto na internet`)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-          <div class="dlg-b"><form class="wq" data-wq><label class="wq-campo">${ic("search", "sm")}
+          <div class="dlg-b"><form class="wq" data-wq><label class="wq-field">${ic("search", "sm")}
             <input id="wq" class="input" type="search" name="q" .value=${valorVivo(name)} maxlength="200" autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="Procurar foto na internet"></label>
             <button type="submit" class="btn" data-go>${ic("search")}<span class="lbl">Buscar</span></button></form>
             <div data-slot="web" aria-live="polite"></div></div>
@@ -132,7 +132,7 @@ export function webPhotoSearch({ name, details = "", qty = "1", fills = null, co
       const what = keys.map((k) => WEB_FIELDS[k].toLowerCase());
       const list = what.length > 1 ? `${what.slice(0, -1).join(", ")} e ${what[what.length - 1]}` : what[0];
       return html`<div class="wprod">
-            ${withPhotos ? html`<label class="check sw-linha"><span>Preencher também ${list}</span><span class="switch"><input type="checkbox" role="switch" switch data-fill checked><span class="track" aria-hidden="true"></span></span></label>` : html`<p class="wprod-h">A IA achou estes dados do produto</p>`}
+            ${withPhotos ? html`<label class="check sw-line"><span>Preencher também ${list}</span><span class="switch"><input type="checkbox" role="switch" switch data-fill checked><span class="track" aria-hidden="true"></span></span></label>` : html`<p class="wprod-h">A IA achou estes dados do produto</p>`}
             <dl>${keys.map((k) => html`<div><dt>${WEB_FIELDS[k]}</dt><dd>${k === "cat" ? (CCAT[f[k]] || CAT[f[k]]) : k === "value" ? money(f[k]) : f[k]}</dd></div>`)}</dl>
             <button type="button" class="btn sm" data-only>${ic("check", "sm")}${withPhotos ? "Usar só os dados, sem foto" : "Usar estes dados"}</button></div>`;
     }

@@ -109,8 +109,8 @@ describe("os cartões do Sobre", () => {
     const [apps, data] = [card("Os módulos", true), card("Dados", false)];
     const t = screen({ renderRoot: { querySelectorAll: () => [apps, data] }, _closedCards: () => new Set(["Os módulos", "Dados"]) });
     t._applyFolds();
-    assert.deepEqual([[...apps.parentElement.classes], apps.attrs["aria-expanded"]], [["dobra", "fechada"], "false"]);
-    assert.deepEqual([...data.parentElement.classes], ["dobra", "fechada"]);
+    assert.deepEqual([[...apps.parentElement.classes], apps.attrs["aria-expanded"]], [["fold", "folded"], "false"]);
+    assert.deepEqual([...data.parentElement.classes], ["fold", "folded"]);
     assert.equal(data.attrs["aria-expanded"], "false");
   });
 });

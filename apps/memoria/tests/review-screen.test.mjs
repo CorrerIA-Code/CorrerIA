@@ -666,7 +666,7 @@ describe("1.102.0: Adicionar e abrir outro, no Novo bloco", () => {
   });
 
   it("o botão só no bloco novo (1.103.0: também na janela de outro app, menos na que segue para a folha), com contorno, antes do Adicionar", () => {
-    assert.match(appSrc, /\$\{f\.id \|\| \(this\._janelaEst && this\._janelaEst\.depois === "folha"\)\n\s+\? nothing\n\s+: html`<button class="btn outline outro" \?disabled=\$\{f\.busy\} @click=\$\{\(\) => this\._saveBlockSheet\(\{\}, true\)\}>\$\{icon\("plus"\)\}Adicionar e abrir outro<\/button>`\}\n\s+<button class="btn primary"/);
+    assert.match(appSrc, /\$\{f\.id \|\| \(this\._janelaEst && this\._janelaEst\.depois === "folha"\)\n\s+\? nothing\n\s+: html`<button class="btn outline other" \?disabled=\$\{f\.busy\} @click=\$\{\(\) => this\._saveBlockSheet\(\{\}, true\)\}>\$\{icon\("plus"\)\}Adicionar e abrir outro<\/button>`\}\n\s+<button class="btn primary"/);
   });
 });
 
@@ -812,9 +812,9 @@ describe("1.103.0: Adicionar e abrir outro também na Nova categoria, no Adicion
   });
 
   it("os botões: na categoria nova e no Adicionar link, com contorno, antes do Adicionar verde", () => {
-    assert.match(appSrc, /\$\{f\.id \? nothing : html`<button class="btn outline outro" \?disabled=\$\{f\.busy\} @click=\$\{\(\) => this\._saveCategorySheet\(true\)\}>\$\{icon\("plus"\)\}Adicionar e abrir outro<\/button>`\}\n\s+<button class="btn primary"/);
+    assert.match(appSrc, /\$\{f\.id \? nothing : html`<button class="btn outline other" \?disabled=\$\{f\.busy\} @click=\$\{\(\) => this\._saveCategorySheet\(true\)\}>\$\{icon\("plus"\)\}Adicionar e abrir outro<\/button>`\}\n\s+<button class="btn primary"/);
     // Sempre ligados; sem o link, a janela diz o que falta (o _refuse)
-    assert.match(appSrc, /<button class="btn outline outro" @click=\$\{\(\) => this\._addLink\(true\)\}>\$\{icon\("plus"\)\}Adicionar e abrir outro<\/button>\n\s+<button class="btn primary"/);
+    assert.match(appSrc, /<button class="btn outline other" @click=\$\{\(\) => this\._addLink\(true\)\}>\$\{icon\("plus"\)\}Adicionar e abrir outro<\/button>\n\s+<button class="btn primary"/);
     assert.match(appSrc, /if \(other\) \{\n[^\n]*\n\s+this\._setForm\(\{ url: "", name: "", error: "" \}\);\n\s+return this\._openedOther\(""\);/);
   });
 
@@ -951,7 +951,7 @@ describe("1.103.3: Adicionar e abrir outro também no Escrever e no Revisar folh
   });
 
   it("os dois pés com o Adicionar e abrir outro, com contorno, antes do Adicionar", () => {
-    const n = appSrc.match(/<button class="btn outline outro" \?disabled=\$\{!\(f\.result \|\| ""\)\.trim\(\)( \|\| f\.busy)?\} @click=\$\{\(\) => this\._createFromText\(f\.result, true\)\}>\$\{icon\("plus"\)\}Adicionar e abrir outro<\/button>\n\s+<button class="btn primary"/g) || [];
+    const n = appSrc.match(/<button class="btn outline other" \?disabled=\$\{!\(f\.result \|\| ""\)\.trim\(\)( \|\| f\.busy)?\} @click=\$\{\(\) => this\._createFromText\(f\.result, true\)\}>\$\{icon\("plus"\)\}Adicionar e abrir outro<\/button>\n\s+<button class="btn primary"/g) || [];
     assert.equal(n.length, 2);
   });
 });

@@ -18,8 +18,8 @@ class Weather(unittest.TestCase):
     home = I.Ticket.home
     open_ = M.More.open_
     default_value = T.TestScreen.default_value
-    NAMES = "() => [...document.querySelectorAll('#resultado .t-g b, #resultado .cz-nome')].map(x => x.textContent)"
-    GOALS = "() => Object.fromEntries([...document.querySelectorAll('#resultado .linha-tit, #resultado .cz')].map(l => [l.querySelector('.t-g b, .cz-nome').textContent, l.querySelector('small').textContent.replaceAll('\\u00a0', ' ')]))"
+    NAMES = "() => [...document.querySelectorAll('#resultado .t-g b, #resultado .poster-name')].map(x => x.textContent)"
+    GOALS = "() => Object.fromEntries([...document.querySelectorAll('#resultado .line-heading, #resultado .poster')].map(l => [l.querySelector('.t-g b, .poster-name').textContent, l.querySelector('small').textContent.replaceAll('\\u00a0', ' ')]))"
 
     def item_list(self):
         self.home(I.game(1, "Torre do Relógio", igdb=701, ano=2021, tempo=TOWER, plataformas=["PC", "PlayStation 5"], criado="2026-11-01T10:00:00"),
@@ -33,7 +33,7 @@ class Weather(unittest.TestCase):
 
     def media_list(self, pg, *how):
         pg.click("[data-v=buscar] >> visible=true")
-        pg.wait_for_selector("#resultado :is(.tit, .cz)")
+        pg.wait_for_selector("#resultado :is(.heading, .poster)")
 
     def test_na_linha_e_no_ordenar(self):
         for width, theme_name in ((320, "light"), (390, "dark"), (1280, "light")):
@@ -46,7 +46,7 @@ class Weather(unittest.TestCase):
                 self.assertIn("cerca de 40 min", m["Ilha dos Ventos"])
                 self.assertNotIn("cerca", m["Vale Cinza"])
                 pg.click("#fs-tipo-jogo")
-                pg.click(".ordenar [data-v=duracao]")
+                pg.click(".sort [data-v=duracao]")
                 self.assertEqual(pg.evaluate(self.NAMES), ["Ilha dos Ventos", "Torre do Relógio", "Mar Alto", "Vale Cinza"], "o mais curto primeiro; o sem tempo, no fim")
                 self.default_value(pg, "Mídias com o tempo dos jogos")
                 self.photo(pg, f"lista-{width}")
@@ -58,21 +58,21 @@ class Weather(unittest.TestCase):
         before = S.library_played
         S.library_played = lambda d: {ids["Torre do Relógio"]: 300, ids["Mar Alto"]: 2000}
         self.addCleanup(setattr, S, "library_played", before)
-        field = "() => { const c = [...document.querySelectorAll('.folha .campo')].find(x => x.textContent.includes('Quanto tempo leva')); return c ? [...c.querySelectorAll('dl > div')].map(d => [...d.children].map(x => x.textContent)) : null; }"
+        field = "() => { const c = [...document.querySelectorAll('.page-sheet .form-field')].find(x => x.textContent.includes('Quanto tempo leva')); return c ? [...c.querySelectorAll('dl > div')].map(d => [...d.children].map(x => x.textContent)) : null; }"
         for width in (320, 1280):
             pg = self.open_(width)
             self.media_list(pg)
             for name, wants in (("Torre do Relógio", [["Só a história", "Cerca de 12 horas"], ["Com extras", "Cerca de 20 horas"], ["Com tudo", "Cerca de 40 horas"], ["Já jogado", "5 horas · faltam cerca de 7 horas"]]),
                                ("Ilha dos Ventos", [["Só a história", "Cerca de 40 min"]]), ("Mar Alto", [["Com tudo", "Cerca de 25 horas"], ["Já jogado", "33 horas"]]), ("Vale Cinza", None)):
-                pg.click(f"#resultado .linha-tit .tit:has-text('{name}')" if pg.locator("#resultado .linha-tit").count() else f"#resultado .cz:has-text('{name}') .cz-quadro")
-                pg.wait_for_selector(".folha .topo-tit")
+                pg.click(f"#resultado .line-heading .heading:has-text('{name}')" if pg.locator("#resultado .line-heading").count() else f"#resultado .poster:has-text('{name}') .poster-board")
+                pg.wait_for_selector(".page-sheet .top-heading")
                 self.assertEqual(pg.evaluate(field), wants, name)
                 self.default_value(pg, "a ficha com o tempo")
                 if name == "Torre do Relógio":
-                    pg.evaluate("() => [...document.querySelectorAll('.folha .campo')].find(x => x.textContent.includes('Quanto tempo leva')).scrollIntoView({ block: 'center' })")
+                    pg.evaluate("() => [...document.querySelectorAll('.page-sheet .form-field')].find(x => x.textContent.includes('Quanto tempo leva')).scrollIntoView({ block: 'center' })")
                     self.photo(pg, f"ficha-{width}")
                 pg.go_back()
-                pg.wait_for_selector(".folha", state="detached")
+                pg.wait_for_selector(".page-sheet", state="detached")
             pg.close()
 
 

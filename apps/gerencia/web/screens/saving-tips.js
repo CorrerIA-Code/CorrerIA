@@ -78,27 +78,27 @@ function visibleTips() {
 function subTipRow(x) {
   const mg = freeMonths(x);
   const when = x.conferido ? fData(pData(x.conferido)) : '';
-  return html`<div class="dica">
-    <div class="dica-cab"><span class="dica-ic">${ic('percent')}</span>
-      <div class="dica-t"><b>${x.nome} no plano anual</b>
+  return html`<div class="tip-text">
+    <div class="tip-header"><span class="tip-ic">${ic('percent')}</span>
+      <div class="tip-t"><b>${x.nome} no plano anual</b>
         <span>${fmtPrice(x.anual, x.moeda)} por ano em vez de ${fmtPrice(x.mensal, x.moeda)} por mês, ${mg ? (mg === 1 ? '1 mês grátis' : mg + ' meses grátis') : pct(x.pct) + '% a menos'}.</span></div>
-      <div class="dica-v">${x.estimado ? html`<i>cerca de</i>` : ''}${brl(actualOf(x).real, 0)}<small>por ano</small></div></div>
-    <div class="dica-calc">${ic('wallet', 'ic-s')}<span>Você ganha ${brl(actualOf(x).desconto, 0)} de desconto e deixa de ganhar ${brl(actualOf(x).rende, 0)} de rendimento ${actualOf(x).rs.onde}, já com o imposto.</span></div>
-    <div class="dica-fonte">${ic('check', 'ic-s')}<span>Preço conferido em <a href="${x.fonte}" target="_blank" rel="noopener">${x.dominio}</a>${when ? ' em ' + when : ''}${x.origem === 'fixo' ? '' : ' · cobrança das suas faturas'}</span></div>
-    <div class="dica-acoes"><button class="btn peq pri" data-a="dica-anual" data-v="${x.id}">${ic('calendar', 'ic-s')}Mudar para anual</button><button class="btn peq" data-a="dica-fora" data-v="${x.id}">${ic('x', 'ic-s')}Agora não</button></div>
+      <div class="tip-v">${x.estimado ? html`<i>cerca de</i>` : ''}${brl(actualOf(x).real, 0)}<small>por ano</small></div></div>
+    <div class="tip-calc">${ic('wallet', 'ic-s')}<span>Você ganha ${brl(actualOf(x).desconto, 0)} de desconto e deixa de ganhar ${brl(actualOf(x).rende, 0)} de rendimento ${actualOf(x).rs.onde}, já com o imposto.</span></div>
+    <div class="tip-source">${ic('check', 'ic-s')}<span>Preço conferido em <a href="${x.fonte}" target="_blank" rel="noopener">${x.dominio}</a>${when ? ' em ' + when : ''}${x.origem === 'fixo' ? '' : ' · cobrança das suas faturas'}</span></div>
+    <div class="tip-actions"><button class="btn small pri" data-a="dica-anual" data-v="${x.id}">${ic('calendar', 'ic-s')}Mudar para anual</button><button class="btn small" data-a="dica-fora" data-v="${x.id}">${ic('x', 'ic-s')}Agora não</button></div>
   </div>`;
 }
 
 function categoryTipRow(c) {
   const k = catOf(c.cat);
   const per = `${LONG_MONTHS[+c.ant[2].slice(5) - 1]} a ${LONG_MONTHS[+c.ant[0].slice(5) - 1]}`;
-  return html`<div class="dica">
-    <div class="dica-cab"><span class="dica-ic alerta">${ic('trend')}</span>
-      <div class="dica-t"><b>${k?.nome || 'Categoria'} acima da média</b>
+  return html`<div class="tip-text">
+    <div class="tip-header"><span class="tip-ic warning">${ic('trend')}</span>
+      <div class="tip-t"><b>${k?.nome || 'Categoria'} acima da média</b>
         <span>Em ${LONG_MONTHS[+c.ym.slice(5) - 1]} foram ${brl(c.v, 0)}, ${brl(c.dif, 0)} a mais que a média de ${per}.</span></div>
-      <div class="dica-v alerta">+${brl(c.dif, 0)}<small>no mês</small></div></div>
-    <div class="dica-fonte">${ic('fluxo', 'ic-s')}<span>Pelos seus lançamentos</span></div>
-    <div class="dica-acoes"><button class="btn peq out" data-a="dica-cat" data-v="${c.ym}">${ic('list-checks', 'ic-s')}Ver categorias</button><button class="btn peq" data-a="dica-fora" data-v="${c.id}">${ic('x', 'ic-s')}Agora não</button></div>
+      <div class="tip-v warning">+${brl(c.dif, 0)}<small>no mês</small></div></div>
+    <div class="tip-source">${ic('fluxo', 'ic-s')}<span>Pelos seus lançamentos</span></div>
+    <div class="tip-actions"><button class="btn small out" data-a="dica-cat" data-v="${c.ym}">${ic('list-checks', 'ic-s')}Ver categorias</button><button class="btn small" data-a="dica-fora" data-v="${c.id}">${ic('x', 'ic-s')}Agora não</button></div>
   </div>`;
 }
 
@@ -107,8 +107,8 @@ function categoryTipRow(c) {
 export function progConf(p) {
   if (!p || !p.total) return '';
   const n = Math.min(p.total, (+p.feitos || 0) + 1), pct = Math.round(((+p.feitos || 0) / p.total) * 100);
-  return html`<div class="conf-prog" aria-live="polite"><p><span class="giro mini" aria-hidden="true"></span><span>Conferindo <b>${p.atual || ''}</b> · ${n} de ${p.total}</span></p>
-    <div class="prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>`;
+  return html`<div class="confirm-progress" aria-live="polite"><p><span class="turnover mini" aria-hidden="true"></span><span>Conferindo <b>${p.atual || ''}</b> · ${n} de ${p.total}</span></p>
+    <div class="program" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>`;
 }
 export function tipsCard() {
   if (!hasBox() || S.d.ajustes.dicas === false) return '';
@@ -116,11 +116,11 @@ export function tipsCard() {
   // os preços só são conferidos com a IA: desligada, o servidor só abre as páginas e não confere nada
   const verifying = iaOn() && S.dicas && S.dicas.conferindo && (S.dicas.assinaturas || []).some(a => a.status === 'conferindo');
   if (!subs.length && !cat) {
-    return verifying ? html`<div class="card dicas"><div class="rot">${labelIc('percent', 'bom')}<span class="rot-t">Dicas de economia</span></div>
-      <div class="dica-conf"><span class="giro"></span>Conferindo os preços das suas assinaturas nas páginas oficiais…</div></div>` : '';
+    return verifying ? html`<div class="card tips"><div class="rot">${labelIc('percent', 'bom')}<span class="rot-t">Dicas de economia</span></div>
+      <div class="tip-confirm"><span class="turnover"></span>Conferindo os preços das suas assinaturas nas páginas oficiais…</div></div>` : '';
   }
   const total = subs.reduce((s, x) => s + actualOf(x).real, 0);
-  return html`<div class="card dicas"><div class="rot">${labelIc('percent', 'bom')}<span class="rot-t">Dicas de economia</span>${total ? html`<b>${subs.length > 1 ? 'até ' : ''}${brl(total, 0)} por ano</b>` : ''}</div>
+  return html`<div class="card tips"><div class="rot">${labelIc('percent', 'bom')}<span class="rot-t">Dicas de economia</span>${total ? html`<b>${subs.length > 1 ? 'até ' : ''}${brl(total, 0)} por ano</b>` : ''}</div>
     ${subs.slice(0, 3).map(subTipRow)}${cat ? categoryTipRow(cat) : ''}
     ${subs.length > 3 ? html`<button class="link" data-a="tab" data-v="mais" data-ancora="dicas">${ic('chev', 'ic-s')}Ver as ${subs.length} dicas</button>` : ''}</div>`;
 }
@@ -147,16 +147,16 @@ export function moreTipsCard() {
         : `O anual tem ${brl(er.desconto, 0)} de desconto, mas o dinheiro rendendo ${er.rs.onde} daria quase o mesmo. Não vale trocar.`;
       const when = a.conferido && !['conferindo', 'ja_anual'].includes(a.status) ? ` Conferido em ${fData(pData(a.conferido))}.` : '';
       const sameName = noAccent(a.descricao) === noAccent(a.nome);
-      return html`<div class="ass-row"><span class="ini" style="--c:${catColor(a)}">${(a.nome || '?').slice(0, 1)}</span>
-        <div class="op-t"><b>${a.descricao}</b><span>${brl(a.valor)} ${a.freq_anual ? 'por ano' : 'por mês'}${sameName ? '' : ' · ' + asText(a.nome)}${a.origem === 'lancamentos' ? ' · nas faturas' : ''}</span><span class="ass-st ${a.status === 'ok' ? 'ok' : ''}">${txt}${when}</span></div></div>`;
+      return html`<div class="subscription-row"><span class="home" style="--c:${catColor(a)}">${(a.nome || '?').slice(0, 1)}</span>
+        <div class="op-t"><b>${a.descricao}</b><span>${brl(a.valor)} ${a.freq_anual ? 'por ano' : 'por mês'}${sameName ? '' : ' · ' + asText(a.nome)}${a.origem === 'lancamentos' ? ' · nas faturas' : ''}</span><span class="subscription-st ${a.status === 'ok' ? 'ok' : ''}">${txt}${when}</span></div></div>`;
     }));
   }
   // quando o app procurou assinaturas e conferiu os preços pela última vez (sozinho, uma vez por dia, ou no Conferir agora)
   if (st && st.conferindo && st.progresso) h = doMerge(h, progConf(st.progresso));
-  else h = doMerge(h, st ? html`<p class="dica-quando">${ic('clock', 'ic ic-s')}<span>${st.conferindo ? 'Conferindo agora…' : st.atualizado ? `Última verificação: ${longWhen(st.atualizado)}.` : 'Ainda não verificado. Toque em Conferir agora.'}</span></p>` : '');
-  h = doMerge(h, html`<div class="dica-btns"><button class="btn out" data-a="dicas-conferir" ?disabled=${st && st.conferindo}>${ic('refresh')}${st && st.conferindo ? 'Conferindo…' : 'Conferir agora'}</button>
+  else h = doMerge(h, st ? html`<p class="tip-when">${ic('clock', 'ic ic-s')}<span>${st.conferindo ? 'Conferindo agora…' : st.atualizado ? `Última verificação: ${longWhen(st.atualizado)}.` : 'Ainda não verificado. Toque em Conferir agora.'}</span></p>` : '');
+  h = doMerge(h, html`<div class="tip-btns"><button class="btn out" data-a="dicas-conferir" ?disabled=${st && st.conferindo}>${ic('refresh')}${st && st.conferindo ? 'Conferindo…' : 'Conferir agora'}</button>
     ${outside ? html`<button class="btn" data-a="dicas-voltar">${ic('eye')}Mostrar dispensadas (${outside})</button>` : ''}</div>`);
-  h = doMerge(h, (st && st.dolar && st.dolar.valor) ? html`<p class="nota solta">Planos em dólar: dólar do Banco Central (${brl(st.dolar.valor)} em ${st.dolar.data || ''}) mais IOF e câmbio do cartão.</p>` : '');
+  h = doMerge(h, (st && st.dolar && st.dolar.valor) ? html`<p class="note-text loose">Planos em dólar: dólar do Banco Central (${brl(st.dolar.valor)} em ${st.dolar.data || ''}) mais IOF e câmbio do cartão.</p>` : '');
   return html`<section class="card" id="dicas">${h}</section>`;
 }
 
@@ -189,12 +189,12 @@ export function echoDA() {
 function buildYearlyTip() {
   const { x } = OF, month = LONG_MONTHS[+OF.data.slice(5, 7) - 1];
   const body = html`<p class="da-intro">Troque para o plano anual em <a href="${x.fonte}" target="_blank" rel="noopener">${x.dominio}</a> e confirme aqui: ${x.origem === 'fixo' ? 'o fixo mensal para e entra um anual.' : 'entra um fixo anual.'}</p>
-    <div class="cmp-anual"><div><span>Hoje</span><b>${brl(x.valor)}</b><small>por mês · ${brl(12 * x.valor, 0)} por ano</small></div>
+    <div class="cmp-yearly"><div><span>Hoje</span><b>${brl(x.valor)}</b><small>por mês · ${brl(12 * x.valor, 0)} por ano</small></div>
       <div><span>No anual</span><b>${fmtPrice(x.anual, x.moeda)}</b><small>por ano, na página oficial</small></div></div>
-    <div class="campo"><label for="da-valor">Valor da cobrança anual</label><div class="pref grande" ${classes({ erro: OF.erro })}><span>R$</span><input id="da-valor" data-da="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(OF.valor ? NF2.format(OF.valor) : '')}></div>
-      <div class="ajuda">${x.estimado ? `Estimado no câmbio de hoje: ${fmtPrice(x.anual, x.moeda)}.` : `Preço da página oficial.`}</div>${OF.erro ? html`<div class="msg-erro">${OF.erro}</div>` : ''}</div>
+    <div class="form-field"><label for="da-value">Valor da cobrança anual</label><div class="prefix large" ${classes({ error: OF.erro })}><span>R$</span><input id="da-value" data-da="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(OF.valor ? NF2.format(OF.valor) : '')}></div>
+      <div class="help-text">${x.estimado ? `Estimado no câmbio de hoje: ${fmtPrice(x.anual, x.moeda)}.` : `Preço da página oficial.`}</div>${OF.erro ? html`<div class="msg-error">${OF.erro}</div>` : ''}</div>
     ${dateField('da-data', 'Primeira cobrança anual', OF.data, { 'data-da': 'data' }, { ajuda: `Todo ano em ${month}${x.cartao ? ', na fatura do cartão' : ''}.` })}
-    <div class="eco-linha" id="da-eco" ${renderInto(echoDA())}></div>`;
+    <div class="savings-line" id="da-savings" ${renderInto(echoDA())}></div>`;
   return { titulo: `${asText(x.nome)} no plano anual`, corpo: body, pe: html`<button class="btn pri" data-a="da-ok">${ic('calendar')}Mudar para anual</button>` };
 }
 export function confirmYearlyTip() {

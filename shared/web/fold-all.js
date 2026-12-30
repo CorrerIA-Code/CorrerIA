@@ -7,7 +7,7 @@
 
    O app desenha o botão vazio onde quiser (no alto da tela ou da janela, à direita), com os títulos que ele cuida:
 
-   <button type="button" class="dobrar-tudo" data-cabecas=".panel > .mais-head" data-escopo=".page" hidden></button>
+   <button type="button" class="fold-all-button" data-cabecas=".panel > .more-head" data-escopo=".page" hidden></button>
 
    data-cabecas: o seletor dos títulos que fecham e abrem (cada um diz se está aberto pelo aria-expanded, e o toque nele fecha ou abre, como sempre).
    data-escopo (opcional): onde procurar, um seletor a partir da raiz (sem ele, a raiz toda); começando por «^», o mais perto em volta do botão
@@ -18,10 +18,10 @@
    terminou. Tudo antes de o navegador pintar a tela: ninguém vê as outras abas.
 
    As janelas: com observar(raiz, {janelas: [{janela: ".sheet", cabeca: ".sheet-head", cabecas: ".field > .flabel"}]}), o arquivo põe sozinho o botão
-   no cabeçalho de cada janela aberta, à direita do título, logo antes do X (.dobrar-tudo.dt-cab), que aparece com um campo que fecha ou mais.
+   no cabeçalho de cada janela aberta, à direita do título, logo antes do X (.fold-all-button.dt-header), que aparece com um campo que fecha ou mais.
    cabeca: o cabeçalho dentro da janela; topo: o cabeçalho ao lado dela, no mesmo pai (observar(document, {janelas: [{janela: ".dlg-b", topo:
-   ".dlg-h", cabecas: …}]})). Sem cabeçalho, a linha fina no começo da janela (.dobrar-linha.dt-janela). Uma janela que já tem o botão dela (no
-   cabeçalho, ou a .dobrar-linha > .dobrar-tudo) ou o atributo data-sem-dobrar fica como está. O arquivo põe o ícone e o nome: com algum aberto,
+   ".dlg-h", cabecas: …}]})). Sem cabeçalho, a linha fina no começo da janela (.fold-all-line.dt-window). Uma janela que já tem o botão dela (no
+   cabeçalho, ou a .fold-all-line > .fold-all-button) ou o atributo data-sem-dobrar fica como está. O arquivo põe o ícone e o nome: com algum aberto,
    «Fechar tudo»; com todos fechados, «Abrir tudo». Com um título à vista já aparece; sem nenhum, fica escondido. O data-min pede mais títulos para
    aparecer. O toque toca em cada título que precisa mudar, e o app fecha, abre e guarda no aparelho como faria com o toque da pessoa. O Tab não para
    nele: o arquivo põe tabindex="-1" em todo botão; o mouse e o dedo continuam iguais. */
@@ -57,7 +57,7 @@
   function button(r) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "dobrar-tudo";
+    b.className = "fold-all-button";
     b.tabIndex = -1;
     b.hidden = true;
     b.setAttribute("data-cabecas", r.cabecas);
@@ -69,15 +69,15 @@
     for (const r of (ruleList.get(root) || [])) {
       for (const j of root.querySelectorAll(r.janela)) {
         if (j.hasAttribute("data-sem-dobrar")) continue;
-        const has = j.querySelector(".dobrar-linha > .dobrar-tudo");
-        if (has && !has.parentElement.classList.contains("dt-janela")) continue;
+        const has = j.querySelector(".fold-all-line > .fold-all-button");
+        if (has && !has.parentElement.classList.contains("dt-window")) continue;
         const hdr = topOf(j, r);
         if (hdr) {
           if (has) has.parentElement.remove(); // a linha de antes
-          for (const v of j.querySelectorAll(".dobrar-tudo.dt-cab")) if (v.parentElement !== hdr) v.remove(); // fora do lugar
-          if (hdr.querySelector(":scope > .dobrar-tudo")) continue; // o daqui, ou o que o app pôs
+          for (const v of j.querySelectorAll(".fold-all-button.dt-header")) if (v.parentElement !== hdr) v.remove(); // fora do lugar
+          if (hdr.querySelector(":scope > .fold-all-button")) continue; // o daqui, ou o que o app pôs
           const b = button(r);
-          b.classList.add("dt-cab");
+          b.classList.add("dt-header");
           const x = hdr.children[hdr.children.length - 1];
           if (x && x.tagName === "BUTTON") hdr.insertBefore(b, x);
           else hdr.appendChild(b);
@@ -88,7 +88,7 @@
           has.parentElement.remove();
         }
         const row = document.createElement("div");
-        row.className = "dobrar-linha dt-janela";
+        row.className = "fold-all-line dt-window";
         row.appendChild(button(r));
         j.prepend(row);
       }
@@ -98,7 +98,7 @@
   function addLabels(root) {
     if (!root || !root.querySelectorAll) return;
     dialogs(root);
-    for (const b of root.querySelectorAll(".dobrar-tudo")) {
+    for (const b of root.querySelectorAll(".fold-all-button")) {
       const hs = heads(b, root);
       const close = hs.some(isOpen);
       const name = close ? "Fechar tudo" : "Abrir tudo";
@@ -112,7 +112,7 @@
       if (b.title !== name) b.title = name;
       // no cabeçalho de uma janela ou no título de um cartão (dt-rot), numa tela estreita, só o ícone: o nome vai para o leitor
       // de tela
-      if ((b.classList.contains("dt-cab") || b.classList.contains("dt-rot")) && b.getAttribute("aria-label") !== name) b.setAttribute("aria-label", name);
+      if ((b.classList.contains("dt-header") || b.classList.contains("dt-rot")) && b.getAttribute("aria-label") !== name) b.setAttribute("aria-label", name);
     }
   }
   // toca em cada título que precisa mudar; procura de novo a cada toque (um app que desenha a tela de novo troca os títulos).
@@ -164,14 +164,14 @@
     };
     new MutationObserver(after).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-expanded", "hidden"] });
     root.addEventListener("click", (e) => {
-      const b = e.target && e.target.closest && e.target.closest(".dobrar-tudo");
+      const b = e.target && e.target.closest && e.target.closest(".fold-all-button");
       if (!b) return;
       e.preventDefault();
       toggle(b);
     });
     // hidden="until-found": ao usar Ctrl+F dentro de seção fechada, abre automaticamente sincronizando o estado
     root.addEventListener("beforematch", (e) => {
-      const h = e.target && e.target.closest && e.target.closest(".fechada")?.querySelector('[aria-expanded="false"]');
+      const h = e.target && e.target.closest && e.target.closest(".folded")?.querySelector('[aria-expanded="false"]');
       if (h) h.click();
     });
     after();

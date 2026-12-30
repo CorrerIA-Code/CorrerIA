@@ -16,10 +16,10 @@ OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
            "lista": [{"produto": SHAMPOO, "precos": {"merc-solaris": 24.9}}, {"produto": COFFEE, "precos": {"merc-solaris": 18.9}}]}
 CONFIG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "roteiro": {"paradas": 3}, "lista": [{"produto": SHAMPOO}, {"produto": COFFEE, "qtd": 2}, {"produto": SALT}]}
 OUT_MARK = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
-ROWS = """() => [...document.querySelectorAll('#cpLista .cp-linha')].map((l) => { const f = l.querySelector('.cp-foto'), r = (x) => x.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(l.querySelector('.cp-t b'));
-  return {nome: l.querySelector('b').textContent, foto: f && f.tagName === 'BUTTON' && f.querySelector('img').naturalWidth > 0, vazia: !!(f && f.classList.contains('vazia') && f.textContent.trim()),
+ROWS = """() => [...document.querySelectorAll('#purchase-list .purchase-line')].map((l) => { const f = l.querySelector('.purchase-photo'), r = (x) => x.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(l.querySelector('.purchase-t b'));
+  return {nome: l.querySelector('b').textContent, foto: f && f.tagName === 'BUTTON' && f.querySelector('img').naturalWidth > 0, vazia: !!(f && f.classList.contains('is-empty') && f.textContent.trim()),
     texto: Math.round(r(t).left - r(l).left), lado: f ? [Math.round(r(f).left - r(l).left), Math.round(r(f).width), Math.abs(r(f).top - r(l).top - (r(l).bottom - r(f).bottom)) <= 2] : null}; })"""
-LB = "() => document.getElementById('fotoLb').hidden ? null : [document.getElementById('fotoLbTit').textContent, document.getElementById('fotoLbSub').textContent.replace(/\\u00a0/g, ' '), document.getElementById('fotoLbImg').naturalWidth > 0]"
+LB = "() => document.getElementById('photo-lb').hidden ? null : [document.getElementById('photo-lb-heading').textContent, document.getElementById('photo-lb-sub').textContent.replace(/\\u00a0/g, ' '), document.getElementById('photo-lb-img').naturalWidth > 0]"
 
 
 async def generated_photo(p):
@@ -33,19 +33,19 @@ async def generated_photo(p):
 
 
 async def itinerary(pg, width):
-    await pg.click('#lado [data-lado="roteiro"]' if width >= 1000 else '.tabbar [data-view="roteiro"]')
-    await waits(pg, "() => !!document.querySelector('#rotRes .parada')")
+    await pg.click('#sidebar [data-lado="roteiro"]' if width >= 1000 else '.tabbar [data-view="roteiro"]')
+    await waits(pg, "() => !!document.querySelector('#route-result .stop')")
 
 
 async def opens(pg):
     await pg.click('[data-comprar="merc-solaris"]')
-    await waits(pg, "() => !!document.getElementById('cpLista') && document.getElementById('jnCorpo').getAnimations({subtree: false}).length === 0")
+    await waits(pg, "() => !!document.getElementById('purchase-list') && document.getElementById('window-body').getAnimations({subtree: false}).length === 0")
 
 
 async def stopped(pg):
     """A linha marcada desce 450 ms depois do último toque e anda 220 ms."""
     await pg.wait_for_timeout(520)
-    await waits(pg, "() => ![...document.querySelectorAll('#cpLista .cp-linha')].some((x) => x.getAnimations().length)")
+    await waits(pg, "() => ![...document.querySelectorAll('#purchase-list .purchase-line')].some((x) => x.getAnimations().length)")
 
 
 def before(S, inv):
@@ -64,17 +64,17 @@ async def screen(p, inv, width, dark_tone):
         b, pg = await page(p, width=width, height=800, dark_tone=dark_tone, tap=not pc, open_items=True)
         await pg.goto(app.url)
         await waits(pg, "() => document.querySelectorAll('#wish .item').length === 3")
-        check(await pg.locator("#wish .i-foto-btn, [data-por-foto]:visible").count() == 0, f"{tag} desligado, nada de foto na lista")
+        check(await pg.locator("#wish .i-photo-btn, [data-por-foto]:visible").count() == 0, f"{tag} desligado, nada de foto na lista")
         await itinerary(pg, width)
         await opens(pg)
         ls = await pg.evaluate(ROWS)
         check([x["lado"] for x in ls] == [None] * 3 and len({x["texto"] for x in ls}) == 1, f"{tag} desligado, o Comprar agora como antes ({ls})")
         await pg.keyboard.press("Escape")
-        await waits(pg, "() => document.getElementById('janela').hidden")
+        await waits(pg, "() => document.getElementById('window').hidden")
         # a chave
         await open_more(pg, "opcoes", pc)
-        await pg.click("#opFotos", force=True)
-        await waits(pg, "() => /1 consumível com foto/.test(document.getElementById('opFotosSt').textContent)")
+        await pg.click("#option-photos", force=True)
+        await waits(pg, "() => /1 consumível com foto/.test(document.getElementById('option-photos-st').textContent)")
         await pg.locator("#opListaSec").scroll_into_view_if_needed()
         await pg.wait_for_timeout(400)
         await shot(pg, f"ec-fotos-opcoes-{width}")
@@ -82,29 +82,29 @@ async def screen(p, inv, width, dark_tone):
         # o Comprar agora
         await itinerary(pg, width)
         await opens(pg)
-        await waits(pg, "() => { const i = document.querySelector('#cpLista .cp-foto img'); return i && i.complete; }")
+        await waits(pg, "() => { const i = document.querySelector('#purchase-list .purchase-photo img'); return i && i.complete; }")
         ls = await pg.evaluate(ROWS)
         check([(x["nome"], x["foto"], x["vazia"]) for x in ls] == [(SHAMPOO, True, False), (COFFEE, False, True), (SALT, False, True)], f"{tag} a foto do xampu, e o desenho nos outros ({ls})")
         check(len({x["texto"] for x in ls}) == 1 and all(x["lado"] == [40, 48, True] for x in ls), f"{tag} tudo alinhado ({ls})")
         await shot(pg, f"ec-fotos-compra-{width}")
-        await pg.click("#cpLista button.cp-foto")
-        await waits(pg, "() => !document.getElementById('fotoLb').hidden && document.getElementById('fotoLbImg').complete")
+        await pg.click("#purchase-list button.purchase-photo")
+        await waits(pg, "() => !document.getElementById('photo-lb').hidden && document.getElementById('photo-lb-img').complete")
         check(await pg.evaluate(LB) == ["Xampu Lume da Ana 400 ml", "Última compra: R$ 23,90 · Drogaria Sol · 20/11/2026", True], f"{tag} grande, com o nome, o preço e a loja ({await pg.evaluate(LB)})")
-        check(await pg.locator('#cpLista [aria-checked="true"]').count() == 0, f"{tag} o toque na foto não marca o item")
+        check(await pg.locator('#purchase-list [aria-checked="true"]').count() == 0, f"{tag} o toque na foto não marca o item")
         await pg.wait_for_timeout(300)
         await shot(pg, f"ec-fotos-grande-{width}")
-        await pg.click("#fotoLbX")
-        await waits(pg, "() => document.getElementById('fotoLb').hidden && !document.getElementById('janela').hidden")
-        await pg.locator("#cpLista .cp-l", has_text=SHAMPOO).click()
+        await pg.click("#photo-lb-x")
+        await waits(pg, "() => document.getElementById('photo-lb').hidden && !document.getElementById('window').hidden")
+        await pg.locator("#purchase-list .purchase-l", has_text=SHAMPOO).click()
         await stopped(pg)
         ls = await pg.evaluate(ROWS)
         check([x["nome"] for x in ls] == [COFFEE, SALT, SHAMPOO] and ls[2]["foto"], f"{tag} a marcada desce com a foto dela ({[x['nome'] for x in ls]})")
-        await pg.locator("#cpLista .cp-l", has_text=SHAMPOO).click()
+        await pg.locator("#purchase-list .purchase-l", has_text=SHAMPOO).click()
         await stopped(pg)
         await pg.keyboard.press("Escape")
-        await waits(pg, "() => document.getElementById('janela').hidden")
+        await waits(pg, "() => document.getElementById('window').hidden")
         # nas Ações do item: põe e tira
-        await pg.click('#lado [data-lado="lista"]' if pc else '.tabbar [data-view="lista"]')
+        await pg.click('#sidebar [data-lado="lista"]' if pc else '.tabbar [data-view="lista"]')
         card = pg.locator("#wish .item", has_text=SALT)
         if await card.locator('[data-abrir]').count():
             await card.locator('[data-abrir]').click()
@@ -113,7 +113,7 @@ async def screen(p, inv, width, dark_tone):
         jpg = await generated_photo(p)
         await (await esc.value).set_files({"name": "sal.jpg", "mimeType": "image/jpeg", "buffer": jpg})
         await waits(pg, "() => /Foto em Sal grosso/.test(document.getElementById('toast').textContent)")
-        await waits(pg, "() => [...document.querySelectorAll('#wish .i-foto')].some((i) => /foto-item/.test(i.src) && i.complete && i.naturalWidth > 0)")
+        await waits(pg, "() => [...document.querySelectorAll('#wish .i-photo')].some((i) => /foto-item/.test(i.src) && i.complete && i.naturalWidth > 0)")
         await pg.wait_for_timeout(500)
         fid = item(SALT).get("foto")
         check(bool(fid) and await pg.evaluate(OUT_MARK) <= 0, f"{tag} a foto da pessoa fica no item ({fid})")
@@ -123,25 +123,25 @@ async def screen(p, inv, width, dark_tone):
         await waits(pg, "() => /Foto tirada de Sal grosso/.test(document.getElementById('toast').textContent)")
         await pg.wait_for_timeout(500)
         check("foto" not in item(SALT), f"{tag} o mesmo botão tira")
-        await pg.click("#toast #selDesfazer")
+        await pg.click("#toast #sel-undo")
         await pg.wait_for_timeout(700)
         check(item(SALT).get("foto") == fid, f"{tag} e o Desfazer devolve")
         # no Novo item
         await new_entry(pg)
-        await pg.fill("#novoItem", "Biscoito do Davi")
+        await pg.fill("#new-item", "Biscoito do Davi")
         async with pg.expect_file_chooser() as esc:
-            await pg.click("#novaFotoBt")
+            await pg.click("#new-photo-bt")
         await (await esc.value).set_files({"name": "b.jpg", "mimeType": "image/jpeg", "buffer": jpg})
-        await waits(pg, "() => { const i = document.querySelector('#novaFotoVe img'); return i && i.complete && i.naturalWidth > 0; }")
-        await pg.locator("#addFoto").scroll_into_view_if_needed()
+        await waits(pg, "() => { const i = document.querySelector('#new-photo-view img'); return i && i.complete && i.naturalWidth > 0; }")
+        await pg.locator("#add-photo").scroll_into_view_if_needed()
         await pg.wait_for_timeout(300)
         await shot(pg, f"ec-fotos-novo-{width}")
         await pg.click("#addOk")
-        await waits(pg, "() => document.getElementById('janela').hidden && document.querySelectorAll('#wish .item').length === 4")
+        await waits(pg, "() => document.getElementById('window').hidden && document.querySelectorAll('#wish .item').length === 4")
         await pg.wait_for_timeout(500)
         check(bool(item("Biscoito do Davi").get("foto")), f"{tag} o item novo entra com a foto")
         await new_entry(pg)
-        check(await pg.evaluate("() => document.getElementById('novaFotoVe').hidden") and "Nenhuma" in await pg.text_content("#addFoto .jn-tit"), f"{tag} a janela seguinte começa sem foto")
+        check(await pg.evaluate("() => document.getElementById('new-photo-view').hidden") and "Nenhuma" in await pg.text_content("#add-photo .window-heading"), f"{tag} a janela seguinte começa sem foto")
         await pg.keyboard.press("Escape")
         check(not pg.errors, f"{tag} sem erros na página {pg.errors}")
         await b.close()

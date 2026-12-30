@@ -74,13 +74,13 @@ async def main():
             await A.wait_for_timeout(300)
             await card.screenshot(path=f"{SP}/shots/cr_mesada_cartao_{w}.png")
             await open_more(a, "Opções"); await A.wait_for_timeout(600)
-            op = a.locator("#placar .mesada-op")
+            op = a.locator("#placar .allowance-op")
             if not await op.count():
                 await a.locator("#placar .fold-head, #placar .sec-head").first.click(); await A.wait_for_timeout(400)
             await op.scroll_into_view_if_needed()
             field = a.locator("input[aria-label='Por ponto, Aurora']")
             check(await a.locator("input[aria-label='Por semana, Davi']").input_value() == "5,00", f"{tag}: o valor guardado")
-            cx = [await x.bounding_box() for x in await op.locator(".mesada-campos").first.locator(".money").all()]
+            cx = [await x.bounding_box() for x in await op.locator(".allowance-fields").first.locator(".money").all()]
             check(abs(cx[0]["width"] - cx[1]["width"]) < 1 and cx[0]["height"] >= 50 and cx[0]["x"] == cx[1]["x"], f"{tag}: os dois campos iguais e alinhados ({cx})")
             check(await op.locator("input").evaluate_all("(l) => l.every((i) => i.scrollWidth <= i.clientWidth + 1)"), f"{tag}: o valor inteiro no campo")
             check(not await A.evaluate(WIDE), f"{tag}: Configurações, nada passa da largura")

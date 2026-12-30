@@ -85,7 +85,7 @@ OUT_OF_CASH = """(el) => { const bs = [...el.renderRoot.querySelectorAll('main .
     if (e < 0 || d < 0) ruins.push([b.textContent.replace(/\\s+/g, ' ').trim(), p.className, e, d]); }
   return [bs.length, ruins]; }"""
 # the names of a bar of choices: what is left between the end of the text and the end of its box (below 0 a letter is cut)
-NAMES_SEC = "(el) => [...el.renderRoot.querySelectorAll('.agrupar-seg button > span')].map((s) => { const r = document.createRange(); r.selectNodeContents(s); return [s.textContent.trim(), +(s.getBoundingClientRect().right - Math.max(...[...r.getClientRects()].map((x) => x.right))).toFixed(2) + 0]; })"
+NAMES_SEC = "(el) => [...el.renderRoot.querySelectorAll('.grouping-seg button > span')].map((s) => { const r = document.createRange(); r.selectNodeContents(s); return [s.textContent.trim(), +(s.getBoundingClientRect().right - Math.max(...[...r.getClientRects()].map((x) => x.right))).toFixed(2) + 0]; })"
 # the numbers of the Relatório, row by row: [how many, the space at the end]
 NUMBERS = "(g) => { const f = {}; for (const d of g.children) { const r = d.getBoundingClientRect(); (f[Math.round(r.top)] ||= []).push(r.right); } const fim = g.getBoundingClientRect().right; return Object.values(f).map((x) => [x.length, Math.round(fim - Math.max(...x))]); }"
 # the names that went out: the thing is the item; what is done, Concluído; what is late, Atrasado; where a list comes from, De onde vem
@@ -98,7 +98,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="light", has_touch=True, timezone_id=TZ)
         await ctx.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         ctx.set_default_timeout(9000)
-        await ctx.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
+        await ctx.add_init_script("try{for(const k of ['incluir','agrupar','list-grouping','lists-grouping'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
         pg = await ctx.new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.locator("resolvia-panel .page-title").wait_for()
@@ -144,7 +144,7 @@ async def main():
             for k in range(2): await a.locator(".item.selecting:not(.locked)").nth(k).click(); await pg.wait_for_timeout(120)
             await a.locator(".sel-bar .btn", has_text=which).click()
         DIALOGS = [("Nova tarefa", new_item), ("Editar tarefa", edit), ("Ler com IA", read), ("Personalizar", item_list), ("Alterar", lambda: brand("Alterar")), ("Mover", lambda: brand("Mover"))]
-        OPENS = "(el) => { for (const h of el.renderRoot.querySelectorAll('.sheet .field.dobravel > .flabel[aria-expanded=false]')) h.click(); }"
+        OPENS = "(el) => { for (const h of el.renderRoot.querySelectorAll('.sheet .field.foldable > .flabel[aria-expanded=false]')) h.click(); }"
         for name, opens in DIALOGS:
             await size(390); await opens(); await pg.wait_for_timeout(500); await a.evaluate(OPENS); await pg.wait_for_timeout(250)
             check(await sheet.count() == 1, f"{name}: open")
@@ -177,10 +177,10 @@ async def main():
             k = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#g-resumo .g-kpi')].map((c) => { const t = c.querySelector('.g-kpi-t'), i = c.querySelector('.g-kpi-ic').getBoundingClientRect(), x = t.getBoundingClientRect(), r = c.getBoundingClientRect(); return [t.textContent, t.scrollWidth <= t.clientWidth && getComputedStyle(t).textOverflow !== 'ellipsis' && x.right <= r.right, getComputedStyle(t).fontSize, x.top >= i.bottom ? 'embaixo' : 'ao lado']; })")
             check([x[0] for x in k] == ["Pendentes", "Concluídos", "Atrasados", "Para hoje"] and all(x[1] and x[2] == "14px" for x in k), f"{w} px: the four titles of the Resumo, whole ({k})")
         await go("/config")
-        await a.locator("#uso-ia .uso-tile.din").first.wait_for()
+        await a.locator("#uso-ia .usage-tile.money-tile").first.wait_for()
         for w in (320, 360, 390):
             await size(w)
-            v = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#uso-ia .uso-tile .v')].map((v) => { const r = document.createRange(); r.selectNodeContents(v); const c = v.closest('.uso-tile').getBoundingClientRect(); return [v.textContent.replace(/\\u00a0/g, ' '), Math.round(c.right - r.getBoundingClientRect().right)]; })")
+            v = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#uso-ia .usage-tile .v')].map((v) => { const r = document.createRange(); r.selectNodeContents(v); const c = v.closest('.usage-tile').getBoundingClientRect(); return [v.textContent.replace(/\\u00a0/g, ' '), Math.round(c.right - r.getBoundingClientRect().right)]; })")
             check(len(v) == 6 and all(x[1] >= 4 for x in v), f"{w} px: the six numbers of the Uso da IA, each inside its box ({v})")
         await size(390)
         gap = await a.evaluate("(el) => Math.round(el.renderRoot.querySelector('#leitura-ia .ai-actions .btn').getBoundingClientRect().top - el.renderRoot.querySelector('#leitura-ia .sub-box').getBoundingClientRect().bottom)")
@@ -197,9 +197,9 @@ async def main():
             await size(w); x = await a.evaluate(NAMES_SEC)
             check(len(x) == 3 and all(y[1] >= 0 for y in x), f"{w} px: the three names of the Agrupar por, whole ({x})")
         # the four numbers of the Relatório: four in a row, or two and two
-        await go("/relatorio"); await a.locator("rel-corpo .resumo").wait_for()
+        await go("/relatorio"); await a.locator("rel-corpo .overview").wait_for()
         for w in (320, 390, 600, 768, 1000, 1280):
-            await size(w); x = await a.locator("rel-corpo .resumo").evaluate(NUMBERS)
+            await size(w); x = await a.locator("rel-corpo .overview").evaluate(NUMBERS)
             check(sum(y[0] for y in x) == 4 and all(y[1] <= 1 for y in x), f"{w} px: the rows of numbers of the Relatório end at the edge ([how many, space at the end]: {x})")
         await size(390)
 
@@ -212,7 +212,7 @@ async def main():
             weak += [[".locked .it-text"] + x for x in (await a.evaluate(CONTRAST, ".item.selecting.locked .it-text"))[:1]]
             check(any(x[0] == ".locked .it-text" for x in weak) and any(x[0] == ".item.done .it-text" for x in weak) and all(x[1] >= 4.5 for x in weak), f"{color}: a list, what is done and what is locked, 4,5:1 or more ({weak})")
             await a.evaluate("(el) => el._sel && el._endSelect()")
-            await go("/graficos"); x = await a.evaluate(CONTRAST, ".g-sinal")
+            await go("/graficos"); x = await a.evaluate(CONTRAST, ".g-sign")
             check(len(x) >= 3 and x[0][0] >= 4.5, f"{color}: the phrases of the charts ({x[:3]})")
             await go("/config/opcoes"); await a.evaluate("(el) => el._saveAppPrefs({ due_off: true })"); await pg.wait_for_timeout(400)
             x = await a.evaluate(CONTRAST, "main .panel .row .label, main .panel .row .hint")
@@ -235,7 +235,7 @@ async def main():
             check(not STALE_LIST.search(t), f"{path}: only the names of today ({STALE_LIST.findall(t)[:4]})")
         await go("/config/opcoes")
         check(await a.locator("input[aria-label='De onde vem']").count() == 1, "Opções: De onde vem, the same name of the Agrupar por")
-        await go("/minhas-listas"); ops = [t.strip() for t in await a.locator(".agrupar-seg button").all_inner_texts()]
+        await go("/minhas-listas"); ops = [t.strip() for t in await a.locator(".grouping-seg button").all_inner_texts()]
         check(ops == ["De onde vem", "Nenhum"], f"Catálogo: Agrupar por De onde vem ({ops})")
 
         # ---- RE-T26: what a finger touches: 44 px. The circle and the handle of an item, and Revisar a lista: 6 px above
@@ -268,9 +268,9 @@ async def main():
             await size(w); await revise(); r = [await a.evaluate(MIDDLE, ".sheet")]
             await sheet.locator(".imp-dest").first.click(); await pg.wait_for_timeout(400); r.append(await a.evaluate(MIDDLE, ".ss-sheet")); await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
             await closes(); await new_item(); await pg.wait_for_timeout(300); await sheet.locator("textarea").first.fill("Trocar a lâmpada"); await pg.wait_for_timeout(200)
-            await a.evaluate("(el) => el._requestClose()"); await a.locator(".sair-caixa").wait_for(); await pg.wait_for_timeout(300); r.append(await a.evaluate(MIDDLE, ".sair-caixa"))
+            await a.evaluate("(el) => el._requestClose()"); await a.locator(".leave-box").wait_for(); await pg.wait_for_timeout(300); r.append(await a.evaluate(MIDDLE, ".leave-box"))
             check(all(abs(x - middle) <= 1 for x in r), f"{w} px: the window, the list of a box and the question in the same middle ({r}, {middle})")
-            await a.locator(".sair-descartar").click(); await pg.wait_for_timeout(400)
+            await a.locator(".leave-discard").click(); await pg.wait_for_timeout(400)
 
         # ---- RE-T33: 18 px between the cards of the Gráficos and up to the last button; the circle beside a name with a link
         GAPS = """(el) => { const g = el.renderRoot.querySelector('.g-grid'), r = [...g.children].map((x) => x.getBoundingClientRect()), o = el.renderRoot.querySelector('.now-order').getBoundingClientRect(), v = [];
@@ -290,7 +290,7 @@ async def main():
             x = await a.evaluate("(el) => { const r = el.renderRoot.querySelector('.photo-view img').getBoundingClientRect(); return [Math.round(r.top), Math.round(innerHeight - r.bottom), Math.round(r.left), Math.round(innerWidth - r.right), Math.round(r.height)]; }")
             check(min(x[:4]) >= 12 and x[4] > 500, f"{w} px: a tall photo, whole on the screen ({x})")
             await a.evaluate("(el) => el._closePhoto()"); await pg.wait_for_timeout(300)
-        await size(390); await a.evaluate("(el) => el._openPhoto('foto-de-teste-sumiu.jpg')"); await a.locator(".photo-falta").wait_for()
+        await size(390); await a.evaluate("(el) => el._openPhoto('foto-de-teste-sumiu.jpg')"); await a.locator(".photo-missing").wait_for()
         check((await a.locator(".photo-view").inner_text()).strip() == "Esta foto não está mais guardada." and await a.locator(".photo-view img").count() == 0, "the photo that is gone: the sentence, not a broken picture")
         await a.evaluate("(el) => el._closePhoto()"); await pg.wait_for_timeout(300)
 

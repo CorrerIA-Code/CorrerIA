@@ -25,7 +25,7 @@ const waits = (ms) => new Promise((r) => setTimeout(r, ms));
 /** O app aberto; a raiz dele acha só o campo do Atalho (o que o _copyShortcut procura). */
 async function open(field = null) {
   const app = new defs["cronologia-app"]();
-  Object.defineProperty(app, "renderRoot", { value: { querySelector: (s) => (s === "#cr-atalho" ? field : null), querySelectorAll: () => [] }, configurable: true });
+  Object.defineProperty(app, "renderRoot", { value: { querySelector: (s) => (s === "#cr-shortcut" ? field : null), querySelectorAll: () => [] }, configurable: true });
   app.api = new MockApi();
   await app._start();
   for (let i = 0; i < 100 && !app._ready; i++) await waits(10);

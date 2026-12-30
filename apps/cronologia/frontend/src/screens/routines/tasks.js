@@ -190,7 +190,7 @@ export const TasksMixin = (Base) =>
     _renderRvTask() {
       const q = this._rvq;
       if (!q) return nothing;
-      return html`<div class="rv-espera" aria-hidden="true">${icon("hourglass")}<span>Abrindo o ResolvIA…</span></div><iframe title="Tarefa no ResolvIA" src=${q.url}></iframe>`;
+      return html`<div class="rv-waiting" aria-hidden="true">${icon("hourglass")}<span>Abrindo o ResolvIA…</span></div><iframe title="Tarefa no ResolvIA" src=${q.url}></iframe>`;
     }
 
     /** Concluir/Reabrir; a task with ResolvIA points goes to whoever did it (asks when unknown, or `by` from the quick buttons). */
@@ -246,7 +246,7 @@ export const TasksMixin = (Base) =>
               : nothing}
         </div>`;
       };
-      return html`<div class="panel todos ${late.length ? "alert" : ""}" id="tarefas">
+      return html`<div class="panel everyone ${late.length ? "alert" : ""}" id="tarefas">
         ${this._panelHead("list-checks", "violet", items.some((t) => t.undated) ? "Tarefas" : "Tarefas com prazo", late.length ? plural(late.length, "atrasada", "atrasadas") : open.length ? `${open.length} para fazer` : "tudo feito", { smallCls: late.length ? "late" : "" })}
         ${repeat(
           shown.filter((t) => !t.undated),
@@ -485,20 +485,20 @@ export const TasksMixin = (Base) =>
           ? html`${/* O Prazo fica à vista, sem dia marcado com o Sem prazo; escolher um dia tira o Sem prazo */ ""}
               ${this._dateField("Prazo", f.noDue ? "" : f.date, (v) => this._setForm({ date: v, noDue: false }), "td-date")}
               ${ ""}
-              <div class="chip-row com-prev">
+              <div class="chip-row with-prev">
                 <button class="pick ${f.noDue ? "on" : ""}" @click=${() => this._setForm({ noDue: !f.noDue })}>${icon("x")}<span>Sem prazo</span></button>
                 ${canTime && !f.noDue
                   ? html`<button class="pick ${f.timed ? "on" : ""}" @click=${() => this._setForm({ timed: !f.timed })}>${icon("clock")}<span>Com horário</span></button>
                       ${f.timed ? timeField(f.time, (v) => this._setForm({ time: v }), { label: "Horário", cls: "inline-time" }) : nothing}`
                   : nothing}
               </div>`
-          : html`<p class="field-hint prazo-dica">${icon("info")}<span>${dueOk
+          : html`<p class="field-hint deadline-tip">${icon("info")}<span>${dueOk
               ? "Essa lista não aceita prazo."
               : "Os prazos estão desligados no ResolvIA."}</span></p>`}
         ${this._renderRoomEquipFields(f, { multiRoom: true })}
         ${canNotes && this._app("event_details", false) === true ? html`<div class="field fold-txt"><span class="flabel">Observações${(f.notes || "").trim() ? html`<span class="fl-val">· ${f.notes.trim().split("\n")[0]}</span>` : nothing}</span><textarea rows="2" aria-label="Observações" .value=${f.notes} placeholder="Detalhes, links" @input=${(e) => this._setForm({ notes: e.target.value })}></textarea></div>` : nothing}
         <div class="sheet-actions">
-          ${html`<button class="btn outline outro" ?disabled=${f.saving || !l} @click=${() => this._saveTodoForm(true)}>${icon("plus")}Adicionar e abrir outro</button>`}
+          ${html`<button class="btn outline other" ?disabled=${f.saving || !l} @click=${() => this._saveTodoForm(true)}>${icon("plus")}Adicionar e abrir outro</button>`}
           <button class="btn primary" ?disabled=${f.saving || !l} @click=${() => this._saveTodoForm()}>${icon("plus")}${f.saving ? "Salvando…" : "Adicionar"}</button>
         </div>`;
     }
@@ -563,7 +563,7 @@ export const TasksMixin = (Base) =>
       const active = m.maint_list || m.routine_list;
       // the points only with the placar on (off, nobody gets them)
       const score = this._scoreOn();
-      return html`<div class="sub-overline" id="levar">Levar para o ResolvIA</div>
+      return html`<div class="sub-overline" id="bring-along">Levar para o ResolvIA</div>
         <p class="sub-lead">Cada manutenção e cada rotina da casa vira uma tarefa numa lista do ResolvIA, com a próxima data${score ? " e os pontos" : ""}. Concluir lá vale como feito aqui${score ? ", e os pontos vão para quem concluiu" : ""}. A tarefa volta com a data seguinte.</p>
         ${pick("maint_list", "Manutenções")} ${pick("routine_list", "Rotina da casa")}
         ${st.problem

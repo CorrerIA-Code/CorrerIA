@@ -91,7 +91,7 @@ describe("os avisos do INMET", () => {
     assert.equal(screen.length, 2);
     assert.match(screen.map(nothingVal).join(" "), /Tempestade: grande perigo Até .* Chuva forte\. Ver no INMET Tempestade: perigo Até/);
     const [serious, common] = screen.map((x) => render(x).html);
-    assert.ok(/tempo-aviso grave/.test(serious) && !/tempo-aviso grave/.test(common));
+    assert.ok(/time-notice serious/.test(serious) && !/time-notice serious/.test(common));
     assert.ok(serious.includes(noticeLink({ id: "7" }, "https://avisos.inmet.gov.br")));
     assert.equal((await newApp({ avisos: undefined }))._renderWeatherNotices().length, 0);
   });

@@ -191,8 +191,8 @@ def request_page(p):
     code, pid = p["codigo"], json.dumps(p["id"])
     body = f"""<h1>Conectar o {html_esc(p['nome'])}</h1>
 <p>Abra o <b>CorrerIA</b> no Home Assistant e aprove o pedido com este código:</p>
-<p class="codigo" id="codigo">{code}</p>
-<p id="msg"><span class="espera" aria-label="Esperando"><i></i><i></i><i></i></span></p>"""
+<p class="code-number" id="code-number">{code}</p>
+<p id="msg"><span class="waiting" aria-label="Esperando"><i></i><i></i><i></i></span></p>"""
     script = f"""<script>(function(){{var id={pid};function ver(){{fetch('/autorizar/estado?p='+encodeURIComponent(id),{{cache:'no-store'}})
 .then(function(r){{return r.json()}}).then(function(j){{if(j.ir){{document.getElementById('msg').textContent=j.estado==='aprovado'?'Aprovado. Voltando…':'Recusado.';
 location.replace(j.ir);return}}if(j.estado==='vencido'){{document.getElementById('msg').textContent='O pedido venceu. Conecte de novo.';return}}

@@ -10,10 +10,10 @@ A1, B1, C1 = (f"/correria/api/fotos/{x * 16}" for x in "abc")
 SVG = {"a" * 16: (1600, 900, "#4a90c2"), "b" * 16: (900, 1600, "#5c8f7b"), "c" * 16: (1600, 1200, "#b5654a")}
 SEND = """(m) => postMessage({ blocos: { esq_cima: { fixo: 'aseguir', titulo: 'A seguir' }, meio_cima: { fixo: 'tarefasdia', titulo: 'Tarefas do dia' }, meio_baixo: null,
   esq_meio: null, esq_baixo: null, meio_meio: null, dir_cima: null, dir_baixo: { titulo: 'Rede', n: 1, de: 1, linhas: [{ nome: 'CPU', valor: '20%' }] }, dir_meio: { titulo: 'Fotos', n: 1, de: 1, ...m } } }, location.origin)"""
-MEASURE_JS = """() => { const r = document.querySelector('cronologia-app').renderRoot, q = r.querySelector('.pn-fotos'), c = q.parentElement.getBoundingClientRect(), b = q.getBoundingClientRect();
-  const ims = [...q.querySelectorAll('.pn-ft')].map((x) => ({ src: x.lastElementChild.getAttribute('src').slice(-1), entra: x.classList.contains('entra'), fit: getComputedStyle(x.lastElementChild).objectFit, ok: x.lastElementChild.naturalWidth > 0,
+MEASURE_JS = """() => { const r = document.querySelector('cronologia-app').renderRoot, q = r.querySelector('.wall-photos'), c = q.parentElement.getBoundingClientRect(), b = q.getBoundingClientRect();
+  const ims = [...q.querySelectorAll('.wall-ft')].map((x) => ({ src: x.lastElementChild.getAttribute('src').slice(-1), entra: x.classList.contains('enter'), fit: getComputedStyle(x.lastElementChild).objectFit, ok: x.lastElementChild.naturalWidth > 0,
     igual: Math.abs(x.lastElementChild.getBoundingClientRect().width - q.clientWidth) < 1 && Math.abs(x.lastElementChild.getBoundingClientRect().height - q.clientHeight) < 1 }));
-  return { w: b.width, h: b.height, col: c.width, alto: c.height, passa: b.bottom > innerHeight + 1, ims, setas: q.querySelectorAll('.pn-nav-bt').length }; }"""
+  return { w: b.width, h: b.height, col: c.width, alto: c.height, passa: b.bottom > innerHeight + 1, ims, setas: q.querySelectorAll('.wall-nav-bt').length }; }"""
 
 
 async def photo(r):
@@ -50,7 +50,7 @@ async def main():
             check([x["src"] for x in (await A.evaluate(MEASURE_JS))["ims"]] == ["b", "c"], f"{w}: só duas de cada vez")
             check(await A.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{w}: nada passa da largura")
             await A.evaluate(SEND, {"foto": "https://fora.example/api/fotos/" + "a" * 16}); await A.wait_for_timeout(300)
-            check(await A.evaluate("!document.querySelector('cronologia-app').renderRoot.querySelector('.pn-fotos')"), f"{w}: um endereço de fora não é uma foto")
+            check(await A.evaluate("!document.querySelector('cronologia-app').renderRoot.querySelector('.wall-photos')"), f"{w}: um endereço de fora não é uma foto")
             await ctx.close()
         check(not errs, f"sem erro na página ({errs[:2]})")
         await b.close()

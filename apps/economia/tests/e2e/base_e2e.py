@@ -157,15 +157,15 @@ async def open_more(pg, where, computer=False):
     Configurações (integracoes, dados, aparencia, opcoes) abre Configurações nessa aba. No computador, a Reposição abre pela barra lateral (ela
     sai do Mais); Os Gráficos e o Relatório também."""
     if computer and where in ("reposicao", "graficos", "relatorio"):
-        await pg.click(f'#lado [data-lado="{where}"]')
+        await pg.click(f'#sidebar [data-lado="{where}"]')
         return
-    await pg.click('#lado [data-lado="mais"]' if computer else '.tabbar [data-view="mais"]')
+    await pg.click('#sidebar [data-lado="mais"]' if computer else '.tabbar [data-view="mais"]')
     # vindo de outra tela de Mais, a entrada dela no histórico é desfeita (history.back): espera antes de abrir a nova
-    await waits(pg, "() => !(history.state && history.state.tela) && !document.getElementById('maisMenu').hidden")
+    await waits(pg, "() => !(history.state && history.state.tela) && !document.getElementById('more-menu').hidden")
     screen = "config" if where in CONFIG_TABS else where
-    await pg.click(f'#maisMenu [data-mais="{screen}"]')
+    await pg.click(f'#more-menu [data-mais="{screen}"]')
     if screen == "config":
-        await pg.click("#aba-" + where)
+        await pg.click("#tab-" + where)
 
 
 async def open_sources(pg, *which_ones):
@@ -174,12 +174,12 @@ async def open_sources(pg, *which_ones):
     if await pg.get_attribute("#h-fontes > .fold-btn", "aria-expanded") == "false":
         await pg.click("#h-fontes")
     for f in which_ones or ("shopee", "ali", "serp", "google", "brave", "ml", "insta"):
-        b = pg.locator(f'#fontes [data-fonte="{f}"] > .agrupar-l')
+        b = pg.locator(f'#sources [data-fonte="{f}"] > .grouping-l')
         if await b.is_visible() and await b.get_attribute("aria-expanded") == "false":
             await b.click()
 
 
-NEW_OPEN = "() => { const i = document.querySelector('#jnCorpo #novoItem'); return !!(i && i.getClientRects().length); }"
+NEW_OPEN = "() => { const i = document.querySelector('#window-body #new-item'); return !!(i && i.getClientRects().length); }"
 
 
 async def new_entry(pg):
@@ -194,9 +194,9 @@ async def add(pg, name, where=None, other=False):
     """Abre o Novo item (se fechado), escreve o nome e toca no Adicionar (outro: no Adicionar e abrir outro)."""
     await new_entry(pg)
     if where is not None:
-        await pg.click(f'#novoSetorEsc [data-v="{where}"]')  # O Onde comprar em botões
-    await pg.fill("#novoItem", name)
-    await pg.click("#addOutro" if other else "#addOk")
+        await pg.click(f'#new-aisle-choice [data-v="{where}"]')  # O Onde comprar em botões
+    await pg.fill("#new-item", name)
+    await pg.click("#add-other" if other else "#addOk")
 
 
 # as abas: o papel, a altura, quantas têm ícone e se todas cabem inteiras na barra
@@ -216,7 +216,7 @@ FOLDS = """(sel) => [...document.querySelectorAll(sel)].filter((d) => d.getClien
 
 async def open_actions(root):
     """As Ações de uma oferta ou de uma loja (o botão que mostra os outros embaixo): `raiz` é a página ou a linha; vale a primeira. Aberta, fica."""
-    b = root.locator(".abre-acoes").first
+    b = root.locator(".opener-actions").first
     if await b.get_attribute("aria-expanded") == "false":
         await b.click()
 
@@ -245,12 +245,12 @@ async def did_notify(pg, sentence, s=8):
 
 async def close_dialog(pg):
     """O X da janela aberta; o «Salvar as mudanças?», se vier, descarta. Espera a entrada dela sair do histórico."""
-    if await pg.locator("#janela").is_hidden():
+    if await pg.locator("#window").is_hidden():
         return
-    await pg.click("#jnX")
-    if await pg.locator("#sairJn").is_visible():
-        await pg.click("#sairDescartar")
-    await waits(pg, "() => document.getElementById('janela').hidden && !(history.state && history.state.janela)")
+    await pg.click("#window-x")
+    if await pg.locator("#leave-window").is_visible():
+        await pg.click("#leave-discard-button")
+    await waits(pg, "() => document.getElementById('window').hidden && !(history.state && history.state.janela)")
 
 
 # O mesmo toque antes do fill de um Locator (o pg.fill, no pagina)
@@ -288,7 +288,7 @@ async def page(p, width=390, height=844, dark_tone=True, args=None, permissions=
         await ctx.add_init_script("try{var k='ofertas-bairro:ui',u=JSON.parse(localStorage.getItem(k))||{};['agruparFechado','verFechado','repAgruparFechado','lojasFiltrosFechado','relFiltrosFechado']"
                                   ".forEach(function(x){if(!(x in u))u[x]=false;});localStorage.setItem(k,JSON.stringify(u));}catch(e){}")
     if open_items:
-        await ctx.add_init_script("new MutationObserver(function(){document.querySelectorAll('#wish details.i-acoes-det:not([open]),#wish details.i-outras:not([open])')"
+        await ctx.add_init_script("new MutationObserver(function(){document.querySelectorAll('#wish details.i-actions-detail:not([open]),#wish details.i-more:not([open])')"
                                   ".forEach(function(d){d.open=true;});}).observe(document,{childList:true,subtree:true});")
     pg = await ctx.new_page()
     # No celular, o calm_keyboard só deixa o app pôr o foco num campo depois do toque nele (nada abre o teclado sozinho); o pg.fill dos testes põe o

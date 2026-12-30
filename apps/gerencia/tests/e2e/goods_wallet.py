@@ -22,20 +22,20 @@ with sync_playwright() as p:
     pg.goto(B); pg.wait_for_timeout(800)
     if pg.locator('[data-a="carregar-exemplo"]').count(): pg.click('[data-a="carregar-exemplo"]'); pg.wait_for_timeout(1500)
     pg.click('#nav [data-v="investimentos"]'); pg.wait_for_timeout(400)
-    pg.click('#filtros-invest'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado
+    pg.click('#filters-invest'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado
     for f, n in (('todos', 1), ('meus', 1), ('terc', 0)):
         pg.click(f'[data-a="filtro"][data-v="{f}"]'); pg.wait_for_timeout(300)
-        is_equal(pg.locator('.inv-ro').count(), n, f'cartão dos bens no filtro {f}: {n}')
+        is_equal(pg.locator('.invest-ro').count(), n, f'cartão dos bens no filtro {f}: {n}')
     pg.click('[data-a="filtro"][data-v="meus"]'); pg.wait_for_timeout(300)
-    c = pg.locator('.inv-ro'); c.scroll_into_view_if_needed()
+    c = pg.locator('.invest-ro'); c.scroll_into_view_if_needed()
     txt = c.inner_text().split('\n')
     is_equal(txt[:5], ['Bens da casa', 'R$ 5.500,00', 'InventarIA · 2 itens', 'Só leitura', 'Meu'], 'cartão: nome, total, itens, só leitura e dono')
     near(values(c.inner_text())[1], round((3000 * 0.20 + 2500 * 0.10) / 12, 2), 'cartão: perde por mês (a perda do ano / 12)')
     has(c.inner_text(), 'o valor muda no InventarIA', 'cartão: diz onde muda o valor')
     photo(pg, c, f'{SP}/shots/bens-carteira.png')
     c.click(); pg.wait_for_timeout(400)
-    is_equal(pg.inner_text('.folha-cab h2'), 'Bens da casa', 'o cartão abre Bens da casa')
-    evo = pg.inner_text('.bens-evo')
+    is_equal(pg.inner_text('.dialog-header h2'), 'Bens da casa', 'o cartão abre Bens da casa')
+    evo = pg.inner_text('.assets-evo')
     for years, v in zip((1, 5, 10), values(evo)):
         near(v, round(at(years)), f'quanto valem em {years} {"ano" if years == 1 else "anos"} (cada categoria perde a sua taxa)', tol=0.6)
     is_equal(len(values(evo)), 3, 'em 1, 5 e 10 anos')

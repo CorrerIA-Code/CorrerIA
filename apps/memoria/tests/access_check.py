@@ -28,7 +28,7 @@ MEASURE_JS = """(el) => { const c = el.renderRoot.querySelector('#quem-abre'), r
     corta: [...c.querySelectorAll('.seg button, .pick span')].filter((x) => x.scrollWidth > x.clientWidth + 1).length, seg: Math.round(r(c.querySelector('.seg')).width), sub: sub && Math.round(r(sub).width),
     linhas: Math.max(...[...c.querySelectorAll('.seg button')].map((x) => { const g = document.createRange(); g.selectNodeContents([...x.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).pop()); return g.getClientRects().length; })),
     sai: document.documentElement.scrollWidth > innerWidth }; }"""
-ORDER = "(el) => [...el.renderRoot.querySelectorAll('[role=tabpanel] .mais-head h2')].map((x) => x.textContent.trim())"
+ORDER = "(el) => [...el.renderRoot.querySelectorAll('[role=tabpanel] .more-head h2')].map((x) => x.textContent.trim())"
 
 with sync_playwright() as p:
     b = p.chromium.launch()

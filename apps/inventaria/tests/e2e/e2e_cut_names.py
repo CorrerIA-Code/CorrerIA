@@ -30,8 +30,8 @@ GRID = """(sel) => { const g = document.querySelector(sel), f = [...g.children].
   return { linhas: Object.keys(tops).sort((a, b) => a - b).map((t) => tops[t]), vao: Math.round(g.getBoundingClientRect().right - f[f.length - 1].getBoundingClientRect().right), larguras: [...new Set(f.map((x) => Math.round(x.getBoundingClientRect().width)))] }; }"""
 
 # o alto de uma lista: [o bloco, aberto, o escolhido ao lado do nome]
-TOP_EDGE = """() => [...document.querySelectorAll('.filtros-h, .agrupar-l')].filter((b) => b.getClientRects().length).map((b) => [b.id, b.getAttribute('aria-expanded') === 'true',
-  ((b.querySelector('.filtros-val, .agrupar-val') || {}).textContent || '').replace(/\\s+/g, ' ').trim()])"""
+TOP_EDGE = """() => [...document.querySelectorAll('.filters-h, .grouping-l')].filter((b) => b.getClientRects().length).map((b) => [b.id, b.getAttribute('aria-expanded') === 'true',
+  ((b.querySelector('.filters-val, .grouping-val') || {}).textContent || '').replace(/\\s+/g, ' ').trim()])"""
 # num título de grupo e numa linha: o texto que passa por cima de outro (medido pelas letras à vista, não pela caixa)
 FINDS = """(raiz) => { const letras = (e) => { if (e.matches('svg')) return [e.getBoundingClientRect()]; const out = [];
     const corta = (q, p) => { let r = q; for (; ; p = p.parentElement) { if (getComputedStyle(p).overflowX !== 'visible') { const k = p.getBoundingClientRect(); r = { left: Math.max(r.left, k.left), top: Math.max(r.top, k.top), right: Math.min(r.right, k.right), bottom: Math.min(r.bottom, k.bottom) }; } if (p === e) return r; } };
@@ -41,11 +41,11 @@ FINDS = """(raiz) => { const letras = (e) => { if (e.matches('svg')) return [e.g
   const bate = (a, b) => a.some((x) => b.some((y) => x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 3 && y.top < x.bottom - 3)), out = [];
   const confere = (l, sels) => { const ps = sels.map((s) => l.querySelector(s)).filter((e) => e && e.getClientRects().length).map((e) => [e.getAttribute('class') || e.localName, letras(e)]);
     for (let i = 0; i < ps.length; i++) for (let k = i + 1; k < ps.length; k++) if (bate(ps[i][1], ps[k][1])) out.push(`${l.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40)}: ${ps[i][0]} e ${ps[k][0]}`); };
-  document.querySelectorAll(raiz + ' .zone > .zone-h').forEach((h) => { if (h.getClientRects().length) confere(h, ['h3', '.zs', '.seta']); });
+  document.querySelectorAll(raiz + ' .zone > .zone-h').forEach((h) => { if (h.getClientRects().length) confere(h, ['h3', '.zs', '.arrow']); });
   document.querySelectorAll(raiz + ' .ilist > li').forEach((l) => { if (l.getClientRects().length) confere(l, ['.nm', '.meta', '.iv', '.iacts']); });
   return out; }"""
 # os botões da venda na linha: [o nome, o ícone, o ícone ao lado (antes do texto, no meio da altura dele)]
-SALE = """(raiz) => [...document.querySelectorAll(raiz + ' .iacts .ia-lg')].filter((b) => b.getClientRects().length).map((b) => { const i = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('.ia-t').getBoundingClientRect();
+SALE = """(raiz) => [...document.querySelectorAll(raiz + ' .iacts .ai-lg')].filter((b) => b.getClientRects().length).map((b) => { const i = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('.ai-t').getBoundingClientRect();
   return [b.textContent.trim(), b.querySelector('use').getAttribute('href'), i.right <= t.left + 0.5 && Math.abs(i.top + i.height / 2 - t.top - t.height / 2) < 3]; })"""
 
 
@@ -82,7 +82,7 @@ async def sales(r, b, items):
         r.check(all(x["ib"] >= 160 and not x["cortado"] for x in ls), f"[{size}] Vendas: o nome inteiro")
         await r.shot(pg, f"vendas-{size}")
         for screen, root in (("#/itens", "#results"), ("#/c/sala", "#zones")):
-            await r.open(pg, screen, f"{root} .ia-li")
+            await r.open(pg, screen, f"{root} .ai-li")
             ls = await pg.evaluate(ROWS, root)
             vs = [x for x in ls if x["venda"]]
             r.check(vs and all(x["ib"] >= 160 and not x["cortado"] for x in vs), f"[{size}] {screen}: o nome do item à venda com lugar ({vs})")
@@ -122,10 +122,10 @@ async def alert(r, b):
         await r.open(pg, "#/", "#view .sec")
         await pg.click('.tabbar [data-act="add-menu"]')
         await pg.locator("dialog[open]", has_text="Nota fiscal").get_by_text("Nota fiscal").first.click()
-        await pg.wait_for_selector(".nfce-pend summary")
-        c = await pg.evaluate(CONTRAST, [".nfce-pend .av-t", ".nfce-pend .av-n"])
+        await pg.wait_for_selector(".nfce-pending summary")
+        c = await pg.evaluate(CONTRAST, [".nfce-pending .av-t", ".nfce-pending .av-n"])
         r.check(all(x and x >= 7 for x in c), f"[{theme_name}] Pendentes de lançamento e a contagem com contraste ({c})")
-        ic, text = await pg.evaluate("() => ['.nfce-pend > summary > .ic', '.nfce-pend .av-t'].map((s) => getComputedStyle(document.querySelector(s)).color)")
+        ic, text = await pg.evaluate("() => ['.nfce-pending > summary > .ic', '.nfce-pending .av-t'].map((s) => getComputedStyle(document.querySelector(s)).color)")
         r.check(ic != text, f"[{theme_name}] o âmbar fica no ícone ({ic}, {text})")
         await r.shot(pg, f"nota-pendente-{theme_name}")
         await ctx.close()
@@ -181,7 +181,7 @@ async def rooms(r, b):
         r.check(all(t.endswith(("item", "itens")) for t in m["textos"]), f"[{size}] só a quantidade de itens ({m['textos'][:3]})")
         r.check(await pg.evaluate(OVERFLOW), f"[{size}] nada passa da largura")
         await r.shot(pg, f"comodos-{size}")
-        await pg.fill('.rooms-busca input[type="search"]', "nada com esse nome")
+        await pg.fill('.rooms-search input[type="search"]', "nada com esse nome")
         await pg.wait_for_selector('[data-busca-nada="comodos"]:not([hidden])')
         r.eq(await pg.evaluate("document.querySelector('.ilist.rooms').parentElement.getClientRects().length"), 0, f"[{size}] a busca que não acha nada não deixa um cartão vazio")
         await ctx.close()
@@ -217,11 +217,11 @@ async def choices(r, b):
     for size, theme_name in (("estreito", "dark"), ("c390", "light"), ("t1000", "light"), ("pc", "dark")):
         ctx, pg = await r.page(b, size, theme_name, user="Ana", user_id="u-ana")
         await r.open(pg, "#/config/opcoes", "#p-news-opts")
-        await pg.wait_for_selector('.quem-p[data-id="person.carla"]', timeout=8000)
-        r.eq(await pg.evaluate(MEASUREMENT, '.quem-p[data-id="person.beto"]'), await pg.evaluate(MEASUREMENT, '#p-news-opts .chips.colunas > button.chip[aria-pressed="false"]'), f"[{size} {theme_name}] o botão da pessoa com a medida do A cada")
-        g = await pg.evaluate(GRID, ".quem")
+        await pg.wait_for_selector('.who-p[data-id="person.carla"]', timeout=8000)
+        r.eq(await pg.evaluate(MEASUREMENT, '.who-p[data-id="person.beto"]'), await pg.evaluate(MEASUREMENT, '#p-news-opts .chips.columns > button.chip[aria-pressed="false"]'), f"[{size} {theme_name}] o botão da pessoa com a medida do A cada")
+        g = await pg.evaluate(GRID, ".who")
         r.check(g["vao"] <= 1 and g["linhas"] in ([2, 1], [3]), f"[{size} {theme_name}] a última pessoa, sozinha na linha, vai até a borda ({g})")
-        c = await pg.evaluate(CONTRAST, ['.quem-p[data-id="person.carla"] b', '.quem-p[data-id="person.beto"] b', '.quem-p[data-id="person.beto"] span'])
+        c = await pg.evaluate(CONTRAST, ['.who-p[data-id="person.carla"] b', '.who-p[data-id="person.beto"] b', '.who-p[data-id="person.beto"] span'])
         r.check(all(x and x >= 4.5 for x in c[:2]) and (c[2] is None or c[2] >= 4.5), f"[{size} {theme_name}] o nome marcado, o outro e o «sem celular» com contraste ({c})")
         await ctx.close()
     for size in ("estreito", "c390"):
@@ -240,8 +240,8 @@ async def choices(r, b):
     await pg.locator(".irow.selr").first.click()
     await pg.click('.selbar [data-act="sel-change"]')
     await pg.wait_for_selector('dialog[open] [name="bk-venda"]', state="attached")
-    if await pg.locator("dialog[open] .dobrar-tudo[data-estado='abrir']").count():
-        await pg.click("dialog[open] .dobrar-tudo[data-estado='abrir']")
+    if await pg.locator("dialog[open] .fold-all-button[data-estado='abrir']").count():
+        await pg.click("dialog[open] .fold-all-button[data-estado='abrir']")
     # com qualquer número de cômodos (tirando do fim), nenhuma linha do meio com um vão
     holes = await pg.evaluate("""() => { const g = document.querySelector('[name="bk-room"]').closest('.chips'), tirados = [], out = [];
       for (let k = 0; k < 5; k++) { if (k) { const u = g.lastElementChild; tirados.unshift(u); u.remove(); }
@@ -252,7 +252,7 @@ async def choices(r, b):
       g.append(...tirados); return out; }""")
     r.eq(holes, [], "[pc] Alterar, Cômodo: nenhum vão no meio da grade, com qualquer número de escolhas")
     await pg.evaluate("() => { document.querySelector('[name=\"bk-venda\"]').closest('.chips').id = 'teste-venda'; }")
-    await pg.wait_for_function("() => document.querySelector('#teste-venda').matches('.sc-linha')")
+    await pg.wait_for_function("() => document.querySelector('#teste-venda').matches('.choice-line')")
     g = await pg.evaluate(GRID, "#teste-venda")
     r.eq([g["linhas"], g["vao"], len(g["larguras"])], [[3], 0, 1], f"[pc] Manter, Sim e Não numa linha, do mesmo tamanho ({g})")
     await ctx.close()
@@ -291,12 +291,12 @@ async def groups(r, b):
             await r.open(pg, screen, f"{root} .ilist > li")
             r.eq(await pg.evaluate(FINDS, root), [], f"[{size} {theme_name}] {screen}: nenhum texto por cima de outro")
             WIDTHS = "(sel) => [...document.querySelectorAll(sel + ' .nm')].filter((n) => n.getClientRects().length).map((n) => Math.round(n.getBoundingClientRect().width))"
-            ns = await pg.evaluate(WIDTHS, f"{root} .ilist > li:not(.dur-li)")
+            ns = await pg.evaluate(WIDTHS, f"{root} .ilist > li:not(.duration-li)")
             # o menor é o do apartamento de sete dígitos no Agora a 360 px (145 px no Windows, 139 no Linux, com a letra mais larga)
             r.check(min(ns) >= 130, f"[{size} {theme_name}] {screen}: o nome com lugar ({min(ns)} px no menor)")
             # O Consumíveis acabando do Agora tem a linha da tela Consumíveis, com a data à direita do nome (a 320 px, 135 px no Windows, 127 no
             # Linux)
-            ns = await pg.evaluate(WIDTHS, f"{root} .ilist > li.dur-li")
+            ns = await pg.evaluate(WIDTHS, f"{root} .ilist > li.duration-li")
             r.check((min(ns) >= 120) if screen == "#/" else not ns, f"[{size} {theme_name}] {screen}: o nome do consumível com lugar ({ns})")
             r.check(await pg.evaluate(OVERFLOW), f"[{size} {theme_name}] {screen}: nada passa da largura")
         await r.shot(pg, f"linhas-{size}")

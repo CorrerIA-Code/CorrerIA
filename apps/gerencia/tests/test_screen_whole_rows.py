@@ -79,13 +79,13 @@ class TestRows1192(Screen):
         self.box()
         for w in (320, 390, 1000, 1280):
             self.width(w)
-            self.assertGreaterEqual(self.account("#app .lanc"), 5)
-            self.assertEqual(self.clipped("#app .lanc-t b, #app .lanc-t span, #app .lanc-d b, #app .cx-grupo-t b"), [], f"{w} px: nada cortado")
-            self.assertEqual(self.on_top("#app .lanc", ".lanc-t b", ".lanc-d b"), [], f"{w} px: o nome fora de cima do valor")
-            self.assertEqual(self.on_top("#app .lanc", ".lanc-t span", ".lanc-d .tag"), [], f"{w} px: a frase fora de cima da situação")
+            self.assertGreaterEqual(self.account("#app .entry"), 5)
+            self.assertEqual(self.clipped("#app .entry-t b, #app .entry-t span, #app .entry-d b, #app .cash-group-t b"), [], f"{w} px: nada cortado")
+            self.assertEqual(self.on_top("#app .entry", ".entry-t b", ".entry-d b"), [], f"{w} px: o nome fora de cima do valor")
+            self.assertEqual(self.on_top("#app .entry", ".entry-t span", ".entry-d .tag"), [], f"{w} px: a frase fora de cima da situação")
             self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"), w)
         self.width(390)
-        t = self.text('#app .lanc[data-id="l-esc"]')
+        t = self.text('#app .entry[data-id="l-esc"]')
         self.assertIn(NAME, t)
         self.assertIn("Educação · Banco Azul · Ana · parcela 8/10", " ".join(t.split()), "de quem é e qual parcela, sem abrir")
 
@@ -93,34 +93,34 @@ class TestRows1192(Screen):
         self.box()
         self.width(390)
         # sem a situação embaixo do valor (paga), a frase de uma linha só ocupa a largura do nome e do valor
-        sentence, value = self.rectangle('#app .lanc[data-id="l-sal"] .lanc-t > span'), self.rectangle('#app .lanc[data-id="l-sal"] .lanc-d > b')
+        sentence, value = self.rectangle('#app .entry[data-id="l-sal"] .entry-t > span'), self.rectangle('#app .entry[data-id="l-sal"] .entry-d > b')
         self.assertAlmostEqual(sentence["d"], value["d"], delta=1.5)
         self.assertGreaterEqual(sentence["y"], value["b"] - 4, "embaixo do valor")
         # numa palavra que não cabe ao lado do valor, o valor desce (a palavra não se parte)
         self.width(320)
-        name, value = self.rectangle('#app .lanc[data-id="l-cond"] .lanc-t > b'), self.rectangle('#app .lanc[data-id="l-cond"] .lanc-d > b')
+        name, value = self.rectangle('#app .entry[data-id="l-cond"] .entry-t > b'), self.rectangle('#app .entry[data-id="l-cond"] .entry-d > b')
         self.assertLess(name["h"], 30, "Condomínio numa linha só")
         self.assertTrue(value["y"] >= name["b"] - 2 or value["x"] >= name["x"] + 60)
 
     def test_uma_coluna_ate_1199_e_duas_dali_em_diante(self):
         self.box()
-        columns = "new Set([...document.querySelectorAll('#app .cx-grupo .cx-it')].map(e => Math.round(e.getBoundingClientRect().left)).filter(Boolean)).size"
+        columns = "new Set([...document.querySelectorAll('#app .cash-group .cash-it')].map(e => Math.round(e.getBoundingClientRect().left)).filter(Boolean)).size"
         for w, n in ((1000, 1), (1199, 1), (1200, 2), (1280, 2)):
             self.width(w)
             if n == 1:
-                self.assertLessEqual(self.js("[...document.querySelectorAll('#app .cx-it')].filter(e => getComputedStyle(e).display !== 'contents').length"), 0, w)
+                self.assertLessEqual(self.js("[...document.querySelectorAll('#app .cash-it')].filter(e => getComputedStyle(e).display !== 'contents').length"), 0, w)
             else:
                 self.assertGreaterEqual(self.js(columns), 1, w)
-                self.assertEqual(self.js("getComputedStyle(document.querySelector('#app .cx-itens')).gridTemplateColumns.split(' ').length"), 2, w)
+                self.assertEqual(self.js("getComputedStyle(document.querySelector('#app .cash-items')).gridTemplateColumns.split(' ').length"), 2, w)
 
     # ---- a fatura
     def test_a_fatura_diz_o_banco_e_embaixo_de_quem_e_quando_vence(self):
         self.box()
-        fat = '#app .lanc.fatura[data-v^="k-ana|"]'
-        self.assertEqual(self.text(fat + " .lanc-t > b"), "Fatura Banco Azul")
-        self.assertEqual(self.text(fat + " .fat-abre").strip(), "Ana · vence 12/11 · 2 compras")
+        fat = '#app .entry.invoice[data-v^="k-ana|"]'
+        self.assertEqual(self.text(fat + " .entry-t > b"), "Fatura Banco Azul")
+        self.assertEqual(self.text(fat + " .invoice-opener").strip(), "Ana · vence 12/11 · 2 compras")
         self.assertNotIn("toque", self.screen(), "a seta diz que abre")
-        turnover = "getComputedStyle(document.querySelector('" + fat + " .fat-abre svg')).transform"
+        turnover = "getComputedStyle(document.querySelector('" + fat + " .invoice-opener svg')).transform"
         self.assertEqual(self.js(f"document.querySelector('{fat}').getAttribute('aria-expanded')"), "false")
         self.assertEqual(self.js(turnover), "none", "fechada, a seta para o lado")
         self.click(fat)
@@ -128,7 +128,7 @@ class TestRows1192(Screen):
         self.assertEqual(self.js(f"document.querySelector('{fat}').getAttribute('aria-expanded')"), "true")
         self.assertIn("matrix(0, 1, -1, 0", self.js(turnover), "aberta, para baixo")
         # quem ouve a tela sabe de qual cartão é o botão de pagar
-        self.assertIn("Banco Azul · Ana", self.js("document.querySelector('#app button.visto[data-a=\"fatura-pagar\"][data-v^=\"k-ana|\"]').getAttribute('aria-label')"))
+        self.assertIn("Banco Azul · Ana", self.js("document.querySelector('#app button.watched[data-a=\"fatura-pagar\"][data-v^=\"k-ana|\"]').getAttribute('aria-label')"))
 
     # ---- o Agora
     def test_resumo_e_avisos_inteiros(self):
@@ -149,25 +149,25 @@ class TestRows1192(Screen):
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=much))
         for w in (320, 390, 1000, 1100, 1280, 1440):
             self.width(w)
-            self.assertEqual(self.on_top("#app .cxv-l", ".cxv-k", ".cxv-v"), [], f"{w} px: o valor fora de cima do nome")
-            self.assertEqual(self.on_top("#app .cxv-l", ".cxv-s", ".cxv-v"), [], f"{w} px: e da previsão")
-            self.assertEqual(self.clipped("#app .cxv-v"), [], w)
-            ent, leaves = self.rectangle("#app .cxv-l.ent .cxv-v"), self.rectangle("#app .cxv-l.sai .cxv-v")
-            if abs(self.rectangle("#app .cxv-l.ent")["y"] - self.rectangle("#app .cxv-l.sai")["y"]) < 2:
+            self.assertEqual(self.on_top("#app .cash-view-l", ".cash-view-k", ".cash-view-v"), [], f"{w} px: o valor fora de cima do nome")
+            self.assertEqual(self.on_top("#app .cash-view-l", ".cash-view-s", ".cash-view-v"), [], f"{w} px: e da previsão")
+            self.assertEqual(self.clipped("#app .cash-view-v"), [], w)
+            ent, leaves = self.rectangle("#app .cash-view-l.incoming .cash-view-v"), self.rectangle("#app .cash-view-l.outgoing .cash-view-v")
+            if abs(self.rectangle("#app .cash-view-l.incoming")["y"] - self.rectangle("#app .cash-view-l.outgoing")["y"]) < 2:
                 self.assertAlmostEqual(ent["y"], leaves["y"], delta=1.5, msg=f"{w} px: os dois na mesma altura")
 
     # ---- os Fixos
     def test_fixos_o_valor_do_titulo_desce_quando_nao_cabe(self):
         self.open_(base(bancos=BANKS, recorrencias=RECURRINGS))
         self.go_to_more("caixa")
-        tit, val = '#app .mais-head .mais-t > h2', '#app .mais-head .mais-t > .mais-aside'
+        tit, val = '#app .more-head .more-t > h2', '#app .more-head .more-t > .more-aside'
         self.width(320)
         a, b = self.rectangle(tit), self.rectangle(val)
         self.assertGreaterEqual(b["y"], a["b"] - 4, "em 320, o valor embaixo de Recebimentos")
-        self.assertEqual(self.on_top("#app .mais-head", "h2", ".mais-aside"), [])
-        self.assertEqual(self.clipped("#app .op-t b, #app .op-t span, #app .mais-head h2"), [])
+        self.assertEqual(self.on_top("#app .more-head", "h2", ".more-aside"), [])
+        self.assertEqual(self.clipped("#app .op-t b, #app .op-t span, #app .more-head h2"), [])
         self.width(390)
-        self.assertEqual(self.on_top("#app .mais-head", "h2", ".mais-aside"), [])
+        self.assertEqual(self.on_top("#app .more-head", "h2", ".more-aside"), [])
         self.assertEqual(self.clipped("#app .op-t b, #app .op-t span"), [])
         self.assertIn(NAME, self.screen())
         self.width(1280)
@@ -179,8 +179,8 @@ class TestRows1192(Screen):
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=ENTRY_LIST))
         for w in (1000, 1280, 1920):
             self.width(w)
-            side = self.rectangle("#lado")
-            nums = self.js("[...document.querySelectorAll('#lado .sl-num')].map(e => Math.round(e.getBoundingClientRect().right))")
+            side = self.rectangle("#sidebar")
+            nums = self.js("[...document.querySelectorAll('#sidebar .sl-num')].map(e => Math.round(e.getBoundingClientRect().right))")
             self.assertGreaterEqual(len(nums), 2)
             self.assertEqual(len(set(nums)), 1, f"{w} px: os valores alinhados")
             self.assertLess(nums[0], side["d"] - 8, f"{w} px: dentro da barra")
@@ -212,8 +212,8 @@ class TestMoney1192(Screen):
     def test_faltou_quando_sai_mais_do_que_entra(self):
         missing = [dict(ENTRY_LIST[0], valor=1000), dict(ENTRY_LIST[2], valor=3200, pago=True)]
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=missing))
-        self.assertEqual(self.text("#app .cxv-l.sob .cxv-k").strip(), "Faltou")
-        self.assertEqual(self.text("#app .cxv-l.sob .cxv-v"), "R$ 2.200", "a palavra já diz o sinal")
+        self.assertEqual(self.text("#app .cash-view-l.under .cash-view-k").strip(), "Faltou")
+        self.assertEqual(self.text("#app .cash-view-l.under .cash-view-v"), "R$ 2.200", "a palavra já diz o sinal")
         self.go_to("caixa")
         self.assertRegex(" ".join(self.screen().split()), r"Faltou R\$ 2\.200")
         self.assertNotIn("Sobrou", self.screen())
@@ -221,7 +221,7 @@ class TestMoney1192(Screen):
         self.assertRegex(" ".join(self.screen().split()), r"Faltou por mês, em média")
         # e com sobra, como sempre
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=[dict(ENTRY_LIST[0], valor=3200), dict(ENTRY_LIST[2], valor=1000, pago=True)]))
-        self.assertEqual((self.text("#app .cxv-l.sob .cxv-k").strip(), self.text("#app .cxv-l.sob .cxv-v")), ("Sobrou", "R$ 2.200"))
+        self.assertEqual((self.text("#app .cash-view-l.under .cash-view-k").strip(), self.text("#app .cash-view-l.under .cash-view-v")), ("Sobrou", "R$ 2.200"))
 
 
 SALARY = dict(RECURRINGS[0], id="r-sal", valor=5000, descontos=[{"id": "d1", "descricao": "INSS", "valor": 500}])
@@ -240,14 +240,14 @@ class TestNumbers1192(Screen):
         self.click('#app [data-a="cx-modo"][data-v="lista"]')
         self.assertIn("2 descontos · líquido R$ 4.200", self.text("#app .desc-tog"))
         self.go_to_more("caixa")
-        self.assertEqual(self.text('#fixos-rec .banco-row[data-id="r-sal"] .op-n small'), "líquido R$ 4.200")
+        self.assertEqual(self.text('#fixos-rec .bank-row[data-id="r-sal"] .op-n small'), "líquido R$ 4.200")
         # sem o gasto ligado, só os descontos; sem nada, o valor padrão
         self.open_(base(bancos=BANKS, recorrencias=[SALARY, dict(PLAN_DATA, fim="2026-10")]), ui={"tab": "mais", "maisTela": "caixa"})
-        self.assertEqual(self.text('#fixos-rec .banco-row[data-id="r-sal"] .op-n small'), "líquido R$ 4.500", "o gasto que já acabou não conta")
+        self.assertEqual(self.text('#fixos-rec .bank-row[data-id="r-sal"] .op-n small'), "líquido R$ 4.500", "o gasto que já acabou não conta")
         self.open_(base(bancos=BANKS, recorrencias=[dict(SALARY, descontos=[]), PLAN_DATA]), ui={"tab": "mais", "maisTela": "caixa"})
-        self.assertEqual(self.text('#fixos-rec .banco-row[data-id="r-sal"] .op-n small'), "líquido R$ 4.700", "só o gasto ligado")
+        self.assertEqual(self.text('#fixos-rec .bank-row[data-id="r-sal"] .op-n small'), "líquido R$ 4.700", "só o gasto ligado")
         self.open_(base(bancos=BANKS, recorrencias=[dict(SALARY, descontos=[])]), ui={"tab": "mais", "maisTela": "caixa"})
-        self.assertEqual(self.text('#fixos-rec .banco-row[data-id="r-sal"] .op-n small'), "padrão")
+        self.assertEqual(self.text('#fixos-rec .bank-row[data-id="r-sal"] .op-n small'), "padrão")
 
     def test_datas_curtas_com_o_zero(self):
         self.open_(base())
@@ -275,26 +275,26 @@ class TestNumbers1192(Screen):
 
     def test_milhas_com_o_ponto_ao_digitar(self):
         self.open_(base(bancos=BANKS, beneficios=[MILES]), ui={"tab": "mais", "maisTela": "beneficios"})
-        self.click('#beneficios .mil-row [data-a="ben-editar"]')
-        fields = "['fben-saldo', 'fben-pede', 'fben-tem'].map(i => document.getElementById(i).value)"
+        self.click('#beneficios .miles-row [data-a="ben-editar"]')
+        fields = "['fben-balance', 'fben-asks', 'fben-has'].map(i => document.getElementById(i).value)"
         self.assertEqual(self.js(fields), ["12.300", "25.000", "3.200"])
         self.assertIn("O que se junta", self.sheet_text())
-        self.type_in("#fben-saldo", "1234567")
+        self.type_in("#fben-balance", "1234567")
         self.assertEqual(self.js(fields)[0], "1.234.567")
-        self.click('#folhas [data-a="fben-salvar"]:not([data-mais])')
+        self.click('#sheets [data-a="fben-salvar"]:not([data-mais])')
         self.wait()
         b = self.data()["beneficios"][0]
         self.assertEqual((b["saldo"], b["proximo"]["pede"], b["proximo"]["tem"], b["saldo_em"]), (1234567, 25000, 3200, "2026-11-02"))
         # só abrir e salvar não muda o saldo nem a data dele
-        self.click('#beneficios .mil-row [data-a="ben-editar"]')
-        self.click('#folhas [data-a="fben-salvar"]:not([data-mais])')
+        self.click('#beneficios .miles-row [data-a="ben-editar"]')
+        self.click('#sheets [data-a="fben-salvar"]:not([data-mais])')
         self.wait()
         self.assertEqual(self.data()["beneficios"][0], b)
         # e o Resgatei
-        self.click('#beneficios .mil-row [data-a="ben-usar"]')
-        self.type_in("#fben-usou", "10500")
-        self.assertEqual(self.js("document.getElementById('fben-usou').value"), "10.500")
-        self.click('#folhas [data-a="fben-usou"]')
+        self.click('#beneficios .miles-row [data-a="ben-usar"]')
+        self.type_in("#fben-used", "10500")
+        self.assertEqual(self.js("document.getElementById('fben-used').value"), "10.500")
+        self.click('#sheets [data-a="fben-usou"]')
         self.wait()
         self.assertEqual(self.data()["beneficios"][0]["usos"][-1]["qtd"], 10500)
 

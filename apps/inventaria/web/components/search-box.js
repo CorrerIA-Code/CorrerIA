@@ -12,22 +12,22 @@ export const fold = (t) => String(t == null ? "" : t).normalize("NFD").replace(/
 export const hasAll = (txt, q) => q.split(" ").every((p) => txt.includes(p));
 export const hasSearch = (k) => !!fold(SEARCH[k]);
 /* Um desenho só para a busca de toda tela e janela (a lupa dentro, só «Procurar» escrito e o X, com algo no campo) e uma frase só quando nada casa,
-   com o Limpar embaixo. O X e o Limpar (o busca-x) esvaziam o campo como quem apaga: o input dele refaz a lista */
+   com o Limpar embaixo. O X e o Limpar (o search-x) esvaziam o campo como quem apaga: o input dele refaz a lista */
 export const SEARCH_NOTHING = "Nada com esse nome. Tente outra palavra.";
-export const searchFor = (field, labelText, v = "") => html`<div class="busca-rapida">${ic("search", "sm")}<input class="input" type="search" ${attrs(field)} autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="${labelText}" .value=${valorVivo(v)}><kbd aria-hidden="true">/</kbd>
-      <button type="button" class="busca-x" data-act="busca-x" aria-label="Limpar a busca" ?hidden=${live(!v)}>${ic("close", "sm")}</button></div>`;
-export const nothingSearch = (field, attr = null, more = "") => html`<div class="busca-nada" role="status" ${attrs(attr)}><p>${SEARCH_NOTHING}</p><button type="button" class="btn" data-act="busca-x" data-campo="${field}">${ic("close")}Limpar</button>${more}</div>`;
+export const searchFor = (field, labelText, v = "") => html`<div class="search-quick">${ic("search", "sm")}<input class="input" type="search" ${attrs(field)} autocomplete="off" enterkeyhint="search" placeholder="Procurar" aria-label="${labelText}" .value=${valorVivo(v)}><kbd aria-hidden="true">/</kbd>
+      <button type="button" class="search-x" data-act="busca-x" aria-label="Limpar a busca" ?hidden=${live(!v)}>${ic("close", "sm")}</button></div>`;
+export const nothingSearch = (field, attr = null, more = "") => html`<div class="search-nothing" role="status" ${attrs(attr)}><p>${SEARCH_NOTHING}</p><button type="button" class="btn" data-act="busca-x" data-campo="${field}">${ic("close")}Limpar</button>${more}</div>`;
 /** Lado, o que vai na mesma linha, à direita do campo */
 export function searchField(k, ph, side = "") {
-  const field = searchFor({ id: `busca-${k}`, 'data-input': `busca-${k}`, 'data-busca': k }, ph, SEARCH[k]);
-  return html`${side ? html`<div class="busca-linha">${field}${side}</div>` : field}
+  const field = searchFor({ id: `search-${k}`, 'data-input': `busca-${k}`, 'data-busca': k }, ph, SEARCH[k]);
+  return html`${side ? html`<div class="search-line">${field}${side}</div>` : field}
       ${nothingSearch(`busca-${k}`, { 'data-busca-nada': k, hidden: true })}`;
 }
 /** Esconde o que não casa (sem desenhar de novo: o teclado não fecha). Configurações: os cartões; Memória: as frases. */
 export function applySearches() {
   const fields = $$("#view input[data-busca]");
   // a lista ficou curta e o campo saiu: o que ele escondia volta
-  if (!fields.length) $$("#view :is(.ilist, .nlist) > li[hidden], #view .zone.dobra-z[hidden]").forEach((x) => { x.hidden = false; });
+  if (!fields.length) $$("#view :is(.ilist, .nlist) > li[hidden], #view .zone.fold-z[hidden]").forEach((x) => { x.hidden = false; });
   for (const inp of fields) {
     const k = inp.dataset.busca, q = fold(SEARCH[k]);
     // Em Categorias, as linhas das duas listas; procurando, a lista fechada abre e a que não tem nenhuma some (o campo vazio volta como estava)
@@ -37,10 +37,10 @@ export function applySearches() {
       for (const sec of $$("#p-cats, #p-cats-cons")) {
         let n = 0;
         for (const r of $$(".catrow", sec)) { const v = !q || hasAll(fold(r.textContent), q); r.hidden = !v; n += v ? 1 : 0; }
-        const newOne = $(".nova-fim", sec);
+        const newOne = $(".new-end", sec);
         if (newOne) newOne.hidden = !!q;
         sec.hidden = !!q && !n;
-        sec.classList.toggle("fechada", !q && shut.has(foldKey(sec)));
+        sec.classList.toggle("folded", !q && shut.has(foldKey(sec)));
         if (n) someOne = true;
       }
       const nothingVal = $('#view [data-busca-nada="cats"]');
@@ -54,22 +54,22 @@ export function applySearches() {
       let someOne = false;
       for (const li of $$("#view .ilist.rooms > li")) { const v = !q || hasAll(fold(li.dataset.busca || ""), q); li.hidden = !v; if (v) someOne = true; }
       const ul = $("#view .ilist.rooms");
-      if (ul) ul.classList.toggle("buscando", !!q);
+      if (ul) ul.classList.toggle("searching", !!q);
       const nothingVal = $('#view [data-busca-nada="comodos"]');
       if (nothingVal) nothingVal.hidden = !q || someOne;
       continue;
     }
     if (k === "bens" || k === "cons" || k === "vendas" || k === "amados" || k === "conf") {
       let someOne = false;
-      for (const li of $$("#view .mscreen .ilist > li, #view .mscreen .vend-l > li")) { const v = !q || hasAll(fold(li.dataset.busca || li.textContent), q); li.hidden = !v; if (v) someOne = true; }
-      for (const z of $$("#view .mscreen .zone.dobra-z")) {
+      for (const li of $$("#view .mscreen .ilist > li, #view .mscreen .sold-l > li")) { const v = !q || hasAll(fold(li.dataset.busca || li.textContent), q); li.hidden = !v; if (v) someOne = true; }
+      for (const z of $$("#view .mscreen .zone.fold-z")) {
         const n = $$(".ilist > li:not([hidden])", z).length;
         z.hidden = !!q && !n;
-        z.classList.toggle("fechada", !q && new Set(LS.get(z.dataset.ls, [])).has(z.dataset.zk));
+        z.classList.toggle("folded", !q && new Set(LS.get(z.dataset.ls, [])).has(z.dataset.zk));
       }
-      const vend = $("#view .vendidos");
-      if (vend) { const n = $$(".vend-l > li:not([hidden])", vend).length; vend.hidden = !!q && !n; if (q && n) vend.open = true; }
-      const ssum = $("#view .mscreen .ssum:not(.sel)"), nothing0 = $("#view .vendas-nada");
+      const vend = $("#view .sold");
+      if (vend) { const n = $$(".sold-l > li:not([hidden])", vend).length; vend.hidden = !!q && !n; if (q && n) vend.open = true; }
+      const ssum = $("#view .mscreen .ssum:not(.sel)"), nothing0 = $("#view .sales-nothing");
       if (ssum) ssum.hidden = !!q;
       if (nothing0) nothing0.hidden = !!q;
       const nothingVal = $(`#view [data-busca-nada="${k}"]`);
@@ -80,7 +80,7 @@ export function applySearches() {
     // o que casa
     if (k === "pesq") {
       let someOne = false;
-      for (const sec of $$("#view #pp.pesq-tudo > section.panel")) {
+      for (const sec of $$("#view #pp.research-everything > section.panel")) {
         const lis = $$(".nlist > li[data-busca]", sec);
         let n = 0;
         for (const li of lis) { const v = !q || hasAll(fold(li.dataset.busca || ""), q); li.hidden = !v; n += v ? 1 : 0; }
@@ -94,7 +94,7 @@ export function applySearches() {
       if (nothingVal) nothingVal.hidden = !q || someOne;
       continue;
     }
-    const targets = k === "config" ? $$("#mp > section.panel, #mp > .more-panel > section.panel") : k === "mem" ? $$('#view [data-slot="memoria-ia"] .mem-lista > li') : [];
+    const targets = k === "config" ? $$("#mp > section.panel, #mp > .more-panel > section.panel") : k === "mem" ? $$('#view [data-slot="memoria-ia"] .mem-list > li') : [];
     let someOne = false;
     for (const a of targets) {
       const v = !q || hasAll(fold(a.textContent), q);

@@ -68,12 +68,12 @@ test("no site, a barra lateral mostra os apps da pessoa; um toque abre, o Ctrl f
   assert.equal(el.hidden, false);
   assert.deepEqual(r.querySelectorAll(".app").map((a) => [a.textContent.trim(), a.getAttribute("href"), a.getAttribute("aria-current")]), [["CorrerIA", "/correria", null], ["ResolvIA", "/correria/resolvia", "page"]]);
   assert.ok(r.querySelector("#raio"), "com a marca de cada um");
-  assert.equal(r.querySelector(".conta").getAttribute("href"), "/correria/-/conta");
+  assert.equal(r.querySelector(".account").getAttribute("href"), "/correria/-/conta");
   assert.ok(p.evento("click", r.querySelector("#raio")).defaultPrevented);
   assert.deepEqual(wasDone, ["correria"]);
   assert.equal(p.evento("click", r.querySelector(".app"), { ctrlKey: true }).defaultPrevented, false);
-  p.evento("click", r.querySelector(".so")); // a barra recolhida
-  p.evento("click", r.querySelector(".alto"));
+  p.evento("click", r.querySelector(".only")); // a barra recolhida
+  p.evento("click", r.querySelector(".upper"));
   assert.deepEqual(wasDone, ["correria", "a lista"]);
   el.connectedCallback(); // a tela desenhada de novo: a mesma lista
   assert.equal(el.shadowRoot, r);
@@ -82,18 +82,18 @@ test("no site, a barra lateral mostra os apps da pessoa; um toque abre, o Ctrl f
 test("no celular, o nome do app no alto abre a lista, também o que a tela desenhar depois", async () => {
   const { foi: wasDone } = page();
   const root = p.html("<app-teste></app-teste>").attachShadow({ mode: "open" });
-  p.html('<div class="tudo"><p class="eyebrow"><button class="brand marca" id="a"><b>Resolv</b></button></p><button class="side-brand marca" id="lado">ResolvIA</button></div>', root);
+  p.html('<div class="tudo"><p class="eyebrow"><button class="brand brand-mark" id="a"><b>Resolv</b></button></p><button class="side-brand brand-mark" id="sidebar">ResolvIA</button></div>', root);
   let arrived = 0;
   root.querySelector(".tudo").addEventListener("click", () => arrived++);
   siteApps.ligar(root);
   siteApps.ligar(root); // uma vez só
   const name = root.querySelector("#a");
-  assert.deepEqual([name.getAttribute("aria-label"), name.classList.contains("com-lista")], ["Módulos", true]);
+  assert.deepEqual([name.getAttribute("aria-label"), name.classList.contains("with-list")], ["Módulos", true]);
   assert.ok(p.evento("click", root.querySelector("#a b")).defaultPrevented);
   assert.deepEqual([wasDone, arrived], [["a lista"], 0], "sem ir ao Agora");
-  p.evento("click", root.querySelector("#lado"));
+  p.evento("click", root.querySelector("#sidebar"));
   assert.deepEqual([wasDone, arrived], [["a lista"], 1], "o da barra lateral continua levando ao começo");
   p.html('<p class="eyebrow"><a class="brand-word" id="b">InventarIA</a></p>', root.querySelector(".tudo"));
   await new Promise((ok) => setTimeout(ok, 0));
-  assert.ok(root.querySelector("#b").classList.contains("com-lista"));
+  assert.ok(root.querySelector("#b").classList.contains("with-list"));
 });

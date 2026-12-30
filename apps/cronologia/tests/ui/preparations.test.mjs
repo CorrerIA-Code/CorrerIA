@@ -152,7 +152,7 @@ describe("a janela Preparar", () => {
     click(dialog(app), "Novo modelo");
     app._savePrepare();
     assert.deepEqual([app.avisos.at(-1)[0], app._missing], ["Escreva o nome do modelo", "nome"]);
-    controls(dialog(app)).find((c) => /id="prep-modelo"/.test(c.attrs)).on.input({ target: { value: "Horta" } });
+    controls(dialog(app)).find((c) => /id="prep-template"/.test(c.attrs)).on.input({ target: { value: "Horta" } });
     field(app, 0, "Comprar as mudas");
     assert.doesNotMatch(text(dialog(app)), /Tirar/, "com uma só, não dá para tirar");
     const before = app.avisos.length;

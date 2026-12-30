@@ -98,7 +98,7 @@ export const DeviceMixin = (Base) =>
           ? html`<div class="imp-loading" role="status"><span class="spin">${icon("loader-circle")}</span><span>Procurando os estados…</span></div>`
           : !Array.isArray(readData)
             ? again(readData.erro, () => this._leEstados(f.id))
-            : html`<div class="chip-row grid apa-lista" role="group" aria-label="Terminou quando o estado é">
+            : html`<div class="chip-row grid appearance-list" role="group" aria-label="Terminou quando o estado é">
                 ${f.outros ? nothing : button(!f.estados.length, "Automático", "", () => this._setForm({ estados: [] }))}
                 ${itemList.map((x) => button(f.estados.includes(x.estado), x.estado, x.quer_dizer === "terminou" ? "Já reconhecido" : "", () => brand(x.estado)))}
               </div>
@@ -125,18 +125,18 @@ export const DeviceMixin = (Base) =>
               ? again(itemList.erro, () => this._readDevices())
               : rows.length
                 ? html`${rows.length > 8 ? this._searchField("aparelho", "Procurar aparelho", !sights.length) : nothing}
-                    <div class="chip-row grid apa-lista" role="group" aria-label="Quando">
+                    <div class="chip-row grid appearance-list" role="group" aria-label="Quando">
                       ${sights.map((o) => {
                         const on = f.id === o.id && f.faz === o.faz;
                         return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._escolheAparelho(o)}><span>${o.aparelho}<small class="pick-sub">${o.sub}</small></span></button>`;
                       })}
                     </div>`
                 : html`<p class="field-hint">${icon("info")}<span>${f.outros ? "Nenhum outro sensor diz o estado com palavras." : "Nenhum aparelho diz quando termina, abre ou desliga. Ligue o robô, a tomada ou o sensor no Home Assistant e abra de novo."}</span></p>`}
-          ${Array.isArray(itemList) ? html`<button type="button" class="btn outline apa-outros" @click=${() => (this._setForm({ id: "", faz: "", aparelho: "", estados: [] }), this._readDevices(!f.outros))}>${icon(f.outros ? "chevron-left" : "plus")}<span>${f.outros ? "Voltar aos conhecidos" : "Outro aparelho"}</span></button>` : nothing}
+          ${Array.isArray(itemList) ? html`<button type="button" class="btn outline appearance-others" @click=${() => (this._setForm({ id: "", faz: "", aparelho: "", estados: [] }), this._readDevices(!f.outros))}>${icon(f.outros ? "chevron-left" : "plus")}<span>${f.outros ? "Voltar aos conhecidos" : "Outro aparelho"}</span></button>` : nothing}
         </div>
         ${this._renderEstados(f)}
         <div class="sheet-actions">
-          ${f.tinha ? html`<button type="button" class="btn danger lixeira" @click=${() => this._storesDevice(null)} aria-label="Tirar o aparelho">${icon("trash")}</button>` : nothing}
+          ${f.tinha ? html`<button type="button" class="btn danger trash" @click=${() => this._storesDevice(null)} aria-label="Tirar o aparelho">${icon("trash")}</button>` : nothing}
           <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveDevice()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
         </div>`;
     }

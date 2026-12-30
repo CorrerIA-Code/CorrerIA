@@ -26,7 +26,7 @@ class Screen1134(unittest.TestCase):
         # Acima das abas, com o data-todas, e o RESEARCH_ALL desenha os cartões de todas as abas 1.150.3: ao lado do Procurar do alto, acima das abas
         # (o test_u_screen_search_all_tabs)
         self.assertIn('data-escopo="#pp" ?data-todas=${T.length > 1} hidden></button>`;', self.js)
-        self.assertIn('return html`<div class="mscreen pesq">${search}${query ? "" : bar}${keyed(', self.js)
+        self.assertIn('return html`<div class="mscreen research">${search}${query ? "" : bar}${keyed(', self.js)
         self.assertIn("${RESEARCH_ALL ? T.map(([k]) => bodies[k]()) : bodies[tab]()}", self.js)
         self.assertIn('else if (base.name === "news") { setRESEARCHALL(!!e.detail.liga); renderView(false); }', self.js)
 
@@ -42,7 +42,7 @@ class Screen1134(unittest.TestCase):
         self.assertIn('searchField("bens", "Procurar bem", foldGroups(".mscreen.bens"))', self.js)  # Ao lado do Procurar
 
     def test_o_agrupar_por_na_largura_toda(self):
-        self.assertIn(".seg.agrupar-seg { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); width: 100%; }", self.css)
+        self.assertIn(".seg.grouping-seg { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); width: 100%; }", self.css)
         self.assertNotIn("width: min(100%, 520px)", self.css)
 
     def test_catalogar_com_os_campos_que_fecham(self):
@@ -53,14 +53,14 @@ class Screen1134(unittest.TestCase):
     def test_vendido_com_a_data_no_padrao(self):
         """Os botões na grade e a Outra data com o mês no visual do app, nunca o campo de texto DD/MM/AAAA."""
         self.assertNotIn('id="vd-data"', self.js)
-        self.assertIn('<div class="chips grid" role="radiogroup" aria-labelledby="vd-dia-l">', self.js)
+        self.assertIn('<div class="chips grid" role="radiogroup" aria-labelledby="sale-form-day-l">', self.js)
         self.assertIn('<div data-vd-cal hidden></div>', self.js)
         self.assertIn('calendarCal($("[data-vd-cal]", dlg), { ate: dayPlus(1)', self.js)  # O mês pelo calendario
         self.assertIn(' ?disabled=${until && d > until}', self.js)
         self.assertIn(".tcal-d[disabled]", self.css)
 
     def test_a_busca_longe_do_titulo(self):
-        self.assertIn(".mscreen > .busca-rapida:first-child, .mscreen > .busca-linha:first-child { margin-top: 14px; }", self.css)
+        self.assertIn(".mscreen > .search-quick:first-child, .mscreen > .search-line:first-child { margin-top: 14px; }", self.css)
 
 
 if __name__ == "__main__":

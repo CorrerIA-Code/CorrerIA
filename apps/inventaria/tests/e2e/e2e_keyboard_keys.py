@@ -32,7 +32,7 @@ async def body(r, p):
     r.eq(await pg.evaluate(FOCUS), "res:" + names[0], "o Home volta ao primeiro")
     await pg.keyboard.press("ArrowUp")
     r.eq(await pg.evaluate(FOCUS), "search-q", "para cima no primeiro, volta ao campo de busca")
-    r.eq(await pg.evaluate("document.documentElement.dataset.foco"), "teclado", "andar pelas setas marca o teclado (o contorno do foco aparece)")
+    r.eq(await pg.evaluate("document.documentElement.dataset.focus"), "teclado", "andar pelas setas marca o teclado (o contorno do foco aparece)")
     r.eq(await pg.evaluate("[...document.querySelectorAll('#results .irow')].map((a) => a.tabIndex)"), [-1, -1, -1],
          "os resultados ficam fora do Tab (as setas ainda os alcançam)")
     await pg.keyboard.press("ArrowDown")
@@ -68,7 +68,7 @@ async def body(r, p):
     # com 900 px, eles voltam à grade de duas linhas ou mais
     size = pg.viewport_size
     await pg.set_viewport_size({"width": 900, "height": size["height"]})
-    await pg.wait_for_function("() => !document.querySelector('#f-room-g.sc-linha') && new Set([...document.querySelectorAll('#f-room-g button')].map((b) => Math.round(b.getBoundingClientRect().top))).size > 1", timeout=4000)
+    await pg.wait_for_function("() => !document.querySelector('#f-room-g.choice-line') && new Set([...document.querySelectorAll('#f-room-g button')].map((b) => Math.round(b.getBoundingClientRect().top))).size > 1", timeout=4000)
     pk = pg.locator("#f-room-g button")
     n = await pk.count()
     # qual opção tem o foco (a posição muda se a janela rola um pouco ao descer)

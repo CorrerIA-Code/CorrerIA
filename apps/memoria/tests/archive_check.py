@@ -86,7 +86,7 @@ with sync_playwright() as p:
         head = a.locator('[data-grupo="arquivados"] > .grp-h')  # Um grupo como os outros
         check(head.count() == 1 and " ".join(head.inner_text().split()) == "Arquivados 1 bloco" and head.get_attribute("aria-expanded") == "false", f"{tag}: Arquivados (1), folded")
         check(a.locator(".arch-row").count() == 0, f"{tag}: nothing under it until tapped")
-        check(a.evaluate("(el) => { const r = el.renderRoot; const s = r.querySelector('.shelf').getBoundingClientRect(), h = r.querySelector('.shelf-grp.arquivados').getBoundingClientRect(); return h.top > s.bottom; }"), f"{tag}: after the shelf")
+        check(a.evaluate("(el) => { const r = el.renderRoot; const s = r.querySelector('.shelf').getBoundingClientRect(), h = r.querySelector('.shelf-grp.archived').getBoundingClientRect(); return h.top > s.bottom; }"), f"{tag}: after the shelf")
         head.click()
         pg.wait_for_timeout(300)
         rows = texts(a.locator(".arch-row"))
@@ -165,12 +165,12 @@ with sync_playwright() as p:
         pg.wait_for_timeout(400)
         a.locator(".search-box input").fill("trilha")
         pg.wait_for_timeout(300)
-        check(a.locator(".folha").count() == 0 and "Nada com esse nome. Tente outra palavra." in a.locator(".page").inner_text(), f"{tag}: Buscar leaves it out")
+        check(a.locator(".page-sheet").count() == 0 and "Nada com esse nome. Tente outra palavra." in a.locator(".page").inner_text(), f"{tag}: Buscar leaves it out")
         chip = a.locator(".search-opts .pick")
         check(chip.count() == 1 and chip.inner_text().strip() == "Incluir arquivados" and chip.get_attribute("aria-pressed") == "false", f"{tag}: Incluir arquivados, off")
         chip.click()
         pg.wait_for_timeout(300)
-        goals = [" ".join(t.split()) for t in a.locator(".folha .onde").all_text_contents()]
+        goals = [" ".join(t.split()) for t in a.locator(".page-sheet .where-to").all_text_contents()]
         check(len(goals) == 2 and all(m.startswith("Viagem da serra · ") and m.endswith(" · arquivado") for m in goals), f"{tag}: with it, the sheets of the archived block, marked ({goals})")
         check(a.evaluate(OVER) == [], f"{tag}: nothing out of the screen in Buscar {a.evaluate(OVER)}")
         pg.screenshot(path=str(SHOTS / f"arquivar-{scheme}-{w}-buscar.png"))
@@ -178,12 +178,12 @@ with sync_playwright() as p:
         a.evaluate("(el) => { for (const p of el._data.pages) if (p.block === 'viagem00001') p.updated = Date.now(); el.requestUpdate(); }")
         a.locator(".search-box input").fill("domingo")
         pg.wait_for_timeout(300)
-        goals = [" ".join(t.split()) for t in a.locator(".folha .onde").all_text_contents()]
+        goals = [" ".join(t.split()) for t in a.locator(".page-sheet .where-to").all_text_contents()]
         arch = [m.endswith(" · arquivado") for m in goals]
         check(len(goals) == 3 and arch == [False, False, True], f"{tag}: the sheet of the archived block after the others ({goals})")
         a.locator(".search-box input").fill("")
         pg.wait_for_timeout(300)
-        names = a.locator(".folha .onde > span:first-child").all_text_contents()
+        names = a.locator(".page-sheet .where-to > span:first-child").all_text_contents()
         check(len(names) == 10 and names[-2:] == ["Viagem da serra"] * 2 and "Viagem da serra" not in names[:-2], f"{tag}: the sheets of the archived block after the others ({names})")
         pg.reload()
         a.locator(".page-title").first.wait_for()

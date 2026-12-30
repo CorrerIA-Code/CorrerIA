@@ -45,7 +45,7 @@ const noShare = () => !!S.backups && S.backups.disponivel === false;
 function backupNote() {
   const t = noShare() ? NO_SHARE() : S.backups && S.backups.sem_espaco && S.d.ajustes.backup_auto !== false
     ? `O backup sozinho está parado: há menos de 2\u00a0GB livres no ${ofHome().maquina}. Libere espaço.` : '';
-  return t && html`<p class="nota bk-nota">${t}</p>`;
+  return t && html`<p class="note-text bk-note">${t}</p>`;
 }
 export function moreData() {
   // Exportar como no InventarIA, no ResolvIA e no CronologIA: uma linha por arquivo, o que ele tem e o botão. Com os dados que não abriram,
@@ -69,7 +69,7 @@ export function moreData() {
       </ul></section>
     <section class="card" id="backup">${moreHeader('archive', 'Backup na pasta share')}
       ${moreLead(html`Cópia completa em <code>share/gerencia</code>. ${ofHome().backups('GerencIA')}`)}
-      ${owner ? html`<div class="btns-2 bk-acoes">${create}<button class="btn" data-a="ver-backups">${ic('archive-restore')}Ver backups</button></div>` : create}
+      ${owner ? html`<div class="btns-2 bk-actions">${create}<button class="btn" data-a="ver-backups">${ic('archive-restore')}Ver backups</button></div>` : create}
       ${backupNote()}${keyRow('backup_auto', S.d.ajustes.backup_auto !== false, 'Criar backup sozinho', 'Um por semana. Ficam os 10 últimos.', undefined, doesNotDo)}</section>
     ${tablesCard()}
     ${owner ? html`<section class="card" id="importar">${moreHeader('upload', 'Importar')}
@@ -82,7 +82,7 @@ export function moreData() {
       ${moreLead(html`${ofHome().dados('gerencia', html`Dentro do GerencIA. Entram no backup do Home Assistant.`)} Sem internet, só os índices, a IA e as dicas param.`)}</section>
     ${owner ? html`<section class="card" id="zerar">${moreHeader('trash', 'Começar do zero')}
       ${moreLead('Apaga os lançamentos, os fixos, os investimentos, os bancos, os benefícios, a conversa com a IA e as faturas do e-mail para conferir. As configurações ficam. Antes, o GerencIA guarda uma cópia em Versões anteriores.')}
-      <button class="btn perigo" data-a="apagar-tudo">${ic('trash')}Apagar tudo</button></section>` : ''}`;
+      <button class="btn risk" data-a="apagar-tudo">${ic('trash')}Apagar tudo</button></section>` : ''}`;
 }
 const sizeTxt = n => n >= 1048576 ? `${(n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 
@@ -102,8 +102,8 @@ export function openBackups() {
         : !(bks || []).length ? html`<p style="color:var(--muted)">Nenhum backup. Toque em Criar backup.</p>`
           : chunks(bks.slice(0, 10).map(b => {
             const dt = new Date(b.quando);
-            return html`<div class="versao-row bk-row"><div><b>${fData(dt)} às ${dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</b><span>${sizeTxt(b.tamanho)} · ${b.nome}</span></div>
-              <button class="btn peq" data-a="bk-restaurar" data-v="${b.nome}">${ic('archive-restore', 'ic-s')}Restaurar</button></div>`;
+            return html`<div class="version-row bk-row"><div><b>${fData(dt)} às ${dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</b><span>${sizeTxt(b.tamanho)} · ${b.nome}</span></div>
+              <button class="btn small" data-a="bk-restaurar" data-v="${b.nome}">${ic('archive-restore', 'ic-s')}Restaurar</button></div>`;
           })),
     };
   });
@@ -132,9 +132,9 @@ export function openVersions() {
         : chunks(itemList.map(v => {
           const q = v.quando ? new Date(v.quando) : null;
           const reason = { 'antes-de-importar': 'antes de importar', 'antes-de-restaurar': 'antes de restaurar', 'antes-de-apagar': 'antes de começar do zero', 'ficou-de-fora': 'de quando o GerencIA estava numa versão antiga' }[v.motivo] || 'automática';
-          return html`<div class="versao-row"><div><b>${q ? fData(q) + ' às ' + q.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : v.nome}</b>
+          return html`<div class="version-row"><div><b>${q ? fData(q) + ' às ' + q.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : v.nome}</b>
             <span>${merge([...(whatIsThere(v).length ? whatIsThere(v) : ['vazia']), reason])}</span></div>
-            <button class="btn peq" data-a="restaurar" data-v="${v.nome}">${ic('archive-restore', 'ic-s')}Restaurar</button></div>`;
+            <button class="btn small" data-a="restaurar" data-v="${v.nome}">${ic('archive-restore', 'ic-s')}Restaurar</button></div>`;
         })),
   }));
   askFor();

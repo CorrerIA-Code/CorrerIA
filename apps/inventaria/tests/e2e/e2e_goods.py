@@ -38,21 +38,21 @@ async def body(r, p):
     await pg.wait_for_selector("#f-name")
     r.eq(txt(await pg.text_content("dialog.modal .dlg-h h2")), "Novo bem", "a janela diz Novo bem")
     r.eq(await pg.locator("#f-room, #f-zone, #f-cat").count(), 0, "um bem não tem Cômodo nem Categoria")
-    kinds = await pg.evaluate("[...document.querySelectorAll('.seg.tipo button')].map(b => [b.textContent, b.getAttribute('aria-pressed')])")
+    kinds = await pg.evaluate("[...document.querySelectorAll('.seg.kind button')].map(b => [b.textContent, b.getAttribute('aria-pressed')])")
     r.eq(kinds, [["Imóvel", "false"], ["Veículo", "false"], ["Outro", "true"]], "só o Tipo: Imóvel, Veículo ou Outro (de início, Outro)")
-    w = await pg.evaluate("[...document.querySelectorAll('.seg.tipo button')].map(b => Math.round(b.getBoundingClientRect().width))")
+    w = await pg.evaluate("[...document.querySelectorAll('.seg.kind button')].map(b => Math.round(b.getBoundingClientRect().width))")
     r.check(len(set(w)) == 1, f"os três do mesmo tamanho ({w})")
     # Cada botão ocupa a altura da barra, que tem os 50 px dos outros
-    alt = await pg.evaluate("(() => { const s = document.querySelector('.seg.tipo'), r = s.getBoundingClientRect(); return [Math.round(r.height), ...[...s.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().height))]; })()")
+    alt = await pg.evaluate("(() => { const s = document.querySelector('.seg.kind'), r = s.getBoundingClientRect(); return [Math.round(r.height), ...[...s.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().height))]; })()")
     r.check(alt[0] == 50 and all(h >= 40 for h in alt[1:]), f"o Tipo: a barra com 50 px e cada botão com a altura dela ({alt})")
     r.eq(txt(await pg.text_content('[data-ed="save"]')), "Adicionar", "o botão do bem novo diz Adicionar (1.157.1)")
     await pg.fill("#f-name", "Apartamento na praia")
-    await pg.click('.seg.tipo [data-v="imoveis"]')
-    r.eq(await pg.get_attribute('.seg.tipo [data-v="imoveis"]', "aria-pressed"), "true", "Imóvel marcado")
+    await pg.click('.seg.kind [data-v="imoveis"]')
+    r.eq(await pg.get_attribute('.seg.kind [data-v="imoveis"]', "aria-pressed"), "true", "Imóvel marcado")
     # O Tipo fecha pelo título, como nos outros apps; fechado, Tipo · Imóvel
-    kind = pg.locator("dialog .field.dobravel:has(> .seg.tipo) > .lbl")
+    kind = pg.locator("dialog .field.foldable:has(> .seg.kind) > .lbl")
     await kind.click(); await pg.wait_for_timeout(200)
-    r.check(not await pg.locator(".seg.tipo").is_visible() and await kind.get_attribute("data-val") == "Imóvel", "o Tipo fechado: · Imóvel")
+    r.check(not await pg.locator(".seg.kind").is_visible() and await kind.get_attribute("data-val") == "Imóvel", "o Tipo fechado: · Imóvel")
     await kind.click(); await pg.wait_for_timeout(200)
     await pg.fill("#f-value", "450.000")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
@@ -75,7 +75,7 @@ async def body(r, p):
 
     # -- a tela Bens: Imóveis, Veículos e Outros, cada um com o total
     await r.open(pg, "#/bens", ".mscreen.bens .zone")
-    r.check(await pg.locator("#busca-bens").count() == 1, "a busca no alto dos Bens")
+    r.check(await pg.locator("#search-bens").count() == 1, "a busca no alto dos Bens")
     groups = await pg.evaluate("[...document.querySelectorAll('.bens .zone')].map(z => [z.querySelector('h3').textContent, [...z.querySelectorAll('.nm')].map(n => n.textContent)])")
     r.eq(groups, [["Imóveis", ["Apartamento na praia"]], ["Veículos", ["Carro hatch 2020"]], ["Outros", ["Barco inflável"]]], "Imóveis, Veículos e Outros")
     r.eq(await pg.locator('#view [data-act="item-new"]').count(), 0, "com bens, sem o Adicionar bem repetido no alto")
@@ -135,32 +135,32 @@ async def body(r, p):
     r.eq(sels, ["search-tipo", "search-room", "search-cat"], "Itens da casa: o Tipo, o Cômodo e a Categoria")
     cats = await pg.evaluate("[...document.querySelectorAll('[data-input=\"search-cat\"] option')].map(o => o.textContent)")
     r.check("Imóveis" not in cats and "Veículos" not in cats and "Outros" in cats, f"Itens da casa: as categorias da casa, sem as dos bens ({cats})")
-    grid = await pg.evaluate("[...document.querySelectorAll('.sfilters .sf-grupo')].map(s => { const b = s.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width)]; })")
+    grid = await pg.evaluate("[...document.querySelectorAll('.sfilters .sf-group')].map(s => { const b = s.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width)]; })")
     # No celular (até 430 px), uma por linha: «Todos os cômodos» não cabe em meia largura (nada cortado)
     r.check(len({x[2] for x in grid}) == 1 and len({x[0] for x in grid}) == 1 and len({x[1] for x in grid}) == 3, f"no celular, os três grupos de botões iguais, um por linha ({grid})")
     await pg.evaluate("document.fonts.ready.then(() => 1)")  # medir com a fonte do app, não com a de reserva
     cut = await pg.evaluate(CUT)
     r.eq(cut, [], "nenhum texto das seleções cortado")
-    await r.shot(pg, "busca-tipos")
+    await r.shot(pg, "search-tipos")
     # Cada opção com o ícone dela; cada categoria com o pontinho na cor dela e, marcada, o fundo e a borda na cor dela
-    ics = await pg.evaluate("""[...document.querySelectorAll('.sfilters .sf-grupo')].map(g => [g.querySelector('select').dataset.input,
+    ics = await pg.evaluate("""[...document.querySelectorAll('.sfilters .sf-group')].map(g => [g.querySelector('select').dataset.input,
       [...g.querySelectorAll('.pk')].map(b => b.querySelector('.cat-dot') ? 'cor:' + b.dataset.accent : (b.querySelector('use') || {getAttribute: () => ''}).getAttribute('href'))])""")
     kinds = dict(ics)
     r.eq(kinds["search-tipo"], ["#i-layers", "#i-package", "#i-home", "#i-car", "#i-gem"], "o Tipo: o ícone de cada tipo")
     # Cada cômodo com o pontinho na cor dele (como a categoria); o de todos com o ícone
     r.check(kinds["search-room"][0] == "#i-layers" and len(kinds["search-room"]) > 1 and all(x.startswith("cor:") for x in kinds["search-room"][1:]),
             f"o Cômodo: o de todos com o ícone e cada cômodo com o pontinho na cor dele ({kinds['search-room']})")
-    r.eq(await pg.evaluate("[...document.querySelectorAll('.ordenar [data-act=busca-ordem] use')].map(u => u.getAttribute('href'))"),
+    r.eq(await pg.evaluate("[...document.querySelectorAll('.sort [data-act=busca-ordem] use')].map(u => u.getAttribute('href'))"),
          ["#i-star", "#i-down", "#i-up", "#i-sort", "#i-clock", "#i-tag"], "o Ordenar por (1.207.0, fora dos Filtros): o ícone de cada ordem")
     r.check(kinds["search-cat"][0] == "#i-layers" and all(x.startswith("cor:") and len(x) > 4 for x in kinds["search-cat"][1:]), f"a Categoria: o pontinho na cor de cada uma ({kinds['search-cat']})")
-    v = await pg.locator('.sf-grupo:has([data-input="search-cat"]) [data-sf]').nth(1).get_attribute("data-sf")
-    await pg.click(f'.sf-grupo:has([data-input="search-cat"]) [data-sf="{v}"]')
-    await pg.wait_for_selector(f'.sf-grupo:has([data-input="search-cat"]) [data-sf="{v}"].on', timeout=4000)
+    v = await pg.locator('.sf-group:has([data-input="search-cat"]) [data-sf]').nth(1).get_attribute("data-sf")
+    await pg.click(f'.sf-group:has([data-input="search-cat"]) [data-sf="{v}"]')
+    await pg.wait_for_selector(f'.sf-group:has([data-input="search-cat"]) [data-sf="{v}"].on', timeout=4000)
     # A borda e o fundo do .pk mudam com a transição (0,15 s): no GitHub (o CI da 1.206.0 falhou só lá, [False, True]), a leitura logo depois do .on
     # pegava a borda no meio do caminho. Espera chegar na cor da categoria e então confere
-    TONE = """(v) => { const b = document.querySelector(`.sf-grupo:has([data-input="search-cat"]) [data-sf="${v}"]`), c = getComputedStyle(b);
+    TONE = """(v) => { const b = document.querySelector(`.sf-group:has([data-input="search-cat"]) [data-sf="${v}"]`), c = getComputedStyle(b);
       const i = document.createElement('i'); i.dataset.accent = b.dataset.accent; i.style.color = 'var(--a-edge)'; document.body.append(i); const borda = getComputedStyle(i).color; i.remove();
-      const t = getComputedStyle(document.querySelector('.sf-grupo:has([data-input="search-tipo"]) .pk.on'));
+      const t = getComputedStyle(document.querySelector('.sf-group:has([data-input="search-tipo"]) .pk.on'));
       return [c.borderTopColor === borda, c.backgroundColor !== t.backgroundColor]; }"""
     try:
         await pg.wait_for_function(f"(v) => ({TONE})(v).every(Boolean)", arg=v, timeout=3000)
@@ -168,8 +168,8 @@ async def body(r, p):
         pass
     hue = await pg.evaluate(TONE, v)
     r.eq(hue, [True, True], "a categoria marcada na cor dela, não na do app")
-    await pg.click('.sf-grupo:has([data-input="search-cat"]) [data-sf=""]')
-    await pg.wait_for_selector('.sf-grupo:has([data-input="search-cat"]) [data-sf=""].on', timeout=4000)
+    await pg.click('.sf-group:has([data-input="search-cat"]) [data-sf=""]')
+    await pg.wait_for_selector('.sf-group:has([data-input="search-cat"]) [data-sf=""].on', timeout=4000)
     await pg.select_option('[data-input="search-tipo"]', "imoveis")
     await pg.wait_for_selector('.sfilters.n1', timeout=4000)  # Só o Tipo (a Ordem foi para o Ordenar por)
     r.eq(await pg.locator('[data-input="search-room"], [data-input="search-cat"]').count(), 0, "num tipo de bem, sem Cômodo e Categoria")
@@ -226,17 +226,17 @@ async def body(r, p):
     await pg.wait_for_selector("#f-name")
     r.eq(txt(await pg.text_content("dialog.modal .dlg-h h2")), "Editar bem", "a janela diz Editar bem")
     r.eq(await pg.locator("#f-room, #f-cat").count(), 0, "editar um bem: sem Cômodo nem Categoria")
-    r.eq(await pg.get_attribute('.seg.tipo [data-v=""]', "aria-pressed"), "true", "o item que veio da sala é Outro")
-    await pg.click('.seg.tipo [data-v="veiculos"]')
-    await pg.click('.seg.tipo [data-v=""]')
+    r.eq(await pg.get_attribute('.seg.kind [data-v=""]', "aria-pressed"), "true", "o item que veio da sala é Outro")
+    await pg.click('.seg.kind [data-v="veiculos"]')
+    await pg.click('.seg.kind [data-v=""]')
     await pg.click('[data-ed="save"]')
     await pg.locator(".toast", has_text="Alterações salvas").wait_for(timeout=5000)
     r.eq(next(i for i in r.data()["items"] if i["id"] == "sal-007")["cat"], cat0, "Outro de novo: a categoria que ele tinha continua")
     await r.open(pg, f"#/i/{apt['id']}", "dialog.sheet h1")
     await pg.click('dialog.sheet [data-act="item-edit"]')
     await pg.wait_for_selector("#f-name")
-    r.eq(await pg.get_attribute('.seg.tipo [data-v="imoveis"]', "aria-pressed"), "true", "o apartamento abre como Imóvel")
-    await pg.click('.seg.tipo [data-v="veiculos"]')
+    r.eq(await pg.get_attribute('.seg.kind [data-v="imoveis"]', "aria-pressed"), "true", "o apartamento abre como Imóvel")
+    await pg.click('.seg.kind [data-v="veiculos"]')
     await pg.click('[data-ed="save"]')
     await pg.locator(".toast", has_text="Alterações salvas").wait_for(timeout=5000)
     r.eq(next(i for i in r.data()["items"] if i["id"] == apt["id"])["cat"], "veiculos", "trocar o tipo grava a categoria")

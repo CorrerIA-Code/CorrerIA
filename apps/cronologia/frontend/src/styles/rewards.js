@@ -44,22 +44,22 @@ export const rewardsStyles = css`
   /* no celular, o Fechar tudo do título (o Extrato) tem uma linha só dele, à direita, até onde vai a seta; ela continua na
      linha do título */
   @media (max-width: 699px) {
-    .sec-head:has(> .dobrar-tudo:not([hidden])) {
+    .sec-head:has(> .fold-all-button:not([hidden])) {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       row-gap: 0;
     }
-    .sec-head:has(> .dobrar-tudo:not([hidden]))::after {
+    .sec-head:has(> .fold-all-button:not([hidden]))::after {
       grid-row: 1 / 2;
     }
-    .sec-head > .dobrar-tudo {
+    .sec-head > .fold-all-button {
       grid-column: 1 / -1;
       justify-self: end;
       margin: 0 -30px -8px 0;
     }
   }
   /* O anel dos Remédios de hoje no cabeçalho de um cartão que conta X de Y */
-  .head-anel {
+  .head-ring {
     flex: none;
     display: inline-flex;
   }
@@ -92,7 +92,7 @@ export const rewardsStyles = css`
     color: var(--rv-accent-ink);
   }
   /* O ícone de um grupo na cor do cômodo ou da pessoa (Mais › Rotinas › Agrupar por) */
-  .sec-ic.cor {
+  .sec-ic.color {
     background: var(--cs);
     color: var(--ci);
   }
@@ -149,56 +149,56 @@ export const rewardsStyles = css`
     line-height: 1.35;
   }
   /* A mesada pelos pontos: o cartão de Recompensas, as linhas no Placar da Tela cheia e os dois valores de cada pessoa */
-  .mesada-lista {
+  .allowance-list {
     display: grid;
     gap: 14px;
     padding: 0 16px 18px;
   }
-  .mesada-lista.alvos {
+  .allowance-list.targets {
     padding: 14px 0 4px;
   }
-  .mesada-row {
+  .allowance-row {
     display: flex;
     align-items: center;
     gap: 10px;
   }
-  .mesada-row .avatar {
+  .allowance-row .avatar {
     background: var(--cs);
     color: var(--ci);
   }
-  .mesada-row .rank-main {
+  .allowance-row .rank-main {
     gap: 3px;
   }
-  .mesada-row small {
+  .allowance-row small {
     font-size: 13px;
     color: var(--rv-text-2);
   }
-  .mesada-row .rank-pts {
+  .allowance-row .rank-pts {
     white-space: nowrap;
   }
-  .mesada-op {
+  .allowance-op {
     display: grid;
     gap: 18px;
   }
-  .mesada-op .field {
+  .allowance-op .field {
     margin: 0;
   }
-  .mesada-campos {
+  .allowance-fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     gap: 8px 18px;
   }
-  .mesada-campo {
+  .allowance-field {
     display: grid;
     grid-template-columns: 82px minmax(0, 1fr);
     align-items: center;
     gap: 8px;
     font-size: 15px;
   }
-  .mesada-campo .money {
+  .allowance-field .money {
     padding: 0 10px;
   }
-  .field .mesada-campo .money input {
+  .field .allowance-field .money input {
     padding-right: 0 !important;
     font-size: 16px;
   }
@@ -313,34 +313,34 @@ export const rewardsStyles = css`
     font-variant-numeric: tabular-nums;
   }
   /* Todos (feito por todos): o ícone das pessoas, sem a cor de uma pessoa */
-  .qw-btn.todos {
+  .qw-btn.everyone {
     background: var(--rv-surface-2);
     color: var(--rv-accent);
   }
-  .qw-btn.todos .i {
+  .qw-btn.everyone .i {
     width: 20px;
     height: 20px;
   }
-  .who-btn.todos {
+  .who-btn.everyone {
     border-color: var(--rv-line-strong);
     background: var(--rv-surface-2);
   }
-  .who-btn.todos .avatar {
+  .who-btn.everyone .avatar {
     background: var(--rv-accent-soft, var(--rv-surface));
     color: var(--rv-accent);
   }
-  .who-btn.todos .avatar .i {
+  .who-btn.everyone .avatar .i {
     width: 60%;
     height: 60%;
   }
-  .won.todos {
+  .won.everyone {
     background: var(--rv-ok-soft);
     color: var(--rv-ok-ink);
   }
-  .won.todos .won-who {
+  .won.everyone .won-who {
     background: var(--rv-ok);
   }
-  .won.todos .won-who .i {
+  .won.everyone .won-who .i {
     width: 15px;
     height: 15px;
   }

@@ -1,109 +1,109 @@
 /* A barra lateral e o computador. */
 .side-foot { margin: auto 0 0; padding: 18px 10px 0; font-size: 13px; color: var(--muted); }
-/* O nome do app e o botão que recolhe a barra do lado. Recolhida (.lado-curto, só no computador), ficam os ícones, com o nome da tela na dica, e o
+/* O nome do app e o botão que recolhe a barra do lado. Recolhida (.side-short, só no computador), ficam os ícones, com o nome da tela na dica, e o
    número no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta */
-.side-alto { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
-.side-alto > .side-brand { flex: 1; min-width: 0; padding: 4px 10px; }
-.side-dobra { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; color: var(--muted); }
-.side-dobra .ic { width: 20px; height: 20px; }
+.side-upper { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
+.side-upper > .side-brand { flex: 1; min-width: 0; padding: 4px 10px; }
+.side-fold { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; color: var(--muted); }
+.side-fold .ic { width: 20px; height: 20px; }
 @media (min-width: 1000px) {
-  .lado-curto #lado { padding-left: 14px; padding-right: 13px; }
-  .lado-curto .side-alto { flex-direction: column; }
-  .lado-curto .side-link { position: relative; justify-content: center; padding: 8px 0; }
-  .lado-curto .side-link > span:not(.side-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .side-short #sidebar { padding-left: 14px; padding-right: 13px; }
+  .side-short .side-upper { flex-direction: column; }
+  .side-short .side-link { position: relative; justify-content: center; padding: 8px 0; }
+  .side-short .side-link > span:not(.side-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (min-width: 1000px) {
-  #lado { display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; width: var(--side-w); padding: 26px 16px 22px; border-right: 1px solid var(--line); background: var(--bg); overflow-y: auto; z-index: 20; }
+  #sidebar { display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; width: var(--side-w); padding: 26px 16px 22px; border-right: 1px solid var(--line); background: var(--bg); overflow-y: auto; z-index: 20; }
   /* A tela na largura toda, como a Conversa do CorrerIA */
   #app { max-width: none; padding: 28px 40px 60px; }
   #toast { bottom: 28px; left: calc(50% + var(--side-w) / 2); }
 }
 /* Com uma janela aberta, embaixo ficam os botões dela: o aviso vai para o alto (no computador também: na tela baixa de um notebook, um de duas
    linhas encostava neles) */
-body.com-folha #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; }
+body.with-dialog #toast { top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; }
 
 /* ---------- as linhas dos títulos (o nome e quem na linha de cima, a categoria na cor dela), Capas ou Lista, o Selecionar e as
    categorias com cor (como no MemorIA e no ResolvIA) */
 .t-l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .t-l1 > b { flex: 1; min-width: 0; }
-.t-l1 .pessoas-mini { flex: none; }
-.t-l1 .ano { flex: none; color: var(--muted); font-size: 13px; }
+.t-l1 .people-mini { flex: none; }
+.t-l1 .year { flex: none; color: var(--muted); font-size: 13px; }
 .cat-tag { display: inline-block; box-sizing: border-box; max-width: 100%; padding: 1px 8px; border-radius: 999px; vertical-align: 1px;
   background: color-mix(in srgb, var(--c) 18%, transparent); color: color-mix(in srgb, var(--c) 78%, #fff); font: 600 12px/1.5 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-theme="light"] .cat-tag { color: color-mix(in srgb, var(--ci) 88%, #000); }
 .t-l1 .cat-tag { flex: none; max-width: 40%; }
 .t-g .cat-tag { border-radius: 10px; white-space: normal; }  /* O nome inteiro, como nas capas; o comprido entrava embaixo do botão do episódio */
-.titulos.curtas .tit { padding: 11px 0; min-height: 48px; }
-.titulos.curtas .tit b { font-size: 16px; -webkit-line-clamp: 1; }
-.titulos.curtas .mais1 { min-height: 50px; }
+.headings.short-ones .heading { padding: 11px 0; min-height: 48px; }
+.headings.short-ones .heading b { font-size: 16px; -webkit-line-clamp: 1; }
+.headings.short-ones .plus-one { min-height: 50px; }
 .ssum { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -2px 0 6px; }
 .ssum.sel .sel-n { flex: 1; min-width: 0; font-weight: 600; }
-.ssum.sel .fechar { width: 36px; height: 36px; margin-left: -8px; }
-.modo { display: inline-flex; gap: 8px; }
-.modo button { display: inline-flex; align-items: center; gap: 6px; min-height: 50px; padding: 0 11px; border: 1.5px solid var(--line-2); border-radius: 12px; color: var(--text-2); font: 500 14px/1 var(--font); }
-.modo button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-.btn.fino { min-height: 36px; padding: 6px 10px; border-color: transparent; background: transparent; color: var(--accent-text); font-size: 14px; font-weight: 600; }
-.marca { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-2); display: grid; place-items: center; }
-.marca .ic-s { width: 15px; height: 15px; stroke-width: 3; opacity: 0; }
-.marca.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.marca.on .ic-s { opacity: 1; }
-.linha-tit.fora { opacity: .38; }
+.ssum.sel .close { width: 36px; height: 36px; margin-left: -8px; }
+.mode { display: inline-flex; gap: 8px; }
+.mode button { display: inline-flex; align-items: center; gap: 6px; min-height: 50px; padding: 0 11px; border: 1.5px solid var(--line-2); border-radius: 12px; color: var(--text-2); font: 500 14px/1 var(--font); }
+.mode button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.thin { min-height: 36px; padding: 6px 10px; border-color: transparent; background: transparent; color: var(--accent-text); font-size: 14px; font-weight: 600; }
+.brand-mark { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-2); display: grid; place-items: center; }
+.brand-mark .ic-s { width: 15px; height: 15px; stroke-width: 3; opacity: 0; }
+.brand-mark.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.brand-mark.on .ic-s { opacity: 1; }
+.line-heading.outside { opacity: .38; }
 /* os botões do Selecionar numa barra com fundo, encostada na de baixo: a lista não aparece entre elas */
 .selbar { position: sticky; z-index: 5; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 12px -6px 0; padding: 10px 6px; background: var(--bg); border-top: 1px solid var(--line); }
 .selbar .btn { width: 100%; min-width: 0; padding: 0 8px; }
 /* A contagem fica no título do cartão; à esquerda, Capas ou Lista, e o Selecionar à direita, em 15 px */
-.ssum > .btn.fino { font-size: 15px; }
-.ssum > .dobrar-tudo { margin-left: auto; white-space: nowrap; }
-.ssum > .dobrar-tudo + .btn.fino { margin-left: -4px; }
-@media (max-width: 375px) { .ssum > .dobrar-tudo .dt-l { display: none; } }
-.ssum:has(> .dobrar-tudo:not([hidden])) { gap: 8px; }
-.ssum:has(> .dobrar-tudo:not([hidden])) > .btn.fino { padding-left: 2px; padding-right: 2px; }
+.ssum > .btn.thin { font-size: 15px; }
+.ssum > .fold-all-button { margin-left: auto; white-space: nowrap; }
+.ssum > .fold-all-button + .btn.thin { margin-left: -4px; }
+@media (max-width: 375px) { .ssum > .fold-all-button .dt-l { display: none; } }
+.ssum:has(> .fold-all-button:not([hidden])) { gap: 8px; }
+.ssum:has(> .fold-all-button:not([hidden])) > .btn.thin { padding-left: 2px; padding-right: 2px; }
 .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-.escolha.cor.on { background: color-mix(in srgb, var(--c) 18%, transparent); border-color: var(--c); color: var(--text); }
+.choice.color.on { background: color-mix(in srgb, var(--c) 18%, transparent); border-color: var(--c); color: var(--text); }
 .cat-tile { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
 :root[data-theme="light"] .cat-tile { color: var(--ci); }
-.cat-linha .rot-ic { width: 40px; height: 40px; border-radius: 12px; }
-.cat-linha.nova b { color: var(--accent-text); }
+.cat-line .rot-ic { width: 40px; height: 40px; border-radius: 12px; }
+.cat-line.new-button b { color: var(--accent-text); }
 .seg.n4 button { padding: 8px 4px; }
 .seg.n5 button { padding: 8px 2px; font-size: 14px; min-width: 0; }
 @media (min-width: 1000px) { .selbar { bottom: 0; } }
 
 /* ---------- a categoria tocável na linha, Agrupar por, os grupos que fecham e os campos das janelas que fecham */
-.cat-toque { display: inline-flex; box-sizing: border-box; min-width: 0; max-width: calc(100% + 12px); margin: 0 -6px -12px; padding: 0 6px 12px; cursor: pointer; }
-.cz > .cat-tag { margin: 4px 0 0; justify-self: start; border-radius: 10px; white-space: normal; }  /* O nome inteiro */
+.cat-tap { display: inline-flex; box-sizing: border-box; min-width: 0; max-width: calc(100% + 12px); margin: 0 -6px -12px; padding: 0 6px 12px; cursor: pointer; }
+.poster > .cat-tag { margin: 4px 0 0; justify-self: start; border-radius: 10px; white-space: normal; }  /* O nome inteiro */
 /* O Agrupar por no padrão da família (o dos Consumíveis do InventarIA): o título que fecha o bloco, as escolhas numa barra só, do mesmo tamanho, e
    cada grupo com o ícone num quadrinho, o nome, quantos e a seta */
-.agrupar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; }  /* Um escolhido comprido termina em «…» na linha */
-.agrupar:not(.fechado) { margin-bottom: 8px; }
-.agrupar.fechado { gap: 0; }
-.agrupar-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; color: var(--text); font: 500 15px/1.2 var(--font); text-align: left; -webkit-tap-highlight-color: transparent; }
-.agrupar-l > .seta { margin-left: auto; color: var(--muted); transition: transform .2s; transform: rotate(90deg); }
-.agrupar-l > span:not(.agrupar-val) { flex: none; }  /* Quem encolhe com «…» é o escolhido, nunca o nome da linha */
-.agrupar-l > .agrupar-val { margin-left: -4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-weight: 500; }
-.modo.agrupar-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-.modo.agrupar-seg[hidden] { display: none; }
-.modo.agrupar-seg button { justify-content: center; min-width: 0; min-height: 50px; padding: 0 6px; }
-.modo.agrupar-seg button > span { display: inline; min-width: 0; white-space: nowrap; }
+.grouping { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; }  /* Um escolhido comprido termina em «…» na linha */
+.grouping:not(.is-closed) { margin-bottom: 8px; }
+.grouping.is-closed { gap: 0; }
+.grouping-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; color: var(--text); font: 500 15px/1.2 var(--font); text-align: left; -webkit-tap-highlight-color: transparent; }
+.grouping-l > .arrow { margin-left: auto; color: var(--muted); transition: transform .2s; transform: rotate(90deg); }
+.grouping-l > span:not(.grouping-val) { flex: none; }  /* Quem encolhe com «…» é o escolhido, nunca o nome da linha */
+.grouping-l > .grouping-val { margin-left: -4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-weight: 500; }
+.mode.grouping-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.mode.grouping-seg[hidden] { display: none; }
+.mode.grouping-seg button { justify-content: center; min-width: 0; min-height: 50px; padding: 0 6px; }
+.mode.grouping-seg button > span { display: inline; min-width: 0; white-space: nowrap; }
 /* Cada grupo do Agrupar por é um cartão da tela; o de uma categoria, o ícone na cor dela */
-.rot-ic.cor { background: color-mix(in srgb, var(--c) 18%, transparent); color: color-mix(in srgb, var(--c) 78%, #fff); }
-:root[data-theme="light"] .rot-ic.cor { color: var(--ci); }
-.modo.agrupar-seg.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-/* Em 320 px, o Agrupar por em duas colunas, como as .escolhas: com o ícone e a letra de sempre (em três, a letra descia a 11 px) */
+.rot-ic.color { background: color-mix(in srgb, var(--c) 18%, transparent); color: color-mix(in srgb, var(--c) 78%, #fff); }
+:root[data-theme="light"] .rot-ic.color { color: var(--ci); }
+.mode.grouping-seg.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Em 320 px, o Agrupar por em duas colunas, como as .choices: com o ícone e a letra de sempre (em três, a letra descia a 11 px) */
 @media (max-width: 359px) {
-  .modo.agrupar-seg:not(.n2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .modo.agrupar-seg:not(.n2) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .mode.grouping-seg:not(.n2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mode.grouping-seg:not(.n2) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 /* a linha da contagem: «7 filmes» à esquerda e o Selecionar à direita, sem cartão (8 px do bloco de cima e do de baixo) */
-.lista-g > .ssum { margin: -10px 0 8px; }
+.list-g > .ssum { margin: -10px 0 8px; }
 .ssum-n { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font: 400 15px/1.2 var(--font); }
-.dobra-campo { cursor: pointer; display: flex !important; align-items: center; }
-.dobra-campo .seta { margin-left: auto; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
-.campo.fechado > .dobra-campo .seta { transform: none; }
+.fold-field { cursor: pointer; display: flex !important; align-items: center; }
+.fold-field .arrow { margin-left: auto; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
+.form-field.is-closed > .fold-field .arrow { transform: none; }
 /* Fechado, o escolhido ou o escrito ao lado do título, numa linha */
-.campo.fechado > .dobra-campo > .fl-val { display: block; flex: 0 1 auto; min-width: 0; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 500; }
-.campo.fechado > :not(.dobra-campo) { display: none !important; }
+.form-field.is-closed > .fold-field > .fl-val { display: block; flex: 0 1 auto; min-width: 0; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 500; }
+.form-field.is-closed > :not(.fold-field) { display: none !important; }
 /* linha fina separando campos fixos (como Nome/Título) dos campos dobráveis. Um:has dentro do outro não vale, e o risco de baixo do Nome
    não aparecia */
-.campo:not(:has(> .dobra-campo)):has(+ .campo > .dobra-campo) { border-bottom: 1px solid var(--line); padding-bottom: 16px; }
-.campo:has(> .dobra-campo) + .campo:not(:has(> .dobra-campo)) { border-top: 1px solid var(--line); padding-top: 16px; }
-@media (prefers-reduced-motion: reduce) { .dobra-campo .seta, .voz-anel { transition: none; } }
+.form-field:not(:has(> .fold-field)):has(+ .form-field > .fold-field) { border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.form-field:has(> .fold-field) + .form-field:not(:has(> .fold-field)) { border-top: 1px solid var(--line); padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .fold-field .arrow, .speech-ring { transition: none; } }

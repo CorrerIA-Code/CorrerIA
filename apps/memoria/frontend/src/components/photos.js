@@ -82,20 +82,20 @@ export const PhotosMixin = (Base) =>
 
     /** A foto no lugar da marca dela. O espaço é sempre o mesmo (7 linhas), então a folha não pula quando a foto chega. */
     _photoInSheet(id, at, live) {
-      return html`<button type="button" class="foto-folha foto-${id.slice(-1)}" data-o=${at} tabindex=${live ? "0" : "-1"} aria-label="Abrir a foto" @click=${(e) => this._opensPhoto(e, id)}><img src=${this.api.fotoUrl(id)} alt="" decoding="async" @error=${(e) => e.target.parentElement.classList.add("falta")} /><span>Foto não encontrada</span></button>`;
+      return html`<button type="button" class="photo-dialog photo-${id.slice(-1)}" data-o=${at} tabindex=${live ? "0" : "-1"} aria-label="Abrir a foto" @click=${(e) => this._opensPhoto(e, id)}><img src=${this.api.fotoUrl(id)} alt="" decoding="async" @error=${(e) => e.target.parentElement.classList.add("missing")} /><span>Foto não encontrada</span></button>`;
     }
 
     _opensPhoto(e, id) {
       e.stopPropagation();
-      if (e.currentTarget.classList.contains("falta") && this._fullOn()) return;
-      this._foto = { id, falta: e.currentTarget.classList.contains("falta"), de: e.currentTarget };
+      if (e.currentTarget.classList.contains("missing") && this._fullOn()) return;
+      this._foto = { id, falta: e.currentTarget.classList.contains("missing"), de: e.currentTarget };
       try {
         history.pushState({ ...(history.state || {}), rvFoto: true }, "");
       } catch {
         /* sem o histórico, o Fechar e o Esc bastam */
       }
       this.updateComplete.then(() => {
-        const x = this.renderRoot.querySelector(".foto-tela .cam-btn");
+        const x = this.renderRoot.querySelector(".photo-screen .cam-btn");
         if (x) x.focus({ preventScroll: true });
       });
     }
@@ -125,7 +125,7 @@ export const PhotosMixin = (Base) =>
 
     _fixPhoto() {
       this._foto = { ...this._foto, texto: spokenOf(this._photoSheet(this._foto.id))[this._foto.id] || "" };
-      this.updateComplete.then(() => this.renderRoot.querySelector(".foto-tela textarea").focus());
+      this.updateComplete.then(() => this.renderRoot.querySelector(".photo-screen textarea").focus());
     }
 
     async _saveSaid() {
@@ -198,19 +198,19 @@ export const PhotosMixin = (Base) =>
         if (e.key === "Escape") writesText ? (this._foto = { ...f, texto: null }) : this._closesPhoto();
       };
       const canSay = page && !f.falta && (spoken || this._hasLook());
-      return html`<div class="foto-tela" role="dialog" aria-modal="true" aria-label="Foto" tabindex="-1" @keydown=${keyName} @click=${() => writesText || this._closesPhoto()}>
+      return html`<div class="photo-screen" role="dialog" aria-modal="true" aria-label="Foto" tabindex="-1" @keydown=${keyName} @click=${() => writesText || this._closesPhoto()}>
         ${f.falta ? html`<p>Esta foto não está mais guardada.</p>` : html`<img src=${this.api.fotoUrl(f.id)} alt=${spoken || "Foto da folha"} decoding="async" />`}
         <button class="cam-btn" @click=${(e) => (e.stopPropagation(), this._closesPhoto())} aria-label="Fechar">${icon("x")}</button>
         ${this._fullOn()
           ? nothing
-          : html`<div class="foto-pe" @click=${(e) => e.stopPropagation()}>
+          : html`<div class="photo-footer" @click=${(e) => e.stopPropagation()}>
               ${writesText
-                ? html`<div class="field foto-campo"><textarea rows="3" maxlength="600" aria-label="O que há na foto" placeholder="O que há na foto" .value=${f.texto} @input=${(e) => (this._foto.texto = e.target.value)}></textarea></div>
+                ? html`<div class="field photo-field"><textarea rows="3" maxlength="600" aria-label="O que há na foto" placeholder="O que há na foto" .value=${f.texto} @input=${(e) => (this._foto.texto = e.target.value)}></textarea></div>
                     <button class="btn outline" @click=${() => (this._foto = { ...f, texto: null })}>${icon("x")}Cancelar</button>
                     <button class="btn primary" @click=${() => this._saveSaid()}>${icon("check")}Salvar</button>`
-                : html`${spoken ? html`<p class="foto-dito">${spoken}</p>` : nothing}
-                    <button class="btn foto-tirar" @click=${() => this._removeSheetPhoto()}>${icon("trash")}Tirar da folha</button>
-                    ${canSay ? html`<button class="btn foto-corrige" @click=${() => this._fixPhoto()}>${icon("pencil")}${spoken ? "Corrigir" : "O que há na foto"}</button>` : nothing}`}
+                : html`${spoken ? html`<p class="photo-said">${spoken}</p>` : nothing}
+                    <button class="btn photo-remove" @click=${() => this._removeSheetPhoto()}>${icon("trash")}Tirar da folha</button>
+                    ${canSay ? html`<button class="btn photo-fix" @click=${() => this._fixPhoto()}>${icon("pencil")}${spoken ? "Corrigir" : "O que há na foto"}</button>` : nothing}`}
             </div>`}
       </div>`;
     }
@@ -218,7 +218,7 @@ export const PhotosMixin = (Base) =>
 
 export const photosStyles = `
   /* 224 px são 7 linhas da folha: o texto de baixo continua em cima das linhas */
-  .foto-folha {
+  .photo-dialog {
     display: inline-block;
     position: relative;
     height: 224px;
@@ -231,16 +231,16 @@ export const photosStyles = `
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .foto-h {
+  .photo-h {
     width: 300px;
   }
-  .foto-v {
+  .photo-v {
     width: 170px;
   }
-  .foto-q {
+  .photo-q {
     width: 226px;
   }
-  .foto-folha img {
+  .photo-dialog img {
     display: block;
     width: 100%;
     height: 100%;
@@ -248,20 +248,20 @@ export const photosStyles = `
     border-radius: 10px;
     background: var(--rule);
   }
-  .foto-folha:focus-visible {
+  .photo-dialog:focus-visible {
     outline: 0;
   }
-  .foto-folha:focus-visible img {
+  .photo-dialog:focus-visible img {
     outline: 2px solid var(--rv-accent-ink);
     outline-offset: 2px;
   }
-  .foto-folha > span {
+  .photo-dialog > span {
     display: none;
   }
-  .foto-folha.falta img {
+  .photo-dialog.missing img {
     display: none;
   }
-  .foto-folha.falta > span {
+  .photo-dialog.missing > span {
     height: 100%;
     display: grid;
     place-items: center;
@@ -272,7 +272,7 @@ export const photosStyles = `
     font: 400 15px/1.4 var(--rv-body);
     text-align: center;
   }
-  .foto-tela {
+  .photo-screen {
     position: fixed;
     inset: 0;
     z-index: 70;
@@ -285,7 +285,7 @@ export const photosStyles = `
     background: rgba(0, 0, 0, 0.92);
     outline: 0;
   }
-  .foto-tela img {
+  .photo-screen img {
     min-height: 0;
     max-width: 100%;
     max-height: 100%;
@@ -293,41 +293,41 @@ export const photosStyles = `
     object-fit: contain;
     border-radius: 8px;
   }
-  .foto-tela p {
+  .photo-screen p {
     align-self: center;
     margin: 0;
     color: #fff;
     font-size: 16px;
     text-align: center;
   }
-  .foto-tela .cam-btn {
+  .photo-screen .cam-btn {
     position: absolute;
     top: 12px;
     right: 12px;
     background: rgba(0, 0, 0, 0.6);
   }
   /* 1.139.0: embaixo da foto, o que há nela (até 3 linhas) e os botões, que dividem a largura */
-  .foto-pe {
+  .photo-footer {
     width: min(100%, 560px);
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
   }
-  .foto-pe .foto-dito,
-  .foto-pe .foto-campo {
+  .photo-footer .photo-said,
+  .photo-footer .photo-field {
     flex: 1 0 100%;
     margin: 0;
   }
-  .foto-pe .foto-dito {
+  .photo-footer .photo-said {
     max-height: 4.2em;
     overflow-y: auto;
     font: 400 15px/1.4 var(--rv-body);
   }
-  .foto-pe .btn {
+  .photo-footer .btn {
     flex: 1 1 0;
     margin: 0;
   }
-  .foto-pe .btn:not(.primary) {
+  .photo-footer .btn:not(.primary) {
     border-color: rgba(255, 255, 255, 0.55);
     background: rgba(0, 0, 0, 0.6);
     color: #fff;

@@ -42,35 +42,35 @@ function categoriesSide() {
   S.e.titulos.forEach(t => { const k = key(t.tipo, t.categoria); account.set(k, (account.get(k) || 0) + 1); });
   const rows = gs.map(([k, cs]) => [k, repeat(cs, c => c.id, c => html`<button type="button" class="side-list" data-resultado data-a="lado-cat" data-v="${c.id}" data-caminho="/categoria/${c.id}" style="${colorStyle(c.cor)}" aria-current=${lit === c.id ? 'page' : nothing}><span class="dot"></span><span class="sl-name">${c.nome}</span><span class="side-num">${account.get(key(k, c.id)) || 0}</span></button>`)]);
   return html`<div class="side-h">Categorias<small>${gs.reduce((n, [, cs]) => n + cs.length, 0)}</small></div>
-      <label class="side-busca">${ic('search')}<input id="lado-q" type="search" placeholder="Procurar" aria-label="Procurar categoria" enterkeyhint="search" autocomplete="off" .value=${valorVivo(SIDE_Q)}></label>
-      <div class="side-lists" data-resultados>${rows.map(([k, h]) => html`<div class="side-grupo">${gs.length > 1 ? html`<p class="side-sub">${NAMES[k]}</p>` : ''}${h}</div>`)}<p class="side-vazio" hidden>Nada com esse nome. Tente outra palavra.</p></div>`;
+      <label class="side-search">${ic('search')}<input id="side-q" type="search" placeholder="Procurar" aria-label="Procurar categoria" enterkeyhint="search" autocomplete="off" .value=${valorVivo(SIDE_Q)}></label>
+      <div class="side-lists" data-results>${rows.map(([k, h]) => html`<div class="side-group">${gs.length > 1 ? html`<p class="side-sub">${NAMES[k]}</p>` : ''}${h}</div>`)}<p class="side-empty" hidden>Nada com esse nome. Tente outra palavra.</p></div>`;
 }
 // o Procurar da barra: esconde as linhas que não casam (sem acento nem maiúscula) e o nome do tipo que ficou sem nenhuma
 export let SIDE_Q = '';
 export function setSIDEQ(v) { return (SIDE_Q = v); }
 export function filterSide() {
-  const target = noAccent(SIDE_Q.trim()), gs = [...document.querySelectorAll('#lado .side-grupo')];
+  const target = noAccent(SIDE_Q.trim()), gs = [...document.querySelectorAll('#sidebar .side-group')];
   gs.forEach(g => {
     const ls = [...g.querySelectorAll('.side-list')];
     ls.forEach(b => { b.hidden = !!target && !hasAll(noAccent(b.querySelector('.sl-name').textContent), target); });
     g.hidden = ls.every(b => b.hidden);
   });
-  const empty = $('#lado .side-vazio');
+  const empty = $('#sidebar .side-empty');
   if (empty) empty.hidden = gs.some(g => !g.hidden);
 }
 /* o nome nunca corta nem dobra: a letra da lista inteira (a mesma em todas as linhas) é a maior em que todos cabem numa
    linha, de 16 a 13 px, medida em negrito, como fica a linha acesa. O nome que nem com 13 px cabe continua na linha de
    baixo, entre as palavras, sem encolher os outros */
 function sideFont() {
-  const itemList = $('#lado .side-lists');
+  const itemList = $('#sidebar .side-lists');
   if (!itemList) return;
   const names = [...itemList.querySelectorAll('.sl-name')], wid = x => x.getBoundingClientRect().width, text = document.createRange();
-  const theyPass = px => { itemList.dataset.letra = px; return names.filter(n => { text.selectNodeContents(n); return wid(text) > wid(n); }); };
-  itemList.classList.add('medindo');
+  const theyPass = px => { itemList.dataset.letter = px; return names.filter(n => { text.selectNodeContents(n); return wid(text) > wid(n); }); };
+  itemList.classList.add('measuring');
   const long = new Set(theyPass(13));
   [16, 15, 14, 13].find(px => theyPass(px).length <= long.size);
-  names.forEach(n => n.classList.toggle('comprido', long.has(n)));
-  itemList.classList.remove('medindo');
+  names.forEach(n => n.classList.toggle('long', long.has(n)));
+  itemList.classList.remove('measuring');
 }
 addEventListener('resize', () => { clearTimeout(sideFont.t); sideFont.t = setTimeout(sideFont, 120); });
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', sideFont);
@@ -88,7 +88,7 @@ export function renderNav() {
   const spoken = k => (N && k === 'agora' ? { 'aria-label': `Agora: ${N === 1 ? '1 item precisa' : `${N} itens precisam`} de atenção` } : null);
   draw(html`<div class="in n${navItems().length}">${navItems().map(([k, n, i]) => k === '+' ? html`<button class="add" data-a="adicionar" ${attrs(addLabel())}><span class="pill">${ic(i)}</span></button>`
     : html`<button class="${tab() === k ? 'on' : ''}" data-a="ir" data-v="${k}" aria-current=${tab() === k ? 'page' : nothing} ${attrs(spoken(k))}>${ic(i)}<span>${n}</span>${k === 'agora' ? badge : ''}</button>`)}</div>`, $('#nav'));
-  paintSide(html`<div class="side-alto"><button type="button" class="side-brand ir-inicio" data-a="ir" data-v="agora" tabindex="-1" aria-label="OdisseIA: ir para o Agora" title="Agora">${APP_ICON}${SHORT ? '' : html`Odisse<span>IA</span>`}</button>${foldsSide()}</div><nav class="side-nav">${navItems().flatMap(x => x[0] === 'mais' ? [...moreSide(), x] : [x]).map(([k, name, i]) => k === '+' ? ''
+  paintSide(html`<div class="side-upper"><button type="button" class="side-brand go-start" data-a="ir" data-v="agora" tabindex="-1" aria-label="OdisseIA: ir para o Agora" title="Agora">${APP_ICON}${SHORT ? '' : html`Odisse<span>IA</span>`}</button>${foldsSide()}</div><nav class="side-nav">${navItems().flatMap(x => x[0] === 'mais' ? [...moreSide(), x] : [x]).map(([k, name, i]) => k === '+' ? ''
     : html`<button class="side-link" data-a="ir" data-v="${k}" data-caminho="/${k === 'agora' ? '' : k}" aria-current=${(MORE_SIDE.some(l => l[0] === S.tela) ? S.tela : tab()) === k && !(k === 'buscar' && catOnly()) ? 'page' : nothing} ${attrs(spoken(k))} ${attrs(sideHint(name))}>${ic(i)}<span>${name}</span>${k === 'agora' ? badge : ''}</button>`)}</nav>
       ${withSide() ? categoriesSide() : ''}
       <apps-do-site></apps-do-site>
@@ -97,10 +97,10 @@ export function renderNav() {
 // A letra da lista só se mede de novo quando os nomes mudam. O botão de recolher vem em texto, de shared/, e nasce de novo quando muda: o foco volta
 let LADO_NOMES = '';
 function paintSide(brand) {
-  const side = $('#lado'), naDobra = side.contains(document.activeElement) && document.activeElement.classList.contains('side-dobra');
+  const side = $('#sidebar'), naDobra = side.contains(document.activeElement) && document.activeElement.classList.contains('side-fold');
   draw(brand, side);
   const names = [...side.querySelectorAll('.side-list')].map(b => b.textContent).join('\n');
   if (names !== LADO_NOMES) { LADO_NOMES = names; sideFont(); }
   filterSide();
-  if (naDobra) side.querySelector('.side-dobra').focus({ preventScroll: true });
+  if (naDobra) side.querySelector('.side-fold').focus({ preventScroll: true });
 }

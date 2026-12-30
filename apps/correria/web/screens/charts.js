@@ -25,26 +25,26 @@ export function loadHome(newItem) {
 }
 export const homeError = () => (WAS_MISSING.casa && !(S.casaG || []).length ? cardAgain('casa', 'Não consegui ler os gráficos da casa. ') : '');
 export const HOME_IC = { saude_da_casa: 'activity', carga_por_pessoa: 'users', o_que_piorou: 'trending-up', orcamento_realizado: 'wallet', acaba_14_dias: 'hourglass' };
-const cgSentence = g => (g.frase ? html`<p class="cg-frase s-${g.sinal || 'neutro'}"><i aria-hidden="true"></i><span>${g.frase}</span></p>` : '');
-const cgBar = (n, max, cls = '') => html`<span class="cg-bar${cls ? ` ${cls}` : ''}" aria-hidden="true"><i style="width:${max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round((n / max) * 100)) : 0}%"></i></span>`;
-const cgRow = (x, value, cls = '') => html`<li class=${cls || nothing}><span class="cg-t"><b>${x.titulo}</b><small>${[x.nome, x.detalhe].filter(Boolean).join(' · ')}</small></span><span class="cg-v">${value}</span></li>`;
+const cgSentence = g => (g.frase ? html`<p class="chart-phrase s-${g.sinal || 'neutro'}"><i aria-hidden="true"></i><span>${g.frase}</span></p>` : '');
+const cgBar = (n, max, cls = '') => html`<span class="chart-bar${cls ? ` ${cls}` : ''}" aria-hidden="true"><i style="width:${max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round((n / max) * 100)) : 0}%"></i></span>`;
+const cgRow = (x, value, cls = '') => html`<li class=${cls || nothing}><span class="chart-t"><b>${x.titulo}</b><small>${[x.nome, x.detalhe].filter(Boolean).join(' · ')}</small></span><span class="chart-v">${value}</span></li>`;
 const HOME_BODY = {
-  saude_da_casa: g => html`<div class="cg-nota s-${g.sinal}"><b>${g.nota}</b><span>de 100</span></div>
-      <ul class="cg-apps">${g.apps.map(a => html`<li><span class="cg-an">${brandName(a.nome)}</span>${cgBar(a.total - a.ruins, a.total, a.ruins ? '' : 'ok')}<small>${a.ruins ? `${a.ruins} de ${a.total} ${a.ruins === 1 ? 'pede' : 'pedem'} atenção` : 'tudo bem'}</small></li>`)}</ul>
-      ${g.linhas.length ? html`<ul class="cg-lin">${g.linhas.map(x => cgRow(x, x.valor, 'ruim'))}</ul>` : ''}`,
+  saude_da_casa: g => html`<div class="chart-note s-${g.sinal}"><b>${g.nota}</b><span>de 100</span></div>
+      <ul class="chart-apps">${g.apps.map(a => html`<li><span class="chart-an">${brandName(a.nome)}</span>${cgBar(a.total - a.ruins, a.total, a.ruins ? '' : 'ok')}<small>${a.ruins ? `${a.ruins} de ${a.total} ${a.ruins === 1 ? 'pede' : 'pedem'} atenção` : 'tudo bem'}</small></li>`)}</ul>
+      ${g.linhas.length ? html`<ul class="chart-line">${g.linhas.map(x => cgRow(x, x.valor, 'ruim'))}</ul>` : ''}`,
   carga_por_pessoa: g => {
     const doneList = p => p.numeros.filter(x => x.id === 'feitas_30_dias').reduce((s, x) => s + x.valor, 0);
     const max = Math.max(0, ...g.pessoas.map(doneList));
-    return html`<ul class="cg-pessoas">${g.pessoas.map(p => html`<li class=${p.atrasadas ? 'ruim' : nothing}><span class="cg-pn">${p.nome}</span>${max ? cgBar(doneList(p), max) : ''}<small>${p.texto || ''}</small></li>`)}</ul>`;
+    return html`<ul class="chart-people">${g.pessoas.map(p => html`<li class=${p.atrasadas ? 'ruim' : nothing}><span class="chart-pn">${p.nome}</span>${max ? cgBar(doneList(p), max) : ''}<small>${p.texto || ''}</small></li>`)}</ul>`;
   },
-  o_que_piorou: g => (g.linhas.length ? html`<ul class="cg-lin">${g.linhas.map(x => cgRow({ titulo: x.titulo, nome: x.nome }, `${x.antes} → ${x.agora}`, 'ruim'))}</ul>` : ''),
+  o_que_piorou: g => (g.linhas.length ? html`<ul class="chart-line">${g.linhas.map(x => cgRow({ titulo: x.titulo, nome: x.nome }, `${x.antes} → ${x.agora}`, 'ruim'))}</ul>` : ''),
   orcamento_realizado: g => {
-    return html`<ul class="cg-orc">${g.linhas.map(x => { const max = Math.max(x.realizado, x.orcamento);
-      return html`<li class="${x.acima ? 'ruim' : ''}"><span class="cg-on">${x.titulo}</span><span class="cg-ob" aria-hidden="true"><i style="width:${max ? Math.round((x.realizado / max) * 100) : 0}%"></i><u style="left:${max ? Math.round((x.orcamento / max) * 100) : 0}%"></u></span>
+    return html`<ul class="chart-budget">${g.linhas.map(x => { const max = Math.max(x.realizado, x.orcamento);
+      return html`<li class="${x.acima ? 'ruim' : ''}"><span class="chart-on">${x.titulo}</span><span class="chart-ob" aria-hidden="true"><i style="width:${max ? Math.round((x.realizado / max) * 100) : 0}%"></i><u style="left:${max ? Math.round((x.orcamento / max) * 100) : 0}%"></u></span>
           <small>${x.texto_realizado} de ${x.texto_orcamento}${(x.outros || []).map(o => ` · ${asText(o.nome)}: ${asText(o.valor)}`)}</small></li>`; })}</ul>
-        <p class="cg-leg"><i aria-hidden="true"></i>a média do gasto da casa nos 3 últimos meses</p>`;
+        <p class="chart-leg"><i aria-hidden="true"></i>a média do gasto da casa nos 3 últimos meses</p>`;
   },
-  acaba_14_dias: g => (g.linhas.length ? html`<ul class="cg-lin">${g.linhas.map(x => cgRow(x, x.valor, x.sinal === 'ruim' ? 'ruim' : ''))}</ul>` : ''),
+  acaba_14_dias: g => (g.linhas.length ? html`<ul class="chart-line">${g.linhas.map(x => cgRow(x, x.valor, x.sinal === 'ruim' ? 'ruim' : ''))}</ul>` : ''),
 };
 /* O cartão Uso da IA nos Gráficos: em cima, o custo do mês (com a previsão até o fim), os tokens, os pedidos e o de hoje; embaixo, o
    custo por app, os tokens por tipo, o custo por IA e o custo por dia. Os nomes são os do Agrupar por do Uso da IA (usageGroup). */
@@ -58,25 +58,25 @@ function aiUsageCardG(c) {
   };
   const now = new Date(), nDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const tokens = c.tipos.reduce((s, t) => s + tok(t), 0), requests = c.tipos.reduce((s, t) => s + (t.chamadas || 0), 0);
-  const tile = (k, v, s) => html`<div class="uso-t din"><span class="k">${k}</span><b>${v}</b>${s ? html`<span class="s">${s}</span>` : ''}</div>`;
-  const bars = (labelText, lin, fmt) => html`<ul class="ia-barras" aria-label="${labelText}">${lin.map(([k, v]) => html`<li><span class="ia-n">${k}</span>${cgBar(v, lin[0][1])}<span class="ia-v">${fmt(v)}</span></li>`)}</ul>`;
-  const block = (title, body, cls = '') => html`<div class="ia-b${cls}"><div class="ia-st">${title}</div>${body}</div>`;
+  const tile = (k, v, s) => html`<div class="usage-t money-tile"><span class="k">${k}</span><b>${v}</b>${s ? html`<span class="s">${s}</span>` : ''}</div>`;
+  const bars = (labelText, lin, fmt) => html`<ul class="ai-bars" aria-label="${labelText}">${lin.map(([k, v]) => html`<li><span class="ai-n">${k}</span>${cgBar(v, lin[0][1])}<span class="ai-v">${fmt(v)}</span></li>`)}</ul>`;
+  const block = (title, body, cls = '') => html`<div class="ai-b${cls}"><div class="ai-st">${title}</div>${body}</div>`;
   const byAI = total('ia', t => +t.usd || 0), totAI = byAI.reduce((s, [, v]) => s + v, 0) || 1;
-  const aiColor = k => ({ 'Claude API': 'ia-c', 'Gemini API': 'ia-gem', 'ChatGPT API': 'ia-gpt', 'OpenRouter API': 'ia-or' })[k] || 'ia-o';
-  return html`<section class="card ag-casa ag-ia" id="cg-uso-ia">${hdr('sparkles', 'Uso da IA')}
-      <div class="uso-ts ia-ts">${tile('Custo do mês', usd(c.mes), `previsão: ${usd(c.mes / now.getDate() * nDays)}`)}${tile('Tokens do mês', thousandT(tokens), `${requests} ${requests === 1 ? 'pedido' : 'pedidos'}`)}${tile('Hoje', usd(c.hoje), `7 dias: ${usd(c.semana)}`)}</div>
-      <div class="ia-graf">
+  const aiColor = k => ({ 'Claude API': 'ia-c', 'Gemini API': 'ai-gem', 'ChatGPT API': 'ai-gpt', 'OpenRouter API': 'ai-or' })[k] || 'ai-o';
+  return html`<section class="card now-house now-ai" id="cg-uso-ia">${hdr('sparkles', 'Uso da IA')}
+      <div class="usage-ts ai-ts">${tile('Custo do mês', usd(c.mes), `previsão: ${usd(c.mes / now.getDate() * nDays)}`)}${tile('Tokens do mês', thousandT(tokens), `${requests} ${requests === 1 ? 'pedido' : 'pedidos'}`)}${tile('Hoje', usd(c.hoje), `7 dias: ${usd(c.semana)}`)}</div>
+      <div class="ai-chart">
         ${block('Custo por módulo', bars('Custo por módulo', total('app', t => +t.usd || 0), usd))}
-        ${block('Custo por IA', html`<div class="ia-div" aria-hidden="true">${byAI.map(([k, v]) => html`<i class="${aiColor(k)}" style="flex:${Math.max(1, Math.round(v / totAI * 100))}"></i>`)}</div>
-          <ul class="ia-leg">${byAI.map(([k, v]) => html`<li><i class="${aiColor(k)}" aria-hidden="true"></i>${k} · ${usd(v)} (${Math.round(v / totAI * 100)}%)</li>`)}</ul>`)}
+        ${block('Custo por IA', html`<div class="ai-div" aria-hidden="true">${byAI.map(([k, v]) => html`<i class="${aiColor(k)}" style="flex:${Math.max(1, Math.round(v / totAI * 100))}"></i>`)}</div>
+          <ul class="ai-leg">${byAI.map(([k, v]) => html`<li><i class="${aiColor(k)}" aria-hidden="true"></i>${k} · ${usd(v)} (${Math.round(v / totAI * 100)}%)</li>`)}</ul>`)}
         ${/* Na largura do cartão */
-        block('Tokens por tipo', bars('Tokens por tipo', total('tipo', tok), thousandT), ' ia-larga')}
+        block('Tokens por tipo', bars('Tokens por tipo', total('tipo', tok), thousandT), ' ai-wide')}
       </div></section>`;
 }
 export function homeCardG(g) {  // o homeCard é o da Casa nas Configurações
-  const body = g.vazio ? chunks(g.vazio.map(v => html`<p class="cg-vazio">${ic('info', 'ic-s')}${v}</p>`)) : chunks([cgSentence(g), (HOME_BODY[g.id] || (() => ''))(g)]);
-  return html`<section class="card ag-casa" id="cg-${g.id}">${hdr(HOME_IC[g.id] || 'chart', g.titulo)}${body}
-      ${(g.faltam || []).map(v => html`<p class="cg-falta">${ic('info', 'ic-s')}${v}</p>`)}</section>`;
+  const body = g.vazio ? chunks(g.vazio.map(v => html`<p class="chart-empty">${ic('info', 'ic-s')}${v}</p>`)) : chunks([cgSentence(g), (HOME_BODY[g.id] || (() => ''))(g)]);
+  return html`<section class="card now-house" id="cg-${g.id}">${hdr(HOME_IC[g.id] || 'chart', g.titulo)}${body}
+      ${(g.faltam || []).map(v => html`<p class="chart-missing">${ic('info', 'ic-s')}${v}</p>`)}</section>`;
 }
 // O gráfico da casa que também é um quadro ligado (Saúde, O que piorou, O que acaba, Orçamento) aparece uma vez só
 const BOARD_HOME = { saude_da_casa: 'saude', o_que_piorou: 'piorou', acaba_14_dias: 'acaba', orcamento_realizado: 'orcamento' };
@@ -107,15 +107,15 @@ export const ORDER = {
   rel: { diz: 'A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.', rows: e => (S.rel.dados ? cardsReport(e, S.rel.dados) : []), abrindo: () => !S.rel.dados, de: e => e.relatorio || {}, ordem: 'relatorio_ordem', ocultos: 'relatorio_ocultos' },
 };
 export const NO_CARDS = 'Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.';
-export const orderButton = g => html`<button type="button" class="ordem-fim" data-a="${g}-ordem-abrir">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
+export const orderButton = g => html`<button type="button" class="order-end" data-a="${g}-ordem-abrir">${ic('sliders-horizontal')}Ordem dos cartões</button>`;
 export function bodyOrder(g, e) {
   const O = ORDER[g], rows = O.rows(e);
   // O Voltar sempre à vista (preso no fim da janela); na ordem de sempre, apagado
-  return html`<p class="lead gr-nota">${O.diz}</p>
-        ${O.abrindo() ? html`<p class="vazio">Abrindo…</p>` : ''}<ol class="gr-ordem">${keyedRows(rows.map((r, i) => keyedRow(r.id, html`<li class="gr-linha${r.off || r.sub ? ' off' : ''}" data-ordem="${i}" data-cartao="${r.id}"><span class="rot-ic">${ic(r.ic)}</span>
-          <div class="gr-nome"><b>${r.nome}</b>${r.sub || r.nota ? html`<small>${r.sub || r.nota}</small>` : ''}</div>${rows.length > 1 ? handle(g, r.nome) : ''}
+  return html`<p class="lead charts-note">${O.diz}</p>
+        ${O.abrindo() ? html`<p class="empty-text">Abrindo…</p>` : ''}<ol class="charts-order">${keyedRows(rows.map((r, i) => keyedRow(r.id, html`<li class="charts-line${r.off || r.sub ? ' off' : ''}" data-ordem="${i}" data-cartao="${r.id}"><span class="rot-ic">${ic(r.ic)}</span>
+          <div class="charts-name"><b>${r.nome}</b>${r.sub || r.nota ? html`<small>${r.sub || r.nota}</small>` : ''}</div>${rows.length > 1 ? handle(g, r.nome) : ''}
           <button class="sw${r.off ? '' : ' on'}" data-a="${g}-mostrar" data-v="${r.id}" role="switch" aria-checked="${!r.off}" aria-label="Mostrar ${r.nome}"></button></li>`)))}</ol>
-        <div class="jn-pe"><button class="btn out gr-voltar" data-a="${g}-ordem-voltar" ?disabled=${!(O.de(e).ordem || []).length}>${ic('rotate-ccw', 'ic-s')}Voltar à ordem de sempre</button></div>`;
+        <div class="window-footer"><button class="btn out charts-back" data-a="${g}-ordem-voltar" ?disabled=${!(O.de(e).ordem || []).length}>${ic('rotate-ccw', 'ic-s')}Voltar à ordem de sempre</button></div>`;
 }
 export function chartCards(e, A) {
   const G = e.graficos || { ordem: [], ocultos: [] }, oc = new Set(G.ocultos), rows = [];

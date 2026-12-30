@@ -77,5 +77,5 @@ export const putStrip = (v, read, writes) => (TURN = TURN.then(() => {
    data-ordem (o índice dela na lista que se grava). As linhas do mesmo grupo e do mesmo pai abrem espaço, e o soltar chama o
    dropped(grupo, de, para). */
 export function handle(group, name) {
-  return html`<button type="button" class="bt-icone grip" data-arrasta="${group}" tabindex="-1" aria-label="Arrastar ${name}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>`;
+  return html`<button type="button" class="bt-icon grip" data-arrasta="${group}" tabindex="-1" aria-label="Arrastar ${name}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>`;
 }

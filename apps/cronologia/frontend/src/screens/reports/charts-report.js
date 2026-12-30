@@ -43,7 +43,7 @@ export function renderCronologiaReport(host, icon) {
   if (err) {
     body = again(err, () => host._loadReportChart("rel", true));
   } else if (!st) {
-    // Como nos Gráficos, o esqueleto só na primeira vez; ao filtrar, o relatório de antes fica (.lendo)
+    // Como nos Gráficos, o esqueleto só na primeira vez; ao filtrar, o relatório de antes fica (.reading)
     body = html`<p class="sr-only">Montando relatório…</p>
       <div class="panel skeleton" aria-busy="true" aria-hidden="true">
         <div class="skel-bar" style="width:38%"></div>
@@ -54,7 +54,7 @@ export function renderCronologiaReport(host, icon) {
   } else {
     const { ate: until, listas: allLists } = st.periodo;
     const meta = [st.periodoLabel || `${st.periodo.startBr} a ${st.periodo.endBr}`, oneMany(st.resumo.total, "registro", "registros"), whenNow(new Date(host._now || Date.now()))];
-    const isReading = busy ? " lendo" : "";
+    const isReading = busy ? " reading" : "";
     // uma linha das três listas: o nome e a conta (até agora; o que falta do período vai embaixo, com os detalhes)
     const rowOf = (name, details, account) => html`<li>
       <span class="rep-main"><b>${name}</b><small>${details.filter(Boolean).join(" · ")}</small></span>
@@ -94,32 +94,32 @@ export function renderCronologiaReport(host, icon) {
     noPdf = gNone(st, seenItems);
 
     body = html`
-      <header class="rep-cab${isReading}">
+      <header class="rep-header${isReading}">
         ${appIcon()}
-        <div class="rep-cab-t">
+        <div class="rep-header-t">
           <p class="rep-app"><span class="rep-wm">Cronolog<b>IA</b></span> · agenda da família</p>
-          <h2 class="rep-tit">Relatório</h2>
+          <h2 class="rep-heading">Relatório</h2>
           <p class="rep-meta">${meta.join(" · ")}</p>
         </div>
       </header>
 
-      ${gCards(st, ids, seenItems, (v) => html`<div class="rep-grade${isReading}">${v}</div>`)}
+      ${gCards(st, ids, seenItems, (v) => html`<div class="rep-grid${isReading}">${v}</div>`)}
 
-      <footer class="rep-marca${isReading}">
-        <span class="rep-raio" aria-hidden="true">${icon("zap")}</span>
-        <span><b class="rep-marca-nome">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span>
+      <footer class="rep-brand${isReading}">
+        <span class="rep-bolt" aria-hidden="true">${icon("zap")}</span>
+        <span><b class="rep-brand-name">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span>
       </footer>
     `;
   }
 
-  // Sem a .dobrar-linha
+  // Sem a .fold-all-line
   const shut = graphFiltersClosed();
-  return html`<section class="page relatorio-tela" aria-busy=${st && busy ? "true" : "false"}>
+  return html`<section class="page report-screen" aria-busy=${st && busy ? "true" : "false"}>
     ${host._renderHead("Relatório", null, nothing, !host._desk)}
     ${/* O Período no Filtros (o dos Gráficos), e só o Baixar PDF fora */ ""}
     <div class="rep-tools">
-      <div class="panel alto-lista g-filtros"><div class="agrupar ${shut ? "fechado" : ""}">
-      <button type="button" class="agrupar-l filtros-l" id="cr-filtros-l" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => closeGraphFilters(!shut, host)}>${icon("sliders-horizontal", "lbl-ic")}<span>Filtros</span>${shut ? html`<span class="agrupar-val">· ${periodName(f, new Date(host._now || Date.now()))}</span>` : nothing}${icon("chevron-down", "seta")}</button>
+      <div class="panel upper-list g-filters"><div class="grouping ${shut ? "is-closed" : ""}">
+      <button type="button" class="grouping-l filters-l" id="cr-filtros-l" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => closeGraphFilters(!shut, host)}>${icon("sliders-horizontal", "lbl-ic")}<span>Filtros</span>${shut ? html`<span class="grouping-val">· ${periodName(f, new Date(host._now || Date.now()))}</span>` : nothing}${icon("chevron-down", "arrow")}</button>
       ${/* O Período em botões, no lugar da caixa de seleção */ ""}
       ${shut ? nothing : dateRangeField(host, icon, f, st, upd)}
       </div></div>

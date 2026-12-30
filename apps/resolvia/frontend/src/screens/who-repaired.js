@@ -66,7 +66,7 @@ export const RepairsMixin = (Base) =>
     _warrantySays(c) {
       if (!c.garantia) return nothing;
       const isValid = dayDiff(c.garantia) >= 0;
-      return html`<span class="garantia ${isValid ? "vale" : ""}">${icon("shield-check")}${isValid ? `Na garantia até ${brDay(c.garantia)}` : `A garantia acabou em ${brDay(c.garantia)}`}</span>`;
+      return html`<span class="warranty ${isValid ? "worth" : ""}">${icon("shield-check")}${isValid ? `Na garantia até ${brDay(c.garantia)}` : `A garantia acabou em ${brDay(c.garantia)}`}</span>`;
     }
 
     /** O botão que abre a conversa com quem consertou. */
@@ -87,7 +87,7 @@ export const RepairsMixin = (Base) =>
       const who = typeof f.ext === "string" ? fold(f.ext) : "";
       const c = itemList.find((x) => x.itens.some((id) => eq.includes(id))) || (who && itemList.find((x) => fold(x.nome) === who));
       if (!c) return nothing;
-      return html`<div class="conserto-dica">
+      return html`<div class="repair-tip">
         <div><b>${c.nome}</b><span>${[c.oque, brDay(c.data), brlBR(c.valor)].filter(Boolean).join(" · ")}</span>${this._warrantySays(c)}</div>
         ${this._repairWhatsapp(c)}
       </div>`;
@@ -96,7 +96,7 @@ export const RepairsMixin = (Base) =>
     /** Embaixo do «Quem?» da tarefa: os nomes de quem já veio, para um toque. */
     _renderWhoAlreadyCame(q, onPick) {
       const l = this._whoRepaired(q).slice(0, 4);
-      return l.length ? html`<div class="chip-row grid ja-veio" role="group" aria-label="Quem já consertou aqui">${l.map((c) => html`<button type="button" class="pick" @click=${() => onPick(c)}>${icon("hard-hat")}<span>${c.nome}</span></button>`)}</div>` : nothing;
+      return l.length ? html`<div class="chip-row grid already-came" role="group" aria-label="Quem já consertou aqui">${l.map((c) => html`<button type="button" class="pick" @click=${() => onPick(c)}>${icon("hard-hat")}<span>${c.nome}</span></button>`)}</div>` : nothing;
     }
 
     // ------------------------------------------------------------ ao concluir
@@ -159,7 +159,7 @@ export const RepairsMixin = (Base) =>
         </div>
         <div class="field">
           <span class="flabel">${icon("hard-hat", "lbl-ic")}Quem fez</span>
-          <input type="text" class="ext-who" maxlength="60" data-obrigatorio="nome" aria-required="true" aria-label="Quem fez" aria-invalid=${this._missing === "nome" ? "true" : "false"} aria-describedby="falta-nome" .value=${f.nome} placeholder="A pessoa ou a empresa"
+          <input type="text" class="ext-who" maxlength="60" data-obrigatorio="nome" aria-required="true" aria-label="Quem fez" aria-invalid=${this._missing === "nome" ? "true" : "false"} aria-describedby="missing-nome" .value=${f.nome} placeholder="A pessoa ou a empresa"
             @input=${(e) => ((this._missing = ""), this._setForm({ nome: e.target.value }))} />
           ${this._whatIsMissing("nome", "Escreva quem fez.")}
           ${f.id ? nothing : this._renderWhoAlreadyCame(f.nome, (c) => this._setForm({ nome: c.nome, fone: brPhone(c.fone) }))}
@@ -223,7 +223,7 @@ export const RepairsMixin = (Base) =>
         ${f.noGerencia
           ? html`<p class="field-hint">${icon("wallet")}<span>O gasto já foi para o GerencIA. Se o valor mudar, mude lá também.</span></p>`
           : gerencia && value
-            ? html`<div class="row switch-row conserto-gasto">
+            ? html`<div class="row switch-row repair-spending">
                 <div class="grow"><div class="label">${icon("wallet", "lbl-ic")}Lançar no GerencIA</div><div class="hint" style="white-space:normal">Entra como despesa paga, no dia do conserto.</div></div>
                 <label class="switch"><input type="checkbox" switch role="switch" .checked=${!!f.gasto} @change=${(e) => this._setForm({ gasto: e.target.checked })} aria-label="Lançar no GerencIA" /><span class="track"></span></label>
               </div>`
@@ -306,9 +306,9 @@ export const RepairsMixin = (Base) =>
       return html`<div class="panel" id="consertos">
         ${this._secHead("wrench", "Quem consertou")}
         ${l.length
-          ? html`<div class="data-list consertos">
+          ? html`<div class="data-list repairs">
               ${l.map((c) => html`<div class="data-item">
-                <button type="button" class="conserto" @click=${() => this._openRepair(c)}>
+                <button type="button" class="repair" @click=${() => this._openRepair(c)}>
                   <b>${c.nome}</b>
                   ${c.oque ? html`<span>${c.oque}</span>` : nothing}
                   <span>${[...this._repairItems(c), brDay(c.data), brlBR(c.valor)].filter(Boolean).join(" · ")}</span>
@@ -319,6 +319,6 @@ export const RepairsMixin = (Base) =>
             </div>`
           : html`<p class="sheet-note top">${this._consertos ? "Nenhum conserto guardado. Ao concluir um serviço externo, o ResolvIA pergunta quem fez." : "Carregando…"}</p>`}
       </div>
-      <div class="btn-row sec-actions nova-fim"><button class="btn nova" @click=${() => this._openRepair()}>${icon("plus")}Novo conserto</button></div>`;
+      <div class="btn-row sec-actions new-end"><button class="btn new-button" @click=${() => this._openRepair()}>${icon("plus")}Novo conserto</button></div>`;
     }
   };

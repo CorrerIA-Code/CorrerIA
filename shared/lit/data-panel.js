@@ -163,7 +163,7 @@ export const DataPanelBase = (Base) =>
       return this._dialogList({
         titulo: "Apagados",
         ic: "rotate-ccw",
-        cls: "apagados",
+        cls: "deleted",
         erro: f.error,
         deNovoFn: () => (this._setForm({ list: null, error: null }), this._readDeleted()),
         lista: f.list,
@@ -243,7 +243,7 @@ export const DataPanelBase = (Base) =>
       const b = this._backups;
       const can = this._manages();
       const bank = ["database", "Banco de dados (SQLite)", "Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.", ["banco", "Baixar banco de dados"]];
-      return html`<div id="dados" class="cfg-junto ${can ? "" : "de-todos"}">
+      return html`<div id="dados" class="cfg-together ${can ? "" : "de-todos"}">
         ${this._cardData(true)}
         <div class="panel">
           ${this._secHead("download", "Exportar")}

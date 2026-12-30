@@ -82,7 +82,7 @@ export const AwayMixin = (Base) => class extends Base {
     const itemList = st && Array.isArray(st.voos) ? st.voos : [];
     if (!itemList.length) return nothing;
     const now = new Date(this._now);
-    return html`<div class="aw-voos">
+    return html`<div class="aw-flights">
       ${itemList.map((v) => {
         const s = v.status;
         const hasRoute = !!(s && s.origem && s.destino);
@@ -92,27 +92,27 @@ export const AwayMixin = (Base) => class extends Base {
         const canceled = !!(s && (s.situacao === "cancelled" || s.situacao === "diverted"));
         const inFlight = !!(s && s.situacao === "active");
         const stCls = delay || canceled ? "bad" : inFlight ? "live" : "ok";
-        return html`<div class="aw-voo ${delay || canceled ? "alerta" : ""}">
-          <div class="aw-voo-top">
-            <span class="aw-voo-cod">${icon("plane")}<b>${v.codigo}</b></span>
-            ${v.nota ? html`<span class="aw-voo-nota">${v.nota}</span>` : nothing}
+        return html`<div class="aw-flight ${delay || canceled ? "warning" : ""}">
+          <div class="aw-flight-top">
+            <span class="aw-flight-code">${icon("plane")}<b>${v.codigo}</b></span>
+            ${v.nota ? html`<span class="aw-flight-note">${v.nota}</span>` : nothing}
             ${s
-              ? html`<span class="aw-voo-st ${stCls}">${delay ? `Atrasado ${s.atraso_min} min` : s.situacao_txt}</span>`
+              ? html`<span class="aw-flight-st ${stCls}">${delay ? `Atrasado ${s.atraso_min} min` : s.situacao_txt}</span>`
               : nothing}
-            <span class="aw-voo-data">${dateShort(fromYmd(v.data), now)}</span>
+            <span class="aw-flight-date">${dateShort(fromYmd(v.data), now)}</span>
           </div>
           ${hasRoute
-            ? html`<div class="aw-voo-trilha">
-                <div class="aw-voo-pt"><b>${s.origem}</b>${hPart ? html`<small>${hPart}</small>` : nothing}</div>
-                <div class="aw-voo-linha" aria-hidden="true"><i></i>${icon("plane")}<i></i></div>
-                <div class="aw-voo-pt dir"><b>${s.destino}</b>${hArrival ? html`<small>${hArrival}</small>` : nothing}</div>
+            ? html`<div class="aw-flight-track">
+                <div class="aw-flight-pt"><b>${s.origem}</b>${hPart ? html`<small>${hPart}</small>` : nothing}</div>
+                <div class="aw-flight-line" aria-hidden="true"><i></i>${icon("plane")}<i></i></div>
+                <div class="aw-flight-pt at-right"><b>${s.destino}</b>${hArrival ? html`<small>${hArrival}</small>` : nothing}</div>
               </div>`
             : nothing}
-          <div class="aw-voo-sub">
+          <div class="aw-flight-sub">
             ${s
-              ? html`${!hasRoute && hPart ? html`<span class="aw-voo-chip">${icon("clock")}${hPart}</span>` : nothing}
-                  ${s.terminal_partida ? html`<span class="aw-voo-chip">Terminal ${s.terminal_partida}</span>` : nothing}
-                  ${s.portao_partida ? html`<span class="aw-voo-chip destaque">Portão ${s.portao_partida}</span>` : nothing}
+              ? html`${!hasRoute && hPart ? html`<span class="aw-flight-chip">${icon("clock")}${hPart}</span>` : nothing}
+                  ${s.terminal_partida ? html`<span class="aw-flight-chip">Terminal ${s.terminal_partida}</span>` : nothing}
+                  ${s.portao_partida ? html`<span class="aw-flight-chip highlight">Portão ${s.portao_partida}</span>` : nothing}
                   ${!hasRoute && !hPart && !s.terminal_partida && !s.portao_partida ? html`<span>${s.situacao_txt}</span>` : nothing}`
               : html`<span>${st.tem_chave ? "Atualiza sozinho na véspera e no dia do voo" : "Configure a AirLabs em Integrações para acompanhar"}</span>`}
           </div>
@@ -142,7 +142,7 @@ export const AwayMixin = (Base) => class extends Base {
             ${datePickField("Até", a.to, (v) => v && set(a.from, v), { min: a.from, weekStart: this._app("week_start", 1), bid: "away-to" })}
           </div>
           <span class="field-hint away-cal">${icon("calendar-x")}<span>As rotinas e as manutenções voltam em ${dateShort(addDays(fromYmd(a.to), 1), new Date(this._now))}. O Google Agenda também não avisa nesses dias.</span></span>
-          <div class="row switch-row away-ferias">
+          <div class="row switch-row away-vacation">
             <div class="grow"><div class="label">De férias</div><div class="hint">No Agora, aparece «De férias» no lugar de «Ninguém em casa».</div></div>
             <label class="switch"><input type="checkbox" switch role="switch" .checked=${!!a.ferias} @change=${(e) => this._saveAppPrefs({ away: { ...a, ferias: e.target.checked || undefined } })} aria-label="De férias" /><span class="track"></span></label>
           </div>
@@ -172,8 +172,8 @@ export const AwayMixin = (Base) => class extends Base {
       </div>
       <span class="field-hint away-cal">${icon("calendar-x")}<span>As rotinas, as tarefas e as manutenções voltam em ${dateShort(addDays(fromYmd(f.to), 1), new Date(this._now))}.</span></span>
       <div class="sheet-actions">
-        ${f.tinha ? html`<button class="btn outline" data-fora="tirar" @click=${() => this._saveOutside(null)}>${icon("x")}Tirar os dias fora</button>` : nothing}
-        <button class="btn primary" data-fora="salvar" @click=${() => this._saveOutside({ from: f.from, to: f.to })}>${icon("check")}Salvar</button>
+        ${f.tinha ? html`<button class="btn outline" data-outside="tirar" @click=${() => this._saveOutside(null)}>${icon("x")}Tirar os dias fora</button>` : nothing}
+        <button class="btn primary" data-outside="salvar" @click=${() => this._saveOutside({ from: f.from, to: f.to })}>${icon("check")}Salvar</button>
       </div>`;
   }
 
@@ -325,25 +325,25 @@ export const AwayMixin = (Base) => class extends Base {
     const st = this._voos || { tem_chave: false, voos: [] };
     const itemList = st.voos || [];
     const now = new Date(this._now);
-    return html`<div class="voos-box">
-      <div class="voos-head">
+    return html`<div class="flights-box">
+      <div class="flights-head">
         <span class="label">${icon("plane")}Voos acompanhados</span>
         ${st.tem_chave && itemList.length ? html`<button type="button" class="text-btn" ?disabled=${!!this._voosBusy} @click=${() => this._refreshFlights()}>${icon("rotate-cw")}Atualizar</button>` : nothing}
       </div>
       ${itemList.length
-        ? html`<div class="voos-list">
+        ? html`<div class="flights-list">
             ${itemList.map((v) => {
               const s = v.status;
               const route = s && s.origem && s.destino ? `${s.origem} → ${s.destino}` : "";
               const h = s ? this._flightTime(s.partida_est || s.partida_prev) : "";
               const local = s ? [s.terminal_partida ? `Terminal ${s.terminal_partida}` : "", s.portao_partida ? `Portão ${s.portao_partida}` : ""].filter(Boolean).join(" · ") : "";
-              return html`<div class="voo-row">
-                <span class="voo-ic" aria-hidden="true">${icon("plane")}</span>
-                <div class="voo-info">
-                  <div class="voo-title"><b>${v.codigo}</b>${route ? html`<span>${route}</span>` : nothing}</div>
-                  <div class="voo-meta">${[v.nota, dateShort(fromYmd(v.data), now)].filter(Boolean).join(" · ")} · ${s ? html`${s.situacao_txt}${h ? ` · ${h}` : ""}${local ? ` · ${local}` : ""}${s.atraso_min >= 10 ? html` <span class="aw-voo-atraso">Atrasado ${s.atraso_min} min</span>` : nothing}` : "Aguardando dados do voo"}</div>
+              return html`<div class="flight-row">
+                <span class="flight-ic" aria-hidden="true">${icon("plane")}</span>
+                <div class="flight-info">
+                  <div class="flight-title"><b>${v.codigo}</b>${route ? html`<span>${route}</span>` : nothing}</div>
+                  <div class="flight-meta">${[v.nota, dateShort(fromYmd(v.data), now)].filter(Boolean).join(" · ")} · ${s ? html`${s.situacao_txt}${h ? ` · ${h}` : ""}${local ? ` · ${local}` : ""}${s.atraso_min >= 10 ? html` <span class="aw-flight-delay">Atrasado ${s.atraso_min} min</span>` : nothing}` : "Aguardando dados do voo"}</div>
                 </div>
-                <div class="voo-acts">
+                <div class="flight-acts">
                   ${st.tem_chave ? html`<button type="button" class="icon-btn" title="Atualizar voo" aria-label="Atualizar voo ${v.codigo}" ?disabled=${!!this._voosBusy} @click=${() => this._refreshFlights(v.id)}>${icon("rotate-ccw")}</button>` : nothing}
                   <button type="button" class="icon-btn danger" title="Apagar voo" aria-label="Apagar voo ${v.codigo}" ?disabled=${!!this._voosBusy} @click=${() => this._removeFlight(v.id)}>${icon("trash")}</button>
                 </div>
@@ -363,14 +363,14 @@ export const AwayMixin = (Base) => class extends Base {
     const lim = c ? Math.max(1, Number(c.limite) || 0) : 1;
     const rest = c ? Math.max(0, Number(c.restam != null ? c.restam : lim - u) || 0) : 0;
     const pct = Math.min(100, Math.round((u * 100) / lim));
-    const quotaCls = pct >= 90 || rest === 0 ? " erro" : pct >= 70 ? " aviso" : "";
+    const quotaCls = pct >= 90 || rest === 0 ? " error" : pct >= 70 ? " notice" : "";
     return html`<div class="panel" id="airlabs">
       ${this._secHead("plane", "Voos (AirLabs)", "Avisa no celular atraso, horário e portão dos voos das férias.")}
       <p class="airlabs-help">A chave é grátis em <a class="site" href="https://airlabs.co/" target="_blank" rel="noopener noreferrer">airlabs.co</a>.</p>
       ${this._airlabsMsg ? html`<p class="airlabs-st${st.tem_chave ? " ok" : ""}">${this._airlabsMsg}</p>` : nothing}
-      ${st.tem_chave && c ? html`<div class="airlabs-cota${quotaCls}">
-        <div class="airlabs-cota-top"><span class="airlabs-cota-k">Usado neste mês</span><b class="airlabs-cota-v">${u.toLocaleString("pt-BR")} de ${lim.toLocaleString("pt-BR")} consultas</b><span class="airlabs-cota-r">restam ${rest.toLocaleString("pt-BR")}</span></div>
-        <div class="airlabs-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      ${st.tem_chave && c ? html`<div class="airlabs-quota${quotaCls}">
+        <div class="airlabs-quota-top"><span class="airlabs-quota-k">Usado neste mês</span><b class="airlabs-quota-v">${u.toLocaleString("pt-BR")} de ${lim.toLocaleString("pt-BR")} consultas</b><span class="airlabs-quota-r">restam ${rest.toLocaleString("pt-BR")}</span></div>
+        <div class="airlabs-quota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
       </div>` : nothing}
       ${this._manages() ? this._airLabsKey(st) : html`<span class="field-hint">${icon("info")}<span>Só quem administra muda as chaves e as contas da casa.</span></span>
         ${st.tem_chave ? html`<div class="ai-actions"><button type="button" class="btn outline" ?disabled=${!!this._airlabsBusy} @click=${() => this._testAirLabs()}>${icon("rotate-cw")}Testar</button></div>` : nothing}`}

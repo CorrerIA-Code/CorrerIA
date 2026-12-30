@@ -288,24 +288,24 @@ describe("A janela do item e o Agora", () => {
     const p = withScreen();
     p._openAdd("todo.casa");
     let h = render(p._renderItemSheet()).html;
-    const [outside, inside] = h.split("det-campos");
+    const [outside, inside] = h.split("detail-fields");
     assert.deepEqual(titleList(outside), ["Tarefa", "Lista", "Prazo"]);
     assert.match(h, /<\/svg>Nova tarefa<\/h3>/);
     p._setForm({ target: "todo.mercado" }); // a lista de compras, escolhida na mesma janela
     assert.match(render(p._renderItemSheet()).html, /<\/svg>Novo item<\/h3>[\s\S]*<\/svg>Item<\/span>/);
     p._setForm({ target: "todo.casa" });
     assert.ok(titleList(inside).includes("Repete") && titleList(inside).includes("Observações"), titleList(inside).join(", "));
-    assert.match(h, /det-linha"[^>]*aria-expanded="?false/);
+    assert.match(h, /detail-line"[^>]*aria-expanded="?false/);
     p._setForm({ rmodo: "ano", rdia: 10, rmes: 1, description: "ver o boleto", points: 1 });
     assert.match(text(p._renderItemSheet()), /Mais detalhes · Repete todo dia 10 de janeiro/);
     const row = { getAttribute: () => "false", setAttribute(k, v) { this[k] = v; }, nextElementSibling: { hidden: true } };
     p._togglesDetails(row);
     assert.deepEqual([row["aria-expanded"], row.nextElementSibling.hidden], ["true", false]);
     h = render(p._renderItemSheet()).html;
-    assert.match(h, /det-linha"[^>]*aria-expanded="?true/);
+    assert.match(h, /detail-line"[^>]*aria-expanded="?true/);
     p._togglesDetails({ ...row, getAttribute: () => "true" });
     p.edits("todo.casa", "Pagar a luz");
-    assert.doesNotMatch(render(p._renderItemSheet()).html, /det-linha/, "no Editar, os campos como sempre");
+    assert.doesNotMatch(render(p._renderItemSheet()).html, /detail-line/, "no Editar, os campos como sempre");
     assert.equal(p._renderDetails({}, []), p._renderDetails({}, []), "sem campos, sem a linha");
   });
 

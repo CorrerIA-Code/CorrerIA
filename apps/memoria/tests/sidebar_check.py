@@ -90,11 +90,11 @@ with sync_playwright() as p:
         shelf = a.evaluate("(el) => el._blocks().filter((b) => el._ofWho(b, el._shelfWho())).map((b) => b.name)")
         check(names == shelf and len(names) >= 2, f"{tag}: os blocos em uso, na ordem ({names})")
         # O Procurar à vista também com um bloco só (o Blocos de uma pessoa só mostra um), e ele acha pelo que está escrito nas folhas
-        check(a.locator(".side-busca input").is_visible(), f"{tag}: o Procurar na lateral")
+        check(a.locator(".side-search input").is_visible(), f"{tag}: o Procurar na lateral")
         src = (Path(__file__).resolve().parent.parent / "frontend" / "src" / "components" / "shell.js").read_text(encoding="utf-8")
         side = src[src.index("  _renderSide(view) {"):]
         side = side[:side.index("\n  }\n")]
-        check("blocks.length > 1" not in side and '<label class="side-busca">' in side, f"{tag}: o Procurar sem depender de dois blocos")
+        check("blocks.length > 1" not in side and '<label class="side-search">' in side, f"{tag}: o Procurar sem depender de dois blocos")
         check(a.locator(".side-foot").inner_text().startswith("MemorIA "), f"{tag}: a versão embaixo")
         # O Adicionar no alto, à direita, como no ResolvIA
         check(a.locator(".side .side-add").count() == 0, f"{tag}: sem o Adicionar na lateral")
@@ -149,14 +149,14 @@ with sync_playwright() as p:
             check(lin and all(r[3] == "0px" and r[4] == "0px" for r in lin), f"{tag}: 1.70.1: {name}: sem linhas entre os blocos ({sorted({(r[3], r[4]) for r in lin})})")
 
         a.locator(".who-filter .pick", has_text="Todos").click()
-        a.locator(".agrupar-seg:not(.ver-seg) button", has_text="De quem").click()
-        a.locator(".agrupar .ver-seg button", has_text="Lista").click()
+        a.locator(".grouping-seg:not(.view-choice) button", has_text="De quem").click()
+        a.locator(".grouping .view-choice button", has_text="Lista").click()
         pg.wait_for_timeout(400)
         groups_ok("Blocos")
         pg.screenshot(path=str(SHOTS / f"lateral-blocos-{scheme}.png"), full_page=True)
         # em Capas, 1.119.0: os grupos com até três capas lado a lado, as capas de cada um numa linha só e todas do mesmo tamanho; a Lista continua
         # com um grupo por linha
-        a.locator(".agrupar .ver-seg button", has_text="Capas").click()
+        a.locator(".grouping .view-choice button", has_text="Capas").click()
         pg.wait_for_timeout(400)
         covers = a.evaluate("""(el) => [...el.renderRoot.querySelectorAll('.shelf-grps > .shelf-grp')].map((g) => {
           const c = [...g.querySelectorAll('.shelf > *')].map((x) => x.getBoundingClientRect()), r = g.getBoundingClientRect();
@@ -169,7 +169,7 @@ with sync_playwright() as p:
         a.locator('.side-link:has-text("Folhas")').click()
         pg.wait_for_timeout(500)
         a.locator(".who-filter .pick", has_text="Todos").click()
-        a.locator(".agrupar-seg button", has_text="De quem").click()
+        a.locator(".grouping-seg button", has_text="De quem").click()
         pg.wait_for_timeout(400)
         groups_ok("Folhas")
         pg.screenshot(path=str(SHOTS / f"lateral-buscar-{scheme}.png"), full_page=True)

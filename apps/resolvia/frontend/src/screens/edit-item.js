@@ -101,7 +101,7 @@ export const EditItem = (Base) => class extends Base {
 
   /** Embaixo do campo recusado, o que falta; some quando a pessoa escreve. */
   _whatIsMissing(field, text) {
-    return this._missing === field ? html`<span class="field-hint" id="falta-${field}" role="alert">${text}</span>` : nothing;
+    return this._missing === field ? html`<span class="field-hint" id="missing-${field}" role="alert">${text}</span>` : nothing;
   }
 
   _setForm(changes) {
@@ -380,7 +380,7 @@ export const EditItem = (Base) => class extends Base {
     const repeats = this._rulesOk && this._repeatOn() && !f.mirrored && (has(feat, F.UPDATE) || has(feat, F.CREATE))
       ? html`<div class="field">
           <span class="flabel">${icon("repeat", "lbl-ic")}Repete</span>
-          <div class="chip-row grid rep-modos">
+          <div class="chip-row grid rep-modes">
             ${REPEAT_MODES.map(
               (m) => html`<button class="pick ${(f.rmodo || "nao") === m.id ? "on" : ""}" data-valor=${recurring && recurring.tipo === m.id ? recurring.diz : nothing} @click=${() => this._setRepMode(m.id, feat)}>${icon(m.ic)}<span>${m.label}</span></button>`,
             )}
@@ -421,7 +421,7 @@ export const EditItem = (Base) => class extends Base {
                   <span class="tl">Todo dia</span>
                   <input type="text" inputmode="numeric" maxlength="2" class="num" aria-label="Dia" .value=${String(f.rdia || "")} @input=${(e) => this._setRepDate({ rdia: parseInt(numberOnly(e), 10) }, feat)} />
                   <span class="tl">de</span>
-                  <select class="select rep-mes" aria-label="Mês" .value=${live(String(f.rmes))} @change=${(e) => this._setRepDate({ rmes: Number(e.target.value) }, feat)}>
+                  <select class="select rep-month" aria-label="Mês" .value=${live(String(f.rmes))} @change=${(e) => this._setRepDate({ rmes: Number(e.target.value) }, feat)}>
                     ${MONTHS.map((m, i) => html`<option value=${i + 1} ?selected=${f.rmes === i + 1}>${m}</option>`)}
                   </select>
                 </div>
@@ -437,7 +437,7 @@ export const EditItem = (Base) => class extends Base {
                 ${f.rdia > 28 ? html`<div class="field-hint">${icon("info")}<span>Num mês mais curto, no último dia.</span></div>` : nothing}`
             : nothing}
           ${f.rmodo && f.rmodo !== "nao"
-            ? html`<div class="row switch-row rep-uteis">
+            ? html`<div class="row switch-row rep-weekdays">
                 <div class="grow"><div class="label">Somente dias úteis</div><div class="hint" style="white-space:normal">No fim de semana ou feriado, volta no dia útil seguinte.</div></div>
                 <label class="switch"><input type="checkbox" switch role="switch" .checked=${!!f.ruteis} @change=${(e) => this._setRepWorkdays(e.target.checked, feat)} aria-label="Somente dias úteis" /><span class="track"></span></label>
               </div>`
@@ -499,9 +499,9 @@ export const EditItem = (Base) => class extends Base {
       </div>
       <label class="field">
         <span class="flabel">${icon("pencil", "lbl-ic")}${taskOrItem(target, "Tarefa", "Item")}</span>
-        <span class="com-marca">${markedBackground(html, f.summary, sentence)}<textarea rows="2" data-obrigatorio="summary" aria-required="true" aria-invalid=${this._missing === "summary" ? "true" : "false"} aria-describedby="falta-summary" .value=${f.summary} @scroll=${scrollBackground} @input=${(e) => ((this._missing = ""), this._setForm(this._dateFromName(e.target.value)))} @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), this._saveItem())} placeholder="O que precisa ser resolvido?"></textarea></span>
+        <span class="with-brand">${markedBackground(html, f.summary, sentence)}<textarea rows="2" data-obrigatorio="summary" aria-required="true" aria-invalid=${this._missing === "summary" ? "true" : "false"} aria-describedby="missing-summary" .value=${f.summary} @scroll=${scrollBackground} @input=${(e) => ((this._missing = ""), this._setForm(this._dateFromName(e.target.value)))} @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), this._saveItem())} placeholder="O que precisa ser resolvido?"></textarea></span>
         ${sentence
-          ? html`<button type="button" class="pick marca-acao" aria-label="Prazo: ${sentence.diz}. Tirar o prazo e deixar “${sentence.trecho}” no nome" @click=${(e) => (e.preventDefault(), this._setForm({ frase: null, fraseNao: sentence.trecho, date: null, time: null, cal: null }))}>${icon("calendar")}<span>Prazo: ${sentence.diz}</span>${icon("x")}</button>`
+          ? html`<button type="button" class="pick brand-action" aria-label="Prazo: ${sentence.diz}. Tirar o prazo e deixar “${sentence.trecho}” no nome" @click=${(e) => (e.preventDefault(), this._setForm({ frase: null, fraseNao: sentence.trecho, date: null, time: null, cal: null }))}>${icon("calendar")}<span>Prazo: ${sentence.diz}</span>${icon("x")}</button>`
           : nothing}
         ${this._whatIsMissing("summary", taskOrItem(target, "Escreva o nome da tarefa.", "Escreva o nome do item."))}
       </label>
@@ -512,7 +512,7 @@ export const EditItem = (Base) => class extends Base {
       <div class="sheet-actions">
         ${canDelete ? html`<button class="btn danger" ?disabled=${!!f.busy} @click=${() => this._deleteItem()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
         ${f.mode === "add"
-          ? html`<button class="btn outline outro" ?disabled=${!!f.busy} @click=${() => this._saveItem(true)}>${this._icSave(f, "outro", "plus")}Adicionar e abrir outro</button>`
+          ? html`<button class="btn outline other" ?disabled=${!!f.busy} @click=${() => this._saveItem(true)}>${this._icSave(f, "outro", "plus")}Adicionar e abrir outro</button>`
           : nothing}
         <button class="btn primary" ?disabled=${!!f.busy} @click=${() => this._saveItem()}>${this._icSave(f, "salvar", newItem ? "plus" : f.target !== f.listId ? "arrow-right-left" : "check")}${f.sumiu ? "Adicionar de novo" : newItem ? "Adicionar" : f.target !== f.listId ? "Mover" : "Salvar"}</button>
       </div>
@@ -527,8 +527,8 @@ export const EditItem = (Base) => class extends Base {
     if (fields.every((c) => c === nothing)) return nothing;
     const isOpen = store.get(DETAILS_KEY, false) === true;
     const says = isOpen ? "" : this._detailsSays(f);
-    return html`<button type="button" class="filters-label agrupar-l det-linha" tabindex="-1" aria-expanded=${isOpen ? "true" : "false"} @click=${(e) => this._togglesDetails(e.currentTarget)}>${icon("sliders-horizontal", "lbl-ic")}Mais detalhes${says ? html`<span class="filters-val">· ${says}</span>` : nothing}</button>
-      <div class="det-campos" ?hidden=${!isOpen}>${fields}</div>`;
+    return html`<button type="button" class="filters-label grouping-l detail-line" tabindex="-1" aria-expanded=${isOpen ? "true" : "false"} @click=${(e) => this._togglesDetails(e.currentTarget)}>${icon("sliders-horizontal", "lbl-ic")}Mais detalhes${says ? html`<span class="filters-val">· ${says}</span>` : nothing}</button>
+      <div class="detail-fields" ?hidden=${!isOpen}>${fields}</div>`;
   }
 
   /** Já na tela, antes do desenho: o Abrir tudo procura em seguida os títulos de dentro. */

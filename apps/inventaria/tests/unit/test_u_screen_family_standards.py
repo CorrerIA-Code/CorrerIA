@@ -1,7 +1,7 @@
 """Os padrões da família na tela (o app.js e o style.css, lidos como texto; o comportamento fica nos visuais
 e2e_room_order, e2e_room_photos, e2e_rooms e e2e_standards_filters):
 - «Mudar a ordem é arrastar e soltar»: nenhum Subir nem Descer nos cômodos e nas fotos; a alça com o arrastar pelo ponteiro;
-- «O alto das listas»: o Filtros e o Agrupar por dentro do cartão `.alto-lista`;
+- «O alto das listas»: o Filtros e o Agrupar por dentro do cartão `.upper-list`;
 - no computador, o Mais sem os tipos e o Relatório da barra lateral;
 - «O Adicionar sabe onde está»: o Buscar passa o cômodo e a categoria dos filtros."""
 import os
@@ -40,15 +40,15 @@ class Screen1132(unittest.TestCase):
 
     def test_filtros_e_agrupar_num_cartao(self):
         # O Filtros só com algum filtro, e o Ordenar por logo depois do Agrupar por, no mesmo cartão
-        m = re.search(r'<div class="alto-lista">\s*\$\{n \? html`<button type="button" class="filtros-h"[\s\S]*?\$\{groupSearch\(q\)\}\s*\$\{sortHtml\(ord\)\}\s*</div>', self.js)
+        m = re.search(r'<div class="upper-list">\s*\$\{n \? html`<button type="button" class="filters-h"[\s\S]*?\$\{groupSearch\(q\)\}\s*\$\{sortHtml\(ord\)\}\s*</div>', self.js)
         self.assertTrue(m, "no Buscar, o Filtros, os filtros, o Agrupar por e o Ordenar por no mesmo cartão")
         self.assertIn('groupByHtml("busca-agrupar", searchOptions(q), searchAs(q), "busca-agrupar", true)', self.js)
-        self.assertIn('return loose ? inside : html`<div class="alto-lista">${inside}</div>`;', self.js)
-        self.assertRegex(self.css, r"\.alto-lista \{[^}]*border: 1px solid var\(--line\)[^}]*border-radius: var\(--r-card\)")
+        self.assertIn('return loose ? inside : html`<div class="upper-list">${inside}</div>`;', self.js)
+        self.assertRegex(self.css, r"\.upper-list \{[^}]*border: 1px solid var\(--line\)[^}]*border-radius: var\(--r-card\)")
 
     def test_o_mais_sem_a_barra_lateral(self):
         self.assertIn('const IN_SIDEBAR = ["#/itens", "#/bens", "#/consumiveis", "#/graficos", "#/relatorio"]', self.js)  # Os Cômodos no Mais
-        self.assertRegex(self.css, r"@media \(min-width: 1000px\) \{\s*\.menu-list > li\.na-lateral \{ display: none; \}")
+        self.assertRegex(self.css, r"@media \(min-width: 1000px\) \{\s*\.menu-list > li\.in-side \{ display: none; \}")
 
     def test_o_adicionar_do_buscar(self):
         self.assertRegex(self.js, r"function addContext\(\)")

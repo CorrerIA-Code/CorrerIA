@@ -39,7 +39,7 @@ async def body(r, p):
         await r.open(pg, "#/", "#home-comodos .rrow")
         await pg.wait_for_timeout(300)
         m = await pg.evaluate("""(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), v = document.querySelector('.tag-value'), c = document.querySelector('.tag-body'), w = document.createRange(); w.selectNodeContents(v);
-          const s = getComputedStyle(c), t = q('.tagwrap'), u = q('#home-resumo'), f = q('.home-busca');
+          const s = getComputedStyle(c), t = q('.tagwrap'), u = q('#home-resumo'), f = q('.home-search');
           return { v: v.textContent, sobra: c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - v.scrollWidth, letra: parseFloat(getComputedStyle(v).fontSize),
             lado: Math.abs(t.top - u.top) < 2 && u.left > t.right, igual: Math.abs(t.bottom - u.bottom) < 2, busca: f.bottom <= t.top + 1 ? 'em cima' : 'embaixo', larga: Math.round(f.width) >= Math.round(u.right - t.left) - 8,
             barras: new Set([...document.querySelectorAll('#home-comodos .rrow .bar')].map((e) => Math.round(e.getBoundingClientRect().left))).size,

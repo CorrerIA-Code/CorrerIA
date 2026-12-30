@@ -367,10 +367,10 @@ test("MemorIA registra a rota /graficos na barra lateral e no Mais", () => {
 test("1.98.0: os Gráficos com o mesmo respiro em cima e embaixo, e os cartões de uma linha com a altura do maior", () => {
   const css = fs.readFileSync(path.join(import.meta.dirname, "../frontend/src/screens/charts.js"), "utf8");
   const ruleDef = (sel) => (css.match(new RegExp(`\\n\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`)) || [])[1] || "";
-  assert.match(ruleDef(".graf-grid > .panel"), /padding-bottom: 22px/, "22 px embaixo: os 6 do cartão e os 16 do título, como em cima");
-  assert.match(ruleDef(".graf-grid > .panel.fechada"), /align-self: start;\s*padding-bottom: 6px/, "fechado, só o título");
-  assert.match(ruleDef(".graf-grid"), /gap: 18px;\s*align-items: stretch/, "o vão de 18 px e a altura do maior da linha");
+  assert.match(ruleDef(".chart-grid > .panel"), /padding-bottom: 22px/, "22 px embaixo: os 6 do cartão e os 16 do título, como em cima");
+  assert.match(ruleDef(".chart-grid > .panel.folded"), /align-self: start;\s*padding-bottom: 6px/, "fechado, só o título");
+  assert.match(ruleDef(".chart-grid"), /gap: 18px;\s*align-items: stretch/, "o vão de 18 px e a altura do maior da linha");
   // No computador, como os .g-grid do ResolvIA
-  assert.match(css, /@media \(min-width: 1000px\) \{\s*\.graf-grid \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*gap: 20px 24px;\s*\}/);
-  assert.match(css, /\.graf-kpis \{\s*grid-template-columns: repeat\(var\(--k, 4\), minmax\(0, 1fr\)\);/, "os números numa linha, quantos forem");
+  assert.match(css, /@media \(min-width: 1000px\) \{\s*\.chart-grid \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*gap: 20px 24px;\s*\}/);
+  assert.match(css, /\.chart-kpis \{\s*grid-template-columns: repeat\(var\(--k, 4\), minmax\(0, 1fr\)\);/, "os números numa linha, quantos forem");
 });

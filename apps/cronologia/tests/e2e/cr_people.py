@@ -47,8 +47,8 @@ async def main():
         await a.evaluate("(el) => el._go('/mais/avisos')"); await pg.wait_for_timeout(600)
         av = a.locator("#pessoas")
         # Com gente na lista, o + do alto abre a janela Nova pessoa ou pet
-        check(await av.locator(".btn.nova", has_text="Adicionar pessoa ou pet").count() == 0, "Família: no Adicionar pessoa ou pet at the end")
-        addb = a.locator("nav .tab.fab") if await a.locator("nav .tab.fab").is_visible() else a.locator(".top-acts .btn.nova")
+        check(await av.locator(".btn.new-button", has_text="Adicionar pessoa ou pet").count() == 0, "Família: no Adicionar pessoa ou pet at the end")
+        addb = a.locator("nav .tab.fab") if await a.locator("nav .tab.fab").is_visible() else a.locator(".top-acts .btn.new-button")
         check(await a.locator("nav .tab.fab").get_attribute("aria-label") == "Adicionar: nova pessoa ou pet" and await a.locator("nav .tab.fab").get_attribute("title") == "Nova pessoa ou pet", "the + says Adicionar: nova pessoa ou pet (1.197.4), with the thing in the title")
         await addb.click(); await pg.wait_for_timeout(400)
         box = sheet
@@ -75,20 +75,20 @@ async def main():
         await opens("Thor")
         opts = [o.strip() for o in await notices_f.locator(".pick > span:last-child").all_inner_texts()]
         check(opts == ["Quem cuida", "Aurora", "Davi"], f"who gets his alerts: Quem cuida or a person ({opts})")
-        check(await notices_f.locator(".aviso-test").count() == 0, "nobody gets them yet: no test")
+        check(await notices_f.locator(".notice-test").count() == 0, "nobody gets them yet: no test")
         await notices_f.locator(".pick", has_text="Aurora").click(); await pg.wait_for_timeout(200)
-        check(await notices_f.locator(".aviso-test").is_disabled() and "Salve antes de testar" in await notices_f.inner_text(), "the test waits for the Salvar")
+        check(await notices_f.locator(".notice-test").is_disabled() and "Salve antes de testar" in await notices_f.inner_text(), "the test waits for the Salvar")
         await saves()
         check((prefs().get("people") or {}).get("Thor") == {"care": "Aurora", "cor": color}, f"on the phone of Aurora ({prefs().get('people')})")
         check("Avisa no celular de Aurora" in await row.inner_text(), f"the line says so ({await row.inner_text()!r})")
         await opens("Thor")
         check((await notices_f.locator(".pick.on").inner_text()).split()[-1] == "Aurora", "his alerts: Aurora")
-        check(await notices_f.locator(".aviso-test").is_enabled() and await sheet.locator(".btn.lixeira[aria-label='Apagar']").count() == 1, "Testar and Apagar")
+        check(await notices_f.locator(".notice-test").is_enabled() and await sheet.locator(".btn.trash[aria-label='Apagar']").count() == 1, "Testar and Apagar")
         await pg.screenshot(path=f"{SP}/shots/crp-janela.png")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         check(await a.locator(".sheet").count() == 0, "nothing changed: the X closes it, no question")
         await opens("Aurora")
-        check(await sheet.locator(".btn.lixeira").count() == 0 and await sheet.locator(".pessoa-tipo").count() == 0, "a person of Home Assistant cannot be taken out nor be a pet")
+        check(await sheet.locator(".btn.trash").count() == 0 and await sheet.locator(".person-kind").count() == 0, "a person of Home Assistant cannot be taken out nor be a pet")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         await pg.screenshot(path=f"{SP}/shots/crp-list.png")
         # a name already there
@@ -97,8 +97,8 @@ async def main():
         await sheet.locator(".btn.primary").click(); await pg.wait_for_timeout(400)
         check("já está na lista" in await a.locator(".toast").inner_text(), "the same name twice: says it")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(300)
-        if await a.locator(".sair-caixa").count():
-            await a.locator(".sair-caixa .sair-descartar").click(); await pg.wait_for_timeout(300)
+        if await a.locator(".leave-box").count():
+            await a.locator(".leave-box .leave-discard").click(); await pg.wait_for_timeout(300)
         check(await a.locator(".sheet").count() == 0, "the X closes it (Descartar)")
         # back to Quem cuida, it stays
         await opens("Thor")
@@ -121,11 +121,11 @@ async def main():
         await opens("Thor")
         check(await notices_f.count() == 0 and await sheet.locator(".field").count() > 2, "nor in the window")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
-        check(await av.locator(".btn.nova", has_text="Adicionar pessoa ou pet").count() == 0, "and no Adicionar pessoa ou pet (the + of the top adds)")
+        check(await av.locator(".btn.new-button", has_text="Adicionar pessoa ou pet").count() == 0, "and no Adicionar pessoa ou pet (the + of the top adds)")
         await notices(True)
         # Apagar, com a pergunta
         await opens("Thor")
-        await sheet.locator(".btn.lixeira[aria-label='Apagar']").click(); await pg.wait_for_timeout(400)
+        await sheet.locator(".btn.trash[aria-label='Apagar']").click(); await pg.wait_for_timeout(400)
         check("Apagar “Thor”?" in await sheet.inner_text() and "Thor" in (prefs().get("people") or {}), "Apagar asks first")
         await sheet.locator(".btn.danger", has_text="Apagar").click(); await pg.wait_for_timeout(600)
         # a gravação chega depois da do Avisar no celular, logo antes: espera por ela (até 5 s)
@@ -145,7 +145,7 @@ async def main():
         mel = av.locator(".person-row:has(.label:text-is('Mel'))")
         check("Pet" in await mel.inner_text() and await mel.locator(".avatar svg").count() == 1, "the row says Pet, with a paw")
         await opens("Mel")
-        check(await sheet.locator(".pessoa-tipo [aria-pressed='true']").inner_text() == "Pet", "Tipo: Pet")
+        check(await sheet.locator(".person-kind [aria-pressed='true']").inner_text() == "Pet", "Tipo: Pet")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         await pg.screenshot(path=f"{SP}/shots/crp-pet.png")
         # Quem faz: no pets; Quem toma: the pet too
@@ -161,7 +161,7 @@ async def main():
         await a.evaluate("(el) => el._saveAppPrefs({ people: { ...(el._app('people', null) || {}), Bob: {} } })"); await pg.wait_for_timeout(500)
         await a.evaluate("(el) => el._scorePrefs({ enabled: true, manual: true, participants: ['Aurora', 'Davi', 'Bob'] })"); await pg.wait_for_timeout(500)
         await opens("Bob")
-        await sheet.locator(".pessoa-tipo button", has_text="Pet").click()
+        await sheet.locator(".person-kind button", has_text="Pet").click()
         await saves()
         await pg.wait_for_timeout(300)
         app = prefs()

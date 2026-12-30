@@ -47,8 +47,8 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     // A casa nova, só com o «Vamos começar»
     if (this._newHome(today)) {
       // na Tela cheia, o alto é o do painel: sem a classe dele, o Procurar e o Pedir algo ficavam sem o desenho
-      return html`<section class="page ${this._fullOn() ? "full-page painel" : ""}">${this._renderHead("Agora", { text: cap(dateLong(now)) }, nothing, false, false)}${beginning("Cadastre a primeira rotina da casa ou o primeiro compromisso.", [
-        ["plus", "Nova rotina", () => this._openKindForm({ kind: "rotina" }), "nova"],
+      return html`<section class="page ${this._fullOn() ? "full-page wall-panel" : ""}">${this._renderHead("Agora", { text: cap(dateLong(now)) }, nothing, false, false)}${beginning("Cadastre a primeira rotina da casa ou o primeiro compromisso.", [
+        ["plus", "Nova rotina", () => this._openKindForm({ kind: "rotina" }), "new-button"],
         ["calendar-plus", "Novo compromisso", () => this._openForm({ date: today })],
         ...(this._manages() ? [["upload", "Importar backup", () => this._go("/config/dados")]] : []),
       ])}</section>`;
@@ -139,7 +139,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     const parts = {
       away: this._renderAwayBanner(),
       // O Abrir tudo e o Fechar tudo dos cartões que fecham, na linha da busca, à direita do Procurar
-      search: html`<div class="busca-linha now-busca">${this._renderNowSearch()}<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button></div> ${hidden}`,
+      search: html`<div class="search-line now-search">${this._renderNowSearch()}<button type="button" class="fold-all-button" data-cabecas=".panel.fold > .fold-head" data-escopo=".page" data-min="1" hidden></button></div> ${hidden}`,
       meds: medsDone ? nothing : this._renderMedsPanel(),
       bills: this._renderBillsPanel(),
       // Tela cheia: without the Avisos do GerencIA
@@ -180,7 +180,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
     // Computador, like the InventarIA: the day on the left (next appointment, Hoje, tasks), doses, bills
     // and the house on the right, each column in the order of the person. Phone: one column, in that order.
     if (this._desk) {
-      // Uma coluna vazia sai, e a outra fica na largura toda (.now-grade.solo), com as doses em duas colunas: os cartões numa grade só, na ordem da
+      // Uma coluna vazia sai, e a outra fica na largura toda (.now-grid.solo), com as doses em duas colunas: os cartões numa grade só, na ordem da
       // pessoa, em mosaico (_mosaic): cada um entra na coluna mais curta; a Rotina da casa na largura toda, com as rotinas em duas colunas. Um
       // cartão só: na largura toda (.solo), com a lista em duas colunas. A folhinha e o Resumo; No alto da grade dos cartões (nowQueue), com o
       // Procurar numa linha só dele em cima
@@ -190,7 +190,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
         ${this._renderFromBefore()}
         ${this._renderWeatherNotices()}
         ${pick(["away", "search"])}
-        <div class="now-grade ${solo ? "solo" : ""}">${this._renderNowHero(now)}${this._renderNowSummary(now, { current: current[0] || null, next: next || null })}${queue.map((id) => parts[id])}</div>
+        <div class="now-grid ${solo ? "solo" : ""}">${this._renderNowHero(now)}${this._renderNowSummary(now, { current: current[0] || null, next: next || null })}${queue.map((id) => parts[id])}</div>
         ${empty}
         ${orderBtn}
       </section>`;

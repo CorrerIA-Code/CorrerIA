@@ -28,8 +28,8 @@ async def body(r, p):
 
     # -- a linha da contagem: quantos e a soma, o Fechar tudo e o Selecionar à direita
     r.eq(txt(await pg.inner_text(".mscreen.bens .ssum .ssum-n")), "4 bens · R$ 439.000", "a contagem e a soma dos bens")
-    r.eq(await pg.locator(".mscreen.bens .busca-linha .dobrar-tudo").count(), 1, "o Fechar tudo na linha da busca")
-    r.eq(await pg.locator(".mscreen.bens .ssum .dobrar-tudo").count(), 0, "e não na linha da contagem")
+    r.eq(await pg.locator(".mscreen.bens .search-line .fold-all-button").count(), 1, "o Fechar tudo na linha da busca")
+    r.eq(await pg.locator(".mscreen.bens .ssum .fold-all-button").count(), 0, "e não na linha da contagem")
     r.eq(await pg.locator(".mscreen.bens .ssum .sel-go").count(), 1, "o Selecionar na linha da contagem")
 
     # -- Selecionar: o X, quantos e o Todos; o Alterar embaixo

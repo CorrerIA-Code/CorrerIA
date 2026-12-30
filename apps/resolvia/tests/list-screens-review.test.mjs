@@ -69,7 +69,7 @@ describe("2.177.0: o mesmo nome para a mesma coisa", () => {
     assert.deepEqual(t.filter((x) => /^(Repet|Prazo|Observa|Nota)/.test(x)), ["Repete", "Prazo", "Observações"], t.join(", "));
     assert.match(render(p._renderItemSheet()).html, /<textarea[^>]*aria-label="?Observações/);
     p._setForm({ rmodo: "mes", rdia: 5 });
-    const modesList = render(p._renderItemSheet()).html.match(/rep-modos[\s\S]*?<\/div>/)[0];
+    const modesList = render(p._renderItemSheet()).html.match(/rep-modes[\s\S]*?<\/div>/)[0];
     assert.deepEqual([...modesList.matchAll(/<span>([^<]+)<\/span>/g)].map((m) => m[1]), ["Não", "Depois de concluir", "Dias da semana", "Todo mês", "Todo ano", "De meses em meses"]);
   });
 

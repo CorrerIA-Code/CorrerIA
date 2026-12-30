@@ -21,7 +21,7 @@ APP = re.sub(r"\s+", " ", screen_source())
 
 class TestHeaderAdjusts(unittest.TestCase):
     def test_a_grade_com_o_minimo_dos_botoes(self):
-        self.assertRegex(CSS, r"\.cab \{ display: grid; grid-template-columns: minmax\(0, max-content\) minmax\(280px, 1fr\);")
+        self.assertRegex(CSS, r"\.header \{ display: grid; grid-template-columns: minmax\(0, max-content\) minmax\(280px, 1fr\);")
 
     def test_os_botoes_quebram_a_linha_e_medem_a_largura(self):
         self.assertRegex(CSS, r"\.top-acts \{ grid-column: 2;[^}]*flex-wrap: wrap; justify-content: flex-end;[^}]*min-width: 0; container-type: inline-size; \}")

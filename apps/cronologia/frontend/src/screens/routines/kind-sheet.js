@@ -154,7 +154,7 @@ export const KindSheet = (Base) =>
     _renderCode(c, cls) {
       if (!c || c.pago || !c.codigo) return nothing;
       return html`<div class=${cls}>
-        ${c.codigo_aviso ? html`<p class="cod-aviso">${c.codigo_aviso}</p>` : nothing}
+        ${c.codigo_aviso ? html`<p class="code-notice">${c.codigo_aviso}</p>` : nothing}
         <button class="btn outline" @click=${() => this._copyCode(c.codigo)}>${icon("copy")}Copiar código</button>
       </div>`;
     }
@@ -195,7 +195,7 @@ export const KindSheet = (Base) =>
           ${c.conta ? html`<div class="fact">${icon("wallet")}<span>${c.conta}</span></div>` : nothing}
         </div>
         ${c.pago ? html`<p class="sheet-note">${icon("info")} Já está paga no GerencIA.</p>` : nothing}
-        ${this._renderCode(c, "ficha-cod")}
+        ${this._renderCode(c, "sheet-code")}
         ${c.pago ? nothing : this._renderPayWhen({ ...b, id: c.id, title: c.descricao }, now)}
         <div class="sheet-actions">
           ${c.pago
@@ -230,16 +230,16 @@ export const KindSheet = (Base) =>
       const plan = this._payOn(b.id, today);
       const other = !!plan && plan !== today && plan !== tomorrow;
       const past = (this._ix().gerencia || {}).paga_com_data === true;
-      const bt = (on, ic, name, run, more = {}) => html`<button type="button" class="btn outline pagar-quando ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} aria-expanded=${more.aberto == null ? nothing : String(more.aberto)} @click=${run}>${icon(ic)}${name}</button>`;
+      const bt = (on, ic, name, run, more = {}) => html`<button type="button" class="btn outline pay-when ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} aria-expanded=${more.aberto == null ? nothing : String(more.aberto)} @click=${run}>${icon(ic)}${name}</button>`;
       const day = (d) => () => (this._setForm({ mes: null }), this._payWhen(b, d));
-      return html`<div class="kind-later pagar-em">
+      return html`<div class="kind-later pay-on">
           ${bt(plan === today, "calendar-check", "Pagar hoje", day(today))}
           ${bt(plan === tomorrow, "sunrise", "Pagar amanhã", day(tomorrow))}
           ${/* até um ano na frente: sem o ano, o dia cabe numa linha */ ""}
           ${bt(other, "calendar", other ? otherLabel(plan, now).replace(/ de \d{4}$/, "") : "Outro dia", () => this._payOpensMonth(other ? plan : today), { aberto: !!f.mes })}
         </div>
         ${f.mes
-          ? html`<div class="pagar-mes">${renderCalendar({
+          ? html`<div class="pay-month">${renderCalendar({
               icon,
               month: f.mes,
               value: plan,
@@ -259,7 +259,7 @@ export const KindSheet = (Base) =>
     _payOpensMonth(day) {
       this._setForm({ mes: this._form.mes ? null : monthOf(day), meses: false });
       if (this._form.mes) this.updateComplete.then(() => {
-        const c = this.renderRoot.querySelector(".pagar-mes");
+        const c = this.renderRoot.querySelector(".pay-month");
         if (c && c.scrollIntoView) c.scrollIntoView({ block: "nearest", behavior: "smooth" });
       });
     }

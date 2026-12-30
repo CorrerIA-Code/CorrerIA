@@ -341,7 +341,7 @@ class OnScreen(Home, TE.Base):
         self.pg.wait_for_function("CORRERIA_TESTE.S.e && CORRERIA_TESTE.S.ch.msgs !== null")  # a tela parou de se desenhar
 
     def more(self):
-        self.pg.locator('#lado [data-a="lado-ir"][data-v="mais"], .cab-bts [data-a="mais"]').locator("visible=true").first.click()
+        self.pg.locator('#sidebar [data-a="lado-ir"][data-v="mais"], .header-bts [data-a="mais"]').locator("visible=true").first.click()
 
     def config(self):
         self.more()
@@ -356,16 +356,16 @@ class OnScreen(Home, TE.Base):
                 self.config()
                 self.assertEqual(self.pg.locator("#celular .sub-op").count(), 0)
                 self.pg.click('#celular [data-a="celular-ligar"]')
-                self.pg.wait_for_selector("#celular-blocos .chip")
-                self.assertEqual(self.pg.locator("#celular-blocos .chip").all_inner_texts(), ["Do celular", "Receitas"])
-                self.pg.click('#celular-blocos .chip:has-text("Receitas")')
-                self.pg.wait_for_selector('#celular-blocos .chip.on:has-text("Receitas")')
+                self.pg.wait_for_selector("#phone-blocks .chip")
+                self.assertEqual(self.pg.locator("#phone-blocks .chip").all_inner_texts(), ["Do celular", "Receitas"])
+                self.pg.click('#phone-blocks .chip:has-text("Receitas")')
+                self.pg.wait_for_selector('#phone-blocks .chip.on:has-text("Receitas")')
                 self.assertEqual(S.load_config()["mandar_bloco"], "b1")
                 self.fits()
                 self.pg.locator("#celular").evaluate("e => e.scrollIntoView({ block: 'start' })")
                 self.photo(f"188-opcoes-{wid}")
-                self.pg.click('#celular-blocos .chip:has-text("Do celular")')
-                self.pg.wait_for_selector('#celular-blocos .chip.on:has-text("Do celular")')
+                self.pg.click('#phone-blocks .chip:has-text("Do celular")')
+                self.pg.wait_for_selector('#phone-blocks .chip.on:has-text("Do celular")')
                 self.pg.click('#celular [data-a="celular-ligar"]')
                 self.pg.wait_for_selector("#celular .sub-op", state="detached")
 
@@ -386,8 +386,8 @@ class OnScreen(Home, TE.Base):
         self.assertNotIn("iPhone", self.pg.inner_text("#celular"), "o aplicativo do site é só do Android")
         self.pg.evaluate("CORRERIA_TESTE.S.tela = 'mais'; CORRERIA_TESTE.render()")
         self.pg.click('[data-a="tela-celular"]')
-        self.pg.wait_for_selector("#cel-lista .vazio")
-        self.assertEqual(self.pg.inner_text("#cel-lista .vazio"), "Nada para guardar. No celular, toque em Compartilhar e escolha CorrerIA.")
+        self.pg.wait_for_selector("#cel-lista .empty-text")
+        self.assertEqual(self.pg.inner_text("#cel-lista .empty-text"), "Nada para guardar. No celular, toque em Compartilhar e escolha CorrerIA.")
 
     def test_guardar_pela_tela(self):
         for wid, alt, theme_name in T172.SCREEN_LIST:
@@ -403,30 +403,30 @@ class OnScreen(Home, TE.Base):
                 self.fits()
                 self.photo(f"188-lista-{wid}")
                 self.pg.click(f'[data-cel="{x["id"]}"] [data-a="cel-abrir"]')
-                self.pg.wait_for_selector("#janela #cel-onde .btn")
-                self.assertEqual(self.pg.locator("#cel-onde .btn").all_inner_texts(), ["Lista de compras", "MemorIA", "Quero ver"])
-                self.assertEqual(self.pg.locator("#janela a").get_attribute("href"), x["url"])
-                self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#cel-onde .btn')].filter(b => b.scrollWidth > b.clientWidth + 1).length"), 0)
-                m = self.pg.evaluate("""() => { const r = s => document.querySelector(s).getBoundingClientRect(), b = [...document.querySelectorAll('#cel-onde .btn')].map(x => x.getBoundingClientRect());
-                    return { linhas: new Set(b.map(x => Math.round(x.top))).size, fim: Math.round(r('#cel-onde').right - Math.max(...b.map(x => x.right))), ultimo: Math.round(r('#cel-onde').right - b.at(-1).right),
-                        icone: Math.abs(r('#janela .cel-texto svg').top - r('#janela .cel-texto a').top) < 8, dobra: document.querySelectorAll('#janela .dobra-campo').length }; }""")
+                self.pg.wait_for_selector("#window #phone-where .btn")
+                self.assertEqual(self.pg.locator("#phone-where .btn").all_inner_texts(), ["Lista de compras", "MemorIA", "Quero ver"])
+                self.assertEqual(self.pg.locator("#window a").get_attribute("href"), x["url"])
+                self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#phone-where .btn')].filter(b => b.scrollWidth > b.clientWidth + 1).length"), 0)
+                m = self.pg.evaluate("""() => { const r = s => document.querySelector(s).getBoundingClientRect(), b = [...document.querySelectorAll('#phone-where .btn')].map(x => x.getBoundingClientRect());
+                    return { linhas: new Set(b.map(x => Math.round(x.top))).size, fim: Math.round(r('#phone-where').right - Math.max(...b.map(x => x.right))), ultimo: Math.round(r('#phone-where').right - b.at(-1).right),
+                        icone: Math.abs(r('#window .phone-text svg').top - r('#window .phone-text a').top) < 8, dobra: document.querySelectorAll('#window .fold-field').length }; }""")
                 self.assertEqual(m, {"linhas": {390: 2, 320: 3, 1280: 1}[wid], "fim": 0, "ultimo": 0, "icone": True, "dobra": 0}, "os lugares sem buraco, e o nome não fecha")
                 self.photo(f"188-janela-{wid}")
-                self.pg.click("#f-cel-nome")  # no celular, o campo só recebe o foco pelo toque
-                self.pg.fill("#f-cel-nome", "")
-                self.pg.click('#cel-onde [data-v="quero"]')
+                self.pg.click("#f-phone-name")  # no celular, o campo só recebe o foco pelo toque
+                self.pg.fill("#f-phone-name", "")
+                self.pg.click('#phone-where [data-v="quero"]')
                 self.notice("Escreva o nome.")
-                self.pg.fill("#f-cel-nome", "A Ilha Azul (2019)")
-                self.pg.click('#cel-onde [data-v="quero"]')
+                self.pg.fill("#f-phone-name", "A Ilha Azul (2019)")
+                self.pg.click('#phone-where [data-v="quero"]')
                 self.notice("Foi para o Quero ver")
                 self.assertEqual(self.done[-1][1:], ("adicionar", {"nome": "A Ilha Azul", "situacao": "quero", "ano": 2019}, "Ana"))
-                self.pg.wait_for_function("document.querySelectorAll('#cel-lista li').length === 1 && !document.querySelector('#janela .janela')")
+                self.pg.wait_for_function("document.querySelectorAll('#cel-lista li').length === 1 && !document.querySelector('#window .window')")
                 self.pg.click('.toast button, #toast button')
                 self.pg.wait_for_function("document.querySelectorAll('#cel-lista li').length === 2")
                 for _ in range(2):
                     self.pg.locator('#cel-lista [data-a="cel-tirar"]').first.click()
                     self.pg.wait_for_timeout(400)
-                self.pg.wait_for_selector("#cel-lista .vazio")
+                self.pg.wait_for_selector("#cel-lista .empty-text")
                 self.photo(f"188-vazio-{wid}")
 
     def test_o_toque_no_aviso(self):
@@ -435,8 +435,8 @@ class OnScreen(Home, TE.Base):
         self.pg.evaluate("id => { CORRERIA_TESTE.S.celQuer = id; }", x["id"])
         self.more()
         self.pg.click('[data-a="tela-celular"]')
-        self.pg.wait_for_selector("#janela #f-cel-nome")
-        self.assertEqual(self.pg.input_value("#f-cel-nome"), "Lâmpada Lume")
+        self.pg.wait_for_selector("#window #f-phone-name")
+        self.assertEqual(self.pg.input_value("#f-phone-name"), "Lâmpada Lume")
         self.pg.evaluate("CORRERIA_TESTE.S.celQuer = 'outro'; CORRERIA_TESTE.S.cel = null; CORRERIA_TESTE.S.janela = ''; CORRERIA_TESTE.render()")
         self.notice("Isso já foi guardado ou saiu da lista.")
 
@@ -448,8 +448,8 @@ class OnScreen(Home, TE.Base):
             self.more()
             self.pg.click('[data-a="tela-celular"]')
             self.pg.click('[data-a="cel-abrir"]')
-            self.pg.fill("#f-cel-nome", "Consulta do Davi & Ana")
-            self.pg.click('#cel-onde [data-v="cronologia:evento"]')
+            self.pg.fill("#f-phone-name", "Consulta do Davi & Ana")
+            self.pg.click('#phone-where [data-v="cronologia:evento"]')
             self.assertEqual(self.pg.evaluate("CORRERIA_TESTE.S.novo.src.split('/?')[1]"), "novo=evento&janela=1&nome=Consulta%20do%20Davi%20%26%20Ana")
             self.pg.evaluate("CORRERIA_TESTE.S.novo.salvou()")
             self.notice("Salvo no CronologIA")

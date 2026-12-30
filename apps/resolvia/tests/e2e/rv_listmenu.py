@@ -118,7 +118,7 @@ async def main():
         check("Casa" not in got and "Shopping list" in got, f"hidden from the start screen, the others still there ({got})")
         await go("/listas")
         # Sem a linha «N listas · 1 oculta» embaixo do título; A oculta fica no cartão Inativas, com 1
-        inactive_list = " ".join((await a.locator("#listas-inativas > .mais-head").inner_text()).split())
+        inactive_list = " ".join((await a.locator("#listas-inativas > .more-head").inner_text()).split())
         check(inactive_list == "Inativas 1", f"Mais › Listas counts it as hidden ({inactive_list})")
         await customize()
         show = sheet.locator(".row:has(.label:text-is('Mostrar a lista')) input")
@@ -138,19 +138,19 @@ async def main():
 
         # ---- Limpar concluídos asks first
         await a.locator(".items .item:not(.done)", has_text="Passar pano").locator(".check").click(); await pg.wait_for_timeout(1400)
-        await a.locator(".feitos > .grp-h").click(); await pg.wait_for_timeout(300)
-        lim = a.locator(".feitos .limpar")
+        await a.locator(".completed-list > .grp-h").click(); await pg.wait_for_timeout(300)
+        lim = a.locator(".completed-list .clear")
         check(await lim.count() == 1, "with one done: Limpar at the end of the list")
         await lim.click(); await pg.wait_for_timeout(300)
         conf = await sheet.inner_text()
         check("Limpar concluídos?" in conf and "1 tarefa concluída vai ser apagada de “Casa”." in conf, f"asks first ({conf[:90]!r})")
         await sheet.screenshot(path=f"{SP}/shots/rvm-confirm.png")
         await sheet.locator(".btn", has_text="Cancelar").click(); await pg.wait_for_timeout(300)
-        check(await a.locator(".item.done").count() + await a.locator(".feitos > .grp-h").count() >= 1, "Cancelar keeps it")
-        await a.locator(".feitos .limpar").click(); await pg.wait_for_timeout(300)
+        check(await a.locator(".item.done").count() + await a.locator(".completed-list > .grp-h").count() >= 1, "Cancelar keeps it")
+        await a.locator(".completed-list .clear").click(); await pg.wait_for_timeout(300)
         await sheet.locator(".btn.primary", has_text="Limpar").click(); await pg.wait_for_timeout(900)
         check("Concluídos apagados" in await a.locator(".toast").inner_text(), "Concluídos apagados")
-        check(await a.locator(".feitos > .grp-h").count() == 0, "no done section any more")
+        check(await a.locator(".completed-list > .grp-h").count() == 0, "no done section any more")
 
         # ---- deleting an item, with Desfazer
         await a.locator(".items .item", has_text="Trocar filtro").locator(".it-body").click(); await pg.wait_for_timeout(400)

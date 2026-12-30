@@ -38,7 +38,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 412, "height": 892}, device_scale_factor=2, color_scheme="light", has_touch=True, is_mobile=True, timezone_id=TZ)
         ctx.set_default_timeout(8000)
         # Na primeira vez, no celular, os Filtros e o Agrupar por começam fechados: aqui, abertos
-        await ctx.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
+        await ctx.add_init_script("try{for(const k of ['incluir','agrupar','list-grouping','lists-grouping'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
         pg = await ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -95,7 +95,7 @@ async def main():
         await search("xyzzy")
         check("Nada com esse nome. Tente outra palavra." in await pg.locator(".page").inner_text(), "nothing found")
         await pg.screenshot(path=f"{SP}/shots/rvs-nada.png")
-        await pg.locator(".busca-nada .btn", has_text="Limpar").click(); await pg.wait_for_timeout(250)
+        await pg.locator(".search-nothing .btn", has_text="Limpar").click(); await pg.wait_for_timeout(250)
         check(await box.input_value() == "" and await sub() == "9 pendentes", "Limpar clears the search: everything pending again")
 
         # open an item from a result and edit it
@@ -133,7 +133,7 @@ async def main():
         await pg.locator(".tab", has_text="Tarefas").click(); await pg.wait_for_timeout(400)
         who = pg.locator(".who-filter .pick")
         check([t.strip() for t in await who.all_inner_texts()] == ["Todos", "Ana", "Beto"] and (await pg.locator(".who-filter .pick.on").inner_text()).strip() == "Beto"
-              and await pg.locator("#incluir-quem svg.lbl-ic").count() == 1, f"De quem é: Todos and each person, with its icon; 2.69.0: never chosen, it starts on who uses the app ({await who.all_inner_texts()})")
+              and await pg.locator("#include-who svg.lbl-ic").count() == 1, f"De quem é: Todos and each person, with its icon; 2.69.0: never chosen, it starts on who uses the app ({await who.all_inner_texts()})")
         # No celular, dois por linha e o ímpar do fim na linha toda; na tela larga, todos numa linha, do mesmo tamanho
         side = lambda loc: loc.evaluate_all("(bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)]; })")
         r = await side(who)
@@ -143,7 +143,7 @@ async def main():
         r = await side(who)
         check(len(r) == 3 and len({t for t, _ in r}) == 1 and max(w for _, w in r) - min(w for _, w in r) <= 1,
               f"De quem é a 1280 px: os três na mesma linha, da mesma largura ({r})")
-        r = await side(pg.locator(".filters[aria-labelledby=incluir] .pick"))
+        r = await side(pg.locator(".filters[aria-labelledby=include] .pick"))
         check(len({t for t, _ in r}) == 1 and max(w for _, w in r) - min(w for _, w in r) <= 1, f"Filtros a 1280 px: numa linha só, da mesma largura ({r})")
         await pg.screenshot(path=f"{SP}/shots/rvs-quem-1280.png")
         await pg.set_viewport_size({"width": 412, "height": 892}); await pg.wait_for_timeout(500)
@@ -200,10 +200,10 @@ async def main():
         check(await k.locator(".sheet").count() == 1 and await k.locator(".sheet textarea").first.input_value() == names[0], "o Enter abre a tarefa")
         await k.keyboard.press("Escape"); await k.wait_for_timeout(500)
         check(await k.locator(".sheet").count() == 0, "o Esc fecha")
-        await k.locator(".res-head .text-btn", has_text="Selecionar").click(); await k.wait_for_timeout(300)
+        await k.locator(".result-head .text-btn", has_text="Selecionar").click(); await k.wait_for_timeout(300)
         await k.locator("input[data-q='buscar']").focus()
         await squeeze("ArrowDown", " ")
-        check(await k.locator(".item.selecting.picked").count() == 1 and (await k.locator(".res-head .res-n").inner_text()).strip() == "1 selecionado", "no Selecionar, a seta e o Espaço marcam a linha")
+        check(await k.locator(".item.selecting.picked").count() == 1 and (await k.locator(".result-head .result-n").inner_text()).strip() == "1 selecionado", "no Selecionar, a seta e o Espaço marcam a linha")
         check(not errs, f"no page errors {errs[:3]}")
         await b.close()
 try:

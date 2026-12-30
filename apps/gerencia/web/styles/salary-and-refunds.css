@@ -1,47 +1,47 @@
 /* O salário por hora, os gráficos em pares e os reembolsos. */
 /* Salário por hora. No Agora, o cartão das horas do mês na cor do que entra: a previsão grande, quanto dá no salário, a barra do que já foi lançado
    e os números; a janela Lançar horas com a prévia de como o mês fica. */
-.hr-card { --hc: var(--entra); position: relative; overflow: hidden; background-color: var(--card);
+.hours-card { --hc: var(--enter); position: relative; overflow: hidden; background-color: var(--card);
   background-image: linear-gradient(160deg, color-mix(in srgb, var(--hc) 16%, var(--card)) 0%, var(--card) 70%);
   border-color: color-mix(in srgb, var(--hc) 38%, var(--line)); }
-.hr-card .hr-rv { color: var(--hc); font: 700 21px/1 var(--font-d); white-space: nowrap; }
-.hr-card:not(.fechada) .hr-rv { display: none; }
-.hr-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 2px 0 14px; }
-.hr-k { font: 500 14px/1.3 var(--font); color: var(--hc); } /* Como o .fim-diz, sem as maiúsculas espaçadas */
-.hr-v { font: 700 clamp(38px, 11vw, 50px)/1.02 var(--font-d); color: var(--hc); font-variant-numeric: tabular-nums; }
-.hr-q { font-size: 14px; color: var(--muted); }
-.hr-q b { color: var(--text); font-weight: 600; }
-.hr-trilho { --bc: var(--hc); }
-.hr-bk { display: flex; justify-content: space-between; gap: 10px; margin: 6px 0 14px; font-size: 13px; color: var(--muted); }
-.hr-nums { margin-bottom: 14px; }
-.hr-nums b { font-variant-numeric: tabular-nums; }
-.hr-bts { margin-top: 2px; }
-.hr-pref input { font-variant-numeric: tabular-nums; }
+.hours-card .hours-rv { color: var(--hc); font: 700 21px/1 var(--font-d); white-space: nowrap; }
+.hours-card:not(.folded) .hours-rv { display: none; }
+.hours-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 2px 0 14px; }
+.hours-k { font: 500 14px/1.3 var(--font); color: var(--hc); } /* Como o .end-says, sem as maiúsculas espaçadas */
+.hours-v { font: 700 clamp(38px, 11vw, 50px)/1.02 var(--font-d); color: var(--hc); font-variant-numeric: tabular-nums; }
+.hours-q { font-size: 14px; color: var(--muted); }
+.hours-q b { color: var(--text); font-weight: 600; }
+.hours-rail { --bc: var(--hc); }
+.hours-bk { display: flex; justify-content: space-between; gap: 10px; margin: 6px 0 14px; font-size: 13px; color: var(--muted); }
+.hours-nums { margin-bottom: 14px; }
+.hours-nums b { font-variant-numeric: tabular-nums; }
+.hours-bts { margin-top: 2px; }
+.hours-prefix input { font-variant-numeric: tabular-nums; }
 /* O Horário das horas (Início, Fim e Pausa) */
-.hf-horario .pref input { font-variant-numeric: tabular-nums; }
-.hf-horario .seg.hf-pausa { margin: 0; }
-.hr-prev { margin-top: 4px; }
-.hv-nav { margin: 0 0 12px; }
-.hv-lista { display: flex; flex-direction: column; }
-.hv-lista > .op + .op { border-top: 1px solid var(--line); }
+.hf-schedule .prefix input { font-variant-numeric: tabular-nums; }
+.hf-schedule .seg.hf-pause { margin: 0; }
+.hours-prev { margin-top: 4px; }
+.hours-view-nav { margin: 0 0 12px; }
+.hours-view-list { display: flex; flex-direction: column; }
+.hours-view-list > .op + .op { border-top: 1px solid var(--line); }
 /* Os Dias sem horas, um por linha: no celular, os dois botões embaixo do dia; com lugar, na mesma linha */
-.hd-dia { display: grid; gap: 8px 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.hd-dia:first-child { padding-top: 0; }
-.hd-dia:last-child { padding-bottom: 0; border-bottom: 0; }
-.hd-dia > b { font-weight: 600; }
-@media (min-width: 600px) { .hd-dia { grid-template-columns: minmax(0, 1fr) 328px; } }
-.hr-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
-.hr-2 .campo { min-width: 0; margin: 0; }
-.hr-2 .pref input { min-width: 0; width: 100%; }
+.hours-day { display: grid; gap: 8px 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.hours-day:first-child { padding-top: 0; }
+.hours-day:last-child { padding-bottom: 0; border-bottom: 0; }
+.hours-day > b { font-weight: 600; }
+@media (min-width: 600px) { .hours-day { grid-template-columns: minmax(0, 1fr) 328px; } }
+.hours-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.hours-2 .form-field { min-width: 0; margin: 0; }
+.hours-2 .prefix input { min-width: 0; width: 100%; }
 /* Os dois salários que vêm das horas, em Integrações, com o ✓ do Recebi */
 
 /* Padrões web modernos: a cor dos controles, os títulos sem quebra torta, o aviso que entra suave, os esqueletos e o alto contraste */
 html { accent-color: var(--accent, #62B5FF); }
-p, .lead, .help, .nota { text-wrap: pretty; }
+p, .lead, .help, .note-text { text-wrap: pretty; }
 @supports (container-type: scroll-state) {
-  .abas-wrap { container-type: scroll-state; container-name: sticky-bar; }
+  .tab-row-wrap { container-type: scroll-state; container-name: sticky-bar; }
   @container sticky-bar scroll-state(stuck: top) {
-    .mais-abas, .abas { box-shadow: 0 6px 18px color-mix(in srgb, #000 22%, transparent); }
+    .more-tab-row, .tab-row { box-shadow: 0 6px 18px color-mix(in srgb, #000 22%, transparent); }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -56,14 +56,14 @@ p, .lead, .help, .nota { text-wrap: pretty; }
   .tab.on, .chip.on, .btn.pri { border: 2px solid Highlight; }
   .skeleton[aria-busy="true"] { --skeleton-tone: GrayText; --skeleton-highlight: GrayText; }
 }
-.graf svg { content-visibility: auto; contain-intrinsic-size: auto none auto 200px; }
+.chart-figure svg { content-visibility: auto; contain-intrinsic-size: auto none auto 200px; }
 [data-offscreen="true"], [data-offscreen="true"] * { animation-play-state: paused !important; }
-.ini[style*="--c:"] { --ac-bg: var(--c); }
+.home[style*="--c:"] { --ac-bg: var(--c); }
 @supports (color: color(from red xyz x y z)) and (opacity: sign(1)) {
-  .ini[style*="--c:"] { --ac-l: calc(sign(0.179 - y)); color: color(from var(--ac-bg) xyz var(--ac-l) var(--ac-l) var(--ac-l)); }
+  .home[style*="--c:"] { --ac-l: calc(sign(0.179 - y)); color: color(from var(--ac-bg) xyz var(--ac-l) var(--ac-l) var(--ac-l)); }
 }
 @supports (color: contrast-color(red)) {
-  .ini[style*="--c:"] { color: contrast-color(var(--ac-bg)); }
+  .home[style*="--c:"] { color: contrast-color(var(--ac-bg)); }
 }
 
 /* A tela Gráficos do Mais. O Resumo com um cartão por número e, no computador, os gráficos em mosaico (o mosaicG do drag-row.js) */
@@ -71,14 +71,14 @@ p, .lead, .help, .nota { text-wrap: pretty; }
 /* Cada grupo com o nome de um campo (o .lbl do Vários de uma vez, a regra dele acima), 16 px entre os dois; o Período com os botões do De quem (o
    .seg: o ícone ao lado do nome, a mesma altura e a mesma letra), quatro numa linha e, no celular, dois; e, aberto, 16 px do último botão até a
    borda de baixo, como dos lados */
-.filtros-corpo:has(> .g-fil-g) { gap: 16px; }
-.g-fil-g { min-width: 0; }
-.g-fil-g > .chips { margin: 0; }
-.g-fil-g > .seg + .chips { margin-top: 8px; }
+.filters-body:has(> .g-filter-g) { gap: 16px; }
+.g-filter-g { min-width: 0; }
+.g-filter-g > .chips { margin: 0; }
+.g-filter-g > .seg + .chips { margin-top: 8px; }
 .seg.g-per { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.seg.g-per > button { min-height: var(--altura); } /* em duas linhas, cada botão com os 50 px (a altura do .seg é a da fileira) */
+.seg.g-per > button { min-height: var(--height); } /* em duas linhas, cada botão com os 50 px (a altura do .seg é a da fileira) */
 @media (max-width: 560px) { .seg.g-per { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.card.alto-lista > .agrupar.filtros:not(.fechado):last-child:has(.g-fil-g) { margin-bottom: 0; padding-bottom: 12px; }
+.card.upper-list > .grouping.filters:not(.is-closed):last-child:has(.g-filter-g) { margin-bottom: 0; padding-bottom: 12px; }
 .g-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
 .g-num { min-width: 0; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; align-content: start; gap: 6px 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
 .g-num-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-text); }
@@ -91,41 +91,41 @@ p, .lead, .help, .nota { text-wrap: pretty; }
   /* As Configurações em linhas de dois, como as Rondas do CorrerIA: os dois de uma linha com a altura do maior; um fechado fica só com o título; um
      sozinho (a busca) na largura toda */
   /* A aba tem a altura mínima da tela, e a grade esticava as linhas até ela */
-  .g-pares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; align-content: start; }
-  .g-pares > *, .g-pares > .card.g-sec { margin: 0; }  /* 18 px entre as fileiras dos Gráficos (somavam 36) */
-  .g-pares > .card.fechada { align-self: start; }
-  .g-pares.mos-um > * { grid-column: 1 / -1; }
+  .g-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; align-content: start; }
+  .g-pairs > *, .g-pairs > .card.g-sec { margin: 0; }  /* 18 px entre as fileiras dos Gráficos (somavam 36) */
+  .g-pairs > .card.folded { align-self: start; }
+  .g-pairs.mosaic-one > * { grid-column: 1 / -1; }
   /* O Uso da IA na largura toda; dentro, o histórico à esquerda e os Últimos pedidos à direita, com o vão de 18 px das colunas */
-  .g-pares > #uso-ia { grid-column: 1 / -1; }
-  .uso-cons .uso-ult { margin: 0; }
-  .uso-cons .uso-ult summary { padding-top: 0; }
+  .g-pairs > #uso-ia { grid-column: 1 / -1; }
+  .usage-cons .usage-last { margin: 0; }
+  .usage-cons .usage-last summary { padding-top: 0; }
   /* No cartão de meia largura, os dois botões do Backup dividem a linha (até 280 px cada) e o botão de uma linha de opção (o Baixar CSV) que desce
      para a linha de baixo fica à direita */
-  .g-pares .btns-2.bk-acoes { grid-template-columns: repeat(2, minmax(0, 280px)); }
-  .g-pares .opts > li > .btn { margin-left: auto; }
+  .g-pairs .btns-2.bk-actions { grid-template-columns: repeat(2, minmax(0, 280px)); }
+  .g-pairs .opts > li > .btn { margin-left: auto; }
 }
 /* No Bancos, nos Fixos e nos Benefícios, os cartões em linhas de dois, como as Configurações: os dois de uma linha com a altura do maior, um fechado
    só com o título; o que fica sozinho na linha (o último de um número ímpar, ou o que a busca deixou) usa a largura toda. No sozinho, as linhas (os
    bancos, os fixos) e os grupos dos Benefícios vão em duas colunas, com a linha fina em pé entre elas; no de meia largura, numa coluna só. No
    celular, nada muda. Só CSS: a busca esconde com o hidden, e o «of:not([hidden])» conta só o que aparece. */
 @media (min-width: 1000px) {
-  .mais-painel.g-duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; align-content: start; }
-  .g-duas > .card { margin: 0; min-width: 0; }
-  .g-duas > .card.fechada { align-self: start; }
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *) { grid-column: 1 / -1; }
-  /* Na .g-linhas (os Fixos), todo cartão é como o sozinho: na largura toda, as linhas em duas colunas */
+  .more-panel.g-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; align-content: start; }
+  .g-two > .card { margin: 0; min-width: 0; }
+  .g-two > .card.folded { align-self: start; }
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *) { grid-column: 1 / -1; }
+  /* Na .g-lines (os Fixos), todo cartão é como o sozinho: na largura toda, as linhas em duas colunas */
   /* o sozinho com duas linhas ou mais (ou dois grupos): a lista em duas colunas */
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; align-content: start; }
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) > :not(.banco-row, .ben-grupo) { grid-column: 1 / -1; }
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) > .ben-grupo { margin-top: 0; padding-top: 14px; min-width: 0; }
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) > .banco-row:nth-child(odd of .banco-row:not([hidden])),
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) > .ben-grupo:nth-child(odd of .ben-grupo:not([hidden])) { padding-right: 16px; box-shadow: inset -1px 0 var(--line); }
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) > .banco-row:nth-child(even of .banco-row:not([hidden])),
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) > .ben-grupo:nth-child(even of .ben-grupo:not([hidden])) { padding-left: 16px; }
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; align-content: start; }
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) > :not(.bank-row, .benefit-group) { grid-column: 1 / -1; }
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) > .benefit-group { margin-top: 0; padding-top: 14px; min-width: 0; }
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) > .bank-row:nth-child(odd of .bank-row:not([hidden])),
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) > .benefit-group:nth-child(odd of .benefit-group:not([hidden])) { padding-right: 16px; box-shadow: inset -1px 0 var(--line); }
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) > .bank-row:nth-child(even of .bank-row:not([hidden])),
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) > .benefit-group:nth-child(even of .benefit-group:not([hidden])) { padding-left: 16px; }
   /* a última linha de cada coluna sem o traço embaixo; a que sobra sozinha na esquerda, sem a linha em pé */
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) > .banco-row:nth-child(odd of .banco-row:not([hidden])):nth-last-child(2 of .banco-row:not([hidden])) { border-bottom: 0; }
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) > .banco-row:nth-child(odd of .banco-row:not([hidden])):nth-last-child(1 of .banco-row:not([hidden])),
-  .g-duas > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-linhas > *):not(.fechada):has(> .banco-row:not([hidden]) ~ .banco-row:not([hidden]), > .ben-grupo:not([hidden]) ~ .ben-grupo:not([hidden])) > .ben-grupo:nth-child(odd of .ben-grupo:not([hidden])):nth-last-child(1 of .ben-grupo:not([hidden])) { box-shadow: none; }
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) > .bank-row:nth-child(odd of .bank-row:not([hidden])):nth-last-child(2 of .bank-row:not([hidden])) { border-bottom: 0; }
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) > .bank-row:nth-child(odd of .bank-row:not([hidden])):nth-last-child(1 of .bank-row:not([hidden])),
+  .g-two > .card:is(:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])), .g-lines > *):not(.folded):has(> .bank-row:not([hidden]) ~ .bank-row:not([hidden]), > .benefit-group:not([hidden]) ~ .benefit-group:not([hidden])) > .benefit-group:nth-child(odd of .benefit-group:not([hidden])):nth-last-child(1 of .benefit-group:not([hidden])) { box-shadow: none; }
 }
 
 /* Os gráficos com sinal (Renda comprometida, O que mais subiu, Quanto sobrou, Horas × previsão e Cartões), num SVG da largura do cartão (a letra,
@@ -135,161 +135,161 @@ p, .lead, .help, .nota { text-wrap: pretty; }
 .g-txt { margin: 0 0 12px; font-size: 15px; line-height: 1.35; }
 .g-txt.ruim { color: var(--danger); font-weight: 600; }
 .g-txt.bom { color: var(--good); font-weight: 600; }
-.g-vazio { padding: 22px 0; }
-.g-cartao { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; }
-.g-cartao .g-anel { width: 66px; flex: none; margin: 0; }
-.g-cartao-t { min-width: 0; }
-.g-cartao-t b { display: block; font-size: 16px; overflow-wrap: anywhere; }
-.g-cartao-t span { color: var(--muted); font-size: 14px; }
-.g-nota { margin: 8px 0 0; }
+.g-no-data { padding: 22px 0; }
+.g-card { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; }
+.g-card .g-ring { width: 66px; flex: none; margin: 0; }
+.g-card-t { min-width: 0; }
+.g-card-t b { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.g-card-t span { color: var(--muted); font-size: 14px; }
+.g-note { margin: 8px 0 0; }
 .g-sep { margin: 16px 0; }
 /* A Ordem dos cartões no fim dos Gráficos, a linha do fim como a do Agora do ResolvIA (o .now-order); a janela com o ícone, o nome, a alça e a chave
    de cada cartão (o desligado, apagado) e o Voltar à ordem de sempre no fim. No computador, o Resumo que vem depois de um mosaico ganha o vão de
    cima */
-.ordem-fim { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 4px 0 0; padding: 10px 4px 14px;
+.order-end { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 4px 0 0; padding: 10px 4px 14px;
   border: 0; background: none; color: var(--muted); font: 600 14px/1.2 var(--font); cursor: pointer; }
-.ordem-fim .ic { width: 18px; height: 18px; }
+.order-end .ic { width: 18px; height: 18px; }
 /* O Procurar do Agora (a linha dele, como a do Caixa) e o que ele acha: os lançamentos e os investimentos, cada grupo num cartão, com a contagem à
    direita do nome */
-.ini-busca-linha > .ini-busca { flex: 1; min-width: 0; margin: 0; }
-.card.ini-achados > .rot > b { margin-left: auto; font: 600 16px var(--font-d); color: var(--muted); }
-.ini-achados-l { margin-top: 12px; }
-.ini-achados-l > .inv:last-child, .ini-achados-l > .lanc:last-child { margin-bottom: 0; }
-.ini-mais { margin: 12px 2px 0; }
-/* Os Gráficos em linhas de dois (a .g-pares); o vão de baixo do grupo, o mesmo de um cartão */
-@media (min-width: 1000px) { .g-pares.g-cartoes { margin-bottom: 18px; } }
-.ord-nota { margin: 0 0 6px; }
-.ord-lista { list-style: none; margin: 0; padding: 0; }
-.ord-linha:last-child { padding-bottom: 0; }
-.ord-linha { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
-.ord-linha:first-child { border-top: 0; }
+.home-search-line > .home-search { flex: 1; min-width: 0; margin: 0; }
+.card.home-findings > .rot > b { margin-left: auto; font: 600 16px var(--font-d); color: var(--muted); }
+.home-findings-l { margin-top: 12px; }
+.home-findings-l > .invest:last-child, .home-findings-l > .entry:last-child { margin-bottom: 0; }
+.home-more { margin: 12px 2px 0; }
+/* Os Gráficos em linhas de dois (a .g-pairs); o vão de baixo do grupo, o mesmo de um cartão */
+@media (min-width: 1000px) { .g-pairs.g-cards { margin-bottom: 18px; } }
+.ord-note { margin: 0 0 6px; }
+.ord-list { list-style: none; margin: 0; padding: 0; }
+.ord-line:last-child { padding-bottom: 0; }
+.ord-line { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.ord-line:first-child { border-top: 0; }
 .grip { width: 40px; height: 40px; color: var(--muted); cursor: grab; touch-action: none; flex: none; }
 .grip:active { cursor: grabbing; }
-.ord-linha.arrastando { position: relative; z-index: 5; background: var(--card); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
-.ord-linha.abrindo { transition: transform .16s ease; }
+.ord-line.drag-active { position: relative; z-index: 5; background: var(--card); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
+.ord-line.opening { transition: transform .16s ease; }
 
 /* faixa colorida de uso da cota no padrão dos outros apps */
-.api-cota {
+.api-quota {
   margin: 10px 0 0; padding: 10px 12px; border-radius: 12px;
   background: color-mix(in srgb, var(--good) 11%, var(--card-2));
   border: 1px solid color-mix(in srgb, var(--good) 32%, transparent);
   display: flex; flex-direction: column; gap: 7px;
 }
-.api-cota.aviso {
-  background: color-mix(in srgb, var(--terc) 12%, var(--card-2));
-  border-color: color-mix(in srgb, var(--terc) 38%, transparent);
+.api-quota.notice {
+  background: color-mix(in srgb, var(--third) 12%, var(--card-2));
+  border-color: color-mix(in srgb, var(--third) 38%, transparent);
 }
-.api-cota.erro {
+.api-quota.error {
   background: color-mix(in srgb, var(--danger) 12%, var(--card-2));
   border-color: color-mix(in srgb, var(--danger) 38%, transparent);
 }
-.api-cota-r { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--good); }
-.api-cota-bar i { display: block; height: 100%; border-radius: 999px; background: var(--good); }
-.g-cota-item { display: grid; gap: 6px; }
-.g-cota-nome { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
-.g-cota-nome b { font-size: 15px; color: var(--text); }
-.g-cota-nome small { font-size: 13px; color: var(--muted); }
-.g-cota-item .api-cota { margin-top: 2px; }
+.api-quota-r { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--good); }
+.api-quota-bar i { display: block; height: 100%; border-radius: 999px; background: var(--good); }
+.g-quota-item { display: grid; gap: 6px; }
+.g-quota-name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.g-quota-name b { font-size: 15px; color: var(--text); }
+.g-quota-name small { font-size: 13px; color: var(--muted); }
+.g-quota-item .api-quota { margin-top: 2px; }
 /* a dobra Onde ver o consumo e o saldo, com o título como o dos Últimos pedidos */
-.uso-onde { margin: 10px 0 0; }
-.uso-onde .uso-nota:first-of-type { margin-top: 4px; }
+.usage-where { margin: 10px 0 0; }
+.usage-where .usage-remark:first-of-type { margin-top: 4px; }
 /* Fechado, todo cartão com título tem a mesma altura nos 8 apps, 78 px por dentro, com o título no meio; antes, de 80 a 92 px, conforme a linha de
    baixo do título. O respiro de cima é o do cartão aberto, para o título não sair do lugar ao fechar: 20 + o título com 38 + 20 (no .flush, 18 + 38
    + 22) */
-.card.dobra.fechada { padding-top: 20px !important; padding-bottom: 20px !important; }
-.card.flush.dobra.fechada { padding-top: 18px !important; padding-bottom: 22px !important; }
-.card.dobra.fechada > .mais-head, .card.dobra.fechada > .rot { box-sizing: border-box; display: flex; align-items: center; min-height: 38px; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+.card.fold.folded { padding-top: 20px !important; padding-bottom: 20px !important; }
+.card.flush.fold.folded { padding-top: 18px !important; padding-bottom: 22px !important; }
+.card.fold.folded > .more-head, .card.fold.folded > .rot { box-sizing: border-box; display: flex; align-items: center; min-height: 38px; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
 
 /* Os style="…px" da marcação viraram classes, com o mesmo vão de antes; no fim do arquivo e com duas classes, para ganhar das regras de contexto
    como o style ganhava */
-.rel-aviso { color: var(--mut, #888); margin: 16px 0; }
-.card.tab-ano { margin-top: 16px; }
-.ajuda.ap-vazio { margin: 0 0 10px; }
-.btns-2.ap-acoes { margin-top: 10px; }
-.graf-card.inv-graf { padding: 18px 18px 8px; }
-.stat-duo.no-graf { margin: 0 0 10px; }
-.stat-duo.rente { margin: 0 0 14px; }
-.graf-card .comp-lista { margin-top: 8px; }
-.sep.sep-fluxo { margin: 14px 0; }
+.report-notice { color: var(--mut, #888); margin: 16px 0; }
+.card.tab-year { margin-top: 16px; }
+.help-text.apply-empty { margin: 0 0 10px; }
+.btns-2.apply-actions { margin-top: 10px; }
+.chart-card.invest-chart { padding: 18px 18px 8px; }
+.stat-duo.in-chart { margin: 0 0 10px; }
+.stat-duo.flush-edge { margin: 0 0 14px; }
+.chart-card .composition-list { margin-top: 8px; }
+.sep.sep-flow { margin: 14px 0; }
 /* Contas do ano: os botões na largura do cartão no celular; no computador, 280 px à direita */
-.acerto-par + .acerto-par { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-.acerto-diz { margin: 0 0 12px; font-size: 16px; line-height: 1.4; }
-.res-barra { display: block; margin: 0 0 16px; }
-.lf-avista { margin-top: 10px; }
-#av-resposta .aviso-fixo { margin-bottom: 12px; }
+.hit-pair + .hit-pair { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.hit-says { margin: 0 0 12px; font-size: 16px; line-height: 1.4; }
+.result-bar { display: block; margin: 0 0 16px; }
+.lf-cash-price { margin-top: 10px; }
+#purchase-answer .notice-fixed { margin-bottom: 12px; }
 .pix-qr { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; border-radius: 12px; }
 .pix-qr path { fill: #000; }
-.pix-diz { text-align: center; margin-top: 12px; }
-.cofre-tem { font-size: 34px; line-height: 1.02; }
-.cofre-movs { margin-top: 18px; }
-.cofre-row .op-n { min-width: 96px; text-align: right; }  /* as barras com a mesma largura */
-.cofre-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 18px; }
-.cofre-btns .btn { width: 100%; max-width: none; }
-.stat-duo.fin-duo { margin: 18px 0; }
+.pix-says { text-align: center; margin-top: 12px; }
+.vault-has { font-size: 34px; line-height: 1.02; }
+.vault-movs { margin-top: 18px; }
+.vault-row .op-n { min-width: 96px; text-align: right; }  /* as barras com a mesma largura */
+.vault-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 18px; }
+.vault-btns .btn { width: 100%; max-width: none; }
+.stat-duo.loan-duo { margin: 18px 0; }
 /* Reembolsos: a linha do gasto com as ações embaixo; no computador, duas colunas e as ações numa linha só */
-.reemb { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.reemb > .banco-row { border-bottom: 0; }
-.reemb-lista:has(+ .recolhido) > .reemb:last-child, .reemb-lista:last-child > .reemb:last-child { border-bottom: 0; }
-.reemb:has(> .banco-row[hidden]) { display: none; }
-.op-t .reemb-st { color: var(--text-2); font-weight: 600; }
-.op-t .reemb-st.alerta { color: var(--danger); }
-.op-t .reemb-st.ok { color: var(--good); }
-.reemb-btns > .btn:nth-child(3) { grid-column: 1 / -1; }
+.refund { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.refund > .bank-row { border-bottom: 0; }
+.refund-list:has(+ .collapsed) > .refund:last-child, .refund-list:last-child > .refund:last-child { border-bottom: 0; }
+.refund:has(> .bank-row[hidden]) { display: none; }
+.op-t .refund-st { color: var(--text-2); font-weight: 600; }
+.op-t .refund-st.warning { color: var(--danger); }
+.op-t .refund-st.ok { color: var(--good); }
+.refund-btns > .btn:nth-child(3) { grid-column: 1 / -1; }
 @media (min-width: 1000px) {
-  .reemb-btns { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; }
-  .reemb-btns > .btn { white-space: nowrap; }
-  .reemb-btns > .btn:nth-child(3) { grid-column: auto; }
+  .refund-btns { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; }
+  .refund-btns > .btn { white-space: nowrap; }
+  .refund-btns > .btn:nth-child(3) { grid-column: auto; }
 }
-@media (min-width: 1240px) { .reemb-lista:has(> .reemb ~ .reemb) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }
-[data-opcoes] .sub-box > * + .linha-sw { margin-top: 14px; }  /* as chaves das Opções de uma janela, uma embaixo da outra */
-[data-opcoes] .sub-box > .dc { margin: 18px 0 0; }
-[data-opcoes] .dc .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.ano-btns { margin-top: 18px; }
-.ano-btns .btn { flex: 1 1 100%; }
-@media (min-width: 1000px) { .ano-btns { justify-content: flex-end; } .ano-btns .btn { flex: 0 0 280px; } }
-.linha-sw.sw-fluxo { margin: 0; }
-p.conf-txt { margin: 0 0 4px; color: var(--text-2); }
-.duo.duo-vezes, .outro-n, .campo > .pref + .seg { margin-top: 10px; }
-.seg:has(+ .outro-n) { margin-bottom: 0; }
-.cod-bts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.cod-bts > .btn { flex: 1 1 150px; }
-.lanc-cod { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
-.lanc-cod > .msg-erro { margin: 0; }
-.lanc.lanc:has(+ .lanc-cod) { border-bottom: 0; }
-.lanc-cod > .btn { width: 100%; }
+@media (min-width: 1240px) { .refund-list:has(> .refund ~ .refund) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }
+[data-options] .sub-box > * + .line-sw { margin-top: 14px; }  /* as chaves das Opções de uma janela, uma embaixo da outra */
+[data-options] .sub-box > .date-choice { margin: 18px 0 0; }
+[data-options] .date-choice .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.year-btns { margin-top: 18px; }
+.year-btns .btn { flex: 1 1 100%; }
+@media (min-width: 1000px) { .year-btns { justify-content: flex-end; } .year-btns .btn { flex: 0 0 280px; } }
+.line-sw.sw-flow { margin: 0; }
+p.confirm-txt { margin: 0 0 4px; color: var(--text-2); }
+.duo.duo-times, .other-n, .form-field > .prefix + .seg { margin-top: 10px; }
+.seg:has(+ .other-n) { margin-bottom: 0; }
+.code-bts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.code-bts > .btn { flex: 1 1 150px; }
+.entry-code { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+.entry-code > .msg-error { margin: 0; }
+.entry.entry:has(+ .entry-code) { border-bottom: 0; }
+.entry-code > .btn { width: 100%; }
 @media (min-width: 1000px) {
-  .lanc-cod { flex-direction: row; align-items: center; justify-content: flex-end; padding: 0 8px 10px; margin: 0; }
-  .lanc-cod > .btn { width: 280px; }
+  .entry-code { flex-direction: row; align-items: center; justify-content: flex-end; padding: 0 8px 10px; margin: 0; }
+  .entry-code > .btn { width: 280px; }
 }
-textarea.inp.obs-txt { margin-top: 10px; resize: vertical; }
-.ajuda.colar { margin: 10px 0 0; }
-.btn.larga.em-baixo { margin-top: 8px; }
-.da-intro.curta { margin: 0 0 14px; }
-.da-intro.junta { margin: 0 0 8px; }
-.seg.mini.sob, .chips.sob { margin: 10px 0 0; }
-.chips.desc-rapidos { margin: 6px 0 0; }
-.linha-sw.idx-sw:not(:has(+ .linha-sw)) { margin-bottom: 12px; }
-.ajuda.topo { margin: 0 0 8px; }
-.nota.solta, #op-dicas .nota.solta { margin: 12px 0 0; }
-.nota.cola { margin: 4px 0 0; }
-.nota.antes { margin: 0 0 12px; }
-.btn.pe, .inv-acoes.pe { margin-top: 12px; }
-.btn.pe-banco { margin-top: 14px; }
-.btn.pe-status { margin-top: 6px; }
-.campo .origem-esc { margin-top: 10px; }
-.seg.dono-seg { margin-bottom: 10px; }
-.novo-banco { margin-top: 12px; padding: 14px; border: 1px dashed var(--line-2); border-radius: 16px; }
-.novo-banco .tag-cores { margin: 12px -6px; }
+textarea.inp.remark-txt { margin-top: 10px; resize: vertical; }
+.help-text.paste { margin: 10px 0 0; }
+.btn.is-wide.at-bottom { margin-top: 8px; }
+.da-intro.short { margin: 0 0 14px; }
+.da-intro.joined { margin: 0 0 8px; }
+.seg.mini.under, .chips.under { margin: 10px 0 0; }
+.chips.desc-quick { margin: 6px 0 0; }
+.line-sw.idx-sw:not(:has(+ .line-sw)) { margin-bottom: 12px; }
+.help-text.page-top { margin: 0 0 8px; }
+.note-text.loose, #op-dicas .note-text.loose { margin: 12px 0 0; }
+.note-text.sticky { margin: 4px 0 0; }
+.note-text.before { margin: 0 0 12px; }
+.btn.footer, .invest-actions.footer { margin-top: 12px; }
+.btn.footer-bank { margin-top: 14px; }
+.btn.footer-status { margin-top: 6px; }
+.form-field .origin-choice { margin-top: 10px; }
+.seg.owner-seg { margin-bottom: 10px; }
+.new-bank { margin-top: 12px; padding: 14px; border: 1px dashed var(--line-2); border-radius: 16px; }
+.new-bank .tag-colors { margin: 12px -6px; }
 /* a coluna Imediato mais larga nos Vencimentos: o número de colunas vem do --cols, as medidas ficam aqui */
-:is(.venc-chart, .venc-eixo)[style*="--cols"] { grid-template-columns: minmax(56px, 1fr) repeat(var(--cols), minmax(0, 1fr)); }
+:is(.due-chart, .due-axis)[style*="--cols"] { grid-template-columns: minmax(56px, 1fr) repeat(var(--cols), minmax(0, 1fr)); }
 
 /* Os dias do aviso das horas, como os da CronologIA (.wdp): os 7 na largura do campo, do mesmo tamanho, com a altura e os cantos das escolhas em
    botões; a letra no celular e, no computador, as 3 letras quando cabem (a 1000 px o cartão é estreito, e elas passavam da borda) */
 .wdp-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.wdp { width: 100%; min-width: 0; height: var(--altura); padding: 0 2px; border: 1.5px solid var(--line-2); border-radius: var(--r-ctl); background: none; color: var(--text-2); font: 500 14px/1.2 var(--font); cursor: pointer; }
+.wdp { width: 100%; min-width: 0; height: var(--height); padding: 0 2px; border: 1.5px solid var(--line-2); border-radius: var(--r-ctl); background: none; color: var(--text-2); font: 500 14px/1.2 var(--font); cursor: pointer; }
 .wdp.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .wdp-n { display: none; }
-.campo:has(> .wdp-row) { container-type: inline-size; }
+.form-field:has(> .wdp-row) { container-type: inline-size; }
 @media (min-width: 1000px) {
   @container (min-width: 290px) {
     .wdp-l { display: none; }
@@ -299,22 +299,22 @@ textarea.inp.obs-txt { margin-top: 10px; resize: vertical; }
 
 /* O que vem por último num cartão fica sem a margem e sem o espaço de baixo dele (somavam de 10 a 28 px aos 20 do cartão). No fim do arquivo, para
    ganhar das margens de cada um */
-.card > :last-child, .card .graf-card:last-child, .graf-card > :last-child, .inv-grupos > .cx-grupo:last-child, .inv-grupo .inv-lista > :last-child, .uso-cons > :last-child { margin-bottom: 0; }
-.card > :is(.linha-sw, .sub-op, .dica, .ben-row):last-child, .card > :is(.mem-lista, .senhas, .emails, .opts):last-child > :last-child { padding-bottom: 0; }
-.campo > textarea { vertical-align: top; }  /* sem os 6 px da linha do texto embaixo dela */
-.campo > :is(.seg, .chips, .ajuda):last-child { margin-bottom: 0; }  /* o espaço até o próximo campo é o do campo: 18 px (somava os 10 a 14 px das escolhas) */
-.card :is(.comp-lista, .comps):last-child { margin-bottom: -11px; }  /* a linha tem 11 px por dentro, para o fundo da escolhida */
+.card > :last-child, .card .chart-card:last-child, .chart-card > :last-child, .invest-groups > .cash-group:last-child, .invest-group .invest-list > :last-child, .usage-cons > :last-child { margin-bottom: 0; }
+.card > :is(.line-sw, .sub-op, .tip-text, .benefit-row):last-child, .card > :is(.mem-list, .passwords, .emails, .opts):last-child > :last-child { padding-bottom: 0; }
+.form-field > textarea { vertical-align: top; }  /* sem os 6 px da linha do texto embaixo dela */
+.form-field > :is(.seg, .chips, .help-text):last-child { margin-bottom: 0; }  /* o espaço até o próximo campo é o do campo: 18 px (somava os 10 a 14 px das escolhas) */
+.card :is(.composition-list, .comps):last-child { margin-bottom: -11px; }  /* a linha tem 11 px por dentro, para o fundo da escolhida */
 /* a dica dentro do Procurar, só no computador e com o campo vazio */
-.busca kbd { flex: none; margin-right: -4px; padding: 3px 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; background: var(--card); color: var(--muted); font: 500 12px/1 var(--font); pointer-events: none; }
-.busca input:focus ~ kbd, .busca input:not(:placeholder-shown) ~ kbd { display: none; }
-@media (max-width: 999px), (pointer: coarse) { .busca kbd { display: none; } }
+.search kbd { flex: none; margin-right: -4px; padding: 3px 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; background: var(--card); color: var(--muted); font: 500 12px/1 var(--font); pointer-events: none; }
+.search input:focus ~ kbd, .search input:not(:placeholder-shown) ~ kbd { display: none; }
+@media (max-width: 999px), (pointer: coarse) { .search kbd { display: none; } }
 
 /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
 @media (max-width: 999.98px), (pointer: coarse) {
-  :where(.brand, .mes-nome, .dobrar-tudo, .sw, .campo > .abre.ttl, .imp-saldos, .tab-ano > summary, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary) { position: relative; }
-  :where(.brand, .mes-nome, .dobrar-tudo, .sw, .campo > .abre.ttl, .imp-saldos, .tab-ano > summary, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
-  :where(.card > .rot[role="button"], .card > .mais-head[role="button"]) { position: relative; z-index: 0; } /* têm botões dentro: a área fica atrás deles */
-  :where(.card > .rot[role="button"], .card > .mais-head[role="button"])::before { content: ""; position: absolute; inset: -1px 0; z-index: -1; }
-  .card.fechada > :is(.rot, .mais-head)[role="button"]::before { inset: -20px -18px; }
-  .dobra-c > .lbl { padding-block: 11px; margin-block: -11px -3px; }
+  :where(.brand, .month-name, .fold-all-button, .sw, .form-field > .opener.ttl, .imp-balances, .tab-year > summary, .usage-last > summary, .usage-where > summary, .round-last > summary) { position: relative; }
+  :where(.brand, .month-name, .fold-all-button, .sw, .form-field > .opener.ttl, .imp-balances, .tab-year > summary, .usage-last > summary, .usage-where > summary, .round-last > summary)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+  :where(.card > .rot[role="button"], .card > .more-head[role="button"]) { position: relative; z-index: 0; } /* têm botões dentro: a área fica atrás deles */
+  :where(.card > .rot[role="button"], .card > .more-head[role="button"])::before { content: ""; position: absolute; inset: -1px 0; z-index: -1; }
+  .card.folded > :is(.rot, .more-head)[role="button"]::before { inset: -20px -18px; }
+  .fold-c > .lbl { padding-block: 11px; margin-block: -11px -3px; }
 }

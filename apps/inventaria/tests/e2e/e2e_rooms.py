@@ -94,14 +94,14 @@ async def body(r, p):
     # página do cômodo: filtro, ordem pelos códigos, fotos
     await r.open(pg, "#/c/sala", ".rhead")
     # O cômodo agrupa por Categoria de início; em Nenhum, a lista de sempre, na ordem dos códigos
-    await pg.click('#view .agrupar-seg [data-v=""]')
+    await pg.click('#view .grouping-seg [data-v=""]')
     await pg.wait_for_timeout(250)
     tags = await pg.evaluate("[...document.querySelectorAll('#view .irow .mt')].map(e => e.textContent.trim())")
     r.check(tags == sorted(tags), f"Nenhum: itens na ordem dos códigos ({tags[:4]})")
     r.check(await pg.locator(".strip .ph").count() >= 3, "fotos do cômodo no alto")
     # o Filtrar logo embaixo do cabeçalho, antes das fotos; o Editar cômodo saiu do alto (o lápis fica na lista)
     r.eq(await pg.locator('.rhead [data-act="room-edit"], .rhead-actions').count(), 0, "o cômodo sem o Editar cômodo no alto")
-    r.check(await pg.evaluate("(f => !!f && f.previousElementSibling.classList.contains('rhead'))(document.querySelector('#view .busca-linha'))"), "1.126.0: o Procurar logo embaixo do cabeçalho")
+    r.check(await pg.evaluate("(f => !!f && f.previousElementSibling.classList.contains('rhead'))(document.querySelector('#view .search-line'))"), "1.126.0: o Procurar logo embaixo do cabeçalho")
     await pg.fill('[data-input="room-filter"]', "tv")
     await pg.wait_for_timeout(300)
     names = await pg.evaluate("[...document.querySelectorAll('#view .irow .nm')].map(e => e.textContent)")
@@ -120,7 +120,7 @@ async def body(r, p):
     # zonas ligadas: itens separados por zona, com subtotal
     r.api("PUT", "api/settings", {"zones": True})
     await r.open(pg, "#/c/sala", ".rhead")
-    await pg.click('#view .agrupar-seg [data-v="zona"]')
+    await pg.click('#view .grouping-seg [data-v="zona"]')
     await pg.wait_for_timeout(250)
     zone_list = await pg.evaluate("[...document.querySelectorAll('#view .zone-h h3')].map(e => e.textContent.trim())")
     r.check(len(zone_list) >= 3 and "Sofá" in zone_list, f"zonas ligadas: itens separados por zona ({zone_list})")
@@ -133,7 +133,7 @@ async def body(r, p):
     r.api("PUT", "api/settings", {"zones": False})
     await r.open(pg, "#/c/sala", ".rhead")
     # O cômodo agrupa (Zona, Categoria ou Nenhum); sem as zonas, o Agrupar por começa na Categoria
-    r.eq([t.strip() for t in await pg.locator("#view .agrupar-seg button").all_inner_texts()], ["Categoria", "Nenhum"], "zonas desligadas: sem a Zona no Agrupar por")
+    r.eq([t.strip() for t in await pg.locator("#view .grouping-seg button").all_inner_texts()], ["Categoria", "Nenhum"], "zonas desligadas: sem a Zona no Agrupar por")
     await ctx.close()
 
     ctx, pg = await r.page(b, "pc", "light")

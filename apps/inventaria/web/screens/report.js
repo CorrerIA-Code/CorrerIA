@@ -22,7 +22,7 @@ import { eachHtml } from "./settings-news.js";
 // Sobre). Baixar PDF: o servidor faz o mesmo relatório como arquivo (o app do Home Assistant no Android não imprime a página). Os cartões na Ordem
 // dos cartões, na tela e no PDF.
 const RADIUS = "M13 2L3 14L12 14L11 22L21 10L12 10Z";
-const REPORT_BRAND = html`<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${RADIUS}"/></svg></span><span><b class="nome">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>`;
+const REPORT_BRAND = html`<footer class="brand-mark"><span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${RADIUS}"/></svg></span><span><b class="name">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>`;
 const repHeader = (row) => html`<header class="rcab">${APP_ICON}<div><div class="rapp"><span class="wm">Inventar<b>IA</b></span> · inventário da casa</div>
         <h2 class="rtit">Relatório</h2><p class="rmeta">${row}</p></div></header>`;
 function repColors(q) { // a cor do app e a do texto em destaque, para o PDF sair como a tela
@@ -57,9 +57,9 @@ const secNotes = (it) => (attOn() ? notesOf(it) : []);
 // as notas que não abriram, nesta ida ao Relatório: ficam só com o nome, como no PDF
 export const failedReceipts = new Set();
 const secImages = (its) => its.flatMap((it) => secNotes(it).filter((x) => x.tipo !== "application/pdf").map((x) => ({ it, a: x })));
-const repKind = (sec) => html`<div class="field"><span class="lbl" id="rep-tipo-l">${oti("layers")}Tipo</span>
-      <div class="chips colunas" role="group" aria-labelledby="rep-tipo-l">${[["completo", "Completo", "relatorio"], ["seguro", "Para o seguro", "seguro"]].map(([k, v, i]) =>
-  html`<button type="button" class="chip" id="rep-tipo-${k}" data-act="rep-tipo" data-v="${k}" aria-pressed="${sec === (k === "seguro")}">${icTxt(i, v)}</button>`)}</div></div>`;
+const repKind = (sec) => html`<div class="field"><span class="lbl" id="rep-kind-l">${oti("layers")}Tipo</span>
+      <div class="chips columns" role="group" aria-labelledby="rep-kind-l">${[["completo", "Completo", "relatorio"], ["seguro", "Para o seguro", "seguro"]].map(([k, v, i]) =>
+  html`<button type="button" class="chip" id="rep-kind-${k}" data-act="rep-tipo" data-v="${k}" aria-pressed="${sec === (k === "seguro")}">${icTxt(i, v)}</button>`)}</div></div>`;
 export let secDoing = "", secWait;
 export function setSecWait(v) { return (secWait = v); } // o que o Baixar PDF diz enquanto as notas são preparadas; a tela que espera o toque acabar
 const secHref = () => `api/relatorio/seguro.pdf?${repColors(new URLSearchParams({ min: secMin() }))}`;
@@ -77,16 +77,16 @@ function viewSafe(when) {
     const pairs = [["Marca", it.brand], ["Modelo", it.model], ["Comprado em", c.dia], ["Loja", c.loja], ["Quantidade", q === "1" ? "" : q], [notesList.length > 1 ? "Notas" : "Nota", notesList.join(", ")]].filter((x) => x[1]);
     return html`<li class="rsg"><span class="rsg-ft">${f ? html`<img src="${src(f)}" alt="" width="104" height="104" loading="lazy" decoding="async">` : ic("image")}</span>
         <div class="rsg-h"><b>${it.name}</b><span class="rsg-v">${money(v)}${Math.abs(+it.value - v) >= 0.005 ? html`<small>${money(+it.value)} em ${warBr(it.valueAt || it.createdAt)}</small>` : ""}</span><p>${tagOf(it)} · ${(D.roomById.get(it.room) || {}).name || ""}</p></div>
-        ${pairs.length ? html`<dl class="rsg-d">${pairs.map(([k, x]) => html`<div class=${/^Nota/.test(k) ? 'toda' : nothing}><dt>${k}</dt><dd>${x}</dd></div>`)}</dl>` : ""}
+        ${pairs.length ? html`<dl class="rsg-d">${pairs.map(([k, x]) => html`<div class=${/^Nota/.test(k) ? 'whole' : nothing}><dt>${k}</dt><dd>${x}</dd></div>`)}</dl>` : ""}
         ${f && (it.photoSrc || {})[f] ? html`<p class="rsg-il">Foto ilustrativa, de ${siteOf(it.photoSrc[f])}</p>` : ""}</li>`;
   };
   const missing = [noPhoto && "foto", noNote && "nota"].filter(Boolean);
   const howMany = [noPhoto && `${plural(noPhoto, "item", "itens")} sem foto`, noNote && (noPhoto ? `${int(noNote)} sem nota` : `${plural(noNote, "item", "itens")} sem nota`)].filter(Boolean).map((t) => t.replace(/ /g, "\u00a0")).join(", ");
   return html`
     <div class="rep-tools no-print">
-      <div class="alto-lista"><button type="button" class="filtros-h" id="rep-filtros-h" tabindex="-1" data-act="rep-filtros" aria-expanded="${!shut}">${ic("sliders", "sm")}<span>Filtros${shut ? html`<span class="filtros-val"> · Para o seguro, a partir de ${money(min)}</span>` : ""}</span>${ic("chev", "sm seta")}</button>
-      <div class="sfilters rep-esc" ?hidden=${shut}>${repKind(true)}${eachHtml("rep-min")}</div></div>
-      ${missing.length ? html`<div class="rsg-avisos"><a class="nfce-alert rsg-falta" href="#/itens?falta=${missing.join(",")}">${ic("alert", "sm")}<span>${howMany}</span><b>Completar</b>${ic("chev", "sm")}</a>
+      <div class="upper-list"><button type="button" class="filters-h" id="rep-filters-h" tabindex="-1" data-act="rep-filtros" aria-expanded="${!shut}">${ic("sliders", "sm")}<span>Filtros${shut ? html`<span class="filters-val"> · Para o seguro, a partir de ${money(min)}</span>` : ""}</span>${ic("chev", "sm arrow")}</button>
+      <div class="sfilters rep-choice" ?hidden=${shut}>${repKind(true)}${eachHtml("rep-min")}</div></div>
+      ${missing.length ? html`<div class="rsg-notices"><a class="nfce-alert rsg-missing" href="#/itens?falta=${missing.join(",")}">${ic("alert", "sm")}<span>${howMany}</span><b>Completar</b>${ic("chev", "sm")}</a>
         ${noNote && !attOn() ? html`<p class="muted">Para guardar as notas, ligue Anexos em Mais › Configurações › Opções.</p>` : ""}</div>` : ""}
       ${pdfs ? html`<p class="muted rsg-pdfs">${pdfs === 1 ? "1 nota em PDF não entra no relatório: baixe no item e mande junto." : `${int(pdfs)} notas em PDF não entram no relatório: baixe nos itens e mande junto.`}</p>` : ""}
       ${secPdf()}
@@ -96,8 +96,8 @@ function viewSafe(when) {
       ${its.length ? html`<div class="kpis rtotal" style="${kpiN(moneyR(total), int(its.length))}">${kpiCard("wallet", "Total", moneyR(total))}${kpiCard("package", "Itens", int(its.length))}</div>
       <ul class="rsg-l">${its.map(row)}</ul>
       <p class="rsg-tot"><span>Total</span><b>${money(total)}</b></p>
-      ${secImages(its).filter(({ a: x }) => !failedReceipts.has(x.file)).map(({ it, a: x }) => html`<figure class="rsg-nota"><figcaption><b>${it.name}</b><span>${tagOf(it)} · ${x.nome}</span></figcaption><img @error=${() => { failedReceipts.add(x.file); paintScreen(); }} src="${(window.INV_ANEXO_URL && window.INV_ANEXO_URL(x.file)) || `${attUrl(it.id, x)}/menor`}" alt="Nota: ${x.nome}" loading="lazy" decoding="async"></figure>`)}`
-  : html`<p class="muted rsg-vazio">Nenhum item a partir de ${money(min)}. ${D.houseTotal >= 1 ? "Escolha um valor menor em Filtros." : "Ponha o valor na ficha de cada item."}</p>`}
+      ${secImages(its).filter(({ a: x }) => !failedReceipts.has(x.file)).map(({ it, a: x }) => html`<figure class="rsg-note"><figcaption><b>${it.name}</b><span>${tagOf(it)} · ${x.nome}</span></figcaption><img @error=${() => { failedReceipts.add(x.file); paintScreen(); }} src="${(window.INV_ANEXO_URL && window.INV_ANEXO_URL(x.file)) || `${attUrl(it.id, x)}/menor`}" alt="Nota: ${x.nome}" loading="lazy" decoding="async"></figure>`)}`
+  : html`<p class="muted rsg-empty">Nenhum item a partir de ${money(min)}. ${D.houseTotal >= 1 ? "Escolha um valor menor em Filtros." : "Ponha o valor na ficha de cada item."}</p>`}
       ${REPORT_BRAND}
     </article>`;
 }
@@ -152,7 +152,7 @@ export function viewReport() {
   const charts = Object.fromEntries(newCharts().map((g) => [g.id, graph(g.id, g.icon, g.title, chunks([leadSign(g), g.body]))]));
   const parts = D.pat.length ? whereAmount(chartData(), "rg", false) : "";
   // Sem os itens e sem os consumíveis, o Mostrar fotos fica à vista, com a escolha guardada, só de leitura (`leitura`: o porquê no title)
-  const swBtn = (cls, inp, icon, label, on, reading = "") => html`<label class="btn rep-sw ${cls}${reading ? " so-leitura" : ""}" aria-disabled=${reading ? 'true' : nothing} title=${reading || nothing}>${ic(icon, "sm")}<span class="rep-sw-l">${label}</span><span class="switch"><input type="checkbox" role="switch" switch data-input="${inp}" .checked=${live(!!on)} ?disabled=${reading}><span class="track"></span></span></label>`;
+  const swBtn = (cls, inp, icon, label, on, reading = "") => html`<label class="btn rep-sw ${cls}${reading ? " only-reading" : ""}" aria-disabled=${reading ? 'true' : nothing} title=${reading || nothing}>${ic(icon, "sm")}<span class="rep-sw-l">${label}</span><span class="switch"><input type="checkbox" role="switch" switch data-input="${inp}" .checked=${live(!!on)} ?disabled=${reading}><span class="track"></span></span></label>`;
   const nTools = 3 + (nc ? 1 : 0);
   // A coluna da foto só quando algum item tem uma; as classes das colunas são do bloco do celular (style.css) e dão a largura de cada uma, a mesma
   // em todos os cômodos (o cols)
@@ -173,7 +173,7 @@ export function viewReport() {
           <p class="rs">${assets ? `${plural(its.length, "bem", "bens")} fora de casa` : plural(its.length, "item", "itens")}, ${money(D.roomTotals.get(r.id) || 0)}</p>
           <table class="rtable rcols">${cols(zc)}<thead><tr>${cf ? thPhoto : ""}<th>Código</th><th>Item</th>${zc ? html`<th>Zona</th>` : ""}<th class="r">Qtd.</th><th class="r">Valor</th></tr></thead><tbody>
           ${its.map((it) => html`<tr>${cf ? tdPhoto(it) : ""}${tdName(it)}${zc ? html`<td class="z">${it.zone || ""}</td>` : ""}
-            <td class="r q${qtyClean(it.qty) === "1" ? " um" : ""}">${qtyClean(it.qty)}</td><td class="r v">${money(vl(it))}</td></tr>`)}
+            <td class="r q${qtyClean(it.qty) === "1" ? " one" : ""}">${qtyClean(it.qty)}</td><td class="r v">${money(vl(it))}</td></tr>`)}
           </tbody><tfoot><tr>${cf ? html`<td class="t"></td>` : ""}<td colspan="${zc ? 4 : 3}">${assets ? "Total dos bens" : "Subtotal"}</td><td class="r">${money(D.roomTotals.get(r.id) || 0)}</td></tr></tfoot></table></section>`;
   };
   // «até 05/01», «acabou em 20/12»; Pela validade, «vence em 05/01», «venceu em 20/12» (sempre o dia: o papel não anda)
@@ -197,7 +197,7 @@ export function viewReport() {
         ${nc ? kpiCard("drop", "Consumíveis", int(D.consItems.length)) : ""}
       </div>`,
     ...charts,
-    valor: parts ? html`<section class="rep-g rep-valor" id="rg-valor"><h2>${sectionIcon("wallet")}Onde está o valor</h2><div class="valor-partes">${parts}</div></section>` : "",
+    valor: parts ? html`<section class="rep-g rep-value" id="rg-valor"><h2>${sectionIcon("wallet")}Onde está o valor</h2><div class="value-parts">${parts}</div></section>` : "",
     comodos: chunks(D.rooms.map(itemList)), bens: nb ? itemList(D.bens) : "", cons: withCons ? consList() : "",
   };
   const st = S.settings || {};
@@ -206,7 +206,7 @@ export function viewReport() {
   // Os seguidos na ordem ficam no mesmo quadro
   const body = [];
   let board = [];
-  const closes = () => { if (board.length) body.push([`quadro-${board[0]}`, html`<div class="rep-graf">${repeat(board, (id) => id, (id) => C[id])}</div>`]); board = []; };
+  const closes = () => { if (board.length) body.push([`quadro-${board[0]}`, html`<div class="rep-chart">${repeat(board, (id) => id, (id) => C[id])}</div>`]); board = []; };
   for (const id of chartsToShow(st, REL_IDS, "relatorio").filter((x) => C[x])) {
     if (charts[id]) board.push(id);
     else { closes(); body.push([id, C[id]]); }
@@ -214,9 +214,9 @@ export function viewReport() {
   closes();
   return html`
     <div class="rep-tools no-print">
-      <div class="alto-lista"><button type="button" class="filtros-h" id="rep-filtros-h" tabindex="-1" data-act="rep-filtros" aria-expanded="${!repShut}">${ic("sliders", "sm")}<span>Filtros${repShut ? html`<span class="filtros-val"> · ${repVal}</span>` : ""}</span>${ic("chev", "sm seta")}</button>
-      <div class="sfilters rep-esc" ?hidden=${repShut}>${D.houseCount ? repKind(false) : ""}
-      <div class="rep-fil" style="--n:${nTools - 1}">
+      <div class="upper-list"><button type="button" class="filters-h" id="rep-filters-h" tabindex="-1" data-act="rep-filtros" aria-expanded="${!repShut}">${ic("sliders", "sm")}<span>Filtros${repShut ? html`<span class="filters-val"> · ${repVal}</span>` : ""}</span>${ic("chev", "sm arrow")}</button>
+      <div class="sfilters rep-choice" ?hidden=${repShut}>${D.houseCount ? repKind(false) : ""}
+      <div class="rep-filter" style="--n:${nTools - 1}">
       ${swBtn("rep-itens", "rep-items", "list", "Mostrar itens", withItems)}
       ${nc ? swBtn("rep-cons", "rep-cons", "drop", "Mostrar consumíveis", withCons) : ""}
       ${swBtn("rep-fotos", "rep-photos", "image", "Mostrar fotos", withItems || withCons ? withPhotos : LS.get("reportPhotos", true), noPhotos)}
@@ -225,9 +225,9 @@ export function viewReport() {
     </div>
     <article class="report">
       ${repHeader(`${plural(D.houseCount, "item", "itens")} em ${plural(D.rooms.length, "cômodo", "cômodos")}${nc ? ` · ${plural(D.consItems.length, "consumível", "consumíveis")}` : ""}${deprecOn() ? " · valor de hoje" : ""} · ${when}`)}
-      ${body.length ? repeat(body, (x) => x[0], (x) => x[1]) : (D.pat.length || nc ? html`<p class="muted ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>` : "")}
+      ${body.length ? repeat(body, (x) => x[0], (x) => x[1]) : (D.pat.length || nc ? html`<p class="muted order-empty">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>` : "")}
       ${D.pat.length || nc ? "" : html`<p class="muted">Nenhum item cadastrado.</p>`}
       ${REPORT_BRAND}
     </article>
-    <button type="button" class="ordem-fim no-print" data-act="rel-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>`;
+    <button type="button" class="order-end no-print" data-act="rel-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>`;
 }

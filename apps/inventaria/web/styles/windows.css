@@ -16,12 +16,12 @@
 /* O pé fica no fim da janela e só o miolo rola. Do último campo aos botões, 18 px (6 do miolo e 12 do pé); a linha em cima do pé, só enquanto há
    mais para baixo (onde o navegador sabe contar a rolagem do miolo) */
 .dlg-b:has(~ .dlg-f:not(:empty)) { padding-bottom: 6px; }
-.dlg-b > [data-slot]:last-child > :is(.par, .wbusy):last-child { margin-bottom: 0; padding-bottom: 0; } /* o último de uma pesquisa da IA, sem sobra embaixo */
+.dlg-b > [data-slot]:last-child > :is(.pair, .wbusy):last-child { margin-bottom: 0; padding-bottom: 0; } /* o último de uma pesquisa da IA, sem sobra embaixo */
 @supports ((timeline-scope: --a) and (animation-timeline: --a)) {
-  .dlg { timeline-scope: --dlg-rola; }
-  .dlg > .dlg-b { scroll-timeline: --dlg-rola block; }
-  .dlg > .dlg-f { animation: pe-linha linear both; animation-timeline: --dlg-rola; }
-  @keyframes pe-linha { 0%, 97% { box-shadow: inset 0 1px 0 var(--line); } 100% { box-shadow: inset 0 1px 0 transparent; } }
+  .dlg { timeline-scope: --dlg-scroll; }
+  .dlg > .dlg-b { scroll-timeline: --dlg-scroll block; }
+  .dlg > .dlg-f { animation: footer-line linear both; animation-timeline: --dlg-scroll; }
+  @keyframes footer-line { 0%, 97% { box-shadow: inset 0 1px 0 var(--line); } 100% { box-shadow: inset 0 1px 0 transparent; } }
 }
 /* numa tela baixa (o teclado aberto, o celular deitado), o pé rola com o resto e deixa o lugar para o que se escreve; o título
    fica */
@@ -31,13 +31,13 @@
   .dlg:has(> .dlg-f:not(:empty)) > .dlg-h { position: sticky; top: 0; z-index: 5; background: var(--surface); }
 }
 .dlg-f > .btn { min-width: 0; justify-content: center; }
-.dlg-f:has(> .so-ic) { grid-template-columns: 58px; }
-.dlg-f > .btn.so-ic { padding: 0; }
+.dlg-f:has(> .only-ic) { grid-template-columns: 58px; }
+.dlg-f > .btn.only-ic { padding: 0; }
 @media (max-width: 480px) { .dlg-f > .btn { padding-inline: 8px; } } /* Na largura dos campos (20 px dos lados), sem a linha que separava */
 /* as pesquisas da IA, com o Apagar: no celular, o Buscar de novo e o Apagar lado a lado, e o terceiro embaixo, na largura toda */
 @media (max-width: 599.98px) {
-  .dlg-f.news-f:has(> [data-apagar]:not([hidden])) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dlg-f.news-f:has(> [data-apagar]:not([hidden])) > :is([data-item], [data-fora]) { grid-column: 1 / -1; }
+  .dlg-f.news-f:has(> [data-delete]:not([hidden])) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dlg-f.news-f:has(> [data-delete]:not([hidden])) > :is([data-item], [data-outside]) { grid-column: 1 / -1; }
 }
 
 /* gaveta à direita (detalhe do item) */
@@ -50,32 +50,32 @@ dialog.modal.wide { width: min(980px, calc(100vw - 32px)); }
 dialog.modal.narrow { width: min(460px, calc(100vw - 32px)); }
 /* A janela Novo item do ResolvIA num quadro (a Nova tarefa da ficha); o «Abrindo…» até ela dizer pronto */
 /* A altura é a do que há dentro (o appDialog mede), até a da tela */
-dialog.modal.rv-quadro { width: min(560px, calc(100vw - 32px)); height: min(860px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); padding: 0; overflow: hidden; background: var(--surface); }
-dialog.modal.rv-quadro > iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; }
-dialog.modal.rv-quadro.pronto > iframe { opacity: 1; }
-dialog.modal.rv-quadro > .rv-espera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); }
-dialog.modal.rv-quadro.pronto > .rv-espera { display: none; }
+dialog.modal.rv-board { width: min(560px, calc(100vw - 32px)); height: min(860px, calc(100dvh - 48px)); max-height: calc(100dvh - 48px); padding: 0; overflow: hidden; background: var(--surface); }
+dialog.modal.rv-board > iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; }
+dialog.modal.rv-board.ready > iframe { opacity: 1; }
+dialog.modal.rv-board > .rv-waiting { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); }
+dialog.modal.rv-board.ready > .rv-waiting { display: none; }
 dialog.modal[open] { animation: pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
-/* No computador, a janela de adicionar ou de editar (o .larga do openDialog) até 1280 px, sem passar da tela ao lado da barra lateral */
+/* No computador, a janela de adicionar ou de editar (o .is-wide do openDialog) até 1280 px, sem passar da tela ao lado da barra lateral */
 @media (min-width: 1000px) {
-  dialog.modal.larga { width: min(1280px, calc(100vw - var(--side-w) - 48px)); }
+  dialog.modal.is-wide { width: min(1280px, calc(100vw - var(--side-w) - 48px)); }
   /* A janela do ResolvIA e do MemorIA com a largura das outras janelas de adicionar (Janelas largas) */
-  dialog.modal.rv-quadro { width: min(1280px, calc(100vw - var(--side-w) - 48px)); }
+  dialog.modal.rv-board { width: min(1280px, calc(100vw - var(--side-w) - 48px)); }
 }
-/* O Falar (o .falar do openCatalog), passo da janela larga de catalogar, até 440 px, no meio; no celular, como antes (a regra de baixo) */
-dialog.modal.falar { width: min(440px, calc(100vw - 32px)); }
+/* O Falar (o .speak do openCatalog), passo da janela larga de catalogar, até 440 px, no meio; no celular, como antes (a regra de baixo) */
+dialog.modal.speak { width: min(440px, calc(100vw - 32px)); }
 @keyframes pop { from { transform: translateY(10px) scale(0.985); opacity: 0; } }
 @media (max-width: 699px) {
   dialog.sheet { width: 100vw; border-left: 0; }
   dialog.sheet[open] { animation: slideup 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
   dialog.modal, dialog.modal.wide, dialog.modal.narrow, dialog.modal.chat { width: 100vw; max-height: 94dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
-  dialog.modal.rv-quadro { width: 100vw; height: 94dvh; max-height: 94dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  dialog.modal.rv-board { width: 100vw; height: 94dvh; max-height: 94dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
   dialog.modal[open] { animation: slideup 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
 @keyframes slideup { from { transform: translateY(40px); opacity: 0; } }
 
 /* detalhe do item */
-.gal { position: relative; background: var(--surface-2); border-radius: var(--r-foto); overflow: hidden; }
+.gal { position: relative; background: var(--surface-2); border-radius: var(--r-photo); overflow: hidden; }
 .gal-main { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .gal-main img { width: 100%; max-height: 52vh; aspect-ratio: 4 / 3; object-fit: contain; background: var(--surface-2); }
 .gal-none { display: grid; place-items: center; align-content: center; gap: 8px; aspect-ratio: 16 / 9; color: var(--muted); text-align: center; padding: 20px; }
@@ -89,13 +89,13 @@ dialog.modal.falar { width: min(440px, calc(100vw - 32px)); }
 /* Identificar com IA dentro da ficha do item (abaixo da foto) e janela de identificação */
 .gal-id { margin-top: 10px; }
 .gal-id .btn { width: 100%; justify-content: center; }
-.field:has(> .id-refino) { margin-bottom: 18px; }
-.id-refino { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.id-refino .btn { white-space: nowrap; }
-@media (max-width: 480px) { .id-refino { grid-template-columns: minmax(0, 1fr); } }
-.id-resumo { padding: 14px 16px; margin-bottom: 16px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); font-size: 15px; line-height: 1.55; color: var(--ink); }
-.id-resumo p { margin: 0 0 10px; }
-.id-resumo p:last-child { margin-bottom: 0; }
+.field:has(> .id-refine) { margin-bottom: 18px; }
+.id-refine { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.id-refine .btn { white-space: nowrap; }
+@media (max-width: 480px) { .id-refine { grid-template-columns: minmax(0, 1fr); } }
+.id-summary { padding: 14px 16px; margin-bottom: 16px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); font-size: 15px; line-height: 1.55; color: var(--ink); }
+.id-summary p { margin: 0 0 10px; }
+.id-summary p:last-child { margin-bottom: 0; }
 .id-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); cursor: pointer; }
 .id-opt > span:first-child { display: grid; gap: 2px; min-width: 0; }
 .id-opt b { font-size: 15px; font-weight: 600; color: var(--ink); }
@@ -132,13 +132,13 @@ dialog.modal.falar { width: min(440px, calc(100vw - 32px)); }
 
 @media (max-width: 480px) { .form .row2 { grid-template-columns: 1fr; } }
 /* No Editar cômodo, o Nome, o Código e o Escolher fotos numa linha; o botão embaixo, rente aos campos */
-.form .row2.re-linha { grid-template-columns: minmax(0, 1fr) 120px auto; align-items: end; }
-.re-fotos { display: flex; gap: 8px; }
-.re-fotos > .btn { white-space: nowrap; }
+.form .row2.re-line { grid-template-columns: minmax(0, 1fr) 120px auto; align-items: end; }
+.re-photos { display: flex; gap: 8px; }
+.re-photos > .btn { white-space: nowrap; }
 /* no celular, o Nome na linha toda e o Código com os botões das fotos ao lado */
-@media (max-width: 480px) { .form .row2.re-linha { grid-template-columns: 96px minmax(0, 1fr); } .form .row2.re-linha > .field:first-child { grid-column: 1 / -1; } .re-fotos { min-width: 0; } .re-fotos > .btn { flex: 1 1 0; min-width: 0; white-space: normal; } }
+@media (max-width: 480px) { .form .row2.re-line { grid-template-columns: 96px minmax(0, 1fr); } .form .row2.re-line > .field:first-child { grid-column: 1 / -1; } .re-photos { min-width: 0; } .re-photos > .btn { flex: 1 1 0; min-width: 0; white-space: normal; } }
 .phs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-.phs .ph { position: relative; aspect-ratio: 1; border-radius: var(--r-foto); overflow: hidden; background: var(--line); }
+.phs .ph { position: relative; aspect-ratio: 1; border-radius: var(--r-photo); overflow: hidden; background: var(--line); }
 .phs .ph img { width: 100%; height: 100%; object-fit: cover; }
 .phs .ph .x { position: absolute; top: 5px; right: 5px; width: 28px; height: 28px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(18, 21, 24, 0.72); color: #fff; }
 .phs .ph .x .ic { width: 16px; height: 16px; stroke-width: 2.2; }
@@ -153,11 +153,11 @@ dialog.modal.falar { width: min(440px, calc(100vw - 32px)); }
 .wq { display: flex; gap: 8px; }
 .wq .input { flex: 1; }
 /* A lupa dentro, à esquerda, e «Procurar» no campo */
-.wq-campo { position: relative; flex: 1; min-width: 0; display: flex; }
-.wq-campo > .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-.wq-campo > .input { width: 100%; padding-left: 42px; }
+.wq-field { position: relative; flex: 1; min-width: 0; display: flex; }
+.wq-field > .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.wq-field > .input { width: 100%; padding-left: 42px; }
 /* O Catalogar itens com IA do alto na cor do app, como o Conversar e o Falar (o fundo clarinho, o texto na cor) */
-.top-actions .btn.tema { background: var(--tag-soft); border-color: transparent; color: var(--tag-text); font-weight: 600; }
+.top-actions .btn.theme { background: var(--tag-soft); border-color: transparent; color: var(--tag-text); font-weight: 600; }
 .wbusy { display: flex; align-items: center; gap: 14px; padding: 26px 4px 14px; color: var(--muted); }
 .wbusy p { margin: 0; display: grid; gap: 2px; font-size: 14px; }
 .wbusy b { color: var(--ink); font-size: 16px; font-weight: 600; }

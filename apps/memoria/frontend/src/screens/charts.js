@@ -191,7 +191,7 @@ export const chartsStyles = css`
   }
   /* O fim do cartão com o mesmo respiro do alto (22 px: os 6 do cartão e os 16 do título), e os dois cartões de uma linha com a altura do maior (o
      fechado fica só com o título) */
-  .graf-grid {
+  .chart-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
@@ -199,43 +199,43 @@ export const chartsStyles = css`
   }
   /* Duas colunas com o vão dos .g-grid do ResolvIA (20 px entre as linhas, 24 px entre as colunas) */
   @media (min-width: 1000px) {
-    .graf-grid {
+    .chart-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 20px 24px;
     }
-    .graf-grid > .graf-full {
+    .chart-grid > .chart-full {
       grid-column: 1 / -1;
     }
   }
-  .graf-grid > .panel {
+  .chart-grid > .panel {
     margin: 0;
     padding-bottom: 22px;
   }
-  .graf-grid > .panel.fechada {
+  .chart-grid > .panel.folded {
     align-self: start;
     padding-bottom: 6px;
   }
-  .graf-kpis {
+  .chart-kpis {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin-top: 10px;
   }
   /* Em duas colunas, o que sobra ocupa a linha */
-  .graf-kpis > :last-child:nth-child(odd) {
+  .chart-kpis > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
   /* Todos os números numa linha, quantos forem (o --k, como os .g-kpis do ResolvIA) */
   @media (min-width: 640px) {
-    .graf-kpis {
+    .chart-kpis {
       grid-template-columns: repeat(var(--k, 4), minmax(0, 1fr));
     }
-    .graf-kpis > :last-child:nth-child(odd) {
+    .chart-kpis > :last-child:nth-child(odd) {
       grid-column: auto;
     }
   }
   /* O ícone e o nome em cima, o número embaixo (o nome quebra a linha, nunca cortado) */
-  .graf-kpi {
+  .chart-kpi {
     container: kpi / inline-size;
     min-width: 0;
     padding: 12px 14px;
@@ -249,7 +249,7 @@ export const chartsStyles = css`
     column-gap: 10px;
     row-gap: 6px;
   }
-  .graf-kpi-ic {
+  .chart-kpi-ic {
     grid-column: 1;
     grid-row: 1;
     width: 30px;
@@ -260,11 +260,11 @@ export const chartsStyles = css`
     background: var(--rv-accent-soft);
     color: var(--rv-accent-ink);
   }
-  .graf-kpi-ic .i {
+  .chart-kpi-ic .i {
     width: 18px;
     height: 18px;
   }
-  .graf-kpi > .graf-kpi-t {
+  .chart-kpi > .chart-kpi-t {
     grid-column: 2 / -1;
     grid-row: 1;
     min-width: 0;
@@ -273,7 +273,7 @@ export const chartsStyles = css`
     line-height: 1.2;
     color: var(--rv-text);
   }
-  .graf-kpi > b {
+  .chart-kpi > b {
     grid-column: 1 / 3;
     grid-row: 2;
     min-width: 0;
@@ -282,7 +282,7 @@ export const chartsStyles = css`
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
   }
-  .graf-kpi > small {
+  .chart-kpi > small {
     grid-column: 1 / -1;
     grid-row: 3;
     margin-top: -4px;
@@ -292,23 +292,23 @@ export const chartsStyles = css`
   }
   /* Onde o nome não cabe ao lado do ícone, ele vai para a linha de baixo, como no ResolvIA (em 320 px, a palavra quebrava no meio: «Parado», «s») */
   @container kpi (max-width: 115.98px) {
-    .graf-kpi > .graf-kpi-t {
+    .chart-kpi > .chart-kpi-t {
       grid-column: 1 / -1;
       grid-row: 2;
     }
-    .graf-kpi > b {
+    .chart-kpi > b {
       grid-row: 3;
     }
-    .graf-kpi > small {
+    .chart-kpi > small {
       grid-row: 4;
     }
   }
-  .graf-bars {
+  .chart-bars {
     display: grid;
     gap: 10px;
     margin-top: 10px;
   }
-  .graf-bar-row {
+  .chart-bar-row {
     display: grid;
     gap: 5px;
     width: 100%;
@@ -319,53 +319,53 @@ export const chartsStyles = css`
     font: inherit;
     text-align: left;
   }
-  .graf-bar-top {
+  .chart-bar-top {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 10px;
     font-size: 15px;
   }
-  .graf-bar-name {
+  .chart-bar-name {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
     font-weight: 600;
   }
-  .graf-bar-name > span {
+  .chart-bar-name > span {
     min-width: 0;
     overflow-wrap: break-word;
   }
-  .graf-dot {
+  .chart-dot {
     width: 10px;
     height: 10px;
     border-radius: 50%;
     flex: none;
   }
-  .graf-bar-val {
+  .chart-bar-val {
     flex: none;
     font-size: 13.5px;
     color: var(--rv-text-2);
     font-variant-numeric: tabular-nums;
   }
-  .graf-bar-val b {
+  .chart-bar-val b {
     color: var(--rv-text);
     font-weight: 700;
   }
-  .graf-track {
+  .chart-track {
     height: 8px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--rv-text) 8%, transparent);
     overflow: hidden;
   }
-  .graf-fill {
+  .chart-fill {
     display: block;
     height: 100%;
     border-radius: 999px;
     min-width: 4px;
   }
-  .graf-cols {
+  .chart-cols {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
@@ -374,7 +374,7 @@ export const chartsStyles = css`
     margin-top: 12px;
     padding-top: 8px;
   }
-  .graf-col {
+  .chart-col {
     display: grid;
     grid-template-rows: auto 1fr auto;
     align-items: end;
@@ -382,13 +382,13 @@ export const chartsStyles = css`
     gap: 6px;
     height: 100%;
   }
-  .graf-col b {
+  .chart-col b {
     font-size: 13px;
     font-weight: 700;
     color: var(--rv-text);
     font-variant-numeric: tabular-nums;
   }
-  .graf-col-track {
+  .chart-col-track {
     width: 100%;
     max-width: 34px;
     height: 100%;
@@ -398,44 +398,44 @@ export const chartsStyles = css`
     align-items: flex-end;
     overflow: hidden;
   }
-  .graf-col-bar {
+  .chart-col-bar {
     width: 100%;
     border-radius: 10px;
     background: var(--rv-accent-ink);
     transition: height 0.2s;
   }
   /* O mês embaixo da coluna sem maiúsculas, como o .g-col small do ResolvIA */
-  .graf-col span {
+  .chart-col span {
     font-size: 13px;
     color: var(--rv-text-2);
   }
-  .graf-empty {
+  .chart-empty {
     margin: 10px 0 0;
     font-size: 14px;
     color: var(--rv-text-2);
   }
   /* O ruim em vermelho (o número, o ícone dele, a linha de baixo do gráfico e o valor da linha) */
-  .graf-kpi.ruim > b {
+  .chart-kpi.ruim > b {
     color: var(--rv-late);
   }
-  .graf-kpi.ruim .graf-kpi-ic {
+  .chart-kpi.ruim .chart-kpi-ic {
     background: color-mix(in srgb, var(--rv-late) 16%, transparent);
     color: var(--rv-late-ink);
   }
-  .graf-page .panel-lead.ruim,
-  .graf-bar-val.ruim,
-  .graf-bar-val.ruim b {
+  .chart-page .panel-lead.ruim,
+  .chart-bar-val.ruim,
+  .chart-bar-val.ruim b {
     color: var(--rv-late);
     font-weight: 600;
   }
-  .graf-bar-det {
+  .chart-bar-detail {
     font-size: 13px;
     color: var(--rv-text-2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .graf-cal {
+  .chart-cal {
     display: grid;
     grid-template-rows: repeat(7, auto);
     grid-auto-flow: column;
@@ -444,32 +444,32 @@ export const chartsStyles = css`
     max-width: 420px;
     margin-top: 12px;
   }
-  .graf-cal i {
+  .chart-cal i {
     display: block;
     aspect-ratio: 1;
     border-radius: 3px;
   }
-  .graf-cal .n0,
-  .graf-legenda .n0 {
+  .chart-cal .n0,
+  .chart-legend .n0 {
     background: color-mix(in srgb, var(--rv-text) 8%, transparent);
   }
-  .graf-cal .n1,
-  .graf-legenda .n1 {
+  .chart-cal .n1,
+  .chart-legend .n1 {
     background: color-mix(in srgb, var(--rv-accent-ink) 30%, transparent);
   }
-  .graf-cal .n2,
-  .graf-legenda .n2 {
+  .chart-cal .n2,
+  .chart-legend .n2 {
     background: color-mix(in srgb, var(--rv-accent-ink) 55%, transparent);
   }
-  .graf-cal .n3,
-  .graf-legenda .n3 {
+  .chart-cal .n3,
+  .chart-legend .n3 {
     background: color-mix(in srgb, var(--rv-accent-ink) 80%, transparent);
   }
-  .graf-cal .n4,
-  .graf-legenda .n4 {
+  .chart-cal .n4,
+  .chart-legend .n4 {
     background: var(--rv-accent-ink);
   }
-  .graf-legenda {
+  .chart-legend {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -479,13 +479,13 @@ export const chartsStyles = css`
     font-size: 12px;
     color: var(--rv-text-2);
   }
-  .graf-legenda i {
+  .chart-legend i {
     display: block;
     width: 11px;
     height: 11px;
     border-radius: 3px;
   }
-  .graf-legenda span {
+  .chart-legend span {
     margin: 0 4px;
   }
 `;
@@ -500,7 +500,7 @@ function chartFilters(host, owners, hasFile, who, file, change) {
   const name = { "*": "Todos", [OF_HOME]: "Da casa" }[who] || who;
   const val = [owners.length ? name : "", file ? "Com arquivados" : ""].filter(Boolean).join(", ") || "Todos os blocos";
   const options = [...owners.map((n) => [n, n, "user-round", host._personColor(n)]), [OF_HOME, "Da casa", "house", ""], ["*", "Todos", "users", ""]];
-  return html`<div class="panel alto-lista">${host._renderFilters(
+  return html`<div class="panel upper-list">${host._renderFilters(
     "filtros",
     FILTERS_KEY,
     val,
@@ -514,7 +514,7 @@ export function renderMemoryCharts(host, icon) {
   const head = host._renderHead("Gráficos", null, !host._sideOn());
   // Sem folha nenhuma, um cartão só, com o próximo passo (eram seis, cada um dizendo que não tinha nada)
   if (host._dataFailedToOpen() || !hasSheet(host._data))
-    return html`<section class="page graf-page">
+    return html`<section class="page chart-page">
       ${head}${host._blank("chart-column", "Nenhuma folha", html`<p>Os gráficos aparecem quando houver folhas escritas.</p>`, !blocks.length, true)}
     </section>`;
   const ownersOn = host._ownersOn();
@@ -534,34 +534,34 @@ export function renderMemoryCharts(host, icon) {
   };
 
   const lead = (c) => (c.sub ? html`<p class="panel-lead ${c.sinal === "ruim" ? "ruim" : ""}">${c.sub}</p>` : nothing);
-  const value = (l) => html`<span class="graf-bar-val ${l.ruim ? "ruim" : ""}"><b>${l.valor}</b> ${l.texto.replace(/^\d+\s*/, "")}</span>`;
+  const value = (l) => html`<span class="chart-bar-val ${l.ruim ? "ruim" : ""}"><b>${l.valor}</b> ${l.texto.replace(/^\d+\s*/, "")}</span>`;
   const bars = (c) => {
-    if (!c.linhas.length) return html`<p class="graf-empty">${c.vazio}</p>`;
+    if (!c.linhas.length) return html`<p class="chart-empty">${c.vazio}</p>`;
     const max = Math.max(1, ...c.linhas.map((l) => l.valor));
-    const body = (l) => html`<div class="graf-bar-top">
-        <span class="graf-bar-name">${l.cor ? html`<i class="graf-dot" style=${`background:${hexColor(l.cor)}`}></i>` : nothing}<span>${l.nome}</span></span>
+    const body = (l) => html`<div class="chart-bar-top">
+        <span class="chart-bar-name">${l.cor ? html`<i class="chart-dot" style=${`background:${hexColor(l.cor)}`}></i>` : nothing}<span>${l.nome}</span></span>
         ${value(l)}
       </div>
-      ${l.detalhe ? html`<span class="graf-bar-det">${l.detalhe}</span>` : nothing}
-      <div class="graf-track"><span class="graf-fill" style=${`width:${Math.max(2, Math.round((l.valor / max) * 100))}%;background:${l.ruim ? "var(--rv-late)" : l.cor && c.id === "pessoas" ? hexColor(l.cor) : "var(--rv-accent-ink)"}`}></span></div>`; // a cor do bloco fica na bolinha: um bloco vermelho não é um alerta
-    return html`<div class="graf-bars">
-      ${c.linhas.map((l) => html`<div class="graf-bar-row">${body(l)}</div>`)}
-      ${c.mais ? html`<p class="graf-empty">e mais ${c.mais}</p>` : nothing}
+      ${l.detalhe ? html`<span class="chart-bar-detail">${l.detalhe}</span>` : nothing}
+      <div class="chart-track"><span class="chart-fill" style=${`width:${Math.max(2, Math.round((l.valor / max) * 100))}%;background:${l.ruim ? "var(--rv-late)" : l.cor && c.id === "pessoas" ? hexColor(l.cor) : "var(--rv-accent-ink)"}`}></span></div>`; // a cor do bloco fica na bolinha: um bloco vermelho não é um alerta
+    return html`<div class="chart-bars">
+      ${c.linhas.map((l) => html`<div class="chart-bar-row">${body(l)}</div>`)}
+      ${c.mais ? html`<p class="chart-empty">e mais ${c.mais}</p>` : nothing}
     </div>`;
   };
   const bodyOf = (c) => {
     if (c.tipo === "calendario")
-      return html`<div class="graf-cal" role="img" aria-label=${`${c.titulo}: ${c.sub}`}>
+      return html`<div class="chart-cal" role="img" aria-label=${`${c.titulo}: ${c.sub}`}>
           ${c.semanas.flat().map((d) => (d ? html`<i class=${`n${dayLevel(d.n)}`} title=${`${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)}: ${plural(d.n, "folha", "folhas")}`}></i>` : html`<i></i>`))}
         </div>
-        <div class="graf-legenda" aria-hidden="true"><span>Menos</span><i class="n0"></i><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i><span>Mais</span></div>`;
+        <div class="chart-legend" aria-hidden="true"><span>Menos</span><i class="n0"></i><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i><span>Mais</span></div>`;
     if (c.tipo === "colunas") {
       const max = Math.max(1, ...c.colunas.map((m) => m.n));
-      return html`<div class="graf-cols" role="img" aria-label=${`${c.titulo}: ${c.colunas.map((m) => `${m.label} ${m.n}`).join(", ")}`}>
+      return html`<div class="chart-cols" role="img" aria-label=${`${c.titulo}: ${c.colunas.map((m) => `${m.label} ${m.n}`).join(", ")}`}>
         ${c.colunas.map(
-          (m) => html`<div class="graf-col">
+          (m) => html`<div class="chart-col">
             <b>${m.n || ""}</b>
-            <div class="graf-col-track"><span class="graf-col-bar" style=${`height:${m.n ? Math.max(8, Math.round((m.n / max) * 100)) : 0}%`}></span></div>
+            <div class="chart-col-track"><span class="chart-col-bar" style=${`height:${m.n ? Math.max(8, Math.round((m.n / max) * 100)) : 0}%`}></span></div>
             <span>${m.label}</span>
           </div>`,
         )}
@@ -581,20 +581,20 @@ export function renderMemoryCharts(host, icon) {
     ${bodyOf(c)}
   </div>`;
   const topEdge = html`${head}
-      <div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel > .mais-head" data-escopo=".graf-page" hidden></button></div>
+      <div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".panel > .more-head" data-escopo=".chart-page" hidden></button></div>
       ${chartFilters(host, owners, hasFile, who, includeArchived, change)}`;
   // Os filtros que não deixam folha nenhuma: a frase e o botão, como em Blocos e em Folhas
   if (!r.folhas)
-    return html`<section class="page graf-page">
+    return html`<section class="page chart-page">
       ${topEdge}
       ${who === "*" && !includeArchived
         ? host._noBlocks("As folhas escritas estão em blocos arquivados.", "Incluir arquivados", "archive", () => change({ _grafArq: true }))
         : host._noBlocks("Nenhuma folha com esses filtros.", "Limpar filtros", "x", () => change({ _grafWho: "*", _grafArq: false }))}
     </section>`;
   return html`
-    <section class="page graf-page">
+    <section class="page chart-page">
       ${topEdge}
-      ${/* Com tudo escondido, a frase dos outros apps (ficava só o botão) */ visible.length ? html`<div class="graf-grid">${visible.map((id) => (id === "resumo" ? summary() : card(cardList.get(id))))}</div>` : html`<p class="graf-empty">${ALL_HIDDEN}</p>`}
+      ${/* Com tudo escondido, a frase dos outros apps (ficava só o botão) */ visible.length ? html`<div class="chart-grid">${visible.map((id) => (id === "resumo" ? summary() : card(cardList.get(id))))}</div>` : html`<p class="chart-empty">${ALL_HIDDEN}</p>`}
       ${/* No fim da aba, como no Agora do ResolvIA */ ""}
       <button type="button" class="now-order" @click=${() => host._openSheet("graficos")}>${icon("sliders-horizontal")}Ordem dos cartões</button>
     </section>
@@ -603,11 +603,11 @@ export function renderMemoryCharts(host, icon) {
 
 /** Os cartões dos Gráficos, cada um no seu painel; o Resumo à parte (a linha toda). */
 function memorySummary(host, icon, st, r) {
-  return html`<div class="panel graf-full" id="mg-resumo">
+  return html`<div class="panel chart-full" id="mg-resumo">
           ${host._secHead("chart-column", "Resumo", `${plural(r.blocos, "bloco", "blocos")} · ${plural(r.folhas, "folha", "folhas")}`)}
-          <div class="graf-kpis" style=${`--k:${memoryNumbers(st).length}`}>
+          <div class="chart-kpis" style=${`--k:${memoryNumbers(st).length}`}>
             ${memoryNumbers(st).map(
-              (n) => html`<div class="graf-kpi ${n.ruim ? "ruim" : ""}" data-n=${n.id}><span class="graf-kpi-ic">${icon(n.ic)}</span><b>${n.valor}</b><span class="graf-kpi-t">${n.titulo}</span><small>${n.nota}</small></div>`,
+              (n) => html`<div class="chart-kpi ${n.ruim ? "ruim" : ""}" data-n=${n.id}><span class="chart-kpi-ic">${icon(n.ic)}</span><b>${n.valor}</b><span class="chart-kpi-t">${n.titulo}</span><small>${n.nota}</small></div>`,
             )}
           </div>
         </div>`;

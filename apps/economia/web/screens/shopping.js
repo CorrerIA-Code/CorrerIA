@@ -23,7 +23,7 @@ export function loosePurchases(ids){
   var g = startedPurchases(), l = purchaseList();
   return chunks(Object.keys(g).filter(function(k){ return g[k].lista === l && ids.indexOf(g[k].loja) < 0; }).map(function(k){
     var c = g[k], n = c.ok.length;
-    return html`<div class="parada"><div class="parada-h"><b>${c.nome}</b><span class="sub num">${n}${n === 1 ? ' item marcado' : ' itens marcados'}</span></div><div class="row-form carrinho-row">${purchaseButton(c.loja)}</div></div>`;
+    return html`<div class="stop"><div class="stop-h"><b>${c.nome}</b><span class="sub num">${n}${n === 1 ? ' item marcado' : ' itens marcados'}</span></div><div class="row-form cart-row">${purchaseButton(c.loja)}</div></div>`;
   }));
 }
 export function openPurchase(id){
@@ -39,23 +39,23 @@ export function openPurchase(id){
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog('Compra em ' + c.nome, '', html`<div class="cp-lista${c.hasPhotos ? ' com-foto' : ''}" id="cpLista" role="group" aria-label="Itens da compra"></div><div
-    class="row-form jn-acoes cp-pe"><p class="cp-tot num" id="cpTot" aria-live="polite"></p><button type="button" class="btn" id="cpFim">${bIc('check')}Terminar</button></div>`, purchaseClick);
-  document.querySelector('#janela .janela').classList.add('compra');
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg>`, $('jnIc'));
+  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div
+    class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
+  document.querySelector('#window .window').classList.add('purchase');
+  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg>`, $('window-ic'));
   DLG.aoFechar = function(){ clearTimeout(purchaseT); setPURCHASE(null); screenOn(false); renderItinerary(); };
   renderPurchaseRows(); renderPurchaseFoot(); screenOn(true);
 }
 function purchaseRow(x){
   var f = PURCHASE.fotos[x.k];
-  return html`<div class="cp-linha"><button type="button" class="cp-l" role="checkbox" aria-checked="${live(String(PURCHASE.ok.indexOf(x.k) >= 0))}" data-cp="${x.k}"><span class="sel-marca" aria-hidden="true">${CHECK}</span><span
-    class="cp-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.d ? html`<small class="r-dica">${x.d}</small>` : ''}${x.s ? html`<small class="i-visto">${x.s}</small>` : ''}</span><span
-    class="cp-v num${x.v ? '' : ' sem'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}</span></button>${
-    f ? html`<button type="button" class="cp-foto" ${attrs(viewPhoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : PURCHASE.hasPhotos ? html`<span class="cp-foto vazia" aria-hidden="true">${itemIcon(x.n)}</span>` : ''}</div>`;
+  return html`<div class="purchase-line"><button type="button" class="purchase-l" role="checkbox" aria-checked="${live(String(PURCHASE.ok.indexOf(x.k) >= 0))}" data-cp="${x.k}"><span class="sel-brand" aria-hidden="true">${CHECK}</span><span
+    class="purchase-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.d ? html`<small class="r-tip">${x.d}</small>` : ''}${x.s ? html`<small class="i-watched">${x.s}</small>` : ''}</span><span
+    class="purchase-v num${x.v ? '' : ' no'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}</span></button>${
+    f ? html`<button type="button" class="purchase-photo" ${attrs(viewPhoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : PURCHASE.hasPhotos ? html`<span class="purchase-photo is-empty" aria-hidden="true">${itemIcon(x.n)}</span>` : ''}</div>`;
 }
 function purchaseClick(e){
   if (!PURCHASE) return;
-  if (e.target.closest('#cpFim')){ finishPurchase(); return; }
+  if (e.target.closest('#purchase-end')){ finishPurchase(); return; }
   var vf = e.target.closest('[data-ver-foto]'); if (vf){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit, vf.dataset.verSub); return; }
   var b = e.target.closest('[data-cp]'); if (!b) return;
   var k = b.dataset.cp, i = PURCHASE.ok.indexOf(k);
@@ -70,20 +70,20 @@ function sumPurchase(){
 }
 function renderPurchaseFoot(){
   var n = PURCHASE.itens.length - PURCHASE.ok.length;
-  draw(html`<b>${brl.format(sumPurchase())}</b><span>no carrinho · ${n > 1 ? 'faltam ' + n : n ? 'falta 1' : 'não falta nada'}</span>`, $('cpTot'));
-  $('cpFim').disabled = !PURCHASE.ok.length;
+  draw(html`<b>${brl.format(sumPurchase())}</b><span>no carrinho · ${n > 1 ? 'faltam ' + n : n ? 'falta 1' : 'não falta nada'}</span>`, $('purchase-tot'));
+  $('purchase-end').disabled = !PURCHASE.ok.length;
 }
 // a ordem: os que faltam, os que faltam sem preço nesta loja (embaixo do título deles) e, no fim, os marcados
 export function renderPurchaseRows(){
-  if (!PURCHASE || !$('cpLista')) return;
+  if (!PURCHASE || !$('purchase-list')) return;
   var findItem = function(k){ return PURCHASE.itens.filter(function(x){ return x.k === k; })[0]; }, missing = PURCHASE.itens.filter(function(x){ return PURCHASE.ok.indexOf(x.k) < 0; });
   var unpriced = missing.filter(function(x){ return !x.v; }), checked = PURCHASE.ok.map(findItem), heading = {k:''};
   var rows = missing.filter(function(x){ return x.v; }).concat(unpriced.length ? [heading].concat(unpriced, checked) : checked.concat(heading));
-  draw(repeat(rows, function(x){ return x.k; }, function(x){ return x === heading ? html`<p class="cp-sub" id="cpSub" ?hidden=${!unpriced.length}>Sem preço nesta loja</p>` : purchaseRow(x); }), $('cpLista'));
+  draw(repeat(rows, function(x){ return x.k; }, function(x){ return x === heading ? html`<p class="purchase-sub" id="purchase-sub" ?hidden=${!unpriced.length}>Sem preço nesta loja</p>` : purchaseRow(x); }), $('purchase-list'));
 }
 // as linhas mudam de lugar à vista
 function tidyPurchase(){
-  var ul = $('cpLista'); if (!PURCHASE || !ul) return;
+  var ul = $('purchase-list'); if (!PURCHASE || !ul) return;
   var rows = {}, before = {}, focus = document.activeElement;
   [].forEach.call(ul.querySelectorAll('[data-cp]'), function(b){ rows[b.dataset.cp] = b.parentNode; before[b.dataset.cp] = b.getBoundingClientRect().top; });
   renderPurchaseRows();
@@ -129,7 +129,7 @@ function screenOn(turnsOn){
     try {
       var cv = document.createElement('canvas'), v = document.createElement('video');
       cv.width = cv.height = 2; cv.getContext('2d').fillRect(0, 0, 2, 2);
-      v.muted = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.className = 'tela-acesa';
+      v.muted = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.className = 'screen-awake';
       v.srcObject = cv.captureStream(1);
       document.body.appendChild(v); a.video = v;
       v.play().catch(function(){});
@@ -171,7 +171,7 @@ export function sendList(){
 function textCopy(t, spoken){
   var byHand = function(){
     var a = document.createElement('textarea'), focus = document.activeElement, wasDone = false;
-    a.value = t; a.readOnly = true; a.className = 'copia-fora'; document.body.appendChild(a);
+    a.value = t; a.readOnly = true; a.className = 'copy-outside'; document.body.appendChild(a);
     a.select(); a.setSelectionRange(0, t.length);
     try { wasDone = document.execCommand('copy'); } catch { /* o navegador não deixa */ }
     a.remove(); if (focus && focus.focus) focus.focus({preventScroll:true});

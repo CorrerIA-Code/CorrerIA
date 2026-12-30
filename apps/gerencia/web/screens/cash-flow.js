@@ -46,12 +46,12 @@ export function openPeriod() {
   openSheet(() => ({
     titulo: 'Período do fluxo',
     // Um campo Meses só, com os dois e a ajuda
-    corpo: html`<div class="campo"><div class="lbl">Atalhos</div><div class="chips c2" style="margin:0">${pre.map(([a, f]) => html`<button class="chip${S.ui.cxPeriodo === 'outro' && a === a0 && f === f0 ? ' on' : ''}" data-a="cx-per-pre" data-v="${a},${f}">${ic('calendar', 'ic-s')}${dateRangeLabel(a, f)}</button>`)}</div></div>
-      <div class="campo per-meses" data-junta><div class="lbl">Meses</div><div class="duo">
-        <div class="pref"><input id="per-atras" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(a0)} aria-label="Meses para trás"><span>para trás</span></div>
-        <div class="pref"><input id="per-frente" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(f0)} aria-label="Meses à frente"><span>à frente</span></div></div>
-        <div class="ajuda">Os meses para trás contam o mês atual. Até ${PER_MAX} para cada lado.</div></div>`,
-    pe: html`<button class="btn pri larga" data-a="cx-per-ok">${ic('fluxo')}Ver no fluxo</button>`,
+    corpo: html`<div class="form-field"><div class="lbl">Atalhos</div><div class="chips c2" style="margin:0">${pre.map(([a, f]) => html`<button class="chip${S.ui.cxPeriodo === 'outro' && a === a0 && f === f0 ? ' on' : ''}" data-a="cx-per-pre" data-v="${a},${f}">${ic('calendar', 'ic-s')}${dateRangeLabel(a, f)}</button>`)}</div></div>
+      <div class="form-field per-months" data-junta><div class="lbl">Meses</div><div class="duo">
+        <div class="prefix"><input id="per-behind" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(a0)} aria-label="Meses para trás"><span>para trás</span></div>
+        <div class="prefix"><input id="per-front" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(f0)} aria-label="Meses à frente"><span>à frente</span></div></div>
+        <div class="help-text">Os meses para trás contam o mês atual. Até ${PER_MAX} para cada lado.</div></div>`,
+    pe: html`<button class="btn pri is-wide" data-a="cx-per-ok">${ic('fluxo')}Ver no fluxo</button>`,
   }));
 }
 export function applyPeriod(a, f) {
@@ -96,17 +96,17 @@ export function cashFlow() {
   const [perName, chipsPer] = cashFlowDateRanges();
   // Os períodos no Filtros (o filtersHtml, no cartão do alto, como o do Lançamentos); fechado, o período escolhido: cada gráfico numa seção que
   // fecha (como no Investimentos); A linha do Abrir tudo antes do Filtros, como nos Gráficos
-  let page = doMerge(html`<div class="dobrar-linha cx-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card.cx-sec > .rot" data-escopo="#app" hidden></button></div>`);
-  page = doMerge(page, html`<div class="card alto-lista per-card">${filtersHtml('fluxo', perName, chipsPer)}</div>`);
+  let page = doMerge(html`<div class="fold-all-line cash-fold-all"><button type="button" class="fold-all-button" data-cabecas=".card.cash-sec > .rot" data-escopo="#app" hidden></button></div>`);
+  page = doMerge(page, html`<div class="card upper-list per-card">${filtersHtml('fluxo', perName, chipsPer)}</div>`);
   page = doMerge(page, cashSec('fluxo-mensal', 'chart', 'Fluxo de caixa mensal', flowBody(series, true)));
   const cm = monthCash();
   page = doMerge(page, cashSec('saldo-caixa', 'wallet', 'Saldo em caixa', balanceBody(series, cm), signalTone(cm.sinal)));
   page = doMerge(page, adjustCard(), piggyBanksCard());
   const year = yearBills();
   page = doMerge(page, year ? cashSec('contas-ano', 'calendar-days', 'Contas do ano', yearBillsBody(year), year.inv && year.guarda >= year.mes ? 'bom' : '') : '');
-  page = doMerge(page, cashSec('tabela-mes', 'table', 'Tabela por mês', html`<div class="tabela-rola"><table class="tabela"><thead><tr><th>Mês</th><th class="n">Entrou</th><th class="n">Saiu</th><th class="n">Sobrou</th><th class="n">Saldo</th></tr></thead><tbody>
+  page = doMerge(page, cashSec('tabela-mes', 'table', 'Tabela por mês', html`<div class="table-scroll"><table class="table"><thead><tr><th>Mês</th><th class="n">Entrou</th><th class="n">Saiu</th><th class="n">Sobrou</th><th class="n">Saldo</th></tr></thead><tbody>
   ${series.map(m => html`<tr><td>${monthName(m.ym, true)}${m.prev ? ' *' : ''}</td><td class="n">${brl(m.ent, 0)}</td><td class="n">${brl(m.sai, 0)}</td><td class="n">${brl(m.net, 0)}</td><td class="n">${brl(m.saldo, 0)}</td></tr>`)}
-  </tbody></table></div><p class="nota">* previsto</p>`, '', true));
+  </tbody></table></div><p class="note-text">* previsto</p>`, '', true));
   return page;
 }
 /* Com o Dividir gastos ligado, a despesa guarda com quem se divide (racha) e o Acerto diz quem deve a quem. As contas são as do who_owes.py: racha_de,
@@ -152,12 +152,12 @@ function adjustments() {
 function adjustCard() {
   const ps = splitOnMark() ? adjustments() : [];
   if (!ps.length) return '';
-  const row = i => html`<button class="banco-row" data-a="lanc" data-id="${i.id}"><span class="ini" style="--c:${catColor(i.l)}">${(i.nome || '?').slice(0, 1).toUpperCase()}</span>
+  const row = i => html`<button class="bank-row" data-a="lanc" data-id="${i.id}"><span class="home" style="--c:${catColor(i.l)}">${(i.nome || '?').slice(0, 1).toUpperCase()}</span>
     <div class="op-t"><b>${i.nome}</b><span>${merge([longDayText(i.data), `${asText(i.pagou)} pagou ${brl(i.total)}`])}</span></div>
     <span class="op-n">${i.parte < 0 ? '− ' : ''}${brl(Math.abs(i.parte))}</span></button>`;
-  return cashSec('acerto', 'users', 'Acerto', chunks(ps.map((p, n) => html`<div class="acerto-par"><p class="acerto-diz">${p.valor ? html`${p.deve} deve <b>${brl(p.valor)}</b> a ${p.recebe}` : `${asText(p.deve)} e ${asText(p.recebe)} estão quites`}</p>
+  return cashSec('acerto', 'users', 'Acerto', chunks(ps.map((p, n) => html`<div class="hit-pair"><p class="hit-says">${p.valor ? html`${p.deve} deve <b>${brl(p.valor)}</b> a ${p.recebe}` : `${asText(p.deve)} e ${asText(p.recebe)} estão quites`}</p>
       ${p.itens.slice(0, 6).map(row)}${collapsed('acerto-outros-' + n, 'Outros gastos', Math.max(0, p.itens.length - 6), () => chunks(p.itens.slice(6).map(row)), 'receipt')}
-      <div class="btns ano-btns">${p.valor ? html`<button class="btn out" data-a="acerto-pix" data-v="${p.k}">${ic('scan')}Cobrar pelo Pix</button>` : ''}
+      <div class="btns year-btns">${p.valor ? html`<button class="btn out" data-a="acerto-pix" data-v="${p.k}">${ic('scan')}Cobrar pelo Pix</button>` : ''}
         <button class="btn out" data-a="acerto-ok" data-v="${p.k}">${ic('check')}Acertado</button></div></div>`)));
 }
 // Acertado: os gastos desse par saem da conta; o mês de um fixo no cartão, que não estava lançado, passa a estar
@@ -178,13 +178,13 @@ export function openPix(k) {
   const p = adjustments().find(x => x.k === k);
   if (!p || !p.valor) return;
   PIX = { deve: p.deve, recebe: p.recebe, valor: p.valor, chave: S.d.ajustes.pix?.[p.recebe] || '', cod: null, erro: '', lendo: false };
-  openSheet(() => ({ titulo: 'Cobrar pelo Pix', icone: 'scan', corpo: html`<p class="acerto-diz">${PIX.deve} deve <b>${brl(PIX.valor)}</b> a ${PIX.recebe}</p>
-      <div class="campo"><label for="pix-chave">${ic('lock', 'ic-s')}Chave Pix de ${PIX.recebe}</label><input class="inp" ${classes({ erro: PIX.erro })} id="pix-chave" data-pix="chave" .value=${valorVivo(PIX.chave)} placeholder="CPF, celular, e-mail ou chave aleatória" autocomplete="off" autocapitalize="none" spellcheck="false">
-        ${PIX.erro ? html`<div class="msg-erro">${PIX.erro}</div>` : PIX.cod ? html`<div class="ajuda">Chave do tipo ${PIX.cod.tipo}. No app do banco, confira o nome de quem recebe antes de pagar.</div>` : ''}</div>
+  openSheet(() => ({ titulo: 'Cobrar pelo Pix', icone: 'scan', corpo: html`<p class="hit-says">${PIX.deve} deve <b>${brl(PIX.valor)}</b> a ${PIX.recebe}</p>
+      <div class="form-field"><label for="pix-key">${ic('lock', 'ic-s')}Chave Pix de ${PIX.recebe}</label><input class="inp" ${classes({ error: PIX.erro })} id="pix-key" data-pix="chave" .value=${valorVivo(PIX.chave)} placeholder="CPF, celular, e-mail ou chave aleatória" autocomplete="off" autocapitalize="none" spellcheck="false">
+        ${PIX.erro ? html`<div class="msg-error">${PIX.erro}</div>` : PIX.cod ? html`<div class="help-text">Chave do tipo ${PIX.cod.tipo}. No app do banco, confira o nome de quem recebe antes de pagar.</div>` : ''}</div>
       ${PIX.cod ? html`<svg class="pix-qr" width="${Math.floor(300 / PIX.cod.lado) * PIX.cod.lado}" viewBox="0 0 ${+PIX.cod.lado} ${+PIX.cod.lado}" role="img" aria-label="QR Code do Pix" shape-rendering="crispEdges"><path d="${PIX.cod.desenho}"/></svg>
-        <div class="ajuda pix-diz">Quando o dinheiro cair, toque em Acertado.</div>` : ''}`,
-    pe: PIX.cod ? html`<button class="btn pri larga" data-a="cod-copiar" data-v="${PIX.cod.codigo}">${ic('copy')}Copiar código</button>`
-      : html`<button class="btn pri larga" data-a="pix-gerar" ?disabled=${PIX.lendo}>${ic('scan')}${PIX.lendo ? 'Gerando…' : 'Mostrar o QR Code'}</button>` }));
+        <div class="help-text pix-says">Quando o dinheiro cair, toque em Acertado.</div>` : ''}`,
+    pe: PIX.cod ? html`<button class="btn pri is-wide" data-a="cod-copiar" data-v="${PIX.cod.codigo}">${ic('copy')}Copiar código</button>`
+      : html`<button class="btn pri is-wide" data-a="pix-gerar" ?disabled=${PIX.lendo}>${ic('scan')}${PIX.lendo ? 'Gerando…' : 'Mostrar o QR Code'}</button>` }));
   if (PIX.chave) generatePix();
 }
 export function generatePix() {
@@ -203,9 +203,9 @@ export function generatePix() {
 const vaultBalance = c => c.mov.reduce((s, m) => s + Math.round((+m.valor || 0) * 100), 0) / 100;
 const missingVault = c => c.quer ? Math.max(0, round2(c.quer.valor - vaultBalance(c))) : 0;
 const wantsVault = c => !c.quer ? '' : missingVault(c) ? `Faltam ${brl(missingVault(c))} para ${c.quer.nome}` : `Já dá para ${c.quer.nome}`;
-const safeBar = c => c.quer ? html`<span class="ben-barra" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Math.round(vaultBalance(c) / c.quer.valor * 100)))}%"></i></span>` : '';
+const safeBar = c => c.quer ? html`<span class="benefit-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Math.round(vaultBalance(c) / c.quer.valor * 100)))}%"></i></span>` : '';
 export function piggyBanksCard() {
-  return !S.d.cofrinhos.length ? '' : cashSec('cofrinhos', 'gift', 'Cofrinhos', chunks(S.d.cofrinhos.map(c => html`<button class="banco-row cofre-row" data-a="cofre" data-id="${c.id}"><span class="ini" style="--c:${vaultPersonColor(c)}">${c.nome.slice(0, 1).toUpperCase()}</span>
+  return !S.d.cofrinhos.length ? '' : cashSec('cofrinhos', 'gift', 'Cofrinhos', chunks(S.d.cofrinhos.map(c => html`<button class="bank-row vault-row" data-a="cofre" data-id="${c.id}"><span class="home" style="--c:${vaultPersonColor(c)}">${c.nome.slice(0, 1).toUpperCase()}</span>
       <div class="op-t"><b>${c.nome}</b>${c.quer ? html`<span>${wantsVault(c)}</span>${safeBar(c)}` : ''}</div><span class="op-n">${brl(vaultBalance(c))}</span></button>`)));
 }
 const vaultPersonColor = c => BANK_COLORS[S.d.cofrinhos.indexOf(c) % BANK_COLORS.length];
@@ -216,15 +216,15 @@ export function openSafe(id) {
   if (!findSafe()) return;
   openSheet(() => {
     const c = findSafe();
-    if (!c) return { titulo: 'Cofrinho', icone: 'gift', corpo: html`<p class="conf-txt">Esse cofrinho foi apagado em outro aparelho.</p>`, pe: '' };
-    const row = m => html`<button class="banco-row" data-a="cofre-mov" data-id="${m.id}"><span class="ini" style="--c:${m.valor < 0 ? '#FF8A65' : '#8BD45F'}">${ic(m.valor < 0 ? 'minus' : 'plus', 'ic-s')}</span>
+    if (!c) return { titulo: 'Cofrinho', icone: 'gift', corpo: html`<p class="confirm-txt">Esse cofrinho foi apagado em outro aparelho.</p>`, pe: '' };
+    const row = m => html`<button class="bank-row" data-a="cofre-mov" data-id="${m.id}"><span class="home" style="--c:${m.valor < 0 ? '#FF8A65' : '#8BD45F'}">${ic(m.valor < 0 ? 'minus' : 'plus', 'ic-s')}</span>
       <div class="op-t"><b>${m.nome}</b><span>${longDayText(m.data)}</span></div><span class="op-n">${m.valor < 0 ? '− ' : ''}${brl(Math.abs(m.valor))}</span></button>`;
     const ms = c.mov.map((m, k) => [m, k]).sort((a, b) => b[0].data.localeCompare(a[0].data) || b[1] - a[1]).map(x => x[0]);
     return {
       titulo: `Cofrinho de ${asText(c.nome)}`, icone: 'gift',
-      corpo: html`<p class="acerto-diz cofre-tem"><b>${brl(vaultBalance(c))}</b></p>${c.quer ? html`<p class="acerto-diz">${wantsVault(c)}</p>${safeBar(c)}` : ''}
-        <div class="cofre-btns"><button class="btn out" data-a="cofre-novo" data-v="mais">${ic('plus')}Pôr dinheiro</button><button class="btn out" data-a="cofre-quer">${ic('target')}O que quer comprar</button></div>
-        ${ms.length ? html`<div class="cofre-movs">${ms.slice(0, 8).map(row)}${collapsed('cofre-antes', 'Mais antigos', Math.max(0, ms.length - 8), () => chunks(ms.slice(8).map(row)), 'clock')}</div>` : ''}`,
+      corpo: html`<p class="hit-says vault-has"><b>${brl(vaultBalance(c))}</b></p>${c.quer ? html`<p class="hit-says">${wantsVault(c)}</p>${safeBar(c)}` : ''}
+        <div class="vault-btns"><button class="btn out" data-a="cofre-novo" data-v="mais">${ic('plus')}Pôr dinheiro</button><button class="btn out" data-a="cofre-quer">${ic('target')}O que quer comprar</button></div>
+        ${ms.length ? html`<div class="vault-movs">${ms.slice(0, 8).map(row)}${collapsed('cofre-antes', 'Mais antigos', Math.max(0, ms.length - 8), () => chunks(ms.slice(8).map(row)), 'clock')}</div>` : ''}`,
       pe: html`${trashFooter('cofre-apagar')}<button class="btn pri" data-a="cofre-novo" data-v="menos">${ic('minus')}Gastou</button>`,
     };
   });
@@ -239,8 +239,8 @@ export function openSafeMove(signal, id) {
     const f = FCOF, leaves = f.sinal < 0;
     return {
       titulo: leaves ? 'Gastou' : 'Pôr dinheiro', icone: leaves ? 'minus' : 'plus',
-      corpo: html`<div class="campo"><label for="cof-valor">Quanto</label><div class="pref grande" ${classes({ erro: f.erros.valor })}><span>R$</span><input id="cof-valor" data-cof="valor" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00"></div>${f.erros.valor ? html`<div class="msg-erro">${f.erros.valor}</div>` : ''}</div>
-        <div class="campo"><label for="cof-nome">${leaves ? 'Com o quê' : 'De onde veio'}</label><input id="cof-nome" class="inp" data-cof="nome" maxlength="60" .value=${valorVivo(f.nome)} placeholder="${leaves ? 'Ex.: figurinhas' : 'Ex.: presente da avó'}" autocomplete="off"></div>
+      corpo: html`<div class="form-field"><label for="savings-value">Quanto</label><div class="prefix large" ${classes({ error: f.erros.valor })}><span>R$</span><input id="savings-value" data-cof="valor" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00"></div>${f.erros.valor ? html`<div class="msg-error">${f.erros.valor}</div>` : ''}</div>
+        <div class="form-field"><label for="savings-name">${leaves ? 'Com o quê' : 'De onde veio'}</label><input id="savings-name" class="inp" data-cof="nome" maxlength="60" .value=${valorVivo(f.nome)} placeholder="${leaves ? 'Ex.: figurinhas' : 'Ex.: presente da avó'}" autocomplete="off"></div>
         ${dateField('cof-data', 'Data', f.data, { 'data-cof': 'data' }, { tipo: 'passado', max: iso(today()) })}`,
       pe: html`${f.id ? trashFooter('cofre-mov-apagar') : ''}<button class="btn pri" data-a="cofre-mov-ok">${ic('check')}Salvar</button>`,
     };
@@ -262,8 +262,8 @@ export function openWantSafe() {
   FCOF = { nome: c.quer?.nome || '', valor: c.quer?.valor || 0, tinha: !!c.quer, erros: {} };
   openSheet(() => ({
     titulo: 'O que quer comprar', icone: 'target',
-    corpo: html`<div class="campo"><label for="cof-nome">Nome</label><input id="cof-nome" class="inp" ${classes({ erro: FCOF.erros.nome })} data-cof="nome" maxlength="60" .value=${valorVivo(FCOF.nome)} placeholder="Ex.: patins" autocomplete="off">${FCOF.erros.nome ? html`<div class="msg-erro">${FCOF.erros.nome}</div>` : ''}</div>
-      <div class="campo"><label for="cof-valor">Quanto custa</label><div class="pref" ${classes({ erro: FCOF.erros.valor })}><span>R$</span><input id="cof-valor" data-cof="valor" inputmode="numeric" .value=${valorVivo(FCOF.valor ? NF2.format(FCOF.valor) : '')} placeholder="0,00"></div>${FCOF.erros.valor ? html`<div class="msg-erro">${FCOF.erros.valor}</div>` : ''}</div>`,
+    corpo: html`<div class="form-field"><label for="savings-name">Nome</label><input id="savings-name" class="inp" ${classes({ error: FCOF.erros.nome })} data-cof="nome" maxlength="60" .value=${valorVivo(FCOF.nome)} placeholder="Ex.: patins" autocomplete="off">${FCOF.erros.nome ? html`<div class="msg-error">${FCOF.erros.nome}</div>` : ''}</div>
+      <div class="form-field"><label for="savings-value">Quanto custa</label><div class="prefix" ${classes({ error: FCOF.erros.valor })}><span>R$</span><input id="savings-value" data-cof="valor" inputmode="numeric" .value=${valorVivo(FCOF.valor ? NF2.format(FCOF.valor) : '')} placeholder="0,00"></div>${FCOF.erros.valor ? html`<div class="msg-error">${FCOF.erros.valor}</div>` : ''}</div>`,
     pe: html`${FCOF.tinha ? trashFooter('cofre-quer-tirar') : ''}<button class="btn pri" data-a="cofre-quer-ok">${ic('check')}Salvar</button>`,
   }), null, true);
 }
@@ -310,9 +310,9 @@ export function yearBills() {
   return { mes: month, ano: round2(byMonth(accounts) * 12), entra: round2(byMonth(ents) * 12), inv, guardado: kept, guarda: stashes, faltaMes: Math.ceil(round2(Math.max(0, month - stashes))), itens: items };
 }
 function yearBillsBody(c) {
-  const row = x => html`<button class="banco-row" data-a="lanc" data-id="${x.id}"><span class="ini" style="--c:${catColor(x.r)}">${(x.r.descricao || '?').slice(0, 1).toUpperCase()}</span>
+  const row = x => html`<button class="bank-row" data-a="lanc" data-id="${x.id}"><span class="home" style="--c:${catColor(x.r)}">${(x.r.descricao || '?').slice(0, 1).toUpperCase()}</span>
     <div class="op-t"><b>${x.r.descricao}</b><span>${merge([longDayText(x.data), x.n !== 12 && everyTxt(x.n), c.inv && !x.entra && (x.falta ? `faltam ${brl(x.falta, 0)}` : 'já guardado')])}</span></div>
-    <span class="op-n ${x.entra ? 'ent' : 'sai'}">${x.entra ? '+ ' : ''}${brl(x.valor, 0)}</span></button>`;
+    <span class="op-n ${x.entra ? 'incoming' : 'outgoing'}">${x.entra ? '+ ' : ''}${brl(x.valor, 0)}</span></button>`;
   const says = !c.mes ? ['bom', 'O que entra uma vez por ano já cobre essas contas.']
     : c.inv && !c.faltaMes ? ['bom', `Os seus aportes já guardam ${brl(c.guarda, 0)} por mês.`]
     : c.guarda ? ['', `Os seus aportes guardam ${brl(c.guarda, 0)} por mês. Faltam ${brl(c.faltaMes, 0)}.`] : null;
@@ -320,20 +320,20 @@ function yearBillsBody(c) {
     <div class="stat-duo"><div><span>Guarde por mês</span><b>${brl(c.mes, 0)}</b><small>${brl(c.ano, 0)} por ano${c.entra ? `, menos ${brl(c.entra, 0)} que entram` : ''}</small></div>
       ${c.inv ? html`<div><span>Já guardado</span><b>${brl(c.guardado, 0)}</b><small>${c.inv.nome}</small></div>` : ''}</div>
     ${c.itens.slice(0, 6).map(row)}${collapsed('ano-outras', 'Outras', c.itens.length - 6 > 0 ? c.itens.length - 6 : 0, () => chunks(c.itens.slice(6).map(row)), 'calendar-days')}
-    <div class="btns ano-btns">${c.inv && c.faltaMes ? html`<button class="btn out" data-a="ano-guardar">${ic('wallet')}Guardar ${brl(c.faltaMes, 0)} todo mês</button>` : ''}
+    <div class="btns year-btns">${c.inv && c.faltaMes ? html`<button class="btn out" data-a="ano-guardar">${ic('wallet')}Guardar ${brl(c.faltaMes, 0)} todo mês</button>` : ''}
       <button class="btn out" data-a="ano-ajustar">${ic('sliders')}${c.inv ? 'Ajustar' : 'Escolher onde guardar'}</button></div>`;
 }
 // Ajustar: em qual investimento o dinheiro fica e o que entra uma vez por ano (o 13º) que ajuda; vale na hora, como a Ordem dos cartões
 export function openYearAccounts() {
   openSheet(() => {
     const itemList = contributionInvs(), inv = invOfYear(), ents = yearInflows(), markedList = S.d.ajustes.ano_conta || [];
-    const bt = (id, color, name) => html`<button class="chip${(inv ? inv.id : '') === id ? ' on' : ''}" data-a="ano-inv" data-v="${id}" style=${color ? `--c:${color}` : nothing}>${color ? html`<span class="bol"></span>` : ic('x', 'ic-s')}${name}</button>`;
-    return { titulo: 'Contas do ano', icone: 'calendar-days', corpo: html`<div class="campo"><div class="lbl">${ic('wallet', 'ic-s')}Onde o dinheiro fica guardado</div>
+    const bt = (id, color, name) => html`<button class="chip${(inv ? inv.id : '') === id ? ' on' : ''}" data-a="ano-inv" data-v="${id}" style=${color ? `--c:${color}` : nothing}>${color ? html`<span class="boleto"></span>` : ic('x', 'ic-s')}${name}</button>`;
+    return { titulo: 'Contas do ano', icone: 'calendar-days', corpo: html`<div class="form-field"><div class="lbl">${ic('wallet', 'ic-s')}Onde o dinheiro fica guardado</div>
         ${itemList.length ? html`<div class="chips" style="margin:0">${bt('', '', 'Em nenhum')}${itemList.map(i => bt(i.id, colorOk(bankOf(i.banco)?.cor) || 'var(--c0)', i.nome))}</div>`
-          : html`<p class="ajuda" style="margin:0">Cadastre em Invest onde o dinheiro vai ficar, como a poupança.</p>`}</div>
-      <div class="campo"><div class="lbl">${ic('trend', 'ic-s')}O que ajuda a pagar</div>
-        ${ents.length ? ents.map(x => html`<div class="linha-sw ano-ent"><div>${rowTitle('calendar', x.r.descricao)}<span>${brl(x.valor, 0)} em ${longDayText(x.data)}</span></div>${key(x.r.id, markedList.includes(x.r.id), 'Contar com ' + x.r.descricao, 'ano-conta')}</div>`)
-          : html`<p class="ajuda" style="margin:0">Para contar com o 13º, cadastre um recebimento com o Repetir em Todo ano.</p>`}</div>` };
+          : html`<p class="help-text" style="margin:0">Cadastre em Invest onde o dinheiro vai ficar, como a poupança.</p>`}</div>
+      <div class="form-field"><div class="lbl">${ic('trend', 'ic-s')}O que ajuda a pagar</div>
+        ${ents.length ? ents.map(x => html`<div class="line-sw year-incoming"><div>${rowTitle('calendar', x.r.descricao)}<span>${brl(x.valor, 0)} em ${longDayText(x.data)}</span></div>${key(x.r.id, markedList.includes(x.r.id), 'Contar com ' + x.r.descricao, 'ano-conta')}</div>`)
+          : html`<p class="help-text" style="margin:0">Para contar com o 13º, cadastre um recebimento com o Repetir em Todo ano.</p>`}</div>` };
   });
 }
 // a média do que sobrou começa no primeiro mês com algum lançamento (num período longo, os meses antes do app não puxam a média para baixo)
@@ -345,33 +345,33 @@ export function pastCashFlow(series) {
 export function flowBody(series, withKey) {
   const past = pastCashFlow(series), future = series.filter(m => m.prev);
   const total = (l, k) => l.reduce((s, m) => s + m[k], 0), [name, value] = wasLeft(past.length ? total(past, 'net') / past.length : 0), front = total(future, 'net');
-  return html`<div class="graf-card">
+  return html`<div class="chart-card">
     <div class="stat-duo">${past.length ? html`<div><span>${name} por mês, em média</span><b>${value}</b><small>${monthName(past[0].ym, true)} a ${monthName(past[past.length - 1].ym, true)}</small></div>` : ''}
       ${future.length ? html`<div><span>Deve ${wasLeft(front)[0] === 'Faltou' ? 'faltar' : 'sobrar'} à frente</span><b>${wasLeft(front)[1]}</b><small>${S.d.ajustes.prever_dia !== false ? 'fixos, parcelas, faturas e dia a dia' : 'fixos, parcelas e faturas já lançados'}</small></div>` : ''}</div>
-    <div class="chart" id="ch-fluxo" role="img" aria-label="Entradas e saídas por mês"></div>
-    <div class="leg"><span><i class="sw-q" style="--kc:var(--entra)"></i>Entradas</span><span><i class="sw-q" style="--kc:var(--sai)"></i>Saídas</span>
-      ${series.some(m => m.apo > 0) ? html`<span><i class="sw-q" style="--kc:var(--apo)"></i>Aportes</span>` : ''}
-      ${S.d.ajustes.prever_dia !== false ? html`<span><i class="sw-q est"></i>Dia a dia (média)</span>` : ''}<span><i class="pt-q"></i>Sobrou</span><span><i class="sw-q prev"></i>Previsto</span></div>
-    ${withKey ? html`<div class="sep sep-fluxo"></div>
-    <div class="linha-sw sw-fluxo"><div>${rowTitle('fluxo', 'Prever o dia a dia')}<span>Média dos gastos que não são fixos nem parcelas: ${brl(variablesAverage(), 0)} por mês.</span></div>
+    <div class="chart" id="ch-flow" role="img" aria-label="Entradas e saídas por mês"></div>
+    <div class="leg"><span><i class="sw-q" style="--kc:var(--enter)"></i>Entradas</span><span><i class="sw-q" style="--kc:var(--out)"></i>Saídas</span>
+      ${series.some(m => m.apo > 0) ? html`<span><i class="sw-q" style="--kc:var(--contribution)"></i>Aportes</span>` : ''}
+      ${S.d.ajustes.prever_dia !== false ? html`<span><i class="sw-q estimate"></i>Dia a dia (média)</span>` : ''}<span><i class="pt-q"></i>Sobrou</span><span><i class="sw-q prev"></i>Previsto</span></div>
+    ${withKey ? html`<div class="sep sep-flow"></div>
+    <div class="line-sw sw-flow"><div>${rowTitle('fluxo', 'Prever o dia a dia')}<span>Média dos gastos que não são fixos nem parcelas: ${brl(variablesAverage(), 0)} por mês.</span></div>
       ${key('prever_dia', S.d.ajustes.prever_dia !== false, 'Prever o dia a dia')}</div>` : ''}</div>
-    <p class="nota">Compras no cartão entram no mês em que a fatura vence.</p>`;
+    <p class="note-text">Compras no cartão entram no mês em que a fatura vence.</p>`;
 }
 // Com a frase do sinal (o monthCash) no alto
 export function balanceBody(series, cm) {
-  return html`<div class="graf-card"><p class="g-txt ${cm.sinal}">${cm.texto}</p>
+  return html`<div class="chart-card"><p class="g-txt ${cm.sinal}">${cm.texto}</p>
     <div class="stat-duo"><div><span>Hoje</span><b>${brl(cashBalance(), 0)}</b></div>
       <div><span>Em ${monthName(series[series.length - 1].ym, true)}</span><b>${brl(series[series.length - 1].saldo, 0)}</b></div></div>
-    <div class="chart" id="ch-saldo" role="img" aria-label="Saldo em caixa no fim de cada mês"></div>
-    <div class="leg"><span><i class="k" style="--kc:var(--accent)"></i>Fechado</span><span><i class="k tr" style="--kc:var(--accent)"></i>Previsto</span></div></div>`;
+    <div class="chart" id="ch-balance" role="img" aria-label="Saldo em caixa no fim de cada mês"></div>
+    <div class="leg"><span><i class="k" style="--kc:var(--accent)"></i>Fechado</span><span><i class="k transfer" style="--kc:var(--accent)"></i>Previsto</span></div></div>`;
 }
 // Uma seção do Caixa (um cartão que fecha pelo título; o aparelho lembra), com o gráfico dentro; Nos Gráficos, o id começa por g- (o aparelho lembra
 // as fechadas de cada tela) e a classe g-sec
-export const cashSec = (id, iconName, title, body, hue = '', closed = false, pre = 'cx-') => html`<section class="card cx-sec${pre === 'g-' ? ' g-sec' : ''}" id="${pre}${id}" ?data-fechado=${closed}><div class="rot">${labelIc(iconName, hue)}<span class="rot-t">${title}</span></div>${body}</section>`;
+export const cashSec = (id, iconName, title, body, hue = '', closed = false, pre = 'cx-') => html`<section class="card cash-sec${pre === 'g-' ? ' g-sec' : ''}" id="${pre}${id}" ?data-fechado=${closed}><div class="rot">${labelIc(iconName, hue)}<span class="rot-t">${title}</span></div>${body}</section>`;
 
 const SPOKEN_MONTHS = 24;  // quantos meses o leitor de tela lê de um gráfico
 export function drawFlow() {
-  const el = $('#ch-fluxo');
+  const el = $('#ch-flow');
   const series = CACHE.fluxo;
   if (!el || !series) return;
   const W = Math.max(200, el.clientWidth), H = 230, pr = 6, pt = 10, pb = 24;
@@ -392,9 +392,9 @@ export function drawFlow() {
   const r = Math.min(4, bw / 2);
   series.forEach((m, i) => {
     const x = pl + i * strip + (strip - bw) / 2, cls = m.prev ? ' prev' : '';
-    if (m.ent > 0) { const h = zero - Y(m.ent); g = doMerge(g, svg`<path class="b-ent${cls}" d="M${x},${zero - 1}v${-(h - r - 1)}q0,-${r} ${r},-${r}h${bw - 2 * r}q${r},0 ${r},${r}v${h - r - 1}z"/>`); }
+    if (m.ent > 0) { const h = zero - Y(m.ent); g = doMerge(g, svg`<path class="b-incoming${cls}" d="M${x},${zero - 1}v${-(h - r - 1)}q0,-${r} ${r},-${r}h${bw - 2 * r}q${r},0 ${r},${r}v${h - r - 1}z"/>`); }
     // barra de baixo empilhada: saídas, aportes e dia a dia (o último segmento tem a ponta arredondada)
-    const secsList = [[m.sai, 'b-sai' + cls], [m.apo, 'b-apo' + cls], [m.est, 'b-est']].filter(sg => sg[0] > 0);
+    const secsList = [[m.sai, 'b-out' + cls], [m.apo, 'b-contribution' + cls], [m.est, 'b-estimate']].filter(sg => sg[0] > 0);
     let acc = 0;
     secsList.forEach(([v, c], k) => {
       const y0 = Y(-acc) + (k ? 2 : 1), h = Y(-(acc + v)) - y0;
@@ -407,11 +407,11 @@ export function drawFlow() {
     g = doMerge(g, svg`<circle class="pt-net" cx="${cx.toFixed(1)}" cy="${Y(m.net).toFixed(1)}" r="${rp.toFixed(1)}"/>`);
     const di = i - series.findIndex(x => x.atual);
     const namesIt = series.findIndex(x => x.atual) >= 0 ? di % stepN === 0 : i % stepN === 0;
-    g = doMerge(g, namesIt ? svg`<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" class=${m.atual ? 'hoje-t' : nothing}>${longText && m.ym.slice(5) === '01' && !m.atual ? m.ym.slice(0, 4) : MONTHS[+m.ym.slice(5) - 1]}</text>` : '');
+    g = doMerge(g, namesIt ? svg`<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" class=${m.atual ? 'today-t' : nothing}>${longText && m.ym.slice(5) === '01' && !m.atual ? m.ym.slice(0, 4) : MONTHS[+m.ym.slice(5) - 1]}</text>` : '');
   });
   const readSet = series.slice(-SPOKEN_MONTHS);  // num período longo, os últimos: os outros estão na Tabela por mês
   el.setAttribute('aria-label', `Entradas e saídas por mês: ${readSet.map(m => `${monthName(m.ym, true)}${m.prev ? ' (previsto)' : ''}, entrou ${brl(m.ent, 0)}, saiu ${brl(m.sai + m.est, 0)}, sobrou ${brl(m.net, 0)}`).join('; ')}`);
-  g = doMerge(g, svg`<rect id="fx-hl" class="hl-banda" x="0" y="${pt}" width="${strip.toFixed(1)}" height="${H - pt - pb}" style="display:none"/>`);
+  g = doMerge(g, svg`<rect id="fx-hl" class="hl-band" x="0" y="${pt}" width="${strip.toFixed(1)}" height="${H - pt - pb}" style="display:none"/>`);
   draw(keyed({}, html`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" style="display:none"></div>`), el);  // de novo a cada vez: a dica fecha
   const chart = $('svg', el), tip = $('.tip', el), hl = $('#fx-hl', el);
   const show = ev => {
@@ -422,8 +422,8 @@ export function drawFlow() {
     tip.textContent = '';
     const hdr = document.createElement('div'); hdr.className = 't-d'; hdr.textContent = monthName(m.ym) + (m.prev ? ' · previsto' : m.atual ? ' · até agora e previsto' : '');
     tip.appendChild(hdr);
-    const rows = [[m.ent, 'Entradas', 'var(--entra)'], [m.sai, m.est ? 'Saídas lançadas' : 'Saídas', 'var(--sai)']];
-    if (m.apo) rows.push([m.apo, 'Aportes', 'var(--apo)']);
+    const rows = [[m.ent, 'Entradas', 'var(--enter)'], [m.sai, m.est ? 'Saídas lançadas' : 'Saídas', 'var(--out)']];
+    if (m.apo) rows.push([m.apo, 'Aportes', 'var(--contribution)']);
     if (m.est) rows.push([m.est, 'Dia a dia (média)', 'var(--muted)']);
     rows.push([m.net, 'Sobrou', 'var(--text)']);
     for (const [v, n, c] of rows) {
@@ -482,7 +482,7 @@ function netWorthChange(field = 'meu') {
 }
 
 export function drawBalance() {
-  const el = $('#ch-saldo');
+  const el = $('#ch-balance');
   const series = CACHE.fluxo;
   if (!el || !series) return;
   const W = Math.max(200, el.clientWidth), H = 190, pr = 10, pt = 12, pb = 24;
@@ -505,7 +505,7 @@ export function drawBalance() {
   g = doMerge(g, (cutoff < series.length - 1) ? svg`<path class="l-proj" d="${path(Math.max(0, cutoff), series.length - 1)}"/>` : '');
   const sm = jumpG(MONTHS, (W - pl - pr) / series.length), end = ia >= 0 ? ia : series.length - 1;  // os meses que cabem, a partir do de agora
   series.forEach((m, i) => {
-    g = doMerge(g, ((i - end) % sm === 0) ? svg`<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" class=${m.atual ? 'hoje-t' : nothing}>${MONTHS[+m.ym.slice(5) - 1]}</text>` : '');
+    g = doMerge(g, ((i - end) % sm === 0) ? svg`<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" class=${m.atual ? 'today-t' : nothing}>${MONTHS[+m.ym.slice(5) - 1]}</text>` : '');
   });
   g = doMerge(g, (cutoff >= 0) ? svg`<circle class="pt" cx="${X(cutoff).toFixed(1)}" cy="${Y(series[cutoff].saldo).toFixed(1)}" r="4.5" fill="var(--accent)"/>` : '');
   g = doMerge(g, svg`<circle class="pt" cx="${X(series.length - 1).toFixed(1)}" cy="${Y(series[series.length - 1].saldo).toFixed(1)}" r="4.5" fill="var(--accent)"/>`);

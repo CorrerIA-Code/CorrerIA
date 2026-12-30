@@ -241,7 +241,7 @@ class Screen(unittest.TestCase):
         self.pg.click(f'#app .menu-row[data-v="{screen}"]')
         self.wait()
         if tab:
-            self.pg.click(f'#app .mais-abas [data-a="mais-aba"][data-v="{tab}"]')
+            self.pg.click(f'#app .more-tab-row [data-a="mais-aba"][data-v="{tab}"]')
             self.wait()
 
     def click(self, sel, n=0):
@@ -251,10 +251,10 @@ class Screen(unittest.TestCase):
     def open_discounts(self):
         """Abre o Descontos na fonte do recebimento (um campo que fecha pelo título; vazio, começa fechado; Só na categoria Salário, que este passo
         escolhe quando o campo ainda não está lá)."""
-        if not self.account('#folhas .desc-sec'):
-            self.click('#folhas [data-a="lf-set"][data-k="categoria"][data-v="c-salario"]')
-        if self.account('#folhas .desc-sec.shut'):
-            self.click('#folhas .desc-sec.shut > .lbl')
+        if not self.account('#sheets .desc-sec'):
+            self.click('#sheets [data-a="lf-set"][data-k="categoria"][data-v="c-salario"]')
+        if self.account('#sheets .desc-sec.shut'):
+            self.click('#sheets .desc-sec.shut > .lbl')
 
     def type_in(self, sel, text):
         """Clica no campo, apaga e digita (nos campos de dinheiro, os números entram como centavos: 5990 = 59,90)."""
@@ -300,11 +300,11 @@ class Screen(unittest.TestCase):
 
     def sheet(self):
         """Título da janela de cima, ou None (sem janela aberta, mesmo que a animação de fechar ainda esteja na tela)."""
-        return self.js("T.TOP_SHEET ? document.querySelector('#folhas .folha-cab h2').innerText : null")
+        return self.js("T.TOP_SHEET ? document.querySelector('#sheets .dialog-header h2').innerText : null")
 
     def sheet_text(self):
         """O texto da janela de cima ('' sem janela)."""
-        return self.js("T.TOP_SHEET ? document.querySelector('#folhas .folha').innerText : ''")
+        return self.js("T.TOP_SHEET ? document.querySelector('#sheets .page-sheet').innerText : ''")
 
     def levels_list(self):
         """Quantas janelas abertas (a de cima e as de baixo dela)."""

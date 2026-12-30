@@ -42,12 +42,12 @@ class TestCharts(_Charts):
         rows = self.js("[...document.querySelectorAll('#app .menu-row')].map(r => r.dataset.v)")
         self.assertEqual(rows.index("graficos"), rows.index("relatorio") - 1, "logo acima do Relatório")
         self.assertEqual(self.text('#app .menu-row[data-v="graficos"] b'), "Gráficos")
-        self.assertEqual(self.account('#app li.na-lateral > .menu-row[data-v="graficos"]'), 1, "no computador, só na barra lateral")
+        self.assertEqual(self.account('#app li.in-side > .menu-row[data-v="graficos"]'), 1, "no computador, só na barra lateral")
 
     def test_o_resumo_e_os_graficos(self):
         self.charts()
-        self.assertEqual(self.text("#app .cab h1"), "Gráficos")
-        self.assertEqual(self.account("#app .cab h1 .mais-ic svg"), 1, "o título com o ícone")
+        self.assertEqual(self.text("#app .header h1"), "Gráficos")
+        self.assertEqual(self.account("#app .header h1 .more-ic svg"), 1, "o título com o ícone")
         self.assertEqual(self.ids(), IDS)
         nums = self.numbers()
         self.assertEqual([n[0] for n in nums], ["Saldo em caixa", "Saiu em novembro", "Sobrou por mês", "Patrimônio"])
@@ -55,7 +55,7 @@ class TestCharts(_Charts):
         self.assertEqual(nums[1][1], "R$ 800", "os gastos do mês: o mercado e o restaurante")
         self.assertIn("19.600", nums[3][1], "Todos: os meus e os de terceiros")
         # os gráficos desenhados, sem a chave do Prever o dia a dia (uma opção, não um gráfico)
-        for ch in ("#ch-fluxo", "#ch-saldo", "#ch-evo"):
+        for ch in ("#ch-flow", "#ch-balance", "#ch-evo"):
             self.assertEqual(self.account(f"#app {ch} svg"), 1, ch)
         self.assertEqual(self.account('#g-fluxo [role="switch"]'), 0)
         self.assertEqual(self.account("#g-subiu svg.g-svg rect"), 2, "o mercado subiu, o restaurante também (contra nada)")
@@ -63,23 +63,23 @@ class TestCharts(_Charts):
         self.assertEqual((self.text("#g-subiu .rot-t"), self.text("#g-subiu3 .rot-t")), ("O que mais subiu no mês", "O que mais subiu em 3 meses"))
         self.assertEqual(self.account("#g-subiu3 svg.g-svg rect"), 2, "contra a média de 3 meses também")
         self.assertEqual(self.account("#g-renda svg.g-svg"), 1, "outubro e novembro")
-        self.assertIn("O gráfico aparece depois de 2 meses fechados.", self.text("#g-sobra .g-vazio"), "um mês fechado só: o aviso, não um gráfico")
+        self.assertIn("O gráfico aparece depois de 2 meses fechados.", self.text("#g-sobra .g-no-data"), "um mês fechado só: o aviso, não um gráfico")
         self.assertEqual(self.account("#app .uplink"), 1, "o ‹ Mais no celular")
 
     def test_o_filtro_de_quem_vale_no_patrimonio(self):
         # o banco escolhido no Filtros do Investimentos não vale aqui (esta tela não o mostra) e continua lá
         self.charts(ui={"banco": "b-azul"})
-        self.assertEqual(self.text("#app .g-filtros .agrupar-l"), "Filtros")
+        self.assertEqual(self.text("#app .g-filters .grouping-l"), "Filtros")
         self.assertIn("19.600", self.numbers()[3][1])
-        self.click('#app .g-filtros [data-a="filtro"][data-v="meus"]')
+        self.click('#app .g-filters [data-a="filtro"][data-v="meus"]')
         self.assertEqual(self.numbers()[3][:2], ["Patrimônio", "R$ 17.300"])
-        self.click('#app .g-filtros [data-a="filtro"][data-v="terc"]')
+        self.click('#app .g-filters [data-a="filtro"][data-v="terc"]')
         self.assertEqual(self.numbers()[3][:2], ["De terceiros", "R$ 2.300"])
         self.assertEqual(self.js("T.S.ui.banco"), "b-azul", "o banco do Investimentos fica como estava")
-        self.click('#filtros-graficos')  # fechado, o escolhido ao lado
-        self.assertEqual(self.text("#app .g-filtros .agrupar-val"), "· Meio a meio · De terceiros")
-        self.click('#filtros-graficos')
-        self.click('#app .g-filtros [data-a="filtro"][data-v="todos"]')
+        self.click('#filters-graficos')  # fechado, o escolhido ao lado
+        self.assertEqual(self.text("#app .g-filters .grouping-val"), "· Meio a meio · De terceiros")
+        self.click('#filters-graficos')
+        self.click('#app .g-filters [data-a="filtro"][data-v="todos"]')
 
     def test_trocar_o_periodo_nao_pisca(self):
         """O PADROES.md, «Trocar o filtro não pisca»: aqui a tela toda sai de uma vez, sem esperar o servidor; no mesmo
@@ -87,42 +87,42 @@ class TestCharts(_Charts):
         self.charts()
         self.pg.mouse.wheel(0, 300)
         self.wait()
-        before = self.js("[scrollY, document.querySelectorAll('#ch-fluxo svg rect, #ch-fluxo svg path').length]")
+        before = self.js("[scrollY, document.querySelectorAll('#ch-flow svg rect, #ch-flow svg path').length]")
         after = self.js("""(() => {
-          document.querySelector('#app .g-filtros [data-a="cx-periodo"][data-v="passado"]').click();
-          return [scrollY, !!document.querySelector('#ch-fluxo svg'), T.S.ui.cxPeriodo, !!document.querySelector('#app [aria-busy="true"]')];
+          document.querySelector('#app .g-filters [data-a="cx-periodo"][data-v="passado"]').click();
+          return [scrollY, !!document.querySelector('#ch-flow svg'), T.S.ui.cxPeriodo, !!document.querySelector('#app [aria-busy="true"]')];
         })()""")
         self.assertEqual(after[1:], [True, "passado", False], "desenhado no mesmo toque, sem esqueleto")
         self.assertEqual(after[0], before[0], "a tela fica onde estava")
-        self.click('#app .g-filtros [data-a="cx-periodo"][data-v="meio"]')
+        self.click('#app .g-filters [data-a="cx-periodo"][data-v="meio"]')
 
     def test_abrir_tudo_e_fechar_tudo(self):
         self.charts()
-        dt = "#app .g-dobrar > .dobrar-tudo"
-        self.pg.wait_for_function("() => { const b = document.querySelector('#app .g-dobrar > .dobrar-tudo'); return b && !b.hidden; }")
+        dt = "#app .g-fold-all > .fold-all-button"
+        self.pg.wait_for_function("() => { const b = document.querySelector('#app .g-fold-all > .fold-all-button'); return b && !b.hidden; }")
         self.assertEqual(self.text(dt), "Fechar tudo")
         # A linha antes do Filtros
-        self.assertTrue(self.js("document.querySelector('#app .g-dobrar').compareDocumentPosition(document.querySelector('#app .g-filtros')) & Node.DOCUMENT_POSITION_FOLLOWING"),
+        self.assertTrue(self.js("document.querySelector('#app .g-fold-all').compareDocumentPosition(document.querySelector('#app .g-filters')) & Node.DOCUMENT_POSITION_FOLLOWING"),
                         "o Abrir tudo acima do Filtros")
         self.click(dt)
-        self.assertEqual(self.js("[...document.querySelectorAll('#app .card.g-sec')].map(c => c.classList.contains('fechada'))"), [True] * len(IDS))
+        self.assertEqual(self.js("[...document.querySelectorAll('#app .card.g-sec')].map(c => c.classList.contains('folded'))"), [True] * len(IDS))
         self.click(dt)
-        self.assertEqual(self.js("[...document.querySelectorAll('#app .card.g-sec.fechada')].length"), 0)
-        self.assertEqual(self.account("#app #ch-fluxo svg"), 1, "aberto de novo, o gráfico desenhado")
+        self.assertEqual(self.js("[...document.querySelectorAll('#app .card.g-sec.folded')].length"), 0)
+        self.assertEqual(self.account("#app #ch-flow svg"), 1, "aberto de novo, o gráfico desenhado")
 
     def test_sem_dados(self):
         self.charts(base())
-        self.assertIn("Os gráficos aparecem", self.text("#app .vazio"))
-        self.assertEqual([t.strip() for t in self.texts("#app .vazio .btn.nova")], ["Adicionar"], "1.195.0: e o botão que resolve")
+        self.assertIn("Os gráficos aparecem", self.text("#app .empty-text"))
+        self.assertEqual([t.strip() for t in self.texts("#app .empty-text .btn.new-button")], ["Adicionar"], "1.195.0: e o botão que resolve")
         self.assertEqual(self.ids(), [])
 
     def test_so_o_caixa_ou_so_os_investimentos(self):
         self.charts(base(bancos=BANKS, lancamentos=ENTRY_LIST))
         self.assertEqual(self.ids(), ["g-resumo", "g-renda", "g-subiu", "g-subiu3", "g-sobra", "g-fluxo", "g-saldo"])
-        self.assertEqual(self.account('#app .g-filtros [data-a="filtro"]'), 0, "sem investimentos, sem o De quem")
+        self.assertEqual(self.account('#app .g-filters [data-a="filtro"]'), 0, "sem investimentos, sem o De quem")
         self.charts(base(bancos=BANKS, investimentos=INVS))
         self.assertEqual(self.ids(), ["g-resumo", "g-evolucao"])
-        self.assertEqual(self.account('#app .g-filtros [data-a="cx-periodo"]'), 0, "sem o caixa, sem o período")
+        self.assertEqual(self.account('#app .g-filters [data-a="cx-periodo"]'), 0, "sem o caixa, sem o período")
         self.assertEqual([n[0] for n in self.numbers()], ["Patrimônio"])
 
     def test_pelo_caminho(self):
@@ -131,7 +131,7 @@ class TestCharts(_Charts):
         self.js("(T.HA_ROUTE = '/graficos', T.goToHARoute(), true)")
         self.wait()
         self.assertEqual(self.js("[T.S.ui.tab, T.S.ui.maisTela]"), ["mais", "graficos"])
-        self.assertEqual(self.text("#app .cab h1"), "Gráficos")
+        self.assertEqual(self.text("#app .header h1"), "Gráficos")
 
 
 def home(settings=None):
@@ -188,7 +188,7 @@ class TestChartsThatLeadToAction(_Charts):
         self.assertEqual([c["pct"] for c in g["cartoes"]["cartoes"] if c["id"] == "k-mar"], [None])
         # na tela: a renda e o mês no vermelho, o cartão sem limite e o ranking cortado em 8
         self.assertEqual(self.js("['renda', 'sobra', 'horas'].map(k => document.querySelector('#g-' + k + ' .rot-ic').className)"),
-                         ["rot-ic falta", "rot-ic falta", "rot-ic bom"], "as horas acima da estimativa: o salário vem maior")
+                         ["rot-ic missing", "rot-ic missing", "rot-ic bom"], "as horas acima da estimativa: o salário vem maior")
         self.assertIn("Sem limite cadastrado", self.text("#g-cartoes"))
         self.assertLessEqual(self.js("document.querySelectorAll('#g-subiu svg text').length"), 2 * 8 + 1)
 
@@ -196,9 +196,9 @@ class TestChartsThatLeadToAction(_Charts):
         self.charts(home())
         self.assertEqual(self.ids(), ["g-resumo", "g-renda", "g-subiu", "g-subiu3", "g-sobra", "g-horas", "g-cartoes", "g-fluxo", "g-saldo"])
         self.assertEqual(self.js("['renda', 'subiu', 'sobra', 'horas', 'cartoes'].map(k => document.querySelector('#g-' + k + ' .rot-ic').className)"),
-                         ["rot-ic ", "rot-ic bom", "rot-ic bom", "rot-ic ", "rot-ic falta"],
+                         ["rot-ic ", "rot-ic bom", "rot-ic bom", "rot-ic ", "rot-ic missing"],
                          "em 02/11: nada subiu, sobrou 3 meses seguidos, as horas ainda pela estimativa, o cartão passou de 70%")
-        self.assertIn("pelo menos R$\u00a020 e 10%.", self._raw("document.querySelector('#g-subiu .nota').textContent"), "num mês de nome curto, o R$ ficava no fim da linha e o 20 na outra")
+        self.assertIn("pelo menos R$\u00a020 e 10%.", self._raw("document.querySelector('#g-subiu .note-text').textContent"), "num mês de nome curto, o R$ ficava no fim da linha e o 20 na outra")
         self.assertIn("passou de 70%", self.text("#g-cartoes .g-txt.ruim"))
         self.assertEqual(self.account("#g-renda svg.g-svg"), 1)
         self.assertEqual(self.account("#g-cartoes svg.g-svg"), 2, "sem 2 meses de uso, só o anel e as faturas")
@@ -207,28 +207,28 @@ class TestChartsThatLeadToAction(_Charts):
         self.wait()
         self.assertEqual(self.account("#g-cartoes svg.g-svg"), 3, "o anel, as faturas e o uso mês a mês")
         # O que mais subiu: um cartão contra o mês anterior, outro contra a média de 3 meses
-        self.assertIn("contra o mês anterior até o mesmo dia", self.text("#g-subiu .nota"))
-        self.assertIn("a média dos 3 meses antes", self.text("#g-subiu3 .nota"))
+        self.assertIn("contra o mês anterior até o mesmo dia", self.text("#g-subiu .note-text"))
+        self.assertIn("a média dos 3 meses antes", self.text("#g-subiu3 .note-text"))
 
     def test_a_categoria_no_correria(self):
         d = home({"correria": True})
         self.open_(d)
         self.js("(T.openCategory('c-saude'), true)")
         self.wait()
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas [data-a=\"cat-ind\"]')].map(b => b.textContent)"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets [data-a=\"cat-ind\"]')].map(b => b.textContent)"),
                          ["Automático", "Mercado", "Farmácia", "Combustível", "Nenhum"])
-        self.assertEqual(self.account('#folhas [data-a="cat-ind"] svg'), 5, "1.173.2: cada uma com o ícone")
-        self.click('#folhas [data-a="cat-ind"][data-v="farmacia"]')
-        self.click('#folhas [data-a="cat-salvar"]')
+        self.assertEqual(self.account('#sheets [data-a="cat-ind"] svg'), 5, "1.173.2: cada uma com o ícone")
+        self.click('#sheets [data-a="cat-ind"][data-v="farmacia"]')
+        self.click('#sheets [data-a="cat-salvar"]')
         self.assertEqual(self.js("T.S.d.categorias.find(c => c.id === 'c-saude').indicador"), "farmacia")
         self.js("(T.openCategory('c-mercado'), true)")
         self.wait()
-        self.assertEqual(self.text('#folhas [data-a="cat-ind"][data-v=""]'), "Automático (Mercado)", "pelo nome")
+        self.assertEqual(self.text('#sheets [data-a="cat-ind"][data-v=""]'), "Automático (Mercado)", "pelo nome")
         self.js("T.closeSheet(true)")
         self.open_(home())
         self.js("(T.openCategory('c-saude'), true)")
         self.wait()
-        self.assertEqual(self.account('#folhas [data-a="cat-ind"]'), 0, "sem o CorrerIA ligado, o campo não aparece")
+        self.assertEqual(self.account('#sheets [data-a="cat-ind"]'), 0, "sem o CorrerIA ligado, o campo não aparece")
         self.js("T.closeSheet(true)")
 
 
@@ -281,19 +281,19 @@ class TestSignedBalanceAndNetWorth(_Charts):
         self.assertTrue(v["texto"].startswith("Subiu"), v)
         self.assertEqual(self.text("#g-evolucao .g-txt.bom"), v["texto"], "Todos: o total")
         self.assertEqual(self.js("document.querySelector('#g-evolucao .rot-ic').className"), "rot-ic bom")
-        self.click('#app .g-filtros [data-a="filtro"][data-v="terc"]')
+        self.click('#app .g-filters [data-a="filtro"][data-v="terc"]')
         self.assertEqual(self.text("#g-evolucao .g-txt"), charts.net_worth_change(hist, "terceiros")["texto"], "De terceiros")
-        self.click('#app .g-filtros [data-a="filtro"][data-v="todos"]')
+        self.click('#app .g-filters [data-a="filtro"][data-v="todos"]')
         # uma conta grande no dia 20: o caixa fica negativo, nos Gráficos e no Caixa › Fluxo
         d["lancamentos"] = ENTRY_LIST + [wake_alarm("l-big", "Reforma", 20000, "2026-11-20", False, categoria="c-mercado")]
         d["historico"] = []
         self.charts(d)
-        self.assertEqual(self.js("document.querySelector('#g-saldo .rot-ic').className"), "rot-ic falta")
+        self.assertEqual(self.js("document.querySelector('#g-saldo .rot-ic').className"), "rot-ic missing")
         self.assertEqual(self.text("#g-saldo .g-txt.ruim"), "O caixa fica negativo em 20/11")
         self.assertEqual(self.account("#g-evolucao .g-txt"), 0, "sem histórico, sem a frase")
         self.assertEqual(self.js("document.querySelector('#g-evolucao .rot-ic').className"), "rot-ic ")
         self.open_(d, ui={"tab": "caixa", "cxModo": "fluxo", "cxPeriodo": "meio"})
-        self.assertEqual(self.js("document.querySelector('#cx-saldo-caixa .rot-ic').className"), "rot-ic falta")
+        self.assertEqual(self.js("document.querySelector('#cx-saldo-caixa .rot-ic').className"), "rot-ic missing")
         self.assertEqual(self.text("#cx-saldo-caixa .g-txt.ruim"), "O caixa fica negativo em 20/11")
 
     def test_o_caixa_negativo_no_agora_e_no_resumo_e_a_frase_no_investimentos(self):
@@ -308,7 +308,7 @@ class TestSignedBalanceAndNetWorth(_Charts):
         self.assertEqual(self.account("#g-resumo .g-num-neg"), 0, "o caixa fecha o mês positivo: nenhuma linha")
         self.go_to("inicio")
         self.assertEqual(self.account("#fim-mes"), 1)
-        self.assertEqual(self.account("#fim-mes .fim-neg"), 0)
+        self.assertEqual(self.account("#fim-mes .end-neg"), 0)
         # a frase da Evolução no Investimentos: a mesma dos Gráficos, pelo De quem, com o sinal no ícone
         self.go_to("investimentos")
         self.assertEqual(self.text("#inv-evolucao .g-txt.bom"), charts.net_worth_change(hist, "total")["texto"])
@@ -330,32 +330,32 @@ class TestSignedBalanceAndNetWorth(_Charts):
         color = self.js("getComputedStyle(document.querySelector('#g-saldo .g-txt.ruim')).color")
         self.assertEqual(self.js("getComputedStyle(document.querySelector('#g-resumo .g-num-neg')).color"), color, "a mesma cor do sinal")
         self.go_to("inicio")
-        self.assertEqual(self.text("#fim-mes .fim-neg.ruim"), "O caixa fica negativo em 20/11")
+        self.assertEqual(self.text("#fim-mes .end-neg.ruim"), "O caixa fica negativo em 20/11")
         inks = self.js("""(() => { const card = document.querySelector('#fim-mes'), i = document.createElement('i'); i.style.color = 'var(--danger-ink)'; card.append(i);
-          const ink = getComputedStyle(i).color; i.remove(); return [getComputedStyle(card.querySelector('.fim-neg')).color, ink]; })()""")
+          const ink = getComputedStyle(i).color; i.remove(); return [getComputedStyle(card.querySelector('.end-neg')).color, ink]; })()""")
         self.assertEqual(inks[0], inks[1], "em cima do vermelho clarinho, o vermelho das letras")
-        self.assertEqual(self.account("#fim-mes .fim-neg svg"), 1, "com o ícone de alerta")
+        self.assertEqual(self.account("#fim-mes .end-neg svg"), 1, "com o ícone de alerta")
         self.go_to("investimentos")
         self.assertEqual(self.account("#inv-evolucao .g-txt"), 0, "sem histórico, sem a frase")
         # o caixa já negativo hoje (um saldo de abertura negativo): a frase do dia de hoje
         d["lancamentos"] = ENTRY_LIST + [wake_alarm("l-ant", "Conserto", 30000, "2026-10-20", True, categoria="c-mercado")]
         self.open_(d)
-        self.assertEqual(self.text("#fim-mes .fim-neg.ruim"), "O caixa fica negativo em 02/11")
+        self.assertEqual(self.text("#fim-mes .end-neg.ruim"), "O caixa fica negativo em 02/11")
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"), "nada sai da tela")
 
 
 class TestStandardFilters(_Charts):
     """Cada grupo com o nome de um campo (o ícone e o nome, como o Vários de uma vez), o Período com os mesmos botões do De quem (o ícone ao lado do
     nome, a mesma altura e a mesma letra) e, aberto, o mesmo vão do último botão até a borda de baixo que dos lados."""
-    FIL = "#app .g-filtros"
+    FIL = "#app .g-filters"
 
     def filters(self):
         return self.js("""(() => {
-          const card = document.querySelector('#app .g-filtros'), cs = getComputedStyle(card), rc = card.getBoundingClientRect();
-          const p = document.createElement('div'); p.className = 'ben-lote'; p.innerHTML = '<div class="lbl">x</div>'; document.querySelector('#app').append(p);
+          const card = document.querySelector('#app .g-filters'), cs = getComputedStyle(card), rc = card.getBoundingClientRect();
+          const p = document.createElement('div'); p.className = 'benefit-batch'; p.innerHTML = '<div class="lbl">x</div>'; document.querySelector('#app').append(p);
           const est = e => (s => [s.display, s.alignItems, s.gap, s.font, s.color, s.marginBottom, s.textTransform, s.letterSpacing])(getComputedStyle(e));
           const padrao = est(p.firstChild); p.remove();
-          const tits = [...card.querySelectorAll('.g-fil-g > .lbl')];
+          const tits = [...card.querySelectorAll('.g-filter-g > .lbl')];
           const bts = [...card.querySelectorAll('[data-a="cx-periodo"], [data-a="filtro"]')];
           const linha = b => { const s = b.querySelector('svg').getBoundingClientRect(), r = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents([...b.childNodes].filter(n => n.nodeType !== 8).pop());
             const tr = t.getBoundingClientRect(); return Math.abs((s.top + s.bottom) / 2 - (tr.top + tr.bottom) / 2) < 3 && s.right <= tr.left + 1; };
@@ -366,7 +366,7 @@ class TestStandardFilters(_Charts):
             letras: [...new Set(bts.filter(b => !b.classList.contains('on')).map(b => getComputedStyle(b).font))].length,
             vaoEmbaixo: Math.round(rc.bottom - parseFloat(cs.borderBottomWidth) - ult.bottom), lado: parseFloat(cs.paddingLeft),
             dentro: bts.every(b => { const r = b.getBoundingClientRect(); return r.left >= rc.left && r.right <= rc.right; }),
-            semIcone: card.querySelectorAll('.sc-sem-ic').length, largura: document.documentElement.scrollWidth <= innerWidth }; })()""")
+            semIcone: card.querySelectorAll('.choice-no-ic').length, largura: document.documentElement.scrollWidth <= innerWidth }; })()""")
 
     def test_os_nomes_e_os_botoes_no_padrao(self):
         self.charts()
@@ -379,12 +379,12 @@ class TestStandardFilters(_Charts):
         self.assertEqual(f["letras"], 1, "a mesma letra")
         self.assertEqual(f["vaoEmbaixo"], f["lado"], "do último botão até a borda de baixo, o vão dos lados")
         self.assertEqual((f["dentro"], f["semIcone"], f["largura"]), (True, 0, True), "nada sai do cartão nem da tela; nenhum perde o ícone")
-        per = self.js("[...document.querySelectorAll('#app .g-filtros [data-a=\"cx-periodo\"]')].map(b => (r => [Math.round(r.left), Math.round(r.top)])(b.getBoundingClientRect()))")
+        per = self.js("[...document.querySelectorAll('#app .g-filters [data-a=\"cx-periodo\"]')].map(b => (r => [Math.round(r.left), Math.round(r.top)])(b.getBoundingClientRect()))")
         self.assertEqual((len({x for x, _ in per}), len({y for _, y in per})), (2, 2), "no celular, dois por linha")
-        self.assertEqual(self.texts('#app .g-filtros [data-a="cx-periodo"]'), ["Último ano", "Meio a meio", "Próximo ano", "Outro"])
-        self.click('#app .g-filtros [data-a="cx-periodo"][data-v="futuro"]')
-        self.assertEqual(self.texts('#app .g-filtros [data-a="cx-periodo"].on'), ["Próximo ano"], "o escolhido marcado, como no De quem")
-        self.click('#app .g-filtros [data-a="cx-periodo"][data-v="meio"]')
+        self.assertEqual(self.texts('#app .g-filters [data-a="cx-periodo"]'), ["Último ano", "Meio a meio", "Próximo ano", "Outro"])
+        self.click('#app .g-filters [data-a="cx-periodo"][data-v="futuro"]')
+        self.assertEqual(self.texts('#app .g-filters [data-a="cx-periodo"].on'), ["Próximo ano"], "o escolhido marcado, como no De quem")
+        self.click('#app .g-filters [data-a="cx-periodo"][data-v="meio"]')
         self.measurements()
         self.photo("gerencia-graficos-filtros-390.png")
         self.pg.set_viewport_size({"width": 320, "height": 844})  # 320 px: nada passa da largura, nenhum botão corta
@@ -392,24 +392,24 @@ class TestStandardFilters(_Charts):
         self.pg.wait_for_timeout(300)  # os gráficos se redesenham 150 ms depois de a janela mudar
         self.wait()
         self.assertEqual(self.js(WIDTH), {"passa": False, "fora": [], "cortados": []})
-        self.assertEqual(self.js(GAPS % ("#app .g-filtros", ".g-fil-g > .lbl", ".g-fil-g > .seg"))["titulo"], 8)
+        self.assertEqual(self.js(GAPS % ("#app .g-filters", ".g-filter-g > .lbl", ".g-filter-g > .seg"))["titulo"], 8)
 
     def measurements(self):
         """A régua da skill padroes-tela: o botão de escolha (500 14px/1.2, borda 1.5px, cantos 12, 50 px, ícone de 17 px ao
         lado, 6 px de vão), o Período igual ao De quem, e os vãos do cartão: 8 px do nome aos botões, embaixo igual em cima."""
-        self.assertEqual(self.js(RULER % ('#app .g-fil-g [data-a="cx-periodo"]:not(.on)', '#app .g-fil-g [data-a="filtro"]:not(.on)')), [], "o Período com os botões do De quem")
+        self.assertEqual(self.js(RULER % ('#app .g-filter-g [data-a="cx-periodo"]:not(.on)', '#app .g-filter-g [data-a="filtro"]:not(.on)')), [], "o Período com os botões do De quem")
         # a borda de 1.5px vira pixels inteiros da tela (num computador com 1 pixel por ponto, 1px)
         b = self.js("""(b => (s => [s.fontSize, s.fontWeight, s.lineHeight, parseFloat(s.borderTopWidth) === Math.floor(1.5 * devicePixelRatio) / devicePixelRatio ? '1.5px' : s.borderTopWidth, s.borderTopLeftRadius, s.columnGap, s.flexDirection,
           Math.round(b.getBoundingClientRect().height), Math.round(b.querySelector('svg').getBoundingClientRect().width)])(getComputedStyle(b)))
-          (document.querySelector('#app .g-fil-g [data-a="filtro"]:not(.on)'))""")
+          (document.querySelector('#app .g-filter-g [data-a="filtro"]:not(.on)'))""")
         self.assertEqual(b, ["14px", "500", "16.8px", "1.5px", "12px", "6px", "row", 50, 17], "o botão de escolha da tabela")
-        self.assertEqual(self.js("""getComputedStyle(document.querySelector('#app .g-fil-g [data-a="filtro"].on')).fontWeight"""), "600", "o marcado em 600")
-        self.assertTrue(self.js("getComputedStyle(document.querySelector('#app .g-fil-g > .lbl > svg')).color === getComputedStyle(document.querySelector('#app .agrupar-l > svg')).color"),
+        self.assertEqual(self.js("""getComputedStyle(document.querySelector('#app .g-filter-g [data-a="filtro"].on')).fontWeight"""), "600", "o marcado em 600")
+        self.assertTrue(self.js("getComputedStyle(document.querySelector('#app .g-filter-g > .lbl > svg')).color === getComputedStyle(document.querySelector('#app .grouping-l > svg')).color"),
                         "o ícone do nome na cor do app, como o do Filtros")
-        v = self.js(GAPS % ("#app .g-filtros", ".g-fil-g > .lbl", ".g-fil-g > .seg"))
+        v = self.js(GAPS % ("#app .g-filters", ".g-filter-g > .lbl", ".g-filter-g > .seg"))
         self.assertEqual(v["titulo"], 8, f"do nome aos botões: {v}")
         # em cima, o que se vê é o ícone e o nome da linha do Filtros (um botão sem borda de 40 px, que o VAOS conta inteiro)
-        upward = self.js("(c => Math.round(c.querySelector('.agrupar-l > svg').getBoundingClientRect().top - c.getBoundingClientRect().top))(document.querySelector('#app .g-filtros'))")
+        upward = self.js("(c => Math.round(c.querySelector('.grouping-l > svg').getBoundingClientRect().top - c.getBoundingClientRect().top))(document.querySelector('#app .g-filters'))")
         self.assertLessEqual(abs(upward - v["baixo"]), 2, f"o respiro de baixo igual ao de cima: {upward} em cima, {v}")
 
     def photo(self, name):
@@ -423,14 +423,14 @@ class TestStandardFiltersComputer(TestStandardFilters):
 
     def charts(self, d=None, ui=None):
         self.open_(d or base(bancos=BANKS, investimentos=INVS, lancamentos=ENTRY_LIST), ui=ui)
-        self.click('#lado .side-link[data-v="graficos"]')  # no computador, pela barra lateral
+        self.click('#sidebar .side-link[data-v="graficos"]')  # no computador, pela barra lateral
 
     def test_os_nomes_e_os_botoes_no_padrao(self):
         self.charts()
         f = self.filters()
         self.assertEqual((f["mesmoEstilo"], f["aoLado"], len(f["alturas"]), f["vaoEmbaixo"] == f["lado"], f["dentro"], f["largura"]),
                          ([True, True], [True] * 7, 1, True, True, True))
-        per = self.js("[...document.querySelectorAll('#app .g-filtros [data-a=\"cx-periodo\"]')].map(b => Math.round(b.getBoundingClientRect().top))")
+        per = self.js("[...document.querySelectorAll('#app .g-filters [data-a=\"cx-periodo\"]')].map(b => Math.round(b.getBoundingClientRect().top))")
         self.assertEqual(len(set(per)), 1, "no computador, os quatro numa linha")
         self.measurements()
         self.photo("gerencia-graficos-filtros-1280.png")
@@ -441,27 +441,27 @@ class TestComputerCharts(_Charts):
 
     def test_na_barra_lateral_acima_do_relatorio_e_em_linhas_de_dois(self):
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=ENTRY_LIST))
-        names = self.js("[...document.querySelectorAll('#lado .side-nav .side-link span:first-of-type')].map(s => s.textContent)")
+        names = self.js("[...document.querySelectorAll('#sidebar .side-nav .side-link span:first-of-type')].map(s => s.textContent)")
         self.assertEqual(names, ["Agora", "Caixa", "Investimentos", "Gráficos", "Relatório", "Mais"])
-        self.click('#lado .side-link[data-v="graficos"]')
+        self.click('#sidebar .side-link[data-v="graficos"]')
         self.assertEqual(self.js("[T.S.ui.tab, T.S.ui.maisTela]"), ["mais", "graficos"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#lado [aria-current=\"page\"]')].map(e => e.textContent.trim())"), ["Gráficos"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#sidebar [aria-current=\"page\"]')].map(e => e.textContent.trim())"), ["Gráficos"])
         self.assertEqual(self.js("getComputedStyle(document.querySelector('#app .uplink')).display"), "none", "sem o ‹ Mais: veio da barra lateral")
-        self.assertEqual(self.js("document.querySelector('#lado .side-link[data-v=\"graficos\"]').dataset.caminho"), "/graficos")
+        self.assertEqual(self.js("document.querySelector('#sidebar .side-link[data-v=\"graficos\"]').dataset.caminho"), "/graficos")
         # Em linhas de dois, como o .g-grid do ResolvIA: os dois de uma linha começam e acabam juntos (a altura do maior)
-        self.assertEqual(self.account("#app .g-mosaico"), 0, "sem o mosaico")
-        speakers = self.js("[...document.querySelectorAll('#app .g-pares.g-cartoes > .card')].map(c => (r => [Math.round(r.left), Math.round(r.top), Math.round(r.bottom)])(c.getBoundingClientRect()))")
+        self.assertEqual(self.account("#app .g-mosaic"), 0, "sem o mosaico")
+        speakers = self.js("[...document.querySelectorAll('#app .g-pairs.g-cards > .card')].map(c => (r => [Math.round(r.left), Math.round(r.top), Math.round(r.bottom)])(c.getBoundingClientRect()))")
         self.assertEqual(len({x for x, _, _ in speakers}), 2, speakers)
         for a, b in zip(speakers[0::2], speakers[1::2]):
             self.assertEqual((a[1], a[2]), (b[1], b[2]), f"a linha alinhada: {a} {b}")
             self.assertLess(a[0], b[0])
         # no Mais, a linha dos Gráficos não aparece (já está na barra)
-        self.click('#lado [data-a="tab"][data-v="mais"]')
+        self.click('#sidebar [data-a="tab"][data-v="mais"]')
         self.assertFalse(self.pg.locator('#app .menu-row[data-v="graficos"]').is_visible())
 
 
 OUTSIDE_DRAWINGS = """() => { const out = [];
-  for (const s of document.querySelectorAll('#app svg.g-svg:not(.g-anel), #app .chart svg')) {
+  for (const s of document.querySelectorAll('#app svg.g-svg:not(.g-ring), #app .chart svg')) {
     const c = s.getBoundingClientRect(), nome = s.getAttribute('aria-label') || s.parentElement.id;
     if (!c.width) continue;
     const vb = s.viewBox.baseVal, larg = s.parentElement.clientWidth;  // o clientWidth, sem o zoom da tela bem larga
@@ -505,7 +505,7 @@ class TestChartsRightSize1192(_Charts):
                 with self.subTest(casa=name, largura=w):
                     self.assertGreater(self.account("#app svg.g-svg"), 5)
                     if w == 1280:  # GE-T32: cabem todos, como no Fluxo ao lado (antes, o Saldo pulava um sim, um não)
-                        self.assertEqual(self.account("#ch-saldo svg text.eixo-x, #ch-saldo svg text[text-anchor=\"middle\"]"), self.js("T.flowSeries().length"))
+                        self.assertEqual(self.account("#ch-balance svg text.eixo-x, #ch-balance svg text[text-anchor=\"middle\"]"), self.js("T.flowSeries().length"))
                     self.assertEqual(self.pg.evaluate(OUTSIDE_DRAWINGS), [])
             self.pg.set_viewport_size({"width": 390, "height": 844})
 
@@ -526,7 +526,7 @@ class TestChartsRightSize1192(_Charts):
         # de 2,5 em 2,5 mil: antes, a escala dizia 3 mil e 8 mil nas linhas de 2,5 e 7,5 mil
         self.charts(base(bancos=BANKS, lancamentos=[rec("l-a", "Salário", 7100, "2026-10-05", True, categoria="c-salario", conta="k-verde"),
                                                        wake_alarm("l-b", "Mercado", 6900, "2026-10-10", True, categoria="c-mercado")]))
-        t = self.js("[...document.querySelectorAll('#ch-fluxo svg text')].map(x => x.textContent)")
+        t = self.js("[...document.querySelectorAll('#ch-flow svg text')].map(x => x.textContent)")
         for x in ("−7,5 mil", "−2,5 mil", "2,5 mil", "7,5 mil") if "2,5 mil" in t else ("5 mil", "−5 mil"):
             self.assertIn(x, t)
         self.assertNotIn("3 mil", t)
@@ -536,7 +536,7 @@ class TestChartsRightSize1192(_Charts):
         self.charts()
         self.js("(T.S.oculto = true, T.render(), true)")
         self.wait()
-        t = self.js("[...document.querySelectorAll('#ch-fluxo svg text[text-anchor=\"end\"], #ch-saldo svg text[text-anchor=\"end\"]')].map(x => x.textContent)")
+        t = self.js("[...document.querySelectorAll('#ch-flow svg text[text-anchor=\"end\"], #ch-balance svg text[text-anchor=\"end\"]')].map(x => x.textContent)")
         self.assertTrue(t and set(t) == {"•••"}, t)
         self.js("(T.S.oculto = false, T.render(), true)")
 

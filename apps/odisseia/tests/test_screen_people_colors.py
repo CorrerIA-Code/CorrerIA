@@ -65,10 +65,10 @@ class PeopleColor(unittest.TestCase):
             with self.subTest(largura=width, tema=theme_name):
                 pg = self.open_(width, theme_name)
                 theme0 = pg.evaluate(THEME)
-                nav = "#nav" if width < 1000 else "#lado"
+                nav = "#nav" if width < 1000 else "#sidebar"
                 pg.click(f"{nav} [data-v=buscar]")
                 pg.wait_for_selector(f"[data-a=abrir][data-id='{self.tid}']")
-                styles = pg.evaluate("[...document.querySelectorAll('.pessoas-mini .av')].map(a => getComputedStyle(a).backgroundColor)")
+                styles = pg.evaluate("[...document.querySelectorAll('.people-mini .av')].map(a => getComputedStyle(a).backgroundColor)")
                 self.assertEqual(sorted(set(styles)), sorted([BLUE_RGB, PINK_RGB]), "as bolinhas: a Ana no rosa de lá, o Beto no azul da ordem")
                 # o filtro Quem: o chip da Ana com o pontinho na cor; o do Beto como antes
                 chip_ana, chip_beto = "[data-a=filtro-set][data-k=quem][data-v='person.ana']", "[data-a=filtro-set][data-k=quem][data-v='person.beto']"
@@ -76,21 +76,21 @@ class PeopleColor(unittest.TestCase):
                 self.colors(pg, chip_ana, chip_beto, f"{width} {theme_name} filtro")
                 # a ficha: Quem com a Ana marcada (no fundo rosa a 18% e a borda rosa) e o Todos ao lado (a régua)
                 pg.click(f"[data-a=abrir][data-id='{self.tid}']")
-                pg.wait_for_selector(".folha [data-a=quem]")
-                ana, beto = self.colors(pg, ".folha [data-a=quem][data-v='person.ana']", ".folha [data-a=quem][data-v='person.beto']", f"{width} {theme_name} ficha")
+                pg.wait_for_selector(".page-sheet [data-a=quem]")
+                ana, beto = self.colors(pg, ".page-sheet [data-a=quem][data-v='person.ana']", ".page-sheet [data-a=quem][data-v='person.beto']", f"{width} {theme_name} ficha")
                 self.assertTrue(beto["icone"], "o Beto com o ícone de sempre")
-                self.assertEqual([ana["borda"], ana["fundo"]], pg.evaluate(INK, [PINK_RGB, ".folha .escolhas"]), "a Ana marcada no fundo clarinho e na borda rosa")
-                self.assertEqual(pg.evaluate(RULER, [".folha [data-a=quem][data-v='person.ana']", ".folha [data-a=sit].on"]), [], "a pessoa marcada igual à Situação marcada")
-                b = ".folha [data-a=quem][data-v='person.beto']"
+                self.assertEqual([ana["borda"], ana["fundo"]], pg.evaluate(INK, [PINK_RGB, ".page-sheet .choices"]), "a Ana marcada no fundo clarinho e na borda rosa")
+                self.assertEqual(pg.evaluate(RULER, [".page-sheet [data-a=quem][data-v='person.ana']", ".page-sheet [data-a=sit].on"]), [], "a pessoa marcada igual à Situação marcada")
+                b = ".page-sheet [data-a=quem][data-v='person.beto']"
                 pg.wait_for_selector(b + ":not(.on)")
                 pg.click(b)
                 pg.wait_for_selector(b + ".on")
-                self.assertEqual(pg.evaluate(BUTTON, b)["fundo"], pg.evaluate(DO_APP, ".folha .escolhas"), "o Beto, sem cor, marcado na cor do app")
+                self.assertEqual(pg.evaluate(BUTTON, b)["fundo"], pg.evaluate(DO_APP, ".page-sheet .choices"), "o Beto, sem cor, marcado na cor do app")
                 pg.click(b)  # tira de novo (a próxima largura começa igual)
                 pg.wait_for_selector(b + ":not(.on)")
                 self.assertEqual(pg.evaluate(THEME), theme0, "o tema e a cor do app não mudam")
                 self.default_value(pg, f"{width} {theme_name} ficha")
-                pg.locator(".folha [data-a=quem]").first.scroll_into_view_if_needed()
+                pg.locator(".page-sheet [data-a=quem]").first.scroll_into_view_if_needed()
                 pg.screenshot(path=os.path.join(os.environ.get("ODISSEIA_SHOTS") or tempfile.gettempdir(), f"pessoas-cor-ficha-{theme_name}-{width}.png"))
 
     def test_alterar_varios(self):
@@ -99,13 +99,13 @@ class PeopleColor(unittest.TestCase):
         pg.click("[data-a=sel-comecar]")
         pg.click("[data-a=sel-todos]")
         pg.click("[data-a=sel-alterar]")
-        pg.wait_for_selector(".folha [data-a=lote-quem][data-v='person.ana']")
-        self.colors(pg, ".folha [data-a=lote-quem][data-v='person.ana']", ".folha [data-a=lote-quem][data-v='person.beto']", "Alterar vários")
-        self.assertEqual(pg.evaluate(RULER, [".folha [data-a=lote-quem][data-v='person.ana']", ".folha [data-a=lote-quem][data-v='__todos__']"]), [], "a pessoa igual ao Todos")
-        pg.click(".folha [data-a=lote-quem][data-v='person.ana']")
-        pg.wait_for_selector(".folha [data-a=lote-quem][data-v='person.ana'].on")
-        ana = pg.evaluate(BUTTON, ".folha [data-a=lote-quem][data-v='person.ana']")
-        self.assertEqual([ana["borda"], ana["fundo"]], pg.evaluate(INK, [PINK_RGB, ".folha .escolhas"]))
+        pg.wait_for_selector(".page-sheet [data-a=lote-quem][data-v='person.ana']")
+        self.colors(pg, ".page-sheet [data-a=lote-quem][data-v='person.ana']", ".page-sheet [data-a=lote-quem][data-v='person.beto']", "Alterar vários")
+        self.assertEqual(pg.evaluate(RULER, [".page-sheet [data-a=lote-quem][data-v='person.ana']", ".page-sheet [data-a=lote-quem][data-v='__todos__']"]), [], "a pessoa igual ao Todos")
+        pg.click(".page-sheet [data-a=lote-quem][data-v='person.ana']")
+        pg.wait_for_selector(".page-sheet [data-a=lote-quem][data-v='person.ana'].on")
+        ana = pg.evaluate(BUTTON, ".page-sheet [data-a=lote-quem][data-v='person.ana']")
+        self.assertEqual([ana["borda"], ana["fundo"]], pg.evaluate(INK, [PINK_RGB, ".page-sheet .choices"]))
         self.default_value(pg, "Alterar vários")
 
     def test_quem_recebe(self):

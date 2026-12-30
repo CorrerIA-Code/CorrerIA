@@ -31,15 +31,15 @@ class Screen1135(unittest.TestCase):
 
     def test_a_garantia_em_botoes_sem_o_campo_de_texto(self):
         self.assertIn('const WARRANTIES = [["", "Sem garantia", "close"], ["12", "Em 1 ano", "calendar"], ["24", "Em 2 anos", "calendar"], ["outra", "Outra data", "calendar"]];', self.js)
-        self.assertIn('<input type="hidden" id="f-gar" name="warranty" value="${F.warranty}">', self.js)
+        self.assertIn('<input type="hidden" id="f-warranty" name="warranty" value="${F.warranty}">', self.js)
         self.assertNotIn('placeholder="DD/MM/AAAA"', self.js)
         self.assertNotIn("garMask", self.js)
         self.assertIn("F.warranty = t.value ? warBr(inMonths(+t.value)) : \"\";", self.js)
 
     def test_buscar_com_o_abrir_tudo_dos_grupos(self):
-        self.assertRegex(self.js, r'<section class="sbar">\s*<div class="busca-linha">\s*<form data-form="search" role="search">\$\{searchFor\(')
+        self.assertRegex(self.js, r'<section class="sbar">\s*<div class="search-line">\s*<form data-form="search" role="search">\$\{searchFor\(')
         self.assertIn('${foldGroups("#results")', self.js)
-        self.assertIn(".busca-linha > .busca-rapida, .busca-linha > form { flex: 1; min-width: 0; }", self.css)
+        self.assertIn(".search-line > .search-quick, .search-line > form { flex: 1; min-width: 0; }", self.css)
 
 
 if __name__ == "__main__":

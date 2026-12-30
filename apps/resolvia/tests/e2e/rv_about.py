@@ -60,14 +60,14 @@ async def main():
             why = " ".join((await a.locator(".about-why").inner_text()).split())
             check("programador sem tempo" in why and "IA para rodar tudo isso aqui" in why, f"{tag}: why CorrerIA")
             # Novidades da versão: this version at sight, the others in a line that folds
-            nov = a.locator(".about-nov")
-            vs = [t.strip() for t in await nov.locator(".nov-v").all_inner_texts()]
-            check(vs[:1] == [f"Versão {VERSION}"] and len(vs) == 6 and await nov.locator(".nov-l").first.locator("li").count() > 0, f"{tag}: the news of this version ({vs})")
-            check(not await nov.locator(".nov-velhas").is_visible(), f"{tag}: the ones before start closed")
-            await nov.locator(".agrupar-l").click(); await pg.wait_for_timeout(200)
-            check(await nov.locator(".nov-velhas").is_visible() and await nov.locator(".agrupar-l").get_attribute("aria-expanded") == "true", f"{tag}: a tap shows them")
-            await nov.locator(".agrupar-l").click(); await pg.wait_for_timeout(200)
-            check(not await nov.locator(".nov-velhas").is_visible(), f"{tag}: and another hides them")
+            nov = a.locator(".about-news")
+            vs = [t.strip() for t in await nov.locator(".news-v").all_inner_texts()]
+            check(vs[:1] == [f"Versão {VERSION}"] and len(vs) == 6 and await nov.locator(".news-l").first.locator("li").count() > 0, f"{tag}: the news of this version ({vs})")
+            check(not await nov.locator(".news-old").is_visible(), f"{tag}: the ones before start closed")
+            await nov.locator(".grouping-l").click(); await pg.wait_for_timeout(200)
+            check(await nov.locator(".news-old").is_visible() and await nov.locator(".grouping-l").get_attribute("aria-expanded") == "true", f"{tag}: a tap shows them")
+            await nov.locator(".grouping-l").click(); await pg.wait_for_timeout(200)
+            check(not await nov.locator(".news-old").is_visible(), f"{tag}: and another hides them")
             rows = a.locator(".about-apps .ab-row")
             hrefs = [await rows.nth(i).get_attribute("href") for i in range(await rows.count())]
             check(hrefs == [page_of(r) for _, r in APPS], f"{tag}: the eight apps, each to its GitHub ({hrefs})")

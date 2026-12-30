@@ -264,7 +264,7 @@ async def main():
         light_power = lambda: [l for l in gdata(data)["lancamentos"] if l.get("recorrencia") == "r-luz" and l["pago"]]
         goes = lambda: list((kept(data)["app"].get("pagar_em") or {}).values())
         async def in_month(d):
-            cal = a.locator(".sheet .pagar-mes .cal")
+            cal = a.locator(".sheet .pay-month .cal")
             await cal.wait_for(timeout=5000)
             for _ in range(24):
                 cur = await cal.locator(".cal-head").get_attribute("data-month")
@@ -273,11 +273,11 @@ async def main():
             return cal.locator(f".cal-day[data-d='{d.isoformat()}']")
         await a.locator(".toast").wait_for(state="hidden", timeout=15000)
         await a.locator(".bill", has_text="Conta de luz").first.locator(".bill-main").click(); await A.wait_for_timeout(400)
-        await a.locator(".sheet .pagar-quando", has_text="Outro dia").click()
+        await a.locator(".sheet .pay-when", has_text="Outro dia").click()
         far, before = today + datetime.timedelta(days=40), today - datetime.timedelta(days=2)
         await (await in_month(far)).click()
         await wait_for(lambda: goes() == [far.isoformat()], "Outro dia ahead: the day to pay is kept")
-        marked = a.locator(".sheet .pagar-quando.on")
+        marked = a.locator(".sheet .pay-when.on")
         check(await marked.count() == 1 and f"{far.day} de " in await marked.inner_text() and (await marked.bounding_box())["height"] <= 51 and not light_power(), f"and its button says the day, in one line ({await marked.inner_text()})")
         await A.screenshot(path=f"{SP}/shots/crm-outro-dia.png")
         await marked.click()
@@ -344,7 +344,7 @@ async def main():
         async def davi_says(): return "Avisa no celular de Davi" in await a.locator("#pessoas .person-row", has_text="Mimi").inner_text()
         await wait_for(davi_says, "the line of Mimi says Davi")
         await a.locator("#pessoas .person-row", has_text="Mimi").click(); await A.wait_for_timeout(400)
-        await a.locator(".sheet .aviso-test").click()
+        await a.locator(".sheet .notice-test").click()
         await wait_for(lambda: any(x.get("data", {}).get("tag") == "cronologia-teste" and x["service"] == "mobile_app_celular_do_davi" for x in get("http://127.0.0.1:8123/dev/notifications")), "Testar sends a test alert")
         tn = [x for x in get("http://127.0.0.1:8123/dev/notifications") if x.get("data", {}).get("tag") == "cronologia-teste"][-1]
         acts = tn["data"].get("actions") or []

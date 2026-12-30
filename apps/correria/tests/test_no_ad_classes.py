@@ -21,7 +21,7 @@ class NoAdClasses(unittest.TestCase):
     def test_o_menu_usa_nv(self):
         with open(os.path.join(WWW, "app.js"), encoding="utf-8") as f:
             s = f.read()
-        for c in ("nv-menu", "nv-caixa", "nv-app", "nv-t", "nv-sub", "nv-op", "nv-janela"):
+        for c in ("add-menu-list", "add-menu-box", "add-menu-app", "add-menu-t", "add-menu-sub", "add-menu-op", "add-menu-window"):
             self.assertIn(c, s)
 
 

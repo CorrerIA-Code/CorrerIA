@@ -196,12 +196,12 @@ ${body}</html>`, { "content-type": "text/html; charset=utf-8", ...extra });
       return this._shellUi(res, who);
     }
     if (who && !who.demo && this.haNaTela) return this._go(res, this.haNaTela + p + q); // um endereço do Home Assistant, como /config/zone
-    return this._page(res, 404, "Não achei esta página", `<body><main class="caixa"><h1>Não achei esta página</h1><a class="btn" href="${ROOT}">Abrir o CorrerIA</a></main></body>`);
+    return this._page(res, 404, "Não achei esta página", `<body><main class="box"><h1>Não achei esta página</h1><a class="btn" href="${ROOT}">Abrir o CorrerIA</a></main></body>`);
   }
 
   _shellUi(res, who) {
     const apps = (who.demo ? this.demo.apps : this.apps).filter((a) => this.canOpen(a, who)).map((a) => ({ id: a.id, nome: a.nome, tela: `${a.tela}/`, endereco: shellUi(a.id) }));
-    this._page(res, 200, "CorrerIA", `<body class="casca"><home-assistant></home-assistant><script type="module" src="${HERE}/shell.js?v=${html(this.versao)}"></script></body>`,
+    this._page(res, 200, "CorrerIA", `<body class="shell"><home-assistant></home-assistant><script type="module" src="${HERE}/shell.js?v=${html(this.versao)}"></script></body>`,
       { apps, pessoa: { id: who.login, nome: who.nome, admin: who.admin }, ha: who.demo ? "" : this.haNaTela, base: who.demo ? "ha" : this.casa.base, aparelhos: who.demo || !!this.casa.endereco, site: HERE, demo: !!who.demo });
   }
 
@@ -242,7 +242,7 @@ ${body}</html>`, { "content-type": "text/html; charset=utf-8", ...extra });
     if (!who) {
       const doc = ["document", "iframe"].includes(String(req.headers["sec-fetch-dest"] || "")) || /text\/html/.test(req.headers.accept || "");
       if (!doc) return this._json(res, 401, { erro: "Entre de novo no site." });
-      return this._page(res, 401, "Entre de novo", `<body><main class="caixa"><h1>Entre de novo</h1><p>Faz tempo que este aparelho não abre o site.</p><a class="btn pri" href="${HERE}/entrar" target="_top">Entrar</a></main></body>`, null,
+      return this._page(res, 401, "Entre de novo", `<body><main class="box"><h1>Entre de novo</h1><p>Faz tempo que este aparelho não abre o site.</p><a class="btn pri" href="${HERE}/entrar" target="_top">Entrar</a></main></body>`, null,
         { "x-frame-options": "SAMEORIGIN", "content-security-policy": CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'") });
     }
     if (!!app.demo !== !!who.demo || this._blocked(path)) return this._answer(res, 404, ""); // a casa demo e a de verdade nunca se cruzam
@@ -279,7 +279,7 @@ ${body}</html>`, { "content-type": "text/html; charset=utf-8", ...extra });
         this.log(`Portão: ${app ? app.nome : "o CorrerIA"} não respondeu:`, e.message);
         const name = app ? app.nome : "CorrerIA";
         if (!/text\/html/.test(req.headers.accept || "")) return this._json(res, 502, { erro: `O ${name} não respondeu. Tente de novo.` });
-        this._page(res, 502, `${name} não respondeu`, `<body><main class="caixa"><h1>O ${name} não respondeu</h1><p>Se ele acabou de ligar ou de atualizar, espere um minuto.</p><a class="btn pri" href="">Tentar de novo</a></main></body>`, null,
+        this._page(res, 502, `${name} não respondeu`, `<body><main class="box"><h1>O ${name} não respondeu</h1><p>Se ele acabou de ligar ou de atualizar, espere um minuto.</p><a class="btn pri" href="">Tentar de novo</a></main></body>`, null,
           { "x-frame-options": "SAMEORIGIN", "content-security-policy": CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'") });
       });
       res.on("close", () => src.destroy());
@@ -338,7 +338,7 @@ ${body}</html>`, { "content-type": "text/html; charset=utf-8", ...extra });
   async daqui(req, res, p, q) {
     if (p.startsWith("/api/")) return this.api(req, res, p.slice(5));
     if (req.method !== "GET" && req.method !== "HEAD") return this._answer(res, 405, "");
-    const screen = (name, title, data) => this._page(res, 200, title, `<body><main id="tela" class="caixa"></main><script type="module" src="${HERE}/site.js?v=${html(this.versao)}"></script></body>`, { tela: name, raiz: HERE, senha: PASSWORD_MIN, ...data });
+    const screen = (name, title, data) => this._page(res, 200, title, `<body><main id="screen" class="box"></main><script type="module" src="${HERE}/site.js?v=${html(this.versao)}"></script></body>`, { tela: name, raiz: HERE, senha: PASSWORD_MIN, ...data });
     if (p === "/vivo") return this._answer(res, 200, "ok", { "content-type": "text/plain", "cache-control": "no-store" }); // para o Docker saber que abriu
     if (p === "/entrar") {
       const goBack = this._goBack(q.get("voltar"));

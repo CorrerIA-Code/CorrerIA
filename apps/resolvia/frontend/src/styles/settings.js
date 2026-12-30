@@ -22,11 +22,11 @@ export const settingsStyles = css`
   }
   /* 2.126.0 (o Adicionar do CorrerIA, ?novo=item&janela=1): a página é a janela (o CorrerIA põe a moldura): na página toda,
      com o fundo do cartão, sem a sombra escura atrás */
-  .root.janela .scrim {
+  .root.window .scrim {
     display: none;
   }
-  .root.janela .sheet,
-  .root.janela .janela-vazia {
+  .root.window .sheet,
+  .root.window .window-empty {
     position: fixed;
     inset: 0;
     max-width: none;
@@ -38,12 +38,12 @@ export const settingsStyles = css`
     border-radius: 0;
     box-shadow: none;
     animation: none;
-    --pe-baixo: calc(22px + env(safe-area-inset-bottom, 0px));
-    padding: 10px 20px var(--pe-baixo);
+    --footer-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 20px var(--footer-bottom);
   }
   /* A janela é a página toda: o aviso, no alto, em qualquer largura */
-  .root.janela .toast,
-  .root.janela .toast.has-sheet {
+  .root.window .toast,
+  .root.window .toast.has-sheet {
     left: 50%;
     top: calc(16px + env(safe-area-inset-top, 0px));
     bottom: auto;
@@ -161,12 +161,12 @@ export const settingsStyles = css`
   }
   /* Repete: o jeito (Não, Depois de concluir, Dias da semana, Todo mês) e, embaixo, o que vale dele; os dias da semana em bolinhas D S T Q Q S S,
      como na CronologIA */
-  .chip-row.grid.rep-modos {
+  .chip-row.grid.rep-modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .chip-row.grid.rep-sub,
   .field .wdp-row,
-  .field .rep-modos + .time-row {
+  .field .rep-modes + .time-row {
     margin-top: 10px;
   }
   .field .wdp-row {
@@ -241,12 +241,12 @@ export const settingsStyles = css`
     display: block;
   }
   /* Anexos: cada anexo numa linha (a foto pequena ou o PDF, o nome, tipo · tamanho · data e o que fazer) */
-  .anexo-list {
+  .attachment-list {
     display: grid;
     gap: 8px;
     margin-top: 10px;
   }
-  .anexo {
+  .attachment {
     display: grid;
     grid-template-columns: 56px minmax(0, 1fr);
     gap: 4px 12px;
@@ -256,12 +256,12 @@ export const settingsStyles = css`
     border-radius: 14px;
     background: var(--rv-surface);
   }
-  .anexo.busy {
+  .attachment.busy {
     grid-template-columns: auto 1fr;
     color: var(--rv-muted);
     min-height: 40px;
   }
-  .anexo-thumb {
+  .attachment-thumb {
     width: 56px;
     height: 56px;
     border-radius: 10px;
@@ -273,58 +273,58 @@ export const settingsStyles = css`
     border: 1px solid var(--rv-line);
     color: var(--rv-text-2);
   }
-  .anexo-thumb img {
+  .attachment-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
-  .anexo-thumb.pdf .i {
+  .attachment-thumb.pdf .i {
     width: 26px;
     height: 26px;
   }
-  .anexo-txt {
+  .attachment-txt {
     display: grid;
     min-width: 0;
     gap: 2px;
   }
-  .anexo-nome {
+  .attachment-name {
     font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .anexo-meta,
-  .anexo-nb {
+  .attachment-meta,
+  .attachment-nb {
     font-size: 13px;
     color: var(--rv-muted);
   }
-  .anexo-nb.erro {
+  .attachment-nb.error {
     color: var(--rv-late-ink);
   }
-  .anexo-acts,
-  .anexo-confirma,
-  .anexo-sug {
+  .attachment-acts,
+  .attachment-confirm,
+  .attachment-sug {
     grid-column: 1 / -1;
   }
-  .anexo-acts {
+  .attachment-acts {
     display: flex;
     flex-wrap: wrap;
     gap: 0 14px;
   }
-  .anexo-acts .text-btn {
+  .attachment-acts .text-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     min-height: 40px;
     text-decoration: none;
   }
-  .anexo-acts .text-btn .i {
+  .attachment-acts .text-btn .i {
     width: 18px;
     height: 18px;
   }
-  .anexo-confirma,
-  .anexo-sug {
+  .attachment-confirm,
+  .attachment-sug {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -333,53 +333,53 @@ export const settingsStyles = css`
     border-radius: 10px;
     background: var(--rv-bg);
   }
-  .anexo-confirma > span {
+  .attachment-confirm > span {
     flex: 1 1 100%;
   }
-  .anexo-sug {
+  .attachment-sug {
     display: grid;
   }
-  .anexo-sug-t {
+  .attachment-sug-t {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-weight: 600;
   }
-  .anexo-sug-t .i {
+  .attachment-sug-t .i {
     width: 18px;
     height: 18px;
   }
-  .anexo-sug-l {
+  .attachment-sug-l {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
   }
-  .anexo-sug-l > span {
+  .attachment-sug-l > span {
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .anexo-sug > .text-btn {
+  .attachment-sug > .text-btn {
     justify-self: start;
   }
   /* Pela largura da lista, não da tela (a mesma linha fica na ficha, na janela e no celular). De 720 px: uma linha só, a foto, o nome (com o tipo
      embaixo) e os botões na direita; de 480 a 719: os botões embaixo, dois por linha e da mesma largura (um que não cabe na metade vai sozinho; o
      último, sozinho, fica na metade); abaixo de 480, como era */
-  .anexo-list {
+  .attachment-list {
     container: anexos / inline-size;
   }
   @container anexos (min-width: 480px) and (max-width: 719.98px) {
-    .anexo > .anexo-acts:has(> :nth-child(2)) > * {
+    .attachment > .attachment-acts:has(> :nth-child(2)) > * {
       flex: 0 0 calc(50% - 7.5px);
       min-width: max-content;
       white-space: nowrap;
     }
   }
   @container anexos (min-width: 720px) {
-    .anexo {
+    .attachment {
       grid-template-columns: 56px minmax(0, 1fr) auto;
     }
-    .anexo > .anexo-acts {
+    .attachment > .attachment-acts {
       grid-column: 3;
       flex-wrap: nowrap;
       white-space: nowrap;
@@ -402,7 +402,7 @@ export const settingsStyles = css`
     object-fit: contain;
     border-radius: 8px;
   }
-  .photo-falta {
+  .photo-missing {
     margin: 0;
     color: #fff;
     font-size: 15px;
@@ -421,7 +421,7 @@ export const settingsStyles = css`
   /* Dados: the buttons of the family (the GerencIA is the model): the width of the card on the phone (250 px from
      1000 px on), the same height, the icon beside the text; Criar backup full, the others with a border, Apagar tudo red */
   .opts .btn,
-  .fila > .sec-actions .btn,
+  .queue > .sec-actions .btn,
   #dados .opts .btn,
   #dados .sec-actions .btn {
     flex: 1 1 100%;
@@ -434,14 +434,14 @@ export const settingsStyles = css`
   }
   @media (min-width: 1000px) {
     .opts .btn,
-    .fila > .sec-actions .btn,
+    .queue > .sec-actions .btn,
     #dados .opts .btn,
     #dados .sec-actions .btn {
       flex: none;
       width: 280px;
       max-width: 100%;
     }
-    .fila > .sec-actions,
+    .queue > .sec-actions,
     #dados .sec-actions:not(.two) {
       display: flex;
       justify-content: flex-end;
@@ -493,7 +493,7 @@ export const settingsStyles = css`
     margin: 0;
     box-shadow: 0 0 0 6px var(--rv-bg);
   }
-  .tabs-fim .i {
+  .tabs-end .i {
     width: 18px;
     height: 18px;
   }
@@ -546,7 +546,7 @@ export const settingsStyles = css`
     line-height: 1.25;
     overflow-wrap: break-word;
   }
-  .side-dobra .i {
+  .side-fold .i {
     width: 20px;
     height: 20px;
   }

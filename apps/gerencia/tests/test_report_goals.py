@@ -129,7 +129,7 @@ class TestPageAndPdf(unittest.TestCase):
         self.assertIn(f'href="relatorio-oportunidades.pdf?mostrar=oportunidades" download="oportunidades-{date.today().isoformat()}-oportunidades.pdf"', h)
         self.assertIn("LCI Banco Lua", h)
         self.assertNotIn("Sala VIP", h)
-        self.assertIn('<footer class="marca">', h)
+        self.assertIn('<footer class="brand-mark">', h)
         self.assertEqual(h.count(" às "), 1)
 
     def test_parte_que_a_tela_mostra(self):
@@ -143,7 +143,7 @@ class TestPageAndPdf(unittest.TestCase):
         self.assertIn("Sala VIP", h)
         self.assertIn('<span class=obar aria-hidden=true><i style="width:37.0%"></i></span>', h, "a barra do que já foi usado")
         self.assertNotIn("<small></small>", h)
-        self.assertNotIn('class="filtro"', h)
+        self.assertNotIn('class="filter"', h)
 
     def test_o_r_cifrao_preso_ao_numero(self):
         """Nas três páginas, o R$ não fica sozinho no fim da linha; o PDF e o texto das ferramentas seguem com o espaço comum."""
@@ -157,7 +157,7 @@ class TestPageAndPdf(unittest.TestCase):
 
     def test_pagina_vazia(self):
         h = S.generate_ob_report(S.empty(), None, "tudo", inputs_data=NOTHING).decode()
-        self.assertIn('<p class="vazio">Nenhum benefício nem oportunidade. Cadastre em Mais › Benefícios.</p>', h)
+        self.assertIn('<p class="empty-text">Nenhum benefício nem oportunidade. Cadastre em Mais › Benefícios.</p>', h)
 
     def test_pdf(self):
         d, ins = home()
@@ -191,7 +191,7 @@ if __name__ == "__main__":
 
 class TestSummaryWithIcons1155(unittest.TestCase):
     """Cada número do resumo com o ícone e o nome em cima e o número embaixo; o que conta quantos de um total, com o anel."""
-    BOARD = r'<div(?: class="com-anel")?><span class="hic"><svg class="i"[^>]*>.*?</svg></span><span class="rt">([^<]+)</span><b>([^<]+)</b>'
+    BOARD = r'<div(?: class="with-ring")?><span class="hic"><svg class="i"[^>]*>.*?</svg></span><span class="rt">([^<]+)</span><b>([^<]+)</b>'
 
     def test_oportunidades_e_beneficios(self):
         d, ins = home()
@@ -200,9 +200,9 @@ class TestSummaryWithIcons1155(unittest.TestCase):
         findings = re.findall(self.BOARD, h)
         self.assertEqual([n for n, _ in findings], [n for n, _ in r["resumo"]], "um quadro com ícone para cada número")
         self.assertEqual(dict(findings)["Metas que já dão"], "0", "o número, e o «de 4» no anel")
-        self.assertIn('<span class="anel" role="img" aria-label="0 de 4">', h)
+        self.assertIn('<span class="progress-ring" role="img" aria-label="0 de 4">', h)
         self.assertIn("<b>0/4</b></span></div>", h)
-        self.assertEqual(h.count('class="com-anel"'), 1, "o anel só no que conta quantos de quantos")
+        self.assertEqual(h.count('class="with-ring"'), 1, "o anel só no que conta quantos de quantos")
 
     def test_patrimonio(self):
         h = S.generate_report(S.empty(), "claro").decode()
@@ -212,11 +212,11 @@ class TestSummaryWithIcons1155(unittest.TestCase):
 
     def test_o_quadro(self):
         all_items = S.board_summary("Metas que já dão", "4 de 4")
-        self.assertIn('<span class="anel ok" role="img" aria-label="4 de 4">', all_items, "verde com todas")
+        self.assertIn('<span class="progress-ring ok" role="img" aria-label="4 de 4">', all_items, "verde com todas")
         self.assertNotIn("stroke-dasharray", S.board_summary("Metas que já dão", "0 de 3"), "sem nenhuma, só o fundo")
-        self.assertIn('class="anel longo"', S.board_summary("Metas que já dão", "12 de 100"), "a letra menor com mais de 5 letras")
-        self.assertIn('class="anel ok"', S.board_summary("X", "0 de 0"), "sem nenhuma, nada falta")
-        self.assertIn("<b class=longo>", S.board_summary("Patrimônio", "R$\u00a01.218.500,00"), "um milhão cabe no cartão do celular")
+        self.assertIn('class="progress-ring long"', S.board_summary("Metas que já dão", "12 de 100"), "a letra menor com mais de 5 letras")
+        self.assertIn('class="progress-ring ok"', S.board_summary("X", "0 de 0"), "sem nenhuma, nada falta")
+        self.assertIn("<b class=long>", S.board_summary("Patrimônio", "R$\u00a01.218.500,00"), "um milhão cabe no cartão do celular")
         self.assertIn("<b>R$", S.board_summary("Patrimônio", "R$\u00a0999.999,99"))
         strange = S.board_summary("<b>", "<script>")
         self.assertIn('<span class="rt">&lt;b&gt;</span><b>&lt;script&gt;</b>', strange)
@@ -224,7 +224,7 @@ class TestSummaryWithIcons1155(unittest.TestCase):
 
     def test_o_visual(self):
         css = S.CSS_REPORT
-        self.assertIn(".resumo div{display:grid;grid-template-columns:30px minmax(0,1fr);", css)
-        self.assertIn(".resumo div > b{grid-column:1/-1;", css, "o número na largura toda, embaixo")
-        self.assertIn(".resumo .com-anel > .anel{grid-column:3;grid-row:2}", css, "o anel ao lado do número")
-        self.assertIn(".anel{position:relative;width:44px;height:44px;", css)
+        self.assertIn(".overview div{display:grid;grid-template-columns:30px minmax(0,1fr);", css)
+        self.assertIn(".overview div > b{grid-column:1/-1;", css, "o número na largura toda, embaixo")
+        self.assertIn(".overview .with-ring > .progress-ring{grid-column:3;grid-row:2}", css, "o anel ao lado do número")
+        self.assertIn(".progress-ring{position:relative;width:44px;height:44px;", css)

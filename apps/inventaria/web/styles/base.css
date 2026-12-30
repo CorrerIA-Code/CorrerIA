@@ -38,12 +38,12 @@
   --bar: #3a4148;
   --danger: var(--light-danger);
   --danger-ink: var(--light-danger-ink);
-  --acaba-semana: #8a5a00;
-  --acaba-mes: #0a62c9;
-  --conta: var(--danger); /* O número ao lado do Agora */
-  --conta-ink: #ffffff;
-  --amei: #c2255c; /* O coração do Amei */
-  --amei-soft: #fdeaf1;
+  --ends-week: #8a5a00;
+  --ends-month: #0a62c9;
+  --account: var(--danger); /* O número ao lado do Agora */
+  --account-ink: #ffffff;
+  --loved: #c2255c; /* O coração do Amei */
+  --loved-soft: #fdeaf1;
   --danger-soft: #fdecea;
   --ok: var(--light-good);
   --focus: var(--a-text);
@@ -59,7 +59,7 @@
   --r-sm: 6px;
   --r: 12px;
   --r-card: 20px;
-  --r-foto: 8px; /* as fotos, que ficam como eram */
+  --r-photo: 8px; /* as fotos, que ficam como eram */
   --r-lg: 14px;
   --side-w: 272px;
   color-scheme: light;
@@ -79,7 +79,7 @@
     --tag-edge: var(--a-edge-d);
     --tag-ring: var(--a-ring-d);
     --tag-soft: var(--a-soft-d);
-    --tag-text: var(--a-claro, var(--a));
+    --tag-text: var(--a-light, var(--a));
     --warn-edge: #b38f00;
     --warn-soft: #3b3417;
     --sw-edge: transparent;
@@ -87,11 +87,11 @@
     --bar: #c9cfd5;
     --danger: var(--dark-danger);
     --danger-ink: var(--danger);
-    --acaba-semana: #f5c400;
-    --acaba-mes: #6cb6ff;
-    --conta-ink: #1a0806;
-    --amei: #ff8fb3;
-    --amei-soft: #3d1f2a;
+    --ends-week: #f5c400;
+    --ends-month: #6cb6ff;
+    --account-ink: #1a0806;
+    --loved: #ff8fb3;
+    --loved-soft: #3d1f2a;
     --danger-soft: #3a1f1d;
     --ok: var(--dark-good);
     --focus: var(--a);
@@ -116,7 +116,7 @@
   --tag-edge: var(--a-edge-d);
   --tag-ring: var(--a-ring-d);
   --tag-soft: var(--a-soft-d);
-  --tag-text: var(--a-claro, var(--a));
+  --tag-text: var(--a-light, var(--a));
   --warn-edge: #b38f00;
   --warn-soft: #3b3417;
   --sw-edge: transparent;
@@ -124,11 +124,11 @@
   --bar: #c9cfd5;
   --danger: var(--dark-danger);
   --danger-ink: var(--danger);
-  --acaba-semana: #f5c400;
-  --acaba-mes: #6cb6ff;
-  --conta-ink: #1a0806;
-  --amei: #ff8fb3;
-  --amei-soft: #3d1f2a;
+  --ends-week: #f5c400;
+  --ends-month: #6cb6ff;
+  --account-ink: #1a0806;
+  --loved: #ff8fb3;
+  --loved-soft: #3d1f2a;
   --danger-soft: #3a1f1d;
   --ok: var(--dark-good);
   --focus: var(--a);
@@ -144,7 +144,7 @@
    cada uma, as mesmas do CronologIA. Cada cor traz o preenchimento, a borda, o anel do ilhós e o fundo suave; os nomes com -d
    são do modo escuro. O texto sobre a cor é sempre escuro (--tag-ink). As amostras do seletor usam as mesmas regras. */
 :root, [data-accent="ouro"] { --a: #f2c14e; --a-text: #8a6100; --a-hover: #f4ca69; --a-edge: #d0a643; --a-edge-d: #ae8b38; --a-ring: #f8dd9e; --a-ring-d: #f7db98; --a-soft: #fdf4df; --a-soft-d: #433e2e; }
-:root[data-accent="vermelho"] { --a-claro: #ff7268; } /* a letra no tema escuro: mais clara, se lê também sobre o fundo clarinho da cor */
+:root[data-accent="vermelho"] { --a-light: #ff7268; } /* a letra no tema escuro: mais clara, se lê também sobre o fundo clarinho da cor */
 [data-accent="vermelho"] { --a: #ff5a4f; --a-text: #c42a1f; --a-hover: #ff7369; --a-edge: #db4d44; --a-edge-d: #b84139; --a-ring: #ffa49e; --a-ring-d: #ff9f99; --a-soft: #ffe1df; --a-soft-d: #452c2e; }
 [data-accent="coral"] { --a: #ff8a65; --a-text: #b23909; --a-hover: #ff9c7c; --a-edge: #db7757; --a-edge-d: #b86349; --a-ring: #ffbfaa; --a-ring-d: #ffbba6; --a-soft: #ffeae3; --a-soft-d: #453532; }
 [data-accent="laranja"] { --a: #ffa23e; --a-text: #a34a07; --a-hover: #ffb05b; --a-edge: #db8b35; --a-edge-d: #b8752d; --a-ring: #ffcc95; --a-ring-d: #ffc98f; --a-soft: #ffeedc; --a-soft-d: #45392b; }
@@ -219,27 +219,27 @@ button { cursor: pointer; }
 .nav a:hover, .side-room:hover { background: var(--surface-2); } /* na barra lateral, só o fundo claro */
 .nav a[aria-current="page"], .side-room[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: inset 3px 0 0 var(--tag); }
 .nav kbd { margin-left: auto; }
-/* O nome do app e o botão que recolhe a barra do lado. Recolhida (.lado-curto, só no computador), ficam os ícones, com o nome da tela na dica, e o
+/* O nome do app e o botão que recolhe a barra do lado. Recolhida (.side-short, só no computador), ficam os ícones, com o nome da tela na dica, e o
    número no canto do ícone; as listas, o Procurar e a versão voltam com a barra aberta */
-.side-alto { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
-.side-alto > .brand { flex: 1; min-width: 0; padding: 4px 10px; }
-.side-dobra { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r); color: var(--muted); }
-.side-dobra .ic { width: 20px; height: 20px; }
+.side-upper { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
+.side-upper > .brand { flex: 1; min-width: 0; padding: 4px 10px; }
+.side-fold { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r); color: var(--muted); }
+.side-fold .ic { width: 20px; height: 20px; }
 @media (min-width: 1000px) {
-  .lado-curto .side { padding-left: 14px; padding-right: 13px; }
-  .lado-curto .side > :not(.side-alto, .nav) { display: none; }
-  .lado-curto .side-alto { flex-direction: column; }
-  .lado-curto .side-alto > .brand { flex: none; width: auto; padding: 4px 0; }
-  .lado-curto .side .brand .app-ic { display: block; margin: 0; }
-  .lado-curto .side .nav a { position: relative; justify-content: center; padding: 8px 0; }
-  .lado-curto .side .nav a > span:not(.side-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .lado-curto .side .nav a > .side-badge { position: absolute; top: 0; left: calc(50% + 2px); margin: 0; box-shadow: 0 0 0 2px var(--paper); }
-  .lado-curto .side .nav kbd { display: none; }
+  .side-short .side { padding-left: 14px; padding-right: 13px; }
+  .side-short .side > :not(.side-upper, .nav) { display: none; }
+  .side-short .side-upper { flex-direction: column; }
+  .side-short .side-upper > .brand { flex: none; width: auto; padding: 4px 0; }
+  .side-short .side .brand .app-ic { display: block; margin: 0; }
+  .side-short .side .nav a { position: relative; justify-content: center; padding: 8px 0; }
+  .side-short .side .nav a > span:not(.side-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .side-short .side .nav a > .side-badge { position: absolute; top: 0; left: calc(50% + 2px); margin: 0; box-shadow: 0 0 0 2px var(--paper); }
+  .side-short .side .nav kbd { display: none; }
 }
 /* O número do que pede ação, na barra lateral e na aba do celular, com as medidas do .side-badge e do .badge do ResolvIA */
 .side-badge, .tabbar .badge {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 22px; height: 20px; padding: 0 6px;
-  border-radius: 11px; background: var(--conta); color: var(--conta-ink); font: 600 13px/1 var(--font-c); font-variant-numeric: tabular-nums;
+  border-radius: 11px; background: var(--account); color: var(--account-ink); font: 600 13px/1 var(--font-c); font-variant-numeric: tabular-nums;
 }
 .side-badge { margin-left: auto; }
 kbd { font: 500 12px/1 var(--font); color: var(--muted); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; background: var(--surface); }
@@ -248,11 +248,11 @@ kbd { font: 500 12px/1 var(--font); color: var(--muted); border: 1px solid var(-
 .side-h span { font-size: 13px; color: var(--muted); }
 .side-rooms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; } /* Um cômodo de nome comprido não empurra os valores para fora */
 /* O Procurar dos cômodos da barra lateral, como o do ResolvIA e do CorrerIA */
-.side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 0 10px; min-height: 40px; border: 1px solid var(--field-line); border-radius: var(--r); color: var(--muted); background: var(--surface-2); }
-.side-busca:focus-within { outline: 2px solid var(--focus); outline-offset: 0; border-color: transparent; }
-.side-busca input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); outline: none; }
-.side-room[hidden], .side-vazio[hidden] { display: none !important; }
-.side-vazio { margin: 4px 10px 8px; font-size: 13px; color: var(--muted); }
+.side-search { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 0 10px; min-height: 40px; border: 1px solid var(--field-line); border-radius: var(--r); color: var(--muted); background: var(--surface-2); }
+.side-search:focus-within { outline: 2px solid var(--focus); outline-offset: 0; border-color: transparent; }
+.side-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); outline: none; }
+.side-room[hidden], .side-empty[hidden] { display: none !important; }
+.side-empty { margin: 4px 10px 8px; font-size: 13px; color: var(--muted); }
 .side-room { min-height: 38px; padding: 6px 10px; font-weight: 400; }
 .side-room .mt { min-width: 53px; } /* Os nomes começam no mesmo ponto, com o código de 3 ou de 4 letras */
 button.side-room { width: 100%; border: 0; background: none; text-align: left; font: inherit; color: var(--muted); }

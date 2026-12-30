@@ -28,7 +28,7 @@ export function openRoomNew() {
           ${colorField("rn-cor", freeRoomColor())}
           <div class="formerr" data-err hidden></div>
         </div></form>
-        <div class="dlg-f"><button type="button" class="btn outro" data-outro>${ic("plus")}Adicionar e abrir outro</button><button class="btn primary" data-ok>${ic("plus")}Adicionar</button></div></div>`,
+        <div class="dlg-f"><button type="button" class="btn other" data-outro>${ic("plus")}Adicionar e abrir outro</button><button class="btn primary" data-ok>${ic("plus")}Adicionar</button></div></div>`,
   });
   const form = $("[data-rn]", entry.dlg);
   let touched = false;
@@ -74,16 +74,16 @@ export function openRoomEdit(id) {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("rooms", `Editar cômodo`)}</h2><button class="btn ghost icon" data-re="cancel" tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b drop" data-re-form><div class="form">
           ${/* O Escolher fotos (e o Tirar foto) na linha do Nome e do Código */ ""}
-          <div class="row2 re-linha">
+          <div class="row2 re-line">
             <div class="field"><label for="re-name">Nome</label><textarea id="re-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" .value=${valorVivo(R.name)}></textarea></div>
             <div class="field"><label for="re-code">Código</label><input id="re-code" class="input" name="code" maxlength="4" .value=${valorVivo(R.code)}></div>
-            <div class="re-fotos">${CAMERA ? html`<button type="button" class="btn" data-re="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="btn" data-re="upload">${ic("image")}Escolher fotos</button></div>
+            <div class="re-photos">${CAMERA ? html`<button type="button" class="btn" data-re="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="btn" data-re="upload">${ic("image")}Escolher fotos</button></div>
           </div>
           ${colorField("re-cor", R.cor)}
           <div class="field"><span class="lbl">Fotos do cômodo</span><div data-slot="rphotos"></div></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
-        <div class="dlg-f"><button type="button" class="btn danger so-ic" data-re="delete" aria-label="Apagar cômodo" title="${count ? `${before} antes` : "Apagar cômodo"}">${ic("trash")}</button><button type="button" class="btn primary" data-re="save">${ic("check")}Salvar</button></div></div>`,
+        <div class="dlg-f"><button type="button" class="btn danger only-ic" data-re="delete" aria-label="Apagar cômodo" title="${count ? `${before} antes` : "Apagar cômodo"}">${ic("trash")}</button><button type="button" class="btn primary" data-re="save">${ic("check")}Salvar</button></div></div>`,
     guard: storeBy(() => R.dirty, () => save()),
   });
   const dlg = entry.dlg;
@@ -94,7 +94,7 @@ export function openRoomEdit(id) {
           <img src="${src(p.file)}" alt="" loading="lazy" decoding="async">
           <textarea class="input grow" rows="1" data-re-label="${i}" placeholder="Legenda" aria-label="Legenda da foto" data-size="legenda" .value=${valorVivo(p.label || "")}></textarea>
           <button type="button" class="chip" data-re="cover" data-i="${i}" aria-pressed="${R.cover === i}">${ic("image", "sm")}${R.cover === i ? "Capa" : "Usar como capa"}</button>
-          ${R.photos.length > 1 ? handle("foto", p.label || `foto ${i + 1}`) : html`<span class="grip-vazio"></span>`}
+          ${R.photos.length > 1 ? handle("foto", p.label || `foto ${i + 1}`) : html`<span class="grip-empty"></span>`}
           <button type="button" class="btn sm icon danger" data-re="rm" data-i="${i}" tabindex="-1" aria-label="Apagar foto">${ic("trash", "sm")}</button></li>`)}</ul>
         ${R.uploading ? html`<p class="rph-add muted rph-env"><span class="spin sm"></span> Enviando ${plural(R.uploading, "foto", "fotos")}…</p>` : ""}`, $('[data-slot="rphotos"]', dlg));
   };
@@ -129,7 +129,7 @@ export function openRoomEdit(id) {
       const current = e.status === 409 && e.data && e.data.room;
       if (!current) return;
       entry.conflict = current;
-      err.append(buildElement(html`<div class="err-acoes">
+      err.append(buildElement(html`<div class="err-actions">
           <button type="button" class="btn sm" data-re="theirs">${ic("refresh", "sm")}Carregar a versão atual</button>
           <button type="button" class="btn sm" data-re="mine">${ic("check", "sm")}Salvar a minha mesmo assim</button></div>`));
       err.scrollIntoView({ block: "nearest" });

@@ -37,16 +37,16 @@ async def main():
         await pg.goto("http://127.0.0.1:8099/?aba=listas"); await pg.wait_for_timeout(1800)
         a = pg.locator("resolvia-panel")
         # Em Minhas listas, o Procurar filtra as listas pelo nome, ali mesmo, sem ir às Tarefas
-        check(await a.locator("form.home-search").count() == 0 and await a.locator("#busca-minhas").count() == 1, "Minhas listas: its own Procurar")
+        check(await a.locator("form.home-search").count() == 0 and await a.locator("#search-minhas").count() == 1, "Minhas listas: its own Procurar")
         names = await pg.evaluate("() => document.querySelector('resolvia-panel')._visible().map(l => l.name)")
         target = names[0]
-        await a.locator("#busca-minhas").fill(target[:5]); await pg.wait_for_timeout(400)
+        await a.locator("#search-minhas").fill(target[:5]); await pg.wait_for_timeout(400)
         cards = [t.strip() for t in await a.locator(".list-card .lc-title").all_inner_texts()]
         check(await a.locator("input[data-q='buscar']").count() == 0, "it stays in Minhas listas")
         check(cards and all(target[:5].lower() in c.lower() for c in cards), f"only the lists with the name ({target[:5]}: {cards})")
-        await a.locator("#busca-minhas").fill("zzzz nada"); await pg.wait_for_timeout(300)
+        await a.locator("#search-minhas").fill("zzzz nada"); await pg.wait_for_timeout(300)
         check("Nada com esse nome. Tente outra palavra." in await a.locator(".page").inner_text(), "nothing: says so")
-        await a.locator("#busca-minhas").fill(""); await pg.wait_for_timeout(300)
+        await a.locator("#search-minhas").fill(""); await pg.wait_for_timeout(300)
         # the box of the Agora still opens the Tarefas
         await a.locator(".side-link", has_text="Agora").click(); await pg.wait_for_timeout(1200)
         box = a.locator("form.home-search input")
@@ -86,7 +86,7 @@ async def main():
         # Com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
         await a.locator("input[data-q='buscar']").fill("")
         await a.locator(".side-link", has_text="Catálogo").click(); await pg.wait_for_timeout(500)
-        WHERE = """() => { const r = document.querySelector('resolvia-panel').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .busca-rapida kbd')].find((x) => x.getClientRects().length);
+        WHERE = """() => { const r = document.querySelector('resolvia-panel').renderRoot, i = r.activeElement, k = [...r.querySelectorAll('.page .search-box kbd, .page .search-quick kbd')].find((x) => x.getClientRects().length);
             return [i && i.type, (i && i.dataset.q) || '', !!(i && i.closest('.page')), !!k]; }"""
         await a.locator(".page-title").first.click(); await pg.evaluate("() => document.querySelector('resolvia-panel').renderRoot.activeElement?.blur()"); await pg.wait_for_timeout(150)
         before = await pg.evaluate(WHERE); await pg.keyboard.press("/"); await pg.wait_for_timeout(300)

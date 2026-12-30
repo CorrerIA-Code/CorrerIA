@@ -21,7 +21,7 @@ export const usageRest = x => `${x.erros ? `, ${usageNum(x.erros)} com erro` : '
 export const longDayUsage = (d, today) => (USAGE_APP.dia ? USAGE_APP.dia(d, today) : d === today ? 'Hoje' : `${weekday(d)[0].toUpperCase() + weekday(d).slice(1)}, ${d.slice(8, 10)}/${d.slice(5, 7)}`);
 export function boardUsage(name, value, underneath = '', className = '') {
   const A = USAGE_APP;
-  return html`<div class="${A.quadro}${className}"><span class="${A.rotulo}">${name}</span>${A.valor ? A.valor(value) : html`<span class="v">${value}</span>`}${underneath && html`<span class="s${underneath.alerta ? ' alerta' : ''}">${underneath.alerta || underneath}</span>`}</div>`;
+  return html`<div class="${A.quadro}${className}"><span class="${A.rotulo}">${name}</span>${A.valor ? A.valor(value) : html`<span class="v">${value}</span>`}${underneath && html`<span class="s${underneath.alerta ? ' warning' : ''}">${underneath.alerta || underneath}</span>`}</div>`;
 }
 export function boardsUsage(u) {
   const one = (name, t) => boardUsage(name, usageNum(t.chamadas), t.cota ? { alerta: rejectedUsage(t.cota) } : t.erros ? { alerta: `${usageNum(t.erros)} com erro` } : `≈ ${USAGE_APP.mil(t.tokens)} tokens`);
@@ -34,38 +34,38 @@ export function usageBars(u, day) {
   const today = todayUsage(u), max = Math.max(1, ...u.dias.map(x => x.chamadas || 0));
   return u.dias.map(x => {
     const name = `${longDayUsage(x.dia, today)}: ${usageRequests(x.chamadas)}${usageRest(x)}`;
-    return html`<button type="button" class="uso-bar" ${attrs(USAGE_APP.toque(x.dia))} aria-pressed="${x.dia === day}" aria-label="${name}" title="${name}"><i style="height:${x.chamadas ? Math.max(4, Math.round(x.chamadas / max * 100)) : 0}%"></i></button>`;
+    return html`<button type="button" class="usage-bar" ${attrs(USAGE_APP.toque(x.dia))} aria-pressed="${x.dia === day}" aria-label="${name}" title="${name}"><i style="height:${x.chamadas ? Math.max(4, Math.round(x.chamadas / max * 100)) : 0}%"></i></button>`;
   });
 }
-export const usageLegend = u => html`<div class="uso-dias" aria-hidden="true">${u.dias.map(x => html`<span>${x.dia === todayUsage(u) ? 'hoje' : weekday(x.dia)}</span>`)}</div>`;
+export const usageLegend = u => html`<div class="usage-day-count" aria-hidden="true">${u.dias.map(x => html`<span>${x.dia === todayUsage(u) ? 'hoje' : weekday(x.dia)}</span>`)}</div>`;
 export const usageDay = (u, day) => { const x = u.dias.find(d => d.dia === day); return html`${longDayUsage(day, todayUsage(u))}: <b>${usageRequests(x.chamadas)}</b>${usageRest(x)}.`; };
 // um pedido da lista: detalhes, os pedaços da linha de baixo; motivo, o erro que a IA deu
-export const lastUsage = ({ nome: name, ia, erro: error, detalhes: details, motivo: reason }) => html`<li><b>${name}</b>${ia ? html`<span>${ia}</span>` : ''}${error ? html`<span class="r-erro">${error}</span>` : ''}
-  <span class="t">${details.filter(Boolean).join(' · ')}</span>${reason ? html`<span class="uso-motivo">${reason}</span>` : ''}</li>`;
+export const lastUsage = ({ nome: name, ia, erro: error, detalhes: details, motivo: reason }) => html`<li><b>${name}</b>${ia ? html`<span>${ia}</span>` : ''}${error ? html`<span class="r-error">${error}</span>` : ''}
+  <span class="t">${details.filter(Boolean).join(' · ')}</span>${reason ? html`<span class="usage-reason">${reason}</span>` : ''}</li>`;
 export const usageSeconds = s => `${String(s).replace('.', ',')} s`;
 export function usageBody(u, { dia: day, aberto: isOpen, custo: cost = '', notas: notesList = '', ultimos: latest, capHoje: capToday }) {
   const A = USAGE_APP, open = isOpen ?? matchMedia('(min-width: 1000px)').matches;
   // só do outro dia escolhido: os números de hoje já estão no quadrinho
-  const cap = !day || (day === todayUsage(u) && !capToday) ? '' : html`<p class="uso-cap" aria-live="polite">${usageDay(u, day)}</p>`;
-  return html`<div class="uso-cols"><div class="uso-hist"><div class="${A.grade}">${boardsUsage(u)}</div>
-    <div class="uso-chart" role="group" aria-label="Pedidos à IA nos últimos 7 dias">${usageBars(u, day)}</div>
+  const cap = !day || (day === todayUsage(u) && !capToday) ? '' : html`<p class="usage-cap" aria-live="polite">${usageDay(u, day)}</p>`;
+  return html`<div class="usage-cols"><div class="usage-hist"><div class="${A.grade}">${boardsUsage(u)}</div>
+    <div class="usage-chart" role="group" aria-label="Pedidos à IA nos últimos 7 dias">${usageBars(u, day)}</div>
     ${usageLegend(u)}
     ${cap}
     ${cost}
     ${foldWhere(notesList)}</div>
-    <div class="uso-cons"><details class="uso-ult" ?open=${live(!!open)}><summary>${A.ic('seta')}${A.ic('relogio')}Últimos pedidos${latest.length ? ` (${latest.length})` : ''}</summary><ul>${latest.length ? latest.map(lastUsage) : html`<li>Nenhum pedido.</li>`}</ul></details></div></div>`;
+    <div class="usage-cons"><details class="usage-last" ?open=${live(!!open)}><summary>${A.ic('seta')}${A.ic('relogio')}Últimos pedidos${latest.length ? ` (${latest.length})` : ''}</summary><ul>${latest.length ? latest.map(lastUsage) : html`<li>Nenhum pedido.</li>`}</ul></details></div></div>`;
 }
 
 /* O custo: v, o de hoje, o dos 7 dias e o do mês; linhas, o mês por tipo ({ nome, usd, tokens, chamadas, buscas }), cada uma com o nome do app;
    meio, o que vai entre os quadros e a lista (o Agrupar por) */
-export const usageTitle = title => html`<div class="uso-sec">${USAGE_APP.ic('carteira')}${title}</div>`;
+export const usageTitle = title => html`<div class="usage-sec">${USAGE_APP.ic('carteira')}${title}</div>`;
 export function usageCost(v, rows, { titulo: title = usageTitle('Custo pelo CorrerIA'), meio: middle = '' } = {}) {
-  const one = (name, n) => (n > 0 && n < 0.01 ? boardUsage(name, 'US$\u00a00', 'menos de 1 centavo', ' din') : boardUsage(name, shortUsd(n), '', ' din'));
+  const one = (name, n) => (n > 0 && n < 0.01 ? boardUsage(name, 'US$\u00a00', 'menos de 1 centavo', ' money-tile') : boardUsage(name, shortUsd(n), '', ' money-tile'));
   const times = (n, single, several) => (n > 0 ? ` · ${n} ${n === 1 ? single : several}` : '');
   return html`${title}
     <div class="${USAGE_APP.grade}">${one('Hoje', v[0])}${one('7 dias', v[1])}${one('Este mês', v[2])}</div>
     ${middle}
-    ${rows.length ? html`<ul class="${USAGE_APP.lista || 'uso-custo'}" aria-label="Custo neste mês">${rows.map(x => html`<li><b>${x.nome}</b><span class="v">${shortUsd(x.usd)}</span><span class="t">${USAGE_APP.mil(x.tokens)} tokens${times(x.chamadas, 'pedido', 'pedidos')}${times(x.buscas, 'busca', 'buscas')}</span></li>`)}</ul>` : ''}`;
+    ${rows.length ? html`<ul class="${USAGE_APP.lista || 'usage-cost'}" aria-label="Custo neste mês">${rows.map(x => html`<li><b>${x.nome}</b><span class="v">${shortUsd(x.usd)}</span><span class="t">${USAGE_APP.mil(x.tokens)} tokens${times(x.chamadas, 'pedido', 'pedidos')}${times(x.buscas, 'busca', 'buscas')}</span></li>`)}</ul>` : ''}`;
 }
 
 // onde ver o consumo e o saldo de cada IA em uso, uma nota por provedor, com o site
@@ -92,4 +92,4 @@ export function aiNotes({ emUso: inUse, usadas: used = [], entidades: entities, 
 }
 export const usageNoteList = notesList => notesList.map(t => html`<p class="${USAGE_APP.nota}">${t}</p>`);
 // fechada de início
-export const foldWhere = ({ notas: notesList = [], aberta: opened } = {}) => (notesList.length ? html`<details class="${USAGE_APP.dobra || 'uso-onde'}" ?open=${live(!!opened)}><summary>${USAGE_APP.ic('seta')}${USAGE_APP.ic('info')}Onde ver o consumo e o saldo</summary>${usageNoteList(notesList)}</details>` : '');
+export const foldWhere = ({ notas: notesList = [], aberta: opened } = {}) => (notesList.length ? html`<details class="${USAGE_APP.dobra || 'usage-where'}" ?open=${live(!!opened)}><summary>${USAGE_APP.ic('seta')}${USAGE_APP.ic('info')}Onde ver o consumo e o saldo</summary>${usageNoteList(notesList)}</details>` : '');

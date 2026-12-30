@@ -20,7 +20,7 @@ from inside import on_the_inside
 TODAY = datetime.datetime.now(zoneinfo.ZoneInfo("America/Sao_Paulo")).date().isoformat()
 NAMES = ["Arroz", "Feijão", "Café", "Leite", "Sabão", "Papel toalha", "Macarrão", "Azeite"]
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": f"{n} de Exemplo"} for n in NAMES]}
-ROW = "() => { const e = document.getElementById('porSalvar'); return e.hidden ? '' : e.textContent.trim(); }"
+ROW = "() => { const e = document.getElementById('by-save'); return e.hidden ? '' : e.textContent.trim(); }"
 NOTICE = "() => { const t = document.getElementById('toast'); return t.hidden ? '' : t.textContent; }"
 
 
@@ -49,28 +49,28 @@ async def without_network(p):
         await pg.wait_for_timeout(800)
         await pg.context.set_offline(True)
         await add(pg, "Teste sem rede")
-        await waits(pg, "() => !document.getElementById('porSalvar').hidden")
+        await waits(pg, "() => !document.getElementById('by-save').hidden")
         check(await pg.evaluate(ROW) == "Sem conexão: 1 mudança por salvar.", f"sem rede: a linha no alto ({await pg.evaluate(ROW)})")
         t = await pg.evaluate(NOTICE)
         check(t == "Sem conexão. A mudança vai quando a conexão voltar.", f"e o aviso ({t})")
         check("Teste sem rede" not in names(app), "nada no servidor ainda")
         await add(pg, "Outro sem rede")
-        await waits(pg, "() => /2 mudanças/.test(document.getElementById('porSalvar').textContent)")
+        await waits(pg, "() => /2 mudanças/.test(document.getElementById('by-save').textContent)")
         check(await pg.evaluate(ROW) == "Sem conexão: 2 mudanças por salvar.", "a segunda conta junto")
         await shot(pg, "por-salvar")
         await pg.evaluate("() => window.scrollTo(0, 900)")
         await pg.wait_for_timeout(200)
-        r = await pg.evaluate("() => { const q = document.getElementById('porSalvar').getBoundingClientRect(); return [Math.round(q.top), Math.round(q.bottom)]; }")
+        r = await pg.evaluate("() => { const q = document.getElementById('by-save').getBoundingClientRect(); return [Math.round(q.top), Math.round(q.bottom)]; }")
         check(r[0] >= 0 and r[1] < 120, f"com a lista rolada, a linha continua à vista ({r})")
         await pg.context.set_offline(False)
-        await waits(pg, "() => document.getElementById('porSalvar').hidden", 9000)
+        await waits(pg, "() => document.getElementById('by-save').hidden", 9000)
         check({"Teste sem rede", "Outro sem rede"} <= set(names(app)) and len(names(app)) == 10, f"a rede volta, e as duas vão sozinhas ({names(app)[-3:]})")
         check(await pg.evaluate("() => localStorage.getItem('ofertas-bairro:por-salvar')") is None, "nada fica guardado depois")
 
         # fechou o app sem rede; a Ana mudou outra coisa no computador; ao abrir de novo, o item vai junto
         await pg.context.set_offline(True)
         await add(pg, "Fechei sem rede")
-        await waits(pg, "() => !document.getElementById('porSalvar').hidden")
+        await waits(pg, "() => !document.getElementById('by-save').hidden")
         ctx = pg.context
         await pg.close()
         write_ana(app, lambda item_list: [i for i in item_list if i["produto"] != "Azeite de Exemplo"] + [{"produto": "Item da Ana"}])
@@ -78,7 +78,7 @@ async def without_network(p):
         pg2 = await ctx.new_page()
         await pg2.goto(app.url)
         await waits(pg2, "() => document.querySelectorAll('#wish li[data-k]').length > 0")
-        await waits(pg2, "() => document.getElementById('porSalvar').hidden && localStorage.getItem('ofertas-bairro:por-salvar') === null", 9000)
+        await waits(pg2, "() => document.getElementById('by-save').hidden && localStorage.getItem('ofertas-bairro:por-salvar') === null", 9000)
         n = names(app)
         check("Fechei sem rede" in n and "Item da Ana" in n and "Azeite de Exemplo" not in n and len(n) == 11, f"fechar e abrir: o que faltava vai, junto com o da Ana ({n[-3:]})")
         check(not pg.errors, f"sem erros na página {pg.errors}")
@@ -129,12 +129,12 @@ async def refused(p):
         await pg.goto(app.url)
         await waits(pg, "() => document.querySelectorAll('#wish li[data-k]').length === 8")
         await add(pg, "Com o disco cheio")
-        await waits(pg, "() => !document.getElementById('porSalvar').hidden")
+        await waits(pg, "() => !document.getElementById('by-save').hidden")
         check(await pg.evaluate(ROW) == "O Home Assistant não gravou: 1 mudança por salvar.", f"o disco cheio: a linha ({await pg.evaluate(ROW)})")
         check((await pg.evaluate(NOTICE)).startswith("Não consegui salvar. Veja se há espaço livre"), "e o motivo no aviso")
         full["on"] = False
         await add(pg, "Depois de liberar")
-        await waits(pg, "() => document.getElementById('porSalvar').hidden")
+        await waits(pg, "() => document.getElementById('by-save').hidden")
         check({"Com o disco cheio", "Depois de liberar"} <= set(names(app)), "a mudança seguinte leva a que faltava")
         await b.close()
 
@@ -153,17 +153,17 @@ async def is_offline(p):
         await pg.goto(app.url)
         await waits(pg, "() => document.querySelectorAll('#wish li[data-k]').length === 8")
         await add(pg, "Com o app reiniciando")
-        await waits(pg, "() => !document.getElementById('porSalvar').hidden")
+        await waits(pg, "() => !document.getElementById('by-save').hidden")
         v = [await pg.evaluate(ROW), await pg.evaluate(NOTICE)]
         check(v == ["O EconomIA não respondeu: 1 mudança por salvar.", "O EconomIA não respondeu. A mudança vai sozinha daqui a pouco."], f"o app reiniciando: a linha e o aviso ({v})")
         response.update(st=401, txt="401: Unauthorized")
         await add(pg, "Com a sessão acabada")
-        await waits(pg, "() => /2 mudanças/.test(document.getElementById('porSalvar').textContent)")
+        await waits(pg, "() => /2 mudanças/.test(document.getElementById('by-save').textContent)")
         v = [await pg.evaluate(ROW), await pg.evaluate(NOTICE)]
         check(v == ["A sessão do Home Assistant expirou: 2 mudanças por salvar.", "A sessão do Home Assistant expirou. Recarregue a página."], f"a sessão acabada: a linha e o aviso ({v})")
         response["st"] = 0
         await pg.reload()  # o que faltava espera no aparelho, e vai depois de recarregar
-        await waits(pg, "() => document.querySelectorAll('#wish li[data-k]').length === 10 && document.getElementById('porSalvar').hidden", 9000)
+        await waits(pg, "() => document.querySelectorAll('#wish li[data-k]').length === 10 && document.getElementById('by-save').hidden", 9000)
         check({"Com o app reiniciando", "Com a sessão acabada"} <= set(names(app)) and len(names(app)) == 10, f"e as duas vão, uma vez cada ({names(app)[-2:]})")
         await b.close()
 
@@ -195,9 +195,9 @@ async def lost_response(p):
             rev = app.saved_config()["rev"]
             loses["on"] = True
             await does()
-            await waits(pg, "() => !document.getElementById('porSalvar').hidden")
+            await waits(pg, "() => !document.getElementById('by-save').hidden")
             check(not loses["on"] and app.saved_config()["rev"] == rev + 1, f"{name}: o servidor gravou, e a página não soube")
-            await waits(pg, "() => document.getElementById('porSalvar').hidden", 12000)
+            await waits(pg, "() => document.getElementById('by-save').hidden", 12000)
         c = app.saved_config()
         n = [i["produto"] for i in c["lista"]]
         check(n.count("Farinha de trigo") == 1 and len(n) == 9, f"o item entra uma vez ({n[-2:]})")

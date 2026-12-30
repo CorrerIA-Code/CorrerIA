@@ -36,7 +36,7 @@ export const CountdownMixin = (Base) =>
     _renderCountButton(e) {
       const c = this._countOf(e);
       if (!this._countdownOn() || !e.uid || ymd(e.start) < this._countdownToday()) return nothing;
-      return html`<button type="button" class="btn outline kind-act" id="contar" @click=${() => this._openSubSheet("contar", { ev: e, chave: c ? c.chave : "", figura: c ? c.figura : suggestsFigure(e.summary) })}>${icon("hourglass")}${c ? "Mudar a contagem" : "Contar os dias"}</button>`;
+      return html`<button type="button" class="btn outline kind-act" id="count" @click=${() => this._openSubSheet("contar", { ev: e, chave: c ? c.chave : "", figura: c ? c.figura : suggestsFigure(e.summary) })}>${icon("hourglass")}${c ? "Mudar a contagem" : "Contar os dias"}</button>`;
     }
 
     _renderCountSheet() {
@@ -50,7 +50,7 @@ export const CountdownMixin = (Base) =>
           </div>
         </div>
         <div class="sheet-actions">
-          ${key ? html`<button type="button" class="btn danger lixeira" @click=${() => this._forCount()} aria-label="Parar de contar">${icon("trash")}</button>` : nothing}
+          ${key ? html`<button type="button" class="btn danger trash" @click=${() => this._forCount()} aria-label="Parar de contar">${icon("trash")}</button>` : nothing}
           <button type="button" class="btn primary" @click=${() => this._putCount(ev, fig)}>${icon("check")}${key ? "Salvar" : "Contar os dias"}</button>
         </div>`;
     }
@@ -95,14 +95,14 @@ export const CountdownMixin = (Base) =>
       const l = this._countdowns();
       if (!l.length) return nothing;
       const [today, now] = [this._countdownToday(), new Date(this._now)];
-      return html`<div class="panel contagem" id="contagem-agora">
+      return html`<div class="panel countdown" id="contagem-agora">
         ${this._panelHead("hourglass", "accent", "Contando os dias")}
         ${l.map((c) => {
           const n = betweenDays(today, c.data);
-          return html`<button type="button" class="bill gav conta-linha ${n ? "" : "hoje"}" aria-label="${c.nome}: ${missingText(c.data, today)}" @click=${() => this._openCount(c)}>
-            <span class="conta-fig">${icon(figure(c.figura).ic)}</span>
+          return html`<button type="button" class="bill gerencia-notice bill-line ${n ? "" : "hoje"}" aria-label="${c.nome}: ${missingText(c.data, today)}" @click=${() => this._openCount(c)}>
+            <span class="bill-fig">${icon(figure(c.figura).ic)}</span>
             <span class="bill-tx"><b>${c.nome}</b><small>${dayLabel(fromYmd(c.data), now)}</small></span>
-            ${n ? html`<span class="gav-n conta-n">${n}<small>${n === 1 ? "dia" : "dias"}</small></span>` : html`<span class="gav-n conta-n">É hoje!</span>`}
+            ${n ? html`<span class="gerencia-notice-n bill-n">${n}<small>${n === 1 ? "dia" : "dias"}</small></span>` : html`<span class="gerencia-notice-n bill-n">É hoje!</span>`}
           </button>`;
         })}
       </div>`;
@@ -113,10 +113,10 @@ export const CountdownMixin = (Base) =>
       const l = this._countdowns();
       if (!l.length) return nothing;
       const today = this._countdownToday();
-      return html`<div class="pn-contas" id="contagem-painel">
-        ${l.map((c) => html`<button type="button" class="pn-conta ${c.data === today ? "hoje" : ""}" @click=${() => this._openCount(c)}>
-          <span class="conta-fig">${icon(figure(c.figura).ic)}</span>
-          <span class="pn-conta-tx"><b>${missingText(c.data, today)}</b><small>${c.nome}</small></span>
+      return html`<div class="wall-bills" id="countdown-panel">
+        ${l.map((c) => html`<button type="button" class="wall-account ${c.data === today ? "hoje" : ""}" @click=${() => this._openCount(c)}>
+          <span class="bill-fig">${icon(figure(c.figura).ic)}</span>
+          <span class="wall-account-tx"><b>${missingText(c.data, today)}</b><small>${c.nome}</small></span>
         </button>`)}
       </div>`;
     }

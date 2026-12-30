@@ -12,32 +12,32 @@ class TestNewBankWithCode(Screen):
         self.js(f"(T.openBank(null, {name!r} || ''), true)" if name else "(T.openBank(null), true)")
 
     def suggestions(self):
-        return self.texts('.folha .sug-op')
+        return self.texts('.page-sheet .sug-op')
 
     def test_escolher_pelo_codigo_guarda_o_codigo(self):
         self.open_database()
         self.assertEqual(self.js("document.querySelectorAll('#dl-b option').length > 30"), True, "a lista e os comuns sem código")
-        self.fill_in("#b-nome", "077")
+        self.fill_in("#b-name", "077")
         self.assertEqual(self.suggestions(), ["Inter · 077"])
-        self.click('.folha .sug-op')
-        self.assertEqual(self.pg.input_value("#b-nome"), "Inter")
-        self.assertEqual(self.pg.locator('.folha .banco-cod').inner_text(), "Código 077")
-        self.fill_in("#b-nome", "Inter da Ana")
+        self.click('.page-sheet .sug-op')
+        self.assertEqual(self.pg.input_value("#b-name"), "Inter")
+        self.assertEqual(self.pg.locator('.page-sheet .bank-code').inner_text(), "Código 077")
+        self.fill_in("#b-name", "Inter da Ana")
         self.assertEqual(self.js("[T.FB.codigo, T.FB.ispb]"), ["077", "00416968"], "um comum dentro do nome")
-        self.fill_in("#b-nome", "Banco Sol")
+        self.fill_in("#b-name", "Banco Sol")
         self.assertIsNone(self.js("T.FB.codigo || null"))
-        self.assertFalse(self.pg.locator('.folha .banco-cod').is_visible(), "sem código, a linha some")
-        self.fill_in("#b-nome", "itau")
+        self.assertFalse(self.pg.locator('.page-sheet .bank-code').is_visible(), "sem código, a linha some")
+        self.fill_in("#b-name", "itau")
         self.assertEqual(self.js("T.FB.codigo"), "341", "sem acento")
-        self.fill_in('#folhas [data-fbc="pessoa"][data-i="0"]', "Beto")
-        self.click('#folhas [data-a="b-salvar"]:not([data-mais])')
+        self.fill_in('#sheets [data-fbc="pessoa"][data-i="0"]', "Beto")
+        self.click('#sheets [data-a="b-salvar"]:not([data-mais])')
         b = next(x for x in self.data()["bancos"] if x["nome"] == "itau")
         self.assertEqual((b["codigo"], b["ispb"]), ("341", "60701190"))
 
     def test_o_nome_que_a_ia_viu_ja_vem_com_o_codigo(self):
         self.open_database("Caixa")
         self.assertEqual(self.js("T.FB.codigo"), "104")
-        self.assertEqual(self.pg.locator('.folha .banco-cod').inner_text(), "Código 104")
+        self.assertEqual(self.pg.locator('.page-sheet .bank-code').inner_text(), "Código 104")
 
     def test_a_lista_do_servidor_troca_a_dos_comuns(self):
         self.open_database()
@@ -46,10 +46,10 @@ class TestNewBankWithCode(Screen):
             { codigo: '001', ispb: '00000000', nome: 'Banco do Brasil', oficial: 'BCO DO BRASIL S.A.', comum: true }, { codigo: 'x' }] }),
             T.loadBrBanks(), true)""")
         self.pg.wait_for_function("document.querySelector('#dl-b option') && document.querySelector('#dl-b option').value === 'Banco do Brasil · 001'")
-        self.fill_in("#b-nome", "dayc")
+        self.fill_in("#b-name", "dayc")
         self.assertEqual(self.suggestions(), ["Banco Daycoval S.A · 707"])
-        self.click('.folha .sug-op')
-        self.assertEqual(self.pg.locator('.folha .banco-cod').inner_text(), "Código 707 · BCO DAYCOVAL S.A")
+        self.click('.page-sheet .sug-op')
+        self.assertEqual(self.pg.locator('.page-sheet .bank-code').inner_text(), "Código 707 · BCO DAYCOVAL S.A")
         self.js("(T.S.bancosBr = null, T.api.banksList = async () => ({ bancos: [] }), T.loadBrBanks(), true)")
         self.js("(T.S.bancosBr = null, T.api.banksList = async () => { throw new Error('fora'); }, T.loadBrBanks(), true)")
         self.pg.wait_for_function("!window.GERENCIA_TESTE.S.bancosBrPedido")

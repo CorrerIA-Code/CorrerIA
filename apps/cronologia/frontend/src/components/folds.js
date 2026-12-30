@@ -74,15 +74,15 @@ export const FoldsMixin = (Base) => class extends Base {
     this._camposFechados = this._camposFechados || new Set([...keptSet(FIELD_KEY)].map((k) => FIELD_WAS[k] || k));
     for (const card of root.querySelectorAll(".panel")) {
       // Os cartões do Relatório ficam sempre abertos, sem a seta
-      if (card.closest(".relatorio-tela")) continue;
+      if (card.closest(".report-screen")) continue;
       const head = card.firstElementChild;
       if (!head || !head.matches(HEAD) || head.matches(".chores-head.sub")) continue;
       head.classList.add("fold-head");
       const key = foldKeyOf(card);
       if (!key) continue;
       const off = this._fechadas.has(key);
-      card.classList.add("dobra");
-      card.classList.toggle("fechada", off);
+      card.classList.add("fold");
+      card.classList.toggle("folded", off);
       head.setAttribute("role", "button");
       head.setAttribute("tabindex", "-1"); // Os títulos que fecham ficam fora do Tab
       head.setAttribute("aria-expanded", off ? "false" : "true");
@@ -98,7 +98,7 @@ export const FoldsMixin = (Base) => class extends Base {
       const key = fieldKeyOf(field);
       if (!key) continue;
       const off = this._camposFechados.has(key);
-      field.classList.add("dobravel");
+      field.classList.add("foldable");
       field.classList.toggle("shut", off);
       lab.setAttribute("role", "button");
       lab.setAttribute("tabindex", "-1");

@@ -27,9 +27,9 @@ NAMES = """(raiz) => { const ruins = []; document.querySelectorAll(raiz).forEach
 
 
 async def go_to(pg, tab):
-    await pg.click('#lado [data-lado="mais"]')
+    await pg.click('#sidebar [data-lado="mais"]')
     await pg.click("#menu-config")
-    await pg.click("#aba-" + tab)
+    await pg.click("#tab-" + tab)
     await pg.wait_for_timeout(400)
 
 
@@ -47,7 +47,7 @@ async def main():
                 await pg.wait_for_timeout(1200)
                 await pg.evaluate("document.querySelectorAll('.top-acts [hidden]').forEach((e) => { if (e.closest('.mic-top') === e) e.hidden = false; })")  # o Falar também à vista
                 for side in ("lista", "roteiro", "ofertas", "reposicao", "graficos"):
-                    await pg.click(f'#lado [data-lado="{side}"]')
+                    await pg.click(f'#sidebar [data-lado="{side}"]')
                     await pg.wait_for_timeout(200)
                     t = await pg.evaluate(TOP)
                     check(t["botoes"] == 4 and t["linhas"] == 1, f"{w} {side}: os quatro botões do alto numa linha só ({t})")
@@ -59,9 +59,9 @@ async def main():
                 ch = await pg.evaluate(KEYS)
                 check(len(ch) >= 5 and all(x[1] for x in ch), f"{w}: nas Opções, cada chave à direita do texto ({[x for x in ch if not x[1]]})")
                 check(all(x[2] > 110 for x in ch), f"{w}: e o texto com a largura que sobra ({min(x[2] for x in ch)} px)")
-                bad = await pg.evaluate(NAMES, ".op-campo .picks > .pick, #opComb .pick")
+                bad = await pg.evaluate(NAMES, ".op-field .picks > .pick, #option-fuel .pick")
                 check(bad == [], f"{w}: os dias e os combustíveis inteiros, sem encostar na borda ({bad})")
-                cols = await pg.evaluate("new Set([...document.querySelectorAll('#opLojasCada .pick')].map((x) => Math.round(x.getBoundingClientRect().top))).size")
+                cols = await pg.evaluate("new Set([...document.querySelectorAll('#option-stores-every .pick')].map((x) => Math.round(x.getBoundingClientRect().top))).size")
                 check(cols in (1, 3), f"{w}: os prazos numa linha ou dois a dois, com o Outro na última ({cols} linhas)")
                 await pg.screenshot(path=f"{SHOTS}/ecnote-opcoes-{w}.png")
                 await go_to(pg, "integracoes")
@@ -71,7 +71,7 @@ async def main():
                     return r.left < c.left + 10 || r.right > c.right - 10; }).map((e) => e.textContent.trim())""")
                 check(outside == [], f"{w}: os botões dentro da caixa deles ({outside})")
                 await go_to(pg, "casa")
-                bad = await pg.evaluate(NAMES, "#pRestr .pick, #pInt .pick, #pNunca .pick, #catsCfg .pick")
+                bad = await pg.evaluate(NAMES, "#household-restriction .pick, #household-int .pick, #household-never .pick, #catsCfg .pick")
                 check(bad == [], f"{w}: na Casa, as escolhas inteiras ({bad})")
                 gap = await pg.evaluate("(() => { const c = document.querySelectorAll('#mp-casa .cols > .col'); return Math.round(c[1].getBoundingClientRect().left - c[0].getBoundingClientRect().right); })()")
                 check(gap == 18, f"{w}: 18 px entre as duas colunas da Casa ({gap})")
@@ -84,11 +84,11 @@ async def main():
                 await pg.goto(app.url)
                 await pg.wait_for_timeout(1000)
                 await pg.click("#selBtn")
-                await pg.click("#selTodos")
-                await pg.click("#selAlterar")
+                await pg.click("#sel-all")
+                await pg.click("#sel-edit")
                 await pg.wait_for_timeout(400)
-                bad = await pg.evaluate(NAMES, ".sel-alt .seg.escolhas > button")
-                n = await pg.locator(".sel-alt .seg.escolhas > button").count()
+                bad = await pg.evaluate(NAMES, ".sel-alt .seg.choices > button")
+                n = await pg.locator(".sel-alt .seg.choices > button").count()
                 check(n >= 6 and bad == [], f"{w}: no Alterar, nenhum nome partido nem colado na borda ({n}, {bad})")
                 await b.close()
 

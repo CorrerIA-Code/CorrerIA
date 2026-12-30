@@ -10,7 +10,7 @@ import { asText, html, nothing } from "../shared/lit.js";
 import { repItems, restockSafe } from "./report.js";
 
 // -- Mais: um menu com o que não cabe na barra (Novidades, Relatório), Configurações e, por último, Sobre: as linhas que a barra lateral do
-// computador já tem (os tipos e o Relatório) levam o `.na-lateral`, que o CSS esconde a partir de 1000 px; no celular, o Mais tem tudo: os Gráficos
+// computador já tem (os tipos e o Relatório) levam o `.in-side`, que o CSS esconde a partir de 1000 px; no celular, o Mais tem tudo: os Gráficos
 // também na barra, logo acima do Relatório, e fora do Mais no computador
 const IN_SIDEBAR = ["#/itens", "#/bens", "#/consumiveis", "#/graficos", "#/relatorio"]; // Os Cômodos ficam no Mais
 export function viewMenu() {
@@ -28,9 +28,9 @@ export function viewMenu() {
     ["#/config", "gear", "Configurações", "Integrações, dados e backup, aparência e opções."],
     ["#/sobre", "info", "Sobre", "CorrerIA Code, os módulos e o GitHub."],
   ].filter(Boolean);
-  return html`<nav aria-label="Mais"><ul class="menu-list">${rows.map(([h, i, t, d]) => html`<li class=${IN_SIDEBAR.includes(h) ? 'na-lateral' : nothing}><a class="menu-row" href="${h}">${sectionIcon(i)}
+  return html`<nav aria-label="Mais"><ul class="menu-list">${rows.map(([h, i, t, d]) => html`<li class=${IN_SIDEBAR.includes(h) ? 'in-side' : nothing}><a class="menu-row" href="${h}">${sectionIcon(i)}
         <span class="mb"><b>${t}</b><span>${d}</span></span>${ic("chev", "sm")}</a></li>`)}</ul></nav>
-    <p class="foot"><b>Inventar<span class="ia">IA</span></b><br>${PREVIEW ? "Prévia" : `v${asText(S.version)}`} · Itens, garantias, notas, manuais, consumíveis e bens.</p>`;
+    <p class="foot"><b>Inventar<span class="ai-mark">IA</span></b><br>${PREVIEW ? "Prévia" : `v${asText(S.version)}`} · Itens, garantias, notas, manuais, consumíveis e bens.</p>`;
 }
 export const ABOUT = { este: "inventaria", versao: () => S.version, icones: { "calendar-days": "calendar", "list-checks": "checks", "book-open": "book" }, ic: (k) => html`<span class="sec-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic("external", "sm"),
   cl: { marca: "ab-wm", lista: "about-apps", app: "ab-row", este: "here", aqui: "ab-here" } };
@@ -39,9 +39,9 @@ const outLink = (href, body, cls) => html`<a class="${cls}" href="${href}" targe
    servidor manda uma vez, ao abrir o Sobre; sem versões, sem cartão. */
 export let newsVersions = null, newsRequest = false, newsBefore = false;
 export function setNewsBefore(v) { return (newsBefore = v); }
-const newsItemsCard = (V) => (!V || !V.length ? "" : html`<section class="panel about-nov">
+const newsItemsCard = (V) => (!V || !V.length ? "" : html`<section class="panel about-news">
       <h2>${sectionIcon("megaphone")}Novidades da versão</h2>
-      ${versionsHtml(V, { aberta: newsBefore, todas: true, botao: { "data-act": "nov-antes" }, icone: ic("archive-restore", "sm"), seta: ic("chev", "sm seta") })}
+      ${versionsHtml(V, { aberta: newsBefore, todas: true, botao: { "data-act": "nov-antes" }, icone: ic("archive-restore", "sm"), seta: ic("chev", "sm arrow") })}
     </section>`);
 export function loadVersionNews() {
   if (newsVersions || newsRequest) return;
@@ -51,7 +51,7 @@ export function loadVersionNews() {
 }
 export function viewAbout() {
   return html`<div class="mscreen about">
-    <div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2 > .fold-btn" data-escopo=".mscreen.about" data-min="1" hidden></button></div>
+    <div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas="section.panel > h2 > .fold-btn" data-escopo=".mscreen.about" data-min="1" hidden></button></div>
     <div class="about-hero">
       <span class="ab-mark" aria-hidden="true">${ic("flash")}</span>
       <h2 class="ab-name">Correr<span>IA</span> Code</h2>

@@ -120,24 +120,24 @@ async def body(r, p):
     # -- ordens
     await r.open(pg, "#/buscar", ".ssum")
     # O título dos filtros se chama Filtros, como nos outros apps; fecha e abre num toque, e o aparelho lembra
-    fh = pg.locator(".sbar .filtros-h")
+    fh = pg.locator(".sbar .filters-h")
     r.eq([(await fh.inner_text()).strip(), await fh.get_attribute("aria-expanded"), await fh.locator("svg").count()], ["Filtros", "true", 2], "Buscar: o título Filtros, com o ícone e a seta, aberto")
     r.check(await pg.locator(".sfilters select").first.is_visible(), "aberto: os filtros à mostra")
     await fh.click()
     r.eq([await fh.get_attribute("aria-expanded"), await pg.locator(".sfilters").is_visible()], ["false", False], "um toque fecha os filtros")
     r.check(" ".join((await fh.inner_text()).split()).startswith("Filtros · "), f"fechado, sem nada escolhido, diz o que vale ({(await fh.inner_text())!r})")
     await pg.reload(); await pg.wait_for_selector(".ssum")
-    r.eq([await pg.locator(".sbar .filtros-h").get_attribute("aria-expanded"), await pg.locator(".sfilters").is_visible()], ["false", False], "o aparelho lembra fechado")
-    await pg.locator(".sbar .filtros-h").click()
-    r.eq([await pg.locator(".sbar .filtros-h").get_attribute("aria-expanded"), await pg.locator(".sfilters").is_visible()], ["true", True], "outro toque abre")
+    r.eq([await pg.locator(".sbar .filters-h").get_attribute("aria-expanded"), await pg.locator(".sfilters").is_visible()], ["false", False], "o aparelho lembra fechado")
+    await pg.locator(".sbar .filters-h").click()
+    r.eq([await pg.locator(".sbar .filters-h").get_attribute("aria-expanded"), await pg.locator(".sfilters").is_visible()], ["true", True], "outro toque abre")
     # Fechado, o que está escolhido ao lado do nome
     living_room = await pg.evaluate("document.querySelector('[data-input=\"search-room\"] option:nth-child(2)').value")
     await pg.select_option('[data-input="search-room"]', living_room); await pg.wait_for_timeout(300)
     room_name = await pg.evaluate(f"(document.querySelector('[data-input=\"search-room\"] option[value=\"{living_room}\"]') || {{}}).textContent")
-    await pg.locator(".sbar .filtros-h").click()
-    val = " ".join((await pg.locator(".sbar .filtros-h").inner_text()).split())
+    await pg.locator(".sbar .filters-h").click()
+    val = " ".join((await pg.locator(".sbar .filters-h").inner_text()).split())
     r.check(val.startswith("Filtros · ") and val.endswith(room_name), f"fechado, o escolhido ao lado ({val})")
-    await pg.locator(".sbar .filtros-h").click()
+    await pg.locator(".sbar .filters-h").click()
     await pg.select_option('[data-input="search-room"]', ""); await pg.wait_for_timeout(300)
     r.eq(await pg.evaluate(ORD), "val", "sem busca, a ordem começa por Maior valor")
     # Nada da Ordem nos Filtros; o Ordenar por logo depois do Agrupar por, no mesmo cartão e feito como ele (o título com o ícone e a seta, as
@@ -145,9 +145,9 @@ async def body(r, p):
     filters = await pg.evaluate("[...document.querySelectorAll('.sfilters .sf-t')].map(t => t.textContent.trim())")
     r.check(filters and "Ordem" not in filters, f"os Filtros sem a Ordem ({filters})")
     r.eq(await pg.locator(".sfilters [data-act=busca-ordem], .sfilters [data-input=search-ord]").count(), 0, "nenhum botão da ordem dentro dos Filtros")
-    top_edge = await pg.evaluate("""() => { const a = document.querySelector('.sbar .alto-lista'), g = a.querySelector('.agrupar:not(.ordenar)'), o = a.querySelector('.agrupar.ordenar');
-      const l = o.querySelector('.agrupar-l'), gl = g.querySelector('.agrupar-l'), bs = [...o.querySelectorAll('[data-act=busca-ordem]')];
-      return { depois: g.nextElementSibling === o, titulo: l.querySelector('span').textContent, ic: l.querySelector('use').getAttribute('href'), seta: !!l.querySelector('.seta'),
+    top_edge = await pg.evaluate("""() => { const a = document.querySelector('.sbar .upper-list'), g = a.querySelector('.grouping:not(.sort)'), o = a.querySelector('.grouping.sort');
+      const l = o.querySelector('.grouping-l'), gl = g.querySelector('.grouping-l'), bs = [...o.querySelectorAll('[data-act=busca-ordem]')];
+      return { depois: g.nextElementSibling === o, titulo: l.querySelector('span').textContent, ic: l.querySelector('use').getAttribute('href'), seta: !!l.querySelector('.arrow'),
         mesmoTitulo: getComputedStyle(l).fontSize === getComputedStyle(gl).fontSize && getComputedStyle(l).minHeight === getComputedStyle(gl).minHeight,
         nomes: bs.map(b => b.textContent.trim()), ics: bs.map(b => b.querySelector('use').getAttribute('href')),
         alturas: [...new Set(bs.map(b => Math.round(b.getBoundingClientRect().height)))].length, larguras: [...new Set(bs.map(b => Math.round(b.getBoundingClientRect().width)))].length,
@@ -174,15 +174,15 @@ async def body(r, p):
     await r.open(pg, "#/buscar?ord=az", ".ssum")
     r.eq(await pg.evaluate(ORD), "az", "a ordem vem do endereço")
     # O Ordenar por fecha pelo título, com a escolhida ao lado; o aparelho lembra; aberto de novo, as escolhas voltam
-    await pg.click(".ordenar > .agrupar-l")
-    await pg.wait_for_selector(".agrupar.ordenar.fechado")
-    r.eq(await pg.evaluate("(l => [l.getAttribute('aria-expanded'), l.textContent.replace(/\\s+/g, ' ').trim()])(document.querySelector('.ordenar > .agrupar-l'))"),
+    await pg.click(".sort > .grouping-l")
+    await pg.wait_for_selector(".grouping.sort.is-closed")
+    r.eq(await pg.evaluate("(l => [l.getAttribute('aria-expanded'), l.textContent.replace(/\\s+/g, ' ').trim()])(document.querySelector('.sort > .grouping-l'))"),
          ["false", "Ordenar por· Nome, de A a Z"], "fechado, o Ordenar por diz a escolhida")
-    r.eq(await pg.locator(".ordenar .agrupar-seg:visible").count(), 0, "fechado, sem as escolhas")
+    r.eq(await pg.locator(".sort .grouping-seg:visible").count(), 0, "fechado, sem as escolhas")
     await r.open(pg, "#/buscar?ord=valasc", ".ssum")
-    r.eq((await pg.text_content(".ordenar .agrupar-val")).strip(), "· Menor valor", "o aparelho lembra fechado, com a escolhida do endereço")
-    await pg.click(".ordenar > .agrupar-l")
-    await pg.wait_for_selector(".agrupar.ordenar:not(.fechado) [data-act=busca-ordem]")
+    r.eq((await pg.text_content(".sort .grouping-val")).strip(), "· Menor valor", "o aparelho lembra fechado, com a escolhida do endereço")
+    await pg.click(".sort > .grouping-l")
+    await pg.wait_for_selector(".grouping.sort:not(.is-closed) [data-act=busca-ordem]")
     r.eq(await pg.evaluate(ORD), "valasc", "aberto, a escolhida marcada")
     await r.open(pg, "#/buscar?ord=az", ".ssum")
 
@@ -203,16 +203,16 @@ async def body(r, p):
     r.eq(await rows(pg), sum(1 for i in items if i["room"] == "lavanderia"), "acha pelo nome do cômodo")
 
     # -- o X limpa
-    r.check(await pg.is_visible(".sbar .busca-x"), "com texto, o X de limpar aparece")
-    await pg.click(".sbar .busca-x")
+    r.check(await pg.is_visible(".sbar .search-x"), "com texto, o X de limpar aparece")
+    await pg.click(".sbar .search-x")
     await pg.wait_for_timeout(250)
     r.check(await pg.input_value('[data-input="search-q"]') == "" and await pg.evaluate("document.activeElement.dataset.input") == "search-q"
-            and await rows(pg) == 38 and "q=" not in hash_(pg) and await pg.is_hidden(".sbar .busca-x"),
+            and await rows(pg) == 38 and "q=" not in hash_(pg) and await pg.is_hidden(".sbar .search-x"),
             "o X apaga o texto, deixa o cursor na busca, volta tudo, tira do endereço e some")
 
     # -- zonas: desligadas, a zona não entra na busca; ligadas, entra e aparece na linha
     await query(pg, "bancada")
-    r.check(await pg.locator("#results > .busca-nada").count() == 1 and "Procurar por nome, marca ou detalhe" == await pg.get_attribute('[data-input="search-q"]', "aria-label"),
+    r.check(await pg.locator("#results > .search-nothing").count() == 1 and "Procurar por nome, marca ou detalhe" == await pg.get_attribute('[data-input="search-q"]', "aria-label"),
             "zonas desligadas: Bancada (só zona) não acha nada")
     r.api("PUT", "api/settings", {"zones": True})
     await r.open(pg, "#/buscar?q=bancada", ".ssum")

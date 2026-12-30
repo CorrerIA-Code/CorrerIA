@@ -21,10 +21,10 @@ with open(f"{data}/app.log", "w") as exit_:
 
 # o botão e a rolagem do <main>, no Shadow DOM do app
 STATE = """() => { const r = document.querySelector('cronologia-app').shadowRoot, m = r.querySelector('main'),
-  b = m && m.querySelector('.mwg-topo'); if (!b) return null; const s = getComputedStyle(b), q = b.getBoundingClientRect();
+  b = m && m.querySelector('.mwg-top'); if (!b) return null; const s = getComputedStyle(b), q = b.getBoundingClientRect();
   return {visivel: s.visibility === 'visible' && s.opacity === '1', nome: b.getAttribute('aria-label'), w: Math.round(q.width), h: Math.round(q.height),
           x: q.left + q.width / 2, y: q.top + q.height / 2, direita: innerWidth - q.right, topo: m.scrollTop, alto: m.scrollHeight - m.clientHeight,
-          botoes: r.querySelectorAll('.mwg-topo').length, foco: r.activeElement ? r.activeElement.tagName : null}; }"""
+          botoes: r.querySelectorAll('.mwg-top').length, foco: r.activeElement ? r.activeElement.tagName : null}; }"""
 # a tela fica mais alta que a janela: um vão no fim do <main>, para todas as telas rolarem
 SCROLL = """() => { const m = document.querySelector('cronologia-app').shadowRoot.querySelector('main');
   let v = m.querySelector(':scope > .vao-teste'); if (!v) { v = document.createElement('div'); v.className = 'vao-teste'; v.style.height = '1600px'; m.appendChild(v); }

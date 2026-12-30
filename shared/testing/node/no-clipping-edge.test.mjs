@@ -12,8 +12,8 @@ const { semCorte: noCut } = window;
 const widthOf = (el) => el.getBoundingClientRect().width;
 Object.defineProperties(Element.prototype, {
   clientWidth: { configurable: true, get() { return widthOf(this); } },
-  // passa: quanto o de dentro passa da borda; com o sc-mede, sem a área do toque
-  scrollWidth: { configurable: true, get() { return widthOf(this) + +(this.classList.contains("sc-mede") ? this.getAttribute("passa-sem") || 0 : this.getAttribute("passa") || 0); } },
+  // passa: quanto o de dentro passa da borda; com o choice-measure, sem a área do toque
+  scrollWidth: { configurable: true, get() { return widthOf(this) + +(this.classList.contains("choice-measure") ? this.getAttribute("passa-sem") || 0 : this.getAttribute("passa") || 0); } },
   clientHeight: { configurable: true, get() { return 40; } },
   scrollHeight: { configurable: true, get() { return 40; } },
   offsetHeight: { configurable: true, get() { return 40; } },
@@ -25,7 +25,7 @@ function page(html, width = 390) {
   p.win.innerWidth = width;
   const ofPg = globalThis.getComputedStyle;
   globalThis.getComputedStyle = (el, pseudo) => {
-    if (pseudo) return { position: el.classList.contains("sc-mede") ? "static" : el.getAttribute("antes") || "static" };
+    if (pseudo) return { position: el.classList.contains("choice-measure") ? "static" : el.getAttribute("antes") || "static" };
     const css = {};
     for (const [, k, v] of (el.getAttribute("css") || "").matchAll(/([\w-]+):([^;]+)/g)) css[k.replace(/-(\w)/g, (_, l) => l.toUpperCase())] = v;
     return { ...ofPg(el), fontSize: "16px", ...css };
@@ -62,7 +62,7 @@ describe("a área do toque em volta de um botão pequeno", () => {
   it("ela passa da borda e não é texto; o texto que passa é", () => {
     const b = page('<button pos="0 0 28 28" passa="16" antes="absolute">+</button>');
     assert.equal(noCut.corta(b), false);
-    assert.equal(b.classList.contains("sc-mede"), false, "a medida não deixa marca");
+    assert.equal(b.classList.contains("choice-measure"), false, "a medida não deixa marca");
     assert.equal(noCut.corta(page('<button pos="0 0 28 28" passa="16" passa-sem="9" antes="absolute">Mais</button>')), true);
     assert.equal(noCut.corta(page('<button pos="0 0 28 28" passa="16">Mais</button>')), true);
   });
@@ -104,27 +104,27 @@ describe("no celular, as escolhas apertadas vão para duas colunas", () => {
   const twoOf = (html, width) => {
     const sec = page(html, width);
     const helped = noCut.conferir(document);
-    return [sec.classList.contains("sc-duas"), helped];
+    return [sec.classList.contains("choice-two"), helped];
   };
   it("quatro coladas viram duas e duas, com a altura de antes", () => {
     assert.deepEqual(twoOf(lane()), [true, 1]);
     const sec = document.querySelector(".seg");
-    assert.equal(sec.style.getPropertyValue("--sc-h"), "40px");
-    assert.ok(![...sec.children].some((b) => b.classList.contains("sc-quebra")), "sem diminuir a letra nem quebrar o nome");
+    assert.equal(sec.style.getPropertyValue("--choice-h"), "40px");
+    assert.ok(![...sec.children].some((b) => b.classList.contains("choice-wrap")), "sem diminuir a letra nem quebrar o nome");
     noCut.conferir(document, false);
-    assert.equal(sec.classList.contains("sc-duas"), true, "fica enquanto a largura é a mesma");
+    assert.equal(sec.classList.contains("choice-two"), true, "fica enquanto a largura é a mesma");
   });
   it("a tela virada, com lugar: voltam para uma linha", () => {
     twoOf(lane());
     const sec = document.querySelector(".seg");
     [...sec.children].forEach((b, i) => (b.setAttribute("pos", `${i * 200} 0 200 40`), b.setAttribute("t", `${i * 200 + 60} 72`)));
     assert.equal(noCut.conferir(document), 0);
-    assert.deepEqual([sec.classList.contains("sc-duas"), sec.style.getPropertyValue("--sc-h")], [false, ""]);
+    assert.deepEqual([sec.classList.contains("choice-two"), sec.style.getPropertyValue("--choice-h")], [false, ""]);
   });
   it("com folga, no computador, as abas, com três, ou já em mais de uma linha: ficam como estão", () => {
     assert.deepEqual(twoOf(lane({ texto: 60 })), [false, 0]);
     assert.deepEqual(twoOf(lane(), 1200), [false, 0]);
-    for (const attrs of ['role="tablist" css="display:grid"', 'css="display:flex"', 'role="group" css="display:grid" data-sc-grade']) assert.equal(twoOf(lane({ attrs }))[0], false, attrs);
+    for (const attrs of ['role="tablist" css="display:grid"', 'css="display:flex"', 'role="group" css="display:grid" data-choice-grid']) assert.equal(twoOf(lane({ attrs }))[0], false, attrs);
     assert.equal(twoOf(lane({ n: 3 }))[0], false);
     assert.equal(twoOf(lane({ topo: (i) => (i > 1 ? 50 : 0) }))[0], false);
     assert.equal(twoOf(lane({ attrs: 'role="group" css="display:flex"' }))[0], true, "num grupo de escolhas, também sem a grade");

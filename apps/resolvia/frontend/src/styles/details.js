@@ -7,9 +7,9 @@ export const detailsStyles = css`
     width: 40px;
     height: 40px;
   }
-  /* a janela do Falar (o _passoFalar) até 440 px, no meio, também quando é um passo da janela larga de adicionar (lá, sem o .larga); no celular,
+  /* a janela do Falar (o _passoFalar) até 440 px, no meio, também quando é um passo da janela larga de adicionar (lá, sem o .is-wide); no celular,
      como antes */
-  .sheet.falar {
+  .sheet.speak {
     max-width: 440px;
   }
   .heard .i {
@@ -149,7 +149,7 @@ export const detailsStyles = css`
     height: 18px;
     color: var(--rv-accent-ink, var(--rv-accent));
   }
-  .panel > .row:not(:has(> .tile)):not(:has(> .em-icon)) {
+  .panel > .row:not(:has(> .tile)):not(:has(> .emoji-icon)) {
     border-top: 0;
   }
   .sub-box {
@@ -229,7 +229,7 @@ export const detailsStyles = css`
   .sub-box.rep-list {
     padding: 4px 14px;
   }
-  .sub-tit {
+  .sub-heading {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -237,18 +237,18 @@ export const detailsStyles = css`
     font-size: 15px;
     font-weight: 600;
   }
-  .sub-tit > span {
+  .sub-heading > span {
     flex: 1;
     min-width: 0;
   }
-  .sub-tit > small {
+  .sub-heading > small {
     font-size: 13px;
     font-weight: 600;
     color: var(--rv-muted);
   }
-  .sub-tit + .row,
-  .sub-tit + [data-resultados] > .row:first-child,
-  .sub-tit + .panel-lead {
+  .sub-heading + .row,
+  .sub-heading + [data-results] > .row:first-child,
+  .sub-heading + .panel-lead {
     border-top: 0;
   }
   .sub-box.rep-list > .panel-lead {
@@ -270,7 +270,7 @@ export const detailsStyles = css`
     white-space: normal;
   }
 
-  /* O contorno só com o teclado (o data-foco="teclado" que o keyboard-keys.js põe no host), na cor do app, 2 px, com os cantos do próprio elemento; nas
+  /* O contorno só com o teclado (o data-focus="teclado" que o keyboard-keys.js põe no host), na cor do app, 2 px, com os cantos do próprio elemento; nas
      linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela, nada (o campo de texto fica com a
      borda dele). */
   .more-row:focus-visible,
@@ -289,22 +289,22 @@ export const detailsStyles = css`
 
   /* A tela do Relatório, como a do InventarIA: a lista e o Baixar PDF lado a lado, e o relatório embaixo (o <rel-corpo>) */
   /* As escolhas num cartão (.panel.rep-tools), na largura toda dele, sem o limite de 280 px de cada uma */
-  /* O que se escolhe no cartão do Filtros (.panel.alto-lista) e, embaixo, o Baixar PDF: a largura toda no celular, 280 px à direita no computador */
+  /* O que se escolhe no cartão do Filtros (.panel.upper-list) e, embaixo, o Baixar PDF: a largura toda no celular, 280 px à direita no computador */
   .rep-tools {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
     margin: 0;
   }
-  .rep-tools > .panel.alto-lista {
+  .rep-tools > .panel.upper-list {
     margin-bottom: 0;
   }
-  .rep-fil {
+  .rep-filter {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
-  .rep-fil > .field {
+  .rep-filter > .field {
     margin-bottom: 0;
   }
   /* O cartão que vem no lugar do relatório (não carregou, os dados não abriram) */
@@ -333,7 +333,7 @@ export const detailsStyles = css`
   }
 
   /* No computador, o Conversar, o Falar e os outros botões redondos do alto com 50 px, a altura do Adicionar; sem o nome, o círculo também com 50. O
-     nome de todos com a mesma letra (14 px, peso 600) e, no Adicionar, o texto branco no laranja (o .btn.sm, que vem depois do .btn.nova, deixava o
+     nome de todos com a mesma letra (14 px, peso 600) e, no Adicionar, o texto branco no laranja (o .btn.sm, que vem depois do .btn.new-button, deixava o
      texto escuro) */
   @media (min-width: 1000px) {
     .top-acts .mic-top {
@@ -344,15 +344,15 @@ export const detailsStyles = css`
       line-height: 1;
     }
   }
-  .btn.nova.sm {
+  .btn.new-button.sm {
     color: #fff;
   }
   /* Entre dois blocos de uma tela, 18 px (a busca, o cartão do Filtros e do Agrupar por, as abas, cada cartão); a linha sem cartão (a da contagem
      com o Selecionar, a do Abrir tudo sozinha), a 8 px do bloco de cima e do de baixo, porque os botões dela já têm o respiro */
-  .panel.alto-lista {
+  .panel.upper-list {
     margin-bottom: 18px;
   }
-  .panel.alto-lista + .groups {
+  .panel.upper-list + .groups {
     margin-top: 0;
   }
   .page > .progress {
@@ -396,7 +396,7 @@ export const detailsStyles = css`
     padding: 12px 0;
     border-bottom: 1px solid var(--rv-line);
   }
-  .panel.grp.fechada > .grp-head {
+  .panel.grp.folded > .grp-head {
     padding: 12px 0;
     border-bottom: 0;
   }
@@ -454,7 +454,7 @@ export const detailsStyles = css`
   
   /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
   @media (max-width: 999.98px), (pointer: coarse) {
-    :where(.brand.marca, .pick, .chat-ed-open, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary, .text-btn, .row > button.grow, .dobrar-tudo.dt-cab) { position: relative; }
-    :where(.brand.marca, .pick, .chat-ed-open, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary, .text-btn, .row > button.grow, .dobrar-tudo.dt-cab)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn, .row > button.grow, .fold-all-button.dt-header) { position: relative; }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn, .row > button.grow, .fold-all-button.dt-header)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
   }
 `;

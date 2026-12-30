@@ -32,7 +32,7 @@ async def body(r, p):
     await pg.evaluate("location.hash = '#/config/integracoes'")
     await pg.wait_for_selector("#si5-st")
     r.eq(await js("return ['vis', 'serp', 'si5'].map(st)"), [["", "Desligado."]] * 3, "sem chave: as três desligadas")
-    r.eq(await js("return document.querySelectorAll('#view [data-api-act$=\"-del\"], #view .api-cota').length"), 0, "sem chave não há o Apagar nem a cota")
+    r.eq(await js("return document.querySelectorAll('#view [data-api-act$=\"-del\"], #view .api-quota').length"), 0, "sem chave não há o Apagar nem a cota")
 
     for serv, ini, name, missing in SERV:
         # Salvar sem digitar: diz o que falta e não chama o servidor
@@ -45,11 +45,11 @@ async def body(r, p):
             document.querySelector('#' + ini + '-key').value = ' ' + chave.replace('-', ' - ') + ' ';
             await act(ini + '-save');
             res.push(foi[serv].key, testou.servico, st(ini));
-            const c = document.querySelector('#' + ini + '-st').parentElement.querySelector('.api-cota');
-            res.push(c.className, c.querySelector('.api-cota-v').textContent, c.querySelector('.api-cota-r').textContent);
+            const c = document.querySelector('#' + ini + '-st').parentElement.querySelector('.api-quota');
+            res.push(c.className, c.querySelector('.api-quota-v').textContent, c.querySelector('.api-quota-r').textContent);
             return res""", [serv, ini, KEY]),
-             [KEY, serv, ["ok", "Funcionou."], *(["api-cota aviso", "180 de 250 buscas", "restam 70"] if serv == "serpapi"
-              else ["api-cota erro", f"190 de 200 {'fotos' if serv == 'vision' else 'consultas'}", "restam 10"])], f"{name}: salva, testa e mostra a cota")
+             [KEY, serv, ["ok", "Funcionou."], *(["api-quota notice", "180 de 250 buscas", "restam 70"] if serv == "serpapi"
+              else ["api-quota error", f"190 de 200 {'fotos' if serv == 'vision' else 'consultas'}", "restam 10"])], f"{name}: salva, testa e mostra a cota")
         # a chave guardada não aparece: some ao focar, volta ao sair sem digitar; Salvar com ela só testa
         r.eq(await js("""const [ini, oculta] = arg; const k = document.querySelector('#' + ini + '-key'), res = [k.value === oculta];
             k.focus(); res.push(k.value); k.blur(); res.push(k.value === oculta);
@@ -59,7 +59,7 @@ async def body(r, p):
             F('POST', '^api/integracoes/testar$', { __erro: 'Sem internet.' }); await act(ini + '-test'); res.push(st(ini)); await act(ini + '-save'); res.push(st(ini));
             const cota = serv => serv === 'serp' ? { mes: 250, usadas: 10 } : { limite: 100, usadas: 5 };
             F('POST', '^api/integracoes/testar$', { ok: true, msg: 'Certo.', cota: cota(ini) }); await act(ini + '-test');
-            res.push(st(ini), document.querySelector('#' + ini + '-st').parentElement.querySelector('.api-cota-r').textContent);
+            res.push(st(ini), document.querySelector('#' + ini + '-st').parentElement.querySelector('.api-quota-r').textContent);
             return res""", [ini, HIDDEN_ONE]),
              [True, "", True, "x", "x", ["POST api/integracoes/testar"], ["bad", "Sem resposta."], ["POST api/integracoes/testar"], ["bad", "Sem resposta."],
               ["bad", "Sem internet."], ["bad", "Sem internet."], ["ok", "Certo."], "restam 240" if ini == "serp" else "restam 95"],
@@ -100,10 +100,10 @@ async def body(r, p):
          [False, "3 integrações configuradas.", [["", "Google Cloud Vision", "0/1.000", "restam 1.000 fotos no mês"],
           ["", "SerpApi (Google Shopping e Imagens)", "Ligado", "Toque em Testar em Configurações › Integrações para ver o limite."], ["", "SI5 Global (códigos de barras)", "Ligado", "Toque em Testar em Configurações › Integrações para ver o limite."]]],
          "Gráficos: as cotas aparecem com a primeira chave, no limite de cada serviço")
-    r.eq(await js(rows + """const res = []; const sec = document.querySelector('#g-cotas'); sec.classList.add('fechada');
+    r.eq(await js(rows + """const res = []; const sec = document.querySelector('#g-cotas'); sec.classList.add('folded');
         // a conta que veio pela metade (sem o que resta) sai da conta; a perto do limite vem primeiro; o cartão fechado continua fechado
         mostra({ vision: { tem_chave: true, cota: { usadas: 100, limite: 1000 } }, serpapi: { tem_chave: true, cota: { mes: 250, usadas: 225 } }, si5: { tem_chave: true, cota: { usadas: 3, limite: 30 } } });
-        res.push(lead(), linhas(), document.querySelector('#g-cotas').classList.contains('fechada'));
+        res.push(lead(), linhas(), document.querySelector('#g-cotas').classList.contains('folded'));
         mostra({ vision: { tem_chave: true, cota: { usadas: 0, limite: 1000, restam: 0 } }, serpapi: { tem_chave: false }, si5: { tem_chave: true, cota: { limite: 30, restam: 30 } } }); res.push(lead(), linhas().map((x) => [x[0], x[3]]));
         mostra({ vision: { tem_chave: true, cota: {} }, serpapi: { tem_chave: true, cota: { mes: 100, restam: 0 } } }); res.push(lead(), linhas().map((x) => x[3]));
         mostra({ si5: { tem_chave: true } }); res.push(lead());

@@ -42,49 +42,49 @@ export function morePaid(c){
 function openPaid(c){
   setPAID(c); c.mexeu = false;
   var purchase = c.total != null, v = purchase ? c.total : c.precos[c.loja], noStore = !c.lojas.length, ic = function(d){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; };
-  openDialog('Quanto pagou?', '', html`<form class="jn-form" id="pagoForm" novalidate><p class="hint">${c.nome}</p><div
-    class="jn-campo"><label class="jn-tit" for="pagoPreco">${ic(T_IC.tag)}${purchase ? 'Total' : c.n > 1 ? 'Preço de cada um' : 'Preço'}</label><div
-    class="reais"><input class="field num" id="pagoPreco" type="text" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="done" aria-required="true" placeholder="0,00" .value=${valorVivo(brlTxt(v))}></div><p
-    class="hint num" id="pagoVezes" aria-live="polite" hidden></p></div><div
-    class="jn-campo">${noStore ? html`<label for="pagoOutra" class="jn-tit">${ic(T_IC.store)}Loja</label>` : html`<span class="jn-tit">${ic(T_IC.store)}Loja</span>`}<input
-    type="hidden" id="pagoLoja" value="${c.loja || ''}">${
-    noStore ? '' : html`<div class="seg escolhas" id="pagoLojas" role="group" aria-label="Loja">${c.lojas.map(function(id){
+  openDialog('Quanto pagou?', '', html`<form class="window-form" id="paid-form" novalidate><p class="hint">${c.nome}</p><div
+    class="window-field"><label class="window-heading" for="paid-price">${ic(T_IC.tag)}${purchase ? 'Total' : c.n > 1 ? 'Preço de cada um' : 'Preço'}</label><div
+    class="brl"><input class="field num" id="paid-price" type="text" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="done" aria-required="true" placeholder="0,00" .value=${valorVivo(brlTxt(v))}></div><p
+    class="hint num" id="paid-times" aria-live="polite" hidden></p></div><div
+    class="window-field">${noStore ? html`<label for="paid-other" class="window-heading">${ic(T_IC.store)}Loja</label>` : html`<span class="window-heading">${ic(T_IC.store)}Loja</span>`}<input
+    type="hidden" id="paid-store" value="${c.loja || ''}">${
+    noStore ? '' : html`<div class="seg choices" id="paid-stores" role="group" aria-label="Loja">${c.lojas.map(function(id){
         return html`<button type="button" data-ploja="${id}" aria-pressed="${id === c.loja}">${icPick(T_IC.store)}<span>${G[id].nome}</span></button>`;
       })}<button type="button" data-ploja="" aria-pressed="false">${icPick(T_IC.edit)}<span>Outra</span></button></div>`}<input
-    class="field" id="pagoOutra" data-sug="pagoLojas" maxlength="60" autocomplete="off" aria-label="Nome da loja" placeholder="Ex.: Mercado Sol, Atacado Estrela" ?hidden=${!noStore}></div><p
-    class="hint err" id="pagoErro" role="alert" hidden></p><div
-    class="row-form jn-acoes"><button type="submit" class="btn" id="pagoSalvar">${bIc('check')}Salvar</button></div></form>`, paidClick);
-  draw(ic(IC_PAID), $('jnIc'));
+    class="field" id="paid-other" data-sug="pagoLojas" maxlength="60" autocomplete="off" aria-label="Nome da loja" placeholder="Ex.: Mercado Sol, Atacado Estrela" ?hidden=${!noStore}></div><p
+    class="hint err" id="paid-error" role="alert" hidden></p><div
+    class="row-form window-actions"><button type="submit" class="btn" id="paid-save">${bIc('check')}Salvar</button></div></form>`, paidClick);
+  draw(ic(IC_PAID), $('window-ic'));
   renderPaidTimes();
   DLG.foto = photoJn(); DLG.salvar = savePaid;
   // fechada sem salvar, o aviso da compra volta, com o Desfazer
   DLG.aoFechar = function(){ sugClosing(); if (PAID === c){ setPAID(null); showUndo(c.msg, morePaid(c)); } };
 }
 function renderPaidTimes(){
-  var c = PAID, el = $('pagoVezes'), v = c && c.n > 1 ? readBrl($('pagoPreco').value) : 0;
+  var c = PAID, el = $('paid-times'), v = c && c.n > 1 ? readBrl($('paid-price').value) : 0;
   el.hidden = !v; el.textContent = v ? c.n + ' unidades: ' + brl.format(v * c.n) : '';
 }
 function paidClick(e){
   var b = e.target.closest('[data-ploja]'); if (!b || !PAID) return;
-  [].forEach.call($('pagoLojas').children, function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+  [].forEach.call($('paid-stores').children, function(x){ x.setAttribute('aria-pressed', String(x === b)); });
   var id = b.dataset.ploja;
-  $('pagoLoja').value = id || 'outra'; $('pagoOutra').hidden = !!id;
-  if (PAID.precos && !PAID.mexeu) $('pagoPreco').value = brlTxt(PAID.precos[id]);  // o preço acompanha a loja até a pessoa escrever o dela
+  $('paid-store').value = id || 'outra'; $('paid-other').hidden = !!id;
+  if (PAID.precos && !PAID.mexeu) $('paid-price').value = brlTxt(PAID.precos[id]);  // o preço acompanha a loja até a pessoa escrever o dela
   renderPaidTimes();
 }
-$('jnCorpo').addEventListener('input', function(e){
-  if (!PAID || e.target.id !== 'pagoPreco') return;
-  PAID.mexeu = true; $('pagoErro').hidden = true; renderPaidTimes();
+$('window-body').addEventListener('input', function(e){
+  if (!PAID || e.target.id !== 'paid-price') return;
+  PAID.mexeu = true; $('paid-error').hidden = true; renderPaidTimes();
 });
-$('jnCorpo').addEventListener('submit', function(e){ if (e.target.id === 'pagoForm'){ e.preventDefault(); savePaid(); } });
+$('window-body').addEventListener('submit', function(e){ if (e.target.id === 'paid-form'){ e.preventDefault(); savePaid(); } });
 function savePaid(){
-  var c = PAID, v = readBrl($('pagoPreco').value), id = $('pagoLoja').value, another = !$('pagoOutra').hidden, bt = $('pagoSalvar');
-  var error = function(t){ $('pagoErro').textContent = t; $('pagoErro').hidden = !t; };
+  var c = PAID, v = readBrl($('paid-price').value), id = $('paid-store').value, another = !$('paid-other').hidden, bt = $('paid-save');
+  var error = function(t){ $('paid-error').textContent = t; $('paid-error').hidden = !t; };
   if (!c || bt.disabled) return;
   error('');
-  if (!v){ error('Escreva quanto pagou, em reais.'); refuse($('pagoPreco')); return; }
-  var store = another ? cuts($('pagoOutra').value.replace(/\s+/g, ' ').trim(), 60) : G[id] ? G[id].nome : '';
-  if (another && $('pagoLojas') && !store){ error('Escreva o nome da loja.'); refuse($('pagoOutra')); return; }
+  if (!v){ error('Escreva quanto pagou, em reais.'); refuse($('paid-price')); return; }
+  var store = another ? cuts($('paid-other').value.replace(/\s+/g, ' ').trim(), 60) : G[id] ? G[id].nome : '';
+  if (another && $('paid-stores') && !store){ error('Escreva o nome da loja.'); refuse($('paid-other')); return; }
   var purchase = c.total != null, isEqual = purchase && Math.abs(v - c.total) < 0.005;  // o total da lista: cada item custou o que ela diz
   var body = {data:c.data, loja:store, itens:c.itens.map(function(x){ var o = {produto:x.produto, qtd:x.qtd}, y = purchase ? (isEqual ? x.preco : 0) : v; if (y) o.preco = y; return o; })};
   if (purchase) body.total = v;

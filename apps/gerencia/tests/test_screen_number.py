@@ -51,7 +51,7 @@ class _Number(_Screens):
     def number(self):
         """O número que aparece: o mesmo no menu do lado, na barra de baixo e na soma das linhas dos Avisos (0: não aparece)."""
         low, side, speeches, how_many, total = self.js("""(() => { const b = s => document.querySelector(s + ' :is(.in, .side-nav) > [data-v="inicio"]'), n = s => { const e = b(s).querySelector('.side-badge'); return e ? e.textContent : ''; };
-          return [n('#nav'), n('#lado'), [b('#nav').getAttribute('aria-label'), b('#lado').getAttribute('aria-label')], document.querySelectorAll('.side-badge').length, T.noticesNow().reduce((a, x) => a + x.n, 0)]; })()""")
+          return [n('#nav'), n('#sidebar'), [b('#nav').getAttribute('aria-label'), b('#sidebar').getAttribute('aria-label')], document.querySelectorAll('.side-badge').length, T.noticesNow().reduce((a, x) => a + x.n, 0)]; })()""")
         speech = None if not total else "Agora: 1 item precisa de atenção" if total == 1 else f"Agora: {total} itens precisam de atenção"
         self.assertEqual((low, side, speeches, how_many), ("99+" if total > 99 else str(total or ""),) * 2 + ([speech, speech], 2 if total else 0))
         return total
@@ -61,11 +61,11 @@ class _Number(_Screens):
 
     def dialog(self, *days, **more):
         self.open_(with_hours(*days, **more))
-        self.click('#app .avisos [data-a="horas-dias"]')
+        self.click('#app .notices [data-a="horas-dias"]')
         self.assertEqual(self.sheet(), "Dias sem horas")
 
     def days(self):
-        return self.texts("#folhas .hd-dia > b")
+        return self.texts("#sheets .hours-day > b")
 
 
 class TestWhatCounts(_Number):
@@ -86,8 +86,8 @@ class TestWhatCounts(_Number):
             dict(wake_alarm("i", "Freela", "2026-12-15"), tipo="receita")]))
         self.assertEqual(self.rows(), {"2 contas atrasadas": 2, "2 contas vencem hoje": 2, "Vence nos próximos 5 dias": 0}, "uma por nome: o Gás dos dois meses e a fatura das duas compras")
         self.assertEqual(self.number(), 4)
-        self.assertEqual(self.texts("#app .avisos .op-t span")[1:], ["Água, Luz", "Internet"], "hoje, e até 28/12")
-        self.assertEqual(self.texts("#app .avisos .op-n"), ["R$ 400", "R$ 300", "R$ 100"])
+        self.assertEqual(self.texts("#app .notices .op-t span")[1:], ["Água, Luz", "Internet"], "hoje, e até 28/12")
+        self.assertEqual(self.texts("#app .notices .op-n"), ["R$ 400", "R$ 300", "R$ 100"])
         self.js("T.persist(d => { for (const x of d.lancamentos) if (['a', 'b', 'e'].includes(x.id)) x.pago = true; }, 'Pago')")
         self.wait()
         self.assertEqual((self.rows(), self.number()), ({"Uma conta atrasada": 1, "Uma conta vence hoje": 1, "Vence nos próximos 5 dias": 0}, 2), "pagou: o número desce na hora")
@@ -110,7 +110,7 @@ class TestWhatCounts(_Number):
                                                       inv(5, vencimento="2026-12-25"), inv(6, data_valor="2026-09-01"), inv(7, data_valor="2026-09-01"), inv(8, data_valor="2026-01-01", indexador="parado")]))
         self.assertEqual(self.rows(), {"Um investimento venceu": 1, "Vencem hoje": 2, "Vence amanhã": 0, "Atualize os valores": 2}, "o de amanhã avisa, sem contar; o de daqui a dois dias nem aparece")
         self.assertEqual(self.number(), 5)
-        self.assertEqual(self.texts("#app .avisos .op-t span"), ["CDB 1", "CDB 2, CDB 3 · decida para onde vai o dinheiro", "CDB 4 · decida para onde vai o dinheiro", "2 investimentos estão sem atualizar há mais de 2 meses"],
+        self.assertEqual(self.texts("#app .notices .op-t span"), ["CDB 1", "CDB 2, CDB 3 · decida para onde vai o dinheiro", "CDB 4 · decida para onde vai o dinheiro", "2 investimentos estão sem atualizar há mais de 2 meses"],
                          "todos os do dia (aparecia só o primeiro)")
         self.js("(Object.assign(T.S.d.indices, { fonte: 'bcb', auto: true, atualizado_em: '2026-12-15T08:00:00-03:00' }), T.render(), true)")
         self.assertEqual((self.rows()["Índices sem atualizar"], self.number()), (1, 6))
@@ -123,7 +123,7 @@ class TestWhatCounts(_Number):
         self.js("(T.S.d.ajustes.agora_ocultos = ['horas'], T.render(), true)")
         self.assertEqual(self.number(), 3, "o cartão das horas escondido não tira a linha, que é dos Avisos")
         self.js("(T.S.d.ajustes.agora_ocultos = ['avisos'], T.render(), true)")
-        self.assertEqual((self.js("T.numberNow()"), self.account(".side-badge"), self.account("#app .avisos"), self.pg.get_attribute('#nav [data-v="inicio"]', "aria-label")), (0, 0, 0, None), "os Avisos escondidos: nenhum número")
+        self.assertEqual((self.js("T.numberNow()"), self.account(".side-badge"), self.account("#app .notices"), self.pg.get_attribute('#nav [data-v="inicio"]', "aria-label")), (0, 0, 0, None), "os Avisos escondidos: nenhum número")
         self.js("(T.S.d.ajustes.agora_ocultos = [], T.S.d.ajustes.hora_on = false, T.render(), true)")
         self.assertEqual((self.rows(), self.number()), ({"Uma conta atrasada": 1}, 1), "sem o Salário por hora")
 
@@ -142,7 +142,7 @@ class TestWhatCounts(_Number):
         self.assertEqual(self.number(), 0)
         self.clock("2026-12-22T18:00")
         self.js("(T.checkNumber(), true)")
-        self.assertEqual((self.number(), self.text("#app .avisos .op-t")), (1, "1 dia sem horas\nter., 22/12"), "no Agora, a linha chega junto")
+        self.assertEqual((self.number(), self.text("#app .notices .op-t")), (1, "1 dia sem horas\nter., 22/12"), "no Agora, a linha chega junto")
         self.clock("2026-12-23T18:00")
         self.js("(T.openEntry(null, { tipo: 'despesa' }), true)")
         self.fill_in("#lf-desc", "Padaria")
@@ -169,7 +169,7 @@ class TestAlreadyWatched(_Number):
         self.assertEqual((self.rows(), self.number()), (every_one, 4), "os dois planos da mesma assinatura são uma só")
         self.assertEqual(self.kept("avisos_vistos"), [], "ver o Agora não é abrir")
         self.js("(document.getElementById('toast').classList.remove('on'), true)")
-        self.click('#app .avisos .op:has-text("Assinatura em promoção")')
+        self.click('#app .notices .op:has-text("Assinatura em promoção")')
         self.assertEqual(self.js("T.moreSection()"), "beneficios")
         self.assertEqual(sorted(self.kept("avisos_vistos")), ["milhas:bn-mi:2027-01-15", "promo:som:1", "promo:som:2", "usar:bn-vip:2026-12-31"], "guardado no servidor: vale em todos os aparelhos")
         self.assertIsNone(self.notice(), "sem aviso na tela: ninguém pediu para salvar")
@@ -281,54 +281,54 @@ class TestDaysWithoutHours(_Number):
 
     def test_a_linha_dos_avisos(self):
         self.open_(with_hours("2026-12-21"))
-        self.assertEqual(self.text('#app .avisos [data-a="horas-dias"] .op-t'), "1 dia sem horas\nter., 22/12")
+        self.assertEqual(self.text('#app .notices [data-a="horas-dias"] .op-t'), "1 dia sem horas\nter., 22/12")
         self.open_(with_hours("2026-12-10"))
-        self.assertEqual(self.text('#app .avisos [data-a="horas-dias"] .op-t'), "8 dias sem horas\nsex., 11/12 · seg., 14/12 · ter., 15/12 · qua., 16/12 · qui., 17/12 · mais 3")
+        self.assertEqual(self.text('#app .notices [data-a="horas-dias"] .op-t'), "8 dias sem horas\nsex., 11/12 · seg., 14/12 · ter., 15/12 · qua., 16/12 · qui., 17/12 · mais 3")
         self.assertEqual(self.number(), 8, "cada dia conta um")
 
     def test_lancar_naquele_dia(self):
         self.dialog("2026-12-18")
         self.assertEqual(self.days(), ["Seg, 21 de dez", "Ter, 22 de dez"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas .hd-dia .btn')].map(b => b.getAttribute('aria-label'))"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets .hours-day .btn')].map(b => b.getAttribute('aria-label'))"),
                          ["Lançar: seg., 21/12", "Não trabalhei: seg., 21/12", "Lançar: ter., 22/12", "Não trabalhei: ter., 22/12"], "o leitor de tela ouve o dia")
-        self.click('#folhas .hd-dia [data-a="horas-nova"]')
+        self.click('#sheets .hours-day [data-a="horas-nova"]')
         self.assertEqual((self.sheet(), self.js("T.HF.data"), self.levels_list()), ("Lançar horas", "2026-12-21", 2), "já no dia tocado")
         self.go_back()
         self.assertEqual((self.sheet(), self.levels_list()), ("Dias sem horas", 1), "o Voltar volta para os dias")
-        self.click('#folhas .hd-dia [data-a="horas-nova"]')
-        self.type_in("#hf-horas", "8")
+        self.click('#sheets .hours-day [data-a="horas-nova"]')
+        self.type_in("#hf-hours", "8")
         self.click('[data-a="horas-salvar"]:not([data-mais])')
         self.assertEqual((self.sheet(), self.days(), self.number()), ("Dias sem horas", ["Ter, 22 de dez"], 1), "salvo, falta o outro")
-        self.click('#folhas .hd-dia [data-a="horas-nova"]')
-        self.type_in("#hf-horas", "7,5")
+        self.click('#sheets .hours-day [data-a="horas-nova"]')
+        self.type_in("#hf-hours", "7,5")
         self.click('[data-a="horas-salvar"]:not([data-mais])')
-        self.assertEqual((self.sheet(), self.levels_list(), self.number(), self.account("#app .avisos")), (None, 0, 0, 0), "lançou o último: as duas janelas fecham e o número some")
+        self.assertEqual((self.sheet(), self.levels_list(), self.number(), self.account("#app .notices")), (None, 0, 0, 0), "lançou o último: as duas janelas fecham e o número some")
         self.assertEqual([(x["data"], x["horas"]) for x in self.data()["horas"]], [("2026-12-18", 8), ("2026-12-21", 8), ("2026-12-22", 7.5)])
 
     def test_nao_trabalhei_e_o_desfazer(self):
         self.dialog("2026-12-17")
         before = self.js("[T.hoursState().previsao, T.hoursState().projetado, T.S.d.recorrencias[0].valor]")
-        self.click('#folhas .hd-dia [data-a="horas-folga"]')
+        self.click('#sheets .hours-day [data-a="horas-folga"]')
         self.assertEqual((self.notice(), self.days(), self.number(), self.kept("hora_folgas")), ("Não trabalhei em 18/12", ["Seg, 21 de dez", "Ter, 22 de dez"], 2, ["2026-12-18"]))
         self.assertEqual(self.js("[T.hoursState().previsao, T.hoursState().projetado, T.S.d.recorrencias[0].valor]"), before, "a folga não muda a previsão nem o salário")
         self.click("#toast .toast-a")
         self.assertEqual((self.notice(), self.days(), self.number(), self.kept("hora_folgas")), ("Desfeito", ["Sex, 18 de dez", "Seg, 21 de dez", "Ter, 22 de dez"], 3, []))
-        self.assertEqual(self.text("#folhas .folha-pe .btn"), "Não trabalhei nos 3 dias")
-        self.click('#folhas .folha-pe [data-a="horas-folga"]')
+        self.assertEqual(self.text("#sheets .dialog-footer .btn"), "Não trabalhei nos 3 dias")
+        self.click('#sheets .dialog-footer [data-a="horas-folga"]')
         self.assertEqual((self.sheet(), self.notice(), self.number(), len(self.kept("hora_folgas"))), (None, "Não trabalhei em 3 dias", 0, 3), "não sobrou nenhum: a janela fecha")
         self.click("#toast .toast-a")
         self.assertEqual((self.number(), self.kept("hora_folgas")), (3, []), "o Desfazer volta os três")
 
     def test_com_um_dia_so_sem_o_botao_de_todos(self):
         self.dialog("2026-12-21")
-        self.assertEqual((self.days(), self.account("#folhas .folha-pe .btn")), (["Ter, 22 de dez"], 0))
+        self.assertEqual((self.days(), self.account("#sheets .dialog-footer .btn")), (["Ter, 22 de dez"], 0))
         self.js("(T.S.d.horas.push({ id: 'x', data: '2026-12-22', horas: 8 }), T.renderSheet(), true)")
-        self.assertEqual(self.text("#folhas .folha-corpo"), "Nenhum dia sem horas.", "lançado em outro aparelho com a janela aberta")
+        self.assertEqual(self.text("#sheets .dialog-body"), "Nenhum dia sem horas.", "lançado em outro aparelho com a janela aberta")
 
     def test_o_desfazer_so_tira_o_que_marcou(self):
         """A folga de antes e a que o outro aparelho marcou no meio continuam."""
         self.dialog("2026-12-17", aj={"hora_folgas": ["2026-12-10"]})
-        self.click('#folhas .hd-dia [data-a="horas-folga"]')
+        self.click('#sheets .hours-day [data-a="horas-folga"]')
         self._raw("(async () => { const d = await T.api.state(); d.ajustes.hora_folgas.push('2026-12-22'); await T.api.save(d); return true; })()")
         self.click("#toast .toast-a")
         self.assertEqual((self.kept("hora_folgas"), self.days()), (["2026-12-10", "2026-12-22"], ["Sex, 18 de dez", "Seg, 21 de dez"]))
@@ -337,14 +337,14 @@ class TestDaysWithoutHours(_Number):
         self.open_(with_hours("2026-12-17", "2026-12-21", aj={"hora_folgas": ["2026-12-18", "2026-12-21", "2026-11-27"]}))
         self.assertEqual(self.number(), 1)
         self.click('#horas [data-a="horas-ver"]')
-        self.assertEqual([x.replace("\n", " ") for x in self.texts("#folhas .hv-lista > .op")], ["Seg, 21 de dez 8 h", "Sex, 18 de dez Não trabalhei Desfazer", "Qui, 17 de dez 8 h"],
+        self.assertEqual([x.replace("\n", " ") for x in self.texts("#sheets .hours-view-list > .op")], ["Seg, 21 de dez 8 h", "Sex, 18 de dez Não trabalhei Desfazer", "Qui, 17 de dez 8 h"],
                          "no meio das horas, pela data; o dia com horas mostra as horas")
-        self.assertEqual(self.pg.get_attribute('#folhas [data-a="horas-folga-tirar"]', "aria-label"), "Desfazer: sex., 18/12")
-        self.click('#folhas [data-a="horas-folga-tirar"]')
-        self.assertEqual((self.notice(), self.account('#folhas [data-a="horas-folga-tirar"]'), self.kept("hora_folgas"), self.number()), ("Desfeito", 0, ["2026-11-27", "2026-12-21"], 2))
-        self.click('#folhas [data-a="hv-mes"][data-v="-1"]')
-        self.assertEqual(self.text("#folhas .folha-corpo > .nota"), "Nenhuma hora lançada em novembro.")
-        self.assertEqual(self.texts("#folhas .hv-lista .op-t"), ["Sex, 27 de nov\nNão trabalhei"], "o mês sem horas mostra a folga")
+        self.assertEqual(self.pg.get_attribute('#sheets [data-a="horas-folga-tirar"]', "aria-label"), "Desfazer: sex., 18/12")
+        self.click('#sheets [data-a="horas-folga-tirar"]')
+        self.assertEqual((self.notice(), self.account('#sheets [data-a="horas-folga-tirar"]'), self.kept("hora_folgas"), self.number()), ("Desfeito", 0, ["2026-11-27", "2026-12-21"], 2))
+        self.click('#sheets [data-a="hv-mes"][data-v="-1"]')
+        self.assertEqual(self.text("#sheets .dialog-body > .note-text"), "Nenhuma hora lançada em novembro.")
+        self.assertEqual(self.texts("#sheets .hours-view-list .op-t"), ["Sex, 27 de nov\nNão trabalhei"], "o mês sem horas mostra a folga")
 
     def test_as_listas_limpas(self):
         """O normalizar da tela limpa como o do servidor (tests/test_hours.py)."""
@@ -364,7 +364,7 @@ class TestMeasures(_Number):
         self.open_(with_hours("2026-12-18"))
         for theme_name in ("claro", "escuro"):
             self.theme_name(theme_name)
-            for w, where in ((390, "#nav"), (320, "#nav"), (1280, "#lado"), (1000, "#lado")):
+            for w, where in ((390, "#nav"), (320, "#nav"), (1280, "#sidebar"), (1000, "#sidebar")):
                 with self.subTest(tema=theme_name, largura=w):
                     self.width(w)
                     r = self.js("""(() => { const e = document.querySelector(a + ' .side-badge'), b = e.closest('button'), c = getComputedStyle(e), x = e.getBoundingClientRect(), y = b.getBoundingClientRect(), i = b.querySelector('svg').getBoundingClientRect();
@@ -372,7 +372,7 @@ class TestMeasures(_Number):
                       return { alto: x.height, largo: x.width, canto: c.borderTopLeftRadius, letra: [c.fontSize, c.fontWeight, c.fontVariantNumeric], dentro: x.left >= y.left && x.right <= y.right && x.top >= y.top, livre: x.bottom <= z.top || x.left >= z.right,
                                meio: Math.abs((x.top + x.bottom) / 2 - (y.top + y.bottom) / 2), icone: x.left - i.left }; })()""", where)
                     self.assertEqual((r["alto"], r["largo"], r["canto"], r["letra"], r["dentro"], r["livre"]), (20, 22, "11px", ["13px", "600", "tabular-nums"], True, True), "não cobre o nome")
-                    if where == "#lado":
+                    if where == "#sidebar":
                         self.assertLessEqual(r["meio"], 1, "no meio da linha")
                     else:
                         self.assertGreater(r["icone"], 8, "o relógio continua aparecendo")
@@ -381,7 +381,7 @@ class TestMeasures(_Number):
     def test_99_mais_cabe(self):
         self.open_(base(bancos=BANKS, lancamentos=[wake_alarm(f"a{n}", f"Conta {n}", "2026-12-20") for n in range(101)]))
         self.assertEqual(self.number(), 101)
-        for w, where, limit in ((320, "#nav", '#nav [data-v="caixa"] svg'), (1000, "#lado", "#lado")):
+        for w, where, limit in ((320, "#nav", '#nav [data-v="caixa"] svg'), (1000, "#sidebar", "#sidebar")):
             self.width(w)
             r = self.js("(() => { const e = document.querySelector(a[0] + ' .side-badge'), x = e.getBoundingClientRect(), y = document.querySelector(a[1]).getBoundingClientRect(); return [(a[0] === '#nav' ? y.left : y.right) - x.right > 6, x.height, e.scrollWidth <= e.clientWidth + 1]; })()", [where, limit])
             self.assertEqual(r, [True, 20, True], f"{w}: longe do ícone do Caixa, e inteiro")
@@ -394,10 +394,10 @@ class TestMeasures(_Number):
                 with self.subTest(tema=theme_name, largura=w):
                     self.width(w)
                     self.assertEqual(self.pg.evaluate(WIDTH), {"passa": False, "fora": [], "cortados": []})
-                    self.assertEqual(self.pg.evaluate(CONTRAST, "#folhas .folha *"), [])
-                    r = self.js("""(() => { const q = s => [...document.querySelectorAll(s)], R = e => e.getBoundingClientRect(), d = q('#folhas .hd-dia'), t = R(d[0].querySelector('b')), b = R(d[0].querySelector('.btn')), j = R(document.querySelector('#folhas .folha-corpo')), p = R(document.querySelector('#folhas .folha-pe .btn'));
-                      return { altos: [...new Set(q('#folhas .hd-dia .btn, #folhas .folha-pe .btn').map(e => Math.round(R(e).height)))], larguras: [...new Set(q('#folhas .hd-dia .btn').map(e => Math.round(R(e).width)))].length, vao: Math.round(b.top - t.bottom), lado: b.top < t.bottom,
-                               linhas: d.map(e => parseFloat(getComputedStyle(e).borderBottomWidth) > 0), letra: q('#folhas .hd-dia .btn, #folhas .folha-pe .btn').map(e => { const c = getComputedStyle(e); return [c.fontSize, c.fontWeight, c.borderTopWidth].join(' '); }).filter((x, i, l) => l.indexOf(x) === i),
+                    self.assertEqual(self.pg.evaluate(CONTRAST, "#sheets .page-sheet *"), [])
+                    r = self.js("""(() => { const q = s => [...document.querySelectorAll(s)], R = e => e.getBoundingClientRect(), d = q('#sheets .hours-day'), t = R(d[0].querySelector('b')), b = R(d[0].querySelector('.btn')), j = R(document.querySelector('#sheets .dialog-body')), p = R(document.querySelector('#sheets .dialog-footer .btn'));
+                      return { altos: [...new Set(q('#sheets .hours-day .btn, #sheets .dialog-footer .btn').map(e => Math.round(R(e).height)))], larguras: [...new Set(q('#sheets .hours-day .btn').map(e => Math.round(R(e).width)))].length, vao: Math.round(b.top - t.bottom), lado: b.top < t.bottom,
+                               linhas: d.map(e => parseFloat(getComputedStyle(e).borderBottomWidth) > 0), letra: q('#sheets .hours-day .btn, #sheets .dialog-footer .btn').map(e => { const c = getComputedStyle(e); return [c.fontSize, c.fontWeight, c.borderTopWidth].join(' '); }).filter((x, i, l) => l.indexOf(x) === i),
                                pe: Math.round(j.width - p.width) }; })()""")
                     self.assertEqual((r["altos"], r["larguras"], r["linhas"], r["letra"]), ([50], 1, [True, True, False], ["15px 500 1px"]), "os botões do Ver backups; a linha entre os dias, sem a do fim")
                     self.assertEqual(r["lado"], w >= 600, "no celular, os botões embaixo do dia")
@@ -414,7 +414,7 @@ class TestMeasures(_Number):
                 with self.subTest(tema=theme_name, largura=w):
                     self.width(w)
                     self.assertEqual(self.pg.evaluate(WIDTH), {"passa": False, "fora": [], "cortados": []})
-                    self.assertEqual(self.pg.evaluate(CONTRAST, "#folhas .hv-lista *"), [])
+                    self.assertEqual(self.pg.evaluate(CONTRAST, "#sheets .hours-view-list *"), [])
 
     def test_nenhuma_palavra_dos_avisos_quebra_no_meio(self):
         """A 320 px, «2 investimentos vencem hoje» ao lado do valor virava «investimen-tos»: o título ficou «Vencem hoje»."""
@@ -422,7 +422,7 @@ class TestMeasures(_Number):
                              investimentos=[dict(CDB, vencimento="2026-12-23"), dict(CDB, id="i2", nome="LCI Verde", vencimento="2026-12-23"), dict(CDB, id="i3", nome="LCA Rosa", vencimento="2026-12-10")]))
         for w in (320, 1000):
             self.width(w)
-            matches = self.js("""[...document.querySelectorAll('#app .avisos .op-t b')].flatMap(b => { const t = [...b.childNodes].find(n => n.nodeType === 3 && n.data.trim()), s = t.textContent, r = document.createRange();
+            matches = self.js("""[...document.querySelectorAll('#app .notices .op-t b')].flatMap(b => { const t = [...b.childNodes].find(n => n.nodeType === 3 && n.data.trim()), s = t.textContent, r = document.createRange();
               return [...s.matchAll(/\\S+/g)].filter(m => { r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); return r.getClientRects().length > 1; }).map(m => m[0]); })""")
             self.assertEqual(matches, [], w)
 

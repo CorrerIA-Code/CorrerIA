@@ -10,48 +10,48 @@ from tests.test_screen_invest import INVS
 # sugestões de texto e as abas; uma escolha com a bolinha da cor (categoria, conta, banco) já tem a sua marca
 CHECKS = """() => {
   const vis = e => e && e.getClientRects().length;
-  const fora = '.abas, nav, .tabbar, .bar, .sug-box, .cal, .lista-lanc, .inv-lista, .venc-lista, .side, .placar, p, .ajuda, .nota';  // um link no meio do texto não é botão
+  const fora = '.tab-row, nav, .tabbar, .bar, .sug-box, .cal, .lista-lanc, .invest-list, .due-list, .side, .scoreboard, p, .help-text, .note-text';  // um link no meio do texto não é botão
   const ruins = [];
-  for (const b of document.querySelectorAll('#app button, #app a.btn, #folhas button, #folhas a.btn, #toast button')) {
+  for (const b of document.querySelectorAll('#app button, #app a.btn, #sheets button, #sheets a.btn, #toast button')) {
     if (!vis(b) || b.closest(fora)) continue;
     const t = b.textContent.trim();
-    if (!t || b.querySelector('svg, img, .bol, .tsw, .sw-ring')) continue;
-    if (b.matches('.lanc, .inv, .ben-t, .venc-it, .venc-bar, .sug-op, .hl-row, .op, .linha, .menu-row, .side-item, .cal-d, .cal-m, .cal-tit, .sw, .email-l, .ia-item, .cat-l, .fx-l, .dia, .bc-l')) continue;
+    if (!t || b.querySelector('svg, img, .boleto, .tsw, .sw-ring')) continue;
+    if (b.matches('.entry, .invest, .benefit-t, .due-it, .due-bar, .sug-op, .hl-row, .op, .line, .menu-row, .side-item, .cal-d, .cal-m, .cal-heading, .sw, .email-l, .ai-item, .cat-l, .fx-l, .day, .bc-l')) continue;
     ruins.push('botão sem ícone: ' + t.replace(/\\s+/g, ' ').slice(0, 40));
   }
   // 1.192.0: um nome de ícone que não existe deixava o lugar dele em branco (o Outro dos níveis, no Novo banco)
-  for (const s of document.querySelectorAll('#app svg.ic, #app svg.ic-s, #folhas svg.ic, #folhas svg.ic-s, #nav svg')) {
+  for (const s of document.querySelectorAll('#app svg.ic, #app svg.ic-s, #sheets svg.ic, #sheets svg.ic-s, #nav svg')) {
     if (vis(s) && !s.children.length) ruins.push('ícone em branco: ' + (s.closest('button, .lbl, .rot, h1, h2') || s.parentElement).textContent.trim().replace(/\\s+/g, ' ').slice(0, 40));
   }
   // com o ícone, o texto continua cabendo no botão (1.198.0: medido sem a área do toque, o ::before solto, que passa do botão pequeno)
-  const passa = b => { b.classList.add('sc-mede'); const r = b.scrollWidth > b.clientWidth + 1; b.classList.remove('sc-mede'); return r; };
-  for (const b of document.querySelectorAll('#app button, #folhas button')) {
+  const passa = b => { b.classList.add('choice-measure'); const r = b.scrollWidth > b.clientWidth + 1; b.classList.remove('choice-measure'); return r; };
+  for (const b of document.querySelectorAll('#app button, #sheets button')) {
     if (vis(b) && b.querySelector('svg') && b.textContent.trim() && getComputedStyle(b).overflowX !== 'auto' && passa(b))
       ruins.push('texto cortado: ' + b.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40));
   }
-  for (const b of document.querySelectorAll('#app .card .linha-sw > div > b, #app .card .campo > label, #app .card .campo > .lbl, #app .card .opts > li > .ot > b')) {
+  for (const b of document.querySelectorAll('#app .card .line-sw > div > b, #app .card .form-field > label, #app .card .form-field > .lbl, #app .card .opts > li > .ot > b')) {
     if (vis(b) && !b.querySelector('svg')) ruins.push('linha sem ícone: ' + b.textContent.trim().slice(0, 40));
   }
-  for (const c of document.querySelectorAll('#app .mais-painel > section.card, #app .mais-painel > .card')) {
-    if (vis(c) && !c.querySelector(':scope > .mais-head svg')) ruins.push('seção sem cabeçalho: ' + (c.id || c.className));
+  for (const c of document.querySelectorAll('#app .more-panel > section.card, #app .more-panel > .card')) {
+    if (vis(c) && !c.querySelector(':scope > .more-head svg')) ruins.push('seção sem cabeçalho: ' + (c.id || c.className));
   }
   // o título da tela e o de cada janela com o ícone
-  const tt = document.querySelector('#app .cab-linha h1');
-  if (vis(tt) && !tt.querySelector('.mais-ic svg')) ruins.push('tela sem ícone no título: ' + tt.textContent.trim());
-  const fh = document.querySelector('#folhas .folha-cab h2');
-  if (vis(fh) && !fh.querySelector('.folha-ic svg')) ruins.push('janela sem ícone no título: ' + fh.textContent.trim());
+  const tt = document.querySelector('#app .header-line h1');
+  if (vis(tt) && !tt.querySelector('.more-ic svg')) ruins.push('tela sem ícone no título: ' + tt.textContent.trim());
+  const fh = document.querySelector('#sheets .dialog-header h2');
+  if (vis(fh) && !fh.querySelector('.dialog-ic svg')) ruins.push('janela sem ícone no título: ' + fh.textContent.trim());
   // 1.71.2: as abas que não cabem mostram a seta do lado de onde há mais (por cima das abas); as que cabem, nenhuma
-  const tb = document.querySelector('#app .abas-wrap > .mais-abas');
+  const tb = document.querySelector('#app .tab-row-wrap > .more-tab-row');
   if (vis(tb)) {
     const w = tb.parentElement, mais = tb.scrollWidth > tb.clientWidth + 2;
-    if (mais !== (w.classList.contains('tem-dir') || w.classList.contains('tem-esq'))) ruins.push('abas: a seta não bate com o que cabe');
-    const f = w.querySelector('.abas-fim.dir');
-    if (w.classList.contains('tem-dir')) { const r = f.getBoundingClientRect(); f.style.pointerEvents = 'auto'; const e = document.elementFromPoint(r.right - 6, (r.top + r.bottom) / 2); f.style.pointerEvents = ''; if (!(e && e.closest('.abas-fim'))) ruins.push('abas: a seta escondida'); }
+    if (mais !== (w.classList.contains('has-right') || w.classList.contains('has-left'))) ruins.push('abas: a seta não bate com o que cabe');
+    const f = w.querySelector('.tab-row-end.at-right');
+    if (w.classList.contains('has-right')) { const r = f.getBoundingClientRect(); f.style.pointerEvents = 'auto'; const e = document.elementFromPoint(r.right - 6, (r.top + r.bottom) / 2); f.style.pointerEvents = ''; if (!(e && e.closest('.tab-row-end'))) ruins.push('abas: a seta escondida'); }
   }
   for (const l of document.querySelectorAll('#app .card .opts, #app .card .opts > li')) {
     if (vis(l) && (parseFloat(getComputedStyle(l).borderTopWidth) > 0 || parseFloat(getComputedStyle(l).borderBottomWidth) > 0)) { ruins.push('linha na lista de opções: ' + l.textContent.trim().slice(0, 30)); break; }
   }
-  for (const l of document.querySelectorAll('#app .card .linha-sw')) {
+  for (const l of document.querySelectorAll('#app .card .line-sw')) {
     if (vis(l) && parseFloat(getComputedStyle(l).borderTopWidth) > 0) { ruins.push('linha entre as opções: ' + l.textContent.trim().slice(0, 30)); break; }
   }
   return [...new Set(ruins)];
@@ -117,7 +117,7 @@ class TestIcons(Screen):
         for name, open_ in dialogs:
             self.open_(self.data())
             self.js(f"({open_}, true)")
-            self.pg.wait_for_selector("#folhas .folha", timeout=3000)
+            self.pg.wait_for_selector("#sheets .page-sheet", timeout=3000)
             self.check(name)
 
 
@@ -135,12 +135,12 @@ class TestSubOptions(Screen):
         self.assertEqual(self.account('#op-dicas .sub-box [data-a="aviso-testar"]'), 1)
         self.assertEqual(self.account('#op-oport .sub-box [data-op-hora]'), 1)
         # O que cada seção faz, no começo dela
-        self.assertEqual([self.text(f"#{i} .painel-lead")[:30].strip() for i in ("op-dicas", "op-email", "op-oport")],
+        self.assertEqual([self.text(f"#{i} .panel-intro")[:30].strip() for i in ("op-dicas", "op-email", "op-oport")],
                          ["A IA confere as assinaturas e", "A IA lê a fatura que chega por", "Avisa quando um investimento c"])
         # E o que depende de Usar IA (o estado, a IA, a fala para texto e o Verificar de novo)
         self.open_(base(ajustes=aj), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
         # O Verificar de novo vem depois do quadro recuado, na largura do cartão (como nos outros apps)
-        self.assertEqual(self.js("(b => b && [!!b.querySelector('.status'), !!b.querySelector('#ia-ent'), !!b.querySelector('[data-a=ia-verificar]'), b.parentElement.previousElementSibling.querySelector('.sw').dataset.k])(document.querySelector('#ia .sub-box'))"),
+        self.assertEqual(self.js("(b => b && [!!b.querySelector('.status'), !!b.querySelector('#ai-incoming'), !!b.querySelector('[data-a=ia-verificar]'), b.parentElement.previousElementSibling.querySelector('.sw').dataset.k])(document.querySelector('#ia .sub-box'))"),
                          [True, True, False, "ia"])
         self.assertTrue(self.js("(v => !!v && !!v.previousElementSibling && v.previousElementSibling.classList.contains('sub-op'))(document.querySelector('#ia [data-a=ia-verificar]'))"),
                         "logo depois do .sub-op")

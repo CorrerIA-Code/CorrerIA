@@ -39,7 +39,7 @@ document.addEventListener("input", (e) => {
   const t = e.target;
   const k = t.dataset && t.dataset.input;
   if (!k) return;
-  if (t.matches(".busca-rapida > input")) $(".busca-x", t.parentNode).hidden = !t.value; // O X de toda busca
+  if (t.matches(".search-quick > input")) $(".search-x", t.parentNode).hidden = !t.value; // O X de toda busca
   if (k === "search-q") onSearchInput(t.value);
   else if (k === "room-filter") onRoomFilter(t.dataset.room, t.value);
   else if (k === "apps-busca") { setAppsDetSearch(t.value); filterAppsDet(); }

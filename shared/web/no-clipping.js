@@ -12,7 +12,7 @@
    duas bordas): vai para a linha de baixo ou perde até 10% da letra. Só por encostar, o ícone fica e a palavra não
    quebra. O botão sem borda nem fundo, que é só o texto, não conta.
    Antes disso, as duas colunas: uma grade de 4 ou mais escolhas com 3 ou mais numa linha em que um nome não cabe (no celular, até 600 px,
-   também o nome colado na borda, com menos de 6 px de cada lado) passa a 2 colunas (.sc-duas; a última sozinha ocupa a
+   também o nome colado na borda, com menos de 6 px de cada lado) passa a 2 colunas (.choice-two; a última sozinha ocupa a
    linha toda), com o ícone, a letra e a altura de sempre. Com 3 escolhas não: ficariam 2 e 1, de tamanhos diferentes. Só
    numa grade (display grid) ou num grupo de escolhas (role radiogroup ou group), só de botões; as abas ficam como estão.
    Quando a largura muda (a tela girou, o zoom), confere tudo do começo: o botão que voltou a caber volta ao de sempre.
@@ -20,10 +20,10 @@
    fileira que ainda corta passa ao passo seguinte. Assim nada fica indo e voltando.
 
    Numa linha quando cabe: com 1000 px ou mais, uma grade de escolhas que quebrou em mais de uma linha (até LINE_MAX botões, só botões à vista, sem
-   o data-sc-grade) vira uma linha só (.sc-linha, com o --sc-n), se nenhum nome corta ou encosta na borda nem um botão fica mais alto; senão, fica
+   o data-choice-grid) vira uma linha só (.choice-line, com o --choice-n), se nenhum nome corta ou encosta na borda nem um botão fica mais alto; senão, fica
    como estava. A conferida do começo tira e confere de novo.
 
-   A última sozinha: numa grade só de escolhas (não a dos botões de ação, .btn), a que sobra sozinha na última linha ocupa a linha toda (.sc-so), com
+   A última sozinha: numa grade só de escolhas (não a dos botões de ação, .btn), a que sobra sozinha na última linha ocupa a linha toda (.choice-only), com
    qualquer número de colunas. O CSS de um app só sabe disso quando a grade tem um número certo delas.
 
    Uso: semCorte.observar(raiz, { botoes }) com a raiz do app (o document ou o shadowRoot); botoes são os seletores dos botões a conferir (de início,
@@ -32,28 +32,28 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.semCorte) return;
-  var SELECTOR = ".seg > button, .btn, .chip, .pick, .pk, .escolha";
+  var SELECTOR = ".seg > button, .btn, .chip, .pick, .pk, .choice";
   var MIN = 0.8, STEP = 0.05;
   var SMALLER = 12; // a menor letra, enquanto há outro jeito (o ícone que sai)
-  var CLASSES = ["sc-sem-ic", "sc-quebra", "sc-parte"];
+  var CLASSES = ["choice-no-ic", "choice-wrap", "choice-part"];
   var LINE_AVG = "(min-width: 1000px)", LINE_MAX = 8;
   var SLACK = 6; // o mínimo de cada lado entre o nome e a borda
   var MIN_TOUCH = 0.9; // a letra que o nome encostado (que não corta) pode perder
   var ACTION = ".btn, .ghost, .ic-btn"; // os botões de ação: a grade deles é a de cada app
-  var CSS = ".sc-linha { grid-template-columns: repeat(var(--sc-n), minmax(0, 1fr)) !important; }\n"
-    + ".sc-duas { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; height: auto !important; }\n"
-    + ".sc-duas[hidden] { display: none !important; }\n" // a fileira que se fecha é a mesma que já estava em duas colunas
-    + ".sc-duas > * { grid-column: auto !important; min-height: var(--sc-h, 0) !important; }\n"
-    + ".sc-duas > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }\n"
-    + ".sc-so { grid-column: 1 / -1 !important; }\n"
-    + ".sc-sem-ic > svg, .sc-sem-ic > .ic, .sc-sem-ic > span > svg { display: none !important; }\n"
+  var CSS = ".choice-line { grid-template-columns: repeat(var(--choice-n), minmax(0, 1fr)) !important; }\n"
+    + ".choice-two { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; height: auto !important; }\n"
+    + ".choice-two[hidden] { display: none !important; }\n" // a fileira que se fecha é a mesma que já estava em duas colunas
+    + ".choice-two > * { grid-column: auto !important; min-height: var(--choice-h, 0) !important; }\n"
+    + ".choice-two > :last-child:nth-child(odd) { grid-column: 1 / -1 !important; }\n"
+    + ".choice-only { grid-column: 1 / -1 !important; }\n"
+    + ".choice-no-ic > svg, .choice-no-ic > .ic, .choice-no-ic > span > svg { display: none !important; }\n"
     // sem a transição: com ela (também a de 0,01 ms do «reduzir movimento»), a conferida media o tamanho de antes
-    + ".sc-quebra { white-space: normal !important; height: auto !important; text-overflow: clip !important; line-height: 1.15 !important; transition: none !important; }\n"
-    + ".sc-quebra * { white-space: normal !important; text-overflow: clip !important; transition: none !important; }\n"
+    + ".choice-wrap { white-space: normal !important; height: auto !important; text-overflow: clip !important; line-height: 1.15 !important; transition: none !important; }\n"
+    + ".choice-wrap * { white-space: normal !important; text-overflow: clip !important; transition: none !important; }\n"
     // o nome que passa uma fração de pixel do lugar dele não perde a ponta da última letra (a foto redonda continua cortada)
-    + ".sc-quebra :not(svg, svg *, img):not(:has(img, svg)) { overflow: visible !important; }\n"
-    + ".sc-parte, .sc-parte * { overflow-wrap: anywhere !important; word-break: break-word !important; }\n"
-    + ".sc-mede::before { display: none !important; }\n";
+    + ".choice-wrap :not(svg, svg *, img):not(:has(img, svg)) { overflow: visible !important; }\n"
+    + ".choice-part, .choice-part * { overflow-wrap: anywhere !important; word-break: break-word !important; }\n"
+    + ".choice-measure::before { display: none !important; }\n";
   var ests = new WeakMap(); // a raiz → { botoes, pedido, tudo, mo, folha, tag, largura } (também a conferida sem observar)
   var roots = new WeakSet(); // as raízes observadas
   var state = new WeakMap(); // o botão → { n: o passo (1 a 4), k: a letra, letra: a de antes, antes: o estilo de antes, alto: a altura de antes }
@@ -103,9 +103,9 @@
     function passes() { return b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 2; }
     if (!passes()) return false;
     if (getComputedStyle(b, "::before").position !== "absolute") return true;
-    b.classList.add("sc-mede");
+    b.classList.add("choice-measure");
     var r = passes();
-    b.classList.remove("sc-mede");
+    b.classList.remove("choice-measure");
     return r;
   }
 
@@ -115,7 +115,7 @@
     if (!b.getClientRects().length) return false; // escondido
     if (leftover(b) || ellipsis(b)) return true;
     var e = state.get(b);
-    if (e && e.alto && b.classList.contains("sc-quebra") && b.offsetHeight > e.alto + 1) return true;
+    if (e && e.alto && b.classList.contains("choice-wrap") && b.offsetHeight > e.alto + 1) return true;
     var inside = b.querySelectorAll("*");
     for (var i = 0; i < inside.length; i++) {
       var e = inside[i];
@@ -197,14 +197,14 @@
       e = { n: 0, k: 1, letra: 0, antes: null };
       state.set(b, e);
     }
-    if (n >= 1 && !b.classList.contains("sc-quebra")) {
+    if (n >= 1 && !b.classList.contains("choice-wrap")) {
       stash(b, e);
       var h = h0 || b.offsetHeight;
       if (h) {
         b.style.setProperty("min-height", h + "px", "important");
         e.alto = h;
       }
-      b.classList.add("sc-quebra");
+      b.classList.add("choice-wrap");
     }
     if (n >= 2 && e.k !== k) {
       stash(b, e);
@@ -212,8 +212,8 @@
       if (e.letra) b.style.setProperty("font-size", (e.letra * k).toFixed(2) + "px", "important");
       e.k = k;
     }
-    if (n >= 3 && !b.classList.contains("sc-sem-ic")) b.classList.add("sc-sem-ic");
-    if (n >= 4 && !b.classList.contains("sc-parte")) b.classList.add("sc-parte");
+    if (n >= 3 && !b.classList.contains("choice-no-ic")) b.classList.add("choice-no-ic");
+    if (n >= 4 && !b.classList.contains("choice-part")) b.classList.add("choice-part");
     if (n > e.n) e.n = n;
   }
 
@@ -221,7 +221,7 @@
   // baixo cresce os outros, e o seguinte guardava a altura já crescida (a fileira ficava presa nela e perdia o ícone e a
   // palavra à toa)
   function apply(f, n, k) {
-    var hs = f.map(function (b) { return n >= 1 && !b.classList.contains("sc-quebra") ? b.offsetHeight : 0; });
+    var hs = f.map(function (b) { return n >= 1 && !b.classList.contains("choice-wrap") ? b.offsetHeight : 0; });
     f.forEach(function (b, i) { by(b, n, k, hs[i]); });
   }
   function someOne(f) { return f.some(cuts); }
@@ -230,13 +230,13 @@
   // ------------------------------------------------------------------ numa linha quando cabe
   function big() { return typeof window.matchMedia === "function" && window.matchMedia(LINE_AVG).matches; }
   function removeRow(p) {
-    p.classList.remove("sc-linha");
-    p.style.removeProperty("--sc-n");
+    p.classList.remove("choice-line");
+    p.style.removeProperty("--choice-n");
   }
   function high(f) { return Math.max.apply(null, f.map(function (b) { return b.offsetHeight; })); }
   // a fileira pode ir para uma linha só: a tela grande, uma grade só de botões à vista, de 2 a LINE_MAX
   function canRow(p, f) {
-    if (!big() || f.length < 2 || f.length > LINE_MAX || !p.classList || p.hasAttribute("data-sc-grade")) return false;
+    if (!big() || f.length < 2 || f.length > LINE_MAX || !p.classList || p.hasAttribute("data-choice-grid")) return false;
     var vis = Array.prototype.filter.call(p.children, function (c) { return c.getClientRects().length; });
     if (vis.length !== f.length || vis.some(function (c) { return f.indexOf(c) < 0; })) return false;
     var d = getComputedStyle(p).display;
@@ -245,13 +245,13 @@
   /* a fileira está (ou ficou) numa linha só? Já numa linha: continua enquanto pode e nada corta. Senão, tenta só quando
      ela quebrou em mais de uma linha, e volta se um nome corta ou encosta na borda ou um botão fica mais alto. */
   function row(p, f) {
-    var already = p.classList && p.classList.contains("sc-linha");
+    var already = p.classList && p.classList.contains("choice-line");
     if (!canRow(p, f)) {
       if (already) removeRow(p);
       return false;
     }
     if (already) {
-      p.style.setProperty("--sc-n", String(f.length));
+      p.style.setProperty("--choice-n", String(f.length));
       if (!someOne(f) && !pasted(f)) return true;
       removeRow(p);
       return false;
@@ -260,10 +260,10 @@
     f.forEach(function (b) { tops[Math.round(b.getBoundingClientRect().top)] = 1; });
     if (Object.keys(tops).length < 2) return false;
     var before = high(f);
-    p.style.setProperty("--sc-n", String(f.length));
-    // a que ocupava a linha toda (.sc-so) mede como as outras: com ela, uma linha que não cabe parecia caber
-    f.forEach(function (b) { b.classList.remove("sc-so"); });
-    p.classList.add("sc-linha");
+    p.style.setProperty("--choice-n", String(f.length));
+    // a que ocupava a linha toda (.choice-only) mede como as outras: com ela, uma linha que não cabe parecia caber
+    f.forEach(function (b) { b.classList.remove("choice-only"); });
+    p.classList.add("choice-line");
     if (!someOne(f) && !pasted(f) && high(f) <= before + 1) return true;
     removeRow(p);
     return false;
@@ -278,10 +278,10 @@
     var w = r.getBoundingClientRect().width;
     return w > 0 && w + 2 * SLACK > b.getBoundingClientRect().width + 0.5;
   }
-  function removeTwo(p) { p.classList.remove("sc-duas"); p.style.removeProperty("--sc-h"); }
+  function removeTwo(p) { p.classList.remove("choice-two"); p.style.removeProperty("--choice-h"); }
   // a fileira pode ir para duas colunas: 3 ou mais botões numa linha só, numa grade ou num grupo de escolhas, só de botões
   function canTwo(p, f) {
-    if (f.length < 4 || !p.classList || p.classList.contains("sc-linha") || p.hasAttribute("data-sc-grade")) return false;
+    if (f.length < 4 || !p.classList || p.classList.contains("choice-line") || p.hasAttribute("data-choice-grid")) return false;
     var role = p.getAttribute("role") || "";
     if (role === "tablist") return false;
     var d = getComputedStyle(p).display;
@@ -293,12 +293,12 @@
     return togetherList >= 3;
   }
   function twoOf(p, f) {
-    if (p.classList && p.classList.contains("sc-duas")) return true;
+    if (p.classList && p.classList.contains("choice-two")) return true;
     var cel = window.innerWidth <= 600;
     if (!canTwo(p, f) || !f.some(function (b) { return cuts(b) || (cel && cramped(b)); })) return false;
     var h = Math.round(f[0].getBoundingClientRect().height);
-    if (h >= 30) p.style.setProperty("--sc-h", h + "px");
-    p.classList.add("sc-duas");
+    if (h >= 30) p.style.setProperty("--choice-h", h + "px");
+    p.classList.add("choice-two");
     return true;
   }
 
@@ -308,16 +308,16 @@
   var sos = new WeakMap(); // o pai → quantos botões à vista na última conferida
   function onItsOwn(p, f) {
     var vis = f.filter(function (b) { return b.getClientRects().length; }), last = vis[vis.length - 1];
-    if (last && sos.get(p) === vis.length && last.classList.contains("sc-so")) return;
-    f.forEach(function (b) { if (b.classList.contains("sc-so")) b.classList.remove("sc-so"); });
-    if (vis.length < 3 || !p.classList || p.hasAttribute("data-sc-grade") || p.getAttribute("role") === "tablist") return;
-    if (p.classList.contains("sc-linha") || p.classList.contains("sc-duas") || f.some(function (b) { return b.matches(ACTION); })) return;
+    if (last && sos.get(p) === vis.length && last.classList.contains("choice-only")) return;
+    f.forEach(function (b) { if (b.classList.contains("choice-only")) b.classList.remove("choice-only"); });
+    if (vis.length < 3 || !p.classList || p.hasAttribute("data-choice-grid") || p.getAttribute("role") === "tablist") return;
+    if (p.classList.contains("choice-line") || p.classList.contains("choice-two") || f.some(function (b) { return b.matches(ACTION); })) return;
     var d = getComputedStyle(p).display;
     if (d !== "grid" && d !== "inline-grid") return;
     if (Array.prototype.some.call(p.children, function (c) { return c.getClientRects().length && vis.indexOf(c) < 0; })) return;
     var y = vis.map(function (b) { return Math.round(b.getBoundingClientRect().top); }), end = y[y.length - 1];
     if (Math.abs(y[1] - y[0]) > 1 || Math.abs(y[y.length - 2] - end) <= 1) return;
-    last.classList.add("sc-so");
+    last.classList.add("choice-only");
     sos.set(p, vis.length);
   }
 
@@ -384,9 +384,9 @@
     var est = estOf(root);
     style(root, est);
     if (everything) {
-      Array.prototype.forEach.call(root.querySelectorAll(".sc-linha"), removeRow);
-      Array.prototype.forEach.call(root.querySelectorAll(".sc-duas"), removeTwo);
-      Array.prototype.forEach.call(root.querySelectorAll(".sc-so"), function (b) { b.classList.remove("sc-so"); });
+      Array.prototype.forEach.call(root.querySelectorAll(".choice-line"), removeRow);
+      Array.prototype.forEach.call(root.querySelectorAll(".choice-two"), removeTwo);
+      Array.prototype.forEach.call(root.querySelectorAll(".choice-only"), function (b) { b.classList.remove("choice-only"); });
     }
     var lanes = new Map(), seenItems = new Map(); // os botões com o mesmo pai; o que está longe
     Array.prototype.forEach.call(root.querySelectorAll(est.botoes), function (b) {

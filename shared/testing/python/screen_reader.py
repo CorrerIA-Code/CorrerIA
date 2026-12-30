@@ -59,7 +59,7 @@ MEASURE = r"""async ([rules, windowSelector]) => {""" + COMMON + r"""
   const result = await window.axe.run(document, { resultTypes: ['violations'], rules: Object.fromEntries(Object.entries(rules).map(([k, v]) => [k, { enabled: v }])) });
   const find = (target) => { let root = document, e = null; for (const s of target.flat()) { e = root && root.querySelector(s); root = e && e.shadowRoot; } return e; };
   for (const v of result.violations) for (const n of v.nodes) { const e = find(n.target); if (!e || (top && !isInside(e, top))) continue;
-    if (v.id === 'nested-interactive' && [...e.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].every((x) => x.tabIndex >= 0 || !isVisible(x) || x.matches('.dobrar-tudo, [data-res], [data-rod]'))) continue;  // a linha inteira é o alvo do toque, e o teclado chega ao botão de dentro (o Tab, as setas ou o F6)
+    if (v.id === 'nested-interactive' && [...e.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].every((x) => x.tabIndex >= 0 || !isVisible(x) || x.matches('.fold-all-button, [data-res], [data-rod]'))) continue;  // a linha inteira é o alvo do toque, e o teclado chega ao botão de dentro (o Tab, as setas ou o F6)
     if (v.id === 'aria-allowed-role' && e.localName === 'label' && e.hasAttribute('aria-expanded')) continue;  // o título do campo que fecha é o nome do campo e o botão que o fecha
     report(v.id, e, (n.any[0] || n.all[0] || n.none[0] || {}).message + ' · ' + (clean(e.innerText).slice(0, 30) || labelOf(e))); }
   const used = all.filter((e) => isVisible(e) && !isSilent(e) && (!top || isInside(e, top)));
@@ -68,8 +68,8 @@ MEASURE = r"""async ([rules, windowSelector]) => {""" + COMMON + r"""
   for (const e of used) {
     // a chave e a escolha marcada
     if (e.matches('button, [role=button], a[href]') && !STATES.some((a) => e.hasAttribute(a))) {
-      if (e.matches('.sw, .switch, .chave')) report('estado', e, 'a chave não diz se está ligada · ' + (clean(e.innerText) || labelOf(e)));
-      else if (e.matches('.on, .ativo, .sel, .marcado, .atual')) report('estado', e, 'a escolhida não diz que está escolhida · ' + (clean(e.innerText) || labelOf(e))); }
+      if (e.matches('.sw, .switch, .key')) report('estado', e, 'a chave não diz se está ligada · ' + (clean(e.innerText) || labelOf(e)));
+      else if (e.matches('.on, .ativo, .sel, .checked, .atual')) report('estado', e, 'a escolhida não diz que está escolhida · ' + (clean(e.innerText) || labelOf(e))); }
     // o que está escrito no botão tem de estar no nome dele (quem fala com o aparelho diz o que lê): uma palavra basta
     if (e.matches('button, a[href], [role=button], [role=tab], [role=switch], [role=radio], [role=option]') && e.hasAttribute('aria-label')) {
       const words = plain(e.innerText || '').match(/\p{L}{3,}/gu) || [], n = plain(labelOf(e));
@@ -110,7 +110,7 @@ ROWS = r"""(focus) => {""" + COMMON + r"""
   const grips = buttons.filter((b) => b.matches('.grip')), listOf = (g) => { const at = A.rowAt(g); return at && at.row ? at.row.parentElement : null; };
   if (!focus) return buttons.filter((b) => !(b.matches('.grip') && grips.length < 2) && !reach(b)).map((b) => ['linha', path(b), 'o teclado não alcança: ' + label(b)]);
   const list = grips.map(listOf).find((l) => l && grips.filter((g) => listOf(g) === l).length > 1), mine = grips.filter((g) => listOf(g) === list);
-  if (focus === 'start' && list && reach(mine[0])) { document.documentElement.setAttribute('data-foco', 'teclado'); reach(mine[0]).focus(); }
+  if (focus === 'start' && list && reach(mine[0])) { document.documentElement.setAttribute('data-focus', 'teclado'); reach(mine[0]).focus(); }
   const at = A.rowAt(focused());
   return { names: list ? mine.map(label) : [], here: at && at.grip ? label(at.grip) : '', said: A.spoken }; }"""
 
@@ -189,14 +189,14 @@ CURSOR = r"""(windowSelector) => {""" + COMMON + r"""
   const boxes = windowSelector ? all.filter((e) => e.matches(windowSelector) && isVisible(e)) : dialogs, box = boxes[boxes.length - 1] || null;
   const hit = (e) => { const b = e.getBoundingClientRect(); let h = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 20)); while (h && h.shadowRoot) { const d = h.shadowRoot.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 20)); if (!d || d === h) break; h = d; } return h; };
   const ready = (e) => e.matches(TEXT) && isVisible(e) && !e.disabled && !e.readOnly && !e.closest('[inert], [data-no-cursor]') && isInside(hit(e), e);
-  const isSearch = (e) => e.matches('input[type=search], input[data-busca], [data-busca] input') && !e.closest('nav, aside, .side, #side, #lado');
+  const isSearch = (e) => e.matches('input[type=search], input[data-busca], [data-busca] input') && !e.closest('nav, aside, .side, #side, #sidebar');
   const fields = all.filter(ready), wanted = box ? fields.find((e) => isInside(e, box)) : fields.find(isSearch) || fields.find((e) => e.matches('[data-main-field]'));
   const a = focused(), nameOf = (e) => labelOf(e) || clean([...(e.labels || [])].map((l) => l.innerText).join(' ')) || e.getAttribute('placeholder') || '';
   const title = box ? labelOf(box.closest('dialog, [role=dialog], [role=alertdialog]') || box) : clean((all.find((e) => e.localName === 'h1' && isVisible(e)) || {}).innerText);
   // a mesma tela noutro estado não acabou de abrir: o cursor fica onde a pessoa o deixou
   const screen = [title, ...all.filter((e) => e.matches('[role=tab][aria-selected=true]') && isVisible(e)).map((e) => clean(e.innerText))].join('|'), opened = !!box || window.__cursorScreen !== screen; if (!box) window.__cursorScreen = screen;
   return { window: !!box, opened, title, touch: matchMedia('(hover: none)').matches, wanted: wanted ? path(wanted) : '', name: wanted ? nameOf(wanted).slice(0, 50) : '', at: a ? path(a) : '', typing: !!a && a.matches(TEXT) && !a.readOnly,
-    keyboard: !!a && a.matches('button:focus-visible, a[href]:focus-visible, [role=button]:focus-visible'), right: !!wanted && (a === wanted || (!!box && ready(a) && isInside(a, box))), suggesting: all.some((e) => e.matches('.sug-box') && isVisible(e)), others: box ? [] : fields.filter((e) => !e.closest('nav, aside, .side, #side, #lado')).map(path).slice(0, 6) }; }"""
+    keyboard: !!a && a.matches('button:focus-visible, a[href]:focus-visible, [role=button]:focus-visible'), right: !!wanted && (a === wanted || (!!box && ready(a) && isInside(a, box))), suggesting: all.some((e) => e.matches('.sug-box') && isVisible(e)), others: box ? [] : fields.filter((e) => !e.closest('nav, aside, .side, #side, #sidebar')).map(path).slice(0, 6) }; }"""
 
 
 def cursor(pg, window="", where="", fresh=True):

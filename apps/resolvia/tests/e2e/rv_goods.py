@@ -70,7 +70,7 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rvb-nenhum.png")
         # Nenhum | Casa | Bens has its title (Onde) and folds like the other fields; closed, Onde · Nenhum
         where = sheet.locator(".field.where-field")
-        check(await where.locator(":scope > .flabel").inner_text() == "Onde" and "dobravel" in (await where.get_attribute("class") or ""), "Onde: a title that folds")
+        check(await where.locator(":scope > .flabel").inner_text() == "Onde" and "foldable" in (await where.get_attribute("class") or ""), "Onde: a title that folds")
         await where.locator(":scope > .flabel").click(); await pg.wait_for_timeout(250)
         check(not await sheet.locator(".chip-row.where").is_visible() and await where.locator(":scope > .flabel").get_attribute("data-val") == "Nenhum", "Onde closed: · Nenhum after the title")
         await pg.screenshot(path=f"{SP}/shots/rvb-onde-fechado.png")

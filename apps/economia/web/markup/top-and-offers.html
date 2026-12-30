@@ -1,73 +1,73 @@
 <!-- O alto da página, o Carregando e as Ofertas. -->
 
-<aside id="lado" aria-label="Menu"></aside>
+<aside id="sidebar" aria-label="Menu"></aside>
 <main class="wrap">
-  <header class="cab">
-    <div class="cab-topo"><p class="eyebrow" id="hello"><button type="button" class="brand marca" data-acao="agora" tabindex="-1" aria-label="EconomIA: ir para o Agora" title="Agora"><svg class="app-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h20v22.5l-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2z" fill="var(--accent)"/><rect x="3" y="2.5" width="26" height="4" rx="2" fill="currentColor"/><path d="M9 10.5h7M9 13.5h5" stroke="var(--on-accent)" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/><path d="M20.5 10.5h2.5M19.5 13.5h3.5" stroke="var(--on-accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M9 16.6h14" stroke="var(--on-accent)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="1 1.3"/><text x="16" y="24.6" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="10.5" fill="var(--on-accent)">%</text></svg>Econom<span>IA</span></button></p><button type="button" class="mic-top so-ia" data-acao="chat" aria-label="Conversar com a IA" title="Conversar com a IA" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon message-circle}}</svg><span class="top-lbl">Conversar</span></button><button type="button" class="mic-top so-voz" data-acao="falar" aria-label="Falar: adicionar itens falando" title="Falar" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon mic}}</svg><span class="top-lbl">Falar</span></button></div>
+  <header class="header">
+    <div class="header-top"><p class="eyebrow" id="hello"><button type="button" class="brand brand-mark" data-acao="agora" tabindex="-1" aria-label="EconomIA: ir para o Agora" title="Agora"><svg class="app-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h20v22.5l-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2z" fill="var(--accent)"/><rect x="3" y="2.5" width="26" height="4" rx="2" fill="currentColor"/><path d="M9 10.5h7M9 13.5h5" stroke="var(--on-accent)" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/><path d="M20.5 10.5h2.5M19.5 13.5h3.5" stroke="var(--on-accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M9 16.6h14" stroke="var(--on-accent)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="1 1.3"/><text x="16" y="24.6" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="10.5" fill="var(--on-accent)">%</text></svg>Econom<span>IA</span></button></p><button type="button" class="mic-top only-ai" data-acao="chat" aria-label="Conversar com a IA" title="Conversar com a IA" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon message-circle}}</svg><span class="top-lbl">Conversar</span></button><button type="button" class="mic-top only-speech" data-acao="falar" aria-label="Falar: adicionar itens falando" title="Falar" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon mic}}</svg><span class="top-lbl">Falar</span></button></div>
     <div class="top-acts">
-      <button type="button" class="mic-top so-ia" data-acao="chat" aria-label="Conversar com a IA" title="Conversar com a IA" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon message-circle}}</svg><span class="top-lbl">Conversar</span></button><button type="button" class="mic-top so-voz" data-acao="falar" aria-label="Falar: adicionar itens falando" title="Falar" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon mic}}</svg><span class="top-lbl">Falar</span></button>
-      <button type="button" class="mic-top busca-top" data-acao="buscar" id="buscarTop" title="Buscar ofertas"><svg class="ic-busca" viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><svg class="ic-gira" viewBox="0 0 24 24" aria-hidden="true" hidden>{{icon rotate-cw}}</svg><span class="top-lbl" id="buscarTopTxt">Buscar ofertas</span></button>
-      <button type="button" class="btn nova" data-acao="adicionar" id="adicionarTop" aria-label="Adicionar: novo item" title="Novo item"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg><span>Adicionar</span></button>
+      <button type="button" class="mic-top only-ai" data-acao="chat" aria-label="Conversar com a IA" title="Conversar com a IA" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon message-circle}}</svg><span class="top-lbl">Conversar</span></button><button type="button" class="mic-top only-speech" data-acao="falar" aria-label="Falar: adicionar itens falando" title="Falar" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon mic}}</svg><span class="top-lbl">Falar</span></button>
+      <button type="button" class="mic-top search-top" data-acao="buscar" id="fetch-top" title="Buscar ofertas"><svg class="ic-search" viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><svg class="ic-rotate" viewBox="0 0 24 24" aria-hidden="true" hidden>{{icon rotate-cw}}</svg><span class="top-lbl" id="fetch-top-txt">Buscar ofertas</span></button>
+      <button type="button" class="btn new-button" data-acao="adicionar" id="add-top" aria-label="Adicionar: novo item" title="Novo item"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg><span>Adicionar</span></button>
     </div>
-    <button type="button" class="uplink" id="maisVolta" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-left}}</svg>Mais</button>
+    <button type="button" class="uplink" id="more-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-left}}</svg>Mais</button>
     <h1 id="screenTitle">Agora</h1>
   </header>
 
-  <div class="busca-msg" id="buscaMsg" role="status" aria-live="polite" hidden></div>
+  <div class="search-msg" id="search-msg" role="status" aria-live="polite" hidden></div>
 
   <!-- Sem rede, o que a pessoa mudou fica na tela e neste aparelho, com esta linha, e vai sozinho -->
-  <div class="busca-msg" id="porSalvar" role="status" aria-live="polite" hidden></div>
+  <div class="search-msg" id="by-save" role="status" aria-live="polite" hidden></div>
 
-  <div class="banner" id="banner" hidden><p><strong>Exemplo.</strong> <span id="bannerTxt"></span></p><div class="row-form" id="bannerAcao" hidden><button type="button" class="ghost big" data-ir="mais"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>Salvar o CEP</button></div></div>
+  <div class="banner" id="banner" hidden><p><strong>Exemplo.</strong> <span id="bannerTxt"></span></p><div class="row-form" id="banner-action" hidden><button type="button" class="ghost big" data-ir="mais"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>Salvar o CEP</button></div></div>
 
   <!-- A página que ainda não tem os dados da casa. Sem conexão, diz isso e tenta de novo sozinha; a lista do Exemplo só aparece fora do Home Assistant -->
   <section class="view" id="v-carga" aria-label="Abertura" hidden>
-    <div class="panel"><p class="hint" id="cargaTxt" role="status"></p>
-    <div class="row-form" id="cargaAcao" hidden><button type="button" class="ghost big" id="cargaTentar"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon rotate-cw}}</svg>Tentar de novo</button></div></div>
+    <div class="panel"><p class="hint" id="load-txt" role="status"></p>
+    <div class="row-form" id="load-action" hidden><button type="button" class="ghost big" id="load-retry"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon rotate-cw}}</svg>Tentar de novo</button></div></div>
   </section>
 
   <!-- OFERTAS -->
   <section class="view" id="v-ofertas" aria-label="Ofertas" hidden>
     <!-- O Procurar acima das abas de categoria -->
-    <div class="busca-linha" id="ofLinha"><div class="busca-lupa"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input class="field" type="search" id="ofBusca" placeholder="Procurar" aria-label="Procurar nas ofertas e nos cupons" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></div><button type="button" class="dobrar-tudo" id="ofDobrar" data-cabecas=".panel.dobra > .sec-head .fold-btn" data-escopo="#v-ofertas" data-min="1" hidden></button></div>
+    <div class="search-line" id="of-line"><div class="search-magnifier"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input class="field" type="search" id="of-search" placeholder="Procurar" aria-label="Procurar nas ofertas e nos cupons" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></div><button type="button" class="fold-all-button" id="of-fold-all" data-cabecas=".panel.fold > .sec-head .fold-btn" data-escopo="#v-ofertas" data-min="1" hidden></button></div>
     <div class="catbar">
-      <div class="mais-abas lojas-abas" id="cats" role="tablist" aria-label="Tipo de loja"></div>
+      <div class="more-tab-row stores-tabs" id="cats" role="tablist" aria-label="Tipo de loja"></div>
       <p class="cat-note" id="catNote"></p>
-      <div class="sem-precos" id="semPrecos" hidden></div>
+      <div class="no-prices" id="no-prices" hidden></div>
     </div>
     <!-- O botão saiu daqui e abre pelo + Adicionar / F2 (openEnc) -->
-    <div class="enc so-ia" id="encSec">
-      <input type="file" id="encArq" class="arq" accept="image/*" multiple>
-      <div class="foto-box" id="encBox" hidden>
-        <div class="fotos" id="encPrev"></div>
-        <label class="enc-loja"><span>De qual loja?</span><input class="field" id="encLoja" data-sug="encLojas" autocomplete="off" placeholder="Ex.: Mercado Sol, Atacado Estrela"></label>
-        <p class="hint" id="encMsg" aria-live="polite">Foto ou print do encarte, do app da loja ou da etiqueta na gôndola.</p>
-        <div class="row-form jn-acoes"><button type="button" class="ghost big" id="encFechar">Fechar</button><button type="button" class="btn" id="encLer">Ler com IA</button></div>
+    <div class="parcel only-ai" id="flyer-sec">
+      <input type="file" id="flyer-file" class="file-chip" accept="image/*" multiple>
+      <div class="photo-box" id="flyer-box" hidden>
+        <div class="photos" id="flyer-prev"></div>
+        <label class="flyer-store"><span>De qual loja?</span><input class="field" id="flyer-store" data-sug="encLojas" autocomplete="off" placeholder="Ex.: Mercado Sol, Atacado Estrela"></label>
+        <p class="hint" id="flyer-msg" aria-live="polite">Foto ou print do encarte, do app da loja ou da etiqueta na gôndola.</p>
+        <div class="row-form window-actions"><button type="button" class="ghost big" id="flyer-close">Fechar</button><button type="button" class="btn" id="flyer-read">Ler com IA</button></div>
       </div>
     </div>
     <!-- O Resumo é um cartão que fecha; no computador, o Resumo e os Cupons e clubes lado a lado e as Ofertas embaixo, na largura toda -->
     <!-- Data-resultados, a lista do Procurar: a seta para baixo anda nela (o keyboard-keys.js); a linha é o li ou o que tem data-resultado -->
-    <div class="of-grade" data-resultados>
-    <section class="panel of-resumo" id="resumo" aria-labelledby="h-ofresumo">
+    <div class="of-grid" data-results>
+    <section class="panel of-summary" id="resumo" aria-labelledby="h-ofresumo">
       <div class="sec-head"><h2 id="h-ofresumo"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon chart-pie}}</svg></span>Resumo</h2></div>
       <div class="summary">
-      <div class="fact" id="factCupom"><span class="fact-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{icon ticket}}</svg></span><span class="k">Melhor cupom agora</span><span class="v num" id="sumCupom">—</span><span class="s" id="sumCupomS"></span></div>
+      <div class="fact" id="fact-coupon"><span class="fact-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{icon ticket}}</svg></span><span class="k">Melhor cupom agora</span><span class="v num" id="sum-coupon">—</span><span class="s" id="sum-coupon-s"></span></div>
       <button type="button" class="fact fact-btn" id="factTop" aria-label="Destaque para você: ver a oferta"><span class="fact-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{icon star}}</svg></span><span class="k">Destaque para você<svg viewBox="0 0 24 24" aria-hidden="true">{{icon arrow-right}}</svg></span><span class="v num" id="sumTop">—</span><span class="s" id="sumTopS"></span></button>
       </div>
     </section>
-      <section class="panel of-ofertas" aria-labelledby="h-ofertas">
+      <section class="panel of-offers" aria-labelledby="h-ofertas">
         <div class="sec-head"><h2 id="h-ofertas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg></span>Ofertas</h2></div>
-        <p class="sec-meta" id="ofertasMeta"></p>
-        <div class="of-alto" id="ofAlto"><div class="agrupar of-filtros" id="ofFiltros"><button type="button" class="agrupar-l" id="ofFiltrosL" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sliders-horizontal}}</svg><span>Filtros</span><span class="agrupar-val" id="ofFiltrosVal" hidden></span></button><div id="filters"></div></div>
+        <p class="sec-meta" id="offers-meta"></p>
+        <div class="of-upper" id="of-upper"><div class="grouping of-filters" id="of-filters"><button type="button" class="grouping-l" id="of-filters-l" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sliders-horizontal}}</svg><span>Filtros</span><span class="grouping-val" id="of-filters-val" hidden></span></button><div id="filters"></div></div>
           <!-- O Ordenar por, embaixo do Filtros, a linha das outras listas (o renderOfferOrder) -->
-          <div class="agrupar" id="ofOrdem" hidden></div></div>
+          <div class="grouping" id="of-order" hidden></div></div>
         <ul class="deals" id="deals"></ul>
-        <div id="dealsInat"></div>
+        <div id="deals-inactive"></div>
       </section>
-      <section class="panel of-cupons" aria-labelledby="h-cupons">
+      <section class="panel of-coupons" aria-labelledby="h-cupons">
         <div class="sec-head"><h2 id="h-cupons"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon ticket}}</svg></span>Cupons e clubes</h2></div>
         <div class="tickets" id="tickets"></div>
-        <div id="ticketsInat"></div>
+        <div id="tickets-inactive"></div>
       </section>
     </div>
   </section>

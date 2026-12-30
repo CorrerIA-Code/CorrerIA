@@ -32,23 +32,23 @@ async def main():
             await pg.click('.tabbar [data-view="lista"]')
             await pg.wait_for_timeout(300)
             # O Ver como (Completa ou Resumida) num cartão como o Agrupar por, com o ícone e o nome
-            vis = [(await x.inner_text()).strip() for x in await pg.locator("#visLista [data-vis]").all()]
+            vis = [(await x.inner_text()).strip() for x in await pg.locator("#vis-list [data-vis]").all()]
             check(vis == ["Completa", "Resumida"], f"a escolha: Completa ou Resumida ({vis})")
-            check(await pg.get_attribute('#visLista [data-vis="completa"]', "aria-pressed") == "true", "começa na completa")
+            check(await pg.get_attribute('#vis-list [data-vis="completa"]', "aria-pressed") == "true", "começa na completa")
             check([x[0] for x in await rows(pg)] == ["cartao"] * 3, "completa: os cartões de sempre")
             # Buscar de novo, no pé do cartão com preço; o sem preço tem o Buscar item
             rice = pg.locator("#wish li.item", has_text="Arroz 5 kg")
-            check((await rice.locator(".i-botoes .i-rebusca").inner_text()).strip() == "Buscar de novo", "Buscar de novo nos botões do cartão")
-            check(await pg.locator("#wish li.item", has_text="Bolacha").locator(".i-rebusca").count() == 0, "o item sem preço tem o Buscar item")
+            check((await rice.locator(".i-buttons .i-search-again").inner_text()).strip() == "Buscar de novo", "Buscar de novo nos botões do cartão")
+            check(await pg.locator("#wish li.item", has_text="Bolacha").locator(".i-search-again").count() == 0, "o item sem preço tem o Buscar item")
             # O Buscar de novo busca só o preço daquele item, direto (o Escolher a marca é o Buscar item do sem preço)
             async with pg.expect_request(lambda r: "api/buscar-itens" in r.url and r.method == "POST") as rq:
-                await rice.locator(".i-rebusca").click()
+                await rice.locator(".i-search-again").click()
             check(json.loads((await rq.value).post_data) == {"itens": ["Arroz 5 kg"]}, "procura só aquele item")
-            check(await pg.locator("#janela").is_hidden(), "sem abrir o Escolher a marca")
-            await waits(pg, "() => !document.getElementById('buscar').disabled", 30000)
+            check(await pg.locator("#window").is_hidden(), "sem abrir o Escolher a marca")
+            await waits(pg, "() => !document.getElementById('fetch').disabled", 30000)
             await pg.wait_for_timeout(500)
             # a resumida
-            await pg.click('#visLista [data-vis="resumida"]')
+            await pg.click('#vis-list [data-vis="resumida"]')
             await pg.wait_for_timeout(300)
             ls = await rows(pg)
             check(ls == [["mini", "Arroz 5 kg", "R$ 22,90", "Atacado Norte"], ["mini", "Café torrado em grãos", "R$ 95,80", "Atacado Norte"], ["mini", "Bolacha recheada", "Sem preço", ""]],
@@ -62,7 +62,7 @@ async def main():
             await pg.wait_for_timeout(300)
             check([x[0] for x in await rows(pg)] == ["mini", "cartao", "mini"], "o café abre, os outros ficam resumidos")
             coffee = pg.locator("#wish li.item:not(.mini)")
-            check("SUA ESCOLHA" in (await coffee.inner_text()).upper() and await coffee.locator(".i-rebusca").count() == 1, "o cartão inteiro, com o Buscar de novo")
+            check("SUA ESCOLHA" in (await coffee.inner_text()).upper() and await coffee.locator(".i-search-again").count() == 1, "o cartão inteiro, com o Buscar de novo")
             await shot(pg, "lista-resumida-aberta")
             await coffee.locator(".i-actions [data-d=\"1\"]").click()  # um botão do cartão não fecha
             await pg.wait_for_timeout(300)
@@ -75,14 +75,14 @@ async def main():
             await pg.wait_for_timeout(1200)
             await pg.click('.tabbar [data-view="lista"]')
             await pg.wait_for_timeout(300)
-            check(await pg.get_attribute('#visLista [data-vis="resumida"]', "aria-pressed") == "true" and [x[0] for x in await rows(pg)] == ["mini"] * 3,
+            check(await pg.get_attribute('#vis-list [data-vis="resumida"]', "aria-pressed") == "true" and [x[0] for x in await rows(pg)] == ["mini"] * 3,
                   "depois de recarregar, continua resumida")
             await b.close()
             b, pg = await page(p, 320, 700, dark_tone=False)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1200)
             await pg.click('.tabbar [data-view="lista"]')
-            await pg.click('#visLista [data-vis="resumida"]')
+            await pg.click('#vis-list [data-vis="resumida"]')
             await pg.wait_for_timeout(300)
             check(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "320 px: nada passa da largura")
             cutoff = await pg.evaluate("[...document.querySelectorAll('#wish .i-mini-v b')].filter(e => e.scrollWidth > e.clientWidth + 1).length")

@@ -388,7 +388,7 @@ class TestDrawing(unittest.TestCase):
             for des in [b["desenho"]] + [y for a in b.get("aneis", []) for y in (a["anel"], a["faturas"], a["historico"])]:
                 if des:
                     s = chart_output.svg(des, b["titulo"])
-                    self.assertTrue(s.startswith('<svg class="graf" viewBox="0 0 '), b["id"])
+                    self.assertTrue(s.startswith('<svg class="chart-figure" viewBox="0 0 '), b["id"])
                     chart_output.no_pdf(doc, des, 10, 10, "#55AAFF", "Desenho", 0.8)
         self.assertTrue(doc.bytes().startswith(b"%PDF"))
         full = G.ring(100, "a")
@@ -441,7 +441,7 @@ class TestReport(unittest.TestCase):
         self.assertTrue(p.startswith("<style>:host"))
         self.assertIn('data-escolhas="{&quot;pdf&quot;: &quot;graficos-', p)
         self.assertNotIn("O uso do limite mês a mês aparece depois de 2 meses.", p, "1.192.0: sem a frase repetida em cada cartão")
-        self.assertIn('<div class="relatorio" ', S.generate_charts_report(S.load(), None, part=True).decode())
+        self.assertIn('<div class="report" ', S.generate_charts_report(S.load(), None, part=True).decode())
         b = S.generate_charts_report_pdf(S.load(), usage)
         self.assertEqual(problems(b), [], "marcado para o leitor de tela")
         figuras = [alt for role, alt in flat(read(b).tree) if role == "Figure"]
@@ -628,7 +628,7 @@ class TestDrawing1192(unittest.TestCase):
             h = S.generate_charts_report(d, "claro", part=True, wid=wid).decode()
             self.assertIn(f'viewBox="0 0 {w} 170"', h, wid)
             self.assertIn(f'max-width:{w}px', h)
-            letters = {t for s in re.findall(r'<svg class="graf".*?</svg>', h, re.S) for t in re.findall(r'<text [^>]*font-size="(\d+)"', s)}
+            letters = {t for s in re.findall(r'<svg class="chart-figure".*?</svg>', h, re.S) for t in re.findall(r'<text [^>]*font-size="(\d+)"', s)}
             self.assertEqual(letters, {"12", "13"}, "a letra, 12 (a do anel, 13)")
 
 

@@ -34,11 +34,11 @@ describe("1.191.0: Mais puladas e Esquecidas, no fim de Mais › Rotinas", () =>
     const h = render(app()._renderForgotten()).html;
     assert.match(h, /<span class="late">feita há 4 meses<\/span>/, "o atraso em vermelho");
     assert.match(h, /aria-label="Feita 1 de 3 vezes em 90 dias"/);
-    assert.match(h, /class="panel cat-sec esq-card" id="cat-puladas"/, "o Abrir tudo (.panel.cat-sec > .fold-head) e o fechar de cada uma");
+    assert.match(h, /class="panel cat-sec left-card" id="cat-puladas"/, "o Abrir tudo (.panel.cat-sec > .fold-head) e o fechar de cada uma");
     assert.match(h, /id="cat-esquecidas"/);
-    assert.match(h, /class="esq-grade"/, "1.191.1: as duas, uma embaixo da outra (no computador também)");
-    assert.match(h, /class="esq-acoes two"/);
-    assert.match(h, /class="esq-acoes "/, "a de hoje, só o Mudar a repetição");
+    assert.match(h, /class="left-grid"/, "1.191.1: as duas, uma embaixo da outra (no computador também)");
+    assert.match(h, /class="left-actions two"/);
+    assert.match(h, /class="left-actions "/, "a de hoje, só o Mudar a repetição");
   });
 
   it("Fazer hoje (só esta vez, na que a agenda repete), Mudar a repetição (o Editar) e o toque na linha (a ficha)", async () => {
@@ -68,7 +68,7 @@ describe("1.191.0: Mais puladas e Esquecidas, no fim de Mais › Rotinas", () =>
     const t = text(a._renderCatalog());
     assert.doesNotMatch(t, /Mais puladas/);
     assert.match(t, /Esquecidas 1 Limpar filtro/);
-    assert.match(render(a._renderCatalog()).html, /class="esq-grade">\s*<div class="panel cat-sec esq-card" id="cat-esquecidas"/, "uma só: a largura toda, como as duas");
+    assert.match(render(a._renderCatalog()).html, /class="left-grid">\s*<div class="panel cat-sec left-card" id="cat-esquecidas"/, "uma só: a largura toda, como as duas");
     // O Procurar acha como nas seções de cima, também por quem faz (antes, só pelo nome)
     const ana = app();
     ana._catQ = "ANA";
@@ -88,11 +88,11 @@ describe("1.191.0: Mais puladas e Esquecidas, no fim de Mais › Rotinas", () =>
 
   it("no computador, cada uma na largura toda e as rotinas em duas colunas, com a linha em pé; a linha e os botões do mesmo tamanho", () => {
     const c = read("cal-styles.js");
-    const media = c.slice(c.indexOf(".panel.cat-sec.esq-card > .esq-linha {"));
-    assert.match(media, /^\.panel\.cat-sec\.esq-card > \.esq-linha \{ grid-column: auto; min-width: 0; \} \.panel\.cat-sec\.esq-card > \.esq-linha:nth-child\(odd of \.esq-linha\) \{ padding-right: 12px; box-shadow: inset -1px 0 0 var\(--rv-line\); \} \.panel\.cat-sec\.esq-card > \.esq-linha:nth-child\(even of \.esq-linha\) \{ padding-left: 12px; \} \.panel\.cat-sec\.esq-card > \.esq-linha:nth-child\(2 of \.esq-linha\) \{ border-top: 0; \}/);
+    const media = c.slice(c.indexOf(".panel.cat-sec.left-card > .left-line {"));
+    assert.match(media, /^\.panel\.cat-sec\.left-card > \.left-line \{ grid-column: auto; min-width: 0; \} \.panel\.cat-sec\.left-card > \.left-line:nth-child\(odd of \.left-line\) \{ padding-right: 12px; box-shadow: inset -1px 0 0 var\(--rv-line\); \} \.panel\.cat-sec\.left-card > \.left-line:nth-child\(even of \.left-line\) \{ padding-left: 12px; \} \.panel\.cat-sec\.left-card > \.left-line:nth-child\(2 of \.left-line\) \{ border-top: 0; \}/);
     assert.match(c, /@media \(min-width: 1000px\) \{/, "só no computador");
-    assert.doesNotMatch(c, /\.esq-grade \{|\.esq-grade\.solo/, "sem os dois lado a lado");
-    assert.match(c, /\.esq-acoes\.two \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
-    assert.match(c, /\.cat-sec \.chores-head \+ \.esq-linha \{ border-top: 0; \}/);
+    assert.doesNotMatch(c, /\.left-grid \{|\.left-grid\.solo/, "sem os dois lado a lado");
+    assert.match(c, /\.left-actions\.two \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+    assert.match(c, /\.cat-sec \.chores-head \+ \.left-line \{ border-top: 0; \}/);
   });
 });

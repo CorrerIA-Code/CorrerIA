@@ -127,7 +127,7 @@ export const ring = (p, tone, label = null, inner = null) => {
       <circle class="r-bg" cx="18" cy="18" r=${r}></circle>
       ${v > 0 ? svg`<circle class="r-fg" cx="18" cy="18" r=${r} stroke-dasharray=${`${(v * c).toFixed(2)} ${c.toFixed(2)}`}></circle>` : nothing}
     </svg>
-    ${label != null ? html`<b class=${String(label).length > 5 ? "longo" : ""}>${label}</b>` : inner || nothing}
+    ${label != null ? html`<b class=${String(label).length > 5 ? "long" : ""}>${label}</b>` : inner || nothing}
   </span>`;
 };
 /** O anel de um cartão que conta: «3/5», verde com tudo feito, vermelho com algo atrasado. */

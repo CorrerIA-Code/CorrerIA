@@ -5,21 +5,21 @@ export const eventSheetStyles = css`
   /* Pelo pé, não pelo meio. O .chip-row.dur tem 10 px de margem em cima e o horário não: centrados, os botões ficavam 5 px abaixo das horas. E, com
      as escolhas em duas linhas (a Frequência), o número fica na linha do A cada…, a de baixo */
   @media (min-width: 1000px) {
-    .sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.outro-row), .times, .dp-until)) {
+    .sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.other-row), .times, .dp-until)) {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
       column-gap: 14px;
     }
-    .sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.outro-row), .times, .dp-until)) > * {
+    .sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.other-row), .times, .dp-until)) > * {
       grid-column: 1 / -1;
     }
-    .sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.outro-row), .times, .dp-until)) > :is(.seg, .chip-row):has(+ :is(.time-row, .times, .dp-until)) {
+    .sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.other-row), .times, .dp-until)) > :is(.seg, .chip-row):has(+ :is(.time-row, .times, .dp-until)) {
       grid-column: 1;
       grid-row: 2;
       margin-bottom: 0;
     }
-    .sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.outro-row), .times, .dp-until)) > :is(.seg, .chip-row) + :is(.time-row, .times, .dp-until) {
+    .sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.other-row), .times, .dp-until)) > :is(.seg, .chip-row) + :is(.time-row, .times, .dp-until) {
       grid-column: 2;
       grid-row: 2;
       margin: 0;

@@ -41,23 +41,23 @@ export const billsStockStyles = css`
   .bill.today {
     background: var(--rv-warn-soft);
   }
-  .bill-cod {
+  .bill-code {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin: 2px 16px 12px;
   }
-  .ficha-cod {
+  .sheet-code {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin: 18px 0 8px;
   }
-  .bill-cod > .btn,
-  .ficha-cod > .btn {
+  .bill-code > .btn,
+  .sheet-code > .btn {
     width: 100%;
   }
-  .cod-aviso {
+  .code-notice {
     margin: 0;
     color: var(--rv-late);
     font-size: 13px;
@@ -143,46 +143,46 @@ export const billsStockStyles = css`
     margin-top: 4px;
   }
   /* Avisos do GerencIA: as linhas das contas, com o ícone no lugar do dia (um card à parte: .panel.bills é só o das contas) */
-  .panel.gavisos,
-  .panel.diarista,
-  .panel.vacinas,
-  .panel.medidas,
-  .panel.documentos,
-  .panel.preparos,
-  .panel.contagem,
-  .panel.noites {
+  .panel.gerencia-notices,
+  .panel.cleaner,
+  .panel.vaccines,
+  .panel.measures,
+  .panel.documents,
+  .panel.preparations,
+  .panel.countdown,
+  .panel.nights {
     padding: 0 0 4px;
     overflow: hidden;
   }
   /* A noite, uma linha por pessoa, com a letra dela no lugar do ícone */
-  .panel.noites .bill {
+  .panel.nights .bill {
     width: calc(100% - 16px);
     text-align: left;
   }
   /* Os Remédios acabando, no cartão dos remédios: os botões ao lado do nome quando cabem; sem lugar (o celular, meia tela no computador), numa linha
      só deles, na largura do cartão */
-  .bill.acaba {
+  .bill.ends {
     flex-wrap: wrap;
     row-gap: 1px;
     padding-bottom: 6px;
   }
-  .bill.acaba > .bill-main {
+  .bill.ends > .bill-main {
     flex: 999 1 240px;
   }
-  .acaba-bts {
+  .ends-bts {
     display: grid;
     flex: 1 1 308px;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
     gap: 8px;
   }
-  .acaba-bts:has(> :only-child) {
+  .ends-bts:has(> :only-child) {
     flex-basis: 150px;
   }
-  .bill .acaba-bts > .dose-btn {
+  .bill .ends-bts > .dose-btn {
     min-width: 0;
   }
-  .na-lista.on {
+  .in-list.on {
     background: var(--rv-accent);
     border-color: var(--rv-accent);
     color: var(--rv-on-accent);
@@ -192,32 +192,32 @@ export const billsStockStyles = css`
     min-height: 50px;
   }
   /* O dia da diarista: os dois botões na largura do cartão, lado a lado quando cabem; as opções como as da noite */
-  .di-acoes {
+  .cleaner-actions {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
     margin: 12px 16px 14px;
   }
-  .empty-line.di-frase {
+  .empty-line.cleaner-phrase {
     margin: 8px 16px 0;
   }
   /* As vacinas: no Agora, uma linha por pessoa; na janela, uma por dose, com o círculo de marcar */
-  .panel.vacinas .bill,
-  .panel.medidas .bill,
-  .panel.contagem .bill,
-  .panel.documentos .bill {
+  .panel.vaccines .bill,
+  .panel.measures .bill,
+  .panel.countdown .bill,
+  .panel.documents .bill {
     width: calc(100% - 16px);
     text-align: left;
   }
-  .panel.vacinas .bill > .i,
-  .panel.medidas .bill > .i,
-  .panel.documentos .bill > .i {
+  .panel.vaccines .bill > .i,
+  .panel.measures .bill > .i,
+  .panel.documents .bill > .i {
     flex: none;
     width: 18px;
     height: 18px;
     color: var(--rv-muted);
   }
   /* O Achar um horário livre: o botão no Horário do evento, e cada horário numa linha que se toca; o Mandar: a mensagem */
-  .livre-abre {
+  .free-opener {
     margin-top: 10px;
     width: 100%;
   }
@@ -225,7 +225,7 @@ export const billsStockStyles = css`
   .time-row .num-input.km {
     width: 110px;
   }
-  .livre-op {
+  .free-op {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -241,66 +241,66 @@ export const billsStockStyles = css`
     text-align: left;
     cursor: pointer;
   }
-  .livre-op > .i {
+  .free-op > .i {
     flex: none;
     width: 18px;
     height: 18px;
     color: var(--rv-accent-ink);
   }
-  .livre-op > .i.sm {
+  .free-op > .i.sm {
     color: var(--rv-muted);
   }
-  .livre-op > span {
+  .free-op > span {
     flex: 1;
     min-width: 0;
   }
-  .livre-op b {
+  .free-op b {
     display: block;
     font-weight: 600;
     font-size: 15px;
     line-height: 1.3;
   }
-  .livre-op small {
+  .free-op small {
     display: block;
     color: var(--rv-muted);
     font-size: 14px;
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
-  .livre-lista > .btn {
+  .free-list > .btn {
     width: 100%;
   }
-  /* Os remédios da viagem: o Pôr na lista ao lado do remédio quando cabe; sem lugar, numa linha só dele (como o .bill.acaba) */
-  .mala-lista .bring-list {
+  /* Os remédios da viagem: o Pôr na lista ao lado do remédio quando cabe; sem lugar, numa linha só dele (como o .bill.ends) */
+  .suitcase-list .bring-list {
     margin: 0;
   }
-  .mala-item {
+  .suitcase-item {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     column-gap: 12px;
   }
-  .mala-item > .bring-row {
+  .suitcase-item > .bring-row {
     flex: 999 1 240px;
     width: auto;
     min-width: 0;
     padding-left: 0;
     padding-right: 0;
   }
-  .mala-item > .bring-row.foi b {
+  .suitcase-item > .bring-row.gone b {
     color: var(--rv-muted);
   }
-  .mala-item > .dose-btn {
+  .suitcase-item > .dose-btn {
     flex: 1 1 150px;
     margin-bottom: 8px;
   }
-  #mala-fora {
+  #suitcase-outside {
     width: 100%;
   }
-  .bring-tx .falta {
+  .bring-tx .missing {
     color: var(--rv-late);
   }
-  .mandar-texto {
+  .send-text {
     padding: 12px 14px;
     border: 1px solid var(--rv-line);
     border-radius: 12px;
@@ -312,7 +312,7 @@ export const billsStockStyles = css`
   }
   /* Os dias que faltam: a figura, o compromisso e o número; no dia, o confete cai por trás da linha por uns 20 segundos e para (um tablet na parede
      não fica pintando a tela o dia todo) */
-  .conta-fig {
+  .bill-fig {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -323,32 +323,32 @@ export const billsStockStyles = css`
     color: var(--rv-accent-ink);
     background: var(--rv-accent-soft);
   }
-  .conta-fig .i {
+  .bill-fig .i {
     width: 20px;
     height: 20px;
   }
-  .gav-n.conta-n {
+  .gerencia-notice-n.bill-n {
     font-size: 23px;
     color: var(--rv-text);
   }
-  .conta-linha.hoje .conta-n,
-  .pn-conta.hoje b {
+  .bill-line.hoje .bill-n,
+  .wall-account.hoje b {
     color: var(--rv-accent-ink);
   }
-  .conta-linha.hoje,
-  .pn-conta.hoje {
+  .bill-line.hoje,
+  .wall-account.hoje {
     background-image: radial-gradient(circle, #f2c14e80 2.5px, transparent 3px), radial-gradient(circle, #e8663d80 2.5px, transparent 3px), radial-gradient(circle, #3fa7d680 2.5px, transparent 3px);
     background-size: 74px 60px, 98px 60px, 122px 60px;
     background-position: 10px 0, 44px 20px, 80px 40px;
     background-repeat: repeat;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .conta-linha.hoje,
-    .pn-conta.hoje {
-      animation: confete 7s linear 3;
+    .bill-line.hoje,
+    .wall-account.hoje {
+      animation: confetti 7s linear 3;
     }
   }
-  @keyframes confete {
+  @keyframes confetti {
     to {
       background-position: 10px 60px, 44px 80px, 80px 100px;
     }

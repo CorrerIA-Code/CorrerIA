@@ -270,7 +270,7 @@ describe("the calendar in each mode and the Conversa, drawn again and again", ()
     app._wide = true;
     app._full = true;
     const html = draws(app, "Tela cheia");
-    assert.match(html, /painel/, "the panel of the Tela cheia");
+    assert.match(html, /wall-panel/, "the panel of the Tela cheia");
   });
 
   it("Configurações with something written in Procurar: the cards of every tab", async () => {

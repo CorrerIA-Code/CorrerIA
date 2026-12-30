@@ -36,8 +36,8 @@ async def main():
             # -- fora do Home Assistant: os botões só avisam
             r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = [], m0 = T.MODE; T.MODE = 'exemplo';
               const av = (f) => { t.hidden = true; t.textContent = ''; f(); return t.hidden ? '' : t.textContent; };
-              ['shTestar', 'alTestar', 'bTestar', 'mlTestar', 'iTestar', 'gTestar'].forEach((id) => r.push(av(() => document.getElementById(id).click())));
-              r.push(av(() => document.getElementById('buscar').click()), av(() => T.searchItem('Arroz de Exemplo')));
+              ['sh-test', 'al-test', 'b-test', 'ml-test', 'i-test', 'g-test'].forEach((id) => r.push(av(() => document.getElementById(id).click())));
+              r.push(av(() => document.getElementById('fetch').click()), av(() => T.searchItem('Arroz de Exemplo')));
               r.push(await T.searchBenefits('merc-azul'));
               T.COMB = null; T.loadsFuel(false); r.push(T.COMB.produtos.length); T.loadsFuel(true); r.push(T.COMB.produtos.length);
               T.loadsRepeatSources(); T.pullState(); T.syncNow(); T.refreshesRegion(); await T.storeVersion('x');
@@ -51,14 +51,14 @@ async def main():
               R['GET api/combustivel'] = {ok: true, j: {buscando: true, produtos: []}}; T.goTo('lista'); T.loadsFuel(false); await dorme(100); r.push(T.COMB_T != null);
               T.goTo('mais', 'combustivel'); await dorme(100);
               R['GET api/combustivel'] = {ok: true, j: {cidade: 'Exemplópolis', produtos: [{produto: 'gasolina', nome: 'Gasolina', media: 6, n: 1, postos: [{posto: 'Posto da Ana', preco: 6}]}]}};
-              await dorme(3200); r.push(document.getElementById('combCorpo').textContent);
+              await dorme(3200); r.push(document.getElementById('fuel-body').textContent);
               T.COMB = null; T.renderFuel(); T.goTo('lista'); delete R['GET api/combustivel']; return r; }""")
             check("Posto da Ana" in r[1] and "(" not in r[1].split("Posto da Ana")[1][:3], f"o combustível que continua buscando; sem bairro ({r})")
 
             # -- as ações do alto
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ac = (a) => { const b = document.createElement('button'); b.dataset.acao = a; document.body.appendChild(b); b.click(); b.remove(); };
               ac('chat'); await dorme(100); r.push(T.CHAT.aberto); ac('chat'); await dorme(300); r.push(T.CHAT.aberto);
-              ac('falar'); await dorme(200); r.push(!document.getElementById('vozBox') || true); T.finishSpeech && T.finishSpeech(); T.fechaFala && T.fechaFala(); await dorme(200);
+              ac('falar'); await dorme(200); r.push(!document.getElementById('speech-box') || true); T.finishSpeech && T.finishSpeech(); T.fechaFala && T.fechaFala(); await dorme(200);
               return r; }""")
             check(r[0] is True and r[1] is False, f"a Conversa pelo alto ({r})")
 
@@ -66,14 +66,14 @@ async def main():
             r = await pg.evaluate("""(d) => { const T = ECO_T, r = [];
               r.push(T.restockWhen({desde: d[0], cada: 1, unidade: 'dia'}), T.restockWhen({desde: d[0], cada: 3, unidade: 'mes'}).slice(0, 3));
               const p0 = JSON.stringify(T.state.perfil);
-              T.state.perfil.criancas = 1; T.state.perfil.pets = {cachorro: 0, gato: 2, outros: 0}; T.renderProfile(); r.push(document.getElementById('casaHint').textContent);
-              T.state.perfil.pets = {cachorro: 1, gato: 1, outros: 0}; T.renderProfile(); r.push(document.getElementById('casaHint').textContent);
+              T.state.perfil.criancas = 1; T.state.perfil.pets = {cachorro: 0, gato: 2, outros: 0}; T.renderProfile(); r.push(document.getElementById('house-hint').textContent);
+              T.state.perfil.pets = {cachorro: 1, gato: 1, outros: 0}; T.renderProfile(); r.push(document.getElementById('house-hint').textContent);
               T.state.perfil = JSON.parse(p0); T.renderProfile();
               const u0 = T.USAGE; T.USAGE = {hoje: {tokens: 10, erros: 2, chamadas: 3}, semana: {chamadas: 3}, mes: {tokens: 100, chamadas: 9}, dias: [], ultimas: []}; T.renderUsage(); T.USAGE = u0;
-              r.push(document.getElementById('usoCorpo') ? document.getElementById('usoCorpo').textContent : document.body.textContent.indexOf('com erro') >= 0);
+              r.push(document.getElementById('usage-body') ? document.getElementById('usage-body').textContent : document.body.textContent.indexOf('com erro') >= 0);
               T.state.sync.ativo = true; T.lastSync = {erro: 'A lista de exemplo sumiu.'}; T.renderSyncInfo(); r.push(document.getElementById('syncInfo').textContent);
               T.state.sync.ativo = false; T.renderSyncInfo();
-              const s = document.getElementById('syncEnt'); s.value = ''; s.dispatchEvent(new Event('change')); r.push(T.state.sync.ativo);
+              const s = document.getElementById('sync-incoming'); s.value = ''; s.dispatchEvent(new Event('change')); r.push(T.state.sync.ativo);
               return r; }""", [D(0)])
             check(r[0] == "amanhã" and r[1] == "em ", f"quando repor ({r[:2]})")
             check(r[2].startswith("Com crianças:") and "para gatos" in r[2] and "para cães" not in r[3] and "para gatos" not in r[3], f"a Casa ({r[2:4]})")

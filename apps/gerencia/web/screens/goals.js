@@ -22,7 +22,7 @@ export function goalsCard() {
   const order = x => x.p.ja ? 2 : x.p.sem ? 1 : 0;
   L.sort((a, b) => order(a) - order(b) || b.p.pct - a.p.pct || a.p.falta - b.p.falta);
   const promos = promosOn() ? promosBlock() : '';
-  const goals = L.length ? chunks(L.map(x => goalRow(x.m))) : html`<p class="vazio">Nenhuma oportunidade. Toque em Adicionar.</p>`;
+  const goals = L.length ? chunks(L.map(x => goalRow(x.m))) : html`<p class="empty-text">Nenhuma oportunidade. Toque em Adicionar.</p>`;
   // Sem o Nova oportunidade; o Adicionar do alto escolhe: o Vários de uma vez, como nos outros dois cartões, com o Para conferir das oportunidades
   // que a IA achou
   return html`${promos}<section class="card" id="metas">${moreHeader('trend', 'Para ganhar mais', L.length ? String(L.length) : '')}${moreLead('O que falta para ganhar mais: investindo, gastando ou mudando de plano.')}
@@ -55,18 +55,18 @@ export function openGoal(id) {
     const labelText = { investido: 'Investimento pedido', gasto: 'Gasto pedido', plano: 'Preço do plano' }[f.tipo];
     return {
       titulo: f.id ? 'Editar oportunidade' : 'Nova oportunidade',
-      corpo: html`<div class="campo"><label for="fmeta-ganha">O que ganha</label><input id="fmeta-ganha" class="inp" ${classes({ erro: f.erro === 'ganha' })} data-fmeta="ganha" aria-required="true" .value=${valorVivo(f.ganha)} autocomplete="off"></div>
+      corpo: html`<div class="form-field"><label for="fmeta-gain">O que ganha</label><input id="fmeta-gain" class="inp" ${classes({ error: f.erro === 'ganha' })} data-fmeta="ganha" aria-required="true" .value=${valorVivo(f.ganha)} autocomplete="off"></div>
         ${f.id ? '' : tilesAI('metas')}
-        <div class="campo"><div class="lbl">Como</div>${sec('tipo', [['investido', 'Investindo'], ['gasto', 'Gastando'], ['plano', 'Outro plano']])}</div>
-        ${f.tipo === 'plano' ? html`<div class="campo"><div class="lbl" id="fmeta-origem-l">Qual assinatura<span class="fl-val">· ${f.origem ? benefitSource({ origem: f.origem }).nome : 'Nenhuma'}</span></div>${selectRecurring(f.origem, 'fmeta-origem', 'Qual assinatura')}</div>`
-          : html`<div class="campo"><div class="lbl" id="fmeta-origem-l">Qual conta</div>${accountChips(f.origem, 'fmeta-origem')}</div>`}
-        ${f.tipo !== 'plano' && account && cardsOfAccount(account).length ? html`<div class="campo"><div class="lbl" id="fmeta-cartoes-l">Quais cartões</div>${cardChips(f, account)}</div>` : ''}
-        ${f.tipo === 'plano' ? html`<div class="campo"><label for="fmeta-plano">Plano</label><input id="fmeta-plano" class="inp" data-fmeta="plano" .value=${valorVivo(f.plano || '')} placeholder="Ex.: 2 TB" autocomplete="off"></div>` : ''}
-        <div class="campo"><label for="fmeta-valor">${labelText}</label>
-          <div class="pref" ${classes({ erro: f.erro === 'valor' })}><span>R$</span><input id="fmeta-valor" inputmode="decimal" data-fmeta="valor" aria-required="true" .value=${valorVivo(typeof f.valor === 'number' ? NF2.format(f.valor).replace(/,00$/, '') : String(f.valor ?? ''))} placeholder="${f.tipo === 'investido' ? '50.000' : f.tipo === 'gasto' ? '3.000' : '120'}"></div>
+        <div class="form-field"><div class="lbl">Como</div>${sec('tipo', [['investido', 'Investindo'], ['gasto', 'Gastando'], ['plano', 'Outro plano']])}</div>
+        ${f.tipo === 'plano' ? html`<div class="form-field"><div class="lbl" id="fmeta-origin-l">Qual assinatura<span class="fl-val">· ${f.origem ? benefitSource({ origem: f.origem }).nome : 'Nenhuma'}</span></div>${selectRecurring(f.origem, 'fmeta-origem', 'Qual assinatura')}</div>`
+          : html`<div class="form-field"><div class="lbl" id="fmeta-origin-l">Qual conta</div>${accountChips(f.origem, 'fmeta-origem')}</div>`}
+        ${f.tipo !== 'plano' && account && cardsOfAccount(account).length ? html`<div class="form-field"><div class="lbl" id="fmeta-cards-l">Quais cartões</div>${cardChips(f, account)}</div>` : ''}
+        ${f.tipo === 'plano' ? html`<div class="form-field"><label for="fmeta-plan">Plano</label><input id="fmeta-plan" class="inp" data-fmeta="plano" .value=${valorVivo(f.plano || '')} placeholder="Ex.: 2 TB" autocomplete="off"></div>` : ''}
+        <div class="form-field"><label for="fmeta-value">${labelText}</label>
+          <div class="prefix" ${classes({ error: f.erro === 'valor' })}><span>R$</span><input id="fmeta-value" inputmode="decimal" data-fmeta="valor" aria-required="true" .value=${valorVivo(typeof f.valor === 'number' ? NF2.format(f.valor).replace(/,00$/, '') : String(f.valor ?? ''))} placeholder="${f.tipo === 'investido' ? '50.000' : f.tipo === 'gasto' ? '3.000' : '120'}"></div>
           ${f.tipo === 'investido' ? '' : chunks([sec('periodo', [['mes', 'Por mês'], ['ano', 'Por ano']],
             btOther(other, { role: 'radio', 'aria-checked': other, 'data-a': 'fmeta-seg', 'data-k': 'periodo', 'data-v': 'meses' }, nEach && capitalize(byDuration(everyTxt(nEach))))), other ? otherForm(f, 'fmeta', 'fmeta-seg', ['meses', 'anos'], { erro: f.erro === 'cada' }) : ''])}
-          <div class="ajuda" id="fmeta-st" aria-live="polite" .textContent=${live(goalProgText(f))}></div></div>`,
+          <div class="help-text" id="fmeta-st" aria-live="polite" .textContent=${live(goalProgText(f))}></div></div>`,
       pe: html`${f.id ? trashFooter('fmeta-excluir') : otherButton('fmeta-salvar')}<button class="btn pri" data-a="fmeta-salvar">${f.id ? html`${ic('check')}Salvar` : html`${ic('plus')}Adicionar`}</button>`,
     };
   });
@@ -104,7 +104,7 @@ export function saveGoal(isOther) {
       if (!other) { closeSheet(false, true); return; }
       // A próxima com o mesmo Como, a mesma conta (ou assinatura), os cartões e o período
       FMETA = Object.assign(newGoal(), { tipo: f.tipo, origem: f.origem, periodo: f.periodo, cada: f.cada, cadaUn: f.cadaUn, cartoes: (f.cartoes || []).slice(), erro: '' });
-      afterTheOther('#fmeta-ganha');
+      afterTheOther('#fmeta-gain');
     });
 }
 // os avisos do Início: o que sobrou para usar e vence em até 30 dias, e o que vai parar porque o pagamento acabou. A promoção, as milhas e o
@@ -131,9 +131,9 @@ export function benefitNotices(h) {
       newList.slice(0, 5).map(x => `${x.nome}: ${outsideBrl(x.preco)} por mês${x.meses ? ' ' + monthsTxt(x.meses) : ''}`), newList.map(k)));
   }
   const dates = (l, ...r) => { if (l.length) av.push(row(toView(l), ...r, l.map(x => x.t), l.map(x => x.k))); };
-  dates(areDue, 'plane', 'terc', areDue.length === 1 ? 'Milhas que vencem' : `Milhas que vencem em ${areDue.length} programas`);
-  dates(use, 'gift', 'terc', use.length === 1 ? 'Benefício para usar' : `${use.length} benefícios para usar`);
-  if (param.length) av.push(row(param.length, 'alert', 'alerta', param.length === 1 ? 'Benefício que vai parar' : `${param.length} benefícios que vão parar`, param));
+  dates(areDue, 'plane', 'third', areDue.length === 1 ? 'Milhas que vencem' : `Milhas que vencem em ${areDue.length} programas`);
+  dates(use, 'gift', 'third', use.length === 1 ? 'Benefício para usar' : `${use.length} benefícios para usar`);
+  if (param.length) av.push(row(param.length, 'alert', 'warning', param.length === 1 ? 'Benefício que vai parar' : `${param.length} benefícios que vão parar`, param));
   return av;
 }
 // abriu os Benefícios: o que estava nos Avisos fica visto. Grava calado; a mesma chave só vai de novo depois de um minuto (sem
@@ -152,8 +152,8 @@ export function viewNotices() {
 export const benefitAccountName = k => k.bancoNome + (k.pessoa ? ' · ' + k.pessoa : '');
 export function accountChips(current, action, so = null, noneItem = false) {
   const ks = accounts().filter(k => !so || 'conta:' + k.id === current || so(k));
-  const bt = (v, t, color) => html`<button type="button" class="chip${v === (current || '') ? ' on' : ''}" role="radio" aria-checked="${v === (current || '')}" data-a="${action}" data-v="${v}" style=${color ? `--c:${color}` : nothing}>${color ? html`<span class="bol"></span>` : ic('x', 'ic-s')}${t}</button>`;
+  const bt = (v, t, color) => html`<button type="button" class="chip${v === (current || '') ? ' on' : ''}" role="radio" aria-checked="${v === (current || '')}" data-a="${action}" data-v="${v}" style=${color ? `--c:${color}` : nothing}>${color ? html`<span class="boleto"></span>` : ic('x', 'ic-s')}${t}</button>`;
   const hasLeft = String(current || '').startsWith('conta:') && !accountOf(current.slice(6)) ? bt(current, benefitSource({ origem: current }).nome, '#B5B9C2') : '';  // a conta que saiu continua
-  if (!ks.length && !noneItem && !hasLeft) return html`<p class="ajuda" style="margin:0">Cadastre a conta em Mais › Bancos.</p>`;
-  return html`<div class="chips origem-ch" role="radiogroup" style="margin:0">${noneItem ? bt('', 'Nenhum') : ''}${ks.map(k => bt('conta:' + k.id, benefitAccountName(k), colorOk(k.cor) || '#B5B9C2'))}${hasLeft}</div>`;
+  if (!ks.length && !noneItem && !hasLeft) return html`<p class="help-text" style="margin:0">Cadastre a conta em Mais › Bancos.</p>`;
+  return html`<div class="chips origin-ch" role="radiogroup" style="margin:0">${noneItem ? bt('', 'Nenhum') : ''}${ks.map(k => bt('conta:' + k.id, benefitAccountName(k), colorOk(k.cor) || '#B5B9C2'))}${hasLeft}</div>`;
 }

@@ -10,10 +10,10 @@
  *                            não conta
  * emptyOf(titulo) sem nada escolhido nem escrito: «Sem categoria», «Ninguém» (Quem…), «Nenhuma» (uma palavra
  *                            feminina: Notas, Lista, Cor…) ou «Nenhum»
- *   paintFieldVals(root)     põe esse texto no data-val do título de cada campo que fecha (.sheet .field.dobravel);
+ *   paintFieldVals(root)     põe esse texto no data-val do título de cada campo que fecha (.sheet .field.foldable);
  *                            um campo com a sua própria .fl-val (o título já diz) fica sem
  *
- * O CSS de cada app desenha o data-val depois do título, com o campo fechado: .sheet .field.dobravel.shut > .flabel[data-val]::before { content: "·
+ * O CSS de cada app desenha o data-val depois do título, com o campo fechado: .sheet .field.foldable.shut > .flabel[data-val]::before { content: "·
  * " attr(data-val); order: 1;... }
  */
 const LABEL = ":scope > .flabel, :scope > .flabel-row > .flabel";
@@ -66,7 +66,7 @@ export function emptyOf(title) {
 
 export function paintFieldVals(root) {
   if (!root || !root.querySelectorAll) return;
-  for (const field of root.querySelectorAll(".sheet .field.dobravel")) {
+  for (const field of root.querySelectorAll(".sheet .field.foldable")) {
     const lab = field.querySelector(LABEL);
     if (!lab) continue;
     const v = lab.querySelector(".fl-val") ? "" : fieldValOf(field) || emptyOf(lab.textContent);

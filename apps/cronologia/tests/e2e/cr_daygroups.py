@@ -23,7 +23,7 @@ env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DE
 with open(f"{data}/app.log", "w") as exit_:
     procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT))
 time.sleep(1.2)
-# 1.159.0/1.160.0: the rows are inside wrappers (.mes-linhas, .dia-grupo, .ag-dia): walk them in document order
+# 1.159.0/1.160.0: the rows are inside wrappers (.month-lines, .day-group, .agenda-day): walk them in document order
 ORDER = """(sel) => [...document.querySelector('cronologia-app').shadowRoot.querySelector(sel).querySelectorAll('.day-sep, .ev-row')]
   .map((el) => el.classList.contains('day-sep') ? '|' : el.classList.contains('ev-row') ? (el.querySelector('.ev-title') || el).textContent.trim() : null).filter(Boolean)"""
 ROUTINES = {"Regar as plantas", "Lavar a louça", "Tirar o lixo", "Limpar o aquário"}

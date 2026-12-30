@@ -65,7 +65,7 @@ function siteTag(u, name){
   return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir o site de ${name}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GLOBE)}</svg>${host(u)}</a>` : '';
 }
 function siteButton(l){
-  return html`<button type="button" class="ghost big ic-btn loja-btn" data-site="${l.rede}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GLOBE)}</svg>${siteOf(l) ? 'Trocar site' : 'Adicionar site'}</button>`;
+  return html`<button type="button" class="ghost big ic-btn store-btn" data-site="${l.rede}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GLOBE)}</svg>${siteOf(l) ? 'Trocar site' : 'Adicionar site'}</button>`;
 }
 // botão Mapa: abre a loja no Google Maps (pelo lugar do Google, pelas coordenadas ou pelo endereço)
 function mapUrl(l, name){
@@ -104,7 +104,7 @@ function howPrice(l){
   return c !== 'ia' && c !== 'api' ? c : viaApi(rowName(l)) ? 'api' : iaOn() ? 'ia' : 'nenhum';
 }
 function onlineSource(name){
-  if (viaApi(name)) return html`<span class="chip selo">Preço direto da loja</span>`;
+  if (viaApi(name)) return html`<span class="chip seal">Preço direto da loja</span>`;
   return iaOn() ? html`<span class="chip">Preço pela busca da IA</span>` : html`<span class="chip warn">Sem fonte de preço</span><span>Ligue a IA para ter o preço</span>`;
 }
 // mesma regra do selo: "Sem fonte de preço" (teste sem fonte, ou só com IA e a IA desligada) e "Sem preços"
@@ -146,7 +146,7 @@ const flyerNames = () => FLYERS.sites.map(s => s.nome).join(', ').replace(/, (?=
 export function renderFlyers(){
   draw(html`${chunks(FLYERS.sites.map((s, i) => html`${i ? (i === FLYERS.sites.length - 1 ? ' e ' : ', ') : ''}<a class="site" href=${s.site} target="_blank" rel="noopener noreferrer">${s.nome}</a>`))}, lidos uma vez pela IA.`, $('flyerSites'));
   $('flyerNames').textContent = flyerNames();
-  [['flyersNone', ''], ['opFlyersNone', ', em Mais › Lojas']].forEach(([id, where]) => {
+  [['flyersNone', ''], ['option-flyers-none', ', em Mais › Lojas']].forEach(([id, where]) => {
     $(id).hidden = !FLYERS.sem_desde || !state.opcoes.folhetos;
     $(id).textContent = FLYERS.sem_desde ? `Nenhum folheto chega desde ${FLYERS.sem_desde.split('-').reverse().join('/')}. Se a loja mostra o encarte no site dela, toque em Adicionar site, na loja${where}, e cole o endereço da página.` : '';
   });
@@ -156,11 +156,11 @@ export function renderStores(){
   var active = storeKinds();
   // abas por tipo de loja; procurando pelo nome, vale a lista inteira
   var tab = active.some(function(c){ return c.id === ui.lojasAba; }) ? ui.lojasAba : (active[0] || {}).id;
-  draw(chunks(active.map(function(c){ var p = IC_PICK[c.id]; return html`<button type="button" role="tab" data-loja-aba="${c.id}" aria-selected="${c.id === tab && !STORE_TERM}">${p ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>` : ''}<span>${c.nome}</span></button>`; })), $('lojasAbas'));
-  $('lojasAbas').hidden = active.length < 2; markTabs();
+  draw(chunks(active.map(function(c){ var p = IC_PICK[c.id]; return html`<button type="button" role="tab" data-loja-aba="${c.id}" aria-selected="${c.id === tab && !STORE_TERM}">${p ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>` : ''}<span>${c.nome}</span></button>`; })), $('stores-tabs'));
+  $('stores-tabs').hidden = active.length < 2; markTabs();
   var allActive = active;
   if (!STORE_TERM) active = active.filter(function(c){ return c.id === tab; });
-  $('lojasCats').classList.toggle('com-abas', !STORE_TERM && allActive.length > 1);  // a aba já diz o tipo
+  $('stores-cats').classList.toggle('with-tabs', !STORE_TERM && allActive.length > 1);  // a aba já diz o tipo
   // As opções de mercados que entregam ficam em Configurações › Casa › Onde (renderProfile) loja sem localização conta como online: sai da aba dela e
   // aparece em Online
   var noLocation = function(l){ return l.distancia_km == null && !mapUrl(l, G[l.rede] ? G[l.rede].nome : ''); };
@@ -202,7 +202,7 @@ export function renderStores(){
         l.instagram ? html`<a class="linkbtn" href="${l.instagram}" target="_blank" rel="noopener">Encarte do Instagram${l.instagram_ate ? ' até ' + brDate(l.instagram_ate) : ''}</a>` : ''}</span>${
         c.id === 'online' && regional(l.rede) ? deliveryHtml(l) : ''}${
         l.encarte_auto ? html`<span class="r-l">Encarte lido do site ${host(l.site)}</span>` : ''}${l.folheto ? html`<span class="r-l">Folheto da semana${l.folheto_ate ? ' até ' + brDate(l.folheto_ate) : ''}</span>` : ''}<span
-        class="r-preco">${on && changeChip(G[l.rede].nome) || (sourceMissing(l) ? sourceHtml(l, c.id, c, 'falta') : l.preco_fonte ? '' : web ? onlineSource(G[l.rede].nome) : noPriceNotice(c, l))}</span>${
+        class="r-price">${on && changeChip(G[l.rede].nome) || (sourceMissing(l) ? sourceHtml(l, c.id, c, 'falta') : l.preco_fonte ? '' : web ? onlineSource(G[l.rede].nome) : noPriceNotice(c, l))}</span>${
         benefitsHtml(c, l)}${sourceDet(l, c.id, c)}${
         mi >= 0 ? html`<span class="r-l">Adicionada por você</span>` : ''}${storeButtons(c, l, c.id, mi)}</span>${
         isSiteOpen === l.rede ? html`<form class="site-form" novalidate data-site-form="${l.rede}" data-cat="${c.id}"><input class="field" type="url" inputmode="url" .value=${valorVivo(siteOf(l))} placeholder="Site, página de ofertas ou @ do Instagram" aria-label="Site de ofertas de ${G[l.rede].nome}"><button class="btn" type="submit">Salvar</button><button type="button" class="ghost big" data-site-fecha="1">Cancelar</button></form>` : ''}</li
@@ -214,7 +214,7 @@ export function renderStores(){
       if (a.categoria !== c.id || used[i] || mode !== 'semLocal' && phys || (STORE_TERM && !hasAll(norm(a.nome), STORE_TERM))) return;
       // a loja adicionada à mão (e o encarte do site dela) só entra na busca com IA
       manuals.push(keyedRow('add:' + a.nome, html`<li class="row"><span class="r-name">${a.nome}</span><span class="r-sub">${a.endereco ? html`<span>${a.endereco}</span>` : ''}<span>Adicionada por você${!iaOn() ? '' : a.site ? ' · o encarte de ' + asText(host(a.site)) + ' é lido a cada busca' : ' · entra na próxima busca'}</span><span
-        class="loja-botoes">${discountOfButton(discountKey(a.nome), a.nome)}${removeButton(i)}</span></span></li>`));  // O Desconto também aqui
+        class="store-buttons">${discountOfButton(discountKey(a.nome), a.nome)}${removeButton(i)}</span></span></li>`));  // O Desconto também aqui
     });
     var mktOn = [], mktOff = [];
     if (c.id === 'online' && mode !== 'semLocal'){
@@ -227,7 +227,7 @@ export function renderStores(){
         if ((ONLY_UNSOURCED && !sf) || (STORE_TERM && !hasAll(norm(m.nome), STORE_TERM))) return;
         (on ? mktOn : mktOff).push(keyedRow('mkt:' + m.id, html`<li class="row has-track${on ? '' : ' out'}"><label class="track"><input type="checkbox" class="circle" data-mkt="${m.id}" .checked=${live(!!on)}><span class="r-name">${m.nome}</span></label><span class="r-val num"></span><span
           class="r-sub">${on ? html`<span>Entrega no seu CEP</span>` : ''}${siteTag(m.site, m.nome)}<span class="src">App</span><span
-          class="r-preco">${on && changeChip(m.nome) || (sourceMissing(l) ? sourceHtml(l, 'online', null, 'falta') : f ? '' : onlineSource(m.nome))}</span>${benefitsHtml(null, l)}${sourceDet(l, 'online')}${storeButtons(null, l, 'online')}</span></li>`));
+          class="r-price">${on && changeChip(m.nome) || (sourceMissing(l) ? sourceHtml(l, 'online', null, 'falta') : f ? '' : onlineSource(m.nome))}</span>${benefitsHtml(null, l)}${sourceDet(l, 'online')}${storeButtons(null, l, 'online')}</span></li>`));
       });
     }
     if (ONLY_UNSOURCED || STORE_TERM){  // só as sem fonte de preço (as adicionadas à mão ainda não foram testadas) e/ou só o nome procurado
@@ -250,25 +250,25 @@ export function renderStores(){
   // sem a aba Online (a busca ainda não trouxe nada online), as lojas sem localização ficam na aba delas
   else content = doMerge(content, (!allActive.some(function(c){ return c.id === 'online'; })) ? active.map(function(c){ return group(c, 'semLocal'); }) : '');
   var kInat = STORE_TERM ? 'busca' : 'aba:' + tab;
-  content = doMerge(content, allInactive.length ? html`<div class="group"><details class="inativas" data-inat="${kInat}" ?open=${live(!!(INAT_OPEN[kInat] || STORE_TERM))}><summary>Inativas (${allInactive.length})</summary><ul class="rows">${keyedRows(allInactive)}</ul></details></div>` : '');
-  draw(content || (STORE_TERM ? html`<div class="busca-nada" role="status">${nothingFound('lojaBusca')}</div>` : ONLY_UNSOURCED ? html`<p class="hint">Todas as lojas têm fonte de preço.</p>` : ''), $('lojasCats')); groupIcons($('lojasCats'));
-  $('clubeSemIA').hidden = iaOn() || !state.clubes.length;
+  content = doMerge(content, allInactive.length ? html`<div class="group"><details class="inactive" data-inat="${kInat}" ?open=${live(!!(INAT_OPEN[kInat] || STORE_TERM))}><summary>Inativas (${allInactive.length})</summary><ul class="rows">${keyedRows(allInactive)}</ul></details></div>` : '');
+  draw(content || (STORE_TERM ? html`<div class="search-nothing" role="status">${nothingFound('store-search')}</div>` : ONLY_UNSOURCED ? html`<p class="hint">Todas as lojas têm fonte de preço.</p>` : ''), $('stores-cats')); groupIcons($('stores-cats'));
+  $('club-no-ai').hidden = iaOn() || !state.clubes.length;
   var nWithout = countWithoutSource(allActive);
-  $('nSemFonte').textContent = nWithout ? '(' + nWithout + ')' : '';
-  $('soSemFonte').checked = ONLY_UNSOURCED;
+  $('n-no-source').textContent = nWithout ? '(' + nWithout + ')' : '';
+  $('only-no-source').checked = ONLY_UNSOURCED;
   renderStoreFilters();
   renderStoreKind();
 }
 // resultado do teste de preço (Encontrar lojas): de onde dá para tirar preço e, passo a passo, o que funcionou
-var SOURCE_LABEL = {site:['selo', 'Preço pelo site'], paginas:['selo', 'Preço pelas páginas do site'], ofertas_site:['selo', 'Preço pela página do site'], busca_site:['selo', 'Preço pela busca do site'], folheto:['', 'Folheto da semana'], instagram:['', 'Encarte do Instagram'], instagram_novo:['', 'Tem encarte no Instagram'],
-  folheto_novo:['', 'Tem folheto'], api:['selo', 'Preço direto da loja'], ia:['', 'Preço pela busca da IA'], nenhum:['warn', 'Sem fonte de preço']};
+var SOURCE_LABEL = {site:['seal', 'Preço pelo site'], paginas:['seal', 'Preço pelas páginas do site'], ofertas_site:['seal', 'Preço pela página do site'], busca_site:['seal', 'Preço pela busca do site'], folheto:['', 'Folheto da semana'], instagram:['', 'Encarte do Instagram'], instagram_novo:['', 'Tem encarte no Instagram'],
+  folheto_novo:['', 'Tem folheto'], api:['seal', 'Preço direto da loja'], ia:['', 'Preço pela busca da IA'], nenhum:['warn', 'Sem fonte de preço']};
 var TESTING = null, OPEN_SOURCE = {}, STORE_ACTIONS = {};
 function testButton(l, cid){
   if (!/^(farmacias|mercados|petshops|online)$/.test(cid)) return '';
-  return html`<button type="button" class="ghost big ic-btn loja-btn" data-testar="${l.rede}" data-cat="${cid}" ?disabled=${TESTING}><svg
+  return html`<button type="button" class="ghost big ic-btn store-btn" data-testar="${l.rede}" data-cat="${cid}" ?disabled=${TESTING}><svg
     viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${TESTING === l.rede ? 'Testando…' : 'Testar agora'}</button>`;
 }
-function removeButton(i){ return html`<button type="button" class="ghost big perigo loja-btn rm" data-loja="${i}">${IC_L.lixo}Tirar</button>`; }
+function removeButton(i){ return html`<button type="button" class="ghost big risk store-btn rm" data-loja="${i}">${IC_L.lixo}Tirar</button>`; }
 // Os botões da loja no padrão do app, juntos no fim da linha (dois por linha no celular): Sou do clube, Benefícios do clube, Testar agora e o site
 // de ofertas
 function storeButtons(c, l, cid, mi){
@@ -276,7 +276,7 @@ function storeButtons(c, l, cid, mi){
   var f = l.preco_fonte;
   // Sempre, também com os benefícios guardados (procura de novo: eles mudam) e na loja sem clube (pode ter criado um)
   var ben = (!c || /^(farmacias|mercados|petshops|online)$/.test(c.id)) && storeName(l.rede) && iaOn() && CLUB_SEARCH !== l.rede
-    ? html`<button type="button" class="ghost big ic-btn loja-btn" data-clube-ben="${l.rede}" ?disabled=${CLUB_SEARCH || BEN_BATCH}>${SVG_CLUB}Benefícios</button>` : '';
+    ? html`<button type="button" class="ghost big ic-btn store-btn" data-clube-ben="${l.rede}" ?disabled=${CLUB_SEARCH || BEN_BATCH}>${SVG_CLUB}Benefícios</button>` : '';
   var noP = !f && c && c.id !== 'online' && G[l.rede] && !(l.nova && isTracking(l.rede)) && noPrices(c).indexOf(l) >= 0 && !siteManual(G[l.rede].nome);
   var site = (f && (f.como === 'ia' || f.como === 'nenhum') && !(cid === 'online' && !regional(l.rede))) || noP ? siteButton(l) : '';
   var rm = mi >= 0 ? removeButton(mi) : '';
@@ -284,8 +284,8 @@ function storeButtons(c, l, cid, mi){
   var desc = discountButton(l), hasDiscount = !!findStoreDiscount(l), full = function(x){ return !!x; };
   var bs = [c && c.id !== 'online' ? clubHtml(c, l) : subscriptionHtml(storeName(l.rede)), hasDiscount ? desc : '', c && c.id === 'online' && regional(l.rede) ? deliveryButton(l) : '', site].filter(full);
   var rest = [hasDiscount ? '' : desc, ben, testButton(l, cid), rm].filter(full), opened = STORE_ACTIONS[l.rede];
-  if (rest.length) bs.push(actionsButton('loja-btn', l.rede, opened));
-  return chunks([bs.length ? html`<span class="loja-botoes" data-sc-grade>${bs}</span>` : '', opened && rest.length ? html`<span class="loja-botoes" data-sc-grade>${rest}</span>` : '']);
+  if (rest.length) bs.push(actionsButton('store-btn', l.rede, opened));
+  return chunks([bs.length ? html`<span class="store-buttons" data-choice-grid>${bs}</span>` : '', opened && rest.length ? html`<span class="store-buttons" data-choice-grid>${rest}</span>` : '']);
 }
 // o Desconto da linha da loja; com um, «Desconto 5%»
 var SVG_PCT = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PERCENT)}</svg>`;
@@ -304,38 +304,38 @@ function discountButton(l){
 function discountOfButton(id, name){
   DISCOUNT_NAME[id] = name;
   var d = discountOf(id);
-  return html`<button type="button" class="ghost big ic-btn loja-btn" data-desc="${id}" aria-pressed="${!!d}" aria-label="${'Desconto fixo em ' + name}">${SVG_PCT}${d ? 'Desconto ' + pctTxt(d.pct) + '%' : 'Desconto'}</button>`;
+  return html`<button type="button" class="ghost big ic-btn store-btn" data-desc="${id}" aria-pressed="${!!d}" aria-label="${'Desconto fixo em ' + name}">${SVG_PCT}${d ? 'Desconto ' + pctTxt(d.pct) + '%' : 'Desconto'}</button>`;
 }
 function removeDiscount(rid){ delete state.descontos[rid]; delete state.descontos[discountKey(discountName(rid))]; }
 function openDiscount(rid){
   var d = discountOf(rid) || {pct:0, como:''}, name = discountName(rid), other = !!d.pct && DISCOUNT_PCTS.indexOf(d.pct) < 0;
-  // Os campos na .jn-form (o vão da Nova reposição), as escolhas esticando até a borda do campo
-  var content = html`<div class="jn-form"><p class="hint">${name}: o desconto que vale sempre, como o do cartão da loja ou um cashback.</p><div
-    class="jn-campo"><span class="jn-tit">${SVG_PCT}Desconto</span><div
-    class="seg escolhas" id="descPcts" role="group" aria-label="Desconto">${DISCOUNT_PCTS.map(function(n){ return html`<button type="button" data-pct="${n}" aria-pressed="${d.pct === n}">${icPick(T_IC.tag)}<span>${n}%</span></button>`; })}<button
+  // Os campos na .window-form (o vão da Nova reposição), as escolhas esticando até a borda do campo
+  var content = html`<div class="window-form"><p class="hint">${name}: o desconto que vale sempre, como o do cartão da loja ou um cashback.</p><div
+    class="window-field"><span class="window-heading">${SVG_PCT}Desconto</span><div
+    class="seg choices" id="discount-pcts" role="group" aria-label="Desconto">${DISCOUNT_PCTS.map(function(n){ return html`<button type="button" data-pct="${n}" aria-pressed="${d.pct === n}">${icPick(T_IC.tag)}<span>${n}%</span></button>`; })}<button
     type="button" data-pct="outro" aria-pressed="${other}">${icPick(T_IC.edit)}<span>Outro</span></button></div><input
-    type="hidden" id="descPct" value="${d.pct && !other ? d.pct : ''}"><input
-    class="field num" id="descOutro" type="text" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Ex.: 7,5" aria-label="Outro desconto, em %" .value=${valorVivo(other ? pctTxt(d.pct) : '')} ?hidden=${!other}></div><div
-    class="jn-campo"><label class="jn-tit" for="descComo">${SVG_CARD}Como</label><input class="field" id="descComo" maxlength="40" autocomplete="off" placeholder="Ex.: cartão da loja, cashback do app" .value=${valorVivo(d.como || '')} enterkeyhint="done"></div><p
-    class="hint" id="descErro" hidden></p><div
-    class="row-form jn-acoes">${discountOf(rid) ? html`<button type="button" class="ghost big perigo" id="descTirar">${bIc('trash')}Tirar</button>` : ''}<button type="button" class="btn" id="descSalvar">${bIc('check')}Salvar</button></div></div>`;
+    type="hidden" id="discount-pct" value="${d.pct && !other ? d.pct : ''}"><input
+    class="field num" id="discount-other" type="text" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Ex.: 7,5" aria-label="Outro desconto, em %" .value=${valorVivo(other ? pctTxt(d.pct) : '')} ?hidden=${!other}></div><div
+    class="window-field"><label class="window-heading" for="discount-how-to">${SVG_CARD}Como</label><input class="field" id="discount-how-to" maxlength="40" autocomplete="off" placeholder="Ex.: cartão da loja, cashback do app" .value=${valorVivo(d.como || '')} enterkeyhint="done"></div><p
+    class="hint" id="discount-error" hidden></p><div
+    class="row-form window-actions">${discountOf(rid) ? html`<button type="button" class="ghost big risk" id="discount-remove">${bIc('trash')}Tirar</button>` : ''}<button type="button" class="btn" id="discount-save">${bIc('check')}Salvar</button></div></div>`;
   openDialog('Desconto fixo', 'h-lojas', content, function(e){
     var b = e.target.closest('[data-pct]');
     if (b){
-      [].forEach.call($('descPcts').querySelectorAll('[data-pct]'), function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      [].forEach.call($('discount-pcts').querySelectorAll('[data-pct]'), function(x){ x.setAttribute('aria-pressed', String(x === b)); });
       var o = b.dataset.pct === 'outro';
-      $('descPct').value = o ? '' : b.dataset.pct; $('descOutro').hidden = !o;
+      $('discount-pct').value = o ? '' : b.dataset.pct; $('discount-other').hidden = !o;
       return;
     }
-    if (e.target.closest('#descSalvar')){ saveDiscount(rid); return; }
-    if (e.target.closest('#descTirar')){ removeDiscount(rid); DLG.foto = null; closeDialog(); save('Sem desconto fixo: ' + name); everything(); }
+    if (e.target.closest('#discount-save')){ saveDiscount(rid); return; }
+    if (e.target.closest('#discount-remove')){ removeDiscount(rid); DLG.foto = null; closeDialog(); save('Sem desconto fixo: ' + name); everything(); }
   }, true);
   DLG.foto = photoJn(); DLG.salvar = function(){ saveDiscount(rid); };
 }
 function saveDiscount(rid){
-  var other = !$('descOutro').hidden, n = Math.round(Number(other ? $('descOutro').value.replace(',', '.') : $('descPct').value) * 10) / 10;
-  if (!(n >= 0.5 && n <= 50)){ $('descErro').textContent = 'Escolha o desconto: de 0,5% a 50%.'; $('descErro').hidden = false; return; }
-  removeDiscount(rid); state.descontos[rid] = {pct:n, como:cuts($('descComo').value.trim(), 40)};
+  var other = !$('discount-other').hidden, n = Math.round(Number(other ? $('discount-other').value.replace(',', '.') : $('discount-pct').value) * 10) / 10;
+  if (!(n >= 0.5 && n <= 50)){ $('discount-error').textContent = 'Escolha o desconto: de 0,5% a 50%.'; $('discount-error').hidden = false; return; }
+  removeDiscount(rid); state.descontos[rid] = {pct:n, como:cuts($('discount-how-to').value.trim(), 40)};
   DLG.foto = null; closeDialog();
   save('Desconto de ' + pctTxt(n) + '% em ' + discountName(rid));
   setRouteView(null); everything();
@@ -382,8 +382,8 @@ function sourceDet(l, cid, c){
   var f = l.preco_fonte; if (!f) return '';
   var info = sourceHtml(l, cid, c, sourceMissing(l) ? 'det' : '');
   if (!info && !arr(f.passos).length) return '';
-  return html`<details class="fonte-det" ?open=${live(!!(OPEN_SOURCE[l.rede]))} data-fonte="${l.rede}"><summary>Como foi testado${f.em ? ' · ' + asText(shortWhen(f.em)) : ''}</summary><div class="fd-box">${
-    info ? html`<p class="fonte-info">${info}</p>` : ''}${
+  return html`<details class="source-detail" ?open=${live(!!(OPEN_SOURCE[l.rede]))} data-fonte="${l.rede}"><summary>Como foi testado${f.em ? ' · ' + asText(shortWhen(f.em)) : ''}</summary><div class="fd-box">${
+    info ? html`<p class="source-info">${info}</p>` : ''}${
     arr(f.passos).length ? html`<ul>${arr(f.passos).map(function(t){ return html`<li>${priceTogether(t)}</li>`; })}</ul>` : ''}</div></details>`;
 }
 export function priceTogether(t){ return String(t).replace(/R\$ (?=\d)/g, 'R$\u00a0'); }  // No celular, o «R$» ficava no fim da linha e o número na de baixo (o Como foi testado e as Novidades da versão)
@@ -395,19 +395,19 @@ export function simDelivery(id){
 function deliveryHtml(l){
   var e = l.entrega; if (!e) return '';
   var yes = simDelivery(l.rede), k = 'e:' + l.rede;
-  var chip = e.atende ? html`<span class="chip selo">Entrega no seu CEP</span>`
+  var chip = e.atende ? html`<span class="chip seal">Entrega no seu CEP</span>`
     : yes ? ''  // O Entrega aqui marcado já diz
     : e.atende === false ? html`<span class="chip warn">Não entrega no seu CEP</span>`
     : html`<span class="chip warn">Sem preços</span><span>Não sei se entrega no seu CEP</span>`;
-  var det = arr(e.passos).length ? html`<details class="fonte-det" ?open=${live(!!(OPEN_SOURCE[k]))} data-fonte="${k}"><summary>Como foi testada a entrega${e.em ? ' · ' + asText(shortWhen(e.em)) : ''}</summary><div class="fd-box"><ul>${
+  var det = arr(e.passos).length ? html`<details class="source-detail" ?open=${live(!!(OPEN_SOURCE[k]))} data-fonte="${k}"><summary>Como foi testada a entrega${e.em ? ' · ' + asText(shortWhen(e.em)) : ''}</summary><div class="fd-box"><ul>${
     arr(e.passos).map(function(t){ return html`<li>${t}</li>`; })}</ul></div></details>` : '';
-  return chunks([chip ? html`<span class="r-preco">${chip}</span>` : '', det]);  // O Entrega aqui (marcar ou desmarcar) fica nos botões da loja
+  return chunks([chip ? html`<span class="r-price">${chip}</span>` : '', det]);  // O Entrega aqui (marcar ou desmarcar) fica nos botões da loja
 }
 // Como o Sou do clube: um botão com a caixinha, marcado quando você confirmou que entrega no seu CEP
 function deliveryButton(l){
   var e = l.entrega; if (!e || e.atende) return '';
   var yes = simDelivery(l.rede);
-  return html`<button type="button" class="ghost big ic-btn loja-btn marca" data-entrega="${l.rede}" aria-pressed="${yes}" aria-label="${'Entrega no meu CEP: ' + G[l.rede].nome}">${
+  return html`<button type="button" class="ghost big ic-btn store-btn brand-mark" data-entrega="${l.rede}" aria-pressed="${yes}" aria-label="${'Entrega no meu CEP: ' + G[l.rede].nome}">${
     yes ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Entrega aqui</button>`;
 }
 // A que não respondeu nas duas últimas buscas ou mais (o servidor conta: anota_mudas); os preços que aparecem são os de antes, cada um com o dia
@@ -432,7 +432,7 @@ function saveSite(rid, cat, url){
   save('Site salvo: ' + name + ' é testado de novo no próximo Encontrar lojas e entra na próxima busca');
   return true;
 }
-$('lojasCats').addEventListener('click', function(e){
+$('stores-cats').addEventListener('click', function(e){
   var ac = e.target.closest('[data-acoes]');
   if (ac){ STORE_ACTIONS[ac.dataset.acoes] = !STORE_ACTIONS[ac.dataset.acoes]; renderStores(); return; }
   var sa = e.target.closest('[data-assin]');
@@ -467,35 +467,35 @@ $('lojasCats').addEventListener('click', function(e){
   if (b){ isSiteOpen = b.dataset.site; renderStores(); var f = document.querySelector('[data-site-form] input'); if (f) f.focus(); return; }
   if (e.target.closest('[data-site-fecha]')){ isSiteOpen = null; renderStores(); }
 });
-$('lojasCats').addEventListener('submit', function(e){
+$('stores-cats').addEventListener('submit', function(e){
   var f = e.target.closest('[data-site-form]'); if (!f) return;
   e.preventDefault();
   if (saveSite(f.dataset.siteForm, f.dataset.cat, f.querySelector('input').value)){ isSiteOpen = null; everything(); }
 });
-onOpen($('lojasCats'), function(d, didOpen){
-  if (d.classList.contains('inativas')) INAT_OPEN[d.dataset.inat] = didOpen;
+onOpen($('stores-cats'), function(d, didOpen){
+  if (d.classList.contains('inactive')) INAT_OPEN[d.dataset.inat] = didOpen;
   if (d.dataset.fonte) OPEN_SOURCE[d.dataset.fonte] = didOpen;
   if (d.dataset.clubeDet) CLUB_OPEN[d.dataset.clubeDet] = didOpen;
 });
-$('lojasAbas').addEventListener('click', function(e){
+$('stores-tabs').addEventListener('click', function(e){
   var b = e.target.closest('[data-loja-aba]'); if (!b) return;
   ui.lojasAba = b.dataset.lojaAba; saveUI();
-  if (STORE_TERM){ $('lojaBusca').value = ''; STORE_TERM = ''; }
+  if (STORE_TERM){ $('store-search').value = ''; STORE_TERM = ''; }
   renderStores();
 });
-$('lojaBusca').addEventListener('input', function(){ STORE_TERM = norm(this.value); if (STORE_TERM) openSection($('lojasCats')); renderStores(); });
-$('soSemFonte').addEventListener('change', function(){ ONLY_UNSOURCED = this.checked; ui.soSemFonte = ONLY_UNSOURCED; saveUI(); renderStores(); });
+$('store-search').addEventListener('input', function(){ STORE_TERM = norm(this.value); if (STORE_TERM) openSection($('stores-cats')); renderStores(); });
+$('only-no-source').addEventListener('change', function(){ ONLY_UNSOURCED = this.checked; ui.soSemFonte = ONLY_UNSOURCED; saveUI(); renderStores(); });
 // O Filtros das Lojas fecha pelo título; fechado, «· Só sem fonte de preço» ou «· Todas» ao lado
 function renderStoreFilters(){
   var shut = closedTop('lojasFiltrosFechado');
-  $('lojasFiltros').classList.toggle('fechado', shut);
-  $('lojasFiltrosL').setAttribute('aria-expanded', String(!shut));
-  $('lojasFiltrosCorpo').hidden = shut;
-  $('lojasFiltrosVal').hidden = !shut;
-  $('lojasFiltrosVal').textContent = '· ' + (ONLY_UNSOURCED ? 'Só sem fonte de preço' : 'Todas');
+  $('stores-filters').classList.toggle('is-closed', shut);
+  $('stores-filters-l').setAttribute('aria-expanded', String(!shut));
+  $('stores-filters-body').hidden = shut;
+  $('stores-filters-val').hidden = !shut;
+  $('stores-filters-val').textContent = '· ' + (ONLY_UNSOURCED ? 'Só sem fonte de preço' : 'Todas');
 }
-$('lojasFiltrosL').addEventListener('click', function(){ ui.lojasFiltrosFechado = !closedTop('lojasFiltrosFechado'); saveUI(); renderStoreFilters(); });
-$('lojasCats').addEventListener('change', function(e){
+$('stores-filters-l').addEventListener('click', function(){ ui.lojasFiltrosFechado = !closedTop('lojasFiltrosFechado'); saveUI(); renderStoreFilters(); });
+$('stores-cats').addEventListener('change', function(e){
   var mk = e.target.closest('input[data-mkt]');
   if (mk){
     var nm = MKT.filter(function(x){ return x.id === mk.dataset.mkt; })[0].nome;
@@ -508,19 +508,19 @@ $('lojasCats').addEventListener('change', function(e){
   save(c.checked ? 'Você passa a acompanhar ' + G[c.dataset.rede].nome : G[c.dataset.rede].nome + ' não aparece mais');
   everything();
 });
-$('lojasCats').addEventListener('click', function(e){
+$('stores-cats').addEventListener('click', function(e){
   var b = e.target.closest('.rm[data-loja]'); if (!b) return;
   setSELLUNDO(JSON.stringify({lojas:state.lojas}));  // Com o Desfazer
   state.lojas.adicionar.splice(Number(b.dataset.loja), 1); save(false); toastUndo('Loja tirada'); renderStores();
 });
 // O CEP da loja preenche o endereço (se está vazio ou ainda é o de outro CEP); a pessoa completa o número
-$('novaLojaCep').addEventListener('input', function(){
+$('new-store-cep').addEventListener('input', function(){
   this.value = mask(this.value);
   var cep = this.value;
   if (cep.length !== 9) return;
   zipAddress(cep, function(j){
-    var end = $('novaLojaEnd'), msg = $('lojaMsg');
-    if (cep !== $('novaLojaCep').value || !j) return;
+    var end = $('new-store-end'), msg = $('store-msg');
+    if (cep !== $('new-store-cep').value || !j) return;
     if (!j.ok){ msg.className = 'hint err'; msg.textContent = 'Não achei esse CEP: escreva o endereço.'; return; }
     if (!end.value.trim() || end.value === end.dataset.doCep) end.value = end.dataset.doCep = j.endereco;
     if (msg.classList.contains('err')){ msg.className = 'hint'; msg.textContent = ''; }
@@ -529,35 +529,35 @@ $('novaLojaCep').addEventListener('input', function(){
 // O Tipo de loja. O escolhido fica no campo escondido, e as Lojas pintadas de novo (a busca acabou) não o trocam; a janela abre no tipo da aba
 // aberta
 function renderStoreKind(v){
-  var cs = storeKinds(), c = $('novaLojaCat');
+  var cs = storeKinds(), c = $('new-store-cat');
   if (v) c.value = v;
   if (!cs.some(function(x){ return x.id === c.value; })) c.value = cs.length ? cs[0].id : '';
-  draw(choicesHtml(cs.map(function(x){ return [x.id, x.singular, IC_PICK[x.id]]; }), c.value), $('novaLojaCatEsc'));
+  draw(choicesHtml(cs.map(function(x){ return [x.id, x.singular, IC_PICK[x.id]]; }), c.value), $('new-store-cat-choice'));
 }
-$('novaLojaCatEsc').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) renderStoreKind(b.dataset.v); });
+$('new-store-cat-choice').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) renderStoreKind(b.dataset.v); });
 // A janela Nova loja
-var STORE_FORM = $('addLoja'), STORE_OTHER = false;
+var STORE_FORM = $('add-store'), STORE_OTHER = false;
 function clearNewStore(){
-  $('novaLoja').value = ''; $('novaLojaSite').value = ''; $('novaLojaCep').value = '';
-  $('novaLojaEnd').value = $('novaLojaEnd').dataset.doCep = '';
+  $('new-store').value = ''; $('new-store-site').value = ''; $('new-store-cep').value = '';
+  $('new-store-end').value = $('new-store-end').dataset.doCep = '';
 }
 export function openStore(){
-  renderStoreKind(ui.lojasAba); clearNewStore(); $('lojaMsg').className = 'hint'; $('lojaMsg').textContent = '';
+  renderStoreKind(ui.lojasAba); clearNewStore(); $('store-msg').className = 'hint'; $('store-msg').textContent = '';
   openDialog('Nova loja', 'h-lojas', STORE_FORM, null, true);
-  DLG.aoFechar = function(){ $('lojaFormCasa').appendChild(STORE_FORM); clearNewStore(); $('lojaMsg').className = 'hint'; $('lojaMsg').textContent = ''; };
-  DLG.foto = photoJn(); DLG.salvar = function(){ STORE_FORM.requestSubmit ? STORE_FORM.requestSubmit() : $('lojaSalvar').click(); };
-  $('novaLoja').focus({preventScroll:true});
+  DLG.aoFechar = function(){ $('store-form-house').appendChild(STORE_FORM); clearNewStore(); $('store-msg').className = 'hint'; $('store-msg').textContent = ''; };
+  DLG.foto = photoJn(); DLG.salvar = function(){ STORE_FORM.requestSubmit ? STORE_FORM.requestSubmit() : $('store-save').click(); };
+  $('new-store').focus({preventScroll:true});
 }
-$('lojaOutro').addEventListener('click', function(){ STORE_OTHER = true; if (STORE_FORM.requestSubmit) STORE_FORM.requestSubmit(); else $('lojaSalvar').click(); });
-$('addLoja').addEventListener('submit', function(e){
+$('store-other').addEventListener('click', function(){ STORE_OTHER = true; if (STORE_FORM.requestSubmit) STORE_FORM.requestSubmit(); else $('store-save').click(); });
+$('add-store').addEventListener('submit', function(e){
   e.preventDefault();
   var other = STORE_OTHER; STORE_OTHER = false;
-  var name = $('novaLoja').value.trim(), msg = $('lojaMsg');
+  var name = $('new-store').value.trim(), msg = $('store-msg');
   if (name.length < 3){ msg.className = 'hint err'; msg.textContent = 'Escreva o nome da loja.'; return; }  // A rua tem o campo dela
-  var site = $('novaLojaSite').value.trim();
+  var site = $('new-store-site').value.trim();
   if (site && !/^https?:\/\//i.test(site)) site = 'https://' + site;
   if (site && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(site)){ msg.className = 'hint err'; msg.textContent = 'O site de ofertas não parece um endereço válido.'; return; }
-  var newOne = {categoria:$('novaLojaCat').value, nome:name}, cepL = mask($('novaLojaCep').value), endL = $('novaLojaEnd').value.replace(/\s+/g, ' ').trim();
+  var newOne = {categoria:$('new-store-cat').value, nome:name}, cepL = mask($('new-store-cep').value), endL = $('new-store-end').value.replace(/\s+/g, ' ').trim();
   if (site) newOne.site = site;
   if (cepL.length === 9) newOne.cep = cepL;  // O CEP e o endereço da loja, para a busca com IA
   if (endL) newOne.endereco = endL;
@@ -567,7 +567,7 @@ $('addLoja').addEventListener('submit', function(e){
     msg.className = 'hint ok'; msg.textContent = notice;
     DLG.foto = photoJn();
     save('Adicionada. Pode adicionar a próxima.'); renderStores();
-    $('novaLoja').focus({preventScroll:true});
+    $('new-store').focus({preventScroll:true});
     return;
   }
   DLG && (DLG.foto = null); closeDialog();

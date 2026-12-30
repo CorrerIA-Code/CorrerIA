@@ -89,7 +89,7 @@ export const historyStyles = css`
 
   /* ---------- Recompensas: Extrato ---------- */
   /* O título de cada dia fecha e abre o dia (quantas linhas e a seta, à direita) */
-  .extrato .ext-day {
+  .statement .statement-day {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -108,25 +108,25 @@ export const historyStyles = css`
     -webkit-tap-highlight-color: transparent;
   }
   /* O ícone do dia, antes do nome, na cor do app */
-  .extrato .ext-day .ext-ic {
+  .statement .statement-day .statement-ic {
     flex: none;
     width: 18px;
     height: 18px;
     color: var(--rv-accent);
   }
-  .extrato .ext-day .ext-n {
+  .statement .statement-day .statement-n {
     font-weight: 500;
     letter-spacing: 0;
   }
-  .extrato .ext-day .ext-seta {
+  .statement .statement-day .statement-arrow {
     flex: none;
     width: 18px;
     height: 18px;
     order: 2;
   }
   /* A linha fina do nome do dia até a seta, como nas Rotinas futuras */
-  .extrato .ext-day::after,
-  .future-dia::after {
+  .statement .statement-day::after,
+  .future-day::after {
     content: "";
     flex: 1 1 24px;
     min-width: 16px;
@@ -134,13 +134,13 @@ export const historyStyles = css`
     background: var(--rv-line);
     order: 1;
   }
-  .extrato.plog > .ext-dia:first-child > .ext-day {
+  .statement.plog > .statement-date:first-child > .statement-day {
     padding-top: 0;
   }
-  .panel.extrato {
+  .panel.statement {
     padding: 0 0 6px;
   }
-  .ext-row {
+  .statement-row {
     display: flex;
     align-items: flex-start;
     gap: 8px;
@@ -174,35 +174,35 @@ export const historyStyles = css`
     margin-bottom: 18px;
     border-bottom: 1px solid var(--rv-line);
   }
-  .extrato.plog {
+  .statement.plog {
     margin: 0 -16px;
   }
-  .extrato.plog .ext-row {
+  .statement.plog .statement-row {
     padding-right: 16px;
   }
-  .extrato .empty-line {
+  .statement .empty-line {
     padding: 4px 16px 10px;
     color: var(--rv-muted);
   }
-  .ext-row .icon-btn.mini,
-  .ext-x-gap {
+  .statement-row .icon-btn.mini,
+  .statement-x-gap {
     flex: none;
     width: 36px;
     margin-top: -1px;
   }
-  .ext-row .avatar,
-  .ext-row .hist-ic {
+  .statement-row .avatar,
+  .statement-row .hist-ic {
     margin-top: 2px;
   }
-  .ext-row .feed-tx b {
+  .statement-row .feed-tx b {
     white-space: normal;
     font-weight: 600;
     font-size: 15px;
   }
-  .ext-row .pts {
+  .statement-row .pts {
     margin-top: 2px;
   }
-  .ext-row.closed .hist-ic .i {
+  .statement-row.closed .hist-ic .i {
     width: 17px;
     height: 17px;
   }
@@ -270,9 +270,9 @@ export const historyStyles = css`
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   /* O Todos, o último, sozinho na linha (duas pessoas: A e D em cima, o Todos embaixo), na largura toda; o mesmo no Quem fez dos Pontos avulsos.
-     Numa linha só (o .sc-linha do no-clipping.js, no computador), fica como os outros. */
-  .who-grid > .who-btn.todos:last-child:nth-child(odd),
-  .chip-row:not(.sc-linha) > .pick.person.todos:last-child:nth-child(odd) {
+     Numa linha só (o .choice-line do no-clipping.js, no computador), fica como os outros. */
+  .who-grid > .who-btn.everyone:last-child:nth-child(odd),
+  .chip-row:not(.choice-line) > .pick.person.everyone:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
   .who-grid.inline .who-btn {

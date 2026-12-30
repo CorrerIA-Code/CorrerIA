@@ -13,7 +13,7 @@ export const ScoreHistory = (Base) =>
       const list = h.slice(0, 10);
       const wins = {};
       for (const x of h) if (x.winner) wins[x.winner] = (wins[x.winner] || 0) + 1;
-      return html`<div class="panel history" data-resultados>
+      return html`<div class="panel history" data-results>
         ${this._panelHead("archive", "muted", "Histórico", Object.entries(wins).map(([n, c]) => `${n} ${c}`).join(" · "))}
         ${repeat(
           list,
@@ -57,8 +57,8 @@ export const ScoreHistory = (Base) =>
       }
       // O Abrir tudo e o Fechar tudo dos dias no título do cartão, à direita; o Procurar é o do alto da aba (o _searchRewards também olha estas
       // linhas)
-      const fold = html`<button type="button" class="dobrar-tudo" data-cabecas=".ext-dia > .ext-day" data-escopo="^.panel" data-min="1" hidden></button>`;
-      return html`<div class="panel extrato">
+      const fold = html`<button type="button" class="fold-all-button" data-cabecas=".statement-date > .statement-day" data-escopo="^.panel" data-min="1" hidden></button>`;
+      return html`<div class="panel statement">
         ${this._panelHead("file-text", "accent", `Extrato ${THIS[s.period]}`, list.length ? plural(total, "mudança", "mudanças") : "", { extra: list.length ? fold : nothing })}
         ${list.length ? this._extRows(list, s, new Map((s.entries || []).map((e) => [e.key, e])), { busca: "recompensas" }) : html`<p class="empty-line">Nada mexeu nos pontos ${IN[s.period]}.</p>`}
         ${this._extBusy ? html`<p class="empty-line">Carregando…</p>` : nothing}
@@ -67,7 +67,7 @@ export const ScoreHistory = (Base) =>
 
     /**
      * The lines with a header per day. `live` (this period only): the entries still on the placar; the × goes on the newest line of each. Cada dia é
-     * um bloco (.ext-dia) que fecha e abre no título (.ext-day, com quantas linhas e a seta; os fechados no _extFechados, pela data). `busca`: a
+     * um bloco (.statement-date) que fecha e abre no título (.statement-day, com quantas linhas e a seta; os fechados no _extFechados, pela data). `busca`: a
      * chave do Procurar em volta; com algo escrito, os dias ficam abertos, para o achado aparecer. `filtra`: só as linhas que casam (a janela do
      * Extrato de um período; na aba, o _searchRewards esconde depois do desenho). O calendário antes do nome do dia.
      */
@@ -95,8 +95,8 @@ export const ScoreHistory = (Base) =>
         .filter((g) => g.rows.length)
         .map((g) => {
           const shut = closed.has(g.k) && !query;
-          return html`<div class="ext-dia ${shut ? "shut" : ""}" data-dia=${g.k}>
-            <button type="button" class="ext-day" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => this._extFold(g.k)}>${icon("calendar-days", "ext-ic")}<span>${g.label}</span><small class="ext-n">${g.rows.length}</small>${icon(shut ? "chevron-right" : "chevron-down", "ext-seta")}</button>
+          return html`<div class="statement-date ${shut ? "shut" : ""}" data-dia=${g.k}>
+            <button type="button" class="statement-day" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => this._extFold(g.k)}>${icon("calendar-days", "statement-ic")}<span>${g.label}</span><small class="statement-n">${g.rows.length}</small>${icon(shut ? "chevron-right" : "chevron-down", "statement-arrow")}</button>
             ${shut ? nothing : g.rows}
           </div>`;
         });
@@ -171,10 +171,10 @@ export const ScoreHistory = (Base) =>
               "plog",
               "Procurar no extrato",
               !f.lines.some((l) => this._matches("plog", ...this._extSearch(l))),
-              html`<button type="button" class="dobrar-tudo" data-cabecas=".ext-dia > .ext-day" data-escopo="^.sheet" data-min="1" hidden></button>`,
+              html`<button type="button" class="fold-all-button" data-cabecas=".statement-date > .statement-day" data-escopo="^.sheet" data-min="1" hidden></button>`,
             )
           : nothing}
-        <div class="extrato plog">
+        <div class="statement plog">
           ${f.lines == null
             ? html`<p class="empty-line">Carregando…</p>`
             : f.lines.length
@@ -221,14 +221,14 @@ export const ScoreHistory = (Base) =>
       const time = hm(new Date(l.at));
       if (l.type === "fechou") {
         const totals = Object.values(l.totals || {}).join(" × ");
-        return html`<div class="ext-row closed">
+        return html`<div class="statement-row closed">
           <span class="hist-ic" style=${l.winner ? colorVars(this._pColor(l.winner), this._dark) : ""}>${icon("trophy")}</span>
           <span class="feed-tx"><b>${l.winner ? `${l.winner} venceu` : "Empate"}${totals ? ` · ${totals}` : ""}</b><small>Fechou: ${l.period ? periodLabel(l.period.start, l.period.end) : ""}${l.reward && l.winner ? ` · ${l.reward}` : ""} · ${time}</small></span>
         </div>`;
       }
       const [main, sub] = this._extText(l);
       const n = Math.abs(l.points || 0);
-      return html`<div class="ext-row" style=${colorVars(this._pColor(l.who), this._dark)}>
+      return html`<div class="statement-row" style=${colorVars(this._pColor(l.who), this._dark)}>
         <span class="avatar sm2">${initial(l.who)}</span>
         <span class="feed-tx"><b>${main}</b><small>${sub ? `${sub} · ` : ""}${time}</small></span>
         ${l.type === "trocou"
@@ -237,7 +237,7 @@ export const ScoreHistory = (Base) =>
         ${entry
           ? html`<button class="icon-btn mini" aria-label="Tirar do placar: ${entry.title}" title="Tirar do placar" @click=${() => this._removePoints(entry)}>${icon("x")}</button>`
           : current
-            ? html`<span class="ext-x-gap"></span>`
+            ? html`<span class="statement-x-gap"></span>`
             : nothing}
       </div>`;
     }

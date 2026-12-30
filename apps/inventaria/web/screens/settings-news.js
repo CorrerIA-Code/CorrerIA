@@ -38,7 +38,7 @@ export const EACH = {
     salvar: (n, typed) => {
       LS.set("reportMin", n); clearTimeout(secWait);
       if (typed) setSecWait(setTimeout(() => {
-        const focus = base.name === "report" && [".rep-pdf", ".rsg-falta"].find((s) => document.activeElement.matches(s));
+        const focus = base.name === "report" && [".rep-pdf", ".rsg-missing"].find((s) => document.activeElement.matches(s));
         if (base.name === "report") renderView(false);
         if (focus) $(`#view ${focus}`)?.focus({ preventScroll: true });
       }, 300));
@@ -51,8 +51,8 @@ export function eachHtml(k, after = "") {
   const c = EACH[k], n = c.agora(), other = eachOther === k || !c.prontos.includes(n);
   const bt = (v, i, t, on) => html`<button type="button" class="chip" id="${k}-${v}" data-act="cada" data-k="${k}" data-v="${v}" aria-pressed="${on}">${icTxt(i, t)}</button>`;
   return html`<div class="field"><span class="lbl" id="${k}-l">${oti(c.ic)}${c.nome}</span>
-      <div class="chips colunas" ?data-sc-grade=${!c.linha} role="group" aria-labelledby="${k}-l">${c.prontos.map((v) => bt(v, c.ic, c.botao(v), !other && v === n))}${bt("outro", "edit", "Outro", other)}</div>
-      ${other ? html`<div class="vp-outro"><span aria-hidden="true">${c.antes}</span><input id="${k}" class="input" type="text" inputmode="${c.un ? "numeric" : "decimal"}" maxlength="${c.digitos || 3}" autocomplete="off" enterkeyhint="done" data-input="${k}" .value=${valorVivo(n)} aria-label="${c.un ? `${c.antes} quantos ${c.un[1]}` : `${c.nome} quantos reais`}" aria-describedby="${k}-err">${c.un ? html`<span aria-hidden="true" data-cada-un .textContent=${live(n === 1 ? c.un[0] : c.un[1])}></span>` : ""}</div>
+      <div class="chips columns" ?data-choice-grid=${!c.linha} role="group" aria-labelledby="${k}-l">${c.prontos.map((v) => bt(v, c.ic, c.botao(v), !other && v === n))}${bt("outro", "edit", "Outro", other)}</div>
+      ${other ? html`<div class="sale-price-other"><span aria-hidden="true">${c.antes}</span><input id="${k}" class="input" type="text" inputmode="${c.un ? "numeric" : "decimal"}" maxlength="${c.digitos || 3}" autocomplete="off" enterkeyhint="done" data-input="${k}" .value=${valorVivo(n)} aria-label="${c.un ? `${c.antes} quantos ${c.un[1]}` : `${c.nome} quantos reais`}" aria-describedby="${k}-err">${c.un ? html`<span aria-hidden="true" data-cada-un .textContent=${live(n === 1 ? c.un[0] : c.un[1])}></span>` : ""}</div>
       <p class="err" id="${k}-err" role="alert" ?hidden=${live(true)}>${c.faixa}</p>` : ""}${after}</div>`;
 }
 // o Outro: só os números entram (nos reais, também a vírgula e o ponto); ao sair do campo (ou no Enter), grava
@@ -82,27 +82,27 @@ export function moreNewsOptions() {
       <h2>${sectionIcon("spark")}Novidades</h2>
       <ul class="opts"><li><div class="ot"><b id="news-h">${oti("spark")}Usar novidades</b><span>A IA procura atualizações e recalls dos eletrônicos.</span></div>
         <div class="oa">${switchHtml("news-on", on, "news-h")}</div></li>
-      ${on ? html`<li class=${every ? 'tem-sub' : nothing}><div class="ot"><b id="news-auto-h">${oti("clock")}Conferir sozinho</b><span>A IA confere os eletrônicos${someApp() ? " e os apps" : ""} de tempos em tempos.</span></div>
+      ${on ? html`<li class=${every ? 'has-sub' : nothing}><div class="ot"><b id="news-auto-h">${oti("clock")}Conferir sozinho</b><span>A IA confere os eletrônicos${someApp() ? " e os apps" : ""} de tempos em tempos.</span></div>
         <div class="oa">${switchHtml("news-auto", !!every, "news-auto-h")}</div></li>` : ""}
-      ${on && every ? html`<li class="sub"><div class="sub-box aviso-quando">
+      ${on && every ? html`<li class="sub"><div class="sub-box notice-when">
           ${timeHtml("news-hora", S.settings.news_hora || "10:00")}
           ${eachHtml("news-every")}</div></li>
-        <li class=${notice ? 'tem-sub' : nothing}><div class="ot"><b id="news-aviso-h">${oti("bell")}Avisar no celular</b><span>Quando a IA acha uma novidade.</span></div>
-          <div class="oa">${switchHtml("news-aviso", notice, "news-aviso-h")}</div></li>
-        ${notice ? html`<li class="sub"><div class="sub-box aviso-quem" data-slot="news-quem" ${renderInto(whoGets())}></div></li>` : ""}` : ""}
+        <li class=${notice ? 'has-sub' : nothing}><div class="ot"><b id="news-notice-h">${oti("bell")}Avisar no celular</b><span>Quando a IA acha uma novidade.</span></div>
+          <div class="oa">${switchHtml("news-aviso", notice, "news-notice-h")}</div></li>
+        ${notice ? html`<li class="sub"><div class="sub-box notice-who" data-slot="news-quem" ${renderInto(whoGets())}></div></li>` : ""}` : ""}
       </ul>
     </section>
     ${on ? html`<section class="panel" id="p-apps">
       <h2>${sectionIcon("phone")}Apps do celular</h2>
-      <ul class="opts"><li class=${appsOn() ? 'tem-sub' : nothing}><div class="ot"><b id="news-apps-h">${oti("phone")}Usar os apps do celular</b><span>A IA também confere as novidades dos apps que vocês usam no celular.</span></div>
+      <ul class="opts"><li class=${appsOn() ? 'has-sub' : nothing}><div class="ot"><b id="news-apps-h">${oti("phone")}Usar os apps do celular</b><span>A IA também confere as novidades dos apps que vocês usam no celular.</span></div>
         <div class="oa">${switchHtml("news-apps", appsOn(), "news-apps-h")}</div></li>
-      ${appsOn() ? html`<li class="apps-det-li" data-slot="apps-det" ${renderInto(appsDetHtml())}></li>` : ""}</ul>
+      ${appsOn() ? html`<li class="apps-detail-li" data-slot="apps-det" ${renderInto(appsDetHtml())}></li>` : ""}</ul>
     </section>
     <section class="panel" id="p-pc">
       <h2>${sectionIcon("monitor")}Apps do computador</h2>
-      <ul class="opts"><li class=${pcOn() ? 'tem-sub' : nothing}><div class="ot"><b id="news-pc-h">${oti("monitor")}Usar os apps do computador</b><span>A IA também confere versões novas, mudanças de plano e fim de suporte dos apps da sua lista.</span></div>
+      <ul class="opts"><li class=${pcOn() ? 'has-sub' : nothing}><div class="ot"><b id="news-pc-h">${oti("monitor")}Usar os apps do computador</b><span>A IA também confere versões novas, mudanças de plano e fim de suporte dos apps da sua lista.</span></div>
         <div class="oa">${switchHtml("news-pc", pcOn(), "news-pc-h")}</div></li>
-      ${pcOn() ? html`<li class="apps-det-li" data-slot="pc-det" ${renderInto(pcDetHtml())}></li>` : ""}</ul>
+      ${pcOn() ? html`<li class="apps-detail-li" data-slot="pc-det" ${renderInto(pcDetHtml())}></li>` : ""}</ul>
     </section>` : ""}`;
 }
 // Testar no meu celular: o aviso vai para o celular de quem está na tela (como nos outros apps); sem celular, fica inativo
@@ -116,7 +116,7 @@ export function newsTestWhy() {
 // Também o da conferência de recall (tipo "recall": os ajustes dela, recall_para, e o Testar dela); E o da garantia que vence (garantia_para)
 export const noticeFor = (kind) => (kind === "recall" ? (S.busca && S.busca.recall_para) || [] : kind === "garantia" ? S.settings.garantia_para || [] : newsFor());
 export function whoGets(kind = "news") {
-  const P = newsPeople, to = new Set(noticeFor(kind)), lid = kind === "news" ? "quem-l" : `quem-l-${kind}`;
+  const P = newsPeople, to = new Set(noticeFor(kind)), lid = kind === "news" ? "who-l" : `who-l-${kind}`;
   let h = "";
   if (!P) h = doMerge(h, html`<p class="help">Procurando as pessoas da casa…</p>`);
   else if (!P.length) h = doMerge(h, html`<p class="help">${ofHome().ha ? "Nenhuma pessoa da casa no Home Assistant." : "Nenhuma pessoa cadastrada no site."}</p>`);
@@ -124,12 +124,12 @@ export function whoGets(kind = "news") {
     // A pessoa com a cor do CronologIA (p.cor, achada pelo nome no servidor): o pontinho no lugar do ícone e, marcada, o fundo clarinho na cor dela,
     // como a categoria; sem cor, o ícone e a cor do app
     const personColorOf = (p) => (ID_COLORS.includes(p.cor) ? p.cor : "");
-    h = doMerge(h, html`<div class="quem" role="group" aria-labelledby="${lid}">${P.map((p) => html`<button type="button" class="quem-p${to.has(p.id) ? " on" : ""}${p.phone ? "" : " sem"}${personColorOf(p) ? " pk-acc" : ""}" data-act="${kind}-pessoa" data-id="${p.id}" aria-pressed="${to.has(p.id)}" data-accent=${personColorOf(p) || nothing}>${personColorOf(p) ? html`<span class="cat-dot" data-accent="${personColorOf(p)}" aria-hidden="true"></span>` : ic("user", "sm")}<b>${p.name}</b>${p.phone ? "" : html`<span>sem celular</span>`}</button>`)}</div>`);
+    h = doMerge(h, html`<div class="who" role="group" aria-labelledby="${lid}">${P.map((p) => html`<button type="button" class="who-p${to.has(p.id) ? " on" : ""}${p.phone ? "" : " sem"}${personColorOf(p) ? " pk-acc" : ""}" data-act="${kind}-pessoa" data-id="${p.id}" aria-pressed="${to.has(p.id)}" data-accent=${personColorOf(p) || nothing}>${personColorOf(p) ? html`<span class="cat-dot" data-accent="${personColorOf(p)}" aria-hidden="true"></span>` : ic("user", "sm")}<b>${p.name}</b>${p.phone ? "" : html`<span>sem celular</span>`}</button>`)}</div>`);
     const without = P.filter((p) => to.has(p.id) && !p.phone).map((p) => p.name);
     h = doMerge(h, without.length ? html`<p class="help">Sem celular para ${joinE(without)}: ${ofHome().comoLigar}</p>` : '');
   }
   const why = newsTestWhy();
-  return html`<div class="field"><span class="lbl" id="${lid}">${oti("users")}Quem recebe</span>${h}</div><button type="button" class="btn block aviso-testar" data-act="${kind}-notify-test" ?disabled=${why}>${ic("send")}Testar no meu celular</button>${why ? html`<p class="help">${why}</p>` : ""}`;
+  return html`<div class="field"><span class="lbl" id="${lid}">${oti("users")}Quem recebe</span>${h}</div><button type="button" class="btn block notice-test" data-act="${kind}-notify-test" ?disabled=${why}>${ic("send")}Testar no meu celular</button>${why ? html`<p class="help">${why}</p>` : ""}`;
 }
 export async function saveNews(patch, msg) {
   try {

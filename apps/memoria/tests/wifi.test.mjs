@@ -367,9 +367,9 @@ describe("a tela", () => {
     await null;
     assert.match(render(v()).html, /role="alert">Escreva a senha ou escolha Sem senha\.</);
     field("senha").on.input({ target: { value: "cafe-quente" } });
-    assert.match(render(v()).html, /id="wf-senha" type="?password/);
+    assert.match(render(v()).html, /id="wf-password" type="?password/);
     click(v(), "Mostrar a senha");
-    assert.match(render(v()).html, /id="wf-senha" type="?text/);
+    assert.match(render(v()).html, /id="wf-password" type="?text/);
     fire(v(), "Rede escondida", "change", { target: { checked: true } });
     await t._saveWifiCfg();
     assert.deepEqual([t.pedidos, t.avisos, t._sheet], [[["folha", "f1"], ["f1", { ...WIFI, oculta: true }]], ["Wi-Fi na folha"], null]);
@@ -398,7 +398,7 @@ describe("a tela", () => {
     t._openWifi("f1");
     assert.deepEqual([t._form.tem, t._form.senha, t._form.aberta], [true, "cafe-quente", false]);
     click(t._renderWifi(), "Sem senha");
-    assert.equal(render(t._renderWifi()).html.includes("wf-senha"), false);
+    assert.equal(render(t._renderWifi()).html.includes("wf-password"), false);
     click(t._renderWifi(), "Salvar");
     await until(() => t.avisos.length);
     assert.deepEqual([t.avisos, t.wifi.f1], [["Wi-Fi salvo"], { rede: "Casa Aurora Visitas" }]);

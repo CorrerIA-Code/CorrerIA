@@ -48,7 +48,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
   // Um botão por cômodo, como no Novo item; a caixa de seleção fica no formulário, fora da vista, e é quem guarda o valor (o botão muda e avisa,
   // como se ela tivesse mudado)
   const roomField = (sel, first, need = false) => html`<div class="field"><span class="lbl" id="c-room-l">Cômodo</span>
-      <select id="c-room" class="select fora${need ? " need" : ""}" data-ct-in="room" tabindex="-1" aria-hidden="true" aria-label="Cômodo">${roomOpts(sel, first)}</select>
+      <select id="c-room" class="select outside${need ? " need" : ""}" data-ct-in="room" tabindex="-1" aria-hidden="true" aria-label="Cômodo">${roomOpts(sel, first)}</select>
       <div class="pick-grid" role="group" aria-labelledby="c-room-l">${[...(first && first[0] !== "" || (first && first[1] === "A IA escolhe") ? [[first[0], first[1], first[0] === "*" ? "layers" : "spark"]] : []), ...D.rooms.map((r) => [r.id, r.name, "rooms"])]
       .map(([v, t, i]) => { const p = i === "rooms" ? roomPk(v) : { cls: "", attr: null, ico: ic(i, "sm") }; return html`<button type="button" class="pk${v === sel ? " on" : ""}${p.cls}" data-ct-pick="${v}" aria-pressed="${v === sel}" ${attrs(p.attr)}>${p.ico}<span>${t}</span></button>`; })}</div></div>`;
   // na revisão, o cômodo de todos (com "Cada item no seu" quando a IA pôs em cômodos diferentes)
@@ -61,9 +61,9 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
   const heardBox = () => (C.heard ? html`<p class="heard">${ic("mic", "sm")}<span>“${C.heard}”</span></p>` : "");
 
   function render() {
-    // O Falar e o Transcrevendo… depois dele, passos da janela larga de catalogar, até 440 px no computador (o .falar); nos outros passos, a largura
+    // O Falar e o Transcrevendo… depois dele, passos da janela larga de catalogar, até 440 px no computador (o .speak); nos outros passos, a largura
     // de sempre
-    dlg.classList.toggle("falar", C.voice && (C.step === "voice" || C.step === "transcribing"));
+    dlg.classList.toggle("speak", C.voice && (C.step === "voice" || C.step === "transcribing"));
     if (C.step === "voice") {
       const on = C.rec === "on";
       draw(html`<div class="voice${on ? " on" : ""}">
@@ -83,8 +83,8 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
       draw(html`<div class="form">
           <p class="muted" style="margin:0">A IA lista os objetos da foto.</p>
           ${C.file ? html`<div class="cat-photo"><img src="${src(C.file, "photos")}" alt="Foto escolhida" decoding="async" fetchpriority="high"></div>
-              <div class="ct-acoes"><button type="button" class="btn sm" data-ct="change">${ic("image", "sm")}Trocar foto</button></div>`
-          : html`<div class="phs phs-grande">
+              <div class="ct-actions"><button type="button" class="btn sm" data-ct="change">${ic("image", "sm")}Trocar foto</button></div>`
+          : html`<div class="phs phs-large">
                 ${C.uploading ? html`<div class="ph loading" style="aspect-ratio:4/3"><span class="spin lg"></span></div>` : html`
                 ${CAMERA ? html`<button type="button" class="add" style="aspect-ratio:4/3" data-ct="camera">${ic("camera", "lg")}Tirar foto</button>` : ""}
                 <button type="button" class="add" style="aspect-ratio:4/3" data-ct="upload">${ic("image", "lg")}Escolher fotos</button>
@@ -105,18 +105,18 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
     } else if (C.step === "error") {
       draw(html`${C.voice ? heardBox() : html`<div class="cat-photo"><img src="${src(C.file, "thumbs")}" alt="" class="cat-prev" loading="lazy" decoding="async"></div>`}
           <div class="formerr cat-err">${C.error}</div>
-          ${C.raw ? html`<details class="ia-cru"><summary class="muted">Ver resposta da IA</summary><pre>${C.raw}</pre></details>` : ""}`, body);
+          ${C.raw ? html`<details class="ai-raw"><summary class="muted">Ver resposta da IA</summary><pre>${C.raw}</pre></details>` : ""}`, body);
       draw(html`<button type="button" class="btn" data-ct="back">${ic(C.voice ? "mic" : "back", "sm")}${C.voice ? "Falar de novo" : "Voltar"}</button><button type="button" class="btn primary" data-ct="read">${ic("refresh")}Tentar de novo</button>`, foot);
     } else if (C.step === "review") {
       const on = C.results.filter((r) => r.on).length;
       const all = shared(), each = perItem();
       const zl = [...new Set(C.results.map((r) => r.room).filter(Boolean))]; // uma lista de zonas para cada cômodo
-      draw(html`${C.voice ? heardBox() : ""}<div class="cat-topo">
+      draw(html`${C.voice ? heardBox() : ""}<div class="cat-top">
             ${C.file ? html`<img src="${src(C.file)}" alt="" width="72" height="72" loading="lazy" decoding="async">` : ""}
             <b>${C.results.length ? plural(C.results.length, "item encontrado", "itens encontrados") : "Nenhum item encontrado"}</b></div>
           ${C.results.length ? html`<div class="form cat-form">${reviewRoom()}</div>` : ""}
-          ${C.note ? html`<p class="inote no-topo">${ic("info")}<span>${C.note}</span></p>` : ""}
-          ${C.example ? html`<p class="inote no-topo">${ic("info")}<span>Exemplo simulado da prévia.</span></p>` : ""}
+          ${C.note ? html`<p class="inote on-top">${ic("info")}<span>${C.note}</span></p>` : ""}
+          ${C.example ? html`<p class="inote on-top">${ic("info")}<span>Exemplo simulado da prévia.</span></p>` : ""}
           ${C.results.length ? html`${zonesUse ? zl.map((rid, k) => html`<datalist id="cr-zones-${k}">${zonesOf(rid).map((z) => html`<option value="${z}">`)}</datalist>`) : ""}<ul class="found">${C.results.map((r, i) => html`<li class="${r.on ? "" : "off"}">
             <label class="nfce-ck"><input type="checkbox" class="fcheck nfce-chk" data-ri="${i}" data-rf="on" .checked=${live(!!r.on)} aria-label="Adicionar ${r.name}"><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></label>
             <div class="fbody">
@@ -129,13 +129,13 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
               ${r.details ? html`<p class="fdet">${r.details}</p>` : ""}
               ${r.existing || r.confidence === "baixa" ? html`<div class="fflag">${r.existing ? html`<span class="pill warn">Parece já cadastrado: ${r.existing}</span>` : ""}${r.confidence === "baixa" ? html`<span class="pill">IA pouco segura, confira</span>` : ""}</div>` : ""}
             </div></li>`)}</ul>
-          ${!C.file || !house(all) || (D.roomById.get(all)?.photos || []).some((p) => p.file === C.file) ? "" : html`<div class="form cat-opcoes">${optionsField(html`<label class="id-opt"><span><b>Guardar esta foto</b><small>Nas fotos de ${roomName(all)}.</small></span><span class="switch"><input type="checkbox" role="switch" switch data-ct-in="keep" .checked=${live(!!C.keep)}><span class="track" aria-hidden="true"></span></span></label>`)}</div>`}`
+          ${!C.file || !house(all) || (D.roomById.get(all)?.photos || []).some((p) => p.file === C.file) ? "" : html`<div class="form cat-options">${optionsField(html`<label class="id-opt"><span><b>Guardar esta foto</b><small>Nas fotos de ${roomName(all)}.</small></span><span class="switch"><input type="checkbox" role="switch" switch data-ct-in="keep" .checked=${live(!!C.keep)}><span class="track" aria-hidden="true"></span></span></label>`)}</div>`}`
         : html`<p class="muted">${C.voice ? "Não achei itens no que você falou." : "Nenhum objeto encontrado. Tente uma foto mais próxima ou uma dica."}</p>`}`, body);
       // Na revisão do Catalogar com itens, só Adicionar e abrir outro e Adicionar. Sem nada para adicionar, só o que resolve: falar de novo
       // ou escolher outra foto
       draw(!C.results.length ? html`<button type="button" class="btn primary" data-ct="back">${C.voice ? html`${ic("mic")}Falar de novo` : html`${ic("image")}Outra foto`}</button>`
-        : html`${C.voice ? html`<button type="button" class="btn so-ic" data-ct="back" aria-label="Falar de novo" title="Falar de novo">${ic("mic", "sm")}</button>` : ""}
-          <button type="button" class="btn outro" data-ct="outro" ?disabled=${!on}>${ic("plus")}Adicionar e abrir outro</button>
+        : html`${C.voice ? html`<button type="button" class="btn only-ic" data-ct="back" aria-label="Falar de novo" title="Falar de novo">${ic("mic", "sm")}</button>` : ""}
+          <button type="button" class="btn other" data-ct="outro" ?disabled=${!on}>${ic("plus")}Adicionar e abrir outro</button>
           <button type="button" class="btn primary" data-ct="add" ?disabled=${!on}>${ic("plus")}${on > 1 ? `Adicionar ${on} itens` : on === 1 ? "Adicionar 1 item" : "Adicionar"}</button>`, foot);
     }
     // O corpo é desenhado depois de a janela abrir, então os campos ganham aqui o ícone e o fecha-e-abre (e, com dois ou mais, o Abrir tudo)

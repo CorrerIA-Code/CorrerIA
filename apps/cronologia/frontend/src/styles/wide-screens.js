@@ -12,9 +12,9 @@ export const wideScreensStyles = css`
     width: 40px;
     height: 40px;
   }
-  /* a janela do Falar (o _passoFalar) até 440 px, no meio, também quando é um passo da janela larga de adicionar (lá, sem o .larga); no celular,
+  /* a janela do Falar (o _passoFalar) até 440 px, no meio, também quando é um passo da janela larga de adicionar (lá, sem o .is-wide); no celular,
      como antes */
-  .sheet.falar {
+  .sheet.speak {
     max-width: 440px;
   }
   .heard .i {
@@ -249,7 +249,7 @@ export const wideScreensStyles = css`
     }
   }
 
-  /* O contorno só com o teclado (o data-foco="teclado" que o keyboard-keys.js põe no host), na cor do app, 2 px, com os cantos do próprio elemento; nas
+  /* O contorno só com o teclado (o data-focus="teclado" que o keyboard-keys.js põe no host), na cor do app, 2 px, com os cantos do próprio elemento; nas
      linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela, nada (o campo de texto fica com a
      borda dele). */
   .row:focus-visible,
@@ -262,15 +262,15 @@ export const wideScreensStyles = css`
   .side-link:focus-visible {
     outline-offset: -2px;
   }
-  .now-busca {
+  .now-search {
     margin: 0 0 16px;
   }
-  .now-busca > .home-search {
+  .now-search > .home-search {
     flex: 1;
     min-width: 0;
     margin: 0;
   }
-  :host([full]) .now-busca {
+  :host([full]) .now-search {
     display: none;
   }
   /* 1.151.0 («Adicionar pelo CorrerIA», ?novo=<tipo>&janela=1): a página é a janela, e o CorrerIA põe a moldura: a janela
@@ -290,7 +290,7 @@ export const wideScreensStyles = css`
     box-shadow: none;
     animation: none;
     padding-top: 10px;
-    --pe-baixo: calc(22px + env(safe-area-inset-bottom, 0px)); /* encosta na borda do aparelho em qualquer largura */
+    --footer-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); /* encosta na borda do aparelho em qualquer largura */
   }
   /* a janela é a página toda: o aviso, no alto, em qualquer largura */
   :host([janela]) .toast,
@@ -301,7 +301,7 @@ export const wideScreensStyles = css`
   }
 
   /* No computador, o Conversar, o Falar e os outros botões redondos do alto com 50 px, a altura do Adicionar; sem o nome, o círculo também com 50. O
-     nome de todos com a mesma letra (14 px, peso 600) e, no Adicionar, o texto branco no laranja (o .btn.sm, que vem depois do .btn.nova, deixava o
+     nome de todos com a mesma letra (14 px, peso 600) e, no Adicionar, o texto branco no laranja (o .btn.sm, que vem depois do .btn.new-button, deixava o
      texto escuro) */
   @media (min-width: 1000px) {
     .top-acts .mic-top {
@@ -312,7 +312,7 @@ export const wideScreensStyles = css`
       line-height: 1;
     }
   }
-  .btn.nova.sm {
+  .btn.new-button.sm {
     color: #fff;
   }
 
@@ -344,10 +344,10 @@ export const wideScreensStyles = css`
   .skeleton[aria-busy="true"] .skel-kpi { height: 132px; }
   /* Ao filtrar, os Gráficos e o Relatório de antes ficam à vista, um pouco apagados, até os novos chegarem; a resposta rápida (menos de 150 ms) não
      apaga nada */
-  .lendo { opacity: 0.55; transition: opacity 0.2s ease 0.15s; }
+  .reading { opacity: 0.55; transition: opacity 0.2s ease 0.15s; }
   @media (prefers-reduced-motion: reduce) {
     .skeleton[aria-busy="true"] .skel-bar, .skeleton[aria-busy="true"] .skel-kpi { animation: none; background: var(--skeleton-tone); }
-    .lendo { transition: opacity 0s linear 0.15s; }
+    .reading { transition: opacity 0s linear 0.15s; }
   }
   @media (forced-colors: active) {
     :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }

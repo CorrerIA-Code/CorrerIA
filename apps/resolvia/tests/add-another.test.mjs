@@ -57,7 +57,7 @@ describe("2.156.0: Adicionar e abrir outro", () => {
   });
 
   it("o botão só ao adicionar (2.157.0: também na janela de outro app), com contorno, antes do Adicionar", () => {
-    assert.match(src, /\$\{f\.mode === "add"\n\s+\? html`<button class="btn outline outro" \?disabled=\$\{!!f\.busy\} @click=\$\{\(\) => this\._saveItem\(true\)\}>\$\{this\._icSave\(f, "outro", "plus"\)\}Adicionar e abrir outro<\/button>`\n\s+: nothing\}\n\s+<button class="btn primary" \?disabled=\$\{!!f\.busy\} @click=\$\{\(\) => this\._saveItem\(\)\}>/);
+    assert.match(src, /\$\{f\.mode === "add"\n\s+\? html`<button class="btn outline other" \?disabled=\$\{!!f\.busy\} @click=\$\{\(\) => this\._saveItem\(true\)\}>\$\{this\._icSave\(f, "outro", "plus"\)\}Adicionar e abrir outro<\/button>`\n\s+: nothing\}\n\s+<button class="btn primary" \?disabled=\$\{!!f\.busy\} @click=\$\{\(\) => this\._saveItem\(\)\}>/);
   });
 });
 
@@ -89,7 +89,7 @@ describe("2.157.0: Adicionar e abrir outro também na Nova lista e na janela do 
   });
 
   it("o botão da Nova lista, com contorno, antes do Adicionar; o adicionado na janela", () => {
-    assert.match(src, /<button class="btn outline outro" \?disabled=\$\{!!f\.busy\} @click=\$\{\(\) => this\._saveNewList\(true\)\}>\$\{this\._icSave\(f, "outro", "plus"\)\}Adicionar e abrir outro<\/button>\n\s+<button class="btn primary" \?disabled=\$\{!!f\.busy\} @click=\$\{\(\) => this\._saveNewList\(\)\}>/);
+    assert.match(src, /<button class="btn outline other" \?disabled=\$\{!!f\.busy\} @click=\$\{\(\) => this\._saveNewList\(true\)\}>\$\{this\._icSave\(f, "outro", "plus"\)\}Adicionar e abrir outro<\/button>\n\s+<button class="btn primary" \?disabled=\$\{!!f\.busy\} @click=\$\{\(\) => this\._saveNewList\(\)\}>/);
     const jan = readFileSync(new URL("../frontend/src/core/window-only.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
     assert.match(jan, /_dialogAdded\(name\) \{\n\s+const j = this\._dialog;\n\s+if \(!j\) return;\n\s+this\._dialogNotify\(name \? \{ novo: "adicionado", tipo: j\.tipo, nome: name \}/);
   });
@@ -98,7 +98,7 @@ describe("2.157.0: Adicionar e abrir outro também na Nova lista e na janela do 
 describe("2.157.0: o Abrir tudo também com um grupo só (o Agrupar por Nenhum)", () => {
   it("o data-min é 1 de início, também nas Configurações", () => {
     assert.match(src, /_foldAll\(heads, row = true, min = 1, everyOne = false\)/);
-    assert.match(src, /this\._foldAll\("\.panel > \.mais-head", false, 1, true\)/);
+    assert.match(src, /this\._foldAll\("\.panel > \.more-head", false, 1, true\)/);
     assert.doesNotMatch(src, /_foldAll\([^)]*, 2[,)]/);
   });
 });
@@ -127,7 +127,7 @@ describe("2.157.3: Adicionar e abrir outro também no que a IA leu", () => {
   });
 
   it("o botão com contorno, antes do Adicionar, fora da janela aberta de dentro de outra", () => {
-    assert.match(src, /\$\{this\._parentSheet \? nothing : html`<button class="btn outline outro" \?disabled=\$\{!chosen \|\| !!f\.busy\} @click=\$\{\(\) => this\._importAdd\(true\)\}>\$\{this\._icSave\(f, "outro", "plus"\)\}Adicionar e abrir outro<\/button>`\}\n\s+<button class="btn primary" \?disabled=\$\{!chosen \|\| !!f\.busy\} @click=\$\{\(\) => this\._importAdd\(\)\}>/);
+    assert.match(src, /\$\{this\._parentSheet \? nothing : html`<button class="btn outline other" \?disabled=\$\{!chosen \|\| !!f\.busy\} @click=\$\{\(\) => this\._importAdd\(true\)\}>\$\{this\._icSave\(f, "outro", "plus"\)\}Adicionar e abrir outro<\/button>`\}\n\s+<button class="btn primary" \?disabled=\$\{!chosen \|\| !!f\.busy\} @click=\$\{\(\) => this\._importAdd\(\)\}>/);
   });
 });
 

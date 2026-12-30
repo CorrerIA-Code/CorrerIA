@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 from fake_api import URL, FakeApi
 from base_e2e import open_more, check, page, summary
 
-SEL = ".panel.dobra > .set-head > h2, .panel.dobra > .sec-head"
+SEL = ".panel.fold > .set-head > h2, .panel.fold > .sec-head"
 # a caixa que rola em volta dos cartões (a mesma conta do steady-title.js), e os títulos à vista
 JS = """window.__sp = { caixa(h) { for (let n = h; n; ) { n = n.parentElement || (n.parentNode && n.parentNode.host) || null;
     if (!n || n === document.body || n === document.documentElement) break; const o = getComputedStyle(n).overflowY;
@@ -66,7 +66,7 @@ async def main():
             await pg.evaluate("(s) => { const p = window.__sp.caixa(window.__sp.heads(s)[0]); p.scrollTop = p.scrollHeight; }", SEL)
             await pg.evaluate(CALM, SEL)
             r0 = await pg.evaluate("(s) => window.__sp.rola(s)", SEL)
-            vis = await pg.evaluate("""(s) => window.__sp.heads(s).map((h, i) => [i, h.getBoundingClientRect(), h.closest('.panel').classList.contains('fechada')])
+            vis = await pg.evaluate("""(s) => window.__sp.heads(s).map((h, i) => [i, h.getBoundingClientRect(), h.closest('.panel').classList.contains('folded')])
               .filter(([, r, f]) => !f && r.top > 60 && r.bottom < innerHeight - 90).map(([i]) => i)""", SEL)
             check(r0[0] >= r0[1] - 1 and bool(vis), f"{name}: no fim da página ({r0}), um cartão aberto à vista ({vis})")
             if vis:

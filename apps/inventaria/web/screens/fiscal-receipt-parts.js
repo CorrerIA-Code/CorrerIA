@@ -128,12 +128,12 @@ export function invoiceExpense(st, drawView) {
     const grid = (current, labelText) => html`<div class="pick-grid" role="group" aria-label="${labelText}">${expenseCats().map((c) => pk("sep-cat", c.id, c.id === current, "tag", c.nome, c.cor))}</div>`;
     const groups = sepGroups(), occup = st.ocupado ? { disabled: true } : null;
     const prod = (k) => { const i = st.itens[k], ab = st.sepTroca === k; return html`<li><button type="button" class="nrow" data-nfce="sep-item" data-v="${k}" aria-expanded="${ab}" ${attrs(occup)}>
-          <span class="nb"><b>${i.nome || i.nome_original}</b></span><span class="nfce-sep-v">${money(i.valor || 0)}</span>${ic("chev", "sm seta")}</button>
+          <span class="nb"><b>${i.nome || i.nome_original}</b></span><span class="nfce-sep-v">${money(i.valor || 0)}</span>${ic("chev", "sm arrow")}</button>
           ${ab ? grid(i.sep, `Categoria de ${i.nome || i.nome_original}`) : ""}</li>`; };
-    return html`<div class="field dobravel" data-val-fixo="${groups.map((x) => sepName(x.cat)).join(", ")}"><span class="lbl" id="nfce-sep-l">Categorias</span>
+    return html`<div class="field foldable" data-val-fixo="${groups.map((x) => sepName(x.cat)).join(", ")}"><span class="lbl" id="nfce-sep-l">Categorias</span>
         <ul class="nlist nfce-sep" aria-labelledby="nfce-sep-l">${groups.map((x) => { const ab = st.sepAberto === x.cat, name = sepName(x.cat), allItems = st.sepTroca === "todos"; return html`<li>
           <button type="button" class="nrow" data-nfce="sep-grupo" data-v="${x.cat}" aria-expanded="${ab}" ${attrs(occup)}><span class="nfce-sep-dot" aria-hidden="true" ${attrs(sepColor(x.cat))}></span>
-            <span class="nb"><b>${name}</b><span class="nm" .textContent=${live(sepQty(x))}></span></span><span class="val" .textContent=${live(money(x.cents / 100))}></span>${ic("chev", "sm seta")}</button>
+            <span class="nb"><b>${name}</b><span class="nm" .textContent=${live(sepQty(x))}></span></span><span class="val" .textContent=${live(money(x.cents / 100))}></span>${ic("chev", "sm arrow")}</button>
           ${ab ? html`<div class="sub-box nfce-sep-b">${x.itens.length > 1 ? html`<button type="button" class="btn" data-nfce="sep-todos" aria-expanded="${allItems}" ${attrs(occup)}>${ic("tag", "sm")}Trocar todos</button>
             ${allItems ? grid(x.cat, `Categoria de todos os de ${name}`) : ""}` : ""}<ul class="nlist nfce-sep-l">${x.itens.map(prod)}</ul></div>` : ""}</li>`; })}</ul></div>`;
   };
@@ -196,22 +196,22 @@ export function invoiceList(st, body, drawView) {
     const L = st.lista;
     if (!L) return "";
     if (L.fase === "vendo") return html`<p class="nfce-busy"><span class="spin"></span>Vendo a lista de compras…</p>`;
-    if (L.fase === "falhou") return html`<div class="nfce-alert erro">${ic("alert", "sm")}<span>Não consegui ver a lista de compras. ${L.erro}</span></div>
-        <button type="button" class="btn nfce-lista-bt" data-nfce="lista-ver">${ic("refresh", "sm")}Tentar de novo</button>`;
-    const error = L.erro ? html`<div class="nfce-alert erro">${ic("alert", "sm")}<span>${L.erro}</span></div>` : "";
+    if (L.fase === "falhou") return html`<div class="nfce-alert error">${ic("alert", "sm")}<span>Não consegui ver a lista de compras. ${L.erro}</span></div>
+        <button type="button" class="btn nfce-list-bt" data-nfce="lista-ver">${ic("refresh", "sm")}Tentar de novo</button>`;
+    const error = L.erro ? html`<div class="nfce-alert error">${ic("alert", "sm")}<span>${L.erro}</span></div>` : "";
     if (L.fase === "feito") return html`${error}<div class="nfce-alert ok">${ic("cart", "sm")}<span>Comprado na lista do EconomIA: <b>${plural(L.n, "item", "itens")}</b>.</span></div>
-        <button type="button" class="btn nfce-lista-bt" data-nfce="lista-desfazer">${ic("undo-2", "sm")}Desfazer</button>`;
+        <button type="button" class="btn nfce-list-bt" data-nfce="lista-desfazer">${ic("undo-2", "sm")}Desfazer</button>`;
     const nc = L.certos.length, nd = L.duvidas.length, sel = new Set(markedList().map(([p]) => p)).size, off = L.fase === "pondo";
     if (!nc && !nd) return "";
     const row = (l) => { const i = st.itens[l]; return [i.nome, `${String(i.qtd).replace(".", ",")} ${i.un}`, i.valor ? money(i.valor) : ""].filter(Boolean).join(" · "); };
     return html`${error}
         ${nc ? html`<div class="field"><span class="lbl">${oti("cart")}${nc === 1 ? "1 item da lista está na nota" : `${nc} itens da lista estão na nota`}</span>
-          <ul class="nlist anx-sug nfce-na-lista">${L.certos.map((x, k) => html`<li><label class="nrow">${circleShape({ 'data-nfce-lista': k, checked: !!x.on, disabled: !!off })}
-            <span class="anx-sug-t"><span>${x.produto}</span>${x.linhas.map((l) => html`<small>${row(l)}</small>`)}</span></label></li>`)}</ul></div>` : ""}
+          <ul class="nlist attachment-sug nfce-in-list">${L.certos.map((x, k) => html`<li><label class="nrow">${circleShape({ 'data-nfce-lista': k, checked: !!x.on, disabled: !!off })}
+            <span class="attachment-sug-t"><span>${x.produto}</span>${x.linhas.map((l) => html`<small>${row(l)}</small>`)}</span></label></li>`)}</ul></div>` : ""}
         ${nd ? html`<div class="field"><span class="lbl">${oti("checks")}${nd === 1 ? "Qual item da lista é este?" : "Quais itens da lista são estes?"}</span>
-          <ul class="nfce-quais">${L.duvidas.map((x, k) => html`<li><span class="nfce-qual">${row(x.linha)}</span>
+          <ul class="nfce-which">${L.duvidas.map((x, k) => html`<li><span class="nfce-choose">${row(x.linha)}</span>
             <div class="pick-grid" role="group" aria-label="${`Item da lista: ${st.itens[x.linha].nome}`}">${x.opcoes.map((o) => html`<button type="button" class="pk${x.sel === o ? " on" : ""}" data-nfce="lista-qual" data-v="${k}" data-d="${o}" aria-pressed="${x.sel === o}" ?disabled=${off}>${ic("cart", "sm")}<span>${o}</span></button>`)}</div></li>`)}</ul></div>` : ""}
-        <button type="button" class="btn nfce-lista-bt" data-nfce="lista-comprei" ?disabled=${!sel || off}>${ic("cart", "sm")}${sel === 1 ? "Marcar como comprado" : "Marcar como comprados"}</button>`;
+        <button type="button" class="btn nfce-list-bt" data-nfce="lista-comprei" ?disabled=${!sel || off}>${ic("cart", "sm")}${sel === 1 ? "Marcar como comprado" : "Marcar como comprados"}</button>`;
   };
   return { verLista: viewList, marcarLista: markList, desfazerLista: undoList, listaH: listH };
 }

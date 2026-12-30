@@ -20,7 +20,7 @@ import { device } from "./charts-report.js";
  */
 export const kpiTile = (icon, ic, value, label, sub = "", src = null) => {
   const account = src && src[1] > 0;
-  return html`<div class="g-kpi${account ? " com-anel" : ""}"><span class="g-kpi-ic">${icon(ic)}</span><b>${value}</b><span class="g-kpi-t">${label}</span>${account ? html`<span class="g-kpi-anel">${ring(src[0] / src[1], src[0] >= src[1] ? "ok" : "acc")}</span>` : nothing}${[sub].flat().filter(Boolean).map((s) => html`<small>${s}</small>`)}</div>`;
+  return html`<div class="g-kpi${account ? " with-ring" : ""}"><span class="g-kpi-ic">${icon(ic)}</span><b>${value}</b><span class="g-kpi-t">${label}</span>${account ? html`<span class="g-kpi-ring">${ring(src[0] / src[1], src[0] >= src[1] ? "ok" : "acc")}</span>` : nothing}${[sub].flat().filter(Boolean).map((s) => html`<small>${s}</small>`)}</div>`;
 };
 // Os mesmos quatro cartões nos Gráficos, no Relatório e no PDF (reports/report-texts.js)
 const gNothing = (st) => (st.resumo.total ? nothing : html`<p class="g-empty">Nada registrado nesse período.</p>`);
@@ -34,7 +34,7 @@ export const gSummary = (icon, st) => html`<div class="g-kpis">${summaryCards(st
 export const gSeen = (ids, card) => ids.map((id) => card[id]()).filter((x) => x !== nothing);
 export const gNone = (st, seenItems) => !seenItems.length && !!st.resumo.total;
 export function gCards(st, ids, seenItems, grid) {
-  return html`${ids.includes("resumo") ? nothing : html`${(st.notas || []).length ? html`<p class="g-empty g-nota">${st.notas.join(" ")}</p>` : nothing}${gNothing(st)}`}
+  return html`${ids.includes("resumo") ? nothing : html`${(st.notas || []).length ? html`<p class="g-empty g-note">${st.notas.join(" ")}</p>` : nothing}${gNothing(st)}`}
     ${seenItems.length ? grid(seenItems) : gNone(st, seenItems) ? noCards() : nothing}`;
 }
 
@@ -98,8 +98,8 @@ const SIGNAL_IC = { bom: "circle-check", ruim: "triangle-alert", neutro: "info" 
 // A cor da pessoa em Mais › Família, que o servidor põe em cada uma (nameColors do helpers/colors.js)
 const personColor = (p) => (colorById(p.cor) || { fill: "var(--rv-accent)" }).fill;
 
-// Com muitas colunas, num cartão estreito só cabe o nome de uma sim, uma não (o CSS de .muitas); as datas, antes
-const columns = (names) => `${names.length > 8 ? " muitas" : ""}${names[0].includes("/") ? " datas" : ""}`;
+// Com muitas colunas, num cartão estreito só cabe o nome de uma sim, uma não (o CSS de .plenty); as datas, antes
+const columns = (names) => `${names.length > 8 ? " plenty" : ""}${names[0].includes("/") ? " dates" : ""}`;
 
 const share = (n, of) => (n && of ? Math.max(1, Math.round((n / of) * 100)) : 0);
 
@@ -119,7 +119,7 @@ function gRow(icon, { name, sub = "", n, max, parte: part = null, pct = null, ti
 /** A frase de cada gráfico, que diz se a notícia é boa ou ruim. */
 function gSentence(icon, x) {
   if (!x || !x.frase) return nothing;
-  return html`<p class="g-frase ${x.sinal || "neutro"}">${icon(SIGNAL_IC[x.sinal] || "info")}<span>${x.frase}</span></p>`;
+  return html`<p class="g-phrase ${x.sinal || "neutro"}">${icon(SIGNAL_IC[x.sinal] || "info")}<span>${x.frase}</span></p>`;
 }
 
 /** Quem faz o quê: cada pessoa (as rotinas e as manutenções) e, embaixo, o período em colunas, por pessoa. */
@@ -132,11 +132,11 @@ function gWhoDoes(icon, q) {
   return html`${gSentence(icon, q)}
     ${q.pessoas.map((p) => gRow(icon, { name: p.nome, sub: sub(p), n: p.total, max, pct: p.pct, color: personColor(p) }))}
     ${q.serie.length > 1
-      ? html`<div class="g-cols g-tempo${columns(q.serie.map((b) => b.rotulo))}" style="--n:${q.serie.length}" role="img" aria-label="Feitos ao longo do período: ${q.serie.map((b) => `${b.rotulo} ${sumOf(b)}`).join(", ")}">
+      ? html`<div class="g-cols g-time${columns(q.serie.map((b) => b.rotulo))}" style="--n:${q.serie.length}" role="img" aria-label="Feitos ao longo do período: ${q.serie.map((b) => `${b.rotulo} ${sumOf(b)}`).join(", ")}">
           ${q.serie.map(
             (b) => html`<div class="g-col">
               <b>${sumOf(b) || ""}</b>
-              <div class="g-col-track pilha">
+              <div class="g-col-track stack">
                 ${q.pessoas.map((p) => (b.valores[p.nome] ? html`<span class="g-col-bar" style="height:${(b.valores[p.nome] / maxCol) * 100}%;background:${personColor(p)}" title="${p.nome}: ${b.valores[p.nome]}"></span>` : nothing))}
               </div>
               <span>${b.rotulo}</span>
@@ -162,15 +162,15 @@ function gDoses(icon, d, week) {
   const whichOnes = forgottenDays(d.dias);
   const chunk = (ws) => {
     const dates = topDates(ws);
-    return html`<div class="g-dosecal${each > 20 ? " longo" : ""}" style="--sem:${each}">
+    return html`<div class="g-dosecal${each > 20 ? " long" : ""}" style="--no:${each}">
       <span></span>${weekLetters(week).map((l) => html`<b>${l}</b>`)}
-      ${ws.map((w, i) => html`<span class=${i && i === ws.length - 1 ? "fim" : ""}>${dates[i]}</span>${w.map((c) => (c ? html`<i class=${dayState(c)} title=${dayText(c)}></i>` : html`<i class="fora"></i>`))}`)}
+      ${ws.map((w, i) => html`<span class=${i && i === ws.length - 1 ? "at-end" : ""}>${dates[i]}</span>${w.map((c) => (c ? html`<i class=${dayState(c)} title=${dayText(c)}></i>` : html`<i class="outside"></i>`))}`)}
     </div>`;
   };
   return html`${gSentence(icon, d)}
     <div role="img" aria-label="Doses: ${d.t} no horário, ${d.a} com atraso, ${d.p} ${d.p === 1 ? "esquecida" : "esquecidas"}. ${whichOnes}">${chunks.map(chunk)}</div>
-    ${whichOnes ? html`<p class="g-legenda g-dia">${whichOnes}</p>` : nothing}
-    <div class="g-legenda"><span><i class="ok"></i>No horário</span><span><i class="atraso"></i>Com atraso</span><span><i class="esquecida"></i>Esquecida</span></div>`;
+    ${whichOnes ? html`<p class="g-legend g-day">${whichOnes}</p>` : nothing}
+    <div class="g-legend"><span><i class="ok"></i>No horário</span><span><i class="atraso"></i>Com atraso</span><span><i class="esquecida"></i>Esquecida</span></div>`;
 }
 
 /** Feito × esperado de cada mês (os 12 últimos): as rotinas e manutenções e, ao lado, os remédios tomados. */
@@ -178,16 +178,16 @@ function gMonthly(icon, m) {
   if (m.ainda) return gSentence(icon, m);
   const pc = (v) => (v == null ? "—" : `${v}%`);
   return html`${gSentence(icon, m)}
-    <div class="g-cols g-meses${columns(m.meses.map((x) => x.rotulo))}" style="--n:${m.meses.length}" role="img" aria-label="Feito × esperado: ${m.meses.map((x) => `${x.rotulo} ${pc(x.pct)}`).join(", ")}">
+    <div class="g-cols g-months${columns(m.meses.map((x) => x.rotulo))}" style="--n:${m.meses.length}" role="img" aria-label="Feito × esperado: ${m.meses.map((x) => `${x.rotulo} ${pc(x.pct)}`).join(", ")}">
       ${m.meses.map(
         (x) => html`<div class="g-col">
           <b>${x.pct == null ? "—" : html`${x.pct}<i>%</i>`}</b>
-          <div class="g-col-track duas"><span class="g-col-bar" style="height:${x.pct || 0}%" title="Rotinas e manutenções: ${pc(x.pct)}"></span><span class="g-col-bar rem" style="height:${x.dosesPct || 0}%" title="Remédios: ${pc(x.dosesPct)}"></span></div>
+          <div class="g-col-track two-across"><span class="g-col-bar" style="height:${x.pct || 0}%" title="Rotinas e manutenções: ${pc(x.pct)}"></span><span class="g-col-bar rem" style="height:${x.dosesPct || 0}%" title="Remédios: ${pc(x.dosesPct)}"></span></div>
           <span>${x.rotulo}</span>
         </div>`,
       )}
     </div>
-    <div class="g-legenda"><span><i class="rot"></i>Rotinas e manutenções</span><span><i class="rem"></i>Remédios tomados</span></div>`;
+    <div class="g-legend"><span><i class="rot"></i>Rotinas e manutenções</span><span><i class="rem"></i>Remédios tomados</span></div>`;
 }
 
 // Os três gráficos do histórico, iguais nos Gráficos e no Relatório (id: cg- ou cr-)
@@ -272,7 +272,7 @@ function gCardQuotas(host) {
  */
 export function whoseField(host, icon, cals, sel, set) {
   const on = (x) => (x ? "true" : "false");
-  return html`<div class="field quem-field" role="group" aria-label="De quem é">
+  return html`<div class="field who-field" role="group" aria-label="De quem é">
     <span class="flabel">${icon("user-round", "lbl-ic")}De quem é</span>
     <div class="chip-row">
       <button type="button" class="pick ${sel ? "" : "on"}" aria-pressed=${on(!sel)} @click=${() => set("")}>${icon("users")}<span>Todos</span></button>
@@ -313,7 +313,7 @@ export function renderCronologiaCharts(host, icon) {
   if (err) {
     body = again(err, () => host._loadReportChart("graf", true));
   } else if (!st) {
-    // O esqueleto só na primeira vez; ao filtrar, os gráficos de antes ficam (.lendo) até os novos chegarem
+    // O esqueleto só na primeira vez; ao filtrar, os gráficos de antes ficam (.reading) até os novos chegarem
     body = html`<p class="sr-only">Carregando gráficos…</p>
       <div class="g-grid skeleton" aria-busy="true" aria-hidden="true">
         <div class="panel g-panel g-full"><div class="g-kpis"><div class="skel-kpi"></div><div class="skel-kpi"></div><div class="skel-kpi"></div><div class="skel-kpi"></div></div></div>
@@ -323,8 +323,8 @@ export function renderCronologiaCharts(host, icon) {
   } else if (!st.resumo.total && host._newHome && host._newHome(new Date(host._now || Date.now()))) {
     // Na casa nova, a frase e o botão que resolve, no lugar dos cartões zerados
     body = html`<div class="panel g-panel g-full" id="cg-vazio">
-      <div class="empty"><div class="em-icon">${icon("chart-column")}</div><h3>Nada para mostrar ainda</h3><p>Os gráficos aparecem com a primeira rotina ou o primeiro compromisso.</p></div>
-      <div class="comeco-acts"><button type="button" class="btn nova" @click=${() => host._openKindForm({ kind: "rotina" })}>${icon("plus")}Nova rotina</button></div>
+      <div class="empty"><div class="emoji-icon">${icon("chart-column")}</div><h3>Nada para mostrar ainda</h3><p>Os gráficos aparecem com a primeira rotina ou o primeiro compromisso.</p></div>
+      <div class="intro-acts"><button type="button" class="btn new-button" @click=${() => host._openKindForm({ kind: "rotina" })}>${icon("plus")}Nova rotina</button></div>
     </div>`;
   } else {
     // Na ordem e sem os escondidos da Ordem dos cartões (cada um segue a regra dele quando não tem o que mostrar no período)
@@ -351,17 +351,17 @@ export function renderCronologiaCharts(host, icon) {
       cotas: () => gCardQuotas(host),
     };
     const ids = chartsSortOrder(setting("charts_order")).filter((id) => !hiddenItems.has(id));
-    body = gCards(st, ids, gSeen(ids, card), (seenItems) => html`<div class="g-grid${busy ? " lendo" : ""}" aria-busy=${busy ? "true" : "false"}>${seenItems}</div>`);
+    body = gCards(st, ids, gSeen(ids, card), (seenItems) => html`<div class="g-grid${busy ? " reading" : ""}" aria-busy=${busy ? "true" : "false"}>${seenItems}</div>`);
   }
 
   return html`<section class="page">
     ${host._renderHead("Gráficos", status, nothing, !host._desk)}
-    <div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button></div>
-    ${/* O cartão do alto das listas (.panel.alto-lista, o do Agrupar por das Rotinas), com a linha Filtros de 40 px que fecha e abre (GRAPH_FILTERS_CLOSED
+    <div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".panel.fold > .fold-head" data-escopo=".page" data-min="1" hidden></button></div>
+    ${/* O cartão do alto das listas (.panel.upper-list, o do Agrupar por das Rotinas), com a linha Filtros de 40 px que fecha e abre (GRAPH_FILTERS_CLOSED
    no aparelho); fechado, o período e o calendário ao lado */ ""}
-    <div class="panel alto-lista g-filtros" id="cg-filtros">
-      <div class="agrupar ${shut ? "fechado" : ""}">
-        <button type="button" class="agrupar-l filtros-l" id="cg-filtros-l" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => closeGraphFilters(!shut, host)}>${icon("sliders-horizontal", "lbl-ic")}<span>Filtros</span>${shut ? html`<span class="agrupar-val">· ${valFilters}</span>` : nothing}${icon("chevron-down", "seta")}</button>
+    <div class="panel upper-list g-filters" id="cg-filtros">
+      <div class="grouping ${shut ? "is-closed" : ""}">
+        <button type="button" class="grouping-l filters-l" id="cg-filters-l" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => closeGraphFilters(!shut, host)}>${icon("sliders-horizontal", "lbl-ic")}<span>Filtros</span>${shut ? html`<span class="grouping-val">· ${valFilters}</span>` : nothing}${icon("chevron-down", "arrow")}</button>
         ${shut
           ? nothing
           : html`${dateRangeField(host, icon, f, st, setPeriod)}

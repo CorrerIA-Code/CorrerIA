@@ -53,7 +53,7 @@ def before(S):
 
 
 OUT_MARK = """() => { const W = innerWidth, ruins = [];
-  for (const e of document.querySelectorAll('#deals .cmp *, #janela .janela, #jnCorpo *')) { const r = e.getBoundingClientRect();
+  for (const e of document.querySelectorAll('#deals .cmp *, #window .window, #window-body *')) { const r = e.getBoundingClientRect();
     if (r.width && (r.right > W + 1 || r.left < -1)) ruins.push(e.className || e.tagName); }
   if (document.documentElement.scrollWidth > W) ruins.push('página ' + document.documentElement.scrollWidth);
   return ruins.slice(0, 4); }"""
@@ -66,7 +66,7 @@ async def txt(loc):
 async def open_offers(app, p, width, dark_tone):
     b, pg = await page(p, width=width, height=844, dark_tone=dark_tone, tap=width < 1000)
     await pg.goto(app.url)
-    target = '.tabbar [data-view="ofertas"]' if width < 1000 else '#lado [data-lado="ofertas"]'
+    target = '.tabbar [data-view="ofertas"]' if width < 1000 else '#sidebar [data-lado="ofertas"]'
     await pg.locator(target).wait_for()
     await pg.click(target)
     await waits(pg, "() => document.querySelector('#deals .cmp')")
@@ -96,17 +96,17 @@ async def main():
                 await shot(pg, f"ra-lojas-{width}")
 
                 await stores.nth(0).locator("button").click()
-                await waits(pg, "() => /Procurando a loja no Reclame Aqui/.test(document.getElementById('jnCorpo').textContent)")
-                check(await txt(pg.locator("#jnTitTxt")) == "Loja Lume" and await txt(pg.locator("#jnCorpo .av-prod").first) == "Café Solar Tradicional 500 g R$ 17,90 + frete",
+                await waits(pg, "() => /Procurando a loja no Reclame Aqui/.test(document.getElementById('window-body').textContent)")
+                check(await txt(pg.locator("#window-heading-txt")) == "Loja Lume" and await txt(pg.locator("#window-body .notice-prod").first) == "Café Solar Tradicional 500 g R$ 17,90 + frete",
                       f"{tag}: a janela da loja, com o produto e o preço")
-                check([await txt(x) for x in await pg.locator("#jnCorpo .jn-acoes > *").all()] == ["Abrir na loja"], f"{tag}: enquanto procura, já dá para abrir a loja")
-                await pg.locator("#jnCorpo a.btn").focus()
-                await waits(pg, "() => document.querySelector('#jnCorpo .av-media')")
-                check(await pg.evaluate("() => document.activeElement.matches('#jnCorpo a.btn')"), f"{tag}: a resposta que chega não tira o foco do botão")
-                body = await txt(pg.locator("#jnCorpo .jn-campo", has_text="Reclame Aqui"))
+                check([await txt(x) for x in await pg.locator("#window-body .window-actions > *").all()] == ["Abrir na loja"], f"{tag}: enquanto procura, já dá para abrir a loja")
+                await pg.locator("#window-body a.btn").focus()
+                await waits(pg, "() => document.querySelector('#window-body .notice-average')")
+                check(await pg.evaluate("() => document.activeElement.matches('#window-body a.btn')"), f"{tag}: a resposta que chega não tira o foco do botão")
+                body = await txt(pg.locator("#window-body .window-field", has_text="Reclame Aqui"))
                 check(body == "Reclame Aqui 8,4 de 10 Ótima 1.234 reclamações · resolve 90,2% Loja Lume Online · lojalume.com.br", f"{tag}: a nota, a reputação, as reclamações e a empresa ({body})")
-                check(await pg.locator("#jnCorpo .chip.selo").count() == 1, f"{tag}: a boa na cor do app")
-                links = await pg.locator("#jnCorpo .jn-acoes a").evaluate_all("as => as.map(a => [a.textContent, a.href, a.target, Math.round(a.getBoundingClientRect().height)])")
+                check(await pg.locator("#window-body .chip.seal").count() == 1, f"{tag}: a boa na cor do app")
+                links = await pg.locator("#window-body .window-actions a").evaluate_all("as => as.map(a => [a.textContent, a.href, a.target, Math.round(a.getBoundingClientRect().height)])")
                 check(links == [["Ver reclamações", "https://www.reclameaqui.com.br/empresa/loja-lume-online/", "_blank", 50],
                                 ["Abrir na loja", "https://www.lojalume.com.br/cafe/p", "_blank", 50]], f"{tag}: os dois botões ({links})")
                 check(await pg.evaluate(OUT_MARK) == [], f"{tag}: nada fora da tela {await pg.evaluate(OUT_MARK)}")
@@ -114,31 +114,31 @@ async def main():
                 await shot(pg, f"ra-nota-{width}")
                 await close_dialog(pg)
                 await stores.nth(0).locator("button").click()
-                await waits(pg, "() => document.querySelector('#jnCorpo .av-media')")
+                await waits(pg, "() => document.querySelector('#window-body .notice-average')")
                 check(REQUESTS == ["lojalume.com.br"], f"{tag}: a mesma loja de novo não gasta outra busca ({REQUESTS})")
                 await close_dialog(pg)
 
                 # o limite do SerpApi acabou: diz o que houve, e o Tentar de novo tenta de verdade
                 await stores.nth(1).locator("button").click()
-                await waits(pg, "() => document.querySelector('#jnCorpo .hint.err')")
-                error = await txt(pg.locator("#jnCorpo .hint.err"))
-                check("limite" in error and [await txt(x) for x in await pg.locator("#jnCorpo .jn-acoes > *").all()] == ["Tentar de novo", "Abrir na loja"], f"{tag}: o erro diz o que houve ({error})")
+                await waits(pg, "() => document.querySelector('#window-body .hint.err')")
+                error = await txt(pg.locator("#window-body .hint.err"))
+                check("limite" in error and [await txt(x) for x in await pg.locator("#window-body .window-actions > *").all()] == ["Tentar de novo", "Abrir na loja"], f"{tag}: o erro diz o que houve ({error})")
                 await shot(pg, f"ra-erro-{width}")
                 ERROR["v"] = False
-                await pg.click('#jnCorpo [data-ra="de-novo"]')
-                await waits(pg, "() => document.querySelector('#jnCorpo .av-media')")
-                body = await txt(pg.locator("#jnCorpo .jn-campo", has_text="Reclame Aqui"))
-                check(body == "Reclame Aqui 3,9 de 10 Não recomendada 1 reclamação · resolve 0% Mercado Livre · mercadolivre.com.br" and await pg.locator("#jnCorpo .chip.warn").count() == 1,
+                await pg.click('#window-body [data-ra="de-novo"]')
+                await waits(pg, "() => document.querySelector('#window-body .notice-average')")
+                body = await txt(pg.locator("#window-body .window-field", has_text="Reclame Aqui"))
+                check(body == "Reclame Aqui 3,9 de 10 Não recomendada 1 reclamação · resolve 0% Mercado Livre · mercadolivre.com.br" and await pg.locator("#window-body .chip.warn").count() == 1,
                       f"{tag}: a não recomendada em destaque ({body})")
                 await shot(pg, f"ra-ruim-{width}")
                 await close_dialog(pg)
 
                 # sem certeza, nenhuma nota; e sem o endereço da loja, nenhum botão
                 await stores.nth(2).locator("button").click()
-                await waits(pg, "() => /Não achei essa loja no Reclame Aqui/.test(document.getElementById('jnCorpo').textContent)")
-                check(await pg.locator("#jnCorpo .av-media, #jnCorpo .jn-acoes").count() == 0 and "Neblina Turismo" not in await txt(pg.locator("#jnCorpo")),
+                await waits(pg, "() => /Não achei essa loja no Reclame Aqui/.test(document.getElementById('window-body').textContent)")
+                check(await pg.locator("#window-body .notice-average, #window-body .window-actions").count() == 0 and "Neblina Turismo" not in await txt(pg.locator("#window-body")),
                       f"{tag}: a empresa de nome parecido não aparece")
-                check(await txt(pg.locator("#jnCorpo .av-prod")) == "Café Solar Tradicional 500 g R$ 21,00 · 1 kg", f"{tag}: o preço no tamanho da loja")
+                check(await txt(pg.locator("#window-body .notice-prod")) == "Café Solar Tradicional 500 g R$ 21,00 · 1 kg", f"{tag}: o preço no tamanho da loja")
                 await close_dialog(pg)
                 check(not pg.errors, f"{tag}: sem erros na página {pg.errors}")
 
@@ -150,27 +150,27 @@ async def main():
                     app.S.write_json(app.S.RECLAME_AQUI, g)
                     for i, wants in ((0, "Reclame Aqui Sem reputação Nenhuma reclamação · visto em 02/12 Loja Lume Online"), (1, "Reclame Aqui Suspensa Mercado Livre · mercadolivre.com.br")):
                         await stores.nth(i).locator("button").click()
-                        await waits(pg, "() => document.querySelector('#jnCorpo .av-media')")
-                        body = await txt(pg.locator("#jnCorpo .jn-campo", has_text="Reclame Aqui"))
+                        await waits(pg, "() => document.querySelector('#window-body .notice-average')")
+                        body = await txt(pg.locator("#window-body .window-field", has_text="Reclame Aqui"))
                         check(body == wants, f"{tag}: sem nota, só o que o Reclame Aqui diz ({body})")
                         await close_dialog(pg)
                     # o app fora do ar
                     await pg.route("**/api/reclame-aqui", lambda r: r.abort())
                     await stores.nth(0).locator("button").click()
-                    await waits(pg, "() => document.querySelector('#jnCorpo .hint.err')")
-                    check(bool(await txt(pg.locator("#jnCorpo .hint.err"))), f"{tag}: sem conexão, diz ({await txt(pg.locator('#jnCorpo .hint.err'))})")
+                    await waits(pg, "() => document.querySelector('#window-body .hint.err')")
+                    check(bool(await txt(pg.locator("#window-body .hint.err"))), f"{tag}: sem conexão, diz ({await txt(pg.locator('#window-body .hint.err'))})")
                     await close_dialog(pg)
                     # fechar antes da resposta: a janela não volta
                     await pg.unroute("**/api/reclame-aqui")
                     app.S.write_json(app.S.RECLAME_AQUI, {})
                     await stores.nth(0).locator("button").click()
-                    await waits(pg, "() => /Procurando a loja/.test(document.getElementById('jnCorpo').textContent)")
+                    await waits(pg, "() => /Procurando a loja/.test(document.getElementById('window-body').textContent)")
                     await close_dialog(pg)
                     await pg.wait_for_timeout(900)
-                    check(await pg.locator("#janela").is_hidden() and not pg.errors, f"{tag}: fechada antes da resposta, fica fechada {pg.errors}")
+                    check(await pg.locator("#window").is_hidden() and not pg.errors, f"{tag}: fechada antes da resposta, fica fechada {pg.errors}")
                     # a chave do SerpApi apagada: a janela diz só desde quando o site existe, sem falar do Reclame Aqui
                     await open_more(pg, "integracoes")
-                    await waits(pg, "() => !document.getElementById('spApagar').hidden")
+                    await waits(pg, "() => !document.getElementById('sp-delete').hidden")
                     app.api("PUT", "/api/integracoes", {"serpapi": None})
                     await pg.reload()
                     await waits(pg, "() => document.querySelector('.tabbar [data-view=\"ofertas\"]')")
@@ -180,8 +180,8 @@ async def main():
                     which_ones = await stores.evaluate_all("ls => ls.map(l => l.firstElementChild.tagName)")
                     check(which_ones == ["BUTTON", "BUTTON", "BUTTON", "A"], f"{tag}: sem a chave do SerpApi, a janela da loja continua ({which_ones})")
                     await stores.nth(0).locator("button").click()
-                    await waits(pg, "() => document.querySelector('#jnCorpo .jn-campo')")
-                    body = await txt(pg.locator("#jnCorpo"))
+                    await waits(pg, "() => document.querySelector('#window-body .window-field')")
+                    body = await txt(pg.locator("#window-body"))
                     check(body == "Café Solar Tradicional 500 g R$ 17,90 + frete Site da loja Existe desde 10/05/2012 lojalume.com.br Abrir na loja", f"{tag}: só o site ({body})")
                     await close_dialog(pg)
                     app.api("PUT", "/api/integracoes", {"serpapi": {"key": "chave-serpapi"}})
@@ -203,7 +203,7 @@ async def long_name():
             for width in (320, 390, 1280):
                 b, pg = await open_offers(app, p, width, False)
                 m = await pg.evaluate("""() => { const li = document.querySelector('#deals li.deal'), r = (e) => e.getBoundingClientRect(), L = r(li);
-                  const p = document.createRange(); p.selectNodeContents(li.querySelector('.por')); const preco = p.getBoundingClientRect(), selo = r(li.querySelector('.off'));
+                  const p = document.createRange(); p.selectNodeContents(li.querySelector('.via')); const preco = p.getBoundingClientRect(), selo = r(li.querySelector('.off'));
                   return {sobre: !(selo.left >= preco.right || selo.top >= preco.bottom || preco.top >= selo.bottom), fora: [...li.querySelectorAll('*')].filter((e) => r(e).width && r(e).right > L.right + 1).length,
                           cortado: [...li.querySelectorAll('.i-others .i-chip')].filter((e) => e.scrollWidth > e.clientWidth + 1).length, n: li.querySelectorAll('.i-others .i-chip').length}; }""")
                 check(m == {"sobre": False, "fora": 0, "cortado": 0, "n": 3} and await pg.evaluate(OUT_MARK) == [], f"{width} px, nome comprido: o selo não cobre o preço, e tudo cabe ({m})")

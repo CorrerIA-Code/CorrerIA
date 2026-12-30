@@ -10,7 +10,7 @@ from tests.test_screen_last_backup import SCREEN_LIST, HomeUpToDate, S
 
 class HasLeft(HomeUpToDate):
     FOLKS = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "azul"}, {"id": "person.beto", "nome": "Beto", "celular": True, "eu": False}]}
-    CASH = "#saiu-aviso"
+    CASH = "#left-notice"
 
     def setUp(self):
         super().setUp()
@@ -56,7 +56,7 @@ class HasLeft(HomeUpToDate):
                 self.assertEqual((S.load_config()["saiu_aviso"], S.load_config()["saiu_para"]), (True, ["person.ana"]), "começa com quem está na tela")
                 self.assertEqual(self.chips("saiu-conta"), [["Luzes", "true"], ["Ar e ventilador", "true"], ["Portas e janelas", "true"], ["TV e som", "true"], ["Chuva com janela aberta", "true"]])
                 self.assertEqual(self.chips("saiu-fora"), [["Luz da sala", "true"], ["Ar do quarto", "true"], ["Janela da sala", "true"]])
-                self.assertEqual(self.pg.locator(f"{self.CASH} .ronda-sem-aviso").count(), 0, "todos com localização: nada a dizer")
+                self.assertEqual(self.pg.locator(f"{self.CASH} .round-no-notice").count(), 0, "todos com localização: nada a dizer")
                 for b in (f'{self.CASH} [data-a="saiu-conta"]', f'{self.CASH} [data-a="saiu-fora"]', f'{self.CASH} [data-a="saiu-testar"]'):
                     self.assertGreaterEqual(self.height(b), 50)
                 self.fits()
@@ -71,7 +71,7 @@ class HasLeft(HomeUpToDate):
                 self.assertEqual(self.chips("saiu-fora"), [["Luz da sala", "false"], ["Janela da sala", "true"]])
                 self.pg.click(f'{self.CASH} [data-a="saiu-fora"] >> text=Luz da sala')
                 self.wait_config("saiu_fora", [])
-        self.contrast(f"{self.CASH} .chip.on", f"{self.CASH} .dica")
+        self.contrast(f"{self.CASH} .chip.on", f"{self.CASH} .tip-text")
         self.pg.click(f'{self.CASH} [data-a="saiu-pessoa"] >> text=Ana')
         self.wait_config("saiu_para", [])
         self.sees(self.CASH, "Escolha quem recebe.")
@@ -91,11 +91,11 @@ class HasLeft(HomeUpToDate):
                             ({"em": [], "fora": [], "mudas": [], "sem": ["Ana"]}, "Falta a localização: ligue no app do Home Assistant de cada celular.")):
             self.who = {"em": ["Ana"], "fora": [], "mudas": [], "sem": [], **change}
             self.options()
-            self.pg.wait_for_function("t => (document.querySelector('#saiu-aviso .ronda-sem-aviso') || {}).textContent === t", arg=sentence)
+            self.pg.wait_for_function("t => (document.querySelector('#left-notice .round-no-notice') || {}).textContent === t", arg=sentence)
             self.pg.wait_for_timeout(300)  # a tela acabou de entrar
             self.fits()
         no_site(self.pg, devices=True)  # Sem o Home Assistant, a localização vem do aplicativo do site
-        self.assertEqual(self.pg.inner_text("#saiu-aviso .ronda-sem-aviso").strip(), "Falta a localização. No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam e ligue Localização.")
+        self.assertEqual(self.pg.inner_text("#left-notice .round-no-notice").strip(), "Falta a localização. No celular Android, no aplicativo CorrerIA, abra A sua conta › Este celular › Escolher o que os módulos usam e ligue Localização.")
         self.fits()
         self.pg.locator(self.CASH).scroll_into_view_if_needed()
         self.photo("174-sem-320")
@@ -105,19 +105,19 @@ class HasLeft(HomeUpToDate):
         self.states = [x for x in HOME if x["state"] == "off"]
         self.open_()
         self.options()
-        self.pg.wait_for_function("() => /Nada\\./.test(document.querySelector('#saiu-agora').textContent)")
+        self.pg.wait_for_function("() => /Nada\\./.test(document.querySelector('#left-now').textContent)")
         self.states = []
         self.options()
-        self.pg.wait_for_selector('#saiu-agora [data-a="tentar"], #saiu-agora .dados-acoes button')
-        self.sees("#saiu-agora", "O Home Assistant não respondeu.")
+        self.pg.wait_for_selector('#left-now [data-a="tentar"], #left-now .data-actions button')
+        self.sees("#left-now", "O Home Assistant não respondeu.")
         self.states = HOME
-        self.pg.click("#saiu-agora .dados-acoes button")
-        self.pg.wait_for_selector('#saiu-agora [data-a="saiu-fora"]')
+        self.pg.click("#left-now .data-actions button")
+        self.pg.wait_for_selector('#left-now [data-a="saiu-fora"]')
         S.save_config({"saiu_conta": []})
         self.reload()
         self.options()
         self.pg.wait_for_selector(f'{self.CASH} [data-a="saiu-conta"]')
-        self.assertEqual(self.pg.locator("#saiu-agora").count(), 0, "sem nada que conte, não há o que olhar")
+        self.assertEqual(self.pg.locator("#left-now").count(), 0, "sem nada que conte, não há o que olhar")
 
 
 del HomeUpToDate

@@ -18,24 +18,24 @@ export const detailsStyles = css`
     border-top: 0;
   }
   /* O Seu dia como os grupos de Blocos; a primeira linha sem a linha fina (a do título já separa) */
-  .shelf-grp.seu-dia > .dia-linhas {
+  .shelf-grp.your-day > .day-lines {
     margin: -16px 0 -6px;
   }
-  .shelf-grp.seu-dia > .dia-linhas > .day-row:first-child {
+  .shelf-grp.your-day > .day-lines > .day-row:first-child {
     border-top: 0;
   }
   /* O horário que já passou hoje, apagado, com o ✓ verde (o verde do feito da CronologIA); A linha de baixo do nome já é cinza, e mais apagada não
      dava para ler */
-  .day-row.passou > b,
-  .day-row.passou > .dot,
-  .day-row.passou .label {
+  .day-row.over > b,
+  .day-row.over > .dot,
+  .day-row.over .label {
     opacity: 0.7;
   }
-  .day-row.passou .label {
+  .day-row.over .label {
     text-decoration: line-through;
     text-decoration-color: var(--rv-faint);
   }
-  .day-row .feito {
+  .day-row .completed {
     display: grid;
     place-items: center;
     flex: none;
@@ -45,10 +45,10 @@ export const detailsStyles = css`
     background: var(--rv-ok);
     color: #fff;
   }
-  :host([dark]) .day-row .feito {
+  :host([dark]) .day-row .completed {
     color: #10251a;
   }
-  .day-row .feito .i {
+  .day-row .completed .i {
     width: 15px;
     height: 15px;
     stroke-width: 3;
@@ -151,11 +151,11 @@ export const detailsStyles = css`
     }
   }
   /* No fim do cartão, o mesmo vão dos lados */
-  .panel > .nova-fim:last-child {
+  .panel > .new-end:last-child {
     margin-bottom: 12px;
   }
   /* solto na tela (depois das capas ou dos grupos), o mesmo vão até o cartão seguinte */
-  .page > .nova-fim {
+  .page > .new-end {
     margin-bottom: 18px;
   }
   .title-row {
@@ -195,7 +195,7 @@ export const detailsStyles = css`
     white-space: nowrap;
   }
   /* Versões desta folha: o texto de cada uma, inteiro, que rola dentro do quadro (a meia linha do fim mostra que há mais) */
-  .versao-txt {
+  .version-txt {
     max-height: 241px;
     overflow-y: auto;
     padding: 12px 14px;
@@ -208,7 +208,7 @@ export const detailsStyles = css`
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  .versao .data-item {
+  .version .data-item {
     border-top: 0;
   }
   /* ---------- one height, the same in every app of the family (50 px): buttons, fields, boxes of choice and the
@@ -261,7 +261,7 @@ export const detailsStyles = css`
     z-index: 4;
     margin: 0 0 18px;
   }
-  .tabs-fim .i {
+  .tabs-end .i {
     width: 18px;
     height: 18px;
     display: block !important;
@@ -280,7 +280,7 @@ export const detailsStyles = css`
     height: 18px;
     color: var(--rv-accent-ink, var(--rv-accent));
   }
-  .panel > .row:not(:has(> .tile)):not(:has(> .em-icon)),
+  .panel > .row:not(:has(> .tile)):not(:has(> .emoji-icon)),
   #periodos > .row {
     border-top: 0;
   }
@@ -368,7 +368,7 @@ export const detailsStyles = css`
     grid-column: 1 / -1;
   }
 
-  /* O contorno só com o teclado (o data-foco="teclado" que o keyboard-keys.js põe no host), na cor do app, 2 px, com os cantos do próprio elemento; nas
+  /* O contorno só com o teclado (o data-focus="teclado" que o keyboard-keys.js põe no host), na cor do app, 2 px, com os cantos do próprio elemento; nas
      linhas de lista, por dentro. Com o mouse e o dedo, e no foco que o app põe de volta depois de desenhar a tela, nada (o campo de texto fica com a
      borda). */
   .more-row:focus-visible,
@@ -392,12 +392,12 @@ export const detailsStyles = css`
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
-  .rep-tools .filtros {
+  .rep-tools .filters {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
-  .rep-tools .filtros > .field {
+  .rep-tools .filters > .field {
     margin: 0;
   }
   @media (min-width: 1000px) {
@@ -412,7 +412,7 @@ export const detailsStyles = css`
   }
 
   /* No computador, o Conversar, o Falar e os outros botões redondos do alto com 50 px, a altura do Adicionar; sem o nome, o círculo também com 50. O
-     nome de todos com a mesma letra (14 px, peso 600) e, no Adicionar, o texto branco no laranja (o .btn.sm, que vem depois do .btn.nova, deixava o
+     nome de todos com a mesma letra (14 px, peso 600) e, no Adicionar, o texto branco no laranja (o .btn.sm, que vem depois do .btn.new-button, deixava o
      texto escuro) */
   @media (min-width: 1000px) {
     .top-acts .mic-top {
@@ -423,7 +423,7 @@ export const detailsStyles = css`
       line-height: 1;
     }
   }
-  .btn.nova.sm {
+  .btn.new-button.sm {
     color: #fff;
   }
 
@@ -488,7 +488,7 @@ export const detailsStyles = css`
   
   /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
   @media (max-width: 999.98px), (pointer: coarse) {
-    :where(.brand.marca, .pick, .chat-ed-open, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary, .text-btn) { position: relative; }
-    :where(.brand.marca, .pick, .chat-ed-open, .uso-ult > summary, .uso-onde > summary, .ronda-ult > summary, .text-btn)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn) { position: relative; }
+    :where(.brand.brand-mark, .pick, .chat-ed-open, .usage-last > summary, .usage-where > summary, .round-last > summary, .text-btn)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
   }
 `;

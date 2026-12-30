@@ -38,7 +38,7 @@ async def body(r, p):
         res.push(toMarkup(T.galleryHtml({ id: 'sem-fotos' })).length > 0);
         res.push(T.matches({ name: 'Abajur Exemplo', details: '', room: 'nao-ha', cat: 'nao-ha' }, ['abajur']));
         res.push(toMarkup(T.filtersVal({ cat: 'nao-ha', room: 'sala' }, T.kinds(), 'casa', T.filtersOf('casa'))));
-        return res"""), ["api/relatorio.pdf?fotos=1&itens=0", True, True, '<span class="filtros-val"> · Sala de estar</span>'], "o PDF com a cor que não é hexadecimal, a galeria sem fotos, a busca e o filtro do que sumiu")
+        return res"""), ["api/relatorio.pdf?fotos=1&itens=0", True, True, '<span class="filters-val"> · Sala de estar</span>'], "o PDF com a cor que não é hexadecimal, a galeria sem fotos, a busca e o filtro do que sumiu")
 
     # -- o Mover sem mudar nada (sem zonas), fecha com o aviso
     r.eq(await js("""const res = [];
@@ -58,7 +58,7 @@ async def body(r, p):
         try { await T.uploadPhoto(new File(['x'], 'foto-sem-tipo')); res.push('enviou'); } catch (e) { res.push(e.message.length > 0); }
         document.dispatchEvent(new Event('toggle'));
         location.hash = '#/config'; await dorme(400); T.SEARCH.config = 'zona'; T.renderView(false); await dorme(500);
-        res.push(!!document.querySelector('#view .config-tudo')); delete T.SEARCH.config;
+        res.push(!!document.querySelector('#view .config-everything')); delete T.SEARCH.config;
         const st = { news: T.S.settings.news, hora: T.S.settings.news_hora, every: T.S.settings.news_every };
         T.S.settings.news = true; T.S.settings.news_every = 7; delete T.S.settings.news_hora; location.hash = '#/config/opcoes'; await dorme(400); T.renderView(false); await dorme(400);
         res.push(document.querySelector('#view').textContent.includes('10:00'));

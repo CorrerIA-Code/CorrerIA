@@ -3,7 +3,7 @@ import { css } from "../../vendor/lit-all.min.js";
 
 export const windowsStyles = css`
   /* 1.139.0 (PADROES.md, «O alto das listas»): o Agrupar por num cartão só, o .panel, com o que abre dentro dele */
-  .panel.alto-lista {
+  .panel.upper-list {
     padding: 4px 14px;
     margin: 0 0 14px;
   }
@@ -12,19 +12,19 @@ export const windowsStyles = css`
     cursor: grab;
     touch-action: none;
   }
-  .agrupar-l > .lbl-ic {
+  .grouping-l > .lbl-ic {
     width: 18px;
     height: 18px;
     color: var(--rv-accent-ink);
   }
-  .agrupar-l > .seta {
+  .grouping-l > .arrow {
     width: 18px;
     height: 18px;
     margin-left: auto;
     color: var(--rv-muted);
     transition: transform 0.2s;
   }
-  .agrupar-l > .agrupar-val {
+  .grouping-l > .grouping-val {
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
@@ -32,7 +32,7 @@ export const windowsStyles = css`
     color: var(--rv-muted);
     font-weight: 500;
   }
-  .seg.agrupar-seg button {
+  .seg.grouping-seg button {
     min-width: 0;
   }
   .foot b {
@@ -59,8 +59,8 @@ export const windowsStyles = css`
     overscroll-behavior: contain;
     background: var(--rv-surface);
     border-radius: 28px 28px 0 0;
-    --pe-baixo: calc(22px + env(safe-area-inset-bottom, 0px)); /* O de baixo da janela, o mesmo no pé preso */
-    padding: 10px 20px var(--pe-baixo);
+    --footer-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); /* O de baixo da janela, o mesmo no pé preso */
+    padding: 10px 20px var(--footer-bottom);
     scroll-padding-top: 76px;
     scroll-padding-bottom: 96px; /* o pé preso */
     box-shadow: var(--rv-shadow);
@@ -95,14 +95,14 @@ export const windowsStyles = css`
     margin: 4px 0 14px;
   }
   /* o prêmio: o campo depois do O mesmo para todos / Um para cada pessoa */
-  .seg.tipo-premio + .field {
+  .seg.kind-prize + .field {
     margin-top: 14px;
   }
   /* o Prazo da tarefa: o Sem prazo e o aviso colados no campo de data */
-  .chip-row.com-prev {
+  .chip-row.with-prev {
     margin: -8px 0 18px;
   }
-  .field-hint.prazo-dica {
+  .field-hint.deadline-tip {
     margin: -6px 0 18px;
   }
 
@@ -163,7 +163,7 @@ export const windowsStyles = css`
   .sheet-actions > .btn.primary {
     border: 1.5px solid transparent;
   }
-  .sheet-actions > .btn.lixeira {
+  .sheet-actions > .btn.trash {
     width: 50px;
     padding: 0;
   }
@@ -183,41 +183,41 @@ export const windowsStyles = css`
   }
   /* PADROES.md: a ação principal em verde, as escolhas na cor do app */
   .btn.primary {
-    background: var(--acao, #1a7f37);
+    background: var(--action, #1a7f37);
     color: #fff;
     font-weight: 600;
   }
   /* o Abrir tudo e o Fechar tudo da janela no cabeçalho, antes do X; numa tela estreita, só o ícone */
-  .sheet-head > .dobrar-tudo.dt-cab,
-  .ev-head > .dobrar-tudo.dt-cab {
+  .sheet-head > .fold-all-button.dt-header,
+  .ev-head > .fold-all-button.dt-header {
     flex: none;
     margin-left: auto;
   }
   @media (max-width: 420px) {
-    .sheet-head > .dobrar-tudo.dt-cab .dt-l,
-    .ev-head > .dobrar-tudo.dt-cab .dt-l {
+    .sheet-head > .fold-all-button.dt-header .dt-l,
+    .ev-head > .fold-all-button.dt-header .dt-l {
       display: none;
     }
     /* O ícone sozinho tem 22 px; a área do toque, 44, sem chegar no X (10 px à direita) e sem mudar o lugar dele: em cima, embaixo e à direita, o
        respiro com a margem que o devolve; à esquerda, a caixa invisível */
-    .sheet-head > .dobrar-tudo.dt-cab,
-    .ev-head > .dobrar-tudo.dt-cab {
+    .sheet-head > .fold-all-button.dt-header,
+    .ev-head > .fold-all-button.dt-header {
       position: relative;
       min-height: 44px;
       margin-block: -2px;
       padding-right: 10px;
       margin-right: -8px;
     }
-    .sheet-head > .dobrar-tudo.dt-cab::before,
-    .ev-head > .dobrar-tudo.dt-cab::before {
+    .sheet-head > .fold-all-button.dt-header::before,
+    .ev-head > .fold-all-button.dt-header::before {
       content: "";
       position: absolute;
       inset: 0 0 0 -14px;
     }
   }
   /* PADROES.md: o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-  .btn.nova {
-    background: var(--nova, #c83c0a);
+  .btn.new-button {
+    background: var(--new, #c83c0a);
     border-color: transparent;
     color: #fff;
     font-weight: 600;
@@ -400,13 +400,13 @@ export const windowsStyles = css`
     margin-top: 1px;
     color: var(--rv-warn, #b45309);
   }
-  .aviso-det {
+  .notice-detail {
     background: color-mix(in srgb, var(--rv-warn, #b45309) 12%, var(--rv-surface));
     border: 1px solid color-mix(in srgb, var(--rv-warn, #b45309) 32%, transparent);
     border-radius: 12px;
     overflow: hidden;
   }
-  .aviso-det > summary {
+  .notice-detail > summary {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -418,32 +418,32 @@ export const windowsStyles = css`
     color: var(--rv-warn, #b45309);
     -webkit-tap-highlight-color: transparent;
   }
-  .aviso-det > summary::-webkit-details-marker { display: none; }
-  .aviso-det > summary .av-t { flex: 1 1 auto; min-width: 0; }
-  .aviso-det > summary .av-ch { width: 16px; height: 16px; flex: none; transition: transform .15s; }
-  .aviso-det[open] > summary .av-ch { transform: rotate(180deg); }
+  .notice-detail > summary::-webkit-details-marker { display: none; }
+  .notice-detail > summary .av-t { flex: 1 1 auto; min-width: 0; }
+  .notice-detail > summary .av-ch { width: 16px; height: 16px; flex: none; transition: transform .15s; }
+  .notice-detail[open] > summary .av-ch { transform: rotate(180deg); }
   /* O aviso do INMET no alto do Agora: o que é e até quando à vista; o texto, aberto */
-  .aviso-det .av-t small {
+  .notice-detail .av-t small {
     display: block;
     font-size: 14px;
     font-weight: 500;
     line-height: 1.35;
     color: var(--rv-text-2);
   }
-  .aviso-det .av-corpo {
+  .notice-detail .av-body {
     padding: 0 13px 13px 39px;
     font-size: 14px;
     line-height: 1.45;
     color: var(--rv-text-2);
   }
-  .aviso-det .av-corpo p { margin: 0 0 8px; }
-  .tempo-aviso { margin-bottom: 18px; }
-  .tempo-aviso > summary > .i:first-child {
+  .notice-detail .av-body p { margin: 0 0 8px; }
+  .time-notice { margin-bottom: 18px; }
+  .time-notice > summary > .i:first-child {
     width: 18px;
     height: 18px;
     flex: none;
   }
-  .tempo-aviso.grave {
+  .time-notice.serious {
     --rv-warn: var(--rv-late);
   }
   .imp-ic .i {

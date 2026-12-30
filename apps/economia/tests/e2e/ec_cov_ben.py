@@ -29,7 +29,7 @@ async def main():
             await on_the_inside(pg, app.url)
             await pg.evaluate(MOCK)
 
-            r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = [], msg = () => document.getElementById('benTodasMsg').textContent;
+            r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = [], msg = () => document.getElementById('benefit-all-msg').textContent;
               const av = (f) => { t.hidden = true; t.textContent = ''; f(); return t.hidden ? '' : t.textContent; };
               const limpa = () => { Object.keys(T.BEN_CLUBS).forEach((k) => delete T.BEN_CLUBS[k]); };
               const espera = async () => { for (let i = 0; i < 40 && T.BEN_BATCH; i++) await dorme(50); };
@@ -50,9 +50,9 @@ async def main():
 
             r = await pg.evaluate("""() => { const T = ECO_T, r = [];
               T.state.cupons_meus.push({id: 'meu-x', rede: 'rede-que-saiu', beneficio: 'Brinde de exemplo', codigo: null, valido_ate: null});
-              T.renderCouponList(); r.push(document.getElementById('cupLista').textContent.indexOf('rede-que-saiu · já está no app') >= 0);
-              const b = [...document.querySelectorAll('#cupLista [data-cup]')].pop(); b.click(); r.push(T.state.cupons_meus.some((k) => k.id === 'meu-x'));
-              const inp = document.getElementById('cupArq'); inp.dispatchEvent(new Event('change')); r.push(T.nameChain(''), T.nameChain(null));
+              T.renderCouponList(); r.push(document.getElementById('coupon-list').textContent.indexOf('rede-que-saiu · já está no app') >= 0);
+              const b = [...document.querySelectorAll('#coupon-list [data-cup]')].pop(); b.click(); r.push(T.state.cupons_meus.some((k) => k.id === 'meu-x'));
+              const inp = document.getElementById('coupon-file'); inp.dispatchEvent(new Event('change')); r.push(T.nameChain(''), T.nameChain(null));
               return r; }""")
             check(r == [True, False, "", ""], f"os cupons guardados ({r})")
 

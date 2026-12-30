@@ -437,7 +437,7 @@ describe("Mais › Relatório (2.45.0)", () => {
     assert.match(html, /<\/svg><\/span>Shopping list<\/span>/, "Notas da Assistente Shopping list, as in the app");
     assert.doesNotMatch(html, /Notas da Assistente Shopping list<\/span>/);
     assert.match(html, /<section class="g"><h3><span class="hic"><svg class="i"[^>]*>.*?<\/svg><\/span>Por lista<\/h3>/);
-    assert.match(html, /<b class="nome">Correr<i>IA<\/i> Code<\/b><small>desenvolvimento de softwares<\/small>/);
+    assert.match(html, /<b class="name">Correr<i>IA<\/i> Code<\/b><small>desenvolvimento de softwares<\/small>/);
     const pdf = Buffer.from(await (await get("/relatorio.pdf")).arrayBuffer()).toString("latin1");
     assert.ok(pdf.includes("(Por lista) Tj") && pdf.includes("(DESENVOLVIMENTO DE SOFTWARES) Tj"));
   });
@@ -447,7 +447,7 @@ describe("Mais › Relatório (2.45.0)", () => {
       const html = await (await get("/relatorio?parte=1")).text();
       const i = html.indexOf("Minha Casa</span><small>"), j = html.indexOf("Por lista</h3>");
       assert.ok(i > 0 && j > i && html.indexOf("</header>") < i, "the list above the chart, below the header");
-      assert.doesNotMatch(html, /<div class="resumo">/);
+      assert.doesNotMatch(html, /<div class="overview">/);
       const pdf = Buffer.from(await (await get("/relatorio.pdf")).arrayBuffer()).toString("latin1");
       assert.ok(pdf.indexOf("(Passar pano na casa) Tj") > 0 && pdf.indexOf("(Passar pano na casa) Tj") < pdf.indexOf("(Por lista) Tj") && !pdf.includes("(Pendentes) Tj"));
       const { app } = (await (await get("/api/export/json")).json()).prefs;

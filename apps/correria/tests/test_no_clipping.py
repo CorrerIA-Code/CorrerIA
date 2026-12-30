@@ -5,7 +5,7 @@ import unittest
 
 from tests import test_screen_states as E
 
-SEL = ".seg > button, .temas > button, .btn, .chip, .quem-p"
+SEL = ".seg > button, .theme-list > button, .btn, .chip, .who-p"
 CLIPPED = """(sel) => [...document.querySelectorAll(sel)].filter(b => b.offsetParent && b.textContent.trim()
   && window.semCorte.corta(b)).map(b => b.textContent.replace(/\\s+/g, ' ').trim())"""
 LANE = """() => { const d = document.createElement('div'); d.className = 'seg'; d.id = 'sc-teste';
@@ -40,7 +40,7 @@ LONG_ONE = """() => { const d = document.createElement('div'); d.id = 'sc-longa'
   d.innerHTML = Array.from({length: 1500}, () => `<div style="content-visibility:auto;contain-intrinsic-size:auto none auto 84px;height:84px"><div class="seg" style="display:flex;gap:6px;width:300px">` +
     ['Lançamentos', 'Recebimento', 'Categorias'].map(t => `<button type="button" style="flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;font-size:15px;padding:0 6px">${t}</button>`).join('') + '</div></div>').join('');
   document.body.append(d); void d.offsetHeight; const t = performance.now(); window.semCorte.conferir(document); return performance.now() - t; }"""
-HELPED = "() => [...document.querySelectorAll('#sc-longa > div')].map(d => [...d.querySelectorAll('button')].every(b => b.classList.contains('sc-quebra')))"
+HELPED = "() => [...document.querySelectorAll('#sc-longa > div')].map(d => [...d.querySelectorAll('button')].every(b => b.classList.contains('choice-wrap')))"
 
 
 class NoCut(E.Base):
@@ -56,21 +56,21 @@ class NoCut(E.Base):
         self.assertTrue(all(a[:9]), "o que está à vista, conferido")
         self.assertFalse(any(a[200:]), "o que está longe espera")
         self.pg.evaluate("() => { const e = document.querySelectorAll('#sc-longa > div')[900]; e.scrollIntoView({block: 'center'}); }")
-        self.pg.wait_for_function("() => [...document.querySelectorAll('#sc-longa > div')[900].querySelectorAll('button')].every(b => b.classList.contains('sc-quebra'))")
+        self.pg.wait_for_function("() => [...document.querySelectorAll('#sc-longa > div')[900].querySelectorAll('button')].every(b => b.classList.contains('choice-wrap'))")
 
     def test_nenhum_botao_corta(self):
         self.open_(width=320, height=740)
         self.assertEqual(self.pg.evaluate("() => typeof window.semCorte"), "object")
         self.assertEqual(self.pg.evaluate(CLIPPED, SEL), [], "a Conversa: nenhum botão corta")
         self.pg.evaluate(LANE)
-        self.pg.wait_for_function("() => [...document.querySelectorAll('#sc-teste > button')].every(b => b.classList.contains('sc-quebra'))")
+        self.pg.wait_for_function("() => [...document.querySelectorAll('#sc-teste > button')].every(b => b.classList.contains('choice-wrap'))")
         self.assertEqual(self.pg.evaluate(CLIPPED, "#sc-teste > button"), [], "a fileira estreita: nenhum botão corta")
         # O ícone sai só quando nem com a letra em 80% cabe; sem ele, a letra volta à maior que cabe (ficava em 80%, com lugar sobrando): com o ícone
         # de volta na mesma letra, um nome corta; e um pouco a mais também cortaria
         without, with_, more, letter, normal = self.pg.evaluate("""() => { const bs = [...document.querySelectorAll('#sc-teste > button')], corta = () => bs.some(b => b.scrollWidth > b.clientWidth + 1);
-          if (!bs.some(b => b.classList.contains('sc-sem-ic'))) return [false, true, true, 0, 0];
+          if (!bs.some(b => b.classList.contains('choice-no-ic'))) return [false, true, true, 0, 0];
           const antes = bs.map(b => b.style.fontSize), um = parseFloat(antes[0]), sem = corta();
-          bs.forEach(b => b.classList.remove('sc-sem-ic')); const com = corta(); bs.forEach(b => b.classList.add('sc-sem-ic'));
+          bs.forEach(b => b.classList.remove('choice-no-ic')); const com = corta(); bs.forEach(b => b.classList.add('choice-no-ic'));
           bs.forEach(b => b.style.setProperty('font-size', um + 0.75 + 'px', 'important')); const mais = corta();
           bs.forEach(b => b.style.removeProperty('font-size')); const normal = parseFloat(getComputedStyle(bs[0]).fontSize);
           bs.forEach((b, i) => b.style.setProperty('font-size', antes[i], 'important')); return [sem, com, mais, um, normal]; }""")
@@ -78,7 +78,7 @@ class NoCut(E.Base):
         self.assertTrue(more or letter == normal, f"a maior letra que cabe ({letter} de {normal})")
         # mais largura: confere do começo, e os botões voltam com o ícone
         self.pg.evaluate("() => { document.getElementById('sc-teste').style.width = '600px'; window.semCorte.conferir(document); }")
-        self.assertEqual(self.pg.evaluate("() => document.querySelectorAll('#sc-teste .sc-sem-ic').length"), 0, "com lugar, o ícone volta")
+        self.assertEqual(self.pg.evaluate("() => document.querySelectorAll('#sc-teste .choice-no-ic').length"), 0, "com lugar, o ícone volta")
 
     def test_1_160_1_a_ultima_escolha_sozinha_e_a_letra_de_12(self):
         self.open_(width=390)
@@ -101,23 +101,23 @@ class NoCut(E.Base):
         for px in (320, 360, 390):
             self.width(px)
             for v in ("escuro", "claro", "auto"):
-                self.pg.click(f'.temas [data-v="{v}"]')
-                self.pg.wait_for_selector(f'.temas [data-v="{v}"].on')
+                self.pg.click(f'.theme-list [data-v="{v}"]')
+                self.pg.wait_for_selector(f'.theme-list [data-v="{v}"].on')
                 self.width(px)
-                self.assertEqual(self.pg.evaluate(BUTTONS, ".temas > button"), [[n, True, False, 50] for n in ("Sistema", "Claro", "Escuro")], f"o Tema em {px} px, {v}")
-        self.pg.click('.abas [data-v="apps"]')
-        self.pg.wait_for_selector("#uso .uso-por")
+                self.assertEqual(self.pg.evaluate(BUTTONS, ".theme-list > button"), [[n, True, False, 50] for n in ("Sistema", "Claro", "Escuro")], f"o Tema em {px} px, {v}")
+        self.pg.click('.tab-row [data-v="apps"]')
+        self.pg.wait_for_selector("#uso .usage-by")
         for px in (320, 360, 390):
             self.width(px)
-            self.assertEqual(self.pg.evaluate(BUTTONS, ".uso-por > .chip"), [[n, True, False, 50] for n in ("Módulo e tipo", "Módulo", "IA", "Tipo")], f"o Agrupar por em {px} px")
+            self.assertEqual(self.pg.evaluate(BUTTONS, ".usage-by > .chip"), [[n, True, False, 50] for n in ("Módulo e tipo", "Módulo", "IA", "Tipo")], f"o Agrupar por em {px} px")
 
     def test_o_nome_em_duas_linhas_nos_50_px(self):
         """Em 320 px, o nome que vai para a segunda linha não deixa o botão mais alto que os outros da grade: o Período do Relatório e o Adicionar e
         abrir outro."""
         self.publish_app()
         self.open_(width=320)
-        self.pg.click('.cab-bts [data-a="mais"]')
-        self.pg.click('.mais-menu [data-a="tela-relatorio"]')
+        self.pg.click('.header-bts [data-a="mais"]')
+        self.pg.click('.more-list [data-a="tela-relatorio"]')
         self.pg.wait_for_selector("#rel-filtros")
         if self.pg.get_attribute("#rel-filtros", "aria-expanded") == "false":  # No celular, o Filtros do Relatório começa fechado
             self.pg.click("#rel-filtros")
@@ -125,16 +125,16 @@ class NoCut(E.Base):
         self.pg.click('#rel-periodo [data-v="outro"]')
         self.pg.wait_for_selector("#rel-ate")
         self.width(320)
-        for sel in ("#rel-periodo > .chip", ".rel-datas > .chip"):
+        for sel in ("#rel-periodo > .chip", ".report-dates > .chip"):
             bs = self.pg.evaluate(BUTTONS, sel)
             self.assertEqual([b[1:] for b in bs], [[True, False, 50]] * len(bs), bs)
         self.pg.go_back()
-        self.pg.click('.mais-menu [data-a="tela-quadros"]')
+        self.pg.click('.more-list [data-a="tela-quadros"]')
         self.pg.click('[data-aqui="qd-nova"]')
-        self.pg.wait_for_selector("#janela .outro-pe")
+        self.pg.wait_for_selector("#window .other-footer")
         for px in (320, 390):
             self.width(px)
-            self.assertEqual(self.pg.evaluate(BUTTONS, "#janela .outro-pe > .btn"), [["Adicionar e abrir outro", True, False, 50], ["Adicionar", True, False, 50]], f"{px} px")
+            self.assertEqual(self.pg.evaluate(BUTTONS, "#window .other-footer > .btn"), [["Adicionar e abrir outro", True, False, 50], ["Adicionar", True, False, 50]], f"{px} px")
 
 
 if __name__ == "__main__":

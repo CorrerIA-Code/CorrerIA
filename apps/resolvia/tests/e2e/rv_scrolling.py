@@ -28,9 +28,9 @@ time.sleep(1.2)
 
 # the button and the scroll of the <main>, in the Shadow DOM of the panel
 STATE = """() => { const r = document.querySelector('resolvia-panel').renderRoot, m = r.querySelector('main'),
-  b = m && m.querySelector(':scope > .mwg-topo'); if (!b) return null; const s = getComputedStyle(b), q = b.getBoundingClientRect();
+  b = m && m.querySelector(':scope > .mwg-top'); if (!b) return null; const s = getComputedStyle(b), q = b.getBoundingClientRect();
   return {visivel: s.visibility === 'visible' && s.opacity === '1', nome: b.getAttribute('aria-label'), w: q.width, h: q.height,
-          direita: innerWidth - q.right, fundo: innerHeight - q.bottom, barra: innerHeight - m.getBoundingClientRect().bottom, topo: m.scrollTop, alto: m.scrollHeight - m.clientHeight, botoes: r.querySelectorAll('.mwg-topo').length}; }"""
+          direita: innerWidth - q.right, fundo: innerHeight - q.bottom, barra: innerHeight - m.getBoundingClientRect().bottom, topo: m.scrollTop, alto: m.scrollHeight - m.clientHeight, botoes: r.querySelectorAll('.mwg-top').length}; }"""
 
 
 async def main():
@@ -62,7 +62,7 @@ async def main():
                 wants = (e["barra"] + 12) if e and e["barra"] > 0 else 24
                 check(e and abs(e["fundo"] - wants) <= 1, f"{w} › {screen}: right above the bottom bar ({e and e['fundo']} px from the end, the bar {e and e['barra']} px)")
                 await pg.screenshot(path=f"{SP}/shots/rv_rolagem_{w}_{'cfg' if screen.startswith('C') else 'rel'}.png")
-                await a.locator("main > .mwg-topo").click()
+                await a.locator("main > .mwg-top").click()
                 with contextlib.suppress(Exception):  # a volta é suave (smooth): no GitHub, mais lenta que 900 ms
                     await pg.wait_for_function("() => document.querySelector('resolvia-panel').renderRoot.querySelector('main').scrollTop < 2", timeout=5000)
                 e = await pg.evaluate(STATE)
@@ -75,7 +75,7 @@ async def main():
             check(focus == "Procurar", f"{w}: the F1 goes to the Procurar ({focus})")
             if w >= 1000:
                 # F6, Ctrl+< and Ctrl+>: the cards of the Configurações
-                OPEN_ITEMS = "() => [...document.querySelector('resolvia-panel').renderRoot.querySelectorAll('.panel > .mais-head[aria-expanded]')].filter(h => h.getClientRects().length).map(h => h.getAttribute('aria-expanded'))"
+                OPEN_ITEMS = "() => [...document.querySelector('resolvia-panel').renderRoot.querySelectorAll('.panel > .more-head[aria-expanded]')].filter(h => h.getClientRects().length).map(h => h.getAttribute('aria-expanded'))"
                 await pg.keyboard.press("Control+Comma"); await pg.wait_for_timeout(500)
                 hs = await pg.evaluate(OPEN_ITEMS)
                 check(len(hs) > 1 and all(x == "false" for x in hs), f"{w}: the Ctrl+< closes every card ({hs})")

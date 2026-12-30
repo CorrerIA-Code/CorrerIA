@@ -19,7 +19,7 @@ class ChatScreen(Screen):
         super().open_(d if d is not None else data(), ui, assets)
         self.js("(T.CHAT_DEMO.length = 0, T.CHAT_DEMO.push(...a), true)", list(conversation))
 
-    def open_chat(self, where=".cab-topo"):
+    def open_chat(self, where=".header-top"):
         self.click(f'{where} [data-a="chat"]')
         self.pg.wait_for_function("window.GERENCIA_TESTE.CH && window.GERENCIA_TESTE.CH.msgs")
         self.wait()
@@ -34,12 +34,12 @@ class ChatScreen(Screen):
         self.wait()
 
     def bubbles(self):
-        return [t.strip() for t in self.texts(".ch-msg .ch-bolha")]
+        return [t.strip() for t in self.texts(".ch-msg .ch-bubble")]
 
     def confirm(self, n=-1):
         self.pg.locator('[data-a="ch-ok"]').nth(n).click()
         self.wait()
-        self.pg.wait_for_function("!document.querySelector('.ch-acao [data-a=\"ch-ok\"]') || true")
+        self.pg.wait_for_function("!document.querySelector('.ch-action [data-a=\"ch-ok\"]') || true")
         self.wait()
 
     def fake(self, method, js):
@@ -52,13 +52,13 @@ class ChatScreen(Screen):
 class TestButton(ChatScreen):
     def test_ao_lado_do_microfone(self):
         self.open_()
-        self.assertEqual([b.get_attribute("data-a") for b in self.pg.locator(".cab-topo button:not(.marca)").all()], ["chat", "falar"])  # A marca do alto é um botão
+        self.assertEqual([b.get_attribute("data-a") for b in self.pg.locator(".header-top button:not(.brand-mark)").all()], ["chat", "falar"])  # A marca do alto é um botão
 
     def test_em_todas_as_abas(self):
         self.open_()
         for tab in ("inicio", "caixa", "investimentos", "mais"):
             self.go_to(tab)
-            self.assertEqual(self.account('.cab-topo [data-a="chat"]'), 1, tab)
+            self.assertEqual(self.account('.header-top [data-a="chat"]'), 1, tab)
 
     def test_some_com_a_ia_desligada(self):
         self.open_(data(ajustes={"ia": False}))
@@ -93,7 +93,7 @@ class TestComputer(ChatScreen):
         self.open_()
         self.open_chat(".top-acts")
         self.assertEqual(self.sheet(), "Conversa")
-        box = self.pg.locator("#folhas .folha").bounding_box()
+        box = self.pg.locator("#sheets .page-sheet").bounding_box()
         self.assertLess(box["width"], 1280 - 200, "janela no meio, não a tela toda")
 
 
@@ -150,15 +150,15 @@ class TestConverse(ChatScreen):
         self.open_()
         self.open_chat()
         self.click('[data-a="ch-ed-abrir"]')
-        self.assertEqual(self.js("[...document.querySelectorAll('.ch-ed-lin:not(.ch-ed-modelo) > .ch-ed-txt')].map(e => e.value)"), SIX)
+        self.assertEqual(self.js("[...document.querySelectorAll('.ch-ed-line:not(.ch-ed-template) > .ch-ed-txt')].map(e => e.value)"), SIX)
         # Mais 20 modelos, que um toque põe na lista (e sai dos modelos)
-        model_list = self.texts(".ch-ed-modelo > span:first-child")
+        model_list = self.texts(".ch-ed-template > span:first-child")
         self.assertEqual(len(model_list), 20)
         self.assertFalse(set(model_list) & set(SIX))
-        self.assertEqual(self.text(".ch-ed-mais"), "Mais perguntas (20)")
-        self.click(f'.ch-ed-modelo[data-v="{model_list[0]}"]')
-        self.assertEqual(self.js("[...document.querySelectorAll('.ch-ed-lin:not(.ch-ed-modelo) > .ch-ed-txt')].map(e => e.value)")[-1], model_list[0])
-        self.assertEqual(self.account(".ch-ed-modelo"), 19)
+        self.assertEqual(self.text(".ch-ed-more"), "Mais perguntas (20)")
+        self.click(f'.ch-ed-template[data-v="{model_list[0]}"]')
+        self.assertEqual(self.js("[...document.querySelectorAll('.ch-ed-line:not(.ch-ed-template) > .ch-ed-txt')].map(e => e.value)")[-1], model_list[0])
+        self.assertEqual(self.account(".ch-ed-template"), 19)
         self.click('[data-a="ch-ed-tirar"] >> nth=6')
         self.click('[data-a="ch-ed-tirar"] >> nth=0')
         self.fill_in("#ch-ed-txt", "Quanto sobrou no mês?")
@@ -178,19 +178,19 @@ class TestConverse(ChatScreen):
         self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
         self.wait()
         self.click('[data-a="ch-rapidas"]')
-        self.assertEqual(self.texts(".ch-rapidas .chip"), awaited, "o ✨ abre as mesmas")
+        self.assertEqual(self.texts(".ch-quick .chip"), awaited, "o ✨ abre as mesmas")
         self.assertEqual(self.pg.get_attribute('[data-a="ch-rapidas"]', "aria-expanded"), "true")
-        self.click('.ch-rapidas .chip:has-text("Quanto tenho em caixa hoje?")')
+        self.click('.ch-quick .chip:has-text("Quanto tenho em caixa hoje?")')
         self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
         self.wait()
-        self.assertEqual(self.account(".ch-rapidas"), 0, "perguntar fecha as perguntas")
+        self.assertEqual(self.account(".ch-quick"), 0, "perguntar fecha as perguntas")
         self.assertEqual(self.bubbles()[2], "Quanto tenho em caixa hoje?")
         # Padrão: as da aba de novo, nada guardado
         self.click('[data-a="ch-rapidas"]')
-        self.click('.ch-rapidas [data-a="ch-ed-abrir"]')
+        self.click('.ch-quick [data-a="ch-ed-abrir"]')
         self.click('[data-a="ch-ed-padrao"]')
         self.click('[data-a="ch-ed-pronto"]')
-        self.assertEqual(self.texts(".ch-rapidas .chip"), SIX)
+        self.assertEqual(self.texts(".ch-quick .chip"), SIX)
         self.assertIsNone(self.js("localStorage.getItem('gerencia.perguntas')"))
 
     def test_mudar_e_recolher_as_perguntas(self):
@@ -200,13 +200,13 @@ class TestConverse(ChatScreen):
         self.open_chat()
         self.click('[data-a="ch-ed-abrir"]')
         self.assertEqual([t.strip() for t in self.texts('[data-a="ch-ed-dobra"]')], ["Perguntas prontas (6)", "Mais perguntas (20)"])
-        q = ".ch-ed-lin:not(.ch-ed-modelo) > .ch-ed-txt"
+        q = ".ch-ed-line:not(.ch-ed-template) > .ch-ed-txt"
         self.pg.locator(q).nth(1).fill(SIX[1] + " Hoje")
         self.pg.locator(q).nth(1).press("Enter")
         self.assertEqual(self.pg.locator(q).nth(1).input_value(), SIX[1] + " Hoje", "o Enter não quebra a linha")
         self.pg.locator(q).nth(2).fill("")
         self.click('[data-a="ch-ed-dobra"][data-v="mais"]')
-        self.assertEqual((self.account(".ch-ed-modelo"), self.pg.get_attribute('[data-v="mais"].ch-ed-dobra', "aria-expanded")), (0, "false"))
+        self.assertEqual((self.account(".ch-ed-template"), self.pg.get_attribute('[data-v="mais"].ch-ed-fold', "aria-expanded")), (0, "false"))
         self.click('[data-a="ch-ed-dobra"][data-v="prontas"]')
         self.assertEqual((self.account(".ch-ed-txt"), self.account("#ch-ed-txt")), (0, 0), "as duas fechadas")
         self.assertEqual(sorted(self.js("JSON.parse(localStorage.getItem('gerencia.perguntas-fechadas'))")), ["mais", "prontas"])
@@ -215,9 +215,9 @@ class TestConverse(ChatScreen):
         self.click('[data-a="ch-ed-pronto"]')
         self.assertEqual(self.texts(".ch-sug .chip"), [SIX[0], SIX[1] + " Hoje"] + SIX[3:])
         self.click('[data-a="ch-ed-abrir"]')
-        self.assertEqual(self.pg.get_attribute('[data-v="mais"].ch-ed-dobra', "aria-expanded"), "false", "o aparelho lembra")
+        self.assertEqual(self.pg.get_attribute('[data-v="mais"].ch-ed-fold', "aria-expanded"), "false", "o aparelho lembra")
         self.click('[data-a="ch-ed-dobra"][data-v="mais"]')
-        self.assertEqual(self.account(".ch-ed-modelo"), 20)
+        self.assertEqual(self.account(".ch-ed-template"), 20)
         self.js("(localStorage.removeItem('gerencia.perguntas'), localStorage.removeItem('gerencia.perguntas-fechadas'), true)")
 
     def test_anexar_foto_e_arquivo(self):
@@ -240,14 +240,14 @@ class TestConverse(ChatScreen):
         self.pg.wait_for_function("document.querySelectorAll('.ch-prev').length === 2")
         self.assertEqual(self.pg.get_attribute(".ch-pri", "data-a"), "ch-enviar", "com arquivo, o Enviar")
         self.click('[data-a="ch-anexo-rm"] >> nth=1')
-        self.assertEqual(self.texts(".ch-prev > span:not(.ia-pdf)"), ["nota.jpg"])
+        self.assertEqual(self.texts(".ch-prev > span:not(.ai-pdf)"), ["nota.jpg"])
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"))
         self.click('[data-a="ch-enviar"]')
         self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
         self.wait()
-        self.assertEqual(self.texts(".ch-msg.eu .ch-anexo"), ["nota.jpg"], "o nome do arquivo na bolha")
+        self.assertEqual(self.texts(".ch-msg.from-me .ch-attachment"), ["nota.jpg"], "o nome do arquivo na bolha")
         self.assertIn("Li o arquivo", self.bubbles()[1])
-        self.assertEqual(self.account('.ch-acao [data-a="ch-ok"]'), 1, "e o lançamento para confirmar")
+        self.assertEqual(self.account('.ch-action [data-a="ch-ok"]'), 1, "e o lançamento para confirmar")
         self.assertEqual(self.account(".ch-prev"), 0, "o arquivo foi junto")
         # Escolher arquivo, vários; os PDFs junto com as fotos; o Adicionar mais abre o mesmo de novo
         self.click('[data-a="ch-menu"]')
@@ -256,9 +256,9 @@ class TestConverse(ChatScreen):
         self.assertTrue(fc.value.is_multiple(), "Escolher arquivo: vários de uma vez")
         fc.value.set_files(files=[{"name": "fatura.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 x"},
                                   {"name": "boleto.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 y"}])
-        self.pg.wait_for_function("document.querySelectorAll('.ch-prev .ia-pdf').length === 2")
-        self.assertEqual(self.texts(".ch-prev > span:not(.ia-pdf)"), ["fatura.pdf", "boleto.pdf"])
-        self.assertEqual(self.text(".ch-mais"), "Adicionar mais")
+        self.pg.wait_for_function("document.querySelectorAll('.ch-prev .ai-pdf').length === 2")
+        self.assertEqual(self.texts(".ch-prev > span:not(.ai-pdf)"), ["fatura.pdf", "boleto.pdf"])
+        self.assertEqual(self.text(".ch-more"), "Adicionar mais")
         with self.pg.expect_file_chooser() as fc:
             self.click('[data-a="ch-mais"]')
         self.assertTrue(fc.value.is_multiple())
@@ -271,7 +271,7 @@ class TestConverse(ChatScreen):
             self.click('[data-a="ch-mais"]')
         fc.value.set_files(files=[dict(jpg, name=f"f{i}.jpg") for i in range(4)])
         self.pg.wait_for_function("document.querySelectorAll('.ch-prev').length === 6")
-        self.assertEqual((self.account(".ch-mais"), self.text("#toast")), (0, "Até 6 arquivos por mensagem."))
+        self.assertEqual((self.account(".ch-more"), self.text("#toast")), (0, "Até 6 arquivos por mensagem."))
         self.fake("chatSend", "c => (window.__corpo = c, Promise.resolve({ mensagens: [] }))")
         self.click('[data-a="ch-enviar"]')
         self.pg.wait_for_function("window.__corpo")
@@ -299,13 +299,13 @@ class TestConverse(ChatScreen):
         self.pg.wait_for_function("document.querySelectorAll('.ch-prev').length === 1")
         self.assertTrue(self.pg.evaluate(paste, ["foto", "pdf"]), "uma foto e um PDF de uma vez")
         self.pg.wait_for_function("document.querySelectorAll('.ch-prev').length === 3")
-        self.assertEqual(self.account(".ch-prev .ia-pdf"), 1)
+        self.assertEqual(self.account(".ch-prev .ai-pdf"), 1)
         self.assertEqual(self.pg.get_attribute(".ch-pri", "data-a"), "ch-enviar", "com arquivo, o Enviar")
-        self.assertEqual(self.account(".ch-mais"), 1, "o Adicionar mais continua")
+        self.assertEqual(self.account(".ch-more"), 1, "o Adicionar mais continua")
         self.assertEqual(self.js("T.CH.fonte"), "arquivo")
         self.click('[data-a="ch-enviar"]')
         self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
-        self.assertEqual(self.account(".ch-msg.eu .ch-anexo"), 3, "foram junto com a mensagem")
+        self.assertEqual(self.account(".ch-msg.from-me .ch-attachment"), 3, "foram junto com a mensagem")
 
     def test_falar_junto_com_o_arquivo(self):
         """Com arquivo e a caixa vazia, o Falar ao lado do Enviar; o que se fala vai junto com os arquivos."""
@@ -316,21 +316,21 @@ class TestConverse(ChatScreen):
         self.fake("chatSend", "c => (window.__corpo = c, Promise.resolve({ mensagens: [] }))")
         self.js("""(window.__G = T.Recorder, T.Recorder = class { async start() {} seconds() { return 2; } stop() { return new Int16Array(32000); } cancel() {} }, true)""")
         self.addCleanup(lambda: self.js("(T.Recorder = window.__G, true)"))
-        self.assertEqual(self.account(".ch-falar2"), 0, "sem arquivo, o microfone de sempre")
+        self.assertEqual(self.account(".ch-speak-2"), 0, "sem arquivo, o microfone de sempre")
         self.click('[data-a="ch-menu"]')
         with self.pg.expect_file_chooser() as fc:
             self.click('[data-a="ch-galeria"]')
         fc.value.set_files(files=[{"name": "a.jpg", "mimeType": "image/jpeg", "buffer": JPG}, {"name": "b.jpg", "mimeType": "image/jpeg", "buffer": JPG}])
         self.pg.wait_for_function("document.querySelectorAll('.ch-prev').length === 2")
-        self.assertEqual((self.account(".ch-falar2"), self.pg.get_attribute(".ch-pri", "data-a")), (1, "ch-enviar"), "o Falar ao lado do Enviar")
-        self.assertEqual(self.pg.get_attribute(".ch-falar2", "aria-label"), "Falar: junto com os arquivos")
+        self.assertEqual((self.account(".ch-speak-2"), self.pg.get_attribute(".ch-pri", "data-a")), (1, "ch-enviar"), "o Falar ao lado do Enviar")
+        self.assertEqual(self.pg.get_attribute(".ch-speak-2", "aria-label"), "Falar: junto com os arquivos")
         self.fill_in("#ch-txt", "oi")
-        self.assertEqual(self.account(".ch-falar2"), 0, "escrevendo, só o Enviar")
+        self.assertEqual(self.account(".ch-speak-2"), 0, "escrevendo, só o Enviar")
         self.fill_in("#ch-txt", "")
-        self.assertEqual(self.account(".ch-falar2"), 1, "a caixa vazia, o Falar de novo")
-        self.click(".ch-falar2")
+        self.assertEqual(self.account(".ch-speak-2"), 1, "a caixa vazia, o Falar de novo")
+        self.click(".ch-speak-2")
         self.pg.wait_for_function("window.GERENCIA_TESTE.CH.rec === 'on'")
-        self.assertEqual((self.account(".ch-falar2"), self.account(".ch-prev")), (0, 2), "ouvindo: os arquivos ficam")
+        self.assertEqual((self.account(".ch-speak-2"), self.account(".ch-prev")), (0, 2), "ouvindo: os arquivos ficam")
         self.click('[data-a="ch-mic"]')
         self.pg.wait_for_function("window.__corpo")
         c = self.js("window.__corpo")
@@ -352,13 +352,13 @@ class TestConverse(ChatScreen):
         self.fake("chatSend", "() => new Promise(r => { window.__soltar = () => r({ mensagens: [] }); })")
         self.fill_in("#ch-txt", "oi")
         self.click('[data-a="ch-enviar"]')
-        self.assertEqual(self.account(".ch-pensando"), 1)
+        self.assertEqual(self.account(".ch-thinking"), 1)
         self.assertEqual(self.bubbles()[0], "oi", "a pergunta aparece na hora")
         self.assertTrue(self.pg.locator("#ch-txt").is_enabled())
         self.js("(window.__soltar(), true)")
         self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
         self.wait()
-        self.assertEqual(self.account(".ch-pensando"), 0)
+        self.assertEqual(self.account(".ch-thinking"), 0)
 
     def test_manda_a_tela_e_a_aba(self):
         self.open_(ui={"tab": "caixa"})
@@ -375,7 +375,7 @@ class TestConverse(ChatScreen):
         self.open_chat()
         self.fake("chatSend", "() => Promise.reject(new Error('A IA não respondeu.'))")
         self.submit("quanto gastei?")
-        self.assertEqual(self.text(".ch-pe .msg-erro"), "A IA não respondeu.")
+        self.assertEqual(self.text(".ch-footer .msg-error"), "A IA não respondeu.")
         self.assertEqual(self.pg.input_value("#ch-txt"), "quanto gastei?")
         self.assertEqual(self.account(".ch-msg"), 0, "a pergunta que não foi sai da conversa")
 
@@ -384,32 +384,32 @@ class TestConverse(ChatScreen):
         self.open_chat()
         self.assertEqual(self.bubbles(), ["oi", "Olá, Ana!"])
         self.assertEqual(self.account(".ch-sug"), 0)
-        body = self.pg.locator("#folhas .folha-corpo")
+        body = self.pg.locator("#sheets .dialog-body")
         self.assertGreaterEqual(body.evaluate("e => e.scrollTop + e.clientHeight"), body.evaluate("e => e.scrollHeight") - 2, "rola até a última mensagem")
 
     def test_erro_ao_abrir(self):
         self.open_()
         self.fake("chat", "() => Promise.reject(new Error('fora do ar'))")
-        self.click('.cab-topo [data-a="chat"]')
-        self.pg.wait_for_selector('#folhas [data-a="falta-de-novo"]')
-        self.assertIn("Não consegui abrir a conversa. fora do ar", self.text("#folhas .vazio"))
+        self.click('.header-top [data-a="chat"]')
+        self.pg.wait_for_selector('#sheets [data-a="falta-de-novo"]')
+        self.assertIn("Não consegui abrir a conversa. fora do ar", self.text("#sheets .empty-text"))
         # O que se escreve vai mesmo assim; se também não for, a frase continua no lugar das mensagens de antes
         self.fake("chatSend", "() => Promise.reject(new Error('A IA não respondeu.'))")
         self.submit("quanto gastei?")
-        self.assertEqual(self.text(".ch-pe .msg-erro"), "A IA não respondeu.")
-        self.assertIn("Não consegui abrir a conversa.", self.text("#folhas .vazio"))
+        self.assertEqual(self.text(".ch-footer .msg-error"), "A IA não respondeu.")
+        self.assertIn("Não consegui abrir a conversa.", self.text("#sheets .empty-text"))
         self.assertEqual(self.pg.input_value("#ch-txt"), "quanto gastei?")
         # o Tentar de novo traz as mensagens de antes e não apaga o que está escrito
         self.fake("chat", "async () => ({ mensagens: [{ id: 'm1', papel: 'eu', texto: 'oi' }, { id: 'm2', papel: 'ia', texto: 'Olá, Ana!' }] })")
-        self.click('#folhas [data-a="falta-de-novo"]')
-        self.pg.wait_for_selector("#folhas .ch-msg.ia")
+        self.click('#sheets [data-a="falta-de-novo"]')
+        self.pg.wait_for_selector("#sheets .ch-msg.ai-mark")
         self.assertEqual(self.bubbles(), ["oi", "Olá, Ana!"])
-        self.assertEqual((self.account("#folhas .vazio"), self.pg.input_value("#ch-txt")), (0, "quanto gastei?"))
+        self.assertEqual((self.account("#sheets .empty-text"), self.pg.input_value("#ch-txt")), (0, "quanto gastei?"))
 
     def test_falada_tem_o_microfone_na_bolha(self):
         self.open_(conversation=[{"id": "m1", "papel": "eu", "texto": "oi", "fala": True}, {"id": "m2", "papel": "eu", "texto": "tchau"}])
         self.open_chat()
-        self.assertEqual([self.pg.locator(".ch-msg.eu").nth(i).locator(".ic-s").count() for i in range(2)], [1, 0])
+        self.assertEqual([self.pg.locator(".ch-msg.from-me").nth(i).locator(".ic-s").count() for i in range(2)], [1, 0])
 
 
 class TestAIText(ChatScreen):
@@ -428,7 +428,7 @@ class TestAIText(ChatScreen):
     def test_texto_da_pessoa_escapado(self):
         self.open_(conversation=[{"id": "m1", "papel": "eu", "texto": "<i>oi</i>\nlinha"}])
         self.open_chat()
-        self.assertEqual(self.markup_of(".ch-msg.eu .ch-bolha"), "&lt;i&gt;oi&lt;/i&gt;<br>linha")
+        self.assertEqual(self.markup_of(".ch-msg.from-me .ch-bubble"), "&lt;i&gt;oi&lt;/i&gt;<br>linha")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -437,16 +437,16 @@ class TestActions(ChatScreen):
         self.open_()
         self.open_chat()
         self.submit("gastei 45 no mercado")
-        self.assertEqual(self.text(".ch-acao-t"), "Lançar", "o título do cartão")
+        self.assertEqual(self.text(".ch-action-t"), "Lançar", "o título do cartão")
         # O título de um grupo, como se escreve, sem as maiúsculas espaçadas
-        self.assertEqual(self.js("(s => [s.textTransform, s.letterSpacing, s.fontSize, s.fontWeight])(getComputedStyle(document.querySelector('.ch-acao-t')))"),
+        self.assertEqual(self.js("(s => [s.textTransform, s.letterSpacing, s.fontSize, s.fontWeight])(getComputedStyle(document.querySelector('.ch-action-t')))"),
                          ["none", "normal", "14px", "500"])
-        self.assertIn("Mercado", self.text(".ch-acao"))
-        self.assertIn("hoje · Mercado", self.text(".ch-acao"))
+        self.assertIn("Mercado", self.text(".ch-action"))
+        self.assertIn("hoje · Mercado", self.text(".ch-action"))
         self.confirm()
         l = [x for x in self.data()["lancamentos"] if x["descricao"] == "Mercado"]
         self.assertEqual([(x["valor"], x["data"], x["pago"], x["categoria"], x["conta"]) for x in l], [(45, "2026-11-02", True, "c-mercado", "k-ana")])
-        self.assertEqual(self.texts(".ch-feito"), ["Lançado"])
+        self.assertEqual(self.texts(".ch-completed"), ["Lançado"])
         self.assertEqual(self.notice(), "Lançado")
         self.assertEqual(self.account('[data-a="ch-ok"]'), 0, "confirmado não confirma de novo")
 
@@ -454,7 +454,7 @@ class TestActions(ChatScreen):
         self.open_()
         self.open_chat()
         self.submit("gastei 80 no mercado no cartão")
-        self.assertIn("no cartão", self.text(".ch-acao"))
+        self.assertIn("no cartão", self.text(".ch-action"))
         self.confirm()
         l = next(x for x in self.data()["lancamentos"] if x["descricao"] == "Mercado")
         self.assertEqual((l["cartao"], l["conta"], l["pago"]), (True, "k-ana", False), "no cartão fica para a fatura")
@@ -469,7 +469,7 @@ class TestActions(ChatScreen):
         self.pg.wait_for_timeout(50)
         self.wait()
         self.assertEqual((self.sheet(), self.levels_list()), ("Conversa", 1), "salvar volta para a conversa")
-        self.assertEqual(self.texts(".ch-feito"), ["Lançado"])
+        self.assertEqual(self.texts(".ch-completed"), ["Lançado"])
         self.assertEqual(len([x for x in self.data()["lancamentos"] if x["descricao"] == "Mercado"]), 1)
 
     def test_editar_e_voltar_sem_salvar(self):
@@ -496,13 +496,13 @@ class TestActions(ChatScreen):
         self.open_()
         self.open_chat()
         self.submit("paguei a luz, 190 reais")
-        card = self.text(".ch-acao")
+        card = self.text(".ch-action")
         self.assertIn("vence 20/11 · conta de R$ 180,00", card)
         self.assertIn("R$ 190,00", card)
         self.confirm()
         light_power = next(x for x in self.data()["lancamentos"] if x["id"] == "l-luz")
         self.assertEqual((light_power["pago"], light_power["valor"]), (True, 190))
-        self.assertEqual((self.texts(".ch-feito"), self.notice()), (["Pago"], "Pagamento confirmado"))
+        self.assertEqual((self.texts(".ch-completed"), self.notice()), (["Pago"], "Pagamento confirmado"))
 
     def test_pagar_a_conta_sem_valor_pergunta_quanto(self):
         """O Confirmar da Conversa gravava R$ 0,00."""
@@ -520,11 +520,11 @@ class TestActions(ChatScreen):
         self.open_chat()
         self.submit("paguei a luz")
         self.click('[data-a="ch-editar"]')
-        self.assertEqual((self.sheet(), self.levels_list(), self.pg.input_value("#pg-v")), ("Confirmar pagamento", 2, "180,00"))
+        self.assertEqual((self.sheet(), self.levels_list(), self.pg.input_value("#pay-v")), ("Confirmar pagamento", 2, "180,00"))
         self.click('[data-a="pg-ok"]')
         self.pg.wait_for_timeout(50)
         self.wait()
-        self.assertEqual((self.sheet(), self.texts(".ch-feito")), ("Conversa", ["Pago"]))
+        self.assertEqual((self.sheet(), self.texts(".ch-completed")), ("Conversa", ["Pago"]))
 
     def test_pagar_fixo_do_mes_ainda_nao_lancado(self):
         d = base(bancos=BANKS, recorrencias=[{"id": "r-net", "tipo": "despesa", "descricao": "Internet", "valor": 120, "dia": 25, "inicio": "2026-11", "categoria": "c-contas"}])
@@ -555,7 +555,7 @@ class TestActions(ChatScreen):
             return { mensagens: JSON.parse(JSON.stringify(T.CHAT_DEMO)) }; }, true)""")
         self.addCleanup(lambda: self.js("(T.api.chatSend = T.api.__c, true)"))
         self.submit("paguei a fatura do azul")
-        self.assertEqual(self.text(".ch-acao-t"), "Pagar fatura")
+        self.assertEqual(self.text(".ch-action-t"), "Pagar fatura")
         self.confirm()
         self.assertTrue(next(x for x in self.data()["lancamentos"] if x["id"] == "k1")["pago"])
         self.assertEqual(self.notice(), "Fatura paga")
@@ -568,15 +568,15 @@ class TestActions(ChatScreen):
         self.js("""(T.CHAT_DEMO.push({ id: 'a1', papel: 'ia', texto: 'Marco a fatura.', acoes: { pagar: [{ id: 'f:k-ana|2026-11-12',
             descricao: 'Fatura Banco Azul · Ana', vencimento: '2026-11-12', valor_conta: 60, valor: 75.5, tipo: 'fatura' }] } }), true)""")
         self.open_chat()
-        self.assertIn("conta de R$ 60,00", self.text(".ch-acao"))
+        self.assertIn("conta de R$ 60,00", self.text(".ch-action"))
         self.confirm()
         self.assertEqual((self.sheet(), self.pg.input_value("#pf-v")), ("Pagar fatura", "75,50"))
         self.assertIn("Faltam R$ 15,50 aqui.", self.sheet_text())
-        self.click('.folha-cab [data-a="fechar"]')
+        self.click('.dialog-header [data-a="fechar"]')
         self.assertEqual(self.sheet(), "Conversa", "volta para a conversa, nada pago")
         self.click('[data-a="ch-editar"]')
         self.assertEqual(self.sheet(), "Pagar fatura")
-        self.click('.folha-pe [data-a="pf-ok"]')
+        self.click('.dialog-footer [data-a="pf-ok"]')
         self.assertEqual((self.sheet(), self.notice()), ("Conversa", "Fatura paga"))
         self.assertEqual(sorted((l["descricao"], l["valor"]) for l in self.data()["lancamentos"] if l.get("fatura") == "2026-11-12"),
                          [("Diferença da fatura", 15.5), ("Farmácia", 60)])
@@ -588,7 +588,7 @@ class TestActions(ChatScreen):
             { id: 'l-luz', descricao: 'Luz', vencimento: '2026-11-20', valor_conta: 180, valor: 180, tipo: 'conta' },
             { id: 'l-agua', descricao: 'Água', vencimento: '2026-11-21', valor_conta: 90, valor: 90, tipo: 'conta' }] } }), true)""")
         self.open_chat()
-        self.assertEqual(self.account(".ch-acao"), 2)
+        self.assertEqual(self.account(".ch-action"), 2)
         self.pg.locator('[data-a="ch-ok"]').nth(0).click()
         self.wait()
         self.pg.wait_for_timeout(50)
@@ -599,12 +599,12 @@ class TestActions(ChatScreen):
         self.open_()
         self.open_chat()
         self.submit("apliquei 300 no cdb azul")
-        self.assertIn("Aplicar em CDB Azul", self.text(".ch-acao"))
-        self.assertIn("R$ 1.000,00 → R$ 1.300,00", self.text(".ch-acao"))
+        self.assertIn("Aplicar em CDB Azul", self.text(".ch-action"))
+        self.assertIn("R$ 1.000,00 → R$ 1.300,00", self.text(".ch-action"))
         self.confirm()
         self.assertEqual(self.data()["investimentos"][0]["valor"], 1300)
         self.assertEqual(self.notice(), "Aporte aplicado")
-        self.assertNotIn("→", self.text(".ch-acao"), "confirmado não recalcula o antes → depois")
+        self.assertNotIn("→", self.text(".ch-action"), "confirmado não recalcula o antes → depois")
 
     def test_investimento_editar_abre_conferir_investimentos(self):
         self.open_()
@@ -615,7 +615,7 @@ class TestActions(ChatScreen):
         self.click('[data-a="ia-salvar"]')
         self.pg.wait_for_timeout(50)
         self.wait()
-        self.assertEqual((self.sheet(), self.texts(".ch-feito")), ("Conversa", ["Atualizado"]))
+        self.assertEqual((self.sheet(), self.texts(".ch-completed")), ("Conversa", ["Atualizado"]))
         self.assertEqual(self.data()["investimentos"][0]["valor"], 1300)
 
     def test_saldo_novo(self):
@@ -623,7 +623,7 @@ class TestActions(ChatScreen):
         self.js("""(T.CHAT_DEMO.push({ id: 'a1', papel: 'ia', texto: 'Atualizo.', acoes: { investimentos: [
             { existente: 'i1', nome: 'CDB Azul', banco: '', tipo: 'cdb', valor: 1500, aporte: 0, indexador: 'parado', taxa: 0, vencimento: '', liquidez: 'vencimento', dono: '', confianca: 'alta' }] } }), true)""")
         self.open_chat()
-        self.assertIn("Saldo de CDB Azul", self.text(".ch-acao"))
+        self.assertIn("Saldo de CDB Azul", self.text(".ch-action"))
         self.confirm()
         self.assertEqual((self.data()["investimentos"][0]["valor"], self.notice()), (1500, "Investimento atualizado"))
 
@@ -632,7 +632,7 @@ class TestActions(ChatScreen):
         self.open_(conversation=[{"id": "a1", "papel": "ia", "texto": "x", "acoes": action, "estado": {"lancamentos": "feito"}},
                              {"id": "a2", "papel": "ia", "texto": "y", "acoes": action, "estado": {"lancamentos": "dispensado"}}])
         self.open_chat()
-        self.assertEqual(self.texts(".ch-feito"), ["Lançado", "Deixado de lado"])
+        self.assertEqual(self.texts(".ch-completed"), ["Lançado", "Deixado de lado"])
         self.assertEqual(self.account('[data-a="ch-ok"]'), 0)
 
     def test_falha_ao_marcar_nao_desfaz_o_que_foi_feito(self):
@@ -641,7 +641,7 @@ class TestActions(ChatScreen):
         self.submit("gastei 45 no mercado")
         self.fake("chatDoAction", "() => Promise.reject(new Error('fora'))")
         self.confirm()
-        self.assertEqual(self.texts(".ch-feito"), ["Lançado"], "o cartão fica marcado aqui")
+        self.assertEqual(self.texts(".ch-completed"), ["Lançado"], "o cartão fica marcado aqui")
         self.assertTrue(any(x["descricao"] == "Mercado" for x in self.data()["lancamentos"]))
 
 
@@ -657,7 +657,7 @@ class TestDialog(ChatScreen):
         self.open_()
         self.open_chat()
         self.submit("oi")
-        self.click('.folha-cab [data-a="fechar"]')
+        self.click('.dialog-header [data-a="fechar"]')
         self.assertEqual(self.levels_list(), 0)
         self.open_chat()
         self.assertEqual(self.bubbles()[0], "oi")
@@ -738,7 +738,7 @@ class TestDictate(ChatScreen):
         self.click('[data-a="ch-mic"]')
         self.pg.wait_for_function("window.GERENCIA_TESTE.CH.rec === 'on'")
         self.click('[data-a="ch-mic"]')
-        self.assertEqual(self.text(".ch-pe .msg-erro"), "Não ouvi nada. Toque no microfone e fale.")
+        self.assertEqual(self.text(".ch-footer .msg-error"), "Não ouvi nada. Toque no microfone e fale.")
         self.assertEqual(self.account(".ch-msg"), 0)
 
     def test_cancelar_enquanto_ouve_nao_manda_nada(self):
@@ -760,7 +760,7 @@ class TestDictate(ChatScreen):
         self.click('[data-a="ch-mic-cancelar"]')
         self.wait()
         self.assertEqual((self.js("T.CH.rec"), self.js("T.CHG"), self.js("window.__cancelou"), self.js("window.__ouviu")), ("off", None, 1, 0))
-        self.assertEqual((self.account(".ch-msg"), self.account(".ch-pe .msg-erro")), (0, 0), "nada foi enviado, e sem aviso de erro")
+        self.assertEqual((self.account(".ch-msg"), self.account(".ch-footer .msg-error")), (0, 0), "nada foi enviado, e sem aviso de erro")
         self.assertEqual((self.account('[data-a="ch-mic-cancelar"]'), self.account(".ch-clip"), self.pg.get_attribute(".ch-pri", "data-a")), (0, 1, "ch-mic"), "a caixa volta ao normal")
         self.assertFalse(self.pg.locator("#ch-txt").is_disabled())
         self.click('[data-a="ch-mic"]')

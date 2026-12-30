@@ -15,16 +15,16 @@ PE = """() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1),
     semIcone: bs.filter((b) => !b.querySelector('svg') || !b.querySelector('svg').getClientRects().length).length,
     cortados: bs.filter((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map((b) => b.textContent.trim()) }; }"""
 # a janela que ainda sobe é medida menor do que é (sem a linha do pé, que anda com a rolagem e nunca acaba)
-STOP_POINT = "() => Promise.allSettled([...document.querySelectorAll('dialog[open]')].flatMap((d) => d.getAnimations({ subtree: true })).filter((a) => a.animationName !== 'pe-linha').map((a) => a.finished))"
+STOP_POINT = "() => Promise.allSettled([...document.querySelectorAll('dialog[open]')].flatMap((d) => d.getAnimations({ subtree: true })).filter((a) => a.animationName !== 'footer-line').map((a) => a.finished))"
 TABS = """() => { const b = document.querySelector('.more-tabs'), q = b.getBoundingClientRect(), ts = [...b.querySelectorAll('[role=tab]')], s = b.querySelector('[aria-selected="true"]').getBoundingClientRect();
   return { icones: ts.filter((t) => t.querySelector('.ic').getClientRects().length).length, letra: [...new Set(ts.map((t) => getComputedStyle(t).fontSize))].join(), rola: b.scrollWidth > b.clientWidth + 1,
     cortadas: ts.filter((t) => t.scrollWidth > t.clientWidth + 1).length, aVista: s.left >= q.left - 1 && s.right <= q.right + 1, n: ts.length }; }"""
 # em cada cartão aberto: o espaço em cima da primeira coisa à vista e o que fica embaixo da última (as letras contam, não a caixa delas)
-BREATHING_ROOM = """() => [...document.querySelectorAll('#view .panel')].filter((c) => c.offsetParent && !c.classList.contains('fechada')).map((c) => { const q = c.getBoundingClientRect(); let a = 1e9, z = -1e9;
+BREATHING_ROOM = """() => [...document.querySelectorAll('#view .panel')].filter((c) => c.offsetParent && !c.classList.contains('folded')).map((c) => { const q = c.getBoundingClientRect(); let a = 1e9, z = -1e9;
   const soma = (r) => { if (r.width > 2 && r.height > 2) { a = Math.min(a, r.top); z = Math.max(z, r.bottom); } };
   const anda = (n) => { for (const x of n.childNodes) {
     if (x.nodeType === 3) { if (x.textContent.trim()) { const g = document.createRange(); g.selectNode(x); for (const r of g.getClientRects()) soma(r); } continue; }
-    if (x.nodeType !== 1 || !x.getClientRects().length || x.matches('select.fora, .sr, .sr-only') || (x.checkVisibility && !x.checkVisibility())) continue;
+    if (x.nodeType !== 1 || !x.getClientRects().length || x.matches('select.outside, .sr, .sr-only') || (x.checkVisibility && !x.checkVisibility())) continue;
     const s = getComputedStyle(x), pinta = x.matches('svg, button, input, textarea, summary, .switch') || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || (parseFloat(s.borderBottomWidth) > 0 && s.borderBottomStyle !== 'none');
     if (pinta) soma(x.getBoundingClientRect()); if (!x.matches('svg')) anda(x); } };
   anda(c); return [c.id || c.querySelector('h2').textContent.trim(), Math.round(a - q.top), Math.round(q.bottom - z)]; })"""
@@ -57,15 +57,15 @@ async def dialogs(r, b):
         r.check(await pg.evaluate(OVERFLOW), f"{tag} o Mover: nada passa da largura")
         await r.shot(pg, f"mover-{size}")
         await pg.click("dialog.modal .dlg-h [data-x]")
-        if await pg.locator("dialog.sair[open]").count():  # mudou o cômodo sem mover: pergunta
+        if await pg.locator("dialog.leave[open]").count():  # mudou o cômodo sem mover: pergunta
             await foot(r, pg, f"{tag} Salvar as mudanças?", ["Descartar", "Salvar"])
-            await pg.click('dialog.sair [data-r="descartar"]')
+            await pg.click('dialog.leave [data-r="descartar"]')
         await pg.wait_for_selector("dialog.modal", state="detached")
         # o Identificar com IA: a dica com o nome dela, a categoria em botões e o Salvar
         await pg.click('dialog.sheet [data-act="item-identificar"]')
         await pg.wait_for_selector("#id-cat-g .pk", timeout=15000)
         await foot(r, pg, f"{tag} o Identificar", ["Salvar"])
-        r.eq([(await pg.text_content('label[for="id-dica"]')).strip(), await pg.locator("#id-cat-g .pk").count(), await pg.locator("#id-cat-g .pk.on").count()], ["Dica para a IA", await pg.locator("#id-cat option").count(), 1], f"{tag} o Identificar: a dica com o nome em cima, e a categoria marcada entre todas")
+        r.eq([(await pg.text_content('label[for="id-tip"]')).strip(), await pg.locator("#id-cat-g .pk").count(), await pg.locator("#id-cat-g .pk.on").count()], ["Dica para a IA", await pg.locator("#id-cat option").count(), 1], f"{tag} o Identificar: a dica com o nome em cima, e a categoria marcada entre todas")
         await pg.locator("#id-cat-g .pk", has_text="Livros").click()
         r.eq(await pg.input_value("#id-cat"), "livros", f"{tag} o Identificar: um toque escolhe a categoria")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} o Identificar: nada passa da largura")
@@ -140,9 +140,9 @@ async def highlight(r, b):
         ctx, pg = await r.page(b, "c390", theme_name)
         await r.open(pg, "#/config/dados", 'input[data-busca="config"]')
         await pg.fill('#view input[data-busca="config"]', "backup")
-        await pg.wait_for_function("() => window.CSS && CSS.highlights && CSS.highlights.get('busca-rapida') && CSS.highlights.get('busca-rapida').size > 1", timeout=5000)
+        await pg.wait_for_function("() => window.CSS && CSS.highlights && CSS.highlights.get('search-quick') && CSS.highlights.get('search-quick').size > 1", timeout=5000)
         m = await pg.evaluate("""() => { const p = document.createElement('i'); p.style.color = 'var(--ink)'; document.body.append(p); const ink = getComputedStyle(p).color; p.remove();
-          return [ink, [...new Set([...document.querySelectorAll('#view .btn, #view p, #view h2')].filter((e) => e.getClientRects().length).map((e) => getComputedStyle(e, '::highlight(busca-rapida)').color))]]; }""")
+          return [ink, [...new Set([...document.querySelectorAll('#view .btn, #view p, #view h2')].filter((e) => e.getClientRects().length).map((e) => getComputedStyle(e, '::highlight(search-quick)').color))]]; }""")
         r.eq(m[1], [m[0]], f"[{theme_name}] a palavra procurada com a mesma cor de ler no botão verde, na frase e no título")
         await r.shot(pg, f"realce-{theme_name}")
         await ctx.close()

@@ -10,8 +10,8 @@ import { IC_PERSON, ICON_USERS_BUTTON } from "./fuel.js";
 import { toastDoes } from "./list.js";
 
 document.addEventListener('click', function(e){
-  if (!e.target.closest || !e.target.closest('#opAtalhoCopiar')) return;
-  var inp = document.getElementById('opAtalhoC');
+  if (!e.target.closest || !e.target.closest('#option-shortcut-copy')) return;
+  var inp = document.getElementById('option-shortcut-c');
   var failed = function(){ inp.focus(); inp.select(); toast('Toque e segure no texto para copiar'); };
   try {
     navigator.clipboard.writeText(inp.value).then(function(){ toast('Caminho copiado'); }, failed);
@@ -24,13 +24,13 @@ function renderAccess(error){
   sec.hidden = MODE !== 'addon' || !manages() || !!(A && !A.administra);
   if (sec.hidden) return;
   if (!A){ draw(error ? html`<p class="sec-meta">${error}</p><div class="row-form"><button type="button" class="ghost big" data-acesso-de-novo>${bIc('refresh')}Tentar de novo</button></div>`
-    : html`<p class="sec-meta">Procurando os logins da casa…</p>`, $('opAcessoC')); return; }
+    : html`<p class="sec-meta">Procurando os logins da casa…</p>`, $('option-access-c')); return; }
   var bt = function(a, v, on, ic, name, stuck){ return html`<button type="button" class="pick" ${attrs({['data-' + a]:v})} aria-pressed="${on}" ?disabled=${stuck}>${ic}<span>${name}</span></button>`; };
   var cad = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.LOCK)}</svg>`;
   draw(html`<div class="picks c2" role="group" aria-label="Quem abre este módulo">${bt('acesso-todos', '1', A.todos, ICON_USERS_BUTTON, 'Todos da casa')}${bt('acesso-todos', '', !A.todos, IC_PERSON, 'Só alguns')}</div>${
-    A.todos ? '' : html`<div class="sub-op"><div class="sub-box"><div class="group"><h3 id="lbl-opAcesso">Quem pode abrir</h3><div class="picks" role="group" aria-labelledby="lbl-opAcesso">${
+    A.todos ? '' : html`<div class="sub-op"><div class="sub-box"><div class="group"><h3 id="lbl-op-access">Quem pode abrir</h3><div class="picks" role="group" aria-labelledby="lbl-op-access">${
       A.logins.map(function(u){ return bt('acesso-quem', u.id, u.pode, u.admin ? cad : IC_PERSON, u.nome, u.admin); })}</div
-      ><p class="sec-meta op-porque">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div></div>`}`, $('opAcessoC'));
+      ><p class="sec-meta op-why">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div></div>`}`, $('option-access-c'));
 }
 export function loadsAccess(){
   renderAccess();
@@ -48,7 +48,7 @@ function changeAccess(body, msg){
   goes(body, msg, function(){ goes(back, 'Desfeito'); });
 }
 document.addEventListener('click', function(e){
-  var b = e.target.closest && e.target.closest('#opAcessoC button');
+  var b = e.target.closest && e.target.closest('#option-access-c button');
   if (!b) return;
   if (b.dataset.acessoDeNovo != null){ loadsAccess(); return; }
   if (b.dataset.acessoTodos != null){ var t = !!b.dataset.acessoTodos; if (t !== ACCESS.todos) changeAccess({todos:t}, t ? 'Todos da casa abrem o EconomIA' : 'Só quem você escolher abre o EconomIA'); return; }

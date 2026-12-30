@@ -38,18 +38,18 @@ export function aiUsageChart(u, kindName, block) {
   // os pedidos ao CorrerIA neste mês (as entidades dele, também pelo nome, como as do Manual e recall)
   const central = e => !!IA_CENTRAL[e] || Object.values(IA_CENTRAL).includes(e);
   const requests = Object.entries(m.entities || {}).reduce((s, [e, n]) => s + (central(e) ? +n || 0 : 0), 0);
-  const board = (k, v, s) => boardUsage(k, v, s, ' din');
+  const board = (k, v, s) => boardUsage(k, v, s, ' money-tile');
   const grandTotal = val => Object.entries(kinds.reduce((g, [k, t]) => { const n = kindName(k); g[n] = (g[n] || 0) + val(t); return g; }, {})).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  const bar = (n, max) => html`<span class="iag-bar" aria-hidden="true"><i style="width:${max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round(n / max * 100)) : 0}%"></i></span>`;
-  const integer = k => excerpts(k, /\S*-\S*/g, ([w]) => html`<span class="iag-nq">${w}</span>`);  // o que tem hífen fica inteiro
-  const bars = (labelText, lin, fmt) => html`<ul class="iag-barras" aria-label="${labelText}">${lin.map(([k, v]) => html`<li><span class="iag-n">${integer(k)}</span>${bar(v, lin[0][1])}<span class="iag-v">${fmt(v)}</span></li>`)}</ul>`;
+  const bar = (n, max) => html`<span class="ai-chart-bar" aria-hidden="true"><i style="width:${max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round(n / max * 100)) : 0}%"></i></span>`;
+  const integer = k => excerpts(k, /\S*-\S*/g, ([w]) => html`<span class="ai-chart-nq">${w}</span>`);  // o que tem hífen fica inteiro
+  const bars = (labelText, lin, fmt) => html`<ul class="ai-chart-bars" aria-label="${labelText}">${lin.map(([k, v]) => html`<li><span class="ai-chart-n">${integer(k)}</span>${bar(v, lin[0][1])}<span class="ai-chart-v">${fmt(v)}</span></li>`)}</ul>`;
   const byAI = usageCostRows(kinds, k => k, 'ia').filter(x => x.usd > 0), total = byAI.reduce((s, x) => s + x.usd, 0) || 1;
-  const color = n => (n.startsWith('Claude') ? 'iag-c' : n.startsWith('Gemini') ? 'iag-gem' : n.startsWith('ChatGPT') ? 'iag-gpt' : 'iag-o');
-  return html`<div class="uso-tiles iag-ts">${board('Custo do mês', shortUsd(month), `previsão: ${shortUsd(month / now.getDate() * nDays)}`)}${board('Tokens do mês', thousandTokens(tokens), usageRequests(requests))}${board('Hoje', shortUsd(usd(u.today)), `7 dias: ${shortUsd(usd(u.week))}`)}</div>
-    <div class="iag-graf">
+  const color = n => (n.startsWith('Claude') ? 'iag-c' : n.startsWith('Gemini') ? 'ai-chart-gem' : n.startsWith('ChatGPT') ? 'ai-chart-gpt' : 'ai-chart-o');
+  return html`<div class="usage-tiles ai-chart-ts">${board('Custo do mês', shortUsd(month), `previsão: ${shortUsd(month / now.getDate() * nDays)}`)}${board('Tokens do mês', thousandTokens(tokens), usageRequests(requests))}${board('Hoje', shortUsd(usd(u.today)), `7 dias: ${shortUsd(usd(u.week))}`)}</div>
+    <div class="ai-chart-figure">
       ${block('custo', 'Custo por tipo', bars('Custo por tipo', grandTotal(t => +t.usd || 0), shortUsd))}
-      ${block('ia', 'Custo por IA', html`<div class="iag-div" aria-hidden="true">${byAI.map(x => html`<i class="${color(x.nome)}" style="flex:${Math.max(1, Math.round(x.usd / total * 100))}"></i>`)}</div>
-        <ul class="iag-leg">${byAI.map(x => html`<li><i class="${color(x.nome)}" aria-hidden="true"></i><span>${x.nome} · ${shortUsd(x.usd)} (${Math.round(x.usd / total * 100)}%)</span></li>`)}</ul>`)}
-      ${block('tokens', 'Tokens por tipo', bars('Tokens por tipo', grandTotal(t => +t.tokens || 0), thousandTokens), ' iag-larga')}
+      ${block('ia', 'Custo por IA', html`<div class="ai-chart-div" aria-hidden="true">${byAI.map(x => html`<i class="${color(x.nome)}" style="flex:${Math.max(1, Math.round(x.usd / total * 100))}"></i>`)}</div>
+        <ul class="ai-chart-leg">${byAI.map(x => html`<li><i class="${color(x.nome)}" aria-hidden="true"></i><span>${x.nome} · ${shortUsd(x.usd)} (${Math.round(x.usd / total * 100)}%)</span></li>`)}</ul>`)}
+      ${block('tokens', 'Tokens por tipo', bars('Tokens por tipo', grandTotal(t => +t.tokens || 0), thousandTokens), ' ai-chart-wide')}
     </div>`;
 }

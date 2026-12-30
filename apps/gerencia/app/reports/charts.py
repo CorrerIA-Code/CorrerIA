@@ -25,22 +25,22 @@ common.REPORT_ICONS.update({
 common.IC_SUMMARY.update({"Saldo em caixa": "wallet", "Renda comprometida": "percent", "Quanto sobrou": "wallet", "Uso do limite": "card",
                   **{f"Saiu em {m}": "minus" for m in charts.LONG_MONTHS}})
 SIGNAL_REL = {"ruim": "Atenção", "bom": "Bom"}
-CSS_CHART = """main,.relatorio{--ruim:#cf222e;--bom:#1a7f37}
-.relatorio.escuro{--ruim:#ff7b72;--bom:#3fb950}
-.graf{display:block;width:100%;height:auto;margin:6px auto 4px;font-family:Barlow,system-ui,sans-serif}
+CSS_CHART = """main,.report{--poor-tone:#cf222e;--good-tone:#1a7f37}
+.report.dark{--poor-tone:#ff7b72;--good-tone:#3fb950}
+.chart-figure{display:block;width:100%;height:auto;margin:6px auto 4px;font-family:Barlow,system-ui,sans-serif}
 .gtx{margin:8px 0 2px;font-size:14px}
 .gnota{margin:4px 0 6px;color:var(--mut);font-size:12.5px}
 .sin{font:600 12.5px/1 Barlow,sans-serif !important;padding:5px 10px;border-radius:99px;align-self:center}
-.sin.ruim{color:var(--ruim);background:color-mix(in srgb,var(--ruim) 14%,transparent)}
-.sin.bom{color:var(--bom);background:color-mix(in srgb,var(--bom) 14%,transparent)}
+.sin.ruim{color:var(--poor-tone);background:color-mix(in srgb,var(--poor-tone) 14%,transparent)}
+.sin.bom{color:var(--good-tone);background:color-mix(in srgb,var(--good-tone) 14%,transparent)}
 .gleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);justify-content:center}
 .gleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .gcart{display:flex;align-items:center;gap:14px;margin:12px 0 0}
-.gcart .graf{width:66px;margin:0;flex:none}
+.gcart .chart-figure{width:66px;margin:0;flex:none}
 .gcart b{display:block;font-size:15px}
 .gcart span{color:var(--mut);font-size:13px}
-.irt tr.pes td{padding-top:14px;font-weight:600;font-size:16px;border-bottom-color:var(--linha)}
-.irt tr:first-child.pes td{padding-top:4px}
+.irt tr.footers td{padding-top:14px;font-weight:600;font-size:16px;border-bottom-color:var(--rule-line)}
+.irt tr:first-child.footers td{padding-top:4px}
 .irt tr.nt td{color:var(--mut);font-size:13px}
 .gnota a{color:var(--at);font-weight:600}"""
 
@@ -48,7 +48,7 @@ CSS_CHART = """main,.relatorio{--ruim:#cf222e;--bom:#1a7f37}
 def _legend_color(c):
     if c.endswith("~"):  # a parte prevista: a cor mais clara
         return f"color-mix(in srgb,{_legend_color(c[:-1])} 45%,transparent)"
-    return {"a": "var(--a)", "ruim": "var(--ruim)", "bom": "var(--bom)", "mut": "var(--mut)"}.get(c) or chart_output.FIXED_COLORS.get(c) or c
+    return {"a": "var(--a)", "ruim": "var(--poor-tone)", "bom": "var(--good-tone)", "mut": "var(--mut)"}.get(c) or chart_output.FIXED_COLORS.get(c) or c
 
 
 def report_charts_data(d, today=None, usage=None, now=None, with_hours=False, tax_year=None, **size):
@@ -118,7 +118,7 @@ def _charts_part(r, e):
                 body += chart_output.svg(c["faturas"], f"Faturas de {c['nome']}")
                 body += chart_output.svg(c["historico"], f"Uso do limite de {c['nome']}") if c["historico"] else ""
         elif b["vazio"]:
-            body += f'<p class="vazio">{e(b["vazio"])}</p>'
+            body += f'<p class="empty-text">{e(b["vazio"])}</p>'
         else:
             body += chart_output.svg(b["desenho"], b["titulo"])
             if b["legenda"]:
@@ -130,13 +130,13 @@ def _charts_part(r, e):
         rows = "".join(f"<tr><td>{e(m)}</td><td class=n>{brl(a)}</td><td class=n>{brl(b)}</td><td class=n>{brl(c)}</td><td class=n>{brl(s)}</td></tr>"
                          for m, a, b, c, s in r["fluxo"])
         by["fluxo"] = (f"<section><h2><span><span class=hic>{common.svg_rel('fluxo')}</span>Fluxo de caixa mensal</span></h2>"
-                        f"<div class=rola><table><thead><tr><th>Mês</th><th class=n>Entrou</th><th class=n>Saiu</th><th class=n>Sobrou</th><th class=n>Saldo</th></tr></thead>"
+                        f"<div class=scroll><table><thead><tr><th>Mês</th><th class=n>Entrou</th><th class=n>Saiu</th><th class=n>Sobrou</th><th class=n>Saldo</th></tr></thead>"
                         f"<tbody>{rows}</tbody></table></div><p class=\"gnota\">Os meses fechados, pela data do caixa (os aportes contam como sobra); o saldo em caixa no fim de cada um.</p></section>")
     if r.get("imposto"):
         def row(t, text, sub, value):
             if t == "nota":
                 return f"<tr class=nt><td colspan=2>{e(text)}</td></tr>"
-            return f"<tr{' class=pes' if t == 'pessoa' else ''}><td>{e(text)}{f'<small>{e(sub)}</small>' if sub else ''}</td><td class=n>{e(value)}</td></tr>"
+            return f"<tr{' class=footers' if t == 'pessoa' else ''}><td>{e(text)}{f'<small>{e(sub)}</small>' if sub else ''}</td><td class=n>{e(value)}</td></tr>"
         page = tables.address("health_expenses")
         rules = f'<a href="{e(page)}" target="_blank" rel="noopener">Ver as regras na Receita</a>' if page else "As regras estão no site da Receita, em Despesas dedutíveis."
         by["imposto"] = (f"<section><h2><span><span class=hic>{common.svg_rel('receipt')}</span>{TIT_IR} {r['imposto']['ano'] + 1}</span></h2>"
@@ -150,7 +150,7 @@ def _charts_part(r, e):
         by["apontamento"].append(f"<section><h2><span><span class=hic>{common.svg_rel('clock')}</span>Horas de {e(m['mes'])}</span></h2>"
                                   f"<table><thead><tr>{hdr}</tr></thead>"
                                   f"<tbody>{rows}</tbody></table><p class=\"gnota\">Total: {e(m['total'])}{salt}.</p></section>")
-    empty = f'\n<p class="vazio">{CHART_EMPTY}</p>' if r["vazio"] and r["ordem"] else ""
+    empty = f'\n<p class="empty-text">{CHART_EMPTY}</p>' if r["vazio"] and r["ordem"] else ""
     return wealth.cards_html(r, by) + empty + f"\n{common.BRAND}"
 
 
@@ -165,17 +165,17 @@ def generate_charts_report(d, theme_name=None, part=False, usage=None, with_hour
         wid = charts.W
     r = report_charts_data(d, usage=usage, with_hours=with_hours, tax_year=tax_year, W=wid, letter=charts.FONT)
     e = html.escape
-    header = (f'<header class="cab">{common.SVG_ICON}<div><div class="app"><span class="wm">Gerenc<b>IA</b></span> · finanças</div>'
+    header = (f'<header class="header">{common.SVG_ICON}<div><div class="app"><span class="wm">Gerenc<b>IA</b></span> · finanças</div>'
                  f'<h1>Relatório</h1><p>{e(r["contagem"])} · {r["gerado"]}</p></div></header>')
-    light = f"--at:{r['cor_letra']};" "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;--linha2:#eef1f4;--borda:#d6dbe2;--seg:#e9edf1"
-    dark_tone = "--at:var(--a);--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;--linha2:#1f2732;--borda:#334051;--seg:#0b0f14"
+    light = f"--at:{r['cor_letra']};" "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--rule-line:#e3e7ec;--rule-line-2:#eef1f4;--border:#d6dbe2;--seg:#e9edf1"
+    dark_tone = "--at:var(--a);--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--rule-line:#2a3340;--rule-line-2:#1f2732;--border:#334051;--seg:#0b0f14"
     body = header + "\n" + _charts_part(r, e)
     if part:
         go_to = r["imposto"] or {}
         choices = {"pdf": chart_report_name(), "cartoes": r["cartoes"], "ano_ir": go_to.get("ano"), "anos_ir": go_to.get("anos") or []}
         return (f'<style>:host{{display:block;--a:{r["cor"]};{dark_tone if theme_name == "escuro" else light};color:var(--fg);'
                 f'font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}\n*{{box-sizing:border-box}}\n'
-                f'{wealth.CSS_REPORT}\n{CSS_CHART}</style><div class="relatorio{" escuro" if theme_name == "escuro" else ""}" '
+                f'{wealth.CSS_REPORT}\n{CSS_CHART}</style><div class="report{" dark" if theme_name == "escuro" else ""}" '
                 f'data-escolhas="{e(json.dumps(choices, ensure_ascii=False))}">{body}\n</div>').encode("utf-8")
     theme_script = "" if theme_name else """<script>try{var h=parent!==window?parent.document.querySelector('home-assistant'):null,m=h&&h.hass&&h.hass.themes?h.hass.themes.darkMode:null;
 if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'dark':'light')}catch(e){}</script>"""
@@ -188,21 +188,21 @@ if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'da
 :root{{--a:{r['cor']};{light};color-scheme:light}}
 :root[data-theme="dark"]{{{dark_tone};color-scheme:dark}}
 @media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{dark_tone};color-scheme:dark}}}}
-:root[data-theme="dark"] main{{--ruim:#ff7b72;--bom:#3fb950}}
+:root[data-theme="dark"] main{{--poor-tone:#ff7b72;--good-tone:#3fb950}}
 @font-face{{font-family:Barlow;font-weight:400;src:url(fonts/barlow-400.woff2) format("woff2")}}
 @font-face{{font-family:Barlow;font-weight:600;src:url(fonts/barlow-600.woff2) format("woff2")}}
 @font-face{{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}}
 *{{box-sizing:border-box}}
 body{{font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);margin:0;padding:20px 16px 48px}}
 main{{max-width:860px;margin:0 auto}}
-.barra{{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}}
-.barra a{{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--borda);background:var(--card);color:var(--fg);text-decoration:none}}
-.barra a.pri{{background:var(--a);border-color:transparent;color:#0b0f14}}
+.meter-bar{{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}}
+.meter-bar a{{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg);text-decoration:none}}
+.meter-bar a.pri{{background:var(--a);border-color:transparent;color:#0b0f14}}
 {wealth.CSS_REPORT}
 {CSS_CHART}
-@media print{{:root,:root[data-theme],:root:not([data-theme="light"]){{{light};--bg:#fff;color-scheme:light}} .barra{{display:none}} body{{padding:0}} section,.marca{{break-inside:avoid-page}}}}
+@media print{{:root,:root[data-theme],:root:not([data-theme="light"]){{{light};--bg:#fff;color-scheme:light}} .meter-bar{{display:none}} body{{padding:0}} section,.brand-mark{{break-inside:avoid-page}}}}
 </style></head><body><main>
-<div class="barra"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio-graficos.pdf" download="{chart_report_name()}" onclick="{common.DOWNLOAD}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
+<div class="meter-bar"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio-graficos.pdf" download="{chart_report_name()}" onclick="{common.DOWNLOAD}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
 {body}
 </main></body></html>""".encode("utf-8")
 

@@ -18,9 +18,9 @@
   --on-accent:#16220F;
   --accent-ink:#3F7A17;
   --accent-text:var(--accent-ink);  /* e a da letra, nos textos, nos ícones e nos contornos */
-  --suave-claro:#ECF8E5;
-  --suave-escuro:#2D3D24;
-  --accent-soft:var(--suave-claro);
+  --soft-light:#ECF8E5;
+  --soft-dark:#2D3D24;
+  --accent-soft:var(--soft-light);
   --deal:var(--light-danger);
   --deal-ink:var(--light-danger-ink);
   --deal-soft:#F8E2DD;
@@ -40,14 +40,14 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --field-line:color-mix(in srgb,var(--surface) 63%,var(--ink)); --ink:var(--dark-text); --ink-2:var(--dark-text-2); --muted:var(--dark-muted); --sel-arrow:var(--dark-sel-arrow); --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
-    --accent-text:var(--accent); --accent-soft:var(--suave-escuro);
+    --accent-text:var(--accent); --accent-soft:var(--soft-dark);
     --deal:var(--dark-danger); --deal-ink:var(--deal); --deal-soft:#3C1F1A; --warn:#EFC063; --warn-soft:#342912; --ok:var(--dark-good);
     --ticket:#25220F; --ticket-line:#6E612F; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:var(--ha-bg-dark,#111111); --surface:var(--ha-card-dark,#1c1c1c); --field-line:color-mix(in srgb,var(--surface) 63%,var(--ink)); --ink:var(--dark-text); --ink-2:var(--dark-text-2); --muted:var(--dark-muted); --sel-arrow:var(--dark-sel-arrow); --line:color-mix(in srgb,var(--surface) 91%,var(--ink));
-  --accent-text:var(--accent); --accent-soft:var(--suave-escuro);
+  --accent-text:var(--accent); --accent-soft:var(--soft-dark);
   --deal:var(--dark-danger); --deal-ink:var(--deal); --deal-soft:#3C1F1A; --warn:#EFC063; --warn-soft:#342912; --ok:var(--dark-good);
   --ticket:#25220F; --ticket-line:#6E612F; color-scheme:dark;
 }
@@ -60,21 +60,21 @@ ul,ol{padding:0;list-style:none}
 /* a paleta da família: as 12 cores, nesta ordem, com os mesmos nomes em todos os apps (a do CronologIA). Cada cor tem a cheia (--accent, os fundos,
    com o --on-accent em cima) e a da letra (--accent-ink); o --accent-text, dos textos, dos ícones e dos contornos, é a da letra no claro e a cheia
    no escuro */
-:root[data-cor="vermelho"]{--accent:#FF5A4F;--on-accent:#290E0D;--accent-ink:#C42A1F;--suave-claro:#FFE5E3;--suave-escuro:#462321;--tag-ring:#FFA49E}
+:root[data-color="vermelho"]{--accent:#FF5A4F;--on-accent:#290E0D;--accent-ink:#C42A1F;--soft-light:#FFE5E3;--soft-dark:#462321;--tag-ring:#FFA49E}
 /* a letra do vermelho no escuro, mais clara, se lê também sobre o fundo das etiquetas (4,9:1; era 4,3:1) */
-@media (prefers-color-scheme: dark){:root[data-cor="vermelho"]:not([data-theme="light"]){--accent-text:#FF7268}}
-:root[data-theme="dark"][data-cor="vermelho"]{--accent-text:#FF7268}
-:root[data-cor="coral"]{--accent:#FF8A65;--on-accent:#291610;--accent-ink:#B23909;--suave-claro:#FFECE6;--suave-escuro:#462D26;--tag-ring:#FFBFAA}
-:root[data-cor="laranja"]{--accent:#FFA23E;--on-accent:#291A0A;--accent-ink:#A34A07;--suave-claro:#FFF0E0;--suave-escuro:#46321D;--tag-ring:#FFCC95}
-:root[data-cor="ouro"]{--accent:#F2C14E;--on-accent:#271F0C;--accent-ink:#8A6100;--suave-claro:#FDF5E3;--suave-escuro:#433921;--tag-ring:#F8DD9E}
-:root[data-cor="verde"]{--accent:#8BD45F;--on-accent:#16220F;--accent-ink:#3F7A17;--suave-claro:#ECF8E5;--suave-escuro:#2D3D24;--tag-ring:#BFE7A7}
-:root[data-cor="menta"]{--accent:#4ED3A6;--on-accent:#0C221B;--accent-ink:#0E7A57;--suave-claro:#E3F8F1;--suave-escuro:#1F3D34;--tag-ring:#9EE7CE}
-:root[data-cor="turquesa"]{--accent:#3CCBDA;--on-accent:#0A2023;--accent-ink:#0B7285;--suave-claro:#E0F7F9;--suave-escuro:#1B3B40;--tag-ring:#94E2EB}
-:root[data-cor="azul"]{--accent:#62B5FF;--on-accent:#101D29;--accent-ink:#0B67A8;--suave-claro:#E6F3FF;--suave-escuro:#243748;--tag-ring:#A9D6FF}
-:root[data-cor="indigo"]{--accent:#8F9BFF;--on-accent:#171929;--accent-ink:#3D4BC2;--suave-claro:#EDEFFF;--suave-escuro:#2E3148;--tag-ring:#C1C8FF}
-:root[data-cor="lilas"]{--accent:#B99BFF;--on-accent:#1E1929;--accent-ink:#6D3FD6;--suave-claro:#F4EFFF;--suave-escuro:#373148;--tag-ring:#D8C8FF}
-:root[data-cor="rosa"]{--accent:#FF77A9;--on-accent:#29131B;--accent-ink:#BE185D;--suave-claro:#FFE9F1;--suave-escuro:#462935;--tag-ring:#FFB4D0}
-:root[data-cor="grafite"]{--accent:#B5B9C2;--on-accent:#1D1E1F;--accent-ink:#4E5560;--suave-claro:#F3F4F5;--suave-escuro:#36383A;--tag-ring:#D6D8DD}
+@media (prefers-color-scheme: dark){:root[data-color="vermelho"]:not([data-theme="light"]){--accent-text:#FF7268}}
+:root[data-theme="dark"][data-color="vermelho"]{--accent-text:#FF7268}
+:root[data-color="coral"]{--accent:#FF8A65;--on-accent:#291610;--accent-ink:#B23909;--soft-light:#FFECE6;--soft-dark:#462D26;--tag-ring:#FFBFAA}
+:root[data-color="laranja"]{--accent:#FFA23E;--on-accent:#291A0A;--accent-ink:#A34A07;--soft-light:#FFF0E0;--soft-dark:#46321D;--tag-ring:#FFCC95}
+:root[data-color="ouro"]{--accent:#F2C14E;--on-accent:#271F0C;--accent-ink:#8A6100;--soft-light:#FDF5E3;--soft-dark:#433921;--tag-ring:#F8DD9E}
+:root[data-color="verde"]{--accent:#8BD45F;--on-accent:#16220F;--accent-ink:#3F7A17;--soft-light:#ECF8E5;--soft-dark:#2D3D24;--tag-ring:#BFE7A7}
+:root[data-color="menta"]{--accent:#4ED3A6;--on-accent:#0C221B;--accent-ink:#0E7A57;--soft-light:#E3F8F1;--soft-dark:#1F3D34;--tag-ring:#9EE7CE}
+:root[data-color="turquesa"]{--accent:#3CCBDA;--on-accent:#0A2023;--accent-ink:#0B7285;--soft-light:#E0F7F9;--soft-dark:#1B3B40;--tag-ring:#94E2EB}
+:root[data-color="azul"]{--accent:#62B5FF;--on-accent:#101D29;--accent-ink:#0B67A8;--soft-light:#E6F3FF;--soft-dark:#243748;--tag-ring:#A9D6FF}
+:root[data-color="indigo"]{--accent:#8F9BFF;--on-accent:#171929;--accent-ink:#3D4BC2;--soft-light:#EDEFFF;--soft-dark:#2E3148;--tag-ring:#C1C8FF}
+:root[data-color="lilas"]{--accent:#B99BFF;--on-accent:#1E1929;--accent-ink:#6D3FD6;--soft-light:#F4EFFF;--soft-dark:#373148;--tag-ring:#D8C8FF}
+:root[data-color="rosa"]{--accent:#FF77A9;--on-accent:#29131B;--accent-ink:#BE185D;--soft-light:#FFE9F1;--soft-dark:#462935;--tag-ring:#FFB4D0}
+:root[data-color="grafite"]{--accent:#B5B9C2;--on-accent:#1D1E1F;--accent-ink:#4E5560;--soft-light:#F3F4F5;--soft-dark:#36383A;--tag-ring:#D6D8DD}
 a.site{font-weight:600;overflow-wrap:anywhere} /* O site citado abre num toque */
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
@@ -87,10 +87,10 @@ button{font:inherit;cursor:pointer}
 .brand{font-family:var(--font-display);font-stretch:80%;font-weight:800;font-size:16px;letter-spacing:.01em;text-transform:none;color:var(--ink)}
 .brand span{color:var(--accent-text)}
 /* O ícone e o nome do app, no alto e na barra lateral, são o botão que leva ao Agora. Só na marca (.brand e .side-brand), para não tirar a borda do
-   .loja-btn.marca (Entrega aqui) */
-button.brand.marca,button.side-brand.marca{background:none;border:0;margin:0;line-height:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button.brand.marca{padding:0}
-button.side-brand.marca{display:block;width:100%}
+   .store-btn.brand-mark (Entrega aqui) */
+button.brand.brand-mark,button.side-brand.brand-mark{background:none;border:0;margin:0;line-height:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.brand.brand-mark{padding:0}
+button.side-brand.brand-mark{display:block;width:100%}
 .app-ic{display:inline-block;width:1.15em;height:1.15em;margin-right:.28em;vertical-align:-.2em;overflow:visible;color:var(--ink)}
 h1{font-family:var(--font-display);font-stretch:72%;font-weight:800;font-size:34px;line-height:1;letter-spacing:.005em;margin-top:4px;text-wrap:balance}
 
@@ -104,26 +104,26 @@ h1{font-family:var(--font-display);font-stretch:72%;font-weight:800;font-size:34
 /* a ação do meio só com o ícone (em todos os apps da família): o botão já se destaca; o nome fica para o leitor de tela */
 .tab-main{color:var(--ink);align-self:stretch;justify-content:center}
 .tab-main .pill{display:grid;place-items:center;width:62px;height:44px;border-radius:14px;background:var(--accent)}
-.so-leitor{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.only-reader{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .tab-main .pill svg{stroke:var(--on-accent)}
 .tab-main:disabled{cursor:progress}
 .tab-main:disabled .pill{opacity:.8}
-@keyframes gira{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:no-preference){.tab-main.girando .ic-gira,.busca-top.girando .ic-gira,#buscar.girando .ic-gira{animation:gira 1s linear infinite}}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:no-preference){.tab-main.spinning .ic-rotate,.search-top.spinning .ic-rotate,#fetch.spinning .ic-rotate{animation:rotate 1s linear infinite}}
 /* O Buscar ofertas do Agora, na largura do cartão; no computador, o do alto */
-.agora-buscar{display:flex;margin:0}
-.agora-buscar > #buscar{flex:1;justify-content:center;min-height:var(--altura)}
-#buscar:disabled{cursor:progress;opacity:.8}
-@media (min-width:1000px){.row-form.agora-buscar{display:none}}  /* O .row-form vem depois e mostrava os dois */
-.top-acts .busca-top:disabled{cursor:progress;opacity:.8}
-.busca-msg{margin:0}
-.busca-msg[hidden]{display:none}
+.now-fetch{display:flex;margin:0}
+.now-fetch > #fetch{flex:1;justify-content:center;min-height:var(--height)}
+#fetch:disabled{cursor:progress;opacity:.8}
+@media (min-width:1000px){.row-form.now-fetch{display:none}}  /* O .row-form vem depois e mostrava os dois */
+.top-acts .search-top:disabled{cursor:progress;opacity:.8}
+.search-msg{margin:0}
+.search-msg[hidden]{display:none}
 /* O que ainda não foi salvo fica à vista também com a lista rolada */
-#porSalvar{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:14}
-#porSalvar > .rot-aviso{background:color-mix(in srgb,var(--deal) 10%,var(--surface))}
+#by-save{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:14}
+#by-save > .route-notice{background:color-mix(in srgb,var(--deal) 10%,var(--surface))}
 /* Enquanto os dados não chegam, só a logo da abertura (o opening.html); sem conexão, nada que grave */
-html.sem-dados .view:not(#v-carga){display:none}
-html.caiu .tabbar,html.caiu .top-acts,html.caiu .cab-topo .mic-top{display:none!important}
+html.no-data .view:not(#v-carga){display:none}
+html.fell .tabbar,html.fell .top-acts,html.fell .header-top .mic-top{display:none!important}
 
 /* Mais: dados e ajustes */
 h2.big{font-family:var(--font-display);font-stretch:75%;font-weight:800;line-height:1.05;letter-spacing:.005em}
@@ -153,9 +153,9 @@ h2.big{font-family:var(--font-display);font-stretch:75%;font-weight:800;line-hei
 
 /* categorias */
 .catbar{display:flex;flex-wrap:wrap;align-items:center;gap:18px 16px}  /* A faixa Sem preços a 18 px das abas e do Resumo (eram 10 e 36) */
-.enc:not(:has(> #encBox:not([hidden]))){display:none}  /* vazia, ela contava mais um vão */
+.parcel:not(:has(> #flyer-box:not([hidden]))){display:none}  /* vazia, ela contava mais um vão */
 /* A barra de abas da família, como a das Lojas */
-.catbar > .abas-wrap{flex:1 1 100%;min-width:0}
+.catbar > .tab-row-wrap{flex:1 1 100%;min-width:0}
 .cat-note{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);border-radius:12px;padding:11px 13px;font-size:14px;font-weight:600;color:var(--warn)}
 /* Vazia, a linha do aviso não ocupa a linha da grade (eram 10 px a mais entre as abas e o Procurar) */
 .cat-note:empty{display:none}

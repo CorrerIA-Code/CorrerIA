@@ -10,7 +10,7 @@ WWW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 
 class OpeningScreen(unittest.TestCase):
     def test_logo_until_it_opens_and_back_on_retry(self):
-        self.assertEqual(check_opening(WWW, error="#app .vazio", retry="#app [data-recarregar]",
+        self.assertEqual(check_opening(WWW, error="#app .empty-text", retry="#app [data-recarregar]",
                                        preview=Path(WWW, "../../preview/gerencia-previa.html").resolve().as_uri(), ready="#app .card"), [])
 
 

@@ -41,13 +41,13 @@ export const ListsScreen = (Base) => class extends Base {
       store.set(LISTS_GROUP_KEY, k);
       this.requestUpdate();
     };
-    return html`<button type="button" class="filters-label agrupar-l" id="listas-agrupar" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => {
+    return html`<button type="button" class="filters-label grouping-l" id="lists-grouping" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => {
         this._haptic("light");
         store.set(LISTS_GROUP_CLOSED_KEY, !shut);
         this.requestUpdate();
       }}>${icon("layers", "lbl-ic")}Agrupar por${shut ? html`<span class="filters-val">· ${name}</span>` : nothing}</button>
-      <div class="incluir ${shut ? "shut" : ""}">
-        <div class="seg agrupar-seg" role="radiogroup" aria-labelledby="listas-agrupar" style="--n:${ops.length}">
+      <div class="include ${shut ? "shut" : ""}">
+        <div class="seg grouping-seg" role="radiogroup" aria-labelledby="lists-grouping" style="--n:${ops.length}">
           ${ops.map(([k, n, ic]) => html`<button type="button" class=${cur === k ? "on" : ""} role="radio" aria-checked=${cur === k ? "true" : "false"} @click=${() => pick(k)}>${icon(ic)}<span>${n}</span></button>`)}
         </div>
       </div>`;
@@ -72,15 +72,15 @@ export const ListsScreen = (Base) => class extends Base {
 
         ${/* O resumo (Atrasados, Para hoje, Próximo prazo, Mais cheia) foi para o Agora, ao lado do caderno */ ""}
         ${this._searchField("minhas", "Procurar nas listas", !lists.length, this._foldAll(".panel.grp > .grp-head", false))}
-        ${ops.length > 1 ? html`<div class="panel alto-lista">${this._renderListsGroupBy(ops, how)}</div>` : nothing}
-        <div class="groups ${groups.length > 1 ? "two" : ""}" data-resultados>
+        ${ops.length > 1 ? html`<div class="panel upper-list">${this._renderListsGroupBy(ops, how)}</div>` : nothing}
+        <div class="groups ${groups.length > 1 ? "two" : ""}" data-results>
         ${groups.map((g) => {
           // the heading: on the phone only when there are groups; on the computer always, with its icon
           const shown = groups.length > 1 || (how === "dispositivo" && g.key);
           const id = `${how}:${g.key}`;
           const closed = shutGrps.has(id);
           return html`
-            <div class="panel grp ${closed ? "fechada" : ""}" data-grupo=${id}>
+            <div class="panel grp ${closed ? "folded" : ""}" data-grupo=${id}>
               <button type="button" class="grp-head ${shown ? "" : "desk-only"}" tabindex="-1" aria-expanded=${closed ? "false" : "true"} @click=${() => {
                 this._haptic("light");
                 closed ? shutGrps.delete(id) : shutGrps.add(id);

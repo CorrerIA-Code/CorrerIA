@@ -11,7 +11,7 @@ from base_e2e import CEP, App, open_more, check, waits, page, summary, shot
 PEOPLE_LIST = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "rosa"},
                        {"id": "person.beto", "nome": "Beto", "celular": True, "eu": False}]}
 PINK = "rgb(255, 119, 169)"
-ANA, BETO = '#opLojasQuem .pick[data-v="person.ana"]', '#opLojasQuem .pick[data-v="person.beto"]'
+ANA, BETO = '#opLojas-who .pick[data-v="person.ana"]', '#opLojas-who .pick[data-v="person.beto"]'
 # o botão é o mesmo antes e depois do toque: a cor muda com a transição do CSS, e a medida espera ela acabar
 BUTTON = """async (sel) => { const e = document.querySelector(sel); await Promise.all(e.getAnimations().map((x) => x.finished.catch(() => {}))); const d = e.querySelector('.pdot'), s = getComputedStyle(e);
   return { ponto: d ? getComputedStyle(d).backgroundColor : '', icone: !!e.querySelector('svg'), fundo: s.backgroundColor, borda: s.borderTopColor }; }"""
@@ -41,12 +41,12 @@ async def main():
                 await pg.wait_for_timeout(1000)
                 await open_more(pg, "opcoes", computer=pc)
                 await pg.locator("#opLojasSec").scroll_into_view_if_needed()
-                if await pg.locator("#opLojasAvisoOp").is_hidden():
-                    await pg.click('#opLojasCada .pick[data-v="15"]')
-                    await waits(pg, "() => !document.getElementById('opLojasAvisoOp').hidden")
-                if not await pg.locator("#opLojasAviso").is_checked():
-                    await pg.click("#opLojasAviso")
-                await waits(pg, "() => document.querySelectorAll('#opLojasQuem .pick').length === 2")
+                if await pg.locator("#opLojas-notice-op").is_hidden():
+                    await pg.click('#option-stores-every .pick[data-v="15"]')
+                    await waits(pg, "() => !document.getElementById('opLojas-notice-op').hidden")
+                if not await pg.locator("#opLojas-notice").is_checked():
+                    await pg.click("#opLojas-notice")
+                await waits(pg, "() => document.querySelectorAll('#opLojas-who .pick').length === 2")
                 color0 = await pg.evaluate(APP_COLOR)
                 if await pg.get_attribute(ANA, "aria-pressed") == "true":  # o ligar começa com quem está usando: a Ana
                     await pg.click(ANA)
@@ -60,17 +60,17 @@ async def main():
                 check(r == [], f"{where}: a régua, a Ana igual ao Beto ({r})")
                 await pg.click(ANA)
                 await waits(pg, f"() => document.querySelector('{ANA}').getAttribute('aria-pressed') === 'true'")
-                a, ink = await pg.evaluate(BUTTON, ANA), await pg.evaluate(INK, [PINK, "#opLojasQuem"])
+                a, ink = await pg.evaluate(BUTTON, ANA), await pg.evaluate(INK, [PINK, "#opLojas-who"])
                 check([a["borda"], a["fundo"]] == ink, f"{where}: a Ana marcada no fundo e na borda rosa ({a}, {ink})")
                 await pg.click(BETO)
                 await waits(pg, f"() => document.querySelector('{BETO}').getAttribute('aria-pressed') === 'true'")
                 bt = await pg.evaluate(BUTTON, BETO)
-                app_background = await pg.evaluate("(p) => { const t = document.createElement('span'); t.style.cssText = 'display:block;background:var(--accent)'; document.querySelector(p).append(t); const c = getComputedStyle(t).backgroundColor; t.remove(); return c; }", "#opLojasQuem")
+                app_background = await pg.evaluate("(p) => { const t = document.createElement('span'); t.style.cssText = 'display:block;background:var(--accent)'; document.querySelector(p).append(t); const c = getComputedStyle(t).backgroundColor; t.remove(); return c; }", "#opLojas-who")
                 check(bt["fundo"] == app_background, f"{where}: o Beto, sem cor, marcado na cor do app como antes ({bt['fundo']}, {app_background})")
                 r = await pg.evaluate(RULER, [ANA, BETO])
                 check(r == [], f"{where}: a régua, as duas marcadas ({r})")
                 check(await pg.evaluate(APP_COLOR) == color0, f"{where}: a cor do app não muda")
-                await pg.locator("#opLojasQuem").scroll_into_view_if_needed()
+                await pg.locator("#opLojas-who").scroll_into_view_if_needed()
                 await shot(pg, f"pessoas-cor-{'escuro' if dark_tone else 'claro'}-{w}")
                 check(not await pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{where}: nada passa da largura")
                 check(not pg.errors, f"{where}: sem erros na página {pg.errors}")

@@ -67,7 +67,7 @@ export async function startSpeech() {
   recTimer = setInterval(() => {
     if (!REC) return clearInterval(recTimer);
     const secs = REC.seconds();
-    const m = $('.voz-mic'), t = $('.voz-tempo');
+    const m = $('.speech-mic'), t = $('.speech-time');
     if (m) m.style.setProperty('--lvl', recLevel.toFixed(2));
     if (t) t.textContent = `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;
     if (secs >= VOICE_MAX_S) finishSpeaking();
@@ -97,15 +97,15 @@ export function speechScreen() {
   const ex = s.dica === 'invest' ? html`<i>“Apliquei 2 mil num CDB do Banco Sol a 110% do CDI, vence em março de 2028”</i> ou <i>“Paguei a luz, 180 reais”</i>`
     : html`<i>“Gastei 45 no mercado hoje no cartão do Banco Lua”</i>, <i>“Tenho que pagar o IPVA dia 10”</i> ou <i>“Apliquei 2 mil no CDB do Banco Sol”</i>`;
   return {
-    titulo: 'Falar', falar: true,  // A janela pequena no computador (o .falar do renderSheet)
-    corpo: html`<div class="voz${on ? ' on' : ''}">
-        <button class="voz-mic" style=${live('--lvl:0')} data-a="fala-mic" aria-label="${on ? 'Pronto: enviar o que falei' : 'Começar a falar'}"><span class="voz-anel"></span>${ic(on ? 'check' : 'mic')}</button>
-        <div class="voz-estado">${on ? html`<b>Ouvindo…</b> <span class="voz-tempo">0:00</span>` : s.rec === 'starting' ? 'Abrindo o microfone…' : 'Toque no microfone e fale'}</div>
-        <p class="voz-dica">${on ? 'Toque de novo quando terminar.' : html`Por exemplo: ${ex}.`}</p>
+    titulo: 'Falar', falar: true,  // A janela pequena no computador (o .speak do renderSheet)
+    corpo: html`<div class="speech${on ? ' on' : ''}">
+        <button class="speech-mic" style=${live('--lvl:0')} data-a="fala-mic" aria-label="${on ? 'Pronto: enviar o que falei' : 'Começar a falar'}"><span class="speech-ring"></span>${ic(on ? 'check' : 'mic')}</button>
+        <div class="speech-state">${on ? html`<b>Ouvindo…</b> <span class="speech-time">0:00</span>` : s.rec === 'starting' ? 'Abrindo o microfone…' : 'Toque no microfone e fale'}</div>
+        <p class="speech-tip">${on ? 'Toque de novo quando terminar.' : html`Por exemplo: ${ex}.`}</p>
       </div>
-      ${s.erro ? html`<div class="msg-erro">${s.erro}</div>` : ''}`,
+      ${s.erro ? html`<div class="msg-error">${s.erro}</div>` : ''}`,
     // Só o Pronto; o X e o Voltar fecham
     pe: html`<button class="btn pri" data-a="fala-ok" ?disabled=${!on}>${ic('check', 'ic-s')}Pronto</button>`,
   };
 }
-export const heardHTML = s => s.ouvido ? html`<div class="ouvido">${ic('mic', 'ic-s')}<span>“${s.ouvido}”</span></div>` : '';
+export const heardHTML = s => s.ouvido ? html`<div class="transcript">${ic('mic', 'ic-s')}<span>“${s.ouvido}”</span></div>` : '';

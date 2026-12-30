@@ -50,49 +50,49 @@ class CentralScreen(unittest.TestCase):
 
     def test_as_caixas_a_escolhida_e_a_que_saiu(self):
         pg = self.open_()
-        self.assertEqual(self.options(pg, "#ia-conversa"), ["Padrão do Home Assistant", "IA simulada (teste)"], "sem o CorrerIA ligado: só as do Home Assistant")
+        self.assertEqual(self.options(pg, "#ai-conversation"), ["Padrão do Home Assistant", "IA simulada (teste)"], "sem o CorrerIA ligado: só as do Home Assistant")
         pg.click("#correria [data-a=aj][data-k=correria]")
-        pg.wait_for_function("() => document.querySelectorAll('#ia-conversa option').length === 4")
+        pg.wait_for_function("() => document.querySelectorAll('#ai-conversation option').length === 4")
         # O texto de cima e, ligado e sem pedido, o que fazer
         self.assertIn("Veja e mude a lista da casa pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.", pg.inner_text("#correria"))
-        self.assertEqual(pg.inner_text("#correria .correria-uso"), "Nenhum pedido. Faça um pedido na Conversa do CorrerIA.")
-        self.assertEqual(self.options(pg, "#ia-conversa"), ["Padrão do Home Assistant", "IA simulada (teste)", "Claude pelo CorrerIA", "Gemini pelo CorrerIA"])
-        self.assertEqual(self.options(pg, "#ia-fotos"), ["Igual à de conversar", "IA simulada (teste)", "Claude pelo CorrerIA", "Gemini pelo CorrerIA"])
-        self.assertEqual(self.options(pg, "#ia-pesquisa"), ["Igual à de conversar", "IA simulada (teste)"], "pelo CorrerIA, a IA não busca na web")
-        pg.select_option("#ia-conversa", "correria.claude")
+        self.assertEqual(pg.inner_text("#correria .correria-usage"), "Nenhum pedido. Faça um pedido na Conversa do CorrerIA.")
+        self.assertEqual(self.options(pg, "#ai-conversation"), ["Padrão do Home Assistant", "IA simulada (teste)", "Claude pelo CorrerIA", "Gemini pelo CorrerIA"])
+        self.assertEqual(self.options(pg, "#ai-photos"), ["Igual à de conversar", "IA simulada (teste)", "Claude pelo CorrerIA", "Gemini pelo CorrerIA"])
+        self.assertEqual(self.options(pg, "#ai-research"), ["Igual à de conversar", "IA simulada (teste)"], "pelo CorrerIA, a IA não busca na web")
+        pg.select_option("#ai-conversation", "correria.claude")
         self.status(pg, "Pronta. Usando Claude pelo CorrerIA.")
         self.assertEqual(S.read()["ajustes"]["ia_conversa"], "correria.claude")
         self.assertIn("O Claude pelo CorrerIA não pesquisa na internet: escolha aqui uma do Home Assistant com a busca na web.", pg.inner_text("#ia"))
         os.remove(S.HUB_FILE)  # a chave saiu do CorrerIA
         pg.click("#ia [data-a=ia-verificar]")
         self.status(pg, LEFT)
-        self.assertEqual(pg.eval_on_selector("#ia .status", "p => p.className"), "status erro", "o porquê no alto do cartão")
-        self.assertEqual((self.options(pg, "#ia-conversa")[-1], pg.input_value("#ia-conversa")), ("Claude pelo CorrerIA", "correria.claude"),
+        self.assertEqual(pg.eval_on_selector("#ia .status", "p => p.className"), "status error", "o porquê no alto do cartão")
+        self.assertEqual((self.options(pg, "#ai-conversation")[-1], pg.input_value("#ai-conversation")), ("Claude pelo CorrerIA", "correria.claude"),
                          "fica escolhida, só com o nome: nunca outra no lugar")
-        fits = pg.evaluate(FITS, "#ia-conversa")
+        fits = pg.evaluate(FITS, "#ai-conversation")
         self.assertEqual(fits["texto"], "Claude pelo CorrerIA")
         self.assertLessEqual(fits["largura"], fits["livre"], f"390 px: o nome cabe na caixa fechada ({fits})")
         self.default_value(pg, "a IA com o CorrerIA")
         # desligar o CorrerIA: as dois saem das caixas, a escolhida fica
         central(S.HUB_FILE, self.cr.url)
         pg.click("#correria [data-a=aj][data-k=correria]")
-        pg.wait_for_function("() => document.querySelectorAll('#ia-fotos option').length === 2")
+        pg.wait_for_function("() => document.querySelectorAll('#ai-photos option').length === 2")
         self.status(pg, LEFT)
-        self.assertEqual(self.options(pg, "#ia-conversa"), ["Padrão do Home Assistant", "IA simulada (teste)", "Claude pelo CorrerIA"])
+        self.assertEqual(self.options(pg, "#ai-conversation"), ["Padrão do Home Assistant", "IA simulada (teste)", "Claude pelo CorrerIA"])
 
     def test_pesquisar_pelo_correria_que_pesquisa(self):
         """Com o CorrerIA que pesquisa, o Claude e o Gemini de lá também na caixa Para pesquisar na internet, e a nota fala só das do Home Assistant."""
         central(S.HUB_FILE, self.cr.url, do_research=True)
         pg = self.open_()
         pg.click("#correria [data-a=aj][data-k=correria]")
-        pg.wait_for_function("() => document.querySelectorAll('#ia-pesquisa option').length === 4")
-        self.assertEqual(self.options(pg, "#ia-pesquisa"), ["Igual à de conversar", "IA simulada (teste)", "Claude pelo CorrerIA", "Gemini pelo CorrerIA"])
-        pg.select_option("#ia-conversa", "correria.claude")
+        pg.wait_for_function("() => document.querySelectorAll('#ai-research option').length === 4")
+        self.assertEqual(self.options(pg, "#ai-research"), ["Igual à de conversar", "IA simulada (teste)", "Claude pelo CorrerIA", "Gemini pelo CorrerIA"])
+        pg.select_option("#ai-conversation", "correria.claude")
         self.status(pg, "Pronta. Usando Claude pelo CorrerIA.")
-        self.assertEqual(pg.inner_text("#ia .nota"), "Para pesquisar, as IAs do Home Assistant precisam da busca na web ligada lá.",
+        self.assertEqual(pg.inner_text("#ia .note-text"), "Para pesquisar, as IAs do Home Assistant precisam da busca na web ligada lá.",
                          "a de conversar pelo CorrerIA pesquisa: sem o aviso de antes")
-        pg.select_option("#ia-pesquisa", "correria.gemini")
-        pg.wait_for_function("() => document.querySelector('#ia-pesquisa').value === 'correria.gemini'")
+        pg.select_option("#ai-research", "correria.gemini")
+        pg.wait_for_function("() => document.querySelector('#ai-research').value === 'correria.gemini'")
         for _ in range(50):
             if S.read()["ajustes"]["ia_pesquisa"] == "correria.gemini":
                 break
@@ -104,14 +104,14 @@ class CentralScreen(unittest.TestCase):
         """O Gemini do CorrerIA na fala para texto; escolhido, a tela diz para onde o áudio vai."""
         with_speech(S.HUB_FILE)
         pg = self.open_(320, "light")
-        self.assertNotIn("Gemini pelo CorrerIA", self.options(pg, "#fala-motor"), "sem o Usar com o CorrerIA")
+        self.assertNotIn("Gemini pelo CorrerIA", self.options(pg, "#talk-engine"), "sem o Usar com o CorrerIA")
         pg.click("#correria [data-a=aj][data-k=correria]")
-        pg.wait_for_selector("#fala-motor option[value='correria.gemini']", state="attached")
-        self.assertEqual(self.options(pg, "#fala-motor")[-1], "Gemini pelo CorrerIA")
-        self.assertEqual(pg.locator("#falar .campo .ajuda").count(), 0)
-        pg.select_option("#fala-motor", "correria.gemini")
-        pg.wait_for_selector("#falar .campo .ajuda")
-        self.assertEqual(pg.inner_text("#falar .campo .ajuda"), speech_privacy.notice("correria.gemini"))
+        pg.wait_for_selector("#talk-engine option[value='correria.gemini']", state="attached")
+        self.assertEqual(self.options(pg, "#talk-engine")[-1], "Gemini pelo CorrerIA")
+        self.assertEqual(pg.locator("#falar .form-field .help-text").count(), 0)
+        pg.select_option("#talk-engine", "correria.gemini")
+        pg.wait_for_selector("#falar .form-field .help-text")
+        self.assertEqual(pg.inner_text("#falar .form-field .help-text"), speech_privacy.notice("correria.gemini"))
         pg.wait_for_function("() => document.querySelector('#falar .status')?.textContent === 'Pronto para ouvir · Transcreve com Gemini pelo CorrerIA.'")
         self.assertEqual(S.read()["ajustes"]["fala"], "correria.gemini")
         self.default_value(pg, "Falar pelo Gemini, 320 px")
@@ -123,12 +123,12 @@ class CentralScreen(unittest.TestCase):
         S.change_settings({"correria": True})
         pg = self.open_(320, "dark")
         self.assertIn("Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.", pg.inner_text("#ia"))
-        for sel in ("#ia-conversa", "#ia-fotos", "#ia-pesquisa"):
+        for sel in ("#ai-conversation", "#ai-photos", "#ai-research"):
             self.assertEqual(self.options(pg, sel)[-3:], ["Claude pelo CorrerIA", "Gemini pelo CorrerIA", "ChatGPT pelo CorrerIA"], sel)
-        pg.select_option("#ia-conversa", "correria.chatgpt")
+        pg.select_option("#ai-conversation", "correria.chatgpt")
         self.status(pg, "Pronta. Usando ChatGPT pelo CorrerIA.")
-        pg.select_option("#fala-motor", "correria.chatgpt")
-        pg.wait_for_function("() => document.querySelector('#falar .campo .ajuda')?.textContent === 'O áudio vai para a OpenAI.'")
+        pg.select_option("#talk-engine", "correria.chatgpt")
+        pg.wait_for_function("() => document.querySelector('#falar .form-field .help-text')?.textContent === 'O áudio vai para a OpenAI.'")
         pg.wait_for_function("() => document.querySelector('#falar .status')?.textContent === 'Pronto para ouvir · Transcreve com ChatGPT pelo CorrerIA.'")
         self.assertEqual((S.read()["ajustes"]["ia_conversa"], S.read()["ajustes"]["fala"]), ("correria.chatgpt", "correria.chatgpt"))
         self.default_value(pg, "o ChatGPT, 320 px")
@@ -142,12 +142,12 @@ class CentralScreen(unittest.TestCase):
         self.status(pg, LEFT.replace("Claude", "Gemini"))
         self.assertEqual(pg.eval_on_selector_all("#ia .status", "ps => ps.map(p => p.textContent)"),
                          ["Pronta. Usando a padrão do Home Assistant.", LEFT.replace("Claude", "Gemini")], "a IA segue pronta; o cartão diz qual saiu")
-        self.assertEqual((self.options(pg, "#ia-fotos")[-1], pg.input_value("#ia-fotos")), ("Gemini pelo CorrerIA", "correria.gemini"))
-        fits = pg.evaluate(FITS, "#ia-fotos")
+        self.assertEqual((self.options(pg, "#ai-photos")[-1], pg.input_value("#ai-photos")), ("Gemini pelo CorrerIA", "correria.gemini"))
+        fits = pg.evaluate(FITS, "#ai-photos")
         self.assertLessEqual(fits["largura"], fits["livre"], f"320 px: o nome cabe ({fits})")
-        pg.wait_for_selector("#uso-ia .uso-tiles")
-        pg.click("#uso-ia details.uso-ult:not(.uso-onde) summary")  # A dobra Onde ver o consumo e o saldo vem antes
-        last = pg.eval_on_selector_all("#uso-ia details.uso-ult:not(.uso-onde) li", "ls => ls.map(l => l.innerText.replace(/\\s+/g, ' '))")
+        pg.wait_for_selector("#uso-ia .usage-tiles")
+        pg.click("#uso-ia details.usage-last:not(.usage-where) summary")  # A dobra Onde ver o consumo e o saldo vem antes
+        last = pg.eval_on_selector_all("#uso-ia details.usage-last:not(.usage-where) li", "ls => ls.map(l => l.innerText.replace(/\\s+/g, ' '))")
         self.assertIn("Claude pelo CorrerIA", last[1])
         self.assertIn("2 s · 1,5 mil tokens · US$ 0,0042 ·", last[1], "os tokens de verdade (sem o ≈) e o custo")
         self.assertIn("≈ 1,1 mil tokens ·", last[0], "pelo Home Assistant, os tokens estimados e sem custo")
@@ -166,21 +166,21 @@ class CentralScreen(unittest.TestCase):
         S.USAGE.record("conversa", 4000, 400, 2.0, None, ia="correria.claude", usage=USAGE)
         S.USAGE.record("pesquisa", 4000, 400, 1.0, None, ia="ai_task.google_gemini")
         pg = self.open_()
-        pg.wait_for_selector("#uso-ia .uso-tiles")
+        pg.wait_for_selector("#uso-ia .usage-tiles")
         # Sem a nota embaixo do custo: todas as notas do cartão
-        NOTES = "() => [...document.querySelectorAll('#uso-ia .nota')].map(p => p.textContent)"
+        NOTES = "() => [...document.querySelectorAll('#uso-ia .note-text')].map(p => p.textContent)"
         # As notas na dobra Onde ver o consumo e o saldo
-        self.assertEqual(pg.eval_on_selector("#uso-ia details.uso-onde", "d => [d.open, d.querySelector('summary').textContent.trim()]"), [False, "Onde ver o consumo e o saldo"])
+        self.assertEqual(pg.eval_on_selector("#uso-ia details.usage-where", "d => [d.open, d.querySelector('summary').textContent.trim()]"), [False, "Onde ver o consumo e o saldo"])
         self.assertEqual(pg.evaluate(NOTES), [CENTRAL_INVOICE], "só a nota do CorrerIA")
-        self.assertEqual(pg.eval_on_selector_all("#uso-ia .uso-custo li b", "bs => bs.map(b => b.textContent)"), ["OdisseIA: Conversa por chat"],
+        self.assertEqual(pg.eval_on_selector_all("#uso-ia .usage-cost li b", "bs => bs.map(b => b.textContent)"), ["OdisseIA: Conversa por chat"],
                          "0.68.1: o custo com o nome do app")
-        self.assertEqual(pg.locator("#uso-ia .uso-tipos").count(), 0, "0.68.1: sem o Em 7 dias")
-        self.assertIn("Conversa por chat e pesquisa na internet", pg.text_content("#uso-ia details.uso-ult:not(.uso-onde)"), "0.68.1: o nome do tipo")
-        self.assertEqual(pg.eval_on_selector("#uso-ia details.uso-ult:not(.uso-onde)", "d => d.nextElementSibling"), None, "os Últimos pedidos no fim")
-        pg.select_option("#ia-pesquisa", "ai_task.simulada")
-        pg.wait_for_function("n => document.querySelectorAll('#uso-ia .nota').length === n", arg=2)
+        self.assertEqual(pg.locator("#uso-ia .usage-kinds").count(), 0, "0.68.1: sem o Em 7 dias")
+        self.assertIn("Conversa por chat e pesquisa na internet", pg.text_content("#uso-ia details.usage-last:not(.usage-where)"), "0.68.1: o nome do tipo")
+        self.assertEqual(pg.eval_on_selector("#uso-ia details.usage-last:not(.usage-where)", "d => d.nextElementSibling"), None, "os Últimos pedidos no fim")
+        pg.select_option("#ai-research", "ai_task.simulada")
+        pg.wait_for_function("n => document.querySelectorAll('#uso-ia .note-text').length === n", arg=2)
         self.assertEqual(pg.evaluate(NOTES), [CENTRAL_INVOICE, GEMINI], "a de pesquisar pelo Home Assistant: o Gemini de antes conta")
-        self.assertEqual(pg.eval_on_selector("#uso-ia details.uso-ult:not(.uso-onde)", "d => d.nextElementSibling"), None)
+        self.assertEqual(pg.eval_on_selector("#uso-ia details.usage-last:not(.usage-where)", "d => d.nextElementSibling"), None)
         self.default_value(pg, "o Uso da IA só pelo CorrerIA")
 
 

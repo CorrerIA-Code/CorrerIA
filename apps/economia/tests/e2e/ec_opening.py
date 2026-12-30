@@ -7,7 +7,7 @@ APP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(APP, "tests"))
 from opening import check_opening  # noqa: E402
 
-errors = check_opening(os.path.join(APP, "app", "www"), error="#cargaTxt", retry="#cargaTentar")
+errors = check_opening(os.path.join(APP, "app", "www"), error="#load-txt", retry="#load-retry")
 for e in errors:
     print("FAIL " + e)
 print(f"{len(errors)} FAILED" if errors else "abertura: 1 checks passed")

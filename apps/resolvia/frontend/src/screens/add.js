@@ -345,7 +345,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
           }}>${icon("plus")}<span>Adicionar linha</span></button>
         </div>
         ${ai.images
-          ? html`<div class="mais-fotos">
+          ? html`<div class="more-photos">
               <button class="pick" @click=${() => this._pickFiles("photos")}>${icon("images")}<span>Mais fotos</span></button>
               <button class="pick" @click=${() => this._openCamera()}>${icon("scan-text")}<span>Digitalizar mais</span></button>
             </div>`
@@ -360,7 +360,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
           : nothing}
         ${this._noticeSave(f)}
         <div class="sheet-actions">
-          ${this._parentSheet ? nothing : html`<button class="btn outline outro" ?disabled=${!chosen || !!f.busy} @click=${() => this._importAdd(true)}>${this._icSave(f, "outro", "plus")}Adicionar e abrir outro</button>`}
+          ${this._parentSheet ? nothing : html`<button class="btn outline other" ?disabled=${!chosen || !!f.busy} @click=${() => this._importAdd(true)}>${this._icSave(f, "outro", "plus")}Adicionar e abrir outro</button>`}
           <button class="btn primary" ?disabled=${!chosen || !!f.busy} @click=${() => this._importAdd()}>
             ${this._icSave(f, "salvar", "plus")}${chosen ? `Adicionar ${countOf([...dests].map((id) => this._list(id)), chosen)}` : "Nada marcado"}${chosen && dests.size > 1 ? ` em ${dests.size} listas` : ""}
           </button>

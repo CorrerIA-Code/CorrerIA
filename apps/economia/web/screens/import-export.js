@@ -10,12 +10,12 @@ import { ensureDefaultList, listId, joinWithAnd, listObj } from "./lists.js";
 import { renderSettings } from "./settings-options.js";
 
 // exportar e importar a lista
-['expXlsx', 'expJson', 'expOf', 'expBanco'].forEach(function(id){
+['export-xlsx', 'export-json', 'export-of', 'export-bank'].forEach(function(id){
   $(id).addEventListener('click', function(e){
     if (MODE !== 'addon'){ e.preventDefault(); toast('No Home Assistant, este botão baixa o arquivo da sua lista.'); }
   });
 });
-$('impArq').addEventListener('change', function(){
+$('imp-file').addEventListener('change', function(){
   var inp = this, f = inp.files && inp.files[0], msg = $('impMsg');
   if (!f) return;
   if (/\.xlsx$/i.test(f.name) || /spreadsheetml/.test(f.type || '')){ importSpreadsheet(f); inp.value = ''; return; }

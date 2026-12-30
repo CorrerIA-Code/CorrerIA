@@ -65,9 +65,9 @@ async def main():
             async def edits(name):
                 await a.evaluate(ITEM, name); await dialog.wait_for(); await A.wait_for_timeout(300)
                 await dialog.get_by_role("button", name="Editar", exact=True).click(); await dialog.locator(".ev-title-input").wait_for(); await A.wait_for_timeout(300)
-            field = dialog.locator(".folha-campo")
+            field = dialog.locator(".dialog-field")
             if n == 0:
-                check(await a.locator(".tag.como, .como-linha").count() == 0, "desligado: nada no Agora")
+                check(await a.locator(".tag.how-to, .how-to-line").count() == 0, "desligado: nada no Agora")
                 await edits(ROUTINE)
                 check(await field.count() == 0, "desligado: a janela sem o campo")
                 await a.evaluate("(e) => e._closeSheet()"); await A.wait_for_timeout(400)
@@ -101,12 +101,12 @@ async def main():
             else:
                 await a.evaluate("(e) => e._go('/agora')"); await A.wait_for_timeout(700)
             # o Agora: um botão em cada um dos três, numa linha só dele, que não corta nada, e que abre a folha sem mais nada
-            buttons = a.locator(".tag.como"); await buttons.first.wait_for()
+            buttons = a.locator(".tag.how-to"); await buttons.first.wait_for()
             check(await buttons.count() == 3, f"{w} px: os três no Agora ({await buttons.count()})")
             for i, (row, title, fid) in enumerate(((".dose", "Remédio da Mimi: como dar sem ela cuspir", "f3"), (".chore", "Regar as plantas", "f2"), (".maint", "Limpar o filtro do ar-condicionado", "f1"))):
-                l = a.locator(f"{row}:has(.tag.como)"); bt = l.locator(".tag.como")
+                l = a.locator(f"{row}:has(.tag.how-to)"); bt = l.locator(".tag.how-to")
                 check(await bt.get_attribute("aria-label") == f"Como se faz: {title}", f"{w} px, {row}: o nome para quem ouve")
-                m = await l.evaluate("""(e) => { const r = (s) => e.querySelector(s).getBoundingClientRect(); const c = r('.tag.como'); const t = e.querySelector('.dose-tx, .chore-tx, .maint-main, .maint-tx') || e.querySelector('b'); const b = t.querySelector('b') || t;
+                m = await l.evaluate("""(e) => { const r = (s) => e.querySelector(s).getBoundingClientRect(); const c = r('.tag.how-to'); const t = e.querySelector('.dose-tx, .chore-tx, .maint-main, .maint-tx') || e.querySelector('b'); const b = t.querySelector('b') || t;
                   const n = document.createRange(); n.selectNodeContents(b); const x = n.getBoundingClientRect(); return { y: c.top, x: c.left, w: c.width, h: c.height, nomeY: x.bottom, nomeX: x.left, corta: b.scrollWidth > b.clientWidth + 1 && getComputedStyle(b).display !== 'inline', dir: c.right, fim: e.getBoundingClientRect().right }; }""")
                 check(m["y"] >= m["nomeY"] and abs(m["x"] - m["nomeX"]) <= 1 and m["dir"] <= m["fim"] and not m["corta"], f"{w} px, {row}: embaixo do nome e alinhado com ele ({m})")
                 integer = await bt.evaluate("(b) => { const n = document.createRange(); n.selectNodeContents(b); const t = n.getBoundingClientRect(), r = b.getBoundingClientRect(); return t.left >= r.left && t.right <= r.right && [...b.querySelectorAll('span')].every((x) => x.scrollWidth <= x.clientWidth + 1 || getComputedStyle(x).display === 'inline'); }")
@@ -115,11 +115,11 @@ async def main():
                 check((await A.evaluate("abriu")) == [f"/app/a1b2c3d4_memoria/folha/{fid}"], f"{w} px, {row}: abre a folha ({await A.evaluate('abriu')})")
                 await A.evaluate("abriu.length = 0")
                 check(await dialog.count() == 0 and not st.stored().get("checks"), f"{w} px, {row}: sem marcar nem abrir a ficha")
-            await photo("remedio", a.locator(".dose:has(.tag.como)")); await photo("rotina", a.locator(".chore:has(.tag.como)")); await photo("manutencao", a.locator(".maint:has(.tag.como)"))
+            await photo("remedio", a.locator(".dose:has(.tag.how-to)")); await photo("rotina", a.locator(".chore:has(.tag.how-to)")); await photo("manutencao", a.locator(".maint:has(.tag.how-to)"))
             # a ficha dos três
             for name, key in ((ROUTINE, "rotina"), (MAINT_DATA, "manutencao"), (MEDICINE, "remedio")):
-                await a.evaluate(ITEM, name); bt = dialog.locator(".como-btn"); await bt.wait_for(); await A.wait_for_timeout(350)
-                m = await dialog.evaluate("(e) => { const r = (s) => e.querySelector(s).getBoundingClientRect(); const c = r('.como-btn'), v = r('.ev-acts'); return { vao: Math.round(v.top - c.bottom), h: Math.round(c.height), largo: Math.abs(c.width - v.width) < 1 }; }")
+                await a.evaluate(ITEM, name); bt = dialog.locator(".how-to-btn"); await bt.wait_for(); await A.wait_for_timeout(350)
+                m = await dialog.evaluate("(e) => { const r = (s) => e.querySelector(s).getBoundingClientRect(); const c = r('.how-to-btn'), v = r('.ev-acts'); return { vao: Math.round(v.top - c.bottom), h: Math.round(c.height), largo: Math.abs(c.width - v.width) < 1 }; }")
                 check(m == {"vao": 10, "h": 50, "largo": True}, f"{w} px, ficha da {key}: numa linha só dele, a 10 px dos outros ({m})")
                 await photo(f"ficha-{key}", bt)
                 if key == "rotina":
@@ -128,17 +128,17 @@ async def main():
                 await a.evaluate("(e) => e._closeSheet()"); await A.wait_for_timeout(400)
             if w >= 1000:
                 await a.evaluate("(e) => e._setFull(true)"); await A.wait_for_timeout(900)
-                pn = a.locator(".pn-line .tag.como"); await pn.first.wait_for()
+                pn = a.locator(".wall-line .tag.how-to"); await pn.first.wait_for()
                 check(await pn.count() == 3, f"{theme_name}: os três na Tela cheia ({await pn.count()})")
                 await pn.first.click(); await A.wait_for_timeout(200)
                 check(len(await A.evaluate("abriu")) == 1 and await dialog.count() == 0, f"{theme_name}: na Tela cheia, só abre a folha"); await A.evaluate("abriu.length = 0")
                 await photo("cheia")
-                m = await pn.evaluate_all("(l) => l.map((e) => { const c = e.getBoundingClientRect(), t = e.closest('.pn-main').querySelector('.pn-tx').getBoundingClientRect(); return [Math.round(c.left - t.left), c.top >= t.bottom]; })")
+                m = await pn.evaluate_all("(l) => l.map((e) => { const c = e.getBoundingClientRect(), t = e.closest('.wall-main').querySelector('.wall-tx').getBoundingClientRect(); return [Math.round(c.left - t.left), c.top >= t.bottom]; })")
                 check(m == [[0, True]] * 3, f"{theme_name}: na Tela cheia, embaixo do nome e alinhado com ele ({m})")
                 # num tablet, com as colunas estreitas: nada por cima de nada
                 await A.set_viewport_size({"width": 1100, "height": h}); await A.wait_for_timeout(500)
-                m = await pn.evaluate_all("""(l) => l.map((e) => { const c = e.getBoundingClientRect(); const li = e.closest('.pn-line');
-                  return [...li.querySelectorAll('.pn-tx, .pn-tx *, .pn-h, .pn-time, button')].filter((x) => x !== e && !x.contains(e) && !e.contains(x)).filter((x) => { const r = x.getBoundingClientRect(); return r.width && r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1; }).map((x) => x.className); })""")
+                m = await pn.evaluate_all("""(l) => l.map((e) => { const c = e.getBoundingClientRect(); const li = e.closest('.wall-line');
+                  return [...li.querySelectorAll('.wall-tx, .wall-tx *, .pn-h, .wall-time, button')].filter((x) => x !== e && !x.contains(e) && !e.contains(x)).filter((x) => { const r = x.getBoundingClientRect(); return r.width && r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1; }).map((x) => x.className); })""")
                 check(m == [[]] * 3, f"{theme_name}: na Tela cheia de 1100 px, sem nada por cima ({m})")
                 await A.screenshot(path=f"{SP}/shots/crcomo-cheia-1100-{theme_name}.png")
                 await A.set_viewport_size({"width": w, "height": h}); await A.wait_for_timeout(300)
@@ -169,7 +169,7 @@ async def main():
                 check(seen_items > 0, f"{w} px: cartões que acabam num botão ({seen_items})")
             if n == 4:
                 await a.evaluate("(e) => e._saveAppPrefs({ folhas_on: null })"); await A.wait_for_timeout(600)
-                check(await a.locator(".tag.como").count() == 0 and len(st.stored()["folhas"]) == 3, "desligada, some da tela e fica guardada")
+                check(await a.locator(".tag.how-to").count() == 0 and len(st.stored()["folhas"]) == 3, "desligada, some da tela e fica guardada")
             await ctx.close()
         check(not errs, f"sem erro na página ({errs})")
         await b.close()

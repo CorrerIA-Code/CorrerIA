@@ -21,8 +21,8 @@ VIEW = {"certos": [{"produto": "Leite integral", "linhas": [0, 1]}, {"produto": 
        "duvidas": [{"linha": 3, "opcoes": ["Sabão em pó"]}, {"linha": 4, "opcoes": ["Leite condensado para o pudim de domingo da vovó Beatriz", "Leite"]}, {"linha": 50, "opcoes": ["Pão"]}]}
 REMAINDER = """() => { const d = document.querySelector('dialog[open]'), out = [];
   if (d.scrollWidth > d.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth) out.push('sobra para o lado');
-  for (const b of d.querySelectorAll('.nfce-quais .pk, .nfce-lista-bt')) { const r = b.getBoundingClientRect(); if (r.height < 49.5) out.push([b.innerText, r.height]); if (b.scrollWidth > b.clientWidth + 1) out.push([b.innerText, 'cortado']); }
-  for (const l of d.querySelectorAll('.nfce-na-lista .nrow')) if (l.getBoundingClientRect().height < 50) out.push('linha baixa');
+  for (const b of d.querySelectorAll('.nfce-which .pk, .nfce-list-bt')) { const r = b.getBoundingClientRect(); if (r.height < 49.5) out.push([b.innerText, r.height]); if (b.scrollWidth > b.clientWidth + 1) out.push([b.innerText, 'cortado']); }
+  for (const l of d.querySelectorAll('.nfce-in-list .nrow')) if (l.getBoundingClientRect().height < 50) out.push('linha baixa');
   return out; }"""
 
 
@@ -72,13 +72,13 @@ async def body(r, p):
     ctx, pg = await r.page(b, "c390", "dark", without_csp=True)
     await r.on_the_inside(pg, "#/", "#view")
     await adds(pg, 1)
-    await pg.wait_for_selector("dialog[open] .nfce-na-lista")
+    await pg.wait_for_selector("dialog[open] .nfce-in-list")
     view = EconomiaForInvoice.notes_list[-1]
     sees("nota: vai a nota inteira, também o que está no Nunca controlar, com o dia", [i["original"] for i in view["itens"]] == [n for n, *_ in PRODUCTS_LIST] and view["data"] == "2026-11-03", view)
     sees("nota: só o nome, o da nota e a unidade", sorted(view["itens"][0]) == ["nome", "original", "un"], view["itens"][0])
     screen = await pg.evaluate("""() => { const d = document.querySelector('dialog[open]'); return { titulos: [...d.querySelectorAll('.field > .lbl')].map((e) => e.innerText.trim()),
-      certos: [...d.querySelectorAll('.nfce-na-lista li')].map((l) => [l.querySelector('.anx-sug-t > span').innerText, l.querySelectorAll('small').length, l.querySelector('input').checked]),
-      linha: d.querySelector('.nfce-na-lista small').innerText.replace(/\\s+/g, ' '), quais: [...d.querySelectorAll('.nfce-quais li')].map((l) => [...l.querySelectorAll('.pk')].map((x) => x.getAttribute('aria-pressed'))),
+      certos: [...d.querySelectorAll('.nfce-in-list li')].map((l) => [l.querySelector('.attachment-sug-t > span').innerText, l.querySelectorAll('small').length, l.querySelector('input').checked]),
+      linha: d.querySelector('.nfce-in-list small').innerText.replace(/\\s+/g, ' '), quais: [...d.querySelectorAll('.nfce-which li')].map((l) => [...l.querySelectorAll('.pk')].map((x) => x.getAttribute('aria-pressed'))),
       botao: [d.querySelector('[data-nfce="lista-comprei"]').innerText.trim(), d.querySelector('[data-nfce="lista-comprei"]').disabled] }; }""")
     sees("tela: quantos da lista estão na nota e a pergunta dos outros", screen["titulos"] == ["2 itens da lista estão na nota", "Quais itens da lista são estes?"], screen["titulos"])
     sees("tela: os certos marcados, com as linhas da nota de cada um", screen["certos"] == [["Leite integral", 2, True], ["Café", 1, True]], screen["certos"])
@@ -87,51 +87,51 @@ async def body(r, p):
     sees("tela: Marcar como comprados, ligado", screen["botao"] == ["Marcar como comprados", False], screen["botao"])
     sees("tela: 390 px, nada cortado nem para o lado", (s := await pg.evaluate(REMAINDER)) == [], s)
     await r.shot(pg, "nota_lista_390")
-    await pg.click('dialog[open] .nfce-na-lista li:nth-child(2) label')
+    await pg.click('dialog[open] .nfce-in-list li:nth-child(2) label')
     await pg.click('dialog[open] [data-nfce="lista-qual"][data-d="Sabão em pó"]')
     await pg.click('dialog[open] [data-nfce="lista-qual"][data-d="Leite"]')
     await pg.click('dialog[open] [data-nfce="lista-qual"][data-d="Leite"]')
-    sees("escolher: o botão que põe também tira", await pg.evaluate("() => [...document.querySelectorAll('dialog[open] .nfce-quais .pk')].map((x) => x.getAttribute('aria-pressed'))") == ["true", "false", "false"])
+    sees("escolher: o botão que põe também tira", await pg.evaluate("() => [...document.querySelectorAll('dialog[open] .nfce-which .pk')].map((x) => x.getAttribute('aria-pressed'))") == ["true", "false", "false"])
     EconomiaForInvoice.falls = True
     await pg.click('dialog[open] [data-nfce="lista-comprei"]')
-    await pg.wait_for_selector("dialog[open] .nfce-alert.erro")
-    sees("recusa: diz o porquê e guarda as escolhas", "não estão mais na lista" in await pg.inner_text("dialog[open] .nfce-alert.erro") and await pg.locator("dialog[open] .nfce-quais .pk.on").count() == 1)
+    await pg.wait_for_selector("dialog[open] .nfce-alert.error")
+    sees("recusa: diz o porquê e guarda as escolhas", "não estão mais na lista" in await pg.inner_text("dialog[open] .nfce-alert.error") and await pg.locator("dialog[open] .nfce-which .pk.on").count() == 1)
     EconomiaForInvoice.falls = False
     await pg.click('dialog[open] [data-nfce="lista-comprei"]')
     await pg.wait_for_selector('dialog[open] [data-nfce="lista-desfazer"]')
     was_done = EconomiaForInvoice.notes_list[-1]
     sees("comprei: o preço de cada linha, a loja, o dia e o total", was_done["itens"] == [{"produto": "Leite integral", "valor": 9.98, "qtd": 2}, {"produto": "Leite integral", "valor": 5.29, "qtd": 1},
                                                                                          {"produto": "Sabão em pó", "valor": 12.5, "qtd": 1}] and (was_done["loja"], was_done["data"], round(was_done["total"], 2)) == ("Loja da Praca", "2026-11-03", 51.97), was_done)
-    sees("comprei: a tela diz quantos", "Comprado na lista do EconomIA: 3 itens." in " ".join((await pg.inner_text("dialog[open] .nfce-corpo")).split()))
+    sees("comprei: a tela diz quantos", "Comprado na lista do EconomIA: 3 itens." in " ".join((await pg.inner_text("dialog[open] .nfce-body")).split()))
     await r.shot(pg, "nota_lista_feito")
     await pg.click('dialog[open] [data-nfce="lista-desfazer"]')
     await pg.wait_for_selector('dialog[open] [data-nfce="lista-comprei"]:not([disabled])')
-    sees("desfazer: volta com as escolhas de antes", EconomiaForInvoice.notes_list[-1] == {"acao": "nota_desfazer", "id": "abc123"} and await pg.locator("dialog[open] .nfce-na-lista input:checked").count() == 1)
+    sees("desfazer: volta com as escolhas de antes", EconomiaForInvoice.notes_list[-1] == {"acao": "nota_desfazer", "id": "abc123"} and await pg.locator("dialog[open] .nfce-in-list input:checked").count() == 1)
     await pg.click('dialog[open] [data-nfce="lista-qual"][data-d="Sabão em pó"]')
     sees("um só: Marcar como comprado", (await pg.inner_text('dialog[open] [data-nfce="lista-comprei"]')).strip() == "Marcar como comprado")
-    await pg.click('dialog[open] .nfce-na-lista li:nth-child(1) label')
+    await pg.click('dialog[open] .nfce-in-list li:nth-child(1) label')
     sees("nenhum: o botão espera", await pg.is_disabled('dialog[open] [data-nfce="lista-comprei"]'))
     await pg.click('dialog[open] [data-nfce="voltar"]')
-    sees("outra nota: o cartão sai", await pg.locator("dialog[open] .nfce-na-lista").count() == 0)
+    sees("outra nota: o cartão sai", await pg.locator("dialog[open] .nfce-in-list").count() == 0)
 
     # -- o EconomIA não respondeu: a tela diz e tenta de novo
     EconomiaForInvoice.falls = True
     await adds(pg, 2)
     await pg.wait_for_selector('dialog[open] [data-nfce="lista-ver"]')
-    sees("sem resposta: diz que não viu a lista", "Não consegui ver a lista de compras." in await pg.inner_text("dialog[open] .nfce-alert.erro"))
+    sees("sem resposta: diz que não viu a lista", "Não consegui ver a lista de compras." in await pg.inner_text("dialog[open] .nfce-alert.error"))
     EconomiaForInvoice.falls = False
     await pg.click('dialog[open] [data-nfce="lista-ver"]')
-    await pg.wait_for_selector("dialog[open] .nfce-na-lista")
+    await pg.wait_for_selector("dialog[open] .nfce-in-list")
     await ctx.close()
 
     for size, theme_name in (("c320", "light"), ("t1280", "light")):
         ctx, pg = await r.page(b, size, theme_name, without_csp=True)
         await r.on_the_inside(pg, "#/", "#view")
         await adds(pg, 3 if size == "c320" else 4)
-        await pg.wait_for_selector("dialog[open] .nfce-na-lista")
+        await pg.wait_for_selector("dialog[open] .nfce-in-list")
         sees(f"tela: {size}, nada cortado nem para o lado", (s := await pg.evaluate(REMAINDER)) == [], s)
         if size == "t1280":
-            cols = await pg.evaluate("() => ['.nfce-na-lista', '.nfce-quais'].map((s) => new Set([...document.querySelectorAll('dialog[open] ' + s + ' > li')].map((l) => Math.round(l.getBoundingClientRect().left))).size)")
+            cols = await pg.evaluate("() => ['.nfce-in-list', '.nfce-which'].map((s) => new Set([...document.querySelectorAll('dialog[open] ' + s + ' > li')].map((l) => Math.round(l.getBoundingClientRect().left))).size)")
             sees("computador: em duas colunas", cols == [2, 2], cols)
         await r.shot(pg, f"nota_lista_{size}")
         await ctx.close()
@@ -143,7 +143,7 @@ async def body(r, p):
     await r.on_the_inside(pg, "#/", "#view")
     await adds(pg, 5)
     await pg.wait_for_timeout(500)
-    sees("um EconomIA de antes: nada aparece nem é pedido", len(EconomiaForInvoice.notes_list) == n and await pg.locator("dialog[open] .nfce-lista-bt").count() == 0)
+    sees("um EconomIA de antes: nada aparece nem é pedido", len(EconomiaForInvoice.notes_list) == n and await pg.locator("dialog[open] .nfce-list-bt").count() == 0)
     await ctx.close()
     writes(nota=True)
     VIEW.update(certos=[], duvidas=[])
@@ -152,7 +152,7 @@ async def body(r, p):
     async with pg.expect_response("**/api/nfce/lista"):
         await adds(pg, 6)
     await pg.wait_for_timeout(300)
-    sees("nada da lista na nota: nada aparece", await pg.locator("dialog[open] :is(.nfce-lista-bt, .nfce-busy)").count() == 0)
+    sees("nada da lista na nota: nada aparece", await pg.locator("dialog[open] :is(.nfce-list-bt, .nfce-busy)").count() == 0)
     await ctx.close()
     echo.shutdown()
 

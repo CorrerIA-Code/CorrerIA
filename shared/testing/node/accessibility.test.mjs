@@ -16,7 +16,7 @@ let stop = () => {};
 function open(html, options = OPTIONS, device = {}) {
   const page = newPage(device);
   window.accessibility = accessibility;
-  document.documentElement.setAttribute("data-foco", "teclado");
+  document.documentElement.setAttribute("data-focus", "teclado");
   const host = page.html("<app-teste></app-teste>");
   const root = host.attachShadow({ mode: "open" });
   page.html(html, root);
@@ -484,7 +484,7 @@ describe("accessibility: a linha muda de lugar com Alt e as setas", () => {
   it("com o dedo ou o mouse, a dica não é dita", async () => {
     timers();
     const { $ } = list(["Agenda", "Contas"]);
-    document.documentElement.setAttribute("data-foco", "ponteiro");
+    document.documentElement.setAttribute("data-focus", "ponteiro");
     accessibility.spoken = "";
     $("#n-Agenda").focus();
     await pass();

@@ -35,7 +35,7 @@ export const WriteMixin = (Base) =>
           <div class="grow"><div class="label">${icon("audio-lines", "lbl-ic")}Gravar conversa</div><div class="hint" style="white-space:normal">Grave uma consulta ou uma reunião na Nova folha. A folha sai com o resumo, o que fazer e quem falou o quê.</div></div>
           ${this._switch(on, "Gravar conversa", (e) => this._saveSettings({ app: { gravar_on: e.target.checked ? true : null } }))}
         </div>
-        ${!on ? nothing : html`<span class="field-hint grava-dica">${icon("info")}<span>${ofIt ? avisoDe(this._recording) : "Falta a chave do Gemini no CorrerIA. Lá, ligue Chaves para os módulos e, aqui, Usar com o CorrerIA."}</span></span>`}`;
+        ${!on ? nothing : html`<span class="field-hint recording-tip">${icon("info")}<span>${ofIt ? avisoDe(this._recording) : "Falta a chave do Gemini no CorrerIA. Lá, ligue Chaves para os módulos e, aqui, Usar com o CorrerIA."}</span></span>`}`;
     }
 
     /** As gravações daqui, menos a que está gravando neste aparelho (a faixa do alto já a mostra). */
@@ -279,7 +279,7 @@ export const WriteMixin = (Base) =>
       const g = this._grav;
       if (!g) return nothing;
       const says = g.fim ? "Guardando a gravação…" : g.parou ? "A gravação parou" : `Gravando ${duration(g.secs)}`;
-      return html`<button class="faixa-grava ${g.parou && !g.fim ? "parou" : ""}" @click=${() => this._sheet || this._openSheet("gravar", {})}>${icon("mic")}<span>${says}</span>${icon("chevron-right")}</button>`;
+      return html`<button class="strip-recording ${g.parou && !g.fim ? "stopped" : ""}" @click=${() => this._sheet || this._openSheet("gravar", {})}>${icon("mic")}<span>${says}</span>${icon("chevron-right")}</button>`;
     }
 
     _renderTodayInNow() {
@@ -289,7 +289,7 @@ export const WriteMixin = (Base) =>
     _renderRecording(g) {
       const when = `Conversa de ${this._dateTime(g.em)}${g.segundos ? `, ${lasted(g.segundos)}` : ""}.`;
       const delete_ = html`<button class="btn danger" aria-label="Apagar a gravação" title="Apagar a gravação" @click=${() => this._confirmsDeleteRecording(g)}>${icon("trash")}</button>`;
-      const card = (ic, title, says, buttons = nothing) => html`<div class="panel gravacao">${this._secHead(ic, title, says)}${buttons === nothing ? nothing : html`<div class="grav-bts">${buttons}</div>`}</div>`;
+      const card = (ic, title, says, buttons = nothing) => html`<div class="panel recording">${this._secHead(ic, title, says)}${buttons === nothing ? nothing : html`<div class="recording-bts">${buttons}</div>`}</div>`;
       if (g.estado === "gravando") return card("audio-lines", "Gravando em outra tela", when);
       if (g.estado === "escrevendo") return card("hourglass", "Escrevendo a folha…", `${when}${g.partes > 1 ? ` Parte ${Math.min(g.parte + 1, g.partes)} de ${g.partes}.` : ""}`);
       if (g.estado === "parada")
@@ -330,12 +330,12 @@ export const WriteMixin = (Base) =>
       const destinations = this._destinations();
       return html`${this._sheetHead("O que fazer", null, "list-checks")}
         ${rows.length ? nothing : html`<p class="sheet-note top">A folha não tem mais nada em O que fazer.</p>`}
-        <div class="fazer">
-          ${rows.map((l) => html`<div class="fazer-item">
-            <div class="fazer-nome ${l.feito ? "feito" : ""}"><b>${l.nome}</b>${l.data ? html`<span>${l.data.split("-").reverse().join("/")}${l.hora ? ` às ${l.hora}` : ""}</span>` : nothing}</div>
+        <div class="pending">
+          ${rows.map((l) => html`<div class="pending-item">
+            <div class="pending-name ${l.feito ? "completed" : ""}"><b>${l.nome}</b>${l.data ? html`<span>${l.data.split("-").reverse().join("/")}${l.hora ? ` às ${l.hora}` : ""}</span>` : nothing}</div>
             ${l.feito
-              ? html`<div class="fazer-foi">${icon("check")}${capitalize(l.foi) || "Feito"}</div>`
-              : html`<div class="chip-row grid fazer-bts" style="--n:${destinations.length}">${destinations.map((d) => html`<button class="pick" aria-label="${d.nome}: ${l.nome}" @click=${() => this._moveRow(page.id, l, d)}>${icon(d.ic)}<span>${d.nome}</span></button>`)}</div>`}
+              ? html`<div class="pending-gone">${icon("check")}${capitalize(l.foi) || "Feito"}</div>`
+              : html`<div class="chip-row grid pending-bts" style="--n:${destinations.length}">${destinations.map((d) => html`<button class="pick" aria-label="${d.nome}: ${l.nome}" @click=${() => this._moveRow(page.id, l, d)}>${icon(d.ic)}<span>${d.nome}</span></button>`)}</div>`}
           </div>`)}
         </div>`;
     }
@@ -363,28 +363,28 @@ export const WriteMixin = (Base) =>
   };
 
 export const recordStyles = `
-  .faixa-grava { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 16px; border: 0; background: var(--rv-accent-soft); color: var(--rv-accent-ink); font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
-  .faixa-grava.parou { background: var(--rv-late-soft); color: var(--rv-late-ink); }
-  .faixa-grava .i { width: 18px; height: 18px; }
+  .strip-recording { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 16px; border: 0; background: var(--rv-accent-soft); color: var(--rv-accent-ink); font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .strip-recording.stopped { background: var(--rv-late-soft); color: var(--rv-late-ink); }
+  .strip-recording .i { width: 18px; height: 18px; }
   .voice + .imp-error { margin: 14px 0 0; }
-  .panel.gravacao { padding: 20px 18px; }
-  .panel.gravacao > .mais-head { padding: 0; margin: 0; }
-  .panel.gravacao > .panel-lead { margin: 10px 0 0; }
-  .grav-bts { display: flex; gap: 10px; margin-top: 14px; }
-  .grav-bts > .btn { flex: 1 1 0; min-width: 0; min-height: 50px; }
-  .grav-bts > .btn.danger { flex: none; width: 56px; padding: 0; }
-  .grava-dica { margin: 0 0 14px; }
-  .fazer { display: grid; gap: 20px; }
-  .fazer-item { display: grid; gap: 8px; align-content: start; }
-  .fazer-nome > b { display: block; font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-  .fazer-nome > span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--rv-muted); }
-  .fazer-nome.feito > b { color: var(--rv-muted); }
-  .fazer-foi { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--rv-accent-ink); }
-  .fazer-foi .i { width: 18px; height: 18px; }
-  .sheet .chip-row.grid.fazer-bts { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; }
+  .panel.recording { padding: 20px 18px; }
+  .panel.recording > .more-head { padding: 0; margin: 0; }
+  .panel.recording > .panel-lead { margin: 10px 0 0; }
+  .recording-bts { display: flex; gap: 10px; margin-top: 14px; }
+  .recording-bts > .btn { flex: 1 1 0; min-width: 0; min-height: 50px; }
+  .recording-bts > .btn.danger { flex: none; width: 56px; padding: 0; }
+  .recording-tip { margin: 0 0 14px; }
+  .pending { display: grid; gap: 20px; }
+  .pending-item { display: grid; gap: 8px; align-content: start; }
+  .pending-name > b { display: block; font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .pending-name > span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--rv-muted); }
+  .pending-name.completed > b { color: var(--rv-muted); }
+  .pending-gone { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--rv-accent-ink); }
+  .pending-gone .i { width: 18px; height: 18px; }
+  .sheet .chip-row.grid.pending-bts { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; }
   @media (min-width: 1000px) {
-    .grav-bts { justify-content: flex-end; }
-    .grav-bts > .btn:not(.danger) { flex: none; width: 280px; max-width: 100%; }
-    .fazer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .recording-bts { justify-content: flex-end; }
+    .recording-bts > .btn:not(.danger) { flex: none; width: 280px; max-width: 100%; }
+    .pending { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   }
 `;

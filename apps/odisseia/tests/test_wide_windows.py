@@ -15,17 +15,17 @@ class TestWideDialogs(unittest.TestCase):
         self.assertIn("const WIDE_SHEETS = ['adicionar', 'titulo', 'sit-titulo', 'mao', 'cat-titulo', 'categoria', 'lote'];", JS)
         paint = JS[JS.index("function renderDialogWindow()"):JS.index("function renderDialogWindow()") + 3000]
         self.assertIn("const broad = WIDE_SHEETS.includes(f.tipo);", paint)
-        self.assertIn("${broad ? ' larga' : ''}", paint)
+        self.assertIn("${broad ? ' is-wide' : ''}", paint)
         for kind in ("conversa", "backups", "versoes", "colecao"):
             self.assertNotIn(f"'{kind}'", JS[JS.index("const WIDE_SHEETS"):JS.index("function renderDialogWindow()")])
 
     def test_ate_1280_so_no_computador(self):
-        rule_def = "@media (min-width: 1000px) { .folha.larga { width: min(1280px, calc(100vw - var(--side-w) - 48px)); max-width: none; } }"
+        rule_def = "@media (min-width: 1000px) { .page-sheet.is-wide { width: min(1280px, calc(100vw - var(--side-w) - 48px)); max-width: none; } }"
         self.assertIn(rule_def, CSS)
         # depois da regra dos 600 px, para valer por cima dela
         self.assertLess(CSS.index("width: 600px;"), CSS.index(rule_def))
         # dentro do CorrerIA (a janela sozinha), a folha continua na tela toda
-        self.assertIn("html.janela #janela .folha { inset: 0; width: auto;", CSS)
+        self.assertIn("html.window #window .page-sheet { inset: 0; width: auto;", CSS)
 
 
 if __name__ == "__main__":

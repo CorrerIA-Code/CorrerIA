@@ -28,7 +28,7 @@ async def body(r, p):
 
     # conferir todos
     await pg.click('#p-news [data-act="news-all"]:not([data-todos])')
-    await pg.wait_for_selector(".njob .prog", timeout=8000)
+    await pg.wait_for_selector(".njob .program", timeout=8000)
     r.check(await pg.is_disabled('#p-news [data-act="news-all"]:not([data-todos])'), "enquanto confere, o botão fica desligado")
     await pg.wait_for_function("() => document.querySelector('.njob span:nth-child(2)') && /Conferindo \\d+ de \\d+/.test(document.querySelector('.njob').textContent)", timeout=10000)
     r.check(True, "mostra quantos já foram e qual está sendo conferido")
@@ -47,11 +47,11 @@ async def body(r, p):
     r.eq(r.api("GET", "api/ai/usage")["today"]["kinds"].get("novidades"), len(rows), "uma busca por equipamento, não por item")
     lx_ids = [i["id"] for i in r.data()["items"] if "LX10" in i["name"]]
     r.check(all(r.api("GET", f"api/news?item={i}").get("news") for i in lx_ids), "e o resultado vale para os dois itens")
-    r.check(all(x[2] == ["3"] for x in rows) and await pg.locator("#p-news-list > div > .nlist .nrow .pill.nova").count() == len(rows), f"quantas novas ao lado, na cor do app ({rows[0][2]})")
+    r.check(all(x[2] == ["3"] for x in rows) and await pg.locator("#p-news-list > div > .nlist .nrow .pill.new-button").count() == len(rows), f"quantas novas ao lado, na cor do app ({rows[0][2]})")
     middle = await pg.evaluate(MIDDLE, "#p-news-list .nrow .pill")
     r.check(middle and all(abs(d) <= 1.5 for _t, d in middle), f"1.216.0: o número no meio da etiqueta ({middle[:2]})")
     r.eq(await pg.evaluate("[...document.querySelectorAll('#p-news-list .nrow .nm')].filter(e => e.scrollWidth > e.clientWidth + 1 && !e.closest('.news-out')).map(e => e.textContent)"), [], "o quando inteiro, sem cortar")
-    color = await pg.evaluate("(() => { const d = document.createElement('i'); d.style.color = 'var(--a)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return [getComputedStyle(document.querySelector('.nrow .pill.nova')).borderTopColor, c]; })()")
+    color = await pg.evaluate("(() => { const d = document.createElement('i'); d.style.color = 'var(--a)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return [getComputedStyle(document.querySelector('.nrow .pill.new-button')).borderTopColor, c]; })()")
     r.eq(color[0], color[1], "as novas na cor do app")
     outside = await pg.text_content(".news-out summary")
     r.check(outside.startswith("Deixados de fora pela IA ("), f"os que a IA deixou de fora ficam recolhidos ({outside.strip()})")
@@ -65,16 +65,16 @@ async def body(r, p):
 
     # O Procurar no alto da tela, acima das abas, procura nas listas de todas as abas (pelo nome, pelo código ou pelo cômodo, sem acento); a busca do
     # cartão saiu
-    search = "#busca-pesq"
+    search = "#search-pesq"
     r.eq(await pg.locator("#p-news-list [data-busca-de]").count(), 0, "sem a busca dentro do cartão Equipamentos")
-    r.check(await pg.evaluate("(() => { const b = document.querySelector('#busca-pesq'), t = document.querySelector('#view .tabs-wrap');"
+    r.check(await pg.evaluate("(() => { const b = document.querySelector('#search-pesq'), t = document.querySelector('#view .tabs-wrap');"
                               " return !!b && !!t && b.getBoundingClientRect().bottom <= t.getBoundingClientRect().top; })()"), "o Procurar no alto, acima das abas")
     r.eq((await pg.get_attribute(search, "placeholder"), await pg.get_attribute(search, "aria-label")), ("Procurar", "Procurar nas pesquisas"), "o nome da busca")
-    r.eq(await pg.evaluate("document.querySelector('#busca-pesq').closest('.busca-linha').querySelector('.dobrar-tudo') !== null"), True,
+    r.eq(await pg.evaluate("document.querySelector('#search-pesq').closest('.search-line').querySelector('.fold-all-button') !== null"), True,
          "o Abrir tudo e o Fechar tudo ao lado da busca")
     await pg.fill(search, "lampada")
-    await pg.wait_for_selector("#pp.pesq-tudo #p-news-list .nlist", timeout=8000)
-    await pg.wait_for_selector("#pp.pesq-tudo #p-news-rec .nlist", timeout=8000)
+    await pg.wait_for_selector("#pp.research-everything #p-news-list .nlist", timeout=8000)
+    await pg.wait_for_selector("#pp.research-everything #p-news-rec .nlist", timeout=8000)
     r.eq(await pg.locator("#view .tabs-wrap").count(), 0, "procurando: sem as abas")
     r.eq(await pg.evaluate("[...document.querySelectorAll('#pp > section.panel')].map(s => s.id).filter(i => i === 'p-news-list' || i === 'p-news-rec')"),
          ["p-news-list", "p-news-rec"], "as listas das Novidades e dos Recursos juntas")
@@ -88,7 +88,7 @@ async def body(r, p):
     await pg.fill(search, "zzz")
     r.check(await pg.locator('[data-busca-nada="pesq"]').is_visible() and await pg.locator("#pp > section.panel:not([hidden])").count() == 0,
             "nada: o aviso, e as listas somem")
-    await r.shot(pg, "busca-pesquisas")
+    await r.shot(pg, "search-pesquisas")
     await pg.fill(search, "")
     await pg.wait_for_selector("#view .tabs-wrap", timeout=8000)
     await pg.wait_for_selector("#p-news-list .nlist", timeout=8000)
@@ -116,7 +116,7 @@ async def body(r, p):
     r.check(pg.url.endswith("/novidades") and await pg.locator("#p-news-list .nrow").count() > 0, "o Voltar volta para as Novidades")
     # Abriu, viu: deixa de ser nova na lista
     tvr = next(x for x in await pg.evaluate(ROWS) if x[0] == "Smart TV 55 polegadas")
-    r.check(seen_items and " · 3 novidades · hoje" in tvr[1] and await pg.locator(".nrow", has_text="Smart TV 55 polegadas").locator(".pill.nova").count() == 0,
+    r.check(seen_items and " · 3 novidades · hoje" in tvr[1] and await pg.locator(".nrow", has_text="Smart TV 55 polegadas").locator(".pill.new-button").count() == 0,
             f"aberta, a TV deixa de ser nova na lista ({tvr}, {seen_items[:1]})")
 
     # os deixados de fora: no fim da lista, recolhidos, com o nome e a contagem (o padrão dos apps); abrem num toque
@@ -193,33 +193,33 @@ async def body(r, p):
     await r.open(pg, "#/novidades", "#p-news-list .nlist")
     rows = await pg.evaluate(ROWS)
     row = next(x for x in rows if x[0] == "Smart TV 55 polegadas")
-    r.check(row[1].startswith("Sala de estar · 3 novidades · hoje") and row[2] == ["3"] and await pg.locator(".nrow", has_text="Smart TV 55 polegadas").locator(".pill.nova").count() == 0, f"sem nada novo: 3 novidades, o número sem a cor ({row})")
+    r.check(row[1].startswith("Sala de estar · 3 novidades · hoje") and row[2] == ["3"] and await pg.locator(".nrow", has_text="Smart TV 55 polegadas").locator(".pill.new-button").count() == 0, f"sem nada novo: 3 novidades, o número sem a cor ({row})")
     r.eq(rows[-1][0], "Smart TV 55 polegadas", "e vai para o fim, depois dos que têm novidades novas")
     await r.shot(pg, "lista-com-novas")
     foot = (await pg.text_content('[data-slot="news-job"]')).strip()
     r.check(f"{k - 2} de {k} com novidades novas" in foot, f"o resumo conta só os com novas ({foot})")
     await pg.locator(".nrow", has_text="Smart TV 55 polegadas").first.click()
     await pg.wait_for_selector("dialog.modal .news li", timeout=4000)
-    r.eq(await pg.locator("dialog.modal .news .pill.nova").count(), 0, "na janela, nenhuma marcada Nova")
+    r.eq(await pg.locator("dialog.modal .news .pill.new-button").count(), 0, "na janela, nenhuma marcada Nova")
     await pg.click("dialog.modal .dlg-h [data-x]")
     await pg.wait_for_timeout(400)
     other = rows[0][0]
     await pg.locator(".nrow", has_text=other).first.click()
     await pg.wait_for_selector("dialog.modal .news li", timeout=4000)
-    r.eq(await pg.locator("dialog.modal .news .pill.nova", has_text="Nova").count(), 3, f"e num com novas, cada uma marcada Nova ({other})")
+    r.eq(await pg.locator("dialog.modal .news .pill.new-button", has_text="Nova").count(), 3, f"e num com novas, cada uma marcada Nova ({other})")
     await r.shot(pg, "novas-do-item")
     # Apagar as novidades do equipamento: Buscar de novo e Apagar lado a lado, Ver item embaixo; pede confirmação
     f = await pg.evaluate("""[...document.querySelectorAll('dialog.modal .dlg-f .btn')].filter(b => !b.hidden).map(b => { const q = b.getBoundingClientRect();
       return [b.textContent.trim(), Math.round(q.width), Math.round(q.top)]; })""")
     r.check([x[0] for x in f] == ["Buscar de novo", "Apagar", "Ver item"] and f[0][1] == f[1][1] and f[0][2] == f[1][2] and f[2][2] > f[0][2] and f[2][1] > f[0][1] * 1.8,
             f"Buscar de novo e Apagar lado a lado, do mesmo tamanho; Ver item embaixo, na largura toda ({f})")
-    await pg.click("dialog.modal [data-apagar]")
+    await pg.click("dialog.modal [data-delete]")
     await pg.wait_for_selector("dialog.modal.narrow [data-r]", timeout=4000)
     r.eq((await pg.text_content("dialog.modal.narrow h2")).strip(), "Apagar as novidades?", "pede confirmação")
     await pg.click('dialog.modal.narrow [data-r="1"]')
     await pg.locator(".toast", has_text="Novidades apagadas").wait_for(timeout=5000)
     await pg.wait_for_timeout(300)
-    r.check("Nada novo além do que você apagou" in await pg.text_content("dialog.modal [data-slot=news]") and await pg.locator("dialog.modal [data-apagar]").is_hidden(),
+    r.check("Nada novo além do que você apagou" in await pg.text_content("dialog.modal [data-slot=news]") and await pg.locator("dialog.modal [data-delete]").is_hidden(),
             "a janela fica sem as novidades, sem o Apagar")
     await pg.click("dialog.modal .dlg-h [data-x]")
     await pg.wait_for_timeout(400)
@@ -238,7 +238,7 @@ async def body(r, p):
     await pg.locator("dialog.sheet .inews .news li").first.scroll_into_view_if_needed()
     await pg.wait_for_timeout(500)
     r.eq([json.loads(v) for v in seen_items], [{"item": pid}], "rolou até elas: lidas")
-    r.eq(await pg.locator("dialog.sheet .inews .pill.nova").count(), 3, "e a ficha aberta ainda mostra o Nova desta vez")
+    r.eq(await pg.locator("dialog.sheet .inews .pill.new-button").count(), 3, "e a ficha aberta ainda mostra o Nova desta vez")
     await pg.set_viewport_size(size)
     # e pela ficha do item: Buscar de novo e Apagar lado a lado
     await r.open(pg, f"#/i/{tv}", "dialog.sheet h1")

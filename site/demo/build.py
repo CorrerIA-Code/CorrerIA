@@ -102,10 +102,10 @@ def around(exit_):
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)"><link rel="stylesheet" href="site.css?v={version}">"""
     write_txt(os.path.join(exit_, "index.html"), top_edge % "Demonstração do CorrerIA" + f"""
 <script type="application/json" id="dados">{json.dumps(data, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script></head>
-<body class="casca"><home-assistant></home-assistant><script type="module" src="shell.js?v={version}"></script></body></html>
+<body class="shell"><home-assistant></home-assistant><script type="module" src="shell.js?v={version}"></script></body></html>
 """)
     write_txt(os.path.join(exit_, "sobre.html"), top_edge % "Sobre a demonstração" + """</head>
-<body><main class="caixa"><h1>Demonstração</h1>
+<body><main class="box"><h1>Demonstração</h1>
 <p>Todos os módulos, com pessoas e dados inventados. Pode tocar em tudo: nada é guardado e nada sai desta página. O que você muda some ao recarregar.</p>
 <p>A Conversa do CorrerIA responde só a alguns exemplos. A câmera, os avisos no celular e as contas de fora não funcionam aqui.</p>
 <a class="btn pri" href="./">Abrir a demonstração</a></main></body></html>

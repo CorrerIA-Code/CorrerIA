@@ -82,7 +82,7 @@ describe("a janela do compromisso", () => {
   it("os vãos: 10 px entre as linhas de botões, sem as margens de antes", () => {
     assert.match(css, /\.ev-info > \.ev-facts \{ margin-bottom: 0; \}/);
     assert.match(css, /\.ev-acts \{ display: grid; gap: 10px; margin-bottom: 10px; \}/);
-    assert.match(css, /\.ev-acts > \.field\.who-act, \.ev-acts > \.btn\.kind-act, \.ev-acts > \.btn\.lembrar, \.ev-acts > \.btn\.kind-skip, \.ev-acts > \.btn\.ev-done-btn, \.ev-acts > \.kind-later, \.ev-acts > \.kind-state \{ margin: 0; \}/);
+    assert.match(css, /\.ev-acts > \.field\.who-act, \.ev-acts > \.btn\.kind-act, \.ev-acts > \.btn\.remind, \.ev-acts > \.btn\.kind-skip, \.ev-acts > \.btn\.ev-done-btn, \.ev-acts > \.kind-later, \.ev-acts > \.kind-state \{ margin: 0; \}/);
     assert.match(css, /\.ev-acts \+ \.sheet-actions, \.ev-acts \+ \.sheet-note \{ margin-top: 0; \}/);
     assert.match(css, /grid-template-columns: 50px calc\(50% - 65px\) 1fr;/);
   });
@@ -92,27 +92,27 @@ describe("o Editar", () => {
   it("na tela grande, as escolhas e o número, os horários ou a data na mesma linha (Repete, Horários, A cada, Por quanto tempo)", async () => {
     const app = await newApp();
     app._form = { kind: "rotina", mode: "edit", wasAfter: true, freq: "depois", afterN: 1, byday: [] };
-    assert.match(render(app._freqField("Repete")).html, /<\/div>\s*<div class="time-row outro-row" data-do-outro>\s*<span class="tl">Volta em<\/span>/, "o Volta em logo depois das escolhas");
+    assert.match(render(app._freqField("Repete")).html, /<\/div>\s*<div class="time-row other-row" data-do-outro>\s*<span class="tl">Volta em<\/span>/, "o Volta em logo depois das escolhas");
     app._form = { kind: "rotina", mode: "add", freq: "intervalo", interval: 3, afterN: 1, byday: [] };
-    assert.match(render(app._freqField("Repete")).html, /<\/div>\s*<div class="time-row outro-row" data-do-outro>\s*<span class="tl">A cada<\/span>/);
+    assert.match(render(app._freqField("Repete")).html, /<\/div>\s*<div class="time-row other-row" data-do-outro>\s*<span class="tl">A cada<\/span>/);
     app._form = { kind: "remedio", mode: "add", freq: "diario", dur: "dias", days: 7, byday: [] };
     assert.match(render(app._durField("Por quanto tempo")).html, /<\/div>\s*<div class="time-row" data-do-outro><span class="tl">Por<\/span>/);
     app._form = { kind: "remedio", mode: "add", freq: "diario", dur: "ate", until: "", date: "2026-12-16", byday: [] };
     assert.match(render(app._durField("Por quanto tempo")).html, /<\/div>\s*<date-pick class="dp-until"/);
     const m = readFileSync(new URL("../../frontend/src/screens/routines/models.js", import.meta.url), "utf8");
-    assert.match(m, /<div class="chip-row com-baixo">\$\{DOSE_PRESETS/, "os Horários: a margem numa classe, não no style");
-    assert.match(m, /<div class="chip-row cinco">\$\{EVERY_PRESETS/, "1.219.0: com o Outro no fim, cinco numa linha");
+    assert.match(m, /<div class="chip-row with-bottom">\$\{DOSE_PRESETS/, "os Horários: a margem numa classe, não no style");
+    assert.match(m, /<div class="chip-row five-cols">\$\{EVERY_PRESETS/, "1.219.0: com o Outro no fim, cinco numa linha");
     assert.doesNotMatch(m, /style="margin-bottom:10px">\$\{(DOSE|EVERY)_PRESETS/);
     // A linha do Outro (o número e as unidades em botões) é larga: embaixo das escolhas; só o Volta em da rotina que volta depois de feita, com uma
     // escolha só, fica ao lado do botão (o pedido dele da 1.202.0)
-    const side = ".sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.outro-row), .times, .dp-until))";
+    const side = ".sheet .field:has(> :is(.seg, .chip-row) + :is(.time-row:not(.other-row), .times, .dp-until))";
     const q = side.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.match(css, /\.chip-row\.com-baixo \{ margin-bottom: 10px; \}/);
+    assert.match(css, /\.chip-row\.with-bottom \{ margin-bottom: 10px; \}/);
     assert.match(css, new RegExp(`@media \\(min-width: 1000px\\) \\{ ${q} \\{ display: grid; grid-template-columns: minmax\\(0, 1fr\\) auto; align-items: end; column-gap: 14px; \\}`));
     assert.match(css, new RegExp(`${q} > :is\\(\\.seg, \\.chip-row\\) \\+ :is\\(\\.time-row, \\.times, \\.dp-until\\) \\{ grid-column: 2; grid-row: 2; margin: 0; \\}`));
-    const one = '.sheet .field:has(> .seg-grid[data-n="1"] + .outro-row)'.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const one = '.sheet .field:has(> .seg-grid[data-n="1"] + .other-row)'.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     assert.match(css, new RegExp(`@media \\(min-width: 1000px\\) \\{ ${one} \\{ flex-flow: row wrap; column-gap: 14px; \\} ${one} > \\* \\{ flex: 0 0 100%; \\}`));
-    assert.match(css, new RegExp(`${one} > \\.seg-grid \\{ flex: 1 1 180px; \\} ${one} > \\.outro-row \\{ flex: 2 1 534px; margin: 0; \\}`), "sem lugar (com a Conversa do lado), embaixo");
+    assert.match(css, new RegExp(`${one} > \\.seg-grid \\{ flex: 1 1 180px; \\} ${one} > \\.other-row \\{ flex: 2 1 534px; margin: 0; \\}`), "sem lugar (com a Conversa do lado), embaixo");
   });
   it("os dias da semana: a letra e o nome inteiro (só um aparece)", async () => {
     const app = await newApp();
@@ -128,7 +128,7 @@ describe("o relatório e a conta", () => {
   it("o título é só Relatório, na tela e no PDF", () => {
     const screen = readFileSync(new URL("../../frontend/src/screens/reports/charts-report.js", import.meta.url), "utf8");
     const pdf = readFileSync(new URL("../../rootfs/app/reports/report.js", import.meta.url), "utf8");
-    assert.match(screen, /<h2 class="rep-tit">Relatório<\/h2>/);
+    assert.match(screen, /<h2 class="rep-heading">Relatório<\/h2>/);
     assert.doesNotMatch(screen + pdf, /Relatório da agenda/);
   });
   it("a conta do GerencIA: sem a explicação do Paguei", () => {

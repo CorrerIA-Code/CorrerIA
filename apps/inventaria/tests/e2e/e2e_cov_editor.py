@@ -67,10 +67,10 @@ async def body(r, p):
     # -- um consumível novo: os cômodos onde é usado, a Outra duração sem o número, a categoria
     r.eq(await js("""const res = [];
         T.openEditor({ room: T.D.cons.id }); await dorme(150);
-        const us = (v) => { topo().querySelector('[data-usado="' + v + '"]').click(); return [...topo().querySelectorAll('#f-usado .pk.on')].map((b) => b.dataset.usado).join(); };
+        const us = (v) => { topo().querySelector('[data-usado="' + v + '"]').click(); return [...topo().querySelectorAll('#f-used .pk.on')].map((b) => b.dataset.usado).join(); };
         const sala = T.D.rooms[0].id;
         res.push(!!us('*'), us('*'), us(sala) === sala, us(''));
-        topo().querySelector('#f-usado').dispatchEvent(new Event('input', { bubbles: true }));
+        topo().querySelector('#f-used').dispatchEvent(new Event('input', { bubbles: true }));
         topo().querySelector('[data-ed-form]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
         campo('name', 'Sabão Exemplo'); campo('dur', 'outra'); await dorme(50); res.push(!!topo().querySelector('#f-dur-n'));
         campo('durN', ''); await ed('save'); res.push(erro('dur'));

@@ -305,14 +305,14 @@ describe("Conversa, a janela (chat.js): os casos de borda", () => {
     const props = base({ app: "cob", examples: ["Uma?"], models: ["Outra?"], onRedraw: () => {} });
     click(renderChat(props), "Editar perguntas");
     let v = renderChat(props);
-    assert.match(render(v).html, /data-dobra="prontas" aria-expanded="true"/, "sem o que o aparelho guardou: abertas");
+    assert.match(render(v).html, /data-fold="prontas" aria-expanded="true"/, "sem o que o aparelho guardou: abertas");
     assert.doesNotThrow(() => click(v, "Mais perguntas (1)"));
     v = renderChat(props);
     assert.doesNotThrow(() => click(v, "Padrão"));
     assert.doesNotThrow(() => click(renderChat(props), "Pronto"));
     globalThis.localStorage = { getItem: (k) => (k === "cob-perguntas-fechadas" ? '{"x":1}' : null), setItem() {}, removeItem() {} };
     click(renderChat(props), "Editar perguntas");
-    assert.match(render(renderChat(props)).html, /data-dobra="mais" aria-expanded="true"/, "o que não é uma lista: nenhuma fechada");
+    assert.match(render(renderChat(props)).html, /data-fold="mais" aria-expanded="true"/, "o que não é uma lista: nenhuma fechada");
     chatFresh();
   });
 

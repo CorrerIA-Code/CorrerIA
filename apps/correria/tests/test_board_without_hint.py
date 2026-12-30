@@ -12,7 +12,7 @@ class HowToShowWithoutSentence(unittest.TestCase):
         i = APP.index('aria-label="Como mostrar"')
         excerpt = APP[i:APP.index("\n", i)]
         self.assertIn("['proprio', 'Próprio', 'sparkles']", excerpt, "o Próprio continua nas escolhas")
-        self.assertNotIn('class="dica"', excerpt)
+        self.assertNotIn('class="tip-text"', excerpt)
 
 
 if __name__ == "__main__":

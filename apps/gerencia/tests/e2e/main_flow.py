@@ -14,13 +14,13 @@ with sync_playwright() as p:
     d0=state(pg); is_equal([x['nome'] for x in d0['bancos']], ['Banco Lua', 'Banco Sol', 'Banco Coral', 'Corretora Norte', 'Banco Azul', 'Banco Verde'], 'bancos do exemplo'); yes(len(d0['lancamentos']) > 100, 'exemplo com lançamentos'); print('exemplo: lanc', len(d0['lancamentos']), 'rec', len(d0['recorrencias']), 'cats', len(d0['categorias']), 'bancos/contas', [(x['nome'], len(x['contas'])) for x in d0['bancos']])
     # 1) fixo no cartão
     pg.click('#nav [data-a="novo"]'); pg.wait_for_timeout(300)
-    pg.click('.escolhas [data-a="lanc-novo"][data-v="despesa"]'); pg.wait_for_timeout(300)
-    pg.click('#lf-valor'); pg.keyboard.type('5990')
+    pg.click('.choices [data-a="lanc-novo"][data-v="despesa"]'); pg.wait_for_timeout(300)
+    pg.click('#lf-value'); pg.keyboard.type('5990')
     pg.fill('#lf-desc', 'Netflix')
     pg.click('[data-a="lf-set"][data-k="categoria"][data-v="c-assinaturas"]')
     pg.click('[data-a="lf-conta"][data-v="k-lua-ana"]'); pg.wait_for_timeout(150)
     pg.click('[data-a="lf-cartao"][data-v="1"]'); pg.wait_for_timeout(150)
-    has(pg.locator('.folha .ajuda').first.inner_text(), 'Entra na fatura que vence em', 'no cartão, diz em que fatura entra')
+    has(pg.locator('.page-sheet .help-text').first.inner_text(), 'Entra na fatura que vence em', 'no cartão, diz em que fatura entra')
     pg.click('[data-a="lf-set"][data-k="repete"][data-v="mensal"]'); pg.wait_for_timeout(150)
     pg.screenshot(path=f'{SP}/shots/d1-form-fixo.png')
     pg.click('[data-a="lf-salvar"]:not([data-mais])'); pg.wait_for_timeout(700)
@@ -28,12 +28,12 @@ with sync_playwright() as p:
     # 2) pagar conta de luz com outro valor
     pg.click('#nav [data-v="caixa"]'); pg.wait_for_timeout(400)
     pg.click('[data-a="cx-modo"][data-v="lista"]'); pg.wait_for_timeout(300)
-    light_power = pg.locator('.lanc:has-text("Conta de luz") [data-a="lanc-pagar"]')
+    light_power = pg.locator('.entry:has-text("Conta de luz") [data-a="lanc-pagar"]')
     # o exemplo já traz confirmado o que venceu até hoje: a luz (dia 21) só espera o Pagar antes do dia 21
     is_equal(light_power.count(), 1 if date.today().day < 21 else 0, 'conta de luz com Pagar (até o dia 20; depois, o exemplo já traz paga)')
     if light_power.count():
         light_power.first.click(); pg.wait_for_timeout(300)
-        pg.fill('#pg-v', ''); pg.click('#pg-v'); pg.keyboard.type('28745'); pg.wait_for_timeout(100)
+        pg.fill('#pay-v', ''); pg.click('#pay-v'); pg.keyboard.type('28745'); pg.wait_for_timeout(100)
         pg.screenshot(path=f'{SP}/shots/d2-pagar.png')
         pg.click('[data-a="pg-ok"]'); pg.wait_for_timeout(600)
         d2=state(pg); m=[x for x in d2['lancamentos'] if x.get('recorrencia')=='r-luz' and x['competencia']==d2['historico'][-1]['d'][:7]]
@@ -42,11 +42,11 @@ with sync_playwright() as p:
     # 3) próximo mês mostra o fixo novo e a fatura
     pg.click('[data-a="cx-mes"][data-v="1"]'); pg.wait_for_timeout(300)
     pg.click('[data-a="cx-mes"][data-v="1"]'); pg.wait_for_timeout(300)
-    fat = pg.locator('.lanc.fatura:has-text("Fatura Banco Lua"):has(.fat-abre:has-text("Ana"))')  # A pessoa vai na linha de baixo
+    fat = pg.locator('.entry.invoice:has-text("Fatura Banco Lua"):has(.invoice-opener:has-text("Ana"))')  # A pessoa vai na linha de baixo
     is_equal(fat.count(), 1, 'fatura do Banco Lua da Ana daqui a 2 meses')
     if fat.count():
         fat.first.click(); pg.wait_for_timeout(300)
-        is_equal(pg.locator('.fatura-itens .lanc:has-text("Netflix")').count(), 1, 'o fixo novo já está na fatura futura')
+        is_equal(pg.locator('.invoice-items .entry:has-text("Netflix")').count(), 1, 'o fixo novo já está na fatura futura')
         pg.screenshot(path=f'{SP}/shots/d3-fatura.png', full_page=True)
     # 4) IA no caixa (texto)
     pg.click('#nav [data-v="inicio"]'); pg.wait_for_timeout(300)
@@ -71,15 +71,15 @@ with sync_playwright() as p:
     d5=state(pg); is_equal(len(d5['investimentos']), n_inv+1, 'IA nos investimentos: um novo')
     yes(any(i.get('fotos') for i in d5['investimentos']), 'o print fica guardado no investimento')
     # 6) imagem no formulário
-    pg.click('.inv >> nth=0'); pg.wait_for_timeout(300)
+    pg.click('.invest >> nth=0'); pg.wait_for_timeout(300)
     with pg.expect_file_chooser() as fc: pg.click('[data-a="f-foto-add"]')
     fc.value.set_files(f'{SP}/print.jpg'); pg.wait_for_timeout(900)
-    is_equal(pg.locator('.foto img').count(), 1, 'miniatura da imagem no formulário')
+    is_equal(pg.locator('.picture img').count(), 1, 'miniatura da imagem no formulário')
     pg.click('[data-a="f-salvar"]:not([data-mais])'); pg.wait_for_timeout(600)
     # 7) banco com pessoas
     go_to_more(pg, 'bancos')
     pg.click('[data-a="banco"][data-id="b-lua"]'); pg.wait_for_timeout(300)
-    is_equal(pg.locator('.conta-ed').count(), 2, 'duas pessoas no Banco Lua')
+    is_equal(pg.locator('.account-ed').count(), 2, 'duas pessoas no Banco Lua')
     pg.click('[data-a="bc-add"]'); pg.wait_for_timeout(150)
     pg.fill('[data-fbc="pessoa"][data-i="2"]', 'Ana')
     pg.click('[data-a="bc-aba"][data-i="2"][data-v="cartoes"]'); pg.wait_for_timeout(150)  # O cartão fica na aba Cartões

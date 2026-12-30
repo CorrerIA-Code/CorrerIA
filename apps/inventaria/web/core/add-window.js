@@ -58,7 +58,7 @@ export async function openNewDialog() {
   if (!stack.length) { notifyOutside({ novo: "fechou", tipo: t }); return; }
   JAN.aberta = true;
   const follow = (entry) => {
-    entry.dlg.classList.add("janela-pagina");
+    entry.dlg.classList.add("window-page");
     entry.janelaNovo = true;
     const didClose = entry.onClose;
     // fechada (salva ou não): o que apareceu de novo nos itens ou nos cômodos é o salvo, com o nome (na venda, o item que passou a estar à venda);

@@ -20,7 +20,7 @@ OPENS = """async (nomes) => { const mapa = abreCaminho.mapa(nomes), sabe = abreC
 CARD_ITEM = """() => { const p = document.querySelector('#p-zones'), h = p && p.querySelector('h2'); if (!h) return null; const r = h.getBoundingClientRect();
   return { vista: r.top >= 0 && r.bottom <= innerHeight, aberto: !!p.querySelector('.ot').getClientRects().length, janelas: document.querySelectorAll('dialog[open]').length,
     aba: document.querySelector('[role="tab"][aria-selected="true"]').textContent.trim(), contorno: h.getAnimations({subtree: true}).length }; }"""
-FITS = """() => { const b = (s) => document.querySelector(s).getBoundingClientRect(), c = b('dialog.chat .chat-b'), t = b('.msg-tela'), x = b('.msg-tela .btn');
+FITS = """() => { const b = (s) => document.querySelector(s).getBoundingClientRect(), c = b('dialog.chat .chat-b'), t = b('.msg-screen'), x = b('.msg-screen .btn');
   return t.left >= c.left && t.right <= c.right && x.left >= t.left && x.right <= t.right && x.height >= 44; }"""
 
 
@@ -51,15 +51,15 @@ async def body(r, p):
         await pg.click(".chat-top:visible")
         await pg.wait_for_selector("dialog.chat .chat-ideas")
         await question(pg, QUESTION, 1)
-        r.eq((await pg.locator(".msg-tela").inner_text()).split("\n"), ["Zonas", "Mais › Configurações › Opções", "Abrir"], f"{width}: a tela da resposta, com o Abrir")
+        r.eq((await pg.locator(".msg-screen").inner_text()).split("\n"), ["Zonas", "Mais › Configurações › Opções", "Abrir"], f"{width}: a tela da resposta, com o Abrir")
         r.check(await pg.evaluate(FITS) and await pg.evaluate(OVERFLOW), f"{width}: nada passa da largura, e o botão tem 44 px")
         await r.shot(pg, f"resposta-{width}")
         if width == 390:
             r.check("Manual do InventarIA:\n[" in requests[-1] and 'O que está ligado agora: {' in requests[-1] and '"zonas": false' in requests[-1], "o manual e o que está ligado vão no pedido")
             await question(pg, "Quanto vale a casa toda?", 2)
             r.check("Manual do InventarIA" not in requests[-1], "a pergunta do inventário não leva o manual")
-            r.eq(await pg.locator(".msg-tela").count(), 1, "nem o Abrir")
-        await pg.click(".msg-tela [data-abrir]")
+            r.eq(await pg.locator(".msg-screen").count(), 1, "nem o Abrir")
+        await pg.click(".msg-screen [data-abrir]")
         await pg.wait_for_selector("#p-zones")
         await pg.wait_for_timeout(900)
         r.eq(await pg.evaluate(CARD_ITEM), {"vista": True, "aberto": True, "janelas": 0, "aba": "Opções", "contorno": 1}, f"{width}: o Abrir fecha a Conversa e leva ao cartão, aberto, à vista e com o contorno")

@@ -63,7 +63,7 @@ export const ArriveMixin = (Base) =>
     /** A etiqueta com o lugar, na linha da tarefa. */
     _renderArriveTag(listId, item) {
       const says = this._placesSay(this._arriveOf(listId, item.summary));
-      return says ? html`<span class="tag chegar">${icon("map-pin")}${says}</span>` : nothing;
+      return says ? html`<span class="tag arrive">${icon("map-pin")}${says}</span>` : nothing;
     }
 
     /** O campo da janela do item: um botão para cada lugar do mapa; o que põe também tira. */
@@ -73,7 +73,7 @@ export const ArriveMixin = (Base) =>
       if (!places.length && !has.length) return nothing;
       const outside = has.filter((id) => !places.some((z) => z.id === id)).map((id) => ({ id, nome: "Saiu do mapa" }));
       const toggles = (id) => this._setForm({ chegar: has.includes(id) ? has.filter((x) => x !== id) : [...has, id] });
-      return html`<div class="field chegar-campo" data-vazio="Nenhum lugar">
+      return html`<div class="field arrive-field" data-vazio="Nenhum lugar">
         <span class="flabel">${icon("map-pin", "lbl-ic")}Quando chegar em</span>
         <div class="chip-row grid">
           ${[...places, ...outside].map(
@@ -91,6 +91,6 @@ export const ArriveMixin = (Base) =>
       const owner = (this._list(f.target) || {}).owner || "";
       const without = (this._semLugar || []).filter((n) => !owner || fold(n) === fold(owner));
       return html`<div class="field-hint">${icon("bell")}<span>${owner ? `O aviso vai para o celular de ${owner}.` : "O aviso vai para o celular de quem chegar."}</span></div>
-        ${without.length ? html`<div class="field-hint sem-lugar">${icon("info")}<span>${merge(without)} não ${without.length > 1 ? "recebem" : "recebe"}: falta a localização do celular${window.appsDoSite.casa().ha ? " no Home Assistant" : ""}.</span></div>` : nothing}`;
+        ${without.length ? html`<div class="field-hint no-place">${icon("info")}<span>${merge(without)} não ${without.length > 1 ? "recebem" : "recebe"}: falta a localização do celular${window.appsDoSite.casa().ha ? " no Home Assistant" : ""}.</span></div>` : nothing}`;
     }
   };

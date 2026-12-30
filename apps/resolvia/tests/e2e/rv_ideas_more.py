@@ -34,7 +34,7 @@ WS = """(m) => new Promise((res) => { const ws = new WebSocket(location.origin.r
 day = lambda n: (datetime.now(ZoneInfo(TZ)) + timedelta(days=n)).strftime("%Y-%m-%d")
 br = lambda d: f"{d[8:]}/{d[5:7]}/{d[:4]}"
 # o fundo do campo e o campo: a mesma letra, a mesma largura e as mesmas linhas, senão a marca sai do lugar
-BRAND = """(el) => { const t = el.shadowRoot.querySelector('.com-marca textarea'), f = el.shadowRoot.querySelector('.marca-fundo'), a = getComputedStyle(t), b = getComputedStyle(f), r = t.getBoundingClientRect(), q = f.getBoundingClientRect();
+BRAND = """(el) => { const t = el.shadowRoot.querySelector('.with-brand textarea'), f = el.shadowRoot.querySelector('.brand-backdrop'), a = getComputedStyle(t), b = getComputedStyle(f), r = t.getBoundingClientRect(), q = f.getBoundingClientRect();
   const dif = [...a].filter((k) => /^(font|letter|word|line|text-(rendering|transform|indent|align)|padding|border-.*-width|tab|overflow-wrap|hyphens|white-space)/.test(k) && a.getPropertyValue(k) !== b.getPropertyValue(k)).map((k) => `${k}: ${a.getPropertyValue(k)} | ${b.getPropertyValue(k)}`);
   return {dif, caixa: [r.left - q.left, r.top - q.top, r.width - q.width, r.height - q.height].map(Math.round), dentro: t.clientWidth - f.clientWidth, linhas: t.scrollHeight - f.scrollHeight, rolou: t.scrollTop - f.scrollTop}; }"""
 
@@ -62,15 +62,15 @@ def screen(b, w, h, theme_name):
     # ---- A data escrita no nome
     opens()
     field = sheet.locator("textarea").first
-    action = sheet.locator(".marca-acao")
+    action = sheet.locator(".brand-action")
     field.click()
     pg.keyboard.type(f"Ligar {w} para o dentista")
-    check(action.count() == 0 and sheet.locator(".marca-fundo mark").count() == 0, f"{tag}: sem data no nome, nada muda")
+    check(action.count() == 0 and sheet.locator(".brand-backdrop mark").count() == 0, f"{tag}: sem data no nome, nada muda")
     pg.keyboard.type(" amanhã às 10h")
     pg.wait_for_timeout(200)
     says = " ".join(action.inner_text().split())
     check(says.startswith("Prazo: amanhã, 10:00"), f"{tag}: embaixo do nome, o prazo que o app entendeu ({says})")
-    check(sheet.locator(".marca-fundo mark").inner_text() == "amanhã às 10h", f"{tag}: o trecho pintado no próprio campo")
+    check(sheet.locator(".brand-backdrop mark").inner_text() == "amanhã às 10h", f"{tag}: o trecho pintado no próprio campo")
     x = a.evaluate(BRAND)
     check(x == {"dif": [], "caixa": [0, 0, 0, 0], "dentro": 0, "linhas": 0, "rolou": 0}, f"{tag}: a marca no lugar do texto ({x})")
     check(sheet.locator(".pick.on", has_text="Amanhã").count() == 1, f"{tag}: o campo Prazo já com o Amanhã")
@@ -107,7 +107,7 @@ def screen(b, w, h, theme_name):
     pg.wait_for_timeout(500)
     edits = lambda: (a.evaluate("(el, n) => { const l = el._list('todo.casa'); el._openEdit(l, l.items.find((i) => i.summary === n && i.status !== 'completed')); }", name), pg.wait_for_timeout(450))
     edits()
-    bt = sheet.locator(".btn.lembrar")
+    bt = sheet.locator(".btn.remind")
     bt.scroll_into_view_if_needed()
     r = bt.evaluate("(b) => { const r = b.getBoundingClientRect(), s = b.closest('.sheet'), c = getComputedStyle(s), q = s.getBoundingClientRect(), a = s.querySelector('.sheet-actions').getBoundingClientRect(), p = b.previousElementSibling.getBoundingClientRect(); return {alt: Math.round(r.height), esq: Math.round(r.left - q.left), dir: Math.round(q.right - r.right), cima: Math.round(r.top - p.bottom), baixo: Math.round(a.top - r.bottom)}; }")
     check(r["alt"] == 50 and r["esq"] == r["dir"] and r["esq"] <= 28 and r["cima"] >= 14 and r["baixo"] >= 14, f"{tag}: Lembrar alguém na largura toda, com respiro ({r})")

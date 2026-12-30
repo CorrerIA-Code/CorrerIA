@@ -98,7 +98,7 @@ describe("1.146.1: the whole app, in the panel of the CorrerIA (?painel=1&conver
     for (const occasion of [1, 2, 3]) {
       const html = render(app.render()).html;
       assert.doesNotMatch(html, /boot-msg/, `draw ${occasion}`);
-      assert.match(html, /<section class="page now-page full-page painel">/, `draw ${occasion}: the panel`);
+      assert.match(html, /<section class="page now-page full-page wall-panel">/, `draw ${occasion}: the panel`);
     }
     assert.equal(typeof app._memoHas, "function", "the method of memoria-card.js is still a method");
     assert.equal(typeof app._recurringsHave().folha, "boolean");

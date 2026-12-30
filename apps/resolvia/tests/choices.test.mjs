@@ -34,6 +34,6 @@ describe("2.129.0: the choices as buttons with a border", () => {
     assert.doesNotMatch(css, /\.chip-row[^{]*\{[^}]*repeat\(auto-fill/);
     assert.match(ruleDef(".chip-row.grid"), /repeat\(auto-fit, minmax\(min\(100%, 9\.5em\), 1fr\)\)/);
     assert.match(ruleDef(".chip-row.grid.pts-row"), /repeat\(auto-fit/);
-    assert.match(ruleDef(".tabs-fim.dir"), /var\(--rv-bg\) 62%/);
+    assert.match(ruleDef(".tabs-end.at-right"), /var\(--rv-bg\) 62%/);
   });
 });

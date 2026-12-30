@@ -14,7 +14,7 @@ import zipfile
 from e2e_lib import OVERFLOW, TMP, AppServer, helpers, main
 
 # cada linha (como no ResolvIA): a data e a hora; embaixo, o tamanho e o nome (inteiro no title)
-ROWS = "[...document.querySelectorAll('dialog[aria-label=\"Backups\"] .bk-lista li')].map(li => [li.querySelector('.ot span').title, li.querySelector('b').textContent, li.querySelector('.ot span').textContent])"
+ROWS = "[...document.querySelectorAll('dialog[aria-label=\"Backups\"] .bk-list li')].map(li => [li.querySelector('.ot span').title, li.querySelector('b').textContent, li.querySelector('.ot span').textContent])"
 LONG = "inventario-copia-da-casa-antes-da-mudanca-de-apartamento.zip"
 
 
@@ -58,9 +58,9 @@ async def body(r, p):
     await r.open(pg, "#/config/dados", ".more-tabs")
     await pg.wait_for_selector('[data-act="backups"]', timeout=10000)
     # Criar backup (o único na cor do app) e Ver backups lado a lado, do mesmo tamanho; sem a lista no cartão
-    two = await pg.evaluate("[...document.querySelectorAll('#p-backup .sec-acao.dois > .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })")
+    two = await pg.evaluate("[...document.querySelectorAll('#p-backup .sec-action.two-cols > .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })")
     r.check([x[0] for x in two] == ["Criar backup", "Ver backups"] and two[0][1:] == two[1][1:] and two[0][3] == 50, f"Criar backup e Ver backups lado a lado ({two})")
-    r.eq(await pg.locator("#p-backup .bk-lista li").count(), 0, "a lista não fica no cartão")
+    r.eq(await pg.locator("#p-backup .bk-list li").count(), 0, "a lista não fica no cartão")
 
     async def view(page):
         await page.click('[data-act="backups"]')
@@ -80,7 +80,7 @@ async def body(r, p):
     await pg.keyboard.press("Escape")
     await pg.wait_for_timeout(300)
     # Os botões de Dados no padrão da família (o do GerencIA): na largura do cartão no celular, da mesma altura
-    actions = await pg.evaluate("[...document.querySelectorAll('#mp .sec-acao:not(.dois) > .btn, #p-export .oa > .btn')].map(b => { const r = b.getBoundingClientRect(), c = b.closest('section').getBoundingClientRect(); return [Math.round(r.height), Math.round(r.width), Math.round(c.width - r.width), innerWidth]; })")
+    actions = await pg.evaluate("[...document.querySelectorAll('#mp .sec-action:not(.two-cols) > .btn, #p-export .oa > .btn')].map(b => { const r = b.getBoundingClientRect(), c = b.closest('section').getBoundingClientRect(); return [Math.round(r.height), Math.round(r.width), Math.round(c.width - r.width), innerWidth]; })")
     # o PADROES.md: os botões de ação com 280 px no computador
     r.check(len(actions) >= 6 and all(h == 50 and (w == 280 if screen >= 1000 else leftover <= 60) for h, w, leftover, screen in actions),
             f"Dados: 280 px no computador (na largura do cartão no celular), todos com 50 px de altura ({actions[:2]})")
@@ -88,7 +88,7 @@ async def body(r, p):
     # direita com o Criar backup, no computador e no celular; o nome comprido cortado com …
     MEASURE_JS = """() => { const m = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.width), Math.round(r.height), Math.round(r.top)]; };
       const d = document.querySelector('dialog[aria-label="Backups"]');
-      return { lista: m(d.querySelector('.bk-lista')), linhas: [...d.querySelectorAll('.bk-lista li')].map(li => ({ ot: m(li.querySelector('.ot')), bt: m(li.querySelector('.btn')),
+      return { lista: m(d.querySelector('.bk-list')), linhas: [...d.querySelectorAll('.bk-list li')].map(li => ({ ot: m(li.querySelector('.ot')), bt: m(li.querySelector('.btn')),
         corta: (s => s.scrollWidth > s.clientWidth)(li.querySelector('.ot span')) })) }; }"""
     for size in ("pc", "cel", "estreito"):
         c2, p2 = (None, pg) if size == "pc" else await r.page(b, size, "dark")
@@ -139,7 +139,7 @@ async def body(r, p):
     await pg.wait_for_selector('[data-act="backups"]')
     await pg.wait_for_timeout(400)
     await view(pg)
-    await pg.wait_for_function("() => (e => e && e.title.startsWith('antes-de-restaurar-'))(document.querySelector('dialog[aria-label=\"Backups\"] .bk-lista li:nth-child(1) .ot span'))", timeout=8000)
+    await pg.wait_for_function("() => (e => e && e.title.startsWith('antes-de-restaurar-'))(document.querySelector('dialog[aria-label=\"Backups\"] .bk-list li:nth-child(1) .ot span'))", timeout=8000)
     r.check(True, "a cópia de antes de restaurar aparece em primeiro na lista")
     hist = r.api("GET", "api/history")["history"]
     r.check(hist and hist[0]["reason"] == "restore" and hist[0]["items"] == 38, "e uma versão de antes de restaurar, com os 38 itens")
@@ -152,7 +152,7 @@ async def body(r, p):
     await t.wait_for(timeout=15000)
     created = (await t.text_content()).split("Backup salvo: ", 1)[1].strip()
     await view(pg)
-    await pg.wait_for_function(f"() => (e => e && e.title === {json.dumps(created)})(document.querySelector('dialog[aria-label=\"Backups\"] .bk-lista li:nth-child(1) .ot span'))", timeout=8000)
+    await pg.wait_for_function(f"() => (e => e && e.title === {json.dumps(created)})(document.querySelector('dialog[aria-label=\"Backups\"] .bk-list li:nth-child(1) .ot span'))", timeout=8000)
     r.check(True, f"Criar backup: o novo aparece em primeiro ({created})")
     with zipfile.ZipFile(os.path.join(share, created)) as z:
         names = z.namelist()
@@ -184,7 +184,7 @@ async def body(r, p):
     r.eq(await sentence(), [], "com espaço, nada a dizer")
     r.eq(await pg.evaluate(f"(l => [l.querySelector('b').textContent.trim(), l.querySelector('.ot > span').textContent.trim(), l.querySelector('input').checked, l.querySelector('input').getAttribute('role')])({row})"),
          ["Criar backup sozinho", "Um por semana. Ficam os 10 últimos.", True, "switch"], "a chave Criar backup sozinho, ligada de início, com a frase")
-    r.check(await pg.evaluate(f"(() => {{ const b = document.querySelector('#p-backup .sec-acao').getBoundingClientRect(), l = {row}.getBoundingClientRect(), d = document.querySelector('#p-backup .opts li b').getBoundingClientRect().top - b.bottom; return d >= 16 && d <= 40 && Math.abs(b.width - l.width) < 2; }})()"),
+    r.check(await pg.evaluate(f"(() => {{ const b = document.querySelector('#p-backup .sec-action').getBoundingClientRect(), l = {row}.getBoundingClientRect(), d = document.querySelector('#p-backup .opts li b').getBoundingClientRect().top - b.bottom; return d >= 16 && d <= 40 && Math.abs(b.width - l.width) < 2; }})()"),
             "embaixo dos botões, com o espaço de sempre e na mesma largura")
     without["sem_espaco"] = True
     await r.open(pg, "#/config", ".more-tabs")

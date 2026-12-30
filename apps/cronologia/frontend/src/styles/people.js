@@ -171,19 +171,19 @@ export const peopleStyles = css`
     text-align: right;
   }
   /* O Placar compacto (o CorrerIA 1.76.0, para um bloco menor): as linhas mais baixas, a barra fina e os pontos menores */
-  .now-board.compacto .ranking {
+  .now-board.is-compact .ranking {
     gap: 6px;
     padding-bottom: 16px; /* O respiro de baixo igual ao de cima (a última barra encostava na borda) */
   }
-  .now-board.compacto .rank-row .avatar {
+  .now-board.is-compact .rank-row .avatar {
     width: 28px;
     height: 28px;
     font-size: 13px;
   }
-  .now-board.compacto .rank-bar {
+  .now-board.is-compact .rank-bar {
     height: 5px;
   }
-  .now-board.compacto .rank-pts {
+  .now-board.is-compact .rank-pts {
     font-size: 17px;
     min-width: 32px;
   }

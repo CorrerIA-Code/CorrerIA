@@ -45,7 +45,7 @@ async def one_width(app, p, width, dark_tone):
     b, pg = await page(p, width=width, height=844, dark_tone=dark_tone, tap=width < 1000)
     await pg.goto(app.url)
     await waits(pg, "() => document.querySelectorAll('#wish li.item').length === 2")
-    await pg.click("#buscarTop" if width >= 1000 else "#buscar")
+    await pg.click("#fetch-top" if width >= 1000 else "#fetch")
     await waits(pg, "() => /21,90/.test(document.querySelector('#wish').textContent)", 60000)
     check({x[0] for x in REQUESTS} == {"google_shopping", "amazon", "mercado_libre"} and {x[2] for x in REQUESTS if x[0] == "mercado_libre" and x[1] != "celular"} == {"ITEM_CONDITION:2230284"},
           f"{width} px: os três do SerpApi, e no Mercado Livre só produto novo ({sorted({(x[0], x[2]) for x in REQUESTS})})")
@@ -60,8 +60,8 @@ async def one_width(app, p, width, dark_tone):
     check(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{width} px: nada passa da tela no Agora")
     # Mais › Lojas › Online
     await open_more(pg, "lojas", width >= 1000)
-    if await pg.locator('#lojasAbas [data-loja-aba="online"]').is_visible():
-        await pg.click('#lojasAbas [data-loja-aba="online"]')
+    if await pg.locator('#stores-tabs [data-loja-aba="online"]').is_visible():
+        await pg.click('#stores-tabs [data-loja-aba="online"]')
     row = pg.locator("#mp-lojas li.row", has=pg.locator(".r-nome", has_text="Mercado Livre")).first
     if not await row.count():
         row = pg.locator("#mp-lojas li.row", has_text="Mercado Livre").first
@@ -99,15 +99,15 @@ async def main():
             await pg.click("#spMl")
             await waits(pg, "() => document.getElementById('spSt').textContent === 'Ligado: Amazon e Google Shopping.'")
             await open_more(pg, "lojas")
-            if await pg.locator('#lojasAbas [data-loja-aba="online"]').is_visible():
-                await pg.click('#lojasAbas [data-loja-aba="online"]')
+            if await pg.locator('#stores-tabs [data-loja-aba="online"]').is_visible():
+                await pg.click('#stores-tabs [data-loja-aba="online"]')
             t = [" ".join((await pg.locator("#mp-lojas li.row", has_text=n).first.inner_text()).split()) for n in ("Mercado Livre", "Amazon")]
             check("Preço direto da loja" in t[1] and "Preço direto da loja" not in t[0] and "Sem fonte de preço Ligue a IA para ter o preço" in t[0], f"e as Lojas mudam na hora ({t})")
             app.S.write_json(app.S.SERPAPI_CACHE, {})
             REQUESTS.clear()
             await pg.click('.tabbar [data-view="lista"]')
-            await pg.click("#buscar")
-            await waits(pg, "() => !document.getElementById('buscar').matches('.girando, [aria-busy=\"true\"], :disabled')", 60000)
+            await pg.click("#fetch")
+            await waits(pg, "() => !document.getElementById('fetch').matches('.spinning, [aria-busy=\"true\"], :disabled')", 60000)
             for _ in range(200):
                 if len({x[0] for x in REQUESTS}) >= 2 and not (app.api("GET", "/api/busca") or {}).get("rodando"):
                     break

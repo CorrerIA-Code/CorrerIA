@@ -1,7 +1,7 @@
 """Dois padrões da família e o Abrir tudo do Agora, conferidos no código da página (page/painel.html), no keyboard-keys.js e no select-sheet.js:
 
 - «O contorno do foco só com o teclado»: o keyboard-keys.js
-  marca o jeito da última mexida no data-foco do <html>; o CSS só desenha o contorno com o teclado, e nas linhas por dentro.
+  marca o jeito da última mexida no data-focus do <html>; o CSS só desenha o contorno com o teclado, e nas linhas por dentro.
 - «Passar o mouse não pinta nada»: nenhum:hover
   pinta, fora as linhas da barra lateral.
 - No Agora, o Abrir tudo e o Fechar tudo dos cartões que fecham, como no InventarIA.
@@ -44,9 +44,9 @@ class Focus(unittest.TestCase):
     def test_o_contorno_so_com_o_teclado(self):
         p = read_screen()
         self.assertIn(":focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}", p)
-        self.assertIn('html:not([data-foco="teclado"]) :focus-visible,html:not([data-foco="teclado"]) :has(> input:focus-visible){outline:none!important}', p)
+        self.assertIn('html:not([data-focus="teclado"]) :focus-visible,html:not([data-focus="teclado"]) :has(> input:focus-visible){outline:none!important}', p)
         self.assertIn(".menu-row:focus-visible,.side-link:focus-visible,.side-item:focus-visible,.row:focus-visible,.hist-row:focus-visible,.item:focus-visible,.deal:focus-visible{outline-offset:-2px}", p)
-        self.assertIn('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
+        self.assertIn('html[data-focus="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
 
 
 class Mouse(unittest.TestCase):
@@ -64,9 +64,9 @@ class Mouse(unittest.TestCase):
 class Now(unittest.TestCase):
     def test_o_abrir_tudo_dos_cartoes(self):
         p = read_screen()
-        self.assertIn('<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .sec-head .fold-btn" data-escopo="#v-lista" data-min="1" hidden></button></div>', p)
+        self.assertIn('<div class="fold-all-line now-fold-all"><button type="button" class="fold-all-button" data-cabecas=".panel.fold > .sec-head .fold-btn" data-escopo="#v-lista" data-min="1" hidden></button></div>', p)
         item_list = p[p.index('<section class="view" id="v-lista"'):]
-        self.assertLess(item_list.index("agora-dobrar"), item_list.index('id="repAgora"'), "antes dos cartões")
+        self.assertLess(item_list.index("now-fold-all"), item_list.index('id="repAgora"'), "antes dos cartões")
 
 
 if __name__ == "__main__":

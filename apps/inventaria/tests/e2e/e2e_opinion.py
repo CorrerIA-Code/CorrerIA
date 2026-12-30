@@ -30,15 +30,15 @@ async def body(r, p):
             r.eq(txt(await btn.inner_text()), "Avaliar com IA", "o botão")
             await r.shot(pg, "antes")
             await btn.click()
-            await pg.wait_for_selector('[data-slot="item-par"] .par', timeout=15000)
-            r.check(await sec.locator(".par-nota .on").count() == 4, "a nota em estrelas (4 de 5)")
+            await pg.wait_for_selector('[data-slot="item-par"] .pair', timeout=15000)
+            r.check(await sec.locator(".research-note .on").count() == 4, "a nota em estrelas (4 de 5)")
             t = txt(await sec.inner_text())
             for part in ("Bem avaliado pelos compradores", "Preço hoje: R$ 20 a R$ 30", "Pontos fortes", "Rende bastante", "Pontos fracos", "Dicas",
                           "Outras opções", "Outra marca de exemplo", "Fonte Avaliações", "Avaliado em", "Buscar de novo"):
                 r.check(part in t, f"o parecer mostra «{part}»")
             await r.shot(pg, "parecer", full_page=True)
         else:
-            await pg.wait_for_selector('[data-slot="item-par"] .par', timeout=8000)
+            await pg.wait_for_selector('[data-slot="item-par"] .pair', timeout=8000)
             r.check("Avaliado em" in txt(await sec.inner_text()), "aberta de novo: o parecer guardado")
             r.check(await pg.evaluate(OVERFLOW), "320 px: sem rolagem para o lado")
             await r.shot(pg, "parecer-320", full_page=True)
@@ -77,9 +77,9 @@ async def body(r, p):
     r.check(len(bodies) == 1 and sorted(json.loads(bodies[0]).get("itens") or []) == sorted(all_items), f"Todos: manda os três, também os já avaliados ({bodies})")
     # a janela de um: o parecer guardado, Buscar de novo, Apagar e Ver item; Apagar pede confirmação
     await pg.locator("#p-par-list .nrow").first.click()
-    await pg.wait_for_selector("dialog.modal .par", timeout=6000)
+    await pg.wait_for_selector("dialog.modal .pair", timeout=6000)
     r.eq([t.strip() for t in await pg.locator("dialog.modal .dlg-f .btn:visible").all_inner_texts()], ["Buscar de novo", "Apagar", "Ver item"], "Buscar de novo, Apagar e Ver item")
-    await pg.click("dialog.modal [data-apagar]")
+    await pg.click("dialog.modal [data-delete]")
     await pg.locator('dialog[open] [data-r="1"]').last.click()
     await pg.locator(".toast", has_text="Parecer apagado").wait_for(timeout=6000)
     r.check("Parecer apagado" in await pg.text_content("dialog.modal [data-slot=par]"), "a janela diz que apagou")

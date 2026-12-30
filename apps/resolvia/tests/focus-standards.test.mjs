@@ -1,6 +1,6 @@
 // ResolvIA 2.124.0, três padrões da família:
 // - «O contorno do foco só com o teclado»: o keyboard-keys.js
-//   marca o jeito da última mexida no data-foco (do <html> e do host do app); o CSS só desenha o contorno com o teclado, e
+//   marca o jeito da última mexida no data-focus (do <html> e do host do app); o CSS só desenha o contorno com o teclado, e
 //   nas linhas de lista por dentro.
 // - «Passar o mouse não pinta nada»: nenhum :hover
 //   do CSS da tela pinta, fora as linhas da barra lateral.
@@ -43,11 +43,11 @@ test("2.124.0: o keyboard-keys.js marca o jeito da última mexida (o teclado ou 
 test("2.124.0: o contorno do foco só com o teclado, na cor do app, por dentro nas linhas", () => {
   const css = read("frontend/src/styles/styles.js");
   assert.match(css, /:focus-visible \{\s*outline: 2px solid var\(--rv-accent-ink\);\s*outline-offset: 2px;\s*\}/);
-  assert.match(css, /:host\(:not\(\[data-foco="teclado"\]\)\) :focus-visible,\s*:host\(:not\(\[data-foco="teclado"\]\)\) \.switch input:focus-visible \+ \.track \{\s*outline: none !important;\s*\}/);
+  assert.match(css, /:host\(:not\(\[data-focus="teclado"\]\)\) :focus-visible,\s*:host\(:not\(\[data-focus="teclado"\]\)\) \.switch input:focus-visible \+ \.track \{\s*outline: none !important;\s*\}/);
   assert.match(css, /\.more-row:focus-visible,\s*\.list-card:focus-visible,\s*\.side-link:focus-visible,\s*\.side-list:focus-visible,[^{]*\{\s*outline-offset: -2px;/);
   const ss = read("frontend/src/shared/select-sheet.js");
-  assert.ok(ss.includes('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}'));
-  assert.ok(ss.includes('html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}'));
+  assert.ok(ss.includes('html[data-focus="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}'));
+  assert.ok(ss.includes('html:not([data-focus="teclado"]) .ss-wrap :focus-visible{outline:none}'));
 });
 
 test("2.124.0: passar o mouse não pinta nada (fora a barra lateral)", () => {
@@ -69,12 +69,12 @@ test("2.124.0: o relatório é uma tela do app (o /relatorio, a barra lateral, o
   assert.ok(p.includes('const IN_MORE = ["listas", "graficos", "relatorio", "consertos", "config", "sobre"];'));
   assert.match(p, /const HA_SCREENS = \/\^\\\/\([^)]*\|relatorio\|/);
   assert.ok(p.includes('${item("relatorio", "/relatorio", "Relatório", "clipboard-list")}'));
-  assert.ok(p.includes('<rel-corpo class="rep-corpo" .html=${this._repHtml || ""}></rel-corpo>'));
+  assert.ok(p.includes('<rel-corpo class="rep-body" .html=${this._repHtml || ""}></rel-corpo>'));
   assert.ok(!/location\.href = r\.report/.test(p), "sem sair do app");
   const screen = p.slice(p.indexOf("  _renderReport() {"), p.indexOf("\n  }\n", p.indexOf("  _renderReport() {")));
   // O alto de toda tela, com o título; o ‹ Mais só sem a barra lateral
   assert.ok(screen.includes('${this._renderPageHead("Relatório", null, "lateral")}'));
-  assert.ok(p.includes('<button class="uplink ${up === "lateral" ? "na-lateral" : ""}" @click=${() => this._toMenu()}>${icon("chevron-left")}Mais</button>'));
+  assert.ok(p.includes('<button class="uplink ${up === "lateral" ? "in-side" : ""}" @click=${() => this._toMenu()}>${icon("chevron-left")}Mais</button>'));
   assert.ok(screen.indexOf("Baixar PDF") < screen.indexOf("<rel-corpo"), "o Baixar PDF em cima");
 });
 
@@ -82,12 +82,12 @@ test("2.124.0: a parte do relatório, sem a página em volta, no tema do app", (
   const rep = pendingIssues({ lists: [{ id: "todo.casa", name: "Casa", hidden: false, due: true }], items: new Map([["todo.casa", [{ summary: "Regar as plantas", status: "needs_action", uid: "1" }]]]), now: Date.UTC(2026, 11, 1, 12) });
   const part = reportHtml(rep, { tema: "escuro", cor: "#3b82f6", parte: true });
   assert.ok(part.startsWith("<style>:host{display:block;--a:#3b82f6;--bg:var(--ha-bg-dark"));
-  assert.ok(!/<html|<body|class="barra"|Voltar|@font-face/.test(part), "só a parte: o app desenha o alto, as escolhas e o Baixar PDF");
-  for (const chunk of ['<header class="cab">', "Relatório", 'class="resumo"', "Regar as plantas", '<footer class="marca">']) assert.ok(part.includes(chunk), chunk);
+  assert.ok(!/<html|<body|class="meter-bar"|Voltar|@font-face/.test(part), "só a parte: o app desenha o alto, as escolhas e o Baixar PDF");
+  for (const chunk of ['<header class="header">', "Relatório", 'class="overview"', "Regar as plantas", '<footer class="brand-mark">']) assert.ok(part.includes(chunk), chunk);
   assert.ok(reportHtml(rep, { tema: "claro", parte: true }).includes("--bg:var(--ha-bg-light"));
   // a página do servidor continua igual (o mesmo estilo)
   const page = reportHtml(rep, { tema: "claro" });
-  assert.ok(page.startsWith("<!doctype html>") && page.includes('<div class="barra">') && page.includes(".cab{display:flex;gap:14px;"));
+  assert.ok(page.startsWith("<!doctype html>") && page.includes('<div class="meter-bar">') && page.includes(".header{display:flex;gap:14px;"));
 });
 
 test("2.124.0: o <rel-corpo> põe a parte num Shadow DOM só dela; o nome do PDF com o dia", () => {
@@ -105,7 +105,7 @@ test("2.124.0: o <rel-corpo> põe a parte num Shadow DOM só dela; o nome do PDF
 });
 
 test("2.124.0: o report-screen.js (igual no MemorIA) lê as escolhas e os emojis que faltam do <main> da parte", () => {
-  const d = partData('<style>x</style><main class="relatorio" data-escolhas="{&quot;bloco&quot;:&quot;b1&quot;,&quot;nome&quot;:&quot;Ana &amp; Beto&quot;}" data-faltam="[&quot;😀&quot;]"><p>oi</p></main>');
+  const d = partData('<style>x</style><main class="report" data-escolhas="{&quot;bloco&quot;:&quot;b1&quot;,&quot;nome&quot;:&quot;Ana &amp; Beto&quot;}" data-faltam="[&quot;😀&quot;]"><p>oi</p></main>');
   assert.deepEqual(d, { escolhas: { bloco: "b1", nome: "Ana & Beto" }, faltam: ["😀"] });
   assert.deepEqual(partData("<main><p>sem dados</p></main>"), { escolhas: null, faltam: [] });
   assert.deepEqual(partData('<main data-escolhas="{quebrado">'), { escolhas: null, faltam: [] });

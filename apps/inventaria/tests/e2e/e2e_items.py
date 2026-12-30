@@ -34,7 +34,7 @@ async def body(r, p):
     r.eq(await pg.input_value("#f-room"), "escritorio", "dentro do cômodo, o item novo vai para ele")
     # Cada título de campo com o ícone; Fotos fecha pelo título e abre de novo
     r.check(await pg.evaluate("() => [...document.querySelectorAll('dialog .field > label:not(.sr), dialog .field > .lbl')].filter(l => l.textContent.trim()).every(l => l.querySelector('svg'))"), "os títulos dos campos com o ícone")
-    photos = pg.locator("dialog .field.dobravel > .lbl", has_text="Fotos")
+    photos = pg.locator("dialog .field.foldable > .lbl", has_text="Fotos")
     await photos.click(); await pg.wait_for_timeout(150)
     r.check(await photos.get_attribute("aria-expanded") == "false" and not await pg.locator('[data-slot="photos"]').is_visible(), "Fotos fecha pelo título")
     await photos.click(); await pg.wait_for_timeout(150)
@@ -47,7 +47,7 @@ async def body(r, p):
     await pg.wait_for_timeout(300)
     r.check(await pg.is_visible('[data-err="name"]'), "sem nome, o editor avisa")
     # Vazio, Nenhum (Sem categoria, Nenhuma)
-    field0 = lambda t: pg.locator("dialog .field.dobravel > .lbl", has_text=t)
+    field0 = lambda t: pg.locator("dialog .field.foldable > .lbl", has_text=t)
     for t in ("Detalhes", "Observação"):
         await field0(t).click(); await pg.wait_for_timeout(120)
     r.eq([await field0(t).get_attribute("data-val") for t in ("Detalhes", "Observação")], ["Nenhum", "Nenhuma"], "vazios e fechados: Nenhum, Nenhuma")
@@ -67,7 +67,7 @@ async def body(r, p):
     unit = (await pg.text_content('[data-slot="unit"]')).replace("\xa0", " ")
     r.eq(unit, "R$ 617,25 cada", "valor por unidade")
     # Fechado, o escolhido ao lado do título (Cômodo · Escritório, Fotos · 1 foto)
-    field = lambda t: pg.locator("dialog .field.dobravel > .lbl", has_text=t)
+    field = lambda t: pg.locator("dialog .field.foldable > .lbl", has_text=t)
     FIELDS = ("Fotos", "Cômodo", "Categoria", "Valores")
     for t in FIELDS:
         await field(t).click(); await pg.wait_for_timeout(120)

@@ -103,12 +103,12 @@ export const VaccinesMixin = (Base) =>
       const near = groupsBy(nextOnes.filter((d) => d.quando <= year));
       const far = groupsBy(nextOnes.filter((d) => d.quando > year));
       const ai = this._ai || {};
-      const sec = (title, body, action = nothing) => html`<div class="field vac-sec"><div class="vac-cab"><h4 class="flabel">${title}</h4>${action}</div>${body}</div>`;
+      const sec = (title, body, action = nothing) => html`<div class="field vaccine-sec"><div class="vaccine-header"><h4 class="flabel">${title}</h4>${action}</div>${body}</div>`;
       return html`${this._sheetHead(`Vacinas de ${f.quem}`, null, "syringe")}
         ${p.pet
           ? nothing
           : datePickField("Nascimento", p.nasc || "", (v) => this._vacWrite(f.quem, { nasc: v }), { kind: "nenhum", max: today, weekStart: this._app("week_start", 1), bid: "vac-nasc" })}
-        ${!p.pet && !p.nasc ? html`<span class="field-hint vac-dica">${icon("info")}<span>As vacinas do SUS aparecem pela data de nascimento.</span></span>` : nothing}
+        ${!p.pet && !p.nasc ? html`<span class="field-hint vaccine-tip">${icon("info")}<span>As vacinas do SUS aparecem pela data de nascimento.</span></span>` : nothing}
         ${this._aiOn() && ai.ready && ai.images && !f.lida && (p.pet || p.nasc)
           ? html`<div class="field imp-field"><span class="flabel">Ler a caderneta com IA</span><div class="imp-tiles">
               <button type="button" class="imp-tile" @click=${() => this._pickFiles("photos")}>${icon("image")}<span>Escolher fotos ou PDF</span></button>
@@ -119,7 +119,7 @@ export const VaccinesMixin = (Base) =>
         ${check.length
           ? sec(
               "Confira na caderneta",
-              html`<div class="vac-lista">${check.map((d) => this._renderVacDose(d, p, today))}</div>`,
+              html`<div class="vaccine-list">${check.map((d) => this._renderVacDose(d, p, today))}</div>`,
               check.length > 1 ? html`<button type="button" class="text-btn" @click=${() => this._vacAll(f.quem, check)}>${icon("list-checks")}Já tomou todas</button>` : nothing,
             )
           : nothing}
@@ -127,14 +127,14 @@ export const VaccinesMixin = (Base) =>
           ? sec(
               "Próximas",
               html`${[...near].map(
-                ([day, l]) => html`<div class="vac-dia"><div><b>${brDate(day)}</b><span>${[l.every((d) => d.idade === l[0].idade) && l[0].idade != null ? ageText(l[0].idade) : "", daysUntil(day, today) <= 14 ? whenText(day, today) : ""].filter(Boolean).join(" · ")}</span></div>
+                ([day, l]) => html`<div class="vaccine-day"><div><b>${brDate(day)}</b><span>${[l.every((d) => d.idade === l[0].idade) && l[0].idade != null ? ageText(l[0].idade) : "", daysUntil(day, today) <= 14 ? whenText(day, today) : ""].filter(Boolean).join(" · ")}</span></div>
                     <button type="button" class="text-btn" @click=${() => this._vacCalendar(f.quem, day, l)} aria-label="Pôr na agenda: ${brDate(day)}">${icon("calendar-plus")}Pôr na agenda</button></div>
-                  <div class="vac-lista">${l.map((d) => this._renderVacDose(d, p, today))}</div>`,
+                  <div class="vaccine-list">${l.map((d) => this._renderVacDose(d, p, today))}</div>`,
               )}
-              ${far.size ? html`<div class="vac-longe">${[...far].map(([day, l]) => html`<div class="vac-dia"><div><b>${brDate(day)}</b><span>${listNamesOf(l, 9)}</span></div></div>`)}</div>` : nothing}`,
+              ${far.size ? html`<div class="vaccine-far">${[...far].map(([day, l]) => html`<div class="vaccine-day"><div><b>${brDate(day)}</b><span>${listNamesOf(l, 9)}</span></div></div>`)}</div>` : nothing}`,
             )
           : nothing}
-        ${doneList.length ? sec("Tomadas", html`<div class="vac-lista">${doneList.map((d) => this._renderVacDose(d, p, today))}</div>`) : nothing}
+        ${doneList.length ? sec("Tomadas", html`<div class="vaccine-list">${doneList.map((d) => this._renderVacDose(d, p, today))}</div>`) : nothing}
         ${doses.length ? html`<span class="field-hint">${icon("info")}<span>${p.pet ? "O veterinário decide a dose e a data." : `Pelo calendário do SUS de ${calendarVersion()}. O posto ou o médico decide a dose e a data.`}</span></span>` : nothing}
         <div class="sheet-actions"><button type="button" class="btn outline" @click=${() => this._openSubSheet("vacina", { quem: f.quem, nome: "", data: today, rep: "", outro: null })}>${icon("plus")}Outra vacina</button></div>`;
     }
@@ -151,12 +151,12 @@ export const VaccinesMixin = (Base) =>
         ? d.feita === "nao" ? "Não precisa" : d.feita === "sim" ? `Tomada${d.semData ? ". Com o dia, a próxima aparece aqui" : ""}` : brDate(d.feita)
         : [d.grupo === "conferir" && d.idade != null && child ? ageText(d.idade) : d.grupo === "conferir" && d.idade == null && d.quando < today ? `desde ${brDate(d.quando)}` : "", d.contra].filter(Boolean).join(" · ");
       const change = (value) => this._vacMark(f.quem, d, value);
-      return html`<button type="button" class="row vac-dose" aria-expanded=${opened ? "true" : "false"} @click=${() => this._setForm({ aberta: opened ? "" : key })}>
+      return html`<button type="button" class="row vaccine-dose" aria-expanded=${opened ? "true" : "false"} @click=${() => this._setForm({ aberta: opened ? "" : key })}>
           <span class="sel-mark ${done ? "on" : ""}" aria-hidden="true">${done ? icon(d.feita === "nao" ? "x" : "check") : nothing}</span>
-          <span class="grow"><div class="vac-nome">${d.nome}${d.dose ? html` <span>${d.dose}</span>` : nothing}</div>${sentence || end ? html`<div class="hint">${sentence}${sentence && end ? " · " : ""}${end ? html`<span class="late">${end}</span>` : nothing}</div>` : nothing}</span>
+          <span class="grow"><div class="vaccine-name">${d.nome}${d.dose ? html` <span>${d.dose}</span>` : nothing}</div>${sentence || end ? html`<div class="hint">${sentence}${sentence && end ? " · " : ""}${end ? html`<span class="late">${end}</span>` : nothing}</div>` : nothing}</span>
         </button>
         ${opened
-          ? html`<div class="vac-abre">
+          ? html`<div class="vaccine-opener">
               ${done && d.feita !== "nao" && !repeats(d.id) ? datePickField("Quando tomou", d.feita === "sim" ? "" : d.feita, change, { kind: "nenhum", min: p.nasc, max: today, bid: "vac-quando" }) : nothing}
               ${done ? nothing : datePickField("Quando tomou", "", change, { kind: "passado", min: p.nasc, max: today, bid: "vac-quando" })}
               <div class="chip-row">
@@ -202,15 +202,15 @@ export const VaccinesMixin = (Base) =>
     _renderBooklet(f) {
       const { itens: items } = f.lida;
       const n = items.filter((x) => x.on).length;
-      return html`<div class="field vac-sec">
+      return html`<div class="field vaccine-sec">
         <h4 class="flabel">Lidas na caderneta</h4>
-        <div class="vac-lista">${items.map(
-          (x, i) => html`<button type="button" class="row vac-dose" role="checkbox" aria-checked=${x.on ? "true" : "false"} @click=${() => this._setForm({ lida: { itens: items.map((y, j) => (j === i ? { ...y, on: !y.on } : y)) } })}>
+        <div class="vaccine-list">${items.map(
+          (x, i) => html`<button type="button" class="row vaccine-dose" role="checkbox" aria-checked=${x.on ? "true" : "false"} @click=${() => this._setForm({ lida: { itens: items.map((y, j) => (j === i ? { ...y, on: !y.on } : y)) } })}>
             <span class="sel-mark ${x.on ? "on" : ""}" aria-hidden="true">${x.on ? icon("check") : nothing}</span>
-            <span class="grow"><div class="vac-nome">${x.nome || nameOf(x.id)}</div><div class="hint">${brDate(x.data)}</div></span>
+            <span class="grow"><div class="vaccine-name">${x.nome || nameOf(x.id)}</div><div class="hint">${brDate(x.data)}</div></span>
           </button>`,
         )}</div>
-        <div class="vac-lida-acts">
+        <div class="vaccine-read-acts">
           <button type="button" class="btn outline" @click=${() => this._setForm({ lida: null })}>${icon("x")}Descartar</button>
           <button type="button" class="btn primary" ?disabled=${!n} @click=${() => this._vacStoreRead()}>${icon("check")}${n ? `Marcar ${n}` : "Marcar"}</button>
         </div>
@@ -248,7 +248,7 @@ export const VaccinesMixin = (Base) =>
       const rep = f.outro ? "outro" : f.rep;
       return html`${this._sheetHead("Outra vacina", () => this._backToParent(), "syringe")}
         <label class="field"><span class="flabel">Nome</span>
-          <input type="text" id="vac-nome" maxlength="60" data-obrigatorio="nome" aria-required="true" aria-invalid=${this._missing === "nome" ? "true" : "false"} placeholder=${this._vacOf(f.quem).pet ? "Ex.: V10" : "Ex.: Herpes-zóster"} .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} /></label>
+          <input type="text" id="vaccine-name" maxlength="60" data-obrigatorio="nome" aria-required="true" aria-invalid=${this._missing === "nome" ? "true" : "false"} placeholder=${this._vacOf(f.quem).pet ? "Ex.: V10" : "Ex.: Herpes-zóster"} .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} /></label>
         <div class="field"><span class="flabel">Repete</span>
           <div class="chip-row">
             ${READY_LIST.map(([id, name]) => html`<button type="button" class="pick ${rep === id ? "on" : ""}" aria-pressed=${rep === id ? "true" : "false"} @click=${() => this._setForm({ rep: id, outro: null })}>${icon(id ? "repeat" : "x")}<span>${name}</span></button>`)}
@@ -280,11 +280,11 @@ export const VaccinesMixin = (Base) =>
       const l = this._vacPending();
       if (!l.length) return nothing;
       const today = this._vacToday();
-      return html`<div class="panel vacinas" id="vacinas-agora">
+      return html`<div class="panel vaccines" id="vacinas-agora">
         ${this._panelHead("syringe", "accent", "Vacinas")}
         ${l.map(({ quem: who, pet, doses }) => {
           const passed = doses[0].quando < today;
-          return html`<button type="button" class="bill gav vac-agora" @click=${() => this._openVaccines(who)}>
+          return html`<button type="button" class="bill gerencia-notice vaccine-now" @click=${() => this._openVaccines(who)}>
             <span class="avatar pc" style=${personColor(this, who)} aria-hidden="true">${pet ? icon("paw-print") : initial(who)}</span>
             <span class="bill-tx"><b>${who}</b><small class=${passed ? "late" : ""}>${listNamesOf(doses)}${passed ? "" : ` · ${whenText(doses[0].quando, today)}`}</small></span>
             ${icon("chevron-right")}
@@ -303,7 +303,7 @@ export const VaccinesMixin = (Base) =>
       return html`<div class="panel" id="saude-familia">
         ${this._secHead("users", "Família")}
         ${key("on", "Vacinas", "A lista de cada pessoa e pet em Mais › Família. As que faltam aparecem no Agora.")}
-        ${o.on ? html`<div class="sub-op"><div class="sub-box di-op">${key("avisar", "Avisar das vacinas no celular", "Uma semana antes de cada dose.")}</div></div>` : nothing}
+        ${o.on ? html`<div class="sub-op"><div class="sub-box cleaner-op">${key("avisar", "Avisar das vacinas no celular", "Uma semana antes de cada dose.")}</div></div>` : nothing}
         ${this._renderMeasuresOptions()}
         ${this._renderDocumentsOptions()}
         ${this._renderSuitcaseOption()}

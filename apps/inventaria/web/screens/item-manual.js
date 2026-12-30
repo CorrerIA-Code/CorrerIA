@@ -28,9 +28,9 @@ export function manualBody(it, st) {
   const kept = !!(man && it.manual && it.manual.url === man.url);
   const recTxt = rec.ha ? html`<b>Recall:</b> ${rec.resumo || "há um aviso de recall deste modelo."}${rec.url ? html` ${externalLink(rec.url, "Ver o aviso")}` : ""}`
     : rec.ha === false ? "Nenhum recall deste modelo no Brasil." : "A busca não disse se há recall deste modelo.";
-  return html`${r.resumo ? html`<p class="man-resumo">${r.resumo}</p>` : ""}
-      <p class="man-rec${rec.ha ? " ruim" : ""}">${ic(rec.ha ? "alert" : "check", "sm")}<span>${recTxt}</span></p>
-      ${man ? html`<div class="man-link">${externalLink(man.url, man.titulo, "file")}${kept ? html`<span class="pill">Guardado na ficha</span>`
+  return html`${r.resumo ? html`<p class="manual-summary">${r.resumo}</p>` : ""}
+      <p class="manual-rec${rec.ha ? " ruim" : ""}">${ic(rec.ha ? "alert" : "check", "sm")}<span>${recTxt}</span></p>
+      ${man ? html`<div class="manual-link">${externalLink(man.url, man.titulo, "file")}${kept ? html`<span class="pill">Guardado na ficha</span>`
       : html`<button type="button" class="btn sm" data-act="item-manual-guardar" data-id="${it.id}">${ic("check", "sm")}Guardar o link do manual</button>`}</div>`
       : html`<p class="muted">Nenhum manual oficial apareceu na busca.</p>`}
       ${sourcesHtml(r.fontes)}

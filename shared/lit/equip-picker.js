@@ -98,11 +98,11 @@ export function renderEquipPicker({ lit, icon, items, room = null, roomName = ""
   else if (query && !inRoom.length && !others.length) hint = html`<p class="eq-hint">Nada com esse nome. Tente outra palavra.</p>`;
   return html`<div class="eq-pick">
     <label class="eq-search">${icon("search")}<input type="search" .value=${query} placeholder="Procurar" aria-label=${room ? `Procurar em ${roomName}` : "Procurar equipamento"} ?autofocus=${autofocus} @input=${(e) => onQuery(e.target.value)} /></label>
-    <div class="eq-res" data-resultados>
+    <div class="eq-result" data-results>
     ${shownIn.length ? html`<div class="eq-list">${shownIn.map((i) => row(i, false))}</div>` : nothing}
     ${shownOut.length ? html`${room ? html`<div class="eq-head">Em outros cômodos</div>` : nothing}<div class="eq-list">${shownOut.map((i) => row(i, true))}</div>` : nothing}
     </div>
-    ${rest > 0 ? html`<button type="button" class="eq-more eq-ver" @click=${() => onMore()}>${icon("chevron-down")}Ver mais (${rest})</button>` : nothing}
+    ${rest > 0 ? html`<button type="button" class="eq-more eq-see" @click=${() => onMore()}>${icon("chevron-down")}Ver mais (${rest})</button>` : nothing}
     ${hint}
   </div>`;
   }
@@ -115,7 +115,7 @@ export const equipPickerStyles = `
   .eq-search .i { width: 18px; height: 18px; flex: none; }
   .eq-search input { flex: 1; min-width: 0; border: 0 !important; outline: 0; background: none !important; padding: 12px 0 !important; font: inherit; font-size: 16px; color: var(--rv-text); box-shadow: none !important; }
   .eq-search input::-webkit-search-cancel-button { filter: grayscale(1); }
-  .eq-res { display: contents; }
+  .eq-result { display: contents; }
   .eq-list { display: grid; border: 1px solid var(--rv-line); border-radius: 14px; overflow: hidden; }
   .eq-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; border-top: 1px solid var(--rv-line); background: none; color: var(--rv-text); }
   .eq-row:first-child { border-top: 0; }

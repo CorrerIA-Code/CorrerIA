@@ -26,15 +26,15 @@ export function selEditSale(its) {
   const batch = batchDialog(n, html`
           <div class="field" data-f="pct"><span class="lbl" id="bv-l-pct">Percentual sobre o valor</span>
             <p class="help">O preço de venda sai do valor de cada um.${noValue ? ` ${noValue === 1 ? "Um sem valor fica com o preço de antes." : `${int(noValue)} sem valor ficam com o preço de antes.`}` : ""}</p>
-            <div class="chips vp-pcts" role="radiogroup" aria-labelledby="bv-l-pct">${keepChip("bv-pct")}${PCTS.map((p) => batchChip("bv-pct", p, pctLabel(p), false, "tag"))}</div>
-            <div class="vp-outro"><input id="bv-pct-n" class="input" inputmode="text" placeholder="Outro: -15 ou 15" autocomplete="off" aria-label="Outro percentual"><span aria-hidden="true">%</span></div></div>
-          <div class="field dobravel" data-f="previa"><span class="lbl" id="bv-l-previa">${oti("tag")}Como vão ficar</span><ul class="vp-lista" data-vp-lista aria-labelledby="bv-l-previa"></ul></div>`, "bv"), { dlg, ok } = batch;
+            <div class="chips sale-price-pcts" role="radiogroup" aria-labelledby="bv-l-pct">${keepChip("bv-pct")}${PCTS.map((p) => batchChip("bv-pct", p, pctLabel(p), false, "tag"))}</div>
+            <div class="sale-price-other"><input id="bv-pct-n" class="input" inputmode="text" placeholder="Outro: -15 ou 15" autocomplete="off" aria-label="Outro percentual"><span aria-hidden="true">%</span></div></div>
+          <div class="field foldable" data-f="previa"><span class="lbl" id="bv-l-preview">${oti("tag")}Como vão ficar</span><ul class="sale-price-list" data-vp-lista aria-labelledby="bv-l-preview"></ul></div>`, "bv"), { dlg, ok } = batch;
   const other = $("#bv-pct-n", dlg), ul = $("[data-vp-lista]", dlg), previewData = $('[data-f="previa"]', dlg);
   const price = (i, p) => (typeof p === "number" && base.get(i.id) > 0 ? withPct(base.get(i.id), p) : +(i.sale || {}).price || 0);
   const sync = () => {
     const p = pct();
     if (p === null) other.setAttribute("aria-invalid", "true"); else other.removeAttribute("aria-invalid");
-    draw(chunks(its.map((i) => html`<li><span class="vp-n">${i.name}</span><span class="vp-v">${price(i, p) ? money(price(i, p)) : "Sem preço"}</span></li>`)), ul);
+    draw(chunks(its.map((i) => html`<li><span class="sale-price-n">${i.name}</span><span class="sale-price-v">${price(i, p) ? money(price(i, p)) : "Sem preço"}</span></li>`)), ul);
     // fechado, ao lado do título: quantos e a soma dos preços pedidos
     previewData.dataset.vazio = `${plural(its.length, "item", "itens")} · ${money(its.reduce((t, i) => t + price(i, p), 0))}`;
     fieldValues(dlg);
@@ -74,7 +74,7 @@ function keptList(slot, iid, onChange) {
   const paint = () => {
     const its = (r && r.itens) || [], mutedList = (r && r.mudos) || [];
     draw(error ? didNotCome(error, { 'data-ficou-denovo': '' }) : !r ? html`<p class="muted"><span class="spin"></span> Procurando nos outros módulos…</p>`
-      : chunks([its.length ? html`<ul class="ilist ficou-l">${its.map(row)}</ul>` : "", mutedList.length ? didNotCome(new Error(`${mutedList.length > 1 ? `${mutedList.slice(0, -1).join(", ")} e ${mutedList.at(-1)} não responderam` : `O ${mutedList[0]} não respondeu`}.`), { 'data-ficou-denovo': '' }) : "", its.length || mutedList.length ? "" : html`<p class="muted">Nada deste item nos outros módulos.</p>`]), slot);
+      : chunks([its.length ? html`<ul class="ilist stayed-l">${its.map(row)}</ul>` : "", mutedList.length ? didNotCome(new Error(`${mutedList.length > 1 ? `${mutedList.slice(0, -1).join(", ")} e ${mutedList.at(-1)} não responderam` : `O ${mutedList[0]} não respondeu`}.`), { 'data-ficou-denovo': '' }) : "", its.length || mutedList.length ? "" : html`<p class="muted">Nada deste item nos outros módulos.</p>`]), slot);
     onChange(wants.size);
   };
   const read = async () => {
@@ -134,7 +134,7 @@ export function openStopRest(id) {
   });
 }
 export function openSold(it) {
-  const chip = (name, value, label, on = false, iconName = "") => html`<label class="chip" ?data-outra=${value === "outra"}><input type="radio" name="${name}" value="${value}" .checked=${live(!!on)}>${iconName ? html`${ic(iconName, "sm")}<span ?data-outra-l=${value === "outra"}>${label}</span>` : label}</label>`;
+  const chip = (name, value, label, on = false, iconName = "") => html`<label class="chip" ?data-other=${value === "outra"}><input type="radio" name="${name}" value="${value}" .checked=${live(!!on)}>${iconName ? html`${ic(iconName, "sm")}<span ?data-outra-l=${value === "outra"}>${label}</span>` : label}</label>`;
   const todayIso = dayPlus(0), yesterdayIso = dayPlus(-1);
   const before = { veiculos: "Comunique a venda no Detran. Sem isso, as multas podem vir para você.", eletronicos: "Saia das contas do aparelho e apague os dados." }[it.cat];
   const entry = openDialog({
@@ -142,14 +142,14 @@ export function openSold(it) {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("check", "Vendido")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-vd><div class="form">
           <p class="help">${it.name} sai do inventário e fica em Vendas › Vendidos.</p>
-          <div class="field"><label for="vd-valor">Valor da venda</label><div class="money"><input id="vd-valor" class="input" name="valor" aria-required="true" inputmode="decimal" .value=${valorVivo(moneyInput((it.sale || {}).price))} autocomplete="off"></div></div>
-          <div class="field"><span class="lbl" id="vd-dia-l">Quando</span><div class="chips grid" role="radiogroup" aria-labelledby="vd-dia-l">${chip("vd-dia", todayIso, "Hoje", true, "sun")}${chip("vd-dia", yesterdayIso, "Ontem", false, "history")}${chip("vd-dia", "outra", "Outra data", false, "calendar")}</div>
+          <div class="field"><label for="sale-form-value">Valor da venda</label><div class="money"><input id="sale-form-value" class="input" name="valor" aria-required="true" inputmode="decimal" .value=${valorVivo(moneyInput((it.sale || {}).price))} autocomplete="off"></div></div>
+          <div class="field"><span class="lbl" id="sale-form-day-l">Quando</span><div class="chips grid" role="radiogroup" aria-labelledby="sale-form-day-l">${chip("vd-dia", todayIso, "Hoje", true, "sun")}${chip("vd-dia", yesterdayIso, "Ontem", false, "history")}${chip("vd-dia", "outra", "Outra data", false, "calendar")}</div>
             <div data-vd-cal hidden></div></div>
-          ${S.gerenciaRecebe ? html`<div class="field" data-f="receber"><span class="lbl" id="vd-rec-l">Lançar o recebimento no GerencIA?</span>
-            <div class="chips grid" role="radiogroup" aria-labelledby="vd-rec-l">${chip("vd-rec", "sim", "Lançar", false, "wallet")}${chip("vd-rec", "nao", "Não lançar", false, "close")}</div></div>`
-          : (S.motivos || {}).receber ? html`<p class="help motivo" data-slot="vd-rec-motivo">${S.motivos.receber}</p>` : ""}
-          ${saleOn() ? html`<div class="field dobravel" data-f="ficou" data-val-fixo="Nada"><span class="lbl">${oti("ban")}O que parar nos outros módulos?</span><div data-slot="ficou"></div></div>
-          ${before ? html`<div class="field dobravel" data-f="antes"><span class="lbl">${oti("alert")}Antes de entregar</span><p class="help">${before}</p></div>` : ""}` : ""}
+          ${S.gerenciaRecebe ? html`<div class="field" data-f="receber"><span class="lbl" id="sale-form-rec-l">Lançar o recebimento no GerencIA?</span>
+            <div class="chips grid" role="radiogroup" aria-labelledby="sale-form-rec-l">${chip("vd-rec", "sim", "Lançar", false, "wallet")}${chip("vd-rec", "nao", "Não lançar", false, "close")}</div></div>`
+          : (S.motivos || {}).receber ? html`<p class="help reason" data-slot="vd-rec-motivo">${S.motivos.receber}</p>` : ""}
+          ${saleOn() ? html`<div class="field foldable" data-f="ficou" data-val-fixo="Nada"><span class="lbl">${oti("ban")}O que parar nos outros módulos?</span><div data-slot="ficou"></div></div>
+          ${before ? html`<div class="field foldable" data-f="antes"><span class="lbl">${oti("alert")}Antes de entregar</span><p class="help">${before}</p></div>` : ""}` : ""}
           <div class="formerr" data-err hidden></div>
         </div></form>
         <div class="dlg-f"><button class="btn primary" data-ok>${ic("check")}Vendido</button></div></div>`,
@@ -163,7 +163,7 @@ export function openSold(it) {
   // o aviso sai enquanto a pessoa escreve o valor: no celular, sair do campo (o change) no toque numa data encolhia a janela
   // (presa embaixo) e o toque caía fora da data
   form.valor.addEventListener("input", () => { err.hidden = true; });
-  $("[data-outra]", dlg).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !cal.aberto && cal.valor) cal.abrir(); });
+  $("[data-other]", dlg).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !cal.aberto && cal.valor) cal.abrir(); });
   cursorNo(form.valor);
   let busy = false;
   const ok = $("[data-ok]", dlg), whichOnes = saleOn() ? keptList($('[data-slot="ficou"]', dlg), it.id, (n) => { $('[data-f="ficou"]', dlg).dataset.valFixo = n ? plural(n, "marcado", "marcados") : "Nada"; fieldValues(dlg); }) : () => [];

@@ -125,16 +125,16 @@ async def body(r, p):
     # os campos que fecham (o que aparece ao lado do título)
     r.eq(await js("""
         const d = document.createElement('div'); d.innerHTML = `
-          <div class="field dobravel" id="c1"><span class="lbl">Cor</span><button class="on" title="Azul escuro"></button></div>
-          <div class="field dobravel" id="c2"><span class="lbl">Duração</span><label><input type="radio" checked value="outra"> Outra</label>
+          <div class="field foldable" id="c1"><span class="lbl">Cor</span><button class="on" title="Azul escuro"></button></div>
+          <div class="field foldable" id="c2"><span class="lbl">Duração</span><label><input type="radio" checked value="outra"> Outra</label>
             <div class="sub-box"><input value="3"><select><option value="7">semanas</option></select></div></div>
-          <div class="field dobravel" id="c3"><span class="lbl">Tipo</span><input type="radio" checked value="z"></div>
-          <div class="field dobravel" id="c4"><span class="lbl">Lista</span><select><option value="">Escolha</option></select></div>
-          <div class="field dobravel" id="c5"><span class="lbl">Notas</span><textarea>linha 1\nlinha 2</textarea></div>
-          <div class="field dobravel" id="c6"><span class="lbl">Fotos</span><div class="phs"><img><img></div></div>
-          <div class="field dobravel" id="c7"><span class="lbl">Muito</span><input value="${'x'.repeat(80)}"></div>
-          <div class="field dobravel" id="c8"></div>
-          <div class="field dobravel" id="c9"><span class="lbl">Outra</span><label><input type="radio" checked value="outra"> Outra coisa</label><div class="sub-box"><select></select></div></div>`;
+          <div class="field foldable" id="c3"><span class="lbl">Tipo</span><input type="radio" checked value="z"></div>
+          <div class="field foldable" id="c4"><span class="lbl">Lista</span><select><option value="">Escolha</option></select></div>
+          <div class="field foldable" id="c5"><span class="lbl">Notas</span><textarea>linha 1\nlinha 2</textarea></div>
+          <div class="field foldable" id="c6"><span class="lbl">Fotos</span><div class="phs"><img><img></div></div>
+          <div class="field foldable" id="c7"><span class="lbl">Muito</span><input value="${'x'.repeat(80)}"></div>
+          <div class="field foldable" id="c8"></div>
+          <div class="field foldable" id="c9"><span class="lbl">Outra</span><label><input type="radio" checked value="outra"> Outra coisa</label><div class="sub-box"><select></select></div></div>`;
         document.body.append(d); T.fieldValues(d);
         const v = [...d.querySelectorAll('.lbl')].map((l) => l.getAttribute('data-val')); d.remove(); return v"""),
          ["Azul escuro", "3 semanas", "Nenhum", "Nenhum", "linha 1", "2 fotos", "x" * 47 + "…", "Outra coisa"],
@@ -152,7 +152,7 @@ async def body(r, p):
         T.S.settings = st; return res"""),
          [" · acabou", " · acaba hoje", " · falta 1 dia", " · faltam 20 dias", "", None, None], "garTxt: acabou, hoje, 1 dia, faltam e longe")
     r.eq(await js("""
-        const d = document.createElement('div'); d.innerHTML = '<div class="field dobravel"><label>Zona</label><input></div>'; document.body.append(d);
+        const d = document.createElement('div'); d.innerHTML = '<div class="field foldable"><label>Zona</label><input></div>'; document.body.append(d);
         const l = d.querySelector('label'); l.classList.add('lbl'); T.toggleField(l); const a = T.closedFields().has('Zona');
         T.toggleField(l); const b = T.closedFields().has('Zona'); d.remove(); return [a, b]"""), [True, False], "alternarCampo fora de uma janela")
 

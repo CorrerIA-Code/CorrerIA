@@ -14,11 +14,11 @@ from who_can_open import HOME, closes, at_home
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "opcoes": {"listas": True},
        "listas": [{"id": "semanal", "nome": "Semanal", "padrao": True, "comprados": []}, {"id": "festa", "nome": "Festa", "comprados": []}],
        "lista": [{"produto": "Arroz de Exemplo", "listas": ["semanal"]}, {"produto": "Bolo de Exemplo", "listas": ["festa"]}]}
-BUTTONS = "() => [...document.querySelectorAll('#opAcessoC .pick')].map((b) => [b.innerText.trim(), b.getAttribute('aria-pressed'), b.disabled])"
-MEASURE_JS = """() => { const s = document.getElementById('opAcesso').getBoundingClientRect(), b = [...document.querySelectorAll('#opAcessoC .pick')].map((x) => x.getBoundingClientRect());
-  const g = document.querySelector('#opAcessoC .sub-box').getBoundingClientRect(), t = document.querySelector('#opAcessoC > .picks').getBoundingClientRect();
+BUTTONS = "() => [...document.querySelectorAll('#option-access-c .pick')].map((b) => [b.innerText.trim(), b.getAttribute('aria-pressed'), b.disabled])"
+MEASURE_JS = """() => { const s = document.getElementById('opAcesso').getBoundingClientRect(), b = [...document.querySelectorAll('#option-access-c .pick')].map((x) => x.getBoundingClientRect());
+  const g = document.querySelector('#option-access-c .sub-box').getBoundingClientRect(), t = document.querySelector('#option-access-c > .picks').getBoundingClientRect();
   return {sobra: document.documentElement.scrollWidth - innerWidth, baixos: b.filter((x) => x.height < 49).length, dentro: b.every((x) => x.right <= s.right && x.left >= s.left), vao: Math.round(g.top - t.bottom),
-    corta: [...document.querySelectorAll('#opAcessoC .pick')].filter((x) => x.scrollWidth > x.clientWidth + 1).length}; }"""
+    corta: [...document.querySelectorAll('#option-access-c .pick')].filter((x) => x.scrollWidth > x.clientWidth + 1).length}; }"""
 
 
 def put(app, all_items, who=()):
@@ -38,19 +38,19 @@ async def the_card(p, app):
         tag = f"[{width}{' escuro' if dark_tone else ''}]"
         b, pg, fr = await at_home(p, app, ANA, "u-ana", width, height, dark_tone)
         await open_more(fr, "opcoes", width > 999)
-        await fr.wait_for_selector("#opAcessoC .pick")
+        await fr.wait_for_selector("#option-access-c .pick")
         check(await fr.evaluate(BUTTONS) == [["Todos da casa", "false", False], ["Só alguns", "true", False], ["Ana", "true", True], ["Beto", "false", False], ["Tablet da sala", "false", False]], f"{tag} nasce só para quem administra ({await fr.evaluate(BUTTONS)})")
-        await fr.click('#opAcessoC [data-acesso-quem="u-beto"]')
-        await fr.wait_for_selector('#opAcessoC [data-acesso-quem="u-beto"][aria-pressed="true"]')
+        await fr.click('#option-access-c [data-acesso-quem="u-beto"]')
+        await fr.wait_for_selector('#option-access-c [data-acesso-quem="u-beto"][aria-pressed="true"]')
         check("Beto abre o EconomIA" in await fr.inner_text("#toast") and await fr.locator("#toast button").count() == 1, f"{tag} o aviso, com um botão só ({await fr.inner_text('#toast')})")
         await fr.click("#toast button")
-        await fr.wait_for_selector('#opAcessoC [data-acesso-quem="u-beto"][aria-pressed="false"]')
+        await fr.wait_for_selector('#option-access-c [data-acesso-quem="u-beto"][aria-pressed="false"]')
         m = await fr.evaluate(MEASURE_JS)
         check(m["sobra"] <= 0 and not m["baixos"] and m["dentro"] and not m["corta"] and 10 <= m["vao"] <= 20, f"{tag} as medidas ({m})")
         await fr.evaluate("() => { document.getElementById('toast').hidden = true; document.getElementById('opAcesso').scrollIntoView({block: 'center'}); }")
         await shot(pg, f"acesso-{width}{'-escuro' if dark_tone else ''}")
-        await fr.click('#opAcessoC [data-acesso-todos="1"]')
-        await fr.wait_for_selector("#opAcessoC .sub-box", state="detached")
+        await fr.click('#option-access-c [data-acesso-todos="1"]')
+        await fr.wait_for_selector("#option-access-c .sub-box", state="detached")
         check((await fr.evaluate("() => fetch('api/acesso', {cache: 'no-store'}).then((r) => r.json())"))["todos"], f"{tag} todos da casa")
         check(not pg.errors, f"{tag} sem erros na página {pg.errors}")
         await closes(b, pg)
@@ -77,7 +77,7 @@ async def the_path(p, app):
     b, pg, fr = await at_home(p, app, ANA, "u-ana")
     send = lambda c: pg.evaluate("(c) => document.querySelector('iframe').contentWindow.postMessage({type: 'home-assistant/properties', route: {path: c}}, '*')", c)  # noqa: E731
     await send("/item/Bolo%20de%20Exemplo")
-    await waits(fr, "() => { const l = document.querySelector('#wish li.achada'); return l && l.dataset.k === 'bolo de exemplo'; }")
+    await waits(fr, "() => { const l = document.querySelector('#wish li.found'); return l && l.dataset.k === 'bolo de exemplo'; }")
     check(await fr.evaluate("() => [...document.querySelectorAll('#wish li[data-k]')].map((l) => l.dataset.k)") == ["bolo de exemplo"], "o item de outra lista: a lista dele abre")
     await send("/item/Vela%20que%20saiu")
     await waits(fr, "() => document.getElementById('toast').textContent === 'Este item não está mais na lista.'")

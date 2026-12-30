@@ -110,15 +110,15 @@ async def body(r, p):
         res.push(sl().includes('no aplicativo CorrerIA, abra A sua conta › Este celular') && !sl().includes('Home Assistant'));
         const ai = T.S.settings.ai; T.S.settings.ai = false; monta(); res.push(!sl().includes('Encontrar apps')); T.S.settings.ai = ai;
         T.newsOv = { apps: { lista: APPS, sensores: 1, da_casa: [{ entity: 'sensor.a', nome: 'Celular da Ana', agora: 'Rádio', pessoas: ['Ana'], on: true, sugestao: true }, { entity: 'sensor.b', nome: 'Celular do Beto', agora: '', pessoas: [], on: false, sugestao: true }, { entity: 'sensor.c', nome: 'sensor.c', on: true, sumiu: true }] } };
-        T.appsDetSearch = 'App Exemplo 3'; monta(); res.push(document.querySelector('#view .apps-inativos').open, sl().includes('Ana · Rádio') && sl().includes('Sugestão · Sem app agora') && sl().includes('O sensor não existe mais') && T.chosenSensors('sensor.b', true).join() === 'sensor.a,sensor.c,sensor.b' && T.chosenSensors('sensor.a', false).join() === 'sensor.c');
-        T.appsDetSearch = 'App Exemplo 1'; monta(); res.push(document.querySelector('#view .apps-inativos').hidden);
+        T.appsDetSearch = 'App Exemplo 3'; monta(); res.push(document.querySelector('#view .apps-inactive').open, sl().includes('Ana · Rádio') && sl().includes('Sugestão · Sem app agora') && sl().includes('O sensor não existe mais') && T.chosenSensors('sensor.b', true).join() === 'sensor.a,sensor.c,sensor.b' && T.chosenSensors('sensor.a', false).join() === 'sensor.c');
+        T.appsDetSearch = 'App Exemplo 1'; monta(); res.push(document.querySelector('#view .apps-inactive').hidden);
         T.appsDetSearch = 'zzz'; monta(); res.push(!document.querySelector('#view [data-apps-nada]').hidden);
-        T.appsDetSearch = '4 exemplo'; T.filterAppsDet(); res.push(document.querySelector('#view .apps-inativos').open);
-        T.appsDetSearch = 'zzz'; T.filterAppsDet(); res.push(document.querySelector('#view .apps-inativos').hidden, !document.querySelector('#view [data-apps-nada]').hidden);
+        T.appsDetSearch = '4 exemplo'; T.filterAppsDet(); res.push(document.querySelector('#view .apps-inactive').open);
+        T.appsDetSearch = 'zzz'; T.filterAppsDet(); res.push(document.querySelector('#view .apps-inactive').hidden, !document.querySelector('#view [data-apps-nada]').hidden);
         T.appsDetSearch = ''; T.filterAppsDet(); monta();
         res.push(sl().includes('pela IA'), sl().includes('novo'), sl().includes('a IA deixou de fora'));
-        const det = document.querySelector('#view .apps-det'); det.open = true; await dorme(30); res.push(T.appsDetOpen);
-        const inat = document.querySelector('#view .apps-inativos'); inat.open = true; await dorme(30); res.push(T.appsInactiveOpen);
+        const det = document.querySelector('#view .apps-detail'); det.open = true; await dorme(30); res.push(T.appsDetOpen);
+        const inat = document.querySelector('#view .apps-inactive'); inat.open = true; await dorme(30); res.push(T.appsInactiveOpen);
         T.appsDetOpen = false; T.appsInactiveOpen = false;
         document.querySelectorAll('#view [data-slot="apps-det"]').forEach((x) => x.remove()); T.filterAppsDet();
         return res"""), [True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True],
@@ -201,7 +201,7 @@ async def body(r, p):
         const usada = T.CATS.find(([k]) => (T.D.catTotals.get(k) || {}).count > 0 && !T.FIXED_CATS.includes(k) && k !== 'outros')[0];
         p = T.deleteCat(usada); await dorme(100); res.push(topo().textContent.includes('vão para') || topo().textContent.includes('vai para')); await resp(0); await p;
         const cc = T.S.settings.consumiveis; const it = T.S.settings.itens; const be = T.S.settings.bens;
-        T.S.settings.itens = false; T.S.settings.bens = false; T.renderView(false); res.push(document.querySelectorAll('#view .nova-cat').length);
+        T.S.settings.itens = false; T.S.settings.bens = false; T.renderView(false); res.push(document.querySelectorAll('#view .new-cat').length);
         T.S.settings.itens = it; T.S.settings.bens = be; T.renderView(false);
         return res"""),
          [True, True, "Não salvou a cor", "Categoria salva", True, True, "Dê um nome à categoria.", "Piscina Exemplo criada", "Categoria renomeada", True,
@@ -213,7 +213,7 @@ async def body(r, p):
         const sl = document.createElement('div'); document.querySelector('#view').append(sl);
         T.renderMemory(sl, { lista: [{ id: 'm1', texto: 'Creme é Higiene', em: '2026-11-01T10:00:00', app: 'InventarIA', quem: 'Ana' }, { id: 'm2', texto: 'Pilha é Casa', em: '' }] });
         res.push(!!sl.querySelector('[data-busca="mem"]') || !!sl.querySelector('input[type=search]'));
-        T.renderMemory(sl, null); res.push(sl.querySelectorAll('.mem-lista li').length); sl.remove();
+        T.renderMemory(sl, null); res.push(sl.querySelectorAll('.mem-list li').length); sl.remove();
         F('POST', '^api/memoria-ia$', () => { throw new Error(''); }); await T.memoriaAction({ acao: 'nova', texto: 'x' }, 'ok'); res.push(ultimo());
         F('POST', '^api/memoria-ia$', { __erro: 'Cheia' }); await T.memoriaAction({ acao: 'nova', texto: 'x' }, 'ok'); res.push(ultimo());
         F('POST', '^api/memoria-ia$', { lista: [] }); await T.memoriaAction({ acao: 'nova', texto: 'x' }, 'Lembrado'); res.push(ultimo());

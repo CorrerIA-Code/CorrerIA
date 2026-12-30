@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.210.16
+
+- **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 2.210.15
 
 - **Por dentro**: o Voltar do celular, as abas, o arrastar para o lado e o teclado têm um código só com os outros módulos. Nada muda na tela nem no que está guardado.

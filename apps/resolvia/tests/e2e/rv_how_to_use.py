@@ -56,15 +56,15 @@ async def main():
                 await pg.reload(); await pg.wait_for_timeout(1800)
             a = pg.locator("resolvia-panel"); chat = a.locator(".sheet .chat")
             async def question(t):
-                n = await chat.locator(".chat-msg.ia .chat-bubble:not(.typing)").count()
+                n = await chat.locator(".chat-msg.ai-mark .chat-bubble:not(.typing)").count()
                 await chat.locator("textarea").click()
                 await chat.locator("textarea").fill(t)
                 await chat.locator(".chat-send").click()
-                async def came(): return await chat.locator(".chat-msg.ia .chat-bubble:not(.typing)").count() > n
+                async def came(): return await chat.locator(".chat-msg.ai-mark .chat-bubble:not(.typing)").count() > n
                 await wait_for(came, f"{name}: a resposta de «{t}»")
             await a.locator(".chat-top:visible").first.click(); await pg.wait_for_timeout(400)
             await question("Como faço para receber aviso no celular do que vence hoje?")
-            txt = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
+            txt = await chat.locator(".chat-msg.ai-mark .chat-bubble").last.inner_text()
             check(txt == "Ligue em Mais › Configurações › Opções › Prazos.", f"{name}: a resposta sai do manual, com o caminho ({txt})")
             row = chat.locator(".chat-act")
             check(await row.count() == 1 and (await row.inner_text()).split("\n") == ["Prazos", "Mais › Configurações › Opções", "Abrir"], f"{name}: a tela com o Abrir ({(await row.all_inner_texts())})")
@@ -73,7 +73,7 @@ async def main():
             check(await chat.locator(".chat-all").count() == 0, f"{name}: o Abrir não entra no Fazer todas")
             await pg.screenshot(path=f"{SP}/shots/rvcu-resposta-{name}.png")
             await row.locator("button").click(); await pg.wait_for_timeout(900)
-            target = await a.evaluate("(e) => { const c = [...e.renderRoot.querySelectorAll('.panel .mais-head')].find((x) => /^Prazos/.test(x.textContent.trim())); const r = c && c.getBoundingClientRect(); return { path: e._path, chat: !!e.renderRoot.querySelector('.sheet .chat'), aberto: c && (c.getAttribute('aria-expanded') || (c.querySelector('[aria-expanded]') || { getAttribute: () => '' }).getAttribute('aria-expanded')), vista: !!r && r.top >= 0 && r.top < innerHeight }; }")
+            target = await a.evaluate("(e) => { const c = [...e.renderRoot.querySelectorAll('.panel .more-head')].find((x) => /^Prazos/.test(x.textContent.trim())); const r = c && c.getBoundingClientRect(); return { path: e._path, chat: !!e.renderRoot.querySelector('.sheet .chat'), aberto: c && (c.getAttribute('aria-expanded') || (c.querySelector('[aria-expanded]') || { getAttribute: () => '' }).getAttribute('aria-expanded')), vista: !!r && r.top >= 0 && r.top < innerHeight }; }")
             check(target["path"] == "/config/opcoes" and not target["chat"] and target["aberto"] != "false" and target["vista"], f"{name}: o Abrir leva ao cartão Prazos, aberto e à vista ({target})")
             await pg.screenshot(path=f"{SP}/shots/rvcu-abriu-{name}.png")
             await pg.go_back(); await pg.wait_for_timeout(500)

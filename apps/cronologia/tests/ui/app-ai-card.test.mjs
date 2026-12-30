@@ -113,7 +113,7 @@ describe("small helpers", () => {
     const app = await open();
     app._searchConfig();
     const nothingVal = { hidden: true };
-    Object.defineProperty(app, "renderRoot", { value: { querySelector: (s) => (s === "#config-nada" ? nothingVal : {}), querySelectorAll: () => [] }, configurable: true });
+    Object.defineProperty(app, "renderRoot", { value: { querySelector: (s) => (s === "#config-nothing" ? nothingVal : {}), querySelectorAll: () => [] }, configurable: true });
     app._searchCards = () => false;
     app._searching = () => true;
     app._searchConfig();
@@ -123,7 +123,7 @@ describe("small helpers", () => {
     assert.equal(nothingVal.hidden, true);
     // cleared: the box of the results goes away, and the phrase with it
     nothingVal.hidden = false;
-    Object.defineProperty(app, "renderRoot", { value: { querySelector: (s) => (s === "#config-nada" ? nothingVal : null), querySelectorAll: () => [] }, configurable: true });
+    Object.defineProperty(app, "renderRoot", { value: { querySelector: (s) => (s === "#config-nothing" ? nothingVal : null), querySelectorAll: () => [] }, configurable: true });
     app._searchConfig();
     assert.equal(nothingVal.hidden, true);
   });
@@ -238,12 +238,12 @@ describe("the clock of a ticket, the order of the cards and the app offline", ()
     assert.match(t(app._renderNowCardsSheet()), /^Ordem dos cartões A ordem do Agora e quais cartões aparecem, só para você\./);
     assert.equal((h.match(/aria-label="Mostrar /g) || []).length, 10, "one switch a card");
     assert.match(h, /checked="true"[^>]*aria-label="Mostrar Busca"/);
-    assert.match(render(app._renderNow()).html, /now-busca/, "the Busca in Agora");
+    assert.match(render(app._renderNow()).html, /now-search/, "the Busca in Agora");
     app._showNowCard("search", false);
     await waits(20);
     const key = app._nowKey();
     assert.deepEqual(app._app("now_hidden", null), { [key]: ["search"] });
-    assert.doesNotMatch(render(app._renderNow()).html, /now-busca|home-search/, "off: not in Agora");
+    assert.doesNotMatch(render(app._renderNow()).html, /now-search|home-search/, "off: not in Agora");
     h = render(app._renderNowCardsSheet()).html;
     assert.match(h, /class="row nc-row off" data-card="search"/);
     assert.match(h, /checked="false"[^>]*aria-label="Mostrar Busca"/);
@@ -253,7 +253,7 @@ describe("the clock of a ticket, the order of the cards and the app offline", ()
     assert.doesNotMatch(render(app._renderNowCardsSheet()).html, /data-card="home">(?:(?!<\/li>)[\s\S])*class="hint"/);
     // the computer: the Busca off leaves the side too
     app._desk = true;
-    assert.doesNotMatch(render(app._renderNow()).html, /now-busca|home-search/);
+    assert.doesNotMatch(render(app._renderNow()).html, /now-search|home-search/);
     app._desk = false;
     // another person: nothing hidden
     const who = app._nowKey;
@@ -272,7 +272,7 @@ describe("the clock of a ticket, the order of the cards and the app offline", ()
     app._showNowCard("search", true);
     await waits(20);
     assert.equal(app._app("now_hidden", null), null);
-    assert.match(render(app._renderNow()).html, /now-busca/);
+    assert.match(render(app._renderNow()).html, /now-search/);
   });
   it("1.219.0: o cartão escondido na Ordem dos cartões não conta no número vermelho do Agora", async () => {
     const app = await open();

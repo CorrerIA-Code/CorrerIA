@@ -57,7 +57,7 @@ export function viewRoom(id, zone = "") {
     </section>
     ${/* A busca, com o Abrir tudo e o Fechar tudo dos grupos à direita (sem a busca, no fim da linha fina), e logo embaixo o Agrupar por; as fotos do
    cômodo vêm depois */ ""}
-    ${list.length > 6 ? html`<div class="busca-linha">${searchFor({ 'data-input': 'room-filter', 'data-room': id }, "Procurar neste cômodo", roomFilter[id])}${foldGroups("#zones")}</div>` : ""}
+    ${list.length > 6 ? html`<div class="search-line">${searchFor({ 'data-input': 'room-filter', 'data-room': id }, "Procurar neste cômodo", roomFilter[id])}${foldGroups("#zones")}</div>` : ""}
     ${list.length ? groupByHtml("comodo-agrupar", roomGroupOptions(), roomLike(), "comodo-agrupar") : ""}
     <div class="strip" role="list" aria-label="Fotos do cômodo">
       ${photos.map((p, i) => {
@@ -107,7 +107,7 @@ const roomGroupOptions = () => [...(zonesOn() ? [["zona", "Zona", "pin"]] : []),
 const roomLike = () => { const k = LS.get("comodo-agrupar", null); const ops = roomGroupOptions(); return ops.some(([o]) => o === k) ? k : ops[0][0]; };
 
 // -- cômodos (aba própria): lista para abrir cada cômodo. O Procurar no alto (o searchField, pelo nome e pelo código) e, em cada linha, o link do
-// cômodo, o lápis (Editar cômodo) e a alça (arrastar e soltar grava a ordem); procurando, a alça some (o .buscando do applySearches)
+// cômodo, o lápis (Editar cômodo) e a alça (arrastar e soltar grava a ordem); procurando, a alça some (o .searching do applySearches)
 function roomThumb(r) {
   const ps = r.photos || [];
   const p = ps.length ? ps[Math.min(Math.max(r.cover || 0, 0), ps.length - 1)] : null;
@@ -116,7 +116,7 @@ function roomThumb(r) {
 export function viewRooms() {
   if (!D.rooms.length) {
     return html`<div class="empty">${emptyMark()}<h2>Nenhum cômodo ainda</h2><p>Sala, cozinha, quarto: onde ficam os itens.</p>
-        <div class="acts"><button type="button" class="btn nova" data-act="room-new">${ic("plus")}Novo cômodo</button></div></div>`;
+        <div class="acts"><button type="button" class="btn new-button" data-act="room-new">${ic("plus")}Novo cômodo</button></div></div>`;
   }
   const last = D.rooms.length - 1;
   const rows = chunks(D.rooms.map((r, i) => {
@@ -129,6 +129,6 @@ export function viewRooms() {
         <span class="ra"><button type="button" class="btn sm icon" data-act="room-edit" data-room="${id}" aria-label="Editar cômodo" title="Editar cômodo">${ic("edit", "sm")}</button>${last > 0 ? handle("comodo", r.name) : ""}</span></div></li>`;
   }));
   return html`
-    <div class="rooms-busca">${searchField("comodos", "Procurar cômodo")}</div>
-    <section class="zone"><ul class="ilist rooms" data-resultados>${rows}</ul></section>`;
+    <div class="rooms-search">${searchField("comodos", "Procurar cômodo")}</div>
+    <section class="zone"><ul class="ilist rooms" data-results>${rows}</ul></section>`;
 }

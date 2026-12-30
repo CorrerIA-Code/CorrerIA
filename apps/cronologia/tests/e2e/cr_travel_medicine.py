@@ -70,8 +70,8 @@ async def main():
                 await A.wait_for_timeout(300); await A.screenshot(path=f"{SP}/shots/crmala-{name}-{w}-{theme_name}.png")
                 check(not await A.evaluate(WIDE), f"{w} px: {name} não passa da largura")
             async def txt(loc): return " ".join((await loc.inner_text()).split())
-            item = lambda name: dialog.locator(".mala-item", has_text=name)
-            async def rows(): return [await txt(x.locator(".bring-tx")) for x in await dialog.locator(".mala-item").all()]
+            item = lambda name: dialog.locator(".suitcase-item", has_text=name)
+            async def rows(): return [await txt(x.locator(".bring-tx")) for x in await dialog.locator(".suitcase-item").all()]
             async def opens(name):
                 await a.evaluate(OPENS, name); await dialog.wait_for(); await A.wait_for_timeout(300)
             async def closes():
@@ -91,12 +91,12 @@ async def main():
             else:
                 await a.evaluate("(e) => e._go('/agora')"); await A.wait_for_timeout(700)
             await opens(TRIP); await photo("ficha", dialog.locator("#mala"))
-            await dialog.locator("#mala").click(); await dialog.locator(".mala-item").first.wait_for(); await A.wait_for_timeout(300)
+            await dialog.locator("#mala").click(); await dialog.locator(".suitcase-item").first.wait_for(); await A.wait_for_timeout(300)
             clipped = await dialog.evaluate(CLIPPED)
             check(not clipped, f"{w} px {theme_name}: nada cortado ({clipped})")
-            cx = [round((await x.bounding_box())["x"]) for x in await dialog.locator(".mala-item .chk").all()]
+            cx = [round((await x.bounding_box())["x"]) for x in await dialog.locator(".suitcase-item .chk").all()]
             check(len(set(cx)) == 1, f"{w} px: os círculos alinhados ({cx})")
-            await photo("janela"); await photo("janela-fim", dialog.locator(".mala-item").last)
+            await photo("janela"); await photo("janela-fim", dialog.locator(".suitcase-item").last)
             if n == 0:
                 who = [await txt(x) for x in await dialog.locator("[aria-label='Quem vai'] .pick").all()]
                 check(who == ["Ana", "Beto", "Maria Aparecida", "Mel"], f"Quem vai: as pessoas e o pet ({who})")
@@ -118,10 +118,10 @@ async def main():
                 await dialog.get_by_role("radio", name="2 dias").click()
                 check(await field.count() == 0, "uma das prontas fecha o Outro")
                 # a lista de compras
-                bt = item(MET).locator(".na-lista")
-                check(await txt(bt) == "Pôr na lista" and await item("Lecitina").locator(".na-lista").count() == 0, "o Pôr na lista, só no que falta")
+                bt = item(MET).locator(".in-list")
+                check(await txt(bt) == "Pôr na lista" and await item("Lecitina").locator(".in-list").count() == 0, "o Pôr na lista, só no que falta")
                 await bt.click(); await wait_for(lambda: ITEM_LIST == {MET}, "na lista do EconomIA")
-                await item(MET).get_by_text("Na lista", exact=True).wait_for(); await photo("na-lista", item(MET))
+                await item(MET).get_by_text("Na lista", exact=True).wait_for(); await photo("in-list", item(MET))
                 await toast.get_by_role("button", name="Desfazer").click(); await wait_for(lambda: not ITEM_LIST, "o Desfazer tira")
                 await item(MET).get_by_text("Pôr na lista", exact=True).wait_for()
                 # o que já foi para a mala
@@ -138,8 +138,8 @@ async def main():
                 check(backup.startswith(f"Remédios da viagem: {TRIP}, ") and f"\n\nAna\n- Lecitina 50 mg: 10 comprimidos, e 2 de reserva\n- {MET}: 20 comprimidos, e 4 de reserva\n" in backup and backup.endswith("De vez em quando: leve também\n- Dipirona em gotas (Ana)"), f"o texto copiado ({backup!r})")
                 # o Voltar é o da ficha; fechado e aberto de novo, tudo como estava
                 await dialog.get_by_role("button", name="Voltar").click(); await dialog.locator("#mala").wait_for()
-                await dialog.locator("#mala").click(); await dialog.locator(".mala-item").first.wait_for()
-                check(await dialog.locator(".mala-item [aria-checked='true']").count() == 3, "aberta de novo, os três na mala")
+                await dialog.locator("#mala").click(); await dialog.locator(".suitcase-item").first.wait_for()
+                check(await dialog.locator(".suitcase-item [aria-checked='true']").count() == 3, "aberta de novo, os três na mala")
                 await closes()
             else:
                 await closes()
@@ -149,8 +149,8 @@ async def main():
                 await wait_for(lambda: (st.stored()["app"].get("away") or {}).get("ferias") is True, "as férias marcadas")
             if n in (0, 3):
                 await a.evaluate("(e) => e._go('/mais/ferias')"); await A.wait_for_timeout(700)
-                bt = a.locator("#mala-fora"); await bt.wait_for(); await photo("dias-fora", bt)
-                await bt.click(); await dialog.locator(".mala-item").first.wait_for()
+                bt = a.locator("#suitcase-outside"); await bt.wait_for(); await photo("dias-fora", bt)
+                await bt.click(); await dialog.locator(".suitcase-item").first.wait_for()
                 check("Férias" in await txt(dialog.locator(".sheet-note.top")) and await dialog.locator("[aria-label='Quem vai'] .pick.on").count() == 4, "nas férias, todos vão")
                 await photo("ferias"); await closes()
             if n == 4:

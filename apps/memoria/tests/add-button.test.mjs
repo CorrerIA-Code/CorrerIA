@@ -31,7 +31,7 @@ describe("1.108.4: o Adicionar do alto se chama sempre Adicionar", () => {
   it("na tela, o botão do alto diz só Adicionar; o + da barra, só o ícone; os dois com o nome e o title", () => {
     const i = src.indexOf("  _renderAddTop() {");
     const top = src.slice(i, src.indexOf("\n  }\n", i));
-    assert.match(top, /<button class="btn nova add-top" aria-label=\$\{this\._addButtonLabel\(v\)\} title=\$\{this\._addLabel\(v\)\} @click=\$\{\(\) => this\._addHere\(v\)\}>\$\{icon\("plus"\)\}Adicionar<\/button>/);
+    assert.match(top, /<button class="btn new-button add-top" aria-label=\$\{this\._addButtonLabel\(v\)\} title=\$\{this\._addLabel\(v\)\} @click=\$\{\(\) => this\._addHere\(v\)\}>\$\{icon\("plus"\)\}Adicionar<\/button>/);
     assert.match(src, /<button class="tab fab" @click=\$\{\(\) => this\._addHere\(view\)\} aria-label=\$\{this\._addButtonLabel\(view\)\} title=\$\{this\._addLabel\(view\)\}>\n\s*<span class="pill">\$\{icon\("plus"\)\}<\/span>/);
   });
 });

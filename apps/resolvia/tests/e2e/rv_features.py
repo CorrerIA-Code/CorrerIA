@@ -60,11 +60,11 @@ async def main():
             await pg.locator(".list-card", has=pg.locator(".lc-title", has_text=name)).click(); await pg.wait_for_timeout(500)
             return await pg.locator(".detail-head h1").inner_text()
         async def clear():  # Inside the Concluídos group, open
-            g = pg.locator(".feitos > .grp-h")
+            g = pg.locator(".completed-list > .grp-h")
             if not await g.count(): return 0
             closed = await g.get_attribute("aria-expanded") == "false"
             if closed: await g.click(); await pg.wait_for_timeout(150)
-            n = await pg.locator(".feitos .limpar").count()
+            n = await pg.locator(".completed-list .clear").count()
             if closed: await g.click(); await pg.wait_for_timeout(150)
             return n
         async def facts():
@@ -102,12 +102,12 @@ async def main():
         check(s["labels"][-2:] == ["Observações", "Lista"], f"Casa: Observações right above Lista ({s['labels']})")
         nf = pg.locator(".sheet .field.notes-field")
         await nf.locator("textarea").fill("Levar a conta\nsegunda linha"); await pg.wait_for_timeout(150)
-        check("dobravel" in await nf.get_attribute("class") and await nf.locator(".flabel").get_attribute("aria-expanded") == "true" and await nf.locator("textarea").is_visible(), "Observações: open at first, with the arrow of the fields")
+        check("foldable" in await nf.get_attribute("class") and await nf.locator(".flabel").get_attribute("aria-expanded") == "true" and await nf.locator("textarea").is_visible(), "Observações: open at first, with the arrow of the fields")
         await nf.locator(".flabel").click(); await pg.wait_for_timeout(250)
         check(await nf.locator(".flabel").get_attribute("aria-expanded") == "false" and not await nf.locator("textarea").is_visible(), "Observações: a tap on the title closes it")
         check(await nf.locator(".flabel").get_attribute("data-val") == "Levar a conta", "Observações closed: the first line of what is there, after the title (2.92.0)")
         # Every closed field says what is chosen after the title (Lista · Casa, Prazo · Sem prazo)
-        others = await pg.evaluate("""() => { const r = document.querySelector('resolvia-panel').shadowRoot; return [...r.querySelectorAll('.sheet .field.dobravel > .flabel')].map(l => [l.textContent.trim(), l.getAttribute('data-val') || '']); }""")
+        others = await pg.evaluate("""() => { const r = document.querySelector('resolvia-panel').shadowRoot; return [...r.querySelectorAll('.sheet .field.foldable > .flabel')].map(l => [l.textContent.trim(), l.getAttribute('data-val') || '']); }""")
         vals = dict(others)
         check(bool(vals.get("Lista")) and bool(vals.get("Quem faz", "x")), f"the other fields have what is chosen ready for when they close ({others})")
         check(await pg.evaluate("() => JSON.parse(localStorage.getItem('resolvia-campos') || '[]')") == ["Observaçõe"], "the device remembers it closed")
@@ -118,7 +118,7 @@ async def main():
         await pg.locator(".sheet .pick", has_text="Amanhã").click(); await pg.wait_for_timeout(150)
         check(await pg.locator(".sheet .field", has=pg.locator(".flabel", has_text="Horário")).count() == 1, "Casa: a deadline can have a time")
         # Com uma mudança (o prazo), o X pergunta «Salvar as mudanças?»; Descartar fecha sem salvar
-        await close(); await pg.locator(".sair-descartar").click(); await pg.wait_for_timeout(300)
+        await close(); await pg.locator(".leave-discard").click(); await pg.wait_for_timeout(300)
 
         # ---- Lista de compras: reorder, but no dates and no notes (the app keeps both)
         check(await open_list("Lista de compras") == "Lista de compras", "Lista de compras opens")
@@ -205,8 +205,8 @@ async def main():
         check(await pg.locator(".sheet").count() == 0, "tapping an item opens nothing")
         await pg.locator(".items .item", has_text="Assembleia").locator(".check").click(force=True); await pg.wait_for_timeout(400)
         check((await item(NOTICES, "Assembleia na quinta"))["status"] == "needs_action", "and it cannot be completed")
-        await pg.locator(".feitos > .grp-h").click(); await pg.wait_for_timeout(200)
-        check(await pg.locator(".feitos .limpar").count() == 0 and await pg.locator(".item.done", has_text="Dedetização").count() == 1, "its done items show, without Limpar")
+        await pg.locator(".completed-list > .grp-h").click(); await pg.wait_for_timeout(200)
+        check(await pg.locator(".completed-list .clear").count() == 0 and await pg.locator(".item.done", has_text="Dedetização").count() == 1, "its done items show, without Limpar")
         await pg.screenshot(path=f"{SP}/shots/rvf-readonly.png")
 
         # ---- no new items: complete, edit and delete, but no field
@@ -225,7 +225,7 @@ async def main():
         await pg.locator(".items .item", has_text="Ligar para o síndico").locator(".check").click(); await pg.wait_for_timeout(500)
         check((await item(TICKETS, "Ligar para o síndico"))["status"] == "completed", "completed in Home Assistant")
         await pg.wait_for_timeout(1000)
-        await pg.locator(".feitos > .grp-h").click(); await pg.wait_for_timeout(300)
+        await pg.locator(".completed-list > .grp-h").click(); await pg.wait_for_timeout(300)
         await pg.locator(".item.done", has_text="Ligar para o síndico").locator(".it-body").click(); await pg.wait_for_timeout(300)
         await pg.locator(".sheet .btn.danger").click(); await pg.wait_for_timeout(700)
         check(await item(TICKETS, "Ligar para o síndico") is None, "deleted in Home Assistant")
@@ -237,7 +237,7 @@ async def main():
         # ---- not answering
         await open_list("CalDAV")
         txt = await pg.locator(".page").inner_text()
-        check("Lista indisponível" in txt and await pg.locator("#busca-itens").count() == 0, "unavailable: says so, no field")
+        check("Lista indisponível" in txt and await pg.locator("#search-itens").count() == 0, "unavailable: says so, no field")
 
         # ---- no list takes new items: + says so
         creat = [HOME, ALEXA, "todo.notas_da_assistente_to_do_list", "todo.alertas_dos_aparelhos_problem_list", SHOPPING, GOOGLE]

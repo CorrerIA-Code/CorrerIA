@@ -9,8 +9,8 @@ from tests.support import S
 ANA, BETO, CARLA = "person.ana", "person.beto", "person.carla"
 FOLKS = [{"id": ANA, "nome": "Ana Souza", "usuario": "u-ana", "em_casa": True}, {"id": BETO, "nome": "Beto", "usuario": "u-beto", "em_casa": True},
          {"id": CARLA, "nome": "Carla", "usuario": "u-carla", "em_casa": False}, {"id": "person.davi", "nome": "Davi", "usuario": "", "em_casa": True}]
-CUT = """() => { const f = document.querySelector('.folha') || document.querySelector('#juntos'); return [f.scrollWidth - f.clientWidth,
-  [...f.querySelectorAll('button, .juntos-diz *')].filter(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim())]; }"""
+CUT = """() => { const f = document.querySelector('.page-sheet') || document.querySelector('#juntos'); return [f.scrollWidth - f.clientWidth,
+  [...f.querySelectorAll('button, .together-says *')].filter(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim())]; }"""
 
 
 @unittest.skipIf(T.sync_playwright is None, "sem o playwright")
@@ -37,7 +37,7 @@ class TogetherSession(unittest.TestCase):
                             sinopse="Uma família inventada passa o verão numa ilha e descobre um farol que ninguém acende há vinte anos.") for i in range(n)], quem=True, **more)
 
     def name(self, pg):
-        return pg.inner_text(".folha .sorte-nome")
+        return pg.inner_text(".page-sheet .lucky-name")
 
     def fits(self, pg, where):
         for _ in range(20):  # num computador lento, os botões se ajeitam um pouco depois
@@ -53,19 +53,19 @@ class TogetherSession(unittest.TestCase):
                 ana = self.open_("ana", width, theme_name)
                 self.assertEqual(ana.locator("#juntos").count(), 0)
                 ana.click("#quero [data-a=sorteio]")
-                ana.locator(".folha [data-a=juntos]").scroll_into_view_if_needed()
+                ana.locator(".page-sheet [data-a=juntos]").scroll_into_view_if_needed()
                 self.photo(ana, f"sorteio-{width}")
-                ana.click(".folha [data-a=juntos]")
-                ana.wait_for_selector(".folha [data-a=juntos-comecar]")
-                self.assertEqual(ana.evaluate("() => [...document.querySelectorAll('.folha .escolha')].map(b => [b.innerText.trim(), b.classList.contains('on')])"), [["Beto", True], ["Carla", False]], "só quem tem login; de início, quem está em casa")
-                self.assertEqual(ana.inner_text(".folha .ajuda"), "4 títulos do Quero ver, um por vez. Beto recebe um aviso no celular.")
+                ana.click(".page-sheet [data-a=juntos]")
+                ana.wait_for_selector(".page-sheet [data-a=juntos-comecar]")
+                self.assertEqual(ana.evaluate("() => [...document.querySelectorAll('.page-sheet .choice')].map(b => [b.innerText.trim(), b.classList.contains('on')])"), [["Beto", True], ["Carla", False]], "só quem tem login; de início, quem está em casa")
+                self.assertEqual(ana.inner_text(".page-sheet .help-text"), "4 títulos do Quero ver, um por vez. Beto recebe um aviso no celular.")
                 self.default_value(ana, "Escolher juntos, com quem")
                 self.photo(ana, f"quem-{width}")
                 with mock.patch.object(S, "together_call") as call_fn:
                     ana.click("[data-a=juntos-comecar]")
                     ana.wait_for_selector("[data-a=juntos-voto]")
                 call_fn.assert_called_once_with(ANA, [BETO])
-                self.assertEqual(ana.inner_text(".folha .juntos-diz").replace("\n", " "), "1 de 4 Beto: não começou")
+                self.assertEqual(ana.inner_text(".page-sheet .together-says").replace("\n", " "), "1 de 4 Beto: não começou")
                 self.default_value(ana, "Escolher juntos, votando")
                 self.fits(ana, "votando")
                 self.photo(ana, f"voto-{width}")
@@ -82,28 +82,28 @@ class TogetherSession(unittest.TestCase):
                 # Ana: não, sim, sim, não. Beto: sim, não, sim
                 for v in ("nao", "sim", "sim", "nao"):
                     ana.click(f"[data-a=juntos-voto][data-v={v}]")
-                    ana.wait_for_function("a => { const n = document.querySelector('.folha .sorte-nome'); return !n || n.innerText !== a; }", arg=order[-1])
-                    if ana.locator(".folha .sorte-nome").count():
+                    ana.wait_for_function("a => { const n = document.querySelector('.page-sheet .lucky-name'); return !n || n.innerText !== a; }", arg=order[-1])
+                    if ana.locator(".page-sheet .lucky-name").count():
                         order.append(self.name(ana))
-                self.assertEqual(ana.inner_text(".folha .juntos-diz"), "Falta quem não terminou")
-                self.assertEqual(ana.inner_text(".folha .juntos-outros"), "Beto: não começou")
+                self.assertEqual(ana.inner_text(".page-sheet .together-says"), "Falta quem não terminou")
+                self.assertEqual(ana.inner_text(".page-sheet .together-others"), "Beto: não começou")
                 self.photo(ana, f"espera-{width}")
                 self.assertEqual(ana.locator(".side-badge >> visible=true").count(), 0, "nada espera a Ana")
                 for i, v in enumerate(("sim", "nao", "sim")):
-                    beto.wait_for_function("n => document.querySelector('.folha .sorte-nome').innerText === n", arg=order[i])
+                    beto.wait_for_function("n => document.querySelector('.page-sheet .lucky-name').innerText === n", arg=order[i])
                     beto.click(f"[data-a=juntos-voto][data-v={v}]")
                 for pg in (beto, ana):  # na Ana, sozinho, pela conferência de 2 em 2 segundos
-                    pg.wait_for_selector(".folha .juntos-diz:has-text('Todos querem ver')")
+                    pg.wait_for_selector(".page-sheet .together-says:has-text('Todos querem ver')")
                     self.assertEqual(self.name(pg), order[2])
                 self.default_value(ana, "o resultado")
                 self.fits(ana, "o resultado")
                 self.photo(ana, f"achou-{width}")
-                ana.click(".folha [data-a=abrir-sorteado]")
-                ana.wait_for_selector(".folha [data-a=sit]")
+                ana.click(".page-sheet [data-a=abrir-sorteado]")
+                ana.wait_for_selector(".page-sheet [data-a=sit]")
                 ana.keyboard.press("Escape")
-                ana.wait_for_selector(".folha .juntos-diz")
+                ana.wait_for_selector(".page-sheet .together-says")
                 ana.keyboard.press("Escape")
-                ana.wait_for_selector(".folha .sorte-nome")  # a do O que ver hoje, embaixo
+                ana.wait_for_selector(".page-sheet .lucky-name")  # a do O que ver hoje, embaixo
                 ana.keyboard.press("Escape")
                 ana.wait_for_selector("#juntos .lead")
                 self.assertEqual(ana.inner_text("#juntos .lead"), f"Todos querem ver {order[2]}.")
@@ -112,7 +112,7 @@ class TogetherSession(unittest.TestCase):
                 ana.wait_for_selector("#juntos", state="detached")
                 beto.click("[data-a=juntos-seguir]")
                 beto.wait_for_selector("[data-a=juntos-voto]")
-                self.assertEqual((self.name(beto), beto.inner_text(".folha .juntos-diz span")), (order[3], "3 de 3"))
+                self.assertEqual((self.name(beto), beto.inner_text(".page-sheet .together-says span")), (order[3], "3 de 3"))
 
     def photo(self, pg, name):
         import os
@@ -126,22 +126,22 @@ class TogetherSession(unittest.TestCase):
         ana = self.open_("ana")
         ana.click("#juntos [data-a=juntos]")
         ana.click("[data-a=juntos-voto][data-v=nao]")
-        ana.wait_for_selector(".folha .sorte-nome:has-text('Vale Cinza')")
+        ana.wait_for_selector(".page-sheet .lucky-name:has-text('Vale Cinza')")
         ana.click("[data-a=juntos-voltar]")
-        ana.wait_for_selector(".folha .sorte-nome:has-text('Rio Lua')")
+        ana.wait_for_selector(".page-sheet .lucky-name:has-text('Rio Lua')")
         self.assertEqual(ana.locator("[data-a=juntos-voltar]").count(), 0)
         ana.click("[data-a=juntos-voto][data-v=sim]")
-        ana.wait_for_selector(".folha .sorte-nome:has-text('Vale Cinza')")
+        ana.wait_for_selector(".page-sheet .lucky-name:has-text('Vale Cinza')")
         ana.click("[data-a=juntos-voto][data-v=nao]")
         ana.click("[data-a=juntos-fechar]")
-        ana.wait_for_selector(".folha .juntos-diz:has-text('O mais votado: 1 de 2 quer ver')")
+        ana.wait_for_selector(".page-sheet .together-says:has-text('O mais votado: 1 de 2 quer ver')")
         self.assertEqual(self.name(ana), "Rio Lua")
         ana.click("[data-a=juntos-seguir]")
         ana.wait_for_selector("[data-a=juntos-fechar]")
         S.TOGETHER.vote(BETO, "t0000f001", False, {"t0000f001", "t0000f002"})
-        ana.wait_for_selector(".folha .juntos-outros:has-text('Beto: 1 de 2')")
+        ana.wait_for_selector(".page-sheet .together-others:has-text('Beto: 1 de 2')")
         S.TOGETHER.leave(BETO, {"t0000f001", "t0000f002"})
-        ana.wait_for_selector(".folha .vazio:has-text('A escolha terminou.')")
+        ana.wait_for_selector(".page-sheet .empty-text:has-text('A escolha terminou.')")
         ana.keyboard.press("Escape")
         ana.wait_for_selector("#juntos", state="detached")
 
@@ -162,15 +162,15 @@ class TogetherSession(unittest.TestCase):
         ana.reload()
         self.assertEqual(ana.inner_text("#juntos .lead"), "Ninguém quis ver nenhum deles.")
         ana.click("#juntos [data-a=juntos]")
-        self.assertEqual(ana.inner_text(".folha .juntos-diz"), "Ninguém quis ver nenhum deles")
-        self.assertEqual(ana.locator(".folha-pe button").count(), 0)
+        self.assertEqual(ana.inner_text(".page-sheet .together-says"), "Ninguém quis ver nenhum deles")
+        self.assertEqual(ana.locator(".dialog-footer button").count(), 0)
 
     def test_quem_pode_e_o_que_serve(self):
         self.item_list(folks=[dict(FOLKS[0]), dict(FOLKS[1], usuario="")])
         pg = self.open_("ana")
         pg.click("#quero [data-a=sorteio]")
-        pg.wait_for_selector(".folha .sorte-nome")
-        self.assertEqual(pg.locator(".folha [data-a=juntos]").count(), 0, "só a Ana tem login")
+        pg.wait_for_selector(".page-sheet .lucky-name")
+        self.assertEqual(pg.locator(".page-sheet [data-a=juntos]").count(), 0, "só a Ana tem login")
         self.item_list(folks=FOLKS[:3])
         d = S.read()
         for t in d["titulos"][:3]:
@@ -178,13 +178,13 @@ class TogetherSession(unittest.TestCase):
         S.save_titles(d)
         pg = self.open_("ana")
         pg.click("#quero [data-a=sorteio]")
-        pg.click(".folha [data-a=juntos]")
+        pg.click(".page-sheet [data-a=juntos]")
         pg.click("[data-a=juntos-quem]:has-text('Carla')")
-        self.assertEqual(pg.inner_text(".folha .vazio"), "Poucos títulos servem a todos. Volte e mude o tempo, a idade ou quem vai ver.")
+        self.assertEqual(pg.inner_text(".page-sheet .empty-text"), "Poucos títulos servem a todos. Volte e mude o tempo, a idade ou quem vai ver.")
         self.assertTrue(pg.is_disabled("[data-a=juntos-comecar]"))
         pg.click("[data-a=juntos-quem]:has-text('Carla')")
         pg.click("[data-a=juntos-quem]:has-text('Beto')")
-        self.assertEqual(pg.inner_text(".folha .vazio"), "Escolha com quem você vai escolher.")
+        self.assertEqual(pg.inner_text(".page-sheet .empty-text"), "Escolha com quem você vai escolher.")
         pg.click("[data-a=juntos-quem]:has-text('Beto')")
         S.TOGETHER.start(CARLA, [BETO], ["t0000f001", "t0000f002"], [CARLA, BETO], {"t0000f001", "t0000f002"})
         pg.click("[data-a=juntos-comecar]")
@@ -203,7 +203,7 @@ class TogetherSession(unittest.TestCase):
         fr.locator("#juntos").wait_for()
         send = lambda p: pg.evaluate("p => frames[0].postMessage({ type: 'home-assistant/properties', route: { path: p } }, '*')", p)
         send("/juntos")
-        fr.locator(".folha [data-a=juntos-voto]").first.wait_for()
+        fr.locator(".page-sheet [data-a=juntos-voto]").first.wait_for()
         S.TOGETHER.s = None
         send("/mais")
         send("/juntos")

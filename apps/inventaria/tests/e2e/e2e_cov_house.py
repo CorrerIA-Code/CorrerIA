@@ -63,7 +63,7 @@ async def body(r, p):
 
     # -- Mais › Bens
     r.eq(await js("""const res = []; const g = { Carro: T.dayPlus(200), Moto: T.dayPlus(-3), Terreno: '', Barco: T.dayPlus(20) }; Object.entries(g).forEach(([n, d]) => { IT(n).warranty = d; }); T.LS.set('bens-agrupar', 'garantia'); await vai('#/bens'); const gr = () => [...document.querySelectorAll('#view .bens .zone')].map((z) => z.textContent.replace(/\\s+/g, ' ').trim().slice(0, 30));
-        res.push(document.querySelectorAll('#view .bens .zone').length, !!document.querySelector('#view .bens .zone.acabou')); IT('Moto').warranty = T.dayPlus(300); T.renderView(false); res.push([...document.querySelectorAll('#view .bens .irow .nm')].map((x) => x.textContent));
+        res.push(document.querySelectorAll('#view .bens .zone').length, !!document.querySelector('#view .bens .zone.ended')); IT('Moto').warranty = T.dayPlus(300); T.renderView(false); res.push([...document.querySelectorAll('#view .bens .irow .nm')].map((x) => x.textContent));
         T.LS.set('bens-agrupar', ''); T.renderView(false); res.push(document.querySelectorAll('#view .bens .zone').length); T.LS.set('bens-agrupar', 'nao-ha'); T.renderView(false); res.push(document.querySelectorAll('#view .bens .zone').length);
         T.SEL = new Set([ID.Carro, 'sumiu']); T.SEL_SCREEN = 'bens'; T.renderView(false); res.push([...T.SEL].length); T.SEL = null; T.renderView(false); T.LS.set('bens-agrupar', 'tipo'); return res"""),
          [4, True, ["Barco Exemplo", "Carro Exemplo", "Moto Exemplo", "Terreno Exemplo"], 1, 3, 1], "Bens: pela garantia, sem grupo e o selecionado que sumiu")

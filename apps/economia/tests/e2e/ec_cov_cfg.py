@@ -33,12 +33,12 @@ async def main():
             await pg.evaluate(MOCK)
 
             # -- a busca das Configurações
-            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], inp = document.getElementById('cfgBuscaIn');
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], inp = document.getElementById('cfg-search-in');
               T.goTo('lista'); T.USAGE = {}; inp.value = 'backup'; inp.dispatchEvent(new Event('input')); await dorme(50);
-              r.push(document.getElementById('cfgBuscaNada').hidden);
-              T.goTo('mais', 'config'); r.push(T.CFG_Q, document.getElementById('cfgBuscaX').hidden, document.getElementById('maisAbas').hidden);
+              r.push(document.getElementById('cfg-search-nothing').hidden);
+              T.goTo('mais', 'config'); r.push(T.CFG_Q, document.getElementById('cfg-search-x').hidden, document.getElementById('more-tabs').hidden);
               T.goTo('mais', 'lojas'); r.push(T.CFG_Q, inp.value);
-              T.CFG_Q = 'zzz'; T.goTo('lista'); document.getElementById('cfgBuscaX').click(); r.push(T.CFG_Q);
+              T.CFG_Q = 'zzz'; T.goTo('lista'); document.getElementById('cfg-search-x').click(); r.push(T.CFG_Q);
               T.configTab('nao-existe'); r.push(T.ui.maisAba); T.goTo('lista'); return r; }""")
             check(r[0] is True and r[1] == "backup" and r[2] is False, f"a busca fora e ao voltar às Configurações ({r[:4]})")
             check(r[4] == "" and r[5] == "" and r[6] == "" and r[7] == "integracoes", f"sair limpa; o X fora; a aba que não existe ({r[4:]})")

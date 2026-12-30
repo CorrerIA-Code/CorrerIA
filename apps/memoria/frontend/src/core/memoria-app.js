@@ -280,7 +280,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
 
   firstUpdated() {
     if (this._stopTeclas) this._stopTeclas();
-    this._stopTeclas = window.tecladoComputador({ raiz: () => this.renderRoot, realce: false, janelas: ".sheet, .sair-caixa, .foto-tela", adicionar: ".add-top, .tab.fab" }); // O Tab e as setas no computador
+    this._stopTeclas = window.tecladoComputador({ raiz: () => this.renderRoot, realce: false, janelas: ".sheet, .leave-box, .photo-screen", adicionar: ".add-top, .tab.fab" }); // O Tab e as setas no computador
     // o Abrir tudo e o Fechar tudo; Nas janelas também, numa linha logo depois do título
     window.dobrarTudo.observar(this.renderRoot, { janelas: [{ janela: ".sheet", cabeca: ".sheet-head", cabecas: ".field > .flabel[aria-expanded]" }] });
     // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
@@ -299,10 +299,10 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
       listenCommands(() => this._dialogDoClose());
     } else this._lookHaPath();
     const foldOf = (e) => {
-      const head = e.target.closest && e.target.closest(".panel.dobra > .mais-head");
+      const head = e.target.closest && e.target.closest(".panel.fold > .more-head");
       return head && !e.target.closest("button, a, input, select, textarea, label") ? head : null;
     };
-    const fieldOf = (e) => (e.target.closest && e.target.closest(".sheet .field.dobravel > .flabel")) || null;
+    const fieldOf = (e) => (e.target.closest && e.target.closest(".sheet .field.foldable > .flabel")) || null;
     this.renderRoot.addEventListener("click", (e) => {
       const head = foldOf(e);
       if (head) return this._toggleFold(head);
@@ -506,11 +506,11 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
     // O bloco aberto não troca mais a cor da tela
     const accent = this._accent();
     const dark = this._dark;
-    // --mm-cor-app: a cor do app, também onde uma linha pinta o --rv-accent com a cor do bloco (a caixinha do Selecionar)
+    // --mm-app-color: a cor do app, também onde uma linha pinta o --rv-accent com a cor do bloco (a caixinha do Selecionar)
     const app = this._accent();
     const style =
       `--rv-accent:${accent.fill};--rv-accent-ink:${dark ? accent.claro || accent.fill : accent.ink};` +
-      `--rv-accent-soft:${hexToRgba(accent.fill, dark ? 0.18 : 0.14)};--rv-accent-ink-light:${accent.ink};--mm-cor-app:${app.fill};`;
+      `--rv-accent-soft:${hexToRgba(accent.fill, dark ? 0.18 : 0.14)};--rv-accent-ink-light:${accent.ink};--mm-app-color:${app.fill};`;
     // No modo janela, só a janela de cadastro (e o que abre dela: a câmera, a pergunta, o aviso), na página toda
     if (this.janela) {
       return html`<div class="root" style=${style}>
@@ -541,7 +541,7 @@ class MemoriaApp extends FoldsMixin(FitText(BlocksCore(NotebookPaper(NavigationM
           ${this._renderSide(view)}
           <main @touchstart=${(e) => this._onSwipeStart(e)} @touchend=${(e) => this._onSwipeEnd(e)}>${page}</main>
           ${/* O Sair da tela cheia à vista, no alto à direita (o da barra de baixo continua, e o Esc) */ ""}
-          ${this._fullOn() ? html`<button class="mic-top full-sair" @click=${() => this._setFull(false)} aria-label="Sair da tela cheia" title="Sair da tela cheia (Esc)">${icon("minimize")}<span class="top-lbl">Sair da tela cheia</span></button>` : nothing}
+          ${this._fullOn() ? html`<button class="mic-top full-leave" @click=${() => this._setFull(false)} aria-label="Sair da tela cheia" title="Sair da tela cheia (Esc)">${icon("minimize")}<span class="top-lbl">Sair da tela cheia</span></button>` : nothing}
           ${this._editing != null ? this._renderWriteBar() : this._renderNav(view)}
         </div>
         ${this._renderSheet()} ${this._renderToast()} ${this._renderCamera()} ${this._renderPhoto()}

@@ -23,7 +23,7 @@ GROUPS = """() => [...document.querySelectorAll('dialog[open] section.zone')].fi
   [...z.querySelectorAll('li[data-t]')].filter((l) => !l.hidden).map((l) => l.querySelector('.nm').textContent.trim())])"""
 OK = "() => { const b = document.querySelector('dialog[open] [data-ok]'); return [b.textContent.trim(), b.disabled]; }"
 # nada fora da linha nem por cima do vizinho; os botões com 40 px; a linha com o alto de um dedo
-ROWS = """() => [...document.querySelectorAll('dialog[open] li[data-t]')].map((l) => { const R = (e) => e.getBoundingClientRect(), r = R(l), i = R(l.querySelector('.irow')), b = l.querySelector('.iacts .ia-b'), k = R(b), n = R(l.querySelector('.nm'));
+ROWS = """() => [...document.querySelectorAll('dialog[open] li[data-t]')].map((l) => { const R = (e) => e.getBoundingClientRect(), r = R(l), i = R(l.querySelector('.irow')), b = l.querySelector('.iacts .ai-b'), k = R(b), n = R(l.querySelector('.nm'));
   return { fora: k.right > r.right + 1 || i.left < r.left - 1, porCima: n.right > k.left + 1, alto: Math.round(r.height), nome: Math.round(R(l.querySelector('.ib')).width / r.width * 100), botao: Math.round(k.height), corta: b.scrollWidth > b.clientWidth + 1 }; })"""
 
 
@@ -66,7 +66,7 @@ async def body(r, p):
     await pg.evaluate("location.hash = '#/i/sal-001'")
     await pg.click('dialog.sheet [data-act="item-edit"].primary')
     await pg.wait_for_selector("#f-name")
-    r.eq(await pg.locator("#f-pil-f").count(), 0, "sem a chave, o Editar não tem a Pilha")
+    r.eq(await pg.locator("#f-battery-f").count(), 0, "sem a chave, o Editar não tem a Pilha")
     await r.open(pg, "#/mais/integracoes", "#p-aparelhos")
     await pg.click("#p-aparelhos .switch")
     await pg.wait_for_selector('[data-act="aparelhos"]')
@@ -145,8 +145,8 @@ async def body(r, p):
     # marcado e sem adicionar, o fechar pergunta
     await pg.click('[data-ap="d-tv"]')
     await pg.click("dialog[open] [data-x]")
-    await pg.wait_for_selector("dialog.sair")
-    await pg.locator("dialog.sair").get_by_text("Descartar").click()
+    await pg.wait_for_selector("dialog.leave")
+    await pg.locator("dialog.leave").get_by_text("Descartar").click()
     await pg.wait_for_selector("dialog[open]", state="detached")
 
     # -- no Agora: a pilha fraca, com o carrinho; na lista, a linha sai
@@ -162,24 +162,24 @@ async def body(r, p):
     await r.open(pg, f"#/i/{iid}", '[data-slot="pilha"]')
     r.eq(await pg.text_content('[data-slot="pilha"]'), "2 AA", "a linha na ficha")
     await pg.click('dialog.sheet [data-act="item-edit"].primary')
-    await pg.wait_for_selector("#f-pil-f")
-    r.eq(await pg.evaluate("() => { const f = document.querySelector('#f-pil-f'); return [f.classList.contains('shut'), f.querySelector('.lbl').getAttribute('data-val'), f.querySelector('input:checked').value]; }"), [False, "2 AA", "AA"], "a Pilha do item")
-    await pg.click('#f-pil-f label:has(input[value="outro"])')
-    r.eq(await pg.input_value("#f-pil-t"), "", "o Outro abre o campo do tipo")
-    await pg.fill("#f-pil-t", "CR123A")
-    await pg.fill("#f-pil-n", "3x")
-    r.eq((await pg.input_value("#f-pil-n"), await pg.get_attribute("#f-pil-f > .lbl", "data-val")), ("3", "3 CR123A"), "só números no Quantas")
+    await pg.wait_for_selector("#f-battery-f")
+    r.eq(await pg.evaluate("() => { const f = document.querySelector('#f-battery-f'); return [f.classList.contains('shut'), f.querySelector('.lbl').getAttribute('data-val'), f.querySelector('input:checked').value]; }"), [False, "2 AA", "AA"], "a Pilha do item")
+    await pg.click('#f-battery-f label:has(input[value="outro"])')
+    r.eq(await pg.input_value("#f-battery-t"), "", "o Outro abre o campo do tipo")
+    await pg.fill("#f-battery-t", "CR123A")
+    await pg.fill("#f-battery-n", "3x")
+    r.eq((await pg.input_value("#f-battery-n"), await pg.get_attribute("#f-battery-f > .lbl", "data-val")), ("3", "3 CR123A"), "só números no Quantas")
     await r.shot(pg, "editar")
     await pg.click('dialog[open] [data-ed="save"]')
     await pg.wait_for_selector("#f-name", state="detached")
     r.eq(items()[name]["pilha"], {"tipo": "CR123A", "n": 3}, "grava o tipo escrito")
     await r.open(pg, f"#/i/{iid}", '[data-slot="pilha"]')
     await pg.click('dialog.sheet [data-act="item-edit"].primary')
-    await pg.wait_for_selector("#f-pil-f")
-    r.eq((await pg.evaluate("document.querySelector('#f-pil-f input:checked').value"), await pg.input_value("#f-pil-t")), ("outro", "CR123A"), "um tipo fora dos botões abre no Outro")
-    await pg.click('#f-pil-f label:has(input[value="Recarregável"])')
+    await pg.wait_for_selector("#f-battery-f")
+    r.eq((await pg.evaluate("document.querySelector('#f-battery-f input:checked').value"), await pg.input_value("#f-battery-t")), ("outro", "CR123A"), "um tipo fora dos botões abre no Outro")
+    await pg.click('#f-battery-f label:has(input[value="Recarregável"])')
     r.eq(await pg.is_visible("[data-pil-mais]"), False, "a recarregável não pergunta quantas")
-    await pg.click('#f-pil-f label:has(input[value=""])')
+    await pg.click('#f-battery-f label:has(input[value=""])')
     await pg.click('dialog[open] [data-ed="save"]')
     await pg.wait_for_selector("#f-name", state="detached")
     r.eq(items()[name].get("pilha"), None, "Sem pilha tira")

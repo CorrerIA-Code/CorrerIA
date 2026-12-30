@@ -69,7 +69,7 @@ export const ACTIONS = {
   'conv-enviar': () => sendConversation(),
   'conv-falar': () => speakConversation(),
   'conv-falar-x': () => { stopSpeech(); render(); },
-  'conv-foto': () => { const i = $('#conv-foto-arquivo'); i.multiple = !haAndroid(); chooseFile(i); },
+  'conv-foto': () => { const i = $('#conv-photo-file'); i.multiple = !haAndroid(); chooseFile(i); },
   'conv-tirar-foto': el => { S.ch.anexos.splice(+el.dataset.v || 0, 1); render(); },
   'conv-nova': async () => { try { S.conv = await api.post('conversa/nova', {}); S.ch.texto = ''; S.ch.anexos = []; render(); } catch (err) { toast(err.message); } },
   'conv-sim': async el => {
@@ -101,7 +101,7 @@ export const ACTIONS = {
   'sair-ficar': () => { S.sair = false; render(); },
   'sair-nada': () => {},
   'sair-descartar': () => { S.sair = false; closeSheet(); },
-  'sair-salvar': () => { S.sair = false; const b = $(`#janela [data-a="${{ lote: 'lote-aplicar', mao: 'mao-salvar' }[S.folha && S.folha.tipo] || 'cat-salvar'}"]`); if (b) ACTIONS[b.dataset.a](b); else render(); },
+  'sair-salvar': () => { S.sair = false; const b = $(`#window [data-a="${{ lote: 'lote-aplicar', mao: 'mao-salvar' }[S.folha && S.folha.tipo] || 'cat-salvar'}"]`); if (b) ACTIONS[b.dataset.a](b); else render(); },
   'stream-ver': el => openSheet({ tipo: 'stream', nome: el.dataset.v }),
   abrir: el => openSheet({ tipo: 'titulo', id: el.dataset.id, nov: !!el.closest('#para-ler, #nov-jogos') }, !!S.folha && S.folha.tipo === 'stream'),  // Do Agora e das Pesquisas da IA, direto nas novidades
   'add-tipo': el => { S.add.tipo = el.dataset.v; if (S.add.q.trim().length >= 2) { S.add.res = null; searchTMDB(); } render(); },
@@ -117,7 +117,7 @@ export const ACTIONS = {
   'col-de-novo': () => { S.col = null; render(); },
   'dados-de-novo': () => { S.dados = null; render(); },
   'add-codigo': () => readCode(),
-  'add-foto': () => chooseFile($('#cod-foto')),
+  'add-foto': () => chooseFile($('#code-photo')),
   'add-colar': () => openSheet({ tipo: 'colar' }, true),
   'add-colar-ler': () => {
     const t = (S.add.colar || '').trim();
@@ -125,7 +125,7 @@ export const ACTIONS = {
     closeSheet();
     readWithAI({ texto: t }, 'mensagem');
   },
-  'add-ler': () => chooseFile($('#add-ler-foto')),
+  'add-ler': () => chooseFile($('#add-read-photo')),
   'add-lidos-x': () => { S.add.lidos = null; render(); },
   'cod-fechar': () => history.back(),
   'cz-abrir': async el => {
@@ -211,7 +211,7 @@ export const ACTIONS = {
     else if (S.folha && S.folha.tipo === 'sit-titulo') closeSheet();
   },
   pagina: () => {
-    const cp = $('#f-pagina'), ct = $('#f-paginas'), v = cp.value.trim(), tot = ct.value.trim();  // o botão e o Enter ficam ao lado do campo
+    const cp = $('#f-page'), ct = $('#f-pages'), v = cp.value.trim(), tot = ct.value.trim();  // o botão e o Enter ficam ao lado do campo
     const bad = !/^\d{1,5}$/.test(v) ? cp : tot && !/^\d{1,5}$/.test(tot) ? ct : null;
     if (bad) { toast('Escreva a página em números.'); refuse(bad); return; }
     const t = S.e.titulos.find(x => x.id === S.folha.id);
@@ -251,9 +251,9 @@ export const ACTIONS = {
     stash(sortKey(), k + (el.classList.contains('on') && !(stored(sortKey()) || '').endsWith('-i') ? '-i' : ''));
     render();
   },
-  'ordenar-dobra': () => { stash('odisseia-ordenar-fechado', closedFold('odisseia-ordenar-fechado') ? '0' : '1'); noSkip('#ordenar-l', render); },
-  'vercomo-dobra': () => { stash('odisseia-ver-fechado', closedFold('odisseia-ver-fechado') ? '0' : '1'); noSkip('#vercomo-l', render); },
-  'agrupar-dobra': () => { stash('odisseia-agrupar-fechado', closedFold('odisseia-agrupar-fechado') ? '0' : '1'); noSkip('#agrupar-l', render); },
+  'ordenar-dobra': () => { stash('odisseia-ordenar-fechado', closedFold('odisseia-ordenar-fechado') ? '0' : '1'); noSkip('#sort-l', render); },
+  'vercomo-dobra': () => { stash('odisseia-ver-fechado', closedFold('odisseia-ver-fechado') ? '0' : '1'); noSkip('#view-as-l', render); },
+  'agrupar-dobra': () => { stash('odisseia-agrupar-fechado', closedFold('odisseia-agrupar-fechado') ? '0' : '1'); noSkip('#grouping-l', render); },
   // Vai só quem entrou ou saiu: duas pessoas marcando ao mesmo tempo, cada uma no seu celular, não se apagam
   'quem-todos': () => { const t = S.e.titulos.find(x => x.id === S.folha.id), ids = S.e.pessoas.map(p => p.id); doChange(t.id, { [ids.every(p => t.quem.includes(p)) ? 'quem_tira' : 'quem_poe']: ids }); },
   'ir-categorias': () => { if (S.folha) { S.folha = null; S.folhas = []; history.replaceState({ t: S.tela }, ''); } goTo('categorias'); },
@@ -285,7 +285,7 @@ export const ACTIONS = {
     try { const r = await api.post('titulo', { acao: 'atualizar', id: el.dataset.id }); replace(r.titulo); toast(r.titulo.tipo === 'livro' ? 'Atualizado pela Open Library.' : `Atualizado pelo ${r.titulo.tipo === 'jogo' ? 'IGDB' : 'TMDB'}.`); render(); } catch (err) { el.disabled = false; toast(err.message); }
   },
   // A pergunta que abre embaixo da tela rola até aparecer inteira
-  conf: el => { S.conf = el.dataset.v; render(); const c = $('#app .conf-box'); if (c) c.scrollIntoView({ block: 'nearest' }); },
+  conf: el => { S.conf = el.dataset.v; render(); const c = $('#app .confirm-box'); if (c) c.scrollIntoView({ block: 'nearest' }); },
   'conf-nao': () => { S.conf = ''; S.importar = null; render(); },
   apagar: async el => {
     try {
@@ -293,8 +293,8 @@ export const ACTIONS = {
       closeSheet();
     } catch (err) { toast(err.message); }
   },
-  filtros: () => { stash('odisseia-filtros', openFilters('odisseia-filtros') ? 'fechado' : 'aberto'); noSkip('#app .filtros-h', render); },
-  'vistos-filtros': () => { stash('odisseia-vistos-filtros', openFilters('odisseia-vistos-filtros') ? 'fechado' : 'aberto'); noSkip('#vistos-filtros', render); },
+  filtros: () => { stash('odisseia-filtros', openFilters('odisseia-filtros') ? 'fechado' : 'aberto'); noSkip('#app .filters-h', render); },
+  'vistos-filtros': () => { stash('odisseia-vistos-filtros', openFilters('odisseia-vistos-filtros') ? 'fechado' : 'aberto'); noSkip('#watched-filters', render); },
   'b-limpar': () => { S.busca.texto = ''; render(); },
   'b-limpar-filtros': () => { Object.assign(S.busca, { tipo: '', situacao: '', quem: '', categoria: '', agora: '', ate: '' }); saveSearch(); render(); },
   'v-limpar': () => { S.vtexto = ''; render(); },
@@ -314,7 +314,7 @@ export const ACTIONS = {
     o.outro = v === 'outro';
     o.min = !o.outro ? +v : luckIsValid(o.txt) ? +o.txt : 0;
     luckChanged();
-    if (o.outro && keyboard()) $('#sorte-min').focus({ preventScroll: true });  // no celular, o teclado só abre com o toque no campo
+    if (o.outro && keyboard()) $('#lucky-min').focus({ preventScroll: true });  // no celular, o teclado só abre com o toque no campo
   },
   // O Escolher juntos. De início, quem está em casa e tem login
   juntos: () => {
@@ -335,7 +335,7 @@ export const ACTIONS = {
   'ir-config': el => { if (el.dataset.v) { S.aba = el.dataset.v; stash('odisseia-aba', S.aba); } if (S.folha) { S.folha = null; S.folhas = []; history.replaceState({ t: S.tela }, ''); } goTo('config'); },
   sobre: () => goTo('sobre'),
   'abre-caminho': el => window.abreCaminho.ir(el.dataset.v.split('/').map(decodeURIComponent), screenMap()),
-  'versoes-dobra': () => { S.versoesAbertas = !S.versoesAbertas; noSkip('#versoes-l', render); },
+  'versoes-dobra': () => { S.versoesAbertas = !S.versoesAbertas; noSkip('#versions-l', render); },
   'ir-graficos': () => goTo('graficos'),
   // A Ordem dos cartões
   'gr-ordem-abrir': el => openSheet({ tipo: 'gr-ordem', onde: el.dataset.v }),
@@ -388,26 +388,26 @@ export const ACTIONS = {
     const v = el.dataset.v;
     S.cal = S.cal ? null : { v, mes: v.slice(0, 7), meses: false };
     render();
-    focusOn('visto-data');
-    const c = $('#janela .cal');
+    focusOn('watched-date');
+    const c = $('#window .cal');
     if (c) c.scrollIntoView({ block: 'nearest' });
   },
   'terminar-data': el => {  // O dia para terminar o livro ou a série, de hoje em diante
     const v = el.dataset.v;
     S.cal = S.cal ? null : { v, mes: v.slice(0, 7), meses: false, futuro: true };
     render();
-    focusOn('terminar-data');
-    const c = $('#janela .cal');
+    focusOn('finish-date');
+    const c = $('#window .cal');
     if (c) c.scrollIntoView({ block: 'nearest' });
   },
-  'terminar-tirar': async () => { S.cal = null; await doChange(S.folha.id, { terminar: '' }, x => `${x.nome}: sem dia para terminar.`); focusOn('terminar-data'); },
+  'terminar-tirar': async () => { S.cal = null; await doChange(S.folha.id, { terminar: '' }, x => `${x.nome}: sem dia para terminar.`); focusOn('finish-date'); },
   'cal-dia': async el => {
     if (S.folha) {
       const future = S.cal.futuro;
       S.cal = null;
-      if (future) { await doChange(S.folha.id, { terminar: el.dataset.v }, x => `${x.nome}: terminar até ${brDate(x.terminar)}.`); return focusOn('terminar-data'); }
+      if (future) { await doChange(S.folha.id, { terminar: el.dataset.v }, x => `${x.nome}: terminar até ${brDate(x.terminar)}.`); return focusOn('finish-date'); }
       if (S.folha.tipo === 'lote') { S.lote.data = el.dataset.v; render(); } else await doChange(S.folha.id, { visto_em: el.dataset.v }, x => `${x.nome}: ${watchedAt(x)}.`);
-      return focusOn('visto-data');
+      return focusOn('watched-date');
     }
     const g = S.gr, q = g.cal.qual;
     g[q] = el.dataset.v;
@@ -437,7 +437,7 @@ export const ACTIONS = {
     clearTimeout(eachT[k]);
     if (v === 'outro') {
       if (!S.cada[k]) { S.cada[k] = { txt: S.e.ajustes[k] ? String(S.e.ajustes[k]) : '' }; render(); }
-      const c = $('#cada-' + k);
+      const c = $('#every-' + k);
       if (keyboard()) { c.focus({ preventScroll: true }); c.select(); }  // no celular, o teclado só abre com o toque no campo
       return;
     }
@@ -652,13 +652,13 @@ export const ACTIONS = {
   },
   'cat-apagar': async el => { if (await categories({ acao: 'apagar', id: el.dataset.id })) { toast('Categoria apagada.'); closeSheet(); } },
   'chave-salvar': async el => {
-    const v = ($('#f-chave') || {}).value || '';
+    const v = ($('#f-key') || {}).value || '';
     if (!v.trim()) { toast('Cole a chave do TMDB.'); return; }
     travar(el);
     try { S.e.tmdb = (await api.post('tmdb', { chave: v })).tmdb; S.trocarChave = false; toast('Chave do TMDB funcionando.'); render(); } catch (err) { el.disabled = false; toast(err.message); }
   },
   'igdb-salvar': async el => {
-    const cid = (($('#f-igdb-id') || {}).value || '').trim(), sec = (($('#f-igdb-segredo') || {}).value || '').trim();
+    const cid = (($('#f-igdb-id') || {}).value || '').trim(), sec = (($('#f-igdb-secret') || {}).value || '').trim();
     if (!cid || !sec) { toast('Cole o Client ID e o Client Secret.'); return; }
     travar(el);
     try { S.e.igdb = (await api.post('igdb', { cliente: cid, segredo: sec })).igdb; S.trocarIGDB = false; S.add.listas = {}; toast('Conta do IGDB funcionando.'); render(); } catch (err) { el.disabled = false; toast(err.message); }
@@ -669,7 +669,7 @@ export const ACTIONS = {
   'chave-trocar': () => { S.trocarChave = true; render(); },
   'chave-cancelar': () => { S.trocarChave = false; render(); },
   'saidas-salvar': async el => {
-    const v = $('#f-saidas').value;
+    const v = $('#f-outflows').value;
     if (!v.trim()) { toast('Cole a chave do Movie of the Night.'); return; }
     travar(el);
     try { S.e.saidas = (await api.post('saidas', { chave: v })).saidas; S.trocarSaidas = false; toast('Chave do Movie of the Night funcionando.'); render(); [1500, 5000, 12000].forEach(ms => setTimeout(() => checkRev().catch(() => {}), ms)); } catch (err) { el.disabled = false; toast(err.message); }
@@ -711,7 +711,7 @@ export const ACTIONS = {
       toast(v ? 'Versão restaurada' : 'Backup restaurado'); await loadAll();
     } catch (err) { toast(err.message); }
   },
-  escolher: () => chooseFile($('#dados-arquivo')),
+  escolher: () => chooseFile($('#data-file')),
   importar: async () => {
     try { await api.post('dados/importar', { arquivo: S.importar.b64 }); S.importar = null; S.dados = null; toast('Importado.'); await loadAll(); } catch (err) { toast(err.message); }
   },
@@ -731,7 +731,7 @@ export const ACTIONS = {
     } catch { toast('Não consegui copiar o programa. Tente de novo.'); }
   },
   'copy-shortcut': () => copy(S.e.atalho).then(() => toast('Caminho copiado'), () => toast('Não consegui copiar. Copie o caminho à mão.')),
-  'ass-arquivo': () => chooseFile($('#ass-arquivo')),
+  'ass-arquivo': () => chooseFile($('#watched-file')),
   'ass-ler': () => { if (!S.ass.texto.trim()) { refuse($('#ass-texto')); return toast('Cole o histórico ou escolha o arquivo.'); } return readSubs({ texto: S.ass.texto }); },
   'ass-ordem': el => readSubs(Object.assign({}, S.ass.pergunta.corpo, { ordem: el.dataset.v })),
   'ass-colunas': () => readSubs(Object.assign({}, S.ass.colunas.corpo, { colunas: S.ass.colunas.escolha })),

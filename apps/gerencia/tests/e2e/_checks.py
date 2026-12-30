@@ -85,19 +85,19 @@ def photo(pg, target, full_path):
 def go_to_more(pg, screen, tab=None, waits=400):
     """Abre uma tela de Mais pelo menu, como a pessoa faz: Mais (embaixo, ou na barra lateral no computador), a linha
     (bancos, caixa, invest ou config) e, em Configurações, a aba (integracoes, dados, aparencia ou opcoes)."""
-    pg.click('#lado [data-v="mais"]' if pg.locator('#lado [data-v="mais"]').is_visible() else '#nav [data-v="mais"]')
+    pg.click('#sidebar [data-v="mais"]' if pg.locator('#sidebar [data-v="mais"]').is_visible() else '#nav [data-v="mais"]')
     pg.wait_for_timeout(200)
     pg.click(f'#app .menu-row[data-v="{screen}"]')
     pg.wait_for_timeout(waits)
     if tab:
-        pg.click(f'#app .mais-abas [data-a="mais-aba"][data-v="{tab}"]')
+        pg.click(f'#app .more-tab-row [data-a="mais-aba"][data-v="{tab}"]')
         pg.wait_for_timeout(waits)
 
 
 def data(pg, id_, iso):
     """Escolhe uma data no campo de data (os atalhos ou o Outra data, o mês e o dia), como a pessoa faz."""
     box = f'[data-dc="{id_}"]'
-    shortcut = pg.locator(f'{box} .dc-ch .chip[data-v="{iso}"]')
+    shortcut = pg.locator(f'{box} .date-choice-ch .chip[data-v="{iso}"]')
     if shortcut.count():
         shortcut.first.click()
         pg.wait_for_timeout(200)

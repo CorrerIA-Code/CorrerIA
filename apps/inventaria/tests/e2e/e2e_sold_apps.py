@@ -63,12 +63,12 @@ async def body(r, p):
 
     # -- a chave: com o CorrerIA desligado, não aparece; com um de antes, o motivo; com o de agora, desligada
     ctx, pg = await r.page(b, "cel390", "dark")
-    row = pg.locator("#p-correria li", has=pg.locator("#venda-h"))
+    row = pg.locator("#p-correria li", has=pg.locator("#sale-h"))
     await r.open(pg, "#/mais/integracoes", "#p-correria")
     r.eq(await row.count(), 0, "sem o CorrerIA, a opção não aparece")
     r.api("PUT", "/api/settings", {"correria": True})
     await r.open(pg, "#/mais/integracoes", "#p-correria")
-    r.eq((await row.locator(".motivo").inner_text(), await row.locator("input").count()), ("Atualize o CorrerIA.", 0), "um CorrerIA de antes: o motivo")
+    r.eq((await row.locator(".reason").inner_text(), await row.locator("input").count()), ("Atualize o CorrerIA.", 0), "um CorrerIA de antes: o motivo")
     publishes(venda=1)
 
     async def was_sold(pg, it):
@@ -148,9 +148,9 @@ async def body(r, p):
     Correria.failures = []
     for size in ("pc", "estreito"):
         ctx, pg = await r.page(b, size, "light", accent="laranja")
-        await r.open(pg, "#/vendas", ".vendidos")
-        await pg.locator(".vendidos > summary").click()
-        r.eq(await pg.locator(".vend-b .btn").evaluate_all(CUTOFFS), [], f"{size}: os botões do vendido inteiros")
+        await r.open(pg, "#/vendas", ".sold")
+        await pg.locator(".sold > summary").click()
+        r.eq(await pg.locator(".sold-b .btn").evaluate_all(CUTOFFS), [], f"{size}: os botões do vendido inteiros")
         await pg.locator("[data-act=vendido-parar]").click()
         dlg = pg.locator("dialog", has=pg.locator('[data-slot="ficou"]'))
         await dlg.locator("[data-ficou]").first.wait_for(timeout=8000)
@@ -160,7 +160,7 @@ async def body(r, p):
         r.eq((await ok.inner_text()).strip(), "Parar 1", f"{size}: quantos")
         r.check(await pg.evaluate(OVERFLOW), f"{size}: cabe")
         r.eq(await dlg.locator(".nm, .z, .btn, .help").evaluate_all(CUTOFFS), [], f"{size}: nada cortado")
-        ct = await pg.evaluate(CONTRAST, [".ficou-l .nm", ".ficou-l .z", "dialog .help"])
+        ct = await pg.evaluate(CONTRAST, [".stayed-l .nm", ".stayed-l .z", "dialog .help"])
         r.check(all(x and x >= 4.5 for x in ct), f"{size}: se lê ({ct})")
         await r.shot(pg, f"resto-{size}-light")
         await ok.click()

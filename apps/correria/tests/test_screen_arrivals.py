@@ -16,7 +16,7 @@ DAVI = {"id": "aaaa0001", "pessoa": "person.davi", "lugar": "zone.home", "ate": 
 class Arrived(HomeUpToDate):
     FOLKS = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "azul"}, {"id": "person.beto", "nome": "Beto", "celular": False, "eu": False},
                          {"id": "person.davi", "nome": "Davi", "celular": True, "eu": False, "cor": "verde"}, {"id": "person.carla", "nome": "Carla", "celular": False, "eu": False}]}
-    CASH, KEY, JAN = "#chegada-aviso", '#avisos [data-a="aviso-chegada"]', "#janela .janela"
+    CASH, KEY, JAN = "#arrival-notice", '#avisos [data-a="aviso-chegada"]', "#window .window"
 
     def setUp(self):
         super().setUp()
@@ -51,7 +51,7 @@ class Arrived(HomeUpToDate):
 
     def open_fields(self):
         """Os campos da janela abertos (no celular, cada um dobra pelo nome)."""
-        self.pg.evaluate("() => document.querySelectorAll('#janela .campo.fechado > .dobra-campo, #janela .dobra-campo[aria-expanded=\"false\"]').forEach(b => b.click())")
+        self.pg.evaluate("() => document.querySelectorAll('#window .form-field.is-closed > .fold-field, #window .fold-field[aria-expanded=\"false\"]').forEach(b => b.click())")
         self.pg.wait_for_timeout(120)
 
     def test_criar_mudar_e_apagar(self):
@@ -85,12 +85,12 @@ class Arrived(HomeUpToDate):
                 self.assertEqual(self.pg.locator(f'{self.JAN} [data-a="chg-quem"]').all_inner_texts(), ["Ana", "Beto", "Carla"], "quem é acompanhado não recebe")
                 self.pg.click(f'{self.JAN} [data-a="chegada-salvar"]')
                 self.notice("Escreva até que horas, como 12:40.")
-                self.pg.click("#chg-ate")
-                self.pg.fill("#chg-ate", "1240")
-                self.assertEqual(self.pg.input_value("#chg-ate"), "12:40")
+                self.pg.click("#arrival-until")
+                self.pg.fill("#arrival-until", "1240")
+                self.assertEqual(self.pg.input_value("#arrival-until"), "12:40")
                 self.pg.click(f'{self.JAN} [data-a="chg-quem"] >> text=Beto')
                 self.sees(self.JAN, "Sem celular para Beto: ligue o celular à pessoa no Home Assistant.")
-                self.assertEqual(self.pg.input_value("#chg-ate"), "12:40", "a hora escrita fica")
+                self.assertEqual(self.pg.input_value("#arrival-until"), "12:40", "a hora escrita fica")
                 self.assertEqual(self.pg.evaluate("s => { const j = document.querySelector(s); return j.scrollWidth - j.clientWidth; }", self.JAN), 0)
                 self.pg.evaluate("s => { document.querySelector(s).scrollTop = 0; }", self.JAN)
                 self.photo(f"189-janela-{wid}")
@@ -116,7 +116,7 @@ class Arrived(HomeUpToDate):
                 self.pg.click(f'{self.JAN} [data-a="chg-dia"] >> text=Sáb')
                 self.pg.click(f'{self.JAN} [data-a="chg-descansa"]')
                 self.pg.click(f'{self.JAN} [data-a="janela-fechar"]')
-                self.pg.wait_for_selector("#sair")
+                self.pg.wait_for_selector("#leave")
                 self.pg.click('[data-a="sair-salvar"]')
                 self.notice("Chegada salva")
                 x = S.load_config()["chegadas"][0]
@@ -140,11 +140,11 @@ class Arrived(HomeUpToDate):
         self.pg.click(f'{self.CASH} [data-a="chegada-nova"]')
         self.assertEqual(self.pg.locator('[data-a="chg-descansa"]').count(), 0, "sem o CronologIA, não há agenda para descansar")
         self.pg.click(f'{self.JAN} [data-a="chg-pessoa"] >> text=Davi')
-        self.pg.fill("#chg-ate", "7:45")
+        self.pg.fill("#arrival-until", "7:45")
         self.pg.click(f'{self.JAN} [data-a="chg-lugar"] >> text=Escola')
         self.pg.click(f'{self.JAN} [data-a="chegada-outro"]')
         self.notice("Adicionado. Pode adicionar o próximo.")
-        self.assertEqual((self.marked_items("chg-pessoa"), self.marked_items("chg-lugar"), self.pg.input_value("#chg-ate")), ([], ["Escola"], "07:45"))
+        self.assertEqual((self.marked_items("chg-pessoa"), self.marked_items("chg-lugar"), self.pg.input_value("#arrival-until")), ([], ["Escola"], "07:45"))
         for d in ("Seg", "Ter", "Qua", "Qui", "Sex"):
             self.pg.click(f'{self.JAN} [data-a="chg-dia"] >> text={d}')
         self.pg.click(f'{self.JAN} [data-a="chg-pessoa"] >> text=Beto')
@@ -190,7 +190,7 @@ class Arrived(HomeUpToDate):
         self.home_now = HOME
         self.pg.click(f'{self.CASH} [data-a="de-novo"]')
         self.sees(self.CASH, "Carla: o CorrerIA não vê a localização. Ligue-a no app do Home Assistant, no celular de cada um.")
-        self.contrast(f"{self.CASH} .cheg-agora.erro")
+        self.contrast(f"{self.CASH} .arrival-now.error")
         home = "<!doctype html><home-assistant></home-assistant><iframe id='app' style='width:380px;height:800px;border:0' src='/'></iframe><script>document.querySelector('home-assistant').hass = { user: { is_admin: false } };</script>"
         self.pg.route("**/casa-falsa.html", lambda r: r.fulfill(content_type="text/html", body=home))
         self.pg.goto(self.url + "/casa-falsa.html")

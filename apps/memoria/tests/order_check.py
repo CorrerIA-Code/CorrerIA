@@ -49,7 +49,7 @@ CHIPS = """(el) => [...el.renderRoot.querySelectorAll('.tline .tchip')].map((c) 
 # (not the color of the app), in the middle of the height of the cards, between the one before and the one after
 LINE = """(el) => { const l = el.renderRoot.querySelector('.tline'); return [...l.children].map((c) => {
   const r = c.getBoundingClientRect(), s = getComputedStyle(c);
-  return { k: c.classList.contains('tchip') ? 'card' : c.classList.contains('tseta') ? 'seta' : c.tagName, l: r.left, r: r.right, m: (r.top + r.bottom) / 2,
+  return { k: c.classList.contains('tchip') ? 'card' : c.classList.contains('tab-arrow') ? 'seta' : c.tagName, l: r.left, r: r.right, m: (r.top + r.bottom) / 2,
     caixa: s.borderTopWidth !== '0px' || s.backgroundColor !== 'rgba(0, 0, 0, 0)', cor: s.color, aria: c.getAttribute('aria-hidden'),
     w: r.width, t: c.querySelector('b') ? c.querySelector('b').textContent.trim() : '', bw: c.querySelector('b') ? c.querySelector('b').scrollWidth <= c.querySelector('b').clientWidth + 1 : true }; }); }"""
 
@@ -95,7 +95,7 @@ with sync_playwright() as p:
         check([c["t"] for c in chips] == ["18:00", "22:00", "05:00", "10:00"], f"{tag}: 20:53: now, then the next three ({[c['t'] for c in chips]})")
         arrows_ok(a, tag)
         # the line scrolls with the arrows (the arrows are inside it, between the cards)
-        sc = a.evaluate("async (el) => { const l = el.renderRoot.querySelector('.tline'), s = el.renderRoot.querySelector('.tline .tseta'); const x0 = s.getBoundingClientRect().left; l.scrollLeft = 60; await new Promise((r) => requestAnimationFrame(r)); const d = l.scrollLeft; const x1 = s.getBoundingClientRect().left; l.scrollLeft = 0; return [l.scrollWidth > l.clientWidth, d, Math.round(x0 - x1)]; }")
+        sc = a.evaluate("async (el) => { const l = el.renderRoot.querySelector('.tline'), s = el.renderRoot.querySelector('.tline .tab-arrow'); const x0 = s.getBoundingClientRect().left; l.scrollLeft = 60; await new Promise((r) => requestAnimationFrame(r)); const d = l.scrollLeft; const x1 = s.getBoundingClientRect().left; l.scrollLeft = 0; return [l.scrollWidth > l.clientWidth, d, Math.round(x0 - x1)]; }")
         check(not sc[0] or (sc[1] > 0 and sc[2] == sc[1]), f"{tag}: when the line scrolls, the arrows go with it ({sc})")
         check(chips[0]["on"] and not any(c["on"] for c in chips[1:]), f"{tag}: the first one is the one of now")
         check(a.evaluate("(el) => el.renderRoot.querySelector('.tline').scrollLeft") == 0 and chips[0]["left"] >= 0, f"{tag}: the one of now is in sight, at the start ({chips[0]['left']})")

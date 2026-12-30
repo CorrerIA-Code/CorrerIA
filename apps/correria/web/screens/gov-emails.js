@@ -32,14 +32,14 @@ export function govEmails(e) {
   // Os remetentes dos compromissos, no mesmo quadro: a conta, o Conferir a cada e o Quem recebe são os de cima
   const calendar = () => {
     const missing = { ia: 'Precisa da IA ligada.', cronologia: 'Precisa do CronologIA ligado aqui.' }[m.agenda_falta], on = m.agenda_on && !missing, has = m.agenda.length > 0, newItem = !!S.outro.agenda || !has;
-    return html`<div class="linha-sw" id="agenda-chave"><div>${rowTitle('calendar-plus', 'Compromissos por e-\u2060mail')}<span>${missing || 'Quando chega passagem, consulta ou ingresso, o celular pergunta se põe na agenda.'}</span></div>
+    return html`<div class="line-sw" id="agenda-key"><div>${rowTitle('calendar-plus', 'Compromissos por e-\u2060mail')}<span>${missing || 'Quando chega passagem, consulta ou ingresso, o celular pergunta se põe na agenda.'}</span></div>
           <button class="sw${on ? ' on' : ''}" data-a="agenda-ligar" role="switch" aria-checked="${on}" aria-label="Compromissos por e-mail" ?disabled=${missing}></button></div>
-        ${on ? html`<div class="campo" id="agenda-de">${rowTitle('plane', 'De quem são os compromissos')}
-          ${has ? html`<div class="chips-tempo um" role="group" aria-label="De quem são os compromissos">${m.agenda.map(r => html`<button class="chip on" data-a="agenda-de" data-v="${r}" aria-pressed="true">${ic('mail', 'ic-s')}${r}</button>`)}
+        ${on ? html`<div class="form-field" id="agenda-from">${rowTitle('plane', 'De quem são os compromissos')}
+          ${has ? html`<div class="chips-time one" role="group" aria-label="De quem são os compromissos">${m.agenda.map(r => html`<button class="chip on" data-a="agenda-de" data-v="${r}" aria-pressed="true">${ic('mail', 'ic-s')}${r}</button>`)}
             <button class="chip${newItem ? ' on' : ''}" data-a="agenda-outro" aria-expanded="${newItem}">${ic('pencil', 'ic-s')}Outro</button></div>` : ''}
-          ${newItem ? html`<div class="ch-ed-nova ronda-outro"><input id="f-agenda-de" class="inp" type="text" inputmode="email" data-f="agenda-de" .value=${valorVivo(S.form['agenda-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
-            <button class="btn pri" id="agenda-de-ok" data-a="agenda-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
-          ${newItem ? html`<span class="dica">${has ? '' : 'O da companhia aérea, da clínica ou da loja de ingressos. '}Um endereço, ou só o que vem depois do @.</span>` : ''}</div>` : ''}`;
+          ${newItem ? html`<div class="ch-ed-new round-other"><input id="f-agenda-from" class="inp" type="text" inputmode="email" data-f="agenda-de" .value=${valorVivo(S.form['agenda-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
+            <button class="btn pri" id="agenda-from-ok" data-a="agenda-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
+          ${newItem ? html`<span class="tip-text">${has ? '' : 'O da companhia aérea, da clínica ou da loja de ingressos. '}Um endereço, ou só o que vem depois do @.</span>` : ''}</div>` : ''}`;
   };
   /* As lojas de onde vêm as encomendas, no mesmo quadro. O Procurar lojas mostra, apagadas, as que já mandaram um e-mail de pedido (S.lojasG: null,
      'lendo' ou a lista) */
@@ -47,32 +47,32 @@ export function govEmails(e) {
     const on = m.entregas_on, quiet = m.lojas_mudas || [], L = S.lojasG, isReading = L === 'lendo', another = !!S.outro.entregas;
     const found = Array.isArray(L) ? L.map(x => x.dominio).filter(d => !m.entregas.includes(d)) : [];
     const store = (r, yes) => html`<button class="chip${yes ? ' on' : ''}" data-a="entregas-de" data-v="${r}" aria-pressed="${yes}">${ic('cart', 'ic-s')}${r}</button>`;
-    return html`<div class="linha-sw" id="entregas-chave"><div>${rowTitle('package', 'Encomendas por e-\u2060mail')}<span>O que chega hoje e o que está a caminho, pelos e-mails das lojas.</span></div>
+    return html`<div class="line-sw" id="deliveries-key"><div>${rowTitle('package', 'Encomendas por e-\u2060mail')}<span>O que chega hoje e o que está a caminho, pelos e-mails das lojas.</span></div>
           <button class="sw${on ? ' on' : ''}" data-a="entregas-ligar" role="switch" aria-checked="${!!on}" aria-label="Encomendas por e-mail"></button></div>
-        ${on ? html`<div class="campo" id="entregas-de">${rowTitle('cart', 'De quais lojas')}
-          <div class="chips-tempo um" role="group" aria-label="De quais lojas">${m.entregas.map(r => store(r, true))}${found.map(r => store(r, false))}
+        ${on ? html`<div class="form-field" id="deliveries-from">${rowTitle('cart', 'De quais lojas')}
+          <div class="chips-time one" role="group" aria-label="De quais lojas">${m.entregas.map(r => store(r, true))}${found.map(r => store(r, false))}
             <button class="chip${another ? ' on' : ''}" data-a="entregas-outro" aria-expanded="${another}">${ic('pencil', 'ic-s')}Outro</button></div>
-          ${another ? html`<div class="ch-ed-nova ronda-outro"><input id="f-entregas-de" class="inp" type="text" inputmode="email" data-f="entregas-de" .value=${valorVivo(S.form['entregas-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
-            <button class="btn pri" id="entregas-de-ok" data-a="entregas-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
-          ${another ? html`<span class="dica">Um endereço, ou só o que vem depois do @.</span>` : Array.isArray(L) && !found.length ? html`<span class="dica">Nenhuma outra loja nos e-mails dos últimos 3 meses.</span>` : ''}
-          ${quiet.length ? html`<span class="dica" id="lojas-mudas">Não achei encomenda nos últimos e-mails de ${joinAnd(quiet)}. Ligue a IA ou acompanhe pelo código em Rastreio de encomendas.</span>` : ''}
-          <button class="btn out op-testar" id="entregas-lojas" data-a="entregas-lojas" ?disabled=${isReading}>${ic('busca', 'ic-s')}${isReading ? 'Procurando…' : 'Procurar lojas no meu e-\u2060mail'}</button></div>
-          <div class="campo">${label('entregas-hora', 'clock', 'Avisar o que chega hoje')}<select id="entregas-hora" class="inp" data-entregas-hora aria-label="Avisar o que chega hoje"><option value="" .selected=${live(!m.entregas_hora)}>Não avisar</option>${HOURS.map(h => html`<option value="${h}" .selected=${live(h === m.entregas_hora)}>${h}</option>`)}</select><span class="dica">A lista fica em Mais › Encomendas.</span></div>` : ''}`;
+          ${another ? html`<div class="ch-ed-new round-other"><input id="f-deliveries-from" class="inp" type="text" inputmode="email" data-f="entregas-de" .value=${valorVivo(S.form['entregas-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
+            <button class="btn pri" id="deliveries-from-ok" data-a="entregas-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
+          ${another ? html`<span class="tip-text">Um endereço, ou só o que vem depois do @.</span>` : Array.isArray(L) && !found.length ? html`<span class="tip-text">Nenhuma outra loja nos e-mails dos últimos 3 meses.</span>` : ''}
+          ${quiet.length ? html`<span class="tip-text" id="stores-muted">Não achei encomenda nos últimos e-mails de ${joinAnd(quiet)}. Ligue a IA ou acompanhe pelo código em Rastreio de encomendas.</span>` : ''}
+          <button class="btn out op-test" id="deliveries-stores" data-a="entregas-lojas" ?disabled=${isReading}>${ic('busca', 'ic-s')}${isReading ? 'Procurando…' : 'Procurar lojas no meu e-\u2060mail'}</button></div>
+          <div class="form-field">${label('deliveries-time', 'clock', 'Avisar o que chega hoje')}<select id="deliveries-time" class="inp" data-entregas-hora aria-label="Avisar o que chega hoje"><option value="" .selected=${live(!m.entregas_hora)}>Não avisar</option>${HOURS.map(h => html`<option value="${h}" .selected=${live(h === m.entregas_hora)}>${h}</option>`)}</select><span class="tip-text">A lista fica em Mais › Encomendas.</span></div>` : ''}`;
   };
   const came = m.novos ? `${m.novos} ${m.novos === 1 ? 'novo' : 'novos'}` : 'nada novo';
   return html`${top}${so ? accountG(e) : ''}
-      ${m.erro ? html`<div class="status erro"><span>${m.erro.texto}${m.erro.link ? html` ${site(m.erro.link[1], m.erro.link[0])}` : ''}</span></div>` : ''}
-      <div class="campo">${rowTitle('user', 'De quem')}
-        <div class="chips-tempo um" role="group" aria-label="De quem">${chip(m.gov, 'gov.br', 'landmark', 'Todo endereço .gov.br')}${m.outros.map(r => chip(true, r, 'mail', r))}
+      ${m.erro ? html`<div class="status error"><span>${m.erro.texto}${m.erro.link ? html` ${site(m.erro.link[1], m.erro.link[0])}` : ''}</span></div>` : ''}
+      <div class="form-field">${rowTitle('user', 'De quem')}
+        <div class="chips-time one" role="group" aria-label="De quem">${chip(m.gov, 'gov.br', 'landmark', 'Todo endereço .gov.br')}${m.outros.map(r => chip(true, r, 'mail', r))}
           <button class="chip${other ? ' on' : ''}" data-a="emails-outro" aria-expanded="${other}">${ic('pencil', 'ic-s')}Outro</button></div>
-        ${other ? html`<div class="ch-ed-nova ronda-outro"><input id="f-gov-de" class="inp" type="text" inputmode="email" data-f="gov-de" .value=${valorVivo(S.form['gov-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
-          <button class="btn pri" id="gov-de-ok" data-a="emails-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
-        <span class="dica">${other ? 'Um endereço, ou só o que vem depois do @.' : m.remetentes.length ? 'O CorrerIA lê só os e-mails de quem está marcado.' : 'Escolha de quem são os e-mails.'}</span></div>
-      <div class="campo">${rowTitle('rotate-cw', 'Conferir a cada')}${weatherChoice('gov_minutos')}${m.ultima ? html`<span class="dica" id="gov-ultima">Última vez: ${whenG(m.ultima)}, ${came}.</span>` : ''}</div>
+        ${other ? html`<div class="ch-ed-new round-other"><input id="f-gov-from" class="inp" type="text" inputmode="email" data-f="gov-de" .value=${valorVivo(S.form['gov-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
+          <button class="btn pri" id="gov-from-ok" data-a="emails-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
+        <span class="tip-text">${other ? 'Um endereço, ou só o que vem depois do @.' : m.remetentes.length ? 'O CorrerIA lê só os e-mails de quem está marcado.' : 'Escolha de quem são os e-mails.'}</span></div>
+      <div class="form-field">${rowTitle('rotate-cw', 'Conferir a cada')}${weatherChoice('gov_minutos')}${m.ultima ? html`<span class="tip-text" id="gov-last">Última vez: ${whenG(m.ultima)}, ${came}.</span>` : ''}</div>
       ${whoGets({ para: m.recebe }, 'emails-pessoa', 'emails-testar', 'Escolha quem recebe.')}
       ${calendar()}
       ${deliveries()}
-      <div class="dados-acoes${so && manages() ? ' dois' : ''}">${so && manages() ? LEAVE_G : ''}<button class="btn out" data-a="emails-conferir" ?disabled=${m.lendo || !m.le || !m.recebe.length}>${ic('refresh', 'ic-s')}${m.lendo ? 'Conferindo…' : 'Conferir agora'}</button></div>`;
+      <div class="data-actions${so && manages() ? ' two-cols' : ''}">${so && manages() ? LEAVE_G : ''}<button class="btn out" data-a="emails-conferir" ?disabled=${m.lendo || !m.le || !m.recebe.length}>${ic('refresh', 'ic-s')}${m.lendo ? 'Conferindo…' : 'Conferir agora'}</button></div>`;
 }
 /* os botões de um e-mail, embaixo da mensagem dele na Conversa (ou do resumo dele nos Gráficos, com a IA desligada). O mesmo botão põe e
    tira. Antes, a pergunta no lugar dos botões, com o Não e o Sim: nada vai para outro app só com o primeiro toque */
@@ -90,12 +90,12 @@ export function govButtons(id) {
     const question = P.onde === 'agenda' ? (P.por ? html`Pôr ${t} na agenda do CronologIA, em ${govWhen(x)}?` : html`Tirar ${t} da agenda do CronologIA?`)
       : !P.por ? html`Tirar ${t} ${accounts ? 'das contas do GerencIA' : 'do calendário do CronologIA'}?`
       : accounts ? html`Pôr ${t} nas contas do GerencIA: ${govMore(x)}${x.vencimento ? '' : ', com a data de hoje'}?` : html`Pôr ${t} no calendário do CronologIA, em ${brDay(x.vencimento)}?`;
-    return html`<div class="ch-outros"><span>${ic(O.ic, 'ic-s')}<span>${question}</span></span>
+    return html`<div class="ch-others"><span>${ic(O.ic, 'ic-s')}<span>${question}</span></span>
         <button class="btn out" data-a="gov-nao" data-v="${id}" ?disabled=${P.indo}>${ic('x', 'ic-s')}Não</button><button class="btn pri" data-a="gov-sim" data-v="${id}" ?disabled=${P.indo}>${ic('check', 'ic-s')}${!P.indo ? 'Sim' : P.por ? 'Pondo…' : 'Tirando…'}</button></div>`;
   }
   const bts = x.botoes.map(k => { const O = GOV_WHERE[k], on = x.feito.includes(k); return html`<button class="btn out" data-a="gov-pede" data-v="${id}" data-onde="${k}" aria-pressed="${on}" aria-label=${on ? O.tirar : nothing} title=${on ? O.tirar : nothing}>${ic(on ? 'check' : O.ic, 'ic-s')}${on ? O.em : O.por}</button>`; });
   bts.push(html`<button class="btn out" data-a="gov-dispensar" data-v="${id}">${ic('x', 'ic-s')}Dispensar</button>`);
-  return html`<div class="${bts.length > 1 ? 'ch-outros' : 'ch-desfazer'}">${bts}</div>`;
+  return html`<div class="${bts.length > 1 ? 'ch-others' : 'ch-undo'}">${bts}</div>`;
 }
 // a tela, ao ser redesenhada, vai para o fim da conversa: aqui, a mensagem tocada fica no mesmo lugar
 export const govInPlace = (id, make) => noSkip(`[data-gov="${CSS.escape(id)}"]`, make);
@@ -108,7 +108,7 @@ export async function govSend(route, body) {
 export function govCard(e) {
   const L = iaOn(e) ? [] : govItems(e);
   return L.length ? html`<section class="card" id="gov-emails">${hdr('mail', 'E-mails do governo')}<ul class="zips">${L.map(x => html`<li data-gov="${x.id}"><span><b>${x.titulo}</b><small>${[x.de, brDay(x.dia)].filter(Boolean).join(' · ')}</small>
-        <small>${x.data ? [govWhen(x), x.local].filter(Boolean).join('. ') : [x.resumo, govMore(x) && capitalize(govMore(x)) + '.', x.onde].filter(Boolean).join(' ')}</small></span><div class="dados-conf">${govButtons(x.id)}</div></li>`)}</ul></section>` : '';
+        <small>${x.data ? [govWhen(x), x.local].filter(Boolean).join('. ') : [x.resumo, govMore(x) && capitalize(govMore(x)) + '.', x.onde].filter(Boolean).join(' ')}</small></span><div class="data-confirm">${govButtons(x.id)}</div></li>`)}</ul></section>` : '';
 }
 /* Mais › Encomendas, das lojas e do rastreio pelo código: o que chega hoje, o atrasado, o que está a caminho e o que chegou (fechado). Depois do Chegou, a janela que guarda o produto no
    InventarIA (S.enc: a lista; S.encG: a janela) */
@@ -119,6 +119,6 @@ export const ENC_GROUPS = [['hoje', 'package', 'Chega hoje'], ['atrasada', 'hour
    {app: a resposta}} */
 export function findScreen(e) {
   return html`${screenTop('Procurar', lateral() ? '' : iaOn(e) ? 'Conversa' : 'Gráficos')}
-      ${searchField('casa', 'Procurar na casa toda', foldAllB('.card > .rot', '#proc-corpo'))}
-      <div id="proc-corpo" class="proc" aria-live="polite" ${renderInto(procBody(e))}></div>`;
+      ${searchField('casa', 'Procurar na casa toda', foldAllB('.card > .rot', '#find-body'))}
+      <div id="find-body" class="find-panel" aria-live="polite" ${renderInto(procBody(e))}></div>`;
 }

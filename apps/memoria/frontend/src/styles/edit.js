@@ -22,14 +22,14 @@ export const editStyles = css`
   }
   /* Folhas: uma linha por folha. O nome (a primeira linha do texto) vai inteiro; o trecho, até duas linhas; embaixo, o bloco, que encolhe, e o dia,
      sempre inteiro */
-  .fatia {
+  .slice {
     contain-intrinsic-size: auto none auto 1300px;
   }
-  .fatia:not(:first-child),
-  .shelf-grp ~ .shelf-grp .fatia {
+  .slice:not(:first-child),
+  .shelf-grp ~ .shelf-grp .slice {
     content-visibility: auto;
   }
-  .folha .trecho {
+  .page-sheet .excerpt {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -37,15 +37,15 @@ export const editStyles = css`
     overflow-wrap: break-word;
     line-height: 1.45;
   }
-  .folha .onde {
+  .page-sheet .where-to {
     display: flex;
     white-space: pre;
   }
-  .folha .onde > :first-child {
+  .page-sheet .where-to > :first-child {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .folha .onde > :last-child {
+  .page-sheet .where-to > :last-child {
     flex: none;
   }
   /* Folhas e Blocos › Lista: quantos; em Blocos, com o Selecionar, como no ResolvIA: X, quantos, Todos/Nenhum; embaixo, Alterar */
@@ -90,7 +90,7 @@ export const editStyles = css`
     margin-left: -8px;
   }
   /* O Abrir tudo e o Fechar tudo dos grupos, colado à esquerda do Selecionar */
-  .sel-head > .dobrar-tudo {
+  .sel-head > .fold-all-button {
     flex: none;
     margin-right: 8px;
   }
@@ -113,8 +113,8 @@ export const editStyles = css`
   }
   /* a marca do Selecionar (search.js) na cor do app: dentro da linha, a --rv-accent é a do bloco */
   .block-row.selr .sel-mark.on {
-    background: var(--mm-cor-app, var(--rv-accent));
-    border-color: var(--mm-cor-app, var(--rv-accent));
+    background: var(--mm-app-color, var(--rv-accent));
+    border-color: var(--mm-app-color, var(--rv-accent));
   }
   .block-row.add .tile {
     background: transparent;
@@ -128,7 +128,7 @@ export const editStyles = css`
     opacity: 0.7;
   }
   /* Blocos › Arquivados: um grupo como os outros, com o ícone cinza */
-  .shelf-grp.arquivados > .grp-h .tile {
+  .shelf-grp.archived > .grp-h .tile {
     background: color-mix(in srgb, var(--rv-muted) 16%, transparent);
     color: var(--rv-muted);
   }
@@ -165,32 +165,32 @@ export const editStyles = css`
     -webkit-tap-highlight-color: transparent;
   }
   /* Ajustes do bloco › Opções: a chave Arquivar com a frase do que faz, no quadro recuado (como no ResolvIA) */
-  :is(.block-opts, .cat-opts, .so-campo) .opt-rows {
+  :is(.block-opts, .cat-opts, .only-field) .opt-rows {
     margin: 4px 0 0 26px;
     padding: 0 12px;
     border: 1px solid var(--rv-line);
     border-radius: 14px;
   }
-  :is(.block-opts, .cat-opts, .so-campo) .opt-rows .row {
+  :is(.block-opts, .cat-opts, .only-field) .opt-rows .row {
     padding: 8px 0;
     border: 0;
   }
-  :is(.block-opts, .cat-opts, .so-campo) .opt-rows .row + .row {
+  :is(.block-opts, .cat-opts, .only-field) .opt-rows .row + .row {
     border-top: 1px solid var(--rv-line);
   }
-  :is(.block-opts, .cat-opts, .so-campo) .opt-rows .row .label {
+  :is(.block-opts, .cat-opts, .only-field) .opt-rows .row .label {
     font-size: 14px;
     font-weight: 500;
     color: var(--rv-text-2);
   }
-  :is(.block-opts, .cat-opts, .so-campo) .opt-rows .row .hint {
+  :is(.block-opts, .cat-opts, .only-field) .opt-rows .row .hint {
     white-space: normal;
   }
   /* A opção que depende da de cima fica recuada embaixo dela, até o texto da de cima, sem a linha entre as duas */
-  :is(.block-opts, .cat-opts, .so-campo) .opt-rows .row.sub-row {
+  :is(.block-opts, .cat-opts, .only-field) .opt-rows .row.sub-row {
     padding-left: 26px;
   }
-  :is(.block-opts, .cat-opts, .so-campo) .opt-rows .row + .row.sub-row {
+  :is(.block-opts, .cat-opts, .only-field) .opt-rows .row + .row.sub-row {
     padding-top: 0;
     border-top: 0;
   }
@@ -259,8 +259,8 @@ export const editStyles = css`
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   ${unsafeCSS(CHOICES_CSS)}
-  .chip-row.grid.sc-linha > .pick,
-  .chip-track.sc-linha > .pick {
+  .chip-row.grid.choice-line > .pick,
+  .chip-track.choice-line > .pick {
     grid-column: auto !important;
   }
   /* Blocos: whose the block is, on its sticker */
@@ -288,7 +288,7 @@ export const editStyles = css`
   .search-opts {
     margin: -6px 0 16px;
   }
-  .alto-lista .search-opts {
+  .upper-list .search-opts {
     margin-top: 0;
   }
   /* Buscar › Filtros: o título fecha e abre De quem e Incluir arquivados, com a seta no canto */
@@ -316,13 +316,13 @@ export const editStyles = css`
     padding-top: 18px;
   }
   /* Os cartões Ativas e Inativas de Categorias, com quantas ao lado do título */
-  .cats-panel > .mais-head > .mh-count {
+  .cats-panel > .more-head > .mh-count {
     margin-left: auto;
     font-size: 14px;
     font-weight: 600;
     color: var(--rv-muted);
   }
-  .cats-panel.inativas .cat-row .tile {
+  .cats-panel.inactive .cat-row .tile {
     opacity: 0.6;
   }
   .cats-panel .panel-lead {
@@ -453,7 +453,7 @@ export const editStyles = css`
     padding-top: 0;
   }
   /* Integrações › CorrerIA: who used it last */
-  .ai-state.correria-uso {
+  .ai-state.correria-usage {
     margin-top: 12px;
   }
   .voice-mic .i {
@@ -469,9 +469,9 @@ export const editStyles = css`
       opacity: 0.6;
     }
   }
-  /* a janela do Falar (o _passoFalar) até 440 px, no meio, também quando é um passo da janela larga de adicionar (lá, sem o .larga); no celular,
+  /* a janela do Falar (o _passoFalar) até 440 px, no meio, também quando é um passo da janela larga de adicionar (lá, sem o .is-wide); no celular,
      como antes */
-  .sheet.falar {
+  .sheet.speak {
     max-width: 440px;
   }
   .heard .i {

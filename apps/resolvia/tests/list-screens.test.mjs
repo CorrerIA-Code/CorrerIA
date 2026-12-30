@@ -57,7 +57,7 @@ describe("RE-T08: dentro de uma lista o app continua na cor dele", () => {
     const h = html(home()._renderList("todo.casa"));
     const blue = /--c:#[0-9A-Fa-f]{6}/;
     assert.match(h, /<section class="page ">/, "a tela inteira sem a cor da lista");
-    assert.match(/<span class="mais-ic page-ic"[^>]*>/.exec(h)[0], blue);
+    assert.match(/<span class="more-ic page-ic"[^>]*>/.exec(h)[0], blue);
     assert.match(/<div class="progress"[^>]*>/.exec(h)[0], blue);
     for (const m of h.matchAll(/<div class="(?:panel|item)[^>]*>/g)) assert.doesNotMatch(m[0], blue, m[0]);
   });
@@ -78,15 +78,15 @@ describe("RE-T13: um Selecionar só", () => {
     const p = opens();
     const h = html(p._renderList("todo.casa"));
     assert.match(h, /<h1 class="display">Casa<\/h1>/);
-    assert.match(h, /id="lista-agrupar"/);
+    assert.match(h, /id="list-grouping"/);
     assert.deepEqual([...h.matchAll(/data-group="([^"]+)"/g)].map((m) => m[1]), ["prazo:late", "prazo:today", "prazo:later", "prazo:none"], "os grupos por prazo, sem os Concluídos");
     assert.match(group(h, "prazo:late"), /item selecting[\s\S]*Pagar a luz[\s\S]*tag late/, "a linha com a etiqueta do prazo");
-    assert.doesNotMatch(h, /dobrar-tudo/, "selecionando, sem o Abrir tudo, como em Tarefas");
+    assert.doesNotMatch(h, /fold-all-button/, "selecionando, sem o Abrir tudo, como em Tarefas");
     const v = p._renderList("todo.casa");
     click(v, "Todos");
     assert.match(text(p._renderList("todo.casa")), /4 selecionados/);
     const bar = h.slice(h.indexOf('class="sel-bar'));
-    assert.match(bar, /^class="sel-bar tres"/);
+    assert.match(bar, /^class="sel-bar three-cols"/);
     assert.deepEqual(labels(p._renderList("todo.casa")).slice(-3), ["Apagar", "Mover", "Alterar"], "quantos já está em cima");
     click(p._renderList("todo.casa"), "Nenhum");
     assert.equal(p._sel.keys.size, 0);
@@ -112,14 +112,14 @@ describe("RE-T13: um Selecionar só", () => {
   });
   it("Tarefas e a lista com o mesmo alto; a lista que não apaga, só Mover e Alterar", () => {
     const p = opens();
-    const topEdge = (v) => /<div class="res-head sel-head">[\s\S]*?<\/div>/.exec(html(v))[0].replace(/data-on-click="\d+"/g, "");
+    const topEdge = (v) => /<div class="result-head sel-head">[\s\S]*?<\/div>/.exec(html(v))[0].replace(/data-on-click="\d+"/g, "");
     const itemList = topEdge(p._renderList("todo.casa"));
     p._sel = null;
     p._startBulk();
     assert.equal(topEdge(p._renderSearch()), itemList);
     const so = screenOf({ "todo.casa": { nome: "Casa", faz: 127 & ~F.DELETE, itens: [{ summary: "Varrer" }] } });
     so._startSelect(so._list("todo.casa"));
-    assert.match(html(so._renderList("todo.casa")), /class="sel-bar dois"/);
+    assert.match(html(so._renderList("todo.casa")), /class="sel-bar two-cols"/);
   });
 });
 
@@ -170,7 +170,7 @@ describe("RE-T22: os Concluídos são o último grupo", () => {
   it("o cabeçalho dos outros grupos, fechado de início; aberto, os itens e o Limpar no fim", () => {
     const p = home();
     const closed = group(html(p._renderList("todo.casa")), "feitos");
-    assert.match(closed, /^<div class="panel items search-list list-grp feitos"[^>]*>\s*<button type="button" class="grp-h"[^>]*aria-expanded="false"/);
+    assert.match(closed, /^<div class="panel items search-list list-grp completed-list"[^>]*>\s*<button type="button" class="grp-h"[^>]*aria-expanded="false"/);
     assert.match(text(closed), /Concluídos 2 tarefas/);
     assert.doesNotMatch(closed, /Limpar|class="item/);
     click(p._renderList("todo.casa"), /^Concluídos/);

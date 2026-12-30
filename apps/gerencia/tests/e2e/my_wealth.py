@@ -19,10 +19,10 @@ with sync_playwright() as p:
     st = get('api/state')
     mine_list = [i for i in st['investimentos'] if i.get('titular') != 'terceiros']
     t, tm = calc.totals_list(st), calc.totals_list(dict(st, investimentos=mine_list))
-    pat = values(pg.get_attribute('.placar-num', 'aria-label'))[0]
+    pat = values(pg.get_attribute('.scoreboard-num', 'aria-label'))[0]
     yes(abs(pat - t['meu']) <= 1, 'placar: o patrimônio é só o meu (calculado como no servidor)', (pat, t['meu']))
     yes(abs(pat - t['total']) > 100, 'placar: sem o dinheiro de terceiros', (pat, t['total'], t['terceiros']))
-    cols = pg.locator('.placar-cols > div').all_inner_texts()
+    cols = pg.locator('.scoreboard-cols > div').all_inner_texts()
     is_equal([c.split('\n')[0].upper() for c in cols], ['INVESTIMENTOS', 'BANCOS', 'POR MÊS'], 'placar: investimentos, bancos e por mês')
     is_equal([c.split('\n')[1] for c in cols[:2]], [str(len(mine_list)), str(len({i['banco'] for i in mine_list if i.get('banco')}))], 'placar: quantos são os meus e em quantos bancos')
     month_scoreboard = values(cols[2])[0]
@@ -31,5 +31,5 @@ with sync_playwright() as p:
     is_equal((yields[0], yields[-1]), ('Rende por mês', 'antes do IR'), 'destaque: Rende por mês, antes do IR')
     has(yields[1], 'Média de ', 'destaque: com a média ao ano')
     is_equal(values(yields[2])[0] if len(yields) > 2 and values(yields[2]) else None, month_scoreboard, 'destaque: o mesmo rendimento do placar')
-    photo(pg, '.placar', f'{SP}/shots/pat-meu.png')
+    photo(pg, '.scoreboard', f'{SP}/shots/pat-meu.png')
     print('ERROS', errors); b.close()

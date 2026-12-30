@@ -33,7 +33,7 @@ BUTTONS = """(el, sel) => {
     if (!t || b.matches('.wdp, .pickf, .wp-cell, .cal-day, .cal-month, .cal-title, .bring-row') || b.querySelector('.dot, .cat-dot, .avatar, .pie, .chk')) continue;
     out.total++;
     if (!b.querySelector(':scope > svg')) out.sem.push(t);
-    else if (b.classList.contains('sc-sem-ic')) out.tirados.push(t);
+    else if (b.classList.contains('choice-no-ic')) out.tirados.push(t);
     const partes = [b, ...b.querySelectorAll('span')];
     if (partes.some((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1)) out.cortado.push(t);
   }
@@ -64,14 +64,14 @@ async def main():
                 return r
 
             async def add(kind=None):
-                new_one = a.locator(".top-acts .btn.nova", has_text="Adicionar")
+                new_one = a.locator(".top-acts .btn.new-button", has_text="Adicionar")
                 await (new_one if await new_one.count() and await new_one.is_visible() else a.locator(".tab.fab")).click(); await A.wait_for_timeout(400)
                 if kind: await a.locator(".sheet .model", has_text=kind).click(); await A.wait_for_timeout(400)
 
             async def close():
                 await a.locator(".sheet .icon-btn[aria-label='Fechar']").first.click(); await A.wait_for_timeout(400)
-                if await a.locator(".sair-fundo .sair-descartar").count():  # «Salvar as mudanças?»
-                    await a.locator(".sair-fundo .sair-descartar").click(); await A.wait_for_timeout(400)
+                if await a.locator(".leave-backdrop .leave-discard").count():  # «Salvar as mudanças?»
+                    await a.locator(".leave-backdrop .leave-discard").click(); await A.wait_for_timeout(400)
 
             await add()
             rep = a.locator(".sheet .seg.rep-seg button")
@@ -95,17 +95,17 @@ async def main():
                 await checks("Conta de luz")
                 await a.locator(".sheet .sheet-actions button", has_text="Editar").first.click(); await A.wait_for_timeout(600)
                 # Sem o seletor do que é; o Escolher arquivo e o Tirar foto com o ícone
-                check(await a.locator(".sheet .anx-rotulos").count() == 0 and await a.locator(".sheet .anx-add .anx-pick > svg").count() == 2, f"{width} px › Anexos: Escolher arquivo e Tirar foto com o ícone")
+                check(await a.locator(".sheet .attachment-labels").count() == 0 and await a.locator(".sheet .attachment-add .attachment-pick > svg").count() == 2, f"{width} px › Anexos: Escolher arquivo e Tirar foto com o ícone")
                 await checks("Conta de luz (Anexos)")
                 await close()
             # os Gráficos: o período (os mesmos do Relatório, e o Outro)
             await a.evaluate("(el) => el._go('/graficos')"); await A.wait_for_timeout(1500)
-            if await a.locator("#cg-filtros .agrupar.fechado").count(): await a.locator("#cg-filtros-l").click(); await A.wait_for_timeout(400)
+            if await a.locator("#cg-filtros .grouping.is-closed").count(): await a.locator("#cg-filters-l").click(); await A.wait_for_timeout(400)
             sec = a.locator("#cg-filtros .per-field .pick")
             check(await a.locator("#cg-filtros .per-field .pick > svg").count() == await sec.count() == 8, f"{width} px › Gráficos: os oito períodos com o ícone")
             if await sec.count():
-                await checks("Gráficos (Filtros)", ".g-filtros")
-                await a.locator(".g-filtros").first.screenshot(path=f"{SP}/shots/cri-{width}-graficos.png")
+                await checks("Gráficos (Filtros)", ".g-filters")
+                await a.locator(".g-filters").first.screenshot(path=f"{SP}/shots/cri-{width}-graficos.png")
             check(not errs, f"{width} px: nenhum erro na página {errs}")
             await ctx.close()
         await b.close()

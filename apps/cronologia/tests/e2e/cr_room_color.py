@@ -53,14 +53,14 @@ async def main():
             a = pg.locator("cronologia-app"); sheet = a.locator(".sheet")
             theme_name = await a.evaluate(THEME)
             # ---------- Agora: a etiqueta do Quarto, na cor
-            more = a.locator(".panel.todos .add-line", has_text="Mais")
+            more = a.locator(".panel.everyone .add-line", has_text="Mais")
             if await more.count(): await more.click(); await pg.wait_for_timeout(300)
-            row = a.locator(".panel.todos .chore", has_text="Levar o carro na revisão")
-            t = row.locator(".place-tags .tag.room.cor")
+            row = a.locator(".panel.everyone .chore", has_text="Levar o carro na revisão")
+            t = row.locator(".place-tags .tag.room.color")
             ok = await t.count() == 1
             check(ok and (await t.inner_text()).strip() == "Quarto" and await t.evaluate(CSS, "background-color") == tinted(BLUE, dark) and await t.evaluate(CSS, "color") == ink(BLUE, dark),
                   f"{tag}: Agora, a etiqueta do Quarto em azul (o fundo tingido, o texto na cor)")
-            if ok: await a.locator(".panel.todos").first.screenshot(path=f"{SP}/shots/crcc-{w}-agora.png")
+            if ok: await a.locator(".panel.everyone").first.screenshot(path=f"{SP}/shots/crcc-{w}-agora.png")
             # ---------- Nova rotina › Cômodo
             await a.evaluate("(el) => el._openKindForm({ kind: 'rotina' })"); await pg.wait_for_timeout(500)
             await sheet.locator(".ev-title-input").fill(title); await pg.wait_for_timeout(100)
@@ -89,15 +89,15 @@ async def main():
             check(r and r.get("rooms") == [living_room], f"{tag}: salva com o cômodo ({r and r.get('rooms')})")
             # ---------- Mais › Rotinas: a etiqueta, Agrupar por › Cômodo
             await a.evaluate("(el) => el._go('/mais/rotinas')"); await pg.wait_for_timeout(700)
-            t = a.locator(".cat-row", has_text=title).locator(".place-tags .tag.room.cor")
+            t = a.locator(".cat-row", has_text=title).locator(".place-tags .tag.room.color")
             check(await t.count() == 1 and await t.evaluate(CSS, "background-color") == tinted(color, dark), f"{tag}: Mais › Rotinas, a etiqueta do {living_room} na cor")
-            await a.locator(".agrupar-seg button", has_text="Cômodo").click(); await pg.wait_for_timeout(400)
+            await a.locator(".grouping-seg button", has_text="Cômodo").click(); await pg.wait_for_timeout(400)
             g = a.locator(f"[data-card='agrupar-comodo-{living_room}'] .sec-ic")
             check(await g.count() == 1 and await g.evaluate(CSS, "background-color") == tinted(color, dark) and await g.evaluate(CSS, "color") == ink(color, dark), f"{tag}: o grupo do {living_room} com o ícone na cor")
             s = a.locator("[data-card='agrupar-comodo-sem'] .sec-ic")
             check(await s.count() == 0 or "accent" in ((await s.get_attribute("class")) or ""), f"{tag}: Sem cômodo na cor do app")
             await a.locator(f"[data-card='agrupar-comodo-{living_room}']").screenshot(path=f"{SP}/shots/crcc-{w}-agrupar.png")
-            await a.locator(".agrupar-seg button", has_text="Tipo").click(); await pg.wait_for_timeout(300)
+            await a.locator(".grouping-seg button", has_text="Tipo").click(); await pg.wait_for_timeout(300)
             # ---------- Alterar várias › Cômodos
             await a.evaluate("(el) => el._cselStart()"); await pg.wait_for_timeout(400)
             await a.evaluate("(el) => el._cselAll([...el._cselRows].filter(([, r]) => r.kind === 'rotina').map(([s]) => s).slice(0, 2))"); await pg.wait_for_timeout(300)

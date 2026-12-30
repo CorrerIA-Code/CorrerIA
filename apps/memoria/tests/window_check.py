@@ -135,7 +135,7 @@ try:
             app.locator(".sheet input[type=text]").first.fill("Receitas de Beto")
             pg.evaluate("window.ordem({novo: 'fechar'})")
             pg.wait_for_timeout(500)
-            check(app.locator(".sair-caixa").is_visible() and not any(x.get("novo") == "fechou" for x in pg.evaluate("window.avisos")), f"{tag}: categoria: com mudança, a pergunta Salvar as mudanças?")
+            check(app.locator(".leave-box").is_visible() and not any(x.get("novo") == "fechou" for x in pg.evaluate("window.avisos")), f"{tag}: categoria: com mudança, a pergunta Salvar as mudanças?")
             pg.screenshot(path=str(SHOTS / f"janela-{scheme}-{w}-pergunta.png"))
             pg.evaluate("window.ordem({novo: 'fechar'})")
             av = wait(pg, lambda a: any(x.get("novo") == "fechou" for x in a))

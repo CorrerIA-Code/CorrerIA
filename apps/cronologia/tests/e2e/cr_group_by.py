@@ -20,7 +20,7 @@ env = dict(os.environ, TZ="America/Sao_Paulo", CRONOLOGIA_DEV="1", CRONOLOGIA_DE
 with open(f"{data}/app.log", "w") as exit_:
     procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)); time.sleep(1.3)
 
-OPS = "(root) => [...root.shadowRoot.querySelectorAll('.agrupar-seg button')].map((b) => [b.textContent.trim(), b.getAttribute('aria-checked')])"
+OPS = "(root) => [...root.shadowRoot.querySelectorAll('.grouping-seg button')].map((b) => [b.textContent.trim(), b.getAttribute('aria-checked')])"
 GROUPS = "(root) => [...root.shadowRoot.querySelectorAll('.cat-grp')].map((p) => [(p.querySelector('.overline') || {}).textContent || '', (p.querySelector('.sec-head small') || {}).textContent || '', p.querySelectorAll('.cat-row').length])"
 
 
@@ -35,28 +35,28 @@ async def main():
         await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(300)
         await open_more(a, "Rotinas"); await A.wait_for_timeout(800)
         # Na primeira vez, no celular, o Agrupar por começa fechado, com o escolhido ao lado
-        check(await a.locator(".agrupar-seg").count() == 0 and (await a.locator(".agrupar-val").inner_text()).strip() == "· Tipo", "na primeira vez, fechado no celular")
-        await a.locator(".agrupar-l").click(); await A.wait_for_timeout(300)
+        check(await a.locator(".grouping-seg").count() == 0 and (await a.locator(".grouping-val").inner_text()).strip() == "· Tipo", "na primeira vez, fechado no celular")
+        await a.locator(".grouping-l").click(); await A.wait_for_timeout(300)
         ops = await a.evaluate(OPS)
         check([x[0] for x in ops][:2] == ["Tipo", "Quem faz"] and ops[-1][0] == "Repete" and ops[0][1] == "true", f"Tipo (de início), Quem faz… e Repete ({ops})")
-        speakers = [await x.bounding_box() for x in await a.locator(".agrupar-seg button").all()]
+        speakers = [await x.bounding_box() for x in await a.locator(".grouping-seg button").all()]
         check(len({round(c["y"]) for c in speakers}) == 1 and max(c["width"] for c in speakers) - min(c["width"] for c in speakers) < 2, "numa linha, do mesmo tamanho")
         check(await a.locator("#cat-rotina").count() == 1 and await a.locator(".cat-grp").count() == 0, "Tipo: as seções de sempre")
         n_all = await a.locator(".cat-row").count()
         # Quem faz
-        await a.locator(".agrupar-seg button", has_text="Quem faz").click(); await A.wait_for_timeout(400)
+        await a.locator(".grouping-seg button", has_text="Quem faz").click(); await A.wait_for_timeout(400)
         gs = await a.evaluate(GROUPS)
         check(len(gs) >= 2 and gs[-1][0] == "Sem quem faz" and all(int(g[1]) == g[2] for g in gs), f"Quem faz: um cartão por pessoa, quantos no título ({gs})")
         check(await a.locator("#cat-rotina").count() == 0, "sem as seções por tipo")
         await A.screenshot(path=f"{SP}/shots/cragr-quem.png")
         # Repete
-        await a.locator(".agrupar-seg button", has_text="Repete").click(); await A.wait_for_timeout(400)
+        await a.locator(".grouping-seg button", has_text="Repete").click(); await A.wait_for_timeout(400)
         names = [g[0] for g in await a.evaluate(GROUPS)]
         order = ["Todo dia", "Até uma semana", "Até um mês", "Mais de um mês", "Uma vez"]
         check(names and all(n in order for n in names) and names == sorted(names, key=order.index) and "Todo dia" in names, f"Repete: na ordem ({names})")
         check(sum(g[2] for g in await a.evaluate(GROUPS)) == n_all, "os mesmos cadastros, nos grupos")
         # Sem a Nova rotina no fim; o + do meio, nesta tela, cria a rotina
-        check(await a.locator(".cat-nova").count() == 0, "sem a Nova rotina no fim da lista")
+        check(await a.locator(".cat-new").count() == 0, "sem a Nova rotina no fim da lista")
         fab = a.locator("nav .tab.fab")
         # O nome começa por Adicionar; o title é a coisa
         check(await fab.get_attribute("aria-label") == "Adicionar: nova rotina" and await fab.get_attribute("title") == "Nova rotina", "o + do meio diz Adicionar: nova rotina")
@@ -70,13 +70,13 @@ async def main():
         check(await g0.locator(".cat-row").count() == 0 or not await g0.locator(".cat-row").first.is_visible(), "o grupo fecha pelo título")
         await g0.locator(".sec-head").click(); await A.wait_for_timeout(250)
         # o bloco fecha pelo título, com o escolhido ao lado; o aparelho lembra
-        await a.locator(".agrupar-l").click(); await A.wait_for_timeout(250)
-        check(await a.locator(".agrupar-seg").count() == 0 and (await a.locator(".agrupar-val").inner_text()).strip() == "· Repete", "fechado, o escolhido ao lado")
+        await a.locator(".grouping-l").click(); await A.wait_for_timeout(250)
+        check(await a.locator(".grouping-seg").count() == 0 and (await a.locator(".grouping-val").inner_text()).strip() == "· Repete", "fechado, o escolhido ao lado")
         await A.reload(); await A.wait_for_timeout(1500)
         await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(300)
         await open_more(a, "Rotinas"); await A.wait_for_timeout(800)
-        check(await a.locator(".agrupar.fechado").count() == 1 and await a.locator(".cat-grp").count() > 0, "o aparelho lembra a escolha e o bloco fechado")
-        await a.locator(".agrupar-l").click(); await A.wait_for_timeout(250)
+        check(await a.locator(".grouping.is-closed").count() == 1 and await a.locator(".cat-grp").count() > 0, "o aparelho lembra a escolha e o bloco fechado")
+        await a.locator(".grouping-l").click(); await A.wait_for_timeout(250)
         # o Selecionar continua valendo nos grupos
         await a.locator(".sel-start").click(); await A.wait_for_timeout(300)
         await a.locator(".cat-grp .cat-row").first.click(); await A.wait_for_timeout(200)
@@ -85,7 +85,7 @@ async def main():
         await A.set_viewport_size({"width": 320, "height": 760}); await A.wait_for_timeout(300)
         check(not await A.evaluate("() => document.documentElement.scrollWidth > innerWidth"), "320 px: nada passa da largura")
         await A.screenshot(path=f"{SP}/shots/cragr-320.png")
-        await a.locator(".agrupar-seg button", has_text="Tipo").click(); await A.wait_for_timeout(300)
+        await a.locator(".grouping-seg button", has_text="Tipo").click(); await A.wait_for_timeout(300)
         check(await a.locator("#cat-rotina").count() == 1, "de volta ao Tipo")
         check(not errs, f"sem erros na tela ({errs[:2]})")
         await b.close()

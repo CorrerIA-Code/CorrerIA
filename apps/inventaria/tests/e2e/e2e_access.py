@@ -3,9 +3,9 @@ pode abrir. Dados inventados."""
 from e2e_lib import CONTRAST, OVERFLOW, SIZES, FakeHA, main
 
 SIZES.setdefault("cel390", (390, 844, True))
-NAMES = "[...document.querySelectorAll('#p-acesso .quem-p')].map(b => [b.innerText.trim(), b.getAttribute('aria-pressed'), b.disabled])"
-SIDE = """(() => { const g = document.querySelector('#p-acesso .quem').getBoundingClientRect(), m = {};
-  document.querySelectorAll('#p-acesso .quem-p').forEach(b => { const r = b.getBoundingClientRect(); m[Math.round(r.top)] = Math.max(m[Math.round(r.top)] || 0, r.right); });
+NAMES = "[...document.querySelectorAll('#p-acesso .who-p')].map(b => [b.innerText.trim(), b.getAttribute('aria-pressed'), b.disabled])"
+SIDE = """(() => { const g = document.querySelector('#p-acesso .who').getBoundingClientRect(), m = {};
+  document.querySelectorAll('#p-acesso .who-p').forEach(b => { const r = b.getBoundingClientRect(); m[Math.round(r.top)] = Math.max(m[Math.round(r.top)] || 0, r.right); });
   return Object.values(m).every(d => Math.abs(d - g.right) < 1.5); })()"""
 
 
@@ -20,7 +20,7 @@ async def body(r, p):
         await r.open(pg, "#/config/opcoes", "#p-acesso .seg")
         r.eq(await pg.evaluate("[...document.querySelectorAll('#p-acesso .seg button')].map(b => [b.innerText.trim(), b.getAttribute('aria-pressed')])"), [["Todos da casa", "true"], ["Só alguns", "false"]], f"{size}: como nasce no teste")
         await pg.click('#p-acesso [data-act="acesso-todos"][data-v=""]')
-        await pg.wait_for_selector("#p-acesso .quem-p")
+        await pg.wait_for_selector("#p-acesso .who-p")
         r.eq(await pg.evaluate(NAMES), [["Ana", "true", True], ["Beto", "false", False], ["Tablet da sala", "false", False]], f"{size}: quem administra sempre")
         await pg.click('#p-acesso [data-id="u-beto"]')
         await pg.wait_for_selector('#p-acesso [data-id="u-beto"][aria-pressed="true"]')
@@ -29,7 +29,7 @@ async def body(r, p):
         await pg.wait_for_timeout(500)
         r.check(await pg.evaluate(SIDE), f"{size}: os nomes vão até a borda")
         r.check(await pg.evaluate(OVERFLOW), f"{size}: nada passa da largura")
-        r.check(min(await pg.evaluate(CONTRAST, ["#p-acesso .quem-p", "#p-acesso .help", "#p-acesso .seg button"])) >= 4.5, f"{size}: contraste")
+        r.check(min(await pg.evaluate(CONTRAST, ["#p-acesso .who-p", "#p-acesso .help", "#p-acesso .seg button"])) >= 4.5, f"{size}: contraste")
         await pg.locator("#p-acesso").scroll_into_view_if_needed()
         await r.shot(pg, f"acesso-{size}-{theme_name}")
         await ctx.close()

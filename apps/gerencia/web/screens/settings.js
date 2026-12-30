@@ -74,7 +74,7 @@ export function moreAppearance() {
   const color = currentAppColor(), themeName = themeHere();
   return html`<section class="card" id="tema">${moreHeader('contrast', 'Tema')}
       ${moreLead('Cada aparelho guarda a sua escolha.')}
-      <div class="seg temas" role="radiogroup" aria-label="Tema">${[['auto', 'Sistema', 'smartphone'], ['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon']].map(([k, n, i]) =>
+      <div class="seg theme-list" role="radiogroup" aria-label="Tema">${[['auto', 'Sistema', 'smartphone'], ['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon']].map(([k, n, i]) =>
         html`<button role="radio" aria-checked="${themeName === k}" class="${themeName === k ? 'on' : ''}" data-a="tema" data-v="${k}">${ic(i)}<span>${n}</span></button>`)}</div></section>
     <section class="card" id="cor">${moreHeader('palette', 'Cor do módulo')}
       ${moreLead('Vale para todos os aparelhos.')}
@@ -90,15 +90,15 @@ export const beforeTxt = n => n ? `${n} dia${n === 1 ? '' : 's'} antes` : 'No di
 function timeChoice(k, isValid) {
   const other = !NOTICE_HOURS.includes(isValid), hourList = Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
   if (!hourList.includes(isValid)) hourList.push(isValid), hourList.sort();
-  return html`<div class="campo esc-hora">${fieldLabel('clock', 'Horário')}<div class="seg mini" data-sc-grade role="radiogroup" aria-label="Horário">${NOTICE_HOURS.map(h =>
+  return html`<div class="form-field choose-time">${fieldLabel('clock', 'Horário')}<div class="seg mini" data-choice-grid role="radiogroup" aria-label="Horário">${NOTICE_HOURS.map(h =>
     html`<button class="${h === isValid ? 'on' : ''}" role="radio" aria-checked="${h === isValid}" data-a="aviso-hora" data-k="${k}" data-v="${h}">${ic('clock', 'ic-s')}${h}</button>`)}${
     btOther(other, { role: 'radio', 'aria-checked': other, 'data-a': 'aviso-hora', 'data-k': k, 'data-v': other ? isValid : '20:00' })}</div>${
-    other ? html`<div class="outro-n"><select class="inp" data-aviso-hora="${k}" aria-label="Outro horário">${hourList.map(x => html`<option value="${x}" .selected=${live(x === isValid)}>${x}</option>`)}</select></div>` : ''}</div>`;
+    other ? html`<div class="other-n"><select class="inp" data-aviso-hora="${k}" aria-label="Outro horário">${hourList.map(x => html`<option value="${x}" .selected=${live(x === isValid)}>${x}</option>`)}</select></div>` : ''}</div>`;
 }
 function accountsNotice() {
   const a = S.d.ajustes, on = a.conta_aviso === true;
   return chunks([keyRow('conta_aviso', on, 'Avisar no celular', 'As contas que vencem e as atrasadas, numa mensagem por dia.'), on ? subOptions(html`${timeChoice('conta_aviso_hora', a.conta_aviso_hora || '09:00')}
-      <div class="campo esc-dias">${fieldLabel('calendar', 'Quantos dias antes')}${daysChoice('conta_aviso_dias', 'conta-dias', COUNT_DAYS, a.conta_aviso_dias ?? 1, 'Quantos dias antes', '', '', ' antes')}</div>
+      <div class="form-field choose-days">${fieldLabel('calendar', 'Quantos dias antes')}${daysChoice('conta_aviso_dias', 'conta-dias', COUNT_DAYS, a.conta_aviso_dias ?? 1, 'Quantos dias antes', '', '', ' antes')}</div>
       ${whoGets('conta_aviso_para', true, 'contas')}`) : '']);
 }
 const investNotice = () => chunks([keyRow('inv_aviso', S.d.ajustes.inv_aviso === true, 'Avisar no celular', 'Os investimentos que vencem: 7 dias antes e no dia, às 9h.'), S.d.ajustes.inv_aviso === true ? subOptions(whoGets('inv_aviso_para', true, 'investimentos')) : '']);
@@ -130,27 +130,27 @@ export function moreOptions() {
 const CLOSE_OPS = [['ultimo', 'No último dia', 'calendar'], ['dia', 'Num dia fixo', 'calendar-days'], ['salario', 'No salário', 'wallet']];
 function closeOptions() {
   const a = S.d.ajustes, mode = ['dia', 'salario'].includes(a.mes_fecha) ? a.mes_fecha : 'ultimo';
-  const sec = html`<div class="seg comp-seg" role="radiogroup" aria-label="O mês fecha">${CLOSE_OPS.map(([k, n, i]) =>
+  const sec = html`<div class="seg composition-seg" role="radiogroup" aria-label="O mês fecha">${CLOSE_OPS.map(([k, n, i]) =>
     html`<button class="${k === mode ? 'on' : ''}" role="radio" aria-checked="${k === mode}" data-a="comp-modo" data-v="${k}">${ic(i, 'ic-s')}${n}</button>`)}</div>`;
-  let h = html`<div class="linha-sw sem-sw"><div>${rowTitle('calendar-days', 'O mês fecha')}<span>O Caixa, o Fluxo e o Fim do mês contam o mês até esse dia.</span></div></div>${sec}`;
-  if (mode === 'ultimo') return html`<div class="comp-campo">${h}</div>`;
+  let h = html`<div class="line-sw no-sw"><div>${rowTitle('calendar-days', 'O mês fecha')}<span>O Caixa, o Fluxo e o Fim do mês contam o mês até esse dia.</span></div></div>${sec}`;
+  if (mode === 'ultimo') return html`<div class="composition-field">${h}</div>`;
   let sub = '';
   if (mode === 'dia') {
     const d = closesCfg().dia;
-    sub = html`<div class="campo">${fieldLabel('calendar', 'Dia', 'comp-dia')}<select class="inp" id="comp-dia" data-comp="dia" aria-label="Dia em que o mês fecha">${
+    sub = html`<div class="form-field">${fieldLabel('calendar', 'Dia', 'composition-day')}<select class="inp" id="composition-day" data-comp="dia" aria-label="Dia em que o mês fecha">${
       Array.from({ length: 28 }, (_, k) => k + 1).map(n => html`<option value="${n}" .selected=${live(n === d)}>Dia ${n}</option>`)}</select></div>`;
   } else {
     const recs = recurringReceipts(), v = a.mes_fixo || '';
-    sub = recs.length ? html`<div class="campo">${fieldLabel('repeat', 'Recebimento', 'comp-rec')}<select class="inp" id="comp-rec" data-comp="fixo" aria-label="Recebimento do salário">
+    sub = recs.length ? html`<div class="form-field">${fieldLabel('repeat', 'Recebimento', 'composition-rec')}<select class="inp" id="composition-rec" data-comp="fixo" aria-label="Recebimento do salário">
         <option value="" .selected=${live(!recs.some(r => r.id === v))}>Escolha</option>${recs.map(r => html`<option value="${r.id}" .selected=${live(r.id === v)}>${r.descricao || 'Recebimento'} · todo dia ${+r.dia || 1}</option>`)}</select></div>`
-      : html`<p class="nota">Cadastre o salário como um recebimento fixo, em Mais › Fixos, para escolher aqui.</p>`;
+      : html`<p class="note-text">Cadastre o salário como um recebimento fixo, em Mais › Fixos, para escolher aqui.</p>`;
   }
   if (compOn()) {
     const ym = compToday(), end = endComp(ym), nm = LONG_MONTHS[+ym.slice(5) - 1];
-    sub = doMerge(sub, html`<p class="comp-ex">${ic('info', 'ic-s')}<span>Agora: <b>${capitalize(nm)}, de ${rangeComp(ym)}</b>. ${closesCfg().modo === 'salario'
+    sub = doMerge(sub, html`<p class="composition-ex">${ic('info', 'ic-s')}<span>Agora: <b>${capitalize(nm)}, de ${rangeComp(ym)}</b>. ${closesCfg().modo === 'salario'
       ? `O salário que entra em ${monthDay(end)} paga o que vence até lá: entra em ${nm}.` : `O que vence até ${monthDay(end)} entra em ${nm}.`}</span></p>`);
   }
-  return html`<div class="comp-campo">${h}${subOptions(sub)}</div>`;
+  return html`<div class="composition-field">${h}${subOptions(sub)}</div>`;
 }
 /* Os logins do Home Assistant que abrem o GerencIA. Só quem administra vê e muda; quem administra entra sempre. O servidor confere cada pedido (o
    access_control.py). */
@@ -160,12 +160,12 @@ function accessOptions() {
   if (A === undefined && !MISSING.has('acesso')) loadAccess();
   if (A && !A.administra) return '';
   let h = doMerge(moreHeader('lock', 'Quem abre este módulo'));
-  if (!A) return html`<section class="card" id="op-acesso">${h}${missingCard('acesso') || html`<p class="nota">Procurando os logins da casa…</p>`}</section>`;
+  if (!A) return html`<section class="card" id="op-acesso">${h}${missingCard('acesso') || html`<p class="note-text">Procurando os logins da casa…</p>`}</section>`;
   h = doMerge(h, html`<div class="seg" role="radiogroup" aria-label="Quem abre este módulo">${[[true, 'users', 'Todos da casa'], [false, 'user', 'Só alguns']].map(([k, i, n]) =>
     html`<button class="${A.todos === k ? 'on' : ''}" role="radio" aria-checked="${A.todos === k}" data-a="acesso-todos" data-v="${k ? 1 : ''}">${ic(i, 'ic-s')}${n}</button>`)}</div>`);
-  h = doMerge(h, (!A.todos) ? subOptions(html`<div class="campo"><label>${ic('users', 'ic-s')}Quem pode abrir</label><div class="chips c2">${A.logins.map(u =>
-    html`<button class="chip quem-p${u.pode ? ' on' : ''}" data-a="acesso-quem" data-v="${u.id}" aria-pressed="${u.pode}" ?disabled=${u.admin}>${ic(u.admin ? 'lock' : 'user', 'ic-s')}<span>${u.nome}</span></button>`)}</div>
-    <p class="nota">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div>`) : '');
+  h = doMerge(h, (!A.todos) ? subOptions(html`<div class="form-field"><label>${ic('users', 'ic-s')}Quem pode abrir</label><div class="chips c2">${A.logins.map(u =>
+    html`<button class="chip who-p${u.pode ? ' on' : ''}" data-a="acesso-quem" data-v="${u.id}" aria-pressed="${u.pode}" ?disabled=${u.admin}>${ic(u.admin ? 'lock' : 'user', 'ic-s')}<span>${u.nome}</span></button>`)}</div>
+    <p class="note-text">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div>`) : '');
   return html`<section class="card" id="op-acesso">${h}</section>`;
 }
 function loadAccess() {
@@ -179,8 +179,8 @@ function shortcutOptions() {
   if (!S.atalho) return '';
   return html`<section class="card" id="op-atalho">${moreHeader('smartphone', 'Atalho no celular')}
     ${moreLead('Um ícone na tela inicial do celular que abre o GerencIA direto.')}
-    <ol class="passos"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
-    <div class="campo"><label class="lbl" for="op-atalho-c">Caminho</label><div class="copiar"><input id="op-atalho-c" class="inp" readonly .value=${valorVivo(S.atalho)}><button class="btn out" data-a="copiar" data-v="op-atalho-c">${ic('copy', 'ic-s')}Copiar</button></div></div></section>`;
+    <ol class="instructions"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
+    <div class="form-field"><label class="lbl" for="op-shortcut-c">Caminho</label><div class="copy-button"><input id="op-shortcut-c" class="inp" readonly .value=${valorVivo(S.atalho)}><button class="btn out" data-a="copiar" data-v="op-shortcut-c">${ic('copy', 'ic-s')}Copiar</button></div></div></section>`;
 }
 // Copiar um texto que não está num campo: sem a área de transferência (http), vai por um campo escondido
 export async function copyText(t, msg) {
@@ -224,7 +224,7 @@ function emailOptions() {
 // o que só vale com a chave de cima ligada fica num quadro recuado, logo abaixo dela
 export const subOptions = body => html`<div class="sub-op"><div class="sub-box">${body}</div></div>`;
 // Numa janela, a chave que não é de um campo fica no campo Opções, o último antes do pé, no quadro recuado; fechado, ele diz as que estão ligadas
-export const optionsField = rows => html`<div class="campo" data-opcoes><div class="lbl">Opções</div>${subOptions(rows)}</div>`;
+export const optionsField = rows => html`<div class="form-field" data-options><div class="lbl">Opções</div>${subOptions(rows)}</div>`;
 const TIPS_FREQ = { semana: ['Toda semana', 7], quinzena: ['A cada 15 dias', 15], mes: ['Todo mês', 30] };
 // A frequência das dicas é uma das três ou, no Outro, os dias (os de uma das três voltam a ser ela)
 export const tipsFreq = v => TIPS_FREQ[v] ? v : Object.keys(TIPS_FREQ).find(k => TIPS_FREQ[k][1] === +v) || +v;
@@ -237,17 +237,17 @@ export function whoGets(key = 'dicas_para', testar = true, kind = '') {
   const me = P && P.pessoas ? P.pessoas.find(p => p.eu) : null;
   const why = !P || !P.pessoas ? (P && P.erro) || '' : noNotice(me);
   let h = doMerge(html`<label>${ic('users', 'ic-s')}Quem recebe</label>`);
-  if (P === undefined) h = doMerge(h, missingCard('pessoas') || html`<p class="nota">Procurando as pessoas da casa…</p>`);
-  else if (!P || !P.pessoas) h = doMerge(h, html`<p class="nota">${(P && P.erro) || 'Não consegui ver as pessoas da casa.'}</p>`);
-  else if (!P.pessoas.length) h = doMerge(h, html`<p class="nota">${ofHome().ha ? 'Nenhuma pessoa da casa no Home Assistant.' : 'Nenhuma pessoa cadastrada no site.'}</p>`);
+  if (P === undefined) h = doMerge(h, missingCard('pessoas') || html`<p class="note-text">Procurando as pessoas da casa…</p>`);
+  else if (!P || !P.pessoas) h = doMerge(h, html`<p class="note-text">${(P && P.erro) || 'Não consegui ver as pessoas da casa.'}</p>`);
+  else if (!P.pessoas.length) h = doMerge(h, html`<p class="note-text">${ofHome().ha ? 'Nenhuma pessoa da casa no Home Assistant.' : 'Nenhuma pessoa cadastrada no site.'}</p>`);
   else {
     // Os botões das pessoas de todo o app (o .chip, com a cor de cada uma), o «sem celular» embaixo do nome
-    h = doMerge(h, html`<div class="chips c2">${P.pessoas.map(p => { const c = hexOfColor(p.cor), on = to.has(p.id); return html`<button class="chip quem-p${on ? ' on' : ''}${c ? ' pcor' : ''}" data-a="aviso-pessoa" data-k="${key}" data-v="${p.id}" aria-pressed="${on}" style=${c ? `--c:${c}` : nothing}>${c ? html`<span class="bol"></span>` : ic('user', 'ic-s')}<span>${p.nome}${p.celular ? '' : html`<small>sem celular</small>`}</span></button>`; })}</div>`);
+    h = doMerge(h, html`<div class="chips c2">${P.pessoas.map(p => { const c = hexOfColor(p.cor), on = to.has(p.id); return html`<button class="chip who-p${on ? ' on' : ''}${c ? ' pcor' : ''}" data-a="aviso-pessoa" data-k="${key}" data-v="${p.id}" aria-pressed="${on}" style=${c ? `--c:${c}` : nothing}>${c ? html`<span class="boleto"></span>` : ic('user', 'ic-s')}<span>${p.nome}${p.celular ? '' : html`<small>sem celular</small>`}</span></button>`; })}</div>`);
     const without = P.pessoas.filter(p => to.has(p.id) && !p.celular).map(p => p.nome);
-    h = doMerge(h, without.length ? html`<p class="nota">Sem celular para ${joinAnd(without)}: ${ofHome().comoLigar}</p>` : '');
+    h = doMerge(h, without.length ? html`<p class="note-text">Sem celular para ${joinAnd(without)}: ${ofHome().comoLigar}</p>` : '');
   }
   // O porquê do Testar desligado numa nota embaixo, com os textos do CorrerIA (no celular o title não aparece)
-  return html`<div class="campo">${h}</div>${testar ? html`<button class="btn out op-testar" data-a="aviso-testar" data-v=${kind || nothing} ?disabled=${!(me && me.celular)}>${ic('send')}Testar no meu celular</button>${why ? html`<p class="nota op-porque">${why}</p>` : ''}` : ''}`;
+  return html`<div class="form-field">${h}</div>${testar ? html`<button class="btn out op-test" data-a="aviso-testar" data-v=${kind || nothing} ?disabled=${!(me && me.celular)}>${ic('send')}Testar no meu celular</button>${why ? html`<p class="note-text op-why">${why}</p>` : ''}` : ''}`;
 }
 export function loadNoticePeople() {
   if (S.avisoPedido) return S.avisoPedido;

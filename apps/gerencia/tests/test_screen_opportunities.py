@@ -27,17 +27,17 @@ class OpportunityScreen(MoreScreen):
 
     def group(self, g):
         """[(nome, taxa, o que vem embaixo da taxa, quanto rende perto do seu melhor, no alvo)] de uma família."""
-        return self.js("""[...document.querySelectorAll(`#oportunidades .op-grupo[data-grupo="${a}"] .op-row`)].map(r => [
+        return self.js("""[...document.querySelectorAll(`#oportunidades .op-group[data-grupo="${a}"] .op-row`)].map(r => [
             r.querySelector('.op-t b').textContent, r.querySelector('.op-v b').textContent,
-            (r.querySelector('.op-v small') || {}).textContent || '', (r.querySelector('.op-dif') || {}).textContent || '',
-            r.classList.contains('passa')])""", g)
+            (r.querySelector('.op-v small') || {}).textContent || '', (r.querySelector('.op-difference') || {}).textContent || '',
+            r.classList.contains('exceeds')])""", g)
 
 
 class TestCard(OpportunityScreen):
     def test_as_tres_familias_com_as_melhores_taxas(self):
         self.open_invest()
         self.assertEqual(self.text("#oportunidades h2"), "Oportunidades")
-        self.assertEqual(self.texts("#oportunidades .op-grupo-h > b"), ["Pós-fixado", "Prefixado", "IPCA+"])
+        self.assertEqual(self.texts("#oportunidades .op-group-h > b"), ["Pós-fixado", "Prefixado", "IPCA+"])
         self.assertEqual(self.group("pos"), [["Tesouro Selic 2031", "Selic + 0,09%", "101,5% do CDI", "R$ 28 a menos que o seu melhor", False],
                                              ["Tesouro Reserva 2036", "Selic", "100,7% do CDI", "R$ 37 a menos que o seu melhor", False]],
                          "perto do seu CDB de 104% (o de terceiros, de 200%, não conta como seu)")
@@ -45,7 +45,7 @@ class TestCard(OpportunityScreen):
                                              ["Tesouro Prefixado 2029", "13,42% ao ano", "", "", False]], "sem prefixado seu: sem comparação")
         self.assertEqual([r[0] for r in self.group("ipca")], ["Tesouro IPCA+ 2032", "Tesouro IPCA+ 2040", "Tesouro IPCA+ com Juros Semestrais 2045"])
         self.assertTrue(self.group("ipca")[0][3].endswith("a mais que o seu melhor"))
-        self.assertIn("Tesouro Direto: taxas de hoje", self.text("#oportunidades .dica-quando"))
+        self.assertIn("Tesouro Direto: taxas de hoje", self.text("#oportunidades .tip-when"))
         # Com as taxas de hoje, a bolinha verde (a dos Índices de mercado), sem o relógio
         self.assertIn("ok", self.pg.get_attribute("#oportunidades .td-st", "class"))
         self.assertEqual(self.js("getComputedStyle(document.querySelector('#oportunidades .td-st .pt')).backgroundColor"),
@@ -80,41 +80,41 @@ class TestCard(OpportunityScreen):
 
     def test_ver_mais_e_ver_menos(self):
         self.open_invest()
-        self.assertEqual(self.account("#oportunidades .op-todas"), 0, "nenhuma família com mais de 3")
+        self.assertEqual(self.account("#oportunidades .op-all"), 0, "nenhuma família com mais de 3")
         self.open_invest(sunshine=True)
-        self.assertEqual(self.text("#oportunidades .op-todas"), "Ver mais 2")
+        self.assertEqual(self.text("#oportunidades .op-all"), "Ver mais 2")
         self.click('#oportunidades [data-a="op-todas"]')
         self.assertEqual(len(self.group("pos")), 5)
-        self.assertEqual(self.text("#oportunidades .op-todas"), "Ver menos")
+        self.assertEqual(self.text("#oportunidades .op-all"), "Ver menos")
 
     def test_1_131_os_grupos_fecham_com_abrir_e_fechar_tudo(self):
         # os grupos das Oportunidades fecham, com o Abrir tudo e o Fechar tudo
         self.open_invest()
-        self.assertEqual(self.texts("#oportunidades .op-grupo-h > span"), ["2 ofertas", "2 ofertas", "3 ofertas"])
+        self.assertEqual(self.texts("#oportunidades .op-group-h > span"), ["2 ofertas", "2 ofertas", "3 ofertas"])
         self.click('#oportunidades [data-a="op-grupo"][data-v="pre"]')
         self.assertEqual(self.group("pre"), [], "fechado, sem as linhas")
         self.assertEqual(self.pg.get_attribute('#oportunidades [data-v="pre"]', "aria-expanded"), "false")
         self.assertEqual(len(self.group("pos")), 2, "os outros continuam abertos")
         # O Abrir tudo no título do cartão, à direita (numa tela estreita, só o ícone: o nome no aria-label)
-        self.assertEqual(self.account("#oportunidades > .mais-head > .dobrar-tudo.dt-rot"), 1)
-        self.assertEqual(self.pg.get_attribute("#oportunidades .dobrar-tudo", "aria-label"), "Fechar tudo")
-        self.click("#oportunidades .dobrar-tudo")
+        self.assertEqual(self.account("#oportunidades > .more-head > .fold-all-button.dt-rot"), 1)
+        self.assertEqual(self.pg.get_attribute("#oportunidades .fold-all-button", "aria-label"), "Fechar tudo")
+        self.click("#oportunidades .fold-all-button")
         self.pg.wait_for_function("document.querySelectorAll('#oportunidades .op-row').length === 0")
-        self.assertEqual(self.pg.get_attribute("#oportunidades .dobrar-tudo", "aria-label"), "Abrir tudo")
-        self.assertEqual(self.js("document.querySelector('#oportunidades').classList.contains('fechada')"), False, "o toque no botão não fecha o cartão")
-        self.click("#oportunidades .dobrar-tudo")
-        self.pg.wait_for_function("document.querySelectorAll('#oportunidades .op-grupo.fechado').length === 0")
+        self.assertEqual(self.pg.get_attribute("#oportunidades .fold-all-button", "aria-label"), "Abrir tudo")
+        self.assertEqual(self.js("document.querySelector('#oportunidades').classList.contains('folded')"), False, "o toque no botão não fecha o cartão")
+        self.click("#oportunidades .fold-all-button")
+        self.pg.wait_for_function("document.querySelectorAll('#oportunidades .op-group.is-closed').length === 0")
         self.assertEqual(len(self.group("ipca")), 3)
 
     def test_1_131_o_x_tira_o_alvo(self):
         # um X para limpar o alvo
         self.open_invest(op_pre=13.5)
-        self.assertEqual(self.account('#oportunidades .op-alvo-x'), 1, "só no grupo com alvo")
+        self.assertEqual(self.account('#oportunidades .op-target-x'), 1, "só no grupo com alvo")
         self.click('#oportunidades [data-a="op-alvo-limpar"][data-k="op_pre"]')
         self.wait()
         self.assertIsNone(self.data()["ajustes"]["op_pre"])
         self.assertEqual(self.wait_for_notice("Alvo tirado"), "Alvo tirado")
-        self.assertEqual(self.account('#oportunidades .op-alvo-x'), 0)
+        self.assertEqual(self.account('#oportunidades .op-target-x'), 0)
         self.assertEqual(self.pg.input_value('[data-op-alvo="op_pre"]'), "")
 
     def test_ofertas_das_paginas_com_o_equivalente_em_cdb(self):
@@ -124,8 +124,8 @@ class TestCard(OpportunityScreen):
         self.assertTrue(pos[0][3].endswith("a mais que o seu melhor"))
         self.assertEqual(pos[1][:3], ["LCA Banco Sol", "94% do CDI", "como CDB de 113,9%"], "isenta: a LCA de 94% vale um CDB de 113,9% (IR de 17,5% até o vencimento)")
         self.assertIn("bancosol.exemplo · vence 06/11/2028", self.row("#oportunidades .op-row", "CDB Banco Sol"))
-        self.assertEqual(self.text("#oportunidades .op-bancos"), "Ofertas dos seus bancos: Banco Sol (3 ofertas).")
-        self.assertEqual(self.text("#oportunidades .op-sem"), "Sem página de ofertas: Banco Azul, Banco Verde.")
+        self.assertEqual(self.text("#oportunidades .op-banks"), "Ofertas dos seus bancos: Banco Sol (3 ofertas).")
+        self.assertEqual(self.text("#oportunidades .op-none"), "Sem página de ofertas: Banco Azul, Banco Verde.")
         cx = self.group("pos")[2]
         self.assertEqual(cx[:2], ["Caixinha (Banco Sol)", "112% do CDI"])
         self.assertIn("liquidez diária · clientes Sol Mais", self.row("#oportunidades .op-row", "Caixinha"), "a condição da taxa")
@@ -144,11 +144,11 @@ class TestCard(OpportunityScreen):
         """Os bancos sem página vão para a busca na internet; a linha diz quantas cada um teve, e a oferta diz de qual banco e onde foi vista."""
         self.search()
         self.open_invest()
-        self.assertEqual(self.text("#oportunidades .op-busca"), "Pela busca na internet: Banco Azul (1 oferta), Banco Verde (nenhuma oferta).")
-        self.assertEqual(self.account("#oportunidades .op-sem"), 0, "no lugar do Sem página de ofertas")
+        self.assertEqual(self.text("#oportunidades .op-search"), "Pela busca na internet: Banco Azul (1 oferta), Banco Verde (nenhuma oferta).")
+        self.assertEqual(self.account("#oportunidades .op-none"), 0, "no lugar do Sem página de ofertas")
         self.assertEqual(self.group("pos")[0][:2], ["CDB Banco Lua", "121% do CDI"])
         self.assertIn("Banco Azul · vista em noticias.exemplo, 01/11/2026 · vence 01/12/2028", self.row("#oportunidades .op-row", "CDB Banco Lua"))
-        self.click('#oportunidades .op-busca [data-a="banco"]')
+        self.click('#oportunidades .op-search [data-a="banco"]')
         self.assertEqual(self.sheet(), "Editar banco", "o nome abre o banco")
         self.go_back()
 
@@ -157,11 +157,11 @@ class TestCard(OpportunityScreen):
                           ("erro_ia", "A IA não respondeu."), ("nao_confere", "As taxas achadas não bateram com as páginas."), ("sem_ofertas", "Nenhuma oferta achada.")):
             self.search(st, False)
             self.open_invest()
-            self.assertEqual(self.text("#oportunidades .op-busca"), "Pela busca na internet: Banco Azul, Banco Verde. " + sentence)
-            self.assertEqual("erro" in self.pg.get_attribute("#oportunidades .op-busca", "class"), st in ("sem_busca", "erro_ia"))
+            self.assertEqual(self.text("#oportunidades .op-search"), "Pela busca na internet: Banco Azul, Banco Verde. " + sentence)
+            self.assertEqual("error" in self.pg.get_attribute("#oportunidades .op-search", "class"), st in ("sem_busca", "erro_ia"))
         self.search("pendente", False)
         self.open_invest()
-        self.assertEqual(self.text("#oportunidades .op-busca"), "Pela busca na internet: Banco Azul, Banco Verde.")
+        self.assertEqual(self.text("#oportunidades .op-search"), "Pela busca na internet: Banco Azul, Banco Verde.")
 
     def test_a_page_that_needs_a_browser(self):
         self.open_invest()
@@ -176,41 +176,41 @@ class TestCard(OpportunityScreen):
         pos = self.group("pos")
         self.assertEqual([(r[0], r[4]) for r in pos], [("CDB Banco Sol", True), ("LCA Banco Sol", True), ("Caixinha (Banco Sol)", True)],
                          "acima do seu CDB de 104%")
-        self.assertIn("Melhor que os seus", self.row("#oportunidades .op-row.passa", "CDB Banco Sol"))
+        self.assertIn("Melhor que os seus", self.row("#oportunidades .op-row.exceeds", "CDB Banco Sol"))
         self.assertEqual([r[4] for r in self.group("ipca")], [True, True, True], "acima do seu IPCA + 6,20%")
         self.assertEqual([r[4] for r in self.group("pre")], [False, False], "sem prefixado seu: nada")
-        self.assertIn("Sem alvo, vale o que render mais que os seus.", self.text("#oportunidades .painel-lead"))
+        self.assertIn("Sem alvo, vale o que render mais que os seus.", self.text("#oportunidades .panel-intro"))
 
     def test_as_ofertas_vem_dos_bancos(self):
         nubank = {"id": "b-nu", "nome": "Nubank", "cor": "#8A05BE", "contas": [{"id": "k-nu", "pessoa": "Ana", "cartao": False, "fechamento": 1, "vencimento": 10}]}
         self.open_(base(bancos=[nubank, BANKS[0]], investimentos=INVS, ajustes={"corrigir": True}), ui=INVEST)
         self.pg.wait_for_selector("#oportunidades .op-row")
         self.assertEqual(self.account("#op-url, #oportunidades .op-sug, #oportunidades .op-pag"), 0, "sem lista de páginas para pôr à mão")
-        self.assertEqual(self.text("#oportunidades .op-bancos"), "Ofertas dos seus bancos: Nubank (3 ofertas).", "a página pronta do Nubank, pelo nome")
-        self.assertEqual(self.text("#oportunidades .op-sem"), "Sem página de ofertas: Banco Azul.")
-        self.assertTrue(self.text("#oportunidades .painel-lead").startswith("Taxas de hoje do Tesouro Direto e dos seus bancos, perto"))
+        self.assertEqual(self.text("#oportunidades .op-banks"), "Ofertas dos seus bancos: Nubank (3 ofertas).", "a página pronta do Nubank, pelo nome")
+        self.assertEqual(self.text("#oportunidades .op-none"), "Sem página de ofertas: Banco Azul.")
+        self.assertTrue(self.text("#oportunidades .panel-intro").startswith("Taxas de hoje do Tesouro Direto e dos seus bancos, perto"))
         # o banco sem página abre o formulário dele, com o campo da página
-        self.click('#oportunidades .op-sem [data-a="banco"]')
+        self.click('#oportunidades .op-none [data-a="banco"]')
         self.assertEqual(self.sheet(), "Editar banco")
-        self.assertEqual(self.pg.get_attribute("#b-ofertas", "placeholder"), "https://…")
-        self.fill_in("#b-ofertas", "não é endereço")
-        self.click('#folhas [data-a="b-salvar"]:not([data-mais])')
-        self.assertEqual(self.text("#folhas .campo .msg-erro"), "Use o endereço da página, começando com https://")
-        self.fill_in("#b-ofertas", "bancoazul.exemplo/cdb")
-        self.click('#folhas [data-a="b-salvar"]:not([data-mais])')
+        self.assertEqual(self.pg.get_attribute("#b-offers", "placeholder"), "https://…")
+        self.fill_in("#b-offers", "não é endereço")
+        self.click('#sheets [data-a="b-salvar"]:not([data-mais])')
+        self.assertEqual(self.text("#sheets .form-field .msg-error"), "Use o endereço da página, começando com https://")
+        self.fill_in("#b-offers", "bancoazul.exemplo/cdb")
+        self.click('#sheets [data-a="b-salvar"]:not([data-mais])')
         self.wait()
         self.assertIsNone(self.sheet())
         self.assertEqual(self.data()["bancos"][1]["ofertas"], "https://bancoazul.exemplo/cdb", "o https:// entra sozinho")
-        self.pg.wait_for_function("() => (document.querySelector('#oportunidades .op-bancos') || {}).textContent.includes('Banco Azul (3')")
-        self.assertEqual(self.text("#oportunidades .op-bancos"), "Ofertas dos seus bancos: Nubank (3 ofertas), Banco Azul (3 ofertas).")
-        self.assertEqual(self.account("#oportunidades .op-sem"), 0)
+        self.pg.wait_for_function("() => (document.querySelector('#oportunidades .op-banks') || {}).textContent.includes('Banco Azul (3')")
+        self.assertEqual(self.text("#oportunidades .op-banks"), "Ofertas dos seus bancos: Nubank (3 ofertas), Banco Azul (3 ofertas).")
+        self.assertEqual(self.account("#oportunidades .op-none"), 0)
         # no Nubank, a página é a pronta
         self.js("(T.openBank('b-nu'), true)")
-        self.assertEqual(self.pg.get_attribute("#b-ofertas", "placeholder"), "Automática: nubank.com.br")
+        self.assertEqual(self.pg.get_attribute("#b-offers", "placeholder"), "Automática: nubank.com.br")
         self.go_back()
         self.open_(base(bancos=[nubank], ajustes={"corrigir": True, "ia": False}), ui={"tab": "mais", "maisTela": "bancos"})
         self.js("(T.openBank('b-nu'), true)")
-        self.assertEqual(self.account("#b-ofertas"), 0, "sem a IA, sem o campo")
+        self.assertEqual(self.account("#b-offers"), 0, "sem a IA, sem o campo")
 
     def test_igual_ao_servidor(self):
         import_server()  # com a tabela dos bancos
@@ -232,14 +232,14 @@ class TestCard(OpportunityScreen):
         self.assertEqual(self.pg.input_value("[data-op-simular]"), "10.000")
         cdb = self.row("#oportunidades .op-row", "CDB Banco Sol")
         # 118% do CDI de 13,65% = 16,107% ao ano; menos 17,5% de IR = R$ 1.329 em 1 ano; o seu CDB de 104% renderia R$ 1.171
-        self.assertEqual(self.js("[...document.querySelectorAll('#oportunidades .op-row')].filter(r => r.textContent.includes('CDB Banco Sol')).map(r => [...r.querySelectorAll('.op-ganho > *')].map(e => [e.textContent, e.className]))[0]"),
-                         [["+R$ 1.329", ""], ["em 1 ano com R$ 10 mil", ""], ["R$ 158 a mais que o seu melhor", "op-dif mais"]],
+        self.assertEqual(self.js("[...document.querySelectorAll('#oportunidades .op-row')].filter(r => r.textContent.includes('CDB Banco Sol')).map(r => [...r.querySelectorAll('.op-gain > *')].map(e => [e.textContent, e.className]))[0]"),
+                         [["+R$ 1.329", ""], ["em 1 ano com R$ 10 mil", ""], ["R$ 158 a mais que o seu melhor", "op-difference more-screen"]],
                          "o rendimento em destaque; a diferença para o seu melhor embaixo, em verde quando é a mais")
         self.assertEqual(self.js("(() => { const r = [...document.querySelectorAll('#oportunidades .op-row')].find(r => r.textContent.includes('CDB Banco Sol')); "
-                                 "const g = r.querySelector('.op-ganho'), b = g.querySelector('b'); return [Math.round(g.getBoundingClientRect().width) === Math.round(r.getBoundingClientRect().width), "
-                                 "getComputedStyle(b).color === getComputedStyle(r.querySelector('.op-dif')).color, getComputedStyle(b).color !== getComputedStyle(g.querySelector('span')).color]; })()"),
+                                 "const g = r.querySelector('.op-gain'), b = g.querySelector('b'); return [Math.round(g.getBoundingClientRect().width) === Math.round(r.getBoundingClientRect().width), "
+                                 "getComputedStyle(b).color === getComputedStyle(r.querySelector('.op-difference')).color, getComputedStyle(b).color !== getComputedStyle(g.querySelector('span')).color]; })()"),
                          [True, True, True], "na largura toda da linha, na cor de destaque")
-        self.assertEqual(self.js("[...document.querySelectorAll('#oportunidades .op-dif')].map(e => e.textContent.includes('a mais') === e.classList.contains('mais'))"
+        self.assertEqual(self.js("[...document.querySelectorAll('#oportunidades .op-difference')].map(e => e.textContent.includes('a mais') === e.classList.contains('more-screen'))"
                                  ".every(Boolean)"), True, "em verde só o que rende a mais")
         self.assertIn("Faltam R$ 50 mil para o Black no Banco Sol", cdb, "a oferta é do banco onde você tem uma meta de nível")
         self.assertNotIn("Faltam", self.row("#oportunidades .op-row", "Tesouro Prefixado 2032"), "no Tesouro, não")
@@ -255,9 +255,9 @@ class TestCard(OpportunityScreen):
 
     def test_com_a_ia_desligada_so_o_tesouro(self):
         self.open_invest(sunshine=True, ia=False)
-        self.assertEqual(self.account("#oportunidades .op-bancos, #oportunidades .op-sem"), 0)
+        self.assertEqual(self.account("#oportunidades .op-banks, #oportunidades .op-none"), 0)
         self.assertNotIn("Banco Sol", self.text("#oportunidades"))
-        self.assertTrue(self.text("#oportunidades .painel-lead").startswith("Taxas de hoje do Tesouro Direto, perto"))
+        self.assertTrue(self.text("#oportunidades .panel-intro").startswith("Taxas de hoje do Tesouro Direto, perto"))
 
 
 class TestPages(OpportunityScreen):
@@ -270,9 +270,9 @@ class TestPages(OpportunityScreen):
         self.assertEqual(self.js("window.__f"), [True])
         self.replace_api("oportunidades", "async () => ({ titulos: [], ofertas: [], paginas: [], tesouro: { erro: 'Não consegui ler as taxas do Tesouro Direto.', dia: '2026-10-30' }, conferindo: false })")
         self.js("(T.S.oport = undefined, T.render(), true)")
-        self.pg.wait_for_function("() => (document.querySelector('#oportunidades .dica-quando') || {}).textContent.includes('Não consegui')")
-        self.assertEqual(self.text("#oportunidades .dica-quando"), "Não consegui ler as taxas do Tesouro Direto. Taxas de 30/10/2026.")
-        self.assertIn("erro", self.pg.get_attribute("#oportunidades .dica-quando", "class"))
+        self.pg.wait_for_function("() => (document.querySelector('#oportunidades .tip-when') || {}).textContent.includes('Não consegui')")
+        self.assertEqual(self.text("#oportunidades .tip-when"), "Não consegui ler as taxas do Tesouro Direto. Taxas de 30/10/2026.")
+        self.assertIn("error", self.pg.get_attribute("#oportunidades .tip-when", "class"))
         self.assertEqual(self.js("document.querySelectorAll('#oportunidades .td-st .pt').length"), 0, "no erro, o alerta no lugar da bolinha")
 
 
@@ -281,8 +281,8 @@ class TestPages(OpportunityScreen):
         self.open_invest()
         self.replace_api("oportunidades", "async () => Object.assign(window.GERENCIA_TESTE.oportDemo(), { conferindo: true, progresso: { atual: 'Banco Sol', feitos: 1, total: 3 } })")
         self.js("(T.S.oport = undefined, T.render(), true)")
-        self.pg.wait_for_function("() => !!document.querySelector('#oportunidades .conf-prog')")
-        r = self.js("""(() => { const p = document.querySelector('#oportunidades .conf-prog'); return [p.querySelector('p').textContent, p.querySelector('.prog').getAttribute('aria-valuenow'),
+        self.pg.wait_for_function("() => !!document.querySelector('#oportunidades .confirm-progress')")
+        r = self.js("""(() => { const p = document.querySelector('#oportunidades .confirm-progress'); return [p.querySelector('p').textContent, p.querySelector('.program').getAttribute('aria-valuenow'),
             p.nextElementSibling && p.nextElementSibling.dataset.a]; })()""")
         self.assertEqual([" ".join(r[0].split())] + r[1:], ["Conferindo Banco Sol · 2 de 3", "33", "op-conferir"])
 
@@ -315,46 +315,46 @@ class TestPhoneNotice(OpportunityScreen):
         self.open_(base(bancos=BANKS), ui=OPTIONS)
         self.assertEqual(self.text("#op-oport h2"), "Oportunidades")
         self.assertIn("As oportunidades que passam, no horário.", self.text("#op-oport"))
-        self.assertEqual(self.account("#op-hora"), 0)
+        self.assertEqual(self.account("#op-time"), 0)
         self.click('#op-oport [data-a="ajuste"][data-k="op_aviso"]')
         self.wait()
         self.pg.wait_for_function("() => (window.GERENCIA_TESTE.S.d.ajustes.op_para || []).length === 1")
         a = self.data()["ajustes"]
         self.assertEqual((a["op_aviso"], a["op_para"]), (True, ["person.ana"]))
-        self.pg.wait_for_selector("#op-oport .quem-p")
-        self.assertEqual(self.pg.input_value("#op-hora"), "10:00")
+        self.pg.wait_for_selector("#op-oport .who-p")
+        self.assertEqual(self.pg.input_value("#op-time"), "10:00")
         self.assertEqual(self.text('#op-oport [data-a="op-testar"]'), "Testar no meu celular", "o mesmo nome dos outros avisos (padrão da família)")
-        self.assertEqual(self.js("[...document.querySelectorAll('#op-oport .op-hora-l > div > label')].map(l => l.textContent)"), ["Horário", "A cada"], "lado a lado")
+        self.assertEqual(self.js("[...document.querySelectorAll('#op-oport .op-time-l > div > label')].map(l => l.textContent)"), ["Horário", "A cada"], "lado a lado")
         # O que a seção faz fica no começo dela (antes, uma nota no fim do aviso)
-        self.assertEqual(" ".join(self.text("#op-oport .painel-lead").split()), "Avisa quando um investimento chega ao alvo ou, sem alvo, rende mais que os seus, e as assinaturas em promoção. Os alvos ficam em Mais › Índices e oportunidades.")
-        self.assertEqual(self.account("#op-oport .sub-box .nota"), 0, "sem a nota no quadro do aviso")
-        self.assertEqual(self.pg.input_value("#op-dias"), "1")
+        self.assertEqual(" ".join(self.text("#op-oport .panel-intro").split()), "Avisa quando um investimento chega ao alvo ou, sem alvo, rende mais que os seus, e as assinaturas em promoção. Os alvos ficam em Mais › Índices e oportunidades.")
+        self.assertEqual(self.account("#op-oport .sub-box .note-text"), 0, "sem a nota no quadro do aviso")
+        self.assertEqual(self.pg.input_value("#op-days"), "1")
 
     def test_horario_quem_recebe_e_testar(self):
         self.open_(base(bancos=BANKS, ajustes={"op_aviso": True, "op_para": ["person.ana"], "op_cdi": 120}), ui=OPTIONS)
-        self.pg.wait_for_selector("#op-oport .quem-p")
-        self.pg.fill("#op-dias", "3")
-        self.pg.locator("#op-dias").dispatch_event("change")
+        self.pg.wait_for_selector("#op-oport .who-p")
+        self.pg.fill("#op-days", "3")
+        self.pg.locator("#op-days").dispatch_event("change")
         self.wait()
         self.assertEqual(self.data()["ajustes"]["op_dias"], 3)
         self.assertIn("As oportunidades que passam, a cada 3 dias, no horário.", self.text("#op-oport"))
-        self.assertEqual(self.text("#op-oport .op-dias > span"), "dias")
-        self.pg.fill("#op-dias", "90")
-        self.pg.locator("#op-dias").dispatch_event("change")
+        self.assertEqual(self.text("#op-oport .op-days > span"), "dias")
+        self.pg.fill("#op-days", "90")
+        self.pg.locator("#op-days").dispatch_event("change")
         self.assertEqual(self.wait_for_notice("Use de 1"), "Use de 1 a 30 dias.")
-        self.assertEqual((self.pg.input_value("#op-dias"), self.data()["ajustes"]["op_dias"]), ("3", 3))
+        self.assertEqual((self.pg.input_value("#op-days"), self.data()["ajustes"]["op_dias"]), ("3", 3))
         # (era um campo de hora do celular, com AM/PM; agora é a caixa de seleção do app, de meia em meia hora)
-        self.assertEqual(self.js("document.querySelector('#op-hora').tagName"), "SELECT")
-        self.assertEqual(self.js("[...document.querySelector('#op-hora').options].map(o => o.value).slice(0, 3)"), ["00:00", "00:30", "01:00"])
-        self.pg.select_option("#op-hora", "08:30")
+        self.assertEqual(self.js("document.querySelector('#op-time').tagName"), "SELECT")
+        self.assertEqual(self.js("[...document.querySelector('#op-time').options].map(o => o.value).slice(0, 3)"), ["00:00", "00:30", "01:00"])
+        self.pg.select_option("#op-time", "08:30")
         self.wait()
         self.assertEqual(self.data()["ajustes"]["op_hora"], "08:30")
         self.click('#op-oport [data-a="aviso-pessoa"][data-v="person.beto"]')
         self.wait()
         self.assertEqual(self.data()["ajustes"]["op_para"], ["person.ana", "person.beto"])
         # os botões das pessoas e o A cada do mesmo tamanho (o A cada, do tamanho do Horário)
-        self.assertEqual(len(set(self.js("[...document.querySelectorAll('#op-oport .quem-p')].map(b => Math.round(b.getBoundingClientRect().width))"))), 1)
-        self.assertEqual(self.js("Math.round(document.querySelector('#op-dias').closest('.op-dias').getBoundingClientRect().width) === Math.round(document.querySelector('#op-hora').getBoundingClientRect().width)"), True)
+        self.assertEqual(len(set(self.js("[...document.querySelectorAll('#op-oport .who-p')].map(b => Math.round(b.getBoundingClientRect().width))"))), 1)
+        self.assertEqual(self.js("Math.round(document.querySelector('#op-days').closest('.op-days').getBoundingClientRect().width) === Math.round(document.querySelector('#op-time').getBoundingClientRect().width)"), True)
         self.click('#op-oport [data-a="op-testar"]')
         self.assertEqual(self.wait_for_notice("prévia"), "Na prévia o aviso não é enviado.")
         self.replace_api("oportTest", "async () => ({ enviados: 1, passam: 0 })")
@@ -388,7 +388,7 @@ class TestPhoneNotice(OpportunityScreen):
                 {"id": "i2", "nome": "Poupança do Beto", "banco": "b-verde", "tipo": "poupanca", "valor": 500, "data_valor": "2026-11-02",
                  "indexador": "parado", "taxa": 0, "liquidez": "diaria", "titular": "terceiros", "terceiro": "Beto"}]
         self.open_(base(bancos=BANKS, investimentos=invs), ui={"tab": "inicio"})
-        names = lambda: self.texts('#app .inv:not(.inv-ro) .inv-nome')  # noqa: E731
+        names = lambda: self.texts('#app .invest:not(.invest-ro) .invest-name')  # noqa: E731
         go_to = self.go_path
         # as telas de Mais (sem janela aberta: com ela, veja o teste abaixo)
         self.assertEqual(go_to("/relatorio", dialog=False), ["mais", "relatorio"])
@@ -454,7 +454,7 @@ class TestEqualFields1140(OpportunityScreen):
     computador, sem passar do cartão."""
     def measure(self):
         return self.js("""(() => { const card = document.querySelector('#oportunidades').getBoundingClientRect();
-          return [...document.querySelectorAll('#oportunidades .op-sim .pref, #oportunidades .op-alvo .pref')].map(p => {
+          return [...document.querySelectorAll('#oportunidades .op-yes .prefix, #oportunidades .op-target .prefix')].map(p => {
             const r = p.getBoundingClientRect(), i = p.querySelector('input');
             return [Math.round(r.width), r.left >= card.left - 0.5 && r.right <= card.right + 0.5, i.scrollWidth <= i.clientWidth + 1, Math.round(r.right)]; }); })()""")
 
@@ -471,8 +471,8 @@ class TestEqualFields1140(OpportunityScreen):
                 self.assertTrue(all(x[2] for x in m), f"{w}px {aj}: o número cabe no campo ({m})")
                 self.assertEqual(len({x[3] for x in m}), 1, f"{w}px {aj}: um embaixo do outro, à direita ({m})")
                 # O nome junto do campo
-                g = self.js("""(() => { const s = document.querySelector('#oportunidades .op-sim'), n = s.querySelector('span').getBoundingClientRect(),
-                  p = s.querySelector('.pref').getBoundingClientRect(), c = document.querySelector('#oportunidades').getBoundingClientRect();
+                g = self.js("""(() => { const s = document.querySelector('#oportunidades .op-yes'), n = s.querySelector('span').getBoundingClientRect(),
+                  p = s.querySelector('.prefix').getBoundingClientRect(), c = document.querySelector('#oportunidades').getBoundingClientRect();
                   return [Math.round(p.left - n.right), Math.round(n.left - c.left), Math.round(n.top + n.height / 2 - (p.top + p.height / 2))]; })()""")
                 self.assertTrue(6 <= g[0] <= 14, f"{w}px: o Simular com logo antes do campo ({g})")
                 if w > 320:

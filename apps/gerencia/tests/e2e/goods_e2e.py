@@ -22,17 +22,17 @@ with sync_playwright() as p:
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
     pg.goto(B); pg.wait_for_timeout(800)
     if pg.locator('[data-a="carregar-exemplo"]').count(): pg.click('[data-a="carregar-exemplo"]'); pg.wait_for_timeout(1500)
-    total = values(pg.get_attribute('.placar-num', 'aria-label'))[0]
-    invested, assets = values(pg.inner_text('.placar-cols'))[:2]
+    total = values(pg.get_attribute('.scoreboard-num', 'aria-label'))[0]
+    invested, assets = values(pg.inner_text('.scoreboard-cols'))[:2]
     is_equal(assets, 14100.0, 'bens no placar')
     yes(abs(total - (invested + assets)) <= 1, 'patrimônio = investido + bens', (total, invested, assets))
     emphasis = pg.locator('.hl-row[data-a="bens"]').inner_text() if pg.locator('.hl-row[data-a="bens"]').count() else ''
     has(emphasis, '5 itens no InventarIA', 'destaque dos bens')
     has(emphasis, 'perdem ≈ R$ 2.100/ano', 'com a perda por ano')
-    photo(pg, '.placar', f'{SP}/shots/bens-placar.png')
+    photo(pg, '.scoreboard', f'{SP}/shots/bens-placar.png')
     pg.click('.hl-row[data-a="bens"]'); pg.wait_for_timeout(500)
-    is_equal(pg.inner_text('.folha-cab h2'), 'Bens da casa', 'janela dos bens')
-    is_equal(values(pg.inner_text('.folha .stat-duo')), [14100.0, 14100.0, 2100.0], 'hoje, registrado e perda por ano')
+    is_equal(pg.inner_text('.dialog-header h2'), 'Bens da casa', 'janela dos bens')
+    is_equal(values(pg.inner_text('.page-sheet .stat-duo')), [14100.0, 14100.0, 2100.0], 'hoje, registrado e perda por ano')
     pg.screenshot(path=f'{SP}/shots/bens-janela.png')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     go_to_more(pg, 'config', 'integracoes', 800)
@@ -45,6 +45,6 @@ with sync_playwright() as p:
     go_to_more(pg, 'config', 'integracoes', 500)
     pg.click('[data-a="ajuste"][data-k="bens"]'); pg.wait_for_timeout(800)
     pg.click('#nav [data-v="inicio"]'); pg.wait_for_timeout(500)
-    yes(abs(values(pg.get_attribute('.placar-num', 'aria-label'))[0] - invested) <= 1, 'desligado: o patrimônio volta a ser só o investido')
+    yes(abs(values(pg.get_attribute('.scoreboard-num', 'aria-label'))[0] - invested) <= 1, 'desligado: o patrimônio volta a ser só o investido')
     is_equal(pg.locator('.hl-row[data-a="bens"]').count(), 0, 'desligado: sem o destaque dos bens')
     print('ERROS', errors); b.close()

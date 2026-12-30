@@ -141,7 +141,7 @@ with sync_playwright() as p:
             data(change)
             for route, screen, src in (("/blocos", "Blocos", 4), ("/buscar", "Folhas", 3)):
                 goes(route)
-                a.evaluate("(el) => { for (const x of el.renderRoot.querySelectorAll('.filters-label[aria-expanded=false], .agrupar-l[aria-expanded=false]')) x.click(); }")
+                a.evaluate("(el) => { for (const x of el.renderRoot.querySelectorAll('.filters-label[aria-expanded=false], .grouping-l[aria-expanded=false]')) x.click(); }")
                 lanes(f"{screen}, {name}", src)
             a.evaluate("(el) => el._openBlockSheet()")
             lanes(f"Novo bloco, {name}", 4)
@@ -159,7 +159,7 @@ with sync_playwright() as p:
                 if phone_num:
                     m = a.locator(".sheet .time-chip button").first.evaluate(TARGET)
                     check(min(m) >= 44, f"{tag}: o × do horário recebe o toque em 44 px ({m})")
-                    m = a.locator(".sheet-head > .dobrar-tudo").evaluate(TARGET)
+                    m = a.locator(".sheet-head > .fold-all-button").evaluate(TARGET)
                     check(min(m) >= 44, f"{tag}: o Fechar tudo da janela também ({m})")
                 pg.screenshot(path=str(SHOTS / f"medidas-ajustes-{w}.png"))
             closes()
@@ -174,10 +174,10 @@ with sync_playwright() as p:
         # ---- o dedo, no celular
         if phone_num:
             goes("/blocos")
-            a.locator(".capa .lapis").first.scroll_into_view_if_needed()
-            m = a.locator(".capa .lapis").first.evaluate(TARGET)
+            a.locator(".front-cover .pencil").first.scroll_into_view_if_needed()
+            m = a.locator(".front-cover .pencil").first.evaluate(TARGET)
             check(min(m) >= 44, f"{tag}: o lápis da capa recebe o toque em 44 px ({m})")
-            q = a.locator(".capa .lapis").first.bounding_box()
+            q = a.locator(".front-cover .pencil").first.bounding_box()
             check(round(q["width"]) == 30, f"{tag}: e o desenho dele é o de sempre ({q['width']})")
             pg.touchscreen.tap(q["x"] + q["width"] / 2 - 20, q["y"] + q["height"] / 2 - 12)
             a.locator(".sheet h3", has_text="Ajustes do bloco").wait_for()
@@ -185,7 +185,7 @@ with sync_playwright() as p:
             closes()
             a.evaluate("(el) => { localStorage.setItem('memoria.blocos.vista', JSON.stringify('lista')); el.requestUpdate(); }")
             pg.wait_for_timeout(200)
-            m = a.locator(".lapis.na-linha").first.evaluate(TARGET)
+            m = a.locator(".pencil.in-line").first.evaluate(TARGET)
             check(min(m) >= 44, f"{tag}: o lápis da linha também ({m})")
             a.evaluate("(el) => { localStorage.removeItem('memoria.blocos.vista'); el.requestUpdate(); }")
 
@@ -283,7 +283,7 @@ with sync_playwright() as p:
         check(set(keys) == {ball, ball + "matrix(1, 0, 0, 1, 20, 0)"}, f"{tag}: a chave de 50×30, a bolinha branca de 24 px, a 3 px da borda, que anda 20 ({sorted(set(keys))})")
         check(corners(".panel") == ["20px"] and corners(".select") == ["12px"], f"{tag}: Opções: os cartões com cantos de 20 px e as caixas com 12 ({corners('.panel')}, {corners('.select')})")
         goes("/blocos")
-        check(corners(".panel, .shelf-grp") == ["20px"] and corners(".busca-rapida input") == ["12px"], f"{tag}: Blocos: os cartões com 20 px e a busca com 12 ({corners('.panel, .shelf-grp')}, {corners('.busca-rapida input')})")
+        check(corners(".panel, .shelf-grp") == ["20px"] and corners(".search-quick input") == ["12px"], f"{tag}: Blocos: os cartões com 20 px e a busca com 12 ({corners('.panel, .shelf-grp')}, {corners('.search-quick input')})")
         a.evaluate("(el) => el._openBlockSheet(el._block('treino00001'))")
         pg.wait_for_timeout(250)
         for name, sel in (("botões", ".sheet .btn"), ("escolhas", ".sheet .pick, .sheet .seg button"), ("campos", ".sheet .field input[type=text]")):

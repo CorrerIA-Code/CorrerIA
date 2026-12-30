@@ -1,157 +1,157 @@
 /* O roteiro e o histórico. */
-.mem-lista{list-style:none;margin:14px 0 0;padding:0}
-.mem-lista:empty{display:none}
-.mem-lista li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-.mem-lista li:first-child{border-top:0;padding-top:0}
-.mem-lista li > span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
-.mem-lista b{font-weight:600}
-.mem-lista small{color:var(--muted);font-size:13px}
+.mem-list{list-style:none;margin:14px 0 0;padding:0}
+.mem-list:empty{display:none}
+.mem-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.mem-list li:first-child{border-top:0;padding-top:0}
+.mem-list li > span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.mem-list b{font-weight:600}
+.mem-list small{color:var(--muted);font-size:13px}
 .mem-del{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--deal) 55%,transparent);color:var(--deal)}
 .mem-del svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cup-fim{display:flex;align-items:center;gap:10px}
-.passos-box{display:flex;flex-direction:column;gap:8px}
-.passos-box > b{font-size:14px;font-weight:600}
-.ia-st b{color:var(--ink);font-weight:600}
+.coupon-end{display:flex;align-items:center;gap:10px}
+.instructions-box{display:flex;flex-direction:column;gap:8px}
+.instructions-box > b{font-size:14px;font-weight:600}
+.ai-st b{color:var(--ink);font-weight:600}
 /* Opções › Atalho no celular: o caminho na largura toda (inteiro também em 320 px), o Copiar embaixo */
-.copiar{display:grid;gap:8px;margin:16px 0 4px}
-.copiar label{font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)}
-.copiar .field{width:100%;font-size:14px;letter-spacing:0}
-.i-det > div + div{margin-top:10px}
+.copy-button{display:grid;gap:8px;margin:16px 0 4px}
+.copy-button label{font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)}
+.copy-button .field{width:100%;font-size:14px;letter-spacing:0}
+.i-detail > div + div{margin-top:10px}
 .i-sub{font-size:13px;color:var(--muted)}
-.hist-graf{display:block;width:100%;height:72px;margin-top:4px}
-.hist-linha{fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.hist-media{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke;opacity:.7}
-.hist-ponto{fill:var(--accent-text)}
-.i-hist .i-tam p.hist-datas{display:flex;justify-content:space-between;width:100%;font-size:12px;color:var(--muted);margin:2px 0 4px}
+.hist-chart{display:block;width:100%;height:72px;margin-top:4px}
+.hist-line{fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hist-average{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke;opacity:.7}
+.hist-dot{fill:var(--accent-text)}
+.i-hist .i-size p.hist-dates{display:flex;justify-content:space-between;width:100%;font-size:12px;color:var(--muted);margin:2px 0 4px}
 .ic-btn:disabled{color:var(--muted)}
-.tam-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px}
-.tam-list li.top{border-color:var(--accent-text)}
-.tam-list li{flex-wrap:nowrap;align-items:center}
-.tam-list b{color:var(--ink);font-weight:600}
-.tam-list .pu{margin-left:auto;color:var(--ink);font-weight:600;white-space:nowrap}
-.confirma{display:flex;flex-direction:column;gap:10px;background:var(--deal-soft);border-radius:10px;padding:12px;font-size:13.5px}
+.size-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px}
+.size-list li.top{border-color:var(--accent-text)}
+.size-list li{flex-wrap:nowrap;align-items:center}
+.size-list b{color:var(--ink);font-weight:600}
+.size-list .pu{margin-left:auto;color:var(--ink);font-weight:600;white-space:nowrap}
+.confirm-box{display:flex;flex-direction:column;gap:10px;background:var(--deal-soft);border-radius:10px;padding:12px;font-size:13.5px}
 /* todo botão que apaga é vermelho, com o contorno e o texto (também na confirmação, onde é o único vermelho) */
-.btn.perigo,.ghost.big.perigo{background:var(--surface);border-color:color-mix(in srgb,var(--deal) 55%,transparent);color:var(--deal);font-weight:500}
-.link.perigo{color:var(--deal)}
+.btn.risk,.ghost.big.risk{background:var(--surface);border-color:color-mix(in srgb,var(--deal) 55%,transparent);color:var(--deal);font-weight:500}
+.link.risk{color:var(--deal)}
 .link{background:none;border:0;padding:0;color:var(--accent-text);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
-.rot-ctrl{display:flex;flex-wrap:wrap;gap:18px 20px;align-items:flex-end}
-.rot-ctrl > .group{gap:7px}
-.rot-ctrl > .sub-op{flex:1 1 100%;padding-bottom:0}
-.rot-ctrl > .group{flex:1 1 240px}
-/* A Lista numa linha só dela, na largura toda, embaixo do Paradas e do O que comprar (o .rot-listas de antes perdia para esta) */
-.rot-ctrl > .group.rot-listas{flex-basis:100%}
-.rot-ctrl .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
-.rot-ctrl .seg button{padding:9px 4px}
+.route-ctrl{display:flex;flex-wrap:wrap;gap:18px 20px;align-items:flex-end}
+.route-ctrl > .group{gap:7px}
+.route-ctrl > .sub-op{flex:1 1 100%;padding-bottom:0}
+.route-ctrl > .group{flex:1 1 240px}
+/* A Lista numa linha só dela, na largura toda, embaixo do Paradas e do O que comprar (o .route-lists de antes perdia para esta) */
+.route-ctrl > .group.route-lists{flex-basis:100%}
+.route-ctrl .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.route-ctrl .seg button{padding:9px 4px}
 /* A Lista do roteiro, uma escolha só como Paradas e O que comprar; muitas listas quebram a linha */
 .set-line{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
-.online-opcoes{display:flex;flex-direction:column;gap:8px}  /* Em Configurações › Casa › Onde */
-.online-opcoes > .set-row{padding:0;border-top:0}
-.online-opcoes > .sub-op{padding-bottom:0}
-.online-opcoes .sub-box > .group{margin:0}
-.online-opcoes .field{width:100%;box-sizing:border-box}
-#rotRes{display:flex;flex-direction:column;gap:12px}
-.rot-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--accent-soft);border-radius:10px;padding:10px 12px}
-.rot-total .lbl{font-size:13px;font-weight:600;color:var(--accent-text)}
-.rot-sub{font-size:13px;color:var(--ink)}
-.rot-total .rot-sub + .rot-sub{flex-basis:100%;color:var(--muted)}
-.paradas{display:flex;flex-direction:column;gap:10px}
-.parada{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.parada-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.parada-h b{font-weight:650}
-.parada-h .sub{margin-left:auto;font-size:13px;color:var(--muted)}
-.parada-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:13px;flex:none}
-.parada ul{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.online-options{display:flex;flex-direction:column;gap:8px}  /* Em Configurações › Casa › Onde */
+.online-options > .set-row{padding:0;border-top:0}
+.online-options > .sub-op{padding-bottom:0}
+.online-options .sub-box > .group{margin:0}
+.online-options .field{width:100%;box-sizing:border-box}
+#route-result{display:flex;flex-direction:column;gap:12px}
+.route-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--accent-soft);border-radius:10px;padding:10px 12px}
+.route-total .lbl{font-size:13px;font-weight:600;color:var(--accent-text)}
+.route-sub{font-size:13px;color:var(--ink)}
+.route-total .route-sub + .route-sub{flex-basis:100%;color:var(--muted)}
+.stops{display:flex;flex-direction:column;gap:10px}
+.stop{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.stop-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.stop-h b{font-weight:650}
+.stop-h .sub{margin-left:auto;font-size:13px;color:var(--muted)}
+.stop-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:13px;flex:none}
+.stop ul{display:flex;flex-direction:column;gap:3px;font-size:13px}
 /* O Comprar agora, a lista de uma parada para marcar na loja: no celular, a tela toda; as linhas altas (o toque vale na linha inteira), com o
    círculo na ponta esquerda e o preço na direita; no pé, preso, o total e o Terminar */
-@media (max-width:999px){.janela.compra{height:100vh;height:100dvh;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top,0px)}.janela.compra .jn-corpo{flex:1;display:flex;flex-direction:column}.janela.compra #cpLista{flex:1 0 auto}}
-.cp-lista{display:flex;flex-direction:column}
-.jn-corpo > #cpLista{margin:-10px 0 18px}
-.cp-linha{position:relative;border-top:1px solid var(--line)}
-.cp-l{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cp-linha:first-child,.cp-l:first-child,.cp-sub:not([hidden]) + .cp-linha{border-top-color:transparent}
-.cp-linha > .cp-l{border-top:0}
+@media (max-width:999px){.window.purchase{height:100vh;height:100dvh;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top,0px)}.window.purchase .window-body{flex:1;display:flex;flex-direction:column}.window.purchase #purchase-list{flex:1 0 auto}}
+.purchase-list{display:flex;flex-direction:column}
+.window-body > #purchase-list{margin:-10px 0 18px}
+.purchase-line{position:relative;border-top:1px solid var(--line)}
+.purchase-l{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.purchase-line:first-child,.purchase-l:first-child,.purchase-sub:not([hidden]) + .purchase-line{border-top-color:transparent}
+.purchase-line > .purchase-l{border-top:0}
 /* A foto fica por cima da linha, no lugar guardado depois do círculo: o toque nela abre grande, o resto da linha marca */
-.com-foto .cp-t{padding-left:58px}
-.cp-foto{position:absolute;left:40px;top:50%;width:48px;height:48px;margin-top:-24px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--line);cursor:zoom-in}
-.cp-foto img{display:block;width:100%;height:100%;object-fit:cover}
-.cp-foto.vazia{pointer-events:none}
-.cp-foto.vazia .i-ic{width:48px;height:48px;border-radius:8px;font-size:23px}
-.cp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.cp-t b{font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:break-word}
-.cp-t small{font-size:14px;color:var(--muted)}
-.cp-t .r-dica{font-size:13px;color:var(--accent-text)}
-.cp-v{flex:none;max-width:40%;font-size:17px;font-weight:600;text-align:right}
-.cp-v.sem{font-size:14px;font-weight:400;color:var(--muted)}
-.cp-l[aria-checked="false"] .cp-v.sem{display:none} /* o título de cima já diz */
-.cp-l[aria-checked="true"] .sel-marca{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.cp-l[aria-checked="true"] .cp-t b,.cp-l[aria-checked="true"] .cp-v,.cp-l[aria-checked="true"] .r-dica{color:var(--muted);font-weight:500}
-.cp-sub{margin:8px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;font-weight:500;color:var(--muted)}
-.cp-sub:first-child{border-top:0;padding-top:10px}
-.jn-corpo > .jn-acoes.cp-pe{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-top:auto}
-.cp-tot{margin:0;display:flex;flex-direction:column;gap:1px;font-size:14px;line-height:1.3;color:var(--muted)}
-.cp-tot b{font-size:23px;font-weight:700;line-height:1.15;color:var(--ink)}
-.cp-pe .btn{min-width:132px}
-.cp-pe .btn:disabled{opacity:.45;cursor:default}
-.copia-fora{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0}
-.tela-acesa{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none}
+.with-photo .purchase-t{padding-left:58px}
+.purchase-photo{position:absolute;left:40px;top:50%;width:48px;height:48px;margin-top:-24px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--line);cursor:zoom-in}
+.purchase-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.purchase-photo.is-empty{pointer-events:none}
+.purchase-photo.is-empty .i-ic{width:48px;height:48px;border-radius:8px;font-size:23px}
+.purchase-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.purchase-t b{font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:break-word}
+.purchase-t small{font-size:14px;color:var(--muted)}
+.purchase-t .r-tip{font-size:13px;color:var(--accent-text)}
+.purchase-v{flex:none;max-width:40%;font-size:17px;font-weight:600;text-align:right}
+.purchase-v.no{font-size:14px;font-weight:400;color:var(--muted)}
+.purchase-l[aria-checked="false"] .purchase-v.no{display:none} /* o título de cima já diz */
+.purchase-l[aria-checked="true"] .sel-brand{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.purchase-l[aria-checked="true"] .purchase-t b,.purchase-l[aria-checked="true"] .purchase-v,.purchase-l[aria-checked="true"] .r-tip{color:var(--muted);font-weight:500}
+.purchase-sub{margin:8px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;font-weight:500;color:var(--muted)}
+.purchase-sub:first-child{border-top:0;padding-top:10px}
+.window-body > .window-actions.purchase-footer{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-top:auto}
+.purchase-tot{margin:0;display:flex;flex-direction:column;gap:1px;font-size:14px;line-height:1.3;color:var(--muted)}
+.purchase-tot b{font-size:23px;font-weight:700;line-height:1.15;color:var(--ink)}
+.purchase-footer .btn{min-width:132px}
+.purchase-footer .btn:disabled{opacity:.45;cursor:default}
+.copy-outside{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0}
+.screen-awake{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none}
 /* O Simular carrinho da parada e a janela com o carrinho do site */
-.carrinho-row{margin-top:10px}
+.cart-row{margin-top:10px}
 /* O Abrir rota no Maps com o recuo do cartão da parada (a borda e o padding, 13 px), do mesmo tamanho e na mesma linha do Simular carrinho; e com o
    ícone */
-.rota-row{padding:0 13px}
-.carrinho-itens{list-style:none;margin:0 0 12px;padding:0}
-.carrinho-itens li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
-.carrinho-itens li:first-child{border-top:0}
-.carrinho-itens small{color:var(--muted);text-decoration:line-through}
-.parada li{display:flex;justify-content:space-between;gap:10px}
-.parada li span:first-child{min-width:0;overflow-wrap:anywhere}
-.parada li span:last-child{white-space:nowrap;font-weight:600}
-.rot-ops{display:flex;flex-direction:column;gap:6px}
-.rot-aviso{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);border-radius:12px;overflow:hidden}
-.rot-aviso > summary{display:flex;align-items:center;gap:8px;padding:11px 13px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--warn);-webkit-tap-highlight-color:transparent}
-.rot-aviso > summary::-webkit-details-marker{display:none}
-.rot-aviso > summary .ra-ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.rot-aviso > summary .ra-t{flex:1 1 auto;min-width:0}
-.rot-aviso > summary .ra-n{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);white-space:nowrap}
-.rot-aviso > summary .ra-ch{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-.rot-aviso:not([open]) > summary .ra-ch{transform:rotate(-90deg)}  /* A seta da família: fechada, para o lado; nunca para cima */
-@media (prefers-reduced-motion:reduce){.rot-aviso > summary .ra-ch{transition:none}}
-.rot-aviso-lista{margin:0;padding:0 13px 10px;border-top:1px solid color-mix(in srgb,var(--warn) 18%,transparent);display:flex;flex-direction:column}
-.rot-aviso-lista li{padding:7px 0;font-size:13.5px;color:var(--ink);border-top:1px solid color-mix(in srgb,var(--warn) 14%,transparent);overflow-wrap:anywhere}
-.rot-aviso-lista li:first-child{border-top:0;padding-top:9px}
-.rot-aviso-acoes{padding:12px 13px;border-top:1px solid color-mix(in srgb,var(--warn) 16%,transparent)}
-.rot-aviso > .rot-aviso.ra-linha{border:0;border-radius:0;padding-bottom:0}  /* O limite do mês, com a frase e o botão embaixo */
-.rot-aviso > .ra-linha + .rot-aviso-acoes{border-top:0;padding-top:4px;display:grid;gap:12px}
-.rot-lim-t{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
-.rot-aviso.ra-linha{display:flex;align-items:center;gap:8px;padding:11px 13px;font-size:14px;font-weight:650;color:var(--warn)}
-.rot-aviso.ra-linha .ra-ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.rot-aviso.ra-linha .ra-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-.rot-aviso.ra-linha .ra-n{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);white-space:nowrap}
-.rot-aviso.ra-err{background:color-mix(in srgb,var(--deal) 10%,var(--surface));border-color:color-mix(in srgb,var(--deal) 35%,transparent);color:var(--deal-ink)}
-.rot-aviso.ra-err .ra-n{background:color-mix(in srgb,var(--deal) 14%,transparent);color:var(--deal-ink)}
-.rot-aviso.ra-gira .ra-ic{animation:gira .9s linear infinite}
-.r-dica{display:block;color:var(--accent-text);font-size:12px;font-weight:600}
+.route-row{padding:0 13px}
+.cart-items{list-style:none;margin:0 0 12px;padding:0}
+.cart-items li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.cart-items li:first-child{border-top:0}
+.cart-items small{color:var(--muted);text-decoration:line-through}
+.stop li{display:flex;justify-content:space-between;gap:10px}
+.stop li span:first-child{min-width:0;overflow-wrap:anywhere}
+.stop li span:last-child{white-space:nowrap;font-weight:600}
+.route-ops{display:flex;flex-direction:column;gap:6px}
+.route-notice{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);border-radius:12px;overflow:hidden}
+.route-notice > summary{display:flex;align-items:center;gap:8px;padding:11px 13px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--warn);-webkit-tap-highlight-color:transparent}
+.route-notice > summary::-webkit-details-marker{display:none}
+.route-notice > summary .ra-ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.route-notice > summary .ra-t{flex:1 1 auto;min-width:0}
+.route-notice > summary .ra-n{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);white-space:nowrap}
+.route-notice > summary .ra-ch{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.route-notice:not([open]) > summary .ra-ch{transform:rotate(-90deg)}  /* A seta da família: fechada, para o lado; nunca para cima */
+@media (prefers-reduced-motion:reduce){.route-notice > summary .ra-ch{transition:none}}
+.route-notice-list{margin:0;padding:0 13px 10px;border-top:1px solid color-mix(in srgb,var(--warn) 18%,transparent);display:flex;flex-direction:column}
+.route-notice-list li{padding:7px 0;font-size:13.5px;color:var(--ink);border-top:1px solid color-mix(in srgb,var(--warn) 14%,transparent);overflow-wrap:anywhere}
+.route-notice-list li:first-child{border-top:0;padding-top:9px}
+.route-notice-actions{padding:12px 13px;border-top:1px solid color-mix(in srgb,var(--warn) 16%,transparent)}
+.route-notice > .route-notice.ra-line{border:0;border-radius:0;padding-bottom:0}  /* O limite do mês, com a frase e o botão embaixo */
+.route-notice > .ra-line + .route-notice-actions{border-top:0;padding-top:4px;display:grid;gap:12px}
+.route-lim-t{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.route-notice.ra-line{display:flex;align-items:center;gap:8px;padding:11px 13px;font-size:14px;font-weight:650;color:var(--warn)}
+.route-notice.ra-line .ra-ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.route-notice.ra-line .ra-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.route-notice.ra-line .ra-n{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);white-space:nowrap}
+.route-notice.ra-err{background:color-mix(in srgb,var(--deal) 10%,var(--surface));border-color:color-mix(in srgb,var(--deal) 35%,transparent);color:var(--deal-ink)}
+.route-notice.ra-err .ra-n{background:color-mix(in srgb,var(--deal) 14%,transparent);color:var(--deal-ink)}
+.route-notice.ra-rotate .ra-ic{animation:rotate .9s linear infinite}
+.r-tip{display:block;color:var(--accent-text);font-size:12px;font-weight:600}
 /* O que põe itens na lista, junto (some sem lista aberta, com as listas ligadas); o mesmo espaço do .panel */
 /* Na janela Novo item, 18 px entre os blocos (os quadrinhos, o Item, o Onde comprar, a Lista e o pé) e 7 px do título de cada campo ao campo (o
-   .jn-campo) */
+   .window-field) */
 #addArea{display:flex;flex-direction:column;gap:18px;min-width:0}
 #addForm{display:flex;flex-direction:column;gap:18px;min-width:0}
-#addMsg:empty,#addBloq:empty{display:none}
-#addArea [data-acampo="trazer"] > :is(.hist-box, .foto-box){margin-top:3px}
-.i-botoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.i-botoes > *{width:100%;min-width:0;min-height:var(--altura,50px);margin:0}
-.i-botoes > .ghost.big{padding:0 8px}
-.i-botoes > .i-sim[aria-pressed="true"]{border-color:var(--accent-text);background:var(--accent-soft)}
-.i-botoes > :last-child:nth-child(odd){grid-column:1/-1}
+#addMsg:empty,#add-blocked:empty{display:none}
+#addArea [data-add-field="trazer"] > :is(.hist-box, .photo-box){margin-top:3px}
+.i-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.i-buttons > *{width:100%;min-width:0;min-height:var(--height,50px);margin:0}
+.i-buttons > .ghost.big{padding:0 8px}
+.i-buttons > .i-yes[aria-pressed="true"]{border-color:var(--accent-text);background:var(--accent-soft)}
+.i-buttons > :last-child:nth-child(odd){grid-column:1/-1}
 /* No celular mais estreito (320 px), o Definir como padrão do cartão Listas ficava em três linhas, mais alto que os outros: com o texto mais perto
    da borda e do ícone, cabe em duas, com a letra de sempre */
-@media (max-width:359px){.listas-acoes > .ghost.big{padding:0 4px;gap:6px}}
-.i-onde{margin:10px 0} /* Com os 8 px da grade, 18 px até os botões de cima e de baixo */
-.cod-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:8px}
-.cod-res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:4px}
-.cod-res label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)}
-.corr-btn{font:inherit;font-weight:700;display:inline;text-align:left;vertical-align:baseline}
-@media (max-width:480px){.cod-row{grid-template-columns:1fr 1fr}.cod-row .field{grid-column:1/-1;grid-row:1}.cod-res{grid-template-columns:1fr}}
+@media (max-width:359px){.lists-actions > .ghost.big{padding:0 4px;gap:6px}}
+.i-where{margin:10px 0} /* Com os 8 px da grade, 18 px até os botões de cima e de baixo */
+.barcode-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.barcode-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:4px}
+.barcode-result label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)}
+.fix-btn{font:inherit;font-weight:700;display:inline;text-align:left;vertical-align:baseline}
+@media (max-width:480px){.barcode-row{grid-template-columns:1fr 1fr}.barcode-row .field{grid-column:1/-1;grid-row:1}.barcode-result{grid-template-columns:1fr}}
 .hist-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 .hist-box h3{margin:0 0 2px;font-size:14px}
 .hist-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
@@ -160,22 +160,22 @@
 .hist-add{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;padding:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .hist-add b{font-weight:600}
 .hist-add small{color:var(--muted);font-size:13px}
-.hist-mais{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--accent-text);background:none;color:var(--accent-text);font-size:20px;line-height:1;cursor:pointer}
-.hist-tirar{display:inline-flex;align-items:center;justify-content:center;padding:0}
-.hist-tirar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.hist-more{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--accent-text);background:none;color:var(--accent-text);font-size:20px;line-height:1;cursor:pointer}
+.hist-remove{display:inline-flex;align-items:center;justify-content:center;padding:0}
+.hist-remove svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 /* Reposição (Mais › Reposição e o cartão Hora de repor na Minha lista) */
-.rep-form,.jn-form{display:flex;flex-direction:column;gap:18px}
-.jn-form .hint{margin:0}
-.jn-campo > .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.restock-form,.window-form{display:flex;flex-direction:column;gap:18px}
+.window-form .hint{margin:0}
+.window-field > .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
 /* As escolhas em botões de uma janela (o Onde comprar e a Lista do Novo item, o Mover para e o Todos do Mover itens): 50 px, do mesmo tamanho, numa
    grade até a borda do campo; a escolhida cheia na cor do app, sem o ✓ */
-.seg.escolhas,.jn-campo > .seg.escolhas{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5em),1fr));gap:8px;width:100%}
+.seg.choices,.window-field > .seg.choices{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5em),1fr));gap:8px;width:100%}
 /* No celular, quatro opções são dois pares, como no Agrupar por (a quarta ficava sozinha); com mais, também dois por linha, e o último sozinho ocupa
    a linha (a Lista, com cinco listas; com três, só no celular estreito) */
-@media (max-width:599px){.seg.escolhas:has(> button:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.seg.escolhas:has(> button:nth-child(4)) > :last-child:nth-child(odd){grid-column:1 / -1}}
-@media (max-width:363px){.jn-campo > .seg.escolhas > :last-child:nth-child(odd){grid-column:1 / -1}}
-.seg.escolhas > button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:var(--altura,50px);padding:6px 8px;border-radius:12px;font-size:14px;line-height:1.2;text-align:center}
-@media (max-width:359px){.seg.escolhas > button{padding:6px 5px}} /* «Automático» inteiro, sem diminuir a letra, também em 320 px */
-.seg.escolhas > button span{min-width:0} /* Sem o overflow-wrap:anywhere, que partia a palavra («Automá-tico») onde cabia noutra linha; em último caso, o no-clipping.js quebra */
-#rotEscopo,#rotListas{grid-template-columns:repeat(2,minmax(0,1fr))}  /* Dois por linha, o nome inteiro (uma regra de antes deixava três, com a letra de 11) */
-.seg > button .pick-ic,.seg.escolhas > button .pick-ic,.seg.escolhas > button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:599px){.seg.choices:has(> button:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.seg.choices:has(> button:nth-child(4)) > :last-child:nth-child(odd){grid-column:1 / -1}}
+@media (max-width:363px){.window-field > .seg.choices > :last-child:nth-child(odd){grid-column:1 / -1}}
+.seg.choices > button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:var(--height,50px);padding:6px 8px;border-radius:12px;font-size:14px;line-height:1.2;text-align:center}
+@media (max-width:359px){.seg.choices > button{padding:6px 5px}} /* «Automático» inteiro, sem diminuir a letra, também em 320 px */
+.seg.choices > button span{min-width:0} /* Sem o overflow-wrap:anywhere, que partia a palavra («Automá-tico») onde cabia noutra linha; em último caso, o no-clipping.js quebra */
+#route-scope,#route-lists{grid-template-columns:repeat(2,minmax(0,1fr))}  /* Dois por linha, o nome inteiro (uma regra de antes deixava três, com a letra de 11) */
+.seg > button .pick-ic,.seg.choices > button .pick-ic,.seg.choices > button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

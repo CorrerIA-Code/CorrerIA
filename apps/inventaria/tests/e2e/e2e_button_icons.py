@@ -17,7 +17,7 @@ NOTE = {"emitente": "Mercado Exemplo", "data": "21/12/2026", "cnpj": "", "total"
 BUTTONS = """(raiz) => [...document.querySelectorAll(raiz)].filter((b) => b.offsetParent && b.innerText.trim()).map((b) => {
   const i = b.querySelector('svg, [class*="dot"]'), r = i && i.getBoundingClientRect();
   const c = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect();
-  return [b.innerText.trim().replace(/\\s+/g, ' '), !!r && r.width > 0, b.classList.contains('sc-sem-ic'),
+  return [b.innerText.trim().replace(/\\s+/g, ' '), !!r && r.width > 0, b.classList.contains('choice-no-ic'),
     t.left < c.left + 1 || t.right > c.right - 1 || b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll('span')].some((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1),
     Math.round(b.getBoundingClientRect().height), parseFloat(getComputedStyle(b).fontSize)]; })"""
 MATCHES = """(raiz) => { const out = [];
@@ -32,9 +32,9 @@ WIDE = "() => { const s = document.createElement('style'); s.textContent = '* { 
 ROWS = """() => { const m = new Map();
   for (const b of document.querySelector('dialog[open] .nfce-li').querySelectorAll('.nfce-dest')) { const r = b.getBoundingClientRect(), y = Math.round(r.top); m.set(y, [...(m.get(y) || []), [b.innerText.trim(), Math.round(r.left), Math.round(r.right)]]); }
   return [...m.entries()].sort((a, b) => a[0] - b[0]).map((x) => x[1].sort((a, b) => a[1] - b[1])); }"""
-WHERE = {"o Agrupar por": ".agrupar:not(.ordenar) .agrupar-seg > button", "os Filtros": ".sfilters .pk", "o Tema": ".seg.themes > button",
-        "as chaves do Relatório": ".rep-fil > .btn", "o Consumível, o Item e o Ignorar": "dialog[open] .nfce-dest", "os da nota inteira": "dialog[open] .nfce-barra > .btn",
-        "os Filtros dos Consumíveis": ".cons-vence > button", "o Agrupar por dos Consumíveis": ".mscreen.cons .agrupar-seg:not(.cons-vence) > button",
+WHERE = {"o Agrupar por": ".grouping:not(.sort) .grouping-seg > button", "os Filtros": ".sfilters .pk", "o Tema": ".seg.themes > button",
+        "as chaves do Relatório": ".rep-filter > .btn", "o Consumível, o Item e o Ignorar": "dialog[open] .nfce-dest", "os da nota inteira": "dialog[open] .nfce-bar > .btn",
+        "os Filtros dos Consumíveis": ".consumable-expires > button", "o Agrupar por dos Consumíveis": ".mscreen.cons .grouping-seg:not(.consumable-expires) > button",
         "a duração": "dialog[open] .chip", "o cômodo do item da nota": "dialog[open] .pick-grid .pk"}
 
 
@@ -69,8 +69,8 @@ async def body(r, p):
         await ctx_pg.evaluate("""(nota) => { window.F('POST', '^api/nfce/ler$', { nota });
           window.F('GET', '^api/nfce/estado$', { chrome: { disponivel: false }, gerencia: { ligado: false }, pendentes: [], ia_on: false }); }""", NOTE)
         await ctx_pg.evaluate("() => window.INV_T.openFiscalReceipt()")
-        await ctx_pg.wait_for_selector("dialog[open] #nfce-arq", state="attached")
-        await ctx_pg.set_input_files("dialog[open] #nfce-arq", file)
+        await ctx_pg.wait_for_selector("dialog[open] #nfce-file", state="attached")
+        await ctx_pg.set_input_files("dialog[open] #nfce-file", file)
         await ctx_pg.wait_for_selector("dialog[open] .nfce-li")
         await ctx_pg.wait_for_timeout(400)
 
@@ -80,10 +80,10 @@ async def body(r, p):
             ctx, pg = await r.page(b, size, theme_name)
             await r.open(pg, "#/relatorio", ".rep-tools")
             # No celular, o Filtros do Relatório começa fechado; o Baixar PDF, fora dele, na largura toda
-            r.eq([await pg.get_attribute("#rep-filtros-h", "aria-expanded"), await pg.is_visible(".rep-itens"), await pg.is_visible(".rep-pdf")], ["false", False, True], f"{t}: o Filtros começa fechado")
+            r.eq([await pg.get_attribute("#rep-filters-h", "aria-expanded"), await pg.is_visible(".rep-itens"), await pg.is_visible(".rep-pdf")], ["false", False, True], f"{t}: o Filtros começa fechado")
             await r.shot(pg, f"relatorio-{wid}-{theme_name}-fechado")
-            await pg.click("#rep-filtros-h")
-            cx = await pg.evaluate("() => ['.rep-tools > .alto-lista', '.rep-tools > .btn'].map((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [Math.round(q.left), Math.round(q.width)]; })")
+            await pg.click("#rep-filters-h")
+            cx = await pg.evaluate("() => ['.rep-tools > .upper-list', '.rep-tools > .btn'].map((s) => { const q = document.querySelector(s).getBoundingClientRect(); return [Math.round(q.left), Math.round(q.width)]; })")
             r.eq(cx[0], cx[1], f"{t}: o Baixar PDF na largura do cartão")
             await checks(pg, "as chaves do Relatório", t, True)
             await r.shot(pg, f"relatorio-{wid}-{theme_name}")
@@ -91,10 +91,10 @@ async def body(r, p):
             await pg.wait_for_timeout(200)
             await checks(pg, "o Tema", t, True)
             await r.open(pg, "#/itens", ".sbar")
-            for d in await pg.locator('.agrupar.fechado [data-act="agrupar-dobra"]').all():
+            for d in await pg.locator('.grouping.is-closed [data-act="agrupar-dobra"]').all():
                 await d.click()
             if not await pg.locator(".sfilters").is_visible():
-                await pg.click(".filtros-h")
+                await pg.click(".filters-h")
             await pg.wait_for_timeout(300)
             # em 320 px, «Categoria» não cabe com o ícone nem a 80%: a fileira toda fica sem (o no-clipping.js)
             await checks(pg, "o Agrupar por", t, wid >= 360)
@@ -126,7 +126,7 @@ async def body(r, p):
             # num celular estreito, dois em cima e o Ignorar na linha toda; nos outros, os três lado a lado, sempre nesta ordem (os botões começam
             # onde começa o nome, e quem decide é a largura da lista)
             ls = await pg.evaluate(ROWS)
-            item_list = await pg.evaluate("() => document.querySelector('dialog[open] .nfce-lista').clientWidth")
+            item_list = await pg.evaluate("() => document.querySelector('dialog[open] .nfce-list').clientWidth")
             r.eq([[x[0] for x in li] for li in ls], [["Consumível", "Item"], ["Ignorar"]] if item_list <= 369 else [["Consumível", "Item", "Ignorar"]], f"{t}: o Consumível, o Item e o Ignorar, nesta ordem")
             r.eq((ls[-1][0][1], ls[-1][-1][2]), (ls[0][0][1], ls[0][-1][2]), f"{t}: a linha de baixo na largura da de cima")
             await pg.evaluate(WIDE)
@@ -146,7 +146,7 @@ async def body(r, p):
         ctx, pg = await r.page(b, size, "dark")
         await r.open(pg, "#/relatorio", ".rep-tools")
         await pg.wait_for_timeout(200)
-        bb = await pg.evaluate("() => [...document.querySelectorAll('.rep-fil > .btn')].map((x) => { const q = x.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.width), Math.round(q.height)]; })")
+        bb = await pg.evaluate("() => [...document.querySelectorAll('.rep-filter > .btn')].map((x) => { const q = x.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.width), Math.round(q.height)]; })")
         r.check(len(bb) == 3 and len({x[0] for x in bb}) == rows and max(x[1] for x in bb) - min(x[1] for x in bb) <= 1 and {x[2] for x in bb} == {50},
                 f"{wid}: as três chaves da mesma altura, em {rows} linha(s) ({bb})")
         await checks(pg, "as chaves do Relatório", f"{wid}", True)

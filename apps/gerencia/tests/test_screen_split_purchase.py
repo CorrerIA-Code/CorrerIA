@@ -24,7 +24,7 @@ def fits(self):
     """Nada passa da tela, e nenhum botão com texto fica cortado."""
     r = self.pg.evaluate(WIDTH)
     self.assertEqual((r["passa"], r["fora"]), (False, []))
-    self.assertEqual(self.js("[...document.querySelectorAll('#folhas button')].filter(b => b.innerText.trim() && b.scrollWidth > b.clientWidth + 1).map(b => b.innerText)"), [])
+    self.assertEqual(self.js("[...document.querySelectorAll('#sheets button')].filter(b => b.innerText.trim() && b.scrollWidth > b.clientWidth + 1).map(b => b.innerText)"), [])
 
 
 class TestTheAccounts(Screen):
@@ -52,10 +52,10 @@ class TestOnList(Screen):
         self.go_to("caixa")
 
     def rows(self):
-        return self.texts("#app .lanc .lanc-t > span")
+        return self.texts("#app .entry .entry-t > span")
 
     def open_part(self, i):
-        self.click(f'#app .lanc[data-id="{i}"]')
+        self.click(f'#app .entry[data-id="{i}"]')
 
     def test_a_linha_e_a_janela_dizem_de_que_compra(self):
         self.open_box(purchase() + [BAKERY])
@@ -76,16 +76,16 @@ class TestOnList(Screen):
     def test_mudar_o_dia_e_a_conta_vale_para_todas(self):
         self.open_box(purchase())
         self.open_part("nota-1-b")
-        self.click('#folhas [data-a="lf-conta"][data-v="k-beto"]')
+        self.click('#sheets [data-a="lf-conta"][data-v="k-beto"]')
         self.fill_in("#lf-data", "2026-10-30")
-        self.click('#folhas [data-a="lf-salvar"]')
+        self.click('#sheets [data-a="lf-salvar"]')
         self.assertEqual({(l["conta"], l["data"], l["pago"]) for l in self.data()["lancamentos"]}, {("k-beto", "2026-10-30", True)})
         self.assertEqual([(l["valor"], l["categoria"]) for l in self.data()["lancamentos"]], [(v, c) for _, v, c in VALUES], "o valor e a categoria são de cada parte")
 
     def test_pagar_uma_paga_a_compra(self):
         self.open_box(purchase(pago=False))
-        self.click('#app .lanc[data-id="nota-1-c"] .visto')
-        self.click('#folhas [data-a="pg-ok"]')
+        self.click('#app .entry[data-id="nota-1-c"] .watched')
+        self.click('#sheets [data-a="pg-ok"]')
         self.assertEqual([l["pago"] for l in self.data()["lancamentos"]], [True] * 3)
         self.js("T.persist(d => T.mutBatch(d, [T.findEntry('nota-1-a')], { pago: false }), 'x')")
         self.assertEqual([l["pago"] for l in self.data()["lancamentos"]], [False] * 3)
@@ -93,23 +93,23 @@ class TestOnList(Screen):
     def test_duplicar_nao_entra_na_compra(self):
         self.open_box(purchase())
         self.open_part("nota-1-b")
-        self.click('#folhas [data-a="lf-duplicar"]')
+        self.click('#sheets [data-a="lf-duplicar"]')
         self.assertNotIn("Parte da compra", self.sheet_text())
-        self.click('#folhas [data-a="lf-salvar"].pri')
+        self.click('#sheets [data-a="lf-salvar"].pri')
         self.assertEqual([l.get("compra") for l in self.data()["lancamentos"]], ["nota-1"] * 3 + [None])
 
     def test_apagar_so_a_parte_ou_a_compra(self):
         self.open_box(purchase() + [BAKERY])
         self.open_part("nota-1-b")
-        self.click('#folhas [data-a="lf-excluir"]')
+        self.click('#sheets [data-a="lf-excluir"]')
         self.assertIn("Mercado Lume, parte da compra de R$ 412,00.", self.sheet_text())
-        self.assertEqual(self.texts("#folhas .folha:last-child .escolhas button, #folhas .folha:last-child [data-a^='esc']"), ["Só Saúde, R$ 64,10", "A compra inteira, R$ 412,00"])
+        self.assertEqual(self.texts("#sheets .page-sheet:last-child .choices button, #sheets .page-sheet:last-child [data-a^='esc']"), ["Só Saúde, R$ 64,10", "A compra inteira, R$ 412,00"])
         self.pg.get_by_role("button", name="Só Saúde").click()
         self.wait()
         self.assertEqual([l["id"] for l in self.data()["lancamentos"]], ["nota-1-a", "nota-1-c", "p"])
         self.open_part("nota-1-a")
         self.assertIn("Parte da compra de R$ 347,90, com Moradia (R$ 29,90)", self.sheet_text())
-        self.click('#folhas [data-a="lf-excluir"]')
+        self.click('#sheets [data-a="lf-excluir"]')
         self.pg.get_by_role("button", name="A compra inteira").click()
         self.wait()
         self.assertEqual([l["id"] for l in self.data()["lancamentos"]], ["p"])
@@ -123,7 +123,7 @@ class TestOnList(Screen):
         self.open_(base(bancos=BANKS, lancamentos=ls))
         self.js("(T.openEntry('nota-1-b1'), true)")
         self.assertIn("Parte da parcela de R$ 412,00", self.sheet_text())
-        self.click('#folhas [data-a="lf-excluir"]')
+        self.click('#sheets [data-a="lf-excluir"]')
         for name in ("Só esta parcela", "Esta e as próximas", "A compra inteira, R$ 824,00"):
             self.assertEqual(self.pg.get_by_role("button", name=name).count(), 1, name)
         self.pg.get_by_role("button", name="Esta e as próximas").click()
@@ -176,7 +176,7 @@ class TestTheBankStatement(BankStatementScreen):
         self.assertEqual(self.found(), "Achei 3 lançamentos, 1 já lançado. Desmarque o que não quiser.")
         self.assertEqual([x[2] for x in self.rows()], ["Estava a pagar: Mercado Lume, 29/10", ""])
         self.assertIn("Em 2 categorias", self.sheet_text())
-        self.assertEqual(self.account('#folhas .ia-item:first-child [data-iai="categoria"]'), 0)
+        self.assertEqual(self.account('#sheets .ai-item:first-child [data-iai="categoria"]'), 0)
         self.fits()
         self.post_entry()
         ls = self.data()["lancamentos"]
@@ -195,9 +195,9 @@ class TestTheBankStatement(BankStatementScreen):
     def test_lancar_separado_escolhe_a_categoria(self):
         self.open_(base(bancos=BANKS, ajustes={"corrigir": True, "ia": False}, lancamentos=purchase(conta="", pago=False, data="2026-10-29")))
         self.bring(ofx(("2026-10-30", -412, "MERCADO LUME LTDA")))
-        self.click('#folhas [data-a="ia-estava"]')
-        self.click('#folhas [data-a="ia-estava-usar"][data-v=""]')
-        self.assertEqual(self.account('#folhas .ia-item [data-iai="categoria"]'), 1)
+        self.click('#sheets [data-a="ia-estava"]')
+        self.click('#sheets [data-a="ia-estava-usar"][data-v=""]')
+        self.assertEqual(self.account('#sheets .ai-item [data-iai="categoria"]'), 1)
 
 
 del BankStatementScreen  # é só a base: os testes dela rodam no test_screen_statement.py

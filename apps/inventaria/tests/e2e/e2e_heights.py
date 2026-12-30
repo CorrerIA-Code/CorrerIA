@@ -5,9 +5,9 @@ listas, os interruptores e as cores."""
 from e2e_lib import main
 
 H = 50
-# a grade de escolha (.seg.agrupar-seg) pode ter mais de uma linha (o Ordenar por: 6 opções, 3 por linha): cada botão
+# a grade de escolha (.seg.grouping-seg) pode ter mais de uma linha (o Ordenar por: 6 opções, 3 por linha): cada botão
 # dela tem 50 px; os outros .seg são uma fileira só e contam inteiros
-CONTROL_LIST = ".btn:not(.icon), .input, .select, .seg:not(.agrupar-seg), .seg.agrupar-seg > button, .chip, .quem-p, .more-tabs"
+CONTROL_LIST = ".btn:not(.icon), .input, .select, .seg:not(.grouping-seg), .seg.grouping-seg > button, .chip, .who-p, .more-tabs"
 MEASURE_IT = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.getBoundingClientRect().width > 4 && !e.closest('.found, .imp-tiles, .rph, .chat-in, .tabbar, .side'))
   .map(e => [e.offsetHeight, (e.className || e.tagName) + ' ' + (e.textContent || e.placeholder || '').replace(/\\s+/g, ' ').trim().slice(0, 30)])"""
 

@@ -45,7 +45,7 @@ export const PrepsMixin = (Base) =>
 
     _renderPrepButton(e) {
       if (!this._prepCan(e) || this._prepOf(e)) return nothing;
-      return html`<button type="button" class="btn outline kind-act" id="preparar" @click=${() => this._openPrepare(e)}>${icon("list-checks")}Preparar</button>`;
+      return html`<button type="button" class="btn outline kind-act" id="prepare" @click=${() => this._openPrepare(e)}>${icon("list-checks")}Preparar</button>`;
     }
 
     _renderPreps(e) {
@@ -57,10 +57,10 @@ export const PrepsMixin = (Base) =>
       const doneList = l.filter((t) => t.feita).length;
       const app = this._todosAll().app;
       const when = (t) => (t.feita ? "feita" : t.prazo ? `${t.prazo < today ? "venceu " : ""}${dayLabel(fromYmd(t.prazo), now, { cap: false, long: false })}` : daysBefore(t.dias));
-      return html`<div class="field prep" id="preparativos">
+      return html`<div class="field prep" id="preparations">
         <span class="flabel">Preparativos<span class="fl-val">· ${l.length ? `${doneList} de ${plural(l.length, "feita", "feitas")}` : "nenhuma tarefa"}</span></span>
         ${l.length ? html`<p class="prep-n">${doneList} de ${plural(l.length, "feita", "feitas")}</p>` : html`<p class="prep-n">Nenhuma tarefa na lista.</p>`}
-        <div class="prep-lista">
+        <div class="prep-list">
           ${l.map((t) => {
             const late = !t.feita && t.prazo && t.prazo < today;
             const target = { key: `todo|${p.lista}|${t.uid}`, list: p.lista, uid: t.uid, summary: t.nome, points: 0 };
@@ -73,7 +73,7 @@ export const PrepsMixin = (Base) =>
           })}
         </div>
         <div class="sheet-actions prep-acts">
-          ${l.some((t) => t.uid && !t.feita) ? html`<button type="button" class="btn danger lixeira" @click=${() => this._deletesPrep(e, p)} aria-label="Apagar as tarefas que faltam">${icon("trash")}</button>` : nothing}
+          ${l.some((t) => t.uid && !t.feita) ? html`<button type="button" class="btn danger trash" @click=${() => this._deletesPrep(e, p)} aria-label="Apagar as tarefas que faltam">${icon("trash")}</button>` : nothing}
           ${this._prepCan(e) && p.tarefas.length < MAX_TASKS ? html`<button type="button" class="btn outline" @click=${() => this._openPrepare(e, true)}>${icon("plus")}Adicionar tarefa</button>` : nothing}
         </div>
       </div>`;
@@ -116,7 +116,7 @@ export const PrepsMixin = (Base) =>
 
     _prepFocus(id) {
       this.updateComplete.then(() => {
-        const i = this.renderRoot && this.renderRoot.querySelector(`#prep-nome-${id}`);
+        const i = this.renderRoot && this.renderRoot.querySelector(`#prep-name-${id}`);
         if (i) i.focus();
       });
     }
@@ -152,17 +152,17 @@ export const PrepsMixin = (Base) =>
       const day = correct ? fromYmd(dueDateOf(data, t.dias, this._prepToday())) : null;
       const sub = correct ? `${cap(daysBefore(t.dias))} · ${dayLabel(day, now, { cap: false, long: false })}` : "Escreva quantos dias antes";
       const change = (e) => this._prepChange(t.id, { outro: e, dias: isValid(e, { dias: DAYS_LIMIT }, 0) ? Number(e.n) : null });
-      return html`<div class="prep-item ${opened ? "aberta" : ""}">
+      return html`<div class="prep-item ${opened ? "is-open" : ""}">
         <div class="bring-row ${t.fora ? "off" : ""}">
           ${more ? nothing : html`<button type="button" class="chk ${t.fora ? "" : "on"}" role="checkbox" aria-checked=${t.fora ? "false" : "true"} aria-label=${t.nome || "Tarefa nova"} @click=${() => this._prepChange(t.id, { fora: !t.fora })}>${t.fora ? nothing : icon("check")}</button>`}
-          <button type="button" class="prep-abre" aria-expanded=${opened ? "true" : "false"} @click=${() => this._setForm({ prepOpen: opened ? 0 : t.id })}>
+          <button type="button" class="prep-opener" aria-expanded=${opened ? "true" : "false"} @click=${() => this._setForm({ prepOpen: opened ? 0 : t.id })}>
             <span class="bring-tx"><b>${t.nome || "Tarefa nova"}</b><small>${sub}</small></span>${icon(opened ? "chevron-up" : "chevron-down")}
           </button>
         </div>
         ${opened
-          ? html`<div class="sub-box di-op">
+          ? html`<div class="sub-box cleaner-op">
               <label class="field"><span class="flabel">Nome</span>
-                <input type="text" id="prep-nome-${t.id}" maxlength="200" data-obrigatorio="prep-${t.id}" aria-required="true" aria-invalid=${this._missing === `prep-${t.id}` ? "true" : "false"} placeholder="Ex.: Encomendar o bolo" .value=${t.nome}
+                <input type="text" id="prep-name-${t.id}" maxlength="200" data-obrigatorio="prep-${t.id}" aria-required="true" aria-invalid=${this._missing === `prep-${t.id}` ? "true" : "false"} placeholder="Ex.: Encomendar o bolo" .value=${t.nome}
                   @input=${(e) => this._prepChange(t.id, { nome: e.target.value })} @keydown=${(e) => e.key === "Enter" && !e.isComposing && (e.preventDefault(), this._savePrepare())} /></label>
               <div class="field"><span class="flabel">Quando</span>
                 <div class="chip-row grid" role="group" aria-label="Quando">
@@ -199,12 +199,12 @@ export const PrepsMixin = (Base) =>
             </div>`}
         ${f.modelo === "novo"
           ? html`<label class="field"><span class="flabel">Nome do modelo</span>
-              <input type="text" id="prep-modelo" maxlength="40" data-obrigatorio="nome" aria-required="true" aria-invalid=${this._missing === "nome" ? "true" : "false"} placeholder="Ex.: Festa junina" .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} /></label>`
+              <input type="text" id="prep-template" maxlength="40" data-obrigatorio="nome" aria-required="true" aria-invalid=${this._missing === "nome" ? "true" : "false"} placeholder="Ex.: Festa junina" .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} /></label>`
           : nothing}
         ${f.tarefas.length
-          ? html`<div class="field prep-tarefas" data-sem-dobrar><span class="flabel">Tarefas</span>
+          ? html`<div class="field prep-tasks" data-sem-dobrar><span class="flabel">Tarefas</span>
               <div class="bring-list">${repeat(f.tarefas, (t) => t.id, (t) => this._renderPrepRow(t, data, more))}</div>
-              ${f.tarefas.length < MAX_TASKS ? html`<button type="button" class="btn nova" @click=${() => this._prepNew()}>${icon("plus")}Adicionar tarefa</button>` : nothing}
+              ${f.tarefas.length < MAX_TASKS ? html`<button type="button" class="btn new-button" @click=${() => this._prepNew()}>${icon("plus")}Adicionar tarefa</button>` : nothing}
               ${changed ? html`<p class="field-hint">${icon("info")}<span>Suas mudanças ficam no modelo ${m.nome} para a próxima vez.</span></p>` : nothing}
               ${m && m.pronto && !sameAsReady(m.id, this._cleanPreps())
                 ? html`<button type="button" class="btn outline" @click=${() => this._setForm({ tarefas: PRESETS[m.id].tarefas.map(([name, days]) => row({ nome: name, dias: days })), prepOpen: 0 })}>${icon("rotate-ccw")}Voltar ao modelo original</button>`
@@ -218,7 +218,7 @@ export const PrepsMixin = (Base) =>
           : nothing}
         ${f.tarefas.length
           ? html`<div class="sheet-actions">
-              ${m && !m.pronto ? html`<button type="button" class="btn danger lixeira" ?disabled=${!!f.prepBusy} @click=${() => this._deletesModel(m)} aria-label="Apagar o modelo ${m.nome}">${icon("trash")}</button>` : nothing}
+              ${m && !m.pronto ? html`<button type="button" class="btn danger trash" ?disabled=${!!f.prepBusy} @click=${() => this._deletesModel(m)} aria-label="Apagar o modelo ${m.nome}">${icon("trash")}</button>` : nothing}
               <button type="button" class="btn primary" ?disabled=${!!f.prepBusy} @click=${() => this._savePrepare()}>${icon(more ? "plus" : "list-checks")}${f.prepBusy ? "Criando…" : more ? "Adicionar" : `Criar ${plural(n, "tarefa", "tarefas")}`}</button>
             </div>`
           : nothing}`;
@@ -287,7 +287,7 @@ export const PrepsMixin = (Base) =>
       const n = this._form.prepN;
       if (!n) return nothing;
       const name = n === 1 ? "Apagar também a tarefa dos preparativos" : `Apagar também as ${n} tarefas dos preparativos`;
-      return html`<div class="field prep-apaga" data-sem-dobrar><div class="opt-rows"><div class="row">
+      return html`<div class="field prep-deletes" data-sem-dobrar><div class="opt-rows"><div class="row">
         <div class="grow"><div class="label">${name}</div><div class="hint">As que faltam fazer, no ResolvIA.</div></div>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${this._form.prepSai} @change=${(e) => this._setForm({ prepSai: e.target.checked })} aria-label=${name} /><span class="track"></span></label>
       </div></div></div>`;
@@ -320,10 +320,10 @@ export const PrepsMixin = (Base) =>
           this._showToast(failedMsg("Não consegui", err));
         }
       };
-      return html`<div class="panel preparos" id="preparos-agora">
+      return html`<div class="panel preparations" id="preparos-agora">
         ${this._panelHead("list-checks", "accent", "Preparativos")}
         ${l.map(
-          (x) => html`<div class="prep-orfao">
+          (x) => html`<div class="prep-orphan">
             <p><b>${x.p.nome}</b> saiu da agenda (era ${dateShort(fromYmd(x.p.data), new Date(this._now))}). ${x.n === 1 ? "1 tarefa continua" : `${x.n} tarefas continuam`} no ResolvIA.</p>
             <div class="btn-row">
               <button type="button" class="btn outline" @click=${() => answers(x, false)}>${icon("check")}Deixar</button>

@@ -12,7 +12,7 @@ import { attrs, draw, html, markBusy } from "../shared/lit.js";
    naoVeio); na volta, ela carrega sozinha (o checkReturn) */
 const OFFLINE = { rede: [`Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}.`, "Tente de novo."], app: ["O InventarIA não respondeu.", "Espere um pouco e tente de novo."] };
 export const offline = (k, status) => Object.assign(new Error(OFFLINE[k].join(" ")), { status, semRede: true, curto: OFFLINE[k][0] });
-export const didNotCome = (e, attr = { 'data-act': 'de-novo' }) => html`<div class="nao-veio" role="status" ?data-volta=${e.semRede}><p class="muted">${e.curto || e.message}</p><button type="button" class="btn" ${attrs(attr)}>${ic("refresh")}Tentar de novo</button></div>`;
+export const didNotCome = (e, attr = { 'data-act': 'de-novo' }) => html`<div class="did-not-come" role="status" ?data-volta=${e.semRede}><p class="muted">${e.curto || e.message}</p><button type="button" class="btn" ${attrs(attr)}>${ic("refresh")}Tentar de novo</button></div>`;
 export const again = (b) => { markBusy(b, html`<span class="spin"></span>Carregando`); };
 export const didNotLoad = (e, ...whichOnes) => whichOnes.forEach((k) => $$(`#view [data-slot="${k}"]`).forEach((el) => { draw(didNotCome(e), el); }));
 export const API = {

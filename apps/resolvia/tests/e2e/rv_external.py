@@ -42,7 +42,7 @@ async def main():
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark")
         await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         # Na primeira vez, no celular, os Filtros e o Agrupar por começam fechados: aqui, abertos
-        await pg.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
+        await pg.add_init_script("try{for(const k of ['incluir','agrupar','list-grouping','lists-grouping'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
         pg.set_default_timeout(8000)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8099/?aba=listas"); await pg.wait_for_timeout(1800)
@@ -106,7 +106,7 @@ async def main():
             before = (await qf.locator(".hint").first.inner_text()).strip()
             await qf.locator("input[aria-label='Serviços externos']").evaluate("(x) => x.click()"); await pg.wait_for_timeout(900)
             after = (await qf.locator(".hint").first.inner_text()).strip()
-            heads = [t.strip() for t in await a.locator(".panel .mais-head h2").all_inner_texts()]
+            heads = [t.strip() for t in await a.locator(".panel .more-head h2").all_inner_texts()]
             is_enabled = await qf.locator("input[aria-label='Serviços externos']").is_checked()
             await qf.screenshot(path=f"{SP}/shots/rvx-option-{'on' if is_enabled else 'off'}.png")
             return before, after, heads

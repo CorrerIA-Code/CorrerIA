@@ -161,7 +161,7 @@ async def body(r, p):
     r.check("A IA chegou ao limite de uso por agora." in msg, f"busca, cota excedida: diz em português ({msg[:70]})")
     r.check(await pg.locator(".wgrid, .wprod").count() == 0 and await pg.is_disabled("dialog [data-ok]"), "sem fotos, sem dados e Usar foto desligado")
     r.eq(await pg.locator(".wtip").count(), 0, "cota excedida: sem a dica da busca na web")
-    await r.shot(pg, "busca-cota")
+    await r.shot(pg, "search-cota")
     ha.ai_error = None
     reply["busca"] = "Encontrei várias cafeteiras parecidas nas lojas."
     msg = await web_error(start=False)
@@ -172,7 +172,7 @@ async def body(r, p):
     reply["busca"] = json.dumps({"erro": "sem_busca"})
     msg = await web_error(start=False)
     r.check(msg.startswith("A IA não usou a busca na web."), f"a IA avisa que não buscou: diz o que ligar ({msg[:60]})")
-    await r.shot(pg, "busca-sem-busca")
+    await r.shot(pg, "search-sem-busca")
     reply["busca"] = json.dumps(helpers.search_answer(r.site))
     await pg.click("dialog [data-go]")
     await pg.wait_for_selector(".wgrid .wimg", timeout=20000)
@@ -190,7 +190,7 @@ async def body(r, p):
     await pg.wait_for_selector('[data-slot="web"] .formerr', timeout=20000)
     r.eq((await pg.text_content('[data-slot="web"] .formerr')).strip(), "A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações.", "IA desligada no meio da busca: o resultado não chega")
     r.eq(await pg.locator(".wgrid .wimg").count(), 0, "e nenhuma foto aparece")
-    await r.shot(pg, "busca-ia-desligada")
+    await r.shot(pg, "search-ia-desligada")
     r.api("PUT", "api/settings", {"ai": True})
     await pg.click("dialog [data-x]")
     await ctx.close()

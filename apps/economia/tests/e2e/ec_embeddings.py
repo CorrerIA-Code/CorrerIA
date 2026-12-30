@@ -32,8 +32,8 @@ def central(app, with_=True):
 
 
 async def box(pg):
-    return await pg.evaluate("""() => { const s = document.getElementById('iaSentido'), t = document.getElementById('sentSt');
-      return [s.value, s.disabled, t.textContent, t.classList.contains('erro')]; }""")
+    return await pg.evaluate("""() => { const s = document.getElementById('ai-direction'), t = document.getElementById('sentSt');
+      return [s.value, s.disabled, t.textContent, t.classList.contains('error')]; }""")
 
 
 async def opens(pg, url):
@@ -50,10 +50,10 @@ async def main():
             await opens(pg, app.url)
             check(await pg.locator('#v-mais section[aria-labelledby="h-sentido"]').count() == 0 and await pg.locator("#sentOn").count() == 0,
                   "o cartão próprio saiu")
-            name = (await pg.text_content('label[for="iaSentido"]')).strip()
-            ops = await pg.evaluate("[...document.querySelectorAll('#iaSentido option')].map(o => [o.value, o.textContent])")
+            name = (await pg.text_content('label[for="ai-direction"]')).strip()
+            ops = await pg.evaluate("[...document.querySelectorAll('#ai-direction option')].map(o => [o.value, o.textContent])")
             check(name == "Para reconhecer o mesmo produto nas lojas e ofertas" and ops == [["correria", "Gemini pelo CorrerIA"], ["desligado", "Nenhuma"]], f"a caixa no cartão da IA ({name} · {ops})")
-            check(await pg.locator("#iaDet #iaSentido").count() == 1, "dentro do cartão da IA, com as outras escolhas")
+            check(await pg.locator("#ai-detail #ai-direction").count() == 1, "dentro do cartão da IA, com as outras escolhas")
             c = await box(pg)
             check(c == ["desligado", True, HERE, True], f"sem o CorrerIA: Nenhuma, sem toque, e o que fazer ({c})")
             # ligar o CorrerIA aqui: sem a central, o caminho no CorrerIA (sem recarregar)
@@ -69,10 +69,10 @@ async def main():
             c = await box(pg)
             check(c == ["correria", False, SENTENCE, False], f"com a central: o Gemini sozinho, com o que ele faz ({c})")
             await pg.locator('#v-mais section[aria-labelledby="h-ia"]').screenshot(path=SHOTS + "/ecs-sentido.png")
-            await pg.select_option("#iaSentido", "desligado")
+            await pg.select_option("#ai-direction", "desligado")
             await waits(pg, "() => document.getElementById('toast').textContent === 'IA para reconhecer o mesmo produto nas lojas e ofertas: Nenhuma'")
             check(app.saved_config().get("sentido") == "desligado", "Nenhuma grava «desligado»")
-            await pg.select_option("#iaSentido", "correria")
+            await pg.select_option("#ai-direction", "correria")
             await waits(pg, "() => document.getElementById('sentSt').textContent === 'Pronto para comparar.'", 20000)
             check(app.saved_config().get("sentido") == "correria", "o Gemini grava «correria»")
             check("ok" in await pg.get_attribute("#sentSt", "class") and REQUESTS and REQUESTS[-1] == "economia", f"escolher testa um pedido pela central ({REQUESTS})")

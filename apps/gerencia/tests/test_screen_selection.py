@@ -36,13 +36,13 @@ class Selection(Screen):
         return self.account(".ss-wrap.in .ss-sheet") == 1
 
     def test_abre_a_janela_do_app(self):
-        box = self.pg.locator("#ia-ent")
+        box = self.pg.locator("#ai-incoming")
         self.assertEqual(box.evaluate("s => getComputedStyle(s).pointerEvents"), "none", "a caixa nunca recebe o toque")
-        self.play("#ia-ent")
+        self.play("#ai-incoming")
         self.assertTrue(self.opened())
         self.assertEqual(self.text(".ss-head b"), "IA para conversar", "o título vem do nome da caixa")
         # O título com o ícone, como as seções (aqui, o do rótulo da caixa)
-        self.assertEqual(self.js("document.querySelector('.ss-head .ss-ic svg').innerHTML"), self.js("document.querySelector('label[for=ia-ent] svg').innerHTML.replace(/<!--.*?-->/g, '')"))
+        self.assertEqual(self.js("document.querySelector('.ss-head .ss-ic svg').innerHTML"), self.js("document.querySelector('label[for=ai-incoming] svg').innerHTML.replace(/<!--.*?-->/g, '')"))
         self.assertEqual(self.texts(".ss-opt"), ["Padrão do Home Assistant", "Google AI Task", "Ollama AI Task"])
         self.assertEqual(self.texts(".ss-opt.on"), ["Padrão do Home Assistant"], "a atual marcada")
         colors = self.js("""(() => { const s = document.querySelector('.ss-sheet'), c = getComputedStyle(document.documentElement);
@@ -55,7 +55,7 @@ class Selection(Screen):
         self.assertLess(abs(bx["y"] + bx["height"] - self.HEIGHT), 2, "de baixo para cima")
 
     def test_escolher_entra_na_caixa_e_o_app_salva(self):
-        self.play("#ia-ent")
+        self.play("#ai-incoming")
         self.click(".ss-opt >> text=Ollama AI Task")
         self.pg.wait_for_timeout(400)
         self.wait()
@@ -66,7 +66,7 @@ class Selection(Screen):
     def test_voltar_x_e_tocar_fora_fecham_so_ela(self):
         screen = self.js("T.S.ui.maisTela")
         for how in ("voltar", "x", "fora"):
-            self.play("#ia-ent")
+            self.play("#ai-incoming")
             self.assertTrue(self.opened(), how)
             if how == "voltar":
                 self.go_back()
@@ -87,23 +87,23 @@ class Selection(Screen):
         salt = dict(id="r-sal", tipo="receita", descricao="Salário", valor=5000, dia=5, inicio="2026-01")
         self.open_(base(recorrencias=[salt]), ui={"tab": "caixa"})
         self.click('#nav [data-a="novo"]')
-        self.assertEqual(self.account("#lf-vinc"), 1, "Descontado de, com o salário")
+        self.assertEqual(self.account("#lf-linked"), 1, "Descontado de, com o salário")
         title = self.sheet()
-        self.play("#lf-vinc")
+        self.play("#lf-linked")
         self.assertTrue(self.opened())
         self.go_back()
         self.pg.wait_for_timeout(300)
         self.assertEqual(self.account(".ss-wrap"), 0)
         self.assertEqual(self.sheet(), title, "a janela do app continua aberta")
-        self.play("#lf-vinc")
+        self.play("#lf-linked")
         self.click(".ss-opt >> text=Salário (dia 5)")
         self.pg.wait_for_timeout(400)
         self.wait()
-        self.assertEqual(self.pg.locator("#lf-vinc").input_value(), "r-sal", "a escolha entra na caixa da janela")
+        self.assertEqual(self.pg.locator("#lf-linked").input_value(), "r-sal", "a escolha entra na caixa da janela")
         self.assertIn("Fica pago junto com Salário", self.sheet_text(), "e o app ouve o change")
         # Com a escolha feita, o Voltar pergunta; O Voltar de novo, com a pergunta aberta, fecha a janela do app sem salvar
         self.go_back()
-        self.assertEqual((self.account(".sair-fundo"), self.sheet()), (1, title), "Salvar as mudanças?")
+        self.assertEqual((self.account(".leave-backdrop"), self.sheet()), (1, title), "Salvar as mudanças?")
         self.go_back()
         self.assertIsNone(self.sheet(), "o Voltar seguinte fecha a janela do app")
 
@@ -121,7 +121,7 @@ class ComputerSelection(Screen):
         self.pg.wait_for_timeout(300)
         self.js(f"(T.S.ia = {AIS}, T.render(), true)")
         self.wait()
-        box = self.pg.locator("#ia-ent")
+        box = self.pg.locator("#ai-incoming")
         box.scroll_into_view_if_needed()
         bx = box.bounding_box()
         self.pg.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2)
@@ -164,17 +164,17 @@ class DoSearch(Screen):
 
     def open_meter(self):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
-        self.pg.wait_for_selector("#energia #en-sensor")
+        self.pg.wait_for_selector("#energia #energy-sensor")
         self.pg.wait_for_function("!window.GERENCIA_TESTE.S.energiaPedido && window.GERENCIA_TESTE.S.energia")
         self.js(f"(T.S.energia = Object.assign({{}}, T.S.energia, {{medidores: {METERS!r}}}), T.render(), true)".replace("'", '"'))
         self.wait()
-        loc = self.pg.locator("#en-sensor")
+        loc = self.pg.locator("#energy-sensor")
         loc.scroll_into_view_if_needed()
         bx = loc.bounding_box()
         self.pg.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2)
-        self.pg.wait_for_selector(".ss-wrap.in .ss-busca input")
+        self.pg.wait_for_selector(".ss-wrap.in .ss-search input")
         self.pg.wait_for_timeout(300)
-        return self.pg.locator(".ss-busca input")
+        return self.pg.locator(".ss-search input")
 
     def visible(self):
         return self.pg.eval_on_selector_all(".ss-opt:not([hidden])", "l => l.map((b) => b.textContent.trim())")
@@ -191,15 +191,15 @@ class DoSearch(Screen):
         field.fill("escritorio computador")
         self.assertEqual(self.visible(), ["Consumo total · Computador · Escritório"], "sem acento, as palavras em outra ordem")
         self.assertLess(abs(self.pg.locator(".ss-sheet").bounding_box()["height"] - height), 1, "a janela não pula")
-        self.assertTrue(self.pg.locator(".ss-limpa").is_visible(), "o X com algo escrito")
+        self.assertTrue(self.pg.locator(".ss-clear").is_visible(), "o X com algo escrito")
         field.fill("piscina")
         self.assertEqual(self.visible(), [])
-        self.assertEqual(self.text(".ss-nada"), "Nada com esse nome. Tente outra palavra.")
-        self.pg.locator(".ss-limpa").click()
+        self.assertEqual(self.text(".ss-nothing"), "Nada com esse nome. Tente outra palavra.")
+        self.pg.locator(".ss-clear").click()
         self.assertEqual(len(self.visible()), 10, "o X limpa e a lista volta inteira (com o Escolha)")
-        self.assertFalse(self.pg.locator(".ss-limpa").is_visible())
+        self.assertFalse(self.pg.locator(".ss-clear").is_visible())
         # o app guarda o escolhido (e desenha de novo com os medidores do servidor): o que vale é o change da caixa
-        self.js("(document.querySelector('#en-sensor').addEventListener('change', (e) => { window.__escolhido = e.target.value; }), true)")
+        self.js("(document.querySelector('#energy-sensor').addEventListener('change', (e) => { window.__escolhido = e.target.value; }), true)")
         field.fill("chuveiro")
         field.press("Enter")
         self.pg.wait_for_selector(".ss-wrap", state="detached")
@@ -207,13 +207,13 @@ class DoSearch(Screen):
 
     def test_lista_curta_sem_o_procurar(self):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
-        self.pg.wait_for_selector("#energia #en-sensor")
+        self.pg.wait_for_selector("#energia #energy-sensor")
         self.pg.wait_for_function("!window.GERENCIA_TESTE.S.energiaPedido && window.GERENCIA_TESTE.S.energia")
         self.wait()
-        loc = self.pg.locator("#en-sensor")
+        loc = self.pg.locator("#energy-sensor")
         loc.scroll_into_view_if_needed()
         bx = loc.bounding_box()
         self.pg.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2)
         self.pg.wait_for_selector(".ss-wrap.in .ss-sheet")
         self.assertLess(self.account(".ss-opt"), 8)
-        self.assertEqual(self.account(".ss-busca"), 0, "com menos de 8 opções, sem o Procurar")
+        self.assertEqual(self.account(".ss-search"), 0, "com menos de 8 opções, sem o Procurar")

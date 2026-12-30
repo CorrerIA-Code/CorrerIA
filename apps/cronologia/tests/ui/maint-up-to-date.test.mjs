@@ -45,7 +45,7 @@ describe("1.180.0: the ring of the Remédios de hoje in the Rotina da casa", () 
       return render(app._renderHomePanel()).html;
     };
     const open = html([r("a", "Varrer a varanda", { done: { by: "Ana" } }), r("b", "Regar as plantas")]);
-    assert.match(open, /class="head-anel" aria-label="1 de 2"><span class="ring2 acc">/);
+    assert.match(open, /class="head-ring" aria-label="1 de 2"><span class="ring2 acc">/);
     assert.match(open, /<b[^>]*>1\/2<\/b>/);
     assert.doesNotMatch(open, /<small[^>]*>1 de 2<\/small>/, "no «X de Y» beside the title any more");
     assert.match(html([r("a", "Varrer a varanda", { done: { by: "Ana" } })]), /<span class="ring2 ok">/);

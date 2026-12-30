@@ -19,10 +19,10 @@ APPS = [("correria", "CorrerIA"), ("cronologia", "CronologIA"), ("resolvia", "Re
 RETURN = """<!doctype html><body style="margin:0"><iframe src="/api/hassio_ingress/abcdefgh/" style="border:0;width:100vw;height:100vh"></iframe><script>window.foi = [];
 const apps = %s.map(([id, nome]) => ({ id, nome, endereco: id === 'correria' ? '/correria' : '/correria/' + id, icone: '<svg viewBox="0 0 24 24"></svg>' }));
 if (%s) window.correriaSite = { apps, atual: 'economia', pessoa: 'Ana', conta: '/correria/-/conta', abrir: id => foi.push(id), escolher: () => foi.push('a lista') };</script>"""
-APP = """<!doctype html><style>body { margin: 0; --accent: #ffb547; --line: #ddd; } #lado { position: fixed; inset: 0 auto 0 0; width: 243px; background: #fafafa; overflow-y: auto; display: flex; flex-direction: column; }
-.curto #lado { width: 44px; } .curto #lado > :not(nav) { display: none; } .side-foot { margin: auto 0 0; padding: 18px 10px 0; } p { margin: 0 0 0 260px; }</style>
-<aside id="lado"><button class="side-brand ir-inicio">EconomIA</button><nav><button data-caminho="/mais">Mais</button></nav><div id="longa"></div><apps-do-site></apps-do-site><p class="side-foot" style="margin-left:0">EconomIA 1.0</p></aside>
-<p class="eyebrow"><button class="brand marca">Econom<span>IA</span></button></p><script src="new-tab.js"></script><script src="site-apps.js"></script>
+APP = """<!doctype html><style>body { margin: 0; --accent: #ffb547; --line: #ddd; } #sidebar { position: fixed; inset: 0 auto 0 0; width: 243px; background: #fafafa; overflow-y: auto; display: flex; flex-direction: column; }
+.curto #sidebar { width: 44px; } .curto #sidebar > :not(nav) { display: none; } .side-foot { margin: auto 0 0; padding: 18px 10px 0; } p { margin: 0 0 0 260px; }</style>
+<aside id="sidebar"><button class="side-brand go-start">EconomIA</button><nav><button data-caminho="/mais">Mais</button></nav><div id="longa"></div><apps-do-site></apps-do-site><p class="side-foot" style="margin-left:0">EconomIA 1.0</p></aside>
+<p class="eyebrow"><button class="brand brand-mark">Econom<span>IA</span></button></p><script src="new-tab.js"></script><script src="site-apps.js"></script>
 <script>window.app = 0; document.addEventListener('click', e => { if (e.target.closest('.brand, .side-brand')) app++; }); abaNova.ligar(document); appsDoSite.ligar(document);</script>"""
 
 
@@ -77,14 +77,14 @@ class OnScreen(unittest.TestCase):
         self.assertEqual(q.evaluate("() => [...document.querySelector('apps-do-site').shadowRoot.querySelectorAll('.app span')].filter(s => s.scrollWidth > s.clientWidth || s.offsetHeight > 24).map(s => s.textContent)"), [], "nenhum nome cortado")
         item_list.locator('[data-app="odisseia"]').click()
         self.assertEqual(self.pg.evaluate("foi"), ["odisseia"])
-        self.assertEqual(item_list.locator(".conta").get_attribute("href"), "/correria/-/conta")
+        self.assertEqual(item_list.locator(".account").get_attribute("href"), "/correria/-/conta")
         # com a barra comprida, a lista de apps continua à vista
         q.evaluate("document.querySelector('#longa').style.cssText = 'flex:none;height:2000px'")
         self.assertLessEqual(q.evaluate("document.querySelector('apps-do-site').getBoundingClientRect().bottom"), 800)
         # recolhida: um botão, que abre a lista
         q.evaluate("document.body.className = 'curto'")
         self.assertFalse(item_list.locator(".app").first.is_visible())
-        item_list.locator(".so").click()
+        item_list.locator(".only").click()
         self.assertEqual(self.pg.evaluate("foi"), ["odisseia", "a lista"])
 
     def test_o_nome_do_app_no_alto(self):

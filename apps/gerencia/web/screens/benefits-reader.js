@@ -53,7 +53,7 @@ export function assetButton(origin, identify = true) {
   if (!iaOn()) return '';
   const n = (S.d.beneficios || []).filter(b => b.origem === origin).length;
   // Os cadastrados abrem ali mesmo, por cima (Ver os N benefícios)
-  return chunks([identify ? html`<button type="button" class="btn out larga bc-ben" data-a="ben-identificar" data-v="${origin}">${ic('ia', 'ic-s')}Identificar benefícios</button>` : '', n ? html`<button type="button" class="btn out larga bc-ben-n" data-a="ben-ver" data-v="${origin}">${ic('gift', 'ic-s')}${n === 1 ? 'Ver o benefício' : `Ver os ${n} benefícios`}</button>` : '']);
+  return chunks([identify ? html`<button type="button" class="btn out is-wide bank-account-ben" data-a="ben-identificar" data-v="${origin}">${ic('ia', 'ic-s')}Identificar benefícios</button>` : '', n ? html`<button type="button" class="btn out is-wide bank-account-ben-n" data-a="ben-ver" data-v="${origin}">${ic('gift', 'ic-s')}${n === 1 ? 'Ver o benefício' : `Ver os ${n} benefícios`}</button>` : '']);
 }
 // em Editar banco, só nas contas já salvas
 export const assetAccountButton = c => c.id && accounts().some(k => k.id === c.id) ? assetButton('conta:' + c.id) : '';
@@ -62,42 +62,42 @@ export function buildReadBenefits() {
   const s = BLER, file = s.arquivo;
   // Sem print, texto nem página, só a conta ou o fixo de De onde vêm: a IA usa o que sabe dele (o banco e o nível)
   const sourceOnly = !file && !s.texto.trim() && !!s.origem && s.foco !== 'milhas';
-  if (s.etapa === 'lendo') return { titulo: 'Lendo com IA', corpo: html`<div class="ia-lendo"><span class="giro"></span><p>${sourceOnly ? `Procurando os benefícios de ${asText(benefitSource({ origem: s.origem }).nome)}` : `Lendo ${file ? (file.pdf ? 'o PDF' : 'a imagem') : /^\S+\.\S+$/.test(s.texto.trim()) ? 'a página' : 'o texto'}`} com a IA do Home Assistant…<br>Pode levar até um minuto.</p></div>` };
+  if (s.etapa === 'lendo') return { titulo: 'Lendo com IA', corpo: html`<div class="ai-reading"><span class="turnover"></span><p>${sourceOnly ? `Procurando os benefícios de ${asText(benefitSource({ origem: s.origem }).nome)}` : `Lendo ${file ? (file.pdf ? 'o PDF' : 'a imagem') : /^\S+\.\S+$/.test(s.texto.trim()) ? 'a página' : 'o texto'}`} com a IA do Home Assistant…<br>Pode levar até um minuto.</p></div>` };
   if (s.etapa === 'revisao') {
     const n = s.itens.filter(x => x.on).length + s.metas.filter(x => x.on).length + (s.proximo && s.proximo.on ? 1 : 0), src = s.origem ? benefitSource({ origem: s.origem }).nome : '';
     const item = (action, k, x, name, sub) => html`<button type="button" class="bler-it${x.on ? ' on' : ''}" role="checkbox" aria-checked="${x.on}" data-a="${action}" data-v="${k}">
-          <span class="bler-ck" aria-hidden="true">${x.on ? ic('check', 'ic-s') : ''}</span><span class="bler-t"><b>${name}</b><span>${sub}</span>${x.descricao ? html`<small class="ben-desc">${x.descricao}</small>` : ''}${x.ja && !(s.troca && s.origem) ? html`<em>já cadastrado</em>` : ''}</span></button>`;
+          <span class="bler-ck" aria-hidden="true">${x.on ? ic('check', 'ic-s') : ''}</span><span class="bler-t"><b>${name}</b><span>${sub}</span>${x.descricao ? html`<small class="benefit-desc">${x.descricao}</small>` : ''}${x.ja && !(s.troca && s.origem) ? html`<em>já cadastrado</em>` : ''}</span></button>`;
     return {
       titulo: s.itens.length ? 'Benefícios encontrados' : s.metas.length ? 'Oportunidades encontradas' : 'Próximo nível encontrado',
-      corpo: html`<p class="da-intro junta">${s.memoria ? `Do que a IA achou na internet${src ? ` sobre ${asText(src)}` : ''}: confira no app ou no site antes de cadastrar. ` : src ? `De ${asText(src)}. ` : ''}Desmarque o que não quiser.${s.troca && staleBen(s.origem) ? ` Ficam no lugar ${staleBen(s.origem) === 1 ? 'do de agora' : `dos ${staleBen(s.origem)} de agora`}.` : ''}</p>
-        ${s.proximo ? html`${s.itens.length || s.metas.length ? html`<div class="lbl bler-sec">Próximo nível da conta</div>` : ''}<div class="bler-lista">${item('bler-prox', 0, s.proximo, 'Nível ' + s.proximo.nivel, 'Pede ' + outsideShortBrl(+s.proximo.valor || 0) + ' investidos')}</div>${s.itens.length ? html`<div class="lbl bler-sec">Benefícios</div>` : ''}` : ''}
-        ${s.itens.length ? html`<div class="bler-lista">${s.itens.map((x, k) => item('bler-marca', k, x, x.nome, subBen(x) + fromRead(x)))}</div>` : ''}
-        ${s.metas.length ? html`${s.itens.length ? html`<div class="lbl bler-sec">Oportunidades</div>` : ''}<div class="bler-lista">${s.metas.map((x, k) => item('bler-meta', k, x, x.ganha, subGoalRead(x) + fromRead(x)))}</div>` : ''}`,
+      corpo: html`<p class="da-intro joined">${s.memoria ? `Do que a IA achou na internet${src ? ` sobre ${asText(src)}` : ''}: confira no app ou no site antes de cadastrar. ` : src ? `De ${asText(src)}. ` : ''}Desmarque o que não quiser.${s.troca && staleBen(s.origem) ? ` Ficam no lugar ${staleBen(s.origem) === 1 ? 'do de agora' : `dos ${staleBen(s.origem)} de agora`}.` : ''}</p>
+        ${s.proximo ? html`${s.itens.length || s.metas.length ? html`<div class="lbl bler-sec">Próximo nível da conta</div>` : ''}<div class="bler-list">${item('bler-prox', 0, s.proximo, 'Nível ' + s.proximo.nivel, 'Pede ' + outsideShortBrl(+s.proximo.valor || 0) + ' investidos')}</div>${s.itens.length ? html`<div class="lbl bler-sec">Benefícios</div>` : ''}` : ''}
+        ${s.itens.length ? html`<div class="bler-list">${s.itens.map((x, k) => item('bler-marca', k, x, x.nome, subBen(x) + fromRead(x)))}</div>` : ''}
+        ${s.metas.length ? html`${s.itens.length ? html`<div class="lbl bler-sec">Oportunidades</div>` : ''}<div class="bler-list">${s.metas.map((x, k) => item('bler-meta', k, x, x.ganha, subGoalRead(x) + fromRead(x)))}</div>` : ''}`,
       // O outro também no que a IA leu, menos no que veio do Novo benefício (fecha os dois) e no achado da busca (um só); com ele, o Voltar (volta
       // para o que foi lido) fica só com a seta, à esquerda, para os dois do mesmo tamanho caberem
       pe: s.form || s.achado
         ? html`<button class="btn" data-a="bler-voltar">${ic('back')}Voltar</button><button class="btn pri" data-a="bler-salvar" ?disabled=${!n}>${ic('plus')}Adicionar${n ? ' ' + n : ''}</button>`
-        : html`<button class="btn so-ic" data-a="bler-voltar" aria-label="Voltar" title="Voltar">${ic('back')}</button>${otherButton('bler-outro', undefined, !n)}<button class="btn pri" data-a="bler-salvar" ?disabled=${!n}>${ic('plus')}Adicionar${n ? ' ' + n : ''}</button>`,
+        : html`<button class="btn only-ic" data-a="bler-voltar" aria-label="Voltar" title="Voltar">${ic('back')}</button>${otherButton('bler-outro', undefined, !n)}<button class="btn pri" data-a="bler-salvar" ?disabled=${!n}>${ic('plus')}Adicionar${n ? ' ' + n : ''}</button>`,
     };
   }
-  const notice = S.ia && S.ia.pronta === false ? html`<div class="aviso-fixo alerta">${ic('alert', 'ic-s')}<span>${S.ia.motivo || 'A IA não está pronta.'} Veja em Mais › Configurações › Integrações.</span></div>` : '';
+  const notice = S.ia && S.ia.pronta === false ? html`<div class="notice-fixed warning">${ic('alert', 'ic-s')}<span>${S.ia.motivo || 'A IA não está pronta.'} Veja em Mais › Configurações › Integrações.</span></div>` : '';
   const thousand = s.foco === 'milhas';  // As milhas (aberto do formulário delas): o print da conta ou a página do programa
   const ph = thousand ? 'Ex.: https://… (a página do programa: níveis, como trocar)' : 'Ex.: https://… (a página dos benefícios do cartão ou do plano)';
-  const error = s.erro ? html`<div class="msg-erro">${s.erro}</div>` : '';
-  const fileButtons = html`<button class="btn larga" data-a="bler-arq">${ic('image')}Escolher fotos ou PDF</button><button class="btn larga em-baixo" data-a="bler-cam">${ic('scan')}Digitalizar com IA</button>`;
+  const error = s.erro ? html`<div class="msg-error">${s.erro}</div>` : '';
+  const fileButtons = html`<button class="btn is-wide" data-a="bler-arq">${ic('image')}Escolher fotos ou PDF</button><button class="btn is-wide at-bottom" data-a="bler-cam">${ic('scan')}Digitalizar com IA</button>`;
   const foot = html`<button class="btn pri" data-a="bler-ler" ?disabled=${live(!!(!file && !s.texto.trim() && !(sourceOnly && !s.so)))}>${ic('ia', 'ic-s')}Ler com IA</button>`;
   // Aberto pelos quadrinhos de uma janela, só aquilo (como a Nova despesa); a origem vem da janela
   if (s.so === 'texto') return { titulo: 'Colar mensagem', pe: foot,
-    corpo: html`${notice}${file ? html`<div class="ia-arq">${previousFile(file, 'bler-arq-rm')}</div>` : ''}<div class="campo"><label for="bler-txt">Mensagem ou endereço da página</label>
+    corpo: html`${notice}${file ? html`<div class="ai-file">${previousFile(file, 'bler-arq-rm')}</div>` : ''}<div class="form-field"><label for="bler-txt">Mensagem ou endereço da página</label>
         <textarea id="bler-txt" class="inp" data-bler="texto" rows="8" placeholder="${ph}" .value=${valorVivo(s.texto)}></textarea></div>${error}` };
   if (s.so === 'arquivo') return { titulo: 'Escolher fotos ou PDF', pe: foot,
-    corpo: html`${notice}<div class="ia-arq">${file ? previousFile(file, 'bler-arq-rm') : fileButtons}</div>
-      <p class="ajuda colar">Dá também para colar a imagem aqui.</p>${error}` };
+    corpo: html`${notice}<div class="ai-file">${file ? previousFile(file, 'bler-arq-rm') : fileButtons}</div>
+      <p class="help-text paste">Dá também para colar a imagem aqui.</p>${error}` };
   return {
     titulo: thousand ? 'Ler milhas com IA' : s.foco === 'metas' ? 'Ler oportunidades com IA' : 'Ler benefícios com IA',
     corpo: html`${notice}${thousand ? '' : sourceChoice(s, 'bler', 'De onde vêm')}
       ${fileField('Fotos ou PDF', file, file ? previousFile(file, 'bler-arq-rm') : fileButtons)}
-      <div class="campo"><label for="bler-txt">Ou cole o texto ou o endereço da página</label>
+      <div class="form-field"><label for="bler-txt">Ou cole o texto ou o endereço da página</label>
         <textarea id="bler-txt" class="inp" data-bler="texto" rows="4" placeholder="${ph}" .value=${valorVivo(s.texto)}></textarea></div>
       ${error}`,
     pe: foot,

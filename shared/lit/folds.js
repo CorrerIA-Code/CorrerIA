@@ -21,15 +21,15 @@ export const FoldsBase = (Base) =>
       const root = this.renderRoot;
       if (!root || !root.querySelectorAll) return;
       const shut = this._closedCards();
-      for (const head of root.querySelectorAll(".panel > .mais-head")) {
+      for (const head of root.querySelectorAll(".panel > .more-head")) {
         const card = head.parentElement;
         const key = foldKeyOf(card);
         if (!key) continue;
         // Um cartão com o data-inicio-fechado (as Inativas de Mais › Listas) começa fechado, e a chave guardada diz que a pessoa abriu; procurando
-        // (.buscando), fica aberto
-        const off = shut.has(key) !== card.hasAttribute("data-inicio-fechado") && !card.classList.contains("buscando");
-        card.classList.add("dobra");
-        card.classList.toggle("fechada", off);
+        // (.searching), fica aberto
+        const off = shut.has(key) !== card.hasAttribute("data-inicio-fechado") && !card.classList.contains("searching");
+        card.classList.add("fold");
+        card.classList.toggle("folded", off);
         head.setAttribute("role", "button");
         // Fora do Tab; o toque e o clique continuam
         head.setAttribute("tabindex", "-1");
@@ -78,7 +78,7 @@ export const FoldsBase = (Base) =>
         const key = this._fieldKey(field);
         if (!key) continue;
         const off = shut.has(key);
-        field.classList.add("dobravel");
+        field.classList.add("foldable");
         field.classList.toggle("shut", off);
         lab.setAttribute("role", "button");
         lab.setAttribute("tabindex", "-1");
@@ -117,6 +117,6 @@ export const FoldsBase = (Base) =>
 
 export const foldKeyOf = (card) => {
   if (!card) return "";
-  const h2 = card.querySelector(":scope > .mais-head h2");
+  const h2 = card.querySelector(":scope > .more-head h2");
   return card.id || (card.dataset && card.dataset.card) || (h2 ? h2.textContent.trim() : "");
 };

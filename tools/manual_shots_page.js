@@ -26,7 +26,7 @@
     return hit || list[list.length - 1] || null;
   };
   const TAP = 'button, a, summary, label, [role=button], [role=tab], [role=switch], [role=option], [role=menuitem], [role=radio], [role=link], input';
-  const HEAD = 'h1, h2, h3, h4, summary, legend, [role=heading], [class*=title], [class*=titulo], [class*=tit]';
+  const HEAD = 'h1, h2, h3, h4, summary, legend, [role=heading], [class*=title], [class*=heading]';
   const pick = (list, t) => {
     const first = (n) => text(n).split('\n')[0].trim(), flat = (n) => text(n).replace(/\s+/g, ' ');
     for (const ok of [(n) => flat(n) === t, (n) => first(n) === t, (n) => label(n) === t, (n) => flat(n).startsWith(t), (n) => label(n).startsWith(t), (n) => flat(n).includes(t)]) {
@@ -78,7 +78,7 @@
     return out.join(' ');
   };
   // o que aparece por cima: o «Ir para o começo», quando a tela rola, o aviso do que acabou de mudar e o de que os dados são de exemplo
-  const over = (n) => n.matches('#toast, .toast, .toasts, #banner, .exemplo') || (label(n) === 'Ir para o começo' && ['fixed', 'sticky', 'absolute'].includes(getComputedStyle(n).position));
+  const over = (n) => n.matches('#toast, .toast, .toasts, #banner, .example') || (label(n) === 'Ir para o começo' && ['fixed', 'sticky', 'absolute'].includes(getComputedStyle(n).position));
   const clean = () => all(over).forEach((n) => { n.style.display = 'none'; });
   window.__shots = { clean, tap, title, field, card, toggle, outline };
 })();

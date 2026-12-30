@@ -47,22 +47,22 @@ class Year(Screen166):
         self.open_(width=wid, height=alt, before=before)
         self.pg.emulate_media(color_scheme=theme_name)
         self.pg.evaluate("document.querySelector('[data-a=\"mais\"], [data-a=\"lado-ir\"][data-v=\"mais\"]').click()")
-        self.pg.click('.mais-menu [data-a="tela-ano"]')
+        self.pg.click('.more-list [data-a="tela-ano"]')
 
     def rows(self, app):
-        return self.pg.locator(f'.ano-c[data-app="{app}"] .ano-l li').all_inner_texts()
+        return self.pg.locator(f'.year-c[data-app="{app}"] .year-l li').all_inner_texts()
 
     def test_a_tela(self):
         for wid, alt, theme_name in SCREEN_LIST:
             with self.subTest(largura=wid):
                 self.new_one(wid, alt, theme_name)
-                self.pg.wait_for_selector(".ano-c")
-                self.assertEqual(self.pg.locator(".cab-tela h1").inner_text().strip(), "O ano da casa")
+                self.pg.wait_for_selector(".year-c")
+                self.assertEqual(self.pg.locator(".header-screen h1").inner_text().strip(), "O ano da casa")
                 self.assertEqual(self.requests, [(2026, "0")], "de início, sem os valores")
-                self.assertEqual(self.pg.locator(".ano-n").all_inner_texts(), ["312 tarefas feitas", "41 títulos vistos", "1.240 lançamentos", "1 ronda feita"])
+                self.assertEqual(self.pg.locator(".year-n").all_inner_texts(), ["312 tarefas feitas", "41 títulos vistos", "1.240 lançamentos", "1 ronda feita"])
                 self.assertEqual(self.rows("resolvia"), ["O mês campeão foi julho, com 41.", "A lista que mais andou foi Casa, com 90 tarefas.", "Ana 148 · Beto 120 · Maria Aparecida 44"])
                 self.assertEqual(self.rows("gerencia")[-1], "Contado desde 10/03/2026.")
-                self.assertEqual(self.pg.locator('.ano-c[data-app="correria"] .ano-m').count(), 0, "um mês só não vira gráfico")
+                self.assertEqual(self.pg.locator('.year-c[data-app="correria"] .year-m').count(), 0, "um mês só não vira gráfico")
                 self.assertEqual(self.pg.locator("#ano-falta .lead").all_inner_texts(),
                                  ["Nada registrado em 2026: MemorIA.", "Atualize o InventarIA para ver o ano dele.", "O EconomIA não respondeu agora."])
                 self.fits()
@@ -70,18 +70,18 @@ class Year(Screen166):
                 if wid == 390:
                     self.pg.screenshot(path=self.whole(f"179-ano-{wid}-inteira"), full_page=True) if self.whole("") else None
                 if wid < 1000:  # no celular, os Filtros começam fechados
-                    self.assertEqual(self.pg.locator(".agrupar-val").inner_text(), "· 2026")
+                    self.assertEqual(self.pg.locator(".grouping-val").inner_text(), "· 2026")
                     self.pg.click("#rel-filtros")
                 self.pg.click('[data-a="ano-reais"]')
-                self.pg.wait_for_function("() => document.querySelector('.ano-c[data-app=\"gerencia\"]').innerText.includes('84.200')")
+                self.pg.wait_for_function("() => document.querySelector('.year-c[data-app=\"gerencia\"]').innerText.includes('84.200')")
                 self.assertEqual(self.requests[-1], (2026, "1"))
                 self.fits()
                 self.photo(f"179-ano-reais-{wid}")
-                self.assertIn("dinheiro=1", self.pg.get_attribute(".rel-tools > a.btn", "href"))
-                self.pg.click('#ano-quais [data-v="2025"]')
-                self.pg.wait_for_function("() => document.querySelectorAll('.ano-c').length === 1")
-                self.assertEqual(self.pg.locator("#ano-quais .chip").all_inner_texts(), ["2026", "2025"])
-                self.assertEqual(self.pg.locator(".rel-meta").inner_text(), "2025")
+                self.assertIn("dinheiro=1", self.pg.get_attribute(".report-tools > a.btn", "href"))
+                self.pg.click('#year-which [data-v="2025"]')
+                self.pg.wait_for_function("() => document.querySelectorAll('.year-c').length === 1")
+                self.assertEqual(self.pg.locator("#year-which .chip").all_inner_texts(), ["2026", "2025"])
+                self.assertEqual(self.pg.locator(".report-meta").inner_text(), "2025")
                 self.pg.click('[data-a="ano-reais"]')
                 self.fits()
 
@@ -96,7 +96,7 @@ class Year(Screen166):
         self.assertIn("Os módulos não responderam.", self.pg.locator("#app").inner_text())
         self.error = False
         self.pg.click('[data-a="de-novo"][data-v="ano"]')
-        self.pg.wait_for_selector(".ano-c")
+        self.pg.wait_for_selector(".year-c")
 
 
 for _n in [n for n in dir(Screen166) if n.startswith("test_")]:  # só o preparo dela; os testes rodam lá

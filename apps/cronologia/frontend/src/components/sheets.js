@@ -74,7 +74,7 @@ export const SheetsMixin = (Base) => class extends Base {
     const speak = this._stepSpeak();
     return html`
       ${this._dialog ? nothing : html`<div class="scrim ${this._sheet === "chat" ? "chat-scrim" : ""}" @click=${() => this._requestClose()}></div>`}
-      <div class="sheet ${WIDE_DIALOGS.has(this._sheet) && !speak ? "larga" : ""} ${speak ? "falar" : ""} ${this._sheet === "chat" ? "sheet-chat" : ""} ${this._sheet === "rvtodo" ? `sheet-rv ${this._rvq && this._rvq.pronto ? "pronto" : ""}` : ""}" tabindex="-1" role="dialog" aria-modal="true" style=${style} @keydown=${(e) => e.key === "Escape" && this._requestClose()}>
+      <div class="sheet ${WIDE_DIALOGS.has(this._sheet) && !speak ? "is-wide" : ""} ${speak ? "speak" : ""} ${this._sheet === "chat" ? "sheet-chat" : ""} ${this._sheet === "rvtodo" ? `sheet-rv ${this._rvq && this._rvq.pronto ? "ready" : ""}` : ""}" tabindex="-1" role="dialog" aria-modal="true" style=${style} @keydown=${(e) => e.key === "Escape" && this._requestClose()}>
         ${body}
       </div>
       ${this._renderLeave()}

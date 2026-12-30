@@ -43,13 +43,13 @@ describe("Agora › Avisos do GerencIA", () => {
     assert.equal((h.match(/href="\/app\/a1b2c3d4_gerencia\/agora"/g) || []).length, 3);
     assert.equal((h.match(/href="\/app\/a1b2c3d4_gerencia\/beneficios"/g) || []).length, 1);
     assert.equal((h.match(/target="_top"/g) || []).length, 4);
-    assert.equal((h.match(/class="bill gav alerta"/g) || []).length, 1, "what went wrong in red: the investment that ended");
+    assert.equal((h.match(/class="bill gerencia-notice warning"/g) || []).length, 1, "what went wrong in red: the investment that ended");
     assert.doesNotMatch(h, /class="panel bills/, "a card of its own: .panel.bills is only the one of the bills (1.79.1)");
   });
   it("outside Home Assistant (no painel): the alerts, without links", () => {
     const h = render(new App({ ligado: true, contas: [], avisos: NOTICES.slice(0, 1), painel: null })._renderGerenciaNotices()).html;
     assert.match(h, /Fatura Banco Azul/);
-    assert.doesNotMatch(h, /href=|gav-chev/);
+    assert.doesNotMatch(h, /href=|gerencia-notice-chev/);
   });
   it("nothing when off, failing, of an older GerencIA (no avisos) or with nothing to say", () => {
     for (const g of [{ ligado: false, contas: [] }, { ligado: true, erro: "sem resposta", contas: [], avisos: NOTICES }, { ligado: true, contas: [] }, { ligado: true, contas: [], avisos: [] }]) {
@@ -66,8 +66,8 @@ describe("Agora › Avisos do GerencIA: the other alerts", () => {
       { tipo: "novo_tipo", titulo: "Novidade", texto: "Algo novo" },
     ];
     const h = render(new App({ ligado: true, contas: [], avisos: notices, painel: "/app/g" })._renderGerenciaNotices()).html;
-    assert.match(h, /gav-n late">3<small>dias<\/small>/);
-    assert.match(h, /<span class="gav-n">4<\/span>/);
+    assert.match(h, /gerencia-notice-n late">3<small>dias<\/small>/);
+    assert.match(h, /<span class="gerencia-notice-n">4<\/span>/);
     assert.equal((h.match(/href="\/app\/g"/g) || []).length, 3, "no place: the GerencIA where it opens");
     const t = text(new App({ ligado: true, contas: [], avisos: notices, painel: "/app/g" })._renderGerenciaNotices()).replace(/\s+/g, " ");
     assert.match(t, /Novidade Algo novo/);

@@ -38,10 +38,10 @@ function readBrands(){
 function renderBrands(){  // o foco fica onde estava: o botão (o Amar e o Odiar redesenham a lista) ou o Procurar, com o que se escreve
   var m = BRANDS_DLG;
   if (!m || !DLG || DLG.marcas !== m) return;
-  var a = document.activeElement, src = a && a.closest && a.closest('#jnCorpo') ? (a.dataset.gosto ? '[data-gosto="' + a.dataset.gosto + '"][data-chave="' + a.dataset.chave + '"]' : a.dataset.marcas ? '[data-marcas="' + a.dataset.marcas + '"]' : '') : '';
-  var cursor = a && a.id === 'marcaBuscaIn' ? a.selectionStart : null;
+  var a = document.activeElement, src = a && a.closest && a.closest('#window-body') ? (a.dataset.gosto ? '[data-gosto="' + a.dataset.gosto + '"][data-chave="' + a.dataset.chave + '"]' : a.dataset.marcas ? '[data-marcas="' + a.dataset.marcas + '"]' : '') : '';
+  var cursor = a && a.id === 'brand-search-in' ? a.selectionStart : null;
   dialogBody(htmlBrands(m)); filterBrands();
-  var b = src && document.querySelector('#jnCorpo ' + src), inp = cursor === null ? null : $('marcaBuscaIn');
+  var b = src && document.querySelector('#window-body ' + src), inp = cursor === null ? null : $('brand-search-in');
   if (inp){ inp.focus({preventScroll:true}); inp.setSelectionRange(cursor, cursor); }
   if (b) b.focus({preventScroll:true});
 }
@@ -51,7 +51,7 @@ function puBrand(l){ return l.por_unidade ? brl.format(l.por_unidade) + '/' + (l
 export function tasteButton(l, g){
   var on = g === 'amei' ? !!l.amado : !!l.odiado;
   var lbl = g === 'amei' ? (on ? 'Tirar dos amados' : 'Amar') : (on ? 'Tirar dos odiados' : 'Odiar');
-  return html`<button type="button" class="gosto-btn ${g === 'amei' ? 'amar' : 'odiar'}" data-gosto="${g}" data-chave="${l.chave}" aria-pressed="${on}"
+  return html`<button type="button" class="taste-btn ${g === 'amei' ? 'love' : 'hate'}" data-gosto="${g}" data-chave="${l.chave}" aria-pressed="${on}"
     aria-label="${lbl + ': ' + l.nome}" title="${lbl}">${g === 'amei' ? ICO_LOVE : ICO_HATE}</button>`;
 }
 function brandRow(l, tastes){
@@ -60,16 +60,16 @@ function brandRow(l, tastes){
   var sub = [l.quantidade ? measurementTxt(l.quantidade, {unidade:l.unidade}) : '', l.marca && norm(l.nome).indexOf(norm(l.marca)) < 0 ? l.marca : '', l.loja + (l.lojas > 1 ? ' e mais ' + (l.lojas - 1) : '')].filter(Boolean).join(' · ');
   var unN = l.unidade === 'L' ? 'litro' : l.unidade === 'kg' ? 'quilo' : 'unidade';
   var contra = l.contra == null ? '' : l.contra === 0 ? 'o menor por ' + unN : '+' + l.contra + '% por ' + unN;
-  var photo = l.foto && !brokenPhotos['api/marcas/foto?id=' + l.foto] ? html`<img class="marca-foto" src="api/marcas/foto?id=${l.foto}" data-ver-foto="api/marcas/foto?id=${l.foto}&amp;grande=1" data-ver-tit="${l.nome}" alt="" loading="lazy" title="Ver foto maior">` : html`<span class="marca-foto vazia" aria-hidden="true"></span>`;
-  var tag = am ? html`<span class="marca-tag">${ICO_LOVED}Vocês amam</span>` : od ? html`<span class="marca-tag odiada">Vocês não gostam</span>` : '';
-  return html`<li class="marca-l${am ? ' amada' : od ? ' odiada' : ''}" data-marca-q="${foldTxt([l.nome, l.marca, l.loja, sub].filter(Boolean).join(' '))}"><button type="button" class="marca-esc" data-marca-esc="${l.chave}" aria-label="${
+  var photo = l.foto && !brokenPhotos['api/marcas/foto?id=' + l.foto] ? html`<img class="brand-photo" src="api/marcas/foto?id=${l.foto}" data-ver-foto="api/marcas/foto?id=${l.foto}&amp;grande=1" data-ver-tit="${l.nome}" alt="" loading="lazy" title="Ver foto maior">` : html`<span class="brand-photo is-empty" aria-hidden="true"></span>`;
+  var tag = am ? html`<span class="brand-tag">${ICO_LOVED}Vocês amam</span>` : od ? html`<span class="brand-tag hated">Vocês não gostam</span>` : '';
+  return html`<li class="brand-l${am ? ' loved' : od ? ' hated' : ''}" data-marca-q="${foldTxt([l.nome, l.marca, l.loja, sub].filter(Boolean).join(' '))}"><button type="button" class="brand-choice" data-marca-esc="${l.chave}" aria-label="${
     'Escolher ' + l.nome + ', ' + brl.format(l.preco) + ' no ' + l.loja + (am ? '. Vocês amam' : od ? '. Vocês não gostam' : '')}">${photo}<span
-    class="marca-txt"><b>${l.nome}</b><small>${sub}</small>${tag}</span><span
-    class="marca-preco num"><b>${brl.format(l.preco)}</b>${puBrand(l) ? html`<small>${puBrand(l)}</small>` : ''}${contra ? html`<small class="marca-contra">${contra}</small>` : ''}</span></button>${
-    tastes ? html`<span class="marca-gostos">${tasteButton(l, 'amei')}${tasteButton(l, 'odiei')}</span>` : ''}</li>`;
+    class="brand-txt"><b>${l.nome}</b><small>${sub}</small>${tag}</span><span
+    class="brand-price num"><b>${brl.format(l.preco)}</b>${puBrand(l) ? html`<small>${puBrand(l)}</small>` : ''}${contra ? html`<small class="brand-against">${contra}</small>` : ''}</span></button>${
+    tastes ? html`<span class="brand-tastes">${tasteButton(l, 'amei')}${tasteButton(l, 'odiei')}</span>` : ''}</li>`;
 }
 export function filterBrands(){
-  var q = foldTxt((BRANDS_DLG && BRANDS_DLG.q) || ''), x = $('marcaBuscaX'), ul = $('marcaList'), nothingVal = $('marcaNada');
+  var q = foldTxt((BRANDS_DLG && BRANDS_DLG.q) || ''), x = $('brand-search-x'), ul = $('brand-list'), nothingVal = $('brand-nothing');
   if (x) x.hidden = !q;
   if (!ul) return;
   var vis = 0;
@@ -83,29 +83,29 @@ export function filterBrands(){
 export function htmlBrands(m){
   var j = m.dado || {}, name = m.item, ls = arr(j.linhas), advances = j.estado === 'fila' || j.estado === 'buscando', q = m.q || '', h = '';
   if (ls.length){
-    h = doMerge(h, html`<div class="busca-rapida"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input
-      type="search" id="marcaBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar nas opções" autocomplete="off" enterkeyhint="search" .value=${valorVivo(q)}><button
-      type="button" class="busca-x" id="marcaBuscaX" data-marca-bx aria-label="Limpar a busca" ?hidden=${!q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`);
+    h = doMerge(h, html`<div class="search-quick"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input
+      type="search" id="brand-search-in" class="field" placeholder="Procurar" aria-label="Procurar nas opções" autocomplete="off" enterkeyhint="search" .value=${valorVivo(q)}><button
+      type="button" class="search-x" id="brand-search-x" data-marca-bx aria-label="Limpar a busca" ?hidden=${!q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`);
   }
-  if (advances) h = doMerge(h, html`<p class="hint marca-anda" role="status"><svg class="marca-gira" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>${
+  if (advances) h = doMerge(h, html`<p class="hint brand-moving" role="status"><svg class="brand-rotate" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>${
     j.estado === 'fila' ? 'Na fila: a busca das marcas de ' + asText(name) + ' começa quando a de agora terminar.' : 'Buscando ' + asText(name.toLowerCase()) + ' nas lojas com busca no site. Leva cerca de 1 minuto.'}</span></p>`);
   else h = doMerge(h, (j.estado === 'erro') ? html`<p class="hint err" role="alert">${j.msg || 'A busca falhou. Tente de novo.'}</p>` : '');
   h = doMerge(h, j.aviso_gostos ? html`<p class="hint">${j.aviso_gostos}</p>` : '');  // Os amados e os odiados não vêm: diz por quê
   if (ls.length){
     h = doMerge(h, html`<p class="hint">Toque no produto para ele entrar na lista no lugar de «${m.troca ? m.troca.produto : name}».${m.troca && m.troca.receita ? ' ' + GEN_RECIPE : ''}</p>`);
-    h = doMerge(h, html`<ul class="marca-list" id="marcaList" data-resultados>${keyedRows(ls.map(function(l){ return keyedRow(l.chave, brandRow(l, j.gostos)); }))}</ul>`);
-    h = doMerge(h, html`<div class="busca-nada" id="marcaNada" role="status" hidden>${nothingFound('marcaBuscaIn')}</div>`);
+    h = doMerge(h, html`<ul class="brand-list" id="brand-list" data-results>${keyedRows(ls.map(function(l){ return keyedRow(l.chave, brandRow(l, j.gostos)); }))}</ul>`);
+    h = doMerge(h, html`<div class="search-nothing" id="brand-nothing" role="status" hidden>${nothingFound('brand-search-in')}</div>`);
   } else if (j.em && !advances && j.estado !== 'erro'){
     h = doMerge(h, html`<p class="hint">Não achei ${m.troca ? 'um genérico igual' : name} nas lojas com busca no site${arr(j.lojas).length ? ' (' + asText(j.lojas.join(', ')) + ')' : ''}.${m.troca ? '' : ' Tente com outro nome.'}</p>`);
   }
-  h = doMerge(h, (j.em && (ls.length || !advances)) ? html`<p class="hint marca-info"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INFO)}</svg><span>${arr(j.lojas).length ? 'Em ' + asText(j.lojas.join(', ')) + ' · ' : ''}busca de ${shortWhen(j.em)}.</span></p>` : '');
-  return html`<div class="marca-corpo">${h}<div class="row-form jn-acoes"><button type="button" class="ghost big" data-marcas="de-novo" ?disabled=${advances}>Buscar de novo</button></div></div>`;
+  h = doMerge(h, (j.em && (ls.length || !advances)) ? html`<p class="hint brand-info"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INFO)}</svg><span>${arr(j.lojas).length ? 'Em ' + asText(j.lojas.join(', ')) + ' · ' : ''}busca de ${shortWhen(j.em)}.</span></p>` : '');
+  return html`<div class="brand-body">${h}<div class="row-form window-actions"><button type="button" class="ghost big" data-marcas="de-novo" ?disabled=${advances}>Buscar de novo</button></div></div>`;
 }
 function rowOf(m, key){ return arr(m.dado.linhas).filter(function(l){ return l.chave === key; })[0]; }
 export function marksClick(e){
   var m = BRANDS_DLG, b;
   if (!m) return;
-  if (e.target.closest('[data-marca-bx]')){ m.q = ''; var inp = $('marcaBuscaIn'); if (inp){ inp.value = ''; inp.focus(); } filterBrands(); return; }
+  if (e.target.closest('[data-marca-bx]')){ m.q = ''; var inp = $('brand-search-in'); if (inp){ inp.value = ''; inp.focus(); } filterBrands(); return; }
   var vf = e.target.closest('[data-ver-foto]');
   if (vf){ e.preventDefault(); e.stopPropagation(); openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit || ''); return; }
   if ((b = e.target.closest('[data-gosto]'))){ brandTaste(rowOf(m, b.dataset.chave), b.dataset.gosto, b); return; }
@@ -161,13 +161,13 @@ export function brandTaste(l, g, b){
 }
 function toastTaste(msg, undo){
   var t = $('toast');
-  draw(keyed({}, html`${msg} <button type="button" class="link toast-a" id="gostoDesfazer"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.UNDO_2)}</svg>Desfazer</button>`), t);
-  t.hidden = false; t.classList.add('com-acao'); setTASTEUNDO(undo);
-  clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('com-acao'); }, 7000));
+  draw(keyed({}, html`${msg} <button type="button" class="link toast-a" id="taste-undo"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.UNDO_2)}</svg>Desfazer</button>`), t);
+  t.hidden = false; t.classList.add('with-action'); setTASTEUNDO(undo);
+  clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('with-action'); }, 7000));
 }
 $('toast').addEventListener('click', function(e){
-  if (!e.target.closest('#gostoDesfazer') || !TASTE_UNDO) return;
+  if (!e.target.closest('#taste-undo') || !TASTE_UNDO) return;
   var f = TASTE_UNDO; setTASTEUNDO(null);
-  this.hidden = true; this.classList.remove('com-acao');
+  this.hidden = true; this.classList.remove('with-action');
   f();
 });

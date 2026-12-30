@@ -49,7 +49,7 @@ def turns_on():
     time.sleep(1.2)
     return ps
 NOT_WIDER = "() => { const d = document.querySelector('cronologia-app').shadowRoot.querySelector('main'); return document.documentElement.scrollWidth <= innerWidth && d.scrollWidth <= d.clientWidth + 1; }"
-CLIPPED = "el => [...el.querySelectorAll('.bill-tx b, .bill-tx small, .acaba-bts button')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent.trim())"
+CLIPPED = "el => [...el.querySelectorAll('.bill-tx b, .bill-tx small, .ends-bts button')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent.trim())"
 procs = []
 
 async def main():
@@ -80,11 +80,11 @@ async def main():
         dose = a.locator("#remedios-hoje .dose", has_text="Ômega 3").first
         await dose.wait_for()
         before = await number()
-        check(await a.locator(".acaba").count() == 0, "sem o Tenho em casa, nada de acabando")
+        check(await a.locator(".ends").count() == 0, "sem o Tenho em casa, nada de acabando")
 
         # o Editar: só o número muda, e não pergunta «só este dia?»
         async def edit(name):
-            row = a.locator(".acaba", has_text=name)  # o de uma dose que não é de hoje abre pelos Remédios acabando
+            row = a.locator(".ends", has_text=name)  # o de uma dose que não é de hoje abre pelos Remédios acabando
             if await row.count(): await row.locator(".bill-main").click()
             else: await a.locator("#remedios-hoje .dose", has_text=name).first.locator(".dose-main").click()
             await sheet.get_by_role("button", name="Editar").click()
@@ -105,11 +105,11 @@ async def main():
         await sheet.locator(".sheet-actions .btn.primary").click()
         await sheet.wait_for(state="detached")
         check(await notice("Remédio salvo"), "Salvar só com o número não pergunta «só este dia?»")
-        runs_out = a.locator(".acaba", has_text="Ômega 3")
+        runs_out = a.locator(".ends", has_text="Ômega 3")
         await runs_out.wait_for()
         text = " ".join((await runs_out.locator(".bill-tx").inner_text()).split())
         check(text == "Ômega 3 Acaba em 2 dias · 3 cápsulas · Davi", f"no Agora: {text}")
-        check(await runs_out.locator(".na-lista").count() == 0 and await runs_out.locator(".comprei-mais").count() == 1, "sem o EconomIA aceitar pedidos daqui, só o Comprei mais")
+        check(await runs_out.locator(".in-list").count() == 0 and await runs_out.locator(".bought-more").count() == 1, "sem o EconomIA aceitar pedidos daqui, só o Comprei mais")
         check(await number() == before + 1, f"conta no número vermelho do Agora ({before} → {await number()})")
 
         # o Tomei desconta e o Desfazer devolve
@@ -123,7 +123,7 @@ async def main():
         # com o EconomIA aceitando: o Pôr na lista, que também tira
         integration(["InventarIA", "CronologIA"])
         await dose.locator(".dose-btn").click()
-        button = runs_out.locator(".na-lista")
+        button = runs_out.locator(".in-list")
         await button.wait_for()
         check(await button.get_attribute("aria-pressed") == "false" and await button.get_attribute("aria-label") == "Pôr na lista de compras: Ômega 3", "o Pôr na lista aparece com o EconomIA")
         await a.locator("#remedios-hoje").evaluate("el => el.scrollIntoView({ block: 'end' })")
@@ -131,17 +131,17 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/cre-agora.png")
         full = await number()
         await button.click()
-        await runs_out.locator('.na-lista[aria-pressed="true"]').wait_for()
+        await runs_out.locator('.in-list[aria-pressed="true"]').wait_for()
         check(await notice("Ômega 3 na lista Semanal."), "o aviso é o do EconomIA, com o nome da lista")
         check(("POST", "CronologIA", f"Bearer {KEY}", {"nome": "Ômega 3", "acao": "lista"}) in requests, "vai só o nome do remédio")
         check(await number() == full - 1, "na lista de compras, sai do número vermelho")
         await pg.wait_for_timeout(300)
         await pg.screenshot(path=f"{SP}/shots/cre-na-lista.png")
         await button.click()
-        await runs_out.locator('.na-lista[aria-pressed="false"]').wait_for()
+        await runs_out.locator('.in-list[aria-pressed="false"]').wait_for()
         check("Ômega 3" not in item_list and await notice("Ômega 3 saiu da lista."), "o mesmo botão tira")
         await a.locator(".toast button", has_text="Desfazer").first.click()
-        await runs_out.locator('.na-lista[aria-pressed="true"]').wait_for()
+        await runs_out.locator('.in-list[aria-pressed="true"]').wait_for()
         check("Ômega 3" in item_list, "o Desfazer põe de volta")
 
         # a ficha e o Comprei mais
@@ -150,7 +150,7 @@ async def main():
         check("Em casa: 1 cápsula, acaba em 2 dias" in await sheet.inner_text(), "a ficha diz quanto há em casa")
         await pg.wait_for_timeout(350)
         await pg.screenshot(path=f"{SP}/shots/cre-ficha.png")
-        await sheet.locator(".comprei-mais").click()
+        await sheet.locator(".bought-more").click()
         n = sheet.get_by_label("Quantos você comprou")
         await n.wait_for()
         check(await pg.evaluate("() => { const r = document.querySelector('cronologia-app').shadowRoot; return !r.activeElement || r.activeElement.tagName !== 'INPUT'; }"), "o teclado não abre sozinho")
@@ -182,7 +182,7 @@ async def main():
         await pg.wait_for_timeout(300)
         await pg.screenshot(path=f"{SP}/shots/cre-sai.png")
         await sheet.locator(".sheet-actions .btn.primary").click()
-        zinc = a.locator(".acaba", has_text="Zinco")
+        zinc = a.locator(".ends", has_text="Zinco")
         await zinc.wait_for()
         t = " ".join((await zinc.locator(".bill-tx").inner_text()).split())
         # a primeira dose é hoje ou amanhã, conforme a hora em que o teste roda
@@ -191,18 +191,18 @@ async def main():
         for width, theme_name in ((320, "dark"), (390, "light"), (1280, "light"), (1280, "dark")):
             pg2, c = await open_(width, theme_name)
             card = c.locator("#remedios-hoje")
-            await card.locator(".acaba").first.wait_for()
+            await card.locator(".ends").first.wait_for()
             check(await pg2.evaluate(NOT_WIDER), f"{width} {theme_name}: nada passa da largura")
             cutoff = await card.evaluate(CLIPPED)
             check(not cutoff, f"{width} {theme_name}: nenhum texto cortado {cutoff}")
             await card.evaluate("el => el.scrollIntoView({ block: 'end' })")
             await pg2.wait_for_timeout(300)
             await pg2.screenshot(path=f"{SP}/shots/cre-agora-{width}-{theme_name}.png")
-            await card.locator(".acaba .bill-main").first.click()
+            await card.locator(".ends .bill-main").first.click()
             await c.locator(".sheet .ev-acts").wait_for()
             await pg2.wait_for_timeout(350)
             await pg2.screenshot(path=f"{SP}/shots/cre-ficha-{width}-{theme_name}.png")
-            await c.locator(".sheet .comprei-mais").click()
+            await c.locator(".sheet .bought-more").click()
             await c.locator(".sheet").get_by_label("Quantos você comprou").wait_for()
             await pg2.wait_for_timeout(350)
             await pg2.screenshot(path=f"{SP}/shots/cre-comprei-{width}-{theme_name}.png")
@@ -216,7 +216,7 @@ async def return_field(a, sheet, pg, edit):
     check(await field.get_by_label("Tenho em casa").input_value() == "4" and await field.get_by_label("Quantos vão em cada dose").input_value() == "2", "o Editar mostra o que foi gravado")
     await field.get_by_label("Tenho em casa").fill("0")
     await sheet.locator(".sheet-actions .btn.primary").click()
-    z = a.locator(".acaba", has_text="Zinco")
+    z = a.locator(".ends", has_text="Zinco")
     await z.locator("small", has_text="Acabou").wait_for()
     check(True, "zero em casa: «Acabou»")
     field = await edit("Zinco")
@@ -229,7 +229,7 @@ async def return_field(a, sheet, pg, edit):
         field = await edit(name)
         await field.get_by_label("Tenho em casa").fill(q)
         await sheet.locator(".sheet-actions .btn.primary").click()
-        await a.locator(".acaba", has_text=name).wait_for()
+        await a.locator(".ends", has_text=name).wait_for()
 
 try:
     asyncio.run(main())

@@ -162,9 +162,9 @@ describe("a chave da AirLabs", () => {
     assert.deepEqual(t.api.calls, [["voosChave", "inventada"], ["voosTestar"]]);
     assert.deepEqual([t.toasts, t._airlabsKey], [["Chave da AirLabs salva e testada."], ""]);
     assert.match(text(t._renderAirLabsPanel()), /Pronta\. Usado neste mês 950 de 1\.000 consultas restam 50 Chave Guardada/);
-    assert.match(render(t._renderAirLabsPanel()).html, /class="airlabs-cota erro"/);
+    assert.match(render(t._renderAirLabsPanel()).html, /class="airlabs-quota error"/);
     t._voos = state({ cota: { usadas: 700, limite: 1000 } });
-    assert.match(render(t._renderAirLabsPanel()).html, /class="airlabs-cota aviso"/);
+    assert.match(render(t._renderAirLabsPanel()).html, /class="airlabs-quota notice"/);
   });
   it("Testar e Apagar; o que falhou é dito e os botões voltam", async () => {
     const t = new Screen({ voosTestar: { ok: false, msg: "A AirLabs recusou a chave." }, voosChave: state({ tem_chave: false, cota: null }) }, null, state());

@@ -35,8 +35,8 @@ class IsScam(Screen166):
         self.pg.emulate_media(color_scheme=theme_name)
 
     def answered(self, n):
-        self.pg.wait_for_function("n => document.querySelectorAll('.ch-msg.ia .ch-bolha:not(.ch-pensando)').length === n && !document.querySelector('.ch-pensando')", arg=n)
-        return self.pg.locator(".ch-msg.ia .ch-bolha").last.inner_text()
+        self.pg.wait_for_function("n => document.querySelectorAll('.ch-msg.ai-mark .ch-bubble:not(.ch-thinking)').length === n && !document.querySelector('.ch-thinking')", arg=n)
+        return self.pg.locator(".ch-msg.ai-mark .ch-bubble").last.inner_text()
 
     def test_a_mensagem_e_o_print(self):
         for wid, alt, theme_name in SCREEN_LIST:
@@ -55,8 +55,8 @@ class IsScam(Screen166):
                 self.assertIn("5 sinais de golpe", r)
                 self.assertIn("tem 9 dias: foi criado em 17/12/2026", r)
                 self.assertIn("não prova nada", r)
-                self.assertEqual(self.pg.locator(".ch-msg.ia .ch-bolha a").count(), 0, "nenhum link para tocar na resposta")
-                self.assertGreaterEqual(self.pg.locator(".ch-msg.ia .ch-bolha").last.locator("li").count(), 7, "um sinal por linha")
+                self.assertEqual(self.pg.locator(".ch-msg.ai-mark .ch-bubble a").count(), 0, "nenhum link para tocar na resposta")
+                self.assertGreaterEqual(self.pg.locator(".ch-msg.ai-mark .ch-bubble").last.locator("li").count(), 7, "um sinal por linha")
                 self.fits()
                 self.photo(f"178-mensagem-{wid}")
                 self.pg.evaluate(PASTE)

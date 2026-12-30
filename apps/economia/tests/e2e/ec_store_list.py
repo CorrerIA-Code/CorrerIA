@@ -20,7 +20,7 @@ OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
 CFG = {"cep": CEP, "categorias": ["online"], "online": {"marketplaces": ["mercadolivre", "lojadalua"]}, "lista": [{"produto": "Café & Leite $&"}]}
 MOON = {"id": "lojadalua", "nome": "Loja da Lua", "site": "https://www.lojadalua.com.br", "busca": "https://www.lojadalua.com.br/busca?q={q}"}
 ASK = "(ids) => Object.fromEntries(ids.map((id) => [id, ECO_T.purchaseLink(id, 'Café & Leite $& · 1 L', '').url]))"
-ROW = """() => { const r = [...document.querySelectorAll('#lojasCats li.row')].find((l) => l.textContent.includes('Loja da Lua')); return r && {text: r.textContent, site: (r.querySelector('a[href^="https://www.lojadalua"]') || {}).href}; }"""
+ROW = """() => { const r = [...document.querySelectorAll('#stores-cats li.row')].find((l) => l.textContent.includes('Loja da Lua')); return r && {text: r.textContent, site: (r.querySelector('a[href^="https://www.lojadalua"]') || {}).href}; }"""
 
 
 async def main():

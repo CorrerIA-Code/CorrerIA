@@ -94,34 +94,34 @@ class TestProjection(Screen):
 class TestForm(Screen):
     def edit(self, *invs, ui=None):
         self.open_(base(bancos=BANKS, investimentos=list(invs)), ui={"tab": "investimentos", **(ui or {})})
-        self.click('#app .inv[data-id="i1"]')
+        self.click('#app .invest[data-id="i1"]')
         self.assertEqual(self.sheet(), "Editar investimento")
 
     def saved(self):
         return next(i for i in self.data()["investimentos"] if i["id"] == "i1")
 
     def open_tax(self):
-        if self.account('.folha [data-dobra="inv-imposto"].shut'):
-            self.click('.folha [data-dobra="inv-imposto"] > .lbl')
+        if self.account('.page-sheet [data-fold="inv-imposto"].shut'):
+            self.click('.page-sheet [data-fold="inv-imposto"] > .lbl')
 
     def test_the_date_shows_only_where_it_decides(self):
         self.edit(inv(tipo="cdb"))
-        self.assertEqual((self.account("#f-aplicado"), self.text("#aj-imposto")), (0, "· 22,5% a 15%"))
+        self.assertEqual((self.account("#f-aplicado"), self.text("#adjust-tax")), (0, "· 22,5% a 15%"))
         for kind, label in (("fii", "· 20%"), ("acoes", "· 15%"), ("previdencia", "· Não desconta"), ("lci", "· Isento")):
-            self.click(f'.folha [data-a="f-tipo"][data-v="{kind}"]')
-            self.assertEqual((self.text("#aj-imposto"), self.account("#f-aplicado")), (label, int(kind == "lci")), kind)
+            self.click(f'.page-sheet [data-a="f-tipo"][data-v="{kind}"]')
+            self.assertEqual((self.text("#adjust-tax"), self.account("#f-aplicado")), (label, int(kind == "lci")), kind)
         for kind in ("dinheiro", "bens"):
-            self.click(f'.folha [data-a="f-tipo"][data-v="{kind}"]')
-            self.assertEqual(self.account('.folha [data-dobra="inv-imposto"]'), 0, "sem imposto, sem o campo")
+            self.click(f'.page-sheet [data-a="f-tipo"][data-v="{kind}"]')
+            self.assertEqual(self.account('.page-sheet [data-fold="inv-imposto"]'), 0, "sem imposto, sem o campo")
 
     def test_an_lci_applied_in_2027(self):
         self.pg.clock.set_fixed_time("2027-03-01T10:00:00-03:00")
         self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
         self.edit(inv(data_valor="2027-02-01"))
-        self.assertEqual((self.pg.input_value("#f-aplicado"), self.text("#aj-imposto")), ("2026-11-02", "· Isento"), "o dia do cadastro, e não o do saldo")
+        self.assertEqual((self.pg.input_value("#f-aplicado"), self.text("#adjust-tax")), ("2026-11-02", "· Isento"), "o dia do cadastro, e não o do saldo")
         self.assertIn("Antes de 01/01/2027: isento. A partir de 01/01/2027: 5%.", self.sheet_text())
         self.fill_in("#f-aplicado", "2027-01-15")
-        self.assertEqual(self.text("#aj-imposto"), "· 5%")
+        self.assertEqual(self.text("#adjust-tax"), "· 5%")
         self.click(SAVE)
         self.assertEqual(self.saved()["aplicado_em"], "2027-01-15")
         self.assertNotIn("aliquota", self.saved())
@@ -131,37 +131,37 @@ class TestForm(Screen):
         self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
         self.open_(base(bancos=BANKS), ui={"tab": "investimentos"})
         self.click('#nav [data-a="novo"]')
-        self.click('.folha [data-a="f-tipo"][data-v="lci"]')
-        self.assertEqual((self.pg.input_value("#f-aplicado"), self.text("#aj-imposto")), ("2027-03-01", "· 5%"))
+        self.click('.page-sheet [data-a="f-tipo"][data-v="lci"]')
+        self.assertEqual((self.pg.input_value("#f-aplicado"), self.text("#adjust-tax")), ("2027-03-01", "· 5%"))
         self.fill_in("#f-data", "2026-12-20")
-        self.assertEqual((self.pg.input_value("#f-aplicado"), self.text("#aj-imposto")), ("2026-12-20", "· Isento"))
+        self.assertEqual((self.pg.input_value("#f-aplicado"), self.text("#adjust-tax")), ("2026-12-20", "· Isento"))
 
     def test_another_rate(self):
         self.edit(inv(tipo="fii"))
-        self.assertEqual(self.account('.folha [data-dobra="inv-imposto"].shut'), 1, "fechado: só abre quem precisa")
+        self.assertEqual(self.account('.page-sheet [data-fold="inv-imposto"].shut'), 1, "fechado: só abre quem precisa")
         self.open_tax()
-        self.assertEqual((self.pg.input_value("#f-aliquota"), self.pg.get_attribute("#f-aliquota", "placeholder")), ("", "20"))
+        self.assertEqual((self.pg.input_value("#f-tax-rate"), self.pg.get_attribute("#f-tax-rate", "placeholder")), ("", "20"))
         self.assertIn("Sem um número aqui, vale a alíquota da tabela: 20%.", self.sheet_text())
-        self.fill_in("#f-aliquota", "80")
+        self.fill_in("#f-tax-rate", "80")
         self.click(SAVE)
-        self.assertEqual(self.texts(".folha .msg-erro"), ["De 0 a 50%."])
-        self.fill_in("#f-aliquota", "12,5")
-        self.assertEqual(self.text("#aj-imposto"), "· 12,5%")
+        self.assertEqual(self.texts(".page-sheet .msg-error"), ["De 0 a 50%."])
+        self.fill_in("#f-tax-rate", "12,5")
+        self.assertEqual(self.text("#adjust-tax"), "· 12,5%")
         self.click(SAVE)
         self.assertEqual(self.saved()["aliquota"], 12.5)
-        self.click('#app .inv[data-id="i1"]')
+        self.click('#app .invest[data-id="i1"]')
         self.open_tax()
-        self.assertEqual(self.pg.input_value("#f-aliquota"), "12,5")
-        self.fill_in("#f-aliquota", "")
-        self.assertEqual(self.text("#aj-imposto"), "· 20%")
+        self.assertEqual(self.pg.input_value("#f-tax-rate"), "12,5")
+        self.fill_in("#f-tax-rate", "")
+        self.assertEqual(self.text("#adjust-tax"), "· 20%")
         self.click(SAVE)
         self.assertNotIn("aliquota", self.saved())
 
     def test_the_field_has_the_measures_of_the_others(self):
         self.edit(inv(tipo="fii"))
         self.open_tax()
-        self.assertEqual(self.pg.evaluate(RULER % ('[data-dobra="inv-imposto"] .pref', '[data-dobra="inv-rend"] .pref')), [])
-        self.assertEqual(self.pg.evaluate(RULER % ('[data-dobra="inv-imposto"] > .lbl', '[data-dobra="inv-rend"] > .lbl')), [])
+        self.assertEqual(self.pg.evaluate(RULER % ('[data-fold="inv-imposto"] .prefix', '[data-fold="inv-rend"] .prefix')), [])
+        self.assertEqual(self.pg.evaluate(RULER % ('[data-fold="inv-imposto"] > .lbl', '[data-fold="inv-rend"] > .lbl')), [])
         for width in (390, 320):
             self.pg.set_viewport_size({"width": width, "height": 844})
             self.pg.wait_for_timeout(300)  # os botões se ajeitam depois que a largura muda
@@ -170,13 +170,13 @@ class TestForm(Screen):
 
     def test_a_paper_ending_in_11_may_be_a_reit(self):
         self.edit(inv(tipo="acoes", ticker="CASA11", qtd=5, indexador="estimado", taxa=10, cotacao={"preco": 100, "em": "2026-11-02"}))
-        self.assertIn("É um fundo imobiliário? O imposto é outro.", self.text("#aj-papel"))
+        self.assertIn("É um fundo imobiliário? O imposto é outro.", self.text("#adjust-paper"))
         self.fill_in("#f-ticker", "BOLA3")
-        self.assertNotIn("fundo imobiliário", self.text("#aj-papel"))
+        self.assertNotIn("fundo imobiliário", self.text("#adjust-paper"))
         self.fill_in("#f-ticker", "CASA11")
-        self.click('#aj-papel [data-a="f-tipo"]')
-        self.assertEqual((self.text('.folha [data-a="f-tipo"].on'), self.pg.input_value("#f-ticker")), ("Fundo imobiliário", "CASA11"))
-        self.assertNotIn("É um fundo", self.text("#aj-papel"))
+        self.click('#adjust-paper [data-a="f-tipo"]')
+        self.assertEqual((self.text('.page-sheet [data-a="f-tipo"].on'), self.pg.input_value("#f-ticker")), ("Fundo imobiliário", "CASA11"))
+        self.assertNotIn("É um fundo", self.text("#adjust-paper"))
         self.click(SAVE)
         got = self.saved()
         self.assertEqual((got["tipo"], got["ticker"], got["qtd"], got["cotacao"]["preco"]), ("fii", "CASA11", 5, 100))
@@ -191,7 +191,7 @@ class TestForm(Screen):
         old = inv(tipo="cdb", data_valor="2026-06-01")
         del old["criado_em"]
         self.edit(old)
-        self.type_in("#f-valor", "1200000")
+        self.type_in("#f-value", "1200000")
         self.click(SAVE)
         self.assertEqual((self.saved()["data_valor"], self.saved()["aplicado_em"]), ("2026-11-02", "2026-06-01"))
 
@@ -199,7 +199,7 @@ class TestForm(Screen):
         self.pg.clock.set_fixed_time("2027-01-04T10:00:00-03:00")
         self.addCleanup(lambda: self.pg.clock.set_fixed_time("2026-11-02T10:00:00-03:00"))
         self.edit(inv())
-        self.click('.folha [data-a="inv-aplicar"]')
+        self.click('.page-sheet [data-a="inv-aplicar"]')
         warning = "Nesta data, o imposto é outro: 5%."
         self.assertIn(warning, self.sheet_text())
         self.fill_in("#ap-data", "2026-12-30")

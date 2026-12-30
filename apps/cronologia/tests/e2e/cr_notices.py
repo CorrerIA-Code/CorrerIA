@@ -72,13 +72,13 @@ async def main():
         await opens("Mimi")
         opts = [o.strip() for o in await field.locator(".pick > span:last-child").all_inner_texts()]
         check(opts == ["Quem cuida", "Aurora", "Davi"] and (await field.locator(".pick.on").inner_text()).strip() == "Quem cuida", f"the pet: Quem cuida or a person with a phone ({opts})")
-        check(await field.locator(".aviso-test").count() == 0 and "está vazio" not in await field.inner_text(), "with Quem cuida (Davi), no test and nothing missing")
+        check(await field.locator(".notice-test").count() == 0 and "está vazio" not in await field.inner_text(), "with Quem cuida (Davi), no test and nothing missing")
         await closes()
         await opens("Aurora")
         check(await field.locator(".pick").count() == 0 and "Testar no celular de Aurora" in await field.inner_text(), "a person with a phone in Home Assistant: nothing to pick, only the test")
         await A.screenshot(path=f"{SP}/shots/crav-avisos.png", full_page=True)
         # the test like the real one, on the phones of the person; its Adiar comes back to the app
-        await field.locator(".aviso-test").click()
+        await field.locator(".notice-test").click()
         await wait_for(lambda: notes(lambda n: n.get("title") == "CronologIA · 💊 Teste do aviso" and n["service"] == "mobile_app_celular_da_aurora"), "Testar: the test alert on Aurora's phone")
         # the toast comes right after the phone gets it: wait for it instead of reading at once
         for _ in range(40):
@@ -102,7 +102,7 @@ async def main():
         async def aurora_says(): return "Avisa no celular de Aurora" in await row("Mimi").inner_text()
         await wait_for(aurora_says, "and the line of Mimi says so")
         await opens("Mimi")
-        await field.locator(".aviso-test").click()
+        await field.locator(".notice-test").click()
         await wait_for(lambda: len(notes(lambda n: n.get("title") == "CronologIA · 💊 Teste do aviso")) == n0 + 1 and notes(lambda n: n.get("title") == "CronologIA · 💊 Teste do aviso")[-1]["service"] == "mobile_app_celular_da_aurora", "the test of Mimi goes to the phone of Aurora")
         await field.locator(".pick", has_text="Quem cuida").click()
         await sheet.locator(".btn.primary", has_text="Salvar").click()
@@ -130,7 +130,7 @@ async def main():
         # off: no phone alerts, the choices leave the screen
         await av.locator("input[aria-label='Avisar no celular']").uncheck()
         await wait_for(lambda: st.stored()["app"]["alerts"]["meds"] is False, "Avisar no celular off: saved")
-        check(await av.locator(".aviso-test").count() == 0 and await av.locator(".field", has_text="Quem cuida").count() == 0 and await av.locator(".field", has_text="Avisar de novo").count() == 0, "no Testar, no Avisar de novo, no Quem cuida")
+        check(await av.locator(".notice-test").count() == 0 and await av.locator(".field", has_text="Quem cuida").count() == 0 and await av.locator(".field", has_text="Avisar de novo").count() == 0, "no Testar, no Avisar de novo, no Quem cuida")
         await open_more(a, "Família"); await A.wait_for_timeout(500)
         check("celular" not in await people.inner_text(), "Família: no phones in the lines")
         await opens("Mimi")

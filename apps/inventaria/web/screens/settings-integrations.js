@@ -35,40 +35,40 @@ export function moreIntegrations() {
   return html`
     ${rates || noGer || S.cartoes || carOn || S.separa !== null || sepOn ? html`<section class="panel" id="p-gerencia">
       <h2>${sectionIcon("wallet")}GerencIA</h2>
-      <ul class="opts">${rates || noGer ? html`<li><div class="ot"><b id="deprec-h">${oti("wallet")}Valor de hoje</b><span class=${rates ? nothing : 'motivo'}>${rates ? "Os valores perdem, por ano, a taxa de cada categoria do GerencIA." : noGer}</span></div>
+      <ul class="opts">${rates || noGer ? html`<li><div class="ot"><b id="deprec-h">${oti("wallet")}Valor de hoje</b><span class=${rates ? nothing : 'reason'}>${rates ? "Os valores perdem, por ano, a taxa de cada categoria do GerencIA." : noGer}</span></div>
         ${rates ? html`<div class="oa">${switchHtml("deprec-on", deprecOn(), "deprec-h")}</div>` : ""}</li>` : ""}
-      ${S.cartoes || carOn ? html`<li><div class="ot"><b id="cartao-h">${oti("seguro")}Garantia do cartão</b><span class=${noCar ? 'motivo' : nothing}>${noCar || "A ficha soma a garantia que o cartão da compra dá a mais e lembra de emitir o bilhete."}</span></div>
-        ${noCar ? "" : html`<div class="oa">${switchHtml("cartao-on", carOn, "cartao-h")}</div>`}</li>` : ""}
-      ${S.separa !== null || sepOn ? html`<li><div class="ot"><b id="sep-h">${oti("receipt")}Separar por categoria</b><span class=${noSep ? 'motivo' : nothing}>${noSep || "Ao lançar o gasto de uma nota fiscal, cada categoria vira um lançamento: Mercado, Pets, Casa."}</span></div>
+      ${S.cartoes || carOn ? html`<li><div class="ot"><b id="card-h">${oti("seguro")}Garantia do cartão</b><span class=${noCar ? 'reason' : nothing}>${noCar || "A ficha soma a garantia que o cartão da compra dá a mais e lembra de emitir o bilhete."}</span></div>
+        ${noCar ? "" : html`<div class="oa">${switchHtml("cartao-on", carOn, "card-h")}</div>`}</li>` : ""}
+      ${S.separa !== null || sepOn ? html`<li><div class="ot"><b id="sep-h">${oti("receipt")}Separar por categoria</b><span class=${noSep ? 'reason' : nothing}>${noSep || "Ao lançar o gasto de uma nota fiscal, cada categoria vira um lançamento: Mercado, Pets, Casa."}</span></div>
         ${noSep ? "" : html`<div class="oa">${switchHtml("sep-on", sepOn, "sep-h")}</div>`}</li>` : ""}</ul>
     </section>` : ""}
     ${S.memoria || (S.motivos || {}).memoria ? html`<section class="panel" id="p-memoria-app">
       <h2>${sectionIcon("book")}MemorIA</h2>
-      <ul class="opts"><li><div class="ot"><b id="memoria-h">${oti("book")}Anotações na ficha</b><span class=${S.memoria ? nothing : 'motivo'}>${S.memoria ? "A ficha de um item mostra os blocos do MemorIA ligados a ele." : S.motivos.memoria}</span></div>
+      <ul class="opts"><li><div class="ot"><b id="memoria-h">${oti("book")}Anotações na ficha</b><span class=${S.memoria ? nothing : 'reason'}>${S.memoria ? "A ficha de um item mostra os blocos do MemorIA ligados a ele." : S.motivos.memoria}</span></div>
         ${S.memoria ? html`<div class="oa">${switchHtml("memoria-on", memoriaOn(), "memoria-h")}</div>` : ""}</li></ul>
     </section>` : ""}
     <section class="panel" id="p-correria">
       <h2>${sectionIcon("flash")}CorrerIA</h2>
       <ul class="opts"><li><div class="ot"><b id="correria-h">${oti("flash")}Usar com o CorrerIA</b><span>Veja e mude o inventário pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
         <div class="oa">${switchHtml("correria-on", correriaOn(), "correria-h")}</div></li>
-        ${correriaOn() ? html`<li><div class="ot"><b id="venda-h">${oti("tag")}Vendeu? O resto vai junto</b><span class=${S.venda ? nothing : 'motivo'}>${S.venda ? "Ao marcar um item como vendido, escolha o que parar nos outros módulos: a manutenção, o seguro, as tarefas." : "Atualize o CorrerIA."}</span></div>
-        ${S.venda ? html`<div class="oa">${switchHtml("venda-on", S.settings.venda_apps === true, "venda-h")}</div>` : ""}</li>
-        <li><div class="ot"><b id="nota-h">${oti("mail")}A nota no e-mail</b><span class=${noNote ? 'motivo' : nothing}>${noNote || `Num item sem nota, o botão Procurar no e-mail acha a da loja no seu Gmail.${S.nota.meu ? "" : " Ele aparece para quem está em Quem recebe, no CorrerIA."}`}</span></div>
-        ${noNote ? "" : html`<div class="oa">${switchHtml("nota-on", S.settings.nota_email === true, "nota-h")}</div>`}</li>` : ""}</ul>
+        ${correriaOn() ? html`<li><div class="ot"><b id="sale-h">${oti("tag")}Vendeu? O resto vai junto</b><span class=${S.venda ? nothing : 'reason'}>${S.venda ? "Ao marcar um item como vendido, escolha o que parar nos outros módulos: a manutenção, o seguro, as tarefas." : "Atualize o CorrerIA."}</span></div>
+        ${S.venda ? html`<div class="oa">${switchHtml("venda-on", S.settings.venda_apps === true, "sale-h")}</div>` : ""}</li>
+        <li><div class="ot"><b id="note-h">${oti("mail")}A nota no e-mail</b><span class=${noNote ? 'reason' : nothing}>${noNote || `Num item sem nota, o botão Procurar no e-mail acha a da loja no seu Gmail.${S.nota.meu ? "" : " Ele aparece para quem está em Quem recebe, no CorrerIA."}`}</span></div>
+        ${noNote ? "" : html`<div class="oa">${switchHtml("nota-on", S.settings.nota_email === true, "note-h")}</div>`}</li>` : ""}</ul>
       ${correriaOn() ? html`<p class="help" data-slot="correria-uso" .textContent=${live(correriaUsageTxt())}></p>` : ""}
     </section>
     ${itemsOn() && ofHome().aparelhos ? html`<section class="panel" id="p-aparelhos">
       <h2>${sectionIcon("plug")}Aparelhos do Home Assistant</h2>
-      <ul class="opts"><li><div class="ot"><b id="ap-h">${oti("plug")}Usar aparelhos do Home Assistant</b><span>Traga para o inventário os aparelhos que quiser, associe outros a um item e veja qual pilha comprar.</span></div>
-        <div class="oa">${switchHtml("ap-on", apOn(), "ap-h")}</div></li>
-        ${apOn() ? (([t, reason]) => html`<li><div class="ot"><b id="luz-h">${oti("bulb")}Gasto de luz</b><span id="luz-st" class=${reason ? 'motivo' : nothing}>${t}</span></div>
-        <div class="oa">${switchHtml("luz-on", electricityOn(), "luz-h")}</div></li>`)(lightState()) : ""}</ul>
+      <ul class="opts"><li><div class="ot"><b id="device-h">${oti("plug")}Usar aparelhos do Home Assistant</b><span>Traga para o inventário os aparelhos que quiser, associe outros a um item e veja qual pilha comprar.</span></div>
+        <div class="oa">${switchHtml("ap-on", apOn(), "device-h")}</div></li>
+        ${apOn() ? (([t, reason]) => html`<li><div class="ot"><b id="power-h">${oti("bulb")}Gasto de luz</b><span id="power-st" class=${reason ? 'reason' : nothing}>${t}</span></div>
+        <div class="oa">${switchHtml("luz-on", electricityOn(), "power-h")}</div></li>`)(lightState()) : ""}</ul>
       ${apOn() ? html`<button type="button" class="btn block" data-act="aparelhos">${ic("list")}Escolher aparelhos</button>` : ""}
     </section>` : ""}
     <section class="panel" id="p-ai">
       <h2>${sectionIcon("spark")}IA</h2>
       <p class="lead">${ofHome().ha ? "Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA." : ofHome().ia}</p>
-      <ul class="opts"><li class=${on ? 'tem-sub' : nothing}><div class="ot"><b id="ai-on-h">${oti("spark")}Usar IA</b><span>A IA lê fotos, cataloga os itens, pesquisa na internet e conversa com você.</span></div>
+      <ul class="opts"><li class=${on ? 'has-sub' : nothing}><div class="ot"><b id="ai-on-h">${oti("spark")}Usar IA</b><span>A IA lê fotos, cataloga os itens, pesquisa na internet e conversa com você.</span></div>
         <div class="oa">${switchHtml("ai-on", on, "ai-on-h")}</div></li></ul>
       ${on ? html`<div class="sub-op"><div class="sub-box" data-slot="ai-panel"><p class="muted">Verificando…</p></div></div>` : ""}
     </section>
@@ -109,7 +109,7 @@ export function moreIntegrations() {
     </section>
     ${sensorList.length && ofHome().ha ? html`<section class="panel" id="p-sensors">
       <h2>${sectionIcon("activity")}Sensores no Home Assistant</h2>
-      <ul class="opts"><li class=${sensorsOn() ? 'tem-sub' : nothing}><div class="ot"><b id="sensors-h">${oti("activity")}Criar sensores</b><span>O que o InventarIA acompanha aparece no Home Assistant, para usar em painéis e automações.</span></div>
+      <ul class="opts"><li class=${sensorsOn() ? 'has-sub' : nothing}><div class="ot"><b id="sensors-h">${oti("activity")}Criar sensores</b><span>O que o InventarIA acompanha aparece no Home Assistant, para usar em painéis e automações.</span></div>
         <div class="oa">${switchHtml("sensors-on", sensorsOn(), "sensors-h")}</div></li>
         ${sensorsOn() ? html`<li class="sub"><div class="sub-box sensor-list">${sensorList.map(([e, o]) => html`<div class="sensor-row"><code>${excerpts(e, /_/g, () => html`_<wbr>`)}</code><span>${o}</span></div>`)}</div></li>` : ""}</ul>
     </section>` : ""}
@@ -122,18 +122,18 @@ function searchPanel() {
   const b = S.busca || {}, on = b.modo === "correria", every = on ? +b.recall_every || 0 : 0, notice = !!b.recall_aviso;
   // O Claude ou o Gemini pelo CorrerIA (buscar.ia). A caixa embaixo da chave saiu; a busca usa a IA Para pesquisar na internet (Configurações › IA),
   // e a escolhida que saiu diz por quê embaixo da chave
-  let h = doMerge(html`<li><div class="ot"><b id="busca-h">${oti("search")}Usar a busca com fonte</b><span class=${b.central && !(on && b.ia_saiu) ? nothing : 'motivo'}>${!b.central ? b.motivo || "" : on && b.ia_saiu ? b.ia_saiu : "A ficha de um item com marca e modelo mostra o manual e os recalls."}</span></div>
-      <div class="oa">${switchHtml("busca-on", on, "busca-h", !b.central)}</div></li>`);
+  let h = doMerge(html`<li><div class="ot"><b id="search-h">${oti("search")}Usar a busca com fonte</b><span class=${b.central && !(on && b.ia_saiu) ? nothing : 'reason'}>${!b.central ? b.motivo || "" : on && b.ia_saiu ? b.ia_saiu : "A ficha de um item com marca e modelo mostra o manual e os recalls."}</span></div>
+      <div class="oa">${switchHtml("busca-on", on, "search-h", !b.central)}</div></li>`);
   if (on) {
-    h = doMerge(h, html`<li class=${every ? 'tem-sub' : nothing}><div class="ot"><b id="recall-h">${oti("alert")}Conferir recalls sozinho</b><span>A busca confere os itens com marca e modelo de tempos em tempos.</span></div>
+    h = doMerge(h, html`<li class=${every ? 'has-sub' : nothing}><div class="ot"><b id="recall-h">${oti("alert")}Conferir recalls sozinho</b><span>A busca confere os itens com marca e modelo de tempos em tempos.</span></div>
         <div class="oa">${switchHtml("recall-on", !!every, "recall-h")}</div></li>
-      ${every ? html`<li class="sub"><div class="sub-box aviso-quando">
+      ${every ? html`<li class="sub"><div class="sub-box notice-when">
           ${timeHtml("recall-hora", b.recall_hora || "10:00")}
           ${eachHtml("recall-every")}
           ${eachHtml("recall-max", html`<p class="help" data-slot="recall-mes">${b.recall_mes ? `${plural(b.recall_mes, "busca", "buscas")} este mês.` : "Nenhuma busca este mês."}</p>`)}</div></li>
-        <li class=${notice ? 'tem-sub' : nothing}><div class="ot"><b id="recall-aviso-h">${oti("bell")}Avisar no celular</b><span>Quando a busca acha um recall.</span></div>
-          <div class="oa">${switchHtml("recall-aviso", notice, "recall-aviso-h")}</div></li>
-        ${notice ? html`<li class="sub"><div class="sub-box aviso-quem" data-slot="recall-quem" ${renderInto(whoGets("recall"))}></div></li>` : ""}` : ""}`);
+        <li class=${notice ? 'has-sub' : nothing}><div class="ot"><b id="recall-notice-h">${oti("bell")}Avisar no celular</b><span>Quando a busca acha um recall.</span></div>
+          <div class="oa">${switchHtml("recall-aviso", notice, "recall-notice-h")}</div></li>
+        ${notice ? html`<li class="sub"><div class="sub-box notice-who" data-slot="recall-quem" ${renderInto(whoGets("recall"))}></div></li>` : ""}` : ""}`);
   }
   return html`<ul class="opts">${h}</ul>`;
 }

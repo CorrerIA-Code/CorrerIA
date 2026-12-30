@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 
 from base_e2e import CEP, SHOTS, App, FakeHA, open_more, check, waits, page, summary
 
-BOX = "#iaFotos"  # A Distância das lojas virou botões; a de Configurações › Integrações continua uma caixa
+BOX = "#ai-photos"  # A Distância das lojas virou botões; a de Configurações › Integrações continua uma caixa
 
 HEX = "(h) => { h = h.trim().replace('#', ''); return `rgb(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)})`; }"
 
@@ -41,7 +41,7 @@ async def main():
                 await pg.wait_for_timeout(1200)
                 if not dark_tone:
                     await open_more(pg, "aparencia")
-                    await pg.click('#tema [data-v="claro"]')
+                    await pg.click('#theme [data-v="claro"]')
                 shape = "(e) => { const c = getComputedStyle(e); return [Math.round(e.getBoundingClientRect().height), c.borderTopLeftRadius, c.borderTopWidth, c.fontSize, c.appearance, c.backgroundImage.includes('m6 9 6 6 6-6')]; }"
                 await open_more(pg, "casa")
                 cep = await pg.locator("#cep").evaluate(shape)

@@ -59,7 +59,7 @@ async def main():
         await open_integrations(pg)
         panel = pg.locator("#correria")
         check(await panel.count() == 1, "Integrações: the CorrerIA card")
-        heads = await pg.locator(".panel .mais-head h2").all_inner_texts()
+        heads = await pg.locator(".panel .more-head h2").all_inner_texts()
         check(heads.index("CorrerIA") == heads.index("MemorIA") + 1, f"after the other apps {heads}")
         txt = " ".join((await panel.inner_text()).split())
         check(txt == "CorrerIA Usar com o CorrerIA Veja e mude as suas listas pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.", f"off (the default): {txt}")

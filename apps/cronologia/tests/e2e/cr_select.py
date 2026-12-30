@@ -22,7 +22,7 @@ with open(f"{data}/app.log", "w") as exit_:
     procs.append(subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=env, stdout=exit_, stderr=subprocess.STDOUT)); time.sleep(1.3)
 
 OUT_MARK = """(root) => { const W = innerWidth, ruins = [];
-  for (const e of root.shadowRoot.querySelectorAll('.sel-bar *, .res-head *, .cat-row')) { const r = e.getBoundingClientRect();
+  for (const e of root.shadowRoot.querySelectorAll('.sel-bar *, .result-head *, .cat-row')) { const r = e.getBoundingClientRect();
     if (r.width && (r.right > W + 1 || r.left < -1)) ruins.push(e.className || e.tagName); }
   return ruins.slice(0, 4); }"""
 
@@ -60,7 +60,7 @@ async def main():
         check(await a.locator(".cat-row.sel-on").count() == 0 and not await rem.is_disabled(), "Nenhum desmarca e solta o tipo")
         # Alterar duas rotinas: Quem faz e Pontos
         await label_text.filter(has_text="Regar as plantas").click(); await label_text.filter(has_text="Lavar a louça").click(); await A.wait_for_timeout(200)
-        alt = a.locator(".sel-bar .sel-alterar")
+        alt = a.locator(".sel-bar .sel-edit")
         check((await alt.inner_text()).strip() == "Alterar 2", "Alterar diz quantos")
         await A.screenshot(path=f"{SP}/shots/crsel-marcados.png")
         await alt.click(); await A.wait_for_timeout(500)
@@ -86,21 +86,21 @@ async def main():
         # segurar o dedo num remédio começa com ele marcado; o Voltar do celular sai
         await a.locator("#cat-remedio .cat-row").first.dispatch_event("contextmenu"); await A.wait_for_timeout(300)
         check("1 selecionado" in await a.locator(".sel-head").inner_text(), "segurar o dedo marca o remédio")
-        check(await a.locator(".sel-bar .sel-alterar").count() == 1, "remédio: Alterar (quem toma)")
+        check(await a.locator(".sel-bar .sel-edit").count() == 1, "remédio: Alterar (quem toma)")
         await A.go_back(); await A.wait_for_timeout(500)
         check(await a.locator(".sel-head").count() == 0, "o Voltar do celular sai da seleção")
-        # Mais as Mais puladas e as Esquecidas no fim (.esq-card), que somem enquanto seleciona
-        check(await a.locator(".cat-sec:not(.esq-card)").count() == 4, "e fica em Rotinas")
+        # Mais as Mais puladas e as Esquecidas no fim (.left-card), que somem enquanto seleciona
+        check(await a.locator(".cat-sec:not(.left-card)").count() == 4, "e fica em Rotinas")
         # uma conta: só Apagar
         await a.locator("#cat-conta .cat-row").first.dispatch_event("contextmenu"); await A.wait_for_timeout(300)
-        check(await a.locator(".sel-bar .sel-alterar").count() == 0 and await a.locator(".sel-bar .sel-apagar").count() == 1, "conta: só Apagar")
+        check(await a.locator(".sel-bar .sel-edit").count() == 0 and await a.locator(".sel-bar .sel-delete").count() == 1, "conta: só Apagar")
         await a.locator(".sel-head .icon-btn").click(); await A.wait_for_timeout(500)
         check(await a.locator(".sel-head").count() == 0 and await A.evaluate("() => !(history.state && history.state.rvSel)"), "o X sai e tira a entrada")
         # Apagar, com a confirmação
         name = (await label_text.last.locator(".label").inner_text()).strip()
         before = await label_text.count()
         await a.locator(".sel-start").click(); await label_text.last.click(); await A.wait_for_timeout(200)
-        await a.locator(".sel-bar .sel-apagar").click(); await A.wait_for_timeout(500)
+        await a.locator(".sel-bar .sel-delete").click(); await A.wait_for_timeout(500)
         check(f"Apagar “{name[:20]}" in await sheet.inner_text(), f"pede a confirmação ({name})")
         await sheet.locator(".btn", has_text="Apagar").last.click(); await A.wait_for_timeout(2500)
         check(await label_text.count() == before - 1 and await label_text.filter(has_text=name).count() == 0, "apagada")

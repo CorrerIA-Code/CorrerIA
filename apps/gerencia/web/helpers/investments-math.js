@@ -70,7 +70,7 @@ export const colorOfPerson = name => {
   return didFind.length === 1 ? hexOfColor(didFind[0].cor) : '';
 };
 // o botão de uma pessoa pelo nome: com cor, o pontinho na cor dela e, marcado, o fundo clarinho nessa cor (.pcor.on)
-export const personChip = (name, on, attributes) => { const c = colorOfPerson(name); return html`<button class="chip${on ? ' on' : ''}${c ? ' pcor' : ''}" ${attrs(attributes)} style=${c ? `--c:${c}` : nothing}>${c ? html`<span class="bol"></span>` : ic('user', 'ic-s')}${name}</button>`; };
+export const personChip = (name, on, attributes) => { const c = colorOfPerson(name); return html`<button class="chip${on ? ' on' : ''}${c ? ' pcor' : ''}" ${attrs(attributes)} style=${c ? `--c:${c}` : nothing}>${c ? html`<span class="boleto"></span>` : ic('user', 'ic-s')}${name}</button>`; };
 
 export function rateLabel(inv) {
   const t = pct(+inv.taxa || 0);

@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.click('#nav [data-a="novo"]'); pg.wait_for_timeout(300)
     pg.click('.op[data-a="ia"]'); pg.wait_for_timeout(300)
     pg.fill('#ia-txt', 'fatura do mês'); pg.click('[data-a="ia-ler"]'); pg.wait_for_timeout(2600)
-    n = pg.locator('.ia-item-x.dois').count()
+    n = pg.locator('.ai-item-x.two-cols').count()
     is_equal(n, 4, 'uma linha com categoria e conta por lançamento lido')
     wid = lambda s: sorted({round(pg.locator(s).nth(i).bounding_box()['width']) for i in range(n)})
     lc, lk = wid('[data-iai="categoria"]'), wid('[data-iai="contasel"]')
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     opts = pg.locator('[data-iai="contasel"]').first.evaluate('e => [...e.options].map(o => o.value)')
     another = [o for o in opts if o and '|c' not in o][-1]
     pg.select_option('[data-iai="contasel"] >> nth=0', another); pg.wait_for_timeout(300)
-    is_equal(pg.locator('.ia-item').first.inner_text().split('\n')[1], date.today().strftime('%d/%m'), 'sem cartão, sai da fatura: a data da compra, já paga')
+    is_equal(pg.locator('.ai-item').first.inner_text().split('\n')[1], date.today().strftime('%d/%m'), 'sem cartão, sai da fatura: a data da compra, já paga')
     is_equal(pg.locator('[data-a="iac-conta"].on').count(), 0, 'com contas diferentes, o Lançar todos em fica sem marcar')
     pg.screenshot(path=f'{SP}/shots/conta-linha.png')
     pg.click('[data-a="ia-salvar"]'); pg.wait_for_timeout(1200)

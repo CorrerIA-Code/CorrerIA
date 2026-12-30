@@ -124,7 +124,7 @@ async def body(r, p):
     for k in range(3):
         await rows.nth(k).click()
     r.check(await pg.evaluate(OVERFLOW), "estreito: sem rolagem para o lado")
-    cut = await pg.evaluate("[...document.querySelectorAll('.ssum.sel .btn, .selbar .btn')].filter(b => { b.classList.add('sc-mede'); const x = b.scrollWidth > b.clientWidth + 1; b.classList.remove('sc-mede'); return x; }).map(b => b.textContent.trim())")
+    cut = await pg.evaluate("[...document.querySelectorAll('.ssum.sel .btn, .selbar .btn')].filter(b => { b.classList.add('choice-measure'); const x = b.scrollWidth > b.clientWidth + 1; b.classList.remove('choice-measure'); return x; }).map(b => b.textContent.trim())")
     r.eq(cut, [], "estreito: os botões inteiros")
     await r.shot(pg, "estreito-zonas")
     await pg.click('.selbar [data-act="sel-change"]')

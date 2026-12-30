@@ -59,8 +59,8 @@ export async function openAddMenu() {
   const entry = openDialog({
     cls: "modal narrow", label: "Adicionar",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("plus", `Adicionar`)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b dlg-opcoes"><ul class="opts" style="border-top:0">
-          ${opts.map(([go, icon, title, sub], i) => html`<li style="padding:0;border:0"><button class="rrow nocode rrow-op${i === opts.length - 1 ? " fim" : ""}" data-go="${go}">${ic(icon, "lg")}<span class="rn">${title}<small>${sub}</small></span></button></li>`)}
+        <div class="dlg-b dlg-options"><ul class="opts" style="border-top:0">
+          ${opts.map(([go, icon, title, sub], i) => html`<li style="padding:0;border:0"><button class="rrow nocode rrow-op${i === opts.length - 1 ? " at-end" : ""}" data-go="${go}">${ic(icon, "lg")}<span class="rn">${title}<small>${sub}</small></span></button></li>`)}
         </ul></div></div>`,
   });
   entry.dlg.addEventListener("click", (e) => {

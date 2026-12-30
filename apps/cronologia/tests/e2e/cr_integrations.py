@@ -68,7 +68,7 @@ async def main():
         await A.goto("http://127.0.0.1:8099/"); await A.wait_for_timeout(1800)
         a = A.locator("cronologia-app")
         now = await a.locator("main").inner_text()
-        check(await a.locator(".panel.todos").count() == 0, "off by default: no ResolvIA tasks in Agora")
+        check(await a.locator(".panel.everyone").count() == 0, "off by default: no ResolvIA tasks in Agora")
         check("Contas do GerencIA" not in now, "off by default: no GerencIA bills in Agora")
         await A.wait_for_timeout(5000)  # the mirror runs 4 s after start
         check(not mirrored("todo.casa"), "off: Levar para o ResolvIA writes nothing, even set up")
@@ -108,7 +108,7 @@ async def main():
         await wait_for(g_on, "GerencIA on: connected")
         await A.screenshot(path=f"{SP}/shots/cri-on.png", full_page=True)
         await a.locator(".tab", has_text="Agora").click(); await A.wait_for_timeout(600)
-        check(await a.locator(".panel.todos").count() == 1, "Agora: ResolvIA tasks back")
+        check(await a.locator(".panel.everyone").count() == 1, "Agora: ResolvIA tasks back")
         # Sem a frase «Contas do GerencIA» embaixo; as contas dele voltam no Contas a pagar, com o Paguei
         check(await a.locator("#contas .bill").count() > 0 and "Paguei" in await a.locator("#contas").inner_text(), "Agora: GerencIA bills back")
         # The alerts of the Início of the GerencIA (here, an investment that ends in 3 days), opening it there
@@ -126,7 +126,7 @@ async def main():
         await wait_for(lambda: not mirrored("todo.casa"), "turning off takes the Levar tasks out of the list")
         check(stored()["app"].get("mirror") == {"list": "todo.casa", "maint": True, "routine": False}, "the Levar settings are kept for next time")
         await a.locator(".tab", has_text="Agora").click(); await A.wait_for_timeout(600)
-        check(await a.locator(".panel.todos").count() == 0 and "Contas do GerencIA" not in await a.locator("main").inner_text(), "Agora: both gone again")
+        check(await a.locator(".panel.everyone").count() == 0 and "Contas do GerencIA" not in await a.locator("main").inner_text(), "Agora: both gone again")
         check(await a.locator("#gerencia-avisos").count() == 0, "and the Avisos do GerencIA")
         await a.locator(".fab, .tab.fab").first.click(); await A.wait_for_timeout(400)
         sheet = await a.locator(".sheet").inner_text()

@@ -22,8 +22,8 @@ async def body(r, p):
 
     # -- a linha da contagem: quantos e a soma, o Fechar tudo e o Selecionar à direita
     r.eq(txt(await pg.inner_text("#zones .ssum .ssum-n")), "3 itens · R$ 600", "a contagem e a soma do cômodo")
-    r.eq(await pg.locator(".busca-linha .dobrar-tudo, .dobrar-linha .dobrar-tudo").count(), 0, "o Fechar tudo saiu da linha da busca")
-    speakers = await pg.evaluate("""() => ['#zones .ssum .dobrar-tudo', '#zones .ssum .sel-go'].map(s => { const q = document.querySelector(s); if (!q) return null; const c = q.getBoundingClientRect(); return [c.left, c.top + c.height / 2]; })""")
+    r.eq(await pg.locator(".search-line .fold-all-button, .fold-all-line .fold-all-button").count(), 0, "o Fechar tudo saiu da linha da busca")
+    speakers = await pg.evaluate("""() => ['#zones .ssum .fold-all-button', '#zones .ssum .sel-go'].map(s => { const q = document.querySelector(s); if (!q) return null; const c = q.getBoundingClientRect(); return [c.left, c.top + c.height / 2]; })""")
     r.check(speakers[1] is not None and (speakers[0] is None or (speakers[0][0] < speakers[1][0] and abs(speakers[0][1] - speakers[1][1]) < 3)), f"o Fechar tudo logo antes do Selecionar ({speakers})")
 
     # -- Selecionar: o X, quantos e o Todos; embaixo o Pôr à venda e o Alterar

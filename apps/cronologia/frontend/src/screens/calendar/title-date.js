@@ -91,9 +91,9 @@ export const TitleDateMixin = (Base) =>
       const who = (DIALOGS[f.kind || ""] || {}).rotulo;
       return html`<label class="field" data-sem-dobrar>
         <span class="flabel">${label}</span>
-        <span class="com-marca">${markedBackground(html, f.title, a)}<textarea class="ev-title-input grow" rows="1" data-obrigatorio="title" aria-required="true" aria-invalid=${this._missing === "title" ? "true" : "false"} .value=${f.title} placeholder=${example} @scroll=${scrollBackground} @input=${(e) => this._setForm(this._dateFromTitle(e.target.value))} @keydown=${(e) => enter && e.key === "Enter" && !e.shiftKey && (e.preventDefault(), enter())}></textarea></span>
+        <span class="with-brand">${markedBackground(html, f.title, a)}<textarea class="ev-title-input grow" rows="1" data-obrigatorio="title" aria-required="true" aria-invalid=${this._missing === "title" ? "true" : "false"} .value=${f.title} placeholder=${example} @scroll=${scrollBackground} @input=${(e) => this._setForm(this._dateFromTitle(e.target.value))} @keydown=${(e) => enter && e.key === "Enter" && !e.shiftKey && (e.preventDefault(), enter())}></textarea></span>
         ${a
-          ? html`<button type="button" class="pick marca-acao" aria-label="${who}: ${a.diz}. Tirar a data e deixar “${a.trecho}” no nome" @click=${(e) => (e.preventDefault(), this._setForm({ ...f.antes, frase: null, antes: null, fraseNao: a.trecho }))}>${icon("calendar")}<span>${who}: ${a.diz}</span>${icon("x")}</button>`
+          ? html`<button type="button" class="pick brand-action" aria-label="${who}: ${a.diz}. Tirar a data e deixar “${a.trecho}” no nome" @click=${(e) => (e.preventDefault(), this._setForm({ ...f.antes, frase: null, antes: null, fraseNao: a.trecho }))}>${icon("calendar")}<span>${who}: ${a.diz}</span>${icon("x")}</button>`
           : nothing}
       </label>`;
     }

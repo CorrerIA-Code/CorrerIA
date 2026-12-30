@@ -69,8 +69,8 @@ class InEachState(Drawings):
         ], before)
         # o endereço do túnel: o IP que o servidor disse, o da barra do navegador e, sem nenhum dos dois, o que falta trocar
         for ip, host, has in (("192.168.1.20", "", "http://192.168.1.20:8444"), ("", "", "http://127.0.0.1:8444")):
-            self.assertIn(has, self.drawing(before + "e.webhook.tunel = { ligado: true, porta: 8444, ip: x };", "=document.querySelector('#f-tunel').value", ip))
-        self.assertIn("hostname: correria.seu-dominio.com.br", self.drawing(before + "e.webhook.tunel = { ligado: true };", "=document.querySelector('#f-tunel').value"))
+            self.assertIn(has, self.drawing(before + "e.webhook.tunel = { ligado: true, porta: 8444, ip: x };", "=document.querySelector('#f-tunnel').value", ip))
+        self.assertIn("hostname: correria.seu-dominio.com.br", self.drawing(before + "e.webhook.tunel = { ligado: true };", "=document.querySelector('#f-tunnel').value"))
 
     def test_o_endereco_que_nao_chega(self):
         """O Duck DNS e outro serviço dizem coisas diferentes para fazer."""
@@ -109,7 +109,7 @@ class WhatIsTapped(Screens):
         self.open_()
         saw = self.sent_items("**/api/central/vistos", "O servidor caiu.")
         self.drawing(f"S.tela = 'opcoes'; e.central.claude = {{ chave: '••••1234', modelo: 'mod-1', modelos: {MODELS}, linhas: ['O Claude Um saiu.'] }};")
-        self.pg.evaluate("document.querySelector('#f-ch-claude-modelo').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })) || window.__selectSheet.open(document.querySelector('#f-ch-claude-modelo'))")
+        self.pg.evaluate("document.querySelector('#f-ch-claude-model').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })) || window.__selectSheet.open(document.querySelector('#f-ch-claude-model'))")
         self.pg.wait_for_selector(".ss-wrap .ss-opt")
         self.sees(".ss-wrap", "Melhor custo-benefício", "Troca sozinho quando sai um novo do mesmo tipo.")
         self.when(lambda: saw)
@@ -119,7 +119,7 @@ class WhatIsTapped(Screens):
         self.previous_url, self.__class__.url = self.url, self.url.replace("127.0.0.1", "localhost")
         self.addCleanup(lambda: setattr(self.__class__, "url", self.previous_url))
         self.open_()
-        self.assertIn("http://IP-do-Home-Assistant:8444", self.drawing("S.tela = 'opcoes'; S.aba = 'mcp'; e.mcp = { ligado: true }; e.webhook.tunel = { ligado: true, porta: 8444 };", "=document.querySelector('#f-tunel').value"))
+        self.assertIn("http://IP-do-Home-Assistant:8444", self.drawing("S.tela = 'opcoes'; S.aba = 'mcp'; e.mcp = { ligado: true }; e.webhook.tunel = { ligado: true, porta: 8444 };", "=document.querySelector('#f-tunnel').value"))
 
 
 if __name__ == "__main__":

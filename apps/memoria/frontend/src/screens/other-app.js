@@ -99,6 +99,6 @@ export const OtherAppMixin = (Base) =>
 
     _renderOther() {
       const o = this._outro;
-      return o ? html`<div class="rv-espera" aria-hidden="true">${icon("hourglass")}<span>Abrindo ${o.app === "CronologIA" ? "a" : "o"} ${o.app}…</span></div><iframe title="Cadastro em ${o.app}" src=${o.url}></iframe>` : nothing;
+      return o ? html`<div class="rv-waiting" aria-hidden="true">${icon("hourglass")}<span>Abrindo ${o.app === "CronologIA" ? "a" : "o"} ${o.app}…</span></div><iframe title="Cadastro em ${o.app}" src=${o.url}></iframe>` : nothing;
     }
   };

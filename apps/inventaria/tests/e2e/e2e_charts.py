@@ -39,13 +39,13 @@ async def body(r, p):
     # «Onde está o valor» no fim, fechado de início; as Faixas de valor saíram
     ids = await pg.evaluate("[...document.querySelectorAll('.mscreen.charts > section.panel')].map(s => s.id)")
     r.eq(ids, ["g-kpis", "g-valor"], "o Resumo e, no fim, Onde está o valor")
-    r.check("fechada" in (await pg.get_attribute("#g-valor", "class")).split() and await pg.get_attribute("#g-valor > h2 > .fold-btn", "aria-expanded") == "false",
+    r.check("folded" in (await pg.get_attribute("#g-valor", "class")).split() and await pg.get_attribute("#g-valor > h2 > .fold-btn", "aria-expanded") == "false",
             "Onde está o valor começa fechado")
     r.check(not await pg.locator("#g-rooms").is_visible(), "fechado, as partes não aparecem")
     r.eq(await pg.locator("#g-bands, .band").count(), 0, "sem as Faixas de valor")
     await pg.click("#g-valor > h2")
     await pg.wait_for_selector("#g-rooms .hbar")
-    r.eq([t.strip() for t in await pg.locator("#g-valor .valor-parte > h3").all_inner_texts()], ["Cômodos", "Categorias", "Itens mais valiosos"],
+    r.eq([t.strip() for t in await pg.locator("#g-valor .value-part > h3").all_inner_texts()], ["Cômodos", "Categorias", "Itens mais valiosos"],
          "um toque abre: os cômodos, as categorias e os mais valiosos")
 
     # cômodos: do que mais vale para o que menos vale, com valor e parte do total

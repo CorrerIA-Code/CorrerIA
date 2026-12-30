@@ -293,7 +293,7 @@ export const RoomsMixin = (Base) =>
       if (!ids.length) return nothing;
       // Na cor do cômodo, como a lista
       const color = this._roomColor(ids[0]);
-      return html`<span class="tag room ${color ? "cor" : ""}" style=${color}>${icon(this._roomIc(ids[0]))}${this._roomName(ids[0])}</span>`;
+      return html`<span class="tag room ${color ? "color" : ""}" style=${color}>${icon(this._roomIc(ids[0]))}${this._roomName(ids[0])}</span>`;
     }
 
     /** Item sheet: Cômodo (when on). With equipment, the rooms are those of the items, locked. */

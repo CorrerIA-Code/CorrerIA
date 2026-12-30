@@ -525,14 +525,14 @@ def page(title, body, script=""):
     """A página do pedido (pública, na porta do webhook): simples, no claro ou no escuro do aparelho."""
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>{title} · CorrerIA</title><style>
-:root{{--bg:#0f1318;--card:#151a21;--tx:#e9ebef;--mut:#9aa1ad;--cor:#FFB547;--bd:#242b35}}
-@media (prefers-color-scheme:light){{:root{{--bg:#f2f4f7;--card:#fff;--tx:#14171c;--mut:#5d6470;--bd:#e3e7ec;--cor:#80591f}}}}
+:root{{--bg:#0f1318;--card:#151a21;--tx:#e9ebef;--mut:#9aa1ad;--color:#FFB547;--bd:#242b35}}
+@media (prefers-color-scheme:light){{:root{{--bg:#f2f4f7;--card:#fff;--tx:#14171c;--mut:#5d6470;--bd:#e3e7ec;--color:#80591f}}}}
 *{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--tx);
 font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}}
 main{{width:100%;max-width:420px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:28px 22px;text-align:center}}
-.marca{{font-weight:800;letter-spacing:-.02em;font-size:20px;margin:0 0 18px;color:var(--tx)}}.marca span{{color:var(--cor)}}
+.brand-mark{{font-weight:800;letter-spacing:-.02em;font-size:20px;margin:0 0 18px;color:var(--tx)}}.brand-mark span{{color:var(--color)}}
 h1{{font-size:21px;margin:0 0 10px}}p{{color:var(--mut);margin:0 0 14px}}b{{color:var(--tx)}}
-.codigo{{font:800 44px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--cor);margin:18px 0 20px}}
-.espera{{display:inline-flex;gap:6px;margin-top:6px}}.espera i{{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:p 1.2s infinite}}
-.espera i:nth-child(2){{animation-delay:.2s}}.espera i:nth-child(3){{animation-delay:.4s}}@keyframes p{{0%,80%,100%{{opacity:.25}}40%{{opacity:1}}}}
-</style></head><body><main><p class="marca">Correr<span>IA</span></p>{body}</main>{script}</body></html>"""
+.code-number{{font:800 44px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:var(--color);margin:18px 0 20px}}
+.waiting{{display:inline-flex;gap:6px;margin-top:6px}}.waiting i{{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:p 1.2s infinite}}
+.waiting i:nth-child(2){{animation-delay:.2s}}.waiting i:nth-child(3){{animation-delay:.4s}}@keyframes p{{0%,80%,100%{{opacity:.25}}40%{{opacity:1}}}}
+</style></head><body><main><p class="brand-mark">Correr<span>IA</span></p>{body}</main>{script}</body></html>"""

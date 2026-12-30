@@ -32,7 +32,7 @@ async def main():
         rows = panel.locator(".chore")
         n = await rows.count()
         # O «X de Y» do cabeçalho virou o anel, que diz «X de Y» ao leitor de tela
-        ring = panel.locator(".head-anel").first
+        ring = panel.locator(".head-ring").first
         head = await ring.get_attribute("aria-label")
         check(n >= 2 and head.startswith("0 de"), f"routines of today, none done ({n}, {head})")
         check(await panel.locator(".done-fold").count() == 0, "nothing done: no fold")

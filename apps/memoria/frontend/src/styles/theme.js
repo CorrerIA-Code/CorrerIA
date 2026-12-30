@@ -196,7 +196,7 @@ export const themeStyles = css`
     border-top: 1px solid var(--rv-line);
   }
   .items > .item:not(.dragging):nth-child(n + 13),
-  .shelf-list > .bl-linha:nth-child(n + 13) {
+  .shelf-list > .bl-line:nth-child(n + 13) {
     content-visibility: auto;
     contain-intrinsic-size: auto none auto 68px;
   }
@@ -253,7 +253,7 @@ export const themeStyles = css`
   }
 
   /* ---------- search ---------- */
-  /* A busca do Buscar (era branca) com o visual do Procurar das Configurações (o .busca-rapida do search.js): o fundo cinza, a borda fina, os cantos
+  /* A busca do Buscar (era branca) com o visual do Procurar das Configurações (o .search-quick do search.js): o fundo cinza, a borda fina, os cantos
      de 12 px, 50 px e a lupa dentro, à esquerda */
   .search-box {
     display: flex;
@@ -279,10 +279,10 @@ export const themeStyles = css`
     border-top: 1px solid var(--rv-line);
   }
   /* O nome e a frase do que faz embaixo, como a dica das chaves */
-  .menu-row.op-dica {
+  .menu-row.op-tip {
     align-items: flex-start;
   }
-  .menu-row.op-dica > .i {
+  .menu-row.op-tip > .i {
     margin-top: 1px;
   }
   .op-txt {
@@ -301,7 +301,7 @@ export const themeStyles = css`
   }
   /* O Procurar dos blocos */
   /* 1.72.0 («Toda busca igual»): o fundo cinza, a borda e os cantos do Procurar das Configurações */
-  .side-busca {
+  .side-search {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -313,8 +313,8 @@ export const themeStyles = css`
     background: var(--rv-surface-2);
     color: var(--rv-muted);
   }
-  /* No Buscar, a busca com o Abrir tudo e o Fechar tudo à direita (a .busca-linha do search.js) */
-  .busca-linha > .search-box {
+  /* No Buscar, a busca com o Abrir tudo e o Fechar tudo à direita (a .search-line do search.js) */
+  .search-line > .search-box {
     flex: 1;
     min-width: 0;
     margin: 0;
@@ -348,8 +348,8 @@ export const themeStyles = css`
   }
   .panel > .overline + .row,
   .panel > .row:first-child,
-  .panel > .bl-linha:first-child > .row,
-  .panel > .fatia:first-child > .row:first-child {
+  .panel > .bl-line:first-child > .row,
+  .panel > .slice:first-child > .row:first-child {
     border-top: 0;
   }
   .row .hint {
@@ -382,21 +382,21 @@ export const themeStyles = css`
      18 px na cor do app, o nome em 15 px, peso 500, na cor do texto; fechado, o escolhido em cinza; a seta no fim. Um embaixo
      do outro, sem vão; o conteúdo aberto logo abaixo e 8 px até a linha seguinte */
   /* Os dois num cartão só, o .panel (o fundo, a borda, os cantos e o respiro de dentro dele), com o que mostram abertos */
-  .panel.alto-lista {
+  .panel.upper-list {
     margin: 0 0 18px;
   }
-  .agrupar {
+  .grouping {
     display: grid;
     gap: 4px;
     margin: 0;
   }
-  .agrupar:not(.fechado) {
+  .grouping:not(.is-closed) {
     margin-bottom: 8px;
   }
-  .agrupar.fechado {
+  .grouping.is-closed {
     gap: 0;
   }
-  .agrupar-l,
+  .grouping-l,
   .filters-label {
     display: flex;
     align-items: center;
@@ -415,20 +415,20 @@ export const themeStyles = css`
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .agrupar-l > .lbl-ic,
+  .grouping-l > .lbl-ic,
   .filters-label > .lbl-ic {
     width: 18px;
     height: 18px;
     color: var(--rv-accent-ink);
   }
-  .agrupar-l > .seta {
+  .grouping-l > .arrow {
     width: 18px;
     height: 18px;
     margin-left: auto;
     color: var(--rv-muted);
     transition: transform 0.2s;
   }
-  .agrupar-l > .agrupar-val,
+  .grouping-l > .grouping-val,
   .filters-label > .filters-val {
     min-width: 0;
     overflow: hidden;

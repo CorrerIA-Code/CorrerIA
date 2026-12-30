@@ -33,12 +33,12 @@ with sync_playwright() as p:
         if i == 0:
             pg.click('[data-a="carregar-exemplo"]'); pg.wait_for_timeout(1500)
         name = f'{theme_name} {w}px'
-        pg.click('#lado [data-v="mais"]' if w >= 1000 else '#nav [data-v="mais"]'); pg.wait_for_timeout(500)
+        pg.click('#sidebar [data-v="mais"]' if w >= 1000 else '#nav [data-v="mais"]'); pg.wait_for_timeout(500)
         last = pg.locator('#app .menu-row').last
         is_equal((last.get_attribute('data-v'), merge(last.inner_text())), ('sobre', 'Sobre CorrerIA Code, os módulos e o GitHub.'), f'{name}: Sobre é a última linha do menu')
         last.click(); pg.wait_for_timeout(600)
-        is_equal((pg.inner_text('#app .cab h1'), pg.inner_text('#app .uplink').strip()), ('Sobre', 'Mais'), f'{name}: Sobre, com ‹ Mais')
-        top = merge(pg.inner_text('.sobre-topo'))
+        is_equal((pg.inner_text('#app .header h1'), pg.inner_text('#app .uplink').strip()), ('Sobre', 'Mais'), f'{name}: Sobre, com ‹ Mais')
+        top = merge(pg.inner_text('.about-top'))
         yes(top.startswith('CorrerIA Code') and 'desenvolvimento de softwares' in top.lower() and top.endswith('Feito na correria, rodado pela IA.'),
             f'{name}: CorrerIA Code, desenvolvimento de softwares e o lema', top)
         by = merge(pg.inner_text('#por-que'))
@@ -50,21 +50,21 @@ with sync_playwright() as p:
         txt = rows.locator('.mb > span').all_inner_texts()
         # a frase do CorrerIA, igual nos 8 («Pergunte e peça a qualquer módulo, aqui ou no WhatsApp.»), tem 59 letras
         yes(len(txt) == 8 and all(0 < len(t) <= 60 for t in txt), f'{name}: uma linha curta cada', txt)
-        here = pg.locator('#os-apps .sb-app.aqui')
-        is_equal((here.count(), here.get_attribute('href'), merge(here.locator('.sb-aqui').inner_text())), (1, page_of('gerencia'), f'Este módulo · v{VERSION}'),
+        here = pg.locator('#os-apps .sb-app.here')
+        is_equal((here.count(), here.get_attribute('href'), merge(here.locator('.sb-here').inner_text())), (1, page_of('gerencia'), f'Este módulo · v{VERSION}'),
               f'{name}: este app marcado, com a v{VERSION}')
-        targets = pg.locator('.sb-pagina a').evaluate_all("xs => xs.map(x => x.target + ' ' + x.rel)")
+        targets = pg.locator('.sb-page a').evaluate_all("xs => xs.map(x => x.target + ' ' + x.rel)")
         is_equal(targets, ['_blank noopener'] * 10, f'{name}: os 10 links abrem fora (os 8 apps, o Relatar problema e o Meu GitHub)')
         gh = pg.locator('a.sb-github')
         is_equal((gh.get_attribute('href'), gh.inner_text().strip()), (GH, 'Meu GitHub'), f'{name}: Meu GitHub')
         passes = pg.evaluate("document.documentElement.scrollWidth - window.innerWidth")
-        outside = pg.evaluate("""() => { const p = document.querySelector('.sb-pagina').getBoundingClientRect();
-          return [...document.querySelectorAll('.sb-pagina .sobre-topo, .sb-pagina .card, .sb-pagina .sb-app, .sb-pagina .sb-github')]
+        outside = pg.evaluate("""() => { const p = document.querySelector('.sb-page').getBoundingClientRect();
+          return [...document.querySelectorAll('.sb-page .about-top, .sb-page .card, .sb-page .sb-app, .sb-page .sb-github')]
             .filter(x => { const r = x.getBoundingClientRect(); return r.left < p.left - 1 || r.right > p.right + 1; }).length; }""")
         is_equal((passes <= 0, outside), (True, 0), f'{name}: nada passa da borda')
         lg, lc = gh.bounding_box()['width'], pg.locator('#os-apps').bounding_box()['width']
         yes(abs(lg - lc) <= 1, f'{name}: Meu GitHub da largura dos cartões', f'{lg:.0f} / {lc:.0f}')
-        a, f = pg.locator('.sb-oque').evaluate("x => [x.getBoundingClientRect().height, parseFloat(getComputedStyle(x).fontSize)]")
+        a, f = pg.locator('.sb-what').evaluate("x => [x.getBoundingClientRect().height, parseFloat(getComputedStyle(x).fontSize)]")
         yes(a < f * 2, f'{name}: desenvolvimento de softwares numa linha só', (a, f))
         # a captura sem o aviso de Carregar exemplo e sem o mouse em cima de uma linha
         pg.wait_for_function("() => !document.getElementById('toast') || !document.getElementById('toast').classList.contains('on')", timeout=8000)
@@ -79,11 +79,11 @@ with sync_playwright() as p:
             np = new_one.value; np.wait_for_load_state()
             is_equal(np.url, page_of('resolvia'), f'{name}: um toque abre o GitHub do app noutra aba')
             np.close()
-            is_equal(pg.locator('.sobre-topo').count(), 1, f'{name}: o app fica em Sobre')
+            is_equal(pg.locator('.about-top').count(), 1, f'{name}: o app fica em Sobre')
             pg.go_back(); pg.wait_for_timeout(500)
-            is_equal((pg.inner_text('#app .cab h1'), pg.locator('#app .menu-list').count()), ('Mais', 1), f'{name}: o Voltar volta ao menu')
+            is_equal((pg.inner_text('#app .header h1'), pg.locator('#app .menu-list').count()), ('Mais', 1), f'{name}: o Voltar volta ao menu')
             pg.click('#app .menu-row[data-v="sobre"]'); pg.wait_for_timeout(400)
             pg.click('#app .uplink'); pg.wait_for_timeout(400)
-            is_equal((pg.inner_text('#app .cab h1'), pg.evaluate('!!(history.state && history.state.tela)')), ('Mais', False), f'{name}: ‹ Mais volta ao menu')
+            is_equal((pg.inner_text('#app .header h1'), pg.evaluate('!!(history.state && history.state.tela)')), ('Mais', False), f'{name}: ‹ Mais volta ao menu')
         ctx.close()
     print('ERROS', errors); b.close()

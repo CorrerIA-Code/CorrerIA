@@ -115,7 +115,7 @@ async def main():
         view = lambda: a.evaluate("(el) => el._view().name")
         path = lambda: pg.evaluate("() => (history.state && history.state.rvPath) || ''")
         rows = lambda id: a.evaluate(ROWS, id)
-        heads = lambda: a.locator(".g-panel .mais-head h2").all_inner_texts()
+        heads = lambda: a.locator(".g-panel .more-head h2").all_inner_texts()
         async def menu():
             await a.evaluate("(el) => el._go('/mais')"); await pg.wait_for_timeout(450)
         async def charts():
@@ -128,7 +128,7 @@ async def main():
         check(titles == ["Listas", "Gráficos", "Relatório", "Configurações", "Sobre"], f"the menu: Listas, Gráficos, Relatório, Configurações and, last, Sobre ({titles})")
         line = (await a.locator(".more-row", has_text="Gráficos").locator(".mb > span").inner_text()).strip()
         check(line == "Pendentes por lista, cômodo, equipamento e prazo.", f"Gráficos: one line, with what is on ({line})")
-        check(await a.locator(".more-row", has_text="Gráficos").locator(".mais-ic svg path").count() == 4, "Gráficos: the icon of bars")
+        check(await a.locator(".more-row", has_text="Gráficos").locator(".more-ic svg path").count() == 4, "Gráficos: the icon of bars")
 
         # ---- the screen
         await charts()
@@ -140,16 +140,16 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rvg-top-dark.png")
 
         # ---- The trend, from the history
-        signal = a.locator("#g-atrasadas-tempo .g-sinal")
+        signal = a.locator("#g-atrasadas-tempo .g-sign")
         check((await signal.inner_text()).strip() == "Diminuindo: 1 hoje, 2 há 7 dias" and "bom" in (await signal.get_attribute("class")), f"Atrasados: going down, in green ({await signal.inner_text()!r})")
-        color = await a.evaluate("(el) => [getComputedStyle(el.renderRoot.querySelector('#g-atrasadas-tempo .g-traco')).stroke, getComputedStyle(el.renderRoot.querySelector('#g-atrasadas-tempo .g-sinal')).color]")
+        color = await a.evaluate("(el) => [getComputedStyle(el.renderRoot.querySelector('#g-atrasadas-tempo .g-dash')).stroke, getComputedStyle(el.renderRoot.querySelector('#g-atrasadas-tempo .g-sign')).color]")
         check(color[0] == color[1], f"the line in the color of its signal ({color})")
-        pts = await a.evaluate("(el) => el.renderRoot.querySelector('#g-atrasadas-tempo .g-traco').getAttribute('points').split(' ').length")
+        pts = await a.evaluate("(el) => el.renderRoot.querySelector('#g-atrasadas-tempo .g-dash').getAttribute('points').split(' ').length")
         check(pts == 36, f"a point a day: 35 days and today ({pts})")
         cols = await a.locator("#g-semanas .g-col").count()
         check(5 <= cols <= 8, f"Criados × concluídos: a pair of columns a week ({cols})")
-        sentence = (await a.locator("#g-semanas .g-sinal").inner_text()).strip()
-        check(sentence.startswith("A fila diminuiu:") and "bom" in (await a.locator("#g-semanas .g-sinal").get_attribute("class")), f"the queue shrinks, in green ({sentence})")
+        sentence = (await a.locator("#g-semanas .g-sign").inner_text()).strip()
+        check(sentence.startswith("A fila diminuiu:") and "bom" in (await a.locator("#g-semanas .g-sign").get_attribute("class")), f"the queue shrinks, in green ({sentence})")
         pair = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#g-semanas .g-col')].slice(-2, -1).map((c) => [...c.querySelectorAll('.g-col-bars i')].map((i) => getComputedStyle(i).backgroundColor))[0]")
         check(len(pair) == 2 and pair[0] != pair[1], f"created and done in two colors ({pair})")
         go_to = await rows("g-idades")
@@ -160,7 +160,7 @@ async def main():
         check([r[0] for r in rp] == ["Tirar o lixo", "Regar as plantas"] and rp[0][3] == "2 em dia · 2 atrasados", f"Repetidos: the most late first ({rp})")
         summary = " ".join((await a.locator("#g-resumo .g-kpi").nth(1).inner_text()).split())
         check(summary.split(" ", 1)[0].isdigit() and " em 7 dias · " in summary, f"the Resumo: the done of 7 days, the created beside ({summary})")
-        check(await a.locator("#g-resumo .g-kpi-anel").count() == 0, "no ring in the Resumo")
+        check(await a.locator("#g-resumo .g-kpi-ring").count() == 0, "no ring in the Resumo")
         await a.locator("#g-atrasadas-tempo").screenshot(path=f"{SP}/shots/rvg-atrasadas-dark.png")
         await a.locator("#g-semanas").screenshot(path=f"{SP}/shots/rvg-semanas-dark.png")
         await a.locator("#g-repetidas").screenshot(path=f"{SP}/shots/rvg-repetidas-dark.png")
@@ -171,7 +171,7 @@ async def main():
         check(lr[0][3] == "1 atrasado · 2 a menos em 7 dias", f"Por lista: the late ones and the change in 7 days ({lr[0][3]})")
         # The signal of each chart: what changed in 7 days, in its color
         async def band(id):
-            s = a.locator(f"#{id} .g-sinal")
+            s = a.locator(f"#{id} .g-sign")
             return ((await s.inner_text()).strip(), (await s.get_attribute("class")).split()[-1]) if await s.count() else ("", "")
         fl = await band("g-listas")
         check(fl[0].startswith("Diminuindo em 7 dias: Casa −2") and fl[1] == "bom", f"Por lista: going down, in green ({fl})")
@@ -208,7 +208,7 @@ async def main():
         late = await a.evaluate("(el) => [getComputedStyle(el.renderRoot.querySelector('#g-prazos .g-row.k-late .g-bar i')).backgroundColor, getComputedStyle(el.renderRoot.querySelector('#g-prazos .g-row.k-today .g-bar i')).backgroundColor]")
         check(late[0] != late[1], f"late and today in their colors ({late})")
         # Nothing to click inside a chart
-        loose = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.g-panel')].flatMap((p) => [...p.querySelectorAll('a, button, [role=button]')].filter((e) => !e.closest('.mais-head, .fold-head, h2')).map((e) => p.id + ': ' + e.outerHTML.slice(0, 80)))")
+        loose = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.g-panel')].flatMap((p) => [...p.querySelectorAll('a, button, [role=button]')].filter((e) => !e.closest('.more-head, .fold-head, h2')).map((e) => p.id + ': ' + e.outerHTML.slice(0, 80)))")
         check(await a.locator("#g-prazos .g-row").count() == 5 and loose == [], f"nothing to click inside the charts ({loose})")
         fp = await band("g-prazos")
         check(fp == ("1 atrasado: 20% dos que têm prazo", "ruim"), f"Por prazo: the late ones, in red ({fp})")

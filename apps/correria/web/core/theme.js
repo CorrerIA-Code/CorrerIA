@@ -10,7 +10,7 @@ import { S } from "./state.js";
 export const TOAST = { icone: 'voltar' };
 
 // As chaves e as contas da casa: quem não administra vê o estado e, no lugar dos campos e dos botões, esta dica
-export const ADM_ONLY = html`<p class="dica">Só quem administra muda as chaves e as contas da casa.</p>`;
+export const ADM_ONLY = html`<p class="tip-text">Só quem administra muda as chaves e as contas da casa.</p>`;
 export const ownerOnly = fields => (manages() ? fields : ADM_ONLY);
 export function applyTheme() { renderTheme(S.tema); }
 // a cor do app é da casa toda (no config.json); o aparelho guarda uma cópia só para abrir já com ela
@@ -58,13 +58,13 @@ export function setNoFold(v) { return (noFold = v); }
 // rondas)
 // outOfSearch: o Procurar da tela não esconde este título
 export const hdr = (iconName, title, extra = '', key = title, outOfSearch = false) => (noFold ? html`<div class="rot"><span class="rot-ic">${ic(iconName)}</span><h2>${title}</h2>${extra}</div>`
-  : html`<div class="rot" ?data-busca-fora=${outOfSearch} role="button" tabindex="-1" data-dobra="${key}" aria-expanded="${!closedList().has(key)}"><span class="rot-ic">${ic(iconName)}</span><h2>${title}</h2>${extra}<span class="dobra-ic" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`);
+  : html`<div class="rot" ?data-search-outside=${outOfSearch} role="button" tabindex="-1" data-fold="${key}" aria-expanded="${!closedList().has(key)}"><span class="rot-ic">${ic(iconName)}</span><h2>${title}</h2>${extra}<span class="fold-arrow" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`);
 // O botão do fold-all.js (o mesmo em todos os apps), à direita
 /* O botão nasce à vista, com a altura dele (o fold-all.js esconde depois, se não há o que dobrar); escondido, a linha sumia até o fold-all.js
    mostrar, a tela ficava 50 px mais curta e, perto do fim, a rolagem era cortada e a tela pulava */
 // inHeader: no cabeçalho de uma janela, antes do X; allTabs: também os cartões das outras abas
-export const foldAllB = (heads, scope = '#app', { inHeader = false, allTabs = false } = {}) => html`<button type="button" class="dobrar-tudo${inHeader ? ' dt-cab' : ''}" ?data-todas=${allTabs} data-cabecas="${heads}" data-escopo="${scope}"><span class="dt-l">Fechar tudo</span></button>`;
-export const foldAllBt = (heads, scope = '#app') => html`<div class="dobrar-linha">${foldAllB(heads, scope)}</div>`;
+export const foldAllB = (heads, scope = '#app', { inHeader = false, allTabs = false } = {}) => html`<button type="button" class="fold-all-button${inHeader ? ' dt-header' : ''}" ?data-todas=${allTabs} data-cabecas="${heads}" data-escopo="${scope}"><span class="dt-l">Fechar tudo</span></button>`;
+export const foldAllBt = (heads, scope = '#app') => html`<div class="fold-all-line">${foldAllB(heads, scope)}</div>`;
 // toda seção (cartão) contrai e expande num toque no cabeçalho; o aparelho lembra as fechadas
 export const closedList = () => { try { return new Set(JSON.parse(stored('correria-fechadas') || '[]')); } catch { return new Set(); } };
-export const closeCards = el => { const F = closedList(); el.querySelectorAll('section.card > .rot[data-dobra]').forEach(r => r.parentElement.classList.toggle('fechada', F.has(r.dataset.dobra))); };
+export const closeCards = el => { const F = closedList(); el.querySelectorAll('section.card > .rot[data-fold]').forEach(r => r.parentElement.classList.toggle('folded', F.has(r.dataset.fold))); };

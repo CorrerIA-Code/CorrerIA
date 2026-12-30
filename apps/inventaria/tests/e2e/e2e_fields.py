@@ -92,14 +92,14 @@ async def body(r, p):
     # os três na largura toda do cartão
     sights = set()
     for tab in ("novidades", "recursos", "pareceres", "mercado", "manuais", "recalls"):  # as que estão ligadas nos dados de teste
-        await r.open(pg, "#/pesquisas/" + tab, ".oa.lote-dois")
+        await r.open(pg, "#/pesquisas/" + tab, ".oa.batch-two")
         m = await pg.evaluate("""(() => { const w = (e) => e ? Math.round(e.getBoundingClientRect().width) : 0;
-          const par = [...document.querySelectorAll('#view .oa.lote-dois > .btn')].map(w);
+          const par = [...document.querySelectorAll('#view .oa.batch-two > .btn')].map(w);
           const limpar = w(document.querySelector('#view section[id$="-clear"] .oa > .btn'));
           const aberta = document.querySelector('#view .more-tabs [role=tab][aria-selected="true"]');
-          const lote = document.querySelector('#view .oa.lote-dois'), li = lote.closest('li'), cl = getComputedStyle(li);
+          const lote = document.querySelector('#view .oa.batch-two'), li = lote.closest('li'), cl = getComputedStyle(li);
           const dentro = Math.round(li.getBoundingClientRect().width - parseFloat(cl.paddingLeft) - parseFloat(cl.paddingRight));
-          const fundos = [...document.querySelectorAll('#view .oa.lote-dois > .btn')].map((e) => getComputedStyle(e).backgroundColor + "|" + getComputedStyle(e).color);
+          const fundos = [...document.querySelectorAll('#view .oa.batch-two > .btn')].map((e) => getComputedStyle(e).backgroundColor + "|" + getComputedStyle(e).color);
           return [par, limpar, aberta ? aberta.textContent.trim() : "", w(lote), dentro, fundos]; })()""")
         if m[2] in sights:
             continue

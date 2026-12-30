@@ -25,7 +25,7 @@ async def main():
         # Mais › Calendários: grouped by integration, each saying what it allows
         await a.locator(".tab", has_text="Mais").click(); await A.wait_for_timeout(400)
         await open_more(a, "Calendários"); await A.wait_for_timeout(500)
-        heads = [h.strip() for h in await a.locator(".panel .mais-head h2").all_inner_texts()]
+        heads = [h.strip() for h in await a.locator(".panel .more-head h2").all_inner_texts()]
         check(all(g in heads for g in ["CalDAV", "Calendário local", "Calendário remoto (.ics)", "Feriados", "Google Agenda", "Outlook (Microsoft 365)"]), f"one group per integration ({heads[:7]})")
         hint = lambda name: a.locator(".cal-row", has_text=name).locator(".hint").inner_text()
         got = {n: await hint(n) for n in ["Pessoal", "Nextcloud", "Família", "Outlook da empresa", "Trabalho", "Feriados Brasil", "Giveaways"]}

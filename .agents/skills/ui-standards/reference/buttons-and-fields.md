@@ -33,7 +33,7 @@ A altura, a cor, o texto dos botões, os campos, as fotos e as cores das categor
   nenhum CSS esconde o ícone de um botão por falta de lugar; só o `no-clipping.js` tira, e só no fim. O `no-clipping.js` (igual em todos) confere quando a tela muda e quando a largura muda.
   **Numa linha quando cabem**: com 1000 px ou mais, uma grade de 2 a 8 botões vai para
   uma linha só, todos do mesmo tamanho, quando nenhum nome corta e nenhum botão fica mais alto; senão, fica a grade de
-  sempre. O `no-clipping.js` faz isso também (`data-sc-grade` deixa uma grade de fora).
+  sempre. O `no-clipping.js` faz isso também (`data-choice-grid` deixa uma grade de fora).
 - **Apagar sempre em vermelho**: todo botão que
   apaga (Apagar, Apagar tudo, Apagar lista…) tem o contorno e o texto vermelhos, com a lixeira. Na confirmação, o
   **Apagar** é o único vermelho; o **Cancelar** fica com contorno. Uma lista que se apaga item por item (as conversas)

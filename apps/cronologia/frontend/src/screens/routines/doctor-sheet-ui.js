@@ -20,7 +20,7 @@ export const SheetMixin = (Base) =>
   class extends Base {
     /** O botão, no fim dos remédios. */
     _renderSheetButton() {
-      return html`<div class="comeco-acts"><button type="button" class="btn outline" @click=${() => this._openDoctorSheet()}>${icon("stethoscope")}Levar para o médico</button></div>`;
+      return html`<div class="intro-acts"><button type="button" class="btn outline" @click=${() => this._openDoctorSheet()}>${icon("stethoscope")}Levar para o médico</button></div>`;
     }
 
     _openDoctorSheet() {
@@ -67,7 +67,7 @@ export const SheetMixin = (Base) =>
         </div>`}
         <div class="field">
           <span class="flabel">Período</span>
-          <div class="chip-row cinco">
+          <div class="chip-row five-cols">
             ${READY_LIST.map(([d, name]) => {
               const on = !f.outro && f.dias === d;
               return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._setForm({ dias: d, outro: null })}>${icon("calendar-range")}<span>${name}</span></button>`;
@@ -77,12 +77,12 @@ export const SheetMixin = (Base) =>
           ${f.outro ? otherRow({ e: f.outro, max: MAX, antes: "Últimos", rotulo: "Quantos dias, semanas ou meses", muda: (e) => this._setForm({ outro: e }) }) : nothing}
         </div>
         ${recipes.length
-          ? html`<div class="field anexos">
+          ? html`<div class="field attachments">
               <span class="flabel">Receitas</span>
-              <ul class="anx-lista">${recipes.map((a) => html`<li class="anx">
-                <span class="anx-ic">${icon(a.mime === "application/pdf" ? "file-text" : "images")}</span>
-                <div class="anx-txt"><b class="anx-nome" title=${a.nome}>${a.nome}</b><span class="anx-meta">${[formatOf(a.mime), textSize(a.tamanho), dayOf(a.em)].filter(Boolean).join(" · ")}</span></div>
-                <div class="anx-acts"><a class="btn outline sm" href=${this.api.attachmentUrl(a)} download=${a.nome}>${icon("download")}<span>Baixar</span></a></div>
+              <ul class="attachment-list">${recipes.map((a) => html`<li class="attachment-row">
+                <span class="attachment-ic">${icon(a.mime === "application/pdf" ? "file-text" : "images")}</span>
+                <div class="attachment-txt"><b class="attachment-name" title=${a.nome}>${a.nome}</b><span class="attachment-meta">${[formatOf(a.mime), textSize(a.tamanho), dayOf(a.em)].filter(Boolean).join(" · ")}</span></div>
+                <div class="attachment-acts"><a class="btn outline sm" href=${this.api.attachmentUrl(a)} download=${a.nome}>${icon("download")}<span>Baixar</span></a></div>
               </li>`)}</ul>
             </div>`
           : nothing}

@@ -11,10 +11,10 @@ except ImportError:  # pragma: no cover
 
 # os papéis medidos num elemento de cada classe posto no #app (o estilo é o da classe, com ou sem dados na tela)
 PAPER_ROLES = """(() => { const a = document.querySelector('#app'), w = document.createElement('div');
-  w.innerHTML = '<div class="cx-resumo"><div><span>Entradas</span></div></div><div class="fim-hero"><span class="fim-diz">Vai sobrar</span></div>'
-    + '<div class="cxv-l"><span class="cxv-k">Entra</span></div><div class="hr-hero"><span class="hr-k">Este mês</span></div>';
+  w.innerHTML = '<div class="cash-summary"><div><span>Entradas</span></div></div><div class="end-hero"><span class="end-says">Vai sobrar</span></div>'
+    + '<div class="cash-view-l"><span class="cash-view-k">Entra</span></div><div class="hours-hero"><span class="hours-k">Este mês</span></div>';
   a.append(w);
-  const r = ['.cx-resumo span', '.fim-diz', '.cxv-k', '.hr-k'].map(s => (c => [s, c.textTransform, c.letterSpacing, c.fontSize, c.fontWeight].join(' '))(getComputedStyle(w.querySelector(s))));
+  const r = ['.cash-summary span', '.end-says', '.cash-view-k', '.hours-k'].map(s => (c => [s, c.textTransform, c.letterSpacing, c.fontSize, c.fontWeight].join(' '))(getComputedStyle(w.querySelector(s))));
   w.remove(); return r; })()"""
 
 
@@ -22,8 +22,8 @@ PAPER_ROLES = """(() => { const a = document.querySelector('#app'), w = document
 class TestStandards1186(Screen):
     def test_os_nomes_como_se_escrevem(self):
         self.open_()
-        self.assertEqual(self.js(PAPER_ROLES), [".cx-resumo span none normal 13px 400", ".fim-diz none normal 14px 500",
-                                           ".cxv-k none normal 14px 500", ".hr-k none normal 14px 500"])
+        self.assertEqual(self.js(PAPER_ROLES), [".cash-summary span none normal 13px 400", ".end-says none normal 14px 500",
+                                           ".cash-view-k none normal 14px 500", ".hours-k none normal 14px 500"])
 
     def test_o_nome_da_opcao_em_600_16px(self):
         self.open_()

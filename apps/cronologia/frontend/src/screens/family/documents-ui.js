@@ -66,10 +66,10 @@ export const DocumentsMixin = (Base) =>
       const journey = this._renderAwayBanner() === nothing ? this._travelDoc().filter((x) => !l.some((y) => y.d.id === x.d.id)) : [];
       const rows = [...l, ...journey.map((x) => ({ ...x, cor: "late" }))];
       if (!rows.length) return nothing;
-      return html`<div class="panel documentos" id="documentos-agora">
+      return html`<div class="panel documents" id="documentos-agora">
         ${this._panelHead("id-card", "accent", "Documentos que vencem")}
         ${rows.map(
-          ({ quem: who, pet, d, texto: text, cor: color }) => html`<button type="button" class="bill gav" @click=${() => this._openDocuments(who)}>
+          ({ quem: who, pet, d, texto: text, cor: color }) => html`<button type="button" class="bill gerencia-notice" @click=${() => this._openDocuments(who)}>
             ${this._docAvatar(who, pet)}
             <span class="bill-tx"><b>${docName(d)} de ${who}</b><small class=${color === "late" ? "late" : ""}>${capitalize(text)}</small></span>
             ${icon("chevron-right")}
@@ -127,19 +127,19 @@ export const DocumentsMixin = (Base) =>
         </div>
         ${withName(f.t)
           ? html`<label class="field"><span class="flabel">Nome</span>
-              <input type="text" id="doc-nome" maxlength="60" data-obrigatorio="nome" aria-required=${f.t === "outro" ? "true" : "false"} aria-invalid=${this._missing === "nome" ? "true" : "false"}
+              <input type="text" id="doc-name" maxlength="60" data-obrigatorio="nome" aria-required=${f.t === "outro" ? "true" : "false"} aria-invalid=${this._missing === "nome" ? "true" : "false"}
                 placeholder=${{ visto: "Ex.: Visto dos Estados Unidos", seguro: "Ex.: Seguro do carro" }[f.t] || "Ex.: Carteirinha do clube"} .value=${f.nome}
                 @input=${(e) => this._setForm({ nome: e.target.value })} @keydown=${(e) => e.key === "Enter" && !e.isComposing && this._saveDocument()} /></label>`
           : nothing}
         ${f.nunca ? nothing : html`<div data-obrigatorio="vence">${datePickField("Vence em", f.vence, (v) => this._setForm({ vence: v }), { kind: "nenhum", weekStart: this._app("week_start", 1), bid: "doc-vence" })}</div>`}
-        <div class="field doc-nunca"><div class="opt-rows"><div class="row">
+        <div class="field doc-never"><div class="opt-rows"><div class="row">
           <div class="grow"><div class="label">Não vence</div></div>
           <label class="switch"><input type="checkbox" switch role="switch" .checked=${f.nunca} @change=${(e) => this._setForm({ nunca: e.target.checked })} aria-label="Não vence" /><span class="track"></span></label>
         </div></div></div>
         ${ctx ? this._renderAttachments(ctx) : this._renderNewAttachments(f)}
         <p class="field-hint">${icon("lock")}<span>A foto fica só no CronologIA: não vai para a IA nem para os outros módulos.</span></p>
         <div class="sheet-actions">
-          ${f.id ? html`<button type="button" class="btn danger lixeira" @click=${() => this._deletesDocument()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
+          ${f.id ? html`<button type="button" class="btn danger trash" @click=${() => this._deletesDocument()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
           <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveDocument()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
         </div>`;
     }
@@ -182,6 +182,6 @@ export const DocumentsMixin = (Base) =>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${o[id]} @change=${(e) => this._saveAppPrefs({ documentos: { ...o, [id]: e.target.checked } })} aria-label=${name} /><span class="track"></span></label>
       </div>`;
       return html`${key("on", "Documentos que vencem", "A validade da habilitação, do passaporte e do seguro de cada pessoa, em Mais › Família.")}
-        ${o.on ? html`<div class="sub-op"><div class="sub-box di-op">${key("avisar", "Avisar dos documentos no celular", "90 e 30 dias antes de cada um vencer, e no dia.")}</div></div>` : nothing}`;
+        ${o.on ? html`<div class="sub-op"><div class="sub-box cleaner-op">${key("avisar", "Avisar dos documentos no celular", "90 e 30 dias antes de cada um vencer, e no dia.")}</div></div>` : nothing}`;
     }
   };

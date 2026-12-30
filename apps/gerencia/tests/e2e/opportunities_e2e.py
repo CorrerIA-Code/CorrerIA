@@ -47,8 +47,8 @@ def req(full_path, body=None, method="GET"):
 
 
 def rows(pg, g):
-    return pg.evaluate("""g => [...document.querySelectorAll(`#oportunidades .op-grupo[data-grupo="${g}"] .op-row`)].map(r => [
-        r.querySelector('.op-t b').textContent, r.querySelector('.op-v b').textContent, r.classList.contains('passa'),
+    return pg.evaluate("""g => [...document.querySelectorAll(`#oportunidades .op-group[data-grupo="${g}"] .op-row`)].map(r => [
+        r.querySelector('.op-t b').textContent, r.querySelector('.op-v b').textContent, r.classList.contains('exceeds'),
         (r.querySelector('.op-v small') || {}).textContent || ''])""", g)
 
 
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.wait_for_selector("#oportunidades .op-row", timeout=30000)
     is_equal([x[0] for x in rows(pg, "pre")], ["Tesouro Prefixado 2032", "Tesouro Prefixado 2029"], "Tesouro: os prefixados, do maior para o menor")
     is_equal([x[0] for x in rows(pg, "ipca")], ["Tesouro IPCA+ 2032", "Tesouro IPCA+ 2040"], "Tesouro: Renda+ e Educa+ ficam de fora")
-    has(pg.inner_text("#oportunidades .dica-quando"), "Tesouro Direto: taxas de hoje", "a hora das taxas")
+    has(pg.inner_text("#oportunidades .tip-when"), "Tesouro Direto: taxas de hoje", "a hora das taxas")
 
     # o alvo do IPCA+ marca o que passou
     pg.fill('[data-op-alvo="op_ipca"]', "7")
@@ -79,15 +79,15 @@ with sync_playwright() as p:
     d["bancos"] = [{"id": "b-sol", "nome": "Banco Sol", "cor": "#FFA23E", "contas": [{"id": "k-sol", "pessoa": "Ana", "cartao": False, "fechamento": 1, "vencimento": 10}]}]
     req("api/state", d, "PUT")
     pg.reload()
-    pg.wait_for_function("() => ((document.querySelector('#oportunidades .op-busca') || {}).textContent || '').includes('não busca na internet')", timeout=30000)
-    is_equal(pg.inner_text("#oportunidades .op-busca"),
+    pg.wait_for_function("() => ((document.querySelector('#oportunidades .op-search') || {}).textContent || '').includes('não busca na internet')", timeout=30000)
+    is_equal(pg.inner_text("#oportunidades .op-search"),
           "Pela busca na internet: Banco Sol. A IA escolhida para pesquisar não busca na internet. Escolha outra em Mais › Configurações › Integrações.", "o banco sem página")
-    is_equal(pg.locator("#op-url, #oportunidades .op-pag, #oportunidades .op-sem").count(), 0, "sem lista de páginas para pôr à mão")
+    is_equal(pg.locator("#op-url, #oportunidades .op-pag, #oportunidades .op-none").count(), 0, "sem lista de páginas para pôr à mão")
     # a página do banco: a IA simulada lê, o fundo fica de fora, a LCA vem com o equivalente em CDB
-    pg.click('#oportunidades .op-busca [data-a="banco"]')
-    pg.fill("#b-ofertas", URL)
-    pg.click('#folhas [data-a="b-salvar"]:not([data-mais])')
-    pg.wait_for_function("() => (document.querySelector('#oportunidades .op-bancos') || {}).textContent === 'Ofertas dos seus bancos: Banco Sol (2 ofertas).'", timeout=30000)
+    pg.click('#oportunidades .op-search [data-a="banco"]')
+    pg.fill("#b-offers", URL)
+    pg.click('#sheets [data-a="b-salvar"]:not([data-mais])')
+    pg.wait_for_function("() => (document.querySelector('#oportunidades .op-banks') || {}).textContent === 'Ofertas dos seus bancos: Banco Sol (2 ofertas).'", timeout=30000)
     is_equal(state(pg)["bancos"][0].get("ofertas"), URL, "a página gravada no banco")
     pos = rows(pg, "pos")
     is_equal(pos[0][:2], ["CDB Banco Sol", "125% do CDI"], "a melhor do pós-fixado é a oferta da página")
@@ -96,7 +96,7 @@ with sync_playwright() as p:
     is_equal([pos[1][0], pos[1][3]], ["LCA Banco Sol", f"como CDB de {like:.1f}%".replace(".0%", "%").replace(".", ",")], "a LCA com o equivalente em CDB")
     yes(100 < like < 125, "e ele passa do que a LCA paga", like)
     yes(all("Fundo" not in x[0] for x in pos), "o fundo não entra (sem FGC)")
-    g = pg.evaluate("""(() => { const r = document.querySelector('#oportunidades .op-row'), g = r.querySelector('.op-ganho'), b = g.querySelector('b');
+    g = pg.evaluate("""(() => { const r = document.querySelector('#oportunidades .op-row'), g = r.querySelector('.op-gain'), b = g.querySelector('b');
         return [Math.round(g.getBoundingClientRect().width) === Math.round(r.getBoundingClientRect().width), b.textContent, getComputedStyle(b).color, getComputedStyle(g.querySelector('span')).color,
                 g.querySelector('span').textContent]; })()""")
     g = spaces(g)
@@ -116,12 +116,12 @@ with sync_playwright() as p:
     pg.click('[data-a="mais-tela"][data-v="config"]')
     pg.click('[data-a="mais-aba"][data-v="opcoes"]')
     pg.click('#op-oport [data-a="ajuste"][data-k="op_aviso"]')
-    pg.wait_for_selector("#op-hora")
+    pg.wait_for_selector("#op-time")
     pg.wait_for_timeout(500)
     is_equal(state(pg)["ajustes"]["op_aviso"], True, "o aviso ligado no servidor")
-    is_equal(pg.input_value("#op-hora"), "10:00", "o horário começa às 10:00")
+    is_equal(pg.input_value("#op-time"), "10:00", "o horário começa às 10:00")
     has(pg.inner_text("#op-oport"), "Fora do Home Assistant não dá para avisar no celular.", "fora do Home Assistant, o porquê")
-    pg.select_option("#op-hora", "09:30")
+    pg.select_option("#op-time", "09:30")
     pg.wait_for_timeout(400)
     is_equal(state(pg)["ajustes"]["op_hora"], "09:30", "o horário gravado")
     photo(pg, "#op-oport", f"{SP}/shots/op-opcoes-escuro.png")

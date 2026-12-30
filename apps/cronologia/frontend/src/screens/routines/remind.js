@@ -13,7 +13,7 @@ export const RememberMixin = (Base) =>
   class extends Base {
     /** O botão, embaixo do Pular; it: {key, summary}. */
     _rememberButton(it) {
-      return html`<button type="button" class="btn outline lembrar" @click=${() => this._openRemember(it)}>${icon("bell")}Lembrar alguém</button>`;
+      return html`<button type="button" class="btn outline remind" @click=${() => this._openRemember(it)}>${icon("bell")}Lembrar alguém</button>`;
     }
 
     _openRemember(it) {

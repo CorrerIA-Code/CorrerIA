@@ -24,20 +24,20 @@ const bankName = x => x.banco || 'Aviso do celular';
 
 export function bankNoticeAlerts() {
   const n = unread().length;
-  return n ? [notice(n, { 'data-a': 'bank-notices' }, 'terc', 'smartphone', `${n === 1 ? '1 aviso' : `${n} avisos`} do banco que não entendi`, 'Diga se é compra')] : [];
+  return n ? [notice(n, { 'data-a': 'bank-notices' }, 'third', 'smartphone', `${n === 1 ? '1 aviso' : `${n} avisos`} do banco que não entendi`, 'Diga se é compra')] : [];
 }
 
 function row(x) {
   const label = `${bankName(x)}, ${brl(x.total)}`, text = noticeText(x.texto);
-  return html`<div class="reemb"><div class="banco-row"><div class="op-t"><b>${bankName(x)}</b><span>${merge([shortWhen(x.quando), x.pessoa])}</span><span>${text}</span></div><span class="op-n">${brl(x.total)}</span></div>
-    <div class="btns-2 reemb-btns"><button class="btn out" data-a="bank-notice-no" data-id="${x.id}" aria-label="Não é uma compra: ${label}">${ic('x')}Não é</button><button class="btn out" data-a="bank-notice-yes" data-id="${x.id}" aria-label="É uma compra: ${label}">${ic('card')}É uma compra</button></div></div>`;
+  return html`<div class="refund"><div class="bank-row"><div class="op-t"><b>${bankName(x)}</b><span>${merge([shortWhen(x.quando), x.pessoa])}</span><span>${text}</span></div><span class="op-n">${brl(x.total)}</span></div>
+    <div class="btns-2 refund-btns"><button class="btn out" data-a="bank-notice-no" data-id="${x.id}" aria-label="Não é uma compra: ${label}">${ic('x')}Não é</button><button class="btn out" data-a="bank-notice-yes" data-id="${x.id}" aria-label="É uma compra: ${label}">${ic('card')}É uma compra</button></div></div>`;
 }
 
 function buildSheet() {
   const list = unread(), base = { titulo: 'Avisos do banco', icone: 'smartphone' };
-  if (!list.length) return { ...base, corpo: html`<p class="acerto-diz">Nenhum aviso espera a sua resposta.</p>` };
-  return { ...base, corpo: html`<p class="acerto-diz">A sua resposta vale também para os próximos avisos iguais.</p><div class="reemb-lista">${list.map(row)}</div>
-      <p class="nota">A frase fica só aqui e sai quando você responder, ou em 7 dias.</p>`,
+  if (!list.length) return { ...base, corpo: html`<p class="hit-says">Nenhum aviso espera a sua resposta.</p>` };
+  return { ...base, corpo: html`<p class="hit-says">A sua resposta vale também para os próximos avisos iguais.</p><div class="refund-list">${list.map(row)}</div>
+      <p class="note-text">A frase fica só aqui e sai quando você responder, ou em 7 dias.</p>`,
     pe: html`<button class="btn" data-a="bank-notices-dismiss">${ic('x')}Dispensar todos</button>` };
 }
 

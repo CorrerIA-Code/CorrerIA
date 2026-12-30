@@ -34,8 +34,8 @@ with open(f"{data}/app.log", "w") as exit_:
     app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=aenv, stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 async def undated(a):
-    a.locator(".panel.todos .chores-head.sub")
-    rows = a.locator(".panel.todos .chores-head.sub ~ .chore .chore-tx")
+    a.locator(".panel.everyone .chores-head.sub")
+    rows = a.locator(".panel.everyone .chores-head.sub ~ .chore .chore-tx")
     return [await rows.nth(k).inner_text() for k in range(await rows.count())]
 async def main():
     async with async_playwright() as p:
@@ -46,8 +46,8 @@ async def main():
         A.on("pageerror", lambda e: errs.append(str(e)))
         await A.goto("http://127.0.0.1:8099/"); await A.wait_for_timeout(1500)
         a = A.locator("cronologia-app")
-        await a.locator(".panel.todos").wait_for(timeout=10000)
-        if await a.locator(".panel.todos .add-line", has_text="Mais").count(): await a.locator(".panel.todos .add-line", has_text="Mais").click(); await A.wait_for_timeout(300)
+        await a.locator(".panel.everyone").wait_for(timeout=10000)
+        if await a.locator(".panel.everyone .add-line", has_text="Mais").count(): await a.locator(".panel.everyone .add-line", has_text="Mais").click(); await A.wait_for_timeout(300)
         u = [t.split("\n")[0] for t in await undated(a)]
         check(u == ["Passar pano na casa", "Café", "Leite"], f"older ResolvIA: by list and name ({u})")
         # the ResolvIA 2.9.1 says Leite comes back every day and Passar pano every week
@@ -63,10 +63,10 @@ async def main():
         u = await undated(a)
         check(await ordered(), f"todo dia first, then toda semana, then the ones that don't repeat ({[t.replace(chr(10), ' | ') for t in u]})")
         check("todo dia" in u[0] and "toda semana" in u[1] and "todo" not in u[2] and "semana" not in u[2], "each one says how often it comes back")
-        await a.locator(".panel.todos .chore-tx", has_text="Leite").click(); await A.wait_for_timeout(400)
+        await a.locator(".panel.everyone .chore-tx", has_text="Leite").click(); await A.wait_for_timeout(400)
         check("Volta todo dia depois de concluída" in await a.locator(".sheet").inner_text(), "the task sheet says it too")
         await a.locator(".sheet .icon-btn[aria-label='Fechar']").click(); await A.wait_for_timeout(400)
-        await a.locator(".panel.todos .chores-head.sub").scroll_into_view_if_needed()
+        await a.locator(".panel.everyone .chores-head.sub").scroll_into_view_if_needed()
         await A.screenshot(path=f"{SP}/shots/crf-tasks.png")
         check(not errs, f"no page errors {errs}")
         await b.close()

@@ -37,11 +37,11 @@ BRANDS = {"produto": "Arroz 5 kg", "estado": "pronto", "em": "2026-12-20T10:00:0
 
 def closes(pg):
     """A janela aberta sai pelo X; o «Salvar as mudanças?», se vier, descarta."""
-    if pg.locator("#janela").is_visible():
-        pg.click("#jnX")
-        if pg.locator("#sairJn").is_visible():
-            pg.click("#sairDescartar")
-        pg.wait_for_function("() => document.getElementById('janela').hidden && !(history.state && history.state.janela)")
+    if pg.locator("#window").is_visible():
+        pg.click("#window-x")
+        if pg.locator("#leave-window").is_visible():
+            pg.click("#leave-discard-button")
+        pg.wait_for_function("() => document.getElementById('window').hidden && !(history.state && history.state.janela)")
 
 
 def plays(pg, sel):
@@ -53,15 +53,15 @@ def plays(pg, sel):
 def screen(pg, name):
     """O Agora, o Roteiro, as Ofertas ou uma tela de Mais, sem nada aberto por cima nem a seleção ligada."""
     closes(pg)
-    if pg.locator("#selTopo").is_visible():
-        plays(pg, "#selFim")
+    if pg.locator("#sel-top").is_visible():
+        plays(pg, "#sel-end")
     if name in ("lista", "ofertas", "roteiro"):
         plays(pg, f'.tabbar [data-view="{name}"]')
         pg.wait_for_function("(v) => !document.getElementById('v-' + v).hidden", arg=name)
     else:
         plays(pg, '.tabbar [data-view="mais"]')
-        pg.wait_for_function("() => !(history.state && history.state.tela) && !document.getElementById('maisMenu').hidden")
-        plays(pg, f'#maisMenu [data-mais="{name}"]')
+        pg.wait_for_function("() => !(history.state && history.state.tela) && !document.getElementById('more-menu').hidden")
+        plays(pg, f'#more-menu [data-mais="{name}"]')
     pg.wait_for_timeout(120)
 
 
@@ -71,12 +71,12 @@ def opens(where, *buttons):
         for b in buttons:
             plays(pg, b)
             pg.wait_for_timeout(80)
-        pg.wait_for_selector("#jnCorpo .jn-acoes", state="attached")
+        pg.wait_for_selector("#window-body .window-actions", state="attached")
     return goes
 
 
 def new_pasted_item(pg):
-    opens("lista", "#tabAdd", "#textoBtn")(pg)
+    opens("lista", "#tabAdd", "#text-btn")(pg)
     pg.fill("#fotoTxt", "Amor, traz arroz, café, leite, pão e sabão em pó. Beijo")
 
 
@@ -84,30 +84,30 @@ def circular(pg):
     """O pé do encarte aparece com a foto escolhida (antes, só o Escolher fotos)."""
     screen(pg, "ofertas")
     plays(pg, "#tabAdd")
-    pg.set_input_files("#encArq", [{"name": "encarte.png", "mimeType": "image/png", "buffer": PHOTO}])
-    pg.wait_for_selector("#encLer", state="visible")
+    pg.set_input_files("#flyer-file", [{"name": "encarte.png", "mimeType": "image/png", "buffer": PHOTO}])
+    pg.wait_for_selector("#flyer-read", state="visible")
 
 
 def how_much_paid(pg):
     """Do aviso do Comprei hoje; o Desfazer devolve o item às outras janelas."""
     screen(pg, "lista")
     plays(pg, "#wish [data-comprei]")
-    plays(pg, "#toastMais")
-    pg.wait_for_selector("#jnCorpo #pagoForm", state="attached")
+    plays(pg, "#toast-more")
+    pg.wait_for_selector("#window-body #paid-form", state="attached")
 
 
 def purchase(pg):
     """O Comprar agora do Roteiro; antes, o Comprei hoje da janela de cima volta."""
     closes(pg)
-    if pg.locator("#selDesfazer").is_visible():
-        plays(pg, "#selDesfazer")
+    if pg.locator("#sel-undo").is_visible():
+        plays(pg, "#sel-undo")
     opens("roteiro", "[data-comprar]")(pg)
 
 
 def reclame(pg):
     screen(pg, "ofertas")
     plays(pg, '#deals [data-act="reclame"]')
-    pg.wait_for_selector("#jnCorpo .av-media")
+    pg.wait_for_selector("#window-body .notice-average")
 
 
 def before(S):
@@ -122,25 +122,25 @@ def after(pg):
     pg.route("**/api/avaliar**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(RATING)))
     pg.route("**/api/reclame-aqui", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(RECLAME)))
     pg.evaluate("() => { navigator.mediaDevices.getUserMedia = () => new Promise(() => {}); }")
-    pg.wait_for_function("() => document.querySelectorAll('#wish [data-buscaitem]').length && !document.getElementById('falarBtn').hidden")
+    pg.wait_for_function("() => document.querySelectorAll('#wish [data-buscaitem]').length && !document.getElementById('speak-btn').hidden")
 
 
 DIALOGS = [
     ("Novo item", opens("lista", "#tabAdd")),
     ("Novo item com a mensagem", new_pasted_item),
-    ("Falar", opens("lista", "#falarBtn")),
-    ("Nova lista", opens("lista", "#listasBar [data-lnova]")),
-    ("Editar lista", opens("lista", '#listasBar [data-la="semana"]', "#listasExtra [data-lren]")),
-    ("Mover itens", opens("lista", '#listasBar [data-la="semana"]', "#listasExtra [data-lmover]")),
-    ("Apagar lista", opens("lista", '#listasBar [data-la="mes"]', "#listasExtra [data-ldel]")),
-    ("Alterar itens", opens("lista", '#listasBar [data-la="semana"]', "#selBtn", "#selTodos", "#selAlterar")),
+    ("Falar", opens("lista", "#speak-btn")),
+    ("Nova lista", opens("lista", "#lists-bar [data-lnova]")),
+    ("Editar lista", opens("lista", '#lists-bar [data-la="semana"]', "#lists-extra [data-lren]")),
+    ("Mover itens", opens("lista", '#lists-bar [data-la="semana"]', "#lists-extra [data-lmover]")),
+    ("Apagar lista", opens("lista", '#lists-bar [data-la="mes"]', "#lists-extra [data-ldel]")),
+    ("Alterar itens", opens("lista", '#lists-bar [data-la="semana"]', "#selBtn", "#sel-all", "#sel-edit")),
     ("Escolher a marca", opens("lista", "#wish [data-buscaitem]")),
     ("Avaliação", opens("lista", "#wish [data-avaliar]")),
     ("Encarte", circular),
     ("Nova reposição", opens("reposicao", "#tabAdd")),
-    ("Um item da Reposição", opens("reposicao", '#repLista [data-rep="aaaa1"]')),
+    ("Um item da Reposição", opens("reposicao", '#restock-items [data-rep="aaaa1"]')),
     ("Nova loja", opens("lojas", "#tabAdd")),
-    ("Desconto fixo", opens("lojas", "#lojasCats .abre-acoes", "#lojasCats [data-desc]")),
+    ("Desconto fixo", opens("lojas", "#stores-cats .opener-actions", "#stores-cats [data-desc]")),
     ("Ordem dos Gráficos", opens("graficos", "#grOrdem")),
     ("Ordem do Relatório", opens("relatorio", "#relOrdem")),
     ("Quanto pagou", how_much_paid),
@@ -149,7 +149,7 @@ DIALOGS = [
 ]
 
 # o aviso de um botão da janela não cobre os botões de baixo nem o título dela
-NOTICE = """() => { const t = document.getElementById('toast').getBoundingClientRect(), p = document.querySelector('#jnCorpo .jn-acoes').getBoundingClientRect(), x = document.getElementById('jnX').getBoundingClientRect();
+NOTICE = """() => { const t = document.getElementById('toast').getBoundingClientRect(), p = document.querySelector('#window-body .window-actions').getBoundingClientRect(), x = document.getElementById('window-x').getBoundingClientRect();
   const cruza = (r) => t.left < r.right && t.right > r.left && t.top < r.bottom && t.bottom > r.top;
   return {alto: Math.round(t.top), pe: Math.round(p.top), cobre: cruza(p), fora: t.top < 0 || t.bottom > innerHeight || t.left < 0 || t.right > innerWidth, x: cruza(x)}; }"""
 
@@ -169,13 +169,13 @@ def notices(url):
             opens("lista", "#tabAdd")(pg)
             pg.wait_for_timeout(300)
             if height < 420:
-                m = pg.evaluate("() => [getComputedStyle(document.querySelector('#jnCorpo .jn-acoes')).position, getComputedStyle(document.querySelector('#jnCorpo .jn-acoes')).boxShadow]")
+                m = pg.evaluate("() => [getComputedStyle(document.querySelector('#window-body .window-actions')).position, getComputedStyle(document.querySelector('#window-body .window-actions')).boxShadow]")
                 check(m[0] == "static", f"{tag} com a tela baixa, os botões ficam no fim do texto, não por cima dos campos ({m})")
                 ctx.close()
                 continue
-            pg.dispatch_event("#novoItem", "pointerdown", {"pointerType": "touch"})
-            pg.fill("#novoItem", f"Biscoito {width}")
-            pg.click("#addOutro")
+            pg.dispatch_event("#new-item", "pointerdown", {"pointerType": "touch"})
+            pg.fill("#new-item", f"Biscoito {width}")
+            pg.click("#add-other")
             pg.wait_for_function("() => !document.getElementById('toast').hidden")
             pg.wait_for_timeout(450)
             m = pg.evaluate(NOTICE)
@@ -193,7 +193,7 @@ def main():
     ha.states["stt.casa"] = state("stt.casa", "unknown", friendly_name="Casa")
     ha.pipelines = {"pipelines": [{"id": "p1", "name": "Casa", "stt_engine": "stt.casa", "stt_language": "pt-BR"}], "preferred_pipeline": "p1"}
     with App(CFG, fetch=False, before=before, ha=ha) as app:
-        ruler = Foot(app.url, DIALOGS, dialog=".jn-corpo", foot=".jn-acoes", is_ready=".tabbar:visible, #lado:visible", before=after, waits=350, touched=("Encarte",))
+        ruler = Foot(app.url, DIALOGS, dialog=".window-body", foot=".window-actions", is_ready=".tabbar:visible, #sidebar:visible", before=after, waits=350, touched=("Encarte",))
         errors = ruler.measure()
         for (name, width), r in ruler.seen_items.items():
             mine_list = [e for e in errors if e.startswith(f"{name} ({width} px)")]

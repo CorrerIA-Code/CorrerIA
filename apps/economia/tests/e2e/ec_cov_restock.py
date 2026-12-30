@@ -28,13 +28,13 @@ NOTICE = """() => { window.aviso = async (f, ms = 80) => { const t = document.ge
   // 1.138.0: com a máquina ocupada, o aviso pode chegar depois: espera até 2 s por ele
   for (let i = 0; i < 20 && (t.hidden || !t.textContent.trim()); i++) await dorme(100);
   return t.hidden ? '' : t.textContent.trim(); };
-  window.envia = (campos) => aviso(async () => { Object.entries(campos).forEach(([k, v]) => { document.getElementById(k).value = v; }); document.getElementById('repForm').requestSubmit(); });
+  window.envia = (campos) => aviso(async () => { Object.entries(campos).forEach(([k, v]) => { document.getElementById({ repNome: 'restock-name', repCada: 'restock-every', repUn: 'restock-unit' }[k]).value = v; }); document.getElementById('restock-form').requestSubmit(); });
   // 1.143.0: o escolhido vira uma linha; o fonte() limpa as linhas antes, como uma Nova reposição limpa, e devolve o nome dela
-  window.limpaVarios = () => { let b; while ((b = document.querySelector('#repVarios [data-rep-tira]'))) b.click(); };
-  window.varios = () => [...document.querySelectorAll('#repVarios .rep-vario-n')].map((x) => x.textContent);
-  window.fonte = (v) => { if (ECO_T.RESTOCK_EDIT === null || ECO_T.RESTOCK_EDIT === undefined) { limpaVarios(); document.getElementById('repNome').value = ''; }
-    const s = document.getElementById('repFonte'); if (![...s.options].some((o) => o.value === v)) { const o = document.createElement('option'); o.value = v; s.appendChild(o); }
-    s.value = v; s.dispatchEvent(new Event('change')); return [varios()[0] || document.getElementById('repNome').value, document.getElementById('repCada').value, document.getElementById('repUn').value]; };
+  window.limpaVarios = () => { let b; while ((b = document.querySelector('#restock-several [data-rep-tira]'))) b.click(); };
+  window.varios = () => [...document.querySelectorAll('#restock-several .restock-several-n')].map((x) => x.textContent);
+  window.fonte = (v) => { if (ECO_T.RESTOCK_EDIT === null || ECO_T.RESTOCK_EDIT === undefined) { limpaVarios(); document.getElementById('restock-name').value = ''; }
+    const s = document.getElementById('restock-source'); if (![...s.options].some((o) => o.value === v)) { const o = document.createElement('option'); o.value = v; s.appendChild(o); }
+    s.value = v; s.dispatchEvent(new Event('change')); return [varios()[0] || document.getElementById('restock-name').value, document.getElementById('restock-every').value, document.getElementById('restock-unit').value]; };
   return true; }"""
 
 
@@ -55,12 +55,12 @@ async def main():
             # o Dura quanto tempo?
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], n0 = T.state.reposicao.length;
               T.RESTOCK_COMP = null; T.restockChooseDur(1, 'mes'); r.push(T.state.reposicao.length === n0);
-              T.restockBought('Filtro de Exemplo'); document.querySelector('#repComprouOp [data-v="outro"]').click(); document.getElementById('repComprouOk').click(); r.push(!!T.RESTOCK_COMP);
+              T.restockBought('Filtro de Exemplo'); document.querySelector('#restock-bought-op [data-v="outro"]').click(); document.getElementById('restock-bought-ok').click(); r.push(!!T.RESTOCK_COMP);
               const rp = T.state.reposicao; T.state.reposicao = Array.from({length: 200}, (_, i) => ({id: 'x' + i, nome: 'Item ' + i, cada: 1, unidade: 'mes', desde: '2026-01-01'}));
               r.push(await aviso(async () => T.restockChooseDur(1, 'mes'))); T.state.reposicao = rp;
-              r.push(await aviso(async () => { document.querySelector('#repComprouOp [data-v="2mes"]').click(); }));
+              r.push(await aviso(async () => { document.querySelector('#restock-bought-op [data-v="2mes"]').click(); }));
               const f = T.state.reposicao.find((x) => x.nome === 'Filtro de Exemplo'); r.push(f && [f.origem, f.cada, f.unidade]);
-              T.restockBought('Café de Exemplo'); document.getElementById('repComprouNao').click(); r.push(T.RESTOCK_COMP, document.getElementById('repComprou').hidden);
+              T.restockBought('Café de Exemplo'); document.getElementById('restock-bought-no').click(); r.push(T.RESTOCK_COMP, document.getElementById('repComprou').hidden);
               return r; }""")
             check(r[0] is True and r[1] is True and r[2] == "A Reposição chegou a 200 itens.", f"sem o cartão, o Outro sem o número, cheia ({r[:3]})")
             check(r[3].startswith('"Filtro de Exemplo" volta') and r[4] == ["inventario", 2, "mes"], f"um item novo do InventarIA ({r[3:5]})")
@@ -70,7 +70,7 @@ async def main():
             r = await pg.evaluate("""() => { const T = ECO_T; T.state.reposicao = T.state.reposicao.filter((x) => x.nome !== 'Filtro de Exemplo'); T.openRepeat(null); const r = [fonte('sem-barra')];
               ['cronologia|Remédio de Exemplo', 'inventario|Filtro de Exemplo', 'inventario|Pilha de Exemplo', 'inventario|Vela de Exemplo', 'inventario|Bucha de Exemplo',
                'inventario|Tinta de Exemplo'].forEach((v) => r.push(fonte(v)));
-              const n = document.getElementById('repNome'); n.value = 'Tinta mudada'; n.dispatchEvent(new Event('input', {bubbles: true})); r.push(T.RESTOCK_SOURCE);
+              const n = document.getElementById('restock-name'); n.value = 'Tinta mudada'; n.dispatchEvent(new Event('input', {bubbles: true})); r.push(T.RESTOCK_SOURCE);
               return r; }""")
             check(r[1] == ["Remédio de Exemplo", "30", "dia"] and r[2] == ["Filtro de Exemplo", "2", "mes"] and r[3] == ["Pilha de Exemplo", "2", "semana"],
                   f"o remédio, os meses e as semanas ({r[1:4]})")
@@ -86,7 +86,7 @@ async def main():
               fonte('cronologia|Remédio de Exemplo'); r.push(await envia({repCada: '30', repUn: 'xx'}));
               const m = T.state.reposicao.find((x) => x.nome === 'Remédio de Exemplo'); r.push(m && [m.origem, m.unidade]);
               T.openRepeat(m); fonte('inventario|Filtro de Exemplo'); r.push(await envia({repNome: 'Remédio de Exemplo', repCada: '2'}), m.origem);
-              T.openRepeat(m); const nm = document.getElementById('repNome'); nm.value = 'Remédio Mudado'; nm.dispatchEvent(new Event('input', {bubbles: true}));
+              T.openRepeat(m); const nm = document.getElementById('restock-name'); nm.value = 'Remédio Mudado'; nm.dispatchEvent(new Event('input', {bubbles: true}));
               r.push(await envia({repNome: 'Remédio Mudado', repCada: '2', repUn: 'semana'}), m.origem === undefined, m.unidade);
               return r; }""")
             check(r[:3] == ["Escreva o item.", "A cada quanto? De 1 a 365.", '"Café de Exemplo" já está na reposição'], f"vazio, o A cada fora e repetido ({r[:3]})")
@@ -95,19 +95,19 @@ async def main():
             check(r[8] == "Salvo" and r[9] is True and r[10] == "semana", f"editar sem a origem ({r[8:]})")
 
             # --: vários de uma vez, com o mesmo A cada; o repetido fica de fora; o X; o Adicionar e abrir outro; todos já na reposição
-            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], s = document.getElementById('repFonte');
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], s = document.getElementById('restock-source');
               const escolhe = (v) => aviso(async () => { if (![...s.options].some((o) => o.value === v)) { const o = document.createElement('option'); o.value = v; s.appendChild(o); } s.value = v; s.dispatchEvent(new Event('change')); });
               T.state.reposicao = T.state.reposicao.filter((x) => !/^(Pilha|Vela|Bucha|Tinta) de Exemplo$/.test(x.nome));
-              T.openRepeat(null); document.getElementById('repNome').value = '';
+              T.openRepeat(null); document.getElementById('restock-name').value = '';
               await escolhe('inventario|Pilha de Exemplo'); await escolhe('inventario|Vela de Exemplo');
-              r.push(varios(), document.getElementById('repCada').value, document.getElementById('repUn').value, document.getElementById('repNome').placeholder);
+              r.push(varios(), document.getElementById('restock-every').value, document.getElementById('restock-unit').value, document.getElementById('restock-name').placeholder);
               r.push(await escolhe('inventario|Vela de Exemplo'), await escolhe('cronologia|Café de Exemplo'), varios().length);
-              await escolhe('inventario|Bucha de Exemplo'); document.querySelector('#repVarios [data-rep-tira="2"]').click(); r.push(varios());
+              await escolhe('inventario|Bucha de Exemplo'); document.querySelector('#restock-several [data-rep-tira="2"]').click(); r.push(varios());
               r.push(await envia({repNome: 'Café de Exemplo'}));
               const p = T.state.reposicao.find((x) => x.nome === 'Pilha de Exemplo'), v = T.state.reposicao.find((x) => x.nome === 'Vela de Exemplo');
               r.push(p && [p.cada, p.unidade, p.origem], v && [v.cada, v.unidade, v.origem]);
-              T.openRepeat(null); await escolhe('inventario|Bucha de Exemplo'); document.getElementById('repNome').value = 'Sabonete de Exemplo';
-              r.push(await aviso(async () => document.getElementById('repOutro').click()), varios().length, document.getElementById('janela').hidden);
+              T.openRepeat(null); await escolhe('inventario|Bucha de Exemplo'); document.getElementById('restock-name').value = 'Sabonete de Exemplo';
+              r.push(await aviso(async () => document.getElementById('restock-other').click()), varios().length, document.getElementById('window').hidden);
               await escolhe('inventario|Tinta de Exemplo'); T.state.reposicao.push({id: 'zz', nome: 'Tinta de Exemplo', cada: 1, unidade: 'mes', desde: '2026-01-01'});
               r.push(await envia({repNome: ''}), await envia({repNome: '', repCada: '0'}));
               T.closeDialog();
@@ -120,15 +120,15 @@ async def main():
             check(r[14] == "Esses itens já estão na reposição." and r[15] == "A cada quanto? De 1 a 365.", f"todos já na reposição; o A cada fora ({r[14:]})")
 
             # -- a lista da Reposição: tirar um que sumiu, editar
-            r = await pg.evaluate("""async () => { const T = ECO_T, ul = document.getElementById('repLista');
+            r = await pg.evaluate("""async () => { const T = ECO_T, ul = document.getElementById('restock-items');
               const b = document.createElement('button'); b.dataset.rep = 'nao-existe'; ul.appendChild(b); const m = await aviso(async () => b.click());
               const e = document.createElement('button'); e.dataset.rep = T.state.reposicao[0].id; ul.appendChild(e); e.click(); const t = document.getElementById('jnTit').textContent;
-              const s = document.getElementById('repSalvar'), sv = [s.textContent.trim(), s.querySelectorAll('svg').length];
+              const s = document.getElementById('restock-save'), sv = [s.textContent.trim(), s.querySelectorAll('svg').length];
               T.closeDialog(true); return [m, t, sv]; }""")
             check(r[0] == "" and "Editar reposição" in r[1] and r[2] == ["Salvar", 1], f"tirar um que sumiu; editar, com o Salvar (1.87.3) ({r})")
 
             # -- o Hora de repor
-            r = await pg.evaluate("""async () => { const T = ECO_T, ul = document.getElementById('repAgoraLista'), r = [], id = (n) => T.state.reposicao.find((x) => x.nome === n).id;
+            r = await pg.evaluate("""async () => { const T = ECO_T, ul = document.getElementById('restock-now-list'), r = [], id = (n) => T.state.reposicao.find((x) => x.nome === n).id;
               const toca = (k, v) => aviso(async () => { const b = document.createElement('button'); b.setAttribute(k, v); ul.appendChild(b); b.click(); });
               r.push(await toca('data-rep-por', id('Arroz de Exemplo')), await toca('data-rep-por', 'nao-existe'));
               T.state.opcoes.listas = true; T.state.listas = []; T.ui.listaAtual = ''; r.push(await toca('data-rep-por', id('Sabão de Exemplo')));
@@ -146,7 +146,7 @@ async def main():
             # -- as sugestões do nome e o A cada pelo teclado
             r = await pg.evaluate("""() => { const T = ECO_T, f = T.SUG_SOURCES.repor, i = document.createElement('input');
               i.value = 'a'; const a = f(i).length; i.value = 'exemplo'; const b = f(i);
-              T.openRepeat(null); const t = document.getElementById('repCadaTit'), a0 = t.getAttribute('aria-expanded');
+              T.openRepeat(null); const t = document.getElementById('restock-every-heading'), a0 = t.getAttribute('aria-expanded');
               t.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true})); const a1 = t.getAttribute('aria-expanded');
               t.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', bubbles: true})); t.dispatchEvent(new KeyboardEvent('keydown', {key: 'x', bubbles: true}));
               const a2 = t.getAttribute('aria-expanded'); T.closeDialog(true); return [a, b.indexOf('Remédio de Exemplo') >= 0, b.indexOf('Café de Exemplo') >= 0, a0, a1, a2]; }""")

@@ -212,7 +212,7 @@ describe("1.180.0: Pagar hoje e Pagar amanhã na conta do GerencIA", () => {
     await click(v(), "Pagar hoje");
     assert.deepEqual(a.prefs.at(-1), { pagar_em: { agua: "2026-11-20", gas: "2026-11-18" } }, "o dia que já passou sai junto");
     assert.equal(a.toasts.at(-1), "Gás: pagar hoje");
-    assert.match(render(v()).html, /pagar-quando on" aria-pressed="true"/);
+    assert.match(render(v()).html, /pay-when on" aria-pressed="true"/);
     assert.equal(a._billsList().find((b) => b.id === "gas").plan, "2026-11-18");
     assert.match(text(a._renderBillsPanel()), /Gás R\$\s*100,00 · vence em 7 dias · pagar hoje · Casa/);
     await click(v(), "Pagar amanhã");
@@ -1467,8 +1467,8 @@ describe("Mais › Avisos", () => {
     assert.match(text(none._renderAlertsPanel("aviso")), /Avisar de novo se não tomar Não 15 min 30 min 1 hora Outro Testar no meu celular Nenhum celular ligado a você no Home Assistant\.$/);
     const t = text(none._renderAlertsPanel());
     assert.match(t, /^Pessoas e pets D Davi Pessoa do Home Assistant Ninguém tem celular ligado no Home Assistant\. Ligue por lá, em Configurações › Pessoas\.$/);
-    assert.match(render(none._renderAlertsPanel("aviso")).html, /aviso-test" disabled [\s\S]*class="field-hint test-why"[\s\S]*Nenhum celular ligado a você no Home Assistant\./);
-    assert.match(render(Object.assign(new App(), { _me: undefined, _writable: undefined, _score: undefined })._renderAlertsPanel("aviso")).html, /aviso-test" disabled /);
+    assert.match(render(none._renderAlertsPanel("aviso")).html, /notice-test" disabled [\s\S]*class="field-hint test-why"[\s\S]*Nenhum celular ligado a você no Home Assistant\./);
+    assert.match(render(Object.assign(new App(), { _me: undefined, _writable: undefined, _score: undefined })._renderAlertsPanel("aviso")).html, /notice-test" disabled /);
     assert.match(text(new App({ home: { people: undefined } })._renderAlertsPanel()), /As pessoas do Home Assistant aparecem aqui\./);
   });
 
@@ -1550,7 +1550,7 @@ describe("Mais › Avisos", () => {
     assert.deepEqual(a.api.calls, [["testAlert", "Rex"]]);
     click(v(), "B Bia");
     assert.match(text(v()), /Testar no celular de Bia Salve antes de testar\./);
-    assert.match(render(v()).html, /aviso-test" disabled/);
+    assert.match(render(v()).html, /notice-test" disabled/);
     click(v(), "Quem cuida");
     assert.doesNotMatch(text(v()), /Testar|Quem cuida está vazio/, "a Bia está em Quem cuida");
     await click(v(), "Salvar");

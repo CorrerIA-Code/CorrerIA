@@ -60,7 +60,7 @@ async def main():
             return q
         async def go(a, path): await a.evaluate("(el, p) => el._go(p)", path); await pg.wait_for_timeout(600)
         read_data = lambda t: " ".join(t.split())
-        async def card_list(a): return [h.split("\n")[0].strip() for h in await a.locator("#dados .panel .mais-head").all_inner_texts()]
+        async def card_list(a): return [h.split("\n")[0].strip() for h in await a.locator("#dados .panel .more-head").all_inner_texts()]
         async def photos(name, a, measure=None):
             for w, h in ((390, 844), (320, 700), (1000, 800), (1280, 860)):
                 await pg.set_viewport_size({"width": w, "height": h}); await pg.wait_for_timeout(300)
@@ -87,7 +87,7 @@ async def main():
             inside, wid, dir_ = await q.evaluate(AUTO)
             check(dir_ == 0 and wid == (inside if w < 1200 else 280), f"Criar backup alone at {w} px: {wid} of {inside}, {dir_} px from the edge")
         await photos("beto", q, alone)
-        await q.locator(".busca-rapida input").first.fill("zero"); await pg.wait_for_timeout(500)
+        await q.locator(".search-quick input").first.fill("zero"); await pg.wait_for_timeout(500)
         check("Nada com esse nome." in await q.locator(".page").inner_text(), "the search of Configurações does not find what he does not see")
 
         # ---- the data did not open: the app stops, the banco is cut in half, and there is no copy to go back to
@@ -102,12 +102,12 @@ async def main():
         check(t.endswith("Os dados não abriram Não consegui abrir os dados guardados. Nada foi apagado. Restaure um backup ou importe um arquivo. Ver backups"), f"the Agora only says what happened ({t})")
         check(await a.locator("nav .badge").count() == 0, "and there is no number for what it does not show")
         await go(a, "/graficos")
-        check(await a.locator(".dados-aviso").count() == 1 and await a.locator(".g-grid").count() == 0, "the Gráficos too: the card, no chart")
+        check(await a.locator(".data-notice").count() == 1 and await a.locator(".g-grid").count() == 0, "the Gráficos too: the card, no chart")
         await go(a, "/relatorio")
         check(await a.locator(".rep-tools button.btn.primary[disabled]", has_text="Baixar PDF").count() == 1 and await a.locator("a[download]").count() == 0, "the Relatório: Baixar PDF is off")
-        check(await a.locator(".dados-aviso .btn", has_text="Ver backups").count() == 1 and await a.locator("rel-corpo").count() == 0, "with the card in the place of the numbers")
+        check(await a.locator(".data-notice .btn", has_text="Ver backups").count() == 1 and await a.locator("rel-corpo").count() == 0, "with the card in the place of the numbers")
         async def gap(w):
-            v = await a.evaluate("(el) => { const r = (s) => el.renderRoot.querySelector(s).getBoundingClientRect(); return Math.round(r('.dados-aviso').top - r('.rep-tools').bottom); }")
+            v = await a.evaluate("(el) => { const r = (s) => el.renderRoot.querySelector(s).getBoundingClientRect(); return Math.round(r('.data-notice').top - r('.rep-tools').bottom); }")
             check(v == 18, f"18 px between the choices and the card at {w} px ({v})")
         await photos("relatorio-ruim", a, gap)
         check(await a.locator("aside .side-badge").count() == 0, "no number in the sidebar either")
@@ -115,7 +115,7 @@ async def main():
             st, body = asks(c)
             check(st == 502 and body.decode() == "Os dados não abriram. Restaure um backup ou importe um arquivo.", f"the server says it too, in {c} ({st} {body[:80]})")
         q = await beto(); await go(q, "/relatorio")
-        t = read_data(await q.locator(".dados-aviso").inner_text())
+        t = read_data(await q.locator(".data-notice").inner_text())
         check(t == "Os dados não abriram Não consegui abrir os dados guardados. Nada foi apagado. Quem administra pode restaurar uma versão.", f"Beto reads who can restore, without the button ({t})")
         await photos("relatorio-beto", q)
         # ---- someone imports a good file: the open screen gets the report by itself
@@ -124,7 +124,7 @@ async def main():
         check(st == 200, f"the import ({st} {body[:120]})")
         await a.locator("rel-corpo").wait_for(); await pg.wait_for_timeout(900)
         t = await a.locator("rel-corpo").evaluate("(e) => (e.shadowRoot || e).textContent")
-        check("Minha Casa" in t and await a.locator(".rep-tools a.btn.primary[download]").count() == 1 and await a.locator(".dados-aviso").count() == 0, f"the report opens by itself, with Baixar PDF ({len(t)})")
+        check("Minha Casa" in t and await a.locator(".rep-tools a.btn.primary[download]").count() == 1 and await a.locator(".data-notice").count() == 0, f"the report opens by itself, with Baixar PDF ({len(t)})")
         check(not errs, f"no page errors {errs[:3]}")
         await b.close()
 try:

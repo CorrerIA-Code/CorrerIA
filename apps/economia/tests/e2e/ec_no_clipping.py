@@ -45,7 +45,7 @@ async def main():
             check(await pg.evaluate(CLIPPED, SEL) == [], f"em {where}, nenhum botão corta o texto")
         await pg.click('.tabbar [data-view="lista"]')
         await pg.evaluate(LANE)
-        await waits(pg, "() => [...document.querySelectorAll('#sc-teste > button')].every(b => b.classList.contains('sc-quebra'))")
+        await waits(pg, "() => [...document.querySelectorAll('#sc-teste > button')].every(b => b.classList.contains('choice-wrap'))")
         check(await pg.evaluate(CLIPPED, "#sc-teste > button") == [], "a fileira grande: nenhum botão corta")
         check(await pg.evaluate("() => [...document.querySelectorAll('#sc-teste > button')].every(b => { const l = parseFloat(b.style.fontSize || getComputedStyle(b).fontSize); return l >= 16 - 0.01 && l <= 20; })"),
               "a letra diminui primeiro, até 80%; sem os ícones, volta ao maior tamanho que cabe")
@@ -59,11 +59,11 @@ async def main():
         # a janela da família: o Abrir tudo no cabeçalho, logo antes do X, e nenhuma linha fina embaixo dele
         await open_more(pg, "reposicao")
         await pg.click("#tabAdd")  # A lista vazia sem a Nova reposição no fim; o + da barra é ela
-        await waits(pg, "() => !document.getElementById('janela').hidden")
+        await waits(pg, "() => !document.getElementById('window').hidden")
         # o fold-all.js põe o botão depois que a janela aparece (o MutationObserver); no GitHub, mais lento
-        await waits(pg, "() => !!document.querySelector('#janela .jn-cab > .dobrar-tudo.dt-cab')")
-        top_edge = await pg.evaluate("() => { const b = document.querySelector('#janela .jn-cab > .dobrar-tudo.dt-cab'); return [b.nextElementSibling && b.nextElementSibling.id, document.querySelectorAll('#janela .dobrar-linha.dt-janela').length]; }")
-        check(top_edge == ["jnX", 0], f"o Abrir tudo no cabeçalho, antes do X, sem a linha fina ({top_edge})")
+        await waits(pg, "() => !!document.querySelector('#window .window-header > .fold-all-button.dt-header')")
+        top_edge = await pg.evaluate("() => { const b = document.querySelector('#window .window-header > .fold-all-button.dt-header'); return [b.nextElementSibling && b.nextElementSibling.id, document.querySelectorAll('#window .fold-all-line.dt-window').length]; }")
+        check(top_edge == ["window-x", 0], f"o Abrir tudo no cabeçalho, antes do X, sem a linha fina ({top_edge})")
         check(pg.errors == [], f"sem erros na página ({pg.errors})")
         await b.close()
     summary()

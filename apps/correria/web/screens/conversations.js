@@ -25,29 +25,29 @@ function conversationList() {
   // Com algo escrito, as que o servidor achou no nome ou nas mensagens, com o trecho da mensagem
   const q = noAccent(searchTxt('conv')), found = q && S.convAchadas && S.convAchadas.q === q ? S.convAchadas.lista : null;
   if (q) {
-    if (!found) return html`<p class="vazio">Procurando…</p>`;
-    if (!found.length) return html`<div class="bq-vazio">${nothingFound('conv')}</div>`;
+    if (!found) return html`<p class="empty-text">Procurando…</p>`;
+    if (!found.length) return html`<div class="bq-empty">${nothingFound('conv')}</div>`;
   }
   const L = found || S.ch.lista;
-  return L === undefined ? html`<p class="vazio">Carregando…</p>` : !L.length && WAS_MISSING.conversas ? cardAgain('conversas') : !L.length ? html`<p class="vazio">Nenhuma conversa.</p>`
-    : html`<ul class="conv-lista" data-resultados>${keyedRows(L.map(x => keyedRow(x.id, html`<li class="conv${x.aberta ? ' aberta' : ''}"><button class="conv-abrir" data-a="conv-abrir" data-v="${x.id}" aria-current=${x.aberta ? 'true' : nothing}>
-          <b><i>${x.titulo}</i>${newB(x.id)}</b>${x.trecho ? html`<i class="conv-trecho">${x.trecho}</i>` : ''}<span>${when(x.atualizada)} · ${x.mensagens} ${x.mensagens === 1 ? 'mensagem' : 'mensagens'}${x.aberta ? ' · aberta' : ''}</span></button>
-          <button class="bt-icone peq perigo" data-a="conv-apagar" data-v="${x.id}" tabindex="-1" aria-label="Apagar ${x.titulo}" title="Apagar">${ic('trash', 'ic-s')}</button></li>`)))}</ul>
+  return L === undefined ? html`<p class="empty-text">Carregando…</p>` : !L.length && WAS_MISSING.conversas ? cardAgain('conversas') : !L.length ? html`<p class="empty-text">Nenhuma conversa.</p>`
+    : html`<ul class="conv-list" data-results>${keyedRows(L.map(x => keyedRow(x.id, html`<li class="conv${x.aberta ? ' is-open' : ''}"><button class="conv-open" data-a="conv-abrir" data-v="${x.id}" aria-current=${x.aberta ? 'true' : nothing}>
+          <b><i>${x.titulo}</i>${newB(x.id)}</b>${x.trecho ? html`<i class="conv-excerpt">${x.trecho}</i>` : ''}<span>${when(x.atualizada)} · ${x.mensagens} ${x.mensagens === 1 ? 'mensagem' : 'mensagens'}${x.aberta ? ' · aberta' : ''}</span></button>
+          <button class="bt-icon small risk" data-a="conv-apagar" data-v="${x.id}" tabindex="-1" aria-label="Apagar ${x.titulo}" title="Apagar">${ic('trash', 'ic-s')}</button></li>`)))}</ul>
         ${found ? '' : S.confirma === 'conv-todas' ? confirms('conv-apagar-todas', `Apagar ${L.length === 1 ? 'a conversa' : `as ${L.length} conversas`}?`, 'trash', 'Apagar todas')
-        : html`<div class="dados-acoes conv-todas"><button class="btn perigo" data-a="dados-pedir" data-v="conv-todas">${ic('trash', 'ic-s')}Apagar todas</button></div>`}`;
+        : html`<div class="data-actions conv-all"><button class="btn risk" data-a="dados-pedir" data-v="conv-todas">${ic('trash', 'ic-s')}Apagar todas</button></div>`}`;
 }
 // O Procurar das conversas fica à vista com qualquer número delas, aqui e na barra lateral
 export function conversationsScreen() {
   const L = S.ch.lista, q = noAccent(searchTxt('conv'));
   if (q && !(S.convAchadas && S.convAchadas.q === q)) setTimeout(searchConversations, 0);  // voltou à tela com algo escrito
-  return html`${screenTop('Conversas', 'Conversa')}<div class="conv-pag">
-      ${L && !lateral() ? searchField('conv', 'Procurar nas conversas') : ''}<div id="conv-corpo" ${renderInto(conversationList())}></div></div>`;
+  return html`${screenTop('Conversas', 'Conversa')}<div class="conv-page">
+      ${L && !lateral() ? searchField('conv', 'Procurar nas conversas') : ''}<div id="conv-body" ${renderInto(conversationList())}></div></div>`;
 }
 // Só a lista é desenhada de novo (o campo da busca fica, com o teclado aberto)
 export function renderConversations() {
-  const c = document.getElementById('conv-corpo');
+  const c = document.getElementById('conv-body');
   if (c) draw(conversationList(), c);
-  const l = document.getElementById('lado-corpo');  // A lista da barra lateral também
+  const l = document.getElementById('side-body');  // A lista da barra lateral também
   if (l && lateral()) draw(listSide(!S.tela || S.tela === 'conversas'), l);
 }
 let convTimer = 0;
@@ -72,7 +72,7 @@ export function searchChanged(el) {
   if (k === 'config' && before !== !!noAccent(el.value)) {
     const pos = el.selectionStart;
     render();
-    const i = document.getElementById('busca-config');
+    const i = document.getElementById('search-config');
     if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch { /* um campo de busca sem cursor */ } }
     return;
   }

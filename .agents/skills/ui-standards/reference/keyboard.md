@@ -33,7 +33,7 @@ As regras do teclado no computador e no celular.
   toca na lixeira. A alça é o `.grip`, com «Arrastar <nome>» no `aria-label`, e quem arrasta ouve também o `row-move` nela; a lixeira, um botão que
   começa com Apagar, Tirar, Remover ou Excluir, na mesma linha (`li`, `tr` ou `data-row`). Sem outro botão nem campo na linha, a lista ganha **uma** parada do Tab, na
   primeira lixeira ou alça, e as setas andam entre as linhas. Numa tela sem o campo de busca, a lista é comum e o Tab passa por ela. O app marca cada cartão da lista com
-  `data-resultados`, cada linha com `data-resultado` (não precisa em `li`, `tr` e `role="option"`) e, na linha em que o
+  `data-results`, cada linha com `data-resultado` (não precisa em `li`, `tr` e `role="option"`) e, na linha em que o
   primeiro botão não é o que abre, esse botão com `data-abre`. Depois de a tela ser desenhada de novo, o foco volta para o mesmo botão. Atalhos: o **F2** é o Adicionar do meio (o + da barra); o **F4** toca no botão
   verde da janela aberta (o Salvar, o Adicionar) ou, sem janela, no do cartão onde está o foco. O **F1** põe o foco no
   **Procurar** da janela aberta ou, sem janela, no da tela; o **F3** abre a Conversa
@@ -43,8 +43,8 @@ As regras do teclado no computador e no celular.
 - **O contorno do foco só com o teclado**: o
   `:focus-visible` desenha o contorno só quando a pessoa anda pelo teclado; nunca no clique do mouse nem no toque, também
   quando o app põe o foco de volta depois de desenhar a tela (o mesmo botão, a linha). O `keyboard-keys.js` marca o jeito da
-  última mexida no `data-foco` do `<html>` e do host do app: «teclado» com o Tab e as setas, «ponteiro» com o mouse e o
-  dedo; o CSS só desenha com `data-foco="teclado"`. O contorno tem 2 px, na cor do app, com os cantos do próprio elemento
+  última mexida no `data-focus` do `<html>` e do host do app: «teclado» com o Tab e as setas, «ponteiro» com o mouse e o
+  dedo; o CSS só desenha com `data-focus="teclado"`. O contorno tem 2 px, na cor do app, com os cantos do próprio elemento
   (o `border-radius` dele); nas linhas de uma lista, por dentro (`outline-offset: -2px`), para não passar da borda do
   cartão. O campo de texto com o foco continua com a borda na cor do app.
 - **O leitor de tela**: a janela tem o título (`h2` ou `h3`), que vira o nome dela, e recebe o foco ao abrir (no computador, o primeiro campo dela), também no celular (o teclado não abre);

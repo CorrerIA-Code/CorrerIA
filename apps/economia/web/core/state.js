@@ -19,7 +19,7 @@ export var LABEL_TAG = {bebe:'bebê e infantil', pet:'pet', alcool:'bebidas alco
 export var INTERESTS = ['skincare', 'cafe', 'bucal', 'suplementos', 'limpeza', 'carnes'];
 export var NEVER = ['bebe', 'pet', 'alcool', 'medicamento', 'maquiagem', 'geriatrico'];
 export var RESTR = [{id:'lactose', nome:'Sem lactose', tag:'lactose'}, {id:'gluten', nome:'Sem glúten', tag:'gluten'}, {id:'vegetariano', nome:'Vegetariano', tag:'carnes'}, {id:'acucar', nome:'Sem açúcar', tag:'acucar'}];
-export var PETS = [{id:'cachorro', campo:'pCaes', um:'cachorro', varios:'cachorros'}, {id:'gato', campo:'pGatos', um:'gato', varios:'gatos'}, {id:'outros', campo:'pOutros', um:'outro pet', varios:'outros pets'}];
+export var PETS = [{id:'cachorro', campo:'household-dogs', um:'cachorro', varios:'cachorros'}, {id:'gato', campo:'household-cats', um:'gato', varios:'gatos'}, {id:'outros', campo:'household-others', um:'outro pet', varios:'outros pets'}];
 function petsOf(v){
   var o = {cachorro:0, gato:0, outros:0};
   if (Array.isArray(v)) v.forEach(function(k){ if (k in o) o[k] = 1; });
@@ -203,7 +203,7 @@ export function setToastT(v) { return (toastT = v); }
 // Opções › Atalho no celular: só dentro do Home Assistant (o servidor diz o caminho do painel); em http não há área de
 // transferência, então o Copiar deixa o texto selecionado para tocar e segurar
 export function renderShortcut(c){
-  var sec = document.getElementById('opAtalho'), inp = document.getElementById('opAtalhoC');
+  var sec = document.getElementById('opAtalho'), inp = document.getElementById('option-shortcut-c');
   if (!sec || !inp) return;
   sec.hidden = !c; inp.value = c || '';
 }

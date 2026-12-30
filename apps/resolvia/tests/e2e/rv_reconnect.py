@@ -75,7 +75,7 @@ async def main():
         check(await pg.locator(".page-title").inner_text() == "Catálogo" and await pg.evaluate("document.querySelector('resolvia-panel').renderRoot.textContent.split('Reconectando').length") == 2, "in the other screens too, said once")
         await pg.screenshot(path=f"{SP}/shots/rvc-offline-home.png")
         # The Relatório and the Gráficos opened without the app: the reason and Tentar de novo; back, they open by themselves
-        dashboard, missing = pg.locator("resolvia-panel"), pg.locator(".nao-veio")
+        dashboard, missing = pg.locator("resolvia-panel"), pg.locator(".did-not-come")
         await dashboard.evaluate("(el) => el._go('/graficos')"); await missing.wait_for()
         check((await missing.locator("p").inner_text()) == "Alguns gráficos não abriram. Sem conexão com o Home Assistant.", f"Gráficos without the app: the reason ({await missing.locator('p').inner_text()})")
         await pg.screenshot(path=f"{SP}/shots/rvc-offline-graficos.png")
@@ -88,7 +88,7 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rvc-offline-relatorio.png")
         procs["app"] = start_app()
         check(await wait_until(lambda: offline_gone(offline)), "the app is back: the warning goes away by itself")
-        check(await wait_until(lambda: count_is(missing, 0), 8) and await wait_until(lambda: count_is(pg.locator("rel-corpo .cab"), 1), 8), "and the Relatório opens by itself")
+        check(await wait_until(lambda: count_is(missing, 0), 8) and await wait_until(lambda: count_is(pg.locator("rel-corpo .header"), 1), 8), "and the Relatório opens by itself")
         await pg.screenshot(path=f"{SP}/shots/rvc-back-relatorio.png")
         await pg.locator(".tab", has_text="Catálogo").click(); await pg.wait_for_timeout(300)
         # it goes when the connection comes back; a try that failed before that refuses it, and the screen undoes the mark
@@ -109,8 +109,8 @@ async def main():
         check(await offline.count() == 0 and len(await texts()) >= 3, "Home Assistant gone: the list stays on the screen")
         # The item goes by the + of the bar (the field at the top left): added meanwhile, it waits for Home Assistant 2.184.0: o item novo fica
         # guardado no aparelho, no cartão «Vai quando a conexão voltar», e vai sozinho, uma vez (rv_queue.py)
-        queue = pg.locator("resolvia-panel .fila")
-        in_list = lambda: pg.locator(".items:not(.fila) .item .it-text").all_inner_texts()
+        queue = pg.locator("resolvia-panel .queue")
+        in_list = lambda: pg.locator(".items:not(.queue) .item .it-text").all_inner_texts()
         sheet = pg.locator("resolvia-panel .sheet")
         await pg.locator("resolvia-panel").evaluate("(el) => el._openAdd(el._view().id)"); await sheet.locator("textarea").first.fill("Feito sem o Home Assistant")
         save = sheet.locator(".sheet-actions .btn.primary")

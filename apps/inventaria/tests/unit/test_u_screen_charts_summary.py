@@ -27,7 +27,7 @@ class Screen1156(unittest.TestCase):
 
     def test_resumo_dos_graficos_num_cartao(self):
         v = self.body("function viewCharts() {", 4000)
-        row = v.index('<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2 > .fold-btn" data-escopo=".mscreen.charts" hidden>')
+        row = v.index('<div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas="section.panel > h2 > .fold-btn" data-escopo=".mscreen.charts" hidden>')
         card = v.index('<section class="panel" id="g-kpis">')
         self.assertLess(row, card, "o Abrir tudo logo abaixo do título, antes do Resumo")
         self.assertIn('<h2>${sectionIcon("gauge")}Resumo</h2>', v)
@@ -35,10 +35,10 @@ class Screen1156(unittest.TestCase):
         # Sem itens com valor, só os gráficos novos (num return só deles); O chart-pair depois do Resumo e, no fim, Onde está o valor; Cada um é um
         # cartão (C), e o chart_cards os põe na Ordem dos cartões (a de sempre é essa: o e2e_card_order confere a tela)
         self.assertIn('C.kpis = html`<section class="panel" id="g-kpis">', v)
-        self.assertLess(card, v.index('C.valor = html`<section class="panel valor" id="g-valor" data-recolhida>', card))
+        self.assertLess(card, v.index('C.valor = html`<section class="panel value" id="g-valor" data-recolhida>', card))
         self.assertLess(v.index("C.valor = html`", card), v.index("${chartCards(C, names)}", card))
         self.assertIn("#view .mscreen > section.panel", self.js, "o foldPanels fecha o cartão")
-        self.assertIn(".mscreen > .dobrar-linha + #g-kpis { margin-top: 0; }", self.css)
+        self.assertIn(".mscreen > .fold-all-line + #g-kpis { margin-top: 0; }", self.css)
 
     def test_tarefas_com_o_concluir_e_o_abrir(self):
         t = self.body("function tasksHtml(it) {")
@@ -61,15 +61,15 @@ class Screen1156(unittest.TestCase):
         a = self.body("function annotationsHtml(it) {", 3000)
         self.assertIn("const text = a.texto || a.trecho", a, "a folha inteira; de um MemorIA de antes, o trecho")
         self.assertIn('const long = text.length > 420 || text.split("\\n").length > 9;', a)
-        self.assertIn('<div class="folha papel-${role}${a.letra === "normal" ? " normal" : ""}${long ? " longa" : ""}" id="folha-${k}">', a)
-        self.assertIn('data-act="folha-toda" aria-expanded="false" aria-controls="folha-${k}"', a)
+        self.assertIn('<div class="page-sheet paper-${role}${a.letra === "normal" ? " normal" : ""}${long ? " is-long" : ""}" id="dialog-${k}">', a)
+        self.assertIn('data-act="folha-toda" aria-expanded="false" aria-controls="dialog-${k}"', a)
         f = self.body("function wholeSheet(b) {", 400)
-        self.assertIn('f.classList.toggle("toda")', f)
+        self.assertIn('f.classList.toggle("whole")', f)
         self.assertIn('"Ler menos" : "Ler tudo"', f)
-        self.assertIn(".folha { --pauta: 28px;", self.css)
-        self.assertIn(".folha::before {", self.css, "a margem na cor do bloco")
-        self.assertIn(".folha.longa:not(.toda) .folha-x { max-height: calc(var(--pauta) * 8);", self.css)
-        self.assertIn(".folha-x { margin: 0; font-size: 15px; white-space: pre-wrap;", self.css, "as linhas da folha ficam")
+        self.assertIn(".page-sheet { --ruling: 28px;", self.css)
+        self.assertIn(".page-sheet::before {", self.css, "a margem na cor do bloco")
+        self.assertIn(".page-sheet.is-long:not(.whole) .dialog-x { max-height: calc(var(--ruling) * 8);", self.css)
+        self.assertIn(".dialog-x { margin: 0; font-size: 15px; white-space: pre-wrap;", self.css, "as linhas da folha ficam")
 
 
 class SheetText(unittest.TestCase):

@@ -34,7 +34,7 @@ describe("1.75.0: the choices as buttons with a border", () => {
     assert.match(ruleDef(".chip-row.grid"), /repeat\(auto-fit,/);
     assert.match(ruleDef(".time-list"), /flex-wrap: wrap;/); // Três por linha, e as que sobram dividem a última
     assert.match(ruleDef(".chip-row.grid.owner-pick"), /repeat\(2, minmax\(0, 1fr\)\)/);
-    assert.match(ruleDef(".tabs-fim.esq"), /var\(--rv-bg\) 62%/);
+    assert.match(ruleDef(".tabs-end.at-left"), /var\(--rv-bg\) 62%/);
   });
 });
 
@@ -49,8 +49,8 @@ describe("1.75.0: the icon of the app goes to the Agora", () => {
   it("the button: out of the Tab, named for the screen reader, and the tap is the tab of the Agora", () => {
     const m = /_brand\(cls, so = false\) \{\s*return html`([^`]*)`/.exec(app);
     assert.ok(m, "the _brand");
-    assert.match(m[1], /^<button type="button" class="\$\{cls\} marca" tabindex="-1" aria-label="\$\{APP\.nome\}: ir para o Agora"/);
+    assert.match(m[1], /^<button type="button" class="\$\{cls\} brand-mark" tabindex="-1" aria-label="\$\{APP\.nome\}: ir para o Agora"/);
     assert.match(m[1], /@click=\$\{\(\) => this\._goTab\(""\)\}/);
-    assert.match(css, /button\.marca \{\s*background: none;\s*border: 0;\s*cursor: pointer;/);
+    assert.match(css, /button\.brand-mark \{\s*background: none;\s*border: 0;\s*cursor: pointer;/);
   });
 });

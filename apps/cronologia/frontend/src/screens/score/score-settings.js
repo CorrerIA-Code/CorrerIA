@@ -83,14 +83,14 @@ export const ScoreSettings = (Base) =>
       const when = (c) => (c.next ? ` · ${whenSearch({ when: c.next, time: c.time || "", late: !!c.late }, now)}` : "");
       const sights = list.filter((c) => this._matches("rec", c.summary, saysWho(c)));
       if (this._searching("rec") && !sights.length) return nothing;
-      return html`<div class="panel valem-pontos" id="valem-pontos" data-resultados>
+      return html`<div class="panel worth-points" id="valem-pontos" data-results>
         ${this._secHead("star", "Valem pontos", list.length ? null : "Nenhuma rotina vale pontos. Escolha os pontos na ficha de cada rotina.")}
         ${repeat(
           sights,
           (c) => c.key,
           (c) => html`<button class="row cat-row vp-row" data-resultado style=${colorVars(this._colorOfEvent(c), this._dark)} @click=${() => this._openIndexItem(c)}>
             <span class="tile" aria-hidden="true">${icon(KIND_UI[c.kind] ? KIND_UI[c.kind].icon : "repeat")}</span>
-            <span class="grow"><div class="label">${c.summary}</div><div class="hint">${KIND_UI[c.kind] ? KIND_UI[c.kind].label : ""}${c.who ? ` · ${saysWho(c)}` : ""}<span class="vp-quando">${when(c)}</span></div></span>
+            <span class="grow"><div class="label">${c.summary}</div><div class="hint">${KIND_UI[c.kind] ? KIND_UI[c.kind].label : ""}${c.who ? ` · ${saysWho(c)}` : ""}<span class="vp-when">${when(c)}</span></div></span>
             <span class="pts">+${c.points}</span>
             ${icon("chevron-right")}
           </button>`,
@@ -129,7 +129,7 @@ export const ScoreSettings = (Base) =>
           })}</div>
         </div>
         <div class="field"><span class="flabel">O placar fecha</span>
-          <div class="seg quatro" role="radiogroup" aria-label="O placar fecha">${Object.entries(PERIODS).filter(([k]) => k !== "outro").map(([k, p]) => { const on = !other.on && s.period === k; return html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => ready(k)}>${icon({ semana: "calendar-days", quinzena: "calendar-range", mes: "calendar" }[k])}<span>${p.label}</span></button>`; })}${other.botao}</div>
+          <div class="seg four-cols" role="radiogroup" aria-label="O placar fecha">${Object.entries(PERIODS).filter(([k]) => k !== "outro").map(([k, p]) => { const on = !other.on && s.period === k; return html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => ready(k)}>${icon({ semana: "calendar-days", quinzena: "calendar-range", mes: "calendar" }[k])}<span>${p.label}</span></button>`; })}${other.botao}</div>
           ${other.linha}
         </div>
         <div class="row switch-row">
@@ -182,10 +182,10 @@ export const ScoreSettings = (Base) =>
         <div class="remind-row">
           ${timeField(s.remind, (v) => this._scorePrefs({ remind: v }), { label: "Horário do lembrete", cls: "remind-time" })}
         </div>
-        <span class="flabel quem-l">Quem recebe</span>
-        <div class="chip-row quem" role="group" aria-label="Quem recebe o lembrete">${s.participants.map((n) => {
+        <span class="flabel who-l">Quem recebe</span>
+        <div class="chip-row who" role="group" aria-label="Quem recebe o lembrete">${s.participants.map((n) => {
           const on = to.includes(n);
-          return html`<button class="pick quem-p list ${on ? "on" : ""} ${reach(n) ? "" : "sem"}" style=${personColor(this, n)} aria-pressed=${on ? "true" : "false"} @click=${() => toggle(n)}>${icon("user-round", "dot-ic")}<b>${n}</b>${reach(n) ? nothing : html`<small>sem celular</small>`}</button>`;
+          return html`<button class="pick who-p list ${on ? "on" : ""} ${reach(n) ? "" : "sem"}" style=${personColor(this, n)} aria-pressed=${on ? "true" : "false"} @click=${() => toggle(n)}>${icon("user-round", "dot-ic")}<b>${n}</b>${reach(n) ? nothing : html`<small>sem celular</small>`}</button>`;
         })}</div>
         ${to.length && without.length
             ? html`<span class="field-hint">${icon("info")}<span>Sem celular para ${withAnd(without)}: ${window.appsDoSite.casa().comoLigar}</span></span>`

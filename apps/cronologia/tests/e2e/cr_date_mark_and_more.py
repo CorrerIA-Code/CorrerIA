@@ -31,7 +31,7 @@ notices = lambda: json.loads(urllib.request.urlopen("http://127.0.0.1:8123/dev/n
 def plays(action):
     urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8123/dev/fire", data=json.dumps({"event_type": "mobile_app_notification_action", "data": {"action": action}}).encode(), method="POST"))
 # o fundo do campo e o campo: a mesma letra, a mesma largura e as mesmas linhas, senão a marca sai do lugar
-BRAND = """(el) => { const t = el.shadowRoot.querySelector('.com-marca textarea'), f = el.shadowRoot.querySelector('.marca-fundo'), a = getComputedStyle(t), b = getComputedStyle(f), r = t.getBoundingClientRect(), q = f.getBoundingClientRect();
+BRAND = """(el) => { const t = el.shadowRoot.querySelector('.with-brand textarea'), f = el.shadowRoot.querySelector('.brand-backdrop'), a = getComputedStyle(t), b = getComputedStyle(f), r = t.getBoundingClientRect(), q = f.getBoundingClientRect();
   const dif = [...a].filter((k) => /^(font|letter|word|line|text-(rendering|transform|indent|align)|padding|border-.*-width|tab|overflow-wrap|hyphens|white-space)/.test(k) && a.getPropertyValue(k) !== b.getPropertyValue(k)).map((k) => `${k}: ${a.getPropertyValue(k)} | ${b.getPropertyValue(k)}`);
   return {dif, caixa: [r.left - q.left, r.top - q.top, r.width - q.width, r.height - q.height].map(Math.round), dentro: t.clientWidth - f.clientWidth, linhas: t.scrollHeight - f.scrollHeight, rolou: t.scrollTop - f.scrollTop}; }"""
 RIGHT_ONE = {"dif": [], "caixa": [0, 0, 0, 0], "dentro": 0, "linhas": 0, "rolou": 0}
@@ -56,14 +56,14 @@ def screen(b, w, h, theme_name):
     # ---- Evento
     a.evaluate("(el) => el._openForm()"); pg.wait_for_timeout(500)
     field = sheet.locator("textarea.ev-title-input")
-    action = sheet.locator(".marca-acao")
+    action = sheet.locator(".brand-action")
     field.click()
     pg.keyboard.type(f"Dentista {w}")
     check(action.count() == 0, f"{tag}: sem data no nome, nada muda")
     pg.keyboard.type(" amanhã às 15h"); pg.wait_for_timeout(250)
     says = " ".join(action.inner_text().split())
     check(says == "Começa: amanhã, 15:00", f"{tag}: embaixo do nome, quando começa ({says})")
-    check(sheet.locator(".marca-fundo mark").inner_text() == "amanhã às 15h", f"{tag}: o trecho pintado no próprio campo")
+    check(sheet.locator(".brand-backdrop mark").inner_text() == "amanhã às 15h", f"{tag}: o trecho pintado no próprio campo")
     x = a.evaluate(BRAND)
     check(x == RIGHT_ONE, f"{tag}: a marca no lugar do texto ({x})")
     r = action.evaluate("(b) => { const r = b.getBoundingClientRect(), t = b.previousElementSibling.getBoundingClientRect(); return [Math.round(r.height), Math.round(r.left - t.left), Math.round(r.right - t.right), Math.round(r.top - t.bottom)]; }")
@@ -75,7 +75,7 @@ def screen(b, w, h, theme_name):
     x = a.evaluate(BRAND)
     check(x["dif"] == [] and x["caixa"] == [0, 0, 0, 0] and x["dentro"] == 0 and abs(x["linhas"]) <= 1 and abs(x["rolou"]) <= 1, f"{tag}: comprido, a marca acompanha ({x})")
     field.fill(f"Dentista {w} amanhã às 15h"); pg.wait_for_timeout(150)
-    sheet.locator(".sheet-actions .btn.outline.outro").click(); pg.wait_for_timeout(900)
+    sheet.locator(".sheet-actions .btn.outline.other").click(); pg.wait_for_timeout(900)
     check(sheet.count() == 1 and field.input_value() == "" and form("date") == day(0), f"{tag}: Adicionar e abrir outro volta ao dia de antes ({form('date')})")
     closes()
     log = Path(f"{data}/fake.log").read_text()
@@ -107,7 +107,7 @@ def screen(b, w, h, theme_name):
     # ---- Lembrar alguém: a primeira rotina de hoje que falta
     TODAY = "const d = new Date(); d.setHours(0, 0, 0, 0); const evs = el._events(d, new Date(d.getTime() + 86400000)).filter((e) => e.kind && e.kind.kind === 'rotina' && e.uid && e.start >= d.getTime());"
     r = a.evaluate("(el) => { " + TODAY + " const e = evs.find((e) => !el._checkOf(e)); el._openEvent(e); return {key: e.key, nome: e.summary}; }"); pg.wait_for_timeout(500)
-    bt = sheet.locator(".btn.lembrar")
+    bt = sheet.locator(".btn.remind")
     bt.scroll_into_view_if_needed()
     m = bt.evaluate("(b) => { const r = b.getBoundingClientRect(), c = b.parentNode.getBoundingClientRect(), p = b.previousElementSibling.getBoundingClientRect(); return [Math.round(r.height), Math.round(r.left - c.left), Math.round(c.right - r.right), Math.round(r.top - p.bottom)]; }")
     check(m == [50, 0, 0, 10] if phone_num else m[0] == 50 and m[2:] == [0, -50], f"{tag}: Lembrar alguém na largura da ficha, a 10 px dos outros; no computador, na linha deles ({m})")
@@ -120,13 +120,13 @@ def screen(b, w, h, theme_name):
     sheet.locator(".who-btn", has_text="Davi").click(); pg.wait_for_timeout(900)
     new_ones = [x for x in notices()[before:] if "lembrou" in str(x.get("title"))]
     check(new_ones and new_ones[0]["title"] == "CronologIA · 🔔 Aurora lembrou" and new_ones[0]["message"].startswith(r["nome"]) and all(x["service"] != "mobile_app_celular_da_aurora" for x in new_ones), f"{tag}: só o celular do Davi recebe ({json.dumps(new_ones, ensure_ascii=False)[:300]})")
-    check(sheet.locator(".btn.lembrar").count() == 1, f"{tag}: depois, volta para a ficha")
+    check(sheet.locator(".btn.remind").count() == 1, f"{tag}: depois, volta para a ficha")
     bt.click(); pg.wait_for_timeout(700)
     sheet.locator(".who-btn", has_text="Aurora").click(); pg.wait_for_timeout(700)
     check("Davi recebeu este lembrete às" in sheet.locator("[role=alert]").inner_text(), f"{tag}: outro na mesma hora não vai, e a janela diz quando")
     photo("lembrar-espera")
     pg.go_back(); pg.wait_for_timeout(400)
-    check(sheet.locator(".btn.lembrar").count() == 1, f"{tag}: o Voltar do celular volta para a ficha")
+    check(sheet.locator(".btn.remind").count() == 1, f"{tag}: o Voltar do celular volta para a ficha")
     closes()
     plays(new_ones[0]["data"]["actions"][0]["action"]); pg.wait_for_timeout(1500)
     done = a.evaluate("(el, r) => { " + TODAY + " const e = evs.find((e) => e.key === r.key), c = e && el._checkOf(e); return c && c.by; }", r)

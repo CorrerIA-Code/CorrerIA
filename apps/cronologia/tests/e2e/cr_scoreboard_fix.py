@@ -38,7 +38,7 @@ async def main():
         if not await panel.locator(".demerit").count():
             await panel.locator(".dm-ideas .pick").first.click(); await pg.wait_for_timeout(800)
         pb = await panel.bounding_box()
-        ib = await panel.locator(".mais-ic").bounding_box()
+        ib = await panel.locator(".more-ic").bounding_box()
         lb = await panel.locator(".panel-lead").bounding_box()
         rb = await panel.locator(".demerit .dm-tx").first.bounding_box()
         print("panel x", pb["x"], "icon", ib["x"], "lead", lb["x"], "row text", rb["x"])

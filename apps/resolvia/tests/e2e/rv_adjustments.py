@@ -69,7 +69,7 @@ async def main():
             await go("/")
             for opens, field, sentence in (("_openAdd", "summary", "Escreva o nome da tarefa."), ("_newList", "name", "Escreva o nome da lista.")):
                 await a.evaluate("(el, m) => el[m]()", opens); await pg.wait_for_timeout(500)
-                hint = sheet.locator(f"#falta-{field}")
+                hint = sheet.locator(f"#missing-{field}")
                 check(await hint.count() == 0, f"{name}, {opens}: no message when the window opens")
                 await sheet.locator(".sheet-actions .btn.primary").click(); await pg.wait_for_timeout(400)
                 check(await sheet.count() == 1 and await hint.count() == 1 and read_data(await hint.inner_text()) == sentence and await hint.get_attribute("role") == "alert", f"{name}, {opens}: {sentence}")
@@ -104,7 +104,7 @@ async def main():
             check(f[0] in (18, 19) and f[2] in (18, 19), f"{name}: the card with 18 px at the side and below the button ({f})")
             await usage.screenshot(path=f"{SP}/shots/rvaj-uso-{w}.png")
             await a.evaluate("(el) => { el.hass.resolvia.data.versions = () => Promise.reject(new TypeError('Failed to fetch')); el._openVersions(); }"); await pg.wait_for_timeout(500)
-            v = sheet.locator(".nao-veio"); s = await v.evaluate("(e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderTopWidth, c.paddingLeft]; }")
+            v = sheet.locator(".did-not-come"); s = await v.evaluate("(e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderTopWidth, c.paddingLeft]; }")
             check(read_data(await v.inner_text()) == "Sem conexão com o Home Assistant. Tentar de novo" and s == ["rgba(0, 0, 0, 0)", "0px", "0px"], f"{name}: in the window, the sentence without a second frame ({s})")
             await photo("versoes")
             await a.evaluate("(el) => el._closeSheet()"); await pg.wait_for_timeout(300)

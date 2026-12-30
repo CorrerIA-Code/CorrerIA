@@ -15,6 +15,6 @@ test("Seu dia marca horários passados mesmo sem horário ativo (cur === null)",
 });
 
 test("Janelas têm divisória fina separando campos fixos de campos dobráveis", () => {
-  assert.match(cssSrc, /\.sheet\s+\.field:not\(\.dobravel\):has\(\+\s*\.field\.dobravel\)/);
-  assert.match(cssSrc, /\.sheet\s+\.field\.dobravel\s*\+\s*\.field:not\(\.dobravel\)/);
+  assert.match(cssSrc, /\.sheet\s+\.field:not\(\.foldable\):has\(\+\s*\.field\.foldable\)/);
+  assert.match(cssSrc, /\.sheet\s+\.field\.foldable\s*\+\s*\.field:not\(\.foldable\)/);
 });

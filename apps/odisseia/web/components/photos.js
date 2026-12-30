@@ -32,7 +32,7 @@ export function readPhotoList(files) {
 }
 // Com a caixa da Conversa à vista e livre, as fotos coladas vão junto da próxima mensagem (como o Escolher fotos); o texto colado vai para a caixa
 document.addEventListener('paste', ev => {
-  const t = $('#conv-texto');
+  const t = $('#conv-text');
   if (!t || t.disabled || S.ch.enviando) return;
   const photos = Array.from((ev.clipboardData && ev.clipboardData.files) || []).filter(f => /^image\//.test(f.type));
   if (!photos.length) return;

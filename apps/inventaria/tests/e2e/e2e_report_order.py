@@ -21,15 +21,15 @@ NAMES = {"kpis": "Resumo", "acaba": "O que acaba e quando", "garantias": "Garant
          "cons": "Consumíveis"}
 GRAPHS = ("acaba", "garantias", "valiosos", "deprec")
 # o Relatório por blocos: um quadro de gráficos (a lista deles) ou um cartão; as tabelas dos cômodos, um só
-BLOCKS = """(() => { const out = []; for (const e of document.querySelectorAll('.report > *')) { if (e.matches('.rcab, .marca, .ordem-vazio')) continue;
-  if (e.matches('.rep-graf')) { out.push([...e.children].map(c => c.id.slice(3))); continue; }
+BLOCKS = """(() => { const out = []; for (const e of document.querySelectorAll('.report > *')) { if (e.matches('.rcab, .brand-mark, .order-empty')) continue;
+  if (e.matches('.rep-chart')) { out.push([...e.children].map(c => c.id.slice(3))); continue; }
   const id = e.matches('.rtotal') ? 'kpis' : e.matches('.rep-bens') ? 'bens' : e.matches('.rep-cons-sec') ? 'cons' : e.matches('.rep-room') ? 'comodos' : e.id.slice(3);
   if (out[out.length - 1] !== id) out.push(id); } return out; })()"""
-ROWS = "[...document.querySelectorAll('dialog[open] .ord-linha')].map(l => l.dataset.id)"
+ROWS = "[...document.querySelectorAll('dialog[open] .ord-line')].map(l => l.dataset.id)"
 # o Voltar à ordem de sempre: no pé da janela, na largura toda, de contorno e à vista mesmo com a lista comprida
-GO_BACK = """(b => { const r = b.getBoundingClientRect(), l = document.querySelector('dialog[open] .ord-lista').getBoundingClientRect(); return [b.disabled, b.textContent.trim(),
+GO_BACK = """(b => { const r = b.getBoundingClientRect(), l = document.querySelector('dialog[open] .ord-list').getBoundingClientRect(); return [b.disabled, b.textContent.trim(),
   b.parentElement.className, b.parentElement === document.querySelector('dialog[open] > .dlg').lastElementChild, Math.abs(r.width - l.width) < 1,
-  parseFloat(getComputedStyle(b).borderTopWidth) > 0, r.bottom <= innerHeight]; })(document.querySelector('dialog[open] .ord-voltar'))"""
+  parseFloat(getComputedStyle(b).borderTopWidth) > 0, r.bottom <= innerHeight]; })(document.querySelector('dialog[open] .ord-back'))"""
 
 
 def move(order, src, to):
@@ -77,8 +77,8 @@ async def body(r, p):
         r.eq(server(), wants, label)
 
     async def dialog(pg):
-        await pg.click(".ordem-fim[data-act='rel-ordem']")
-        await pg.wait_for_selector("dialog[open] .ord-lista li")
+        await pg.click(".order-end[data-act='rel-ordem']")
+        await pg.wait_for_selector("dialog[open] .ord-list li")
         await pg.wait_for_timeout(300)
 
     b = await r.browser(p)
@@ -90,20 +90,20 @@ async def body(r, p):
     r.check({"kpis", "acaba", "garantias", "valor", "comodos", "bens"} <= set(CARDS), f"a casa com seis cartões ou mais ({blocks})")
     r.eq(blocks, boards(CARDS), "de início, a ordem de sempre, com os gráficos seguidos num quadro só")
     r.eq(await pg.evaluate("""(b => [b.tagName, b.textContent.trim(), b.querySelector('use').getAttribute('href'), b.classList.contains('no-print'), !b.closest('.report'),
-      !b.nextElementSibling, getComputedStyle(b).minHeight])(document.querySelector(".ordem-fim[data-act='rel-ordem']"))"""),
+      !b.nextElementSibling, getComputedStyle(b).minHeight])(document.querySelector(".order-end[data-act='rel-ordem']"))"""),
          ["BUTTON", "Ordem dos cartões", "#i-sliders-horizontal", True, True, True, "50px"], "o botão no fim da tela, fora do papel, e que não sai na impressão")
 
     # a janela
     await dialog(pg)
-    r.eq((await pg.text_content("dialog[open] .ord-nota")).strip(), "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.", "a frase da janela")
+    r.eq((await pg.text_content("dialog[open] .ord-note")).strip(), "A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.", "a frase da janela")
     r.eq(await pg.evaluate(ROWS), CARDS, "uma linha por cartão que o Relatório tem, na ordem dele")
-    r.eq(await pg.locator("dialog[open] .ord-nome").all_inner_texts(), [NAMES[c] for c in CARDS], "os nomes")
+    r.eq(await pg.locator("dialog[open] .ord-name").all_inner_texts(), [NAMES[c] for c in CARDS], "os nomes")
     r.eq(await pg.evaluate(GO_BACK), [True, "Voltar à ordem de sempre", "dlg-f", True, True, True, True], "o Voltar à ordem de sempre no pé, na largura toda; na ordem de sempre, desativado")
     r.check(await pg.evaluate(OVERFLOW), "nada passa da largura")
     await r.shot(pg, "390")
 
     # arrastar: os Itens por cômodo no lugar do Resumo; a tela atrás muda junto
-    await r.drag(pg, 'dialog[open] .ord-linha[data-id="comodos"] .grip', 'dialog[open] .ord-linha[data-id="kpis"]')
+    await r.drag(pg, 'dialog[open] .ord-line[data-id="comodos"] .grip', 'dialog[open] .ord-line[data-id="kpis"]')
     order = move(IDS, "comodos", "kpis")
     seen_items = [x for x in order if x in CARDS]
     r.eq(await pg.evaluate(ROWS), seen_items, "arrastar e soltar: a linha vai para o lugar da outra")
@@ -111,13 +111,13 @@ async def body(r, p):
     wait_server((order, []), "a ordem inteira no servidor; os cartões que a tela não tem ficam no lugar deles")
     r.eq((await pg.evaluate(GO_BACK))[0], False, "fora da ordem de sempre, o Voltar vale")
     # a seta para baixo na alça: o Onde está o valor desce uma linha
-    await pg.focus('dialog[open] .ord-linha[data-id="valor"] .grip')
+    await pg.focus('dialog[open] .ord-line[data-id="valor"] .grip')
     await pg.keyboard.press("ArrowDown")
     await pg.wait_for_timeout(200)
     order = move(order, "valor", "bens")
     seen_items = [x for x in order if x in CARDS]
     r.eq(await pg.evaluate(ROWS), seen_items, "a seta para baixo na alça desce o cartão uma linha")
-    r.eq(await pg.evaluate("document.activeElement.closest('.ord-linha').dataset.id"), "valor", "o foco continua na alça do cartão que andou")
+    r.eq(await pg.evaluate("document.activeElement.closest('.ord-line').dataset.id"), "valor", "o foco continua na alça do cartão que andou")
     wait_server((order, []), "a ordem do teclado no servidor")
 
     # esconder: sai do Relatório e do PDF, e fica apagado na janela
@@ -125,7 +125,7 @@ async def body(r, p):
     await pg.wait_for_timeout(200)
     r.eq(await pg.locator("#rg-valor").count(), 0, "o Onde está o valor saiu do Relatório")
     r.eq(await pg.evaluate(ROWS), seen_items, "e continua na janela, no lugar dele")
-    r.eq(await pg.evaluate("(l => [l.classList.contains('off'), l.querySelector('input').checked])(document.querySelector('dialog[open] .ord-linha[data-id=\"valor\"]'))"), [True, False], "desligado")
+    r.eq(await pg.evaluate("(l => [l.classList.contains('off'), l.querySelector('input').checked])(document.querySelector('dialog[open] .ord-line[data-id=\"valor\"]'))"), [True, False], "desligado")
     wait_server((order, ["valor"]), "o escondido no servidor")
     await pg.keyboard.press("Escape")
     await pg.wait_for_selector("dialog[open]", state="detached")
@@ -146,8 +146,8 @@ async def body(r, p):
     r.eq((s["graficos_ordem"], s["graficos_ocultos"], s["agora_ordem"], s["agora_ocultos"]), ([], [], [], []), "o Agora e os Gráficos não mudam")
 
     # os filtros de cima (no celular, dentro do Filtros): sem os consumíveis, o cartão sai da janela, e a ordem guardada é a mesma
-    if not await pg.is_visible(".rep-fil"):
-        await pg.click("#rep-filtros-h")
+    if not await pg.is_visible(".rep-filter"):
+        await pg.click("#rep-filters-h")
     if "cons" not in CARDS:
         await pg.check('[data-input="rep-cons"]')
         await pg.wait_for_timeout(200)
@@ -162,7 +162,7 @@ async def body(r, p):
     r.check("comodos" not in rows and "kpis" in rows, f"sem o Mostrar itens, os Itens por cômodo saem da janela ({rows})")
     r.eq(server(), (order, ["valor"]), "e a ordem guardada não muda")
     # mexer com um cartão fora da tela: ele fica no lugar dele
-    await pg.click("dialog[open] .ord-voltar")
+    await pg.click("dialog[open] .ord-back")
     await pg.wait_for_timeout(200)
     wait_server(([], ["valor"]), "o Voltar à ordem de sempre: a ordem de sempre, e o escondido continua escondido")
     r.eq((await pg.evaluate(GO_BACK))[0], True, "de novo desativado")
@@ -177,13 +177,13 @@ async def body(r, p):
     ctx, pg = await r.page(b, "pc", "dark")
     await r.open(pg, "#/relatorio", ".report")
     graphs = [x for x in CARDS if x in GRAPHS]
-    r.eq(await pg.evaluate("[...document.querySelectorAll('.rep-graf')].map(g => new Set([...g.children].map(c => Math.round(c.getBoundingClientRect().left))).size)"), [2], "[1280] os gráficos em duas colunas")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('.rep-chart')].map(g => new Set([...g.children].map(c => Math.round(c.getBoundingClientRect().left))).size)"), [2], "[1280] os gráficos em duas colunas")
     await dialog(pg)
-    await r.drag(pg, 'dialog[open] .ord-linha[data-id="valor"] .grip', f'dialog[open] .ord-linha[data-id="{graphs[1]}"]')
+    await r.drag(pg, 'dialog[open] .ord-line[data-id="valor"] .grip', f'dialog[open] .ord-line[data-id="{graphs[1]}"]')
     order = move(IDS, "valor", graphs[1])
     wait_server((order, []), "[1280] a ordem no servidor")
     r.eq(await pg.evaluate(BLOCKS), boards([x for x in order if x in CARDS or x in await pg.evaluate(ROWS)]), "[1280] o Onde está o valor entre dois quadros de gráficos")
-    r.eq(await pg.locator(".rep-graf").count(), 2, "[1280] dois quadros")
+    r.eq(await pg.locator(".rep-chart").count(), 2, "[1280] dois quadros")
     r.eq((await pg.evaluate(GO_BACK))[:5], [False, "Voltar à ordem de sempre", "dlg-f", True, True], "[1280] o Voltar no pé")
     r.check(await pg.evaluate(OVERFLOW), "[1280] nada passa da largura")
     await r.shot(pg, "1280")
@@ -200,7 +200,7 @@ async def body(r, p):
     r.eq(await pg.evaluate(GO_BACK), [True, "Voltar à ordem de sempre", "dlg-f", True, True, True, True], "[320] e o Voltar à ordem de sempre está à vista")
     # pegar a linha que já está na borda (a última à vista) não rola nada
     last = """() => { const fim = document.querySelector('dialog[open] .dlg-b').getBoundingClientRect().bottom;
-      const g = [...document.querySelectorAll('dialog[open] .ord-linha .grip')].map((e) => e.getBoundingClientRect()).filter((q) => q.bottom < fim).pop(); return [g.left + g.width / 2, g.top + g.height / 2, fim - g.top - g.height / 2]; }"""
+      const g = [...document.querySelectorAll('dialog[open] .ord-line .grip')].map((e) => e.getBoundingClientRect()).filter((q) => q.bottom < fim).pop(); return [g.left + g.width / 2, g.top + g.height / 2, fim - g.top - g.height / 2]; }"""
     for alt in (480, 500, 520):  # a altura em que a última fica a menos de 70 px do fim
         await pg.set_viewport_size({"width": 320, "height": alt})
         x, y, missing = await pg.evaluate(last)
@@ -215,16 +215,16 @@ async def body(r, p):
     foot = await pg.locator("dialog[open] .dlg-f").bounding_box()
     top_edge = "document.querySelector('dialog[open] .dlg-b').scrollHeight"
     top0 = await pg.evaluate(top_edge)
-    handle = await pg.locator('dialog[open] .ord-linha[data-id="kpis"] .grip').bounding_box()
+    handle = await pg.locator('dialog[open] .ord-line[data-id="kpis"] .grip').bounding_box()
     x = handle["x"] + handle["width"] / 2
     await pg.mouse.move(x, handle["y"] + handle["height"] / 2)
     await pg.mouse.down()
     await pg.mouse.move(x, foot["y"] - 6, steps=8)
     await pg.wait_for_function(f"() => {scrolls} <= 1", timeout=8000)
     await pg.wait_for_timeout(500)
-    r.eq([await pg.evaluate(top_edge), await pg.evaluate("(() => { const b = document.querySelector('dialog[open] .dlg-b').getBoundingClientRect(); return [...document.querySelectorAll('dialog[open] .ord-linha')].filter((l) => l.getBoundingClientRect().bottom > b.top).length >= 3; })()")],
+    r.eq([await pg.evaluate(top_edge), await pg.evaluate("(() => { const b = document.querySelector('dialog[open] .dlg-b').getBoundingClientRect(); return [...document.querySelectorAll('dialog[open] .ord-line')].filter((l) => l.getBoundingClientRect().bottom > b.top).length >= 3; })()")],
          [top0, True], "[320] com o dedo parado na borda, a rolagem para no fim e a lista continua à vista")
-    gaps = await pg.evaluate("""() => { const q = [...document.querySelectorAll('dialog[open] .ord-linha')].map((l) => l.getBoundingClientRect()).sort((a, z) => a.top - z.top); return q.slice(1).map((x, i) => Math.round(x.top - q[i].bottom)); }""")
+    gaps = await pg.evaluate("""() => { const q = [...document.querySelectorAll('dialog[open] .ord-line')].map((l) => l.getBoundingClientRect()).sort((a, z) => a.top - z.top); return q.slice(1).map((x, i) => Math.round(x.top - q[i].bottom)); }""")
     r.check(all(abs(v) <= 1 for v in gaps), f"[320] os outros abrem o espaço da linha levada, sem um por cima do outro ({gaps})")
     await pg.mouse.up()
     rows = await pg.evaluate(ROWS)
@@ -242,7 +242,7 @@ async def body(r, p):
     before = await pg.evaluate(ROWS)
     await pg.evaluate("(e => { e.scrollTop = e.scrollHeight; })(document.querySelector('dialog[open] .dlg-b'))")
     await pg.wait_for_timeout(200)
-    handle = await pg.locator(f'dialog[open] .ord-linha[data-id="{before[-1]}"] .grip').bounding_box()
+    handle = await pg.locator(f'dialog[open] .ord-line[data-id="{before[-1]}"] .grip').bounding_box()
     body = await pg.locator("dialog[open] .dlg-b").bounding_box()
     x = handle["x"] + handle["width"] / 2
     await pg.mouse.move(x, handle["y"] + handle["height"] / 2)
@@ -261,8 +261,8 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "light")
     await r.open(pg, "#/relatorio", ".report")
     r.eq(await pg.evaluate(BLOCKS), [], "todos escondidos: nenhum cartão")
-    r.eq((await pg.text_content(".report .ordem-vazio")).strip(), "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", "a frase diz o que fazer")
-    r.eq(await pg.locator(".ordem-fim[data-act='rel-ordem']").count(), 1, "e o botão continua no fim")
+    r.eq((await pg.text_content(".report .order-empty")).strip(), "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", "a frase diz o que fazer")
+    r.eq(await pg.locator(".order-end[data-act='rel-ordem']").count(), 1, "e o botão continua no fim")
     # Sem nenhum cartão, o Baixar PDF fica desligado (baixava uma folha vazia); mostrar um liga de novo
     pdf = "(b => [b.tagName, b.disabled === true, b.textContent.trim()])(document.querySelector('.rep-pdf'))"
     r.eq(await pg.evaluate(pdf), ["BUTTON", True, "Baixar PDF"], "o Baixar PDF desligado")

@@ -66,17 +66,17 @@ function monthCost(c) {
   }
   const rows = Object.values(groups).sort((a, b) => b.usd - a.usd);
   // Um modelo novo pode chegar antes de o app saber quanto ele custa: os tokens contam, e o custo diz o que falta
-  const sp = c.sem_preco || [], missing = sp.length ? html`<p class="uso-nota">Sem preço na tabela: ${sp.length > 1 ? `${sp.slice(0, -1).join(', ')} e ${sp[sp.length - 1]}` : sp[0]}. O custo ${sp.length > 1 ? 'deles' : 'dele'} não está somado.</p>` : '';
+  const sp = c.sem_preco || [], missing = sp.length ? html`<p class="usage-remark">Sem preço na tabela: ${sp.length > 1 ? `${sp.slice(0, -1).join(', ')} e ${sp[sp.length - 1]}` : sp[0]}. O custo ${sp.length > 1 ? 'deles' : 'dele'} não está somado.</p>` : '';
   // Só as que têm chave ou gastaram neste mês
   const owners = ['claude', 'gemini', 'chatgpt', 'openrouter'].filter(p => ((S.e.central || {})[p] || {}).chave || c.tipos.some(t => usageGroup(t.tipo, 'ia', t.ia) === `${CH[p].nome} API`)).map(p => `do ${CH[p].nome} API`);
-  return html`${usageCost([c.hoje, c.semana, c.mes], rows, { titulo: html`<div class="como"><b>${ic('wallet', 'ic-s')}${['Custo do mês', joinAnd(owners)].filter(Boolean).join(' ')}</b></div>`,
+  return html`${usageCost([c.hoje, c.semana, c.mes], rows, { titulo: html`<div class="how-to"><b>${ic('wallet', 'ic-s')}${['Custo do mês', joinAnd(owners)].filter(Boolean).join(' ')}</b></div>`,
     meio: html`${missing}
-      <div class="alto-card uso-agrupar"><div class="agrupar${agF ? ' fechado' : ''}"><button class="agrupar-l" id="uso-por-l" data-a="uso-por-dobra" aria-expanded="${!agF}">${ic('layers', 'ic-s')}<span>Agrupar por</span>${agF ? html`<span class="agrupar-val">· ${GROUP_USAGE.find(([k]) => k === by)[1]}</span>` : ''}${ic('chev', 'ic-s seta')}</button>
-      <div class="chips-tempo quatro uso-por" role="radiogroup" aria-labelledby="uso-por-l" ?hidden=${agF}>${GROUP_USAGE.map(([k, n, i]) => html`<button role="radio" aria-checked="${by === k}" class="chip${by === k ? ' on' : ''}" data-a="uso-por" data-v="${k}">${ic(i, 'ic-s')}${n}</button>`)}</div></div></div>` })}<p class="uso-nota" id="uso-precos">${pricesFrom(c)}</p>`;
+      <div class="upper-card usage-grouping"><div class="grouping${agF ? ' is-closed' : ''}"><button class="grouping-l" id="usage-by-l" data-a="uso-por-dobra" aria-expanded="${!agF}">${ic('layers', 'ic-s')}<span>Agrupar por</span>${agF ? html`<span class="grouping-val">· ${GROUP_USAGE.find(([k]) => k === by)[1]}</span>` : ''}${ic('chev', 'ic-s arrow')}</button>
+      <div class="chips-time four-cols usage-by" role="radiogroup" aria-labelledby="usage-by-l" ?hidden=${agF}>${GROUP_USAGE.map(([k, n, i]) => html`<button role="radio" aria-checked="${by === k}" class="chip${by === k ? ' on' : ''}" data-a="uso-por" data-v="${k}">${ic(i, 'ic-s')}${n}</button>`)}</div></div></div>` })}<p class="usage-remark" id="usage-prices">${pricesFrom(c)}</p>`;
 }
 const RES_USAGE = { cota: 'recusado pelo limite', formato: 'resposta que não deu para ler', erro: 'erro' };
 const thousandTokens = n => n >= 1000 ? `${String(Math.round(n / 100) / 10).replace('.', ',')} mil` : String(Math.round(n || 0));
-export const USAGE_APP = { grade: 'uso-ts', quadro: 'uso-t', rotulo: 'k', valor: v => html`<b>${v}</b>`, nota: 'uso-nota', mil: thousandTokens, toque: d => ({ 'data-a': 'uso-dia', 'data-v': d }),
+export const USAGE_APP = { grade: 'usage-ts', quadro: 'usage-t', rotulo: 'k', valor: v => html`<b>${v}</b>`, nota: 'usage-remark', mil: thousandTokens, toque: d => ({ 'data-a': 'uso-dia', 'data-v': d }),
   ic: n => ic({ seta: 'chev', relogio: 'clock', info: 'info' }[n], 'ic-s'),
   openai: () => html`ChatGPT: veja o consumo e o custo na ${site('https://platform.openai.com/usage', 'OpenAI Platform')}. O saldo fica em ${site('https://platform.openai.com/settings/organization/billing', 'Billing')}.` };
 // as IAs em uso: a de conversar, a de pesquisar e as dos últimos pedidos (aqui, as chaves são deste app: sem a nota do CorrerIA). O id do OpenRouter
@@ -96,5 +96,5 @@ export function usageCard(e) {
 function usageRequest(p) {
   if (!p || !p.perguntas) return '';
   // Sem as rodadas e as ferramentas, que são por dentro (o registro mostra)
-  return html`<p class="uso-nota uso-pedido">Cada pergunta gasta, em média, ≈ ${thousandTokens(p.tokens * (p.rodadas || 1))} tokens.</p>`;
+  return html`<p class="usage-remark usage-request">Cada pergunta gasta, em média, ≈ ${thousandTokens(p.tokens * (p.rodadas || 1))} tokens.</p>`;
 }

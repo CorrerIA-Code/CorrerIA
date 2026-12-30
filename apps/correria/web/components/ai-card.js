@@ -17,7 +17,7 @@ export function iaCard(e) {
   if (!e.apps.some(a => a.ferramentas) && !L.length) return '';
   // como nos outros apps: o estado (verde quando está tudo certo), a caixa de seleção da IA e o Verificar de novo
   const hasLeft = sel && !L.some(x => x.id === sel), name = i.nome || (L.find(x => x.id === sel) || {}).nome || (!sel && L.length === 1 ? L[0].nome : '');
-  const st = i.ok === false ? html`<div class="status erro"><span><b>${name || 'IA do Home Assistant'}</b> · ${i.erro}</span></div>`
+  const st = i.ok === false ? html`<div class="status error"><span><b>${name || 'IA do Home Assistant'}</b> · ${i.erro}</span></div>`
       : !L.length && !ofHome().ha ? html`<div class="status manual"><span><b>Nenhuma IA</b> · ${((e.conversa_ia || {}).opcoes || []).some(o => o.id !== 'ha') ? 'Escolha uma na lista abaixo.' : 'Cole a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter mais abaixo.'}</span></div>`
       : !L.length ? html`<div class="status manual"><span><b>Nenhuma IA</b> · Cole a chave do Claude, do Gemini, do ChatGPT ou do OpenRouter mais abaixo, ou adicione uma IA no Home Assistant.</span></div>`
         : hasLeft ? html`<div class="status manual"><span><b>A IA escolhida não está mais no Home Assistant</b> · Usando a padrão. Escolha outra abaixo.</span></div>`
@@ -27,7 +27,7 @@ export function iaCard(e) {
   const Q = e.conversa_ia || {}, QO = Q.opcoes || [], who = QO.find(o => o.id === Q.escolhida && o.id !== 'ha');
   // Na IA do Home Assistant, com a chave do Gemini: escolher as ferramentas pelo sentido (a pergunta vai ao Google)
   const SN = Q.sentido || {};
-  const swMeaning = SN.pode && !who && ofHome().ha ? html`<div class="linha-sw" id="ia-sentido"><div>${rowTitle('gauge', 'Entender de qual módulo é cada pergunta')}<span>O Gemini ajuda a IA do Home Assistant a usar o módulo do assunto em cada pergunta. Cada pergunta também vai para o Google.</span></div>
+  const swMeaning = SN.pode && !who && ofHome().ha ? html`<div class="line-sw" id="ai-direction"><div>${rowTitle('gauge', 'Entender de qual módulo é cada pergunta')}<span>O Gemini ajuda a IA do Home Assistant a usar o módulo do assunto em cada pergunta. Cada pergunta também vai para o Google.</span></div>
         <button class="sw${SN.ligado ? ' on' : ''}" data-a="ia-sentido" role="switch" aria-checked="${!!SN.ligado}" aria-label="Entender de qual módulo é cada pergunta"></button></div>` : '';
   const stWho = who ? html`<div class="status"><span><b>Pronta para conversar</b> · ${who.nome}${who.modelo ? `, com o ${asText(who.modelo)}` : ''}.</span></div>` : '';
   /* As três escolhas dos outros apps. Para conversar: as IAs do Home Assistant e, com a chave, o Claude API, o Gemini API e o ChatGPT API (o Resumo
@@ -42,8 +42,8 @@ export function iaCard(e) {
     const no = imageOnly && x.imagens === false;
     return html`<option value="${x.id}" .selected=${live(x.id === v)} ?disabled=${no}>${x.nome}${no ? ' (só texto)' : ''}</option>`;
   }));
-  const box = (id, iconName, labelText, attr, first, v, { soImagem: imageOnly, soPesquisa, note } = {}) => html`<div class="campo">${label(id, iconName, labelText)}<select id="${id}" class="inp" ${attrs(attr)} aria-label="IA ${labelText[0].toLowerCase() + labelText.slice(1)}">
-        <option value="" .selected=${live(!v)}>${first}</option>${opH(v, imageOnly)}${opD(v, imageOnly, soPesquisa)}</select>${note ? html`<span class="dica">${note}</span>` : ''}</div>`;
+  const box = (id, iconName, labelText, attr, first, v, { soImagem: imageOnly, soPesquisa, note } = {}) => html`<div class="form-field">${label(id, iconName, labelText)}<select id="${id}" class="inp" ${attrs(attr)} aria-label="IA ${labelText[0].toLowerCase() + labelText.slice(1)}">
+        <option value="" .selected=${live(!v)}>${first}</option>${opH(v, imageOnly)}${opD(v, imageOnly, soPesquisa)}</select>${note ? html`<span class="tip-text">${note}</span>` : ''}</div>`;
   // Com «Igual à de conversar», o que a de conversar não faz fica dito aqui, antes de a pessoa pedir
   const reader = direct.find(o => o.id === (photos || conv)) || {};
   const photosNote = reader.id !== 'openrouter' ? '' : reader.imagens === false ? 'O modelo escolhido no OpenRouter só lê texto. Escolha outra IA para as fotos.' : 'O OpenRouter lê fotos, mas não lê PDF.';
@@ -54,13 +54,13 @@ export function iaCard(e) {
   // A chave Usar IA; desligada, some o resto deste cartão, a Memória da IA, o Falar, o Uso da IA, o Resumo, as Rondas e a Conversa
   const on = e.ia_on !== false;
   // Cada frase embaixo de uma chave diz o que a pessoa ganha ao ligar, como no ResolvIA
-  const key = html`<div class="linha-sw" id="ia-chave"><div>${rowTitle('sparkles', 'Usar IA')}<span>Você conversa com os módulos aqui, no WhatsApp e no Telegram, e usa o Resumo e as Rondas.</span></div>
+  const key = html`<div class="line-sw" id="ai-key"><div>${rowTitle('sparkles', 'Usar IA')}<span>Você conversa com os módulos aqui, no WhatsApp e no Telegram, e usa o Resumo e as Rondas.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="ia-ligar" role="switch" aria-checked="${on}" aria-label="Usar IA"></button></div>`;
   if (!on) return html`<section class="card" id="ia">${hdr('sparkles', 'IA')}${key}</section>`;
   return html`<section class="card" id="ia">${hdr('sparkles', 'IA')}${key}<div class="sub-op"><div class="sub-box">${stWho || st}
-      ${L.length || direct.length ? chunks([box('f-ia', 'chat', 'Para conversar', { 'data-ia-conversa': '' }, ofHome().ha ? 'Padrão do Home Assistant' : 'Escolha uma', conv), swMeaning, box('f-ia-fotos', 'scan-text', 'Para ler fotos e PDFs', { 'data-ia-fotos': '' }, 'Igual à de conversar', photos, { soImagem: true, note: photosNote }), box('f-ia-pesquisa', 'busca', 'Para pesquisar na internet', { 'data-ia-pesq': '' }, 'Igual à de conversar', research, { soPesquisa: true, note: searchNote }), researchHA && ofHome().ha ? html`<small class="ia-nota">Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.</small>` : '', tavilyOn && !noSearch ? html`<small class="ia-nota">Com o Tavily ligado, esta IA só pesquisa quando os créditos dele acabam.</small>` : '']) : swMeaning}
+      ${L.length || direct.length ? chunks([box('f-ia', 'chat', 'Para conversar', { 'data-ia-conversa': '' }, ofHome().ha ? 'Padrão do Home Assistant' : 'Escolha uma', conv), swMeaning, box('f-ia-fotos', 'scan-text', 'Para ler fotos e PDFs', { 'data-ia-fotos': '' }, 'Igual à de conversar', photos, { soImagem: true, note: photosNote }), box('f-ia-pesquisa', 'busca', 'Para pesquisar na internet', { 'data-ia-pesq': '' }, 'Igual à de conversar', research, { soPesquisa: true, note: searchNote }), researchHA && ofHome().ha ? html`<small class="ai-note">Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.</small>` : '', tavilyOn && !noSearch ? html`<small class="ai-note">Com o Tavily ligado, esta IA só pesquisa quando os créditos dele acabam.</small>` : '']) : swMeaning}
       </div></div>
-      <div class="dados-acoes"><button class="btn out" data-a="ia-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button></div></section>`;
+      <div class="data-actions"><button class="btn out" data-a="ia-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button></div></section>`;
 }
 
 // O nome de uma escolha de IA (uma do Home Assistant ou uma das que têm a chave aqui); "" na padrão
@@ -74,19 +74,19 @@ export function aiName(v) {
    usou. */
 export const CH = {
   gemini: { nome: 'Gemini', ic: 'sparkles', lead: 'Com a chave, o Gemini pode responder na Conversa.',
-    passos: () => html`<div class="yt-saiba"><ol>
+    passos: () => html`<div class="yt-learn-more"><ol>
         <li>Entre no ${site('https://aistudio.google.com/apikey', 'Google AI Studio')} com a sua conta do Google.</li>
         <li>Toque em <b>Criar chave de API</b> e escolha um projeto (ou crie um).</li>
         <li>Ligue o faturamento do projeto em ${site('https://aistudio.google.com/billing', 'Billing')}: sem ele, a pesquisa na internet não funciona.</li>
         <li>Copie a chave (começa com AIza), cole aqui e toque em <b>Salvar e testar</b>.</li></ol></div>` },
   claude: { nome: 'Claude', ic: 'spark', lead: 'Com a chave, o Claude pode responder na Conversa.',
-    passos: () => html`<div class="yt-saiba"><ol>
+    passos: () => html`<div class="yt-learn-more"><ol>
         <li>Entre no ${site('https://platform.claude.com/', 'Claude Console')}.</li>
         <li>Em ${site('https://platform.claude.com/settings/billing', 'Billing')}, ponha créditos.</li>
         <li>Em ${site('https://platform.claude.com/settings/keys', 'API Keys')}, toque em <b>Create Key</b>.</li>
         <li>Copie a chave (começa com sk-ant-), cole aqui e toque em <b>Salvar e testar</b>.</li></ol></div>` },
   chatgpt: { nome: 'ChatGPT', ic: 'aperture', lead: 'Com a chave, o ChatGPT pode responder na Conversa.',
-    passos: () => html`<div class="yt-saiba"><ol>
+    passos: () => html`<div class="yt-learn-more"><ol>
         <li>Entre na ${site('https://platform.openai.com/', 'OpenAI Platform')} com a sua conta do ChatGPT.</li>
         <li>Em ${site('https://platform.openai.com/settings/organization/billing', 'Billing')}, ponha créditos.</li>
         <li>Em ${site('https://platform.openai.com/settings/organization/api-keys', 'API keys')}, toque em <b>Create new secret key</b>.</li>
@@ -94,7 +94,7 @@ export const CH = {
   // fixedModel: os modelos dele mudam toda semana, então não há O mais novo
   openrouter: { nome: 'OpenRouter', ic: 'route', fixedModel: true, today: openRouterToday, options: openRouterOptions,
     lead: 'É grátis, com limite de pedidos por dia. A resposta pode ser pior que a do Claude e a do Gemini. O que você escreve passa pelo OpenRouter e pela empresa do modelo. Para saúde, documentos e senhas, use outra IA.',
-    passos: () => html`<div class="yt-saiba"><ol>
+    passos: () => html`<div class="yt-learn-more"><ol>
         <li>Entre no ${site('https://openrouter.ai/', 'OpenRouter')} ou crie uma conta. Não precisa pôr crédito.</li>
         <li>Em ${site('https://openrouter.ai/keys', 'API Keys')}, crie uma chave e dê um nome a ela.</li>
         <li>Copie a chave na hora (começa com sk-\u2060or-\u2060): ela só aparece uma vez.</li>
@@ -111,11 +111,11 @@ export function keyCard(e, prov) {
   const hint = testa ? `Testando o ${nameOf(testa === NEW ? C.mais_novo : testa)}…` : C.saiu ? `O ${C.saiu.de} saiu do ar, e o ${C.saiu.para} entrou no lugar.` : C.vai_sair || (C.novo ? AUTO_SWAP : ''), price = testa ? '' : modelPrice(M.find(m => m.id === C.modelo));
   return html`<section class="card" id="ch-${prov}">${hdr(X.ic, X.nome)}<p class="lead">${X.lead}</p>
       ${C.chave ? html`<div class="status">Chave ${C.chave} · funcionando</div>` : ''}${X.today ? X.today(C) : ''}
-      ${ownerOnly(html`<div class="campo">${label('f-ch-' + prov, 'key', 'Chave da API')}
+      ${ownerOnly(html`<div class="form-field">${label('f-ch-' + prov, 'key', 'Chave da API')}
         <input id="f-ch-${prov}" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${C.chave ? asText(C.chave) + ' · cole outra para trocar' : 'Cole aqui'}" .value=${valorVivo('')}></div>`)}
-      ${C.chave && M.length ? html`<div class="campo">${label('f-ch-' + prov + '-modelo', X.ic, 'Modelo')}<select id="f-ch-${prov}-modelo" class="inp" data-ch-modelo="${prov}" aria-label="Modelo do ${X.nome}" ?disabled=${testa}>${ops}</select>${hint ? html`<span class="dica">${hint}</span>` : ''}${price ? html`<span class="dica price">${price}</span>` : ''}</div>` : ''}${C.chave && X.options ? X.options(C) : ''}
-      ${!manages() ? '' : html`${C.chave ? html`<details class="uso-ult ch-como" data-v="${prov}" ?open=${live(!!((S.chComo || {})[prov]))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${X.passos()}</details>` : X.passos()}
-      <div class="dados-acoes${C.chave ? ' dois' : ''}">${C.chave ? html`<button class="btn perigo" data-a="ch-apagar" data-v="${prov}">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="ch-salvar" data-v="${prov}">${ic('check', 'ic-s')}Salvar e testar</button></div>`}</section>`;
+      ${C.chave && M.length ? html`<div class="form-field">${label('f-ch-' + prov + '-model', X.ic, 'Modelo')}<select id="f-ch-${prov}-model" class="inp" data-ch-modelo="${prov}" aria-label="Modelo do ${X.nome}" ?disabled=${testa}>${ops}</select>${hint ? html`<span class="tip-text">${hint}</span>` : ''}${price ? html`<span class="tip-text price">${price}</span>` : ''}</div>` : ''}${C.chave && X.options ? X.options(C) : ''}
+      ${!manages() ? '' : html`${C.chave ? html`<details class="usage-last ch-how-to" data-v="${prov}" ?open=${live(!!((S.chComo || {})[prov]))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${X.passos()}</details>` : X.passos()}
+      <div class="data-actions${C.chave ? ' two-cols' : ''}">${C.chave ? html`<button class="btn risk" data-a="ch-apagar" data-v="${prov}">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="ch-salvar" data-v="${prov}">${ic('check', 'ic-s')}Salvar e testar</button></div>`}</section>`;
 }
 export const CH_SERV = { gerar: 'perguntas à IA', buscar: 'pesquisa na internet', embeddings: 'reconhecer o mesmo produto', transcrever: 'passar a fala para texto' };
 // No Modelo, a palavra que compara («o mais capaz», «o mais barato»), que vem do servidor. Sem o nome da IA, que é o do cartão: inteiro, a
@@ -132,8 +132,8 @@ function tidyList(sheet) {
   const newest = CH[prov].fixedModel ? 0 : 1;
   sheet.querySelectorAll('.ss-opt > span').forEach((x, i) => {
     const m = C.modelos[i - newest];
-    if (i < newest) draw(html`O mais novo<small class="ss-frase">${AUTO_SWAP}</small>`, x);
-    else if (m && (m.indicado || m.preco)) draw(html`${modelOnly(m)}${m.indicado ? html` <em class="ss-selo">Melhor custo-benefício</em>` : ''}${m.preco ? html`<small class="ss-frase">${modelPrice(m)}</small>` : ''}`, x);
+    if (i < newest) draw(html`O mais novo<small class="ss-phrase">${AUTO_SWAP}</small>`, x);
+    else if (m && (m.indicado || m.preco)) draw(html`${modelOnly(m)}${m.indicado ? html` <em class="ss-seal">Melhor custo-benefício</em>` : ''}${m.preco ? html`<small class="ss-phrase">${modelPrice(m)}</small>` : ''}`, x);
   });
   if (C.linhas) api.post('central/vistos', { provedor: prov }).then(e => { changed(e); render(); }).catch(() => { /* fica para a próxima vez */ });
 }
@@ -148,7 +148,7 @@ new MutationObserver(ms => ms.forEach(m => {
   if (sheet(m.removedNodes) && redo) render();
 })).observe(document.body, { childList: true });
 // O que saiu, no alto dos Gráficos e da Conversa, até alguém abrir a lista. Só conta uma novidade: não entra no número
-export const modelRows = e => chunks(Object.keys(CH).flatMap(p => (((e.central || {})[p] || {}).linhas || []).map(t => html`<button class="aviso-topo novo" data-a="ir-modelos" data-v="${p}">${ic('sparkles', 'ic-s')}<span>${t}</span>${ic('chev', 'ic-s')}</button>`)));
+export const modelRows = e => chunks(Object.keys(CH).flatMap(p => (((e.central || {})[p] || {}).linhas || []).map(t => html`<button class="notice-top is-new" data-a="ir-modelos" data-v="${p}">${ic('sparkles', 'ic-s')}<span>${t}</span>${ic('chev', 'ic-s')}</button>`)));
 
 /* o Falar, com os textos dos outros apps: Pronto para ouvir · Transcreve com…, a fala para texto (Automático: nome, ou um motor do Home
    Assistant), Verificar de novo e, sem fala para texto, Como configurar. A escolhida vale para o microfone da Conversa e para os áudios
@@ -156,7 +156,7 @@ export const modelRows = e => chunks(Object.keys(CH).flatMap(p => (((e.central |
 export function speakCard(e) {
   const f = e.fala_tela || {}, w = e.fala || {}, choice = e.fala_escolha || '', ops = f.opcoes || [];
   const st = f.pronta ? ['', 'Pronto para ouvir', `Transcreve com ${asText(f.nome || 'a fala para texto do Home Assistant')}.${f.escolha_sumiu ? ' O escolhido não foi encontrado: usando o automático.' : ''}`]
-    : ['erro', 'Sem fala para texto', f.sem_motor ? 'Veja abaixo como ligar.' : f.motivo || ''];
+    : ['error', 'Sem fala para texto', f.sem_motor ? 'Veja abaixo como ligar.' : f.motivo || ''];
   // os áudios do WhatsApp e do Telegram (OGG) podem não servir no motor do microfone: só diz quando um deles está ligado e não dá
   const from = [(e.config || {}).whatsapp && 'do WhatsApp', (e.telegram || {}).on && 'do Telegram'].filter(Boolean).join(' e ');
   const wa = from && f.pronta && w.pronta === false ? html`<div class="status manual"><span><b>Áudios ${from}</b> · ${w.motivo || ''}</span></div>` : '';
@@ -165,12 +165,12 @@ export function speakCard(e) {
   return html`<section class="card" id="falar">${hdr('mic', 'Falar')}
       <p class="lead">Quem transforma a fala em texto, no microfone da Conversa e nos áudios do WhatsApp e do Telegram.</p>
       <div class="status ${st[0]}"><span><b>${st[1]}</b>${st[2] ? ` · ${st[2]}` : ''}</span></div>${wa}
-      ${ops.length ? html`<div class="campo">${label('f-fala', 'mic', 'Passar a fala para texto')}<select id="f-fala" class="inp" data-fala aria-label="Passar a fala para texto">
-        <option value="" .selected=${live(!choice)}>Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === choice)}>${o.nome}</option>`)}</select>${notice && !f.escolha_sumiu ? html`<span class="dica">${notice}</span>` : ''}</div>` : ''}
-      ${f.pronta && VOICE_PT.tem() ? html`<div class="linha-sw" id="voz-alta"><div>${rowTitle('speaker', 'Responder em voz alta')}<span>Quando você pergunta falando, este aparelho lê a resposta.</span></div>
+      ${ops.length ? html`<div class="form-field">${label('f-talk', 'mic', 'Passar a fala para texto')}<select id="f-talk" class="inp" data-fala aria-label="Passar a fala para texto">
+        <option value="" .selected=${live(!choice)}>Automático${auto}</option>${ops.map(o => html`<option value="${o.id}" .selected=${live(o.id === choice)}>${o.nome}</option>`)}</select>${notice && !f.escolha_sumiu ? html`<span class="tip-text">${notice}</span>` : ''}</div>` : ''}
+      ${f.pronta && VOICE_PT.tem() ? html`<div class="line-sw" id="speech-high"><div>${rowTitle('speaker', 'Responder em voz alta')}<span>Quando você pergunta falando, este aparelho lê a resposta.</span></div>
         <button class="sw${aloud() ? ' on' : ''}" data-a="voz-alta" role="switch" aria-checked="${aloud()}" aria-label="Responder em voz alta"></button></div>` : ''}
-      <button class="btn out larga" data-a="fala-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button>
-      ${f.pronta || f.fora ? '' : html`<div class="como">${rowTitle('info', 'Como configurar')}</div><ol class="passos">${!ofHome().ha ? html`<li>Cole a chave do Gemini ou do ChatGPT mais abaixo.</li><li>Toque em Verificar de novo e escolha essa IA na lista.</li>` : html`
+      <button class="btn out is-wide" data-a="fala-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button>
+      ${f.pronta || f.fora ? '' : html`<div class="how-to">${rowTitle('info', 'Como configurar')}</div><ol class="instructions">${!ofHome().ha ? html`<li>Cole a chave do Gemini ou do ChatGPT mais abaixo.</li><li>Toque em Verificar de novo e escolha essa IA na lista.</li>` : html`
         <li>Com o ${site('https://www.nabucasa.com/', 'Home Assistant Cloud')}, a fala para texto já vem pronta.</li>
         <li>Sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer. Ele é de graça e roda em casa.</li>
         <li>Volte aqui, toque em Verificar de novo e escolha o motor na lista.</li>`}</ol>`}

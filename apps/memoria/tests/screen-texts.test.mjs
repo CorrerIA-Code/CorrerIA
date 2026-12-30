@@ -118,10 +118,10 @@ describe("1.121.0: letra que se lê", () => {
   const css = read("frontend/src/styles/styles.js");
   it("o cinza mais claro (--rv-faint) só em ícones e traços", () => {
     const uses = [...css.matchAll(/([^{}]+)\{[^{}]*?[^-]color:\s*var\(--rv-faint\)/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, "").trim());
-    assert.deepEqual(uses, [".grip", ".imp-opt > .i", ".icon-btn.mini", ".tseta", ".day-row > .i"]);
+    assert.deepEqual(uses, [".grip", ".imp-opt > .i", ".icon-btn.mini", ".tab-arrow", ".day-row > .i"]);
   });
   it("a caixa marcada e o horário que passou ficam apagados sem sumir", () => {
-    for (const s of [/\.chk-line\.done \.chk ~ \* \{[^}]*opacity: 0\.7;/, /\.day-row\.passou \.label \{\s*opacity: 0\.7;/]) assert.match(css, s);
+    for (const s of [/\.chk-line\.done \.chk ~ \* \{[^}]*opacity: 0\.7;/, /\.day-row\.over \.label \{\s*opacity: 0\.7;/]) assert.match(css, s);
   });
   it("a página abre com a logo, antes do memoria.js, e a frase de quem não abriu não encosta na borda", () => {
     const page = read("rootfs/app/www/index.html");
@@ -140,7 +140,7 @@ describe("1.121.0: os itens da lista", () => {
   };
   it("o nome da linha sai inteiro em toda lista: sem «…» e sem limite de linhas", () => {
     for (const s of [".block-row .label", ".shelf-grp > .grp-h b", ".sl-name", ".cover .sticker b"]) for (const p of ["text-overflow", "-webkit-line-clamp"]) assert.equal(isValid(s, p), "", `${s}: ${p}`);
-    assert.equal(isValid(".graf-bar-name > span", "text-overflow", graph), "", "nos Gráficos também");
+    assert.equal(isValid(".chart-bar-name > span", "text-overflow", graph), "", "nos Gráficos também");
   });
   it("a folha é «folha» em todo lugar, e não «trecho»", () => {
     assert.deepEqual([...app.matchAll(/"[^"\n]*\btrechos?\b[^"\n]*"/gi)].map((m) => m[0]), []);
@@ -156,9 +156,9 @@ describe("1.121.0: os itens da lista", () => {
     assert.ok(!/_selStart|data-sel-/.test(read("frontend/src/screens/pages.js")));
   });
   it("em Blocos, o que se procura é marcado só nos resultados (o keyboard-keys.js pula a .busca)", () => {
-    assert.match(app, /<div class="panel alto-lista busca">/);
-    assert.match(app, /<div class="sel-head busca">/);
-    assert.match(read("frontend/src/shared/keyboard-keys.js"), /const OUT_MARK = "[^"]*, \.busca,/);
+    assert.match(app, /<div class="panel upper-list search">/);
+    assert.match(app, /<div class="sel-head search">/);
+    assert.match(read("frontend/src/shared/keyboard-keys.js"), /const OUT_MARK = "[^"]*, \.search,/);
   });
   it("um bloco que não existe mais: o alto de sempre, com o Voltar e o título Blocos", () => {
     const t = method("_renderBlock", { html: (p, ...v) => p.raw.map((x, i) => x + (typeof v[i] === "string" ? v[i] : "")).join(""), icon: () => "", colorVars: () => "" });

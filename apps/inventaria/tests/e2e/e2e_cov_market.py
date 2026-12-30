@@ -81,10 +81,10 @@ async def body(r, p):
         F('GET', 'api/mercado\\\\?item=', { preco_medio: 777, preco_min: 600, preco_max: 900, resumo: 'Usados em bom estado', at: '2026-11-01T10:00:00',
           fontes: [{ url: 'https://exemplo.com.br/a', site: 'Exemplo' }, { url: 'https://b.exemplo.com.br' }] });
         T.openGrocery(it); await dorme(80);
-        res.push(sl().includes('Usados em bom estado'), sl().includes('Faixa encontrada') && sl().includes('preço médio de um usado no Brasil'), sl().includes('FontesExemplob.exemplo.com.br'), !topo().querySelector('[data-apagar]').hidden);
-        await clica('[data-apagar]', 80); await resp(0); res.push(sl().includes('Usados'));
-        F('DELETE', 'api/mercado\\\\?item=', { __erro: 'Não apagou' }); await clica('[data-apagar]', 80); await resp(1); res.push(sl().includes('Usados'));
-        F('DELETE', 'api/mercado\\\\?item=', {}); F('GET', '^api/mercado/todos$', MERC); T.IMARKET.id = it.id; await clica('[data-apagar]', 80); await resp(1); T.IMARKET.id = null;
+        res.push(sl().includes('Usados em bom estado'), sl().includes('Faixa encontrada') && sl().includes('preço médio de um usado no Brasil'), sl().includes('FontesExemplob.exemplo.com.br'), !topo().querySelector('[data-delete]').hidden);
+        await clica('[data-delete]', 80); await resp(0); res.push(sl().includes('Usados'));
+        F('DELETE', 'api/mercado\\\\?item=', { __erro: 'Não apagou' }); await clica('[data-delete]', 80); await resp(1); res.push(sl().includes('Usados'));
+        F('DELETE', 'api/mercado\\\\?item=', {}); F('GET', '^api/mercado/todos$', MERC); T.IMARKET.id = it.id; await clica('[data-delete]', 80); await resp(1); T.IMARKET.id = null;
         res.push(sl().includes('apagado'));
         F('POST', '^api/mercado$', { id: 'mj' }); F('DELETE', '^api/mercado/mj$', {});
         Fseq('GET', '^api/mercado/mj$', [{ stage: 'busy' }, { stage: 'done', mercado: { preco_medio: it.value + 111, at: '2026-12-01T10:00:00' } }]);
@@ -104,7 +104,7 @@ async def body(r, p):
         F('GET', '^api/mercado/ms$', { stage: 'error', msg: 'Sem anúncios' }); F('DELETE', '^api/mercado/ms$', {});
         T.openGrocery(it); await dorme(100); res.push(sl().includes('Sem anúncios')); await clica('[data-x]', 400);
         F('GET', '^api/mercado/ms$', { stage: 'done' }); F('GET', '^api/mercado/todos$', MERC);
-        T.openGrocery(it); await dorme(100); res.push(!!topo().querySelector('[data-slot="merc"] .par')); await clica('[data-x]', 400);
+        T.openGrocery(it); await dorme(100); res.push(!!topo().querySelector('[data-slot="merc"] .pair')); await clica('[data-x]', 400);
         F('GET', '^api/mercado/ms$', async () => { await dorme(250); return { stage: 'busy' }; });
         T.openGrocery(it); await dorme(80); await clica('[data-x]', 450); res.push(Fviu('DELETE api/mercado/ms'));
         F('GET', 'api/mercado\\\\?item=', async () => { await dorme(200); return {}; });
@@ -136,7 +136,7 @@ async def body(r, p):
           { url: 'https://produto.mercadolivre.com.br/MLB-1', site: 'produto.mercadolivre.com.br', titulo: 'Furadeira Exemplo', cond: 'usado', preco: 240, loja: 'Mercado Livre' },
           { url: 'https://loja.com.br/2', site: 'loja.com.br', cond: 'novo', preco: null, loja: 'Loja Ana' }] });
         T.openGrocery(it); await dorme(80);
-        const res = [topo().querySelector('.man-fontes-h').textContent, [...topo().querySelectorAll('.man-fontes li')].map((l) => l.textContent.replace(/\\s+/g, ' ').trim())];
+        const res = [topo().querySelector('.manual-sources-h').textContent, [...topo().querySelectorAll('.manual-sources li')].map((l) => l.textContent.replace(/\\s+/g, ' ').trim())];
         await clica('[data-x]', 400);
         const apis = T.S.apis; T.S.apis = { serpapi_mercado: true }; T.renderView(false); await dorme(50);
         res.push(document.querySelector('#p-merc .lead').textContent, toMarkup(T.researchSpecSheetHtml(T.IMARKET, { id: 'x' })).includes('pelos anúncios do Mercado Livre'));
@@ -178,7 +178,7 @@ async def body(r, p):
         F('POST', '^api/ai/item$', async (b) => { window.DICA = b.hint; await dorme(150); return { item: { name: 'Nome pela IA', details: 'Detalhes pela IA', cat: it.cat, value: it.value + 200,
           resumo: 'Primeiro parágrafo.\\n\\nSegundo\\ncom linha.' }, example: true }; });
         d.querySelector('[data-id-hint]').value = ' qual modelo? '; d.querySelector('[data-id-again]').click(); await dorme(20); d.querySelector('[data-id-again]').click();
-        await dorme(300); res.push(window.DICA, d.querySelectorAll('.id-resumo p').length, !!d.querySelector('.help'), d.querySelector('[name="useVal"]').checked);
+        await dorme(300); res.push(window.DICA, d.querySelectorAll('.id-summary p').length, !!d.querySelector('.help'), d.querySelector('[name="useVal"]').checked);
         d.querySelector('[data-id-hint]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await dorme(30);
         d.querySelector('[data-id-save]').click(); await dorme(50); res.push(!!topo());
         await dorme(300); d.querySelector('[name="name"]').value = '  '; d.querySelector('[data-id-save]').click(); await dorme(50); res.push(err.textContent);

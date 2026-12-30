@@ -20,10 +20,10 @@ with sync_playwright() as p:
     pg.click('[data-a="ia-de"][data-ini="texto"]'); pg.wait_for_timeout(400)
     pg.fill('#ia-txt', '15mil dinheiro\n21.500,00 Banco Lua\n\nTudo dinheiro da Carla'); pg.click('[data-a="ia-ler"]')
     # a leitura pela IA de mentira pode demorar mais que 2,6 s numa máquina ocupada (o GitHub): espera a conferência
-    pg.wait_for_function("() => { const h = document.querySelector('.folha-cab h2'); return h && h.textContent !== 'Lendo com IA'; }", timeout=20000)
-    is_equal(pg.inner_text('.folha-cab h2'), 'Conferir investimentos', 'conferir só investimentos')
+    pg.wait_for_function("() => { const h = document.querySelector('.dialog-header h2'); return h && h.textContent !== 'Lendo com IA'; }", timeout=20000)
+    is_equal(pg.inner_text('.dialog-header h2'), 'Conferir investimentos', 'conferir só investimentos')
     is_equal(pg.locator('[data-iai="contasel"]').count(), 0, 'nenhum lançamento para o caixa')
-    items = [it.inner_text().split('\n') for it in pg.locator('.ia-item').all()]
+    items = [it.inner_text().split('\n') for it in pg.locator('.ai-item').all()]
     is_equal([x[0] for x in items], ['Dinheiro', 'Banco Lua'], 'um investimento por valor')
     is_equal([[y for y in x if y.startswith('Novo investimento de')] for x in items], [['Novo investimento de Carla, com R$ 15.000,00'], ['Novo investimento de Carla, com R$ 21.500,00']], 'novos, da Carla, com o saldo lido ("15mil", "21.500,00")')
     pg.screenshot(path=f'{SP}/shots/so-invest.png')

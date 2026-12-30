@@ -121,7 +121,7 @@ async def body(r, p):
     await r.open(pg, "#/config/opcoes", "#p-garantia")
     await pg.click('label.switch:has([data-input="dev-aviso"])')
     await pg.locator(".toast", has_text="Aviso do prazo de devolver ligado").wait_for(timeout=5000)
-    await pg.wait_for_selector("#p-garantia .quem-p")
+    await pg.wait_for_selector("#p-garantia .who-p")
     s = r.data()["settings"]
     r.eq((s["devolver_aviso"], s.get("garantia_aviso") is True, s["garantia_para"]), (True, False, [ANA]), "só este aviso, para quem está na tela")
     await pg.click('[data-act="garantia-notify-test"]')

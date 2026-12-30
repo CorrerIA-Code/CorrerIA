@@ -189,7 +189,7 @@ export const MemoriaMixin = (Base) =>
 
     /**
      * The CorrerIA told whether its Conversa is open: it opening takes the sheet away (they share the place). The sheet fixed stays, under the
-     * Conversa (the .pn-junto of the wall-panel.js). The YouTube of the CorrerIA opening (youtube_aberto) takes the sheet away too, the same as the
+     * Conversa (the .wall-together of the wall-panel.js). The YouTube of the CorrerIA opening (youtube_aberto) takes the sheet away too, the same as the
      * Conversa, and so do its Spotify and its radio (spotify_aberto, radio_aberto); the sheet fixed stays, under it.
      */
     _memoConversation(before, now) {
@@ -357,7 +357,7 @@ export const MemoriaMixin = (Base) =>
       const blocks = full ? this._memoBlocks() : [];
       // Opened by the button inside the CorrerIA, with no block that opens by itself: says so in the place of the sheet
       if (full && this._memoInConversation() && this._memoAnswers() && !(m.trechos || []).length && !blocks.length)
-        return html`<div class="panel memo memo-full memo-vazia" id="memoria"><span class="sec-ic memo-ic">${icon("book-open")}</span><span>Nenhum bloco do MemorIA abre sozinho.</span></div>`;
+        return html`<div class="panel memo memo-full memo-empty" id="memoria"><span class="sec-ic memo-ic">${icon("book-open")}</span><span>Nenhum bloco do MemorIA abre sozinho.</span></div>`;
       if (!this._memoriaOn() || !m || !m.ligado || m.erro || (!(m.trechos || []).length && !(full && this._memoForce && blocks.length))) return nothing;
       // only the sheet that holds now (the MemorIA 1.14.0 may have none: the time of the one before is over); the next
       // ones only say when to ask again (memoNextChange)
@@ -390,7 +390,7 @@ export const MemoriaMixin = (Base) =>
             ${blocks.length >= 6
               ? html`<div class="memo-pick-search"><input class="memo-pick-inp" type="search" placeholder="Procurar" aria-label="Procurar bloco" .value=${this._memoPickerQ || ""} @input=${(e) => { this._memoPickerQ = e.target.value; this._memoArmReturn(); this.requestUpdate(); }}></div>`
               : nothing}
-            <div class="memo-pick-lista" role="presentation" data-resultados>
+            <div class="memo-pick-list" role="presentation" data-results>
             ${custom && list.length
               ? html`<button type="button" class="memo-pick-it memo-pick-back" data-resultado @click=${() => this._memoChooseBlock(null)}>${icon("clock")}<span class="memo-pick-txt"><b>Voltar para o horário</b><small>${list[0].bloco} · ${list[0].amanha ? "amanhã " : ""}${list[0].inicio}</small></span></button>`
               : nothing}
@@ -462,29 +462,29 @@ export const MemoriaMixin = (Base) =>
 
     /**
      * No mosaico do Agora, o _mosaic chama com `medir` false antes de medir (as 6 linhas de sempre) e true depois de esticar: a folha mostra as
-     * linhas que cabem no cartão (--memo-linhas) e, com o texto inteiro à vista, o Ver mais some (data-cabe).
+     * linhas que cabem no cartão (--memo-lines) e, com o texto inteiro à vista, o Ver mais some (data-fits).
      */
     _memoFill(measure) {
-      const p = this.renderRoot && this.renderRoot.querySelector(".now-grade .panel.memo");
+      const p = this.renderRoot && this.renderRoot.querySelector(".now-grid .panel.memo");
       if (!p) return;
-      p.removeAttribute("data-cabe");
+      p.removeAttribute("data-fits");
       const ink = p.querySelector(".memo-ink:not(.open):not(.empty)");
       if (!ink) return;
-      ink.style.removeProperty("--memo-linhas");
+      ink.style.removeProperty("--memo-lines");
       if (!measure) return;
-      ink.style.setProperty("--memo-linhas", "none"); // o texto inteiro, para saber a altura dele
+      ink.style.setProperty("--memo-lines", "none"); // o texto inteiro, para saber a altura dele
       const everything = ink.scrollHeight;
       const fits = ink.clientHeight;
-      if (everything <= fits + 1) return p.setAttribute("data-cabe", "");
+      if (everything <= fits + 1) return p.setAttribute("data-fits", "");
       const row = parseFloat(getComputedStyle(ink).lineHeight) || 28;
-      ink.style.setProperty("--memo-linhas", Math.max(1, Math.floor((fits + 1) / row)));
+      ink.style.setProperty("--memo-lines", Math.max(1, Math.floor((fits + 1) / row)));
     }
 
     /** The Fixar at the top of the sheet opened by the button, like the Fixar of the Conversa of the CorrerIA. */
     _renderMemoPin() {
       const f = this._memoPinned();
       const label = f ? "Soltar a folha" : "Fixar a folha aberta";
-      return html`<button class="memo-fixar ${f ? "on" : ""}" aria-pressed=${f ? "true" : "false"} aria-label=${label} title=${label} @click=${() => this._memoPin(!f)}>${icon("pin")}</button>`;
+      return html`<button class="memo-pin-button ${f ? "on" : ""}" aria-pressed=${f ? "true" : "false"} aria-label=${label} title=${label} @click=${() => this._memoPin(!f)}>${icon("pin")}</button>`;
     }
 
     /** Mais › Configurações › Integrações › MemorIA: Trechos no Agora (off by default), then whether it answers. */
@@ -499,7 +499,7 @@ export const MemoriaMixin = (Base) =>
       if (on && m && m.ligado) {
         const tone = !m.encontrado || m.fechado ? "off" : m.erro ? "warn" : "ok";
         const n = (m.trechos || []).length;
-        state = html`<div class="sub-op"><div class="sub-box"><div class="ai-state ${tone}" id="memoria-estado"><span class="dot"></span><div>
+        state = html`<div class="sub-op"><div class="sub-box"><div class="ai-state ${tone}" id="memoria-state"><span class="dot"></span><div>
           <b>${m.fechado ? "O MemorIA não está liberado para você" : !m.encontrado ? "MemorIA não encontrado" : m.erro ? "Não consegui falar com o MemorIA" : `Conectado ao MemorIA ${m.versao || ""}`}</b>
           <span>${m.fechado ? "As folhas só aparecem para quem abre o MemorIA." : !m.encontrado ? "Instale o MemorIA 1.13.0 ou mais novo no mesmo Home Assistant." : m.erro ? m.erro : n && m.trechos[0].agora ? `Agora: ${m.trechos[0].bloco}, desde ${m.trechos[0].inicio}.` : "Nada agora."}</span>
         </div></div></div></div>`;
@@ -513,7 +513,7 @@ export const MemoriaMixin = (Base) =>
         goBack(n);
       };
       const backRow = on
-        ? html`<div class="sub-op"><div class="sub-box"><div class="field" id="memoria-volta">
+        ? html`<div class="sub-op"><div class="sub-box"><div class="field" id="memoria-back">
             <span class="flabel">Voltar para a folha de agora</span>
             <div class="chip-row">${MEMO_BACK.map((n) => { const on = !other.on && back === n; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => ready(n)}>${icon("hourglass")}<span>${n} min</span></button>`; })}${other.botao}</div>
             ${other.linha}
@@ -694,7 +694,7 @@ export const memoriaStyles = css`
     padding: 8px 14px 14px 50px;
     font-family: var(--rv-body);
   }
-  .memo-pick-lista {
+  .memo-pick-list {
     display: contents;
   }
   .memo-pick-search {
@@ -819,7 +819,7 @@ export const memoriaStyles = css`
   }
   /* O Fixar da folha aberta pelo botão é o da Conversa do CorrerIA na Tela cheia: só o alfinete, num círculo de 40 px, o fundo na cor do bloco
      clarinha e, fixado, cheio */
-  .memo-fixar {
+  .memo-pin-button {
     display: grid;
     place-items: center;
     flex: none;
@@ -833,15 +833,15 @@ export const memoriaStyles = css`
     font: inherit;
     cursor: pointer;
   }
-  .memo-fixar .i {
+  .memo-pin-button .i {
     width: 20px;
     height: 20px;
   }
-  .memo-fixar.on {
+  .memo-pin-button.on {
     color: var(--paper);
     background: var(--ci);
   }
-  .memo-vazia {
+  .memo-empty {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -994,32 +994,32 @@ export const memoriaStyles = css`
       margin-right: 6px;
     }
     /* No mosaico do Agora, a folha enche o cartão (esticado até o mais comprido da linha) e o Ver mais fica no fim; as linhas que cabem são o
-       --memo-linhas do _memoEncher */
-    .now-grade.mosaico > .panel.memo {
+       --memo-lines do _memoEncher */
+    .now-grid.mosaic > .panel.memo {
       display: flex;
       flex-direction: column;
     }
-    .now-grade.mosaico > .panel.memo > .memo-pad {
+    .now-grid.mosaic > .panel.memo > .memo-pad {
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
     }
-    .now-grade.mosaico > .panel.memo .memo-leaf {
+    .now-grid.mosaic > .panel.memo .memo-leaf {
       flex: 1 1 auto;
     }
-    .now-grade.mosaico > .panel.memo .memo-ink {
+    .now-grid.mosaic > .panel.memo .memo-ink {
       flex: 1 1 auto;
       min-height: 0;
-      -webkit-line-clamp: var(--memo-linhas, 6);
+      -webkit-line-clamp: var(--memo-lines, 6);
     }
-    .now-grade.mosaico > .panel.memo .memo-ink.open {
+    .now-grid.mosaic > .panel.memo .memo-ink.open {
       -webkit-line-clamp: unset;
     }
-    .now-grade.mosaico > .panel.memo > .memo-more {
+    .now-grid.mosaic > .panel.memo > .memo-more {
       align-self: flex-start;
     }
-    .now-grade.mosaico > .panel.memo[data-cabe] > .memo-more {
+    .now-grid.mosaic > .panel.memo[data-fits] > .memo-more {
       display: none;
     }
     a.memo-pad:hover .memo-name {

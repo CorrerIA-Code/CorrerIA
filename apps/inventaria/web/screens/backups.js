@@ -60,7 +60,7 @@ async function listDialog(o) {
   let list = [];
   const load = async () => { try { // Também pelo Tentar de novo
     list = await o.ler();
-    draw(list.length ? html`<ul class="opts bk-lista${o.classe || ""}">${list.map((x, i) => {
+    draw(list.length ? html`<ul class="opts bk-list${o.classe || ""}">${list.map((x, i) => {
       const [upward, low, hint] = o.linha(x), [iconName, name, label] = o.botao(x);
       return html`<li><div class="ot"><b>${upward}</b><span title=${hint || nothing}>${low}</span></div>
           <div class="oa"><button type="button" class="btn sm" aria-label=${label || nothing} ${attrs({ [`data-${o.marca}`]: i })}>${ic(iconName, "sm")}${name}</button></div></li>`;
@@ -96,7 +96,7 @@ export function openVersions() {
 // fotos, os anexos, o gosto e as datas)
 const DELETED_IC = { vendido: "tag", comodo: "rooms", bens: "home", consumiveis: "drop" };
 export function openDeleted() {
-  return listDialog({ titulo: "Apagados", icone: "rotate-ccw", slot: "apagados", classe: " apagados", marca: "volta", botao: (x) => ["rotate-ccw", "Trazer de volta", `Trazer de volta: ${x.nome}`],
+  return listDialog({ titulo: "Apagados", icone: "rotate-ccw", slot: "apagados", classe: " deleted", marca: "volta", botao: (x) => ["rotate-ccw", "Trazer de volta", `Trazer de volta: ${x.nome}`],
     ler: async () => (await API.get("api/apagados")).apagados || [], vazia: () => "Nada apagado nos últimos 30 dias.",
     linha: (x) => [html`${oti(DELETED_IC[x.tipo] || DELETED_IC[x.area] || "package")}<span>${x.nome}</span>`,
       [{ comodo: "Cômodo", vendido: "Vendidos" }[x.tipo] || x.comodo, `${x.junto ? "juntado" : "apagado"} em ${noYear(warBr(x.em))}`].filter(Boolean).join(" · ")],
@@ -134,10 +134,10 @@ async function importFiles(files) {
   const entry = openDialog({
     cls: "modal narrow", label: "Importando inventário",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("upload", `Importando inventário`)}</h2></div>
-        <div class="dlg-b"><p class="env-nome"><b data-name>${many ? plural(files.length, "arquivo", "arquivos") : files[0].name}</b></p>
-          <div class="prog" role="progressbar" aria-label="Progresso do envio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <div class="dlg-b"><p class="env-name"><b data-name>${many ? plural(files.length, "arquivo", "arquivos") : files[0].name}</b></p>
+          <div class="program" role="progressbar" aria-label="Progresso do envio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
           <p class="muted env-st" data-st>Preparando o envio…</p>
-          <p class="muted env-dica">Deixe esta tela aberta até terminar.</p></div>
+          <p class="muted env-tip">Deixe esta tela aberta até terminar.</p></div>
         <div class="dlg-f"><button type="button" class="btn" data-x>${ic("close")}Cancelar</button></div></div>`,
     guard: async () => {
       if (done) return true;
@@ -151,7 +151,7 @@ async function importFiles(files) {
     },
   });
   const dlg = entry.dlg;
-  const st = $("[data-st]", dlg), bar = $(".prog", dlg), xbtn = $("[data-x]", dlg), nameEl = $("[data-name]", dlg);
+  const st = $("[data-st]", dlg), bar = $(".program", dlg), xbtn = $("[data-x]", dlg), nameEl = $("[data-name]", dlg);
   const setProg = (p) => { bar.firstElementChild.style.width = `${Math.min(100, p * 100).toFixed(1)}%`; bar.setAttribute("aria-valuenow", String(Math.round(p * 100))); };
   xbtn.addEventListener("click", () => requestClose(entry));
   try { lock = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch { lock = null; }

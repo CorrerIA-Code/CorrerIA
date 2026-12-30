@@ -25,10 +25,10 @@ export const hasTopics = e => !!setting(e).ligado && (e || {}).ia_on !== false;
 export function topicsCard(e) {
   const on = !!setting(e).ligado;
   return html`<section class="card" id="follow-topics">${hdr('newspaper', 'Acompanhar assuntos')}
-      <div class="linha-sw"><div>${rowTitle('newspaper', NAME)}<span>Escolha um assunto, como um jogo, um autor ou um concurso. A IA pesquisa de tempos em tempos e conta só a novidade.</span></div>
+      <div class="line-sw"><div>${rowTitle('newspaper', NAME)}<span>Escolha um assunto, como um jogo, um autor ou um concurso. A IA pesquisa de tempos em tempos e conta só a novidade.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="tp-on" role="switch" aria-checked="${on}" aria-label="${NAME}"></button></div>
       ${on ? html`<div class="sub-op"><div class="sub-box">${setting(e).pesquisa ? '' : html`<div class="status manual"><span>Nenhuma IA daqui pesquisa na internet. Ligue o Claude, o Gemini ou o ChatGPT nesta tela. Com outra IA, ligue também o Tavily.</span></div>`}
-        <span class="dica">A lista fica em Mais › Assuntos acompanhados.</span></div></div>` : ''}</section>`;
+        <span class="tip-text">A lista fica em Mais › Assuntos acompanhados.</span></div></div>` : ''}</section>`;
 }
 
 /* ---------- Mais › Assuntos acompanhados */
@@ -47,7 +47,7 @@ const host = link => new URL(link).hostname.replace(/^www\./, '');
 const dayOf = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 function newsItem(n) {
-  const taste = (value, icon, name) => html`<button class="btn out peq${n.gosto === value ? ' on' : ''}" data-a="tp-taste" data-v="${n.id}" data-taste="${value}" aria-pressed="${n.gosto === value}">${ic(icon, 'ic-s')}${name}</button>`;
+  const taste = (value, icon, name) => html`<button class="btn out small${n.gosto === value ? ' on' : ''}" data-a="tp-taste" data-v="${n.id}" data-taste="${value}" aria-pressed="${n.gosto === value}">${ic(icon, 'ic-s')}${name}</button>`;
   return html`<li class="tp-news"><a href="${n.link}" target="_blank" rel="noopener noreferrer">${together(n.nome)}${ic('external-link', 'ic-s')}</a><span class="t">${together(n.porque)}</span>
       <small>${[host(n.link), n.quando && `saiu em ${dayOf(n.quando)}`].filter(Boolean).join(' · ')}</small>
       <div class="tp-taste">${taste('gostei', 'heart', 'Gostei')}${taste('dispenso', 'thumbs-down', 'Não me interessa')}</div></li>`;
@@ -56,29 +56,29 @@ function newsItem(n) {
 const isOpen = (key, first) => { const kept = (S.trackOpen || {})[key]; return kept == null ? first : kept; };
 function newsOf(t) {
   const now = t.novidades.slice(0, t.trouxe), before = t.novidades.slice(t.trouxe), stopped = t.grupo === 'pausado', key = t.id + '-antes';
-  return html`<details class="uso-ult trk-hist" data-v="${t.id}" ?open=${live(isOpen(t.id, t.grupo === 'novas'))}><summary>${ic('chev', 'ic-s')}${ic('newspaper', 'ic-s')}Novidades${t.novidades.length ? ` (${t.novidades.length})` : ''}</summary>
-      ${now.length ? html`<ul>${now.map(newsItem)}</ul>` : t.novidades.length ? '' : html`<p class="vazio">Nenhuma novidade até agora.</p>`}
-      ${before.length ? html`<details class="uso-ult trk-hist" data-v="${key}" ?open=${live(isOpen(key, false))}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Das outras buscas (${before.length})</summary><ul>${before.map(newsItem)}</ul></details>` : ''}
-      <div class="dados-acoes dois tp-do">${stopped ? '' : html`<button class="btn out" data-a="tp-search" data-v="${t.id}" ?disabled=${t.buscando} aria-busy=${t.buscando ? 'true' : nothing}>${ic('refresh', 'ic-s')}${t.buscando ? 'Buscando…' : 'Buscar agora'}</button>`}
+  return html`<details class="usage-last trk-hist" data-v="${t.id}" ?open=${live(isOpen(t.id, t.grupo === 'novas'))}><summary>${ic('chev', 'ic-s')}${ic('newspaper', 'ic-s')}Novidades${t.novidades.length ? ` (${t.novidades.length})` : ''}</summary>
+      ${now.length ? html`<ul>${now.map(newsItem)}</ul>` : t.novidades.length ? '' : html`<p class="empty-text">Nenhuma novidade até agora.</p>`}
+      ${before.length ? html`<details class="usage-last trk-hist" data-v="${key}" ?open=${live(isOpen(key, false))}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}Das outras buscas (${before.length})</summary><ul>${before.map(newsItem)}</ul></details>` : ''}
+      <div class="data-actions two-cols tp-do">${stopped ? '' : html`<button class="btn out" data-a="tp-search" data-v="${t.id}" ?disabled=${t.buscando} aria-busy=${t.buscando ? 'true' : nothing}>${ic('refresh', 'ic-s')}${t.buscando ? 'Buscando…' : 'Buscar agora'}</button>`}
         <button class="btn out" data-a="tp-pause" data-v="${t.id}">${ic(stopped ? 'play' : 'pause', 'ic-s')}${stopped ? 'Voltar a acompanhar' : 'Pausar'}</button></div></details>`;
 }
 function row(t) {
   const waits = t.grupo === 'espera', quiet = t.sites.filter(s => s.calado).map(s => s.endereco), name = upper(t.assunto);
-  return html`<li data-topic="${t.id}"><span><b>${name}</b><small class="${t.grupo === 'erro' ? 'erro' : ''}">${together(t.frase)}</small><small>${about(t)}</small>
+  return html`<li data-topic="${t.id}"><span><b>${name}</b><small class="${t.grupo === 'erro' ? 'error' : ''}">${together(t.frase)}</small><small>${about(t)}</small>
         ${waits && (t.interessa || t.sites.length) ? html`<small>${[t.interessa, t.sites.map(s => s.endereco).join(', ')].filter(Boolean).join(' · ')}</small>` : ''}${t.resto ? html`<small>${t.resto}</small>` : ''}
         ${quiet.length ? html`<small>Nada veio de ${quiet.join(' nem de ')} nas últimas buscas. Confira o endereço em Editar.</small>` : ''}</span>
-      <button class="bt-icone" data-a="tp-edit" data-v="${t.id}" aria-label="Editar ${name}" title="Editar">${ic('pencil', 'ic-s')}</button>
-      <button class="bt-icone" data-a="tp-delete" data-v="${t.id}" aria-label="Apagar ${name}" title="Apagar">${ic('trash', 'ic-s')}</button>${waits ? html`<div class="dados-acoes tp-approve"><button class="btn out" data-a="tp-approve" data-v="${t.id}">${ic('check', 'ic-s')}Acompanhar</button></div>` : newsOf(t)}</li>`;
+      <button class="bt-icon" data-a="tp-edit" data-v="${t.id}" aria-label="Editar ${name}" title="Editar">${ic('pencil', 'ic-s')}</button>
+      <button class="bt-icon" data-a="tp-delete" data-v="${t.id}" aria-label="Apagar ${name}" title="Apagar">${ic('trash', 'ic-s')}</button>${waits ? html`<div class="data-actions tp-approve"><button class="btn out" data-a="tp-approve" data-v="${t.id}">${ic('check', 'ic-s')}Acompanhar</button></div>` : newsOf(t)}</li>`;
 }
 export function topicsScreen() {
   const T = S.topics, top = screenTop(TITLE, 'Mais'), missing = WAS_MISSING.assuntos ? cardAgain('assuntos') : '';
-  if (!T) return chunks([top, missing || html`<p class="vazio">Abrindo…</p>`]);
+  if (!T) return chunks([top, missing || html`<p class="empty-text">Abrindo…</p>`]);
   const cards = GROUPS.map(([g, icon, name]) => { const L = T.itens.filter(t => t.grupo === g); return L.length ? html`<section class="card" id="tp-${g}">${hdr(icon, name)}<ul class="zips">${L.map(row)}</ul></section>` : ''; });
   const stopped = T.itens.filter(t => t.grupo === 'pausado');
   return html`${top}${missing}${T.falta ? html`<section class="card" id="tp-notice"><div class="status manual"><span>${T.falta}</span></div></section>` : ''}
-      ${T.itens.length ? chunks([foldAllBt('.card > .rot'), cards]) : html`<section class="card"><p class="vazio">Nenhum assunto acompanhado. Toque em Acompanhar assunto e escreva o primeiro.</p></section>`}
-      ${stopped.length ? html`<section class="card" id="tp-pausado"><details class="uso-ult trk-hist" data-v="pausados" ?open=${live(isOpen('pausados', false))}><summary>${ic('chev', 'ic-s')}${ic('pause', 'ic-s')}Pausados (${stopped.length})</summary><ul class="zips">${stopped.map(row)}</ul></details></section>` : ''}
-      <div class="dados-acoes nova-fim"><button class="btn nova" data-a="tp-new">${ic('plus', 'ic-s')}Acompanhar assunto</button></div>`;
+      ${T.itens.length ? chunks([foldAllBt('.card > .rot'), cards]) : html`<section class="card"><p class="empty-text">Nenhum assunto acompanhado. Toque em Acompanhar assunto e escreva o primeiro.</p></section>`}
+      ${stopped.length ? html`<section class="card" id="tp-pausado"><details class="usage-last trk-hist" data-v="pausados" ?open=${live(isOpen('pausados', false))}><summary>${ic('chev', 'ic-s')}${ic('pause', 'ic-s')}Pausados (${stopped.length})</summary><ul class="zips">${stopped.map(row)}</ul></details></section>` : ''}
+      <div class="data-actions new-end"><button class="btn new-button" data-a="tp-new">${ic('plus', 'ic-s')}Acompanhar assunto</button></div>`;
 }
 
 /* ---------- a janela. S.topic: {id, assunto, interessa, sites, cada, other, dia, hora, recebe, onde}; o que se escreve fica no S.num até salvar */
@@ -106,29 +106,29 @@ function openTopic(id) {
 const radio = (action, value, on, icon, name) => html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${action}" data-v="${value}">${ic(icon, 'ic-s')}${name}</button>`;
 function sitesField(X) {
   const hint = (s, i) => (s.calado ? 'Nada veio deste site nas últimas buscas. O endereço pode estar errado.' : !address(X, i) ? `Não achei o endereço de «${s.nome}». Escreva aqui em cima.` : s.found ? `Confira se este é o endereço de «${s.nome}».` : '');
-  return html`<div class="campo" id="tp-sites">${rowTitle('globe', 'Sites de preferência')}
-      ${X.sites.map((s, i) => html`<div class="ch-ed-nova tp-site"><input id="tp-addr-${i}" class="inp" type="text" inputmode="url" data-escrito maxlength="253" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço de ${s.nome}" placeholder="exemplo.com.br" .value=${valorVivo(typed('tp-addr-' + i, s.endereco))}>
-        <button class="bt-icone" data-a="tp-site-remove" data-v="${i}" aria-label="Tirar ${s.nome}" title="Tirar">${ic('x', 'ic-s')}</button></div>${hint(s, i) ? html`<span class="dica">${hint(s, i)}</span>` : ''}`)}
-      <div class="ch-ed-nova tp-site"><input id="tp-site" class="inp" type="text" data-escrito maxlength="253" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Outro site" placeholder="moddb" .value=${valorVivo(typed('tp-site', ''))}>
+  return html`<div class="form-field" id="tp-sites">${rowTitle('globe', 'Sites de preferência')}
+      ${X.sites.map((s, i) => html`<div class="ch-ed-new tp-site"><input id="tp-addr-${i}" class="inp" type="text" inputmode="url" data-escrito maxlength="253" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço de ${s.nome}" placeholder="exemplo.com.br" .value=${valorVivo(typed('tp-addr-' + i, s.endereco))}>
+        <button class="bt-icon" data-a="tp-site-remove" data-v="${i}" aria-label="Tirar ${s.nome}" title="Tirar">${ic('x', 'ic-s')}</button></div>${hint(s, i) ? html`<span class="tip-text">${hint(s, i)}</span>` : ''}`)}
+      <div class="ch-ed-new tp-site"><input id="tp-site" class="inp" type="text" data-escrito maxlength="253" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Outro site" placeholder="moddb" .value=${valorVivo(typed('tp-site', ''))}>
         <button class="btn out" data-a="tp-site-add" ?disabled=${S.siteAdding} aria-busy=${S.siteAdding ? 'true' : nothing}>${ic('plus', 'ic-s')}${S.siteAdding ? 'Procurando…' : 'Adicionar'}</button></div>
-      <span class="dica">${X.sites.length ? 'São duas buscas de cada vez: uma nesses sites e outra no resto da internet. Para ficar só neles, escreva «só nesses sites» em O que interessa.' : 'Escreva o nome ou o endereço, um por vez. O que sair nesses sites vem primeiro na lista.'}</span></div>`;
+      <span class="tip-text">${X.sites.length ? 'São duas buscas de cada vez: uma nesses sites e outra no resto da internet. Para ficar só neles, escreva «só nesses sites» em O que interessa.' : 'Escreva o nome ou o endereço, um por vez. O que sair nesses sites vem primeiro na lista.'}</span></div>`;
 }
 export function topicBody() {
   const X = S.topic, T = S.topics || {}, busy = !!S.topicSaving, days = Number(typed('tp-days', X.cada)), off = T.telegram && X.onde !== 'celular' ? ((S.avisoPessoas || {}).pessoas || []).filter(p => receivers(X).includes(p.id) && !T.telegram.includes(p.id)).map(p => p.nome) : [];
-  return html`<div class="campo">${label('tp-subject', 'newspaper', 'Assunto')}<input id="tp-subject" class="inp" type="text" data-escrito maxlength="120" aria-required="true" autocomplete="off" placeholder="mods novos de Half-Life 2" .value=${valorVivo(typed('tp-subject', X.assunto))}></div>
-      <div class="campo">${label('tp-want', 'target', 'O que interessa')}<textarea id="tp-want" class="inp" rows="2" data-escrito maxlength="400" placeholder="só os que já dá para baixar" .value=${valorVivo(typed('tp-want', X.interessa))}></textarea>
-        <span class="dica">A IA conta tudo o que achar. Para receber menos, escreva aqui: «no máximo 3».</span></div>
+  return html`<div class="form-field">${label('tp-subject', 'newspaper', 'Assunto')}<input id="tp-subject" class="inp" type="text" data-escrito maxlength="120" aria-required="true" autocomplete="off" placeholder="mods novos de Half-Life 2" .value=${valorVivo(typed('tp-subject', X.assunto))}></div>
+      <div class="form-field">${label('tp-want', 'target', 'O que interessa')}<textarea id="tp-want" class="inp" rows="2" data-escrito maxlength="400" placeholder="só os que já dá para baixar" .value=${valorVivo(typed('tp-want', X.interessa))}></textarea>
+        <span class="tip-text">A IA conta tudo o que achar. Para receber menos, escreva aqui: «no máximo 3».</span></div>
       ${sitesField(X)}
-      <div class="campo" id="tp-every">${rowTitle('calendar', 'De quanto em quanto tempo')}<div class="chips-tempo" role="radiogroup" aria-label="De quanto em quanto tempo">${EVERY.map(([n, name]) => radio('tp-every', n, !X.other && X.cada === n, 'calendar', name))}${radio('tp-every', 'other', X.other, 'pencil', 'Outro')}</div>
-        ${X.other ? html`<input id="tp-days" class="inp tp-days" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Dias" placeholder="Dias" .value=${valorVivo(typed('tp-days', X.cada || ''))}><span class="dica">De 1 a ${MAX_DAYS} dias.</span>` : ''}
-        ${T.quem ? html`<span class="dica">Quem pesquisa é ${T.quem}. Cada busca gasta um pouco da chave.</span>` : ''}</div>
-      ${X.other && days < 7 ? '' : html`<div class="campo" id="tp-weekday">${rowTitle('calendar-days', 'Dia da semana')}<div class="chips-tempo sete" data-sc-grade role="group" aria-label="Dia da semana">${WEEKDAYS.map(([name, whole], i) => html`<button class="chip${X.dia === i ? ' on' : ''}" data-a="tp-weekday" data-v="${i}" aria-pressed="${X.dia === i}" aria-label="${whole}">${name}</button>`)}</div>
-        <span class="dica">Se tanto faz, deixe sem marcar.</span></div>`}
-      <div class="campo">${label('tp-hour', 'clock', 'Horário')}<select id="tp-hour" class="inp" data-tp-hour aria-label="Horário">${HOURS.concat(HOURS.includes(X.hora) ? [] : [X.hora]).sort().map(h => html`<option value="${h}" .selected=${live(h === X.hora)}>${h}</option>`)}</select></div>
+      <div class="form-field" id="tp-every">${rowTitle('calendar', 'De quanto em quanto tempo')}<div class="chips-time" role="radiogroup" aria-label="De quanto em quanto tempo">${EVERY.map(([n, name]) => radio('tp-every', n, !X.other && X.cada === n, 'calendar', name))}${radio('tp-every', 'other', X.other, 'pencil', 'Outro')}</div>
+        ${X.other ? html`<input id="tp-days" class="inp tp-days" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Dias" placeholder="Dias" .value=${valorVivo(typed('tp-days', X.cada || ''))}><span class="tip-text">De 1 a ${MAX_DAYS} dias.</span>` : ''}
+        ${T.quem ? html`<span class="tip-text">Quem pesquisa é ${T.quem}. Cada busca gasta um pouco da chave.</span>` : ''}</div>
+      ${X.other && days < 7 ? '' : html`<div class="form-field" id="tp-weekday">${rowTitle('calendar-days', 'Dia da semana')}<div class="chips-time seven-cols" data-choice-grid role="group" aria-label="Dia da semana">${WEEKDAYS.map(([name, whole], i) => html`<button class="chip${X.dia === i ? ' on' : ''}" data-a="tp-weekday" data-v="${i}" aria-pressed="${X.dia === i}" aria-label="${whole}">${name}</button>`)}</div>
+        <span class="tip-text">Se tanto faz, deixe sem marcar.</span></div>`}
+      <div class="form-field">${label('tp-hour', 'clock', 'Horário')}<select id="tp-hour" class="inp" data-tp-hour aria-label="Horário">${HOURS.concat(HOURS.includes(X.hora) ? [] : [X.hora]).sort().map(h => html`<option value="${h}" .selected=${live(h === X.hora)}>${h}</option>`)}</select></div>
       ${whoGets({ para: receivers(X) }, 'tp-person', 'tp-test', 'Escolha quem recebe.')}
-      ${T.telegram ? html`<div class="campo" id="tp-where">${rowTitle('bell', 'Onde chega')}<div class="chips-tempo tres" role="radiogroup" aria-label="Onde chega">${WHERE.map(([v, icon, name]) => radio('tp-where', v, X.onde === v, icon, name))}</div>
-        ${off.length ? html`<span class="dica">Falta ligar o Telegram de ${off.join(' e de ')}, em Mais › Configurações › Integrações › Telegram.</span>` : ''}</div>` : ''}
-      <div class="jn-pe"><div class="dados-acoes${X.id ? ' pe-apagar' : ' dois outro-pe'}">${X.id ? html`<button class="btn perigo so-ic" data-a="tp-delete" data-v="${X.id}" aria-label="Apagar assunto" title="Apagar assunto">${ic('trash', 'ic-s')}</button>` : html`<button class="btn out outro" data-a="tp-save-more" ?disabled=${busy}>${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}
+      ${T.telegram ? html`<div class="form-field" id="tp-where">${rowTitle('bell', 'Onde chega')}<div class="chips-time three-cols" role="radiogroup" aria-label="Onde chega">${WHERE.map(([v, icon, name]) => radio('tp-where', v, X.onde === v, icon, name))}</div>
+        ${off.length ? html`<span class="tip-text">Falta ligar o Telegram de ${off.join(' e de ')}, em Mais › Configurações › Integrações › Telegram.</span>` : ''}</div>` : ''}
+      <div class="window-footer"><div class="data-actions${X.id ? ' footer-delete' : ' two-cols other-footer'}">${X.id ? html`<button class="btn risk only-ic" data-a="tp-delete" data-v="${X.id}" aria-label="Apagar assunto" title="Apagar assunto">${ic('trash', 'ic-s')}</button>` : html`<button class="btn out other" data-a="tp-save-more" ?disabled=${busy}>${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}
         <button class="btn pri" data-a="tp-save" ?disabled=${busy} aria-busy=${busy ? 'true' : nothing}>${ic(X.id ? 'check' : 'plus', 'ic-s')}${X.id ? 'Salvar' : 'Adicionar'}</button></div></div>`;
 }
 
@@ -168,7 +168,7 @@ async function save(another) {
     if (another) {
       const { cada: each, other, dia: day, hora: time, recebe: receives, onde: where } = X;
       openTopic(''); Object.assign(S.topic, { cada: each, other, dia: day, hora: time, recebe: receives, onde: where }); S.topic.orig = signature(S.topic);
-      const box = document.querySelector('#janela .janela'); if (box) box.scrollTop = 0;
+      const box = document.querySelector('#window .window'); if (box) box.scrollTop = 0;
     } else closeTopic();
     toast(another ? 'Adicionado. Pode adicionar o próximo.' : X.id ? 'Assunto salvo' : 'Adicionado. A primeira busca começou.');
   } catch (err) { failed = err.message; }

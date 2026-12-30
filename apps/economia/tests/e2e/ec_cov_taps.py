@@ -14,8 +14,8 @@ OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados", "farmacias"], "usar_ia": True, "ia": {"entidade": "ai_task.exemplo"},
        "lista": [{"produto": "Arroz de Exemplo"}], "descontos": {"merc-azul": {"pct": 5, "como": "cartão"}}}
 
-CONTAINERS = ["fotoPrev", "chatMenu", "chatSug", "chatMsgs", "repAgoraLista", "lojasCats", "lojasAbas", "cupPrev", "cupLista", "cores", "tema",
-              "memLista", "pNuncaProd", "v-mais", "lado", "histLista", "wish", "rotParadas"]
+CONTAINERS = ["photo-prev", "chatMenu", "chatSug", "chatMsgs", "restock-now-list", "stores-cats", "stores-tabs", "coupon-prev", "coupon-list", "colors", "theme",
+              "mem-list", "household-never-prod", "v-mais", "sidebar", "hist-list", "wish", "route-stops"]
 
 
 async def main():
@@ -30,8 +30,8 @@ async def main():
             r = await pg.evaluate("""(ids) => { const T = ECO_T, v0 = T.ui.view, falta = [];
               ids.forEach((id) => { const el = document.getElementById(id); if (!el){ falta.push(id); return; }
                 el.dispatchEvent(new MouseEvent('click', {bubbles: true})); });
-              const ci = document.getElementById('cupItens'); const x = document.createElement('input'); ci.appendChild(x); x.dispatchEvent(new Event('change', {bubbles: true})); x.remove();
-              const lc = document.getElementById('lojasCats'); const f = document.createElement('form'); lc.appendChild(f); f.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true})); f.remove();
+              const ci = document.getElementById('coupon-items'); const x = document.createElement('input'); ci.appendChild(x); x.dispatchEvent(new Event('change', {bubbles: true})); x.remove();
+              const lc = document.getElementById('stores-cats'); const f = document.createElement('form'); lc.appendChild(f); f.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true})); f.remove();
               return [falta, T.ui.view === v0]; }""", CONTAINERS)
             check(r == [[], True], f"os toques fora dos botões ({r})")
 
@@ -44,8 +44,8 @@ async def main():
             check(r == ["lista|", "mais|lojas", "mais|config", "mais|config", "ofertas|", "farmacias"], f"os atalhos ({r})")
 
             # -- a aba de lojas com a busca escrita
-            r = await pg.evaluate("""() => { const T = ECO_T; T.goTo('mais', 'lojas'); T.STORE_TERM = 'azul'; document.getElementById('lojaBusca').value = 'azul';
-              const b = document.querySelector('#lojasAbas [data-loja-aba]'); b.click(); const r = [T.STORE_TERM, document.getElementById('lojaBusca').value]; T.goTo('lista'); return r; }""")
+            r = await pg.evaluate("""() => { const T = ECO_T; T.goTo('mais', 'lojas'); T.STORE_TERM = 'azul'; document.getElementById('store-search').value = 'azul';
+              const b = document.querySelector('#stores-tabs [data-loja-aba]'); b.click(); const r = [T.STORE_TERM, document.getElementById('store-search').value]; T.goTo('lista'); return r; }""")
             check(r == ["", ""], f"a aba das lojas limpa a busca ({r})")
 
             # -- as janelas de Versões e Backups: o toque fora de botão e o botão sem ação
@@ -56,11 +56,11 @@ async def main():
             # -- a pergunta de salvar: o toque fora dela, o fundo da janela com mudança e o Esc com ela aberta; o Tirar do desconto
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [];
               T.openDialog('Exemplo', 'mp-dados', Object.assign(document.createElement('input'), {id: 'xCampo', value: 'a'})); T.DLG.foto = T.photoJn(); document.getElementById('xCampo').value = 'b';
-              const jn = document.getElementById('janela'); jn.dispatchEvent(new MouseEvent('click', {bubbles: true})); const s = document.getElementById('sairJn'); r.push(s.hidden);
+              const jn = document.getElementById('window'); jn.dispatchEvent(new MouseEvent('click', {bubbles: true})); const s = document.getElementById('leave-window'); r.push(s.hidden);
               s.dispatchEvent(new MouseEvent('click', {bubbles: true})); r.push(s.hidden);
               jn.dispatchEvent(new MouseEvent('click', {bubbles: true})); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); r.push(s.hidden, !!T.DLG);
               T.DLG.foto = null; T.closeDialog(); await dorme(200);
-              T.goTo('mais', 'lojas'); T.openDiscount('merc-azul'); await dorme(50); document.getElementById('descTirar').click(); await dorme(200);
+              T.goTo('mais', 'lojas'); T.openDiscount('merc-azul'); await dorme(50); document.getElementById('discount-remove').click(); await dorme(200);
               r.push(!!(T.state.descontos || {})['merc-azul'], T.DLG); T.goTo('lista'); return r; }""")
             check(r[:4] == [False, True, True, True], f"a pergunta de salvar ({r[:4]})")
             check(r[4] is False and r[5] is None, f"o Tirar do desconto fixo ({r[4:]})")

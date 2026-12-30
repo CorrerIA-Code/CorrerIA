@@ -1,7 +1,7 @@
 """GerencIA 1.119.0, três padrões da família:
 
 - «Toda busca igual»: dentro de todo campo de busca, só «Procurar»; o nome para o leitor
-  de tela diz o quê. Aqui as duas buscas (a de Invest e a rápida, o search_field) já tinham o mesmo visual, o .busca.
+  de tela diz o quê. Aqui as duas buscas (a de Invest e a rápida, o search_field) já tinham o mesmo visual, o .search.
 - «Campo obrigatório» (no computador o foco vai para ele; no celular, nunca sozinho): o valor de um lançamento, de um
   investimento, de uma transferência e da cobrança anual, a taxa, o de quem, o nome de um banco, de uma categoria, de um
   benefício, de uma meta e de um fixo novo, e a senha de um PDF.
@@ -56,15 +56,15 @@ class Search(unittest.TestCase):
         self.assertIn("searchField('mem', 'Procurar na memória'", APP)
 
     def test_o_mesmo_visual_nas_duas(self):
-        self.assertIn('<div class="busca inv-busca">', APP)
-        self.assertIn('<div class="busca busca-rapida">', APP)
-        self.assertRegex(CSS, r"\.busca \{[^}]*background: var\(--card-2\)")
+        self.assertIn('<div class="search invest-search">', APP)
+        self.assertIn('<div class="search search-quick">', APP)
+        self.assertRegex(CSS, r"\.search \{[^}]*background: var\(--card-2\)")
 
 
 class Required(unittest.TestCase):
-    FIELDS = ['id="lf-valor"', 'id="f-valor"', 'data-f="taxa"', 'data-f="terceiro"', 'data-f="nb-nome"', 'id="tr-v"',
-              'id="da-valor"', 'id="b-nome"', 'id="cat-nome"', 'id="fmeta-ganha"', 'id="fmeta-valor"', 'id="frem-nome"',
-              'id="sn-senha"', 'id="ap-v"']
+    FIELDS = ['id="lf-value"', 'id="f-value"', 'data-f="taxa"', 'data-f="terceiro"', 'data-f="nb-nome"', 'id="transfer-v"',
+              'id="da-value"', 'id="b-name"', 'id="cat-nome"', 'id="fmeta-gain"', 'id="fmeta-value"', 'id="frem-name"',
+              'id="password-form-value"', 'id="apply-v"']
 
     def test_os_campos_com_aria_required(self):
         for c in self.FIELDS:
@@ -78,15 +78,15 @@ class Required(unittest.TestCase):
         self.assertEqual(len(re.findall(r'data-fben="nome" aria-required="true"', APP)), 2, "o nome do benefício e o das milhas")
 
     def test_a_borda_na_cor_do_app_e_a_vermelha(self):
-        self.assertRegex(CSS, r'\.inp\[aria-required="true"\], \.pref:has\(> input\[aria-required="true"\]\) \{ border-color: color-mix\(in srgb, var\(--accent\) 55%, var\(--field-line\)\); \}')
-        self.assertRegex(CSS, r'\.pref:has\(> input\[aria-invalid="true"\]\):focus-within \{ border-color: var\(--danger\); \}')
-        self.assertRegex(CSS, r'\.inp\.erro, \.inp\.erro:focus, \.inp\[aria-invalid="true"\]')
+        self.assertRegex(CSS, r'\.inp\[aria-required="true"\], \.prefix:has\(> input\[aria-required="true"\]\) \{ border-color: color-mix\(in srgb, var\(--accent\) 55%, var\(--field-line\)\); \}')
+        self.assertRegex(CSS, r'\.prefix:has\(> input\[aria-invalid="true"\]\):focus-within \{ border-color: var\(--danger\); \}')
+        self.assertRegex(CSS, r'\.inp\.error, \.inp\.error:focus, \.inp\[aria-invalid="true"\]')
         # a vermelha vem depois da do app (a mesma força: a de baixo vale)
-        self.assertLess(CSS.index('.inp[aria-required="true"], .pref:has'), CSS.index('.inp.erro, .inp.erro:focus'))
+        self.assertLess(CSS.index('.inp[aria-required="true"], .prefix:has'), CSS.index('.inp.error, .inp.error:focus'))
 
     def test_a_recusa_logo_depois_de_salvar(self):
         self.assertIn("refusedItems(el);\n  ovSync();", APP.replace("\r\n", "\n"))
-        self.assertIn("closest('.folha .folha-pe button, .folha .btn.pri')) hasSaved();", APP)
+        self.assertIn("closest('.page-sheet .dialog-footer button, .page-sheet .btn.pri')) hasSaved();", APP)
         r = func("refusedItems")
         self.assertIn("if (!fields.length || !HAS_SAVED) return;", r, "o foco só logo depois de um Salvar, nunca ao escrever")
 
@@ -122,7 +122,7 @@ class Tab(unittest.TestCase):
         js += """const attrs = {};
 const b = { classList: { contains: () => false }, hidden: true, title: '', innerHTML: '', getAttribute: (k) => (k in attrs ? attrs[k] : null), setAttribute: (k, v) => (attrs[k] = String(v)), hasAttribute: (k) => k in attrs };
 const h = { getAttribute: () => 'true', hasAttribute: () => true, getClientRects: () => [1] };
-ctx.window.dobrarTudo.rotular({ querySelectorAll: (sel) => (sel === '.dobrar-tudo' ? [b] : [h, h]) });
+ctx.window.dobrarTudo.rotular({ querySelectorAll: (sel) => (sel === '.fold-all-button' ? [b] : [h, h]) });
 console.log(JSON.stringify({ tab: attrs.tabindex, hidden: b.hidden }));
 """
         self.assertEqual(node(js), {"tab": "-1", "hidden": False})

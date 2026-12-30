@@ -1,6 +1,6 @@
 // CronologIA 1.147.0, dois padrões da família e o Abrir tudo do Agora:
 // - «O contorno do foco só com o teclado»: o keyboard-keys.js
-//   marca o jeito da última mexida no data-foco (do <html> e do host do app); o CSS só desenha o contorno com o teclado, e
+//   marca o jeito da última mexida no data-focus (do <html> e do host do app); o CSS só desenha o contorno com o teclado, e
 //   nas linhas por dentro; a escolha do dia e da hora (when-picker.js, no documento) também.
 // - «Passar o mouse não pinta nada»: nenhum :hover
 //   do CSS da tela pinta, fora as linhas da barra lateral.
@@ -39,11 +39,11 @@ test("1.147.0: o keyboard-keys.js marca o jeito da última mexida (o teclado ou 
 test("1.147.0: o contorno do foco só com o teclado, na cor do app, por dentro nas linhas", () => {
   const css = read("frontend/src/styles/styles.js");
   assert.match(css, /:focus-visible \{\s*outline: 2px solid var\(--rv-accent-ink\);\s*outline-offset: 2px;\s*\}/);
-  assert.match(css, /:host\(:not\(\[data-foco="teclado"\]\)\) :focus-visible,\s*:host\(:not\(\[data-foco="teclado"\]\)\) \.switch input:focus-visible \+ \.track \{\s*outline: none !important;\s*\}/);
+  assert.match(css, /:host\(:not\(\[data-focus="teclado"\]\)\) :focus-visible,\s*:host\(:not\(\[data-focus="teclado"\]\)\) \.switch input:focus-visible \+ \.track \{\s*outline: none !important;\s*\}/);
   assert.match(css, /\.row:focus-visible,\s*\.menu-row:focus-visible,[^{]*\.tk-row:focus-visible,[^{]*\{\s*outline-offset: -2px;/);
   const wp = read("frontend/src/components/when-picker.js");
-  assert.ok(wp.includes('html:not([data-foco="teclado"]) .wp :focus-visible{outline:none}'));
-  assert.ok(read("frontend/src/shared/select-sheet.js").includes('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}'));
+  assert.ok(wp.includes('html:not([data-focus="teclado"]) .wp :focus-visible{outline:none}'));
+  assert.ok(read("frontend/src/shared/select-sheet.js").includes('html[data-focus="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}'));
 });
 
 test("1.147.0: passar o mouse não pinta nada (fora a barra lateral)", () => {
@@ -57,6 +57,6 @@ test("1.147.0: passar o mouse não pinta nada (fora a barra lateral)", () => {
 
 test("1.147.0: no Agora, o Abrir tudo e o Fechar tudo dos cartões, à direita do Procurar", () => {
   const app = read("frontend/src/core/cronologia-app.js");
-  assert.ok(app.includes('search: html`<div class="busca-linha now-busca">${this._renderNowSearch()}<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button></div> ${hidden}`,'));
-  assert.match(read("frontend/src/styles/styles.js"), /:host\(\[full\]\) \.now-busca \{\s*display: none;/);
+  assert.ok(app.includes('search: html`<div class="search-line now-search">${this._renderNowSearch()}<button type="button" class="fold-all-button" data-cabecas=".panel.fold > .fold-head" data-escopo=".page" data-min="1" hidden></button></div> ${hidden}`,'));
+  assert.match(read("frontend/src/styles/styles.js"), /:host\(\[full\]\) \.now-search \{\s*display: none;/);
 });

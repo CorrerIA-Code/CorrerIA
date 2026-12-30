@@ -1,86 +1,86 @@
 /* O Uso da IA. */
 /* ---------- Configurações › Apps › Uso da IA */
-.uso-ts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.usage-ts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
 /* Os quadros com a borda, as barras cinza e o dia escolhido na cor do app */
-.uso-t { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.uso-t .k { font-size: 13px; color: var(--muted); }
-.uso-t b { font: 700 30px/1.05 var(--font-d); font-variant-numeric: tabular-nums; }
-.uso-t .s { font-size: 13px; color: var(--muted); line-height: 1.3; }
-.uso-t .s.alerta { color: var(--danger); font-weight: 600; }
-.uso-bar i { display: block; width: 100%; max-width: 26px; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--card) 62%, var(--text)); transition: background .15s; }
-.uso-bar[aria-pressed="true"] i { background: var(--accent); }
-.uso-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding-top: 5px; font-size: 12px; color: var(--muted); text-align: center; }
-.uso-cap { margin: 0; padding: 8px 0 10px; min-height: 1.5em; font-size: 14px; color: var(--muted); }
-.uso-cap b { color: var(--text); font-weight: 600; }
-.uso-tipos li { padding: 3px 9px; border: 1px solid var(--line); border-radius: 7px; font-size: 13px; color: var(--muted); }
-.uso-tipos b { color: var(--text); font-weight: 600; }
-.uso-ult { margin: 0; }
+.usage-t { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.usage-t .k { font-size: 13px; color: var(--muted); }
+.usage-t b { font: 700 30px/1.05 var(--font-d); font-variant-numeric: tabular-nums; }
+.usage-t .s { font-size: 13px; color: var(--muted); line-height: 1.3; }
+.usage-t .s.warning { color: var(--danger); font-weight: 600; }
+.usage-bar i { display: block; width: 100%; max-width: 26px; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--card) 62%, var(--text)); transition: background .15s; }
+.usage-bar[aria-pressed="true"] i { background: var(--accent); }
+.usage-day-count { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding-top: 5px; font-size: 12px; color: var(--muted); text-align: center; }
+.usage-cap { margin: 0; padding: 8px 0 10px; min-height: 1.5em; font-size: 14px; color: var(--muted); }
+.usage-cap b { color: var(--text); font-weight: 600; }
+.usage-kinds li { padding: 3px 9px; border: 1px solid var(--line); border-radius: 7px; font-size: 13px; color: var(--muted); }
+.usage-kinds b { color: var(--text); font-weight: 600; }
+.usage-last { margin: 0; }
 /* Onde ver o consumo e o saldo de cada IA em uso (uma linha por provedor) */
-.uso-nota { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.uso-nota + .uso-nota { margin-top: 4px; }
-.uso-ts + .uso-nota { margin-bottom: 12px; } /* O que não tem preço na tabela, entre os três quadros e o Agrupar por */
+.usage-remark { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.usage-remark + .usage-remark { margin-top: 4px; }
+.usage-ts + .usage-remark { margin-bottom: 12px; } /* O que não tem preço na tabela, entre os três quadros e o Agrupar por */
 /* A nota da pesquisa embaixo das escolhas da IA, como nos outros apps */
-.ia-nota { display: block; margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.ai-note { display: block; margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 /* Cada parte do Uso da IA com o título dela, o custo em quadros como os de cima e a lista do mês em linhas, como os Últimos pedidos */
-#uso .como { margin: 16px 0 8px; }
-.uso-t.din b { font-size: 20px; white-space: nowrap; }
+#uso .how-to { margin: 16px 0 8px; }
+.usage-t.money-tile b { font-size: 20px; white-space: nowrap; }
 /* Até 359 px, dois quadrinhos por linha (o valor em dólar encostava na borda); o terceiro, na largura toda */
-@media (max-width: 359px) { .uso-ts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .uso-ts > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
-.uso-custo { list-style: none; margin: 0; padding: 0; }
-.uso-custo li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.uso-custo li .v { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
-.uso-custo li .t { grid-column: 1 / -1; font-size: 13px; }
-#uso .uso-ult { margin-top: 10px; }
+@media (max-width: 359px) { .usage-ts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .usage-ts > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.usage-cost { list-style: none; margin: 0; padding: 0; }
+.usage-cost li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.usage-cost li .v { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.usage-cost li .t { grid-column: 1 / -1; font-size: 13px; }
+#uso .usage-last { margin-top: 10px; }
 /* Quem usou a central (Chaves para os apps) */
 /* O recolhido logo depois de um campo fica com o texto a 16 px do campo e a 16 px dos botões: um vão só */
-.campo + .uso-ult { margin-top: -6px; }
-.uso-ult + .dados-acoes { margin-top: 10px; }
-:is(.uso-ult, .uso-onde) summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--accent-text); font-weight: 600; cursor: pointer; list-style: none; }
-:is(.uso-ult, .uso-onde) summary .ic-s { transition: transform .15s; }
-:is(.uso-ult, .uso-onde)[open] summary > .ic-s:first-child { transform: rotate(90deg); }
-.uso-ult ul { list-style: none; margin: 4px 0 0; padding: 0; }
-.uso-ult li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.uso-ult li .r-erro { color: var(--danger); font-weight: 600; }
-.uso-ult li .t { flex-basis: 100%; font-size: 13px; overflow-wrap: anywhere; }
-.uso-ult li .uso-motivo { flex-basis: 100%; font-size: 13px; line-height: 1.35; color: var(--danger); overflow-wrap: anywhere; }
-@media (prefers-reduced-motion: reduce) { .uso-bar i, :is(.uso-ult, .uso-onde) summary .ic-s { transition: none; } }
+.form-field + .usage-last { margin-top: -6px; }
+.usage-last + .data-actions { margin-top: 10px; }
+:is(.usage-last, .usage-where) summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--accent-text); font-weight: 600; cursor: pointer; list-style: none; }
+:is(.usage-last, .usage-where) summary .ic-s { transition: transform .15s; }
+:is(.usage-last, .usage-where)[open] summary > .ic-s:first-child { transform: rotate(90deg); }
+.usage-last ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.usage-last li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.usage-last li .r-error { color: var(--danger); font-weight: 600; }
+.usage-last li .t { flex-basis: 100%; font-size: 13px; overflow-wrap: anywhere; }
+.usage-last li .usage-reason { flex-basis: 100%; font-size: 13px; line-height: 1.35; color: var(--danger); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .usage-bar i, :is(.usage-last, .usage-where) summary .ic-s { transition: none; } }
 
 /* ---------- uma altura só, a mesma em todos os apps da família (50 px): botões, campos, botões de escolha (as abas de
    Configurações, o Tema). Ficam de fora os botões só com ícone, a caixa da conversa, as linhas das listas, os
    interruptores e as cores. */
-.btn, .btn.peq, .inp, .pessoa .inp { min-height: var(--altura); }
-.pessoa .inp { padding-top: 0; padding-bottom: 0; }
-.temas, .abas { min-height: var(--altura); }
-.abas { align-items: center; }
-.temas button { flex-direction: row; gap: 7px; min-height: 42px; padding: 0 6px; }
-.temas button .ic { width: 18px; height: 18px; flex: none; }
-@media (max-width: 359px) { .temas { gap: 6px; } .temas button { gap: 4px; } }
+.btn, .btn.small, .inp, .person .inp { min-height: var(--height); }
+.person .inp { padding-top: 0; padding-bottom: 0; }
+.theme-list, .tab-row { min-height: var(--height); }
+.tab-row { align-items: center; }
+.theme-list button { flex-direction: row; gap: 7px; min-height: 42px; padding: 0 6px; }
+.theme-list button .ic { width: 18px; height: 18px; flex: none; }
+@media (max-width: 359px) { .theme-list { gap: 6px; } .theme-list button { gap: 4px; } }
 
 /* ---------- o padrão da família, ícones em tudo. As linhas e os campos com o ícone antes do título; as abas com o ícone (também no
    celular,); o título das telas com o ícone; a IA para conversar em botões de escolha */
-.linha-sw b:has(> .ic-s), .campo > label:has(> .ic-s), .campo > b:has(> .ic-s), .lbl:has(> .ic-s) { display: flex; align-items: center; gap: 8px; }
-.linha-sw b > .ic-s, .campo > label > .ic-s, .campo > b > .ic-s, .lbl > .ic-s, .como b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
-.abas button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.abas button .ic-s { width: 17px; height: 17px; flex: none; }
+.line-sw b:has(> .ic-s), .form-field > label:has(> .ic-s), .form-field > b:has(> .ic-s), .lbl:has(> .ic-s) { display: flex; align-items: center; gap: 8px; }
+.line-sw b > .ic-s, .form-field > label > .ic-s, .form-field > b > .ic-s, .lbl > .ic-s, .how-to b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
+.tab-row button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.tab-row button .ic-s { width: 17px; height: 17px; flex: none; }
 /* O ícone fica também no celular; as abas rolam de lado */
-.cab-tela h1:has(> .tela-ic), .cab h1:has(> .tela-ic) { display: flex; align-items: center; gap: 12px; }
-.tela-ic { width: 44px; height: 44px; border-radius: 12px; }
-.tela-ic .ic { width: 23px; height: 23px; }
+.header-screen h1:has(> .screen-ic), .header h1:has(> .screen-ic) { display: flex; align-items: center; gap: 12px; }
+.screen-ic { width: 44px; height: 44px; border-radius: 12px; }
+.screen-ic .ic { width: 23px; height: 23px; }
 .btn:has(> .ic-s), .chip:has(> .ic-s) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .chip > .ic-s { flex: none; }  /* na cor do texto do botão, como nos outros */
-:is(.uso-ult, .uso-onde) summary > .ic-s:first-child { transition: transform .15s; }
-:is(.uso-ult, .uso-onde) summary .ic-s:not(:first-child) { color: var(--accent-text); }
+:is(.usage-last, .usage-where) summary > .ic-s:first-child { transition: transform .15s; }
+:is(.usage-last, .usage-where) summary .ic-s:not(:first-child) { color: var(--accent-text); }
 /* a caixa de seleção fechada igual aos outros campos (a janela é a do select-sheet.js, como nos outros apps) */
 select.inp { appearance: none; -webkit-appearance: none; padding-right: 42px; color: var(--text); cursor: pointer;
   background: var(--bg) var(--sel-arrow) no-repeat right 14px center / 18px; }
-#ia .btn.larga { margin-top: 2px; }
+#ia .btn.is-wide { margin-top: 2px; }
 .conv:last-child { border-bottom: 0; }
 
 /* as abas que não cabem mostram que há mais: a ponta some aos poucos, com uma seta */
-.abas-wrap { position: sticky; top: 0; z-index: 15; margin: 16px 0 18px; }
-.abas-wrap > .abas { position: relative; top: auto; z-index: 0; margin: 0; }
-.abas-fim { position: absolute; top: 1px; bottom: 1px; z-index: 1; width: 52px; display: none; align-items: center; pointer-events: none; color: var(--text-2); }
-.abas-fim .ic-s { width: 18px; height: 18px; }
+.tab-row-wrap { position: sticky; top: 0; z-index: 15; margin: 16px 0 18px; }
+.tab-row-wrap > .tab-row { position: relative; top: auto; z-index: 0; margin: 0; }
+.tab-row-end { position: absolute; top: 1px; bottom: 1px; z-index: 1; width: 52px; display: none; align-items: center; pointer-events: none; color: var(--text-2); }
+.tab-row-end .ic-s { width: 18px; height: 18px; }
 
 /* o que depende de uma chave fica num quadro recuado logo abaixo dela (no Conector MCP: os pedidos, os endereços, os conectados e as
    Últimas mudanças) */
@@ -89,27 +89,27 @@ select.inp { appearance: none; -webkit-appearance: none; padding-right: 42px; co
 .sub-box { --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent); padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
 .sub-box > :first-child { margin-top: 0; }
 .sub-box > :last-child { margin-bottom: 0; }
-.sub-op + .campo { margin-top: 18px; }  /* O campo depois de um quadro recuado, com o respiro dos outros */
+.sub-op + .form-field { margin-top: 18px; }  /* O campo depois de um quadro recuado, com o respiro dos outros */
 #quem-abre .sub-op { margin-top: 14px; padding-bottom: 0; }  
 /* O Procurar na casa toda, um cartão por app */
-.proc { margin-top: 18px; }
-.proc .ag-grade { margin-bottom: 0; }
-.proc .ag-grade ~ * { margin-top: 18px; }
-.proc-n { color: var(--muted); font: 500 14px/1.2 var(--font); }
-.card > .proc-lista { list-style: none; margin: 0 0 -10px; padding: 0; }  /* o respiro de baixo do cartão igual ao de cima: a linha já tem 10 px */
-.proc-lista .linha { min-height: 48px; color: inherit; text-decoration: none; }
-.proc-lista .linha-t b, .proc-lista .linha-t small { overflow-wrap: anywhere; }
-.card > .proc-lista + .dica { margin-top: 24px; }
+.find-panel { margin-top: 18px; }
+.find-panel .now-grid { margin-bottom: 0; }
+.find-panel .now-grid ~ * { margin-top: 18px; }
+.find-n { color: var(--muted); font: 500 14px/1.2 var(--font); }
+.card > .find-list { list-style: none; margin: 0 0 -10px; padding: 0; }  /* o respiro de baixo do cartão igual ao de cima: a linha já tem 10 px */
+.find-list .line { min-height: 48px; color: inherit; text-decoration: none; }
+.find-list .line-t b, .find-list .line-t small { overflow-wrap: anywhere; }
+.card > .find-list + .tip-text { margin-top: 24px; }
 /* seis botões no alto do celular (com o Procurar): um pouco mais juntos, para o nome do app caber ao lado */
-@media (max-width: 430px) { .cab-bts:has(> .bt-icone:nth-child(6)) { gap: 4px; } .cab-bts:has(> .bt-icone:nth-child(6)) .bt-icone { width: 38px; height: 38px; } }
+@media (max-width: 430px) { .header-bts:has(> .bt-icon:nth-child(6)) { gap: 4px; } .header-bts:has(> .bt-icon:nth-child(6)) .bt-icon { width: 38px; height: 38px; } }
 .sub-box .inp { background-color: var(--bg); } /* Só a cor; o background apagava a setinha da caixa de escolha */
 @media (max-width: 360px) { .sub-op { padding-left: 10px; } .sub-box { padding: 10px; } }
 
 /* Toda seção contrai e expande num toque no cabeçalho (a seta no canto); o aparelho lembra as fechadas */
-.rot[data-dobra] { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
-.rot .dobra-ic { margin-left: auto; flex: none; width: 20px; height: 20px; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
-.card.fechada > :not(.rot) { display: none !important; }
-.card.fechada > .rot { margin-bottom: 0; }
+.rot[data-fold] { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.rot .fold-arrow { margin-left: auto; flex: none; width: 20px; height: 20px; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
+.card.folded > :not(.rot) { display: none !important; }
+.card.folded > .rot { margin-bottom: 0; }
 /* O título de um cartão da janela com o que está escolhido nele, só quando fechado («Opções · Por cômodo») */
 .rot .fl-val { display: none; }
-.card.fechada > .rot .fl-val { display: inline; color: var(--text-2); font: 500 16px/1.1 var(--font); }
+.card.folded > .rot .fl-val { display: inline; color: var(--text-2); font: 500 16px/1.1 var(--font); }

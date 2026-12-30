@@ -53,7 +53,7 @@ async def main():
             return True
         async def add(pg, a, name):
             sheet = a.locator(".sheet")
-            new_one = a.locator(".top-acts .btn.nova", has_text="Adicionar")  # no computador; no celular, o + da barra
+            new_one = a.locator(".top-acts .btn.new-button", has_text="Adicionar")  # no computador; no celular, o + da barra
             await (new_one if await new_one.count() and await new_one.is_visible() else a.locator("nav .tab.fab")).click()
             await sheet.locator(".model", has_text="Rotina").click()
             await sheet.locator('textarea[data-obrigatorio="title"]').fill(name)

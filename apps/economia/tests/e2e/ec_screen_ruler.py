@@ -19,17 +19,17 @@ def clicks(*targets):
     return go_to
 
 
-sight = lambda v: clicks(f'.tabbar [data-view="{v}"], #lado [data-lado="{v}"]')  # noqa: E731
-more = lambda t: clicks('.tabbar [data-view="mais"], #lado [data-lado="mais"]', f'#maisMenu [data-mais="{t}"]')  # noqa: E731
-tab = lambda a: clicks('.tabbar [data-view="mais"], #lado [data-lado="mais"]', '#maisMenu [data-mais="config"]', f"#aba-{a}")  # noqa: E731
+sight = lambda v: clicks(f'.tabbar [data-view="{v}"], #sidebar [data-lado="{v}"]')  # noqa: E731
+more = lambda t: clicks('.tabbar [data-view="mais"], #sidebar [data-lado="mais"]', f'#more-menu [data-mais="{t}"]')  # noqa: E731
+tab = lambda a: clicks('.tabbar [data-view="mais"], #sidebar [data-lado="mais"]', '#more-menu [data-mais="config"]', f"#tab-{a}")  # noqa: E731
 NAMES = {"integracoes": "Integrações", "casa": "Casa", "dados": "Dados", "aparencia": "Aparência", "opcoes": "Opções"}
 SCREEN_LIST = [("Agora", sight("lista")), ("Ofertas", sight("ofertas")), ("Roteiro", sight("roteiro")), ("Mais", sight("mais")), ("Lojas", more("lojas")), ("Reposição", more("reposicao")), ("Combustível", more("combustivel")), ("Gráficos", more("graficos")),
          ("Relatório", more("relatorio")), ("Sobre", more("sobre"))] + [(NAMES[a], tab(a)) for a in CONFIG_TABS]
 
 with App(CFG, fetch=True) as app:
-    errors = Ruler(app.url, SCREEN_LIST, is_ready=":is(.tabbar, #lado):visible", outside=["Ana", "Beto"], accepted=[
-        (r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px"),
-        (r"^(toque|encostado): .*picks\.dias", "os 7 dias da semana dividem a largura do celular"),
+    errors = Ruler(app.url, SCREEN_LIST, is_ready=":is(.tabbar, #sidebar):visible", outside=["Ana", "Beto"], accepted=[
+        (r"^toque: .*usage-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px"),
+        (r"^(toque|encostado): .*picks\.days", "os 7 dias da semana dividem a largura do celular"),
     ]).measure()
 for e in errors:
     print("FAIL " + e)

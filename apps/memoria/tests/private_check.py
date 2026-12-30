@@ -23,7 +23,7 @@ def check(c, label):
         failed.append(label)
 
 
-MEASURE_JS = """(el) => { const r = el.renderRoot, q = (x) => x.getBoundingClientRect(), s = r.querySelector('.so-eu'), o = r.querySelector('.block-opts .opt-rows'), g = r.querySelector('.owner-pick'), c = (x) => { const y = getComputedStyle(x); return [y.fontSize, y.fontWeight, y.color].join(' '); };
+MEASURE_JS = """(el) => { const r = el.renderRoot, q = (x) => x.getBoundingClientRect(), s = r.querySelector('.only-me'), o = r.querySelector('.block-opts .opt-rows'), g = r.querySelector('.owner-pick'), c = (x) => { const y = getComputedStyle(x); return [y.fontSize, y.fontWeight, y.color].join(' '); };
   return {esq: Math.round(q(s).left - q(o).left), dir: Math.round(q(s).right - q(o).right), vao: Math.round(q(s).top - q(g).bottom), nome: c(s.querySelector('.label')) === c(o.querySelector('.label')), dica: c(s.querySelector('.hint')) === c(o.querySelector('.hint')),
     corta: [...s.querySelectorAll('.label, .hint')].filter((x) => x.scrollWidth > x.clientWidth + 1).length, lado: document.documentElement.scrollWidth - innerWidth}; }"""
 
@@ -44,10 +44,10 @@ with sync_playwright() as p:
         bid = a.evaluate("async (el) => { const b = await el.api.saveBlock({name: 'Meu caderno', color: 'uva', owner: 'Beto'}); await el.api.savePage({block: b.id, text: 'Domingo no parque'}); return b.id; }")
         pg.wait_for_timeout(250)
         block = lambda: a.evaluate("(el, id) => { const b = el._block(id); return [b.so || '', b.owner || '']; }", bid)
-        settings = lambda: (a.evaluate("(el, id) => el._openBlockSheet(el._block(id))", bid), a.locator(".so-eu").wait_for(), pg.wait_for_timeout(350))
+        settings = lambda: (a.evaluate("(el, id) => el._openBlockSheet(el._block(id))", bid), a.locator(".only-me").wait_for(), pg.wait_for_timeout(350))
         owner = lambda: a.locator(".owner-pick .pick.on").inner_text().strip()
-        key = a.locator(".so-eu .switch")
-        is_marked = lambda: a.locator(".so-eu input").evaluate("(x) => x.checked")
+        key = a.locator(".only-me .switch")
+        is_marked = lambda: a.locator(".only-me input").evaluate("(x) => x.checked")
         saves = lambda: (a.locator(".sheet-actions .btn.primary").click(), a.locator(".sheet-actions").wait_for(state="detached"), pg.wait_for_timeout(300))
 
         settings()
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         check(m == {"esq": 0, "dir": 0, "vao": m["vao"], "nome": True, "dica": True, "corta": 0, "lado": 0} and 4 <= m["vao"] <= 12, f"{tag}: o quadro é igual ao das Opções ({m})")
         key.click()
         check(is_marked() and owner() == "Ana", f"{tag}: ligar escolhe a pessoa deste login")
-        a.locator(".so-eu").scroll_into_view_if_needed()
+        a.locator(".only-me").scroll_into_view_if_needed()
         pg.wait_for_timeout(200)
         pg.screenshot(path=str(SHOTS / f"so-ajustes-{w}.png"))
         a.locator(".owner-pick .pick", has_text="Beto").click()
@@ -88,21 +88,21 @@ with sync_playwright() as p:
         check(block()[0] == "", f"{tag}: desligada e salva")
         a.evaluate("(el, id) => el._openBlockSheet(el._block(id))", bid)
         a.locator(".sheet-actions").wait_for()
-        check(a.locator(".so-eu").count() == 0, f"{tag}: e aí some")
+        check(a.locator(".only-me").count() == 0, f"{tag}: e aí some")
         a.evaluate("(el) => el._closeSheet()")
         a.evaluate("(el) => el._saveSettings({ app: { owners_off: null } })")
         pg.wait_for_timeout(300)
 
         # no Novo bloco também, e nunca sem o login
         a.evaluate("(el) => el._openBlockSheet(null)")
-        a.locator(".so-eu").wait_for()
+        a.locator(".only-me").wait_for()
         a.locator(".sheet input[type=text]").first.fill("Cartas")
         key.click()
         saves()
         check(a.evaluate("(el) => { const b = el._allBlocks().find((x) => x.name === 'Cartas'); return [b.so, b.owner]; }") == ["u-ana", "Ana"], f"{tag}: Novo bloco já nasce só dela")
         a.evaluate("(el) => { el._user = { ...el._user, login: false }; el._openBlockSheet(null); }")
         a.locator(".sheet-actions").wait_for()
-        check(a.locator(".so-eu").count() == 0, f"{tag}: sem o login do Home Assistant, a chave não aparece")
+        check(a.locator(".only-me").count() == 0, f"{tag}: sem o login do Home Assistant, a chave não aparece")
         check(not errs, f"{tag}: sem erro na página ({errs[:2]})")
         ctx.close()
     b.close()

@@ -15,7 +15,7 @@ SIZES["c390"] = (390, 844, True)  # um celular comum
 REQUESTS = []
 CENTRAL_INVOICE = "Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."
 GEMINI = "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing."
-NOTES = "[...document.querySelectorAll('#p-usage .uso-nota')].flatMap(p => p.innerHTML.split('<br>')).map(l => l.replace(/<[^>]+>/g, '').trim())"
+NOTES = "[...document.querySelectorAll('#p-usage .usage-remark')].flatMap(p => p.innerHTML.split('<br>')).map(l => l.replace(/<[^>]+>/g, '').trim())"
 LEFT = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
 # Embaixo da caixa de pesquisar, com o CorrerIA antigo (a de conversar pelo CorrerIA) e com o que pesquisa
 OLD_INVOICE = "Para o Claude pelo CorrerIA pesquisar na internet, atualize o CorrerIA. Ou escolha aqui uma IA do Home Assistant com a busca na web."
@@ -130,12 +130,12 @@ async def body(r, p):
     await pg.wait_for_timeout(300)
     # -- o Uso da IA: os tokens de verdade, o custo e onde ver o consumo
     await r.open(pg, "#/config/integracoes", ".more-tabs")
-    await pg.wait_for_selector(".uso-ult", timeout=10000)
-    await pg.click(".uso-ult summary")
-    last = txt(await pg.text_content(".uso-ult li"))
+    await pg.wait_for_selector(".usage-last", timeout=10000)
+    await pg.click(".usage-last summary")
+    last = txt(await pg.text_content(".usage-last li"))
     r.check("Conversa por chat" in last and "Claude pelo CorrerIA" in last and "2 mil tokens" in last and "≈" not in last and "US$ 0,0042" in last,
             f"Uso da IA: a chamada com o Claude, os tokens de verdade e o custo ({last})")
-    help_ = " ".join(await pg.evaluate(NOTES))  # As notas são parágrafos .uso-nota
+    help_ = " ".join(await pg.evaluate(NOTES))  # As notas são parágrafos .usage-remark
     r.check("o consumo e o custo ficam no Uso da IA do CorrerIA" in help_ and "Claude Console" not in help_, f"a nota do CorrerIA, sem a do Claude Console ({help_[:90]})")
     await pg.evaluate("document.querySelector('#p-usage').scrollIntoView()")
     await r.shot(pg, "central-uso")
@@ -146,13 +146,13 @@ async def body(r, p):
         d.setdefault("entities", {})["ai_task.google_ai_task"] = 2
     r.app.stash("uso_ia", u)
     await r.open(pg, "#/config/integracoes", ".more-tabs")
-    await pg.wait_for_selector(".uso-ult", timeout=10000)
+    await pg.wait_for_selector(".usage-last", timeout=10000)
     r.eq(await pg.evaluate(NOTES), [CENTRAL_INVOICE], "todas pelo CorrerIA: só a nota do CorrerIA (o Gemini de antes não conta; 1.205.0: sem a do custo estimado)")
     r.api("PUT", "api/settings", {"ai_search": "ai_task.simulado"})
     await r.open(pg, "#/config/integracoes", ".more-tabs")
-    await pg.wait_for_selector(".uso-ult", timeout=10000)
+    await pg.wait_for_selector(".usage-last", timeout=10000)
     r.eq(await pg.evaluate(NOTES), [CENTRAL_INVOICE, GEMINI], "a de pesquisar pelo Home Assistant: a nota do Gemini também")
-    r.eq(await pg.evaluate("document.querySelector('#p-usage .uso-ult').nextElementSibling"), None, "e os Últimos pedidos continuam por último")
+    r.eq(await pg.evaluate("document.querySelector('#p-usage .usage-last').nextElementSibling"), None, "e os Últimos pedidos continuam por último")
     r.api("PUT", "api/settings", {"ai_search": ""})
     await r.open(pg, "#/config/integracoes", ".more-tabs")
     await pg.wait_for_selector("#p-ai .status.ok", timeout=8000)

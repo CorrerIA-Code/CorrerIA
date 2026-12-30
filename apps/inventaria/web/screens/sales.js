@@ -22,8 +22,8 @@ import { SEL, SEL_SCREEN } from "./search.js";
 export function saleHtml(it) {
   const s = it.sale, bt = (act, iconName, txt, cls = "") => html`<button type="button" class="btn${cls}" data-act="${act}" data-id="${it.id}">${ic(iconName)}${txt}</button>`;
   return html`<h3 class="inews-h">${ic("tag")}Venda</h3>
-      ${s ? html`<p class="venda-l" data-slot="venda-l"><b>À venda</b>${s.price ? ` · pedindo ${asText(money(s.price))}` : ""}${s.note ? ` · ${asText(s.note)}` : ""}</p>` : ""}
-      <div class="venda-b">${s ? chunks([bt("venda-vendido", "check", "Vendido", " primary"), bt("venda-por", "tag", "Alterar venda"), bt("venda-tirar", "close", "Tirar da venda")])
+      ${s ? html`<p class="sale-l" data-slot="venda-l"><b>À venda</b>${s.price ? ` · pedindo ${asText(money(s.price))}` : ""}${s.note ? ` · ${asText(s.note)}` : ""}</p>` : ""}
+      <div class="sale-b">${s ? chunks([bt("venda-vendido", "check", "Vendido", " primary"), bt("venda-por", "tag", "Alterar venda"), bt("venda-tirar", "close", "Tirar da venda")])
       : chunks([bt("venda-por", "tag", "Pôr à venda"), bt("venda-vendido", "check", "Vendido")])}</div>`;
 }
 export function viewSales() {
@@ -44,9 +44,9 @@ export function viewSales() {
   if (sel) { const ok = new Set(its.map((i) => i.id)); for (const id of [...sel]) if (!ok.has(id)) sel.delete(id); }
   const ns = sel ? sel.size : 0;
   const itemList = (ls) => html`<ul class="ilist">${ls.map((it) => itemRow(it, { mode: "venda", ...(sel ? { pick: sel.has(it.id) } : { acoes: true }) }))}</ul>`;
-  const rowV = (v) => html`<li class="vend" data-vid="${v.id}"><div class="vend-t"><b>${v.name}</b>
+  const rowV = (v) => html`<li class="sale" data-vid="${v.id}"><div class="sold-t"><b>${v.name}</b>
         <span>${money(v.soldValue || 0)} · ${shortDate(v.soldAt)}${v.soldRoom ? ` · ${asText(v.soldRoom)}` : ""}${v.soldReceived ? " · no GerencIA" : ""}</span></div>
-      <div class="vend-b"><button type="button" class="btn sm" data-act="vendido-desfazer" data-id="${v.id}">${ic("undo-2", "sm")}Desfazer</button>
+      <div class="sold-b"><button type="button" class="btn sm" data-act="vendido-desfazer" data-id="${v.id}">${ic("undo-2", "sm")}Desfazer</button>
         ${S.gerenciaRecebe && !v.soldReceived && +v.soldValue ? html`<button type="button" class="btn sm" data-act="vendido-receber" data-id="${v.id}">${ic("wallet", "sm")}Lançar no GerencIA</button>` : ""}
         ${saleOn() && String(v.soldAt || "") >= dayPlus(-30) ? html`<button type="button" class="btn sm" data-act="vendido-parar" data-id="${v.id}">${ic("ban", "sm")}Parar o resto</button>` : ""}
         ${attOn() ? html`<button type="button" class="btn sm" data-act="vendido-anexos" data-id="${v.id}">${ic("clip", "sm")}Anexos${(v.anexos || []).length ? ` (${int(v.anexos.length)})` : ""}</button>` : ""}
@@ -60,9 +60,9 @@ export function viewSales() {
       : html`<div class="ssum"><span class="ssum-n">${plural(its.length, "item à venda", "itens à venda")}${request ? html` · <b>${money(request)}</b>` : ""}</span><button type="button" class="sel-go" data-act="sel-start">${ic("checks", "sm")}Selecionar</button></div>`}
         ${how ? names.map((n) => { const ls = its.filter((i) => key(i) === n); const ck = how === "cat" && (CATS.find(([, v]) => v === n) || [])[0]; return groupMarkup("vendas-fechados", n, n, isAssets(ls[0].room) ? "home" : how === "cat" ? "grid" : "rooms", plural(ls.length, "item", "itens"), itemList(ls), "", ck ? catColor(ck) : how === "comodo" ? roomColor(ls[0].room) : ""); }) : groupMarkup("vendas-fechados", "-", "À venda", "tag", plural(its.length, "item", "itens"), itemList(its))}
         ${sel ? selBar(ns, plural(ns, "item", "itens"), "sel-tirar-venda", "close", "Tirar da venda") : ""}`
-      : html`<p class="muted vendas-nada">Nada à venda agora.</p>`}
-      ${soldItems.length ? html`<details class="news-out vendidos" ?open=${live(!!(document.querySelector(".vendidos[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Vendidos (${int(soldItems.length)})</summary>
-        <p class="vend-soma">${money(soldItems.reduce((t, v) => t + (+v.soldValue || 0), 0))} no total</p><ul class="vend-l">${soldItems.map(rowV)}</ul></details>` : ""}
+      : html`<p class="muted sales-nothing">Nada à venda agora.</p>`}
+      ${soldItems.length ? html`<details class="news-out sold" ?open=${live(!!(document.querySelector(".sold[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Vendidos (${int(soldItems.length)})</summary>
+        <p class="sold-sum">${money(soldItems.reduce((t, v) => t + (+v.soldValue || 0), 0))} no total</p><ul class="sold-l">${soldItems.map(rowV)}</ul></details>` : ""}
     </div>`;
 }
 // Pôr à venda por Mais › Vendas (o + da barra e o botão da lista vazia): os itens da casa e os bens que não estão à venda, com a busca no alto; o
@@ -81,13 +81,13 @@ function chooseItem(iconName, title, its, onChoose) {
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT(iconName, title)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b">${searchFor({ 'data-vq': '', 'data-input': 'venda-q' }, "Procurar item")}
           ${nothingSearch("venda-q", { 'data-vq-nada': '', hidden: true })}
-          <ul class="nlist venda-esc" data-resultados>${its.map((it) => html`<li data-t="${fold(`${it.name} ${where(it)}`)}"><button type="button" class="nrow" data-vid="${it.id}"><span class="nb"><b>${it.name}</b><span class="nm">${where(it)}</span></span>${ic("chev", "sm")}</button></li>`)}</ul></div></div>`,
+          <ul class="nlist sale-choice" data-results>${its.map((it) => html`<li data-t="${fold(`${it.name} ${where(it)}`)}"><button type="button" class="nrow" data-vid="${it.id}"><span class="nb"><b>${it.name}</b><span class="nm">${where(it)}</span></span>${ic("chev", "sm")}</button></li>`)}</ul></div></div>`,
   });
   const dlg = entry.dlg, inp = $("[data-vq]", dlg), nothingVal = $("[data-vq-nada]", dlg);
   const applyFilter = () => {
     const q = fold(inp.value);
     let someOne = false;
-    $$(".venda-esc > li", dlg).forEach((li) => { const v = !q || hasAll(li.dataset.t, q); li.hidden = !v; if (v) someOne = true; });
+    $$(".sale-choice > li", dlg).forEach((li) => { const v = !q || hasAll(li.dataset.t, q); li.hidden = !v; if (v) someOne = true; });
     nothingVal.hidden = someOne;
   };
   inp.addEventListener("input", applyFilter);
@@ -105,26 +105,26 @@ export async function openDevices() {
   const entry = openDialog({
     cls: "modal", label: title,
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("plug", title)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><div class="busca-linha">${searchFor({ 'data-apq': '', 'data-input': 'ap-q' }, "Procurar aparelho")}${foldGroups("^.dlg-b")}</div>
+        <div class="dlg-b"><div class="search-line">${searchFor({ 'data-apq': '', 'data-input': 'ap-q' }, "Procurar aparelho")}${foldGroups("^.dlg-b")}</div>
           ${nothingSearch("ap-q", { 'data-ap-nada': '', hidden: true })}<div data-slot="ap"></div></div>
         <div class="dlg-f"><button type="button" class="btn primary" data-ok disabled>${ic("plus")}Adicionar</button></div></div>`,
     guard: storeBy(() => SEAL.size > 0, () => add()),
   });
-  const dlg = entry.dlg, q = $("[data-apq]", dlg), ok = $("[data-ok]", dlg), topEdge = $(".busca-linha", dlg), body = $('[data-slot="ap"]', dlg);
+  const dlg = entry.dlg, q = $("[data-apq]", dlg), ok = $("[data-ok]", dlg), topEdge = $(".search-line", dlg), body = $('[data-slot="ap"]', dlg);
   const key = (a) => a.ids[0], brand = (a) => [a.marca, a.modelo].filter(Boolean).join(" · ");
   const roomOfSale = (a) => (D.roomById.has(a.comodo) ? a.comodo : LIVING_ROOM.get(a.area) ?? (a.area ? "+" : "")); // +: um cômodo novo com o nome de lá
   const itemOf = (a) => D.pat.find((it) => (it.ha || []).some((x) => a.ids.includes(x)));
   const search = (a, more = "") => fold([a.nome, a.marca, a.modelo, a.area, more].join(" "));
-  const row = (a) => html`<li class="ia-li" data-t="${search(a)}"><button type="button" class="irow selr" data-ap="${key(a)}" aria-pressed="${SEAL.has(key(a))}"><span class="pk" aria-hidden="true">${ic("check", "sm")}</span>
+  const row = (a) => html`<li class="ai-li" data-t="${search(a)}"><button type="button" class="irow selr" data-ap="${key(a)}" aria-pressed="${SEAL.has(key(a))}"><span class="pk" aria-hidden="true">${ic("check", "sm")}</span>
       <span class="ib"><span class="nm">${a.nome}</span>${brand(a) ? html`<span class="meta"><span class="z">${brand(a)}</span></span>` : ""}</span></button>
-      <div class="iacts"><button type="button" class="ia-b" data-ap-liga="${key(a)}" aria-label="Associar ${a.nome} a um item">${ic("link")}<span class="ia-t">Associar</span></button></div></li>`;
-  const isEnabled = (a, it) => html`<li class="ia-li" data-t="${search(a, it.name)}"><div class="irow"><span class="ib"><span class="nm">${a.nome}</span>
+      <div class="iacts"><button type="button" class="ai-b" data-ap-liga="${key(a)}" aria-label="Associar ${a.nome} a um item">${ic("link")}<span class="ai-t">Associar</span></button></div></li>`;
+  const isEnabled = (a, it) => html`<li class="ai-li" data-t="${search(a, it.name)}"><div class="irow"><span class="ib"><span class="nm">${a.nome}</span>
       <span class="meta"><span class="z">${roomPoint(it.room)}${[it.name, (D.roomById.get(it.room) || {}).name].filter(Boolean).join(" · ")}</span></span></span></div>
-      <div class="iacts"><button type="button" class="ia-b" data-ap-solta="${key(a)}" aria-label="Desassociar ${a.nome} de ${it.name}">${ic("close")}<span class="ia-t">Desassociar</span></button></div></li>`;
+      <div class="iacts"><button type="button" class="ai-b" data-ap-solta="${key(a)}" aria-label="Desassociar ${a.nome} de ${it.name}">${ic("close")}<span class="ai-t">Desassociar</span></button></div></li>`;
   const rooms = (area, as) => {
     if (!as.some((a) => SEAL.has(key(a))) || D.roomById.has(as[0].comodo)) return "";
     const v = roomOfSale(as[0]), bt = (id, cls, attr, ico, name) => html`<button type="button" class="pk${v === id ? " on" : ""}${cls}" data-ap-sala="${id}" data-area="${area}" aria-pressed="${v === id}" ${attrs(attr)}>${ico}<span>${name}</span></button>`;
-    return html`<div class="field ap-comodo" data-ap-comodo><span class="lbl">${oti("rooms")}Em qual cômodo?</span><div class="pick-grid" role="group" aria-label="Em qual cômodo?">${area ? bt("+", "", null, ic("plus", "sm"), `Criar ${area}`) : ""}${
+    return html`<div class="field device-room" data-ap-comodo><span class="lbl">${oti("rooms")}Em qual cômodo?</span><div class="pick-grid" role="group" aria-label="Em qual cômodo?">${area ? bt("+", "", null, ic("plus", "sm"), `Criar ${area}`) : ""}${
       D.rooms.map((r) => { const p = roomPk(r.id); return bt(r.id, p.cls, p.attr, p.ico, r.name); })}</div></div>`;
   };
   function paint() {
@@ -137,7 +137,7 @@ export async function openDevices() {
     draw(error ? didNotCome(error, { 'data-ap-denovo': '' }) : !A ? html`<p class="muted"><span class="spin"></span> Lendo os aparelhos…</p>`
       : !A.length ? html`<p class="muted">O Home Assistant não tem nenhum aparelho.</p>`
       : chunks([[...new Set(newOnes.map((a) => a.area))].map((area) => { const as = newOnes.filter((a) => a.area === area);
-        return groupMarkup("ap-fechados", `a:${area}`, area || "Sem cômodo no Home Assistant", "rooms", n(as), html`<ul class="ilist ap-l">${as.map(row)}</ul>${rooms(area, as)}`); }), with_.length ? groupMarkup("ap-fechados", "com", "Já no inventário", "check", n(with_), html`<ul class="ilist ap-l">${with_.map((a) => isEnabled(a, itemOf(a)))}</ul>`) : ""]), body);
+        return groupMarkup("ap-fechados", `a:${area}`, area || "Sem cômodo no Home Assistant", "rooms", n(as), html`<ul class="ilist device-l">${as.map(row)}</ul>${rooms(area, as)}`); }), with_.length ? groupMarkup("ap-fechados", "com", "Já no inventário", "check", n(with_), html`<ul class="ilist device-l">${with_.map((a) => isEnabled(a, itemOf(a)))}</ul>`) : ""]), body);
     applyFilter();
   }
   function applyFilter() {
@@ -147,7 +147,7 @@ export async function openDevices() {
       let v = 0;
       $$("li[data-t]", z).forEach((li) => { li.hidden = !!t && !hasAll(li.dataset.t, t); if (!li.hidden) v++; });
       z.hidden = !v;
-      z.classList.toggle("fechada", !t && shut.has(z.dataset.zk)); // com uma busca, o grupo fechado mostra o que achou
+      z.classList.toggle("folded", !t && shut.has(z.dataset.zk)); // com uma busca, o grupo fechado mostra o que achou
       if (v) someOne = true;
     });
     $("[data-ap-nada]", dlg).hidden = someOne;
@@ -239,10 +239,10 @@ export function openSaleBy(arg) {
   const base = new Map(its.map((i) => [i.id, Math.round((vl(i) || 0) * 100) / 100]));
   const withAmount = its.filter((i) => base.get(i.id) > 0).length;
   const title = edit ? "À venda" : one ? "Pôr à venda" : `Pôr ${plural(its.length, "item", "itens")} à venda`;
-  const pctField = withAmount ? html`<div class="field" data-f="pct"><span class="lbl" id="vp-pct-l">Percentual sobre o valor</span>
+  const pctField = withAmount ? html`<div class="field" data-f="pct"><span class="lbl" id="sale-price-pct-l">Percentual sobre o valor</span>
             <p class="help">${one ? `O valor do item: ${asText(money(base.get(it.id)))}.` : `Sobre o valor de cada um.${withAmount < its.length ? ` ${plural(its.length - withAmount, "item sem valor fica", "itens sem valor ficam")} sem preço.` : ""}`}</p>
-            <div class="chips vp-pcts" role="radiogroup" aria-labelledby="vp-pct-l">${PCTS.map((p) => html`<label class="chip"><input type="radio" name="vp-pct" value="${p}">${icTxt("tag", pctLabel(p))}</label>`)}</div>
-            <div class="vp-outro"><input id="vp-pct" class="input" ?data-no-cursor=${one} name="pct" inputmode="text" placeholder="Outro: -15 ou 15" autocomplete="off" aria-label="Outro percentual"><span aria-hidden="true">%</span></div></div>` : "";
+            <div class="chips sale-price-pcts" role="radiogroup" aria-labelledby="sale-price-pct-l">${PCTS.map((p) => html`<label class="chip"><input type="radio" name="vp-pct" value="${p}">${icTxt("tag", pctLabel(p))}</label>`)}</div>
+            <div class="sale-price-other"><input id="sale-price-pct" class="input" ?data-no-cursor=${one} name="pct" inputmode="text" placeholder="Outro: -15 ou 15" autocomplete="off" aria-label="Outro percentual"><span aria-hidden="true">%</span></div></div>` : "";
   const canGrocery = one && (aiOn() || serpGroceryOn());
   let marketJob = null, marketTimer = null, marketGen = 0;
   const entry = openDialog({
@@ -251,8 +251,8 @@ export function openSaleBy(arg) {
         <form class="dlg-b" data-vp><div class="form">
           ${pctField}
           ${"" /* O preço pedido começa no valor (a base do percentual, o de hoje com o Valor de hoje ligado); À venda (editar) mostra o gravado; sem valor, vazio */}
-          ${one ? html`<div class="field"><label for="vp-preco">Preço de venda</label><div class="money"><input id="vp-preco" class="input" name="preco" inputmode="decimal" .value=${valorVivo(moneyInput(edit ? s.price : base.get(it.id)))} placeholder="Opcional" autocomplete="off"></div>${canGrocery ? html`<div class="vp-merc" data-vp-merc></div>` : ""}</div>`
-          : html`<ul class="vp-lista" data-vp-lista></ul>`}
+          ${one ? html`<div class="field"><label for="sale-price-value">Preço de venda</label><div class="money"><input id="sale-price-value" class="input" name="preco" inputmode="decimal" .value=${valorVivo(moneyInput(edit ? s.price : base.get(it.id)))} placeholder="Opcional" autocomplete="off"></div>${canGrocery ? html`<div class="sale-price-market" data-vp-merc></div>` : ""}</div>`
+          : html`<ul class="sale-price-list" data-vp-lista></ul>`}
           <div class="field"><label for="vp-nota">Observação</label><textarea id="vp-nota" class="input grow" rows="1" name="nota" maxlength="200" placeholder="Opcional" autocomplete="off" .value=${valorVivo(s.note || "")}></textarea></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
@@ -266,13 +266,13 @@ export function openSaleBy(arg) {
     if (m && m.preco_medio) {
       const band = m.preco_min && m.preco_max && m.preco_min !== m.preco_max ? ` (entre ${money(m.preco_min)} e ${money(m.preco_max)})` : "";
       draw(html`<p class="help">Preço de mercado: <b>${money(m.preco_medio)}</b>${band}.</p>
-          <div class="vp-merc-bts"><button type="button" class="btn" data-vp-usar="${m.preco_medio}">${ic("check")}Usar este preço</button>
+          <div class="sale-price-market-bts"><button type="button" class="btn" data-vp-usar="${m.preco_medio}">${ic("check")}Usar este preço</button>
             <button type="button" class="btn" data-vp-buscar>${ic("refresh")}Buscar de novo</button></div>`, marketSlot);
     } else {
-      draw(html`<div class="vp-merc-bts"><button type="button" class="btn" data-vp-buscar>${ic("search")}Buscar preço de mercado</button></div>`, marketSlot);
+      draw(html`<div class="sale-price-market-bts"><button type="button" class="btn" data-vp-buscar>${ic("search")}Buscar preço de mercado</button></div>`, marketSlot);
     }
   };
-  const groceryVpError = (txt) => { draw(html`<p class="formerr">${txt}</p><div class="sec-acao"><button type="button" class="btn" data-vp-buscar>${ic("search")}Buscar preço de mercado</button></div>`, marketSlot); }; // com o Buscar, para tentar de novo
+  const groceryVpError = (txt) => { draw(html`<p class="formerr">${txt}</p><div class="sec-action"><button type="button" class="btn" data-vp-buscar>${ic("search")}Buscar preço de mercado</button></div>`, marketSlot); }; // com o Buscar, para tentar de novo
   const searchVpMarket = async () => {
     if (!marketSlot) return;
     const my = ++marketGen;
@@ -315,7 +315,7 @@ export function openSaleBy(arg) {
     const p = pct();
     draw(chunks(its.map((i) => {
       const b = base.get(i.id), price = p != null && b > 0 ? withPct(b, p) : (i.sale || {}).price || 0;
-      return html`<li><span class="vp-n">${i.name}</span><span class="vp-v">${price ? money(price) : "Sem preço"}</span></li>`;
+      return html`<li><span class="sale-price-n">${i.name}</span><span class="sale-price-v">${price ? money(price) : "Sem preço"}</span></li>`;
     })), ul);
   };
   const applyPct = () => {

@@ -8,7 +8,7 @@ from tests import test_cash_price as G
 from tests.screen_base import BANKS, Screen, base
 
 PHOTOS = os.environ.get("GE_FOTOS", "")
-RESP = "#av-resposta"
+RESP = "#purchase-answer"
 
 
 class CashPayment(Screen):
@@ -31,7 +31,7 @@ class CashPayment(Screen):
 
     def fills(self, at_sight, times, installment):
         for k, v in (("avista", at_sight), ("vezes", times), ("parcela", installment)):
-            self.pg.locator(f"#av-{k}").fill(v)
+            self.pg.locator(f"#purchase-{k}").fill(v)
 
     def response(self):
         return self.pg.inner_text(RESP).replace("\u00a0", " ")
@@ -41,7 +41,7 @@ class CashPayment(Screen):
         self.dialog()
         self.assertEqual(self.response(), "", "sem os três valores não há resposta")
         self.fills("185000", "10x", "20000")
-        self.assertEqual([self.pg.input_value(f"#av-{k}") for k in ("avista", "vezes", "parcela")], ["1.850,00", "10", "200,00"])
+        self.assertEqual([self.pg.input_value(f"#purchase-{k}") for k in ("avista", "vezes", "parcela")], ["1.850,00", "10", "200,00"])
         t = self.response()
         for x in ("À vista. Parcelar custa R$ ", " a mais, mesmo com o dinheiro rendendo.", "À vista, faltam R$ 350 para fechar novembro.", "o total é R$ 2.000,00", "é o do CDI"):
             self.assertIn(x, t)
@@ -61,18 +61,18 @@ class CashPayment(Screen):
     def test_da_nova_despesa(self):
         self.home()
         self.js("(T.openEntry(), true)")
-        self.assertEqual(self.account('#folhas [data-a="lf-avista"]'), 0, "só no Parcelado")
-        self.pg.locator("#lf-valor").fill("200000")
-        self.click('#folhas [data-a="lf-set"][data-v="parcelado"]')
-        self.pg.locator('#folhas [data-lf="vezes"]').fill("10")
+        self.assertEqual(self.account('#sheets [data-a="lf-avista"]'), 0, "só no Parcelado")
+        self.pg.locator("#lf-value").fill("200000")
+        self.click('#sheets [data-a="lf-set"][data-v="parcelado"]')
+        self.pg.locator('#sheets [data-lf="vezes"]').fill("10")
         self.photo("despesa")
-        self.click('#folhas [data-a="lf-avista"]')
-        self.assertEqual([self.pg.input_value(f"#av-{k}") for k in ("avista", "vezes", "parcela")], ["", "10", "200,00"])
-        self.pg.locator("#av-avista").fill("185000")
+        self.click('#sheets [data-a="lf-avista"]')
+        self.assertEqual([self.pg.input_value(f"#purchase-{k}") for k in ("avista", "vezes", "parcela")], ["", "10", "200,00"])
+        self.pg.locator("#purchase-avista").fill("185000")
         self.assertIn("À vista.", self.response())
         self.js("(T.closeSheet(false, true), true)")
-        self.pg.wait_for_function("() => document.querySelectorAll('#folhas > .folha').length === 1")
-        self.assertEqual((self.pg.input_value("#lf-valor"), self.pg.input_value('#folhas [data-lf="vezes"]')), ("2.000,00", "10"), "a despesa continua como estava")
+        self.pg.wait_for_function("() => document.querySelectorAll('#sheets > .page-sheet').length === 1")
+        self.assertEqual((self.pg.input_value("#lf-value"), self.pg.input_value('#sheets [data-lf="vezes"]')), ("2.000,00", "10"), "a despesa continua como estava")
 
     def test_a_mesma_conta_do_servidor(self):
         inv = {"id": "i1", "nome": "Caixinha", "tipo": "caixinha", "valor": 9000, "data_valor": "2026-11-02", "indexador": "cdi_pct", "taxa": 90, "liquidez": "diaria", "titular": "meu", "banco": ""}

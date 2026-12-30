@@ -13,7 +13,7 @@ from e2e_lib import OVERFLOW, SIZES, TMP, FakeHA, main
 SECTION_BUTTON = """(sel) => { const b = document.querySelector(sel), box = b.parentElement, t = document.createElement('button'); t.className = 'btn'; t.textContent = 'x';
   box.appendChild(t); const ref = getComputedStyle(t).backgroundColor; t.remove(); const cs = getComputedStyle(box);
   return [getComputedStyle(b).backgroundColor, ref, Math.round(b.getBoundingClientRect().width), Math.round(box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
-    Math.round(b.getBoundingClientRect().height), b.classList.contains('nova'), !!b.querySelector('use[href="#i-plus"]')]; }"""
+    Math.round(b.getBoundingClientRect().height), b.classList.contains('new-button'), !!b.querySelector('use[href="#i-plus"]')]; }"""
 
 # O contraste do nome da lista escolhida com o fundo dela, como o WCAG manda
 CONTRAST = """(s) => { const cor = (v) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
@@ -100,7 +100,7 @@ async def body(r, p):
     # Os títulos com o ícone, os prazos com o deles; Lista e Prazo fecham pelo título (o aparelho lembra)
     r.check(await dlg.evaluate("d => [...d.querySelectorAll('.field > label, .field > .lbl')].every(l => l.querySelector('svg'))"), "Tarefa, Lista e Prazo com o ícone")
     r.check(await dlg.locator("[data-tn-prazo] .chip svg").count() == 6, "cada prazo com o ícone")
-    lab = dlg.locator("#tn-l-lista")
+    lab = dlg.locator("#tn-l-list")
     await lab.click(); await pg.wait_for_timeout(150)
     r.check(await lab.get_attribute("aria-expanded") == "false" and not await dlg.locator('[data-slot="tn-listas"]').is_visible(), "Lista fecha pelo título")
     await lab.click(); await pg.wait_for_timeout(150)
@@ -157,7 +157,7 @@ async def body(r, p):
     await chips.first.wait_for(timeout=8000)
     await chips.filter(has_text="Minha casa").click()
     r.eq(await dlg.locator('input[type="date"]').count(), 0, "nada da janela de data do celular")
-    await dlg.locator("[data-outra]").click()
+    await dlg.locator("[data-other]").click()
     cal = dlg.locator("[data-tn-cal]")
     r.check(await cal.is_visible() and await cal.locator(".tcal-d.hoje").count() == 1, "Outra data: o mês, com hoje marcado")
     hs = await cal.locator(".tcal-d").evaluate_all("es => es.map(e => Math.round(e.getBoundingClientRect().height))")

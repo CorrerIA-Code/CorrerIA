@@ -12,8 +12,8 @@ PDF = b"%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF"
 BUTTONS = """[...document.querySelectorAll('[data-act="search-falta"]')].map((b) => [b.dataset.v, b.textContent.trim(), b.querySelector('use').getAttribute('href'),
   b.getAttribute('aria-pressed'), b.classList.contains('on')])"""
 NAMES = "[...document.querySelectorAll('#results .irow')].map((a) => a.dataset.id || (a.getAttribute('href') || '').split('/').pop())"
-CLOSED = "document.querySelector('.filtros-h .filtros-val')?.textContent.trim() || ''"
-MEASUREMENTS = """(() => { const g = document.querySelector('#sf-falta-l').parentElement, c = g.getBoundingClientRect(), bs = [...g.querySelectorAll('.pk')].map((b) => b.getBoundingClientRect());
+CLOSED = "document.querySelector('.filters-h .filters-val')?.textContent.trim() || ''"
+MEASUREMENTS = """(() => { const g = document.querySelector('#sf-missing-l').parentElement, c = g.getBoundingClientRect(), bs = [...g.querySelectorAll('.pk')].map((b) => b.getBoundingClientRect());
   const outro = document.querySelector('.sf-pick .pk').getBoundingClientRect();
   return { linhas: new Set(bs.map((b) => Math.round(b.top))).size, alto: [...new Set(bs.map((b) => Math.round(b.height)))], altoOutro: Math.round(outro.height),
     esq: Math.round(bs[0].left - c.left), dir: Math.round(c.right - Math.max(...bs.map((b) => b.right))), cortado: [...g.querySelectorAll('.pk span')].some((s) => s.scrollWidth > s.clientWidth + 1),
@@ -77,7 +77,7 @@ async def body(r, p):
     await pg.wait_for_timeout(250)
     await checks(pg, photo | value, ["foto", "valor"], "Sem foto e Sem valor: quem tem qualquer uma das duas")
     await r.shot(pg, "falta-390")
-    r.eq([x for x in await pg.evaluate(CONTRAST, ['[data-act="search-falta"].on', '[data-act="search-falta"]:not(.on)', "#sf-falta-l"]) if x is None or x < 4.5], [], "o texto se lê no claro")
+    r.eq([x for x in await pg.evaluate(CONTRAST, ['[data-act="search-falta"].on', '[data-act="search-falta"]:not(.on)', "#sf-missing-l"]) if x is None or x < 4.5], [], "o texto se lê no claro")
     await pg.click('[data-act="search-falta"][data-v="nota"]')
     await pg.wait_for_timeout(250)
     await checks(pg, photo | value | note, ["foto", "valor", "nota"], "as três")
@@ -135,7 +135,7 @@ async def body(r, p):
     await r.open(pg, "#/itens?falta=valor", "#results .irow")
     m = await pg.evaluate(MEASUREMENTS)
     r.eq([m["esq"], m["dir"], m["cortado"]], [0, 0, False], f"[320] na largura toda, sem cortar ({m})")
-    r.eq([x for x in await pg.evaluate(CONTRAST, ['[data-act="search-falta"].on', '[data-act="search-falta"]:not(.on)', "#sf-falta-l"]) if x is None or x < 4.5], [], "[320] o texto se lê no escuro")
+    r.eq([x for x in await pg.evaluate(CONTRAST, ['[data-act="search-falta"].on', '[data-act="search-falta"]:not(.on)', "#sf-missing-l"]) if x is None or x < 4.5], [], "[320] o texto se lê no escuro")
     r.check(await pg.evaluate(OVERFLOW), "[320] nada passa da largura")
     before = {i["id"]: i["cat"] for i in r.data()["items"]}
     await pg.click('[data-act="sel-start"]')

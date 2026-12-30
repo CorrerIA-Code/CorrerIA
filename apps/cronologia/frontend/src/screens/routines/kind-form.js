@@ -478,7 +478,7 @@ export const KindForm = (Base) =>
             const on = order ? i >= 0 : f.who === n;
             return html`<button class="pick person list ${on ? "on" : ""}" style=${personColor(this, n)} aria-pressed=${on ? "true" : "false"} @click=${() => pickWho(n)}><span class="avatar sm">${i >= 0 ? i + 1 : isPet(n) ? icon("paw-print") : initial(n)}</span><span>${n}</span></button>`;
           })}
-          ${f.kind === "rotina" && f.freq !== "uma" && (names.length > 1 || order) ? html`<button class="pick person todos ${order ? "on" : ""}" aria-pressed=${order ? "true" : "false"} @click=${takesTurns}><span class="avatar sm">${icon("repeat")}</span><span>Revezar</span></button>` : nothing}
+          ${f.kind === "rotina" && f.freq !== "uma" && (names.length > 1 || order) ? html`<button class="pick person everyone ${order ? "on" : ""}" aria-pressed=${order ? "true" : "false"} @click=${takesTurns}><span class="avatar sm">${icon("repeat")}</span><span>Revezar</span></button>` : nothing}
         </div>
         ${order ? html`<div class="field-hint">${icon("info")}<span>Toque nas pessoas na ordem da vez. Quando a rotina fica feita, a vez passa para a próxima.</span></div>` : nothing}
       </div>`; // Sem o «Outra pessoa: adicione em Mais › Avisos»
@@ -607,7 +607,7 @@ export const KindForm = (Base) =>
           <div class="field">
             <span class="flabel">${timeEdit ? "Dose e horários" : "Dose e horário"}${doseVal ? html`<span class="fl-val">· ${doseVal}</span>` : nothing}</span>
             ${timeEdit
-              ? html`${doseInput}<div class="med-times"><div class="chip-row com-baixo">${DOSE_PRESETS.map(([l, t]) => html`<button class="pick ${f.times.join() === t.join() ? "on" : ""}" @click=${() => this._setForm({ times: [...t] })}>${icon("clock")}<span>${l}</span></button>`)}</div>${timesBox}</div>`
+              ? html`${doseInput}<div class="med-times"><div class="chip-row with-bottom">${DOSE_PRESETS.map(([l, t]) => html`<button class="pick ${f.times.join() === t.join() ? "on" : ""}" @click=${() => this._setForm({ times: [...t] })}>${icon("clock")}<span>${l}</span></button>`)}</div>${timesBox}</div>`
               : html`<div class="med-dose-row">${doseInput}${timesBox}</div>`}
           </div>
           ${this._whoField("Quem toma", { pets: true })}
@@ -669,17 +669,17 @@ export const KindForm = (Base) =>
           ${this._whoField("Quem faz")}
           ${this._renderRoomEquipFields(f, { multiRoom: true })}
           <div class="field"><span class="flabel">A cada<span class="fl-val">· ${howMuch(f.every)}</span></span>
-            <div class="chip-row cinco">${EVERY_PRESETS.map((p) => { const on = !everyOther && f.every.n === p.n && f.every.unit === p.unit; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._setForm({ every: { ...p }, everyOutro: false })}>${icon("repeat")}<span>${everyLabel(p)}</span></button>`; })}${otherButton({ on: everyOther, abre: () => this._setForm({ everyOutro: true }) })}</div>
+            <div class="chip-row five-cols">${EVERY_PRESETS.map((p) => { const on = !everyOther && f.every.n === p.n && f.every.unit === p.unit; return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._setForm({ every: { ...p }, everyOutro: false })}>${icon("repeat")}<span>${everyLabel(p)}</span></button>`; })}${otherButton({ on: everyOther, abre: () => this._setForm({ everyOutro: true }) })}</div>
             ${everyOther ? otherRow({ e: f.every, max: EVERY_MAX, antes: "A cada", rotulo: "De quanto em quanto tempo", muda: (e) => this._setForm({ every: { n: e.n === "" ? "" : Number(e.n), unit: e.unit }, everyOutro: true }) }) : nothing}
           </div>
           ${f.mode === "add"
             ? this._dateField("Feito pela última vez", f.last, (v) => this._setForm({ last: v }), "kf-last", { kind: "passado" })
             : this._dateField("Próxima vez", f.date, (v) => this._setForm({ date: v }), "kf-date")}
           ${this._renderKmField()}
-          ${next ? html`<p class="next-line com-prev">${icon("calendar-check")}<span>Próxima: <b>${cap(dayLabel(next, now, { long: false }))}</b>${dayDiff(next, now) > 1 ? ` · em ${plural(dayDiff(next, now), "dia", "dias")}` : ""}${byKm && byKm.por === "km" ? ", pelos quilômetros" : ""}</span></p>` : nothing}
+          ${next ? html`<p class="next-line with-prev">${icon("calendar-check")}<span>Próxima: <b>${cap(dayLabel(next, now, { long: false }))}</b>${dayDiff(next, now) > 1 ? ` · em ${plural(dayDiff(next, now), "dia", "dias")}` : ""}${byKm && byKm.por === "km" ? ", pelos quilômetros" : ""}</span></p>` : nothing}
           ${this._pointsField()}
           <div class="field"><span class="flabel">Mostrar na tela inicial, antes da data</span>
-            <div class="seg seg-grid seis" role="radiogroup" aria-label="Mostrar na tela inicial">${WARN_READY.map((n) => { const on = !warnOther && f.warn === n; return html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => this._setForm({ warn: n, warnOutro: false })}>${icon("bell")}<span>${n === 1 ? "1 dia" : `${n} dias`}</span></button>`; })}${otherButton({ seg: true, on: warnOther, dito: howMuch({ n: f.warn, unit: "dias" }), abre: () => this._setForm({ warnOutro: true }) })}</div>
+            <div class="seg seg-grid six-cols" role="radiogroup" aria-label="Mostrar na tela inicial">${WARN_READY.map((n) => { const on = !warnOther && f.warn === n; return html`<button type="button" class=${on ? "on" : ""} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => this._setForm({ warn: n, warnOutro: false })}>${icon("bell")}<span>${n === 1 ? "1 dia" : `${n} dias`}</span></button>`; })}${otherButton({ seg: true, on: warnOther, dito: howMuch({ n: f.warn, unit: "dias" }), abre: () => this._setForm({ warnOutro: true }) })}</div>
             ${warnOther ? otherRow({ e: { n: f.warn, unit: "dias" }, max: WARN_MAX, depois: "antes", rotulo: "Dias antes da data", muda: (e) => this._setForm({ warn: e.n === "" ? "" : Number(e.n) }) }) : nothing}
           </div>
           ${this._calField()}
@@ -712,7 +712,7 @@ export const KindForm = (Base) =>
             </div>`
           : nothing}
         <div class="sheet-actions">
-          ${f.mode === "add" && !f.dup ? html`<button class="btn outline outro" ?disabled=${f.saving} @click=${() => this._saveKindForm(true)}>${icon("plus")}Adicionar e abrir outro</button>` : nothing}
+          ${f.mode === "add" && !f.dup ? html`<button class="btn outline other" ?disabled=${f.saving} @click=${() => this._saveKindForm(true)}>${icon("plus")}Adicionar e abrir outro</button>` : nothing}
           <button class="btn primary" ?disabled=${f.saving} @click=${() => this._saveKindForm()}>${icon(f.mode === "add" ? "plus" : "check")}${f.saving ? "Salvando…" : f.mode === "add" ? (toGerencia ? "Adicionar no GerencIA" : "Adicionar") : "Salvar"}</button>
         </div>`;
     }

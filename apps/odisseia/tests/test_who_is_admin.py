@@ -201,7 +201,7 @@ class OnScreen(unittest.TestCase):
         app = next(f for f in pg.frames if f != pg.main_frame)
         app.wait_for_selector("#app .card")
         if data:
-            app.click("#lado [data-v=mais]" if width >= 1000 else "#nav [data-v=mais]")
+            app.click("#sidebar [data-v=mais]" if width >= 1000 else "#nav [data-v=mais]")
             app.click("[data-a=ir-config]")
             app.wait_for_selector("#exportar")
         return app
@@ -216,8 +216,8 @@ class OnScreen(unittest.TestCase):
                 pg.click("[data-v=mais] >> visible=true")
                 pg.click("#app [data-a=ir-config]")
                 pg.click("[data-a=aba][data-v=opcoes]")
-                pg.wait_for_selector("#quem-abre .escolha")
-                buttons = lambda: pg.evaluate("() => [...document.querySelectorAll('#quem-abre .escolha')].map(b => [b.innerText.trim(), b.getAttribute('aria-pressed'), b.disabled])")  # noqa: E731
+                pg.wait_for_selector("#quem-abre .choice")
+                buttons = lambda: pg.evaluate("() => [...document.querySelectorAll('#quem-abre .choice')].map(b => [b.innerText.trim(), b.getAttribute('aria-pressed'), b.disabled])")  # noqa: E731
                 self.assertEqual(buttons(), [["Todos da casa", "true", False], ["Só alguns", "false", False]])
                 pg.click('#quem-abre [data-a="acesso-todos"][data-v=""]')
                 pg.wait_for_selector('#quem-abre [data-v="u-beto"]')
@@ -286,7 +286,7 @@ class OnScreen(unittest.TestCase):
     def test_as_chaves_da_casa(self):
         """Quem não administra vê o estado de cada chave e a dica, sem os campos e os botões; as lojas continuam de todos."""
         view = """() => Object.fromEntries(['tmdb', 'igdb', 'saidas', 'gb', 'precos'].map(id => { const c = document.getElementById(id), t = e => e.textContent.replace(/\\s+/g, ' ').trim();
-          return [id, [c.querySelectorAll('input').length, [...c.querySelectorAll('.btn')].map(t), [...c.querySelectorAll('.nota')].map(t).filter(x => x.startsWith('Só quem')), t(c)]]; }))"""
+          return [id, [c.querySelectorAll('input').length, [...c.querySelectorAll('.btn')].map(t), [...c.querySelectorAll('.note-text')].map(t).filter(x => x.startsWith('Só quem')), t(c)]]; }))"""
         for with_ in (True, False):
             key = lambda end, **m: dict({"chave": with_, "fim": end if with_ else "", "erro": "", "em": ""}, **m)  # noqa: E731
             for width in (320, 1280) if with_ else (390,):
@@ -297,7 +297,7 @@ class OnScreen(unittest.TestCase):
                         app = self.at_home(user_id, width, data=False, state={
                             "ajustes": dict(settings["ajustes"], precos=True, tipos={k: True for k in settings["ajustes"]["tipos"]}), "lojas": stores,
                             "tmdb": key("••••1111"), "igdb": key("••••2222"), "saidas": key("••••3333", lida=True), "gb": key("••••4444")})
-                        app.click("#lado [data-v=mais]" if width >= 1000 else "#nav [data-v=mais]")
+                        app.click("#sidebar [data-v=mais]" if width >= 1000 else "#nav [data-v=mais]")
                         app.click("[data-a=ir-config]")
                         app.click("[data-a=aba][data-v=integracoes]")
                         app.wait_for_selector("#precos .sub-box")

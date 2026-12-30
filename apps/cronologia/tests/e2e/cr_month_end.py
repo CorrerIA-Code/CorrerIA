@@ -29,7 +29,7 @@ async def main():
         A = await ctx.new_page(); errs = []
         A.on("pageerror", lambda e: errs.append(str(e)))
         await A.goto(URL); await A.wait_for_timeout(1500)
-        a = A.locator("cronologia-app"); sheet = a.locator(".sheet"); buttons = sheet.locator(".no-mes .pick")
+        a = A.locator("cronologia-app"); sheet = a.locator(".sheet"); buttons = sheet.locator(".in-month .pick")
         for kind, name, which, rule_def, util in (("conta", "Aluguel", "Último dia útil", UTIL, True), ("rotina", "Conferir o extintor", "Último dia do mês", FINAL_ONE, False)):
             await a.evaluate("(el, kind) => el._openKindForm({ kind })", kind); await A.wait_for_timeout(500)
             await sheet.locator(".ev-title-input").fill(name)
@@ -42,7 +42,7 @@ async def main():
             check(await buttons.filter(has_text=which).get_attribute("aria-checked") == "true", f"{kind}: {which}")
             for w in (320, 1280, 390):
                 await A.set_viewport_size({"width": w, "height": 844}); await A.wait_for_timeout(300)
-                m = await sheet.evaluate("(s) => { const q = s.getBoundingClientRect(), b = [...s.querySelectorAll('.no-mes .pick')].map((x) => x.getBoundingClientRect()); return [b.every((r) => r.right <= q.right && r.left >= q.left), new Set(b.map((r) => Math.round(r.height))).size, [...s.querySelectorAll('.no-mes .pick span')].every((x) => x.scrollWidth <= x.clientWidth + 1)]; }")
+                m = await sheet.evaluate("(s) => { const q = s.getBoundingClientRect(), b = [...s.querySelectorAll('.in-month .pick')].map((x) => x.getBoundingClientRect()); return [b.every((r) => r.right <= q.right && r.left >= q.left), new Set(b.map((r) => Math.round(r.height))).size, [...s.querySelectorAll('.in-month .pick span')].every((x) => x.scrollWidth <= x.clientWidth + 1)]; }")
                 check(m == [True, 1, True], f"{kind}, {w} px: os três cabem, da mesma altura ({m})")
             await buttons.first.scroll_into_view_if_needed(); await A.screenshot(path=f"{SP}/shots/crfim-{kind}-390.png")
             await sheet.locator(".sheet-actions .btn.primary", has_text="Adicionar").click()

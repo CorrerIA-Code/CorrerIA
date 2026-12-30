@@ -50,9 +50,9 @@ async def main():
         await pg.goto("http://127.0.0.1:8099/"); await pg.wait_for_timeout(2200)
         a = pg.locator("cronologia-app"); sheet = a.locator(".sheet")
         # the task with a room: on Agora and in its sheet
-        await a.locator(".panel.todos .add-line", has_text="Mais").click() if await a.locator(".panel.todos .add-line", has_text="Mais").count() else None
+        await a.locator(".panel.everyone .add-line", has_text="Mais").click() if await a.locator(".panel.everyone .add-line", has_text="Mais").count() else None
         await pg.wait_for_timeout(300)
-        row = a.locator(".panel.todos .chore", has_text="Levar o carro na revisão")
+        row = a.locator(".panel.everyone .chore", has_text="Levar o carro na revisão")
         tags = [t.strip() for t in await row.locator(".place-tags .tag").all_inner_texts()] if await row.count() else []
         check(await row.count() == 1 and tags == ["Garagem", "Carro"], f"Agora: the task shows its room and equipment as tags ({tags})")
         await row.locator(".chore-tx").click(); await pg.wait_for_timeout(400)

@@ -163,7 +163,7 @@ export function screenOf(allLists, { prefs = {}, app = {}, user = { name: "Ana",
   p._prefs = { lists: prefs, app };
   for (const [id, l] of Object.entries(allLists)) if (l.itens) p._items.set(id, l.itens.map((i, k) => ({ uid: `${id}-${k}`, status: "needs_action", ...i })));
   Object.assign(p, { _doneOpen: {}, _query: "", _searchShut: new Set(), _path: "", _sel: null, _bsel: null, idas: [], _go: (x) => p.idas.push(x) });
-  Object.assign(p, { _renderPageHead: (name) => html`<h1>${name}</h1>`, _renderBrandRow: () => nothing, _searchField: (k, ph, nothingVal, side) => html`<div class="busca">${ph}${side}</div>` });
+  Object.assign(p, { _renderPageHead: (name) => html`<h1>${name}</h1>`, _renderBrandRow: () => nothing, _searchField: (k, ph, nothingVal, side) => html`<div class="search">${ph}${side}</div>` });
   return p;
 }
 

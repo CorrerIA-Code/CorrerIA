@@ -22,7 +22,7 @@ class _Order(Screen):
         d["ajustes"].update(settings)
         self.open_(d)
         if self.WIDTH >= 1000:
-            self.click('#lado .side-link[data-v="graficos"]')  # no computador, pela barra lateral
+            self.click('#sidebar .side-link[data-v="graficos"]')  # no computador, pela barra lateral
         else:
             self.go_to_more("graficos")
 
@@ -30,17 +30,17 @@ class _Order(Screen):
         return [i[2:] for i in self.js("[...document.querySelectorAll('#app section.card.g-sec')].map(c => c.id)")]
 
     def rows(self):
-        return self.js("[...document.querySelectorAll('#folhas .ord-linha')].map(l => l.dataset.cartao)")
+        return self.js("[...document.querySelectorAll('#sheets .ord-line')].map(l => l.dataset.cartao)")
 
     def order(self):
-        self.click("#app .ordem-fim")
+        self.click("#app .order-end")
         self.assertEqual(self.sheet(), "Ordem dos cartões")
-        self.pg.wait_for_function("document.querySelector('#folhas .folha').getAnimations().length === 0")  # a janela já no lugar
+        self.pg.wait_for_function("document.querySelector('#sheets .page-sheet').getAnimations().length === 0")  # a janela já no lugar
 
     def drag(self, src, to):
         """Segura a alça de um cartão e solta em cima de outro (pelo ponteiro: o mouse, como o dedo)."""
-        g = self.pg.locator(f'#folhas .ord-linha[data-cartao="{src}"] .grip').bounding_box()
-        a = self.pg.locator(f'#folhas .ord-linha[data-cartao="{to}"]').bounding_box()
+        g = self.pg.locator(f'#sheets .ord-line[data-cartao="{src}"] .grip').bounding_box()
+        a = self.pg.locator(f'#sheets .ord-line[data-cartao="{to}"]').bounding_box()
         x, y = g["x"] + g["width"] / 2, g["y"] + g["height"] / 2
         self.pg.mouse.move(x, y)
         self.pg.mouse.down()
@@ -53,7 +53,7 @@ class _Order(Screen):
         self.js("(async n => { for (let i = 0; i < n; i++) await new Promise(r => requestAnimationFrame(r)); return true; })(a)", n)
 
     def restore_order(self):
-        return self.js("(b => [b.disabled, b.textContent.trim(), !!b.querySelector('svg'), getComputedStyle(b).opacity])(document.querySelector('#folhas .ord-voltar'))")
+        return self.js("(b => [b.disabled, b.textContent.trim(), !!b.querySelector('svg'), getComputedStyle(b).opacity])(document.querySelector('#sheets .ord-back'))")
 
     def reopen(self):
         """Como abrir o app de novo: os dados vêm outra vez do servidor (aqui, o da prévia)."""
@@ -65,26 +65,26 @@ class TestCardOrder(_Order):
     def test_o_botao_no_fim_da_aba_e_nada_em_configuracoes(self):
         self.charts()
         self.assertEqual(self.ids(), CARDS)
-        self.assertEqual(self.text("#app .ordem-fim"), "Ordem dos cartões")
-        self.assertEqual(self.account("#app .ordem-fim svg"), 1, "o ícone sliders-horizontal")
-        self.assertTrue(self.js("document.querySelector('#app').lastElementChild.matches('button.ordem-fim')"), "o último da aba")
+        self.assertEqual(self.text("#app .order-end"), "Ordem dos cartões")
+        self.assertEqual(self.account("#app .order-end svg"), 1, "o ícone sliders-horizontal")
+        self.assertTrue(self.js("document.querySelector('#app').lastElementChild.matches('button.order-end')"), "o último da aba")
         for tab in ("integracoes", "dados", "aparencia", "opcoes"):
             self.go_to_more("config", tab)
             self.assertNotIn("Ordem dos cartões", self.screen(), tab)
         self.go_to("inicio")
-        self.assertEqual(self.account('#app .ordem-fim[data-a="graf-ordem"]'), 0, "só nos Gráficos")
-        self.assertEqual(self.account('#app .ordem-fim[data-a="agora-ordem"]'), 1, "1.177.0: o Agora tem a dele")
+        self.assertEqual(self.account('#app .order-end[data-a="graf-ordem"]'), 0, "só nos Gráficos")
+        self.assertEqual(self.account('#app .order-end[data-a="agora-ordem"]'), 1, "1.177.0: o Agora tem a dele")
 
     def test_a_janela(self):
         self.charts()
         self.order()
-        self.assertEqual(self.account("#folhas .folha-cab .folha-ic svg"), 1)
-        self.assertIn('<path d="M10 5H3"', self.js("document.querySelector('#folhas .folha-cab .folha-ic svg').innerHTML"), "o do botão, sliders-horizontal")
-        self.assertEqual(self.text("#folhas .ord-nota"), "A ordem dos Gráficos e quais cartões aparecem, para todos da casa.")
+        self.assertEqual(self.account("#sheets .dialog-header .dialog-ic svg"), 1)
+        self.assertIn('<path d="M10 5H3"', self.js("document.querySelector('#sheets .dialog-header .dialog-ic svg').innerHTML"), "o do botão, sliders-horizontal")
+        self.assertEqual(self.text("#sheets .ord-note"), "A ordem dos Gráficos e quais cartões aparecem, para todos da casa.")
         self.assertEqual(self.rows(), CARDS)
-        rows = self.js("""[...document.querySelectorAll('#folhas .ord-linha')].map(l => {
+        rows = self.js("""[...document.querySelectorAll('#sheets .ord-line')].map(l => {
           const g = l.querySelector('.grip'), s = l.querySelector('.sw');
-          return [l.querySelector('.ord-nome').textContent, !!l.querySelector('.mais-ic svg'), g.getAttribute('tabindex'), g.getAttribute('aria-label'),
+          return [l.querySelector('.ord-name').textContent, !!l.querySelector('.more-ic svg'), g.getAttribute('tabindex'), g.getAttribute('aria-label'),
             g.title, s.getAttribute('role'), s.getAttribute('aria-label'), s.getAttribute('aria-checked'), l.classList.contains('off')];
         })""")
         for c, l in zip(CARDS, rows):
@@ -92,8 +92,8 @@ class TestCardOrder(_Order):
             self.assertEqual(l, [n, True, "-1", f"Arrastar {n}", "Arrastar para mudar a ordem", "switch", f"Mostrar {n}", "true", False])
         # o Voltar à ordem de sempre: no pé da janela, de contorno e na largura toda; na ordem de sempre, desativado e apagado
         self.assertEqual(self.restore_order(), [True, "Voltar à ordem de sempre", True, "0.45"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas .folha-pe > *')].map(e => e.matches('.btn.out.ord-voltar'))"), [True])
-        self.assertLess(self.js("Math.abs(document.querySelector('#folhas .ord-voltar').offsetWidth - document.querySelector('#folhas .ord-lista').offsetWidth)"), 1, "na largura toda")
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets .dialog-footer > *')].map(e => e.matches('.btn.out.ord-back'))"), [True])
+        self.assertLess(self.js("Math.abs(document.querySelector('#sheets .ord-back').offsetWidth - document.querySelector('#sheets .ord-list').offsetWidth)"), 1, "na largura toda")
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"), "nada sai da tela")
 
     def test_arrastar_um_cartao_e_a_ordem_continua_ao_abrir_de_novo(self):
@@ -112,7 +112,7 @@ class TestCardOrder(_Order):
         self.reopen()
         self.assertEqual(self.ids(), order, "de novo do servidor, a mesma ordem")
         # o Resumo fora do alto: na largura toda, entre um grupo de cartões e outro
-        self.assertEqual(self.js("[...document.querySelectorAll('#app .g-pares.g-cartoes')].map(m => [...m.children].map(c => c.id.slice(2)))"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#app .g-pairs.g-cards')].map(m => [...m.children].map(c => c.id.slice(2)))"),
                          [["evolucao", "renda", "subiu"], ["subiu3", "sobra", "fluxo", "saldo"]])
         self.assertEqual(self.js("document.querySelector('#g-resumo').parentElement.id"), "app")
 
@@ -123,11 +123,11 @@ class TestCardOrder(_Order):
         try:
             self.charts()
             self.order()
-            body = "document.querySelector('#folhas .folha-corpo')"
+            body = "document.querySelector('#sheets .dialog-body')"
             top_edge, maximum = self.js(f"(c => [c.getBoundingClientRect().top, c.scrollHeight - c.clientHeight])({body})")
             self.assertGreater(maximum, 60, "a lista é maior que a janela")
             self.js(f"({body}.scrollTop = 9999, true)")
-            g = self.pg.locator('#folhas .ord-linha[data-cartao="evolucao"] .grip').bounding_box()
+            g = self.pg.locator('#sheets .ord-line[data-cartao="evolucao"] .grip').bounding_box()
             x, y = g["x"] + g["width"] / 2, g["y"] + g["height"] / 2
             self.pg.mouse.move(x, y)
             self.pg.mouse.down()
@@ -140,12 +140,12 @@ class TestCardOrder(_Order):
             self.assertEqual(self.js(f"{body}.scrollTop"), maximum, "para baixo não há mais nada")
             self.pg.mouse.move(x, top_edge + 4, steps=6)
             self.pg.wait_for_function(f"{body}.scrollTop === 0")
-            self.assertEqual(self.js("document.querySelector('#folhas .ord-linha.arrastando').dataset.cartao"), "evolucao", "sem soltar")
+            self.assertEqual(self.js("document.querySelector('#sheets .ord-line.drag-active').dataset.cartao"), "evolucao", "sem soltar")
             self.pg.mouse.up()
             self.wait()
             self.assertEqual(self.rows(), ["evolucao"] + [c for c in CARDS if c != "evolucao"])
             # e a primeira, ao fim, num gesto só
-            g = self.pg.locator('#folhas .ord-linha[data-cartao="evolucao"] .grip').bounding_box()
+            g = self.pg.locator('#sheets .ord-line[data-cartao="evolucao"] .grip').bounding_box()
             end = self.js(f"{body}.getBoundingClientRect().bottom")
             self.pg.mouse.move(x, g["y"] + 20)
             self.pg.mouse.down()
@@ -161,34 +161,34 @@ class TestCardOrder(_Order):
         """Um nome de duas linhas não encosta no de baixo."""
         self.charts()
         self.order()
-        self.js("(document.querySelector('#folhas .ord-linha[data-cartao=\"sobra\"] .ord-nome').insertAdjacentHTML('beforeend', '<br>Um nome de<br>três linhas'), true)")
-        height = self.js("document.querySelector('#folhas .ord-linha[data-cartao=\"sobra\"]').getBoundingClientRect().height")
-        g = self.pg.locator('#folhas .ord-linha[data-cartao="sobra"] .grip').bounding_box()
-        a = self.pg.locator('#folhas .ord-linha[data-cartao="subiu3"]').bounding_box()
+        self.js("(document.querySelector('#sheets .ord-line[data-cartao=\"sobra\"] .ord-name').insertAdjacentHTML('beforeend', '<br>Um nome de<br>três linhas'), true)")
+        height = self.js("document.querySelector('#sheets .ord-line[data-cartao=\"sobra\"]').getBoundingClientRect().height")
+        g = self.pg.locator('#sheets .ord-line[data-cartao="sobra"] .grip').bounding_box()
+        a = self.pg.locator('#sheets .ord-line[data-cartao="subiu3"]').bounding_box()
         x = g["x"] + g["width"] / 2
         self.assertGreater(height, a["height"] + 10)
         self.pg.mouse.move(x, g["y"] + g["height"] / 2)
         self.pg.mouse.down()
         self.pg.mouse.move(x, a["y"] + 4, steps=6)
-        did_open = self.js("new DOMMatrix(document.querySelector('#folhas .ord-linha[data-cartao=\"subiu3\"]').style.transform).m42")
+        did_open = self.js("new DOMMatrix(document.querySelector('#sheets .ord-line[data-cartao=\"subiu3\"]').style.transform).m42")
         self.pg.mouse.up()
         self.assertAlmostEqual(did_open, height, delta=1)
 
     def test_desligar_um_cartao(self):
         self.charts()
         self.order()
-        self.click('#folhas .ord-linha[data-cartao="subiu"] .sw')
+        self.click('#sheets .ord-line[data-cartao="subiu"] .sw')
         self.assertEqual(self.account("#g-subiu"), 0, "saiu dos Gráficos")
         self.assertEqual(self.ids(), [c for c in CARDS if c != "subiu"])
         self.assertEqual(self.rows(), CARDS, "e continua na janela")
-        sub = '#folhas .ord-linha[data-cartao="subiu"]'
+        sub = '#sheets .ord-line[data-cartao="subiu"]'
         self.assertEqual(self.js(f"document.querySelector('{sub} .sw').getAttribute('aria-checked')"), "false")
         self.assertTrue(self.js(f"document.querySelector('{sub}').classList.contains('off')"))
         color = "(s => getComputedStyle(document.querySelector(s)).color)"
-        deleted = self.js("""(() => { const e = document.createElement('b'); e.style.color = 'var(--muted)'; document.querySelector('#folhas .folha').append(e);
+        deleted = self.js("""(() => { const e = document.createElement('b'); e.style.color = 'var(--muted)'; document.querySelector('#sheets .page-sheet').append(e);
           const c = getComputedStyle(e).color; e.remove(); return c; })()""")
-        self.assertEqual(self.js(f"{color}('{sub} .ord-nome')"), deleted, "o nome apagado")
-        self.assertNotEqual(self.js(f"{color}('{sub} .ord-nome')"), self.js(f"{color}('#folhas .ord-linha[data-cartao=\"renda\"] .ord-nome')"))
+        self.assertEqual(self.js(f"{color}('{sub} .ord-name')"), deleted, "o nome apagado")
+        self.assertNotEqual(self.js(f"{color}('{sub} .ord-name')"), self.js(f"{color}('#sheets .ord-line[data-cartao=\"renda\"] .ord-name')"))
         self.assertEqual(self.data()["ajustes"]["graficos_ocultos"], ["subiu"])
         self.assertTrue(self.restore_order()[0], "esconder não muda a ordem")
         self.click(f"{sub} .sw")
@@ -198,11 +198,11 @@ class TestCardOrder(_Order):
     def test_voltar_a_ordem_de_sempre_volta_so_a_ordem(self):
         self.charts()
         self.order()
-        self.click('#folhas .ord-linha[data-cartao="sobra"] .sw')
+        self.click('#sheets .ord-line[data-cartao="sobra"] .sw')
         self.drag("saldo", "resumo")
         self.assertEqual(self.ids(), ["saldo", "resumo", "renda", "subiu", "subiu3", "fluxo", "evolucao"])
         self.assertFalse(self.restore_order()[0])
-        self.click("#folhas .ord-voltar")
+        self.click("#sheets .ord-back")
         self.assertEqual(self.rows(), CARDS)
         self.assertEqual(self.ids(), [c for c in CARDS if c != "sobra"], "a ordem de sempre, e o escondido continua escondido")
         aj = self.data()["ajustes"]
@@ -213,15 +213,15 @@ class TestCardOrder(_Order):
     def test_todos_escondidos_e_so_os_que_a_casa_tem(self):
         self.charts(graficos_ocultos=CARDS)
         self.assertEqual(self.ids(), [])
-        self.assertEqual(self.text("#app .vazio"), "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.")
-        self.assertEqual(self.account("#app .ordem-fim"), 1)
+        self.assertEqual(self.text("#app .empty-text"), "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.")
+        self.assertEqual(self.account("#app .order-end"), 1)
         # só os investimentos: a janela tem só os cartões que a aba tem
         self.charts(base(bancos=BANKS, investimentos=INVS))
         self.order()
         self.assertEqual(self.rows(), ["resumo", "evolucao"])
         # sem nada para mostrar, sem o botão
         self.charts(base())
-        self.assertEqual(self.account("#app .ordem-fim"), 0)
+        self.assertEqual(self.account("#app .order-end"), 0)
 
     def test_o_escondido_tambem_muda_de_lugar(self):
         self.charts(base(bancos=BANKS, investimentos=INVS), graficos_ocultos=["evolucao"])
@@ -250,11 +250,11 @@ class TestComputerOrder(_Order):
 
     def test_no_fim_da_aba_e_a_janela_no_meio(self):
         self.charts()
-        self.assertTrue(self.js("document.querySelector('#app').lastElementChild.matches('button.ordem-fim')"))
+        self.assertTrue(self.js("document.querySelector('#app').lastElementChild.matches('button.order-end')"))
         self.order()
         self.drag("saldo", "renda")
         self.assertEqual(self.ids(), ["resumo", "saldo", "renda", "subiu", "subiu3", "sobra", "fluxo", "evolucao"])
-        self.assertEqual(self.js("getComputedStyle(document.querySelector('#app .g-pares.g-cartoes')).gridTemplateColumns.split(' ').length"), 2, "em linhas de dois")
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('#app .g-pairs.g-cards')).gridTemplateColumns.split(' ').length"), 2, "em linhas de dois")
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"))
 
 

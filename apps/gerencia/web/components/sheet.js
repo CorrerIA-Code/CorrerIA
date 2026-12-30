@@ -52,9 +52,9 @@ export function markHist(h) {
   try { if (levelHist() >= h) history.replaceState({ folha: 1, g: h }, ''); else history.pushState({ folha: 1, g: h }, ''); } catch { /* ok */ }
 }
 // O que rola na janela: o corpo dela (o pé fica preso embaixo) ou, com a tela baixa (o teclado aberto), ela inteira
-export const scrollSheet = el => { const c = $('.folha-corpo', el); return c && getComputedStyle(c).overflowY === 'visible' ? c.parentElement : c; };
+export const scrollSheet = el => { const c = $('.dialog-body', el); return c && getComputedStyle(c).overflowY === 'visible' ? c.parentElement : c; };
 export function openSheet(build, onClose, about) {
-  const root = $('#folhas');
+  const root = $('#sheets');
   for (const k in DC) delete DC[k]; // uma janela nova abre com os meses dos campos de data fechados
   if (about && TOP_SHEET) {
     const c = scrollSheet(root);
@@ -66,10 +66,10 @@ export function openSheet(build, onClose, about) {
     return;
   }
   closeSheet(true);
-  draw(keyed({}, html`<div class="veu" data-a="fechar"></div><section class="folha" role="dialog" aria-modal="true" tabindex="-1"></section>`), root);
+  draw(keyed({}, html`<div class="veil" data-a="fechar"></div><section class="page-sheet" role="dialog" aria-modal="true" tabindex="-1"></section>`), root);
   TOP_SHEET = { montar: build, aoFechar: onClose, h: Math.max(1, levelNow()) };
   renderSheet();
-  requestAnimationFrame(() => { $('.veu', root).classList.add('on'); $('.folha', root).classList.add('on'); });
+  requestAnimationFrame(() => { $('.veil', root).classList.add('on'); $('.page-sheet', root).classList.add('on'); });
   markHist(TOP_SHEET.h);
 }
 // o título de toda janela com o ícone, como as seções. A janela pode dizer o seu (icone); senão, vem das palavras do título (a primeira
@@ -82,8 +82,8 @@ const SHEET_ICON = [[/^Apagar/, 'trash'], [/^Restaurar|^Versões/, 'archive-rest
   [/remetente|E-mail|@/, 'mail'], [/fix[oa]/, 'repeat'], [/senha/i, 'lock'], [/^Bens/, 'car'], [/investimento|Aporte|aporte/, 'trend'],
   [/recebimento|Recebimento/, 'plus'], [/despesa|Despesa|parcela/, 'minus'], [/plano anual/, 'percent']];
 // e a janela de uma caixa de seleção (select-sheet.js), com o ícone do que se escolhe (sem um, o do título da caixa)
-const BOX_ICON = { 'lf-vinc': 'receipt', categoria: 'tag', contasel: 'bank', existente: 'trend', 'iae-tipo': 'layers', 'iae-idx': 'percent',
-  'frem-fixo': 'repeat', 'op-hora': 'clock', nivel: 'gift', cartao_nivel: 'card', 'ia-ent': 'chat', 'ia-fotos': 'camera', 'ia-pesquisa': 'search' };
+const BOX_ICON = { 'lf-linked': 'receipt', categoria: 'tag', contasel: 'bank', existente: 'trend', 'iae-kind': 'layers', 'iae-idx': 'percent',
+  'frem-fixed': 'repeat', 'op-time': 'clock', nivel: 'gift', cartao_nivel: 'card', 'ai-incoming': 'chat', 'ai-photos': 'camera', 'ai-research': 'search' };
 if (window.__selectSheet) window.__selectSheet.icon = sel => {
   const k = BOX_ICON[sel.id] || BOX_ICON[sel.dataset.iai] || BOX_ICON[sel.dataset.iav] || BOX_ICON[sel.dataset.fbcs];
   return k ? renderToText(ic(k)) : null;
@@ -101,9 +101,9 @@ const FIELD_ICON = [[/^opções/i, 'toggle-right'], [/^garantia/i, 'clock'], [/^
 export const fieldIcon = t => (FIELD_ICON.find(([re]) => re.test(String(t || ''))) || [0, 'edit'])[1];
 export function fieldIcons(root) {
   // E o dos campos lado a lado (Fecha dia e Vence dia, Saldo e Nível, Para quem e Limite)
-  for (const l of root.querySelectorAll('.campo > label, .campo > .lbl, .campo .duo > div > label, .campo .duo > div > .lbl, label.lbl')) {
-    if (l.querySelector('svg') || !l.textContent.trim() || l.closest('.linha-sw, .opts, .seg')) continue;
-    const icon = buildElement(ic(fieldIcon(l.textContent), 'ic-s campo-ic'));
+  for (const l of root.querySelectorAll('.form-field > label, .form-field > .lbl, .form-field .duo > div > label, .form-field .duo > div > .lbl, label.lbl')) {
+    if (l.querySelector('svg') || !l.textContent.trim() || l.closest('.line-sw, .opts, .seg')) continue;
+    const icon = buildElement(ic(fieldIcon(l.textContent), 'ic-s field-ic'));
     l.prepend(icon);
     ADDED_ICONS.add(icon);
   }
@@ -120,26 +120,26 @@ export function clearDecorations(root) {
 const sheetIcon = t => (SHEET_ICON.find(([re]) => re.test(String(t || '').split(/<[^>]*>/).join(' ').trim())) || [0, 'edit'])[1];
 export function renderSheet(scrollTarget) {
   if (!TOP_SHEET) return;
-  const el = $('#folhas .folha');
+  const el = $('#sheets .page-sheet');
   const prevBody = scrollSheet(el);
   const scroll = typeof scrollTarget === 'number' ? scrollTarget : prevBody ? prevBody.scrollTop : 0;
   const f = TOP_SHEET.montar();
   const focus = focusOf(el);  // Desenhada de novo, a janela devolve o foco do teclado para o mesmo lugar
-  el.classList.toggle('folha-chat', TOP_SHEET.montar === buildChat);  // No computador, a Conversa na lateral
-  const veil = $('#folhas .veu');
-  if (veil) veil.classList.toggle('chat-veu', TOP_SHEET.montar === buildChat);
+  el.classList.toggle('dialog-chat', TOP_SHEET.montar === buildChat);  // No computador, a Conversa na lateral
+  const veil = $('#sheets .veil');
+  if (veil) veil.classList.toggle('chat-veil', TOP_SHEET.montar === buildChat);
   // Na janela que o CorrerIA abre, o ‹ Voltar antes do título (como no ResolvIA e na Nota fiscal do InventarIA), fora do Tab: fecha como o X (com a
   // pergunta, se mudou algo) e o CorrerIA volta ao menu do Adicionar. Só na primeira: a sub-janela volta para ela pelo X
   const dialogBack = DIALOG && JAN.tipo && !STACK.length
-    ? html`<button class="icbtn folha-volta" data-a="folha-voltar" tabindex="-1" aria-label="Voltar" title="Voltar">${ic('back')}</button>` : '';
+    ? html`<button class="icbtn dialog-back" data-a="folha-voltar" tabindex="-1" aria-label="Voltar" title="Voltar">${ic('back')}</button>` : '';
   clearDecorations(el);
   // outra janela nasce de novo; na mesma, só o que mudou
-  draw(keyed(TOP_SHEET, html`<div class="folha-cab">${dialogBack}<h2><span class="folha-ic" aria-hidden="true">${ic(f.icone || sheetIcon(f.titulo))}</span><span class="folha-tt">${f.titulo}</span></h2>${f.cab || ''}<button class="icbtn" data-a="fechar" tabindex="-1" aria-label="Fechar">${ic('x')}</button></div>
-    <div class="folha-corpo">${f.corpo}</div>${f.pe ? html`<div class="folha-pe">${f.pe}</div>` : ''}`), el);
+  draw(keyed(TOP_SHEET, html`<div class="dialog-header">${dialogBack}<h2><span class="dialog-ic" aria-hidden="true">${ic(f.icone || sheetIcon(f.titulo))}</span><span class="dialog-tt">${f.titulo}</span></h2>${f.cab || ''}<button class="icbtn" data-a="fechar" tabindex="-1" aria-label="Fechar">${ic('x')}</button></div>
+    <div class="dialog-body">${f.corpo}</div>${f.pe ? html`<div class="dialog-footer">${f.pe}</div>` : ''}`), el);
   // A janela com campos (adicionar, editar) fica larga no computador; as confirmações, as listas (Backups, Versões) e a Conversa, como estão
-  el.classList.toggle('larga', TOP_SHEET.montar !== buildChat && !!el.querySelector('.folha-corpo .campo'));
+  el.classList.toggle('is-wide', TOP_SHEET.montar !== buildChat && !!el.querySelector('.dialog-body .form-field'));
   // O Falar (e o Transcrevendo… depois dele), passo da janela Ler com IA, até 440 px no computador; no celular, como antes
-  el.classList.toggle('falar', !!f.falar);
+  el.classList.toggle('speak', !!f.falar);
   fieldIcons(el);
   applyFields(el);
   if (f.depois) f.depois(el);
@@ -153,23 +153,23 @@ export function renderSheet(scrollTarget) {
   refusedItems(el);
   ovSync();
 }
-/* O campo que o Salvar recusou (o .erro, nele ou no .pref dele) ganha o aria-invalid, que sai assim que a pessoa escreve; logo depois de um Salvar
+/* O campo que o Salvar recusou (o .error, nele ou no .prefix dele) ganha o aria-invalid, que sai assim que a pessoa escreve; logo depois de um Salvar
    (o toque num botão do pé ou cheio da janela, ou o Enter num campo dela), no computador o foco vai para o primeiro recusado, à vista; no celular,
    nunca o foco (abriria o teclado): só a rolagem até ele, quando está fora da tela */
 let HAS_SAVED = false;
 const hasSaved = () => { HAS_SAVED = true; setTimeout(() => { HAS_SAVED = false; }, 0); };
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.folha .folha-pe button, .folha .btn.pri')) hasSaved(); }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target.matches && e.target.matches('.folha input, .folha textarea')) hasSaved(); }, true);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.page-sheet .dialog-footer button, .page-sheet .btn.pri')) hasSaved(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target.matches && e.target.matches('.page-sheet input, .page-sheet textarea')) hasSaved(); }, true);
 document.addEventListener('input', e => {
   const t = e.target;
   if (!t || !t.getAttribute || t.getAttribute('aria-invalid') !== 'true') return;
   t.removeAttribute('aria-invalid');
-  t.classList.remove('erro');
-  const p = t.closest('.pref');
-  if (p) p.classList.remove('erro');
+  t.classList.remove('error');
+  const p = t.closest('.prefix');
+  if (p) p.classList.remove('error');
 }, true);
 function refusedItems(el) {
-  const fields = [...el.querySelectorAll('input.erro, textarea.erro, select.erro, .pref.erro')].map(e => (e.matches('.pref') ? e.querySelector('input') : e)).filter(Boolean);
+  const fields = [...el.querySelectorAll('input.error, textarea.error, select.error, .prefix.error')].map(e => (e.matches('.prefix') ? e.querySelector('input') : e)).filter(Boolean);
   for (const c of fields) c.setAttribute('aria-invalid', 'true');
   if (!fields.length || !HAS_SAVED) return;
   HAS_SAVED = false;
@@ -190,9 +190,9 @@ function ovSync() {
    X, o Cancelar, o fundo, o Esc e o Voltar mostram «Salvar as mudanças?», por cima da janela e sem entrada no histórico. No Voltar, o app volta para
    a entrada da janela com o history.forward (SKIPS_POP: o popstate dele não conta); o Voltar com a pergunta aberta fecha a janela sem salvar. */
 export let LEAVE = false, SKIPS_POP = 0;
-const CHOICE_SEL = ':is(.chips, .seg, .imp-tiles, .escolhas, .cores) :is(.on, [aria-pressed="true"], [aria-checked="true"])';
+const CHOICE_SEL = ':is(.chips, .seg, .imp-tiles, .choices, .colors) :is(.on, [aria-pressed="true"], [aria-checked="true"])';
 function photoSheet(el) {
-  const c = el && el.querySelector('.folha-corpo');
+  const c = el && el.querySelector('.dialog-body');
   if (!c) return '';
   return JSON.stringify([...c.querySelectorAll(`input, textarea, select, ${CHOICE_SEL}, .sw`)].filter(x => x.type !== 'file' && !x.dataset.busca)
     .map(x => x.matches('input, textarea, select') ? (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value)
@@ -200,22 +200,22 @@ function photoSheet(el) {
 }
 // O botão que grava diz Salvar ou, numa janela que cria, Adicionar; o «Adicionar e abrir outro» fica por último
 const saveFromSheet = el => {
-  const bs = el ? [...el.querySelectorAll('.folha-pe .btn.pri')].filter(x => /^(Salvar|Adicionar)\b/.test(x.textContent.trim())) : [];
+  const bs = el ? [...el.querySelectorAll('.dialog-footer .btn.pri')].filter(x => /^(Salvar|Adicionar)\b/.test(x.textContent.trim())) : [];
   const b = bs.find(x => !/ e /.test(x.textContent.trim())) || bs[0];
   return b ? b.dataset.a : '';
 };
-const sheetChanged = () => !!(TOP_SHEET && TOP_SHEET.foto && TOP_SHEET.foto !== photoSheet($('#folhas .folha')));
+const sheetChanged = () => !!(TOP_SHEET && TOP_SHEET.foto && TOP_SHEET.foto !== photoSheet($('#sheets .page-sheet')));
 // O Adicionar e abrir outro de uma janela que abriu preenchida: o que ficou nos campos é o novo ponto de partida, e fechar não pergunta. Num instante
 // depois, quando o escolhido de cada campo já mudou também para o leitor de tela
-export function restartChanges() { setTimeout(() => { if (TOP_SHEET) TOP_SHEET.foto = photoSheet($('#folhas .folha')); }); }
+export function restartChanges() { setTimeout(() => { if (TOP_SHEET) TOP_SHEET.foto = photoSheet($('#sheets .page-sheet')); }); }
 function renderLeave() {
-  const root = $('#folhas'), stale = root && $('.sair-fundo', root);
+  const root = $('#sheets'), stale = root && $('.leave-backdrop', root);
   if (stale) stale.remove();
   if (!LEAVE || !root) return;
-  root.append(buildElement(html`<div class="sair-fundo" data-a="sair-ficar"><div class="sair-caixa" role="alertdialog" aria-modal="true" aria-labelledby="sair-t" data-a="sair-nada">
-    <h2 id="sair-t"><span class="folha-ic" aria-hidden="true">${ic('alert')}</span>Salvar as mudanças?</h2>
+  root.append(buildElement(html`<div class="leave-backdrop" data-a="sair-ficar"><div class="leave-box" role="alertdialog" aria-modal="true" aria-labelledby="leave-t" data-a="sair-nada">
+    <h2 id="leave-t"><span class="dialog-ic" aria-hidden="true">${ic('alert')}</span>Salvar as mudanças?</h2>
     <p>Você mudou e não salvou.</p>
-    <div class="btns-2"><button class="btn perigo" data-a="sair-descartar">${ic('x')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check')}Salvar</button></div></div></div>`));
+    <div class="btns-2"><button class="btn risk" data-a="sair-descartar">${ic('x')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check')}Salvar</button></div></div></div>`));
 }
 // o X, o Cancelar, o fundo e o Esc: com mudança, pergunta antes (true: a pergunta abriu)
 export function storeSheet() {
@@ -226,7 +226,7 @@ export function storeSheet() {
 export function leaveQuestion(action) {
   LEAVE = false; renderLeave();
   if (action === 'descartar' && TOP_SHEET) { TOP_SHEET.foto = null; closeSheet(false, true); }
-  else if (action === 'salvar' && TOP_SHEET) { const b = $(`#folhas .folha-pe .btn.pri[data-a="${TOP_SHEET.salva}"]`); if (b) b.click(); }
+  else if (action === 'salvar' && TOP_SHEET) { const b = $(`#sheets .dialog-footer .btn.pri[data-a="${TOP_SHEET.salva}"]`); if (b) b.click(); }
 }
 
 // umNivel: o X, o Cancelar, o fundo escuro e o Voltar fecham só a folha de cima; o resto (salvou, trocou de tela) fecha todas
@@ -241,8 +241,8 @@ export function closeSheet(noHistory, oneLevel) {
     if (cb) cb();
     return;
   }
-  const root = $('#folhas');
-  const veil = $('.veu', root), fo = $('.folha', root);
+  const root = $('#sheets');
+  const veil = $('.veil', root), fo = $('.page-sheet', root);
   const cbs = [TOP_SHEET, ...STACK.toReversed()].map(f => f.aoFechar).filter(Boolean);
   TOP_SHEET = null; STACK = [];
   if (veil) veil.classList.remove('on');
@@ -302,8 +302,8 @@ window.addEventListener('popstate', () => {
 export function confirm({ titulo: title, texto: text, botao: button, perigo: danger, acao: action }) {
   openSheet(() => ({
     titulo: title,
-    corpo: html`<p class="conf-txt">${text}</p>`,
-    pe: html`<button class="btn" data-a="fechar">${ic('x')}Cancelar</button><button class="btn ${danger ? 'perigo' : 'pri'}" data-a="confirmar">${ic(danger ? 'trash' : 'check')}${button}</button>`,
+    corpo: html`<p class="confirm-txt">${text}</p>`,
+    pe: html`<button class="btn" data-a="fechar">${ic('x')}Cancelar</button><button class="btn ${danger ? 'risk' : 'pri'}" data-a="confirmar">${ic(danger ? 'trash' : 'check')}${button}</button>`,
   }), null, !!TOP_SHEET);
   TOP_SHEET.confirmar = action;
 }

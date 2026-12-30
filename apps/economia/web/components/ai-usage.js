@@ -38,7 +38,7 @@ export function aiName(id){
   return x ? x.nome : String(id || '').replace(/^[a-z_]+\./, '').replace(/_/g, ' ');
 }
 var IC_USAGE = html`<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.WALLET)}</svg>`;
-export var USAGE_APP = {grade:'uso-tiles', quadro:'uso-tile', rotulo:'k', nota:'uso-nota', lista:'uso-custo num', mil:thousandTokens, toque:function(d){ return {'data-dia':d}; },
+export var USAGE_APP = {grade:'usage-tiles', quadro:'usage-tile', rotulo:'k', nota:'usage-remark', lista:'usage-cost num', mil:thousandTokens, toque:function(d){ return {'data-dia':d}; },
   dia:function(d){ return weekday(d) + ', ' + brDate(d); }, ic:function(){ return IC_USAGE; }};
 export function loadsUsage(){
   if (MODE !== 'addon'){ USAGE = sampleUsage(); renderUsage(); return; }
@@ -47,20 +47,20 @@ export function loadsUsage(){
 export function renderUsage(){
   var u = USAGE; if (!u || !u.hoje) return;
   u = Object.assign({}, u, {dias:arr(u.dias)}); dayUsage = chosenUsage(u, dayUsage);
-  draw(boardsUsage(u), $('usoTiles'));
-  draw(usageBars(u, dayUsage), $('usoChart'));
-  renderAfter(usageLegend(u), $('usoChart'));
+  draw(boardsUsage(u), $('usage-tiles'));
+  draw(usageBars(u, dayUsage), $('usage-chart'));
+  renderAfter(usageLegend(u), $('usage-chart'));
   // Só do outro dia escolhido: os números de hoje já estão no quadrinho
-  $('usoCap').hidden = dayUsage === todayUsage(u);
-  draw(dayUsage === todayUsage(u) ? '' : usageDay(u, dayUsage), $('usoCap'));
+  $('usage-cap').hidden = dayUsage === todayUsage(u);
+  draw(dayUsage === todayUsage(u) ? '' : usageDay(u, dayUsage), $('usage-cap'));
   var cost = monthCost(u);
-  draw(cost, $('usoCusto')); $('usoCusto').hidden = !cost;
+  draw(cost, $('usage-cost-panel')); $('usage-cost-panel').hidden = !cost;
   var last = arr(u.ultimas);
   draw(chunks(last.map(function(c){
     return lastUsage({nome:USAGE_TYPE[c.tipo] || c.tipo, ia:aiName(c.ia), erro:USAGE_RES_PT[c.resultado], detalhes:[usageSeconds(c.segundos), '≈ ' + thousandTokens(c.tokens) + ' tokens',
       c.imagens && c.imagens + (c.imagens > 1 ? ' imagens' : ' imagem'), c.custo_usd > 0 && usdRequest(c.custo_usd), shortWhen(c.quando)]});
-  })) || html`<li>Nenhum pedido.</li>`, $('usoUlt'));
-  var sumLast = document.querySelector('.uso-ult:not(.uso-onde) summary');
+  })) || html`<li>Nenhum pedido.</li>`, $('usage-last'));
+  var sumLast = document.querySelector('.usage-last:not(.usage-where) summary');
   // No computador, os Últimos pedidos (a coluna da direita) abertos de início; depois, como a pessoa deixou
   if (sumLast && !sumLast.parentNode.getAttribute('data-ini')) { sumLast.parentNode.setAttribute('data-ini', '1'); if (window.matchMedia && matchMedia('(min-width: 1000px)').matches) sumLast.parentNode.open = true; }
   if (sumLast) sumLast.lastChild.textContent = 'Últimos pedidos' + (last.length ? ' (' + last.length + ')' : '');
@@ -68,8 +68,8 @@ export function renderUsage(){
   var conv = state.ia.conversa || '', la = (AIS && arr(AIS.tarefas).concat(arr(AIS.agentes))) || [];
   var notesList = aiNotes({emUso:[conv, state.ia.fotos || conv, state.ia.busca || conv], usadas:Object.keys((u.mes && u.mes.ias) || {}).concat(Object.keys(u.semana.ias || {})),
     entidades:la, daCentral:isCentral, pelaPadrao:false});
-  draw(usageNoteList(notesList), $('usoProvNotas'));
-  $('usoProv').hidden = !notesList.length;
+  draw(usageNoteList(notesList), $('usage-prov-notes'));
+  $('usage-prov').hidden = !notesList.length;
 }
 function monthCost(u){
   var v = [u.hoje, u.semana, u.mes].map(function(t){ return Number((t && t.custo_usd) || 0); });
@@ -78,7 +78,7 @@ function monthCost(u){
   return usageCost(v, Object.keys(ct).filter(function(k){ return ct[k] && Number(ct[k].usd) > 0; })
     .map(function(k){ return {nome:'EconomIA: ' + (USAGE_TYPE[k] || k), usd:Number(ct[k].usd), tokens:ct[k].tokens}; }).sort(function(a, b){ return b.usd - a.usd; }));
 }
-$('usoChart').addEventListener('click', function(e){ var b = e.target.closest('button[data-dia]'); if (b){ dayUsage = b.dataset.dia; renderUsage(); } });
+$('usage-chart').addEventListener('click', function(e){ var b = e.target.closest('button[data-dia]'); if (b){ dayUsage = b.dataset.dia; renderUsage(); } });
 export function loadsAIs(){
   if (MODE !== 'addon'){
     AIS = {tarefas:[{id:'ai_task.google_ai_task', nome:'Google AI Task', anexos:true}], agentes:[{id:'conversation.google_generative_ai', nome:'Google Generative AI'}]};

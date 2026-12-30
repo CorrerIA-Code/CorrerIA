@@ -111,17 +111,17 @@ export const nowEventsStyles = css`
     }
   }
   /* A chuva e a temperatura na hora do compromisso */
-  .ev-tempo {
+  .ev-weather {
     white-space: nowrap;
   }
-  .ev-tempo .i {
+  .ev-weather .i {
     display: inline-block;
     width: 16px;
     height: 16px;
     margin-right: 4px;
     vertical-align: -3px;
   }
-  .ev-tempo.chove {
+  .ev-weather.raining {
     color: var(--rv-text-2);
     font-weight: 600;
   }
@@ -165,19 +165,19 @@ export const nowEventsStyles = css`
     font-size: 15px;
   }
   /* Agrupado por Quem faz, Cômodo ou Frequência, a Nova rotina no fim, na largura do cartão */
-  .cat-nova {
+  .cat-new {
     display: flex;
     margin: 4px 0 12px;
   }
-  .cat-nova .btn {
+  .cat-new .btn {
     width: 100%;
     min-height: 50px;
   }
   @media (min-width: 1000px) {
-    .cat-nova {
+    .cat-new {
       justify-content: flex-end;
     }
-    .cat-nova .btn {
+    .cat-new .btn {
       width: 280px;
     }
   }
@@ -244,28 +244,28 @@ export const nowEventsStyles = css`
   }
   /* O Pagar hoje e o Pagar amanhã da conta do GerencIA; o marcado cheio na cor do app (o mesmo toque tira). E o Outro dia, embaixo deles no celular,
      na largura toda; numa janela larga, os três numa linha. O mês abre embaixo */
-  .kind-later.pagar-em {
+  .kind-later.pay-on {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0 0 14px;
   }
-  .kind-later.pagar-em > :last-child {
+  .kind-later.pay-on > :last-child {
     grid-column: 1 / -1;
   }
   @media (min-width: 560px) {
-    .kind-later.pagar-em {
+    .kind-later.pay-on {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .kind-later.pagar-em > :last-child {
+    .kind-later.pay-on > :last-child {
       grid-column: auto;
     }
   }
-  .pagar-mes {
+  .pay-month {
     margin: 0 0 14px;
   }
-  .pagar-mes > .field-hint {
+  .pay-month > .field-hint {
     margin-top: 8px;
   }
-  .pagar-quando.on {
+  .pay-when.on {
     background: var(--rv-accent);
     border-color: var(--rv-accent);
     color: var(--rv-on-accent);
@@ -317,7 +317,7 @@ export const nowEventsStyles = css`
   }
   .panel.agenda > .overline + .day-head,
   .panel.agenda > .day-head:first-child,
-  .panel.agenda.lista > .ag-dia:first-child > .day-head {
+  .panel.agenda.item-list > .agenda-day:first-child > .day-head {
     margin-top: 0;
     border-top: 0;
     padding-top: 10px;
@@ -325,17 +325,17 @@ export const nowEventsStyles = css`
   /* Os dias da Lista numa grade de duas colunas, linha por linha, com a linha fina em pé no meio (o::before, no meio do cartão: os dois lados com o
      mesmo respiro); na primeira linha, o dia sem a linha de cima; um dia só, na largura toda */
   @media (min-width: 1000px) {
-    .panel.agenda.lista {
+    .panel.agenda.item-list {
       position: relative;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 28px;
       align-items: start;
     }
-    .panel.agenda.lista:has(> .ag-dia:only-child) {
+    .panel.agenda.item-list:has(> .agenda-day:only-child) {
       grid-template-columns: minmax(0, 1fr);
     }
-    .panel.agenda.lista:has(> .ag-dia:nth-child(2))::before {
+    .panel.agenda.item-list:has(> .agenda-day:nth-child(2))::before {
       content: "";
       position: absolute;
       top: 14px;
@@ -344,23 +344,23 @@ export const nowEventsStyles = css`
       width: 1px;
       background: var(--rv-line);
     }
-    .panel.agenda.lista > .ag-dia {
+    .panel.agenda.item-list > .agenda-day {
       min-width: 0;
     }
-    .panel.agenda.lista > .ag-dia:nth-child(-n + 2) > .day-head {
+    .panel.agenda.item-list > .agenda-day:nth-child(-n + 2) > .day-head {
       margin-top: 0;
       border-top: 0;
       padding-top: 10px;
     }
-    /* Os compromissos do dia e, depois do «Rotinas, tarefas e lembretes», o resto, cada parte (.dia-grupo) numa grade de duas colunas, linha por
+    /* Os compromissos do dia e, depois do «Rotinas, tarefas e lembretes», o resto, cada parte (.day-group) numa grade de duas colunas, linha por
        linha, com a linha fina em pé no meio */
-    .mes-linhas > .dia-grupo {
+    .month-lines > .day-group {
       position: relative;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 28px;
     }
-    .mes-linhas > .dia-grupo:has(> :nth-child(2))::before {
+    .month-lines > .day-group:has(> :nth-child(2))::before {
       content: "";
       position: absolute;
       top: 4px;
@@ -369,7 +369,7 @@ export const nowEventsStyles = css`
       width: 1px;
       background: var(--rv-line);
     }
-    .mes-linhas > .dia-grupo > * {
+    .month-lines > .day-group > * {
       min-width: 0;
     }
   }

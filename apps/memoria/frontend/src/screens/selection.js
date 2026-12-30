@@ -18,7 +18,7 @@ export const SelectionMixin = (Base) => class extends Base {
   _renderSelHead(markables, howMany) {
     const sel = this._sel;
     if (!sel) {
-      return html`<div class="sel-head busca">
+      return html`<div class="sel-head search">
         <span class="sel-n">${plural(howMany, "bloco", "blocos")}</span>
         ${this._canSel() ? html`<button class="text-btn" data-sel-start @click=${() => this._selStart()}>${icon("list-checks")}Selecionar</button>` : nothing}
       </div>`;
@@ -125,7 +125,7 @@ export const SelectionMixin = (Base) => class extends Base {
         local.set(key, !shut);
         this.requestUpdate();
       }}>${icon("sliders-horizontal", "lbl-ic")}<span>Filtros</span>${shut && val ? html`<span class="filters-val">· ${val}</span>` : nothing}</button>
-      ${shut ? nothing : html`<div class="filtros" role="group" aria-labelledby=${id}>${body}</div>`}`;
+      ${shut ? nothing : html`<div class="filters" role="group" aria-labelledby=${id}>${body}</div>`}`;
   }
 
   /** What the filters De quem and the category have now, for the folded Filtros ("Ana, Trabalho"). */

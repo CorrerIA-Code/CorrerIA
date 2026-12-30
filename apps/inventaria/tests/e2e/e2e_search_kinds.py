@@ -40,13 +40,13 @@ async def body(r, p):
     # o Filtros fechado diz o tipo e a categoria
     await r.open(pg, "#/buscar?cat=eletronicos", "#results")
     await pg.click('[data-act="search-filtros"]')
-    await pg.wait_for_selector(".filtros-val")
-    r.eq(txt(await pg.text_content(".filtros-val")), "· Itens da casa, Eletrônicos", "fechado, o Filtros diz o tipo e a categoria")
+    await pg.wait_for_selector(".filters-val")
+    r.eq(txt(await pg.text_content(".filters-val")), "· Itens da casa, Eletrônicos", "fechado, o Filtros diz o tipo e a categoria")
     await r.open(pg, "#/buscar?tipo=consumiveis", "#results")
-    r.eq(txt(await pg.text_content(".filtros-val")), "· Consumíveis", "só o tipo, sem a categoria")
+    r.eq(txt(await pg.text_content(".filters-val")), "· Consumíveis", "só o tipo, sem a categoria")
     await pg.click('[data-act="search-filtros"]')
     await pg.wait_for_selector('[data-input="search-tipo"]')
-    r.eq(await pg.locator(".filtros-val").count(), 0, "aberto, o resumo sai")
+    r.eq(await pg.locator(".filters-val").count(), 0, "aberto, o resumo sai")
 
     # uma ordem desconhecida: a do maior valor
     await r.open(pg, "#/buscar?tipo=casa&ord=qualquer", "#results")

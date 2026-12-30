@@ -87,7 +87,7 @@ export function listName(id){ var l = state.listas.filter(function(x){ return x.
 export function icList(id){ var l = listObj(id); return l && l.icone || IC_PICK.lista; }
 function listLabel(id){ var l = listObj(id); return (l && l.icone ? l.icone + ' ' : '') + listName(id); }
 function listIcons(sel){
-  return html`<div class="lista-icones" role="group" aria-label="Ícone da lista">${LIST_ICONS.map(function(ic){
+  return html`<div class="list-icons" role="group" aria-label="Ícone da lista">${LIST_ICONS.map(function(ic){
     return html`<button type="button" class="pick" data-lic="${ic}" aria-pressed="${ic === sel}">${ic}</button>`;
   })}</div>`;
 }
@@ -97,9 +97,9 @@ export function renderLists(){
   if (on) ensureDefaultList();
   var a = currentList();
   $('listasWrap').hidden = !on;
-  if (!on){ draw(nothing, $('listasBar')); draw(nothing, $('listasExtra')); return; }
+  if (!on){ draw(nothing, $('lists-bar')); draw(nothing, $('lists-extra')); return; }
   var n = function(id){ return state.lista.filter(function(it){ return asList(it, id); }).length; };
-  draw(chunks([hasNone() ? html`<button type="button" class="pick" data-la="" aria-pressed="${!a}">${icPick(IC_PICK.lista)}<span>Nenhuma</span> <small class="num">${n('')}</small></button>` : '', state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), state.listas.length < 20 ? html`<button type="button" class="pick lista-nova" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>Nova lista</button>` : '']), $('listasBar'));
+  draw(chunks([hasNone() ? html`<button type="button" class="pick" data-la="" aria-pressed="${!a}">${icPick(IC_PICK.lista)}<span>Nenhuma</span> <small class="num">${n('')}</small></button>` : '', state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), state.listas.length < 20 ? html`<button type="button" class="pick list-new" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>Nova lista</button>` : '']), $('lists-bar'));
   var ed = LIST_ED, h = '';
   // A Nova lista, o Editar, o Apagar lista e o Mover itens abrem numa janela da família (o título com o ícone, os campos com título que fecham, as
   // escolhas numa grade do mesmo tamanho, o botão verde na largura, sem o Cancelar: o X, o toque fora e o Voltar fecham); embaixo da barra ficam só
@@ -114,15 +114,15 @@ export function renderLists(){
     if (n(a) && moveTargets(a).length) actions.push(html`<button type="button" class="ghost big" data-lmover="1">${IC_L.para}Mover itens</button>`);
     if (objA && !objA.padrao) actions.push(html`<button type="button" class="ghost big" data-lpadrao="${a}">${IC_L.ok}Definir como padrão</button>`);
     if (a) actions.push(html`<button type="button" class="ghost big" data-lren="${a}">${bIc('edit')}Editar</button>`);
-    if (a && state.listas.length > 1) actions.push(html`<button type="button" class="ghost big perigo" data-ldel="${a}">${IC_L.lixo}Apagar lista</button>`);
-    if (actions.length) h = html`<div class="i-botoes listas-acoes">${actions}</div>`;
+    if (a && state.listas.length > 1) actions.push(html`<button type="button" class="ghost big risk" data-ldel="${a}">${IC_L.lixo}Apagar lista</button>`);
+    if (actions.length) h = html`<div class="i-buttons lists-actions">${actions}</div>`;
   }
-  draw(h, $('listasExtra'));
+  draw(h, $('lists-extra'));
 }
 export var IC_L = {
   tag:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>`,
   smile:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SMILE)}</svg>`,
-  seta:html`<svg class="seta" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg>`,
+  seta:html`<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg>`,
   para:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT)}</svg>`,
   lista:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.LIST)}</svg>`,
   mais:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`,
@@ -134,7 +134,7 @@ export var IC_L = {
 // um campo da janela que fecha pelo título; fechado, o escolhido ao lado (o aparelho lembra os fechados)
 function listField(k, ic, tit, val, body){
   var f = arr(ui.listaFech).indexOf(k) >= 0;
-  return html`<div class="jn-campo dobravel${f ? ' fechado' : ''}" data-lcampo="${k}"><div class="jn-tit" role="button" tabindex="-1" aria-expanded="${!f}" data-ldobra="${k}">${
+  return html`<div class="window-field foldable${f ? ' is-closed' : ''}" data-lcampo="${k}"><div class="window-heading" role="button" tabindex="-1" aria-expanded="${!f}" data-ldobra="${k}">${
     ic}${tit}<span class="fl-val" .textContent=${live('· ' + val)}></span>${IC_L.seta}</div>${body}</div>`;
 }
 function renderListDialog(ed){
@@ -146,63 +146,63 @@ function renderListDialog(ed){
     if (ed.padrao === undefined) ed.padrao = ed.renomear ? !!(listObj(ed.renomear) || {}).padrao : !state.listas.length;
     var padLock = !!(ed.renomear && (listObj(ed.renomear) || {}).padrao) || (ed.novo && !state.listas.length);
     tit = ed.novo ? 'Nova lista' : 'Editar lista';
-    body = html`<form class="jn-form lista-form" id="listaForm" novalidate><div
-      class="jn-campo"><label class="jn-tit" for="listaNome">${IC_L.tag}Nome</label><input class="field" id="listaNome" maxlength="30" aria-required="true" autocomplete="off" enterkeyhint="done" placeholder="Ex.: Compra semanal" .value=${valorVivo(ed.nome != null ? ed.nome : ed.renomear ? listName(ed.renomear) : '')}></div>${
+    body = html`<form class="window-form list-form" id="list-form" novalidate><div
+      class="window-field"><label class="window-heading" for="list-name">${IC_L.tag}Nome</label><input class="field" id="list-name" maxlength="30" aria-required="true" autocomplete="off" enterkeyhint="done" placeholder="Ex.: Compra semanal" .value=${valorVivo(ed.nome != null ? ed.nome : ed.renomear ? listName(ed.renomear) : '')}></div>${
       listField('icone', IC_L.smile, 'Ícone', ed.icone || 'Nenhum', listIcons(ed.icone))}${
-      listField('opcoes', IC_L.opcoes, 'Opções', ed.padrao ? 'Lista padrão' : 'Nenhuma', html`<div class="set-row"><div><h3 class="set-t">${svgT('list')}<label for="listaPadrao">Lista padrão</label></h3><p class="sec-meta">${
+      listField('opcoes', IC_L.opcoes, 'Opções', ed.padrao ? 'Lista padrão' : 'Nenhuma', html`<div class="set-row"><div><h3 class="set-t">${svgT('list')}<label for="list-default">Lista padrão</label></h3><p class="sec-meta">${
         padLock ? 'Esta é a lista padrão. Para trocar, marque outra lista como padrão.' : 'Recebe o item quando você não diz a lista, como num pedido pelo CorrerIA.'}</p></div><input
-        type="checkbox" class="switch" role="switch" id="listaPadrao" data-lpad-chk="1" .checked=${live(!!ed.padrao)} ?disabled=${padLock}></div>`)}<div
-      class="row-form jn-acoes">${ed.novo ? html`<button type="submit" class="ghost big outro" data-loutro="1">Adicionar e abrir outro</button>` : ''}<button
+        type="checkbox" class="switch" role="switch" id="list-default" data-lpad-chk="1" .checked=${live(!!ed.padrao)} ?disabled=${padLock}></div>`)}<div
+      class="row-form window-actions">${ed.novo ? html`<button type="submit" class="ghost big other" data-loutro="1">Adicionar e abrir outro</button>` : ''}<button
       class="btn" type="submit">${ed.novo ? IC_L.mais : IC_L.ok}${ed.novo ? 'Adicionar' : 'Salvar'}</button></div></form>`;
   } else if (ed.apagar){
     tit = 'Apagar lista';
-    body = html`<div class="jn-form"><p class="hint">Apagar a lista ${listName(ed.apagar)}? Os itens não são apagados.</p><div
-      class="row-form jn-acoes"><button type="button" class="ghost big" data-lx="1">Cancelar</button><button type="button" class="ghost big perigo" data-lapagar="${ed.apagar}">${IC_L.lixo}Apagar</button></div></div>`;
+    body = html`<div class="window-form"><p class="hint">Apagar a lista ${listName(ed.apagar)}? Os itens não são apagados.</p><div
+      class="row-form window-actions"><button type="button" class="ghost big" data-lx="1">Cancelar</button><button type="button" class="ghost big risk" data-lapagar="${ed.apagar}">${IC_L.lixo}Apagar</button></div></div>`;
   } else {
     tit = 'Mover itens';
     var its = state.lista.filter(function(it){ return asList(it, ed.mover); }), targets = moveTargets(ed.mover), k = Object.keys(ed.sel).filter(function(p){ return ed.sel[p]; }).length;
-    body = html`<div class="jn-form lista-mover">${
-      // As escolhas da família (.seg.escolhas), 50 px, do mesmo tamanho, a escolhida cheia na cor do app (sem o ✓, como a Lista do Novo item)
-      listField('para', IC_L.para, 'Mover para', ed.alvo != null ? listLabel(ed.alvo) : 'Nenhuma', html`<div class="seg escolhas lm-alvos" role="group" aria-label="Mover para">${targets.map(function(id){
+    body = html`<div class="window-form list-move">${
+      // As escolhas da família (.seg.choices), 50 px, do mesmo tamanho, a escolhida cheia na cor do app (sem o ✓, como a Lista do Novo item)
+      listField('para', IC_L.para, 'Mover para', ed.alvo != null ? listLabel(ed.alvo) : 'Nenhuma', html`<div class="seg choices move-list-targets" role="group" aria-label="Mover para">${targets.map(function(id){
           return html`<button type="button" data-lmalvo="${id}" aria-pressed="${ed.alvo === id}">${icPick(icList(id))}<span>${listName(id)}</span></button>`;
         })}</div>`)}${
-      listField('itens', IC_L.lista, 'Itens', k + ' de ' + its.length, html`<div class="seg escolhas lm-todos"><button type="button" data-lmtodos="1" aria-pressed="${k === its.length && k > 0}">${IC_L.todos}Todos</button></div><ul
-        class="foto-itens lm-itens">${its.map(function(it){
+      listField('itens', IC_L.lista, 'Itens', k + ' de ' + its.length, html`<div class="seg choices move-list-all"><button type="button" data-lmtodos="1" aria-pressed="${k === its.length && k > 0}">${IC_L.todos}Todos</button></div><ul
+        class="photo-items move-list-items">${its.map(function(it){
           var kk = norm(it.produto);
           return html`<li><label class="set-line"><input type="checkbox" class="circle" data-lmit="${kk}" .checked=${live(!!(ed.sel[kk]))}><span>${it.produto}</span></label></li>`;
         })}</ul>`)}<div
-      class="row-form jn-acoes lm-fim"><button type="button" class="btn" data-lmok="1" ?disabled=${!(k && ed.alvo != null)}>${IC_L.para}${k ? 'Mover ' + (k > 1 ? k + ' itens' : '1 item') : 'Mover'}</button></div></div>`;
+      class="row-form window-actions move-list-end"><button type="button" class="btn" data-lmok="1" ?disabled=${!(k && ed.alvo != null)}>${IC_L.para}${k ? 'Mover ' + (k > 1 ? k + ' itens' : '1 item') : 'Mover'}</button></div></div>`;
   }
   if (!DLG || !DLG.lista){
     openDialog(tit, 'listasWrap', body, listsClick);
     DLG.lista = true;
     DLG.aoFechar = function(){ if (LIST_ED){ LIST_ED = null; renderLists(); } };
-    if (ed.novo || ed.renomear){ DLG.foto = photoJn(); DLG.salvar = function(){ var f = $('listaForm'); if (f) f.requestSubmit(); }; }
-  } else { $('jnTitTxt').textContent = tit; dialogBody(body); }
+    if (ed.novo || ed.renomear){ DLG.foto = photoJn(); DLG.salvar = function(){ var f = $('list-form'); if (f) f.requestSubmit(); }; }
+  } else { $('window-heading-txt').textContent = tit; dialogBody(body); }
 }
 // Mover itens: da lista aberta (ou de Nenhuma) para outra lista (Nenhuma não é destino)
 function moveTargets(src){ return state.listas.filter(function(l){ return l.id !== src; }).map(function(l){ return l.id; }); }
 function changeLists(e){
   var p = e.target.closest('[data-lpad-chk]');
-  if (p && LIST_ED){ LIST_ED.padrao = p.checked; p.closest('.jn-campo').querySelector('.fl-val').textContent = '· ' + (p.checked ? 'Lista padrão' : 'Nenhuma'); return; }
+  if (p && LIST_ED){ LIST_ED.padrao = p.checked; p.closest('.window-field').querySelector('.fl-val').textContent = '· ' + (p.checked ? 'Lista padrão' : 'Nenhuma'); return; }
   var c = e.target.closest('[data-lmit]'); if (!c || !LIST_ED || LIST_ED.mover == null) return;
   LIST_ED.sel[c.dataset.lmit] = c.checked; renderLists();
 }
 $('listasWrap').addEventListener('change', changeLists);
-$('janela').addEventListener('change', function(e){ if (DLG && DLG.lista) changeLists(e); });
+$('window').addEventListener('change', function(e){ if (DLG && DLG.lista) changeLists(e); });
 $('listasWrap').addEventListener('click', listsClick);
 function listsClick(e){
   var t = e.target.closest('[data-ldobra]');
   if (t){  // Os campos da janela fecham pelo título; o aparelho lembra
-    var cp = t.parentNode, f = !cp.classList.contains('fechado'), l = arr(ui.listaFech).filter(function(x){ return x !== t.dataset.ldobra; });
-    cp.classList.toggle('fechado', f); t.setAttribute('aria-expanded', String(!f));
+    var cp = t.parentNode, f = !cp.classList.contains('is-closed'), l = arr(ui.listaFech).filter(function(x){ return x !== t.dataset.ldobra; });
+    cp.classList.toggle('is-closed', f); t.setAttribute('aria-expanded', String(!f));
     if (f) l.push(t.dataset.ldobra);
     ui.listaFech = l; saveUI(); return;
   }
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.lmandar) return sendList();
   if (b.dataset.lic && LIST_ED){  // o ícone: o tocado, ou nenhum se já era ele
-    LIST_ED.nome = $('listaNome').value; LIST_ED.icone = LIST_ED.icone === b.dataset.lic ? '' : b.dataset.lic; renderLists(); return;
+    LIST_ED.nome = $('list-name').value; LIST_ED.icone = LIST_ED.icone === b.dataset.lic ? '' : b.dataset.lic; renderLists(); return;
   }
   if (b.dataset.lmover){ var al = moveTargets(currentList()); LIST_ED = {mover:currentList(), alvo:al.length === 1 ? al[0] : null, sel:{}}; renderLists(); return; }
   if (b.dataset.lmalvo != null && LIST_ED){ LIST_ED.alvo = b.dataset.lmalvo; renderLists(); return; }
@@ -246,14 +246,14 @@ function listsClick(e){
   }
 }
 $('listasWrap').addEventListener('submit', sendsList);
-$('janela').addEventListener('submit', function(e){ if (DLG && DLG.lista) sendsList(e); });
+$('window').addEventListener('submit', function(e){ if (DLG && DLG.lista) sendsList(e); });
 function sendsList(e){
-  if (e.target.id !== 'listaForm') return;
+  if (e.target.id !== 'list-form') return;
   e.preventDefault();
   var other = !!(e.submitter && e.submitter.dataset.loutro);
-  var name = cuts($('listaNome').value.trim(), 30), ed = LIST_ED || {};
-  var wantsPad = $('listaPadrao') ? $('listaPadrao').checked : !!ed.padrao;
-  if (!name){ refuse($('listaNome')); return; }
+  var name = cuts($('list-name').value.trim(), 30), ed = LIST_ED || {};
+  var wantsPad = $('list-default') ? $('list-default').checked : !!ed.padrao;
+  if (!name){ refuse($('list-name')); return; }
   if (state.listas.some(function(l){ return norm(l.nome) === norm(name) && l.id !== ed.renomear; })){ toast('Já tem uma lista ' + name + '.'); return; }
   if (ed.renomear){
     state.listas.forEach(function(l){ if (l.id === ed.renomear){ l.nome = name; if (ed.icone) l.icone = ed.icone; else delete l.icone; } });

@@ -82,9 +82,9 @@ document.addEventListener("click", async (e) => {
     const slot = usageBy.closest('[data-slot="usage"]');
     if (slot) {
       // O Agrupar por fica no mesmo lugar da tela ao trocar, e o botão tocado continua com o foco
-      const before = usageBy.closest(".uso-agrupar")?.getBoundingClientRect().top, key = usageBy.dataset.usoPor ? `[data-uso-por="${usageBy.dataset.usoPor}"]` : "[data-uso-dobra]";
+      const before = usageBy.closest(".usage-grouping")?.getBoundingClientRect().top, key = usageBy.dataset.usoPor ? `[data-uso-por="${usageBy.dataset.usoPor}"]` : "[data-uso-dobra]";
       renderUsage(slot);
-      const after = slot.querySelector(".uso-agrupar");
+      const after = slot.querySelector(".usage-grouping");
       if (before != null && after) {
         const d = after.getBoundingClientRect().top - before;
         let scroller = after.parentElement;
@@ -164,7 +164,7 @@ document.addEventListener("click", async (e) => {
     case "item-merc-del": if (item) dismissMerc(item); break;
     case "merc-usar":
       if (item && !b.closest("dialog.modal")) {
-        const box = b.closest(".merc-usar-row"), inp = box && $("[data-merc-val]", box);
+        const box = b.closest(".market-use-row"), inp = box && $("[data-merc-val]", box);
         const v = inp ? parseGroceryValue(inp.value) : +b.dataset.v;
         if (!v) { toast("Digite um valor maior que zero."); if (inp) inp.focus(); break; }
         useValue(item, v);
@@ -246,7 +246,7 @@ document.addEventListener("click", async (e) => {
         if (p.de > p.ate) p[which === "de" ? "ate" : "de"] = day; // o outro lado acompanha
         LS.set("cons-periodo", p);
         renderView(false);
-        $(`#cons-per-${which}`)?.focus({ preventScroll: true });
+        $(`#consumable-period-${which}`)?.focus({ preventScroll: true });
       } });
       cal.valor = consPeriod()[which];
       cal.abrir();
@@ -265,8 +265,8 @@ document.addEventListener("click", async (e) => {
     case "amar-nova": openDislike("amados"); break;
     case "gosto-tirar": if (item && tasteOf(item)) changeTaste(item, "", { aviso: `${item.name} saiu dos ${tasteOf(item).v === "amei" ? "amados" : "odiados"}` }); break;
     case "gosto-editar": if (item) openRecordAt(item, "item-gosto"); break; // O lápis dos Gostos
-    case "odiado-editar": { const o = (S[b.dataset.lista] || []).find((x) => x.id === b.dataset.id); if (o) openDislike(b.dataset.lista, o); break; }
-    case "odiado-tirar": removeDisliked(b.dataset.id, b.dataset.lista === "amados" ? "amados" : "odiados"); break; // E os amados
+    case "odiado-editar": { const o = (S[b.dataset.inList] || []).find((x) => x.id === b.dataset.id); if (o) openDislike(b.dataset.inList, o); break; }
+    case "odiado-tirar": removeDisliked(b.dataset.id, b.dataset.inList === "amados" ? "amados" : "odiados"); break; // E os amados
     case "linha-amei": if (item) changeTaste(item, (tasteOf(item) || {}).v === "amei" ? "" : "amei"); break;
     case "item-gosto": if (item) changeTaste(item, (tasteOf(item) || {}).v === b.dataset.v ? "" : b.dataset.v, { perguntar: true }); break;
     case "gosto-por": if (item) openWhy(item); break;
@@ -278,16 +278,16 @@ document.addEventListener("click", async (e) => {
     }
     case "grupo-dobra": { // (Consumíveis); Em todo grupo: fecha e abre pelo título (o aparelho lembra)
       const sec = b.closest(".zone"), ls = sec.dataset.ls, shut = new Set(LS.get(ls, []));
-      const close = !sec.classList.contains("fechada");
+      const close = !sec.classList.contains("folded");
       if (close) shut.add(sec.dataset.zk); else shut.delete(sec.dataset.zk);
       LS.set(ls, [...shut]);
-      sec.classList.toggle("fechada", close);
+      sec.classList.toggle("folded", close);
       b.setAttribute("aria-expanded", String(!close));
       if (!close) moreRows(); // As linhas do grupo que estava fechado
       break;
     }
     case "agrupar-dobra": foldTop(b.dataset.k); renderView(false); break;
-    case "nov-antes": setNewsBefore(!newsBefore); b.parentElement.classList.toggle("fechado", !newsBefore); b.setAttribute("aria-expanded", String(newsBefore)); break;
+    case "nov-antes": setNewsBefore(!newsBefore); b.parentElement.classList.toggle("is-closed", !newsBefore); b.setAttribute("aria-expanded", String(newsBefore)); break;
     case "busca-agrupar": LS.set("busca-agrupar", b.dataset.v); renderView(false); break;
     case "busca-ordem": updateSearch({ ord: b.dataset.v }); break; // O Ordenar por
     case "comodo-agrupar": LS.set("comodo-agrupar", b.dataset.v); renderView(false); break;
@@ -375,7 +375,7 @@ document.addEventListener("click", async (e) => {
     case "app-del": { const a = appOf(b.dataset.id); if (a) removeApp(a); break; }
     case "app-rename": { const a = appOf(b.dataset.id); if (a) openAppName(a); break; }
     case "app-open": { const a = appOf(b.dataset.id); if (a) openAppNews(a); break; }
-    case "import-file": { $$("#view .bk-dica").forEach((x) => { x.hidden = false; }); const inp = $("#pick-import"); inp.multiple = MULTI_PICK; inp.click(); break; }
+    case "import-file": { $$("#view .bk-tip").forEach((x) => { x.hidden = false; }); const inp = $("#pick-import"); inp.multiple = MULTI_PICK; inp.click(); break; }
     case "ai-refresh": { const slot = $('#view [data-slot="ai-panel"]'); if (slot) { draw(html`<p class="muted">Verificando…</p>`, slot); renderAiPanel(slot, await aiStatus(true)); paintVoiceLead(); } break; }
     case "theme": setTheme(b.dataset.theme); break;
     case "more-tab": setMoreTab(b.dataset.tab); break;
@@ -389,7 +389,7 @@ document.addEventListener("click", async (e) => {
       else if (base.name === "report" && restockSafe()) { e.preventDefault(); secDownload(b.getAttribute("download") || ""); } // A etiqueta também passa por aqui
       else if (downloadAtTop(b.href, b.getAttribute("download") || "")) { e.preventDefault(); toast("Baixando o PDF…"); }
       break;
-    case "rep-tipo": LS.set("reportTipo", b.dataset.v); renderView(false); $(`#rep-tipo-${b.dataset.v}`)?.focus({ preventScroll: true }); break;
+    case "rep-tipo": LS.set("reportTipo", b.dataset.v); renderView(false); $(`#rep-kind-${b.dataset.v}`)?.focus({ preventScroll: true }); break;
     case "anexo-baixar":
       if (window.INV_EXPORT) { e.preventDefault(); toast(window.INV_EXPORT("anexo")); }
       else if (downloadAtTop(b.href, b.getAttribute("download") || "")) { e.preventDefault(); toast("Baixando…"); }

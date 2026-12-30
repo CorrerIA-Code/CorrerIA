@@ -37,7 +37,7 @@ BUTTONS = """(el) => { const u = el.renderRoot.querySelector('#dados .opts'), p 
   const r = [...u.querySelectorAll('.btn')].map((b) => b.getBoundingClientRect());
   return { n: r.length, iguais: new Set(r.map((x) => [x.left, x.width, x.height].map(Math.round).join())).size === 1,
     cabe: [...u.querySelectorAll('li, .ot, .ot b, .ot span, .btn')].every((x) => x.scrollWidth <= x.clientWidth + 1 || getComputedStyle(x).display === 'inline') && r.every((x) => x.right <= p.right && x.left >= p.left) }; }"""
-NOTICE = """(el) => { const d = el.renderRoot.querySelector('#dados'), c = d.querySelector('.dados-aviso');
+NOTICE = """(el) => { const d = el.renderRoot.querySelector('#dados'), c = d.querySelector('.data-notice');
   return d.firstElementChild === c && c.scrollWidth <= c.clientWidth + 1 && c.getBoundingClientRect().right <= innerWidth; }"""
 SENTENCE = "Os dados não mudaram de lugar Não consegui atualizar onde os dados ficam guardados. Nada se perdeu. Confira o espaço livre e reinicie o CronologIA."
 
@@ -62,7 +62,7 @@ def main():
             check(last.locator(".ot span").inner_text().strip() == "Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.", f"{w} px: and says what it is for")
             r = a.evaluate(BUTTONS)
             check(r == {"n": 5, "iguais": True, "cabe": True}, f"{w} px: the 5 buttons alike and lined up {r}")
-            check(a.locator(".dados-aviso").count() == 0, f"{w} px: no warning")
+            check(a.locator(".data-notice").count() == 0, f"{w} px: no warning")
             last.scroll_into_view_if_needed(); pg.screenshot(path=f"{SP}/shots/crbc-exportar-{w}.png")
             if w == 1280:
                 with pg.expect_download(timeout=30000) as dl: last.locator("a.btn").click()
@@ -82,14 +82,14 @@ def main():
         os.makedirs(f"{DATA}/cronologia.db.montando/x")
         open_app()
         def bad(pg, a, w):
-            notice = a.locator("#dados .dados-aviso"); notice.wait_for()
+            notice = a.locator("#dados .data-notice"); notice.wait_for()
             t = " ".join(notice.inner_text().split())
             check(t == SENTENCE, f"{w} px: the card says what happened and what to do ({t})")
             check(a.evaluate(NOTICE), f"{w} px: the card is the first one, inside the screen")
             check(a.locator("#dados .opts .btn").count() == 5 and a.locator(".offline").count() == 0, f"{w} px: Exportar goes on, without the red band")
             notice.scroll_into_view_if_needed(); pg.wait_for_timeout(150); pg.screenshot(path=f"{SP}/shots/crbc-aviso-{w}.png")
             a.evaluate("(el) => el._go('/')"); pg.wait_for_timeout(400)
-            check(a.locator(".dados-aviso").count() == 0, f"{w} px: only in the tab Dados")
+            check(a.locator(".data-notice").count() == 0, f"{w} px: only in the tab Dados")
         screen_list(bad)
         check(os.path.exists(f"{DATA}/cronologia.json") and not os.path.exists(f"{DATA}/cronologia.db"), "and the house stays in its file")
         b.close()

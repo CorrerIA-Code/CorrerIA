@@ -22,11 +22,11 @@ with sync_playwright() as p:
     has(at1, date.today().isoformat() + 'T', 'sem assinaturas: a verificação de hoje fica marcada')
     pg.goto(B); pg.wait_for_timeout(800)
     go_to_more(pg, 'invest', waits=1200)
-    is_equal(pg.inner_text('#dicas .dica-quando'), f'Última verificação: hoje às {at1[11:16]}.', 'Mais › Índices e oportunidades: a data e a hora da última verificação')
+    is_equal(pg.inner_text('#dicas .tip-when'), f'Última verificação: hoje às {at1[11:16]}.', 'Mais › Índices e oportunidades: a data e a hora da última verificação')
     pg.click('[data-a="dicas-conferir"]'); pg.wait_for_timeout(9000)
     at2 = get('api/dicas').get('atualizado') or ''
     yes(at2 >= at1 and at2.startswith(date.today().isoformat()), 'Conferir agora: verifica de novo', (at1, at2))
-    is_equal(pg.inner_text('#dicas .dica-quando'), f'Última verificação: hoje às {at2[11:16]}.', 'depois de conferir: a hora da verificação nova')
+    is_equal(pg.inner_text('#dicas .tip-when'), f'Última verificação: hoje às {at2[11:16]}.', 'depois de conferir: a hora da verificação nova')
     yes(pg.locator('[data-a="dicas-conferir"]:not([disabled])').count() == 1, 'o botão Conferir agora volta a funcionar')
     pg.locator('#dicas').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
     photo(pg, '#dicas', f'{SP}/shots/dicas-quando.png')

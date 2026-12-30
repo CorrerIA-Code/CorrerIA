@@ -20,8 +20,8 @@ async def body(r, p):
 
     b = await r.browser(p)
     ctx, pg = await r.page(b, "pc", "light")
-    await r.open(pg, f"#/i/{folder['id']}", ".iarq")
-    await pg.click('.iarq [data-act="item-substituir"]')
+    await r.open(pg, f"#/i/{folder['id']}", ".item-files")
+    await pg.click('.item-files [data-act="item-substituir"]')
     await pg.wait_for_selector("[data-sb-ler]")
     r.eq(txt(await pg.inner_text("[data-sb-ler] > .lbl")), "Trazer de mensagem ou foto", "o campo dos outros apps")
     r.eq([txt(t) for t in await pg.locator("[data-sb-ler] .imp-tile > span").all_inner_texts()],
@@ -38,7 +38,7 @@ async def body(r, p):
     await pg.click("[data-paste-form] ~ .dlg-f [data-ok]")
     await pg.wait_for_selector('.toast:has-text("Preenchido pela IA")')
     r.eq(await pg.locator("[data-paste-form]").count(), 0, "a janela da mensagem fechou")
-    r.eq(await pg.input_value("#sb-nome"), "Pasta de polir metais 100 g", "o nome que a IA leu")
+    r.eq(await pg.input_value("#sb-name"), "Pasta de polir metais 100 g", "o nome que a IA leu")
     r.eq(await pg.evaluate("document.querySelector('input[name=sb-dur]:checked').value"), "365", "e a duração dela")
     r.eq(await pg.locator("[data-sb-fotos]").is_hidden(), True, "a mensagem não traz foto")
 
@@ -49,15 +49,15 @@ async def body(r, p):
     r.check(chooser.is_multiple(), "várias de uma vez")
     await chooser.set_files(files=[{"name": "rotulo.png", "mimeType": "image/png", "buffer": PNG},
                                    {"name": "nota.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 nota"}])
-    await pg.wait_for_selector("[data-sb-fotos]:not([hidden]) .sb-foto")
-    r.eq(await pg.locator(".sb-foto").count(), 1, "a foto vai para o novo; o PDF, não")
+    await pg.wait_for_selector("[data-sb-fotos]:not([hidden]) .sb-photo")
+    r.eq(await pg.locator(".sb-photo").count(), 1, "a foto vai para o novo; o PDF, não")
     await r.shot(pg, "substituir-foto")
     await pg.click("[data-sb-rm='0']")
     r.eq(await pg.locator("[data-sb-fotos]").is_hidden(), True, "o X tira a foto")
     async with pg.expect_file_chooser() as fc:
         await pg.click('[data-sb-imp="arquivos"]')
     await (await fc.value).set_files(files=[{"name": "rotulo.png", "mimeType": "image/png", "buffer": PNG}])
-    await pg.wait_for_selector("[data-sb-fotos]:not([hidden]) .sb-foto")
+    await pg.wait_for_selector("[data-sb-fotos]:not([hidden]) .sb-photo")
 
     await pg.click("[data-sb] ~ .dlg-f [data-ok]")
     await pg.wait_for_selector('.toast:has-text("Pasta de polir metais 100 g no lugar de Pasta de polir comum")')
@@ -70,8 +70,8 @@ async def body(r, p):
 
     # no celular estreito, nada passa da largura; sem a IA, sem os quadrinhos
     ctx, pg = await r.page(b, "estreito", "dark")
-    await r.open(pg, f"#/i/{new_item['id']}", ".iarq")
-    await pg.click('.iarq [data-act="item-substituir"]')
+    await r.open(pg, f"#/i/{new_item['id']}", ".item-files")
+    await pg.click('.item-files [data-act="item-substituir"]')
     await pg.wait_for_selector("[data-sb-ler]")
     r.check(await pg.evaluate(OVERFLOW), "em 320 px, sem rolagem para o lado")
     speakers = await pg.evaluate("[...document.querySelectorAll('[data-sb-ler] .imp-tile')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top)]; })")
@@ -80,8 +80,8 @@ async def body(r, p):
     await ctx.close()
     r.app.request("PUT", "api/settings", {"ai": False})
     ctx, pg = await r.page(b, "cel", "light")
-    await r.open(pg, f"#/i/{new_item['id']}", ".iarq")
-    await pg.click('.iarq [data-act="item-substituir"]')
+    await r.open(pg, f"#/i/{new_item['id']}", ".item-files")
+    await pg.click('.item-files [data-act="item-substituir"]')
     await pg.wait_for_selector("[data-sb]")
     r.eq(await pg.locator("[data-sb-ler]").count(), 0, "sem a IA, sem os quadrinhos")
     await ctx.close()

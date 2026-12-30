@@ -23,7 +23,7 @@ GRID = """([g, c]) => { const gr = [...document.querySelectorAll(g)].find((e) =>
 DIALOG = """() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1), cs = [...d.querySelectorAll('.field')].filter((f) => f.getClientRects().length && !f.parentElement.closest('.field'));
   const nome = (f) => { const l = f.querySelector(':scope > .lbl, :scope > label, :scope > .lbl-h label'); return (l ? l.textContent : '?').trim().split('\\n')[0]; }, a = document.activeElement;
   const um = cs[0].querySelector('input:not([type=radio]):not([type=checkbox]), textarea');
-  return { titulo: d.querySelector('.dlg-h h2').textContent.trim(), campos: cs.map(nome), dobra: cs[0].classList.contains('dobravel') || cs[0].classList.contains('shut'), visivel: !!um && um.getClientRects().length > 0,
+  return { titulo: d.querySelector('.dlg-h h2').textContent.trim(), campos: cs.map(nome), dobra: cs[0].classList.contains('foldable') || cs[0].classList.contains('shut'), visivel: !!um && um.getClientRects().length > 0,
     foco: a === um ? 'nome' : /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) ? a.id || a.name : '', sobra: d.scrollWidth - d.clientWidth }; }"""
 
 LONG = "Fermento biológico seco instantâneo para massas doces e salgadas"
@@ -76,12 +76,12 @@ async def tastes(r, b):
     r.api("POST", "api/odiados", {"tipo": "produto", "nome": "Areia Mimi Fina"})
     for size, scheme in ALL:
         ctx, pg = await r.page(b, size, scheme)
-        await r.open(pg, "#/amados", ".mscreen.amados .od-li")
+        await r.open(pg, "#/amados", ".mscreen.amados .hated-li")
         for tab, of_them, names in (("amei", "amados", ["Sabonete Aurora", "Aurora", MILK]), ("odiei", "odiados", ["Pilhas Rex", "Rex", "Areia Mimi Fina"])):
             tag = f"[{size} {scheme}] {of_them}"
-            await pg.click(f"#am-{tab}")
+            await pg.click(f"#taste-tab-{tab}")
             await pg.wait_for_selector(f'[data-act="amados-ver"][data-v="{tab}"][aria-selected="true"]')
-            rows = await pg.evaluate("""() => [...document.querySelectorAll('.mscreen.amados .od-li, .mscreen.amados .gosto-li')].map((l) => { const n = l.querySelector('.od-n, .nm'), c = (e) => e.getBoundingClientRect(), [a, z] = [...l.querySelectorAll('.iacts button')];
+            rows = await pg.evaluate("""() => [...document.querySelectorAll('.mscreen.amados .hated-li, .mscreen.amados .taste-li')].map((l) => { const n = l.querySelector('.hated-n, .nm'), c = (e) => e.getBoundingClientRect(), [a, z] = [...l.querySelectorAll('.iacts button')];
               const r = c(l), e = c(a), t = c(z), q = c(n); return { nome: n.textContent, rotulos: [a, z].map((x) => x.getAttribute('aria-label')), ordem: e.right <= t.left && Math.abs(e.top - t.top) <= 1, iguais: Math.round(e.width) === Math.round(t.width) && e.width >= 36 && e.height >= 36,
                 dentro: t.right <= r.right + 1, nomeInteiro: n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1 && q.width >= 90, tab: [a.tabIndex, z.tabIndex] }; })""")
             r.eq([x["nome"] for x in rows], names, f"{tag}: o consumível, a marca e o produto")
@@ -100,11 +100,11 @@ async def tastes(r, b):
 
     async def did_close():
         await pg.wait_for_selector("dialog[open]", state="detached", timeout=6000)
-    await r.open(pg, "#/amados", ".mscreen.amados .od-li")
-    await pg.click("#am-amei")
+    await r.open(pg, "#/amados", ".mscreen.amados .hated-li")
+    await pg.click("#taste-tab-amei")
     await pencil(aurora["id"])
-    await pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'od-nome'")
-    r.eq([txt(await pg.inner_text("dialog[open] .dlg-h h2")), await pg.input_value("#od-nome"), await pg.input_value("#od-por"),
+    await pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'hated-name'")
+    r.eq([txt(await pg.inner_text("dialog[open] .dlg-h h2")), await pg.input_value("#hated-name"), await pg.input_value("#od-por"),
           await pg.evaluate("[...document.querySelectorAll('dialog[open] .seg button[aria-pressed=\"true\"]')].map((b) => b.textContent.trim())"),
           [txt(t) for t in await pg.locator("dialog[open] .dlg-f button").all_inner_texts()]],
          ["Editar gosto", "Aurora", "Cheiro suave", ["Amei", "Marca"], ["Salvar"]], "o lápis abre a janela preenchida, só com o Salvar, e o cursor no nome")
@@ -113,13 +113,13 @@ async def tastes(r, b):
     await did_close()
     r.eq([o.get("at") for o in r.data()["amados"] if o["id"] == aurora["id"]], [aurora.get("at")], "sem mudar nada, o Salvar só fecha")
     await pencil(aurora["id"])
-    await pg.fill("#od-nome", "Aurora Boreal")
-    await pg.press("#od-nome", "Enter")
+    await pg.fill("#hated-name", "Aurora Boreal")
+    await pg.press("#hated-name", "Enter")
     await did_close()
     await toast("Marca salva").wait_for(timeout=5000)
     r.eq([(o["id"], o["nome"], o.get("por")) for o in r.data()["amados"] if o["tipo"] == "marca"], [(aurora["id"], "Aurora Boreal", "Cheiro suave")], "o mesmo registro, com o nome novo, sem outro em dobro")
     await toast("Marca salva").get_by_text("Desfazer").click()
-    await pg.wait_for_function("() => [...document.querySelectorAll('.od-n')].some((e) => e.textContent === 'Aurora')")
+    await pg.wait_for_function("() => [...document.querySelectorAll('.hated-n')].some((e) => e.textContent === 'Aurora')")
     r.eq([o["nome"] for o in r.data()["amados"] if o["tipo"] == "marca"], ["Aurora"], "o Desfazer volta o nome de antes")
     # o Amei que vira Odiei passa para a outra aba, com o mesmo id e o «pelo EconomIA»
     await pencil(milk["id"])
@@ -137,22 +137,22 @@ async def tastes(r, b):
     # um nome que já existe: a janela diz e continua aberta
     await pencil(milk["id"])
     await pg.click('[data-od-tipo="marca"]')
-    await pg.fill("#od-nome", "aurora")
+    await pg.fill("#hated-name", "aurora")
     await pg.click("dialog[open] [data-ok]")
     await pg.wait_for_selector("dialog[open] [data-err]:not([hidden])")
     r.eq(txt(await pg.inner_text("dialog[open] [data-err]")), "Aurora já está nos amados.", "um nome repetido: diz o que houve, e nada se perde")
     # fechar com mudança pergunta
     await pg.keyboard.press("Escape")
-    await pg.wait_for_selector("dialog.sair[open]")
-    r.eq(txt(await pg.inner_text("dialog.sair h2, dialog.sair b >> nth=0")), "Salvar as mudanças?", "sair com mudança: a pergunta")
-    await pg.click('dialog.sair [data-r="descartar"]')
+    await pg.wait_for_selector("dialog.leave[open]")
+    r.eq(txt(await pg.inner_text("dialog.leave h2, dialog.leave b >> nth=0")), "Salvar as mudanças?", "sair com mudança: a pergunta")
+    await pg.click('dialog.leave [data-r="descartar"]')
     await did_close()
     r.eq(sorted(o["nome"] for o in r.data()["amados"]), ["Aurora", MILK], "sem salvar, nada mudou")
     # o lápis de um consumível abre a ficha dele, no Vocês gostaram?
     await pg.click(f'[data-act="gosto-editar"][data-id="{sab["id"]}"]')
-    await pg.wait_for_selector("dialog.sheet .igosto")
+    await pg.wait_for_selector("dialog.sheet .item-taste")
     await pg.wait_for_timeout(700)
-    r.check(await pg.evaluate("(() => { const p = document.querySelector('dialog.sheet .igosto').getBoundingClientRect(); return p.top >= 0 && p.top < innerHeight - 80; })()"), "o lápis do consumível abre a ficha no Vocês gostaram?")
+    r.check(await pg.evaluate("(() => { const p = document.querySelector('dialog.sheet .item-taste').getBoundingClientRect(); return p.top >= 0 && p.top < innerHeight - 80; })()"), "o lápis do consumível abre a ficha no Vocês gostaram?")
     await ctx.close()
 
 
@@ -163,11 +163,11 @@ async def widths(r, b):
         ctx, pg = await r.page(b, size, scheme)
         await r.open(pg, "#/itens", ".sbar")
         if not await pg.locator(".sfilters").is_visible():
-            await pg.click(".sbar .filtros-h")
-        with_, cat = [await pg.evaluate(SPEAKERS, f'.sfilters .sf-grupo:has([data-input="search-{k}"])') for k in ("room", "cat")]
+            await pg.click(".sbar .filters-h")
+        with_, cat = [await pg.evaluate(SPEAKERS, f'.sfilters .sf-group:has([data-input="search-{k}"])') for k in ("room", "cat")]
         r.check(cat[0][1] >= with_[0][3] and with_[0][0] == cat[0][0] and with_[0][2] == cat[0][2], f"{tag} Filtros: a Categoria embaixo do Cômodo, da mesma largura ({with_}, {cat})")
         for k in ("room", "cat"):
-            g = await pg.evaluate(GRID, [f'.sfilters .sf-grupo:has([data-input="search-{k}"]) .sf-pick', ".sf-grupo"])
+            g = await pg.evaluate(GRID, [f'.sfilters .sf-group:has([data-input="search-{k}"]) .sf-pick', ".sf-group"])
             r.check(max(g["pontas"][:2]) <= 1 and not g["cortados"], f"{tag} Filtros: os botões de ponta a ponta, sem nome cortado ({k}: {g})")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} Filtros: sem rolagem para o lado")
         await r.shot(pg, f"filtros-{size}-{scheme}")
@@ -208,7 +208,7 @@ async def dialogs(r, b):
 
     async def more(pg):
         """O Adicionar do que a tela mostra: o do alto no computador, o + da barra no celular."""
-        top = pg.locator('.top-actions .btn.nova, .top-actions [data-act="add-menu"], .top-actions [data-act="item-new"]').locator("visible=true")
+        top = pg.locator('.top-actions .btn.new-button, .top-actions [data-act="add-menu"], .top-actions [data-act="item-new"]').locator("visible=true")
         await (top.first if await top.count() else pg.locator(".tabbar .plus")).click()
     edit = plays('dialog.sheet [data-act="item-edit"].primary')
     async def identify(pg):  # os campos chegam com a resposta da IA
@@ -220,9 +220,9 @@ async def dialogs(r, b):
         ("consumível novo", "#/consumiveis", more, "Nome", "Fotos", True), ("consumível", f"#/i/{det['id']}", edit, "Nome", "Fotos", True),
         ("cômodo novo", "#/comodos", more, "Nome", "", True), ("cômodo", "#/comodos", plays('[data-act="room-edit"][data-room="sala"]'), "Nome", "", True),
         ("categoria nova", "#/categorias", more, "Nome", "", True), ("categoria", "#/categorias", plays('#p-cats .catrow[data-cat="livros"]'), "Nome", "", True),
-        ("gosto novo", "#/amados", more, "Nome", "Gosto", True), ("gosto", "#/amados", plays("#am-amei", f'[data-act="odiado-editar"][data-id="{brand}"]'), "Nome", "Gosto", True),
+        ("gosto novo", "#/amados", more, "Nome", "Gosto", True), ("gosto", "#/amados", plays("#taste-tab-amei", f'[data-act="odiado-editar"][data-id="{brand}"]'), "Nome", "Gosto", True),
         ("substituir", f"#/i/{det['id']}", plays('dialog.sheet [data-act="item-substituir"]'), "Nome do novo", "", True),
-        ("app novo", "#/pesquisas/novidades", plays('[data-act="pc-novo"]'), "Nome", "", True), ("app", "#/config/opcoes", plays('.pc-det [data-act="app-rename"]'), "Nome", "", True),
+        ("app novo", "#/pesquisas/novidades", plays('[data-act="pc-novo"]'), "Nome", "", True), ("app", "#/config/opcoes", plays('.part-detail [data-act="app-rename"]'), "Nome", "", True),
         ("identificar", "#/i/sal-002", identify, None, "", False), ("catalogar", "#/c/quarto", catalog, None, "", False),
     ]
     for size, scheme in (("c390", "dark"), ("estreito", "light"), ("t1000", "light"), ("pc", "dark")):
@@ -253,7 +253,7 @@ async def dialogs(r, b):
                 await pg.locator(f"{last} > .lbl").last.click()  # aberto de novo: o aparelho lembra, e a outra janela também o tem
             r.eq(j["sobra"], 0, f"{tag}: nada passa da largura")
             if name == "bem novo":
-                g = await pg.evaluate(GRID, ["dialog[open] .seg.tipo", ".field"])
+                g = await pg.evaluate(GRID, ["dialog[open] .seg.kind", ".field"])
                 r.check(max(g["pontas"]) <= 1 and not g["cortados"], f"{tag}: os botões do Tipo ocupam a largura toda ({g})")
                 await r.shot(pg, f"bem-novo-{size}")
             if name == "item novo" and not phone:

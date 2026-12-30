@@ -2,18 +2,18 @@
 import { css } from "../../vendor/lit-all.min.js";
 
 export const shelfStyles = css`
-  .alto-lista > .filtros {
+  .upper-list > .filters {
     margin: 4px 0 8px;
   }
   /* Cada grupo do Filtros tem o título dele (o .field das janelas): 8 px até os botões, 18 px até o seguinte */
-  .alto-lista > .filtros > .field > .chip-row {
+  .upper-list > .filters > .field > .chip-row {
     margin: 0;
     padding: 0;
   }
-  .alto-lista > .filtros > :last-child {
+  .upper-list > .filters > :last-child {
     margin-bottom: 0;
   }
-  .seg.agrupar-seg button {
+  .seg.grouping-seg button {
     min-width: 0;
     min-height: 42px;
     /* Dentro do cartão, «De quem é» ainda cabe com 390 px */
@@ -21,18 +21,18 @@ export const shelfStyles = css`
   }
   /* No celular, quatro escolhas ou mais em duas por linha, com o ícone e o nome inteiro («Categoria» e «De quem é» não cabiam em quatro colunas) */
   @media (max-width: 440px) {
-    .seg.agrupar-seg[style*="--n:4"],
-    .seg.agrupar-seg[style*="--n:5"],
-    .seg.agrupar-seg[style*="--n:6"] {
+    .seg.grouping-seg[style*="--n:4"],
+    .seg.grouping-seg[style*="--n:5"],
+    .seg.grouping-seg[style*="--n:6"] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .seg.agrupar-seg[style*="--n:4"] button,
-    .seg.agrupar-seg[style*="--n:5"] button,
-    .seg.agrupar-seg[style*="--n:6"] button {
+    .seg.grouping-seg[style*="--n:4"] button,
+    .seg.grouping-seg[style*="--n:5"] button,
+    .seg.grouping-seg[style*="--n:6"] button {
       min-height: 50px;
     }
     /* Com cinco, a última fica com a linha toda, sem vão */
-    .seg.agrupar-seg[style*="--n:5"] > :last-child {
+    .seg.grouping-seg[style*="--n:5"] > :last-child {
       grid-column: 1 / -1;
     }
   }
@@ -89,14 +89,14 @@ export const shelfStyles = css`
     color: var(--rv-muted);
     font-size: 14px;
   }
-  .shelf-grp > .grp-h > .seta {
+  .shelf-grp > .grp-h > .arrow {
     flex: none;
     width: 20px;
     height: 20px;
     color: var(--rv-muted);
     transition: transform 0.2s;
   }
-  .shelf-grp.shut > .grp-h > .seta {
+  .shelf-grp.shut > .grp-h > .arrow {
     transform: rotate(-90deg);
   }
   .shelf-grp.shut > .grp-h {
@@ -198,7 +198,7 @@ export const shelfStyles = css`
     min-width: 0;
     overflow-wrap: break-word;
   }
-  .side-dobra .i {
+  .side-fold .i {
     width: 20px;
     height: 20px;
   }
@@ -234,20 +234,20 @@ export const shelfStyles = css`
     }
     /* Cada grupo de Blocos (em Lista) e do Buscar na largura toda, com os blocos dele em duas colunas, na ordem de sempre (uma linha e depois a
        outra), sem as linhas entre eles; um bloco sozinho fica na coluna da esquerda. As capas ficam na grade delas */
-    :host(:not([full])) .shelf-grp > .panel.shelf-list:not(:has(> .fatia)),
-    :host(:not([full])) .fatia {
+    :host(:not([full])) .shelf-grp > .panel.shelf-list:not(:has(> .slice)),
+    :host(:not([full])) .slice {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 28px;
       align-content: start;
     }
     :host(:not([full])) .shelf-grp > .panel.shelf-list > .row,
-    :host(:not([full])) .fatia > .row,
-    :host(:not([full])) .shelf-grp > .panel.shelf-list > .bl-linha {
+    :host(:not([full])) .slice > .row,
+    :host(:not([full])) .shelf-grp > .panel.shelf-list > .bl-line {
       min-width: 0;
       border-top: 0;
     }
-    :host(:not([full])) .shelf-grp > .panel.shelf-list > .bl-linha > .row {
+    :host(:not([full])) .shelf-grp > .panel.shelf-list > .bl-line > .row {
       border-top: 0;
     }
     /* o nome do app já está na barra lateral: no alto, o "Olá, Ana" */
@@ -268,18 +268,18 @@ export const shelfStyles = css`
       max-height: 86%;
       margin: auto;
       border-radius: 24px;
-      --pe-baixo: 22px;
+      --footer-bottom: 22px;
       animation-name: rv-win;
     }
     /* As janelas de adicionar e de editar com o dobro da largura (até 1280 px), 24 px de folga de cada lado */
-    :host(:not([full])) .sheet.larga {
+    :host(:not([full])) .sheet.is-wide {
       max-width: min(1280px, calc(100vw - var(--rv-side-w) - 48px));
     }
     /* Na janela larga, o Colar, o Como está e o Organizar numa linha, do mesmo tamanho */
-    :host(:not([full])) .sheet.larga .sheet-actions.tri {
+    :host(:not([full])) .sheet.is-wide .sheet-actions.tri {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    :host(:not([full])) .sheet.larga .sheet-actions.tri > .btn.primary {
+    :host(:not([full])) .sheet.is-wide .sheet-actions.tri > .btn.primary {
       grid-column: auto;
     }
     :host(:not([full])) .toast,
@@ -311,28 +311,28 @@ export const shelfStyles = css`
     :host(:not([full])) .shelf-grps .shelf {
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     }
-    :host(:not([full])) .shelf-grps > .shelf-grp:is([data-capas="1"], [data-capas="2"]) {
+    :host(:not([full])) .shelf-grps > .shelf-grp:is([data-covers="1"], [data-covers="2"]) {
       flex-basis: calc(50% - 9px);
     }
-    :host(:not([full])) .shelf-grps > .shelf-grp[data-capas] .shelf {
+    :host(:not([full])) .shelf-grps > .shelf-grp[data-covers] .shelf {
       grid-template-columns: repeat(2, minmax(0, 165px));
     }
-    :host(:not([full])) .shelf-grps > .shelf-grp[data-capas="3"] .shelf {
+    :host(:not([full])) .shelf-grps > .shelf-grp[data-covers="3"] .shelf {
       grid-template-columns: repeat(3, minmax(0, 165px));
     }
   }
   /* daqui em diante cabem três capas em metade da tela; de 1880 px, em um terço dela. As mesmas três colunas em todos os grupos
      pequenos, para as capas de uma linha saírem iguais */
   @media (min-width: 1360px) {
-    :host(:not([full])) .shelf-grps > .shelf-grp[data-capas] {
+    :host(:not([full])) .shelf-grps > .shelf-grp[data-covers] {
       flex-basis: calc(50% - 9px);
     }
-    :host(:not([full])) .shelf-grps > .shelf-grp[data-capas] .shelf {
+    :host(:not([full])) .shelf-grps > .shelf-grp[data-covers] .shelf {
       grid-template-columns: repeat(3, minmax(0, 165px));
     }
   }
   @media (min-width: 1880px) {
-    :host(:not([full])) .shelf-grps > .shelf-grp[data-capas] {
+    :host(:not([full])) .shelf-grps > .shelf-grp[data-covers] {
       flex-basis: calc(100% / 3 - 13px);
     }
   }

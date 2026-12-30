@@ -13,7 +13,7 @@ CLOSED = """() => { const bad = [], muted = getComputedStyle(document.documentEl
   const inp = document.createElement('input'); inp.className = 'input'; document.body.append(inp); const rad = getComputedStyle(inp).borderRadius; inp.remove();
   const c = document.createElement('canvas').getContext('2d'); let n = 0;
   for (const s of document.querySelectorAll('select')) {
-    if (!s.offsetParent || s.classList.contains('fora')) continue; n++;  // 1.97.0: o Cômodo e a Categoria do item são botões; a caixa fica fora da vista
+    if (!s.offsetParent || s.classList.contains('outside')) continue; n++;  // 1.97.0: o Cômodo e a Categoria do item são botões; a caixa fica fora da vista
     const cs = getComputedStyle(s), r = s.getBoundingClientRect(), name = s.getAttribute('aria-label') || s.id || s.dataset.input;
     const want = s.closest('.found') ? 38 : 50;
     if (Math.round(r.height) !== want) bad.push(name + ': altura ' + r.height);
@@ -59,8 +59,8 @@ async def body(r, p):
         room = '[data-input="search-room"]'
         r.eq(await pg.locator(room).evaluate("(s) => getComputedStyle(s).pointerEvents"), "none", f"{scheme}: a caixa do Cômodo nunca recebe o toque")
         n0 = await pg.locator("#view .irow").count()
-        v = await pg.locator(f".sf-grupo:has({room}) [data-sf]").nth(1).get_attribute("data-sf")
-        await tap(pg, f'.sf-grupo:has({room}) [data-sf="{v}"]')
+        v = await pg.locator(f".sf-group:has({room}) [data-sf]").nth(1).get_attribute("data-sf")
+        await tap(pg, f'.sf-group:has({room}) [data-sf="{v}"]')
         r.eq(await pg.locator(".ss-wrap").count(), 0, f"{scheme}: o botão não abre janela")
         r.eq(await pg.input_value(room), v, f"{scheme}: o botão entra na caixa")
         n1 = await pg.locator("#view .irow").count()
@@ -183,7 +183,7 @@ async def body(r, p):
                 await pg.wait_for_timeout(500)
                 bad = await pg.evaluate(CLOSED)
                 r.check(not bad, f"[{size} {scheme}] {h}: as caixas fechadas iguais aos campos" + (f": {bad[:3]}" if bad else ""))
-            for h, opener, wait in (("#/consumiveis", '[data-act="linha-dur"]', "#ld-un"), ("#/i/sal-002", 'dialog.sheet [data-act="item-move"]', "#mv-room"),
+            for h, opener, wait in (("#/consumiveis", '[data-act="linha-dur"]', "#ld-unit"), ("#/i/sal-002", 'dialog.sheet [data-act="item-move"]', "#mv-room"),
                                     ("#/c/quarto", "catalog", "#c-room")):
                 await r.open(pg, h, "dialog.sheet h1, .rhead, .mscreen.cons .irow")
                 if opener == "catalog":  # O Catalogar do alto no computador; no celular, o + da barra

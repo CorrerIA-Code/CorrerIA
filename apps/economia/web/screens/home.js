@@ -56,7 +56,7 @@ function oppRow(kind, goTo, cat, iconName, title, sub, value, label){
     class="opp-ic">${iconName}</span><span
     class="opp-txt"><b>${title}</b>${sub ? html`<small>${sub}</small>` : ''}</span><span
     class="opp-val num"><strong>${value}</strong><small>${label}</small></span><svg
-    class="opp-seta" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>`;
+    class="opp-arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>`;
 }
 // nada em nenhuma lista, no Histórico nem na Reposição, nada marcado nas listas e o perfil como veio (1 adulto, nada mais)
 function reallyNew(){
@@ -85,25 +85,25 @@ export function renderHero(){
   // reallyNew)
   $('comecar').hidden = !!DATA.nao_abriu || !reallyNew();
   // o passo certo primeiro. Com o CEP salvo, é o primeiro item, e o do CEP vira o resto do perfil (as pessoas e os pets)
-  var hasCep = !!state.cep, cepB = $('comecarCep'), itemB = $('comecarItem');
-  $('comecarTxt').textContent = hasCep ? 'Adicione o que vocês compram sempre, como café ou sabão.' : 'Salve o CEP: é com ele que o EconomIA acha as lojas perto de casa.';
-  $('comecarCepTxt').textContent = hasCep ? 'Preencher o perfil' : 'Salvar o CEP';
-  cepB.className = hasCep ? 'ghost big' : 'btn'; itemB.className = hasCep ? 'btn nova' : 'ghost big';
+  var hasCep = !!state.cep, cepB = $('get-started-cep'), itemB = $('get-started-item');
+  $('get-started-txt').textContent = hasCep ? 'Adicione o que vocês compram sempre, como café ou sabão.' : 'Salve o CEP: é com ele que o EconomIA acha as lojas perto de casa.';
+  $('get-started-cep-txt').textContent = hasCep ? 'Preencher o perfil' : 'Salvar o CEP';
+  cepB.className = hasCep ? 'ghost big' : 'btn'; itemB.className = hasCep ? 'btn new-button' : 'ghost big';
   cepB.parentNode.insertBefore(hasCep ? itemB : cepB, cepB.parentNode.firstChild);
-  $('heroItens').hidden = true;
-  draw(nothing, $('heroItens'));
+  $('hero-items').hidden = true;
+  draw(nothing, $('hero-items'));
   if (o.total > 0){
     $('heroK').textContent = 'Economia possível';
-    $('heroValor').textContent = brl.format(o.total);
+    $('hero-value').textContent = brl.format(o.total);
     $('heroSub').textContent = '';
     $('heroSub').hidden = true;
   } else {
     $('heroK').textContent = 'Bem-vindo ao';
-    $('heroValor').textContent = 'EconomIA';
+    $('hero-value').textContent = 'EconomIA';
     $('heroSub').textContent = couponWithoutValue();
     $('heroSub').hidden = false;
   }
-  $('heroValor').style.setProperty('--letras', $('heroValor').textContent.length);
+  $('hero-value').style.setProperty('--letters', $('hero-value').textContent.length);
   var chips = [], sumSize = o.tam.reduce(function(s_, t){ return s_ + t.e; }, 0);
   var names = function(l){ return l.length > 2 ? l.slice(0, 2).join(', ') + ' e mais ' + (l.length - 2) : l.join(' e '); };
   if (o.rot) chips.push(oppRow('', 'roteiro', '', ICON_DEFAULT.rota, 'Roteiro em ' + stopsTxt(o.rot.n), names(o.rot.ids.map(function(id){ return G[id].nome; })) + (o.rot.online ? ' + online' : ''), o.rot.eco > 0 ? brl.format(o.rot.eco) : brl.format(o.rot.total), o.rot.eco > 0 ? 'economia' : 'total'));
@@ -121,7 +121,7 @@ document.addEventListener('click', function(e){
   var openAt = b.dataset.ir;
   if (openAt === 'itens'){ $('wish').scrollIntoView({behavior:'smooth', block:'start'}); return; }
   if (openAt === 'lojasSec'){ openMore('lojas'); return; }
-  if (openAt === 'cupons'){ openSection($('cupMeus')); openMore('lojas', null, 'h-contas'); return; }  // O Mandar print
+  if (openAt === 'cupons'){ openSection($('coupon-mine')); openMore('lojas', null, 'h-contas'); return; }  // O Mandar print
   if (openAt === 'importar'){ openMore('config', 'dados', 'h-imp'); return; }
   if (openAt === 'mais'){ openMore('config', 'casa'); return; }  // Salvar o CEP, Preencher o perfil
   if (openAt === 'item'){ openAdd(); return; }

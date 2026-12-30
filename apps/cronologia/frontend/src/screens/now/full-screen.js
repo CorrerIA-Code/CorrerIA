@@ -67,7 +67,7 @@ export const FullScreen = (Base) => class extends Base {
       // O número, com o desenho do número do Agora; com um CorrerIA de antes, só o ponto
       const talk = c.novas ? `Conversar: ${c.novas} ${c.novas === 1 ? "mensagem não lida" : "mensagens não lidas"}` : "Conversar";
       const chat = EMBED_CHAT
-        ? html`<button class="full-btn conv ${c.aberta ? "on" : ""} ${c.novidade && !c.novas ? "novo" : ""}" aria-pressed=${c.aberta ? "true" : "false"} @click=${() => tell("conversa")} aria-label=${talk} title=${talk}>${icon("message-circle")}<span class="top-lbl">Conversar</span>${c.novas ? html`<span class="side-badge" aria-hidden="true">${c.novas > 99 ? "99+" : c.novas}</span>` : nothing}</button>
+        ? html`<button class="full-btn conv ${c.aberta ? "on" : ""} ${c.novidade && !c.novas ? "is-new" : ""}" aria-pressed=${c.aberta ? "true" : "false"} @click=${() => tell("conversa")} aria-label=${talk} title=${talk}>${icon("message-circle")}<span class="top-lbl">Conversar</span>${c.novas ? html`<span class="side-badge" aria-hidden="true">${c.novas > 99 ? "99+" : c.novas}</span>` : nothing}</button>
             <button class="full-btn" @click=${() => tell("sair")} aria-label="Sair da tela cheia" title="Sair da tela cheia">${icon("minimize")}<span class="top-lbl">Sair da tela cheia</span></button>${c.adicionar ? this._renderAddPanel(tell) : nothing}`
         : nothing;
       // The quick request (the CorrerIA 1.51.0 says it takes it: pedir). Depois do relógio
@@ -91,7 +91,7 @@ export const FullScreen = (Base) => class extends Base {
       const withVisitor = this._withVisit();
       const visitSays = withVisitor ? "Visita em casa: mostrar tudo de novo" : "Visita em casa: esconder o dinheiro, os remédios e as contas";
       const visit = EMBED_CHAT && on && c.visita != null
-        ? html`<button class="full-btn visita-btn ${withVisitor ? "on" : ""}" aria-pressed=${withVisitor ? "true" : "false"} @click=${() => tell("visita")} aria-label=${visitSays} title=${visitSays}>${icon("eye-off")}<span class="top-lbl">Visita</span></button>`
+        ? html`<button class="full-btn visit-btn ${withVisitor ? "on" : ""}" aria-pressed=${withVisitor ? "true" : "false"} @click=${() => tell("visita")} aria-label=${visitSays} title=${visitSays}>${icon("eye-off")}<span class="top-lbl">Visita</span></button>`
         : nothing;
       // O Procurar sempre logo depois do relógio (com o Pedir algo, entre os dois)
       return html`<div class="title-row">${h1}${on ? this._fullClock() : nothing}${on ? this._pnSearchField() : nothing}${askFor}${memo}${yt}${spotify}${radio}${visit}${chat}</div>`;
@@ -118,11 +118,11 @@ export const FullScreen = (Base) => class extends Base {
       this._setRequest({ enviando: true, texto: text });
     };
     const resp = p && (p.enviando || p.resposta || p.erro)
-      ? html`<div class="pn-resp ${p.erro ? "erro" : ""}" role="status" aria-live="polite">
-          <p class="pn-resp-t">${p.enviando ? "Pensando…" : p.erro || p.resposta}</p>
+      ? html`<div class="wall-answer ${p.erro ? "error" : ""}" role="status" aria-live="polite">
+          <p class="wall-answer-t">${p.enviando ? "Pensando…" : p.erro || p.resposta}</p>
           ${p.enviando
             ? nothing
-            : html`<div class="pn-resp-bts">
+            : html`<div class="wall-answer-bts">
                 ${p.confirmar
                   ? html`<button type="button" class="btn outline sm" @click=${() => send("Não")}>${icon("x")}Não</button><button type="button" class="btn primary sm" @click=${() => send("Sim")}>${icon("check")}Sim</button>`
                   : nothing}
@@ -131,14 +131,14 @@ export const FullScreen = (Base) => class extends Base {
               </div>`}
         </div>`
       : nothing;
-    return html`<form class="pn-pedir ${busy ? "ocupado" : ""}" role="search" @submit=${(e) => {
+    return html`<form class="wall-ask ${busy ? "busy" : ""}" role="search" @submit=${(e) => {
       e.preventDefault();
       const i = e.currentTarget.querySelector("input");
       send(i.value);
       i.value = "";
     }}>
       ${icon("sparkles")}<input type="text" enterkeyhint="send" maxlength="300" autocomplete="off" placeholder="Pedir algo…" aria-label="Pedir algo à IA, sem abrir a Conversa" ?disabled=${busy} />
-      <button type="submit" class="pn-pedir-bt" aria-label="Enviar" title="Enviar" ?disabled=${busy}>${icon(busy ? "loader-circle" : "send")}</button>
+      <button type="submit" class="wall-ask-bt" aria-label="Enviar" title="Enviar" ?disabled=${busy}>${icon(busy ? "loader-circle" : "send")}</button>
       ${resp}
     </form>`;
   }

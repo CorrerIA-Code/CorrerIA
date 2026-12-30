@@ -56,49 +56,49 @@ export function stepError(e, ed) {
 }
 export function editorScreen(inDialog) {
   const ed = S.ed, E = S.editor;
-  if (!ed || !E) return inDialog ? html`<p class="vazio">Carregando…</p>` : html`${screenTop('Editar ronda', 'Rondas')}<section class="card"><p class="vazio">Carregando…</p></section>`;
+  if (!ed || !E) return inDialog ? html`<p class="empty-text">Carregando…</p>` : html`${screenTop('Editar ronda', 'Rondas')}<section class="card"><p class="empty-text">Carregando…</p></section>`;
   // As etapas de um app desligado ficam guardadas na ronda, sem aparecer; o app ligado de novo, elas voltam
   const av = E.avancado, vis = ed.etapas.map((e, i) => i).filter(i => ed.etapas[i].ligada !== false), n = vis.length;
-  const stages = keyedRows(vis.map(i => [ed.etapas[i], i]).map(([e, i]) => keyedRow(e, html`<li class="rd-etapa" data-ordem="${i}" ${attrs(bqAttr('etapas', stageName(e), e.pergunta || '', e.quando || ''))}>
-        <div class="rd-cab"><button type="button" class="ch-ed-h ch-ed-dobra" id="rd-e-${i}" data-a="rd-etapa" data-i="${i}" aria-expanded="${!!e.aberta}">${ic(icApp(e.app), 'ic-s')}<span><b>${stageName(e)}</b>${e.aberta ? '' : html`<small>${questionOf(e) || 'Falta a pergunta.'}</small>${ed.onde && e.quando ? html`<small>${whenSays(e.quando, E.comodos)}</small>` : ''}`}</span><span class="dobra-ic" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
+  const stages = keyedRows(vis.map(i => [ed.etapas[i], i]).map(([e, i]) => keyedRow(e, html`<li class="rounds-stage" data-ordem="${i}" ${attrs(bqAttr('etapas', stageName(e), e.pergunta || '', e.quando || ''))}>
+        <div class="rounds-header"><button type="button" class="ch-ed-h ch-ed-fold" id="rd-e-${i}" data-a="rd-etapa" data-i="${i}" aria-expanded="${!!e.aberta}">${ic(icApp(e.app), 'ic-s')}<span><b>${stageName(e)}</b>${e.aberta ? '' : html`<small>${questionOf(e) || 'Falta a pergunta.'}</small>${ed.onde && e.quando ? html`<small>${whenSays(e.quando, E.comodos)}</small>` : ''}`}</span><span class="fold-arrow" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
           ${n > 1 ? handle('rd', stageName(e)) : ''}
-          <button class="bt-icone" data-a="rd-tira" data-i="${i}" tabindex="-1" aria-label="Tirar da ronda">${ic('trash', 'ic-s')}</button></div>
-        ${!e.aberta ? '' : html`<div class="campo">${label('rd-p-' + i, 'chat', 'Pergunta')}<textarea id="rd-p-${i}" class="inp umalinha" rows="1" maxlength="${E.max.pergunta}" data-rd-p="${i}" .value=${valorVivo(e.pergunta)}></textarea></div>
-        ${ed.onde ? html`<div class="campo">${label('rd-q-' + i, 'casa', 'Quando perguntar')}<textarea id="rd-q-${i}" class="inp umalinha" rows="1" maxlength="${E.max.quando || 160}" data-rd-q="${i}" placeholder="Sempre" .value=${valorVivo(e.quando || '')}></textarea>
-          <small class="dica rd-q-diz" data-rd-diz="${i}" .textContent=${live(whenSays(e.quando, E.comodos))}></small></div>` : ''}
-        ${av ? html`<div class="campo">${label('rd-l-' + i, 'book', 'O que a IA lê')}<textarea id="rd-l-${i}" class="inp" rows="2" maxlength="${E.max.pedido}" data-rd-l="${i}" placeholder="${e.ferramenta ? 'O que a IA deve contar' : 'Em branco: o mesmo da etapa pronta'}" .value=${valorVivo(e.pedido || '')}></textarea></div>` : ''}`}</li>`)));
+          <button class="bt-icon" data-a="rd-tira" data-i="${i}" tabindex="-1" aria-label="Tirar da ronda">${ic('trash', 'ic-s')}</button></div>
+        ${!e.aberta ? '' : html`<div class="form-field">${label('rd-p-' + i, 'chat', 'Pergunta')}<textarea id="rd-p-${i}" class="inp one-line" rows="1" maxlength="${E.max.pergunta}" data-rd-p="${i}" .value=${valorVivo(e.pergunta)}></textarea></div>
+        ${ed.onde ? html`<div class="form-field">${label('rd-q-' + i, 'casa', 'Quando perguntar')}<textarea id="rd-q-${i}" class="inp one-line" rows="1" maxlength="${E.max.quando || 160}" data-rd-q="${i}" placeholder="Sempre" .value=${valorVivo(e.quando || '')}></textarea>
+          <small class="tip-text rounds-q-says" data-rd-diz="${i}" .textContent=${live(whenSays(e.quando, E.comodos))}></small></div>` : ''}
+        ${av ? html`<div class="form-field">${label('rd-l-' + i, 'book', 'O que a IA lê')}<textarea id="rd-l-${i}" class="inp" rows="2" maxlength="${E.max.pedido}" data-rd-l="${i}" placeholder="${e.ferramenta ? 'O que a IA deve contar' : 'Em branco: o mesmo da etapa pronta'}" .value=${valorVivo(e.pedido || '')}></textarea></div>` : ''}`}</li>`)));
   // Só as etapas que valem agora (o app ligado e a opção ligada nele)
   const byApp = {};  // um laço, não o Object.groupBy: num WebView antigo ele não existe, e a tela ficaria em branco
   for (const c of E.catalogo) if (c.ligada) (byApp[c.nome_app] ||= []).push(c);
   // Cada app é um grupo que fecha pelo nome (o aparelho lembra); a busca filtra as etapas de todos, também dos fechados
   const appsF = rdClosedApps();
-  const catalog = Object.keys(byApp).length ? chunks(Object.keys(byApp).map(app => html`<div class="rd-app${appsF.has(app) ? ' fechado' : ''}" data-bq-grupo="catalogo">
-        <button type="button" class="rd-app-h" data-a="rd-app-dobra" tabindex="-1" data-v="${app}" aria-expanded="${!appsF.has(app)}"><span class="rd-app-ic">${ic(icApp(app), 'ic-s')}</span><b>${app}</b><small>${byApp[app].length}</small><span class="dobra-ic" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
-        <div class="rd-app-lista sub-op"><div class="sub-box rd-lista">${byApp[app].map(c => (on => html`<button class="btn out rd-pronta${on ? ' na-ronda' : ''}" data-resultado data-a="rd-add" data-v="${c.de}" aria-pressed="${on}" ${attrs(bqAttr('catalogo', app, c.grupo, c.titulo, c.pergunta))}>${ic(on ? 'check' : 'plus', 'ic-s')}<span>${c.grupo}: ${c.titulo}<small>${c.pergunta}</small></span></button>`)(ed.etapas.some(x => x.de === c.de)))}</div></div></div>`)) : html`<p class="vazio">Nenhum módulo ligado.</p>`;
+  const catalog = Object.keys(byApp).length ? chunks(Object.keys(byApp).map(app => html`<div class="rounds-app${appsF.has(app) ? ' is-closed' : ''}" data-bq-group="catalogo">
+        <button type="button" class="rounds-app-h" data-a="rd-app-dobra" tabindex="-1" data-v="${app}" aria-expanded="${!appsF.has(app)}"><span class="rounds-app-ic">${ic(icApp(app), 'ic-s')}</span><b>${app}</b><small>${byApp[app].length}</small><span class="fold-arrow" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
+        <div class="rounds-app-list sub-op"><div class="sub-box rounds-list">${byApp[app].map(c => (on => html`<button class="btn out rounds-ready${on ? ' in-round' : ''}" data-resultado data-a="rd-add" data-v="${c.de}" aria-pressed="${on}" ${attrs(bqAttr('catalogo', app, c.grupo, c.titulo, c.pergunta))}>${ic(on ? 'check' : 'plus', 'ic-s')}<span>${c.grupo}: ${c.titulo}<small>${c.pergunta}</small></span></button>`)(ed.etapas.some(x => x.de === c.de)))}</div></div></div>`)) : html`<p class="empty-text">Nenhum módulo ligado.</p>`;
   // Um grupo como os dos apps
   const FREE = ' livre', freeF = appsF.has(FREE);
-  const free = av ? html`<div class="rd-app rd-livre${freeF ? ' fechado' : ''}">
-        <button type="button" class="rd-app-h" data-a="rd-app-dobra" tabindex="-1" data-v="${FREE}" aria-expanded="${!freeF}"><span class="rd-app-ic">${ic('sparkles', 'ic-s')}</span><b>Etapa livre</b><span class="dobra-ic" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
-        <div class="rd-app-lista sub-op"><div class="sub-box">${E.leituras.length ? html`<div class="campo">${label('rd-livre', 'book', 'O que a IA lê')}<select id="rd-livre" class="inp" aria-label="O que a IA lê">${E.leituras.map(f => html`<option value="${f.id}">${f.nome_app} · ${f.titulo}</option>`)}</select></div>
-          <div class="dados-acoes"><button class="btn nova" data-a="rd-add-livre">${ic('plus', 'ic-s')}Adicionar etapa livre</button></div>` : html`<p class="vazio">Nenhum módulo ligado.</p>`}</div></div></div>` : '';
+  const free = av ? html`<div class="rounds-app rounds-free${freeF ? ' is-closed' : ''}">
+        <button type="button" class="rounds-app-h" data-a="rd-app-dobra" tabindex="-1" data-v="${FREE}" aria-expanded="${!freeF}"><span class="rounds-app-ic">${ic('sparkles', 'ic-s')}</span><b>Etapa livre</b><span class="fold-arrow" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>
+        <div class="rounds-app-list sub-op"><div class="sub-box">${E.leituras.length ? html`<div class="form-field">${label('rounds-free', 'book', 'O que a IA lê')}<select id="rounds-free" class="inp" aria-label="O que a IA lê">${E.leituras.map(f => html`<option value="${f.id}">${f.nome_app} · ${f.titulo}</option>`)}</select></div>
+          <div class="data-actions"><button class="btn new-button" data-a="rd-add-livre">${ic('plus', 'ic-s')}Adicionar etapa livre</button></div>` : html`<p class="empty-text">Nenhum módulo ligado.</p>`}</div></div></div>` : '';
   const end = S.confirma === 'rd-fim'
     ? confirms('rd-apagar', ed.mudada ? 'Voltar esta ronda ao que era?' : 'Apagar esta ronda?', ed.mudada ? 'rotate-ccw' : 'trash', ed.mudada ? 'Voltar ao original' : 'Apagar')
     // O Apagar é só a lixeira, à esquerda do Salvar (o deleteFooter); O Voltar ao original, que não apaga, fica antes do pé, com o nome
-    : html`${ed.erro ? html`<div class="status erro rd-erro" role="alert"><span>${ed.erro}</span></div>` : ''}<div class="dados-acoes${ed.id && ed.minha && !ed.mudada ? ' pe-apagar' : ed.id ? '' : ' dois outro-pe'}">${ed.id && ed.minha && !ed.mudada ? deleteFooter('rd-fim', 'Apagar ronda') : ''}${ed.id ? '' : html`<button class="btn out outro" data-a="rd-outro">${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}<button class="btn pri" data-a="rd-salvar">${ed.id ? html`${ic('check', 'ic-s')}Salvar` : html`${ic('plus', 'ic-s')}Adicionar`}</button></div>`;
+    : html`${ed.erro ? html`<div class="status error rounds-error" role="alert"><span>${ed.erro}</span></div>` : ''}<div class="data-actions${ed.id && ed.minha && !ed.mudada ? ' footer-delete' : ed.id ? '' : ' two-cols other-footer'}">${ed.id && ed.minha && !ed.mudada ? deleteFooter('rd-fim', 'Apagar ronda') : ''}${ed.id ? '' : html`<button class="btn out other" data-a="rd-outro">${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}<button class="btn pri" data-a="rd-salvar">${ed.id ? html`${ic('check', 'ic-s')}Salvar` : html`${ic('plus', 'ic-s')}Adicionar`}</button></div>`;
   return html`${inDialog ? '' : screenTop(ed.id ? 'Editar ronda' : 'Nova ronda', 'Rondas')}
       <section class="card" id="rd-ronda">
-        <div class="campo">${label('rd-nome', 'pencil', 'Nome')}<textarea id="rd-nome" class="inp umalinha" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing} placeholder="Ronda da garagem" .value=${valorVivo(ed.nome)}></textarea></div>
-        <div class="campo">${label('rd-objetivo', 'info', 'Objetivo')}<textarea id="rd-objetivo" class="inp umalinha" rows="1" maxlength="200" placeholder="Para que serve esta ronda" .value=${valorVivo(ed.resumo || '')}></textarea></div></section>
+        <div class="form-field">${label('rd-nome', 'pencil', 'Nome')}<textarea id="rd-nome" class="inp one-line" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing} placeholder="Ronda da garagem" .value=${valorVivo(ed.nome)}></textarea></div>
+        <div class="form-field">${label('rd-objetivo', 'info', 'Objetivo')}<textarea id="rd-objetivo" class="inp one-line" rows="1" maxlength="200" placeholder="Para que serve esta ronda" .value=${valorVivo(ed.resumo || '')}></textarea></div></section>
       <section class="card" id="rd-etapas">${hdr('layers', `Etapas${n ? ` (${n})` : ''}`)}
-        ${n > 1 ? searchField('etapas', 'Procurar etapa', foldAllB('.rd-cab > [aria-expanded]', '#rd-etapas')) : ''}
-        <ul class="rd-etapas" data-resultados>${stages || html`<li class="vazio">Nenhuma etapa.</li>`}</ul>
-        ${ed.add ? '' : html`<div class="dados-acoes"><button class="btn nova" data-a="rd-abrir-add">${ic('plus', 'ic-s')}Adicionar etapa</button></div>`}</section>
-      ${ed.add ? html`<section class="card" id="rd-catalogo">${hdr('plus', 'Adicionar etapa')}${Object.keys(byApp).length ? searchField('catalogo', 'Procurar etapa pronta', foldAllB('.rd-app-h', '#rd-catalogo')) : ''}<div data-resultados>${catalog}${free}</div></section>` : ''}
+        ${n > 1 ? searchField('etapas', 'Procurar etapa', foldAllB('.rounds-header > [aria-expanded]', '#rd-etapas')) : ''}
+        <ul class="rounds-stages" data-results>${stages || html`<li class="empty-text">Nenhuma etapa.</li>`}</ul>
+        ${ed.add ? '' : html`<div class="data-actions"><button class="btn new-button" data-a="rd-abrir-add">${ic('plus', 'ic-s')}Adicionar etapa</button></div>`}</section>
+      ${ed.add ? html`<section class="card" id="rd-catalogo">${hdr('plus', 'Adicionar etapa')}${Object.keys(byApp).length ? searchField('catalogo', 'Procurar etapa pronta', foldAllB('.rounds-app-h', '#rd-catalogo')) : ''}<div data-results>${catalog}${free}</div></section>` : ''}
       ${/* Fechado, o título diz as ligadas */ ''}<section class="card" id="rd-opcoes">${hdr('toggle', html`Opções<span class="fl-val"> · ${ed.onde ? 'Por cômodo' : 'Nenhuma'}</span>`, '', 'rd-opcoes')}
-        <div class="linha-sw"><div>${rowTitle('door-open', 'Por cômodo')}<span>A ronda passa cômodo por cômodo: você escolhe qual ao começar.</span></div>
+        <div class="line-sw"><div>${rowTitle('door-open', 'Por cômodo')}<span>A ronda passa cômodo por cômodo: você escolhe qual ao começar.</span></div>
           <button class="sw${ed.onde ? ' on' : ''}" data-a="rd-onde" role="switch" aria-checked="${!!ed.onde}" aria-label="Por cômodo"></button></div></section>
-      ${ed.id && ed.mudada ? html`<div class="dados-acoes rd-fim"><button class="btn out" data-a="dados-pedir" data-v="rd-fim" ?disabled=${S.confirma === 'rd-fim'}>${ic('rotate-ccw', 'ic-s')}Voltar ao original</button></div>` : ''}
-      <div class="jn-pe" id="rd-acoes">${end}</div>`;  // Os botões soltos no fim, como nos outros apps; Presos no fim da janela
+      ${ed.id && ed.mudada ? html`<div class="data-actions rounds-end"><button class="btn out" data-a="dados-pedir" data-v="rd-fim" ?disabled=${S.confirma === 'rd-fim'}>${ic('rotate-ccw', 'ic-s')}Voltar ao original</button></div>` : ''}
+      <div class="window-footer" id="rounds-actions">${end}</div>`;  // Os botões soltos no fim, como nos outros apps; Presos no fim da janela
 }
 export function roundsScreen(e) {
   const R = e.rondas || {}, L = S.rondas;
@@ -108,28 +108,28 @@ export function roundsScreen(e) {
     const d = dueDates[r.id] || 0, on = d > 0, other = on && (S.rondaOutro === r.id || !ROUND_DAYS.includes(d));
     const chip = (v, txt, isEnabled, iconName) => html`<button role="radio" aria-checked="${isEnabled}" class="chip${isEnabled ? ' on' : ''}" data-a="ronda-dias" data-r="${r.id}" data-v="${v}">${ic(iconName, 'ic-s')}${txt}</button>`;
     const name = r.sem_onde ? 'Lembrar desta ronda' : 'Lembrar de cada cômodo';
-    return html`<div class="linha-sw ronda-av"><div>${rowTitle('bell', name)}<span>Avisa quando passa do prazo.</span></div>
+    return html`<div class="line-sw round-av"><div>${rowTitle('bell', name)}<span>Avisa quando passa do prazo.</span></div>
           <button class="sw${on ? ' on' : ''}" data-a="ronda-aviso" data-r="${r.id}" role="switch" aria-checked="${on}" aria-label="${name}"></button></div>
-        ${on ? html`<div class="sub-op"><div class="sub-box"><div class="campo">${rowTitle('calendar', 'Há mais de')}
-          <div class="chips-tempo" role="radiogroup" aria-label="Há mais de">${ROUND_DAYS.map(n => chip(n, n + ' dias', !other && d === n, 'calendar'))}${chip('outro', 'Outro', !!other, 'pencil')}</div>
-          ${other ? html`<div class="ch-ed-nova ronda-outro"><input id="ronda-outro-${r.id}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Dias" placeholder="Dias" .value=${valorVivo(typed(`ronda-outro-${r.id}`, ROUND_DAYS.includes(d) ? '' : d))}>
+        ${on ? html`<div class="sub-op"><div class="sub-box"><div class="form-field">${rowTitle('calendar', 'Há mais de')}
+          <div class="chips-time" role="radiogroup" aria-label="Há mais de">${ROUND_DAYS.map(n => chip(n, n + ' dias', !other && d === n, 'calendar'))}${chip('outro', 'Outro', !!other, 'pencil')}</div>
+          ${other ? html`<div class="ch-ed-new round-other"><input id="round-other-${r.id}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Dias" placeholder="Dias" .value=${valorVivo(typed(`round-other-${r.id}`, ROUND_DAYS.includes(d) ? '' : d))}>
             <button class="btn pri" data-a="ronda-outro" data-r="${r.id}">${ic('check', 'ic-s')}Salvar</button></div>` : ''}</div></div></div>` : ''}`;
   };
   const cardList = !L ? html`<section class="card"><p class="sr-only">Carregando…</p><div class="skeleton" aria-busy="true" aria-hidden="true"><div class="skel-bar" style="width:48%"></div><div class="skel-bar" style="width:88%"></div></div></section>`
     : !L.length && WAS_MISSING.rondas ? cardAgain('rondas', 'Não consegui abrir as rondas. ')
-    : !L.length ? html`<section class="card"><p class="vazio">Nenhuma ronda disponível. ${ENABLE_APPS}</p></section>`
-    : keyedRows(L.map(r => keyedRow(r.id, html`<section class="card ronda-card" id="ronda-${r.id}" ${attrs(bqAttr('rondas', r.nome, r.resumo || '', r.etapas.map(x => `${x.grupo} ${x.titulo || ''}`).join(' ')))}>${hdr('ronda', r.nome)}
+    : !L.length ? html`<section class="card"><p class="empty-text">Nenhuma ronda disponível. ${ENABLE_APPS}</p></section>`
+    : keyedRows(L.map(r => keyedRow(r.id, html`<section class="card round-card" id="ronda-${r.id}" ${attrs(bqAttr('rondas', r.nome, r.resumo || '', r.etapas.map(x => `${x.grupo} ${x.titulo || ''}`).join(' ')))}>${hdr('ronda', r.nome)}
           ${r.resumo ? html`<p class="lead">${r.resumo}</p>` : ''}
-          <p class="ronda-grupos">${[...new Set(r.etapas.map(x => x.grupo))].join(' › ')} · ${r.etapas.length} ${r.etapas.length === 1 ? 'pergunta' : 'perguntas'}</p>
-          <div class="dados-acoes"><button class="btn out" data-resultado data-a="rd-editar" data-v="${r.id}">${ic('pencil', 'ic-s')}Editar</button></div>
+          <p class="round-groups">${[...new Set(r.etapas.map(x => x.grupo))].join(' › ')} · ${r.etapas.length} ${r.etapas.length === 1 ? 'pergunta' : 'perguntas'}</p>
+          <div class="data-actions"><button class="btn out" data-resultado data-a="rd-editar" data-v="${r.id}">${ic('pencil', 'ic-s')}Editar</button></div>
           ${r.livre ? '' : notice(r)}</section>`)));
   // Criar uma ronda (o modo avançado foi para Configurações › Opções): a Nova ronda no fim da lista, com contorno: com o Adicionar do alto
   // à vista, só com a lista vazia (carregando, nada)
-  const theirOwn = (!L || L.length) && withAddHere(e) ? '' : html`<div class="dados-acoes nova-fim" id="ronda-suas"><button class="btn nova" data-a="rd-editar" data-v="">${ic('plus', 'ic-s')}Nova ronda</button></div>`;
+  const theirOwn = (!L || L.length) && withAddHere(e) ? '' : html`<div class="data-actions new-end" id="ronda-suas"><button class="btn new-button" data-a="rd-editar" data-v="">${ic('plus', 'ic-s')}Nova ronda</button></div>`;
   // O campo no alto filtra os cartões pelo nome, o objetivo e as etapas
   return html`${screenTop('Rondas', 'Mais')}
       ${L && L.length > 1 ? searchField('rondas', 'Procurar ronda', foldAllB('.card > .rot')) : foldAllBt('.card > .rot')}
-      ${L && L.length ? html`<div class="ronda-cols" data-resultados>${cardList}</div>` : cardList}
+      ${L && L.length ? html`<div class="round-cols" data-results>${cardList}</div>` : cardList}
       ${theirOwn}`;
 }
 // Em Configurações › Opções, o cartão Rondas: o Modo avançado, o aviso (o que vale para todas: o horário, quem recebe e o Testar; a chave e o prazo
@@ -140,12 +140,12 @@ export function summaryCard(e) {
   if (S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; loadRounds(); }
   const R = e.resumo || {}, on = !!(R.dia || R.semana);
   return html`<section class="card" id="resumo">${hdr('sun', 'Resumo')}
-      <div class="linha-sw"><div>${rowTitle('sun', 'Resumo do dia')}<span>Todo dia, no celular: a agenda, as tarefas, as contas, o tempo e o que foge do costume.</span></div>
+      <div class="line-sw"><div>${rowTitle('sun', 'Resumo do dia')}<span>Todo dia, no celular: a agenda, as tarefas, as contas, o tempo e o que foge do costume.</span></div>
         <button class="sw${R.dia ? ' on' : ''}" data-a="resumo-dia" role="switch" aria-checked="${!!R.dia}" aria-label="Resumo do dia"></button></div>
-      <div class="linha-sw"><div>${rowTitle('calendar', 'Resumo da semana')}<span>Aos domingos: os gastos, o que ficou parado e a semana que vem.</span></div>
+      <div class="line-sw"><div>${rowTitle('calendar', 'Resumo da semana')}<span>Aos domingos: os gastos, o que ficou parado e a semana que vem.</span></div>
         <button class="sw${R.semana ? ' on' : ''}" data-a="resumo-semana" role="switch" aria-checked="${!!R.semana}" aria-label="Resumo da semana"></button></div>
-      ${on ? html`<div class="sub-op"><div class="sub-box" id="resumo-aviso">
-        <div class="campo">${label('resumo-hora', 'clock', 'Horário')}<select id="resumo-hora" class="inp" data-resumo-hora aria-label="Horário do resumo">${HOURS.map(h => html`<option value="${h}" .selected=${live(h === R.hora)}>${h}</option>`)}</select></div>
+      ${on ? html`<div class="sub-op"><div class="sub-box" id="summary-notice">
+        <div class="form-field">${label('summary-time', 'clock', 'Horário')}<select id="summary-time" class="inp" data-resumo-hora aria-label="Horário do resumo">${HOURS.map(h => html`<option value="${h}" .selected=${live(h === R.hora)}>${h}</option>`)}</select></div>
         ${whoGets(R, 'resumo-pessoa', 'resumo-testar')}</div></div>` : ''}
     </section>`;
 }

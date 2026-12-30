@@ -49,7 +49,7 @@ export function groupIcons(root){
   if (!T_IC || !T_PAL || !G_PAL) return;  // antes do iniciar, as listas dos ícones ainda não existem: ele chama de novo
   Array.prototype.forEach.call((root || document).querySelectorAll('.group > h3'), function(h){
     if (hasOwnIcon(h, '.t-ic')) return;
-    var t = h.textContent.trim(), k = h.closest('#lojasCats') ? 'store' : 'tag', l = G_PAL.concat(T_PAL);
+    var t = h.textContent.trim(), k = h.closest('#stores-cats') ? 'store' : 'tag', l = G_PAL.concat(T_PAL);
     for (var i = 0; i < l.length; i++) if (l[i][0].test(t)){ k = l[i][1]; break; }
     placeIcon(h, k, svgT);
   });
@@ -83,12 +83,12 @@ var B_PAL = [[/^Salvar|^Guardar/, 'check'], [/^Testar/, 'refresh'], [/^Apagar|^L
   // O Pronto da câmera do código de barras e o Avaliar de novo
   [/^Pronto$/, 'check'], [/^Avaliar de novo/, 'refresh']];
 export function bIc(k){ return html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${T_IC[k]}</svg>`; }
-[['cfgBuscaNada', 'cfgBuscaIn'], ['memBuscaNada', 'memBuscaIn'], ['repNada', 'repBusca'], ['combNada', 'combBusca']].forEach(function(p){ draw(nothingFound(p[1]), $(p[0])); });
+[['cfg-search-nothing', 'cfg-search-in'], ['mem-search-nothing', 'mem-search-in'], ['restock-nothing', 'restock-search'], ['fuel-nothing', 'fuel-search']].forEach(function(p){ draw(nothingFound(p[1]), $(p[0])); });
 export function buttonIcons(root){
   Array.prototype.forEach.call((root || document).querySelectorAll('button'), function(b){
     // Os links de texto (o Desfazer do aviso, o Editar da lista) ficam como estão
     if (hasOwnIcon(b, 'svg')){ placeIcon(b, ''); return; }
-    if (b.closest('.tabbar, .cmp-dia, .uso-chart') || b.classList.contains('link') || b.classList.contains('linkbtn')){ placeIcon(b, ''); return; }
+    if (b.closest('.tabbar, .cmp-day, .usage-chart') || b.classList.contains('link') || b.classList.contains('linkbtn')){ placeIcon(b, ''); return; }
     var t = b.textContent.trim();
     var x = t.length < 2 ? null : B_PAL.filter(function(p){ return p[0].test(t); })[0];
     placeIcon(b, x ? x[1] : '', bIc);

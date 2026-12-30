@@ -50,7 +50,7 @@ async def compare(pg, name, tag, did_find=True):
         await waits(pg, f"() => {{ const d = [...document.querySelectorAll('#deals .deal')].find(x => x.textContent.includes({name!r})); return d && d.querySelector('.cmp'); }}", 20000)
     else:  # Nada achado, nada aparece; espera o Comparar preço voltar
         await waits(pg, f"() => {{ const d = [...document.querySelectorAll('#deals .deal')].find(x => x.textContent.includes({name!r})), b = d && d.querySelector('[data-act=comparar]'); return b && !b.disabled && b.textContent.includes('Comparar preço'); }}", 20000)
-    await waits(pg, "() => !document.getElementById('buscar').disabled")
+    await waits(pg, "() => !document.getElementById('fetch').disabled")
     return d
 
 
@@ -81,13 +81,13 @@ async def main():
                 await waits(pg, "() => [...document.querySelectorAll('#deals [data-act=\"comparar\"]')].some(b => b.disabled && b.textContent === 'Comparando…')"
                                  " || document.querySelector('#deals .cmp')", 5000)
                 await waits(pg, "() => document.querySelector('#deals .deal .cmp')", 20000)
-                await waits(pg, "() => !document.getElementById('buscar').disabled")
+                await waits(pg, "() => !document.getElementById('fetch').disabled")
                 block = coffee.locator(".cmp")
                 check(await block.evaluate("d => d.tagName === 'DETAILS' && d.open"), f"{tag}: aberto logo depois de comparar (1.36.1)")
                 check(await txt(block.locator(".cmp-t")) == "Mais barato em outra loja", f"{tag}: Mais barato em outra loja ({await txt(block.locator('.cmp-t'))})")
                 chips = [await txt(x) for x in await block.locator("li").all()]
                 check(chips == ["Giassi R$ 19,90", "Angeloni R$ 23,50"], f"{tag}: as lojas, da mais barata para a mais cara ({chips})")
-                check(await block.locator("li").nth(0).get_attribute("class") == "barato" and await block.locator("li").nth(1).get_attribute("class") is None,
+                check(await block.locator("li").nth(0).get_attribute("class") == "cheap" and await block.locator("li").nth(1).get_attribute("class") is None,
                       f"{tag}: só a mais barata marcada")
                 href = await block.locator("li a.i-chip").nth(0).get_attribute("href")
                 check(href and href.startswith("http") and "giassi" in href and await block.locator("li a").nth(0).get_attribute("target") == "_blank",
@@ -105,7 +105,7 @@ async def main():
                 # a oferta ganha
                 nes = await compare(pg, "Nescau", tag)
                 check(await txt(nes.locator(".cmp-t")) == "Menor preço entre 3 lojas", f"{tag}: Menor preço entre 3 lojas")
-                check([await txt(x) for x in await nes.locator(".cmp li").all()] == ["Angeloni R$ 8,99", "Giassi R$ 9,49"] and await nes.locator(".cmp li.barato").count() == 0,
+                check([await txt(x) for x in await nes.locator(".cmp li").all()] == ["Angeloni R$ 8,99", "Giassi R$ 9,49"] and await nes.locator(".cmp li.cheap").count() == 0,
                       f"{tag}: as outras lojas, sem marcar")
                 # nada achado
                 gel = await compare(pg, "Geleia", tag, did_find=False)

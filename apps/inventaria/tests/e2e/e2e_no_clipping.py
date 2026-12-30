@@ -43,7 +43,7 @@ async def body(r, p):
     await pg.evaluate(LANE)
     await pg.evaluate(BOARDS)
     r.eq(await pg.evaluate(CLIPPED, "#sc-teste > button"), [], "a fileira grande: nenhum botão corta")
-    r.eq(await pg.evaluate("() => [...document.querySelectorAll('#sc-teste > button')].every(b => b.classList.contains('sc-sem-ic'))"), True,
+    r.eq(await pg.evaluate("() => [...document.querySelectorAll('#sc-teste > button')].every(b => b.classList.contains('choice-no-ic'))"), True,
          "a fileira toda sem o ícone")
     await r.shot(pg, "fileira")
     widths = await pg.evaluate(GRID, "escolha")
@@ -55,8 +55,8 @@ async def body(r, p):
     await r.open(pg, "#/")
     await pg.evaluate("() => document.querySelector('.tab-add').click()")
     await pg.locator("[data-go=\"item\"]").click()
-    await pg.wait_for_selector(".dlg-h > .dobrar-tudo.dt-cab", state="visible")
-    where = await pg.evaluate("() => { const b = document.querySelector('.dlg-h > .dobrar-tudo.dt-cab'); return [!!b.nextElementSibling && b.nextElementSibling.getAttribute('aria-label') === 'Fechar', document.querySelectorAll('dialog[open] .dt-janela').length]; }")
+    await pg.wait_for_selector(".dlg-h > .fold-all-button.dt-header", state="visible")
+    where = await pg.evaluate("() => { const b = document.querySelector('.dlg-h > .fold-all-button.dt-header'); return [!!b.nextElementSibling && b.nextElementSibling.getAttribute('aria-label') === 'Fechar', document.querySelectorAll('dialog[open] .dt-window').length]; }")
     r.eq(where, [True, 0], "o Abrir tudo no cabeçalho, antes do X, sem a linha fina")
     await r.shot(pg, "janela-alto")
     await ctx.close()

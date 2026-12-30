@@ -65,12 +65,12 @@ describe("1.214.0: a cor dos cômodos", () => {
   it("a etiqueta de um cômodo na cor dele; vários cômodos, todos e os equipamentos, neutros", () => {
     const colorOf = (n) => (n === "Cozinha" ? color("laranja") : "");
     const one = render(placeTags(["Cozinha"], ["Fogão"], [], colorOf)).html;
-    assert.ok(one.includes(`<span class="tag room cor" style="${color("laranja")}" title="Cozinha">`), "a Cozinha em laranja");
+    assert.ok(one.includes(`<span class="tag room color" style="${color("laranja")}" title="Cozinha">`), "a Cozinha em laranja");
     assert.equal((one.match(/class="tag room"/g) || []).length, 1, "o equipamento neutro");
     assert.equal((render(placeTags(["Escritório"], [], [], colorOf)).html.match(/class="tag room"/g) || []).length, 1, "o sem cor, neutro");
-    assert.doesNotMatch(render(placeTags(["Cozinha", "Quarto"], [], [], colorOf)).html, /tag room cor/, "Vários cômodos, neutro");
-    assert.doesNotMatch(render(placeTags(["Cozinha", "Quarto"], [], ["Cozinha", "Quarto"], colorOf)).html, /tag room cor/, "Todos os cômodos, neutro");
-    assert.doesNotMatch(render(placeTags(["Cozinha"])).html, /tag room cor/, "sem o corDe (antes), neutro");
+    assert.doesNotMatch(render(placeTags(["Cozinha", "Quarto"], [], [], colorOf)).html, /tag room color/, "Vários cômodos, neutro");
+    assert.doesNotMatch(render(placeTags(["Cozinha", "Quarto"], [], ["Cozinha", "Quarto"], colorOf)).html, /tag room color/, "Todos os cômodos, neutro");
+    assert.doesNotMatch(render(placeTags(["Cozinha"])).html, /tag room color/, "sem o corDe (antes), neutro");
   });
 
   it("o Cômodo de Novo › Tarefa e da rotina: o pontinho na cor; marcado, o .pick.list.on; o sem cor com a porta", async () => {
@@ -85,15 +85,15 @@ describe("1.214.0: a cor dos cômodos", () => {
     const app = await newApp();
     kept["cronologia-rotinas-agrupar"] = '"tipo"';
     const t = render(app._renderCatalog()).html;
-    assert.ok(t.includes(`<span class="tag room cor" style="${color("laranja")}" title="Cozinha">`), "a etiqueta da Cozinha");
+    assert.ok(t.includes(`<span class="tag room color" style="${color("laranja")}" title="Cozinha">`), "a etiqueta da Cozinha");
     kept["cronologia-rotinas-agrupar"] = '"comodo"';
     const g = render(app._renderCatalog()).html;
-    assert.ok(g.includes(`<span class="sec-ic cor" style="${color("laranja")}">`), "o grupo da Cozinha com o ícone laranja");
+    assert.ok(g.includes(`<span class="sec-ic color" style="${color("laranja")}">`), "o grupo da Cozinha com o ícone laranja");
     assert.match(g, /data-card="agrupar-comodo-Escritório">\s*<div class="chores-head sec-head "><span class="sec-ic accent">/, "o Escritório sem cor: o ícone na cor do app");
     assert.match(g, /data-card="agrupar-comodo-sem">\s*<div class="chores-head sec-head "><span class="sec-ic accent">/, "Sem cômodo: na cor do app");
     kept["cronologia-rotinas-agrupar"] = '"quem"';
     const q = render(app._renderCatalog()).html;
-    assert.ok(q.includes(`<span class="sec-ic cor" style="${color("rosa")}">`), "o grupo da Ana com o ícone rosa");
+    assert.ok(q.includes(`<span class="sec-ic color" style="${color("rosa")}">`), "o grupo da Ana com o ícone rosa");
     assert.match(q, /data-card="agrupar-quem-sem">\s*<div class="chores-head sec-head "><span class="sec-ic accent">/, "Sem quem faz: na cor do app");
     kept["cronologia-rotinas-agrupar"] = '"tipo"';
   });

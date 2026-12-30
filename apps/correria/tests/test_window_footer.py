@@ -17,25 +17,25 @@ def go_to(pg, screen):
     """Da Conversa a uma tela, pelo Mais (no computador, pelo lado, quando ela está lá)."""
     pg.goto(pg.url.split("?")[0].split("#")[0])
     pg.wait_for_selector("#ch-txt")
-    on_side = pg.locator(f'#lado [data-a="lado-ir"][data-v="{screen}"]')
+    on_side = pg.locator(f'#sidebar [data-a="lado-ir"][data-v="{screen}"]')
     if on_side.count() and on_side.is_visible():
         return on_side.click()
-    pg.locator('#lado [data-a="lado-ir"][data-v="mais"], .cab-bts [data-a="mais"]').locator("visible=true").first.click()
-    pg.click(f'.mais-menu [data-a="tela-{screen}"]')
+    pg.locator('#sidebar [data-a="lado-ir"][data-v="mais"], .header-bts [data-a="mais"]').locator("visible=true").first.click()
+    pg.click(f'.more-list [data-a="tela-{screen}"]')
     return None
 
 
 def new_round(pg):
     go_to(pg, "rondas")
     pg.click('#app [data-aqui="rd-editar"]')
-    pg.wait_for_selector("#rd-acoes .btn")
+    pg.wait_for_selector("#rounds-actions .btn")
 
 
 def edit(round_):
     def opens(pg):
         go_to(pg, "rondas")
         pg.click(f'#ronda-{round_} [data-a="rd-editar"]')
-        pg.wait_for_selector("#rd-acoes .btn")
+        pg.wait_for_selector("#rounds-actions .btn")
     return opens
 
 
@@ -44,7 +44,7 @@ def request_end(round_):
     def opens(pg):
         edit(round_)(pg)
         pg.click('[data-a="dados-pedir"][data-v="rd-fim"]')
-        pg.wait_for_selector("#rd-acoes .dados-conf")
+        pg.wait_for_selector("#rounds-actions .data-confirm")
     return opens
 
 
@@ -53,7 +53,7 @@ def refused(pg):
     pg.route("**/api/rondas/editor", lambda r: r.fulfill(status=400, json={"erro": "Escreva a pergunta da etapa Contas."}) if r.request.method == "POST" else r.continue_())
     edit("casa")(pg)
     pg.click('[data-a="rd-salvar"]')
-    pg.wait_for_selector("#rd-acoes .rd-erro")
+    pg.wait_for_selector("#rounds-actions .rounds-error")
     pg.unroute("**/api/rondas/editor")
 
 
@@ -65,22 +65,22 @@ def new_board(pg):
 
 def board(pg):
     go_to(pg, "quadros")
-    pg.click('.qd-lista:has-text("Cristaleira") .qd-abre')
+    pg.click('.board-list:has-text("Cristaleira") .board-opener')
     pg.wait_for_selector("#qd-acoes .btn")
 
 
 def delete_board(pg):
     board(pg)
     pg.click('#qd-acoes [data-a="dados-pedir"]')
-    pg.wait_for_selector("#qd-acoes .dados-conf")
+    pg.wait_for_selector("#qd-acoes .data-confirm")
 
 
 def order(screen):
     def opens(pg):
         go_to(pg, screen)
-        pg.wait_for_selector(".ordem-fim")
-        pg.click(".ordem-fim")
-        pg.wait_for_selector("#janela .gr-voltar")
+        pg.wait_for_selector(".order-end")
+        pg.click(".order-end")
+        pg.wait_for_selector("#window .charts-back")
     return opens
 
 
@@ -90,7 +90,7 @@ def outside_backup(pg):
     pg.route("**/api/agora*", lambda r: r.fulfill(json={"apps": [], "em_dia": [], "paginas": [{"id": "c1", "titulo": "Casa em dia", "estilo": "proprio", "vis": "estado", "linhas": [row]}]}))
     go_to(pg, "agora")
     pg.click('[data-a="backup-fora"]')
-    pg.wait_for_selector("#janela .passos")
+    pg.wait_for_selector("#window .instructions")
     pg.unroute("**/api/agora*")
 
 
@@ -98,7 +98,7 @@ def parcel(pg):
     """A encomenda que chegou, com o Guardar no InventarIA."""
     pg.route("**/api/encomendas/comodos", lambda r: r.fulfill(json={"comodos": [{"id": "Sala", "nome": "Sala"}, {"id": "Cozinha", "nome": "Cozinha"}]}))
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.enc = { itens: [{ id: 'e1', nome: 'Fone de ouvido', loja: 'Loja Sol' }] }; S.encG = { id: 'e1', comodo: '', comodos: [{ id: 'Sala', nome: 'Sala' }, { id: 'Cozinha', nome: 'Cozinha' }] }; S.form['enc-nome'] = 'Fone de ouvido'; S.janela = 'enc-guardar'; render(); }")
-    pg.wait_for_selector('#janela [data-a="enc-guardar-ok"]')
+    pg.wait_for_selector('#window [data-a="enc-guardar-ok"]')
     pg.unroute("**/api/encomendas/comodos")
 
 
@@ -109,7 +109,7 @@ def arrival(pg):
     pg.evaluate("""() => { const { S, render } = window.CORRERIA_TESTE, x = { id: 'aaaa0001', pessoa: 'person.davi', lugar: 'zone.home', ate: '12:40', dias: [0, 1], para: ['person.ana'], descansa: true };
         S.cheg = { agenda: true, pessoas: [{ id: 'person.davi', nome: 'Davi', tem: true }, { id: 'person.ana', nome: 'Ana', tem: true }], lugares: [{ id: 'zone.home', nome: 'Em casa' }, { id: 'zone.escola', nome: 'Escola' }], lista: [x] };
         S.chg = x; S.janela = 'chegada'; render(); S.chg.orig = JSON.stringify([x.pessoa, x.lugar, x.ate, x.dias, x.para, x.descansa]); }""")
-    pg.wait_for_selector('#janela [data-a="chegada-salvar"]')
+    pg.wait_for_selector('#window [data-a="chegada-salvar"]')
     pg.unroute("**/api/chegadas")
 
 
@@ -117,39 +117,39 @@ def mcp_external(pg):
     """Um MCP de fora já guardado, com o Apagar e o Salvar."""
     pg.evaluate("""() => { const { S, render } = window.CORRERIA_TESTE; S.mc = { id: 'm1', nome: 'Oficina', url: '', token: '', onde: 'https://mcp.exemplo.com', fim: '', assunto: '', todos: false, fora: [], direto: [],
         ferramentas: [{ nome: 'ver_pecas', titulo: 'Ver peças', grava: false }] }; S.janela = 'mcp-fora'; render(); }""")
-    pg.wait_for_selector('#janela [data-a="mc-salvar"]')
+    pg.wait_for_selector('#window [data-a="mc-salvar"]')
 
 
 def alexa_alarm(pg):
     """O alarme novo."""
     pg.evaluate("""() => { const { S, render } = window.CORRERIA_TESTE; S.alexa = { aparelhos: [{ id: 'S1', nome: 'Alexa da Sala', tipo: 'caixa', ligada: true }], avisos: [] };
         S.al = { onde: 'S1', hora: '', dias: [] }; S.janela = 'alexa-alarme'; render(); }""")
-    pg.wait_for_selector('#janela [data-a="alexa-criar"]')
+    pg.wait_for_selector('#window [data-a="alexa-criar"]')
 
 
 def resume_request(pg):
     """Mais um pedido na mesma conversa do programa."""
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.pgV = { id: 'p1' }; S.janela = 'prog-mais'; render(); }")
-    pg.wait_for_selector('#janela [data-a="prog-mais-enviar"]')
+    pg.wait_for_selector('#window [data-a="prog-mais-enviar"]')
 
 
 def follow(pg):
     """Acompanhar uma encomenda pelo código."""
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.janela = 'trk-new'; render(); }")
-    pg.wait_for_selector('#janela [data-a="trk-add"]')
+    pg.wait_for_selector('#window [data-a="trk-add"]')
 
 
 def watch_page(pg):
     """Pôr uma página para vigiar."""
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.janela = 'pw-new'; render(); }")
-    pg.wait_for_selector('#janela [data-a="pw-add"]')
+    pg.wait_for_selector('#window [data-a="pw-add"]')
 
 
 def follow_topic(pg):
     """Acompanhar um assunto, com um site de preferência."""
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.topics = { itens: [], quem: 'o Claude', telegram: ['person.ana'] }; render(); }")
     pg.evaluate("() => { const b = document.createElement('button'); b.dataset.a = 'tp-new'; document.body.appendChild(b); b.click(); b.remove(); }")
-    pg.wait_for_selector('#janela [data-a="tp-save"]')
+    pg.wait_for_selector('#window [data-a="tp-save"]')
     pg.evaluate("() => { const { S, render } = window.CORRERIA_TESTE; S.topic.sites = [{ nome: 'moddb', endereco: 'moddb.com' }]; render(); }")
 
 
@@ -175,7 +175,7 @@ class DialogsFoot(Base):
         S.write_config({**S.load_config(), "quadro": {"listas": [{"id": "aabbccdd", "nome": "Cristaleira", "ligada": True, "sensores": [{"id": "sensor.cristaleira_luz", "nome": "Luz"}]}]}})
         dialogs = [(name, edit(my_own) if name == "Editar ronda" else request_end(my_own) if name == "Apagar a ronda" else opens) for name, opens in DIALOGS]
         # a régua abre o navegador dela: noutra linha de execução, porque esta já tem um Playwright aberto
-        ruler = Foot(self.url, dialogs, dialog="#janela .janela", foot=".jn-pe", is_ready="#ch-txt", context={"bypass_csp": True},
+        ruler = Foot(self.url, dialogs, dialog="#window .window", foot=".window-footer", is_ready="#ch-txt", context={"bypass_csp": True},
                    touched=("Apagar a ronda", "Voltar ao original", "Ronda recusada", "Apagar o quadro"), loose=[(r"^(Apagar|Voltar ao original).*vão", "a pergunta fica entre os campos e os botões"), (r"^Ronda recusada.*vão", "o porquê da recusa fica em cima do Salvar")])
         with ThreadPoolExecutor(1) as x:
             errors = x.submit(ruler.measure).result()
@@ -186,7 +186,7 @@ class DialogsFoot(Base):
     def test_toda_janela_com_botao_embaixo_esta_na_lista(self):
         """Uma janela nova com o pé entra na lista de cima: hoje são os passos do backup, o editor da ronda, o guardar
         da encomenda e o acompanhar uma pelo código, a chegada, o MCP de fora, o alarme da Alexa, o pedido de programação, a página vigiada, o assunto acompanhado, o do quadro e as duas de ordem."""
-        self.assertEqual(re.findall(r'class="jn-pe"(?: id="([\w-]+)")?', screen_source()), ["", "", "rd-acoes", "", "", "", "", "", "", "", "", "qd-acoes"])
+        self.assertEqual(re.findall(r'class="window-footer"(?: id="([\w-]+)")?', screen_source()), ["", "", "rounds-actions", "", "", "", "", "", "", "", "", "qd-acoes"])
 
 
 if __name__ == "__main__":

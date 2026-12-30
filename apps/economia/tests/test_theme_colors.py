@@ -28,14 +28,14 @@ class ThemeColors(unittest.TestCase):
                         self.assertGreaterEqual(contrast(c[letter], c[name + "-soft"]), 4.5, "no fundo suave")
 
     def test_a_faixa_do_limite_usa_as_cores_do_tema(self):
-        for sel, color in ((".api-cota", "ok"), (".api-cota.aviso", "warn"), (".api-cota.erro", "deal-ink")):
+        for sel, color in ((".api-quota", "ok"), (".api-quota.notice", "warn"), (".api-quota.error", "deal-ink")):
             self.assertIn(f"--c:var(--{color})", block(sel), sel)
 
     def test_o_que_o_css_usa_existe(self):
         """O verde e a letra do limite tinham nomes que só existem noutro app da família: a cor era a de reserva, e o número perdia o
         tamanho e o negrito. De fora vêm só as cores do Home Assistant; a do botão principal e a do Nova têm a de reserva de propósito."""
         has = set(re.findall(r"(--[a-z0-9-]+)\s*:", CSS)) | set(re.findall(r"setProperty\('(--[a-z0-9-]+)'", CSS))
-        self.assertEqual(sorted(x for x in set(re.findall(r"var\((--[a-z0-9-]+)", CSS)) - has if not x.startswith("--ha-")), ["--acao", "--nova"])
+        self.assertEqual(sorted(x for x in set(re.findall(r"var\((--[a-z0-9-]+)", CSS)) - has if not x.startswith("--ha-")), ["--action", "--new"])
 
 
 if __name__ == "__main__":

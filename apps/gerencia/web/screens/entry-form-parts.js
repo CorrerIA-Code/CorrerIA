@@ -40,8 +40,8 @@ export function lastAccount(kind) {
 export function choose({ titulo: title, texto: text, opcoes: options }) {
   openSheet(() => ({
     titulo: title,
-    corpo: html`<p class="conf-txt">${text}</p>`,
-    pe: html`<div class="pe-col">${options.map((o, i) => html`<button class="btn${o.perigo ? ' perigo' : o.pri ? ' pri' : ''}" data-a="escolha" data-v="${i}">${ic(o.icone || (o.perigo ? 'trash' : o.pri ? 'check' : 'chev'), 'ic-s')}${o.rotulo}</button>`)}
+    corpo: html`<p class="confirm-txt">${text}</p>`,
+    pe: html`<div class="footer-col">${options.map((o, i) => html`<button class="btn${o.perigo ? ' risk' : o.pri ? ' pri' : ''}" data-a="escolha" data-v="${i}">${ic(o.icone || (o.perigo ? 'trash' : o.pri ? 'check' : 'chev'), 'ic-s')}${o.rotulo}</button>`)}
       <button class="btn" data-a="fechar">${ic('x')}Cancelar</button></div>`,
   }), null, !!TOP_SHEET);
   TOP_SHEET.opcoes = options;
@@ -51,7 +51,7 @@ export function choose({ titulo: title, texto: text, opcoes: options }) {
 export function openAssetChoice() {
   openSheet(() => ({
     titulo: 'Adicionar',
-    corpo: html`<div class="escolhas">
+    corpo: html`<div class="choices">
       <button class="op" data-a="ben-novo"><span class="op-ic ok">${ic('gift')}</span><span class="op-t"><b>Benefício</b><span>Crédito, vantagem, seguro ou milhas de um plano, conta ou cartão</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="meta-nova"><span class="op-ic neutro">${ic('trend')}</span><span class="op-t"><b>Oportunidade</b><span>O que falta para ganhar mais: investindo, gastando ou mudando de plano</span></span>${ic('chev', 'chev')}</button>
     </div>`,
@@ -60,18 +60,18 @@ export function openAssetChoice() {
 export function openNewChoice() {
   openSheet(() => ({
     titulo: 'Adicionar',
-    corpo: html`<div class="escolhas">
-      <button class="op" data-a="lanc-novo" data-v="despesa"><span class="op-ic alerta">${ic('minus')}</span><span class="op-t"><b>Despesa</b><span>Conta, compra, gasto fixo ou parcelado</span></span>${ic('chev', 'chev')}</button>
+    corpo: html`<div class="choices">
+      <button class="op" data-a="lanc-novo" data-v="despesa"><span class="op-ic warning">${ic('minus')}</span><span class="op-t"><b>Despesa</b><span>Conta, compra, gasto fixo ou parcelado</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="lanc-novo" data-v="receita"><span class="op-ic ok">${ic('plus')}</span><span class="op-t"><b>Recebimento</b><span>Salário, freelance, pix recebido</span></span>${ic('chev', 'chev')}</button>
       ${hoursState().pronto ? html`<button class="op" data-a="horas-nova"><span class="op-ic ok">${ic('clock')}</span><span class="op-t"><b>Horas trabalhadas</b><span>As horas de um dia, para o salário por hora</span></span>${ic('chev', 'chev')}</button>` : ''}
-      <button class="op" data-a="aporte-novo"><span class="op-ic apo">${ic('wallet')}</span><span class="op-t"><b>Aporte</b><span>Compromisso de aplicar nos seus investimentos</span></span>${ic('chev', 'chev')}</button>
+      <button class="op" data-a="aporte-novo"><span class="op-ic contribution">${ic('wallet')}</span><span class="op-t"><b>Aporte</b><span>Compromisso de aplicar nos seus investimentos</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="ia" data-v="caixa"><span class="op-ic">${ic('ia')}</span><span class="op-t"><b>Ler com IA</b><span>Fatura em PDF, print, foto de papel ou texto do WhatsApp</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="extrato"><span class="op-ic neutro">${ic('sheet')}</span><span class="op-t"><b>Trazer o extrato</b><span>O arquivo OFX ou CSV que o banco deixa baixar</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="novo-inv"><span class="op-ic neutro">${ic('wallet')}</span><span class="op-t"><b>Investimento</b><span>CDB, Tesouro, poupança, ações</span></span>${ic('chev', 'chev')}</button>
       ${S.d.investimentos.length ? html`<button class="op" data-a="ia-saldos" data-v=""><span class="op-ic">${ic('ia')}</span><span class="op-t"><b>Atualizar investimentos</b><span>Lista com o valor de agora de cada investimento; a IA calcula os aportes</span></span>${ic('chev', 'chev')}</button>` : ''}
       <button class="op" data-a="ben-novo"><span class="op-ic ok">${ic('gift')}</span><span class="op-t"><b>Benefício</b><span>Crédito, vantagem, seguro ou milhas de um plano, conta ou cartão</span></span>${ic('chev', 'chev')}</button>
       <button class="op" data-a="meta-nova"><span class="op-ic neutro">${ic('trend')}</span><span class="op-t"><b>Oportunidade</b><span>O que falta para ganhar mais: investindo, gastando ou mudando de plano</span></span>${ic('chev', 'chev')}</button>
-      ${finOn() ? html`<button class="op" data-a="fin-novo"><span class="op-ic alerta">${ic('hand-coins')}</span><span class="op-t"><b>Financiamento</b><span>A casa, o carro ou um empréstimo em parcelas</span></span>${ic('chev', 'chev')}</button>` : ''}
+      ${finOn() ? html`<button class="op" data-a="fin-novo"><span class="op-ic warning">${ic('hand-coins')}</span><span class="op-t"><b>Financiamento</b><span>A casa, o carro ou um empréstimo em parcelas</span></span>${ic('chev', 'chev')}</button>` : ''}
     </div>`,
   }));
 }
@@ -127,20 +127,20 @@ export function addContribution(d, x, had, inv) {
 export function helpUndoContribution(f) {
   const x = f.aporte && f.pagoOrig && !f.pago ? S.d.lancamentos.find(l => l.id === f.id) : null, v = x ? appliedOf(x) : 0;
   const inv = v ? S.d.investimentos.find(i => i.id === x.investimento) : null;
-  return inv ? html`<div class="ajuda">${inv.nome}: ${brl(todayValue(inv))} → ${brl(Math.max(0, todayValue(inv) - v))}.</div>` : '';
+  return inv ? html`<div class="help-text">${inv.nome}: ${brl(todayValue(inv))} → ${brl(Math.max(0, todayValue(inv) - v))}.</div>` : '';
 }
 // Aporte aplicado: para onde foi o dinheiro. No cadastro do compromisso (a aplicar) não precisa;
 // para dar como aplicado, sim (se houver investimentos), e o valor soma a ele.
 export function contributionInvs() { return byScope('meu'); }
 export function contributionInvestField(o, key = 'lf-inv') {
   const itemList = contributionInvs();
-  if (!itemList.length) return html`<div class="campo"><div class="lbl">Em qual investimento</div><p class="ajuda" style="margin:0">Cadastre o investimento em Invest primeiro.</p></div>`;
+  if (!itemList.length) return html`<div class="form-field"><div class="lbl">Em qual investimento</div><p class="help-text" style="margin:0">Cadastre o investimento em Invest primeiro.</p></div>`;
   if (!o.investimento && itemList.length === 1) o.investimento = itemList[0].id;
   const sel = itemList.find(i => i.id === o.investimento);
-  return html`<div class="campo"><div class="lbl">Em qual investimento</div><div class="chips" style="margin:0">
-    ${itemList.map(i => html`<button class="chip${o.investimento === i.id ? ' on' : ''}" data-a="${key}" data-v="${i.id}" style="--c:${colorOk(bankOf(i.banco)?.cor) || 'var(--c0)'}"><span class="bol"></span>${i.nome}</button>`)}</div>
-    ${o.erroInv ? html`<div class="msg-erro">${o.erroInv}</div>` : ''}
-    ${sel ? html`<div class="ajuda">${sel.nome}: ${brl(todayValue(sel))} → ${brl(todayValue(sel) + (+o.valor || 0))}.</div>` : ''}</div>`;
+  return html`<div class="form-field"><div class="lbl">Em qual investimento</div><div class="chips" style="margin:0">
+    ${itemList.map(i => html`<button class="chip${o.investimento === i.id ? ' on' : ''}" data-a="${key}" data-v="${i.id}" style="--c:${colorOk(bankOf(i.banco)?.cor) || 'var(--c0)'}"><span class="boleto"></span>${i.nome}</button>`)}</div>
+    ${o.erroInv ? html`<div class="msg-error">${o.erroInv}</div>` : ''}
+    ${sel ? html`<div class="help-text">${sel.nome}: ${brl(todayValue(sel))} → ${brl(todayValue(sel) + (+o.valor || 0))}.</div>` : ''}</div>`;
 }
 
 // Adicionar › Nova despesa e Novo investimento: trazer de mensagem, arquivo ou fala, em quadrinhos tracejados logo depois do nome, como no ResolvIA
@@ -149,13 +149,13 @@ export function contributionInvestField(o, key = 'lf-inv') {
 export const BENEFIT_MODES = ['ben', 'milhas', 'metas'];
 export function tilesAI(mode) {
   // O extrato por arquivo não usa a IA: aparece também com ela desligada
-  const ext = mode === 'caixa' ? html`<button type="button" class="link imp-saldos" data-a="extrato" data-sobre="1">${ic('sheet', 'ic-s')}Trazer o extrato</button>` : '';
-  if (!iaOn()) return ext && html`<div class="campo imp-campo sem-ia">${ext}</div>`;
+  const ext = mode === 'caixa' ? html`<button type="button" class="link imp-balances" data-a="extrato" data-sobre="1">${ic('sheet', 'ic-s')}Trazer o extrato</button>` : '';
+  if (!iaOn()) return ext && html`<div class="form-field imp-field no-ai">${ext}</div>`;
   const ben = BENEFIT_MODES.includes(mode), pdf = mode === 'caixa' || ben, speechVoice = !ben && readyVoice();
   const t = (start, iconName, txt, note) => html`<button type="button" class="imp-tile" data-a="ia-de" data-v="${mode}" data-ini="${start}">${ic(iconName)}<span>${txt}${note ? html`<small>${note}</small>` : ''}</span></button>`;
-  return html`<div class="campo imp-campo" data-modo="${mode}"><div class="lbl">Trazer de mensagem ou imagem</div>
-    <div class="imp-tiles${speechVoice ? ' quatro' : ''}">${t('texto', 'clipboard-paste', 'Colar mensagem')}${t('arquivo', mode === 'caixa' ? 'receipt' : 'image', pdf ? 'Escolher fotos ou PDF' : 'Escolher fotos')}${t('camera', 'scan', 'Digitalizar com\u00a0IA', camOk() ? '' : 'Precisa de endereço seguro')}${speechVoice ? t('voz', 'mic', 'Falar') : ''}</div>
-    ${mode === 'invest' && S.d.investimentos.length && !(F && F.id) ? html`<button type="button" class="link imp-saldos" data-a="ia-saldos" data-sobre="1" data-v="${F && F.titular === 'terceiros' ? F.terceiro || '' : ''}">${ic('ia', 'ic-s')}Atualizar vários investimentos</button>` : ''}${ext}</div>`;
+  return html`<div class="form-field imp-field" data-modo="${mode}"><div class="lbl">Trazer de mensagem ou imagem</div>
+    <div class="imp-tiles${speechVoice ? ' four-cols' : ''}">${t('texto', 'clipboard-paste', 'Colar mensagem')}${t('arquivo', mode === 'caixa' ? 'receipt' : 'image', pdf ? 'Escolher fotos ou PDF' : 'Escolher fotos')}${t('camera', 'scan', 'Digitalizar com\u00a0IA', camOk() ? '' : 'Precisa de endereço seguro')}${speechVoice ? t('voz', 'mic', 'Falar') : ''}</div>
+    ${mode === 'invest' && S.d.investimentos.length && !(F && F.id) ? html`<button type="button" class="link imp-balances" data-a="ia-saldos" data-sobre="1" data-v="${F && F.titular === 'terceiros' ? F.terceiro || '' : ''}">${ic('ia', 'ic-s')}Atualizar vários investimentos</button>` : ''}${ext}</div>`;
 }
 
 // Com a Conta de luz ligada, o valor deste mês do fixo dela vem do consumo e muda sozinho até ser pago (atualizar_energia): todo mês ainda não pago
@@ -174,8 +174,8 @@ export const recurringNames = n => n === 1 ? ['deste mês', 'Salvar só este mê
 // palavras: o título fechado nunca diz só «Outro»
 export const btOther = (on, attributes, says) => html`<button type="button" class="${on ? 'on' : ''}" data-diz=${on && says != null ? says || 'Nenhum' : nothing} ${attrs(attributes)}>${ic('edit', 'ic-s')}Outro</button>`;
 export function otherNum(value, attributes, { antes: before = 'A cada', depois: after = '', unidades: units = '', erro: error = '', ajuda: help = '' } = {}) {
-  const field = html`<div class="pref" ${classes({ erro: error })}>${before ? html`<span>${before}</span>` : ''}<input inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(String(value || ''))} ${attrs(attributes)}>${after ? html`<span>${after}</span>` : ''}</div>`;
-  return html`<div class="outro-n">${units ? html`<div class="duo">${field}<div><div class="seg mini" role="radiogroup" aria-label="Unidade">${units}</div></div></div>` : field}${error ? html`<div class="msg-erro">${error}</div>` : ''}${help ? html`<div class="ajuda">${help}</div>` : ''}</div>`;
+  const field = html`<div class="prefix" ${classes({ error: error })}>${before ? html`<span>${before}</span>` : ''}<input inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(String(value || ''))} ${attrs(attributes)}>${after ? html`<span>${after}</span>` : ''}</div>`;
+  return html`<div class="other-n">${units ? html`<div class="duo">${field}<div><div class="seg mini" role="radiogroup" aria-label="Unidade">${units}</div></div></div>` : field}${error ? html`<div class="msg-error">${error}</div>` : ''}${help ? html`<div class="help-text">${help}</div>` : ''}</div>`;
 }
 // numa janela: f.cada é o que foi digitado e f.cadaUn a unidade (form: o data- do campo; acao: a dos botões). eachForm dá o
 // número como fica guardado (em minutos, dias ou meses; 0: fora da faixa) e inUnit faz o caminho de volta (24 meses: 2 anos)
@@ -188,14 +188,14 @@ export function inUnit(n, ones) {
 }
 export function otherForm(f, form, action, ones, { antes: before = 'A cada', erro: error = false, ajuda: help = '' } = {}) {
   const unit = u => html`<button type="button" class="${f.cadaUn === u ? 'on' : ''}" role="radio" aria-checked="${f.cadaUn === u}" data-a="${action}" data-k="cadaUn" data-v="${u}">${ic(ones[0] === 'minutos' ? 'clock' : 'calendar', 'ic-s')}${capitalize(u)}</button>`;
-  return otherNum(f.cada, { id: `${form}-cada`, [`data-${form}`]: 'cada', 'aria-label': `${before ? 'A cada quantos' : f.cadaUn === 'horas' ? 'Quantas' : 'Quantos'} ${f.cadaUn}` },
+  return otherNum(f.cada, { id: `${form}-every`, [`data-${form}`]: 'cada', 'aria-label': `${before ? 'A cada quantos' : f.cadaUn === 'horas' ? 'Quantas' : 'Quantos'} ${f.cadaUn}` },
     { antes: before, unidades: chunks(ones.map(unit)), erro: error ? otherRange(f.cadaUn) : '', ajuda: help });
 }
 export const typeEach = (f, el) => { f.cada = el.value = el.value.replace(/\D/g, '').slice(0, 3); renderSheetLater(); };
 // nas Configurações, que gravam na hora: tocar no Outro começa em 10 dias, e o número grava ao sair dele (data-outro-dias)
 export function daysChoice(k, action, ready, isValid, label, before = '', cls = '', end = '') {
   const other = !ready.some(([v]) => v === isValid);
-  return html`<div class="seg mini${cls}" data-sc-grade role="radiogroup" aria-label="${label}">${ready.map(([v, t, iconName]) =>
+  return html`<div class="seg mini${cls}" data-choice-grid role="radiogroup" aria-label="${label}">${ready.map(([v, t, iconName]) =>
     html`<button class="${v === isValid ? 'on' : ''}" role="radio" aria-checked="${v === isValid}" data-a="${action}" data-v="${v}">${ic(iconName || (v ? 'calendar' : 'x'), 'ic-s')}${t}</button>`)}${
     btOther(other, { role: 'radio', 'aria-checked': other, 'data-a': action, 'data-v': other ? isValid : 10 })}</div>${
     other ? otherNum(isValid, { 'data-outro-dias': k, 'aria-label': end ? `Quantos dias${end}` : 'A cada quantos dias' }, { antes: before, depois: (isValid === 1 ? 'dia' : 'dias') + end }) : ''}`;
@@ -214,9 +214,9 @@ export function weekendField(f, r) {
     ex = `Em ${LONG_MONTHS[+ym.slice(5) - 1]}${year}, o dia ${+d0.slice(8)} ${hol && w !== 0 && w !== 6 ? `é feriado (${hol})` : `cai num ${LONG_DAYS[w]}`}: fica para ${LONG_DAYS[pData(d1).getDay()]}, ${+d1.slice(8)}${d1.slice(0, 7) !== d0.slice(0, 7) ? ` de ${LONG_MONTHS[+d1.slice(5, 7) - 1]}` : ''}.`;
   }
   const changed = r && v !== (FDS.includes(r.fds) ? r.fds : '');
-  return html`<div class="campo lf-fds"><div class="lbl">Se cair no fim de semana ou feriado</div><div class="seg mini" style="margin:0">
+  return html`<div class="form-field lf-fds"><div class="lbl">Se cair no fim de semana ou feriado</div><div class="seg mini" style="margin:0">
     ${b('', 'calendar', 'No mesmo dia')}${b('seg', 'chev', 'No dia útil seguinte')}${b('sex', 'back', 'No dia útil anterior')}</div>
-    ${ex || changed ? html`<div class="ajuda">${ex}${ex && changed ? ' ' : ''}${changed ? `Vale no ${recurringNames(step)[2]}.` : ''}</div>` : ''}</div>`;
+    ${ex || changed ? html`<div class="help-text">${ex}${ex && changed ? ' ' : ''}${changed ? `Vale no ${recurringNames(step)[2]}.` : ''}</div>` : ''}</div>`;
 }
 /* O Abate no imposto, na despesa de Saúde ou de Educação. O lançamento (ou o fixo, para todos os meses dele) guarda ir {quem, doc: o CPF ou CNPJ de
    quem recebeu, volta: o que o plano devolveu}; num mês do fixo, ir null é não abater. As mesmas contas do income_tax.py, que faz o cartão do
@@ -253,7 +253,7 @@ function freeRows(f) {
   if (!canBeFree(f)) return '';
   const h = keyRow('lf-gratis', !!f.gratisOn, 'Teste grátis', S.d.ajustes.conta_aviso ? 'O Agora e o celular avisam 3 dias antes de a cobrança começar.' : 'O Agora avisa 3 dias antes de a cobrança começar.', 'lf-gratis');
   if (!f.gratisOn) return h;
-  return html`${h}<div class="campo ir-l">${fieldLabel('external-link', 'Página para cancelar', 'lf-gratis-link')}<input id="lf-gratis-link" class="inp" ${classes({ erro: f.erros.gratisLink })} data-lf="gratisLink" type="url" inputmode="url" .value=${valorVivo(f.gratisLink || '')} placeholder="https://…" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false">${f.erros.gratisLink ? html`<div class="msg-erro">${f.erros.gratisLink}</div>` : ''}</div>`;
+  return html`${h}<div class="form-field go-l">${fieldLabel('external-link', 'Página para cancelar', 'lf-free-link')}<input id="lf-free-link" class="inp" ${classes({ error: f.erros.gratisLink })} data-lf="gratisLink" type="url" inputmode="url" .value=${valorVivo(f.gratisLink || '')} placeholder="https://…" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false">${f.erros.gratisLink ? html`<div class="msg-error">${f.erros.gratisLink}</div>` : ''}</div>`;
 }
 export const freeLink = v => { const s = String(v || '').trim(), u = !s.includes('://') && s.split('/')[0].includes('.') ? 'https://' + s : s; return OFFERS_URL.test(u) && u.length <= 400 ? u : ''; };
 export const entryOptions = f => { const h = chunks([freeRows(f), splitRows(f), refundRows(f), incomeTaxRows(f)]); return h ? optionsField(h) : ''; };
@@ -261,8 +261,8 @@ export const entryOptions = f => { const h = chunks([freeRows(f), splitRows(f), 
 function personChoice(f, title, k, otherK, action, ps, current, error) {
   const another = !ps.length || f[otherK] || !!current && !ps.some(p => noAccent(p) === noAccent(current)), field = action;
   const bt = chunks(ps.map(p => { const on = !another && noAccent(p) === noAccent(current); return html`<button type="button" class="${on ? 'on' : ''}" data-a="${action}" data-v="${p}" aria-pressed="${on}">${ic('user', 'ic-s')}${p}</button>`; }));
-  return html`<div class="campo ir-l">${fieldLabel('user', title, ps.length ? '' : field)}${ps.length ? html`<div class="seg mini">${bt}<button type="button" class="${another ? 'on' : ''}" data-a="${action}" data-v="" aria-pressed="${another}">${ic('edit', 'ic-s')}Outra pessoa</button></div>` : ''}
-    ${another ? html`<input id="${field}" class="inp" ${classes({ erro: error })} data-lf="${k}" .value=${valorVivo(current || '')} placeholder="Nome" aria-label="${title}" autocomplete="off">` : ''}${error ? html`<div class="msg-erro">${error}</div>` : ''}</div>`;
+  return html`<div class="form-field go-l">${fieldLabel('user', title, ps.length ? '' : field)}${ps.length ? html`<div class="seg mini">${bt}<button type="button" class="${another ? 'on' : ''}" data-a="${action}" data-v="" aria-pressed="${another}">${ic('edit', 'ic-s')}Outra pessoa</button></div>` : ''}
+    ${another ? html`<input id="${field}" class="inp" ${classes({ error: error })} data-lf="${k}" .value=${valorVivo(current || '')} placeholder="Nome" aria-label="${title}" autocomplete="off">` : ''}${error ? html`<div class="msg-error">${error}</div>` : ''}</div>`;
 }
 export const peopleSplitting = () => [...new Map([...accountPeople(), ...[...S.d.lancamentos, ...S.d.recorrencias].flatMap(x => x.racha ? [x.racha.pagou, x.racha.com] : [])].filter(Boolean).map(p => [noAccent(p), p])).values()];
 const canSplit = f => splitOnMark() && f.tipo !== 'receita' && !f.aporte && !f.ajuste && !f.vinculo;
@@ -278,15 +278,15 @@ function splitRows(f) {
   if (!canSplit(f)) return '';
   let h = doMerge(keyRow('lf-racha', !!f.rxOn, 'Dividir este gasto', 'O Acerto, no Caixa, diz quem deve a quem.', 'lf-racha'));
   if (!f.rxOn) return h;
-  if (f.rxOk) return doMerge(h, html`<div class="ajuda">Dividido com ${f.rxCom}. Acertado em ${fData(pData(f.rxOk))}.</div><div class="campo ir-l"><button type="button" class="btn out larga" data-a="lf-racha-volta">${ic('rotate-ccw')}Voltar para o Acerto</button></div>`);
+  if (f.rxOk) return doMerge(h, html`<div class="help-text">Dividido com ${f.rxCom}. Acertado em ${fData(pData(f.rxOk))}.</div><div class="form-field go-l"><button type="button" class="btn out is-wide" data-a="lf-racha-volta">${ic('rotate-ccw')}Voltar para o Acerto</button></div>`);
   const ps = peopleSplitting(), didPay = paidForm(f), otherItems = ps.filter(p => noAccent(p) !== noAccent(didPay)), with_ = f.rxCom || '';
   const part = f.valor > 0 && f.rxQuanto !== 'valor' ? brl(splitShare(f.valor, { quanto: f.rxQuanto })) : '';
   h = doMerge(h, personChoice(f, 'Quem pagou', 'rxPagou', 'rxPagouOutra', 'lf-racha-pagou', ps, didPay, f.erros.rxPagou),
     personChoice(f, 'Dividir com', 'rxCom', 'rxComOutra', 'lf-racha-com', otherItems, with_, f.erros.rxCom),
-    html`<div class="campo ir-l">${fieldLabel('wallet', with_ ? 'Quanto é de ' + asText(with_) : 'Quanto é da outra pessoa')}<div class="seg mini">${[['metade', 'Metade', 'percent'], ['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']].map(([k, n, i]) =>
+    html`<div class="form-field go-l">${fieldLabel('wallet', with_ ? 'Quanto é de ' + asText(with_) : 'Quanto é da outra pessoa')}<div class="seg mini">${[['metade', 'Metade', 'percent'], ['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']].map(([k, n, i]) =>
       html`<button type="button" class="${f.rxQuanto === k ? 'on' : ''}" data-a="lf-racha-quanto" data-v="${k}" aria-pressed="${f.rxQuanto === k}">${ic(i, 'ic-s')}${n}</button>`)}</div>
-      ${f.rxQuanto === 'valor' ? html`<div class="pref" ${classes({ erro: f.erros.rxValor })}><span>R$</span><input id="lf-racha-valor" data-lf="rxValor" inputmode="numeric" .value=${valorVivo(f.rxValor ? NF2.format(f.rxValor) : '')} placeholder="0,00" aria-label="Quanto é da outra pessoa"></div>${f.erros.rxValor ? html`<div class="msg-erro">${f.erros.rxValor}</div>` : ''}` : part ? html`<div class="ajuda">${part}</div>` : ''}</div>`);
-  return doMerge(h, f.recorrencia || repeatsRecurring(f) ? html`<div class="ajuda">Num fixo, vale deste mês em diante.</div>` : '');
+      ${f.rxQuanto === 'valor' ? html`<div class="prefix" ${classes({ error: f.erros.rxValor })}><span>R$</span><input id="lf-split-value" data-lf="rxValor" inputmode="numeric" .value=${valorVivo(f.rxValor ? NF2.format(f.rxValor) : '')} placeholder="0,00" aria-label="Quanto é da outra pessoa"></div>${f.erros.rxValor ? html`<div class="msg-error">${f.erros.rxValor}</div>` : ''}` : part ? html`<div class="help-text">${part}</div>` : ''}</div>`);
+  return doMerge(h, f.recorrencia || repeatsRecurring(f) ? html`<div class="help-text">Num fixo, vale deste mês em diante.</div>` : '');
 }
 export function splitErrors(f) {
   if (!canSplit(f) || !f.rxOn || f.rxOk) return;
@@ -317,30 +317,30 @@ const dueDateForm = f => f.rbPrazo === 'outro' ? +f.rbPrazoN || 0 : +f.rbPrazo;
 const refundInForm = x => ({ rbOn: true, rbA: x.a, rbNome: x.nome || '', rbQuanto: x.espera ? 'valor' : 'tudo', rbEspera: x.espera || 0, rbPrazo: (x.a === 'plano' ? x.prazo == null : [0, 15, 30, 60].includes(refundDueDate(x))) ? x.prazo ?? REFUND_DUE_DATE : 'outro',
   rbPrazoN: String(refundDueDate(x)), rbPedido: x.pedido || '', rbFim: x.desistiu ? { desistiu: x.desistiu } : x.ok ? { entrada: x.entrada, ok: x.ok, voltou: x.voltou } : null });
 const refundPeople = () => [...new Map([...accountPeople(), ...[...S.d.lancamentos, ...S.d.recorrencias].map(x => x.reembolso && x.reembolso.a === 'pessoa' && x.reembolso.nome)].filter(Boolean).map(p => [noAccent(p), p])).values()];
-const numPrazo = f => otherNum(f.rbPrazoN, { id: 'lf-reemb-prazo-n', 'data-lf': 'rbPrazoN', 'aria-label': 'Avisar se demorar mais de quantos dias' }, { antes: '', depois: 'dias', erro: f.erros.rbPrazo });
+const numPrazo = f => otherNum(f.rbPrazoN, { id: 'lf-refund-deadline-n', 'data-lf': 'rbPrazoN', 'aria-label': 'Avisar se demorar mais de quantos dias' }, { antes: '', depois: 'dias', erro: f.erros.rbPrazo });
 function refundRows(f) {
   if (!canRefund(f)) return '';
   let h = doMerge(keyRow('lf-reemb', !!f.rbOn, 'Vou pedir de volta', 'Mais › Reembolsos acompanha até o dinheiro cair.', 'lf-reemb'));
   if (!f.rbOn) return h;
-  if (f.rbFim) return doMerge(h, html`<div class="ajuda">${f.rbFim.desistiu ? `Fechado em ${longDayText(f.rbFim.desistiu)}: não vai voltar.` : `Voltou ${brl(f.rbFim.voltou || S.d.lancamentos.find(l => l.id === f.rbFim.entrada)?.valor)}. Fechado em ${longDayText(f.rbFim.ok)}.`}</div>
-    <div class="campo ir-l"><button type="button" class="btn out larga" data-a="lf-reemb-abrir">${ic('rotate-ccw')}Reabrir o reembolso</button></div>`);
+  if (f.rbFim) return doMerge(h, html`<div class="help-text">${f.rbFim.desistiu ? `Fechado em ${longDayText(f.rbFim.desistiu)}: não vai voltar.` : `Voltou ${brl(f.rbFim.voltou || S.d.lancamentos.find(l => l.id === f.rbFim.entrada)?.valor)}. Fechado em ${longDayText(f.rbFim.ok)}.`}</div>
+    <div class="form-field go-l"><button type="button" class="btn out is-wide" data-a="lf-reemb-abrir">${ic('rotate-ccw')}Reabrir o reembolso</button></div>`);
   const who = whoForm(f), sec = (action, ops, isValid, end = '') => html`<div class="seg mini">${ops.map(([k, n, i]) => html`<button type="button" class="${isValid === k ? 'on' : ''}" data-a="${action}" data-v="${k}" aria-pressed="${isValid === k}">${ic(i, 'ic-s')}${n}</button>`)}${end}</div>`;
-  const error = k => f.erros[k] ? html`<div class="msg-erro">${f.erros[k]}</div>` : '';
-  h = doMerge(h, html`<div class="campo ir-l">${fieldLabel('banknote-down', 'Quem devolve')}${sec('lf-reemb-a', WHO_REFUND, who)}</div>`);
+  const error = k => f.erros[k] ? html`<div class="msg-error">${f.erros[k]}</div>` : '';
+  h = doMerge(h, html`<div class="form-field go-l">${fieldLabel('banknote-down', 'Quem devolve')}${sec('lf-reemb-a', WHO_REFUND, who)}</div>`);
   h = doMerge(h, (who === 'pessoa') ? personChoice(f, 'Nome', 'rbNome', 'rbNomeOutra', 'lf-reemb-nome', refundPeople(), f.rbNome, f.erros.rbNome) : '');
-  h = doMerge(h, (who === 'outro') ? html`<div class="campo ir-l">${fieldLabel('user', 'Nome', 'lf-reemb-nome')}<input id="lf-reemb-nome" class="inp" ${classes({ erro: f.erros.rbNome })} data-lf="rbNome" .value=${valorVivo(f.rbNome || '')} placeholder="Ex.: Condomínio" maxlength="60" autocomplete="off">${error('rbNome')}</div>` : '');
-  h = doMerge(h, html`<div class="campo ir-l">${fieldLabel('wallet', 'Quanto deve voltar')}${sec('lf-reemb-quanto', [['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']], f.rbQuanto)}
-    ${f.rbQuanto === 'valor' ? html`<div class="pref" ${classes({ erro: f.erros.rbEspera })}><span>R$</span><input id="lf-reemb-espera" data-lf="rbEspera" inputmode="numeric" .value=${valorVivo(f.rbEspera ? NF2.format(f.rbEspera) : '')} placeholder="0,00" aria-label="Quanto deve voltar"></div>${error('rbEspera')}` : ''}</div>`);
+  h = doMerge(h, (who === 'outro') ? html`<div class="form-field go-l">${fieldLabel('user', 'Nome', 'lf-reemb-nome')}<input id="lf-reemb-nome" class="inp" ${classes({ error: f.erros.rbNome })} data-lf="rbNome" .value=${valorVivo(f.rbNome || '')} placeholder="Ex.: Condomínio" maxlength="60" autocomplete="off">${error('rbNome')}</div>` : '');
+  h = doMerge(h, html`<div class="form-field go-l">${fieldLabel('wallet', 'Quanto deve voltar')}${sec('lf-reemb-quanto', [['tudo', 'Tudo', 'wallet'], ['valor', 'Outro valor', 'edit']], f.rbQuanto)}
+    ${f.rbQuanto === 'valor' ? html`<div class="prefix" ${classes({ error: f.erros.rbEspera })}><span>R$</span><input id="lf-refund-waiting" data-lf="rbEspera" inputmode="numeric" .value=${valorVivo(f.rbEspera ? NF2.format(f.rbEspera) : '')} placeholder="0,00" aria-label="Quanto deve voltar"></div>${error('rbEspera')}` : ''}</div>`);
   h = doMerge(h, f.rbPedido ? dateField('lf-reemb-pedido', 'Dia do pedido', f.rbPedido, { 'data-lf': 'rbPedido' }, { tipo: 'passado', max: iso(today()), opcional: true }) : '');
-  if (who === 'plano') h = doMerge(h, html`<div class="campo ir-l">${fieldLabel('hourglass', 'Avisar se demorar mais de')}${sec('lf-reemb-prazo', [['ans', plural(planRefundDays(), 'dia', 'dias'), 'calendar']], f.rbPrazo === 'outro' ? '' : 'ans',
+  if (who === 'plano') h = doMerge(h, html`<div class="form-field go-l">${fieldLabel('hourglass', 'Avisar se demorar mais de')}${sec('lf-reemb-prazo', [['ans', plural(planRefundDays(), 'dia', 'dias'), 'calendar']], f.rbPrazo === 'outro' ? '' : 'ans',
       btOther(f.rbPrazo === 'outro', { 'data-a': 'lf-reemb-prazo', 'data-v': 'outro', 'aria-pressed': f.rbPrazo === 'outro' }, dueDateForm(f) ? plural(dueDateForm(f), 'dia', 'dias') : ''))}
       ${f.rbPrazo === 'outro' ? numPrazo(f) : ''}
-      <div class="ajuda">Contados do dia do pedido. O prazo é o da lei dos planos de saúde. Se o seu contrato diz outro, toque em Outro.</div></div>`);
-  else h = doMerge(h, html`<div class="campo ir-l">${fieldLabel('hourglass', 'Avisar se demorar mais de')}${sec('lf-reemb-prazo', [[15, '15 dias', 'calendar'], [30, '30 dias', 'calendar'], [60, '60 dias', 'calendar'], [0, 'Não avisar', 'x']], f.rbPrazo,
+      <div class="help-text">Contados do dia do pedido. O prazo é o da lei dos planos de saúde. Se o seu contrato diz outro, toque em Outro.</div></div>`);
+  else h = doMerge(h, html`<div class="form-field go-l">${fieldLabel('hourglass', 'Avisar se demorar mais de')}${sec('lf-reemb-prazo', [[15, '15 dias', 'calendar'], [30, '30 dias', 'calendar'], [60, '60 dias', 'calendar'], [0, 'Não avisar', 'x']], f.rbPrazo,
       btOther(f.rbPrazo === 'outro', { 'data-a': 'lf-reemb-prazo', 'data-v': 'outro', 'aria-pressed': f.rbPrazo === 'outro' }, dueDateForm(f) ? plural(dueDateForm(f), 'dia', 'dias') : ''))}
       ${f.rbPrazo === 'outro' ? numPrazo(f) : ''}
-      ${dueDateForm(f) ? html`<div class="ajuda">Contados do dia do pedido.</div>` : ''}</div>`);
-  return doMerge(h, f.recorrencia || repeatsRecurring(f) ? html`<div class="ajuda">Num fixo, vale deste mês em diante.</div>` : f.grupo || f.repete === 'parcelado' ? html`<div class="ajuda">Vale para a compra inteira.</div>` : '');
+      ${dueDateForm(f) ? html`<div class="help-text">Contados do dia do pedido.</div>` : ''}</div>`);
+  return doMerge(h, f.recorrencia || repeatsRecurring(f) ? html`<div class="help-text">Num fixo, vale deste mês em diante.</div>` : f.grupo || f.repete === 'parcelado' ? html`<div class="help-text">Vale para a compra inteira.</div>` : '');
 }
 export function refundErrors(f) {
   if (!canRefund(f) || !f.rbOn || f.rbFim) return;
@@ -367,7 +367,7 @@ export function refundFormAction(a, v) {
   else if (a === 'lf-reemb-prazo') { if (v === 'outro') f.rbPrazoN = String((whoForm(f) !== 'plano' && dueDateForm(f)) || refundDueDate({ a: whoForm(f) })); f.rbPrazo = v === 'outro' ? v : v === 'ans' ? REFUND_DUE_DATE : +v; }
   else f.rbFim = null;  // Reabrir o reembolso: vale ao salvar
   renderSheet();
-  const focus = a === 'lf-reemb-nome' && !v || a === 'lf-reemb-a' && v === 'outro' ? '#lf-reemb-nome' : a === 'lf-reemb-quanto' && v === 'valor' ? '#lf-reemb-espera' : a === 'lf-reemb-prazo' && v === 'outro' ? '#lf-reemb-prazo-n' : '';
+  const focus = a === 'lf-reemb-nome' && !v || a === 'lf-reemb-a' && v === 'outro' ? '#lf-reemb-nome' : a === 'lf-reemb-quanto' && v === 'valor' ? '#lf-refund-waiting' : a === 'lf-reemb-prazo' && v === 'outro' ? '#lf-refund-deadline-n' : '';
   if (focus) $(focus)?.focus();
 }
 function incomeTaxRows(f) {
@@ -376,10 +376,10 @@ function incomeTaxRows(f) {
   let h = doMerge(keyRow('lf-ir', !!f.irOn, 'Abate no imposto', 'Entra no Imposto de renda do Relatório.', 'lf-ir'));
   if (f.irOn) {
     h = doMerge(h, personChoice(f, 'De quem é o gasto', 'irQuem', 'irOutra', 'lf-ir-quem', peopleIR(), f.irQuem), html`
-      <div class="campo ir-l">${fieldLabel('receipt', 'CPF ou CNPJ de quem recebeu', 'lf-ir-doc')}<input id="lf-ir-doc" class="inp" ${classes({ erro: f.erros.irDoc })} data-lf="irDoc" .value=${valorVivo(f.irDoc || '')} placeholder="O do recibo ou da nota" maxlength="24" autocomplete="off" spellcheck="false">${f.erros.irDoc ? html`<div class="msg-erro">${f.erros.irDoc}</div>` : ''}</div>`);
-    if (t === 'saude' && f.rbOn && f.rbFim && f.rbFim.ok) h = doMerge(h, html`<div class="ajuda">O reembolso que caiu já sai da conta.</div>`);
-    else h = doMerge(h, (t === 'saude') ? html`<div class="campo ir-l">${fieldLabel('rotate-ccw', 'O plano devolveu', 'lf-ir-volta')}<div class="pref"><span>R$</span><input id="lf-ir-volta" data-lf="irVolta" inputmode="numeric" .value=${valorVivo(f.irVolta ? NF2.format(f.irVolta) : '')} placeholder="0,00"></div></div>` : '');
-    h = doMerge(h, html`<div class="ajuda">${t === 'saude' ? 'Remédio e vacina de farmácia não abatem.' : 'Idiomas, material, uniforme e transporte não abatem.'}</div>`);
+      <div class="form-field go-l">${fieldLabel('receipt', 'CPF ou CNPJ de quem recebeu', 'lf-go-doc')}<input id="lf-go-doc" class="inp" ${classes({ error: f.erros.irDoc })} data-lf="irDoc" .value=${valorVivo(f.irDoc || '')} placeholder="O do recibo ou da nota" maxlength="24" autocomplete="off" spellcheck="false">${f.erros.irDoc ? html`<div class="msg-error">${f.erros.irDoc}</div>` : ''}</div>`);
+    if (t === 'saude' && f.rbOn && f.rbFim && f.rbFim.ok) h = doMerge(h, html`<div class="help-text">O reembolso que caiu já sai da conta.</div>`);
+    else h = doMerge(h, (t === 'saude') ? html`<div class="form-field go-l">${fieldLabel('rotate-ccw', 'O plano devolveu', 'lf-go-back')}<div class="prefix"><span>R$</span><input id="lf-go-back" data-lf="irVolta" inputmode="numeric" .value=${valorVivo(f.irVolta ? NF2.format(f.irVolta) : '')} placeholder="0,00"></div></div>` : '');
+    h = doMerge(h, html`<div class="help-text">${t === 'saude' ? 'Remédio e vacina de farmácia não abatem.' : 'Idiomas, material, uniforme e transporte não abatem.'}</div>`);
   }
   return h;
 }

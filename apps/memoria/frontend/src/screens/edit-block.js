@@ -274,8 +274,8 @@ export const EditBlock = (Base) => class extends Base {
     const active = cats.filter((c) => !c.inactive && this._matches("cats", c.name));
     const inactiveList = cats.filter((c) => c.inactive && this._matches("cats", c.name));
     const searching = this._searching("cats");
-    const hdr = (ic, title, n) => html`<div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2><small class="mh-count">${plural(n, "categoria", "categorias")}</small></div>`;
-    const fold = html`<button type="button" class="dobrar-tudo" data-cabecas=".cats-panel > .mais-head" data-escopo=".page" data-min="1" hidden></button>`;
+    const hdr = (ic, title, n) => html`<div class="more-head"><span class="more-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2><small class="mh-count">${plural(n, "categoria", "categorias")}</small></div>`;
+    const fold = html`<button type="button" class="fold-all-button" data-cabecas=".cats-panel > .more-head" data-escopo=".page" data-min="1" hidden></button>`;
     const row = (c) => {
       const mine = blocks.filter((b) => b.category === c.id);
       const arch = this._data.blocks.filter((b) => b.archived && b.category === c.id).length;
@@ -288,20 +288,20 @@ export const EditBlock = (Base) => class extends Base {
     };
     return html`<section class="page">
       ${this._renderHead("Categorias", null, true)}
-      ${cats.length > 1 ? this._searchField("cats", "Procurar categoria", !active.length && !inactiveList.length, fold) : cats.length ? html`<div class="dobrar-linha">${fold}</div>` : nothing}
+      ${cats.length > 1 ? this._searchField("cats", "Procurar categoria", !active.length && !inactiveList.length, fold) : cats.length ? html`<div class="fold-all-line">${fold}</div>` : nothing}
       ${active.length || !searching
-        ? html`<section class="panel cats-panel" id="cats-ativas" data-resultados>
+        ? html`<section class="panel cats-panel" id="cats-ativas" data-results>
             ${cats.length ? hdr("tag", "Ativas", active.length) : nothing}
             ${cats.length
               ? active.length
                 ? repeat(active, (c) => c.id, row)
                 : html`<div class="row"><div class="hint">Nenhuma categoria ativa.</div></div>`
-              : html`<div class="empty"><div class="em-icon">${icon("tag")}</div><h3>Agrupe os blocos</h3><p>Por exemplo Trabalho, Casa e Estudos. Em Blocos, filtre por categoria.</p></div>`}
-            ${cats.length ? nothing : html`<div class="btn-row nova-fim"><button class="btn nova nova-cat" @click=${() => this._openCategorySheet(null)}>${icon("plus")}Nova categoria</button></div>`}
+              : html`<div class="empty"><div class="emoji-icon">${icon("tag")}</div><h3>Agrupe os blocos</h3><p>Por exemplo Trabalho, Casa e Estudos. Em Blocos, filtre por categoria.</p></div>`}
+            ${cats.length ? nothing : html`<div class="btn-row new-end"><button class="btn new-button new-cat" @click=${() => this._openCategorySheet(null)}>${icon("plus")}Nova categoria</button></div>`}
           </section>`
         : nothing}
       ${inactiveList.length
-        ? html`<section class="panel cats-panel inativas ${searching ? "buscando" : ""}" id="cats-inativas" data-inicio-fechado data-resultados>${hdr("eye-off", "Inativas", inactiveList.length)}${repeat(inactiveList, (c) => c.id, row)}</section>`
+        ? html`<section class="panel cats-panel inactive ${searching ? "searching" : ""}" id="cats-inativas" data-inicio-fechado data-results>${hdr("eye-off", "Inativas", inactiveList.length)}${repeat(inactiveList, (c) => c.id, row)}</section>`
         : nothing}
     </section>`;
   }
@@ -346,7 +346,7 @@ export const EditBlock = (Base) => class extends Base {
         this.requestUpdate();
         onPick(t);
       };
-      return html`<span class="add-time-wrap"><span class="tp-digitar">
+      return html`<span class="add-time-wrap"><span class="tp-typing">
         <input class="tp-input" type="text" inputmode="numeric" maxlength="5" placeholder="07:10" aria-label="Horário" enterkeyhint="done"
           @input=${(e) => (e.target.value = typedTime(e.target.value))}
           @keydown=${(e) => {
@@ -460,7 +460,7 @@ export const EditBlock = (Base) => class extends Base {
         ${f.id ? html`<button class="btn danger" @click=${() => this._confirmDeleteBlock()} aria-label="Apagar bloco">${icon("trash")}</button>` : nothing}
         ${f.id || (this._janelaEst && this._janelaEst.depois === "folha")
           ? nothing
-          : html`<button class="btn outline outro" ?disabled=${f.busy} @click=${() => this._saveBlockSheet({}, true)}>${icon("plus")}Adicionar e abrir outro</button>`}
+          : html`<button class="btn outline other" ?disabled=${f.busy} @click=${() => this._saveBlockSheet({}, true)}>${icon("plus")}Adicionar e abrir outro</button>`}
         <button class="btn primary" ?disabled=${f.busy} @click=${() => this._saveBlockSheet()}>${icon(f.id ? "check" : "plus")}${f.id ? "Salvar" : "Adicionar"}</button>
       </div>
     `;
@@ -544,14 +544,14 @@ export const EditBlock = (Base) => class extends Base {
     const people = this._people || [];
     const owner = ownerName(f.owner || "");
     if (!people.length || !this._ownersOn()) {
-      return html`<div class="field so-campo">
+      return html`<div class="field only-field">
         <span class="flabel">${icon("user-round", "lbl-ic")}De quem é</span>
         ${this._ownersOn() ? html`<input type="text" maxlength="80" .value=${f.owner || ""} placeholder="Todos" aria-label="De quem é" @input=${(e) => this._setForm({ owner: e.target.value, so: false })} />` : nothing}
         ${this._renderOnlyMe(f)}
       </div>`;
     }
     const names = owner && !people.some((n) => sameName(n, owner)) ? [...people, owner] : people;
-    return html`<div class="field so-campo">
+    return html`<div class="field only-field">
       <span class="flabel">${icon("user-round", "lbl-ic")}De quem é</span>
       <div class="chip-row grid owner-pick" role="radiogroup" aria-label="De quem é">
         ${["", ...names].map((n) => {
@@ -567,7 +567,7 @@ export const EditBlock = (Base) => class extends Base {
   /** A chave Só eu vejo, embaixo do De quem é. Ligar escolhe a pessoa deste login; escolher outra desliga. */
   _renderOnlyMe(f) {
     if (!this._user.login) return nothing; // sem o login do Home Assistant, ninguém saberia de quem é
-    return html`<div class="opt-rows so-eu">
+    return html`<div class="opt-rows only-me">
       <div class="row">
         <div class="grow">
           <div class="label">${icon("lock", "lbl-ic")}Só eu vejo</div>
@@ -609,7 +609,7 @@ export const EditBlock = (Base) => class extends Base {
         : nothing}
       <div class="sheet-actions">
         ${f.id && !(f.inactive && this._data.blocks.some((b) => b.category === f.id)) ? html`<button class="btn danger" @click=${() => this._confirmDeleteCategory()} aria-label="Apagar categoria">${icon("trash")}</button>` : nothing}
-        ${f.id ? nothing : html`<button class="btn outline outro" ?disabled=${f.busy} @click=${() => this._saveCategorySheet(true)}>${icon("plus")}Adicionar e abrir outro</button>`}
+        ${f.id ? nothing : html`<button class="btn outline other" ?disabled=${f.busy} @click=${() => this._saveCategorySheet(true)}>${icon("plus")}Adicionar e abrir outro</button>`}
         <button class="btn primary" ?disabled=${f.busy} @click=${() => this._saveCategorySheet()}>${icon(f.id ? "check" : "plus")}${f.id ? "Salvar" : "Adicionar"}</button>
       </div>
     `;

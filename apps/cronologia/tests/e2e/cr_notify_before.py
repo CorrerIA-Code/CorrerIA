@@ -97,7 +97,7 @@ async def main():
         check(await matches.count() == 0, "a whole day does not clash")
         await field.scroll_into_view_if_needed(); await A.screenshot(path=f"{SP}/shots/crav7-dia.png")
         await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await A.wait_for_timeout(500)
-        leave = a.locator(".sair-fundo button", has_text="Descartar")
+        leave = a.locator(".leave-backdrop button", has_text="Descartar")
         if await leave.count(): await leave.first.click()
         await wait_for(did_close, "closed without saving")
 

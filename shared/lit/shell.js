@@ -31,7 +31,7 @@ export const ShellBase = (Base) =>
 
     /** o ícone e o nome do app, no alto e na barra lateral, levam ao Agora. */
     _brand(cls, so = false) {
-      return html`<button type="button" class="${cls} marca" tabindex="-1" aria-label="${APP.nome}: ir para o Agora" title="Agora" @click=${() => this._goTab("")}>${appIcon()}${so ? nothing : html`${APP.nome.slice(0, -2)}<span>IA</span>`}</button>`;
+      return html`<button type="button" class="${cls} brand-mark" tabindex="-1" aria-label="${APP.nome}: ir para o Agora" title="Agora" @click=${() => this._goTab("")}>${appIcon()}${so ? nothing : html`${APP.nome.slice(0, -2)}<span>IA</span>`}</button>`;
     }
 
     /**
@@ -40,7 +40,7 @@ export const ShellBase = (Base) =>
      */
     _foldsSide() {
       const name = this._ladoCurto ? "Abrir o menu" : "Recolher o menu";
-      return html`<button type="button" class="side-dobra" tabindex="-1" aria-label=${name} title=${name} @click=${() => this._foldSide()}>${icon(this._ladoCurto ? "panel-left-open" : "panel-left-close")}</button>`;
+      return html`<button type="button" class="side-fold" tabindex="-1" aria-label=${name} title=${name} @click=${() => this._foldSide()}>${icon(this._ladoCurto ? "panel-left-open" : "panel-left-close")}</button>`;
     }
 
     _foldSide() {
@@ -51,15 +51,15 @@ export const ShellBase = (Base) =>
     }
 
     _secHead(ic, title, lead = null) {
-      return html`<div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2></div>${lead ? html`<p class="panel-lead">${lead}</p>` : nothing}`;
+      return html`<div class="more-head"><span class="more-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2></div>${lead ? html`<p class="panel-lead">${lead}</p>` : nothing}`;
     }
 
     /** 2.65.0 (padrão da família): quando as abas não cabem, a ponta de onde há mais some aos poucos, com uma seta. */
     _markTabs() {
       const t = this.renderRoot && this.renderRoot.querySelector(".tabs-wrap > .more-tabs");
       if (!t) return;
-      t.parentElement.classList.toggle("tem-esq", t.scrollLeft > 2);
-      t.parentElement.classList.toggle("tem-dir", t.scrollLeft + t.clientWidth < t.scrollWidth - 2);
+      t.parentElement.classList.toggle("has-left", t.scrollLeft > 2);
+      t.parentElement.classList.toggle("has-right", t.scrollLeft + t.clientWidth < t.scrollWidth - 2);
       // a largura das abas muda quando a fonte do app termina de carregar: o tamanho de cada uma é acompanhado
       if (window.ResizeObserver && (!this._tabsRo || this._tabsRo.t !== t)) {
         if (this._tabsRo) this._tabsRo.ro.disconnect();
@@ -122,7 +122,7 @@ export const ShellBase = (Base) =>
 
     _renderFoot() {
       // o nome, a versão e o que o app é (a linha do Sobre), só embaixo do Mais
-      return html`<p class="foot"><b>${APP.nome.slice(0, -2)}<span class="ia">IA</span></b><br />v${this._version} · ${APP.lema}</p>`;
+      return html`<p class="foot"><b>${APP.nome.slice(0, -2)}<span class="ai-mark">IA</span></b><br />v${this._version} · ${APP.lema}</p>`;
     }
 
     /**
@@ -140,7 +140,7 @@ export const ShellBase = (Base) =>
         <label class="field">
           <span class="flabel">${APP.semIcone ? nothing : icon("smartphone", "lbl-ic")}Caminho</span>
           <span class="copy-row"
-            ><input type="text" id="${APP.prefixo}-atalho" readonly .value=${this._shortcut} @focus=${(e) => e.target.select()} /><button
+            ><input type="text" id="${APP.prefixo}-shortcut" readonly .value=${this._shortcut} @focus=${(e) => e.target.select()} /><button
               type="button"
               class="btn outline"
               @click=${() => this._copyShortcut()}
@@ -154,7 +154,7 @@ export const ShellBase = (Base) =>
 
     /** Copiar of Atalho no celular: over http there is no clipboard, so the text stays selected for a long press. */
     async _copyShortcut() {
-      const input = this.renderRoot.querySelector(`#${APP.prefixo}-atalho`);
+      const input = this.renderRoot.querySelector(`#${APP.prefixo}-shortcut`);
       try {
         await navigator.clipboard.writeText(input.value);
         this._showToast("Caminho copiado");

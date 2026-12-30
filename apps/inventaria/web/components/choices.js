@@ -12,7 +12,7 @@ import { fail, toast } from "./toast.js";
 
 // O Cômodo e a Categoria de uma janela são um botão por opção, em duas colunas. A caixa de seleção continua no formulário (quem guarda o valor é
 // ela), fora da vista. Também no Mover e no Identificar com IA.
-export const choiceField = (id, name, labelText, ops, grid = "pick-grid") => html`<div class="field"><span class="lbl" id="${id}-l">${labelText}</span><select id="${id}" class="select fora" name="${name}" tabindex="-1" aria-hidden="true" aria-labelledby="${id}-l">${ops}</select><div class="${grid}" id="${id}-g" role="group" aria-labelledby="${id}-l"></div></div>`;
+export const choiceField = (id, name, labelText, ops, grid = "pick-grid") => html`<div class="field"><span class="lbl" id="${id}-l">${labelText}</span><select id="${id}" class="select outside" name="${name}" tabindex="-1" aria-hidden="true" aria-labelledby="${id}-l">${ops}</select><div class="${grid}" id="${id}-g" role="group" aria-labelledby="${id}-l"></div></div>`;
 const choices = (sel, which) => chunks([...sel.options].filter((o) => o.value).map((o) => {
   const area = o.value === ASSETS_NEW || (D.bens && o.value === D.bens.id) ? "home" : o.value === CONS_NEW || (D.cons && o.value === D.cons.id) ? "drop" : "";
   // O cômodo também, com a cor dele (roomColor); a área Bens e a Consumíveis, com o ícone
@@ -28,7 +28,7 @@ export const kindButton = (k, on, attr) => html`<button type="button" ${attrs(at
 export const renderChoices = (form) => {
   for (const q of ["room", "cat"]) {
     const sel = form[q], g = sel && $(`#${sel.id}-g`, form);
-    if (g) draw(g.matches(".tipo") ? chunks([...sel.options].map((o) => kindButton(o.value, o.value === sel.value, { 'data-escolha': q }))) : choices(sel, q), g);
+    if (g) draw(g.matches(".kind") ? chunks([...sel.options].map((o) => kindButton(o.value, o.value === sel.value, { 'data-escolha': q }))) : choices(sel, q), g);
   }
 };
 // o toque num botão muda a caixa de seleção (e avisa, como se ela tivesse mudado); a caixa que muda pinta os botões
@@ -39,7 +39,7 @@ export function bindChoices(root) {
     const sel = p.closest("form")[p.dataset.escolha];
     if (sel.value !== p.dataset.v) { sel.value = p.dataset.v; for (const ev of ["input", "change"]) sel.dispatchEvent(new Event(ev, { bubbles: true })); }
   });
-  root.addEventListener("change", (e) => { if (e.target.matches("select.fora")) renderChoices(e.target.form); });
+  root.addEventListener("change", (e) => { if (e.target.matches("select.outside")) renderChoices(e.target.form); });
 }
 export function moveItem(it) {
   const zones = zonesOn();

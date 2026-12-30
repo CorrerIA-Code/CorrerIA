@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright
 from base_e2e import CEP, SHOTS, App, open_more, check, waits, page, summary
 
 WIDTH = "() => document.documentElement.scrollWidth > innerWidth"
-ROW = "() => ['novaLojaCep', 'novaLojaEnd'].map((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [Math.round(q.top), Math.round(q.width)]; })"
+ROW = "() => ['new-store-cep', 'new-store-end'].map((id) => { const q = document.getElementById(id).getBoundingClientRect(); return [Math.round(q.top), Math.round(q.width)]; })"
 
 
 async def main():
@@ -42,53 +42,53 @@ async def main():
                     await waits(pg, "() => /Flores/.test(document.getElementById('cepEnd').textContent)")
                 # ----- a loja posta à mão (pela janela Nova loja, no Adicionar / + / F2) -----
                 await open_more(pg, "lojas")
-                check(await pg.locator("#lojasSec #addLoja").count() == 0, f"{tag} sem o formulário Adicionar dentro do cartão")
+                check(await pg.locator("#lojasSec #add-store").count() == 0, f"{tag} sem o formulário Adicionar dentro do cartão")
                 if width >= 1000:
                     await pg.keyboard.press("F2")
                 else:
                     await pg.click("#tabAdd")
-                await waits(pg, "() => !document.getElementById('janela').hidden && !!document.getElementById('novaLojaCep').getClientRects().length")
-                check((await pg.text_content("#jnTitTxt")) == "Nova loja", f"{tag} abre a janela Nova loja")
+                await waits(pg, "() => !document.getElementById('window').hidden && !!document.getElementById('new-store-cep').getClientRects().length")
+                check((await pg.text_content("#window-heading-txt")) == "Nova loja", f"{tag} abre a janela Nova loja")
                 r = await pg.evaluate(ROW)
                 check(r[0][0] == r[1][0] and r[0][1] >= 110 and r[1][1] > r[0][1], f"{tag} o CEP e o endereço numa linha, o CEP estreito ({r})")
                 check(not await pg.evaluate(WIDTH), f"{tag} o formulário cabe na largura")
                 if width == 390:
-                    await pg.fill("#novaLoja", "Mercado da Ana")
-                    await pg.click('#novaLojaCatEsc [data-v="mercados"]')  # O Tipo de loja em botões
-                    await pg.fill("#novaLojaCep", "01002000")
-                    await waits(pg, "() => document.getElementById('novaLojaEnd').value !== ''")
-                    check(await pg.input_value("#novaLojaCep") == "01002-000" and await pg.input_value("#novaLojaEnd") == "Avenida dos Ipês, Vila Nova, Exemplópolis - SP",
+                    await pg.fill("#new-store", "Mercado da Ana")
+                    await pg.click('#new-store-cat-choice [data-v="mercados"]')  # O Tipo de loja em botões
+                    await pg.fill("#new-store-cep", "01002000")
+                    await waits(pg, "() => document.getElementById('new-store-end').value !== ''")
+                    check(await pg.input_value("#new-store-cep") == "01002-000" and await pg.input_value("#new-store-end") == "Avenida dos Ipês, Vila Nova, Exemplópolis - SP",
                           "o CEP preenche o endereço")
-                    await pg.fill("#novaLojaEnd", "Avenida dos Ipês, 120, Vila Nova, Exemplópolis - SP")
-                    await pg.fill("#novaLojaCep", "01001000")
+                    await pg.fill("#new-store-end", "Avenida dos Ipês, 120, Vila Nova, Exemplópolis - SP")
+                    await pg.fill("#new-store-cep", "01001000")
                     await pg.wait_for_timeout(600)
-                    check(await pg.input_value("#novaLojaEnd") == "Avenida dos Ipês, 120, Vila Nova, Exemplópolis - SP", "outro CEP não apaga o que a pessoa escreveu")
-                    await pg.fill("#novaLojaCep", "01002000")
-                    await pg.locator("#addLoja").screenshot(path=SHOTS + "/ecc-cep-loja.png")
-                    await pg.click("#lojaOutro")
+                    check(await pg.input_value("#new-store-end") == "Avenida dos Ipês, 120, Vila Nova, Exemplópolis - SP", "outro CEP não apaga o que a pessoa escreveu")
+                    await pg.fill("#new-store-cep", "01002000")
+                    await pg.locator("#add-store").screenshot(path=SHOTS + "/ecc-cep-loja.png")
+                    await pg.click("#store-other")
                     await pg.wait_for_timeout(700)
                     new_one = {"categoria": "mercados", "nome": "Mercado da Ana", "cep": "01002-000", "endereco": "Avenida dos Ipês, 120, Vila Nova, Exemplópolis - SP"}
                     check(new_one in app.saved_config()["lojas"]["adicionar"], f"a loja vai com o CEP e o endereço ({app.saved_config()['lojas']['adicionar']})")
-                    check(not await pg.is_hidden("#janela") and [await pg.input_value(s) for s in ("#novaLoja", "#novaLojaCep", "#novaLojaEnd")] == ["", "", ""], "Adicionar e abrir outro: janela aberta e formulário limpo")
+                    check(not await pg.is_hidden("#window") and [await pg.input_value(s) for s in ("#new-store", "#new-store-cep", "#new-store-end")] == ["", "", ""], "Adicionar e abrir outro: janela aberta e formulário limpo")
                     # o novo CEP enche o campo vazio; o que não existe avisa
-                    await pg.fill("#novaLojaCep", "09999-000")
-                    await waits(pg, "() => /Não achei esse CEP/.test(document.getElementById('lojaMsg').textContent)")
-                    check(await pg.input_value("#novaLojaEnd") == "", "o que não existe não preenche nada")
-                    await pg.fill("#novaLojaCep", "01001000")
-                    await waits(pg, "() => /Flores/.test(document.getElementById('novaLojaEnd').value)")
-                    check(await pg.text_content("#lojaMsg") == "", "achado o CEP, o aviso sai")
-                    await pg.click("#jnX")
-                    await pg.click("#sairDescartar")
-                    await waits(pg, "() => document.getElementById('janela').hidden")
+                    await pg.fill("#new-store-cep", "09999-000")
+                    await waits(pg, "() => /Não achei esse CEP/.test(document.getElementById('store-msg').textContent)")
+                    check(await pg.input_value("#new-store-end") == "", "o que não existe não preenche nada")
+                    await pg.fill("#new-store-cep", "01001000")
+                    await waits(pg, "() => /Flores/.test(document.getElementById('new-store-end').value)")
+                    check(await pg.text_content("#store-msg") == "", "achado o CEP, o aviso sai")
+                    await pg.click("#window-x")
+                    await pg.click("#leave-discard-button")
+                    await waits(pg, "() => document.getElementById('window').hidden")
                     # sem localização no mapa, a loja adicionada fica na aba Online (quando ela aparece)
-                    if await pg.locator('#lojasAbas [data-loja-aba="online"]').count():
-                        await pg.click('#lojasAbas [data-loja-aba="online"]')
-                    check("Avenida dos Ipês, 120" in await pg.text_content("#lojasCats"), "o endereço na linha da loja")
-                    if await pg.locator('#lojasAbas [data-loja-aba="mercados"]').count():
-                        await pg.click('#lojasAbas [data-loja-aba="mercados"]')
+                    if await pg.locator('#stores-tabs [data-loja-aba="online"]').count():
+                        await pg.click('#stores-tabs [data-loja-aba="online"]')
+                    check("Avenida dos Ipês, 120" in await pg.text_content("#stores-cats"), "o endereço na linha da loja")
+                    if await pg.locator('#stores-tabs [data-loja-aba="mercados"]').count():
+                        await pg.click('#stores-tabs [data-loja-aba="mercados"]')
                 else:
-                    await pg.click("#jnX")
-                    await waits(pg, "() => document.getElementById('janela').hidden")
+                    await pg.click("#window-x")
+                    await waits(pg, "() => document.getElementById('window').hidden")
                 check(not pg.errors, f"{tag} sem erros na página {pg.errors}")
                 await b.close()
     summary()

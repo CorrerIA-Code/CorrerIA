@@ -8,7 +8,7 @@ from tests import support
 from tests import test_screen as T
 from tests.support import S
 
-MEASUREMENTS = """() => { const r = s => document.querySelector(s).getBoundingClientRect(), c = r('#versao'), l = r('#versao .nov-l'), d = r('#versoes-l');
+MEASUREMENTS = """() => { const r = s => document.querySelector(s).getBoundingClientRect(), c = r('#versao'), l = r('#versao .news-l'), d = r('#versions-l');
   return { linha: Math.round(d.top - l.bottom), fim: Math.round(c.bottom - d.bottom), alto: Math.round(d.height) }; }"""
 
 
@@ -28,7 +28,7 @@ class Version(unittest.TestCase):
             before(pg)
         pg.goto(self.base + "/")
         pg.wait_for_selector("#app .card")
-        for s in ("#nav [data-v=mais]" if width < 1000 else "#lado [data-v=mais]", *taps):
+        for s in ("#nav [data-v=mais]" if width < 1000 else "#sidebar [data-v=mais]", *taps):
             pg.click(s)
         return pg
 
@@ -42,31 +42,31 @@ class Version(unittest.TestCase):
                 pg = self.open_("[data-a=sobre]", width=width, theme_name=theme_name)
                 pg.wait_for_selector("#versao")
                 self.assertEqual(pg.evaluate("[...document.querySelectorAll('#app > *')].map(e => e.id || e.classList[0]).slice(-6)"),
-                                 ["sobre-topo", "versao", "porque", "apps", "btn", "btn"], "logo embaixo da marca")
+                                 ["about-top", "versao", "porque", "apps", "btn", "btn"], "logo embaixo da marca")
                 self.assertEqual(pg.inner_text("#versao > .rot").strip(), "Novidades da versão")
-                self.assertEqual(pg.locator("#versao .nov-v").all_inner_texts(), [f"Versão {S.VERSION}"], "só a que está rodando")
-                self.assertEqual(pg.locator("#versao .nov-l > li").count(), len(this_one["itens"]))
-                self.assertEqual(pg.locator("#versao .nov-l > li b").count(), sum(i.count("**") // 2 for i in this_one["itens"]), "o que vem entre ** sai em negrito")
+                self.assertEqual(pg.locator("#versao .news-v").all_inner_texts(), [f"Versão {S.VERSION}"], "só a que está rodando")
+                self.assertEqual(pg.locator("#versao .news-l > li").count(), len(this_one["itens"]))
+                self.assertEqual(pg.locator("#versao .news-l > li b").count(), sum(i.count("**") // 2 for i in this_one["itens"]), "o que vem entre ** sai em negrito")
                 self.assertNotIn("**", pg.inner_text("#versao"))
                 self.assertEqual(pg.evaluate(MEASUREMENTS), {"linha": 12, "fim": 11, "alto": 40}, "com os 10 px de folga da linha, os 20 px de sempre no fim do cartão")
                 # a linha abre e fecha as de antes, sem sair do lugar nem perder o foco
                 # no meio da tela: conforme o tamanho da versão, a linha parava atrás da barra de baixo, e o toque do teste rolava a tela
-                pg.evaluate("document.querySelector('#versoes-l').scrollIntoView({ block: 'center' })")
-                top_edge = pg.evaluate("document.querySelector('#versoes-l').getBoundingClientRect().top")
-                self.assertEqual((pg.get_attribute("#versoes-l", "aria-expanded"), pg.inner_text("#versoes-l").strip()), ("false", "Versões anteriores"))
-                pg.click("#versoes-l")
-                pg.wait_for_selector("#versao .nov-velhas")
-                self.assertEqual(pg.locator("#versao .nov-velhas .nov-v").all_inner_texts(), [f"Versão {v['versao']}" for v in before])
-                self.assertEqual(pg.get_attribute("#versoes-l", "aria-expanded"), "true")
-                self.assertAlmostEqual(pg.evaluate("document.querySelector('#versoes-l').getBoundingClientRect().top"), top_edge, delta=1)
+                pg.evaluate("document.querySelector('#versions-l').scrollIntoView({ block: 'center' })")
+                top_edge = pg.evaluate("document.querySelector('#versions-l').getBoundingClientRect().top")
+                self.assertEqual((pg.get_attribute("#versions-l", "aria-expanded"), pg.inner_text("#versions-l").strip()), ("false", "Versões anteriores"))
+                pg.click("#versions-l")
+                pg.wait_for_selector("#versao .news-old")
+                self.assertEqual(pg.locator("#versao .news-old .news-v").all_inner_texts(), [f"Versão {v['versao']}" for v in before])
+                self.assertEqual(pg.get_attribute("#versions-l", "aria-expanded"), "true")
+                self.assertAlmostEqual(pg.evaluate("document.querySelector('#versions-l').getBoundingClientRect().top"), top_edge, delta=1)
                 self.default_value(pg, f"Sobre, {width} px")
-                pg.click("#versoes-l")
-                pg.wait_for_selector("#versao .nov-velhas", state="detached")
+                pg.click("#versions-l")
+                pg.wait_for_selector("#versao .news-old", state="detached")
                 # o cartão fecha como os outros e entra na conta do Fechar tudo
-                pg.wait_for_selector("#app .dobrar-tudo:has-text('Fechar tudo')")
-                pg.click("#app .dobrar-tudo")
-                pg.wait_for_selector("#versao.fechada")
-                self.assertFalse(pg.locator("#versao .nov-l").is_visible())
+                pg.wait_for_selector("#app .fold-all-button:has-text('Fechar tudo')")
+                pg.click("#app .fold-all-button")
+                pg.wait_for_selector("#versao.folded")
+                self.assertFalse(pg.locator("#versao .news-l").is_visible())
                 pg.close()
 
     def test_o_que_vem_do_arquivo_e_texto(self):
@@ -76,8 +76,8 @@ class Version(unittest.TestCase):
         one = {"versoes": [{"versao": "9.9.9", "itens": ["**Lista**: agora <i>em duas</i> & três", "um ** solto"]}]}
         pg = self.open_("[data-a=sobre]", before=answers(json=one))
         pg.wait_for_selector("#versao")
-        self.assertEqual(pg.locator("#versao .nov-l > li").all_inner_texts(), ["Lista: agora <i>em duas</i> & três", "um ** solto"])
-        self.assertEqual((pg.locator("#versao li b").count(), pg.locator("#versao li i").count(), pg.locator("#versoes-l").count()), (1, 0, 0), "uma versão só: sem a linha")
+        self.assertEqual(pg.locator("#versao .news-l > li").all_inner_texts(), ["Lista: agora <i>em duas</i> & três", "um ** solto"])
+        self.assertEqual((pg.locator("#versao li b").count(), pg.locator("#versao li i").count(), pg.locator("#versions-l").count()), (1, 0, 0), "uma versão só: sem a linha")
         for x in ({"json": {"versoes": []}}, {"status": 500, "body": json.dumps({"erro": "não deu"})}):
             pg = self.open_(before=answers(**x))
             with pg.expect_response("**/api/novidades/versao"):
@@ -93,11 +93,11 @@ class Version(unittest.TestCase):
         pg = self.open_(*data)
         pg.wait_for_selector(sw)
         self.assertEqual((pg.get_attribute(sw, "aria-checked"), pg.get_attribute(sw, "aria-label")), ("true", "Criar backup sozinho"), "ligado de início")
-        self.assertEqual(pg.evaluate("s => [...document.querySelector(s).closest('.linha-sw').querySelectorAll(':scope > div > *')].map(e => e.textContent.trim())", sw),
+        self.assertEqual(pg.evaluate("s => [...document.querySelector(s).closest('.line-sw').querySelectorAll(':scope > div > *')].map(e => e.textContent.trim())", sw),
                          ["Criar backup sozinho", "Um por semana. Ficam os 10 últimos."])
         # no cartão do backup, 18 px embaixo dos botões
-        self.assertEqual(pg.evaluate("""s => { const l = document.querySelector(s).closest('.linha-sw'), a = l.previousElementSibling; return [a.className.split(' ')[0], l.closest('.card').querySelector('.rot').textContent.trim(),
-            Math.round(l.getBoundingClientRect().top - a.getBoundingClientRect().bottom)]; }""", sw), ["acoes", "Backup na pasta share", 18])
+        self.assertEqual(pg.evaluate("""s => { const l = document.querySelector(s).closest('.line-sw'), a = l.previousElementSibling; return [a.className.split(' ')[0], l.closest('.card').querySelector('.rot').textContent.trim(),
+            Math.round(l.getBoundingClientRect().top - a.getBoundingClientRect().bottom)]; }""", sw), ["actions", "Backup na pasta share", 18])
         self.default_value(pg, "Dados")
         pg.click(sw)
         pg.wait_for_selector(sw + "[aria-checked=false]")
@@ -112,8 +112,8 @@ class Version(unittest.TestCase):
             pg.wait_for_timeout(100)
         self.assertEqual(len(S.backups()), 1)
         pg.click("[data-a=ver-zips][data-v=backups]")
-        pg.wait_for_selector("#janela .zips li")
-        self.assertIn(S.backups()[0]["nome"], pg.inner_text("#janela .zips"))
+        pg.wait_for_selector("#window .zips li")
+        self.assertIn(S.backups()[0]["nome"], pg.inner_text("#window .zips"))
         for wid in (320, 1280):
             support.dimension(pg, wid, 800)
             self.assertFalse(pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{wid} px: nada sai da tela")
@@ -132,7 +132,7 @@ class Version(unittest.TestCase):
                     pg.wait_for_selector(message_left)
                     self.assertEqual(pg.inner_text(message_left).strip(), "O backup sozinho está parado: há menos de 2\xa0GB livres no Home Assistant. Libere espaço.", "o 2 e o GB na mesma linha")
                     self.assertEqual(pg.evaluate("""s => { const r = document.querySelector(s), c = e => e.getBoundingClientRect(), a = r.previousElementSibling, d = r.nextElementSibling;
-                        return [a.className.split(' ')[0], Math.round(c(r).top - c(a).bottom), d.className, Math.round(c(d).top - c(r).bottom)]; }""", message_left), ["acoes", 18, "linha-sw", 18])
+                        return [a.className.split(' ')[0], Math.round(c(r).top - c(a).bottom), d.className, Math.round(c(d).top - c(r).bottom)]; }""", message_left), ["actions", 18, "line-sw", 18])
                     self.assertTrue(pg.is_enabled("#app [data-a=backup]"), "o botão continua valendo")
                     self.default_value(pg, "Dados, sem espaço")
             pg.click("#app .sw[data-k=backup_auto]")

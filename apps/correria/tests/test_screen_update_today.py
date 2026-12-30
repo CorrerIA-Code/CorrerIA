@@ -8,7 +8,7 @@ from tests.test_screen_last_backup import SCREEN_LIST, HomeUpToDate, S
 
 class Urgent(HomeUpToDate):
     STATES = [{"entity_id": f"update.{i}", "state": "on", "attributes": {"title": t, "latest_version": v}} for i, (t, v) in enumerate((("App Exemplo", "2.4.0"), ("Home Assistant Core", "2026.12.2")))]
-    ROW = "#app > a.aviso-topo.grave"
+    ROW = "#app > a.notice-top.serious"
     FOLKS = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True}, {"id": "person.beto", "nome": "Beto", "celular": True, "eu": False}]}
 
     def test_atualize_hoje(self):
@@ -19,21 +19,21 @@ class Urgent(HomeUpToDate):
         for wid, alt, theme_name in SCREEN_LIST:
             with self.subTest(largura=wid):
                 self.charts(wid, alt, theme_name)
-                self.assertEqual(self.row("Home Assistant"), ["alerta", "Atualize hoje · 2026.12.2"])
-                self.assertEqual(self.pg.locator(".ag-grade .vis-est li b").all_inner_texts(), ["Home Assistant", "App Exemplo", "Automações desligadas"], "primeiro, e uma vez só")
+                self.assertEqual(self.row("Home Assistant"), ["warning", "Atualize hoje · 2026.12.2"])
+                self.assertEqual(self.pg.locator(".now-grid .vis-estimate li b").all_inner_texts(), ["Home Assistant", "App Exemplo", "Automações desligadas"], "primeiro, e uma vez só")
                 self.assertEqual(self.text(self.ROW), "Atualize o Home Assistant hoje: a 2026.12.2 corrige uma falha de segurança grave.")
                 self.assertEqual((self.pg.get_attribute(self.ROW, "href"), self.pg.get_attribute(self.ROW, "target")), ("/config/updates", "_top"))
-                self.assertEqual(self.pg.evaluate("() => document.querySelectorAll('.ag-grade .card :is(a, button):not(.rot)').length"), 0, "o quadro só mostra")
+                self.assertEqual(self.pg.evaluate("() => document.querySelectorAll('.now-grid .card :is(a, button):not(.rot)').length"), 0, "o quadro só mostra")
                 self.assertGreaterEqual(self.height(self.ROW), 40)
                 self.fits()
                 self.photo(f"173-hoje-{wid}")
-        self.contrast(self.ROW + " span", ".ag-grade .vis-est li.alerta small")
+        self.contrast(self.ROW + " span", ".now-grid .vis-estimate li.warning small")
 
     def test_em_dia_nada_aparece(self):
         with mock.patch.object(S, "urgent_fix", lambda *a: None):
             self.home()
             self.charts()
-            self.assertEqual(self.pg.locator(".aviso-topo").count(), 0)
+            self.assertEqual(self.pg.locator(".notice-top").count(), 0)
             self.assertIsNone(self.row("Home Assistant"))
             self.assertEqual(self.row("Home Assistant Core"), ["", "2026.12.2"])
 
@@ -51,16 +51,16 @@ class Key(HomeUpToDate):
                 self.open_(width=wid, height=alt)
                 self.pg.emulate_media(color_scheme=theme_name)
                 self.pg.evaluate("() => { const C = CORRERIA_TESTE; C.S.tela = 'opcoes'; C.S.aba = 'opcoes'; C.render(); }")
-                self.assertEqual(self.pg.locator("#avisos .linha-sw b").all_inner_texts(), ["Correção urgente", "Saiu e esqueceu ligado", "Chegou em casa"], "sem app ligado e sem chave de IA, só as do Home Assistant")
+                self.assertEqual(self.pg.locator("#avisos .line-sw b").all_inner_texts(), ["Correção urgente", "Saiu e esqueceu ligado", "Chegou em casa"], "sem app ligado e sem chave de IA, só as do Home Assistant")
                 sw = '#avisos [data-a="aviso-urgente"]'
                 self.assertEqual(self.pg.get_attribute(sw, "aria-checked"), "false", "de início, desligada")
                 self.pg.click(sw)
                 self.pg.wait_for_selector("#urgente-para")
                 self.assertEqual(self.text("#urgente-para"), "Chega para Ana.")
-                self.assertEqual(self.pg.locator("#urgente-sem-ler").count(), 0, "em dia, nada")
+                self.assertEqual(self.pg.locator("#urgent-no-read").count(), 0, "em dia, nada")
                 with mock.patch.object(S.HA_ALERTS, "stale_since", lambda: "2026-12-20"):
                     self.pg.evaluate("() => { const C = CORRERIA_TESTE; C.S.e.avisos.urgente_sem_ler = '2026-12-20'; C.render(); }")
-                    self.assertIn("Desde 20/12/2026 o CorrerIA não consegue ler a lista de falhas do Home Assistant.", self.text("#urgente-sem-ler"))
+                    self.assertIn("Desde 20/12/2026 o CorrerIA não consegue ler a lista de falhas do Home Assistant.", self.text("#urgent-no-read"))
                 self.pg.evaluate("() => { const C = CORRERIA_TESTE; delete C.S.e.avisos.urgente_sem_ler; C.render(); }")
                 self.assertTrue(S.load_config()["urgente_aviso"])
                 self.pg.evaluate("document.querySelector('#avisos').scrollIntoView()")  # não o do Playwright: a tela pode se redesenhar no meio

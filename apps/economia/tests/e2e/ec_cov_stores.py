@@ -36,8 +36,8 @@ RENDERS = """(o) => { const T = ECO_T, antes = {aba: T.ui.lojasAba, ia: T.state.
   if (o.semOnline) T.D.categorias = T.D.categorias.filter((c) => c.id !== 'online');
   if (o.so) T.D.categorias = T.D.categorias.map((c) => c.id !== o.so ? c : Object.assign({}, c, {lojas: c.lojas.filter((l) => l.preco_fonte && l.preco_fonte.como === 'site')}));
   try { T.renderStores();
-    return {txt: document.getElementById('lojasCats').textContent.replace(/\\u00a0/g, ' '), abas: [...document.querySelectorAll('#lojasAbas button')].map((b) => b.textContent),
-            abasOcultas: document.getElementById('lojasAbas').hidden};
+    return {txt: document.getElementById('stores-cats').textContent.replace(/\\u00a0/g, ' '), abas: [...document.querySelectorAll('#stores-tabs button')].map((b) => b.textContent),
+            abasOcultas: document.getElementById('stores-tabs').hidden};
   } finally { T.ui.lojasAba = antes.aba; T.state.usar_ia = antes.ia; T.ONLY_UNSOURCED = antes.sem; T.STORE_TERM = antes.termo; T.D.categorias = antes.cats; T.state.categorias = antes.ecats; }
 }"""
 

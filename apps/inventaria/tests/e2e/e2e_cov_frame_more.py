@@ -58,10 +58,10 @@ async def body(r, p):
     # -- as peças da tela
     r.eq(await js("""const res = []; const sala = T.D.roomById.get('sala'), c0 = sala.cor; sala.cor = 'verde'; res.push(T.roomPk('sala').cls, toMarkup(T.chipRoom(T.batchChip, 'x', sala)).includes('pk-acc')); sala.cor = 'cor-que-saiu'; res.push(T.roomPk('sala').cls, toMarkup(T.chipRoom(T.batchChip, 'x', sala)).includes('rooms')); sala.cor = c0;
         res.push(toMarkup(T.groupByHtml('x', [['a', 'A', 'tag']], 'a', 'x')), /· Bê/.test((T.LS.set('alto-fechados', ['x']), toMarkup(T.groupByHtml('x', [['a', 'Bê', 'tag'], ['b', 'Cê', 'tag']], 'nao-ha', 'x')))) || /Bê/.test(toMarkup(T.groupByHtml('x', [['a', 'Bê', 'tag'], ['b', 'Cê', 'tag']], 'nao-ha', 'x'))));
-        res.push(/anel ruim longo/.test(toMarkup(T.ring(100, 200, 'ruim'))), /kpi bom/.test(toMarkup(T.kpiCard('tag', 'Nome', '1', '', 'bom')))); T.LS.set('cons-filtro', 'nao-ha'); res.push(T.consFilter()); T.LS.set('cons-filtro', '');
+        res.push(/progress-ring ruim long/.test(toMarkup(T.ring(100, 200, 'ruim'))), /kpi bom/.test(toMarkup(T.kpiCard('tag', 'Nome', '1', '', 'bom')))); T.LS.set('cons-filtro', 'nao-ha'); res.push(T.consFilter()); T.LS.set('cons-filtro', '');
         T.LS.set('conferir-fechados', ['sala:tv', 'cozinha:pia']); T.confNew('sala'); res.push(T.LS.get('conferir-fechados', [])); T.confLeaves();
-        const ul = document.createElement('ul'); ul.style.cssText = 'width:600px;display:block'; ul.innerHTML = '<li class="anx-b" style="display:block;width:100px"><button class="btn" style="width:60px;overflow:hidden;white-space:nowrap">Um nome de botão bem comprido</button></li>'; document.querySelector('#view').append(ul); T.attShrink(ul); res.push(ul.className); ul.style.width = '300px'; T.attShrink(ul); res.push(ul.className); ul.remove(); T.attShrink(ul); return res"""),
-         [" pk-acc", True, "", True, "", True, True, True, "", ["cozinha:pia"], "anx-aperta", ""],
+        const ul = document.createElement('ul'); ul.style.cssText = 'width:600px;display:block'; ul.innerHTML = '<li class="attachment-b" style="display:block;width:100px"><button class="btn" style="width:60px;overflow:hidden;white-space:nowrap">Um nome de botão bem comprido</button></li>'; document.querySelector('#view').append(ul); T.attShrink(ul); res.push(ul.className); ul.style.width = '300px'; T.attShrink(ul); res.push(ul.className); ul.remove(); T.attShrink(ul); return res"""),
+         [" pk-acc", True, "", True, "", True, True, True, "", ["cozinha:pia"], "attachment-tight", ""],
          "a cor do cômodo que saiu, o Agrupar por de uma opção, o anel e os botões do anexo")
     await ctx.close()
     await b.close()

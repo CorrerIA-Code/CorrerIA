@@ -39,7 +39,7 @@ export function inMonthRow(f, change) {
     ["ultimo", "calendar-check", "Último dia do mês", "no último dia"],
     ["util", "briefcase", "Último dia útil", "no último dia útil"],
   ];
-  return html`<div class="chip-row c3 no-mes" role="radiogroup" aria-label="Em que dia do mês">${options.map(([k, ic, name, spoken]) => {
+  return html`<div class="chip-row c3 in-month" role="radiogroup" aria-label="Em que dia do mês">${options.map(([k, ic, name, spoken]) => {
     const on = f.noMes === k;
     return html`<button type="button" class="pick ${on ? "on" : ""}" role="radio" aria-checked=${on ? "true" : "false"} data-valor=${on ? spoken : nothing} @click=${() => change(k)}>${icon(ic)}<span>${name}</span></button>`;
   })}</div>`;

@@ -15,10 +15,10 @@ import { toast } from "../shared/toast.js";
 import { iaOn } from "./chat.js";
 import { again } from "./home.js";
 
-// data-resultados: a seta para baixo na busca vai para as capas (o keyboard-keys.js)
-export const grid = (rs, o) => html`<ul class="cartazes" ?data-resultados=${o === 'busca'}>${rs.map((r, i) => poster(r, i, o))}</ul>`;
+// data-results: a seta para baixo na busca vai para as capas (o keyboard-keys.js)
+export const grid = (rs, o) => html`<ul class="posters" ?data-results=${o === 'busca'}>${rs.map((r, i) => poster(r, i, o))}</ul>`;
 // Uma fonte não respondeu e as outras sim: o que falta, em vez de um «Nada com esse nome» que não é verdade
-const addFailures = fs => !(fs || []).length ? '' : html`<div class="add-msg">${fs.map(f => html`<p class="lead">${f}</p>`)}<div class="acoes"><button class="btn out" data-a="add-de-novo">${ic('refresh', 'ic-s')}Tentar de novo</button></div></div>`;
+const addFailures = fs => !(fs || []).length ? '' : html`<div class="add-msg">${fs.map(f => html`<p class="lead">${f}</p>`)}<div class="actions"><button class="btn out" data-a="add-de-novo">${ic('refresh', 'ic-s')}Tentar de novo</button></div></div>`;
 export function addSheet() {
   const a = S.add, l = enabled();
   if (a.tipo && !l.includes(a.tipo)) a.tipo = '';
@@ -30,45 +30,45 @@ export function addSheet() {
   const withAI = iaOn() && !noKey && !search;
   /* O Escrever à mão, ao lado dos dois da IA, embaixo do que a busca achou e quando falta a conta */
   const byHand = html`<button class="btn out" data-a="add-mao">${ic('pencil', 'ic-s')}Escrever à mão</button>`;
-  const aiButtons = withAI ? html`<div class="acoes add-ia tres"><button class="btn out" data-a="add-colar" ?disabled=${a.lendo}>${ic('clipboard-paste', 'ic-s')}Colar mensagem</button><button class="btn out" data-a="add-ler" ?disabled=${a.lendo}>${ic('sparkles', 'ic-s')}Ler com IA</button>${byHand}</div><input type="file" id="add-ler-foto" accept="image/*" hidden>` : html`<div class="acoes add-ia">${byHand}</div>`;
+  const aiButtons = withAI ? html`<div class="actions add-ai three-cols"><button class="btn out" data-a="add-colar" ?disabled=${a.lendo}>${ic('clipboard-paste', 'ic-s')}Colar mensagem</button><button class="btn out" data-a="add-ler" ?disabled=${a.lendo}>${ic('sparkles', 'ic-s')}Ler com IA</button>${byHand}</div><input type="file" id="add-read-photo" accept="image/*" hidden>` : html`<div class="actions add-ai">${byHand}</div>`;
   const missingGame = a.tipo === 'jogo' || (!a.tipo && !l.some(isTV));
   // Sem a chave do TMDB e a conta do IGDB, em Tudo só os livros têm de onde vir
   const bookOnly = a.tipo === 'livro' || (l.length === 1 && l[0] === 'livro') || (!a.tipo && l.includes('livro') && !l.some(k => k !== 'livro' && hasSource(k)));
-  if (noKey) res = html`<p class="lead add-msg">${missingGame ? 'Falta a conta do IGDB.' : 'Falta a chave do TMDB.'}</p><div class="acoes"><button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${missingGame ? 'Conectar a conta' : 'Pôr a chave'}</button>${byHand}</div>`;
+  if (noKey) res = html`<p class="lead add-msg">${missingGame ? 'Falta a conta do IGDB.' : 'Falta a chave do TMDB.'}</p><div class="actions"><button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${missingGame ? 'Conectar a conta' : 'Pôr a chave'}</button>${byHand}</div>`;
   else if (search) {
     if (a.erro) res = html`<div class="add-msg">${again(a.erro, 'add-de-novo')}</div>`;
-    else if (!a.res) res = html`<p class="vazio add-msg">Procurando…</p>`;
+    else if (!a.res) res = html`<p class="empty-text add-msg">Procurando…</p>`;
     else {
-      res = a.res.length ? html`${grid(a.res, 'busca')}<div class="acoes mais-pe">${byHand}</div>` : (a.falhas || []).length ? '' : html`<div class="add-msg"><p class="lead">Nada com esse nome. ${bookOnly ? 'Tente outra palavra' : 'Tente o nome original'}.</p><div class="acoes dois"><button class="btn out" data-a="add-limpar">${ic('x', 'ic-s')}Limpar</button>${byHand}</div></div>`;
+      res = a.res.length ? html`${grid(a.res, 'busca')}<div class="actions more-footer">${byHand}</div>` : (a.falhas || []).length ? '' : html`<div class="add-msg"><p class="lead">Nada com esse nome. ${bookOnly ? 'Tente outra palavra' : 'Tente o nome original'}.</p><div class="actions two-cols"><button class="btn out" data-a="add-limpar">${ic('x', 'ic-s')}Limpar</button>${byHand}</div></div>`;
       res = doMerge(res, addFailures(a.falhas));
     }
   } else if (withAI && (a.lendo || a.lidos)) {
     const L = a.lidos;
-    res = chunks([aiButtons, a.lendo ? html`<p class="vazio add-msg">${a.lendo === 'foto' ? 'Lendo a foto…' : 'Lendo a mensagem…'}</p>`
-      : html`<p class="${L.res.length ? 'lead' : 'vazio'} add-msg add-lidos">${L.res.length ? `Achei ${L.res.length === 1 ? '1 título' : L.res.length + ' títulos'}` : 'Nenhum título achado'} ${L.de === 'foto' ? 'na foto' : 'na mensagem'}.</p>${L.res.length ? grid(L.res, 'lidos') : ''}
+    res = chunks([aiButtons, a.lendo ? html`<p class="empty-text add-msg">${a.lendo === 'foto' ? 'Lendo a foto…' : 'Lendo a mensagem…'}</p>`
+      : html`<p class="${L.res.length ? 'lead' : 'empty-text'} add-msg add-read">${L.res.length ? `Achei ${L.res.length === 1 ? '1 título' : L.res.length + ' títulos'}` : 'Nenhum título achado'} ${L.de === 'foto' ? 'na foto' : 'na mensagem'}.</p>${L.res.length ? grid(L.res, 'lidos') : ''}
           ${L.nao.length ? html`<p class="lead add-msg">Não achei: ${L.nao.join(', ')}. Procure pelo nome.</p>` : ''}
-          <div class="acoes mais-pe"><button class="btn out" data-a="add-lidos-x">${ic('list', 'ic-s')}Ver as listas prontas</button></div>`]);
+          <div class="actions more-footer"><button class="btn out" data-a="add-lidos-x">${ic('list', 'ic-s')}Ver as listas prontas</button></div>`]);
   } else if (bookOnly) {
     // os livros não têm listas prontas: o nome, o autor ou o código de barras (o ISBN). Sem https não há câmera ao vivo: a foto do código
     // (a câmera do celular abre do mesmo jeito) ou o número. Sem o texto da câmera
     const live = camCan();
     res = html`${aiButtons}
-        <div class="acoes add-cod${live ? ' dois' : ''}">${live ? html`<button class="btn out" data-a="add-foto">${ic('image', 'ic-s')}Foto do código</button><button class="btn pri" data-a="add-codigo">${ic('scan-barcode', 'ic-s')}Ler código de barras</button>` : html`<button class="btn pri" data-a="add-foto">${ic('camera', 'ic-s')}Foto do código</button>`}</div>
-        <input type="file" id="cod-foto" accept="image/*" capture="environment" hidden>
-        <p class="credito">Dados do ${site('https://books.google.com', 'Google Books')}, da ${site('https://brasilapi.com.br', 'BrasilAPI')} e da ${site('https://openlibrary.org', 'Open Library')}.</p>`;
+        <div class="actions add-code${live ? ' two-cols' : ''}">${live ? html`<button class="btn out" data-a="add-foto">${ic('image', 'ic-s')}Foto do código</button><button class="btn pri" data-a="add-codigo">${ic('scan-barcode', 'ic-s')}Ler código de barras</button>` : html`<button class="btn pri" data-a="add-foto">${ic('camera', 'ic-s')}Foto do código</button>`}</div>
+        <input type="file" id="code-photo" accept="image/*" capture="environment" hidden>
+        <p class="credit">Dados do ${site('https://books.google.com', 'Google Books')}, da ${site('https://brasilapi.com.br', 'BrasilAPI')} e da ${site('https://openlibrary.org', 'Open Library')}.</p>`;
   } else {
     const L = a.listas[a.lista + ':' + a.tipo];
     if (!allLists().some(([k]) => k === a.lista)) a.lista = 'alta';
     // a auditoria UX de 9/12: as listas prontas são uma escolha, botões com a borda de 50 px numa grade que quebra a linha (eram pílulas
     // pretas de 40 px cortadas na borda), a marcada na cor do app. Os botões de escolha dos filtros (o .fg-ops), até a borda também na
     // última linha
-    res = html`${aiButtons}<div class="fg"><div class="fg-ops listas-prontas" role="radiogroup" aria-label="Listas prontas">${allLists().map(([k, n, i]) => html`<button class="f-chip${a.lista === k ? ' on' : ''}" role="radio" aria-checked="${a.lista === k}" data-a="add-lista" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`)}</div></div>`;
-    if (!L || (!L.itens.length && L.carregando)) res = doMerge(res, html`<p class="vazio add-msg">Abrindo…</p>`);
+    res = html`${aiButtons}<div class="fg"><div class="fg-ops lists-ready" role="radiogroup" aria-label="Listas prontas">${allLists().map(([k, n, i]) => html`<button class="f-chip${a.lista === k ? ' on' : ''}" role="radio" aria-checked="${a.lista === k}" data-a="add-lista" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`)}</div></div>`;
+    if (!L || (!L.itens.length && L.carregando)) res = doMerge(res, html`<p class="empty-text add-msg">Abrindo…</p>`);
     else if (L.erro && !L.itens.length) res = doMerge(res, html`<div class="add-msg">${again(L.erro, 'add-de-novo')}</div>`);
-    else res = doMerge(res, grid(L.itens, 'lista'), addFailures(L.falhas), L.erro ? html`<p class="lead add-msg">${L.erro}</p>` : '', L.mais ? html`<div class="acoes mais-pe"><button class="btn out" data-a="add-mais" ?disabled=${L.carregando}>${ic('plus', 'ic-s')}Mostrar mais</button></div>` : '');
+    else res = doMerge(res, grid(L.itens, 'lista'), addFailures(L.falhas), L.erro ? html`<p class="lead add-msg">${L.erro}</p>` : '', L.mais ? html`<div class="actions more-footer"><button class="btn out" data-a="add-mais" ?disabled=${L.carregando}>${ic('plus', 'ic-s')}Mostrar mais</button></div>` : '');
     if (!L) loadList();
   }
-  return { titulo: 'Adicionar', icone: 'plus', alta: true, corpo: html`<label class="busca add-busca">${ic('search')}<input id="add-q" type="search" placeholder="Procurar" aria-label="${searchFor(a.tipo)}" .value=${valorVivo(a.q)} enterkeyhint="search" autocomplete="off" ?disabled=${noKey}>${a.q ? html`<button class="limpar" data-a="add-limpar" aria-label="Limpar">${ic('x', 'ic-s')}</button>` : ''}</label>
+  return { titulo: 'Adicionar', icone: 'plus', alta: true, corpo: html`<label class="search add-search">${ic('search')}<input id="add-q" type="search" placeholder="Procurar" aria-label="${searchFor(a.tipo)}" .value=${valorVivo(a.q)} enterkeyhint="search" autocomplete="off" ?disabled=${noKey}>${a.q ? html`<button class="clear" data-a="add-limpar" aria-label="Limpar">${ic('x', 'ic-s')}</button>` : ''}</label>
       ${sec}${res}` };
 }
 // O Colar mensagem abre por cima do Adicionar (o Voltar volta a ele); o Ler com IA manda o texto
@@ -95,9 +95,9 @@ export function speakSheet() {
   const fa = S.add.fala, isListening = fa === 'ouvindo';
   const state = fa === 'abrindo' ? 'Abrindo o microfone…' : isListening ? 'Ouvindo…' : fa === 'entendendo' ? 'Entendendo…' : 'Toque no microfone e fale';
   const hint = isListening ? 'Diga o nome do filme, da série, do jogo ou do livro e toque em Pronto.' : fa === 'entendendo' ? 'O que você falou abre no Adicionar, para conferir.' : '';
-  return { titulo: 'Falar', icone: 'mic', corpo: html`<div class="voz${isListening ? ' on' : ''}"><button type="button" class="voz-mic" id="voz-mic" data-a="voz-mic" aria-label="${isListening ? 'Pronto: buscar o que falei' : 'Começar a falar'}" ?disabled=${fa === 'abrindo' || fa === 'entendendo'}><span class="voz-anel" aria-hidden="true"></span>${ic('mic')}</button>
-      <p class="voz-estado" aria-live="polite">${state}</p><p class="voz-tempo" id="voz-tempo" .textContent=${live(isListening ? speechTime() : '')}></p>${hint ? html`<p class="voz-dica">${hint}</p>` : ''}</div>`,
-    pe: html`<button class="btn pri" id="voz-pronto" data-a="voz-pronto" ?disabled=${!isListening}>${ic('check', 'ic-s')}Pronto</button>` };
+  return { titulo: 'Falar', icone: 'mic', corpo: html`<div class="speech${isListening ? ' on' : ''}"><button type="button" class="speech-mic" id="speech-mic" data-a="voz-mic" aria-label="${isListening ? 'Pronto: buscar o que falei' : 'Começar a falar'}" ?disabled=${fa === 'abrindo' || fa === 'entendendo'}><span class="speech-ring" aria-hidden="true"></span>${ic('mic')}</button>
+      <p class="speech-state" aria-live="polite">${state}</p><p class="speech-time" id="speech-time" .textContent=${live(isListening ? speechTime() : '')}></p>${hint ? html`<p class="speech-tip">${hint}</p>` : ''}</div>`,
+    pe: html`<button class="btn pri" id="speech-ready" data-a="voz-pronto" ?disabled=${!isListening}>${ic('check', 'ic-s')}Pronto</button>` };
 }
 export function openSpeak() {
   S.add = { q: '', tipo: screenKind(), res: null, erro: '', buscando: false, lista: stored('odisseia-lista') || 'alta', listas: {}, fala: '' };
@@ -110,5 +110,5 @@ export function whereChoices(t) {
   const jg = t.tipo === 'jogo', o = t.onde || {};
   const ops = jg ? (t.plataformas || []) : [...new Set([...(o.assinatura || []), ...(o.gratis || [])])];
   if (ops.length < 2) return '';
-  return html`<p class="onde-dica">${jg ? 'Onde a casa joga' : 'Onde a casa assiste'}: toque para marcar.</p><div class="escolhas">${ops.map(p => html`<button class="escolha${t.plataforma === p ? ' on' : ''}" data-a="plataforma" data-v="${p}" aria-pressed="${t.plataforma === p}">${ic(t.plataforma === p ? 'check' : jg ? 'gamepad' : 'tv', 'ic-s')}${p}</button>`)}</div>`;
+  return html`<p class="where-tip">${jg ? 'Onde a casa joga' : 'Onde a casa assiste'}: toque para marcar.</p><div class="choices">${ops.map(p => html`<button class="choice${t.plataforma === p ? ' on' : ''}" data-a="plataforma" data-v="${p}" aria-pressed="${t.plataforma === p}">${ic(t.plataforma === p ? 'check' : jg ? 'gamepad' : 'tv', 'ic-s')}${p}</button>`)}</div>`;
 }

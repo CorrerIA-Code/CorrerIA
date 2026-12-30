@@ -60,73 +60,73 @@ export function buildEntryForm() {
   const dc = onCard && f.pago && f.faturaPaga && f.faturaPaga[0] === paidKey(f) ? f.faturaPaga[1] : cashDate({ data: f.data, conta: f.conta, cartao: onCard, grupo: f.grupo, parcela: f.parcela });
   if (!f.pagoMexido) f.pago = !f.id && !rec && f.aporte ? false : dc <= hj;
   const r = f.recorrencia ? S.d.recorrencias.find(x => x.id === f.recorrencia) : null;
-  const err = k => classes({ erro: f.erros[k] });
-  const msg = k => f.erros[k] ? html`<div class="msg-erro">${f.erros[k]}</div>` : '';
+  const err = k => classes({ error: f.erros[k] });
+  const msg = k => f.erros[k] ? html`<div class="msg-error">${f.erros[k]}</div>` : '';
   const apo = !rec && !!f.aporte;
   const title = f.ajuste ? 'Ajuste de saldo' : f.confirmando ? 'Confirmar recebimento' : f.id ? (rec ? 'Recebimento' : apo ? 'Aporte' : 'Despesa') : (rec ? 'Novo recebimento' : apo ? 'Novo aporte' : 'Nova despesa');
   // Em toda janela, o nome (aqui, a Descrição) antes do Trazer e do resto
   const sugest = [...new Set(S.d.lancamentos.filter(l => l.tipo === f.tipo && !l.ajuste).map(l => l.descricao))].slice(-60);
-  let c = doMerge(html`<div class="campo"><label for="lf-desc">Descrição</label><textarea id="lf-desc" class="inp grow" rows="1" data-lf="descricao" placeholder="${rec ? 'Ex.: Salário, Pix do João' : apo ? 'Ex.: Aporte nos investimentos, Tesouro do mês' : 'Ex.: Mercado, Aluguel, iFood'}" data-sug="dl-desc" autocomplete="off" .value=${valorVivo(f.descricao)}></textarea>
+  let c = doMerge(html`<div class="form-field"><label for="lf-desc">Descrição</label><textarea id="lf-desc" class="inp grow" rows="1" data-lf="descricao" placeholder="${rec ? 'Ex.: Salário, Pix do João' : apo ? 'Ex.: Aporte nos investimentos, Tesouro do mês' : 'Ex.: Mercado, Aluguel, iFood'}" data-sug="dl-desc" autocomplete="off" .value=${valorVivo(f.descricao)}></textarea>
     <datalist id="dl-desc">${sugest.map(n => html`<option value="${n}">`)}</datalist></div>`);
   // Também no Novo aporte (a leitura do caixa já entende «apliquei 500 no CDB»: a saída como aporte e o investimento)
   c = doMerge(c, (!f.id && !f.ajuste) ? tilesAI('caixa') : '');
   if (!f.id) {
     // Toda escolha num campo com título
-    c = doMerge(c, html`<div class="campo"><div class="lbl">Tipo</div><div class="seg tipo-seg" style="margin:0"><button class="${!rec && !apo ? 'on sai-on' : ''}" data-a="lf-tipo" data-v="despesa">${ic('minus', 'ic-s')}Despesa</button>
-      <button class="${rec ? 'on ent-on' : ''}" data-a="lf-tipo" data-v="receita">${ic('plus', 'ic-s')}Recebimento</button>
-      <button class="${apo ? 'on apo-on' : ''}" data-a="lf-tipo" data-v="aporte">${ic('wallet', 'ic-s')}Aporte</button></div></div>`);
-    c = doMerge(c, apo ? html`<div class="aviso-fixo">${ic('wallet', 'ic-s')}<span>${repeatsRecurring(f) ? 'Entra no aporte por mês da projeção.' : 'Para entrar na projeção, escolha Todo mês.'}</span></div>` : '');
+    c = doMerge(c, html`<div class="form-field"><div class="lbl">Tipo</div><div class="seg kind-seg" style="margin:0"><button class="${!rec && !apo ? 'on out-on' : ''}" data-a="lf-tipo" data-v="despesa">${ic('minus', 'ic-s')}Despesa</button>
+      <button class="${rec ? 'on incoming-on' : ''}" data-a="lf-tipo" data-v="receita">${ic('plus', 'ic-s')}Recebimento</button>
+      <button class="${apo ? 'on contribution-on' : ''}" data-a="lf-tipo" data-v="aporte">${ic('wallet', 'ic-s')}Aporte</button></div></div>`);
+    c = doMerge(c, apo ? html`<div class="notice-fixed">${ic('wallet', 'ic-s')}<span>${repeatsRecurring(f) ? 'Entra no aporte por mês da projeção.' : 'Para entrar na projeção, escolha Todo mês.'}</span></div>` : '');
   }
   const namesR = r && recurringNames(recurringMonths(r));
-  if (r && r.aporte) c = doMerge(c, html`<div class="aviso-fixo">${ic('wallet', 'ic-s')}<span>Aporte nos seus investimentos, ${whenRecurring(r)}${fdsTxt(r)}. Valor de cada ${recurringMonths(r) > 1 ? 'vez' : 'mês'}: ${brl(r.valor)}. Entra no aporte por mês da projeção, na aba Invest.</span></div>`);
-  else if (r && r.vinculo && !rec) c = doMerge(c, html`<div class="aviso-fixo">${ic('repeat', 'ic-s')}<span>Gasto fixo, descontado de ${recById().get(r.vinculo)?.descricao || 'um recebimento'} ${everyTxt(recurringMonths(r))}. Valor de cada ${recurringMonths(r) > 1 ? 'vez' : 'mês'}: ${brl(r.valor)}.</span></div>`);
-  else c = doMerge(c, r ? html`<div class="aviso-fixo">${ic('repeat', 'ic-s')}<span>${rec ? 'Recebimento' : 'Gasto'} fixo, ${whenRecurring(r)}${fdsTxt(r)}. ${!rec && r.id === S.luzFixo ? 'O valor vem do consumo de energia.' : rec && hoursCfg().ligado && r.id === hoursCfg().fixo ? 'O valor vem das horas que você lança.' : `Valor de cada ${recurringMonths(r) > 1 ? 'vez' : 'mês'}: ${brl(r.valor)}.`} ${f.virtual ? `Falta confirmar ${namesR[3]}.` : ''}</span></div>` : '');
-  c = doMerge(c, f.parcela ? html`<div class="aviso-fixo">${ic('calendar', 'ic-s')}<span>Parcela ${f.parcela}</span></div>` : '');
+  if (r && r.aporte) c = doMerge(c, html`<div class="notice-fixed">${ic('wallet', 'ic-s')}<span>Aporte nos seus investimentos, ${whenRecurring(r)}${fdsTxt(r)}. Valor de cada ${recurringMonths(r) > 1 ? 'vez' : 'mês'}: ${brl(r.valor)}. Entra no aporte por mês da projeção, na aba Invest.</span></div>`);
+  else if (r && r.vinculo && !rec) c = doMerge(c, html`<div class="notice-fixed">${ic('repeat', 'ic-s')}<span>Gasto fixo, descontado de ${recById().get(r.vinculo)?.descricao || 'um recebimento'} ${everyTxt(recurringMonths(r))}. Valor de cada ${recurringMonths(r) > 1 ? 'vez' : 'mês'}: ${brl(r.valor)}.</span></div>`);
+  else c = doMerge(c, r ? html`<div class="notice-fixed">${ic('repeat', 'ic-s')}<span>${rec ? 'Recebimento' : 'Gasto'} fixo, ${whenRecurring(r)}${fdsTxt(r)}. ${!rec && r.id === S.luzFixo ? 'O valor vem do consumo de energia.' : rec && hoursCfg().ligado && r.id === hoursCfg().fixo ? 'O valor vem das horas que você lança.' : `Valor de cada ${recurringMonths(r) > 1 ? 'vez' : 'mês'}: ${brl(r.valor)}.`} ${f.virtual ? `Falta confirmar ${namesR[3]}.` : ''}</span></div>` : '');
+  c = doMerge(c, f.parcela ? html`<div class="notice-fixed">${ic('calendar', 'ic-s')}<span>Parcela ${f.parcela}</span></div>` : '');
   const otherOnes = purchaseParts(S.d, f).filter(l => l.id !== f.id);
-  c = doMerge(c, (f.compra && otherOnes.length) ? html`<div class="aviso-fixo">${ic('receipt', 'ic-s')}<span>P${partText(f).slice(1)}, com ${joinAnd(otherOnes.map(l => `${catOf(l.categoria)?.nome || 'Sem categoria'} (${brl(+l.valor || 0)})`))}. O dia, a conta e o pagamento mudam nas ${otherOnes.length + 1} partes.</span></div>` : '');
+  c = doMerge(c, (f.compra && otherOnes.length) ? html`<div class="notice-fixed">${ic('receipt', 'ic-s')}<span>P${partText(f).slice(1)}, com ${joinAnd(otherOnes.map(l => `${catOf(l.categoria)?.nome || 'Sem categoria'} (${brl(+l.valor || 0)})`))}. O dia, a conta e o pagamento mudam nas ${otherOnes.length + 1} partes.</span></div>` : '');
   const withParts = false;
   const grossTxt = rec && (f.descontos.length || f.descAberto) ? 'bruto' : '';
   const amountLabel = f.repete === 'parcelado' ? 'Valor total' : withParts ? 'Bruto (soma dos créditos)'
     : ['Valor', grossTxt, r ? namesR[0] : ''].filter(Boolean).join(' ');
   c = doMerge(c, withParts
-    ? html`<div class="campo"><div class="lbl">${amountLabel}</div><div class="pref grande lido"><span>R$</span><b id="lf-bruto" .textContent=${live(NF2.format(sumParts(f.partes)))}></b></div>${msg('valor')}</div>`
+    ? html`<div class="form-field"><div class="lbl">${amountLabel}</div><div class="prefix large read"><span>R$</span><b id="lf-gross" .textContent=${live(NF2.format(sumParts(f.partes)))}></b></div>${msg('valor')}</div>`
     : lockedElectricity(f)
-      ? html`<div class="campo lf-luz"><label for="lf-valor">${amountLabel}</label><div class="pref grande travado"><span>R$</span><input id="lf-valor" readonly aria-readonly="true" inputmode="none" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00">${ic('lock', 'ic-s')}</div>
-        <div class="ajuda com-ic">${ic('zap', 'ic-s')}<span>${(f.competencia || '') > ymToday() ? 'Estimativa pelo consumo deste mês. O valor entra sozinho quando o mês começar.' : 'Vem do consumo de energia e muda sozinho.'} Para pôr o valor da conta, marque como pago.</span></div></div>`
+      ? html`<div class="form-field lf-power"><label for="lf-value">${amountLabel}</label><div class="prefix large is-locked"><span>R$</span><input id="lf-value" readonly aria-readonly="true" inputmode="none" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00">${ic('lock', 'ic-s')}</div>
+        <div class="help-text with-ic">${ic('zap', 'ic-s')}<span>${(f.competencia || '') > ymToday() ? 'Estimativa pelo consumo deste mês. O valor entra sozinho quando o mês começar.' : 'Vem do consumo de energia e muda sozinho.'} Para pôr o valor da conta, marque como pago.</span></div></div>`
     : isHourLocked(f)
-      ? html`<div class="campo lf-luz lf-hora"><label for="lf-valor">${amountLabel}</label><div class="pref grande travado"><span>R$</span><input id="lf-valor" readonly aria-readonly="true" inputmode="none" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00">${ic('lock', 'ic-s')}</div>
-        <div class="ajuda com-ic">${ic('clock', 'ic-s')}<span>${helpTime(f)}</span></div></div>`
-      : html`<div class="campo"><label for="lf-valor">${amountLabel}</label><div class="pref grande" ${err('valor')}><span>R$</span><input id="lf-valor" data-lf="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00"></div>${msg('valor')}</div>`);
+      ? html`<div class="form-field lf-power lf-time"><label for="lf-value">${amountLabel}</label><div class="prefix large is-locked"><span>R$</span><input id="lf-value" readonly aria-readonly="true" inputmode="none" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00">${ic('lock', 'ic-s')}</div>
+        <div class="help-text with-ic">${ic('clock', 'ic-s')}<span>${helpTime(f)}</span></div></div>`
+      : html`<div class="form-field"><label for="lf-value">${amountLabel}</label><div class="prefix large" ${err('valor')}><span>R$</span><input id="lf-value" data-lf="valor" aria-required="true" inputmode="numeric" .value=${valorVivo(f.valor ? NF2.format(f.valor) : '')} placeholder="0,00"></div>${msg('valor')}</div>`);
   if (!f.ajuste && !apo) {
     let inside = html`<div class="lbl">Categoria</div><div class="chips" style="margin:0">${cats.map(k =>
-      html`<button class="chip${f.categoria === k.id ? ' on' : ''}" data-a="lf-set" data-k="categoria" data-v="${k.id}" style="--c:${colorOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${k.nome}</button>`)}</div>`;
+      html`<button class="chip${f.categoria === k.id ? ' on' : ''}" data-a="lf-set" data-k="categoria" data-v="${k.id}" style="--c:${colorOk(k.cor) || '#B5B9C2'}"><span class="boleto"></span>${k.nome}</button>`)}</div>`;
     // Sem o + Categoria; a categoria nova é criada em Mais › Categorias
-    c = doMerge(c, html`<div class="campo">${inside}</div>`);
+    c = doMerge(c, html`<div class="form-field">${inside}</div>`);
   }
   // Os Descontos na fonte só valem no Salário, então vêm logo depois da Categoria
   c = doMerge(c, discountsSection(f));
   c = doMerge(c, dateField('lf-data', f.gratisOn && canBeFree(f) ? 'O teste acaba em' : onCard ? (rec ? 'Data do estorno' : 'Data da compra') : 'Data', f.data, { 'data-lf': 'data' }, { tipo: 'livre' }), msg('data'), r && !f.ajuste ? weekendField(f, r) : '', html`
-    <div class="campo"><div class="lbl">Situação</div>${linkRef ? html`<p class="vinc-st">${ic('repeat', 'ic-s')}Baixa com ${linkRef.descricao}</p>` : html`<div class="seg mini" style="margin:0">
+    <div class="form-field"><div class="lbl">Situação</div>${linkRef ? html`<p class="linked-st">${ic('repeat', 'ic-s')}Baixa com ${linkRef.descricao}</p>` : html`<div class="seg mini" style="margin:0">
       <button class="${f.pago ? 'on' : ''}" data-a="lf-pago" data-v="1">${ic('check', 'ic-s')}${rec ? (onCard ? 'Descontado' : 'Recebido') : apo ? 'Aplicado' : 'Pago'}</button>
       <button class="${!f.pago ? 'on' : ''}" data-a="lf-pago" data-v="">${ic('clock', 'ic-s')}${rec ? (onCard ? 'A descontar' : 'A receber') : apo ? 'A aplicar' : 'A pagar'}</button></div>`}${helpUndoContribution(f)}</div>`);
   c = doMerge(c, (apo && f.pago && !f.pagoOrig) ? contributionInvestField(f) : '');
   const recurringRecs = rec || apo || f.ajuste ? [] : recurringReceipts();
   if (recurringRecs.length || linkRef) {
-    c = doMerge(c, html`<div class="campo"><label for="lf-vinc">Descontado de</label><select id="lf-vinc" class="inp" data-lfv="1">
+    c = doMerge(c, html`<div class="form-field"><label for="lf-linked">Descontado de</label><select id="lf-linked" class="inp" data-lfv="1">
       <option value="">Nenhum recebimento</option>${recurringRecs.map(x => html`<option value="${x.id}" .selected=${live(f.vinculo === x.id)}>${x.descricao} (dia ${x.dia})</option>`)}</select>
-      ${linkRef ? html`<div class="ajuda">Fica pago junto com ${linkRef.descricao}.</div>` : ''}</div>`);
+      ${linkRef ? html`<div class="help-text">Fica pago junto com ${linkRef.descricao}.</div>` : ''}</div>`);
   }
   if (!linkRef) {
-  c = doMerge(c, html`<div class="campo"><div class="lbl">${rec ? 'Onde entrou' : apo ? 'De onde sai' : 'Como pagou'}</div><div class="chips" style="margin:0">
+  c = doMerge(c, html`<div class="form-field"><div class="lbl">${rec ? 'Onde entrou' : apo ? 'De onde sai' : 'Como pagou'}</div><div class="chips" style="margin:0">
     <button class="chip${!f.conta ? ' on' : ''}" data-a="lf-conta" data-v="">${ic('x', 'ic-s')}Sem conta</button>
-    ${accounts().map(k => html`<button class="chip${f.conta === k.id ? ' on' : ''}" data-a="lf-conta" data-v="${k.id}" style="--c:${colorOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${accountName(k)}</button>`)}</div></div>`);
+    ${accounts().map(k => html`<button class="chip${f.conta === k.id ? ' on' : ''}" data-a="lf-conta" data-v="${k.id}" style="--c:${colorOk(k.cor) || '#B5B9C2'}"><span class="boleto"></span>${accountName(k)}</button>`)}</div></div>`);
   // O débito ou o cartão num campo à parte, com o título. No recebimento, o mesmo campo diz se entrou na conta ou se é o estorno de uma
   // compra no cartão
   if (!apo && account?.cartao && !(rec && (f.ajuste || r))) {
     let dentro2 = doMerge(html`<div class="lbl">${rec ? 'Na conta ou na fatura' : 'Com qual cartão'}</div><div class="seg mini" style="margin:0"><button class="${!f.cartao ? 'on' : ''}" data-a="lf-cartao" data-v="">${ic('wallet', 'ic-s')}${rec ? 'Entrou na conta' : noCard(account)}</button>
       <button class="${f.cartao ? 'on' : ''}" data-a="lf-cartao" data-v="1">${ic('card', 'ic-s')}${rec ? 'Estorno na fatura' : 'Cartão de crédito'}</button></div>`);
-    dentro2 = doMerge(dentro2, onCard ? html`<div class="ajuda">${rec ? 'Desconta da' : 'Entra na'} fatura que vence em <b>${fData(pData(dc))}</b> (fecha dia ${account.fechamento}, vence dia ${account.vencimento}).</div>` : '');
-    c = doMerge(c, html`<div class="campo lf-cartao-campo">${dentro2}</div>`);
+    dentro2 = doMerge(dentro2, onCard ? html`<div class="help-text">${rec ? 'Desconta da' : 'Entra na'} fatura que vence em <b>${fData(pData(dc))}</b> (fecha dia ${account.fechamento}, vence dia ${account.vencimento}).</div>` : '');
+    c = doMerge(c, html`<div class="form-field lf-card-field">${dentro2}</div>`);
   }
   }
   if (!f.id) {
@@ -137,27 +137,27 @@ export function buildEntryForm() {
       <button class="${f.repete === 'anual' ? 'on' : ''}" data-a="lf-set" data-k="repete" data-v="anual">${ic('repeat')}Todo ano</button>
       <button class="${f.repete === 'parcelado' ? 'on' : ''}" data-a="lf-set" data-k="repete" data-v="parcelado">${ic('card')}Parcelado</button>
       ${btOther(other, { 'data-a': 'lf-set', 'data-k': 'repete', 'data-v': 'meses' }, nEach && capitalize(everyTxt(nEach)))}</div>`);
-    dentro3 = doMerge(dentro3, (f.repete === 'mensal') ? html`<div class="ajuda">Todo dia ${+f.data.slice(8, 10)}, a partir de ${LONG_MONTHS[+f.data.slice(5, 7) - 1]}.</div>` : '');
-    dentro3 = doMerge(dentro3, (f.repete === 'anual') ? html`<div class="ajuda">Todo ano em ${+f.data.slice(8, 10)} de ${LONG_MONTHS[+f.data.slice(5, 7) - 1]}.</div>` : '');
+    dentro3 = doMerge(dentro3, (f.repete === 'mensal') ? html`<div class="help-text">Todo dia ${+f.data.slice(8, 10)}, a partir de ${LONG_MONTHS[+f.data.slice(5, 7) - 1]}.</div>` : '');
+    dentro3 = doMerge(dentro3, (f.repete === 'anual') ? html`<div class="help-text">Todo ano em ${+f.data.slice(8, 10)} de ${LONG_MONTHS[+f.data.slice(5, 7) - 1]}.</div>` : '');
     dentro3 = doMerge(dentro3, other ? otherForm(f, 'lf', 'lf-set', ['meses', 'anos'], { erro: f.erros.cada, ajuda: nEach && pData(f.data) ? `Depois desta, em ${longDayText(sumMonths(f.data, nEach))}.` : '' }) : '');
     if (f.repete === 'parcelado') {
       const n = +f.vezes || 0;
-      dentro3 = doMerge(dentro3, html`<div class="duo duo-vezes"><div class="pref" ${err('vezes')}><input data-lf="vezes" inputmode="numeric" .value=${valorVivo(f.vezes || '')} placeholder="10"><span>vezes</span></div>
-        <div class="ajuda" style="margin:0;align-self:center">${n >= 2 && f.valor ? html`${n}x de <b>${brl(installmentOf(f.valor, n))}</b>` : ''}</div></div>${msg('vezes')}
-        ${rec || apo ? '' : html`<button class="btn out larga lf-avista" data-a="lf-avista">${ic('percent')}À vista ou parcelado?</button>`}`);
+      dentro3 = doMerge(dentro3, html`<div class="duo duo-times"><div class="prefix" ${err('vezes')}><input data-lf="vezes" inputmode="numeric" .value=${valorVivo(f.vezes || '')} placeholder="10"><span>vezes</span></div>
+        <div class="help-text" style="margin:0;align-self:center">${n >= 2 && f.valor ? html`${n}x de <b>${brl(installmentOf(f.valor, n))}</b>` : ''}</div></div>${msg('vezes')}
+        ${rec || apo ? '' : html`<button class="btn out is-wide lf-cash-price" data-a="lf-avista">${ic('percent')}À vista ou parcelado?</button>`}`);
     }
-    c = doMerge(c, html`<div class="campo">${dentro3}</div>`);
+    c = doMerge(c, html`<div class="form-field">${dentro3}</div>`);
     c = doMerge(c, repeatsRecurring(f) ? weekendField(f, null) : '');
   }
   c = doMerge(c, (!rec && !apo && !f.ajuste && !linkRef && !onCard && (!f.id || !f.pago)) ? codeField(f) : '');
-  c = doMerge(c, html`<div class="campo">${obsButton(f, 'lf-obs')}
-    ${f.obsAberta ? html`<textarea class="inp obs-txt" data-lf="obs" rows="3" placeholder="Algo para lembrar" .value=${valorVivo(f.obs)}></textarea>` : ''}</div>`);
+  c = doMerge(c, html`<div class="form-field">${obsButton(f, 'lf-obs')}
+    ${f.obsAberta ? html`<textarea class="inp remark-txt" data-lf="obs" rows="3" placeholder="Algo para lembrar" .value=${valorVivo(f.obs)}></textarea>` : ''}</div>`);
   c = doMerge(c, (!rec && !apo && !f.ajuste) ? entryOptions(f) : '');
   // um gasto fixo, como uma assinatura, também dá benefícios. O Identificar só no fixo da categoria Assinaturas; o Ver os benefícios, também noutro
   // fixo que já tem algum
   if (r && !rec && !r.aporte && iaOn()) {
     const assets = assetButton('fixo:' + r.id, isSubscription(f.categoria));
-    c = doMerge(c, assets ? html`<div class="campo">${assets}</div>` : '');
+    c = doMerge(c, assets ? html`<div class="form-field">${assets}</div>` : '');
   }
   const lix = f.id ? trashFooter('lf-excluir') : '';
   let foot;

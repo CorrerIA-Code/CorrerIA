@@ -86,7 +86,7 @@ class ScreenTest(Screen):
         self.open_(base(bancos=[]))
         self.addCleanup(self.js, "(T.useOutsideRules(null), T.S.bancosBr = null, true)")
         self.js("(T.useOutsideRules({ common_banks: a }), T.S.bancosBr = null, T.openBank(null), true)", {"bancos": [*BANKS["bancos"], MOON], "sugestoes": ["Banco Lua", *BANKS["sugestoes"]]})
-        self.assertEqual(self.pg.inner_text(".banco-sug .chip >> nth=0").strip(), "Banco Lua")
+        self.assertEqual(self.pg.inner_text(".bank-sug .chip >> nth=0").strip(), "Banco Lua")
         self.assertEqual(self.js("[T.readyPage('Lua'), T.brBankByName('Banco Lua').codigo]"), [MOON["ofertas"], "999"])
 
 

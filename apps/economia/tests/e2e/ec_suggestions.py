@@ -24,8 +24,8 @@ async def options(pg):
 
 
 async def types(pg, text):
-    await pg.fill("#novoItem", "")
-    await pg.locator("#novoItem").press_sequentially(text, delay=30)
+    await pg.fill("#new-item", "")
+    await pg.locator("#new-item").press_sequentially(text, delay=30)
 
 
 async def main():
@@ -41,7 +41,7 @@ async def main():
                 await pg.click('.tabbar [data-view="lista"]')
                 await pg.wait_for_timeout(300)
                 await new_entry(pg)  # A janela Novo item
-                await pg.click("#novoItem")
+                await pg.click("#new-item")
                 check(await pg.locator(".sug-box").count() == 0, f"[{width}] sem nada digitado, nenhuma sugestão")
                 await types(pg, "a")
                 await pg.wait_for_timeout(400)
@@ -51,18 +51,18 @@ async def main():
                 ops = await options(pg)
                 check(ops[:3] == ["Arroz cateto", "Arroz branco", "Arroz parboilizado"] and "Arroz integral" not in ops and "Arroz agulhinha" in ops,
                       f"[{width}] o do histórico primeiro, depois os das lojas, sem marca, e os da lista pronta (1.33.0); o Arroz integral já está na lista ({ops})")
-                box = await pg.evaluate("""() => { const f = document.getElementById('novoItem').getBoundingClientRect(), s = document.querySelector('.sug-box');
+                box = await pg.evaluate("""() => { const f = document.getElementById('new-item').getBoundingClientRect(), s = document.querySelector('.sug-box');
                   return { abaixo: s.getBoundingClientRect().top >= f.bottom - 6, depois: s.previousElementSibling.id, largura: Math.round(s.getBoundingClientRect().width),
                            cabe: document.documentElement.scrollWidth <= innerWidth }; }""")
-                check(box["abaixo"] and box["depois"] == "novoItem" and box["cabe"], f"[{width}] a lista logo abaixo do campo, sem passar da tela ({box})")
+                check(box["abaixo"] and box["depois"] == "new-item" and box["cabe"], f"[{width}] a lista logo abaixo do campo, sem passar da tela ({box})")
                 await pg.wait_for_timeout(600)  # a rolagem até a lista
-                vis = await pg.evaluate("() => { const s = document.querySelector('.sug-box').getBoundingClientRect(), t = document.getElementById('jnCorpo').getBoundingClientRect(); return [Math.round(s.bottom), Math.round(t.bottom)]; }")
+                vis = await pg.evaluate("() => { const s = document.querySelector('.sug-box').getBoundingClientRect(), t = document.getElementById('window-body').getBoundingClientRect(); return [Math.round(s.bottom), Math.round(t.bottom)]; }")
                 check(vis[0] <= vis[1], f"[{width}] a lista aparece inteira, dentro da janela (o corpo dela rola) ({vis})")
                 await shot(pg, f"sugestoes-{width}")
                 # tocar numa preenche o campo e fecha
                 await pg.locator(".sug-op", has_text="Arroz parboilizado").click()
                 await pg.wait_for_timeout(500)
-                check(await pg.input_value("#novoItem") == "Arroz parboilizado" and await pg.locator(".sug-box").count() == 0,
+                check(await pg.input_value("#new-item") == "Arroz parboilizado" and await pg.locator(".sug-box").count() == 0,
                       f"[{width}] tocar preenche o campo e fecha a lista")
                 # a palavra que está sendo digitada completa, com o acento das lojas
                 await types(pg, "sab")
@@ -70,7 +70,7 @@ async def main():
                 check((await options(pg))[:2] == ["Sabão", "Sabão em pó"], f"[{width}] sab → Sabão, Sabão em pó, depois a lista pronta ({await options(pg)})")
                 await pg.locator(".sug-op", has_text="Sabão em pó").click()
                 item = f"Sabão em pó {1 if width == 390 else 2} kg"  # o tamanho a pessoa escreve depois
-                await pg.locator("#novoItem").press_sequentially(item[len("Sabão em pó"):], delay=30)
+                await pg.locator("#new-item").press_sequentially(item[len("Sabão em pó"):], delay=30)
                 await pg.wait_for_timeout(500)
                 await pg.click("#addOk")
                 await pg.wait_for_timeout(500)

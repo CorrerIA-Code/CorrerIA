@@ -297,7 +297,7 @@ const colorOf = (id) => PALETTE[id] || DEFAULT_COLOR;
 
 /** The numbers at the top (each one a card of its own, the bad one in red), as in Mais › Gráficos. */
 const numbersHtml = (numbers) =>
-  `<div class="resumo">${numbers.map((n) => `<div class="${n.ruim ? "late" : ""}" data-n="${n.id}"><span class="hic">${svg(n.ic)}</span><span class="rt">${esc(n.titulo)}</span><b>${esc(n.valor)}</b><small>${esc(n.nota)}</small></div>`).join("")}</div>`;
+  `<div class="overview">${numbers.map((n) => `<div class="${n.ruim ? "late" : ""}" data-n="${n.id}"><span class="hic">${svg(n.ic)}</span><span class="rt">${esc(n.titulo)}</span><b>${esc(n.valor)}</b><small>${esc(n.nota)}</small></div>`).join("")}</div>`;
 
 /** The Hábito de escrita: 16 weeks, a column each (Sunday on top), the darker the more sheets written that day. */
 const calHtml = (c) =>
@@ -318,7 +318,7 @@ function chartHtml(c) {
   let body;
   if (c.tipo === "calendario") body = calHtml(c);
   else if (c.tipo === "colunas") body = colsHtml(c);
-  else if (!c.linhas.length) body = `<p class="vazio">${esc(c.vazio)}</p>`;
+  else if (!c.linhas.length) body = `<p class="empty-text">${esc(c.vazio)}</p>`;
   else {
     const max = Math.max(1, ...c.linhas.map((x) => x.valor));
     body =
@@ -367,8 +367,8 @@ export const emojiScript = (stillMissing) =>
   "}catch(e){fim()}})();";
 
 /** The mark of CorrerIA Code (as in Mais › Sobre). */
-const BRAND = `<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M${ZAP.map((p) => p.join(" ")).join("L")}Z"/></svg></span>` +
-  `<span><b class="nome">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>`;
+const BRAND = `<footer class="brand-mark"><span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M${ZAP.map((p) => p.join(" ")).join("L")}Z"/></svg></span>` +
+  `<span><b class="name">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>`;
 
 // The choice of the page is kept for the next time (the app opens the report with it): memoria.relatorio
 const CHOOSE =
@@ -405,81 +405,81 @@ const query = (rep, extra = {}) => {
  * os números saíam na letra larga do sistema), e o texto e os cinzas dele.
  */
 const appFont = (css) => css.replaceAll('"Barlow Condensed",Barlow', '"MM Barlow Condensed","MM Barlow"').replaceAll(" Barlow,sans-serif", ' "MM Barlow",sans-serif');
-const DO_APP = "--bg:var(--rv-bg);--card:var(--rv-surface);--fg:var(--rv-text);--mut:var(--rv-muted);--linha:var(--rv-line);--borda:var(--rv-line-strong);--late:var(--rv-late);--at:var(--rv-accent-ink)";
+const DO_APP = "--bg:var(--rv-bg);--card:var(--rv-surface);--fg:var(--rv-text);--mut:var(--rv-muted);--rule-line:var(--rv-line);--border:var(--rv-line-strong);--late:var(--rv-late);--at:var(--rv-accent-ink)";
 /** O fundo das barras e dos dias sem escrita: o texto bem claro, como nos Gráficos do app (era um azulado). */
-const BACKGROUND = "--linha2:color-mix(in srgb,var(--fg) 8%,transparent)";
+const BACKGROUND = "--rule-line-2:color-mix(in srgb,var(--fg) 8%,transparent)";
 
 /**
  * The look of the report (the header, the charts, the blocks and the mark), the same on the page and on the screen of the app (the report is a
  * screen of the app, the part of the page inside it); the colors of the text between.
  */
-const CSS_A = `.cab{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--linha);border-left:6px solid var(--a);border-radius:16px;padding:16px 18px;margin-bottom:18px}
-.cab .ic{width:52px;height:52px;flex:none;color:var(--fg)}
-.cab .app{font:600 13.5px/1.2 Barlow,sans-serif;color:var(--mut)}
-.cab .app .wm{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);letter-spacing:.01em}
-.cab .app .wm b{color:var(--at)}
-.cab h1{font:700 30px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0 4px;letter-spacing:-.01em}
-.cab p{margin:0;color:var(--mut);font-size:13.5px}
-section{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:6px 16px 10px;margin-top:18px}
+const CSS_A = `.header{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--rule-line);border-left:6px solid var(--a);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.header .ic{width:52px;height:52px;flex:none;color:var(--fg)}
+.header .app{font:600 13.5px/1.2 Barlow,sans-serif;color:var(--mut)}
+.header .app .wm{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);letter-spacing:.01em}
+.header .app .wm b{color:var(--at)}
+.header h1{font:700 30px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0 4px;letter-spacing:-.01em}
+.header p{margin:0;color:var(--mut);font-size:13.5px}
+section{background:var(--card);border:1px solid var(--rule-line);border-radius:16px;padding:6px 16px 10px;margin-top:18px}
 h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;border-bottom:2px solid var(--b,var(--a));padding:8px 0 6px;margin:0 0 4px}
 h2 span{font:700 20px/1.2 "Barlow Condensed",Barlow,sans-serif}
 h2 small{color:var(--mut);font-size:13px;font-weight:400}
-.folha{padding:10px 0 12px;border-bottom:1px solid var(--linha2)}
-.folha:last-child{border-bottom:0}
+.page-sheet{padding:10px 0 12px;border-bottom:1px solid var(--rule-line-2)}
+.page-sheet:last-child{border-bottom:0}
 .fm{margin:0;color:var(--mut);font-size:12.5px}
-.folha h3{margin:2px 0 0;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.page-sheet h3{margin:2px 0 0;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .tx{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
 .ft{display:inline-block;height:224px;max-width:100%;margin:4px 8px 4px 0;object-fit:cover;border-radius:10px;vertical-align:bottom}.ft-h{width:300px}.ft-v{width:168px}.ft-q{width:224px}
-.folha .fb{font-weight:700}.folha .fg{font-size:1.25em;line-height:1.2}`;
-const CSS_B = `.folha a{color:inherit;text-decoration-color:var(--a);text-decoration-thickness:2px;text-underline-offset:2px}
-.vazio{color:var(--mut);margin:10px 0}
-.graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px;align-items:stretch}
-.graficos section{margin:0;padding:12px 16px}
+.page-sheet .fb{font-weight:700}.page-sheet .fg{font-size:1.25em;line-height:1.2}`;
+const CSS_B = `.page-sheet a{color:inherit;text-decoration-color:var(--a);text-decoration-thickness:2px;text-underline-offset:2px}
+.empty-text{color:var(--mut);margin:10px 0}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px;align-items:stretch}
+.charts section{margin:0;padding:12px 16px}
 .g h3{display:flex;align-items:center;gap:10px;font:700 20px/1.2 "Barlow Condensed",Barlow,sans-serif;margin:2px 0 10px}
 .hic{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--b,var(--a)) 22%,transparent);color:var(--fg)}
 .hic .i{width:17px;height:17px}
 h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
-.resumo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
-.resumo div:last-child:nth-child(odd){grid-column:1/-1}
-@media (min-width:560px){.resumo{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.resumo div:last-child:nth-child(odd){grid-column:auto}}
-.resumo div{container:kpi/inline-size;display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
-.resumo b{grid-column:1/-1;display:block;font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif}
-.resumo small{grid-column:1/-1;margin-top:-4px;color:var(--mut);font-size:12px}
-.resumo .late b{color:var(--late)}
-.resumo .late .hic,.g .ruim .hic{--b:var(--late)}
-.resumo .rt{min-width:0;font-size:14px;font-weight:600;line-height:1.2;color:var(--fg)}
-@container kpi (max-width:115.98px){.resumo .rt{grid-column:1/-1;grid-row:2}.resumo b{grid-row:3}.resumo small{grid-row:4}}
+.overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.overview div:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:560px){.overview{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.overview div:last-child:nth-child(odd){grid-column:auto}}
+.overview div{container:kpi/inline-size;display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--rule-line);border-radius:12px;padding:10px 12px}
+.overview b{grid-column:1/-1;display:block;font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif}
+.overview small{grid-column:1/-1;margin-top:-4px;color:var(--mut);font-size:12px}
+.overview .late b{color:var(--late)}
+.overview .late .hic,.g .ruim .hic{--b:var(--late)}
+.overview .rt{min-width:0;font-size:14px;font-weight:600;line-height:1.2;color:var(--fg)}
+@container kpi (max-width:115.98px){.overview .rt{grid-column:1/-1;grid-row:2}.overview b{grid-row:3}.overview small{grid-row:4}}
 .gsub{margin:-4px 0 8px;color:var(--mut);font-size:13px}
 .gsub.ruim{color:var(--late);font-weight:600}
 .gl.ruim .v{color:var(--late)}
 .nm small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;max-width:420px;margin:4px 0 6px}
 .cal i{display:block;aspect-ratio:1;border-radius:3px}
-.cal .n0{background:var(--linha2)}
-.cal .n1{background:color-mix(in srgb,var(--a) 30%,var(--linha2))}
-.cal .n2{background:color-mix(in srgb,var(--a) 55%,var(--linha2))}
-.cal .n3{background:color-mix(in srgb,var(--a) 80%,var(--linha2))}
+.cal .n0{background:var(--rule-line-2)}
+.cal .n1{background:color-mix(in srgb,var(--a) 30%,var(--rule-line-2))}
+.cal .n2{background:color-mix(in srgb,var(--a) 55%,var(--rule-line-2))}
+.cal .n3{background:color-mix(in srgb,var(--a) 80%,var(--rule-line-2))}
 .cal .n4{background:var(--a)}
 .cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:132px;margin-top:6px}
 .cols div{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:6px;height:100%}
 .cols b{font-size:13px;font-variant-numeric:tabular-nums}
-.cols .ct{display:flex;align-items:flex-end;width:100%;max-width:34px;border-radius:8px;background:var(--linha2);overflow:hidden}
+.cols .ct{display:flex;align-items:flex-end;width:100%;max-width:34px;border-radius:8px;background:var(--rule-line-2);overflow:hidden}
 .cols .ct i{display:block;width:100%;border-radius:8px;background:var(--a)}
 .cols small{color:var(--mut);font-size:12px}
 .gl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:6px;align-items:center;padding:7px 0}
 .nm{display:flex;flex-direction:column;gap:1px;min-width:0;overflow:hidden}
 .nm b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
-.bar{grid-column:1/-1;height:7px;border-radius:4px;background:var(--linha2);overflow:hidden}
+.bar{grid-column:1/-1;height:7px;border-radius:4px;background:var(--rule-line-2);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px}
 .gpe{margin:6px 0 2px;font-size:13px;color:var(--mut)}
 .gpe b{color:var(--fg);font-weight:600}
-.marca{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--linha)}
-.raio{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:var(--a);transform:rotate(-8deg);box-shadow:0 8px 18px -10px var(--a)}
-.raio svg{width:19px;height:19px;fill:#1a1210}
-.marca .nome{display:block;font:700 20px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg)}
-.marca .nome i{font-style:normal;color:var(--at)}
-.marca small{display:block;margin-top:4px;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}`;
+.brand-mark{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule-line)}
+.bolt{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:var(--a);transform:rotate(-8deg);box-shadow:0 8px 18px -10px var(--a)}
+.bolt svg{width:19px;height:19px;fill:#1a1210}
+.brand-mark .name{display:block;font:700 20px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg)}
+.brand-mark .name i{font-style:normal;color:var(--at)}
+.brand-mark small{display:block;margin-top:4px;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}`;
 
 /**
  * The page (HTML). tema: "claro" | "escuro" (the one of the app; none: the one of the device); cor: the color of the
@@ -505,18 +505,18 @@ export function reportHtml(rep, { tema: themeName = null, cor: color = DEFAULT_C
     `</select>`;
   const page = (p) => {
     const meta = [`Folha ${p.n}`, day(p.created), ...(p.times.length ? [`às ${p.times.join(", ")}`] : [])].join(" · ");
-    return `<article class="folha"><p class="fm">${esc(meta)}</p><h3>${lineHtml(p.title)}</h3>${p.body.length ? `<div class="tx">${p.body.map(lineHtml).join("\n")}</div>` : ""}</article>`;
+    return `<article class="page-sheet"><p class="fm">${esc(meta)}</p><h3>${lineHtml(p.title)}</h3>${p.body.length ? `<div class="tx">${p.body.map(lineHtml).join("\n")}</div>` : ""}</article>`;
   };
   const section = (s) => {
     const sub = sectionMeta(s);
-    return `<section class="bloco" style="--b:${s.color}"><h2><span><span class="hic">${svg("notebook")}</span>${esc(s.name)}</span><small>${esc(sub)}</small></h2>${s.pages.length ? s.pages.map(page).join("") : `<p class="vazio">Nenhuma folha escrita neste bloco.</p>`}</section>`;
+    return `<section class="block-item" style="--b:${s.color}"><h2><span><span class="hic">${svg("notebook")}</span>${esc(s.name)}</span><small>${esc(sub)}</small></h2>${s.pages.length ? s.pages.map(page).join("") : `<p class="empty-text">Nenhuma folha escrita neste bloco.</p>`}</section>`;
   };
-  const light = `--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;${BACKGROUND};--borda:#d6dbe2;--g2:#aab3bd;--late:#d92d20;--at:${inkOf(accent)}`;
-  const darkTone = `--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;${BACKGROUND};--borda:#334051;--g2:#66727f;--late:#ff6b5e;--at:var(--a)`;
+  const light = `--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--rule-line:#e3e7ec;${BACKGROUND};--border:#d6dbe2;--g2:#aab3bd;--late:#d92d20;--at:${inkOf(accent)}`;
+  const darkTone = `--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--rule-line:#2a3340;${BACKGROUND};--border:#334051;--g2:#66727f;--late:#ff6b5e;--at:var(--a)`;
   // Dentro do app, o título fica só no alto da tela (saía escrito duas vezes); na página e no PDF, no cabeçalho
-  const content = `<header class="cab">${ICON(accent)}<div><div class="app"><span class="wm">Memor<b>IA</b></span> · anotações</div>${part ? "" : "<h1>Relatório</h1>"}<p>${esc(countText(rep))} · ${whenGenerated(rep.at)}</p></div></header>
+  const content = `<header class="header">${ICON(accent)}<div><div class="app"><span class="wm">Memor<b>IA</b></span> · anotações</div>${part ? "" : "<h1>Relatório</h1>"}<p>${esc(countText(rep))} · ${whenGenerated(rep.at)}</p></div></header>
 ${parts(rep)
-  .map((p) => (p.numeros ? numbersHtml(p.numeros) : p.graficos ? `<div class="graficos">${p.graficos.map(chartHtml).join("")}</div>` : p.blocos ? p.blocos.map(section).join("") : `<p class="vazio">${p.frase}</p>`))
+  .map((p) => (p.numeros ? numbersHtml(p.numeros) : p.graficos ? `<div class="charts">${p.graficos.map(chartHtml).join("")}</div>` : p.blocos ? p.blocos.map(section).join("") : `<p class="empty-text">${p.frase}</p>`))
   .join("\n")}
 ${BRAND}`;
   // The part that goes inside the screen of the app (in a shadow root: its look stays its own), in the theme of the app; the app draws the top of
@@ -536,7 +536,7 @@ ${BRAND}`;
 main{display:block}
 ${appFont(CSS_A)}
 ${Object.keys(ink).map((c) => `.fc-${c}{color:${ink[c]}}`).join("")}
-${appFont(CSS_B)}</style><div class="relatorio" data-escolhas="${esc(JSON.stringify(choices))}" data-faltam="${esc(JSON.stringify((stillMissing || []).slice(0, 150)))}">${content}</div>`;
+${appFont(CSS_B)}</style><div class="report" data-escolhas="${esc(JSON.stringify(choices))}" data-faltam="${esc(JSON.stringify((stillMissing || []).slice(0, 150)))}">${content}</div>`;
   }
   return `<!doctype html><html lang="pt-BR"${attr}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -554,21 +554,21 @@ ${appFont(CSS_B)}</style><div class="relatorio" data-escolhas="${esc(JSON.string
 @media (hover:hover) and (pointer:fine){*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}*::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 22%,transparent);border:3px solid transparent;border-radius:99px;background-clip:padding-box}*::-webkit-scrollbar-button{display:none}@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}}}
 body{font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);margin:0;padding:20px 16px 48px}
 main{max-width:860px;margin:0 auto}
-.barra{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
-.barra a,.barra select{font:inherit;font-size:14px;font-weight:600;min-height:44px;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid var(--borda);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer;text-align:center}
-.barra a{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
-.barra .i{width:18px;height:18px;flex:none}
-.barra select{grid-column:1/-1;text-align:left;font-size:15px;padding:10px 40px 10px 14px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}
-.barra .pdf{background:var(--a);border-color:transparent;color:#1a1210}
+.meter-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.meter-bar a,.meter-bar select{font:inherit;font-size:14px;font-weight:600;min-height:44px;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer;text-align:center}
+.meter-bar a{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+.meter-bar .i{width:18px;height:18px;flex:none}
+.meter-bar select{grid-column:1/-1;text-align:left;font-size:15px;padding:10px 40px 10px 14px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}
+.meter-bar .pdf{background:var(--a);border-color:transparent;color:#1a1210}
 ${CSS_A}
 ${Object.keys(FORMAT_INK).map((c) => `.fc-${c}{color:${FORMAT_INK[c]}}`).join("")}
 ${Object.keys(FORMAT_INK_DARK).map((c) => `:root[data-theme="dark"] .fc-${c}{color:${FORMAT_INK_DARK[c]}}`).join("")}
 @media (prefers-color-scheme:dark){${Object.keys(FORMAT_INK_DARK).map((c) => `:root:not([data-theme="light"]) .fc-${c}{color:${FORMAT_INK_DARK[c]}}`).join("")}}
 @media print{${Object.keys(FORMAT_INK).map((c) => `:root .fc-${c},:root[data-theme] .fc-${c},:root:not([data-theme="light"]) .fc-${c}{color:${FORMAT_INK[c]}}`).join("")}}
 ${CSS_B}
-@media print{:root,:root[data-theme],:root:not([data-theme="light"]){${light};--bg:#fff;color-scheme:light} .barra{display:none} body{padding:0} .folha,.marca{break-inside:avoid-page} .cab,section{border-color:#d6dbe2} .raio{box-shadow:none}}
+@media print{:root,:root[data-theme],:root:not([data-theme="light"]){${light};--bg:#fff;color-scheme:light} .meter-bar{display:none} body{padding:0} .page-sheet,.brand-mark{break-inside:avoid-page} .header,section{border-color:#d6dbe2} .bolt{box-shadow:none}}
 </style><script src="select-sheet.js"></script><script src="ha-theme.js"></script></head><body><main>
-<div class="barra">
+<div class="meter-bar">
 ${catSel}${blockSel}
 <a href="./" onclick="if(history.length>1){history.back();return false}">${svg("chevron-left")}<span>Voltar</span></a><a class="pdf" href="${esc(pdfHref)}" download="${esc(pdfName(rep))}" onclick="${DOWNLOAD}">${svg("download")}<span>Baixar PDF</span></a>
 </div>

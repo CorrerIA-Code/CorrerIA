@@ -118,9 +118,9 @@ describe("a tarefa abre pelo teclado", () => {
   });
 });
 
-describe("as listas que as setas percorrem a partir da busca (data-resultados)", () => {
+describe("as listas que as setas percorrem a partir da busca (data-results)", () => {
   it("Tarefas, Catálogo, uma lista e os resolvidos dela, Mais › Listas e Repetição", () => {
-    for (const s of ['class="side-lists" data-resultados', '<div class="grp-cols" data-resultados>', 'class="panel items" data-resultados', 'class="panel items search-list list-grp" data-resultados', 'id="listas-ativas" data-resultados', 'id="listas-inativas" data-inicio-fechado data-resultados', "html`<div data-resultados>${this._rules.map("])
+    for (const s of ['class="side-lists" data-results', '<div class="grp-cols" data-results>', 'class="panel items" data-results', 'class="panel items search-list list-grp" data-results', 'id="listas-ativas" data-results', 'id="listas-inativas" data-inicio-fechado data-results', "html`<div data-results>${this._rules.map("])
       assert.ok(src.includes(s), s);
     assert.equal(src.split('data-abre style="text-align:left"').length - 1, 2, "em Listas e na Repetição, a linha abre pelo nome, não pelo botão do fim");
   });
@@ -144,7 +144,7 @@ describe("o Filtros fechado", () => {
   });
 
   it("o cartão tem o respiro dos outros (o do .panel), sem um só dele", () => {
-    for (const [, ruleDef] of css.matchAll(/\.panel\.alto-lista \{([^}]*)\}/g)) assert.doesNotMatch(ruleDef, /padding|margin-top|margin:/);
-    assert.match(css, /\.panel\.alto-lista > \.incluir > :last-child \{[^}]*margin-bottom: 0;/);
+    for (const [, ruleDef] of css.matchAll(/\.panel\.upper-list \{([^}]*)\}/g)) assert.doesNotMatch(ruleDef, /padding|margin-top|margin:/);
+    assert.match(css, /\.panel\.upper-list > \.include > :last-child \{[^}]*margin-bottom: 0;/);
   });
 });

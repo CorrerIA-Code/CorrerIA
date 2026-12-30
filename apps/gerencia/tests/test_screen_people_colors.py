@@ -13,7 +13,7 @@ from tests.test_screen_invest import INVS
 CRONOLOGIA = [{"nome": "Beto Souza", "cor": "azul"}, {"nome": "Rex", "cor": "ouro"}]
 BLUE, PINK = "rgb(98, 181, 255)", "rgb(255, 119, 169)"
 PEOPLE_LIST = [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "rosa"}, {"id": "person.beto", "nome": "Beto", "celular": True, "eu": False}]
-BUTTON = """(sel) => { const e = document.querySelector(sel); if (!e) return null; const d = e.querySelector('.bol'), s = getComputedStyle(e);
+BUTTON = """(sel) => { const e = document.querySelector(sel); if (!e) return null; const d = e.querySelector('.boleto'), s = getComputedStyle(e);
   return { ponto: d ? getComputedStyle(d).backgroundColor : '', icone: !!e.querySelector('svg'), fundo: s.backgroundColor, borda: s.borderTopColor, letra: s.color }; }"""
 INK = """([cor, perto, base]) => { const t = document.createElement('span');
   t.style.cssText = `display:block;border-top:1px solid ${cor};background:color-mix(in srgb, ${cor} 18%, ${base})`;
@@ -56,12 +56,12 @@ class TestPeopleColor(Screen):
                 self.assertEqual(self.ruler(beto, '#app [data-a="banco-f"][data-v="b-azul"]'), [], "a pessoa igual ao banco (o mesmo papel, com o pontinho)")
                 self.click(beto)
                 b = self.pg.evaluate(BUTTON, beto)
-                self.assertEqual([b["borda"], b["fundo"]], self.pg.evaluate(INK, [BLUE, "#app .fil-chips", "transparent"]), "marcado: o fundo a 18% e a borda azuis")
+                self.assertEqual([b["borda"], b["fundo"]], self.pg.evaluate(INK, [BLUE, "#app .filter-chips", "transparent"]), "marcado: o fundo a 18% e a borda azuis")
                 self.assertEqual(self.pg.evaluate(THEME), theme0, "o tema não muda")
                 self.click(carla)
-                self.assertEqual(self.pg.evaluate(BUTTON, carla)["fundo"], self.pg.evaluate(DO_APP, "#app .fil-chips"), "a Carla, sem cor, marcada na cor do app como antes")
+                self.assertEqual(self.pg.evaluate(BUTTON, carla)["fundo"], self.pg.evaluate(DO_APP, "#app .filter-chips"), "a Carla, sem cor, marcada na cor do app como antes")
                 if width == 1280:  # a barra lateral: o quadrinho do Beto na cor dele, o da Carla como antes
-                    self.assertEqual(self.js("[...document.querySelectorAll('.side-item[data-a=\"pessoa\"] .side-tile')].map(t => [t.textContent, t.classList.contains('terc'), t.style.getPropertyValue('--c')])"),
+                    self.assertEqual(self.js("[...document.querySelectorAll('.side-item[data-a=\"pessoa\"] .side-tile')].map(t => [t.textContent, t.classList.contains('third'), t.style.getPropertyValue('--c')])"),
                                      [["B", False, "#62B5FF"], ["C", True, ""]])
                     # Os valores da barra lateral com o R$
                     nums = self.js("[...document.querySelectorAll('.side-item .sl-num')].map(e => e.textContent)")
@@ -78,7 +78,7 @@ class TestPeopleColor(Screen):
         self.addCleanup(lambda: self.js("(T.api.avisoPessoas = window.__od, T.S.avisoPessoas = undefined, T.S.avisoPedido = null, true)"))
         self.open_(base(bancos=BANKS, ajustes={"dicas_aviso": True, "dicas_para": ["person.ana"]}))
         self.go_to_more("config", "opcoes")
-        self.pg.wait_for_selector("#op-dicas .quem-p")
+        self.pg.wait_for_selector("#op-dicas .who-p")
         ana, beto = '#op-dicas [data-v="person.ana"]', '#op-dicas [data-v="person.beto"]'
         a, b = self.pg.evaluate(BUTTON, ana), self.pg.evaluate(BUTTON, beto)
         self.assertEqual([a["ponto"], a["icone"], b["ponto"], b["icone"]], [PINK, False, "", True])

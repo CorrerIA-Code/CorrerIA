@@ -48,14 +48,14 @@ console.log(JSON.stringify([a, b, searchFor()]));
         self.assertEqual(node(js), ["Procurar pelo nome do filme, da série ou do jogo", "Procurar pelo nome do jogo", "Procurar pelo nome do livro, autor ou ISBN"])
 
     def test_o_visual_do_procurar(self):
-        search = re.search(r"^\.busca \{([^}]*)\}", CSS, re.M).group(1)
+        search = re.search(r"^\.search \{([^}]*)\}", CSS, re.M).group(1)
         inp = re.search(r"^\.inp \{([^}]*)\}", CSS, re.M).group(1)
         for d in ("border: 1.5px solid var(--field-line)", "border-radius: var(--r-ctl)"):
             self.assertIn(d, search)
             self.assertIn(d, inp, "o mesmo do .inp, o campo do Procurar das Configurações")
         self.assertIn("background: var(--card-2)", search)
-        self.assertIn(".busca-rapida .inp { background: var(--card-2);", CSS, "o fundo do Procurar das Configurações")
-        self.assertIn(".busca:focus-within { border-color: var(--accent); }", CSS)
+        self.assertIn(".search-quick .inp { background: var(--card-2);", CSS, "o fundo do Procurar das Configurações")
+        self.assertIn(".search:focus-within { border-color: var(--accent); }", CSS)
 
 
 class Required(unittest.TestCase):
@@ -88,7 +88,7 @@ console.log(JSON.stringify({ r, pc: pc.feito, cel: cel.feito, fora: fora.feito, 
 
 class Tab(unittest.TestCase):
     def test_fora_do_tab(self):
-        self.assertIn('<button class="fechar" data-a="fechar" tabindex="-1" aria-label="Fechar">', APP)
+        self.assertIn('<button class="close" data-a="fechar" tabindex="-1" aria-label="Fechar">', APP)
         self.assertIn('<button class="icbtn" data-a="mem-del" data-v="${x.id}" tabindex="-1" aria-label="Apagar">', APP)
 
     @unittest.skipUnless(shutil.which("node"), "sem o Node")
@@ -98,7 +98,7 @@ class Tab(unittest.TestCase):
         js += """const attrs = {};
 const b = { classList: { contains: () => false }, hidden: true, title: '', innerHTML: '', getAttribute: (k) => (k in attrs ? attrs[k] : null), setAttribute: (k, v) => (attrs[k] = String(v)), hasAttribute: (k) => k in attrs };
 const h = { getAttribute: () => 'true', hasAttribute: () => true, getClientRects: () => [1] };
-ctx.window.dobrarTudo.rotular({ querySelectorAll: (sel) => (sel === '.dobrar-tudo' ? [b] : [h, h]) });
+ctx.window.dobrarTudo.rotular({ querySelectorAll: (sel) => (sel === '.fold-all-button' ? [b] : [h, h]) });
 console.log(JSON.stringify({ tab: attrs.tabindex }));
 """
         self.assertEqual(node(js), {"tab": "-1"})

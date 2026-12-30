@@ -32,12 +32,12 @@ import { render } from "./render.js";
 import { S } from "./state.js";
 
 document.addEventListener('click', async ev => {
-  const labelText = ev.target.closest('.rot[data-dobra]');
+  const labelText = ev.target.closest('.rot[data-fold]');
   if (labelText && !ev.target.closest('button, a, input')) return fold(labelText);
-  if (ev.target.id === 'janela') { closeWindow(); return; }  // O toque no fundo fecha a janela
-  if (ev.target.id === 'nv-menu') { closeMenu(); return; }  // O toque fora do menu do Adicionar
-  if (ev.target.id === 'nv-janela') { requestCloseNew(); return; }  // e fora da janela do app (o app decide)
-  const field = ev.target.closest('.dobra-campo[data-campo]');
+  if (ev.target.id === 'window') { closeWindow(); return; }  // O toque no fundo fecha a janela
+  if (ev.target.id === 'add-menu-list') { closeMenu(); return; }  // O toque fora do menu do Adicionar
+  if (ev.target.id === 'add-menu-window') { requestCloseNew(); return; }  // e fora da janela do app (o app decide)
+  const field = ev.target.closest('.fold-field[data-campo]');
   if (field && !ev.target.closest('a')) { ev.preventDefault(); return foldField(field); }
   const el = ev.target.closest('[data-a]');
   if (!el || el.disabled) return;
@@ -63,7 +63,7 @@ document.addEventListener('click', async ev => {
     const on = !!(S.e.casa && S.e.casa.ligado);
     await action('config', { casa: !on }, on ? 'Casa desligada' : 'Casa ligada');
   } else if (a === 'recolher' || a === 'apagar-dias' || a === 'google-cada' || a === 'gov-minutos' || a === 'tempo-salvar') {  // Com o Outro (TEMPOS)
-    const k = el.dataset.k, T = DURATIONS[k], id = 'tempo-' + k, field = $('#' + id);
+    const k = el.dataset.k, T = DURATIONS[k], id = 'time-' + k, field = $('#' + id);
     if (el.dataset.v === 'outro') {  // só abre o campo: nada muda até o Salvar
       S.outro[k] = true; render();
       const i = $('#' + id); if (i) i.focus({ preventScroll: true });
@@ -96,15 +96,15 @@ document.addEventListener('click', async ev => {
   } else if (a === 'qd-mapa') {
     goToBlock(el.dataset.v);
   } else if (a === 'qd-tempo') {
-    S.qdOutro = { ...(S.qdOutro || {}), [el.dataset.b]: false }; delete S.num['qd-outro-' + el.dataset.b];
+    S.qdOutro = { ...(S.qdOutro || {}), [el.dataset.b]: false }; delete S.num['board-other-' + el.dataset.b];
     await changeBoard({ trocas: { [el.dataset.b]: Number(el.dataset.v) } }, 'Salvo');
   } else if (a === 'qd-tempo-outro') {  // O Outro abre o campo dos segundos
     S.qdOutro = { ...(S.qdOutro || {}), [el.dataset.b]: true }; render();
-    const i = $(`#qd-outro-${el.dataset.b}`); if (i) i.focus();
+    const i = $(`#board-other-${el.dataset.b}`); if (i) i.focus();
   } else if (a === 'qd-tempo-salvar') {
-    const n = Number(($(`#qd-outro-${el.dataset.b}`) || {}).value);
+    const n = Number(($(`#board-other-${el.dataset.b}`) || {}).value);
     if (!Number.isInteger(n) || n < 5 || n > 3600) { toast('Escolha de 5 a 3600 segundos.'); return; }
-    if (await changeBoard({ trocas: { [el.dataset.b]: n } }, `Troca a cada ${timeTxt(n)}`)) delete S.num['qd-outro-' + el.dataset.b];
+    if (await changeBoard({ trocas: { [el.dataset.b]: n } }, `Troca a cada ${timeTxt(n)}`)) delete S.num['board-other-' + el.dataset.b];
   } else if (a === 'qd-bloco') {
     if (S.qd) { S.qd.bloco = el.dataset.v; render(); }
   } else if (a === 'qd-estilo') {  // Linhas ou Cartões; as colunas voltam às de início do estilo
@@ -162,7 +162,7 @@ document.addEventListener('click', async ev => {
       else {  // Escolhido, a lista fecha e a janela volta ao alto; no computador, o Tab segue pelo resto dela
         S.qd.lista = false; delete S.busca.modelos;
         render();
-        const dlg = document.querySelector('#janela .janela');
+        const dlg = document.querySelector('#window .window');
         if (dlg) { dlg.scrollTop = 0; if (keyboard()) dlg.focus({ preventScroll: true }); }
       }
     }
@@ -201,7 +201,7 @@ document.addEventListener('click', async ev => {
       S.qd.orig = sigQd(S.qd);
       S.qdBusca = ''; S.qdAchados = null; S.qdAuto = null; S.confirma = null; delete S.busca.modelos;
       render();
-      const dlg = document.querySelector('#janela .janela'); if (dlg) dlg.scrollTop = 0;
+      const dlg = document.querySelector('#window .window'); if (dlg) dlg.scrollTop = 0;
       fetchSensors('');
     } else if (r) { S.qd = null; S.confirma = null; render(); }
   } else if (a === 'ronda-aviso') {  // A chave liga (com 30 dias, ou o prazo de antes) e desliga; A de cada ronda
@@ -280,14 +280,14 @@ document.addEventListener('click', async ev => {
   } else if (a === 'desp-pessoa') {
     await putStrip(el.dataset.v, () => S.e.avisos.desp.para, wakeTo => action('config', { desp_para: wakeTo }));
   } else if (a === 'desp-antes') {
-    if (el.dataset.v === 'outro') { S.despOutro = true; render(); const i = $('#desp-outro'); if (i) i.focus({ preventScroll: true }); return; }
-    S.despOutro = false; delete S.num['desp-outro'];
+    if (el.dataset.v === 'outro') { S.despOutro = true; render(); const i = $('#expense-other'); if (i) i.focus({ preventScroll: true }); return; }
+    S.despOutro = false; delete S.num['expense-other'];
     await action('config', { desp_folga: Number(el.dataset.v) }, `Acordar ${el.textContent.trim()} antes`);
   } else if (a === 'desp-outro') {
-    const i = $('#desp-outro'), n = Number(i && i.value);
+    const i = $('#expense-other'), n = Number(i && i.value);
     if (!i || !i.value.trim() || n > 240) { toast('Escreva os minutos, de 0 a 240.'); if (i) i.focus(); return; }
     S.despOutro = false;
-    if (await action('config', { desp_folga: n }, 'Salvo')) delete S.num['desp-outro'];
+    if (await action('config', { desp_folga: n }, 'Salvo')) delete S.num['expense-other'];
   } else if (a === 'saiu-conta' || a === 'saiu-fora' || a === 'saiu-pessoa') {  // o mesmo toque põe e tira
     const k = a.slice(5) === 'pessoa' ? 'para' : a.slice(5);
     await putStrip(el.dataset.v, () => S.e.avisos.saiu[k], v => action('config', { ['saiu_' + k]: v }));
@@ -314,14 +314,14 @@ document.addEventListener('click', async ev => {
   } else if (a === 'caixa-silencio' || a === 'caixa-silencio-salvar') {  // com o Outro: nada muda até o Salvar
     if (el.dataset.v === 'outro') {
       S.outro.caixas = true; render();
-      const i = $('#caixas-de'); if (i) i.focus({ preventScroll: true });
+      const i = $('#speakers-from'); if (i) i.focus({ preventScroll: true });
       return;
     }
-    const save = a === 'caixa-silencio-salvar', [cFrom, cUntil] = [$('#caixas-de'), $('#caixas-ate')];
+    const save = a === 'caixa-silencio-salvar', [cFrom, cUntil] = [$('#speakers-from'), $('#speakers-until')];
     const [src, until] = save ? [freeTime(cFrom.value), freeTime(cUntil.value)] : SILENCES[Number(el.dataset.v)];
     if (save && (!src || !until || src === until)) { refuse(!src ? cFrom : cUntil); toast('Escreva duas horas, como 22:00 e 07:00.'); return; }
     if (!await action('config', { falar_de: src, falar_ate: until }, src ? `Em silêncio das ${src} às ${until}` : 'Sem horário de silêncio')) return;
-    delete S.outro.caixas; delete S.num['caixas-de']; delete S.num['caixas-ate'];
+    delete S.outro.caixas; delete S.num['speakers-from']; delete S.num['speakers-until'];
     render();
   } else if (a === 'caixas-testar') {
     travar(el);
@@ -359,15 +359,15 @@ document.addEventListener('click', async ev => {
     el.disabled = false;
   } else if (a === 'ronda-dias') {
     const rid = el.dataset.r || 'casa';
-    if (el.dataset.v === 'outro') { S.rondaOutro = rid; render(); const i = $('#ronda-outro-' + rid); if (i) i.focus({ preventScroll: true }); return; }
-    S.rondaOutro = false; delete S.num['ronda-outro-' + rid];
+    if (el.dataset.v === 'outro') { S.rondaOutro = rid; render(); const i = $('#round-other-' + rid); if (i) i.focus({ preventScroll: true }); return; }
+    S.rondaOutro = false; delete S.num['round-other-' + rid];
     const n = Number(el.dataset.v);
     await action('config', { ronda_prazo: { ronda: rid, dias: n } }, `Aviso depois de ${n} ${n === 1 ? 'dia' : 'dias'} sem ronda`);
   } else if (a === 'ronda-outro') {
-    const rid = el.dataset.r || 'casa', n = Math.round(Number(($('#ronda-outro-' + rid) || {}).value));
+    const rid = el.dataset.r || 'casa', n = Math.round(Number(($('#round-other-' + rid) || {}).value));
     if (!(n >= 1 && n <= 365)) { toast('Escreva de 1 a 365 dias.'); return; }
     S.rondaOutro = false;
-    if (await action('config', { ronda_prazo: { ronda: rid, dias: n } }, `Aviso depois de ${n} ${n === 1 ? 'dia' : 'dias'} sem ronda`)) delete S.num['ronda-outro-' + rid];
+    if (await action('config', { ronda_prazo: { ronda: rid, dias: n } }, `Aviso depois de ${n} ${n === 1 ? 'dia' : 'dias'} sem ronda`)) delete S.num['round-other-' + rid];
   } else if (a === 'abre-caminho') {
     window.abreCaminho.ir(pathOf(el.dataset.v), screenMap());
   } else if (a === 'abrir-app') {  // Outro app, dentro do Home Assistant, sem recarregar (o Voltar volta para cá)
@@ -377,18 +377,18 @@ document.addEventListener('click', async ev => {
     else {
       S.add = { app: null };
       menuChanged();
-      const p = !ev.detail && $('#nv-menu .nv-app:not([disabled])');
+      const p = !ev.detail && $('#add-menu-list .add-menu-app:not([disabled])');
       if (p) p.focus();
     }
   } else if (a === 'nv-app') {  // o toque (no celular) num app mostra o que criar nele; com o teclado, entra nele
     // No celular (o que criar embaixo do app), o toque no app que já estava aberto antes do toque fecha; o foco do toque abre antes do clique, por
     // isso o «antes»
-    const sub = document.getElementById(`nv-sub-${el.dataset.v}`);
+    const sub = document.getElementById(`add-menu-sub-${el.dataset.v}`);
     if (ev.detail && S.add && S.add.antes === el.dataset.v && sub && getComputedStyle(sub).position === 'static') {
       S.add.app = null; S.add.antes = null; showSub(); return;
     }
     chooseApp(el.dataset.v);
-    const p = !ev.detail && document.querySelector(`#nv-sub-${CSS.escape(el.dataset.v)} .nv-op`);
+    const p = !ev.detail && document.querySelector(`#add-menu-sub-${CSS.escape(el.dataset.v)} .add-menu-op`);
     if (p) p.focus();
   } else if (a === 'nv-correria') {  // O Novo quadro e a Nova ronda, como o Adicionar dos Quadros e das Rondas
     // o menu fecha sem o Voltar dele: a tela que abre (Quadros, ou a Nova ronda) fica no lugar da entrada do menu
@@ -439,7 +439,7 @@ document.addEventListener('click', async ev => {
     if (S.tela !== 'opcoes') openScreen('opcoes'); else render();
     const closed = $(`#ch-${prov} > .rot[aria-expanded="false"]`);
     if (closed) closed.click();
-    const field = $(`#f-ch-${prov}-modelo`);
+    const field = $(`#f-ch-${prov}-model`);
     if (!field) return;
     $('#ch-' + prov).scrollIntoView({ block: 'start' });
     window.__selectSheet.open(field);

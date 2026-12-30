@@ -50,7 +50,7 @@ async def main():
                 await asyncio.sleep(0.1)
             return False
         ana = await phone()
-        sheet, notice = ana.locator(".sheet"), ana.locator(".sheet .salva-aviso")
+        sheet, notice = ana.locator(".sheet"), ana.locator(".sheet .saved-notice")
         names = lambda pg: pg.locator(".items .item .it-text").all_inner_texts()
 
         # ---- Editar with the server stopped: the window stays, with everything and the reason (a new item waits on the device, see rv_queue.py)
@@ -97,7 +97,7 @@ async def main():
         await beto.locator(".sheet textarea[aria-label=Observações]").fill("Falar com o porteiro")
         await beto.wait_for_timeout(500)
         await beto.locator(".sheet .sheet-actions .btn.primary").click()
-        la = beto.locator(".sheet .salva-aviso")
+        la = beto.locator(".sheet .saved-notice")
         await la.wait_for()
         check((await la.inner_text()).strip() == "Também mudou em outro aparelho. Observações: “Mudou para 98888-1111”. Para ficar com o seu, salve de novo.", f"Beto hears what is there ({await la.inner_text()})")
         check(await beto.locator(".sheet .sheet-actions").evaluate("(e) => { const s = e.closest('.sheet').getBoundingClientRect(), r = e.getBoundingClientRect(); return r.bottom <= Math.min(s.bottom, innerHeight) + 1; }"), "the warning and the buttons are both in view")

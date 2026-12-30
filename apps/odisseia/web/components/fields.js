@@ -15,9 +15,9 @@ export function emptyOf(title) {
   return /^(notas?|observaç|lista|cor\b|fotos?|descriç|data|hora|temporada|plataforma|situaç|coleç)/i.test(t) ? 'Nenhuma' : 'Nenhum';
 }
 export function fieldValue(c) {
-  const myOne = el => el.closest('.campo') === c && !el.closest('.lbl, .dobra-campo');
+  const myOne = el => el.closest('.form-field') === c && !el.closest('.lbl, .fold-field');
   const v = [...c.querySelectorAll('.on, .sel, [aria-pressed="true"], [aria-checked="true"]')]
-    .filter(b => myOne(b) && b.matches('button, .chip, .escolha, [role="radio"], [role="checkbox"]'))
+    .filter(b => myOne(b) && b.matches('button, .chip, .choice, [role="radio"], [role="checkbox"]'))
     .map(b => buttonText(b) || b.getAttribute('title') || b.getAttribute('aria-label') || '').filter(Boolean);
   // Um campo de ler (a Sinopse, o Autor, o Onde assistir) diz o que mostrar no data-resumo; dizia «Nenhum» com o campo cheio
   let t = v.length ? [...new Set(v)].join(', ') : c.dataset.resumo != null ? c.dataset.resumo : [...c.querySelectorAll('select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])')]

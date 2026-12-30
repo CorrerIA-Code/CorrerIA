@@ -33,7 +33,7 @@ class NewsItems(unittest.TestCase):
         self.fail(what)
 
     def options(self, pg):
-        pg.click("#nav [data-v=mais]" if pg.viewport_size["width"] < 1000 else "#lado [data-v=mais]")
+        pg.click("#nav [data-v=mais]" if pg.viewport_size["width"] < 1000 else "#sidebar [data-v=mais]")
         pg.click("[data-a=ir-config]")
         pg.click("[data-a=aba][data-v=opcoes]")
 
@@ -59,7 +59,7 @@ class NewsItems(unittest.TestCase):
     def test_o_outro_do_conferir_a_cada(self):
         """Os botões, com o Outro no fim, e o número de dias logo abaixo dele."""
         S.change_settings({"novidades": True})
-        bt, field, error = "#novidades [data-a=cada][data-v='{}']".format, "#cada-nov_cada", "#cada-nov_cada-erro"
+        bt, field, error = "#novidades [data-a=cada][data-v='{}']".format, "#every-nov_cada", "#every-nov_cada-error"
         for width in (390, 1280):
             with self.subTest(largura=width):
                 S.change_settings({"nov_cada": 7})
@@ -73,7 +73,7 @@ class NewsItems(unittest.TestCase):
                 pg.click(bt("outro"))
                 pg.wait_for_selector(field)
                 self.assertEqual((self.marked_list(pg), pg.input_value(field)), (["Outro"], "7"))
-                self.assertEqual(pg.evaluate("document.activeElement.id"), "cada-nov_cada" if width > 1000 else "", "no celular, nada abre o teclado sozinho")
+                self.assertEqual(pg.evaluate("document.activeElement.id"), "every-nov_cada" if width > 1000 else "", "no celular, nada abre o teclado sozinho")
                 self.assertTrue(pg.is_hidden(error))
                 # o toque no campo já marca o número: escrever troca
                 self.play(pg, field)
@@ -88,7 +88,7 @@ class NewsItems(unittest.TestCase):
                 self.assertEqual((pg.input_value(field), pg.is_hidden(error), pg.get_attribute(field, "aria-invalid")), ("10", True, None))
                 self.wait(lambda: S.read()["ajustes"]["nov_cada"] == 10, "o número da pessoa guardado")
                 pg.wait_for_function("() => document.querySelector('#toast').textContent.includes('Conferir a cada 10 dias.')")
-                self.assertEqual((self.marked_list(pg), pg.evaluate("document.activeElement.id")), (["Outro"], "cada-nov_cada"))
+                self.assertEqual((self.marked_list(pg), pg.evaluate("document.activeElement.id")), (["Outro"], "every-nov_cada"))
                 self.default_value(pg, f"o Outro {width}")
                 # de volta: o que não é uma das prontas abre com o Outro marcado e o número no campo
                 pg.close()
@@ -120,7 +120,7 @@ class NewsItems(unittest.TestCase):
                 self.play(pg, field)
                 pg.keyboard.press("Backspace")
                 pg.click("#novidades .card-cab, #novidades h2")
-                pg.wait_for_function("() => { const e = document.querySelector('#cada-nov_cada-erro'); return e && !e.hidden; }")
+                pg.wait_for_function("() => { const e = document.querySelector('#every-nov_cada-error'); return e && !e.hidden; }")
                 self.assertEqual(S.read()["ajustes"]["nov_cada"], 1)
                 pg.close()
 
@@ -130,9 +130,9 @@ class NewsItems(unittest.TestCase):
         pg = self.open_()
         self.options(pg)
         pg.click("#novidades [data-a=cada][data-v=outro]")
-        self.assertEqual(pg.input_value("#cada-nov_cada"), "", "só quando pedir: sem número")
+        self.assertEqual(pg.input_value("#every-nov_cada"), "", "só quando pedir: sem número")
         self.assertEqual(pg.locator("#nov-hora").count(), 0)
-        pg.click("#cada-nov_cada")
+        pg.click("#every-nov_cada")
         pg.keyboard.type("90")
         pg.click("#nav [data-v=agora]")
         self.wait(lambda: S.read()["ajustes"]["nov_cada"] == 90, "o número da pessoa guardado")
@@ -141,7 +141,7 @@ class NewsItems(unittest.TestCase):
         pg.wait_for_selector("#app .card")
         self.options(pg)
         pg.click("#novidades [data-a=cada][data-v=outro]")
-        pg.click("#cada-nov_cada")
+        pg.click("#every-nov_cada")
         pg.click("[data-a=aba][data-v=dados]")
         pg.wait_for_timeout(400)
         pg.click("[data-a=aba][data-v=opcoes]")
@@ -154,8 +154,8 @@ class NewsItems(unittest.TestCase):
             for k, new_one in enumerate(new_list)]} for i, new_list in games.items()}})
 
     # o cartão (cada linha com o que está embaixo do nome), o número e o nome lido da barra que aparece
-    NOW = """() => { const b = document.querySelector(innerWidth < 1000 ? '#nav [data-v=agora]' : '#lado .side-link[data-v=agora]'), s = b.querySelector('.side-badge');
-        return { linhas: [...document.querySelectorAll('#para-ler .linha-tit')].map(l => [l.querySelector('b').textContent, l.querySelector('small').textContent]),
+    NOW = """() => { const b = document.querySelector(innerWidth < 1000 ? '#nav [data-v=agora]' : '#sidebar .side-link[data-v=agora]'), s = b.querySelector('.side-badge');
+        return { linhas: [...document.querySelectorAll('#para-ler .line-heading')].map(l => [l.querySelector('b').textContent, l.querySelector('small').textContent]),
                  numero: s ? s.textContent : '', dito: b.getAttribute('aria-label') }; }"""
 
     def now(self, pg, rows, number, spoken):
@@ -190,20 +190,20 @@ class NewsItems(unittest.TestCase):
                 self.assertEqual(m[:6], [22, 20, "11px", "600", "13px", "true"])
                 self.assertGreater(m[6], 4.5, "o número se lê")
                 # em qualquer tela o número continua; a ficha mostra o que é novo, e a linha e o número já caem
-                pg.click("#nav [data-v=buscar]" if width < 1000 else "#lado [data-v=buscar]")
+                pg.click("#nav [data-v=buscar]" if width < 1000 else "#sidebar [data-v=buscar]")
                 self.now(pg, [], "2", "Agora: 2 itens precisam de atenção")
-                pg.click("#nav [data-v=agora]" if width < 1000 else "#lado .side-link[data-v=agora]")
+                pg.click("#nav [data-v=agora]" if width < 1000 else "#sidebar .side-link[data-v=agora]")
                 pg.click(f"#para-ler [data-a=abrir][data-id={self.tower}]")
-                pg.wait_for_selector(".folha .nov-lista li")
-                self.assertEqual(pg.locator(".folha .nov-lista .tag.novo").count(), 2, "o Novo, desta vez")
+                pg.wait_for_selector(".page-sheet .news-list li")
+                self.assertEqual(pg.locator(".page-sheet .news-list .tag.is-new").count(), 2, "o Novo, desta vez")
                 self.now(pg, [[name[island], "1 nova"]], "1", "Agora: 1 item precisa de atenção")
                 self.wait(lambda: not S.NV.new_list(S.news_read_state()["jogos"][self.tower]), "lidas no servidor")
                 pg.keyboard.press("Escape")
-                pg.wait_for_selector(".folha", state="detached")
+                pg.wait_for_selector(".page-sheet", state="detached")
                 self.now(pg, [[name[island], "1 nova"]], "1", "Agora: 1 item precisa de atenção")
                 # a última: o cartão e o número somem
-                pg.click("#para-ler .tit")
-                pg.wait_for_selector(".folha .nov-lista .tag.novo")
+                pg.click("#para-ler .heading")
+                pg.wait_for_selector(".page-sheet .news-list .tag.is-new")
                 self.now(pg, [], "", None)
                 # antes de o guardar da outra largura escrever por cima: a marcação que estava a caminho apagava as dele
                 self.wait(lambda: not S.NV.new_list(S.news_read_state()["jogos"][island]), "a última lida no servidor")
@@ -225,8 +225,8 @@ class NewsItems(unittest.TestCase):
             """A ficha pela aba Mídias, não pelo Agora."""
             pg.click("#nav [data-v=buscar]")
             pg.click(f"#resultado [data-a=abrir][data-id={self.tower}]")
-            pg.wait_for_selector(".folha .nov-campo" + (".fechado" if closed else ":not(.fechado)"))
-            pg.wait_for_selector(".folha .nov-lista li", state="attached")
+            pg.wait_for_selector(".page-sheet .news-field" + (".is-closed" if closed else ":not(.is-closed)"))
+            pg.wait_for_selector(".page-sheet .news-list li", state="attached")
 
         def restarts(closed_list, height=800):
             self.stash(**{self.tower: (1, 1)})
@@ -240,28 +240,28 @@ class NewsItems(unittest.TestCase):
         info_card(True)
         pg.wait_for_timeout(500)
         self.assertEqual((unread(), pg.inner_text("#nav .side-badge")), (2, "1"), "ninguém viu: continua por ler")
-        pg.click(".folha .nov-campo [data-campo]")
+        pg.click(".page-sheet .news-field [data-campo]")
         self.wait(lambda: unread() == 0, "aberta e à vista: lidas")
         # lá embaixo, numa tela baixa: só depois de rolar até ela
         restarts([], 420)
         info_card(False)
-        pg.evaluate("document.querySelector('.folha-corpo').scrollTop = 0")
-        self.assertTrue(pg.evaluate("document.querySelector('.folha .nov-lista li').getBoundingClientRect().top > innerHeight"), "a lista fora da tela")
+        pg.evaluate("document.querySelector('.dialog-body').scrollTop = 0")
+        self.assertTrue(pg.evaluate("document.querySelector('.page-sheet .news-list li').getBoundingClientRect().top > innerHeight"), "a lista fora da tela")
         pg.wait_for_timeout(500)
         self.assertEqual(unread(), 2)
-        pg.evaluate("document.querySelector('.folha .nov-lista li').scrollIntoView({ block: 'center' })")
+        pg.evaluate("document.querySelector('.page-sheet .news-list li').scrollIntoView({ block: 'center' })")
         self.wait(lambda: unread() == 0, "rolou até ela: lidas")
         # pelo Agora: direto na seção, aberta, também no aparelho que a tinha fechado (e continua lembrando)
         restarts(["Novidades"], 420)
-        pg.click("#para-ler .tit")
-        pg.wait_for_selector(".folha .nov-campo:not(.fechado) .nov-lista .tag.novo")
+        pg.click("#para-ler .heading")
+        pg.wait_for_selector(".page-sheet .news-field:not(.is-closed) .news-list .tag.is-new")
         self.wait(lambda: unread() == 0, "lidas")
-        self.assertTrue(pg.evaluate("(() => { const r = document.querySelector('.folha .nov-lista li').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()"), "a primeira novidade à vista")
+        self.assertTrue(pg.evaluate("(() => { const r = document.querySelector('.page-sheet .news-list li').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()"), "a primeira novidade à vista")
         self.default_value(pg, "a ficha direto nas Novidades")
         self.assertEqual(pg.evaluate("localStorage.getItem('odisseia-campos')"), '["Novidades"]')
         # o toque no título fecha, como em qualquer seção
-        pg.click(".folha .nov-campo [data-campo]")
-        pg.wait_for_selector(".folha .nov-campo.fechado")
+        pg.click(".page-sheet .news-field [data-campo]")
+        pg.wait_for_selector(".page-sheet .news-field.is-closed")
         self.assertEqual(pg.evaluate("localStorage.getItem('odisseia-campos')"), '["Novidades"]')
 
     def test_0_75_o_numero_em_outro_aparelho_e_sem_gravar(self):
@@ -283,11 +283,11 @@ class NewsItems(unittest.TestCase):
         self.now(pg, [[name, "2 novas"]], "1", "Agora: 1 item precisa de atenção")
         # a ficha lê as novidades de agora antes de marcar: mostra as que chegaram depois de a tela abrir. Sem gravar, volta
         pg.route("**/api/novidades", lambda r: r.abort() if r.request.method == "POST" else r.continue_())
-        pg.click("#para-ler .tit")
-        pg.wait_for_selector(".folha .nov-lista .tag.novo")
+        pg.click("#para-ler .heading")
+        pg.wait_for_selector(".page-sheet .news-list .tag.is-new")
         self.now(pg, [], "", None)
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.wait_for_selector(".page-sheet", state="detached")
         pg.clock.fast_forward("00:21")
         self.now(pg, [[name, "2 novas"]], "1", "Agora: 1 item precisa de atenção")
         pg.unroute("**/api/novidades")
@@ -313,28 +313,28 @@ class NewsItems(unittest.TestCase):
         pg = self.open_()
         info_card = f"#quero-jogar [data-a=abrir][data-id={self.tower}]"
         pg.click(info_card)
-        pg.click(".folha [data-a=nov-buscar]:not([disabled])")
-        pg.wait_for_function("() => document.querySelectorAll('.folha .nov-lista .tag.novo').length === 3")
+        pg.click(".page-sheet [data-a=nov-buscar]:not([disabled])")
+        pg.wait_for_function("() => document.querySelectorAll('.page-sheet .news-list .tag.is-new').length === 3")
         self.wait(lambda: not S.NV.new_list(S.news_read_state()["jogos"][self.tower]), "a ficha aberta: já lidas")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.wait_for_selector(".page-sheet", state="detached")
         self.now(pg, [], "", None)
         # fechou antes da resposta
         S.news_change({"acao": "apagar", "id": self.tower})
         stuck_items = []
         pg.route("**/api/novidades", lambda r: stuck_items.append(r) if r.request.method == "POST" else r.continue_())
         pg.click(info_card)
-        pg.click(".folha [data-a=nov-buscar]:not([disabled])")
+        pg.click(".page-sheet [data-a=nov-buscar]:not([disabled])")
         self.wait(lambda: pg.wait_for_timeout(20) or stuck_items, "o pedido à IA")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.wait_for_selector(".page-sheet", state="detached")
         stuck_items[0].continue_()
         pg.unroute("**/api/novidades")
         self.now(pg, [[name, "3 novas"]], "1", "Agora: 1 item precisa de atenção")
         # o cartão entra na Ordem dos cartões, depois do que a casa está vendo ou jogando; escondido, o número some
-        card_list = "[...document.querySelectorAll('.ord-linha .ord-nome')].map(b => b.textContent)"
+        card_list = "[...document.querySelectorAll('.ord-line .ord-name')].map(b => b.textContent)"
         pg.click("[data-a=gr-ordem-abrir]")
-        pg.wait_for_selector(".ord-lista")
+        pg.wait_for_selector(".ord-list")
         order = pg.evaluate(card_list)
         i = order.index("Novidades para ler")
         self.assertEqual(order[i - 1:i + 2], ["Acompanhando", "Novidades para ler", "Novos episódios"])
@@ -350,7 +350,7 @@ class NewsItems(unittest.TestCase):
         self.now(pg, [], "", None)
         pg.click("#nav [data-v=agora]")
         pg.click("[data-a=gr-ordem-abrir]")
-        pg.wait_for_selector(".ord-lista")
+        pg.wait_for_selector(".ord-list")
         self.assertNotIn("Novidades para ler", pg.evaluate(card_list))
 
     def test_desligado_nada_aparece(self):
@@ -366,8 +366,8 @@ class NewsItems(unittest.TestCase):
         # a ficha do jogo sem a seção
         pg.click("#nav [data-v=buscar]")
         pg.click(f"[data-a=abrir][data-id={self.tower}]")
-        pg.wait_for_selector(".folha .topo-tit")
-        self.assertEqual(pg.locator(".folha .nov-campo").count(), 0)
+        pg.wait_for_selector(".page-sheet .top-heading")
+        self.assertEqual(pg.locator(".page-sheet .news-field").count(), 0)
         # sem o Usar IA, o cartão some
         d = S.read()
         d["ajustes"].update(ia=False, novidades=True)
@@ -415,10 +415,10 @@ class NewsItems(unittest.TestCase):
             self.assertEqual((top, left, corner), ("1px", "1px", "14px"))
         self.assertNotEqual(box[0][3], background, "o quadro recuado um tom acima do cartão")
         self.assertEqual(box[1][3], background, "o de dentro, no tom do cartão")
-        field = pg.locator("#novidades .campo", has=pg.locator("[data-a=nov-grandes]"))
-        self.assertEqual(field.evaluate("c => [...c.children].map(x => x.className).join(' | ')").split(" | ")[-1], "escolhas",
+        field = pg.locator("#novidades .form-field", has=pg.locator("[data-a=nov-grandes]"))
+        self.assertEqual(field.evaluate("c => [...c.children].map(x => x.className).join(' | ')").split(" | ")[-1], "choices",
                          "nada embaixo dos botões")
-        self.assertEqual(field.locator(".nota").inner_text(), "As grandes são temporada nova, expansão e fim dos servidores.")
+        self.assertEqual(field.locator(".note-text").inner_text(), "As grandes são temporada nova, expansão e fim dos servidores.")
         # No celular e no computador
         for w in (390, 1280):
             support.dimension(pg, w, 900)
@@ -439,10 +439,10 @@ class NewsItems(unittest.TestCase):
         row = pg.locator("[data-a=ir-pesquisas]")
         self.assertIn("Novidades dos jogos, pela internet.", row.inner_text())
         row.click()
-        pg.wait_for_selector("#nov-jogos .linha-tit")
+        pg.wait_for_selector("#nov-jogos .line-heading")
         self.assertEqual(pg.inner_text("#app h1").strip(), "Pesquisas da IA")
         self.assertEqual(pg.get_attribute("#nav [data-v=mais]", "aria-current"), "page")
-        self.assertEqual(pg.locator("#nov-jogos .linha-tit").count(), 1, "só o jogo em Quero jogar; o jogado, só pedindo")
+        self.assertEqual(pg.locator("#nov-jogos .line-heading").count(), 1, "só o jogo em Quero jogar; o jogado, só pedindo")
         self.assertIn("Ainda não conferido", pg.inner_text("#nov-jogos"))
         pg.click("[data-a=nov-conferir]:not([data-todos])")  # O Os que faltam
         pg.wait_for_function("() => document.querySelector('#nov-jogos').textContent.includes('3 novas de 3')", timeout=15000)
@@ -450,40 +450,40 @@ class NewsItems(unittest.TestCase):
         self.default_value(pg, "Pesquisas da IA")
         # a ficha do jogo: as novidades, com o Novo, a data e a fonte
         pg.click(f"#nov-jogos [data-a=abrir][data-id={self.tower}]")
-        pg.wait_for_selector(".folha .nov-campo .nov-lista li")
-        self.assertEqual(pg.locator(".folha .nov-lista li").count(), 3)
-        self.assertEqual(pg.locator(".folha .nov-lista .tag.novo").count(), 3, "novas: ainda não abertas")
-        self.assertEqual(pg.get_attribute(".folha .nov-lista a", "href"), "https://exemplo.com/jogos/evento")
-        self.assertIn("Buscar de novo", pg.inner_text(".folha .nov-campo"))
+        pg.wait_for_selector(".page-sheet .news-field .news-list li")
+        self.assertEqual(pg.locator(".page-sheet .news-list li").count(), 3)
+        self.assertEqual(pg.locator(".page-sheet .news-list .tag.is-new").count(), 3, "novas: ainda não abertas")
+        self.assertEqual(pg.get_attribute(".page-sheet .news-list a", "href"), "https://exemplo.com/jogos/evento")
+        self.assertIn("Buscar de novo", pg.inner_text(".page-sheet .news-field"))
         self.default_value(pg, "A ficha do jogo com as novidades")
         self.wait(lambda: not any(n.get("nova") for n in S.news_read_state()["jogos"][self.tower]["novidades"]), "abriu: deixam de ser novas")
         # Na ficha, o Apagar no lugar do Deixar de fora; o deixado de fora, de antes, continua na lista dele
-        self.assertEqual(pg.locator(".folha [data-a=nov-acomp]").count(), 0)
-        self.assertEqual(pg.locator(".folha [data-a=nov-apagar]").count(), 1)
+        self.assertEqual(pg.locator(".page-sheet [data-a=nov-acomp]").count(), 0)
+        self.assertEqual(pg.locator(".page-sheet [data-a=nov-apagar]").count(), 1)
         data = S.news_read_state()
         data["acompanhar"][self.tower] = False
         S.news_write(data)
-        pg.click(".folha [data-a=nov-buscar]")
-        pg.wait_for_selector(".folha [data-a=nov-buscar]:not([disabled])")
+        pg.click(".page-sheet [data-a=nov-buscar]")
+        pg.wait_for_selector(".page-sheet [data-a=nov-buscar]:not([disabled])")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector("#nov-jogos details.nov-fora")
+        pg.wait_for_selector("#nov-jogos details.news-outside")
         self.assertIn("Deixados de fora (1)", pg.inner_text("#nov-jogos"))
         # O resumo dos Últimos pedidos: a seta (que gira ao abrir) e o ícone, fechado de início; aberto continua aberto
         SUMMARY = """s => { const c = getComputedStyle(s), i = s.querySelectorAll('svg');
           return [c.display, c.listStyleType, c.fontWeight, c.gap, c.paddingTop, i.length, s.parentElement.open]; }"""
         # a tela pode se desenhar de novo logo depois do Buscar: espera o resumo novo, já com o estilo, e lê tudo de uma vez (ler depois, numa
         # segunda chamada, pegava às vezes o resumo de antes, já fora da tela, com o estilo vazio)
-        got = pg.wait_for_function("() => { const s = document.querySelector('#nov-jogos details.nov-fora summary');"
+        got = pg.wait_for_function("() => { const s = document.querySelector('#nov-jogos details.news-outside summary');"
                                    " if (!s || !s.isConnected || getComputedStyle(s).display !== 'inline-flex') return null;"
                                    " return (" + SUMMARY + ")(s); }").json_value()
         self.assertEqual(got, ["inline-flex", "none", "600", "6px", "6px", 2, False])
-        pg.click("#nov-jogos details.nov-fora summary")
-        pg.wait_for_function("() => { const m = getComputedStyle(document.querySelector('#nov-jogos .nov-fora summary svg')).transform.match(/matrix\\(([^,]+), ([^,]+)/); return !!m && Math.abs(+m[1]) < 1e-6 && Math.abs(+m[2] - 1) < 1e-6; }")
-        pg.click(f"#nov-jogos .nov-fora [data-a=abrir][data-id={self.tower}]")
-        pg.wait_for_selector(".folha")
+        pg.click("#nov-jogos details.news-outside summary")
+        pg.wait_for_function("() => { const m = getComputedStyle(document.querySelector('#nov-jogos .news-outside summary svg')).transform.match(/matrix\\(([^,]+), ([^,]+)/); return !!m && Math.abs(+m[1]) < 1e-6 && Math.abs(+m[2] - 1) < 1e-6; }")
+        pg.click(f"#nov-jogos .news-outside [data-a=abrir][data-id={self.tower}]")
+        pg.wait_for_selector(".page-sheet")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
-        self.assertTrue(pg.eval_on_selector("#nov-jogos details.nov-fora", "d => d.open"), "a tela se desenha de novo: aberto continua aberto")
+        pg.wait_for_selector(".page-sheet", state="detached")
+        self.assertTrue(pg.eval_on_selector("#nov-jogos details.news-outside", "d => d.open"), "a tela se desenha de novo: aberto continua aberto")
         self.assertIn("Nenhum jogo acompanhado", pg.inner_text("#nov-jogos"))
 
     def test_jogado_acompanhado_e_computador(self):
@@ -491,22 +491,22 @@ class NewsItems(unittest.TestCase):
         d["ajustes"].update(novidades=True)
         S.save_titles(d)
         pc = self.open_(1280, "light")
-        pc.click("#lado [data-v=mais]")
-        self.assertIn("pesquisas", pc.evaluate("[...document.querySelectorAll('.linha-card .linha')].map(b => b.dataset.tela)"), "no Mais, também no computador")
+        pc.click("#sidebar [data-v=mais]")
+        self.assertIn("pesquisas", pc.evaluate("[...document.querySelectorAll('.line-card .line')].map(b => b.dataset.screen)"), "no Mais, também no computador")
         pc.click("[data-a=ir-pesquisas]")
-        pc.wait_for_selector("#nov-jogos .linha-tit")
+        pc.wait_for_selector("#nov-jogos .line-heading")
         pc.click("#nov-jogos [data-a=abrir]")
-        pc.wait_for_selector(".folha .nov-campo")
-        self.assertIn("Ainda não conferido", pc.inner_text(".folha .nov-campo"))
-        pc.click(".folha [data-a=nov-buscar]")
-        pc.wait_for_selector(".folha .nov-lista li")
+        pc.wait_for_selector(".page-sheet .news-field")
+        self.assertIn("Ainda não conferido", pc.inner_text(".page-sheet .news-field"))
+        pc.click(".page-sheet [data-a=nov-buscar]")
+        pc.wait_for_selector(".page-sheet .news-list li")
         self.default_value(pc, "A ficha do jogo no computador")
         pc.keyboard.press("Escape")
         # o jogado: Sem o Acompanhar na ficha (a fase Acompanhando, no Andamento, é que segue o jogo zerado)
-        pc.click("#lado [data-v=buscar]")
+        pc.click("#sidebar [data-v=buscar]")
         pc.click(f"[data-a=abrir][data-id={self.played}]")
-        pc.wait_for_selector(".folha .topo-tit")
-        self.assertEqual(pc.locator(".folha [data-a=nov-acomp]").count(), 0)
+        pc.wait_for_selector(".page-sheet .top-heading")
+        self.assertEqual(pc.locator(".page-sheet [data-a=nov-acomp]").count(), 0)
 
     def test_068_procurar_todos_os_que_faltam_e_limpar(self):
         d = S.read()
@@ -519,12 +519,12 @@ class NewsItems(unittest.TestCase):
             island: {"at": now, "novidades": []}}})
         for w in (390, 1280):
             pg = self.open_(w)
-            pg.click("#nav [data-v=mais]" if w < 1000 else "#lado [data-v=mais]")
+            pg.click("#nav [data-v=mais]" if w < 1000 else "#sidebar [data-v=mais]")
             pg.click("[data-a=ir-pesquisas]")
-            pg.wait_for_selector("#nov-jogos .linha-tit")
+            pg.wait_for_selector("#nov-jogos .line-heading")
             # o Procurar no alto, com o Abrir tudo e o Fechar tudo à direita
-            pg.wait_for_selector(".busca-linha #bq-pesq")
-            pg.wait_for_selector(".busca-linha .dobrar-tudo:not([hidden])")
+            pg.wait_for_selector(".search-line #bq-pesq")
+            pg.wait_for_selector(".search-line .fold-all-button:not([hidden])")
             # o Todos e o Os que faltam: de contorno (nenhum verde), do mesmo tamanho, lado a lado
             bts = pg.locator("#nov-conferir [data-a=nov-conferir]")
             self.assertEqual([t.strip() for t in bts.all_inner_texts()], ["Todos", "Os que faltam"])
@@ -536,14 +536,14 @@ class NewsItems(unittest.TestCase):
             self.default_value(pg, f"Pesquisas da IA 0.68.0 a {w} px")
             # procurando: só as linhas que casam; sem o Conferir e o Limpar; nada casa, a frase
             pg.fill("#bq-pesq", "ilha")
-            vis = [x.strip() for x in pg.locator("#nov-jogos .linha-tit:visible b").all_inner_texts()]
+            vis = [x.strip() for x in pg.locator("#nov-jogos .line-heading:visible b").all_inner_texts()]
             self.assertEqual(vis, ["Ilha dos Ventos"])
             self.assertTrue(pg.locator("#nov-conferir").is_hidden() and pg.locator("#nov-limpar").is_hidden())
             pg.fill("#bq-pesq", "nada assim")
-            self.assertTrue(pg.locator("[data-bq-vazio=pesq]").is_visible())
+            self.assertTrue(pg.locator("[data-bq-empty=pesq]").is_visible())
             pg.click("[data-a=bq-limpar][data-v=pesq]")
             pg.wait_for_selector("#nov-conferir:visible")
-            self.assertEqual(pg.locator("#nov-jogos .linha-tit:visible").count(), 2)
+            self.assertEqual(pg.locator("#nov-jogos .line-heading:visible").count(), 2)
             pg.close()
         # o Os que faltam: os dois de há pouco ficam; o Todos confere os dois de novo
         pg = self.open_()
@@ -561,8 +561,8 @@ class NewsItems(unittest.TestCase):
         # o Limpar: pergunta antes; apagadas, os jogos voltam a Ainda não conferido e o Limpar fica sem o que apagar
         pg.wait_for_selector("#nov-limpar [data-a=conf][data-v=nov-limpar]:not([disabled])")
         pg.click("#nov-limpar [data-a=conf][data-v=nov-limpar]")
-        self.assertIn("Apagar as novidades achadas de todos os jogos?", pg.inner_text("#nov-limpar .conf-box"))
-        pg.click("#nov-limpar .conf-box [data-a=nov-limpar]")
+        self.assertIn("Apagar as novidades achadas de todos os jogos?", pg.inner_text("#nov-limpar .confirm-box"))
+        pg.click("#nov-limpar .confirm-box [data-a=nov-limpar]")
         pg.wait_for_function("() => document.querySelector('#toast').textContent.includes('Novidades apagadas.')")
         self.assertEqual(S.news_read_state()["jogos"], {})
         self.assertFalse(S.news_read_state()["acompanhar"][self.played], "o Deixar de fora fica")
@@ -594,26 +594,26 @@ class NewsItems(unittest.TestCase):
         pg = self.open_()
         pg.click("#nav [data-v=mais]")
         pg.click("[data-a=ir-pesquisas]")
-        pg.wait_for_selector("#nov-jogos .linha-tit")
+        pg.wait_for_selector("#nov-jogos .line-heading")
         txt = pg.inner_text("#nov-jogos")
         order = [txt.index(x) for x in ("Torre do Relógio 2", "Ilha dos Ventos", "Torre do Relógio 3", "Torre do Relógio Remasterizado", "Vale Inventado")]
         self.assertEqual(order, sorted(order), txt)
         for s in ("1 nova de 1", "1 novidade", "3 novidades", "Ainda não conferido", "Nada novo", "Deixados de fora (1)"):
             self.assertIn(s, txt)
-        self.assertEqual(pg.inner_text("#nov-conferir .status.erro").strip(), "A IA não respondeu.")
+        self.assertEqual(pg.inner_text("#nov-conferir .status.error").strip(), "A IA não respondeu.")
         self.default_value(pg, "Pesquisas da IA com os estados")
         # a ficha: o mês, o ano, sem data e sem resumo; o tipo que a tela não conhece é Novidade
         pg.click(f"#nov-jogos [data-a=abrir][data-id={self.tower}]")
-        pg.wait_for_selector(".folha .nov-lista li")
-        lis = pg.locator(".folha .nov-lista li").all_inner_texts()
+        pg.wait_for_selector(".page-sheet .news-list li")
+        lis = pg.locator(".page-sheet .news-list li").all_inner_texts()
         self.assertIn("out. 2026", lis[0])
         self.assertIn("Expansão", lis[0])
-        self.assertEqual(pg.locator(".folha .nov-lista li >> nth=0").locator(".tag.grande").count(), 1, "a expansão é grande")
+        self.assertEqual(pg.locator(".page-sheet .news-list li >> nth=0").locator(".tag.large").count(), 1, "a expansão é grande")
         self.assertIn("Novidade", lis[1])
         self.assertIn("2027", lis[1])
-        self.assertEqual(pg.locator(".folha .nov-lista li >> nth=2").locator(".nov-data").count(), 0, "sem data")
+        self.assertEqual(pg.locator(".page-sheet .news-list li >> nth=2").locator(".news-date").count(), 0, "sem data")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.wait_for_selector(".page-sheet", state="detached")
         # abrir o com novidade nova, com a gravação do visto falhando: nada quebra, e ela continua nova
         failures = []
 
@@ -624,7 +624,7 @@ class NewsItems(unittest.TestCase):
             return route.continue_()
         pg.route(lambda u: u.endswith("/api/novidades"), only_watched)
         pg.click(f"#nov-jogos [data-a=abrir][data-id={two}]")
-        pg.wait_for_selector(".folha .nov-lista .tag.novo")
+        pg.wait_for_selector(".page-sheet .news-list .tag.is-new")
         for _ in range(60):  # a rota só anda com a página: o visto sai quando a novidade aparece na tela
             if failures:
                 break
@@ -632,15 +632,15 @@ class NewsItems(unittest.TestCase):
         self.assertTrue(failures, "o visto pedido")
         self.assertTrue(S.news_read_state()["jogos"][two]["novidades"][0]["nova"])
         # o Buscar de novo e o Apagar que falham: o erro no aviso de baixo, e a ficha continua
-        for bt in (".folha [data-a=nov-buscar]", ".folha [data-a=nov-apagar]"):
+        for bt in (".page-sheet [data-a=nov-buscar]", ".page-sheet [data-a=nov-apagar]"):
             before = len(failures)
             pg.click(bt)
             pg.wait_for_function("() => document.querySelector('#toast').textContent.includes('Sem gravar agora.')")
             self.wait(lambda: len(failures) > before, bt)
-            pg.wait_for_selector(".folha [data-a=nov-buscar]:not([disabled])")
+            pg.wait_for_selector(".page-sheet [data-a=nov-buscar]:not([disabled])")
         self.assertIsNone(S.news_read_state()["acompanhar"].get(two))
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.wait_for_selector(".page-sheet", state="detached")
         pg.close()
         # a conferência que não achou nada nova; a leitura que falha: o erro, sem pedir de novo a cada desenho
         S.NEWS_JOB.update(erro="")
@@ -665,8 +665,8 @@ class NewsItems(unittest.TestCase):
         self.assertEqual(len(requests), 1, "um pedido só")
         pg.click("#nav [data-v=buscar]")
         pg.click(f"[data-a=abrir][data-id={self.tower}]")
-        pg.wait_for_selector(".folha .nov-campo")
-        self.assertIn("Sem as novidades agora.", pg.inner_text(".folha .nov-campo"))
+        pg.wait_for_selector(".page-sheet .news-field")
+        self.assertIn("Sem as novidades agora.", pg.inner_text(".page-sheet .news-field"))
         self.assertEqual(len(requests), 1)
         pg.close()
         # o Quem recebe: a leitura que falhou diz por quê (antes, «Nenhuma pessoa da casa»), a casa sem pessoas e a pessoa da tela sem o celular

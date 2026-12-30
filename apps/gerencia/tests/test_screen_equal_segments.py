@@ -7,7 +7,7 @@ import unittest
 from tests.screen_base import Screen, base, BANKS
 from tests.test_screen_dates import INV
 
-MEASURE_IT = """() => [...document.querySelectorAll('.seg:not(.bc-abas)')].filter(s => s.offsetParent).map(s => {
+MEASURE_IT = """() => [...document.querySelectorAll('.seg:not(.bank-account-tabs)')].filter(s => s.offsetParent).map(s => {
   const bs = [...s.children].filter(b => b.tagName === 'BUTTON' && b.offsetParent);
   const sr = s.getBoundingClientRect(), qs = bs.map(b => b.getBoundingClientRect()), linhas = [];
   for (const q of qs) { const varias = bs.length === 3 || bs.length === 5, l = varias ? linhas.find(x => Math.abs(x[0].top - q.top) < 3) : linhas[0]; l ? l.push(q) : linhas.push([q]); }

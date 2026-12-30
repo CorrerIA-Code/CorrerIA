@@ -14,11 +14,11 @@ export const calendarPageStyles = css`
     gap: 8px;
     margin: 2px 0 12px 2px;
   }
-  .cal-mes-box {
+  .cal-month-box {
     min-width: 0;
   }
   /* O mês embaixo do título Calendário, menor */
-  .cal-mes {
+  .cal-month-name {
     font-family: var(--rv-display);
     font-size: 23px;
     font-weight: 700;
@@ -26,7 +26,7 @@ export const calendarPageStyles = css`
     margin: 0;
   }
   /* A semana que passa de um mês para o outro («28 dez – 3 jan») quebra em duas linhas, em vez de cortada, em 320 px */
-  .cal-mes-box .cal-mes {
+  .cal-month-box .cal-month-name {
     overflow-wrap: anywhere;
   }
   .cal-nav {
@@ -34,7 +34,7 @@ export const calendarPageStyles = css`
     align-items: center;
     margin-right: -8px;
   }
-  .cal-nav > .hoje-btn {
+  .cal-nav > .today-btn {
     flex: none;
     height: 40px;
     min-height: 40px;
@@ -111,11 +111,11 @@ export const calendarPageStyles = css`
     font-weight: 500;
   }
   /* O feriado nacional, o número em vermelho como nas folhinhas */
-  .cell.fer:not(.sel):not(.today) .num,
-  .ws-day.fer:not(.sel) b {
+  .cell.holiday:not(.sel):not(.today) .num,
+  .ws-day.holiday:not(.sel) b {
     color: var(--rv-late-ink);
   }
-  .fer-linha {
+  .holiday-line {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -124,12 +124,12 @@ export const calendarPageStyles = css`
     font-weight: 600;
     color: var(--rv-late);
   }
-  .fer-linha svg {
+  .holiday-line svg {
     width: 16px;
     height: 16px;
     flex: none;
   }
-  .dh-fer {
+  .dh-holiday {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -138,7 +138,7 @@ export const calendarPageStyles = css`
     font-weight: 600;
     color: var(--rv-late);
   }
-  .dh-fer svg {
+  .dh-holiday svg {
     width: 14px;
     height: 14px;
   }
@@ -452,7 +452,7 @@ export const calendarPageStyles = css`
     -webkit-box-orient: vertical;
     overflow-wrap: break-word;
   }
-  .tg-ev.uma b {
+  .tg-ev.single b {
     display: block;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -491,7 +491,7 @@ export const calendarPageStyles = css`
      remédio fica, menor, com o nome ao lado, sem quebrar depois dele */
   @container (max-width: 52px) {
     .tg-ev b,
-    .tg-ev.uma b {
+    .tg-ev.single b {
       display: block;
       max-height: calc(var(--ls, 1) * 14.4px);
       margin: 0 2px;
@@ -578,7 +578,7 @@ export const calendarPageStyles = css`
     color: var(--ci);
     font-weight: 600;
   }
-  .ev-cal b.atrasada {
+  .ev-cal b.is-overdue {
     color: var(--rv-late);
   }
   .ev-facts {
@@ -602,7 +602,7 @@ export const calendarPageStyles = css`
   }
   .ev-acts > .field.who-act,
   .ev-acts > .btn.kind-act,
-  .ev-acts > .btn.lembrar,
+  .ev-acts > .btn.remind,
   .ev-acts > .btn.kind-skip,
   .ev-acts > .btn.ev-done-btn,
   .ev-acts > .kind-later,
@@ -615,20 +615,20 @@ export const calendarPageStyles = css`
   }
   /* O pé preso a 10 px dos botões de cima, sem cobrir a borda deles */
   .ev-acts + .sheet-actions {
-    --pe-alto: -9px;
+    --footer-upper: -9px;
   }
   /* Alinha a divisão entre Duplicar e Editar exatamente com a divisão entre os dois botões de cima (Tomou/Pular ou Pular/Amanhã) */
   .ev-acts > .kind-later {
     gap: 10px;
   }
   @media (min-width: 520px) {
-    .ev-acts:is(.sc-linha, :has(> .kind-later.two:last-child), :has(> .kind-later.two + .lembrar)) + .sheet-actions:has(> .btn.lixeira):has(> .btn:nth-child(3):last-child) {
+    .ev-acts:is(.choice-line, :has(> .kind-later.two:last-child), :has(> .kind-later.two + .remind)) + .sheet-actions:has(> .btn.trash):has(> .btn:nth-child(3):last-child) {
       display: grid;
       grid-template-columns: 50px calc(50% - 65px) 1fr;
     }
   }
   /* Na tela grande, as escolhas à esquerda e o número, os horários ou a data à direita, na mesma linha; no celular, um embaixo do outro, como antes */
-  .chip-row.com-baixo {
+  .chip-row.with-bottom {
     margin-bottom: 10px;
   }
 `;

@@ -18,7 +18,7 @@ class UnderlinedDate(unittest.TestCase):
         cls.css, cls.js = read("style.css"), helpers.screen_source()
 
     def test_a_data_tem_a_linha_embaixo(self):
-        rule_def = self.css[self.css.index(".dur-li > .iv-btn .val { text-decoration"):]
+        rule_def = self.css[self.css.index(".duration-li > .iv-btn .val { text-decoration"):]
         rule_def = rule_def[:rule_def.index("}")]
         self.assertIn("text-decoration: underline", rule_def)
         self.assertIn("text-decoration-color: currentColor", rule_def)  # o vermelho, o amarelo e a cor do mês ficam na linha também

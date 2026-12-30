@@ -116,9 +116,9 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
   _searchCards(root, k) {
     let someOne = super._searchCards(root, k);
     const asked = fold(this._search && this._search[k]).replace(/\bite(?:m|ns)\b/g, "tarefa");
-    for (const c of root.querySelectorAll(".panel[data-busca-fora]")) {
+    for (const c of root.querySelectorAll(".panel[data-search-outside]")) {
       if (!hasAll(c.textContent, asked)) continue;
-      c.removeAttribute("data-busca-fora");
+      c.removeAttribute("data-search-outside");
       someOne = true;
     }
     return someOne;
@@ -126,8 +126,8 @@ export const NavigationMixin = (Base) => class extends NavigationBase(Base) {
 
   /** A busca nas Configurações esconde os cartões que não casam (e diz quando nenhum casou). */
   _searchConfig() {
-    const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
-    const nothingVal = this.renderRoot && this.renderRoot.querySelector("#config-nada");
+    const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-everything");
+    const nothingVal = this.renderRoot && this.renderRoot.querySelector("#config-nothing");
     // sem nada escrito não há a caixa dos resultados: a frase do que não achou sai junto
     const someOne = !root || this._searchCards(root, "config");
     if (nothingVal) nothingVal.hidden = someOne || !this._searching("config");

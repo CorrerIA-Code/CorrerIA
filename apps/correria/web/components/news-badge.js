@@ -38,7 +38,7 @@ export const newOnesName = name => (n => (n ? `${name}: ${newTxt(n)}` : name))(h
 const badgeText = n => (n > 99 ? '99+' : n ? String(n) : '');
 const badgeAttributes = n => ({ hidden: !n, role: n ? 'img' : null, 'aria-label': n ? newTxt(n) : null, title: n ? newTxt(n) : null });
 // o renderNewOnes muda o número à mão: por isso o attrs e o live, que conferem o elemento
-export const newB = (id = '') => (n => html`<em class="n-atras" data-novas="${id}" ${attrs(badgeAttributes(n))} .textContent=${live(badgeText(n))}></em>`)(howManyNew(id));
+export const newB = (id = '') => (n => html`<em class="n-behind" data-novas="${id}" ${attrs(badgeAttributes(n))} .textContent=${live(badgeText(n))}></em>`)(howManyNew(id));
 function updateBadge(el) {
   const n = howManyNew(el.dataset.novas), { hidden, ...rest } = badgeAttributes(n);
   el.hidden = hidden;
@@ -100,7 +100,7 @@ export const why = k => WAS_MISSING[k].message.replace(/ (Espere um pouco e tent
 // O caminho para ligar um app da família, o mesmo na Conversa vazia, em Rondas, em Roteiros e nos Gráficos
 export const ENABLE_APPS = 'Em cada módulo, ligue Mais › Configurações › Integrações › CorrerIA.';
 export const attemptTo = k => html`<button class="btn out" data-a="de-novo" data-v="${k}">${ic('refresh', 'ic-s')}Tentar de novo</button>`;
-export const againNewsBadge = (k, before = '') => html`<p class="lead">${before}${why(k)}</p><div class="dados-acoes">${attemptTo(k)}</div>`;
+export const againNewsBadge = (k, before = '') => html`<p class="lead">${before}${why(k)}</p><div class="data-actions">${attemptTo(k)}</div>`;
 export const cardAgain = (k, before) => html`<section class="card">${againNewsBadge(k, before)}</section>`;
 export function reenable() {
   Object.keys(WAS_MISSING).filter(k => WAS_MISSING[k].caiu && !WAS_MISSING[k].lendo && !(k === 'conversa' && S.ch.enviando)).forEach(k => { WAS_MISSING[k].lendo = true; READ[k](); });

@@ -478,7 +478,7 @@ class Tools(Scenario):
         self.assertEqual(self.uses("nunca_mostrar", palavra=long, tirar=True), f"Volta a aparecer: {long[:40].strip()}.")
         page = read_screen()
         self.assertIn(f"nunca_produtos:arr(p.nunca_produtos).map(function(t){{ return cuts(String(t).trim(), {S.NEVER_MAX}); }})", page)
-        self.assertIn(f'id="nuncaProdIn" placeholder="Ex.: energético" maxlength="{S.NEVER_MAX}"', page)
+        self.assertIn(f'id="never-prod-in" placeholder="Ex.: energético" maxlength="{S.NEVER_MAX}"', page)
         # clube e a loja escolhida
         self.assertEqual(self.uses("clube", loja="lua", ligado=True), "Preço de clube ligado: Mercado Lua.")
         self.assertEqual(S.load_config()["clubes"], ["lua"])

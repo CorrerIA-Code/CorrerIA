@@ -39,17 +39,17 @@ class InOptions(Screens):
         pg = self.config("opcoes")
         pg.click("#novidades [data-a=cada][data-v=outro]")
         self.swap["POST ajustes"] = "Os dias não gravaram."
-        pg.fill("#cada-nov_cada", "20")
+        pg.fill("#every-nov_cada", "20")
         self.did_notify("Os dias não gravaram.")
-        self.assertEqual(pg.input_value("#cada-nov_cada"), "20", "o que se escreveu fica")
+        self.assertEqual(pg.input_value("#every-nov_cada"), "20", "o que se escreveu fica")
         # fora da faixa, a tela desenhada de novo continua dizendo
-        pg.fill("#cada-nov_cada", "900")
-        self.sees("#cada-nov_cada-erro", "De 1 a 365 dias.")
+        pg.fill("#every-nov_cada", "900")
+        self.sees("#every-nov_cada-error", "De 1 a 365 dias.")
         self.swap.pop("POST ajustes")
         pg.click("#sai [data-a=aj][data-k=sai_aviso]")
         pg.wait_for_selector("#sai [data-a=aj][data-k=sai_aviso].on")
-        self.sees("#cada-nov_cada-erro", "De 1 a 365 dias.")
-        self.assertEqual(pg.get_attribute("#cada-nov_cada", "aria-invalid"), "true")
+        self.sees("#every-nov_cada-error", "De 1 a 365 dias.")
+        self.assertEqual(pg.get_attribute("#every-nov_cada", "aria-invalid"), "true")
 
     def test_as_integracoes(self):
         """As chaves guardadas: o Apagar que o servidor recusa deixa a chave onde está."""
@@ -71,7 +71,7 @@ class InTitles(Screens):
 
     def info_card(self, i):
         self.pg.click(f"#app [data-a=abrir][data-id='{i}']")
-        self.pg.wait_for_selector(".folha .topo-tit")
+        self.pg.wait_for_selector(".page-sheet .top-heading")
 
     def test_a_ficha(self):
         pg = self.open_()
@@ -84,7 +84,7 @@ class InTitles(Screens):
         self.did_notify("O episódio não gravou.")
         self.assertEqual(pg.input_value("#f-temp"), "0", "volta ao que está guardado")
         self.swap.clear()
-        pg.click(".folha [data-a=proximo]")
+        pg.click(".page-sheet [data-a=proximo]")
         pg.wait_for_function("() => document.querySelector('#f-ep') && document.querySelector('#f-ep').value === '1'")
         self.undo(sentence="O episódio não voltou.")
         self.swap["POST titulo"] = "A temporada não gravou."
@@ -97,9 +97,9 @@ class InTitles(Screens):
     def test_apagar_e_voltar(self):
         pg = self.open_()
         self.info_card(self.movie)
-        pg.click(".folha [data-a=conf]")
-        self.refusal(".folha [data-a=apagar]", "titulo")
-        pg.click(".folha [data-a=apagar]")
+        pg.click(".page-sheet [data-a=conf]")
+        self.refusal(".page-sheet [data-a=apagar]", "titulo")
+        pg.click(".page-sheet [data-a=apagar]")
         self.did_notify("Apagado.")
         self.undo()
         self.assertEqual(len(S.read()["titulos"]), 1)
@@ -110,8 +110,8 @@ class InTitles(Screens):
         pg = self.open_(kept={"odisseia-modo": "lista"})
         pg.click("#nav [data-v=buscar]")
         pg.click(f"#resultado [data-a=sit-rapida][data-id='{self.movie}']")
-        pg.wait_for_selector(".folha [data-a=sit][data-v=visto]")
-        self.refusal(".folha [data-a=sit][data-v=visto]", "titulo")
+        pg.wait_for_selector(".page-sheet [data-a=sit][data-v=visto]")
+        self.refusal(".page-sheet [data-a=sit][data-v=visto]", "titulo")
         self.assertEqual(S.read()["titulos"][1]["situacao"], "quero")
 
     def test_concluido_sem_guardar(self):
@@ -121,18 +121,18 @@ class InTitles(Screens):
         self.info_card(self.series)
         end = dict(next(t for t in S.read()["titulos"] if t["id"] == self.series))
         self.swap["POST titulo"] = lambda j: j.update(titulo=None, concluidos=[end])
-        pg.click(".folha [data-a=proximo]")
+        pg.click(".page-sheet [data-a=proximo]")
         self.did_notify("Mar de Estrelas: concluído e fora da lista.")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.wait_for_selector(".page-sheet", state="detached")
         self.undo()
         self.assertTrue(game)
 
     def test_escrever_a_mao(self):
         pg = self.open_()
         pg.click("#nav .add")
-        pg.click(".folha [data-a=add-mao]")
+        pg.click(".page-sheet [data-a=add-mao]")
         pg.fill("#mao-nome", "Filme da Ana")
-        self.refusal(".folha [data-a=mao-salvar]", "titulo")
+        self.refusal(".page-sheet [data-a=mao-salvar]", "titulo")
         self.assertEqual(pg.input_value("#mao-nome"), "Filme da Ana", "nada se perde")
 
     def test_por_e_tirar_pelo_marcador(self):
@@ -140,7 +140,7 @@ class InTitles(Screens):
         pg = self.open_()
         pg.click("#nav .add")
         pg.fill("#add-q", "farol")
-        bt = ".cartazes .cz:has-text('Farol Distante') [data-a=cz-quero]"
+        bt = ".posters .poster:has-text('Farol Distante') [data-a=cz-quero]"
         pg.wait_for_selector(bt)
         self.refusal(bt, "titulo")
         pg.click(bt)
@@ -174,7 +174,7 @@ class InOtherPlaces(Screens):
     def test_a_ordem_dos_cartoes(self):
         pg = self.open_()
         pg.click("#app [data-a=gr-ordem-abrir]")
-        key = ".folha [data-a=gr-mostrar] >> nth=0"
+        key = ".page-sheet [data-a=gr-mostrar] >> nth=0"
         self.refusal(key, "ajustes")
         self.assertEqual(pg.get_attribute(key, "aria-checked"), "true")
 

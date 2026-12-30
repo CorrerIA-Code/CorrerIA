@@ -35,7 +35,7 @@ fundo e o texto de `--surface` e `--ink`. Fechada, `select.field` tem `appearanc
 seta do app (um `background-image`), com a altura e os cantos dos outros campos. Sugestões de texto, no lugar do
 `<datalist>` (que no Android abre a lista do celular): o campo com `data-sug="<nome>"` mostra embaixo dele (`.sug-box`)
 até 6 de `SUG_SOURCES[nome]()` que combinam com o que foi digitado (`norm`, sem acento); tocar preenche (no `click`, com o
-`pointerdown` barrado para o campo não perder o foco) e dispara `input` e `change`. Hoje: `#encLoja` (as lojas do tipo
+`pointerdown` barrado para o campo não perder o foco) e dispara `input` e `change`. Hoje: `#flyer-store` (as lojas do tipo
 da aba, `SUG_SOURCES.encLojas`). O padrão da família é feito depois de montar a tela, no `iniciar()`: `titleIcons` põe o ícone (`T_IC`, pelas palavras de `T_PAL`) antes do título de cada opção e campo, `buttonIcons` (`B_PAL`) nos botões com texto (o Lit troca só o texto do botão, e o ícone acompanha: o `placeIcon`), `appliesFolds` deixa toda seção de Mais fechar e abrir pelo cabeçalho (a chave é o id do cabeçalho, guardada em `economia.fechadas` no localStorage; `togglesFold`) e `markTabs` põe a seta e o esmaecido nas abas que não cabem. Os testes estão em `tests/` (veja `tests/README.md`) e as
 instruções para quem continua o projeto, em `AGENTS.md`.
 
@@ -148,9 +148,9 @@ Preço online: `{preco, frete, prazo_dias, obs}`; `frete: null` com `carrinho: t
 ### Uso da IA
 
 As ações `ai_task.generate_data` e `conversation.process` não devolvem tokens nem custo. O add-on conta cada chamada em documento `uso_ia` (por dia, até 120 dias): tipo (`busca`, `itens`, `encarte`, `fotos`, `cupons`, `teste`), entidade, resultado (`ok`, `cota`, `formato`, `erro`), segundos, imagens e tokens estimados (caracteres do pedido e da resposta ÷ 4).
-Com `config.sensores` ligado (vem desligado; na tela, **Criar sensores**, com a lista `#sensLista` num `.sub-box` embaixo), a cada chamada e na virada do dia publica `sensor.economia_ia_hoje` pela API de estados do HA: o estado é o número de chamadas de hoje (`state_class: total_increasing`) e os atributos trazem `erros`, `cota_excedida`, `tokens_texto_estimados`, `imagens`, `por_tipo`, `ultimos_7_dias`, `este_mes` e `ultima_chamada`. O sensor some se o HA reiniciar e volta no minuto seguinte. Desligado, o add-on apaga o sensor (`DELETE /api/states/...`) ao iniciar e quando a opção muda.
+Com `config.sensores` ligado (vem desligado; na tela, **Criar sensores**, com a lista `#sensors-list` num `.sub-box` embaixo), a cada chamada e na virada do dia publica `sensor.economia_ia_hoje` pela API de estados do HA: o estado é o número de chamadas de hoje (`state_class: total_increasing`) e os atributos trazem `erros`, `cota_excedida`, `tokens_texto_estimados`, `imagens`, `por_tipo`, `ultimos_7_dias`, `este_mes` e `ultima_chamada`. O sensor some se o HA reiniciar e volta no minuto seguinte. Desligado, o add-on apaga o sensor (`DELETE /api/states/...`) ao iniciar e quando a opção muda.
 
-Os sensores da lista: `list_states(cfg, of)` monta `sensor.economia_melhor_loja` e `binary_sensor.economia_oferta`. A melhor loja usa `followed_networks` (as mesmas lojas do `list_data`, sem as online) e `valor_total` (o clube só nas lojas de `config.clubes`); para cada loja, conta os itens da lista com preço lá e soma `preço × item_qty`; vence a que tem mais itens e, empatado, o menor total; `economia` soma `(média das lojas − preço lá) × qtd` nos itens dela. A oferta usa `_live_offers` (sem as escondidas e as de `nunca`) e a regra do `economia_preco`: todas as palavras do item (com mais de 2 letras e sem os números) no nome da oferta. `publishes_list_sensors` (no `sync_loop`, a cada minuto, e depois do `publishes_usage_sensor`) só manda quando o corpo muda (`_sensor_list["sig"]`) ou a cada 15 minutos; `remove_usage_of_sensor` apaga todos. O `list_states` monta também o `sensor.economia_hora_de_repor` (`restock_time_state(cfg, hoje)`: os `restock_items` com `restock_next <= hoje` fora da lista, a conta do `hora_de_repor` do `charts_data`; `itens` com `desde` e `proximos_7_dias` com `quando`, até `SENSOR_ITEMS`) e, com o `gas_stations_on`, o `sensor.economia_gasolina` (`gas_state(hoje)`: o `graficos.combustivel` do `COMB_MONTH`, R$/L sem `device_class`, `etanol`, `abasteca_com` pelo número do carro da casa (`ethanol.py`) e `variacao_mes` só com o mês de antes seguido). O `_publishes_list_sensors` guarda em `_sensor_list["pub"]` o que mandou e apaga o que saiu do `list_states` (a gasolina sem os Postos; forçado, também o que ficou de antes); o PUT do `/api/config` manda de novo, forçado, quando o `postos` muda com os sensores ligados. O `sync_loop` chama o `sensors_iteration(agora)`: a cada `CHECK_SENSORS` (300 s), um GET do primeiro de `sent_sensors()` (em ordem alfabética, com o `sensor.economia_ia_hoje` quando `_sensor_day["uso"]`); o 404 zera o `sig` e chama o `publishes_usage_sensor` (o da IA e os da lista, na hora); outro erro espera a volta seguinte. O cartão **Sensores** da página não tem o `so-ia`: os da lista não dependem da IA; o `#sensGas` some com o `semPostos`.
+Os sensores da lista: `list_states(cfg, of)` monta `sensor.economia_melhor_loja` e `binary_sensor.economia_oferta`. A melhor loja usa `followed_networks` (as mesmas lojas do `list_data`, sem as online) e `valor_total` (o clube só nas lojas de `config.clubes`); para cada loja, conta os itens da lista com preço lá e soma `preço × item_qty`; vence a que tem mais itens e, empatado, o menor total; `economia` soma `(média das lojas − preço lá) × qtd` nos itens dela. A oferta usa `_live_offers` (sem as escondidas e as de `nunca`) e a regra do `economia_preco`: todas as palavras do item (com mais de 2 letras e sem os números) no nome da oferta. `publishes_list_sensors` (no `sync_loop`, a cada minuto, e depois do `publishes_usage_sensor`) só manda quando o corpo muda (`_sensor_list["sig"]`) ou a cada 15 minutos; `remove_usage_of_sensor` apaga todos. O `list_states` monta também o `sensor.economia_hora_de_repor` (`restock_time_state(cfg, hoje)`: os `restock_items` com `restock_next <= hoje` fora da lista, a conta do `hora_de_repor` do `charts_data`; `itens` com `desde` e `proximos_7_dias` com `quando`, até `SENSOR_ITEMS`) e, com o `gas_stations_on`, o `sensor.economia_gasolina` (`gas_state(hoje)`: o `graficos.combustivel` do `COMB_MONTH`, R$/L sem `device_class`, `etanol`, `abasteca_com` pelo número do carro da casa (`ethanol.py`) e `variacao_mes` só com o mês de antes seguido). O `_publishes_list_sensors` guarda em `_sensor_list["pub"]` o que mandou e apaga o que saiu do `list_states` (a gasolina sem os Postos; forçado, também o que ficou de antes); o PUT do `/api/config` manda de novo, forçado, quando o `postos` muda com os sensores ligados. O `sync_loop` chama o `sensors_iteration(agora)`: a cada `CHECK_SENSORS` (300 s), um GET do primeiro de `sent_sensors()` (em ordem alfabética, com o `sensor.economia_ia_hoje` quando `_sensor_day["uso"]`); o 404 zera o `sig` e chama o `publishes_usage_sensor` (o da IA e os da lista, na hora); outro erro espera a volta seguinte. O cartão **Sensores** da página não tem o `only-ai`: os da lista não dependem da IA; o `#sensors-gas` some com o `semPostos`.
 Com `config.usar_ia` em `false`, nenhuma chamada de IA sai: `/api/buscar`, `/api/ler-lista` e `/api/voz` respondem 400.
 
 ### O que compensa mais no roteiro
@@ -159,7 +159,7 @@ Com `config.usar_ia` em `false`, nenhuma chamada de IA sai: `/api/buscar`, `/api
 
 ### Benefícios do clube
 
-`POST /api/clube/beneficios {nome, clube}` (409 com a IA desligada): `club_benefits` chama `call_ai_task("EconomIA: clube <nome>", club_instructions(...), uso="busca")` (tipo `clube` no Uso da IA), confere com `clean_club` (o nome do clube, custo, como entrar, até 8 benefícios com título, a fonte só se `url_ok`; sem clube, `{clube: null, beneficios: []}`) e guarda em `/data/clubes.json` por `store_key(nome)`. `/api/estado` manda `clubes`; na página, `benefitsHtml(c, l)` (ao lado do `clubHtml`, nas lojas com clube ou já procuradas) e `searchBenefits(rid, lote)`; o aberto fica em `CLUB_OPEN`. **Benefícios de todas** (`#benTodas`, `allBenefits`): `benefitStores()` junta as lojas acompanhadas das abas com clube e os marketplaces de `online.marketplaces`, uma por `storeKey`, menos as procuradas há menos de `BEN_DAYS` (60, o `CLUB_DAYS` do servidor), e chama `searchBenefits(rid, true)` uma de cada vez (sem o aviso nem abrir os benefícios de cada uma; um erro para o lote); `BEN_BATCH.parar` é o **Parar**, e o andamento vai em `#benTodasMsg`.
+`POST /api/clube/beneficios {nome, clube}` (409 com a IA desligada): `club_benefits` chama `call_ai_task("EconomIA: clube <nome>", club_instructions(...), uso="busca")` (tipo `clube` no Uso da IA), confere com `clean_club` (o nome do clube, custo, como entrar, até 8 benefícios com título, a fonte só se `url_ok`; sem clube, `{clube: null, beneficios: []}`) e guarda em `/data/clubes.json` por `store_key(nome)`. `/api/estado` manda `clubes`; na página, `benefitsHtml(c, l)` (ao lado do `clubHtml`, nas lojas com clube ou já procuradas) e `searchBenefits(rid, lote)`; o aberto fica em `CLUB_OPEN`. **Benefícios de todas** (`#benefit-all`, `allBenefits`): `benefitStores()` junta as lojas acompanhadas das abas com clube e os marketplaces de `online.marketplaces`, uma por `storeKey`, menos as procuradas há menos de `BEN_DAYS` (60, o `CLUB_DAYS` do servidor), e chama `searchBenefits(rid, true)` uma de cada vez (sem o aviso nem abrir os benefícios de cada uma; um erro para o lote); `BEN_BATCH.parar` é o **Parar**, e o andamento vai em `#benefit-all-msg`.
 
 ### Mercados da região que entregam
 
@@ -167,7 +167,7 @@ Com `config.usar_ia` em `false`, nenhuma chamada de IA sai: `/api/buscar`, `/api
 
 ### Ofertas: lojas que aparecem e o Destaque
 
-`isTracking(id)` na página: além de `lojas.ignorar`/`manter` e do raio, na aba Online o marketplace fora de `online.marketplaces` (`mktOf(nome)`) e os mercados da região com `online.mercados_entrega` desligado não contam. Ligar uma dessas lojas em Mais › Lojas (`setFollows`) liga também o marketplace na busca ou os mercados da região; desligar tira o marketplace da busca. 1.153.0: o `marketBrand(id, on)` faz isso na linha da loja, na caixa `data-mkt` e nas Integrações (`markInStores`), e, ao marcar, tira as linhas `onli-…` da loja de `lojas.ignorar` (ficava escondida). Os botões de loja (`renderFilters`) mostram só as lojas com oferta para mostrar (`withOffer`; as escondidas não contam), e somem com menos de 2. As escondidas (`escondida(o)`: perfil, `perfil.nunca` e `ocultas`) ficam fora de `#deals`, no fim, em `#dealsInat` (`<details class="inativas">` **Escondidas (N)**, recolhido; aberto só até sair do app, em `HIDDEN_OPEN`), com as mesmas ações (`offerAction`); os cupons vencidos (`valido_ate` antes de hoje), em `#ticketsInat` (**Vencidos (N)**, `OVERDUE_OPEN`). É a regra dos apps da família: inativos no fim, recolhidos, com o nome e a contagem, como as **Inativas (N)** de Mais › Lojas. O **Destaque para você** é um botão: volta o filtro para Todas e rola até a linha (`li[data-oferta]`), que pisca (`.achada`).
+`isTracking(id)` na página: além de `lojas.ignorar`/`manter` e do raio, na aba Online o marketplace fora de `online.marketplaces` (`mktOf(nome)`) e os mercados da região com `online.mercados_entrega` desligado não contam. Ligar uma dessas lojas em Mais › Lojas (`setFollows`) liga também o marketplace na busca ou os mercados da região; desligar tira o marketplace da busca. 1.153.0: o `marketBrand(id, on)` faz isso na linha da loja, na caixa `data-mkt` e nas Integrações (`markInStores`), e, ao marcar, tira as linhas `onli-…` da loja de `lojas.ignorar` (ficava escondida). Os botões de loja (`renderFilters`) mostram só as lojas com oferta para mostrar (`withOffer`; as escondidas não contam), e somem com menos de 2. As escondidas (`escondida(o)`: perfil, `perfil.nunca` e `ocultas`) ficam fora de `#deals`, no fim, em `#deals-inactive` (`<details class="inactive">` **Escondidas (N)**, recolhido; aberto só até sair do app, em `HIDDEN_OPEN`), com as mesmas ações (`offerAction`); os cupons vencidos (`valido_ate` antes de hoje), em `#tickets-inactive` (**Vencidos (N)**, `OVERDUE_OPEN`). É a regra dos apps da família: inativos no fim, recolhidos, com o nome e a contagem, como as **Inativas (N)** de Mais › Lojas. O **Destaque para você** é um botão: volta o filtro para Todas e rola até a linha (`li[data-oferta]`), que pisca (`.found`).
 
 ### CorrerIA (o WhatsApp e qualquer IA com MCP)
 
@@ -202,8 +202,8 @@ que gravar com a revisão velha junta pelo `apply_daily`. O último uso fica em 
 o `CHAT_MAX_FILE` e o `MAX_CHAT_FILE` do servidor com 6, fotos e PDFs juntos (saiu o «Envie um PDF por vez» do `putFiles` e do
 `chat_files`); o `chooseChatFile` com o `multiple` nas Fotos e no Arquivo (fora do app do Android, `haAndroid`); o
 `CHAT.fonte` guarda de onde veio o último, e o `[data-chat-mais]` do `renderFiles` (**Adicionar mais**) abre o mesmo; a câmera
-da Conversa (`openCam('chat')`) fica aberta: o `CAM.n`, a dica com quantas e o `#codCamPronto`, e fecha sozinha na sexta;
-com arquivo e a caixa vazia, o `renderSending` mostra o `#chatMic` (`.chat-falar2`, «Falar: junto com os arquivos») ao lado do
+da Conversa (`openCam('chat')`) fica aberta: o `CAM.n`, a dica com quantas e o `#barcode-cam-ready`, e fecha sozinha na sexta;
+com arquivo e a caixa vazia, o `renderSending` mostra o `#chatMic` (`.chat-speak-2`, «Falar: junto com os arquivos») ao lado do
 `#chatEnv`, e o que se fala vai para a caixa, como sempre; com arquivo, o `#chatQ` (o ✨) some.
 
 O `paste` do documento, com a
@@ -213,7 +213,7 @@ o texto colado segue para a caixa. Teste: o colar no `tests/e2e/ec_chat.py`.
 
 Ouvindo (`CHAT.voz === 'on'`), o `renderChatMic` esconde o clipe e mostra o `#chatMicX` (Cancelar), que chama o
 `toVoiceChat` (o gravador é cancelado e nada vai para a caixa). No Uso da IA, `aiNotes` devolve todos os
-provedores das IAs em uso (pelo id e pelo nome) e o `#usoProv` ganha uma linha de cada (`NOTAS`): o Gemini no Google AI
+provedores das IAs em uso (pelo id e pelo nome) e o `#usage-prov` ganha uma linha de cada (`NOTAS`): o Gemini no Google AI
 Studio (Dashboard › Usage; os créditos, em Billing), o Claude no Claude Console (`/usage` e `/settings/billing`).
 
 `conversar` no `server.py`. A página manda as últimas 12 mensagens (até 2000 letras cada; a mensagem da IA leva junto
@@ -335,7 +335,7 @@ A página que abriu sem preço nenhum (`page_browser.lacks_price`) vai ao Leitor
 
 ## Histórico da lista
 
-`config.historico` (até 300): `{produto, compras, saiu}`. `goesToHistory` recebe o que sai da lista (Tirar da lista, Limpar lista) e junta as compras se o item já estava lá; com mais de 300, ficam os mais comprados e os que saíram por último. `goesOnList(nome)` é usado pelo Adicionar, pelos itens das fotos e pelo toque no histórico: tira do histórico e devolve as compras. O Desfazer do Limpar tira do histórico o que voltou. `renderHist` ordena pelos mais comprados (depois a última compra e a saída), esconde o que já está na lista e filtra pelo que está escrito em `#novoItem`; o número no botão é o total.
+`config.historico` (até 300): `{produto, compras, saiu}`. `goesToHistory` recebe o que sai da lista (Tirar da lista, Limpar lista) e junta as compras se o item já estava lá; com mais de 300, ficam os mais comprados e os que saíram por último. `goesOnList(nome)` é usado pelo Adicionar, pelos itens das fotos e pelo toque no histórico: tira do histórico e devolve as compras. O Desfazer do Limpar tira do histórico o que voltou. `renderHist` ordena pelos mais comprados (depois a última compra e a saída), esconde o que já está na lista e filtra pelo que está escrito em `#new-item`; o número no botão é o total.
 
 ## Categoria da loja nos preços sem IA
 
@@ -391,7 +391,7 @@ Página: o **Buscar similares** do pé do cartão (`data-sim`, ao lado do Buscar
 
 **Pelo histórico**: `goesToHistory` (e `goes_to_history` no servidor) guarda `similares: true` na entrada do histórico, e `goesOnList` (e o `economia_por_na_lista`) devolve o item com ela; `saved_similar` manda também os do histórico, para o item que volta já mostrar os guardados.
 
-**Pôr na lista e Trocar por este**: embaixo de cada similar (`.sim-acoes`, com o ✓ na mesma linha). `data-simpor` chama `goesOnList(nome)` (respeita `canPut`); `data-simtroca` troca `produto` do item pelo nome do similar, tira `escolha`, `similares` e `ean`, leva o nome de antes ao histórico (`goesToHistory`, com as compras) e troca o `norm` nos `comprados` das listas. Os dois recusam um nome que já está na lista. O nome do similar quebra em mais de uma linha (`overflow-wrap:anywhere`), e `.i-det`, `.i-tam` e `.tam-list` têm `min-width:0`: o nome numa linha só empurrava o cartão para fora.
+**Pôr na lista e Trocar por este**: embaixo de cada similar (`.yes-actions`, com o ✓ na mesma linha). `data-simpor` chama `goesOnList(nome)` (respeita `canPut`); `data-simtroca` troca `produto` do item pelo nome do similar, tira `escolha`, `similares` e `ean`, leva o nome de antes ao histórico (`goesToHistory`, com as compras) e troca o `norm` nos `comprados` das listas. Os dois recusam um nome que já está na lista. O nome do similar quebra em mais de uma linha (`overflow-wrap:anywhere`), e `.i-detail`, `.i-size` e `.size-list` têm `min-width:0`: o nome numa linha só empurrava o cartão para fora.
 
 **Guardados**: `save_similar_items` (a cada `blend_result` e busca completa) põe os similares de cada item em `/data/similares.json` (`{norm(produto): {produto, em, itens}}`, até 300, os mais recentes; os mesmos de antes ficam com a data de quando foram achados) e `/api/estado` manda `similares` (`saved_similar`: `{nome do item na lista: {em, itens}}`). Sem similares na última busca, `similarTo` usa os guardados e o grupo diz "Da busca de dd/mm". A escolha de um similar é `{rede, q, obs: nome, sim: true}`; `isChoice` ignora essas escolhas, e `choiceOf` resolve o similar por loja e nome (`isYes`).
 
@@ -418,10 +418,10 @@ Onde é usado:
 ## Quantidade e listas prontas
 
 - **Quantidade**: `lista[].qtd` (2 a 99; sem o campo, 1). `qtyOf(it)` na página; `timesOf(it, es)` dá 1 quando a escolha é uma embalagem ou um similar. Multiplica o preço do cartão, a economia, o cupom (`oportunidades`), o roteiro (`routeItems` põe `n` em cada item; `ratesPlan`, `economiaPlan`) e a duração no melhor tamanho (`dura(Q) = Q / (q0 × N) × ritmo`). No servidor, `item_qty`; vai como `quantidade` no `list_data` (Exportar, Conversa, CorrerIA) e volta no Importar (coluna Quantidade).
-- **Listas prontas** (`opcoes.listas`, desligado de começo): `listas: [{id, nome, icone?, comprados}]` (até 20), `lista[].listas: [id]` e `roteiro.listas: [id]` (1.23.0: uma só, no `.seg` `#rotListas`; 1.25.1: sem Todas, `routeList()`: a guardada, senão a lista aberta, senão a primeira), no config.json. A lista aberta é do aparelho (`ui.listaAtual`). `inCurrentList(it)` filtra a Minha lista e o cupom (`oportunidades`, e `computeRoute(true)` para o roteiro do cupom); o Roteiro usa `roteiro.listas`. `goesOnList` põe o item novo na lista aberta. Apagar uma lista tira o id dos itens e do roteiro.
+- **Listas prontas** (`opcoes.listas`, desligado de começo): `listas: [{id, nome, icone?, comprados}]` (até 20), `lista[].listas: [id]` e `roteiro.listas: [id]` (1.23.0: uma só, no `.seg` `#route-lists`; 1.25.1: sem Todas, `routeList()`: a guardada, senão a lista aberta, senão a primeira), no config.json. A lista aberta é do aparelho (`ui.listaAtual`). `inCurrentList(it)` filtra a Minha lista e o cupom (`oportunidades`, e `computeRoute(true)` para o roteiro do cupom); o Roteiro usa `roteiro.listas`. `goesOnList` põe o item novo na lista aberta. Apagar uma lista tira o id dos itens e do roteiro.
 - **Nenhuma**: com as listas ligadas não há "Todas". `ui.listaAtual = ''` é Nenhuma, os itens sem `listas`; `naLista(it, id)` vale para os dois (`''` ou `NENHUMA` = sem lista). No roteiro, `roteiro.listas` aceita `NENHUMA` (`'_nenhuma'`, que nunca é o id de uma lista: os ids têm o sufixo `-xxxx`); vazio = todas (as listas e Nenhuma), e o toque nunca deixa vazio. O Limpar lista, em Nenhuma, tira só os itens dela.
 - **Sempre numa lista**: `hasNone()` (algum item sem `listas`); `listaAtual()` é a guardada, ou Nenhuma ('') enquanto `hasNone()`, ou a primeira lista; a barra e o `routeIds()` só mostram Nenhuma com item; `canPut()` (listas desligadas, ou uma lista no `addList()`; 1.108.0: sem lista nenhuma, o `openAdd` não abre o Novo item e o aviso diz o `byBlocked()`: Crie uma lista / Abra uma lista); `goesOnList` devolve `null` sem lista aberta e a Conversa e o Adicionar à lista da IA avisam. O Mover não tem mais Nenhuma como destino; o tirar desta lista, sem outra lista, manda o item para o histórico. Os itens não têm mais os botões das listas (`linhaListas` saiu). No servidor, o `economia_por_na_lista` do CorrerIA pede `lista` (o nome; com uma lista só, ela) e, sem lista nenhuma, diz para criar uma no app; o item que já existe entra na lista pedida (diário `{tipo: "lista", produto, lista}`); o `economia_lista` diz em qual lista está cada item.
-- **Lista fixa**: `listas[].comprados` são os `norm(produto)` marcados nesta rodada (até 300). O Comprei hoje, com uma lista aberta, grava a data em `compras` e marca o item; `comprado(it, id)` e `toBuy(it)` (a lista aberta sem os comprados) alimentam o cupom (`oportunidades`; 1.153.0: sem economia para somar, o `couponWithoutValue` diz o motivo) e o `routeItems`. `renderBought` mostra **Comprados (n)** (`#wishComprados`, `<details class="inativas">`, aberto em `BOUGHT_OPEN` só até sair) com Desmarcar (`data-descomprar`); **Começar de novo** (`data-lrecomecar`) zera os `comprados`. Numa lista não há Limpar lista.
+- **Lista fixa**: `listas[].comprados` são os `norm(produto)` marcados nesta rodada (até 300). O Comprei hoje, com uma lista aberta, grava a data em `compras` e marca o item; `comprado(it, id)` e `toBuy(it)` (a lista aberta sem os comprados) alimentam o cupom (`oportunidades`; 1.153.0: sem economia para somar, o `couponWithoutValue` diz o motivo) e o `routeItems`. `renderBought` mostra **Comprados (n)** (`#wish-bought`, `<details class="inactive">`, aberto em `BOUGHT_OPEN` só até sair) com Desmarcar (`data-descomprar`); **Começar de novo** (`data-lrecomecar`) zera os `comprados`. Numa lista não há Limpar lista.
 - **Ícone**: `listas[].icone`, um dos 12 de `LIST_ICONS` (o resto é descartado ao ler); `listLabel(id)` põe o ícone na frente do nome nos botões (a barra, o item, o Roteiro e o Mover para); as mensagens ficam só com o nome. No formulário (Criar ou Editar, `LIST_ED.icone`), um toque escolhe e um segundo tira.
 - **Mover itens**: `LIST_ED = {mover: de, alvo, sel}` e `pintaMover`; os destinos são as outras listas e, de uma lista, Nenhuma (`moveTargets`). Mover tira o id `de` do item e põe o `alvo` (Nenhuma: só tira).
 
@@ -472,11 +472,11 @@ Rotas:
 
 ## Clube em cada loja
 
-A seção "Clubes e cupons do app" virou só "Cupons do app"; o clube fica na linha de cada loja física (`clubHtml`). `clubOf` decide o rótulo: o nome do clube conferido (`CLUBES`, da tabela `suggested-names`, pelas palavras do nome da rede), `null` para clube só de pontos ou cartão (`SEM_CLUBE`, como o Clube Angeloni: sem botão, a não ser que já esteja marcado), "Tem clube" quando a busca com IA marcou a loja (`contas` da categoria ou "Clube" nas fontes) e "Adicionar clube" nas outras. O toque liga e desliga a rede em `config.clubes` (o mesmo campo de antes). Com a IA desligada e algum clube marcado, `#clubeSemIA` avisa que o preço de clube só chega pela IA. `instructions_for` diz à IA de quais lojas daquela categoria o morador é sócio, para ela trazer o `preco_clube`.
+A seção "Clubes e cupons do app" virou só "Cupons do app"; o clube fica na linha de cada loja física (`clubHtml`). `clubOf` decide o rótulo: o nome do clube conferido (`CLUBES`, da tabela `suggested-names`, pelas palavras do nome da rede), `null` para clube só de pontos ou cartão (`SEM_CLUBE`, como o Clube Angeloni: sem botão, a não ser que já esteja marcado), "Tem clube" quando a busca com IA marcou a loja (`contas` da categoria ou "Clube" nas fontes) e "Adicionar clube" nas outras. O toque liga e desliga a rede em `config.clubes` (o mesmo campo de antes). Com a IA desligada e algum clube marcado, `#club-no-ai` avisa que o preço de clube só chega pela IA. `instructions_for` diz à IA de quais lojas daquela categoria o morador é sócio, para ela trazer o `preco_clube`.
 
 ## Rede sem loja
 
-`apply_map` tira lojas que só vieram do mapa e são de outra categoria (pet shop nas farmácias) e lojas duplicadas, mas a rede fica em `redes`, às vezes com ofertas. Na página, `acompanha` de uma rede sem loja numa categoria física segue a loja de mesmo nome da categoria (`GEMEA`, por `storeKey`), ou fica de fora; assim a rede não aparece nos filtros nem nas ofertas da tela Ofertas. `list_data` faz o mesmo no servidor. O botão **Encontrar lojas** também está em Mais › Lojas (`locateStores`, com a mensagem em `#lojasAcharMsg`).
+`apply_map` tira lojas que só vieram do mapa e são de outra categoria (pet shop nas farmácias) e lojas duplicadas, mas a rede fica em `redes`, às vezes com ofertas. Na página, `acompanha` de uma rede sem loja numa categoria física segue a loja de mesmo nome da categoria (`GEMEA`, por `storeKey`), ou fica de fora; assim a rede não aparece nos filtros nem nas ofertas da tela Ofertas. `list_data` faz o mesmo no servidor. O botão **Encontrar lojas** também está em Mais › Lojas (`locateStores`, com a mensagem em `#stores-find-msg`).
 
 ## Teste das lojas online
 
@@ -516,7 +516,7 @@ Encarte vencido: `read_flyer` recusa quando a validade lida já passou; `read_of
 
 ## Busca do site
 
-`site_search(origem, info, termo)`: tenta os modelos de `SITE_SEARCHES` (`/pesquisa?terms={}`, `/busca?q={}`, `/search?q={}`…), só os permitidos por `robots.is_allowed`, e lê o resultado com `page_offers`, ficando com os produtos que `combina` com o termo. O modelo que funcionou fica em `lojas_site.json › {origem}.busca`; sem nenhum, `sem_busca` (tenta de novo em 7 dias, ou no Testar agora). No teste de preço vem antes da lista de produtos (sitemap), que é pesada: `como: "busca_site"`. Na busca, `search_sites` (até `MAX_SEARCH_SITES` lojas e `SITE_SEARCH_ITEMS` itens, 0,4 s entre pedidos) monta os preços com `build_item`; loja fora do raio vai para Online com frete no carrinho.
+`site_search(origem, info, termo)`: tenta os modelos de `SITE_SEARCHES` (`/pesquisa?terms={}`, `/busca?q={}`, `/search?q={}`…), só os permitidos por `robots.is_allowed`, e lê o resultado com `page_offers`, ficando com os produtos que `combina` com o termo. O modelo que funcionou fica em `lojas_site.json › {origem}.search`; sem nenhum, `sem_busca` (tenta de novo em 7 dias, ou no Testar agora). No teste de preço vem antes da lista de produtos (sitemap), que é pesada: `como: "busca_site"`. Na busca, `search_sites` (até `MAX_SEARCH_SITES` lojas e `SITE_SEARCH_ITEMS` itens, 0,4 s entre pedidos) monta os preços com `build_item`; loja fora do raio vai para Online com frete no carrinho.
 
 Agropecuárias: `OSM_KINDS.petshops` inclui `shop=agrarian`; `GOOGLE_SEARCH.petshops` inclui "agropecuária" e aceita o lugar sem o tipo `pet_store` quando o nome tem "agro" ou "ração" (`AGRO`).
 
@@ -534,10 +534,10 @@ Agropecuárias: `OSM_KINDS.petshops` inclui `shop=agrarian`; `GOOGLE_SEARCH.pets
 
 A tela só diz que algo vai acontecer quando a opção ou a integração que faz isso está ligada:
 
-- **Ordem da busca** (fim de Mais › Lojas): além de `so-ia`/`so-semia` (Usar IA), as etapas têm `so-diretas` (site da loja,
-  busca do site, páginas de produto, página de ofertas: `opcoes.lojas_diretas`), `so-folhetos` (folheto da semana,
-  Instagram e folhetos já lidos: `opcoes.folhetos`, que `search_flyers` e `search_instagram` conferem) e `so-itens`
-  (`opcoes.itens_sem_preco`). `renderStages` põe `sem-diretas`, `sem-folhetos` e `sem-itens` no `<html>`.
+- **Ordem da busca** (fim de Mais › Lojas): além de `only-ai`/`only-no-ai` (Usar IA), as etapas têm `only-direct` (site da loja,
+  busca do site, páginas de produto, página de ofertas: `opcoes.lojas_diretas`), `only-leaflets` (folheto da semana,
+  Instagram e folhetos já lidos: `opcoes.folhetos`, que `search_flyers` e `search_instagram` conferem) e `only-items`
+  (`opcoes.itens_sem_preco`). `renderStages` põe `no-direct`, `no-leaflets` e `no-items` no `<html>`.
 - **Similares e código de barras**: só a busca direta traz similares (`vtex_similar`) e usa o código do item
   (`list_eans`). Com `lojas_diretas` desligada, o cartão não tem o Buscar similares, `similarBlock` diz que ela está desligada e o
   item posto pelo código não promete ser achado nas lojas.
@@ -572,23 +572,23 @@ O que se compra de tempos em tempos. Tudo na página (a configuração inteira v
   o Adicionar) e grava `desde` = hoje; com o item já na lista aberta (`inSelList`, 1.133.0), o botão é **Tirar da lista**
   (`aria-pressed`, `removeFromSel`: só desta lista se ele está em outras; senão, para o histórico), sem mexer no `desde`. Os dois
   avisam com o **Desfazer** (`SELL_UNDO` com a lista, o histórico, as listas e a reposição). **Pôr todos na lista**
-  (`#repAgoraTodos`, `putAll`, com 2 ou mais faltando). **Já tenho** (`data-rep-tenho`) não mexe na lista e grava `desde`
+  (`#restock-now-all`, `putAll`, com 2 ou mais faltando). **Já tenho** (`data-rep-tenho`) não mexe na lista e grava `desde`
   = hoje. A página repinta ao voltar a ficar à vista e de 10 em 10 minutos (o dia vira com ela aberta).
 - **Acabando no InventarIA**: com `repor.inventario`, os consumíveis de
   `restockSources().inventario.itens` com `dura_ate` até hoje + 7 dias (`invRunningOut`; sem os que estão no Hora de repor, pelo
   `norm` do nome), o mais perto primeiro, com «Acabou em DD/MM», «Acaba hoje», «Acaba amanhã» ou «Acaba em DD/MM»
   (`invRunsOutTxt`). Cada linha tem o mesmo `selectPutButton` (`data-inv-por`, `putOrRemove`; 1.134.0: de contorno, `ghost big`, nos
-  dois estados), e o `#invAgoraTodos` põe os que faltam (os dois Pôr todos na largura do cartão também no computador).
-  A foto (`.rep-foto`, o `id` em `foto`, e a que falha sai pelo `RESTOCK_PHOTO_FAILED`) e, com o `painel` do
+  dois estados), e o `#inventory-now-all` põe os que faltam (os dois Pôr todos na largura do cartão também no computador).
+  A foto (`.restock-photo`, o `id` em `foto`, e a que falha sai pelo `RESTOCK_PHOTO_FAILED`) e, com o `painel` do
   `api/reposicao/fontes` (o `painel_inventaria` do servidor: `/app/<slug>` pelo nome do contêiner no `url` do integracao.json
-  do InventarIA) e o `id` do consumível, a parte da linha fora do botão é um `a.rep-ln` para `<painel>/i/<id>` (`target=_top`);
+  do InventarIA) e o `id` do consumível, a parte da linha fora do botão é um `a.restock-ln` para `<painel>/i/<id>` (`target=_top`);
   o clique comum abre pelo `goInHA` (o `pushState` e o `location-changed` na página do Home Assistant, como o CorrerIA nas
   Rondas), e o Ctrl + clique ou o botão do meio, numa aba nova. O InventarIA 1.186.0 abre a ficha em `/i/<id>` (o `haOpen`).
-  Sem o painel (fora do Home Assistant, no exemplo), a linha é um `div.rep-ln`, sem o toque.
+  Sem o painel (fora do Home Assistant, no exemplo), a linha é um `div.restock-ln`, sem o toque.
   A compra de um consumível (`repComprou`, `repAvisaInventaria`) troca o `dura_ate` do `RESTOCK_F` pelo que o InventarIA responde.
 - **Mais › Reposição** (`#mp-reposicao`, `renderRestock`): o campo (`data-sug="repor"`: a lista, o histórico e os itens dos
-  outros apps), **Escolher de outro módulo** (`#repFonte`, uma caixa do `select-sheet.js` com um grupo por app; some sem nada para
-  escolher), o **A cada** e a lista `#repLista` (tocar edita, `RESTOCK_EDIT`, sem mexer no `desde`; o X apaga). O nome mudado à mão
+  outros apps), **Escolher de outro módulo** (`#restock-source`, uma caixa do `select-sheet.js` com um grupo por app; some sem nada para
+  escolher), o **A cada** e a lista `#restock-items` (tocar edita, `RESTOCK_EDIT`, sem mexer no `desde`; o X apaga). O nome mudado à mão
   perde a `origem`.
 - **Os outros apps** (`restock_sources` no servidor, `GET /api/reposicao/fontes`): `SHARE_HOME` é a pasta de cima do
   `OFERTAS_SHARE` (`/share`). **CronologIA**: `remedios` do `share/cronologia/integracao.json` (`[{nome, dose, vezes}]`, 1.106.0;
@@ -611,10 +611,10 @@ O que se compra de tempos em tempos. Tudo na página (a configuração inteira v
 
 ## Mais: o menu
 
-Como no GerencIA e no InventarIA, Mais é um menu (`#maisMenu`, `.menu-list` com um `.menu-row` por linha: o ícone no
+Como no GerencIA e no InventarIA, Mais é um menu (`#more-menu`, `.menu-list` com um `.menu-row` por linha: o ícone no
 `.h-ic`, o título e a linha em `.mb`, a seta `.chev`), e cada linha (`data-mais`) abre a sua tela: **Casa** (`#mp-casa`),
-**Lojas** (`#mp-lojas`), **Configurações** (as abas `#maisAbas`: `#mp-integracoes`, `#mp-casa` desde a 1.98.0, `#mp-dados`, `#mp-aparencia` e
-`#mp-opcoes`) e, por último, **Sobre** (`#sobreBtn`, `#mp-sobre`). Desde a 1.46.0, **Reposição** (`#mp-reposicao`) depois de Lojas, e depois dela Combustíveis, Gráficos e Relatório. Nada de função do app misturada com as configurações.
+**Lojas** (`#mp-lojas`), **Configurações** (as abas `#more-tabs`: `#mp-integracoes`, `#mp-casa` desde a 1.98.0, `#mp-dados`, `#mp-aparencia` e
+`#mp-opcoes`) e, por último, **Sobre** (`#about-btn`, `#mp-sobre`). Desde a 1.46.0, **Reposição** (`#mp-reposicao`) depois de Lojas, e depois dela Combustíveis, Gráficos e Relatório. Nada de função do app misturada com as configurações.
 
 - **Estado**: `ui.maisTela` (`MORE_IDS`: `lojas`, `reposicao`, `combustivel`, `config`, `sobre`; `''` é o menu; até a 1.97, `casa`, que agora abre Configurações › Casa) e `ui.maisAba` (`CONFIG_TABS`;
   `integracoes` de começo), guardados em `ofertas-bairro:ui`. Recarregar volta na mesma tela e aba.
@@ -622,9 +622,9 @@ Como no GerencIA e no InventarIA, Mais é um menu (`#maisMenu`, `.menu-list` com
   qualquer outro caminho (abas de baixo, barra lateral, arrastar, ‹ Mais) sai da tela; o `data-lado="reposicao"` da barra
   lateral é o `openMore('reposicao')`, marcado com o
   `aria-current` quando aberta (e o Mais, não), e no computador (1000 px ou mais) a linha da Reposição some do Mais. As três telas que estão na barra lateral (`MORE_SIDE`:
-  Reposição, Gráficos e Relatório) não têm o ‹ Mais no computador. Põe no `<html>` `na-menu` (sem a
-  linha da busca e o aviso de exemplo), `na-tela` (mostra o `#maisVolta`, ‹ Mais; no computador, o título desce uma
-  linha) e `na-sobre` (também sem a linha e o aviso; sem o rodapé `#maisPe`, porque a versão está em Este app).
+  Reposição, Gráficos e Relatório) não têm o ‹ Mais no computador. Põe no `<html>` `in-menu` (sem a
+  linha da busca e o aviso de exemplo), `on-screen` (mostra o `#more-back`, ‹ Mais; no computador, o título desce uma
+  linha) e `in-about` (também sem a linha e o aviso; sem o rodapé `#more-footer`, porque a versão está em Este app).
   `configTab(k)` troca a aba (setas do teclado também) e carrega o Uso da IA, a Shopee e as lojas diretas como antes.
   `openMore(tela, aba, alvo)` é o atalho de outras telas: Preencher o perfil e Buscar sem CEP (Casa), Ver lojas (Lojas),
   Importar lista (Configurações › Dados, no quadro Importar) e o "Ajuste no perfil" das ofertas.
@@ -657,7 +657,7 @@ Como no GerencIA e no InventarIA, Mais é um menu (`#maisMenu`, `.menu-list` com
   `cor_dia` (null até a casa ter uma; `homeColor()` adota a do aparelho na primeira vez; a cor vai por `POST /api/cor`, `write_color`, que grava só esses dois campos, sem mexer no resto), e
   o aparelho guarda uma cópia em `ofertas-bairro:ui` só para o script do `<head>`. `PALETA` é a paleta da família (12, na
   ordem do CronologIA); `paletteColor` troca os nomes de antes (`STALE_COLORS`: amarelo › ouro, roxo › lilás, magenta ›
-  rosa, cinza › grafite); `data-cor` vai sempre no `<html>` (o Verde também).
+  rosa, cinza › grafite); `data-color` vai sempre no `<html>` (o Verde também).
 - **Integrações**: CorrerIA › IA (com o Para falar) › Uso da IA › Mais fontes de preço e a Lista do Home Assistant ›
   Sensores.
 - **Conversa**: no celular, `opensChat` põe uma entrada `{chat: true}` no histórico; o Voltar do celular (`popstate`)
@@ -669,8 +669,8 @@ Como no GerencIA e no InventarIA, Mais é um menu (`#maisMenu`, `.menu-list` com
 `perfil.nunca_produtos` (até 100 palavras, como a pessoa escreveu): uma oferta com uma delas no começo de uma palavra do
 nome (sem acento, maiúscula ou minúscula) fica escondida, em qualquer loja e tamanho. Na página, `neverTerm(o)` (em
 `escondida`, motivo `tipo: 'termo'`, com **Mostrar de novo**), `wordOf(produto)` (a sugestão: a primeira palavra com
-três letras ou mais e sem números), o menu do Não mostrar (**Nunca “palavra”** abre `.termo-form` com o campo `#termoIn`)
-e Mais › Casa › Nunca mostrar (`#pNuncaProd`, um toque tira; `#fNuncaProd` acrescenta). No servidor, `nunca_produto(cfg,
+três letras ou mais e sem números), o menu do Não mostrar (**Nunca “palavra”** abre `.term-form` com o campo `#term-in`)
+e Mais › Casa › Nunca mostrar (`#household-never-prod`, um toque tira; `#f-never-prod` acrescenta). No servidor, `nunca_produto(cfg,
 produto)`, a mesma regra, tira as ofertas da Conversa e das ferramentas do CorrerIA (`_ofertas_vivas`).
 
 ## Comparar só o mesmo produto
@@ -683,28 +683,28 @@ oferta (o "Creme de Barbear Nivea Men Sensitive" para o "Creme Nivea Men 4 em 1"
 
 ## Câmera do código de barras
 
-**Tirar foto** (`#codFoto`) abre `#codCamUI`, a câmera em tela cheia (`getUserMedia`, a de trás), com uma entrada no
+**Tirar foto** (`#barcode-by-photo`) abre `#barcode-cam-ui`, a câmera em tela cheia (`getUserMedia`, a de trás), com uma entrada no
 histórico (`{cam: true}`, para o Voltar do celular); o X e o Esc fecham (`closeCam`). Com o `BarcodeDetector` do navegador,
 lê o vídeo a cada 300 ms e, achando um EAN válido, fecha e procura; o botão do meio tira a foto e vai pelo leitor próprio
 (`readCodePhoto`, o mesmo da foto escolhida). Sem `isSecureContext` ou sem câmera, explica (https ou o app do celular) e
-abre a escolha da foto (`#codArq`, sem `capture`: no app do Home Assistant, o seletor com `capture` abria a galeria).
+abre a escolha da foto (`#barcode-file`, sem `capture`: no app do Home Assistant, o seletor com `capture` abria a galeria).
 `tests/e2e/ec_camera.py` confere com a câmera de teste do Chromium.
 
 ## Uma altura só
 
 Botões (`.btn`, `.ghost.big`), campos (`input.field`, `select.field`), botões de escolha (`.seg`, as abas de
-Configurações em `.mais-abas`, o Tema em `.seg.temas`, com o ícone ao lado) e as escolhas em botões (`.pick`) têm a altura
-da família, 50 px (`--altura`, no fim do `<style>` da página), a mesma dos outros apps. Ficam de fora os botões só
+Configurações em `.more-tab-row`, o Tema em `.seg.theme-list`, com o ícone ao lado) e as escolhas em botões (`.pick`) têm a altura
+da família, 50 px (`--height`, no fim do `<style>` da página), a mesma dos outros apps. Ficam de fora os botões só
 com ícone (com 40 px de área de toque, 1.144.0), os preços das lojas, os interruptores e as cores.
 `tests/e2e/ec_heights.py` confere na Minha lista, em Casa, Lojas e nas abas de Configurações, em 390, 320 e 1280 px.
 
 ## Cor do dia
 
-Como no InventarIA, no GerencIA, no ResolvIA e no CronologIA: em Mais › Configurações › Aparência, a chave `#corDia`
+Como no InventarIA, no GerencIA, no ResolvIA e no CronologIA: em Mais › Configurações › Aparência, a chave `#color-day`
 (`ui.corDia`, guardada no aparelho em `ofertas-bairro:ui`; ligada até ser `false`) troca a cor do app a cada dia.
 `dayColor()` pega uma de `DAY_COLORS` (as `PALETA` sem o Grafite, na ordem; 1.9.0: as 11 da família) pelo número do dia na data local
 (`numberOfDay`: `Date.UTC` do ano, mês e dia ÷ 86400000), a mesma o dia todo; amanhã, a seguinte. `currentColor()` é a do
-dia ou, desligada, `ui.cor` (verde de começo), e é a etiqueta marcada em `#cores`. Escolher uma cor grava `ui.cor` e
+dia ou, desligada, `ui.cor` (verde de começo), e é a etiqueta marcada em `#colors`. Escolher uma cor grava `ui.cor` e
 `ui.corDia = false`. O script do `<head>` faz a mesma conta (com a lista das cores escrita nele) antes de pintar a tela.
 Com o app aberto, `checksDayColor` (a cada minuto, no `focus` e ao voltar a ficar visível) troca a cor quando o dia muda.
 
@@ -713,7 +713,7 @@ Com o app aberto, `checksDayColor` (a cada minuto, no `focus` e ao voltar a fica
 A mesma página dos outros apps (o `about.js` do CronologIA), em JavaScript puro na fonte da página: `PRODUCTS_LIST` (nome,
 repositório, ícone e a linha de cada app, na ordem), `IC_ABOUT` (os ícones, do `shared/icons/icon-set.js`), `brandName` (o "IA"
 do nome num `<span>`, sem espaço) e `externalLink` (`target="_blank" rel="noopener"`) montam `#mp-sobre` uma vez. "Este app"
-fica no `economia-ha`, com a versão lida do `#versaoTxt` (a do `config.yaml`, que o `tools/build_page.py` põe no lugar do `"__VERSAO__"`). É a última linha
+fica no `economia-ha`, com a versão lida do `#version-txt` (a do `config.yaml`, que o `tools/build_page.py` põe no lugar do `"__VERSAO__"`). É a última linha
 do menu de Mais e segue as regras das outras telas de Mais (acima).
 
 ## Comparar preço
@@ -740,7 +740,7 @@ em cada oferta) manda `POST api/comparar` com o `id` da oferta; o servidor acha 
 - Na página: `COMP` (de `api/estado`), `comparando` (o id em andamento: o botão vira "Comparando…") e `compareBlock`,
   que pinta `.cmp` embaixo da oferta com o veredito pelo preço atual da oferta (`offerPrice`, com frete): "Mais barato
   em outra loja" (ou "em N lojas", na cor das ofertas), "Menor preço entre N lojas" ou "Não achei em outras lojas", a data
-  quando não é de hoje e as lojas como os chips da Minha lista (`.i-others`, a mais barata `.barato`, o link do produto).
+  quando não é de hoje e as lojas como os chips da Minha lista (`.i-others`, a mais barata `.cheap`, o link do produto).
   No fim, `reloads(comp)` troca o "Ofertas atualizadas" pelo aviso do resultado. No exemplo, o botão só explica.
 - As ações da oferta (Comparar preço e Não mostrar, ou Mostrar de novo) ficam em `.d-acts`, uma linha na largura toda.
 
@@ -757,19 +757,19 @@ que pode ser um assistente de conversa com a Pesquisa Google). `chosen_ai(uso)`:
 de conversar. A Conversa vai pela de conversar; com um arquivo (`uso="conversa-fotos"`), pela de fotos, se for tarefa de IA;
 o **Vale a pena?** (`uso="avaliar"`), pela de pesquisar, se for tarefa de IA.
 
-**Memória da IA**: a **Memória da IA** é uma só, da casa, de todos os apps, em `share/familia/memoria_ia.json` (`{versao: 1, gravado_em, lista: [{id, texto, em, app, quem?}]}`, até 60 frases de 240 letras, 600; `MEMORIA_IA_ARQ` troca o arquivo nos testes), e não depende mais da opção CorrerIA nem do arquivo do CorrerIA (o `share/correria/lembrancas.json` acabou). `shared/python/ai_memory.py`; aqui, `MEMORY_FILE` (a pasta acima do `OFERTAS_SHARE`), `home_memories()` = `memoria_ia.para_a_ia` (no `call_ai_task`), `memory_state()`, `memory_change(c, quem)` e as rotas `GET`/`POST /api/memoria-ia` (`{acao: nova, texto}` | `{acao: apagar, id}` → `{lista, max}`; 400 `{erro}`); na página, a seção `#memoriaIa` (`so-ia`) logo antes do Falar (`loadsMemory`, `renderMemory`, `changeMemory`; o modo exemplo imita). É dado da casa na pasta share do Home Assistant, sem chave nem senha. Testes: `tests/test_ai_memory.py`, `tests/test_ai_memory_api.py`, o trecho no `tests/test_ia.py` e `tests/e2e/ec_memoria.py`. O texto do cartão é o mesmo em todos os apps: «Uma memória só, da casa, compartilhada por todos os apps: o que você escreve aqui a IA lembra em toda conversa, em qualquer um deles.» A memória não entra no Exportar nem no Começar do zero de um app.
+**Memória da IA**: a **Memória da IA** é uma só, da casa, de todos os apps, em `share/familia/memoria_ia.json` (`{versao: 1, gravado_em, lista: [{id, texto, em, app, quem?}]}`, até 60 frases de 240 letras, 600; `MEMORIA_IA_ARQ` troca o arquivo nos testes), e não depende mais da opção CorrerIA nem do arquivo do CorrerIA (o `share/correria/lembrancas.json` acabou). `shared/python/ai_memory.py`; aqui, `MEMORY_FILE` (a pasta acima do `OFERTAS_SHARE`), `home_memories()` = `memoria_ia.para_a_ia` (no `call_ai_task`), `memory_state()`, `memory_change(c, quem)` e as rotas `GET`/`POST /api/memoria-ia` (`{acao: nova, texto}` | `{acao: apagar, id}` → `{lista, max}`; 400 `{erro}`); na página, a seção `#memoriaIa` (`only-ai`) logo antes do Falar (`loadsMemory`, `renderMemory`, `changeMemory`; o modo exemplo imita). É dado da casa na pasta share do Home Assistant, sem chave nem senha. Testes: `tests/test_ai_memory.py`, `tests/test_ai_memory_api.py`, o trecho no `tests/test_ia.py` e `tests/e2e/ec_memoria.py`. O texto do cartão é o mesmo em todos os apps: «Uma memória só, da casa, compartilhada por todos os apps: o que você escreve aqui a IA lembra em toda conversa, em qualquer um deles.» A memória não entra no Exportar nem no Começar do zero de um app.
 
 **A vez de gravar a Memória da IA entre os apps (`ai_memory.py: `_vez``: uma pasta `memoria_ia.json.trava` ao lado do arquivo, criada num passo só; espera até 3 s, tira a que ficou de um app que caiu, há mais de 10 s, e sem a vez grava assim mesmo; o arquivo temporário leva um sufixo ao acaso). Antes, dois apps gravando no mesmo instante liam a mesma lista e um apagava a frase do outro (num teste com 40 gravações simultâneas, uma se perdia). Um caminho que não é uma pasta não prende o app (espera só o prazo).
 
 **O campo da Memória da IA cresce com o texto (`field-sizing: content`, até 40vh), sem rolagem dentro dele.
 
-**Selecionar**: na Minha lista, `#selBtn` na `.lista-barra` (escondido com o Comparar ligado ou sem itens), `SELL = {sel: {norm(produto): true}, alt, lista, vis}`, `selRow` (a linha compacta com a marca, `data-selit`), `renderSel` e a barra `#selBar` (`.cmp-bar.sel-bar`: `#selFim`, `#selN`, `#selTodos`, `#selAlt` com os chips `data-selcampo` setor e lista, `#selAcoes`). `enterSel(k)` põe `{sell: true}` no histórico (o `popstate` sai; `SELL_BACK` ignora a entrada desfeita pelo X); segurar o dedo é o `contextmenu` do `#wish`; o `goTo` e a troca de lista pronta acabam com a seleção. `selDoes(msg, fazer)` guarda a lista, o histórico, as listas e a reposição antes e mostra o aviso com `#selDesfazer` (`toastUndo`). Comprei hoje: a compra de hoje, `comprados` da lista pronta e o `repComprou`; Alterar: `setor` (`auto` tira) e `listas` (sai da aberta, entra na escolhida); Tirar da lista: `goesToHistory`, ou numa lista pronta só tira dela (se o item está em outra). A ferramenta `mudar_item` aceita `setor: automatico` (o `campos.setor = None`, que o `_apply_fields` tira) e `lista` (`campos.listas = [id]`). Teste: `tests/e2e/ec_select.py`.
+**Selecionar**: na Minha lista, `#selBtn` na `.list-bar` (escondido com o Comparar ligado ou sem itens), `SELL = {sel: {norm(produto): true}, alt, lista, vis}`, `selRow` (a linha compacta com a marca, `data-selit`), `renderSel` e a barra `#selBar` (`.cmp-bar.sel-bar`: `#sel-end`, `#selN`, `#sel-all`, `#selAlt` com os chips `data-selcampo` setor e lista, `#sel-actions`). `enterSel(k)` põe `{sell: true}` no histórico (o `popstate` sai; `SELL_BACK` ignora a entrada desfeita pelo X); segurar o dedo é o `contextmenu` do `#wish`; o `goTo` e a troca de lista pronta acabam com a seleção. `selDoes(msg, fazer)` guarda a lista, o histórico, as listas e a reposição antes e mostra o aviso com `#sel-undo` (`toastUndo`). Comprei hoje: a compra de hoje, `comprados` da lista pronta e o `repComprou`; Alterar: `setor` (`auto` tira) e `listas` (sai da aberta, entra na escolhida); Tirar da lista: `goesToHistory`, ou numa lista pronta só tira dela (se o item está em outra). A ferramenta `mudar_item` aceita `setor: automatico` (o `campos.setor = None`, que o `_apply_fields` tira) e `lista` (`campos.listas = [id]`). Teste: `tests/e2e/ec_select.py`.
 
 ## Agrupar por (Minha lista)
 
-O bloco `#listaAgrupar` (depois da `.lista-barra`) é pintado pelo `renderGroupBy(itens)` a cada `renderList`, só com dois itens ou mais e fora do Selecionar. As escolhas vêm do `groupByOptions()`: Nenhum, **Onde comprar** (só com mais de um setor em `enabledDepartments()`) e **Loja**. O `gruposLista(itens, como)` monta os grupos: Onde comprar pelo `departmentOf` (na ordem de `SETORES`; sem setor, Qualquer lugar, no fim); Loja pelo `storeOf(x, p)` (a `choiceOf`, a dica do `bestSize` ou o mais barato, a mesma regra do `summaryPrice`; a loja com mais itens primeiro; sem preço no fim). No `#wish`, cada grupo é um `li.wish-grp` (o `.grp-h` com `data-grupo="<como>:<chave>"`); desde a 1.88.0 ele é um cartão (o fundo, a borda e os cantos do `.panel`; fechado, `.fechado`) com os cartões do grupo (o `cartao(x)` de sempre) dentro do `ul.grp-itens`: sem a borda deles, a linha fina pelo `box-shadow` (em cima e à esquerda) e, no último, o `::after` que leva a linha de cima até o fim (o `overflow: clip` corta). O `contextmenu` acha o item por `#wish li[data-k]`. O que fica no aparelho: `ui.agrupar`, `ui.agruparFechado` e `ui.gruposLista` (os grupos fechados).
+O bloco `#list-grouping` (depois da `.list-bar`) é pintado pelo `renderGroupBy(itens)` a cada `renderList`, só com dois itens ou mais e fora do Selecionar. As escolhas vêm do `groupByOptions()`: Nenhum, **Onde comprar** (só com mais de um setor em `enabledDepartments()`) e **Loja**. O `gruposLista(itens, como)` monta os grupos: Onde comprar pelo `departmentOf` (na ordem de `SETORES`; sem setor, Qualquer lugar, no fim); Loja pelo `storeOf(x, p)` (a `choiceOf`, a dica do `bestSize` ou o mais barato, a mesma regra do `summaryPrice`; a loja com mais itens primeiro; sem preço no fim). No `#wish`, cada grupo é um `li.wish-grp` (o `.grp-h` com `data-grupo="<como>:<chave>"`); desde a 1.88.0 ele é um cartão (o fundo, a borda e os cantos do `.panel`; fechado, `.is-closed`) com os cartões do grupo (o `cartao(x)` de sempre) dentro do `ul.grp-items`: sem a borda deles, a linha fina pelo `box-shadow` (em cima e à esquerda) e, no último, o `::after` que leva a linha de cima até o fim (o `overflow: clip` corta). O `contextmenu` acha o item por `#wish li[data-k]`. O que fica no aparelho: `ui.agrupar`, `ui.agruparFechado` e `ui.gruposLista` (os grupos fechados).
 
-1.57.0 (PADROES.md, "O alto das listas"): o `groupByOptions()` põe o Nenhum por último (`nenhum`) e o `groupList` começa na primeira (Onde comprar ou Loja) quando o aparelho não tem escolha; o `.agrupar-l` é a linha igual à dos outros apps (40 px, 15 px, peso 500, o ícone de 18 px na cor do app, o escolhido em cinza). Nos testes visuais, o `page()` do `base_e2e.py` deixa a lista sem grupos (`agrupar="nenhum"`, um `add_init_script` no `ofertas-bairro:ui`), a menos que o teste passe `agrupar=None` (o `ec_group_by`).
+1.57.0 (PADROES.md, "O alto das listas"): o `groupByOptions()` põe o Nenhum por último (`nenhum`) e o `groupList` começa na primeira (Onde comprar ou Loja) quando o aparelho não tem escolha; o `.grouping-l` é a linha igual à dos outros apps (40 px, 15 px, peso 500, o ícone de 18 px na cor do app, o escolhido em cinza). Nos testes visuais, o `page()` do `base_e2e.py` deixa a lista sem grupos (`agrupar="nenhum"`, um `add_init_script` no `ofertas-bairro:ui`), a menos que o teste passe `agrupar=None` (o `ec_group_by`).
 
 1.144.0 (PADROES.md, «O alto das listas»): o `altoFechado(k)` diz se o Agrupar por (`agruparFechado`), o Ver como (`verFechado`), o Agrupar por da Reposição (`repAgruparFechado`) e o Filtros das Lojas (`lojasFiltrosFechado`) estão fechados: o que o `ui` guarda ou, na primeira vez, fechados no celular e abertos no computador. Nos testes visuais, o `pagina()` já os abre; `alto=False` é a primeira vez (`primeira_vez`, no `ec_group_by`).
 
@@ -777,43 +777,43 @@ O bloco `#listaAgrupar` (depois da `.lista-barra`) é pintado pelo `renderGroupB
 
 `app/integrations/anp.py`: os arquivos das quatro últimas semanas do levantamento de preços da ANP (`find_files`: os links que a página dos dados abertos, `anp_prices` da `service-addresses`, põe embaixo de «Quatro últimas semanas», gasolina e etanol, diesel e GNV; sem a página, os da última vez, em `arquivos`; CSV com ponto e vírgula, do país todo, uns 4 MB cada). `download(url, cidade, uf)` lê linha a linha (UTF-8 ou latin-1, até `LIMIT`) e o `read` devolve só as linhas da cidade (as colunas achadas pelo nome no cabeçalho; data DD/MM/AAAA e vírgula decimal; até `MAX_LINES`); `summary(linhas)`: por produto, a coleta mais nova de cada posto nos 10 dias antes da última, a média e os postos do mais barato para o mais caro; `product(v)` entende «álcool», «aditivada», «s10».
 
-No `server.py`: `fuel_city()` (a cidade e o estado do CEP, do `_cep` dos folhetos ou do `cep_city`), `fuel_state(buscar, esperar)` (`/data/combustivel.json`: `{cidade, uf, buscado_em, linhas, arquivos}`; com `buscar` e o guardado com mais de `COMB_DAYS` 3 dias ou de outra cidade, a `fuel_fetch` roda numa thread, uma de cada vez, `COMB`), que antes de abrir cada arquivo confere o robots.txt do site (`aggreg_allows`). Rota `GET /api/combustivel[?buscar=1]`. Ferramenta `combustivel` (`_tool_fuel`; `produto` opcional): sem nada guardado, começa a busca e pede para perguntar de novo em um minuto. `OFERTAS_ANP` troca a página nos testes. Com a coleta mais nova há mais de `STALE_DAYS` (15) dias, a tela e a ferramenta dizem de quando são os preços. Na página: `#combustivel` em Mais › Casa (`loadsFuel`, `renderFuel`, `#combBuscar`; buscando, pergunta de novo a cada 3 s; o modo exemplo imita). É um cache: fica fora do backup.
+No `server.py`: `fuel_city()` (a cidade e o estado do CEP, do `_cep` dos folhetos ou do `cep_city`), `fuel_state(buscar, esperar)` (`/data/combustivel.json`: `{cidade, uf, buscado_em, linhas, arquivos}`; com `buscar` e o guardado com mais de `COMB_DAYS` 3 dias ou de outra cidade, a `fuel_fetch` roda numa thread, uma de cada vez, `COMB`), que antes de abrir cada arquivo confere o robots.txt do site (`aggreg_allows`). Rota `GET /api/combustivel[?buscar=1]`. Ferramenta `combustivel` (`_tool_fuel`; `produto` opcional): sem nada guardado, começa a busca e pede para perguntar de novo em um minuto. `OFERTAS_ANP` troca a página nos testes. Com a coleta mais nova há mais de `STALE_DAYS` (15) dias, a tela e a ferramenta dizem de quando são os preços. Na página: `#combustivel` em Mais › Casa (`loadsFuel`, `renderFuel`, `#fuel-search-button`; buscando, pergunta de novo a cada 3 s; o modo exemplo imita). É um cache: fica fora do backup.
 
 ## O agora
 
 A ferramenta de leitura `agora` do CorrerIA (`_ferr_agora` no server.py) dá ao **Agora** do CorrerIA 1.52.0 o que vale agora, em linhas curtas: `{"linhas": [{"texto", "detalhe"?, "tom"?}], "total"}`. Entram os itens da Reposição cujo `restock_next` já chegou e que ainda não estão na lista (pelo `norm` do nome), com o `tom` `hoje` e «desde dd/mm» quando passou, e, depois, cada item da lista de compras, na ordem dela, pelo `list_data`: o `texto` é o produto e o `detalhe` (`_now_detail`) diz quantas unidades (com mais de uma) e o mais barato da última busca («R$ 19,90 · Loja»); o mesmo nome entra uma vez. Desde a 1.133.0, «na lista» é na lista padrão (com as listas ligadas, `_names_in_list`), e entram também, depois da Reposição, os consumíveis do InventarIA que acabaram ou acabam em até `RUNNING_OUT_DAYS` (7) dias e ainda não estão na lista padrão (`running_out_consumables`, `tipo: "inventario"`, o `detalhe` «acabou em DD/MM no InventarIA», «acaba hoje no InventarIA»…; o InventarIA é lido no máximo a cada 60 s, `_stored_consumables`). A ferramenta `por_acabando` (`_tool_put_running_low`, `de`: `tudo`, `reposicao` ou `inventario`; `lista` opcional, senão a padrão) põe numa lista pronta o que está na hora de repor (recomeça o `desde`) e o que acaba no InventarIA, como o `por_na_lista`, e entra no `DIARIO` com os nomes (`_redoes`). São até `NOW_MAX` (8) linhas; o `total` conta todas. O CorrerIA pede a cada minuto, por isso a rota `/api/integracao/ferramentas` não grava o `CORRERIA_USAGE` para ela.
 
-**A janela da família e os padrões novos**: a janela `#janela.jn-fundo > .janela` (`openDialog(tit, icDe, html, aoClicar)`, `dialogBody`, `closeDialog(peloVoltar)`; uma entrada `{janela: true}` no histórico, `histDlg`, `DLG_BACK`; o X `#jnX`, o Esc e o toque no fundo fecham). Em Dados, o `.row-form.dois` (`#bkCriar` e `#bkVer`, uma grade de duas colunas iguais; 250 px cada no computador), as listas `htmlBackups`/`htmlVersions` na janela (`restoreRow`, a data pelo `dataAs`: «28/11/2026 às 15:37»; restaurar fecha a janela) e o `#zeroConf` com o Cancelar e o Apagar tudo (os dois com ícone). No servidor, o `/api/zerar`, o `/api/versoes/restaurar` e o `/api/backup/restaurar` chamam o `_sync_soon()` com a lista do HA ligada (o `enviados` do `/data/sync_ha.json` que sai da Minha lista sai de lá); o `sync_list` esquece o uid do que o próprio app tirou de lá (antes, na volta seguinte a uma restauração, esses itens eram tidos como apagados no HA e saíam da Minha lista de novo). O `.btn.perigo`/`.ghost.perigo` com o contorno e o texto vermelhos e o `.link.perigo`; as frases das chaves (`usarIATxt`, `sensoresTxt`, `correriaTxt`, `opRep*St`) sem «Ligado»/«Desligado». O `publishes_usage_sensor` tira só o `sensor.economia_ia_hoje` com o Usar IA desligado (na lista, a `.sensor-row.so-ia`). Testes: `test_comecar_do_zero_tira_da_lista_do_ha` no `tests/test_sync.py`, o `test_ligar_sensores_publica_no_ha` e os `ec_data_panel`, `ec_appearance`, `ec_correria` e `ec_restocking`.
+**A janela da família e os padrões novos**: a janela `#window.window-backdrop > .window` (`openDialog(tit, icDe, html, aoClicar)`, `dialogBody`, `closeDialog(peloVoltar)`; uma entrada `{janela: true}` no histórico, `histDlg`, `DLG_BACK`; o X `#window-x`, o Esc e o toque no fundo fecham). Em Dados, o `.row-form.two-cols` (`#backup-create` e `#backup-see`, uma grade de duas colunas iguais; 250 px cada no computador), as listas `htmlBackups`/`htmlVersions` na janela (`restoreRow`, a data pelo `dataAs`: «28/11/2026 às 15:37»; restaurar fecha a janela) e o `#zero-confirm` com o Cancelar e o Apagar tudo (os dois com ícone). No servidor, o `/api/zerar`, o `/api/versoes/restaurar` e o `/api/backup/restaurar` chamam o `_sync_soon()` com a lista do HA ligada (o `enviados` do `/data/sync_ha.json` que sai da Minha lista sai de lá); o `sync_list` esquece o uid do que o próprio app tirou de lá (antes, na volta seguinte a uma restauração, esses itens eram tidos como apagados no HA e saíam da Minha lista de novo). O `.btn.risk`/`.ghost.risk` com o contorno e o texto vermelhos e o `.link.risk`; as frases das chaves (`usarIATxt`, `sensoresTxt`, `correriaTxt`, `opRep*St`) sem «Ligado»/«Desligado». O `publishes_usage_sensor` tira só o `sensor.economia_ia_hoje` com o Usar IA desligado (na lista, a `.sensor-row.only-ai`). Testes: `test_comecar_do_zero_tira_da_lista_do_ha` no `tests/test_sync.py`, o `test_ligar_sensores_publica_no_ha` e os `ec_data_panel`, `ec_appearance`, `ec_correria` e `ec_restocking`.
 
-**A revisão dos padrões da família** (o PADROES.md: «Nova coisa no fim da lista», os campos das janelas, o alto das telas, os cabeçalhos, «Apagar sempre em vermelho»): em Mais › Reposição, a lista `#repLista` vem primeiro e o **Nova reposição** (`#repNova`, `.rep-nova`) no fim; o formulário `#repForm` mora no `#repFormCasa` (escondido) e o `openRepeat(r)` o leva para a janela da família (`openDialog`, `#jnCorpo`), com o título **Nova reposição** ou **Editar reposição**; o `JN.aoFechar` devolve o formulário à casa dele (o `closeDialog` chama antes de limpar, e o `openDialog` chama o da janela que estava aberta). Os campos da janela são `.jn-campo` com o título `.jn-tit` (14 px, peso 500, o ícone de 18 px na cor do app); o **A cada** fecha pelo título (`renderEvery`, `toggleEach`, `economia.campos` no aparelho), com o escolhido ao lado (`#repCadaVal`). O título da tela (`#screenTitle`) com 34 px e o ícone num quadrado de 44 px (`.tela-ic`, o ícone da aba ou da linha do Mais, no `goTo`); os cabeçalhos (`h2.big`, `.sec-head h2`, `.set-head h2`) com 700 23 px e o `.h-ic` de 38 px. «Remover» virou **Tirar da lista** (o item) e **Tirar** (a loja); o cupom tem o **Apagar** em vermelho (`.rm-apagar`); o **Copiar** ganhou o ícone. Testes: `ec_restocking` e `ec_list`.
+**A revisão dos padrões da família** (o PADROES.md: «Nova coisa no fim da lista», os campos das janelas, o alto das telas, os cabeçalhos, «Apagar sempre em vermelho»): em Mais › Reposição, a lista `#restock-items` vem primeiro e o **Nova reposição** (`#repNova`, `.rep-nova`) no fim; o formulário `#restock-form` mora no `#restock-form-house` (escondido) e o `openRepeat(r)` o leva para a janela da família (`openDialog`, `#window-body`), com o título **Nova reposição** ou **Editar reposição**; o `JN.aoFechar` devolve o formulário à casa dele (o `closeDialog` chama antes de limpar, e o `openDialog` chama o da janela que estava aberta). Os campos da janela são `.window-field` com o título `.window-heading` (14 px, peso 500, o ícone de 18 px na cor do app); o **A cada** fecha pelo título (`renderEvery`, `toggleEach`, `economia.campos` no aparelho), com o escolhido ao lado (`#restock-every-val`). O título da tela (`#screenTitle`) com 34 px e o ícone num quadrado de 44 px (`.screen-ic`, o ícone da aba ou da linha do Mais, no `goTo`); os cabeçalhos (`h2.big`, `.sec-head h2`, `.set-head h2`) com 700 23 px e o `.h-ic` de 38 px. «Remover» virou **Tirar da lista** (o item) e **Tirar** (a loja); o cupom tem o **Apagar** em vermelho (`.rm-apagar`); o **Copiar** ganhou o ícone. Testes: `ec_restocking` e `ec_list`.
 
-**A busca rápida e a pergunta de salvar** (o PADROES.md, «Busca rápida» e «Mudanças sem salvar»): o `#cfgBusca` fica antes do `#maisAbas`, à vista só em Configurações (`goTo`); com algo escrito (`CFG_Q`, `applySearchCfg`), os quatro `mp-*` aparecem e as abas somem, e cada `section.panel` que não casa (`foldTxt` do texto) ganha a `.busca-fora` (o `hidden` dos cartões fica com as opções do app); o primeiro caractere carrega o que só se carrega numa aba (Uso da IA, backups, Shopee, as diretas e as fontes da Reposição); o X (`#cfgBuscaX`) volta para a aba guardada. Na Memória da IA, o `#memBusca` aparece com duas frases ou mais (`renderMemory`, `applyMemSearch`). Na janela da família, o `openRepeat` guarda a foto dos campos (`JN.foto`, `photoJn`) e o `JN.salvar` (o `requestSubmit` do `#repForm`); o X, o fundo, o Esc e o Cancelar passam pelo `asksClose`, que com mudança mostra o `#sairJn` (**Descartar**, **Salvar**); no Voltar, o `popstate` volta para a entrada da janela com o `history.forward()` (o `DLG_SKIP` ignora o popstate dele) e mostra a pergunta, e o Voltar com a pergunta aberta só a fecha.
+**A busca rápida e a pergunta de salvar** (o PADROES.md, «Busca rápida» e «Mudanças sem salvar»): o `#cfg-search` fica antes do `#more-tabs`, à vista só em Configurações (`goTo`); com algo escrito (`CFG_Q`, `applySearchCfg`), os quatro `mp-*` aparecem e as abas somem, e cada `section.panel` que não casa (`foldTxt` do texto) ganha a `.search-outside` (o `hidden` dos cartões fica com as opções do app); o primeiro caractere carrega o que só se carrega numa aba (Uso da IA, backups, Shopee, as diretas e as fontes da Reposição); o X (`#cfg-search-x`) volta para a aba guardada. Na Memória da IA, o `#mem-search` aparece com duas frases ou mais (`renderMemory`, `applyMemSearch`). Na janela da família, o `openRepeat` guarda a foto dos campos (`JN.foto`, `photoJn`) e o `JN.salvar` (o `requestSubmit` do `#restock-form`); o X, o fundo, o Esc e o Cancelar passam pelo `asksClose`, que com mudança mostra o `#leave-window` (**Descartar**, **Salvar**); no Voltar, o `popstate` volta para a entrada da janela com o `history.forward()` (o `DLG_SKIP` ignora o popstate dele) e mostra a pergunta, e o Voltar com a pergunta aberta só a fecha.
 
 ## O desconto fixo por loja e o combustível no roteiro
 
 São duas partes: o desconto fixo por loja (cartão, cashback) e o custo do deslocamento no roteiro, pelo preço do combustível que o app já busca vezes os quilômetros.
 
-**Desconto fixo.** `config.descontos`: `{rede: {pct, como}}` (o `pct` de 0,5 a 50, o `como` até 40 letras). No servidor, `discount_pct(cfg, rede)` e `store_value(cfg, rede, v, socio)` (o preço de clube, quando é sócio, e o desconto sobre ele; o frete fica de fora); o `totals_by_store` (o Roteiro da ferramenta e o `sensor.economia_melhor_loja`) e o `list_data` usam o `store_value`, e o `mais_barato` leva o `desconto`. A ferramenta `desconto_loja` (`loja`, `pct`, `como`, `tirar`; o diário `refaz`, `_ferr_desconto`) e o `descontos` no `opcoes`. Na página, o `normaliza` limpa o `descontos`; `discountOf(rid)`, `withDiscount(rid, v)` e `pctTxt(n)`; o `priceOf` aplica o desconto e marca `x.desc` (a `.chip.selo` «−X%» no mais barato, o `<small>` nos outros e nas linhas do roteiro); o `sizeOptions` desconta os tamanhos. Em Mais › Lojas, o `discountButton(l)` («Desconto» ou «Desconto 5%», `data-desc`) abre a janela da família **Desconto fixo** (`openDiscount`: o `#descPcts` com 2, 3, 5 e 10% e o Outro, `#descOutro`, `#descComo`, `#descTirar` e `#descSalvar`; `JN.foto`/`JN.salvar`, com a pergunta de salvar) e o `saveDiscount` confere de 0,5 a 50.
+**Desconto fixo.** `config.descontos`: `{rede: {pct, como}}` (o `pct` de 0,5 a 50, o `como` até 40 letras). No servidor, `discount_pct(cfg, rede)` e `store_value(cfg, rede, v, socio)` (o preço de clube, quando é sócio, e o desconto sobre ele; o frete fica de fora); o `totals_by_store` (o Roteiro da ferramenta e o `sensor.economia_melhor_loja`) e o `list_data` usam o `store_value`, e o `mais_barato` leva o `desconto`. A ferramenta `desconto_loja` (`loja`, `pct`, `como`, `tirar`; o diário `refaz`, `_ferr_desconto`) e o `descontos` no `opcoes`. Na página, o `normaliza` limpa o `descontos`; `discountOf(rid)`, `withDiscount(rid, v)` e `pctTxt(n)`; o `priceOf` aplica o desconto e marca `x.desc` (a `.chip.seal` «−X%» no mais barato, o `<small>` nos outros e nas linhas do roteiro); o `sizeOptions` desconta os tamanhos. Em Mais › Lojas, o `discountButton(l)` («Desconto» ou «Desconto 5%», `data-desc`) abre a janela da família **Desconto fixo** (`openDiscount`: o `#discount-pcts` com 2, 3, 5 e 10% e o Outro, `#discount-other`, `#discount-how-to`, `#discount-remove` e `#discount-save`; `JN.foto`/`JN.salvar`, com a pergunta de salvar) e o `saveDiscount` confere de 0,5 a 50.
 
 **Combustível no roteiro** (saiu no 1.109.0: a tela, a conta, o `carro_cfg`/`preco_litro` do servidor e os argumentos do `economia_mudar_opcoes`; o guardado fica no `roteiro.carro`, normalizado pela página, para voltar; o código está no 1.108.0). `config.roteiro.carro`: `{ligado (false de início), km_l (3 a 40, 10 de início), combustivel: gasolina|etanol|diesel, litro (1 a 20) ou null}`. Os km: de casa à primeira parada (o `distancia_km` da loja), de uma loja à outra (`kmEntre`, haversine pelo `lat`/`lon` das lojas; sem as coordenadas, a média das duas distâncias de casa) e da última de volta, vezes `RUAS` (1,3, o desvio das ruas), no `kmRota(ids)`. O litro: o escrito, ou a `media` do produto no `COMB` (o `api/combustivel?buscar=1`, `carregaCombRot`; o exemplo usa o `COMB_EX`), no `precoLitro()`. `custoDesloc(ids)` → `{km, v}`; o `ratesPlan` põe `pl.desloc` e `pl.custo` (os produtos e o combustível), e o `bestPlan`, a recomendação do `computeRoute` (`out.melhor`) e o Compare usam o `custo`: uma parada a mais só entra quando a economia paga a ida. O `renderRouteCtrl` desenha a chave `#rotCarro` e o quadro recuado `#rotCarroOp` (`#rotComb`, `#rotKml`, `#rotLitro`, `#rotLitroHint`); o `renderItinerary` mostra a linha «R$ X nos produtos + R$ Y de combustível (N km, ida e volta)». No servidor, `carro_cfg(cfg)` e `preco_litro(carro)` (o escrito ou o `fuel_state()`, sem buscar); no Roteiro da ferramenta, cada loja leva «+ R$ X de combustível (N km ida e volta)» (o de ida e volta de casa, `2 × distancia_km × RUAS`) e a linha do combustível; sem o preço, «falta o preço do combustível». O `mudar_opcoes` aceita `carro`, `consumo_km_l`, `combustivel` e `preco_litro` (0 volta à média da ANP), e o `opcoes` diz o `carro`. Testes: `test_1_70_desconto_e_combustivel` no `tests/test_correria.py` e `tests/e2e/ec_car_discount.py`.
 
 ## Toda busca igual, o campo obrigatório e o Tab
 
-- **Toda busca igual** (o PADROES.md): o `#ofBusca` e o `#lojaBusca` dentro de uma `.busca-lupa` (a lupa à esquerda, 12 px de canto, 50 px, o fundo do `.field`; o X é o do próprio campo, que a `.busca-rapida` esconde porque tem o dela); dentro de toda busca, só «Procurar», e o `aria-label` diz o quê.
-- **Campo obrigatório**: o `recusar(campo, win)` (logo depois do `$`) põe o `aria-invalid` (o `input` tira, uma vez) e, no computador (`(hover: hover) and (pointer: fine)`), o foco com o `scrollIntoView`; no celular, só a rolagem, quando o campo está fora da tela. Usado no lugar do `.focus()` das recusas do `#addForm` (`#novoItem`), do `#listaForm` (`#listaNome`), do `#repForm` (`#repNome` e `#repCada`) e do `#codPor` (`#codNome`), todos com o `aria-required`. No CSS, o `.field[aria-required="true"]` com o `color-mix` de 55% do `--accent` com o `--line` e o `[aria-invalid="true"]` com o `--deal` (o vermelho do Apagar).
-- **Fora do Tab**: o `tabindex="-1"` no `#jnX`, no `#chatFechar`, no `.mem-del`, no `[data-rep-rm]`, no `[data-hist-rm]` e, pelo `fold-all.js` (igual em todos), em todo `.dobrar-tudo`; o `select-sheet.js` (igual em todos) com o `tabindex="-1"` no `.ss-x`. Teste: `tests/test_panel_fields.py`.
+- **Toda busca igual** (o PADROES.md): o `#of-search` e o `#store-search` dentro de uma `.search-magnifier` (a lupa à esquerda, 12 px de canto, 50 px, o fundo do `.field`; o X é o do próprio campo, que a `.search-quick` esconde porque tem o dela); dentro de toda busca, só «Procurar», e o `aria-label` diz o quê.
+- **Campo obrigatório**: o `recusar(campo, win)` (logo depois do `$`) põe o `aria-invalid` (o `input` tira, uma vez) e, no computador (`(hover: hover) and (pointer: fine)`), o foco com o `scrollIntoView`; no celular, só a rolagem, quando o campo está fora da tela. Usado no lugar do `.focus()` das recusas do `#addForm` (`#new-item`), do `#list-form` (`#list-name`), do `#restock-form` (`#restock-name` e `#restock-every`) e do `#barcode-by` (`#barcode-name`), todos com o `aria-required`. No CSS, o `.field[aria-required="true"]` com o `color-mix` de 55% do `--accent` com o `--line` e o `[aria-invalid="true"]` com o `--deal` (o vermelho do Apagar).
+- **Fora do Tab**: o `tabindex="-1"` no `#window-x`, no `#chat-close`, no `.mem-del`, no `[data-rep-rm]`, no `[data-hist-rm]` e, pelo `fold-all.js` (igual em todos), em todo `.fold-all-button`; o `select-sheet.js` (igual em todos) com o `tabindex="-1"` no `.ss-x`. Teste: `tests/test_panel_fields.py`.
 
 ## O foco só com o teclado, o mouse sem pintar e o Abrir tudo do Agora
 
-- O `shared/web/keyboard-keys.js` marca o jeito da última mexida no `data-foco` do `<html>` («teclado» com o
+- O `shared/web/keyboard-keys.js` marca o jeito da última mexida no `data-focus` do `<html>` («teclado» com o
   Tab e as setas, «ponteiro» no `pointerdown`). No fim do `<style>` da página, o `html:not([data-foco="teclado"])
   :focus-visible` sem o contorno (`!important`), o `:focus-visible` sem o `border-radius` (os cantos são os do elemento)
   e o `outline-offset: -2px` nas linhas (`.menu-row`, a barra lateral, `.row`, `.hist-row`, `.item`, `.deal`). O
   `select-sheet.js` (igual em todos) sem o `:hover`.
-- Saíram os `:hover` que pintavam: o `.tab`, o `.btn` (o `filter`), o `.hide-btn`, as `.mais-abas`, o `.sb-app`, o
+- Saíram os `:hover` que pintavam: o `.tab`, o `.btn` (o `filter`), o `.hide-btn`, as `.more-tab-row`, o `.sb-app`, o
   `.sug-op` e o `.tsw`; ficam os da barra lateral (`.side-link`, `.side-item`).
-- No `#v-lista` (o Agora), a `.dobrar-linha.agora-dobrar` antes dos cartões, com o `.dobrar-tudo`
-  (`.panel.dobra > .sec-head`, `data-escopo="#v-lista"`, `data-min="1"`).
+- No `#v-lista` (o Agora), a `.fold-all-line.now-fold-all` antes dos cartões, com o `.fold-all-button`
+  (`.panel.fold > .sec-head`, `data-escopo="#v-lista"`, `data-min="1"`).
 - Teste: `tests/test_panel_focus.py`.
 
 ## O consumo do carro sem «,0» e a cobertura desde a importação
@@ -834,16 +834,16 @@ cadastro do próprio app num quadro).
   `read_screen`, em `TELA`) e chama o `publish_to_correria` quando muda; sem saber ainda, sem a chave). O `write_config` chama
   o `correria_check`, que grava o arquivo de novo só quando o ligado ou os `novos` mudaram (`CORRERIA_SEEN`); o
   `publish_to_correria` grava com a `_CORRERIA_LOCK`.
-- A página com `?novo=<tipo>&janela=1` (`NOVO`; o script do `<head>` põe a classe `so-janela` no `<html>` antes de
-  desenhar): o CSS do `html.so-janela` esconde a barra lateral, o `.wrap` (menos o `.toast` e o `.cam`), a barra de baixo,
-  a Conversa e as barras do Selecionar e do Comparar; o `.jn-fundo` sem a sombra e a `.janela` na página toda, sem os
+- A página com `?novo=<tipo>&janela=1` (`NOVO`; o script do `<head>` põe a classe `only-window` no `<html>` antes de
+  desenhar): o CSS do `html.only-window` esconde a barra lateral, o `.wrap` (menos o `.toast` e o `.cam`), a barra de baixo,
+  a Conversa e as barras do Selecionar e do Comparar; o `.window-backdrop` sem a sombra e a `.window` na página toda, sem os
   cantos. Nesse modo, o `history.pushState` e o `history.replaceState` não fazem nada (nem a janela, nem a câmera, nem o
   Falar põem entrada: o Voltar é do CorrerIA), o `iniciar()` não chama o `syncNow` nem o `pullState` de 45 s e
   o `home-assistant/subscribe-properties` não vai para a página em volta.
 - `opensNew` (no fim do `iniciar()`): `NEW_OPENS[tipo]` abre a janela e devolve a função dos nomes que entraram desde
-  então: `openItemDialog` (o mesmo Novo item do + do app, 1.108.0: o `#addArea` sai do `#addCasa`, escondido no fim do
+  então: `openItemDialog` (o mesmo Novo item do + do app, 1.108.0: o `#addArea` sai do `#add-house`, escondido no fim do
   `#v-lista`, para a janela, com o `JN.fotoDe` do Item, do Onde comprar e da Lista e o `JN.salvar` do `#addForm`; o
-  `JN.aoFechar` fecha o Histórico, o código e a foto e o devolve ao `#addCasa`; o `ADD_LIST`/`addList()` é a lista
+  `JN.aoFechar` fecha o Histórico, o código e a foto e o devolve ao `#add-house`; o `ADD_LIST`/`addList()` é a lista
   escolhida, de início a do Agora; o Adicionar fecha a janela antes de gravar, o `addReady`) e `openRepeatDialog` (o `openRepeat(null)`). Os avisos (`notifiesNew`, só ao `window.parent` e com a origem
   `location.origin`): `pronto` depois de abrir; `salvo` com o `nome` (o `newSaved`, chamado pelo `salvar` depois de
   gravar: o que entrou desde que a janela abriu; vários, «N itens»), que fecha a janela; `fechou` quando a janela fecha sem
@@ -860,7 +860,7 @@ cadastro do próprio app num quadro).
 ## A Casa nas Configurações, os Combustíveis e a Reposição no padrão
 
 - **Configurações › Casa**: o `#mp-casa` é a segunda aba (`CONFIG_TABS`). Quem tinha `ui.maisTela === 'casa'` guardado abre
-  em `config`/`casa`. O `#cfgBusca` procura também nela. Os textos do servidor que mandavam para Mais › Casa dizem
+  em `config`/`casa`. O `#cfg-search` procura também nela. Os textos do servidor que mandavam para Mais › Casa dizem
   Configurações › Casa («Salve o CEP em Configurações › Casa antes de buscar.»).
 - **Onde sem Salvar**: o `saveWhere(avisa)` grava o CEP só com os 8 números (pela metade, o `whereNotice` diz «Digite os 8
   números do CEP.» no `change`), a distância e os tipos de loja (`markedCats()`) no toque.
@@ -868,16 +868,16 @@ cadastro do próprio app num quadro).
   `estado.combustiveis` escolhidos em Opções; vazio, todos), com a média e os postos mais baratos; o Procurar (`COMB_Q`,
   pelo `foldTxt`) acha um posto ou um bairro. No servidor, o `fuels_cfg(cfg)` (as chaves do `anp.PRODUTOS`) filtra
   o que a ferramenta `combustivel` mostra.
-- **Mais › Lojas**: o `#lojasLinha` (`.busca-linha`) com o Procurar e o `.dobrar-tudo` no alto; as Lojas perto de casa na
+- **Mais › Lojas**: o `#stores-line` (`.search-line`) com o Procurar e o `.fold-all-button` no alto; as Lojas perto de casa na
   largura toda e os Cupons do app embaixo.
 - **Mais › Reposição**: o Procurar (`RESTOCK_Q`) e o Abrir tudo no alto, o Agrupar por (`RESTOCK_GROUP_BY`: Categoria pelo
   `departmentOf`, Quando repor pelo `restockUpcoming`, De onde veio pelo `origem`, Nenhum por último; `ui.repAgrupar`) no
-  `#repAlto` (`.panel.alto-lista`), cada grupo num cartão que fecha. O toque na linha abre o Editar; o `#repApagar` fica na
+  `#restock-upper` (`.panel.upper-list`), cada grupo num cartão que fecha. O toque na linha abre o Editar; o `#restock-delete` fica na
   janela, ao lado do Salvar, com o Desfazer. No computador, o Adicionar do alto é a Nova reposição (1.109.0: o botão do fim
   saiu também da lista vazia, o `#repNova` e o `.rep-vazia`).
 - **O alto**: o Buscar ofertas (`data-acao="buscar"`) no `.top-acts`, a linha da última busca saiu do `#sync`; o Ler com
   IA é o `.mic-top.so-ia.ia-top` com o `.top-lbl`, que o `@container` esconde quando falta lugar.
-- **Barra lateral**: os itens **Para comprar** (`itemsToBuy`), com o `#ladoBuscaIn` e a `#ladoItens`; o toque leva
+- **Barra lateral**: os itens **Para comprar** (`itemsToBuy`), com o `#side-search-in` e a `#side-items`; o toque leva
   ao item na lista.
 - **Falar**: o `openSection(el)` abre o cartão fechado antes do Falar, do Ler com IA e do Adicionar.
 - O `fold-all.js` (igual em todos) mostra o botão já com um título que fecha (o `data-min` de início é 1).
@@ -907,13 +907,13 @@ Testes: `tests/test_fuel_radius.py` (uma ANP e um Overpass de mentira, cidades i
 ## Os Postos no Onde, o preço a cada e o desconto em qualquer loja.
 
 - **Os Postos**: `config.postos` (de início ligado; `gas_stations_on(cfg)`). Na página, o `.pick[data-v="postos"]` no fim do
-  `#catsCfg` (o `markedCats` não conta ele); desligado, o `#menu-combustivel` e o `#opCombSec` ficam escondidos e o
+  `#catsCfg` (o `markedCats` não conta ele); desligado, o `#menu-fuel` e o `#opCombSec` ficam escondidos e o
   `fuel_state` devolve `desligado` com o erro que diz onde ligar.
 - **A distância**: o `comb_radius(cfg)` é o `raio_km` do Onde (1 a 30); o `comb_raio_km` e o `COMB_RAIOS` saíram. Mudar o
   raio no Onde zera o `COMB` da página (o mapa é outro).
-- **Etanol vale até quantos % da gasolina**: `config.etanol_ate` (50 a 100; vazio, o `ETHANOL_LIMIT`), o `#opEthanol`. O `services/ethanol.py` lê e
+- **Etanol vale até quantos % da gasolina**: `config.etanol_ate` (50 a 100; vazio, o `ETHANOL_LIMIT`), o `#option-ethanol`. O `services/ethanol.py` lê e
   decide nos Gráficos, no Relatório, no `abasteca_com` do sensor e no `economia_combustivel`; o `economia_mudar_opcoes` muda (`etanol_compensa_ate_pct`).
-- **O preço a cada**: `config.comb_cada` (0 a 365, `EVERY_LIMIT`; `comb_cada(cfg)`; os prontos são 7, 15 e 30, e o **Outro** é da 1.144.0), o `#opCombCada` de Opções ›
+- **O preço a cada**: `config.comb_cada` (0 a 365, `EVERY_LIMIT`; `comb_cada(cfg)`; os prontos são 7, 15 e 30, e o **Outro** é da 1.144.0), o `#option-fuel-every` de Opções ›
   Combustíveis. O `fuel_right_away()` roda no `sync_loop`: com um prazo, os postos ligados e o CEP, começa a
   busca (`_comb_start`) quando o `/data/combustivel.json` é de outra cidade ou passou do prazo.
 - **Só o mapa**: com a ANP em dia e sem o mapa do raio, a busca é `so_mapa` (o `fuel_fetch(..., so_mapa=True)` lê o
@@ -925,10 +925,10 @@ Testes: `tests/test_fuel_radius.py` (uma ANP e um Overpass de mentira, cidades i
   marketplace que a busca não trouxe (`mkt:<id>`) e a loja posta à mão (`lojas.adicionar`). O `discount_pct(cfg, rede, nome)`
   e o `store_value(..., nome)` olham a rede e depois o nome; na página, o `discountOf` faz o mesmo (`DISCOUNT_NAME`, `discountName`,
   `discountOfButton`), e o `removeDiscount` tira os dois. O `desconto_loja` aceita uma loja que não está nos preços.
-- **Mais › Lojas**: o `#lojasAlto` (`.alto-lista`) com o `#lojasFiltros` (o título `#lojasFiltrosL`, `ui.lojasFiltrosFechado`;
-  fechado, o `#lojasFiltrosVal` com «· Só sem fonte de preço» ou «· Todas») e o `#soSemFonte` dentro, embaixo do `#lojasLinha`.
-- A barra lateral com o `.side-nav` e a `.side-lista` em grade de uma coluna (o nome quebra a linha); a janela do Desconto fixo
-  na `.jn-form`; o `.fd-box` (o quadro recuado) nos Benefícios, no Como foi testado e na entrega.
+- **Mais › Lojas**: o `#stores-upper` (`.upper-list`) com o `#stores-filters` (o título `#stores-filters-l`, `ui.lojasFiltrosFechado`;
+  fechado, o `#stores-filters-val` com «· Só sem fonte de preço» ou «· Todas») e o `#only-no-source` dentro, embaixo do `#stores-line`.
+- A barra lateral com o `.side-nav` e a `.side-items` em grade de uma coluna (o nome quebra a linha); a janela do Desconto fixo
+  na `.window-form`; o `.fd-box` (o quadro recuado) nos Benefícios, no Como foi testado e na entrega.
 - O 404 do `POST` e do `PUT` lê o corpo antes (`_small_body(1)`): no Windows, a conexão caía antes da resposta.
 
 Testes: `tests/test_fuel_radius.py` (`OnTheSpot`), `tests/test_named_discount.py`, o `test_1_70_desconto_e_combustivel` e os e2e
@@ -956,9 +956,9 @@ Testes: `tests/test_fuel_radius.py` (`OnTheSpot`), `tests/test_named_discount.py
 - **Rotas**: `GET /api/avisos/pessoas` → `{pessoas: [{id, nome, celular, eu}]}` ou `{pessoas: null, erro}`;
   `POST /api/avisos/testar {tipo: lojas | beneficios | baixou}` → `{enviados}` ou 400 `{erro}` (o `testar_aviso`: o aviso com
   «Exemplo:» nos celulares de quem está usando, pelo `X-Remote-User-Id`).
-- **Página**: o cartão `#opLojasSec` (`h-oplojas`) em Opções, antes da Reposição: o `#opLojasCada` e o `#opBenCada` (`so-ia`)
-  com o `.sub-op.aviso-op` (a chave `#opLojasAviso`/`#opBenAviso` e o `#opLojasQuem`/`#opBenQuem`: o `whoGets(k, tipo)`,
-  os `.picks.quem` com `data-quem` e o `[data-testar]`). `noticePeople()` pede as pessoas uma vez (no exemplo, Ana e Beto);
+- **Página**: o cartão `#opLojasSec` (`h-oplojas`) em Opções, antes da Reposição: o `#option-stores-every` e o `#option-ben-every` (`only-ai`)
+  com o `.sub-op.notice-op` (a chave `#opLojas-notice`/`#opBen-notice` e o `#opLojas-who`/`#opBen-who`: o `whoGets(k, tipo)`,
+  os `.picks.who` com `data-quem` e o `[data-testar]`). `noticePeople()` pede as pessoas uma vez (no exemplo, Ana e Beto);
   `renderStoresOp()` no `renderProfile`. O `openPath` abre `/mais/lojas` (e as outras telas do Mais), e o `/novo/item`
   vai antes ao Agora (`goTo('lista')`): em Mais › Reposição, o `addNow` abre a Nova reposição.
 - **CorrerIA**: a `opcoes` com `encontrar_lojas_a_cada_dias`, `beneficios_a_cada_dias`, `avisar_lojas_novas` e
@@ -978,10 +978,10 @@ no lugar do `#repNova`, que some com a lista cheia).
 ## As Configurações em duas colunas
 
 Os dois cartões de uma linha terminam sempre juntos, como nas Rondas do CorrerIA. A partir de 1000 px, os painéis `#mp-integracoes`,
-`#mp-dados`, `#mp-aparencia` e `#mp-opcoes` (com a `.cfg-pares`) ficam em linhas de dois, como as Rondas do CorrerIA: a
+`#mp-dados`, `#mp-aparencia` e `#mp-opcoes` (com a `.cfg-pairs`) ficam em linhas de dois, como as Rondas do CorrerIA: a
 grade de duas colunas com o `gap` de 18 px e o `align-items: stretch`, então os dois cartões de uma linha têm a altura do
-maior; o `.fechada` fica com o `align-self: start`. Os escondidos (a busca, a IA desligada) não ocupam lugar. O
-`cfgPairs()` só põe a `.mos-um` (menos de dois à vista: o que sobrou na largura toda), chamado pelo `ResizeObserver` de
+maior; o `.folded` fica com o `align-self: start`. Os escondidos (a busca, a IA desligada) não ocupam lugar. O
+`cfgPairs()` só põe a `.mosaic-one` (menos de dois à vista: o que sobrou na largura toda), chamado pelo `ResizeObserver` de
 cada cartão (`cfgPairsObserve`, no `iniciar()`; o `cfgPairsAfter()` junta os pedidos num `requestAnimationFrame`). A
 Casa continua com as duas `.col` dela. No cartão de meia largura, o Criar backup e o Ver backups ficam com
 `repeat(2, minmax(0, 280px))` e o Baixar de cada linha do Exportar vai para a direita (`margin-left: auto`). Teste:
@@ -993,29 +993,29 @@ Casa continua com as duas `.col` dela. No cartão de meia largura, o Criar backu
 As opções ocupam a largura toda; os Cupons e clubes ficam abaixo do Destaque para você, que fecha e abre; o Procurar fica no
 alto, também com o abrir e fechar; e o Roteiro e a Preparação são dois cartões.
 
-- **Agora**: o `.hero` virou um `div` com o `section.panel.listas-wrap#listasWrap` (o `.sec-head` com o `#h-listas`), o
-  `.recibo-wrap` (com o `aria-label` de antes) e o `section.panel.opps#heroChips` (o `renderHero` põe o `id="h-opps"` no
+- **Agora**: o `.hero` virou um `div` com o `section.panel.lists-wrap#listasWrap` (o `.sec-head` com o `#h-listas`), o
+  `.receipt-wrap` (com o `aria-label` de antes) e o `section.panel.opps#heroChips` (o `renderHero` põe o `id="h-opps"` no
   título e chama o `appliesFolds()`: as Oportunidades fecham como os outros cartões; o `.panel.opps` sem o respiro do
   `.panel`). A partir de 1000 px, o `grid-template-areas` `"recibo listas" "recibo opps"` (sem as listas, só `"recibo
   opps"`), com o `align-items: start`. A `.listas-bar` dentro do cartão quebra a linha (sem a rolagem de lado).
 - **O cartão do item** (`cartao` no `renderList`): o `comprei` (o botão) e o `acoes` sem o chip do Home Assistant. No item
-  sem preço, o `.i-best` só com o `.lbl`, o `.i-wait` e o `.i-quis` (a sugestão, `sug`, num `span` dele, com a frase do
-  toque); o `.i-actions` com a `.qtd` (`grid-column: 1/-1`), o `.i-busca` e o Comprei hoje (numa linha só, `white-space:
+  sem preço, o `.i-best` só com o `.lbl`, o `.i-wait` e o `.i-tried` (a sugestão, `sug`, num `span` dele, com a frase do
+  toque); o `.i-actions` com a `.quantity` (`grid-column: 1/-1`), o `.i-search` e o Comprei hoje (numa linha só, `white-space:
   nowrap`, com 8 px dos lados e 6 entre o ícone e o nome; o `.i-actions > .ic-btn` está nos botões do `semCorte`, que tira
   o ícone dos dois juntos quando falta lugar; em 320 px, os dois com 50 px); depois o `botoes('')`. O
   `.item > .i-actions{margin-top:auto}` deixa os botões embaixo dos cartões da grade (os de uma linha alinhados). Saiu o
-  `.i-botoes` de 250 px à direita do computador: os botões na largura do cartão, dois por linha. No grupo, o último
+  `.i-buttons` de 250 px à direita do computador: os botões na largura do cartão, dois por linha. No grupo, o último
   item com a sombra da direita (`1px 0 0`), a linha em pé até o fim.
-- **Ofertas**: o `.cats` sem o `max-width`; o `#ofLinha` (`.busca-linha`, o `#ofBusca` e o `#ofDobrar`, com o
-  `data-escopo="#v-ofertas"`) logo depois da `.catbar`; o `.of-filtros` só com o `#filters`. O Procurar vale para os
+- **Ofertas**: o `.cats` sem o `max-width`; o `#of-line` (`.search-line`, o `#of-search` e o `#of-fold-all`, com o
+  `data-escopo="#v-ofertas"`) logo depois da `.catbar`; o `.of-filters` só com o `#filters`. O Procurar vale para os
   cupons (`findCoupon`, pelo `homeSearch` que o `findOffer` também usa; o `renderCoupons` filtra e diz «Nenhum cupom com
-  “…”.»). O `#resumo` é a `section.panel.of-resumo` com o `#h-ofresumo` e a `.summary` dentro (o `renderSummary` continua a
-  esconder o cartão vazio); a seta do Destaque é a de ir (→). A `.of-grade` no lugar da `.cols`: a partir de 1000 px, a
+  “…”.»). O `#resumo` é a `section.panel.of-summary` com o `#h-ofresumo` e a `.summary` dentro (o `renderSummary` continua a
+  esconder o cartão vazio); a seta do Destaque é a de ir (→). A `.of-grid` no lugar da `.cols`: a partir de 1000 px, a
   grade `"ofertas resumo" "ofertas cupons"` (`1.65fr` e `1fr`, o `align-items: stretch`); no celular, Resumo, Ofertas e
   Cupons.
-- **Roteiro**: a `.dobrar-linha` do `#v-roteiro`, a `section.panel.campos.rot-prep#rotPrep` (o `#h-rotprep`, a frase e o
-  `.rot-ctrl` com os grupos e a `.rot-chaves`, as duas chaves numa linha) e a `section#roteiro` com o `#h-rot` e o
-  `#rotRes`. O `.rot-ctrl` com 18 px entre os campos e o `.group` com 7 px do título às escolhas; o `.sub-op` do carro na
+- **Roteiro**: a `.fold-all-line` do `#v-roteiro`, a `section.panel.campos.route-prep#rotPrep` (o `#h-rotprep`, a frase e o
+  `.route-ctrl` com os grupos e a `.rot-chaves`, as duas chaves numa linha) e a `section#roteiro` com o `#h-rot` e o
+  `#route-result`. O `.route-ctrl` com 18 px entre os campos e o `.group` com 7 px do título às escolhas; o `.sub-op` do carro na
   largura toda.
 
 Testes: `ec_offers` (o Procurar no alto e nos cupons, o Resumo que fecha), `ec_find` (o item sem preço), `ec_lists`
@@ -1038,8 +1038,8 @@ e as Oportunidades lado a lado), `ec_route_plan` (os dois cartões e os vãos) e
   com a BrasilAPI só conferindo. A tela continua com o endereço (`/api/cep` e `/api/versoes`, só pelo ingress). Teste:
   `test_cep.CasaNaoSai` (todas as ferramentas de leitura, com e sem argumentos). Os argumentos do carro do Roteiro respondem que ele saiu.
 - A página: `zipAddress(cep, cb)` (o `CEP_ADDR` na memória; no exemplo, um endereço inventado), o `#cepEnd` embaixo do CEP
-  de Configurações › Casa (`renderHomeCep`, também no `input`) e, em Mais › Lojas, o `#novaLojaCep` que preenche o
-  `#novaLojaEnd` (`dataset.doCep`: só o vazio ou o que o CEP anterior pôs). Testes: `test_cep`, `ec_cep`.
+  de Configurações › Casa (`renderHomeCep`, também no `input`) e, em Mais › Lojas, o `#new-store-cep` que preenche o
+  `#new-store-end` (`dataset.doCep`: só o vazio ou o que o CEP anterior pôs). Testes: `test_cep`, `ec_cep`.
 
 ### A foto do consumível na Reposição
 
@@ -1050,7 +1050,7 @@ da capa (a de `thumbs/`, JPEG). O `consumiveis_inventaria` passa o id como `foto
 `foto_inventaria(id)` pede a miniatura, confere o JPEG (até 600 KB) e guarda em `/data/fotos-rep/<id>.jpg` por um dia (sem
 resposta, a guardada, mesmo velha; o 404 apaga a guardada; as sem pedido há 30 dias saem). A página pede
 `/api/reposicao/foto?id=` (404 com a chave **Consumíveis do InventarIA** desligada): o navegador nunca fala com o InventarIA.
-Na linha (`renderRestockList`, `restockPhotos`), o `img.rep-foto` à esquerda, como a `.thumb` do InventarIA (56 px; 48 px até 480 px;
+Na linha (`renderRestockList`, `restockPhotos`), o `img.restock-photo` à esquerda, como a `.thumb` do InventarIA (56 px; 48 px até 480 px;
 cantos de 6 px; 14 px e 12 px até o nome), com o `data-rep` (o toque abre o Editar); a que não carrega sai da linha e fica em
 `RESTOCK_PHOTO_FAILED`. Sem foto, a linha fica como era. Testes: `test_repeat_photo`, `ec_repeat_photo`.
 
@@ -1063,7 +1063,7 @@ só solta a dela (`_release`); a que passa do tempo (`TIME_SEARCH`: 30 min a de 
 (`busy_search`), e o item que estava buscando vira erro. O `/api/busca` (`search_state`) diz a fila, os itens, as ofertas
 do Comparar (`comparando`: a que roda e as da fila) e a de tudo (`tudo`: `buscando` ou `fila`). Na página, `SEARCH_IT` (o estado
 de cada item, pelo nome) e `COMPARANDO` (de cada oferta): o card diz **Na fila** ou **Buscando…**, o erro fica só nele
-(`.i-erro`), o toque de novo só diz o andamento, e o item que termina mostra o preço sem esperar os da fila. O Buscar ofertas
+(`.i-error`), o toque de novo só diz o andamento, e o item que termina mostra o preço sem esperar os da fila. O Buscar ofertas
 gira só com a busca de tudo. O CorrerIA (`buscar_agora`) usa a mesma fila.. O diagnóstico ao vivo (as duas
 lojas com busca no site, um lava-louças em pó de marca conhecida): as duas responderam e acharam; 4 de 5 jeitos de escrever
 tinham preço nas duas. O que caía era o tipo escrito de outro jeito que a loja ("sabão em pó para lava-louças" contra
@@ -1078,15 +1078,15 @@ item fica com o erro `DID_NOT_REPLY`. Testes: `test_search_queue`, `ec_cov_item_
 
 ### O Novo item, o Mover itens e a Preparação
 
-O alto da janela não tem o Ler com IA, que já está no Adicionar. O `#textoBtn` marca com o `aria-expanded` (o visual do `.ler-tile[aria-expanded="true"]`, como o Histórico e o
+O alto da janela não tem o Ler com IA, que já está no Adicionar. O `#text-btn` marca com o `aria-expanded` (o visual do `.read-tile[aria-expanded="true"]`, como o Histórico e o
 Código de barras); `panelOpen` e `closePanels` fazem um de cada vez; o popstate da janela, com uma caixa aberta, fecha só
 ela e volta a entrada da janela (`DLG_SKIP` e `history.forward`, como no «Salvar as mudanças?»); o `openItemDialog` abre com tudo
 fechado (menos na volta do Falar, `ADD_SPEECH`). Saíram o `#fotoFechar` (a caixa das fotos sai com a última foto) e o
-`[data-acao="ler"]` do alto. O Onde comprar e a Lista do Novo item (`#novoSetorEsc`, `#novoListaEsc`, com o valor em
-`#novoSetor` e `#novoLista` escondidos) e o Mover para e o Todos do Mover itens são `.seg.escolhas`: 50 px, numa grade até a
+`[data-acao="ler"]` do alto. O Onde comprar e a Lista do Novo item (`#new-aisle-choice`, `#new-list-choice`, com o valor em
+`#new-aisle` e `#new-list` escondidos) e o Mover para e o Todos do Mover itens são `.seg.choices`: 50 px, numa grade até a
 borda do campo (`auto-fit`, no mínimo 6,5em), o escolhido cheio na cor do app, sem o ✓; o Todos, sozinho no campo, vai de borda
 a borda. O select do Onde comprar no pé do cartão do item continua (não cabe em botões no meio cartão). Na Preparação do Roteiro,
-o `.rot-listas` perdia para o `.rot-ctrl > .group` e a Lista ia para a linha do Paradas: agora a linha dela. Testes:
+o `.route-lists` perdia para o `.route-ctrl > .group` e a Lista ia para a linha do Paradas: agora a linha dela. Testes:
 `ec_tiles`, `ec_choices`.
 
 ### O Escolher a marcaamo" ou que eu
@@ -1130,11 +1130,11 @@ só o nome, o tipo e o gosto (`porque`, `at` e `by` só no Desfazer, o que o Inv
 Consumíveis desligados ou o InventarIA sem a rota (404: «Atualize o InventarIA»); 400 e 409 de lá passam a mensagem; o resto,
 502. Gravou, `_apply_taste` muda os gostos guardados (`GOSTOS`) na hora: a janela (que lê de novo e se reordena), a dica do
 Novo item (o `TASTES_PG` da página vem na resposta) e o coração dos itens (`recarrega`). A página: `brandTaste`, `postTaste`,
-`toastTaste` (o `#gostoDesfazer`). `_clean_tastes` lê também os `amados` de fora do inventário (`{tipo, nome, porque?}`).
+`toastTaste` (o `#taste-undo`). `_clean_tastes` lê também os `amados` de fora do inventário (`{tipo, nome, porque?}`).
 
 **A dica do Novo item**: `readTastesPg` (o `/api/gostos`, que agora diz `ligados`; de novo depois de 1 minuto), `tasteHint` (250 ms
 depois da última tecla; `tasteMatches`: as palavras escritas dentro do nome, a última pela metade, ou o nome inteiro dentro do
-que se escreveu, sem o plural) no `#addGosto`: até 2 amados (`[data-usar-gosto]` põe o nome no campo) e o primeiro odiado, na
+que se escreveu, sem o plural) no `#add-taste`: até 2 amados (`[data-usar-gosto]` põe o nome no campo) e o primeiro odiado, na
 cor `--warn`. Nunca impede o Adicionar.
 
 **O CorrerIA**: `escolher_marca {produto}` (`_ferr_marcas`, só leitura): sem busca fresca, começa uma e diz para perguntar de
@@ -1303,7 +1303,7 @@ São mais dados para o CorrerIA: o `mensal` do
   `tests/llm/embeddings.py` (à mão, `GEMINI_API_KEY` no ambiente) mostra o cosseno dos pares inventados e sugere os valores.
 - Rotas: o `GET /api/integracoes` traz `gemini` (`tem_chave`, `final`) e `sentido`; o `PUT` aceita `{"gemini": {"key"}}`
   (ou null) e `{"sentido": "correria" | "chave" | "desligado"}`; o `POST /api/integracoes/testar` aceita `gemini` e
-  `sentido`. Na tela, o cartão fica depois do Google Places (`renderSemantic`, as escolhas no `.seg.temas`; os passos,
+  `sentido`. Na tela, o cartão fica depois do Google Places (`renderSemantic`, as escolhas no `.seg.theme-list`; os passos,
   `#geComo`, abertos sem a chave). Testes: `test_embeddings.py` (vetores e servidores falsos) e `e2e/ec_embeddings.py`.
 
 ## De carro pelo TomTom
@@ -1330,7 +1330,7 @@ São mais dados para o CorrerIA: o `mensal` do
   `_test_routes`, no `testar_google`, pede uma vez (zera a pausa) e só fala quando respondeu ou recusou.
 - Rotas: `GET /api/rotas` (`{ligado, lojas: {rede: {km, min}}, erro}`) e `POST /api/rotas/roteiro {"ids"}`. Página:
   `loadsRoutes` (ao abrir, depois de cada busca e do Testar), `ROTAS` no `storeDist` e na linha da parada (`cartTxt`),
-  `googleOrder` (um pedido por conjunto de lojas), a linha `cmp-km` do `compareBlock` e o `#gComo` e `#gRotasSt` no
+  `googleOrder` (um pedido por conjunto de lojas), a linha `cmp-km` do `compareBlock` e o `#g-how-to` e `#g-routes-st` no
   cartão do Google Places. A ferramenta `roteiro` do CorrerIA ganhou as linhas «De carro…» e «a melhor ordem».
 - O custo da viagem ficou de fora: o consumo do carro saiu no 1.109.0 e o app não sabe os
   km por litro; o Roteiro mostra só os km e o tempo. Testes: `test_routes.py` e `e2e/ec_routes.py`, com o Routes falso.
@@ -1372,9 +1372,9 @@ São mais dados para o CorrerIA: o `mensal` do
 - Uso da IA: `records_usage(..., gasto)` com `{entrada, saida, custo_usd}` (os tokens de verdade no lugar da estimativa) e o
   `custo_usd` no dia e na chamada; `usage_summary` soma o `custo_usd` em hoje, semana e mês.
 - Na página: `IA_CENTRAL` (os nomes «Claude pelo CorrerIA» e «Gemini pelo CorrerIA», também os do Uso da IA), `isCentral`,
-  `hubLeft` e `usd`. O `renderAI` põe as `centrais` em `#iaConversa` e `#iaFotos`; a de pesquisar vazia diz «Padrão do
+  `hubLeft` e `usd`. O `renderAI` põe as `centrais` em `#ai-conversation` e `#ai-photos`; a de pesquisar vazia diz «Padrão do
   Home Assistant» com a de conversar pelo CorrerIA. A escolhida que saiu fica na caixa só com o nome (o «(não encontrada)»
-  cortava a 390 px nos apps em Node) e o porquê vai no `#iaMotivo`, o primeiro do quadro das IAs. Ligar ou desligar o
+  cortava a 390 px nos apps em Node) e o porquê vai no `#ai-reason`, o primeiro do quadro das IAs. Ligar ou desligar o
   CorrerIA lê as IAs de novo depois de gravar. No Uso da IA, o custo na linha da chamada e a nota «Claude e Gemini pelo
   CorrerIA: …» (sem a do Claude Console ou do Google AI Studio por eles).
 - Testes: `tests/test_central_ai.py` (o CorrerIA de mentira em 127.0.0.1:0; o módulo, as caixas, cada caminho com
@@ -1397,26 +1397,26 @@ São mais dados para o CorrerIA: o `mensal` do
 
 ## O Uso da IA, o Falar, o F3 e os «Como…» das chaves no padrão do CorrerIA
 
-- `renderUsage`: o `details.uso-ult` é o último do cartão (depois do `#usoProv`, que some sem nota); o resumo tem a seta e o
-  relógio do CorrerIA (`.ult-ic`; só a primeira gira com o `[open]`), e o `renderUsage` troca só o texto
+- `renderUsage`: o `details.usage-last` é o último do cartão (depois do `#usage-prov`, que some sem nota); o resumo tem a seta e o
+  relógio do CorrerIA (`.last-ic`; só a primeira gira com o `[open]`), e o `renderUsage` troca só o texto
   («Últimos pedidos (n)», o número só com pedidos). As IAs em uso são as do `chosen_ai` do servidor (`conversa`; `fotos`
   e `busca` em branco são a de conversar): todas pelo CorrerIA (`isCentral`), só a nota do CorrerIA (as do mês e da semana
   não contam); senão, as de cada provedor das IAs em uso e das usadas no mês e na semana. Sem nota, nada (T5). O `USAGE_RES_PT`,
   os quadros, as barras e a legenda dizem «pedido» e «recusado pelo limite».
-- `.uso-ult` e `.ml-como` (o `#gComo`, o `#geComo` e o `#mlComo`): o resumo do `.uso-ult` do CorrerIA (inline-flex, 6 px,
+- `.usage-last` e `.ml-how-to` (o `#g-how-to`, o `#geComo` e o `#ml-how-to`): o resumo do `.usage-last` do CorrerIA (inline-flex, 6 px,
   600, a cor do app), com `margin-top: -6px` para o texto ficar a um vão do cartão (14 px) do que vem em cima e, por último
   no cartão, `margin-bottom: -6px`.
-- `openSpeech`: a janela ganha o `.falar` (o `openDialog` tira de novo), e no computador (1000 px ou mais) `.janela.falar`
+- `openSpeech`: a janela ganha o `.speak` (o `openDialog` tira de novo), e no computador (1000 px ou mais) `.window.speak`
   tem até 440 px; no celular, como antes.
 - F3: um `keydown` depois do do Esc fecha a Conversa pelo `closeChatPanel` (o mesmo do X) quando ela está aberta e nada está por
-  cima (`#janela`, `#sairJn`, o selectsheet); o `keyboard-keys.js` (igual em todos os apps) abre e, com o `#chat` aberto (uma das
+  cima (`#window`, `#leave-window`, o selectsheet); o `keyboard-keys.js` (igual em todos os apps) abre e, com o `#chat` aberto (uma das
   `janelas` dele), deixa a tecla passar.
-- `#usoCorpo` (`.uso`, um bloco: as distâncias são as do CorrerIA, não o vão de 14 px do `.panel`): `#usoTiles`, `#usoChart`
-  e os dias, `#usoCap`, `#usoTiposT` (`.uso-sec`: 16 px acima, 8 abaixo, 600, o ícone de 16 px) e `#usoTipos` (etiquetas em
-  flex-wrap), `#usoCusto` (`usageCost`), `#usoProv` (`.uso-nota`: 10 px acima, 4 entre duas) e o `details.uso-ult` (10 px
+- `#usage-body` (`.usage`, um bloco: as distâncias são as do CorrerIA, não o vão de 14 px do `.panel`): `#usage-tiles`, `#usage-chart`
+  e os dias, `#usage-cap`, `#usoTiposT` (`.usage-sec`: 16 px acima, 8 abaixo, 600, o ícone de 16 px) e `#usoTipos` (etiquetas em
+  flex-wrap), `#usage-cost-panel` (`usageCost`), `#usage-prov` (`.usage-remark`: 10 px acima, 4 entre duas) e o `details.usage-last` (10 px
   acima). O `usageCost` só aparece com custo (`custo_usd` de hoje, da semana ou do mês): o título com a carteira, três
-  `.uso-tile.din` (o `.v` de 20 px em `nowrap`; abaixo de US$ 0,01, «US$ 0» e o `.s` «menos de 1 centavo») e a
-  `.uso-custo` do `mes.custo_tipos` (grid: o nome e o valor numa linha, os tokens embaixo; `border-top`, 8 px, 14 px).
+  `.usage-tile.money-tile` (o `.v` de 20 px em `nowrap`; abaixo de US$ 0,01, «US$ 0» e o `.s` «menos de 1 centavo») e a
+  `.usage-cost` do `mes.custo_tipos` (grid: o nome e o valor numa linha, os tokens embaixo; `border-top`, 8 px, 14 px).
 - `records_usage`: com custo, `custo_tipos[tipo] = {usd, tokens}` no dia; o `soma` do `usage_summary` junta os `custo_tipos`
   dos dias (hoje, semana e mês).
 - Gemini sem a chave própria: `GEMINI_MODES = ("correria", "desligado")`; `_hub_reason(cfg, central)` dá o que fazer
@@ -1426,15 +1426,15 @@ São mais dados para o CorrerIA: o `mensal` do
   «desligado» (no diário) e a chave sai do `segredos.json`. O PUT `/api/integracoes` aceita só os `GEMINI_MODES`; o
   GET e o PUT não têm mais `gemini`; o testar só tem `sentido` (`testar_sentido()`, «Pronto para comparar.»).
 - Página: `#sentOn` e `#pbOn` (a chave da família), `pintaGemini(sw, txt, s, frase)` (sem a central, `disabled` e a
-  frase com o motivo, `.motivo`), `mudaGemini(campo, on)` (PUT e pinta as duas), `reloadsGemini()` depois de ligar ou
+  frase com o motivo, `.reason`), `mudaGemini(campo, on)` (PUT e pinta as duas), `reloadsGemini()` depois de ligar ou
   desligar o CorrerIA, e o `testaSentido` ao ligar o sentido.
-- O Adicionar: `#adicionarTop` e `#tabAdd` dizem sempre «Adicionar»; a tela do Mais troca só o `aria-label`
+- O Adicionar: `#add-top` e `#tabAdd` dizem sempre «Adicionar»; a tela do Mais troca só o `aria-label`
   («Adicionar: nova reposição») e o `title` («Nova reposição»).
-- `#maisPe b .ia` na cor do `.brand span` (`--accent`).
+- `#more-footer b .ai-mark` na cor do `.brand span` (`--accent`).
 - Textos: `MEDIA_EXCLUDED`, `NO_SHARE`, `NOT_A_BACKUP`, `NOT_AN_EXPORT`, `DANIFICADO`, `NO_HA_ACCESS` no servidor; o
   `VOICE_HOW` troca o motivo do `voice_input.py` (igual ao do GerencIA) quando o Home Assistant não tem fala para texto; a recusa
   da IA do Home Assistant vai para o registro com o código e o corpo. Na página, a planilha do Importar até 5 MB (o
-  pedido em base64 cabe nos 8 MB do `_body`) e o porquê do Testar no meu celular numa `.op-porque` embaixo do botão.
+  pedido em base64 cabe nos 8 MB do `_body`) e o porquê do Testar no meu celular numa `.op-why` embaixo do botão.
 
 ## A Ordem dos cartões nos Gráficos e o mês dos preços no custo
 
@@ -1452,20 +1452,20 @@ São mais dados para o CorrerIA: o `mensal` do
   `graficos.py`, só essas chaves no `config.json`, no diário (`tipo: cfg`) e com o `_of_page`. O `STAYS_ON_RESET` guarda as
   quatro.
 - Página: `normaliza` com as quatro (`cardsOnly(tela, lista)`); `renderCharts` e `renderReport` na
-  ordem e sem os escondidos (`cardsToShow(tela, config)`), com o `orderButton` (`#grOrdem`, `#relOrdem`: `.ordem-fim`,
-  `data-ordem`) no fim e o `.ordem-vazio` com todos escondidos; `openOrder(tela)` (a janela da família, `JN.ordem`),
+  ordem e sem os escondidos (`cardsToShow(tela, config)`), com o `orderButton` (`#grOrdem`, `#relOrdem`: `.order-end`,
+  `data-ordem`) no fim e o `.order-empty` com todos escondidos; `openOrder(tela)` (a janela da família, `JN.ordem`),
   `screenCards(tela)` (os que ela tem agora: no Relatório, também o Resumo e, com o Mostrar itens, os Itens), `bodyOrder`
-  (as `.ord-linha` com o `.h-ic`, o `.ord-nome`, a `.grip[data-arrasta]` e o `.switch[data-mostrar]`; no pé, o `#ordVoltar`),
+  (as `.ord-line` com o `.h-ic`, o `.ord-name`, a `.grip[data-arrasta]` e o `.switch[data-mostrar]`; no pé, o `#ord-back`),
   `moveRow` (pelo ponteiro; o `ARRASTANDO` segura o redesenho da janela até o soltar), `releaseCard`, `showCard`,
   `changeOrder` (muda na hora, grava em fila no `ORD_QUEUE`, com erro volta e avisa) e `renderDialogOrder` (o foco fica na mesma
   chave).
-- CSS: `#grCorpo` em coluna com o vão de 18 px; `.ordem-fim`, `.ordem-vazio`, `.ord-nota`, `.ord-lista`, `.ord-linha`
-  (`.ord-off`, não o `.off`, que é o selo do desconto; `.arrastando`, `.abrindo`), `.ord-nome`, `.grip`
-  (`touch-action: none`) e `.ghost.big.ord-voltar`.
+- CSS: `#gr-body` em coluna com o vão de 18 px; `.order-end`, `.order-empty`, `.ord-note`, `.ord-list`, `.ord-line`
+  (`.ord-off`, não o `.off`, que é o selo do desconto; `.drag-active`, `.opening`), `.ord-name`, `.grip`
+  (`touch-action: none`) e `.ghost.big.ord-back`.
 - Uso da IA: o `central_ai.py` do OdisseIA 0.60.2 passa o `precos_de` (`20AA-MM`) do `uso` do CorrerIA 1.141.0; o
   `records_usage` guarda no dia (`dias[d].precos_de`) e o `usage_summary` põe em `mes.precos_de` o do último dia deste mês
   que trouxe um. A nota do custo usava o `mesDosPrecos(p)` («com os preços de novembro de 2026»; sem o mês, nada); na
-  1.134.1 a nota saiu do `renderUsage` (o `#usoProv` só com as notas de onde ver o consumo) e o `mesDosPrecos` com ela. O
+  1.134.1 a nota saiu do `renderUsage` (o `#usage-prov` só com as notas de onde ver o consumo) e o `mesDosPrecos` com ela. O
   `mes.precos_de` continua no `usage_summary`. Também na 1.134.1: no `usageCost`, cada linha da lista do custo começa por
   «EconomIA: ». O task_name de cada pedido à IA é `task_ai(tipo)`: «EconomIA: » e o nome claro do `AI_TASKS` (um
   por tipo, sem loja, clube nem categoria: o folheto, as capas e o post do Instagram são «Ler os encartes das lojas»; a
@@ -1490,18 +1490,18 @@ São mais dados para o CorrerIA: o `mensal` do
   `NO_SEARCH_RULE`); o `SearchError` vira o `_GOOD_PRICE["erro"]` (o `QuotaError` espera 600 s); as fontes passam pelo
   `url_ok`, sem repetir, até 4. `good_price_mode(cfg)` é «ia» com o Usar IA; `good_price_state` dá `{modo, erro}`. O PUT
   `/api/integracoes` não grava mais o `preco_bom`; o `gemini_migrate` só migra o `sentido`.
-- Achar parecidos: `semantic_mode` é None também sem o Usar IA. Na página, o `#iaSentido` (Gemini pelo CorrerIA ou Nenhuma)
-  e o `#sentSt` no `#iaDet`; `renderSemantic(j)` (sem a central, `disabled` e o motivo), `sentSt(msg, ok)` (sem texto, o
+- Achar parecidos: `semantic_mode` é None também sem o Usar IA. Na página, o `#ai-direction` (Gemini pelo CorrerIA ou Nenhuma)
+  e o `#sentSt` no `#ai-detail`; `renderSemantic(j)` (sem a central, `disabled` e o motivo), `sentSt(msg, ok)` (sem texto, o
   `SENT_TXT`), o `change` grava `{sentido}` e testa (`testaSentido`); o Verificar de novo também. Saíram o `#iaGemini`, os
   cartões `h-sentido` e `h-precobom`, o `pintaGemini`, o `mudaGemini`, o `#sentOn` e o `#pbOn`. O `renderGoodPrice` só liga o
-  `PB_ON`; o Usar IA chama o `reloadsGemini`. O `renderAI` lista as centrais com `pesquisar` na `#iaBusca`.
-- O Testar no meu celular (`avisos`) é `.row-form.larga`: a regra dos 280 px à direita no computador pula o `.larga`.
+  `PB_ON`; o Usar IA chama o `reloadsGemini`. O `renderAI` lista as centrais com `pesquisar` na `#ai-search`.
+- O Testar no meu celular (`avisos`) é `.row-form.is-wide`: a regra dos 280 px à direita no computador pula o `.is-wide`.
 - `.g-nums` em `auto-fit` (os quadrinhos do Agora na largura toda).
-- Reposição: `restockButtons` põe o `.rep-d.rep-dapaga[data-rep-apaga]` (`IC_L.lixo`, vermelho; fica também abaixo de 380 px);
-  `restockDelete(x)` (o da janela e o da linha: o `SELL_UNDO` e o `toastUndo`). No computador, o `.rep-lista` em grid de
+- Reposição: `restockButtons` põe o `.restock-d.restock-erase-after[data-rep-apaga]` (`IC_L.lixo`, vermelho; fica também abaixo de 380 px);
+  `restockDelete(x)` (o da janela e o da linha: o `SELL_UNDO` e o `toastUndo`). No computador, o `.rep-items` em grid de
   duas colunas (28 px; a segunda linha sem o traço de cima). O item escolhido do InventarIA guarda `foto` (o id do
-  consumível); `restockPhotoOf(r, fotos)` usa ele antes do nome. No `#repFonte`, a opção do consumível com foto tem o
-  `data-foto`, e o `select-sheet.js` (igual nos 8) põe a `img.ss-foto` de 40 px na opção (a que não carrega sai).
+  consumível); `restockPhotoOf(r, fotos)` usa ele antes do nome. No `#restock-source`, a opção do consumível com foto tem o
+  `data-foto`, e o `select-sheet.js` (igual nos 8) põe a `img.ss-photo` de 40 px na opção (a que não carrega sai).
 - Mercado Livre: os passos do DevCenter (`developers.mercadolivre.com.br/devcenter`): o Refresh Token no lugar do
   offline_access, Negócios = Mercado Livre e Usuários = Leitura.
 - Testes: `test_good_price.py` (o Home Assistant e o CorrerIA falsos), `test_central_ai.py`
@@ -1568,8 +1568,8 @@ que estava fora do padrão da família.
   os ícones e os contornos), com o `--accent-soft` do marcado. As 12 cores têm a mesma tabela dos outros apps. O PDF recebe a
   cheia em `cor` e a da letra em `tinta`. O `select-sheet.js` lê a da letra pelo `window.__selectSheet.theme`.
 - **Um desenho para cada papel**: os botões de ação (`.btn`, `.ghost.big`) têm uma regra só; as escolhas são `picks` com o ícone;
-  as abas das Ofertas, das Lojas e das Configurações são `.mais-abas` (`markTabs`, `tabEnds`). As janelas têm o respiro
-  num lugar só (`.jn-corpo`).
+  as abas das Ofertas, das Lojas e das Configurações são `.more-tab-row` (`markTabs`, `tabEnds`). As janelas têm o respiro
+  num lugar só (`.window-body`).
 - **Ações** que abrem embaixo: `actionsButton(cls, id, aberta)`, nas Ofertas (`OF_ACTIONS`) e nas Lojas (`STORE_ACTIONS`).
 - **Desfazer** (`changeList(fazer)`, `SELL_UNDO`, `SELL_AFTER`, `toastUndo`): volta só o que aquele toque mudou; o que outra
   pessoa pôs no meio fica.
@@ -1581,7 +1581,7 @@ que estava fora do padrão da família.
   (`invRunningOut`) que não estão em nenhuma lista para comprar (`willBuy`). No servidor, o `names_to_buy` e o `_ferr_agora`
   fazem a mesma conta. O comprado nesta rodada de uma lista pronta não conta como «na lista» (`_names_in_list`).
 - **A busca que não acha nada**: `NOTHING_FOUND` e `nothingFound(campo)`, com o **Limpar** (`data-limpa-busca`). As listas de resultado
-  têm o `data-resultados`, e o `keyboard-keys.js` anda nelas com a seta.
+  têm o `data-results`, e o `keyboard-keys.js` anda nelas com a seta.
 - **O desenho do item** é o da palavra que vem primeiro no nome (`itemIcon`, `ITEM_ICONS`).
 - **A foto aberta** tem a entrada dela no histórico (`histPhoto`, `openPhotoLb`, `closePhotoLb`): o Voltar do celular fecha só a foto.
 - **Ler com IA**: a quantidade lida vai num campo ao lado do nome (`qtyRead`, `qtyRow`).
@@ -1626,7 +1626,7 @@ que estava fora do padrão da família.
 
 - As lojas abrem por todos os IPs conferidos, um de cada vez (`checked_ips`, `_enable`); antes, só o primeiro do DNS, que numa casa
   sem IPv6 podia nunca responder.
-- O valor do cupom cabe na largura dele (`--letras`, `cqi`); a lista das outras lojas (`.i-others`) cabe no cartão a 320 px.
+- O valor do cupom cabe na largura dele (`--letters`, `cqi`); a lista das outras lojas (`.i-others`) cabe no cartão a 320 px.
 - A resposta que se perde: o servidor gravou, a página não soube e manda de novo com a revisão de antes; o 409 e o `mergeThree` deixam
   cada coisa uma vez (`resposta_perdida`, no `ec_unsaved`).
 
@@ -1635,13 +1635,13 @@ Testes novos: `tests/test_texts.py`, `ec_first_opening`, `ec_unsaved`, `ec_broke
 
 ## O Salvar sempre à vista, as distâncias, as Ofertas e as compras do CronologIA
 
-- **O pé das janelas** (`.jn-corpo .jn-acoes`): `position: sticky`, com o fundo da janela, o respiro de cima numa sombra
-  (`--pe-alto`) e a linha que só aparece com mais para baixo (`animation-timeline`); numa tela com menos de 420 px de altura, volta
+- **O pé das janelas** (`.window-body .window-actions`): `position: sticky`, com o fundo da janela, o respiro de cima numa sombra
+  (`--footer-upper`) e a linha que só aparece com mais para baixo (`animation-timeline`); numa tela com menos de 420 px de altura, volta
   ao lugar dele. O pé é sempre o último da janela. Com uma janela aberta, o aviso (`.toast`) vai para o alto no celular. Confere
   o `shared/testing/python/window_footer.py`, que o `ec_window_footer` usa em todas as janelas com botão embaixo.
 - **Novidades da versão** (`loadsNews`, `newVersion`, `negrito`): o `GET /api/novidades` ao abrir o Sobre, uma vez. O
   `release_notes.py` é igual nos apps em Python, e o `Dockerfile` copia o `CHANGELOG.md` para a imagem.
-- **As distâncias** (`#raio`, `#entregaKm`): a `enableDueDate` com o `km` (uma casa decimal, com vírgula ou ponto; `faixa(un)` diz o
+- **As distâncias** (`#raio`, `#delivery-km`): a `enableDueDate` com o `km` (uma casa decimal, com vírgula ou ponto; `faixa(un)` diz o
   menor e o maior). A da casa vai de 1 a 30 km (`DUE_DATE_MAX.km`; o `mudar_opcoes` tem a mesma faixa), e a dos mercados que entregam,
   da distância da casa até 50. No servidor, o `_km_txt` escreve o número com vírgula.
 - **Ordenar por** (`ui.ofOrdem`, `sortOffers`, `renderOfferOrder`): `voce` (a `nota` de sempre), `desconto` (o empate vai para o mais
@@ -1659,19 +1659,19 @@ Testes novos: `test_list_offers`, `test_automatic_backup`, `test_news`, `ec_wind
 
 ## O Comprar agora, o Quanto pagou?, o Mandar a lista e o item que baixou de preço
 
-- **Comprar agora** (`openPurchase`, `purchaseClick`, `tidyPurchase`, `finishPurchase`; a janela `.janela.compra`, no celular a tela toda):
+- **Comprar agora** (`openPurchase`, `purchaseClick`, `tidyPurchase`, `finishPurchase`; a janela `.window.purchase`, no celular a tela toda):
   os itens da parada vêm do `ROT` (o plano que o Roteiro mostra), com os sem preço do mesmo tipo de loja no fim. O que está marcado
   fica em `ui.compras['<loja>|<lista>']` por `PURCHASE_MS` (12 horas desde o último toque): o botão vira Continuar a compra
   (`purchaseButton`), e a compra de uma loja que saiu das paradas aparece no alto (`loosePurchases`). A linha marcada só desce 450 ms
   depois do último toque, para um segundo toque no mesmo lugar não marcar a de baixo. O Terminar chama o `purchaseToday` (o mesmo do
   Comprei hoje e do Selecionar), e o `SELL_TOGETHER` devolve a compra marcada no Desfazer.
 - **A tela acesa** (`screenOn`): o Wake Lock; sem ele (o app aberto em http) ou recusado, um vídeo mudo de um `canvas`
-  (`.tela-acesa`), que o navegador trata como vídeo na tela. O navegador solta a trava quando o app sai da tela: o
+  (`.screen-awake`), que o navegador trata como vídeo na tela. O navegador solta a trava quando o app sai da tela: o
   `visibilitychange` pede de novo.
 - **O Roteiro sem o que já foi comprado** (`leftToBuy`): numa lista pronta, o que não está marcado nela; sem as listas, o que não
   foi comprado hoje. 1.153.0: a ferramenta `roteiro` do CorrerIA e a Conversa, também (`totals_by_store(cfg, of, so_falta=True)` e
   `falta_comprar`); o sensor da melhor loja segue com a lista toda.
-- **Quanto pagou?** (`openPaid`, `savePaid`, o `#toastMais` do `showUndo`): `POST /api/pago {data, loja, itens: [{produto, preco,
+- **Quanto pagou?** (`openPaid`, `savePaid`, o `#toast-more` do `showUndo`): `POST /api/pago {data, loja, itens: [{produto, preco,
   qtd}], total}` → `{ok, id}` (o `pago_guardar`). De um item, o preço de cada um vai para o documento `pagos`, e o preço vezes a quantidade,
   para o gasto do dia; de uma compra, o `total` entra uma vez no gasto (a fonte `compra`), e o preço de cada item, só quando o total
   é o da lista. `{desfazer: id}` tira o que entrou e põe de volta o que foi trocado (`paid_undo`; as 30 últimas, em `PAID_DONE_LIST`).
@@ -1694,7 +1694,7 @@ Testes novos: `test_list_offers`, `test_automatic_backup`, `test_news`, `ec_wind
   `below_average(cfg, of)` compara o melhor preço da busca com a média do documento `precos_dia` (`DROPPED_PCT` 5%, `DROPPED_DAYS` 3 dias).
   O documento `baixou` lembra o preço avisado: o mesmo ou um maior não avisa de novo; o que voltou ao normal e baixou outra vez, só 7 dias
   depois (`DROPPED_AGAIN`), porque uma loja que falha uma busca faz isso. O aviso que o Home Assistant recusa vai na busca seguinte.
-- **As cores do limite** (`.api-cota`): o verde é o `--ok`, com a cor de cada tema, e o número, na `--font-display`; o `test_theme_colors.py`
+- **As cores do limite** (`.api-quota`): o verde é o `--ok`, com a cor de cada tema, e o número, na `--font-display`; o `test_theme_colors.py`
   faz a conta do contraste e confere que toda variável usada no CSS existe.
 - **O aviso que chega sozinho** (`toastAlone`: «Ofertas atualizadas», a mudança de outro aparelho) não passa por cima de um aviso com
   botões. Nos testes de tela, a espera de um aviso é o `listens_notices` antes do toque e o `did_notify` depois (`base_e2e.py`).
@@ -1704,15 +1704,15 @@ janelas novas.
 
 ## O Mais fontes de preço, o dia de cada preço e o Reclame Aqui
 
-- **Mais fontes de preço** (`#h-fontes`): as sete integrações de preço num cartão só, uma linha para cada (`.agrupar.fonte`, com o
-  `data-fonte`), e os mesmos campos de antes dentro (`.fonte-c`). O cartão tem o `data-inicio-fechado`: a chave dele no
+- **Mais fontes de preço** (`#h-fontes`): as sete integrações de preço num cartão só, uma linha para cada (`.grouping.source`, com o
+  `data-fonte`), e os mesmos campos de antes dentro (`.source-c`). O cartão tem o `data-inicio-fechado`: a chave dele no
   `economia.fechadas` quer dizer que a pessoa abriu. `renderSources` escreve o estado ao lado do nome (`KEY_SOURCE`, `sourceEnabled`;
   «Com erro» com a chave recusada; nada enquanto a leitura não vem). `sortSources` põe as ligadas no alto só ao ler as chaves e com
   todas as linhas fechadas, para nada mudar de lugar debaixo do dedo. Na busca das Configurações, `searchSources` abre o cartão só com
   as linhas achadas (`FOUND_SOURCE`, e a classe `buscando`), e a única achada já vem aberta. A linha do Mercado Livre
   (`data-fonte="ml"`) só aparece com o `ml.app_id` guardado.
 - **Salvar as chaves** do Brave, do Google e do Instagram passa pelo `writeKey`, que confere a resposta do servidor. O aviso da
-  leitura sem conexão, com o Tentar de novo, fica no alto do cartão (`#fontesSt`).
+  leitura sem conexão, com o Tentar de novo, fica no alto do cartão (`#sources-st`).
 - **Preço direto da loja**, nas Lojas: `pela_api()` diz os marketplaces com a chave e a opção ligadas (vai no `/api/estado`), e a chave que
   entrou ou saiu agora vale pelo `INTEG`. `howPrice` lê o teste de preço guardado com o que está ligado agora: o que veio da IA ou da
   API passa a vir de quem está ligada, ou de lugar nenhum.
@@ -1838,7 +1838,7 @@ Testes: `test_access`, `test_who_can_open` e `ec_access`.
 - **As rotas**: `POST /api/fotos-da-lista` (`{nomes}`), `POST /api/foto-item` (o JPEG em base64, conferido pelos primeiros bytes) e `GET /api/foto-item?id=`. A do InventarIA segue pela `GET /api/reposicao/foto?id=`, que agora vale também com esta chave.
 - **O item** guarda só o id, no campo `foto`, na lista e no `historico`. O `normaliza` da página o confere.
 - **O backup** leva as fotos dos itens em `fotos-item/`; o Restaurar só aceita nomes de 16 letras e números hexadecimais.
-- **A linha do Comprar agora** virou `.cp-linha`: o `.cp-l` marca, e o `.cp-foto`, por cima, abre a foto. O `tidyPurchase` move a `.cp-linha`.
+- **A linha do Comprar agora** virou `.purchase-line`: o `.purchase-l` marca, e o `.purchase-photo`, por cima, abre a foto. O `tidyPurchase` move a `.purchase-line`.
 
 Testes: `test_purchase_photos` e `ec_photos`.
 

@@ -47,7 +47,7 @@ def svg(g, label=""):
         elif k == "cir":
             _, cx, cy, r, color = s
             p.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{_svg_color(color)}"/>')
-    return (f'<svg class="graf" viewBox="0 0 {g["w"]} {g["h"]:.0f}" role="img" aria-label="{e(label)}">{"".join(p)}</svg>')
+    return (f'<svg class="chart-figure" viewBox="0 0 {g["w"]} {g["h"]:.0f}" role="img" aria-label="{e(label)}">{"".join(p)}</svg>')
 
 
 def calc_rgb(hexa):

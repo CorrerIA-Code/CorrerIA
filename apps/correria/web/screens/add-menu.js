@@ -13,8 +13,8 @@ import { toast } from "../shared/toast.js";
 import { loadNow, icApp, inNow } from "./home.js";
 import { roundsOn } from "./rounds-ask.js";
 
-/* O Adicionar pelo CorrerIA. O botão laranja do alto abre o menu (`#nv-menu`, fora do `#app`) com os 7 apps da família: os ligados com o
-   que criar, habilitados; os outros, apagados. O clique abre a janela do próprio app (`#nv-janela`: `<tela>/?novo=<tipo>&janela=1` num
+/* O Adicionar pelo CorrerIA. O botão laranja do alto abre o menu (`#add-menu-list`, fora do `#app`) com os 7 apps da família: os ligados com o
+   que criar, habilitados; os outros, apagados. O clique abre a janela do próprio app (`#add-menu-window`: `<tela>/?novo=<tipo>&janela=1` num
    quadro) ou, sem a `tela`, leva ao app (`/app/<slug>/novo/<tipo>`).
    A janela avisa por postMessage (só do quadro e da mesma origem): `pronto` tira o «Abrindo…», `salvo` fecha com o «Salvo no <App>»,
    `fechou` fecha. O Voltar, o Esc e o toque fora mandam {novo: 'fechar'} e esperam a resposta (o app pode perguntar «Salvar as
@@ -46,7 +46,7 @@ function addHere(e) {
 export const withAddHere = e => !panelHdr() && !!addHere(e);
 // O Procurar na casa toda. No computador, ele fica na barra lateral
 export const withSearch = e => !!(e && e.procurar && e.procurar.on && e.procurar.apps.length);
-export const findButton = e => (withSearch(e) && !lateral() && !S.cheia ? html`<button class="bt-icone" data-a="tela-procurar" aria-label="Procurar" title="Procurar">${ic('busca')}</button>` : '');
+export const findButton = e => (withSearch(e) && !lateral() && !S.cheia ? html`<button class="bt-icon" data-a="tela-procurar" aria-label="Procurar" title="Procurar">${ic('busca')}</button>` : '');
 export function addButton(e) {
   // Na Tela cheia com o alto do painel (panelHdr), o Adicionar é o dele, não o da Conversa
   if (panelHdr()) return '';
@@ -55,44 +55,44 @@ export function addButton(e) {
   const name = lateral();  // no computador, o + e o nome; no celular, só o +
   const does = aq ? { 'data-aqui': aq.a, 'data-v': '', 'aria-label': `Adicionar: ${aq.nome.toLowerCase()}`, title: aq.nome }
     : { 'aria-haspopup': 'true', 'aria-expanded': S.add ? 'true' : 'false', 'aria-label': 'Adicionar', title: 'Adicionar' };
-  return html`<button class="bt-icone bt-add${name ? ' bt-nome' : ''}" data-a="adicionar" ${attrs(does)}>${ic('plus')}${name ? html`<span>Adicionar</span>` : ''}</button>`;
+  return html`<button class="bt-icon bt-add${name ? ' bt-name' : ''}" data-a="adicionar" ${attrs(does)}>${ic('plus')}${name ? html`<span>Adicionar</span>` : ''}</button>`;
 }
 function addMenu(e) {
   const L = adApps(e);
   const row = a => {
-    const face = html`<span class="nv-ic">${ic(icApp(a.app))}</span>`;
-    if (!adCan(a)) return html`<button class="nv-app" data-a="nv-app" data-v="${a.app}" disabled>${face}<span class="nv-t"><b>${brandName(a.nome)}</b><small>${adWhy(a)}</small></span></button>`;
-    return html`<button class="nv-app" data-a="nv-app" data-v="${a.app}" aria-expanded="false" aria-controls="nv-sub-${a.app}">${face}<span class="nv-t"><b>${brandName(a.nome)}</b></span>${ic('chev', 'ic-s nv-seta')}</button>
-        <div class="nv-sub" id="nv-sub-${a.app}" role="group" aria-label="Adicionar no ${a.nome}" hidden>${a.novos.map(n => html`<button class="nv-op" data-a="ad-novo" data-v="${a.app}:${n.tipo}">${ic(IC[n.ic] ? n.ic : icApp(a.app), 'ic-s')}<span>${n.nome}</span></button>`)}</div>`;
+    const face = html`<span class="add-menu-ic">${ic(icApp(a.app))}</span>`;
+    if (!adCan(a)) return html`<button class="add-menu-app" data-a="nv-app" data-v="${a.app}" disabled>${face}<span class="add-menu-t"><b>${brandName(a.nome)}</b><small>${adWhy(a)}</small></span></button>`;
+    return html`<button class="add-menu-app" data-a="nv-app" data-v="${a.app}" aria-expanded="false" aria-controls="add-menu-sub-${a.app}">${face}<span class="add-menu-t"><b>${brandName(a.nome)}</b></span>${ic('chev', 'ic-s add-menu-arrow')}</button>
+        <div class="add-menu-sub" id="add-menu-sub-${a.app}" role="group" aria-label="Adicionar no ${a.nome}" hidden>${a.novos.map(n => html`<button class="add-menu-op" data-a="ad-novo" data-v="${a.app}:${n.tipo}">${ic(IC[n.ic] ? n.ic : icApp(a.app), 'ic-s')}<span>${n.nome}</span></button>`)}</div>`;
   };
-  const color = adCorrerIA(e), own = color.length ? html`<button class="nv-app" data-a="nv-app" data-v="correria" aria-expanded="false" aria-controls="nv-sub-correria"><span class="nv-ic">${ic(icApp('correria'))}</span><span class="nv-t"><b>${brandName('CorrerIA')}</b></span>${ic('chev', 'ic-s nv-seta')}</button>
-        <div class="nv-sub" id="nv-sub-correria" role="group" aria-label="Adicionar no CorrerIA" hidden>${color.map(n => html`<button class="nv-op" data-a="nv-correria" data-v="${n.a}">${ic(n.ic, 'ic-s')}<span>${n.nome}</span></button>`)}</div>` : '';
-  return html`<div class="nv-caixa" role="dialog" aria-label="Adicionar"><div class="nv-lista" role="group" aria-label="Módulos">${own}${L.filter(adCan).map(row)}${L.filter(a => !adCan(a)).map(row)}</div></div>`;
+  const color = adCorrerIA(e), own = color.length ? html`<button class="add-menu-app" data-a="nv-app" data-v="correria" aria-expanded="false" aria-controls="add-menu-sub-correria"><span class="add-menu-ic">${ic(icApp('correria'))}</span><span class="add-menu-t"><b>${brandName('CorrerIA')}</b></span>${ic('chev', 'ic-s add-menu-arrow')}</button>
+        <div class="add-menu-sub" id="add-menu-sub-correria" role="group" aria-label="Adicionar no CorrerIA" hidden>${color.map(n => html`<button class="add-menu-op" data-a="nv-correria" data-v="${n.a}">${ic(n.ic, 'ic-s')}<span>${n.nome}</span></button>`)}</div>` : '';
+  return html`<div class="add-menu-box" role="dialog" aria-label="Adicionar"><div class="add-menu-list" role="group" aria-label="Módulos">${own}${L.filter(adCan).map(row)}${L.filter(a => !adCan(a)).map(row)}</div></div>`;
 }
 export function renderAdd() {
-  let el = document.getElementById('nv-menu');
+  let el = document.getElementById('add-menu-list');
   // Aberto pelo Adicionar do painel da Tela cheia (S.add.de, o lugar do botão de lá na tela), o menu vai embaixo dele
   const src = S.add && S.add.de && S.cheia && panelHdr() ? S.add.de : null;
   const b = S.add && !src && $('#app [data-a="adicionar"]');
   if (!b && !src) { S.add = null; if (el) el.remove(); return; }  // fechado (ou o botão saiu da tela: a Conversa recolheu)
-  if (!el) { el = document.createElement('div'); el.id = 'nv-menu'; el.className = 'nv-fundo'; document.body.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'add-menu-list'; el.className = 'add-menu-backdrop'; document.body.appendChild(el); }
   draw(addMenu(S.e), el);
-  const r = src ? { bottom: src.top + src.height, right: src.left + src.width } : b.getBoundingClientRect(), c = el.querySelector('.nv-caixa');
+  const r = src ? { bottom: src.top + src.height, right: src.left + src.width } : b.getBoundingClientRect(), c = el.querySelector('.add-menu-box');
   c.style.top = `${Math.round(r.bottom + 8)}px`;
   c.style.right = `${Math.max(8, Math.round(innerWidth - r.right))}px`;
   showSub();
 }
 // o app escolhido (o mouse, o foco ou o toque): o que dá para criar nele aparece ao lado (no celular, embaixo dele)
 export function showSub() {
-  const el = document.getElementById('nv-menu');
+  const el = document.getElementById('add-menu-list');
   if (!el || !S.add) return;
-  el.querySelectorAll('.nv-app[aria-controls]').forEach(b => {
+  el.querySelectorAll('.add-menu-app[aria-controls]').forEach(b => {
     const on = b.dataset.v === S.add.app, sub = document.getElementById(b.getAttribute('aria-controls'));
     b.classList.toggle('on', on);
     b.setAttribute('aria-expanded', on ? 'true' : 'false');
     sub.hidden = !on;
     if (on && getComputedStyle(sub).position === 'absolute') {  // ao lado: na altura do app, sem passar do fim da tela
-      const top = el.querySelector('.nv-caixa').getBoundingClientRect().top;
+      const top = el.querySelector('.add-menu-box').getBoundingClientRect().top;
       sub.style.top = `${Math.max(0, Math.min(b.offsetTop, innerHeight - top - sub.offsetHeight - 12))}px`;
     }
   });
@@ -106,7 +106,7 @@ export function addFromPanel(d, q) {
   S.add = { app: null, de: { left: f.left + n(d.x), top: f.top + n(d.y), width: n(d.w), height: n(d.h) } };
   menuChanged();
   // o toque foi dentro do quadro: o foco vem para o menu daqui (o Esc e as setas são deste documento)
-  const c = document.querySelector('#nv-menu .nv-caixa');
+  const c = document.querySelector('#add-menu-list .add-menu-box');
   if (c) { c.tabIndex = -1; c.focus({ preventScroll: true }); }
 }
 export function chooseApp(id) {
@@ -157,7 +157,7 @@ export function adNew(v, solo, with_) {
 // no computador, o quadro na altura do que há dentro, a cada 250 ms depois do pronto (um campo que abre lá muda a altura
 // daqui); no celular, a tela toda
 function measureNew() {
-  const el = document.getElementById('nv-janela'), q = el && el.querySelector('iframe'), box = el && el.querySelector('.nv-quadro');
+  const el = document.getElementById('add-menu-window'), q = el && el.querySelector('iframe'), box = el && el.querySelector('.add-menu-board');
   if (!q || !box) return;
   const h = matchMedia('(min-width: 1000px)').matches ? visibleHeight(q) : 0;
   box.style.height = h > 0 ? `${h}px` : '';
@@ -186,20 +186,20 @@ function watchNew(N, q) {
 }
 export function renderNew() {
   const N = S.novo;
-  let el = document.getElementById('nv-janela');
-  document.body.classList.toggle('com-novo', !!N);
+  let el = document.getElementById('add-menu-window');
+  document.body.classList.toggle('with-new', !!N);
   if (!N) { if (el) el.remove(); return; }
   if (!el || el.dataset.src !== N.src) {
     if (el) el.remove();
     el = document.createElement('div');
-    el.id = 'nv-janela'; el.className = 'nv-jn'; el.dataset.src = N.src;
-    draw(html`<div class="nv-quadro" role="dialog" aria-modal="true" tabindex="-1" aria-label="${N.rotulo} · ${N.nome}">
-        <p class="nv-abrindo">${ic(icApp(N.app))}Abrindo…</p><iframe src="${N.src}" title="${N.rotulo} no ${N.nome}"></iframe></div>`, el);
+    el.id = 'add-menu-window'; el.className = 'add-menu-window'; el.dataset.src = N.src;
+    draw(html`<div class="add-menu-board" role="dialog" aria-modal="true" tabindex="-1" aria-label="${N.rotulo} · ${N.nome}">
+        <p class="add-menu-opening">${ic(icApp(N.app))}Abrindo…</p><iframe src="${N.src}" title="${N.rotulo} no ${N.nome}"></iframe></div>`, el);
     document.body.appendChild(el);
-    if (keyboard()) el.querySelector('.nv-quadro').focus({ preventScroll: true });
+    if (keyboard()) el.querySelector('.add-menu-board').focus({ preventScroll: true });
     watchNew(N, el.querySelector('iframe'));
   }
-  el.classList.toggle('pronto', !!N.pronto);
+  el.classList.toggle('ready', !!N.pronto);
 }
 /* Fechada sem salvar, a janela do app volta para o menu de onde saiu, com o mesmo app aberto; salva (ou o app sem esse cadastro), fecha
    tudo. A entrada do menu no histórico ficou embaixo da janela: o Voltar seguinte fecha o menu. */
@@ -213,7 +213,7 @@ function closeNew(end) {
   if (!end && N.volta && canAdd(S.e)) S.add = { app: N.volta.app, de: N.volta.de };
   render();
   if (!keyboard()) return;
-  const b = S.add ? $(`#nv-menu .nv-app[data-v="${N.volta.app}"]`) : $('#app [data-a="adicionar"]');
+  const b = S.add ? $(`#add-menu-list .add-menu-app[data-v="${N.volta.app}"]`) : $('#app [data-a="adicionar"]');
   if (b) b.focus();
 }
 /* O app caiu com a janela aberta, e ela ficou em branco por cima de tudo: não sobra botão nem campo à vista na página de lá (a janela viva tem
@@ -229,7 +229,7 @@ function newBlank(q) {
 // o Voltar, o Esc e o toque fora: a janela do app decide (pode perguntar se salva); quem não disse pronto fecha em 3 s, e a que
 // ficou em branco, em 4 s, com o aviso (o app que ainda grava manda em 3 s que não salvou)
 export function requestCloseNew() {
-  const N = S.novo, q = $('#nv-janela iframe');
+  const N = S.novo, q = $('#add-menu-window iframe');
   if (!N) return;
   try { q.contentWindow.postMessage({ novo: 'fechar' }, location.origin); } catch { /* o quadro ainda não abriu */ }
   if (N.espera) return;
@@ -242,14 +242,14 @@ export function requestCloseNew() {
 }
 // Com o foco no quadro em branco, o Esc e o toque (no celular, ele é a tela toda) vão para lá, onde ninguém ouve
 const onBlank = ev => {
-  const N = S.novo, q = $('#nv-janela iframe');
+  const N = S.novo, q = $('#add-menu-window iframe');
   if (N && N.pronto && q && (ev.type === 'click' || ev.key === 'Escape') && newBlank(q)) requestCloseNew();
 };
 function listenBlank(q) {
   try { ['click', 'keydown'].forEach(t => q.contentWindow.addEventListener(t, onBlank, true)); } catch { /* outra origem */ }
 }
 window.addEventListener('message', ev => {
-  const N = S.novo, q = $('#nv-janela iframe'), d = ev.data;
+  const N = S.novo, q = $('#add-menu-window iframe'), d = ev.data;
   if (!N || !q || ev.source !== q.contentWindow || ev.origin !== location.origin || !d || typeof d !== 'object') return;
   if (d.novo === 'pronto') {
     N.pronto = true;
@@ -275,17 +275,17 @@ window.addEventListener('message', ev => {
   }
 });
 document.addEventListener('pointerover', ev => {
-  const b = ev.pointerType === 'mouse' && ev.target.closest && ev.target.closest('#nv-menu .nv-app[aria-controls]');
+  const b = ev.pointerType === 'mouse' && ev.target.closest && ev.target.closest('#add-menu-list .add-menu-app[aria-controls]');
   if (b && S.add && S.add.app !== b.dataset.v) { chooseApp(b.dataset.v); S.add.peloMouse = true; }
 });
 // o app aberto antes do toque (o foco do toque já abre o app, e o clique do mesmo toque não pode fechar); O que o mouse acabou de abrir ao passar
 // (numa janela estreita, o que criar embaixo do app) também não fecha no primeiro clique
 document.addEventListener('pointerdown', ev => {
-  const b = ev.target.closest && ev.target.closest('#nv-menu .nv-app[aria-controls]');
+  const b = ev.target.closest && ev.target.closest('#add-menu-list .add-menu-app[aria-controls]');
   if (b && S.add) { S.add.antes = S.add.peloMouse ? null : S.add.app; S.add.peloMouse = false; }
 }, true);
 document.addEventListener('focusin', ev => {
-  const b = ev.target.closest && ev.target.closest('#nv-menu .nv-app[aria-controls]');
+  const b = ev.target.closest && ev.target.closest('#add-menu-list .add-menu-app[aria-controls]');
   if (b) chooseApp(b.dataset.v);
 });
 window.addEventListener('resize', () => { if (S.add) renderAdd(); });
@@ -297,7 +297,7 @@ document.addEventListener('keydown', ev => {
   if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented || S.novo || S.add || S.cheia || (window.__selectSheet && window.__selectSheet.isOpen())) return;
   if ((ev.target.closest && ev.target.closest('input, textarea, select, [contenteditable]')) || [...document.querySelectorAll('[role=dialog]')].some(d => d.offsetWidth)) return;
   ev.preventDefault();
-  const field = () => [...document.querySelectorAll('#app input[type=search]'), ...document.querySelectorAll('#lado input[type=search]')].find(i => i.offsetWidth);
+  const field = () => [...document.querySelectorAll('#app input[type=search]'), ...document.querySelectorAll('#sidebar input[type=search]')].find(i => i.offsetWidth);
   if (!field() && SHORT && lateral()) foldSide();
   const c = field(); if (c) { c.focus(); c.select(); }
 });
@@ -308,12 +308,12 @@ window.addEventListener('keydown', ev => {
     return;
   }
   if (!S.add || (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight')) return;
-  const a = document.activeElement, sub = a && a.closest && a.closest('.nv-sub');
-  const target = sub ? document.querySelector(`#nv-menu [aria-controls="${sub.id}"]`)
-    : a && a.matches && a.matches('.nv-app[aria-controls]') ? document.querySelector(`#${a.getAttribute('aria-controls')} .nv-op`) : null;
+  const a = document.activeElement, sub = a && a.closest && a.closest('.add-menu-sub');
+  const target = sub ? document.querySelector(`#add-menu-list [aria-controls="${sub.id}"]`)
+    : a && a.matches && a.matches('.add-menu-app[aria-controls]') ? document.querySelector(`#${a.getAttribute('aria-controls')} .add-menu-op`) : null;
   if (!target) return;
   ev.preventDefault(); ev.stopImmediatePropagation();
-  document.documentElement.setAttribute('data-foco', 'teclado');
+  document.documentElement.setAttribute('data-focus', 'teclado');
   target.focus();
 }, true);
 /* Com o painel da CronologIA que tem cabeçalho, os botões da Conversa e do Sair ficam no alto dele, e a Conversa aberta toma o lugar da

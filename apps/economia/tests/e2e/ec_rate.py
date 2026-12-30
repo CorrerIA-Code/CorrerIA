@@ -75,41 +75,41 @@ async def main():
         it = pg.locator(item(MILK))
 
         # o Avaliar do cartão (a estrela), junto dos outros botões
-        bt = it.locator(".i-botoes .i-avaliar")
+        bt = it.locator(".i-buttons .i-rate")
         check(await bt.count() == 1 and (await bt.text_content()).strip() == "Avaliar" and await bt.locator("svg").count() == 1, "o Avaliar com a estrela no cartão")
         await bt.click()
-        await waits(pg, "() => !document.getElementById('janela').hidden && document.getElementById('jnTitTxt').textContent === 'Avaliação'")
-        advances = await pg.text_content("#jnCorpo")
-        check("Procurando as avaliações de " + MILK + " na internet" in advances and await pg.locator("#jnCorpo .marca-gira").count() == 1, "o girando da família")
-        check(await pg.get_attribute('#jnCorpo [data-av="de-novo"]', "disabled") is not None, "procurando: o Avaliar de novo espera")
+        await waits(pg, "() => !document.getElementById('window').hidden && document.getElementById('window-heading-txt').textContent === 'Avaliação'")
+        advances = await pg.text_content("#window-body")
+        check("Procurando as avaliações de " + MILK + " na internet" in advances and await pg.locator("#window-body .brand-rotate").count() == 1, "o girando da família")
+        check(await pg.get_attribute('#window-body [data-av="de-novo"]', "disabled") is not None, "procurando: o Avaliar de novo espera")
         check(home.posts[0] == {"produto": MILK, "atual": "", "de_novo": False}, f"o pedido ({home.posts[0]})")
-        await waits(pg, "() => !!document.querySelector('#jnCorpo .av-media')", 8000)
-        body = await pg.text_content("#jnCorpo")
+        await waits(pg, "() => !!document.querySelector('#window-body .notice-average')", 8000)
+        body = await pg.text_content("#window-body")
         check("4,6" in body and "1.560 avaliações" in body, f"a média e o total ({body[:120]})")
-        sources = await pg.eval_on_selector_all("#jnCorpo .av-fontes a", "as => as.map(a => [a.textContent, a.getAttribute('href'), a.target])")
+        sources = await pg.eval_on_selector_all("#window-body .notice-sources a", "as => as.map(a => [a.textContent, a.getAttribute('href'), a.target])")
         check(sources == [["Mercado Livre4,7 de 5 · 1.250 avaliações", L + "ml", "_blank"], ["Amazon4,4 de 5 · 310 avaliações", L + "amazon", "_blank"]], f"cada fonte com a nota, quantas e o link ({sources})")
-        lis = await pg.eval_on_selector_all("#jnCorpo .av-bloco li", "ls => ls.map(l => !!l.querySelector('a.av-fonte[href^=\"https://\"]'))")
+        lis = await pg.eval_on_selector_all("#window-body .notice-block li", "ls => ls.map(l => !!l.querySelector('a.notice-source[href^=\"https://\"]'))")
         check(len(lis) == 6 and all(lis), f"cada pró, contra e alerta com o link ({lis})")
-        tits = await pg.eval_on_selector_all("#jnCorpo .av-bloco > b", "bs => bs.map(b => b.textContent)")
+        tits = await pg.eval_on_selector_all("#window-body .notice-block > b", "bs => bs.map(b => b.textContent)")
         check(tits == ["Prós", "Contras", "Atenção: se repete"], f"os blocos ({tits})")
         check("Veredito: Vale a pena: boa nota e muitas avaliações." in body, "o veredito do item de agora")
-        check(await pg.locator("#jnCorpo .gosto-btn").count() == 2, "o Amar e o Odiar na janela")
+        check(await pg.locator("#window-body .taste-btn").count() == 2, "o Amar e o Odiar na janela")
         await shot(pg, "avaliacao")
 
         # o Amar marca no InventarIA e fica marcado
-        await pg.click('#jnCorpo [data-gosto="amei"]')
-        await waits(pg, "() => document.querySelector('#jnCorpo [data-gosto=\"amei\"]').getAttribute('aria-pressed') === 'true'")
+        await pg.click('#window-body [data-gosto="amei"]')
+        await waits(pg, "() => document.querySelector('#window-body [data-gosto=\"amei\"]').getAttribute('aria-pressed') === 'true'")
         check(home.done_tastes == [{"nome": MILK, "tipo": "produto", "gosto": "amei"}], f"o Amar ({home.done_tastes})")
         # o Avaliar de novo pergunta outra vez
-        await pg.click('#jnCorpo [data-av="de-novo"]')
-        await waits(pg, "() => !!document.querySelector('#jnCorpo .av-media')", 8000)
+        await pg.click('#window-body [data-av="de-novo"]')
+        await waits(pg, "() => !!document.querySelector('#window-body .notice-average')", 8000)
         check(home.posts[-1] == {"produto": MILK, "atual": "", "de_novo": True}, f"de novo ({home.posts[-1]})")
         await pg.keyboard.press("Escape")
-        await waits(pg, "() => document.getElementById('janela').hidden")
+        await waits(pg, "() => document.getElementById('window').hidden")
 
         # os Similares: o Pôr na lista, o Trocar por este e o Avaliar lado a lado, do mesmo tamanho
         await it.locator("summary", has_text="Similares").click()
-        bs = it.locator(".sim-list .sim-acoes button")
+        bs = it.locator(".yes-list .yes-actions button")
         speakers = [await bs.nth(i).bounding_box() for i in range(await bs.count())]
         texts = [(await bs.nth(i).text_content()).strip() for i in range(await bs.count())]
         icon_list = [await bs.nth(i).locator("svg").count() for i in range(await bs.count())]
@@ -120,26 +120,26 @@ async def main():
         await it.scroll_into_view_if_needed()
         await shot(pg, "avaliar-similares")
         await bs.nth(2).click()
-        await waits(pg, "() => /Pior que o de agora:/.test(document.getElementById('jnCorpo').textContent)", 6000)
+        await waits(pg, "() => /Pior que o de agora:/.test(document.getElementById('window-body').textContent)", 6000)
         check(home.posts[-1] == {"produto": MOUNTAINS, "atual": MILK, "de_novo": False}, f"o similar contra o item ({home.posts[-1]})")
-        check("Comparado com «" + MILK + "», o item de agora" in await pg.text_content("#jnCorpo"), "a janela diz contra quem")
+        check("Comparado com «" + MILK + "», o item de agora" in await pg.text_content("#window-body"), "a janela diz contra quem")
         await pg.keyboard.press("Escape")
 
         # o Comparar tamanhos: a estrela em cada linha; sem avaliações, o «Não achei»
         await it.locator("summary", has_text="Comparar tamanhos").click()
-        est = it.locator('.i-tam [data-avaliar="' + CASH + '"]')
+        est = it.locator('.i-size [data-avaliar="' + CASH + '"]')
         check(await est.count() == 1 and await est.get_attribute("data-avaliar-atual") == MILK, "a estrela na linha do tamanho")
-        # A estrela não é um Escolher (o .esc-btn é só o da escolha: o teste do Escolher acha um botão por linha)
-        check("av-btn" in (await est.get_attribute("class")).split() and await pg.locator("#wish .esc-btn[data-avaliar]").count() == 0,
+        # A estrela não é um Escolher (o .choice-btn é só o da escolha: o teste do Escolher acha um botão por linha)
+        check("notice-btn" in (await est.get_attribute("class")).split() and await pg.locator("#wish .choice-btn[data-avaliar]").count() == 0,
               "a estrela com a classe dela, não a do Escolher")
         await est.click()
-        await waits(pg, "() => /Não achei avaliações desse produto\\./.test(document.getElementById('jnCorpo').textContent)", 6000)
-        check(await pg.locator("#jnCorpo .av-media").count() == 0, "nada achado: sem média")
+        await waits(pg, "() => /Não achei avaliações desse produto\\./.test(document.getElementById('window-body').textContent)", 6000)
+        check(await pg.locator("#window-body .notice-average").count() == 0, "nada achado: sem média")
         # o erro (a IA desligada no servidor): o porquê, e dá para tentar de novo
         home.refusal = True
-        await pg.click('#jnCorpo [data-av="de-novo"]')
-        await waits(pg, "() => /A IA está desligada/.test(document.getElementById('jnCorpo').textContent)", 6000)
-        check(await pg.is_enabled('#jnCorpo [data-av="de-novo"]'), "o erro: dá para tentar de novo")
+        await pg.click('#window-body [data-av="de-novo"]')
+        await waits(pg, "() => /A IA está desligada/.test(document.getElementById('window-body').textContent)", 6000)
+        check(await pg.is_enabled('#window-body [data-av="de-novo"]'), "o erro: dá para tentar de novo")
         await pg.keyboard.press("Escape")
 
         # sem a IA, nenhum Avaliar

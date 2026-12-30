@@ -52,7 +52,7 @@ export const newsSt = (r) => {
 };
 const newsPill = (r) => {
   const n = newsCount(r), k = newsNew(r);
-  return newsRecall(r) ? html`<span class="pill warn">Recall</span>` : k ? html`<span class="pill nova" title="${plural(k, "nova", "novas")}">${int(k)}</span>` : n ? html`<span class="pill">${int(n)}</span>` : "";
+  return newsRecall(r) ? html`<span class="pill warn">Recall</span>` : k ? html`<span class="pill new-button" title="${plural(k, "nova", "novas")}">${int(k)}</span>` : n ? html`<span class="pill">${int(n)}</span>` : "";
 };
 // a ordem: recall, com novidades novas, com novidades (já vistas), ainda não conferido, nada novo
 const newsRank = (r) => (newsRecall(r) ? 0 : newsNew(r) ? 1 : newsCount(r) ? 2 : !r ? 3 : 4);
@@ -85,7 +85,7 @@ export function renderNews() {
   // enquanto a tela está aberta (conferir um por um não fecha a lista); ao voltar à tela, recolhidos de novo
   const wasOpen = !!$(".news-out[open]", ls);
   draw(html`${researchList(chosen.map(newsRow), ov.pendentes ? "Toque em Os que faltam: a IA escolhe os equipamentos." : "Nenhum item em Eletrônicos.")}
-      ${out.length ? html`<details class="news-out" ?open=${live(!!wasOpen)}><summary>${ic("chev", "sm")}${oti("archive")}Deixados de fora pela IA (${int(out.length)})</summary><ul class="nlist" data-resultados>${out.map(newsRow)}</ul></details>` : ""}`, ls);
+      ${out.length ? html`<details class="news-out" ?open=${live(!!wasOpen)}><summary>${ic("chev", "sm")}${oti("archive")}Deixados de fora pela IA (${int(out.length)})</summary><ul class="nlist" data-results>${out.map(newsRow)}</ul></details>` : ""}`, ls);
   applySearches();
   if (!newsJob) renderNewsJob(null);
 }
@@ -105,7 +105,7 @@ function renderNewsApps() {
     draw(html`<p class="muted">${A.sensores ? APPS_NONE : APPS_WITHOUT_SENSOR()}</p>${pcButtons(true)}`, sl);
     return;
   }
-  draw(html`${chosen.length ? html`<ul class="nlist" data-resultados>${chosen.map(appRow)}</ul>` : ""}
+  draw(html`${chosen.length ? html`<ul class="nlist" data-results>${chosen.map(appRow)}</ul>` : ""}
       ${newOnes ? html`<p class="muted">${chosen.length ? `${plural(newOnes, "app novo entra", "apps novos entram")} na próxima conferência.` : "Toque em Os que faltam: a IA escolhe os apps."}</p>` : ""}
       ${!chosen.length && !newOnes ? html`<p class="muted">Nenhum app acompanhado. Ligue os apps em Configurações › Opções › Apps detectados.</p>` : ""}${pcButtons(true)}`, sl);
   applySearches();
@@ -115,7 +115,7 @@ function renderNewsApps() {
 export const PC_NONE = "Nenhum app do computador ainda.";
 const pcList = () => (newsOv && newsOv.pc && newsOv.pc.lista) || [];
 // Só o Novo app e o Encontrar com IA, nos dois cartões
-export const pcButtons = (cel = false) => html`<div class="sec-acao dois pc-acoes"><button type="button" class="btn" data-act="${cel ? "apps-novo" : "pc-novo"}">${ic("plus")}Novo app</button>
+export const pcButtons = (cel = false) => html`<div class="sec-action two-cols part-actions"><button type="button" class="btn" data-act="${cel ? "apps-novo" : "pc-novo"}">${ic("plus")}Novo app</button>
       <button type="button" class="btn" data-act="${cel ? "apps-ia" : "pc-ia"}">${ic("spark")}Encontrar com IA</button></div>`;
 function renderNewsPc() {
   const sl = $('#view [data-slot="news-pc"]');

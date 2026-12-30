@@ -30,7 +30,7 @@
   const WRITING = `${TEXT}, input[type="password"], select, iframe, [contenteditable]`;
   const CONTROL = `${WRITING}, input, button, a[href], [tabindex]:not([tabindex="-1"])`;
   const SEARCH = 'input[type="search"], input[data-busca], [data-busca] input';
-  const SIDE = "nav, aside, .side, #side, #lado"; // o Procurar da barra lateral não é o da tela
+  const SIDE = "nav, aside, .side, #side, #sidebar"; // o Procurar da barra lateral não é o da tela
   const NOT_TAB = ".fab, .tab-add, [data-sem-procurar], input, textarea, select";
   const ARRIVAL = 600; // o campo pode chegar um pouco depois da tela ou da janela
   const FIRST_ARRIVAL = 5000; // no módulo que abre, os dados ainda vêm do servidor
@@ -89,7 +89,7 @@
 
   const hasState = (e) => !e.hasAttribute(AUTO_STATE) && STATES.some((a) => e.hasAttribute(a));
   // a classe do papel do botão: a primeira que não é o estado nem a medida (o no-clipping.js)
-  const kindOf = (e) => String(e.getAttribute("class") || "").split(/\s+/).find((c) => c !== "on" && !c.startsWith("sc-")) || "";
+  const kindOf = (e) => String(e.getAttribute("class") || "").split(/\s+/).find((c) => c !== "on" && !/^choice-(two|line|measure|part|wrap|no-ic|only)$/.test(c)) || "";
   function markChoices() {
     for (const b of all("button.on, a.on, [role=button].on")) {
       if (b.hasAttribute(AUTO_STATE) || hasState(b)) continue;
@@ -417,7 +417,7 @@
 
   // uma vez, na primeira linha com a alça a que o teclado chega: como se muda a ordem
   function onFocus(e) {
-    if (hinted || document.documentElement.getAttribute("data-foco") !== "teclado") return;
+    if (hinted || document.documentElement.getAttribute("data-focus") !== "teclado") return;
     const at = rowAt(pathOf(e)[0]);
     if (!at || !at.grip || !at.row) return;
     hinted = true;

@@ -17,11 +17,11 @@ ADVANCES = """async () => { const r = [], ve = (id) => !el(id).hidden, fez = (n,
   await anda('Selecionar', () => T.enterSel(''), () => T.SELL && el('selBar') !== null, () => T.leaveSel());
   await anda('Comparar', () => T.enterCompare(), () => T.CMP && ve('cmpBar'), () => T.leaveCompare());
   let depois = 0; await anda('Comparar com o que vem depois', () => T.enterCompare(), () => T.CMP, () => T.leaveCompare(() => { depois++; })); r.push(['o que vem depois', depois === 1, true]);
-  await anda('Novo item', () => T.openAdd(), () => ve('janela') && el('novoItem').offsetWidth, () => T.closeDialog());
-  await anda('Foto', () => T.openPhotoLb('icon.png', 'Leite'), () => ve('fotoLb'), () => el('fotoLbX').click());
+  await anda('Novo item', () => T.openAdd(), () => ve('window') && el('new-item').offsetWidth, () => T.closeDialog());
+  await anda('Foto', () => T.openPhotoLb('icon.png', 'Leite'), () => ve('photo-lb'), () => el('photo-lb-x').click());
   await anda('Conversa', () => T.opensChat(), () => ve('chat'), () => T.closeChatPanel());
   T.opensChat(); await dorme(60); await clica('#chatClip', 100); const menu = T.CHAT.menu; await clica('#chatClip', 100); T.closeChatPanel(); await dorme(120); r.push(['Conversa com o menu do clipe', menu, el('chat').hidden]);
-  await anda('Foto na Conversa', () => T.openCam('chat'), () => ve('codCamUI'), () => el('codCamX').click());
+  await anda('Foto na Conversa', () => T.openCam('chat'), () => ve('barcode-cam-ui'), () => el('barcode-cam-x').click());
   return r; }"""
 
 

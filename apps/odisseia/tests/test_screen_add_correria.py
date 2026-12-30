@@ -63,17 +63,17 @@ class AddViaCorrerIA(unittest.TestCase):
         o Quero ver numa capa grava de verdade e avisa salvo com o nome."""
         pg, q = self.frame("/?novo=filme&janela=1")
         self.assertEqual(self.notices(pg), [{"novo": "pronto", "tipo": "filme"}])
-        self.assertEqual(q.inner_text(".folha-tt"), "Adicionar")
+        self.assertEqual(q.inner_text(".dialog-tt"), "Adicionar")
         self.assertEqual(q.get_attribute("[data-a=add-tipo].on", "data-v"), "filme", "já no tipo pedido")
-        for outside in ("#app", "#nav", "#lado", "#janela .veu"):
+        for outside in ("#app", "#nav", "#sidebar", "#window .veil"):
             self.assertFalse(q.is_visible(outside), outside + ": só a janela")
-        box = q.evaluate("(() => { const r = document.querySelector('.folha').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+        box = q.evaluate("(() => { const r = document.querySelector('.page-sheet').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
         self.assertEqual([round(x) for x in box], [0, 0, 600, 700], "a janela ocupa a página toda")
-        background, sheet, shadow_el = q.evaluate("""[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.folha')).backgroundColor,
-            getComputedStyle(document.querySelector('.folha')).boxShadow]""")
+        background, sheet, shadow_el = q.evaluate("""[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.page-sheet')).backgroundColor,
+            getComputedStyle(document.querySelector('.page-sheet')).boxShadow]""")
         self.assertEqual((background, shadow_el), (sheet, "none"), "o fundo da página é o do cartão, sem a sombra da janela")
         self.assertEqual(q.evaluate("document.documentElement.dataset.theme"), "light", "o tema do Home Assistant (a página do alto)")
-        q.wait_for_selector(".cartazes .cz")
+        q.wait_for_selector(".posters .poster")
         q.click("[aria-label='Quero ver A Grande Viagem']")
         self.assertEqual(self.notice(pg, "salvo", 1), {"novo": "salvo", "tipo": "filme", "nome": "A Grande Viagem"})
         self.assertEqual([(t["nome"], t["situacao"]) for t in S.read()["titulos"]], [("A Grande Viagem", "quero")])
@@ -87,12 +87,12 @@ class AddViaCorrerIA(unittest.TestCase):
         self.assertEqual(S.read()["titulos"][0]["situacao"], "visto")
         pg, q = self.frame("/?novo=filme&janela=1")
         q.click("[data-a=add-lista][data-v=colecoes]")
-        q.click(".cz:has-text('Coleção A Grande Viagem') [data-a=cz-col-todos][data-v=quero]")
+        q.click(".poster:has-text('Coleção A Grande Viagem') [data-a=cz-col-todos][data-v=quero]")
         self.assertEqual(self.notice(pg, "salvo", 1)["nome"], "Coleção A Grande Viagem")
         pg, q = self.frame("/?novo=filme&janela=1")
         q.click("[data-a=add-lista][data-v=colecoes]")
-        q.click(".cz:has-text('Coleção A Grande Viagem') .cz-capa")
-        q.click(".folha [data-a=col-todos][data-v=visto]")
+        q.click(".poster:has-text('Coleção A Grande Viagem') .poster-cover")
+        q.click(".page-sheet [data-a=col-todos][data-v=visto]")
         self.assertEqual(self.notice(pg, "salvo", 1)["nome"], "Coleção A Grande Viagem")
         self.assertEqual(sorted((t["nome"], t["situacao"]) for t in S.read()["titulos"]),
                          [("A Grande Viagem", "visto"), ("A Grande Viagem 2", "visto"), ("A Grande Viagem 3", "quero"), ("Mar de Estrelas", "visto")],
@@ -104,35 +104,35 @@ class AddViaCorrerIA(unittest.TestCase):
         abre e fecha sem entrada no histórico; a ordem fechar fecha a ficha, e aí vem o salvo."""
         pg, q = self.frame("/?novo=serie&janela=1")
         # o que ainda chega (a lista, a IA) desenha a janela de novo: com a caixa aberta, ela ficaria com a caixa de antes
-        q.wait_for_selector(".cartazes .cz")
+        q.wait_for_selector(".posters .poster")
         while not any("/api/ia" in u for u in self.ready_items):
             pg.wait_for_timeout(50)
-        q.click(".cz:has-text('Mar de Estrelas') .cz-capa")
-        q.wait_for_selector(".folha .topo-tit")
-        self.assertEqual(q.inner_text(".folha-tt"), "Mar de Estrelas")
+        q.click(".poster:has-text('Mar de Estrelas') .poster-cover")
+        q.wait_for_selector(".page-sheet .top-heading")
+        self.assertEqual(q.inner_text(".dialog-tt"), "Mar de Estrelas")
         self.assertEqual(S.read()["titulos"][0]["situacao"], "quero")
         q.click("#f-temp", force=True)  # a caixa deixa o toque passar (pointer-events: none) e o select-sheet.js abre a dele
         q.click(".ss-opt:has-text('Temporada 2')")
         q.wait_for_selector(".ss-wrap", state="detached")
         q.wait_for_function("() => document.querySelector('#f-temp').value === '2'")
-        self.assertEqual(q.inner_text(".folha-tt"), "Mar de Estrelas", "a caixa fechou e a ficha ficou")
+        self.assertEqual(q.inner_text(".dialog-tt"), "Mar de Estrelas", "a caixa fechou e a ficha ficou")
         self.no_history(pg, q)
         self.assertEqual([a["novo"] for a in self.notices(pg)], ["pronto"], "a ficha aberta ainda não é o fim")
         pg.evaluate("ordem({novo: 'fechar'})")
         self.assertEqual(self.notice(pg, "salvo", 1), {"novo": "salvo", "tipo": "serie", "nome": "Mar de Estrelas"})
-        q.wait_for_selector(".folha #add-q")
+        q.wait_for_selector(".page-sheet #add-q")
         self.no_history(pg, q)
 
     def test_a_ficha_apagada_ali_nao_salva(self):
         """Criou pelo toque na capa e apagou na ficha: nada foi criado; fechar o Adicionar avisa fechou."""
         pg, q = self.frame("/?novo=filme&janela=1")
-        q.click(".cz-capa[aria-label^='A Grande Viagem 2']")
-        q.wait_for_selector(".folha .topo-tit")
-        q.click(".folha-pe [data-a=conf]")
-        q.click(".folha-pe [data-a=apagar]")
-        q.wait_for_selector(".folha #add-q")
+        q.click(".poster-cover[aria-label^='A Grande Viagem 2']")
+        q.wait_for_selector(".page-sheet .top-heading")
+        q.click(".dialog-footer [data-a=conf]")
+        q.click(".dialog-footer [data-a=apagar]")
+        q.wait_for_selector(".page-sheet #add-q")
         self.assertEqual(S.read()["titulos"], [])
-        q.click(".folha .fechar")
+        q.click(".page-sheet .close")
         self.assertEqual(self.notice(pg, "fechou", 1), {"novo": "fechou", "tipo": "filme"})
         self.assertNotIn("salvo", [a["novo"] for a in self.notices(pg)])
 
@@ -140,15 +140,15 @@ class AddViaCorrerIA(unittest.TestCase):
         """O X avisa fechou; a ordem fechar também; uma mensagem que não é a ordem, ou que não vem da página em volta, não
         fecha; e o fechou vem uma vez só."""
         pg, q = self.frame("/?novo=filme&janela=1")
-        q.click(".folha .fechar")
+        q.click(".page-sheet .close")
         self.assertEqual(self.notice(pg, "fechou", 1), {"novo": "fechou", "tipo": "filme"})
-        q.wait_for_selector(".folha", state="detached")
+        q.wait_for_selector(".page-sheet", state="detached")
         pg, q = self.frame("/?novo=serie&janela=1")
         pg.evaluate("ordem({novo: 'outra'})")
         q.evaluate("window.postMessage({novo: 'fechar'}, location.origin)")
         q.evaluate("history.forward()")  # sem nada à frente na pilha da memória: não leva a página em volta a lugar nenhum
         q.wait_for_timeout(300)
-        self.assertTrue(q.is_visible(".folha"), "só a página em volta manda")
+        self.assertTrue(q.is_visible(".page-sheet"), "só a página em volta manda")
         pg.evaluate("ordem({novo: 'fechar'})")
         self.assertEqual(self.notice(pg, "fechou", 1), {"novo": "fechou", "tipo": "serie"})
         pg.evaluate("ordem({novo: 'fechar'})")
@@ -167,10 +167,10 @@ class AddViaCorrerIA(unittest.TestCase):
         pg.goto(self.base + "/?novo=serie&janela=1")
         n = pg.evaluate("history.length")
         pg.click("[aria-label='Quero ver Casa no Morro']")
-        pg.wait_for_selector(".cz:has-text('Casa no Morro') .cz-sit")
+        pg.wait_for_selector(".poster:has-text('Casa no Morro') .poster-status")
         self.assertEqual([t["nome"] for t in S.read()["titulos"]], ["Casa no Morro"])
-        pg.click(".folha .fechar")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.click(".page-sheet .close")
+        pg.wait_for_selector(".page-sheet", state="detached")
         self.assertEqual(pg.evaluate("history.length"), n)
         self.assertEqual(self.errors, [])
 
@@ -180,7 +180,7 @@ class AddViaCorrerIA(unittest.TestCase):
         for kind in ("livro", "jogo", "nada"):
             pg, q = self.frame(f"/?novo={kind}&janela=1", wait="fechou")
             self.assertEqual(self.notices(pg), [{"novo": "fechou", "tipo": kind, "erro": "tipo"}], kind)
-            self.assertEqual(q.locator(".folha").count(), 0, kind)
+            self.assertEqual(q.locator(".page-sheet").count(), 0, kind)
 
     def test_a_ordem_antes_de_abrir(self):
         """A ordem fechar enquanto a janela ainda abre (o estado não chegou): fechou, e a janela não abre depois."""
@@ -192,8 +192,8 @@ class AddViaCorrerIA(unittest.TestCase):
         while not stuck:
             pg.wait_for_timeout(50)
         stuck[0].continue_()
-        q.wait_for_function("() => document.body.dataset.tela === 'agora'")
-        self.assertEqual(q.locator(".folha").count(), 0)
+        q.wait_for_function("() => document.body.dataset.screen === 'agora'")
+        self.assertEqual(q.locator(".page-sheet").count(), 0)
         self.assertEqual([a["novo"] for a in self.notices(pg)], ["fechou"])
 
     def test_o_caminho_novo_no_painel(self):
@@ -207,19 +207,19 @@ class AddViaCorrerIA(unittest.TestCase):
         while not stuck:
             pg.wait_for_timeout(50)
         stuck[0].continue_()
-        q.wait_for_selector(".folha #add-q")
+        q.wait_for_selector(".page-sheet #add-q")
         self.assertEqual(q.get_attribute("[data-a=add-tipo].on", "data-v"), "serie")
         self.assertTrue(q.is_visible("#app"), "o app inteiro, não só a janela")
         self.assertEqual(q.evaluate("history.state.folha"), 1, "a entrada no histórico de sempre")
         self.assertEqual(self.notices(pg), [{"type": "home-assistant/subscribe-properties"}], "fora do modo janela, só o pedido de sempre ao painel")
-        q.click(".folha .fechar")
-        q.wait_for_selector(".folha", state="detached")
+        q.click(".page-sheet .close")
+        q.wait_for_selector(".page-sheet", state="detached")
         do_send("/novo/livro")
-        q.wait_for_selector(".folha #add-q")
+        q.wait_for_selector(".page-sheet #add-q")
         self.assertEqual(q.get_attribute("[data-a=add-tipo].on", "data-v"), "", "os livros desligados: Tudo")
         do_send("/novo/filme/")
         q.wait_for_function("() => document.querySelector('[data-a=add-tipo].on').dataset.v === 'filme'")
-        self.assertEqual(q.locator(".folha").count(), 1, "com o app já aberto, a mesma janela, no tipo novo")
+        self.assertEqual(q.locator(".page-sheet").count(), 1, "com o app já aberto, a mesma janela, no tipo novo")
 
 
 if __name__ == "__main__":

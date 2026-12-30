@@ -43,7 +43,7 @@ async def main():
         await a.locator(".tab.fab").click(); await A.wait_for_timeout(500)
 
         def field(title):
-            return sheet.locator(".field.dobravel").filter(has=A.locator(".flabel", has_text=title))
+            return sheet.locator(".field.foldable").filter(has=A.locator(".flabel", has_text=title))
 
         # Tipo: a title above the choices (with its icon), closes by it; closed, the chosen one after the title
         kind = field("Tipo")
@@ -103,7 +103,7 @@ async def main():
         await sheet.locator(".ev-title-input").fill("Dentista do Beto")
         # O Título não fecha
         await tit.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
-        check(not await shut(tit) and await tit.locator("textarea").is_visible() and "dobravel" not in (await tit.get_attribute("class") or ""), "Título does not fold (1.117.2)")
+        check(not await shut(tit) and await tit.locator("textarea").is_visible() and "foldable" not in (await tit.get_attribute("class") or ""), "Título does not fold (1.117.2)")
         qd = field("Começa")
         await qd.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)
         check(await shut(qd) and not await qd.locator("date-pick").is_visible(), "Começa folds")
@@ -137,7 +137,7 @@ async def main():
 
         # remembered on this device: closed when the window opens again
         await sheet.locator('.sheet-head [aria-label="Fechar"]').click()
-        await a.locator(".sair-descartar").click(); await A.wait_for_timeout(300)
+        await a.locator(".leave-discard").click(); await A.wait_for_timeout(300)
         await a.locator(".tab.fab").click(); await A.wait_for_timeout(500)
         check(await field("Tipo").get_attribute("class") and "shut" in await field("Tipo").get_attribute("class"), "Tipo stays closed")
         check("shut" in await field("Local").get_attribute("class"), "Local stays closed")
@@ -157,7 +157,7 @@ async def main():
         check(await field("Observações").count() == 1, "Rotina: Observações folds")
         # A Próxima fecha junto com o Feito pela última vez; o A cada fechado diz só «· 6 meses»; o O que fazer não fecha
         await sheet.locator(".model", has_text="Manuten").click(); await A.wait_for_timeout(500)
-        check("dobravel" not in (await sheet.locator(".field", has=A.locator(".ev-title-input")).get_attribute("class") or ""), "Manutenção: O que fazer does not fold")
+        check("foldable" not in (await sheet.locator(".field", has=A.locator(".ev-title-input")).get_attribute("class") or ""), "Manutenção: O que fazer does not fold")
         last = field("Feito pela última vez")
         check(await sheet.locator(".next-line").is_visible(), "Próxima visible with the field open")
         await last.locator(":scope > .flabel").click(); await A.wait_for_timeout(250)

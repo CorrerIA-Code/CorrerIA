@@ -19,13 +19,13 @@ HOMES = {
     "com a lista": ({"lista": [{"produto": "Café Sol 500 g"}]}, False),
 }
 TOPS = """() => { const r = (s) => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const q = e.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.bottom)]; };
-  const hero = [...document.querySelector('#v-lista .hero').children].filter((e) => e.getClientRects().length).map((e) => e.id || (e.classList.contains('agora-buscar') ? 'agora-buscar' : e.className.split(' ')[0]));
-  return {hero, cupom: r('.recibo-wrap'), buscar: r('.agora-buscar'), opps: r('#heroChips')}; }"""
+  const hero = [...document.querySelector('#v-lista .hero').children].filter((e) => e.getClientRects().length).map((e) => e.id || (e.classList.contains('now-fetch') ? 'now-fetch' : e.className.split(' ')[0]));
+  return {hero, cupom: r('.receipt-wrap'), buscar: r('.now-fetch'), opps: r('#heroChips')}; }"""
 # O valor do cupom numa linha só, em qualquer largura, também com a letra um pouco mais larga (o Linux e o Android)
-VALUE = """(texto) => { if (!document.getElementById('larga')) { const s = document.createElement('style'); s.id = 'larga'; s.textContent = '#heroValor { letter-spacing: .3px }'; document.head.append(s); }
-  const e = document.getElementById('heroValor'), diz = [e.textContent, e.style.getPropertyValue('--letras')]; if (texto) { e.textContent = texto; e.style.setProperty('--letras', texto.length); }
+VALUE = """(texto) => { if (!document.getElementById('larga')) { const s = document.createElement('style'); s.id = 'larga'; s.textContent = '#hero-value { letter-spacing: .3px }'; document.head.append(s); }
+  const e = document.getElementById('hero-value'), diz = [e.textContent, e.style.getPropertyValue('--letters')]; if (texto) { e.textContent = texto; e.style.setProperty('--letters', texto.length); }
   const g = document.createRange(); g.selectNodeContents(e); const l = new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size, px = Math.round(parseFloat(getComputedStyle(e).fontSize));
-  e.textContent = diz[0]; e.style.setProperty('--letras', diz[1]); return [...diz, l, px]; }"""
+  e.textContent = diz[0]; e.style.setProperty('--letters', diz[1]); return [...diz, l, px]; }"""
 OFFERS = "() => [...document.querySelectorAll('#heroChips *')].filter((e) => !e.children.length && /Ofertas para você/.test(e.textContent)).map((e) => e.getClientRects().length > 0)"
 
 # Sem economia para somar, o cupom diz o que houve. O «Toque em Buscar…» saía também depois da busca, com um preço só em cada item
@@ -60,10 +60,10 @@ async def coupon(p):
                 app.S.write_json(app.S.OFFERS, offers(price_values, without))
                 await pg.reload()
                 await waits(pg, "() => document.querySelectorAll('#wish li.item').length === 2 && document.getElementById('banner').hidden")
-                m = await pg.evaluate("() => { const s = document.getElementById('heroSub'); return [s.hidden ? '' : s.textContent, document.getElementById('heroValor').textContent, s.scrollWidth <= s.clientWidth, document.documentElement.scrollWidth <= innerWidth]; }")
+                m = await pg.evaluate("() => { const s = document.getElementById('heroSub'); return [s.hidden ? '' : s.textContent, document.getElementById('hero-value').textContent, s.scrollWidth <= s.clientWidth, document.documentElement.scrollWidth <= innerWidth]; }")
                 check(m == [sentence, "EconomIA" if sentence else "R$\xa03,00", True, True], f"[{width}] {name}: o cupom diz o que houve ({m})")
                 if name == "nenhum preço":  # a frase mais comprida
-                    await waits(pg, "() => document.querySelector('.recibo').getAnimations().every((a) => a.playState === 'finished')")
+                    await waits(pg, "() => document.querySelector('.receipt').getAnimations().every((a) => a.playState === 'finished')")
                     await shot(pg, f"cupom-{width}")
             check(not pg.errors, f"[{width}] sem erros na página {pg.errors}")
             await b.close()
@@ -83,9 +83,9 @@ async def main():
                     t = " ".join((await pg.inner_text("#comecar")).split())
                     # Uma frase, o passo certo (o primeiro item, com o CEP desta casa já salvo) e as opções
                     check("Adicione o que vocês compram sempre, como café ou sabão." in t, f"a frase ({t})")
-                    bt = await pg.evaluate("""() => [...document.querySelectorAll('#comecar .comeco-acts button')].map((b) => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })""")
+                    bt = await pg.evaluate("""() => [...document.querySelectorAll('#comecar .intro-acts button')].map((b) => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })""")
                     check([x[0] for x in bt] == ["Adicionar item", "Preencher o perfil", "Importar lista"] and len({x[3] for x in bt}) == 1, f"os botões, da mesma altura ({bt})")
-                    check(not await pg.locator("#comecar.dobra").count() and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "o cartão não dobra nem passa da tela")
+                    check(not await pg.locator("#comecar.fold").count() and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "o cartão não dobra nem passa da tela")
                 await b.close()
 
         with App(BASE, fetch=False) as app:
@@ -106,21 +106,21 @@ async def main():
                 await pg.goto(app.url)
                 await pg.wait_for_timeout(1200)
                 m = await pg.evaluate(TOPS)
-                i = m["hero"].index("agora-buscar") if "agora-buscar" in m["hero"] else -1
-                check(i > 0 and m["hero"][i - 1] == "recibo-wrap" and m["hero"][i + 1] == "heroChips", f"[{width}] o Buscar ofertas entre o cupom e as Oportunidades ({m['hero']})")
+                i = m["hero"].index("now-fetch") if "now-fetch" in m["hero"] else -1
+                check(i > 0 and m["hero"][i - 1] == "receipt-wrap" and m["hero"][i + 1] == "heroChips", f"[{width}] o Buscar ofertas entre o cupom e as Oportunidades ({m['hero']})")
                 check(m["buscar"][0] - m["cupom"][1] == 18 and m["opps"][0] - m["buscar"][1] == 18, f"[{width}] 18 px em cima e embaixo ({m})")
                 before = await pg.evaluate(OFFERS)
                 check(before and all(before), f"[{width}] o Ofertas para você no cartão das Oportunidades ({before})")
                 await pg.click("#heroChips .sec-head")
                 await pg.wait_for_timeout(200)
                 after = await pg.evaluate(OFFERS)
-                check("fechada" in await pg.get_attribute("#heroChips", "class") and after and not any(after), f"[{width}] fechado o cartão, o Ofertas para você some junto ({after})")
+                check("folded" in await pg.get_attribute("#heroChips", "class") and after and not any(after), f"[{width}] fechado o cartão, o Ofertas para você some junto ({after})")
                 await pg.click("#heroChips .sec-head")
                 await b.close()
             b, pg = await page(p, 1280, 900)
             await pg.goto(app.url)
             await pg.wait_for_timeout(1200)
-            check(await pg.locator(".agora-buscar").is_hidden() and await pg.locator("#buscarTop").is_visible(), "no computador, o Buscar ofertas do alto")
+            check(await pg.locator(".now-fetch").is_hidden() and await pg.locator("#fetch-top").is_visible(), "no computador, o Buscar ofertas do alto")
             await pg.click("#heroChips .sec-head")
             await pg.wait_for_timeout(200)
             check(not any(await pg.evaluate(OFFERS)), "no computador também, o Ofertas para você fecha com o cartão")

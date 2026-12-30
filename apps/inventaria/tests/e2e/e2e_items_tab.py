@@ -17,7 +17,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "light", user="Ana")
     await r.open(pg, "#/", ".tag")
     r.eq([txt(await pg.text_content('.tabbar [data-tab="rooms"]')), await pg.get_attribute('.tabbar [data-tab="rooms"]', "href")], ["Itens", "#/itens"], "a 3ª aba é Itens")
-    r.eq(await pg.get_attribute('a.tipo:has-text("Itens da casa")', "href"), "#/itens", "o quadro Itens da casa do Agora abre os Itens")
+    r.eq(await pg.get_attribute('a.kind:has-text("Itens da casa")', "href"), "#/itens", "o quadro Itens da casa do Agora abre os Itens")
     await pg.click('.tabbar [data-tab="rooms"]')
     await pg.wait_for_selector("#results .irow")
     r.eq(txt(await pg.text_content("#topbar .page-title")), "Itens", "a tela Itens, com o título")
@@ -77,7 +77,7 @@ async def body(r, p):
             for living_room in where:
                 r.check([f"Editar {names[living_room]}"] * 2 in pencil, f"[{size}] {screen}: o lápis com o nome inteiro ({names[living_room]})")
                 r.check(await pg.locator("#view .nm", has_text=names[living_room]).first.is_visible(), f"[{size}] {screen}: a linha aparece, com o nome como texto")
-            r.eq(await pg.evaluate("document.querySelectorAll('#view style, #view .ia-t *').length"), 0, f"[{size}] {screen}: nada do nome entra como código")
+            r.eq(await pg.evaluate("document.querySelectorAll('#view style, #view .ai-t *').length"), 0, f"[{size}] {screen}: nada do nome entra como código")
         await ctx.close()
     await b.close()
 

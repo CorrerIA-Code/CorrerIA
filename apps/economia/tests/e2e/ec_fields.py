@@ -20,7 +20,7 @@ async def paste(pg):
     await pg.click('.tabbar [data-view="lista"]')
     await pg.wait_for_timeout(300)
     await new_entry(pg)  # O Colar mensagem na janela Novo item
-    await pg.click("#textoBtn")
+    await pg.click("#text-btn")
     await pg.wait_for_timeout(300)
 
 
@@ -50,24 +50,24 @@ async def main():
             await pg.screenshot(path=f"{SHOTS}/ec-campos-390.png")
             await close_dialog(pg)
             # O + no meio da barra, só o ícone
-            middle = await pg.evaluate("""() => { const b = document.getElementById('tabAdd'), t = b.querySelector('.so-leitor'), c = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+            middle = await pg.evaluate("""() => { const b = document.getElementById('tabAdd'), t = b.querySelector('.only-reader'), c = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
               return [b.getAttribute('aria-label'), Math.round(t.getBoundingClientRect().width), Math.round(Math.abs(c(b.querySelector('.pill')) - c(document.querySelector('.tabbar [data-view="mais"]')))), !!b.querySelector('.pill svg path[d="M12 5v14"]')]; }""")
             check(middle[0] == "Adicionar: novo item" and middle[1] <= 1 and middle[2] <= 3 and middle[3], f"o + só com o ícone, no meio da barra ({middle})")
             # os botões de Mais › Configurações › Integrações
             await open_more(pg, "integracoes")
             await pg.wait_for_timeout(500)
-            w = await pg.evaluate(WID, "#iaTestar")
+            w = await pg.evaluate(WID, "#ai-test")
             check(w and abs(w[0][0] - w[0][1]) <= 2, f"Verificar de novo na largura do cartão (no quadro da IA, 1.37.0) ({w})")
             await open_sources(pg, "shopee")  # Numa linha do Mais fontes de preço
-            pair = await pg.evaluate(WID, "#shSalvar, #shTestar")
+            pair = await pg.evaluate(WID, "#sh-save, #sh-test")
             check(len(pair) == 2 and pair[0][0] == pair[1][0] and abs(pair[0][0] * 2 + 8 - pair[0][1]) <= 3, f"Salvar e testar e Testar dividem a linha ({pair})")
-            await pg.locator("#iaTestar").scroll_into_view_if_needed()
+            await pg.locator("#ai-test").scroll_into_view_if_needed()
             await pg.screenshot(path=f"{SHOTS}/ec-campos-integracoes-390.png")
             await open_more(pg, "casa")
             await pg.wait_for_timeout(400)
             # O Onde, agora na aba Casa, salva sozinho
-            check(await pg.locator("#ondeForm button[type=submit]").count() == 0 and await pg.locator("#mp-casa #cep").is_visible(), "o Onde sem o Salvar, na aba Casa")
-            find = await pg.evaluate(WID, "#acharLojas")
+            check(await pg.locator("#where-form button[type=submit]").count() == 0 and await pg.locator("#mp-casa #cep").is_visible(), "o Onde sem o Salvar, na aba Casa")
+            find = await pg.evaluate(WID, "#find-stores")
             check(find and abs(find[0][0] - find[0][1]) <= 2, f"Encontrar lojas na largura do cartão ({find})")
             check(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "nada passa da largura")
             check(not pg.errors, f"sem erros na página {pg.errors}")
@@ -79,7 +79,7 @@ async def main():
             await open_more(pg, "integracoes", computer=True)
             await pg.wait_for_timeout(500)
             await open_sources(pg, "shopee")
-            w = await pg.evaluate(WID, "#iaTestar, #shSalvar, #shTestar")
+            w = await pg.evaluate(WID, "#ai-test, #sh-save, #sh-test")
             check(len(w) == 3 and all(x == 280 for x, _ in w), f"no computador, 280 px ({w})")
             await b.close()
 

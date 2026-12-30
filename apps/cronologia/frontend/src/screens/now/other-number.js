@@ -36,14 +36,14 @@ export const otherButton = ({ on, dito: spoken = "", abre: opens, seg: sec = fal
 export function otherRow({ e, max, min = 1, antes: before = "", depois: after = "", rotulo: label, muda: change, sai: leaves = null }) {
   const units = Object.keys(max);
   const bom = isValid(e, max, min);
-  return html`<div class="time-row outro-row" data-do-outro>
+  return html`<div class="time-row other-row" data-do-outro>
       ${before ? html`<span class="tl">${before}</span>` : nothing}
       <input type="text" inputmode="numeric" maxlength="3" class="num-input" aria-label=${label} aria-invalid=${yes(!bom)} .value=${String(e.n)} @input=${(ev) => change({ ...e, n: numberOnly(ev) })} @change=${() => leaves && leaves()} />
       ${units.length > 1
         ? html`<div class="seg compact" role="radiogroup" aria-label="Unidade">${units.map((u) => html`<button type="button" class=${e.unit === u ? "on" : ""} role="radio" aria-checked=${yes(e.unit === u)} @click=${() => change({ ...e, unit: u })}>${icon(u === "minutos" || u === "horas" ? "clock" : "calendar")}<span>${u}</span></button>`)}</div>`
         : html`<span class="tl">${TIME[units[0]][Number(e.n) === 1 ? 0 : 1]}${after ? ` ${after}` : ""}</span>`}
     </div>
-    ${bom ? nothing : html`<span class="field-hint outro-faixa" role="status">${icon("info")}<span>${band(e, max, min)}.</span></span>`}`;
+    ${bom ? nothing : html`<span class="field-hint other-strip" role="status">${icon("info")}<span>${band(e, max, min)}.</span></span>`}`;
 }
 
 const WAITING = 700; // depois da última tecla, o número grava
@@ -123,9 +123,9 @@ export function datesText(src, until, now = new Date()) {
 /** O De e o Até embaixo dos períodos. max: até quantos dias depois do De vai o Até; limite: a frase, quando ele chegou lá. */
 export function datesLine({ de: src, ate: until, max, limite: limit, semana: week = 1, bid, muda: change }) {
   const ceiling = ymd(addDays(fromYmd(src), max));
-  return html`<div class="per-datas" data-do-outro>
-      ${datePickField("De", src, (v) => v && change({ de: v, ate: untilOf(v, until, max) }), { kind: "nenhum", weekStart: week, bid: `${bid}-de` })}
-      ${datePickField("Até", until, (v) => v && change({ de: src, ate: v }), { kind: "nenhum", min: src, max: ceiling, weekStart: week, bid: `${bid}-ate` })}
+  return html`<div class="per-dates" data-do-outro>
+      ${datePickField("De", src, (v) => v && change({ de: v, ate: untilOf(v, until, max) }), { kind: "nenhum", weekStart: week, bid: `${bid}-from` })}
+      ${datePickField("Até", until, (v) => v && change({ de: src, ate: v }), { kind: "nenhum", min: src, max: ceiling, weekStart: week, bid: `${bid}-until` })}
     </div>
-    ${until >= ceiling ? html`<span class="field-hint outro-faixa">${icon("info")}<span>${limit}</span></span>` : nothing}`;
+    ${until >= ceiling ? html`<span class="field-hint other-strip">${icon("info")}<span>${limit}</span></span>` : nothing}`;
 }

@@ -44,7 +44,7 @@ OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "lista": [], "c
 
 # cada oferta: a altura, o nome na largura toda, o preço, o «De» e o desconto numa linha, e nada para fora
 OFFER = """() => [...document.querySelectorAll('#deals .deal')].map((d) => { const r = d.getBoundingClientRect(), m = (s) => { const e = d.querySelector(s); return e && e.getBoundingClientRect(); };
-  const t = m('.d-txt'), por = m('.por'), de = m('.price > .de'), off = m('.off'), un = d.querySelector('.por + .de');
+  const t = m('.d-txt'), por = m('.via'), de = m('.price > .de'), off = m('.off'), un = d.querySelector('.via + .de');
   return {alto: Math.round(r.height), nome: t.width >= r.width - 2, preco: !off || off.top < por.bottom && off.bottom > por.top,
     selo: off ? Math.round(off.left - Math.max(por.right, de.right)) : 0, un: un ? un.textContent : '',
     cabe: [...d.querySelectorAll('*')].every((e) => { const q = e.getBoundingClientRect(); return !q.width || q.right <= r.right + 1 && q.left >= r.left - 1; })}; })"""
@@ -62,7 +62,7 @@ async def deals(pg):
 
 async def hidden_list(pg):
     """Escondidas (N) no fim das ofertas: o título (ou None), se está aberta e os produtos dela."""
-    d = pg.locator("#dealsInat details.inativas")
+    d = pg.locator("#deals-inactive details.inactive")
     if not await d.count():
         return None, False, []
     return ((await d.locator("summary").inner_text()).strip(), await d.evaluate("(e) => e.open"),
@@ -97,13 +97,13 @@ async def main():
             check(d[0] == "Sabonete líquido Lume Coco · 200 ml" and "Fralda Pampers Confort Sec G" not in d, f"o item da lista primeiro e a fralda escondida ({d})")
             check("Está na sua lista" in await pg.locator("#deals .deal").first.inner_text(), "diz por que está em primeiro")
             # resumo
-            check(await pg.text_content("#sumCupom") == "AZUL20", "melhor cupom: o confirmado de maior valor, dentro da validade")
-            check("Farmácia Azul · R$ 20 de desconto · vence em 2 dias" in await pg.text_content("#sumCupomS"), f"cupom com loja e validade ({await pg.text_content('#sumCupomS')})")
+            check(await pg.text_content("#sum-coupon") == "AZUL20", "melhor cupom: o confirmado de maior valor, dentro da validade")
+            check("Farmácia Azul · R$ 20 de desconto · vence em 2 dias" in await pg.text_content("#sum-coupon-s"), f"cupom com loja e validade ({await pg.text_content('#sum-coupon-s')})")
             check(await pg.text_content("#sumTop") == "−25%", f"destaque: −25% ({await pg.text_content('#sumTop')})")
             tit, opened, prods = await hidden_list(pg)
             check(tit == "Escondidas (1)" and not opened and prods == ["Fralda Pampers Confort Sec G"], f"a escondida pelo perfil no fim, recolhida, com o nome e a contagem ({tit}, {opened}, {prods})")
             check(await pg.locator("#factHid, #sumHid").count() == 0, "sem a faixa das escondidas no alto")
-            end = await pg.evaluate("() => [document.querySelector('#deals').getBoundingClientRect().bottom, document.querySelector('#dealsInat').getBoundingClientRect().top]")
+            end = await pg.evaluate("() => [document.querySelector('#deals').getBoundingClientRect().bottom, document.querySelector('#deals-inactive').getBoundingClientRect().top]")
             check(end[1] >= end[0], f"depois das outras ofertas ({end})")
             # receita, clube, preço atual
             dip = pg.locator("#deals .deal", has_text="Dipirona")
@@ -121,12 +121,12 @@ async def main():
             check(href == "https://www.google.com/search?q=site%3Afarmaciasserra.exemplo%20Dipirona%201%20g", f"sem a busca do site: no Google ({href})")
             await pg.locator("#v-ofertas").screenshot(path=SHOTS + "/eco-farmacias.png")
             # sem preços: a loja do raio sem nada
-            sp = await pg.text_content("#semPrecos")
+            sp = await pg.text_content("#no-prices")
             check("Sem preços" in sp and "Farmácia Vida" in sp and "Mandar encarte" in sp and "Adicionar site" in sp, f"loja sem preços ({sp})")
             # 1.54.4 (o padrão da família: todo botão com texto tem ícone)
-            check(await pg.locator("#semPrecos button:not(:has(svg))").count() == 0, "os botões do Sem preços de com o ícone")
+            check(await pg.locator("#no-prices button:not(:has(svg))").count() == 0, "os botões do Sem preços de com o ícone")
             # A faixa na largura da linha das abas, no celular e no computador
-            sp_w = "() => { const s = document.getElementById('semPrecos').getBoundingClientRect(), c = document.querySelector('#v-ofertas .catbar').getBoundingClientRect(); return [Math.round(s.width), Math.round(c.width), Math.round(s.left - c.left)]; }"
+            sp_w = "() => { const s = document.getElementById('no-prices').getBoundingClientRect(), c = document.querySelector('#v-ofertas .catbar').getBoundingClientRect(); return [Math.round(s.width), Math.round(c.width), Math.round(s.left - c.left)]; }"
             for wid in (390, 1280):
                 await pg.set_viewport_size({"width": wid, "height": 844})
                 await pg.wait_for_timeout(200)
@@ -135,7 +135,7 @@ async def main():
             await pg.set_viewport_size({"width": 390, "height": 844})
             await pg.wait_for_timeout(200)
             # filtro por loja: no Filtros, um botão por loja; no celular ele começa fechado, com a escolhida ao lado do nome
-            fl = pg.locator("#ofFiltrosL")
+            fl = pg.locator("#of-filters-l")
             check(await fl.get_attribute("aria-expanded") == "false" and " ".join((await fl.inner_text()).split()) == "Filtros · Todas as lojas" and await pg.locator("#filters").is_hidden(), f"o Filtros fechado no celular ({await fl.inner_text()!r})")
             await fl.click()
             filters = [t.strip() for t in await pg.locator("#filters .pick").all_inner_texts()]
@@ -147,37 +147,37 @@ async def main():
             check(await pg.locator('#filters .pick[aria-pressed="true"]').all_inner_texts() == ["Farmácias Serra"], "só a Drogaria Serra marcada")
             check(await deals(pg) == ["Dipirona 1 g · 10 comprimidos", "Omeprazol 20 mg"], f"só a Drogaria Serra ({await deals(pg)})")
             await pg.click('#filters [data-loja="todas"]')
-            await pg.fill("#ofBusca", "dipirona")
+            await pg.fill("#of-search", "dipirona")
             check(await deals(pg) == ["Dipirona 1 g · 10 comprimidos"], f"a busca nas ofertas ({await deals(pg)})")
-            await pg.fill("#ofBusca", "xyz")
-            check(await pg.text_content("#deals .busca-nada p") == "Nada com esse nome. Tente outra palavra.", "nada com a palavra")
+            await pg.fill("#of-search", "xyz")
+            check(await pg.text_content("#deals .search-nothing p") == "Nada com esse nome. Tente outra palavra.", "nada com a palavra")
             # O Procurar no alto da tela, fora do cartão das Ofertas, com o Abrir tudo ao lado; vale também para os cupons
-            check(await pg.locator("#ofLinha #ofBusca").count() == 1 and await pg.locator('section[aria-labelledby="h-ofertas"] #ofBusca').count() == 0
-                  and await pg.locator("#ofLinha #ofDobrar").is_visible(), "o Procurar no alto, com o Abrir tudo ao lado")
+            check(await pg.locator("#of-line #of-search").count() == 1 and await pg.locator('section[aria-labelledby="h-ofertas"] #of-search').count() == 0
+                  and await pg.locator("#of-line #of-fold-all").is_visible(), "o Procurar no alto, com o Abrir tudo ao lado")
             check(await pg.text_content("#tickets") == "Nada com esse nome. Tente outra palavra.", "os cupons também pelo Procurar")
-            await pg.fill("#ofBusca", "serra")
+            await pg.fill("#of-search", "serra")
             coups = [t.replace("\xa0", " ") for t in await pg.locator("#tickets .ticket").all_inner_texts()]
             check(len(coups) == 3 and all("serra" in c.lower() and "azul" not in c.lower() for c in coups), f"só os cupons da Drogaria Serra, com o que está no app dela ({coups})")
-            await pg.fill("#ofBusca", "")
+            await pg.fill("#of-search", "")
             check(await pg.locator("#tickets .ticket").count() >= 3, "sem nada escrito, os cupons de volta")
             await pg.click('#filters [data-loja="farm-farmacias-serra"]')
             # o Destaque leva à oferta: volta para Todas e a linha pisca no meio da tela
             await pg.click("#factTop")
             check(await pg.locator('#filters .pick[aria-pressed="true"]').all_inner_texts() == ["Todas"], "o Destaque volta para Todas")
             row = pg.locator('#deals .deal', has_text="Sabonete líquido")
-            check("achada" in (await row.get_attribute("class")), "a oferta do Destaque fica marcada")
+            check("found" in (await row.get_attribute("class")), "a oferta do Destaque fica marcada")
             await pg.wait_for_timeout(900)
             box = await row.bounding_box()
             check(0 < box["y"] < 844 - box["height"], f"e aparece na tela ({box})")
             # O Resumo é um cartão que fecha pelo título; a seta do Destaque é a de ir (→), não a de fechar
             await pg.click("#h-ofresumo")
-            check(await pg.locator("#factTop").is_hidden() and await pg.locator("#factCupom").is_hidden()
-                  and "fechada" in await pg.get_attribute("#resumo", "class"), "o Resumo fecha pelo título")
+            check(await pg.locator("#factTop").is_hidden() and await pg.locator("#fact-coupon").is_hidden()
+                  and "folded" in await pg.get_attribute("#resumo", "class"), "o Resumo fecha pelo título")
             await pg.click("#h-ofresumo")
             check(await pg.locator("#factTop").is_visible(), "e abre de novo")
             check(await pg.locator('#factTop .k svg path[d="m9 18 6-6-6-6"]').count() == 0, "o Destaque sem a seta de fechar")
             # À vista, o Abrir na loja e as Ações; o resto abre embaixo, num toque nas Ações, e fecha no outro
-            check(await pg.locator('#deals .abre-acoes[aria-expanded="false"]').count() == len(await deals(pg)) and await pg.locator('#deals [data-act="avaliar"]').count() == 0,
+            check(await pg.locator('#deals .opener-actions[aria-expanded="false"]').count() == len(await deals(pg)) and await pg.locator('#deals [data-act="avaliar"]').count() == 0,
                   "cada oferta com as Ações, fechadas")
             alt = await pg.evaluate(OFFER)
             check(all(x["alto"] <= 215 and x["nome"] and x["preco"] for x in alt), f"390 px: o nome na largura toda, o preço e o desconto numa linha e a oferta baixa ({alt})")
@@ -188,14 +188,14 @@ async def main():
             await open_actions(row)
             acts = [x.strip() for x in await bts.all_inner_texts()]
             check(acts == ["Abrir na loja", "Ações", "Comparar preço", "Vale a pena?", "Não mostrar"], f"nas Ações, Comparar preço, Vale a pena? e Não mostrar ({acts})")
-            check(await pg.locator('#deals .abre-acoes[aria-expanded="true"]').count() == 1, "só as desta oferta")
+            check(await pg.locator('#deals .opener-actions[aria-expanded="true"]').count() == 1, "só as desta oferta")
             # Botões do app, dois por linha, do mesmo tamanho, com 50 px (o link da oferta virou o Abrir na loja)
             cx = [await bts.nth(i).bounding_box() for i in range(5)]
             check(abs(cx[0]["y"] - cx[1]["y"]) < 2 and abs(cx[2]["y"] - cx[3]["y"]) < 2 and cx[2]["y"] > cx[0]["y"] + 10
                   and abs(cx[0]["width"] - cx[3]["width"]) < 2 and all(abs(c["height"] - 50) < 1 for c in cx), f"dois por linha, com 50 px ({cx})")
             await row.locator('[data-act="menu"]').click()
             check(await row.locator(".hide-menu").count() == 1, "o Não mostrar abre as escolhas dele")
-            await row.locator(".abre-acoes").click()
+            await row.locator(".opener-actions").click()
             check(await bts.count() == 2 and await row.locator(".hide-menu").count() == 0, "outro toque nas Ações fecha tudo")
             for wid in (320, 1000, 1280):
                 await pg.set_viewport_size({"width": wid, "height": 844})
@@ -215,18 +215,18 @@ async def main():
             check("alcool" in app.saved_config()["perfil"]["nunca"], "gravado em Nunca mostrar")
             tit, opened, prods = await hidden_list(pg)
             check("Cerveja Heineken 350 ml" not in await deals(pg) and tit == "Escondidas (2)" and "Cerveja Heineken 350 ml" in prods, f"some e conta nas escondidas ({tit}, {prods})")
-            await pg.click("#dealsInat summary")
+            await pg.click("#deals-inactive summary")
             check((await hidden_list(pg))[1], "um toque abre as escondidas")
-            await pg.locator("#dealsInat").screenshot(path=SHOTS + "/eco-escondidas.png")
-            muted = pg.locator("#dealsInat .deal.muted", has_text="Cerveja")
+            await pg.locator("#deals-inactive").screenshot(path=SHOTS + "/eco-escondidas.png")
+            muted = pg.locator("#deals-inactive .deal.muted", has_text="Cerveja")
             check(await muted.count() == 1 and "Você pediu para não mostrar bebidas alcoólicas" in await muted.inner_text(), "escondida aparece apagada, com o motivo")
-            diaper = pg.locator("#dealsInat .deal.muted", has_text="Fralda")
+            diaper = pg.locator("#deals-inactive .deal.muted", has_text="Fralda")
             check("Não há crianças no seu perfil" in await diaper.inner_text() and await diaper.locator('[data-act="perfil"]').count() == 1, "a do perfil: Ajustar no perfil")
             await muted.locator('[data-act="mostrar"]').click()
             await pg.wait_for_timeout(800)
             check("alcool" not in app.saved_config()["perfil"]["nunca"], "Mostrar de novo tira de Nunca mostrar")
             check("Cerveja Heineken 350 ml" in await deals(pg) and (await hidden_list(pg))[:2] == ("Escondidas (1)", True), "volta para as ofertas; as escondidas continuam abertas")
-            await pg.click("#dealsInat summary")
+            await pg.click("#deals-inactive summary")
             check(not (await hidden_list(pg))[1], "outro toque recolhe")
             # Só esta oferta
             await open_actions(pg.locator("#deals .deal", has_text="Dipirona"))
@@ -241,34 +241,34 @@ async def main():
             search_term = pg.locator('#deals [data-act="termo"]')
             check((await search_term.inner_text()).strip() == "Nunca “cerveja”", f"a palavra sugerida é a do produto ({await search_term.inner_text()})")
             await search_term.click()
-            field = pg.locator("#termoIn")
+            field = pg.locator("#term-in")
             # o PADROES.md, «Nada abre o teclado sozinho»: o campo vem com a palavra, e o teclado só abre no toque nele
             check(await field.input_value() == "cerveja" and await field.is_editable(), "dá para trocar a palavra")
-            await pg.locator("#deals .termo-form").screenshot(path=SHOTS + "/eco-nunca-palavra.png")
+            await pg.locator("#deals .term-form").screenshot(path=SHOTS + "/eco-nunca-palavra.png")
             await field.fill("Heineken")
             await field.press("Enter")
             await pg.wait_for_timeout(800)
             check(app.saved_config()["perfil"].get("nunca_produtos") == ["Heineken"], "a palavra fica em Nunca mostrar")
             check("Cerveja Heineken 350 ml" not in await deals(pg) and "Cerveja Heineken 350 ml" in (await hidden_list(pg))[2], "a oferta some e vai para as escondidas")
-            await pg.click("#dealsInat summary")
-            mt = pg.locator("#dealsInat .deal.muted", has_text="Cerveja")
+            await pg.click("#deals-inactive summary")
+            mt = pg.locator("#deals-inactive .deal.muted", has_text="Cerveja")
             check("Você pediu para nunca mostrar “Heineken”" in await mt.inner_text(), "com o motivo")
-            await pg.click("#dealsInat summary")
+            await pg.click("#deals-inactive summary")
             await open_more(pg, "casa")
-            chips = [t.strip() for t in await pg.locator("#pNuncaProd .nunca-t").all_inner_texts()]
+            chips = [t.strip() for t in await pg.locator("#household-never-prod .never-t").all_inner_texts()]
             check(chips == ["Heineken"], f"em Configurações › Casa › Nunca mostrar ({chips})")
-            await pg.fill("#nuncaProdIn", "  ")
-            await pg.press("#nuncaProdIn", "Enter")
+            await pg.fill("#never-prod-in", "  ")
+            await pg.press("#never-prod-in", "Enter")
             await pg.wait_for_timeout(300)
             check(app.saved_config()["perfil"]["nunca_produtos"] == ["Heineken"], "vazio não entra")
-            await pg.fill("#nuncaProdIn", "Energético")
-            await pg.press("#nuncaProdIn", "Enter")
+            await pg.fill("#never-prod-in", "Energético")
+            await pg.press("#never-prod-in", "Enter")
             await pg.wait_for_timeout(800)
-            check(app.saved_config()["perfil"]["nunca_produtos"] == ["Heineken", "Energético"] and await pg.input_value("#nuncaProdIn") == "", "e dá para escrever uma aqui")
+            check(app.saved_config()["perfil"]["nunca_produtos"] == ["Heineken", "Energético"] and await pg.input_value("#never-prod-in") == "", "e dá para escrever uma aqui")
             await pg.evaluate("document.getElementById('h-nunca').scrollIntoView({block: 'start'})")
             await pg.wait_for_timeout(3000)  # o aviso some
             await pg.locator("#h-nunca").locator("xpath=ancestor::section[1]").screenshot(path=SHOTS + "/eco-nunca-casa.png")
-            await pg.locator('#pNuncaProd [data-termo="Heineken"]').click()
+            await pg.locator('#household-never-prod [data-termo="Heineken"]').click()
             await pg.wait_for_timeout(800)
             check(app.saved_config()["perfil"]["nunca_produtos"] == ["Energético"], "um toque tira a palavra")
             await pg.click('.tabbar [data-view="ofertas"]')
@@ -284,7 +284,7 @@ async def main():
             check("VENCE EM 2 DIAS" in chip("AZUL20"), "vence em 2 dias")
             check("NÃO CONFIRMADO" in chip("SERRA10"), "cupom a testar: não confirmado")
             # O vencido no fim, em Vencidos (1), recolhido até um toque
-            due_d = pg.locator("#ticketsInat details.inativas")
+            due_d = pg.locator("#tickets-inactive details.inactive")
             check(chip("STALE") == "" and await due_d.count() == 1 and (await due_d.locator("summary").inner_text()).strip() == "Vencidos (1)" and not await due_d.evaluate("(e) => e.open"),
                   "o vencido fora dos outros, em Vencidos (1), recolhido")
             await due_d.locator("summary").click()
@@ -301,14 +301,14 @@ async def main():
             await pg.locator("#tickets").screenshot(path=SHOTS + "/eco-cupons.png")
             await pg.click('#tickets [data-ir="cupons"]')
             await pg.wait_for_timeout(700)
-            where = await pg.evaluate("() => { const r = document.getElementById('cupMeus').getBoundingClientRect(); return [document.getElementById('screenTitle').textContent, r.top >= 0 && r.top < innerHeight - 120]; }")
+            where = await pg.evaluate("() => { const r = document.getElementById('coupon-mine').getBoundingClientRect(); return [document.getElementById('screenTitle').textContent, r.top >= 0 && r.top < innerHeight - 120]; }")
             check(where == ["Lojas", True], f"o Mandar print leva aos Cupons do app, em Lojas ({where})")
             await pg.click('.tabbar [data-view="ofertas"]')
             await pg.wait_for_timeout(300)
             # Online: frete, prazo, loja oficial, mercado da região
             await pg.click('#cats [data-cat="online"]')
             await pg.wait_for_timeout(300)
-            check(await pg.text_content("#ofertasMeta") == "Preço com frete para o seu CEP.", "online: preço com frete")
+            check(await pg.text_content("#offers-meta") == "Preço com frete para o seu CEP.", "online: preço com frete")
             group = pg.locator('#filters [aria-label="Mercados da região que entregam"]')
             loose_items = [t.strip() for t in await pg.locator('#filters [aria-label="Loja"] .pick').all_inner_texts()]
             check(await group.count() == 1 and "Mercado Mar" in await group.text_content() and "Amazon" in loose_items, f"os mercados da região separados ({loose_items})")
@@ -325,7 +325,7 @@ async def main():
             check("Nenhuma oferta nas lojas que você acompanha." in await pg.text_content("#deals"), "categoria sem ofertas")
             check(await pg.locator("#resumo").is_hidden(), "sem nada: o resumo some")
             # O Testar agora achou o preço no site: não é "Sem preços de" (os preços vêm na próxima busca)
-            check(await pg.locator("#semPrecos").is_hidden(), "loja testada com fonte de preço: fora do Sem preços de")
+            check(await pg.locator("#no-prices").is_hidden(), "loja testada com fonte de preço: fora do Sem preços de")
             # desligados em Online: o marketplace fora da busca e os mercados da região somem das ofertas e dos filtros
             st = app.api("GET", "/api/estado")
             app.api("PUT", "/api/config", dict(st["config"], online={"marketplaces": ["mercadolivre"], "mercados_entrega": False}))
@@ -333,7 +333,7 @@ async def main():
             await pg.wait_for_timeout(1200)
             await pg.click('.tabbar [data-view="ofertas"]')
             await pg.click('#cats [data-cat="online"]')
-            check("Nenhuma oferta nas lojas que você acompanha." in await pg.text_content("#deals") and await pg.locator("#ofFiltros").is_hidden(),
+            check("Nenhuma oferta nas lojas que você acompanha." in await pg.text_content("#deals") and await pg.locator("#of-filters").is_hidden(),
                   "Amazon fora da busca e Mercado Mar com os mercados da região desligados: sem ofertas nem filtros")
             check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()

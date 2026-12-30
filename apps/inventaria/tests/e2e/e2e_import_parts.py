@@ -14,7 +14,7 @@ from e2e_lib import OVERFLOW, TMP, helpers, main
 DIR = os.path.join(TMP, "importar-partes")
 IMPORT_DLG = 'dialog[aria-label="Importando inventário"]'
 SAMPLE = """(d => d && [d.querySelector('[data-name]').textContent, d.querySelector('[data-st]').textContent,
-  +d.querySelector('.prog').getAttribute('aria-valuenow')])(document.querySelector('dialog[aria-label="Importando inventário"]'))"""
+  +d.querySelector('.program').getAttribute('aria-valuenow')])(document.querySelector('dialog[aria-label="Importando inventário"]'))"""
 
 
 def make_zip(name, files: dict, big: int = 0) -> str:

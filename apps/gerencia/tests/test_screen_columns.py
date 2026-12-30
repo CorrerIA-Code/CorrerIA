@@ -49,7 +49,7 @@ class TestTwoColumns(MoreScreen):
         return self.pg.evaluate(MAILBOXES, sel)
 
     def dashboard(self):
-        return self.speakers("#app .mais-painel")[0]
+        return self.speakers("#app .more-panel")[0]
 
     def on_phone(self):
         self.pg.set_viewport_size({"width": 390, "height": 844})
@@ -81,21 +81,21 @@ class TestTwoColumns(MoreScreen):
     def test_bancos_em_duas_colunas(self):
         self.open_(base(bancos=BANKS5), ui=MORE("bancos"))
         self.full_width("#bancos")
-        xs = self.columns("#bancos > .banco-row")
+        xs = self.columns("#bancos > .bank-row")
         e, d = min(xs), max(xs)
         self.assertGreater(d, e)
         self.assertEqual(xs, [e, d, e, d, e], "um ao lado do outro, na ordem de sempre")
-        self.assertEqual([c["linha"] for c in self.speakers("#bancos > .banco-row")], [True, False, True, False, False],
+        self.assertEqual([c["linha"] for c in self.speakers("#bancos > .bank-row")], [True, False, True, False, False],
                          "a linha fina em pé à direita da coluna da esquerda; o último, sozinho na linha, sem ela")
         # a busca que deixa um só: uma coluna, sem a linha em pé
         self.fill_in('#app input[data-busca="mais-bancos"]', "coral")
-        self.assertEqual([(c["x"], c["linha"]) for c in self.speakers("#bancos > .banco-row")], [(e, False)])
+        self.assertEqual([(c["x"], c["linha"]) for c in self.speakers("#bancos > .bank-row")], [(e, False)])
         self.fill_in('#app input[data-busca="mais-bancos"]', "banco")
-        self.assertEqual(self.columns("#bancos > .banco-row"), [e, d, e, d, e])
+        self.assertEqual(self.columns("#bancos > .bank-row"), [e, d, e, d, e])
         self.fill_in('#app input[data-busca="mais-bancos"]', "")
         self.on_phone()
-        self.assertEqual(len(set(self.columns("#bancos > .banco-row"))), 1, "no celular, uma coluna")
-        self.assertFalse(any(c["linha"] for c in self.speakers("#bancos > .banco-row")))
+        self.assertEqual(len(set(self.columns("#bancos > .bank-row"))), 1, "no celular, uma coluna")
+        self.assertFalse(any(c["linha"] for c in self.speakers("#bancos > .bank-row")))
 
     def test_fixos_cada_cartao_na_sua_linha(self):
         """Os Recebimentos, os Gastos e o Uma vez por ano, um embaixo do outro na largura toda, cada um com as linhas em duas colunas."""
@@ -103,45 +103,45 @@ class TestTwoColumns(MoreScreen):
         cs = [self.full_width(s) for s in ("#fixos-rec", "#fixos", "#fixos-ano")]
         self.assertTrue(cs[0]["y"] < cs[1]["y"] < cs[2]["y"], "um embaixo do outro")
         for s in ("#fixos-rec", "#fixos", "#fixos-ano"):
-            self.assertEqual(len(set(self.columns(f"{s} > .banco-row"))), 2, f"{s}: as linhas em duas colunas")
-        xs = self.columns("#fixos > .banco-row")
+            self.assertEqual(len(set(self.columns(f"{s} > .bank-row"))), 2, f"{s}: as linhas em duas colunas")
+        xs = self.columns("#fixos > .bank-row")
         self.assertEqual(xs, [min(xs), max(xs), min(xs)], "da esquerda para a direita, linha a linha")
         # fechado: só o título
         top_edge = self.speakers("#fixos")[0]["h"]
-        self.click("#fixos-rec > .mais-head")
-        self.assertTrue(self.js("document.getElementById('fixos-rec').classList.contains('fechada')"))
+        self.click("#fixos-rec > .more-head")
+        self.assertTrue(self.js("document.getElementById('fixos-rec').classList.contains('folded')"))
         self.assertLess(self.speakers("#fixos-rec")[0]["h"], top_edge / 2)
         self.assertEqual(self.speakers("#fixos")[0]["h"], top_edge)
-        self.click("#fixos-rec > .mais-head")
+        self.click("#fixos-rec > .more-head")
         self.on_phone()
         cs = [self.speakers(s)[0] for s in ("#fixos-rec", "#fixos", "#fixos-ano")]
         self.assertEqual(len({(c["x"], c["w"]) for c in cs}), 1, "no celular, um embaixo do outro")
-        self.assertEqual(len(set(self.columns("#fixos-ano > .banco-row"))), 1)
+        self.assertEqual(len(set(self.columns("#fixos-ano > .bank-row"))), 1)
 
     def test_fixos_so_gastos(self):
         self.open_(base(bancos=BANKS, recorrencias=EXPENSES), ui=MORE("caixa"))
         self.full_width("#fixos")
-        xs = self.columns("#fixos > .banco-row")
+        xs = self.columns("#fixos > .bank-row")
         self.assertEqual(xs, [min(xs), max(xs), min(xs)], "sozinho: as linhas em duas colunas")
 
     def test_beneficios_cada_um_numa_linha(self):
         """Os Benefícios Gerais e os de Cartões cada um na largura toda, os grupos em duas colunas."""
         self.open_(base(bancos=BANKS, recorrencias=[EXPENSES[2]], beneficios=BENEFITS), ui=MORE("beneficios"))
-        ids = [c["id"] for c in self.speakers("#app .mais-painel > section.card")]
+        ids = [c["id"] for c in self.speakers("#app .more-panel > section.card")]
         self.assertEqual(ids[:2], ["beneficios", "ben-cartoes"])
         self.full_width("#beneficios")
         self.full_width("#ben-cartoes")
-        xs = self.columns("#beneficios > .ben-grupo")
+        xs = self.columns("#beneficios > .benefit-group")
         self.assertEqual(len(set(xs)), 2, "na largura toda, os grupos em duas colunas")
-        outside = self.js("""[...document.querySelectorAll('#app .mais-painel .btn')].filter(e => e.getClientRects().length).filter(e => {
+        outside = self.js("""[...document.querySelectorAll('#app .more-panel .btn')].filter(e => e.getClientRects().length).filter(e => {
             const r = e.getBoundingClientRect(), c = e.closest('.card').getBoundingClientRect(); return r.left < c.left || r.right > c.right; })
             .map(e => e.textContent.trim())""")
         self.assertEqual(outside, [], "os botões (o Todos e o Os que faltam) cabem no cartão")
         # a busca que deixa só os Benefícios Gerais: na largura toda, os grupos em duas colunas com a linha fina entre elas
         self.fill_in('#app input[data-busca="mais-beneficios"]', "cashback")
-        self.assertEqual([c["id"] for c in self.speakers("#app .mais-painel > section.card")], ["beneficios"])
+        self.assertEqual([c["id"] for c in self.speakers("#app .more-panel > section.card")], ["beneficios"])
         self.full_width("#beneficios")
-        gs = self.speakers("#beneficios > .ben-grupo")
+        gs = self.speakers("#beneficios > .benefit-group")
         self.assertEqual(len(gs), 2)
         self.assertLess(gs[0]["x"], gs[1]["x"])
         self.assertEqual(gs[0]["y"], gs[1]["y"])
@@ -150,7 +150,7 @@ class TestTwoColumns(MoreScreen):
         self.on_phone()
         cs = [self.speakers("#" + i)[0] for i in ids]
         self.assertEqual(len({(c["x"], c["w"]) for c in cs}), 1, "no celular, um embaixo do outro")
-        self.assertEqual(len(set(self.columns("#beneficios > .ben-grupo"))), 1)
+        self.assertEqual(len(set(self.columns("#beneficios > .benefit-group"))), 1)
 
 
 if __name__ == "__main__":

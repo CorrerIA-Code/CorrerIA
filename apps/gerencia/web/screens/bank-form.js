@@ -29,18 +29,18 @@ const GLOBAL_CURRENCIES = [['USD', 'Dólar'], ['EUR', 'Euro'], ['GBP', 'Libra']]
 function accountTabs(c, i) {
   const tab = c._aba || 'conta';
   const has = { conta: false, cartoes: !!c.cartao, global: !!(c.debito_global || c.credito_global) };
-  return html`<div class="seg mini bc-abas" role="tablist" aria-label="Conta de ${c.pessoa || 'quem'}">${[['conta', 'Conta'], ['cartoes', 'Cartões'], ['global', 'Global']].map(([v, t]) =>
-    html`<button type="button" role="tab" class="${tab === v ? 'on' : ''}" aria-selected="${tab === v}" data-a="bc-aba" data-i="${i}" data-v="${v}">${ic({ conta: 'bank', cartoes: 'card', global: 'plane' }[v], 'ic-s')}${t}${has[v] ? html`<i class="bc-ponto" aria-hidden="true"></i>` : ''}</button>`)}</div>`;
+  return html`<div class="seg mini bank-account-tabs" role="tablist" aria-label="Conta de ${c.pessoa || 'quem'}">${[['conta', 'Conta'], ['cartoes', 'Cartões'], ['global', 'Global']].map(([v, t]) =>
+    html`<button type="button" role="tab" class="${tab === v ? 'on' : ''}" aria-selected="${tab === v}" data-a="bc-aba" data-i="${i}" data-v="${v}">${ic({ conta: 'bank', cartoes: 'card', global: 'plane' }[v], 'ic-s')}${t}${has[v] ? html`<i class="bank-account-dot" aria-hidden="true"></i>` : ''}</button>`)}</div>`;
 }
 // Cada cartão num grupo (o quadro com o fundo), com a chave no alto e, ligada, o que é só dele embaixo: no global, a moeda e o adicional (o do
 // débito também, com para quem é). O que só vale com o Tem cartão adicional ligado fica no quadro recuado (o subOptions), também os adicionais da aba
 // Cartões, com a linha fina entre um e outro
-const cardGroup = (g, hdr, body) => html`<div class="bc-grupo" data-grupo="${g}">${hdr}${body ? html`<div class="bc-op">${body}</div>` : ''}</div>`;
+const cardGroup = (g, hdr, body) => html`<div class="bank-account-group" data-grupo="${g}">${hdr}${body ? html`<div class="bank-account-op">${body}</div>` : ''}</div>`;
 // A cotação de hoje da moeda do cartão global (a PTAX de venda do Banco Central), embaixo da Moeda
 function loadExchange() {
   if (S.cambioPedido) return;
   S.cambioPedido = api.cambio().then(r => r, e => { if (e.semRede) whenToReturn('cambio', () => { S.cambioPedido = null; loadExchange(); }); return null; }).then(r => { S.cambio = r || { moedas: {} };
-    if (TOP_SHEET && document.querySelector('.bc-moeda-c')) renderSheet();
+    if (TOP_SHEET && document.querySelector('.bank-account-currency-c')) renderSheet();
   });
 }
 function exchangeRow(codeId) {
@@ -48,15 +48,15 @@ function exchangeRow(codeId) {
   const m = S.cambio && S.cambio.moedas && S.cambio.moedas[codeId];
   if (!m || !m.valor) return '';
   const d = String(m.data || '');
-  return html`<p class="nota bc-cambio" data-moeda="${codeId}">${(GLOBAL_CURRENCIES.find(([v]) => v === codeId) || [])[1] || codeId} hoje: ${Number(m.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 4 })} · Banco Central${d.length >= 10 ? ', ' + d.slice(8, 10) + '/' + d.slice(5, 7) : ''}</p>`;
+  return html`<p class="note-text bank-account-exchange" data-moeda="${codeId}">${(GLOBAL_CURRENCIES.find(([v]) => v === codeId) || [])[1] || codeId} hoje: ${Number(m.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 4 })} · Banco Central${d.length >= 10 ? ', ' + d.slice(8, 10) + '/' + d.slice(5, 7) : ''}</p>`;
 }
 function globalField(c, i, k, label) {
   const on = !!c[k], name = k === 'debito_global' ? 'débito' : 'crédito', ak = k + '_adicional', pk = k + '_para';
-  return cardGroup(k, html`<div class="linha-sw"><div>${rowTitle('plane', label)}</div><button class="sw${on ? ' on' : ''}" data-a="bc-global" data-k="${k}" data-i="${i}" aria-label="${label.replace('?', '')}"></button></div>`,
-    on ? html`<div class="campo bc-moeda-c"><div class="lbl bc-moeda-l">Moeda</div><div class="seg mini bc-moeda" role="radiogroup" aria-label="Moeda do ${name} global">${GLOBAL_CURRENCIES.map(([v, t]) =>
+  return cardGroup(k, html`<div class="line-sw"><div>${rowTitle('plane', label)}</div><button class="sw${on ? ' on' : ''}" data-a="bc-global" data-k="${k}" data-i="${i}" aria-label="${label.replace('?', '')}"></button></div>`,
+    on ? html`<div class="form-field bank-account-currency-c"><div class="lbl bank-account-currency-l">Moeda</div><div class="seg mini bank-account-currency" role="radiogroup" aria-label="Moeda do ${name} global">${GLOBAL_CURRENCIES.map(([v, t]) =>
       html`<button type="button" class="${c[k] === v ? 'on' : ''}" role="radio" aria-checked="${c[k] === v}" data-a="bc-moeda" data-k="${k}" data-i="${i}" data-v="${v}">${ic('wallet', 'ic-s')}${t}</button>`)}</div>${exchangeRow(c[k])}</div>
-      <div class="linha-sw"><div>${rowTitle('users', 'Tem cartão adicional?')}</div><button class="sw${c[ak] ? ' on' : ''}" data-a="bc-global-adic" data-k="${ak}" data-i="${i}" aria-label="Tem cartão adicional do ${name} global"></button></div>
-      ${c[ak] ? subOptions(html`<div class="campo bc-para"><div class="lbl">Para quem</div><input class="inp" data-fbc="${pk}" data-i="${i}" .value=${valorVivo(c[pk] || '')} placeholder="Nome, ex.: Beto" data-sug="dl-pessoas" autocomplete="off" aria-label="Para quem é o adicional do ${name} global"></div>`) : ''}` : '');
+      <div class="line-sw"><div>${rowTitle('users', 'Tem cartão adicional?')}</div><button class="sw${c[ak] ? ' on' : ''}" data-a="bc-global-adic" data-k="${ak}" data-i="${i}" aria-label="Tem cartão adicional do ${name} global"></button></div>
+      ${c[ak] ? subOptions(html`<div class="form-field bank-account-to"><div class="lbl">Para quem</div><input class="inp" data-fbc="${pk}" data-i="${i}" .value=${valorVivo(c[pk] || '')} placeholder="Nome, ex.: Beto" data-sug="dl-people" autocomplete="off" aria-label="Para quem é o adicional do ${name} global"></div>`) : ''}` : '');
 }
 export const noCard = k => (k && k.debito === false ? 'Pix' : 'Débito ou Pix');
 export const accountPeople = () => [...new Set(S.d.bancos.flatMap(b => (b.contas || []).map(c => c.pessoa)).filter(Boolean))];
@@ -112,13 +112,13 @@ export const OPEN_ITEMS = new Set();
 export function collapsed(id, title, n, body, iconName = 'archive', showCount = true) {
   if (!n) return '';
   const on = OPEN_ITEMS.has(id);  // A seta e o ícone antes do nome, como as outras linhas
-  return html`<div class="recolhido${on ? ' on' : ''}" data-rec="${id}"><button type="button" class="recolhido-t" data-a="recolher" data-v="${id}" aria-expanded="${on}">${ic('chev', 'ic-s')}${ic(iconName, 'ic-s')}${title}${showCount ? ` (${n})` : ''}</button>
-    ${on ? html`<div class="recolhido-c">${typeof body === 'function' ? body() : body}</div>` : ''}</div>`;
+  return html`<div class="collapsed${on ? ' on' : ''}" data-rec="${id}"><button type="button" class="collapsed-t" data-a="recolher" data-v="${id}" aria-expanded="${on}">${ic('chev', 'ic-s')}${ic(iconName, 'ic-s')}${title}${showCount ? ` (${n})` : ''}</button>
+    ${on ? html`<div class="collapsed-c">${typeof body === 'function' ? body() : body}</div>` : ''}</div>`;
 }
 // o nível (da conta, do cartão, o próximo) em botões, com o Outro para escrever um que não está na lista; um nível escrito antes que não está na
 // lista entra nela: os níveis seguem em botões na janela e cada um é um campo que fecha pelo título, como os outros; no Editar banco ele começa
 // fechado, com o escolhido ao lado, e no Novo banco, aberto
-const closingLevel = (c, i, k, name) => html`<div class="nivel-c campo dobra-c" data-dobra="nivel:${i}:${k}" ?data-fechado=${FB.id}><div class="lbl">${name}</div>${levelField(c, i, k, name)}</div>`;
+const closingLevel = (c, i, k, name) => html`<div class="level-c form-field fold-c" data-fold="nivel:${i}:${k}" ?data-fechado=${FB.id}><div class="lbl">${name}</div>${levelField(c, i, k, name)}</div>`;
 function levelField(c, i, k, label) {
   const v = String(c[k] || '');
   if ((c._outro || {})[k]) return html`<input class="inp" data-fbc="${k}" data-i="${i}" .value=${valorVivo(v)} placeholder="Escreva o nível" autocomplete="off" maxlength="30" aria-label="${label}">`;
@@ -126,7 +126,7 @@ function levelField(c, i, k, label) {
   const names = suggested('niveis'), ops = !v || names.includes(v) ? names : [v, ...names];
   const icn = k === 'cartao_nivel' ? 'card' : 'gift';
   const bt = (val, name, iconName) => html`<button type="button" class="chip${val === v ? ' on' : ''}" role="radio" aria-checked="${val === v}" data-a="bc-nivel" data-k="${k}" data-i="${i}" data-v="${val}">${ic(iconName, 'ic-s')}${name}</button>`;
-  return html`<div class="chips c2 niveis" role="radiogroup" aria-label="${label}" data-nivel="${k}" data-i="${i}">${bt('', 'Nenhum', 'x')}${ops.map(n => bt(n, n, icn))}${bt('__outro', 'Outro', 'edit')}</div>`;
+  return html`<div class="chips c2 levels" role="radiogroup" aria-label="${label}" data-nivel="${k}" data-i="${i}">${bt('', 'Nenhum', 'x')}${ops.map(n => bt(n, n, icn))}${bt('__outro', 'Outro', 'edit')}</div>`;
 }
 
 // um endereço de e-mail (ou um domínio) longo quebra a linha depois do @ e dos pontos, sem sair do botão
@@ -176,7 +176,7 @@ export function typedBankName(el) {
   if (m) el.value = m[1];
   FB.nome = el.value;
   if (o) Object.assign(FB, { codigo: o.codigo, ispb: o.ispb || '' }); else { delete FB.codigo; delete FB.ispb; }
-  const p = $('.folha .banco-cod');
+  const p = $('.page-sheet .bank-code');
   if (p) p.textContent = bankCodeText(FB);
 }
 export function openBank(id, name, about) {
@@ -191,44 +191,44 @@ export function openBank(id, name, about) {
     const n = FB.id ? S.d.investimentos.filter(i => i.banco === FB.id).length : 0;
     return {
       titulo: FB.id ? 'Editar banco' : 'Novo banco',
-      corpo: html`<div class="campo"><label for="b-nome">Nome</label><input id="b-nome" class="inp" ${classes({ erro: FB.erro })} data-fb="nome" aria-required="true" .value=${valorVivo(FB.nome)} placeholder="Ex.: o nome do seu banco" data-sug="dl-b" autocomplete="off">
-          <datalist id="dl-b" ${renderInto(brBankOptions())}></datalist>${FB.erro ? html`<div class="msg-erro">${FB.erro}</div>` : ''}<p class="ajuda banco-cod" .textContent=${live(bankCodeText(FB))}></p>${FB.id ? '' : bankSuggestions()}</div>
-        <div class="campo dobra-c" data-dobra="banco-cor"><div class="lbl">Cor<span class="fl-val cor-val" style="--c:${FB.cor}" aria-hidden="true"></span></div>${tagColors(colorInPalette(FB.cor), 'b-cor', 'Cor do banco')}</div>
-        <div class="campo" data-valor="pessoas"><div class="lbl">Quem tem conta neste banco</div>
-          ${FB.contas.map((c, i) => html`<div class="conta-ed">
-            <div class="conta-l"><input class="inp" data-fbc="pessoa" data-i="${i}" .value=${valorVivo(c.pessoa || '')} placeholder="Nome, ex.: Ana" data-sug="dl-pessoas" autocomplete="off" aria-label="Nome da pessoa">
+      corpo: html`<div class="form-field"><label for="b-name">Nome</label><input id="b-name" class="inp" ${classes({ error: FB.erro })} data-fb="nome" aria-required="true" .value=${valorVivo(FB.nome)} placeholder="Ex.: o nome do seu banco" data-sug="dl-b" autocomplete="off">
+          <datalist id="dl-b" ${renderInto(brBankOptions())}></datalist>${FB.erro ? html`<div class="msg-error">${FB.erro}</div>` : ''}<p class="help-text bank-code" .textContent=${live(bankCodeText(FB))}></p>${FB.id ? '' : bankSuggestions()}</div>
+        <div class="form-field fold-c" data-fold="banco-cor"><div class="lbl">Cor<span class="fl-val color-val" style="--c:${FB.cor}" aria-hidden="true"></span></div>${tagColors(colorInPalette(FB.cor), 'b-cor', 'Cor do banco')}</div>
+        <div class="form-field" data-valor="pessoas"><div class="lbl">Quem tem conta neste banco</div>
+          ${FB.contas.map((c, i) => html`<div class="account-ed">
+            <div class="account-l"><input class="inp" data-fbc="pessoa" data-i="${i}" .value=${valorVivo(c.pessoa || '')} placeholder="Nome, ex.: Ana" data-sug="dl-people" autocomplete="off" aria-label="Nome da pessoa">
               ${FB.contas.length > 1 ? html`<button class="icbtn" data-a="bc-rm" data-i="${i}" tabindex="-1" aria-label="Tirar esta pessoa">${ic('trash', 'ic-s')}</button>` : ''}</div>
             ${accountTabs(c, i)}
             ${(c._aba || 'conta') === 'conta' ? html`${closingLevel(c, i, 'nivel', 'Nível da conta')}
             ${closingLevel(c, i, 'meta_nivel', 'Próximo nível')}
-            <div class="nivel-c campo"><div class="lbl">Investimento pedido</div><div class="pref"><span>R$</span><input inputmode="decimal" data-fbc="meta_valor" data-i="${i}" .value=${valorVivo(typeof c.meta_valor === 'number' ? NF0.format(c.meta_valor) : c.meta_valor || '')} placeholder="0" aria-label="Investimento pedido"></div></div>
-            <p class="ajuda nivel-meta" data-meta="${i}" ${renderInto(goalText(c, FB.id))}></p>
+            <div class="level-c form-field"><div class="lbl">Investimento pedido</div><div class="prefix"><span>R$</span><input inputmode="decimal" data-fbc="meta_valor" data-i="${i}" .value=${valorVivo(typeof c.meta_valor === 'number' ? NF0.format(c.meta_valor) : c.meta_valor || '')} placeholder="0" aria-label="Investimento pedido"></div></div>
+            <p class="help-text level-meta" data-meta="${i}" ${renderInto(goalText(c, FB.id))}></p>
             ${assetAccountButton(c)}` : ''}
-            ${c._aba === 'cartoes' ? html`${cardGroup('debito', html`<div class="linha-sw"><div>${rowTitle('card', 'Tem cartão de débito?')}</div><button class="sw${c.debito !== false ? ' on' : ''}" data-a="bc-debito" data-i="${i}" aria-label="Tem cartão de débito"></button></div>`)}
-            ${cardGroup('credito', html`<div class="linha-sw"><div>${rowTitle('card', 'Tem cartão de crédito?')}</div><button class="sw${c.cartao ? ' on' : ''}" data-a="bc-cartao" data-i="${i}" aria-label="Tem cartão de crédito"></button></div>`,
-            c.cartao ? html`<div class="duo"><div><div class="lbl">Fecha dia</div><div class="pref"><input inputmode="numeric" data-fbc="fechamento" data-i="${i}" aria-label="Fecha dia" .value=${valorVivo(c.fechamento || '')} placeholder="3"></div></div>
-              <div><div class="lbl">Vence dia</div><div class="pref"><input inputmode="numeric" data-fbc="vencimento" data-i="${i}" aria-label="Vence dia" .value=${valorVivo(c.vencimento || '')} placeholder="10"></div></div></div>
-            ${FB.id ? html`<p class="ajuda">Mudar o dia vale para as compras em aberto. As já pagas ficam na fatura delas.</p>` : ''}
+            ${c._aba === 'cartoes' ? html`${cardGroup('debito', html`<div class="line-sw"><div>${rowTitle('card', 'Tem cartão de débito?')}</div><button class="sw${c.debito !== false ? ' on' : ''}" data-a="bc-debito" data-i="${i}" aria-label="Tem cartão de débito"></button></div>`)}
+            ${cardGroup('credito', html`<div class="line-sw"><div>${rowTitle('card', 'Tem cartão de crédito?')}</div><button class="sw${c.cartao ? ' on' : ''}" data-a="bc-cartao" data-i="${i}" aria-label="Tem cartão de crédito"></button></div>`,
+            c.cartao ? html`<div class="duo"><div><div class="lbl">Fecha dia</div><div class="prefix"><input inputmode="numeric" data-fbc="fechamento" data-i="${i}" aria-label="Fecha dia" .value=${valorVivo(c.fechamento || '')} placeholder="3"></div></div>
+              <div><div class="lbl">Vence dia</div><div class="prefix"><input inputmode="numeric" data-fbc="vencimento" data-i="${i}" aria-label="Vence dia" .value=${valorVivo(c.vencimento || '')} placeholder="10"></div></div></div>
+            ${FB.id ? html`<p class="help-text">Mudar o dia vale para as compras em aberto. As já pagas ficam na fatura delas.</p>` : ''}
             ${closingLevel(c, i, 'cartao_nivel', 'Nível do cartão')}
-            <div class="duo nivel-l"><div><div class="lbl">Limite</div><div class="pref"><span>R$</span><input inputmode="decimal" data-fbc="limite" data-i="${i}" .value=${valorVivo(typeof c.limite === 'number' ? NF0.format(c.limite) : c.limite || '')} placeholder="0" aria-label="Limite do cartão"></div></div></div>
-            <p class="ajuda limite-disp" data-lim="${i}" ${renderInto(limitText(c))}></p>
-            <div class="linha-sw"><div>${rowTitle('users', 'Tem cartão adicional?')}</div><button class="sw${(c.adicionais || []).length ? ' on' : ''}" data-a="bc-adic" data-i="${i}" aria-label="Tem cartão adicional"></button></div>
-            ${(c.adicionais || []).length ? subOptions(html`${c.adicionais.map((a, j) => html`<div class="adic-item"><div class="duo nivel-l adic"><div><div class="lbl">Para quem</div><input class="inp" data-fba="pessoa" data-i="${i}" data-j="${j}" .value=${valorVivo(a.pessoa || '')} placeholder="Nome, ex.: Beto" data-sug="dl-pessoas" autocomplete="off" aria-label="Para quem é o adicional"></div>
-              <div><div class="lbl">Limite</div><div class="adic-l"><div class="pref${a.mesmo_limite ? ' ro' : ''}"><span>R$</span><input inputmode="decimal" data-fba="limite" data-i="${i}" data-j="${j}" .value=${valorVivo(a.mesmo_limite ? (moneyNum(c.limite) > 0 ? NF0.format(moneyNum(c.limite)) : '') : typeof a.limite === 'number' ? NF0.format(a.limite) : a.limite || '')} placeholder="${a.mesmo_limite ? 'o do principal' : '0'}" ?readonly=${a.mesmo_limite} aria-readonly=${a.mesmo_limite ? 'true' : nothing} aria-label="Limite do adicional"></div>
+            <div class="duo level-l"><div><div class="lbl">Limite</div><div class="prefix"><span>R$</span><input inputmode="decimal" data-fbc="limite" data-i="${i}" .value=${valorVivo(typeof c.limite === 'number' ? NF0.format(c.limite) : c.limite || '')} placeholder="0" aria-label="Limite do cartão"></div></div></div>
+            <p class="help-text limit-available" data-lim="${i}" ${renderInto(limitText(c))}></p>
+            <div class="line-sw"><div>${rowTitle('users', 'Tem cartão adicional?')}</div><button class="sw${(c.adicionais || []).length ? ' on' : ''}" data-a="bc-adic" data-i="${i}" aria-label="Tem cartão adicional"></button></div>
+            ${(c.adicionais || []).length ? subOptions(html`${c.adicionais.map((a, j) => html`<div class="addition-item"><div class="duo level-l addition"><div><div class="lbl">Para quem</div><input class="inp" data-fba="pessoa" data-i="${i}" data-j="${j}" .value=${valorVivo(a.pessoa || '')} placeholder="Nome, ex.: Beto" data-sug="dl-people" autocomplete="off" aria-label="Para quem é o adicional"></div>
+              <div><div class="lbl">Limite</div><div class="addition-l"><div class="prefix${a.mesmo_limite ? ' ro' : ''}"><span>R$</span><input inputmode="decimal" data-fba="limite" data-i="${i}" data-j="${j}" .value=${valorVivo(a.mesmo_limite ? (moneyNum(c.limite) > 0 ? NF0.format(moneyNum(c.limite)) : '') : typeof a.limite === 'number' ? NF0.format(a.limite) : a.limite || '')} placeholder="${a.mesmo_limite ? 'o do principal' : '0'}" ?readonly=${a.mesmo_limite} aria-readonly=${a.mesmo_limite ? 'true' : nothing} aria-label="Limite do adicional"></div>
                 <button class="icbtn" data-a="bc-adic-rm" data-i="${i}" data-j="${j}" tabindex="-1" aria-label="Tirar este adicional">${ic('trash', 'ic-s')}</button></div></div></div>
-            <div class="linha-sw adic-mesmo"><div>${rowTitle('card', 'Mesmo limite do principal')}</div><button class="sw${a.mesmo_limite ? ' on' : ''}" data-a="bc-adic-mesmo" data-i="${i}" data-j="${j}" aria-label="Mesmo limite do cartão principal"></button></div></div>`)}
-            <button class="chip add adic-add" data-a="bc-adic-add" data-i="${i}">${ic('plus', 'ic-s')}Outro adicional</button>`) : ''}` : '')}` : ''}
+            <div class="line-sw addition-same"><div>${rowTitle('card', 'Mesmo limite do principal')}</div><button class="sw${a.mesmo_limite ? ' on' : ''}" data-a="bc-adic-mesmo" data-i="${i}" data-j="${j}" aria-label="Mesmo limite do cartão principal"></button></div></div>`)}
+            <button class="chip add addition-add" data-a="bc-adic-add" data-i="${i}">${ic('plus', 'ic-s')}Outro adicional</button>`) : ''}` : '')}` : ''}
             ${c._aba === 'global' ? html`${globalField(c, i, 'debito_global', 'Tem cartão de débito global?')}
             ${globalField(c, i, 'credito_global', 'Tem cartão de crédito global?')}` : ''}
           </div>`)}
           <button class="chip add" data-a="bc-add">${ic('plus', 'ic-s')}Outra pessoa</button>
-          <datalist id="dl-pessoas">${accountPeople().map(p => html`<option value="${p}">`)}</datalist></div>
-        <div class="campo dobra-c" data-dobra="banco-obs"><div class="lbl">Observação${(FB.obs || '').trim() ? html`<span class="fl-val">· ${FB.obs.trim().split('\n')[0]}</span>` : ''}</div>
+          <datalist id="dl-people">${accountPeople().map(p => html`<option value="${p}">`)}</datalist></div>
+        <div class="form-field fold-c" data-fold="banco-obs"><div class="lbl">Observação${(FB.obs || '').trim() ? html`<span class="fl-val">· ${FB.obs.trim().split('\n')[0]}</span>` : ''}</div>
           <textarea id="b-obs" class="inp grow" rows="1" data-fb="obs" placeholder="Agência, conta, gerente…" autocomplete="off" aria-label="Observação" .value=${valorVivo(FB.obs || '')}></textarea></div>
-        ${iaOn() ? html`<div class="campo dobra-c" data-dobra="banco-ofertas"><div class="lbl">Página de ofertas${(FB.ofertas || '').trim() ? html`<span class="fl-val">· ${urlDomain(FB.ofertas.trim())}</span>` : ''}</div>
-          <input id="b-ofertas" class="inp" ${classes({ erro: FB.erroOf })} data-fb="ofertas" aria-label="Página de ofertas" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo(FB.ofertas || '')}
+        ${iaOn() ? html`<div class="form-field fold-c" data-fold="banco-ofertas"><div class="lbl">Página de ofertas${(FB.ofertas || '').trim() ? html`<span class="fl-val">· ${urlDomain(FB.ofertas.trim())}</span>` : ''}</div>
+          <input id="b-offers" class="inp" ${classes({ error: FB.erroOf })} data-fb="ofertas" aria-label="Página de ofertas" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo(FB.ofertas || '')}
             placeholder="${readyPage(FB.nome) ? 'Automática: ' + asText(urlDomain(readyPage(FB.nome))) : 'https://…'}">
-          ${FB.erroOf ? html`<div class="msg-erro">${FB.erroOf}</div>` : html`<p class="ajuda">As taxas desta página entram nas Oportunidades.</p>`}</div>` : ''}
+          ${FB.erroOf ? html`<div class="msg-error">${FB.erroOf}</div>` : html`<p class="help-text">As taxas desta página entram nas Oportunidades.</p>`}</div>` : ''}
         ${n ? html`<p style="color:var(--muted);margin:0">${plural(n, 'investimento usa', 'investimentos usam')} este banco.</p>` : ''}`,
       pe: html`${FB.id ? trashFooter('b-excluir') : ''}${FB.id || about ? '' : otherButton('b-salvar')}<button class="btn pri" data-a="b-salvar">${FB.id ? html`${ic('check')}Salvar` : html`${ic('plus')}Adicionar`}</button>`,
     };
@@ -315,7 +315,7 @@ export function saveBank(isOther) {
       if (!ok) return;
       if (other) {  // O próximo com as mesmas pessoas
         FB = Object.assign(newBank('', b.contas.map(c => c.pessoa).filter(Boolean)), { erro: '', erroOf: '' });
-        afterTheOther('#b-nome');
+        afterTheOther('#b-name');
       } else if (inReview) { useBankInReview(b); closeSheet(false, true); } else closeSheet();
       if (S.oport !== undefined) loadOpportunities();  // um banco novo ou outra página: as ofertas dele
     });

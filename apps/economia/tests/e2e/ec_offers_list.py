@@ -26,7 +26,7 @@ YOU = [COFFEE, RICE, MILK, OLIVE_OIL, WINE, DETERGENT]      # os três da lista,
 DISCOUNT = [OLIVE_OIL, WINE, COFFEE, RICE, MILK, DETERGENT]  # −60%, −50%, −25%, −20%, −10% e o que não tem desconto
 PRICE = [DETERGENT, MILK, COFFEE, OLIVE_OIL, RICE, WINE]     # R$ 2, 4,50, 15, 20, 24 e 30
 # as duas linhas que dobram: o texto, se está aberta, a altura e o vão de uma para a outra
-ROWS = """() => { const l = ['ofFiltros', 'ofOrdem'].map((i) => { const e = document.getElementById(i), b = e.querySelector('.agrupar-l'), r = b.getBoundingClientRect(), s = b.querySelector('svg').getBoundingClientRect();
+ROWS = """() => { const l = ['of-filters', 'of-order'].map((i) => { const e = document.getElementById(i), b = e.querySelector('.grouping-l'), r = b.getBoundingClientRect(), s = b.querySelector('svg').getBoundingClientRect();
     return {txt: b.innerText.replace(/\\s+/g, ' ').trim(), aberta: b.getAttribute('aria-expanded') === 'true', alto: Math.round(r.height), esq: Math.round(r.left), ic: Math.round(s.width), top: Math.round(r.top), fim: Math.round(e.getBoundingClientRect().bottom)}; });
   return {l, vao: l[1].top - l[0].fim}; }"""
 BUTTONS = """(s) => [...document.querySelectorAll(s)].map((b) => { const r = b.getBoundingClientRect(); return {txt: b.textContent.trim(), alto: Math.round(r.height), ic: !!b.querySelector('svg') && b.querySelector('svg').getClientRects().length > 0,
@@ -38,7 +38,7 @@ async def names(pg):
 
 
 async def open_offers(pg, pc):
-    await pg.click('#lado [data-lado="ofertas"]' if pc else '.tabbar [data-view="ofertas"]')
+    await pg.click('#sidebar [data-lado="ofertas"]' if pc else '.tabbar [data-view="ofertas"]')
     await waits(pg, "() => document.querySelectorAll('#deals .deal').length > 0")
 
 
@@ -55,43 +55,43 @@ async def phone(app, p, w):
     check({x["alto"] for x in m["l"]} == {40} and len({(x["esq"], x["ic"]) for x in m["l"]}) == 1 and m["vao"] == 0, f"{t} uma embaixo da outra, do mesmo desenho ({m})")
 
     # o Ordenar por
-    await pg.click("#ofOrdemL")
+    await pg.click("#of-order-l")
     await pg.evaluate("() => semCorte.conferir(document)")  # os botões acabaram de aparecer: a conferida viria no quadro seguinte
-    bs = await pg.evaluate(BUTTONS, "#ofOrdem [data-ord]")
+    bs = await pg.evaluate(BUTTONS, "#of-order [data-ord]")
     check([x["txt"] for x in bs] == ["Para você", "Maior desconto", "Menor preço"] and [x["on"] for x in bs] == [True, False, False], f"{t} as três ordens à vista, com a Para você marcada ({bs})")
     # em 320 px, o nome em duas linhas fica no lugar do ícone (o no-clipping.js, igual nos 8 apps)
     check(all(x["alto"] == 50 and x["cabe"] and (x["ic"] or w == 320) for x in bs), f"{t} com 50 px, o ícone e o nome inteiro ({bs})")
-    await pg.click('#ofOrdem [data-ord="desconto"]')
+    await pg.click('#of-order [data-ord="desconto"]')
     check(await names(pg) == DISCOUNT, f"{t} Maior desconto ({await names(pg)})")
-    await pg.click('#ofOrdem [data-ord="preco"]')
+    await pg.click('#of-order [data-ord="preco"]')
     check(await names(pg) == PRICE, f"{t} Menor preço ({await names(pg)})")
-    check([x["txt"] for x in await pg.evaluate(BUTTONS, "#ofOrdem [data-ord]") if x["on"]] == ["Menor preço"], f"{t} só a escolhida marcada")
+    check([x["txt"] for x in await pg.evaluate(BUTTONS, "#of-order [data-ord]") if x["on"]] == ["Menor preço"], f"{t} só a escolhida marcada")
     await shot(pg, f"of-ordem-{w}")
 
     # o Só o que está na lista
-    await pg.click("#ofFiltrosL")
-    ch = await pg.evaluate("""() => { const i = document.getElementById('ofSoLista'), l = i.closest('label'), g = document.getElementById('filters'), R = (e) => e.getBoundingClientRect(), n = [...l.childNodes].filter((x) => x.nodeType === 3 || x.nodeName === 'SPAN').map((x) => x.textContent).join('').trim();
+    await pg.click("#of-filters-l")
+    ch = await pg.evaluate("""() => { const i = document.getElementById('of-only-list'), l = i.closest('label'), g = document.getElementById('filters'), R = (e) => e.getBoundingClientRect(), n = [...l.childNodes].filter((x) => x.nodeType === 3 || x.nodeName === 'SPAN').map((x) => x.textContent).join('').trim();
       return {nome: n, primeira: g.querySelector('button, label') === l, papel: i.getAttribute('role'), dir: Math.round(R(l).right - R(i).right), alto: Math.round(R(l).height), larg: Math.round(R(g).width - R(l).width), on: i.checked}; }""")
     check(ch["nome"] == "Só o que está na lista" and ch["primeira"] and ch["papel"] == "switch" and not ch["on"], f"{t} a chave é a primeira do Filtros, desligada de início ({ch})")
     check(ch["alto"] == 50 and ch["larg"] == 0 and 10 <= ch["dir"] <= 18, f"{t} o nome à esquerda e a chave à direita, na largura toda ({ch})")
-    await pg.click("#ofSoLista")
+    await pg.click("#of-only-list")
     check(await names(pg) == [MILK, COFFEE, RICE], f"{t} só o que está na lista, na ordem escolhida ({await names(pg)})")
     await shot(pg, f"of-so-lista-{w}")
     await pg.click('#filters [data-loja="merc-lume"]')
     check(await names(pg) == [MILK, RICE], f"{t} a chave e a loja juntas ({await names(pg)})")
-    await pg.click("#ofFiltrosL")
-    await pg.click("#ofOrdemL")
+    await pg.click("#of-filters-l")
+    await pg.click("#of-order-l")
     m = await pg.evaluate(ROWS)
     check([x["txt"] for x in m["l"]] == ["Filtros · Mercado Lume, só o que está na lista", "Ordenar por · Menor preço"], f"{t} fechadas, o que está escolhido ({m})")
-    outside = await pg.evaluate("() => { const c = document.getElementById('ofAlto').getBoundingClientRect().right; return [...document.querySelectorAll('#ofAlto *')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > c + 0.5).map((e) => e.id || e.className); }")
+    outside = await pg.evaluate("() => { const c = document.getElementById('of-upper').getBoundingClientRect().right; return [...document.querySelectorAll('#of-upper *')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > c + 0.5).map((e) => e.id || e.className); }")
     check(not outside and await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{t} o escolhido que não cabe termina em «…», dentro do cartão ({outside})")
 
     # o Procurar dentro da lista; e as farmácias, sem nenhum item dela
-    await pg.fill("#ofBusca", "vinho")
+    await pg.fill("#of-search", "vinho")
     check((await pg.inner_text("#deals")).strip().startswith("Nada com esse nome na sua lista."), f"{t} o Procurar com a chave ligada ({(await pg.inner_text('#deals')).strip()!r})")
-    check(await pg.locator("#ofOrdem").is_hidden(), f"{t} sem nada para ordenar, o Ordenar por sai")
-    await pg.fill("#ofBusca", "")
-    check(await pg.locator("#ofOrdem").is_visible(), f"{t} e volta com as ofertas")
+    check(await pg.locator("#of-order").is_hidden(), f"{t} sem nada para ordenar, o Ordenar por sai")
+    await pg.fill("#of-search", "")
+    check(await pg.locator("#of-order").is_visible(), f"{t} e volta com as ofertas")
     await pg.click('#cats [data-cat="farmacias"]')
     v = await pg.evaluate("() => [document.querySelector('#deals').innerText.replace(/\\s+/g, ' ').trim(), document.querySelectorAll('#deals .deal').length, !!document.querySelector('#deals [data-todas-ofertas] svg')]")
     check(v == ["Nenhum item da sua lista está em oferta nas farmácias. Ver todas as ofertas", 0, True], f"{t} sem nenhuma, o que houve e o que fazer ({v})")
@@ -101,20 +101,20 @@ async def phone(app, p, w):
     await waits(pg, "() => !!document.querySelector('.tabbar')")
     await pg.click('.tabbar [data-view="ofertas"]')
     await waits(pg, "() => /Nenhum item da sua lista/.test(document.getElementById('deals').textContent)")
-    check((await pg.evaluate(ROWS))["l"][0]["txt"] == "Filtros · Só o que está na lista" and await pg.locator("#ofOrdem").is_hidden(),
+    check((await pg.evaluate(ROWS))["l"][0]["txt"] == "Filtros · Só o que está na lista" and await pg.locator("#of-order").is_hidden(),
           f"{t} depois de recarregar, a chave continua; com uma oferta só, sem o Ordenar por ({await pg.evaluate(ROWS)})")
     await pg.click('#cats [data-cat="mercados"]')
     check(await names(pg) == [MILK, COFFEE, RICE] and (await pg.evaluate(ROWS))["l"][1]["txt"] == "Ordenar por · Menor preço", f"{t} e a ordem também ({await names(pg)})")
     await pg.click('#cats [data-cat="farmacias"]')
-    check("ofOrdem" not in str(app.saved_config()) and "ofSoLista" not in str(app.saved_config()), f"{t} é do aparelho, não da casa")
+    check("of-order" not in str(app.saved_config()) and "of-only-list" not in str(app.saved_config()), f"{t} é do aparelho, não da casa")
     # o Destaque leva a uma oferta fora da lista: a chave desliga
     await pg.click("#factTop")
-    check(await names(pg) == ["Vitamina D 60 cápsulas"] and "achada" in (await pg.locator("#deals .deal").first.get_attribute("class")), f"{t} o Destaque mostra a oferta dele ({await names(pg)})")
+    check(await names(pg) == ["Vitamina D 60 cápsulas"] and "found" in (await pg.locator("#deals .deal").first.get_attribute("class")), f"{t} o Destaque mostra a oferta dele ({await names(pg)})")
     check((await pg.evaluate(ROWS))["l"][0]["txt"] == "Filtros · Todas as lojas", f"{t} e a chave desliga ({await pg.evaluate(ROWS)})")
-    await pg.click("#ofFiltrosL")
-    await pg.click("#ofSoLista")
+    await pg.click("#of-filters-l")
+    await pg.click("#of-only-list")
     await pg.click("[data-todas-ofertas]")
-    check(await names(pg) == ["Vitamina D 60 cápsulas"] and not await pg.is_checked("#ofSoLista"), f"{t} o Ver todas as ofertas desliga a chave ({await names(pg)})")
+    check(await names(pg) == ["Vitamina D 60 cápsulas"] and not await pg.is_checked("#of-only-list"), f"{t} o Ver todas as ofertas desliga a chave ({await names(pg)})")
     check(not pg.errors, f"{t} sem erros na página ({pg.errors[:2]})")
     await b.close()
 
@@ -127,19 +127,19 @@ async def computer(app, p):
     await open_offers(pg, True)
     m = await pg.evaluate(ROWS)
     check(all(x["aberta"] for x in m["l"]) and [x["txt"] for x in m["l"]] == ["Filtros", "Ordenar por"] and m["vao"] == 8, f"{t} no computador, as duas abertas, com 8 px entre elas ({m})")
-    bs = await pg.evaluate(BUTTONS, "#ofOrdem [data-ord]")
+    bs = await pg.evaluate(BUTTONS, "#of-order [data-ord]")
     check(len({x["top"] for x in bs}) == 1 and len({x["larg"] for x in bs}) == 1 and all(x["alto"] == 50 for x in bs), f"{t} as três numa linha, do mesmo tamanho ({bs})")
-    leftover = await pg.evaluate("Math.round(document.getElementById('filters').getBoundingClientRect().width - document.getElementById('ofSoLista').closest('label').getBoundingClientRect().width)")
+    leftover = await pg.evaluate("Math.round(document.getElementById('filters').getBoundingClientRect().width - document.getElementById('of-only-list').closest('label').getBoundingClientRect().width)")
     check(leftover == 0, f"{t} a chave na largura dos botões do Filtros ({leftover})")
     # um item novo na lista: a oferta dele passa a ser da lista, sem recarregar
-    await pg.click('#lado [data-lado="lista"]')
+    await pg.click('#sidebar [data-lado="lista"]')
     await add(pg, "Azeite 500 ml")
     await waits(pg, "() => document.querySelectorAll('#wish li[data-k]').length === 4")
     await open_offers(pg, True)
     await waits(pg, "() => /Azeite/.test(document.querySelector('#deals .deal').textContent) && /Está na sua lista/.test(document.querySelector('#deals .deal').textContent)")
     check((await names(pg))[:4] == [OLIVE_OIL, COFFEE, RICE, MILK], f"{t} o item posto agora na lista já conta ({await names(pg)})")
     # pelo teclado: as setas andam entre as ordens e o Enter escolhe
-    await pg.focus('#ofOrdem [data-ord="voce"]')
+    await pg.focus('#of-order [data-ord="voce"]')
     await pg.keyboard.press("ArrowRight")
     await pg.keyboard.press("Enter")
     check(await names(pg) == DISCOUNT and await pg.evaluate("document.activeElement.dataset.ord") == "desconto", f"{t} pelo teclado, com o foco no escolhido ({await names(pg)}, {await pg.evaluate('document.activeElement.outerHTML.slice(0, 90)')})")
@@ -173,9 +173,9 @@ async def empty_list(app, p):
     await pg.goto(app.url)
     await waits(pg, "() => !!document.querySelector('.tabbar')")
     await open_offers(pg, False)
-    if await pg.get_attribute("#ofFiltrosL", "aria-expanded") == "false":
-        await pg.click("#ofFiltrosL")
-    await pg.click("#ofSoLista")
+    if await pg.get_attribute("#of-filters-l", "aria-expanded") == "false":
+        await pg.click("#of-filters-l")
+    await pg.click("#of-only-list")
     v = await pg.evaluate("() => document.querySelector('#deals').innerText.replace(/\\s+/g, ' ').trim()")
     check(v == "Sua lista está vazia. Adicione os itens no Agora. Ver todas as ofertas", f"com a lista vazia, o que fazer ({v})")
     check(not pg.errors, f"sem erros na página ({pg.errors[:2]})")

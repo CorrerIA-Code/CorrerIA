@@ -41,14 +41,14 @@ async def main():
                 await a.evaluate("(el, p) => el._go(p)", path); await pg.wait_for_timeout(500)
             await go("/buscar")
             # Na primeira vez, no celular, os dois começam fechados, com o escolhido ao lado
-            check((await a.locator("#agrupar-por").inner_text()).split() == ["Agrupar", "por", "·", "Lista"] and not await a.locator(".agrupar-seg").is_visible(), f"{w}: na primeira vez, o Agrupar por fechado, com o escolhido ao lado")
-            for q in ("#incluir", "#agrupar-por"):
+            check((await a.locator("#grouping-by").inner_text()).split() == ["Agrupar", "por", "·", "Lista"] and not await a.locator(".grouping-seg").is_visible(), f"{w}: na primeira vez, o Agrupar por fechado, com o escolhido ao lado")
+            for q in ("#include", "#grouping-by"):
                 await a.locator(q).click(); await pg.wait_for_timeout(200)
-            ops = [t.strip() for t in await a.locator(".agrupar-seg button").all_inner_texts()]
+            ops = [t.strip() for t in await a.locator(".grouping-seg button").all_inner_texts()]
             check(ops == ["Lista", "Prazo"], f"{w}: Agrupar por: Lista e Prazo (sem os cômodos, sem Cômodo) ({ops})")
-            check((await a.locator("#agrupar-por").inner_text()).strip() == "Agrupar por" and await a.locator("#agrupar-por svg").count() == 1 and await a.locator(".agrupar-seg button svg").count() == 2, f"{w}: o título e os botões com ícone")
-            check(await a.locator(".agrupar-seg button[aria-checked=true]").inner_text() == "Lista", f"{w}: começa por Lista")
-            outside = await a.evaluate("(el) => { const g = el.renderRoot.querySelector('#agrupar-por'); return !g.closest('.incluir') && g.parentElement.querySelector('#incluir') !== null; }")
+            check((await a.locator("#grouping-by").inner_text()).strip() == "Agrupar por" and await a.locator("#grouping-by svg").count() == 1 and await a.locator(".grouping-seg button svg").count() == 2, f"{w}: o título e os botões com ícone")
+            check(await a.locator(".grouping-seg button[aria-checked=true]").inner_text() == "Lista", f"{w}: começa por Lista")
+            outside = await a.evaluate("(el) => { const g = el.renderRoot.querySelector('#grouping-by'); return !g.closest('.include') && g.parentElement.querySelector('#include') !== null; }")
             check(outside, f"{w}: o Agrupar por fora dos Filtros, um bloco dele")
             # Todos ligados e o Filtros fechado: uma linha só, de 40 px, com os ligados ao lado e as reticências no fim
             did_enable = []
@@ -56,24 +56,24 @@ async def main():
                 chip = a.locator(".filters .pick").nth(k)
                 if "on" not in (await chip.get_attribute("class") or "").split():
                     await chip.click(); await pg.wait_for_timeout(150); did_enable.append(k)
-            await a.locator("#incluir").click(); await pg.wait_for_timeout(200)
-            row = await a.evaluate("(el) => { const f = el.renderRoot.querySelector('#incluir'), v = f.querySelector('.filters-val'); return [Math.round(f.getBoundingClientRect().height), v ? getComputedStyle(v).whiteSpace + ' ' + getComputedStyle(v).textOverflow : '', v ? v.textContent : '']; }")
+            await a.locator("#include").click(); await pg.wait_for_timeout(200)
+            row = await a.evaluate("(el) => { const f = el.renderRoot.querySelector('#include'), v = f.querySelector('.filters-val'); return [Math.round(f.getBoundingClientRect().height), v ? getComputedStyle(v).whiteSpace + ' ' + getComputedStyle(v).textOverflow : '', v ? v.textContent : '']; }")
             check(row[0] <= 41 and row[1] == "nowrap ellipsis" and "·" in row[2], f"{w}: fechado, os ligados numa linha só, com … ({row})")
-            await a.locator("#incluir").click(); await pg.wait_for_timeout(200)
+            await a.locator("#include").click(); await pg.wait_for_timeout(200)
             for k in did_enable:
                 await a.locator(".filters .pick").nth(k).click(); await pg.wait_for_timeout(150)
-            await a.locator("#agrupar-por").click(); await pg.wait_for_timeout(200)
-            check(await a.locator(".agrupar-seg").count() == 0 or not await a.locator(".agrupar-seg").is_visible(), f"{w}: fecha pelo título")
-            check((await a.locator("#agrupar-por").inner_text()).split() == ["Agrupar", "por", "·", "Lista"], f"{w}: fechado, o escolhido ao lado")
+            await a.locator("#grouping-by").click(); await pg.wait_for_timeout(200)
+            check(await a.locator(".grouping-seg").count() == 0 or not await a.locator(".grouping-seg").is_visible(), f"{w}: fecha pelo título")
+            check((await a.locator("#grouping-by").inner_text()).split() == ["Agrupar", "por", "·", "Lista"], f"{w}: fechado, o escolhido ao lado")
             check(await pg.evaluate("() => localStorage.getItem('resolvia-agrupar-fechado')") == "true", f"{w}: o aparelho lembra")
-            await a.locator("#agrupar-por").click(); await pg.wait_for_timeout(200)
-            check(await a.locator(".agrupar-seg").is_visible(), f"{w}: abre de novo")
+            await a.locator("#grouping-by").click(); await pg.wait_for_timeout(200)
+            check(await a.locator(".grouping-seg").is_visible(), f"{w}: abre de novo")
             all_lists = await a.evaluate(GROUPS)
             total = sum(n for _, n, _ in all_lists)
             check(len(all_lists) > 1 and all(not g.startswith("prazo:") for _, _, g in all_lists), f"{w}: por lista, como sempre ({[x[0] for x in all_lists]})")
-            cx = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.agrupar-seg button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.top), Math.round(r.height)]; })")
+            cx = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.grouping-seg button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.top), Math.round(r.height)]; })")
             check(cx[0] == cx[1], f"{w}: os botões do mesmo tamanho, lado a lado ({cx})")
-            await a.locator(".agrupar-seg button", has_text="Prazo").click(); await pg.wait_for_timeout(350)
+            await a.locator(".grouping-seg button", has_text="Prazo").click(); await pg.wait_for_timeout(350)
             due_date = await a.evaluate(GROUPS)
             names = [x[0] for x in due_date]
             order = ["Atrasados", "Hoje", "Amanhã", "Próximos 7 dias", "Mais adiante", "Sem prazo"]
@@ -93,19 +93,19 @@ async def main():
             check(min(leeway) >= 14 and abs(leeway[0] - leeway[1]) <= 2, f"{w}: fechado, a folga do ícone para a borda ({leeway})")
             await pg.screenshot(path=f"{SP}/shots/rvag-fechado-{w}.png")
             # Selecionar continua valendo, com todos
-            await a.locator(".res-head .text-btn").click(); await pg.wait_for_timeout(300)
+            await a.locator(".result-head .text-btn").click(); await pg.wait_for_timeout(300)
             await a.locator(".sel-head .text-btn").click(); await pg.wait_for_timeout(300)
-            sel = (await a.locator(".sel-head .res-n").inner_text()).strip()
+            sel = (await a.locator(".sel-head .result-n").inner_text()).strip()
             check(sel.endswith("selecionados") and int(sel.split()[0]) > 1, f"{w}: Selecionar e Todos valem nos grupos por prazo ({sel})")
             await a.locator(".sel-head .icon-btn").click(); await pg.wait_for_timeout(300)
             # fica guardado no aparelho
             await pg.reload(); await pg.wait_for_timeout(1300); await go("/buscar")
-            check(await a.locator(".agrupar-seg button[aria-checked=true]").inner_text() == "Prazo" and await pg.evaluate("() => localStorage.getItem('resolvia-buscar-agrupar')") == '"prazo"', f"{w}: a escolha fica guardada no aparelho")
+            check(await a.locator(".grouping-seg button[aria-checked=true]").inner_text() == "Prazo" and await pg.evaluate("() => localStorage.getItem('resolvia-buscar-agrupar')") == '"prazo"', f"{w}: a escolha fica guardada no aparelho")
             # com os concluídos, eles vão num grupo no fim
             await a.locator(".filters .pick", has_text="Concluídos").click(); await pg.wait_for_timeout(400)
             names = [x[0] for x in await a.evaluate(GROUPS)]
             check("Concluídos" not in names or names[-1] == "Concluídos", f"{w}: os concluídos, se houver, por último ({names})")
-            await a.locator(".agrupar-seg button", has_text="Lista").click(); await pg.wait_for_timeout(300)
+            await a.locator(".grouping-seg button", has_text="Lista").click(); await pg.wait_for_timeout(300)
             check(all(not g.startswith("prazo:") for _, _, g in await a.evaluate(GROUPS)), f"{w}: de volta à Lista")
             await ctx.close()
         check(not errs, f"no page errors {errs[:3]}")

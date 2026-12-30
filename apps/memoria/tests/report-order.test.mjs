@@ -47,8 +47,8 @@ describe("1.129.0 a ordem do Relatório", () => {
   });
   it("a tela e o PDF saem na mesma ordem e sem os escondidos", () => {
     const rep = annotations(with_({ relatorio_ordem: ["ritmo", "blocos", "resumo"], relatorio_ocultos: ["habito", "parados"] }), { now: NOW });
-    const onScreen = [...reportHtml(rep, { parte: true }).matchAll(/<section class="g" data-g="(\w+)"|<div class="(resumo)"|<section class="(bloco)"/g)].map((m) => m[1] || m[2] || m[3]);
-    assert.deepEqual(onScreen, ["ritmo", "bloco", "bloco", "bloco", "bloco", "resumo", "checklists", "pessoas"]);
+    const onScreen = [...reportHtml(rep, { parte: true }).matchAll(/<section class="g" data-g="(\w+)"|<div class="(overview)"|<section class="(block-item)"/g)].map((m) => m[1] || m[2] || m[3]);
+    assert.deepEqual(onScreen, ["ritmo", "block-item", "block-item", "block-item", "block-item", "overview", "checklists", "pessoas"]);
     const pdf = reportPdf(rep).toString("latin1");
     const where = ["Ritmo de escrita", "Mercado", "Ideias soltas", "Parados", "Itens sem marcar", "Quem escreve"].map((t) => pdf.indexOf(`(${t}`));
     assert.ok(where.every((n, i) => n > (i ? where[i - 1] : 0)), `o PDF na ordem (${where})`);
@@ -110,9 +110,9 @@ describe("1.129.0 o servidor", () => {
   });
   it("o relatório sai na ordem guardada ou na que a tela pede; as Novidades da versão, do CHANGELOG.md", async () => {
     const s = await enable(with_({ relatorio_ordem: ["ritmo"], relatorio_ocultos: ["resumo"] }));
-    const cardList = async (q = "") => [...(await (await fetch(`${s.url}/relatorio?parte=1${q}`)).text()).matchAll(/data-g="(\w+)"|<div class="(resumo)"/g)].map((m) => m[1] || m[2]);
+    const cardList = async (q = "") => [...(await (await fetch(`${s.url}/relatorio?parte=1${q}`)).text()).matchAll(/data-g="(\w+)"|<div class="(overview)"/g)].map((m) => m[1] || m[2]);
     assert.deepEqual(await cardList(), ["ritmo", "parados", "habito", "checklists", "pessoas"]);
-    assert.deepEqual(await cardList("&ordem=habito,resumo"), ["habito", "resumo"]);
+    assert.deepEqual(await cardList("&ordem=habito,resumo"), ["habito", "overview"]);
     assert.deepEqual(await cardList("&ordem="), []);
     const pdf = await (await fetch(`${s.url}/relatorio.pdf?ordem=habito`)).arrayBuffer();
     assert.match(Buffer.from(pdf).toString("latin1"), /bito de escrita\) Tj/);
@@ -126,12 +126,12 @@ describe("1.129.0 o servidor", () => {
 describe("1.129.0 as Novidades da versão, no Sobre", () => {
   it("a de agora à vista, as de antes numa linha que dobra; sem elas, sem o cartão", () => {
     const about = (newsItems) => render(aboutPage({ app: "MemorIA", version: "1.2.0", novidades: newsItems })).html;
-    for (const nothingVal of [undefined, null, []]) assert.doesNotMatch(about(nothingVal), /about-nov/);
+    for (const nothingVal of [undefined, null, []]) assert.doesNotMatch(about(nothingVal), /about-news/);
     const v = (version, ...items) => ({ versao: version, itens: items });
     const so = about([v("1.2.0", "**Salvar**: fica à vista.")]);
     assert.match(so, /Novidades da versão<\/h2>/);
     assert.match(so.split(/<!--[^>]*-->/).join(""), /Versão 1\.2\.0<\/h3>[\s\S]*<li><b>Salvar<\/b>: fica à vista\.<\/li>/);
     assert.doesNotMatch(so, /Versões anteriores/, "só uma: nada para dobrar");
-    assert.match(about([v("1.2.0", "a"), v("1.1.0", "b")]), /class="nov-antes fechado"[\s\S]*Versões anteriores[\s\S]*Versão 1\.1\.0/);
+    assert.match(about([v("1.2.0", "a"), v("1.1.0", "b")]), /class="news-before is-closed"[\s\S]*Versões anteriores[\s\S]*Versão 1\.1\.0/);
   });
 });

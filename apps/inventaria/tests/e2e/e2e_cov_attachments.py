@@ -21,21 +21,21 @@ async def body(r, p):
       window.aviso = (t) => ate(() => ultimo().startsWith(t)); window.limpaAviso = () => { const t = document.querySelector('#toasts'); if (t) t.textContent = ''; };
       window.tx = (s) => { const e = topo() && topo().querySelector(s); return e ? e.textContent.trim().replace(/\\s+/g, ' ') : null; };
       window.secao = (id) => document.querySelector('[data-anexos="' + id + '"]');
-      window.linhas = (id) => [...secao(id).querySelectorAll('.anx')].map((l) => [l.querySelector('b').textContent, l.querySelector('.anx-n > span').textContent.split(' · ').slice(0, 2).join(' · '), (l.querySelector('.anx-nb') || {}).textContent || '']);
+      window.linhas = (id) => [...secao(id).querySelectorAll('.attachment-row')].map((l) => [l.querySelector('b').textContent, l.querySelector('.attachment-n > span').textContent.split(' · ').slice(0, 2).join(' · '), (l.querySelector('.attachment-nb') || {}).textContent || '']);
       window.pdf = (nome, n = 9) => { const u = new Uint8Array(n); u.set(new TextEncoder().encode('%PDF-1.4\\n')); return new File([u], nome, { type: 'application/pdf' }); };
       window.ARQ = []; const cl = HTMLInputElement.prototype.click;
       HTMLInputElement.prototype.click = function () { if (this.type !== 'file') return cl.call(this); window.PEDIU = [this.multiple, this.id]; const dt = new DataTransfer(); ARQ.forEach((f) => dt.items.add(f)); this.files = dt.files; this.dispatchEvent(new Event(ARQ.length ? 'change' : 'cancel', { bubbles: true })); };
       return true""", well)
 
     # -- adicionar: um, vários, o grande demais, os que não cabem e o que não subiu
-    r.eq(await js("""const res = [secao('sal-009').querySelector('.anx-vazio').textContent]; const S9 = 'sal-009';
+    r.eq(await js("""const res = [secao('sal-009').querySelector('.attachment-empty').textContent]; const S9 = 'sal-009';
         ARQ = []; T.attachmentChoose(S9); await dorme(30); res.push(ultimo()); T.attachmentChoose('nao-ha'); await T.attachmentSend('nao-ha', []);
         ARQ = [pdf('nota.pdf')]; T.attachmentChoose(S9); await aviso('Anexo guardado'); res.push(linhas(S9), document.querySelector('[data-anexos]').previousElementSibling.textContent); limpaAviso();
         // com um nome certo (o Bilhete do cartão), um arquivo só, guardado com ele
         ARQ = [pdf('qualquer.PDF'), pdf('outro.pdf')]; T.attachmentChoose(S9, false, 'Bilhete do cartão'); await aviso('Anexo guardado'); res.push(linhas(S9).at(-1)[0], PEDIU[0]); limpaAviso();
         await T.attachmentSend(S9, [pdf('grande.pdf', 15 * 1048576 + 1)]); res.push(ultimo()); limpaAviso();
         const raw = T.API.raw; T.API.raw = async () => { throw new Error('O disco está cheio.'); }; await T.attachmentSend(S9, [pdf('a.pdf')]); res.push(ultimo(), linhas(S9).length); T.API.raw = raw; limpaAviso();
-        await T.attachmentSend(S9, [1, 2, 3, 4, 5].map((n) => pdf('doc' + n + '.pdf', 20 + n))); res.push(linhas(S9).length, ultimo(), [...document.querySelectorAll('#toasts .tmsg')].some((x) => x.textContent === 'Cabem mais 4 anexos: os outros ficaram de fora.'), secao(S9).querySelector('p.anx-vazio').textContent); limpaAviso();
+        await T.attachmentSend(S9, [1, 2, 3, 4, 5].map((n) => pdf('doc' + n + '.pdf', 20 + n))); res.push(linhas(S9).length, ultimo(), [...document.querySelectorAll('#toasts .tmsg')].some((x) => x.textContent === 'Cabem mais 4 anexos: os outros ficaram de fora.'), secao(S9).querySelector('p.attachment-empty').textContent); limpaAviso();
         T.attachmentChoose(S9); res.push(ultimo()); limpaAviso(); await T.attachmentSend(S9, [pdf('mais.pdf')]); res.push(ultimo()); return res"""),
          ["A nota fiscal, a garantia, o manual: em PDF ou foto.", "", [["nota.pdf", "PDF · 1 KB", ""]], "Anexos (1)", "Bilhete do cartão.pdf", False, "grande.pdf passa de 15 MB.", "O disco está cheio.", 2, 6,
           "4 anexos guardados", True, "Já são 6 anexos, o máximo. Apague um para pôr outro.", "Já são 6 anexos, o máximo.", "Já são 6 anexos, o máximo."], "adicionar anexos: um, vários, o grande e os que não cabem")
@@ -43,7 +43,7 @@ async def body(r, p):
     r.eq(await js("""const res = []; T.attachmentChoose('sal-008', true); res.push(PEDIU[1]); ARQ = []; res.push([...['image/png', 'image/webp', 'x']].map(T.attKind), T.attSize(2.5 * 1048576), T.attSize(undefined));
         const li = document.createElement('ul'); T.draw(T.attachmentRow(IT('sal-009'), { file: 'f1', nome: 'Foto da nota', tipo: 'image/jpeg', tam: 2048, em: '2026-03-02T10:00:00' }, false), li); res.push(li.textContent.replace(/\\s+/g, ' ').includes('JPG · 2 KB · 02/03/2026'));
         // um bem, com a dica dele; o que não tem dono não abre nada
-        const x = document.createElement('div'); T.draw(T.attachmentsHtml(IT(BEM)), x); res.push(x.querySelector('.anx-vazio').textContent);
+        const x = document.createElement('div'); T.draw(T.attachmentsHtml(IT(BEM)), x); res.push(x.querySelector('.attachment-empty').textContent);
         const solto = document.createElement('div'); solto.dataset.anexos = 'sumiu'; solto.textContent = 'antes'; document.body.append(solto); T.attRedraw('sumiu'); res.push(solto.textContent); solto.remove(); return res"""),
          ["pick-camera", ["PNG", "WebP", "Arquivo"], "2,5 MB", "1 KB", True, "A escritura, o IPVA, o seguro, o CRLV: em PDF ou foto.", ""], "a foto pela câmera, o tipo e o tamanho, e a dica de um bem")
     # -- Apagar: não, sem rede e sim
@@ -56,7 +56,7 @@ async def body(r, p):
         F('POST', '/notebook$', { __erro: 'O CorrerIA não respondeu.' }); q = T.attachmentNotebook('sal-009', fs[0]); await dorme(60); await clica('.dlg-f .btn.primary'); await q; res.push(ultimo());
         F('POST', '/notebook$', () => ({ rev: T.S.rev, status: { estado: 'fila' } })); q = T.attachmentNotebook('sal-009', fs[0]); await dorme(60); await clica('.dlg-f .btn.primary'); await q; res.push(ultimo(), linhas('sal-009')[0][2]);
         F('GET', '^api/notebook$', { conectado: true, envios: { [fs[0]]: { estado: 'enviado', em: '2026-03-02T10:00:00' }, [fs[1]]: { estado: 'repetido' }, [fs[2]]: { estado: 'erro', motivo: 'o arquivo é grande' }, [fs[3]]: { estado: 'erro' }, [fs[4]]: { estado: 'enviado' } } });
-        await T.loadNotebook('sal-009'); res.push(linhas('sal-009').map((l) => l[2]), secao('sal-009').querySelectorAll('.anx-nb.fim').length); F('GET', '^api/notebook$', { __erro: 'Sem rede.' }); await T.loadNotebook('sal-009'); res.push(linhas('sal-009')[1][2]);
+        await T.loadNotebook('sal-009'); res.push(linhas('sal-009').map((l) => l[2]), secao('sal-009').querySelectorAll('.attachment-nb.at-end').length); F('GET', '^api/notebook$', { __erro: 'Sem rede.' }); await T.loadNotebook('sal-009'); res.push(linhas('sal-009')[1][2]);
         IT('sal-009').anexos[0].nb = '2026-03-02'; T.S.notebook = { conectado: false, envios: {} }; T.attRedraw('sal-009'); res.push(linhas('sal-009')[0][2], secao('sal-009').querySelectorAll('[data-act="anexo-nb"]').length); return res"""),
          [False, "O CorrerIA não respondeu.", "Na fila: o CorrerIA manda ao Gemini Notebook", "Na fila para o Gemini Notebook",
           ["Enviado ao Gemini Notebook em 02/03", "Já estava no Gemini Notebook", "Não foi ao Gemini Notebook: o arquivo é grande", "Não foi ao Gemini Notebook", "Enviado ao Gemini Notebook em ?"], 2, "Já estava no Gemini Notebook", "Na fila para o Gemini Notebook", 0],
@@ -66,7 +66,7 @@ async def body(r, p):
         const L = { comprado_em: '2026-02-10', valor: 799.9, loja: 'Loja Exemplo', garantia_ate: '2027-02-10' };
         F('POST', '/ler$', { __erro: 'A IA não respondeu.' }); await abre(); res.push(tx('.formerr'), topo().querySelector('[data-ok]').disabled); await clica('[data-x]', 150);
         F('POST', '/ler$', {}); await abre(); res.push(tx('[data-slot="anx-ler"]'), topo().querySelector('[data-ok]').disabled); await clica('[data-x]', 150);
-        F('POST', '/ler$', { sugestoes: L }); await abre(); for (const c of topo().querySelectorAll('.anx-sug input')) c.click(); __H.length = 0; await clica('[data-ok]', 200); res.push(document.querySelectorAll('dialog[open]').length === n0, __H.length);
+        F('POST', '/ler$', { sugestoes: L }); await abre(); for (const c of topo().querySelectorAll('.attachment-sug input')) c.click(); __H.length = 0; await clica('[data-ok]', 200); res.push(document.querySelectorAll('dialog[open]').length === n0, __H.length);
         await abre(); F('PUT', '^api/items/', { __erro: 'Sem rede.' }); await clica('[data-ok]'); res.push(ultimo(), topo().querySelector('[data-ok]').disabled); Flimpa(); await clica('[data-ok]', 0); await aviso('Item atualizado com o anexo');
         const i = IT('sal-009'); res.push(i.value, i.valueAt.slice(0, 10), i.warranty, i.details); await acao(0); await aviso('Desfeito'); const v = IT('sal-009'); res.push(v.value, v.warranty || '', v.details || '');
         // o que a tela diz de um item sem valor e de um com garantia
@@ -90,8 +90,8 @@ async def body(r, p):
         F('POST', '/nota/pegar$', { sugestoes: {} }); await clica('[data-email="e2"]'); res.push(tx('[data-slot="nota"]'), tx('[data-ok]'), topo().querySelector('[data-ok]').disabled); await clica('[data-volta]'); res.push(topo().querySelectorAll('[data-email]').length);
         // a nota em arquivo: vai para os anexos; a IA não leu, e o que o e-mail dizia serve
         const g = { ...it, anexos: [{ file: 'n1', nome: 'nota.pdf', tipo: 'application/pdf', tam: 2048 }] };
-        F('POST', '/nota/pegar$', { rev: T.S.rev, item: g, guardado: 'n1', ler: 'n1', sugestoes: { loja: 'Loja Exemplo' } }); F('POST', '/anexos/n1/ler$', { __erro: 'A IA não respondeu.' }); await clica('[data-email="e1"]'); res.push(ultimo(), tx('.formerr'), topo().querySelectorAll('.anx-sug li').length);
-        F('DELETE', '/anexos/n1$', { __erro: 'Sem rede.' }); await acao(); res.push(ultimo(), IT('sal-007').anexos.length); await clica('[data-volta]'); limpaAviso(); F('POST', '/anexos/n1/ler$', { sugestoes: { valor: 2000 } }); await clica('[data-email="e1"]'); res.push(topo().querySelectorAll('.anx-sug li').length); topo().querySelector('[data-nm]').requestSubmit();
+        F('POST', '/nota/pegar$', { rev: T.S.rev, item: g, guardado: 'n1', ler: 'n1', sugestoes: { loja: 'Loja Exemplo' } }); F('POST', '/anexos/n1/ler$', { __erro: 'A IA não respondeu.' }); await clica('[data-email="e1"]'); res.push(ultimo(), tx('.formerr'), topo().querySelectorAll('.attachment-sug li').length);
+        F('DELETE', '/anexos/n1$', { __erro: 'Sem rede.' }); await acao(); res.push(ultimo(), IT('sal-007').anexos.length); await clica('[data-volta]'); limpaAviso(); F('POST', '/anexos/n1/ler$', { sugestoes: { valor: 2000 } }); await clica('[data-email="e1"]'); res.push(topo().querySelectorAll('.attachment-sug li').length); topo().querySelector('[data-nm]').requestSubmit();
         F('DELETE', '/anexos/n1$', { rev: T.S.rev, item: { ...it, anexos: [] } }); await acao(0); await aviso('Desfeito'); res.push(IT('sal-007').anexos.length);
         F('PUT', '^api/items/sal-007', (b) => ({ rev: T.S.rev, item: { ...it, value: b.value, details: b.details } })); await clica('[data-ok]', 0); await aviso('Item atualizado'); res.push(IT('sal-007').value, IT('sal-007').details);
         // fechar enquanto procura: a resposta não faz nada

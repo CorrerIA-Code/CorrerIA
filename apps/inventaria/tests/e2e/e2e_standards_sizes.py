@@ -23,14 +23,14 @@ async def body(r, p):
     # -- o Buscar: as escolhas do Filtros e do Agrupar por
     await r.open(pg, "#/buscar", ".sbar")
     if not await pg.locator(".sfilters").is_visible():
-        await pg.locator(".sbar .filtros-h").click()
+        await pg.locator(".sbar .filters-h").click()
     await pg.wait_for_selector(".sf-pick .pk")
     esc = ["14px", "500", "1.5px", "12px"]
     r.eq(await pg.evaluate(STYLE, ".sf-pick .pk:not(.on)"), esc, "as escolhas do Filtros: 500 14px, borda 1.5px, cantos 12")
-    r.eq(await pg.evaluate(STYLE, ".seg.agrupar-seg button:not([aria-pressed='true'])"), esc, "as do Agrupar por do mesmo jeito")
+    r.eq(await pg.evaluate(STYLE, ".seg.grouping-seg button:not([aria-pressed='true'])"), esc, "as do Agrupar por do mesmo jeito")
     r.eq((await pg.evaluate(STYLE, ".sf-pick .pk.on"))[1], "600", "a marcada em 600")
-    r.eq(await pg.evaluate(ICON_DEFAULT, ".sf-grupo > .sf-t"), [18, True, "8px"], "o nome do grupo com o ícone de 18 px na cor do app, 8 px até o nome")
-    r.eq(await pg.evaluate(GAP, [".sf-grupo > .sf-t", ".sf-grupo > .sf-pick"]), 8, "8 px do nome do grupo aos botões")
+    r.eq(await pg.evaluate(ICON_DEFAULT, ".sf-group > .sf-t"), [18, True, "8px"], "o nome do grupo com o ícone de 18 px na cor do app, 8 px até o nome")
+    r.eq(await pg.evaluate(GAP, [".sf-group > .sf-t", ".sf-group > .sf-pick"]), 8, "8 px do nome do grupo aos botões")
     r.check(await pg.evaluate(OVERFLOW), "390 px: nada passa da largura")
     r.eq(await pg.evaluate(CLIPPED, ".sbar button"), [], "390 px: nenhum botão cortado")
     await pg.set_viewport_size({"width": 320, "height": 800})

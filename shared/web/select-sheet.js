@@ -47,23 +47,23 @@ dialog.ss-wrap::backdrop{background:transparent;overflow:hidden;overscroll-behav
 .ss-x:focus-visible{outline:2px solid var(--ss-a);outline-offset:2px}
 .ss-x svg,.ss-opt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ss-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 12px}
-.ss-busca{position:relative;flex:none;margin:0 10px 8px}
-.ss-busca .ss-lupa{position:absolute;left:15px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--ss-mut);pointer-events:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ss-wrap .ss-busca input[type="search"]{box-sizing:border-box;display:block;width:100%;min-width:0;height:50px;min-height:50px;margin:0;padding:0 46px;border:1px solid color-mix(in srgb,var(--ss-fg) 22%,var(--ss-bg));border-radius:12px;background:color-mix(in srgb,var(--ss-fg) 6%,var(--ss-bg));box-shadow:none;color:var(--ss-fg);font:inherit;font-size:16px;line-height:normal;outline:none;-webkit-appearance:none;appearance:none}
-.ss-wrap .ss-busca input[type="search"]::placeholder{color:var(--ss-mut);opacity:1}
-.ss-wrap .ss-busca input[type="search"]:focus,.ss-wrap .ss-busca input[type="search"]:focus-visible{border-color:var(--ss-a);outline:none}
-.ss-wrap .ss-busca input[type="search"]::-webkit-search-cancel-button,.ss-wrap .ss-busca input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
-.ss-wrap .ss-limpa{position:absolute;right:7px;top:50%;width:36px;height:36px;min-height:0;margin-top:-18px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--ss-mut);display:grid;place-items:center;cursor:pointer}
-.ss-wrap .ss-limpa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.ss-wrap .ss-limpa[hidden],.ss-opt[hidden],.ss-group[hidden],.ss-nada[hidden]{display:none}
-.ss-nada{margin:0;padding:6px 22px 16px;color:var(--ss-mut);font-size:15px}
+.ss-search{position:relative;flex:none;margin:0 10px 8px}
+.ss-search .ss-magnifier{position:absolute;left:15px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--ss-mut);pointer-events:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ss-wrap .ss-search input[type="search"]{box-sizing:border-box;display:block;width:100%;min-width:0;height:50px;min-height:50px;margin:0;padding:0 46px;border:1px solid color-mix(in srgb,var(--ss-fg) 22%,var(--ss-bg));border-radius:12px;background:color-mix(in srgb,var(--ss-fg) 6%,var(--ss-bg));box-shadow:none;color:var(--ss-fg);font:inherit;font-size:16px;line-height:normal;outline:none;-webkit-appearance:none;appearance:none}
+.ss-wrap .ss-search input[type="search"]::placeholder{color:var(--ss-mut);opacity:1}
+.ss-wrap .ss-search input[type="search"]:focus,.ss-wrap .ss-search input[type="search"]:focus-visible{border-color:var(--ss-a);outline:none}
+.ss-wrap .ss-search input[type="search"]::-webkit-search-cancel-button,.ss-wrap .ss-search input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.ss-wrap .ss-clear{position:absolute;right:7px;top:50%;width:36px;height:36px;min-height:0;margin-top:-18px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:var(--ss-mut);display:grid;place-items:center;cursor:pointer}
+.ss-wrap .ss-clear svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ss-wrap .ss-clear[hidden],.ss-opt[hidden],.ss-group[hidden],.ss-nothing[hidden]{display:none}
+.ss-nothing{margin:0;padding:6px 22px 16px;color:var(--ss-mut);font-size:15px}
 .ss-group{font-size:14px;font-weight:500;line-height:1.3;color:var(--ss-mut);padding:12px 12px 4px}
 .ss-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 12px;border:0;border-radius:14px;background:transparent;color:inherit;font:inherit;font-size:16px;line-height:1.3;text-align:left;cursor:pointer}
 .ss-opt span{flex:1;min-width:0;overflow-wrap:anywhere}
-.ss-opt .ss-foto{flex:none;width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--ss-soft)}
+.ss-opt .ss-photo{flex:none;width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--ss-soft)}
 .ss-opt:focus-visible{outline:none}
-html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}
-html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
+html[data-focus="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}
+html:not([data-focus="teclado"]) .ss-wrap :focus-visible{outline:none}
 .ss-opt.on{background:var(--ss-soft);font-weight:600}
 .ss-opt.on svg{color:var(--ss-a)}
 .ss-opt:not(.on) svg{visibility:hidden}
@@ -75,7 +75,7 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
   const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
   const ICON_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   const ICON_LIST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>';
-  const ICON_LUPA = '<svg class="ss-lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  const ICON_LUPA = '<svg class="ss-magnifier" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   // sem acento nem maiúscula, os espaços juntos
   const planData = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
@@ -124,7 +124,7 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
     if (dark === null) dark = !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
     const t = (api.theme && api.theme()) || {};
     dark = t.dark ?? dark;
-    const accent = t.accent || v(["--rv-accent", "--a", "--accent", "--cor"]) || "#64b5f6";
+    const accent = t.accent || v(["--rv-accent", "--a", "--accent", "--color"]) || "#64b5f6";
     // the icon and the check of the chosen one, in the app's text color (the full one is hard to read on the light theme)
     const ink = t.accent || v(["--rv-accent-ink", "--a-text", "--accent-text"]) || accent;
     // the colors of the app's own windows, when it names them so
@@ -179,7 +179,7 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
     const by = sel.getAttribute("aria-labelledby");
     if (by && root.getElementById) by.split(/\s+/).forEach((id) => labs.push(root.getElementById(id)));
     if (sel.id && root.querySelector) labs.push(root.querySelector(`label[for="${CSS.escape(sel.id)}"]`));
-    const lab = sel.closest("label, .field, .campo");
+    const lab = sel.closest("label, .field, .form-field");
     if (lab) labs.push(lab.querySelector("label, .lbl, .flabel, .label, legend, b, span"));
     for (const l of labs) {
       const svg = l && !l.contains(sel) && l.querySelector("svg");
@@ -229,7 +229,7 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
       // a foto da opção (data-foto, o endereço; EconomIA 1.125.0: o consumível do InventarIA): a que não carrega sai
       if (o.dataset && o.dataset.foto) {
         const im = document.createElement("img");
-        Object.assign(im, { className: "ss-foto", alt: "", width: 40, height: 40, loading: "lazy", decoding: "async" });
+        Object.assign(im, { className: "ss-photo", alt: "", width: 40, height: 40, loading: "lazy", decoding: "async" });
         im.addEventListener("error", () => im.remove());
         im.src = o.dataset.foto;
         b.prepend(im);
@@ -255,13 +255,13 @@ html:not([data-foco="teclado"]) .ss-wrap :focus-visible{outline:none}
     let search = null;
     if (options.length >= BUSCA_MIN) {
       const box = document.createElement("div");
-      box.className = "ss-busca";
+      box.className = "ss-search";
       const name = (title ? `Procurar em ${title}` : "Procurar").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-      box.innerHTML = `${ICON_LUPA}<input type="search" placeholder="Procurar" aria-label="${name}" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="ss-limpa" tabindex="-1" aria-label="Limpar a busca" hidden>${ICON_X}</button>`;
+      box.innerHTML = `${ICON_LUPA}<input type="search" placeholder="Procurar" aria-label="${name}" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="ss-clear" tabindex="-1" aria-label="Limpar a busca" hidden>${ICON_X}</button>`;
       search = box.querySelector("input");
-      const clean = box.querySelector(".ss-limpa");
+      const clean = box.querySelector(".ss-clear");
       const nothingVal = document.createElement("p");
-      nothingVal.className = "ss-nada";
+      nothingVal.className = "ss-nothing";
       nothingVal.setAttribute("role", "status");
       nothingVal.textContent = "Nada com esse nome. Tente outra palavra.";
       nothingVal.hidden = true;

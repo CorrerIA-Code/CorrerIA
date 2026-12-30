@@ -42,9 +42,9 @@ async def main():
             # o Adicionar: o botão no Horário, a janela, os três horários e a volta
             await a.evaluate("(e) => e._openForm({})"); await dialog.wait_for(); await A.wait_for_timeout(400)
             await dialog.locator(".ev-title-input").fill("Jantar")
-            bt = dialog.locator("#horario-livre")
+            bt = dialog.locator("#schedule-free")
             await photo("evento", bt); await bt.click()
-            ops = dialog.locator(".livre-op"); await ops.first.wait_for()
+            ops = dialog.locator(".free-op"); await ops.first.wait_for()
             check("Ana" in await txt(dialog) and await ops.count() == 3, f"{w} px: três horários")
             await dialog.get_by_role("radio", name="2 horas").click()
             await dialog.get_by_role("radio", name="Semana que vem").click()
@@ -52,7 +52,7 @@ async def main():
             t = await txt(ops.first)
             check("20:00 – 22:00" in t, f"{w} px: depois do Curso ({t})")
             await photo("livre")
-            await photo("livre-fim", dialog.locator(".livre-lista .field-hint").last)
+            await photo("livre-fim", dialog.locator(".free-list .field-hint").last)
             await dialog.get_by_role("radio", name="Outra semana").click(); await A.wait_for_timeout(300)
             await photo("livre-outra", dialog.locator("date-pick"))
             await dialog.get_by_role("radio", name="Semana que vem").click(); await A.wait_for_timeout(400)
@@ -63,8 +63,8 @@ async def main():
             # o Mandar
             await a.evaluate("""async (e) => { const [de, ate] = [new Date(), new Date(Date.now() + 40 * 86400000)];
               for (let i = 0; i < 40; i++) { e._store.ensure(de, ate); const ev = e._store.query(de, ate).find((x) => x.summary === 'Aniversário do Davi'); if (ev) return void e._openEvent(ev); await new Promise((r) => setTimeout(r, 200)); } }""")
-            await dialog.locator("#mandar").wait_for(); await photo("ficha", dialog.locator("#mandar"))
-            await dialog.locator("#mandar").click(); zap = dialog.locator("a.btn", has_text="WhatsApp"); await zap.wait_for()
+            await dialog.locator("#send").wait_for(); await photo("ficha", dialog.locator("#send"))
+            await dialog.locator("#send").click(); zap = dialog.locator("a.btn", has_text="WhatsApp"); await zap.wait_for()
             async def msg(): return urllib.parse.unquote((await zap.get_attribute("href")).split("?text=")[1])
             check("*Aniversário do Davi*" in await msg() and "Rua das Flores, 12" in await msg() and re.search(r"calendar\.google\.com", await msg()), f"{w} px: a mensagem no link do WhatsApp")
             check("Levar roupa" not in await msg(), f"{w} px: sem as observações")

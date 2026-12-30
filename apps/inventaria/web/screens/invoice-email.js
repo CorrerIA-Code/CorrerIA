@@ -18,8 +18,8 @@ export function sugList(it0, sug) {
   const shows = (k, v) => (k === "valor" ? money(v) : k === "loja" ? v : shortDate(v));
   const NAMES = [["comprado_em", "Comprado em"], ["valor", "Valor"], ["loja", "Loja"], ...(warOn() ? [["garantia_ate", "Garantia até"]] : [])];
   const ks = NAMES.filter(([k]) => sug[k] !== undefined && sug[k] !== "");
-  return ks.length ? html`<ul class="nlist anx-sug">${ks.map(([k, t]) => html`<li><label class="nrow">${circleShape({ value: k, checked: true })}
-            <span class="anx-sug-t"><b>${t}</b><span>${shows(k, sug[k])}</span><small>${current(k)}</small></span></label></li>`)}</ul>` : "";
+  return ks.length ? html`<ul class="nlist attachment-sug">${ks.map(([k, t]) => html`<li><label class="nrow">${circleShape({ value: k, checked: true })}
+            <span class="attachment-sug-t"><b>${t}</b><span>${shows(k, sug[k])}</span><small>${current(k)}</small></span></label></li>`)}</ul>` : "";
 }
 // o Usar os marcados: grava só o que a pessoa deixou marcado e fecha a janela (com o Desfazer)
 export async function sugUse(entry, okB, id, it0, sug) {
@@ -58,7 +58,7 @@ export function openEmailInvoice(id) {
   });
   const dlg = entry.dlg, form = $("[data-nm]", dlg), slot = $('[data-slot="nota"]', dlg), okB = $("[data-ok]", dlg), back = $("[data-volta]", dlg);
   let r = null, sug = null, occasion = 0;
-  const waits = (txt) => { draw(html`<p class="muted anx-lendo"><span class="spin"></span>${txt}</p>`, slot); };
+  const waits = (txt) => { draw(html`<p class="muted attachment-reading"><span class="spin"></span>${txt}</p>`, slot); };
   const row = (m) => html`<li><button type="button" class="irow" data-email="${m.id}">${ic("mail")}<span class="ib"><span class="nm">${m.assunto || "Sem assunto"}</span>
       <span class="meta"><span class="z">${[m.de, m.dia && shortDate(m.dia)].filter(Boolean).join(" · ")}</span>${m.arquivos.length ? html`<span class="z">${m.arquivos.join(", ")}</span>` : ""}</span></span></button></li>`;
   const foot = () => { // o pé diz o que dá para fazer agora: procurar ou usar o que a nota diz
@@ -68,7 +68,7 @@ export function openEmailInvoice(id) {
   };
   const renderList = () => {
     sug = null;
-    draw(!r ? "" : r.emails.length ? html`<p class="help">Toque no e-mail da compra.</p><ul class="ilist nota-l">${r.emails.map(row)}</ul>`
+    draw(!r ? "" : r.emails.length ? html`<p class="help">Toque no e-mail da compra.</p><ul class="ilist note-l">${r.emails.map(row)}</ul>`
       : html`<p class="muted">Nada achado no seu e-mail. Procure pela loja ou pela marca.</p>`, slot);
     foot();
   };
@@ -123,7 +123,7 @@ export function openSoldAttachments(id) {
   const entry = openDialog({
     cls: "modal", label: `Anexos de ${v.name}`,
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("clip", v.name)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><div class="inews anx-vend">${attachmentsHtml(v, { vendido: true })}</div></div></div>`,
+        <div class="dlg-b"><div class="inews attachment-sale">${attachmentsHtml(v, { vendido: true })}</div></div></div>`,
   });
   entry.dlg.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) requestClose(entry, { force: true }); });
 }

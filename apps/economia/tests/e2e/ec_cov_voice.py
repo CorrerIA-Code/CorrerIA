@@ -31,8 +31,8 @@ FAKE = """() => {
     return Promise.resolve({ok: r.ok, json: () => r.ruim ? Promise.reject(new Error('json')) : Promise.resolve(r.j)}); };
   // fala por s segundos no gravador g
   window.fala = (g, s) => { const d = new Float32Array(4096).fill(0.2); for (let i = 0; i < Math.ceil(48000 * s / 4096); i++) g.node.onaudioprocess({inputBuffer: {getChannelData: () => d}}); };
-  window.msg = () => document.getElementById('fotoMsg').textContent;
-  window.ouvindo = () => document.getElementById('chatOuvindo').textContent;
+  window.msg = () => document.getElementById('photo-msg').textContent;
+  window.ouvindo = () => document.getElementById('chat-listening').textContent;
   return true; }"""
 
 
@@ -71,7 +71,7 @@ async def main():
                 const pcm = g.stop(); g.chunks = [new Float32Array(48000)]; g.length = 48000; g.stop = () => pcm; T.finishSpeech(); await dorme(80); r.push(msg(), pcm.length); }
               VOZ_RESP = {'api/voz': {ok: true, j: {texto: 'Leite de exemplo'}}, 'api/ler-lista': {ok: false, j: {}}};
               T.opensPhoto('voz'); T.startsSpeech(); await dorme(60); fala(T.REC, 1); T.finishSpeech(); await dorme(80);
-              r.push(msg(), document.getElementById('vozOuvido').textContent);
+              r.push(msg(), document.getElementById('speech-transcript').textContent);
               VOZ_RESP['api/ler-lista'] = {ok: false, ruim: true}; T.opensPhoto('voz'); T.startsSpeech(); await dorme(60); fala(T.REC, 1); T.finishSpeech(); await dorme(80);
               r.push(msg()); return r; }""")
             check(r[0] == "Sem fala para texto de exemplo." and r[1] == 16384 and r[2] == "Não consegui transcrever. Tente de novo.", f"a transcrição recusada ({r[:3]})")
@@ -82,7 +82,7 @@ async def main():
               MIC_ERRO = 'NotFoundError'; T.opensPhoto('voz'); T.startsSpeech(); await dorme(60); r.push(msg(), T.REC); MIC_ERRO = null;
               T.startsSpeech(); const g = T.REC; T.startsSpeech(); r.push(T.REC === g); await dorme(60);
               T.stopSpeech(); r.push(T.REC, T.voiceRec);
-              T.startsSpeech(); document.getElementById('vozBox').hidden = true; await dorme(60); r.push(T.REC);
+              T.startsSpeech(); document.getElementById('speech-box').hidden = true; await dorme(60); r.push(T.REC);
               T.opensPhoto('voz'); T.startsSpeech(); await dorme(60); const a = !!T.REC; history.back(); await dorme(150); r.push(a, T.REC, T.voiceRec);
               T.finishSpeech(); return r; }""")
             check(r[0] == "Não achei um microfone neste aparelho." and r[1] is None, f"o microfone que não abre ({r[:2]})")

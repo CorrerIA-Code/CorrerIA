@@ -63,7 +63,7 @@ async def body(r, p):
         T.storeFields(e); const a = await e.guard();
         e.dlg.querySelector('#ap').setAttribute('aria-pressed', 'true');
         const p = e.guard(); await new Promise((ok) => setTimeout(ok, 150));
-        const per = document.querySelector('dialog.sair[open]'); per.querySelector('[data-r="descartar"]').click();
+        const per = document.querySelector('dialog.leave[open]'); per.querySelector('[data-r="descartar"]').click();
         const b = await p; await T.requestClose(e, { force: true }); return [a, b]"""), [True, True], "guardaCampos: sem mudança fecha; com, pergunta")
 
     # as rotas
@@ -90,7 +90,7 @@ async def body(r, p):
     # o Procurar da barra lateral
     r.eq(await js("""
         T.renderSide(); T.SIDE_Q = 'nada que exista'; T.applySideFilter();
-        const v = document.querySelector('#side .side-vazio'); const vazio = v && !v.hidden;
+        const v = document.querySelector('#side .side-empty'); const vazio = v && !v.hidden;
         T.SIDE_Q = ''; T.applySideFilter(); return [vazio, v.hidden]"""), [True, True], "filtraSide: nada casa e volta")
 
     # o alto das telas

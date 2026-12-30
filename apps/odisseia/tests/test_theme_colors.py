@@ -15,7 +15,7 @@ class ThemeColors(unittest.TestCase):
         light = re.search(r':root\[data-theme="light"\] \{(.*?)\n\}', CSS, re.S).group(1)
         for theme, c in (("claro", theme_colors(CSS, dark, light)), ("escuro", theme_colors(CSS, dark))):
             behind = mix(c["card"], c["text"], 0.95)
-            for name, letter in (("good", "good"), ("terc", "terc"), ("danger", "danger-ink")):
+            for name, letter in (("good", "good"), ("third", "third"), ("danger", "danger-ink")):
                 with self.subTest(theme=theme, color=name):
                     self.assertGreaterEqual(contrast(c[name], c["card"]), 4.5)
                     self.assertGreaterEqual(contrast(c[letter], mix(c[name], behind, 0.12)), 4.5)

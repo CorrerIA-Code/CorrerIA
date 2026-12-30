@@ -2,7 +2,7 @@
 // fecha.
 export const VERSION = typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "dev";
 
-/* As janelas de adicionar e de editar (.sheet.larga, até 1280 px a partir de 1000 px); as confirmações, as listas curtas e a Conversa ficam como
+/* As janelas de adicionar e de editar (.sheet.is-wide, até 1280 px a partir de 1000 px); as confirmações, as listas curtas e a Conversa ficam como
    estão */
 export const WIDE_DIALOGS = new Set(["item", "customize", "bulk", "lista", "import", "crono"]);
 export const fieldKeyOf = (field) => {

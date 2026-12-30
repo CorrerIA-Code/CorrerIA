@@ -15,8 +15,8 @@ export const windowsStyles = css`
     overscroll-behavior: contain;
     background: var(--rv-surface);
     border-radius: 28px 28px 0 0;
-    --pe-baixo: calc(22px + env(safe-area-inset-bottom, 0px)); /* o respiro de baixo, que fica dentro do pé preso */
-    padding: 10px 20px var(--pe-baixo);
+    --footer-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); /* o respiro de baixo, que fica dentro do pé preso */
+    padding: 10px 20px var(--footer-bottom);
     scroll-padding: 76px 0 96px; /* o campo com o cursor nunca fica atrás do título nem do pé, que são fixos */
     box-shadow: var(--rv-shadow);
     animation: rv-up 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) both;
@@ -79,19 +79,19 @@ export const windowsStyles = css`
   }
   /* PADROES.md: a ação principal em verde, as escolhas na cor do app */
   .btn.primary {
-    background: var(--acao, #1a7f37);
+    background: var(--action, #1a7f37);
     color: #fff;
     font-weight: 600;
   }
   /* o Abrir tudo e o Fechar tudo da janela no cabeçalho, antes do X; numa tela estreita, só o ícone */
-  .sheet-head > .dobrar-tudo.dt-cab {
+  .sheet-head > .fold-all-button.dt-header {
     position: relative;
     flex: none;
     margin-left: auto;
   }
   /* PADROES.md: o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-  .btn.nova {
-    background: var(--nova, #c83c0a);
+  .btn.new-button {
+    background: var(--new, #c83c0a);
     border-color: transparent;
     color: #fff;
     font-weight: 600;
@@ -285,7 +285,7 @@ export const windowsStyles = css`
   /* Nas linhas de dois das Configurações o cartão tem meia largura; os dois botões dividem a linha até 280 px cada, sem sair do cartão, e o Baixar
      de cada formato fica à direita da linha */
   @media (min-width: 1000px) {    /* Para quem administra o Home Assistant são sete cartões, e o último, sozinho na linha, usa a largura toda */
-    .cfg-pares:not(.config-tudo) > #dados > #zerar {
+    .cfg-pairs:not(.config-everything) > #dados > #zerar {
       grid-column: 1 / -1;
     }
   }

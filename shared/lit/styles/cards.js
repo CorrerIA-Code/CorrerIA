@@ -10,13 +10,13 @@ export const cardsStyles = css`
     margin-bottom: 18px;
   }
   /* section headings of Sobre (the same as the other apps): icon in a soft square + big title */
-  .mais-head {
+  .more-head {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 16px 0 10px;
   }
-  .mais-head h2 {
+  .more-head h2 {
     margin: 0;
     font-family: var(--rv-display);
     font-size: 23px;
@@ -25,7 +25,7 @@ export const cardsStyles = css`
     letter-spacing: 0.005em;
     color: var(--rv-text);
   }
-  .mais-ic {
+  .more-ic {
     display: grid;
     place-items: center;
     flex: none;
@@ -38,21 +38,21 @@ export const cardsStyles = css`
   .now-cards .row.off .label {
     color: var(--rv-muted);
   }
-  .mais-ic .i {
+  .more-ic .i {
     width: 21px;
     height: 21px;
     stroke-width: 2;
   }
-  .panel.dobra.fechada > .mais-head {
+  .panel.fold.folded > .more-head {
     padding-bottom: 16px;
   }
   /* Fechado, todo cartão com título tem a mesma altura, 78 px por dentro (o respiro de 20 px, o quadrado de 38 px e o respiro de 20 px), com o
      título no meio; antes, de 64 a 89 px */
-  .panel.dobra.fechada {
+  .panel.fold.folded {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
   }
-  .mais-head + .panel-lead {
+  .more-head + .panel-lead {
     margin-top: 0;
   }
   .sec-actions {
@@ -165,7 +165,7 @@ export const cardsStyles = css`
     outline-offset: 2px;
   }
   /* PADROES.md: o Abrir tudo e o Fechar tudo (o fold-all.js), na cor do app, sem caixa, à direita */
-  .dobrar-tudo {
+  .fold-all-button {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -180,23 +180,23 @@ export const cardsStyles = css`
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .dobrar-tudo[hidden] {
+  .fold-all-button[hidden] {
     display: none;
   }
   /* PADROES.md: sem a busca ao lado, no fim de uma linha fina; escondido o botão, a linha some junto */
-  .dobrar-linha {
+  .fold-all-line {
     display: flex;
     align-items: center;
     gap: 12px;
     margin: 0 0 10px;
   }
-  .dobrar-linha::before {
+  .fold-all-line::before {
     content: "";
     flex: 1;
     height: 1px;
     background: var(--rv-line);
   }
-  .dobrar-linha:has(> .dobrar-tudo[hidden]) {
+  .fold-all-line:has(> .fold-all-button[hidden]) {
     display: none;
   }
   /* the path on the whole width (never cut, also at 320 px), Copiar under it */
@@ -283,13 +283,13 @@ export const cardsStyles = css`
       grid-template-columns: 280px 280px;
       justify-content: end;
     }
-    .cfg-pares #dados .sec-actions.two {
+    .cfg-pairs #dados .sec-actions.two {
       grid-template-columns: repeat(2, minmax(0, 280px));
     }
-    .cfg-pares #dados .sec-actions.two .btn {
+    .cfg-pairs #dados .sec-actions.two .btn {
       width: auto;
     }
-    .cfg-pares #dados .opts .btn {
+    .cfg-pairs #dados .opts .btn {
       margin-left: auto;
       max-width: 100%;
     }
@@ -323,10 +323,10 @@ export const cardsStyles = css`
     margin-top: 2px;
   }
   @media (max-width: 599px) {
-    .data-list.apagados .data-item {
+    .data-list.deleted .data-item {
       flex-wrap: wrap;
     }
-    .data-list.apagados .btn {
+    .data-list.deleted .btn {
       flex: 1 0 100%;
       margin-bottom: 4px;
     }
@@ -348,8 +348,8 @@ export const cardsStyles = css`
   .sub-box > .ai-actions {
     margin-top: 12px;
   }
-  :host(:not([data-foco="teclado"])) :focus-visible,
-  :host(:not([data-foco="teclado"])) .switch input:focus-visible + .track {
+  :host(:not([data-focus="teclado"])) :focus-visible,
+  :host(:not([data-focus="teclado"])) .switch input:focus-visible + .track {
     outline: none !important;
   }
 `;

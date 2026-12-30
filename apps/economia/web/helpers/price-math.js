@@ -115,7 +115,7 @@ export function openLink(l, cls, inside, more){
 }
 export var ICO_OPEN = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EXTERNAL_LINK)}</svg>`;
 export var IC_MEDICINE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.farmacias}</svg>`, IC_TAKE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.FILE_TEXT)}</svg>`;
-export function linkArrow(l){ return html`<span class="i-abrir">${l.achado ? 'Abrir' : 'Procurar'} <svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EXTERNAL_LINK)}</svg></span>`; }
+export function linkArrow(l){ return html`<span class="i-open">${l.achado ? 'Abrir' : 'Procurar'} <svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EXTERNAL_LINK)}</svg></span>`; }
 // O preço que não veio na última busca diz o dia em que foi visto. A última é a de todos (gerado_em) ou a só do item (o preço mais novo dele); a que
 // passa da meia-noite é uma só: 1 hora de folga. O servidor faz a mesma conta para o CorrerIA (vistos_antes)
 export function watchedAt(product, id){
@@ -125,7 +125,7 @@ export function watchedAt(product, id){
   var day = last - t > 36e5 ? fmtDaySP.format(new Date(t)) : '';
   return day && day < fmtDaySP.format(new Date(last)) ? 'visto em ' + brDate(day) : '';
 }
-export function watchedHtml(product, id, before){ var d = watchedAt(product, id); return d ? html`${before || ''}<small class="i-visto">${d}</small>` : ''; }
+export function watchedHtml(product, id, before){ var d = watchedAt(product, id); return d ? html`${before || ''}<small class="i-watched">${d}</small>` : ''; }
 export function pricesOf(product){
   var item = itemOf(product);
   if (!item || !item.precos) return [];
@@ -158,9 +158,9 @@ function partOf(product){
 export function separateBlock(x){
   var a = partOf(x.it.produto);
   return chunks(a.map(function(y){
-    return html`<p class="i-sub i-aparte num">${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-txtlink', G[y.id].nome)}${y.tam ? ' · ' + asText(y.tam) : ''} · ${brl.format(y.v)}${
-      y.online ? shippingTxt(y, true) : ''}${y.novo ? html` ${newChip(y.novo)} <span class="i-aparte-por">existe desde ${yearDate(y.novo)}: confira a loja antes de comprar</span>`
-        : html` · <span class="i-aparte-por">${PQ_SEPARATE[y.motivo] || 'tamanho não informado'}</span>`}${watchedHtml(x.it.produto, y.id, ' · ')}</p>`;
+    return html`<p class="i-sub i-aside num">${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-txtlink', G[y.id].nome)}${y.tam ? ' · ' + asText(y.tam) : ''} · ${brl.format(y.v)}${
+      y.online ? shippingTxt(y, true) : ''}${y.novo ? html` ${newChip(y.novo)} <span class="i-aside-why">existe desde ${yearDate(y.novo)}: confira a loja antes de comprar</span>`
+        : html` · <span class="i-aside-why">${PQ_SEPARATE[y.motivo] || 'tamanho não informado'}</span>`}${watchedHtml(x.it.produto, y.id, ' · ')}</p>`;
   }));
 }
 // Onde o Buscar item procurou, as lojas que não acharam nada, as que não responderam e a IA no online
@@ -173,16 +173,16 @@ function wantedTxt(product){
   var iaTxt = ia.estado === 'ok' ? mkTxt + ' pela IA' : ia.estado === 'falhou' ? 'a IA não respondeu' : ia.estado === 'desligada' ? 'online pela IA: a IA está desligada'
     : ia.estado === 'pela_api' ? '' : ia.estado === 'nenhuma' ? 'nenhuma loja online marcada (Mais › Lojas)' : 'online pela IA: desligado (Mais › Lojas)';
   var txt = [ls.join(', '), iaTxt].filter(Boolean).join(' · ');
-  return txt ? html`<p class="i-sub i-procurado">${txt}</p>` : '';
+  return txt ? html`<p class="i-sub i-searched">${txt}</p>` : '';
 }
 // Os dois num grupo recolhido, como os Similares
 export function searchedBlock(product, foot){
   var t = wantedTxt(product);
   if (!t && !foot) return '';
   var k = norm(product) + '|proc';
-  return html`<details class="i-det i-proc" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary><svg
-    class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Procurado em</summary><div
-    class="i-tam">${t}${foot ? html`<p class="i-sub i-foot">${foot}</p>` : ''}</div></details>`;
+  return html`<details class="i-detail i-searching" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary><svg
+    class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Procurado em</summary><div
+    class="i-size">${t}${foot ? html`<p class="i-sub i-foot">${foot}</p>` : ''}</div></details>`;
 }
 // O desconto fixo da loja (Mais › Lojas › Desconto: o cartão da loja, o cashback): sai do preço, não do frete, e vale em tudo (o mais barato, o
 // tamanho que compensa, o roteiro): sem um desconto pela rede, o do nome da loja (discountKey), o da loja que ainda não tem a rede: o marketplace que
@@ -221,7 +221,7 @@ export function onlineDecision(r, p, dc){
   if (!net) return '';
   if (dc && !dc.online && dc.porBase < net.v - 0.004){
     return html`<div class="i-online"><span class="dchip">Compra na loja</span><p>${'Avulso online: ' + brl.format(net.v) + ' na ' + G[net.id].nome + shippingTxt(net)}</p><p
-      class="i-nota">${dc.como + ' na ' + G[dc.id].nome + ' sai ' + brl.format(dc.porUn) + ' por ' + dc.un + '; o avulso online, ' + brl.format(net.v / dc.q0) + ' por ' + dc.un + '.'}</p></div>`;
+      class="i-note">${dc.como + ' na ' + G[dc.id].nome + ' sai ' + brl.format(dc.porUn) + ' por ' + dc.un + '; o avulso online, ' + brl.format(net.v / dc.q0) + ' por ' + dc.un + '.'}</p></div>`;
   }
   var day = function(n){ return n + (n > 1 ? ' dias' : ' dia'); };
   var row = (loose ? 'Avulso online: ' : 'Online: ') + brl.format(net.v) + ' na ' + G[net.id].nome + shippingTxt(net)
@@ -249,7 +249,7 @@ export function onlineDecision(r, p, dc){
       : net.frete ? 'Com o frete de ' + brl.format(net.frete) + ', o online sai ' + brl.format(net.v - store.v) + ' mais caro.'
       : 'Mesmo com frete grátis, o online sai ' + brl.format(net.v - store.v) + ' mais caro que na loja.';
   }
-  return html`<div class="i-online">${chip}<p>${row}</p>${note ? html`<p class="i-nota">${note}</p>` : ''}</div>`;
+  return html`<div class="i-online">${chip}<p>${row}</p>${note ? html`<p class="i-note">${note}</p>` : ''}</div>`;
 }
 // ===== Melhor tamanho: 1 L, 5 L ou 5 × 1 L? ===== 1.36.9: mes, para quem compra só para o mês. O do Outro fica como o número e a unidade («45dia»,
 // «3mes»)
@@ -287,7 +287,7 @@ export function isChoice(it, id, q, obs){
 }
 export function chooseButton(it, id, q, obs, label){
   var on = isChoice(it, id, q, obs), i = state.lista.indexOf(it);
-  return html`<button type="button" class="esc-btn" data-esc-i="${i}" data-esc-rede="${id}" data-esc-q="${q || ''}" data-esc-obs="${obs || ''}" aria-pressed="${on}" aria-label="${(on ? 'Escolhido: ' : 'Escolher: ') + label}" title="${on ? 'Sua escolha' : 'Escolher esse'}">${SVG_ESC}</button>`;
+  return html`<button type="button" class="choice-btn" data-esc-i="${i}" data-esc-rede="${id}" data-esc-q="${q || ''}" data-esc-obs="${obs || ''}" aria-pressed="${on}" aria-label="${(on ? 'Escolhido: ' : 'Escolher: ') + label}" title="${on ? 'Sua escolha' : 'Escolher esse'}">${SVG_ESC}</button>`;
 }
 export function choiceOf(it, p){  // a escolha guardada, com o preço da última busca (null se a loja não trouxe)
   var e = it.escolha; if (!e || !G[e.rede] || !isTracking(e.rede)) return null;

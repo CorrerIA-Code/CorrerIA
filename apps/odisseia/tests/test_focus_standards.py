@@ -1,7 +1,7 @@
 """Dois padrões da família e o Abrir tudo do Agora, lidos na web/, no styles.css, no keyboard-keys.js e no select-sheet.js:
 
 - «O contorno do foco só com o teclado»: o keyboard-keys.js
-  marca o jeito da última mexida no data-foco do <html>; o CSS só desenha o contorno com o teclado, e nas linhas por dentro.
+  marca o jeito da última mexida no data-focus do <html>; o CSS só desenha o contorno com o teclado, e nas linhas por dentro.
 - «Passar o mouse não pinta nada»: nenhum:hover
   pinta, fora as linhas da barra lateral.
 - No Agora, o Abrir tudo e o Fechar tudo dos cartões, como no InventarIA.
@@ -39,9 +39,9 @@ class Focus(unittest.TestCase):
     def test_o_contorno_so_com_o_teclado(self):
         css = read("styles.css")
         self.assertIn(":focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }", css)
-        self.assertIn('html:not([data-foco="teclado"]) :focus-visible,\nhtml:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !important; }', css)
-        self.assertIn(".linha:focus-visible, .side-link:focus-visible, .menu-row:focus-visible, .linha-tit > .tit:focus-visible { outline-offset: -2px; }", css)
-        self.assertIn('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
+        self.assertIn('html:not([data-focus="teclado"]) :focus-visible,\nhtml:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !important; }', css)
+        self.assertIn(".line:focus-visible, .side-link:focus-visible, .menu-row:focus-visible, .line-heading > .heading:focus-visible { outline-offset: -2px; }", css)
+        self.assertIn('html[data-focus="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
 
 
 class Mouse(unittest.TestCase):
@@ -63,8 +63,8 @@ class Now(unittest.TestCase):
     def test_o_abrir_tudo_dos_cartoes(self):
         app = fonte_da_tela()
         now = app[app.index("function screenNow()"):app.index("/* ---------- Buscar */")]
-        self.assertIn("""h = doMerge(h, html`<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`);""", now)
-        self.assertLess(now.index("agora-dobrar"), now.index('<div class="g-mosaico">${body}'), "antes dos cartões")
+        self.assertIn("""h = doMerge(h, html`<div class="fold-all-line now-fold-all"><button type="button" class="fold-all-button" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`);""", now)
+        self.assertLess(now.index("now-fold-all"), now.index('<div class="g-mosaic">${body}'), "antes dos cartões")
 
 
 if __name__ == "__main__":

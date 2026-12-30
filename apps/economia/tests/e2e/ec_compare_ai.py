@@ -42,11 +42,11 @@ async def main():
             btn = pg.locator("#cmpBtn")
             check(await btn.is_visible() and cleaned(await btn.inner_text()) == "Comparar", "o botão Comparar na barra da lista")
             # O Ver como (Completa ou Resumida) foi para o alto, como o Agrupar por; o Comparar fica embaixo, na barra da contagem
-            speakers = [await pg.locator(s).bounding_box() for s in ("#visLista", "#cmpBtn", "#listaN")]
+            speakers = [await pg.locator(s).bounding_box() for s in ("#vis-list", "#cmpBtn", "#list-n")]
             check(speakers[1]["y"] >= speakers[0]["y"] + speakers[0]["height"] and abs((speakers[1]["y"] + speakers[1]["height"] / 2) - (speakers[2]["y"] + speakers[2]["height"] / 2)) < 2,
                   f"embaixo do Ver como, na linha da contagem ({speakers})")
             # ----- Voltar do celular sai do Comparar -----
-            other_ones = "[...document.querySelectorAll('#wish details.i-outras')].map((d) => d.open)"
+            other_ones = "[...document.querySelectorAll('#wish details.i-more')].map((d) => d.open)"
             check(await pg.evaluate(other_ones) == [False, False] or await pg.evaluate(other_ones) == [False], "as Outras opções começam fechadas")
             await btn.click()
             await pg.wait_for_timeout(200)
@@ -84,12 +84,12 @@ async def main():
             await shot(pg, "comparar-marcando")
             # ----- Comparar: a conversa abre com as opções e a resposta da IA -----
             await pg.click("#cmpGo")
-            await waits(pg, "() => document.querySelectorAll('.cm.ia:not(.pensando)').length === 1")
-            me = cleaned(await pg.locator(".cm.eu").last.text_content())
+            await waits(pg, "() => document.querySelectorAll('.chat-msg-body.ai-mark:not(.thinking)').length === 1")
+            me = cleaned(await pg.locator(".chat-msg-body.from-me").last.text_content())
             check(me.startswith("Compare e diga o que vale mais a pena comprar:")
                   and "1. Peito de frango com osso 1,5 kg: R$ 14,40 (R$ 9,60/kg), em Atacado Sol" in me
                   and "2. Filé de peito de frango, 1 kg: R$ 13,00 (R$ 13,00/kg), em Mercado Azul" in me, f"a pergunta com as opções ({me})")
-            check(await pg.locator(".cm.ia").last.text_content() == "Leve o filé: sem osso, o quilo aproveitado sai mais barato.", "a resposta da IA")
+            check(await pg.locator(".chat-msg-body.ai-mark").last.text_content() == "Leve o filé: sem osso, o quilo aproveitado sai mais barato.", "a resposta da IA")
             check(REQUESTS and "Para comparar opções" in REQUESTS[-1] and "quanto custa o que se aproveita" in REQUESTS[-1], "a IA recebe como comparar")
             check(app.saved_config().get("lista") and not await pg.locator("#cmpBar").is_visible(), "o Comparar fecha ao ir para a conversa")
             await shot(pg, "comparar-conversa")

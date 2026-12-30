@@ -55,12 +55,12 @@ def screen(b, w, h, theme_name):
     a.locator(".page-title").first.wait_for()
     pg.wait_for_timeout(700)
     name = f"Comprar pilhas {w}"
-    field = a.locator(".chegar-campo")
+    field = a.locator(".arrive-field")
     place = lambda n: field.locator("button.pick", has_text=n)
     opens()
     sheet.locator("textarea[data-obrigatorio]").fill(name)
-    if sheet.locator(".det-linha").get_attribute("aria-expanded") != "true":
-        sheet.locator(".det-linha").click(); pg.wait_for_timeout(250)
+    if sheet.locator(".detail-line").get_attribute("aria-expanded") != "true":
+        sheet.locator(".detail-line").click(); pg.wait_for_timeout(250)
     field.scroll_into_view_if_needed()
     check(field.locator(".flabel").inner_text().strip() == "Quando chegar em" and [t.strip() for t in field.locator("button.pick").all_inner_texts()] == ["Casa", "Mercado", "Trabalho"], f"{tag}: um botão para cada lugar do mapa, a Casa na frente ({field.locator('button.pick').all_inner_texts()})")
     check(field.locator(".field-hint").count() == 0, f"{tag}: sem lugar, nenhuma dica")
@@ -70,7 +70,7 @@ def screen(b, w, h, theme_name):
       const s = [...f.querySelectorAll('button.pick')].map((x) => getComputedStyle(x));
       return {alto: [...new Set(b.map((x) => Math.round(x.height)))], letra: [...new Set(s.map((x) => x.fontSize))], cima: Math.round(b[0].top - l.bottom), dica: d[0].top - Math.max(...b.map((x) => x.bottom)) >= 6, entre: Math.round(d[1].top - d[0].bottom), sai: b.concat(d).some((x) => x.right > q.right + 1 || x.left < q.left - 1),
         corta: [...f.querySelectorAll('button.pick span')].some((x) => x.scrollWidth > x.clientWidth + 1), ic: [...new Set([...f.querySelectorAll('button.pick .i')].map((x) => Math.round(x.getBoundingClientRect().width)))]}; }""")
-    ref = sheet.evaluate("""(s) => { const c = [...s.querySelectorAll('.field')].find((x) => !x.matches('.chegar-campo') && x.querySelector(':scope > .chip-row .pick') && x.querySelector(':scope > .flabel') && x.getBoundingClientRect().height && x.querySelector('.pick').getBoundingClientRect().height);
+    ref = sheet.evaluate("""(s) => { const c = [...s.querySelectorAll('.field')].find((x) => !x.matches('.arrive-field') && x.querySelector(':scope > .chip-row .pick') && x.querySelector(':scope > .flabel') && x.getBoundingClientRect().height && x.querySelector('.pick').getBoundingClientRect().height);
       if (!c) return null; const p = c.querySelector('.pick').getBoundingClientRect(), l = c.querySelector('.flabel').getBoundingClientRect(); return {alto: Math.round(p.height), letra: getComputedStyle(c.querySelector('.pick')).fontSize, cima: Math.round(p.top - l.bottom)}; }""")
     check(r["alto"] == [50] and len(r["letra"]) == 1 and r["dica"] and 6 <= r["entre"] <= 14 and not r["sai"] and not r["corta"] and len(r["ic"]) <= 1, f"{tag}: botões de 50 px na largura do campo, nada cortado, a dica com espaço ({r})")
     check(ref is None or (r["letra"] == [ref["letra"]] and abs(r["cima"] - ref["cima"]) <= 1), f"{tag}: a mesma letra e o mesmo vão dos outros campos ({r}, {ref})")
@@ -78,15 +78,15 @@ def screen(b, w, h, theme_name):
     field.locator(".flabel").click(); pg.wait_for_timeout(250)
     check("· Mercado" in field.locator(".flabel").evaluate("(e) => getComputedStyle(e, '::before').content + ' ' + e.innerText + ' · ' + (e.getAttribute('data-val') || '')") and place("Mercado").is_hidden(), f"{tag}: fechado, o título diz o lugar")
     field.locator(".flabel").click(); pg.wait_for_timeout(200)
-    sheet.locator(".det-linha").click(); pg.wait_for_timeout(250)
-    check("Ao chegar em Mercado" in sheet.locator(".det-linha").inner_text(), f"{tag}: Mais detalhes fechado diz o lugar ({sheet.locator('.det-linha').inner_text()!r})")
+    sheet.locator(".detail-line").click(); pg.wait_for_timeout(250)
+    check("Ao chegar em Mercado" in sheet.locator(".detail-line").inner_text(), f"{tag}: Mais detalhes fechado diz o lugar ({sheet.locator('.detail-line').inner_text()!r})")
     sheet.locator(".btn.primary").click(); pg.wait_for_timeout(700)
     check(sheet.count() == 0 and bool(finds(name)), f"{tag}: salvo")
 
     a.evaluate("(el) => el._go('/lista/todo.casa')"); pg.wait_for_timeout(600)
     row = a.locator(".item", has_text=name).first
     row.scroll_into_view_if_needed()
-    check(row.locator(".tag.chegar").inner_text().strip() == "Mercado" and row.locator(".tag.chegar .i").count() == 1, f"{tag}: a tarefa mostra o lugar ({row.locator('.tag.chegar').inner_text()!r})")
+    check(row.locator(".tag.arrive").inner_text().strip() == "Mercado" and row.locator(".tag.arrive .i").count() == 1, f"{tag}: a tarefa mostra o lugar ({row.locator('.tag.arrive').inner_text()!r})")
     photo("lista")
 
     def goes(who, where):
@@ -101,7 +101,7 @@ def screen(b, w, h, theme_name):
     place("Trabalho").click(); pg.wait_for_timeout(200)
     photo("editar")
     sheet.locator(".btn.primary").click(); pg.wait_for_timeout(700)
-    check(row.locator(".tag.chegar").inner_text().strip() == "Mercado ou Trabalho", f"{tag}: dois lugares ({row.locator('.tag.chegar').inner_text()!r})")
+    check(row.locator(".tag.arrive").inner_text().strip() == "Mercado ou Trabalho", f"{tag}: dois lugares ({row.locator('.tag.arrive').inner_text()!r})")
     if w == 390:  # o Beto chega ao mercado: recebe, e conclui no aviso (15 minutos entre duas chegadas: uma vez só no teste)
         goes("person.beto", "Mercado")
         n = dele()
@@ -113,7 +113,7 @@ def screen(b, w, h, theme_name):
         place("Trabalho").click(); place("Mercado").click(); pg.wait_for_timeout(200)
         check(field.locator(".field-hint").count() == 0, f"{tag}: desmarcados, a dica sai")
         sheet.locator(".btn.primary").click(); pg.wait_for_timeout(700)
-        check(row.locator(".tag.chegar").count() == 0, f"{tag}: sem lugar, a etiqueta sai")
+        check(row.locator(".tag.arrive").count() == 0, f"{tag}: sem lugar, a etiqueta sai")
     check(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{tag}: nada passa da largura")
     check(not errs, f"{tag}: nenhum erro na página ({errs})")
     ctx.close()

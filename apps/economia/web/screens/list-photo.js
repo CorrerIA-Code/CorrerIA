@@ -21,44 +21,44 @@ export var ICO_MORE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenho
    um fecha os outros (e a caixa das fotos). O Voltar do celular fecha só a caixa aberta (o popstate da janela). O Escolher fotos e o Falar saem da
    janela (a câmera, os arquivos, a janela Falar) e ficam como eram. E a caixa não tem mais o Fechar: o Novo item abre sempre com tudo fechado
    (closePanels em openItemDialog), menos na volta do Falar, com o que foi dito para conferir. */
-export function panelOpen(){ return !$('fotoBox').hidden ? ($('fotoTxt').hidden ? 'fotos' : 'texto') : HIST_OPEN ? 'hist' : CODE_ID.aberto ? 'cod' : ''; }
+export function panelOpen(){ return !$('photo-box').hidden ? ($('fotoTxt').hidden ? 'fotos' : 'texto') : HIST_OPEN ? 'hist' : CODE_ID.aberto ? 'cod' : ''; }
 export function closePanels(less){
-  if (less !== 'foto' && !$('fotoBox').hidden && !HOME_VOICE) opensPhoto(false);
+  if (less !== 'foto' && !$('photo-box').hidden && !HOME_VOICE) opensPhoto(false);
   if (less !== 'hist' && HIST_OPEN){ setHISTOPEN(false); renderHist(); }
   if (less !== 'cod' && CODE_ID.aberto) openCod(false);
 }
 export function opensPhoto(mode){
   clearTimeout(readingT);
-  $('textoBtn').setAttribute('aria-expanded', String(mode === 'texto'));
+  $('text-btn').setAttribute('aria-expanded', String(mode === 'texto'));
   if (mode) closePanels('foto');
   if (mode !== 'voz') stopSpeech();
-  draw(nothing, $('fotoItens')); $('fotoAddRow').hidden = true; $('fotoMsg').textContent = ''; $('fotoLer').disabled = false;
-  $('vozBox').hidden = mode !== 'voz'; $('vozOuvido').hidden = true;
-  if (!mode){ photosSel = []; draw(nothing, $('fotoPrev')); $('fotoTxt').value = ''; $('fotoBox').hidden = true; return; }
+  draw(nothing, $('photo-items')); $('photo-add-row').hidden = true; $('photo-msg').textContent = ''; $('photo-read').disabled = false;
+  $('speech-box').hidden = mode !== 'voz'; $('speech-transcript').hidden = true;
+  if (!mode){ photosSel = []; draw(nothing, $('photo-prev')); $('fotoTxt').value = ''; $('photo-box').hidden = true; return; }
   var text = mode === 'texto';
   if (text || mode === 'voz') photosSel = [];
-  $('fotoBox').hidden = false; $('fotoTxt').hidden = !text; $('fotoLer').hidden = mode === 'voz';
-  if (mode === 'voz'){ draw(nothing, $('fotoPrev')); $('fotoPrev').hidden = true; setVoiceRec('off'); renderRecording(); return; }
+  $('photo-box').hidden = false; $('fotoTxt').hidden = !text; $('photo-read').hidden = mode === 'voz';
+  if (mode === 'voz'){ draw(nothing, $('photo-prev')); $('photo-prev').hidden = true; setVoiceRec('off'); renderRecording(); return; }
   renderPhotos();
   if (text) $('fotoTxt').focus();
 }
 function renderPhotos(){
-  var n = photosSel.length, el = $('fotoPrev');
+  var n = photosSel.length, el = $('photo-prev');
   el.hidden = !n;
-  draw(chunks([photosSel.map(function(u, i){ return html`<div class="foto-th"><img src="${u}" alt="Foto ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="foto-rm" data-i="${i}" aria-label="Tirar a foto ${i + 1}">×</button></div>`; }), n && n < MAX_PHOTO_COUNT ? html`<label class="foto-add" for="fotoArq">${ICO_MORE}Mais fotos</label>` : '']), el);
+  draw(chunks([photosSel.map(function(u, i){ return html`<div class="photo-th"><img src="${u}" alt="Foto ${i + 1}" width="96" height="96" decoding="async"><button type="button" class="photo-rm" data-i="${i}" aria-label="Tirar a foto ${i + 1}">×</button></div>`; }), n && n < MAX_PHOTO_COUNT ? html`<label class="photo-add" for="photo-file">${ICO_MORE}Mais fotos</label>` : '']), el);
   if (!$('fotoTxt').hidden) return;
-  $('fotoLer').disabled = !n;
-  var msg = $('fotoMsg'); msg.className = 'hint';
+  $('photo-read').disabled = !n;
+  var msg = $('photo-msg'); msg.className = 'hint';
   msg.textContent = n >= MAX_PHOTO_COUNT ? ('Limite de ' + MAX_PHOTO_COUNT + ' fotos atingido.') : '';
 }
-$('fotoPrev').addEventListener('click', function(e){
-  var b = e.target.closest('.foto-rm'); if (!b) return;
+$('photo-prev').addEventListener('click', function(e){
+  var b = e.target.closest('.photo-rm'); if (!b) return;
   photosSel.splice(Number(b.dataset.i), 1);
   if (!photosSel.length){ opensPhoto(false); return; }  // Sem o Fechar, a caixa sai com a última foto
-  draw(nothing, $('fotoItens')); $('fotoAddRow').hidden = true;
+  draw(nothing, $('photo-items')); $('photo-add-row').hidden = true;
   renderPhotos();
 });
-$('textoBtn').addEventListener('click', function(){ opensPhoto(panelOpen() === 'texto' ? false : 'texto'); });
+$('text-btn').addEventListener('click', function(){ opensPhoto(panelOpen() === 'texto' ? false : 'texto'); });
 export function shrinks(f, side, q){  // Lado e q, para a foto de um item
   return new Promise(function(ok, failure){
     var url = URL.createObjectURL(f), img = new Image();
@@ -72,9 +72,9 @@ export function shrinks(f, side, q){  // Lado e q, para a foto de um item
     img.src = url;
   });
 }
-$('fotoArq').addEventListener('change', function(){
-  var inp = this, msg = $('fotoMsg');
-  if ($('fotoBox').hidden || !$('fotoTxt').hidden) photosSel = [];
+$('photo-file').addEventListener('change', function(){
+  var inp = this, msg = $('photo-msg');
+  if ($('photo-box').hidden || !$('fotoTxt').hidden) photosSel = [];
   var allItems = [].slice.call(inp.files || []), fileList = allItems.slice(0, MAX_PHOTO_COUNT - photosSel.length);
   if (allItems.length > fileList.length) toast('Até ' + MAX_PHOTO_COUNT + ' fotos por leitura');
   if (!fileList.length){ inp.value = ''; return; }
@@ -103,53 +103,53 @@ function qtyRead(t){
   return {n:1, medida:/\d|^mei[oa]\b/i.test(t) ? t : ''};
 }
 function qtyRow(n, name){
-  return html`<span class="qtd" role="group" aria-label="Quantidade de ${name}"><button type="button" class="ghost qtd-b" data-fq="-1" aria-label="Menos" ?disabled=${live(n <= 1)}>−</button><b
-    class="num" aria-live="polite" .textContent=${live(String(n))}></b><button type="button" class="ghost qtd-b" data-fq="1" aria-label="Mais" ?disabled=${live(n >= 99)}>+</button></span>`;
+  return html`<span class="quantity" role="group" aria-label="Quantidade de ${name}"><button type="button" class="ghost quantity-b" data-fq="-1" aria-label="Menos" ?disabled=${live(n <= 1)}>−</button><b
+    class="num" aria-live="polite" .textContent=${live(String(n))}></b><button type="button" class="ghost quantity-b" data-fq="1" aria-label="Mais" ?disabled=${live(n >= 99)}>+</button></span>`;
 }
-$('fotoItens').addEventListener('click', function(e){
+$('photo-items').addEventListener('click', function(e){
   var b = e.target.closest('[data-fq]'); if (!b) return;
   var g = b.parentNode, n = Math.max(1, Math.min(99, Number(g.querySelector('b').textContent) + Number(b.dataset.fq)));
   g.querySelector('b').textContent = n; g.firstElementChild.disabled = n <= 1; g.lastElementChild.disabled = n >= 99;
 });
 export function showRead(items){
-  var msg = $('fotoMsg');
+  var msg = $('photo-msg');
   items = arr(items).map(function(i){
     var n = String(i.produto || '').trim(), q = qtyRead(i.quantidade), already = state.lista.some(function(x){ return norm(x.produto) === norm(n); });
     if (n && !already && q.medida && norm(n).indexOf(norm(q.medida)) < 0) n += ' ' + q.medida;
     return {produto:n, qtd:q.n, ja:already, casa:!already && (i.em_casa || homeOf(n)) || null, escola:!already && i.escola === true, alergia:!already && i.alergia || null};
   })
     .filter(function(i){ return i.produto; });
-  if (!items.length){ msg.className = 'hint err'; msg.textContent = 'Não achei itens de compra. Tente outra foto ou cole a mensagem.'; draw(nothing, $('fotoItens')); $('fotoAddRow').hidden = true; return; }
+  if (!items.length){ msg.className = 'hint err'; msg.textContent = 'Não achei itens de compra. Tente outra foto ou cole a mensagem.'; draw(nothing, $('photo-items')); $('photo-add-row').hidden = true; return; }
   msg.className = 'hint ok'; msg.textContent = (items.length > 1 ? 'Achei ' + items.length + ' itens.' : 'Achei 1 item.') + ' Confira, ajuste o nome se precisar e adicione.'
     + (items.some(function(i){ return i.escola; }) ? ' O material de uso coletivo é por conta da escola (Lei 12.886/2013).' : '');
   draw(chunks(items.map(function(i){
     return html`<li><input type="checkbox" class="circle" ?disabled=${i.ja} .checked=${live(!!(i.ja ? false : !i.casa))} aria-label="Adicionar ${i.produto}"><textarea
       class="field grow" rows="1" ?disabled=${i.ja} aria-label="Nome do item" .value=${valorVivo(i.produto)}></textarea>${
       i.ja ? html`<span class="chip">Já na lista</span>` : qtyRow(i.qtd, i.produto)}${
-      i.casa ? html`<p class="foto-nota">${i.casa.txt + (i.casa.quais ? ' (' + i.casa.quais + ')' : '')}.</p>` : ''}${
-      i.escola ? html`<p class="foto-nota av">A escola não pode pedir.</p>` : ''}${
-      i.alergia ? html`<p class="foto-nota${i.alergia.tipo === 'tem' ? ' av' : ''}">${i.alergia.txt}</p>` : ''}</li>`;
-  })), $('fotoItens'));
-  $('fotoAddRow').hidden = !items.some(function(i){ return !i.ja; });
+      i.casa ? html`<p class="photo-note">${i.casa.txt + (i.casa.quais ? ' (' + i.casa.quais + ')' : '')}.</p>` : ''}${
+      i.escola ? html`<p class="photo-note notice-panel">A escola não pode pedir.</p>` : ''}${
+      i.alergia ? html`<p class="photo-note${i.alergia.tipo === 'tem' ? ' notice-panel' : ''}">${i.alergia.txt}</p>` : ''}</li>`;
+  })), $('photo-items'));
+  $('photo-add-row').hidden = !items.some(function(i){ return !i.ja; });
 }
 export function waitReading(id, n){
   readingT = setTimeout(function(){
     fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
       if (j.status === 'lendo' && n < 120) return waitReading(id, n + 1);
-      $('fotoLer').disabled = false;
-      if (voiceRec === 'lendo'){ setVoiceRec('off'); $('vozBox').hidden = j.status === 'pronto'; renderRecording(); }
+      $('photo-read').disabled = false;
+      if (voiceRec === 'lendo'){ setVoiceRec('off'); $('speech-box').hidden = j.status === 'pronto'; renderRecording(); }
       if (j.status === 'pronto') showRead(j.itens);
-      else { $('fotoMsg').className = 'hint err'; $('fotoMsg').textContent = j.erro || 'A leitura demorou demais. Tente de novo.'; }
-    }).catch(function(){ if (n < 120) waitReading(id, n + 1); else $('fotoLer').disabled = false; });
+      else { $('photo-msg').className = 'hint err'; $('photo-msg').textContent = j.erro || 'A leitura demorou demais. Tente de novo.'; }
+    }).catch(function(){ if (n < 120) waitReading(id, n + 1); else $('photo-read').disabled = false; });
   }, 1500);
 }
-$('fotoLer').addEventListener('click', function(){ readNow(); });
+$('photo-read').addEventListener('click', function(){ readNow(); });
 function readNow(){
-  var txt = $('fotoTxt').hidden ? '' : $('fotoTxt').value.trim(), msg = $('fotoMsg'), b = $('fotoLer');
+  var txt = $('fotoTxt').hidden ? '' : $('fotoTxt').value.trim(), msg = $('photo-msg'), b = $('photo-read');
   if (!photosSel.length && !txt){ msg.className = 'hint err'; msg.textContent = 'Cole o texto da mensagem.'; return; }
   msg.className = 'hint'; msg.textContent = photosSel.length ? 'A IA está lendo ' + (photosSel.length > 1 ? 'as fotos…' : 'a foto…') : 'A IA está lendo…'; travar(b);
   if (MODE !== 'addon'){
-    readingT = setTimeout(function(){ b.disabled = false; showRead(sampleReading(txt)); if ($('fotoItens').children.length) msg.textContent += ' No Home Assistant, a sua IA lê a foto de verdade.'; }, 900);
+    readingT = setTimeout(function(){ b.disabled = false; showRead(sampleReading(txt)); if ($('photo-items').children.length) msg.textContent += ' No Home Assistant, a sua IA lê a foto de verdade.'; }, 900);
     return;
   }
   fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagens:photosSel, texto:txt})})

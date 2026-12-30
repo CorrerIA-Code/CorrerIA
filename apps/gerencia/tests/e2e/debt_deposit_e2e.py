@@ -34,10 +34,10 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{SP}/shots/aporte-divida.png')
     pg.click('#nav [data-v="caixa"]'); pg.wait_for_timeout(400)
     if pg.locator('[data-a="cx-modo"][data-v="lista"]:not(.on)').count(): pg.click('[data-a="cx-modo"][data-v="lista"]'); pg.wait_for_timeout(300)
-    row = pg.locator('.lanc:has-text("Aporte nos investimentos")').first.inner_text()
+    row = pg.locator('.entry:has-text("Aporte nos investimentos")').first.inner_text()
     has(row, 'Investimentos · Banco Coral · Ana · fixo', 'neste mês: o aporte fixo do exemplo, na conta do Banco Coral')
     pg.click('[data-a="cx-mes"][data-v="-1"]'); pg.wait_for_timeout(400)
-    row = pg.locator('.lanc:has-text("Aporte nos investimentos")')
+    row = pg.locator('.entry:has-text("Aporte nos investimentos")')
     is_equal(row.count(), 1, 'no mês passado, o aporte aparece na lista')
     if row.count():
         has(row.first.inner_text(), 'Atrasado', 'no mês passado, o aporte não aplicado está Atrasado')

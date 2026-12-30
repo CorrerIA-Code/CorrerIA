@@ -47,9 +47,9 @@ describe("busca: o campo", () => {
     const p = new Panel();
     let h = brands(field(p));
     assert.match(h, /placeholder="Procurar" aria-label="Procurar item"/);
-    assert.match(h, /id="busca-itens" type="search"/);
-    assert.doesNotMatch(h, /busca-x/, "vazio: sem o X");
-    assert.doesNotMatch(h, /busca-linha/, "sem o que vai ao lado, só o campo");
+    assert.match(h, /id="search-itens" type="search"/);
+    assert.doesNotMatch(h, /search-x/, "vazio: sem o X");
+    assert.doesNotMatch(h, /search-line/, "sem o que vai ao lado, só o campo");
     ofField(field(p), "input")({ target: { value: "pão" } });
     assert.deepEqual(p._search, { itens: "pão" });
     h = brands(field(p));
@@ -77,12 +77,12 @@ describe("busca: o campo", () => {
 
   it("o que vai ao lado fica na mesma linha; a busca sem resultado diz o que fazer, só procurando e quando pedido", () => {
     const p = new Panel();
-    const side = html`<button class="dobrar-tudo"></button>`;
-    assert.match(brands(p._searchField("config", "Procurar nas configurações", true, side)), /<div class="busca-linha"><div class="busca-rapida">.*<button class="dobrar-tudo"><\/button><\/div>/s);
-    assert.doesNotMatch(brands(p._searchField("config", "x", true)), /busca-nada/, "sem nada escrito, sem o aviso");
+    const side = html`<button class="fold-all-button"></button>`;
+    assert.match(brands(p._searchField("config", "Procurar nas configurações", true, side)), /<div class="search-line"><div class="search-quick">.*<button class="fold-all-button"><\/button><\/div>/s);
+    assert.doesNotMatch(brands(p._searchField("config", "x", true)), /search-nothing/, "sem nada escrito, sem o aviso");
     p._search = { config: "tema", itens: "pão" };
-    assert.match(brands(p._searchField("config", "x", true)), /class="busca-nada" role="status"[^>]*><p>Nada com esse nome\. Tente outra palavra\.<\/p>/);
-    assert.doesNotMatch(brands(p._searchField("config", "x")), /busca-nada/, "sem o nada, sem o aviso");
+    assert.match(brands(p._searchField("config", "x", true)), /class="search-nothing" role="status"[^>]*><p>Nada com esse nome\. Tente outra palavra\.<\/p>/);
+    assert.doesNotMatch(brands(p._searchField("config", "x")), /search-nothing/, "sem o nada, sem o aviso");
   });
 
   it("o Limpar embaixo da frase: tira só a busca dela, ou o que a tela pedir", () => {
@@ -93,7 +93,7 @@ describe("busca: o campo", () => {
     let didClean = 0;
     buttonsOf(p._searchNothing("", "", () => didClean++)).find((b) => /Limpar/.test(b.texto || b.text || "")).fn();
     assert.equal(didClean, 1);
-    assert.match(brands(p._searchNothing("config", "config-nada")), /id="config-nada"[^>]* hidden/, "a das Configurações começa escondida: quem mostra é a tela");
+    assert.match(brands(p._searchNothing("config", "config-nothing")), /id="config-nothing"[^>]* hidden/, "a das Configurações começa escondida: quem mostra é a tela");
   });
 
   it("ao sair da tela, a busca acaba; sem busca, nada muda", () => {
@@ -134,7 +134,7 @@ describe("busca: os cartões das Configurações", () => {
     const root = pg.html(`<div class="page">
       <section class="panel" id="tema"><h2>Tema</h2><p>Sistema, Claro e Escuro</p><div class="panel" id="dentro">Cor do dia</div></section>
       <section class="panel" id="dados"><h2>Dados</h2><p>Criar backup</p></section></div>`);
-    const outside = (id) => root.querySelector(`#${id}`).hasAttribute("data-busca-fora");
+    const outside = (id) => root.querySelector(`#${id}`).hasAttribute("data-search-outside");
     const p = new Panel();
     p._search = { config: "TEMA" };
     assert.equal(p._searchCards(root, "config"), true);
@@ -155,9 +155,9 @@ describe("busca: os cartões das Configurações", () => {
   });
 
   it("o estilo esconde o que não casa e tira o X do próprio campo (o app desenha o dele)", () => {
-    assert.match(searchStyles, /\[data-busca-fora\] \{ display: none !important; \}/);
+    assert.match(searchStyles, /\[data-search-outside\] \{ display: none !important; \}/);
     assert.match(searchStyles, /::-webkit-search-cancel-button \{ display: none; \}/);
-    assert.match(searchStyles, /::highlight\(busca-rapida\)/);
+    assert.match(searchStyles, /::highlight\(search-quick\)/);
   });
 
   it("realcarBusca é o do keyboard-keys.js; sem ele, nada", () => {

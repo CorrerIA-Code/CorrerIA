@@ -190,10 +190,10 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
           : !f.list.length
             ? html`<p class="sheet-note top">Nenhuma versão desta folha. A primeira aparece quando ela mudar depois de uma hora parada.</p>`
             : f.list.map(
-                (v) => html`<div class="versao">
+                (v) => html`<div class="version">
                   <div class="data-item"><div><b>${this._dateTime(v.em)}</b></div>
                     <button class="btn outline sm" aria-label="Voltar a ${this._dateTime(v.em)}" @click=${() => this._rollbackVersion(f.page, v)}>${icon("archive-restore")}Voltar a esta</button></div>
-                  <div class="versao-txt" tabindex="0" role="group" aria-label="Texto de ${this._dateTime(v.em)}">${linksToText(v.text)}</div>
+                  <div class="version-txt" tabindex="0" role="group" aria-label="Texto de ${this._dateTime(v.em)}">${linksToText(v.text)}</div>
                 </div>`,
               )}
     `;

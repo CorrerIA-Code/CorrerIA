@@ -76,13 +76,13 @@ function emailSummary(it) {
 export function emailNotices() {
   return pendingEmails().map(it => {
     const t = it.estado === 'conferir' ? totalEmail(it) : 0;
-    const cls = it.estado === 'erro' ? ' alerta' : it.estado === 'senha' ? ' neutro' : ' terc';
+    const cls = it.estado === 'erro' ? ' warning' : it.estado === 'senha' ? ' neutro' : ' third';
     return { n: it.estado === 'lendo' ? 0 : 1, html: html`<button class="op" data-a="email-abrir" data-v="${it.id}" ?disabled=${it.estado === 'lendo'}><div class="op-ic${cls}">${ic(it.estado === 'senha' ? 'lock' : it.estado === 'erro' ? 'alert' : ofPhone(it) ? 'card' : ofBankStatement(it) ? 'bank' : doEmail(it) ? 'mail' : 'chat')}</div>
       <div class="op-t">${ofPhone(it) ? html`<b>Compras do cartão</b><span>Para conferir · ${emailSummary(it)}</span>`
         : ofBankStatement(it) ? (it.estado === 'erro' ? html`<b>${it.de} ${it.vence ? 'vai parar' : 'parou'}</b><span>${it.erro}</span>` : html`<b>Extrato ${it.de}</b><span>${it.assunto || 'Para conferir'} · ${emailSummary(it)}</span>`)
         : doEmail(it) ? html`<b>Fatura ${it.de || it.endereco}</b><span>Por e-mail · ${emailSummary(it)}</span>`
         : html`<b>Enviado por ${it.de}</b><span>Pelo WhatsApp · ${emailSummary(it)}</span>`}</div>
-      ${t > 0 ? html`<div class="op-n">${brl(t, 0)}</div>` : ''}${it.estado === 'lendo' ? html`<span class="giro peq"></span>` : ic('chev', 'chev')}</button>` };
+      ${t > 0 ? html`<div class="op-n">${brl(t, 0)}</div>` : ''}${it.estado === 'lendo' ? html`<span class="turnover small"></span>` : ic('chev', 'chev')}</button>` };
   });
 }
 // tocar no aviso: a conferência do que a IA leu; com senha, o PDF com o campo da senha; com erro, lê de novo
@@ -124,20 +124,20 @@ export function emailCard() {
   else h = doMerge(h, html`<div class="status${C.every(c => c.ok) && E.conectada ? '' : ' manual'}">${C.map(c => asText(c.nome) + (c.ok ? '' : ' (com erro no Home Assistant)')).join(' · ')}${E.conectada ? '' : ' · conectando…'}</div>`,
     searchEmail(E));
   const src = a.email_de || [];
-  h = doMerge(h, html`<div class="campo email-campo"><label for="email-de">${ic('user', 'ic-s')}De quem</label>
-    ${src.length ? html`<div class="chips email-de">${src.map(r => html`<button class="chip on" data-a="email-de-rm" data-v="${r}" aria-label="Tirar ${r}">${r}${ic('x', 'ic-s')}</button>`)}</div>` : ''}
-    <div class="email-add"><input id="email-de" class="inp" placeholder="Ex.: bancoazul.com.br" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" enterkeyhint="done"><button class="btn nova" data-a="email-de-add">${ic('plus')}Adicionar</button></div>
-    <div class="ajuda">${src.length ? 'Só os e-mails desses remetentes.' : 'Sem nenhum, os e-mails com PDF e “fatura”, “boleto”, “recibo” ou “assinatura” no assunto.'}</div></div>`);
+  h = doMerge(h, html`<div class="form-field email-field"><label for="email-from">${ic('user', 'ic-s')}De quem</label>
+    ${src.length ? html`<div class="chips email-from">${src.map(r => html`<button class="chip on" data-a="email-de-rm" data-v="${r}" aria-label="Tirar ${r}">${r}${ic('x', 'ic-s')}</button>`)}</div>` : ''}
+    <div class="email-add"><input id="email-from" class="inp" placeholder="Ex.: bancoazul.com.br" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" enterkeyhint="done"><button class="btn new-button" data-a="email-de-add">${ic('plus')}Adicionar</button></div>
+    <div class="help-text">${src.length ? 'Só os e-mails desses remetentes.' : 'Sem nenhum, os e-mails com PDF e “fatura”, “boleto”, “recibo” ou “assinatura” no assunto.'}</div></div>`);
   // as regras: os fixos à vista; Nunca considerar e os e-mails ignorados ficam no fim, recolhidos
   const R = a.email_remetentes || [], ruleDef = r => html`<div class="email-l"><span><b>${r.de}</b>
       <small>${r.acao === 'nunca' ? 'Nunca considerar' : 'Fixo: ' + asText((S.d.recorrencias.find(x => x.id === r.fixo) || {}).descricao || 'que saiu')}</small></span>
       <button class="icbtn" data-a="email-regra-rm" data-v="${r.de}" tabindex="-1" aria-label="Tirar a regra de ${r.de}">${ic('trash', 'ic-s')}</button></div>`;
   const pinned = R.filter(r => r.acao === 'fixo'), never = R.filter(r => r.acao === 'nunca');
-  h = doMerge(h, pinned.length ? html`<div class="campo email-regras"><div class="lbl">${ic('users', 'ic-s')}Remetentes</div>${pinned.map(ruleDef)}</div>` : '');
+  h = doMerge(h, pinned.length ? html`<div class="form-field email-rules"><div class="lbl">${ic('users', 'ic-s')}Remetentes</div>${pinned.map(ruleDef)}</div>` : '');
   const allItems = ((E && E.itens) || []).filter(doEmail), L = allItems.filter(x => x.estado !== 'ignorado').slice(0, 5), ign = allItems.filter(x => x.estado === 'ignorado').slice(0, 10);
-  h = doMerge(h, L.length ? html`<h3 class="ia-sec">Recebidos</h3><div class="emails">${L.map(emailRow)}</div>` : '');
+  h = doMerge(h, L.length ? html`<h3 class="ai-sec">Recebidos</h3><div class="emails">${L.map(emailRow)}</div>` : '');
   h = doMerge(h, collapsed('email-ignorados', 'Ignorados', ign.length, html`<div class="emails">${ign.map(emailRow)}</div>`),
-    collapsed('email-nunca', 'Nunca considerar', never.length, html`<div class="email-regras">${never.map(ruleDef)}</div>`));
+    collapsed('email-nunca', 'Nunca considerar', never.length, html`<div class="email-rules">${never.map(ruleDef)}</div>`));
   return html`<section class="card" id="email">${h}</section>`;
 }
 /* A compra do cartão pelo aviso do banco. O celular Android conta à casa o último aviso dos aplicativos que a pessoa escolheu nele; a compra aprovada
@@ -145,9 +145,9 @@ export function emailCard() {
 const noticeOption = (list, value, empty) => html`<option value="" .selected=${live(!value)}>${empty}</option>${list.map(x => html`<option value="${x.id}" .selected=${live(x.id === value)}>${x.name}</option>`)}`;
 function noticeSensor(x, people) {
   const now = x.sumiu ? 'O sensor não existe mais. Desligue e escolha outro.' : merge([x.on ? '' : 'Sugestão', x.pessoa, x.agora ? noticeText(x.agora) : 'Sem aviso agora']);
-  return html`<div class="linha-sw"><div>${rowTitle('smartphone', x.nome)}<span>${now}</span></div>
+  return html`<div class="line-sw"><div>${rowTitle('smartphone', x.nome)}<span>${now}</span></div>
       <button class="sw${x.on ? ' on' : ''}" data-a="compra-cel" data-k="${x.ent}" role="switch" aria-checked="${!!x.on}" aria-label="${x.nome}"></button></div>
-    ${x.on && !x.dono && !x.sumiu && people.length ? html`<div class="campo">${fieldLabel('user', 'De quem é', 'compra-de-' + x.ent)}<select class="inp" id="compra-de-${x.ent}" data-notice-owner="${x.ent}">${noticeOption(people.map(p => ({ id: p, name: p })), x.pessoa, 'Não dizer')}</select></div>` : ''}`;
+    ${x.on && !x.dono && !x.sumiu && people.length ? html`<div class="form-field">${fieldLabel('user', 'De quem é', 'purchase-from-' + x.ent)}<select class="inp" id="purchase-from-${x.ent}" data-notice-owner="${x.ent}">${noticeOption(people.map(p => ({ id: p, name: p })), x.pessoa, 'Não dizer')}</select></div>` : ''}`;
 }
 export function chooseNoticeSensor(sensor, use, owner = '') {
   persist(d => { const { [sensor]: _, ...others } = d.ajustes.compras_sensores || {}; d.ajustes.compras_sensores = use ? { ...others, [sensor]: owner } : others; }).then(ok => { if (ok) loadEmails(); });
@@ -161,21 +161,21 @@ export function shoppingCard() {
   if (!on) return html`<section class="card" id="compras">${h}</section>`;
   if (!C) h = doMerge(h, missingCard('emails') || html`<div class="status manual">Procurando os sensores…</div>`);
   else if (!C.sensores) h = doMerge(h, html`<div class="status manual">Não consegui ver os sensores ${ofHome().ha ? 'do Home Assistant' : 'da casa'}.</div>`);
-  else if (L.length || others.length) h = doMerge(h, html`<div class="sub-op">${L.map(x => noticeSensor(x, C.pessoas || []))}${others.length ? html`<div class="campo">${fieldLabel('plus', 'Outro sensor', 'compra-outro')}<select class="inp" id="compra-outro" data-notice-sensor>${noticeOption(others.map(x => ({ id: x.ent, name: merge([x.nome, x.agora ? noticeText(x.agora).slice(0, 40) : '']) })), '', 'Escolha')}</select></div>` : ''}</div>`);
-  const steps = !ofHome().ha ? html`<ol class="passos"><li>No celular Android, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os módulos usam</b>.</li>
+  else if (L.length || others.length) h = doMerge(h, html`<div class="sub-op">${L.map(x => noticeSensor(x, C.pessoas || []))}${others.length ? html`<div class="form-field">${fieldLabel('plus', 'Outro sensor', 'purchase-other')}<select class="inp" id="purchase-other" data-notice-sensor>${noticeOption(others.map(x => ({ id: x.ent, name: merge([x.nome, x.agora ? noticeText(x.agora).slice(0, 40) : '']) })), '', 'Escolha')}</select></div>` : ''}</div>`);
+  const steps = !ofHome().ha ? html`<ol class="instructions"><li>No celular Android, no aplicativo CorrerIA, abra <b>A sua conta › Este celular › Escolher o que os módulos usam</b>.</li>
       <li>Ligue <b>Compras do cartão</b> e deixe o aplicativo ler os avisos.</li>
       <li>Em <b>Escolher os bancos</b>, marque só os aplicativos dos bancos.</li>
-      <li>Depois do próximo aviso do banco, o celular aparece aqui como sugestão. Ligue a chave dele.</li></ol>` : html`<ol class="passos"><li>No celular Android, abra o app do Home Assistant em <b>Configurações › Aplicativo complementar › Gerenciar sensores</b>.</li>
+      <li>Depois do próximo aviso do banco, o celular aparece aqui como sugestão. Ligue a chave dele.</li></ol>` : html`<ol class="instructions"><li>No celular Android, abra o app do Home Assistant em <b>Configurações › Aplicativo complementar › Gerenciar sensores</b>.</li>
       <li>Ligue <b>Última notificação</b> e deixe o app ler os avisos.</li>
       <li>Na lista de permissão desse sensor, marque só os aplicativos dos bancos.</li>
       <li>Depois do próximo aviso do banco, o celular aparece aqui como sugestão. Ligue a chave dele.</li></ol>`;
-  h = doMerge(h, (C && C.sensores) ? (L.length ? collapsed('compras-como', 'Outro celular', 1, steps, 'plus', false) : html`<div class="passos-box"><b>Como configurar</b>${steps}</div>`) : '', learnedNotices());
+  h = doMerge(h, (C && C.sensores) ? (L.length ? collapsed('compras-como', 'Outro celular', 1, steps, 'plus', false) : html`<div class="instructions-box"><b>Como configurar</b>${steps}</div>`) : '', learnedNotices());
   return html`<section class="card" id="compras">${h}</section>`;
 }
 /* O extrato que chega sozinho, pelo Open Finance. A pessoa liga os bancos no Meu Pluggy e cola aqui as chaves e o código de cada banco; o que é novo
    entra no Agora, na conferência do extrato em arquivo. As chaves ficam no servidor (só o fim volta). */
 function fieldOF(k, iconName, title, hint, secret) {
-  return html`<div class="campo">${fieldLabel(iconName, title, 'of-' + k)}
+  return html`<div class="form-field">${fieldLabel(iconName, title, 'of-' + k)}
     <input class="inp" id="of-${k}" data-of="${k}" type=${secret ? 'password' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo((S.ofRasc || {})[k] || '')} placeholder="${hint}"></div>`;
 }
 export function openFinanceCard() {
@@ -188,24 +188,24 @@ export function openFinanceCard() {
   if (!B) return html`<section class="card" id="openfinance">${h}${missingCard('emails') || html`<div class="status manual">Carregando…</div>`}</section>`;
   const myOne = site('https://meu.pluggy.ai', 'Meu Pluggy'), code = 'O itemId, em Acesso à API';
   if (!B.tem && !owner) return html`<section class="card" id="openfinance">${h}<div class="status manual">Nenhum banco ligado.</div>${KEYS_SOLO}</section>`;
-  if (!B.tem) return html`<section class="card" id="openfinance">${h}<div class="passos-box"><b>Como configurar</b><ol class="passos">
+  if (!B.tem) return html`<section class="card" id="openfinance">${h}<div class="instructions-box"><b>Como configurar</b><ol class="instructions">
       <li>Abra o ${myOne}, crie a sua conta e ligue os seus bancos. A Pluggy lê o extrato com a sua autorização e passa para o GerencIA.</li>
       <li>Lá, em <b>Acesso à API</b>, ligue o acesso e escolha os bancos.</li>
       <li>Copie o Client ID, o Client Secret e o itemId de um banco e cole aqui.</li></ol></div>
     ${fieldOF('id', 'key', 'Client ID', 'Cole aqui')}${fieldOF('segredo', 'key', 'Client Secret', 'Cole aqui', true)}${fieldOF('item', 'bank', 'Código do banco', code)}
-    <button class="btn out larga" data-a="of-salvar" ${attrs(busy)}>${ic('check')}Salvar e testar</button></section>`;
+    <button class="btn out is-wide" data-a="of-salvar" ${attrs(busy)}>${ic('check')}Salvar e testar</button></section>`;
   const when = B.atualizado_em ? shortWhen(B.atualizado_em) : '';
   h = doMerge(h, html`<div class="status${B.erro || B.bancos.some(b => b.situacao !== 'ok') ? ' manual' : ''}">Chave ${B.fim}${when ? ` · atualizado ${when}` : ''}${B.erro ? html`<br>${B.erro}` : ''}</div>`);
-  h = doMerge(h, (B.trocar && owner) ? html`${fieldOF('segredo', 'key', 'Client Secret', 'Cole o novo aqui', true)}<button class="btn out larga" data-a="of-trocar" ${attrs(busy)}>${ic('check')}Salvar e testar</button>` : '');
-  h = doMerge(h, (B.bancos || []).map(b => html`<div class="of-banco"><div class="email-l"><span><b>${b.nome}</b>${b.situacao === 'ok' ? (b.ate ? html`<small>Autorizado até ${fData(pData(b.ate))}</small>` : '') : html`<small class="of-parou">${b.situacao === 'entrar' ? html`Parou. Entre de novo no ${myOne}.` : html`Saiu do ${myOne}.${owner ? ' Ligue lá de novo e cole o código novo aqui.' : ''}`}</small>`}</span>${owner ? html`
+  h = doMerge(h, (B.trocar && owner) ? html`${fieldOF('segredo', 'key', 'Client Secret', 'Cole o novo aqui', true)}<button class="btn out is-wide" data-a="of-trocar" ${attrs(busy)}>${ic('check')}Salvar e testar</button>` : '');
+  h = doMerge(h, (B.bancos || []).map(b => html`<div class="of-bank"><div class="email-l"><span><b>${b.nome}</b>${b.situacao === 'ok' ? (b.ate ? html`<small>Autorizado até ${fData(pData(b.ate))}</small>` : '') : html`<small class="of-stopped">${b.situacao === 'entrar' ? html`Parou. Entre de novo no ${myOne}.` : html`Saiu do ${myOne}.${owner ? ' Ligue lá de novo e cole o código novo aqui.' : ''}`}</small>`}</span>${owner ? html`
       <button class="icbtn" data-a="of-tirar" data-v="${b.item}" tabindex="-1" aria-label="Tirar ${b.nome}">${ic('trash', 'ic-s')}</button>` : ''}</div>
-    <div class="sub-op">${chunks(b.contas.map(c => { const name = c.nome + (c.final ? ' final ' + c.final : ''); return html`<div class="linha-sw"><div>${rowTitle(c.cartao ? 'card' : 'wallet', name)}</div>
-      <button class="sw${c.on ? ' on' : ''}" data-a="of-conta" data-k="${c.id}" role="switch" aria-checked="${!!c.on}" aria-label="${b.nome + ', ' + name}"></button></div>`; })) || html`<div class="ajuda">Nenhuma conta nesse banco.</div>`}</div></div>`));
-  if (!owner) return html`<section class="card" id="openfinance">${h}${B.bancos.length ? html`<button class="btn out pe" data-a="of-atualizar" ${attrs(busy)}>${ic('refresh')}Atualizar agora</button>` : ''}${KEYS_SOLO}</section>`;
-  return html`<section class="card" id="openfinance">${h}<div class="campo">${fieldLabel('plus', B.bancos.length ? 'Outro banco' : 'Código do banco', 'of-item')}
-      <div class="email-add"><input id="of-item" class="inp" data-of="item" .value=${valorVivo((S.ofRasc || {}).item || '')} placeholder="${code}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="btn nova" data-a="of-item" ${attrs(busy)}>${ic('plus')}Adicionar</button></div></div>
-    <div class="inv-acoes pe"><button class="btn out" data-a="of-atualizar" ${attrs(busy || B.bancos.length ? null : { disabled: true })}>${ic('refresh')}Atualizar agora</button>
-      <button class="btn perigo" data-a="of-apagar">${ic('trash')}Tirar as chaves</button></div></section>`;
+    <div class="sub-op">${chunks(b.contas.map(c => { const name = c.nome + (c.final ? ' final ' + c.final : ''); return html`<div class="line-sw"><div>${rowTitle(c.cartao ? 'card' : 'wallet', name)}</div>
+      <button class="sw${c.on ? ' on' : ''}" data-a="of-conta" data-k="${c.id}" role="switch" aria-checked="${!!c.on}" aria-label="${b.nome + ', ' + name}"></button></div>`; })) || html`<div class="help-text">Nenhuma conta nesse banco.</div>`}</div></div>`));
+  if (!owner) return html`<section class="card" id="openfinance">${h}${B.bancos.length ? html`<button class="btn out footer" data-a="of-atualizar" ${attrs(busy)}>${ic('refresh')}Atualizar agora</button>` : ''}${KEYS_SOLO}</section>`;
+  return html`<section class="card" id="openfinance">${h}<div class="form-field">${fieldLabel('plus', B.bancos.length ? 'Outro banco' : 'Código do banco', 'of-item')}
+      <div class="email-add"><input id="of-item" class="inp" data-of="item" .value=${valorVivo((S.ofRasc || {}).item || '')} placeholder="${code}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="btn new-button" data-a="of-item" ${attrs(busy)}>${ic('plus')}Adicionar</button></div></div>
+    <div class="invest-actions footer"><button class="btn out" data-a="of-atualizar" ${attrs(busy || B.bancos.length ? null : { disabled: true })}>${ic('refresh')}Atualizar agora</button>
+      <button class="btn risk" data-a="of-apagar">${ic('trash')}Tirar as chaves</button></div></section>`;
 }
 // espera: o que aparece enquanto a Pluggy responde; limpa: o que foi colado e já está guardado
 export function openFinanceAction(body, ok, waits) {
@@ -230,27 +230,27 @@ export function chosenServer(email) {
 /* Qual senha o provedor aceita e onde ela é criada */
 function passwordHint(p) {
   const kind = p.senha === 'app' ? `O ${p.nome} só aceita a senha de app.` : p.senha === 'conta' ? `O ${p.nome} usa a senha do próprio e-mail.` : `Se o ${p.nome} tiver senha de app, crie uma e use aqui. Se não, use a senha do e-mail.`;
-  return html`<div class="ajuda">${kind}${p.ativar ? ` Antes, ligue o IMAP nas configurações do site do ${p.nome}.` : ''}${p.pagina ? html` ${site(p.pagina, 'Criar a senha de app')}` : ''}</div>`;
+  return html`<div class="help-text">${kind}${p.ativar ? ` Antes, ligue o IMAP nas configurações do site do ${p.nome}.` : ''}${p.pagina ? html` ${site(p.pagina, 'Criar a senha de app')}` : ''}</div>`;
 }
 function mailForm(bad) {
   const R = S.mailRasc || {}, email = R.email != null ? R.email : bad ? bad.nome : '', p = providerOf(email), isBad = !!bad && bad.nome === email;
   const own = R.servidor != null ? R.servidor : (isBad && bad.servidor) || '', account = !!p && p.senha === 'conta', refused = refusesPassword(p) && !own;
-  const field = (k, icon, title, example, value, type, hint = '') => html`<div class="campo">${fieldLabel(icon, title, 'mail-' + k)}
+  const field = (k, icon, title, example, value, type, hint = '') => html`<div class="form-field">${fieldLabel(icon, title, 'mail-' + k)}
     <input class="inp" id="mail-${k}" data-mail="${k}" type="${type}" inputmode=${type === 'email' ? 'email' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" .value=${valorVivo(value || '')} placeholder="${example}">${hint}</div>`;
   const serverField = () => field('servidor', 'globe', 'Servidor IMAP', p ? p.servidor : 'imap.exemplo.com.br', own, 'text');
   const server = p || isBad ? collapsed('mail-servidor', !refused && (own || p) ? `Servidor: ${own || p.servidor}` : 'Usar outro servidor', 1, serverField, 'globe', false) : isWholeEmail(email) ? serverField() : '';
   return chunks([field('email', 'mail', 'E-mail', 'ana@exemplo.com', email, 'email'),
     refused ? html`<div class="status manual" id="mail-refused" role="status">${noPasswordText(p)}</div>` : field('senha', 'lock', account ? 'Senha do e-mail' : 'Senha de app', account ? 'Escreva aqui' : 'Cole aqui', R.senha, 'password', p ? passwordHint(p) : ''),
-    server, refused ? '' : html`<button class="btn out larga" data-a="mail-salvar" ${attrs(S.mailBusca ? { disabled: true } : null)}>${ic('check')}Salvar e testar</button>`]);
+    server, refused ? '' : html`<button class="btn out is-wide" data-a="mail-salvar" ${attrs(S.mailBusca ? { disabled: true } : null)}>${ic('check')}Salvar e testar</button>`]);
 }
 function emailAccounts(E) {
   const owner = manages(), L = E.caixas || [], bad = L.find(c => c.recusada), newItem = !L.length || bad || S.mailNova;
-  return chunks([L.length ? html`<div class="email-contas">${L.map(c => html`<div class="email-l"><span><b>${c.nome}</b>${c.erro ? html`<small class="of-parou">${c.erro}</small>` : html`<small>Confere a caixa de entrada a cada 5 minutos.</small>`}</span>${owner ? html`
-      <button class="icbtn" data-a="mail-tirar" data-v="${c.id}" tabindex="-1" aria-label="Tirar ${c.nome}">${ic('trash', 'ic-s')}</button>` : ''}</div>`)}</div>` : !owner ? html`<div class="status manual">Nenhuma conta de e-mail ligada.</div>` : html`<div class="passos-box"><b>Como configurar</b><ol class="passos">
+  return chunks([L.length ? html`<div class="email-bills">${L.map(c => html`<div class="email-l"><span><b>${c.nome}</b>${c.erro ? html`<small class="of-stopped">${c.erro}</small>` : html`<small>Confere a caixa de entrada a cada 5 minutos.</small>`}</span>${owner ? html`
+      <button class="icbtn" data-a="mail-tirar" data-v="${c.id}" tabindex="-1" aria-label="Tirar ${c.nome}">${ic('trash', 'ic-s')}</button>` : ''}</div>`)}</div>` : !owner ? html`<div class="status manual">Nenhuma conta de e-mail ligada.</div>` : html`<div class="instructions-box"><b>Como configurar</b><ol class="instructions">
       <li>Escreva o seu e-mail: aparece qual senha ele aceita.</li>
       <li>Se pedir senha de app, crie uma. No Gmail, ligue antes a verificação em duas etapas.</li>
       <li>Cole a senha aqui. O GerencIA só lê: nada muda na sua caixa de entrada.</li></ol></div>`,
-    !owner ? onlyAdminNote('nota antes') : !newItem ? html`<button class="btn out larga" data-a="mail-nova">${ic('plus')}Outra conta de e-mail</button>` : mailForm(bad)]);
+    !owner ? onlyAdminNote('note-text before') : !newItem ? html`<button class="btn out is-wide" data-a="mail-nova">${ic('plus')}Outra conta de e-mail</button>` : mailForm(bad)]);
 }
 export function mailAction(body, ok, waits) {
   if (S.mailBusca) return Promise.resolve();
@@ -263,20 +263,20 @@ export function mailAction(body, ok, waits) {
 function searchEmail(E) {
   if (![...(E.contas || []), ...(E.caixas || [])].some(c => c.ok)) return '';
   const P = E.procura || {};
-  if (P.rodando) return html`<button class="btn out larga email-procurar" disabled>${ic('search', 'ic-s')}Procurando… ${P.vistos} de ${P.total}</button>
-    <div class="ajuda">${P.etapa || ''}</div>`;
+  if (P.rodando) return html`<button class="btn out is-wide email-find" disabled>${ic('search', 'ic-s')}Procurando… ${P.vistos} de ${P.total}</button>
+    <div class="help-text">${P.etapa || ''}</div>`;
   const end = !P.fim ? 'Abre os 30 e-mails mais novos e lê as faturas que achar.'
     : P.erro ? P.erro
       : P.achados ? `Achei ${plural(P.achados, 'fatura', 'faturas')} nos ${P.vistos} e-mails mais novos.`
         : P.pdfs ? `Nenhuma fatura nos ${P.vistos} e-mails mais novos; ${P.pdfs === 1 ? 'o PDF que achei está' : 'os PDFs que achei estão'} em Recebidos.`
           : `Nenhum PDF nos ${P.vistos} e-mails mais novos.`;
-  return html`<button class="btn out larga email-procurar" data-a="email-procurar">${ic('search', 'ic-s')}Procurar faturas agora</button><div class="ajuda">${end}</div>`;
+  return html`<button class="btn out is-wide email-find" data-a="email-procurar">${ic('search', 'ic-s')}Procurar faturas agora</button><div class="help-text">${end}</div>`;
 }
 function emailRow(it) {
   const read = ['fora', 'erro', 'ignorado'].includes(it.estado);
   const dt = pData(String(it.data || it.recebido_em || '').slice(0, 10)), rg = emailRule(it.endereco), fx = rg && rg.acao === 'fixo' && S.d.recorrencias.find(r => r.id === rg.fixo);
-  return html`<div class="email-l"><span><b>${it.de || it.endereco}</b><small>${merge([it.assunto || it.arquivo, dt && fDataC(dt)])}</small>${fx ? html`<small class="email-fixo">${ic('repeat', 'ic-s')}${fx.descricao}</small>` : ''}</span>
-    ${read ? html`<button class="btn out peq" data-a="email-ler" data-v="${it.id}">${ic('ia', 'ic-s')}Ler</button>` : html`<em class="email-st st-${it.estado}">${EMAIL_ST[it.estado]}</em>`}
+  return html`<div class="email-l"><span><b>${it.de || it.endereco}</b><small>${merge([it.assunto || it.arquivo, dt && fDataC(dt)])}</small>${fx ? html`<small class="email-fixed">${ic('repeat', 'ic-s')}${fx.descricao}</small>` : ''}</span>
+    ${read ? html`<button class="btn out small" data-a="email-ler" data-v="${it.id}">${ic('ia', 'ic-s')}Ler</button>` : html`<em class="email-st st-${it.estado}">${EMAIL_ST[it.estado]}</em>`}
     <button class="icbtn" data-a="email-menu" data-v="${it.id}" aria-label="Mais de ${it.endereco || it.de || 'este e-mail'}">${ic('dots')}</button></div>`;
 }
 // Recebidos › ⋯: um menu com Abrir o PDF (o arquivo do e-mail, baixado e aberto pelo celular) e E-mails deste remetente (as regras), que abre por
@@ -286,9 +286,9 @@ export function openEmailMenu(id) {
   if (!it) return;
   openSheet(() => ({
     titulo: it.de || it.endereco || 'E-mail',
-    corpo: html`${it.assunto ? html`<p class="nota email-menu-ass">${it.assunto}</p>` : ''}<div class="email-menu">
-      <a class="btn larga" href="api/emails/arquivo?id=${encodeURIComponent(it.id)}" download="${it.arquivo || 'fatura.pdf'}" target="_blank" rel="noopener">${ic('file', 'ic-s')}Abrir o PDF</a>
-      ${it.endereco ? html`<button class="btn larga" data-a="email-remetente" data-v="${it.id}">${ic('mail', 'ic-s')}E-mails deste remetente</button>` : ''}</div>`,
+    corpo: html`${it.assunto ? html`<p class="note-text email-menu-ass">${it.assunto}</p>` : ''}<div class="email-menu">
+      <a class="btn is-wide" href="api/emails/arquivo?id=${encodeURIComponent(it.id)}" download="${it.arquivo || 'fatura.pdf'}" target="_blank" rel="noopener">${ic('file', 'ic-s')}Abrir o PDF</a>
+      ${it.endereco ? html`<button class="btn is-wide" data-a="email-remetente" data-v="${it.id}">${ic('mail', 'ic-s')}E-mails deste remetente</button>` : ''}</div>`,
   }));
 }
 /* As regras por remetente (Recebidos › ⋯): Sempre é um fixo (lido todo mês; o valor vai para o fixo do mês, que pode
@@ -314,18 +314,18 @@ function buildSender() {
   const txt = { '': 'Lido quando o assunto fala de fatura, boleto, recibo ou assinatura.', fixo: 'Lido sempre, e o valor vai para o fixo do mês.', nunca: 'Não entra, mesmo com fatura ou boleto no assunto.' }[f.acao];
   return {
     titulo: 'E-mails deste remetente',
-    corpo: html`<div class="campo"><div class="lbl">Vale para</div><div class="chips" style="margin:0">
+    corpo: html`<div class="form-field"><div class="lbl">Vale para</div><div class="chips" style="margin:0">
         <button class="chip${f.de === f.end ? ' on' : ''}" data-a="frem-de" data-v="${f.end}">${ic('mail', 'ic-s')}${breakEnd(f.end)}</button>
         ${f.dom ? html`<button class="chip${f.de === f.dom ? ' on' : ''}" data-a="frem-de" data-v="${f.dom}">${ic('layers', 'ic-s')}Todo o ${breakEnd(f.dom)}</button>` : ''}</div></div>
-      <div class="campo"><div class="lbl">O que fazer</div><div class="seg" style="margin:0" role="radiogroup" aria-label="O que fazer">
+      <div class="form-field"><div class="lbl">O que fazer</div><div class="seg" style="margin:0" role="radiogroup" aria-label="O que fazer">
         ${[['', 'Normal'], ['fixo', 'É um fixo'], ['nunca', 'Nunca']].map(([v, t]) => html`<button class="${f.acao === v ? 'on' : ''}" data-a="frem-acao" data-v="${v}" role="radio" aria-checked="${f.acao === v}">${ic({ '': 'check', fixo: 'repeat', nunca: 'x' }[v], 'ic-s')}${t}</button>`)}</div>
-        <div class="ajuda">${txt}</div></div>
-      ${f.acao === 'fixo' ? html`<div class="campo"><label for="frem-fixo">Fixo</label><select id="frem-fixo" class="inp" data-frem="fixo">
+        <div class="help-text">${txt}</div></div>
+      ${f.acao === 'fixo' ? html`<div class="form-field"><label for="frem-fixed">Fixo</label><select id="frem-fixed" class="inp" data-frem="fixo">
           <option value="" .selected=${live(!f.fixo)}>Escolha o fixo</option>${recurrings.map(r => html`<option value="${r.id}" .selected=${live(r.id === f.fixo)}>${r.descricao}${+r.valor ? ' · ' + brl(+r.valor) : ''}</option>`)}
           <option value="novo" .selected=${live(f.fixo === 'novo')}>+ Novo fixo</option></select></div>
-        ${f.fixo === 'novo' ? html`<div class="campo frem-novo"><label for="frem-nome">Nome do fixo</label><input id="frem-nome" class="inp" ${classes({ erro: f.erro && !String(f.novoNome || '').trim() })} data-frem="novoNome" aria-required="true" .value=${valorVivo(f.novoNome)} autocomplete="off" maxlength="60">
-          <div class="ajuda">Todo dia ${f.dia}, em Assinaturas. O valor vem da leitura do e-mail.</div></div>` : ''}` : ''}
-      ${f.erro ? html`<div class="msg-erro">${f.erro}</div>` : ''}`,
+        ${f.fixo === 'novo' ? html`<div class="form-field frem-new"><label for="frem-name">Nome do fixo</label><input id="frem-name" class="inp" ${classes({ error: f.erro && !String(f.novoNome || '').trim() })} data-frem="novoNome" aria-required="true" .value=${valorVivo(f.novoNome)} autocomplete="off" maxlength="60">
+          <div class="help-text">Todo dia ${f.dia}, em Assinaturas. O valor vem da leitura do e-mail.</div></div>` : ''}` : ''}
+      ${f.erro ? html`<div class="msg-error">${f.erro}</div>` : ''}`,
     pe: html`<button class="btn pri" data-a="frem-salvar">${ic('check')}Salvar</button>`,
   };
 }
@@ -363,7 +363,7 @@ export function openRecurringIA(k) {
   const op = (v, iconName, t, sub) => html`<button class="op" data-a="ia-fixo-usar" data-i="${k}" data-v="${v}"><div class="op-ic">${ic(iconName)}</div><div class="op-t"><b>${t}</b><span>${sub}</span></div>${it.fixo === v ? ic('check', 'chev') : ''}</button>`;
   openSheet(() => ({
     titulo: 'Despesa fixa',
-    corpo: html`<p class="da-intro junta">${it.descricao} · ${brl(it.valor)}</p><div class="ia-fixos">
+    corpo: html`<p class="da-intro joined">${it.descricao} · ${brl(it.valor)}</p><div class="ai-fixed-list">
       ${op('novo', 'plus', 'Novo fixo', `${asText(it.descricao)} · ${brl(it.valor)} todo dia ${dayOfMonth(it.data)}`)}
       ${recurrings.map(r => op(r.id, 'repeat', r.descricao, `${+r.valor ? brl(+r.valor) + ' · ' : ''}todo dia ${r.dia}`))}
       ${it.fixo ? op('', 'x', 'Não é fixo', 'Lança só este.') : ''}</div>`,
@@ -399,7 +399,7 @@ export function postToRecurring(d, it, card, paid) {
   } else d.lancamentos.push(materialize(Object.assign({}, r, { valor: it.valor, data: it.data, recorrencia: r.id, competencia: ym, pago: pg, conta: it.conta || '', cartao: card, categoria: it.categoria || r.categoria }), it.id_banco ? { id_banco: it.id_banco } : {}));
 }
 export function addingEmail() {
-  const i = $('#email-de'), v = String(i ? i.value : '').trim().toLowerCase().replace(/^.*<([^>]+)>.*$/, '$1').replace(/\s+/g, '').replace(/^@/, '');
+  const i = $('#email-from'), v = String(i ? i.value : '').trim().toLowerCase().replace(/^.*<([^>]+)>.*$/, '$1').replace(/\s+/g, '').replace(/^@/, '');
   if (!v) { if (i) i.focus(); return; }
   if (i) i.value = '';
   persist(d => { const l = d.ajustes.email_de || []; if (!l.includes(v)) d.ajustes.email_de = [...l, v].slice(0, 20); });

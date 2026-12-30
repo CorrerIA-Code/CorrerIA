@@ -14,18 +14,18 @@ const icon = (name, cls = "") =>
 const SCREEN_ONLY = /(Q|More|Adding|Busy|Open|Shut)$|^(busy|err|erro|step|rec|shut|aberto|loading)$/;
 
 export const storeStyles = `
-  .sair-fundo { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .sair-caixa { width: 100%; max-width: 420px; box-sizing: border-box; background: var(--rv-surface, var(--rv-bg)); color: var(--rv-text); border-radius: 22px; padding: 20px 18px 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
-  .sair-caixa .sair-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .sair-caixa .sair-cab .ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--rv-accent-soft); color: var(--rv-accent-ink); }
-  .sair-caixa .sair-cab .ic .i { width: 20px; height: 20px; }
-  .sair-caixa h2 { margin: 0; font-family: var(--rv-display); font-size: 23px; font-weight: 700; line-height: 1.1; }
-  .sair-caixa p { margin: 0 0 16px; color: var(--rv-muted); }
-  .sair-caixa .sair-bts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sair-caixa .sair-bts button { height: 50px; border-radius: 12px; font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
-  .sair-caixa .sair-bts .i { width: 18px; height: 18px; }
-  .sair-caixa .sair-descartar { background: transparent; border: 1.5px solid color-mix(in srgb, var(--rv-late) 55%, transparent); color: var(--rv-late); }
-  .sair-caixa .sair-salvar { background: var(--acao, #1a7f37); border: 0; color: #fff; }
+  .leave-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .leave-box { width: 100%; max-width: 420px; box-sizing: border-box; background: var(--rv-surface, var(--rv-bg)); color: var(--rv-text); border-radius: 22px; padding: 20px 18px 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+  .leave-box .leave-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .leave-box .leave-header .ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--rv-accent-soft); color: var(--rv-accent-ink); }
+  .leave-box .leave-header .ic .i { width: 20px; height: 20px; }
+  .leave-box h2 { margin: 0; font-family: var(--rv-display); font-size: 23px; font-weight: 700; line-height: 1.1; }
+  .leave-box p { margin: 0 0 16px; color: var(--rv-muted); }
+  .leave-box .leave-bts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .leave-box .leave-bts button { height: 50px; border-radius: 12px; font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+  .leave-box .leave-bts .i { width: 18px; height: 18px; }
+  .leave-box .leave-discard { background: transparent; border: 1.5px solid color-mix(in srgb, var(--rv-late) 55%, transparent); color: var(--rv-late); }
+  .leave-box .leave-save { background: var(--action, #1a7f37); border: 0; color: #fff; }
 `;
 
 const signal = (f, keys) => JSON.stringify(keys.map((k) => (f ? f[k] : undefined)));
@@ -101,18 +101,18 @@ export const StoreMixin = (Base) =>
 
     _renderLeave() {
       if (!this._leaving || !this._hasChanged()) return nothing;
-      return html`<div class="sair-fundo" @click=${(e) => {
+      return html`<div class="leave-backdrop" @click=${(e) => {
         if (e.target === e.currentTarget) {
           this._leaving = false;
           this.requestUpdate();
         }
       }}>
-        <div class="sair-caixa" role="alertdialog" aria-modal="true" aria-labelledby="sair-t">
-          <div class="sair-cab"><span class="ic">${icon("circle-alert")}</span><h2 id="sair-t">Salvar as mudanças?</h2></div>
+        <div class="leave-box" role="alertdialog" aria-modal="true" aria-labelledby="leave-t">
+          <div class="leave-header"><span class="ic">${icon("circle-alert")}</span><h2 id="leave-t">Salvar as mudanças?</h2></div>
           <p>Você mudou e não salvou.</p>
-          <div class="sair-bts">
-            <button class="sair-descartar" @click=${() => this._leaveDiscard()}>${icon("x")}Descartar</button>
-            <button class="sair-salvar" @click=${() => this._leaveSave()}>${icon("check")}Salvar</button>
+          <div class="leave-bts">
+            <button class="leave-discard" @click=${() => this._leaveDiscard()}>${icon("x")}Descartar</button>
+            <button class="leave-save" @click=${() => this._leaveSave()}>${icon("check")}Salvar</button>
           </div>
         </div>
       </div>`;

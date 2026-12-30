@@ -1,6 +1,6 @@
 // A coluna do tempo da Tela cheia (o Acontecendo agora, o A seguir, o Depois e o placar) em linhas inteiras, na ordem do que importa. O repartir faz
-// a conta, sem a tela; o measureColumn lê as alturas; o tidyColumn escreve o resultado (o --pn-max de cada lista, o data-medida da coluna e o
-// data-apertado do placar). Quem chama é o _scoreboardFits do wall-panel.js, depois de cada desenho.
+// a conta, sem a tela; o measureColumn lê as alturas; o tidyColumn escreve o resultado (o --wall-max de cada lista, o data-measure da coluna e o
+// data-tight do placar). Quem chama é o _scoreboardFits do wall-panel.js, depois de cada desenho.
 
 /** As linhas do Depois que vêm antes do placar grande (o da 1.183.3); sem lugar para elas, o placar fica mais baixo. */
 export const AFTER_BEFORE = 3;
@@ -40,16 +40,16 @@ const num = (v) => parseFloat(v) || 0;
 const has = (x, c) => x.classList.contains(c);
 
 /**
- * As alturas das linhas de uma lista: um traço com nome (.pn-sep) vai junto da linha de baixo; o .pn-now-head fica fora. De um
+ * As alturas das linhas de uma lista: um traço com nome (.wall-sep) vai junto da linha de baixo; o .wall-now-head fica fora. De um
  * fim ao outro, e não a altura de cada uma: elas são quebradas (50,75 px), e o erro de arredondar não pode se somar.
  */
 function rowsOf(itemList, style) {
   const out = [];
   let end = null;
   for (const x of itemList.children) {
-    if (!x.offsetHeight || has(x, "pn-now-head")) continue;
+    if (!x.offsetHeight || has(x, "wall-now-head")) continue;
     if (end == null) end = x.offsetTop - num(style(x).marginTop);
-    if (has(x, "pn-sep")) continue;
+    if (has(x, "wall-sep")) continue;
     const until = x.offsetTop + x.offsetHeight;
     out.push(until - end);
     end = until;
@@ -59,7 +59,7 @@ function rowsOf(itemList, style) {
 
 /** O nome da lista de um cartão da coluna e onde ficam as linhas dele; um cartão fechado não é lista. */
 const listOf = (c) =>
-  has(c, "fechada") ? null : has(c, "pn-now") ? ["agora", ".pn-now-body"] : has(c, "pn-later") ? ["depois", ".pn-tl"] : has(c, "hero-ev") && has(c, "many") ? ["seguir", ".tk-list"] : null;
+  has(c, "folded") ? null : has(c, "wall-now") ? ["agora", ".wall-now-body"] : has(c, "wall-later") ? ["depois", ".wall-tl"] : has(c, "hero-ev") && has(c, "many") ? ["seguir", ".tk-list"] : null;
 
 /**
  * O que a coluna tem agora, sem o placar (o de quem chama): {listas: {agora, seguir, depois}: {el, cab, linhas}, livre}. Um
@@ -95,29 +95,29 @@ const SLACK = 2;
  */
 export function tidyColumn(col, style) {
   const children = [...col.children];
-  const pl = has(col, "pn-time") ? children.find((c) => c.id === "placar-agora" && !has(c, "compacto") && !has(c, "fechada")) : null;
+  const pl = has(col, "wall-time") ? children.find((c) => c.id === "placar-agora" && !has(c, "is-compact") && !has(c, "folded")) : null;
   const side = style(col).overflowY === "hidden";
-  const listItems = side && !children.some((c) => has(c, "pn-tasks") && !has(c, "fechada"));
-  col.toggleAttribute("data-medida", listItems); // o CSS da coluna medida já vale na hora de medir
+  const listItems = side && !children.some((c) => has(c, "wall-tasks") && !has(c, "folded"));
+  col.toggleAttribute("data-measure", listItems); // o CSS da coluna medida já vale na hora de medir
   if (!side) {
-    if (pl) pl.toggleAttribute("data-apertado", false);
+    if (pl) pl.toggleAttribute("data-tight", false);
     return;
   }
   const { listas: allLists, livre: free } = measureColumn(col, pl, style, listItems);
   let scoreboard = null;
   let fits = true;
   if (pl) {
-    const topEdge = (low) => (pl.toggleAttribute("data-apertado", low), pl.offsetHeight);
+    const topEdge = (low) => (pl.toggleAttribute("data-tight", low), pl.offsetHeight);
     scoreboard = { baixo: topEdge(true), grande: topEdge(false) };
     fits = pl.scrollHeight <= pl.clientHeight + 1;
   }
   const r = distribute({ livre: free - SLACK, ...allLists, placar: scoreboard });
   // com a altura que a pessoa escolheu na divisória, vale o que cabe nela
-  if (pl) pl.toggleAttribute("data-apertado", has(col, "alto") ? !fits : !r.grande);
+  if (pl) pl.toggleAttribute("data-tight", has(col, "upper") ? !fits : !r.grande);
   for (const [k, l] of Object.entries(allLists)) {
     if (!l) continue;
-    if (r[k] == null) l.el.style.removeProperty("--pn-max");
-    else l.el.style.setProperty("--pn-max", `${r[k]}px`);
+    if (r[k] == null) l.el.style.removeProperty("--wall-max");
+    else l.el.style.setProperty("--wall-max", `${r[k]}px`);
   }
-  col.toggleAttribute("data-medida", Object.values(allLists).some(Boolean));
+  col.toggleAttribute("data-measure", Object.values(allLists).some(Boolean));
 }

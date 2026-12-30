@@ -62,16 +62,16 @@ export const SelectionMixin = (Base) => class extends Base {
   _renderSelHead(has, fromHere, brand, leaves) {
     const n = this._bulkRows().length;
     const all = fromHere.length > 0 && fromHere.every((k) => has.has(k));
-    return html`<div class="res-head sel-head">
+    return html`<div class="result-head sel-head">
       <button class="icon-btn" @click=${leaves} aria-label="Cancelar seleção">${icon("x")}</button>
-      <b class="res-n">${n ? `${n} ${n === 1 ? "selecionado" : "selecionados"}` : "Selecionar"}</b>
+      <b class="result-n">${n ? `${n} ${n === 1 ? "selecionado" : "selecionados"}` : "Selecionar"}</b>
       <button class="text-btn" ?disabled=${!fromHere.length} @click=${() => brand(all ? new Set() : new Set([...has, ...fromHere]))}>${icon(all ? "x" : "list-checks")}${all ? "Nenhum" : "Todos"}</button>
     </div>`;
   }
 
   /** Os botões de baixo do Selecionar (quantos já está em cima). */
   _renderSelDelete() {
-    return html`<button class="btn outline danger sel-apagar" ?disabled=${!this._deletables().length} @click=${() => this._confirmDeleteSel()}>${icon("trash")}Apagar</button>`;
+    return html`<button class="btn outline danger sel-delete" ?disabled=${!this._deletables().length} @click=${() => this._confirmDeleteSel()}>${icon("trash")}Apagar</button>`;
   }
   _renderSelUpdate() {
     return html`<button class="btn primary" ?disabled=${!this._bulkRows().length} @click=${() => this._openBulk()}>${icon("pencil")}Alterar</button>`;

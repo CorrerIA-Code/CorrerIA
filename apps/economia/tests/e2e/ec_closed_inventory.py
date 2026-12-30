@@ -32,7 +32,7 @@ HOME = {"cep": CEP, "raio_km": 2, "categorias": ["mercados"], "lista": [{"produt
                                                                      {"id": "fff2", "nome": "Shampoo Aurora", "cada": 60, "unidade": "dia", "desde": day(-20), "origem": "inventario"},
                                                                      {"id": "fff3", "nome": "Sabonete líquido", "cada": 60, "unidade": "dia", "desde": day(-20)}]}
 AFTER = "O InventarIA não respondeu: a compra fica guardada e vai para lá depois."
-CARDS = """() => ['repAgora', 'invAgora'].map((k) => document.getElementById(k).hidden ? [] : [...document.querySelectorAll('#' + k + 'Lista .rep-vez')].map((l) => l.querySelector('b').textContent))"""
+CARDS = """() => ['repAgora', 'invAgora'].map((k) => document.getElementById(k).hidden ? [] : [...document.querySelectorAll('#' + { repAgora: 'restock-now', invAgora: 'inventory-now' }[k] + '-list .restock-turn')].map((l) => l.querySelector('b').textContent))"""
 
 
 async def until(cond, s=8):
@@ -71,17 +71,17 @@ async def main():
 
                 async def purchase(name="Filtro de água"):
                     await pg.evaluate("n => [...document.querySelectorAll('[data-comprei]')].filter(b => b.closest('li, .i-card, .item').textContent.includes(n)).at(-1).click()", name)
-                    await pg.wait_for_selector("#selDesfazer", state="visible")
+                    await pg.wait_for_selector("#sel-undo", state="visible")
 
                 inv.is_muted = True
                 await purchase()
-                await pg.wait_for_function("t => document.getElementById('repComprouTxt').textContent.includes(t)", arg=AFTER)
-                text = await pg.inner_text("#repComprouTxt")
+                await pg.wait_for_function("t => document.getElementById('restock-bought-txt').textContent.includes(t)", arg=AFTER)
+                text = await pg.inner_text("#restock-bought-txt")
                 check(text == "Você comprou Filtro de água. Volta no Agora até 7 dias antes desse tempo. " + AFTER, f"{w}: o cartão da compra diz que ela vai depois ({text})")
                 ok, saw = await card_list([], [])
                 check(ok, f"{w}: o comprado sai do Acabando no InventarIA ({saw})")
                 check(await pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"), f"{w}: nada passa da largura")
-                await pg.click("#selDesfazer")
+                await pg.click("#sel-undo")
                 ok, saw = await card_list([], ["Filtro de água"])
                 check(ok, f"{w}: o Desfazer devolve ({saw})")
                 await purchase()
@@ -102,7 +102,7 @@ async def main():
                 # Dove, que lá é o Sabonete, não recomeça o Sabonete líquido
                 for name, account in (("Shampoo Aurora Kids", day(-20)), ("Shampoo", day(0)), ("Sabonete Dove", day(0))):
                     await purchase(name)
-                    await pg.wait_for_function("n => document.getElementById('repComprouTxt').textContent.startsWith('Você comprou ' + n + '.')", arg=name)
+                    await pg.wait_for_function("n => document.getElementById('restock-bought-txt').textContent.startsWith('Você comprou ' + n + '.')", arg=name)
                     c = await was_saved(app, lambda c, n=name: next(i for i in c["lista"] if i["produto"] == n)["compras"] == [day(0)])
                     since = {r["nome"]: r["desde"] for r in app.saved_config()["reposicao"]}
                     check(since == {"Café Lua": day(-60), "Shampoo Aurora": account, "Sabonete líquido": day(-20)}, f"{w}: a compra do {name} ({since}, {c})")
@@ -123,10 +123,10 @@ async def main():
                 await pg.wait_for_selector("#invAgora", state="visible")
                 await pg.context.set_offline(True)
                 await purchase("Sabonete Dove")
-                await pg.click("#selDesfazer")
+                await pg.click("#sel-undo")
                 await purchase()
                 await pg.clock.fast_forward(180000)
-                await pg.locator("#repComprouOp .pick", has_text="15 dias").click()  # a Duração, respondida já hoje, é da compra de ontem
+                await pg.locator("#restock-bought-op .pick", has_text="15 dias").click()  # a Duração, respondida já hoje, é da compra de ontem
                 await pg.wait_for_timeout(500)
                 check(not inv.requests, f"{w}: sem conexão, nada chega ({inv.requests})")
                 old_errors, ctx = pg.errors, pg.context

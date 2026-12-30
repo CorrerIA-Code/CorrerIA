@@ -7,7 +7,7 @@ import { $, stored } from "./icons.js";
 
 const CONVERSATION = dictation({
   onde: () => S.ch, pode: c => !c.enviando, antes: () => VOICE_PT.calar(),  // para não ouvir a si mesmo
-  nivel: nv => { const b = $('#ch-pri'); if (b) b.style.setProperty('--nivel', nv.toFixed(2)); },
+  nivel: nv => { const b = $('#ch-pri'); if (b) b.style.setProperty('--level', nv.toFixed(2)); },
   ouviu: t => (t ? sendConversation(t, undefined, false, true) : render()),
 });
 export const speak = () => CONVERSATION.falar();

@@ -30,8 +30,8 @@ export function moveRow(ev, grip, rows, dropped, { rola: scrolls = scrollable(gr
   const y0 = ev.clientY;
   let y = y0, target = src, raf = 0;
   try { grip.setPointerCapture(ev.pointerId); } catch { /* sem captura */ }
-  row.classList.add('arrastando');
-  rows.forEach((r, i) => i !== src && r.classList.add('abrindo'));
+  row.classList.add('drag-active');
+  rows.forEach((r, i) => i !== src && r.classList.add('opening'));
   const pos = () => {
     const d = y - y0 + scrolls.scrollTop - scroll0;
     row.style.transform = `translateY(${stuck ? Math.max(upward, Math.min(low, d)) : d}px)`;
@@ -55,7 +55,7 @@ export function moveRow(ev, grip, rows, dropped, { rola: scrolls = scrollable(gr
     cancelAnimationFrame(raf);
     grip.removeEventListener('pointermove', move);
     for (const t of END_HANDLE) grip.removeEventListener(t, drop);
-    rows.forEach(r => { r.style.transform = ''; r.classList.remove('arrastando', 'abrindo'); });
+    rows.forEach(r => { r.style.transform = ''; r.classList.remove('drag-active', 'opening'); });
     end(target !== src);
     if (target !== src) dropped(src, target);
   };

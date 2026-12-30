@@ -38,7 +38,7 @@ class PageReader(Services):
                 self.clean()
                 self.integrations(width, height, theme)
                 self.pg.wait_for_selector(f'{CARD} [data-a="reader-toggle"][aria-checked="false"]')
-                self.assertEqual(self.pg.locator(f"{CARD} .campo").count(), 0, "desligado, só a chave")
+                self.assertEqual(self.pg.locator(f"{CARD} .form-field").count(), 0, "desligado, só a chave")
                 self.pg.click(f'{CARD} [data-a="reader-toggle"]')
                 self.notice("Leitor de página ligado")
                 self.assertIn("quem lê é o Chrome do CorrerIA", self.text(f"{CARD} .status"))
@@ -48,8 +48,8 @@ class PageReader(Services):
                 self.notice("Cole um link para testar.")
                 self.pg.fill("#f-reader-link", "http://192.168.0.1/")
                 self.pg.click(f'{CARD} [data-a="reader-try"]')
-                self.pg.wait_for_selector(f"{CARD} .status.erro")
-                self.assertEqual(self.text(f"{CARD} .status.erro"), "Não achei essa página. Confira o link.")
+                self.pg.wait_for_selector(f"{CARD} .status.error")
+                self.assertEqual(self.text(f"{CARD} .status.error"), "Não achei essa página. Confira o link.")
                 self.pg.fill("#f-reader-link", "http://loja.exemplo.com/")
                 self.pg.click(f'{CARD} [data-a="reader-try"]')
                 self.pg.wait_for_function("document.querySelector('#page-reader').textContent.includes('Cafeteira & cia')")
@@ -59,7 +59,7 @@ class PageReader(Services):
                 self.pg.click(f"{CARD} .reader-used summary")
                 self.assertRegex(self.text(f"{CARD} .reader-used li"), r"^CorrerIA\s*\d+ páginas?$")
                 self.shown("chrome", width)
-                self.pg.select_option("#f-lim-pagina", "60")
+                self.pg.select_option("#f-lim-page", "60")
                 self.notice("Limite salvo")
                 self.assertEqual(S.load_config()["central_limites"]["pagina"], 60)
                 self.pg.click(f'{CARD} [data-a="reader-engine"][data-v="crawl4ai"]')
@@ -101,7 +101,7 @@ class PageReader(Services):
                 self.assertNotIn(TOKEN, self.pg.content())
                 self.shown("home", width)
                 gap = self.pg.evaluate("""() => { const r = s => document.querySelector('#page-reader ' + s).getBoundingClientRect();
-                  return Math.round(r('[data-a="crawl-place"]').top - r('#f-lim-pagina').bottom); }""")
+                  return Math.round(r('[data-a="crawl-place"]').top - r('#f-lim-page').bottom); }""")
                 self.assertGreater(gap, 30, "o título do campo não encosta no de cima")
                 self.pg.click(f'{CARD} [data-a="crawl-delete"]')
                 self.notice("Endereço do Crawl4AI apagado")
@@ -119,7 +119,7 @@ class PageReader(Services):
         for link, text in (("http://loja.exemplo.com/", "O site não deixa programas lerem essa página."), ("loja.exemplo.com", NOT_OPEN)):  # sem o https, ele entra
             self.pg.fill("#f-reader-link", link)
             self.pg.click(f'{CARD} [data-a="reader-try"]')
-            self.pg.wait_for_function("t => (document.querySelector('#page-reader .status.erro') || {}).textContent?.trim() === t", arg=text)
+            self.pg.wait_for_function("t => (document.querySelector('#page-reader .status.error') || {}).textContent?.trim() === t", arg=text)
 
 
 for _n in [n for n in dir(Services) if n.startswith("test_")]:  # só o preparo dela; os testes rodam lá

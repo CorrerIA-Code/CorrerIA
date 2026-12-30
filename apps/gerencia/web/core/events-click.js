@@ -118,7 +118,7 @@ document.addEventListener('click', ev => {
     case 'tr-apagar': TR.apagar = !!v; renderSheet(); break;
     case 'tr-ok': confirmTransfer(); break;
     case 'ap-destino': AP.destino = v; renderSheet(); break;
-    case 'ap-modo': if (AP.modo !== v) { Object.assign(AP, { modo: v, valor: 0, total: 0, erro: '' }); renderSheet(); requestAnimationFrame(() => { const x = $('#ap-v'); if (x) x.focus(); }); } break;
+    case 'ap-modo': if (AP.modo !== v) { Object.assign(AP, { modo: v, valor: 0, total: 0, erro: '' }); renderSheet(); requestAnimationFrame(() => { const x = $('#apply-v'); if (x) x.focus(); }); } break;
     case 'ap-conta': AP.conta = v; renderSheet(); break;
     case 'ap-ok': confirmInvest(); break;
     case 'pg-inv': PG.inv = v; PG.erroInv = ''; renderSheet(); break;
@@ -153,11 +153,11 @@ document.addEventListener('click', ev => {
     case 'cat-ano': setCATYEAR(CAT_YEAR + (+v)); renderSheet(); break;
     case 'cat-mes': if (ymOk(v)) { Object.assign(S.ui, { catPer: 'outro', catMes: v, cxSel: null }); saveUI(); closeSheet(); render(); } break;
     case 'cx-per-pre': applyPeriod(...v.split(',')); break;
-    case 'cx-per-ok': applyPeriod($('#per-atras').value, $('#per-frente').value); break;
+    case 'cx-per-ok': applyPeriod($('#per-behind').value, $('#per-front').value); break;
     case 'g-anos-outro': openHorizon(); break;
     case 'g-anos-pre': applyHorizon(v); break;
-    case 'g-anos-ok': applyHorizon($('#hz-anos').value); break;
-    case 'mais-aba': S.ui.maisAba = v; if (v === 'dados') S.backups = null; saveUI(); render(); { const t = $('.mais-abas'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); } break;
+    case 'g-anos-ok': applyHorizon($('#horizon-years').value); break;
+    case 'mais-aba': S.ui.maisAba = v; if (v === 'dados') S.backups = null; saveUI(); render(); { const t = $('.more-tab-row'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); } break;
     case 'uso-dia': S.usoSel = v; render(); break;
     case 'bk-restaurar':
       confirm({ titulo: 'Restaurar backup?', texto: html`Os dados de agora são trocados pelos do backup <b>${v}</b>. Antes, o GerencIA guarda uma cópia do que existe hoje em Versões anteriores.`, botao: 'Restaurar',
@@ -191,7 +191,7 @@ document.addEventListener('click', ev => {
       Object.assign(S.ui, { cxModo: 'categorias', catPer: 'mes', cxSel: `despesa:${v}` });
       closedList().delete('cx-por-categoria');
       goTo('caixa');
-      const e = $('#app .comp.on');
+      const e = $('#app .composition.on');
       if (e) e.scrollIntoView({ block: 'center' });
       break;
     }
@@ -227,7 +227,7 @@ document.addEventListener('click', ev => {
     case 'email-de-rm': persist(d => { d.ajustes.email_de = (d.ajustes.email_de || []).filter(x => x !== v); }); break;
     case 'email-remetente': openSender(v); break;
     case 'email-menu': openEmailMenu(v); break;
-    case 'recolher': if (OPEN_ITEMS.has(v)) OPEN_ITEMS.delete(v); else OPEN_ITEMS.add(v); if (el.closest('#folhas')) renderSheet(); else render(); break;
+    case 'recolher': if (OPEN_ITEMS.has(v)) OPEN_ITEMS.delete(v); else OPEN_ITEMS.add(v); if (el.closest('#sheets')) renderSheet(); else render(); break;
     case 'email-regra-rm': persist(d => { d.ajustes.email_remetentes = (d.ajustes.email_remetentes || []).filter(r => r.de !== v); }, 'Regra tirada').then(ok => { if (ok) loadEmails(true); }); break;
     case 'frem-de': if (FREM) { FREM.de = v; renderSheet(); } break;
     case 'frem-acao': if (FREM) { FREM.acao = v; FREM.erro = ''; renderSheet(); } break;
@@ -291,7 +291,7 @@ document.addEventListener('click', ev => {
     case 'fun-atualizar': toast('Buscando a cota…'); fundosAcao({ atualizar: true }, quotaToast); break;
     case 'cot-apagar': quotesAction({ apagar: true }, 'Chave tirada'); break;
     case 'en-ligar': { const v = id => ($(id) || {}).value, on = !!(S.energia && S.energia.ligado);  // o que está escrito vai junto: o campo pode ainda não ter sido guardado
-      energyAction(on ? { ligado: false } : { fixo: v('#en-fixo') || '', sensor: v('#en-sensor') || '', preco: v('#en-preco') || '', extra: v('#en-extra') || '', ligado: true }, on ? 'Desligado' : 'Ligado'); break; }
+      energyAction(on ? { ligado: false } : { fixo: v('#energy-fixed') || '', sensor: v('#energy-sensor') || '', preco: v('#en-preco') || '', extra: v('#en-extra') || '', ligado: true }, on ? 'Desligado' : 'Ligado'); break; }
     case 'en-atualizar': toast('Lendo o medidor…'); energyAction({ atualizar: true }, 'Conta de luz atualizada'); break;
     case 'en-hora': { const on = !!(S.energia && S.energia.hora && S.energia.hora.ligado); if (!on) toast('Buscando as distribuidoras…'); energyAction({ hora: !on }, on ? 'Desligado' : 'Ligado'); break; }
     case 'en-hour-checked': energyAction({ hora_conferida: true }, 'Conferida'); break;
@@ -311,7 +311,7 @@ document.addEventListener('click', ev => {
       renderSheet(); if (!v) $(`#${a}`)?.focus();
       break;
     }
-    case 'lf-racha-quanto': LF.rxQuanto = v; delete LF.erros.rxValor; renderSheet(); if (v === 'valor') $('#lf-racha-valor')?.focus(); break;
+    case 'lf-racha-quanto': LF.rxQuanto = v; delete LF.erros.rxValor; renderSheet(); if (v === 'valor') $('#lf-split-value')?.focus(); break;
     case 'lf-racha-volta': LF.rxOk = ''; renderSheet(); break;
     case 'lf-reemb': case 'lf-reemb-a': case 'lf-reemb-nome': case 'lf-reemb-quanto': case 'lf-reemb-prazo': case 'lf-reemb-abrir': refundFormAction(a, v); break;
     case 'reemb-novo': openEntry(null, Object.assign({ tipo: 'despesa' }, REFUND_NEW)); break;
@@ -461,8 +461,8 @@ document.addEventListener('click', ev => {
     case 'inv': openInvestment(id); break;
     case 'olho': S.oculto = !S.oculto; store.set('oculto', S.oculto); render(); break;
     case 'busca-limpar': S.ui.busca = ''; render(); { const q = $('#q'); if (q) q.focus(); } break;
-    case 'cx-busca-limpar': S.ui.cxBusca = ''; render(); { const q = $('#cx-q'); if (q) q.focus(); } break;
-    case 'ini-busca-limpar': S.ui.agoraBusca = ''; render(); { const q = $('#ini-q'); if (q) q.focus(); } break;
+    case 'cx-busca-limpar': S.ui.cxBusca = ''; render(); { const q = $('#cash-q'); if (q) q.focus(); } break;
+    case 'ini-busca-limpar': S.ui.agoraBusca = ''; render(); { const q = $('#home-q'); if (q) q.focus(); } break;
     case 'busca-x': { // O X limpa o campo e a lista volta inteira
       const everything = v === 'config' && hasSearch(v);
       delete SEARCHES[v];
@@ -580,7 +580,7 @@ document.addEventListener('click', ev => {
     case 'rel-pdf': downloadReportPdf(ev, el); break;
     case 'demo-arq': toast('Na prévia os arquivos não são baixados.'); break;
     case 'backup': api.backup().then(r => { toast(`Backup salvo em ${r.pasta}/${r.arquivo}`); S.backups = null; render(); }).catch(e => toast(failedMsg('Não consegui criar o backup.', e))); break;
-    case 'importar': $('#arquivo').click(); break;
+    case 'importar': $('#file').click(); break;
     case 'versoes': openVersions(); break;
     case 'tables-refresh': refreshTables(); break;
     case 'dados-entendi': api.dadosEntendi().then(() => { S.d.dados = {}; render(); }).catch(e => toast(e.message)); break;
@@ -662,7 +662,7 @@ document.addEventListener('click', ev => {
     case 'lote-parar': api.benefitsBatchStop().then(batchArrived).catch(e => toast(e.message)); break;
     case 'achado-ver': checkFind(v); break;
     case 'achado-tirar': removeFound(v); break;
-    case 'ben-editar': openBenefit(id, !!el.closest('#folhas')); break;
+    case 'ben-editar': openBenefit(id, !!el.closest('#sheets')); break;
     case 'ben-usar': useBenefit(id); break;
     case 'ben-identificar': openReadBenefits(v, true, '', true); break;
     case 'ben-ver': openViewBenefits(v); break;

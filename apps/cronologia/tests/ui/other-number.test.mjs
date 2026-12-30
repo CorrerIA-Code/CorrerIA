@@ -65,9 +65,9 @@ describe("o Outro: o número e a unidade", () => {
     const v = row({ n: 10, unit: "dias" });
     assert.equal(text(v), "A cada dias semanas meses");
     const h = render(v).html;
-    assert.match(h, /^<div class="time-row outro-row" data-do-outro>/);
+    assert.match(h, /^<div class="time-row other-row" data-do-outro>/);
     assert.match(h, /inputmode="numeric" maxlength="3" class="num-input" aria-label="De quanto em quanto tempo" aria-invalid="false" value="10"/);
-    assert.doesNotMatch(h, /type="number"|outro-faixa/);
+    assert.doesNotMatch(h, /type="number"|other-strip/);
     assert.deepEqual(markedItems(v), ["dias"]);
     writesText(v, "1a2");
     click(v, "semanas");
@@ -75,7 +75,7 @@ describe("o Outro: o número e a unidade", () => {
     leaves(v); // sem o que gravar ao sair: nada
     const outside = row({ n: 60, unit: "semanas" });
     assert.equal(text(outside), "A cada dias semanas meses De 1 a 52 semanas.");
-    assert.match(render(outside).html, /aria-invalid="true"[\s\S]*class="field-hint outro-faixa" role="status"/);
+    assert.match(render(outside).html, /aria-invalid="true"[\s\S]*class="field-hint other-strip" role="status"/);
   });
 
   it("com uma unidade só, ela é o texto ao lado do número", () => {
@@ -227,8 +227,8 @@ describe("o Outro de um período: De e Até", () => {
     const row = (src, until) => datesLine({ de: src, ate: until, max: 365, limite: "Até 1 ano por vez.", semana: 0, bid: "rel", muda: (d) => seenItems.push(d) });
     const v = row("2026-12-01", "2026-12-10");
     const [src, until] = controls(v).filter((c) => c.tag === "date-pick");
-    assert.match(src.attrs, /bid="rel-de"/);
-    assert.match(until.attrs, /min="2026-12-01" max="2027-12-01" weekStart="0" bid="rel-ate"/);
+    assert.match(src.attrs, /bid="rel-from"/);
+    assert.match(until.attrs, /min="2026-12-01" max="2027-12-01" weekStart="0" bid="rel-until"/);
     src.on.pick({ detail: { value: "2026-12-20" } });
     until.on.pick({ detail: { value: "2026-12-31" } });
     src.on.pick({ detail: { value: "" } });
@@ -390,12 +390,12 @@ describe("o período do Exportar agenda com o Outro", () => {
     const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const end = new Date(b.getFullYear(), b.getMonth(), b.getDate() - 1);
     assert.deepEqual([app._form.range, app._form.de, app._form.ate], ["outro", ymd(a), ymd(end)]);
-    assert.match(render(v()).html, /data-valor="[^"]+"[\s\S]*<span>Outro<\/span>[\s\S]*class="per-datas" data-do-outro/);
+    assert.match(render(v()).html, /data-valor="[^"]+"[\s\S]*<span>Outro<\/span>[\s\S]*class="per-dates" data-do-outro/);
     click(v(), "Outro"); // já aberto: as datas ficam
     controls(v()).filter((c) => c.tag === "date-pick")[0].on.pick({ detail: { value: "2026-01-01" } });
     controls(v()).filter((c) => c.tag === "date-pick")[1].on.pick({ detail: { value: "2026-06-30" } });
     assert.deepEqual(app._exportRange(app._form.range, app._form).map(ymd), ["2026-01-01", "2026-07-01"], "o último dia inteiro");
     click(v(), "Do ano passado ao ano que vem");
-    assert.doesNotMatch(render(v()).html, /per-datas/);
+    assert.doesNotMatch(render(v()).html, /per-dates/);
   });
 });

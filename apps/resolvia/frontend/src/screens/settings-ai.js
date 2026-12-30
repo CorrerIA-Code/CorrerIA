@@ -54,7 +54,7 @@ export const SettingsAi = (Base) => class extends AiPanels(Base) {
     const edit = !!this._dialog.editar; // A tarefa que não está mais aberta
     const title = edit ? "Editar tarefa" : itemList ? "Nova lista" : "Nova tarefa";
     const why = edit ? "Essa tarefa não está mais aberta nessa lista." : itemList ? "Só quem administra cria listas." : "Nenhuma lista deixa adicionar nada.";
-    return html`<div class="janela-vazia">
+    return html`<div class="window-empty">
       <div class="sheet-head"><h3 class="display">${icon(edit ? "pencil" : itemList ? "list-plus" : "plus", "sh-ic")}${title}</h3></div>
       <p class="sheet-note with-icon">${icon("circle-alert")}<span>${why}</span></p>
       <div class="sheet-actions"><button class="btn outline" @click=${() => this._dialogOrder()}>${icon("x")}Fechar</button></div>

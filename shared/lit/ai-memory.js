@@ -20,25 +20,25 @@ export function aiMemoryOf(x) {
 }
 
 export const aiMemoryStyles = `
-  .mem-ia .mem-campo { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-  .mem-ia .mem-campo .flabel { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--rv-text-2); }
-  .mem-ia textarea { width: 100%; box-sizing: border-box; height: auto; min-height: 50px; max-height: 40vh; field-sizing: content; resize: vertical; padding: 12px 14px; border-radius: 12px;
+  .mem-ai .mem-field { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .mem-ai .mem-field .flabel { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--rv-text-2); }
+  .mem-ai textarea { width: 100%; box-sizing: border-box; height: auto; min-height: 50px; max-height: 40vh; field-sizing: content; resize: vertical; padding: 12px 14px; border-radius: 12px;
     border: 1.5px solid var(--rv-field-line); background: var(--rv-bg); color: var(--rv-text); font: inherit; }
-  .mem-ia textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mem-ia textarea:focus { outline: none; border-color: var(--rv-accent); }
-  .mem-ia .ai-actions { margin-top: 18px; padding-top: 0; }
-  .mem-ia .mem-lista { list-style: none; margin: 14px 0 0; padding: 0; }
-  .mem-ia .busca-rapida { margin: 18px 0 0; }
-  .mem-ia .busca-nada { margin: 10px 0 0; }
-  .mem-ia .mem-lista li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--rv-line); }
-  .mem-ia .mem-lista li:first-child { border-top: 0; padding-top: 0; }
-  .mem-ia .mem-lista li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
-  .mem-ia .mem-lista b { font-weight: 600; }
-  .mem-ia .mem-lista small { color: var(--rv-muted); font-size: 13px; }
+  .mem-ai textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mem-ai textarea:focus { outline: none; border-color: var(--rv-accent); }
+  .mem-ai .ai-actions { margin-top: 18px; padding-top: 0; }
+  .mem-ai .mem-list { list-style: none; margin: 14px 0 0; padding: 0; }
+  .mem-ai .search-quick { margin: 18px 0 0; }
+  .mem-ai .search-nothing { margin: 10px 0 0; }
+  .mem-ai .mem-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--rv-line); }
+  .mem-ai .mem-list li:first-child { border-top: 0; padding-top: 0; }
+  .mem-ai .mem-list li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+  .mem-ai .mem-list b { font-weight: 600; }
+  .mem-ai .mem-list small { color: var(--rv-muted); font-size: 13px; }
   /* PADROES.md, «Apagar sempre em vermelho»: o contorno e a lixeira vermelhos */
-  .mem-ia .mem-del { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 12px;
+  .mem-ai .mem-del { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 12px;
     border: 1.5px solid color-mix(in srgb, var(--rv-late) 55%, transparent); background: transparent; color: var(--rv-late); cursor: pointer; }
-  .mem-ia .mem-del svg { width: 20px; height: 20px; }
+  .mem-ai .mem-del svg { width: 20px; height: 20px; }
 `;
 
 export const AiMemoryMixin = (Base) =>
@@ -81,16 +81,16 @@ export const AiMemoryMixin = (Base) =>
       this._aiMemoryLoad();
       const itemList = (this._memIa && this._memIa.lista) || [];
       const sights = this._matches ? itemList.filter((x) => this._matches("mem", x.texto, x.app || "", x.quem || "")) : itemList;
-      return html`<div class="panel mem-ia" id="memoria-ia">
+      return html`<div class="panel mem-ai" id="memoria-ia">
         ${this._secHead("sparkles", "Memória da IA", AI_MEMORY_LEAD)}
-        <div class="mem-campo">
+        <div class="mem-field">
           <label class="flabel" for="mem-ia-texto">${icon("pencil", "lbl-ic")}O que lembrar</label>
           <textarea id="mem-ia-texto" rows="1" maxlength="240" placeholder="O café é sempre o da marca azul" aria-label="O que lembrar"></textarea>
         </div>
-        <div class="ai-actions"><button class="btn nova" id="mem-ia-salvar" @click=${() => this._aiMemoryAdd()}>${icon("plus")}Adicionar na memória</button></div>
+        <div class="ai-actions"><button class="btn new-button" id="mem-ai-save" @click=${() => this._aiMemoryAdd()}>${icon("plus")}Adicionar na memória</button></div>
         ${itemList.length > 1 && this._searchField ? this._searchField("mem", "Procurar na memória", !sights.length) : nothing}
         ${sights.length
-          ? html`<ul class="mem-lista">${sights.map(
+          ? html`<ul class="mem-list">${sights.map(
               (x) => html`<li><span><b>${x.texto}</b><small>${aiMemoryOf(x)}</small></span><button class="mem-del" tabindex="-1" aria-label="Apagar" @click=${() => this._aiMemoryDel(x.id)}>${icon("trash")}</button></li>`
             )}</ul>`
           : nothing}

@@ -22,17 +22,17 @@ class Screen1136(unittest.TestCase):
         cls.js, cls.css = helpers.screen_source(), read("style.css")
 
     def test_procurar_comodo_na_barra_lateral_sempre_a_vista(self):
-        self.assertIn('${itemsOn() ? html`<label class="side-busca">${ic("search", "sm")}<input type="search" id="side-busca" placeholder="Procurar" aria-label="Procurar cômodo"', self.js)
-        self.assertNotIn("D.rooms.length > 1 ? html`<label class=\"side-busca\">", self.js)
-        self.assertIn('<p class="side-vazio" hidden>${SEARCH_NOTHING}</p>', self.js)
+        self.assertIn('${itemsOn() ? html`<label class="side-search">${ic("search", "sm")}<input type="search" id="side-search" placeholder="Procurar" aria-label="Procurar cômodo"', self.js)
+        self.assertNotIn("D.rooms.length > 1 ? html`<label class=\"side-search\">", self.js)
+        self.assertIn('<p class="side-empty" hidden>${SEARCH_NOTHING}</p>', self.js)
         # pelo nome, pelo código e pelos itens do cômodo, sem acento nem maiúscula (o dobra)
         self.assertIn('data-busca="${fold(`${r.name} ${r.code} ${D.items.filter((it) => it.room === r.id).map((it) => it.name).join(" ")}`)}"', self.js)
         self.assertIn('const ok = !q || hasAll(a.dataset.busca || "", q);', self.js)  # Em qualquer ordem
         # filtra sem desenhar a barra de novo (o foco fica no campo) e de novo depois de cada renderSide
-        self.assertIn('if (e.target && e.target.id === "side-busca") { setSIDE_Q(e.target.value); applySideFilter(); }', self.js)
+        self.assertIn('if (e.target && e.target.id === "side-search") { setSIDE_Q(e.target.value); applySideFilter(); }', self.js)
         self.assertRegex(self.js, r'a\.setAttribute\("data-caminho", a\.getAttribute\("href"\)\.slice\(1\)\)\);\s*applySideFilter\(\);')
-        self.assertIn(".side-busca { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px;", self.css)
-        self.assertIn(".side-room[hidden], .side-vazio[hidden] { display: none !important; }", self.css)
+        self.assertIn(".side-search { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px;", self.css)
+        self.assertIn(".side-room[hidden], .side-empty[hidden] { display: none !important; }", self.css)
 
     def test_abrir_tudo_na_linha_da_contagem(self):
         # Saiu da linha da contagem e foi para a linha da busca
@@ -42,7 +42,7 @@ class Screen1136(unittest.TestCase):
                      'searchField("vendas", "Procurar item", foldGroups(".mscreen.vendas"))'):
             self.assertIn(screen, self.js)
         self.assertNotIn('${foldGroups("#results") /*', self.js)
-        self.assertIn(".ssum > .dobrar-tudo { flex: none; margin: -8px 4px -8px auto; }", self.css)
+        self.assertIn(".ssum > .fold-all-button { flex: none; margin: -8px 4px -8px auto; }", self.css)
 
 
 if __name__ == "__main__":

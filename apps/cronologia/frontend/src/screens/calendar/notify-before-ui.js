@@ -64,7 +64,7 @@ export const NotifyMixin = (Base) =>
       const max = f.allDay ? { dias: BEFORE_MAX.dias } : BEFORE_MAX;
       return html`<div class="field" data-f="avisar">
         <span class="flabel">Avisar antes<span class="fl-val">· ${spoken == null ? (other ? "Outro" : "Não") : spoken === 0 ? "No dia" : timeBefore(spoken)}</span></span>
-        <div class="chip-row ${f.allDay ? "c4" : "cinco"}">
+        <div class="chip-row ${f.allDay ? "c4" : "five-cols"}">
           ${bt(null, "Não", "x")}${ready.map(([m, name]) => bt(m, name, "bell"))}
           ${otherButton({ on: !!other, dito: other && spoken != null ? timeBefore(spoken) : "", abre: () => !other && this._setForm({ avisarOutro: beforeOf(f.allDay ? 2 * 1440 : f.avisar && f.avisar < 1440 ? f.avisar : 30) }) })}
         </div>

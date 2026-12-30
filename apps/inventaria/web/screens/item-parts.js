@@ -26,10 +26,10 @@ const samePart = (a, b) => { const l = (v) => norm(v || "").replace(/[^a-z0-9]/g
 const partTx = (p) => html`<span class="ttx"><b>${p.nome}</b>${p.codigo || everyTxt(p.cada) ? html`<span>${[p.codigo, everyTxt(p.cada)].filter(Boolean).join(" · ")}</span>` : ""}${p.url ? html`<span>${externalLink(p.url, p.site)}</span>` : ""}</span>`;
 export function usesHtml(it) {
   const ps = sparePartsOf(it), isOpen = LS.get("usa-aberto", false) === true, id = it.id;
-  const head = html`<h3 class="inews-h usa-h"><button type="button" data-act="usa-dobra" aria-expanded="${isOpen}">${ic("swap")}<span>O que ele usa</span><small>${ps.length ? plural(ps.length, "peça", "peças") : "Nada guardado"}</small>${ic("chev", "sm seta")}</button></h3>`;
+  const head = html`<h3 class="inews-h uses-h"><button type="button" data-act="usa-dobra" aria-expanded="${isOpen}">${ic("swap")}<span>O que ele usa</span><small>${ps.length ? plural(ps.length, "peça", "peças") : "Nada guardado"}</small>${ic("chev", "sm arrow")}</button></h3>`;
   if (!isOpen) return head;
   const st = IUSA.id === it.id ? IUSA.st : null, cart = (p) => (S.lista ? cartButton(purchasePart(it, p).id) : "");
-  const itemList = ps.length ? html`<ul class="tlist usa-l">${ps.map((p) => html`<li>${partTx(p)}<span class="iacts">${cart(p)}<button type="button" class="ia-b so-ic" data-act="usa-editar" data-id="${id}" data-p="${p.id}" aria-label="${`Editar ${p.nome}`}" title="Editar">${ic("edit")}</button></span></li>`)}</ul>`
+  const itemList = ps.length ? html`<ul class="tlist uses-l">${ps.map((p) => html`<li>${partTx(p)}<span class="iacts">${cart(p)}<button type="button" class="ai-b only-ic" data-act="usa-editar" data-id="${id}" data-p="${p.id}" aria-label="${`Editar ${p.nome}`}" title="Editar">${ic("edit")}</button></span></li>`)}</ul>`
     : st ? "" : html`<p class="muted">O filtro, o refil ou o saco que este item troca de tempos em tempos.</p>`;
   const newOne = html`<button type="button" class="btn" data-act="usa-nova" data-id="${id}">${ic("plus")}Nova peça</button>`;
   const missing = [!it.brand && "a marca", !it.model && "o modelo"].filter(Boolean);
@@ -38,9 +38,9 @@ export function usesHtml(it) {
   if (st && st.busy) return html`${head}${itemList}<div class="wbusy"><span class="spin"></span><p><b>Procurando as peças…</b><span>Pode levar até um minuto.</span></p></div>`;
   const ach = st && st.r ? st.r.achadas || [] : null;
   const came = !st ? "" : st.error ? html`<p class="formerr">${st.error}</p>`
-    : !ach.length ? html`<p class="muted usa-nada">Nenhuma peça deste modelo na internet.</p>`
-    : html`<div class="usa-ach"><p class="sub-tit">${oti("search")}Na internet</p><p class="help">A internet erra. Compare o código com o da peça velha antes de guardar.</p>
-        <ul class="tlist usa-l">${ach.map((p) => html`<li>${partTx(p)}${ps.some((x) => samePart(x, p)) ? html`<span class="pill">Guardada</span>`
+    : !ach.length ? html`<p class="muted uses-nothing">Nenhuma peça deste modelo na internet.</p>`
+    : html`<div class="uses-finding"><p class="sub-heading">${oti("search")}Na internet</p><p class="help">A internet erra. Compare o código com o da peça velha antes de guardar.</p>
+        <ul class="tlist uses-l">${ach.map((p) => html`<li>${partTx(p)}${ps.some((x) => samePart(x, p)) ? html`<span class="pill">Guardada</span>`
         : html`<button type="button" class="btn sm" data-act="usa-guardar" data-id="${id}" data-p="${p.id}">${ic("check", "sm")}Guardar</button>`}</li>`)}</ul>
         <p class="muted news-foot">${SEARCH_BY[st.ia] || "Pelo Gemini com a busca do Google"}, ${whenShort(st.em)}${st.cache ? " (guardado)" : ""}.</p></div>`;
   return html`${head}${itemList}${came}<div class="inews-acts"><button type="button" class="btn" data-act="usa-procurar" data-novo=${st ? '1' : nothing} data-id="${id}">${ic(st ? "refresh" : "search")}${st ? "Procurar de novo" : "Procurar"}</button>${newOne}</div>`;
@@ -87,17 +87,17 @@ export function openPart(it, ed = null) {
     cls: "modal narrow", label: title,
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("swap", title)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-peca novalidate autocomplete="off"><div class="form">
-          <div class="field" data-sem-dobra><label for="pc-nome">O que é</label><input id="pc-nome" class="input" name="nome" maxlength="60" aria-required="true" placeholder="Ex.: Filtro de água" .value=${valorVivo(ed ? ed.nome : "")}></div>
-          <div class="field" data-sem-dobra><label for="pc-cod">Código</label><input id="pc-cod" class="input" name="codigo" maxlength="40" placeholder="Ex.: F123" .value=${valorVivo(ed ? ed.codigo : "")}></div>
-          <div class="field" data-f="cada"><span class="lbl" id="pc-cada-l">Trocar a cada</span>
-            <div class="chips grid durs" role="radiogroup" aria-labelledby="pc-cada-l" data-pc-cada>${chips()}</div>
-            <div class="sub-box dur-outra" data-pc-outro ?hidden=${!other}><div class="row2">
-              <div class="field"><label for="pc-n">Quanto</label><input id="pc-n" class="input" name="cadaN" inputmode="numeric" maxlength="4" placeholder="Ex.: 45" .value=${valorVivo(String(n0))}></div>
-              <div class="field"><label for="pc-u">Unidade</label><select id="pc-u" class="select" name="cadaU">${[[1, "dias"], [7, "semanas"], [30, "meses"], [365, "anos"]].map(([k, t]) => html`<option value="${k}" .selected=${live(k === u0)}>${t}</option>`)}</select></div></div></div></div>
+          <div class="field" data-no-fold><label for="part-name">O que é</label><input id="part-name" class="input" name="nome" maxlength="60" aria-required="true" placeholder="Ex.: Filtro de água" .value=${valorVivo(ed ? ed.nome : "")}></div>
+          <div class="field" data-no-fold><label for="part-code">Código</label><input id="part-code" class="input" name="codigo" maxlength="40" placeholder="Ex.: F123" .value=${valorVivo(ed ? ed.codigo : "")}></div>
+          <div class="field" data-f="cada"><span class="lbl" id="part-every-l">Trocar a cada</span>
+            <div class="chips grid durs" role="radiogroup" aria-labelledby="part-every-l" data-pc-cada>${chips()}</div>
+            <div class="sub-box duration-other" data-pc-outro ?hidden=${!other}><div class="row2">
+              <div class="field"><label for="part-n">Quanto</label><input id="part-n" class="input" name="cadaN" inputmode="numeric" maxlength="4" placeholder="Ex.: 45" .value=${valorVivo(String(n0))}></div>
+              <div class="field"><label for="part-u">Unidade</label><select id="part-u" class="select" name="cadaU">${[[1, "dias"], [7, "semanas"], [30, "meses"], [365, "anos"]].map(([k, t]) => html`<option value="${k}" .selected=${live(k === u0)}>${t}</option>`)}</select></div></div></div></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
-        ${ed ? html`<div class="dlg-f"><button type="button" class="btn danger so-ic" data-tirar aria-label="Apagar" title="Apagar">${ic("trash")}</button><button type="button" class="btn primary" data-ok>${ic("check")}Salvar</button></div>`
-        : html`<div class="dlg-f"><button type="button" class="btn outro" data-outro>${ic("plus")}Adicionar e abrir outro</button><button type="button" class="btn primary" data-ok>${ic("plus")}Adicionar</button></div>`}</div>`,
+        ${ed ? html`<div class="dlg-f"><button type="button" class="btn danger only-ic" data-tirar aria-label="Apagar" title="Apagar">${ic("trash")}</button><button type="button" class="btn primary" data-ok>${ic("check")}Salvar</button></div>`
+        : html`<div class="dlg-f"><button type="button" class="btn other" data-outro>${ic("plus")}Adicionar e abrir outro</button><button type="button" class="btn primary" data-ok>${ic("plus")}Adicionar</button></div>`}</div>`,
   });
   const form = $("[data-peca]", entry.dlg), err = $("[data-err]", entry.dlg), sub = $("[data-pc-outro]", entry.dlg);
   cursorNo(form.nome);

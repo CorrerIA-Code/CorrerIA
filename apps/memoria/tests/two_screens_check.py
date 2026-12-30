@@ -282,7 +282,7 @@ try:
         new_block("Feira de sábado")
         a.locator(".sheet .btn.primary").click(force=True)  # outro toque, enquanto espera
         el(ana, "(el) => el._requestClose()")
-        a.locator(".sair-descartar").click()
+        a.locator(".leave-discard").click()
         a.locator(".sheet").wait_for(state="detached")
         new_block("Feira de domingo")
         goes_up()

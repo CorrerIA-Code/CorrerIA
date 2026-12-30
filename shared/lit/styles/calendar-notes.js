@@ -45,10 +45,10 @@ export const calendarNotesStyles = css`
     flex-direction: column;
     align-items: stretch;
   }
-  .agrupar.fechado > .agrupar-l > .seta {
+  .grouping.is-closed > .grouping-l > .arrow {
     transform: rotate(-90deg);
   }
-  .seg.agrupar-seg {
+  .seg.grouping-seg {
     display: grid;
     grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
   }
@@ -67,10 +67,10 @@ export const calendarNotesStyles = css`
     background: transparent;
     opacity: 0;
   }
-  .sheet-rv.pronto > iframe {
+  .sheet-rv.ready > iframe {
     opacity: 1;
   }
-  .sheet-rv > .rv-espera {
+  .sheet-rv > .rv-waiting {
     position: absolute;
     inset: 0;
     display: flex;
@@ -79,7 +79,7 @@ export const calendarNotesStyles = css`
     gap: 10px;
     color: var(--rv-muted);
   }
-  .sheet-rv.pronto > .rv-espera {
+  .sheet-rv.ready > .rv-waiting {
     display: none;
   }
   .imp-options {
@@ -267,7 +267,7 @@ export const calendarNotesStyles = css`
     height: 42px;
     border-radius: 12px;
   }
-  .rep-tools > .panel.alto-lista {
+  .rep-tools > .panel.upper-list {
     margin: 0;
   }
 `;

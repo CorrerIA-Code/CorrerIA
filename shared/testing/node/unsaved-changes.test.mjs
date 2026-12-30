@@ -60,7 +60,7 @@ describe("guarda: o X, o Cancelar e o toque fora da janela", () => {
     assert.equal(app.fechou, 1, "não fechou");
     assert.equal(app._sheet, "form");
     assert.equal(question(app), "Salvar as mudanças? Você mudou e não salvou. Descartar Salvar");
-    assert.deepEqual(buttonsOf(app._renderLeave()).map((b) => b.classe), ["sair-fundo", "sair-descartar", "sair-salvar"], "o fundo e os dois botões");
+    assert.deepEqual(buttonsOf(app._renderLeave()).map((b) => b.classe), ["leave-backdrop", "leave-discard", "leave-save"], "o fundo e os dois botões");
   });
 
   it("um ícone que falta não quebra a pergunta", () => {
@@ -213,6 +213,6 @@ describe("guarda: o Voltar do celular", () => {
 });
 
 it("guarda: o Descartar em vermelho e o Salvar no verde da ação principal", () => {
-  assert.match(storeStyles, /\.sair-descartar \{[^}]*color: var\(--rv-late\)/);
-  assert.match(storeStyles, /\.sair-salvar \{[^}]*background: var\(--acao, #1a7f37\)[^}]*color: #fff/);
+  assert.match(storeStyles, /\.leave-discard \{[^}]*color: var\(--rv-late\)/);
+  assert.match(storeStyles, /\.leave-save \{[^}]*background: var\(--action, #1a7f37\)[^}]*color: #fff/);
 });

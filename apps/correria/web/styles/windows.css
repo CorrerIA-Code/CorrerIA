@@ -1,138 +1,138 @@
 /* As janelas. */
 /* A janela da família (os backups, as versões, uma lista do Quadro, uma ronda): embaixo no celular, no meio no computador */
-body.com-janela { overflow: hidden; }
-.jn-fundo { position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, .5); display: flex; align-items: flex-end; justify-content: center; }
-.janela { width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; overflow: auto; overscroll-behavior: contain; background: var(--bg);
+body.with-window { overflow: hidden; }
+.window-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, .5); display: flex; align-items: flex-end; justify-content: center; }
+.window { width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; overflow: auto; overscroll-behavior: contain; background: var(--bg);
   border-radius: 22px 22px 0 0; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0, 0, 0, .35); }
-.janela > .card:last-child { margin-bottom: 0; }
+.window > .card:last-child { margin-bottom: 0; }
 /* Os botões da janela ficam presos no fim dela, com o fundo dela, e o que rola passa por trás. Os 20 px de baixo da janela vão para dentro do pé: o
    grudado conta a partir deles */
-.janela:has(> .jn-pe) { scroll-padding: 72px 0 96px; }
-.janela > .jn-pe { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 18px -16px calc(-20px - env(safe-area-inset-bottom, 0px));
+.window:has(> .window-footer) { scroll-padding: 72px 0 96px; }
+.window > .window-footer { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); z-index: 5; margin: 18px -16px calc(-20px - env(safe-area-inset-bottom, 0px));
   padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--bg);
   /* o respiro em cima dos botões é uma sombra: o vão até o último campo continua o de sempre (18 px) */
-  --pe-alto: -12px; box-shadow: 0 var(--pe-alto) 0 var(--bg), 0 calc(var(--pe-alto) - 1px) 0 transparent; }
+  --footer-upper: -12px; box-shadow: 0 var(--footer-upper) 0 var(--bg), 0 calc(var(--footer-upper) - 1px) 0 transparent; }
 /* a linha em cima do pé só enquanto há mais coisa para baixo (onde o navegador sabe contar a rolagem) */
 @supports (animation-timeline: scroll()) {
-  .janela > .jn-pe { animation: pe-linha linear both; animation-timeline: scroll(nearest block); }
-  @keyframes pe-linha {
-    0%, 97% { box-shadow: 0 var(--pe-alto) 0 var(--bg), 0 calc(var(--pe-alto) - 1px) 0 var(--line); }
-    100% { box-shadow: 0 var(--pe-alto) 0 var(--bg), 0 calc(var(--pe-alto) - 1px) 0 transparent; }
+  .window > .window-footer { animation: footer-line linear both; animation-timeline: scroll(nearest block); }
+  @keyframes footer-line {
+    0%, 97% { box-shadow: 0 var(--footer-upper) 0 var(--bg), 0 calc(var(--footer-upper) - 1px) 0 var(--line); }
+    100% { box-shadow: 0 var(--footer-upper) 0 var(--bg), 0 calc(var(--footer-upper) - 1px) 0 transparent; }
   }
 }
 /* com o teclado aberto numa tela baixa, o pé rola com o resto e deixa o lugar para o que se escreve */
-@media (max-height: 420px) { .janela > .jn-pe { position: static; } .janela:has(> .jn-pe) { scroll-padding-bottom: 0; } }
+@media (max-height: 420px) { .window > .window-footer { position: static; } .window:has(> .window-footer) { scroll-padding-bottom: 0; } }
 /* O alto das janelas igual ao dos outros apps: o título em 22 px, o quadrado do ícone com 32 px, a linha embaixo e sempre à vista ao rolar (o X e o
    Abrir tudo subiam com o conteúdo) */
-.jn-cab { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 -16px 16px; padding: 14px 12px 12px 16px;
+.window-header { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px; margin: 0 -16px 16px; padding: 14px 12px 12px 16px;
   background: var(--bg); border-bottom: 1px solid var(--line); }
-.jn-cab h2 { flex: 1; min-width: 0; margin: 0; font: 600 22px/1.15 var(--font-d); overflow-wrap: anywhere; }  /* O nome longo de um quadro ou de uma ronda quebra a linha */
-.jn-cab .rot-ic { width: 32px; height: 32px; border-radius: 9px; }
-.jn-cab .rot-ic .ic { width: 18px; height: 18px; }
+.window-header h2 { flex: 1; min-width: 0; margin: 0; font: 600 22px/1.15 var(--font-d); overflow-wrap: anywhere; }  /* O nome longo de um quadro ou de uma ronda quebra a linha */
+.window-header .rot-ic { width: 32px; height: 32px; border-radius: 9px; }
+.window-header .rot-ic .ic { width: 18px; height: 18px; }
 /* o Abrir tudo e o Fechar tudo no cabeçalho da janela, antes do X, sem a linha fina; no celular, só o ícone */
-.jn-cab > .dobrar-tudo { flex: none; }
-@media (max-width: 420px) { .jn-cab > .dobrar-tudo .dt-l { display: none; } }
-.janela .zips { margin: 0; }
-.janela .vazio { margin: 6px 0 4px; }
+.window-header > .fold-all-button { flex: none; }
+@media (max-width: 420px) { .window-header > .fold-all-button .dt-l { display: none; } }
+.window .zips { margin: 0; }
+.window .empty-text { margin: 6px 0 4px; }
 @media (min-width: 1000px) {
-  .jn-fundo { align-items: center; }
-  .janela { border-radius: 22px; max-height: 86vh; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
-  /* As de editar a ronda e o quadro (o .larga do renderDialogWindow) até 1280 px, sem passar da tela ao lado da barra lateral; os Backups e as Versões
+  .window-backdrop { align-items: center; }
+  .window { border-radius: 22px; max-height: 86vh; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+  /* As de editar a ronda e o quadro (o .is-wide do renderDialogWindow) até 1280 px, sem passar da tela ao lado da barra lateral; os Backups e as Versões
      ficam com os 640 */
-  .janela.larga { max-width: min(1280px, calc(100vw - var(--side-w, 0px) - 48px)); }
+  .window.is-wide { max-width: min(1280px, calc(100vw - var(--side-w, 0px) - 48px)); }
 }
-/* O Adicionar: o botão (no celular e na coluna da Tela cheia, só o +), o menu (#nv-menu) com os apps e, ao lado (no celular, embaixo), o
-   que dá para criar em cada um; e a janela do app (#nv-janela), um quadro com a página do próprio app */
+/* O Adicionar: o botão (no celular e na coluna da Tela cheia, só o +), o menu (#add-menu-list) com os apps e, ao lado (no celular, embaixo), o
+   que dá para criar em cada um; e a janela do app (#add-menu-window), um quadro com a página do próprio app */
 /* No computador (fora da Tela cheia), os botões do alto com 50 px, a altura dos botões da família; sem o nome, o círculo também com 50 */
-@media (min-width: 1000px) { body:not(.cheia) .cab-bts .bt-icone { height: 50px; min-width: 50px; } }
-.nv-fundo { position: fixed; inset: 0; z-index: 60; }
-.nv-caixa { position: fixed; width: 290px; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+@media (min-width: 1000px) { body:not(.full-screen) .header-bts .bt-icon { height: 50px; min-width: 50px; } }
+.add-menu-backdrop { position: fixed; inset: 0; z-index: 60; }
+.add-menu-box { position: fixed; width: 290px; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
   box-shadow: 0 14px 40px rgba(0, 0, 0, .22); }
-.nv-lista { display: flex; flex-direction: column; gap: 2px; }
-.nv-app { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 8px; border-radius: 12px; text-align: left;
+.add-menu-list { display: flex; flex-direction: column; gap: 2px; }
+.add-menu-app { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 8px; border-radius: 12px; text-align: left;
   color: var(--text); font: 500 16px/1.2 var(--font); -webkit-tap-highlight-color: transparent; }
-.nv-app.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }  /* o app aberto ao lado (o fundo claro, como a linha da barra lateral) */
-.nv-app:disabled { opacity: .55; cursor: default; }
-.nv-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px;
+.add-menu-app.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }  /* o app aberto ao lado (o fundo claro, como a linha da barra lateral) */
+.add-menu-app:disabled { opacity: .55; cursor: default; }
+.add-menu-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px;
   background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); }
-.nv-ic .ic { width: 20px; height: 20px; }
-.nv-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.nv-t b { font-weight: 600; }
-.nv-t small { font: 400 13px/1.3 var(--font); color: var(--muted); }
-.nv-seta { color: var(--muted); }
-.nv-sub { position: absolute; right: calc(100% + 4px); width: 230px; padding: 6px; background: var(--card); border: 1px solid var(--line);
+.add-menu-ic .ic { width: 20px; height: 20px; }
+.add-menu-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.add-menu-t b { font-weight: 600; }
+.add-menu-t small { font: 400 13px/1.3 var(--font); color: var(--muted); }
+.add-menu-arrow { color: var(--muted); }
+.add-menu-sub { position: absolute; right: calc(100% + 4px); width: 230px; padding: 6px; background: var(--card); border: 1px solid var(--line);
   border-radius: 14px; box-shadow: 0 14px 40px rgba(0, 0, 0, .22); }
-.nv-sub[hidden] { display: none; }
-.nv-op { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 8px 10px; border-radius: 10px; text-align: left;
+.add-menu-sub[hidden] { display: none; }
+.add-menu-op { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 8px 10px; border-radius: 10px; text-align: left;
   color: var(--text); font: 500 15px/1.2 var(--font); -webkit-tap-highlight-color: transparent; }
-.nv-op .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
+.add-menu-op .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
 @media (max-width: 599px) {  /* o celular: o menu na largura da tela, e o que criar embaixo do app, recuado */
-  .nv-caixa { left: 12px; right: 12px !important; width: auto; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow: auto; }
-  .nv-sub { position: static; width: auto; margin: 0 0 6px 52px; padding: 2px 6px; background: var(--card-2); box-shadow: none; }
-  .nv-seta { transition: transform .15s; }
-  .nv-app.on .nv-seta { transform: rotate(90deg); }  /* Aberto, a seta para baixo */
+  .add-menu-box { left: 12px; right: 12px !important; width: auto; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow: auto; }
+  .add-menu-sub { position: static; width: auto; margin: 0 0 6px 52px; padding: 2px 6px; background: var(--card-2); box-shadow: none; }
+  .add-menu-arrow { transition: transform .15s; }
+  .add-menu-app.on .add-menu-arrow { transform: rotate(90deg); }  /* Aberto, a seta para baixo */
 }
-body.com-novo { overflow: hidden; }
-.nv-jn { position: fixed; inset: 0; z-index: 75; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); }
-.nv-quadro { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
-.nv-quadro:focus { outline: none; }
-.nv-quadro iframe { display: block; width: 100%; height: 100%; border: 0; visibility: hidden; }
-.nv-jn.pronto .nv-quadro iframe { visibility: visible; }
-.nv-abrindo { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
+body.with-new { overflow: hidden; }
+.add-menu-window { position: fixed; inset: 0; z-index: 75; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); }
+.add-menu-board { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+.add-menu-board:focus { outline: none; }
+.add-menu-board iframe { display: block; width: 100%; height: 100%; border: 0; visibility: hidden; }
+.add-menu-window.ready .add-menu-board iframe { visibility: visible; }
+.add-menu-opening { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
   color: var(--muted); font: 500 16px var(--font); }
-.nv-abrindo .ic { width: 22px; height: 22px; color: var(--accent-text); }
-.nv-jn.pronto .nv-abrindo { display: none; }
+.add-menu-opening .ic { width: 22px; height: 22px; color: var(--accent-text); }
+.add-menu-window.ready .add-menu-opening { display: none; }
 @media (min-width: 1000px) {
   /* A largura das janelas largas e a altura do que há dentro (o measureNew), até a da tela */
-  .nv-quadro { width: min(1280px, calc(100% - 64px)); height: min(900px, calc(100% - 64px)); max-height: calc(100% - 64px); border-radius: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+  .add-menu-board { width: min(1280px, calc(100% - 64px)); height: min(900px, calc(100% - 64px)); max-height: calc(100% - 64px); border-radius: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
 }
 /* A Prévia da janela do quadro, o cartão como nos Gráficos. No celular, o primeiro campo da janela; no computador, a janela mais larga e a Prévia na
    coluna da direita, parada enquanto os campos rolam (o Salvar embaixo, na largura toda) */
-.qd-previa .qp-corpo > .card { margin: 0; }
-.qd-previa .qp-corpo { transition: opacity .12s ease; }
-.qd-previa .qp-corpo.lendo { opacity: .55; transition-delay: .15s; }  /* só esmaece quando a resposta demora */
-.qd-previa .qp-corpo > .vazio { margin: 0; }
-.qd-previa .qp-erro { color: var(--danger); }
-.qp-frase { margin: 0; display: grid; gap: 4px; color: var(--muted); font-size: 15px; }
-.qp-frase b { color: var(--text-2); font-weight: 600; }
-.qp-foto { display: block; width: 100%; max-height: 320px; object-fit: contain; border-radius: 12px; } /* A Prévia do quadro Fotos */
-.qp-legenda { margin: 10px 0 0; }
-.qp-legenda small { display: block; color: var(--muted); }
-.qd-previa .qp-exemplo { margin: 0 0 8px; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }  /* O «Exemplo.» dos quadros que só a Tela cheia desenha */
-.qd-previa .qp-exemplo .ic-s { color: var(--accent-text); }
-@media (prefers-reduced-motion: reduce) { .qd-previa .qp-corpo { transition: none; } }
+.board-preview .board-preview-body > .card { margin: 0; }
+.board-preview .board-preview-body { transition: opacity .12s ease; }
+.board-preview .board-preview-body.reading { opacity: .55; transition-delay: .15s; }  /* só esmaece quando a resposta demora */
+.board-preview .board-preview-body > .empty-text { margin: 0; }
+.board-preview .board-preview-error { color: var(--danger); }
+.board-preview-phrase { margin: 0; display: grid; gap: 4px; color: var(--muted); font-size: 15px; }
+.board-preview-phrase b { color: var(--text-2); font-weight: 600; }
+.board-preview-photo { display: block; width: 100%; max-height: 320px; object-fit: contain; border-radius: 12px; } /* A Prévia do quadro Fotos */
+.board-preview-legend { margin: 10px 0 0; }
+.board-preview-legend small { display: block; color: var(--muted); }
+.board-preview .board-preview-example { margin: 0 0 8px; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }  /* O «Exemplo.» dos quadros que só a Tela cheia desenha */
+.board-preview .board-preview-example .ic-s { color: var(--accent-text); }
+@media (prefers-reduced-motion: reduce) { .board-preview .board-preview-body { transition: none; } }
 /* O olho à direita de cada opção de O que mostrar e a janelinha por cima do editor, com a Prévia e o Como mostrar */
-.qd-pr-op { position: relative; min-width: 0; display: grid; }
-.qd-pr-op > .btn.rd-pronta { padding-right: 60px; min-height: 62px; }  /* 9 px em volta do olho */
-.qd-pr-op > .qd-ver-ic { position: absolute; top: 50%; right: 9px; transform: translateY(-50%); color: var(--accent-text); }
-.qd-ver-fundo { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
-.qd-ver-caixa { width: 100%; max-width: 560px; max-height: calc(100dvh - 40px); overflow: auto; overscroll-behavior: contain; background: var(--bg); border-radius: 22px; padding: 0 16px 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
-.qd-ver-caixa .jn-cab { margin-bottom: 12px; }
-.qd-ver-caixa .qd-previa { margin: 4px 0 0; }
-.qd-ver-caixa .campo { margin: 0 0 12px; }
+.board-pr-op { position: relative; min-width: 0; display: grid; }
+.board-pr-op > .btn.rounds-ready { padding-right: 60px; min-height: 62px; }  /* 9 px em volta do olho */
+.board-pr-op > .board-view-ic { position: absolute; top: 50%; right: 9px; transform: translateY(-50%); color: var(--accent-text); }
+.board-view-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.board-view-box { width: 100%; max-width: 560px; max-height: calc(100dvh - 40px); overflow: auto; overscroll-behavior: contain; background: var(--bg); border-radius: 22px; padding: 0 16px 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+.board-view-box .window-header { margin-bottom: 12px; }
+.board-view-box .board-preview { margin: 4px 0 0; }
+.board-view-box .form-field { margin: 0 0 12px; }
 /* Exportar: uma linha por formato, como nos outros apps */
-.exp-linha { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.exp-linha > div { flex: 1 1 200px; min-width: 0; display: grid; }
-.exp-linha b { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.exp-linha b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
-.exp-linha small { padding-left: 26px; margin-top: 2px; color: var(--muted); font-size: 14px; }
-.exp-linha .btn { flex: 1 1 100%; text-decoration: none; }
-@media (min-width: 1000px) { .exp-linha .btn { flex: none; width: 280px; } }
-.exp-linha + .exp-linha { margin-top: 18px; }
-#tabelas .exp-linha + .exp-linha { margin-top: 14px; }
-#tabelas .exp-linha + .dados-acoes { margin-top: 18px; }
+.export-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.export-line > div { flex: 1 1 200px; min-width: 0; display: grid; }
+.export-line b { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.export-line b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
+.export-line small { padding-left: 26px; margin-top: 2px; color: var(--muted); font-size: 14px; }
+.export-line .btn { flex: 1 1 100%; text-decoration: none; }
+@media (min-width: 1000px) { .export-line .btn { flex: none; width: 280px; } }
+.export-line + .export-line { margin-top: 18px; }
+#tabelas .export-line + .export-line { margin-top: 14px; }
+#tabelas .export-line + .data-actions { margin-top: 18px; }
 
 /* A rosca com o total no meio e a legenda com a cor, os watts, a porcentagem e uma barra fina; a rosca ao lado quando o cartão é largo */
-.ag-en { container-type: inline-size; }
+.now-en { container-type: inline-size; }
 .en-dist { display: grid; gap: 18px; justify-items: center; }
-.en-rosca { position: relative; width: min(220px, 64%); aspect-ratio: 1; }
-.en-rosca svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
-.en-rosca circle { fill: none; stroke-width: 15; transition: stroke-dasharray .5s ease, stroke-dashoffset .5s ease; }
-.en-rosca circle.en-trilho { stroke: var(--card-2); }
-.en-centro { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
-.en-centro b { font: 700 34px/1 var(--font-d); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.en-centro b small { font-size: 19px; font-weight: 600; margin-left: 3px; color: var(--text-2); }
-.en-centro span { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.en-donut { position: relative; width: min(220px, 64%); aspect-ratio: 1; }
+.en-donut svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.en-donut circle { fill: none; stroke-width: 15; transition: stroke-dasharray .5s ease, stroke-dashoffset .5s ease; }
+.en-donut circle.en-rail { stroke: var(--card-2); }
+.en-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.en-center b { font: 700 34px/1 var(--font-d); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.en-center b small { font-size: 19px; font-weight: 600; margin-left: 3px; color: var(--text-2); }
+.en-center span { margin-top: 4px; font-size: 13px; color: var(--muted); }
 ul.en-leg { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 12px; }
 ul.en-leg li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 3.4em; align-items: center; column-gap: 10px; row-gap: 6px; }
 ul.en-leg li > i { width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
@@ -141,140 +141,140 @@ ul.en-leg li > b { font-weight: 600; font-variant-numeric: tabular-nums; text-al
 ul.en-leg .en-p { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
 ul.en-leg .en-bar { grid-column: 2 / -1; display: block; height: 4px; border-radius: 999px; background: var(--card-2); overflow: hidden; }
 ul.en-leg .en-bar > s { display: block; height: 100%; border-radius: inherit; background: var(--c); }
-ul.en-leg li.outros .en-n { color: var(--text-2); }
+ul.en-leg li.others .en-n { color: var(--text-2); }
 @container (min-width: 460px) {
   .en-dist { grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: 24px; }
-  .en-rosca { width: 180px; }
+  .en-donut { width: 180px; }
 }
 /* Cada bloco é um cartão (o .card com o cab), com quantos aparecem e o tempo embaixo do título, o Trocar a cada e os quadros dele, com a linha fina
    entre um quadro e outro (e entre o Trocar a cada e o primeiro) */
-.qd-bloco-corpo .qd-lista { padding-top: 10px; padding-bottom: 10px; margin: 0; }
-.qd-bloco-corpo .qd-lista + .qd-lista, .qd-bloco-corpo > :not(.qd-lista) + .qd-lista { border-top: 1px solid var(--line); }
-.qd-bloco-corpo > .qd-lista:last-child { padding-bottom: 0; }
-.qd-bloco-corpo > .vazio { margin: 12px 0 2px; }
+.board-block-body .board-list { padding-top: 10px; padding-bottom: 10px; margin: 0; }
+.board-block-body .board-list + .board-list, .board-block-body > :not(.board-list) + .board-list { border-top: 1px solid var(--line); }
+.board-block-body > .board-list:last-child { padding-bottom: 0; }
+.board-block-body > .empty-text { margin: 12px 0 2px; }
 /* O Procurar dos Quadros: o cartão fechado só abre enquanto se procura, e procurando só ficam os quadros */
-.card.qd-bloco.fechada.buscando > .qd-bloco-corpo { display: block !important; }
-.qd-bloco.buscando > .qd-vis, .qd-bloco.buscando .qd-bloco-corpo > .campo, .qd-bloco.buscando .qd-bloco-corpo > .dica, .qd-bloco.buscando .qd-bloco-corpo > .vazio { display: none; }
-.qd-bloco.buscando .qd-bloco-corpo > :not(.qd-lista) + .qd-lista { border-top: 0; }
+.card.board-block.folded.searching > .board-block-body { display: block !important; }
+.board-block.searching > .board-vis, .board-block.searching .board-block-body > .form-field, .board-block.searching .board-block-body > .tip-text, .board-block.searching .board-block-body > .empty-text { display: none; }
+.board-block.searching .board-block-body > :not(.board-list) + .board-list { border-top: 0; }
 /* O mapa da Tela cheia: três colunas e três linhas iguais, na cor do app clarinha (a do quadradinho do ícone); o lugar vazio só com o contorno
    tracejado; o nome que não cabe acaba em «…» */
-.qd-mapa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(66px, 1fr)); gap: 6px; }
-.qd-lugar { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 8px; border-radius: var(--r-ctl);
+.board-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(66px, 1fr)); gap: 6px; }
+.board-place { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 8px; border-radius: var(--r-ctl);
   background: var(--accent-soft); color: var(--text); font: 500 13px/1.3 var(--font); }
-.qd-lugar.vazio { background: none; border: 1.5px dashed var(--line-2); }
-.qd-lugar > span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.qd-lugar.duas > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
-.qd-lugar-mais { color: var(--text-2); font-weight: 400; }
-.qd-bloco { scroll-margin-top: 12px; }
-@media (max-width: 359px) { .qd-mapa { gap: 4px; } .qd-lugar { padding: 6px 3px; font-size: 12px; } }
-@media (min-width: 1000px) { .qd-lugar { font-size: 14px; } body.lado #quadro-listas.qd-blocos > #qd-mapa { grid-column: 1 / -1; } }
+.board-place.empty-text { background: none; border: 1.5px dashed var(--line-2); }
+.board-place > span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.board-place.two-across > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
+.board-place-more { color: var(--text-2); font-weight: 400; }
+.board-block { scroll-margin-top: 12px; }
+@media (max-width: 359px) { .board-map { gap: 4px; } .board-place { padding: 6px 3px; font-size: 12px; } }
+@media (min-width: 1000px) { .board-place { font-size: 14px; } body.sidebar #board-lists.board-blocks > #qd-mapa { grid-column: 1 / -1; } }
 /* Os cartões dos blocos em duas colunas, da esquerda para a direita, como as Rondas (os dois de uma linha com a altura do maior; o fechado só com o
    título); o Novo quadro na largura toda. Sem os blocos, os quadros do cartão também em duas colunas. */
 @media (min-width: 1000px) {
-  body.lado #quadro-listas.qd-blocos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
-  body.lado #quadro-listas.qd-blocos > .card { margin: 0; }
-  body.lado #quadro-listas.qd-blocos > .card.fechada { align-self: start; }
-  body.lado #quadro-listas.qd-blocos > :not(.card) { grid-column: 1 / -1; }
-  body.lado .qd-sem-blocos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+  body.sidebar #board-lists.board-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+  body.sidebar #board-lists.board-blocks > .card { margin: 0; }
+  body.sidebar #board-lists.board-blocks > .card.folded { align-self: start; }
+  body.sidebar #board-lists.board-blocks > :not(.card) { grid-column: 1 / -1; }
+  body.sidebar .board-no-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
 }
-.qd-outro { margin-top: 8px; }
+.board-other { margin-top: 8px; }
 
 /* o Apagar de uma frase da Memória da IA */
-.bt-icone[data-a="lembrar-apagar"] { border-radius: var(--r-ctl); background: transparent; border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
+.bt-icon[data-a="lembrar-apagar"] { border-radius: var(--r-ctl); background: transparent; border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
 
 /* O campo sempre no alto da lista, com a lupa dentro e o X que limpa; o que não casa some */
-.busca-rapida { display: flex; align-items: center; position: relative; margin: 0 0 14px; }
-.busca-rapida .inp { flex: 1; background: var(--card-2); padding-left: 42px; padding-right: 46px; }
-.busca-rapida .inp::-webkit-search-cancel-button { display: none; }
-.busca-rapida .busca-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.busca-rapida .busca-x[hidden] { display: none; }
-.rot + .busca-rapida, .rot + .lead + .busca-rapida, .rot + .busca-linha, .rot + .lead + .busca-linha { margin-top: 4px; }
-.conv-pag .busca-rapida { margin: 0 0 4px; }
-.conv-abrir .conv-trecho { display: block; font-style: normal; color: var(--text-2); font-size: 14px; margin-top: 3px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-[data-bq][hidden], [data-bq-grupo][hidden], [data-bq-vazio][hidden], .rd-app[hidden], section.card[hidden] { display: none !important; }
+.search-quick { display: flex; align-items: center; position: relative; margin: 0 0 14px; }
+.search-quick .inp { flex: 1; background: var(--card-2); padding-left: 42px; padding-right: 46px; }
+.search-quick .inp::-webkit-search-cancel-button { display: none; }
+.search-quick .search-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.search-quick .search-x[hidden] { display: none; }
+.rot + .search-quick, .rot + .lead + .search-quick, .rot + .search-line, .rot + .lead + .search-line { margin-top: 4px; }
+.conv-page .search-quick { margin: 0 0 4px; }
+.conv-open .conv-excerpt { display: block; font-style: normal; color: var(--text-2); font-size: 14px; margin-top: 3px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+[data-bq][hidden], [data-bq-group][hidden], [data-bq-empty][hidden], .rounds-app[hidden], section.card[hidden] { display: none !important; }
 /* a busca que não acha nada: a frase e, embaixo, o Limpar */
-.bq-vazio { margin: 0 0 18px; }
-#conv-corpo .bq-vazio { margin-top: 18px; }
-.bq-vazio .lead { margin: 0 0 12px; }
-.bq-vazio .btn { width: 100%; max-width: 280px; }
+.bq-empty { margin: 0 0 18px; }
+#conv-body .bq-empty { margin-top: 18px; }
+.bq-empty .lead { margin: 0 0 12px; }
+.bq-empty .btn { width: 100%; max-width: 280px; }
 /* Cada app do Adicionar etapa é um grupo que fecha pelo nome */
-.rd-app-h { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 0; background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.rd-app-h .rd-app-ic { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); }
-.rd-app-h b { flex: 1; min-width: 0; font: 700 20px/1.15 var(--font-d); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rd-app-h small { flex: none; color: var(--muted); font-size: 14px; }
-.rd-app-h .dobra-ic { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
-.rd-app.fechado .rd-app-h .dobra-ic { transform: none; }
-.rd-app.fechado:not(.buscando) .rd-app-lista { display: none; }
+.rounds-app-h { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 0; background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rounds-app-h .rounds-app-ic { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); }
+.rounds-app-h b { flex: 1; min-width: 0; font: 700 20px/1.15 var(--font-d); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rounds-app-h small { flex: none; color: var(--muted); font-size: 14px; }
+.rounds-app-h .fold-arrow { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted); transform: rotate(90deg); transition: transform .15s; }
+.rounds-app.is-closed .rounds-app-h .fold-arrow { transform: none; }
+.rounds-app.is-closed:not(.searching) .rounds-app-list { display: none; }
 /* O que é de cada grupo do Adicionar etapa fica no quadro recuado, com a linha fina entre as etapas */
-.rd-app-lista.sub-op { padding-top: 4px; }
-.sub-box.rd-lista { padding: 2px 14px; }
-.sub-box.rd-lista .btn.rd-pronta { margin: 0; border: 0; border-radius: 0; background: none; padding: 10px 0; min-height: 50px; }
-.sub-box.rd-lista .btn.rd-pronta:not([hidden]) ~ .btn.rd-pronta:not([hidden]) { border-top: 1px solid var(--line); }  /* a linha entre as que aparecem */
-.sub-box.rd-lista .btn.rd-pronta .ic-s { color: var(--accent-text); }
-.sub-box.rd-lista .btn.rd-pronta.na-ronda .ic-s { color: var(--good); }  /* A que já está na ronda, com o ✓ */
+.rounds-app-list.sub-op { padding-top: 4px; }
+.sub-box.rounds-list { padding: 2px 14px; }
+.sub-box.rounds-list .btn.rounds-ready { margin: 0; border: 0; border-radius: 0; background: none; padding: 10px 0; min-height: 50px; }
+.sub-box.rounds-list .btn.rounds-ready:not([hidden]) ~ .btn.rounds-ready:not([hidden]) { border-top: 1px solid var(--line); }  /* a linha entre as que aparecem */
+.sub-box.rounds-list .btn.rounds-ready .ic-s { color: var(--accent-text); }
+.sub-box.rounds-list .btn.rounds-ready.in-round .ic-s { color: var(--good); }  /* A que já está na ronda, com o ✓ */
 /* Na janela larga, as etapas prontas de cada app em duas colunas, com a linha fina em pé no meio (o fundo do quadro) e a deitada entre
    uma linha e outra (a de cima de cada etapa; a da primeira fica fora do quadro, pelo -1px). Sem vão entre as colunas: o respiro do meio
    vai para dentro de cada etapa, contando só as que aparecem na busca, e a deitada chega até a em pé */
 @media (min-width: 1000px) {
-  #janela .janela.larga .sub-box.rd-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; padding: 0 14px; overflow: hidden;
+  #window .window.is-wide .sub-box.rounds-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; padding: 0 14px; overflow: hidden;
     background-image: linear-gradient(var(--line), var(--line)); background-size: 1px 100%; background-position: center; background-repeat: no-repeat; }
-  #janela .janela.larga .sub-box.rd-lista .btn.rd-pronta { border-top: 1px solid var(--line); margin-top: -1px; }
-  #janela .janela.larga .sub-box.rd-lista .btn.rd-pronta:nth-child(odd of .btn.rd-pronta:not([hidden])) { padding-right: 14px; }
-  #janela .janela.larga .sub-box.rd-lista .btn.rd-pronta:nth-child(even of .btn.rd-pronta:not([hidden])) { padding-left: 14px; }
+  #window .window.is-wide .sub-box.rounds-list .btn.rounds-ready { border-top: 1px solid var(--line); margin-top: -1px; }
+  #window .window.is-wide .sub-box.rounds-list .btn.rounds-ready:nth-child(odd of .btn.rounds-ready:not([hidden])) { padding-right: 14px; }
+  #window .window.is-wide .sub-box.rounds-list .btn.rounds-ready:nth-child(even of .btn.rounds-ready:not([hidden])) { padding-left: 14px; }
 }
 /* «Salvar as mudanças?» por cima da janela */
-.sair-fundo { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
-.sair-caixa { width: 100%; max-width: 420px; background: var(--bg); border-radius: 22px; padding: 20px 18px 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
-.sair-caixa .jn-cab { position: static; margin: 0 0 8px; padding: 0; background: none; border-bottom: 0; }  /* a pergunta curta: sem a linha */
-.sair-caixa p { margin: 0 0 16px; color: var(--text-2); }
+.leave-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.leave-box { width: 100%; max-width: 420px; background: var(--bg); border-radius: 22px; padding: 20px 18px 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+.leave-box .window-header { position: static; margin: 0 0 8px; padding: 0; background: none; border-bottom: 0; }  /* a pergunta curta: sem a linha */
+.leave-box p { margin: 0 0 16px; color: var(--text-2); }
 /* Na pergunta, os dois botões dividem a caixa também no computador (a regra dos 280 px à direita é dos cartões) */
-.sair-caixa .dados-acoes.dois { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); justify-content: stretch; }
+.leave-box .data-actions.two-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); justify-content: stretch; }
 
 /* Na barra lateral, a busca das conversas e a pergunta do Apagar todas; as rondas em duas colunas (Mais › Rondas e a escolha da ronda) */
-.side-busca { padding: 0 2px 8px; }
-.side-busca .busca-rapida { margin: 0; }
-.side-busca .busca-rapida .inp { padding-left: 38px; padding-right: 40px; text-overflow: ellipsis; } /* O texto cabe na lateral */
-.side-busca .busca-rapida .br-ic { left: 12px; }
-.side-busca .bq-vazio { display: none; }  /* a lista das conversas, embaixo, é que diz */
-.side-vazio + .btn { margin: 4px 10px 8px; }
-.side-item .sl-trecho { color: var(--muted); font-size: 13px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side-conf { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
-.side-conf p { margin: 0 0 10px; font-weight: 500; }
-.side-conf-bts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.side-conf-bts .btn { width: 100%; min-width: 0; padding-left: 8px; padding-right: 8px; }
+.side-search { padding: 0 2px 8px; }
+.side-search .search-quick { margin: 0; }
+.side-search .search-quick .inp { padding-left: 38px; padding-right: 40px; text-overflow: ellipsis; } /* O texto cabe na lateral */
+.side-search .search-quick .br-ic { left: 12px; }
+.side-search .bq-empty { display: none; }  /* a lista das conversas, embaixo, é que diz */
+.side-empty + .btn { margin: 4px 10px 8px; }
+.side-item .sl-excerpt { color: var(--muted); font-size: 13px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-confirm { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.side-confirm p { margin: 0 0 10px; font-weight: 500; }
+.side-confirm-bts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.side-confirm-bts .btn { width: 100%; min-width: 0; padding-left: 8px; padding-right: 8px; }
 @media (min-width: 1000px) {
-  body.lado .ronda-cols, body.lado .ch-ronda-esc.tela { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; margin-bottom: 18px; }
+  body.sidebar .round-cols, body.sidebar .ch-round-choice.screen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; margin-bottom: 18px; }
   /* Os dois cartões de uma linha com a altura do maior; um cartão fechado fica só com o título */
-  body.lado .ronda-cols > .card.fechada, body.lado .ch-ronda-esc.tela > .card.fechada { align-self: start; }
-  body.lado .ronda-cols > .card, body.lado .ch-ronda-esc.tela > .card { margin: 0; }
-  body.lado .ch-ronda-esc.tela > :not(.ch-ronda-op), body.lado .ronda-cols > :only-child { grid-column: 1 / -1; }
+  body.sidebar .round-cols > .card.folded, body.sidebar .ch-round-choice.screen > .card.folded { align-self: start; }
+  body.sidebar .round-cols > .card, body.sidebar .ch-round-choice.screen > .card { margin: 0; }
+  body.sidebar .ch-round-choice.screen > :not(.ch-round-op), body.sidebar .round-cols > :only-child { grid-column: 1 / -1; }
   /* A ronda com cômodos na largura toda */
-  body.lado .ch-ronda-esc.tela > .ch-ronda-op.com-onde { grid-column: 1 / -1; }
-  body.lado .ronda-cols .dados-acoes.dois { grid-template-columns: 1fr 1fr; justify-content: stretch; }
-  body.lado .ronda-cols .ronda-card .acoes .btn { width: 100%; }
+  body.sidebar .ch-round-choice.screen > .ch-round-op.with-where { grid-column: 1 / -1; }
+  body.sidebar .round-cols .data-actions.two-cols { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+  body.sidebar .round-cols .round-card .actions .btn { width: 100%; }
   /* O cartão mais baixo da linha só estica a borda; o Editar, o Começar e o aviso ficam logo depois do texto */
   /* o Verificar de novo e o Conferir com a Meta (o padrão do Adicionar na memória): numa linha embaixo, à direita, 280 px */
-  #ia .btn.larga, #falar .btn.larga, #whatsapp .btn.larga { display: flex; width: 280px; margin-left: auto; }
+  #ia .btn.is-wide, #falar .btn.is-wide, #whatsapp .btn.is-wide { display: flex; width: 280px; margin-left: auto; }
 }
 
 /* No computador, o foco do teclado aparece nos botões e nas escolhas; a janela com o foco, sem contorno */
-.janela:focus { outline: none; }
-.janela button:focus-visible, .janela [role="radio"]:focus-visible, #app button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.window:focus { outline: none; }
+.window button:focus-visible, .window [role="radio"]:focus-visible, #app button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* o Abrir tudo e o Fechar tudo (o fold-all.js, o mesmo em todos os apps), na cor do app, sem caixa, à direita */
 /* sem a busca ao lado, o Abrir tudo e o Fechar tudo no fim de uma linha fina; escondido o botão, a linha some junto */
-.dobrar-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
-.dobrar-linha::before { content: ""; flex: 1; height: 1px; background: var(--line); }
-.dobrar-linha:has(> .dobrar-tudo[hidden]) { display: none; }
-.dobrar-tudo { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.dobrar-tudo[hidden] { display: none; }
+.fold-all-line { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.fold-all-line::before { content: ""; flex: 1; height: 1px; background: var(--line); }
+.fold-all-line:has(> .fold-all-button[hidden]) { display: none; }
+.fold-all-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fold-all-button[hidden] { display: none; }
 /* O Abrir tudo e o Fechar tudo na linha da busca, à direita */
-.busca-linha { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
-.busca-linha > .busca-rapida { flex: 1; min-width: 0; margin: 0; }
-.busca-linha > .dobrar-tudo { flex: none; }
-@media (max-width: 359px) { .busca-linha > .dobrar-tudo { min-width: 24px; justify-content: center; } .busca-linha > .dobrar-tudo .dt-l { display: none; } }  /* O nome não cabe ao lado do «Procurar». O lugar do ícone fica guardado antes de ele chegar */
-.busca-linha .inp { text-overflow: ellipsis; }
-.rot > .dobrar-tudo { flex: none; margin-left: 4px; }
+.search-line { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.search-line > .search-quick { flex: 1; min-width: 0; margin: 0; }
+.search-line > .fold-all-button { flex: none; }
+@media (max-width: 359px) { .search-line > .fold-all-button { min-width: 24px; justify-content: center; } .search-line > .fold-all-button .dt-l { display: none; } }  /* O nome não cabe ao lado do «Procurar». O lugar do ícone fica guardado antes de ele chegar */
+.search-line .inp { text-overflow: ellipsis; }
+.rot > .fold-all-button { flex: none; margin-left: 4px; }
 
 /* o Verificar de novo fora do quadro recuado */
-.sub-op + .dados-acoes { margin-top: 12px; }
+.sub-op + .data-actions { margin-top: 12px; }

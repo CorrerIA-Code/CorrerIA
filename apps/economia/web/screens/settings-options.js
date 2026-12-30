@@ -33,7 +33,7 @@ function whoGets(k, kind){
   else {
     // A pessoa com a cor da CronologIA (p.cor, achada pelo nome no servidor) tem o pontinho no lugar do ícone e, marcada, o fundo clarinho e a borda
     // na cor (.pick.pcor); sem cor, como antes
-    h = doMerge(h, html`<div class="picks quem" role="group" aria-label="Quem recebe" data-quem="${k}">${P.pessoas.map(function(p){
+    h = doMerge(h, html`<div class="picks who" role="group" aria-label="Quem recebe" data-quem="${k}">${P.pessoas.map(function(p){
       var c = PALETTE.filter(function(x){ return x.id === p.cor; })[0];
       return html`<button type="button" class="pick${c ? ' pcor' : ''}" style=${c ? '--c:' + c.fill : nothing} data-v="${p.id}" aria-pressed="${to.indexOf(p.id) >= 0}">${c ? html`<span class="pdot" aria-hidden="true"></span>` : IC_PERSON}<span>${p.nome}</span>${p.celular ? '' : html`<small>sem celular</small>`}</button>`;
     })}</div>`);
@@ -43,26 +43,26 @@ function whoGets(k, kind){
   // O porquê do Testar desligado numa dica embaixo (no celular o title não aparece), com os textos do CorrerIA no site, o login já é a pessoa: falta
   // só ligar os avisos em A sua conta
   var pq = !P || !P.pessoas ? '' : !me && ofHome().ha ? 'Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).' : me && me.celular ? '' : ofHome().semCelular;
-  return doMerge(h, html`<div class="row-form larga"><button type="button" class="ghost big" data-testar="${kind}" ?disabled=${!(me && me.celular)}>${IC_SEND}Testar no meu celular</button></div>`,
-    pq ? html`<p class="sec-meta op-porque">${pq}</p>` : '');
+  return doMerge(h, html`<div class="row-form is-wide"><button type="button" class="ghost big" data-testar="${kind}" ?disabled=${!(me && me.celular)}>${IC_SEND}Testar no meu celular</button></div>`,
+    pq ? html`<p class="sec-meta op-why">${pq}</p>` : '');
 }
 export function renderStoresOp(){
-  if (!$('opLojasCada') || !state) return;
-  renderDueDate('opLojasCada'); renderDueDate('opBenCada');
+  if (!$('option-stores-every') || !state) return;
+  renderDueDate('option-stores-every'); renderDueDate('option-ben-every');
   [['lojas', 'opLojas', 'lojas'], ['ben', 'opBen', 'beneficios'], ['baixou', 'opBaixou', 'baixou']].forEach(function(x){
-    var each = x[0] === 'baixou' || state[x[0] + '_cada'] > 0, av = state[x[0] + '_aviso'] === true, q = $(x[1] + 'Quem');
-    $(x[1] + 'AvisoOp').hidden = !each;
-    $(x[1] + 'Aviso').checked = av;
+    var each = x[0] === 'baixou' || state[x[0] + '_cada'] > 0, av = state[x[0] + '_aviso'] === true, q = $(x[1] + '-who');
+    $(x[1] + '-notice-op').hidden = !each;
+    $(x[1] + '-notice').checked = av;
     q.hidden = !(each && av);
     if (each && av){ noticePeople(); draw(whoGets(x[0], x[2]), q); }
   });
 }
 // as buscas sozinhas: lojas_cada, ben_cada e, comb_cada: os dias, que o servidor confere
-[['opLojasCada', 'lojas_cada', 'Encontrar lojas', [0, 7, 15, 30]], ['opBenCada', 'ben_cada', 'Procurar os benefícios', [0, 30, 60, 90]], ['opCombCada', 'comb_cada', 'O preço', [0, 7, 15, 30]]].forEach(function(x){
+[['option-stores-every', 'lojas_cada', 'Encontrar lojas', [0, 7, 15, 30]], ['option-ben-every', 'ben_cada', 'Procurar os benefícios', [0, 30, 60, 90]], ['option-fuel-every', 'comb_cada', 'O preço', [0, 7, 15, 30]]].forEach(function(x){
   enableDueDate(x[0], {prontos:presetDays(x[3]), un:['dia'], rot:'A cada quantos dias', valor:function(){ return {n:state[x[1]] || 0, un:'dia'}; },
     guarda:function(p){ state[x[1]] = p.n; save(p.n ? x[2] + ' a cada ' + dueDateTxt(p.n, 'dia') : x[2] + ' só quando você pedir'); renderStoresOp(); }});
 });
-[['opLojasAviso', 'lojas'], ['opBenAviso', 'ben'], ['opBaixouAviso', 'baixou']].forEach(function(x){
+[['opLojas-notice', 'lojas'], ['opBen-notice', 'ben'], ['opBaixou-notice', 'baixou']].forEach(function(x){
   $(x[0]).addEventListener('change', function(){
     state[x[1] + '_aviso'] = this.checked;
     save(this.checked ? 'Aviso no celular ligado' : 'Aviso no celular desligado'); renderStoresOp();
@@ -85,18 +85,18 @@ $('opLojasSec').addEventListener('click', function(e){
     .then(function(){ t.disabled = false; });
 });
 export function renderFuelOp(){
-  picks('opComb', COMB_KINDS.map(function(t){ return {id:t[0], nome:t[1], ic:IC_PICK.comb}; }), combSel());
-  renderDueDate('opCombCada');
-  $('opEthanol').placeholder = ETHANOL_LIMIT; $('opEthanol').value = state.etanol_ate || '';
+  picks('option-fuel', COMB_KINDS.map(function(t){ return {id:t[0], nome:t[1], ic:IC_PICK.comb}; }), combSel());
+  renderDueDate('option-fuel-every');
+  $('option-ethanol').placeholder = ETHANOL_LIMIT; $('option-ethanol').value = state.etanol_ate || '';
 }
-$('opEthanol').addEventListener('input', function(){ var v = this.value.replace(/\D/g, ''); if (v !== this.value) this.value = v; });
-$('opEthanol').addEventListener('change', function(){
+$('option-ethanol').addEventListener('input', function(){ var v = this.value.replace(/\D/g, ''); if (v !== this.value) this.value = v; });
+$('option-ethanol').addEventListener('change', function(){
   var n = ethanolLimit(this.value);
   if (this.value && !n){ toast('Ponha um número de ' + ETHANOL_RANGE[0] + ' a ' + ETHANOL_RANGE[1] + '.'); renderFuelOp(); return; }
   state.etanol_ate = n;
   save('O etanol compensa até ' + (n || ETHANOL_LIMIT) + '% da gasolina'); renderFuelOp();
 });
-$('opComb').addEventListener('click', function(e){
+$('option-fuel').addEventListener('click', function(e){
   var b = e.target.closest('.pick'); if (!b) return;
   var sel = combSel(), k = b.dataset.v, i = sel.indexOf(k);
   if (i >= 0 && sel.length === 1){ toast('Deixe pelo menos um combustível.'); return; }
@@ -117,49 +117,49 @@ export function loadsMemory(){
 export function iaOn(){ return !state || state.usar_ia !== false; }
 export function renderSettings(){
   var on = iaOn();
-  document.documentElement.classList.toggle('sem-ia', !on);
+  document.documentElement.classList.toggle('no-ai', !on);
   if (!on && CHAT && CHAT.aberto) closeChatPanel();
-  $('usarIA').checked = on; $('iaDet').hidden = !on;
-  $('usarIATxt').textContent = 'Buscar preços na internet, ler fotos e encartes, Conversar e Falar.';
-  $('sensores').checked = state.sensores;
+  $('use-ai').checked = on; $('ai-detail').hidden = !on;
+  $('use-iatxt').textContent = 'Buscar preços na internet, ler fotos e encartes, Conversar e Falar.';
+  $('sensors').checked = state.sensores;
   renderCorreria();
-  $('bkOnde').textContent = ofHome().backups('EconomIA');
-if (noSite()) $('dadosOnde').textContent = ofHome().dados('economia');
-if (!ofHome().ha) $('zeroLista').textContent = 'do site';
-$('sensoresTxt').textContent = 'O que o EconomIA acompanha aparece no Home Assistant, para usar em painéis e automações.';  // O texto da família
-  $('sensLista').hidden = !state.sensores;
-  $('opItens').checked = state.opcoes.itens_sem_preco; $('opEncartes').checked = state.opcoes.encartes_auto; $('opListas').checked = state.opcoes.listas;
-  $('opDiretas').checked = state.opcoes.lojas_diretas; $('opFolhetos').checked = state.opcoes.folhetos; $('bkAuto').checked = state.opcoes.backup_auto !== false;
+  $('backup-where').textContent = ofHome().backups('EconomIA');
+if (noSite()) $('data-where').textContent = ofHome().dados('economia');
+if (!ofHome().ha) $('zero-list').textContent = 'do site';
+$('sensors-txt').textContent = 'O que o EconomIA acompanha aparece no Home Assistant, para usar em painéis e automações.';  // O texto da família
+  $('sensors-list').hidden = !state.sensores;
+  $('option-items').checked = state.opcoes.itens_sem_preco; $('option-flyers').checked = state.opcoes.encartes_auto; $('option-lists').checked = state.opcoes.listas;
+  $('option-direct').checked = state.opcoes.lojas_diretas; $('option-leaflets').checked = state.opcoes.folhetos; $('backup-auto').checked = state.opcoes.backup_auto !== false;
   renderRestockOptions();
-  $('onEntrega').checked = state.online.mercados_entrega;
+  $('on-delivery').checked = state.online.mercados_entrega;
   renderDeliveryKm();
   renderStages();
 }
 // a ordem da busca (fim de Mais › Lojas) mostra só as etapas ligadas em Mais › Configurações › Opções
 function renderStages(){
   var r = document.documentElement, o = state.opcoes;
-  r.classList.toggle('sem-diretas', !o.lojas_diretas); r.classList.toggle('sem-folhetos', !o.folhetos); r.classList.toggle('sem-itens', !o.itens_sem_preco);
+  r.classList.toggle('no-direct', !o.lojas_diretas); r.classList.toggle('no-leaflets', !o.folhetos); r.classList.toggle('no-items', !o.itens_sem_preco);
 }
 // lojas com busca direta: se atendem o CEP e qual loja
 var DIRECT_ONES = null;
 export function loadsDirect(){
-  var el = $('opDiretasSt'), det = $('opDiretasLojas');
+  var el = $('option-direct-st'), det = $('option-direct-stores');
   det.hidden = true;
-  if (MODE !== 'addon'){ el.className = 'ia-st ok'; el.textContent = 'No Home Assistant, aqui aparece qual loja de cada mercado atende o seu CEP.'; return; }
-  if (!state.cep){ el.className = 'ia-st'; el.textContent = 'Salve o CEP em Configurações › Casa para ver as lojas.'; return; }
-  el.className = 'ia-st'; el.textContent = 'Verificando as lojas do seu CEP…';
+  if (MODE !== 'addon'){ el.className = 'ai-st ok'; el.textContent = 'No Home Assistant, aqui aparece qual loja de cada mercado atende o seu CEP.'; return; }
+  if (!state.cep){ el.className = 'ai-st'; el.textContent = 'Salve o CEP em Configurações › Casa para ver as lojas.'; return; }
+  el.className = 'ai-st'; el.textContent = 'Verificando as lojas do seu CEP…';
   fetch('api/lojas-diretas', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     DIRECT_ONES = arr(j.lojas); tryHere(el);
     var ok = DIRECT_ONES.filter(function(l){ return l.atende || l.paginas; });
-    el.className = 'ia-st' + (ok.length ? ' ok' : '');
+    el.className = 'ai-st' + (ok.length ? ' ok' : '');
     // Cada loja numa linha, recolhidas em Lojas (n): abertas, só se a pessoa quiser ver
     el.textContent = !DIRECT_ONES.length ? 'Nenhuma loja com busca direta.' : ok.length === DIRECT_ONES.length ? (ok.length === 1 ? '1 loja com preço direto.' : 'Todas as ' + ok.length + ' lojas com preço direto.') : ok.length + ' de ' + DIRECT_ONES.length + (DIRECT_ONES.length === 1 ? ' loja' : ' lojas') + ' com preço direto.';
     det.hidden = !DIRECT_ONES.length;
     det.querySelector('summary').textContent = 'Lojas (' + DIRECT_ONES.length + ')';
     draw(chunks(DIRECT_ONES.map(function(l){ return html`<li><b>${l.nome}</b>: ${l.paginas ? 'pelas páginas de produto' : l.atende ? (l.loja ? 'loja ' + l.loja : 'atende o seu CEP') : l.atende === false ? 'não atende o seu CEP' : 'sem resposta agora'}</li>`; })), det.querySelector('ul'));
-  }).catch(function(e){ el.className = 'ia-st'; el.textContent = noResponseTxt(e); tryHere(el, 'diretas'); });
+  }).catch(function(e){ el.className = 'ai-st'; el.textContent = noResponseTxt(e); tryHere(el, 'diretas'); });
 }
-$('usarIA').addEventListener('change', function(){
+$('use-ai').addEventListener('change', function(){
   state.usar_ia = this.checked;
   var sv = save(this.checked ? 'IA ligada' : 'IA desligada');
   if (sv && sv.then) sv.then(reloadsGemini);  // O Para reconhecer o mesmo produto e o Esse preço está bom? valem com o Usar IA
@@ -175,8 +175,8 @@ export function renderCorreria(){
   // embaixo da chave, o que o recurso faz (nunca «Ligado» ou «Desligado»). O que a pessoa faz; ligado, o último uso ou, sem uso, o que
   // fazer
   $('correriaTxt').textContent = 'Veja e mude a lista de compras pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.';
-  $('correriaUso').hidden = !on;
-  $('correriaUso').textContent = !on ? '' : u ? 'Último uso: ' + u.app + ', ' + shortWhen(u.em) + '.' : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.';
+  $('correria-usage').hidden = !on;
+  $('correria-usage').textContent = !on ? '' : u ? 'Último uso: ' + u.app + ', ' + shortWhen(u.em) + '.' : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.';
 }
 $('correria').addEventListener('change', function(){
   state.correria = this.checked;
@@ -184,11 +184,11 @@ $('correria').addEventListener('change', function(){
   // O Claude e o Gemini do CorrerIA vêm e vão nas caixas das IAs. O Gemini pelo CorrerIA do Para reconhecer o mesmo produto depende desta
   save(this.checked ? 'CorrerIA ligado' : 'CorrerIA desligado').then(function(){ if (state.usar_ia){ loadsAIs(); loadsVoice(); } reloadsGemini(); }); renderCorreria();
 });
-$('sensores').addEventListener('change', function(){
+$('sensors').addEventListener('change', function(){
   state.sensores = this.checked; save(this.checked ? 'Sensores ligados' : 'Sensores desligados'); renderSettings(); renderUsage();
 });
-$('opItens').addEventListener('change', function(){ state.opcoes.itens_sem_preco = this.checked; save('Opção salva'); renderStages(); });
-$('opListas').addEventListener('change', function(){
+$('option-items').addEventListener('change', function(){ state.opcoes.itens_sem_preco = this.checked; save('Opção salva'); renderStages(); });
+$('option-lists').addEventListener('change', function(){
   state.opcoes.listas = this.checked;
   if (this.checked){
     if (!state.listas.length) state.listas.push({id:'compras', nome:'Compras', padrao:true, comprados:[]});
@@ -196,11 +196,11 @@ $('opListas').addEventListener('change', function(){
   }
   save(this.checked ? 'Listas ligadas' : 'Listas desligadas'); renderList();
 });
-$('opEncartes').addEventListener('change', function(){ state.opcoes.encartes_auto = this.checked; save('Opção salva'); });
-$('bkAuto').addEventListener('change', function(){ state.opcoes.backup_auto = this.checked ? undefined : false; renderBackups(); save(this.checked ? 'Backup sozinho ligado' : 'Backup sozinho desligado'); });
-$('opDiretas').addEventListener('change', function(){ state.opcoes.lojas_diretas = this.checked; save(this.checked ? 'Busca direta ligada' : 'Busca direta desligada'); renderStages(); renderList(); });
-$('opFolhetos').addEventListener('change', function(){ state.opcoes.folhetos = this.checked; save(this.checked ? 'Folhetos ligados' : 'Folhetos desligados'); renderStages(); renderFlyers(); });
-$('onEntrega').addEventListener('change', function(){
+$('option-flyers').addEventListener('change', function(){ state.opcoes.encartes_auto = this.checked; save('Opção salva'); });
+$('backup-auto').addEventListener('change', function(){ state.opcoes.backup_auto = this.checked ? undefined : false; renderBackups(); save(this.checked ? 'Backup sozinho ligado' : 'Backup sozinho desligado'); });
+$('option-direct').addEventListener('change', function(){ state.opcoes.lojas_diretas = this.checked; save(this.checked ? 'Busca direta ligada' : 'Busca direta desligada'); renderStages(); renderList(); });
+$('option-leaflets').addEventListener('change', function(){ state.opcoes.folhetos = this.checked; save(this.checked ? 'Folhetos ligados' : 'Folhetos desligados'); renderStages(); renderFlyers(); });
+$('on-delivery').addEventListener('change', function(){
   state.online.mercados_entrega = this.checked; save(this.checked ? 'Mercados que entregam: ligado' : 'Mercados que entregam: desligado');
   renderDeliveryKm(); if (this.checked) refreshesRegion();
 });
@@ -210,14 +210,14 @@ function deliveryKms(){ return [10, 15, 20, 30, 50].filter(function(k){ return k
 export function deliveryKm(){ var ks = deliveryKms(), k = state.online.entrega_km; return k > state.raio_km && k <= 50 ? k : ks.indexOf(15) >= 0 ? 15 : ks[0]; }
 export function readyKms(ks){ return ks.map(function(k){ return {id:String(k), n:k, un:'km'}; }); }
 function renderDeliveryKm(){
-  var c = DUE_DATES.entregaKm, ks = deliveryKms();
-  if (c.prontos.length !== ks.length){ c.prontos = readyKms(ks); draw(nothing, $('entregaKm')); }  // a da casa mudou
-  renderDueDate('entregaKm');
-  $('entregaKmG').hidden = !state.online.mercados_entrega || !ks.length;
+  var c = DUE_DATES['delivery-km'], ks = deliveryKms();
+  if (c.prontos.length !== ks.length){ c.prontos = readyKms(ks); draw(nothing, $('delivery-km')); }  // a da casa mudou
+  renderDueDate('delivery-km');
+  $('delivery-km-g').hidden = !state.online.mercados_entrega || !ks.length;
 }
 export function refreshesRegion(){
   if (MODE !== 'addon') return;
-  var msg = $('entregaMsg'); msg.className = 'hint'; msg.textContent = 'Procurando mercados até ' + comma(deliveryKm()) + ' km e se entregam no seu CEP…';
+  var msg = $('delivery-msg'); msg.className = 'hint'; msg.textContent = 'Procurando mercados até ' + comma(deliveryKm()) + ' km e se entregam no seu CEP…';
   fetch('api/regiao/atualizar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entrega_km:deliveryKm(), mercados_entrega:state.online.mercados_entrega})})
     .then(function(r){ return r.json(); })
     .then(function(j){ msg.className = 'hint ' + (j.ok ? 'ok' : 'err'); msg.textContent = j.msg || ''; reloads(); })

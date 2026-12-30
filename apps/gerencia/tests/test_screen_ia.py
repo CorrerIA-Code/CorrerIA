@@ -119,7 +119,7 @@ _DROP = r"""async (a) => {
   const dt = new DataTransfer(); dt.items.add(f);
   if (a.como === 'colar') (document.activeElement || document.body).dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   else {
-    const alvo = document.querySelector('#folhas .folha');
+    const alvo = document.querySelector('#sheets .page-sheet');
     alvo.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
     alvo.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
   }
@@ -177,7 +177,7 @@ class AIScreen(Screen):
     def open_(self, d=None, ui=None, assets=None):
         super().open_(d, ui, assets)
         # a janela do teste anterior some na hora (o app tira o fundo escuro dela 240 ms depois, e ele seguraria o primeiro toque)
-        self.js("(T.TOP_SHEET || (document.getElementById('folhas').innerHTML = ''), true)")
+        self.js("(T.TOP_SHEET || (document.getElementById('sheets').innerHTML = ''), true)")
 
     # ---- os falsos
     def answer(self, entry=(), invs=()):
@@ -204,7 +204,7 @@ class AIScreen(Screen):
     def read_with_ai(self):
         """Início › Adicionar › Ler com IA."""
         self.click('#nav [data-a="novo"]')
-        self.click('#folhas .op[data-a="ia"]')
+        self.click('#sheets .op[data-a="ia"]')
 
     def new_expense(self):
         """Caixa › Adicionar: a Nova despesa, com os quadrinhos da IA no alto."""
@@ -217,7 +217,7 @@ class AIScreen(Screen):
 
     def paste_and_read(self, text):
         self.fill_in("#ia-txt", text)
-        self.click('#folhas [data-a="ia-ler"]')
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
 
     def read(self, entry=(), invs=(), text="mensagem do WhatsApp"):
@@ -228,7 +228,7 @@ class AIScreen(Screen):
 
     def save_ai(self):
         """O botão da conferência (Lançar, Salvar, Atualizar): espera gravar e fechar."""
-        self.click('#folhas [data-a="ia-salvar"]')
+        self.click('#sheets [data-a="ia-salvar"]')
         self.pg.wait_for_function("() => !window.GERENCIA_TESTE.AIS")
         self.wait()
 
@@ -263,16 +263,16 @@ class AIScreen(Screen):
         return self.js("document.querySelector(a).disabled", sel)
 
     def little_boards(self):
-        return [_cleaned(t) for t in self.texts("#folhas .imp-tile")]
+        return [_cleaned(t) for t in self.texts("#sheets .imp-tile")]
 
     def names(self):
-        return [_cleaned(t) for t in self.texts("#folhas .ia-item-t b")]
+        return [_cleaned(t) for t in self.texts("#sheets .ai-item-t b")]
 
     def details(self):
-        return [_cleaned(t) for t in self.texts("#folhas .ia-item-t span")]
+        return [_cleaned(t) for t in self.texts("#sheets .ai-item-t span")]
 
     def save_button(self):
-        return _cleaned(self.text('#folhas [data-a="ia-salvar"]'))
+        return _cleaned(self.text('#sheets [data-a="ia-salvar"]'))
 
     def entries(self, *fields):
         return [tuple(l.get(c) for c in fields) for l in self.data()["lancamentos"]]
@@ -286,11 +286,11 @@ class TestReadWithAIDialog(AIScreen):
         self.open_(base(bancos=BANKS))
         self.read_with_ai()
         self.assertEqual(self.sheet(), "Ler com IA")
-        self.assertEqual([_cleaned(b) for b in self.texts("#folhas .ia-arq .btn")], ["Fatura, print, foto ou PDF", "Digitalizar com IA", "Falar"])
-        self.assertEqual(self.account("#folhas #ia-txt"), 1, "campo para colar o texto")
-        self.assertEqual(self.account("#folhas .campo:has(> #ia-txt) .ajuda"), 0, "sem o texto de ajuda embaixo do campo")
-        self.assertNotIn("Dá para colar um print aqui", self.text("#folhas"))
-        self.assertTrue(self.disabled('#folhas [data-a="ia-ler"]'), "sem texto nem arquivo, Ler com IA fica desligado")
+        self.assertEqual([_cleaned(b) for b in self.texts("#sheets .ai-file .btn")], ["Fatura, print, foto ou PDF", "Digitalizar com IA", "Falar"])
+        self.assertEqual(self.account("#sheets #ia-txt"), 1, "campo para colar o texto")
+        self.assertEqual(self.account("#sheets .form-field:has(> #ia-txt) .help-text"), 0, "sem o texto de ajuda embaixo do campo")
+        self.assertNotIn("Dá para colar um print aqui", self.text("#sheets"))
+        self.assertTrue(self.disabled('#sheets [data-a="ia-ler"]'), "sem texto nem arquivo, Ler com IA fica desligado")
 
     def test_mensagem_colada_vai_para_a_ia_sem_anexo(self):
         self.open_(base(bancos=BANKS))
@@ -304,10 +304,10 @@ class TestReadWithAIDialog(AIScreen):
         self.hold_ai()
         self.read_with_ai()
         self.fill_in("#ia-txt", "gastei 45 na feira")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.click('#sheets [data-a="ia-ler"]')
         self.assertEqual(self.sheet(), "Lendo com IA")
         self.assertIn("Lendo o texto com a IA do Home Assistant…", self.sheet_text())
-        self.assertEqual(self.account("#folhas .folha-pe"), 0, "sem botões enquanto a IA lê")
+        self.assertEqual(self.account("#sheets .dialog-footer"), 0, "sem botões enquanto a IA lê")
         self.release_ai()
         self.assertEqual(self.sheet(), "Conferir lançamentos", "quando a IA responde, vem a conferência")
 
@@ -315,10 +315,10 @@ class TestReadWithAIDialog(AIScreen):
         self.open_(base(bancos=BANKS))
         self.answer([FAIR])
         self.read_with_ai()
-        self.choose('#folhas [data-a="ia-arq"]', JPG)
-        self.pg.wait_for_selector("#folhas .ia-prev")
-        self.assertEqual((self.text("#folhas .ia-prev b"), self.text("#folhas .ia-prev small")), ("print.jpg", "Imagem"))
-        self.click('#folhas [data-a="ia-ler"]')
+        self.choose('#sheets [data-a="ia-arq"]', JPG)
+        self.pg.wait_for_selector("#sheets .ai-prev")
+        self.assertEqual((self.text("#sheets .ai-prev b"), self.text("#sheets .ai-prev small")), ("print.jpg", "Imagem"))
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
         p = self.requests()[0]
         self.assertEqual((p["modo"], p["dica"], p["texto"]), ("auto", "caixa", ""))
@@ -330,10 +330,10 @@ class TestReadWithAIDialog(AIScreen):
         self.answer([FAIR])
         self.hold_ai()
         self.read_with_ai()
-        self.choose('#folhas [data-a="ia-arq"]', PDF)
-        self.pg.wait_for_selector("#folhas .ia-prev")
-        self.assertEqual(self.text("#folhas .ia-prev small"), "PDF")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.choose('#sheets [data-a="ia-arq"]', PDF)
+        self.pg.wait_for_selector("#sheets .ai-prev")
+        self.assertEqual(self.text("#sheets .ai-prev small"), "PDF")
+        self.click('#sheets [data-a="ia-ler"]')
         self.assertIn("Lendo o PDF", self.sheet_text())
         self.release_ai()
         self.assertTrue(self.requests()[0]["anexo"]["b64"].startswith("data:application/pdf;base64,"), "o PDF vai como PDF, sem virar imagem")
@@ -344,24 +344,24 @@ class TestReadWithAIDialog(AIScreen):
         self.read_with_ai()
         self.paste_and_read("gastei 45 na feira")
         self.assertEqual(self.sheet(), "Ler com IA", "volta para a entrada")
-        self.assertEqual(self.text("#folhas .msg-erro"), "Não consegui ler. A IA do Home Assistant não respondeu.")
+        self.assertEqual(self.text("#sheets .msg-error"), "Não consegui ler. A IA do Home Assistant não respondeu.")
         self.assertEqual(self.pg.input_value("#ia-txt"), "gastei 45 na feira", "o texto não se perde")
 
     def test_ia_que_nao_acha_nada_explica(self):
         self.open_(base(bancos=BANKS))
         self.read([], [], text="bom dia")
         self.assertEqual(self.sheet(), "Ler com IA")
-        self.assertEqual(self.text("#folhas .msg-erro"), "A IA não encontrou gasto, recebimento, conta nem investimento. Tente outra imagem ou cole o texto.")
+        self.assertEqual(self.text("#sheets .msg-error"), "A IA não encontrou gasto, recebimento, conta nem investimento. Tente outra imagem ou cole o texto.")
 
     def test_ia_que_nao_esta_pronta_avisa_onde_ver(self):
         """O aviso leva aonde a IA do Home Assistant fica hoje (até a 1.26 dizia "Mais > IA do Home Assistant", que não existe mais)."""
         self.open_(base(bancos=BANKS))
         self.js("(T.S.ia = { pronta: false, motivo: 'Nenhuma IA configurada no Home Assistant.', entidades: [] }, true)")
         self.read_with_ai()
-        self.assertEqual(_cleaned(self.text("#folhas .aviso-fixo")), "Nenhuma IA configurada no Home Assistant. Veja em Mais › Configurações › Integrações.")
-        self.click('#folhas .folha-cab [data-a="fechar"]')
+        self.assertEqual(_cleaned(self.text("#sheets .notice-fixed")), "Nenhuma IA configurada no Home Assistant. Veja em Mais › Configurações › Integrações.")
+        self.click('#sheets .dialog-header [data-a="fechar"]')
         self.go_to_more("config", "integracoes")
-        self.assertEqual(self.account("#ia .linha-sw"), 1, "e lá está a IA do Home Assistant")
+        self.assertEqual(self.account("#ia .line-sw"), 1, "e lá está a IA do Home Assistant")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -375,25 +375,25 @@ class TestPdfPassword(AIScreen):
         self.answer([FAIR])
         self.js("(window.__ia.erros = a, true)", [list(e) for e in errors])
         self.read_with_ai()
-        self.choose('#folhas [data-a="ia-arq"]', PDF)
-        self.pg.wait_for_selector("#folhas .ia-prev")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.choose('#sheets [data-a="ia-arq"]', PDF)
+        self.pg.wait_for_selector("#sheets .ai-prev")
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
 
     def test_pede_a_senha_com_o_cursor_nela(self):
         self.pdf_with_password(("Este PDF tem senha.", "senha_pdf"))
         self.assertEqual(self.sheet(), "Ler com IA", "continua na entrada, com o PDF escolhido")
-        self.assertEqual(self.text("#folhas .ia-prev b"), "recibo-teste.pdf")
-        self.assertEqual(self.text("#folhas .msg-erro"), "Este PDF tem senha.", "o aviso do servidor, sem o Não consegui ler")
-        self.pg.wait_for_function("document.activeElement && document.activeElement.id === 'ia-senha'")
-        self.assertEqual(self.text('#folhas label[for="ia-senha"]'), "Senha do PDF")
+        self.assertEqual(self.text("#sheets .ai-prev b"), "recibo-teste.pdf")
+        self.assertEqual(self.text("#sheets .msg-error"), "Este PDF tem senha.", "o aviso do servidor, sem o Não consegui ler")
+        self.pg.wait_for_function("document.activeElement && document.activeElement.id === 'ai-password'")
+        self.assertEqual(self.text('#sheets label[for="ai-password"]'), "Senha do PDF")
         self.assertIn("Guardar para as próximas faturas", self.sheet_text())
-        self.assertEqual(self.js("document.querySelector('#folhas [data-a=\"ias-guardar\"]').classList.contains('on')"), True, "guardar vem ligado")
+        self.assertEqual(self.js("document.querySelector('#sheets [data-a=\"ias-guardar\"]').classList.contains('on')"), True, "guardar vem ligado")
 
     def test_a_senha_digitada_vai_junto_com_o_nome_do_arquivo(self):
         self.pdf_with_password(("Este PDF tem senha.", "senha_pdf"))
-        self.fill_in("#ia-senha", " 12345 ")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.fill_in("#ai-password", " 12345 ")
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
         p = self.requests()
         self.assertNotIn("senha", p[0], "a primeira leitura vai sem senha (o servidor tenta as cadastradas)")
@@ -404,57 +404,57 @@ class TestPdfPassword(AIScreen):
 
     def test_sem_guardar_a_senha_vai_so_desta_vez(self):
         self.pdf_with_password(("Este PDF tem senha.", "senha_pdf"))
-        self.click('#folhas [data-a="ias-guardar"]')
-        self.assertFalse(self.js("document.querySelector('#folhas [data-a=\"ias-guardar\"]').classList.contains('on')"))
-        self.fill_in("#ia-senha", "12345")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.click('#sheets [data-a="ias-guardar"]')
+        self.assertFalse(self.js("document.querySelector('#sheets [data-a=\"ias-guardar\"]').classList.contains('on')"))
+        self.fill_in("#ai-password", "12345")
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
         self.assertEqual(self.requests()[1]["guardar_senha"], False)
 
     def test_senha_errada_avisa_e_o_aviso_sai_ao_digitar(self):
         self.pdf_with_password(("Este PDF tem senha.", "senha_pdf"), ("Senha errada para este PDF.", "senha_pdf"))
-        self.fill_in("#ia-senha", "000")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.fill_in("#ai-password", "000")
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
-        self.assertEqual(self.text("#folhas .msg-erro"), "Senha errada para este PDF.")
-        self.assertEqual(self.pg.input_value("#ia-senha"), "000", "a senha digitada continua lá para corrigir")
-        self.type_in("#ia-senha", "1")
-        self.assertEqual(self.account("#folhas .msg-erro"), 0, "ao digitar, o aviso sai")
-        self.assertEqual(self.js("document.activeElement.id"), "ia-senha", "sem perder o cursor")
+        self.assertEqual(self.text("#sheets .msg-error"), "Senha errada para este PDF.")
+        self.assertEqual(self.pg.input_value("#ai-password"), "000", "a senha digitada continua lá para corrigir")
+        self.type_in("#ai-password", "1")
+        self.assertEqual(self.account("#sheets .msg-error"), 0, "ao digitar, o aviso sai")
+        self.assertEqual(self.js("document.activeElement.id"), "ai-password", "sem perder o cursor")
 
     def test_sem_senha_digitada_le_de_novo_sem_senha(self):
         self.pdf_with_password(("Este PDF tem senha.", "senha_pdf"))
-        self.click('#folhas [data-a="ia-ler"]')
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
         self.assertNotIn("senha", self.requests()[1], "campo vazio: nada de senha")
 
     def test_trocar_o_pdf_esquece_a_senha(self):
         self.pdf_with_password(("Este PDF tem senha.", "senha_pdf"))
-        self.fill_in("#ia-senha", "12345")
-        self.click('#folhas [data-a="ia-arq-rm"]')
-        self.assertEqual((self.account("#ia-senha"), self.account("#folhas .msg-erro")), (0, 0), "sem o PDF, some o campo e o aviso")
-        self.choose('#folhas [data-a="ia-arq"]', PDF)
-        self.pg.wait_for_selector("#folhas .ia-prev")
-        self.assertEqual(self.account("#ia-senha"), 0, "o PDF novo começa sem pedir a senha")
+        self.fill_in("#ai-password", "12345")
+        self.click('#sheets [data-a="ia-arq-rm"]')
+        self.assertEqual((self.account("#ai-password"), self.account("#sheets .msg-error")), (0, 0), "sem o PDF, some o campo e o aviso")
+        self.choose('#sheets [data-a="ia-arq"]', PDF)
+        self.pg.wait_for_selector("#sheets .ai-prev")
+        self.assertEqual(self.account("#ai-password"), 0, "o PDF novo começa sem pedir a senha")
 
     def test_outro_erro_continua_como_antes(self):
         self.pdf_with_password(("A IA do Home Assistant não respondeu.", ""))
-        self.assertEqual(self.text("#folhas .msg-erro"), "Não consegui ler. A IA do Home Assistant não respondeu.")
-        self.assertEqual(self.account("#ia-senha"), 0, "só o erro de senha pede a senha")
+        self.assertEqual(self.text("#sheets .msg-error"), "Não consegui ler. A IA do Home Assistant não respondeu.")
+        self.assertEqual(self.account("#ai-password"), 0, "só o erro de senha pede a senha")
 
     def test_na_fatura_da_nova_despesa_tambem_pede(self):
         self.open_(base(bancos=BANKS))
         self.answer([FAIR])
         self.js("(window.__ia.erros = [['Nenhuma das senhas cadastradas abre este PDF.', 'senha_pdf']], true)")
         self.new_expense()
-        self.choose('#folhas [data-a="ia-de"][data-ini="arquivo"]', PDF)
-        self.pg.wait_for_selector("#folhas .ia-prev")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.choose('#sheets [data-a="ia-de"][data-ini="arquivo"]', PDF)
+        self.pg.wait_for_selector("#sheets .ai-prev")
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
         self.assertEqual(self.sheet(), "Escolher fotos ou PDF")
-        self.assertEqual(self.text("#folhas .msg-erro"), "Nenhuma das senhas cadastradas abre este PDF.")
-        self.fill_in("#ia-senha", "12345")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.assertEqual(self.text("#sheets .msg-error"), "Nenhuma das senhas cadastradas abre este PDF.")
+        self.fill_in("#ai-password", "12345")
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
         self.assertEqual(self.requests()[1]["senha"], "12345")
         self.assertEqual(self.sheet(), "Conferir lançamentos")
@@ -476,26 +476,26 @@ class TestSmallBoards(AIScreen):
         self.new_investment()
         self.assertEqual(self.sheet(), "Novo investimento")
         self.assertEqual(self.little_boards(), ["Colar mensagem", "Escolher fotos", "Digitalizar com IA", "Falar"])
-        self.assertEqual(_cleaned(self.text("#folhas .imp-saldos")), "Atualizar vários investimentos")
+        self.assertEqual(_cleaned(self.text("#sheets .imp-balances")), "Atualizar vários investimentos")
 
     def test_colar_mensagem_abre_so_o_campo_da_mensagem(self):
         self.open_(base(bancos=BANKS))
         self.new_expense()
-        self.click('#folhas [data-a="ia-de"][data-ini="texto"]')
+        self.click('#sheets [data-a="ia-de"][data-ini="texto"]')
         self.assertEqual(self.sheet(), "Colar mensagem")
-        self.assertEqual(self.account('#folhas [data-a="ia-arq"], #folhas [data-a="ia-cam"], #folhas [data-a="ia-falar"]'), 0, "sem imagem, câmera nem Falar")
+        self.assertEqual(self.account('#sheets [data-a="ia-arq"], #sheets [data-a="ia-cam"], #sheets [data-a="ia-falar"]'), 0, "sem imagem, câmera nem Falar")
         self.pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'ia-txt'")  # o teclado já abre no campo
 
     def test_do_novo_investimento_so_vem_investimentos_e_nada_vai_para_o_caixa(self):
         self.open_(base(bancos=BANKS, investimentos=[CDB]))
         self.answer([expense("Taxa de custódia", 12)], [inv("LCI Verde", 2000, banco="Banco Verde", tipo="lci", taxa=95)])
         self.new_investment()
-        self.click('#folhas [data-a="ia-de"][data-ini="texto"]')
+        self.click('#sheets [data-a="ia-de"][data-ini="texto"]')
         self.paste_and_read("2.000 na LCI do Banco Verde")
         p = self.requests()[0]
         self.assertEqual((p["dica"], p.get("so_invest")), ("invest", True), "a IA só procura investimentos")
         self.assertEqual(self.sheet(), "Conferir investimentos")
-        self.assertEqual(self.account('#folhas [data-a="ia-marca"]'), 0, "nenhum lançamento para conferir")
+        self.assertEqual(self.account('#sheets [data-a="ia-marca"]'), 0, "nenhum lançamento para conferir")
         self.save_ai()
         d = self.data()
         self.assertEqual(d["lancamentos"], [], "nada vai para o caixa")
@@ -504,28 +504,28 @@ class TestSmallBoards(AIScreen):
     def test_fatura_print_ou_foto_abre_a_galeria_sem_trocar_a_janela(self):
         self.open_(base(bancos=BANKS))
         self.new_expense()
-        choice = self.gallery('#folhas [data-a="ia-de"][data-ini="arquivo"]')
+        choice = self.gallery('#sheets [data-a="ia-de"][data-ini="arquivo"]')
         self.assertEqual((self.sheet(), self.levels_list()), ("Nova despesa", 1), "com a galeria aberta, a Nova despesa continua")
         choice.set_files(JPG)
-        self.pg.wait_for_selector("#folhas .ia-prev")
+        self.pg.wait_for_selector("#sheets .ai-prev")
         self.assertEqual((self.sheet(), self.levels_list()), ("Escolher fotos ou PDF", 2), "escolheu: a leitura abre por cima da Nova despesa")
 
     def test_colar_imagem_na_nova_despesa_abre_a_leitura_com_ela(self):
         self.open_(base(bancos=BANKS))
         self.new_expense()
         self.drop_file("colar", "png", "colada.png")
-        self.pg.wait_for_selector("#folhas .ia-prev")
+        self.pg.wait_for_selector("#sheets .ai-prev")
         self.assertEqual((self.sheet(), self.levels_list()), ("Escolher fotos ou PDF", 2))
-        self.assertEqual(self.text("#folhas .ia-prev b"), "colada.png")
+        self.assertEqual(self.text("#sheets .ai-prev b"), "colada.png")
 
     def test_soltar_pdf_no_novo_investimento_abre_imagem_ou_print(self):
         """No computador: arrastar o PDF para a janela."""
         self.open_(base(bancos=BANKS, investimentos=[CDB]))
         self.new_investment()
         self.drop_file("soltar", "pdf", "extrato.pdf")
-        self.pg.wait_for_selector("#folhas .ia-prev")
+        self.pg.wait_for_selector("#sheets .ai-prev")
         self.assertEqual((self.sheet(), self.levels_list()), ("Escolher fotos", 2))
-        self.assertEqual((self.text("#folhas .ia-prev b"), self.text("#folhas .ia-prev small")), ("extrato.pdf", "PDF"))
+        self.assertEqual((self.text("#sheets .ai-prev b"), self.text("#sheets .ai-prev small")), ("extrato.pdf", "PDF"))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -535,8 +535,8 @@ class TestBackToNewExpense(AIScreen):
 
     def open_statement(self):
         self.new_expense()
-        self.choose('#folhas [data-a="ia-de"][data-ini="arquivo"]', JPG)
-        self.pg.wait_for_selector("#folhas .ia-prev")
+        self.choose('#sheets [data-a="ia-de"][data-ini="arquivo"]', JPG)
+        self.pg.wait_for_selector("#sheets .ai-prev")
         self.assertEqual(self.sheet(), "Escolher fotos ou PDF")
 
     def test_voltar_do_celular_na_fatura_volta_para_a_nova_despesa(self):
@@ -548,10 +548,10 @@ class TestBackToNewExpense(AIScreen):
     def test_x_no_falar_volta_para_o_novo_investimento_e_para_de_gravar(self):
         self.open_(base(bancos=BANKS))
         self.new_investment()
-        self.click('#folhas [data-a="ia-de"][data-ini="voz"]')
+        self.click('#sheets [data-a="ia-de"][data-ini="voz"]')
         self.wait_writing()
         self.assertEqual(self.sheet(), "Falar")
-        self.click('#folhas .folha-cab [data-a="fechar"]')
+        self.click('#sheets .dialog-header [data-a="fechar"]')
         self.assertEqual((self.sheet(), self.levels_list()), ("Novo investimento", 1))
         self.assertEqual(self.js("window.__grav.cancelou"), 1, "o microfone para de gravar")
 
@@ -562,14 +562,14 @@ class TestCamera(AIScreen):
 
     def open_camera(self):
         self.new_expense()
-        self.click('#folhas [data-a="ia-de"][data-ini="camera"]')
+        self.click('#sheets [data-a="ia-de"][data-ini="camera"]')
 
     def test_abre_a_camera_de_tras_ao_vivo(self):
         self.open_(base(bancos=BANKS))
         self.open_camera()
         self.live_camera()
-        self.assertEqual(self.text("#camera .cam-titulo"), "Digitalizar com IA")
-        self.assertEqual(self.text("#camera .cam-dica"), "Enquadre a fatura, a nota ou a lista e toque no botão")
+        self.assertEqual(self.text("#camera .cam-heading"), "Digitalizar com IA")
+        self.assertEqual(self.text("#camera .cam-tip"), "Enquadre a fatura, a nota ou a lista e toque no botão")
         self.assertTrue(self.disabled('#camera [data-a="cam-pronto"]'), "sem foto, Pronto fica desligado")
         request = self.js("window.__cam.pedidos[0]")
         self.assertEqual((request["audio"], request["video"]["facingMode"]), (False, {"ideal": "environment"}), "a câmera de trás, sem som")
@@ -579,9 +579,9 @@ class TestCamera(AIScreen):
         self.open_camera()
         self.live_camera()
         self.take_photo(2)
-        self.assertEqual(self.text("#camera .cam-dica"), "2 páginas. Fotografe outra ou toque em Pronto.")
-        self.assertEqual(self.text("#camera .cam-pronto"), "Pronto (2)")
-        self.assertEqual(self.account("#camera .cam-fotos img"), 2)
+        self.assertEqual(self.text("#camera .cam-tip"), "2 páginas. Fotografe outra ou toque em Pronto.")
+        self.assertEqual(self.text("#camera .cam-ready"), "Pronto (2)")
+        self.assertEqual(self.account("#camera .cam-photos img"), 2)
 
     def test_no_maximo_quatro_paginas(self):
         self.open_(base(bancos=BANKS))
@@ -589,10 +589,10 @@ class TestCamera(AIScreen):
         self.live_camera()
         self.take_photo(4)
         self.assertTrue(self.disabled('#camera [data-a="cam-foto"]'), "na quarta, o botão de fotografar desliga")
-        self.assertEqual(self.text("#camera .cam-dica"), "4 páginas. Toque em Pronto.")
+        self.assertEqual(self.text("#camera .cam-tip"), "4 páginas. Toque em Pronto.")
         self.js("T.camPhoto()")
         self.assertEqual(self.js("T.CAM.fotos.length"), 4, "não passa de 4")
-        self.assertEqual((self.account("#camera .cam-fotos img"), self.text("#camera .cam-fotos span")), (3, "+1"), "as 3 últimas e quantas mais")
+        self.assertEqual((self.account("#camera .cam-photos img"), self.text("#camera .cam-photos span")), (3, "+1"), "as 3 últimas e quantas mais")
 
     def test_pronto_manda_as_paginas_numa_leitura_so(self):
         self.open_(base(bancos=BANKS))
@@ -652,7 +652,7 @@ class TestCamera(AIScreen):
     def test_camera_do_ler_com_ia_volta_para_ele(self):
         self.open_(base(bancos=BANKS))
         self.read_with_ai()
-        self.click('#folhas [data-a="ia-cam"]')
+        self.click('#sheets [data-a="ia-cam"]')
         self.live_camera()
         self.go_back()
         self.assertEqual(self.account("#camera"), 0)
@@ -719,7 +719,7 @@ class TestCameraWithoutHttps(AIScreen):
         self.open_(base(bancos=BANKS))
         self.answer([FAIR])
         self.new_expense()
-        self.click('#folhas [data-a="ia-de"][data-ini="camera"]')
+        self.click('#sheets [data-a="ia-de"][data-ini="camera"]')
         self.assertEqual(self.text("#camera .cam-msg p"), "A câmera não abre aqui. Escolha uma foto.")
         choice = self.gallery('#camera [data-a="cam-galeria"]')
         self.assertEqual(choice.element.get_attribute("capture"), "environment")
@@ -737,16 +737,16 @@ class TestCheckEntries(AIScreen):
         self.open_(base(bancos=BANKS))
         self.read([FAIR, PIX])
         self.assertEqual(self.sheet(), "Conferir lançamentos")
-        self.assertEqual(_cleaned(self.text("#folhas .folha-corpo > p")), "Achei 2 lançamentos. Desmarque o que não quiser.")
+        self.assertEqual(_cleaned(self.text("#sheets .dialog-body > p")), "Achei 2 lançamentos. Desmarque o que não quiser.")
         self.assertEqual(self.names(), ["Feira do bairro", "Pix do Beto"])
         self.assertEqual(self.details(), ["01/11", "02/11"])
-        self.assertEqual([_cleaned(t) for t in self.texts("#folhas .ia-item > b")], ["− R$ 45,00", "+ R$ 150,00"])
+        self.assertEqual([_cleaned(t) for t in self.texts("#sheets .ai-item > b")], ["− R$ 45,00", "+ R$ 150,00"])
         self.assertEqual(self.save_button(), "Adicionar 2 · R$ 105", "150 que entram menos 45 que saem")
 
     def test_salvar_lanca_so_o_que_esta_marcado_e_vai_para_o_caixa(self):
         self.open_(base(bancos=BANKS))
         self.read([FAIR, PIX])
-        self.click('#folhas [data-a="ia-marca"]', 1)
+        self.click('#sheets [data-a="ia-marca"]', 1)
         self.assertEqual(self.save_button(), "Adicionar 1 · −R$ 45")
         self.save_ai()
         l = self.data()["lancamentos"]
@@ -762,11 +762,11 @@ class TestCheckEntries(AIScreen):
         Nos saldos, não aparece."""
         self.open_(base(bancos=BANKS))
         self.read([FAIR, PIX])
-        foot = self.js("""[...document.querySelectorAll('#folhas .folha-pe .btn')].map(b => [b.dataset.a, b.textContent.trim(), !!b.querySelector('svg'),
+        foot = self.js("""[...document.querySelectorAll('#sheets .dialog-footer .btn')].map(b => [b.dataset.a, b.textContent.trim(), !!b.querySelector('svg'),
             Math.round(b.getBoundingClientRect().width)])""")
         self.assertEqual([p[:3] for p in foot], [["ia-voltar", "", True], ["ia-outro", "Adicionar e abrir outro", True], ["ia-salvar", "Adicionar 2 · R$ 105", True]])
         self.assertLessEqual(abs(foot[1][3] - foot[2][3]), 1, f"o outro e o Adicionar do mesmo tamanho ({foot})")
-        self.click('#folhas [data-a="ia-outro"]')
+        self.click('#sheets [data-a="ia-outro"]')
         self.pg.wait_for_function("() => document.getElementById('toast').textContent.includes('Adicionado')")
         self.assertEqual(self.notice(), "Adicionado. Pode adicionar o próximo.")
         self.assertEqual(self.js("T.AIS && T.AIS.etapa"), "entrada", "a janela fica, na leitura")
@@ -782,7 +782,7 @@ class TestCheckEntries(AIScreen):
         self.open_(base(bancos=BANKS, lancamentos=[{"id": "ja", "tipo": "despesa", "descricao": "FEIRA DO BAIRRO LTDA", "valor": 45,
                                                        "data": "2026-11-02", "categoria": "c-mercado", "pago": True}]))
         self.read([FAIR, PIX])
-        self.assertIn("off", self.pg.get_attribute("#folhas .ia-item >> nth=0", "class"), "a Feira vem desmarcada")
+        self.assertIn("off", self.pg.get_attribute("#sheets .ai-item >> nth=0", "class"), "a Feira vem desmarcada")
         self.assertEqual(self.details()[0], "01/11 · parece já lançado")
         self.assertEqual(self.save_button(), "Adicionar 1 · R$ 150")
 
@@ -802,29 +802,29 @@ class TestCheckEntries(AIScreen):
                                                        "data": "2026-11-02", "categoria": "c-mercado", "pago": True}]))
         grocery = dict(FAIR, descricao="Mercado da esquina", valor=80)
         self.read([FAIR, PIX, grocery])
-        self.assertEqual(self.texts('#folhas [data-a="ia-todos"]'), ["Marcar todos", "Desmarcar todos"], "lado a lado, antes da lista")
-        mark, unmark = '#folhas [data-a="ia-todos"][data-v="1"]', '#folhas [data-a="ia-todos"][data-v=""]'
+        self.assertEqual(self.texts('#sheets [data-a="ia-todos"]'), ["Marcar todos", "Desmarcar todos"], "lado a lado, antes da lista")
+        mark, unmark = '#sheets [data-a="ia-todos"][data-v="1"]', '#sheets [data-a="ia-todos"][data-v=""]'
         self.assertTrue(self.pg.locator(mark).is_disabled(), "tudo o que dá para marcar já está marcado (a Feira parece já lançada)")
         self.click(unmark)
         self.assertEqual(self.save_button(), "Adicionar 0 · R$ 0")
-        self.assertEqual(self.account("#folhas .ia-item.off"), 3)
+        self.assertEqual(self.account("#sheets .ai-item.off"), 3)
         self.assertTrue(self.pg.locator(unmark).is_disabled(), "nada marcado: Desmarcar todos fica inativo")
         self.click(mark)
         self.assertEqual(self.save_button(), "Adicionar 2 · R$ 70", "marca todos, menos o que parece já lançado")
-        self.assertIn("off", self.pg.get_attribute("#folhas .ia-item >> nth=0", "class"))
-        self.click('#folhas [data-a="ia-marca"]', 0)  # a pessoa marca o parecido na mão: Marcar todos não desmarca
+        self.assertIn("off", self.pg.get_attribute("#sheets .ai-item >> nth=0", "class"))
+        self.click('#sheets [data-a="ia-marca"]', 0)  # a pessoa marca o parecido na mão: Marcar todos não desmarca
         self.assertTrue(self.pg.locator(mark).is_disabled())
         self.assertEqual(self.save_button(), "Adicionar 3 · R$ 25")
 
     def test_uma_linha_sem_marcar_todos(self):
         self.open_(base(bancos=BANKS))
         self.read([FAIR])
-        self.assertEqual(self.account('#folhas [data-a="ia-todos"]'), 0)
+        self.assertEqual(self.account('#sheets [data-a="ia-todos"]'), 0)
 
     def test_trocar_a_categoria_vale_no_lancamento(self):
         self.open_(base(bancos=BANKS))
         self.read([FAIR])
-        self.pg.locator('#folhas [data-iai="categoria"]').first.select_option("c-restaurantes")
+        self.pg.locator('#sheets [data-iai="categoria"]').first.select_option("c-restaurantes")
         self.wait()
         self.save_ai()
         self.assertEqual(self.entries("descricao", "categoria"), [("Feira do bairro", "c-restaurantes")])
@@ -832,7 +832,7 @@ class TestCheckEntries(AIScreen):
     def test_conta_no_credito_vai_para_a_fatura(self):
         self.open_(base(bancos=BANKS))
         self.read([FAIR])
-        self.pg.locator('#folhas [data-iai="contasel"]').first.select_option("k-ana|c")
+        self.pg.locator('#sheets [data-iai="contasel"]').first.select_option("k-ana|c")
         self.wait()
         self.assertEqual(self.details(), ["01/11 · na fatura"])
         self.save_ai()
@@ -841,57 +841,57 @@ class TestCheckEntries(AIScreen):
     def test_lancar_todos_em_muda_a_conta_de_todas_as_linhas(self):
         self.open_(base(bancos=BANKS))
         self.read([FAIR, PIX])
-        self.click('#folhas [data-a="iac-conta"][data-v="k-verde"]')
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas [data-iai=\"contasel\"]')].map(s => s.value)"), ["k-verde", "k-verde"])
+        self.click('#sheets [data-a="iac-conta"][data-v="k-verde"]')
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets [data-iai=\"contasel\"]')].map(s => s.value)"), ["k-verde", "k-verde"])
         self.save_ai()
         self.assertEqual(self.entries("descricao", "conta"), [("Feira do bairro", "k-verde"), ("Pix do Beto", "k-verde")])
 
     def accounts_from_rows(self):
-        return self.js("[...document.querySelectorAll('#folhas [data-iai=\"contasel\"]')].map(s => s.value)")
+        return self.js("[...document.querySelectorAll('#sheets [data-iai=\"contasel\"]')].map(s => s.value)")
 
     def test_banco_que_nao_esta_cadastrado_fica_sem_conta(self):
         # a fatura é do Banco Coral, que não está nos bancos: nada de cair no Banco Azul (o primeiro com cartão)
         self.open_(base(bancos=BANKS))
         self.read([expense("Anuidade do cartão", 55, banco="Banco Coral S.A.", cartao=True), expense("Padaria", 20, banco="Banco Coral S.A.", cartao=True)])
         self.assertEqual(self.accounts_from_rows(), ["", ""])
-        self.assertEqual(self.text('#folhas [data-a="iac-conta"].on'), "Sem conta")
-        self.assertEqual(self.text('#folhas [data-a="iac-banco-novo"]'), "Banco Coral S.A.")
-        self.assertEqual(self.text("#folhas .campo .ajuda"), "Banco Coral S.A. não está nos seus bancos.")
+        self.assertEqual(self.text('#sheets [data-a="iac-conta"].on'), "Sem conta")
+        self.assertEqual(self.text('#sheets [data-a="iac-banco-novo"]'), "Banco Coral S.A.")
+        self.assertEqual(self.text("#sheets .form-field .help-text"), "Banco Coral S.A. não está nos seus bancos.")
 
     def test_banco_conhecido_pelo_nome_da_lista(self):
         self.open_(base(bancos=BANKS))
         self.read([expense("Anuidade", 55, banco="Banco Bradesco S.A.", cartao=True)])
-        self.assertEqual(self.text('#folhas [data-a="iac-banco-novo"]'), "Bradesco", "o nome como na lista dos bancos comuns")
+        self.assertEqual(self.text('#sheets [data-a="iac-banco-novo"]'), "Bradesco", "o nome como na lista dos bancos comuns")
 
     def test_cadastrar_o_banco_ali_ja_escolhe_a_conta_no_cartao(self):
         self.open_(base(bancos=BANKS))
         self.read([expense("Anuidade do cartão", 55, banco="Banco Coral", cartao=True), expense("Juros do cartão", 9, banco="Banco Coral", cartao=True),
                   expense("Feira", 30)])
-        self.click('#folhas [data-a="iac-banco-novo"]')
+        self.click('#sheets [data-a="iac-banco-novo"]')
         self.assertEqual((self.sheet(), self.levels_list()), ("Novo banco", 2))
-        self.assertEqual(self.pg.input_value("#b-nome"), "Banco Coral")
-        self.assertEqual(self.texts('#folhas .bc-abas button.on'), ["Cartões"], "abre nos Cartões: falta o dia que fecha e vence")
-        self.assertIn("on", self.pg.get_attribute('#folhas [data-a="bc-cartao"]', "class"), "compras no cartão: já vem com cartão")
+        self.assertEqual(self.pg.input_value("#b-name"), "Banco Coral")
+        self.assertEqual(self.texts('#sheets .bank-account-tabs button.on'), ["Cartões"], "abre nos Cartões: falta o dia que fecha e vence")
+        self.assertIn("on", self.pg.get_attribute('#sheets [data-a="bc-cartao"]', "class"), "compras no cartão: já vem com cartão")
         self.fill_in('[data-fbc="fechamento"]', "3")
         self.fill_in('[data-fbc="vencimento"]', "10")
-        self.click('#folhas [data-a="b-salvar"]:not([data-mais])')
+        self.click('#sheets [data-a="b-salvar"]:not([data-mais])')
         self.wait()
         self.assertEqual((self.sheet(), self.levels_list()), ("Conferir lançamentos", 1), "volta para a conferência")
         coral = next(b for b in self.data()["bancos"] if b["nome"] == "Banco Coral")
         k = coral["contas"][0]["id"]
         self.assertEqual(self.accounts_from_rows(), [k + "|c", k + "|c", k], "no cartão; a feira (que a IA viu fora do cartão), no débito")
-        self.assertNotIn("não está nos seus bancos", self.text("#folhas .folha-corpo"))
-        self.assertEqual(self.text('#folhas [data-a="iac-banco-novo"]'), "Banco")
+        self.assertNotIn("não está nos seus bancos", self.text("#sheets .dialog-body"))
+        self.assertEqual(self.text('#sheets [data-a="iac-banco-novo"]'), "Banco")
         self.save_ai()
         self.assertEqual(self.entries("descricao", "conta", "cartao"), [("Anuidade do cartão", k, True), ("Juros do cartão", k, True), ("Feira", k, False)])
 
     def test_banco_novo_sem_compras_no_cartao_vem_sem_cartao(self):
         self.open_(base(bancos=BANKS))
         self.read([expense("Tarifa", 15, banco="Banco Coral")])
-        self.click('#folhas [data-a="iac-banco-novo"]')
-        self.click('#folhas [data-a="bc-aba"][data-v="cartoes"]')
-        self.assertNotIn("on", self.pg.get_attribute('#folhas [data-a="bc-cartao"]', "class"))
-        self.click('#folhas [data-a="b-salvar"]:not([data-mais])')
+        self.click('#sheets [data-a="iac-banco-novo"]')
+        self.click('#sheets [data-a="bc-aba"][data-v="cartoes"]')
+        self.assertNotIn("on", self.pg.get_attribute('#sheets [data-a="bc-cartao"]', "class"))
+        self.click('#sheets [data-a="b-salvar"]:not([data-mais])')
         self.wait()
         k = next(b for b in self.data()["bancos"] if b["nome"] == "Banco Coral")["contas"][0]["id"]
         self.assertEqual(self.accounts_from_rows(), [k])
@@ -899,10 +899,10 @@ class TestCheckEntries(AIScreen):
     def test_cancelar_o_banco_volta_para_a_conferencia(self):
         self.open_(base(bancos=BANKS))
         self.read([FAIR])
-        self.assertEqual(self.text('#folhas [data-a="iac-banco-novo"]'), "Banco", "sem banco visto: + Banco")
-        self.click('#folhas [data-a="iac-banco-novo"]')
-        self.assertEqual(self.pg.input_value("#b-nome"), "")
-        self.click('#folhas .folha-cab [data-a="fechar"]')  # O X (o pé não tem o Cancelar)
+        self.assertEqual(self.text('#sheets [data-a="iac-banco-novo"]'), "Banco", "sem banco visto: + Banco")
+        self.click('#sheets [data-a="iac-banco-novo"]')
+        self.assertEqual(self.pg.input_value("#b-name"), "")
+        self.click('#sheets .dialog-header [data-a="fechar"]')  # O X (o pé não tem o Cancelar)
         self.assertEqual((self.sheet(), self.levels_list()), ("Conferir lançamentos", 1))
         self.assertEqual(self.accounts_from_rows(), ["k-ana"], "a conta não mudou")
         self.assertEqual(len(self.data()["bancos"]), 2)
@@ -910,7 +910,7 @@ class TestCheckEntries(AIScreen):
     def test_tudo_pendente_lanca_a_pagar_e_a_receber(self):
         self.open_(base(bancos=BANKS))
         self.read([FAIR, PIX])
-        self.click('#folhas [data-a="iac-sit"][data-v="apagar"]')
+        self.click('#sheets [data-a="iac-sit"][data-v="apagar"]')
         self.assertEqual(self.details(), ["01/11 · a pagar", "02/11 · a receber"])
         self.save_ai()
         self.assertEqual(self.entries("descricao", "pago"), [("Feira do bairro", False), ("Pix do Beto", False)])
@@ -919,7 +919,7 @@ class TestCheckEntries(AIScreen):
         self.open_(base(bancos=BANKS))
         self.read([expense("Geladeira", 300, data="2026-10-15", categoria="c-compras", parcela_atual=2, parcelas_total=4)])
         self.assertEqual(self.details(), ["15/10 · parcela 2/4"])
-        self.assertIn("on", self.pg.get_attribute('#folhas [data-a="iac-futuras"]', "class"), "Lançar as próximas parcelas começa ligado")
+        self.assertIn("on", self.pg.get_attribute('#sheets [data-a="iac-futuras"]', "class"), "Lançar as próximas parcelas começa ligado")
         self.save_ai()
         l = self.data()["lancamentos"]
         self.assertEqual([(x["parcela"], x["data"], x["valor"]) for x in l], [("2/4", "2026-10-15", 300), ("3/4", "2026-11-15", 300), ("4/4", "2026-12-15", 300)])
@@ -929,8 +929,8 @@ class TestCheckEntries(AIScreen):
         self.open_(base(bancos=BANKS))
         self.read([FAIR], [inv("Tesouro Selic 2029", 3000, banco="Banco Verde", tipo="tesouro", indexador="selic_mais", taxa=0.1)])
         self.assertEqual(self.sheet(), "Conferir o que a IA leu")
-        self.assertEqual(_cleaned(self.text("#folhas .folha-corpo > p")), "Achei 1 lançamento e 1 investimento. Desmarque o que não quiser.")
-        self.assertEqual([_cleaned(t) for t in self.texts("#folhas .ia-sec")], ["Lançamentos", "Investimentos"])
+        self.assertEqual(_cleaned(self.text("#sheets .dialog-body > p")), "Achei 1 lançamento e 1 investimento. Desmarque o que não quiser.")
+        self.assertEqual([_cleaned(t) for t in self.texts("#sheets .ai-sec")], ["Lançamentos", "Investimentos"])
         self.assertEqual(self.save_button(), "Adicionar 2")
         self.save_ai()
         d = self.data()
@@ -948,8 +948,8 @@ class TestCheckInvestments(AIScreen):
         self.open_(self.DATA)
         self.read([], [inv("CDB Azul", 1250, banco="Banco Azul", existente="cdb-azul")])
         self.assertEqual(self.sheet(), "Conferir investimentos")
-        self.assertEqual(_cleaned(self.text("#folhas .ia-atualiza")), "Aporte de R$ 250,00: R$ 1.000,00 → R$ 1.250,00")
-        self.assertEqual(_cleaned(self.text("#folhas .ia-item > b")), "+ R$ 250,00")
+        self.assertEqual(_cleaned(self.text("#sheets .ai-refresh")), "Aporte de R$ 250,00: R$ 1.000,00 → R$ 1.250,00")
+        self.assertEqual(_cleaned(self.text("#sheets .ai-item > b")), "+ R$ 250,00")
         self.assertEqual(self.save_button(), "Adicionar 1")
 
     def test_salvar_grava_o_saldo_novo_no_existente(self):
@@ -967,7 +967,7 @@ class TestCheckInvestments(AIScreen):
         self.open_(self.DATA)
         self.read([], [inv("Tesouro Selic 2029", 3000, banco="Banco Amarelo", tipo="tesouro", indexador="selic_mais", taxa=0.1,
                           liquidez="diaria", vencimento="2029-03-01", aplicado=2900)])
-        self.assertEqual(_cleaned(self.text("#folhas .ia-atualiza")), "Novo investimento")
+        self.assertEqual(_cleaned(self.text("#sheets .ai-refresh")), "Novo investimento")
         self.assertEqual(self.details(), ["Banco Amarelo · Tesouro · Selic + 0,1% a.a. · vence 01/03/2029"])
         self.save_ai()
         d = self.data()
@@ -980,18 +980,18 @@ class TestCheckInvestments(AIScreen):
     def test_aplicacao_soma_ao_valor_de_hoje(self):
         self.open_(self.DATA)
         self.read([], [inv("CDB Azul", 0, banco="Banco Azul", existente="cdb-azul", aporte=300)])
-        self.assertEqual(_cleaned(self.text("#folhas .ia-atualiza")), "Aplica R$ 300,00 em CDB Azul: R$ 1.000,00 → R$ 1.300,00")
+        self.assertEqual(_cleaned(self.text("#sheets .ai-refresh")), "Aplica R$ 300,00 em CDB Azul: R$ 1.000,00 → R$ 1.300,00")
         self.save_ai()
         self.assertEqual(next(i["valor"] for i in self.data()["investimentos"] if i["id"] == "cdb-azul"), 1300)
 
     def test_revisar_antes_corrige_sem_sair_da_conferencia(self):
         self.open_(self.DATA)
         self.read([], [inv("LCI Verde", 2000, banco="Banco Verde", tipo="lci", taxa=95)])
-        self.click('#folhas [data-a="iai-revisar"]')
+        self.click('#sheets [data-a="iai-revisar"]')
         self.assertEqual(self.sheet(), "Revisar investimento novo")
         self.fill_in("#iae-nome", "LCI Verde 2029")
-        self.fill_in("#iae-taxa", "97")
-        self.click('#folhas [data-a="iae-ok"]')
+        self.fill_in("#iae-rate", "97")
+        self.click('#sheets [data-a="iae-ok"]')
         self.assertEqual(self.sheet(), "Conferir investimentos", "Pronto volta para a lista")
         self.assertEqual(self.names(), ["LCI Verde 2029"])
         self.assertIn("97% do CDI", self.details()[0])
@@ -999,11 +999,11 @@ class TestCheckInvestments(AIScreen):
     def test_revisar_antes_nao_aceita_sem_valor(self):
         self.open_(self.DATA)
         self.read([], [inv("CDB Azul", 1250, banco="Banco Azul", existente="cdb-azul")])
-        self.click('#folhas [data-a="iai-revisar"]')
+        self.click('#sheets [data-a="iai-revisar"]')
         self.assertEqual(self.sheet(), "Revisar CDB Azul")
-        self.assertEqual(self.account("#folhas [data-iae]"), 1, "do que já existe, só o saldo")
+        self.assertEqual(self.account("#sheets [data-iae]"), 1, "do que já existe, só o saldo")
         self.type_in("#iae-v", "")
-        self.click('#folhas [data-a="iae-ok"]')
+        self.click('#sheets [data-a="iae-ok"]')
         self.assertEqual(self.notice(), "Coloque o valor.")
         self.assertEqual(self.sheet(), "Revisar CDB Azul")
 
@@ -1011,9 +1011,9 @@ class TestCheckInvestments(AIScreen):
         self.open_(self.DATA)
         self.answer([], [inv("LCI Verde", 2000, banco="Banco Verde", tipo="lci", taxa=95)])
         self.read_with_ai()
-        self.choose('#folhas [data-a="ia-arq"]', JPG)
-        self.pg.wait_for_selector("#folhas .ia-prev")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.choose('#sheets [data-a="ia-arq"]', JPG)
+        self.pg.wait_for_selector("#sheets .ai-prev")
+        self.click('#sheets [data-a="ia-ler"]')
         self.wait_ai()
         self.save_ai()
         self.assertEqual(self.data()["investimentos"][-1]["fotos"], ["foto-1.jpg"])
@@ -1029,21 +1029,21 @@ class TestRefreshBalances(AIScreen):
 
     def open_balances(self):
         self.click('#nav [data-a="novo"]')
-        self.click('#folhas .op[data-a="ia-saldos"]')
+        self.click('#sheets .op[data-a="ia-saldos"]')
 
     def test_adicionar_abre_com_de_quem_sao_a_escolher(self):
         self.open_(self.DATA)
         self.open_balances()
         self.assertEqual(self.sheet(), "Atualizar investimentos")
-        self.assertEqual(self.texts('#folhas [data-a="ias-pessoa"]'), ["Vários", "Meus", "Beto", "Carla"])
-        self.assertEqual(self.text('#folhas [data-a="ias-pessoa"].on'), "Vários")
-        self.assertEqual(_cleaned(self.text('#folhas [data-a="ia-ler"]')), "Ler os saldos")
+        self.assertEqual(self.texts('#sheets [data-a="ias-pessoa"]'), ["Vários", "Meus", "Beto", "Carla"])
+        self.assertEqual(self.text('#sheets [data-a="ias-pessoa"].on'), "Vários")
+        self.assertEqual(_cleaned(self.text('#sheets [data-a="ia-ler"]')), "Ler os saldos")
 
     def test_manda_a_lista_como_saldos_da_pessoa_escolhida(self):
         self.open_(self.DATA)
         self.answer([], self.BALANCES)
         self.open_balances()
-        self.click('#folhas [data-a="ias-pessoa"][data-v="meu"]')
+        self.click('#sheets [data-a="ias-pessoa"][data-v="meu"]')
         self.paste_and_read("Banco Azul, valor atualizado, R$ 1.250")
         self.assertEqual(self.requests(), [{"modo": "auto", "dica": "invest", "texto": "Banco Azul, valor atualizado, R$ 1.250", "saldos": True, "pessoa": "meu"}])
 
@@ -1053,8 +1053,8 @@ class TestRefreshBalances(AIScreen):
         self.open_balances()
         self.paste_and_read("Banco Azul 1.250\nReserva Verde 1.900")
         self.assertEqual(self.sheet(), "Conferir os saldos")
-        self.assertEqual(_cleaned(self.text("#folhas .ia-saldos-res")), "Aportes R$ 250,00 Resgates R$ 100,00")
-        self.assertEqual([_cleaned(t) for t in self.texts("#folhas .ia-atualiza")],
+        self.assertEqual(_cleaned(self.text("#sheets .ai-balances-result")), "Aportes R$ 250,00 Resgates R$ 100,00")
+        self.assertEqual([_cleaned(t) for t in self.texts("#sheets .ai-refresh")],
                          ["Aporte de R$ 250,00: R$ 1.000,00 → R$ 1.250,00", "Resgate de R$ 100,00: R$ 2.000,00 → R$ 1.900,00"])
         self.assertEqual(self.save_button(), "Atualizar 2")
 
@@ -1073,18 +1073,18 @@ class TestRefreshBalances(AIScreen):
         self.go_to("investimentos")
         self.click('#app [data-a="filtro"][data-v="terc"]')
         self.click('#app [data-a="pessoa-f"][data-v="Carla"]')
-        self.assertEqual(_cleaned(self.text("#app .ia-saldos-btn")), "Atualizar investimentos de Carla com IA")
-        self.click("#app .ia-saldos-btn")
+        self.assertEqual(_cleaned(self.text("#app .ai-balances-btn")), "Atualizar investimentos de Carla com IA")
+        self.click("#app .ai-balances-btn")
         self.assertEqual(self.sheet(), "Atualizar investimentos de Carla")
-        self.assertEqual(self.text('#folhas [data-a="ias-pessoa"].on'), "Carla")
+        self.assertEqual(self.text('#sheets [data-a="ias-pessoa"].on'), "Carla")
 
     def test_saldo_sem_investimento_igual_vira_novo_da_pessoa(self):
         self.open_(self.DATA)
         self.answer([], [inv("Banco Roxo", 600, banco="Banco Roxo", tipo="outro")])
         self.open_balances()
-        self.click('#folhas [data-a="ias-pessoa"][data-v="Carla"]')
+        self.click('#sheets [data-a="ias-pessoa"][data-v="Carla"]')
         self.paste_and_read("Banco Roxo, valor atualizado, R$ 600")
-        self.assertEqual(_cleaned(self.text("#folhas .ia-atualiza")), "Novo investimento de Carla, com R$ 600,00")
+        self.assertEqual(_cleaned(self.text("#sheets .ai-refresh")), "Novo investimento de Carla, com R$ 600,00")
         self.save_ai()
         new_item = self.data()["investimentos"][-1]
         self.assertEqual((new_item["valor"], new_item["titular"], new_item["terceiro"]), (600, "terceiros", "Carla"))
@@ -1097,11 +1097,11 @@ class TestPaymentReceipt(AIScreen):
     def read_receipt(self, payslip=PAYSLIP, recurring=False):
         self.js("(window.__ia.resp = { holerite: a, entidade: 'simulada' }, true)", payslip)
         self.new_expense()
-        self.click('#folhas [data-a="lf-tipo"][data-v="receita"]')
+        self.click('#sheets [data-a="lf-tipo"][data-v="receita"]')
         if recurring:
-            self.click('#folhas [data-a="lf-set"][data-k="repete"][data-v="mensal"]')
+            self.click('#sheets [data-a="lf-set"][data-k="repete"][data-v="mensal"]')
         self.open_discounts()
-        choice = self.gallery('#folhas [data-a="lf-ler-recibo"]')
+        choice = self.gallery('#sheets [data-a="lf-ler-recibo"]')
         accept = choice.element.get_attribute("accept")
         choice.set_files(PDF)
         self.pg.wait_for_function("() => window.__ia.pedidos.length > 0 && !window.GERENCIA_TESTE.LF.lendoRecibo")
@@ -1120,42 +1120,42 @@ class TestPaymentReceipt(AIScreen):
     def test_preenche_bruto_descricao_categoria_e_data(self):
         self.open_(base(bancos=BANKS))
         self.read_receipt()
-        self.assertEqual((self.pg.input_value("#lf-valor"), self.pg.input_value("#lf-desc"), self.pg.input_value("#lf-data")),
+        self.assertEqual((self.pg.input_value("#lf-value"), self.pg.input_value("#lf-desc"), self.pg.input_value("#lf-data")),
                          ("5.000,00", "Salário", "2026-11-05"))
-        self.assertEqual(_cleaned(self.text('#folhas [data-a="lf-set"][data-k="categoria"].on')), "Salário")
+        self.assertEqual(_cleaned(self.text('#sheets [data-a="lf-set"][data-k="categoria"].on')), "Salário")
 
     def test_impostos_viram_porcentagem_do_bruto(self):
         self.open_(base(bancos=BANKS))
         self.read_receipt()
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas [data-lfd=\"descricao\"]')].map(e => e.value)"), ["INSS", "Imposto de renda"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas [data-lfd=\"valor\"]')].map(e => e.value)"), ["11", "6"])
-        self.assertEqual([_cleaned(t) for t in self.texts("#folhas .desc-v")], ["− R$ 550,00", "− R$ 300,00"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets [data-lfd=\"descricao\"]')].map(e => e.value)"), ["INSS", "Imposto de renda"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets [data-lfd=\"valor\"]')].map(e => e.value)"), ["11", "6"])
+        self.assertEqual([_cleaned(t) for t in self.texts("#sheets .desc-v")], ["− R$ 550,00", "− R$ 300,00"])
 
     def test_confere_com_o_liquido_do_recibo(self):
         self.open_(base(bancos=BANKS))
         self.read_receipt()
-        self.assertEqual(_cleaned(self.text("#folhas .desc-res .liq b")), "R$ 3.900,00")
-        self.assertEqual(_cleaned(self.text("#folhas .desc-conf")), "Confere com o líquido do recibo: R$ 3.900,00.")
+        self.assertEqual(_cleaned(self.text("#sheets .desc-result .liq b")), "R$ 3.900,00")
+        self.assertEqual(_cleaned(self.text("#sheets .desc-confirm")), "Confere com o líquido do recibo: R$ 3.900,00.")
 
     def test_liquido_diferente_do_recibo_avisa(self):
         self.open_(base(bancos=BANKS))
         self.read_receipt(dict(PAYSLIP, liquido=4000))
-        self.assertEqual(_cleaned(self.text("#folhas .desc-conf")), "O recibo diz líquido de R$ 4.000,00; aqui deu R$ 3.900,00. Confira os valores.")
+        self.assertEqual(_cleaned(self.text("#sheets .desc-confirm")), "O recibo diz líquido de R$ 4.000,00; aqui deu R$ 3.900,00. Confira os valores.")
 
     def test_salario_fixo_cria_o_plano_como_despesa_ligada(self):
         self.open_(base(bancos=BANKS))
         self.read_receipt(recurring=True)
-        self.assertEqual([_cleaned(t) for t in self.texts("#folhas .lig-l")], ["Plano de saúde · nova despesa fixa ligada − R$ 250,00"])
+        self.assertEqual([_cleaned(t) for t in self.texts("#sheets .link-l")], ["Plano de saúde · nova despesa fixa ligada − R$ 250,00"])
         # O círculo de marcar itens (26 px, a caixa invisível por cima), marcado na cor do app; e os títulos Impostos e Outros descontos ligados com
         # o ícone, sem as maiúsculas espaçadas, como o nome de um campo
-        mk = self.js("""(() => { const w = document.querySelector('#folhas .lig-l .lig-mk'), m = w.querySelector('.mk'), i = w.querySelector('input'), r = m.getBoundingClientRect();
+        mk = self.js("""(() => { const w = document.querySelector('#sheets .link-l .link-mk'), m = w.querySelector('.mk'), i = w.querySelector('input'), r = m.getBoundingClientRect();
           const t = document.createElement('span'); t.style.color = 'var(--accent)'; w.append(t); const a = getComputedStyle(t).color; t.remove();
           return [Math.round(r.width), Math.round(r.height), getComputedStyle(m).borderTopLeftRadius, getComputedStyle(i).opacity, i.checked, getComputedStyle(m).backgroundColor === a]; })()""")
         self.assertEqual(mk, [26, 26, "50%", "0", True, True])
-        self.assertEqual([_cleaned(t) for t in self.texts("#folhas .sub-lbl")], ["Impostos", "Outros descontos ligados"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas .sub-lbl')].map(e => (s => [s.textTransform, s.fontSize, s.fontWeight, e.querySelectorAll('svg').length].join(' '))(getComputedStyle(e)))"),
+        self.assertEqual([_cleaned(t) for t in self.texts("#sheets .sub-lbl")], ["Impostos", "Outros descontos ligados"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets .sub-lbl')].map(e => (s => [s.textTransform, s.fontSize, s.fontWeight, e.querySelectorAll('svg').length].join(' '))(getComputedStyle(e)))"),
                          ["none 14px 500 1"] * 2)
-        self.click('#folhas [data-a="lf-salvar"]:not([data-mais])')
+        self.click('#sheets [data-a="lf-salvar"]:not([data-mais])')
         recs = self.data()["recorrencias"]
         salt = next(r for r in recs if r["tipo"] == "receita")
         self.assertEqual((salt["descricao"], salt["valor"], [(x["descricao"], x["modo"], x["valor"]) for x in salt["descontos"]]),
@@ -1167,8 +1167,8 @@ class TestPaymentReceipt(AIScreen):
     def test_recibo_avulso_nao_perde_o_plano_que_entrou_no_liquido(self):
         self.open_(base(bancos=BANKS))
         self.read_receipt()
-        self.assertEqual(_cleaned(self.text("#folhas .desc-conf")), "Confere com o líquido do recibo: R$ 3.900,00.")
-        self.click('#folhas [data-a="lf-salvar"]:not([data-mais])')
+        self.assertEqual(_cleaned(self.text("#sheets .desc-confirm")), "Confere com o líquido do recibo: R$ 3.900,00.")
+        self.click('#sheets [data-a="lf-salvar"]:not([data-mais])')
         d = self.data()
         plans = [x for x in d["lancamentos"] + d["recorrencias"] if x.get("descricao") == "Plano de saúde"]
         self.assertEqual([p["valor"] for p in plans], [250], "o plano conferido no líquido também é gravado")
@@ -1188,10 +1188,10 @@ class TestAIDisabled(AIScreen):
     def test_descontos_na_fonte_sem_ler_recibo_com_ia(self):
         self.open_(base(bancos=BANKS, ajustes=AI_DISABLED))
         self.new_expense()
-        self.click('#folhas [data-a="lf-tipo"][data-v="receita"]')
+        self.click('#sheets [data-a="lf-tipo"][data-v="receita"]')
         self.open_discounts()
-        self.assertTrue(self.visible('#folhas [data-lfd], #folhas [data-a="lf-desc-add"]'), "os impostos na fonte continuam")
-        self.assertFalse(self.visible('#folhas [data-a="lf-ler-recibo"]'), "sem Ler recibo com IA")
+        self.assertTrue(self.visible('#sheets [data-lfd], #sheets [data-a="lf-desc-add"]'), "os impostos na fonte continuam")
+        self.assertFalse(self.visible('#sheets [data-a="lf-ler-recibo"]'), "sem Ler recibo com IA")
 
     def test_colar_imagem_na_nova_despesa_nao_abre_a_leitura(self):
         self.open_(base(bancos=BANKS, ajustes=AI_DISABLED))
@@ -1205,7 +1205,7 @@ class TestAIDisabled(AIScreen):
         self.open_(base(bancos=BANKS, investimentos=[CDB], ajustes=AI_DISABLED))
         self.click('#nav [data-a="novo"]')
         self.assertEqual(self.sheet(), "Adicionar")
-        self.assertFalse(self.visible('#folhas .escolhas [data-a="ia-saldos"]'))
+        self.assertFalse(self.visible('#sheets .choices [data-a="ia-saldos"]'))
 
 
 class TestAIDisabledOnComputer(AIScreen):
@@ -1222,39 +1222,39 @@ class TestSpeak(AIScreen):
     """Falar: o microfone do alto grava, a fala para texto transcreve e a IA lê como uma mensagem."""
 
     def speak(self):
-        self.click('#app .cab-topo [data-a="falar"]')
+        self.click('#app .header-top [data-a="falar"]')
         self.wait_writing()
 
     def test_microfone_do_alto_abre_falar_ja_ouvindo(self):
         self.open_(base(bancos=BANKS))
         self.speak()
         self.assertEqual(self.sheet(), "Falar")
-        self.assertIn("Ouvindo…", self.text("#folhas .voz-estado"))
-        self.assertFalse(self.disabled('#folhas [data-a="fala-ok"]'), "Pronto liga enquanto grava")
+        self.assertIn("Ouvindo…", self.text("#sheets .speech-state"))
+        self.assertFalse(self.disabled('#sheets [data-a="fala-ok"]'), "Pronto liga enquanto grava")
         self.assertEqual(self.js("window.__grav.iniciou"), 1)
-        self.assertNotIn("Você confere", self.text("#folhas"), "1.58.0: sem o aviso que só incha a tela")
+        self.assertNotIn("Você confere", self.text("#sheets"), "1.58.0: sem o aviso que só incha a tela")
         # Só o Pronto embaixo
-        self.assertEqual([t.strip() for t in self.texts("#folhas .folha-pe .btn")], ["Pronto"])
+        self.assertEqual([t.strip() for t in self.texts("#sheets .dialog-footer .btn")], ["Pronto"])
 
     def test_1_109_1_voltar_so_para_de_gravar(self):
         """O Voltar do celular para a gravação e a janela do Falar continua aberta."""
         self.open_(base(bancos=BANKS))
         self.speak()
-        self.assertIn("Ouvindo…", self.text("#folhas .voz-estado"))
+        self.assertIn("Ouvindo…", self.text("#sheets .speech-state"))
         self.pg.go_back()
-        self.pg.wait_for_function("!document.querySelector('#folhas .voz-estado') || !document.querySelector('#folhas .voz-estado').textContent.includes('Ouvindo')")
+        self.pg.wait_for_function("!document.querySelector('#sheets .speech-state') || !document.querySelector('#sheets .speech-state').textContent.includes('Ouvindo')")
         self.assertEqual(self.sheet(), "Falar", "a janela continua aberta")
         self.assertEqual(self.js("window.__grav.cancelou"), 1, "o microfone para de gravar")
         self.pg.go_back()
-        self.pg.wait_for_function("!document.querySelector('#folhas .folha')")
+        self.pg.wait_for_function("!document.querySelector('#sheets .page-sheet')")
 
     def test_pronto_mostra_transcrevendo(self):
         self.open_(base(bancos=BANKS))
         self.js("(window.__voz.segura = true)")
         self.speak()
-        self.click('#folhas [data-a="fala-ok"]')
+        self.click('#sheets [data-a="fala-ok"]')
         self.assertEqual(self.sheet(), "Falar")
-        self.assertEqual(self.text("#folhas .ia-lendo p"), "Transcrevendo o que você disse…")
+        self.assertEqual(self.text("#sheets .ai-reading p"), "Transcrevendo o que você disse…")
         self.js("(window.__voz.segura = false, window.__voz.soltar(), true)")
         self.wait_ai()
 
@@ -1262,7 +1262,7 @@ class TestSpeak(AIScreen):
         self.open_(base(bancos=BANKS))
         self.answer([FAIR])
         self.speak()
-        self.click('#folhas [data-a="fala-ok"]')
+        self.click('#sheets [data-a="fala-ok"]')
         self.wait_ai()
         self.assertEqual(self.js("window.__voz.pedidos"), [3 * 16000], "o áudio gravado vai para a fala para texto")
         self.assertEqual(self.requests(), [{"modo": "auto", "dica": "caixa", "texto": "gastei 45 no mercado hoje", "fala": True}])
@@ -1271,37 +1271,37 @@ class TestSpeak(AIScreen):
         self.open_(base(bancos=BANKS))
         self.answer([FAIR])
         self.speak()
-        self.click('#folhas [data-a="fala-ok"]')
+        self.click('#sheets [data-a="fala-ok"]')
         self.wait_ai()
         self.assertEqual(self.sheet(), "Conferir lançamentos")
-        self.assertEqual(_cleaned(self.text("#folhas .ouvido")), "“gastei 45 no mercado hoje”")
+        self.assertEqual(_cleaned(self.text("#sheets .transcript")), "“gastei 45 no mercado hoje”")
 
     def test_fala_curta_demais_pede_para_falar_de_novo(self):
         self.open_(base(bancos=BANKS))
         self.js("(window.__grav.n = 4000, true)")  # um quarto de segundo
         self.speak()
-        self.click('#folhas [data-a="fala-ok"]')
-        self.assertEqual(self.text("#folhas .msg-erro"), "Não ouvi nada. Toque no microfone e fale.")
-        self.assertEqual(self.text("#folhas .voz-estado"), "Toque no microfone e fale")
-        self.assertTrue(self.disabled('#folhas [data-a="fala-ok"]'))
+        self.click('#sheets [data-a="fala-ok"]')
+        self.assertEqual(self.text("#sheets .msg-error"), "Não ouvi nada. Toque no microfone e fale.")
+        self.assertEqual(self.text("#sheets .speech-state"), "Toque no microfone e fale")
+        self.assertTrue(self.disabled('#sheets [data-a="fala-ok"]'))
         self.assertEqual(self.js("window.__voz.pedidos"), [], "nada vai para a fala para texto")
 
     def test_erro_ao_transcrever_aparece(self):
         self.open_(base(bancos=BANKS))
         self.js("(window.__voz.erro = 'A fala para texto do Home Assistant não respondeu.', true)")
         self.speak()
-        self.click('#folhas [data-a="fala-ok"]')
+        self.click('#sheets [data-a="fala-ok"]')
         self.wait_ai()
         self.assertEqual(self.sheet(), "Falar")
-        self.assertEqual(self.text("#folhas .msg-erro"), "A fala para texto do Home Assistant não respondeu.")
-        self.assertEqual(self.text("#folhas .voz-estado"), "Toque no microfone e fale", "dá para tentar de novo")
+        self.assertEqual(self.text("#sheets .msg-error"), "A fala para texto do Home Assistant não respondeu.")
+        self.assertEqual(self.text("#sheets .speech-state"), "Toque no microfone e fale", "dá para tentar de novo")
         self.assertEqual(self.requests(), [], "nada vai para a IA")
 
     def test_para_sozinho_em_dois_minutos(self):
         self.open_(base(bancos=BANKS))
         self.answer([FAIR])
         self.js("(window.__grav.seg = 120, true)")
-        self.click('#app .cab-topo [data-a="falar"]')
+        self.click('#app .header-top [data-a="falar"]')
         self.pg.wait_for_function("() => window.__voz.pedidos.length === 1")
         self.wait_ai()
         self.assertEqual(self.js("window.__grav.parou"), 1, "terminou sem tocar em Pronto")
@@ -1331,13 +1331,13 @@ class TestAICardsInMore(AIScreen):
 
     def integrations(self):
         self.go_to_more("config", "integracoes")
-        self.pg.wait_for_selector("#uso-ia .uso-tiles")
+        self.pg.wait_for_selector("#uso-ia .usage-tiles")
         self.wait()
 
     def test_leitura_por_ia_mostra_a_chave_ligada_e_a_situacao(self):
         self.open_(base(bancos=BANKS))
         self.integrations()
-        self.assertEqual((self.text("#ia .linha-sw b"), self.text("#ia .linha-sw span")), ("Usar IA", "A IA lê as faturas e os recibos, ouve você, conversa e atualiza os saldos e os preços das dicas."))
+        self.assertEqual((self.text("#ia .line-sw b"), self.text("#ia .line-sw span")), ("Usar IA", "A IA lê as faturas e os recibos, ouve você, conversa e atualiza os saldos e os preços das dicas."))
         self.assertEqual(self.pg.get_attribute('#ia [data-a="ajuste"][data-k="ia"]', "aria-checked"), "true")
         self.assertEqual(self.texts("#ia .status, #falar .status"), ["Na prévia, a leitura por IA é simulada.", "Pronto para ouvir · Na prévia, a fala é simulada."])
         self.assertEqual(self.account("#app .sync"), 0, "1.111.0: sem a linha «IA simulada na prévia» embaixo do título")
@@ -1350,21 +1350,21 @@ class TestAICardsInMore(AIScreen):
         self.js(ia)
         # A IA de cada uso, como nos outros apps; a que não lê fotos não serve para ler fotos e PDFs
         self.assertEqual(self.text("#ia h2"), "IA")
-        self.assertEqual(self.texts("#ia .campo .lbl")[:3], ["Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet"])
-        self.assertEqual(self.texts("#ia-ent option"), ["Padrão do Home Assistant", "IA Azul", "IA Texto"])
-        self.assertEqual(self.texts("#ia-fotos option"), ["Igual à de conversar", "IA Azul", "IA Texto (só texto)"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#ia-fotos option')].map(o => o.disabled)"), [False, False, True])
-        self.assertEqual(self.texts("#ia-pesquisa option"), ["Igual à de conversar", "IA Azul", "IA Texto"])
-        self.pg.select_option("#ia-ent", "ai_task.ia_texto")
+        self.assertEqual(self.texts("#ia .form-field .lbl")[:3], ["Para conversar", "Para ler fotos e PDFs", "Para pesquisar na internet"])
+        self.assertEqual(self.texts("#ai-incoming option"), ["Padrão do Home Assistant", "IA Azul", "IA Texto"])
+        self.assertEqual(self.texts("#ai-photos option"), ["Igual à de conversar", "IA Azul", "IA Texto (só texto)"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#ai-photos option')].map(o => o.disabled)"), [False, False, True])
+        self.assertEqual(self.texts("#ai-research option"), ["Igual à de conversar", "IA Azul", "IA Texto"])
+        self.pg.select_option("#ai-incoming", "ai_task.ia_texto")
         self.wait()
         self.assertEqual(self.data()["ajustes"]["ia_entidade"], "ai_task.ia_texto")
         self.assertEqual(self.notice(), "IA para conversar escolhida")
         self.js(ia)  # trocar de IA busca o estado de novo
-        self.pg.select_option("#ia-fotos", "ai_task.ia_azul")
+        self.pg.select_option("#ai-photos", "ai_task.ia_azul")
         self.wait()
         self.assertEqual(self.notice(), "IA para ler fotos e PDFs escolhida")
         self.js(ia)
-        self.pg.select_option("#ia-pesquisa", "ai_task.ia_azul")
+        self.pg.select_option("#ai-research", "ai_task.ia_azul")
         self.wait()
         self.assertEqual(self.notice(), "IA para pesquisar na internet escolhida")
         a = self.data()["ajustes"]
@@ -1377,22 +1377,22 @@ class TestAICardsInMore(AIScreen):
         self.integrations()
         ais = "[{ id: 'ai_task.google_ai_task', nome: 'Google AI Task', imagens: true }, { id: 'ai_task.claude_ai_task', nome: 'Claude AI Task', imagens: true }, { id: 'ai_task.casa', nome: 'IA da casa', imagens: true }]"
         self.js(f"(T.S.ia = {{ pronta: true, selecionada: '', entidades: {ais} }}, T.render(), true)")
-        self.assertEqual(self.text("#uso-ia .painel-lead"), "Quantas vezes o GerencIA usou a IA, dia a dia.", "o mesmo texto dos outros apps")
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing.",
+        self.assertEqual(self.text("#uso-ia .panel-intro"), "Quantas vezes o GerencIA usou a IA, dia a dia.", "o mesmo texto dos outros apps")
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .usage-remark')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing.",
                                                            "Claude: veja o consumo e o custo no Claude Console. O saldo fica em Billing."])
-        self.assertEqual(self.js("(d => [d.open, d.querySelector('summary').textContent.trim()])(document.querySelector('#uso-ia details.uso-onde'))"),
+        self.assertEqual(self.js("(d => [d.open, d.querySelector('summary').textContent.trim()])(document.querySelector('#uso-ia details.usage-where'))"),
                          [False, "Onde ver o consumo e o saldo"], "as notas numa dobra, fechada de início")
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota a')].map(a => [a.textContent, a.href, a.target])"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .usage-remark a')].map(a => [a.textContent, a.href, a.target])"),
                          [["Google AI Studio", "https://aistudio.google.com/", "_blank"], ["Claude Console", "https://platform.claude.com/usage", "_blank"],
                           ["Billing", "https://platform.claude.com/settings/billing", "_blank"]])
-        self.assertRegex(_cleaned(self.text("#uso-ia .uso-ult summary")), r"^Últimos pedidos \(\d+\)$")
-        # O histórico numa coluna (.uso-hist) e os Últimos pedidos na outra (.uso-cons)
-        self.assertEqual(self.js("(d => [d.parentElement.className, d.parentElement.previousElementSibling.className, d.parentElement.previousElementSibling.lastElementChild.className, d.nextElementSibling])(document.querySelector('#uso-ia details.uso-ult'))"),
-                         ["uso-cons", "uso-hist", "uso-onde", None], "os Últimos pedidos por último, depois das notas")
+        self.assertRegex(_cleaned(self.text("#uso-ia .usage-last summary")), r"^Últimos pedidos \(\d+\)$")
+        # O histórico numa coluna (.usage-hist) e os Últimos pedidos na outra (.usage-cons)
+        self.assertEqual(self.js("(d => [d.parentElement.className, d.parentElement.previousElementSibling.className, d.parentElement.previousElementSibling.lastElementChild.className, d.nextElementSibling])(document.querySelector('#uso-ia details.usage-last'))"),
+                         ["usage-cons", "usage-hist", "usage-where", None], "os Últimos pedidos por último, depois das notas")
         # No computador, o cartão na largura toda, o histórico à esquerda e os Últimos pedidos à direita, abertos
         LAY = """(() => { const c = document.querySelector('#uso-ia'), g = c.parentElement.getBoundingClientRect(), b = c.getBoundingClientRect();
-          const h = c.querySelector('.uso-hist').getBoundingClientRect(), u = c.querySelector('.uso-cons').getBoundingClientRect();
-          return [Math.round(b.width - g.width), Math.round(u.left - h.right), Math.round(h.top - u.top), Math.abs(h.width - u.width) <= 1, c.querySelector('.uso-ult').open]; })()"""
+          const h = c.querySelector('.usage-hist').getBoundingClientRect(), u = c.querySelector('.usage-cons').getBoundingClientRect();
+          return [Math.round(b.width - g.width), Math.round(u.left - h.right), Math.round(h.top - u.top), Math.abs(h.width - u.width) <= 1, c.querySelector('.usage-last').open]; })()"""
         self.assertFalse(self.js(LAY)[4], "no celular, os Últimos pedidos fechados, embaixo do histórico")
         self.pg.set_viewport_size({"width": 1366, "height": 860})
         try:
@@ -1401,22 +1401,22 @@ class TestAICardsInMore(AIScreen):
             # O que nasce aberto não conta como aberto pela pessoa (na largura do celular, volta a começar fechado); o toque no título, sim
             self.pg.wait_for_timeout(120)
             self.assertTrue(self.js("T.S.usoAberto === undefined"))
-            self.pg.click("#uso-ia .uso-ult > summary")
-            self.assertEqual(self.js("(T.render(), [T.S.usoAberto, document.querySelector('#uso-ia .uso-ult').open])"), [False, False])
-            self.pg.click("#uso-ia .uso-ult > summary")
-            self.assertEqual(self.js("(T.render(), [T.S.usoAberto, document.querySelector('#uso-ia .uso-ult').open])"), [True, True])
+            self.pg.click("#uso-ia .usage-last > summary")
+            self.assertEqual(self.js("(T.render(), [T.S.usoAberto, document.querySelector('#uso-ia .usage-last').open])"), [False, False])
+            self.pg.click("#uso-ia .usage-last > summary")
+            self.assertEqual(self.js("(T.render(), [T.S.usoAberto, document.querySelector('#uso-ia .usage-last').open])"), [True, True])
         finally:
             self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT})
             self.js("(T.S.usoAberto = false, T.render(), true)")
-        summary = self.js("""(s => { const i = s.querySelectorAll('svg'); return [getComputedStyle(s).display, i.length, i[1].innerHTML.includes('M12 7v5l3 2')]; })(document.querySelector('#uso-ia .uso-ult summary'))""")
+        summary = self.js("""(s => { const i = s.querySelectorAll('svg'); return [getComputedStyle(s).display, i.length, i[1].innerHTML.includes('M12 7v5l3 2')]; })(document.querySelector('#uso-ia .usage-last summary'))""")
         self.assertEqual(summary, ["inline-flex", 2, True], "a seta e o relógio, como no CorrerIA")
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"), "nada sai da tela")
         # na padrão do Home Assistant: com as IAs de lá de um provedor só, o dele; com mais de um, só onde fica
         self.js("(T.S.d.ajustes.ia_entidade = '', T.S.d.ajustes.ia_fotos = '', T.S.uso.recent = [], T.render(), true)")
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), [], "sem saber o provedor, nenhuma nota (T5)")
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .usage-remark')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), [], "sem saber o provedor, nenhuma nota (T5)")
         self.js("(T.S.ia.entidades = T.S.ia.entidades.slice(0, 1), T.render(), true)")
-        self.assertEqual(len(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")), 1)
-        self.assertIn("Google AI Studio", " ".join(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")))
+        self.assertEqual(len(self.js("[...document.querySelectorAll('#uso-ia .usage-remark')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")), 1)
+        self.assertIn("Google AI Studio", " ".join(self.js("[...document.querySelectorAll('#uso-ia .usage-remark')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")))
 
     def test_claude_e_gemini_pelo_correria_nas_caixas_e_no_uso(self):
         """Com o CorrerIA ligado, o Claude e o Gemini de lá nas caixas de conversar e de fotos (não na de pesquisar com o CorrerIA antigo, que não
@@ -1427,27 +1427,27 @@ class TestAICardsInMore(AIScreen):
         ais = ("[{ id: 'ai_task.ia_azul', nome: 'IA Azul', imagens: true }, { id: 'correria.claude', nome: 'Claude (pelo CorrerIA)', imagens: true, central: true },"
                " { id: 'correria.gemini', nome: 'Gemini (pelo CorrerIA)', imagens: true, central: true }]")
         self.js(f"(T.S.ia = {{ pronta: true, selecionada: '', entidades: {ais} }}, T.render(), true)")
-        self.assertEqual(self.texts("#ia-ent option"), ["Padrão do Home Assistant", "IA Azul", "Claude (pelo CorrerIA)", "Gemini (pelo CorrerIA)"])
-        self.assertEqual(self.texts("#ia-fotos option"), ["Igual à de conversar", "IA Azul", "Claude (pelo CorrerIA)", "Gemini (pelo CorrerIA)"])
-        self.assertEqual(self.texts("#ia-pesquisa option"), ["Igual à de conversar", "IA Azul"])
-        self.assertEqual(self.text("#ia .nota"), "Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.")
-        self.pg.select_option("#ia-ent", "correria.claude")
+        self.assertEqual(self.texts("#ai-incoming option"), ["Padrão do Home Assistant", "IA Azul", "Claude (pelo CorrerIA)", "Gemini (pelo CorrerIA)"])
+        self.assertEqual(self.texts("#ai-photos option"), ["Igual à de conversar", "IA Azul", "Claude (pelo CorrerIA)", "Gemini (pelo CorrerIA)"])
+        self.assertEqual(self.texts("#ai-research option"), ["Igual à de conversar", "IA Azul"])
+        self.assertEqual(self.text("#ia .note-text"), "Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.")
+        self.pg.select_option("#ai-incoming", "correria.claude")
         self.wait()
         self.assertEqual(self.data()["ajustes"]["ia_entidade"], "correria.claude")
         # o Claude saiu do CorrerIA (ou a opção foi desligada): a caixa mostra a escolhida só pelo nome (o «(não encontrada)» cortava o nome a 390
         # px), e o cartão diz
         msg = "O Claude pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
         self.js("(T.S.ia = { pronta: false, motivo: a, selecionada: 'correria.claude', entidades: [{ id: 'ai_task.ia_azul', nome: 'IA Azul', imagens: true }] }, T.render(), true)", msg)
-        self.assertEqual(self.texts("#ia-ent option"), ["Padrão do Home Assistant", "IA Azul", "Claude pelo CorrerIA"])
+        self.assertEqual(self.texts("#ai-incoming option"), ["Padrão do Home Assistant", "IA Azul", "Claude pelo CorrerIA"])
         # a do Home Assistant que saiu, nas três caixas: também só o nome (o porquê no alto do cartão: no visual central_e2e)
         self.js("(T.S.d.ajustes.ia_entidade = 'ai_task.ia_verde', T.S.d.ajustes.ia_fotos = 'ai_task.ia_roxa', T.S.d.ajustes.ia_pesquisa = 'ai_task.ia_lilas',"
                 " T.S.ia = { pronta: false, motivo: 'A IA escolhida não está mais no Home Assistant.', selecionada: 'ai_task.ia_verde',"
                 " entidades: [{ id: 'ai_task.ia_azul', nome: 'IA Azul', imagens: true }] }, T.render(), true)")
-        self.assertEqual(self.texts("#ia-ent option"), ["Padrão do Home Assistant", "IA Azul", "ia verde"])
-        self.assertEqual(self.texts("#ia-fotos option"), ["Igual à de conversar", "IA Azul", "ia roxa"])
-        self.assertEqual(self.texts("#ia-pesquisa option"), ["Igual à de conversar", "IA Azul", "ia lilas"])
+        self.assertEqual(self.texts("#ai-incoming option"), ["Padrão do Home Assistant", "IA Azul", "ia verde"])
+        self.assertEqual(self.texts("#ai-photos option"), ["Igual à de conversar", "IA Azul", "ia roxa"])
+        self.assertEqual(self.texts("#ai-research option"), ["Igual à de conversar", "IA Azul", "ia lilas"])
         self.js("(T.S.d.ajustes.ia_entidade = 'correria.claude', T.S.d.ajustes.ia_fotos = '', T.S.d.ajustes.ia_pesquisa = '', T.render(), true)")
-        self.assertEqual(self.js("document.querySelector('#ia-ent').value"), "correria.claude", "nunca outra no lugar")
+        self.assertEqual(self.js("document.querySelector('#ai-incoming').value"), "correria.claude", "nunca outra no lugar")
         self.assertEqual(self.js("T.aiName('ai_task.que_saiu')"), "que saiu")  # o motivo no cartão: no visual central_e2e (a prévia diz outra coisa)
         # o Uso da IA: o nome, o custo da chamada e a nota do CorrerIA (sem as do Claude Console e do Google AI Studio)
         usage = {"today": {"calls": 2, "errors": 0, "quota": 0, "tokens": 1500}, "week": {"calls": 2, "kinds": {"ler": 2}}, "month": {"calls": 2},
@@ -1455,21 +1455,21 @@ class TestAICardsInMore(AIScreen):
                "recent": [{"at": "2026-11-02T09:00:00-03:00", "kind": "ler", "entity": "correria.claude", "result": "ok", "seconds": 3.1, "tokens": 1500, "images": 1, "custo_usd": 0.0042},
                           {"at": "2026-11-02T08:00:00-03:00", "kind": "chat", "entity": "correria.gemini", "result": "ok", "seconds": 1, "tokens": 900, "custo_usd": 0.25}]}
         self.js("(T.S.uso = a, T.S.usoEm = Date.now(), T.render(), true)", usage)
-        self.click("#uso-ia .uso-ult summary")
-        last = [_cleaned(x) for x in self.texts("#uso-ia .uso-ult ul li")]
+        self.click("#uso-ia .usage-last summary")
+        last = [_cleaned(x) for x in self.texts("#uso-ia .usage-last ul li")]
         self.assertIn("Claude pelo CorrerIA", last[0])
         self.assertIn("1 anexo · US$ 0,0042 ·", last[0])
         self.assertIn("Gemini pelo CorrerIA", last[1])
         self.assertIn("· US$ 0,25 ·", last[1])
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."])
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .usage-remark')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."])
         # Todas as IAs em uso pelo CorrerIA, só a nota dele, mesmo com um pedido de antes ao Gemini do Home Assistant
         self.js("(T.S.uso.recent.push({ at: '2026-11-01T08:00:00-03:00', kind: 'chat', entity: 'ai_task.google_ai_task', result: 'ok', seconds: 1, tokens: 500 }), T.render(), true)")
-        self.assertTrue(self.js("document.querySelector('#uso-ia details.uso-ult').open"), "a tela se desenha de novo: os Últimos pedidos abertos continuam abertos (como no CorrerIA)")
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."])
+        self.assertTrue(self.js("document.querySelector('#uso-ia details.usage-last').open"), "a tela se desenha de novo: os Últimos pedidos abertos continuam abertos (como no CorrerIA)")
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .usage-remark')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos."])
         self.js("(T.S.d.ajustes.ia_pesquisa = 'ai_task.ia_azul', T.render(), true)")
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos.", "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing."], "a de pesquisar pelo Home Assistant: o Gemini de antes conta")
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .usage-remark')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())"), ["Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos.", "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing."], "a de pesquisar pelo Home Assistant: o Gemini de antes conta")
         self.js("(T.S.d.ajustes.ia_pesquisa = '', T.S.d.ajustes.ia_entidade = 'ai_task.google_ai_task', T.render(), true)")
-        self.assertEqual(len(self.js("[...document.querySelectorAll('#uso-ia .uso-nota')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")), 2, "com uma do Home Assistant também, a nota dela")
+        self.assertEqual(len(self.js("[...document.querySelectorAll('#uso-ia .usage-remark')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")), 2, "com uma do Home Assistant também, a nota dela")
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"), "nada sai da tela")
 
     def test_1_173_0_pesquisar_na_internet_pelo_correria(self):
@@ -1482,21 +1482,21 @@ class TestAICardsInMore(AIScreen):
                          f" {{ id: 'correria.gemini', nome: 'Gemini pelo CorrerIA', imagens: true, central: true{p} }}]")
         self.js(f"(T.S.ia = {{ pronta: true, selecionada: '', entidades: {ais(', pesquisar: true')} }}, T.render(), true)")
         every_one = ["IA Azul", "Claude pelo CorrerIA", "Gemini pelo CorrerIA"]
-        self.assertEqual(self.texts("#ia-pesquisa option"), ["Igual à de conversar"] + every_one)
-        self.assertEqual(self.texts("#ia-ent option")[1:], every_one, "o mesmo nome nas três caixas")
-        self.assertEqual(self.texts("#ia-fotos option")[1:], every_one)
-        self.assertEqual(self.text("#ia .nota"), "Para pesquisar, as IAs do Home Assistant precisam da busca na web ligada lá.")
-        self.pg.select_option("#ia-pesquisa", "correria.gemini")
+        self.assertEqual(self.texts("#ai-research option"), ["Igual à de conversar"] + every_one)
+        self.assertEqual(self.texts("#ai-incoming option")[1:], every_one, "o mesmo nome nas três caixas")
+        self.assertEqual(self.texts("#ai-photos option")[1:], every_one)
+        self.assertEqual(self.text("#ia .note-text"), "Para pesquisar, as IAs do Home Assistant precisam da busca na web ligada lá.")
+        self.pg.select_option("#ai-research", "correria.gemini")
         self.wait()
         self.assertEqual((self.data()["ajustes"]["ia_pesquisa"], self.notice()), ("correria.gemini", "IA para pesquisar na internet escolhida"))
         # o CorrerIA antigo (sem o pesquisar): os dois fora da caixa de pesquisar e a escolhida só com o nome (o motivo no alto
         # do cartão vem do ia_status: no test_central_ai)
         msg = "O Gemini pelo CorrerIA não está mais disponível. Ligue em Mais › Configurações › Integrações › CorrerIA e confira as Chaves para os módulos no CorrerIA."
         self.js(f"(T.S.ia = {{ pronta: false, motivo: a, selecionada: '', entidades: {ais('')} }}, T.render(), true)", msg)
-        self.assertEqual(self.texts("#ia-pesquisa option"), ["Igual à de conversar", "IA Azul", "Gemini pelo CorrerIA"])
-        self.assertEqual(self.js("document.querySelector('#ia-pesquisa').value"), "correria.gemini", "nunca outra no lugar")
-        self.assertEqual(self.texts("#ia-ent option")[1:], every_one, "nas outras caixas, como antes")
-        self.assertEqual(self.text("#ia .nota"), "Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.")
+        self.assertEqual(self.texts("#ai-research option"), ["Igual à de conversar", "IA Azul", "Gemini pelo CorrerIA"])
+        self.assertEqual(self.js("document.querySelector('#ai-research').value"), "correria.gemini", "nunca outra no lugar")
+        self.assertEqual(self.texts("#ai-incoming option")[1:], every_one, "nas outras caixas, como antes")
+        self.assertEqual(self.text("#ia .note-text"), "Para pesquisar, a IA precisa da busca na web ligada no Home Assistant.")
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"), "nada sai da tela")
 
     def test_ligar_o_correria_le_a_ia_de_novo(self):
@@ -1512,7 +1512,7 @@ class TestAICardsInMore(AIScreen):
     def test_o_tesouro_direto_abre_num_toque(self):
         """Onde a tela fala de um site, o nome abre o site."""
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "invest"})
-        self.assertEqual(self.js("[...document.querySelectorAll('#oportunidades .painel-lead a')].map(a => [a.textContent, a.href, a.target])"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#oportunidades .panel-intro a')].map(a => [a.textContent, a.href, a.target])"),
                          [["Tesouro Direto", "https://www.tesourodireto.com.br/", "_blank"]])
 
     def test_uso_da_ia_organizado_como_o_do_correria(self):
@@ -1528,40 +1528,40 @@ class TestAICardsInMore(AIScreen):
                "recent": [{"at": "2026-11-07T09:00:00-03:00", "kind": "ler", "entity": "ai_task.google_ai_task", "result": "ok", "seconds": 2, "tokens": 800}]}
         # usoSel: o dia que um teste de antes, na mesma página, tenha escolhido
         self.js("(T.S.d.ajustes.ia_entidade = 'ai_task.google_ai_task', T.S.uso = a, T.S.usoSel = null, T.S.usoEm = Date.now(), T.render(), true)", usage)
-        parts = self.js("""[...document.querySelectorAll('#uso-ia :is(.uso-tiles, .uso-chart, .uso-dias, .uso-cap, .uso-sec, .uso-tipos, .uso-agrupar, .uso-custo, .uso-onde, .uso-ult)')]
-          .map(e => e.classList[0] === 'uso-sec' ? e.textContent.trim().slice(0, 12) : e.classList.contains('uso-agrupar') ? 'uso-agrupar' : e.classList[0])""")
+        parts = self.js("""[...document.querySelectorAll('#uso-ia :is(.usage-tiles, .usage-chart, .usage-day-count, .usage-cap, .usage-sec, .usage-kinds, .usage-grouping, .usage-cost, .usage-where, .usage-last)')]
+          .map(e => e.classList[0] === 'usage-sec' ? e.textContent.trim().slice(0, 12) : e.classList.contains('usage-grouping') ? 'usage-grouping' : e.classList[0])""")
         # Sem o Em 7 dias; o Agrupar por antes da lista do custo
-        self.assertEqual(parts, ["uso-tiles", "uso-chart", "uso-dias", "Custo pelo C", "uso-tiles", "uso-agrupar", "uso-custo",
-                                  "uso-onde", "uso-ult"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-tile.din')].map(t => t.innerText.replace(/\\s+/g, ' ').trim())"),
+        self.assertEqual(parts, ["usage-tiles", "usage-chart", "usage-day-count", "Custo pelo C", "usage-tiles", "usage-grouping", "usage-cost",
+                                  "usage-where", "usage-last"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .usage-tile.money-tile')].map(t => t.innerText.replace(/\\s+/g, ' ').trim())"),
                          ["Hoje US$ 0 menos de 1 centavo", "7 dias US$ 0,09", "Este mês US$ 0,25"])
         # O nome do quadro como se escreve, em 13px cinza, sem as maiúsculas espaçadas
-        self.assertEqual(self.js("(s => [s.textTransform, s.letterSpacing, s.fontSize, s.fontWeight])(getComputedStyle(document.querySelector('#uso-ia .uso-tile .uk')))"), ["none", "normal", "13px", "400"])
-        rows = [_cleaned(x) for x in self.texts("#uso-ia .uso-custo li")]
+        self.assertEqual(self.js("(s => [s.textTransform, s.letterSpacing, s.fontSize, s.fontWeight])(getComputedStyle(document.querySelector('#uso-ia .usage-tile .uk')))"), ["none", "normal", "13px", "400"])
+        rows = [_cleaned(x) for x in self.texts("#uso-ia .usage-cost li")]
         self.assertEqual(len(rows), 2)
         self.assertTrue(rows[0].endswith("US$ 0,25 27 mil tokens") and rows[1].endswith("menos de US$ 0,01 2 mil tokens"), rows)
-        self.assertEqual(self.texts("#uso-ia .uso-custo li b"), ["GerencIA: Ler arquivo com IA", "GerencIA: Conversa por chat"])
-        gaps = self.js("""(() => { const q = s => document.querySelector(s), cs = s => getComputedStyle(q(s)), secs = document.querySelectorAll('#uso-ia .uso-sec');
-          return [cs('#uso-ia .uso-sec').marginTop, cs('#uso-ia .uso-sec').marginBottom, cs('#uso-ia .uso-sec').fontWeight, !!q('#uso-ia .uso-sec svg'),
-                  cs('#uso-ia .uso-tile.din .v').fontSize, cs('#uso-ia .uso-tile.din .v').whiteSpace, cs('#uso-ia .uso-ult').marginTop,
-                  getComputedStyle(q('#uso-ia .uso-custo li')).display, getComputedStyle(q('#uso-ia .uso-custo li')).paddingTop]; })()""")
+        self.assertEqual(self.texts("#uso-ia .usage-cost li b"), ["GerencIA: Ler arquivo com IA", "GerencIA: Conversa por chat"])
+        gaps = self.js("""(() => { const q = s => document.querySelector(s), cs = s => getComputedStyle(q(s)), secs = document.querySelectorAll('#uso-ia .usage-sec');
+          return [cs('#uso-ia .usage-sec').marginTop, cs('#uso-ia .usage-sec').marginBottom, cs('#uso-ia .usage-sec').fontWeight, !!q('#uso-ia .usage-sec svg'),
+                  cs('#uso-ia .usage-tile.money-tile .v').fontSize, cs('#uso-ia .usage-tile.money-tile .v').whiteSpace, cs('#uso-ia .usage-last').marginTop,
+                  getComputedStyle(q('#uso-ia .usage-cost li')).display, getComputedStyle(q('#uso-ia .usage-cost li')).paddingTop]; })()""")
         self.assertEqual(gaps, ["16px", "8px", "600", True, "20px", "nowrap", "10px", "grid", "8px"])
         # Tipo e IA, Tipo e IA; com a IA de cada pedido e quantos pedidos
-        self.assertEqual(self.texts("#uso-ia .uso-agrupar .agrupar-seg button"), ["Tipo e IA", "Tipo", "IA"])
+        self.assertEqual(self.texts("#uso-ia .usage-grouping .grouping-seg button"), ["Tipo e IA", "Tipo", "IA"])
         self.js("""(T.S.uso.month.custo_tipos = { ler: { usd: 0.3, tokens: 30000, chamadas: 5, ias: { claude: { usd: 0.2, tokens: 20000, chamadas: 3 }, gemini: { usd: 0.1, tokens: 10000, chamadas: 2 } } },
           chat: { usd: 0.05, tokens: 5000, chamadas: 2, ias: { gemini: { usd: 0.04, tokens: 4000, chamadas: 1 } } } }, T.render(), true)""")
-        self.assertEqual(self.texts("#uso-ia .uso-custo li b"), ["GerencIA: Ler arquivo com IA (Claude)", "GerencIA: Ler arquivo com IA (Gemini)", "GerencIA: Conversa por chat (Gemini)", "GerencIA: Conversa por chat"])
-        self.assertEqual(_cleaned(self.texts("#uso-ia .uso-custo li .t")[0]), "20 mil tokens · 3 pedidos")
+        self.assertEqual(self.texts("#uso-ia .usage-cost li b"), ["GerencIA: Ler arquivo com IA (Claude)", "GerencIA: Ler arquivo com IA (Gemini)", "GerencIA: Conversa por chat (Gemini)", "GerencIA: Conversa por chat"])
+        self.assertEqual(_cleaned(self.texts("#uso-ia .usage-cost li .t")[0]), "20 mil tokens · 3 pedidos")
         self.click('#uso-ia [data-a="uso-por"][data-v="ia"]')
-        self.assertEqual(self.texts("#uso-ia .uso-custo li b"), ["Claude pelo CorrerIA", "Gemini pelo CorrerIA", "IA não anotada"])
-        self.assertEqual(_cleaned(self.texts("#uso-ia .uso-custo li .t")[1]), "14 mil tokens · 3 pedidos", "o Gemini dos dois tipos somado")
+        self.assertEqual(self.texts("#uso-ia .usage-cost li b"), ["Claude pelo CorrerIA", "Gemini pelo CorrerIA", "IA não anotada"])
+        self.assertEqual(_cleaned(self.texts("#uso-ia .usage-cost li .t")[1]), "14 mil tokens · 3 pedidos", "o Gemini dos dois tipos somado")
         self.click('#uso-ia [data-a="uso-por"][data-v="tipo"]')
-        self.assertEqual(self.texts("#uso-ia .uso-custo li b"), ["GerencIA: Ler arquivo com IA", "GerencIA: Conversa por chat"])
+        self.assertEqual(self.texts("#uso-ia .usage-cost li b"), ["GerencIA: Ler arquivo com IA", "GerencIA: Conversa por chat"])
         self.assertEqual(self.js("JSON.parse(localStorage.getItem('gerencia.agrupar') || '{}').uso"), "tipo", "o aparelho lembra")
-        self.click('#uso-ia .uso-agrupar .agrupar-l')
-        self.assertEqual(_cleaned(self.text("#uso-ia .uso-agrupar .agrupar-val")), "· Tipo", "fechado, o escolhido ao lado")
-        self.assertEqual(self.account("#uso-ia .uso-agrupar .agrupar-seg"), 0)
-        self.click('#uso-ia .uso-agrupar .agrupar-l')
+        self.click('#uso-ia .usage-grouping .grouping-l')
+        self.assertEqual(_cleaned(self.text("#uso-ia .usage-grouping .grouping-val")), "· Tipo", "fechado, o escolhido ao lado")
+        self.assertEqual(self.account("#uso-ia .usage-grouping .grouping-seg"), 0)
+        self.click('#uso-ia .usage-grouping .grouping-l')
         self.click('#uso-ia [data-a="uso-por"][data-v="linha"]')
         # Sem a nota, nem com o mês dos preços
         self.js("(T.S.uso.month.precos_de = '2026-11', T.render(), true)")
@@ -1585,28 +1585,28 @@ class TestAICardsInMore(AIScreen):
                "recent": [{"at": "2026-11-02T09:00:00-03:00", "kind": "outro_tipo", "entity": "ai_task.ia_da_casa", "result": "falhou",
                            "seconds": 2.5, "tokens": 800, "images": 2, "error": "A IA não respondeu a tempo."}]}
         self.js("(T.S.uso = a, T.S.usoEm = Date.now(), T.render(), true)", usage)
-        tiles = self.js("[...document.querySelectorAll('#uso-ia .uso-tile')].map(t => [t.querySelector('.uk').textContent, t.querySelector('.v').textContent, t.querySelector('.s').textContent])")
+        tiles = self.js("[...document.querySelectorAll('#uso-ia .usage-tile')].map(t => [t.querySelector('.uk').textContent, t.querySelector('.v').textContent, t.querySelector('.s').textContent])")
         self.assertEqual(tiles, [["Hoje", "3", "1 com erro"], ["7 dias", "5", "2 recusados pelo limite"], ["Este mês", "9", "1 recusado pelo limite"]])
-        self.assertEqual(self.account("#uso-ia .uso-cap"), 0, "o de hoje já está no quadrinho Hoje")
-        self.assertEqual(self.js("document.querySelector('#uso-ia .uso-chart').getAttribute('aria-label')"), "Pedidos à IA nos últimos 7 dias")
+        self.assertEqual(self.account("#uso-ia .usage-cap"), 0, "o de hoje já está no quadrinho Hoje")
+        self.assertEqual(self.js("document.querySelector('#uso-ia .usage-chart').getAttribute('aria-label')"), "Pedidos à IA nos últimos 7 dias")
         self.click('#uso-ia [data-a="uso-dia"][data-v="2026-11-01"]')
-        self.assertEqual(_cleaned(self.text("#uso-ia .uso-cap")), "Dom, 01/11: 2 pedidos, 1 com erro, 1 recusado pelo limite.")
-        self.assertEqual(self.account("#uso-ia .uso-tipos"), 0, "1.184.0: sem o Em 7 dias")
-        self.click("#uso-ia .uso-ult summary")  # abre os Últimos pedidos
-        last = _cleaned(self.text("#uso-ia .uso-ult ul li"))
+        self.assertEqual(_cleaned(self.text("#uso-ia .usage-cap")), "Dom, 01/11: 2 pedidos, 1 com erro, 1 recusado pelo limite.")
+        self.assertEqual(self.account("#uso-ia .usage-kinds"), 0, "1.184.0: sem o Em 7 dias")
+        self.click("#uso-ia .usage-last summary")  # abre os Últimos pedidos
+        last = _cleaned(self.text("#uso-ia .usage-last ul li"))
         self.assertTrue(last.startswith("outro_tipo"), last)
         self.assertIn("2,5 s", last)
         self.assertIn("2 anexos", last)
         self.assertIn("A IA não respondeu a tempo.", last)
         self.js("(T.S.uso.recent = [], T.render(), true)")
-        self.assertEqual(_cleaned(self.text("#uso-ia .uso-ult summary")), "Últimos pedidos")
-        self.assertEqual(self.js("document.querySelector('#uso-ia .uso-ult li').textContent"), "Nenhum pedido.")
+        self.assertEqual(_cleaned(self.text("#uso-ia .usage-last summary")), "Últimos pedidos")
+        self.assertEqual(self.js("document.querySelector('#uso-ia .usage-last li').textContent"), "Nenhum pedido.")
 
     def test_sem_o_em_7_dias(self):
         """Sem a lista dos tipos da semana."""
         self.open_(base(bancos=BANKS))
         self.integrations()
-        self.assertEqual(self.account("#uso-ia .uso-tipos"), 0)
+        self.assertEqual(self.account("#uso-ia .usage-kinds"), 0)
         self.assertNotIn("Em 7 dias", self.text("#uso-ia"))
 
 
@@ -1615,18 +1615,18 @@ class TestCheckFields(AIScreen):
     primeiro, que era o que o campo cortava."""
 
     def fields(self):
-        return self.js("[...document.querySelectorAll('#folhas .ia-item-x select')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })")
+        return self.js("[...document.querySelectorAll('#sheets .ai-item-x select')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })")
 
     def test_o_tipo_primeiro_e_os_campos_inteiros(self):
         self.open_(base(bancos=BANKS))
         self.read([dict(FAIR, cartao=True, banco="Banco Azul"), dict(PIX, situacao="pendente")])
-        names = self.js("[...document.querySelector('#folhas [data-iai=\"contasel\"]').options].map(o => o.textContent)")
+        names = self.js("[...document.querySelector('#sheets [data-iai=\"contasel\"]').options].map(o => o.textContent)")
         self.assertEqual(names[:3], ["Sem conta", "Débito · Banco Azul · Ana", "Crédito · Banco Azul · Ana"])
         self.assertIn("Banco Verde · Ana", names, "sem cartão, só o nome")
         cat, account, *_ = self.fields()
         self.assertEqual((cat[3], account[3], cat[2]), (50, 50, account[2]))
         self.assertGreaterEqual(account[1], cat[1] + 50 + 8, "no celular, a conta embaixo da categoria")
-        self.assertEqual(self.js("""[...document.querySelectorAll('#folhas [data-iai="contasel"]')].map(s => { const c = document.createElement('canvas').getContext('2d'), e = getComputedStyle(s); c.font = e.fontWeight + ' ' + e.fontSize + ' ' + e.fontFamily;
+        self.assertEqual(self.js("""[...document.querySelectorAll('#sheets [data-iai="contasel"]')].map(s => { const c = document.createElement('canvas').getContext('2d'), e = getComputedStyle(s); c.font = e.fontWeight + ' ' + e.fontSize + ' ' + e.fontFamily;
             return c.measureText(s.selectedOptions[0].textContent).width < s.clientWidth - 40; })"""), [True, True], "o nome da conta cabe no campo")
         self.pg.set_viewport_size({"width": 900, "height": 900})
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT}))
@@ -1637,13 +1637,13 @@ class TestCheckFields(AIScreen):
     def test_a_pagar_na_linha_da_data(self):
         self.open_(base(bancos=BANKS))
         self.read([dict(FAIR, situacao="pendente")])
-        self.assertEqual(self.text("#folhas .ia-item-t > span"), "01/11 · a pagar", "o «·» não fica sozinho no fim da linha")
-        self.assertEqual(self.js("(e => e.getClientRects().length)(document.querySelector('#folhas .ia-item-t > span > .ia-pend'))"), 1)
+        self.assertEqual(self.text("#sheets .ai-item-t > span"), "01/11 · a pagar", "o «·» não fica sozinho no fim da linha")
+        self.assertEqual(self.js("(e => e.getClientRects().length)(document.querySelector('#sheets .ai-item-t > span > .ai-pending'))"), 1)
 
     def test_o_credito_escolhido_vai_para_a_fatura(self):
         self.open_(base(bancos=BANKS))
         self.read([FAIR])
-        self.pg.locator('#folhas [data-iai="contasel"]').first.select_option(label="Crédito · Banco Azul · Ana")
+        self.pg.locator('#sheets [data-iai="contasel"]').first.select_option(label="Crédito · Banco Azul · Ana")
         self.wait()
         self.save_ai()
         self.assertEqual([(x["conta"], x["cartao"]) for x in self.data()["lancamentos"]], [("k-ana", True)])

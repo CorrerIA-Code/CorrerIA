@@ -71,16 +71,16 @@ export const MeasurementsMixin = (Base) =>
     _renderMeasuresNow() {
       if (!this._medOptions().on || this._fullOn()) return nothing;
       const l = this._medPeople().map((p) => ({ ...p, ultimas: p.ultimas.filter((m) => m.recente) })).filter((p) => p.ultimas.length);
-      return html`<div class="panel medidas" id="medidas-agora">
+      return html`<div class="panel measures" id="medidas-agora">
         ${this._panelHead("activity", "accent", "Peso, pressão e febre")}
         ${l.map(
-          (p) => html`<button type="button" class="bill gav" @click=${() => this._openMeasures(p.nome)}>
+          (p) => html`<button type="button" class="bill gerencia-notice" @click=${() => this._openMeasures(p.nome)}>
             ${this._medAvatar(p)}
             <span class="bill-tx"><b>${p.nome}</b><small>${p.ultimas.map((m) => `${text(m)}, ${when(m.em, this._medNow())}`).join(" · ")}</small></span>
             ${icon("chevron-right")}
           </button>`,
         )}
-        <div class="med-agora"><button type="button" class="btn outline" @click=${() => this._openMeasure("")}>${icon("plus")}Anotar medida</button></div>
+        <div class="med-now"><button type="button" class="btn outline" @click=${() => this._openMeasure("")}>${icon("plus")}Anotar medida</button></div>
       </div>`;
     }
 
@@ -131,7 +131,7 @@ export const MeasurementsMixin = (Base) =>
             </div></div>`
           : nothing}
         <div class="field"><span class="flabel">Período</span>
-          <div class="chip-row cinco">
+          <div class="chip-row five-cols">
             ${READY_LIST.map(([d, name]) => {
               const on = !f.outro && f.dias === d;
               return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._setForm({ dias: d, outro: null, todas: false })}>${icon("calendar-range")}<span>${name}</span></button>`;
@@ -143,10 +143,10 @@ export const MeasurementsMixin = (Base) =>
         ${l.length
           ? html`<div class="field med-sec">
                 ${keyed(kind, html`<h4 class="flabel">${KINDS[kind].nome}</h4>`)}
-                <div class="med-ultima"><b>${text(end)}</b><span>${when(end.em, this._medNow())}${diff === null ? "" : ` · ${diff > 0 ? "+" : diff < 0 ? "−" : ""}${number(Math.abs(diff))}\u00a0kg no período`}</span></div>
+                <div class="med-last"><b>${text(end)}</b><span>${when(end.em, this._medNow())}${diff === null ? "" : ` · ${diff > 0 ? "+" : diff < 0 ? "−" : ""}${number(Math.abs(diff))}\u00a0kg no período`}</span></div>
                 ${this._renderMedChart(l, m.remedios)}
               </div>
-              <div class="field med-sec med-lista">
+              <div class="field med-sec med-items">
                 <h4 class="flabel">${plural(l.length, "medida", "medidas")}</h4>
                 ${sight.map(
                   (x) => html`<button type="button" class="row" @click=${() => this._openMeasure(f.quem, x.t, x)} aria-label="${spoken(x)}, ${when(x.em, this._medNow(), true)}: editar">
@@ -156,7 +156,7 @@ export const MeasurementsMixin = (Base) =>
                 ${sight.length < l.length ? html`<button type="button" class="text-btn" @click=${() => this._setForm({ todas: true })}>${icon("chevron-down")}Ver todas as ${l.length}</button>` : nothing}
               </div>`
           : html`<p class="field-hint">${icon("info")}<span>Nenhuma medida nesse período.</span></p>`}
-        <div class="comeco-acts"><button type="button" class="btn outline" @click=${() => this._medSheet(f.quem)}>${icon("stethoscope")}Levar para o médico</button></div>
+        <div class="intro-acts"><button type="button" class="btn outline" @click=${() => this._medSheet(f.quem)}>${icon("stethoscope")}Levar para o médico</button></div>
         <div class="sheet-actions">${noteDown}</div>`;
     }
 
@@ -166,16 +166,16 @@ export const MeasurementsMixin = (Base) =>
       if (!g) return nothing;
       const [W, H] = [300, 120];
       const pt = (p) => `${(p.x * W).toFixed(1)} ${(p.y * H).toFixed(1)}`;
-      return html`<div class="med-graf" role="img" aria-label="${KINDS[l[0].t].nome}: ${l.slice(-12).map((m) => `${dm(ymd(new Date(m.em)))} ${spoken(m)}`).join(", ")}">
-          <div class="med-esc" aria-hidden="true">${g.escala.map((e) => html`<span style="top:${(e.y * 100).toFixed(1)}%">${e.n}</span>`)}</div>
+      return html`<div class="med-chart" role="img" aria-label="${KINDS[l[0].t].nome}: ${l.slice(-12).map((m) => `${dm(ymd(new Date(m.em)))} ${spoken(m)}`).join(", ")}">
+          <div class="med-choice" aria-hidden="true">${g.escala.map((e) => html`<span style="top:${(e.y * 100).toFixed(1)}%">${e.n}</span>`)}</div>
           <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-            ${g.escala.map((e) => svg`<path class="med-regua" d="M0 ${(e.y * H).toFixed(1)}H${W}"></path>`)}
-            ${g.marcas.map((m) => svg`<path class="med-marca" d="M${(m.x * W).toFixed(1)} 0V${H}"></path>`)}
-            ${g.linhas.map((x) => svg`<path class="med-traco" d="M${x.map(pt).join("L")}"></path>${x.length <= 60 ? svg`<path class="med-ponto" d=${x.map((p) => `M${pt(p)}h.01`).join("")}></path>` : nothing}`)}
+            ${g.escala.map((e) => svg`<path class="med-ruler" d="M0 ${(e.y * H).toFixed(1)}H${W}"></path>`)}
+            ${g.marcas.map((m) => svg`<path class="med-brand" d="M${(m.x * W).toFixed(1)} 0V${H}"></path>`)}
+            ${g.linhas.map((x) => svg`<path class="med-dash" d="M${x.map(pt).join("L")}"></path>${x.length <= 60 ? svg`<path class="med-dot" d=${x.map((p) => `M${pt(p)}h.01`).join("")}></path>` : nothing}`)}
           </svg>
-          <div class="med-eixo" aria-hidden="true"><span>${dm(ymd(new Date(g.de)))}</span><span>${dm(ymd(new Date(g.ate)))}</span></div>
+          <div class="med-axis" aria-hidden="true"><span>${dm(ymd(new Date(g.de)))}</span><span>${dm(ymd(new Date(g.ate)))}</span></div>
         </div>
-        ${g.marcas.length ? html`<ul class="med-remedios">${g.marcas.map((m) => html`<li>${icon("pill")}<span>${m.nome}: começou em ${dm(m.dia)}</span></li>`)}</ul>` : nothing}`;
+        ${g.marcas.length ? html`<ul class="med-medicines">${g.marcas.map((m) => html`<li>${icon("pill")}<span>${m.nome}: começou em ${dm(m.dia)}</span></li>`)}</ul>` : nothing}`;
     }
 
     _medSheet(who) {
@@ -216,12 +216,12 @@ export const MeasurementsMixin = (Base) =>
           ${WHICH_ONES.map((t) => html`<button type="button" class="pick ${f.t === t ? "on" : ""}" aria-pressed=${f.t === t ? "true" : "false"} @click=${() => f.t !== t && this._setForm({ t, v: "", w: "" })}>${icon(KINDS[t].icone)}<span>${KINDS[t].nome}</span></button>`)}
         </div></div>
         ${f.t === "pressao"
-          ? html`<div class="med-par">${field("v", "Máxima", k.un, "120")}${field("w", "Mínima", k.un, "80")}</div>`
+          ? html`<div class="med-pair">${field("v", "Máxima", k.un, "120")}${field("w", "Mínima", k.un, "80")}</div>`
           : keyed(f.t, field("v", k.nome, k.un, f.t === "peso" ? "Ex.: 62,4" : "Ex.: 37,8"))}
         ${datePickField("Dia", f.data, (v) => this._setForm({ data: v }), { kind: "passado", max: ymd(new Date(this._medNow())), bid: "med-dia" })}
         <div class="field"><span class="flabel">Horário</span>${timeField(f.hora, (v) => this._setForm({ hora: v }))}</div>
         <div class="sheet-actions">
-          ${f.id ? html`<button type="button" class="btn danger lixeira" @click=${() => this._deletesMeasure()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
+          ${f.id ? html`<button type="button" class="btn danger trash" @click=${() => this._deletesMeasure()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
           <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveMeasure()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
         </div>`;
     }
@@ -290,7 +290,7 @@ export const MeasurementsMixin = (Base) =>
       </div>`;
       return html`${key("on", "Peso, pressão e febre", "Para anotar a medida de cada pessoa e pet e levar o gráfico ao médico.")}
         ${o.on
-          ? html`<div class="sub-op"><div class="sub-box di-op">
+          ? html`<div class="sub-op"><div class="sub-box cleaner-op">
               ${key("celular", "Trazer do celular ou da balança", "O peso, a pressão e a temperatura entram sem ninguém digitar.")}
               ${o.celular ? html`${this._renderSensoresPessoas("medidas", (this._ix().people || []).map((p) => p.name))}${chose ? nothing : this._passosSensores("medidas")}` : nothing}
             </div></div>`

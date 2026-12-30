@@ -47,7 +47,7 @@ export const PackingMixin = (Base) =>
     /** Nos Dias fora de Mais › Família. */
     _renderSuitcaseOutside() {
       const a = this._away();
-      return a && a.to >= ymd(new Date(this._now)) && this._packingHas() ? this._packingBtn("mala-fora", () => this._openSuitcase({ fora: true })) : nothing;
+      return a && a.to >= ymd(new Date(this._now)) && this._packingHas() ? this._packingBtn("suitcase-outside", () => this._openSuitcase({ fora: true })) : nothing;
     }
 
     // ---------------------------------------------------------------- a janela
@@ -111,7 +111,7 @@ export const PackingMixin = (Base) =>
       if (!v) return html`${top}${error ? notice("triangle-alert", error) : notice("hourglass", "Fazendo a conta…")}`;
       const m = buildPacking(v, owner);
       const peopleList = m.pessoas.filter((p) => p.itens.length);
-      const brand = (x, total, text, underneath = nothing) => html`<button type="button" class="bring-row ${x.na ? "foi" : ""}" role="checkbox" aria-checked=${yes(x.na)} aria-label="${x.nome}: ${text ? `${text}. ` : ""}Já foi para a mala" @click=${() => this._packingChange({ item: x.chave, total: x.na ? null : total })}>
+      const brand = (x, total, text, underneath = nothing) => html`<button type="button" class="bring-row ${x.na ? "gone" : ""}" role="checkbox" aria-checked=${yes(x.na)} aria-label="${x.nome}: ${text ? `${text}. ` : ""}Já foi para a mala" @click=${() => this._packingChange({ item: x.chave, total: x.na ? null : total })}>
         <span class="chk ${x.na ? "on" : ""}">${x.na ? icon("check") : nothing}</span>
         <span class="bring-tx"><b>${x.nome}</b>${text || x.na ? html`<small>${x.na ? "Na mala" : ""}${x.na && text ? (x.conta ? ": " : " · ") : ""}${text}</small>` : nothing}${underneath}</span>
       </button>`;
@@ -119,17 +119,17 @@ export const PackingMixin = (Base) =>
         <p class="sheet-note top">${clip(v.nome, 60)} · ${this._packingWhen(v)} · ${plural(v.dias, "dia", "dias")}</p>
         ${v.pessoas.length > 1 ? this._renderSuitcaseWho(v, m) : nothing}
         ${v.itens.length ? this._renderSuitcaseBooking(v) : nothing}
-        ${peopleList.map((p) => html`<div class="field mala-lista">
+        ${peopleList.map((p) => html`<div class="field suitcase-list">
           <span class="flabel">${icon(p.pet ? "paw-print" : p.nome ? "user-round" : "users", "lbl-ic")}${whose(p.nome)}<span class="fl-val">· ${plural(p.itens.length, "remédio", "remédios")}</span></span>
           <div class="bring-list">${p.itens.map((x) => {
             const [home, missing] = x.na ? ["", ""] : [homeText(x.conta), missingTextList(x.conta)];
             const e = missing ? this._stockFor(x.nome, x.quem) : null;
-            return html`<div class="mala-item">${brand(x, x.conta.total, takeText(x.conta), home ? html`<small>${home}${missing ? html` · <b class="falta">${missing}</b>` : nothing}</small>` : nothing)}${e ? this._listBtn(e, "dose-btn") : nothing}</div>`;
+            return html`<div class="suitcase-item">${brand(x, x.conta.total, takeText(x.conta), home ? html`<small>${home}${missing ? html` · <b class="missing">${missing}</b>` : nothing}</small>` : nothing)}${e ? this._listBtn(e, "dose-btn") : nothing}</div>`;
           })}</div>
         </div>`)}
-        ${m.avulsos.length ? html`<div class="field mala-lista" id="mala-avulsos">
+        ${m.avulsos.length ? html`<div class="field suitcase-list" id="suitcase-loose">
           <span class="flabel">De vez em quando: leve também<span class="fl-val" hidden></span></span>
-          <div class="bring-list">${m.avulsos.map((x) => html`<div class="mala-item">${brand(x, 0, v.pessoas.length > 1 ? whose(x.quem) : "")}</div>`)}</div>
+          <div class="bring-list">${m.avulsos.map((x) => html`<div class="suitcase-item">${brand(x, 0, v.pessoas.length > 1 ? whose(x.quem) : "")}</div>`)}</div>
         </div>` : nothing}
         ${!m.quem.length && v.pessoas.length ? notice("info", "Marque quem vai.") : !peopleList.length ? notice("info", "Nenhuma dose nesses dias.") : nothing}
         ${v.sem_resposta.length ? notice("triangle-alert", `Não consegui ler o calendário ${v.sem_resposta.map((c) => this._calLabel(c)).join(" e ")}: pode faltar remédio aqui.`) : nothing}

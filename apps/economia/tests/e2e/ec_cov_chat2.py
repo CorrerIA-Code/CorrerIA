@@ -31,7 +31,7 @@ async def main():
             await pg.evaluate(MOCK)
 
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ult = () => T.CHAT.msgs[T.CHAT.msgs.length - 1] || {};
-              T.opensChat(); await dorme(100); T.CHAT.msgs = [{de: 'eu', texto: 'Oi'}]; T.CHAT.esperando = true; document.getElementById('chatNova').click(); r.push(T.CHAT.msgs.length); T.CHAT.esperando = false;
+              T.opensChat(); await dorme(100); T.CHAT.msgs = [{de: 'eu', texto: 'Oi'}]; T.CHAT.esperando = true; document.getElementById('chat-new').click(); r.push(T.CHAT.msgs.length); T.CHAT.esperando = false;
               R['POST api/chat'] = {ok: true, j: {resposta: 'Vale.'}};
               T.CHAT.msgs = []; T.ratesOffer({produto: 'Arroz de Exemplo', preco_oferta: 18, rede: 'merc-azul', frete: 0}); await dorme(100); r.push(T.CHAT.msgs[0].texto);
               T.ratesOffer({produto: 'Arroz de Exemplo', preco_oferta: 18, rede: 'merc-azul', frete: 5}); await dorme(100); r.push(T.CHAT.msgs[T.CHAT.msgs.length - 2].texto);

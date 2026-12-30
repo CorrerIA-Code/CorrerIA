@@ -39,7 +39,7 @@ import { telegramCard } from "./telegram.js";
 export function pendingItems(e) {
   const n = ((e.mcp || {}).pedidos || []).length;
   if (!n || (S.tela === 'opcoes' && S.aba === 'mcp')) return '';
-  return html`<button class="aviso-topo" data-a="ir-mcp">${ic('plug', 'ic-s')}<span>${n === 1 ? asText(e.mcp.pedidos[0].nome) + ' quer se conectar' : n + ' pedidos para conectar'}</span>${ic('chev', 'ic-s')}</button>`;
+  return html`<button class="notice-top" data-a="ir-mcp">${ic('plug', 'ic-s')}<span>${n === 1 ? asText(e.mcp.pedidos[0].nome) + ' quer se conectar' : n + ' pedidos para conectar'}</span>${ic('chev', 'ic-s')}</button>`;
 }
 /* O arquivo dos dados estragou. O app voltou sozinho à última versão boa (o aviso fica até alguém tocar em Entendi) ou, sem nenhuma, não
    grava nada por cima até restaurar, importar ou começar do zero. O cartão fica no alto de onde o app começa; numa conversa com
@@ -51,8 +51,8 @@ export function dataNotice(e) {
   const owner = manages(), view = (v, iconName, name) => html`<button class="btn out" data-a="janela" data-v="${v}">${ic(iconName, 'ic-s')}${name}</button>`;
   return html`<section class="card" id="dados-aviso">${hdr('alert', 'Os dados não abriram')}
       <p class="lead">${d.nao_abriu ? didNotOpen() : `O arquivo ${asText(d.de || 'dos dados')} estragou. Voltei à versão de ${asText(shortDate(d.voltou).replace(' ', ', '))}. O que mudou depois dela se perdeu.`}</p>
-      ${d.nao_abriu ? (owner ? html`<div class="dados-acoes">${view('backups', 'archive-restore', 'Ver backups')}</div>` : '')
-      : html`<div class="dados-acoes${owner ? ' dois' : ''}"><button class="btn out" data-a="dados-entendi">${ic('check', 'ic-s')}Entendi</button>${owner ? view('versoes', 'archive-restore', 'Ver versões') : ''}</div>`}</section>`;
+      ${d.nao_abriu ? (owner ? html`<div class="data-actions">${view('backups', 'archive-restore', 'Ver backups')}</div>` : '')
+      : html`<div class="data-actions${owner ? ' two-cols' : ''}"><button class="btn out" data-a="dados-entendi">${ic('check', 'ic-s')}Entendi</button>${owner ? view('versoes', 'archive-restore', 'Ver versões') : ''}</div>`}</section>`;
 }
 // O que está embaixo da última mensagem, para saber se chegou algo ali: '' sem nada
 export function bottomNotices(e) {
@@ -73,9 +73,9 @@ export function options(e) {
   return html`${screenTop('Configurações', 'Mais')}
       ${pendingItems(e)}
       ${searchField('config', 'Procurar', foldAllB('.card > .rot', '#app', { allTabs: true }))}
-      ${search ? '' : html`<div class="abas-wrap"><nav class="abas" role="tablist" aria-label="Configurações">${tabsOf().map(([k, n, i]) => html`<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-a="aba" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`)}</nav>
-        <span class="abas-fim esq" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="abas-fim dir" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`}
-      <div class="cfg-grade">${body}</div>`;
+      ${search ? '' : html`<div class="tab-row-wrap"><nav class="tab-row" role="tablist" aria-label="Configurações">${tabsOf().map(([k, n, i]) => html`<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-a="aba" data-v="${k}">${ic(i, 'ic-s')}<span>${n}</span></button>`)}</nav>
+        <span class="tab-row-end at-left" aria-hidden="true">${ic('back', 'ic-s')}</span><span class="tab-row-end at-right" aria-hidden="true">${ic('chev', 'ic-s')}</span></div>`}
+      <div class="cfg-grid">${body}</div>`;
 }
 // Mais, um menu como nos outros apps: Configurações e, por último, Sobre (cada um na sua tela)
 /* Um cartão por app com o que a casa fez no ano (api/ano). Os valores em dinheiro só vêm com a chave ligada, neste aparelho. O ano de antes só
@@ -85,15 +85,15 @@ export const brlYear = () => stored(BRL_YEAR) === '1';
 const THEMES = [['auto', 'Sistema', 'phone'], ['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon']];
 function themeCard() {
   return html`<section class="card" id="tema">${hdr('contrast', 'Tema')}<p class="lead">Cada aparelho guarda a sua escolha. Sistema segue o do ${noSite() ? 'aparelho' : 'Home Assistant'}.</p>
-      <div class="temas" role="radiogroup" aria-label="Tema">${THEMES.map(([k, n, i]) => html`<button role="radio" aria-checked="${S.tema === k}" class="${S.tema === k ? 'on' : ''}" data-a="tema" data-v="${k}">${ic(i)}<span>${n}</span></button>`)}</div></section>`;
+      <div class="theme-list" role="radiogroup" aria-label="Tema">${THEMES.map(([k, n, i]) => html`<button role="radio" aria-checked="${S.tema === k}" class="${S.tema === k ? 'on' : ''}" data-a="tema" data-v="${k}">${ic(i)}<span>${n}</span></button>`)}</div></section>`;
 }
 const TAG = 'M8 0h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8L0 13V7z', HOLE = 'M9.7 10a2.7 2.7 0 1 0-5.4 0a2.7 2.7 0 1 0 5.4 0z';
 function colorCard(e) {
   const ap = e.aparencia || {}, day = ap.cor_dia !== false, current = currentColor(e);
   return html`<section class="card" id="cor">${hdr('palette', 'Cor do módulo')}<p class="lead">Vale para todos os aparelhos.</p>
-      <div class="linha-sw"><div>${rowTitle('calendar', 'Cor do dia')}<span>Muda a cor do módulo todo dia, a mesma em todos os módulos.</span></div>
+      <div class="line-sw"><div>${rowTitle('calendar', 'Cor do dia')}<span>Muda a cor do módulo todo dia, a mesma em todos os módulos.</span></div>
         <button class="sw${day ? ' on' : ''}" data-a="cor-dia" role="switch" aria-checked="${day}" aria-label="Cor do dia"></button></div>
-      <div class="cores" role="radiogroup" aria-label="Cor do módulo">${PALETTE.map(c => html`<button class="tsw${c.id === current ? ' on' : ''}" role="radio" aria-checked="${c.id === current}" style="--a:${c.fill}" data-a="cor" data-v="${c.id}">
+      <div class="colors" role="radiogroup" aria-label="Cor do módulo">${PALETTE.map(c => html`<button class="tsw${c.id === current ? ' on' : ''}" role="radio" aria-checked="${c.id === current}" style="--a:${c.fill}" data-a="cor" data-v="${c.id}">
         <svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${TAG}"/><path class="sw-gap" d="${TAG}"/><path class="sw-fill" d="${TAG + HOLE}"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg><span>${c.nome}</span></button>`)}</div></section>`;
 }
 
@@ -103,11 +103,11 @@ function accessCard() {
   if (!manages() || (A && !A.administra)) return '';
   if (!A && !WAS_MISSING.acesso) loadAccess();
   const bt = (a, v, on, i, n, extra = null) => html`<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${on}" ${attrs(extra)}>${ic(i, 'ic-s')}${n}</button>`;
-  const body = !A ? (WAS_MISSING.acesso ? againNewsBadge('acesso') : html`<p class="dica">Procurando os logins da casa…</p>`)
-    : html`<div class="chips-tempo" role="group" aria-label="Quem abre este módulo">${bt('acesso-todos', '1', A.todos, 'users', 'Todos da casa')}${bt('acesso-todos', '', !A.todos, 'user', 'Só alguns')}</div>${A.todos ? '' : html`
-      <div class="sub-op"><div class="sub-box"><div class="campo">${rowTitle('users', 'Quem pode abrir')}
-        <div class="chips-tempo" role="group" aria-label="Quem pode abrir">${A.logins.map(u => bt('acesso-quem', u.id, u.pode, u.admin ? 'lock' : 'user', u.nome, u.admin ? { disabled: true } : null))}</div>
-        <span class="dica">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</span></div></div></div>`}`;
+  const body = !A ? (WAS_MISSING.acesso ? againNewsBadge('acesso') : html`<p class="tip-text">Procurando os logins da casa…</p>`)
+    : html`<div class="chips-time" role="group" aria-label="Quem abre este módulo">${bt('acesso-todos', '1', A.todos, 'users', 'Todos da casa')}${bt('acesso-todos', '', !A.todos, 'user', 'Só alguns')}</div>${A.todos ? '' : html`
+      <div class="sub-op"><div class="sub-box"><div class="form-field">${rowTitle('users', 'Quem pode abrir')}
+        <div class="chips-time" role="group" aria-label="Quem pode abrir">${A.logins.map(u => bt('acesso-quem', u.id, u.pode, u.admin ? 'lock' : 'user', u.nome, u.admin ? { disabled: true } : null))}</div>
+        <span class="tip-text">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</span></div></div></div>`}`;
   return html`<section class="card" id="quem-abre">${hdr('lock', 'Quem abre este módulo')}${body}</section>`;
 }
 export function loadAccess() {
@@ -121,8 +121,8 @@ export const writeAccess = c => api.post('acesso', c);
 function shortcutCard(e) {
   if (!e.atalho) return '';
   return html`<section class="card" id="atalho">${hdr('phone', 'Atalho no celular')}<p class="lead">Um ícone na tela inicial do celular que abre o CorrerIA direto.</p>
-      <ol class="passos"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
-      <div class="campo">${label('f-atalho', 'phone', 'Caminho')}<div class="copiar pilha"><input id="f-atalho" class="inp" readonly .value=${valorVivo(e.atalho)}><button class="btn out" data-a="copiar" data-v="f-atalho" aria-label="Copiar o caminho">${ic('copy', 'ic-s')}Copiar</button></div></div></section>`;
+      <ol class="instructions"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
+      <div class="form-field">${label('f-shortcut', 'phone', 'Caminho')}<div class="copy-button stack"><input id="f-shortcut" class="inp" readonly .value=${valorVivo(e.atalho)}><button class="btn out" data-a="copiar" data-v="f-shortcut" aria-label="Copiar o caminho">${ic('copy', 'ic-s')}Copiar</button></div></div></section>`;
 }
 /* O aviso no sino de um app que parou e o de um modelo novo no celular; cada um só com o que ele olha: um app ligado, a chave de uma IA */
 /* O que conta, por tipo; o que está ligado ou aberto agora, para tirar do aviso o que fica ligado de propósito; e quem está sem localização, que é o
@@ -135,15 +135,15 @@ export function leftOptions(Q) {
   if (!S.saiuPedido) { S.saiuPedido = true; loadLeft(); }
   const R = S.saiu, account = new Set(Q.conta), outside = new Set(Q.fora), without = (R || {}).sem || [];
   const chip = (a, v, on, iconName, name) => html`<button class="chip${on ? ' on' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${on}">${ic(iconName, 'ic-s')}${name}</button>`;
-  const missing = txt => html`<p class="dica ronda-sem-aviso">${ic('alert', 'ic-s')}${txt}</p>`;
+  const missing = txt => html`<p class="tip-text round-no-notice">${ic('alert', 'ic-s')}${txt}</p>`;
   const iconName = t => (LEFT.find(([k]) => k === t) || [0, 0, 'plug'])[2];
   return html`${!R ? '' : R.ninguem ? missing('Falta a localização' + (ofHome().ha ? ': ligue no app do Home Assistant de cada celular.' : `. ${onPhone('Localização')}`))
     : (R.mudas || []).length ? missing(`Sem notícia de ${asText(joinAnd(R.mudas))} agora. Enquanto isso, o aviso não sai.`)
       : without.length ? missing(`${asText(joinAnd(without))} ${without.length === 1 ? 'não tem' : 'não têm'} localização: sem mais ninguém em casa, o CorrerIA acha que ela está vazia.`) : ''}
-      <div class="campo">${rowTitle('list-checks', 'O que conta')}
-        <div class="chips-tempo" role="group" aria-label="O que conta">${LEFT.map(([k, n, i]) => chip('saiu-conta', k, account.has(k), i, n))}</div></div>
-      ${!account.size ? '' : html`<div class="campo" id="saiu-agora">${rowTitle('plug', 'Ligado ou aberto agora')}
-        ${WAS_MISSING.saiu ? againNewsBadge('saiu') : !R ? html`<span class="dica">Olhando a casa…</span>` : !R.agora.length ? html`<span class="dica">Nada.</span>`
-  : html`<div class="chips-tempo um" role="group" aria-label="Ligado ou aberto agora">${R.agora.map(x => chip('saiu-fora', x.id, !outside.has(x.id), iconName(x.tipo), x.nome))}</div><span class="dica">Desmarque o que pode ficar assim.</span>`}</div>`}
+      <div class="form-field">${rowTitle('list-checks', 'O que conta')}
+        <div class="chips-time" role="group" aria-label="O que conta">${LEFT.map(([k, n, i]) => chip('saiu-conta', k, account.has(k), i, n))}</div></div>
+      ${!account.size ? '' : html`<div class="form-field" id="left-now">${rowTitle('plug', 'Ligado ou aberto agora')}
+        ${WAS_MISSING.saiu ? againNewsBadge('saiu') : !R ? html`<span class="tip-text">Olhando a casa…</span>` : !R.agora.length ? html`<span class="tip-text">Nada.</span>`
+  : html`<div class="chips-time one" role="group" aria-label="Ligado ou aberto agora">${R.agora.map(x => chip('saiu-fora', x.id, !outside.has(x.id), iconName(x.tipo), x.nome))}</div><span class="tip-text">Desmarque o que pode ficar assim.</span>`}</div>`}
       ${whoGets({ para: Q.para }, 'saiu-pessoa', 'saiu-testar', 'Escolha quem recebe.')}`;
 }

@@ -56,7 +56,7 @@ async def main():
         await pg.get_by_role("tab", name="Integrações", exact=True).click(); await pg.wait_for_timeout(500)
         panel = pg.locator("#sensores")
         check(await panel.count() == 1, "Integrações: Sensores no Home Assistant")
-        usage = " ".join(await pg.locator(".uso-note").all_inner_texts())
+        usage = " ".join(await pg.locator(".usage-note").all_inner_texts())
         check("sensor.resolvia_ia_hoje" not in usage and "ligue" not in usage, "sensors off: Uso da IA does not talk about the sensor")
         sw = panel.locator("input[aria-label='Criar sensores']")
         check(not await sw.is_checked(), "off")

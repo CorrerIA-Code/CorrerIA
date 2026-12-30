@@ -75,7 +75,7 @@ class Installed(unittest.TestCase):
             cx = nav.new_context(viewport={"width": 1280, "height": 800})
             pg = cx.new_page()
             pg.goto(invitation)
-            pg.click(".esc:has-text('Home Assistant')")
+            pg.click(".choice:has-text('Home Assistant')")
             # o primeiro acesso liga o site ao Home Assistant; os 8 apps, que já estavam de pé sem ele, se ligam sozinhos
             pg.fill("#endereco", "http://ha:8123")
             pg.fill("#token", "token-da-casa-inventada")
@@ -88,7 +88,7 @@ class Installed(unittest.TestCase):
             pg.goto(BASE + "/correria/admin")
             pg.click("[data-nova]")
             pg.fill("#nome", "Davi")
-            pg.click('.convite button[type="submit"]')
+            pg.click('.invite button[type="submit"]')
             pg.wait_for_selector("[data-login]:has-text('Davi')")
             self.photo(pg, "instalado-admin")
             for id_, name in NAMES.items():

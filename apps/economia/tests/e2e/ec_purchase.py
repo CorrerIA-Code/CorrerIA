@@ -38,30 +38,30 @@ LOCK = """window.TRAVAS = []; Object.defineProperty(navigator, 'wakeLock', {conf
 NO_LOCK = "Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: undefined});"
 
 # as linhas na ordem da tela: o nome, a quantidade, o preço à vista e se está marcada; o título dos sem preço entra como «—»
-ROWS = """() => [...document.querySelectorAll('#cpLista > *')].filter((x) => x.getClientRects().length).map((x) => x.id === 'cpSub' ? '— ' + x.textContent : [x.querySelector('b').textContent, (x.querySelector('small:not(.r-dica)') || {textContent: ''}).textContent,
-  (x.querySelector('.cp-v').getClientRects().length ? x.querySelector('.cp-v').textContent : ''), (x.querySelector('.cp-l') || x).getAttribute('aria-checked') === 'true' ? 'sim' : 'não'].join('|').replace(/\\u00a0/g, ' '))"""
-PE = "() => document.getElementById('cpTot').textContent.replace(/\\u00a0/g, ' ')"
+ROWS = """() => [...document.querySelectorAll('#purchase-list > *')].filter((x) => x.getClientRects().length).map((x) => x.id === 'purchase-sub' ? '— ' + x.textContent : [x.querySelector('b').textContent, (x.querySelector('small:not(.r-tip)') || {textContent: ''}).textContent,
+  (x.querySelector('.purchase-v').getClientRects().length ? x.querySelector('.purchase-v').textContent : ''), (x.querySelector('.purchase-l') || x).getAttribute('aria-checked') === 'true' ? 'sim' : 'não'].join('|').replace(/\\u00a0/g, ' '))"""
+PE = "() => document.getElementById('purchase-tot').textContent.replace(/\\u00a0/g, ' ')"
 
 
 async def itinerary(pg, width):
-    await pg.click('#lado [data-lado="roteiro"]' if width >= 1000 else '.tabbar [data-view="roteiro"]')
-    await waits(pg, "() => !!document.querySelector('#rotRes .parada, #rotRes .empty')")
+    await pg.click('#sidebar [data-lado="roteiro"]' if width >= 1000 else '.tabbar [data-view="roteiro"]')
+    await waits(pg, "() => !!document.querySelector('#route-result .stop, #route-result .empty')")
 
 
 async def opens(pg, store="merc-solaris"):
     await pg.click(f'[data-comprar="{store}"]')
-    await waits(pg, "() => !!document.getElementById('cpLista') && document.getElementById('jnCorpo').getAnimations({subtree: false}).length === 0")
+    await waits(pg, "() => !!document.getElementById('purchase-list') && document.getElementById('window-body').getAnimations({subtree: false}).length === 0")
 
 
 async def brand(pg, *names):
     for n in names:
-        await pg.locator("#cpLista .cp-l", has_text=n).click()
+        await pg.locator("#purchase-list .purchase-l", has_text=n).click()
 
 
 async def stopped(pg):
     """A linha marcada desce 450 ms depois do último toque e anda 220 ms."""
     await pg.wait_for_timeout(520)
-    await waits(pg, "() => ![...document.querySelectorAll('#cpLista .cp-linha')].some((x) => x.getAnimations().length)")
+    await waits(pg, "() => ![...document.querySelectorAll('#purchase-list .purchase-line')].some((x) => x.getAnimations().length)")
 
 
 async def writes(cond, s=8):
@@ -83,22 +83,22 @@ async def main():
                 await pg.goto(app.url)
                 await pg.wait_for_selector("[data-comprei]", state="attached")
                 await itinerary(pg, width)
-                g = await pg.evaluate("""() => { semCorte.conferir(document); return [...document.querySelectorAll('#rotRes .parada')].map((x) => [x.querySelector('.parada-h b').textContent, [...x.querySelectorAll('.carrinho-row button')].map((y) => y.textContent.trim()),
-                  [...x.querySelectorAll('.carrinho-row button')].map((y) => Math.round(y.getBoundingClientRect().height))]); }""")
+                g = await pg.evaluate("""() => { semCorte.conferir(document); return [...document.querySelectorAll('#route-result .stop')].map((x) => [x.querySelector('.stop-h b').textContent, [...x.querySelectorAll('.cart-row button')].map((y) => y.textContent.trim()),
+                  [...x.querySelectorAll('.cart-row button')].map((y) => Math.round(y.getBoundingClientRect().height))]); }""")
                 check([(x[0], x[1]) for x in g] == [("Farmácia Lar", ["Comprar agora"]), ("Mercado Solaris", ["Comprar agora"]), ("Mercado Lume", ["Comprar agora"])] and all(h == 50 for x in g for h in x[2]), f"{tag}: o Comprar agora em cada parada ({g})")
 
                 await opens(pg)
                 rows = await pg.evaluate(ROWS)
                 check(rows == [f"{COFFEE}||R$ 18,90|não", f"{MILK}|6 × R$ 4,50|R$ 27,00|não", f"{RICE}||R$ 24,90|não", f"{OLIVE_OIL}||R$ 32,40|não", f"{DETERG}|2 × R$ 2,20|R$ 4,40|não", f"{BANANA}||R$ 6,90|não",
                                  "— Sem preço nesta loja", f"{BREAD}|||não", f"{SALT}|||não"], f"{tag}: os itens da loja, e os sem preço embaixo ({rows})")
-                check(await pg.evaluate(PE) == "R$ 0,00no carrinho · faltam 8" and await pg.is_disabled("#cpFim"), f"{tag}: nada marcado, sem o Terminar ({await pg.evaluate(PE)})")
-                g = await pg.evaluate("""() => { const j = document.querySelector('#janela .janela'), r = j.getBoundingClientRect(), ls = [...document.querySelectorAll('#cpLista .cp-l')], pe = document.querySelector('.cp-pe').getBoundingClientRect(), c = document.getElementById('jnCorpo'), m = ls[0].querySelector('.sel-marca').getBoundingClientRect(), l0 = ls[0].getBoundingClientRect();
+                check(await pg.evaluate(PE) == "R$ 0,00no carrinho · faltam 8" and await pg.is_disabled("#purchase-end"), f"{tag}: nada marcado, sem o Terminar ({await pg.evaluate(PE)})")
+                g = await pg.evaluate("""() => { const j = document.querySelector('#window .window'), r = j.getBoundingClientRect(), ls = [...document.querySelectorAll('#purchase-list .purchase-l')], pe = document.querySelector('.purchase-footer').getBoundingClientRect(), c = document.getElementById('window-body'), m = ls[0].querySelector('.sel-brand').getBoundingClientRect(), l0 = ls[0].getBoundingClientRect();
                   return {tela: [Math.round(r.width), Math.round(r.height), innerWidth, innerHeight], linha: Math.min(...ls.map((x) => Math.round(x.getBoundingClientRect().height))), larga: Math.round(l0.width), corpo: Math.round(c.clientWidth - parseFloat(getComputedStyle(c).paddingLeft) - parseFloat(getComputedStyle(c).paddingRight)),
-                    marca: [Math.round(m.width), Math.round(m.left - l0.left)], pe: Math.round(r.bottom - pe.bottom), fim: Math.round(document.getElementById('cpFim').getBoundingClientRect().height), passa: c.scrollWidth <= c.clientWidth, papel: ls[0].getAttribute('role'), foco: document.activeElement.tagName}; }""")
+                    marca: [Math.round(m.width), Math.round(m.left - l0.left)], pe: Math.round(r.bottom - pe.bottom), fim: Math.round(document.getElementById('purchase-end').getBoundingClientRect().height), passa: c.scrollWidth <= c.clientWidth, papel: ls[0].getAttribute('role'), foco: document.activeElement.tagName}; }""")
                 check(g["linha"] >= 64 and g["larga"] == g["corpo"] and g["marca"] == [26, 0] and g["papel"] == "checkbox", f"{tag}: a linha alta e inteira de toque, com o círculo na ponta ({g})")
                 check((g["tela"][:2] == g["tela"][2:]) if width < 1000 else (g["tela"][0] < 760 and g["tela"][1] < 900), f"{tag}: no celular, a tela toda; no computador, uma janela ({g['tela']})")
                 check(0 <= g["pe"] <= 26 and g["fim"] == 50 and g["passa"], f"{tag}: o pé preso embaixo, nada passa da largura ({g})")
-                check(await pg.evaluate("() => TRAVAS.map((t) => [t.tipo, t.released])") == [["screen", False]] and await pg.locator("video.tela-acesa").count() == 0, f"{tag}: a tela não apaga")
+                check(await pg.evaluate("() => TRAVAS.map((t) => [t.tipo, t.released])") == [["screen", False]] and await pg.locator("video.screen-awake").count() == 0, f"{tag}: a tela não apaga")
 
                 # a linha marcada só desce depois do último toque: a de baixo não recebe o toque de quem errou
                 await brand(pg, RICE, COFFEE)
@@ -116,8 +116,8 @@ async def main():
                 await shot(pg, f"compra-{width}")
 
                 # fechada, não pergunta nada: fica marcada, também depois de abrir o app de novo
-                await pg.click("#jnX")
-                await waits(pg, "() => document.getElementById('janela').hidden")
+                await pg.click("#window-x")
+                await waits(pg, "() => document.getElementById('window').hidden")
                 check(await pg.evaluate("() => TRAVAS.every((t) => t.released)"), f"{tag}: fechada, a tela volta a apagar")
                 check((await pg.locator('[data-comprar="merc-solaris"]').inner_text()).strip() == "Continuar a compra", f"{tag}: o botão diz Continuar a compra")
                 await pg.reload()
@@ -128,7 +128,7 @@ async def main():
                 check([x.split("|")[0] for x in rows if x.endswith("|sim")] == [RICE, MILK, BREAD] and await pg.evaluate(PE) == "R$ 51,90no carrinho · faltam 5", f"{tag}: aberto de novo, como estava ({rows})")
 
                 # pelas setas e pelo espaço (as linhas são um grupo); a linha com o foco leva o foco com ela
-                await pg.focus("#cpLista .cp-l")
+                await pg.focus("#purchase-list .purchase-l")
                 await pg.keyboard.press("ArrowDown")
                 focus = "() => document.activeElement.querySelector && document.activeElement.querySelector('b') && document.activeElement.querySelector('b').textContent"
                 check(await pg.evaluate(focus) == OLIVE_OIL, f"{tag}: a seta anda ({await pg.evaluate(focus)})")
@@ -140,23 +140,23 @@ async def main():
 
                 # o Terminar: o Comprei hoje dos marcados, com o total para o Quanto pagou?; o resto continua na lista
                 await listens_notices(pg)
-                await pg.click("#cpFim")
-                await waits(pg, "() => document.getElementById('janela').hidden && !!document.getElementById('toastMais')")
+                await pg.click("#purchase-end")
+                await waits(pg, "() => document.getElementById('window').hidden && !!document.getElementById('toast-more')")
                 check(await did_notify(pg, "3 itens comprados hoje") == "3 itens comprados hoje" and await writes(lambda: bought() == sorted([RICE, MILK, BREAD])), f"{tag}: os três comprados hoje ({bought()})")
-                txt = await pg.inner_text('#rotRes .parada:has([data-comprar="merc-solaris"])')
+                txt = await pg.inner_text('#route-result .stop:has([data-comprar="merc-solaris"])')
                 check(RICE not in txt and COFFEE in txt and "Comprar agora" in txt, f"{tag}: o comprado sai da parada, o resto fica")
-                await pg.click("#toastMais")
-                await waits(pg, "() => !!document.getElementById('pagoForm')")
-                g = await pg.evaluate("() => [document.querySelector('#pagoForm > .hint').textContent, [...document.querySelectorAll('#jnCorpo .jn-tit')].map((x) => x.textContent.trim()), document.getElementById('pagoPreco').value, document.querySelector('#pagoLojas [aria-pressed=\"true\"]').textContent.trim(), [...document.querySelectorAll('#pagoLojas button')].map((x) => x.textContent.trim())]")
+                await pg.click("#toast-more")
+                await waits(pg, "() => !!document.getElementById('paid-form')")
+                g = await pg.evaluate("() => [document.querySelector('#paid-form > .hint').textContent, [...document.querySelectorAll('#window-body .window-heading')].map((x) => x.textContent.trim()), document.getElementById('paid-price').value, document.querySelector('#paid-stores [aria-pressed=\"true\"]').textContent.trim(), [...document.querySelectorAll('#paid-stores button')].map((x) => x.textContent.trim())]")
                 check(g == ["3 itens comprados hoje", ["Total", "Loja"], "51,90", "Mercado Solaris", ["Mercado Solaris", "Mercado Lume", "Outra"]], f"{tag}: o Quanto pagou? da compra, com a loja dela ({g})")
                 await listens_notices(pg)
-                await pg.click("#pagoSalvar")
-                await waits(pg, "() => document.getElementById('janela').hidden")
+                await pg.click("#paid-save")
+                await waits(pg, "() => document.getElementById('window').hidden")
                 sentence = "3 itens comprados hoje: R$ 51,90 em Mercado Solaris"
                 check(await did_notify(pg, sentence) == sentence, f"{tag}: diz o que guardou")
                 paid_items, expenses = app._saved("pagos.json"), app._saved("gastos.json")["dias"][TODAY]
                 check([(x["total"], x["loja"], x["fonte"]) for x in expenses] == [(51.9, "Mercado Solaris", "compra")] and sorted(v[0][1] for v in paid_items.values()) == [4.5, 24.9], f"{tag}: o total uma vez, e o preço de cada um que a lista diz ({expenses}, {paid_items})")
-                await pg.click("#selDesfazer")
+                await pg.click("#sel-undo")
                 check(await writes(lambda: not bought() and not app._saved("pagos.json") and not app._saved("gastos.json")["dias"].get(TODAY)), f"{tag}: o Desfazer desfaz os dois ({bought()})")  # noqa: B023
                 check((await pg.locator('[data-comprar="merc-solaris"]').inner_text()).strip() == "Continuar a compra", f"{tag}: e a compra volta como estava")
                 await opens(pg)
@@ -164,14 +164,14 @@ async def main():
 
                 # um item só: o aviso e o Quanto pagou? são dele, com o preço desta loja
                 await brand(pg, RICE, BREAD)
-                await pg.click("#cpFim")
-                await waits(pg, "() => document.getElementById('janela').hidden && !!document.getElementById('toastMais')")
-                await pg.click("#toastMais")
-                await waits(pg, "() => !!document.getElementById('pagoForm')")
-                g = await pg.evaluate("() => [document.querySelector('#pagoForm > .hint').textContent, document.querySelector('#jnCorpo .jn-tit').textContent.trim(), document.getElementById('pagoPreco').value, document.getElementById('pagoVezes').textContent.replace(/\\u00a0/g, ' ')]")
+                await pg.click("#purchase-end")
+                await waits(pg, "() => document.getElementById('window').hidden && !!document.getElementById('toast-more')")
+                await pg.click("#toast-more")
+                await waits(pg, "() => !!document.getElementById('paid-form')")
+                g = await pg.evaluate("() => [document.querySelector('#paid-form > .hint').textContent, document.querySelector('#window-body .window-heading').textContent.trim(), document.getElementById('paid-price').value, document.getElementById('paid-times').textContent.replace(/\\u00a0/g, ' ')]")
                 check(g == [MILK, "Preço de cada um", "4,50", "6 unidades: R$ 27,00"], f"{tag}: de um item só, o preço de cada um ({g})")
                 await close_dialog(pg)
-                await pg.click("#selDesfazer")
+                await pg.click("#sel-undo")
                 await writes(lambda: not bought())
                 check(not pg.errors, f"{tag}: sem erros na página {pg.errors}")
 
@@ -180,8 +180,8 @@ async def main():
                     await pg.context.set_offline(True)
                     await opens(pg)
                     await brand(pg, BANANA)
-                    await pg.click("#cpFim")
-                    await waits(pg, "() => document.getElementById('janela').hidden")
+                    await pg.click("#purchase-end")
+                    await waits(pg, "() => document.getElementById('window').hidden")
                     await pg.wait_for_timeout(400)
                     await pg.context.set_offline(False)
                     check(await writes(lambda: bought() == sorted([BANANA, MILK]), 25), f"{tag}: sem conexão, a compra vai quando ela volta ({bought()})")
@@ -190,23 +190,23 @@ async def main():
                     await itinerary(pg, width)
                     await opens(pg)
                     await brand(pg, COFFEE, OLIVE_OIL)
-                    await pg.click("#jnX")
+                    await pg.click("#window-x")
                     app.S.write_json(app.S.OFFERS, offers(False))
                     await pg.reload()
                     await pg.wait_for_selector("[data-comprei]", state="attached")
                     await itinerary(pg, width)
-                    g = await pg.evaluate("() => [...document.querySelectorAll('#rotRes .parada')].map((x) => [x.querySelector('b').textContent, x.querySelector('.sub').textContent, x.querySelector('[data-comprar]').textContent.trim()])")
+                    g = await pg.evaluate("() => [...document.querySelectorAll('#route-result .stop')].map((x) => [x.querySelector('b').textContent, x.querySelector('.sub').textContent, x.querySelector('[data-comprar]').textContent.trim()])")
                     check(g[0] == ["Mercado Solaris", "2 itens marcados", "Continuar a compra"] and "Mercado Solaris" not in [x[0] for x in g[1:]], f"{tag}: a compra começada numa loja que saiu das paradas ({g})")
                     await pg.locator("#roteiro").screenshot(path=f"{SHOTS}/compra-solta-{width}.png")
                     await opens(pg)
                     rows = await pg.evaluate(ROWS)
                     check([x for x in rows if x.endswith("|sim")] == [f"{COFFEE}||R$ 18,90|sim", f"{OLIVE_OIL}||R$ 32,40|sim"] and BANANA not in str(rows), f"{tag}: com os preços de quando começou, sem o já comprado ({rows})")
-                    await pg.click("#jnX")
+                    await pg.click("#window-x")
                     await pg.evaluate("() => { const k = 'ofertas-bairro:ui', u = JSON.parse(localStorage.getItem(k)); Object.values(u.compras).forEach((c) => { c.em -= 13 * 3600000; }); localStorage.setItem(k, JSON.stringify(u)); }")
                     await pg.reload()
                     await pg.wait_for_selector("[data-comprei]", state="attached")
                     await itinerary(pg, width)
-                    check("Continuar a compra" not in await pg.inner_text("#rotRes"), f"{tag}: a de ontem não volta")
+                    check("Continuar a compra" not in await pg.inner_text("#route-result"), f"{tag}: a de ontem não volta")
                     check(not pg.errors, f"{tag}: sem erros na página {pg.errors}")
                 await b.close()
 
@@ -222,27 +222,27 @@ async def main():
             await itinerary(pg, 390)
             await opens(pg)
             check([x.split("|")[0] for x in await pg.evaluate(ROWS)] == [COFFEE, MILK, DETERG, BANANA, "— Sem preço nesta loja", BREAD, SALT], "listas: só os da Semanal")
-            v = await pg.evaluate("() => { const v = document.querySelector('video.tela-acesa'); return v && [v.muted, v.srcObject.getVideoTracks().length, v.getAttribute('aria-hidden')]; }")
+            v = await pg.evaluate("() => { const v = document.querySelector('video.screen-awake'); return v && [v.muted, v.srcObject.getVideoTracks().length, v.getAttribute('aria-hidden')]; }")
             check(v == [True, 1, "true"], f"listas: sem o Wake Lock, o vídeo mudo ({v})")
             await brand(pg, COFFEE)
-            await pg.click("#jnX")
-            check(await pg.locator("video.tela-acesa").count() == 0, "listas: fechada, o vídeo sai")
-            await pg.click('#rotListas [data-rl="mensal"]')
-            check("Continuar a compra" not in await pg.inner_text("#rotRes"), "listas: a compra da Semanal não aparece na Mensal")
+            await pg.click("#window-x")
+            check(await pg.locator("video.screen-awake").count() == 0, "listas: fechada, o vídeo sai")
+            await pg.click('#route-lists [data-rl="mensal"]')
+            check("Continuar a compra" not in await pg.inner_text("#route-result"), "listas: a compra da Semanal não aparece na Mensal")
             await opens(pg)
             await brand(pg, RICE)
-            await pg.click("#cpFim")
-            await waits(pg, "() => document.getElementById('janela').hidden")
+            await pg.click("#purchase-end")
+            await waits(pg, "() => document.getElementById('window').hidden")
             nl = app.S.norm
             check(await writes(lambda: {x["id"]: x.get("comprados") or [] for x in app.saved_config()["listas"]} == {"semanal": [], "mensal": [nl(RICE)]}), f"listas: o comprado fica na Mensal ({app.saved_config()['listas']})")
-            await pg.click('#rotListas [data-rl="semanal"]')
+            await pg.click('#route-lists [data-rl="semanal"]')
             await opens(pg)
             check([x.split("|")[0] for x in await pg.evaluate(ROWS) if x.endswith("|sim")] == [COFFEE], "listas: e a da Semanal continua")
             # tudo o que faltava desta loja some da lista enquanto a compra está guardada: a compra acaba
             for n in (MILK, DETERG, BANANA, BREAD, SALT):
                 await brand(pg, n)
             check((await pg.evaluate(PE)).endswith("no carrinho · não falta nada"), f"listas: tudo marcado ({await pg.evaluate(PE)})")
-            await pg.click("#jnX")
+            await pg.click("#window-x")
             current = app.saved_config()
             for x in current["listas"]:
                 if x["id"] == "semanal":
@@ -251,11 +251,11 @@ async def main():
             await pg.reload()
             await pg.wait_for_selector("#wish", state="attached")
             await itinerary(pg, 390)
-            check("Tudo comprado." in await pg.inner_text("#rotRes") and await pg.locator('[data-comprar="merc-solaris"]').count() == 1, "listas: tudo comprado noutro aparelho: a compra ainda aparece")
+            check("Tudo comprado." in await pg.inner_text("#route-result") and await pg.locator('[data-comprar="merc-solaris"]').count() == 1, "listas: tudo comprado noutro aparelho: a compra ainda aparece")
             await listens_notices(pg)
             await pg.click('[data-comprar="merc-solaris"]')
             sentence = "Os itens desta compra não estão mais na lista."
-            check(await did_notify(pg, sentence) == sentence and await pg.locator('[data-comprar="merc-solaris"]').count() == 0 and await pg.locator("#janela").is_hidden(), "listas: aberta, diz que não há mais itens e sai")
+            check(await did_notify(pg, sentence) == sentence and await pg.locator('[data-comprar="merc-solaris"]').count() == 0 and await pg.locator("#window").is_hidden(), "listas: aberta, diz que não há mais itens e sai")
             check(not pg.errors, f"listas: sem erros na página {pg.errors}")
             await b.close()
 

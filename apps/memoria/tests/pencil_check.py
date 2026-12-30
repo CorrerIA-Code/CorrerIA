@@ -28,8 +28,8 @@ def check(c, label):
 
 # cada caderno: o lápis à vista, dentro da capa, no canto de baixo à direita, centrado na altura dos horários e sem cobrir
 # nenhum deles
-COVERS = """(el) => [...el.renderRoot.querySelectorAll('.shelf .capa')].map((c) => {
-  const cv = c.querySelector('.cover').getBoundingClientRect(), l = c.querySelector('.lapis');
+COVERS = """(el) => [...el.renderRoot.querySelectorAll('.shelf .front-cover')].map((c) => {
+  const cv = c.querySelector('.cover').getBoundingClientRect(), l = c.querySelector('.pencil');
   if (!l) return [c.querySelector('.sticker b').textContent.trim(), 'sem lápis'];
   const r = l.getBoundingClientRect(), cs = getComputedStyle(l);
   const chips = [...c.querySelectorAll('.when span')].map((s) => s.getBoundingClientRect());
@@ -42,7 +42,7 @@ COVERS = """(el) => [...el.renderRoot.querySelectorAll('.shelf .capa')].map((c) 
 })"""
 # cada linha (Lista e Buscar): o lápis à vista, dentro da linha, à direita, antes da seta, sem cobrir o nome
 ROWS = """(el, sel) => [...el.renderRoot.querySelectorAll(sel)].map((w) => {
-  const row = w.querySelector('.block-row'), rr = row.getBoundingClientRect(), l = w.querySelector('.lapis');
+  const row = w.querySelector('.block-row'), rr = row.getBoundingClientRect(), l = w.querySelector('.pencil');
   if (!l) return [row.querySelector('.label').textContent.trim(), 'sem lápis'];
   const r = l.getBoundingClientRect(), ch = row.querySelector('.chev').getBoundingClientRect(), g = row.querySelector('.grow').getBoundingClientRect();
   const cs = getComputedStyle(l);
@@ -88,7 +88,7 @@ with sync_playwright() as p:
         check(len(covers) >= 3 and all(c[1:] == [True, True, True, True, "Editar bloco", 0] for c in covers), f"{tag}: o lápis em cada caderno, embaixo à direita, na altura dos horários ({covers})")
         pg.screenshot(path=str(SHOTS / f"lapis-{scheme}-{w}-capas.png"))
         target = names[1]
-        a.locator(".shelf .capa", has_text=target).locator(".lapis").click()
+        a.locator(".shelf .front-cover", has_text=target).locator(".pencil").click()
         sheet.wait_for()
         pg.wait_for_timeout(300)
         title = sheet.locator(".sheet-head h3").inner_text().strip()
@@ -99,59 +99,59 @@ with sync_playwright() as p:
         pg.go_back()
         pg.wait_for_timeout(400)
         check(sheet.count() == 0 and view() == "shelf", f"{tag}: o Voltar fecha a janela e fica em Blocos")
-        a.locator(".shelf .capa", has_text=target).locator(".cover .sticker").click()
+        a.locator(".shelf .front-cover", has_text=target).locator(".cover .sticker").click()
         pg.wait_for_timeout(500)
         check(view() == "block", f"{tag}: o toque no caderno continua abrindo o bloco")
         pg.go_back()
         pg.wait_for_timeout(500)
 
         # ---- na Lista
-        a.locator(".agrupar .ver-seg button", has_text="Lista").click()
+        a.locator(".grouping .view-choice button", has_text="Lista").click()
         pg.wait_for_timeout(400)
-        rows = a.evaluate(ROWS, ".shelf-list .bl-linha")
+        rows = a.evaluate(ROWS, ".shelf-list .bl-line")
         check(len(rows) == len(names) and all(l[1:] == [True, True, True, "Editar bloco", 0] for l in rows), f"{tag}: na Lista, o lápis no fim de cada linha, antes da seta ({rows})")
-        borders = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.shelf-list .bl-linha > .block-row')].map((r) => getComputedStyle(r).borderTopWidth)")
+        borders = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.shelf-list .bl-line > .block-row')].map((r) => getComputedStyle(r).borderTopWidth)")
         # O Agrupar por Nenhum é um grupo só, e no computador o grupo fica em duas colunas, sem as linhas
         if w >= 1000:
             check(borders and all(x == "0px" for x in borders), f"{tag}: no computador, o grupo em duas colunas, sem as linhas ({borders})")
         else:
             check(borders[0] == "0px" and all(x == "1px" for x in borders[1:]), f"{tag}: a linha fina entre os blocos, sem a de cima ({borders})")
         pg.screenshot(path=str(SHOTS / f"lapis-{scheme}-{w}-lista.png"))
-        a.locator(".shelf-list .bl-linha", has_text=target).locator(".lapis").click()
+        a.locator(".shelf-list .bl-line", has_text=target).locator(".pencil").click()
         sheet.wait_for()
         pg.wait_for_timeout(300)
         check(sheet.locator("input[type=text]").first.input_value() == target and view() == "shelf", f"{tag}: na Lista, o lápis abre o Ajustes, não o bloco")
         sheet.locator(".sheet-head button[aria-label=Fechar]").click()
         pg.wait_for_timeout(400)
-        a.locator(".shelf-list .bl-linha", has_text=target).locator(".block-row .label").click()
+        a.locator(".shelf-list .bl-line", has_text=target).locator(".block-row .label").click()
         pg.wait_for_timeout(500)
         check(view() == "block", f"{tag}: o toque na linha continua abrindo o bloco")
         pg.go_back()
         pg.wait_for_timeout(500)
         if not furniture:
             # Com o Procurar à vista, a lista sai do Tab; a seta do lado vai da linha para o lápis dela
-            a.locator(".shelf-list .bl-linha").first.locator(".block-row").focus()
+            a.locator(".shelf-list .bl-line").first.locator(".block-row").focus()
             pg.keyboard.press("ArrowRight")
             focus = a.evaluate("(el) => { const f = el.renderRoot.activeElement; return f ? f.className : ''; }")
-            check("lapis" in focus, f"{tag}: a seta do lado vai da linha para o lápis dela ({focus})")
+            check("pencil" in focus, f"{tag}: a seta do lado vai da linha para o lápis dela ({focus})")
             pg.keyboard.press("Tab")
-            focus = a.evaluate("(el) => { const f = el.renderRoot.activeElement; return f && f.closest('.bl-linha') ? f.className : ''; }")
+            focus = a.evaluate("(el) => { const f = el.renderRoot.activeElement; return f && f.closest('.bl-line') ? f.className : ''; }")
             check(not focus, f"{tag}: e o Tab sai da lista ({focus})")
-        a.locator(".agrupar .ver-seg button", has_text="Capas").click()
+        a.locator(".grouping .view-choice button", has_text="Capas").click()
         pg.wait_for_timeout(300)
 
         # ---- em Folhas, sem o lápis (são as folhas); no Selecionar de Blocos, em Lista, também não
         a.locator("nav .tab", has_text="Folhas").click() if furniture else a.evaluate("(el) => el._go('/buscar')")
         pg.wait_for_timeout(500)
-        check(a.locator(".folha").count() >= 1 and a.locator(".page .lapis").count() == 0, f"{tag}: em Folhas, sem o lápis")
+        check(a.locator(".page-sheet").count() >= 1 and a.locator(".page .pencil").count() == 0, f"{tag}: em Folhas, sem o lápis")
         a.evaluate("(el) => { el._go('/blocos'); el._setShelfView('lista'); }")
         pg.wait_for_timeout(500)
-        search = a.evaluate(ROWS, ".shelf-list .bl-linha")
+        search = a.evaluate(ROWS, ".shelf-list .bl-line")
         check(len(search) >= 1 and all(l[1:] == [True, True, True, "Editar bloco", 0] for l in search), f"{tag}: em Blocos, o lápis em cada linha ({search})")
         if a.locator("[data-sel-start]").count():
             a.locator("[data-sel-start]").click()
             pg.wait_for_timeout(300)
-            check(a.locator(".shelf-list .lapis").count() == 0 and a.locator(".shelf-list .block-row.selr").count() >= 1, f"{tag}: no Selecionar, o lápis some")
+            check(a.locator(".shelf-list .pencil").count() == 0 and a.locator(".shelf-list .block-row.selr").count() >= 1, f"{tag}: no Selecionar, o lápis some")
             a.locator(".sel-head .icon-btn").click()
             pg.wait_for_timeout(300)
         check(not errs, f"{tag}: no page errors {errs[:2]}")
@@ -170,7 +170,7 @@ with sync_playwright() as p:
     a.evaluate("(el) => el._go('/blocos')")
     pg.wait_for_timeout(400)
     # o atributo full (o que a Tela cheia põe no app), lido logo depois de pôr, antes de o app desenhar de novo
-    vis = a.evaluate("async (el) => { await el.updateComplete; const n = el.renderRoot.querySelectorAll('.lapis').length; el.setAttribute('full', ''); const v = [...el.renderRoot.querySelectorAll('.lapis')].filter((l) => getComputedStyle(l).display !== 'none').length; el.removeAttribute('full'); return n > 0 ? v : -1; }")
+    vis = a.evaluate("async (el) => { await el.updateComplete; const n = el.renderRoot.querySelectorAll('.pencil').length; el.setAttribute('full', ''); const v = [...el.renderRoot.querySelectorAll('.pencil')].filter((l) => getComputedStyle(l).display !== 'none').length; el.removeAttribute('full'); return n > 0 ? v : -1; }")
     check(vis == 0, f"Tela cheia: nenhum lápis à vista ({vis})")
     ctx.close()
     b.close()

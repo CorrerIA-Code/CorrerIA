@@ -503,8 +503,8 @@ describe("o calendário das doses diz que dia é cada quadrado (CR-T20)", () => 
     const h = host({ _grafData: rep });
     const v = card(renderCronologiaCharts(h, ic), "cg-doses");
     assert.match(v, /<b>S<\/b><b>T<\/b><b>Q<\/b><b>Q<\/b><b>S<\/b><b>S<\/b><b>D<\/b>/);
-    assert.match(v, /<span class="">01\/12<\/span>[\s\S]*<span class="fim">15\/12<\/span>/);
-    assert.match(v, /<p class="g-legenda g-dia">Esquecidas em 12\/12\.<\/p>/);
+    assert.match(v, /<span class="">01\/12<\/span>[\s\S]*<span class="at-end">15\/12<\/span>/);
+    assert.match(v, /<p class="g-legend g-day">Esquecidas em 12\/12\.<\/p>/);
     assert.match(v, /aria-label="Doses: 28 no horário, 1 com atraso, 1 esquecida\. Esquecidas em 12\/12\."/);
     assert.match(v, /<i class="esquecida" title="12\/12: 1 esquecida, 1 no horário"><\/i>/);
     assert.ok(!controls(renderCronologiaCharts(h, ic)).some((x) => /aria-label="Doses:/.test(x.attrs) && x.on && x.on.click));
@@ -519,13 +519,13 @@ describe("o calendário das doses diz que dia é cada quadrado (CR-T20)", () => 
   it("mais de meio ano: dois pedaços iguais, um embaixo do outro, com metade das letras", () => {
     const longText = { ...rep, doses: { ...rep.doses, dias: days("2025-12-17", "2026-12-15").map((d) => D(d, 1)), p: 0 } };
     const html = card(screenChart(longText), "cg-doses");
-    assert.equal((html.match(/class="g-dosecal longo"/g) || []).length, 2);
+    assert.equal((html.match(/class="g-dosecal long"/g) || []).length, 2);
     assert.equal((html.match(/<i class="ok" title=/g) || []).length, 364);
     // as mesmas colunas nos dois: os quadrados não crescem no pedaço com menos semanas
-    const without = (h) => (h.match(/--sem:\d+/g) || []).join();
-    assert.equal(without(html), "--sem:27,--sem:27");
+    const without = (h) => (h.match(/--no:\d+/g) || []).join();
+    assert.equal(without(html), "--no:27,--no:27");
     const middle = { ...rep, doses: { ...rep.doses, dias: days("2026-06-01", "2026-12-15").map((d) => D(d, 1)), p: 0 } };
-    assert.equal(without(card(screenChart(middle), "cg-doses")), "--sem:15,--sem:15", "29 semanas: 15 e 14, e não 27 e 2");
+    assert.equal(without(card(screenChart(middle), "cg-doses")), "--no:15,--no:15", "29 semanas: 15 e 14, e não 27 e 2");
   });
 });
 
@@ -536,18 +536,18 @@ describe("muitas colunas e números grandes", () => {
   it("num cartão estreito, o nome de uma coluna sim, uma não: antes, um encostava no outro", () => {
     const duration = (labels) => {
       const r = { ...rep, quemFaz: { ...rep.quemFaz, serie: labels.map((label) => ({ rotulo: label, valores: { Ana: 1 } })) } };
-      return /class="g-cols (g-tempo[^"]*)"/.exec(card(screenChart(r), "cg-quem"))[1];
+      return /class="g-cols (g-time[^"]*)"/.exec(card(screenChart(r), "cg-quem"))[1];
     };
     const n = (q, f) => Array.from({ length: q }, (_, i) => f(i + 1));
-    assert.deepEqual([duration(n(13, (i) => `${i}/10`)), duration(n(13, () => "jan")), duration(n(5, (i) => `${i}/10`)), duration(n(4, () => "jan"))], ["g-tempo muitas datas", "g-tempo muitas", "g-tempo datas", "g-tempo"]);
+    assert.deepEqual([duration(n(13, (i) => `${i}/10`)), duration(n(13, () => "jan")), duration(n(5, (i) => `${i}/10`)), duration(n(4, () => "jan"))], ["g-time plenty dates", "g-time plenty", "g-time dates", "g-time"]);
     const months = n(12, (i) => ({ rotulo: `m${i}`, pct: i === 1 ? null : 80, dosesPct: 90 }));
     const html = card(screenChart({ ...rep, mensal: { meses: months, frase: "Novembro: 80%.", sinal: "bom" } }), "cg-mensal");
-    assert.match(html, /class="g-cols g-meses muitas"/);
+    assert.match(html, /class="g-cols g-months plenty"/);
     assert.match(html, /<b>—<\/b>/);
     assert.match(html, /<b>80<i>%<\/i><\/b>/);
     const inside = (wid) => new RegExp(`@container \\(max-width: ${wid}px\\) \\{([\\s\\S]*?)\\n  \\}`).exec(css)[1];
-    assert.match(inside(400), /\.muitas\.datas \.g-col:nth-last-child\(even\) > span \{\s*visibility: hidden/);
-    assert.match(inside(300), /\.muitas \.g-col:nth-last-child\(even\) > span \{\s*visibility: hidden[\s\S]*\.g-meses \.g-col b i \{\s*display: none/);
+    assert.match(inside(400), /\.plenty\.dates \.g-col:nth-last-child\(even\) > span \{\s*visibility: hidden/);
+    assert.match(inside(300), /\.plenty \.g-col:nth-last-child\(even\) > span \{\s*visibility: hidden[\s\S]*\.g-months \.g-col b i \{\s*display: none/);
   });
   it("os milhares com ponto, na tela, no PDF e nas frases", () => {
     const r = { ...rep, resumo: { ...rep.resumo, total: 2452, pontosTotal: 1115 }, pontos: [{ nome: "Ana", pontos: 1115, cor: "rosa" }], compromissosTotal: 1204 };

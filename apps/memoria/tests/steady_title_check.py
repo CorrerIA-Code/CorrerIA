@@ -23,7 +23,7 @@ def check(c, label):
         failed.append(label)
 
 
-SEL = ".panel.dobra > .mais-head"
+SEL = ".panel.fold > .more-head"
 # a caixa que rola em volta dos cartões (a mesma conta do steady-title.js), e os títulos à vista
 JS = """window.__sp = { caixa(h) { for (let n = h; n; ) { n = n.parentElement || (n.parentNode && n.parentNode.host) || null;
     if (!n || n === document.body || n === document.documentElement) break; const o = getComputedStyle(n).overflowY;
@@ -76,7 +76,7 @@ with sync_playwright() as p:
         a.evaluate("(el, s) => { const p = window.__sp.caixa(window.__sp.heads(el, s)[0]); p.scrollTop = p.scrollHeight; }", SEL)
         a.evaluate("(el, s) => window.__sp.calmo(el, s)", SEL)
         r0 = a.evaluate("(el, s) => window.__sp.rola(el, s)", SEL)
-        vis = a.evaluate("""(el, s) => window.__sp.heads(el, s).map((h, i) => [i, h.getBoundingClientRect(), h.parentElement.classList.contains('fechada')])
+        vis = a.evaluate("""(el, s) => window.__sp.heads(el, s).map((h, i) => [i, h.getBoundingClientRect(), h.parentElement.classList.contains('folded')])
           .filter(([, r, f]) => !f && r.top > 60 && r.bottom < innerHeight - 40).map(([i]) => i)""", SEL)
         check(r0[0] >= r0[1] - 1 and bool(vis), f"{name}: no fim da página ({r0}), um cartão aberto à vista ({vis})")
         if vis:

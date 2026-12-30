@@ -1,4 +1,4 @@
-// O placar completo, embaixo do Depois, fica grande quando cabe na coluna e fica com o mesmo duelo mais baixo (data-apertado) quando não cabe. Quem
+// O placar completo, embaixo do Depois, fica grande quando cabe na coluna e fica com o mesmo duelo mais baixo (data-tight) quando não cabe. Quem
 // mede é o time-column.js (o resto da coluna está no time-column.test.mjs), e as duas alturas do placar vêm da tela, sem guardar a do grande.
 import "../_lit.mjs";
 import { describe, it } from "node:test";
@@ -22,18 +22,18 @@ function el(topEdge, style = {}, { id = "", classe: className = "" } = {}) {
 /** O placar completo: 322 px grande, 204 px mais baixo. */
 function scoreboard() {
   const p = el(0, {}, { id: "placar-agora", classe: "panel board now-board" });
-  for (const k of ["offsetHeight", "clientHeight", "scrollHeight"]) Object.defineProperty(p, k, { get: () => (p.hasAttribute("data-apertado") ? 204 : 322) });
+  for (const k of ["offsetHeight", "clientHeight", "scrollHeight"]) Object.defineProperty(p, k, { get: () => (p.hasAttribute("data-tight") ? 204 : 322) });
   return p;
 }
 function column(topEdge, children) {
-  return Object.assign(el(topEdge, { overflowY: "hidden" }, { classe: "pn-col pn-time" }), { clientHeight: topEdge, children: children });
+  return Object.assign(el(topEdge, { overflowY: "hidden" }, { classe: "wall-col wall-time" }), { clientHeight: topEdge, children: children });
 }
 const style = (c) => c.estilo;
 /** O _scoreboardFits do app com esta coluna na tela: o placar ficou grande? */
 function big(col, pl) {
   const App = PanelMixin(class {});
   const app = new App();
-  app.renderRoot = { querySelectorAll: (s) => (s === ".painel .pn-col" ? [col] : []) };
+  app.renderRoot = { querySelectorAll: (s) => (s === ".wall-panel .wall-col" ? [col] : []) };
   const before = globalThis.getComputedStyle;
   globalThis.getComputedStyle = style;
   try {
@@ -41,7 +41,7 @@ function big(col, pl) {
   } finally {
     globalThis.getComputedStyle = before;
   }
-  return !pl.hasAttribute("data-apertado");
+  return !pl.hasAttribute("data-tight");
 }
 const SLACK = 2; // as alturas quebradas
 
@@ -65,7 +65,7 @@ describe("1.183.3: o placar completo da Tela cheia", () => {
     assert.equal(big(col, pl), true, "a coluna cresceu: volta o grande");
   });
 
-  it("_scoreboardFits põe e tira o data-apertado no placar da coluna da esquerda", () => {
+  it("_scoreboardFits põe e tira o data-tight no placar da coluna da esquerda", () => {
     const App = PanelMixin(class {});
     const app = new App();
     app._scoreboardFits(); // antes do primeiro desenho, nada
@@ -82,11 +82,11 @@ describe("1.183.3: o placar completo da Tela cheia", () => {
 
   it("o duelo mais baixo: o avatar ao lado do nome e dos pontos, a barra e a linha de baixo ficam", () => {
     const p = readFileSync(new URL("../../frontend/src/screens/now/wall-panel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
-    assert.match(p, /\.painel #placar-agora\[data-apertado\] \.duel-side \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\);/);
-    assert.match(p, /\.painel #placar-agora\[data-apertado\] \.duel-side > \.avatar \{ grid-column: 1; grid-row: 1 \/ span 2; width: 44px; height: 44px;/);
+    assert.match(p, /\.wall-panel #placar-agora\[data-tight\] \.duel-side \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\);/);
+    assert.match(p, /\.wall-panel #placar-agora\[data-tight\] \.duel-side > \.avatar \{ grid-column: 1; grid-row: 1 \/ span 2; width: 44px; height: 44px;/);
     // «5 tarefas · 1 demérito» na largura do lado, numa linha, dos dois lados do duelo
-    assert.match(p, /\.painel #placar-agora\[data-apertado\] \.duel-side > small, \.painel #placar-agora\[data-apertado\] \.duel-side\.right > small \{ grid-column: 1 \/ -1; grid-row: 3; font-size: 13px; \}/);
-    assert.match(p, /\.painel #placar-agora\[data-apertado\] \.duel-pts \{ grid-row: 2; font-size: 36px; \}/);
+    assert.match(p, /\.wall-panel #placar-agora\[data-tight\] \.duel-side > small, \.wall-panel #placar-agora\[data-tight\] \.duel-side\.right > small \{ grid-column: 1 \/ -1; grid-row: 3; font-size: 13px; \}/);
+    assert.match(p, /\.wall-panel #placar-agora\[data-tight\] \.duel-pts \{ grid-row: 2; font-size: 36px; \}/);
     const a = readFileSync(new URL("../../frontend/src/core/cronologia-app.js", import.meta.url), "utf8");
     assert.match(a, /this\._arrows\(\);\s*this\._scoreboardFits\(\);/, "medido depois de desenhar e na largura nova");
   });

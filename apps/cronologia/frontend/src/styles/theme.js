@@ -164,8 +164,8 @@ export const themeStyles = css`
     background: var(--rv-accent);
     color: var(--rv-on-accent);
   }
-  /* Numa linha só (o .sc-linha do no-clipping.js), a última opção sem o span de duas colunas da grade de duas linhas, que a jogava para baixo */
-  .seg.seg-grid.sc-linha > button {
+  /* Numa linha só (o .choice-line do no-clipping.js), a última opção sem o span de duas colunas da grade de duas linhas, que a jogava para baixo */
+  .seg.seg-grid.choice-line > button {
     grid-column: auto !important;
   }
   /* 1.201.0 (PADROES.md, «Todo botão com texto tem o ícone»): com o ícone, as sete do Repete da rotina não cabem em quatro
@@ -184,36 +184,36 @@ export const themeStyles = css`
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   /* As quatro do O placar fecha e as seis do Mostrar na tela inicial da manutenção: numa linha no computador; no celular, em duas */
-  .seg.quatro {
+  .seg.four-cols {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .seg.quatro > button {
+  .seg.four-cols > button {
     min-height: 50px;
   }
   /* e as cinco do A cada da manutenção: no celular, três e duas */
-  .chip-row.cinco {
+  .chip-row.five-cols {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   @media (max-width: 560px) {
-    .chip-row.cinco {
+    .chip-row.five-cols {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
-    .chip-row.cinco > .pick {
+    .chip-row.five-cols > .pick {
       grid-column: span 2;
     }
-    .chip-row.cinco > .pick:nth-child(n + 4) {
+    .chip-row.five-cols > .pick:nth-child(n + 4) {
       grid-column: span 3;
     }
   }
-  .seg.seg-grid.seis {
+  .seg.seg-grid.six-cols {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   @media (max-width: 560px) {
-    .seg.quatro {
+    .seg.four-cols {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .seg.seg-grid.seis {
+    .seg.seg-grid.six-cols {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
@@ -481,16 +481,16 @@ export const themeStyles = css`
      escolhas numa barra só, do mesmo tamanho */
   /* 1.117.0 (PADROES.md, "O alto das listas"): a linha do Agrupar por igual nos apps: 40 px, o ícone de 18 px na cor do app,
      o nome em 15 px, peso 500, na cor do texto; fechado, o escolhido em cinza; a seta no fim */
-  .agrupar {
+  .grouping {
     display: grid;
     gap: 4px;
     margin: -4px 0 8px;
   }
-  .agrupar.fechado {
+  .grouping.is-closed {
     gap: 0;
     margin-bottom: 0;
   }
-  .agrupar-l {
+  .grouping-l {
     display: flex;
     align-items: center;
     gap: 8px;

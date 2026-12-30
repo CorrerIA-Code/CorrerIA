@@ -91,7 +91,7 @@ class OLogin(FromScreen):
         self.notice("ID do cliente salvo")
         steps = self.sees("#google .sub-box", "Falta entrar com o Google", "Ative o Gmail no mesmo projeto.", "escolha a conta, marque todas as caixas")
         self.assertNotIn("Planilhas", steps, "só o que está ligado")
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google .yt-saiba a')].map(a => a.href)"), ["https://console.cloud.google.com/flows/enableapi?apiid=gmail.googleapis.com"])
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google .yt-learn-more a')].map(a => a.href)"), ["https://console.cloud.google.com/flows/enableapi?apiid=gmail.googleapis.com"])
         self.assertIn(READ_GMAIL, self.consents())
         # conectada: o começo da conta, o de início marcado e quem ligou no Quem recebe
         self.sees("#google .status", "Conectado")
@@ -136,12 +136,12 @@ class OLogin(FromScreen):
         self.is_enabled(enter=False)
         self.with_emails(enter=False)
         self.card()
-        self.sees("#google .yt-saiba", "Ative o Google Planilhas, o Google Drive e o Gmail no mesmo projeto.")
+        self.sees("#google .yt-learn-more", "Ative o Google Planilhas, o Google Drive e o Gmail no mesmo projeto.")
         self.assertEqual((self.board().split("\n")[-1], self.pg.locator("#f-g-end").count()), ("Falta entrar com o Google", 1))
         self.g.enter(self.account, (READ_GMAIL,))
         self.account._expired()
         self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.sees("#google .status.erro", "O login do Google venceu.")
+        self.sees("#google .status.error", "O login do Google venceu.")
         self.assertEqual((self.board().split("\n")[-1], self.pg.locator("#f-g-end").count()), ("Falta entrar com o Google", 1))
 
     def test_sem_as_planilhas_o_quadro_tem_o_sair(self):
@@ -154,9 +154,9 @@ class OLogin(FromScreen):
 
     def test_com_a_ia_desligada(self):
         S.save_config({"ia_on": False})
-        self.open_(waits="#app .cab")
-        self.pg.click('.cab-bts [data-a="mais"]')
-        self.pg.click('.mais-menu [data-a="opcoes"]')
+        self.open_(waits="#app .header")
+        self.pg.click('.header-bts [data-a="mais"]')
+        self.pg.click('.more-list [data-a="opcoes"]')
         self.sees("#emails-chave", "viram mensagem nos Gráficos e no celular.")
 
 
@@ -168,26 +168,26 @@ class TheBoard(FromScreen):
         # o Outro abre e fecha o campo; vazio, diz e não grava
         self.pg.click('[data-a="emails-outro"]')
         self.sees("#google .sub-box", "Um endereço, ou só o que vem depois do @.")
-        self.assertEqual(self.pg.evaluate("document.activeElement.id"), "f-gov-de")
+        self.assertEqual(self.pg.evaluate("document.activeElement.id"), "f-gov-from")
         self.pg.click('[data-a="emails-outro"]')
-        self.assertEqual(self.pg.locator("#f-gov-de").count(), 0)
+        self.assertEqual(self.pg.locator("#f-gov-from").count(), 0)
         self.pg.click('[data-a="emails-outro"]')
         self.pg.click('[data-a="emails-de-salvar"]')
         self.notice("Escreva um endereço, ou só o que vem depois do @.")
-        self.assertEqual(self.pg.get_attribute("#f-gov-de", "aria-invalid"), "true")
+        self.assertEqual(self.pg.get_attribute("#f-gov-from", "aria-invalid"), "true")
         # um endereço de qualquer pessoa: o servidor diz por quê, e o que se escreveu fica, também quando a tela se redesenha
-        self.pg.fill("#f-gov-de", "gmail.com")
+        self.pg.fill("#f-gov-from", "gmail.com")
         self.pg.click('[data-a="emails-de-salvar"]')
         self.notice("Qualquer pessoa pode ter um endereço gmail.com. Escreva o endereço inteiro.")
-        self.assertEqual(self.pg.get_attribute("#f-gov-de", "aria-invalid"), "true")
+        self.assertEqual(self.pg.get_attribute("#f-gov-from", "aria-invalid"), "true")
         self.pg.evaluate("window.CORRERIA_TESTE.render()")
-        self.assertEqual(self.pg.input_value("#f-gov-de"), "gmail.com")
-        self.pg.fill("#f-gov-de", " Avisos@Pedagio.exemplo.com.br ")
-        self.pg.press("#f-gov-de", "Enter")  # o mesmo que o Salvar
-        self.pg.wait_for_selector("#f-gov-de", state="detached")
+        self.assertEqual(self.pg.input_value("#f-gov-from"), "gmail.com")
+        self.pg.fill("#f-gov-from", " Avisos@Pedagio.exemplo.com.br ")
+        self.pg.press("#f-gov-from", "Enter")  # o mesmo que o Salvar
+        self.pg.wait_for_selector("#f-gov-from", state="detached")
         self.assertEqual(self.group("De quem"), [["Todo endereço .gov.br", True], ["avisos@pedagio.exemplo.com.br", True], ["Outro", False]])
         self.pg.click('[data-a="emails-outro"]')
-        self.assertEqual(self.pg.input_value("#f-gov-de"), "", "limpo para o próximo")
+        self.assertEqual(self.pg.input_value("#f-gov-from"), "", "limpo para o próximo")
         self.pg.click('[data-a="emails-outro"]')
         # o mesmo toque tira; o endereço some da tela, e o Desfazer o traz de volta
         self.pg.click('[data-a="emails-de"][data-v="avisos@pedagio.exemplo.com.br"]')
@@ -217,24 +217,24 @@ class TheBoard(FromScreen):
         self.pg.click(f'{chooses}[data-v="outro"]')
         self.sees("#google .sub-box", "De 1 a 168 horas.")
         for n in ("0", "169"):
-            self.pg.fill("#tempo-gov_minutos", n)
-            self.pg.click("#tempo-gov_minutos-ok")
+            self.pg.fill("#time-gov_minutos", n)
+            self.pg.click("#time-gov_minutos-ok")
             self.notice("De 1 a 168 horas.")
             self.assertEqual(S.EMAILS.choices()["minutos"], 60)
-        self.pg.fill("#tempo-gov_minutos", "168")
-        self.pg.press("#tempo-gov_minutos", "Enter")
+        self.pg.fill("#time-gov_minutos", "168")
+        self.pg.press("#time-gov_minutos", "Enter")
         self.notice("Confere os e-mails a cada 168 horas")
-        self.assertEqual((S.EMAILS.choices()["minutos"], self.pg.input_value("#tempo-gov_minutos")), (10080, "168"))
+        self.assertEqual((S.EMAILS.choices()["minutos"], self.pg.input_value("#time-gov_minutos")), (10080, "168"))
         self.reload()
         self.pg.wait_for_selector("#ch-txt")
         self.options("apps")
-        self.pg.wait_for_selector("#tempo-gov_minutos")
-        self.assertEqual((self.pg.input_value("#tempo-gov_minutos"), self.group("Conferir a cada")[-1]), ("168", ["Outro", True]), "guardado fora das prontas: o Outro já aberto")
+        self.pg.wait_for_selector("#time-gov_minutos")
+        self.assertEqual((self.pg.input_value("#time-gov_minutos"), self.group("Conferir a cada")[-1]), ("168", ["Outro", True]), "guardado fora das prontas: o Outro já aberto")
         # um dos prontos escrito no Outro: o pronto fica marcado, e o campo fecha
-        self.pg.fill("#tempo-gov_minutos", "1")
-        self.pg.click("#tempo-gov_minutos-ok")
+        self.pg.fill("#time-gov_minutos", "1")
+        self.pg.click("#time-gov_minutos-ok")
         self.notice("Confere os e-mails a cada 1 hora")
-        self.pg.wait_for_selector("#tempo-gov_minutos", state="detached")
+        self.pg.wait_for_selector("#time-gov_minutos", state="detached")
         self.assertEqual(self.group("Conferir a cada")[2], ["1 hora", True])
 
     def test_quem_recebe_e_o_testar(self):
@@ -261,8 +261,8 @@ class TheBoard(FromScreen):
         self.with_emails()
         self.card()
         self.pg.click('[data-a="emails-conferir"]')
-        self.pg.wait_for_selector("#gov-ultima", timeout=15000)
-        self.assertEqual(self.text("#gov-ultima"), "Última vez: hoje às 15:00, nada novo.")
+        self.pg.wait_for_selector("#gov-last", timeout=15000)
+        self.assertEqual(self.text("#gov-last"), "Última vez: hoje às 15:00, nada novo.")
         release = threading.Event()
         self.addCleanup(release.set)
         self.ai_says = lambda request: release.wait(20) and IPVA
@@ -275,10 +275,10 @@ class TheBoard(FromScreen):
         self.assertEqual(self.text('[data-a="emails-conferir"]'), "Conferindo…")
         release.set()
         self.pg.wait_for_selector('[data-a="emails-conferir"]:not([disabled])', timeout=20000)
-        self.assertEqual((self.text("#gov-ultima"), self.text('[data-a="emails-conferir"]')), ("Última vez: hoje às 15:03, 2 novos.", "Conferir agora"))
+        self.assertEqual((self.text("#gov-last"), self.text('[data-a="emails-conferir"]')), ("Última vez: hoje às 15:03, 2 novos.", "Conferir agora"))
         self.arrives("m3")
         self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.sees("#gov-ultima", "1 novo.")
+        self.sees("#gov-last", "1 novo.")
 
     def test_cada_erro_com_o_proximo_passo(self):
         self.with_emails()
@@ -287,20 +287,20 @@ class TheBoard(FromScreen):
         with self.assertRaises(Exception):
             self.emails.check()
         self.card()
-        self.sees("#google .status.erro", "Falta ativar a API do Gmail. Depois de ativar, espere alguns minutos e toque em Conferir agora.", "Ativar a API")
-        self.assertEqual(self.pg.evaluate("(a => [a.href, a.target, a.rel.includes('noopener')])(document.querySelector('#google .status.erro a'))"),
+        self.sees("#google .status.error", "Falta ativar a API do Gmail. Depois de ativar, espere alguns minutos e toque em Conferir agora.", "Ativar a API")
+        self.assertEqual(self.pg.evaluate("(a => [a.href, a.target, a.rel.includes('noopener')])(document.querySelector('#google .status.error a'))"),
                          ["https://console.cloud.google.com/flows/enableapi?apiid=gmail.googleapis.com", "_blank", True])
-        self.contrast("#google .status.erro", "#google .dica", "#google .chip", "#google .lead")
+        self.contrast("#google .status.error", "#google .tip-text", "#google .chip", "#google .lead")
         # sem link, só a frase; a leitura que dá certo tira o erro
         self.g.errors = [error(400, "failedPrecondition", "Mail service not enabled", "FAILED_PRECONDITION")]
         with self.assertRaises(Exception):
             self.emails.check()
         self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.sees("#google .status.erro", "Essa conta do Google não tem o Gmail. Entre com a conta que recebe os e-mails.")
-        self.assertEqual(self.pg.locator("#google .status.erro a").count(), 0)
+        self.sees("#google .status.error", "Essa conta do Google não tem o Gmail. Entre com a conta que recebe os e-mails.")
+        self.assertEqual(self.pg.locator("#google .status.error a").count(), 0)
         self.emails.check()
         self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.pg.wait_for_selector("#google .status.erro", state="detached")
+        self.pg.wait_for_selector("#google .status.error", state="detached")
 
     def test_o_servidor_que_recusa(self):
         self.with_emails()
@@ -322,8 +322,8 @@ class InConversation(FromScreen):
         self.arrives("m2", DUE_DATE)
         self.arrives("m3")
         self.open_(**kw)
-        self.pg.click('.cab-bts [data-a="conversas"]')
-        self.pg.click('#conv-corpo [data-a="conv-abrir"]')
+        self.pg.click('.header-bts [data-a="conversas"]')
+        self.pg.click('#conv-body [data-a="conv-abrir"]')
         self.pg.wait_for_selector('.ch-msg[data-gov="m3"]')
 
     def bts(self, mid):
@@ -341,19 +341,19 @@ class InConversation(FromScreen):
         self.arrives("m3")
         self.open_()
         # conta nas não lidas, sem trocar a conversa que estava aberta; aberta, elas estão lidas
-        self.pg.wait_for_function("document.querySelector('.cab-bts [data-a=\"conversas\"] .n-atras').textContent === '2'")
+        self.pg.wait_for_function("document.querySelector('.header-bts [data-a=\"conversas\"] .n-behind').textContent === '2'")
         self.assertEqual(self.pg.locator(".ch-msg").count(), 0)
-        self.pg.click('.cab-bts [data-a="conversas"]')
-        self.sees("#conv-corpo", "E-mails do governo")
-        self.pg.click('#conv-corpo [data-a="conv-abrir"]')
+        self.pg.click('.header-bts [data-a="conversas"]')
+        self.sees("#conv-body", "E-mails do governo")
+        self.pg.click('#conv-body [data-a="conv-abrir"]')
         self.pg.wait_for_selector('.ch-msg[data-gov="m3"]')
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.ch-msg .ch-bolha')].map(b => b.innerText.replace(/\\u00a0/g, ' ').split('\\n').filter(x => x.trim()))"),
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.ch-msg .ch-bubble')].map(b => b.innerText.replace(/\\u00a0/g, ' ').split('\\n').filter(x => x.trim()))"),
                          [["Recadastramento", "Órgão Exemplo (exemplo.gov.br), 25/12/2026", "Falta confirmar os dados.", "Até 31/01/2027", "Confira no site ou no aplicativo do órgão."],
                           ["IPVA do carro", "Órgão Exemplo (exemplo.gov.br), 25/12/2026", "O IPVA de 2027 está pronto para pagar.", "R$ 830,00, vence em 15/01/2027", "Confira no site ou no aplicativo do órgão."]])
         self.assertEqual((self.bts("m2"), self.bts("m3")), ([["Pôr no calendário", "", "false"], ["Dispensar", "", None]], [["Pôr nas contas", "", "false"], ["Dispensar", "", None]]))
         self.assertEqual(self.pg.locator(".ch-msg a").count(), 0, "nenhum link do e-mail")
         self.assertNotIn("golpe.com", self.pg.content())
-        self.pg.wait_for_function("document.querySelector('.cab-bts [data-a=\"conversas\"] .n-atras').hidden")
+        self.pg.wait_for_function("document.querySelector('.header-bts [data-a=\"conversas\"] .n-behind').hidden")
         self.when(lambda: not S.unread("u-ana"))
         self.assertEqual(S.unread("u-ana"), {})
         # a que chega com a conversa aberta aparece sozinha, com os botões
@@ -366,7 +366,7 @@ class InConversation(FromScreen):
         self.the_three()
         # o primeiro toque só pergunta, dizendo o que vai para onde
         self.plays("m3", "gov-pede")
-        self.assertEqual((self.text('[data-gov="m3"] .ch-outros > span').replace("\xa0", " "), [b[0] for b in self.bts("m3")], self.gas_stations), ("Pôr IPVA do carro nas contas do GerencIA: R$ 830,00, vence em 15/01/2027?", ["Não", "Sim"], {}))
+        self.assertEqual((self.text('[data-gov="m3"] .ch-others > span').replace("\xa0", " "), [b[0] for b in self.bts("m3")], self.gas_stations), ("Pôr IPVA do carro nas contas do GerencIA: R$ 830,00, vence em 15/01/2027?", ["Não", "Sim"], {}))
         self.plays("m3", "gov-nao")
         self.assertEqual((self.bts("m3")[0], self.gas_stations), (["Pôr nas contas", "", "false"], {}))
         self.plays("m3", "gov-pede")
@@ -378,7 +378,7 @@ class InConversation(FromScreen):
         self.assertEqual((len(colors), len(set(colors))), (2, 2), "o que já está lá fica marcado também na cor")
         # o mesmo botão tira, também com o Sim
         self.plays("m3", "gov-pede")
-        self.assertEqual(self.text('[data-gov="m3"] .ch-outros > span'), "Tirar IPVA do carro das contas do GerencIA?")
+        self.assertEqual(self.text('[data-gov="m3"] .ch-others > span'), "Tirar IPVA do carro das contas do GerencIA?")
         self.plays("m3", "gov-sim")
         self.notice("Tirado das contas")
         self.assertEqual((self.bts("m3")[0], self.gas_stations), (["Pôr nas contas", "", "false"], {}))
@@ -386,13 +386,13 @@ class InConversation(FromScreen):
     def test_por_no_calendario(self):
         self.the_three()
         self.plays("m2", "gov-pede")
-        self.assertEqual(self.text('[data-gov="m2"] .ch-outros > span'), "Pôr Recadastramento no calendário do CronologIA, em 31/01/2027?")
+        self.assertEqual(self.text('[data-gov="m2"] .ch-others > span'), "Pôr Recadastramento no calendário do CronologIA, em 31/01/2027?")
         self.plays("m2", "gov-sim")
         self.notice("Posto no calendário")
         self.assertEqual(self.bts("m2")[0], ["No calendário", "Tirar do calendário", "true"])
         self.assertEqual([(app, p["titulo"], p["data"]) for app, p in self.gas_stations.values()], [("cronologia", "Recadastramento", "2027-01-31")])
         self.plays("m2", "gov-pede")
-        self.assertEqual(self.text('[data-gov="m2"] .ch-outros > span'), "Tirar Recadastramento do calendário do CronologIA?")
+        self.assertEqual(self.text('[data-gov="m2"] .ch-others > span'), "Tirar Recadastramento do calendário do CronologIA?")
 
     def test_a_conta_sem_vencimento(self):
         self.the_apps(S)
@@ -400,10 +400,10 @@ class InConversation(FromScreen):
         self.arrives("m1", dict(IPVA, vencimento=""))
         self.open_()
         self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.pg.click('.cab-bts [data-a="conversas"]')
-        self.pg.click('#conv-corpo [data-a="conv-abrir"]')
+        self.pg.click('.header-bts [data-a="conversas"]')
+        self.pg.click('#conv-body [data-a="conv-abrir"]')
         self.plays("m1", "gov-pede")
-        self.assertEqual(self.text('[data-gov="m1"] .ch-outros > span').replace("\xa0", " "), "Pôr IPVA do carro nas contas do GerencIA: R$ 830,00, com a data de hoje?")
+        self.assertEqual(self.text('[data-gov="m1"] .ch-others > span').replace("\xa0", " "), "Pôr IPVA do carro nas contas do GerencIA: R$ 830,00, com a data de hoje?")
 
     def test_enquanto_o_app_recebe_e_quando_ele_recusa(self):
         self.the_three()
@@ -434,7 +434,7 @@ class InConversation(FromScreen):
     def test_a_mensagem_tocada_fica_no_lugar(self):
         """A conversa, ao ser redesenhada, vai para o fim: o toque numa mensagem de antes não pode levar a pessoa embora."""
         self.the_three(height=620)  # mais baixa, a barra de escrever cobre o Não, e quem rola é o Playwright
-        where = "document.querySelector('.ch-msg[data-gov=\"m2\"] .ch-bolha').getBoundingClientRect().top"
+        where = "document.querySelector('.ch-msg[data-gov=\"m2\"] .ch-bubble').getBoundingClientRect().top"
         self.pg.evaluate("window.scrollTo(0, 120)")
         before = self.pg.evaluate(where)
         for a in ("gov-pede", "gov-nao", "gov-pede", "gov-sim"):
@@ -516,11 +516,11 @@ class InConversation(FromScreen):
         self.emails.check()
         self.arrives("m1", air="mx.google.com; dmarc=fail header.from=exemplo.gov.br", subject="Multa: pague agora")
         self.open_()
-        self.pg.click('.cab-bts [data-a="conversas"]')
-        self.pg.click('#conv-corpo [data-a="conv-abrir"]')
-        self.pg.wait_for_selector(".ch-bolha.falso")
-        self.assertEqual(self.text(".ch-bolha.falso"), "Um e-mail que se diz do governo não passou na conferência do Gmail. Não abra os links desse e-mail.")
-        self.assertEqual((self.pg.locator(".ch-bolha.falso svg").count(), self.pg.locator("[data-gov] button").count(), "pague agora" in self.pg.content(), self.notices), (1, 0, False, []))
+        self.pg.click('.header-bts [data-a="conversas"]')
+        self.pg.click('#conv-body [data-a="conv-abrir"]')
+        self.pg.wait_for_selector(".ch-bubble.fake")
+        self.assertEqual(self.text(".ch-bubble.fake"), "Um e-mail que se diz do governo não passou na conferência do Gmail. Não abra os links desse e-mail.")
+        self.assertEqual((self.pg.locator(".ch-bubble.fake svg").count(), self.pg.locator("[data-gov] button").count(), "pague agora" in self.pg.content(), self.notices), (1, 0, False, []))
 
     def test_o_sim_de_uma_mudanca_continua(self):
         """O e-mail que chega depois não esconde o Sim e o Não do que a pessoa pediu na mesma conversa."""
@@ -558,7 +558,7 @@ class NoAI(FromScreen):
         S.save_config({"ia_on": False})
         self.arrives("m2", air="mx.google.com; dmarc=fail header.from=exemplo.gov.br", subject="Multa: pague agora")
         self.open_(waits="#gov-emails")
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.n-atras')].filter(x => !x.hidden).map(x => x.outerHTML)"), [])
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.n-behind')].filter(x => !x.hidden).map(x => x.outerHTML)"), [])
         self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#gov-emails [data-gov=\"m2\"] > span')].map(s => s.innerText.split('\\n').filter(x => x.trim()))"),
                          [["E-mail suspeito", "25/12/2026", "Um e-mail que se diz do governo não passou na conferência do Gmail. Não abra os links desse e-mail."]])
         self.assertEqual((self.pg.locator('#gov-emails [data-gov="m2"] button').all_inner_texts(), "pague agora" in self.pg.content()), (["Dispensar"], False))
@@ -620,7 +620,7 @@ class TheOtherTexts(FromScreen):
         S.save_config({"planilhas_on": False})
         says("Os e-mails do governo pararam: entre com o Google de novo.")
         self.pg.click('[data-a="ir-google"]')
-        self.sees("#google .status.erro", "O login do Google venceu.")
+        self.sees("#google .status.error", "O login do Google venceu.")
         # quem nunca permitiu o Gmail vê no cartão, e não no alto da tela
         S.EMAILS.do_change({"on": False})
         S.EMAILS.do_change({"on": True})
@@ -671,8 +671,8 @@ class TheOtherTexts(FromScreen):
         screen_list = [(name, lambda pg, m=m: (pg.evaluate(card, m), pg.wait_for_selector("#google .sub-op"))) for name, m in (("as duas chaves", {}), ("só os e-mails", {"so": True}), ("falta permitir", {"permitido": False}))]
         screen_list += [(name, lambda pg, a=a, s=s: (pg.evaluate(conversation, [item, *a]), pg.wait_for_selector(s))) for name, a, s in (("na conversa", (True, False), ".ch-msg [data-a=gov-pede]"), ("a pergunta", (True, True), "[data-a=gov-sim]"),
                                                                                                                             ("sem a IA", (False, False), "#gov-emails"))]
-        errors = Ruler(self.url, screen_list, is_ready="#app .cab-bts, #lado", outside=["Ana", "Beto", "Carla"], error=False,
-                      accepted=[(r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")]).measure()
+        errors = Ruler(self.url, screen_list, is_ready="#app .header-bts, #sidebar", outside=["Ana", "Beto", "Carla"], error=False,
+                      accepted=[(r"^toque: .*usage-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")]).measure()
         self.assertEqual(errors, [], "\n" + "\n".join(errors))
 
 

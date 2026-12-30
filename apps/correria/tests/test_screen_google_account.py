@@ -47,7 +47,7 @@ class FromScreen(InServer, Base):
 
     def rows(self):
         """O que cada linha de «No seu Google Drive» diz, sem o Abrir."""
-        return self.pg.evaluate("[...document.querySelectorAll('#google-arquivos li > span')].map(s => s.innerText.split('\\n').filter(x => x.trim()))")
+        return self.pg.evaluate("[...document.querySelectorAll('#google-files li > span')].map(s => s.innerText.split('\\n').filter(x => x.trim()))")
 
     def marked_items(self, group="Quais listas"):
         return self.pg.evaluate("g => [...document.querySelectorAll(`#google [role=\"group\"][aria-label=\"${g}\"] .chip[aria-pressed=\"true\"]`)].map(b => b.innerText.trim())", group)
@@ -66,10 +66,10 @@ class Enter(FromScreen):
         self.pg.click('[data-a="google-ligar"]')
         self.notice("Listas em planilhas ligadas")
         # os passos: o Modo pessoal em primeiro, e o caminho de quem já tem um projeto
-        steps = self.sees("#google .yt-saiba", "Uma vez só, com a sua conta pessoal do Google:", "No Modo pessoal do Google Cloud, escolha App para computador, aceite os termos e toque em Continuar.",
+        steps = self.sees("#google .yt-learn-more", "Uma vez só, com a sua conta pessoal do Google:", "No Modo pessoal do Google Cloud, escolha App para computador, aceite os termos e toque em Continuar.",
                          "Cole aqui o ID e a chave secreta que aparecem.", "deixe o app Em produção, para o login não vencer.")
         self.assertNotIn("Notebook", steps)
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google .yt-saiba a')].map(a => [a.innerText, a.href, a.target, a.rel.includes('noopener')])"),
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google .yt-learn-more a')].map(a => [a.innerText, a.href, a.target, a.rel.includes('noopener')])"),
                          [["Modo pessoal", "https://console.cloud.google.com/auth/overview/personal", "_blank", True], ["Credenciais", "https://console.cloud.google.com/apis/credentials", "_blank", True],
                           ["Público-alvo", "https://console.cloud.google.com/auth/audience", "_blank", True]])
         # sem os dois, diz o que falta e marca o campo vazio
@@ -84,8 +84,8 @@ class Enter(FromScreen):
         self.pg.click('[data-a="google-cliente"]')
         self.notice("ID do cliente salvo")
         self.sees("#google .status.manual", "Falta entrar com o Google")
-        self.sees("#google .yt-saiba", "Ative o Google Planilhas e o Google Drive no mesmo projeto.", "marque todas as caixas", "Se aparecer redirect_uri_mismatch: o cliente não é do tipo App para computador.")
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google .yt-saiba a')].map(a => a.href)"),
+        self.sees("#google .yt-learn-more", "Ative o Google Planilhas e o Google Drive no mesmo projeto.", "marque todas as caixas", "Se aparecer redirect_uri_mismatch: o cliente não é do tipo App para computador.")
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google .yt-learn-more a')].map(a => a.href)"),
                          [f"https://console.cloud.google.com/flows/enableapi?apiid={x}.googleapis.com" for x in ("sheets", "drive")])
         # o Entrar com o Google abre o consentimento numa aba, só com a permissão dos arquivos deste app
         with self.pg.context.expect_page() as new_one:
@@ -111,8 +111,8 @@ class Enter(FromScreen):
         for secret in (SECRET, CID, EMAIL, self.g.refresh, self.g.access):
             self.assertNotIn(secret, self.pg.content(), "nada do login na tela")
         # nada marcado de início, e sem o que ainda não tem uso
-        self.assertEqual((self.marked_items(), self.marked_items("Blocos do MemorIA"), self.pg.get_attribute("#google-resumo .sw", "aria-checked")), ([], [], "false"))
-        self.assertEqual(self.pg.locator('#google-hora, #google-arquivos, [data-a="google-atualizar"], [data-a="google-cada"]').count(), 0)
+        self.assertEqual((self.marked_items(), self.marked_items("Blocos do MemorIA"), self.pg.get_attribute("#google-summary .sw", "aria-checked")), ([], [], "false"))
+        self.assertEqual(self.pg.locator('#google-time, #google-files, [data-a="google-atualizar"], [data-a="google-cada"]').count(), 0)
 
     def test_falta_uma_permissao(self):
         """A pessoa desmarcou a caixa do Drive no Google: diz qual, e o login não fica pela metade."""
@@ -147,7 +147,7 @@ class Enter(FromScreen):
         S.save_config({"planilhas_on": True})
         with mock.patch.object(S.NB, "read", return_value={"client_id": CID, "client_secret": SECRET}):
             self.card()
-            self.sees("#google .yt-saiba", "Vale o ID do cliente que já está no Gemini Notebook.")
+            self.sees("#google .yt-learn-more", "Vale o ID do cliente que já está no Gemini Notebook.")
             self.assertEqual(self.pg.locator('#f-g-id, [data-a="google-esquecer"]').count(), 0, "não pede de novo, e o de lá não se apaga daqui")
             self.pg.click('[data-a="google-outro"]')  # Usar outro ID do cliente
             self.pg.wait_for_selector("#f-g-id")
@@ -175,7 +175,7 @@ class Enter(FromScreen):
         self.pg.wait_for_selector("#f-g-end")
         self.pg.evaluate("semCorte.conferir(document)")
         self.pg.wait_for_timeout(100)
-        bts = self.pg.evaluate("""() => [...document.querySelectorAll('#google .dados-acoes .btn')].map(b => { const r = b.getBoundingClientRect(), i = b.querySelector('svg');
+        bts = self.pg.evaluate("""() => [...document.querySelectorAll('#google .data-actions .btn')].map(b => { const r = b.getBoundingClientRect(), i = b.querySelector('svg');
             return [Math.round(r.height), Math.round(r.width), i && i.getClientRects().length > 0, getComputedStyle(b).fontSize]; })""")
         self.assertEqual((len(bts), {x[0] for x in bts}, len({x[1] for x in bts}), {x[2] for x in bts}, {x[3] for x in bts}), (3, {50}, 1, {True}, {"15px"}), bts)
         self.pg.fill("#f-g-end", "https://exemplo.com")
@@ -201,21 +201,21 @@ class Lists(FromScreen):
         self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google [aria-label=\"Quais listas\"] .chip')].map(b => b.innerText.trim())"),
                          ["Lançamentos", "Investimentos", "Itens da casa", "Lista de compras", "Tarefas", "Agenda"])
         self.play_list("lancamentos")
-        self.pg.wait_for_selector("#google-arquivos li")
+        self.pg.wait_for_selector("#google-files li")
         self.assertEqual((self.marked_items(), self.rows()), (["Lançamentos"], [["Lançamentos", "Atualizada hoje às 15:00"]]))
-        a = self.pg.locator("#google-arquivos a.btn")
+        a = self.pg.locator("#google-files a.btn")
         self.assertEqual((a.inner_text().strip(), a.get_attribute("aria-label"), a.get_attribute("target"), a.get_attribute("rel")),
                          ("Abrir", "Abrir Lançamentos no Google", "_blank", "noopener noreferrer"))
         self.assertRegex(a.get_attribute("href"), r"^https://docs\.google\.com/spreadsheets/d/arquivo-inventado-1/edit#gid=\d+$")
         self.play_list("agenda")
-        self.pg.wait_for_function("document.querySelectorAll('#google-arquivos li').length === 2")
+        self.pg.wait_for_function("document.querySelectorAll('#google-files li').length === 2")
         self.play_list("resumo")
-        self.pg.wait_for_function("document.querySelectorAll('#google-arquivos li').length === 3")
+        self.pg.wait_for_function("document.querySelectorAll('#google-files li').length === 3")
         self.assertEqual(self.rows()[2], ["Resumo do mês", "Atualizado hoje às 15:00"])
-        self.assertRegex(self.pg.locator("#google-arquivos a.btn").nth(2).get_attribute("href"), r"^https://docs\.google\.com/document/d/")
+        self.assertRegex(self.pg.locator("#google-files a.btn").nth(2).get_attribute("href"), r"^https://docs\.google\.com/document/d/")
         # o mesmo toque tira: sai daqui, e a planilha fica no Drive
         self.play_list("lancamentos")
-        self.pg.wait_for_function("document.querySelectorAll('#google-arquivos li').length === 2")
+        self.pg.wait_for_function("document.querySelectorAll('#google-files li').length === 2")
         self.assertEqual(self.marked_items(), ["Agenda"])
         self.assertIn("Casa — Lançamentos", [x["name"] for x in self.g.files.values() if not x["trashed"]])
         # pelo teclado o foco segue no botão que se tocou
@@ -229,12 +229,12 @@ class Lists(FromScreen):
         self.is_enabled()
         self.card()
         self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google .chip')].map(b => b.innerText.trim())"), ["Tarefas"])
-        self.assertEqual(self.pg.locator("#google-blocos").count(), 0, "sem o MemorIA, sem os blocos")
+        self.assertEqual(self.pg.locator("#google-blocks").count(), 0, "sem o MemorIA, sem os blocos")
 
     def test_sem_app_nenhum(self):
         self.is_enabled()
         self.card()
-        self.sees("#google .campo", "Nenhum módulo ligado tem uma lista.")
+        self.sees("#google .form-field", "Nenhum módulo ligado tem uma lista.")
         self.assertEqual(self.pg.locator("#google .chip").count(), 0)
 
     def test_os_blocos_do_memoria(self):
@@ -248,18 +248,18 @@ class Lists(FromScreen):
         self.card(before=lambda pg: pg.route("**/api/google/blocos", blocks))
         # não veio a lista: os marcados seguem à vista (dá para desmarcar)
         self.assertEqual(self.marked_items("Blocos do MemorIA"), ["Mercado"])
-        self.assertNotIn("Um documento para cada.", self.sees("#google-blocos", "O MemorIA não respondeu agora.", "Tentar de novo"))  # e diz que faltam os outros
+        self.assertNotIn("Um documento para cada.", self.sees("#google-blocks", "O MemorIA não respondeu agora.", "Tentar de novo"))  # e diz que faltam os outros
         failure.append(False)
-        self.pg.click("#google-blocos button:not(.chip)")
+        self.pg.click("#google-blocks button:not(.chip)")
         self.pg.wait_for_selector('#google [data-v="bloco:b2"]')
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google-blocos .chip')].map(b => b.innerText.trim())"), ["Receitas da Carla <3", "Mercado"], "o que saiu de lá fica no fim")
-        self.sees("#google-blocos", "Um documento para cada.")
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#google-blocks .chip')].map(b => b.innerText.trim())"), ["Receitas da Carla <3", "Mercado"], "o que saiu de lá fica no fim")
+        self.sees("#google-blocks", "Um documento para cada.")
         self.play_list("bloco:b2")
-        self.pg.wait_for_function("document.querySelectorAll('#google-arquivos li').length === 2")
+        self.pg.wait_for_function("document.querySelectorAll('#google-files li').length === 2")
         self.assertEqual(self.marked_items("Blocos do MemorIA"), ["Receitas da Carla <3", "Mercado"])
         self.assertEqual(self.rows()[1], ["Receitas da Carla <3", "Atualizado hoje às 15:00"])
         self.play_list("bloco:b1")
-        self.pg.wait_for_function("document.querySelectorAll('#google-blocos .chip').length === 1")
+        self.pg.wait_for_function("document.querySelectorAll('#google-blocks .chip').length === 1")
 
     def test_os_blocos_que_nao_vieram(self):
         self.the_apps(S)
@@ -268,15 +268,15 @@ class Lists(FromScreen):
         def blocks(route):
             route.fulfill(status=502, json={"erro": "O MemorIA não respondeu agora. Tente de novo."}) if failure.pop() else route.fulfill(json={"blocos": []})
         self.card(before=lambda pg: pg.route("**/api/google/blocos", blocks))
-        self.sees("#google-blocos", "O MemorIA não respondeu agora.", "Tentar de novo")
-        self.pg.click('#google-blocos [data-a="tentar"], #google-blocos button')
-        self.sees("#google-blocos", "Nenhum bloco.")
+        self.sees("#google-blocks", "O MemorIA não respondeu agora.", "Tentar de novo")
+        self.pg.click('#google-blocks [data-a="tentar"], #google-blocks button')
+        self.sees("#google-blocks", "Nenhum bloco.")
 
     def test_procurando_os_blocos(self):
         self.the_apps(S)
         self.is_enabled()
         self.card(before=lambda pg: pg.route("**/api/google/blocos", lambda route: None))  # a resposta que não chega
-        self.sees("#google-blocos", "Procurando os blocos…")
+        self.sees("#google-blocks", "Procurando os blocos…")
 
     def test_o_tempo_e_o_horario(self):
         self.the_apps(S)
@@ -285,31 +285,31 @@ class Lists(FromScreen):
         group = '#google [data-a="google-cada"]'
         self.assertEqual(self.pg.evaluate("s => [...document.querySelectorAll(s)].map(b => [b.innerText.trim(), b.getAttribute('aria-checked')])", group),
                          [["Todo dia", "true"], ["Toda semana", "false"], ["Só quando eu pedir", "false"], ["Outro", "false"]])
-        self.assertEqual((self.pg.input_value("#google-hora"), self.text(".campo:has(> #google-hora) .dica")), ("06:00", "Próxima vez: amanhã às 06:00."))
-        self.pg.select_option("#google-hora", "21:30")
+        self.assertEqual((self.pg.input_value("#google-time"), self.text(".form-field:has(> #google-time) .tip-text")), ("06:00", "Próxima vez: amanhã às 06:00."))
+        self.pg.select_option("#google-time", "21:30")
         self.notice("As planilhas atualizam às 21:30")
-        self.sees(".campo:has(> #google-hora)", "Próxima vez: hoje às 21:30.")
+        self.sees(".form-field:has(> #google-time)", "Próxima vez: hoje às 21:30.")
         self.pg.click(group + '[data-v="7"]')
         self.notice("As listas atualizam toda semana")
         self.assertEqual(self.plan.choices()["cada"], 7)
         # o Outro: só abre o campo; fora do limite, diz e não grava
         self.pg.click(group + '[data-v="outro"]')
-        self.pg.fill("#tempo-google_cada", "400")
-        self.pg.click("#tempo-google_cada-ok")
+        self.pg.fill("#time-google_cada", "400")
+        self.pg.click("#time-google_cada-ok")
         self.notice("De 1 a 365 dias.")
         self.assertEqual(self.plan.choices()["cada"], 7)
-        self.pg.fill("#tempo-google_cada", "10")
-        self.pg.click("#tempo-google_cada-ok")
+        self.pg.fill("#time-google_cada", "10")
+        self.pg.click("#time-google_cada-ok")
         self.notice("As listas atualizam a cada 10 dias")
-        self.assertEqual((self.plan.choices()["cada"], self.pg.input_value("#tempo-google_cada")), (10, "10"))
-        self.assertEqual(self.text(".campo:has(> #google-hora) .dica"), "Próxima vez: hoje às 21:30.", "a primeira é a de hoje; as outras, de 10 em 10 dias")
+        self.assertEqual((self.plan.choices()["cada"], self.pg.input_value("#time-google_cada")), (10, "10"))
+        self.assertEqual(self.text(".form-field:has(> #google-time) .tip-text"), "Próxima vez: hoje às 21:30.", "a primeira é a de hoje; as outras, de 10 em 10 dias")
         self.plan._write_state(dict(self.plan.state(), volta="2026-12-25"))
         self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.sees(".campo:has(> #google-hora)", "Próxima vez: 04/01 às 21:30.")
+        self.sees(".form-field:has(> #google-time)", "Próxima vez: 04/01 às 21:30.")
         # só quando eu pedir: sem horário
         self.pg.click(group + '[data-v="0"]')
         self.notice("As listas atualizam só quando você pedir")
-        self.assertEqual((self.plan.choices()["cada"], self.pg.locator("#google-hora").count()), (0, 0))
+        self.assertEqual((self.plan.choices()["cada"], self.pg.locator("#google-time").count()), (0, 0))
         self.pg.click(group + '[data-v="1"]')
         self.notice("As listas atualizam todo dia")
 
@@ -320,7 +320,7 @@ class Lists(FromScreen):
         self.card()
         self.pg.set_viewport_size({"width": 1280, "height": 900})
         self.pg.click('#google [data-a="google-cada"][data-v="outro"]')
-        self.pg.fill("#tempo-google_cada", "5")
+        self.pg.fill("#time-google_cada", "5")
         with mock.patch.object(self.plan, "ask_for") as ask_for:
             self.pg.keyboard.press("F4")
             self.notice("As listas atualizam a cada 5 dias")
@@ -355,14 +355,14 @@ class Lists(FromScreen):
         self.assertEqual(rows["Mercado"], ["Atualizado hoje às 15:00", "Não achei o documento de antes: este é novo."])
         self.assertIn("Falta a <b>lista</b>.", rows["Lista de compras"][1], "o texto do app, escapado")
         self.assertIn("Ativar a API", rows["Lançamentos"][1])
-        self.assertEqual(self.pg.get_attribute("#google-arquivos small.erro a", "href"), "https://console.cloud.google.com/flows/enableapi?apiid=sheets.googleapis.com")
-        self.assertEqual(self.pg.locator('#google-arquivos a.btn').count(), 4, "com erro, a de antes abre do mesmo jeito")
-        self.contrast("#google-arquivos small", "#google-arquivos small.erro", "#google .dica", "#google .status", "#google .chip")
+        self.assertEqual(self.pg.get_attribute("#google-files small.error a", "href"), "https://console.cloud.google.com/flows/enableapi?apiid=sheets.googleapis.com")
+        self.assertEqual(self.pg.locator('#google-files a.btn').count(), 4, "com erro, a de antes abre do mesmo jeito")
+        self.contrast("#google-files small", "#google-files small.error", "#google .tip-text", "#google .status", "#google .chip")
         # o Google fora do ar: vai sozinho na próxima volta
         self.home["economia"]["lista"] = "Lista de compras vazia."
         self.g.errors = [(503, {}), (503, {}), (503, {}), (503, {}), (503, {}), (503, {})]
         self.pg.click('[data-a="google-atualizar"]')
-        self.pg.wait_for_function("/Tento de novo sozinho\\./.test(document.querySelector('#google-arquivos').innerText)")
+        self.pg.wait_for_function("/Tento de novo sozinho\\./.test(document.querySelector('#google-files').innerText)")
 
     def test_sair_da_conta(self):
         self.the_apps(S)
@@ -394,11 +394,11 @@ class LoginExpired(FromScreen):
         self.pg.evaluate("localStorage.setItem('correria-fechadas', JSON.stringify(['Conta do Google']))")
         self.reload()  # com o cartão fechado neste aparelho, ele abre
         self.pg.click('[data-a="ir-google"]')
-        self.pg.wait_for_selector("#google:not(.fechada) .status.erro")
-        self.assertIn("Entre com o Google de novo", self.text("#google .status.erro"))
+        self.pg.wait_for_selector("#google:not(.folded) .status.error")
+        self.assertIn("Entre com o Google de novo", self.text("#google .status.error"))
         self.assertLess(self.pg.evaluate("document.querySelector('#google').getBoundingClientRect().top"), 400, "já no cartão")
         for t in ("Ative o Google Planilhas", "redirect_uri_mismatch"):
-            self.assertNotIn(t, self.text("#google .yt-saiba"), "já funcionou uma vez")
+            self.assertNotIn(t, self.text("#google .yt-learn-more"), "já funcionou uma vez")
         # entrou de novo: a linha some e as listas seguem na mesma planilha
         with self.pg.context.expect_page() as new_one:
             self.pg.click('[data-a="google-login"]')
@@ -407,7 +407,7 @@ class LoginExpired(FromScreen):
         new_one.value.close()
         self.pg.click('[data-a="google-concluir"]')
         self.notice("Conta do Google conectada")
-        self.pg.wait_for_selector("#google-arquivos li")
+        self.pg.wait_for_selector("#google-files li")
         self.assertEqual(len([a for a in self.g.files.values() if a["name"] == "Casa — Tarefas"]), 1)
         self.reload()
         self.pg.wait_for_selector("#ch-txt")
@@ -416,8 +416,8 @@ class LoginExpired(FromScreen):
     def test_nos_graficos_e_sumir_com_a_chave_desligada(self):
         self.expired()
         self.open_()
-        self.pg.click('.cab-bts [data-a="mais"]')
-        self.pg.click('.mais-menu [data-a="tela-agora"]')
+        self.pg.click('.header-bts [data-a="mais"]')
+        self.pg.click('.more-list [data-a="tela-agora"]')
         self.pg.wait_for_selector('[data-a="ir-google"]')
         S.save_config({"planilhas_on": False})
         self.reload()
@@ -486,9 +486,9 @@ class ConnectionRequest(FromScreen):
             pg.add_init_script("Element.prototype.requestFullscreen = function () { return Promise.resolve(); };")
         self.open_(before=before, width=1440, height=900)
         self.pg.click('[data-a="cheia"]')
-        self.pg.wait_for_selector("body.cheia.cab-painel.recolhida #painel", state="attached")
-        self.pg.frame_locator("#painel").locator("#conv").click()
-        self.pg.wait_for_selector("body.cab-painel:not(.recolhida):not(.espera-lugar) #ch-txt")
+        self.pg.wait_for_selector("body.full-screen.header-panel.collapsed #wall-panel", state="attached")
+        self.pg.frame_locator("#wall-panel").locator("#conv").click()
+        self.pg.wait_for_selector("body.header-panel:not(.collapsed):not(.waiting-place) #ch-txt")
         self.pg.wait_for_function("() => { const l = document.querySelector('#ch-lista'); return l.scrollHeight - l.scrollTop - l.clientHeight < 2; }")
         r = self.pg.evaluate(self.WHERE)
         self.assertGreaterEqual(min(r["acima"], r["abaixo"]), 0, r)
@@ -570,7 +570,7 @@ class TheOtherTexts(FromScreen):
     def test_os_passos_do_gemini_notebook(self):
         S.save_config({"notebook_on": True})
         self.card()
-        steps = self.pg.evaluate("[...document.querySelectorAll('#notebook .yt-saiba li')].map(x => x.innerText.trim())")
+        steps = self.pg.evaluate("[...document.querySelectorAll('#notebook .yt-learn-more li')].map(x => x.innerText.trim())")
         self.assertEqual([p.split(" ")[0] for p in steps], ["Abra", "No", "Cole"])
         self.assertIn("Modo pessoal", steps[1])
         # o Ative vem com o login, depois do Salvar: o projeto só existe depois do Modo pessoal
@@ -579,9 +579,9 @@ class TheOtherTexts(FromScreen):
         self.reload()
         self.options("apps")
         self.pg.wait_for_selector("#f-nb-end")
-        steps = self.pg.evaluate("[...document.querySelectorAll('#notebook .yt-saiba li')].map(x => x.innerText.trim())")
+        steps = self.pg.evaluate("[...document.querySelectorAll('#notebook .yt-learn-more li')].map(x => x.innerText.trim())")
         self.assertEqual([p.split(" ")[0] for p in steps], ["Ative", "Toque", "No"])
-        activate = '#notebook .yt-saiba a[href="https://console.cloud.google.com/flows/enableapi?apiid=notebook.googleapis.com"]'
+        activate = '#notebook .yt-learn-more a[href="https://console.cloud.google.com/flows/enableapi?apiid=notebook.googleapis.com"]'
         self.assertEqual(self.pg.locator(activate).count(), 1)
         # Quem pulou o Ative entra na conta, e o Google nega a lista: os passos voltam, com o link, até ela vir
         failure = [False, True]
@@ -594,10 +594,10 @@ class TheOtherTexts(FromScreen):
         self.sees("#notebook", "Conectado · escolha o notebook")
         self.assertEqual(self.pg.locator(activate).count(), 0)
         self.pg.click('[data-a="nb-lista"]')
-        self.sees("#notebook .yt-saiba", "Ative a API do Gemini Notebook no mesmo projeto.", "Toque em Ver meus notebooks.")
+        self.sees("#notebook .yt-learn-more", "Ative a API do Gemini Notebook no mesmo projeto.", "Toque em Ver meus notebooks.")
         self.assertEqual(self.pg.locator(activate).count(), 1)
         self.pg.click('[data-a="nb-lista"]')
-        self.sees("#nb-lista", "Casa")
+        self.sees("#nb-list", "Casa")
         self.assertEqual(self.pg.locator(activate).count(), 0)
 
     def test_a_regua(self):
@@ -611,8 +611,8 @@ class TheOtherTexts(FromScreen):
         states = (("com as listas", None), ("falta entrar", {"conectado": False}), ("venceu", {"conectado": False, "vencido": "O login do Google venceu. Entre com o Google de novo."}),
                    ("os passos", {"conectado": False, "vencido": "", "cliente": "", "tem_notebook": True}))
         screen_list = [(name, lambda pg, e=e: (pg.evaluate(goes, e), pg.wait_for_selector("#google .sub-op"))) for name, e in states]
-        errors = Ruler(self.url, screen_list, is_ready="#app .cab-bts, #lado", outside=["Ana", "Beto"], error=False,
-                      accepted=[(r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")]).measure()
+        errors = Ruler(self.url, screen_list, is_ready="#app .header-bts, #sidebar", outside=["Ana", "Beto"], error=False,
+                      accepted=[(r"^toque: .*usage-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")]).measure()
         self.assertEqual(errors, [], "\n" + "\n".join(errors))
 
 

@@ -25,10 +25,10 @@ KINDS = [{"catalogo": 3}, {}, {"fala": 2, "foto": 3}, {"busca": 1}, {}, {"foto":
 OPENAI = {"entity_id": "ai_task.openai_ai_task", "state": "unknown", "attributes": {"friendly_name": "OpenAI AI Task", "supported_features": 3}}
 CLAUDE = {"entity_id": "ai_task.claude_ai_task", "state": "unknown", "attributes": {"friendly_name": "Claude AI Task", "supported_features": 3}}
 # O resumo dos Últimos pedidos (como o do CorrerIA) e a seta girada 90° com ele aberto
-SUMMARY = """(() => { const s = document.querySelector('#p-usage .uso-ult summary'), c = getComputedStyle(s), i = s.querySelectorAll('svg');
+SUMMARY = """(() => { const s = document.querySelector('#p-usage .usage-last summary'), c = getComputedStyle(s), i = s.querySelectorAll('svg');
   return [c.display, c.listStyleType, c.fontWeight, i.length, i[0].innerHTML.includes('m9 18 6-6-6-6'), i[1].innerHTML.includes('M12 7v5l3 2'),
           getComputedStyle(i[0]).transform]; })()"""
-ROTATED = """() => { const m = getComputedStyle(document.querySelector('#p-usage .uso-ult summary svg')).transform.match(/matrix\\(([^,]+), ([^,]+), ([^,]+)/);
+ROTATED = """() => { const m = getComputedStyle(document.querySelector('#p-usage .usage-last summary svg')).transform.match(/matrix\\(([^,]+), ([^,]+), ([^,]+)/);
   return !!m && Math.abs(+m[1]) < 1e-6 && Math.abs(+m[2] - 1) < 1e-6 && Math.abs(+m[3] + 1) < 1e-6; }"""
 
 
@@ -57,15 +57,15 @@ NAMES = {"foto": "Digitalizar com IA", "busca": "Buscar foto na internet", "chat
 # as partes do cartão, na ordem, e os vãos: o título de cada parte, a lista de tipos (nada encosta nela), as notas, os quadros
 # e as linhas do custo
 PARTS = """(() => { const s = document.querySelector('#p-usage [data-slot="usage"]'), cs = (e) => getComputedStyle(e);
-  const notas = [...s.querySelectorAll('.uso-nota')];
-  return { ordem: [...s.querySelectorAll('.uso-hist > *, .uso-cons > *')].map((e) => e.className), secs: [...s.querySelectorAll('.uso-sec')].map((e) => [e.textContent.trim(), cs(e).marginTop, cs(e).marginBottom, cs(e).fontWeight, !!e.querySelector('svg')]),
+  const notas = [...s.querySelectorAll('.usage-remark')];
+  return { ordem: [...s.querySelectorAll('.usage-hist > *, .usage-cons > *')].map((e) => e.className), secs: [...s.querySelectorAll('.usage-sec')].map((e) => [e.textContent.trim(), cs(e).marginTop, cs(e).marginBottom, cs(e).fontWeight, !!e.querySelector('svg')]),
     notas: notas.map((n, i) => [cs(n).marginTop, cs(n).fontSize]),
-    ult: cs(s.querySelector('.uso-ult')).marginTop,
-    quadros: [...s.querySelectorAll('.uso-tile.din')].map((t) => [t.querySelector('.k').textContent, t.querySelector('.v').textContent, (t.querySelector('.s') || {}).textContent || '', cs(t.querySelector('.v')).fontSize, cs(t.querySelector('.v')).whiteSpace]),
-    linhas: [...s.querySelectorAll('.uso-custo li')].map((li) => [li.querySelector('b').textContent, li.querySelector('.v').textContent, li.querySelector('.t').textContent]),
+    ult: cs(s.querySelector('.usage-last')).marginTop,
+    quadros: [...s.querySelectorAll('.usage-tile.money-tile')].map((t) => [t.querySelector('.k').textContent, t.querySelector('.v').textContent, (t.querySelector('.s') || {}).textContent || '', cs(t.querySelector('.v')).fontSize, cs(t.querySelector('.v')).whiteSpace]),
+    linhas: [...s.querySelectorAll('.usage-cost li')].map((li) => [li.querySelector('b').textContent, li.querySelector('.v').textContent, li.querySelector('.t').textContent]),
     jeito: (li => [cs(li).display, cs(li).paddingTop, cs(li).paddingBottom, cs(li).borderTopWidth, cs(li).fontSize, cs(li.querySelector('.v')).whiteSpace, cs(li.querySelector('.v')).textAlign,
       Math.abs(li.querySelector('.t').getBoundingClientRect().width - li.getBoundingClientRect().width) < 1,
-      li.querySelector('b').getBoundingClientRect().left < li.querySelector('.v').getBoundingClientRect().left])(s.querySelector('.uso-custo li')) }; })()"""
+      li.querySelector('b').getBoundingClientRect().left < li.querySelector('.v').getBoundingClientRect().left])(s.querySelector('.usage-cost li')) }; })()"""
 
 
 def iso(t):
@@ -127,56 +127,56 @@ async def body(r, p):
 
     async def panel():
         await r.open(pg, "#/config/integracoes", ".more-tabs")
-        await pg.wait_for_selector(".uso-tiles", timeout=10000)
+        await pg.wait_for_selector(".usage-tiles", timeout=10000)
 
-    async def help_text():  # Cada nota no seu parágrafo (.uso-nota, como no CorrerIA)
-        return " | ".join(await pg.evaluate("[...document.querySelectorAll('#p-usage .uso-nota')].map(p => p.textContent.replace(/\\s+/g, ' ').trim())"))
+    async def help_text():  # Cada nota no seu parágrafo (.usage-remark, como no CorrerIA)
+        return " | ".join(await pg.evaluate("[...document.querySelectorAll('#p-usage .usage-remark')].map(p => p.textContent.replace(/\\s+/g, ' ').trim())"))
 
     # -- sem uso ainda
     await panel()
-    r.eq(await pg.evaluate("[...document.querySelectorAll('.uso-tile .v')].map(e => e.textContent)"), ["0", "0", "0"], "sem uso: zero hoje, em 7 dias e no mês")
-    r.eq(await pg.locator(".uso-tipos").count(), 0, "sem uso: sem a lista de tipos")
-    await pg.click(".uso-ult summary")
-    r.eq((await pg.text_content(".uso-ult li")).strip(), "Nenhum pedido.", "sem uso: Nenhum pedido")
-    r.eq(txt(await pg.text_content(".uso-ult summary")), "Últimos pedidos", "1.186.0: sem pedidos, sem o número")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('.usage-tile .v')].map(e => e.textContent)"), ["0", "0", "0"], "sem uso: zero hoje, em 7 dias e no mês")
+    r.eq(await pg.locator(".usage-kinds").count(), 0, "sem uso: sem a lista de tipos")
+    await pg.click(".usage-last summary")
+    r.eq((await pg.text_content(".usage-last li")).strip(), "Nenhum pedido.", "sem uso: Nenhum pedido")
+    r.eq(txt(await pg.text_content(".usage-last summary")), "Últimos pedidos", "1.186.0: sem pedidos, sem o número")
 
     # -- uma semana de uso (OpenAI)
     ha.states = ha.states + [OPENAI]
     now = write("ai_task.openai_ai_task")
     await panel()
-    tiles = await pg.evaluate("[...document.querySelectorAll('.uso-tile')].map(t => [t.querySelector('.k').textContent, t.querySelector('.v').textContent, t.querySelector('.s').textContent])")
+    tiles = await pg.evaluate("[...document.querySelectorAll('.usage-tile')].map(t => [t.querySelector('.k').textContent, t.querySelector('.v').textContent, t.querySelector('.s').textContent])")
     month = sum(n for k, n in enumerate(CALLS) if day(6 - k, now)[:7] == day(0, now)[:7])
     r.eq([t[:2] for t in tiles], [["Hoje", "4"], ["7 dias", "15"], ["Este mês", str(month)]], "chamadas de hoje, dos 7 dias e do mês")
     r.eq([tiles[0][2], tiles[1][2]], ["≈ 5 mil tokens", "1 recusado pelo limite"], "hoje: tokens estimados; 7 dias: o recusado pelo limite")
-    heights = await pg.evaluate("[...document.querySelectorAll('.uso-bar i')].map(i => i.style.height)")
+    heights = await pg.evaluate("[...document.querySelectorAll('.usage-bar i')].map(i => i.style.height)")
     r.eq(heights, ["60%", "0%", "100%", "20%", "0%", "40%", "80%"], "uma barra por dia, do tamanho das chamadas (o maior dia é a barra cheia)")
-    r.eq(await pg.evaluate("[...document.querySelectorAll('.uso-dias span')].map(s => s.textContent)"),
+    r.eq(await pg.evaluate("[...document.querySelectorAll('.usage-day-count span')].map(s => s.textContent)"),
          [WEEKDAY[(datetime.strptime(day(i, now), "%Y-%m-%d").weekday() + 1) % 7] for i in range(6, 0, -1)] + ["hoje"], "embaixo, o dia da semana; o último é hoje")
-    r.eq(await pg.get_attribute(".uso-bar:last-child", "aria-pressed"), "true", "hoje vem escolhido")
-    r.eq(" ".join((await pg.text_content(".uso-cap")).split()), "Hoje: 4 pedidos.", "e a legenda diz o de hoje")
-    r.eq(await pg.get_attribute(".uso-chart", "aria-label"), "Pedidos à IA nos últimos 7 dias", "1.186.0: pedidos, não chamadas")
-    await pg.locator(".uso-bar").nth(2).click()
-    r.eq(" ".join((await pg.text_content(".uso-cap")).split()), f"{label(day(4, now))}: 5 pedidos, 1 com erro, 1 recusado pelo limite.", "tocar num dia mostra os pedidos, o erro e o recusado pelo limite")
-    r.eq(await pg.evaluate("[...document.querySelectorAll('.uso-bar')].map(b => b.getAttribute('aria-pressed'))"),
+    r.eq(await pg.get_attribute(".usage-bar:last-child", "aria-pressed"), "true", "hoje vem escolhido")
+    r.eq(" ".join((await pg.text_content(".usage-cap")).split()), "Hoje: 4 pedidos.", "e a legenda diz o de hoje")
+    r.eq(await pg.get_attribute(".usage-chart", "aria-label"), "Pedidos à IA nos últimos 7 dias", "1.186.0: pedidos, não chamadas")
+    await pg.locator(".usage-bar").nth(2).click()
+    r.eq(" ".join((await pg.text_content(".usage-cap")).split()), f"{label(day(4, now))}: 5 pedidos, 1 com erro, 1 recusado pelo limite.", "tocar num dia mostra os pedidos, o erro e o recusado pelo limite")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('.usage-bar')].map(b => b.getAttribute('aria-pressed'))"),
          ["false", "false", "true", "false", "false", "false", "false"], "e só ele fica marcado")
-    await pg.locator(".uso-bar").nth(1).click()
-    r.eq(" ".join((await pg.text_content(".uso-cap")).split()), f"{label(day(5, now))}: 0 pedidos.", "um dia sem uso: 0 pedidos")
+    await pg.locator(".usage-bar").nth(1).click()
+    r.eq(" ".join((await pg.text_content(".usage-cap")).split()), f"{label(day(5, now))}: 0 pedidos.", "um dia sem uso: 0 pedidos")
     # Sem a lista dos tipos da semana
-    r.eq(await pg.locator(".uso-tipos").count(), 0, "1.206.0: sem o Em 7 dias")
-    r.eq(await pg.evaluate("document.querySelector('.uso-ult').open"), False, "Últimos pedidos começa fechado")
-    # O último do cartão, depois da nota; a seta (que gira ao abrir) e o relógio do CorrerIA 1.212.0: o histórico numa coluna (.uso-hist) e os
-    # Últimos pedidos na outra (.uso-cons); no celular, um embaixo do outro
-    r.eq(await pg.evaluate("(d => [d.parentElement.className, d.parentElement.previousElementSibling.className, d.parentElement.previousElementSibling.lastElementChild.className, d.nextElementSibling])(document.querySelector('#p-usage .uso-ult'))"),
-         ["uso-cons", "uso-hist", "uso-onde", None], "Últimos pedidos: o último do cartão, logo depois das notas")
-    r.eq(await pg.evaluate("(d => [d.open, d.querySelector('summary').textContent.trim()])(document.querySelector('#p-usage .uso-onde'))"),
+    r.eq(await pg.locator(".usage-kinds").count(), 0, "1.206.0: sem o Em 7 dias")
+    r.eq(await pg.evaluate("document.querySelector('.usage-last').open"), False, "Últimos pedidos começa fechado")
+    # O último do cartão, depois da nota; a seta (que gira ao abrir) e o relógio do CorrerIA 1.212.0: o histórico numa coluna (.usage-hist) e os
+    # Últimos pedidos na outra (.usage-cons); no celular, um embaixo do outro
+    r.eq(await pg.evaluate("(d => [d.parentElement.className, d.parentElement.previousElementSibling.className, d.parentElement.previousElementSibling.lastElementChild.className, d.nextElementSibling])(document.querySelector('#p-usage .usage-last'))"),
+         ["usage-cons", "usage-hist", "usage-where", None], "Últimos pedidos: o último do cartão, logo depois das notas")
+    r.eq(await pg.evaluate("(d => [d.open, d.querySelector('summary').textContent.trim()])(document.querySelector('#p-usage .usage-where'))"),
          [False, "Onde ver o consumo e o saldo"], "as notas na dobra Onde ver, fechada de início")
-    r.eq(txt(await pg.text_content(".uso-ult summary")), "Últimos pedidos (5)", "com o número entre parênteses")
+    r.eq(txt(await pg.text_content(".usage-last summary")), "Últimos pedidos (5)", "com o número entre parênteses")
     r.eq(await pg.evaluate(SUMMARY), ["inline-flex", "none", "600", 2, True, True, "none"], "a seta e o relógio do CorrerIA, sem o triângulo")
-    await pg.click(".uso-ult summary")
+    await pg.click(".usage-last summary")
     await pg.wait_for_function(ROTATED)
-    await pg.locator(".uso-bar").nth(2).click()
-    r.eq(await pg.evaluate("document.querySelector('.uso-ult').open"), True, "tocar num dia redesenha o cartão: os Últimos pedidos continuam abertos")
-    rows = await pg.evaluate("[...document.querySelectorAll('.uso-ult li')].map(li => [li.querySelector('b').textContent, li.querySelector('span').textContent, (li.querySelector('.r-erro') || {}).textContent || '', li.querySelector('.t').textContent])")
+    await pg.locator(".usage-bar").nth(2).click()
+    r.eq(await pg.evaluate("document.querySelector('.usage-last').open"), True, "tocar num dia redesenha o cartão: os Últimos pedidos continuam abertos")
+    rows = await pg.evaluate("[...document.querySelectorAll('.usage-last li')].map(li => [li.querySelector('b').textContent, li.querySelector('span').textContent, (li.querySelector('.r-error') || {}).textContent || '', li.querySelector('.t').textContent])")
     r.eq([x[:3] for x in rows], [["Digitalizar com IA", "OpenAI AI Task", ""], ["Catalogar itens", "OpenAI AI Task", "recusado pelo limite"],
                                 ["Buscar foto na internet", "OpenAI AI Task", "sem busca na web"], ["Falar os itens", "OpenAI AI Task", "resposta que não deu para ler"],
                                 ["Digitalizar com IA", "OpenAI AI Task", "erro"]], "últimas chamadas: o tipo, a IA pelo nome e o que deu errado")
@@ -187,14 +187,14 @@ async def body(r, p):
     r.eq(rows[2][3], f"31 s · ≈ 3 mil tokens · {d3[8:10]}/{d3[5:7]} {hm(now - 3 * 86400)}", "a mais antiga diz o dia; sem imagem, não fala de imagem")
     t = await help_text()
     r.eq(t, "OpenAI: veja o consumo e o custo em platform.openai.com/usage.", "OpenAI: o link do consumo da OpenAI (1.186.0: a frase do CorrerIA)")
-    a = await pg.evaluate("(a => [a.href, a.target, a.rel])(document.querySelector('#p-usage .uso-nota a'))")
+    a = await pg.evaluate("(a => [a.href, a.target, a.rel])(document.querySelector('#p-usage .usage-remark a'))")
     r.eq(a, ["https://platform.openai.com/usage", "_blank", "noopener noreferrer"], "o link abre fora do app")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await pg.evaluate("document.querySelector('#p-usage').scrollIntoView()")
     await r.shot(pg, "uso-openai")
     # Sem custo, nada do custo; o título Em 7 dias com os tipos
-    r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .uso-hist > *, #p-usage .uso-cons > *')].map(e => e.className)"),
-         ["uso-tiles", "uso-chart", "uso-dias", "uso-cap", "uso-onde", "uso-ult"], "sem custo: os números, as barras, as notas e os Últimos pedidos")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .usage-hist > *, #p-usage .usage-cons > *')].map(e => e.className)"),
+         ["usage-tiles", "usage-chart", "usage-day-count", "usage-cap", "usage-where", "usage-last"], "sem custo: os números, as barras, as notas e os Últimos pedidos")
 
     # -- 1.186.0: os pedidos pelo CorrerIA com custo: o Custo pelo CorrerIA em quadros e a lista do mês por tipo
     data, now = usage_file("correria.claude")
@@ -203,7 +203,7 @@ async def body(r, p):
     await panel()
     p = await pg.evaluate(PARTS)
     nn = len(p["notas"])
-    r.eq(p["ordem"], ["uso-tiles", "uso-chart", "uso-dias", "uso-cap", "uso-sec", "uso-tiles", "alto-lista uso-agrupar", "uso-custo", "uso-onde", "uso-ult"],
+    r.eq(p["ordem"], ["usage-tiles", "usage-chart", "usage-day-count", "usage-cap", "usage-sec", "usage-tiles", "upper-list usage-grouping", "usage-cost", "usage-where", "usage-last"],
          "a ordem do CorrerIA: os números, as barras, os dias, a linha do dia, o custo (1.206.0: com o Agrupar por), as notas e os Últimos pedidos")
     r.eq(p["secs"], [["Custo pelo CorrerIA", "16px", "8px", "600", True]], "a parte com o título, o ícone e o vão (16 em cima, 8 embaixo)")
     r.eq(p["quadros"], [["Hoje", "US$\xa00", "menos de 1 centavo", "20px", "nowrap"], ["7 dias", usd(values[1]), "", "20px", "nowrap"], ["Este mês", *(["US$\xa00", "menos de 1 centavo"] if values[2] < 0.01 else [usd(values[2]), ""]), "20px", "nowrap"]],  # no dia 1º, o mês é só hoje
@@ -229,28 +229,28 @@ async def body(r, p):
                                                                                                       "gemini": {"usd": 0.3, "tokens": 40000, "chamadas": 1}}}
         r.app.stash("uso_ia", data)
         await panel()
-        names = lambda: pg.evaluate("[...document.querySelectorAll('#p-usage .uso-custo li b')].map(b => b.textContent)")  # noqa: E731
-        r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .uso-agrupar .agrupar-seg button')].map(b => b.textContent.trim())"), ["Tipo e IA", "Tipo", "IA"],
+        names = lambda: pg.evaluate("[...document.querySelectorAll('#p-usage .usage-cost li b')].map(b => b.textContent)")  # noqa: E731
+        r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .usage-grouping .grouping-seg button')].map(b => b.textContent.trim())"), ["Tipo e IA", "Tipo", "IA"],
              "1.206.0: o Agrupar por sem o App")
         r.check("InventarIA: Conversa por chat (Claude)" in await names() and "InventarIA: Conversa por chat (Gemini)" in await names(), f"Tipo e IA: cada tipo com a IA ({await names()})")
-        r.check(any("· 2 pedidos" in t for t in await pg.evaluate("[...document.querySelectorAll('#p-usage .uso-custo li .t')].map(t => t.textContent)")), "com quantos pedidos")
-        await pg.evaluate("document.querySelector('#p-usage .uso-agrupar').scrollIntoView({ block: 'center' })")  # à vista, como quem toca
-        y0 = await pg.evaluate("document.querySelector('#p-usage .uso-agrupar').getBoundingClientRect().top")
+        r.check(any("· 2 pedidos" in t for t in await pg.evaluate("[...document.querySelectorAll('#p-usage .usage-cost li .t')].map(t => t.textContent)")), "com quantos pedidos")
+        await pg.evaluate("document.querySelector('#p-usage .usage-grouping').scrollIntoView({ block: 'center' })")  # à vista, como quem toca
+        y0 = await pg.evaluate("document.querySelector('#p-usage .usage-grouping').getBoundingClientRect().top")
         await pg.click('#p-usage [data-uso-por="ia"]')
         await pg.wait_for_selector('#p-usage [data-uso-por="ia"][aria-pressed="true"]')
         ns = await names()
         r.check("Claude pelo CorrerIA" in ns and "Gemini pelo CorrerIA" in ns and ns.index("Claude pelo CorrerIA") < ns.index("Gemini pelo CorrerIA"),
                 f"IA: o Claude e o Gemini, do maior custo para o menor ({ns})")
-        y1 = await pg.evaluate("document.querySelector('#p-usage .uso-agrupar').getBoundingClientRect().top")
+        y1 = await pg.evaluate("document.querySelector('#p-usage .usage-grouping').getBoundingClientRect().top")
         r.check(abs(y1 - y0) < 2, f"trocar não mexe na rolagem ({y0} → {y1})")
         await pg.click('#p-usage [data-uso-por="tipo"]')
         await pg.wait_for_selector('#p-usage [data-uso-por="tipo"][aria-pressed="true"]')
         r.check("InventarIA: Conversa por chat" in await names() and not any("(Claude)" in n for n in await names()), f"Tipo: sem a IA ({await names()})")
         r.check("tipo" in await pg.evaluate("Object.keys(localStorage).filter(k => k.includes('inv-uso-por') && !k.includes('fechado')).map(k => localStorage.getItem(k)).join()"), "o aparelho lembra o Tipo")
-        await pg.click("#p-usage .uso-agrupar .agrupar-l")
-        await pg.wait_for_selector("#p-usage .uso-agrupar .agrupar.fechado")
-        r.eq(txt(await pg.text_content("#p-usage .uso-agrupar .agrupar-val")), "· Tipo", "fechado, o escolhido ao lado")
-        await pg.click("#p-usage .uso-agrupar .agrupar-l")
+        await pg.click("#p-usage .usage-grouping .grouping-l")
+        await pg.wait_for_selector("#p-usage .usage-grouping .grouping.is-closed")
+        r.eq(txt(await pg.text_content("#p-usage .usage-grouping .grouping-val")), "· Tipo", "fechado, o escolhido ao lado")
+        await pg.click("#p-usage .usage-grouping .grouping-l")
         await pg.click('#p-usage [data-uso-por="linha"]')
         await pg.wait_for_selector('#p-usage [data-uso-por="linha"][aria-pressed="true"]')
         await pg.locator("#p-usage").screenshot(path=r.shot_path("uso-agrupar-1206"))
@@ -268,13 +268,13 @@ async def body(r, p):
     await panel()
     t = await help_text()
     r.check(t.startswith("Claude: veja o consumo e o custo no Claude Console. O saldo fica em Billing."), f"Claude: o Claude Console e o saldo ({t[:80]})")
-    r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .uso-nota a')].map(a => a.getAttribute('href'))"), ["https://platform.claude.com/usage", "https://platform.claude.com/settings/billing"], "que levam ao uso e ao saldo dos créditos")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .usage-remark a')].map(a => a.getAttribute('href'))"), ["https://platform.claude.com/usage", "https://platform.claude.com/settings/billing"], "que levam ao uso e ao saldo dos créditos")
     write("ai_task.google_ai_task")
     await panel()
     t = await help_text()
     r.eq(t, "Gemini: veja o consumo e o limite no Google AI Studio, em Dashboard › Usage. O saldo fica em Billing.",
          "1.186.0: Google: o AI Studio (não o Cloud Console), o consumo, o limite e o saldo")
-    r.eq(await pg.get_attribute("#p-usage .uso-nota a", "href"), "https://aistudio.google.com/", "que leva ao Google AI Studio")
+    r.eq(await pg.get_attribute("#p-usage .usage-remark a", "href"), "https://aistudio.google.com/", "que leva ao Google AI Studio")
     # Uma IA para conversar (Google) e outra nas chamadas (Claude): uma linha de cada, com o link de cada uma
     write("ai_task.claude_ai_task")
     r.api("PUT", "api/settings", {"ai_chat": "ai_task.google_ai_task"})
@@ -283,8 +283,8 @@ async def body(r, p):
     lines = (await help_text()).split(" | ")
     r.check(len(lines) == 2 and lines[0].startswith("Gemini: veja o consumo e o limite no Google AI Studio") and lines[1].startswith("Claude: veja o consumo e o custo no Claude Console"),
             f"duas IAs em uso: o consumo de cada uma, cada uma no seu parágrafo ({lines})")
-    r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .uso-nota')].map(n => getComputedStyle(n).marginTop)"), ["4px", "4px"], "1.206.0: as notas no Onde ver, 4 px entre elas")
-    r.eq(await pg.locator("#p-usage .uso-nota a").count(), 3, "com os links das duas")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('#p-usage .usage-remark')].map(n => getComputedStyle(n).marginTop)"), ["4px", "4px"], "1.206.0: as notas no Onde ver, 4 px entre elas")
+    r.eq(await pg.locator("#p-usage .usage-remark a").count(), 3, "com os links das duas")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await pg.evaluate("document.querySelector('#p-usage').scrollIntoView()")
     await r.shot(pg, "uso-duas-ias")
@@ -294,8 +294,8 @@ async def body(r, p):
     # -- usou a IA padrão: o provedor vem das IAs do Home Assistant, se houver um só
     write("padrão do Home Assistant")
     await panel()
-    r.eq(await pg.locator("#p-usage .uso-nota").count(), 0, "1.186.0: IAs de vários provedores: nenhuma nota (saiu a que não dizia onde)")
-    r.eq(await pg.evaluate("document.querySelector('#p-usage .uso-hist').lastElementChild.className"), "uso-cap", "1.206.0: sem os tipos (estão no Agrupar por), os Últimos pedidos logo depois do limite")
+    r.eq(await pg.locator("#p-usage .usage-remark").count(), 0, "1.186.0: IAs de vários provedores: nenhuma nota (saiu a que não dizia onde)")
+    r.eq(await pg.evaluate("document.querySelector('#p-usage .usage-hist').lastElementChild.className"), "usage-cap", "1.206.0: sem os tipos (estão no Agrupar por), os Últimos pedidos logo depois do limite")
     ha.states = [s for s in ha.states if not s["entity_id"].startswith(("ai_task.", "conversation.google"))] + [CLAUDE]
     await panel()
     r.check((await help_text()).startswith("Claude: veja o consumo e o custo no Claude Console"), "só a Anthropic no Home Assistant: o link dela")
@@ -309,22 +309,22 @@ async def body(r, p):
     ha.ai_error = (500, "Erro inesperado no modelo")
     r.app.post("api/ai/identify", {"file": photo, "mode": "single"})
     await panel()
-    tile = await pg.evaluate("(t => [t.querySelector('.v').textContent, t.querySelector('.s').textContent])(document.querySelector('.uso-tile'))")
+    tile = await pg.evaluate("(t => [t.querySelector('.v').textContent, t.querySelector('.s').textContent])(document.querySelector('.usage-tile'))")
     r.eq(tile, ["5", "1 com erro"], "uma leitura que deu erro: 5 hoje, 1 com erro")
     ha.ai_error = (500, "429 RESOURCE_EXHAUSTED")
     r.app.post("api/ai/identify", {"file": photo, "mode": "multi"})
     await panel()
-    tile = await pg.evaluate("(t => [t.querySelector('.v').textContent, t.querySelector('.s').textContent])(document.querySelector('.uso-tile'))")
+    tile = await pg.evaluate("(t => [t.querySelector('.v').textContent, t.querySelector('.s').textContent])(document.querySelector('.usage-tile'))")
     r.eq(tile, ["6", "1 recusado pelo limite"], "e uma recusada pelo limite: aparece no lugar do erro")
-    reasons = await pg.evaluate("[...document.querySelectorAll('.uso-ult li')].slice(0, 3).map(l => l.querySelector('.uso-motivo')?.textContent || '')")
+    reasons = await pg.evaluate("[...document.querySelectorAll('.usage-last li')].slice(0, 3).map(l => l.querySelector('.usage-reason')?.textContent || '')")
     r.eq(reasons, ["500: 429 RESOURCE_EXHAUSTED", "500: Erro inesperado no modelo", ""], "1.216.0: o texto técnico da falha fica aqui, só nos pedidos que falharam")
     # No computador, o cartão na largura toda das Configurações, o histórico à esquerda e os Últimos pedidos à direita, abertos de início, com o vão
     # de 18 px
     lay = await pg.evaluate("""() => { const c = document.querySelector('#p-usage'), g = c.parentElement.getBoundingClientRect(), b = c.getBoundingClientRect();
-      const h = c.querySelector('.uso-hist').getBoundingClientRect(), u = c.querySelector('.uso-cons').getBoundingClientRect();
-      return [Math.round(b.width - g.width), Math.round(u.left - h.right), Math.round(h.top - u.top), Math.abs(h.width - u.width) <= 1, c.querySelector('.uso-ult').open]; }""")
+      const h = c.querySelector('.usage-hist').getBoundingClientRect(), u = c.querySelector('.usage-cons').getBoundingClientRect();
+      return [Math.round(b.width - g.width), Math.round(u.left - h.right), Math.round(h.top - u.top), Math.abs(h.width - u.width) <= 1, c.querySelector('.usage-last').open]; }""")
     r.eq(lay, [0, 18, 0, True, True], "computador: o Uso da IA na largura toda, o histórico e os Últimos pedidos lado a lado, abertos")
-    first = await pg.evaluate("[...document.querySelector('.uso-ult li').children].map(e => e.textContent.trim()).slice(0, 3)")
+    first = await pg.evaluate("[...document.querySelector('.usage-last li').children].map(e => e.textContent.trim()).slice(0, 3)")
     r.eq(first, ["Catalogar itens", "Padrão do Home Assistant", "recusado pelo limite"], "o último pedido fica em primeiro, com a IA padrão")
     await pg.evaluate("document.querySelector('#p-usage').scrollIntoView()")
     await r.shot(pg, "uso-computador")
@@ -333,7 +333,7 @@ async def body(r, p):
     # celular estreito: o painel cabe
     ctx, pg = await r.page(b, "estreito", "light")
     await panel()
-    await pg.click(".uso-ult summary")
+    await pg.click(".usage-last summary")
     r.check(await pg.evaluate(OVERFLOW), "celular de 320 px: sem rolagem para o lado")
     await pg.evaluate("document.querySelector('#p-usage').scrollIntoView()")
     await r.shot(pg, "uso-estreito", full_page=False)

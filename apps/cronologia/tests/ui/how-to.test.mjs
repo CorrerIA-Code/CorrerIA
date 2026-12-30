@@ -96,7 +96,7 @@ describe("Como se faz", () => {
       const x = await app.escolhe(app.do(kind), PLANTS);
       const l = row(x);
       assert.equal(button(l).length, 1, kind);
-      assert.match(render(l).html, /<span class="como-linha"><button type="button" class="tag como" aria-label="Como se faz: Regar as plantas da varanda"/, kind);
+      assert.match(render(l).html, /<span class="how-to-line"><button type="button" class="tag how-to" aria-label="Como se faz: Regar as plantas da varanda"/, kind);
       let hasStopped = 0;
       button(l)[0].on.click({ stopPropagation: () => hasStopped++ });
       button(l)[0].on.keydown({ stopPropagation: () => hasStopped++ });
@@ -105,7 +105,7 @@ describe("Como se faz", () => {
       assert.equal(button(pn).length, 1, `${kind}: na Tela cheia`);
       const ev = app.infoCard(x);
       const [b] = button(app._renderEventSheet());
-      assert.match(b.attrs, /class="btn outline como-btn"/, `${kind}: na ficha`);
+      assert.match(b.attrs, /class="btn outline how-to-btn"/, `${kind}: na ficha`);
       b.on.click({ stopPropagation() {} });
       assert.deepEqual(app.abertas.splice(0), [`${OPENS}f2`]);
       assert.ok(ev.uid);

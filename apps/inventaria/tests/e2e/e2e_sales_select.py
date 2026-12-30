@@ -31,9 +31,9 @@ async def body(r, p):
     b = await r.browser(p)
     ctx, pg = await r.page(b, "cel", "light")
     await r.open(pg, "#/vendas", ".mscreen.vendas .ssum")
-    order = await pg.evaluate("[...document.querySelector('.mscreen.vendas .ssum').children].map(e => e.classList.contains('dobrar-tudo') ? 'dobrar-tudo' : e.dataset.act || '')")
+    order = await pg.evaluate("[...document.querySelector('.mscreen.vendas .ssum').children].map(e => e.classList.contains('fold-all-button') ? 'fold-all-button' : e.dataset.act || '')")
     r.eq(order[-1:], ["sel-start"], "o Selecionar no fim da linha da contagem")
-    r.check(await pg.locator(".mscreen.vendas .busca-linha .dobrar-tudo").count() == 1, "1.148.0: o Fechar tudo ao lado do Procurar")
+    r.check(await pg.locator(".mscreen.vendas .search-line .fold-all-button").count() == 1, "1.148.0: o Fechar tudo ao lado do Procurar")
     # segurar o dedo numa linha (um bem à venda) começa o Selecionar com ela marcada
     await pg.locator(f'.mscreen.vendas a.irow[href="#/i/{car}"]').click(button="right")
     await pg.wait_for_selector(".mscreen.vendas .selbar")
@@ -61,18 +61,18 @@ async def body(r, p):
     r.check(await pg.is_disabled("dialog.modal [data-ok]"), "em Manter, o Aplicar fica desligado")
     r.check("Um sem valor fica com o preço de antes" in txt(await pg.text_content('dialog.modal [data-f="pct"] .help')), "a frase do sem valor")
     await pg.locator("dialog.modal .chip", has=pg.locator('input[name="bv-pct"][value="-20"]')).click()
-    price_values = [txt(x) for x in await pg.locator("dialog.modal .vp-lista .vp-v").all_text_contents()]
+    price_values = [txt(x) for x in await pg.locator("dialog.modal .sale-price-list .sale-price-v").all_text_contents()]
     r.check(len(price_values) == 4 and price_values[-1] == "Sem preço", f"a lista mostra o preço novo de cada um ({price_values})")
     r.check(await pg.evaluate(OVERFLOW), "a janela cabe na largura")
     await r.shot(pg, "alterar-384")
     # o Como vão ficar fecha pelo título; fechado, diz quantos e a soma
     await pg.click('dialog.modal [data-f="previa"] > .lbl')
-    r.check(not await pg.is_visible("dialog.modal .vp-lista"), "o Como vão ficar fecha pelo título")
+    r.check(not await pg.is_visible("dialog.modal .sale-price-list"), "o Como vão ficar fecha pelo título")
     total = await pg.get_attribute('dialog.modal [data-f="previa"] > .lbl', "data-val")
     r.check(total.startswith("4 itens · R$"), f"fechado, quantos e a soma ({total})")
     await r.shot(pg, "alterar-384-fechado")
     await pg.click('dialog.modal [data-f="previa"] > .lbl')
-    r.check(await pg.is_visible("dialog.modal .vp-lista"), "e abre de novo")
+    r.check(await pg.is_visible("dialog.modal .sale-price-list"), "e abre de novo")
     await pg.click("dialog.modal [data-ok]")
     await pg.locator(".toast", has_text="3 itens alterados").wait_for(timeout=6000)  # o sem valor não muda
     r.eq([sale(k) for k in (a, b_, c)], [(round(val[k] * 0.8, 2), None if k != c else "Na caixa") for k in (a, b_, c)],

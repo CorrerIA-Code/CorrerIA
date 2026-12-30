@@ -77,19 +77,19 @@ describe("Relatório", () => {
     // The download goes through the top page (the app Home Assistant on Android only downloads from there)
     assert.ok(html.includes(`onclick="${DOWNLOAD}"`) && DOWNLOAD.startsWith("try{var d=window.top.document") && !DOWNLOAD.includes('"'));
     assert.doesNotMatch(html, /window\.print/);
-    assert.match(html, /@media print\{[^}]*\} \.barra\{display:none\}/, "on paper: no buttons, always light");
+    assert.match(html, /@media print\{[^}]*\} \.meter-bar\{display:none\}/, "on paper: no buttons, always light");
     // only the box of choice in the look of the app and the background of the Home Assistant theme
     assert.deepEqual(html.match(/<script[^>]*>/gi), ['<script src="select-sheet.js">', '<script src="ha-theme.js">']);
     // Closed, the box is like the boxes of the app: its own arrow and a long name ending in "…"
-    assert.match(html, /\.barra select\{[^}]*text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-image:linear-gradient\(45deg,transparent 50%,var\(--mut\) 50%\)/);
+    assert.match(html, /\.meter-bar select\{[^}]*text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-image:linear-gradient\(45deg,transparent 50%,var\(--mut\) 50%\)/);
     // The charts of Mais › Gráficos, then the lists; at the end the mark of CorrerIA Code (as in Mais › Sobre)
-    assert.match(html, /<div class="graficos"><section class="g"><h3><span class="hic"><svg class="i"[^>]*><path d="M13 5h8"\/>.*?<\/svg><\/span>Por lista<\/h3>.*<section class="g"><h3><span class="hic"><svg class="i"[^>]*><path d="M16 14v2.2l1.6 1"\/>.*?<\/svg><\/span>Por prazo<\/h3>/s);
-    assert.ok(html.indexOf('class="graficos"') < html.indexOf("<section><h2>"), "the charts before the lists");
+    assert.match(html, /<div class="charts"><section class="g"><h3><span class="hic"><svg class="i"[^>]*><path d="M13 5h8"\/>.*?<\/svg><\/span>Por lista<\/h3>.*<section class="g"><h3><span class="hic"><svg class="i"[^>]*><path d="M16 14v2.2l1.6 1"\/>.*?<\/svg><\/span>Por prazo<\/h3>/s);
+    assert.ok(html.indexOf('class="charts"') < html.indexOf("<section><h2>"), "the charts before the lists");
     // Every section with its icon (the lists in their color), and Voltar and Baixar PDF with theirs
     assert.match(html, /<section><h2><span><span class="hic"><svg class="i"[^>]*>.*?<\/svg><\/span>Casa<\/span>/i);
     assert.match(html, /return false\}"><svg class="i"[^>]*><path d="m15 18-6-6 6-6"\/><\/svg><span>Voltar<\/span><\/a>/);
     assert.ok(DOWNLOAD.includes("this.querySelector('span')||this"), "Baixando… in the place of the words, the icon stays");
-    assert.match(html, /<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L3 14L12 14L11 22L21 10L12 10Z"\/><\/svg><\/span><span><b class="nome">Correr<i>IA<\/i> Code<\/b><small>desenvolvimento de softwares<\/small><\/span><\/footer>/);
+    assert.match(html, /<footer class="brand-mark"><span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L3 14L12 14L11 22L21 10L12 10Z"\/><\/svg><\/span><span><b class="name">Correr<i>IA<\/i> Code<\/b><small>desenvolvimento de softwares<\/small><\/span><\/footer>/);
     assert.doesNotMatch(html, /relatório gerado em/, "the time only in the header");
     assert.ok(html.trimEnd().endsWith("</footer>\n</main></body></html>"), "the mark is the last thing");
   });
@@ -104,12 +104,12 @@ describe("Relatório", () => {
     const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW });
     const without = reportHtml(rep, { cor: "#ff5a4f", itens: false });
     assert.match(without, /<h1>Relatório<\/h1>/);
-    assert.match(without, /<div class="resumo">/);
-    assert.match(without, /<div class="graficos">/);
+    assert.match(without, /<div class="overview">/);
+    assert.match(without, /<div class="charts">/);
     assert.doesNotMatch(without, /<section><h2>|Trocar filtro|Pagar &lt;luz&gt;/, "no list and no task");
     assert.doesNotMatch(without, /Nenhuma lista marcada/, "there are lists: only not shown");
     assert.match(without, /href="relatorio.pdf\?cor=%23ff5a4f&amp;itens=0"/, "the PDF of what is on screen");
-    assert.match(without, /<footer class="marca">/);
+    assert.match(without, /<footer class="brand-mark">/);
     const part = reportHtml(rep, { parte: true, itens: false });
     assert.doesNotMatch(part, /<section><h2>/);
     assert.match(reportHtml(rep, {}), /<section><h2>/, "by default (an old link): with the items");
@@ -140,11 +140,11 @@ describe("Relatório", () => {
   it("2.151.0: each count of the summary with its icon, the name above and the number below", () => {
     const rep = pendingIssues({ lists: LISTS, items: ITEMS, now: NOW });
     const html = reportHtml(rep, { itens: false });
-    const summary = html.match(/<div class="resumo">([\s\S]*?)<\/div><\/div>/)[0];
+    const summary = html.match(/<div class="overview">([\s\S]*?)<\/div><\/div>/)[0];
     const tiles = [...summary.matchAll(/<div class="[^"]*"><span class="hic"><svg class="i"[\s\S]*?<\/svg><\/span><span class="rt">([^<]+)<\/span><b>\d+<\/b>/g)].map((m) => m[1]);
     assert.ok(tiles.length >= 2 && tiles[0] === "Pendentes" && tiles.at(-1) === "Sem prazo", tiles.join());
-    assert.match(html, /\.resumo div\{display:grid;grid-template-columns:30px minmax\(0,1fr\)/);
-    assert.match(html, /\.resumo b\{grid-column:1\/-1/);
+    assert.match(html, /\.overview div\{display:grid;grid-template-columns:30px minmax\(0,1fr\)/);
+    assert.match(html, /\.overview b\{grid-column:1\/-1/);
   });
 });
 
@@ -264,7 +264,7 @@ describe("Gráficos no relatório (2.47.0)", () => {
     const isEqual = charts(rep);
     assert.deepEqual([isEqual.rooms.sinal, isEqual.rooms.frase, isEqual.equips.frase, isEqual.equips.rows[0].sub], ["neutro", "Igual a 7 dias atrás", undefined, "1 atrasado"]);
     const html = reportHtml(rep, {});
-    assert.match(html, /<h3><span class="hic">[^]*?<\/span>Por cômodo<\/h3><p class="sinal neutro">Igual a 7 dias atrás<\/p>/);
+    assert.match(html, /<h3><span class="hic">[^]*?<\/span>Por cômodo<\/h3><p class="sign neutro">Igual a 7 dias atrás<\/p>/);
     assert.ok(reportPdf(rep, { itens: false }).toString("latin1").includes("(Igual a 7 dias atr\\341s) Tj"), "the PDF the same");
   });
   it("2.177.0 (RE-T37): Por cômodo com a cor de cada um, a mesma dos Gráficos; o sem cor, na do app; e as partes somam 100%", () => {
@@ -395,7 +395,7 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
     assert.equal(g.pessoas.ainda, "O gráfico aparece quando o ResolvIA souber quem concluiu uma tarefa.");
     assert.equal(g.repetidas.ainda, "O gráfico aparece quando uma tarefa que se repete for concluída.");
     const h = reportHtml(rep(3, { hist: { inicio: day(-2), dias: {}, feitas: [] } }), { itens: false });
-    assert.match(h, /<h3><span class="hic"><svg[^>]*>.*?<\/svg><\/span>Atrasados ao longo do tempo<\/h3><p class="ainda">O gráfico aparece com 1 semana de histórico\.<\/p>/);
+    assert.match(h, /<h3><span class="hic"><svg[^>]*>.*?<\/svg><\/span>Atrasados ao longo do tempo<\/h3><p class="still">O gráfico aparece com 1 semana de histórico\.<\/p>/);
     assert.doesNotMatch(h, /<polyline/);
     const pdf = reportPdf(rep(3, { hist: { inicio: day(-2), dias: {}, feitas: [] } }), { itens: false }).toString("latin1");
     assert.ok(pdf.includes("(O gr\\341fico aparece com 1 semana") && !pdf.includes("juntando"), "the phrase");
@@ -405,9 +405,9 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
     const h = reportHtml(rep(30), { itens: false });
     const titleList = [...h.matchAll(/<\/span>([^<]+)<\/h3>/g)].map((m) => m[1]);
     assert.deepEqual(titleList, ["Atrasados ao longo do tempo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Por prazo", "Concluídos por pessoa", "Repetidos: em dia × atrasados"]);
-    assert.match(h, /<p class="sinal ruim">Crescendo: 3 hoje, 1 há 7 dias<\/p><div class="linha ruim" role="img" aria-label="Atrasados por dia: [^"]+"><span class="max">3<\/span><svg viewBox="0 0 300 90"/);
-    assert.match(h, /<polyline class="traco" points="0\.0,[\d.]+ /);
-    assert.match(h, /<div class="eixo"><span>\d+\/\d+<\/span><span>Hoje<\/span><\/div>/);
+    assert.match(h, /<p class="sign ruim">Crescendo: 3 hoje, 1 há 7 dias<\/p><div class="line ruim" role="img" aria-label="Atrasados por dia: [^"]+"><span class="max">3<\/span><svg viewBox="0 0 300 90"/);
+    assert.match(h, /<polyline class="dash" points="0\.0,[\d.]+ /);
+    assert.match(h, /<div class="axis"><span>\d+\/\d+<\/span><span>Hoje<\/span><\/div>/);
     assert.match(h, /<div class="cols" role="img" aria-label="Por semana: até \d+\/\d+ 4 criados e 2 concluídos; até \d+\/\d+ 14 criados e 7 concluídos;/);
     assert.match(h, /<div class="leg"><span><i style="background:var\(--g2\)"><\/i>Criados <b>\d+<\/b><\/span><span><i style="background:var\(--ok\)"><\/i>Concluídos <b>\d+<\/b><\/span><\/div><p class="gpe">Criados conta também os repetidos que voltaram\.<\/p>/);
     assert.match(h, /<span class="bar duo"><i style="width:50%;background:var\(--ok\)"><\/i><i style="width:50%;background:var\(--late\)"><\/i><\/span>/);
@@ -416,7 +416,7 @@ describe("Gráficos do histórico no relatório (2.159.0)", () => {
     assert.match(h, /<b>Mais de 30 dias<\/b><\/span><span class="v">2<\/span><span class="bar"><i style="width:100%;background:var\(--late\)">/, "the old ones in red");
     assert.match(h, /<div class="gl late"><span class="nm"><b>Casa<\/b><small>1 atrasado<\/small>/);
     assert.match(h, /--ok:#1a7f37/);
-    assert.match(h, /\.sinal\.ruim\{/);
+    assert.match(h, /\.sign\.ruim\{/);
   });
 
   it("the PDF: the same charts, the signal in words, the line and the columns drawn", () => {

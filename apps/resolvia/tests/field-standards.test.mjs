@@ -16,7 +16,7 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const SRC = readdirSync(new URL("../frontend/src/", import.meta.url)).filter((f) => f.endsWith(".js"));
 const css = read("frontend/src/styles/styles.js");
 const ruleDef = (source, sel) => {
-  // a regra que começa a linha com o seletor (não «.page .busca-linha > .search-box {», que só termina com ele)
+  // a regra que começa a linha com o seletor (não «.page .search-line > .search-box {», que só termina com ele)
   const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const m = new RegExp(`(^|\\n)[ \\t]*${esc} \\{`).exec(source);
   const i = m ? m.index + m[0].length - sel.length - 2 : -1;
@@ -42,11 +42,11 @@ test("2.123.0: nenhum campo de busca com outro texto dentro", () => {
 });
 
 test("2.123.0: toda busca com o fundo cinza, a borda fina e os cantos do Procurar das Configurações", () => {
-  const ref = ruleDef(searchStyles, ".busca-rapida input");
+  const ref = ruleDef(searchStyles, ".search-quick input");
   assert.match(ref, /border: 1px solid var\(--rv-field-line\)/);
   assert.match(ref, /background: var\(--rv-surface-2\)/);
   assert.match(ref, /border-radius: 12px/);
-  for (const sel of [".search-box", ".side-busca"]) {
+  for (const sel of [".search-box", ".side-search"]) {
     const r = ruleDef(css, sel);
     assert.match(r, /background: var\(--rv-surface-2\)/, sel);
     assert.match(r, /border: 1px solid var\(--rv-field-line\)/, sel);

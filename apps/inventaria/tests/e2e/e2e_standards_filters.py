@@ -2,8 +2,8 @@
 computador, o Mais sem o que a barra lateral já tem."""
 from e2e_lib import OVERFLOW, main
 
-CARD_ITEM = """(() => { const c = document.querySelector('.sbar .alto-lista'); if (!c) return null; const s = getComputedStyle(c);
-  return [!!c.querySelector('.filtros-h'), !!c.querySelector('.agrupar'), !!c.querySelector('.sfilters'), parseFloat(s.borderTopWidth) > 0,
+CARD_ITEM = """(() => { const c = document.querySelector('.sbar .upper-list'); if (!c) return null; const s = getComputedStyle(c);
+  return [!!c.querySelector('.filters-h'), !!c.querySelector('.grouping'), !!c.querySelector('.sfilters'), parseFloat(s.borderTopWidth) > 0,
     parseFloat(s.borderTopLeftRadius) > 0]; })()"""
 
 
@@ -15,12 +15,12 @@ async def body(r, p):
     # -- o cartão do alto da busca
     await r.open(pg, "#/buscar", ".sbar")
     r.eq(await pg.evaluate(CARD_ITEM), [True, True, True, True, True], "o Filtros, os filtros e o Agrupar por dentro de um cartão com borda e cantos")
-    r.eq(await pg.locator(".sbar .alto-lista").count(), 1, "um cartão só para os dois")
+    r.eq(await pg.locator(".sbar .upper-list").count(), 1, "um cartão só para os dois")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
-    await r.shot(pg, "busca-cartao")
+    await r.shot(pg, "search-cartao")
     # num cômodo, o Agrupar por também num cartão
     await r.open(pg, "#/c/sala", ".rhead")
-    r.eq(await pg.locator("#view .alto-lista .agrupar").count(), 1, "no cômodo, o Agrupar por dentro do cartão")
+    r.eq(await pg.locator("#view .upper-list .grouping").count(), 1, "no cômodo, o Agrupar por dentro do cartão")
 
     # -- o Adicionar do Buscar com o cômodo e a categoria dos filtros
     await r.open(pg, "#/buscar?room=quarto&cat=moveis", ".ssum")

@@ -240,49 +240,49 @@ class OnScreen(Screen166):
     def go_to(self, wid=390, alt=844, theme_name="dark", **k):
         self.open_(width=wid, height=alt, **({} if wid >= 1000 else {"has_touch": True, "is_mobile": True}), **k)
         self.pg.emulate_media(color_scheme=theme_name)
-        self.pg.click('#lado [data-v="procurar"]' if wid >= 1000 else '.cab-bts [data-a="tela-procurar"]')
-        self.pg.wait_for_selector("#busca-casa")
+        self.pg.click('#sidebar [data-v="procurar"]' if wid >= 1000 else '.header-bts [data-a="tela-procurar"]')
+        self.pg.wait_for_selector("#search-casa")
 
     def card_list(self):
         return self.pg.evaluate("[...document.querySelectorAll('[data-proc]')].map(x => [x.dataset.proc, x.querySelectorAll('li').length])")
 
     def search(self, text):
-        self.pg.fill("#busca-casa", text)
+        self.pg.fill("#search-casa", text)
         self.pg.wait_for_function("t => (CORRERIA_TESTE.S.proc || {}).texto === t", arg=text)
-        self.pg.wait_for_function("!document.querySelector('#proc-corpo').textContent.includes('Procurando')")
+        self.pg.wait_for_function("!document.querySelector('#find-body').textContent.includes('Procurando')")
 
     def test_tudo_junto(self):
         for wid, alt, theme_name in SCREEN_LIST:
             with self.subTest(largura=wid):
                 self.go_to(wid, alt, theme_name)
-                self.assertEqual(self.pg.evaluate("document.activeElement.id === 'busca-casa'"), wid >= 1000, "no celular, o teclado só abre no toque")
-                self.assertIn("Todos os módulos ligados respondem.", self.pg.inner_text("#proc-corpo"))
+                self.assertEqual(self.pg.evaluate("document.activeElement.id === 'search-casa'"), wid >= 1000, "no celular, o teclado só abre no toque")
+                self.assertIn("Todos os módulos ligados respondem.", self.pg.inner_text("#find-body"))
                 self.photo(f"187-procurar-vazio-{wid}")
-                self.pg.fill("#busca-casa", "geladeira")
+                self.pg.fill("#search-casa", "geladeira")
                 self.pg.wait_for_function("document.querySelectorAll('[data-proc]').length === 7")
                 self.assertEqual([a for a, _ in self.card_list()], ["inventario", "gerencia", "cronologia", "resolvia", "memoria", "economia", "odisseia"])
-                self.assertEqual(self.pg.input_value("#busca-casa"), "geladeira")
+                self.assertEqual(self.pg.input_value("#search-casa"), "geladeira")
                 a = self.pg.locator('[data-proc="inventario"] a').first
                 self.assertEqual(a.get_attribute("href"), "/app/a1b2c3d4_inventario/i/coz-004")
                 self.assertIn("garantia até 10/05/2027", a.inner_text())
                 self.fits()
-                highlight = self.pg.evaluate("() => [...(CSS.highlights.get('busca-rapida') || [])].map(r => r.startContainer.parentElement.closest('.proc-lista') ? '' : r.startContainer.textContent).filter(Boolean)")
+                highlight = self.pg.evaluate("() => [...(CSS.highlights.get('search-quick') || [])].map(r => r.startContainer.parentElement.closest('.find-list') ? '' : r.startContainer.textContent).filter(Boolean)")
                 self.assertEqual(highlight, [], "só o que se achou ganha a cor da busca")
-                self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.proc-n')].map(x => x.textContent).join()"), "5,4,2,5,2,2,2")
-                m = self.pg.evaluate("""() => { const c = [...document.querySelectorAll('.proc .ag-grade > .card')].map(x => x.getBoundingClientRect());
-                    return { alto: Math.min(...[...document.querySelectorAll('.proc-lista .linha')].map(x => x.getBoundingClientRect().height)), esq: new Set(c.map(x => Math.round(x.left))).size, cor: getComputedStyle(document.querySelector('.proc-lista b')).color,
-                        cor2: getComputedStyle(document.body).color, sub: getComputedStyle(document.querySelector('.proc-lista a')).textDecorationLine }; }""")
+                self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.find-n')].map(x => x.textContent).join()"), "5,4,2,5,2,2,2")
+                m = self.pg.evaluate("""() => { const c = [...document.querySelectorAll('.find-panel .now-grid > .card')].map(x => x.getBoundingClientRect());
+                    return { alto: Math.min(...[...document.querySelectorAll('.find-list .line')].map(x => x.getBoundingClientRect().height)), esq: new Set(c.map(x => Math.round(x.left))).size, cor: getComputedStyle(document.querySelector('.find-list b')).color,
+                        cor2: getComputedStyle(document.body).color, sub: getComputedStyle(document.querySelector('.find-list a')).textDecorationLine }; }""")
                 self.assertGreaterEqual(m["alto"], 44)
-                foot = self.pg.evaluate("() => { const c = document.querySelector('[data-proc]'), r = x => x.getBoundingClientRect(); return [r(c.querySelector('.rot-ic')).top - r(c).top, r(c).bottom - r(c.querySelector('li:last-child .linha-t')).bottom]; }")
+                foot = self.pg.evaluate("() => { const c = document.querySelector('[data-proc]'), r = x => x.getBoundingClientRect(); return [r(c.querySelector('.rot-ic')).top - r(c).top, r(c).bottom - r(c.querySelector('li:last-child .line-t')).bottom]; }")
                 if wid < 1000:  # no computador, o mosaico estica o último de cada coluna
                     self.assertAlmostEqual(*foot, delta=2, msg="o respiro de baixo igual ao de cima")
                 if wid >= 1000:
                     self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.side-link.on, .side-link[aria-current]')].map(x => x.textContent.trim())"), ["Procurar"], "só a tela aberta fica acesa")
                 self.assertEqual((m["esq"], m["cor"], m["sub"]), (2 if wid >= 1000 else 1, m["cor2"], "none"))
                 self.photo(f"187-procurar-{wid}")
-                self.pg.click("#busca-casa ~ .busca-x")
+                self.pg.click("#search-casa ~ .search-x")
                 self.pg.wait_for_function("!document.querySelector('[data-proc]')")
-                self.assertEqual(self.pg.input_value("#busca-casa"), "")
+                self.assertEqual(self.pg.input_value("#search-casa"), "")
                 self.pg.close()
 
     def test_a_lista_inteira_e_nada(self):
@@ -291,38 +291,38 @@ class OnScreen(Screen166):
             self.go_to()
             self.search("caixa")
             self.assertEqual(self.card_list(), [["inventario", 40]])
-            self.assertEqual(self.pg.inner_text(".proc-n"), "60")
+            self.assertEqual(self.pg.inner_text(".find-n"), "60")
             self.assertIn("Mais 20 no InventarIA. Escreva mais uma palavra.", self.pg.inner_text("[data-proc]"))
         with mock.patch.dict(RESPONSES, inventario={"buscar_itens": {"itens": []}}, memoria={"buscar": {"folhas": []}}):
             self.search("zebra")
-            self.assertIn("Nada com esse nome. Tente outra palavra.", self.pg.inner_text("#proc-corpo"))
+            self.assertIn("Nada com esse nome. Tente outra palavra.", self.pg.inner_text("#find-body"))
             self.photo("187-procurar-nada")
-            self.pg.click('#proc-corpo [data-a="busca-limpar"]')
-            self.pg.wait_for_function("document.querySelector('#proc-corpo').textContent.includes('Escreva o nome')")
+            self.pg.click('#find-body [data-a="busca-limpar"]')
+            self.pg.wait_for_function("document.querySelector('#find-body').textContent.includes('Escreva o nome')")
 
     def test_os_cartoes_fecham(self):
         self.go_to()
         # sem cartão, sem o Fechar tudo: ele nasce à vista e o fold-all.js o esconde
-        self.pg.wait_for_function("getComputedStyle(document.querySelector('.busca-linha .dobrar-tudo')).display === 'none'")
+        self.pg.wait_for_function("getComputedStyle(document.querySelector('.search-line .fold-all-button')).display === 'none'")
         self.search("geladeira")
-        self.pg.wait_for_function("getComputedStyle(document.querySelector('.busca-linha .dobrar-tudo')).display !== 'none'")
-        self.assertEqual(self.pg.inner_text(".busca-linha .dobrar-tudo").strip(), "Fechar tudo")
+        self.pg.wait_for_function("getComputedStyle(document.querySelector('.search-line .fold-all-button')).display !== 'none'")
+        self.assertEqual(self.pg.inner_text(".search-line .fold-all-button").strip(), "Fechar tudo")
         self.pg.click('[data-proc="inventario"] > .rot')
-        self.assertFalse(self.pg.is_visible('[data-proc="inventario"] .proc-lista'))
-        self.assertTrue(self.pg.is_visible('[data-proc="gerencia"] .proc-lista'))
-        self.pg.fill("#busca-casa", "gela")
-        self.pg.wait_for_function("CORRERIA_TESTE.S.proc.texto === 'gela' && !document.querySelector('#proc-corpo').textContent.includes('Procurando')")
-        self.assertFalse(self.pg.is_visible('[data-proc="inventario"] .proc-lista'), "fechado, continua fechado na busca seguinte")
-        self.pg.click(".busca-linha .dobrar-tudo")
-        self.pg.wait_for_function("[...document.querySelectorAll('.proc-lista')].every(x => !x.getClientRects().length)")
-        self.pg.click(".busca-linha .dobrar-tudo")
-        self.pg.wait_for_function("[...document.querySelectorAll('.proc-lista')].every(x => x.getClientRects().length)")
+        self.assertFalse(self.pg.is_visible('[data-proc="inventario"] .find-list'))
+        self.assertTrue(self.pg.is_visible('[data-proc="gerencia"] .find-list'))
+        self.pg.fill("#search-casa", "gela")
+        self.pg.wait_for_function("CORRERIA_TESTE.S.proc.texto === 'gela' && !document.querySelector('#find-body').textContent.includes('Procurando')")
+        self.assertFalse(self.pg.is_visible('[data-proc="inventario"] .find-list'), "fechado, continua fechado na busca seguinte")
+        self.pg.click(".search-line .fold-all-button")
+        self.pg.wait_for_function("[...document.querySelectorAll('.find-list')].every(x => !x.getClientRects().length)")
+        self.pg.click(".search-line .fold-all-button")
+        self.pg.wait_for_function("[...document.querySelectorAll('.find-list')].every(x => x.getClientRects().length)")
 
     def test_quem_nao_respondeu(self):
         self.go_to()
         self.apps["gerencia"].error = self.apps["odisseia"].error = (500, {"erro": "x"})
         self.search("geladeira")
-        self.assertIn("GerencIA e OdisseIA não responderam.", self.pg.inner_text("#proc-corpo"))
+        self.assertIn("GerencIA e OdisseIA não responderam.", self.pg.inner_text("#find-body"))
         self.photo("187-procurar-mudos")
         self.apps["gerencia"].error = self.apps["odisseia"].error = None
         self.pg.click('[data-a="proc-de-novo"]')
@@ -339,20 +339,20 @@ class OnScreen(Screen166):
             r.fallback()
             return None
         self.pg.route("**/api/procurar", route)
-        self.pg.fill("#busca-casa", "gela")
+        self.pg.fill("#search-casa", "gela")
         self.pg.wait_for_function("document.querySelectorAll('[data-proc]').length === 6")
-        self.assertIn("Procurando…", self.pg.inner_text("#proc-corpo"))
+        self.assertIn("Procurando…", self.pg.inner_text("#find-body"))
         self.search("geladeira")
         stuck_items[0].fulfill(json={"app": "memoria", "itens": [{"nome": "Velha", "diz": "", "href": ""}], "total": 1})
         self.pg.wait_for_timeout(200)
-        self.assertNotIn("Velha", self.pg.inner_text("#proc-corpo"))
+        self.assertNotIn("Velha", self.pg.inner_text("#find-body"))
 
     def test_o_caminho_e_a_chave(self):
         self.go_to()
-        self.assertEqual(self.pg.inner_text(".cab .voltar").strip(), "Conversa")
+        self.assertEqual(self.pg.inner_text(".header .go-back").strip(), "Conversa")
         self.pg.go_back()
         self.pg.wait_for_selector("#ch-txt")
-        n = self.pg.evaluate("() => { const b = [...document.querySelectorAll('.cab-bts > .bt-icone')].map(x => x.getBoundingClientRect()); return [b.length, Math.max(...b.map(x => x.right)) <= innerWidth, new Set(b.map(x => Math.round(x.top))).size]; }")
+        n = self.pg.evaluate("() => { const b = [...document.querySelectorAll('.header-bts > .bt-icon')].map(x => x.getBoundingClientRect()); return [b.length, Math.max(...b.map(x => x.right)) <= innerWidth, new Set(b.map(x => Math.round(x.top))).size]; }")
         self.assertEqual(n[1:], [True, 1], n)
         self.pg.evaluate("() => { const C = CORRERIA_TESTE; C.S.tela = 'opcoes'; C.S.aba = 'opcoes'; C.render(); }")
         self.pg.click('#procurar-casa [data-a="procurar-ligar"]')

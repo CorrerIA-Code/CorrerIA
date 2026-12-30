@@ -28,9 +28,9 @@ CODE = """async ([ean, resp]) => { const f0 = window.fetch;
     if (resp === 'cai') return Promise.reject(new TypeError('Failed to fetch'));
     if (resp === 'outro') { ECO_T.CODE_ID.ean = '0000000000000'; return Promise.resolve({json: () => Promise.resolve({ok: true, nome: 'X'})}); }
     return Promise.resolve({json: () => Promise.resolve(resp)}); };
-  document.getElementById('codRes').hidden = true; document.getElementById('codNome').value = '';
+  document.getElementById('barcode-result').hidden = true; document.getElementById('barcode-name').value = '';
   try { ECO_T.findCode(ean); await dorme(150); } finally { window.fetch = f0; }
-  return [document.getElementById('codMsg').textContent, document.getElementById('codRes').hidden, document.getElementById('codNome').value]; }"""
+  return [document.getElementById('barcode-msg').textContent, document.getElementById('barcode-result').hidden, document.getElementById('barcode-name').value]; }"""
 
 
 async def main():
@@ -51,7 +51,7 @@ async def main():
               r.push(await aviso(() => T.putFiles([new File(['nao e foto'], 'ruim.jpg', {type: 'image/jpeg'})]), 400));
               C.arqs = Array.from({length: T.CHAT_MAX_FILE}, (_, i) => ({nome: 'F' + i + '.jpg', pdf: false, b64: 'x'}));
               r.push(await aviso(() => T.putFiles([img])));
-              T.renderFiles(); const rm = document.querySelector('#chatArqs [data-chat-arq-rm="0"]'); if (rm) rm.click(); r.push(C.arqs.length, T.CHAT_MAX_FILE);
+              T.renderFiles(); const rm = document.querySelector('#chat-files [data-chat-arq-rm="0"]'); if (rm) rm.click(); r.push(C.arqs.length, T.CHAT_MAX_FILE);
               C.arqs = []; T.renderFiles(); return r; }""")
             check(a[0][0] == "Escolha uma foto ou um PDF." and a[1][0] == "O arquivo passa de 15 MB. Escolha um menor.", f"o que não é foto; o PDF grande ({a[:2]})")
             check(a[3] == ["Nota.PDF:true"] and a[5] == ["Nota.PDF:true", "Foto 2.jpg:false"], f"o PDF; 1.89.0: a foto sem nome fica junto do PDF ({a[3]}, {a[5]})")
@@ -148,19 +148,19 @@ async def main():
             c = await pg.evaluate(CODE, ["036000291452", "outro"])
             check(c[0].startswith("Procurando o produto"), f"a resposta de um código antigo não conta ({c})")
             # pôr na lista sem lista aberta
-            r = await pg.evaluate("""() => { const T = ECO_T; T.CODE_ID.ean = '0036000291452'; document.getElementById('codNome').value = 'Leite de Exemplo';
+            r = await pg.evaluate("""() => { const T = ECO_T; T.CODE_ID.ean = '0036000291452'; document.getElementById('barcode-name').value = 'Leite de Exemplo';
               T.state.opcoes.listas = true; T.state.listas = [{id: 'a', nome: 'A'}]; T.ui.listaAtual = '';
-              document.getElementById('codPor').click(); const m = document.getElementById('codMsg').textContent;
+              document.getElementById('barcode-by').click(); const m = document.getElementById('barcode-msg').textContent;
               T.state.opcoes.listas = false; T.state.listas = []; return m; }""")
             check(r == "Abra uma lista para pôr itens.", f"o código sem lista aberta ({r})")
 
             # -- a Memória da IA: frases sem a data, com e sem quem
             me = await pg.evaluate("""() => { const T = ECO_T, m0 = T.MEM;
               T.MEM = {lista: [{id: 'a', texto: 'Frase de exemplo um', app: 'EconomIA'}, {id: 'b', texto: 'Frase de exemplo dois', em: 'x', app: 'ResolvIA', quem: 'Ana'}], max: 60};
-              T.renderMemory(); const r = [...document.querySelectorAll('#memLista small')].map((s) => s.textContent);
-              const i = document.getElementById('memBuscaIn'); i.value = 'nada disso'; i.dispatchEvent(new Event('input', {bubbles: true}));
-              r.push(document.getElementById('memBuscaNada').hidden); i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true}));
-              T.MEM = null; T.renderMemory(); r.push(document.getElementById('memBusca').hidden); T.MEM = m0; T.renderMemory(); return r; }""")
+              T.renderMemory(); const r = [...document.querySelectorAll('#mem-list small')].map((s) => s.textContent);
+              const i = document.getElementById('mem-search-in'); i.value = 'nada disso'; i.dispatchEvent(new Event('input', {bubbles: true}));
+              r.push(document.getElementById('mem-search-nothing').hidden); i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true}));
+              T.MEM = null; T.renderMemory(); r.push(document.getElementById('mem-search').hidden); T.MEM = m0; T.renderMemory(); return r; }""")
             check(me == ["EconomIA", "ResolvIA · Ana", False, True], f"a Memória sem a data ({me})")
 
             check(not errors, f"nenhum erro na tela ({errors})")

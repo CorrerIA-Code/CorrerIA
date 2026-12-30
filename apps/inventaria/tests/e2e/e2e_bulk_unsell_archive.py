@@ -52,25 +52,25 @@ async def body(r, p):
     opens = await pg.evaluate("[...document.querySelectorAll('[data-slot=item-tarefas] .trow .tabre')].map(e => [e.querySelector('b').textContent.trim(), e.tagName])")
     r.eq(opens, [["Trocar o filtro", "BUTTON"], ["Varrer a garagem", "DIV"]], "sem a tela do ResolvIA, só a da CronologIA abre")
     await pg.click('[data-slot="item-tarefas"] button.tabre')
-    await pg.wait_for_selector("dialog.rv-quadro iframe")
-    r.eq(await pg.get_attribute("dialog.rv-quadro iframe", "src"), f"{SCREEN_CR}/?editar={quote('calendar.casa|ev-123', safe='')}&janela=1",
+    await pg.wait_for_selector("dialog.rv-board iframe")
+    r.eq(await pg.get_attribute("dialog.rv-board iframe", "src"), f"{SCREEN_CR}/?editar={quote('calendar.casa|ev-123', safe='')}&janela=1",
          "o Editar da CronologIA, pelo calendário e o evento")
-    r.check("Abrindo o CronologIA" in await pg.text_content("dialog.rv-quadro .rv-espera"), "o Abrindo… até o pronto")
+    r.check("Abrindo o CronologIA" in await pg.text_content("dialog.rv-board .rv-waiting"), "o Abrindo… até o pronto")
     q = await board_of(pg, "editar=")
     r.check(q is not None, "o quadro abriu")
     await q.evaluate("parent.postMessage({novo: 'pronto', tipo: 'editar'}, location.origin)")
-    await pg.wait_for_selector("dialog.rv-quadro.pronto")
+    await pg.wait_for_selector("dialog.rv-board.ready")
     await r.shot(pg, "cronologia-editar")
     await q.evaluate("parent.postMessage({novo: 'salvo', tipo: 'editar', nome: 'Trocar o filtro'}, location.origin)")
     await pg.locator(".toast", has_text="Salvo no CronologIA: Trocar o filtro").wait_for(timeout=6000)
     await pg.wait_for_timeout(300)
-    r.eq(await pg.locator("dialog.rv-quadro").count(), 0, "salvo, o quadro fecha")
+    r.eq(await pg.locator("dialog.rv-board").count(), 0, "salvo, o quadro fecha")
     # o evento que a CronologIA não acha mais: sem a tela do ResolvIA, o aviso
     await pg.click('[data-slot="item-tarefas"] button.tabre')
     q = await board_of(pg, "editar=")
     await q.evaluate("parent.postMessage({novo: 'fechou', tipo: 'editar', erro: 'evento'}, location.origin)")
     await pg.locator(".toast", has_text="O CronologIA não abriu").wait_for(timeout=6000)
-    r.eq(await pg.locator("dialog.rv-quadro").count(), 0, "o quadro fecha")
+    r.eq(await pg.locator("dialog.rv-board").count(), 0, "o quadro fecha")
     await ctx.close()
     # com a tela do ResolvIA: as duas abrem; a da CronologIA que não abre lá cai na janela do ResolvIA
     resolvia(tela=SCREEN_RV)
@@ -80,19 +80,19 @@ async def body(r, p):
     await pg.locator('[data-slot="item-tarefas"] button.tabre', has_text="Trocar o filtro").click()
     q = await board_of(pg, "editar=calendar")
     await q.evaluate("parent.postMessage({novo: 'fechou', tipo: 'editar', erro: 'evento'}, location.origin)")
-    await pg.wait_for_function("() => (document.querySelector('dialog.rv-quadro iframe') || {}).src?.includes('novo=item')")
-    r.eq(await pg.get_attribute("dialog.rv-quadro iframe", "src"), f"{SCREEN_RV}/?novo=item&janela=1&editar=u-cr&lista=todo.casa",
+    await pg.wait_for_function("() => (document.querySelector('dialog.rv-board iframe') || {}).src?.includes('novo=item')")
+    r.eq(await pg.get_attribute("dialog.rv-board iframe", "src"), f"{SCREEN_RV}/?novo=item&janela=1&editar=u-cr&lista=todo.casa",
          "a CronologIA não achou o evento: a janela da tarefa no ResolvIA")
     # a janela do ResolvIA fecha (o foco fica no quadro dele: o Esc é de lá, que avisa fechou)
     q = await board_of(pg, "novo=item")
     await q.evaluate("parent.postMessage({novo: 'fechou'}, location.origin)")
-    await pg.wait_for_function("() => !document.querySelector('dialog.rv-quadro')")
+    await pg.wait_for_function("() => !document.querySelector('dialog.rv-board')")
     # fechar sem salvar não mexe em nada
     await pg.locator('[data-slot="item-tarefas"] button.tabre', has_text="Trocar o filtro").click()
     q = await board_of(pg, "editar=calendar")
     await q.evaluate("parent.postMessage({novo: 'fechou', tipo: 'editar'}, location.origin)")
     await pg.wait_for_timeout(400)
-    r.eq(await pg.locator("dialog.rv-quadro").count(), 0, "fechou: o quadro fecha, sem abrir outro")
+    r.eq(await pg.locator("dialog.rv-board").count(), 0, "fechou: o quadro fecha, sem abrir outro")
     await ctx.close()
 
     # -- Vendas: o Tirar da venda de vários, com o Desfazer (o preço, a observação e o desde quando)
@@ -151,8 +151,8 @@ async def body(r, p):
         ctx, pg = await r.page(b, size, "light")
         await r.open(pg, "#/categorias", ".catrow[data-act=cat-open]")
         await pg.locator(".catrow[data-act=cat-open]").first.click()
-        await pg.wait_for_selector("dialog .swatches.cn-cores .sw")
-        m = await pg.evaluate("""() => { const g = document.querySelector('dialog .swatches.cn-cores'), f = g.closest('.field');
+        await pg.wait_for_selector("dialog .swatches.cn-colors .sw")
+        m = await pg.evaluate("""() => { const g = document.querySelector('dialog .swatches.cn-colors'), f = g.closest('.field');
           const cols = getComputedStyle(g).gridTemplateColumns.split(' ').length, gr = g.getBoundingClientRect();
           const sws = [...g.querySelectorAll('.sw')].map(s => s.getBoundingClientRect());
           const col = gr.width / cols, maisDir = Math.max(...sws.map(s => s.left + s.width / 2));

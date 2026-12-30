@@ -69,7 +69,7 @@ document.addEventListener('input', ev => {
     adjustChatHeight(el);
     // o microfone vira Enviar ao escrever (e volta com a caixa vazia)
     const b = $('.ch-pri');
-    if (b && (b.dataset.a !== chatMainAction() || !!$('.ch-falar2') !== !!speakButton2())) renderSheet();
+    if (b && (b.dataset.a !== chatMainAction() || !!$('.ch-speak-2') !== !!speakButton2())) renderSheet();
     else if (b && b.dataset.a === 'ch-enviar') b.disabled = CH.enviando || !(CH.texto.trim() || CH.anexos.length);
     return;
   }
@@ -80,7 +80,7 @@ document.addEventListener('input', ev => {
     F.partes = Object.assign({}, F.partes, { [el.dataset.fparte]: v });
         F.valor = round2(Object.values(F.partes).reduce((a, x) => a + (+x || 0), 0)); delete F.erros.valor;
     const vi = $('[data-f="valor"]'); if (vi) vi.value = F.valor ? NF2.format(F.valor) : '';
-    const ps = $('#partes-soma'); if (ps) draw(partsTotal(F.valor), ps);
+    const ps = $('#parts-sum'); if (ps) draw(partsTotal(F.valor), ps);
     return;
   }
   if (el.dataset.fundoq != null && F) { fundTyped(el.value); return; }
@@ -114,7 +114,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.fmeta === 'cada' && FMETA) { typeEach(FMETA, el); FMETA.erro = ''; return; }
   if (el.dataset.fmeta && FMETA) {
     FMETA[el.dataset.fmeta] = el.value;
-    if (FMETA.erro && el.dataset.fmeta === FMETA.erro) { FMETA.erro = ''; el.classList.remove('erro'); el.parentElement.classList.remove('erro'); }
+    if (FMETA.erro && el.dataset.fmeta === FMETA.erro) { FMETA.erro = ''; el.classList.remove('error'); el.parentElement.classList.remove('error'); }
     const st = $('#fmeta-st'); if (st && el.dataset.fmeta === 'valor') st.textContent = goalProgText(FMETA);
     return;
   }
@@ -122,7 +122,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.fben === 'garN' && FBEN) { FBEN.garN = el.value = el.value.replace(/\D/g, '').slice(0, 3); FBEN.erro = ''; renderSheetLater(); return; }
   // O nome virou (ou deixou de ser) uma garantia estendida: a janela mostra (ou tira) a Garantia a mais
   if (el.dataset.fben === 'nome' && FBEN && withWarranty({ ...FBEN, nome: el.value }) !== withWarranty(FBEN)) renderSheetLater();
-  if (el.dataset.fben && FBEN) { FBEN[el.dataset.fben] = el.value; if (FBEN.erro && el.dataset.fben === FBEN.erro) { FBEN.erro = ''; el.classList.remove('erro'); el.parentElement.classList.remove('erro'); } return; }
+  if (el.dataset.fben && FBEN) { FBEN[el.dataset.fben] = el.value; if (FBEN.erro && el.dataset.fben === FBEN.erro) { FBEN.erro = ''; el.classList.remove('error'); el.parentElement.classList.remove('error'); } return; }
   if (el.dataset.fbcs && FB) {
     const k = el.dataset.fbcs, i = el.dataset.i, c = FB.contas[+i];
     if (!c) return;
@@ -135,7 +135,7 @@ document.addEventListener('input', ev => {
       return;
     }
     c[k] = el.value;
-    const m = document.querySelector(`.nivel-meta[data-meta="${i}"]`);
+    const m = document.querySelector(`.level-meta[data-meta="${i}"]`);
     if (m && k === 'meta_nivel') draw(goalText(c, FB.id), m);
     return;
   }
@@ -144,9 +144,9 @@ document.addEventListener('input', ev => {
     if (['pessoa', 'nivel', 'cartao_nivel', 'meta_nivel', 'meta_valor', 'limite', 'credito_global_para', 'debito_global_para'].includes(k)) c[k] = el.value;
     else { c[k] = el.value.replace(/\D/g, '').slice(0, 2); el.value = c[k]; }
     // a meta do nível muda enquanto digita (sem redesenhar a janela, para não perder o teclado)
-    const m = document.querySelector(`.nivel-meta[data-meta="${el.dataset.i}"]`);
+    const m = document.querySelector(`.level-meta[data-meta="${el.dataset.i}"]`);
     if (m && ['pessoa', 'meta_nivel', 'meta_valor'].includes(k)) draw(goalText(c, FB.id), m);
-    const lm = document.querySelector(`.limite-disp[data-lim="${el.dataset.i}"]`);
+    const lm = document.querySelector(`.limit-available[data-lim="${el.dataset.i}"]`);
     if (lm && k === 'limite') draw(limitText(c), lm);
     return;
   }
@@ -175,9 +175,9 @@ document.addEventListener('input', ev => {
     const before = TR.valor;
     TR.valor = dig ? parseInt(dig, 10) / 100 : 0; if (TR.erro === 'valor') TR.erro = '';
     el.value = dig ? NF2.format(TR.valor) : '';
-    const src = S.d.investimentos.find(i => i.id === TR.de), aj = $('#tr-ajuda'), b = $('[data-a="tr-ok"]');
+    const src = S.d.investimentos.find(i => i.id === TR.de), aj = $('#transfer-help'), b = $('[data-a="tr-ok"]');
     const current = src ? round2(todayValue(src)) : 0, was = Math.abs(before - current) < 0.005, e = Math.abs(TR.valor - current) < 0.005;
-    if (was !== e) { renderSheet(); const v = $('#tr-v'); if (v) { v.focus(); v.setSelectionRange(v.value.length, v.value.length); } return; }
+    if (was !== e) { renderSheet(); const v = $('#transfer-v'); if (v) { v.focus(); v.setSelectionRange(v.value.length, v.value.length); } return; }
     if (aj) draw(transferHelp(), aj);
     if (b) draw(transferLabel(), b);
     return;
@@ -194,7 +194,7 @@ document.addEventListener('input', ev => {
   if (el.dataset.ap && AP) {
     if (el.dataset.ap === 'valor' || el.dataset.ap === 'total') {
       const dig = el.value.replace(/\D/g, '').slice(0, 13), n = dig ? parseInt(dig, 10) / 100 : 0;
-      const inv = S.d.investimentos.find(i => i.id === AP.inv), aj = $('#ap-ajuda'), b = $('[data-a="ap-ok"]');
+      const inv = S.d.investimentos.find(i => i.id === AP.inv), aj = $('#apply-help'), b = $('[data-a="ap-ok"]');
       if (el.dataset.ap === 'total') { AP.total = n; AP.valor = inv ? Math.max(0, round2(n - todayValue(inv))) : 0; } else AP.valor = n;
       AP.erro = '';
       el.value = dig ? NF2.format(n) : '';
@@ -216,14 +216,14 @@ document.addEventListener('input', ev => {
     const dig = el.value.replace(/\D/g, '').slice(0, 13), f = statementByKey(PF.k);
     PF.valor = dig ? parseInt(dig, 10) / 100 : 0;
     el.value = dig ? NF2.format(PF.valor) : '';
-    if (f) draw(statementDiffHTML(f), $('#pf-dif'));
+    if (f) draw(statementDiffHTML(f), $('#pf-difference'));
     return;
   }
   if (el.dataset.av && AV) {  // À vista ou parcelado
     const k = el.dataset.av, dig = el.value.replace(/\D/g, '');
     if (k === 'vezes') el.value = AV.vezes = dig.slice(0, 3);
     else { AV[k] = dig ? parseInt(dig.slice(0, 13), 10) / 100 : 0; el.value = dig ? NF2.format(AV[k]) : ''; }
-    draw(purchaseResponse(), $('#av-resposta'));
+    draw(purchaseResponse(), $('#purchase-answer'));
     return;
   }
   if (el.dataset.reemb && RB) {
@@ -233,7 +233,7 @@ document.addEventListener('input', ev => {
   }
   if ('finQuanto' in el.dataset && FIN) {  // O Outro do Antecipar quanto?
     FIN.valor = typeValue(el);
-    draw(finResponse(), $('#fin-resposta'));
+    draw(finResponse(), $('#loan-answer'));
     return;
   }
   if (el.dataset.fin && FFIN) {
@@ -263,7 +263,7 @@ document.addEventListener('input', ev => {
       el.value = dig ? NF2.format(OF.valor) : '';
     } else OF.data = el.value;
     OF.erro = '';
-    const e = $('#da-eco'); if (e) draw(echoDA(), e);
+    const e = $('#da-savings'); if (e) draw(echoDA(), e);
     return;
   }
   if (el.dataset.lfp && LF) {
@@ -347,18 +347,18 @@ document.addEventListener('keydown', ev => {
     if (q) { ev.preventDefault(); q.focus(); } else if (S.d && S.d.investimentos.length) { ev.preventDefault(); goFetch(); }
   }
   if (ev.key === 'Escape' && document.activeElement?.id === 'q' && S.ui.busca) { S.ui.busca = ''; render(); }
-  if (ev.key === 'Escape' && document.activeElement?.id === 'cx-q' && S.ui.cxBusca) { S.ui.cxBusca = ''; render(); }
-  if (ev.key === 'Escape' && document.activeElement?.id === 'ini-q' && S.ui.agoraBusca) { S.ui.agoraBusca = ''; render(); }
+  if (ev.key === 'Escape' && document.activeElement?.id === 'cash-q' && S.ui.cxBusca) { S.ui.cxBusca = ''; render(); }
+  if (ev.key === 'Escape' && document.activeElement?.id === 'home-q' && S.ui.agoraBusca) { S.ui.agoraBusca = ''; render(); }
   if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('div[role="button"][data-a]')) { ev.preventDefault(); ev.target.click(); }
   // No celular (o teclado da tela), o Enter da Conversa vai para a próxima linha e quem envia é o botão
   if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.target.id === 'ch-txt' && CH && !onCellphone()) { ev.preventDefault(); sendChat(CH.texto); }
-  if (ev.key === 'Enter' && ev.target.id === 'email-de') { ev.preventDefault(); addingEmail(); }
+  if (ev.key === 'Enter' && ev.target.id === 'email-from') { ev.preventDefault(); addingEmail(); }
   if (ev.key === 'Enter' && !ev.isComposing && ev.target.id === 'ch-ed-txt') { ev.preventDefault(); newQuestion(); }
   if (ev.key === 'Enter' && !ev.isComposing && ev.target.dataset && ev.target.dataset.chEd != null) { ev.preventDefault(); ev.target.blur(); }
   // um texto de uma linha numa caixa que mostra tudo: o Enter não quebra a linha
   if (ev.key === 'Enter' && !ev.shiftKey && ev.target.matches && ev.target.matches('textarea.grow')) { ev.preventDefault(); return; }
   if (ev.key === 'Enter' && ev.target.dataset && (ev.target.dataset.opAlvo || ev.target.matches('[data-op-simular], [data-op-dias]'))) { ev.preventDefault(); ev.target.blur(); return; }
-  if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('#per-atras, #per-frente, #hz-anos')) { ev.preventDefault(); const ok = $('.folha-pe .btn.pri'); if (ok) ok.click(); }
+  if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('#per-behind, #per-front, #horizon-years')) { ev.preventDefault(); const ok = $('.dialog-footer .btn.pri'); if (ok) ok.click(); }
 });
 document.addEventListener('change', ev => {
   const el = ev.target;
@@ -369,7 +369,7 @@ document.addEventListener('change', ev => {
   if (el.dataset.bensTaxa) {
     // a % vai com o Perde ou Valoriza escolhido ao lado; digitar um número negativo também vira Valoriza
     const k = el.dataset.bensTaxa, n = Number(String(el.value).replace(',', '.').replace('−', '-')) || 0;
-    const val = el.closest('.bens-tx')?.querySelector('[data-a="bens-dir"][data-v="-1"]')?.classList.contains('on');
+    const val = el.closest('.assets-tx')?.querySelector('[data-a="bens-dir"][data-v="-1"]')?.classList.contains('on');
     S.bensSign[k] = n < 0 || val ? -1 : 1;
     saveAssetRate(k, n < 0 ? n : val ? -n : n);
     return;
@@ -450,7 +450,7 @@ export function renderSheetLater() {
   }, 450);
 }
 
-$('#arquivo').addEventListener('change', ev => {
+$('#file').addEventListener('change', ev => {
   const f = ev.target.files && ev.target.files[0];
   ev.target.value = '';
   if (!f) return;

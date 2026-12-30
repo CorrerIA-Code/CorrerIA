@@ -79,7 +79,7 @@ export const EditPage = (Base) => class extends Base {
     const hour = Number(this._dpHour || 0);
     return html`<div class="field">
       <span class="flabel" id="dur-l">${icon("hourglass", "lbl-ic")}Fica no Agora</span>
-      <div class="chip-row grid dur-pick" data-sc-grade role="radiogroup" aria-labelledby="dur-l">
+      <div class="chip-row grid dur-pick" data-choice-grid role="radiogroup" aria-labelledby="dur-l">
         ${DURATIONS.map((d) => html`<button class="pick ${value === d ? "on" : ""}" role="radio" aria-checked=${value === d ? "true" : "false"} @click=${() => onPick(d)}>${icon(d ? "hourglass" : "arrow-right-left")}<span>${d ? fmtDur(d) : "Até o próximo"}</span></button>`)}
         <button class="pick ${other ? "on" : ""}" role="radio" aria-checked=${other ? "true" : "false"} @click=${open}>${icon(other ? "hourglass" : "plus")}<span>${other ? fmtDur(value) : "Outro tempo"}</span></button>
       </div>
@@ -157,7 +157,7 @@ export const EditPage = (Base) => class extends Base {
         <textarea class="grow" rows="1" maxlength="120" .value=${f.name} placeholder="Ex.: Receita do bolo" aria-label="Nome do link" @input=${(e) => this._setForm({ name: e.target.value })} @keydown=${(e) => enterKey(e) && (e.preventDefault(), this._addLink())}></textarea>
       </label>
       <div class="sheet-actions">
-        <button class="btn outline outro" @click=${() => this._addLink(true)}>${icon("plus")}Adicionar e abrir outro</button>
+        <button class="btn outline other" @click=${() => this._addLink(true)}>${icon("plus")}Adicionar e abrir outro</button>
         <button class="btn primary" @click=${() => this._addLink()}>${icon("plus")}Adicionar</button>
       </div>
     `;
@@ -297,13 +297,13 @@ export const EditPage = (Base) => class extends Base {
         <span class="flabel">${icon("toggle-right", "lbl-ic")}Opções</span>
         <div class="opt-rows">
           ${/* O nome e, embaixo, o que faz */ ""}
-          <button class="menu-row op-dica" @click=${() => this._openLinkSheet(page.id)}>${icon("link")}<span class="op-txt"><b>Adicionar link</b><small>Põe no fim da folha um site que abre num toque.</small></span></button>
-          <button class="menu-row op-dica" @click=${() => this._copyPage(page.id)}>${icon("copy")}<span class="op-txt"><b>Copiar texto</b><small>Copia a folha inteira para colar em outro lugar.</small></span></button>
-          <button class="menu-row op-dica" @click=${() => this._openSheetVersions(page.id)}>${icon("archive-restore")}<span class="op-txt"><b>Versões desta folha</b><small>Mostra como ela era antes e volta o texto.</small></span></button>
-          <button class="menu-row op-dica" @click=${() => this._openWifi(page.id)}>${icon("wifi")}<span class="op-txt"><b>${VISIT_WIFI}</b><small>Põe na folha um QR Code: o celular aponta e entra na internet.</small></span></button>
-          ${this._hasTodo(page) ? html`<button class="menu-row op-dica" @click=${() => this._openMake(page.id)}>${icon("list-checks")}<span class="op-txt"><b>O que fazer</b><small>Leva cada linha para a agenda, os remédios ou as tarefas.</small></span></button>` : nothing}
-          ${this._hasShopping(page) ? html`<button class="menu-row op-dica" @click=${() => this._openShoppingList(page.id)}>${icon("shopping-cart")}<span class="op-txt"><b>Pôr na lista de compras</b><small>Leva os itens da folha para a lista do EconomIA.</small></span></button>` : nothing}
-          ${markedItems ? html`<button class="menu-row op-dica" @click=${() => this._clearMarked(page.id)}>${icon("list-checks")}<span class="op-txt"><b>Limpar marcados</b><small>Tira da folha os itens já marcados.</small></span></button>` : nothing}
+          <button class="menu-row op-tip" @click=${() => this._openLinkSheet(page.id)}>${icon("link")}<span class="op-txt"><b>Adicionar link</b><small>Põe no fim da folha um site que abre num toque.</small></span></button>
+          <button class="menu-row op-tip" @click=${() => this._copyPage(page.id)}>${icon("copy")}<span class="op-txt"><b>Copiar texto</b><small>Copia a folha inteira para colar em outro lugar.</small></span></button>
+          <button class="menu-row op-tip" @click=${() => this._openSheetVersions(page.id)}>${icon("archive-restore")}<span class="op-txt"><b>Versões desta folha</b><small>Mostra como ela era antes e volta o texto.</small></span></button>
+          <button class="menu-row op-tip" @click=${() => this._openWifi(page.id)}>${icon("wifi")}<span class="op-txt"><b>${VISIT_WIFI}</b><small>Põe na folha um QR Code: o celular aponta e entra na internet.</small></span></button>
+          ${this._hasTodo(page) ? html`<button class="menu-row op-tip" @click=${() => this._openMake(page.id)}>${icon("list-checks")}<span class="op-txt"><b>O que fazer</b><small>Leva cada linha para a agenda, os remédios ou as tarefas.</small></span></button>` : nothing}
+          ${this._hasShopping(page) ? html`<button class="menu-row op-tip" @click=${() => this._openShoppingList(page.id)}>${icon("shopping-cart")}<span class="op-txt"><b>Pôr na lista de compras</b><small>Leva os itens da folha para a lista do EconomIA.</small></span></button>` : nothing}
+          ${markedItems ? html`<button class="menu-row op-tip" @click=${() => this._clearMarked(page.id)}>${icon("list-checks")}<span class="op-txt"><b>Limpar marcados</b><small>Tira da folha os itens já marcados.</small></span></button>` : nothing}
         </div>
       </div>
       ${/* Sem a linha de quando foi escrita e editada (a data de escrita já está no alto da folha) */ ""}

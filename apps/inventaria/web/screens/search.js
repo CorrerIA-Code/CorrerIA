@@ -59,8 +59,8 @@ export const MISSING_IN = { foto: (it) => !(it.photos || []).length, valor: (it)
 export const shortagesOf = (q) => { const v = String(q.falta || "").split(","); return MISSING.filter(([k]) => v.includes(k)); };
 function missingGroup(q) { // de marcar mais de um: sem a caixa do sfGroup, que guarda uma escolha só
   const on = shortagesOf(q).map(([k]) => k);
-  return html`<div class="field sf-grupo"><span class="lbl sf-t" id="sf-falta-l">${oti("alert")}Falta</span>
-      <div class="pick-grid sf-pick" role="group" aria-labelledby="sf-falta-l">${MISSING.map(([k, v, iconName]) => html`<button type="button" class="pk" ${classes({ on: on.includes(k) })} data-act="search-falta" data-v="${k}" aria-pressed=${live(String(on.includes(k)))}>${ic(iconName, "sm")}<span>${v}</span></button>`)}</div></div>`;
+  return html`<div class="field sf-group"><span class="lbl sf-t" id="sf-missing-l">${oti("alert")}Falta</span>
+      <div class="pick-grid sf-pick" role="group" aria-labelledby="sf-missing-l">${MISSING.map(([k, v, iconName]) => html`<button type="button" class="pk" ${classes({ on: on.includes(k) })} data-act="search-falta" data-v="${k}" aria-pressed=${live(String(on.includes(k)))}>${ic(iconName, "sm")}<span>${v}</span></button>`)}</div></div>`;
 }
 const inTheRoom = (it, rid) => it.room === rid || (isCons(it.room) && usedAt(it).some((r) => r.id === rid));
 // Buscar › Agrupar por (o padrão dos Consumíveis, fora dos Filtros): Nenhum, Cômodo (os itens da casa pelo cômodo, os consumíveis pelos cômodos onde
@@ -99,13 +99,13 @@ export function viewSearch(q, items = false) { // itens: a tela Itens, sem o fil
   const n = (KINDS.length ? 1 : 0) + (F.room ? 1 : 0) + (F.cats.length ? 1 : 0) + (F.falta ? 1 : 0) + (F.emp ? 1 : 0);  // Sem a Ordem (o Ordenar por)
   return html`
     <section class="sbar">
-      <div class="busca-linha">
+      <div class="search-line">
       <form data-form="search" role="search">${searchFor({ name: 'q', 'data-input': 'search-q' }, zonesOn() ? "Procurar por nome, marca, detalhe ou zona" : "Procurar por nome, marca ou detalhe", q.q)}</form>
       ${foldGroups("#results")}
       </div>
-      <div class="alto-lista">
-      ${n ? html`<button type="button" class="filtros-h" id="filtros-h" tabindex="-1" data-act="search-filtros" aria-expanded=${live(String(!filtersShut))}>${ic("sliders", "sm")}<span ${renderInto(html`Filtros${filtersShut ? filtersVal(q, KINDS, kind, F) : ""}`)}></span>${ic("chev", "sm seta")}</button>
-      <div class="sfilters n${n}" role="group" aria-labelledby="filtros-h" ?hidden=${live(filtersShut)}>
+      <div class="upper-list">
+      ${n ? html`<button type="button" class="filters-h" id="filters-h" tabindex="-1" data-act="search-filtros" aria-expanded=${live(String(!filtersShut))}>${ic("sliders", "sm")}<span ${renderInto(html`Filtros${filtersShut ? filtersVal(q, KINDS, kind, F) : ""}`)}></span>${ic("chev", "sm arrow")}</button>
+      <div class="sfilters n${n}" role="group" aria-labelledby="filters-h" ?hidden=${live(filtersShut)}>
         ${KINDS.length ? sfGroup("search-tipo", "Tipo", KINDS, kind) : ""}
         ${F.room ? sfGroup("search-room", "Cômodo", [["", "Todos os cômodos"], ...D.rooms.map((r) => [r.id, r.name])], q.room || "", "", "room") : ""}
         ${F.cats.length ? sfGroup("search-cat", "Categoria", [["", "Todas as categorias"], ...F.cats], q.cat || "", "", true) : ""}
@@ -116,7 +116,7 @@ export function viewSearch(q, items = false) { // itens: a tela Itens, sem o fil
       ${sortHtml(ord)}
       </div>
     </section>
-    <div id="results" data-resultados ${renderInto(resultsHtml(q, items))}></div>`;
+    <div id="results" data-results ${renderInto(resultsHtml(q, items))}></div>`;
 }
 /* Cada filtro é um grupo de botões (o pick-grid do Cômodo), não uma caixa de seleção. A caixa fica fora da vista e guarda o valor: o botão muda ela
    e avisa (o change de sempre), como no campo Cômodo. */
@@ -135,9 +135,9 @@ const ORD_IC = { rel: "star", val: "down", valasc: "up", az: "sort", new: "clock
 const sortName = (ord) => (ORDERS.find(([k]) => k === ord) || ORDERS[1])[1];
 function sortHtml(ord) {
   const key = "busca-ordem", shut = closedTop(key);
-  return html`<div class="agrupar ordenar${shut ? " fechado" : ""}">
-      <button type="button" class="agrupar-l" id="${key}-l" tabindex="-1" data-act="agrupar-dobra" data-k="${key}" aria-expanded="${!shut}">${ic("sort", "sm")}<span>Ordenar por</span>${shut ? html`<span class="agrupar-val" .textContent=${live(`· ${sortName(ord)}`)}></span>` : ""}${ic("chev", "sm seta")}</button>
-      <div class="seg agrupar-seg" role="group" aria-labelledby="${key}-l" style="--n:3" ?hidden=${shut}>${ORDERS.map(([k, v]) => html`<button type="button" data-act="busca-ordem" data-v="${k}" aria-pressed=${live(String(ord === k))}>${ic(ORD_IC[k], "sm")}<span>${v}</span></button>`)}</div></div>`;
+  return html`<div class="grouping sort${shut ? " is-closed" : ""}">
+      <button type="button" class="grouping-l" id="${key}-l" tabindex="-1" data-act="agrupar-dobra" data-k="${key}" aria-expanded="${!shut}">${ic("sort", "sm")}<span>Ordenar por</span>${shut ? html`<span class="grouping-val" .textContent=${live(`· ${sortName(ord)}`)}></span>` : ""}${ic("chev", "sm arrow")}</button>
+      <div class="seg grouping-seg" role="group" aria-labelledby="${key}-l" style="--n:3" ?hidden=${shut}>${ORDERS.map(([k, v]) => html`<button type="button" data-act="busca-ordem" data-v="${k}" aria-pressed=${live(String(ord === k))}>${ic(ORD_IC[k], "sm")}<span>${v}</span></button>`)}</div></div>`;
 }
 const sfIcon = (input, k) => (SF_OP_IC[input] || {})[k] || (input === "search-room" ? "rooms" : "tag");
 function sfGroup(input, labelText, ops, sel, cls = "", colors = false) { // cores: true (a cor da categoria) ou "room" (a do cômodo)
@@ -146,8 +146,8 @@ function sfGroup(input, labelText, ops, sel, cls = "", colors = false) { // core
     const color = !colors || !k ? "" : colors === "room" ? roomColor(k) : catColor(k);
     return html`<button type="button" class="pk${color ? " pk-acc" : ""}" ${classes({ on: k === sel })} data-sf="${k}" aria-pressed=${live(String(k === sel))} data-accent=${color || nothing}>${color ? (colors === "room" ? roomPoint(k) : catPoint(k)) : ic(sfIcon(input, k), "sm")}<span>${v}</span></button>`;
   };
-  return html`<div class="field sf-grupo"><span class="lbl sf-t" id="${id}-l">${oti(SS_IC[input] || "sliders")}${labelText}</span>
-      <select class="select fora${cls ? ` ${cls}` : ""}" data-input="${input}" tabindex="-1" aria-hidden="true" aria-label="${labelText}">${ops.map(([k, v]) => html`<option value="${k}" .selected=${live(k === sel)}>${v}</option>`)}</select>
+  return html`<div class="field sf-group"><span class="lbl sf-t" id="${id}-l">${oti(SS_IC[input] || "sliders")}${labelText}</span>
+      <select class="select outside${cls ? ` ${cls}` : ""}" data-input="${input}" tabindex="-1" aria-hidden="true" aria-label="${labelText}">${ops.map(([k, v]) => html`<option value="${k}" .selected=${live(k === sel)}>${v}</option>`)}</select>
       <div class="pick-grid sf-pick" role="group" aria-labelledby="${id}-l">${ops.map(([k, v]) => bt(k, v))}</div></div>`;
 }
 function sfMark(group, v) {
@@ -156,7 +156,7 @@ function sfMark(group, v) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-sf]");
   if (!b) return;
-  const group = b.closest(".sf-grupo"), sel = group && $("select", group);
+  const group = b.closest(".sf-group"), sel = group && $("select", group);
   if (!sel || sel.value === b.dataset.sf) return;
   sel.value = b.dataset.sf;
   sfMark(group, b.dataset.sf);
@@ -172,7 +172,7 @@ export function filtersVal(q, KINDS, kind, F) {
   if (F.falta) v.push(...shortagesOf(q).map(([, name]) => name));
   if (F.emp && q.emp) v.push("Emprestados");
   const t = v.filter(Boolean);
-  return html`<span class="filtros-val"> · ${t.length ? t.join(", ") : "Todos os itens"}</span>`;
+  return html`<span class="filters-val"> · ${t.length ? t.join(", ") : "Todos os itens"}</span>`;
 }
 export function searchItems(q) {
   const toks = tokens(q.q || "");
@@ -257,10 +257,10 @@ export function resultsHtml(q, items = false) {
     const gs = searchAs(q) ? searchGroups(q, shown) : null, closed = new Set(LS.get("busca-fechados", []));
     // Com o Agrupar por Nenhum, um grupo só, que fecha, com o Abrir tudo (sem o Agrupar por, a lista solta)
     if (!gs) return searchOptions(q).length > 1 ? groupMarkup("busca-fechados", "-", items ? "Itens" : "Resultados", items ? "package" : "search",
-      shown.every((i) => isCons(i.room)) ? plural(shown.length, "consumível", "consumíveis") : html`${plural(shown.length, "item", "itens")}<b>${moneyR(shown.reduce((t, i) => t + vl(i), 0))}</b>`, rowsHtml(shown, row, closed.has("-")), "busca-g") : rowsHtml(shown, row);
+      shown.every((i) => isCons(i.room)) ? plural(shown.length, "consumível", "consumíveis") : html`${plural(shown.length, "item", "itens")}<b>${moneyR(shown.reduce((t, i) => t + vl(i), 0))}</b>`, rowsHtml(shown, row, closed.has("-")), "search-g") : rowsHtml(shown, row);
     return chunks(gs.map((g) => groupMarkup("busca-fechados", g.k, g.nome, g.icone,
       g.its.every((i) => isCons(i.room)) ? plural(g.its.length, "consumível", "consumíveis") : html`${plural(g.its.length, "item", "itens")}<b>${moneyR(g.its.reduce((t, i) => t + vl(i), 0))}</b>`,
-      rowsHtml(g.its, row, closed.has(g.k)), "busca-g", g.cor)));
+      rowsHtml(g.its, row, closed.has(g.k)), "search-g", g.cor)));
   };
   if (!SEL) {
     // A contagem e a soma à esquerda, o Selecionar à direita, como nos outros apps: o Abrir tudo e o Fechar tudo dos grupos ficam ao lado do
@@ -292,6 +292,6 @@ export function updateSearch(patch) {
   // digitar passa para Mais relevantes: o Ordenar por diz o mesmo (fora dos Filtros)
   const ord = base.q.ord || (base.q.q ? "rel" : "val");
   $$('#view [data-act="busca-ordem"]').forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === ord)));
-  const ordVal = $("#view .ordenar .agrupar-val");
+  const ordVal = $("#view .sort .grouping-val");
   if (ordVal) ordVal.textContent = `· ${sortName(ord)}`;
 }

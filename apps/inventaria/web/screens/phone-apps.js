@@ -25,14 +25,14 @@ export function setAppsDetSearch(v) { return (appsDetSearch = v); }
 // Buscar app, pelo nome ou pelo pacote, sem acento; mostra só os que batem (e abre Inativos se um estiver lá)
 const appMatches = (a, q) => !q.trim() || hasAll(norm(`${a.nome} ${a.pacote}`), norm(q.trim()));
 export function filterAppsDet() {
-  const box = $('#view .apps-det');
+  const box = $('#view .apps-detail');
   if (!box) return;
   const q = appsDetSearch;
   let n = 0;
-  for (const li of $$(".app-det", box)) { const ok = !q.trim() || hasAll(norm(li.dataset.busca || ""), norm(q.trim())); li.hidden = !ok; n += ok ? 1 : 0; }
-  const inat = $(".apps-inativos", box);
+  for (const li of $$(".app-detail", box)) { const ok = !q.trim() || hasAll(norm(li.dataset.busca || ""), norm(q.trim())); li.hidden = !ok; n += ok ? 1 : 0; }
+  const inat = $(".apps-inactive", box);
   if (inat) {
-    const vis = $$(".app-det:not([hidden])", inat).length;
+    const vis = $$(".app-detail:not([hidden])", inat).length;
     inat.hidden = !!q.trim() && !vis;
     if (q.trim() && vis) inat.open = true;
   }
@@ -43,9 +43,9 @@ export function filterAppsDet() {
 function sensorsHtml(A) {
   const L = A.da_casa || [];
   if (!L.length) return "";
-  return html`<div class="field app-sensors"><span class="lbl">${oti("phone")}De quais celulares vêm os apps</span><ul class="app-det-l">${L.map((x) => {
+  return html`<div class="field app-sensors"><span class="lbl">${oti("phone")}De quais celulares vêm os apps</span><ul class="app-detail-l">${L.map((x) => {
     const id = "app-sensor-" + x.entity.replace(/[^a-z0-9]/gi, "-");
-    return html`<li class="app-det"><div class="app-det-t"><b id="${id}">${x.nome}</b>
+    return html`<li class="app-detail"><div class="app-detail-t"><b id="${id}">${x.nome}</b>
         <span class="nm">${x.sumiu ? "O sensor não existe mais. Desligue." : [!x.on && x.sugestao ? "Sugestão" : "", joinE(x.pessoas || []), x.agora || "Sem app agora"].filter(Boolean).join(" · ")}</span></div>
         <label class="switch"><input type="checkbox" role="switch" switch data-input="app-sensor" data-sensor="${x.entity}" aria-labelledby="${id}" .checked=${live(!!x.on)}><span class="track" aria-hidden="true"></span></label></li>`;
   })}</ul></div>`;
@@ -64,23 +64,23 @@ export function appsDetHtml() {
   const on = (a) => a.conferir === true || !!a.res || (a.conferir == null && !a.manual);
   const when = (a) => (a.res ? "" : a.conferir == null ? "novo" : a.conferir === false && !a.manual ? "a IA deixou de fora" : "");
   const row = (a) => {
-    const id = "app-det-" + a.pacote.replace(/[^a-z0-9]/gi, "-");
+    const id = "app-detail-" + a.pacote.replace(/[^a-z0-9]/gi, "-");
     // O Ver novidades na largura toda, embaixo do nome e da chave (como os outros botões dos apps)
-    return html`<li class="app-det" data-busca="${`${a.nome} ${a.pacote}`}" ?hidden=${live(!appMatches(a, appsDetSearch))}><div class="app-det-t"><b id="${id}">${a.nome}</b>
+    return html`<li class="app-detail" data-busca="${`${a.nome} ${a.pacote}`}" ?hidden=${live(!appMatches(a, appsDetSearch))}><div class="app-detail-t"><b id="${id}">${a.nome}</b>
         <span class="nm">${[joinE(a.pessoas || []), a.ultimo ? `usado ${whenShort(a.ultimo)}` : a.ia ? "pela IA" : "", when(a)].filter(Boolean).join(" · ")}</span></div>
         <label class="switch"><input type="checkbox" role="switch" switch data-input="app-considerar" data-pkg="${a.pacote}" aria-labelledby="${id}" .checked=${live(!!on(a))}><span class="track" aria-hidden="true"></span></label>
-        <div class="app-det-b"><button type="button" class="btn" data-act="app-open" data-id="${a.pacote}" aria-label="Ver novidades de ${a.nome}">${ic("spark", "sm")}Ver novidades</button>
+        <div class="app-detail-b"><button type="button" class="btn" data-act="app-open" data-id="${a.pacote}" aria-label="Ver novidades de ${a.nome}">${ic("spark", "sm")}Ver novidades</button>
           <button type="button" class="btn icon" data-act="app-rename" data-id="${a.pacote}" aria-label="Renomear ${a.nome}" title="Renomear">${ic("edit")}</button>
           <button type="button" class="btn icon" data-act="app-del" data-id="${a.pacote}" tabindex="-1" aria-label="Apagar ${a.nome}" title="Apagar">${ic("trash")}</button></div></li>`;
   };
   const actives = L.filter(on), inactives = L.filter((a) => !on(a));
   const search = appsDetSearch.trim(), matches = (a) => appMatches(a, search);
-  return html`${sensorsHtml(A)}<details class="news-out apps-det" ?open=${live(!!appsDetOpen)}><summary>${ic("chev", "sm")}${oti("phone")}Apps detectados (${int(L.length)})</summary>
+  return html`${sensorsHtml(A)}<details class="news-out apps-detail" ?open=${live(!!appsDetOpen)}><summary>${ic("chev", "sm")}${oti("phone")}Apps detectados (${int(L.length)})</summary>
       ${locateBtn()}
       ${L.length > 6 ? chunks([searchFor({ 'data-input': 'apps-busca' }, "Procurar app", appsDetSearch), nothingSearch("apps-busca", { 'data-apps-nada': '', ...(search && !L.some(matches) ? null : { hidden: true }) })]) : ""}
-      ${actives.length ? html`<ul class="app-det-l" data-resultados>${actives.map(row)}</ul>` : ""}
-      ${inactives.length ? html`<details class="news-out apps-inativos" ?open=${live(!!(appsInactiveOpen || (search && inactives.some(matches))))} ?hidden=${live(!!search && !inactives.some(matches))}><summary>${ic("chev", "sm")}${oti("archive")}Inativos (${int(inactives.length)})</summary>
-        <ul class="app-det-l" data-resultados>${inactives.map(row)}</ul></details>` : ""}</details>`;
+      ${actives.length ? html`<ul class="app-detail-l" data-results>${actives.map(row)}</ul>` : ""}
+      ${inactives.length ? html`<details class="news-out apps-inactive" ?open=${live(!!(appsInactiveOpen || (search && inactives.some(matches))))} ?hidden=${live(!!search && !inactives.some(matches))}><summary>${ic("chev", "sm")}${oti("archive")}Inativos (${int(inactives.length)})</summary>
+        <ul class="app-detail-l" data-results>${inactives.map(row)}</ul></details>` : ""}</details>`;
 }
 // Os apps do computador em Opções: cada um com o Ver novidades, o Renomear e o Apagar; embaixo, o Novo app e o Encontrar com IA. Abertos de início.
 let pcDetOpen = true;
@@ -88,12 +88,12 @@ export function pcDetHtml() {
   const P = newsOv && newsOv.pc;
   if (!P) return html`<p class="help">Carregando…</p>`;
   const L = (P.lista || []).toSorted((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
-  const row = (a) => html`<li class="app-det" data-busca="${a.nome}"><div class="app-det-t"><b>${a.nome}</b><span class="nm">${[a.ia ? "pela IA" : "", newsSt(a.res)].filter(Boolean).join(" · ")}</span></div>
-        <div class="app-det-b"><button type="button" class="btn" data-act="app-open" data-id="${a.pacote}" aria-label="Ver novidades de ${a.nome}">${ic("spark", "sm")}Ver novidades</button>
+  const row = (a) => html`<li class="app-detail" data-busca="${a.nome}"><div class="app-detail-t"><b>${a.nome}</b><span class="nm">${[a.ia ? "pela IA" : "", newsSt(a.res)].filter(Boolean).join(" · ")}</span></div>
+        <div class="app-detail-b"><button type="button" class="btn" data-act="app-open" data-id="${a.pacote}" aria-label="Ver novidades de ${a.nome}">${ic("spark", "sm")}Ver novidades</button>
           <button type="button" class="btn icon" data-act="app-rename" data-id="${a.pacote}" aria-label="Renomear ${a.nome}" title="Renomear">${ic("edit")}</button>
           <button type="button" class="btn icon" data-act="app-del" data-id="${a.pacote}" tabindex="-1" aria-label="Apagar ${a.nome}" title="Apagar">${ic("trash")}</button></div></li>`;
-  return html`<details class="news-out apps-det pc-det" ?open=${live(!!pcDetOpen)}><summary>${ic("chev", "sm")}${oti("monitor")}Seus apps (${int(L.length)})</summary>
-      ${L.length ? html`<ul class="app-det-l">${L.map(row)}</ul>` : html`<p class="help">${PC_NONE}</p>`}${pcButtons(false)}</details>`;
+  return html`<details class="news-out apps-detail part-detail" ?open=${live(!!pcDetOpen)}><summary>${ic("chev", "sm")}${oti("monitor")}Seus apps (${int(L.length)})</summary>
+      ${L.length ? html`<ul class="app-detail-l">${L.map(row)}</ul>` : html`<p class="help">${PC_NONE}</p>`}${pcButtons(false)}</details>`;
 }
 // o Novo app: o nome, como na loja do computador
 export function openNewPc(cel = false) {
@@ -105,7 +105,7 @@ export function openNewPc(cel = false) {
             <p class="help">A IA confere as novidades deste app junto com as dos outros.</p></div>
           <div class="formerr" data-err hidden></div>
         </div></form>
-        <div class="dlg-f"><button type="button" class="btn outro" data-outro>${ic("plus")}Adicionar e abrir outro</button><button class="btn primary" data-ok>${ic("plus")}Adicionar</button></div></div>`,
+        <div class="dlg-f"><button type="button" class="btn other" data-outro>${ic("plus")}Adicionar e abrir outro</button><button class="btn primary" data-ok>${ic("plus")}Adicionar</button></div></div>`,
   });
   const form = $("[data-pn]", entry.dlg), err = $("[data-err]", entry.dlg);
   cursorNo(form.nome);
@@ -173,7 +173,7 @@ export async function removeApp(a) {
 }
 // Encontrar apps com IA: prints da lista de apps do celular ou os nomes colados; a IA lê, a pessoa marca quais entram em Apps detectados
 // (acompanhados). Só com a IA ligada.
-const locateBtn = () => (aiOn() ? html`<button type="button" class="btn block app-det-ia" data-act="apps-ia">${ic("spark")}Encontrar com IA</button>` : "");
+const locateBtn = () => (aiOn() ? html`<button type="button" class="btn block app-detail-ai" data-act="apps-ia">${ic("spark")}Encontrar com IA</button>` : "");
 export function openAppsFinder(pc = false) {
   const F = { fotos: [], texto: "", step: "entrada", lidos: [], erro: "", lendo: false };
   const route = pc ? "api/news/pc" : "api/news/apps";
@@ -192,7 +192,7 @@ export function openAppsFinder(pc = false) {
     }
     if (F.step === "revisao") {
       const n = F.lidos.filter((x) => x.on).length;
-      draw(F.lidos.length ? html`<ul class="apps-achados">${F.lidos.map((x, i) => html`<li><label class="check${x.ja ? " ja" : ""}"><span class="nfce-ck"><input type="checkbox" class="nfce-chk" data-af="${i}" .checked=${live(!!x.on)} ?disabled=${x.ja}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>
+      draw(F.lidos.length ? html`<ul class="apps-findings">${F.lidos.map((x, i) => html`<li><label class="check${x.ja ? " already" : ""}"><span class="nfce-ck"><input type="checkbox" class="nfce-chk" data-af="${i}" .checked=${live(!!x.on)} ?disabled=${x.ja}><span class="pk" aria-hidden="true">${ic("check", "sm")}</span></span>
             <span><b>${x.nome}</b>${x.ja ? html`<small>${pc ? "já está na lista" : "já está em Apps detectados"}</small>` : x.sistema ? html`<small>do sistema</small>` : ""}</span></label></li>`)}</ul>`
         : html`<p class="muted">A IA não achou apps.</p>`, body);
       draw(html`<button type="button" class="btn" data-af-act="voltar">${ic("back")}Voltar</button>
@@ -200,7 +200,7 @@ export function openAppsFinder(pc = false) {
       return;
     }
     draw(html`<div class="form">
-          ${F.fotos.length ? html`<div class="af-fotos">${F.fotos.map((f, i) => html`<div class="af-foto"><img src="${f}" alt="Print ${i + 1}" loading="lazy" decoding="async"><button type="button" class="btn ghost icon" data-af-rm="${i}" aria-label="Tirar o print ${i + 1}">${ic("close", "sm")}</button></div>`)}</div>` : ""}
+          ${F.fotos.length ? html`<div class="af-photos">${F.fotos.map((f, i) => html`<div class="af-photo"><img src="${f}" alt="Print ${i + 1}" loading="lazy" decoding="async"><button type="button" class="btn ghost icon" data-af-rm="${i}" aria-label="Tirar o print ${i + 1}">${ic("close", "sm")}</button></div>`)}</div>` : ""}
           <button type="button" class="btn block" data-af-act="fotos" ?disabled=${F.fotos.length >= 6}>${ic("image")}Escolher fotos</button>
           <div class="field"><label for="af-txt">${oti("paste")}Colar mensagem</label><textarea id="af-txt" class="input grow" rows="2" data-af-in maxlength="4000" placeholder="${pc ? "Ex.: Editor Fácil, Planilha Lua" : "Ex.: Banco Lua, Mapa Fácil"}" .value=${valorVivo(F.texto)}></textarea></div>
           ${F.erro ? html`<p class="formerr">${F.erro}</p>` : ""}</div>`, body);
@@ -287,10 +287,10 @@ export async function loadAppsDet() {
 }
 document.addEventListener("toggle", (e) => {
   if (!e.target.classList) return;
-  if (e.target.classList.contains("pc-det")) pcDetOpen = e.target.open;
-  else if (e.target.classList.contains("apps-det")) appsDetOpen = e.target.open;
-  else if (e.target.classList.contains("uso-onde")) setUsageWhereOpen(e.target.open);
-  else if (e.target.classList.contains("uso-ult")) setUsageOpen(e.target.open);  // Como o S.usoAberto do CorrerIA
-  if (e.target.classList.contains("apps-inativos")) appsInactiveOpen = e.target.open;
+  if (e.target.classList.contains("part-detail")) pcDetOpen = e.target.open;
+  else if (e.target.classList.contains("apps-detail")) appsDetOpen = e.target.open;
+  else if (e.target.classList.contains("usage-where")) setUsageWhereOpen(e.target.open);
+  else if (e.target.classList.contains("usage-last")) setUsageOpen(e.target.open);  // Como o S.usoAberto do CorrerIA
+  if (e.target.classList.contains("apps-inactive")) appsInactiveOpen = e.target.open;
 }, true);
 export async function loadNewsTargets() { if (newsOn() || warNoticeOn()) await loadPeople(); }

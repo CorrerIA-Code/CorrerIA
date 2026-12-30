@@ -84,7 +84,7 @@ with sync_playwright() as p:
         check(row.count() == 1 and " ".join(row.inner_text().split()) == "Sobre CorrerIA Code, os módulos e o GitHub.", f"{tag}: Sobre, the last row of Mais ({row.inner_text() if row.count() else ''})")
         after = a.evaluate("(el) => { const p = [...el.renderRoot.querySelectorAll('section.page > *')]; const i = p.findIndex((x) => x.querySelector && x.querySelector('.more-row')); return p.slice(i + 1).map((x) => x.className); }")
         check(after == ["foot"], f"{tag}: only the foot after the menu ({after})")
-        info = a.evaluate("(el) => { const r = [...el.renderRoot.querySelectorAll('.more-row')].pop(); const i = r && r.querySelector('.mais-ic svg'); return i ? i.innerHTML : ''; }")
+        info = a.evaluate("(el) => { const r = [...el.renderRoot.querySelectorAll('.more-row')].pop(); const i = r && r.querySelector('.more-ic svg'); return i ? i.innerHTML : ''; }")
         check('r="10"' in info and "M12 16v-4" in info and "M12 8h.01" in info, f"{tag}: info icon on the row")
         if w == 390:
             row.scroll_into_view_if_needed()
@@ -114,27 +114,27 @@ with sync_playwright() as p:
         check(why.locator("h2").inner_text().strip() == "Por que CorrerIA?", f"{tag}: Por que CorrerIA?")
         check(" ".join(why.locator("p").inner_text().split()) == WHY, f"{tag}: the text of why CorrerIA")
         # The cards fold by the title, and the Fechar tudo is at the top
-        check(a.locator(".about .dobrar-tudo").inner_text().strip() == "Fechar tudo", f"{tag}: the Fechar tudo")
-        why.locator(".mais-head").click()
-        check(why.locator(".mais-head").get_attribute("aria-expanded") == "false" and not why.locator("p").is_visible(), f"{tag}: a tap on the title closes the card")
-        why.locator(".mais-head").click()
+        check(a.locator(".about .fold-all-button").inner_text().strip() == "Fechar tudo", f"{tag}: the Fechar tudo")
+        why.locator(".more-head").click()
+        check(why.locator(".more-head").get_attribute("aria-expanded") == "false" and not why.locator("p").is_visible(), f"{tag}: a tap on the title closes the card")
+        why.locator(".more-head").click()
         check(why.locator("p").is_visible(), f"{tag}: and another opens it")
 
         # Novidades da versão: this version at sight, the others in a line that folds
-        nov = a.locator(".about-nov")
-        vs = [t.strip() for t in nov.locator(".nov-v").all_inner_texts()]
-        check(vs[0] == f"Versão {VERSION}" and len(vs) == 6 and nov.locator(".nov-l").first.locator("li").count() > 0, f"{tag}: the news of this version ({vs})")
-        check(not nov.locator(".nov-velhas").is_visible(), f"{tag}: the ones before start closed")
-        nov.locator(".agrupar-l").click()
+        nov = a.locator(".about-news")
+        vs = [t.strip() for t in nov.locator(".news-v").all_inner_texts()]
+        check(vs[0] == f"Versão {VERSION}" and len(vs) == 6 and nov.locator(".news-l").first.locator("li").count() > 0, f"{tag}: the news of this version ({vs})")
+        check(not nov.locator(".news-old").is_visible(), f"{tag}: the ones before start closed")
+        nov.locator(".grouping-l").click()
         pg.wait_for_timeout(200)
-        check(nov.locator(".nov-velhas").is_visible() and nov.locator(".agrupar-l").get_attribute("aria-expanded") == "true" and not a.evaluate(OVER), f"{tag}: a tap shows them, nothing past the edge ({a.evaluate(OVER)})")
+        check(nov.locator(".news-old").is_visible() and nov.locator(".grouping-l").get_attribute("aria-expanded") == "true" and not a.evaluate(OVER), f"{tag}: a tap shows them, nothing past the edge ({a.evaluate(OVER)})")
         pg.screenshot(path=str(SHOTS / f"sobre-novidades-{scheme}-{w}.png"))
-        nov.locator(".agrupar-l").click()
+        nov.locator(".grouping-l").click()
         pg.wait_for_timeout(200)
-        check(not nov.locator(".nov-velhas").is_visible(), f"{tag}: and another hides them")
+        check(not nov.locator(".news-old").is_visible(), f"{tag}: and another hides them")
 
         apps = a.locator(".about-apps .ab-row")
-        check(a.locator(".about .mais-head h2").nth(2).inner_text().strip() == "Os módulos", f"{tag}: Os apps")
+        check(a.locator(".about .more-head h2").nth(2).inner_text().strip() == "Os módulos", f"{tag}: Os apps")
         hrefs = [apps.nth(i).get_attribute("href") for i in range(apps.count())]
         check(hrefs == [page_of(r) for _, r in APPS], f"{tag}: the eight apps, in order, each to its GitHub ({hrefs})")
         wm = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.about-apps .ab-wm')].map((x) => [x.textContent, x.querySelector('span').textContent, getComputedStyle(x).color !== getComputedStyle(x.querySelector('span')).color])")

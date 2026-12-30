@@ -354,7 +354,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         <div class="sheet-actions">
           ${this._parentSheet
             ? nothing
-            : html`<button class="btn outline outro" ?disabled=${!chosen || f.adding || f.conferindo} @click=${() => this._importAdd(true)}>${icon("plus")}Adicionar e abrir outro</button>`}
+            : html`<button class="btn outline other" ?disabled=${!chosen || f.adding || f.conferindo} @click=${() => this._importAdd(true)}>${icon("plus")}Adicionar e abrir outro</button>`}
           <button class="btn primary" ?disabled=${!chosen || f.adding || f.conferindo} @click=${() => this._importAdd()}>
             ${icon("plus")}${f.adding ? "Adicionando…" : f.conferindo ? "Conferindo o calendário…" : chosen ? `Adicionar ${plural(chosen, "compromisso", "compromissos")}` : "Nada marcado"}
           </button>

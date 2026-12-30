@@ -21,10 +21,10 @@ const n1 = (v) => String(Math.round(v * 10) / 10).replace(".", ",");
 const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || "")}</svg>`;
 /** The small title of a part of the card (Custo pelo CorrerIA), with its icon, like the Como configurar of the family. */
-const subTitle = (ic, text) => html`<div class="uso-sub">${icon(ic)}<span>${text}</span></div>`;
+const subTitle = (ic, text) => html`<div class="usage-sub">${icon(ic)}<span>${text}</span></div>`;
 /** US$ 0,09 in a cost tile; below one cent, US$ 0 and «menos de 1 centavo» under it (like the CorrerIA). */
 const costTile = (k, v) =>
-  html`<div class="uso-tile din"><span class="k">${k}</span>${v > 0 && v < 0.01 ? html`<span class="v">US$\u00a00</span><span class="s">menos de 1 centavo</span>` : html`<span class="v">US$\u00a0${(Math.round((v || 0) * 100) / 100).toFixed(2).replace(".", ",")}</span>`}</div>`;
+  html`<div class="usage-tile money-tile"><span class="k">${k}</span>${v > 0 && v < 0.01 ? html`<span class="v">US$\u00a00</span><span class="s">menos de 1 centavo</span>` : html`<span class="v">US$\u00a0${(Math.round((v || 0) * 100) / 100).toFixed(2).replace(".", ",")}</span>`}</div>`;
 /** 850 tokens, 1,2 mil tokens. */
 export const kTokens = (n) => (n >= 1000 ? `${n1(n / 1000)} mil` : String(Math.round(n || 0)));
 const calls = (n) => `${n} ${n === 1 ? "pedido" : "pedidos"}`;
@@ -66,13 +66,13 @@ let lastOpen = null;
 const DESK = "(min-width: 1000px)";
 function providerName(ids, names = {}) {
   const j = ids.filter((id) => !CENTRAL[id]).map((id) => `${id} ${names[id] || ""}`).join(" ").toLowerCase();
-  const found = PROVIDERS.filter(([re]) => re.test(j)).map(([, note]) => html`<p class="uso-note">${note()}</p>`);
+  const found = PROVIDERS.filter(([re]) => re.test(j)).map(([, note]) => html`<p class="usage-note">${note()}</p>`);
   // the key is the CorrerIA's: the use and the limit of each app are there
-  if (ids.some((id) => CENTRAL[id])) found.push(html`<p class="uso-note">Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos.</p>`);
+  if (ids.some((id) => CENTRAL[id])) found.push(html`<p class="usage-note">Claude, Gemini e ChatGPT pelo CorrerIA: o consumo e o custo ficam no Uso da IA do CorrerIA; o limite de cada módulo, em Chaves para os módulos.</p>`);
   if (!found.length) return nothing; // T5 da revisão dos textos: sem a nota que não diz onde
   // in a
   // fold, closed at first, with the same look as the Últimos pedidos (the CorrerIA 1.152.0)
-  return html`<details class="uso-ult uso-onde" ?open=${whereOpen} @toggle=${(e) => (whereOpen = e.target.open)}>
+  return html`<details class="usage-last usage-where" ?open=${whereOpen} @toggle=${(e) => (whereOpen = e.target.open)}>
     <summary>${chevron}${iconS("info")}Onde ver o consumo e o saldo</summary>
     ${found}
   </details>`;
@@ -87,12 +87,12 @@ function providerName(ids, names = {}) {
  */
 export function usagePanel({ u, day, onDay, head, app, using = "", names = {}, kinds = {} }) {
   const kindName = (k) => kinds[k] || KIND[k] || k;
-  if (!u || !u.hoje) return html`<div class="panel uso-panel" id="uso-ia">${head}<p class="panel-lead">Carregando…</p></div>`;
+  if (!u || !u.hoje) return html`<div class="panel usage-panel" id="uso-ia">${head}<p class="panel-lead">Carregando…</p></div>`;
   const now = new Date();
   const today = ymd(now);
   const sub = (t) =>
     t.cota ? html`<span class="s alert">${t.cota} ${t.cota > 1 ? "recusados" : "recusado"} pelo limite</span>` : t.erros ? html`<span class="s alert">${t.erros} com erro</span>` : html`<span class="s">≈ ${kTokens(t.tokens)} tokens</span>`;
-  const tile = (k, t) => html`<div class="uso-tile"><span class="k">${k}</span><span class="v">${t.chamadas || 0}</span>${sub(t)}</div>`;
+  const tile = (k, t) => html`<div class="usage-tile"><span class="k">${k}</span><span class="v">${t.chamadas || 0}</span>${sub(t)}</div>`;
   const days = u.dias || [];
   const max = Math.max(1, ...days.map((d) => d.chamadas || 0));
   const sel = days.find((d) => d.dia === day) || days.find((d) => d.dia === today) || { dia: today, chamadas: 0, erros: 0, cota: 0 };
@@ -103,27 +103,27 @@ export function usagePanel({ u, day, onDay, head, app, using = "", names = {}, k
   const at = [].concat(using).filter(Boolean);
   const ids = at.length && at.every((id) => CENTRAL[id]) ? at : [...Object.keys((u.mes && u.mes.ias) || {}), ...Object.keys((u.semana && u.semana.ias) || {}), ...at].filter(Boolean);
   const last = u.ultimas || [];
-  return html`<div class="panel uso-panel" id="uso-ia">
+  return html`<div class="panel usage-panel" id="uso-ia">
     ${head}
-    <div class="uso-cols"><div class="uso-hist">
-    <div class="uso-tiles">${tile("Hoje", u.hoje)}${tile("7 dias", u.semana)}${tile("Este mês", u.mes)}</div>
-    <div class="uso-chart" role="group" aria-label="Pedidos à IA nos últimos 7 dias">
+    <div class="usage-cols"><div class="usage-hist">
+    <div class="usage-tiles">${tile("Hoje", u.hoje)}${tile("7 dias", u.semana)}${tile("Este mês", u.mes)}</div>
+    <div class="usage-chart" role="group" aria-label="Pedidos à IA nos últimos 7 dias">
       ${days.map((d) => {
         const h = d.chamadas ? Math.max(4, Math.round((d.chamadas / max) * 100)) : 0;
-        return html`<button type="button" class="uso-bar ${d.dia === today ? "today" : ""}" aria-pressed=${d.dia === sel.dia ? "true" : "false"} aria-label="${label(d)}: ${calls(d.chamadas)}" @click=${() => onDay(d.dia)}><i style="height:${h}%"></i></button>`;
+        return html`<button type="button" class="usage-bar ${d.dia === today ? "today" : ""}" aria-pressed=${d.dia === sel.dia ? "true" : "false"} aria-label="${label(d)}: ${calls(d.chamadas)}" @click=${() => onDay(d.dia)}><i style="height:${h}%"></i></button>`;
       })}
     </div>
-    <div class="uso-days" aria-hidden="true">${days.map((d) => html`<span>${label(d)}</span>`)}</div>
-    ${/* only for another day: today's numbers are already in its tile (as in the CorrerIA) */ sel.dia === today ? nothing : html`<p class="uso-cap" aria-live="polite">${WD[fromYmd(sel.dia).getDay()]}, ${pad(fromYmd(sel.dia).getDate())}/${pad(fromYmd(sel.dia).getMonth() + 1)}: <b>${calls(sel.chamadas)}</b>${sel.erros ? `, ${sel.erros} com erro` : ""}${sel.cota ? `, ${sel.cota} ${sel.cota > 1 ? "recusados" : "recusado"} pelo limite` : ""}.</p>`}
+    <div class="usage-days" aria-hidden="true">${days.map((d) => html`<span>${label(d)}</span>`)}</div>
+    ${/* only for another day: today's numbers are already in its tile (as in the CorrerIA) */ sel.dia === today ? nothing : html`<p class="usage-cap" aria-live="polite">${WD[fromYmd(sel.dia).getDay()]}, ${pad(fromYmd(sel.dia).getDate())}/${pad(fromYmd(sel.dia).getMonth() + 1)}: <b>${calls(sel.chamadas)}</b>${sel.erros ? `, ${sel.erros} com erro` : ""}${sel.cota ? `, ${sel.cota} ${sel.cota > 1 ? "recusados" : "recusado"} pelo limite` : ""}.</p>`}
     ${u.mes && u.mes.custo_usd > 0
       ? // the cost comes only from the CorrerIA (its estimate, by call): the 3 tiles like the ones at the top, with no note under
         // them
         html`${subTitle("wallet", "Custo pelo CorrerIA")}
-          <div class="uso-tiles">${costTile("Hoje", u.hoje.custo_usd)}${costTile("7 dias", u.semana && u.semana.custo_usd)}${costTile("Este mês", u.mes.custo_usd)}</div>`
+          <div class="usage-tiles">${costTile("Hoje", u.hoje.custo_usd)}${costTile("7 dias", u.semana && u.semana.custo_usd)}${costTile("Este mês", u.mes.custo_usd)}</div>`
       : nothing}
     ${providerName(ids, names)}
-    </div><div class="uso-cons">
-    <details class="uso-ult" ?open=${lastOpen ?? (typeof matchMedia === "function" && matchMedia(DESK).matches)} @toggle=${(e) => (lastOpen = e.target.open)}>
+    </div><div class="usage-cons">
+    <details class="usage-last" ?open=${lastOpen ?? (typeof matchMedia === "function" && matchMedia(DESK).matches)} @toggle=${(e) => (lastOpen = e.target.open)}>
       <summary>${chevron}<svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS.clock)}</svg>Últimos pedidos${last.length ? ` (${last.length})` : ""}</summary>
       <ul>
         ${last.length
@@ -139,61 +139,61 @@ export function usagePanel({ u, day, onDay, head, app, using = "", names = {}, k
 }
 
 export const usageStyles = `
-  .uso-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 4px 0 12px; }
-  .uso-sub + .uso-tiles { padding: 0; }
-  .uso-tile.din .v { font-size: 20px; white-space: nowrap; }
+  .usage-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 4px 0 12px; }
+  .usage-sub + .usage-tiles { padding: 0; }
+  .usage-tile.money-tile .v { font-size: 20px; white-space: nowrap; }
   /* the tiles with a border on the
      card, the bars in gray and the chosen day in the color of the app, like the InventarIA and the GerencIA */
-  .uso-tile { background: var(--rv-surface); border: 1px solid var(--rv-line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .uso-tile .k { font-size: 13px; color: var(--rv-muted); }
-  .uso-tile .v { font-family: var(--rv-display); font-weight: 700; font-size: 30px; line-height: 1.05; color: var(--rv-text); font-variant-numeric: tabular-nums; }
-  .uso-tile .s { font-size: 13px; color: var(--rv-muted); line-height: 1.3; }
-  .uso-tile .s.alert { color: var(--rv-late); font-weight: 600; }
+  .usage-tile { background: var(--rv-surface); border: 1px solid var(--rv-line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .usage-tile .k { font-size: 13px; color: var(--rv-muted); }
+  .usage-tile .v { font-family: var(--rv-display); font-weight: 700; font-size: 30px; line-height: 1.05; color: var(--rv-text); font-variant-numeric: tabular-nums; }
+  .usage-tile .s { font-size: 13px; color: var(--rv-muted); line-height: 1.3; }
+  .usage-tile .s.alert { color: var(--rv-late); font-weight: 600; }
   /* num celular de 320 px, o «US$ 0,43» cabe na caixinha */
   @media (max-width: 360px) {
-    .uso-tile { padding: 10px 8px; }
-    .uso-tile.din .v { font-size: 17px; }
+    .usage-tile { padding: 10px 8px; }
+    .usage-tile.money-tile .v { font-size: 17px; }
   }
-  .uso-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; align-items: end; height: 118px; padding-top: 6px; border-bottom: 1px solid var(--rv-line); }
-  .uso-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; background: none; border: 0; padding: 0 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .uso-bar i { display: block; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--rv-muted) 50%, transparent); transition: background 0.15s; }
-  .uso-bar[aria-pressed="true"] i { background: var(--rv-accent); }
-  .uso-bar:focus-visible { outline: 2px solid var(--rv-accent); outline-offset: 2px; border-radius: 4px; }
-  .uso-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font-size: 12px; color: var(--rv-muted); text-align: center; padding-top: 4px; }
-  .uso-cap { font-size: 13.5px; color: var(--rv-muted); margin: 0; padding: 8px 0 10px; }
-  .uso-cap b { color: var(--rv-text); font-weight: 600; }
+  .usage-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; align-items: end; height: 118px; padding-top: 6px; border-bottom: 1px solid var(--rv-line); }
+  .usage-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; background: none; border: 0; padding: 0 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .usage-bar i { display: block; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--rv-muted) 50%, transparent); transition: background 0.15s; }
+  .usage-bar[aria-pressed="true"] i { background: var(--rv-accent); }
+  .usage-bar:focus-visible { outline: 2px solid var(--rv-accent); outline-offset: 2px; border-radius: 4px; }
+  .usage-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font-size: 12px; color: var(--rv-muted); text-align: center; padding-top: 4px; }
+  .usage-cap { font-size: 13.5px; color: var(--rv-muted); margin: 0; padding: 8px 0 10px; }
+  .usage-cap b { color: var(--rv-text); font-weight: 600; }
   /* each part with its small title (like the CorrerIA): 16 px above it, 8 px below; no list touches a paragraph */
-  .uso-sub { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-size: 14px; font-weight: 600; color: var(--rv-text); }
-  .uso-sub .i { flex: none; width: 18px; height: 18px; color: var(--rv-accent-ink, var(--rv-accent)); }
+  .usage-sub { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-size: 14px; font-weight: 600; color: var(--rv-text); }
+  .usage-sub .i { flex: none; width: 18px; height: 18px; color: var(--rv-accent-ink, var(--rv-accent)); }
   /* like the CorrerIA (.uso-ult): the last thing in the card; the arrow (turns when open) and the clock before the name */
-  .uso-ult { margin: 10px 0 0; padding: 0 0 10px; }
-  .uso-ult summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--rv-accent-ink); font-weight: 600; cursor: pointer; list-style: none; }
-  .uso-ult summary::-webkit-details-marker { display: none; }
-  .uso-ult summary .ic-s { width: 17px; height: 17px; flex: none; transition: transform 0.15s; }
-  .uso-ult[open] summary > .ic-s:first-child { transform: rotate(90deg); }
-  .uso-ult ul { list-style: none; margin: 4px 0 0; padding: 0; }
-  .uso-ult li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--rv-line); font-size: 14px; color: var(--rv-muted); }
-  .uso-ult li b { color: var(--rv-text); font-weight: 600; }
-  .uso-ult li .r-err { color: var(--rv-late); font-weight: 600; }
-  .uso-ult li .t { flex-basis: 100%; font-size: 13px; }
-  @media (prefers-reduced-motion: reduce) { .uso-ult summary .ic-s, .uso-bar i { transition: none; } }
-  .uso-note { font-size: 13px; line-height: 1.5; color: var(--rv-muted); margin: 10px 0 0; }
+  .usage-last { margin: 10px 0 0; padding: 0 0 10px; }
+  .usage-last summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--rv-accent-ink); font-weight: 600; cursor: pointer; list-style: none; }
+  .usage-last summary::-webkit-details-marker { display: none; }
+  .usage-last summary .ic-s { width: 17px; height: 17px; flex: none; transition: transform 0.15s; }
+  .usage-last[open] summary > .ic-s:first-child { transform: rotate(90deg); }
+  .usage-last ul { list-style: none; margin: 4px 0 0; padding: 0; }
+  .usage-last li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--rv-line); font-size: 14px; color: var(--rv-muted); }
+  .usage-last li b { color: var(--rv-text); font-weight: 600; }
+  .usage-last li .r-err { color: var(--rv-late); font-weight: 600; }
+  .usage-last li .t { flex-basis: 100%; font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { .usage-last summary .ic-s, .usage-bar i { transition: none; } }
+  .usage-note { font-size: 13px; line-height: 1.5; color: var(--rv-muted); margin: 10px 0 0; }
   /* the fold of the notes right above the Últimos pedidos: one under the other, like a list */
-  .uso-onde { padding-bottom: 4px; } /* o toque de 40 px de cada linha, sem uma entrar na outra */
-  .uso-onde[open] { padding-bottom: 6px; }
-  .uso-hist:has(> .uso-onde) + .uso-cons > .uso-ult { margin-top: 0; }
+  .usage-where { padding-bottom: 4px; } /* o toque de 40 px de cada linha, sem uma entrar na outra */
+  .usage-where[open] { padding-bottom: 6px; }
+  .usage-hist:has(> .usage-where) + .usage-cons > .usage-last { margin-top: 0; }
   /* on the computer, the card
      takes the whole width of the Configurações (.cfg-pares) and, inside, the history on the left and the Últimos pedidos on
      the right, 18 px apart */
   @media (min-width: 1000px) {
-    .cfg-pares .uso-panel { grid-column: 1 / -1; }
-    .uso-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
-    .uso-hist, .uso-cons { min-width: 0; }
-    .uso-cons > .uso-ult, .uso-hist:has(> .uso-onde) + .uso-cons > .uso-ult { margin-top: 0; }
-    .uso-cons > .uso-ult > summary { padding-top: 0; }
+    .cfg-pairs .usage-panel { grid-column: 1 / -1; }
+    .usage-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    .usage-hist, .usage-cons { min-width: 0; }
+    .usage-cons > .usage-last, .usage-hist:has(> .usage-where) + .usage-cons > .usage-last { margin-top: 0; }
+    .usage-cons > .usage-last > summary { padding-top: 0; }
   }
-  .uso-onde .uso-note:first-of-type { margin-top: 4px; }
-  .uso-note + .uso-note { margin-top: 4px; }
-  .uso-note a { color: var(--rv-accent-ink); }
-  .uso-note code { font-size: 12px; }
+  .usage-where .usage-note:first-of-type { margin-top: 4px; }
+  .usage-note + .usage-note { margin-top: 4px; }
+  .usage-note a { color: var(--rv-accent-ink); }
+  .usage-note code { font-size: 12px; }
 `;

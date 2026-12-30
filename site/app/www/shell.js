@@ -48,7 +48,7 @@ function lookAt() {
   newItem.allowFullscreen = true;
   newItem.src = safeUrl(app.tela);
   newItem.addEventListener("load", () => newItem.contentWindow && newItem.contentWindow.focus());
-  document.querySelector(".aviso-site")?.remove();
+  document.querySelector(".notice-site")?.remove();
   if (board) board.replaceWith(newItem);
   else document.body.append(newItem);
   board = newItem;
@@ -64,9 +64,9 @@ function noApp(c) {
   if (board) board.remove();
   board = null;
   current = "";
-  document.querySelector(".aviso-site")?.remove();
+  document.querySelector(".notice-site")?.remove();
   const m = document.createElement("main");
-  m.className = "caixa aviso-site";
+  m.className = "box notice-site";
   m.innerHTML = '<h1></h1><p></p><a class="btn"></a>';
   m.querySelector("h1").textContent = "Este módulo não está liberado para você";
   m.querySelector("p").textContent = "Peça a quem administra para liberar, nas Opções do módulo.";
@@ -80,8 +80,8 @@ function noApp(c) {
 function choose() {
   if (dialog) return;
   dialog = document.createElement("div");
-  dialog.className = "fundo";
-  dialog.innerHTML = `<div class="folha" role="dialog" aria-modal="true" aria-labelledby="apps-t"><header><h2 id="apps-t">Módulos</h2><button type="button" class="redondo" data-fecha tabindex="-1" aria-label="Fechar" title="Fechar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
+  dialog.className = "backdrop";
+  dialog.innerHTML = `<div class="page-sheet" role="dialog" aria-modal="true" aria-labelledby="apps-t"><header><h2 id="apps-t">Módulos</h2><button type="button" class="round" data-fecha tabindex="-1" aria-label="Fechar" title="Fechar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
     <nav class="apps" aria-label="Módulos"></nav><a class="btn" href="${esc(safeUrl(ACCOUNT))}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span></span></a>${D.pessoa.admin && !D.demo ? `<a class="btn" href="/correria/admin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>Administrar o site</a>` : ""}</div>`;
   dialog.querySelector("a.btn span").textContent = D.solta ? "Sobre a demonstração" : "A sua conta";
   dialog.querySelector(".apps").innerHTML = D.apps.map((a) => `<a class="app" href="${esc(safeUrl(a.endereco))}" data-app="${esc(a.id)}"${a.id === current ? ' aria-current="page"' : ""}>${ICON_SET[a.id]}<span>${esc(a.nome)}</span></a>`).join("");

@@ -16,17 +16,17 @@ function measure(el) {
   const b = el.closest("button") || el;
   const fs = fontOf(b);
   const t = el.textContent.trim();
-  const ic = el === b && b.querySelector("svg") && !b.classList.contains("sc-sem-ic") ? 20 : 0;
-  if (b.classList.contains("sc-parte")) return 0;
-  if (b.classList.contains("sc-quebra")) return Math.max(0, ...t.split(/\s+/).map((w) => width(w, fs))) + ic;
+  const ic = el === b && b.querySelector("svg") && !b.classList.contains("choice-no-ic") ? 20 : 0;
+  if (b.classList.contains("choice-part")) return 0;
+  if (b.classList.contains("choice-wrap")) return Math.max(0, ...t.split(/\s+/).map((w) => width(w, fs))) + ic;
   return width(t, fs) + ic;
 }
 function ownHeight(el) {
-  const q = el.classList && el.classList.contains("sc-quebra") && !el.style.getPropertyValue("font-size") ? el.getAttribute("ohq") : null;
+  const q = el.classList && el.classList.contains("choice-wrap") && !el.style.getPropertyValue("font-size") ? el.getAttribute("ohq") : null;
   return +(inRow(el, "ohl") ?? q ?? el.getAttribute("oh") ?? 40);
 }
-// numa linha só (.sc-linha no pai): a largura wl e a altura ohl, quando vierem
-const inRow = (el, a) => (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains("sc-linha") ? el.getAttribute(a) : null);
+// numa linha só (.choice-line no pai): a largura wl e a altura ohl, quando vierem
+const inRow = (el, a) => (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains("choice-line") ? el.getAttribute(a) : null);
 Object.defineProperties(Element.prototype, {
   clientWidth: { configurable: true, get() { return +(inRow(this, "wl") || this.getAttribute("w") || (this.localName === "button" ? 100 : 0)); } },
   scrollWidth: { configurable: true, get() { const cw = this.clientWidth; return this.localName === "button" || this.hasAttribute("w") ? Math.max(cw, Math.ceil(measure(this))) : cw; } },
@@ -98,8 +98,8 @@ describe("semcorte: os passos da fileira", () => {
     assert.deepEqual(clipped(document), ["Pagar e receber"]);
     assert.equal(noCut.conferir(document), 1);
     const [b] = buttons(document);
-    assert.ok(b.classList.contains("sc-quebra"));
-    assert.ok(!buttons(document).some((x) => x.classList.contains("sc-sem-ic")), "o ícone fica");
+    assert.ok(b.classList.contains("choice-wrap"));
+    assert.ok(!buttons(document).some((x) => x.classList.contains("choice-no-ic")), "o ícone fica");
     assert.equal(b.style.getPropertyValue("min-height"), "40px");
     assert.equal(b.style.getPropertyPriority("min-height"), "important");
     assert.equal(b.style.getPropertyValue("font-size"), "", "a letra fica");
@@ -115,7 +115,7 @@ describe("semcorte: os passos da fileira", () => {
     const [b, f] = buttons(document);
     assert.equal(b.style.getPropertyValue("font-size"), "15.20px");
     assert.equal(f.style.getPropertyValue("font-size"), "15.20px", "a fileira toda com a mesma letra");
-    assert.ok(!buttons(document).some((x) => x.classList.contains("sc-sem-ic")), "o ícone fica");
+    assert.ok(!buttons(document).some((x) => x.classList.contains("choice-no-ic")), "o ícone fica");
     assert.deepEqual(clipped(document), []);
   });
 
@@ -126,7 +126,7 @@ describe("semcorte: os passos da fileira", () => {
     noCut.conferir(document);
     const [b] = buttons(document);
     assert.equal(b.style.getPropertyValue("font-size"), "15.20px");
-    assert.ok(!b.classList.contains("sc-sem-ic"));
+    assert.ok(!b.classList.contains("choice-no-ic"));
     assert.equal(noCut.corta(b), false);
   });
 
@@ -141,7 +141,7 @@ describe("semcorte: os passos da fileira", () => {
     assert.equal(a.style.getPropertyValue("min-height"), "40px");
     assert.equal(b.style.getPropertyValue("min-height"), "40px", "a altura de antes do Banco");
     assert.equal(a.style.getPropertyValue("font-size"), "15.20px");
-    assert.ok(!buttons(document).some((x) => x.classList.contains("sc-sem-ic") || x.classList.contains("sc-parte")), "o ícone e a palavra ficam");
+    assert.ok(!buttons(document).some((x) => x.classList.contains("choice-no-ic") || x.classList.contains("choice-part")), "o ícone e a palavra ficam");
     assert.deepEqual(clipped(document), []);
   });
 
@@ -155,14 +155,14 @@ describe("semcorte: os passos da fileira", () => {
     const letters = (f) => f.querySelectorAll("button").map((b) => b.style.getPropertyValue("font-size"));
     assert.deepEqual(letters(cat), ["16.00px", "16.00px"], "a letra de sempre: ficava em 12,8 px sem precisar");
     assert.deepEqual(letters(lan), ["14.40px", "14.40px"]);
-    assert.ok(buttons(document).every((x) => x.classList.contains("sc-sem-ic")), "a fileira toda sem o ícone");
-    assert.ok(!buttons(document).some((x) => x.classList.contains("sc-parte")));
+    assert.ok(buttons(document).every((x) => x.classList.contains("choice-no-ic")), "a fileira toda sem o ícone");
+    assert.ok(!buttons(document).some((x) => x.classList.contains("choice-part")));
     assert.deepEqual(clipped(document), []);
     // só subindo: um nome maior entrou na fileira sem os ícones: a letra desce de novo antes de a palavra quebrar
     p.html(`<button w="96" fs="16"><svg></svg>Recebimentos</button>`, lan);
     noCut.conferir(document, false);
     assert.deepEqual(letters(lan), ["12.80px", "12.80px", "12.80px"], "a 12,8 px, «Recebimentos» (92,16) cabe");
-    assert.ok(lan.querySelectorAll("button").every((x) => x.classList.contains("sc-sem-ic") && !x.classList.contains("sc-parte")));
+    assert.ok(lan.querySelectorAll("button").every((x) => x.classList.contains("choice-no-ic") && !x.classList.contains("choice-part")));
     assert.deepEqual(clipped(document), []);
   });
 
@@ -177,7 +177,7 @@ describe("semcorte: os passos da fileira", () => {
     // a letra que já é de 12 px não diminui com o ícone
     const four = p.html(lane(["Lançamentos", "Fluxo"], { w: 95, fs: 12 }));
     noCut.conferir(document);
-    const how = (f) => f.querySelectorAll("button").map((b) => [b.style.getPropertyValue("font-size"), b.classList.contains("sc-sem-ic"), b.classList.contains("sc-parte")]);
+    const how = (f) => f.querySelectorAll("button").map((b) => [b.style.getPropertyValue("font-size"), b.classList.contains("choice-no-ic"), b.classList.contains("choice-part")]);
     assert.deepEqual(how(one), [["12.00px", false, false], ["12.00px", false, false]]);
     assert.deepEqual(how(two), [["14.00px", true, false], ["14.00px", true, false]]);
     assert.deepEqual(how(threeItems), [["11.20px", true, false], ["11.20px", true, false]]);
@@ -191,8 +191,8 @@ describe("semcorte: os passos da fileira", () => {
     noCut.conferir(document);
     const [b] = buttons(document);
     assert.equal(b.style.getPropertyValue("font-size"), "12.80px");
-    assert.ok(b.classList.contains("sc-sem-ic"));
-    assert.ok(b.classList.contains("sc-parte"));
+    assert.ok(b.classList.contains("choice-no-ic"));
+    assert.ok(b.classList.contains("choice-part"));
     assert.deepEqual(clipped(document), []);
   });
 
@@ -204,7 +204,7 @@ describe("semcorte: os passos da fileira", () => {
     const [b] = buttons(document);
     assert.equal(b.style.getPropertyValue("min-height"), "");
     assert.equal(b.style.getPropertyValue("font-size"), "");
-    assert.ok(b.classList.contains("sc-parte"));
+    assert.ok(b.classList.contains("choice-part"));
   });
 
   it("do começo (a largura mudou): volta ao de antes, com o estilo de antes; sem ele, só sobe", () => {
@@ -212,10 +212,10 @@ describe("semcorte: os passos da fileira", () => {
     p.html(`<div class="seg"><button w="40" fs="16" style="font-size: 16px; min-height: 30px">Lançamentos</button></div>`);
     noCut.conferir(document);
     const [b] = buttons(document);
-    assert.ok(b.classList.contains("sc-parte"));
+    assert.ok(b.classList.contains("choice-part"));
     b.setAttribute("w", "300");
     noCut.conferir(document, false);
-    assert.ok(b.classList.contains("sc-parte"), "sem o do começo, fica como estava");
+    assert.ok(b.classList.contains("choice-part"), "sem o do começo, fica como estava");
     noCut.conferir(document);
     assert.equal(b.className, "", "do começo, sem as classes");
     assert.equal(b.style.getPropertyValue("font-size"), "16px", "a letra de antes");
@@ -245,8 +245,8 @@ describe("semcorte: numa linha quando cabe", () => {
     big();
     const g = p.html(grid(6));
     assert.equal(noCut.conferir(document), 0);
-    assert.ok(g.classList.contains("sc-linha"));
-    assert.equal(g.style.getPropertyValue("--sc-n"), "6");
+    assert.ok(g.classList.contains("choice-line"));
+    assert.equal(g.style.getPropertyValue("--choice-n"), "6");
     assert.equal(g.querySelector("button").className, "pick", "os botões como estão");
   });
 
@@ -258,45 +258,45 @@ describe("semcorte: numa linha quando cabe", () => {
     const many = p.html(grid(9));
     const mixed = p.html(`<div class="chip-row" style="display: grid"><button class="pick" pos="0 0 100 40">A</button><input><button class="pick" pos="0 50 100 40">B</button></div>`);
     const block = p.html(grid(6, { d: "block" }));
-    const outside = p.html(grid(6, { extra: "data-sc-grade" }));
+    const outside = p.html(grid(6, { extra: "data-choice-grid" }));
     const flex = p.html(grid(6, { d: "inline-grid" }));
     noCut.conferir(document);
     for (const [g, name] of [[cuts, "corta"], [topEdge, "alto"], [justOne, "uma só"], [many, "9"], [mixed, "misto"], [block, "bloco"], [outside, "fora"]])
-      assert.ok(!g.classList.contains("sc-linha"), name);
-    assert.equal(cuts.style.getPropertyValue("--sc-n"), "", "voltou");
-    assert.ok(flex.classList.contains("sc-linha"), "inline-grid também");
+      assert.ok(!g.classList.contains("choice-line"), name);
+    assert.equal(cuts.style.getPropertyValue("--choice-n"), "", "voltou");
+    assert.ok(flex.classList.contains("choice-line"), "inline-grid também");
   });
 
   it("no celular, não; a largura mudou: confere do começo", () => {
     page();
     const g = p.html(grid(6));
     noCut.conferir(document);
-    assert.ok(!g.classList.contains("sc-linha"));
+    assert.ok(!g.classList.contains("choice-line"));
     window.midias.push("(min-width: 1000px)");
     noCut.conferir(document);
-    assert.ok(g.classList.contains("sc-linha"));
+    assert.ok(g.classList.contains("choice-line"));
     window.midias.pop();
     noCut.conferir(document);
-    assert.ok(!g.classList.contains("sc-linha"), "a tela ficou pequena: sai");
+    assert.ok(!g.classList.contains("choice-line"), "a tela ficou pequena: sai");
   });
 
   it("só subindo: fica enquanto cabe, acompanha um botão novo e sai se um corta ou se não pode mais", () => {
     big();
     const g = p.html(grid(5));
     noCut.conferir(document);
-    assert.ok(g.classList.contains("sc-linha"));
+    assert.ok(g.classList.contains("choice-line"));
     p.html(`<button class="pick" fs="10" pos="0 0 100 40">Mais</button>`, g);
     noCut.conferir(document, false);
-    assert.equal(g.style.getPropertyValue("--sc-n"), "6");
+    assert.equal(g.style.getPropertyValue("--choice-n"), "6");
     g.querySelector("button").setAttribute("wl", "10");
     noCut.conferir(document, false);
-    assert.ok(!g.classList.contains("sc-linha"), "um nome cortou");
+    assert.ok(!g.classList.contains("choice-line"), "um nome cortou");
     const h = p.html(grid(5));
     noCut.conferir(document, false);
-    assert.ok(h.classList.contains("sc-linha"));
-    h.setAttribute("data-sc-grade", "");
+    assert.ok(h.classList.contains("choice-line"));
+    h.setAttribute("data-choice-grid", "");
     noCut.conferir(document, false);
-    assert.ok(!h.classList.contains("sc-linha"), "não pode mais");
+    assert.ok(!h.classList.contains("choice-line"), "não pode mais");
   });
 
   it("sem o matchMedia e com os botões soltos na raiz, nada", () => {
@@ -304,7 +304,7 @@ describe("semcorte: numa linha quando cabe", () => {
     window.matchMedia = undefined;
     const g = p.html(grid(6));
     noCut.conferir(document);
-    assert.ok(!g.classList.contains("sc-linha"));
+    assert.ok(!g.classList.contains("choice-line"));
     const host = p.html("<app-teste></app-teste>");
     const root = host.attachShadow({ mode: "open" });
     p.html(`<button class="pick" pos="0 0 100 40">A</button><button class="pick" pos="0 50 100 40">B</button>`, root);
@@ -318,19 +318,19 @@ describe("semcorte: a última sozinha", () => {
   const grid = (n, { extra = "", d = "grid", cls = "pick" } = {}) =>
     `<div style="display: ${d}" ${extra}>${Array.from({ length: n }, (_, i) =>
       `<button class="${cls}" fs="10" pos="${(i % 4) * 110} ${Math.floor(i / 4) * 50} 100 40">Opção ${i + 1}</button>`).join("")}</div>`;
-  const so = (g) => g.querySelectorAll("button").map((b, i) => (b.classList.contains("sc-so") ? i + 1 : 0)).filter(Boolean);
+  const so = (g) => g.querySelectorAll("button").map((b, i) => (b.classList.contains("choice-only") ? i + 1 : 0)).filter(Boolean);
 
   it("a escolha que sobra sozinha na última linha vai até a borda; com duas, ou numa linha só, não", () => {
     page();
     const five = p.html(grid(5)), nine = p.html(grid(9, { d: "inline-grid" })), sixItems = p.html(grid(6)), four = p.html(grid(4));
     noCut.conferir(document);
     assert.deepEqual([so(five), so(nine), so(sixItems), so(four)], [[5], [9], [], []]);
-    assert.match(document.head.querySelector("style[data-semcorte]").textContent, /\.sc-so \{ grid-column: 1 \/ -1 !important; \}/);
+    assert.match(document.head.querySelector("style[data-semcorte]").textContent, /\.choice-only \{ grid-column: 1 \/ -1 !important; \}/);
   });
 
   it("não: os botões de ação, a grade marcada, as abas, sem grade, uma por linha, outra coisa no meio", () => {
     page();
-    const gs = [grid(5, { cls: "btn" }), grid(5, { cls: "pick ghost" }), grid(5, { extra: "data-sc-grade" }), grid(5, { extra: 'role="tablist"' }), grid(5, { d: "block" }),
+    const gs = [grid(5, { cls: "btn" }), grid(5, { cls: "pick ghost" }), grid(5, { extra: "data-choice-grid" }), grid(5, { extra: 'role="tablist"' }), grid(5, { d: "block" }),
       `<div style="display: grid">${[0, 1, 2].map((i) => `<button class="pick" pos="0 ${i * 50} 100 40">Uma ${i}</button>`).join("")}</div>`,
       grid(5).replace("</div>", "<input></div>")].map((h) => p.html(h));
     noCut.conferir(document);
@@ -353,7 +353,7 @@ describe("semcorte: a última sozinha", () => {
     window.midias.push("(min-width: 1000px)");
     g.querySelectorAll("button").slice(6).forEach((b) => b.remove());
     noCut.conferir(document);
-    assert.deepEqual([so(g), g.classList.contains("sc-linha")], [[], true]);
+    assert.deepEqual([so(g), g.classList.contains("choice-line")], [[], true]);
   });
 });
 
@@ -373,7 +373,7 @@ describe("semcorte: longe da tela", () => {
     const readSet = new Set();
     const measures = Object.getOwnPropertyDescriptor(Element.prototype, "scrollWidth");
     Object.defineProperty(Element.prototype, "scrollWidth", { configurable: true, get() { readSet.add(this.closest(".item").id); return measures.get.call(this); } });
-    const helped = (id) => root.querySelectorAll(`#${id} button`).every((b) => b.classList.contains("sc-quebra"));
+    const helped = (id) => root.querySelectorAll(`#${id} button`).every((b) => b.classList.contains("choice-wrap"));
     try {
       noCut.observar(root, { botoes: ".seg > button" });
       p.quadros();
@@ -410,7 +410,7 @@ describe("semcorte: observar", () => {
     noCut.observar(root); // de novo: nada
     p.quadros();
     assert.ok(root.querySelector("style[data-semcorte]"), "o estilo dentro da raiz");
-    assert.ok(buttons(root).every((b) => b.style.getPropertyValue("font-size") === "15.20px" && !b.classList.contains("sc-sem-ic")));
+    assert.ok(buttons(root).every((b) => b.style.getPropertyValue("font-size") === "15.20px" && !b.classList.contains("choice-no-ic")));
     // a tela mudou (um botão novo, que corta): sobe, sem voltar
     p.html(lane(["A pagar e receber"], { w: 80 }), root);
     await Promise.resolve();
@@ -478,7 +478,7 @@ describe("semcorte: observar", () => {
     noCut.conferir(root);
     noCut.conferir(root);
     assert.equal(root.adoptedStyleSheets.length, 1);
-    assert.match(root.adoptedStyleSheets[0].t, /sc-sem-ic/);
+    assert.match(root.adoptedStyleSheets[0].t, /choice-no-ic/);
     globalThis.CSSStyleSheet = class { replaceSync() { throw new Error("não"); } };
     const host2 = p.html("<app-teste></app-teste>");
     const root2 = host2.attachShadow({ mode: "open" });

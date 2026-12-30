@@ -21,7 +21,7 @@ function dialog(fields) {
   const sheet = p.html(`<div class="sheet">${fields}</div>`);
   return { p, sheet, campo: (id) => sheet.querySelector(`#${id}`) };
 }
-const field = (id, title, inside, extra = "") => `<div class="field dobravel" id="${id}"${extra}><span class="flabel">${title}</span>${inside}</div>`;
+const field = (id, title, inside, extra = "") => `<div class="field foldable" id="${id}"${extra}><span class="flabel">${title}</span>${inside}</div>`;
 
 describe("campovalor: fieldValOf, o que o campo tem", () => {
   it("o equipamento: um, o nome; mais de um, o data-varios do campo (ou «Vários equipamentos»)", () => {
@@ -85,7 +85,7 @@ describe("campovalor: fieldValOf, o que o campo tem", () => {
 
   it("só o que é do campo: nem o título, nem um campo dentro dele", () => {
     const { campo: c } = dialog(
-      `<div class="field dobravel" id="quando"><div class="flabel-row"><span class="flabel">Horário</span><label>Dia todo <input type="checkbox" checked></label></div>` +
+      `<div class="field foldable" id="quando"><div class="flabel-row"><span class="flabel">Horário</span><label>Dia todo <input type="checkbox" checked></label></div>` +
         field("ate", "Até", '<input value="amanhã">') +
         "</div>",
     );
@@ -113,8 +113,8 @@ describe("campovalor: paintFieldVals, o data-val do título", () => {
       field("onde", "Onde", '<div class="chip-row"><button class="on">Casa</button></div>') +
         field("quem", "Quem faz", "<div></div>") +
         field("longo", "Título", `<input value="${"palavra ".repeat(30)}">`) +
-        `<div class="field dobravel" id="linha"><div class="flabel-row"><span class="flabel">Horário</span></div><input value="10:00"></div>` +
-        '<div class="field dobravel" id="sem"><input value="x"></div>' +
+        `<div class="field foldable" id="linha"><div class="flabel-row"><span class="flabel">Horário</span></div><input value="10:00"></div>` +
+        '<div class="field foldable" id="sem"><input value="x"></div>' +
         '<div class="field" id="fixo"><span class="flabel">Título</span><input value="Não fecha"></div>',
     );
     p.html(field("fora", "Fora", '<input value="Fora da janela">')); // um campo fora de uma janela

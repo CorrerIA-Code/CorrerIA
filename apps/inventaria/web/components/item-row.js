@@ -22,9 +22,9 @@ export const durIv = (it) => {
 // A cor da data: fim (já acabou), semana (até o domingo, o Esta semana do Agrupar por) ou mes (até o fim do mês)
 export const dateTone = (d, today = new Date()) => {
   const g = dateGroup(d, today);
-  if (g === "acabou") return "fim";
-  if (g === "semana") return "semana";
-  return d && d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() ? "mes" : "";
+  if (g === "acabou") return "at-end";
+  if (g === "semana") return "week";
+  return d && d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() ? "month" : "";
 };
 export const durTone = (it, today) => dateTone(durDate(it), today);
 // sem o ano, neste ano e a até 90 dias de hoje: em dezembro, «até 02/01» não deixa dúvida e o nome do item tem lugar
@@ -49,11 +49,11 @@ const warIv = (it, p) => { // P, o prazo de devolver (o Dá para devolver do Ago
   return html`<span class="iv cons"><span class="val ate">até ${noYear(warBr(p ? p.ate : warUntil(it)))}</span><span class="qty">${n === 0 ? "acaba hoje" : n === 1 ? "falta 1 dia" : `faltam ${n} dias`}</span></span>`;
 };
 // Emprestado: com quem está, na linha («com Beto») e na ficha («Com Beto desde 20/12»)
-const lentTag = (it) => (it.lentTo && !isCons(it.room) ? html`<span class="emp-tag">${ic("user", "sm")}<span>com ${it.lentTo}</span></span>` : "");
+const lentTag = (it) => (it.lentTo && !isCons(it.room) ? html`<span class="lent-tag">${ic("user", "sm")}<span>com ${it.lentTo}</span></span>` : "");
 export function lentHtml(it) {
   return html`<h3 class="inews-h">${ic("user")}Emprestado</h3>
-      <p class="venda-l" data-slot="emp-l"><b>Com ${it.lentTo}</b> desde ${noYear(warBr(it.lentAt))}</p>
-      <div class="venda-b"><button type="button" class="btn primary" data-act="item-devolvido" data-id="${it.id}">${ic("check")}Devolvido</button></div>`;
+      <p class="sale-l" data-slot="emp-l"><b>Com ${it.lentTo}</b> desde ${noYear(warBr(it.lentAt))}</p>
+      <div class="sale-b"><button type="button" class="btn primary" data-act="item-devolvido" data-id="${it.id}">${ic("check")}Devolvido</button></div>`;
 }
 // na ficha, até quando vai com a do cartão, o bilhete (Já emiti o bilhete) e, com os Anexos, onde guardar o bilhete, a nota e a fatura
 // juntos: o que já está nos Anexos baixa, o que falta pede o arquivo
@@ -68,12 +68,12 @@ export function cardHtml(it) {
       : html`<button type="button" class="btn sm" data-act="cartao-doc" data-id="${id}" data-v="${name}" aria-label="Guardar: ${name}" title="Guardar">${ic("plus", "sm")}${name}</button>`;
   };
   return html`<h3 class="inews-h">${ic("seguro")}Garantia do cartão</h3>
-      <p class="venda-l" data-slot="cartao-ate">${c.bilhete || isValid ? html`<b>Garantia até ${warBr(c.ate)}</b>, com a do cartão` : html`A garantia do fabricante acabou em ${warBr(it.warranty)}. A do cartão vai até <b>${warBr(c.ate)}</b>, se o bilhete foi emitido antes.`}</p>
+      <p class="sale-l" data-slot="cartao-ate">${c.bilhete || isValid ? html`<b>Garantia até ${warBr(c.ate)}</b>, com a do cartão` : html`A garantia do fabricante acabou em ${warBr(it.warranty)}. A do cartão vai até <b>${warBr(c.ate)}</b>, se o bilhete foi emitido antes.`}</p>
       <p class="help">${c.nome}. Quem confirma é o banco.</p>
       ${c.bilhete ? html`<p class="car-bil ok" data-slot="bilhete">${ic("check", "sm")}<span>Bilhete emitido</span></p>`
       : isValid ? html`<p class="car-bil" data-slot="bilhete">${ic("alert", "sm")}<span>Emita o bilhete antes que dê defeito: sem ele, a garantia do cartão não vale.</span></p>` : ""}
-      ${attOn() ? html`<div class="car-docs" data-sc-grade role="group" aria-label="Guardar juntos">${DOCS_CARD.map(doc)}</div>` : ""}
-      <div class="venda-b"><button type="button" class="btn${c.bilhete ? "" : " primary"}" data-act="bilhete" data-id="${id}">${c.bilhete ? html`${ic("close")}Desmarcar o bilhete` : html`${ic("check")}Já emiti o bilhete`}</button></div>`;
+      ${attOn() ? html`<div class="car-docs" data-choice-grid role="group" aria-label="Guardar juntos">${DOCS_CARD.map(doc)}</div>` : ""}
+      <div class="sale-b"><button type="button" class="btn${c.bilhete ? "" : " primary"}" data-act="bilhete" data-id="${id}">${c.bilhete ? html`${ic("close")}Desmarcar o bilhete` : html`${ic("check")}Já emiti o bilhete`}</button></div>`;
 }
 export async function markTicket(it) {
   const was = (it.card || {}).bilhete || "", id = (it.card || {}).id;
@@ -95,7 +95,7 @@ export function itemRow(it, { toks = [], mode = "global", pick = null, acoes: ac
   const ph = it.photos && it.photos[0];
   const room = D.roomById.get(it.room);
   let where;
-  if (mode === "room") where = intercalar([usedAt(it).length ? html`<b class="usado">${usedNames(it)}</b>` : "", it.details ? hl(snippet(it.details), toks) : ""].filter(Boolean), " · "); // O cômodo onde o consumível é usado
+  if (mode === "room") where = intercalar([usedAt(it).length ? html`<b class="used">${usedNames(it)}</b>` : "", it.details ? hl(snippet(it.details), toks) : ""].filter(Boolean), " · "); // O cômodo onde o consumível é usado
   // a categoria com o pontinho na cor dela
   else if (mode === "cons" || (mode === "bens" && isCons(it.room))) where = chunks([catPoint(CCAT[it.cat] ? it.cat : "c-outros"), [CCAT[it.cat] || "Outros", usedNames(it)].filter(Boolean).join(" · ")]);
   else if (mode === "bens") where = chunks([catPoint(CAT[it.cat] ? it.cat : "outros"), CAT[it.cat] || "Outros"]);
@@ -105,15 +105,15 @@ export function itemRow(it, { toks = [], mode = "global", pick = null, acoes: ac
   const qty = qtyClean(it.qty);
   // A etiqueta do Odiei; a do Amei, onde a linha não tem o coração (os arquivados, a busca)
   const g = isCons(it.room) && mode !== "gosto" ? tasteOf(it) : null;
-  const gTag = chunks([g && !(actions && g.v === "amei" && pick === null) ? html`<span class="gosto-tag ${g.v}">${ic(g.v === "amei" ? "heart" : "thumbs-down", "sm")}${TASTE_NAME[g.v]}</span>` : "", mode === "gosto" && it.archived ? html`<span class="arq-tag">Arquivado</span>` : ""]);
-  const byL = mode === "gosto" && (tasteOf(it) || {}).por ? html`<span class="gosto-por-l">${tasteOf(it).por}</span>` : "";
+  const gTag = chunks([g && !(actions && g.v === "amei" && pick === null) ? html`<span class="taste-tag ${g.v}">${ic(g.v === "amei" ? "heart" : "thumbs-down", "sm")}${TASTE_NAME[g.v]}</span>` : "", mode === "gosto" && it.archived ? html`<span class="file-tag">Arquivado</span>` : ""]);
+  const byL = mode === "gosto" && (tasteOf(it) || {}).por ? html`<span class="taste-why-l">${tasteOf(it).por}</span>` : "";
   // a foto com o nome dela: numa lista que muda, a linha de outro item não mostra a de antes enquanto a nova carrega
   const thumb = ph ? keyed(ph, html`<img class="thumb" src="${src(ph)}" alt="" loading="lazy" decoding="async" width="56" height="56">`) : html`<span class="thumb">${ic("tag")}</span>`;
   const head = html`${pick === null ? "" : html`<span class="pk" aria-hidden="true">${ic("check", "sm")}</span>`}${thumb}
       <span class="ib"><span class="nm">${hl(it.name, toks)}</span>
-        <span class="meta"><span class="mt soft">${tagOf(it)}</span>${it.sale && mode !== "venda" ? html`<span class="venda-tag">À venda</span>` : ""}${lentTag(it)}${gTag}${where ? html`<span class="z">${where}</span>` : ""}</span>${byL}</span>`;
-  if (foot) return html`<li class="conf-li" data-busca="${[it.name, tagOf(it), it.zone, it.details, it.brand, it.model].filter(Boolean).join(" ")}"><a class="irow" href="#/i/${encodeURIComponent(it.id)}">${head}</a>${foot}</li>`;
-  if (battery) return html`<li class="ia-li"><a class="irow" href="#/i/${encodeURIComponent(it.id)}">${head}<span class="iv"><span class="val">${battery.pilha}</span><span class="qty">bateria ${battery.valor}</span></span></a>${S.economia
+        <span class="meta"><span class="mt soft">${tagOf(it)}</span>${it.sale && mode !== "venda" ? html`<span class="sale-tag">À venda</span>` : ""}${lentTag(it)}${gTag}${where ? html`<span class="z">${where}</span>` : ""}</span>${byL}</span>`;
+  if (foot) return html`<li class="confirm-li" data-busca="${[it.name, tagOf(it), it.zone, it.details, it.brand, it.model].filter(Boolean).join(" ")}"><a class="irow" href="#/i/${encodeURIComponent(it.id)}">${head}</a>${foot}</li>`;
+  if (battery) return html`<li class="ai-li"><a class="irow" href="#/i/${encodeURIComponent(it.id)}">${head}<span class="iv"><span class="val">${battery.pilha}</span><span class="qty">bateria ${battery.valor}</span></span></a>${S.economia
     ? html`<div class="iacts">${cartButton(battery.compra.id)}</div>` : ""}</li>`;
   const cons = isCons(it.room);
   // Em Mais › Amados e odiados, sem o estado (acabou em, a duração) e com a lixeira das marcas, que tira o Amei ou o Odiei (como na ficha), com o
@@ -121,9 +121,9 @@ export function itemRow(it, { toks = [], mode = "global", pick = null, acoes: ac
   // Vocês gostaram?
   if (mode === "gosto") {
     const itemList = (tasteOf(it) || {}).v === "odiei" ? "odiados" : "amados";
-    return html`<li class="ia-li gosto-li"><a class="irow" href="#/i/${encodeURIComponent(it.id)}">${head}</a><div class="iacts">
+    return html`<li class="ai-li taste-li"><a class="irow" href="#/i/${encodeURIComponent(it.id)}">${head}</a><div class="iacts">
         <button type="button" class="btn icon" data-act="gosto-editar" data-id="${it.id}" aria-label="Editar ${it.name}" title="Editar">${ic("edit")}</button>
-        <button type="button" class="btn icon od-tirar" data-act="gosto-tirar" data-id="${it.id}" tabindex="-1" aria-label="Tirar ${it.name} dos ${itemList}" title="Tirar dos ${itemList}">${ic("trash")}</button></div></li>`;
+        <button type="button" class="btn icon hated-remove" data-act="gosto-tirar" data-id="${it.id}" tabindex="-1" aria-label="Tirar ${it.name} dos ${itemList}" title="Tirar dos ${itemList}">${ic("trash")}</button></div></li>`;
   }
   const iv = cons ? endIv(it) // Um consumível: quanto dura (estimado); sem quantidade e sem valor
     : mode === "garantia" ? warIv(it)
@@ -134,33 +134,33 @@ export function itemRow(it, { toks = [], mode = "global", pick = null, acoes: ac
       : html`<span class="iv"><span class="val">${money(vl(it))}</span>${qty !== "1" ? html`<span class="qty">${qtyShort(it.qty)}</span>` : ""}</span>`;
   if (pick !== null) return html`<li><button type="button" class="irow selr" data-act="sel-toggle" data-id="${it.id}" aria-pressed="${pick === true}" ?disabled=${pick === "off"}>${head}${iv}</button></li>`;
   const href = `#/i/${encodeURIComponent(it.id)}`;
-  const bt = (act, iconName, txt, cls = "", pressed = null) => html`<button aria-pressed=${pressed === null ? nothing : pressed} type="button" class="ia-b${cls}" data-act="${act}" data-id="${it.id}" aria-label="${txt}" title="${txt}">${ic(iconName)}<span class="ia-t">${txt}</span></button>`;
+  const bt = (act, iconName, txt, cls = "", pressed = null) => html`<button aria-pressed=${pressed === null ? nothing : pressed} type="button" class="ai-b${cls}" data-act="${act}" data-id="${it.id}" aria-label="${txt}" title="${txt}">${ic(iconName)}<span class="ai-t">${txt}</span></button>`;
   // O lápis no fim da linha abre o Editar do item
-  const pencil = edit ? bt("item-edit", "edit", `Editar ${it.name}`, " ia-edit so-ic") : "";
+  const pencil = edit ? bt("item-edit", "edit", `Editar ${it.name}`, " ai-edit only-ic") : "";
   // O carrinho diz se está na lista (e o toque tira)
   const cart = !cons || !S.economia ? "" : cartButton(it.id);
-  if (!actions) return pencil ? html`<li class="ia-li"><a class="irow" href="${href}">${head}${iv}</a><div class="iacts">${pencil}</div></li>` : html`<li><a class="irow" href="${href}">${head}${iv}</a></li>`;
+  if (!actions) return pencil ? html`<li class="ai-li"><a class="irow" href="${href}">${head}${iv}</a><div class="iacts">${pencil}</div></li>` : html`<li><a class="irow" href="${href}">${head}${iv}</a></li>`;
   // os botões da linha, fora do link (o toque no nome continua abrindo a ficha): num consumível com duração, o Dura até e, à direita dele, o − e o +
   // de um dia, lado a lado; num item da casa ou num bem, o Pôr à venda e, à venda, o Vendido, o Alterar venda e o Tirar da venda (no celular, os
   // três num menu: o ⋯ da linha); por último, o lápis
   if (cons) {
-    const subst = bt("item-substituir", "swap", "Substituir", " ia-subst so-ic");
-    const purchase = chunks([cart, bt("linha-amei", "heart", g && g.v === "amei" ? "Tirar o Amei" : "Amei", ` ia-amei so-ic${g && g.v === "amei" ? " on" : ""}`, !!(g && g.v === "amei"))]);
-    if (!iv) return html`<li class="ia-li"><a class="irow" href="${href}">${head}</a><div class="iacts durs sem-dur">${subst}${purchase}${pencil}</div></li>`;
+    const subst = bt("item-substituir", "swap", "Substituir", " ia-subst only-ic");
+    const purchase = chunks([cart, bt("linha-amei", "heart", g && g.v === "amei" ? "Tirar o Amei" : "Amei", ` ai-loved only-ic${g && g.v === "amei" ? " on" : ""}`, !!(g && g.v === "amei"))]);
+    if (!iv) return html`<li class="ai-li"><a class="irow" href="${href}">${head}</a><div class="iacts durs no-dur">${subst}${purchase}${pencil}</div></li>`;
     // o toque muda a data que está à vista: a duração ou a validade
     const ivBtn = byExpiry(it) ? html`<button type="button" class="iv-btn" data-act="linha-val" data-id="${it.id}" aria-label="Alterar validade de ${it.name}" title="Alterar validade">${iv}</button>`
       : html`<button type="button" class="iv-btn" data-act="linha-dur" data-id="${it.id}" aria-label="Alterar duração de ${it.name}" title="Alterar duração">${iv}</button>`;
     // o − e o + são da duração: na linha da validade não há (menos durante os toques, para o botão não sumir debaixo do dedo)
-    const steps = durNum(it.dur) && (!byExpiry(it) || durTaps.has(it.id)) ? chunks([bt("dur-menos", "minus", "Um dia a menos", " so-ic"), bt("dur-mais", "plus", "Um dia a mais", " so-ic")]) : "";
-    // O .iv-btn sai dos botões e fica ao lado do link, na grade da linha (.dur-li): a data na linha do nome e o quanto dura na linha do
+    const steps = durNum(it.dur) && (!byExpiry(it) || durTaps.has(it.id)) ? chunks([bt("dur-menos", "minus", "Um dia a menos", " only-ic"), bt("dur-mais", "plus", "Um dia a mais", " only-ic")]) : "";
+    // O .iv-btn sai dos botões e fica ao lado do link, na grade da linha (.duration-li): a data na linha do nome e o quanto dura na linha do
     // código. O Comprei hoje, a duração contada de hoje outra vez, sem abrir a ficha
-    return html`<li class="ia-li dur-li"><a class="irow" href="${href}">${head}</a>${ivBtn}<div class="iacts durs">${steps}${bt("linha-comprei", "comprei", "Comprei hoje", " ia-comprei so-ic")}${subst}${purchase}${bt("linha-dur", "more", "Duração", " ia-dmenu so-ic")}${pencil}</div></li>`;
+    return html`<li class="ai-li duration-li"><a class="irow" href="${href}">${head}</a>${ivBtn}<div class="iacts durs">${steps}${bt("linha-comprei", "comprei", "Comprei hoje", " ai-bought only-ic")}${subst}${purchase}${bt("linha-dur", "more", "Duração", " ai-dmenu only-ic")}${pencil}</div></li>`;
   }
   const acts = it.sale
     // Sem o ⋯; no celular, os três embaixo do item
-    ? chunks([bt("venda-vendido", "check", "Vendido", " ia-lg"), bt("venda-por", "tag", "Alterar venda", " ia-lg"), bt("venda-tirar", "close", "Tirar da venda", " ia-lg")])
-    : bt("venda-por", "tag", "Pôr à venda", " ia-venda");
-  return html`<li class="ia-li"><a class="irow" href="${href}">${head}${iv}</a><div class="iacts${it.sale ? " vacts" : ""}">${acts}${pencil}</div></li>`;
+    ? chunks([bt("venda-vendido", "check", "Vendido", " ai-lg"), bt("venda-por", "tag", "Alterar venda", " ai-lg"), bt("venda-tirar", "close", "Tirar da venda", " ai-lg")])
+    : bt("venda-por", "tag", "Pôr à venda", " ai-sale");
+  return html`<li class="ai-li"><a class="irow" href="${href}">${head}${iv}</a><div class="iacts${it.sale ? " vacts" : ""}">${acts}${pencil}</div></li>`;
 }
 export function roomRow(r, max) {
   const v = D.roomTotals.get(r.id) || 0;
@@ -177,11 +177,11 @@ export function roomRow(r, max) {
 export const sectionIcon = (name) => html`<span class="sec-ic" aria-hidden="true">${ic(name)}</span>`;
 // O cartão de um número do resumo, com o ícone ao lado do nome
 export const kpiN = (...values) => `--n:${Math.max(7, ...values.map((v) => [...String(v)].length))}`; // As letras do número mais comprido do quadro
-export const kpiCard = (iconName, name, value, sub = "", cls = "", runs = "") => html`<div class="kpi${cls ? ` ${cls}` : ""}${runs ? " com-anel" : ""}"><span class="kpi-ic" aria-hidden="true">${ic(iconName)}</span><span class="kpi-t">${name}</span><b>${value}</b>${runs}${sub ? html`<small>${sub}</small>` : ""}</div>`;
+export const kpiCard = (iconName, name, value, sub = "", cls = "", runs = "") => html`<div class="kpi${cls ? ` ${cls}` : ""}${runs ? " with-ring" : ""}"><span class="kpi-ic" aria-hidden="true">${ic(iconName)}</span><span class="kpi-t">${name}</span><b>${value}</b>${runs}${sub ? html`<small>${sub}</small>` : ""}</div>`;
 // O anel dos Remédios de hoje, com «feitos/total» no meio (verde com todos)
 export const ring = (done, total, hue = "") => {
   const c = 2 * Math.PI * 15, v = total ? Math.min(1, done / total) : 1, labelText = `${int(done)}/${int(total)}`;
-  return html`<span class="anel${hue ? ` ${hue}` : v >= 1 ? " ok" : ""}${labelText.length > 5 ? " longo" : ""}" role="img" aria-label="${int(done)} de ${int(total)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="a-bg" cx="18" cy="18" r="15"/>${v > 0 ? svg`<circle class="a-fg" cx="18" cy="18" r="15" stroke-dasharray="${(v * c).toFixed(2)} ${c.toFixed(2)}"/>` : ""}</svg><b>${labelText}</b></span>`;
+  return html`<span class="progress-ring${hue ? ` ${hue}` : v >= 1 ? " ok" : ""}${labelText.length > 5 ? " long" : ""}" role="img" aria-label="${int(done)} de ${int(total)}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="a-bg" cx="18" cy="18" r="15"/>${v > 0 ? svg`<circle class="a-fg" cx="18" cy="18" r="15" stroke-dasharray="${(v * c).toFixed(2)} ${c.toFixed(2)}"/>` : ""}</svg><b>${labelText}</b></span>`;
 };
 // A janela de uma caixa de seleção (select-sheet.js) abre com o ícone do que se escolhe, como as seções
 export const SS_IC = { "search-tipo": "layers", "search-room": "rooms", "search-cat": "grid", "search-emp": "eye", "ai-entity": "camera", "ai-search": "search", "ai-chat": "chat",

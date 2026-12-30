@@ -26,9 +26,9 @@ export const chartsStyles = css`
   .g-panel > .g-kpis:last-child {
     margin-bottom: 4px;
   }
-  /* O Filtros é o cartão do alto das listas (.panel.alto-lista, a linha .agrupar-l); dentro dele, o Calendário a 18 px do Período (os 4 da grade e
+  /* O Filtros é o cartão do alto das listas (.panel.upper-list, a linha .grouping-l); dentro dele, o Calendário a 18 px do Período (os 4 da grade e
      mais 14) e o título dele a 7 px da caixa */
-  .g-filtros .field {
+  .g-filters .field {
     margin: 14px 0 0;
     gap: 7px;
   }
@@ -73,7 +73,7 @@ export const chartsStyles = css`
     column-gap: 10px;
     row-gap: 6px;
   }
-  .g-kpi.com-anel {
+  .g-kpi.with-ring {
     grid-template-columns: 30px minmax(0, 1fr) auto;
   }
   .g-kpi-ic {
@@ -112,11 +112,11 @@ export const chartsStyles = css`
     font-variant-numeric: tabular-nums;
   }
   /* O número na mesma altura nos quatro, com o anel ao lado ou sem ele */
-  .g-kpis:has(.com-anel) .g-kpi > b {
+  .g-kpis:has(.with-ring) .g-kpi > b {
     line-height: 44px;
   }
   /* na linha do número, à direita: o nome fica com a linha de cima inteira (no celular, duas colunas estreitas) */
-  .g-kpi > .g-kpi-anel {
+  .g-kpi > .g-kpi-ring {
     grid-column: 3;
     grid-row: 2;
     display: inline-flex;
@@ -134,7 +134,7 @@ export const chartsStyles = css`
       grid-template-columns: minmax(0, 1fr);
       padding: 12px;
     }
-    .g-kpi.com-anel {
+    .g-kpi.with-ring {
       grid-template-columns: minmax(0, 1fr) auto;
     }
     .g-kpi > .g-kpi-t {
@@ -145,7 +145,7 @@ export const chartsStyles = css`
       grid-column: 1;
       grid-row: 3;
     }
-    .g-kpi > .g-kpi-anel {
+    .g-kpi > .g-kpi-ring {
       grid-column: 2;
       grid-row: 3;
     }
@@ -245,7 +245,7 @@ export const chartsStyles = css`
   }
   /* A frase de cada gráfico (bom, ruim ou neutro), as colunas do tempo empilhadas por pessoa, o calendário das doses (as semanas em colunas) e os
      meses com as duas barras (rotinas e manutenções; remédios) */
-  .g-frase {
+  .g-phrase {
     display: flex;
     align-items: flex-start;
     gap: 8px;
@@ -253,31 +253,31 @@ export const chartsStyles = css`
     font-size: 15px;
     line-height: 1.4;
   }
-  .g-frase .i {
+  .g-phrase .i {
     flex: none;
     width: 18px;
     height: 18px;
     margin-top: 1px;
     color: var(--rv-muted);
   }
-  .g-frase.bom .i {
+  .g-phrase.bom .i {
     color: var(--rv-ok);
   }
-  .g-frase.ruim .i {
+  .g-phrase.ruim .i {
     color: var(--rv-late);
   }
-  .g-cols.g-tempo,
-  .g-cols.g-meses {
+  .g-cols.g-time,
+  .g-cols.g-months {
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     gap: 4px;
   }
-  .g-tempo .g-col span,
-  .g-meses .g-col span {
+  .g-time .g-col span,
+  .g-months .g-col span {
     font-size: 12px;
     white-space: nowrap;
   }
-  .g-tempo .g-col b,
-  .g-meses .g-col b {
+  .g-time .g-col b,
+  .g-months .g-col b {
     font-size: 12px;
   }
   .g-col b i {
@@ -285,43 +285,43 @@ export const chartsStyles = css`
   }
   /* Num cartão estreito as datas e os meses encostavam um no outro: um sim, um não (o último, sempre), e as porcentagens dos meses só com o número.
      O nome não alarga a coluna dele */
-  .g-cols.g-tempo,
-  .g-cols.g-meses {
+  .g-cols.g-time,
+  .g-cols.g-months {
     container-type: inline-size;
   }
-  .g-tempo .g-col,
-  .g-meses .g-col {
+  .g-time .g-col,
+  .g-months .g-col {
     grid-template-columns: minmax(0, 1fr);
   }
   @container (max-width: 400px) {
-    .g-cols.muitas.datas .g-col:nth-last-child(even) > span {
+    .g-cols.plenty.dates .g-col:nth-last-child(even) > span {
       visibility: hidden;
     }
   }
   @container (max-width: 300px) {
-    .g-cols.muitas .g-col:nth-last-child(even) > span {
+    .g-cols.plenty .g-col:nth-last-child(even) > span {
       visibility: hidden;
     }
-    .g-meses .g-col b i {
+    .g-months .g-col b i {
       display: none;
     }
   }
-  .g-col-track.pilha {
+  .g-col-track.stack {
     flex-direction: column-reverse;
     align-items: stretch;
   }
-  .g-col-track.pilha .g-col-bar {
+  .g-col-track.stack .g-col-bar {
     border-radius: 0;
     flex: none;
   }
-  .g-col-track.duas {
+  .g-col-track.two-across {
     gap: 2px;
   }
-  .g-col-track.duas .g-col-bar {
+  .g-col-track.two-across .g-col-bar {
     width: 50%;
   }
   .g-col-bar.rem,
-  .g-legenda i.rem {
+  .g-legend i.rem {
     background: #4ed3a6;
   }
   /* As letras dos dias à esquerda e as datas em cima; mais de meio ano, em dois pedaços, um embaixo do outro */
@@ -329,7 +329,7 @@ export const chartsStyles = css`
     display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(8, auto);
-    grid-template-columns: 14px repeat(var(--sem), minmax(0, 26px));
+    grid-template-columns: 14px repeat(var(--no), minmax(0, 26px));
     gap: 3px;
     align-items: center;
     margin: 4px 0 10px;
@@ -348,59 +348,59 @@ export const chartsStyles = css`
   .g-dosecal span {
     width: 0;
   }
-  .g-dosecal span.fim {
+  .g-dosecal span.at-end {
     justify-self: end;
     display: flex;
     justify-content: flex-end;
   }
-  .g-dosecal.longo b:nth-of-type(even) {
+  .g-dosecal.long b:nth-of-type(even) {
     visibility: hidden;
   }
   .g-dosecal i,
-  .g-legenda i {
+  .g-legend i {
     display: block;
     aspect-ratio: 1;
     border-radius: 3px;
     background: var(--rv-surface-2);
   }
-  .g-dosecal i.fora {
+  .g-dosecal i.outside {
     visibility: hidden;
   }
   .g-dosecal i.sem {
     opacity: 0.35;
   }
   .g-dosecal i.ok,
-  .g-legenda i.ok {
+  .g-legend i.ok {
     background: #4ed3a6;
   }
   .g-dosecal i.atraso,
-  .g-legenda i.atraso {
+  .g-legend i.atraso {
     background: #ffa23e;
   }
   /* Um traço na esquecida, para quem não separa o vermelho do verde */
   .g-dosecal i.esquecida,
-  .g-legenda i.esquecida {
+  .g-legend i.esquecida {
     background: linear-gradient(#fff, #fff) center / 56% 16% no-repeat #ff5a4f;
   }
-  .g-legenda.g-dia {
+  .g-legend.g-day {
     margin: 0 0 8px;
   }
-  .g-legenda {
+  .g-legend {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 14px;
     font-size: 13px;
     color: var(--rv-muted);
   }
-  .g-legenda span {
+  .g-legend span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
-  .g-legenda i {
+  .g-legend i {
     width: 10px;
   }
-  .g-legenda i.rot {
+  .g-legend i.rot {
     background: var(--rv-accent);
   }
   .g-empty {
@@ -413,7 +413,7 @@ export const chartsStyles = css`
   }
 
   /* ---------- Relatório: as opções como no ResolvIA (o período e o calendário, as chaves em botões com contorno e o Baixar PDF, 280 px cada no
-     computador), o cabeçalho dos apps (.rep-cab), os cartões em mosaico no computador (.rep-grade) e a marca CorrerIA Code no fim ---------- */
+     computador), o cabeçalho dos apps (.rep-header), os cartões em mosaico no computador (.rep-grid) e a marca CorrerIA Code no fim ---------- */
   /* O cartão do Filtros e, embaixo, o Baixar PDF: a largura toda no celular, 280 px à direita no computador */
   .rep-tools {
     display: grid;
@@ -433,7 +433,7 @@ export const chartsStyles = css`
     }
   }
   /* o cabeçalho dos apps: a faixa na cor do app, o ícone, Cronolog**IA** · o que é, o título, o período, a contagem e quando */
-  .rep-cab {
+  .rep-header {
     display: flex;
     align-items: center;
     gap: 14px;
@@ -444,13 +444,13 @@ export const chartsStyles = css`
     border-left: 6px solid var(--rv-accent);
     border-radius: 22px;
   }
-  .rep-cab .app-ic {
+  .rep-header .app-ic {
     flex: none;
     width: 52px;
     height: 52px;
     color: var(--rv-text);
   }
-  .rep-cab-t {
+  .rep-header-t {
     min-width: 0;
   }
   .rep-app {
@@ -469,7 +469,7 @@ export const chartsStyles = css`
   .rep-wm b {
     color: var(--rv-accent-ink);
   }
-  .rep-tit {
+  .rep-heading {
     margin: 4px 0;
     font-family: var(--rv-display);
     font-size: 34px;
@@ -483,7 +483,7 @@ export const chartsStyles = css`
     color: var(--rv-muted);
   }
   /* a marca CorrerIA Code, como no Sobre */
-  .rep-marca {
+  .rep-brand {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -492,7 +492,7 @@ export const chartsStyles = css`
     padding-top: 20px;
     border-top: 1px solid var(--rv-line);
   }
-  .rep-raio {
+  .rep-bolt {
     display: grid;
     place-items: center;
     flex: none;
@@ -503,22 +503,22 @@ export const chartsStyles = css`
     color: var(--rv-on-accent);
     transform: rotate(-8deg);
   }
-  .rep-raio .i {
+  .rep-bolt .i {
     width: 19px;
     height: 19px;
   }
-  .rep-marca-nome {
+  .rep-brand-name {
     display: block;
     font-family: var(--rv-display);
     font-size: 20px;
     font-weight: 700;
     line-height: 1;
   }
-  .rep-marca-nome i {
+  .rep-brand-name i {
     font-style: normal;
     color: var(--rv-accent-ink);
   }
-  .rep-marca small {
+  .rep-brand small {
     display: block;
     margin-top: 4px;
     font-size: 12px;

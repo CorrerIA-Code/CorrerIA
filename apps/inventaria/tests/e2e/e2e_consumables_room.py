@@ -38,26 +38,26 @@ async def body(r, p):
     await r.open(pg, f"#/i/{iid}", '[data-slot="usado-em"]')
     r.eq(txt(await pg.text_content('[data-slot="usado-em"]')), "Nenhum cômodo", "ligado e sem cômodo: a ficha diz")
     await pg.click('.btn.primary[data-act="item-edit"]')
-    await pg.wait_for_selector("#f-usado", state="attached", timeout=5000)
-    r.eq(txt(await pg.text_content("#f-usado-l")), "Cômodos onde é usado", "o campo no editor")
-    ops = [txt(t) for t in await pg.locator("#f-usado .pk").all_inner_texts()]
+    await pg.wait_for_selector("#f-used", state="attached", timeout=5000)
+    r.eq(txt(await pg.text_content("#f-used-l")), "Cômodos onde é usado", "o campo no editor")
+    ops = [txt(t) for t in await pg.locator("#f-used .pk").all_inner_texts()]
     r.check(ops[:2] == ["Nenhum", "Todos"] and "Cozinha" in ops and "Consumíveis" not in ops and "Bens" not in ops, f"Nenhum, Todos e os cômodos da casa, sem as áreas ({ops})")
     # Como nos outros apps: botões em duas colunas, com ícone, do mesmo tamanho; O cômodo, com o pontinho da cor
-    r.eq(await pg.locator("#f-usado .pk svg, #f-usado .pk .cat-dot").count(), len(ops), "todo botão com ícone ou o pontinho da cor")
-    r.eq(await pg.locator("#f-usado .pk.pk-acc .cat-dot").count(), len(ops) - 2, "os cômodos com o pontinho da cor deles")
-    cx = await pg.evaluate("[...document.querySelectorAll('#f-usado .pk')].slice(0, 4).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })")
+    r.eq(await pg.locator("#f-used .pk svg, #f-used .pk .cat-dot").count(), len(ops), "todo botão com ícone ou o pontinho da cor")
+    r.eq(await pg.locator("#f-used .pk.pk-acc .cat-dot").count(), len(ops) - 2, "os cômodos com o pontinho da cor deles")
+    cx = await pg.evaluate("[...document.querySelectorAll('#f-used .pk')].slice(0, 4).map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })")
     r.check(cx[0][0] == cx[2][0] and cx[1][0] == cx[3][0] and cx[0][0] != cx[1][0] and len({(w, h) for _, w, h in cx}) == 1 and cx[0][2] >= 50, f"duas colunas, do mesmo tamanho ({cx})")
     # O nome de cada botão aparece dentro dele (a 1.91.1 saiu só com os ícones)
-    inside = await pg.evaluate("[...document.querySelectorAll('#f-usado .pk')].every(b => { const n = b.querySelector('span:not(.cat-dot)'), s = n.getBoundingClientRect(), r = b.getBoundingClientRect(); return s.width > 10 && s.top >= r.top && s.bottom <= r.bottom && s.left >= r.left && s.right <= r.right && getComputedStyle(n).position === 'static'; })")
+    inside = await pg.evaluate("[...document.querySelectorAll('#f-used .pk')].every(b => { const n = b.querySelector('span:not(.cat-dot)'), s = n.getBoundingClientRect(), r = b.getBoundingClientRect(); return s.width > 10 && s.top >= r.top && s.bottom <= r.bottom && s.left >= r.left && s.right <= r.right && getComputedStyle(n).position === 'static'; })")
     r.check(inside, "o nome de cada cômodo dentro do botão")
-    r.eq(await pg.get_attribute('#f-usado [data-usado=""]', "aria-pressed"), "true", "começa em Nenhum")
-    await pg.click('#f-usado [data-usado="*"]')
-    r.eq(await pg.locator('#f-usado .pk.on').count(), len(ops) - 1, "Todos marca todos os cômodos (e o Todos)")
-    await pg.click('#f-usado [data-usado=""]')
-    r.eq(await pg.locator('#f-usado .pk.on').count(), 1, "Nenhum desmarca")
+    r.eq(await pg.get_attribute('#f-used [data-usado=""]', "aria-pressed"), "true", "começa em Nenhum")
+    await pg.click('#f-used [data-usado="*"]')
+    r.eq(await pg.locator('#f-used .pk.on').count(), len(ops) - 1, "Todos marca todos os cômodos (e o Todos)")
+    await pg.click('#f-used [data-usado=""]')
+    r.eq(await pg.locator('#f-used .pk.on').count(), 1, "Nenhum desmarca")
     for rid in ("cozinha", "quarto"):  # Mais de um cômodo
-        await pg.click(f'#f-usado [data-usado="{rid}"]')
-    r.eq(await pg.locator('#f-usado .pk.on').count(), 2, "dois marcados")
+        await pg.click(f'#f-used [data-usado="{rid}"]')
+    r.eq(await pg.locator('#f-used .pk.on').count(), 2, "dois marcados")
     await r.shot(pg, "editor-comodos")
     await pg.click('[data-ed="save"]')
     await pg.wait_for_function("() => document.querySelector('[data-slot=\"usado-em\"]') && document.querySelector('[data-slot=\"usado-em\"]').textContent.includes('Quarto')", timeout=5000)
@@ -70,16 +70,16 @@ async def body(r, p):
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
 
     # -- 1.91.0: Agrupar por Categoria ou Cômodo; cada grupo fecha pelo título e o aparelho lembra
-    r.eq([txt(t) for t in await pg.locator(".agrupar .seg button").all_inner_texts()], ["Categoria", "Vencimento", "Cômodo"], "Agrupar por (1.102.0: também Vencimento)")
-    r.eq(await pg.locator(".agrupar .seg button svg").count(), 3, "com ícone")
+    r.eq([txt(t) for t in await pg.locator(".grouping .seg button").all_inner_texts()], ["Categoria", "Vencimento", "Cômodo"], "Agrupar por (1.102.0: também Vencimento)")
+    r.eq(await pg.locator(".grouping .seg button svg").count(), 3, "com ícone")
     # O título em cima e as três escolhas numa linha só, do mesmo tamanho
-    speakers = [await x.bounding_box() for x in await pg.locator(".agrupar .seg button").all()]
+    speakers = [await x.bounding_box() for x in await pg.locator(".grouping .seg button").all()]
     r.check(len({round(c["y"]) for c in speakers}) == 1, f"as três na mesma linha {[round(c['y']) for c in speakers]}")
     r.check(max(c["width"] for c in speakers) - min(c["width"] for c in speakers) < 2, "do mesmo tamanho")
-    tit = await pg.locator(".agrupar-l").bounding_box()
+    tit = await pg.locator(".grouping-l").bounding_box()
     r.check(tit["y"] + tit["height"] <= speakers[0]["y"] + 1, "o título Agrupar por em cima")
-    r.eq(await pg.get_attribute('.agrupar [data-v="cat"]', "aria-pressed"), "true", "começa por categoria")
-    await pg.click('.agrupar [data-v="comodo"]')
+    r.eq(await pg.get_attribute('.grouping [data-v="cat"]', "aria-pressed"), "true", "começa por categoria")
+    await pg.click('.grouping [data-v="comodo"]')
     await pg.wait_for_selector('.zone[data-zk="r:cozinha"]')
     r.eq([txt(t) for t in await pg.locator(".zone .zone-h h3").all_inner_texts()], ["Cozinha", "Quarto"], "um grupo por cômodo: o de dois cômodos aparece nos dois")
     await pg.click('.zone[data-zk="r:cozinha"] .zone-h')
@@ -87,11 +87,11 @@ async def body(r, p):
     r.eq(await pg.get_attribute('.zone[data-zk="r:cozinha"] .zone-h', "aria-expanded"), "false", "e diz que está fechado")
     await pg.reload()
     await pg.wait_for_selector('.zone[data-zk="r:quarto"] .irow')
-    r.check(await pg.locator('.zone[data-zk="r:cozinha"].fechada').count() == 1 and await pg.get_attribute('.agrupar [data-v="comodo"]', "aria-pressed") == "true", "o aparelho lembra o agrupamento e o grupo fechado")
+    r.check(await pg.locator('.zone[data-zk="r:cozinha"].folded').count() == 1 and await pg.get_attribute('.grouping [data-v="comodo"]', "aria-pressed") == "true", "o aparelho lembra o agrupamento e o grupo fechado")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "agrupar", full_page=True)
     await pg.click('.zone[data-zk="r:cozinha"] .zone-h')
-    await pg.click('.agrupar [data-v="cat"]')
+    await pg.click('.grouping [data-v="cat"]')
     await pg.wait_for_selector('.zone[data-zk^="c:"] .irow')
 
     # -- os outros apps (o EconomIA) recebem o cômodo
@@ -192,10 +192,10 @@ async def body(r, p):
     r.check(all(quad) and abs(border) <= 1, f"a alça e o Apagar quadrados, até a borda da legenda ({border})")
     # O Escolher fotos na linha do Código, rente a ele no celular, o Nome fica na linha toda e o Código com o Tirar foto e o Escolher fotos na de
     # baixo
-    ad = await pg.evaluate("""(() => { const c = document.querySelector('#re-code').getBoundingClientRect(), f = document.querySelector('.re-fotos').getBoundingClientRect(),
-        bs = [...document.querySelectorAll('.re-fotos .btn')].map(b => b.getBoundingClientRect());
+    ad = await pg.evaluate("""(() => { const c = document.querySelector('#re-code').getBoundingClientRect(), f = document.querySelector('.re-photos').getBoundingClientRect(),
+        bs = [...document.querySelectorAll('.re-photos .btn')].map(b => b.getBoundingClientRect());
       return [Math.round(f.bottom - c.bottom), Math.round(f.left - c.right), document.querySelectorAll('.rph-add .btn').length,
-        bs.every(q => Math.round(q.bottom) === Math.round(c.bottom)), document.querySelector('.re-fotos [data-re="upload"]') !== null]; })()""")
+        bs.every(q => Math.round(q.bottom) === Math.round(c.bottom)), document.querySelector('.re-photos [data-re="upload"]') !== null]; })()""")
     r.check(abs(ad[0]) <= 1 and 0 < ad[1] <= 16 and ad[2] == 0 and ad[3] and ad[4], f"o Escolher fotos ao lado do Código, na mesma linha ({ad})")
     await r.shot(pg, "fotos-comodo")
     await ctx.close()

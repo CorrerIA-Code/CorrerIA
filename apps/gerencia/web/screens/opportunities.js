@@ -119,31 +119,31 @@ function opportunityRow(x) {
   // quanto o valor da simulação rende em 1 ano aqui, perto do seu melhor; e a meta de nível no banco da oferta
   const value = +S.d.ajustes.op_simular || 10000, gain = yieldOneYear(eq.grupo, eq.valor, value), diff = m ? gain - yieldOneYear(eq.grupo, m.melhor.valor, value) : 0;
   // o rendimento em destaque (o foco da linha), na largura toda; embaixo, a diferença para o seu melhor
-  const gainH = html`<div class="op-ganho"><b>+${brl(gain, 0)}</b><span>em 1 ano com ${shortBrl(value)}</span>${m && Math.abs(diff) >= 1
-    ? html`<span class="op-dif${diff > 0 ? ' mais' : ''}">${brl(Math.abs(diff), 0)} ${diff > 0 ? 'a mais' : 'a menos'} que o seu melhor</span>` : ''}</div>`;
+  const gainH = html`<div class="op-gain"><b>+${brl(gain, 0)}</b><span>em 1 ano com ${shortBrl(value)}</span>${m && Math.abs(diff) >= 1
+    ? html`<span class="op-difference${diff > 0 ? ' more-screen' : ''}">${brl(Math.abs(diff), 0)} ${diff > 0 ? 'a mais' : 'a menos'} que o seu melhor</span>` : ''}</div>`;
   const b = x.origem === 'pagina' ? bankByName(x.emissor) : x.origem === 'busca' ? bankByName(x.banco) : null;
   const meta = b && (b.contas || []).map(c => goalLevel(c, b.id)).find(z => z && z.falta > 0);
-  return html`<div class="op-row${passes ? ' passa' : ''}"><div class="op-t"><b>${x.nome}</b><span>${sub}</span>${mineList && !m ? html`<span class="op-meus">${mineList}</span>` : ''}</div>
+  return html`<div class="op-row${passes ? ' exceeds' : ''}"><div class="op-t"><b>${x.nome}</b><span>${sub}</span>${mineList && !m ? html`<span class="op-mine">${mineList}</span>` : ''}</div>
     <div class="op-v"><b>${opRate(x)}</b>${extra ? html`<small>${extra}</small>` : ''}${passes ? html`<em class="op-tag">${ic('check', 'ic-s')}${passes === 'meus' ? 'Melhor que os seus' : 'No alvo'}</em>` : ''}</div>
-    ${gainH}${meta ? html`<div class="op-nivel">${ic('trend', 'ic-s')}Faltam ${shortBrl(meta.falta)} para o ${meta.nome} no ${b.nome}</div>` : ''}</div>`;
+    ${gainH}${meta ? html`<div class="op-level">${ic('trend', 'ic-s')}Faltam ${shortBrl(meta.falta)} para o ${meta.nome} no ${b.nome}</div>` : ''}</div>`;
 }
 function targetInput(group) {
   const k = GROUP_TARGET[group], v = targetOf(group), val = v == null ? '' : String(v).replace('.', ',');
-  const inp = html`<input id="op-alvo-${k}" data-op-alvo="${k}" inputmode="decimal" .value=${valorVivo(val)} placeholder="—" aria-label="Alvo ${OP_GROUPS.find(g => g[0] === group)[1]}">`;
+  const inp = html`<input id="op-target-${k}" data-op-alvo="${k}" inputmode="decimal" .value=${valorVivo(val)} placeholder="—" aria-label="Alvo ${OP_GROUPS.find(g => g[0] === group)[1]}">`;
   // o X tira o alvo, só com um alvo salvo
-  const x = val ? html`<button type="button" class="op-alvo-x" tabindex="-1" data-a="op-alvo-limpar" data-k="${k}" aria-label="Tirar o alvo">${ic('x', 'ic-s')}</button>` : '';
-  return html`<span class="op-alvo"><label class="op-alvo-t" for="op-alvo-${k}">Alvo</label><span class="pref mini">${group === 'ipca' ? html`<span>IPCA +</span>${inp}<span>%</span>` : html`${inp}<span>${group === 'pos' ? '% do CDI' : '% ao ano'}</span>`}${x}</span></span>`;
+  const x = val ? html`<button type="button" class="op-target-x" tabindex="-1" data-a="op-alvo-limpar" data-k="${k}" aria-label="Tirar o alvo">${ic('x', 'ic-s')}</button>` : '';
+  return html`<span class="op-target"><label class="op-target-t" for="op-target-${k}">Alvo</label><span class="prefix mini">${group === 'ipca' ? html`<span>IPCA +</span>${inp}<span>%</span>` : html`${inp}<span>${group === 'pos' ? '% do CDI' : '% ao ano'}</span>`}${x}</span></span>`;
 }
 export function opportunitiesCard() {
   if (!oportOn()) return '';  // Desligadas (Configurações › Opções › Oportunidades), somem do Invest e da busca
   const O = S.oport;
   if (O === undefined && !MISSING.has('oport')) loadOpportunities();
   const ops = O ? [...(O.titulos || []), ...(iaOn() ? O.ofertas || [] : [])] : [];
-  let h = doMerge(html`${moreHeader('target', 'Oportunidades', '', foldLabel('.op-grupo .op-grupo-h', '#oportunidades'))}
+  let h = doMerge(html`${moreHeader('target', 'Oportunidades', '', foldLabel('.op-group .op-group-h', '#oportunidades'))}
     ${moreLead(html`Taxas de hoje do ${site('https://www.tesourodireto.com.br/', 'Tesouro Direto')}${iaOn() ? ' e dos seus bancos' : ''}, perto do seu alvo e dos seus investimentos. Sem alvo, vale o que render mais que os seus.`)}`);
   if (!O && MISSING.has('oport')) return html`<section class="card" id="oportunidades">${h}${missingCard('oport')}</section>`;
   h = doMerge(h, html`
-    <label class="op-sim"><span>Simular com</span><span class="pref mini larga"><span>R$</span><input data-op-simular inputmode="decimal" .value=${valorVivo(NF0.format(+S.d.ajustes.op_simular || 10000))} aria-label="Valor da simulação, em reais"></span></label>`);
+    <label class="op-yes"><span>Simular com</span><span class="prefix mini is-wide"><span>R$</span><input data-op-simular inputmode="decimal" .value=${valorVivo(NF0.format(+S.d.ajustes.op_simular || 10000))} aria-label="Valor da simulação, em reais"></span></label>`);
   let hiddenList = 0;
   // os grupos fecham pelo título, e o Abrir tudo e o Fechar tudo no título do cartão (o aparelho lembra)
   const closed = new Set(store.get('op-grupos', []));
@@ -151,9 +151,9 @@ export function opportunitiesCard() {
     const itemList = ops.map(x => [x, equivalent(x)]).filter(([, e]) => e && e.grupo === g).sort((a, b) => b[1].valor - a[1].valor || a[0].nome.localeCompare(b[0].nome)).map(([x]) => x);
     const off = closed.has(g), show = off ? [] : OP_ALL ? itemList : itemList.slice(0, 3);
     hiddenList += off ? 0 : itemList.length - show.length;
-    h = doMerge(h, html`<div class="op-grupo${off ? ' fechado' : ''}" data-grupo="${g}"><div class="op-grupo-cab"><button type="button" class="op-grupo-h" tabindex="-1" data-a="op-grupo" data-v="${g}" aria-expanded="${!off}">${ic({ pos: 'percent', pre: 'calendar', ipca: 'trend' }[g], 'ic ic-s')}<b>${name}</b><span>${plural(itemList.length, 'oferta', 'ofertas')}</span></button>${targetInput(g)}</div>${show.map(opportunityRow)}</div>`);
+    h = doMerge(h, html`<div class="op-group${off ? ' is-closed' : ''}" data-grupo="${g}"><div class="op-group-header"><button type="button" class="op-group-h" tabindex="-1" data-a="op-grupo" data-v="${g}" aria-expanded="${!off}">${ic({ pos: 'percent', pre: 'calendar', ipca: 'trend' }[g], 'ic ic-s')}<b>${name}</b><span>${plural(itemList.length, 'oferta', 'ofertas')}</span></button>${targetInput(g)}</div>${show.map(opportunityRow)}</div>`);
   }
-  h = doMerge(h, (hiddenList || OP_ALL) ? html`<button class="link op-todas" data-a="op-todas">${ic('chev', 'ic-s')}${OP_ALL ? 'Ver menos' : `Ver mais ${hiddenList}`}</button>` : '');
+  h = doMerge(h, (hiddenList || OP_ALL) ? html`<button class="link op-all" data-a="op-todas">${ic('chev', 'ic-s')}${OP_ALL ? 'Ver menos' : `Ver mais ${hiddenList}`}</button>` : '');
   const T = (O && O.tesouro) || {}, when = T.em ? new Date(T.em) : null;
   const stopped = O && !O.conferindo && T.parado;
   const st = !O ? 'Buscando as taxas do Tesouro Direto…' : stopped ? `Faz ${plural(T.parado, 'dia útil', 'dias úteis')} sem taxa nova do Tesouro Direto. As de agora são de ${fData(pData(T.dia))}: confira no site antes de investir.` : T.erro ? `${T.erro}${T.dia ? ` Taxas de ${fData(pData(T.dia))}.` : ''}`
@@ -161,13 +161,13 @@ export function opportunitiesCard() {
       : T.dia && T.dia !== iso(today()) ? `Tesouro Direto: taxas de ${fData(pData(T.dia))}.` : `Tesouro Direto: taxas de hoje, às ${when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`;
   // A bolinha verde com as taxas de hoje, cinza buscando ou com as de outro dia, e o alerta no erro
   const tdOk = !T.erro && when && (!T.dia || T.dia === iso(today()));
-  h = doMerge(h, html`<p class="dica-quando td-st${T.erro || stopped ? ' erro' : tdOk ? ' ok' : ''}">${T.erro || stopped ? ic('alert', 'ic ic-s') : html`<span class="pt" aria-hidden="true"></span>`}<span>${st}</span></p>`);
+  h = doMerge(h, html`<p class="tip-when td-st${T.erro || stopped ? ' error' : tdOk ? ' ok' : ''}">${T.erro || stopped ? ic('alert', 'ic ic-s') : html`<span class="pt" aria-hidden="true"></span>`}<span>${st}</span></p>`);
   if (iaOn()) {
     // as ofertas dos bancos cadastrados (Mais › Bancos): quantas cada um tem; o banco sem página abre o formulário dele
     const { paginas: pages, sem: without } = bankPages(), readItems = (O && O.paginas) || [];
     const st = p => { const l = readItems.find(x => x.url === p.url) || { status: 'pendente', ofertas: 0 };
       return l.status === 'ok' ? plural(l.ofertas, 'oferta', 'ofertas') : l.status === 'pendente' && O && O.conferindo ? 'lendo…' : ST_PAGE[l.status] || ''; };
-    h = doMerge(h, pages.length ? html`<p class="dica-quando op-bancos">${ic('bank', 'ic ic-s')}<span>Ofertas dos seus bancos: ${pages.map(p => `${asText(p.banco)} (${asText(st(p))})`).join(', ')}.</span></p>` : '');
+    h = doMerge(h, pages.length ? html`<p class="tip-when op-banks">${ic('bank', 'ic ic-s')}<span>Ofertas dos seus bancos: ${pages.map(p => `${asText(p.banco)} (${asText(st(p))})`).join(', ')}.</span></p>` : '');
     // O banco sem página, ou com uma que não abre ou não mostra as taxas, vai para a busca na internet (pela IA Para pesquisar na internet); o nome
     // abre o banco
     const B = O && O.busca, bankName = n => { const b = (S.d.bancos || []).find(x => String(x.nome || '').trim() === n);
@@ -175,9 +175,9 @@ export function opportunitiesCard() {
     if (B && (B.bancos || []).length) {
       const by = x => B.status === 'ok' ? ` (${x.ofertas ? plural(x.ofertas, 'oferta', 'ofertas') : 'nenhuma oferta'})` : '';
       const general = B.status === 'pendente' ? (O.conferindo ? ' Buscando…' : '') : ST_SEARCH[B.status] ? ' ' + ST_SEARCH[B.status] : '';
-      h = doMerge(h, html`<p class="dica-quando op-busca" ${classes({ erro: B.status === 'sem_busca' || B.status === 'erro_ia' })}>${ic('search', 'ic ic-s')}<span>Pela busca na internet: ${intercalar(B.bancos.map(x => chunks([bankName(x.banco), by(x)])), ', ')}.${general}</span></p>`);
-    } else h = doMerge(h, without.length ? html`<p class="dica-quando op-sem">${ic('bank', 'ic ic-s')}<span>Sem página de ofertas: ${intercalar(without.map(b => html`<button class="link-in" data-a="banco" data-id="${b.id}">${b.nome}</button>`), ', ')}.</span></p>` : '');
-    h = doMerge(h, (!pages.length && !without.length) ? html`<p class="dica-quando op-bancos">${ic('bank', 'ic ic-s')}<span>As ofertas vêm dos seus bancos (Mais › Bancos).</span></p>` : '');
+      h = doMerge(h, html`<p class="tip-when op-search" ${classes({ error: B.status === 'sem_busca' || B.status === 'erro_ia' })}>${ic('search', 'ic ic-s')}<span>Pela busca na internet: ${intercalar(B.bancos.map(x => chunks([bankName(x.banco), by(x)])), ', ')}.${general}</span></p>`);
+    } else h = doMerge(h, without.length ? html`<p class="tip-when op-none">${ic('bank', 'ic ic-s')}<span>Sem página de ofertas: ${intercalar(without.map(b => html`<button class="link-in" data-a="banco" data-id="${b.id}">${b.nome}</button>`), ', ')}.</span></p>` : '');
+    h = doMerge(h, (!pages.length && !without.length) ? html`<p class="tip-when op-banks">${ic('bank', 'ic ic-s')}<span>As ofertas vêm dos seus bancos (Mais › Bancos).</span></p>` : '');
   }
   h = doMerge(h, (O && O.navegador) ? precisaDeNavegador('op-nav') : '');
   h = doMerge(h, (O && O.conferindo) ? progConf(O.progresso) : '');
@@ -197,9 +197,9 @@ export function opportunityOptions() {
     // o horário numa caixa de seleção do app (de meia em meia hora), sem o AM/PM do relógio do celular
     const time = a.op_hora || '10:00', hourList = Array.from({ length: 48 }, (_, k) => `${String(k >> 1).padStart(2, '0')}:${k % 2 ? '30' : '00'}`);
     if (!hourList.includes(time)) hourList.push(time), hourList.sort();
-    h = doMerge(h, subOptions(html`<div class="op-hora-l campo"><div><label for="op-hora">${ic('clock', 'ic-s')}Horário</label><select id="op-hora" class="inp" data-op-hora>${hourList.map(x => html`<option value="${x}" .selected=${live(x === time)}>${x}</option>`)}</select></div>
-      <div><label for="op-dias">${ic('repeat', 'ic-s')}A cada</label><span class="pref mini larga op-dias"><input id="op-dias" data-op-dias inputmode="numeric" .value=${valorVivo(a.op_dias || 1)} aria-label="Avisar a cada quantos dias"><span>${(a.op_dias || 1) > 1 ? 'dias' : 'dia'}</span></span></div></div>${who}
-      <button class="btn out op-testar" data-a="op-testar" ?disabled=${!(me && me.celular)}>${ic('send')}Testar no meu celular</button>${why ? html`<p class="nota op-porque">${why}</p>` : ''}`));
+    h = doMerge(h, subOptions(html`<div class="op-time-l form-field"><div><label for="op-time">${ic('clock', 'ic-s')}Horário</label><select id="op-time" class="inp" data-op-hora>${hourList.map(x => html`<option value="${x}" .selected=${live(x === time)}>${x}</option>`)}</select></div>
+      <div><label for="op-days">${ic('repeat', 'ic-s')}A cada</label><span class="prefix mini is-wide op-days"><input id="op-days" data-op-dias inputmode="numeric" .value=${valorVivo(a.op_dias || 1)} aria-label="Avisar a cada quantos dias"><span>${(a.op_dias || 1) > 1 ? 'dias' : 'dia'}</span></span></div></div>${who}
+      <button class="btn out op-test" data-a="op-testar" ?disabled=${!(me && me.celular)}>${ic('send')}Testar no meu celular</button>${why ? html`<p class="note-text op-why">${why}</p>` : ''}`));
   }
   return html`<section class="card" id="op-oport">${h}</section>`;
 }
@@ -214,11 +214,11 @@ export function benefitOptions() {
   if (on) {
     const time = a.ben_hora || '10:00', hourList = Array.from({ length: 48 }, (_, k) => `${String(k >> 1).padStart(2, '0')}:${k % 2 ? '30' : '00'}`);
     if (!hourList.includes(time)) hourList.push(time), hourList.sort();
-    h = doMerge(h, subOptions(html`<div class="campo"><label for="ben-hora">${ic('clock', 'ic-s')}Horário</label><select id="ben-hora" class="inp" data-ben-hora>${hourList.map(x => html`<option value="${x}" .selected=${live(x === time)}>${x}</option>`)}</select></div>
-      <div class="campo ben-dias">${fieldLabel('repeat', 'A cada')}${daysChoice('ben_dias', 'ben-dias', BEN_DAYS, days, 'Procurar a cada')}</div>
+    h = doMerge(h, subOptions(html`<div class="form-field"><label for="benefit-time">${ic('clock', 'ic-s')}Horário</label><select id="benefit-time" class="inp" data-ben-hora>${hourList.map(x => html`<option value="${x}" .selected=${live(x === time)}>${x}</option>`)}</select></div>
+      <div class="form-field benefit-days">${fieldLabel('repeat', 'A cada')}${daysChoice('ben_dias', 'ben-dias', BEN_DAYS, days, 'Procurar a cada')}</div>
       ${whoGets('ben_para', true, 'beneficios')}`));
   }
   return html`<section class="card" id="op-ben">${h}</section>`;
 }
-export const keyRowIdx = I => html`<div class="linha-sw idx-sw"><div>${rowTitle('refresh', 'Atualizar sozinho')}<span>O CDI, a Selic, o IPCA e a TR ficam sempre em dia.</span></div>
+export const keyRowIdx = I => html`<div class="line-sw idx-sw"><div>${rowTitle('refresh', 'Atualizar sozinho')}<span>O CDI, a Selic, o IPCA e a TR ficam sempre em dia.</span></div>
   <button class="sw${I.auto ? ' on' : ''}" data-a="indices-auto" role="switch" aria-checked="${!!I.auto}" aria-label="Atualizar sozinho"></button></div>`;

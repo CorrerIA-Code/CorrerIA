@@ -82,13 +82,13 @@ export function codeField(f) {
   const has = !!f.codigo, c = has ? readCode(f.codigo) : null, isOpen = f.codAberto ?? has, notice = has && !c.erro ? codeNotice(f) : '';
   const cam = readCodes() ? html`<button type="button" class="btn out" data-a="lf-cod-cam">${ic('scan')}Ler com a câmera</button>` : '';
   const cpy = has && !c.erro ? html`<button type="button" class="btn out" data-a="cod-copiar" data-v="${f.codigo}">${ic('copy')}Copiar código</button>` : '';
-  return html`<div class="campo lf-cod"><button type="button" class="abre ttl${isOpen ? ' on' : ''}" data-a="lf-cod" aria-expanded="${isOpen}">${ic('scan', 'ic-s campo-ic')}<span>Código do boleto ou do Pix</span></button>
-    ${isOpen ? html`<textarea class="inp obs-txt" ${classes({ erro: has && c.erro })} id="lf-codigo" data-lf="codigo" rows="2" placeholder="Cole o código" autocomplete="off" spellcheck="false" .value=${valorVivo(f.codigo || '')}></textarea>
-      ${has && c.erro ? html`<div class="msg-erro">${c.erro}</div>` : notice ? html`<div class="msg-erro">${notice}</div>` : ''}${cam || cpy ? html`<div class="cod-bts">${cam}${cpy}</div>` : ''}` : ''}</div>`;
+  return html`<div class="form-field lf-code"><button type="button" class="opener ttl${isOpen ? ' on' : ''}" data-a="lf-cod" aria-expanded="${isOpen}">${ic('scan', 'ic-s field-ic')}<span>Código do boleto ou do Pix</span></button>
+    ${isOpen ? html`<textarea class="inp remark-txt" ${classes({ error: has && c.erro })} id="lf-codigo" data-lf="codigo" rows="2" placeholder="Cole o código" autocomplete="off" spellcheck="false" .value=${valorVivo(f.codigo || '')}></textarea>
+      ${has && c.erro ? html`<div class="msg-error">${c.erro}</div>` : notice ? html`<div class="msg-error">${notice}</div>` : ''}${cam || cpy ? html`<div class="code-bts">${cam}${cpy}</div>` : ''}` : ''}</div>`;
 }
 // na lista, embaixo da conta que falta pagar
 export function codeRow(l) {
   if (l.pago || !l.codigo) return '';
   const notice = codeNotice(l);
-  return html`<div class="lanc-cod">${notice ? html`<span class="msg-erro">${notice}</span>` : ''}<button class="btn out" data-a="cod-copiar" data-v="${l.codigo}">${ic('copy')}Copiar código</button></div>`;
+  return html`<div class="entry-code">${notice ? html`<span class="msg-error">${notice}</span>` : ''}<button class="btn out" data-a="cod-copiar" data-v="${l.codigo}">${ic('copy')}Copiar código</button></div>`;
 }

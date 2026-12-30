@@ -1,19 +1,19 @@
 <!-- O roteiro. -->
   <section class="view" id="v-roteiro" aria-label="Roteiro" hidden>
-    <div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .sec-head .fold-btn" data-escopo="#v-roteiro" data-min="1" hidden></button></div>
+    <div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".panel.fold > .sec-head .fold-btn" data-escopo="#v-roteiro" data-min="1" hidden></button></div>
     <!-- A Preparação, depois o Roteiro de compras -->
-    <section class="panel campos rot-prep" aria-labelledby="h-rotprep" id="rotPrep">
+    <section class="panel fields route-prep" aria-labelledby="h-rotprep" id="rotPrep">
       <div class="sec-head"><h2 id="h-rotprep"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon settings-2}}</svg></span>Preparação</h2></div>
       <p class="sec-meta">Em quantas lojas você topa parar?</p>
-      <div class="rot-ctrl">
-        <div class="group"><h3>Paradas, no máximo</h3><div class="seg" id="rotParadas" role="group" aria-label="Paradas, no máximo"></div></div>
-        <div class="group"><h3>O que comprar</h3><div class="seg escolhas" id="rotEscopo" role="group" aria-label="O que comprar"></div></div>
-        <div class="group rot-listas" id="rotListasG" hidden><h3>Lista</h3><div class="seg escolhas" id="rotListas" role="group" aria-label="Lista do roteiro"></div></div>
+      <div class="route-ctrl">
+        <div class="group"><h3>Paradas, no máximo</h3><div class="seg" id="route-stops" role="group" aria-label="Paradas, no máximo"></div></div>
+        <div class="group"><h3>O que comprar</h3><div class="seg choices" id="route-scope" role="group" aria-label="O que comprar"></div></div>
+        <div class="group route-lists" id="route-lists-g" hidden><h3>Lista</h3><div class="seg choices" id="route-lists" role="group" aria-label="Lista do roteiro"></div></div>
       </div>
     </section>
     <section class="panel" aria-labelledby="h-rot" id="roteiro">
       <div class="sec-head"><h2 id="h-rot"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon route}}</svg></span><span id="hRotTxt">Roteiro de compras</span></h2></div>
-      <div id="rotRes" aria-live="polite"></div>
+      <div id="route-result" aria-live="polite"></div>
     </section>
   </section>
 

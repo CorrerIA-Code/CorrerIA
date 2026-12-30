@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.195.11
+
+- **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 1.195.10
 
 - **Por dentro**: a tela aberta pergunta se a lista mudou e só então pede o resto. Antes, pedia tudo de novo a cada 45 segundos. Gasta menos internet no celular e dá menos trabalho ao aparelho. Nada muda na tela nem no que está guardado.

@@ -30,7 +30,7 @@ async def body(r, p):
     r.eq(await sec.locator(".inews-h").count(), 1, "o título não repete")
     items = [t.split("\n")[0] for t in await pg.locator("dialog.sheet .rec-list li").all_inner_texts()]
     r.eq(items, ["Wi-Fi", "Modo econômico", "Timer"], "os recursos que a IA disse")
-    r.eq([await pg.locator("dialog.sheet .man-fontes-h").inner_text(), [t.strip() for t in await pg.locator("dialog.sheet .man-fontes a").all_inner_texts()]], ["Fonte", ["exemplo.com.br"]],
+    r.eq([await pg.locator("dialog.sheet .manual-sources-h").inner_text(), [t.strip() for t in await pg.locator("dialog.sheet .manual-sources a").all_inner_texts()]], ["Fonte", ["exemplo.com.br"]],
          "1.216.0: a fonte embaixo, na lista, como em toda pesquisa")
     r.eq((await pg.locator('dialog.sheet [data-act="item-rec"]').inner_text()).strip(), "Buscar de novo", "e Buscar de novo")
     # E o Apagar, ao lado, do mesmo tamanho (como nas Novidades)
@@ -76,13 +76,13 @@ async def body(r, p):
     r.eq(await pg.locator('#p-news-rec .btn').count(), 0, "sem botão na lista: a busca fica em Buscar recursos")
     await r.shot(pg, "eletronicos")
     # A busca do cartão saiu; o Procurar do alto das Pesquisas da IA acha os eletrônicos
-    search = "#busca-pesq"
+    search = "#search-pesq"
     r.api("POST", "api/items", {"room": "sala", "name": "Caixa de som Bluetooth", "cat": "eletronicos", "value": 120})
     await r.open(pg, "#/pesquisas/recursos", "#p-news-rec")
     await pg.wait_for_selector("#p-news-rec .nlist .nrow", timeout=8000)
     r.eq(await pg.locator("#p-news-rec [data-busca-de]").count(), 0, "sem a busca dentro do cartão")
     await pg.fill(search, "smart tv")
-    await pg.wait_for_selector("#pp.pesq-tudo #p-news-rec .nlist", timeout=8000)
+    await pg.wait_for_selector("#pp.research-everything #p-news-rec .nlist", timeout=8000)
     r.eq(await pg.evaluate("[...document.querySelectorAll('#p-news-rec .nlist > li:not([hidden]) .nb b')].map(b => b.textContent)"), [tv[0]], "pelo nome")
     living_room = await pg.evaluate("[...document.querySelectorAll('#p-news-rec .nlist > li')].filter(li => /Sala/.test(li.dataset.busca)).length")
     await pg.fill(search, "sala")
@@ -136,10 +136,10 @@ async def body(r, p):
     await r.shot(pg, "eletronicos-janela")
     # Apagar, com a confirmação; a lista diz Ainda não buscado
     name = (await pg.text_content("dialog.modal .news-of")).strip()
-    await pg.click("dialog.modal [data-apagar]")
+    await pg.click("dialog.modal [data-delete]")
     await pg.locator("dialog[open] [data-r=\"1\"]").last.click()
     await pg.locator(".toast", has_text="Recursos apagados").wait_for(timeout=6000)
-    r.check("Recursos apagados" in await pg.text_content("dialog.modal [data-slot=rec]") and await pg.locator("dialog.modal [data-apagar]").is_hidden(), "a janela diz que apagou")
+    r.check("Recursos apagados" in await pg.text_content("dialog.modal [data-slot=rec]") and await pg.locator("dialog.modal [data-delete]").is_hidden(), "a janela diz que apagou")
     await pg.wait_for_timeout(500)
     r.check(any(x[0] == name and x[1].endswith("Ainda não buscado") for x in await pg.evaluate(ROWS)), "e a lista também")
     # O X da janela dos recursos fecha

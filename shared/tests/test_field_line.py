@@ -29,7 +29,7 @@ def blocks(css):
     for body in re.findall(r"\{([^{}]*)\}", re.sub(r"/\*.*?\*/|\$\{[^}]*\}", "", css, flags=re.S)):
         share = re.search(r"--(?:rv-)?field-line: ?color-mix\(in srgb, ?var\(--[\w-]+\) (\d+)%", body)
         if share:
-            out["dark" if "-dark" in body else "light"].append(int(share[1]) / 100)
+            out["dark" if re.search(r"var\(--[\w-]*dark", body) else "light"].append(int(share[1]) / 100)
     return out
 
 

@@ -21,7 +21,7 @@ import { iaOn } from "./settings-options.js";
 
 function yesButton(it, s){
   var on = isYes(it, s), i = state.lista.indexOf(it);
-  return html`<button type="button" class="esc-btn" data-esc-sim="${i}" data-esc-rede="${s.rede}" data-esc-q="${Number(s.quantidade)}" data-esc-obs="${s.nome}" aria-pressed="${on}" aria-label="${(on ? 'Escolhido: ' : 'Escolher: ') + s.nome + ' no ' + G[s.rede].nome + ' por ' + brl.format(Number(s.preco))}" title="${on ? 'Sua escolha' : 'Escolher esse'}">${SVG_ESC}</button>`;
+  return html`<button type="button" class="choice-btn" data-esc-sim="${i}" data-esc-rede="${s.rede}" data-esc-q="${Number(s.quantidade)}" data-esc-obs="${s.nome}" aria-pressed="${on}" aria-label="${(on ? 'Escolhido: ' : 'Escolher: ') + s.nome + ' no ' + G[s.rede].nome + ' por ' + brl.format(Number(s.preco))}" title="${on ? 'Sua escolha' : 'Escolher esse'}">${SVG_ESC}</button>`;
 }
 // Tudo o que a busca achou na mesma seção da loja, num grupo recolhido como o Comparar tamanhos (Similares (n)): primeiro os da mesma medida do
 // item, do mais barato por quilo/litro; os que saem mais em conta ficam marcados
@@ -30,8 +30,8 @@ export function similarBlock(x, p){
   var info = itemOf(x.it.produto), b = info && info.base, best = p[0], k = 'sim|' + norm(x.it.produto);
   var allItems = similarTo(x.it);
   // os similares só vêm da busca direta nas lojas: desligada em Mais › Configurações › Opções, não há busca que os traga
-  if (!allItems.length && !state.opcoes.lojas_diretas) return html`<p class="i-sub sim-vazio">Os similares vêm da busca direta nas lojas, desligada em Mais › Configurações › Opções.</p>`;
-  if (!allItems.length) return html`<p class="i-sub sim-vazio">${itSearching(x.it.produto) ? 'Buscando similares…' : 'Nenhum similar na última busca. Eles vêm da mesma seção das lojas com busca no próprio site.'}</p>`;
+  if (!allItems.length && !state.opcoes.lojas_diretas) return html`<p class="i-sub yes-empty">Os similares vêm da busca direta nas lojas, desligada em Mais › Configurações › Opções.</p>`;
+  if (!allItems.length) return html`<p class="i-sub yes-empty">${itSearching(x.it.produto) ? 'Buscando similares…' : 'Nenhum similar na última busca. Eles vêm da mesma seção das lojas com busca no próprio site.'}</p>`;
   var ref = best && b ? best.v / Number(b.quantidade) : null;
   var pu = function(s){ return Number(s.preco) / Number(s.quantidade); };
   var identical = function(s){ return !b || s.unidade === b.unidade; };
@@ -40,22 +40,22 @@ export function similarBlock(x, p){
   var nAccount = ss.filter(account).length;
   var unit = ss[0].unidade === 'L' ? 'litro' : ss[0].unidade === 'kg' ? 'quilo' : ss[0].unidade === 'm' ? 'metro' : 'unidade';
   var lis = chunks(ss.map(function(s){
-    var q = Number(s.quantidade), pr = Number(s.preco), bu = {unidade:s.unidade}, cls = [isYes(x.it, s) ? 'escolhida' : '', account(s) ? 'conta' : ''].join(' ').trim();
+    var q = Number(s.quantidade), pr = Number(s.preco), bu = {unidade:s.unidade}, cls = [isYes(x.it, s) ? 'chosen' : '', account(s) ? 'account' : ''].join(' ').trim();
     // Embaixo de cada um, pôr na lista como item novo ou trocar o item por ele. O similar que já entrou na lista (como outro item, não
     // este) diz Tirar da lista
     var npS = YES_NAME[norm(s.nome)], iS = npS ? itemFromList(npS) : -1, naL = iS >= 0 && iS !== x.i;
     // O Pôr na lista, o Trocar por este e o Avaliar viram botões com ícone, lado a lado e do mesmo tamanho (o Escolher fica ao lado do nome, para a
     // linha dos três caber)
-    return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${openLink(purchaseLink(s.rede, s.nome, s.fonte), 'tam-a', html`<b>${s.nome}</b><span>${G[s.rede].curto} · ${measurementTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${perUnit(pr, q, bu)}</span>${s.site_novo ? newChip(s.site_novo) : ''}`)}${yesButton(x.it, s)}<div
-      class="i-botoes sim-acoes"><button type="button" class="ghost big sim-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(naL ? icons.MINUS : icons.PLUS)}</svg>${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
-      type="button" class="ghost big sim-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT_LEFT)}</svg>Trocar por este</button>${
-      iaOn() ? html`<button type="button" class="ghost big sim-b so-ia" data-avaliar="${s.nome}" data-avaliar-atual="${x.it.produto}">${ICO_STAR}Avaliar</button>` : ''}</div></li>`;
+    return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${openLink(purchaseLink(s.rede, s.nome, s.fonte), 'size-a', html`<b>${s.nome}</b><span>${G[s.rede].curto} · ${measurementTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${perUnit(pr, q, bu)}</span>${s.site_novo ? newChip(s.site_novo) : ''}`)}${yesButton(x.it, s)}<div
+      class="i-buttons yes-actions"><button type="button" class="ghost big yes-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(naL ? icons.MINUS : icons.PLUS)}</svg>${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
+      type="button" class="ghost big yes-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT_LEFT)}</svg>Trocar por este</button>${
+      iaOn() ? html`<button type="button" class="ghost big yes-b only-ai" data-avaliar="${s.nome}" data-avaliar-atual="${x.it.produto}">${ICO_STAR}Avaliar</button>` : ''}</div></li>`;
   }));
   var note = ref && b && ss[0].unidade === b.unidade ? 'O item pedido sai ' + perUnit(best.v, Number(b.quantidade), b) + ' (' + G[best.id].nome + ').' : '';
   var howMany = !ref ? '' : nAccount ? (nAccount === 1 ? '1 sai' : nAccount + ' saem') + ' mais em conta que o item. ' : 'Nenhum sai mais em conta que o item agora. ';
   var wasSaved = yesSavedAt(x.it);
-  return html`<details class="i-det" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary><svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON_SIMILAR}</svg>Similares (${ss.length})</summary><div
-    class="i-tam"><p class="i-sub">${wasSaved ? 'Da busca de ' + brDate(wasSaved) + '. ' : ''}${howMany}Mesma seção da loja, do mais barato por ${unit} para o mais caro. ${note}</p><ul class="tam-list sim-list num">${lis}</ul></div></details>`;
+  return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON_SIMILAR}</svg>Similares (${ss.length})</summary><div
+    class="i-size"><p class="i-sub">${wasSaved ? 'Da busca de ' + brDate(wasSaved) + '. ' : ''}${howMany}Mesma seção da loja, do mais barato por ${unit} para o mais caro. ${note}</p><ul class="size-list yes-list num">${lis}</ul></div></details>`;
 }
 export function sizeOptions(info, p, withNew){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
   var q0 = Number(info.base.quantidade), ops = [];
@@ -87,13 +87,13 @@ export function timesOf(it, es){ return es && (es.q || es.sim) ? 1 : qtyOf(it); 
 // o − e o + (de 1 a 99), no começo dos botões do cartão
 export function qtySelector(x){
   var n = qtyOf(x.it);
-  return html`<span class="qtd" role="group" aria-label="Quantidade de ${x.it.produto}"><button type="button" class="ghost qtd-b" data-qtd="${x.i}" data-d="-1" aria-label="Menos" ?disabled=${n <= 1}>−</button><b
-    class="num" aria-live="polite">${n}</b><button type="button" class="ghost qtd-b" data-qtd="${x.i}" data-d="1" aria-label="Mais" ?disabled=${n >= 99}>+</button></span>`;
+  return html`<span class="quantity" role="group" aria-label="Quantidade de ${x.it.produto}"><button type="button" class="ghost quantity-b" data-qtd="${x.i}" data-d="-1" aria-label="Menos" ?disabled=${n <= 1}>−</button><b
+    class="num" aria-live="polite">${n}</b><button type="button" class="ghost quantity-b" data-qtd="${x.i}" data-d="1" aria-label="Mais" ?disabled=${n >= 99}>+</button></span>`;
 }
 // O setor do item no pé do cartão (só com mais de um setor ligado): automático, mercado, farmácia ou pet shop
 export function enabledDepartments(){ return Object.keys(DEPARTMENTS).filter(function(c){ return state.categorias.indexOf(c) >= 0; }); }
 /* O Onde comprar e a Lista do Novo item são botões com a borda, do mesmo tamanho, numa grade até a borda do campo (no computador, numa linha quando
-   cabem, pelo no-clipping.js); o escolhido fica cheio na cor do app. O valor fica num campo escondido (#novoSetor, #novoLista), como o da caixa de
+   cabem, pelo no-clipping.js); o escolhido fica cheio na cor do app. O valor fica num campo escondido (#new-aisle, #new-list), como o da caixa de
    antes. O Onde comprar tem no máximo 4 (Qualquer e os 3 setores); a Lista, uma por lista. */
 export function choicesHtml(ops, v){
   return chunks(ops.map(function(o){ return html`<button type="button" data-v="${o[0]}" aria-pressed="${o[0] === v}">${icPick(o[2])}<span>${o[1]}</span></button>`; }));
@@ -101,20 +101,20 @@ export function choicesHtml(ops, v){
 // Sem escolha, o setor é o das lojas em que o item mais aparece
 function sectorOptions(cs){ return [['', 'Automático', T_IC.zap]].concat(cs.map(function(c){ return [c, DEPARTMENTS[c], IC_PICK[c]]; })); }
 export function renderSectorAdd(){  // antes do Adicionar: Automático, Mercado, Farmácia ou Pet shop (cada item pode ser de um lugar)
-  var v = DEPARTMENTS[$('novoSetor').value] ? $('novoSetor').value : '', cs = enabledDepartments();
-  $('addOnde').hidden = cs.length < 2;  // O campo Onde comprar da janela Novo item
+  var v = DEPARTMENTS[$('new-aisle').value] ? $('new-aisle').value : '', cs = enabledDepartments();
+  $('add-where').hidden = cs.length < 2;  // O campo Onde comprar da janela Novo item
   if (v && cs.indexOf(v) < 0) cs.push(v);
-  $('novoSetor').value = v;
-  draw(choicesHtml(sectorOptions(cs), v), $('novoSetorEsc'));
+  $('new-aisle').value = v;
+  draw(choicesHtml(sectorOptions(cs), v), $('new-aisle-choice'));
   renderAddFields();
 }
-export function putSectorAdd(v){ $('novoSetor').value = v; renderSectorAdd(); }
+export function putSectorAdd(v){ $('new-aisle').value = v; renderSectorAdd(); }
 export function departmentSelector(x){
   var s = DEPARTMENTS[x.it.setor] ? x.it.setor : '';
   if (!s && enabledDepartments().length < 2) return '';
   // As mesmas opções do Onde comprar ao adicionar. Os mesmos botões da janela Novo item
   var cs = enabledDepartments(); if (s && cs.indexOf(s) < 0) cs.push(s);
-  return html`<div class="group i-onde"><h3>${svgT('store')}Onde comprar</h3><div class="seg escolhas" data-setor="${x.i}" role="group" aria-label="Onde comprar ${x.it.produto}">${choicesHtml(sectorOptions(cs), s)}</div></div>`;
+  return html`<div class="group i-where"><h3>${svgT('store')}Onde comprar</h3><div class="seg choices" data-setor="${x.i}" role="group" aria-label="Onde comprar ${x.it.produto}">${choicesHtml(sectorOptions(cs), s)}</div></div>`;
 }
 // ===== Comparar com IA. Em Comparar, as opções dos cartões (a melhor compra, as lojas, os tamanhos, os similares, de um item ou de vários) ficam
 // marcáveis; Comparar leva as escolhidas à Conversa, e a IA diz se a marca mais barata é boa e confiável, se o preço menor compensa e quanto custa o
@@ -139,15 +139,15 @@ export function cmpRow(o){
 export function histCmp(){ try { return !!(history.state && history.state.cmp); } catch { return false; } }
 export function renderCmp(){
   var n = CMP ? Object.keys(CMP.sel).length : 0;
-  document.documentElement.classList.toggle('comparando', !!CMP);
+  document.documentElement.classList.toggle('comparing', !!CMP);
   $('cmpBar').hidden = !CMP;
   $('cmpBtn').setAttribute('aria-pressed', String(!!CMP));
   if (CMP){ $('cmpN').textContent = n < 2 ? 'Toque nas opções: de 2 a ' + MAX_CMP + '.' : n + ' escolhidas'; $('cmpGo').disabled = n < 2; }
   [].forEach.call($('wish').querySelectorAll('[data-cmp]'), function(el){ if (CMP && CMP.sel[el.dataset.cmp]) el.setAttribute('data-cmp-sel', ''); else el.removeAttribute('data-cmp-sel'); });
   // As Outras opções (recolhidas) abrem ao entrar no Comparar, e não só quando a lista se pinta de novo
-  if (CMP) [].forEach.call($('wish').querySelectorAll('details.i-outras:not([open])'), function(d){ d.open = true; });
+  if (CMP) [].forEach.call($('wish').querySelectorAll('details.i-more:not([open])'), function(d){ d.open = true; });
   // Ao sair, fecham as que a pessoa não tinha aberto
-  else [].forEach.call($('wish').querySelectorAll('details.i-outras[open]'), function(d){ if (!DET_OPEN[d.dataset.det]) d.open = false; });
+  else [].forEach.call($('wish').querySelectorAll('details.i-more[open]'), function(d){ if (!DET_OPEN[d.dataset.det]) d.open = false; });
 }
 export function enterCompare(){
   if (CMP || !iaOn()) return;
@@ -216,7 +216,7 @@ export function bestSize(it, r, p){
   var theyFit = order.filter(function(o){ return !outsideOf(o); }), outside = order.filter(outsideOf);
   var sizeRow = function(o, i){
     var chosen = isChoice(it, o.id, o.q, o.obs || o.emb);
-    return html`<li class=${i === 0 || chosen ? (i === 0 ? 'top' : '') + (chosen ? ' escolhida' : '') : nothing} ${attrs(cmpAttr(it.produto, o.obs || o.emb || it.produto, G[o.id].nome, o.total, o.q, b))}>${openLink(purchaseLink(o.id, o.obs || (it.produto + (o.emb ? ' ' + o.emb : '')), o.link), 'tam-a', html`<b>${o.emb || measurementTxt(o.q, b)}</b><span>${G[o.id].curto}</span><span>${brl.format(o.total)}${o.online ? shippingTxt(o, true) : ''}</span>${watchedHtml(it.produto, o.id)}<span class="pu">${perUnit(o.total, o.q, b)}</span>`)}${
+    return html`<li class=${i === 0 || chosen ? (i === 0 ? 'top' : '') + (chosen ? ' chosen' : '') : nothing} ${attrs(cmpAttr(it.produto, o.obs || o.emb || it.produto, G[o.id].nome, o.total, o.q, b))}>${openLink(purchaseLink(o.id, o.obs || (it.produto + (o.emb ? ' ' + o.emb : '')), o.link), 'size-a', html`<b>${o.emb || measurementTxt(o.q, b)}</b><span>${G[o.id].curto}</span><span>${brl.format(o.total)}${o.online ? shippingTxt(o, true) : ''}</span>${watchedHtml(it.produto, o.id)}<span class="pu">${perUnit(o.total, o.q, b)}</span>`)}${
       rateButton(o.obs || (o.emb ? it.produto + ' ' + o.emb : sameQ(o.q, q0) ? it.produto : it.produto + ' (' + measurementTxt(o.q, b) + ')'), it.produto)}${
       // O produto desse tamanho
       chooseButton(it, o.id, o.q, o.obs || o.emb, (o.emb || measurementTxt(o.q, b)) + ' no ' + G[o.id].nome + ' por ' + brl.format(o.total))}</li>`;
@@ -266,7 +266,7 @@ export function bestSize(it, r, p){
   }
   return {economia:echo, dica:hint, principal:main, n:theyFit.length, lista:det, un:unitName(b), fora:detOutside, nFora:outside.length,
     foraTxt:'Duram mais que o seu estoque (até ' + dueDateTxt(stockOf(state.cotidiano.estoque).n, stockOf(state.cotidiano.estoque).un) + (estimated ? ', para ' + who.txt : ', no seu ritmo') + ').',
-    html:html`<div class="i-tam">${chip}${main ? '' : html`<p>${row}</p>`}${note.length ? html`<p class="i-nota">${note.join(' ')}</p>` : ''}</div>`};
+    html:html`<div class="i-size">${chip}${main ? '' : html`<p>${row}</p>`}${note.length ? html`<p class="i-note">${note.join(' ')}</p>` : ''}</div>`};
 }
 function median(xs){
   var v = xs.filter(function(x){ return x > 0; }).sort(function(a, c){ return a - c; }), n = v.length;
@@ -277,7 +277,7 @@ function hasSize(name){ return /\d+(?:[.,]\d+)?\s*(?:ml|l|lt|litros?|kg|g|gr|un|
 // loja com preço de clube melhor, mas você não marcou que é do clube
 export function clubHint(p, best){
   var c = p.filter(function(y){ return !y.socio && y.precoClube && y.precoClube < best.v - 0.004; }).sort(function(a, b){ return a.precoClube - b.precoClube; })[0];
-  return c ? html`<p class="i-avulso num"><b>${G[c.id].nome}</b> tem preço de clube: <b>${brl.format(c.precoClube)}</b>. Se você for do clube, marque em Mais › Lojas.</p>` : '';
+  return c ? html`<p class="i-loose num"><b>${G[c.id].nome}</b> tem preço de clube: <b>${brl.format(c.precoClube)}</b>. Se você for do clube, marque em Mais › Lojas.</p>` : '';
 }
 export function shortName(prod){ return String(prod).split(' · ')[0]; }  // sem o tamanho (inteiro; antes, cortado com «…»)
 

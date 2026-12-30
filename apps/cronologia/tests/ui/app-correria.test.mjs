@@ -59,7 +59,7 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     const conv = controls(app.render()).find((c) => c.aria === "Conversar");
     assert.ok(conv, "the Conversar of the CorrerIA at the top");
     assert.match(conv.attrs, /aria-pressed="true"/);
-    assert.match(conv.attrs, /novo/);
+    assert.match(conv.attrs, /is-new/);
     conv.on.click();
     assert.deepEqual(last(), { painel: "conversa" });
     assert.equal(spokenList.at(-1)[1], location.origin, "only to this origin");
@@ -79,7 +79,7 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     assert.equal(app._conv.novas, 3);
     assert.equal(conv().aria, "Conversar: 3 mensagens não lidas");
     assert.match(render(app.render()).html, /<span class="top-lbl">Conversar<\/span><span class="side-badge" aria-hidden="true">3<\/span>/, "com o desenho do número do Agora");
-    assert.doesNotMatch(conv().attrs, /novo/, "com o número, sem o ponto");
+    assert.doesNotMatch(conv().attrs, /is-new/, "com o número, sem o ponto");
     // só o número mudou: desenha de novo; o mesmo, não
     const before = app._conv;
     send(app, { conversa: { aberta: false, novidade: true, novas: 3 } });
@@ -92,11 +92,11 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     for (const newList of [0, -2, "x", undefined]) {
       send(app, { conversa: { aberta: false, novidade: false, novas: newList } });
       assert.deepEqual([app._conv.novas, conv().aria], [0, "Conversar"], `novas ${newList}`);
-      assert.doesNotMatch(conv().attrs, /novo/);
+      assert.doesNotMatch(conv().attrs, /is-new/);
     }
     // um CorrerIA de antes da 1.158.0: só a novidade
     send(app, { conversa: { aberta: false, novidade: true } });
-    assert.match(conv().attrs, /class="full-btn conv\s+novo"/);
+    assert.match(conv().attrs, /class="full-btn conv\s+is-new"/);
     const css = readFileSync(new URL("../../frontend/src/screens/now/wall-panel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
     assert.equal((css.match(/\.full-btn\.conv > \.side-badge \{ position: absolute; top: -6px; right: -6px;/g) || []).length, 3, "sem o nome no botão, no canto dele");
   });
@@ -141,13 +141,13 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     // A classe do YouTube, aberto cheio na cor do app como as Anotações (o .memo-btn.on) e o Conversar
     assert.match(yt().attrs, /class="full-btn yt-btn on"/);
     const css = readFileSync(new URL("../../frontend/src/screens/now/wall-panel.js", import.meta.url), "utf8").replace(/\s+/g, " ");
-    const ruleDef = (sel) => (css.match(new RegExp(`\\.painel > \\.brand-head \\.full-btn${sel} \\{([^}]*)\\}`, "g")) || []).map((r) => r.replace(/^[^{]*\{|\}$/g, "").trim());
+    const ruleDef = (sel) => (css.match(new RegExp(`\\.wall-panel > \\.brand-head \\.full-btn${sel} \\{([^}]*)\\}`, "g")) || []).map((r) => r.replace(/^[^{]*\{|\}$/g, "").trim());
     assert.deepEqual(ruleDef("\\.yt-btn\\.on"), ruleDef("\\.memo-btn\\.on"), "aberto: o mesmo cheio das Anotações");
     assert.deepEqual(ruleDef("\\.yt-btn"), ruleDef("\\.memo-btn"), "fechado: o mesmo claro das Anotações");
     assert.match(ruleDef("\\.yt-btn\\.on")[0], /background: var\(--rv-accent\); color: var\(--rv-on-accent\);/);
-    assert.match(render(app.render()).html, /id="lugar-conversa"/);
+    assert.match(render(app.render()).html, /id="place-conversation"/);
     send(app, { conversa: { aberta: false, youtube: true, youtube_aberto: false } });
-    assert.doesNotMatch(render(app.render()).html, /id="lugar-conversa"/);
+    assert.doesNotMatch(render(app.render()).html, /id="place-conversation"/);
   });
 
   it("o Spotify do CorrerIA entre o YouTube e o Conversar; o toque manda spotify; aberto, ocupa o lugar da Conversa", async () => {
@@ -168,7 +168,7 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     send(app, { conversa: { aberta: false, youtube: true, spotify: true, spotify_aberto: true } });
     assert.notEqual(app._conv, before, "só o spotify_aberto mudou: desenha de novo");
     assert.match(button().attrs, /class="full-btn spotify-btn on"/);
-    assert.match(render(app.render()).html, /id="lugar-conversa"/);
+    assert.match(render(app.render()).html, /id="place-conversation"/);
     const notes = controls(app.render()).find((c) => c.aria === "Anotações");
     if (notes) {
       notes.on.click();
@@ -193,14 +193,14 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     send(app, { conversa: { aberta: false, spotify: true, radio: true, radio_aberto: true } });
     assert.notEqual(app._conv, before, "só o radio_aberto mudou: desenha de novo");
     assert.match(button().attrs, /aria-pressed="true"/);
-    assert.match(render(app.render()).html, /id="lugar-conversa"/);
+    assert.match(render(app.render()).html, /id="place-conversation"/);
   });
 
   it("1.252.0: a Visita em casa do CorrerIA 1.181.0: o botão antes do Conversar; com visita, o painel e o Procurar ficam sem os remédios e as contas", async () => {
     const app = await open();
     app._fullOn = () => true;
     send(app, { conversa: { aberta: false, youtube: true } });
-    const bt = () => controls(app.render()).find((c) => /visita-btn/.test(c.attrs));
+    const bt = () => controls(app.render()).find((c) => /visit-btn/.test(c.attrs));
     assert.equal(bt(), undefined, "a opção desligada lá, ou um CorrerIA de antes: sem o botão");
     assert.equal(app._withVisit(), false);
     send(app, { conversa: { aberta: false, youtube: true, visita: false } });
@@ -225,7 +225,7 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     // chegou a visita
     send(app, { conversa: { aberta: false, youtube: true, visita: true } });
     assert.equal(app._withVisit(), true);
-    assert.match(bt().attrs, /class="full-btn visita-btn on"/);
+    assert.match(bt().attrs, /class="full-btn visit-btn on"/);
     assert.equal(bt().aria, "Visita em casa: mostrar tudo de novo");
     const p = planData();
     assert.deepEqual([everything(p).filter((x) => x.kind === "remedio"), p.contas], [[], []]);
@@ -255,7 +255,7 @@ describe("inside the CorrerIA: what the page around says and what the app tells 
     send(app, { conversa: { aberta: false, pedir: true } });
     let v = render(app.render()).html;
     assert.match(v, /placeholder="Pedir algo…"/);
-    const form = () => controls(app.render()).find((c) => c.on.submit && /pn-pedir/.test(c.attrs));
+    const form = () => controls(app.render()).find((c) => c.on.submit && /wall-ask/.test(c.attrs));
     const field = { value: "  Ligar as luzes da sala  " };
     form().on.submit({ preventDefault() {}, currentTarget: { querySelector: () => field } });
     assert.deepEqual(last(), { painel: "pedir", texto: "Ligar as luzes da sala" });

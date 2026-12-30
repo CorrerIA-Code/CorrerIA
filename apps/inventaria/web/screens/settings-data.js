@@ -14,7 +14,7 @@ import { moreIntegrations, switchHtml } from "./settings-integrations.js";
 import { moreOptions } from "./settings-options.js";
 import { moreLook } from "./settings.js";
 
-const FOLD_CONFIG = html`<button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2 > .fold-btn" data-escopo="#mp" data-todas hidden></button>`;
+const FOLD_CONFIG = html`<button type="button" class="fold-all-button" data-cabecas="section.panel > h2 > .fold-btn" data-escopo="#mp" data-todas hidden></button>`;
 export let CFG_ALL = false;
 export function setCFGALL(v) { return (CFG_ALL = v); }
 export function viewData() {
@@ -26,10 +26,10 @@ export function viewData() {
   const everyOne = hasSearch("config") || CFG_ALL;
   const tabs = everyOne ? "" : html`<div class="tabs-wrap"><div class="more-tabs" role="tablist" aria-label="Seções de Configurações">
       ${moreTabs().map(([k, l, i]) => html`<button type="button" role="tab" id="mt-${k}" aria-controls="mp" aria-selected="${k === tab}" tabindex="${k === tab ? 0 : -1}" data-act="more-tab" data-tab="${k}">${ic(i, "sm")}<span>${l}</span></button>`)}
-    </div><span class="tabs-fim esq" aria-hidden="true">${ic("back", "sm")}</span><span class="tabs-fim dir" aria-hidden="true">${ic("chev", "sm")}</span></div>
+    </div><span class="tabs-end at-left" aria-hidden="true">${ic("back", "sm")}</span><span class="tabs-end at-right" aria-hidden="true">${ic("chev", "sm")}</span></div>
     `;
-  const panel = everyOne ? html`<div class="more-panel config-tudo cfg-pares" id="mp">${ALL_TABS.map(([k]) => bodies[k]())}</div>`
-    : html`<div class="more-panel cfg-pares" id="mp" role="tabpanel" aria-labelledby="mt-${tab}" aria-label="${label}">${Object.hasOwn(bodies, tab) ? bodies[tab]() : ""}</div>`;
+  const panel = everyOne ? html`<div class="more-panel config-everything cfg-pairs" id="mp">${ALL_TABS.map(([k]) => bodies[k]())}</div>`
+    : html`<div class="more-panel cfg-pairs" id="mp" role="tabpanel" aria-labelledby="mt-${tab}" aria-label="${label}">${Object.hasOwn(bodies, tab) ? bodies[tab]() : ""}</div>`;
   return html`<div class="more-anchor" aria-hidden="true"></div>
     ${searchField("config", "Procurar", FOLD_CONFIG)}
     ${tabs}${keyed(everyOne ? "todas" : tab, panel)}`;
@@ -69,17 +69,17 @@ function moreData() {
     <section class="panel" id="p-apagados">
       <h2>${sectionIcon("rotate-ccw")}Apagados</h2>
       <p class="lead">Os itens e os cômodos apagados ficam aqui por 30 dias.</p>
-      <div class="sec-acao"><button type="button" class="btn" data-act="apagados">${ic("rotate-ccw")}Ver apagados</button></div>
+      <div class="sec-action"><button type="button" class="btn" data-act="apagados">${ic("rotate-ccw")}Ver apagados</button></div>
     </section>${owner ? html`
     <section class="panel" id="p-import">
       <h2>${sectionIcon("upload")}Importar</h2>
       <p class="lead">Um .zip, com fotos, ou .json exportado pelo InventarIA. Antes, o InventarIA guarda uma cópia do que existe hoje. ${MULTI_PICK ? "Backup em partes: escolha todas de uma vez." : "Backup em partes: uma de cada vez, começando pela parte 1."}</p>
-      <div class="sec-acao"><button class="btn" data-act="import-file">${ic("upload")}Escolher arquivo</button></div>
+      <div class="sec-action"><button class="btn" data-act="import-file">${ic("upload")}Escolher arquivo</button></div>
     </section>
     <section class="panel" id="p-history">
       <h2>${sectionIcon("archive-restore")}Versões anteriores</h2>
       <p class="lead">O InventarIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.</p>
-      <div class="sec-acao"><button class="btn" data-act="versions">${ic("archive-restore")}Ver versões</button></div>
+      <div class="sec-action"><button class="btn" data-act="versions">${ic("archive-restore")}Ver versões</button></div>
     </section>` : ""}
     <section class="panel" id="p-where">
       <h2>${sectionIcon("database")}Onde ficam os dados</h2>
@@ -88,6 +88,6 @@ function moreData() {
     <section class="panel" id="p-zero">
       <h2>${sectionIcon("trash")}Começar do zero</h2>
       <p class="lead">Apaga os cômodos, os itens, os bens, os consumíveis e as vendas. As configurações ficam. Antes, o InventarIA guarda uma cópia em Versões anteriores.</p>
-      <div class="sec-acao"><button type="button" class="btn danger" data-act="erase-all" ?disabled=${!(S.items.length || S.rooms.length || S.naoAbriu)}>${ic("trash")}Apagar tudo</button></div>
+      <div class="sec-action"><button type="button" class="btn danger" data-act="erase-all" ?disabled=${!(S.items.length || S.rooms.length || S.naoAbriu)}>${ic("trash")}Apagar tudo</button></div>
     </section>` : ""}`;
 }

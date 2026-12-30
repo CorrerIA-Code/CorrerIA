@@ -43,8 +43,8 @@ async def body(r, p):
         res.push(document.activeElement && document.activeElement.dataset.input);
         // as Configurações: o botão de dentro do título de um cartão e o resto do título, a rolagem da barra das abas
         location.hash = '#/config'; await dorme(500);
-        const h = document.querySelector('#view section.panel.dobra > h2');
-        const fechada = () => h.closest('section').classList.contains('fechada');
+        const h = document.querySelector('#view section.panel.fold > h2');
+        const fechada = () => h.closest('section').classList.contains('folded');
         const a = fechada(); h.querySelector(':scope > .fold-btn').click(); await dorme(80); res.push(fechada() !== a);
         h.click(); await dorme(80); res.push(fechada() === a);
         const tabs = document.querySelector('.more-tabs'); tabs.dispatchEvent(new Event('scroll')); res.push(!!tabs);

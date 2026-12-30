@@ -69,7 +69,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     const item = (name, path, label, ic, n = 0) => html`<button class="side-link" data-caminho=${path || "/"} aria-current=${on(name) ? "page" : "false"} @click=${() => this._goTab(path)} title=${this._ladoCurto ? label : nothing}>${icon(ic)}<span>${label}</span>${n ? html`<span class="side-badge" aria-label="${n} ${n === 1 ? "item precisa" : "itens precisam"} de atenção">${n > 99 ? "99+" : n}</span>` : nothing}</button>`;
     // Embaixo do mês, nada (até a 1.158.0, os Remédios; antes, os Calendários)
     return html`<aside class="side" aria-label="Navegação">
-      <div class="side-alto">${this._brand("side-brand", this._ladoCurto)}${this._foldsSide()}</div>
+      <div class="side-upper">${this._brand("side-brand", this._ladoCurto)}${this._foldsSide()}</div>
       <div class="side-nav">
         ${item("now", "", "Agora", "clock", badge)}
         ${item("calendar", "/calendario", "Calendário", "calendar-days")}
@@ -116,7 +116,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     return html`<div class="side-month">
       <div class="sm-head">
         <b>${cap(MONTHS[first.getMonth()])}${first.getFullYear() !== now.getFullYear() ? ` ${first.getFullYear()}` : ""}</b>
-        ${far ? html`<button class="sm-hoje" aria-label="Voltar para hoje" @click=${today}>${icon("sun")}<span>Hoje</span></button>` : nothing}
+        ${far ? html`<button class="sm-today" aria-label="Voltar para hoje" @click=${today}>${icon("sun")}<span>Hoje</span></button>` : nothing}
         <button class="icon-btn mini" aria-label="Mês anterior" @click=${() => move(-1)}>${icon("chevron-left")}</button>
         <button class="icon-btn mini" aria-label="Próximo mês" @click=${() => move(1)}>${icon("chevron-right")}</button>
       </div>
@@ -156,7 +156,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     return html`<header class="brand-head">
       <div class="head-row"><p class="eyebrow">${this._brand("brand")}${name ? html`<span class="sep"> · </span>Olá, ${name}` : ""}</p>${this._renderChatBtn()}${this._renderMicBtn()}${this._renderTopActs()}</div>
       ${up ? html`<button class="uplink" @click=${() => this._goMenu()}>${icon("chevron-left")}<span>Mais</span></button>` : nothing}
-      ${this._withFullBtn(html`<h1 class="page-title">${PAGE_IC[title] ? html`<span class="mais-ic page-ic" aria-hidden="true">${icon(PAGE_IC[title])}</span>` : nothing}${title}</h1>`)}
+      ${this._withFullBtn(html`<h1 class="page-title">${PAGE_IC[title] ? html`<span class="more-ic page-ic" aria-hidden="true">${icon(PAGE_IC[title])}</span>` : nothing}${title}</h1>`)}
       ${extra}
     </header>${title === "Agora" ? this._cardData() : nothing}`;
   }
@@ -168,7 +168,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
       ${this._renderChatBtn()}${this._renderMicBtn()}
       ${'' /* O do alto sabe onde está, como o + da barra (_addHere): o dia do Calendário, a rotina nas Rotinas */}
       ${this._fullTopBtn()}
-      <button class="btn nova sm" aria-label=${this._addButtonLabel(this._view())} title=${this._addName(this._view())} @click=${() => (onCal ? this._openForm({ date: this._cursor }) : this._addHere(this._view()))}>${icon("plus")}Adicionar</button>
+      <button class="btn new-button sm" aria-label=${this._addButtonLabel(this._view())} title=${this._addName(this._view())} @click=${() => (onCal ? this._openForm({ date: this._cursor }) : this._addHere(this._view()))}>${icon("plus")}Adicionar</button>
     </div>`;
   }
 };

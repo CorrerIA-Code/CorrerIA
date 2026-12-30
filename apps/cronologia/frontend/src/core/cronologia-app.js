@@ -309,10 +309,10 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
 
   firstUpdated() {
     if (this._stopTeclas) this._stopTeclas();
-    this._stopTeclas = window.tecladoComputador({ raiz: () => this.renderRoot, realce: false, janelas: ".sheet, .sair-caixa", adicionar: ".tab.fab" }); // O Tab e as setas no computador
+    this._stopTeclas = window.tecladoComputador({ raiz: () => this.renderRoot, realce: false, janelas: ".sheet, .leave-box", adicionar: ".tab.fab" }); // O Tab e as setas no computador
     // o Abrir tudo e o Fechar tudo; Nas janelas também, numa linha logo depois do título 1.187.1: a ficha do evento tem o .ev-head no lugar do
     // .sheet-head (sem ele, o botão ia para uma linha acima da alça)
-    window.dobrarTudo.observar(this.renderRoot, { janelas: [{ janela: ".sheet", cabeca: ".sheet-head, .ev-head", cabecas: ".field.dobravel > [aria-expanded]" }] });
+    window.dobrarTudo.observar(this.renderRoot, { janelas: [{ janela: ".sheet", cabeca: ".sheet-head, .ev-head", cabecas: ".field.foldable > [aria-expanded]" }] });
     // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
     this.renderRoot.addEventListener("dobrartudo-todas", (e) => {
       this._cfgTodas = !!e.detail.liga;
@@ -328,9 +328,9 @@ class CronologiaApp extends FoldsMixin(MosaicMixin(BarcodeMixin(CalendarsCore(Na
       // a control inside the title (the Dia todo of Horário) is the control's; the field around the title (a <label
       // class="field">, the Título) is not a control
       const ctl = e.target.closest("button, a, input, select, textarea, label:not(.flabel):not(.field)");
-      const head = e.target.closest(".panel.dobra > .fold-head");
+      const head = e.target.closest(".panel.fold > .fold-head");
       if (head) return ctl ? null : [head, false];
-      const lab = e.target.closest(".sheet .field.dobravel > .flabel, .sheet .field.dobravel > .flabel-row");
+      const lab = e.target.closest(".sheet .field.foldable > .flabel, .sheet .field.foldable > .flabel-row");
       return lab && !(ctl && lab.contains(ctl)) ? [lab, true] : null;
     };
     this.renderRoot.addEventListener("click", (e) => {

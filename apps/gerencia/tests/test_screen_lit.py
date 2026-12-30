@@ -19,7 +19,7 @@ DATA = base(
 class LitRepaint(Screen):
     def test_search_field_is_the_same_while_typing(self):
         self.open_(DATA)
-        for go, field in ((lambda: self.go_to("inicio"), '#app .ini-busca input'), (lambda: self.go_to("caixa"), "#cx-q"), (lambda: self.go_to("investimentos"), "#q"),
+        for go, field in ((lambda: self.go_to("inicio"), '#app .home-search input'), (lambda: self.go_to("caixa"), "#cash-q"), (lambda: self.go_to("investimentos"), "#q"),
                           (lambda: self.go_to_more("bancos"), '[data-busca="mais-bancos"]'), (lambda: self.go_to_more("config"), '[data-busca="config"]')):
             go()
             with self.subTest(field=field):
@@ -36,9 +36,9 @@ class LitRepaint(Screen):
     def test_usage_bar_touched_is_the_same_button(self):
         self.open_(DATA)
         self.go_to_more("config", "integracoes")
-        self.pg.wait_for_selector("#uso-ia .uso-bar")
-        self.assertEqual(self.js("""(() => { const first = () => document.querySelector('#uso-ia .uso-bar'), bar = first(); bar.focus(); bar.click();
-            return [bar === first(), document.activeElement === bar, bar.getAttribute('aria-pressed'), document.querySelectorAll('#uso-ia .uso-cap').length]; })()"""), [True, True, "true", 1])
+        self.pg.wait_for_selector("#uso-ia .usage-bar")
+        self.assertEqual(self.js("""(() => { const first = () => document.querySelector('#uso-ia .usage-bar'), bar = first(); bar.focus(); bar.click();
+            return [bar === first(), document.activeElement === bar, bar.getAttribute('aria-pressed'), document.querySelectorAll('#uso-ia .usage-cap').length]; })()"""), [True, True, "true", 1])
 
     def test_the_same_notice_twice_is_read_twice(self):
         self.open_(DATA)
@@ -53,41 +53,41 @@ class LitRepaint(Screen):
         self.open_(DATA)
         self.js("(T.openEntry(null, { tipo: 'despesa' }), true)")
         self.wait()
-        titles = """[...document.querySelectorAll('#folhas .campo > .lbl')].map(t => [t.querySelectorAll(':scope > svg').length, t.querySelectorAll(':scope > .fl-auto').length,
-            t.textContent.replace(/\\s+/g, ' ').trim(), t.parentElement.dataset.dobra || ''])"""
+        titles = """[...document.querySelectorAll('#sheets .form-field > .lbl')].map(t => [t.querySelectorAll(':scope > svg').length, t.querySelectorAll(':scope > .fl-auto').length,
+            t.textContent.replace(/\\s+/g, ' ').trim(), t.parentElement.dataset.fold || ''])"""
         before = self.js(titles)
         self.assertGreater(len(before), 3)
         self.js("(T.renderSheet(), T.renderSheet(), true)")
         self.assertEqual(self.js(titles), before, "um ícone e um escolhido em cada título, os mesmos depois de duas pinturas")
         self.assertTrue(all(n == 1 and auto <= 1 for n, auto, _, _ in before), before)
-        self.click('#folhas [data-a="lf-tipo"][data-v="receita"]')
-        self.assertEqual(self.js("""[...document.querySelectorAll('#folhas .dobra-c')].filter(c => c.dataset.dobra.startsWith('c:')).filter(c =>
-            !c.querySelector(':scope > .lbl').textContent.includes(c.dataset.dobra.slice(2))).length"""), 0, "o título que mudou leva a chave dele")
+        self.click('#sheets [data-a="lf-tipo"][data-v="receita"]')
+        self.assertEqual(self.js("""[...document.querySelectorAll('#sheets .fold-c')].filter(c => c.dataset.fold.startsWith('c:')).filter(c =>
+            !c.querySelector(':scope > .lbl').textContent.includes(c.dataset.fold.slice(2))).length"""), 0, "o título que mudou leva a chave dele")
 
     def test_error_cleared_by_typing_comes_back(self):
         self.open_(DATA)
         self.js("(T.openInvest('i1'), true)")
         self.wait()
         for _ in range(2):
-            self.click('#folhas [data-a="ap-ok"]')
-            self.assertEqual(self.js("[document.querySelectorAll('#folhas .msg-erro').length, !!document.querySelector('#folhas .pref.erro'), document.querySelector('#ap-v').getAttribute('aria-invalid')]"),
+            self.click('#sheets [data-a="ap-ok"]')
+            self.assertEqual(self.js("[document.querySelectorAll('#sheets .msg-error').length, !!document.querySelector('#sheets .prefix.error'), document.querySelector('#apply-v').getAttribute('aria-invalid')]"),
                              [1, True, "true"])
-            self.type_in("#ap-v", "1")
-            self.assertEqual(self.js("[!!document.querySelector('#folhas .pref.erro'), document.querySelector('#ap-v').getAttribute('aria-invalid')]"), [False, None])
-            self.type_in("#ap-v", "")
-        self.type_in("#ap-v", "12345")
-        self.assertEqual(self.text('#folhas [data-a="ap-ok"]'), "Aplicar R$ 123")
-        self.assertEqual(self.account('#folhas [data-a="ap-ok"] svg'), 1, "o ícone fica ao escrever o valor")
+            self.type_in("#apply-v", "1")
+            self.assertEqual(self.js("[!!document.querySelector('#sheets .prefix.error'), document.querySelector('#apply-v').getAttribute('aria-invalid')]"), [False, None])
+            self.type_in("#apply-v", "")
+        self.type_in("#apply-v", "12345")
+        self.assertEqual(self.text('#sheets [data-a="ap-ok"]'), "Aplicar R$ 123")
+        self.assertEqual(self.account('#sheets [data-a="ap-ok"] svg'), 1, "o ícone fica ao escrever o valor")
 
     def test_open_month_of_a_date_stays_open(self):
         self.open_(DATA)
         self.js("(T.openEntry(null, { tipo: 'despesa' }), true)")
         self.wait()
-        self.click('#folhas [data-dc="lf-data"] [data-a="dc-cal"]')
+        self.click('#sheets [data-dc="lf-data"] [data-a="dc-cal"]')
         self.js("(T.renderSheet(), true)")
-        self.assertEqual(self.account('#folhas [data-dc="lf-data"] .cal'), 1)
-        self.click('#folhas [data-dc="lf-data"] .cal-d[data-v="2026-11-20"]')
-        self.assertEqual(self.js("[document.getElementById('lf-data').value, T.LF.data, document.querySelectorAll('#folhas [data-dc=\"lf-data\"] > .lbl').length]"), ["2026-11-20", "2026-11-20", 1])
+        self.assertEqual(self.account('#sheets [data-dc="lf-data"] .cal'), 1)
+        self.click('#sheets [data-dc="lf-data"] .cal-d[data-v="2026-11-20"]')
+        self.assertEqual(self.js("[document.getElementById('lf-data').value, T.LF.data, document.querySelectorAll('#sheets [data-dc=\"lf-data\"] > .lbl').length]"), ["2026-11-20", "2026-11-20", 1])
 
     def test_busy_button_gets_its_label_back(self):
         self.open_(DATA)
@@ -112,18 +112,18 @@ class LitRepaint(Screen):
                 self.assertEqual(self.js("[document.querySelectorAll('img[src=\"x\"]').length, window.ENTROU || 0]"), [0, 0])
                 self.assertIn("<img src=x onerror=", self.js("document.body.textContent + [...document.querySelectorAll('input, textarea')].map(i => i.value).join(' ')"))
                 self.assertNotIn("[object Object]", self.js("document.body.innerText"))
-        self.assertEqual(self.js("document.querySelector('#folhas .ch-msg.ia b').textContent"), "Oi", "o negrito da IA continua negrito")
+        self.assertEqual(self.js("document.querySelector('#sheets .ch-msg.ai-mark b').textContent"), "Oi", "o negrito da IA continua negrito")
 
     def test_a_row_moved_by_the_keyboard_keeps_the_focus(self):
         """O Lit aproveita as linhas que já estão lá: o foco vai para a do cartão levado, e não fica na que tomou o lugar."""
         self.open_(DATA)
         self.go_to_more("graficos")
-        self.click("#app .ordem-fim")
-        names = "[...document.querySelectorAll('#folhas .ord-nome')].map(n => n.textContent)"
+        self.click("#app .order-end")
+        names = "[...document.querySelectorAll('#sheets .ord-name')].map(n => n.textContent)"
         before = self.js(names)
-        self.pg.focus("#folhas .ord-linha:nth-child(1) .sw")
+        self.pg.focus("#sheets .ord-line:nth-child(1) .sw")
         self.pg.keyboard.press("Alt+ArrowDown")
-        self.pg.wait_for_function("window.accessibility.spoken.endsWith(': 2 de ' + document.querySelectorAll('#folhas .ord-linha').length)")
+        self.pg.wait_for_function("window.accessibility.spoken.endsWith(': 2 de ' + document.querySelectorAll('#sheets .ord-line').length)")
         self.assertEqual(self.js(names), [before[1], before[0], *before[2:]])
         self.assertEqual(self.js("document.activeElement.getAttribute('aria-label')"), f"Mostrar {before[0]}")
 
@@ -131,14 +131,14 @@ class LitRepaint(Screen):
         self.open_(DATA)
         self.js("(T.api._mem = ['A feira é no sábado', 'Padaria é Alimentação', 'O aluguel vence no dia 5'].map((texto, n) => ({ id: 'm' + n, texto })), true)")
         self.go_to_more("config", "integracoes")
-        self.pg.wait_for_selector("#memoria-ia .senha-l:nth-child(3)")
-        rows = "[...document.querySelectorAll('#memoria-ia .senha-l b')].map(b => b.textContent)"
-        here = "document.activeElement.closest('.senha-l')?.querySelector('b').textContent"
+        self.pg.wait_for_selector("#memoria-ia .password-l:nth-child(3)")
+        rows = "[...document.querySelectorAll('#memoria-ia .password-l b')].map(b => b.textContent)"
+        here = "document.activeElement.closest('.password-l')?.querySelector('b').textContent"
         before = self.js(rows)
-        self.pg.focus("#memoria-ia .senha-l:nth-child(2) button")
+        self.pg.focus("#memoria-ia .password-l:nth-child(2) button")
         for left, focused in (([before[0], before[2]], before[2]), ([before[0]], before[0])):
             self.pg.keyboard.press("Alt+Delete")
-            self.pg.wait_for_function(f"document.querySelectorAll('#memoria-ia .senha-l').length === {len(left)}")
+            self.pg.wait_for_function(f"document.querySelectorAll('#memoria-ia .password-l').length === {len(left)}")
             self.pg.wait_for_function(f"(n => {here} === n)", arg=focused)
             self.assertEqual(self.js(rows), left)
 

@@ -24,7 +24,7 @@ export const SettingsScreen = (Base) => class extends Base {
         ${MENU.filter(([k]) => (k !== "rotinas" || (this._scoreOn() && !this._desk)) && !((k === "graficos" || k === "relatorio") && this._desk)).map(
           ([k, path, title, ic, lead]) => html`<li>
             <button class="menu-row" data-k=${k} @click=${() => this._go(path)}>
-              <span class="mais-ic" aria-hidden="true">${icon(ic)}</span><span class="mb"><b>${title}</b><span>${lead}</span></span>${icon("chevron-right")}
+              <span class="more-ic" aria-hidden="true">${icon(ic)}</span><span class="mb"><b>${title}</b><span>${lead}</span></span>${icon("chevron-right")}
             </button>
           </li>`,
         )}
@@ -57,18 +57,18 @@ export const SettingsScreen = (Base) => class extends Base {
       body = this._renderCatalog();
       const n = this._catalogCount();
       status = { text: n ? `${plural(n, "cadastro", "cadastros")}` : "Nada cadastrado" };
-    } else if (tab === "recompensas") body = this._renderMoreRewards(html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button>`);
+    } else if (tab === "recompensas") body = this._renderMoreRewards(html`<button type="button" class="fold-all-button" data-cabecas=".panel.fold > .fold-head" data-escopo=".page" data-min="1" hidden></button>`);
     else if (tab === "avisos") body = html`${this._renderAlertsPanel("pessoas")} ${this._renderVaccinesPanel()} ${this._renderMeasuresPanel()} ${this._renderDocumentsPanel()} ${this._renderCarsPanel()} ${this._renderAwayOptions("tela")}`;
     else if (tab === "sobre") body = aboutPage({ app: "CronologIA", version: this._version, novidades: this._newsItems });
     else {
       // O Procurar no alto, com o Abrir tudo ao lado
-      body = this._renderCalendarsTab(html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button>`);
+      body = this._renderCalendarsTab(html`<button type="button" class="fold-all-button" data-cabecas=".panel.fold > .fold-head" data-escopo=".page" data-min="1" hidden></button>`);
       const cals = this._cals();
       const editable = cals.filter((c) => c.canCreate).length;
       status = { text: cals.length ? `${plural(cals.length, "calendário", "calendários")} · ${editable ? plural(editable, "com edição", "com edição") : "só leitura"}` : "Nenhum calendário" };
     }
     // Sem busca, no fim de uma linha fina; nas Rotinas, na linha da contagem
-    const fold = tab === "sobre" || tab === "rotinas" || tab === "calendarios" || tab === "recompensas" ? nothing : html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .fold-head" data-escopo=".page" data-min="1" hidden></button></div>`;
+    const fold = tab === "sobre" || tab === "rotinas" || tab === "calendarios" || tab === "recompensas" ? nothing : html`<div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".panel.fold > .fold-head" data-escopo=".page" data-min="1" hidden></button></div>`;
     if (!v.config) return html`<section class="page more-page">${this._renderHead(moreTitle(v), status, nothing, true)} ${fold} ${body}</section>`;
     const go = (k) => {
       if (k === tab) return;
@@ -77,13 +77,13 @@ export const SettingsScreen = (Base) => class extends Base {
     };
     return html`<section class="page more-page config-page">
       ${this._renderHead("Configurações", status, nothing, true)}
-      ${this._searchField("config", "Procurar", false, html`<button type="button" class="dobrar-tudo" data-cabecas=".panel > .fold-head" data-escopo=".page" data-todas hidden></button>`)}${this._searchNothing("config", "config-nada")}
+      ${this._searchField("config", "Procurar", false, html`<button type="button" class="fold-all-button" data-cabecas=".panel > .fold-head" data-escopo=".page" data-todas hidden></button>`)}${this._searchNothing("config", "config-nothing")}
       ${search
-        ? html`<div class="config-tudo cfg-pares">${body}</div>`
+        ? html`<div class="config-everything cfg-pairs">${body}</div>`
         : html`<div class="tabs-wrap"><div class="seg compact more-tabs" role="tablist" aria-label="Seções de Configurações" @scroll=${() => this._markTabs()}>
         ${CONFIG_TABS.map(([k, label, ic]) => html`<button class=${tab === k ? "on" : ""} role="tab" aria-selected=${tab === k ? "true" : "false"} @click=${() => go(k)}>${icon(ic)}<span>${label}</span></button>`)}
-      </div><span class="tabs-fim esq" aria-hidden="true">${icon("chevron-left")}</span><span class="tabs-fim dir" aria-hidden="true">${icon("chevron-right")}</span></div>
-      <div class="cfg-pares" role="tabpanel" aria-label=${CONFIG_TABS.find((t) => t[0] === tab)[1]}>${body}</div>`}
+      </div><span class="tabs-end at-left" aria-hidden="true">${icon("chevron-left")}</span><span class="tabs-end at-right" aria-hidden="true">${icon("chevron-right")}</span></div>
+      <div class="cfg-pairs" role="tabpanel" aria-label=${CONFIG_TABS.find((t) => t[0] === tab)[1]}>${body}</div>`}
     </section>`;
   }
 
@@ -91,9 +91,9 @@ export const SettingsScreen = (Base) => class extends Base {
   _searchCards(root, k) {
     let someOne = super._searchCards(root, k);
     const asked = fold(this._search && this._search[k]).replace(/\beventos?\b/g, "compromisso");
-    for (const c of root.querySelectorAll(".panel[data-busca-fora]")) {
+    for (const c of root.querySelectorAll(".panel[data-search-outside]")) {
       if (!hasAll(c.textContent, asked)) continue;
-      c.removeAttribute("data-busca-fora");
+      c.removeAttribute("data-search-outside");
       someOne = true;
     }
     return someOne;
@@ -101,8 +101,8 @@ export const SettingsScreen = (Base) => class extends Base {
 
   /** A busca nas Configurações esconde os cartões que não casam (e diz quando nenhum casou). */
   _searchConfig() {
-    const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
-    const nothingVal = this.renderRoot && this.renderRoot.querySelector("#config-nada");
+    const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-everything");
+    const nothingVal = this.renderRoot && this.renderRoot.querySelector("#config-nothing");
     // sem nada escrito não há a caixa dos resultados: a frase do que não achou sai junto
     const someOne = !root || this._searchCards(root, "config");
     // O cartão que tem a palavra no nome vem primeiro (no celular, a caixa vira coluna para a ordem valer)

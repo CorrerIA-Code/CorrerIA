@@ -41,13 +41,13 @@ describe("1.221.0: os consertos das telas", () => {
   it("CR-T04: o título e a contagem de um cartão dividem a linha no .sec-tx; sem lugar, a contagem desce", async () => {
     const app = await newApp();
     const h = render(app._panelHead("star", "accent", "Extrato", "12 marcações", { anel: [2, 5] })).html;
-    assert.match(h, /<\/span><span class="sec-tx"><span class="overline">Extrato<\/span><small class=[^>]*>12 marcações<\/small><\/span><span class="head-anel"/);
+    assert.match(h, /<\/span><span class="sec-tx"><span class="overline">Extrato<\/span><small class=[^>]*>12 marcações<\/small><\/span><span class="head-ring"/);
     assert.match(render(app._panelHead("star", "accent", "Extrato")).html, /<span class="sec-tx"><span class="overline">Extrato<\/span><\/span>/);
     // o do MemorIA tem o mesmo desenho
     assert.match(css("memoria-card.js"), /<span class="sec-tx"><span class="overline">MemorIA<\/span><small>\$\{since\}<\/small><\/span>/);
     assert.match(CAL, /\.sec-tx \{ flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; \}/);
     // no celular, o Fechar tudo do Extrato tem a linha dele, e a seta fica na linha do título
-    assert.match(CAL, /@media \(max-width: 699px\) \{ \.sec-head:has\(> \.dobrar-tudo:not\(\[hidden\]\)\) \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\); row-gap: 0; \} \.sec-head:has\(> \.dobrar-tudo:not\(\[hidden\]\)\)::after \{ grid-row: 1 \/ 2; \} \.sec-head > \.dobrar-tudo \{ grid-column: 1 \/ -1; justify-self: end;/);
+    assert.match(CAL, /@media \(max-width: 699px\) \{ \.sec-head:has\(> \.fold-all-button:not\(\[hidden\]\)\) \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\); row-gap: 0; \} \.sec-head:has\(> \.fold-all-button:not\(\[hidden\]\)\)::after \{ grid-row: 1 \/ 2; \} \.sec-head > \.fold-all-button \{ grid-column: 1 \/ -1; justify-self: end;/);
   });
 
   it("CR-T05: o nome com pelo menos 140 px ao lado dos botões de quem fez; sem lugar, eles descem", () => {
@@ -80,7 +80,7 @@ describe("1.221.0: os consertos das telas", () => {
     assert.equal(findsLeft(field(200, 380), 520, 540), 16 - 200 - 1, "estreita: a 16 px da borda da tela");
     assert.equal(findsLeft(field(744, 1064), 520, 1280), -1, "cabe justo, com a margem");
     assert.equal(findsLeft(field(745, 1065), 520, 1280), 545 - 745 - 1, "um pixel a mais");
-    assert.match(css("wall-panel.js"), /\.pn-achados \{ position: absolute; top: calc\(100% \+ 8px\); left: var\(--achados-x, -1px\);/);
+    assert.match(css("wall-panel.js"), /\.wall-findings \{ position: absolute; top: calc\(100% \+ 8px\); left: var\(--findings-x, -1px\);/);
     assert.match(css("cronologia-app.js"), /this\._scoreboardFits\(\); (\/\/ [^;]*?)?this\._findsFit\(\);/, "medido depois de desenhar e na largura nova");
     // o método: mede o campo e a lista e só escreve quando muda
     const app = new (PanelMixin(class {}))();
@@ -90,7 +90,7 @@ describe("1.221.0: os consertos das telas", () => {
     const writtenTexts = [];
     const v = {};
     const itemList = { offsetWidth: 520, parentElement: { getBoundingClientRect: () => ({ left: 808, right: 1128 }) }, style: { getPropertyValue: (k) => v[k] || "", setProperty: (k, x) => (writtenTexts.push(x), (v[k] = x)) } };
-    app.renderRoot = { querySelector: (s) => (s === "#pn-achados" ? itemList : null) };
+    app.renderRoot = { querySelector: (s) => (s === "#wall-findings" ? itemList : null) };
     const before = document.documentElement.clientWidth;
     document.documentElement.clientWidth = 1280;
     try {
@@ -110,19 +110,19 @@ describe("1.221.0: os consertos das telas", () => {
     };
     const s = { situacao: "scheduled", situacao_txt: "Programado", origem: "TST", destino: "EXM", partida_prev: "2027-03-05 14:30", partida_est: "2027-03-05 14:55", terminal_partida: "2", portao_partida: "14", atraso_min: 25 };
     const full = flight({ status: s });
-    assert.match(full, /<div class="voo-title"><b>LA3021<\/b><span>TST → EXM<\/span><\/div>/);
-    const meta = (h) => text(h.match(/<div class="voo-meta">([\s\S]*?)<\/div>/)[1]);
-    const pure = (h) => h.match(/<div class="voo-meta">([\s\S]*?)<\/div>/)[1].split(/<[^>]*>/).join("").replace(/\s+/g, " ").trim();
+    assert.match(full, /<div class="flight-title"><b>LA3021<\/b><span>TST → EXM<\/span><\/div>/);
+    const meta = (h) => text(h.match(/<div class="flight-meta">([\s\S]*?)<\/div>/)[1]);
+    const pure = (h) => h.match(/<div class="flight-meta">([\s\S]*?)<\/div>/)[1].split(/<[^>]*>/).join("").replace(/\s+/g, " ").trim();
     void meta;
     assert.match(pure(full), /^Ida · .*5.* · Programado · 14:55 · Terminal 2 · Portão 14 Atrasado 25 min$/);
     assert.match(pure(flight({ nota: "", status: { ...s, atraso_min: 5, terminal_partida: "", portao_partida: "", partida_est: "", partida_prev: "" } })), /^[^·]*5[^·]* · Programado$/, "sem observação, começa pelo dia");
     const waits = flight({});
-    assert.match(waits, /<div class="voo-title"><b>LA3021<\/b><\/div>/);
+    assert.match(waits, /<div class="flight-title"><b>LA3021<\/b><\/div>/);
     assert.match(pure(waits), /^Ida · .* · Aguardando dados do voo$/);
     // no celular, os botões na linha do código, o texto na largura toda; o atraso não quebra
-    assert.match(CAL, /@media \(max-width: 699px\) \{ \.voo-row \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto; gap: 4px 10px; \} \.voo-ic \{ display: none; \} \.voo-info \{ display: contents; \} \.voo-acts \{ grid-area: 1 \/ 2;/);
-    assert.match(CAL, /\.aw-voo-atraso \{[^}]*white-space: nowrap;/);
-    assert.match(CAL, /\.voos-head \.label \{ display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500;/);
+    assert.match(CAL, /@media \(max-width: 699px\) \{ \.flight-row \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto; gap: 4px 10px; \} \.flight-ic \{ display: none; \} \.flight-info \{ display: contents; \} \.flight-acts \{ grid-area: 1 \/ 2;/);
+    assert.match(CAL, /\.aw-flight-delay \{[^}]*white-space: nowrap;/);
+    assert.match(CAL, /\.flights-head \.label \{ display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500;/);
   });
 
   it("CR-T18: na grade de horas, o nome em linhas inteiras e a hora embaixo; num bloco estreito, só o nome", async () => {
@@ -135,7 +135,7 @@ describe("1.221.0: os consertos das telas", () => {
       return { cal: "calendar.casa", uid: summary, key: summary, summary, start, end: new Date(start.getTime() + min * 60000), allDay: false, description: "", location: "" };
     };
     app._events = () => [ev("Buscar o Davi", 8, 30), ev("Ligar para o banco", 9, 45), ev("Reunião do condomínio", 10, 60), ev("Almoço com a equipe do projeto", 12, 90)];
-    const blocks = [...render(app.render()).html.matchAll(/<button class="tg-ev ([^"]*)"[^>]*title="([^"]*)"[^>]*style="[^"]*--ln:(\d);--ls:(\d);[^>]*>([\s\S]*?)<\/button>/g)].map(([, className, name, ln, ls, inside]) => [name, /\buma\b/.test(className), ln, ls, /<small>\d\d:\d\d<\/small>/.test(inside)]);
+    const blocks = [...render(app.render()).html.matchAll(/<button class="tg-ev ([^"]*)"[^>]*title="([^"]*)"[^>]*style="[^"]*--ln:(\d);--ls:(\d);[^>]*>([\s\S]*?)<\/button>/g)].map(([, className, name, ln, ls, inside]) => [name, /\bsingle\b/.test(className), ln, ls, /<small>\d\d:\d\d<\/small>/.test(inside)]);
     assert.deepEqual(blocks, [
       ["Buscar o Davi", true, "1", "1", false],
       ["Ligar para o banco", true, "1", "1", true],
@@ -144,7 +144,7 @@ describe("1.221.0: os consertos das telas", () => {
     ]);
     assert.match(CAL, /\.tg-ev b \{ flex: none;[^}]*-webkit-line-clamp: var\(--ln, 1\);/, "o nome não encolhe embaixo da hora");
     assert.match(CAL, /\.tg-ev \{[^}]*container-type: inline-size;/);
-    assert.match(CAL, /@container \(max-width: 52px\) \{ \.tg-ev b, \.tg-ev\.uma b \{ display: block; max-height: calc\(var\(--ls, 1\) \* 14\.4px\);[^}]*\} \.tg-ev small \{ display: none; \} \.tg-ev\.med b \{ word-break: break-all; \} \.tg-ev\.med b \.i \{ width: 10px;/, "o ícone do remédio fica, com o nome ao lado");
+    assert.match(CAL, /@container \(max-width: 52px\) \{ \.tg-ev b, \.tg-ev\.single b \{ display: block; max-height: calc\(var\(--ls, 1\) \* 14\.4px\);[^}]*\} \.tg-ev small \{ display: none; \} \.tg-ev\.med b \{ word-break: break-all; \} \.tg-ev\.med b \.i \{ width: 10px;/, "o ícone do remédio fica, com o nome ao lado");
   });
 
   it("CR-T22: as letras com 4,5 de contraste, no claro e no escuro; o cinza mais claro, só em ícones e riscos", () => {
@@ -175,27 +175,27 @@ describe("1.221.0: os consertos das telas", () => {
     for (const [, sel, body] of everything.matchAll(/([^{};]+) \{([^{}]*)\}/g)) {
       if (/(^|[; ])color: var\(--rv-faint\)/.test(body)) {
         lightColors++;
-        assert.match(sel.replace(/\/\*.*?\*\//g, "").trim(), /(\.i|\.grip|\.ev-rep|\.gav-chev|\.icon-btn\.mini)$/, `${sel}: só ícones`);
+        assert.match(sel.replace(/\/\*.*?\*\//g, "").trim(), /(\.i|\.grip|\.ev-rep|\.gerencia-notice-chev|\.icon-btn\.mini)$/, `${sel}: só ícones`);
       }
       if (/(^|[; ])color: var\(--(ci, var\(--)?rv-ok[,)]/.test(body)) assert.match(sel.trim(), /(\.i|-ic|\.sec-ic\.ok)$/, `${sel}: o verde das letras é o --rv-ok-ink`);
     }
     assert.ok(lightColors >= 6);
     // a linha feita: as letras no cinza médio, inteiras; só a barra e os ícones ficam mais fracos
     assert.match(CAL, /\.ev-row\.done > \.ev-time > b \{ color: var\(--rv-muted\); \} \.ev-row\.done > \.ev-bar, \.ev-row\.done > \.ev-rep, \.ev-row\.done \.kind-ic \{ opacity: 0\.6; \}/);
-    assert.match(css("wall-panel.js"), /\.pn-line\.soon \.pn-t, \.pn-line\.soon \.pn-tx b \{ color: var\(--rv-muted\); \} \.pn-line\.soon \.pn-dot, \.pn-line\.soon \.pn-ic \{ opacity: 0\.6; \}/);
+    assert.match(css("wall-panel.js"), /\.wall-line\.soon \.wall-t, \.wall-line\.soon \.wall-tx b \{ color: var\(--rv-muted\); \} \.wall-line\.soon \.wall-dot, \.wall-line\.soon \.wall-ic \{ opacity: 0\.6; \}/);
   });
 
   it("CR-T23: o círculo de marcar, os botões de quem fez e os outros pequenos com 44 px de área do toque, sem mudar o desenho", () => {
-    const area = /button\.chk::before, \.qw-btn::before, \.dose-done::before, \.hist-gift::before, \.ext-row \.icon-btn\.mini::before \{ content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate\(-50%, -50%\); \}/;
+    const area = /button\.chk::before, \.qw-btn::before, \.dose-done::before, \.hist-gift::before, \.statement-row \.icon-btn\.mini::before \{ content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate\(-50%, -50%\); \}/;
     assert.match(CAL, area);
-    assert.match(CAL, /button\.chk, \.qw-btn, \.dose-done, \.hist-gift, \.ext-row \.icon-btn\.mini \{ position: relative; \}/);
+    assert.match(CAL, /button\.chk, \.qw-btn, \.dose-done, \.hist-gift, \.statement-row \.icon-btn\.mini \{ position: relative; \}/);
     assert.match(CAL, /\.chk \{ width: 30px; height: 30px;/, "o círculo é o mesmo");
     // entre os de quem fez, uma área acaba onde a outra começa: 38 + 6 = 44
     assert.match(CAL, /\.qwho \{ flex: none; display: flex; gap: 6px;/);
     assert.match(CAL, /\.qw-btn \{ width: 38px; height: 38px;/);
     // o Abrir tudo da janela, só com o ícone (22 px) numa tela estreita: 14 à esquerda e 8 à direita, antes do X (10 px)
-    assert.match(EST, /\.sheet-head > \.dobrar-tudo\.dt-cab, \.ev-head > \.dobrar-tudo\.dt-cab \{ position: relative; min-height: 44px; margin-block: -2px; padding-right: 10px; margin-right: -8px; \}/);
-    assert.match(EST, /\.sheet-head > \.dobrar-tudo\.dt-cab::before, \.ev-head > \.dobrar-tudo\.dt-cab::before \{ content: ""; position: absolute; inset: 0 0 0 -14px; \}/);
+    assert.match(EST, /\.sheet-head > \.fold-all-button\.dt-header, \.ev-head > \.fold-all-button\.dt-header \{ position: relative; min-height: 44px; margin-block: -2px; padding-right: 10px; margin-right: -8px; \}/);
+    assert.match(EST, /\.sheet-head > \.fold-all-button\.dt-header::before, \.ev-head > \.fold-all-button\.dt-header::before \{ content: ""; position: absolute; inset: 0 0 0 -14px; \}/);
     assert.match(EST, /\.sheet-head \{ display: flex;[^}]*gap: 10px;/);
   });
 
@@ -338,6 +338,6 @@ describe("1.221.0: os consertos das telas", () => {
   });
 
   it("o Placar compacto dos blocos do CorrerIA com o respiro de baixo igual ao de cima", () => {
-    assert.match(CAL, /\.now-board\.compacto \.ranking \{ gap: 6px; padding-bottom: 16px;/);
+    assert.match(CAL, /\.now-board\.is-compact \.ranking \{ gap: 6px; padding-bottom: 16px;/);
   });
 });

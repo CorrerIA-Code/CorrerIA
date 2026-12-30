@@ -30,13 +30,13 @@ export const PanelBlocks = (Base) =>
       const mode = hasD ? "three" : "two";
       const cols = Array.isArray(size[mode]) && size[mode].length === (hasD ? 3 : 2) ? size[mode] : null;
       const column = (name, cls, [upward, middle, low], before = nothing) =>
-        html`<div class="pn-col nove ${cls} ${size[name] > 0 ? "alto" : ""}" data-col=${name} style=${topEdge(name)}>${before}${upward}${middle}${has(low) && (has(upward) || has(middle)) ? this._pnSplitH(name) : nothing}${low}</div>`;
-      return html`<section class="page now-page full-page painel">
+        html`<div class="wall-col nine-cols ${cls} ${size[name] > 0 ? "upper" : ""}" data-col=${name} style=${topEdge(name)}>${before}${upward}${middle}${has(low) && (has(upward) || has(middle)) ? this._pnSplitH(name) : nothing}${low}</div>`;
+      return html`<section class="page now-page full-page wall-panel">
         ${head}
-        <div class="full-cols pn-cols ${mode}" style=${cols ? cols.map((v, i) => `--pn-c${i + 1}:${v}fr`).join(";") : ""}>
-          ${column("esquerda", "pn-time", E, top)}
+        <div class="full-cols wall-cols ${mode}" style=${cols ? cols.map((v, i) => `--wall-c${i + 1}:${v}fr`).join(";") : ""}>
+          ${column("esquerda", "wall-time", E, top)}
           ${this._pnSplitV(0, mode)}
-          ${column("meio", "pn-day", M)}
+          ${column("meio", "wall-day", M)}
           ${hasD ? html`${this._pnSplitV(1, mode)}${column("direita", "pn-dir", D)}` : nothing}
         </div>
       </section>`;
@@ -61,8 +61,8 @@ export const PanelBlocks = (Base) =>
     /** The divider between two columns (i: the one on its left); drags sideways, and the width stays. */
     _pnSplitV(i, mode) {
       const stashes = (ws) => pnStore(mode, ws.map((w) => Math.round(w)));
-      const widths = (cx) => [...cx.children].filter((el) => !el.classList.contains("pn-split")).map((el) => el.getBoundingClientRect().width);
-      const applies = (cx, ws) => ws.forEach((w, k) => cx.style.setProperty(`--pn-c${k + 1}`, `${w}fr`));
+      const widths = (cx) => [...cx.children].filter((el) => !el.classList.contains("wall-split")).map((el) => el.getBoundingClientRect().width);
+      const applies = (cx, ws) => ws.forEach((w, k) => cx.style.setProperty(`--wall-c${k + 1}`, `${w}fr`));
       const change = (cx, ws, dx) => {
         const MIN = 220;
         const a = Math.max(MIN, Math.min(ws[i] + ws[i + 1] - MIN, ws[i] + dx));
@@ -73,7 +73,7 @@ export const PanelBlocks = (Base) =>
         this._tellChatSlot && this._tellChatSlot();
         return out;
       };
-      return html`<div class="pn-split pn-split-v" role="separator" aria-orientation="vertical" aria-label="Mudar a largura das colunas" title="Arraste para mudar a largura. Dois cliques voltam ao tamanho de sempre." tabindex="0"
+      return html`<div class="wall-split wall-split-v" role="separator" aria-orientation="vertical" aria-label="Mudar a largura das colunas" title="Arraste para mudar a largura. Dois cliques voltam ao tamanho de sempre." tabindex="0"
         @pointerdown=${(e) => {
           if (e.button !== 0) return;
           e.preventDefault();
@@ -103,8 +103,8 @@ export const PanelBlocks = (Base) =>
         }}
         @dblclick=${() => {
           pnStore(mode, null);
-          const cx = this.renderRoot.querySelector(".pn-cols");
-          if (cx) [1, 2, 3].forEach((k) => cx.style.removeProperty(`--pn-c${k}`));
+          const cx = this.renderRoot.querySelector(".wall-cols");
+          if (cx) [1, 2, 3].forEach((k) => cx.style.removeProperty(`--wall-c${k}`));
           this.requestUpdate();
         }}><span aria-hidden="true"></span></div>`;
     }
@@ -123,12 +123,12 @@ export const PanelBlocks = (Base) =>
       const change = (bar, h, max, dy) => {
         const n = Math.round(Math.max(100, Math.min(max, h - dy)));
         const c = bar.parentElement;
-        c.classList.add("alto");
-        c.style.setProperty("--pn-alto", `${n}px`);
+        c.classList.add("upper");
+        c.style.setProperty("--wall-upper", `${n}px`);
         this._scoreboardFits(); // As listas de cima acompanham a divisória
         return n;
       };
-      return html`<div class="pn-split pn-split-h" role="separator" aria-orientation="horizontal" aria-label="Mudar a altura" title="Arraste para mudar a altura. Dois cliques voltam ao tamanho de sempre." tabindex="0"
+      return html`<div class="wall-split wall-split-h" role="separator" aria-orientation="horizontal" aria-label="Mudar a altura" title="Arraste para mudar a altura. Dois cliques voltam ao tamanho de sempre." tabindex="0"
         @pointerdown=${(e) => {
           if (e.button !== 0) return;
           e.preventDefault();
@@ -159,8 +159,8 @@ export const PanelBlocks = (Base) =>
         @dblclick=${(e) => {
           pnStore(col, null);
           const c = e.currentTarget.parentElement;
-          c.classList.remove("alto");
-          c.style.removeProperty("--pn-alto");
+          c.classList.remove("upper");
+          c.style.removeProperty("--wall-upper");
           this.requestUpdate();
         }}><span aria-hidden="true"></span></div>`;
     }
@@ -193,9 +193,9 @@ export const PanelBlocks = (Base) =>
           /* nothing around */
         }
       };
-      return html`<span class="pn-nav"><small>${q.n} de ${q.de}</small>
-        <button class="pn-nav-bt" aria-label="Lista anterior" title="Lista anterior" @click=${go(-1)}>${icon("chevron-left")}</button>
-        <button class="pn-nav-bt" aria-label="Próxima lista" title="Próxima lista" @click=${go(1)}>${icon("chevron-right")}</button></span>`;
+      return html`<span class="wall-nav"><small>${q.n} de ${q.de}</small>
+        <button class="wall-nav-bt" aria-label="Lista anterior" title="Lista anterior" @click=${go(-1)}>${icon("chevron-left")}</button>
+        <button class="wall-nav-bt" aria-label="Próxima lista" title="Próxima lista" @click=${go(1)}>${icon("chevron-right")}</button></span>`;
     }
 
     /** A list of sensors: the total big, then one line per sensor; with the numbers, a bar each, like the Energy of the Home Assistant. */
@@ -204,19 +204,19 @@ export const PanelBlocks = (Base) =>
       const t = q.tempo;
       const g = (n) => (n == null ? "" : `${n}°`);
       const today = t.dias[0] && t.dias[0].curto === "Hoje" ? t.dias[0] : null;
-      return html`<div class="panel pn-quadro pn-tempo" id=${pnBoardId(block)} role="group" aria-label=${q.titulo}>
+      return html`<div class="panel wall-board wall-weather" id=${pnBoardId(block)} role="group" aria-label=${q.titulo}>
         ${this._panelHead(WEATHER_IC[t.agora.cond] || "sun", "accent", q.titulo, "", { extra: this._pnNav(block, q) })}
-        <div class="pn-tp-agora">
-          <span class="pn-tp-ic" aria-hidden="true">${icon(WEATHER_IC[t.agora.cond] || "cloud")}</span>
-          <div class="pn-tp-num"><b>${t.agora.temp != null ? html`${t.agora.temp}<small>${t.un}</small>` : "–"}</b><span>${t.agora.texto}</span></div>
+        <div class="wall-tp-now">
+          <span class="wall-tp-ic" aria-hidden="true">${icon(WEATHER_IC[t.agora.cond] || "cloud")}</span>
+          <div class="wall-tp-num"><b>${t.agora.temp != null ? html`${t.agora.temp}<small>${t.un}</small>` : "–"}</b><span>${t.agora.texto}</span></div>
           ${today && (today.max != null || today.min != null)
-            ? html`<div class="pn-tp-hoje"><span aria-label="Máxima">${icon("arrow-up")}${g(today.max)}</span><span class="mn" aria-label="Mínima">${icon("arrow-down")}${g(today.min)}</span>${today.chuva ? html`<span class="ch">${icon("droplet")}${today.chuva}%</span>` : nothing}</div>`
+            ? html`<div class="wall-tp-today"><span aria-label="Máxima">${icon("arrow-up")}${g(today.max)}</span><span class="mn" aria-label="Mínima">${icon("arrow-down")}${g(today.min)}</span>${today.chuva ? html`<span class="ch">${icon("droplet")}${today.chuva}%</span>` : nothing}</div>`
             : nothing}
         </div>
-        ${t.ar ? html`<p class="pn-tp-air ${t.ar.bad ? "bad" : ""}">${icon("wind")}<span>Ar: <b>${t.ar.palavra} · ${t.ar.indice}</b>${t.ar.evitar ? html`<small>${t.ar.evitar}</small>` : nothing}</span></p>` : nothing}
+        ${t.ar ? html`<p class="wall-tp-air ${t.ar.bad ? "bad" : ""}">${icon("wind")}<span>Ar: <b>${t.ar.palavra} · ${t.ar.indice}</b>${t.ar.evitar ? html`<small>${t.ar.evitar}</small>` : nothing}</span></p>` : nothing}
         ${t.dias.length > 1
-          ? html`<ul class="pn-tp-dias" style="--n:${t.dias.length}">${t.dias.map(
-              (d) => html`<li class=${d.chuva >= 50 ? "chove" : ""}><span class="d">${d.curto}</span><span class="i" title=${d.texto}>${icon(WEATHER_IC[d.cond] || "cloud")}</span><b>${g(d.max)}</b><span class="mn">${g(d.min)}</span><span class="ch">${d.chuva ? html`${icon("droplet")}${d.chuva}%` : nothing}</span></li>`,
+          ? html`<ul class="wall-tp-days" style="--n:${t.dias.length}">${t.dias.map(
+              (d) => html`<li class=${d.chuva >= 50 ? "raining" : ""}><span class="d">${d.curto}</span><span class="i" title=${d.texto}>${icon(WEATHER_IC[d.cond] || "cloud")}</span><b>${g(d.max)}</b><span class="mn">${g(d.min)}</span><span class="ch">${d.chuva ? html`${icon("droplet")}${d.chuva}%` : nothing}</span></li>`,
             )}</ul>`
           : nothing}
       </div>`;
@@ -233,13 +233,13 @@ export const PanelBlocks = (Base) =>
         f.antes = f.agora;
         f.agora = q.foto;
       }
-      return html`<div class="panel pn-quadro pn-fotos" id=${pnBoardId(block)} role="group" aria-label=${q.titulo}>
+      return html`<div class="panel wall-board wall-photos" id=${pnBoardId(block)} role="group" aria-label=${q.titulo}>
         ${repeat(
           [f.antes, f.agora].filter(Boolean),
           (s) => s,
-          (s) => html`<div class=${s === f.agora ? "pn-ft entra" : "pn-ft"} aria-hidden=${s === f.agora ? "false" : "true"}><img class="fundo" src=${s} alt="" /><img src=${s} alt=${s === f.agora ? (q.legenda ? q.legenda.titulo : "Foto do álbum") : ""} /></div>`,
+          (s) => html`<div class=${s === f.agora ? "wall-ft enter" : "wall-ft"} aria-hidden=${s === f.agora ? "false" : "true"}><img class="backdrop" src=${s} alt="" /><img src=${s} alt=${s === f.agora ? (q.legenda ? q.legenda.titulo : "Foto do álbum") : ""} /></div>`,
         )}
-        ${q.legenda ? html`<div class="pn-ft-leg"><b>${q.legenda.titulo}</b>${q.legenda.texto ? html`<p>${q.legenda.texto}</p>` : nothing}${q.legenda.credito ? html`<small>Crédito: ${q.legenda.credito}</small>` : nothing}</div>` : nothing}
+        ${q.legenda ? html`<div class="wall-ft-leg"><b>${q.legenda.titulo}</b>${q.legenda.texto ? html`<p>${q.legenda.texto}</p>` : nothing}${q.legenda.credito ? html`<small>Crédito: ${q.legenda.credito}</small>` : nothing}</div>` : nothing}
         ${this._pnNav(block, q)}
       </div>`;
     }
@@ -256,11 +256,11 @@ export const PanelBlocks = (Base) =>
       let k = 0;
       const colors = ["turquesa", "laranja", "indigo", "coral", "azul", "verde", "rosa", "ouro"].map((id) => PALETTE.find((c) => c.id === id).fill);
       // The parts (the temperature and the humidity of the Clima da casa) with their icons
-      const value = (l) => (l.partes ? l.partes.map((p) => html`<span class="pn-qd-p">${icon(PART_IC[p.ic], "pn-qd-ic")}${p.texto}</span>`) : l.valor);
+      const value = (l) => (l.partes ? l.partes.map((p) => html`<span class="wall-board-tile-p">${icon(PART_IC[p.ic], "wall-board-tile-ic")}${p.texto}</span>`) : l.valor);
       const row = (l) => {
         if (l.destaque || typeof l.n !== "number" || !(scale(l) > 0)) return html`<div class=${l.destaque ? "big" : ""}><dt>${l.nome}</dt><dd>${value(l)}</dd></div>`;
         const color = colors[k++ % colors.length];
-        return html`<div class="pn-qd-bar"><dt>${l.nome}</dt><span class="pn-qd-t" aria-hidden="true"><span style="width:${Math.max(2, Math.min(100, Math.round((l.n / scale(l)) * 100)))}%;background:${color}"></span></span><dd>${l.valor}</dd></div>`;
+        return html`<div class="wall-board-tile-bar"><dt>${l.nome}</dt><span class="wall-board-tile-t" aria-hidden="true"><span style="width:${Math.max(2, Math.min(100, Math.round((l.n / scale(l)) * 100)))}%;background:${color}"></span></span><dd>${l.valor}</dd></div>`;
       };
       // In cards (estilo cartoes), each line a card; the lines of always, in 1 to 3 columns
       const cardList = q.estilo === "cartoes" || (q.estilo === "proprio" && q.vis === "cartoes");
@@ -269,8 +269,8 @@ export const PanelBlocks = (Base) =>
         ? this._pnCards(q, cols)
         : q.estilo === "proprio"
           ? this._pnOwn(q)
-          : html`<dl class=${["pn-qd", bars && "barras", cols > 1 && "cols"].filter(Boolean).join(" ")} style=${cols > 1 ? `--c:${cols}` : ""}>${q.linhas.map(row)}</dl>`;
-      return html`<div class=${`panel pn-quadro${q.estilo === "proprio" ? " pn-vis" : ""}`} id=${pnBoardId(block)} role="group" aria-label=${q.titulo}>
+          : html`<dl class=${["wall-board-tile", bars && "bars", cols > 1 && "cols"].filter(Boolean).join(" ")} style=${cols > 1 ? `--c:${cols}` : ""}>${q.linhas.map(row)}</dl>`;
+      return html`<div class=${`panel wall-board${q.estilo === "proprio" ? " pn-vis" : ""}`} id=${pnBoardId(block)} role="group" aria-label=${q.titulo}>
         ${this._panelHead((q.estilo === "cartoes" || q.estilo === "proprio") && q.ic ? CARD_IC[q.ic] : "activity", "accent", q.titulo, "", { extra: this._pnNav(block, q) })}
         ${body}
       </div>`;
@@ -289,16 +289,16 @@ export const PanelBlocks = (Base) =>
         const short = String(l.valor || "").length <= 10;
         const big = c.grande || (short ? l.valor : "");
         const small = c.pequeno || (short ? "" : l.valor);
-        return html`<div class="pn-card ic-${k} ${l.tom || ""}">
-          <span class="pn-card-ic" aria-hidden="true">${icon(CARD_IC[k] || "activity")}</span>
-          <span class="pn-card-n">${l.nome}</span>
-          ${big ? html`<b class="pn-card-g">${big}</b>` : nothing}
-          ${c.titulo ? html`<span class="pn-card-t">${c.titulo}</span>` : nothing}
-          ${small ? html`<span class="pn-card-p">${small}</span>` : nothing}
+        return html`<div class="wall-card ic-${k} ${l.tom || ""}">
+          <span class="wall-card-ic" aria-hidden="true">${icon(CARD_IC[k] || "activity")}</span>
+          <span class="wall-card-n">${l.nome}</span>
+          ${big ? html`<b class="wall-card-g">${big}</b>` : nothing}
+          ${c.titulo ? html`<span class="wall-card-t">${c.titulo}</span>` : nothing}
+          ${small ? html`<span class="wall-card-p">${small}</span>` : nothing}
         </div>`;
       };
-      return html`${summary.map((l) => html`<p class="pn-card-resumo"><span>${l.nome}</span><b>${l.valor}</b></p>`)}
-        <div class="pn-cards" style=${`--c:${cols}`}>${q.linhas.filter((l) => !l.destaque).map(one)}</div>`;
+      return html`${summary.map((l) => html`<p class="wall-card-summary"><span>${l.nome}</span><b>${l.valor}</b></p>`)}
+        <div class="wall-cards" style=${`--c:${cols}`}>${q.linhas.filter((l) => !l.destaque).map(one)}</div>`;
     }
 
     /**
@@ -309,7 +309,7 @@ export const PanelBlocks = (Base) =>
       const vis = q.vis;
       const ls = q.linhas.filter((l) => !l.destaque);
       const icOf = (l) => CARD_IC[(l.cartao && CARD_IC[l.cartao.ic] && l.cartao.ic) || q.ic] || "activity";
-      const summary = q.linhas.filter((l) => l.destaque).map((l) => html`<p class="pn-vh"><span>${l.nome}</span><b>${l.valor}</b></p>`);
+      const summary = q.linhas.filter((l) => l.destaque).map((l) => html`<p class="wall-vh"><span>${l.nome}</span><b>${l.valor}</b></p>`);
       const rest = (sg) => (sg.length > 1 ? html`<small>${sg.slice(1).join(" · ")}</small>` : nothing);
       if (vis === "numeros") {
         // the letter by the longest number: it fits in the box (--k in cqi), all of the same size
@@ -319,11 +319,11 @@ export const PanelBlocks = (Base) =>
           const ps = l.partes || [];
           const small = c.pequeno || (ps.length ? ps.slice(1).map((x) => x.texto) : visSegs(l.valor).slice(1)).join(" · ");
           const g = visLarge(l);
-          return html`<div class=${["pn-vn", l.destaque && "pn-vn-hero", l.tom].filter(Boolean).join(" ")} style=${l.destaque ? `--k:${Math.min(40, Math.floor(190 / Math.max(4, g.length)))}` : ""}>
-            <span class="pn-vn-t">${icon(icOf(l))}<span>${l.nome}</span></span><b class="pn-vn-g">${g}</b>${small ? html`<small>${small}</small>` : nothing}
+          return html`<div class=${["wall-vn", l.destaque && "wall-vn-hero", l.tom].filter(Boolean).join(" ")} style=${l.destaque ? `--k:${Math.min(40, Math.floor(190 / Math.max(4, g.length)))}` : ""}>
+            <span class="wall-vn-t">${icon(icOf(l))}<span>${l.nome}</span></span><b class="wall-vn-g">${g}</b>${small ? html`<small>${small}</small>` : nothing}
           </div>`;
         };
-        return html`<div class="pn-vnum" style=${`--k:${k}`}>${q.linhas.map(one)}</div>`;
+        return html`<div class="wall-vnum" style=${`--k:${k}`}>${q.linhas.map(one)}</div>`;
       }
       /* De, a escala da linha (a bateria, a umidade: de 0 a 100); ref, a marca de outro dia (o de
          ontem dos medidores), que entra na escala: um medidor só não enche mais a barra toda */
@@ -331,51 +331,51 @@ export const PanelBlocks = (Base) =>
         const ns = ls.filter((l) => typeof l.n === "number").map((l) => Math.max(l.n, typeof l.ref === "number" ? l.ref : 0));
         const max = ns.length ? Math.max(...ns) : 0;
         const pc = (v, t) => Math.min(100, Math.round((v / t) * 100));
-        return html`${summary}<ul class="pn-vbar">${ls.map((l, i) => {
+        return html`${summary}<ul class="wall-vbar">${ls.map((l, i) => {
           const sg = visSegs(l.valor);
           const t = l.de > 0 ? l.de : max;
           const color = l.tom === "atrasado" ? "var(--rv-late)" : PALETTE.find((c) => c.id === VIS_COLORS[i % VIS_COLORS.length]).fill;
-          return html`<li class=${l.tom || ""}><span class="pn-vb-l"><span>${l.nome}</span><b>${sg[0] || ""}</b></span>${rest(sg)}
+          return html`<li class=${l.tom || ""}><span class="wall-vb-l"><span>${l.nome}</span><b>${sg[0] || ""}</b></span>${rest(sg)}
             ${typeof l.n === "number" && t > 0
-              ? html`<span class="pn-vb-t" aria-hidden="true"><i style=${`background:${color};width:${Math.max(2, pc(l.n, t))}%`}></i>${typeof l.ref === "number" ? html`<u style=${`left:${pc(l.ref, t)}%`}></u>` : nothing}</span>`
+              ? html`<span class="wall-vb-t" aria-hidden="true"><i style=${`background:${color};width:${Math.max(2, pc(l.n, t))}%`}></i>${typeof l.ref === "number" ? html`<u style=${`left:${pc(l.ref, t)}%`}></u>` : nothing}</span>`
               : nothing}</li>`;
         })}</ul>`;
       }
       if (vis === "estado") {
         const hero = q.linhas.filter((l) => l.destaque).map((l) => {
           const alert = VIS_ALERT.test(l.valor) && !/tudo|nenhum|em dia/i.test(l.valor);
-          return html`<p class=${["pn-vh", !ls.length && "so", alert && "alerta"].filter(Boolean).join(" ")}><span>${ls.length ? nothing : icon(alert ? "triangle-alert" : "check")}${l.nome}</span><b>${l.valor}</b></p>`;
+          return html`<p class=${["wall-vh", !ls.length && "only", alert && "warning"].filter(Boolean).join(" ")}><span>${ls.length ? nothing : icon(alert ? "triangle-alert" : "check")}${l.nome}</span><b>${l.valor}</b></p>`;
         });
         return html`${hero}${ls.length
-          ? html`<ul class="pn-vest">${ls.map((l) => {
+          ? html`<ul class="wall-vest">${ls.map((l) => {
               // O tom que chega decide (o Tocando agora manda o dele: o nome da música não é
               // alerta); sem ele, as palavras: o alerta em vermelho, o seguro em verde, o resto na cor do app
               const hue = l.tom || (VIS_ALERT.test(`${l.nome} ${l.valor}`) ? "atrasado" : VIS_OK.test(l.valor) ? "hoje" : "");
-              return html`<li class=${hue === "atrasado" ? "alerta" : hue === "hoje" ? "ok" : ""}><i class="pn-vdot" aria-hidden="true"></i><span><b>${l.nome}</b>${l.valor ? html`<small>${l.valor}</small>` : nothing}</span></li>`;
+              return html`<li class=${hue === "atrasado" ? "warning" : hue === "hoje" ? "ok" : ""}><i class="wall-vdot" aria-hidden="true"></i><span><b>${l.nome}</b>${l.valor ? html`<small>${l.valor}</small>` : nothing}</span></li>`;
             })}</ul>`
           : nothing}`;
       }
       if (vis === "agenda") {
-        return html`${summary}<ol class="pn-vag">${ls.map((l) => {
+        return html`${summary}<ol class="wall-slot">${ls.map((l) => {
           const sg = visSegs(l.valor);
-          return html`<li class=${l.tom || ""}><span class="pn-va-h">${String(sg[0] || "").replace(/^às\s+/i, "")}</span><i class="pn-va-p" aria-hidden="true"></i><span class="pn-va-t"><b>${l.nome}</b>${rest(sg)}</span></li>`;
+          return html`<li class=${l.tom || ""}><span class="wall-va-h">${String(sg[0] || "").replace(/^às\s+/i, "")}</span><i class="wall-va-p" aria-hidden="true"></i><span class="wall-va-t"><b>${l.nome}</b>${rest(sg)}</span></li>`;
         })}</ol>`;
       }
       if (vis === "lista") {
-        return html`${summary}<ul class="pn-vlst">${ls.map((l) => {
+        return html`${summary}<ul class="wall-vlst">${ls.map((l) => {
           const sg = visSegs(l.valor);
           const right = sg[0] && sg[0].length <= 14 && /R\$|\d/.test(sg[0]) && !/^(há|em|até|às)\b/i.test(sg[0]);
           const sub = right ? sg.slice(1) : sg;
-          return html`<li class=${l.tom || ""}><span class="pn-vl-ic" aria-hidden="true">${icon(icOf(l))}</span><span class="pn-vl-t"><b>${l.nome}</b>${sub.length ? html`<small>${sub.join(" · ")}</small>` : nothing}</span>${right ? html`<b class="pn-vl-v">${sg[0]}</b>` : nothing}</li>`;
+          return html`<li class=${l.tom || ""}><span class="wall-vl-ic" aria-hidden="true">${icon(icOf(l))}</span><span class="wall-vl-t"><b>${l.nome}</b>${sub.length ? html`<small>${sub.join(" · ")}</small>` : nothing}</span>${right ? html`<b class="wall-vl-v">${sg[0]}</b>` : nothing}</li>`;
         })}</ul>`;
       }
       if (vis === "voo") {
         const vs = q.linhas.filter((l) => l.voo);
-        if (!vs.length) return html`<p class="pn-vh so"><span>${icon("plane")}${(q.linhas[0] && (q.linhas[0].valor || q.linhas[0].nome)) || "Nenhum voo acompanhado"}</span></p>`;
+        if (!vs.length) return html`<p class="wall-vh only"><span>${icon("plane")}${(q.linhas[0] && (q.linhas[0].valor || q.linhas[0].nome)) || "Nenhum voo acompanhado"}</span></p>`;
         const one = vs[0];
         const v = one.voo;
         const nxt = vs.slice(1);
-        const cls = one.tom === "atrasado" ? "alerta" : one.tom === "hoje" ? "hoje" : "";
+        const cls = one.tom === "atrasado" ? "warning" : one.tom === "hoje" ? "hoje" : "";
         const hasRoute = !!(v.origem || v.destino);
         const meta = [
           v.data ? ["Data", v.data, false] : null,
@@ -383,36 +383,36 @@ export const PanelBlocks = (Base) =>
           v.terminal ? ["Terminal", v.terminal, false] : null,
           v.portao ? ["Portão", v.portao, true] : null,
         ].filter(Boolean);
-        return html`<div class=${`pn-voo ${cls}`}>
-          <div class="pn-voo-pass">
-            <div class="pn-voo-top">
-              <span class="pn-voo-cod">${icon("plane")}<b>${v.codigo}</b>${v.nota ? html`<em class="pn-voo-nota">${v.nota}</em>` : nothing}</span>
-              <span class="pn-voo-st">${v.situacao || "Programado"}</span>
+        return html`<div class=${`wall-flight ${cls}`}>
+          <div class="wall-flight-pass">
+            <div class="wall-flight-top">
+              <span class="wall-flight-code">${icon("plane")}<b>${v.codigo}</b>${v.nota ? html`<em class="wall-flight-note">${v.nota}</em>` : nothing}</span>
+              <span class="wall-flight-st">${v.situacao || "Programado"}</span>
             </div>
-            <div class="pn-voo-tempo"><small>Embarque</small><b>${v.falta}</b></div>
+            <div class="wall-flight-time"><small>Embarque</small><b>${v.falta}</b></div>
             ${hasRoute
-              ? html`<div class="pn-voo-rota">
-                  <div class="pn-voo-pt"><b>${v.origem || "—"}</b>${v.origem_nome ? html`<span>${v.origem_nome}</span>` : nothing}${v.hora ? html`<small>${v.hora}</small>` : nothing}</div>
-                  <div class="pn-voo-trilha" aria-hidden="true"><i></i>${icon("plane", "pn-voo-av")}<i></i></div>
-                  <div class="pn-voo-pt dir"><b>${v.destino || "—"}</b>${v.destino_nome ? html`<span>${v.destino_nome}</span>` : nothing}${v.chegada ? html`<small>${v.chegada}</small>` : nothing}</div>
+              ? html`<div class="wall-flight-route">
+                  <div class="wall-flight-pt"><b>${v.origem || "—"}</b>${v.origem_nome ? html`<span>${v.origem_nome}</span>` : nothing}${v.hora ? html`<small>${v.hora}</small>` : nothing}</div>
+                  <div class="wall-flight-track" aria-hidden="true"><i></i>${icon("plane", "wall-flight-av")}<i></i></div>
+                  <div class="wall-flight-pt at-right"><b>${v.destino || "—"}</b>${v.destino_nome ? html`<span>${v.destino_nome}</span>` : nothing}${v.chegada ? html`<small>${v.chegada}</small>` : nothing}</div>
                 </div>`
-              : html`<div class="pn-voo-aguarda">${icon("clock")}<span>${v.data ? `Voo em ${v.data} · dados ao vivo 24h antes pela AirLabs` : "Aguardando dados da AirLabs"}</span></div>`}
+              : html`<div class="wall-flight-waiting">${icon("clock")}<span>${v.data ? `Voo em ${v.data} · dados ao vivo 24h antes pela AirLabs` : "Aguardando dados da AirLabs"}</span></div>`}
             ${meta.length
-              ? html`<div class="pn-voo-perf" aria-hidden="true"></div><div class="pn-voo-meta">${meta.map(([k, val, dest]) => html`<div class=${dest ? "dest" : ""}><span>${k}</span><b>${val}</b></div>`)}</div>`
+              ? html`<div class="wall-flight-perforation" aria-hidden="true"></div><div class="wall-flight-meta">${meta.map(([k, val, dest]) => html`<div class=${dest ? "dest" : ""}><span>${k}</span><b>${val}</b></div>`)}</div>`
               : nothing}
           </div>
           ${nxt.length
-            ? html`<ul class="pn-voo-prox">${nxt.map((l) => {
+            ? html`<ul class="wall-flight-next">${nxt.map((l) => {
                 const x = l.voo;
                 const rt = x.origem && x.destino ? `${x.origem} → ${x.destino}` : x.destino || x.origem || x.data;
-                return html`<li class=${l.tom || ""}>${icon("plane")}<span class="pn-vp-t"><b>${x.codigo}${x.nota ? ` · ${x.nota}` : ""}</b>${rt ? html`<small>${rt}${x.destino_nome ? ` (${x.destino_nome})` : ""}</small>` : nothing}</span><b class="pn-vp-f">${x.falta}</b></li>`;
+                return html`<li class=${l.tom || ""}>${icon("plane")}<span class="wall-vp-t"><b>${x.codigo}${x.nota ? ` · ${x.nota}` : ""}</b>${rt ? html`<small>${rt}${x.destino_nome ? ` (${x.destino_nome})` : ""}</small>` : nothing}</span><b class="wall-vp-f">${x.falta}</b></li>`;
               })}</ul>`
             : nothing}
         </div>`;
       }
       // capas
-      return html`${summary}<div class="pn-vcapas">${ls.map(
-        (l) => html`<div class=${`pn-vcapa ${l.tom || ""}`} style=${`--c:${visColor(l.nome)}`}><span class="pn-vc-arte" aria-hidden="true">${icon(icOf(l))}<b>${visInitials(l.nome)}</b></span><b class="pn-vc-n">${l.nome}</b>${l.valor ? html`<small>${l.valor}</small>` : nothing}</div>`,
+      return html`${summary}<div class="wall-covers">${ls.map(
+        (l) => html`<div class=${`wall-cover ${l.tom || ""}`} style=${`--c:${visColor(l.nome)}`}><span class="wall-vc-art" aria-hidden="true">${icon(icOf(l))}<b>${visInitials(l.nome)}</b></span><b class="wall-vc-n">${l.nome}</b>${l.valor ? html`<small>${l.valor}</small>` : nothing}</div>`,
       )}</div>`;
     }
   };

@@ -12,7 +12,7 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "dark")
     await r.open(pg, "#/comodos", ".ilist.rooms")
     r.eq(await pg.locator('[data-act="rooms-organize"], .rooms-bar').count(), 0, "sem o Organizar")
-    field = pg.locator('.rooms-busca input[type="search"]')
+    field = pg.locator('.rooms-search input[type="search"]')
     r.eq((await field.get_attribute("placeholder"), await field.get_attribute("aria-label")), ("Procurar", "Procurar cômodo"), "o Procurar no alto")
     rows = pg.locator(".ilist.rooms > li")
     r.eq(await rows.count(), 6, "os 6 cômodos")
@@ -31,7 +31,7 @@ async def body(r, p):
     await field.fill("garagem")
     r.check(await pg.locator('[data-busca-nada="comodos"]').is_visible(), "nada casa: diz que não há")
     r.eq(txt(await pg.inner_text('[data-busca-nada="comodos"] p')), "Nada com esse nome. Tente outra palavra.", "o texto de quando nada casa")
-    await pg.click(".rooms-busca .busca-rapida .busca-x")
+    await pg.click(".rooms-search .search-quick .search-x")
     r.eq(len(await pg.evaluate(ORDER)), 6, "o X limpa e a lista volta inteira")
     r.check(await pg.locator(".ilist.rooms > li .grip").first.is_visible(), "a alça volta")
 

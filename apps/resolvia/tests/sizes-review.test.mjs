@@ -127,27 +127,27 @@ describe("2.177.0 (RE-T32, RE-T33, RE-T34 e RE-T38): o que estava fora do lugar"
 
   it("no computador, a pergunta e as caixas de escolha no mesmo meio das janelas: ao lado da barra", () => {
     const broad = noNotes(CSS).split("@media (min-width: 1000px) {").slice(1).join("");
-    assert.match(broad, /\.root:not\(\.janela\) \.sair-fundo \{\s*padding-left: calc\(var\(--rv-side-w\) \+ 20px\);/);
+    assert.match(broad, /\.root:not\(\.window\) \.leave-backdrop \{\s*padding-left: calc\(var\(--rv-side-w\) \+ 20px\);/);
     const page = noNotes(read("rootfs/app/www/index.html"));
-    const m = /@media \(min-width: 1000px\) \{\s*html:not\(\[data-janela\]\) \.ss-wrap \{ padding-left: (\d+px); \}/.exec(page);
+    const m = /@media \(min-width: 1000px\) \{\s*html:not\(\[data-window\]\) \.ss-wrap \{ padding-left: (\d+px); \}/.exec(page);
     assert.ok(m, "as caixas de escolha abrem fora do app: o estilo é o da página");
     assert.equal(m[1], /--rv-nav-h: \d+px;\s*--rv-side-w: (\d+px);/.exec(CSS)[1], "a mesma largura da barra");
   });
 
   it("a foto grande cabe inteira, em pé também, e o aviso do lugar dela se lê no escuro", () => {
     assert.match(CSS, /\.photo-view img \{[^}]*max-height: calc\(100vh - 24px\);\s*max-height: calc\(100dvh - 24px\);/, "e o navegador antigo com o 100vh");
-    assert.equal(value(".photo-falta", "color"), "#fff");
+    assert.equal(value(".photo-missing", "color"), "#fff");
   });
 });
 
 describe("2.177.0: o conserto no arquivo certo, o que é igual nos três apps", () => {
   it("o cartão do que não chegou, com 18 px dos quatro lados; dentro de uma janela, sem outra moldura", () => {
-    const r = ruleList(/searchStyles = (?:css)?`([\s\S]*?)`/.exec(read("frontend/src/shared/search.js"))[1]).filter(([s]) => /nao-veio/.test(s));
+    const r = ruleList(/searchStyles = (?:css)?`([\s\S]*?)`/.exec(read("frontend/src/shared/search.js"))[1]).filter(([s]) => /did-not-come/.test(s));
     const says = (sel) => r.filter(([s]) => s === sel).map(([, c]) => c).join(" ");
-    assert.match(says(".panel.nao-veio"), /padding-bottom: 18px;/);
-    assert.match(says(".panel.nao-veio > p:first-child"), /margin-top: 12px;/, "com os 6 px do cartão, 18");
-    assert.match(says(".sheet .panel.nao-veio"), /background: none; border: 0; padding: 0;/);
-    assert.doesNotMatch(CSS, /\.nao-veio/, "e não por fora dele");
+    assert.match(says(".panel.did-not-come"), /padding-bottom: 18px;/);
+    assert.match(says(".panel.did-not-come > p:first-child"), /margin-top: 12px;/, "com os 6 px do cartão, 18");
+    assert.match(says(".sheet .panel.did-not-come"), /background: none; border: 0; padding: 0;/);
+    assert.doesNotMatch(CSS, /\.did-not-come/, "e não por fora dele");
   });
 });
 
@@ -157,14 +157,14 @@ describe("2.177.0: o nome principal de uma linha sai inteiro", () => {
     for (const f of [...SOURCES.map((x) => `frontend/src/${x}`), "rootfs/app/reports/report.js"])
       for (const [sel, body] of ruleList(read(f))) if (/text-overflow: ?ellipsis|line-clamp: ?\d/.test(body)) cuts.push(`${nameOf(f)} ${sel.split(" ").slice(-2).join(" ")}`);
     assert.deepEqual(cuts.sort(), [
-      "search.js .busca-linha input",
+      "search.js .search-line input",
       "chat.js .chat-file-n",
       "chat.js .chat-input textarea::placeholder",
       "equip-picker.js .eq-tx small",
-      "ai-memory.js .mem-ia textarea::placeholder",
-      "report.js .barra select",
+      "ai-memory.js .mem-ai textarea::placeholder",
+      "report.js .meter-bar select",
       "select-sheet.js .ss-head b",
-      "styles.js .anexo-nome",
+      "styles.js .attachment-name",
       "styles.js .data-item span",
       "styles.js .filters-label .filters-val",
       "styles.js .it-desc",
@@ -194,6 +194,6 @@ describe("2.177.0 (FA-V06): nenhuma letra com menos de 12 px", () => {
     for (const f of [...SOURCES.map((x) => `frontend/src/${x}`), "rootfs/app/reports/report.js", "rootfs/app/shared/pdf.js", "rootfs/app/www/index.html"])
       for (const [sel, body] of ruleList(read(f)))
         for (const m of body.matchAll(/(?:font-size: ?|font: ?(?:\d+ )?)([\d.]+)px/g)) if (+m[1] < 12) tiny.push(`${nameOf(f)} ${sel.split(" ").slice(-2).join(" ")}`);
-    assert.deepEqual(tiny.sort(), ["report.js .col small", "report.js .marca small"]);
+    assert.deepEqual(tiny.sort(), ["report.js .brand-mark small", "report.js .col small"]);
   });
 });

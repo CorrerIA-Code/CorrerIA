@@ -39,20 +39,20 @@ export async function lookInFolder() {
 
 function albumField(qd) {
   const F = saved();
-  return html`<div class="campo">${label('qd-album', 'image', 'Link do álbum')}<input id="qd-album" class="inp" inputmode="url" maxlength="700" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://photos.app.goo.gl/…" .value=${valorVivo(qd.album || '')}>
-    <span class="dica">No Google Fotos, abra o álbum, toque em Compartilhar e em Criar link. Copie o link e cole aqui.</span>
-    ${qd.id && F.erro && !F.origem ? html`<span class="dica" id="qd-photos-problem" role="status">${albumProblem(F)}</span>` : ''}</div>`;
+  return html`<div class="form-field">${label('qd-album', 'image', 'Link do álbum')}<input id="qd-album" class="inp" inputmode="url" maxlength="700" aria-required="true" aria-invalid=${qd.falta ? 'true' : nothing} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://photos.app.goo.gl/…" .value=${valorVivo(qd.album || '')}>
+    <span class="tip-text">No Google Fotos, abra o álbum, toque em Compartilhar e em Criar link. Copie o link e cole aqui.</span>
+    ${qd.id && F.erro && !F.origem ? html`<span class="tip-text" id="qd-photos-problem" role="status">${albumProblem(F)}</span>` : ''}</div>`;
 }
 
 function folderField(qd) {
   const F = saved(), copies = F.origem ? F.copiadas : F.n, P = qd.pasta;
-  return html`<div class="campo" id="qd-pasta">${rowTitle('folder', 'Pasta das fotos')}
-    <span class="dica">Ponha as fotos na pasta <b>${photosFolder()}</b>${onSite() ? ', no computador do site' : ' do Home Assistant'}. Valem JPEG, PNG e WebP, também nas pastas de dentro. A Tela cheia não recebe onde a foto foi tirada.</span>
-    <span class="dica" id="qd-pasta-tem" role="status">${!P ? 'Procurando as fotos…' : P.erro || folderCount(P)}</span>
-    ${copies ? html`<span class="dica">${many(copies, 'foto copiada do Google Fotos continua guardada', 'fotos copiadas do Google Fotos continuam guardadas')}. Para usar de novo, escolha Google Fotos.</span>` : ''}</div>
-    <div class="campo"><button class="btn out" data-a="qd-photos-again" ?disabled=${!P}>${ic('refresh', 'ic-s')}Verificar de novo</button></div>`;
+  return html`<div class="form-field" id="qd-pasta">${rowTitle('folder', 'Pasta das fotos')}
+    <span class="tip-text">Ponha as fotos na pasta <b>${photosFolder()}</b>${onSite() ? ', no computador do site' : ' do Home Assistant'}. Valem JPEG, PNG e WebP, também nas pastas de dentro. A Tela cheia não recebe onde a foto foi tirada.</span>
+    <span class="tip-text" id="qd-pasta-tem" role="status">${!P ? 'Procurando as fotos…' : P.erro || folderCount(P)}</span>
+    ${copies ? html`<span class="tip-text">${many(copies, 'foto copiada do Google Fotos continua guardada', 'fotos copiadas do Google Fotos continuam guardadas')}. Para usar de novo, escolha Google Fotos.</span>` : ''}</div>
+    <div class="form-field"><button class="btn out" data-a="qd-photos-again" ?disabled=${!P}>${ic('refresh', 'ic-s')}Verificar de novo</button></div>`;
 }
 
-export const photosSource = qd => html`<div class="campo" id="qd-photos-from">${rowTitle('image', 'De onde vêm as fotos')}
-    <div class="chips-tempo" role="radiogroup" aria-label="De onde vêm as fotos">${SOURCES.map(([v, icon, name]) => { const on = (qd.origem || '') === v; return html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="qd-photos-from" data-v="${v}">${ic(icon, 'ic-s')}${name}</button>`; })}</div></div>
+export const photosSource = qd => html`<div class="form-field" id="qd-photos-from">${rowTitle('image', 'De onde vêm as fotos')}
+    <div class="chips-time" role="radiogroup" aria-label="De onde vêm as fotos">${SOURCES.map(([v, icon, name]) => { const on = (qd.origem || '') === v; return html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="qd-photos-from" data-v="${v}">${ic(icon, 'ic-s')}${name}</button>`; })}</div></div>
   ${qd.origem ? folderField(qd) : albumField(qd)}`;

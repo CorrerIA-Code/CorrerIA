@@ -106,7 +106,7 @@ export const DemeritsMixin = (Base) =>
           ${this._panelHead("thumbs-down", "late", "Deméritos", total ? `${plural(total, "vez", "vezes")} ${IN[s.period]}` : "tiram pontos")}
           <p class="dm-lead dm-away">${icon("plane")}<span>Pausados nas férias.</span></p>
         </div>`;
-      return html`<div class="panel chores demerits" id="demeritos" data-resultados>
+      return html`<div class="panel chores demerits" id="demeritos" data-results>
         ${this._panelHead("thumbs-down", "late", "Deméritos", total ? `${plural(total, "vez", "vezes")} ${IN[s.period]}` : "tiram pontos")}
         <p class="dm-lead">Toque em quem foi para descontar.</p>
         ${repeat(
@@ -129,19 +129,19 @@ export const DemeritsMixin = (Base) =>
     /** Mais › Placar › Deméritos: create, change and delete. */
     _renderDemeritsSettings() {
       const list = this._demerits();
-      // O Novo demérito como o Novo remédio de Mais › Rotinas (.cat-nova: na largura do cartão no celular; no computador, 280 px à direita). O
+      // O Novo demérito como o Novo remédio de Mais › Rotinas (.cat-new: na largura do cartão no celular; no computador, 280 px à direita). O
       // Procurar saiu daqui e foi para o alto da tela (_renderMoreRewards, a chave "rec"); procurando, o cartão sem nada que case some. O + da barra
       // (e o Adicionar do alto no computador, o F2) cria o demérito nesta tela (o _addHere); o Novo demérito do fim, só com a lista vazia.
       const sights = list.filter((d) => this._matches("rec", d.title));
       if (this._searching("rec") && !sights.length) return nothing;
-      return html`<div class="panel chores demerits-set" id="demeritos-ajustes" data-resultados>
+      return html`<div class="panel chores demerits-set" id="demeritos-ajustes" data-results>
         ${this._secHead("thumbs-down", "Deméritos", "O que tira pontos de quem fizer.")}
         ${list.length
           ? repeat(
               sights,
               (d) => d.id,
               (d) => html`<button class="demerit dm-edit" data-resultado @click=${() => this._openDemeritForm(d)}>
-                <span class="dm-tx dm-nome">${d.title}</span>
+                <span class="dm-tx dm-name">${d.title}</span>
                 <span class="pts neg">−${d.points}</span>
                 ${icon("chevron-right")}
               </button>`,
@@ -149,8 +149,8 @@ export const DemeritsMixin = (Base) =>
           : html`<div class="chip-row dm-ideas">${DEMERIT_IDEAS.map(([t, n]) => html`<button class="pick" @click=${() => this._addDemerit(t, n)}>${icon("plus")}<span>${t} −${n}</span></button>`)}</div>`}
         ${list.length
           ? nothing
-          : html`<div class="cat-nova">
-              <button class="btn nova" @click=${() => this._openDemeritForm()}>${icon("plus")}Novo demérito</button>
+          : html`<div class="cat-new">
+              <button class="btn new-button" @click=${() => this._openDemeritForm()}>${icon("plus")}Novo demérito</button>
             </div>`}
       </div>`;
     }
@@ -176,7 +176,7 @@ export const DemeritsMixin = (Base) =>
         </div>
         <div class="sheet-actions">
           ${f.mode === "edit" ? html`<button class="btn danger" @click=${() => this._deleteDemerit()} aria-label="Apagar" title="Apagar">${icon("trash")}</button>` : nothing}
-          ${f.mode === "edit" ? nothing : html`<button class="btn outline outro" ?disabled=${!(f.title || "").trim() || !(n > 0)} @click=${() => this._saveDemeritForm(true)}>${icon("plus")}Adicionar e abrir outro</button>`}
+          ${f.mode === "edit" ? nothing : html`<button class="btn outline other" ?disabled=${!(f.title || "").trim() || !(n > 0)} @click=${() => this._saveDemeritForm(true)}>${icon("plus")}Adicionar e abrir outro</button>`}
           <button class="btn primary" ?disabled=${!(f.title || "").trim() || !(n > 0)} @click=${() => this._saveDemeritForm()}>${icon(f.mode === "edit" ? "check" : "plus")}${f.mode === "edit" ? "Salvar" : "Adicionar"}</button>
         </div>`;
     }
@@ -202,7 +202,7 @@ export const DemeritsMixin = (Base) =>
         <div class="field"><span class="flabel">Quem fez</span>
           <div class="chip-row">${s.participants.map((p) => html`<button class="pick person list ${f.who === p ? "on" : ""}" style=${personColor(this, p)} @click=${() => this._setForm({ who: p })}><span class="avatar sm">${initial(p)}</span><span>${p}</span></button>`)}${
             // Cada pessoa do placar ganha os pontos
-            s.participants.length > 1 ? html`<button class="pick person todos ${f.who === ALL ? "on" : ""}" @click=${() => this._setForm({ who: ALL })}><span class="avatar sm">${icon("users")}</span><span>Todos</span></button>` : nothing
+            s.participants.length > 1 ? html`<button class="pick person everyone ${f.who === ALL ? "on" : ""}" @click=${() => this._setForm({ who: ALL })}><span class="avatar sm">${icon("users")}</span><span>Todos</span></button>` : nothing
           }</div>
         </div>
         <div class="field"><span class="flabel">Pontos</span>

@@ -173,7 +173,7 @@ async def main():
         check(await meds.locator(".meds-ready").count() == 0 and await meds.locator(".dose", has_text="Suplemento").count() == 0, "Mimi took all: no line, without the dose")
         check(await meds.locator(".meds-who", has_text="Mimi").count() == 0, "and without her heading")
         await meds.locator(".done-fold").click(); await A.wait_for_timeout(400)
-        check(await meds.locator(".done-fold ~ .meds-tomados .dose", has_text="Suplemento").count() == 1, "Tomados opens it below")
+        check(await meds.locator(".done-fold ~ .meds-taken .dose", has_text="Suplemento").count() == 1, "Tomados opens it below")
         await meds.screenshot(path=f"{data}/meds-ready.png")
         await meds.locator(".done-fold").click(); await A.wait_for_timeout(300)
         # Pular a maintenance: not done this time; the next one 6 months after the day it was due, no points

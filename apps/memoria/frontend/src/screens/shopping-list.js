@@ -91,7 +91,7 @@ export const ShoppingMixin = (Base) =>
           : !f.itens
             ? html`<div class="imp-loading"><span class="spin">${icon("loader-circle")}</span><span>Carregando…</span></div>`
             : html`<p class="sheet-note top">Confira o nome de cada produto. A quantidade não vai.</p>
-                <div class="compras">${f.itens.map((i, k) => this._renderPurchase(i, k))}</div>
+                <div class="shopping">${f.itens.map((i, k) => this._renderPurchase(i, k))}</div>
                 <div class="sheet-actions">
                   <button class="btn outline" @click=${() => this._sheetBack()}>${icon("x")}Cancelar</button>
                   <button class="btn primary" ?disabled=${f.busy} @click=${() => this._putOnList()}>${icon("plus")}${f.busy ? "Pondo…" : n ? `Pôr ${plural(n, "item", "itens")}` : "Pôr na lista"}</button>
@@ -101,9 +101,9 @@ export const ShoppingMixin = (Base) =>
 
     _renderPurchase(i, k) {
       const underneath = capitalize([i.linha.toLowerCase() === i.nome.toLowerCase() ? "" : i.linha, i.diz].filter(Boolean).join(" · "));
-      return html`<div class="field compra ${i.on ? "" : "off"}">
-        <button class="compra-marca" role="checkbox" aria-checked=${i.on ? "true" : "false"} aria-label=${i.nome || i.linha} @click=${() => this._purchaseChanges(k, { on: !i.on })}><span class="sel-mark ${i.on ? "on" : ""}">${i.on ? icon("check") : nothing}</span></button>
-        <div class="compra-txt">
+      return html`<div class="field purchase ${i.on ? "" : "off"}">
+        <button class="purchase-brand" role="checkbox" aria-checked=${i.on ? "true" : "false"} aria-label=${i.nome || i.linha} @click=${() => this._purchaseChanges(k, { on: !i.on })}><span class="sel-mark ${i.on ? "on" : ""}">${i.on ? icon("check") : nothing}</span></button>
+        <div class="purchase-txt">
           <input type="text" maxlength="120" autocomplete="off" aria-label="Nome do produto de ${i.linha}" .value=${i.nome} @input=${(e) => this._purchaseChanges(k, { nome: e.target.value, on: true, diz: "" })} />
           ${underneath ? html`<span class="field-hint">${underneath}</span>` : nothing}
         </div>
@@ -112,13 +112,13 @@ export const ShoppingMixin = (Base) =>
   };
 
 export const shoppingStyles = `
-  .compras { display: grid; gap: 12px; }
-  .sheet .field.compra { flex-direction: row; align-items: flex-start; gap: 4px; margin: 0; }
-  .compra-marca { flex: none; display: grid; place-items: center; width: 44px; height: 50px; margin-left: -9px; padding: 0; border: 0; background: none; cursor: pointer; }
-  .compra-txt { flex: 1; min-width: 0; }
-  .compra-txt > input { width: 100%; }
-  .compra-txt > .field-hint { display: block; margin: 4px 2px 0; overflow-wrap: anywhere; }
-  .compra.off .compra-txt > input { color: var(--rv-muted); }
-  .compras + .sheet-actions { margin-top: 18px; }
-  @media (min-width: 1000px) { .compras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; } }
+  .shopping { display: grid; gap: 12px; }
+  .sheet .field.purchase { flex-direction: row; align-items: flex-start; gap: 4px; margin: 0; }
+  .purchase-brand { flex: none; display: grid; place-items: center; width: 44px; height: 50px; margin-left: -9px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .purchase-txt { flex: 1; min-width: 0; }
+  .purchase-txt > input { width: 100%; }
+  .purchase-txt > .field-hint { display: block; margin: 4px 2px 0; overflow-wrap: anywhere; }
+  .purchase.off .purchase-txt > input { color: var(--rv-muted); }
+  .shopping + .sheet-actions { margin-top: 18px; }
+  @media (min-width: 1000px) { .shopping { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; } }
 `;

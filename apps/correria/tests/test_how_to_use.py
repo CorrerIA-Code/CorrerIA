@@ -127,16 +127,16 @@ class OnScreen(HomeUpToDate):
                 self.pg.click("#ch-txt")
                 self.pg.fill("#ch-txt", "Como faço para receber os avisos no celular?")
                 self.pg.click("#ch-pri")
-                self.pg.wait_for_selector(".ch-msg.ia:last-child .ch-tela")
-            rows = [x.split("\n") for x in self.pg.locator(".ch-msg.ia >> nth=-1").locator(".ch-tela").all_inner_texts()]
+                self.pg.wait_for_selector(".ch-msg.ai-mark:last-child .ch-screen")
+            rows = [x.split("\n") for x in self.pg.locator(".ch-msg.ai-mark >> nth=-1").locator(".ch-screen").all_inner_texts()]
             self.assertEqual(rows, [["Avisos", "CorrerIA › Mais › Configurações › Opções", "Abrir"], ["Família", "CronologIA › Mais › Configurações › Opções", "Abrir"]], wid)
             self.assertLessEqual(self.pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0, wid)
-            self.assertEqual(self.pg.evaluate("""() => [...document.querySelectorAll('.ch-msg.ia:last-child .ch-tela')].filter((l) => { const b = l.querySelector('.btn').getBoundingClientRect(), r = l.getBoundingClientRect();
+            self.assertEqual(self.pg.evaluate("""() => [...document.querySelectorAll('.ch-msg.ai-mark:last-child .ch-screen')].filter((l) => { const b = l.querySelector('.btn').getBoundingClientRect(), r = l.getBoundingClientRect();
                 return b.height < 44 || b.right > r.right || b.left < r.left; }).length"""), 0, wid)
-            self.assertEqual(self.pg.locator(".ch-msg.ia:last-child .ch-tela a.btn").get_attribute("href"), "/app/abc123_cronologia/ir/Mais/Configura%C3%A7%C3%B5es/Op%C3%A7%C3%B5es/Fam%C3%ADlia")
+            self.assertEqual(self.pg.locator(".ch-msg.ai-mark:last-child .ch-screen a.btn").get_attribute("href"), "/app/abc123_cronologia/ir/Mais/Configura%C3%A7%C3%B5es/Op%C3%A7%C3%B5es/Fam%C3%ADlia")
             self.photo(f"como-usar-resposta-{wid}")
-            self.pg.click(".ch-msg.ia:last-child .ch-tela button.btn")
-            self.pg.wait_for_selector('.abas [data-v="opcoes"].on')
+            self.pg.click(".ch-msg.ai-mark:last-child .ch-screen button.btn")
+            self.pg.wait_for_selector('.tab-row [data-v="opcoes"].on')
             self.pg.wait_for_timeout(900)
             self.assertTrue(self.pg.evaluate("""() => { const h = [...document.querySelectorAll('#app .card h2')].find((x) => x.textContent.trim() === 'Avisos'), r = h && h.getBoundingClientRect();
                 return !!r && r.top >= 0 && r.bottom <= innerHeight; }"""), f"{wid}: o cartão à vista")

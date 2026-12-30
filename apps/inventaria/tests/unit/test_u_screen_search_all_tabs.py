@@ -20,11 +20,11 @@ class Screen1154(unittest.TestCase):
 
     def test_procurar_no_alto_com_o_abrir_tudo_ao_lado(self):
         self.assertIn('const search = searchField("pesq", "Procurar nas pesquisas", fold);', self.js)
-        self.assertIn('return html`<div class="mscreen pesq">${search}${query ? "" : bar}${keyed(', self.js)
+        self.assertIn('return html`<div class="mscreen research">${search}${query ? "" : bar}${keyed(', self.js)
 
     def test_procurando_as_listas_de_todas_as_abas(self):
         self.assertIn('const query = hasSearch("pesq");', self.js)
-        self.assertIn('const panel = query ? html`<div class="more-panel pesq-tudo" id="pp" aria-label="${researchName()}">${researchLists(T)}</div>`', self.js)
+        self.assertIn('const panel = query ? html`<div class="more-panel research-everything" id="pp" aria-label="${researchName()}">${researchLists(T)}</div>`', self.js)
         for f in ("researchNewsLists()", "researchRecList()", "researchPairList()"):
             self.assertIn(f, self.js[self.js.index("function researchLists(T) {"):][:400])
         # o primeiro caractere e o campo vazio de novo desenham a tela; o X também; o load_research carrega as três
@@ -35,7 +35,7 @@ class Screen1154(unittest.TestCase):
         self.assertIn('const tabs = hasSearch("pesq") ? researchTabs().map(([k]) => k) : [researchTab(base.tab)];', self.js)
 
     def test_linha_por_linha_e_sem_a_busca_de_cada_lista(self):
-        self.assertIn('for (const sec of $$("#view #pp.pesq-tudo > section.panel")) {', self.js)
+        self.assertIn('for (const sec of $$("#view #pp.research-everything > section.panel")) {', self.js)
         self.assertIn('const lis = $$(".nlist > li[data-busca]", sec);', self.js)
         self.assertNotIn('k === "pesq" ? $$("#pp > section.panel")', self.js)
         for stale in ("buscaHtml(", "filtraBusca(", "newsAppsBusca", "NEWS_BUSCA", 'data-input="news-apps-busca"'):

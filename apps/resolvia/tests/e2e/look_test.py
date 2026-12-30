@@ -52,7 +52,7 @@ async def run(app):
                 if app == "resolvia":  # ResolvIA 2.37: Mais is a menu; Aparência is in Configurações
                     await root.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(400)
                 await root.locator(".more-tabs button", has_text="Aparência").click(); await pg.wait_for_timeout(500)
-                heads = [h.strip() for h in await root.locator(".mais-head h2").all_inner_texts()]
+                heads = [h.strip() for h in await root.locator(".more-head h2").all_inner_texts()]
                 if scheme == "dark":
                     check(heads == ["Tema", "Cor do módulo"], f"{name}: Aparência headings ({heads})")
                     labels = [t.strip() for t in await root.locator(".seg.themes button").all_inner_texts()]
@@ -80,7 +80,7 @@ async def run(app):
                 await pg.screenshot(path=f"{SP}/shots/look-{app}-{scheme}.png")
                 if app == "cronologia" and scheme == "dark":
                     await root.locator(".more-tabs button", has_text="Opções").click(); await pg.wait_for_timeout(500)
-                    oh = [h.strip() for h in await root.locator(".mais-head h2").all_inner_texts()]
+                    oh = [h.strip() for h in await root.locator(".more-head h2").all_inner_texts()]
                     check(oh == ["Novo", "Semana"], f"CronologIA: Opções tab with Novo and Semana ({oh})")
                     await root.locator(".week-seg button", has_text="Segunda").click(); await pg.wait_for_timeout(500)
                     check(stored().get("week_start") == 1, "CronologIA: week start saved from Opções")

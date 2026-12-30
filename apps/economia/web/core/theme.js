@@ -16,7 +16,7 @@ appliesTheme(ui.tema || 'auto');  // o tema vale só no aparelho e começa em Si
 // nomes de antes: os da paleta da família; uma cor que não está nela vira a mais próxima (Magenta é Rosa)
 var STALE_COLORS = {amarelo:'ouro', roxo:'lilas', magenta:'rosa', cinza:'grafite'};
 export function paletteColor(c){ c = STALE_COLORS[c] || c; return PALETTE.some(function(x){ return x.id === c; }) ? c : ''; }
-export function applyColor(c){ document.documentElement.setAttribute('data-cor', paletteColor(c) || 'verde'); }
+export function applyColor(c){ document.documentElement.setAttribute('data-color', paletteColor(c) || 'verde'); }
 export function cssColor(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 export function dayColorOn(){ return ui.corDia !== false; }
 export function currentColor(){ return dayColorOn() ? dayColor() : (paletteColor(ui.cor) || 'verde'); }
@@ -26,7 +26,7 @@ export var colorDay = numberOfDay();
 export function setColorDay(v) { return (colorDay = v); }
 function checksDayColor(){
   if (!dayColorOn() || numberOfDay() === colorDay) return;
-  colorDay = numberOfDay(); applyColor(currentColor()); if ($('cores')) renderColors();
+  colorDay = numberOfDay(); applyColor(currentColor()); if ($('colors')) renderColors();
 }
 setInterval(checksDayColor, 60000);
 window.addEventListener('focus', checksDayColor);

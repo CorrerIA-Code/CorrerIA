@@ -54,7 +54,7 @@ export function usageExample() {
 }
 const LAST_ARROW = html`<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
 const LAST_CLOCK = html`<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CLOCK)}</svg>`;
-export const USAGE_APP = { grade: "uso-tiles", quadro: "uso-tile", rotulo: "k", nota: "uso-nota", mil: thousandTokens, num: int, toque: (d) => ({ "data-usage-day": d }),
+export const USAGE_APP = { grade: "usage-tiles", quadro: "usage-tile", rotulo: "k", nota: "usage-remark", mil: thousandTokens, num: int, toque: (d) => ({ "data-usage-day": d }),
   ic: (n) => ({ seta: LAST_ARROW, relogio: LAST_CLOCK })[n] || ic({ info: "info", carteira: "wallet" }[n], "sm") };
 export const usageName = (k) => `InventarIA: ${USAGE_KIND[k] || k}`;
 const USAGE_GROUP_BY = [["linha", "Tipo e IA", "checks"], ["tipo", "Tipo", "layers"], ["ia", "IA", "spark"]];
@@ -65,9 +65,9 @@ function monthCost(u) {
   const kinds = Object.entries((u.month && u.month.custo_tipos) || {});
   const kept = LS.get("inv-uso-por", "linha"), by = USAGE_GROUP_BY.some(([k]) => k === kept) ? kept : "linha";
   const shut = LS.get("inv-uso-por-fechado", false) === true, nameBy = USAGE_GROUP_BY.find(([k]) => k === by)[1];
-  const group = kinds.length ? html`<div class="alto-lista uso-agrupar"><div class="agrupar${shut ? " fechado" : ""}">
-      <button type="button" class="agrupar-l" id="uso-por-l" data-uso-dobra aria-expanded="${!shut}">${ic("layers", "sm")}<span>Agrupar por</span>${shut ? html`<span class="agrupar-val">· ${nameBy}</span>` : ""}${ic("chev", "sm seta")}</button>
-      <div class="seg agrupar-seg" role="group" aria-labelledby="uso-por-l" style="--n:${USAGE_GROUP_BY.length}" ?hidden=${shut}>${USAGE_GROUP_BY.map(([k, n, i]) => html`<button type="button" data-uso-por="${k}" aria-pressed="${by === k}">${ic(i, "sm")}<span>${n}</span></button>`)}</div></div></div>` : "";
+  const group = kinds.length ? html`<div class="upper-list usage-grouping"><div class="grouping${shut ? " is-closed" : ""}">
+      <button type="button" class="grouping-l" id="usage-by-l" data-uso-dobra aria-expanded="${!shut}">${ic("layers", "sm")}<span>Agrupar por</span>${shut ? html`<span class="grouping-val">· ${nameBy}</span>` : ""}${ic("chev", "sm arrow")}</button>
+      <div class="seg grouping-seg" role="group" aria-labelledby="usage-by-l" style="--n:${USAGE_GROUP_BY.length}" ?hidden=${shut}>${USAGE_GROUP_BY.map(([k, n, i]) => html`<button type="button" data-uso-por="${k}" aria-pressed="${by === k}">${ic(i, "sm")}<span>${n}</span></button>`)}</div></div></div>` : "";
   return usageCost(v, usageCostRows(kinds, usageName, by), { meio: group });
 }
 // a IA de cada uso, como no servidor (a de fotos e a de pesquisar, vazias, são a de conversar). A busca com fonte (o Manual e recall) entra no uso

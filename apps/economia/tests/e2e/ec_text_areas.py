@@ -46,7 +46,7 @@ async def main():
         await pg.goto(URL)
         await waits(pg, "() => !document.getElementById('banner').hidden")
         await new_entry(pg)
-        await pg.click("#textoBtn")
+        await pg.click("#text-btn")
         await pg.locator("#fotoTxt").evaluate("(t) => t.scrollIntoView({block: 'center'})")
         before = await pull(pg, pg.locator("#fotoTxt"))
         await pg.wait_for_timeout(700)
@@ -60,7 +60,7 @@ async def main():
         await pg.goto(URL)
         await waits(pg, "() => !document.getElementById('banner').hidden")
         await new_entry(pg)
-        await pg.click("#textoBtn")
+        await pg.click("#text-btn")
         check(await pg.locator("#fotoTxt").evaluate("(t) => t.style.resize") == "vertical" and pg.errors == [],
               f"sem o ResizeObserver (um navegador antigo), o campo ainda aumenta pelo canto ({pg.errors})")
         await b.close()

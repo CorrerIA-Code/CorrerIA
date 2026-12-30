@@ -27,9 +27,9 @@ import { S, api, readJSON } from "./state.js";
 // aberta no computador também dispara o toggle, e ficava aberta no celular sem ninguém ter tocado nela
 function rememberList(d) {
   const has = c => d.classList.contains(c), opened = !d.open;
-  if (has('uso-onde')) S.usoOndeAberto = opened;  // A dobra das notas
-  else if (has('uso-ult')) S.usoAberto = opened;
-  else if (has('nov-fora')) S.novForaAberto = opened;
+  if (has('usage-where')) S.usoOndeAberto = opened;  // A dobra das notas
+  else if (has('usage-last')) S.usoAberto = opened;
+  else if (has('news-outside')) S.novForaAberto = opened;
 }
 document.addEventListener('click', ev => {
   const title = ev.target.closest('details > summary');
@@ -42,24 +42,24 @@ document.addEventListener('click', ev => {
   const field = ev.target.closest('[data-campo]');
   if (field) {
     ev.preventDefault();
-    const F = new Set(readJSON('odisseia-campos', [])), k = field.dataset.campo, came = !!(S.folha && S.folha.nov && field.closest('.nov-campo'));
+    const F = new Set(readJSON('odisseia-campos', [])), k = field.dataset.campo, came = !!(S.folha && S.folha.nov && field.closest('.news-field'));
     if (came) S.folha.nov = false;
     if (F.has(k) && !came) F.delete(k); else F.add(k);
     stash('odisseia-campos', JSON.stringify([...F]));
     noSkip(`[data-campo="${CSS.escape(k)}"]`, render);
     return;
   }
-  const fold = ev.target.closest('[data-dobra]');
+  const fold = ev.target.closest('[data-fold]');
   if (fold) {
-    const F = closedList(), k = fold.dataset.dobra;
+    const F = closedList(), k = fold.dataset.fold;
     if (F.has(k)) F.delete(k); else F.add(k);
     stash('odisseia-fechadas', JSON.stringify([...F]));
-    noSkip(`[data-dobra="${CSS.escape(k)}"]`, render);
+    noSkip(`[data-fold="${CSS.escape(k)}"]`, render);
   }
 });
 document.addEventListener('contextmenu', ev => {
-  const b = ev.target.closest && ev.target.closest('#app .linha-tit .tit[data-a="abrir"]');
-  if (!b || S.sel || !b.closest('.lista-g').querySelector('[data-a="sel-comecar"]')) return;  // O Selecionar fica na linha de cima, fora dos cartões dos grupos
+  const b = ev.target.closest && ev.target.closest('#app .line-heading .heading[data-a="abrir"]');
+  if (!b || S.sel || !b.closest('.list-g').querySelector('[data-a="sel-comecar"]')) return;  // O Selecionar fica na linha de cima, fora dos cartões dos grupos
   ev.preventDefault();
   try { navigator.vibrate && navigator.vibrate(12); } catch { /* sem vibração */ }
   S.sel = new Set([b.dataset.id]);
@@ -67,18 +67,18 @@ document.addEventListener('contextmenu', ev => {
   render();
 });
 document.addEventListener('keydown', ev => {
-  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[data-dobra]')) { ev.preventDefault(); ev.target.click(); }
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[data-fold]')) { ev.preventDefault(); ev.target.click(); }
   if (ev.key === 'Escape' && S.folha && !(window.__selectSheet && window.__selectSheet.isOpen())) { if (S.sair) { S.sair = false; render(); } else storeClose(); }
   // a Conversa: com teclado de verdade, o Enter envia; no celular, é uma linha nova (o botão envia), como nos outros apps
-  if (ev.key === 'Enter' && !ev.shiftKey && ev.target.id === 'conv-texto' && !onCellphone() && !ev.isComposing) { ev.preventDefault(); sendConversation(); }
+  if (ev.key === 'Enter' && !ev.shiftKey && ev.target.id === 'conv-text' && !onCellphone() && !ev.isComposing) { ev.preventDefault(); sendConversation(); }
   if (ev.key === 'Enter' && !ev.shiftKey && ev.target.id === 'mem-texto') { ev.preventDefault(); ACTIONS['mem-add'](); }
   if (ev.key === 'Enter' && !ev.shiftKey && ev.target.id === 'perg-nova') { ev.preventDefault(); ACTIONS['perg-add'](); }
-  if (ev.key === 'Enter' && !ev.shiftKey && ev.target.classList && ev.target.classList.contains('perg-txt')) { ev.preventDefault(); ev.target.blur(); }
-  if (ev.key === 'Enter' && ev.target.id === 'f-chave') { ev.preventDefault(); ACTIONS['chave-salvar']($('[data-a="chave-salvar"]')); }
+  if (ev.key === 'Enter' && !ev.shiftKey && ev.target.classList && ev.target.classList.contains('question-txt')) { ev.preventDefault(); ev.target.blur(); }
+  if (ev.key === 'Enter' && ev.target.id === 'f-key') { ev.preventDefault(); ACTIONS['chave-salvar']($('[data-a="chave-salvar"]')); }
   if (ev.key === 'Enter' && ev.target.id === 'f-gb') { ev.preventDefault(); ACTIONS['gb-salvar']($('[data-a="gb-salvar"]')); }
-  if (ev.key === 'Enter' && (ev.target.id === 'f-pagina' || ev.target.id === 'f-paginas')) { ev.preventDefault(); ACTIONS.pagina(); }
+  if (ev.key === 'Enter' && (ev.target.id === 'f-page' || ev.target.id === 'f-pages')) { ev.preventDefault(); ACTIONS.pagina(); }
   if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.cada) { ev.preventDefault(); ev.target.blur(); }  // Sair do campo grava
-  if (ev.key === 'Enter' && ev.target.id === 'f-igdb-segredo') { ev.preventDefault(); ACTIONS['igdb-salvar']($('[data-a="igdb-salvar"]')); }
+  if (ev.key === 'Enter' && ev.target.id === 'f-igdb-secret') { ev.preventDefault(); ACTIONS['igdb-salvar']($('[data-a="igdb-salvar"]')); }
   if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.loja) { ev.preventDefault(); ACTIONS['loja-conectar']($(`[data-a="loja-conectar"][data-v="${ev.target.dataset.loja}"]`)); }
   if (ev.key === 'Enter' && ev.target.id === 'f-itad') { ev.preventDefault(); ACTIONS['itad-salvar']($('[data-a="itad-salvar"]')); }
   // o nome da categoria: um campo de uma linha só, o Enter salva
@@ -95,16 +95,16 @@ document.addEventListener('input', ev => {
     return;
   }
   if (ev.target.dataset && ev.target.dataset.cada) { eachWrote(ev.target); return; }  // O Outro do Conferir a cada
-  if (id === 'sorte-min') {  // O Outro do Tempo, em minutos
+  if (id === 'lucky-min') {  // O Outro do Tempo, em minutos
     const o = S.sorte;
     o.txt = ev.target.value.replace(/\D/g, '');
     o.min = luckIsValid(o.txt) ? +o.txt : 0;
     luckChanged();
     return;
   }
-  if (id === 'lado-q') { setSIDEQ(ev.target.value); filterSide(); }  // O Procurar das Categorias, na barra do lado
-  if (id === 'b-texto') { S.busca.texto = ev.target.value; render(); }
-  if (id === 'v-texto') { S.vtexto = ev.target.value; render(); }
+  if (id === 'side-q') { setSIDEQ(ev.target.value); filterSide(); }  // O Procurar das Categorias, na barra do lado
+  if (id === 'b-text') { S.busca.texto = ev.target.value; render(); }
+  if (id === 'v-text') { S.vtexto = ev.target.value; render(); }
   if (id === 'f-notas') { const t = S.folha && S.e.titulos.find(x => x.id === S.folha.id); if (t) writeNote(t, ev.target.value); }
   if (id === 'add-q') { S.add.q = ev.target.value; searchTMDB(); }
   if (id === 'add-colar-txt' && S.add) S.add.colar = ev.target.value;
@@ -113,7 +113,7 @@ document.addEventListener('input', ev => {
   if (ev.target.dataset.mao && S.mao) S.mao[ev.target.dataset.mao] = ev.target.value;
   if (id === 'perg-nova' && S.ch.editando) S.ch.editando.rascunho = ev.target.value;
   if (ev.target.dataset && ev.target.dataset.edI != null && S.ch.editando) S.ch.editando.lista[Number(ev.target.dataset.edI)] = ev.target.value;
-  if (id === 'conv-texto') {  // o botão troca entre o Falar e o Enviar quando o campo fica vazio ou não
+  if (id === 'conv-text') {  // o botão troca entre o Falar e o Enviar quando o campo fica vazio ou não
     const before = !S.ch.texto.trim();
     S.ch.texto = ev.target.value;
     if (before !== !S.ch.texto.trim()) renderDialogWindow();
@@ -123,7 +123,7 @@ document.addEventListener('input', ev => {
 // o foco ao campo, e aí ela não saiu
 document.addEventListener('focusout', ev => {
   const k = ev.target.dataset && ev.target.dataset.cada;
-  if (k) setTimeout(() => { const c = $('#cada-' + k); if (S.cada[k] && !(c && c === document.activeElement)) eachWrite(k, true); }, 200);
+  if (k) setTimeout(() => { const c = $('#every-' + k); if (S.cada[k] && !(c && c === document.activeElement)) eachWrite(k, true); }, 200);
 });
 /* A tela desenhada de novo enquanto a pessoa escolhe o arquivo (a lista acabou de abrir, outro aparelho mudou algo) troca o <input>, e o «change» do
    antigo não chegava ao documento: a foto escolhida se perdia. O próprio <input> avisa */
@@ -137,8 +137,8 @@ function fieldChanged(ev) {
     render();
     return;
   }
-  if (id === 'cod-foto' && ev.target.files && ev.target.files[0]) { readPhoto(ev.target.files[0]); ev.target.value = ''; return; }
-  if ((id === 'add-ler-foto' || id === 'mao-foto-arquivo') && ev.target.files && ev.target.files[0]) {  // A foto diminuída, como na Conversa
+  if (id === 'code-photo' && ev.target.files && ev.target.files[0]) { readPhoto(ev.target.files[0]); ev.target.value = ''; return; }
+  if ((id === 'add-read-photo' || id === 'mao-foto-arquivo') && ev.target.files && ev.target.files[0]) {  // A foto diminuída, como na Conversa
     const file = ev.target.files[0], url = URL.createObjectURL(file), img = new Image();
     ev.target.value = '';
     img.onload = () => {
@@ -177,15 +177,15 @@ function fieldChanged(ev) {
       render();
     }).catch(err => toast(err.message));
   }
-  if (id === 'conv-foto-arquivo' && ev.target.files[0]) { readPhotoList(Array.from(ev.target.files)); ev.target.value = ''; }
-  if (id === 'ass-arquivo' && ev.target.files[0]) {
+  if (id === 'conv-photo-file' && ev.target.files[0]) { readPhotoList(Array.from(ev.target.files)); ev.target.value = ''; }
+  if (id === 'watched-file' && ev.target.files[0]) {
     const r = new FileReader();
     r.onload = () => readSubs({ arquivo: String(r.result).split(',')[1] || '' });
     r.onerror = () => toast('Não consegui ler o arquivo.');
     r.readAsDataURL(ev.target.files[0]);
     ev.target.value = '';
   }
-  if (id === 'dados-arquivo' && ev.target.files[0]) {
+  if (id === 'data-file' && ev.target.files[0]) {
     const f = ev.target.files[0], r = new FileReader();
     r.onload = () => { S.importar = { nome: f.name, b64: String(r.result).split(',')[1] || '' }; render(); };
     r.readAsDataURL(f);

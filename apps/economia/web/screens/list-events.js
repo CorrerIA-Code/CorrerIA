@@ -54,7 +54,7 @@ $('wish').addEventListener('click', function(e){
     save(ie.escolha ? 'Escolhido: ' + G[ie.escolha.rede].nome + ' para ' + ie.produto : 'Escolha desfeita');
     everything(); return;
   }
-  if (b.classList.contains('corr-btn')){ swapName(b.dataset.de, b.dataset.para); return; }
+  if (b.classList.contains('fix-btn')){ swapName(b.dataset.de, b.dataset.para); return; }
   if (b.dataset.qtd != null){
     var iq = state.lista[Number(b.dataset.qtd)]; if (!iq) return;
     var nq = Math.max(1, Math.min(99, qtyOf(iq) + Number(b.dataset.d)));
@@ -151,20 +151,20 @@ $('wish').addEventListener('click', function(e){
     });
   }
 });
-$('limpar').addEventListener('click', function(){
+$('clear').addEventListener('click', function(){
   var n = state.lista.filter(inCurrentList).length; if (!n) return;
-  $('limparTxt').textContent = 'Tirar ' + (n === 1 ? 'o item' : 'os ' + n + ' itens') + (listsOn() ? ' de Nenhuma? ' : ' da lista? ') + (n === 1 ? 'Ele fica' : 'Eles ficam') + ' no Histórico, com as compras.' + (state.sync.ativo ? ' A lista do Home Assistant não muda.' : '');
-  $('limparConf').hidden = false; $('limparLinha').hidden = true; $('limparSim').focus();
+  $('clear-txt').textContent = 'Tirar ' + (n === 1 ? 'o item' : 'os ' + n + ' itens') + (listsOn() ? ' de Nenhuma? ' : ' da lista? ') + (n === 1 ? 'Ele fica' : 'Eles ficam') + ' no Histórico, com as compras.' + (state.sync.ativo ? ' A lista do Home Assistant não muda.' : '');
+  $('clear-confirm').hidden = false; $('clear-line').hidden = true; $('clear-yes').focus();
 });
-$('mandarLista').addEventListener('click', sendList);
-$('limparNao').addEventListener('click', function(){ $('limparConf').hidden = true; $('limparLinha').hidden = false; });
-$('limparSim').addEventListener('click', function(){
+$('send-list').addEventListener('click', sendList);
+$('clear-no').addEventListener('click', function(){ $('clear-confirm').hidden = true; $('clear-line').hidden = false; });
+$('clear-yes').addEventListener('click', function(){
   // A lista só sai depois da cópia: com o servidor ocupado, a mudança chegava antes, e a cópia guardava a lista já vazia
   var yes = this; if (yes.disabled) return;
   travar(yes);
   storeVersion('limpar').catch(function(){}).then(function(){
     yes.disabled = false;
-    $('limparConf').hidden = true;
+    $('clear-confirm').hidden = true;
     // O Desfazer no aviso, como nas outras (ficava na janela Novo item, fechada, onde ninguém via)
     changeList(function(){
       goesToHistory(state.lista.filter(inCurrentList));

@@ -20,8 +20,8 @@ DIALOGS = [
     ("item-novo", "#/c/escritorio", add, "#f-name"),
     ("bem-novo", "#/bens", '.mscreen [data-act="item-new"]', "#f-name"),
     ("consumivel-novo", "#/consumiveis", ".tabbar .plus:visible, .top-actions [data-act='add-menu']:visible", "#f-name"),
-    ("odiar", "#/amados", "#view [data-act='odiar-nova']", "#od-nome"),  # Amados e odiados, sem nenhum
-    ("amar", "#/amados", ".tabbar .plus:visible, .top-actions [data-act='amar-nova']:visible", "#od-nome"),  # O Amar marca ou produto
+    ("odiar", "#/amados", "#view [data-act='odiar-nova']", "#hated-name"),  # Amados e odiados, sem nenhum
+    ("amar", "#/amados", ".tabbar .plus:visible, .top-actions [data-act='amar-nova']:visible", "#hated-name"),  # O Amar marca ou produto
     ("editar-item", "#/i/esc-001", 'dialog.sheet [data-act="item-edit"].primary', "#f-name"),
     ("catalogar", "#/c/quarto", lambda pg: add(pg, "catalog"), '[data-ct="upload"]'),
     ("falar", "#/", ".mic-top", ".voice"),
@@ -42,8 +42,8 @@ DIALOGS = [
     ("alterar-varios", "#/buscar", ['[data-act="sel-start"]', '[data-act="sel-toggle"]', '.selbar [data-act="sel-change"]'], "dialog.modal [data-bk]"),
     ("juntar", "#/c/sala", ['#zones [data-act="sel-start"]', "#zones .irow.selr >> nth=0", "#zones .irow.selr >> nth=1", '#zones [data-act="sel-juntar"]'], ".jt .pk.on"),
     ("terminar-conferencia", "#/c/varanda/conferir", '[data-act="conf-terminar"]', '[data-r="aqui"]'),
-    ("ordem-cartoes", "#/graficos", '#view [data-act="graf-ordem"]', "dialog .ord-lista li"),  # Gráficos › Ordem dos cartões
-    ("ler-codigo", "#/consumiveis", [".tabbar .plus:visible, .top-actions [data-act='add-menu']:visible", '[data-ed="codigo"]'], "#cod-txt"),
+    ("ordem-cartoes", "#/graficos", '#view [data-act="graf-ordem"]', "dialog .ord-list li"),  # Gráficos › Ordem dos cartões
+    ("ler-codigo", "#/consumiveis", [".tabbar .plus:visible, .top-actions [data-act='add-menu']:visible", '[data-ed="codigo"]'], "#code-txt"),
     ("etiqueta", "#/c/cozinha", tag, "[data-etq-ok]"),
     ("etiqueta-de-encostar", "#/c/cozinha", '.rhead-acts [data-act="touch-tag"]', "[data-tag-hint]"),
     ("conserto", "#/i/sal-007", 'dialog.sheet [data-act="conserto"]', "[data-cst] .kpi"),
@@ -65,7 +65,7 @@ CHECK = """() => {
   for (const b of scope.querySelectorAll('.btn, button')) {
     if (!b.offsetParent || b.closest('.tabbar, .strip, .wgrid, .more-tabs, .seg')) continue;
     const cs = getComputedStyle(b);
-    b.classList.add('sc-mede'); const larga = b.scrollWidth > b.clientWidth + 2; b.classList.remove('sc-mede'); // 1.222.0: sem a área do toque (o ::before solto), que passa do botão pequeno
+    b.classList.add('choice-measure'); const larga = b.scrollWidth > b.clientWidth + 2; b.classList.remove('choice-measure'); // 1.222.0: sem a área do toque (o ::before solto), que passa do botão pequeno
     if (cs.overflow === 'visible' && larga && b.clientWidth > 0) bad.push('texto do botão cortado: ' + b.textContent.trim().slice(0, 30));
     const br = b.getBoundingClientRect();
     if (br.width && (br.right > innerWidth + 1 || br.left < -1)) bad.push('botão fora da tela: ' + b.textContent.trim().slice(0, 30));
@@ -87,14 +87,14 @@ CHECK = """() => {
     const h = sec.querySelector(':scope > h2');
     if (!h || !h.querySelector('.sec-ic')) bad.push('seção sem o cabeçalho com ícone: ' + (sec.id || sec.className));
   }
-  for (const b of document.querySelectorAll('.opts:not(.cats):not(.bk-lista):not(.versions) > li > .ot > b')) {
+  for (const b of document.querySelectorAll('.opts:not(.cats):not(.bk-list):not(.versions) > li > .ot > b')) {
     if (b.offsetParent && !b.querySelector('.ot-ic, .status')) bad.push('linha sem ícone: ' + b.textContent.trim().slice(0, 30));
   }
   for (const b of scope.querySelectorAll('.btn, button.chip, .toast button')) {
     if (!b.offsetParent || !b.textContent.trim() || b.querySelector('svg, .spin')) continue;
     bad.push('botão sem ícone: ' + b.textContent.trim().slice(0, 30));
   }
-  for (const li of document.querySelectorAll('.opts:not(.cats):not(.bk-lista):not(.versions) > li')) {
+  for (const li of document.querySelectorAll('.opts:not(.cats):not(.bk-list):not(.versions) > li')) {
     if (li.offsetParent && parseFloat(getComputedStyle(li).borderBottomWidth) > 0) { bad.push('linha entre as opções: ' + li.textContent.trim().slice(0, 30)); break; }
   }
   for (const l of document.querySelectorAll('.opts, .nlist')) {
@@ -110,7 +110,7 @@ CHECK = """() => {
   const tb = document.querySelector('#view .tabs-wrap > .more-tabs');
   if (tb && tb.offsetParent) {
     const w = tb.parentElement, mais = tb.scrollWidth > tb.clientWidth + 2;
-    if (mais !== (w.classList.contains('tem-dir') || w.classList.contains('tem-esq'))) bad.push('abas: a seta não bate com o que cabe (' + w.className + ')');
+    if (mais !== (w.classList.contains('has-right') || w.classList.contains('has-left'))) bad.push('abas: a seta não bate com o que cabe (' + w.className + ')');
   }
   // 1.60.0 (o padrão do GerencIA): cada seção principal num cartão, com a borda e os cantos arredondados
   for (const sec of document.querySelectorAll('#view .more-panel > section.panel, #view .mscreen > section.panel')) {

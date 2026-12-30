@@ -35,16 +35,16 @@ class Choices(unittest.TestCase):
             self.assertIn("font-weight:500", r, sel)
             self.assertIn("color:var(--ink-2)", r, sel)
         self.assertIn("font-size:14px", rule_def(".pick"))
-        for sel in ('.seg button[aria-pressed="true"]', '.seg.temas button[aria-checked="true"]', '.pick[aria-pressed="true"]'):
+        for sel in ('.seg button[aria-pressed="true"]', '.seg.theme-list button[aria-checked="true"]', '.pick[aria-pressed="true"]'):
             self.assertIn("font-weight:600", rule_def(sel), sel)
         self.assertNotIn('.pick[aria-pressed="true"] span::before', P, "a marcada sem o ✓ escrito")
-        for sel in ('.seg button[aria-pressed="true"]', '.seg.temas button[aria-checked="true"]', '.pick[aria-pressed="true"]'):
+        for sel in ('.seg button[aria-pressed="true"]', '.seg.theme-list button[aria-checked="true"]', '.pick[aria-pressed="true"]'):
             r = rule_def(sel)
             self.assertIn("background:var(--accent)", r, sel)
             self.assertIn("color:var(--on-accent)", r, sel)
             self.assertNotIn("box-shadow", r, sel)
-        self.assertNotIn('.seg.vis-lista button[aria-pressed="true"]{background:var(--surface)', P)
-        self.assertNotIn('.seg.temas button[aria-checked="true"]{background:color-mix', P)
+        self.assertNotIn('.seg.vis-list button[aria-pressed="true"]{background:var(--surface)', P)
+        self.assertNotIn('.seg.theme-list button[aria-checked="true"]{background:color-mix', P)
 
     def test_as_grades_esticam_ate_a_borda(self):
         self.assertIn("repeat(auto-fit,", rule_def(".picks"))
@@ -55,15 +55,15 @@ class Choices(unittest.TestCase):
 class Brand(unittest.TestCase):
     def test_o_alto_e_a_barra_lateral_levam_ao_agora(self):
         attrs = 'tabindex="-1" aria-label="EconomIA: ir para o Agora" title="Agora"'
-        self.assertEqual(P.count('<button type="button" class="brand marca" data-acao="agora" ' + attrs + '>'), 2, "no alto da página e no nome desenhado de novo (o #hello)")
-        self.assertIn('<div class="side-alto"><button type="button" class="side-brand marca" data-lado="lista" ' + attrs + ">", P)
+        self.assertEqual(P.count('<button type="button" class="brand brand-mark" data-acao="agora" ' + attrs + '>'), 2, "no alto da página e no nome desenhado de novo (o #hello)")
+        self.assertIn('<div class="side-upper"><button type="button" class="side-brand brand-mark" data-lado="lista" ' + attrs + ">", P)
         self.assertIn("else if (a === 'agora'){ goTo('lista');", P)
         self.assertNotIn('<span class="brand">', P)
         self.assertNotIn('<div class="side-brand">', P)
 
     def test_o_botao_nao_muda_o_desenho(self):
-        # Só na marca (.brand e .side-brand), para não tirar a borda do .loja-btn.marca (Entrega aqui)
-        r = rule_def("button.brand.marca,button.side-brand.marca")
+        # Só na marca (.brand e .side-brand), para não tirar a borda do .store-btn.brand-mark (Entrega aqui)
+        r = rule_def("button.brand.brand-mark,button.side-brand.brand-mark")
         self.assertIn("background:none", r)
         self.assertIn("border:0", r)
         self.assertNotIn("font", r)

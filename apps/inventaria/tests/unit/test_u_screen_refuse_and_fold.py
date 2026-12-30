@@ -49,11 +49,11 @@ class Screen1137(unittest.TestCase):
 
     def test_o_fundo_cinza_das_buscas(self):
         self.assertIn('.input[type="search"] { background: var(--surface-2); border-radius: var(--r); }', self.css)
-        self.assertRegex(self.css, r"\.side-busca \{[^}]*border: 1px solid var\(--field-line\); border-radius: var\(--r\);[^}]*background: var\(--surface-2\);")
+        self.assertRegex(self.css, r"\.side-search \{[^}]*border: 1px solid var\(--field-line\); border-radius: var\(--r\);[^}]*background: var\(--surface-2\);")
         self.assertNotIn(".homesearch", self.css, "1.216.0: a busca do Agora com o desenho das outras")
 
     def test_os_campos_obrigatorios(self):
-        for field in ('id="vd-valor"', 'id="cn-name"', 'id="tn-nome"', 'id="f-name"', 'id="rn-name"', 'id="re-name"'):
+        for field in ('id="sale-form-value"', 'id="cn-name"', 'id="tn-nome"', 'id="f-name"', 'id="rn-name"', 'id="re-name"'):
             with self.subTest(campo=field):
                 m = re.search(r"<(?:input|textarea)[^>]*%s[^>]*>" % re.escape(field), self.js)
                 self.assertIsNotNone(m)
@@ -103,7 +103,7 @@ console.log(JSON.stringify({ r, pc: pc.feito, cel: cel.feito, fora: fora.feito, 
         js += """const attrs = {};
 const b = { classList: { contains: () => false }, hidden: true, title: '', innerHTML: '', getAttribute: (k) => (k in attrs ? attrs[k] : null), setAttribute: (k, v) => (attrs[k] = String(v)), hasAttribute: (k) => k in attrs };
 const h = { getAttribute: () => 'true', hasAttribute: () => true, getClientRects: () => [1] };
-ctx.window.dobrarTudo.rotular({ querySelectorAll: (sel) => (sel === '.dobrar-tudo' ? [b] : [h, h]) });
+ctx.window.dobrarTudo.rotular({ querySelectorAll: (sel) => (sel === '.fold-all-button' ? [b] : [h, h]) });
 console.log(JSON.stringify({ tab: attrs.tabindex, hidden: b.hidden }));
 """
         self.assertEqual(node(js), {"tab": "-1", "hidden": False})

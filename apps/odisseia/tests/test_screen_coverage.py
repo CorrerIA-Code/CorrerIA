@@ -24,15 +24,15 @@ class Cob(unittest.TestCase):
         pg.tap("#nav [data-v=mais]")
         pg.tap("[data-a=ir-categorias]")
         pg.tap("#cat-filme [data-a=cat-abrir]")
-        pg.wait_for_selector(".folha #cat-nome")
+        pg.wait_for_selector(".page-sheet #cat-nome")
         pg.wait_for_timeout(1200)
-        pg.tap(".folha [data-a=cat-salvar]")
+        pg.tap(".page-sheet [data-a=cat-salvar]")
         pg.wait_for_selector("#cat-nome[aria-invalid=true]")
         self.assertNotEqual(pg.evaluate("document.activeElement && document.activeElement.id"), "cat-nome", "no celular, nunca o foco")
         # fora da tela: a rolagem até ele
         pg.evaluate("""() => { const c = document.querySelector('#cat-nome'); c.removeAttribute('aria-invalid');
             c.style.position = 'fixed'; c.style.top = '5000px'; }""")
-        pg.tap(".folha [data-a=cat-salvar]")
+        pg.tap(".page-sheet [data-a=cat-salvar]")
         pg.wait_for_selector("#cat-nome[aria-invalid=true]")
         # o foco que o app tenta pôr sozinho, sem toque no campo, não vale
         pg.evaluate("document.activeElement && document.activeElement.blur()")

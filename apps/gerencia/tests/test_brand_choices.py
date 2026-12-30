@@ -49,18 +49,18 @@ class Choices(unittest.TestCase):
         self.assertNotRegex(CSS, r"\.seg button\.on \{[^}]*box-shadow")
 
     def test_as_coloridas_ficam_cheias_na_cor_delas(self):
-        for cls, color in (("sai-on", "sai"), ("ent-on", "entra"), ("apo-on", "apo")):
-            self.assertIn(f"background: var(--{color})", rule_def(f".tipo-seg button.on.{cls}"))
-        self.assertIn("background: var(--terc)", rule_def(".dono-seg button.on.terc"))
+        for cls, color in (("out-on", "out"), ("incoming-on", "enter"), ("contribution-on", "contribution")):
+            self.assertIn(f"background: var(--{color})", rule_def(f".kind-seg button.on.{cls}"))
+        self.assertIn("background: var(--third)", rule_def(".owner-seg button.on.third"))
 
     def test_as_grades_esticam_ate_a_borda(self):
-        self.assertIn("repeat(auto-fit,", rule_def(".chips:not(.rola)"))
-        self.assertIn("background: var(--accent)", rule_def(".chips:not(.rola) > .chip.on"))
+        self.assertIn("repeat(auto-fit,", rule_def(".chips:not(.scroll)"))
+        self.assertIn("background: var(--accent)", rule_def(".chips:not(.scroll) > .chip.on"))
 
 
 class Brand(unittest.TestCase):
     def test_o_alto_e_a_barra_lateral_levam_ao_agora(self):
-        button = ('<button type="button" class="{} marca" data-a="tab" data-v="inicio" tabindex="-1" '
+        button = ('<button type="button" class="{} brand-mark" data-a="tab" data-v="inicio" tabindex="-1" '
                  'aria-label="GerencIA: ir para o Agora" title="Agora">${{appIcon()}}Gerenc<span>IA</span></button>')
         self.assertIn(button.format("brand"), APP)
         self.assertIn(button.format("side-brand").replace("Gerenc<span>IA</span>", "${SHORT ? '' : html`Gerenc<span>IA</span>`}"), APP)  # recolhida, só o ícone
@@ -69,7 +69,7 @@ class Brand(unittest.TestCase):
 
     def test_o_inicio_e_o_agora(self):
         self.assertIn("link('inicio', 'Agora', 'clock')", APP)
-        self.assertIn("button.marca { text-align: left;", CSS)
+        self.assertIn("button.brand-mark { text-align: left;", CSS)
 
 
 if __name__ == "__main__":

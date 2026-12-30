@@ -37,11 +37,11 @@ export const accessStyles = `
   #quem-abre > .seg:last-child, #quem-abre > .sub-box { margin-bottom: 12px; }
   #quem-abre .field { margin: 0; }
   #quem-abre .chip-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  #quem-abre .chip-row:not(.sc-linha) > .pick:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #quem-abre .chip-row:not(.choice-line) > .pick:last-child:nth-child(odd) { grid-column: 1 / -1; }
   #quem-abre .pick { justify-content: center; min-width: 0; min-height: 50px; padding: 6px; }
   #quem-abre .pick .i { flex: none; width: 17px; height: 17px; }
   #quem-abre .pick:disabled { opacity: 1; cursor: default; }
-  #quem-abre .nota { margin: 10px 0 0; color: var(--rv-muted); font-size: 13px; line-height: 1.45; }
+  #quem-abre .note-text { margin: 10px 0 0; color: var(--rv-muted); font-size: 13px; line-height: 1.45; }
 `;
 
 export const AccessMixin = (Base, app) =>
@@ -102,7 +102,7 @@ export const AccessMixin = (Base, app) =>
       const hdr = this._secHead("lock", "Quem abre este módulo");
       if (!A)
         return this._acessoErro
-          ? html`<div class="panel nao-veio" id="quem-abre">${hdr}<p>${this._acessoErro}</p><button type="button" class="btn outline" @click=${() => this._accessOf()}>${icon("rotate-cw")}Tentar de novo</button></div>`
+          ? html`<div class="panel did-not-come" id="quem-abre">${hdr}<p>${this._acessoErro}</p><button type="button" class="btn outline" @click=${() => this._accessOf()}>${icon("rotate-cw")}Tentar de novo</button></div>`
           : html`<div class="panel" id="quem-abre">${hdr}<div class="imp-loading" role="status"><span class="spin">${icon("loader-circle")}</span><span>Procurando os logins da casa…</span></div></div>`;
       const choice = (allItems, ic, name) =>
         html`<button type="button" class=${A.todos === allItems ? "on" : ""} aria-pressed=${A.todos === allItems ? "true" : "false"} @click=${() => this._accessAll(allItems)}>${icon(ic)}${name}</button>`;
@@ -112,11 +112,11 @@ export const AccessMixin = (Base, app) =>
         ${A.todos
           ? nothing
           : html`<div class="sub-box"><div class="field">
-              <span class="flabel" id="quem-abre-l">${icon("users", "lbl-ic")}Quem pode abrir</span>
-              <div class="chip-row" role="group" aria-labelledby="quem-abre-l">${A.logins.map(
+              <span class="flabel" id="who-opener-l">${icon("users", "lbl-ic")}Quem pode abrir</span>
+              <div class="chip-row" role="group" aria-labelledby="who-opener-l">${A.logins.map(
                 (u) => html`<button type="button" class="pick ${u.pode ? "on" : ""}" data-login=${u.id} aria-pressed=${u.pode ? "true" : "false"} ?disabled=${u.admin} @click=${() => this._accessWho(u)}>${icon(u.admin ? "lock" : "user-round")}<span>${u.nome}</span></button>`,
               )}</div>
-              <p class="nota">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p>
+              <p class="note-text">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p>
             </div></div>`}
       </div>`;
     }

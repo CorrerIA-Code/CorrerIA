@@ -89,7 +89,7 @@ export const DialogMixin = (Base) =>
       if (!this._dialog) return;
       this._dialog.hist = historyInMemory(win);
       // Sem a barra lateral, as caixas de escolha ficam no meio da página (o estilo é o do www/index.html)
-      if (win.document) win.document.documentElement.setAttribute("data-janela", "");
+      if (win.document) win.document.documentElement.setAttribute("data-window", "");
     }
 
     _dialogNotify(data) {

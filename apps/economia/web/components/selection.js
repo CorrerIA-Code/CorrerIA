@@ -25,24 +25,24 @@ function selMarked(){
 }
 function renderScreenSel(rep){ if (rep) renderRestock(); else renderList(); }
 export function renderSel(){
-  document.documentElement.classList.toggle('selecionando', !!SELL);
+  document.documentElement.classList.toggle('selection-on', !!SELL);
   $('selBar').hidden = !SELL;
   // Como no OdisseIA e no InventarIA, o X, quantos e o Todos ficam na linha de cima da lista, no lugar da contagem e do Selecionar; embaixo, só os
   // botões, sem o cartão em volta
-  var top = $('selTopo'), place = SELL && $(SELL.rep ? 'repBarra' : 'listaBarra');
+  var top = $('sel-top'), place = SELL && $(SELL.rep ? 'restock-bar' : 'list-bar');
   top.hidden = !SELL;
   if (place && top.previousElementSibling !== place) place.after(top);
-  var bar = $('selBar'), end = SELL && $(SELL.rep ? 'repLista' : 'wish');
+  var bar = $('selBar'), end = SELL && $(SELL.rep ? 'restock-items' : 'wish');
   if (end && bar.previousElementSibling !== end) end.after(bar);
   if (!SELL) return;
   var n = selMarked().length, allItems = n > 0 && arr(SELL.vis).every(function(k){ return SELL.sel[k]; });
   $('selN').textContent = n ? (n === 1 ? '1 selecionado' : n + ' selecionados') : 'Selecionar';
-  draw([IC_SEL.todos, allItems ? 'Nenhum' : 'Todos'], $('selTodos'));
+  draw([IC_SEL.todos, allItems ? 'Nenhum' : 'Todos'], $('sel-all'));
   if (SELL.rep){  // Na Reposição, só o Apagar
-    draw(html`<button type="button" class="ghost big perigo" id="selApagarRep" ?disabled=${!n}>${IC_SEL.apagar}Apagar</button>`, $('selAcoes'));
+    draw(html`<button type="button" class="ghost big risk" id="sel-delete-rep" ?disabled=${!n}>${IC_SEL.apagar}Apagar</button>`, $('sel-actions'));
     return;
   }
-  draw(html`<button type="button" class="ghost big" id="selComprei" ?disabled=${!n}>${IC_SEL.comprei}Comprei hoje</button><button type="button" class="btn" id="selAlterar" ?disabled=${!n}>${IC_SEL.alterar}${n ? 'Alterar ' + (n === 1 ? '1 item' : n + ' itens') : 'Alterar'}</button>`, $('selAcoes'));
+  draw(html`<button type="button" class="ghost big" id="sel-bought" ?disabled=${!n}>${IC_SEL.comprei}Comprei hoje</button><button type="button" class="btn" id="sel-edit" ?disabled=${!n}>${IC_SEL.alterar}${n ? 'Alterar ' + (n === 1 ? '1 item' : n + ' itens') : 'Alterar'}</button>`, $('sel-actions'));
 }
 /* O Alterar abre uma janela, como no OdisseIA e no InventarIA. Cada campo começa em Manter; as escolhas são botões com a borda, do mesmo tamanho,
    numa grade até a borda do campo, a escolhida cheia na cor do app; embaixo, o Tirar da lista (ou o Tirar desta lista) e o Salvar, do mesmo tamanho.
@@ -53,27 +53,27 @@ function altBody(){
   var alt = SELL.alt, otherOnes = state.listas.filter(function(l){ return l.id !== currentList(); });
   var labelText = currentList() ? 'Mover para a lista' : 'Pôr na lista';
   var bt = function(field, v, name, ic){ return html`<button type="button" data-selcampo="${field}" data-v="${v}" aria-pressed="${alt[field] === v}">${icPick(ic)}<span>${name}</span></button>`; };
-  return html`<div class="jn-form sel-alt"><div
-    class="jn-campo"><div class="jn-tit">${IC_WHERE}Onde comprar</div><div class="seg escolhas" data-sc-grade role="group" aria-label="Onde comprar">${
+  return html`<div class="window-form sel-alt"><div
+    class="window-field"><div class="window-heading">${IC_WHERE}Onde comprar</div><div class="seg choices" data-choice-grid role="group" aria-label="Onde comprar">${
       // Até 3 por linha
       bt('setor', '', 'Manter', IC_SAME)}${bt('setor', 'auto', 'Automático', T_IC.zap)}${
       Object.keys(DEPARTMENTS).map(function(s){ return bt('setor', s, DEPARTMENTS[s], IC_PICK[s]); })}</div></div>${
-    listsOn() && otherOnes.length ? html`<div class="jn-campo"><div class="jn-tit">${IC_L.lista}${labelText}</div><div class="seg escolhas" data-sc-grade role="group" aria-label="${labelText}">${
+    listsOn() && otherOnes.length ? html`<div class="window-field"><div class="window-heading">${IC_L.lista}${labelText}</div><div class="seg choices" data-choice-grid role="group" aria-label="${labelText}">${
       bt('lista', '', 'Manter', IC_SAME)}${otherOnes.map(function(l){ return bt('lista', l.id, l.nome, icList(l.id)); })}</div></div>` : ''}<div
-    class="row-form jn-acoes"><button type="button" class="ghost big perigo" id="selRemover">${IC_SEL.apagar}${currentList() ? 'Tirar desta lista' : 'Tirar da lista'}</button
-    ><button type="button" class="btn" id="selSalvar" disabled>${IC_SEL.salvar}Salvar</button></div></div>`;
+    class="row-form window-actions"><button type="button" class="ghost big risk" id="sel-remove">${IC_SEL.apagar}${currentList() ? 'Tirar desta lista' : 'Tirar da lista'}</button
+    ><button type="button" class="btn" id="sel-save" disabled>${IC_SEL.salvar}Salvar</button></div></div>`;
 }
 function openAlt(){
   var n = selMarked().length;
   if (!SELL || SELL.rep || !n) return;
   SELL.alt = {setor:'', lista:''};
   openDialog('Alterar ' + (n === 1 ? '1 item' : n + ' itens'), '', altBody(), function(e){ var b = e.target.closest('button'); if (b) selClick(b); });
-  draw(IC_SEL.alterar, $('jnIc'));
+  draw(IC_SEL.alterar, $('window-ic'));
   DLG.sel = true;
   DLG.aoFechar = function(){ if (SELL) SELL.alt = null; };
   DLG.fotoDe = function(){ return JSON.stringify(SELL && SELL.alt); };
   DLG.foto = photoJn();
-  DLG.salvar = function(){ selClick($('selSalvar')); };
+  DLG.salvar = function(){ selClick($('sel-save')); };
 }
 // fecha a janela do Alterar e faz depois de a entrada dela sair do histórico (a da seleção fica por baixo)
 function afterAlt(fn){ if (DLG && DLG.sel){ DLG.foto = null; closeDialog(); afterWindow(fn); } else fn(); }
@@ -115,8 +115,8 @@ export function removeFromList(its, a){
   });
 }
 $('selBtn').addEventListener('click', function(){ enterSel(); });
-$('selFim').addEventListener('click', function(){ leaveSel(); });
-$('selTodos').addEventListener('click', function(){
+$('sel-end').addEventListener('click', function(){ leaveSel(); });
+$('sel-all').addEventListener('click', function(){
   if (!SELL) return;
   var allItems = arr(SELL.vis).every(function(k){ return SELL.sel[k]; });
   SELL.sel = {}; if (!allItems) SELL.vis.forEach(function(k){ SELL.sel[k] = true; });
@@ -128,11 +128,11 @@ function selClick(b){
   if (b.dataset.selcampo){
     SELL.alt[b.dataset.selcampo] = b.dataset.v;
     [].forEach.call(b.parentNode.children, function(x){ x.setAttribute('aria-pressed', String(x === b)); });
-    $('selSalvar').disabled = !(SELL.alt.setor || SELL.alt.lista);
+    $('sel-save').disabled = !(SELL.alt.setor || SELL.alt.lista);
     return;
   }
-  if (b.id === 'selAlterar'){ openAlt(); return; }
-  if (b.id === 'selApagarRep'){  // Os itens marcados saem da Reposição; o aviso tem o Desfazer
+  if (b.id === 'sel-edit'){ openAlt(); return; }
+  if (b.id === 'sel-delete-rep'){  // Os itens marcados saem da Reposição; o aviso tem o Desfazer
     var ms = selMarked();
     if (!ms.length) return;
     selDoes(ms.length === 1 ? '"' + ms[0].nome + '" saiu da reposição' : ms.length + ' itens saíram da reposição', function(its){
@@ -140,19 +140,19 @@ function selClick(b){
     });
     return;
   }
-  if (b.id === 'selComprei'){
+  if (b.id === 'sel-bought'){
     var lo = listObj(currentList()), ms = selMarked(), n = ms.length;
     selDoes(boughtTxt(n), function(its){ purchaseToday(its, lo); }, n === 1 ? morePaid(itemPaid(ms[0])) : null);
     return;
   }
-  if (b.id === 'selRemover'){
+  if (b.id === 'sel-remove'){
     var a = currentList(), nr = selMarked().length;
     afterAlt(function(){ selDoes((nr === 1 ? '1 item saiu' : nr + ' itens saíram') + (a ? ' de ' + listName(a) : ' da lista e ' + (nr === 1 ? 'ficou' : 'ficaram') + ' no histórico'), function(its){
       removeFromList(its, a);
     }); });
     return;
   }
-  if (b.id === 'selSalvar'){
+  if (b.id === 'sel-save'){
     var alt = SELL.alt, ns = selMarked().length;
     if (!alt || (!alt.setor && !alt.lista)){ afterAlt(function(){}); return; }
     afterAlt(function(){ selDoes((ns === 1 ? '1 item alterado' : ns + ' itens alterados'), function(its){

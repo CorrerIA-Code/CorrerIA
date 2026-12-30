@@ -236,7 +236,7 @@ describe("charts: the screen", () => {
     // prazo: a soma é a das 6 pendentes: as partes somam 100 (davam 101)
     assert.match(t, /Por prazo 1 atrasado: 33% dos que têm prazo Atrasados 1 17% Hoje 1 17% Próximos 7 dias 1 16% Sem prazo 3 50% Quem faz/);
     assert.match(t, /Quem faz Nenhum serviço externo atrasado Nós mesmos 4 67% Serviço externo Eletricista 2 33%$/);
-    assert.match(render(p._renderCharts()).html.split('id="g-prazos"')[1], /^[^]*?<p class="g-sinal ruim">/);
+    assert.match(render(p._renderCharts()).html.split('id="g-prazos"')[1], /^[^]*?<p class="g-sign ruim">/);
     const h = render(p._renderCharts()).html;
     assert.match(h, /aria-label="Pendentes por lista: Casa 4, Compras 2"/, "the split bar says what it shows");
     assert.match(h, /title="Casa: 4"/);
@@ -280,7 +280,7 @@ describe("charts: the screen", () => {
     assert.match(h, /<div class="g-kpis" style="--k:4">/);
     assert.match(h, /<div class="g-kpi late">/, "late ones in red");
     assert.equal((h.match(/<span class="g-kpi-ic">/g) || []).length, 4, "um ícone em cada cartão");
-    assert.doesNotMatch(h, /g-kpi-anel|com-anel/, "2.159.0: as Concluídas não são mais «X de Y» (as marcadas que ainda estavam na lista)");
+    assert.doesNotMatch(h, /g-kpi-ring|with-ring/, "2.159.0: as Concluídas não são mais «X de Y» (as marcadas que ainda estavam na lista)");
     const q = new Panel(LISTS(), { due: false, ext: { "todo.casa": { "consertar a pia": true } } });
     assert.match(text(q._renderCharts()), /Resumo 6 Pendentes em 2 listas – Concluídos em 7 dias 2 Listas 1 Serviço externo Por lista/, "without deadlines: the lists and who is from outside");
     const r = new Panel([list("todo.casa", [item("a")])], { due: false });
@@ -347,7 +347,7 @@ describe("charts: the screen", () => {
     assert.match(chartStyles, /:host\(\[dark\]\) \{ --g-today/);
     // Uma grade de duas colunas, os dois de uma linha com a altura do maior, o fechado só com o título
     assert.match(chartStyles, /@media \(min-width: 1000px\)[\s\S]*\.g-grid \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*align-items: stretch; \}/);
-    assert.match(CSS, /\.g-grid > \.g-panel\.fechada \{ align-self: start; \}/);
+    assert.match(CSS, /\.g-grid > \.g-panel\.folded \{ align-self: start; \}/);
     assert.doesNotMatch(chartStyles, /column-count/);
     for (const k of ["week", "later", "none", "house", "rest"]) assert.doesNotMatch(chartStyles.match(new RegExp(`\\.k-${k} \\{[^}]*\\}`))[0], /accent/, `${k}: not the accent (the Cor do dia can be red)`);
   });
@@ -446,9 +446,9 @@ describe("charts: the history (2.159.0)", () => {
     assert.match(t, /Concluídos por pessoa Nas últimas 4 semanas\. Ana 2 Beto 1 Sem saber quem: 4/);
     assert.match(t, /Repetidos: em dia × atrasados 1 atrasado e 1 em dia Regar as plantas 1 em dia · 1 atrasado 2 Tirar o lixo 1 sem prazo 1 Nos últimos 90 dias\./);
     const h = render(p._renderCharts()).html;
-    assert.match(h, /<p class="g-sinal ruim">/);
-    assert.match(h, /<div class="g-linha ruim" role="img" aria-label="Atrasados por dia: [^"]+">/);
-    assert.match(h, /<polyline class="g-traco" points="0\.0,[\d.]+ /);
+    assert.match(h, /<p class="g-sign ruim">/);
+    assert.match(h, /<div class="g-line ruim" role="img" aria-label="Atrasados por dia: [^"]+">/);
+    assert.match(h, /<polyline class="g-dash" points="0\.0,[\d.]+ /);
     assert.match(h, /<div class="g-cols" role="img" aria-label="Por semana: até /);
     assert.match(h, /<i class="k-criadas" style="height:\d+%"><\/i><i class="k-feitas" style="height:\d+%"><\/i>/);
     assert.match(h, /class="g-row\s+bare duo"/);
@@ -487,7 +487,7 @@ describe("charts: the history (2.159.0)", () => {
     assert.match(t, /Criados × concluídos por semana O gráfico aparece com 2 semanas de histórico\./);
     assert.match(t, /Concluídos por pessoa O gráfico aparece quando o ResolvIA souber quem concluiu uma tarefa\./);
     assert.match(t, /Repetidos: em dia × atrasados O gráfico aparece quando uma tarefa que se repete for concluída\./);
-    assert.doesNotMatch(render(p._renderCharts()).html, /g-traco|g-cols/);
+    assert.doesNotMatch(render(p._renderCharts()).html, /g-dash|g-cols/);
     const off = panel(hist(30, {}, { repete: false }), { due: false });
     assert.deepEqual(sections(off), ["Resumo", "Criados × concluídos por semana", "Há quanto tempo estão pendentes", "Por lista", "Concluídos por pessoa"], "no deadlines: no line; Repetir off: no repeated");
     const noAge = panel({ ...hist(30), idades: { ...hist(30).idades, faixas: hist(30).idades.faixas.map((f) => ({ ...f, n: 0 })), desde: null } });
@@ -499,7 +499,7 @@ describe("charts: the history (2.159.0)", () => {
     h.listas = { "todo.casa": { d7: 2 }, "todo.compras": { d7: -1 } };
     assert.match(text(panel(h)._renderCharts()), /Por lista Crescendo em 7 dias: Casa \+2 Casa 1 atrasado · 2 a mais em 7 dias 4 Compras 1 a menos em 7 dias 2/);
     // O sinal do alto: crescendo (ruim), diminuindo (bom), igual (neutro)
-    assert.match(render(panel(h)._renderCharts()).html.split('id="g-listas"')[1], /^[^]*?<p class="g-sinal ruim">/);
+    assert.match(render(panel(h)._renderCharts()).html.split('id="g-listas"')[1], /^[^]*?<p class="g-sign ruim">/);
     h.listas = { "todo.casa": { d7: -2 }, "todo.compras": { d7: 1 } };
     assert.match(text(panel(h)._renderCharts()), /Por lista Diminuindo em 7 dias: Casa −2 Casa/);
     h.listas = { "todo.casa": { d7: 0 } };
@@ -540,9 +540,9 @@ describe("charts: the history (2.159.0)", () => {
   });
 
   it("the styles: green and red of the signals, the line, the columns", () => {
-    assert.match(chartStyles, /\.g-sinal\.ruim/);
-    assert.match(chartStyles, /\.g-sinal\.bom/);
-    assert.match(chartStyles, /\.g-linha/);
+    assert.match(chartStyles, /\.g-sign\.ruim/);
+    assert.match(chartStyles, /\.g-sign\.bom/);
+    assert.match(chartStyles, /\.g-line/);
     assert.match(chartStyles, /\.g-cols/);
     assert.match(chartStyles, /\.k-feitas/);
     assert.match(chartStyles, /\.g-kpi\.bom/);

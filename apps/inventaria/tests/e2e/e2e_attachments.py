@@ -13,10 +13,10 @@ from e2e_lib import OVERFLOW, main
 
 PDF = b"%PDF-1.4\n% nota fiscal inventada\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 # a linha do anexo: a largura da lista, o nome e cada botão (esquerda, direita, alto, baixo, largura, o nome cabe)
-ROW = """(sel) => { const ul = document.querySelector(sel + ' .anx-l'), li = ul.querySelector('.anx'), R = (e) => e.getBoundingClientRect();
-  const cs = getComputedStyle(li), n = R(li.querySelector('.anx-n b'));
-  return { w: Math.round(ul.clientWidth), aperta: ul.classList.contains('anx-aperta'), dir: R(li).right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth),
-    nome: [n.top, n.bottom, n.right], bs: [...li.querySelectorAll('.anx-b > .btn')].map((b) => { const r = R(b); return [r.left, r.right, r.top, r.bottom, r.width, b.scrollWidth <= b.clientWidth + 1]; }) }; }"""
+ROW = """(sel) => { const ul = document.querySelector(sel + ' .attachment-l'), li = ul.querySelector('.attachment-row'), R = (e) => e.getBoundingClientRect();
+  const cs = getComputedStyle(li), n = R(li.querySelector('.attachment-n b'));
+  return { w: Math.round(ul.clientWidth), aperta: ul.classList.contains('attachment-tight'), dir: R(li).right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth),
+    nome: [n.top, n.bottom, n.right], bs: [...li.querySelectorAll('.attachment-b > .btn')].map((b) => { const r = R(b); return [r.left, r.right, r.top, r.bottom, r.width, b.scrollWidth <= b.clientWidth + 1]; }) }; }"""
 # o botão de adicionar da seção: a cor, a largura e a altura, com as de um .btn de prova no mesmo lugar; com o Tirar foto
 # (o app do Android, o celular dos testes), os dois lado a lado, do mesmo tamanho, a linha na largura da seção
 ADD = """(sel) => { const b = document.querySelector(sel + ' [data-act="anexo-add"]'), box = b.closest('[data-anexos], [data-slot="anx-novos"]');
@@ -24,7 +24,7 @@ ADD = """(sel) => { const b = document.querySelector(sel + ' [data-act="anexo-ad
   const ref = [getComputedStyle(t).backgroundColor, Math.round(t.getBoundingClientRect().height)]; t.remove();
   const cs = getComputedStyle(box), larg = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   return { bg: getComputedStyle(b).backgroundColor, ref: ref[0], h: Math.round(b.getBoundingClientRect().height), refH: ref[1],
-    w: Math.round(b.parentElement.getBoundingClientRect().width), larg: Math.round(larg), nova: b.classList.contains('nova'), mais: !!b.querySelector('use[href="#i-plus"]'),
+    w: Math.round(b.parentElement.getBoundingClientRect().width), larg: Math.round(larg), nova: b.classList.contains('new-button'), mais: !!b.querySelector('use[href="#i-plus"]'),
     bs: [...b.parentElement.querySelectorAll(':scope > .btn')].map((x) => Math.round(x.getBoundingClientRect().width)) }; }"""
 
 
@@ -69,25 +69,25 @@ async def body(r, p):
         if size == "cel":
             await pg.set_viewport_size({"width": 390, "height": 844})
         # desligados de início: a ficha não tem a seção; ligados em Opções
-        await r.open(pg, "#/i/sal-001", "dialog.sheet .ivenda")
-        r.eq(await pg.locator("dialog.sheet .ianx").count(), 0, f"{tag} desligados, sem a seção")
+        await r.open(pg, "#/i/sal-001", "dialog.sheet .item-sale")
+        r.eq(await pg.locator("dialog.sheet .item-attachments").count(), 0, f"{tag} desligados, sem a seção")
         await pg.keyboard.press("Escape")
         await r.open(pg, "#/config/opcoes", "#p-anexos")
         await pg.click('#p-anexos [data-input="anx-on"]')
         await pg.wait_for_function("() => document.querySelector('[data-input=\"anx-on\"]').checked")
-        await r.open(pg, "#/i/sal-001", "dialog.sheet .ianx")
-        sec = pg.locator("dialog.sheet .ianx")
+        await r.open(pg, "#/i/sal-001", "dialog.sheet .item-attachments")
+        sec = pg.locator("dialog.sheet .item-attachments")
         r.eq((await sec.locator(".inews-h").text_content()).strip(), "Anexos", f"{tag} o título")
         r.eq(await sec.locator(".anx-nota").count(), 0, f"{tag} 1.186.0: sem a nota do número de série")
-        a = await pg.evaluate(ADD, "dialog.sheet .ianx")
+        a = await pg.evaluate(ADD, "dialog.sheet .item-attachments")
         r.check(a["bg"] == a["ref"] and a["bg"] != "rgb(200, 60, 10)" and not a["nova"], f"{tag} o Adicionar arquivo na cor de um botão de sempre ({a['bg']})")
         r.check(abs(a["w"] - a["larg"]) <= 1 and a["h"] == a["refH"] == 50 and a["mais"], f"{tag} na largura da seção, com o +, da altura de sempre ({a['w']} de {a['larg']}, {a['h']})")
         r.check(max(a["bs"]) - min(a["bs"]) <= 1, f"{tag} com o Tirar foto, os dois do mesmo tamanho ({a['bs']})")
         async with pg.expect_file_chooser() as fc:
             await sec.locator('[data-act="anexo-add"]').click()
         await (await fc.value).set_files(pdf)
-        await pg.wait_for_selector("dialog.sheet .ianx .anx")
-        row = " ".join((await sec.locator(".anx .anx-n").text_content()).split())
+        await pg.wait_for_selector("dialog.sheet .item-attachments .attachment-row")
+        row = " ".join((await sec.locator(".attachment-row .attachment-n").text_content()).split())
         r.check(row.startswith("Nota fiscal da TV.pdf PDF · 1 KB · "), f"{tag} o nome, o tipo, o tamanho e a data ({row})")
         r.eq((await sec.locator(".inews-h").text_content()).strip(), "Anexos (1)", f"{tag} quantos no título")
         r.eq(await sec.locator('[data-act="anexo-nb"]').count(), 0, f"{tag} sem o CorrerIA conectado, sem o Mandar")
@@ -96,17 +96,17 @@ async def body(r, p):
         await r.shot(pg, f"ficha-{w}")
         # Ler com a IA: as sugestões, marcadas; o Usar muda o item (e o Desfazer volta)
         await sec.locator('[data-act="anexo-ler"]').click()
-        await pg.wait_for_selector("dialog.modal .anx-sug")
-        sug = [" ".join(t.split()) for t in await pg.locator("dialog.modal .anx-sug-t").all_text_contents()]
-        r.eq([t.strip() for t in await pg.locator("dialog.modal .anx-sug-t b").all_text_contents()], ["Comprado em", "Valor", "Loja", "Garantia até"], f"{tag} as quatro sugestões")
-        v = await pg.evaluate("[...document.querySelectorAll('dialog.modal .anx-sug .nfce-chk:checked + .pk')].map((k) => getComputedStyle(k.querySelector('.ic')).color === getComputedStyle(k).color)")
+        await pg.wait_for_selector("dialog.modal .attachment-sug")
+        sug = [" ".join(t.split()) for t in await pg.locator("dialog.modal .attachment-sug-t").all_text_contents()]
+        r.eq([t.strip() for t in await pg.locator("dialog.modal .attachment-sug-t b").all_text_contents()], ["Comprado em", "Valor", "Loja", "Garantia até"], f"{tag} as quatro sugestões")
+        v = await pg.evaluate("[...document.querySelectorAll('dialog.modal .attachment-sug .nfce-chk:checked + .pk')].map((k) => getComputedStyle(k.querySelector('.ic')).color === getComputedStyle(k).color)")
         r.eq(v, [True] * 4, f"{tag} 1.216.0: o visto na cor que se lê em cima da cor do app")
         r.check(not any("SN4455667788" in s or "111111111111111" in s for s in sug), f"{tag} sem número de série nem IMEI")
         await r.shot(pg, f"ler-{w}")
         await pg.locator("dialog.modal input.fcheck[value='loja']").uncheck()
         before = next(i for i in r.data()["items"] if i["id"] == "sal-001")
         await pg.click("dialog.modal [data-ok]")
-        await pg.wait_for_selector("dialog.modal .anx-sug", state="detached")
+        await pg.wait_for_selector("dialog.modal .attachment-sug", state="detached")
         it = next(i for i in r.data()["items"] if i["id"] == "sal-001")
         r.eq((it["value"], it["valueAt"][:10], it.get("warranty")), (1899.9, "2026-03-14", "2027-03-14"), f"{tag} o valor, a data e a garantia")
         r.check("Loja:" not in (it.get("details") or ""), f"{tag} a loja desmarcada não entrou")
@@ -119,17 +119,17 @@ async def body(r, p):
         with open(state, "w", encoding="utf-8") as f:
             json.dump({"conectado": True}, f)
         r.api("PUT", "api/settings", {"correria": True})
-        await r.open(pg, "#/i/sal-001", "dialog.sheet .ianx .anx")
-        sec = pg.locator("dialog.sheet .ianx")
+        await r.open(pg, "#/i/sal-001", "dialog.sheet .item-attachments .attachment-row")
+        sec = pg.locator("dialog.sheet .item-attachments")
         await pg.wait_for_timeout(200)
         # a linha do anexo na ficha: no celular, os botões embaixo do nome; no computador (a ficha de 560 px), em duas colunas
-        manner(r, f"{tag} ficha:", await pg.evaluate(ROW, "dialog.sheet .ianx"), "embaixo" if size == "cel" else "colunas")
-        await sec.locator(".anx").scroll_into_view_if_needed()
+        manner(r, f"{tag} ficha:", await pg.evaluate(ROW, "dialog.sheet .item-attachments"), "embaixo" if size == "cel" else "colunas")
+        await sec.locator(".attachment-row").scroll_into_view_if_needed()
         await r.shot(pg, "anexos-390" if size == "cel" else "anexos-media")
         await sec.locator('[data-act="anexo-nb"]').click()
         await pg.click('dialog.modal [data-r="1"]')
-        await pg.wait_for_selector("dialog.sheet .anx-nb")
-        r.eq((await sec.locator(".anx-nb").text_content()).strip(), "Na fila para o Gemini Notebook", f"{tag} o status")
+        await pg.wait_for_selector("dialog.sheet .attachment-nb")
+        r.eq((await sec.locator(".attachment-nb").text_content()).strip(), "Na fila para o Gemini Notebook", f"{tag} o status")
         input_data = r.app.path("share", "notebook", "entrada")
         r.eq(len([n for n in os.listdir(input_data) if n.endswith(".pdf")]), 1, f"{tag} o arquivo na pasta de entrada")
         for n in os.listdir(input_data):
@@ -141,7 +141,7 @@ async def body(r, p):
         await pg.click('dialog.sheet [data-act="item-edit"]')
         await pg.wait_for_selector('[data-f="anexos"]')
         r.eq(await pg.locator('[data-f="anexos"] .anx-nota').count(), 0, f"{tag} o Editar sem a nota")
-        r.eq(await pg.locator('[data-f="anexos"] .anx').count(), 1, f"{tag} o Editar mostra o anexo")
+        r.eq(await pg.locator('[data-f="anexos"] .attachment-row').count(), 1, f"{tag} o Editar mostra o anexo")
         await pg.locator('[data-f="anexos"]').scroll_into_view_if_needed()
         await pg.wait_for_timeout(200)
         a = await pg.evaluate(ADD, '[data-f="anexos"]')
@@ -154,10 +154,10 @@ async def body(r, p):
         await pg.click('dialog.modal [data-ed="save"]')
         await pg.wait_for_selector('[data-f="anexos"]', state="detached")
         # Apagar, com a confirmação
-        await r.open(pg, "#/i/sal-001", "dialog.sheet .ianx .anx")
+        await r.open(pg, "#/i/sal-001", "dialog.sheet .item-attachments .attachment-row")
         await pg.click('dialog.sheet [data-act="anexo-apagar"]')
         await pg.click('dialog.modal [data-r="1"]')
-        await pg.wait_for_selector("dialog.sheet .ianx .anx", state="detached")
+        await pg.wait_for_selector("dialog.sheet .item-attachments .attachment-row", state="detached")
         r.eq(next(i for i in r.data()["items"] if i["id"] == "sal-001").get("anexos"), None, f"{tag} apagado")
         await ctx.close()
     # o vendido: o recibo
@@ -165,14 +165,14 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "light")
     await pg.set_viewport_size({"width": 390, "height": 844})
     await r.open(pg, "#/vendas", ".mscreen.vendas")
-    await pg.click(".vendidos summary")
+    await pg.click(".sold summary")
     await pg.click('[data-act="vendido-anexos"]')
-    await pg.wait_for_selector("dialog.modal .anx-vend")
-    r.eq((await pg.text_content("dialog.modal .anx-vazio")).strip(), "O recibo da venda, em PDF ou foto.", "[vendido] o recibo")
+    await pg.wait_for_selector("dialog.modal .attachment-sale")
+    r.eq((await pg.text_content("dialog.modal .attachment-empty")).strip(), "O recibo da venda, em PDF ou foto.", "[vendido] o recibo")
     async with pg.expect_file_chooser() as fc:
         await pg.click('dialog.modal [data-act="anexo-add"]')
     await (await fc.value).set_files(pdf)
-    await pg.wait_for_selector("dialog.modal .anx")
+    await pg.wait_for_selector("dialog.modal .attachment-row")
     r.eq(await pg.locator('dialog.modal [data-act="anexo-ler"]').count(), 0, "[vendido] sem o Ler com a IA")
     r.check(await pg.evaluate(OVERFLOW), "[vendido] nada passa da largura")
     await r.shot(pg, "vendido-390")

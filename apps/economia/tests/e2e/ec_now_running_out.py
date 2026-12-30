@@ -27,20 +27,20 @@ CONSUMABLES = [
     {"id": "c6", "nome": "Filtro de água", "categoria": "Cozinha", "duracao_dias": 180, "dura_ate": day(-1)},
     {"id": "c7", "nome": "Vela", "categoria": "Casa"}]
 
-CARD_ITEM = "() => [...document.querySelectorAll('#invAgoraLista .rep-vez')].map((l) => [l.querySelector('b').textContent, l.querySelector('small').textContent, l.querySelector('button').textContent.trim(), l.querySelector('button').getAttribute('aria-pressed')])"
-TURN = "() => [...document.querySelectorAll('#repAgoraLista .rep-vez')].map((l) => [l.querySelector('b').textContent, l.querySelector('button').textContent.trim()])"
-WHEN = "() => [...document.querySelectorAll('#repAgoraLista .rep-vez')].map((l) => [l.querySelector('b').textContent, l.querySelector('small').textContent])"
+CARD_ITEM = "() => [...document.querySelectorAll('#inventory-now-list .restock-turn')].map((l) => [l.querySelector('b').textContent, l.querySelector('small').textContent, l.querySelector('button').textContent.trim(), l.querySelector('button').getAttribute('aria-pressed')])"
+TURN = "() => [...document.querySelectorAll('#restock-now-list .restock-turn')].map((l) => [l.querySelector('b').textContent, l.querySelector('button').textContent.trim()])"
+WHEN = "() => [...document.querySelectorAll('#restock-now-list .restock-turn')].map((l) => [l.querySelector('b').textContent, l.querySelector('small').textContent])"
 # a foto (e o tamanho dela) e o link de cada linha do Acabando no InventarIA
-ROWS = """() => [...document.querySelectorAll('#invAgoraLista .rep-vez')].map((l) => {
-  const im = l.querySelector('img.rep-foto'), a = l.querySelector('a.rep-ln');
+ROWS = """() => [...document.querySelectorAll('#inventory-now-list .restock-turn')].map((l) => {
+  const im = l.querySelector('img.restock-photo'), a = l.querySelector('a.restock-ln');
   return [l.querySelector('b').textContent, im ? Math.round(im.getBoundingClientRect().width) : 0, a ? a.getAttribute('href') : '', a ? a.target : ''];
 })"""
 # todos os botões das linhas dos dois cartões: de contorno, nunca o verde
-OUTLINE = "() => [...document.querySelectorAll('#repAgoraLista button, #invAgoraLista button')].map((b) => b.className + '|' + getComputedStyle(b).backgroundColor)"
-WIDTHS = """() => ['repAgora', 'invAgora'].map((k) => { const t = document.getElementById(k + 'Todos').getBoundingClientRect(), l = document.getElementById(k + 'Lista').getBoundingClientRect();
+OUTLINE = "() => [...document.querySelectorAll('#restock-now-list button, #inventory-now-list button')].map((b) => b.className + '|' + getComputedStyle(b).backgroundColor)"
+WIDTHS = """() => ['repAgora', 'invAgora'].map((k) => { const n = { repAgora: 'restock-now', invAgora: 'inventory-now' }[k], t = document.getElementById(n + '-all').getBoundingClientRect(), l = document.getElementById(n + '-list').getBoundingClientRect();
   return [Math.round(t.width), Math.round(l.width), Math.round(t.left - l.left)]; })"""
 OUT_MARK = "() => document.documentElement.scrollWidth - innerWidth"
-NUMBER = """() => [['#views [data-view="lista"]', '.badge'], ['#lado .side-nav [data-lado="lista"]', '.side-badge']].map(([b, n]) => {
+NUMBER = """() => [['#views [data-view="lista"]', '.badge'], ['#sidebar .side-nav [data-lado="lista"]', '.side-badge']].map(([b, n]) => {
   const e = document.querySelector(b), x = e.querySelector(n); return [x ? x.textContent : '', e.getAttribute('aria-label') || '', !!e.querySelector('.sl-num')]; })"""
 DRAWING = """(s) => { const x = document.querySelector(s), c = getComputedStyle(x), r = x.getBoundingClientRect(), b = x.closest('button').getBoundingClientRect(), v = document.createElement('i');
   v.style.color = 'var(--deal)'; document.body.append(v); const verm = getComputedStyle(v).color; v.remove();
@@ -94,19 +94,19 @@ async def without_lists(p, inv):
         card = pg.locator("#invAgora")
         check((await pg.locator("#h-invagora").inner_text()).strip() == "Acabando no InventarIA" and await pg.locator("#h-invagora .h-ic svg").count() == 1,
               "o cartão Acabando no InventarIA, com o ícone")
-        check((await pg.locator("#invAgoraN").inner_text()).strip().lower() == "4 itens", "a contagem: 4 itens")
+        check((await pg.locator("#inventory-now-n").inner_text()).strip().lower() == "4 itens", "a contagem: 4 itens")
         c = await pg.evaluate(CARD_ITEM)
         check(c == [["Pilhas AA", f"Acabou em {dm(-3)}", "Tirar da lista", "true"], ["Sabão em pó", "Acaba hoje", "Pôr na lista", "false"],
                     ["Esponja", "Acaba amanhã", "Pôr na lista", "false"], ["Álcool 70", f"Acaba em {dm(5)}", "Pôr na lista", "false"]],
               f"o que acabou e o que acaba em até 7 dias, o mais perto primeiro; o que já está no Hora de repor fica só lá ({c})")
         order = await pg.evaluate("() => [...document.querySelectorAll('#v-lista > section')].filter((s) => s.getClientRects().length).map((s) => s.id || s.getAttribute('aria-labelledby') || s.className)")
         check(order.index("repAgora") < order.index("invAgora") < order.index("h-lista"), f"depois do Hora de repor, antes dos Itens da lista ({order})")
-        check(await pg.evaluate(TURN) == [["Filtro de água", "Pôr na lista"]] and await pg.locator("#repAgoraTodos").is_hidden(), "o Hora de repor com um só: sem o Pôr todos")
-        bt = await pg.evaluate("() => { const r = document.getElementById('invAgoraTodos').getBoundingClientRect(), l = document.getElementById('invAgoraLista').getBoundingClientRect(); return [document.getElementById('invAgoraTodos').textContent.trim(), Math.round(r.height), Math.round(r.width) === Math.round(l.width)]; }")
+        check(await pg.evaluate(TURN) == [["Filtro de água", "Pôr na lista"]] and await pg.locator("#restock-now-all").is_hidden(), "o Hora de repor com um só: sem o Pôr todos")
+        bt = await pg.evaluate("() => { const r = document.getElementById('inventory-now-all').getBoundingClientRect(), l = document.getElementById('inventory-now-list').getBoundingClientRect(); return [document.getElementById('inventory-now-all').textContent.trim(), Math.round(r.height), Math.round(r.width) === Math.round(l.width)]; }")
         check(bt == ["Pôr todos na lista", 50, True], f"o Pôr todos na lista, na largura do cartão, com 50 px ({bt})")
         check(await pg.evaluate(OUT_MARK) <= 0, "nada passa da largura")
         # A foto (a que não veio sai), o link para a ficha no InventarIA e o botão de contorno
-        await waits(pg, "() => !document.querySelector('#invAgoraLista img[data-foto=\"c4\"]') && [...document.querySelectorAll('#invAgoraLista img.rep-foto')].every((i) => i.complete && i.naturalWidth > 0)")
+        await waits(pg, "() => !document.querySelector('#inventory-now-list img[data-foto=\"c4\"]') && [...document.querySelectorAll('#inventory-now-list img.restock-photo')].every((i) => i.complete && i.naturalWidth > 0)")
         ls = await pg.evaluate(ROWS)
         pn = "/app/a1b2c3d4_inventario/i/"
         check(ls == [["Pilhas AA", 0, pn + "c1", "_top"], ["Sabão em pó", 48, pn + "c2", "_top"], ["Esponja", 0, pn + "c3", "_top"], ["Álcool 70", 0, pn + "c4", "_top"]],
@@ -127,7 +127,7 @@ async def without_lists(p, inv):
         await pg.wait_for_timeout(300)
         check("Esponja" in item_list(app), f"guardado na lista ({item_list(app)})")
         check(await pg.evaluate(NUMBER) == number(3), "posto na lista, sai do número na mesma hora")
-        await pg.click("#selDesfazer")
+        await pg.click("#sel-undo")
         await waits(pg, "() => document.querySelector('[data-inv-por=\"Esponja\"]').getAttribute('aria-pressed') === 'false'")
         await pg.wait_for_timeout(300)
         check("Esponja" not in item_list(app), f"o Desfazer tira de novo ({item_list(app)})")
@@ -138,13 +138,13 @@ async def without_lists(p, inv):
         await pg.wait_for_timeout(300)
         cs = app.saved_config()
         check("Pilhas AA" not in item_list(app) and any(h.get("produto") == "Pilhas AA" for h in cs.get("historico") or []), "saiu da lista, para o histórico")
-        check(await pg.locator("#invAgoraLista .rep-vez").count() == 4, "e continua no cartão")
+        check(await pg.locator("#inventory-now-list .restock-turn").count() == 4, "e continua no cartão")
         # o Pôr todos: os 4 que faltam
-        await pg.click("#invAgoraTodos")
+        await pg.click("#inventory-now-all")
         check(await notice(pg) == "4 itens entraram na lista Desfazer", f"Pôr todos: quantos entraram ({await notice(pg)})")
         await pg.wait_for_timeout(300)
         check(sorted(item_list(app)) == sorted(["Pilhas AA", "Sabão em pó", "Esponja", "Álcool 70"]), f"os 4 na lista ({item_list(app)})")
-        check([x[2] for x in await pg.evaluate(CARD_ITEM)] == ["Tirar da lista"] * 4 and await pg.locator("#invAgoraTodos").is_hidden(), "todos com o Tirar da lista, sem o Pôr todos")
+        check([x[2] for x in await pg.evaluate(CARD_ITEM)] == ["Tirar da lista"] * 4 and await pg.locator("#inventory-now-all").is_hidden(), "todos com o Tirar da lista, sem o Pôr todos")
         check(await pg.evaluate(NUMBER) == number(1), f"só falta o filtro ({await pg.evaluate(NUMBER)})")
         # o Pôr na lista do Hora de repor: entra na lista e a contagem recomeça
         await pg.click('[data-rep-por="aaaa1"]')
@@ -153,8 +153,8 @@ async def without_lists(p, inv):
         check({r["id"]: r["desde"] for r in app.saved_config()["reposicao"]}["aaaa1"] == day(0), "e a contagem recomeça")
         check(await pg.evaluate(NUMBER) == number(0), f"nada a fazer: sem número, com os 4 do InventarIA ainda no cartão ({await pg.evaluate(NUMBER)})")
         await pg.click('#views button[data-view="mais"]')
-        check(await pg.locator("#menu-reposicao").is_visible() and await pg.locator("#lado").is_hidden(), "no celular, a Reposição continua no Mais, sem a barra lateral")
-        check(await pg.locator("#menu-graficos").is_visible() and await pg.locator("#menu-relatorio").is_visible(), "no celular, os Gráficos e o Relatório também (1.135.0)")
+        check(await pg.locator("#menu-restock").is_visible() and await pg.locator("#sidebar").is_hidden(), "no celular, a Reposição continua no Mais, sem a barra lateral")
+        check(await pg.locator("#menu-charts").is_visible() and await pg.locator("#menu-report").is_visible(), "no celular, os Gráficos e o Relatório também (1.135.0)")
         check(not pg.errors, f"sem erros na página {pg.errors}")
         await b.close()
 
@@ -172,13 +172,13 @@ async def with_lists(p, inv):
         await waits(pg, "() => !document.getElementById('invAgora').hidden")
         occasion = await pg.evaluate(TURN)
         check(occasion == [["Filtro de água", "Pôr na lista"], ["Leite integral", "Pôr na lista"]], f"o leite está só na Compra mensal: Pôr na lista na semanal ({occasion})")
-        check(await pg.locator("#repAgoraTodos").is_visible(), "dois faltando: o Pôr todos na lista")
+        check(await pg.locator("#restock-now-all").is_visible(), "dois faltando: o Pôr todos na lista")
         lg = await pg.evaluate(WIDTHS)
         check(all(t == l and x == 0 and t > 600 for t, l, x in lg), f"no computador, os dois Pôr todos na largura do cartão ({lg})")
         c = await pg.evaluate(CARD_ITEM)
         check(c[0][:3] == ["Pilhas AA", f"Acabou em {dm(-3)}", "Pôr na lista"], f"as pilhas da mensal: Pôr na lista na semanal ({c[0]})")
         check(await pg.evaluate(NUMBER) == number(4), f"o leite e as pilhas já estão na Compra mensal: contam os outros 4 ({await pg.evaluate(NUMBER)})")
-        ds = await pg.evaluate(DRAWING, "#lado .side-badge")
+        ds = await pg.evaluate(DRAWING, "#sidebar .side-badge")
         check(ds == [20, True, "13px", "600", True, True], f"o mesmo número na barra lateral ({ds})")
         await pg.click('[data-inv-por="Pilhas AA"]')
         check(await notice(pg) == '"Pilhas AA" entrou em Compra semanal Desfazer', f"o aviso diz a lista ({await notice(pg)})")
@@ -190,7 +190,7 @@ async def with_lists(p, inv):
         await pg.wait_for_timeout(300)
         it = {i["produto"]: i for i in app.saved_config()["lista"]}
         check(it["Pilhas AA"]["listas"] == ["mensal"], f"sai só da semanal; na mensal fica ({it.get('Pilhas AA')})")
-        await pg.click("#repAgoraTodos")
+        await pg.click("#restock-now-all")
         check(await notice(pg) == "2 itens entraram em Compra semanal Desfazer", f"o Pôr todos do Hora de repor ({await notice(pg)})")
         await pg.wait_for_timeout(300)
         cs = app.saved_config()
@@ -198,7 +198,7 @@ async def with_lists(p, inv):
         check(it["Filtro de água"]["listas"] == ["semanal"] and it["Leite integral"]["listas"] == ["mensal", "semanal"]
               and {r["id"]: r["desde"] for r in cs["reposicao"]} == {"aaaa1": day(0), "bbbb2": day(0)} and await pg.locator("#repAgora").is_hidden(),
               f"os dois na semanal, a contagem recomeça e o cartão some ({[(k, v.get('listas')) for k, v in it.items()]})")
-        await pg.click("#selDesfazer")
+        await pg.click("#sel-undo")
         await waits(pg, "() => !document.getElementById('repAgora').hidden")
         await pg.wait_for_timeout(300)
         cs = app.saved_config()
@@ -206,27 +206,27 @@ async def with_lists(p, inv):
               "o Desfazer volta a lista e a contagem")
         await pg.locator("#invAgora").screenshot(path=f"{SHOTS}/ec-agora-acabando-pc.png")
         # a Reposição na barra lateral: antes do Mais, com o ícone, marcada quando aberta; no Mais, ela some
-        nav = await pg.evaluate("() => [...document.querySelectorAll('#lado .side-nav .side-link')].map((b) => [b.querySelector('span').textContent.trim(), !!b.querySelector('svg > *'), b.getAttribute('aria-current') || ''])")
+        nav = await pg.evaluate("() => [...document.querySelectorAll('#sidebar .side-nav .side-link')].map((b) => [b.querySelector('span').textContent.trim(), !!b.querySelector('svg > *'), b.getAttribute('aria-current') || ''])")
         check([n[0] for n in nav] == ["Agora", "Roteiro", "Ofertas", "Reposição", "Gráficos", "Relatório", "Mais"] and all(n[1] for n in nav), f"a barra: Agora, Roteiro, Ofertas, Reposição, Gráficos, Relatório e Mais ({nav})")
-        await pg.click('#lado [data-lado="reposicao"]')
+        await pg.click('#sidebar [data-lado="reposicao"]')
         await waits(pg, "() => !document.getElementById('mp-reposicao').hidden")
-        nav = await pg.evaluate("() => [...document.querySelectorAll('#lado .side-link[aria-current=\"page\"]')].map((b) => b.dataset.lado)")
+        nav = await pg.evaluate("() => [...document.querySelectorAll('#sidebar .side-link[aria-current=\"page\"]')].map((b) => b.dataset.lado)")
         check(nav == ["reposicao"] and (await pg.locator("#screenTitle").inner_text()).strip() == "Reposição", f"abre a Reposição, marcada (e o Mais, não) ({nav})")
-        check(await pg.get_attribute('#lado [data-lado="reposicao"]', "data-caminho") == "/mais/reposicao", "a aba nova pelo botão do meio abre a Reposição")
-        await pg.click('#lado [data-lado="mais"]')
-        await waits(pg, "() => !document.getElementById('maisMenu').hidden")
-        check(await pg.locator("#menu-reposicao").is_hidden() and await pg.locator("#menu-lojas").is_visible(), "no computador, o Mais não repete a Reposição da barra")
-        nav = await pg.evaluate("() => [...document.querySelectorAll('#lado .side-link[aria-current=\"page\"]')].map((b) => b.dataset.lado)")
+        check(await pg.get_attribute('#sidebar [data-lado="reposicao"]', "data-caminho") == "/mais/reposicao", "a aba nova pelo botão do meio abre a Reposição")
+        await pg.click('#sidebar [data-lado="mais"]')
+        await waits(pg, "() => !document.getElementById('more-menu').hidden")
+        check(await pg.locator("#menu-restock").is_hidden() and await pg.locator("#menu-stores").is_visible(), "no computador, o Mais não repete a Reposição da barra")
+        nav = await pg.evaluate("() => [...document.querySelectorAll('#sidebar .side-link[aria-current=\"page\"]')].map((b) => b.dataset.lado)")
         check(nav == ["mais"], f"no menu do Mais, o Mais marcado ({nav})")
         # Os Gráficos e o Relatório na barra, fora do Mais
-        more = await pg.evaluate("() => [...document.querySelectorAll('#maisMenu .menu-row')].filter((b) => b.offsetParent).map((b) => b.dataset.mais)")
+        more = await pg.evaluate("() => [...document.querySelectorAll('#more-menu .menu-row')].filter((b) => b.offsetParent).map((b) => b.dataset.mais)")
         check(more == ["lojas", "combustivel", "config", "sobre"], f"no computador, o Mais sem as telas da barra ({more})")
         for k, name in (("graficos", "Gráficos"), ("relatorio", "Relatório")):
-            await pg.click(f'#lado [data-lado="{k}"]')
+            await pg.click(f'#sidebar [data-lado="{k}"]')
             await waits(pg, f"() => !document.getElementById('mp-{k}').hidden")
-            nav = await pg.evaluate("() => [...document.querySelectorAll('#lado .side-link[aria-current=\"page\"]')].map((b) => b.dataset.lado)")
+            nav = await pg.evaluate("() => [...document.querySelectorAll('#sidebar .side-link[aria-current=\"page\"]')].map((b) => b.dataset.lado)")
             check(nav == [k] and (await pg.locator("#screenTitle").inner_text()).strip() == name, f"abre {name}, marcado (e o Mais, não) ({nav})")
-            check(await pg.get_attribute(f'#lado [data-lado="{k}"]', "data-caminho") == f"/{k}", f"{name}: a aba nova pelo botão do meio")
+            check(await pg.get_attribute(f'#sidebar [data-lado="{k}"]', "data-caminho") == f"/{k}", f"{name}: a aba nova pelo botão do meio")
         check(not pg.errors, f"sem erros na página {pg.errors}")
         await b.close()
 
@@ -244,8 +244,8 @@ async def in_home_assistant(p, inv):
             '<iframe src="/" style="border:0;width:100vw;height:100vh"></iframe></body>')))
         await pg.goto(back)
         fr = pg.frame_locator("iframe")
-        await fr.locator('#invAgoraLista a.rep-ln[href$="/i/c3"]').wait_for(timeout=8000)
-        await fr.locator('#invAgoraLista a.rep-ln[href$="/i/c3"] b').click()
+        await fr.locator('#inventory-now-list a.restock-ln[href$="/i/c3"]').wait_for(timeout=8000)
+        await fr.locator('#inventory-now-list a.restock-ln[href$="/i/c3"] b').click()
         await pg.wait_for_timeout(300)
         r = await pg.evaluate("() => [location.pathname, window.mudou]")
         check(r == ["/app/a1b2c3d4_inventario/i/c3", ["/app/a1b2c3d4_inventario/i/c3"]], f"o toque na Esponja abre a ficha dela no InventarIA, sem recarregar ({r})")
@@ -269,7 +269,7 @@ async def to_restock(p):
         q = await pg.evaluate(WHEN)
         check(q == [["Arroz", f"Venceu em {dm(-15)}"], ["Café", "Hora de repor"], ["Feijão", "Repor amanhã"], ["Leite", f"Repor em {dm(6)}"], ["Açúcar", f"Repor em {dm(7)}"]],
               f"o vencido, o do dia e o que vence em até 7 dias, o mais atrasado primeiro; o Sabonete (8 dias) e o Pão (recomeçou hoje) fora ({q})")
-        check((await pg.locator("#repAgoraN").inner_text()).strip().lower() == "5 itens" and await pg.locator("#repAgoraTodos").is_visible(), "5 itens, com o Pôr todos")
+        check((await pg.locator("#restock-now-n").inner_text()).strip().lower() == "5 itens" and await pg.locator("#restock-now-all").is_visible(), "5 itens, com o Pôr todos")
         await pg.click('[data-rep-tenho="rrrr7"]')
         await waits(pg, "() => !document.querySelector('[data-rep-tenho=\"rrrr7\"]')")
         check([x[0] for x in await pg.evaluate(WHEN)] == ["Arroz", "Café", "Feijão", "Açúcar"], "o Já tenho do Leite (1 semana) tira ele do cartão")

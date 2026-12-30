@@ -68,7 +68,7 @@ async def main():
             # aberta, o aviso
             j1 = await pg.evaluate("""async () => { const n = ECO_T.state.lista.length;
               const m = await bt({'data-simpor': 0, 'data-sim-nome': 'Café de Exemplo'}, 500), depois = ECO_T.state.lista.length;
-              const d = document.querySelector('#toast #selDesfazer'); if (d) d.click(); await dorme(300);
+              const d = document.querySelector('#toast #sel-undo'); if (d) d.click(); await dorme(300);
               return [m.replace(/\\s*Desfazer$/, '').toLowerCase(), n - depois, ECO_T.state.lista.length === n]; }""")
             check(j1 == ['"café de exemplo" saiu da lista', 1, True], f"1.95.0: o similar que já está na lista sai pelo mesmo botão, e o Desfazer põe de volta ({j1})")
             j1b = await pg.evaluate("() => bt({'data-simpor': 0, 'data-sim-nome': ECO_T.state.lista[0].produto}, 500)")

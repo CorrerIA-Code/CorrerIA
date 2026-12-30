@@ -62,7 +62,7 @@ describe("Somente dias úteis na janela do item", () => {
     }
   });
   it("a chave fica embaixo da repetição, só com uma repetição escolhida", () => {
-    assert.match(src, /f\.rmodo && f\.rmodo !== "nao"\s*\?\s*(?:\/\/[^\n]*\n\s*)?html`<div class="row switch-row rep-uteis">/);
+    assert.match(src, /f\.rmodo && f\.rmodo !== "nao"\s*\?\s*(?:\/\/[^\n]*\n\s*)?html`<div class="row switch-row rep-weekdays">/);
     assert.match(src, /<div class="label">Somente dias úteis<\/div><div class="hint" style="white-space:normal">No fim de semana ou feriado, volta no dia útil seguinte\.<\/div>/);
     assert.match(src, /aria-label="Somente dias úteis"/);
   });

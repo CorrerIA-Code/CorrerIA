@@ -12,12 +12,12 @@ CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto
 WITHOUT = "Sem conexão com o Home Assistant."
 # cada integração: o campo do status, a função do Testar, o botão Salvar com os campos que ele pede e o Apagar
 INTEG = [
-    ("shSt", "testaShopee", "shSalvar", {"shApp": "123456", "shSenha": "segredo-exemplo"}, "shApagar"),
-    ("alSt", "testaAli", "alSalvar", {"alApp": "654321", "alSenha": "segredo-exemplo"}, "alApagar"),
-    ("bSt", "testaBrave", "bSalvar", {"bKey": "chave-exemplo"}, "bApagar"),
-    ("mlSt", "testaMl", "mlSalvar", {"mlApp": "1234", "mlSenha": "segredo-exemplo", "mlUrl": "https://exemplo.com/volta"}, "mlApagar"),
-    ("iSt", "testaInsta", "iSalvar", {"iKey": "chave-exemplo"}, "iApagar"),
-    ("gSt", "testaGoogle", "gSalvar", {"gKey": "chave-exemplo"}, "gApagar"),
+    ("shSt", "testaShopee", "sh-save", {"sh-app": "123456", "sh-password": "segredo-exemplo"}, "sh-delete"),
+    ("alSt", "testaAli", "al-save", {"al-app": "654321", "al-password": "segredo-exemplo"}, "al-delete"),
+    ("bSt", "testaBrave", "b-save", {"b-key": "chave-exemplo"}, "b-delete"),
+    ("mlSt", "testaMl", "ml-save", {"mlApp": "1234", "ml-password": "segredo-exemplo", "mlUrl": "https://exemplo.com/volta"}, "ml-delete"),
+    ("iSt", "testaInsta", "i-save", {"i-key": "chave-exemplo"}, "i-delete"),
+    ("gSt", "testaGoogle", "g-save", {"g-key": "chave-exemplo"}, "g-delete"),
 ]
 
 
@@ -45,7 +45,7 @@ async def main():
                 await pg.wait_for_function("!document.getElementById('toast').hidden", timeout=8000)
                 check(await pg.text_content("#toast") == WITHOUT + " Tente de novo.", f"{delete} sem rede: o aviso")
             # o Conectar do Mercado Livre
-            await pg.evaluate("document.getElementById('mlCodigo').value = 'TG-exemplo'; document.getElementById('mlSt').textContent = ''; document.getElementById('mlConectar').click()")
+            await pg.evaluate("document.getElementById('ml-code').value = 'TG-exemplo'; document.getElementById('mlSt').textContent = ''; document.getElementById('ml-connect').click()")
             await pg.wait_for_function("document.getElementById('mlSt').textContent.includes('Sem conexão')", timeout=8000)
             check(True, "o Conectar do Mercado Livre sem rede: o aviso")
             # guardar uma versão sem rede não quebra

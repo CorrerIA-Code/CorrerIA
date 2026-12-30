@@ -22,13 +22,13 @@ describe("Nova folha: Escrever dentro do campo retraível «No bloco» (1.95.1)"
 
   it("no CSS, o .new-strip dentro do .field não soma margem e some junto quando o campo fecha", () => {
     assert.match(css, /\.field > \.new-strip \{\s*margin-bottom: 0;\s*\}/);
-    assert.match(css, /\.sheet \.field\.dobravel\.shut > :not\(\.flabel\) \{\s*display: none !important;\s*\}/);
+    assert.match(css, /\.sheet \.field\.foldable\.shut > :not\(\.flabel\) \{\s*display: none !important;\s*\}/);
   });
 
   it("fechado, o «No bloco» mostra só o nome do bloco escolhido (nunca «Escrever»)", () => {
     const p = newPage();
     const sheet = p.html(
-      '<div class="sheet"><div class="field dobravel" id="nb">' +
+      '<div class="sheet"><div class="field foldable" id="nb">' +
         '<span class="flabel">No bloco</span>' +
         '<div class="chip-row grid block-pick"><button class="pick list on"><span class="dot"></span><span>Diário</span></button><button class="pick list"><span class="dot"></span><span>Trabalho</span></button></div>' +
         '<div class="new-strip"><button class="main"><span>Escrever</span></button></div>' +

@@ -17,7 +17,7 @@ export function marketBrand(mk, on){
   strip(state.online.marketplaces, mk);
   if (!on) return;
   state.online.marketplaces.push(mk);
-  if ($('buscaMsg').textContent === NO_ONLINE) $('buscaMsg').hidden = true;
+  if ($('search-msg').textContent === NO_ONLINE) $('search-msg').hidden = true;
   state.lojas.ignorar = state.lojas.ignorar.filter(function(id){
     var n = /^onli-/.test(id) ? norm(id.slice(5)) : '';
     return mktOf(n) !== mk || /^(ifood|rappi) /.test(n);  // a loja desmarcada dentro do iFood ou do Rappi continua escondida

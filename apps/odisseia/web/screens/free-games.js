@@ -21,14 +21,14 @@ export const toggledStores = id => { const on = S.e.ajustes.free_stores || []; r
 export const lookFreeGames = () => { if (freeOn()) setTimeout(() => loadAll().then(render).catch(() => {}), ANSWER); };
 
 export function freeOptions(a) {
-  return html`<div class="linha-sw"><div><b>${ic('gift', 'ic-s')}Jogos grátis</b><span>Os jogos completos de graça agora nas lojas que você marcar aparecem no Agora. Pela ${credit()}.</span></div>
+  return html`<div class="line-sw"><div><b>${ic('gift', 'ic-s')}Jogos grátis</b><span>Os jogos completos de graça agora nas lojas que você marcar aparecem no Agora. Pela ${credit()}.</span></div>
       <button class="sw${a.free_games ? ' on' : ''}" data-a="aj" data-k="free_games" role="switch" aria-checked="${!!a.free_games}" aria-label="Jogos grátis"></button></div>${!a.free_games ? '' : html`
-    <div class="sub-box" id="free-stores"><div class="campo">${lbl('library', 'Lojas')}<div class="escolhas c4" role="group" aria-label="Lojas">${allStores().map(([k, n]) => { const on = (a.free_stores || []).includes(k); return html`<button class="escolha${on ? ' on' : ''}" data-a="free-store" data-v="${k}" aria-pressed="${on}">${ic(on ? 'check' : 'gamepad', 'ic-s')}${n}</button>`; })}</div>
-      ${(a.free_stores || []).length ? '' : html`<p class="nota">Marque pelo menos uma.</p>`}</div>
-      ${a.ia && a.novidades ? html`<p class="nota">${a.nov_cada && a.nov_aviso ? 'Um jogo grátis novo também avisa quem recebe as Novidades.' : 'Para avisar no celular, ligue o Avisar no celular das Novidades, acima.'}</p>` : ''}</div>`}`;
+    <div class="sub-box" id="free-stores"><div class="form-field">${lbl('library', 'Lojas')}<div class="choices c4" role="group" aria-label="Lojas">${allStores().map(([k, n]) => { const on = (a.free_stores || []).includes(k); return html`<button class="choice${on ? ' on' : ''}" data-a="free-store" data-v="${k}" aria-pressed="${on}">${ic(on ? 'check' : 'gamepad', 'ic-s')}${n}</button>`; })}</div>
+      ${(a.free_stores || []).length ? '' : html`<p class="note-text">Marque pelo menos uma.</p>`}</div>
+      ${a.ia && a.novidades ? html`<p class="note-text">${a.nov_cada && a.nov_aviso ? 'Um jogo grátis novo também avisa quem recebe as Novidades.' : 'Para avisar no celular, ligue o Avisar no celular das Novidades, acima.'}</p>` : ''}</div>`}`;
 }
 export function agoraFree() {
   const f = S.e.free || { itens: [] }, games = f.itens, shown = S.abertos.has('free') ? games : games.slice(0, FIRST);
   if (!games.length) return '';
-  return card('jogos-gratis', 'gift', html`Jogos grátis <span class="cont">${games.length}</span>`, html`<ul class="titulos">${shown.map(g => html`<li class="linha-tit"><a class="tit" href="${g.link}" target="_blank" rel="noopener noreferrer"><span class="t-txt"><span class="t-l1"><b>${g.nome}</b></span><small class="dest">${g.onde}</small></span>${ic('external-link', 'ic-s')}</a></li>`)}</ul>${seeMore('free', games.length - shown.length)}<p class="nota">Pela ${credit()}</p>`, 'Jogos grátis');
+  return card('jogos-gratis', 'gift', html`Jogos grátis <span class="cont">${games.length}</span>`, html`<ul class="headings">${shown.map(g => html`<li class="line-heading"><a class="heading" href="${g.link}" target="_blank" rel="noopener noreferrer"><span class="t-txt"><span class="t-l1"><b>${g.nome}</b></span><small class="dest">${g.onde}</small></span>${ic('external-link', 'ic-s')}</a></li>`)}</ul>${seeMore('free', games.length - shown.length)}<p class="note-text">Pela ${credit()}</p>`, 'Jogos grátis');
 }

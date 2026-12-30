@@ -9,7 +9,7 @@ import { S } from "../core/state.js";
 import { GITHUB, ABOUT_WHY, problemUrl, aboutApps, versionsHtml } from "../shared/about.js";
 import { html } from "../shared/lit.js";
 
-export const ABOUT = { este: 'gerencia', versao: () => VERSION, ic: k => html`<span class="mais-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
+export const ABOUT = { este: 'gerencia', versao: () => VERSION, ic: k => html`<span class="more-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
 const externalLink = (href, body, cls) => html`<a class="${cls}" href="${href}" target="_blank" rel="noopener">${body}</a>`;
 /* O Novidades da versão, logo abaixo do cartão CorrerIA Code: o que o CHANGELOG.md diz da que está rodando (o release_notes.py) e, numa linha que
    dobra, das cinco de antes. A tela pede quando abre o Sobre e guarda; sem versões, sem o cartão. Sem conexão, pede de novo na volta */
@@ -24,21 +24,21 @@ function loadNews() {
 function newsCard() {
   loadNews();
   const V = S.novidades || [];
-  return !V.length ? '' : html`<section class="card" id="novidades">${moreHeader('megaphone', 'Novidades da versão')}${versionsHtml(V, { aberta: S.novAntes, botao: { id: 'nov-antes', 'data-a': 'nov-antes' }, icone: ic('archive-restore', 'ic-s') })}</section>`;
+  return !V.length ? '' : html`<section class="card" id="novidades">${moreHeader('megaphone', 'Novidades da versão')}${versionsHtml(V, { aberta: S.novAntes, botao: { id: 'news-before', 'data-a': 'nov-antes' }, icone: ic('archive-restore', 'ic-s') })}</section>`;
 }
 export function moreAbout() {
-  return html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".card > .mais-head" data-escopo=".sb-pagina" data-min="1" hidden></button></div>
-    <div class="sobre-topo">
-      <span class="sb-raio" aria-hidden="true">${ic('zap')}</span>
-      <h2 class="sb-nome">Correr<span>IA</span> Code</h2>
-      <p class="sb-oque">desenvolvimento de softwares</p>
-      <p class="sb-lema">Feito na correria, rodado pela IA.</p>
+  return html`<div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".card > .more-head" data-escopo=".sb-page" data-min="1" hidden></button></div>
+    <div class="about-top">
+      <span class="sb-bolt" aria-hidden="true">${ic('zap')}</span>
+      <h2 class="sb-name">Correr<span>IA</span> Code</h2>
+      <p class="sb-what">desenvolvimento de softwares</p>
+      <p class="sb-motto">Feito na correria, rodado pela IA.</p>
     </div>
     ${newsCard()}
     <section class="card" id="por-que">${moreHeader('hourglass', 'Por que CorrerIA?')}
       <p class="sb-txt">${ABOUT_WHY}</p></section>
     <section class="card" id="os-apps">${moreHeader('layers', 'Os módulos')}
       ${aboutApps()}</section>
-    ${externalLink(problemUrl(), html`${ic('external-link', 'ic-s')}Relatar problema`, 'btn larga sb-report')}
-    ${externalLink(GITHUB, html`${ic('external-link', 'ic-s')}Meu GitHub`, 'btn pri larga sb-github')}`;
+    ${externalLink(problemUrl(), html`${ic('external-link', 'ic-s')}Relatar problema`, 'btn is-wide sb-report')}
+    ${externalLink(GITHUB, html`${ic('external-link', 'ic-s')}Meu GitHub`, 'btn pri is-wide sb-github')}`;
 }

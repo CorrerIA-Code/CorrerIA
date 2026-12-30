@@ -38,23 +38,23 @@ export function openItemDialog(){  // o Adicionar item (os quadrinhos, o Item, o
   readTastesPg(); tasteHint();  // A dica do amado e do odiado
   if (ADD_SPEECH) ADD_SPEECH = false; else closePanels();  // Tudo fechado, menos o que o Falar trouxe para conferir
   renderSectorAdd(); renderListAdd(); renderHist(); renderNewPhoto();
-  $('addFoto').hidden = !state.repor.fotos || MODE !== 'addon';
+  $('add-photo').hidden = !state.repor.fotos || MODE !== 'addon';
   DLG.aoFechar = function(){
     sugClosing(); setADDOTHER(false);
     closePanels();
-    $('addCasa').appendChild($('addArea')); ADD_LIST = null;
+    $('add-house').appendChild($('addArea')); ADD_LIST = null;
     setNEWPHOTO(''); renderNewPhoto();
-    $('novoItem').value = ''; $('novoSetor').value = '';  // O Descartar descarta (o texto voltava na próxima vez)
+    $('new-item').value = ''; $('new-aisle').value = '';  // O Descartar descarta (o texto voltava na próxima vez)
   };
-  DLG.fotoDe = function(){ return [$('novoItem').value, $('novoSetor').value, $('novoLista').value, NEW_PHOTO].join('|'); };
+  DLG.fotoDe = function(){ return [$('new-item').value, $('new-aisle').value, $('new-list').value, NEW_PHOTO].join('|'); };
   DLG.foto = photoJn(); DLG.salvar = function(){ $('addForm').requestSubmit(); };
   return function(){ var now = itemsByList(), n = []; Object.keys(now).forEach(function(k){ if (!before[k] && n.indexOf(now[k]) < 0) n.push(now[k]); }); return n; };
 }
 // a Lista da janela: com as listas ligadas e mais de uma; fechado, «· o nome» ao lado do título
 export function renderListAdd(){
   var ls = listsOn() ? state.listas : [];
-  $('addLista').hidden = ls.length < 2;
-  $('novoLista').value = ls.some(function(l){ return l.id === ADD_LIST; }) ? ADD_LIST : '';
-  draw(choicesHtml(ls.map(function(l){ return [l.id, l.nome, icList(l.id)]; }), ADD_LIST), $('novoListaEsc'));
+  $('add-list').hidden = ls.length < 2;
+  $('new-list').value = ls.some(function(l){ return l.id === ADD_LIST; }) ? ADD_LIST : '';
+  draw(choicesHtml(ls.map(function(l){ return [l.id, l.nome, icList(l.id)]; }), ADD_LIST), $('new-list-choice'));
   renderAddFields();
 }

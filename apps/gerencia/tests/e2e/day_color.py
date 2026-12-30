@@ -32,10 +32,10 @@ with sync_playwright() as p:
     has(report, f':root{{--a:{COLOR};', 'o relatório na cor do dia')
     # Mais › Configurações › Aparência
     go_to_more(pg, 'config', 'aparencia', 500)
-    is_equal(' '.join(pg.inner_text('#cor .linha-sw').split()), 'Cor do dia Muda a cor do módulo todo dia.', 'a chave com a explicação curta')
+    is_equal(' '.join(pg.inner_text('#cor .line-sw').split()), 'Cor do dia Muda a cor do módulo todo dia.', 'a chave com a explicação curta')
     is_equal(key(), 'true', 'Cor do dia ligada')
     is_equal(is_marked(), [NAME], 'a cor do dia é a marcada')
-    sw_box = pg.locator('#cor .linha-sw .sw').bounding_box()
+    sw_box = pg.locator('#cor .line-sw .sw').bounding_box()
     card_box = pg.locator('#cor').bounding_box()
     yes(sw_box and sw_box['x'] + sw_box['width'] <= card_box['x'] + card_box['width'], 'a chave cabe no quadro', (sw_box, card_box))
     photo(pg, '#cor', f'{SP}/shots/cor-dia-ligada.png')

@@ -36,7 +36,7 @@ export function cameraBox(title) {
   el.setAttribute('aria-label', title);
   return $('.cam-ui', el);
 }
-export const camTop = (title, right = html`<span class="cam-btn vazio"></span>`) => html`<div class="cam-top"><button class="cam-btn" data-a="cam-fechar" aria-label="Fechar">${ic('x')}</button><span class="cam-titulo">${title}</span>${right}</div>`;
+export const camTop = (title, right = html`<span class="cam-btn empty-text"></span>`) => html`<div class="cam-top"><button class="cam-btn" data-a="cam-fechar" aria-label="Fechar">${ic('x')}</button><span class="cam-heading">${title}</span>${right}</div>`;
 export function disableCamera() {
   if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop());
   CAM = null;

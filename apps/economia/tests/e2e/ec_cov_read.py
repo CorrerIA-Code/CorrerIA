@@ -43,15 +43,15 @@ async def main():
 
             # -- as fotos da lista
             r = await pg.evaluate("""async () => { const T = ECO_T, r = []; T.opensPhoto('fotos');
-              r.push(await poe('fotoArq', 9), tx('fotoMsg'), await poe('fotoArq', 1), T.photosSel.length);
-              document.querySelector('#fotoPrev .foto-rm').click(); r.push(T.photosSel.length, tx('fotoMsg'));
-              T.photosSel = []; T.opensPhoto('fotos'); await poe('fotoArq', 1, true); r.push(tx('fotoMsg'));
-              T.opensPhoto('texto'); document.getElementById('fotoTxt').value = ''; T.readNow(); r.push(tx('fotoMsg')); return r; }""")
+              r.push(await poe('photo-file', 9), tx('photo-msg'), await poe('photo-file', 1), T.photosSel.length);
+              document.querySelector('#photo-prev .photo-rm').click(); r.push(T.photosSel.length, tx('photo-msg'));
+              T.photosSel = []; T.opensPhoto('fotos'); await poe('photo-file', 1, true); r.push(tx('photo-msg'));
+              T.opensPhoto('texto'); document.getElementById('fotoTxt').value = ''; T.readNow(); r.push(tx('photo-msg')); return r; }""")
             check(r[0] == "Até 8 fotos por leitura" and r[1] == "Limite de 8 fotos atingido.", f"mais fotos que o limite ({r[:2]})")
             check(r[3] == 8 and r[4] == 7 and r[5] == "", f"cheia; tirar uma ({r[2:6]})")
             check(r[6] == "Não consegui abrir essa foto. Use JPG ou PNG." and r[7] == "Cole o texto da mensagem.", f"a imagem que não abre; a mensagem vazia ({r[6:]})")
-            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { T.readNow(); await dorme(ms); return tx('fotoMsg'); };
-              T.opensPhoto('fotos'); T.photosSel = []; await poe('fotoArq', 1);
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { T.readNow(); await dorme(ms); return tx('photo-msg'); };
+              T.opensPhoto('fotos'); T.photosSel = []; await poe('photo-file', 1);
               L['POST api/ler-lista'] = {ok: false, ruim: true}; r.push(await ler(100));
               L['POST api/ler-lista'] = 'cai'; r.push(await ler(100));
               L['POST api/ler-lista'] = {ok: true, j: {id: 'l1'}};
@@ -59,8 +59,8 @@ async def main():
               L['GET api/ler-lista'] = {ok: true, j: {status: 'erro'}}; r.push(await ler(1800));
               L['GET api/ler-lista'] = {ok: true, j: {status: 'pronto', itens: [{produto: '  '}]}}; r.push(await ler(1800));
               L['GET api/ler-lista'] = ['cai', {ok: true, j: {status: 'lendo'}}, {ok: true, j: {status: 'pronto', itens: [{produto: 'Arroz de Exemplo'}, {produto: 'Feijão de Exemplo', quantidade: '2'}]}}];
-              r.push(await ler(5200), document.getElementById('fotoItens').textContent, document.getElementById('fotoAddRow').hidden);
-              L['GET api/ler-lista'] = {ok: true, j: {status: 'pronto', itens: [{produto: 'Arroz de Exemplo'}]}}; r.push(await ler(1800), document.getElementById('fotoAddRow').hidden);
+              r.push(await ler(5200), document.getElementById('photo-items').textContent, document.getElementById('photo-add-row').hidden);
+              L['GET api/ler-lista'] = {ok: true, j: {status: 'pronto', itens: [{produto: 'Arroz de Exemplo'}]}}; r.push(await ler(1800), document.getElementById('photo-add-row').hidden);
               L = {}; T.opensPhoto(false); return r; }""")
             check(r[0] == "Não consegui enviar. As fotos podem estar grandes demais." and r[1].startswith("Sem conexão"), f"o envio recusado ({r[:2]})")
             check(r[2] == "A IA não leu de exemplo." and r[3] == "A leitura demorou demais. Tente de novo." and r[4].startswith("Não achei itens de compra"), f"a leitura falha ({r[2:5]})")
@@ -75,21 +75,21 @@ async def main():
             check(q == ["3", "2", "3", "1", "99", "1", "1", "1", "4", "1|2 kg", "1|1,5 L", "1|500g", "1|meio quilo", "1|1/2 kg", "1", "10", "2", "3"], f"a quantidade lida ({q})")
 
             # -- o encarte
-            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { document.getElementById('encLer').click(); await dorme(ms); return tx('encMsg'); };
-              document.getElementById('encFechar').click(); r.push(await ler(50));
-              await poe('encArq', 2); r.push(tx('encMsg')); document.querySelector('#encPrev .foto-rm').click(); r.push(T.encSel.length);
-              await poe('encArq', 1, true); r.push(tx('encMsg'));
-              document.getElementById('encLoja').value = 'A'; r.push(await ler(50));
-              document.getElementById('encLoja').value = 'Mercado Azul';
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { document.getElementById('flyer-read').click(); await dorme(ms); return tx('flyer-msg'); };
+              document.getElementById('flyer-close').click(); r.push(await ler(50));
+              await poe('flyer-file', 2); r.push(tx('flyer-msg')); document.querySelector('#flyer-prev .photo-rm').click(); r.push(T.encSel.length);
+              await poe('flyer-file', 1, true); r.push(tx('flyer-msg'));
+              document.getElementById('flyer-store').value = 'A'; r.push(await ler(50));
+              document.getElementById('flyer-store').value = 'Mercado Azul';
               L['POST api/ler-encarte'] = {ok: false, j: {}}; r.push(await ler(100));
               L['POST api/ler-encarte'] = {ok: true, j: {id: 'e1'}}; L['GET api/ler-lista'] = {ok: true, j: {status: 'erro'}}; r.push(await ler(1800));
               L['GET api/ler-lista'] = {ok: true, j: {status: 'pronto', ofertas: 1, loja: 'Mercado Azul', precos: ['Arroz de Exemplo']}}; r.push(await ler(1800));
-              await poe('encArq', 1); L['GET api/ler-lista'] = ['cai', {ok: true, j: {status: 'lendo'}}, {ok: true, j: {status: 'pronto', ofertas: 0, loja: 'Mercado Azul', precos: ['A', 'B']}}];
+              await poe('flyer-file', 1); L['GET api/ler-lista'] = ['cai', {ok: true, j: {status: 'lendo'}}, {ok: true, j: {status: 'pronto', ofertas: 0, loja: 'Mercado Azul', precos: ['A', 'B']}}];
               r.push(await ler(5200));
-              await poe('encArq', 1); L['GET api/ler-lista'] = {ok: true, j: {status: 'pronto', ofertas: 3, loja: 'Mercado Azul'}}; r.push(await ler(1800));
-              const b = document.createElement('button'); b.dataset.enc = 'Mercado Verde'; document.body.appendChild(b); b.click(); r.push(document.getElementById('encLoja').value);
+              await poe('flyer-file', 1); L['GET api/ler-lista'] = {ok: true, j: {status: 'pronto', ofertas: 3, loja: 'Mercado Azul'}}; r.push(await ler(1800));
+              const b = document.createElement('button'); b.dataset.enc = 'Mercado Verde'; document.body.appendChild(b); b.click(); r.push(document.getElementById('flyer-store').value);
               const c0 = T.CAT; T.CAT = T.D.categorias.find((c) => c.id === 'online'); r.push(T.SUG_SOURCES.encLojas()); T.CAT = c0;
-              L = {}; document.getElementById('encFechar').click(); return r; }""")
+              L = {}; document.getElementById('flyer-close').click(); return r; }""")
             check(r[0] == "Escolha as fotos do encarte." and r[1].startswith("2 fotos. Diga de qual loja") and r[2] == 1, f"sem fotos; duas; tirar uma ({r[:3]})")
             check(r[3] == "Não consegui abrir essa foto. Use JPG ou PNG." and r[4] == "Diga de qual loja é o encarte.", f"a imagem que não abre; sem a loja ({r[3:5]})")
             check(r[5].startswith("Não consegui enviar.") and r[6] == "A leitura demorou demais. Tente de novo.", f"recusado; a leitura falha ({r[5:7]})")
@@ -98,25 +98,25 @@ async def main():
             check(r[10] == "Mercado Verde" and r[11] == ["Mercado Azul", "Mercado Verde"], f"o Mandar encarte de uma loja; as lojas na aba Online ({r[10:]})")
 
             # -- os prints de cupons
-            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { document.getElementById('cupLer').click(); await dorme(ms); return tx('cupMsg'); };
-              const n0 = T.state.cupons_meus.length; document.getElementById('cupLer').click();
-              r.push(await poe('cupArq', 9), tx('cupMsg')); document.querySelector('#cupPrev .foto-rm').click(); r.push(tx('cupMsg'));
-              document.getElementById('cupFechar').click(); await poe('cupArq', 1, true); r.push(tx('cupMsg'));
-              await poe('cupArq', 2);
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], ler = async (ms) => { document.getElementById('coupon-read').click(); await dorme(ms); return tx('coupon-msg'); };
+              const n0 = T.state.cupons_meus.length; document.getElementById('coupon-read').click();
+              r.push(await poe('coupon-file', 9), tx('coupon-msg')); document.querySelector('#coupon-prev .photo-rm').click(); r.push(tx('coupon-msg'));
+              document.getElementById('coupon-close').click(); await poe('coupon-file', 1, true); r.push(tx('coupon-msg'));
+              await poe('coupon-file', 2);
               L['POST api/ler-lista'] = {ok: false, j: {}}; r.push(await ler(100));
               L['POST api/ler-lista'] = {ok: true, j: {id: 'c1'}}; L['GET api/ler-lista'] = {ok: true, j: {status: 'erro'}}; r.push(await ler(1800));
               L['GET api/ler-lista'] = {ok: true, j: {status: 'pronto', cupons: [{loja: 'x'}]}}; r.push(await ler(1800));
               L['GET api/ler-lista'] = ['cai', {ok: true, j: {status: 'pronto', cupons: [{loja: 'Mercado Azul', beneficio: 'R$ 5 de desconto', codigo: 'AZUL5', valido_ate: '2026-12-31'},
                 {loja: 'Verde', beneficio: '10% em frutas'}, {rede: 'merc-azul', beneficio: 'Frete grátis'}, {loja: 'Outra Loja', beneficio: 'Brinde'}]}}];
               r.push(await ler(3500));
-              const lis = [...document.querySelectorAll('#cupItens li')]; r.push(lis.map((li) => li.querySelector('select').value));
+              const lis = [...document.querySelectorAll('#coupon-items li')]; r.push(lis.map((li) => li.querySelector('select').value));
               const s = lis[3].querySelector('select'); s.value = 'merc-verde'; s.dispatchEvent(new Event('change', {bubbles: true})); r.push(lis[3].querySelector('input').checked);
               s.value = ''; s.dispatchEvent(new Event('change', {bubbles: true}));
-              lis.forEach((li) => { li.querySelector('input').checked = false; }); document.getElementById('cupAdd').click(); r.push(tx('cupMsg'));
+              lis.forEach((li) => { li.querySelector('input').checked = false; }); document.getElementById('coupon-add').click(); r.push(tx('coupon-msg'));
               lis[0].querySelector('input').checked = true; lis[1].querySelector('input').checked = true; lis[2].querySelector('input').checked = true;
               lis[2].querySelector('textarea').value = 'x';
               // o aviso vem depois de gravar: espera por ele, e não um tempo certo
-              const t = document.getElementById('toast'), guarda = async () => { await quieto(); t.hidden = true; document.getElementById('cupAdd').click(); for (let q = 0; q < 100 && t.hidden; q++) await dorme(20); };
+              const t = document.getElementById('toast'), guarda = async () => { await quieto(); t.hidden = true; document.getElementById('coupon-add').click(); for (let q = 0; q < 100 && t.hidden; q++) await dorme(20); };
               await guarda(); r.push(t.textContent, T.state.cupons_meus.length - n0);
               T.showReadCoupons([{rede: 'merc-azul', beneficio: 'R$ 5 de desconto', codigo: 'AZUL5'}, {rede: 'merc-azul', beneficio: 'Outro de exemplo'}]);
               await guarda(); r.push(t.textContent, T.state.cupons_meus.length - n0);
@@ -148,11 +148,11 @@ async def main():
 
             # -- Limpar a lista e Desfazer
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], l0 = T.state.lista;
-              T.state.lista = []; document.getElementById('limpar').click(); r.push(document.getElementById('limparConf').hidden);
-              T.state.lista = l0; document.getElementById('limpar').click(); r.push(tx('limparTxt'));
-              document.getElementById('limparNao').click(); r.push(document.getElementById('limparConf').hidden);
-              document.getElementById('limpar').click(); r.push(document.getElementById('limparLinha').hidden); document.getElementById('limparSim').click(); await dorme(400); r.push(T.state.lista.length, tx('toast'));
-              document.getElementById('selDesfazer').click(); await dorme(50); r.push(T.state.lista.length, document.getElementById('limparLinha').hidden); return r; }""")
+              T.state.lista = []; document.getElementById('clear').click(); r.push(document.getElementById('clear-confirm').hidden);
+              T.state.lista = l0; document.getElementById('clear').click(); r.push(tx('clear-txt'));
+              document.getElementById('clear-no').click(); r.push(document.getElementById('clear-confirm').hidden);
+              document.getElementById('clear').click(); r.push(document.getElementById('clear-line').hidden); document.getElementById('clear-yes').click(); await dorme(400); r.push(T.state.lista.length, tx('toast'));
+              document.getElementById('sel-undo').click(); await dorme(50); r.push(T.state.lista.length, document.getElementById('clear-line').hidden); return r; }""")
             check(r[0] is True and r[1].startswith("Tirar o item da lista? Ele fica no Histórico") and r[2] is True, f"o Limpar ({r[:3]})")
             check(r[3] is True and r[4] == 0 and r[5].startswith("Lista limpa") and r[6] == 1 and r[7] is False, f"com a pergunta aberta, sem o botão; o Desfazer no aviso traz a lista ({r[3:]})")
 

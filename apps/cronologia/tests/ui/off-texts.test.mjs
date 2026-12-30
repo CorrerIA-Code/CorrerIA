@@ -128,7 +128,7 @@ describe("Mais › Avisos › Testar no meu celular (1.65.0: at the bottom, the 
   });
   it("without a phone tied to me: off, and says why; the alerts off: no button", () => {
     const h = render(new App({ home: { people: [ANA, { ...DAVI, phone: false, reach: false }] } })._renderAlertsPanel("aviso")).html;
-    assert.match(h, /aviso-test"[^>]*disabled[\s\S]*Testar no meu celular[\s\S]*test-why[\s\S]*(Nenhum celular ligado a você|Sua conta não está ligada a uma pessoa) no Home Assistant\./);
+    assert.match(h, /notice-test"[^>]*disabled[\s\S]*Testar no meu celular[\s\S]*test-why[\s\S]*(Nenhum celular ligado a você|Sua conta não está ligada a uma pessoa) no Home Assistant\./);
     assert.doesNotMatch(text(new App({ app: { alerts: { meds: false } } })._renderAlertsPanel("aviso")), /Testar no meu celular/);
   });
 });

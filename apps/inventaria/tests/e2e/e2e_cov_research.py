@@ -74,7 +74,7 @@ async def body(r, p):
                      " && slot('news-list').includes('Nada novo') && slot('news-list').includes('Deixados de fora')"),
             "renderNews: o grupo em dois cômodos, o recall, o ainda não conferido, o nada novo e os deixados de fora")
     r.check(await js("return !document.querySelector('#view [data-busca-de]')"), "renderNews: 1.154.0, sem a busca dentro da lista")
-    r.eq(await js("""const pp = document.querySelector('#view #pp'); pp.classList.add('pesq-tudo');
+    r.eq(await js("""const pp = document.querySelector('#view #pp'); pp.classList.add('research-everything');
         for (const s of pp.querySelectorAll('[data-slot]')) if (/Carregando/.test(s.textContent)) T.draw('', s);
         T.SEARCH.pesq = NI.fNome.split(' ').reverse().join(' '); T.applySearches();
         const out = document.querySelector('#view .news-out').open;
@@ -83,7 +83,7 @@ async def body(r, p):
         const r1 = [out, !nada.hidden, lista.hidden];
         const par = document.querySelector('#view [data-slot="par-list"]'); T.draw('Carregando…', par); T.applySearches();
         r1.push(!par.closest('section').hidden, nada.hidden);
-        T.SEARCH.pesq = ''; T.applySearches(); pp.classList.remove('pesq-tudo');
+        T.SEARCH.pesq = ''; T.applySearches(); pp.classList.remove('research-everything');
         return r1.concat([nada.hidden, lista.hidden])"""), [True, True, True, True, True, True, False],
          "a busca do alto (1.217.1: as palavras em qualquer ordem): um deixado de fora abre a lista, nada casa, a lista que carrega fica, vazia volta")
     r.eq(await js("""const res = [];
@@ -129,7 +129,7 @@ async def body(r, p):
 
     # -- a conferência: o andamento, o erro, os números
     r.eq(await js("""const res = [], js = () => slot('news-job'), bs = () => [...document.querySelectorAll('#view [data-act="news-all"]')];
-        T.renderNewsJob({ stage: 'busy', progress: { feitos: 1, total: 4 } }); res.push(js().includes('Conferindo'), document.querySelector('#view .prog').getAttribute('aria-valuenow'),
+        T.renderNewsJob({ stage: 'busy', progress: { feitos: 1, total: 4 } }); res.push(js().includes('Conferindo'), document.querySelector('#view .program').getAttribute('aria-valuenow'),
           bs().length >= 2 && bs().every((b) => b.disabled));
         T.renderNewsJob({ stage: 'busy', msg: 'Olhando' }); res.push(js().includes('Olhando'));
         T.renderNewsJob({ stage: 'error', msg: 'Deu errado' }); res.push(js().includes('Deu errado'));
@@ -214,10 +214,10 @@ async def body(r, p):
     r.eq(await js("""Flimpa(); const res = [], it = T.D.itemById.get(RI.g), sl = () => topo().querySelector('[data-slot="rec"]').textContent;
         const ai = T.S.settings.ai; T.S.settings.ai = false; T.openRec(it); T.S.settings.ai = ai; res.push(!topo());
         F('GET', 'api/recursos\\\\?item=', { recursos: [{ nome: 'Wi-Fi', detalhe: '2,4 GHz' }, { nome: 'Timer' }], fonte: 'https://exemplo.com.br/manual', site: 'Exemplo' });
-        T.openRec(it); await dorme(80); res.push(sl().includes('Wi-Fi'), sl().includes('Exemplo'), topo().querySelector('[data-apagar]').hidden);
-        await clica('[data-apagar]', 80); await resp(0); res.push(sl().includes('Wi-Fi'));
-        F('DELETE', 'api/recursos\\\\?item=', { __erro: 'Não apagou' }); await clica('[data-apagar]', 80); await resp(1); res.push(sl().includes('Wi-Fi'));
-        F('DELETE', 'api/recursos\\\\?item=', {}); T.IREC.id = it.id; await clica('[data-apagar]', 80); await resp(1); T.IREC.id = null; res.push(sl().includes('apagados'));
+        T.openRec(it); await dorme(80); res.push(sl().includes('Wi-Fi'), sl().includes('Exemplo'), topo().querySelector('[data-delete]').hidden);
+        await clica('[data-delete]', 80); await resp(0); res.push(sl().includes('Wi-Fi'));
+        F('DELETE', 'api/recursos\\\\?item=', { __erro: 'Não apagou' }); await clica('[data-delete]', 80); await resp(1); res.push(sl().includes('Wi-Fi'));
+        F('DELETE', 'api/recursos\\\\?item=', {}); T.IREC.id = it.id; await clica('[data-delete]', 80); await resp(1); T.IREC.id = null; res.push(sl().includes('apagados'));
         F('POST', '^api/recursos$', { id: 'rj' }); F('DELETE', '^api/recursos/rj$', {});
         Fseq('GET', '^api/recursos/rj$', [{ stage: 'busy' }, { stage: 'done', rec: { recursos: [{ nome: 'Bluetooth' }], fonte: 'https://exemplo.com.br' } }]);
         await clica('[data-again]', 1500); res.push(sl().includes('Bluetooth'), sl().includes('exemplo.com.br'));
@@ -307,9 +307,9 @@ async def body(r, p):
           alternativas: [{ nome: 'Outra marca', porque: 'mais barata' }, { nome: 'Mais uma' }], fontes: [{ url: 'https://exemplo.com.br', site: 'Exemplo' }, { url: 'https://b.exemplo.com.br' }],
           preco: 'R$ 10', at: '2026-11-01T10:00:00' });
         T.openPair(it); await dorme(80); res.push(sl().includes('Rende bastante'), sl().includes('Outra marca'));
-        await clica('[data-apagar]', 80); await resp(0); res.push(sl().includes('Rende'));
-        F('DELETE', 'api/parecer\\\\?item=', { __erro: 'Não apagou' }); await clica('[data-apagar]', 80); await resp(1); res.push(sl().includes('Rende'));
-        F('DELETE', 'api/parecer\\\\?item=', {}); T.IPAR.id = it.id; T.LPAR.ov = JSON.parse(JSON.stringify(PAR)); await clica('[data-apagar]', 80); await resp(1); T.IPAR.id = null;
+        await clica('[data-delete]', 80); await resp(0); res.push(sl().includes('Rende'));
+        F('DELETE', 'api/parecer\\\\?item=', { __erro: 'Não apagou' }); await clica('[data-delete]', 80); await resp(1); res.push(sl().includes('Rende'));
+        F('DELETE', 'api/parecer\\\\?item=', {}); T.IPAR.id = it.id; T.LPAR.ov = JSON.parse(JSON.stringify(PAR)); await clica('[data-delete]', 80); await resp(1); T.IPAR.id = null;
         res.push(sl().includes('apagado'), T.LPAR.ov.itens[it.id]);
         F('POST', '^api/parecer$', { id: 'pr' }); F('DELETE', '^api/parecer/pr$', {}); F('GET', '^api/parecer/todos$', PAR);
         Fseq('GET', '^api/parecer/pr$', [{ stage: 'busy' }, { stage: 'done', parecer: { fortes: ['Dura muito'] } }]);
@@ -326,7 +326,7 @@ async def body(r, p):
         F('GET', '^api/parecer/ps$', { stage: 'error', msg: 'Sem avaliações' }); F('DELETE', '^api/parecer/ps$', {});
         T.openPair(it); await dorme(100); res.push(sl().includes('Sem avaliações')); await clica('[data-x]', 400);
         F('GET', '^api/parecer/ps$', { stage: 'done' }); F('GET', '^api/parecer/todos$', PAR);
-        T.openPair(it); await dorme(100); res.push(!!topo().querySelector('[data-slot="par"] .par')); await clica('[data-x]', 400);
+        T.openPair(it); await dorme(100); res.push(!!topo().querySelector('[data-slot="par"] .pair')); await clica('[data-x]', 400);
         F('GET', '^api/parecer/ps$', async () => { await dorme(250); return { stage: 'busy' }; });
         T.openPair(it); await dorme(80); await clica('[data-x]', 450); res.push(Fviu('DELETE api/parecer/ps'));
         F('GET', 'api/parecer\\\\?item=', async () => { await dorme(200); return {}; });

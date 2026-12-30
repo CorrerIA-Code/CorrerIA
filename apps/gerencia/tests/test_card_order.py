@@ -118,9 +118,9 @@ class TestReportOrder(unittest.TestCase):
         return d, T.HOME
 
     def on_page(self, page):
-        """Os cartões da página, na ordem em que aparecem («resumo»: os números)."""
+        """Os cartões da página, na ordem em que aparecem («overview»: os números)."""
         import re
-        return [a or b for a, b in re.findall(r'<section><h2><span><span class=hic>.*?</span>([^<]+)</span>|<div class="(resumo)">', page.decode())]
+        return [a or b for a, b in re.findall(r'<section><h2><span><span class=hic>.*?</span>([^<]+)</span>|<div class="(overview)">', page.decode())]
 
     def no_pdf(self, b, names):
         """Os nomes que saem no PDF, na ordem do papel (a página, de cima para baixo)."""
@@ -129,10 +129,10 @@ class TestReportOrder(unittest.TestCase):
 
     def test_o_patrimonio_na_ordem_e_sem_os_escondidos(self):
         d, home = self.home()
-        always = ["resumo", "Seu dinheiro", "Bens e imóveis", "De Beto", "De Carla", "Por banco"]
+        always = ["overview", "Seu dinheiro", "Bens e imóveis", "De Beto", "De Carla", "Por banco"]
         self.assertEqual(self.on_page(S.generate_report(d, inventaria=home)), always)
         d, home = self.home(["bancos", "terceiros", "p_resumo"], ["dinheiro"])
-        new_item = ["Por banco", "De Beto", "De Carla", "resumo", "Bens e imóveis"]
+        new_item = ["Por banco", "De Beto", "De Carla", "overview", "Bens e imóveis"]
         self.assertEqual(self.on_page(S.generate_report(d, inventaria=home)), new_item, "as pessoas andam juntas")
         self.assertEqual(self.on_page(S.generate_report(d, inventaria=home, part=True)), new_item, "na tela também")
         names = [*always[1:], "Patrimônio"]
@@ -147,7 +147,7 @@ class TestReportOrder(unittest.TestCase):
         h = S.generate_report(d, inventaria=home).decode()
         h = h[h.index("</header>"):]
         self.assertEqual(h.count('<div class="secoes">'), 2, "uma grade antes e outra depois dos números")
-        a, b = h.index('<div class="secoes">'), h.index('<div class="resumo">')
+        a, b = h.index('<div class="secoes">'), h.index('<div class="overview">')
         self.assertLess(a, b)
         self.assertGreater(h.index('<div class="secoes">', b), b)
 
@@ -164,18 +164,18 @@ class TestReportOrder(unittest.TestCase):
         d, home = self.home(hidden_items=["p_resumo"])
         home = dict(home, aviso="O InventarIA não respondeu: os bens de lá ficaram de fora.")
         h = S.generate_report(d, inventaria=home).decode()
-        self.assertLess(h.index('<p class="aviso">O InventarIA não respondeu'), h.index("<section>"), "no alto")
+        self.assertLess(h.index('<p class="notice">O InventarIA não respondeu'), h.index("<section>"), "no alto")
         self.assertEqual(self.no_pdf(S.generate_report_pdf(d, home), [home["aviso"], "Seu dinheiro"]), [home["aviso"], "Seu dinheiro"])
         with_ = S.generate_report(self.home()[0], inventaria=home).decode()
-        self.assertLess(with_.index('<div class="resumo">'), with_.index('<p class="aviso">'), "com eles, embaixo, como sempre")
+        self.assertLess(with_.index('<div class="overview">'), with_.index('<p class="notice">'), "com eles, embaixo, como sempre")
 
     def test_os_beneficios_e_oportunidades(self):
         from tests.test_report_goals import home
         d, ins = home()
         title_list = ["Benefícios", "Milhas", "Para ganhar mais", "Pós-fixado", "Prefixado", "IPCA+", "Assinaturas em promoção", "Dicas de economia"]
-        self.assertEqual(self.on_page(S.generate_ob_report(d, inputs_data=ins)), ["resumo", *title_list])
+        self.assertEqual(self.on_page(S.generate_ob_report(d, inputs_data=ins)), ["overview", *title_list])
         d["ajustes"].update(relatorio_ordem=["dicas", "milhas", "o_resumo"], relatorio_ocultos=["pos", "ipca", "promos", "beneficios"])
-        new_item = ["Dicas de economia", "Milhas", "resumo", "Para ganhar mais", "Prefixado"]
+        new_item = ["Dicas de economia", "Milhas", "overview", "Para ganhar mais", "Prefixado"]
         self.assertEqual(self.on_page(S.generate_ob_report(d, inputs_data=ins)), new_item)
         self.assertEqual(self.on_page(S.generate_ob_report(d, inputs_data=ins, part=True)), new_item)
         r = S.ob_report_data(d, inputs_data=ins)
@@ -188,12 +188,12 @@ class TestReportOrder(unittest.TestCase):
         from tests import test_charts as G
         d = G.data()
         always = [t for t in self.on_page(S.generate_charts_report(d)) if t]
-        self.assertEqual(always[:3] + always[-3:], ["resumo", "Renda comprometida", "O que mais subiu no mês", "Fluxo de caixa mensal", "Saldo em caixa", "Evolução do patrimônio"])
+        self.assertEqual(always[:3] + always[-3:], ["overview", "Renda comprometida", "O que mais subiu no mês", "Fluxo de caixa mensal", "Saldo em caixa", "Evolução do patrimônio"])
         d["ajustes"].update(relatorio_ordem=["fluxo", "saldo", "sobra", "g_resumo"], relatorio_ocultos=["renda", "subiu3", "cartoes"])
-        new_item = ["Fluxo de caixa mensal", "Saldo em caixa", "Quanto sobrou", "resumo"]
+        new_item = ["Fluxo de caixa mensal", "Saldo em caixa", "Quanto sobrou", "overview"]
         self.assertEqual(self.on_page(S.generate_charts_report(d))[:4], new_item)
         self.assertFalse({"Renda comprometida", "O que mais subiu em 3 meses", "Cartões"} & set(self.on_page(S.generate_charts_report(d, part=True))))
-        names = [t for t in always if t != "resumo"] + ["Saiu em " + S.chart_list.LONG_MONTHS[date.today().month - 1]]
+        names = [t for t in always if t != "overview"] + ["Saiu em " + S.chart_list.LONG_MONTHS[date.today().month - 1]]
         role = self.no_pdf(S.generate_charts_report_pdf(d), [n for n in names if n != "Saldo em caixa"])
         self.assertEqual(role[:3], ["Fluxo de caixa mensal", "Quanto sobrou", names[-1]], "os números, na largura toda, depois dos dois pares")
         self.assertFalse({"Renda comprometida", "Cartões"} & set(role[:3]))
@@ -231,7 +231,7 @@ class TestReportOrder(unittest.TestCase):
                                     ("graficos", S.generate_charts_report(d), S.generate_charts_report_pdf(d))):
             with self.subTest(name):
                 self.assertEqual(self.on_page(page), [])
-                self.assertIn(f'<p class="vazio">{sentence}</p>', page.decode())
+                self.assertIn(f'<p class="empty-text">{sentence}</p>', page.decode())
                 self.assertNotIn("Nenhum", page.decode().split("</header>")[1])
                 tx = [t for p in read_pdf(role) for t in p]
                 self.assertIn(sentence, tx)

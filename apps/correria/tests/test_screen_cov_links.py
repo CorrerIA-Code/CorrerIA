@@ -12,7 +12,7 @@ class InEachState(Drawings):
     def usage(self, kinds, by, **k):
         """As linhas do Custo do mês: [nome, o resto]."""
         self.drawing(INTEGRA + "e.uso_ia = { hoje: {}, semana: {}, mes: {}, dias: [{ dia: '2026-12-28', chamadas: 1 }], ultimas: [] }; S.usoPor = x.por; e.custo_ia = { hoje: 1, semana: 1, mes: 1, ...x };", "#uso", {"tipos": kinds, "por": by, **k})
-        return self.pg.evaluate("[...document.querySelectorAll('.uso-custo li b')].map(b => b.textContent)")
+        return self.pg.evaluate("[...document.querySelectorAll('.usage-cost li b')].map(b => b.textContent)")
 
     def test_cada_gasto_da_ia_diz_o_app_e_o_que_foi(self):
         names = {"conversa": "CorrerIA: Conversa por chat", "conversa:claude": "CorrerIA: Conversa por chat (Claude API)", "fala:memoria:gemini:escrever a gravação": "MemorIA: escrever a gravação (Gemini API)",
@@ -67,7 +67,7 @@ class InEachState(Drawings):
             (self.without_home() + "window.parent.correriaSite = window.parent.correriaSite;", ["Perguntar aos módulos por voz"]),
         ], before)
         self.drawing(before + "S.leuAberto = { 'voz-mudou': true }; V.pergunta = 'x'; e.registro_mcp = [{ quem: 'Voz do Home Assistant', em: new Date().toISOString(), texto: 'Leite na lista', app: 'EconomIA' }, { quem: 'Voz do Home Assistant (sala)', em: new Date().toISOString(), texto: 'Luz acesa' }];")
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.leu[data-v=voz-mudou] .t')].map(x => x.textContent)"), ["Leite na lista · EconomIA", "Luz acesa"])
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.was-read[data-v=voz-mudou] .t')].map(x => x.textContent)"), ["Leite na lista · EconomIA", "Luz acesa"])
         self.drawing("delete S.leuAberto;")
 
     def test_o_mandar_do_celular(self):
@@ -85,7 +85,7 @@ class InEachState(Drawings):
             ("S.cel.itens = [];", ["Nada para guardar."]),
             ("", ["Bolo de cenoura", "exemplo.com", "Guardar", "O que não for guardado sai daqui em 7 dias."]),
         ], screen)
-        self.table("#janela", [
+        self.table("#window", [
             ("S.celG = { id: 'saiu' };", ["Isso já foi guardado ou saiu da lista."]),
             ("", ["Onde guardar?", "Uma receita da Ana", "exemplo.com", "Nenhum módulo ligado para guardar."]),
             ("S.form['cel-nome'] = 'Bolo'; S.cel.itens[0].url = ''; S.cel.itens[0].texto = 'Bolo de cenoura'; S.cel.onde = [{ id: 'compras', nome: 'Lista de compras' }]; S.cel.janelas = [{ v: 'cronologia:compromisso', app: 'cronologia', nome: 'Compromisso' }, { v: 'resolvia:tarefa', app: 'resolvia', nome: 'Tarefa' }];",
@@ -162,18 +162,18 @@ class InEachState(Drawings):
         ], prog + INTEGRA)
         for js, is_valid in (("P.https = false;", "http://127.0.0.1:8098"), ("", ""), ("P.endereco = 'https://casa.exemplo.com';", "https://casa.exemplo.com")):
             self.drawing(prog + INTEGRA + "P.maquinas = []; " + js)
-            self.assertEqual(self.pg.input_value("#prog-end"), is_valid)
+            self.assertEqual(self.pg.input_value("#program-end"), is_valid)
         # no fim da Conversa: só o que anda e o que acabou há menos de meia hora
         t = self.drawing(prog + "P.pedidos = [ped({ id: 'p9', pedido: 'De ontem', fim: agora - 90000 }), ped({})];")
         self.assertIn("Arruma o total", t)
         self.assertNotIn("De ontem", t)
         # o que mudou, e o que não coube
         dialog = prog + "S.tela = 'programar'; S.janela = 'prog-dif'; S.pgV = { mudou: [{ nome: 'total.js', mais: 2, menos: 1 }], dif: x }; "
-        self.assertIn("total.js +2 −1 Abrindo…", self.drawing(dialog, "#janela"))
-        self.assertTrue(self.drawing(dialog, "#janela", "").endswith("total.js +2 −1"))
-        t = self.drawing(dialog, "#janela", "diff --git a b\n+novo\n-velho\n igual\n\n" + "x\n" * 4000)
+        self.assertIn("total.js +2 −1 Abrindo…", self.drawing(dialog, "#window"))
+        self.assertTrue(self.drawing(dialog, "#window", "").endswith("total.js +2 −1"))
+        t = self.drawing(dialog, "#window", "diff --git a b\n+novo\n-velho\n igual\n\n" + "x\n" * 4000)
         self.assertIn("O resto você vê no computador.", t)
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.prog-dif span')].slice(0, 5).map(s => s.className)"), ["t", "m", "n", "", ""])
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.program-difference span')].slice(0, 5).map(s => s.className)"), ["t", "m", "n", "", ""])
         self.drawing("S.prog = null; S.pgV = null; S.pgOutro = false;")
 
     def test_as_encomendas_e_o_procurar(self):
@@ -184,7 +184,7 @@ class InEachState(Drawings):
             ("e.emails.entregas = []; S.enc = { itens: [] };", ["Escolha as lojas em Mais › Configurações › Integrações › Conta do Google."]),
             ("S.enc.itens[0].guardado = true; S.enc.itens.push({ id: 'n2', nome: 'Fone', grupo: 'atrasada', frase: 'Era para ontem', de: 'Loja' });", ["Atrasadas", "Loja · No InventarIA"], ["Nenhuma encomenda", "Guardar"]),
         ], screen)
-        self.table("#janela", [
+        self.table("#window", [
             ("", ["Abrindo…"]),
             ("S.encG.comodos = [];", ["Nenhum cômodo no InventarIA."]),
             ("S.encG.comodos = [{ id: 'Sala', nome: 'Sala' }, { id: 'Consumíveis', nome: 'Consumíveis' }]; S.encG.comodo = 'Sala'; S.encG.indo = true; S.form['enc-nome'] = 'Fone';", ["Sala", "Consumíveis", "Guardando…"]),
@@ -193,18 +193,18 @@ class InEachState(Drawings):
         proc = "S.tela = 'procurar'; e.procurar = { on: true, apps: ['GerencIA', 'EconomIA'].map(n => ({ app: n.toLowerCase().replace('ia', 'ia'), nome: n })) }; S.busca.casa = 'luz'; "
         r = lambda n, **k: {"vez": 1, "itens": [{"nome": f"Conta {i}", "diz": "R$ 9" if i else "", "href": "/app/x" if i else ""} for i in range(n)], "total": n, **k}  # noqa: E731
         before = proc + "S.proc = { texto: 'luz', vez: 1, de: x };"
-        self.assertIn("Procurando…", self.drawing(before, "#proc-corpo", {"gerencia": r(2, total=5)}))
-        self.assertIn("Mais 3 no GerencIA. Escreva mais uma palavra.", self.drawing(before, "#proc-corpo", {"gerencia": r(2, total=5)}))
-        self.assertIn("EconomIA não respondeu.", self.drawing(before, "#proc-corpo", {"gerencia": r(1), "economia": r(0, erro=True)}))
-        self.assertIn("GerencIA e EconomIA não responderam.", self.drawing(before, "#proc-corpo", {"gerencia": r(0, erro=True), "economia": r(0, erro=True)}))
-        self.assertIn("Nada", self.drawing(before, "#proc-corpo", {"gerencia": r(0), "economia": r(0)}))
-        self.assertIn("Escreva o nome de uma coisa", self.drawing(proc + "S.proc = null;", "#proc-corpo"))
+        self.assertIn("Procurando…", self.drawing(before, "#find-body", {"gerencia": r(2, total=5)}))
+        self.assertIn("Mais 3 no GerencIA. Escreva mais uma palavra.", self.drawing(before, "#find-body", {"gerencia": r(2, total=5)}))
+        self.assertIn("EconomIA não respondeu.", self.drawing(before, "#find-body", {"gerencia": r(1), "economia": r(0, erro=True)}))
+        self.assertIn("GerencIA e EconomIA não responderam.", self.drawing(before, "#find-body", {"gerencia": r(0, erro=True), "economia": r(0, erro=True)}))
+        self.assertIn("Nada", self.drawing(before, "#find-body", {"gerencia": r(0), "economia": r(0)}))
+        self.assertIn("Escreva o nome de uma coisa", self.drawing(proc + "S.proc = null;", "#find-body"))
         self.drawing("e.ia_on = false; " + proc.replace("S.busca.casa = 'luz'; ", ""))
-        self.assertIn("Gráficos", self.pg.inner_text(".cab-tela .voltar"), "com a IA desligada, volta aos Gráficos")
+        self.assertIn("Gráficos", self.pg.inner_text(".header-screen .go-back"), "com a IA desligada, volta aos Gráficos")
 
     def test_o_saiu_e_esqueceu_ligado(self):
         before = APPS + "S.tela = 'opcoes'; S.aba = 'opcoes'; S.saiuPedido = true; e.avisos.saiu = { on: true, conta: ['luzes'], para: [], fora: ['luz.b'] }; S.saiu = { agora: [], sem: [] }; "
-        self.table("#saiu-aviso", [
+        self.table("#left-notice", [
             ("S.saiu = null;", ["Olhando a casa…"]),
             ("S.saiu.ninguem = true;", ["Falta a localização: ligue no app do Home Assistant de cada celular."]),
             ("S.saiu.mudas = ['Ana'];", ["Sem notícia de Ana agora. Enquanto isso, o aviso não sai."]),
@@ -223,7 +223,7 @@ class WhenFails(Screens):
         (INTEGRA + "e.caixas = { on: true, onde: [], que: [] }; S.caixasPedidas = false; S.caixas = null;", "**/api/caixas", {"caixas": [], "pode": []}, "#caixas", "Nenhuma caixa"),
         (INTEGRA + "e.alexa = { ligada: true, listas: {} }; S.alexaListasPedidas = false; S.alexaListas = null;", "**/api/alexa/listas", {"listas": [{"id": "l1", "nome": "Casa"}]}, "#alexa", "Nenhuma Casa"),
         (INTEGRA + "e.celular = { on: true, onde: [{ id: 'memoria', nome: 'MemorIA' }], bloco: '' }; S.celPedidos = false; S.celBlocos = null;", "**/api/celular/blocos", {"blocos": [{"id": "b1", "nome": "Receitas"}]}, "#celular", "Receitas"),
-        (INTEGRA + "S.aba = 'opcoes'; e.avisos.saiu.on = true; S.saiuPedido = false; S.saiu = null;", "**/api/saiu", {"agora": [], "sem": []}, "#saiu-aviso", "Nada."),
+        (INTEGRA + "S.aba = 'opcoes'; e.avisos.saiu.on = true; S.saiuPedido = false; S.saiu = null;", "**/api/saiu", {"agora": [], "sem": []}, "#left-notice", "Nada."),
     ]
     # as que abrem numa tela própria, pelo Mais
     SCREEN_LIST = [
@@ -268,8 +268,8 @@ class WhenFails(Screens):
         """Aberto direto pelo Mais, sem passar pelas Configurações, ficava em «Abrindo…» para sempre."""
         self.open_(before=lambda pg: (self.replace("**/api/estado", lambda e: e["prog"].update(tem=True), pg),
                                      self.answer("**/api/programar", {"maquinas": [{"id": "m1", "nome": "Computador da Ana", "ligado": False, "projetos": [], "programas": {}}], "pedidos": [], "fora": [], "ia": "auto"}, pg)))
-        self.pg.click('.cab-bts [data-a="mais"]')
-        self.pg.click('.mais-menu [data-a="tela-programar"]')
+        self.pg.click('.header-bts [data-a="mais"]')
+        self.pg.click('.more-list [data-a="tela-programar"]')
         self.sees("#app", "Computador da Ana", "Desligado.")
 
     def test_as_mudancas_que_nao_passam(self):

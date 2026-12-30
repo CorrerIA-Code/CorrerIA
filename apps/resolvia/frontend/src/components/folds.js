@@ -17,7 +17,7 @@ export const FoldsMixin = (Base) => class extends FoldsBase(Base) {
 
   /** Também a Cor e o Ícone do Personalizar, as Observações (o textarea com data-fold), o Onde e os Passos. */
   get _fieldsThatClose() {
-    return `${super._fieldsThatClose}, :scope > .icon-grid, :scope > .seg, :scope > textarea[data-fold], :scope > .passos-linhas`;
+    return `${super._fieldsThatClose}, :scope > .icon-grid, :scope > .seg, :scope > textarea[data-fold], :scope > .instructions-lines`;
   }
   _fieldWas(k) {
     return FIELD_WAS[k] || k;
@@ -25,7 +25,7 @@ export const FoldsMixin = (Base) => class extends FoldsBase(Base) {
 
   /** O botão do fold-all.js (o mesmo em todos os apps), à direita; linha: numa linha só dele (sem: dentro da linha da contagem). */
   _foldAll(heads, row = true, min = 1, everyOne = false) {
-    const b = html`<button type="button" class="dobrar-tudo" data-cabecas=${heads} data-escopo=".page" data-min=${min} ?data-todas=${everyOne} hidden></button>`;
-    return row ? html`<div class="dobrar-linha">${b}</div>` : b;
+    const b = html`<button type="button" class="fold-all-button" data-cabecas=${heads} data-escopo=".page" data-min=${min} ?data-todas=${everyOne} hidden></button>`;
+    return row ? html`<div class="fold-all-line">${b}</div>` : b;
   }
 };

@@ -44,7 +44,7 @@ export function loadsCharts(){
 var GR_WIDE = [0, 0], GR_RZ = null;
 function inCharts(){ return ui.view === 'mais' && /^(graficos|relatorio)$/.test(ui.maisTela); }
 function chartWidth(){
-  var el = $(ui.maisTela === 'relatorio' ? 'relCorpo' : 'grCorpo'), w = el.clientWidth, two = getComputedStyle(el).display === 'grid';
+  var el = $(ui.maisTela === 'relatorio' ? 'report-body' : 'gr-body'), w = el.clientWidth, two = getComputedStyle(el).display === 'grid';
   if (!w) return GR_WIDE;
   if (two && innerWidth === document.documentElement.clientWidth) w -= 16;
   var l = two ? [Math.floor((w - 18) / 2) - 38, w - 38] : [w - 38, 0];
@@ -65,21 +65,21 @@ document.addEventListener('click', function(e){
   else if (q === 'backups') loadsBackups(); else if (q === 'versoes') loadsVersions(); else { setCOMBERROR(''); loadsFuel(false); }
 });
 function renderReading(){
-  ['grCorpo', 'relCorpo'].forEach(function(id){
+  ['gr-body', 'report-body'].forEach(function(id){
     var el = $(id);
-    el.classList.toggle('lendo', GR_READING && !!GR);
+    el.classList.toggle('reading', GR_READING && !!GR);
     if (GR_READING) el.setAttribute('aria-busy', 'true'); else el.removeAttribute('aria-busy');
-    if (GR_READING && !GR) draw(html`<p class="hint g-esperando">Carregando…</p>`, el);
+    if (GR_READING && !GR) draw(html`<p class="hint g-waiting">Carregando…</p>`, el);
   });
 }
 export function blockGr(b, pre, so){  // so: o que sobra sozinho na última linha de dois (na largura toda, com o desenho dela)
   var id = pre + asText(b.id);
   var leg = arr(b.legenda).length ? html`<ul class="g-leg">${b.legenda.map(function(l){ return html`<li><i class="c-${l[0]}"></i>${l[1]}</li>`; })}</ul>` : '';
-  var signal = !b.vazio && (b.sinal === 'ruim' || b.sinal === 'bom') ? html`<span class="g-sinal s-${b.sinal}">${b.sinal === 'ruim' ? 'Atenção' : 'Bom'}</span>` : '';
-  return html`<section class="panel g-bloco${so ? ' so' : ''}" data-g="${b.id}" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${icGr(b.ic)}</span>${b.titulo}</h2>${signal}</div>${
-    b.texto ? html`<p class="g-frase s-${b.sinal}">${b.texto}</p>` : ''}${
-    b.vazio ? html`<p class="g-vazio">${b.vazio}</p>` : html`<div class="g-desenho">${isReady(so && b.svg_cheia || b.svg)}</div>${leg}`}<p
-    class="sec-meta g-nota">${b.nota}</p></section>`;
+  var signal = !b.vazio && (b.sinal === 'ruim' || b.sinal === 'bom') ? html`<span class="g-sign s-${b.sinal}">${b.sinal === 'ruim' ? 'Atenção' : 'Bom'}</span>` : '';
+  return html`<section class="panel g-block${so ? ' only' : ''}" data-g="${b.id}" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${icGr(b.ic)}</span>${b.titulo}</h2>${signal}</div>${
+    b.texto ? html`<p class="g-phrase s-${b.sinal}">${b.texto}</p>` : ''}${
+    b.vazio ? html`<p class="g-no-data">${b.vazio}</p>` : html`<div class="g-drawing">${isReady(so && b.svg_cheia || b.svg)}</div>${leg}`}<p
+    class="sec-meta g-note">${b.nota}</p></section>`;
 }
 export function renderCharts(){
   renderReading();
@@ -90,7 +90,7 @@ export function renderCharts(){
   var n = shows.length + (hasQuotas() ? 1 : 0), so = n % 2 ? n - 1 : -1, quotas = quotasChartHtml(so === shows.length);
   draw([GR.erro ? noResponse(GR.erro, 'graficos')
     : !GR.blocos.length ? html`<p class="hint">Os gráficos aparecem no EconomIA instalado, com as suas compras.</p>` : '',
-  shows.map(function(b, i){ return blockGr(b, 'gr-', i === so); }), quotas, GR.blocos.length && !shows.length ? ALL_HIDDEN : '', GR.blocos.length ? orderButton('grOrdem', 'graficos') : ''], $('grCorpo'));
+  shows.map(function(b, i){ return blockGr(b, 'gr-', i === so); }), quotas, GR.blocos.length && !shows.length ? ALL_HIDDEN : '', GR.blocos.length ? orderButton('grOrdem', 'graficos') : ''], $('gr-body'));
   renderReport();
   appliesFolds();  // Os cartões abrem e fecham pela seta, e o Abrir tudo no alto
   if (!DRAGGING) renderDialogOrder();  // no meio de um arrastar, a janela espera o soltar
@@ -103,8 +103,8 @@ var IC_ORD = {
   grip:desenhoSvg(icons.GRIP_VERTICAL),
   sliders:desenhoSvg(icons.SLIDERS_HORIZONTAL),
   volta:desenhoSvg(icons.ROTATE_CCW)};
-export var ALL_HIDDEN = html`<p class="hint ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`;
-export function orderButton(id, screen){ return html`<button type="button" class="ordem-fim" id="${id}" data-ordem="${screen}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>Ordem dos cartões</button>`; }
+export var ALL_HIDDEN = html`<p class="hint order-empty">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`;
+export function orderButton(id, screen){ return html`<button type="button" class="order-end" id="${id}" data-ordem="${screen}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>Ordem dos cartões</button>`; }
 // os ids guardados que existem, sem repetir (um desconhecido sai)
 export function cardsOnly(screen, itemList){ return cardsChart(itemList, CARDS[screen]); }
 // a ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim
@@ -129,7 +129,7 @@ function renderDialogOrder(){
   if (!DLG || !DLG.ordem) return;
   var f = document.activeElement, k = f && f.getAttribute && f.getAttribute('data-mostrar');
   dialogBody(bodyOrder());
-  var n = k && $('jnCorpo').querySelector('[data-mostrar="' + k + '"]');
+  var n = k && $('window-body').querySelector('[data-mostrar="' + k + '"]');
   if (n) n.focus({preventScroll:true});
 }
 // A janela: a frase do ResolvIA, uma linha por cartão que a tela tem (o ícone, o nome, a alça e a chave Mostrar; o
@@ -140,12 +140,12 @@ function bodyOrder(){
   var ids = order.filter(function(id){ return seenItems[id]; });
   var rows = chunks(ids.map(function(id){
     var b = seenItems[id], off = oc.indexOf(id) >= 0, name = b.titulo;
-    return html`<li class="ord-linha${off ? ' ord-off' : ''}" data-cartao="${id}"><span class="h-ic" aria-hidden="true">${icGr(b.ic)}</span><b class="ord-nome">${name}</b>${
+    return html`<li class="ord-line${off ? ' ord-off' : ''}" data-cartao="${id}"><span class="h-ic" aria-hidden="true">${icGr(b.ic)}</span><b class="ord-name">${name}</b>${
       ids.length > 1 ? html`<button type="button" class="grip" data-arrasta tabindex="-1" aria-label="Arrastar ${name}" title="Arrastar para mudar a ordem"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.grip}</svg></button>` : ''}<input
       type="checkbox" class="switch" role="switch" data-mostrar="${id}" aria-label="Mostrar ${name}" .checked=${live(!off)}></li>`;
   }));
-  return html`<p class="hint ord-nota">${screen === 'relatorio' ? 'A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.' : 'A ordem dos Gráficos e quais cartões aparecem, para todos da casa.'}</p><ol class="ord-lista">${rows}</ol><div
-    class="row-form jn-acoes"><button type="button" class="ghost big ord-voltar" id="ordVoltar" ?disabled=${order.join() === CARDS[screen].join()}><svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.volta}</svg>Voltar à ordem de sempre</button></div>`;
+  return html`<p class="hint ord-note">${screen === 'relatorio' ? 'A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.' : 'A ordem dos Gráficos e quais cartões aparecem, para todos da casa.'}</p><ol class="ord-list">${rows}</ol><div
+    class="row-form window-actions"><button type="button" class="ghost big ord-back" id="ord-back" ?disabled=${order.join() === CARDS[screen].join()}><svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.volta}</svg>Voltar à ordem de sempre</button></div>`;
 }
 var ORD_SCREEN = 'graficos';  // a tela da janela aberta
 function openOrder(screen){
@@ -153,11 +153,11 @@ function openOrder(screen){
   openDialog('Ordem dos cartões', '', '', function(e){
     var sw = e.target.closest('[data-mostrar]');
     if (sw){ showCard(sw.dataset.mostrar, sw.checked); return; }
-    if (e.target.closest('#ordVoltar')) storeOrder('_ordem', []);  // só a ordem: o escondido continua escondido
+    if (e.target.closest('#ord-back')) storeOrder('_ordem', []);  // só a ordem: o escondido continua escondido
   });
   DLG.ordem = true;
   dialogBody(bodyOrder());
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>`, $('jnIc'));
+  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>`, $('window-ic'));
 }
 function storeOrder(k, v){ var change = {}; change[ORD_SCREEN + k] = v; changeOrder(change); }
 function showCard(id, on){
@@ -184,7 +184,7 @@ function changeOrder(change){
 }
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-ordem]'); if (b) openOrder(b.dataset.ordem); });
 onGrabHandle(function(ev, grip){
-  var rows = siblingRows(grip.closest('[data-cartao]'), '[data-cartao]'), dlg = $('jnCorpo');
+  var rows = siblingRows(grip.closest('[data-cartao]'), '[data-cartao]'), dlg = $('window-body');
   DRAGGING = moveRow(ev, grip, rows, function(src, to){ releaseCard(rows[src].dataset.cartao, rows[to].dataset.cartao); },
-    {rola:dlg, pe:dlg.querySelector('.jn-acoes'), fim:function(changed){ DRAGGING = false; if (!changed) renderDialogOrder(); }});  // o que chegou no meio do arrastar
+    {rola:dlg, pe:dlg.querySelector('.window-actions'), fim:function(changed){ DRAGGING = false; if (!changed) renderDialogOrder(); }});  // o que chegou no meio do arrastar
 });

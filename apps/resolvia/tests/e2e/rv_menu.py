@@ -51,7 +51,7 @@ MENU_GEO = """(el) => {
   const rows = [...card.querySelectorAll(".more-row")].filter((r) => r.offsetParent);
   return { pad: [px(cs.paddingTop), px(cs.paddingBottom)], rows: rows.map((r, k) => {
     const b = r.getBoundingClientRect();
-    const ic = r.querySelector(".mais-ic").getBoundingClientRect(), mb = r.querySelector(".mb").getBoundingClientRect();
+    const ic = r.querySelector(".more-ic").getBoundingClientRect(), mb = r.querySelector(".mb").getBoundingClientRect();
     const sep1 = k ? b.top + px(getComputedStyle(r).borderTopWidth) : top;
     const sep2 = k < rows.length - 1 ? rows[k + 1].getBoundingClientRect().top : bottom;
     return { sep1, sep2, top: Math.min(ic.top, mb.top), bottom: Math.max(ic.bottom, mb.bottom) };
@@ -91,14 +91,14 @@ async def main():
         check(titles == ["Listas", "Gráficos", "Relatório", "Configurações", "Sobre"], f"the rows: Listas, Gráficos, Relatório (2.45), Configurações and, last, Sobre ({titles})")
         lines = [t.strip() for t in await rows.locator(".mb > span").all_inner_texts()]
         check(lines == ["Nome, cor, ícone e quais aparecem.", "Pendentes por lista e prazo.", "O que falta fazer, para imprimir ou salvar em PDF.", "Integrações, dados e backup, aparência e opções.", "CorrerIA Code, os módulos e o GitHub."], f"one short line each ({lines})")
-        check(await rows.locator(".mais-ic svg").count() == 5 and await rows.locator("svg.chev").count() == 5, "each row: the icon in the soft square and the arrow")
-        check(await a.locator(".more-tabs").count() == 0 and await a.locator(".uplink").count() == 0 and await a.locator(".mais-head").count() == 0, "the menu: no tabs, no settings, no ‹ Mais")
+        check(await rows.locator(".more-ic svg").count() == 5 and await rows.locator("svg.chev").count() == 5, "each row: the icon in the soft square and the arrow")
+        check(await a.locator(".more-tabs").count() == 0 and await a.locator(".uplink").count() == 0 and await a.locator(".more-head").count() == 0, "the menu: no tabs, no settings, no ‹ Mais")
         xs = {round((await rows.nth(i).locator(".mb").bounding_box())["x"]) for i in range(5)}
         ws = {round((await rows.nth(i).bounding_box())["width"]) for i in range(5)}
         check(len(xs) == 1 and len(ws) == 1, f"the rows lined up, the same width ({xs}, {ws})")
         check("v2." in await a.locator(".foot").inner_text(), "the version at the bottom")
         # Só o «IA», na cor da marca
-        color = await a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ia'), m = r.querySelector('.marca span');
+        color = await a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ai-mark'), m = r.querySelector('.brand-mark span');
   return ia ? { ia: getComputedStyle(ia).color, nome: getComputedStyle(b).color, marca: m ? getComputedStyle(m).color : '', texto: ia.textContent, todo: b.textContent } : null; }""")
         check(color and color["todo"] == "ResolvIA" and color["texto"] == "IA" and color["ia"] == color["marca"] and color["nome"] != color["ia"], f"the «IA» of the name at the bottom in the color of the brand, the rest not ({color})")
         await pg.screenshot(path=f"{SP}/shots/rvmn-menu-dark.png")
@@ -128,7 +128,7 @@ async def main():
         # ---- Configurações › Opções: Prazos, Exibição, Quem faz and Repetição together
         await rows.nth(3).click(); await pg.wait_for_timeout(450)
         await a.get_by_role("tab", name="Opções", exact=True).click(); await pg.wait_for_timeout(400)
-        heads = [h.strip() for h in await a.locator("[role=tabpanel] .mais-head h2").all_inner_texts()]
+        heads = [h.strip() for h in await a.locator("[role=tabpanel] .more-head h2").all_inner_texts()]
         check(heads == ["Prazos", "Exibição", "No Agora", "Quem faz", "Repetição", "Quem abre este módulo"], f"Opções: Prazos, Exibição, Quem faz and Repetição; the order of the Gráficos is in the Gráficos (2.165.2) ({heads})")
         check(await a.locator("input[aria-label='Observações']").count() == 1 and await a.locator("#quem-faz input[aria-label='Serviços externos']").count() == 1, "Opções: the switches Observações and Serviços externos")
         check(await a.locator("#repeticao input[aria-label='Repetir tarefas']").count() == 1, "Repetição: the switch")

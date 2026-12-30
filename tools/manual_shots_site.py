@@ -54,7 +54,7 @@ class Visitor:
     def photo(self, card=""):
         """A tela inteira ou só um cartão, com o fundo da tela em volta."""
         self.page.mouse.move(0, 0)
-        self.page.evaluate("""(site) => { document.querySelectorAll('.toast, .exemplo').forEach((n) => n.remove());
+        self.page.evaluate("""(site) => { document.querySelectorAll('.toast, .example').forEach((n) => n.remove());
           document.querySelectorAll('input[readonly]').forEach((n) => { n.value = n.value.replace(site, site.replace('http:', 'https:')); }); }""", SITE)
         self.page.wait_for_timeout(350)
         if not card:
@@ -84,24 +84,24 @@ def administration(ana, house):
     page = ana.page
     page.click("#gente [data-nova]")
     page.fill("#nome", "Beto")
-    page.click('.convite button[type="submit"]')
-    page.wait_for_selector(".convite input[readonly]")
+    page.click('.invite button[type="submit"]')
+    page.wait_for_selector(".invite input[readonly]")
     yield "site-pessoas", ana.photo("#gente")
-    invite = page.input_value(".convite input").replace("https:", "http:").replace(SITE, "")
+    invite = page.input_value(".invite input").replace("https:", "http:").replace(SITE, "")
     for name, kind in (("Mercado", ""), ("Farmácia", ""), ("Família", "Agenda")):
         page.click("#acervo [data-nova]")
         page.fill("#titulo", name)
         if kind:
-            page.click(f"#acervo .esc:has-text('{kind}')")
+            page.click(f"#acervo .choice:has-text('{kind}')")
         page.click('#acervo button[type="submit"]')
         page.locator("#acervo li", has_text=name).wait_for()
     yield "site-listas", ana.photo("#acervo")
     page.locator("#lugares li", has_text="Casa").first.locator("[data-editar]").click()
     page.fill("#cidade", "Cidade Exemplo")
     page.click("#lugares button:has-text('Procurar')")
-    page.wait_for_selector("[data-achados] .esc")
+    page.wait_for_selector("[data-findings] .choice")
     yield "site-lugar", ana.photo("#lugares")
-    page.click('[data-achados] .esc >> nth=0')
+    page.click('[data-achados] .choice >> nth=0')
     page.click('#lugares button[type="submit"]')
     page.wait_for_selector("#lugares li:has-text('°C agora')")
     yield "site-tempo", ana.photo("#lugares")
@@ -123,7 +123,7 @@ def shots(browser, invite, house, look):
     ana.go("/correria")
     ana.page.wait_for_timeout(2500)
     ana.page.frame_locator("iframe").locator(".eyebrow .brand").first.click()
-    ana.page.wait_for_selector(".folha")
+    ana.page.wait_for_selector(".page-sheet")
     yield "site-modulos", ana.photo()
     wide = Visitor(browser, look, viewport=look["computer"], storage_state=ana.context.storage_state())
     wide.go("/correria")

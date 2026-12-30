@@ -89,7 +89,7 @@ test("the page: the header of the apps, the choices, Voltar and Baixar PDF, the 
   assert.match(h, /<span class="wm">Memor<b>IA<\/b><\/span> · anotações/);
   assert.match(h, /<h1>Relatório<\/h1><p>Casa · 2 blocos · 3 folhas · 08\/11\/2026 às 10:30<\/p>/);
   // Os cartões de uma linha com a altura do maior
-  assert.match(h, /\.graficos\{[^}]*align-items:stretch\}/);
+  assert.match(h, /\.charts\{[^}]*align-items:stretch\}/);
   assert.match(h, /<select name="categoria"[^>]*>.*<option value="catcasa0001" selected>Casa<\/option>.*<option value="sem">Sem categoria<\/option><\/select>/s);
   assert.match(h, /<select name="bloco"[^>]*><option value="" selected>Todos os blocos dela<\/option><option value="mercado0001">Mercado<\/option><option value="reforma0001">Reforma da cozinha<\/option><\/select>/);
   assert.match(h, /href="relatorio\.pdf\?categoria=catcasa0001&amp;cor=%2362B5FF" download="anotacoes-casa-2026-11-08\.pdf"/);
@@ -97,7 +97,7 @@ test("the page: the header of the apps, the choices, Voltar and Baixar PDF, the 
   assert.match(h, /localStorage\.setItem\('memoria\.relatorio'/);
   assert.match(h, /<script src="select-sheet\.js"><\/script>/);
   assert.match(h, /Correr<i>IA<\/i> Code<\/b><small>desenvolvimento de softwares<\/small>/);
-  assert.equal((h.match(/class="folha"/g) || []).length, 3);
+  assert.equal((h.match(/class="page-sheet"/g) || []).length, 3);
   assert.doesNotMatch(h, /Inglês/);
   // light, no theme (the device's), a bad color
   assert.match(reportHtml(rep, { tema: "claro" }), /data-theme="light"/);
@@ -185,7 +185,7 @@ test("Arquivar bloco and De quem é (1.9.0): the archived out of all but a choic
   assert.match(h, /<option value="ingles00001">Inglês<\/option><optgroup label="Arquivados \(1\)"><option value="ideias00001">Ideias soltas<\/option><\/optgroup><\/select>/);
   assert.doesNotMatch(reportHtml(annotations({ ...data, blocks: data.blocks.map((b) => ({ ...b, archived: undefined })) }, { now: NOW })), /optgroup/);
   // the boxes closed like the ones of the app: no arrow of the phone, the arrow of the app
-  assert.match(h, /\.barra select\{[^}]*appearance:none;-webkit-appearance:none;[^}]*background-image:linear-gradient/);
+  assert.match(h, /\.meter-bar select\{[^}]*appearance:none;-webkit-appearance:none;[^}]*background-image:linear-gradient/);
   assert.match(h, /<h2><span><span class="hic"><svg class="i"[^>]*>.*?<\/svg><\/span>Mercado<\/span><small>Casa · de Ana · 2 folhas · abre de manhã \(05:00\)<\/small><\/h2>/);
   // Every section and button with its icon (the charts, each block, Voltar and Baixar PDF)
   assert.match(h, /return false\}"><svg class="i"[^>]*><path d="m15 18-6-6 6-6"\/><\/svg><span>Voltar<\/span><\/a>/);
@@ -199,7 +199,7 @@ test("Arquivar bloco and De quem é (1.9.0): the archived out of all but a choic
   rep = annotations(data, { categoria: "sem", now: NOW });
   assert.equal(rep.cat, "sem");
   assert.deepEqual(rep.sections, []);
-  assert.match(reportHtml(rep), /<p class="vazio">Só blocos arquivados: escolha um no alto\.<\/p>/);
+  assert.match(reportHtml(rep), /<p class="empty-text">Só blocos arquivados: escolha um no alto\.<\/p>/);
 });
 
 test("1.55.1: Usar categorias off: no choice, no chart and no category on the blocks; Controle por pessoa off: no whose", () => {
@@ -226,7 +226,7 @@ test("the page: bold, bigger and colors as on the sheet, in the title too; the m
   assert.match(h, /<div class="tx"><span class="fc-azul">Levar sacolas<\/span> e <span class="fb fc-vermelho">não esquecer<\/span> o pão\n\n☐ <span class="fb">Leite<\/span> 🥛 em <a href="https:\/\/mercado\.example\.com\/ofertas"/);
   assert.doesNotMatch(h.slice(h.indexOf("<article"), h.indexOf("</article>")), /\*\*|\+\+|\{azul:/);
   // the ink of each color on the light paper, on the dark one, and the light one again when printing
-  assert.match(h, /\.folha \.fb\{font-weight:700\}\.folha \.fg\{font-size:1\.25em/);
+  assert.match(h, /\.page-sheet \.fb\{font-weight:700\}\.page-sheet \.fg\{font-size:1\.25em/);
   assert.match(h, /\.fc-azul\{color:#0b67a8\}/);
   assert.match(h, /:root\[data-theme="dark"\] \.fc-azul\{color:#62b5ff\}/);
   assert.match(h, /@media \(prefers-color-scheme:dark\)\{[^}]*:root:not\(\[data-theme="light"\]\) \.fc-vermelho\{color:#ff7a70\}/);

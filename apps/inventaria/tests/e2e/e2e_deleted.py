@@ -5,7 +5,7 @@ import copy
 
 from e2e_lib import OVERFLOW, main
 
-ITEM_LIST = """() => [...document.querySelectorAll('dialog[open] .apagados > li')].map(li => {
+ITEM_LIST = """() => [...document.querySelectorAll('dialog[open] .deleted > li')].map(li => {
   const b = li.querySelector('.ot > b'), s = li.querySelector('.ot > span'), n = b.querySelector('span:last-child'), i = b.querySelector('.ot-ic').getBoundingClientRect(), bt = li.querySelector('.btn').getBoundingClientRect();
   const tx = (el) => { const g = document.createRange(); g.selectNodeContents(el); return g.getClientRects()[0]; };
   return { nome: n.textContent.trim(), de: s.textContent.trim(), icone: b.querySelector('use').getAttribute('href').replace('#i-', ''), alinhado: Math.round(tx(s).left - tx(n).left),
@@ -57,8 +57,8 @@ async def body(r, p):
 
     # -- os outros tipos: um vendido e um cômodo vazio
     r.api("POST", "api/items/sal-009/sell", {"value": 100, "date": "2026-11-01"})
-    await r.open(pg, "#/vendas", ".vendas .vendidos")
-    await pg.click(".vendas .vendidos summary")
+    await r.open(pg, "#/vendas", ".vendas .sold")
+    await pg.click(".vendas .sold summary")
     await pg.click('.vendas [data-act="vendido-apagar"]')
     await pg.wait_for_selector('[data-r="1"]')
     t = " ".join((await pg.locator("dialog[open]").last.inner_text()).split())
@@ -97,7 +97,7 @@ async def body(r, p):
     await pg.click(f'[aria-label="Trazer de volta: {was["name"]}"]')
     await notice("De volta em Sala de estar")
     r.eq(next(i for i in r.data()["items"] if i["id"] == "sal-007"), was, "volta igual: o código, o cômodo, as fotos e as datas")
-    await pg.wait_for_function("() => document.querySelectorAll('dialog[open] .apagados > li').length === 2", timeout=8000)
+    await pg.wait_for_function("() => document.querySelectorAll('dialog[open] .deleted > li').length === 2", timeout=8000)
     await pg.click(f'[aria-label="Trazer de volta: {vend}"]')
     await notice("De volta em Vendidos")
     await pg.click(f'[aria-label="Trazer de volta: {war["name"]}"]')

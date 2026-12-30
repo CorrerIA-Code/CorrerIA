@@ -14,10 +14,10 @@ import { enableWeather } from "./_weather.mjs";
 const [folder, port] = process.argv.slice(2);
 const SCREEN = fileURLToPath(new URL("../../apps/correria/app/www/", import.meta.url));
 const page = (name) => `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>${name}</title><style>
-body { margin: 0; font: 16px/1.4 system-ui; --accent: #ffb547; --line: #ddd; } #lado { display: none; } main { padding: 12px 18px; } .eyebrow { margin: 0; }
-@media (min-width: 1000px) { .eyebrow { display: none; } #lado { position: fixed; inset: 0 auto 0 0; width: 243px; background: #fafafa; overflow-y: auto; display: flex; flex-direction: column; } main { margin-left: 243px; } }
-@media (prefers-color-scheme: dark) { body, #lado { background: #16171a; color: #eee; } }</style>
-<aside id="lado"><button class="side-brand ir-inicio">${name}</button><nav><button data-caminho="/mais">Mais</button></nav><apps-do-site></apps-do-site></aside>
+body { margin: 0; font: 16px/1.4 system-ui; --accent: #ffb547; --line: #ddd; } #sidebar { display: none; } main { padding: 12px 18px; } .eyebrow { margin: 0; }
+@media (min-width: 1000px) { .eyebrow { display: none; } #sidebar { position: fixed; inset: 0 auto 0 0; width: 243px; background: #fafafa; overflow-y: auto; display: flex; flex-direction: column; } main { margin-left: 243px; } }
+@media (prefers-color-scheme: dark) { body, #sidebar { background: #16171a; color: #eee; } }</style>
+<aside id="sidebar"><button class="side-brand go-start">${name}</button><nav><button data-caminho="/mais">Mais</button></nav><apps-do-site></apps-do-site></aside>
 <main><p class="eyebrow"><button class="brand">${name}</button></p><h1>${name}</h1><p id="eu"></p></main><script src="new-tab.js"></script><script src="site-apps.js"></script>
 <script>abaNova.ligar(document); appsDoSite.ligar(document); fetch("api/eu").then((r) => (r.ok ? r.text() : "")).then((t) => (document.querySelector("#eu").textContent = t));</script>`;
 

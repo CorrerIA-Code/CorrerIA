@@ -29,16 +29,16 @@ def xml(items, key=KEY):
 
 
 # cada linha: o nome, marcada, com a chave do renovar à vista (e ligada), o texto dela, o Quando repor à vista e o selo Já entrou
-ROWS = """() => [...document.querySelectorAll('dialog[open] .nfce-li')].map((l) => { const v = (e) => !!e && e.getClientRects().length > 0, t = l.querySelector('.nfce-tem');
-  return [l.querySelector('.nfce-nome').value, l.querySelector('.nfce-chk').checked, v(t) ? [t.innerText.trim(), t.querySelector('input').checked] : null,
+ROWS = """() => [...document.querySelectorAll('dialog[open] .nfce-li')].map((l) => { const v = (e) => !!e && e.getClientRects().length > 0, t = l.querySelector('.nfce-has');
+  return [l.querySelector('.nfce-name').value, l.querySelector('.nfce-chk').checked, v(t) ? [t.innerText.trim(), t.querySelector('input').checked] : null,
     v(l.querySelector('.nfce-dur')), /Já entrou/.test(l.querySelector('.nfce-meta').innerText)]; })"""
 # o que tem de caber: as três escolhas e a chave com 50 px, o nome inteiro, os ícones à vista, nada fora da linha
 MEASURE_JS = """() => { const d = document.querySelector('dialog[open]'), out = [], v = (e) => e.getClientRects().length > 0;
   for (const l of d.querySelectorAll('.nfce-li')) { const L = l.getBoundingClientRect();
-    for (const e of l.querySelectorAll('.nfce-dest, .nfce-dur, .nfce-tem, .nfce-nome')) { if (!v(e)) continue; const r = e.getBoundingClientRect(), n = e.className.split(' ').slice(-2).join('.');
+    for (const e of l.querySelectorAll('.nfce-dest, .nfce-dur, .nfce-has, .nfce-name')) { if (!v(e)) continue; const r = e.getBoundingClientRect(), n = e.className.split(' ').slice(-2).join('.');
       if (r.left < L.left - 0.5 || r.right > L.right + 0.5) out.push([n, 'fora da linha']);
       if (e.scrollWidth > e.clientWidth + 1) out.push([n, 'cortado']);
-      if (e.matches('.nfce-nome') ? e.scrollHeight > e.clientHeight + 1 : Math.abs(r.height - 50) > 0.6) out.push([n, r.height, e.scrollHeight, e.clientHeight]); }
+      if (e.matches('.nfce-name') ? e.scrollHeight > e.clientHeight + 1 : Math.abs(r.height - 50) > 0.6) out.push([n, r.height, e.scrollHeight, e.clientHeight]); }
     for (const b of l.querySelectorAll('.nfce-dest')) { const s = b.querySelector('svg'), t = b.querySelector('span');
       if (!v(s)) out.push([t.textContent, 'sem o ícone']);
       const rg = document.createRange(); rg.selectNodeContents(t); if (new Set([...rg.getClientRects()].map((x) => Math.round(x.top))).size > 1) out.push([t.textContent, 'quebrou']); } }
@@ -48,11 +48,11 @@ COLOR = "(s) => [...document.querySelectorAll('dialog[open] ' + s)].map((e) => g
 
 
 async def read(pg, file):
-    if not await pg.locator("dialog[open] #nfce-arq").count():
+    if not await pg.locator("dialog[open] #nfce-file").count():
         await pg.evaluate("() => window.INV_T.openFiscalReceipt()")
-        await pg.wait_for_selector("dialog[open] #nfce-arq", state="attached")
+        await pg.wait_for_selector("dialog[open] #nfce-file", state="attached")
         await pg.wait_for_timeout(300)
-    await pg.set_input_files("dialog[open] #nfce-arq", file)
+    await pg.set_input_files("dialog[open] #nfce-file", file)
     await pg.wait_for_selector("dialog[open] .nfce-li")
     await pg.wait_for_timeout(350)
 
@@ -89,13 +89,13 @@ async def body(r, p):
          "o Quando repor some no café (já tem a duração) e fica no sabonete (sem duração)")
     txt = await pg.locator("dialog[open]").inner_text()
     r.eq(re.findall(r"NFC?-e|SEFAZ|dígitos|\bEAN\b|cupom", txt, re.I), [], "nenhuma palavra de contador na conferência")
-    foot = pg.locator('dialog[open] .nfce-pe [data-nfce="salvar"]')
+    foot = pg.locator('dialog[open] .nfce-footer [data-nfce="salvar"]')
     r.eq((await foot.inner_text()).strip(), "Adicionar 3 e renovar 2", "o botão conta os novos e os renovados")
     # desligar a chave: entra outro, com o Quando repor
-    await pg.locator('dialog[open] [data-nfce-li="0"] .nfce-tem').click()
+    await pg.locator('dialog[open] [data-nfce-li="0"] .nfce-has').click()
     r.eq([(await pg.evaluate(ROWS))[0][2:4], (await foot.inner_text()).strip()], [[["Você já tem: renovar", False], True], "Adicionar 4 e renovar 1"],
          "a chave desligada: o Quando repor aparece e o botão muda")
-    await pg.locator('dialog[open] [data-nfce-li="0"] .nfce-tem').click()
+    await pg.locator('dialog[open] [data-nfce-li="0"] .nfce-has').click()
     # escrever o nome de um que a casa já tem mostra a chave na hora, com o cursor no lugar
     name = pg.locator('dialog[open] [data-nfce-nome="3"]')
     before = await name.input_value()
@@ -112,7 +112,7 @@ async def body(r, p):
             ctx, pg = await r.page(b, size, theme_name, without_csp=True)
             await r.on_the_inside(pg, "#/", "#view")
             await read(pg, file)
-            await pg.locator('dialog[open] [data-nfce-li="0"] .nfce-tem').click()  # um com a chave e o Quando repor
+            await pg.locator('dialog[open] [data-nfce-li="0"] .nfce-has').click()  # um com a chave e o Quando repor
             await pg.wait_for_timeout(200)
             r.eq(await pg.evaluate(MEASURE_JS), [], f"[{size} {theme_name}] a conferência: 50 px, os ícones à vista, o nome inteiro, nada fora da linha")
             full_screen = await pg.evaluate("() => { const e = document.createElement('i'); e.style.background = 'var(--tag)'; document.querySelector('dialog[open]').append(e); const c = getComputedStyle(e).backgroundColor; e.remove(); return c; }")
@@ -124,11 +124,11 @@ async def body(r, p):
     ctx, pg = await r.page(b, "c390", "light", without_csp=True)
     await r.on_the_inside(pg, "#/", "#view")
     await read(pg, file)
-    await pg.locator('dialog[open] .nfce-pe [data-nfce="salvar"]').click()
+    await pg.locator('dialog[open] .nfce-footer [data-nfce="salvar"]').click()
     await pg.wait_for_selector('dialog[open] .nfce-alert.ok', timeout=15000)
-    end = await pg.locator("dialog[open] .nfce-corpo").inner_text()
+    end = await pg.locator("dialog[open] .nfce-body").inner_text()
     r.check("Renovados: 2 consumíveis." in end and "Adicionados no InventarIA:" in end, f"o fim diz os novos e os renovados ({end[:120]!r})")
-    r.eq((await pg.locator('dialog[open] .nfce-pe [data-nfce="voltar"]').inner_text()).strip(), "Ler outra nota", "o fim: Ler outra nota")
+    r.eq((await pg.locator('dialog[open] .nfce-footer [data-nfce="voltar"]').inner_text()).strip(), "Ler outra nota", "o fim: Ler outra nota")
     cons_d = items_of(r, "consumiveis")
     coffee = [i for i in cons_d if i["name"] == "Café Torrado 500g"]
     r.eq([len(coffee), str(coffee[0].get("durAt"))[:10] >= start, coffee[0].get("dur")], [1, True, 30], "um café só, com a duração contando de hoje")
@@ -139,16 +139,16 @@ async def body(r, p):
     r.check(os.path.exists(cache) and IMEI not in Path(cache).read_text(encoding="utf-8"), "nem na nota guardada")
 
     # -- a mesma nota de novo: diz quando entrou, tudo desmarcado, com o selo
-    await pg.locator('dialog[open] .nfce-pe [data-nfce="voltar"]').click()
+    await pg.locator('dialog[open] .nfce-footer [data-nfce="voltar"]').click()
     await read(pg, file)
     notice = (await pg.locator("dialog[open] .nfce-alert").first.inner_text()).strip()
     r.check(re.fullmatch(r"Esta nota já entrou em \d\d/\d\d/\d{4}\. Marque só o que faltou\.", notice), f"a mesma nota lida de novo diz quando entrou ({notice})")
     ls = await pg.evaluate(ROWS)
     r.eq([{x[1] for x in ls}, {x[4] for x in ls}], [{False}, {True}], "nada marcado, e cada linha com o selo Já entrou")
-    r.eq([(await foot_txt(pg)), await pg.locator('dialog[open] .nfce-pe [data-nfce="salvar"]').is_disabled()], ["Marque os itens", True], "o botão espera a pessoa marcar")
+    r.eq([(await foot_txt(pg)), await pg.locator('dialog[open] .nfce-footer [data-nfce="salvar"]').is_disabled()], ["Marque os itens", True], "o botão espera a pessoa marcar")
     before = len(r.data()["items"])
     # Com algo mudado, o X pergunta; Continuar fica na nota, com a mudança; sem mudança, fecha direto
-    await pg.locator('dialog[open] .nfce-barra [data-nfce="marcar"][data-v="1"]').click()
+    await pg.locator('dialog[open] .nfce-bar [data-nfce="marcar"][data-v="1"]').click()
     await pg.locator('dialog[open] [data-nfce="fechar"]').first.click()
     await pg.wait_for_selector("dialog[open] [data-r='0']")
     r.eq((await pg.locator("dialog[open] h2").last.inner_text()).strip(), "Descartar as mudanças?", "o X com a nota mexida: a pergunta")
@@ -199,23 +199,23 @@ async def body(r, p):
             await pg.evaluate("(g) => { window.GER = g; }", {"gerencia_duvida": doubt, "gerencia_erro": error})
             await read(pg, file)
             await pg.click('dialog[open] [data-nfce="ir-fin"]')
-            await pg.wait_for_selector("dialog[open] .nfce-ger-forma")
+            await pg.wait_for_selector("dialog[open] .nfce-gerencia-form")
             await pg.wait_for_timeout(250)
-            shapes = pg.locator("dialog[open] .nfce-ger-forma > .pk")
+            shapes = pg.locator("dialog[open] .nfce-gerencia-form > .pk")
             r.eq([await shapes.count(), await shapes.locator("nth=0").get_attribute("aria-pressed")], [2, "true"], f"[{size}] a forma de pagamento: os botões das outras escolhas")
             colors = await pg.evaluate(COLOR, ".pk.on")
             r.eq(len(set(colors)), 1, f"[{size}] tudo o que está marcado na mesma cor ({colors})")
             await r.shot(pg, f"gasto-{size}-{theme_name}")
             await pg.click('dialog[open] [data-nfce="salvar"]')
-            await pg.wait_for_selector("dialog[open] .nfce-alert.erro")
-            r.eq((await pg.locator("dialog[open] .nfce-alert.erro").inner_text()).strip(), wants, f"[{size}] o gasto que não entrou: {'na dúvida' if doubt else 'o CorrerIA parado'}")
+            await pg.wait_for_selector("dialog[open] .nfce-alert.error")
+            r.eq((await pg.locator("dialog[open] .nfce-alert.error").inner_text()).strip(), wants, f"[{size}] o gasto que não entrou: {'na dúvida' if doubt else 'o CorrerIA parado'}")
             await pg.locator('dialog[open] [data-nfce="fechar"]').last.click()
             await pg.wait_for_selector("dialog[open]", state="detached")
         await ctx.close()
 
 
 async def foot_txt(pg):
-    return (await pg.locator('dialog[open] .nfce-pe [data-nfce="salvar"]').inner_text()).strip()
+    return (await pg.locator('dialog[open] .nfce-footer [data-nfce="salvar"]').inner_text()).strip()
 
 
 if __name__ == "__main__":

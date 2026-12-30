@@ -104,13 +104,13 @@ with sync_playwright() as p:
         on = pg.locator(".ss-wrap.in .ss-opt.on")
         check(on.count() == 1 and on.inner_text().strip() == "18:00", f"{tag}: the current one marked")
         # The long list has the Procurar; the keyboard opens only with the tap on it
-        search = pg.locator(".ss-wrap.in .ss-busca input")
+        search = pg.locator(".ss-wrap.in .ss-search input")
         check(search.count() == 1 and search.get_attribute("aria-label") == "Procurar em Começo da Noite" and not search.evaluate("(b) => document.activeElement === b"), f"{tag}: the Procurar, the keyboard closed")
         search.tap()
         search.fill("19")
         vis = [x.strip() for x in pg.locator(".ss-wrap.in .ss-opt:not([hidden])").all_inner_texts()]
         check(vis == ["19:00", "19:30"], f"{tag}: the Procurar filters ({vis})")
-        tap(pg, pg.locator(".ss-wrap.in .ss-limpa"))
+        tap(pg, pg.locator(".ss-wrap.in .ss-clear"))
         check(pg.locator(".ss-wrap.in .ss-opt:not([hidden])").count() == 48, f"{tag}: the X brings the list back")
         pg.screenshot(path=str(SHOTS / f"horarios-{scheme}-{w}-periodos-janela.png"))
         tap(pg, pg.locator(".ss-wrap.in .ss-opt", has_text="19:30"))

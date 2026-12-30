@@ -16,7 +16,7 @@ HOME = """() => { const el = document.querySelector('cronologia-app'), h = el._h
   el._home = { ...h, meds: [med], catalog: [...(h.catalog || []), { ...med, next: ymd, late: true }],
     gerencia: { ...(h.gerencia || {}), ligado: true, erro: null, avisos: [], contas: [conta] } }; el.requestUpdate(); }"""
 SEND = "(c) => postMessage({ conversa: { aberta: false, pedir: true, adicionar: true, youtube: true, spotify: true, ...c } }, location.origin)"
-TEXT = "() => document.querySelector('cronologia-app').renderRoot.querySelector('.painel .full-cols').innerText"
+TEXT = "() => document.querySelector('cronologia-app').renderRoot.querySelector('.wall-panel .full-cols').innerText"
 
 
 async def main():
@@ -33,7 +33,7 @@ async def main():
             a = A.locator("cronologia-app")
             await A.evaluate("() => { const el = document.querySelector('cronologia-app'); el._pushHome = el._loadHome = () => {}; }")
             await A.evaluate(HOME); await A.evaluate(SEND, {}); await A.wait_for_timeout(400)
-            bt = a.locator(".brand-head .visita-btn")
+            bt = a.locator(".brand-head .visit-btn")
             check(await bt.count() == 0, f"{w}: sem a opção no CorrerIA, sem o botão")
             await A.evaluate(SEND, {"visita": False}); await A.wait_for_timeout(400)
             check(await bt.count() == 1 and await bt.get_attribute("aria-pressed") == "false", f"{w}: o botão Visita")
@@ -45,9 +45,9 @@ async def main():
             check(ok and max(x[3] for x in speakers) < 140, f"{w}: os botões do alto cabem ({[round(x[1] - x[0]) for x in speakers]})")
             check(await A.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{w}: nada passa da largura")
             await A.screenshot(path=f"{SP}/shots/crvisita-{w}-antes.png")
-            field = a.locator(".pn-busca input").first
+            field = a.locator(".wall-search input").first
             await field.fill("remédio x"); await A.wait_for_timeout(500)
-            check("Remédio X" in " ".join(await a.locator(".pn-ach").all_inner_texts()), f"{w}: sem visita, o Procurar acha o remédio")
+            check("Remédio X" in " ".join(await a.locator(".wall-finding").all_inner_texts()), f"{w}: sem visita, o Procurar acha o remédio")
             await field.fill("")
             await bt.click(); await A.wait_for_timeout(150)
             check((await A.evaluate("window.__msgs.filter((m) => m === 'visita').length")) == 1, f"{w}: o toque avisa o CorrerIA")
@@ -58,7 +58,7 @@ async def main():
             await A.screenshot(path=f"{SP}/shots/crvisita-{w}-com.png")
             for q, some in (("remédio x", "Remédio X"), ("conta de", "Conta de luz")):
                 await field.fill(q); await A.wait_for_timeout(500)
-                findings = " ".join(await a.locator(".pn-ach").all_inner_texts())
+                findings = " ".join(await a.locator(".wall-finding").all_inner_texts())
                 check(some not in findings, f"{w}: o Procurar não acha «{some}» ({findings[:60]})")
             await field.fill("")
             await A.evaluate(SEND, {"visita": False}); await A.wait_for_timeout(500)

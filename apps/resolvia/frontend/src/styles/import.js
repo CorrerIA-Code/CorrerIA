@@ -290,7 +290,7 @@ export const importStyles = css`
   }
   /* the Mais fotos and the Digitalizar mais of Ler com IA. Era .more-row, o nome das linhas do Mais, e esta regra (que vinha depois) passava por
      cima delas: a margem de -6 px em cima e 18 px embaixo deixava o conteúdo no alto */
-  .mais-fotos {
+  .more-photos {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;

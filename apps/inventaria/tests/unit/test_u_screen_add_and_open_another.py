@@ -25,7 +25,7 @@ class Screen1179(unittest.TestCase):
         self.css = read("style.css")
 
     def test_o_outro_nas_janelas_de_criar(self):
-        button = '<button type="button" class="btn outro" data-outro>${ic("plus")}Adicionar e abrir outro</button>'
+        button = '<button type="button" class="btn other" data-outro>${ic("plus")}Adicionar e abrir outro</button>'
         for head in ("function openRoomNew", "function openCatName", "function openDislike", "function openNewPc"):
             f = body(self.js, head, 8000)
             self.assertIn(button, f, head)
@@ -33,9 +33,9 @@ class Screen1179(unittest.TestCase):
             self.assertIn('toast("Adicionado. Pode adicionar o próximo.");', f, head)
         self.assertIn('if (e.target.closest("[data-outro]")) go(true);', body(self.js, "function enableForm"))
         # a categoria: só na nova; o pé com os dois botões do mesmo tamanho (a regra de todo pé de janela)
-        self.assertIn('${id ? "" : html`<button type="button" class="btn outro" data-outro>', body(self.js, "function openCatName"))
+        self.assertIn('${id ? "" : html`<button type="button" class="btn other" data-outro>', body(self.js, "function openCatName"))
         self.assertIn("  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px;", self.css[self.css.index("\n.dlg-f {"):][:200])
-        for stale in ("so-salvar", "dois-pe", "pe-apagar", "sair-bts", "app-news-f"):
+        for stale in ("so-salvar", "dois-pe", "pe-apagar", "leave-bts", "app-news-f"):
             self.assertNotIn(stale, self.js + self.css, stale)
 
     def test_o_outro_na_janela_do_correria(self):
@@ -58,15 +58,15 @@ class Screen1179(unittest.TestCase):
 
     def test_amados_e_odiados_em_abas(self):
         f = body(self.js, "function viewLoved", 5000)
-        self.assertIn('<div class="tabs-wrap"><div class="more-tabs amados-abas" role="tablist" aria-label="Gostos">', f)
-        self.assertIn('role="tab" id="am-${k}" aria-controls="am-painel" aria-selected="${k === v}"', f)
-        self.assertIn('<div class="more-panel" id="am-painel" role="tabpanel" aria-labelledby="am-${v}">', f)
+        self.assertIn('<div class="tabs-wrap"><div class="more-tabs loved-tabs" role="tablist" aria-label="Gostos">', f)
+        self.assertIn('role="tab" id="taste-tab-${k}" aria-controls="taste-tab-panel" aria-selected="${k === v}"', f)
+        self.assertIn('<div class="more-panel" id="taste-tab-panel" role="tabpanel" aria-labelledby="taste-tab-${v}">', f)
         self.assertNotIn("amados-seg", self.js)
         self.assertIn('case "amados-ver": setLovedView(b.dataset.v); break;', self.js)
         self.assertIn("(loved ? setLovedView : research ? setResearchTab : setMoreTab)(keys[j]);", self.js)
 
     def test_os_botoes_ficam_com_o_icone(self):
-        self.assertIsNone(re.search(r"\.sec-acao\.dois > \.btn svg \{ display: none", self.css))
+        self.assertIsNone(re.search(r"\.sec-action\.two-cols > \.btn svg \{ display: none", self.css))
 
 
 if __name__ == "__main__":

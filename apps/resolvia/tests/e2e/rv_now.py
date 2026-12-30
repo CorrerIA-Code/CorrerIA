@@ -65,13 +65,13 @@ async def main():
         check(await a.locator(".page-title").inner_text() == "Agora", "the app opens on Agora")
         check(await a.locator("nav .tab").first.locator("svg path").count() > 0, "Agora with its icon")
         # each card of what is due with its icon; Atrasados in red
-        heads = await pg.evaluate("""() => [...document.querySelector('resolvia-panel').shadowRoot.querySelectorAll('.page .due-group > .due-head')].map((h) => [h.querySelector('h2').textContent, !!h.querySelector('.mais-ic svg'), h.querySelector('.mais-ic').classList.contains('late')])""")
+        heads = await pg.evaluate("""() => [...document.querySelector('resolvia-panel').shadowRoot.querySelectorAll('.page .due-group > .due-head')].map((h) => [h.querySelector('h2').textContent, !!h.querySelector('.more-ic svg'), h.querySelector('.more-ic').classList.contains('late')])""")
         names = [h[0] for h in heads]
         check(names[:1] == ["Atrasados"] and "Amanhã" in names and "Próximos 7 dias" in names, f"the cards of what is due ({names})")
         check(all(h[1] for h in heads), "each card with its icon")
         check([h[0] for h in heads if h[2]] == ["Atrasados"], "Atrasados with the icon in red")
-        late = await a.locator(".due-group[data-card=late] .mais-ic").evaluate("(e) => getComputedStyle(e).color")
-        check(late != await a.locator(".due-group[data-card=tomorrow] .mais-ic").evaluate("(e) => getComputedStyle(e).color"), "the red is not the color of the others")
+        late = await a.locator(".due-group[data-card=late] .more-ic").evaluate("(e) => getComputedStyle(e).color")
+        check(late != await a.locator(".due-group[data-card=tomorrow] .more-ic").evaluate("(e) => getComputedStyle(e).color"), "the red is not the color of the others")
         before = await pg.evaluate(CARDS)
         check(before.index("late") < before.index("start") < before.index("tomorrow") < before.index("week"), f"the order of always: late, Comece por aqui, then the later ones ({before})")
         await pg.screenshot(path=f"{SP}/shots/rvag-agora-390.png", full_page=True)

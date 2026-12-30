@@ -18,7 +18,7 @@ export const IN_LIST = new Set(), LIST_AT = new Map(); // LIST_AT: quando a tela
 /** o carrinho de uma linha (um consumível, uma pilha, uma peça): põe na lista de compras e tira dela */
 export const cartButton = (id) => {
   const on = IN_LIST.has(id), txt = on ? "Tirar da lista de compras" : "Pôr na lista de compras";
-  return html`<button type="button" class="ia-b ia-compra so-ic" ${classes({ "na-lista": on })} data-act="linha-compra" data-id="${id}" aria-pressed=${live(String(on))} aria-label=${live(txt)} title=${live(txt)}>${ic("cart")}<span class="ia-t" .textContent=${live(txt)}></span></button>`;
+  return html`<button type="button" class="ai-b ai-purchase only-ic" ${classes({ "in-list": on })} data-act="linha-compra" data-id="${id}" aria-pressed=${live(String(on))} aria-label=${live(txt)} title=${live(txt)}>${ic("cart")}<span class="ai-t" .textContent=${live(txt)}></span></button>`;
 };
 export function markPurchase(id, on, paint = true) {
   const changed = IN_LIST.has(id) !== on;
@@ -26,11 +26,11 @@ export function markPurchase(id, on, paint = true) {
   if (on) IN_LIST.add(id); else IN_LIST.delete(id);
   const txt = on ? "Tirar da lista de compras" : "Pôr na lista de compras";
   for (const x of $$(`[data-act="linha-compra"][data-id="${CSS.escape(id)}"]`)) {
-    x.classList.toggle("na-lista", on);
+    x.classList.toggle("in-list", on);
     x.setAttribute("aria-pressed", String(on));
     x.setAttribute("aria-label", txt);
     x.title = txt;
-    const t = x.querySelector(".ia-t");
+    const t = x.querySelector(".ai-t");
     if (t) t.textContent = txt;
   }
   if (changed && paint) renderNow(); // Sai do cartão e do número do Agora, ou volta
@@ -58,7 +58,7 @@ export function purchasesHtml(it) {
         ? html`<button type="button" class="btn" data-act="compra-fazer" data-acao="tirar_repor" data-id="${it.id}">${ic("close")}Tirar reposição</button>`
         : durNum(it.dur) ? html`<button type="button" class="btn" data-act="compra-fazer" data-acao="repor" data-id="${it.id}">${ic("clock")}Repor a cada ${durText(it.dur)}</button>` : ""}</div>
       ${st.escolher && c.na_lista && (c.listas || []).length > 1 ? html`<div class="sub-box clistas"><div class="field"><span class="lbl" id="clistas-t">${oti("checks")}Em qual lista?</span>
-        <div class="clistas-b" role="group" aria-labelledby="clistas-t">${c.listas.map((n) => { const on = !!(st.nas && st.nas.has(n)); return html`<button type="button" class="btn${on ? " on" : ""}" aria-pressed="${on}" data-act="compra-fazer" data-acao="lista" data-lista="${n}" data-id="${it.id}">${ic(on ? "check" : "cart")}${n}</button>`; })}</div></div></div>` : ""}`;
+        <div class="clistas-b" role="group" aria-labelledby="clistas-t">${c.listas.map((n) => { const on = !!(st.nas && st.nas.has(n)); return html`<button type="button" class="btn${on ? " on" : ""}" aria-pressed="${on}" data-act="compra-fazer" data-acao="lista" data-in-list="${n}" data-id="${it.id}">${ic(on ? "check" : "cart")}${n}</button>`; })}</div></div></div>` : ""}`;
 }
 function paintShopping(it) {
   const el = sheet && sheet.itemId === it.id ? $('[data-slot="compras-lista"]', sheet.dlg) : null;
@@ -73,7 +73,7 @@ export function loadPurchases(it) {
     .catch((e) => { if (SHOPPING.id === it.id) { SHOPPING.st = { erro: e }; paintShopping(it); } });
 }
 export async function purchaseDo(b) {
-  const it = D.itemById.get(b.dataset.id), { acao: action, lista: which } = b.dataset; // antes da pintura, que pode fazer deste botão outro
+  const it = D.itemById.get(b.dataset.id), { acao: action, inList: which } = b.dataset; // antes da pintura, que pode fazer deste botão outro
   if (!it || b.disabled) return;
   const st = SHOPPING.id === it.id ? SHOPPING.st : null;
   // Com várias listas prontas no EconomIA, o Pôr na lista pergunta em qual (os nomes vêm de lá). Já põe na lista padrão do EconomIA e abre o Em qual

@@ -13,8 +13,8 @@ addEventListener("message", (e) => { if (e.source === document.getElementById("q
 window.abrir = (u) => { msgs = []; const v = document.getElementById("q"), f = v.cloneNode(); f.src = u; v.replaceWith(f); };
 </script>"""
 
-DET = "#p-pc .pc-det"
-# o resumo de uma lista dentro do cartão: como o .uso-ult (Últimos pedidos), na cor do app (--tag-text), com a seta e o ícone
+DET = "#p-pc .part-detail"
+# o resumo de uma lista dentro do cartão: como o .usage-last (Últimos pedidos), na cor do app (--tag-text), com a seta e o ícone
 SUMMARY = """s => { const c = getComputedStyle(s), p = document.createElement('i'); p.style.color = 'var(--tag-text)'; s.appendChild(p);
   const cor = getComputedStyle(p).color; p.remove(); return [c.display, c.listStyleType, c.fontWeight, c.gap, c.color === cor, s.querySelectorAll('svg').length]; }"""
 CARD_ITEM = "#p-news-pc"
@@ -48,8 +48,8 @@ async def body(r, p):
     read_data = await pg.wait_for_function(f"() => {{ const s = document.querySelector('{DET} > summary'); if (!s) return false; const v = ({SUMMARY})(s); return v[0] ? v : false; }}", timeout=5000)
     r.eq(await read_data.json_value(), ["inline-flex", "none", "600", "6px", True, 2], "o resumo: a seta, o ícone e o título, na cor do app")
     r.check("Nenhum app do computador ainda." in await pg.text_content(DET), "vazia, diz que não há nenhum")
-    r.eq(await pg.evaluate(TEXTS, f"{DET} .pc-acoes button"), ["Novo app", "Encontrar com IA"], "o Novo app e o Encontrar com IA")
-    r.check(await pg.eval_on_selector(f"{DET} [data-act='pc-novo']", "b => !b.classList.contains('nova') && !b.classList.contains('primary')"), "o Novo app na cor normal, sem o laranja")
+    r.eq(await pg.evaluate(TEXTS, f"{DET} .part-actions button"), ["Novo app", "Encontrar com IA"], "o Novo app e o Encontrar com IA")
+    r.check(await pg.eval_on_selector(f"{DET} [data-act='pc-novo']", "b => !b.classList.contains('new-button') && !b.classList.contains('primary')"), "o Novo app na cor normal, sem o laranja")
 
     # Novo app: o nome é obrigatório
     await pg.click(f"{DET} [data-act='pc-novo']")
@@ -63,7 +63,7 @@ async def body(r, p):
     await pg.click("dialog.modal [data-ok]")
     await pg.locator(".toast", has_text="Editor Fácil adicionado").wait_for(timeout=4000)
     r.eq(await pg.locator("dialog.modal").count(), 0, "a janela fecha")
-    r.eq(await pg.evaluate(TEXTS, f"{DET} .app-det b"), ["Editor Fácil"], "entra na lista")
+    r.eq(await pg.evaluate(TEXTS, f"{DET} .app-detail b"), ["Editor Fácil"], "entra na lista")
     st, _, out = r.app.request("POST", "api/news/pc", {"nome": "editor facil"})
     r.eq((st, out.get("error")), (409, "Esse app já está na lista."), "o mesmo nome, sem acento nem maiúscula, é recusado")
 
@@ -73,18 +73,18 @@ async def body(r, p):
     r.eq(await pg.get_attribute("dialog.modal #af-txt", "placeholder"), "Ex.: Editor Fácil, Planilha Lua", "o exemplo de apps do computador")
     await pg.fill("dialog.modal #af-txt", "Planilha Lua")
     await pg.click("dialog.modal [data-af-act='ler']")
-    await pg.wait_for_selector("dialog.modal .apps-achados", timeout=10000)
-    findings = await pg.evaluate("""[...document.querySelectorAll('dialog.modal .apps-achados li')].map(l => [l.querySelector('b').textContent,
+    await pg.wait_for_selector("dialog.modal .apps-findings", timeout=10000)
+    findings = await pg.evaluate("""[...document.querySelectorAll('dialog.modal .apps-findings li')].map(l => [l.querySelector('b').textContent,
       l.querySelector('input').checked, l.querySelector('input').disabled, (l.querySelector('small') || {}).textContent || ''])""")
     r.eq(findings, [["Editor Fácil", False, True, "já está na lista"], ["Planilha Lua", True, False, ""], ["Navegador Exemplo", True, False, ""],
                    ["Atualizador do sistema", False, False, "do sistema"]], "o que a IA leu")
     # O círculo do Selecionar, não a caixinha do navegador
     circ = await pg.evaluate("""(sel) => [...document.querySelectorAll(sel)].map(w => { const p = w.querySelector('.pk'), i = w.querySelector('input'), s = getComputedStyle(p), r = p.getBoundingClientRect();
-      return [Math.round(r.width), Math.round(r.height), s.borderTopLeftRadius, getComputedStyle(i).opacity, i.type]; })""", "dialog.modal .apps-achados .nfce-ck")
+      return [Math.round(r.width), Math.round(r.height), s.borderTopLeftRadius, getComputedStyle(i).opacity, i.type]; })""", "dialog.modal .apps-findings .nfce-ck")
     r.eq(circ, [[26, 26, "50%", "0", "checkbox"]] * 4, "cada app com o círculo de 26 px (a caixinha invisível por cima)")
     await pg.click("dialog.modal [data-af-act='add']")
     await pg.locator(".toast", has_text="2 apps adicionados").wait_for(timeout=4000)
-    r.eq(await pg.evaluate(TEXTS, f"{DET} .app-det b"), ["Editor Fácil", "Navegador Exemplo", "Planilha Lua"], "entram, em ordem de nome")
+    r.eq(await pg.evaluate(TEXTS, f"{DET} .app-detail b"), ["Editor Fácil", "Navegador Exemplo", "Planilha Lua"], "entram, em ordem de nome")
     r.check("pela IA" in await pg.text_content(f"{DET} li:has([data-id='pc.planilha_lua']) .nm"), "com pela IA")
 
     # Renomear
@@ -93,7 +93,7 @@ async def body(r, p):
     await pg.fill("dialog.modal #an-name", "Navegador Rápido")
     await pg.click("dialog.modal [data-ok]")
     await pg.locator(".toast", has_text="Renomeado: Navegador Rápido").last.wait_for(timeout=4000)
-    r.check("Navegador Rápido" in await pg.evaluate(TEXTS, f"{DET} .app-det b"), "o nome novo na lista")
+    r.check("Navegador Rápido" in await pg.evaluate(TEXTS, f"{DET} .app-detail b"), "o nome novo na lista")
     r.check(await pg.evaluate(OVERFLOW), "Opções: sem rolagem para o lado")
     await r.shot(pg, "opcoes")
 
@@ -104,8 +104,8 @@ async def body(r, p):
     # No Conferir novidades, o Todos e o Os que faltam (o Só apps saiu); no cartão, só o Novo app e o Encontrar com IA
     r.eq(await pg.evaluate(TEXTS, "#p-news .oa .btn"), ["Todos", "Os que faltam"], "no Conferir novidades, o Todos e o Os que faltam")
     r.eq(await pg.locator("#p-news [data-act='news-all'][data-so='apps']").count(), 0, "sem o Só apps")
-    r.eq(await pg.evaluate(TEXTS, f"{CARD_ITEM} .pc-acoes button"), ["Novo app", "Encontrar com IA"], "no cartão, o Novo app e o Encontrar com IA")
-    r.check(await pg.eval_on_selector(f"{CARD_ITEM} [data-act='pc-novo']", "b => !b.classList.contains('nova') && !b.classList.contains('primary')"), "o Novo app do cartão na cor normal")
+    r.eq(await pg.evaluate(TEXTS, f"{CARD_ITEM} .part-actions button"), ["Novo app", "Encontrar com IA"], "no cartão, o Novo app e o Encontrar com IA")
+    r.check(await pg.eval_on_selector(f"{CARD_ITEM} [data-act='pc-novo']", "b => !b.classList.contains('new-button') && !b.classList.contains('primary')"), "o Novo app do cartão na cor normal")
     r.eq(await pg.locator(f"{CARD_ITEM} [data-act='news-all'], {CARD_ITEM} [data-act='pc-escolher']").count(), 0, "sem o Conferir todos e o Escolher quais")
     r.eq(await pg.evaluate(TEXTS, f"{CARD_ITEM} .nrow b"), ["Editor Fácil", "Navegador Rápido", "Planilha Lua"], "os apps")
     r.check(all("Ainda não conferido" in t for t in await pg.evaluate(TEXTS, f"{CARD_ITEM} .nrow .nm")), "ainda não conferidos")
@@ -138,7 +138,7 @@ async def body(r, p):
     await pg.wait_for_selector("dialog.modal [data-again]:not([hidden])", timeout=8000)
     r.eq(await pg.evaluate(TEXTS, "dialog.modal .dlg-f button:not([hidden])"), ["Buscar de novo", "Apagar"], "sem o Acompanhar e o Deixar de fora")
     # Sozinho, sem nada para apagar, a largura toda; com o Apagar, meio a meio
-    wid = await pg.evaluate("""() => { const f = document.querySelector('dialog.modal .dlg-f'), b = f.querySelector('[data-again]'), a = f.querySelector('[data-apagar]'), s = getComputedStyle(f);
+    wid = await pg.evaluate("""() => { const f = document.querySelector('dialog.modal .dlg-f'), b = f.querySelector('[data-again]'), a = f.querySelector('[data-delete]'), s = getComputedStyle(f);
       const w = (e) => Math.round(e.getBoundingClientRect().width), dois = [w(b), w(a)]; a.hidden = true; const um = w(b); a.hidden = false;
       return [um, Math.round(f.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), dois]; }""")
     r.check(abs(wid[0] - wid[1]) <= 1, f"o Buscar de novo sozinho ocupa a largura toda do pé {wid}")
@@ -149,7 +149,7 @@ async def body(r, p):
 
     # Apagar (em Opções): sai da lista, com as novidades
     await r.open(pg, "#/config/opcoes", "#p-news-opts")
-    await pg.wait_for_selector(f"{DET} .app-det", timeout=8000)
+    await pg.wait_for_selector(f"{DET} .app-detail", timeout=8000)
     # O Ver novidades na largura do Novo app, alinhados
     med = await pg.evaluate("""(det) => { const r = (s) => document.querySelector(det + ' ' + s).getBoundingClientRect();
       const v = r("[data-act='app-open']"), n = r("[data-act='pc-novo']"), e = r("[data-act='app-rename']"), a = r("[data-act='app-del']"), i = r("[data-act='pc-ia']");
@@ -161,7 +161,7 @@ async def body(r, p):
     r.check("com as novidades" in await pg.text_content("dialog.modal.narrow"), "diz que as novidades saem junto")
     await pg.click('dialog.modal.narrow [data-r="1"]')
     await pg.locator(".toast", has_text="Editor Fácil apagado").wait_for(timeout=4000)
-    r.check("Editor Fácil" not in await pg.evaluate(TEXTS, f"{DET} .app-det b"), "sai da lista")
+    r.check("Editor Fácil" not in await pg.evaluate(TEXTS, f"{DET} .app-detail b"), "sai da lista")
     r.check(all(a["pacote"] != "pc.editor_facil" for a in r.api("GET", "api/news")["pc"]["lista"]), "e do servidor")
 
     # 320 px
@@ -176,9 +176,9 @@ async def body(r, p):
     r.api("PUT", "api/settings", {"news_apps": True})
     CEL = "#p-news-apps"
     await r.open(pg, "#/novidades", CEL)
-    await pg.wait_for_selector(f"{CEL} .pc-acoes", timeout=8000)
-    cb = await pg.evaluate("""(s) => [...document.querySelectorAll(s + ' .pc-acoes button')].map((b) => { const q = b.getBoundingClientRect();
-      return [b.textContent.trim(), b.dataset.act, !b.classList.contains('nova') && !b.classList.contains('primary'), Math.round(q.width), Math.round(q.height), Math.round(q.top)]; })""", CEL)
+    await pg.wait_for_selector(f"{CEL} .part-actions", timeout=8000)
+    cb = await pg.evaluate("""(s) => [...document.querySelectorAll(s + ' .part-actions button')].map((b) => { const q = b.getBoundingClientRect();
+      return [b.textContent.trim(), b.dataset.act, !b.classList.contains('new-button') && !b.classList.contains('primary'), Math.round(q.width), Math.round(q.height), Math.round(q.top)]; })""", CEL)
     r.eq([tuple(x[:3]) for x in cb], [("Novo app", "apps-novo", True), ("Encontrar com IA", "apps-ia", True)], "Apps do celular: o Novo app e o Encontrar com IA, na cor normal")
     r.check(len(cb) == 2 and cb[0][3:] == cb[1][3:], f"do mesmo tamanho, lado a lado ({cb})")
     await pg.click(f"{CEL} [data-act='apps-ia']")
@@ -209,8 +209,8 @@ async def body(r, p):
     await r.shot(pg, "celular-novo-app")
     await pg.click("dialog.modal [data-x]")
     await pg.wait_for_timeout(300)
-    if await pg.locator("dialog.sair [data-r='descartar']").count():
-        await pg.click("dialog.sair [data-r='descartar']")
+    if await pg.locator("dialog.leave [data-r='descartar']").count():
+        await pg.click("dialog.leave [data-r='descartar']")
     await pg.wait_for_selector("dialog.modal", state="detached", timeout=4000)
     r.eq(sum(a["nome"] == "Rádio Exemplo" for a in r.api("GET", "api/news")["apps"]["lista"]), 1, "um só no servidor")
 

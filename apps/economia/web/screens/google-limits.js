@@ -16,11 +16,11 @@ function limitsCard(card){
     var rows = all.filter(card.shown), box = $(card.box);
     box.hidden = !rows.length;
     draw(!rows.length ? nothing : html`${rows.map(function(x){
-      return html`${cotaBarra(x.nome, x, '')}${x.parou ? html`<p class="ia-st erro">${x.parou}</p>` : x.limite > x.gratis ? html`<p class="ia-st erro">${card.over(count(x.gratis))}</p>` : ''}`;
-    })}${manages() ? html`<details class="ml-como"><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GAUGE)}</svg>Mudar os limites do mês</summary>
+      return html`${cotaBarra(x.nome, x, '')}${x.parou ? html`<p class="ai-st error">${x.parou}</p>` : x.limite > x.gratis ? html`<p class="ai-st error">${card.over(count(x.gratis))}</p>` : ''}`;
+    })}${manages() ? html`<details class="ml-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GAUGE)}</svg>Mudar os limites do mês</summary>
       <p class="sec-meta">${card.help}</p>
       <div class="sh-row">${rows.map(function(x){
-        return html`<label for=${'gLim-' + x.id}><span>${x.nome}</span><input class="field" id=${'gLim-' + x.id} data-limit=${x.id} type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder=${count(x.padrao)} .value=${x.proprio ? String(x.proprio) : ''}></label>`;
+        return html`<label for=${'google-limit-' + x.id}><span>${x.nome}</span><input class="field" id=${'google-limit-' + x.id} data-limit=${x.id} type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder=${count(x.padrao)} .value=${x.proprio ? String(x.proprio) : ''}></label>`;
       })}</div></details>` : ''}`, box);
   }
   $(card.box).addEventListener('input', function(e){

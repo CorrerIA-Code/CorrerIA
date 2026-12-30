@@ -66,11 +66,11 @@ export function showMoreTab() {
 // A Memória da IA (Integrações, depois do IA): uma lista só, de todos os apps da casa, na pasta share
 function renderMemory(slot, r) {
   const itemList = (r && r.lista) || [];
-  draw(html`<label class="field mem-campo"><span class="lbl">${oti("edit")}O que lembrar</span>
+  draw(html`<label class="field mem-field"><span class="lbl">${oti("edit")}O que lembrar</span>
         <textarea class="input" id="mem-texto" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo("")}></textarea></label>
-      <div class="sec-acao"><button class="btn nova" data-act="mem-add">${ic("plus")}Adicionar na memória</button></div>
+      <div class="sec-action"><button class="btn new-button" data-act="mem-add">${ic("plus")}Adicionar na memória</button></div>
       ${itemList.length > 1 ? searchField("mem", "Procurar na memória") : ""}
-      ${itemList.length ? html`<ul class="opts mem-lista">${itemList.map((x) => html`<li><div class="ot"><b>${x.texto}</b><span>${[shortDateTime(x.em), x.app, x.quem].filter(Boolean).join(" · ")}</span></div>
+      ${itemList.length ? html`<ul class="opts mem-list">${itemList.map((x) => html`<li><div class="ot"><b>${x.texto}</b><span>${[shortDateTime(x.em), x.app, x.quem].filter(Boolean).join(" · ")}</span></div>
         <div class="oa"><button class="btn icon" data-act="mem-del" data-mid="${x.id}" tabindex="-1" aria-label="Apagar">${ic("trash")}</button></div></li>`)}</ul>` : ""}`, slot);
   applySearches();
 }
@@ -99,7 +99,7 @@ export async function loadDataPanels() {
     if (document.contains(bslot)) {
       // o Ver backups é de quem administra; sozinho, o Criar backup fica como os outros botões da aba
       const owner = manages();
-      draw(html`<div class="sec-acao${owner ? " dois" : ""}"><button class="btn primary" data-act="backup-create" ?disabled=${b.available === false || S.naoAbriu}>${ic("archive")}Criar backup</button>${owner ? html`
+      draw(html`<div class="sec-action${owner ? " two-cols" : ""}"><button class="btn primary" data-act="backup-create" ?disabled=${b.available === false || S.naoAbriu}>${ic("archive")}Criar backup</button>${owner ? html`
           <button class="btn" data-act="backups">${ic("archive-restore")}Ver backups</button>` : ""}</div>
           ${b.available === false ? html`<p class="help">${NO_SHARE()}</p>` : b.sem_espaco && S.settings.backup_auto !== false ? html`<p class="help">${NO_SPACE()}</p>` : ""}`, bslot);
     }

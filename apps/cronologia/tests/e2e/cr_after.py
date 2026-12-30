@@ -81,7 +81,7 @@ async def main():
         print("pick", flush=True); await a.locator(".sheet .seg-grid button", has_text="Depois de feita").click(timeout=5000); await A.wait_for_timeout(200); print("picked", flush=True)
         form = await a.locator(".sheet").inner_text()
         # O Volta em, com o número e a unidade em botões
-        check("Volta em" in form and await a.locator(".sheet .outro-row .seg button.on").inner_text() == "dias" and "Primeira vez" in form.replace("PRIMEIRA VEZ", "Primeira vez") and "Até quando".upper() not in form.upper(), "form: Volta em N dias, Primeira vez, no end date")
+        check("Volta em" in form and await a.locator(".sheet .other-row .seg button.on").inner_text() == "dias" and "Primeira vez" in form.replace("PRIMEIRA VEZ", "Primeira vez") and "Até quando".upper() not in form.upper(), "form: Volta em N dias, Primeira vez, no end date")
         check(await a.locator(".sheet input[aria-label='Tempo depois de feita']").input_value() == "2", "starts with 2 days")
         await A.screenshot(path=f"{SP}/shots/cra-form.png")
         await a.locator(".sheet .pick.list", has_text="Casa").click()

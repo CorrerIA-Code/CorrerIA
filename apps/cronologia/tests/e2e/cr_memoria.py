@@ -124,8 +124,8 @@ async def main():
         P = await ctx.new_page(); P.on("pageerror", lambda e: errs.append(str(e)))
         await P.goto(URL); await P.wait_for_timeout(1500)
         a = P.locator("cronologia-app")
-        await a.locator(".now-grade > .panel.memo").wait_for(timeout=6000)
-        check(await a.locator(".now-grade > .panel.memo").count() == 1, "computer: a card of the mosaic")
+        await a.locator(".now-grid > .panel.memo").wait_for(timeout=6000)
+        check(await a.locator(".now-grid > .panel.memo").count() == 1, "computer: a card of the mosaic")
         await P.screenshot(path=f"{SP}/shots/crmemoria-pc.png")
         await ctx.close()
 

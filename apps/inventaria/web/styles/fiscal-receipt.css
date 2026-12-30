@@ -1,50 +1,50 @@
 /* O cupom e a nota fiscal. */
 /* Na faixa de alerta, o texto na cor de ler; o âmbar (o escuro, no tema claro) fica no ícone e na borda */
-.nfce-alert:not(.ok, .erro) > .ic, .aviso-det > summary > .ic:first-child { color: var(--acaba-semana); }
-.api-cota.aviso :is(.api-cota-k, .api-cota-r) { color: var(--ink); }
+.nfce-alert:not(.ok, .error) > .ic, .notice-detail > summary > .ic:first-child { color: var(--ends-week); }
+.api-quota.notice :is(.api-quota-k, .api-quota-r) { color: var(--ink); }
 .nfce-alert.ok { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 32%, var(--line)); color: var(--ink); }
-.nfce-alert.erro { background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line)); color: var(--danger-ink); }
-.aviso-det { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent); border-radius: 12px; overflow: hidden; }
-.aviso-det > summary { display: flex; align-items: center; gap: 8px; padding: 11px 13px; cursor: pointer; list-style: none; font: 650 14px/1.35 var(--font); color: var(--ink); -webkit-tap-highlight-color: transparent; }
-.aviso-det > summary .av-t { flex: 1 1 auto; min-width: 0; }
-.aviso-det > summary .av-n { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--ink); white-space: nowrap; }
-.aviso-det > summary .av-ch { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
-.aviso-det .nfce-pend-l { padding: 8px 10px 10px; border-top: 1px solid color-mix(in srgb, var(--warn) 18%, transparent); }
+.nfce-alert.error { background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line)); color: var(--danger-ink); }
+.notice-detail { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent); border-radius: 12px; overflow: hidden; }
+.notice-detail > summary { display: flex; align-items: center; gap: 8px; padding: 11px 13px; cursor: pointer; list-style: none; font: 650 14px/1.35 var(--font); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.notice-detail > summary .av-t { flex: 1 1 auto; min-width: 0; }
+.notice-detail > summary .av-n { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--ink); white-space: nowrap; }
+.notice-detail > summary .av-ch { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.notice-detail .nfce-pending-l { padding: 8px 10px 10px; border-top: 1px solid color-mix(in srgb, var(--warn) 18%, transparent); }
 .nfce-busy { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: var(--tag-text); }
 .nfce-bts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .nfce-bts > .btn { width: 100%; min-width: 0; justify-content: center; }
 .nfce-bts > .nfce-bt-pri { grid-column: 1 / -1; }
-.nfce-arq-lbl { cursor: pointer; }
-.nfce-pend { margin-top: 2px; }
-.nfce-pend-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.nfce-pend-i { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); padding-right: 4px; }
-.nfce-pend-go { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 10px 12px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
-.nfce-pend-t { display: grid; gap: 2px; min-width: 0; }
-.nfce-pend-t b { font-size: 15px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nfce-pend-t small { font-size: 13px; color: var(--muted); }
-.nfce-pend-v { font: 700 15px/1 var(--font-c); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.nfce-pend-x { color: var(--muted); }
+.nfce-file-lbl { cursor: pointer; }
+.nfce-pending { margin-top: 2px; }
+.nfce-pending-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.nfce-pending-i { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); padding-right: 4px; }
+.nfce-pending-go { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 10px 12px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.nfce-pending-t { display: grid; gap: 2px; min-width: 0; }
+.nfce-pending-t b { font-size: 15px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nfce-pending-t small { font-size: 13px; color: var(--muted); }
+.nfce-pending-v { font: 700 15px/1 var(--font-c); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nfce-pending-x { color: var(--muted); }
 .nfce-qr-box { display: grid; gap: 10px; justify-items: center; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); }
 .nfce-qr-box video { width: min(360px, 100%); aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r); background: #000; }
 .nfce-qr-box > .btn { width: 100%; justify-content: center; }
 /* Os itens da lista de compras que estão na nota, depois do Adicionar */
-.nfce-lista-bt { width: 100%; justify-content: center; }
-.nfce-na-lista { border-top: 0; }
-.nfce-na-lista .anx-sug-t > span { font-size: 15px; }
-.nfce-na-lista .anx-sug-t > small { overflow-wrap: anywhere; }
-.nfce-quais { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-.nfce-quais > li { display: grid; gap: 8px; align-content: start; min-width: 0; }
-.nfce-qual { font-size: 15px; overflow-wrap: anywhere; }
+.nfce-list-bt { width: 100%; justify-content: center; }
+.nfce-in-list { border-top: 0; }
+.nfce-in-list .attachment-sug-t > span { font-size: 15px; }
+.nfce-in-list .attachment-sug-t > small { overflow-wrap: anywhere; }
+.nfce-which { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.nfce-which > li { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.nfce-choose { font-size: 15px; overflow-wrap: anywhere; }
 @media (min-width: 1000px) {
-  .nfce-na-lista .nrow { border-bottom: 0; }
-  .nfce-na-lista:has(> li + li), .nfce-quais:has(> li + li) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+  .nfce-in-list .nrow { border-bottom: 0; }
+  .nfce-in-list:has(> li + li), .nfce-which:has(> li + li) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
 }
 /* O gasto da nota dividido nas categorias do GerencIA */
 .nfce-sep-dot { width: 12px; height: 12px; flex: none; border-radius: 50%; background: var(--c, var(--line-2)); }
 .nfce-sep .nm { white-space: normal; }
 @media (max-width: 360px) { .nfce-sep .nrow:has(> .val) { flex-wrap: nowrap; } .nfce-sep .nrow:has(> .val) > .nb { flex-basis: 0; } }
-.nfce-sep [aria-expanded] > .seta { transition: transform .2s; }
-.nfce-sep [aria-expanded="true"] > .seta { transform: rotate(90deg); }
+.nfce-sep [aria-expanded] > .arrow { transition: transform .2s; }
+.nfce-sep [aria-expanded="true"] > .arrow { transform: rotate(90deg); }
 .nfce-sep-b { display: grid; gap: 10px; margin: 4px 0 14px; }
 .nfce-sep-b > .btn { width: 100%; justify-content: center; }
 .nfce-sep-l { border-top: 0; }
@@ -52,29 +52,29 @@
 .nfce-sep-l .nrow b { overflow-wrap: anywhere; }
 .nfce-sep-l > li > .pick-grid { padding: 6px 0 14px; }
 .nfce-sep-v { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.nfce-sep-foi { display: flex; justify-content: space-between; gap: 12px; max-width: 360px; margin-top: 6px; }
-.nfce-sep-foi > b { white-space: nowrap; }
-.nfce-chrome-topo { display: grid; gap: 10px; }
-.nfce-chave-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
-.nfce-chave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: var(--surface-2); color: var(--ink-2); }
-.nfce-acoes-topo { display: grid; grid-template-columns: 1fr; gap: 10px; }
-.nfce-acoes-topo > .btn { width: 100%; min-width: 0; justify-content: center; }
+.nfce-sep-gone { display: flex; justify-content: space-between; gap: 12px; max-width: 360px; margin-top: 6px; }
+.nfce-sep-gone > b { white-space: nowrap; }
+.nfce-chrome-top { display: grid; gap: 10px; }
+.nfce-key-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.nfce-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: var(--surface-2); color: var(--ink-2); }
+.nfce-actions-top { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.nfce-actions-top > .btn { width: 100%; min-width: 0; justify-content: center; }
 .nfce-msg:empty { display: none; }
 .nfce-chrome-wrap { position: relative; width: 100%; height: min(60dvh, 520px); min-height: 320px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #0e0e11; }
-.nfce-carrega { height: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; padding: 20px; }
-.nfce-carrega small { display: block; opacity: .75; margin-top: 2px; }
-.nfce-resumo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); }
-.nfce-resumo b { display: block; font-size: 16px; }
-.nfce-resumo small { color: var(--muted); font-size: 13px; }
+.nfce-loading { height: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; padding: 20px; }
+.nfce-loading small { display: block; opacity: .75; margin-top: 2px; }
+.nfce-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); }
+.nfce-summary b { display: block; font-size: 16px; }
+.nfce-summary small { color: var(--muted); font-size: 13px; }
 .nfce-tot { font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Como o Marcar todos e o Desmarcar todos do GerencIA, botões em duas colunas iguais; o que sobra sozinho ocupa a linha */
-.nfce-barra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.nfce-barra > .btn { min-width: 0; height: auto; min-height: var(--altura, 50px); padding-block: 6px; justify-content: center; white-space: normal; text-align: center; line-height: 1.2; }
-.nfce-barra:not(.sc-linha) > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.nfce-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nfce-bar > .btn { min-width: 0; height: auto; min-height: var(--height, 50px); padding-block: 6px; justify-content: center; white-space: normal; text-align: center; line-height: 1.2; }
+.nfce-bar:not(.choice-line) > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .nfce-id-bt { border-color: color-mix(in srgb, var(--tag-text) 45%, var(--line)); color: var(--tag-text); }
-.nfce-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nfce-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .nfce-li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 264px; align-items: center; gap: 6px 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
-.nfce-li.tres { grid-template-columns: 26px minmax(0, 1fr) 396px; }  /* O Consumível, o Item e o Ignorar */
+.nfce-li.three-cols { grid-template-columns: 26px minmax(0, 1fr) 396px; }  /* O Consumível, o Item e o Ignorar */
 .nfce-li.off { opacity: .48; }
 /* O círculo do Selecionar das listas (.irow .pk): vazio com a borda; marcado, na cor do app com o visto */
 .nfce-ck { position: relative; display: grid; place-items: center; width: 26px; height: 26px; cursor: pointer; }
@@ -85,17 +85,17 @@
 .nfce-ck .nfce-chk:focus-visible + .pk { outline: 3px solid var(--focus, var(--a)); outline-offset: 2px; }
 .nfce-ck .nfce-chk:disabled + .pk { opacity: .45; }
 .nfce-ck:has(.nfce-chk:disabled) { cursor: default; }
-.nfce-nome { min-width: 0; } /* Os 16px dos campos (menos, o iPhone dá zoom) */
+.nfce-name { min-width: 0; } /* Os 16px dos campos (menos, o iPhone dá zoom) */
 .nfce-meta { grid-column: 2 / -1; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .nfce-tag { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .nfce-tag.ean { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
-.nfce-tag.ia { background: var(--tag-soft); color: var(--tag-text); }
+.nfce-tag.ai-mark { background: var(--tag-soft); color: var(--tag-text); }
 /* A foto do produto (pelo código de barras), o selo do Nunca controlar e o Quando repor, na linha de baixo */
-.nfce-tag.fora { background: var(--surface-2); color: var(--muted); }
-.nfce-foto { flex: none; width: 40px; height: 40px; border-radius: 8px; object-fit: contain; background: #fff; border: 1px solid var(--line); }
+.nfce-tag.outside { background: var(--surface-2); color: var(--muted); }
+.nfce-photo { flex: none; width: 40px; height: 40px; border-radius: 8px; object-fit: contain; background: #fff; border: 1px solid var(--line); }
 /* O que a casa já tem é renovado (a chave no lugar do Quando repor); desligada, entra outro, com o Quando repor embaixo */
-.nfce-sub .nfce-tem { min-height: var(--altura, 50px); font-size: 14px; }
-.nfce-tem > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.nfce-sub .nfce-has { min-height: var(--height, 50px); font-size: 14px; }
+.nfce-has > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 /* No celular, o nome, a foto com os detalhes, os três botões e o Quando repor, que é um botão de escolha como eles, na largura deles; com mais
    espaço, os botões ficam à direita, um embaixo do outro */
 .nfce-li > .nfce-info { grid-column: 2; grid-row: 2; }
@@ -104,11 +104,11 @@
 .nfce-info > .nfce-meta { flex: 1 1 auto; min-width: 0; }
 /* O Quando repor abre as escolhas embaixo, na largura toda da linha */
 .pick-grid .pk.nfce-dur { position: relative; padding-inline: 34px; }
-.nfce-dur > .seta { position: absolute; right: 12px; color: var(--muted); transition: transform .2s; }
-.nfce-dur[aria-expanded="true"] > .seta { transform: rotate(90deg); }
+.nfce-dur > .arrow { position: absolute; right: 12px; color: var(--muted); transition: transform .2s; }
+.nfce-dur[aria-expanded="true"] > .arrow { transform: rotate(90deg); }
 .nfce-li > .nfce-dur-ops { grid-column: 1 / -1; grid-row: auto; display: grid; gap: 10px; min-width: 0; }
-.nfce-dur-ops > .dur-outra { margin-top: 0; display: grid; gap: 10px; align-items: center; }
-.nfce-dur-ops .vp-outro { margin-top: 0; }
+.nfce-dur-ops > .duration-other { margin-top: 0; display: grid; gap: 10px; align-items: center; }
+.nfce-dur-ops .sale-price-other { margin-top: 0; }
 /* As duas escolhas do Ignorar (só este produto ou todo o NCM), embaixo dele, que fica com a borda na cor do app: lado a lado; no celular, o número
    vai na linha de baixo, com o ícone ao lado do texto; num celular estreito, uma embaixo da outra */
 .nfce-dest[aria-expanded="true"] { border-color: var(--tag-edge); }
@@ -120,9 +120,9 @@
   .nfce-ign-ops .pk > span { width: auto; }
 }
 @container (min-width: 560px) {
-  .nfce-dur-ops .chips.colunas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .nfce-dur-ops > .dur-outra { grid-template-columns: 180px minmax(0, 1fr); }
-  .nfce-dur-ops > .dur-outra > .err { grid-column: 1 / -1; }
+  .nfce-dur-ops .chips.columns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nfce-dur-ops > .duration-other { grid-template-columns: 180px minmax(0, 1fr); }
+  .nfce-dur-ops > .duration-other > .err { grid-column: 1 / -1; }
 }
 /* Configurações › Opções › Nota fiscal: o campo e o Adicionar lado a lado; cada um da lista com o X */
 .nfce-ign-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
@@ -133,56 +133,56 @@
    nome: ali continua uma */
 @media (min-width: 1000px) { @container card (min-width: 400px) { .nfce-ign-l:has(> li + li) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } }
 .nfce-ign-l > li > .btn { flex: none; }
-.nfce-ign-l > li { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: var(--altura, 50px); padding: 0 6px 0 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.nfce-ign-l > li { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: var(--height, 50px); padding: 0 6px 0 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
 .nfce-ign-t { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 0; }
 /* O vão entre o número e «código de barras» só na mesma linha; na de baixo, ele começa junto com o número */
 .nfce-ign-t > span { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; min-width: 0; overflow-wrap: anywhere; }
-.nfce-ign-vazio { margin: 14px 0 0; }
+.nfce-ign-empty { margin: 14px 0 0; }
 /* O Consumível e o Item lado a lado; Os botões das outras escolhas (.pk), numa fileira só */
 .nfce-dest-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.nfce-li.tres .nfce-dest-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nfce-li.three-cols .nfce-dest-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .nfce-dest-seg .pk { white-space: nowrap; }
 /* Com a lista larga, cada item numa linha só: o check, o nome, a foto e os detalhes, os botões e o Quando repor */
 .nfce-info { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
-.nfce-itens .nfce-lista { container-type: inline-size; }
+.nfce-items .nfce-list { container-type: inline-size; }
 @container (min-width: 1080px) {
   .nfce-li { grid-template-columns: 26px minmax(160px, 1fr) minmax(150px, 230px) 264px 200px; }
-  .nfce-li.tres { grid-template-columns: 26px minmax(160px, 1fr) minmax(150px, 230px) 396px 200px; }
+  .nfce-li.three-cols { grid-template-columns: 26px minmax(160px, 1fr) minmax(150px, 230px) 396px 200px; }
   .nfce-li > .nfce-sub { display: contents; }
   .nfce-li > *, .nfce-li > .nfce-sub > * { grid-row: 1; }
   .nfce-li > .nfce-info { grid-column: 3; grid-row: 1; }
   .nfce-li > .nfce-dest-seg { grid-column: 4; grid-row: 1; }
-  .nfce-lista .nfce-li .nfce-sub :is(.nfce-dur, .nfce-tem) { grid-column: 5; width: 100%; }
-  .nfce-li .nfce-tem:not([hidden]) ~ .nfce-dur { grid-row: 2; }
+  .nfce-list .nfce-li .nfce-sub :is(.nfce-dur, .nfce-has) { grid-column: 5; width: 100%; }
+  .nfce-li .nfce-has:not([hidden]) ~ .nfce-dur { grid-row: 2; }
 }
 /* O Ignorados, no fim dos Itens da nota */
-.nfce-ign-grupo { margin-top: 18px; }
-.nfce-ign-grupo > .nfce-lista { margin-top: 8px; }
-.nfce-ger { display: grid; gap: 12px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface-2); }
-.nfce-ger.on { border-color: color-mix(in srgb, var(--acao, #1a7f37) 40%, var(--line)); }
-.nfce-ger-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
-.nfce-ger-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; font-size: 15px; }
-.nfce-ger-sub { font-size: 13px; color: var(--muted); }
-.nfce-ger-body { display: grid; gap: 10px; }
-.nfce-ger-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.nfce-ger-forma { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nfce-ign-group { margin-top: 18px; }
+.nfce-ign-group > .nfce-list { margin-top: 8px; }
+.nfce-gerencia { display: grid; gap: 12px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface-2); }
+.nfce-gerencia.on { border-color: color-mix(in srgb, var(--action, #1a7f37) 40%, var(--line)); }
+.nfce-gerencia-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+.nfce-gerencia-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; font-size: 15px; }
+.nfce-gerencia-sub { font-size: 13px; color: var(--muted); }
+.nfce-gerencia-body { display: grid; gap: 10px; }
+.nfce-gerencia-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nfce-gerencia-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 560px) {
-  .nfce-bts, .nfce-chave-row, .nfce-acoes-topo, .nfce-ger-row, .nfce-ger-forma { grid-template-columns: 1fr; }
-  .dlg-f.nfce-pe { grid-auto-flow: row; } /* o que cada um faz cabe numa linha só */
+  .nfce-bts, .nfce-key-row, .nfce-actions-top, .nfce-gerencia-row, .nfce-gerencia-form { grid-template-columns: 1fr; }
+  .dlg-f.nfce-footer { grid-auto-flow: row; } /* o que cada um faz cabe numa linha só */
   .nfce-li { grid-template-columns: 26px minmax(0, 1fr); }
   .nfce-li { row-gap: 8px; padding-inline: 10px; }
   /* Tudo começa onde começa o nome */
   .nfce-li > :is(.nfce-info, .nfce-dest-seg, .nfce-sub, .nfce-dur-ops) { grid-column: 2 / -1; grid-row: auto; }
-  .nfce-li.tres { grid-template-columns: 26px minmax(0, 1fr); }
+  .nfce-li.three-cols { grid-template-columns: 26px minmax(0, 1fr); }
 }
 /* pela largura da lista, e não da tela: 371 px num celular de 412 px */
 @container (max-width: 480px) {
   .nfce-li { column-gap: 8px; }
   .nfce-dest-seg { gap: 5px; }
   .nfce-dest-seg .pk { gap: 3px; padding-inline: 4px; }
-  .nfce-li.tres .nfce-dest-seg { grid-template-columns: repeat(3, minmax(max-content, 1fr)); } /* Iguais; se as letras saem mais largas, a coluna do Consumível cresce, e a letra não encolhe */
+  .nfce-li.three-cols .nfce-dest-seg { grid-template-columns: repeat(3, minmax(max-content, 1fr)); } /* Iguais; se as letras saem mais largas, a coluna do Consumível cresce, e a letra não encolhe */
 }
 @container (max-width: 369px) { /* Num celular estreito os três não cabem lado a lado com a letra de 14 px: dois em cima e o Ignorar na linha toda */
-  .nfce-li.tres .nfce-dest-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .nfce-li.tres .nfce-dest-seg > .pk:last-child { grid-column: 1 / -1; }
+  .nfce-li.three-cols .nfce-dest-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .nfce-li.three-cols .nfce-dest-seg > .pk:last-child { grid-column: 1 / -1; }
 }

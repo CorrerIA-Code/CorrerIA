@@ -30,7 +30,7 @@ with sync_playwright() as p:
     req(B, 'api/state', d, 'PUT')
     pg.reload(); pg.wait_for_timeout(1200)
     pg.click('#nav [data-v="investimentos"]'); pg.wait_for_timeout(300)
-    pg.click('#filtros-invest'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado
+    pg.click('#filters-invest'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado
     pg.locator('#inv-evolucao').scroll_into_view_if_needed(); pg.wait_for_timeout(400)
     pg.click('[data-a="filtro"][data-v="meus"]'); pg.wait_for_timeout(300)
     pg.click('[data-a="g"][data-k="gAnos"][data-v="10"]'); pg.wait_for_timeout(600)
@@ -49,9 +49,9 @@ with sync_playwright() as p:
     is_equal(duo.split('\n')[0::2][:2], ['Bens hoje', 'Em 10 anos'], 'Só o meu: "Bens hoje" e "Em 10 anos"')
     has(duo, 'perdem ' + 'R$ {:,.0f}'.format(round(today_b) - round(in10)).replace(',', '.'), 'Só o meu: quanto os bens perdem')
     without(duo, 'rendimento', 'Só o meu: sem "+R$ 0 de rendimento"')
-    is_equal([c for c in ['a-proj', 'l-apl', 'l-real', 'l-proj', 'l-bens'] if pg.locator(f'#ch-evo .{c}').count()], ['l-bens'], 'Só o meu: só a linha dos bens')
+    is_equal([c for c in ['a-proj', 'l-apl', 'l-real', 'l-proj', 'l-assets'] if pg.locator(f'#ch-evo .{c}').count()], ['l-assets'], 'Só o meu: só a linha dos bens')
     is_equal(pg.inner_text('.leg').strip(), 'Bens', 'Só o meu: legenda só com Bens')
-    photo(pg, pg.locator('#inv-evolucao .graf-card').first, f'{SP}/shots/so-bens.png')
+    photo(pg, pg.locator('#inv-evolucao .chart-card').first, f'{SP}/shots/so-bens.png')
     pg.click('[data-a="filtro"][data-v="todos"]'); pg.wait_for_timeout(500)
     v2 = they_fit('Tudo')
     duo2 = pg.inner_text('#inv-evolucao .stat-duo')

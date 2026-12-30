@@ -18,7 +18,7 @@ class ChoiceIcons(unittest.TestCase):
             "[l.id, l.nome, icList(l.id)]",  # O emoji da lista, ou o IC_PICK.lista
             # Mover itens
             'aria-pressed="${ed.alvo === id}">${icPick(icList(id))}',
-            # Alterar os selecionados (na janela, com as escolhas da família, .seg.escolhas)
+            # Alterar os selecionados (na janela, com as escolhas da família, .seg.choices)
             "bt('setor', '', 'Manter', IC_SAME)}${bt('setor', 'auto', 'Automático', T_IC.zap)",
             "bt('setor', s, DEPARTMENTS[s], IC_PICK[s])", "bt('lista', '', 'Manter', IC_SAME)", "bt('lista', l.id, l.nome, icList(l.id))",
             "function icList(id){ var l = listObj(id); return l && l.icone || IC_PICK.lista; }",
@@ -65,7 +65,7 @@ class ChoiceIcons(unittest.TestCase):
         some = r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d])|(?<![-\w])(?:width|height)\s*:\s*0(?![.\d])"
         bad = [" ".join(sel.split()) for item_list, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css) if re.search(some, body)
                  for sel in item_list.split(",") if re.search(r"(?:\bsvg|\.(?:pick|b|h)-ic|\.ic)(?![-\w])[^ >+~]*\s*$", sel)]
-        self.assertEqual(bad, [".mais-abas button > svg"])
+        self.assertEqual(bad, [".more-tab-row button > svg"])
 
 
 if __name__ == "__main__":

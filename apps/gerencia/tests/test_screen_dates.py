@@ -13,16 +13,16 @@ INV = {"id": "i-cdb", "nome": "CDB Azul", "banco": "b-azul", "tipo": "cdb", "val
 
 class DatesScreen(Screen):
     def field(self, id_):
-        return f'#folhas [data-dc="{id_}"]'
+        return f'#sheets [data-dc="{id_}"]'
 
     def shortcuts(self, id_):
-        return self.js(f"[...document.querySelectorAll('{self.field(id_)} .dc-ch .chip')].map(b => [b.textContent.trim(), b.dataset.v || '', b.classList.contains('on')])")
+        return self.js(f"[...document.querySelectorAll('{self.field(id_)} .date-choice-ch .chip')].map(b => [b.textContent.trim(), b.dataset.v || '', b.classList.contains('on')])")
 
     def value(self, id_):
         return self.pg.input_value(f"#{id_}")
 
     def month_heading(self, id_):
-        return self.text(f"{self.field(id_)} .cal-tit")
+        return self.text(f"{self.field(id_)} .cal-heading")
 
     def new_expense(self):
         self.go_to("caixa")
@@ -34,7 +34,7 @@ class TestEntry(DatesScreen):
     def test_atalhos_sem_a_janela_do_celular(self):
         self.open_(base(bancos=BANKS))
         self.new_expense()
-        self.assertEqual(self.pg.locator('#folhas input[type="date"]').count(), 0, "nenhum campo de data do celular")
+        self.assertEqual(self.pg.locator('#sheets input[type="date"]').count(), 0, "nenhum campo de data do celular")
         self.assertEqual(self.text("#lf-data-l"), "Data")
         self.assertEqual(self.shortcuts("lf-data"), [["Hoje", "2026-11-02", True], ["Ontem", "2026-11-01", False], ["Amanhã", "2026-11-03", False],
                                                    ["Outra data", "", False]], "começa em hoje")
@@ -58,7 +58,7 @@ class TestEntry(DatesScreen):
         self.assertEqual(self.value("lf-data"), "2026-12-24")
         self.assertEqual(self.pg.locator(f'{self.field("lf-data")} .cal').count(), 0, "escolher fecha o mês")
         self.assertEqual(self.shortcuts("lf-data")[-1], ["24 dez", "", True], "o Outra data mostra o dia escolhido")
-        self.pg.wait_for_function("document.querySelector('#folhas [data-a=\"lf-pago\"].on').textContent === 'A pagar'")
+        self.pg.wait_for_function("document.querySelector('#sheets [data-a=\"lf-pago\"].on').textContent === 'A pagar'")
 
     def test_o_mes_aberto_continua_quando_a_janela_se_redesenha(self):
         self.open_(base(bancos=BANKS))
@@ -74,7 +74,7 @@ class TestEntry(DatesScreen):
         self.open_(base(bancos=BANKS))
         self.new_expense()
         self.click(f'{self.field("lf-data")} [data-a="dc-cal"]')
-        self.click(f'{self.field("lf-data")} .cal-tit')
+        self.click(f'{self.field("lf-data")} .cal-heading')
         self.assertEqual(self.month_heading("lf-data"), "2026", "o ano, com os meses")
         self.assertEqual(self.texts(f'{self.field("lf-data")} .cal-m'), ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"])
         self.click(f'{self.field("lf-data")} [data-a="dc-mes"][data-v="12"]')
@@ -88,10 +88,10 @@ class TestEntry(DatesScreen):
     def test_salva_a_data_escolhida(self):
         self.open_(base(bancos=BANKS))
         self.new_expense()
-        self.type_in("#lf-valor", "4590")
+        self.type_in("#lf-value", "4590")
         self.fill_in("#lf-desc", "Mercado")
         self.click(f'{self.field("lf-data")} [data-v="2026-11-01"]')
-        self.click('#folhas [data-a="lf-salvar"]')
+        self.click('#sheets [data-a="lf-salvar"]')
         l = [x for x in self.js("T.S.d.lancamentos") if x["descricao"] == "Mercado"]
         self.assertEqual((len(l), l[0]["data"] if l else None), (1, "2026-11-01"))
 
@@ -122,7 +122,7 @@ class TestInvestment(DatesScreen):
         at = self.shortcuts("f-venc")
         self.assertEqual((at[-2], at[-1]), (["15 mar 2028", "", True], ["Sem data", "", False]), "o vencimento de antes e o Sem data")
         self.click(f'{self.field("f-venc")} [data-a="dc-cal"]')
-        self.click(f'{self.field("f-venc")} .cal-tit')
+        self.click(f'{self.field("f-venc")} .cal-heading')
         self.click(f'{self.field("f-venc")} [data-a="dc-mes"][data-v="12"]')
         self.click(f'{self.field("f-venc")} .cal-m[data-v="2029-01"]')
         self.click(f'{self.field("f-venc")} .cal-d[data-v="2029-01-15"]')
@@ -133,7 +133,7 @@ class TestInvestment(DatesScreen):
 
     def test_valor_novo_traz_a_data_de_hoje_no_campo(self):
         self.edit()
-        self.type_in("#f-valor", "1234567")
+        self.type_in("#f-value", "1234567")
         self.assertEqual(self.value("f-data"), "2026-11-02")
         self.assertEqual([x[0] for x in self.shortcuts("f-data") if x[2]], ["Hoje"], "o Hoje fica marcado")
 
@@ -160,7 +160,7 @@ class TestOthers(DatesScreen):
         self.open_(base(bancos=BANKS, investimentos=[INV]))
         self.js("(T.openInvestment('i-cdb'), true)")
         self.wait()
-        self.click('.folha [data-a="inv-aplicar"]')
+        self.click('.page-sheet [data-a="inv-aplicar"]')
         self.assertEqual(self.shortcuts("ap-data"), [["Hoje", "2026-11-02", True], ["Ontem", "2026-11-01", False], ["Outra data", "", False]])
         self.click(f'{self.field("ap-data")} [data-v="2026-11-01"]')
         self.assertEqual(self.js("T.AP.data"), "2026-11-01")

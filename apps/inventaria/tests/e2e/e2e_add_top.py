@@ -3,7 +3,7 @@ aria-label diz «Adicionar: <coisa>» e o title, a coisa (como o add_button do C
 celular, o + da barra com os mesmos nomes. A casa de teste."""
 from e2e_lib import main
 
-TOP = """() => { const b = document.querySelector('.top-actions .btn.nova'); if (!b) return null;
+TOP = """() => { const b = document.querySelector('.top-actions .btn.new-button'); if (!b) return null;
   return [b.textContent.replace(/\\s+/g, ' ').trim(), b.dataset.act, b.getAttribute('aria-label'), b.getAttribute('title'), document.querySelectorAll('.top-actions .btn').length]; }"""
 MENU = ("add-menu", "Adicionar", "Adicionar")
 # a tela, o que esperar no alto (a ação, o aria-label e o title)
@@ -35,13 +35,13 @@ async def body(r, p):
         r.eq(t, ["Adicionar", act, aria, title, 1], f"{screen}: o botão do alto diz Adicionar")
     # nos Odiados, o Odiar
     await r.open(pg, "#/amados", ".mscreen.amados")
-    await pg.click("#am-odiei")
+    await pg.click("#taste-tab-odiei")
     await pg.wait_for_selector('[data-act="amados-ver"][data-v="odiei"][aria-selected="true"]')
     r.eq(await pg.evaluate(TOP), ["Adicionar", "odiar-nova", "Adicionar: marca ou produto odiado", "Odiar marca ou produto", 1], "#/amados › Odiados: o Odiar")
     await r.shot(pg, "odiados-1280")
     # a ação continua a de cada tela
     await r.open(pg, "#/comodos", "#topbar .top-actions .btn")
-    await pg.click(".top-actions .btn.nova")
+    await pg.click(".top-actions .btn.new-button")
     await pg.wait_for_selector("#rn-name")
     r.check(True, "em Cômodos, o Adicionar abre o Novo cômodo")
     await r.shot(pg, "comodos-1280")

@@ -9,9 +9,9 @@ from tests.screen_base import Screen, base, BANKS
 from tests.test_screen_dates import INV
 
 HEIGHT = 50
-CONTROL_LIST = ".btn, .chip, .inp, select, .pref, .seg, .mais-abas, .quem-p"
+CONTROL_LIST = ".btn, .chip, .inp, select, .prefix, .seg, .more-tab-row, .who-p"
 # Uma escolha em botões em duas linhas (no celular, quando não cabe numa com 14 px) conta cada botão: 50 px cada linha
-MEASURE_IT = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.getBoundingClientRect().width > 4 && (e.textContent.trim() || e.matches('input, select, .pref')))
+MEASURE_IT = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.getBoundingClientRect().width > 4 && (e.textContent.trim() || e.matches('input, select, .prefix')))
   .flatMap(e => { const bs = e.matches('.seg') ? [...e.children].filter(b => b.offsetParent) : [];
     const duas = new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size > 1;
     return (duas ? bs : [e]).map(x => [x.offsetHeight, (x.className || x.tagName) + ' ' + x.textContent.replace(/\\s+/g, ' ').trim().slice(0, 30)]); })"""
@@ -48,9 +48,9 @@ class TestHeights(Screen):
             self.open_(d)
             self.js(f"({open_}, true)")
             self.wait()
-            self.check(where, "#folhas", empty=where == "Adicionar")
-        self.click('#folhas .op[data-a="ia"]')
-        self.check("Ler com IA", "#folhas")
+            self.check(where, "#sheets", empty=where == "Adicionar")
+        self.click('#sheets .op[data-a="ia"]')
+        self.check("Ler com IA", "#sheets")
 
     def dimension(self, w, h):
         self.pg.set_viewport_size({"width": w, "height": h})
@@ -71,7 +71,7 @@ class TestHeights(Screen):
 # "Igualar nos 8": o cartão com 20 px de canto; o botão, a escolha e o campo com 12; a chave de ligar 50×30, com a bolinha branca de 24
 CORNERS = """() => { const um = (s) => document.querySelector(s), r = (s) => um(s) && getComputedStyle(um(s)).borderTopLeftRadius;
   const sw = um('#app .sw'), b = sw && getComputedStyle(sw, '::after');
-  return [r('#app .card'), r('#app .btn'), r('#app .seg button'), r('#folhas input.inp, #folhas select'),
+  return [r('#app .card'), r('#app .btn'), r('#app .seg button'), r('#sheets input.inp, #sheets select'),
     sw && [sw.offsetWidth, sw.offsetHeight, b.width, b.height, b.top, b.left, b.backgroundColor]]; }"""
 
 

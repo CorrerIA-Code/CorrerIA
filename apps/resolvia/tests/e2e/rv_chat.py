@@ -61,9 +61,9 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rvh-empty.png")
         # an example: what is late (the AI gets the lists)
         await chat.locator(".chat-ex .pick", has_text="O que está atrasado?").click()
-        async def answered(n): return await chat.locator(".chat-msg.ia .chat-bubble:not(.typing)").count() >= n
+        async def answered(n): return await chat.locator(".chat-msg.ai-mark .chat-bubble:not(.typing)").count() >= n
         await wait_for(lambda: answered(1), "the AI answers")
-        ia = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
+        ia = await chat.locator(".chat-msg.ai-mark .chat-bubble").last.inner_text()
         check("Pagar conta de luz" in ia, f"about the lists: what is late ({ia!r})")
         check(await chat.locator(".chat-msg.me", has_text="O que está atrasado?").count() == 1, "the question shows as the person's")
         # the Back of the phone closes the Conversa (a rule of every app), and the screen stays
@@ -76,7 +76,7 @@ async def main():
         box = chat.locator("textarea")
         await box.fill("oi"); await box.press("Enter")
         await wait_for(lambda: answered(2), "Enter sends")
-        ia = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
+        ia = await chat.locator(".chat-msg.ai-mark .chat-bubble").last.inner_text()
         check('tela: a lista "Casa"' in ia, f"the AI knows the screen ({ia!r})")
         # adicionar: cards, nothing done before the tap; Fazer todas
         await box.fill("adiciona pilhas e lâmpada na lista Casa"); await chat.locator(".chat-send").click()
@@ -140,24 +140,24 @@ async def main():
         check(await chat.locator(".chat-ed").count() == 0 and await chat.locator(".chat-quick").count() == 0, "the Conversa opens in the chat")
         await qb.click(); await pg.wait_for_timeout(250)
         await chat.locator(".chat-quick .chat-ed-open").click(); await pg.wait_for_timeout(250)
-        rows = await chat.locator(".chat-ed > .chat-ed-row:not(.chat-ed-modelo) > .chat-ed-txt").evaluate_all("els => els.map(e => e.value)")
+        rows = await chat.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template) > .chat-ed-txt").evaluate_all("els => els.map(e => e.value)")
         check(rows == qk, f"Editar: the questions as a list ({rows})")
-        mods = [t.strip() for t in await chat.locator(".chat-ed-modelo").all_inner_texts()]
+        mods = [t.strip() for t in await chat.locator(".chat-ed-template").all_inner_texts()]
         check(len(mods) == 20 and not set(mods) & set(qk), f"2.75.0: Editar: 20 more models beyond the 6 ({len(mods)})")
         # The titles fold (the arrow in the corner) and a tap on a question changes it
-        heads = [t.strip() for t in await chat.locator(".chat-ed-dobra").all_inner_texts()]
+        heads = [t.strip() for t in await chat.locator(".chat-ed-fold").all_inner_texts()]
         check(heads == [f"Perguntas prontas ({len(qk)})", "Mais perguntas (20)"], f"the two titles, with the count ({heads})")
-        await chat.locator('.chat-ed-dobra[data-dobra="mais"]').click(); await pg.wait_for_timeout(150)
-        check(await chat.locator(".chat-ed-modelo").count() == 0 and await chat.locator('.chat-ed-dobra[data-dobra="mais"]').get_attribute("aria-expanded") == "false", "Mais perguntas closes")
-        await chat.locator('.chat-ed-dobra[data-dobra="mais"]').click(); await pg.wait_for_timeout(150)
-        check(await chat.locator(".chat-ed-modelo").count() == 20, "and opens again")
-        txt = chat.locator(".chat-ed > .chat-ed-row:not(.chat-ed-modelo) > .chat-ed-txt").nth(1)
+        await chat.locator('.chat-ed-fold[data-fold="mais"]').click(); await pg.wait_for_timeout(150)
+        check(await chat.locator(".chat-ed-template").count() == 0 and await chat.locator('.chat-ed-fold[data-fold="mais"]').get_attribute("aria-expanded") == "false", "Mais perguntas closes")
+        await chat.locator('.chat-ed-fold[data-fold="mais"]').click(); await pg.wait_for_timeout(150)
+        check(await chat.locator(".chat-ed-template").count() == 20, "and opens again")
+        txt = chat.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template) > .chat-ed-txt").nth(1)
         await txt.fill(qk[1] + " Hoje"); await txt.press("Enter"); await pg.wait_for_timeout(100)
         check(await txt.input_value() == qk[1] + " Hoje", "a question changed in place (Enter: no new line)")
         await chat.locator(".chat-ed-row .icon-btn").first.click(); await pg.wait_for_timeout(150)
         await chat.locator(".chat-ed-new input").fill("Quanto falta na lista Casa?")
         await chat.locator(".chat-ed-new .btn", has_text="Adicionar").click(); await pg.wait_for_timeout(150)
-        check(await chat.locator(".chat-ed-new input").input_value() == "" and (await chat.locator(".chat-ed > .chat-ed-row:not(.chat-ed-modelo) > .chat-ed-txt").evaluate_all("els => els.map(e => e.value)"))[-1] == "Quanto falta na lista Casa?", "Adicionar: in the list, the box empty again")
+        check(await chat.locator(".chat-ed-new input").input_value() == "" and (await chat.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template) > .chat-ed-txt").evaluate_all("els => els.map(e => e.value)"))[-1] == "Quanto falta na lista Casa?", "Adicionar: in the list, the box empty again")
         await pg.screenshot(path=f"{SP}/shots/rvh-perguntas.png")
         await chat.locator(".chat-ed-acts .btn", has_text="Pronto").click(); await pg.wait_for_timeout(250)
         saved = json.loads(await pg.evaluate("() => localStorage.getItem('resolvia-perguntas')"))
@@ -194,13 +194,13 @@ async def main():
         await wait_for(lambda: chat.locator(".chat-file").count(), "the photo chosen, before sending")
         check(await chat.locator(".chat-menu").count() == 0 and await chat.locator(".chat-send").count() == 1, "the menu closes; with a file, Enviar")
         # The microphone beside Enviar
-        check(await chat.locator(".chat-falar2").count() == 1, "with a file and the box empty, Falar beside Enviar")
-        check(await chat.locator(".chat-mais").count() == 1, "Adicionar mais under the file")
+        check(await chat.locator(".chat-speak-2").count() == 1, "with a file and the box empty, Falar beside Enviar")
+        check(await chat.locator(".chat-more").count() == 1, "Adicionar mais under the file")
         await box.fill("o que diz?"); await box.press("Enter")
         await wait_for(lambda: answered(7), "the photo goes with the question")
-        ia = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
+        ia = await chat.locator(".chat-msg.ai-mark .chat-bubble").last.inner_text()
         check(ia == "Li o arquivo (image/jpeg).", f"the AI got the photo, as JPG ({ia!r})")
-        file = [t.strip() for t in await chat.locator(".chat-msg.me .chat-arq").all_inner_texts()]
+        file = [t.strip() for t in await chat.locator(".chat-msg.me .chat-attached").all_inner_texts()]
         check(file == ["nota.png"] and await chat.locator(".chat-file").count() == 0, f"its name in the question; the box clean ({file})")
         check(not os.listdir(f"{SP}/rvh-media/resolvia/ia-temp"), "the file is removed after the AI reads")
         # Escolher arquivo: several at once; Adicionar mais opens the same chooser; ✕ takes each out
@@ -216,7 +216,7 @@ async def main():
         names = [t.strip() for t in await chat.locator(".chat-file-n").all_inner_texts()]
         check(names == ["manual.pdf", "garantia.pdf"], f"the two, with their names ({names})")
         async with pg.expect_file_chooser() as fc:
-            await chat.locator(".chat-mais").click()
+            await chat.locator(".chat-more").click()
         chooser = await fc.value
         check(chooser.is_multiple() and await chooser.element.get_attribute("accept") == "image/*,application/pdf", "Adicionar mais: Escolher arquivo again")
         await chooser.set_files(files=[{"name": "nota.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4 nota"}])
@@ -242,7 +242,7 @@ async def main():
         check(await pg.evaluate(PASTE, ["foto", "pdf"]), "Ctrl+V with a photo and a PDF: the app takes them")
         await wait_for(lambda: chat.locator(".chat-file").count(), "the pasted files")
         await pg.wait_for_timeout(300)
-        check(await chat.locator(".chat-file").count() == 2 and await chat.locator(".chat-file .chat-pdf").count() == 1 and await chat.locator(".chat-mais").count() == 1, "the photo and the PDF, with Adicionar mais")
+        check(await chat.locator(".chat-file").count() == 2 and await chat.locator(".chat-file .chat-pdf").count() == 1 and await chat.locator(".chat-more").count() == 1, "the photo and the PDF, with Adicionar mais")
         for _ in range(2):
             await chat.locator(".chat-file .icon-btn").first.click(); await pg.wait_for_timeout(200)
         # Tirar foto: the camera of the app, titled Tirar foto; Pronto puts the photo in the Conversa

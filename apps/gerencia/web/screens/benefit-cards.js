@@ -21,8 +21,8 @@ export function byBenefitSource(itemList) {
   for (const b of itemList) { const k = b.origem || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
   return chunks([...groups.values()].map(g => {
     const o = benefitSource(g[0]);
-    return html`<div class="ben-grupo dobra-c" data-dobra="ben-g:${g[0].origem || ''}"><div class="ben-grupo-cab">${ic(o.tipo === 'fixo' ? 'repeat' : o.tipo === 'conta' ? 'card' : 'gift', 'ic-s')}<b>${o.nome || 'Sem origem'}</b>
-      ${!o.ativa ? html`<em class="ben-acabou">${o.tipo === 'fixo' ? 'o fixo acabou' : 'a conta saiu'}</em>` : ''}<span class="fl-val">${g.length}</span></div>${benBox(chunks(g.map(benefitRow)))}</div>`;
+    return html`<div class="benefit-group fold-c" data-fold="ben-g:${g[0].origem || ''}"><div class="benefit-group-header">${ic(o.tipo === 'fixo' ? 'repeat' : o.tipo === 'conta' ? 'card' : 'gift', 'ic-s')}<b>${o.nome || 'Sem origem'}</b>
+      ${!o.ativa ? html`<em class="benefit-ended">${o.tipo === 'fixo' ? 'o fixo acabou' : 'a conta saiu'}</em>` : ''}<span class="fl-val">${g.length}</span></div>${benBox(chunks(g.map(benefitRow)))}</div>`;
   }));
 }
 /* Um grupo por cartão de crédito, com os benefícios dele e o Identificar (o mesmo do Editar banco, só com a IA); o Novo benefício já com a conta do
@@ -37,10 +37,10 @@ export function benCardsCard(ended) {
   const withAsset = cs.filter(c => isValid.some(b => b.origem === 'conta:' + c.id));
   const groups = chunks(withAsset.map(c => {
     const o = 'conta:' + c.id, l = isValid.filter(b => b.origem === o);
-    const id = iaOn() ? html`<div class="ben-id-pe"><button class="btn peq out ben-id" data-a="ben-identificar" data-v="${o}">${ic('ia', 'ic-s')}Identificar</button></div>` : '';
-    return html`<div class="ben-grupo dobra-c" data-dobra="ben-g:${o}"><div class="ben-grupo-cab">${ic('card', 'ic-s')}<b>${benefitSource({ origem: o }).nome}</b><span class="fl-val">${l.length}</span></div>${benBox(chunks([l.map(benefitRow), id]))}</div>`;
+    const id = iaOn() ? html`<div class="benefit-id-footer"><button class="btn small out benefit-id" data-a="ben-identificar" data-v="${o}">${ic('ia', 'ic-s')}Identificar</button></div>` : '';
+    return html`<div class="benefit-group fold-c" data-fold="ben-g:${o}"><div class="benefit-group-header">${ic('card', 'ic-s')}<b>${benefitSource({ origem: o }).nome}</b><span class="fl-val">${l.length}</span></div>${benBox(chunks([l.map(benefitRow), id]))}</div>`;
   }));
-  return html`<section class="card" id="ben-cartoes">${moreHeader('card', 'Benefícios de Cartões', '', withAsset.length ? foldLabel('#ben-cartoes > .ben-grupo > .ben-grupo-cab', '#ben-cartoes') : '')}${moreLead('O que cada cartão de crédito dá: salas VIP, seguros, milhas e créditos. Toque no ✓ para descontar.')}
+  return html`<section class="card" id="ben-cartoes">${moreHeader('card', 'Benefícios de Cartões', '', withAsset.length ? foldLabel('#ben-cartoes > .benefit-group > .benefit-group-header', '#ben-cartoes') : '')}${moreLead('O que cada cartão de crédito dá: salas VIP, seguros, milhas e créditos. Toque no ✓ para descontar.')}
     ${groups || noBenefit(outside)}${batchBlock('cartoes')}${collapsed('ben-cartoes-encerrados', 'Encerrados', outside.length, byBenefitSource(outside))}</section>`;
 }
 // as origens de cada grupo do Procurar de todos, como o origens_lote do servidor: cartoes, as contas com cartão; gerais, as
@@ -74,11 +74,11 @@ export function startBatch(body) {
 export function batchBlock(group) {
   if (!iaOn() || !batchSources(group).length) return '';
   const l = (S.loteBen || {}).lote, advances = !!(l && l.andando), here = advances && (l.grupo === group || l.grupo === 'todos');
-  const job = here ? html`<div class="ben-lote-job" aria-live="polite"><p><span class="giro mini"></span><span>${l.atual ? `Procurando ${l.atual}…` : 'Começando…'} ${l.feitos} de ${l.total}</span></p>
-      <span class="ben-barra" role="progressbar" aria-label="Andamento" aria-valuemin="0" aria-valuemax="${l.total}" aria-valuenow="${l.feitos}"><i style="width:${(l.total ? l.feitos / l.total * 100 : 0).toFixed(1)}%"></i></span>
+  const job = here ? html`<div class="benefit-batch-job" aria-live="polite"><p><span class="turnover mini"></span><span>${l.atual ? `Procurando ${l.atual}…` : 'Começando…'} ${l.feitos} de ${l.total}</span></p>
+      <span class="benefit-bar" role="progressbar" aria-label="Andamento" aria-valuemin="0" aria-valuemax="${l.total}" aria-valuenow="${l.feitos}"><i style="width:${(l.total ? l.feitos / l.total * 100 : 0).toFixed(1)}%"></i></span>
       <button class="btn out" data-a="lote-parar">${ic('x')}Parar</button></div>` : '';
   // Sem a ajuda do «A IA procura… um por um» e o link do Procurar sozinho (fica em Mais › Opções)
-  return html`${findsHtml(group)}<div class="ben-lote" data-grupo="${group}"><div class="lbl">${ic('ia', 'ic-s')}Vários de uma vez</div>
+  return html`${findsHtml(group)}<div class="benefit-batch" data-grupo="${group}"><div class="lbl">${ic('ia', 'ic-s')}Vários de uma vez</div>
     <div class="btns-2"><button class="btn out" data-a="lote-todos" data-v="${group}" ?disabled=${advances}>${ic('list-checks')}Todos</button><button class="btn out" data-a="lote-faltam" data-v="${group}" ?disabled=${advances}>${ic('ia')}Os que faltam</button></div>
     ${job}</div>`;
 }
@@ -91,12 +91,12 @@ function findsHtml(group) {
   const rows = chunks(ks.map(o => {
     const r = a[o], nb = (r.beneficios || []).length, nm = (r.oportunidades || []).length;
     const sub = [nb ? plural(nb, 'benefício', 'benefícios') : '', nm ? plural(nm, 'oportunidade', 'oportunidades') : '', r.proximo ? 'o próximo nível' : ''].filter(Boolean).join(' e ');
-    return html`<div class="ben-row achado-row"><button class="ben-t" data-a="achado-ver" data-v="${o}"><b>${sourceName(o) || r.nome || 'Sem nome'}</b><span>${'Achou ' + (sub || 'nada')}</span></button>
+    return html`<div class="benefit-row finding-row"><button class="benefit-t" data-a="achado-ver" data-v="${o}"><b>${sourceName(o) || r.nome || 'Sem nome'}</b><span>${'Achou ' + (sub || 'nada')}</span></button>
       ${roundButton('achado-tirar', 'x', 'Descartar', { 'data-v': o })}</div>`;
   }));
   // A faixa de alerta retrátil, aberta de início (o que a IA achou fica à vista), com a contagem na pílula; o aparelho lembra
-  return html`<details class="aviso-det ben-achados" ?open=${live(!!(store.get('achados-aberto', true)))}><summary>${ic('alert', 'ic-s')}<span class="av-t">Para conferir</span><span class="av-n">${ks.length}</span><svg class="av-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary>
-    <div class="av-corpo">${benBox(rows)}</div></details>`;
+  return html`<details class="notice-detail benefit-findings" ?open=${live(!!(store.get('achados-aberto', true)))}><summary>${ic('alert', 'ic-s')}<span class="notice-t">Para conferir</span><span class="notice-n">${ks.length}</span><svg class="av-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary>
+    <div class="notice-body">${benBox(rows)}</div></details>`;
 }
 export function checkFind(o) {
   const r = ((S.loteBen || {}).achados || {})[o];
@@ -121,19 +121,19 @@ function condGoal(m, p) {
 export function goalRow(m) {
   const p = goalProgress(m), o = benefitSource(m), mb = m.tipo === 'milhas' ? S.d.beneficios.find(x => x.id === m.milhas) : null;
   const sub = [mb ? milesName(mb) : o.nome || 'Sem origem', condGoal(m, p)].join(' · ');
-  const bar = p.tem != null && m.tipo !== 'plano' ? html`<span class="ben-barra" aria-hidden="true"><i style="width:${p.pct}%"></i></span>` : '';
+  const bar = p.tem != null && m.tipo !== 'plano' ? html`<span class="benefit-bar" aria-hidden="true"><i style="width:${p.pct}%"></i></span>` : '';
   const unit = mb ? (milesOf(mb).proximo || {}).unidade || 'milhas' : '';
   const howMuch = m.tipo === 'gasto' ? 'média ' + shortBrl(p.tem || 0) : mb ? `tem ${NF0.format(p.tem || 0)}` : 'tem ' + shortBrl(p.tem || 0);
   if (mb) {  // milhas: faltam 14.500 milhas, tem 12.300; o toque abre o programa
-    const v = p.ja ? html`<b class="meta-ja">${ic('check', 'ic-s')}Já dá</b><small>${howMuch}</small>` : html`<b>faltam ${NF0.format(p.falta)}</b><small>${unit} · ${howMuch}</small>`;
-    return html`<div class="ben-row meta-row${p.ja ? ' ja' : ''}"><button class="ben-t" data-a="ben-editar" data-id="${mb.id}"><b>${'Nível ' + m.ganha}</b><span>${sub}</span>${bar}</button>
-    <div class="ben-v">${v}</div></div>`;
+    const v = p.ja ? html`<b class="meta-already">${ic('check', 'ic-s')}Já dá</b><small>${howMuch}</small>` : html`<b>faltam ${NF0.format(p.falta)}</b><small>${unit} · ${howMuch}</small>`;
+    return html`<div class="benefit-row meta-row${p.ja ? ' already' : ''}"><button class="benefit-t" data-a="ben-editar" data-id="${mb.id}"><b>${'Nível ' + m.ganha}</b><span>${sub}</span>${bar}</button>
+    <div class="benefit-v">${v}</div></div>`;
   }
   const v = p.sem ? html`<small>${MSG_NO_GOAL[p.sem]}</small>`
-    : p.ja ? html`<b class="meta-ja">${ic('check', 'ic-s')}Já dá</b>${m.tipo !== 'plano' ? html`<small>${howMuch}</small>` : ''}`
+    : p.ja ? html`<b class="meta-already">${ic('check', 'ic-s')}Já dá</b>${m.tipo !== 'plano' ? html`<small>${howMuch}</small>` : ''}`
     : m.tipo === 'plano' ? html`<b>+${brl(p.falta)}</b><small>por mês</small>` : html`<b>faltam ${shortBrl(p.falta)}</b><small>${howMuch}</small>`;
   const bank = m.nivel ? (accountOf(String(m.origem).slice(6)) || {}).banco : '';
   const action = m.nivel ? { 'data-a': 'banco', 'data-id': bank } : { 'data-a': 'meta-editar', 'data-id': m.id };
-  return html`<div class="ben-row meta-row${p.ja ? ' ja' : ''}"><button class="ben-t" ${attrs(action)}><b>${m.nivel ? 'Nível ' + m.ganha : m.ganha}</b><span>${sub}</span>${bar}</button>
-    <div class="ben-v">${v}</div></div>`;
+  return html`<div class="benefit-row meta-row${p.ja ? ' already' : ''}"><button class="benefit-t" ${attrs(action)}><b>${m.nivel ? 'Nível ' + m.ganha : m.ganha}</b><span>${sub}</span>${bar}</button>
+    <div class="benefit-v">${v}</div></div>`;
 }

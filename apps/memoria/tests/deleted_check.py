@@ -32,7 +32,7 @@ FITS = """(el) => { const s = el.renderRoot.querySelector('.sheet'), r = s.getBo
   return s.scrollWidth <= s.clientWidth + 1 && [...s.querySelectorAll('.data-item')].every((i) => { const d = i.firstElementChild, t = d.getBoundingClientRect(), b = i.querySelector('.btn'), q = b && b.getBoundingClientRect();
     return i.getBoundingClientRect().right <= r.right + 1 && t.width > 120 && [...d.children].every((x) => x.scrollWidth <= x.clientWidth + 1) && (!b || q.left >= t.right - 1 || q.top >= t.bottom - 1); }); }"""
 # os cartões de Dados: dois por linha no computador, cada linha com a mesma altura, e nenhum sozinho em meia largura
-CARDS = """(el) => { const d = el.renderRoot.querySelector('#dados'), r = el.renderRoot.querySelector('.cfg-pares').getBoundingClientRect(), l = [...d.children].filter((x) => x.offsetHeight).map((x) => x.getBoundingClientRect());
+CARDS = """(el) => { const d = el.renderRoot.querySelector('#dados'), r = el.renderRoot.querySelector('.cfg-pairs').getBoundingClientRect(), l = [...d.children].filter((x) => x.offsetHeight).map((x) => x.getBoundingClientRect());
   const linhas = Map.groupBy(l, (x) => Math.round(x.top));
   return [...linhas.values()].map((v) => [v.length, new Set(v.map((x) => Math.round(x.height))).size === 1, Math.abs(v[0].left - r.left) <= 1 && Math.abs(v.at(-1).right - r.right) <= 1]); }"""
 
@@ -98,7 +98,7 @@ with sync_playwright() as p:
         for who, opens, item_list in (("backups", "_openBackups", ".data-item, .sheet-note"), ("versions", "_openVersions", ".data-item, .sheet-note"), ("apagados", "_openDeleted", ".sheet-note")):
             a.evaluate("(el, k) => { el.api[k] = async () => { throw new Error('Falhou'); }; }", who)
             a.evaluate("(el, k) => el[k]()", opens)
-            came = sheet.locator(".nao-veio")
+            came = sheet.locator(".did-not-come")
             came.wait_for()
             pg.wait_for_timeout(350)  # a janela acaba de crescer
             m = came.evaluate("""(n) => { const b = n.querySelector('.btn'), r = b.getBoundingClientRect(), s = n.closest('.sheet').getBoundingClientRect(), d = n.getBoundingClientRect();
@@ -144,9 +144,9 @@ with sync_playwright() as p:
         if not view.is_visible():
             opc.locator(".flabel").click()
         view.click()
-        versions = sheet.locator(".versao")
+        versions = sheet.locator(".version")
         versions.first.wait_for()
-        check(versions.count() == 2 and "Fermento" in versions.first.locator(".versao-txt").inner_text(), f"{tag}: as versões mostram o texto de cada uma")
+        check(versions.count() == 2 and "Fermento" in versions.first.locator(".version-txt").inner_text(), f"{tag}: as versões mostram o texto de cada uma")
         check(a.evaluate(FITS), f"{tag}: as versões cabem na janela")
         photo("versoes")
         versions.first.get_by_role("button", name="Voltar a").click()

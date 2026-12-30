@@ -27,13 +27,13 @@ export function aiName(id) {
   const e = ((S.ia && S.ia.entidades) || []).find(x => x.id === id);
   return e ? e.nome : id === 'ai_task.simulada' ? 'IA simulada (teste)' : id.replace(/^[a-z_]+\./, '').replace(/_/g, ' ');
 }
-export const USAGE_APP = { grade: 'uso-tiles', quadro: 'uso-tile', rotulo: 'uk', nota: 'nota uso-nota', mil: thousandTokens, toque: d => ({ 'data-a': 'uso-dia', 'data-v': d }),
+export const USAGE_APP = { grade: 'usage-tiles', quadro: 'usage-tile', rotulo: 'uk', nota: 'note-text usage-remark', mil: thousandTokens, toque: d => ({ 'data-a': 'uso-dia', 'data-v': d }),
   ic: n => ic({ seta: 'chev', relogio: 'clock', info: 'info', carteira: 'wallet' }[n], 'ic-s') };
 const usageName = k => `GerencIA: ${USAGE_TYPE[k] || k}`;
 const USAGE_GROUP_BY = [['linha', 'Tipo e IA', 'list-checks'], ['tipo', 'Tipo', 'layers'], ['ia', 'IA', 'ia']];
 // O Agrupar por do custo fica no mesmo lugar da tela ao trocar
 export function noSkipUsage(make) {
-  const el = () => document.querySelector('#uso-ia .uso-agrupar'), a = el(), y0 = a ? a.getBoundingClientRect().top : null;
+  const el = () => document.querySelector('#uso-ia .usage-grouping'), a = el(), y0 = a ? a.getBoundingClientRect().top : null;
   make();
   const b = el();
   if (y0 != null && b) { const d = Math.round(b.getBoundingClientRect().top - y0); if (Math.abs(d) >= 2) window.scrollBy(0, d); }
@@ -44,7 +44,7 @@ function monthCost(u) {
   const kinds = Object.entries((u.month && u.month.custo_tipos) || {});
   const kept = store.get('agrupar', {}).uso, by = USAGE_GROUP_BY.some(([k]) => k === kept) ? kept : 'linha';
   return usageCost(v, usageCostRows(kinds, usageName, by), {
-    meio: kinds.length ? html`<div class="alto-lista uso-agrupar">${groupByHtml('uso', USAGE_GROUP_BY, by, k => ({ 'data-a': 'uso-por', 'data-v': k }))}</div>` : '' });
+    meio: kinds.length ? html`<div class="upper-list usage-grouping">${groupByHtml('uso', USAGE_GROUP_BY, by, k => ({ 'data-a': 'uso-por', 'data-v': k }))}</div>` : '' });
 }
 // a IA de cada uso, como o ia_ent do servidor (a de ler fotos e a de pesquisar, vazias, são a de conversar)
 function usageNotes(u) {
@@ -74,6 +74,6 @@ const CHART_ICON = { custo: 'wallet', ia: 'ia', tokens: 'chart' };
 export const usageChartData = u => (iaOn() && u && u.month && u.month.custo_usd > 0
   ? JSON.stringify([u.month.custo_usd, u.month.custo_tipos, u.month.entities, (u.today || {}).custo_usd, (u.week || {}).custo_usd]) : '');
 export function aiUsageCardG(u) {
-  const h = iaOn() ? aiUsageChart(u, usageName, (part, title, body, cls = '') => html`<div class="iag-b${cls}"><div class="lbl">${ic(CHART_ICON[part], 'ic-s')}${title}</div>${body}</div>`) : '';
+  const h = iaOn() ? aiUsageChart(u, usageName, (part, title, body, cls = '') => html`<div class="ai-chart-b${cls}"><div class="lbl">${ic(CHART_ICON[part], 'ic-s')}${title}</div>${body}</div>`) : '';
   return h && cashSec('uso_ia', 'ia', 'Uso da IA', h, '', false, 'g-');
 }

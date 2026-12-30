@@ -76,7 +76,7 @@ export const CatalogScreen = (Base) =>
         const pencil = !sel && c.uid && this._canEdit(c.cal)
           ? html`<button type="button" class="icon-btn cat-edit" aria-label="Editar ${c.summary}" title="Editar" @click=${() => this._openForm({ ev: this._eventOfItem(c) })}>${icon("pencil")}</button>`
           : nothing;
-        return html`<div class="cat-linha" data-resultado><button class="row cat-row ${sel ? "selr" : ""} ${on ? "on" : ""} ${outside ? "fora" : ""}" style=${colorVars(this._colorOfEvent(c), this._dark)} ?disabled=${outside} aria-pressed=${sel ? (on ? "true" : "false") : nothing}
+        return html`<div class="cat-line" data-resultado><button class="row cat-row ${sel ? "selr" : ""} ${on ? "on" : ""} ${outside ? "outside" : ""}" style=${colorVars(this._colorOfEvent(c), this._dark)} ?disabled=${outside} aria-pressed=${sel ? (on ? "true" : "false") : nothing}
           @click=${() => (sel ? this._cselToggle(c.kind, sid) : this._openIndexItem(c))}
           @contextmenu=${(e) => {
             if (sel) return;
@@ -155,12 +155,12 @@ export const CatalogScreen = (Base) =>
       };
       const offAll = found.filter(paused);
       const nameAg = (ags.find(([k]) => k === how) || ags[0])[1];
-      // O Agrupar por num cartão (.panel.alto-lista)
+      // O Agrupar por num cartão (.panel.upper-list)
       const group = sel
         ? nothing
-        : html`<div class="panel alto-lista"><div class="agrupar ${agShut ? "fechado" : ""}">
-            <button type="button" class="agrupar-l" id="cat-agrupar" tabindex="-1" aria-expanded=${agShut ? "false" : "true"} @click=${() => saves(CAT_GROUP_CLOSED, !agShut)}>${icon("layers", "lbl-ic")}<span>Agrupar por</span>${agShut ? html`<span class="agrupar-val">· ${nameAg}</span>` : nothing}${icon("chevron-down", "seta")}</button>
-            ${agShut ? nothing : html`<div class="seg agrupar-seg" role="radiogroup" aria-labelledby="cat-agrupar" style="--n:${ags.length}">
+        : html`<div class="panel upper-list"><div class="grouping ${agShut ? "is-closed" : ""}">
+            <button type="button" class="grouping-l" id="cat-agrupar" tabindex="-1" aria-expanded=${agShut ? "false" : "true"} @click=${() => saves(CAT_GROUP_CLOSED, !agShut)}>${icon("layers", "lbl-ic")}<span>Agrupar por</span>${agShut ? html`<span class="grouping-val">· ${nameAg}</span>` : nothing}${icon("chevron-down", "arrow")}</button>
+            ${agShut ? nothing : html`<div class="seg grouping-seg" role="radiogroup" aria-labelledby="cat-agrupar" style="--n:${ags.length}">
               ${ags.map(([k, name, ic]) => html`<button type="button" class=${how === k ? "on" : ""} role="radio" aria-checked=${how === k ? "true" : "false"} @click=${() => saves(CAT_GROUP, k)}>${icon(ic)}<span>${name}</span></button>`)}
             </div>`}
           </div></div>`;
@@ -172,44 +172,44 @@ export const CatalogScreen = (Base) =>
       const allItems = same.length > 0 && same.every((s) => this._csel.ids.has(s));
       const nShown = found.filter((c) => c.kind !== "remedio").length + meds.length;
       const head = sel
-        ? html`<div class="res-head sel-head">
+        ? html`<div class="result-head sel-head">
             <button class="icon-btn" @click=${() => this._cselEnd()} aria-label="Cancelar seleção">${icon("x")}</button>
-            <b class="res-n">${n ? `${n} ${n === 1 ? "selecionado" : "selecionados"}` : "Toque no que quer selecionar"}</b>
+            <b class="result-n">${n ? `${n} ${n === 1 ? "selecionado" : "selecionados"}` : "Toque no que quer selecionar"}</b>
             ${this._csel.kind ? html`<button class="text-btn" @click=${() => this._cselAll(allItems ? [] : same)}>${icon(allItems ? "x" : "list-checks")}${allItems ? "Nenhum" : "Todos"}</button>` : nothing}
           </div>`
         : total && found.length
-          ? html`<div class="res-head"><span class="res-n">${plural(nShown, "cadastro", "cadastros")}</span><button class="text-btn sel-start" @click=${() => this._cselStart()}>${icon("list-checks")}Selecionar</button></div>`
+          ? html`<div class="result-head"><span class="result-n">${plural(nShown, "cadastro", "cadastros")}</span><button class="text-btn sel-start" @click=${() => this._cselStart()}>${icon("list-checks")}Selecionar</button></div>`
           : nothing;
       const kindSel = sel ? this._csel.kind : "";
       const samples = this._writable().length ? SAMPLES : []; // só para quem pode criar num calendário
       // Quantos na lista (um remédio é uma linha só, com os horários dele)
       return html`
         ${/* O Abrir tudo e o Fechar tudo dos grupos à direita do Procurar (saíram da linha da contagem) */ ""}
-        <div class="busca-linha cat-busca">
+        <div class="search-line cat-search-box">
         <label class="search-box cat-search">
           ${icon("search")}
           <input type="search" placeholder="Procurar" .value=${q} @input=${(e) => ((this._catQ = e.target.value), this.requestUpdate())} enterkeyhint="search" aria-label="Procurar nas rotinas, remédios e manutenções" /><kbd aria-hidden="true">/</kbd>
           ${q ? html`<button class="icon-btn" @click=${() => ((this._catQ = ""), this.requestUpdate())} aria-label="Limpar a busca">${icon("x")}</button>` : nothing}
         </label>
-        ${sel ? nothing : html`<button type="button" class="dobrar-tudo" data-cabecas=".panel.cat-sec > .fold-head" data-escopo=".page" data-min="1" hidden></button>`}
+        ${sel ? nothing : html`<button type="button" class="fold-all-button" data-cabecas=".panel.cat-sec > .fold-head" data-escopo=".page" data-min="1" hidden></button>`}
         </div>
         ${needle && !found.length ? this._searchNothing("", "", () => ((this._catQ = ""), this.requestUpdate())) : nothing}
         ${total && found.length ? group : nothing}
         ${head}
         ${how !== "tipo"
-          ? html`${groups().map((g) => html`<div class="panel cat-sec cat-grp" data-resultados data-card="agrupar-${how}-${g.k || "sem"}">
+          ? html`${groups().map((g) => html`<div class="panel cat-sec cat-grp" data-results data-card="agrupar-${how}-${g.k || "sem"}">
                 ${this._panelHead(g.ic, "accent", g.nome, String(g.rows.length), { cor: g.cor })}
                 ${g.rows}
               </div>`)}
-              ${offAll.length ? html`<div class="panel cat-sec cat-grp" data-resultados>${offFold(this, "cat-pausadas", "Pausadas", offAll.length, () => SECS.flatMap((sec) => body(sec, offAll.filter((c) => c.kind === sec.kind))))}</div>` : nothing}
+              ${offAll.length ? html`<div class="panel cat-sec cat-grp" data-results>${offFold(this, "cat-pausadas", "Pausadas", offAll.length, () => SECS.flatMap((sec) => body(sec, offAll.filter((c) => c.kind === sec.kind))))}</div>` : nothing}
 `
           : nothing}
         ${how !== "tipo" && !sel && !needle && all.some((c) => c.kind === "remedio") ? this._renderSheetButton() : nothing}
         ${/* Sem nada cadastrado, um cartão só com o primeiro passo; E três exemplos */ ""}
         ${!all.length && !needle
-          ? html`<div class="panel cat-primeira">
+          ? html`<div class="panel cat-first">
               ${this._secHead("spray-can", "Cadastre a primeira rotina", samples.length ? "Os exemplos abrem já preenchidos." : null)}
-              <div class="comeco-acts">
+              <div class="intro-acts">
                 <button type="button" class="btn primary" @click=${() => this._openKindForm({ kind: "rotina" })}>${icon("plus")}Adicionar</button>
                 ${samples.map((x) => html`<button type="button" class="btn outline" @click=${() => this._openSample(x)}>${icon(KIND_UI[x.kind].icon)}${x.title}</button>`)}
               </div>
@@ -217,21 +217,21 @@ export const CatalogScreen = (Base) =>
           : how !== "tipo" ? nothing : secs.map(({ sec, list, off, rows }) => {
           const n = rows.length + off.length;
           if (needle && !n) return nothing;
-          return html`<div class="panel cat-sec" id="cat-${sec.kind}" data-resultados>
+          return html`<div class="panel cat-sec" id="cat-${sec.kind}" data-results>
             ${this._panelHead(sec.ic, sec.tone, sec.title, n ? String(n) : "")}
             ${rows.length ? rows : off.length ? nothing : html`<p class="empty-line">${sec.none}</p>`}
             ${offFold(this, `cat-${sec.kind}`, "Pausadas", off.length, () => body(sec, off))}
             ${ ""}
             ${sec.kind === "remedio" && n && !sel && !needle ? this._renderSheetButton() : nothing}
-            ${/* Sem o .cat-nova; o + daqui abre a Nova rotina, com o Tipo para trocar */ ""}
+            ${/* Sem o .cat-new; o + daqui abre a Nova rotina, com o Tipo para trocar */ ""}
           </div>`;
         })}
         ${sel ? nothing : this._renderForgotten(needle ? new Set(found) : null)}
         ${sel
-          ? html`<div class="sel-bar ${kindSel && kindSel !== "conta" ? "dois" : ""}">
-              <button class="btn outline danger sel-apagar" ?disabled=${!n} @click=${() => this._cselDelete()}>${icon("trash")}Apagar</button>
+          ? html`<div class="sel-bar ${kindSel && kindSel !== "conta" ? "two-cols" : ""}">
+              <button class="btn outline danger sel-delete" ?disabled=${!n} @click=${() => this._cselDelete()}>${icon("trash")}Apagar</button>
               ${kindSel && kindSel !== "conta"
-                ? html`<button class="btn primary sel-alterar" ?disabled=${!n} @click=${() => this._cselAlter()}>${icon("pencil")}${n ? `Alterar ${n}` : "Alterar"}</button>`
+                ? html`<button class="btn primary sel-edit" ?disabled=${!n} @click=${() => this._cselAlter()}>${icon("pencil")}${n ? `Alterar ${n}` : "Alterar"}</button>`
                 : nothing}
             </div>`
           : nothing}
@@ -258,16 +258,16 @@ export const CatalogScreen = (Base) =>
         const can = !!c.uid && this._canEdit(c.cal);
         // Fazer hoje: a que não é de hoje; na que a agenda repete, só esta vez (sem outra vez da série hoje); nas férias, não
         const make = can && !away && c.next !== today && (!c.rrule || (!!c.rid && c.next === ymd(ev.start) && !this._seriesOnDay(ev, startOfDay(now))));
-        return html`<div class="esq-linha" data-resultado>
-          <button class="row esq-row" style=${colorVars(this._colorOfEvent(c), this._dark)} @click=${() => this._openIndexItem(c)}>
+        return html`<div class="left-line" data-resultado>
+          <button class="row left-row" style=${colorVars(this._colorOfEvent(c), this._dark)} @click=${() => this._openIndexItem(c)}>
             <span class="tile" aria-hidden="true">${icon("spray-can")}</span>
             <span class="grow"><div class="label">${x.nome}</div><div class="hint">${hint}</div></span>
             ${ringX}
           </button>
           ${can
-            ? html`<div class="esq-acoes ${make ? "two" : ""}">
-                ${make ? html`<button type="button" class="btn outline esq-hoje" @click=${() => this._toTomorrow(ev, true)}>${icon("calendar-check")}Fazer hoje</button>` : nothing}
-                <button type="button" class="btn outline esq-freq" @click=${() => this._openForm({ ev })}>${icon("repeat")}Mudar a repetição</button>
+            ? html`<div class="left-actions ${make ? "two" : ""}">
+                ${make ? html`<button type="button" class="btn outline left-today" @click=${() => this._toTomorrow(ev, true)}>${icon("calendar-check")}Fazer hoje</button>` : nothing}
+                <button type="button" class="btn outline left-freq" @click=${() => this._openForm({ ev })}>${icon("repeat")}Mudar a repetição</button>
               </div>`
             : nothing}
         </div>`;
@@ -276,16 +276,16 @@ export const CatalogScreen = (Base) =>
       const left = src(e.esquecidas);
       if (!pul.length && !left.length) return nothing;
       // as feitas das que eram para ser nos últimos 90 dias, no anel da família (vermelho: está atrasada)
-      const runs = (x) => html`<span class="esq-anel" role="img" aria-label="Feita ${x.feitas} de ${x.esperadas} vezes em ${DIALOG} dias">${ringOf(x.feitas, x.esperadas, true)}</span>`;
-      return html`<div class="esq-grade">
+      const runs = (x) => html`<span class="left-ring" role="img" aria-label="Feita ${x.feitas} de ${x.esperadas} vezes em ${DIALOG} dias">${ringOf(x.feitas, x.esperadas, true)}</span>`;
+      return html`<div class="left-grid">
         ${pul.length
-          ? html`<div class="panel cat-sec esq-card" id="cat-puladas" data-resultados>
+          ? html`<div class="panel cat-sec left-card" id="cat-puladas" data-results>
               ${this._panelHead("skip-forward", "late", "Mais puladas", String(pul.length))}
               ${pul.map((p) => row(p, `${skippedText(p[0])} · ${doneText(p[0])}`))}
             </div>`
           : nothing}
         ${left.length
-          ? html`<div class="panel cat-sec esq-card" id="cat-esquecidas" data-resultados>
+          ? html`<div class="panel cat-sec left-card" id="cat-esquecidas" data-results>
               ${this._panelHead("hourglass", "late", "Esquecidas", String(left.length))}
               ${left.map((p) => row(p, html`${p[0].freq} · <span class="late">${doneText(p[0])}</span>`, runs(p[0])))}
             </div>`

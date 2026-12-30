@@ -204,7 +204,7 @@ class MarketUnit(UnitBase):
         self.assertIn('data-slot="item-merc"', js)
         self.assertIn('data-act="merc-usar"', js)
         self.assertIn('mercado: "Preço de mercado do item"', js)  # O nome claro no Uso da IA
-        self.assertIn(".merc-val", css)
+        self.assertIn(".market-val", css)
         self.assertIn('api/mercado/todos', prev)
 
 

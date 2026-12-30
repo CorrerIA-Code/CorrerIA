@@ -70,8 +70,8 @@ function stationMap(x, c){
   return html`<a class="src map-a" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(q)}" target="_blank" rel="noopener" aria-label="Abrir ${x.posto} no mapa"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MAP_PIN)}</svg>Mapa</a>`;
 }
 export function renderFuel(){
-  var el = $('combCorpo'); if (!el) return;
-  if (!COMB){ $('combLinha').hidden = $('combNada').hidden = true; draw(COMB_ERROR ? noResponse(COMB_ERROR, 'comb') : html`<p class="hint g-esperando">Carregando…</p>`, el); return; }
+  var el = $('fuel-body'); if (!el) return;
+  if (!COMB){ $('fuel-line').hidden = $('fuel-nothing').hidden = true; draw(COMB_ERROR ? noResponse(COMB_ERROR, 'comb') : html`<p class="hint g-waiting">Carregando…</p>`, el); return; }
   var c = COMB, dm = function(iso){ return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }, h = '', sel = combSel(), q = foldTxt(COMB_Q), didFind = false;
   var anpLink = html`<a class="site" href="${c.fonte || COMB_EX.fonte}" target="_blank" rel="noopener noreferrer">ANP</a>`;
   var fuel = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.FUEL)}</svg>`;
@@ -80,26 +80,26 @@ export function renderFuel(){
     var gasStations = arr(p.postos).filter(function(x){ return !q || hasAll(foldTxt([p.nome, x.posto, x.bairro, x.rua].join(' ')), q); });
     if (!gasStations.length) return;
     didFind = true;
-    var id = 'h-comb-' + p.produto.replace(/\W+/g, '-');
-    h = doMerge(h, html`<section class="panel comb-card" data-produto="${p.produto}" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${fuel}</span>${p.nome}</h2></div><p
+    var id = 'h-fuel-' + p.produto.replace(/\W+/g, '-');
+    h = doMerge(h, html`<section class="panel fuel-card" data-produto="${p.produto}" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${fuel}</span>${p.nome}</h2></div><p
       class="sec-meta">Média de ${brl.format(p.media)} em ${p.n} posto${p.n === 1 ? '' : 's'}, coleta de ${dm(p.data)}.</p><ul
-      class="comb-postos">${gasStations.map(function(x){
+      class="fuel-stations">${gasStations.map(function(x){
         var km = x.km != null ? String(x.km).replace('.', ',') + ' km' : '';
-        return html`<li><span class="comb-p"><b>${x.posto}</b><span>${[km, x.bairro, x.rua, x.cidade].filter(Boolean).join(' · ')}</span>${stationMap(x, c)}</span><b class="comb-v">${brl.format(x.preco)}</b></li>`;
+        return html`<li><span class="fuel-p"><b>${x.posto}</b><span>${[km, x.bairro, x.rua, x.cidade].filter(Boolean).join(' · ')}</span>${stationMap(x, c)}</span><b class="fuel-v">${brl.format(x.preco)}</b></li>`;
       })}</ul></section>`);
   });
   var has = ps.length > 0;
   h = doMerge(h, html`<section class="panel" id="combustivel" aria-labelledby="h-comb"><div class="sec-head"><h2 id="h-comb"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${T_IC.refresh}</svg></span>Pesquisa da ANP</h2></div><p
-    class="sec-meta" id="combHint">${c.buscando ? 'Buscando os preços…' : has ? html`${c.raio_km ? 'Postos a até ' + comma(c.raio_km) + ' km de casa' : 'Postos de ' + asText(c.cidade)} na pesquisa semanal da ${anpLink}. Nem todo posto entra toda semana.${c.aviso ? ' ' + asText(c.aviso) : ''}`
+    class="sec-meta" id="fuel-hint">${c.buscando ? 'Buscando os preços…' : has ? html`${c.raio_km ? 'Postos a até ' + comma(c.raio_km) + ' km de casa' : 'Postos de ' + asText(c.cidade)} na pesquisa semanal da ${anpLink}. Nem todo posto entra toda semana.${c.aviso ? ' ' + asText(c.aviso) : ''}`
       : c.erro || '' || html`Os preços dos postos da cidade, pela pesquisa semanal da ${anpLink}.`}</p><div
-    class="row-form"><button type="button" class="ghost big" id="combBuscar" @click=${searchFuel} ?disabled=${c.buscando}>${bIc('refresh')}${c.buscando ? 'Buscando…' : has ? 'Atualizar' : 'Ver preços dos postos'}</button></div></section>`);
+    class="row-form"><button type="button" class="ghost big" id="fuel-search-button" @click=${searchFuel} ?disabled=${c.buscando}>${bIc('refresh')}${c.buscando ? 'Buscando…' : has ? 'Atualizar' : 'Ver preços dos postos'}</button></div></section>`);
   draw(h, el);
-  $('combNada').hidden = !q || didFind;
-  $('combLinha').hidden = !has;
+  $('fuel-nothing').hidden = !q || didFind;
+  $('fuel-line').hidden = !has;
   appliesFolds();
 }
 function searchFuel(){ if (COMB) COMB.buscando = MODE === 'addon'; renderFuel(); loadsFuel(true); }
-$('combBusca').addEventListener('input', function(){ COMB_Q = this.value; renderFuel(); });
+$('fuel-search').addEventListener('input', function(){ COMB_Q = this.value; renderFuel(); });
 // Opções › Lojas, o Encontrar lojas a cada e o Procurar os benefícios a cada (o servidor faz sozinho), cada um com o Avisar no celular e, ligado, o
 // Quem recebe (as pessoas da casa, pelo api/avisos/pessoas) e o Testar no meu celular
 export var AV_PEOPLE, AV_ORDER = null;

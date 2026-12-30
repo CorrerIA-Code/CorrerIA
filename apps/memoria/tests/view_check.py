@@ -66,15 +66,15 @@ with sync_playwright() as p:
         check(a.locator(".page .title-row .view-toggle").count() == 0, f"{tag}: nothing at the side of the title")
         # The Agrupar por and, under it, the Ver como
         check(a.locator("#blocos-ver span").first.inner_text().strip() == "Ver como" and (a.locator("#blocos-agrupar").count() == 0 or a.locator("#blocos-agrupar span").first.inner_text().strip() == "Agrupar por"), f"{tag}: the lines Agrupar por and Ver como")
-        tog = a.locator(".agrupar .ver-seg button")
+        tog = a.locator(".grouping .view-choice button")
         check(tog.count() == 2 and texts(tog) == ["Capas", "Lista"], f"{tag}: Capas and Lista in the block ({texts(tog)})")
         check(tog.nth(0).get_attribute("aria-checked") == "true" and a.locator(".shelf .cover").count() > 1, f"{tag}: the covers to begin with")
         check(a.locator(".page .status").count() == 0, f"{tag}: no count line under the title")
         # The field filters the blocks by name
-        a.locator("#busca-blocos").fill("idei")
+        a.locator("#search-blocos").fill("idei")
         pg.wait_for_timeout(300)
         check(texts(a.locator(".shelf .cover:not(.add) .sticker b")) == ["Ideias"], f"{tag}: Procurar bloco: Ideias ({texts(a.locator('.shelf .cover:not(.add) .sticker b'))})")
-        a.locator(".busca-x").click()
+        a.locator(".search-x").click()
         pg.wait_for_timeout(300)
         names = texts(a.locator(".shelf .cover:not(.add) .sticker b"))
 
@@ -116,7 +116,7 @@ with sync_playwright() as p:
         a.locator("nav .tab", has_text="Blocos").click()
         pg.wait_for_timeout(400)
         check(a.locator(".shelf-list").count() >= 1 and a.locator(".shelf .cover").count() == 0, f"{tag}: still in a list after reloading")
-        a.locator(".agrupar .ver-seg button").nth(0).click()
+        a.locator(".grouping .view-choice button").nth(0).click()
         pg.wait_for_timeout(300)
         check(a.locator(".shelf .cover").count() > 1 and a.locator(".shelf-list").count() == 0, f"{tag}: Em blocos: the covers again")
         check(not errs, f"{tag}: no page errors {errs}")

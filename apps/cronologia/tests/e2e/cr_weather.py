@@ -37,7 +37,7 @@ async def main():
         card = a.locator("#tempo")
 
         # off: nothing on the screen, nothing asked
-        check(await a.locator(".ev-tempo, .tempo-aviso").count() == 0, "off from the start: no weather on the screen")
+        check(await a.locator(".ev-weather, .time-notice").count() == 0, "off from the start: no weather on the screen")
         await goes("/config/integracoes")
         await card.wait_for()
         await photo(A, "cartao-0", card)
@@ -62,7 +62,7 @@ async def main():
 
         # Agora: the strips on top
         await goes("/agora")
-        bands = a.locator(".tempo-aviso")
+        bands = a.locator(".time-notice")
         async def two_of(): return await bands.count() == 2
         await wait_for(two_of, "the two strips on Agora")
         check("Acumulado de Chuva: grande perigo" in await txt(bands.nth(0)), "the worst first")
@@ -85,7 +85,7 @@ async def main():
         await goes("/agora")
         async def three_items(): return await bands.count() == 3
         await wait_for(three_items, "the third strip on Agora")
-        defesa = a.locator(".tempo-aviso", has_text="Defesa Civil")
+        defesa = a.locator(".time-notice", has_text="Defesa Civil")
         await defesa.locator("summary").click()
         check("Emergência: ligue 199 ou 193. Fonte: Defesa Civil Estadual de Goiás." in await txt(defesa), "what to do and who sent it")
         await photo(A, "agora-defesa", defesa)
@@ -110,7 +110,7 @@ async def main():
         # 320, dark and the computer
         for name, w, h, esc in (("320", 320, 700, False), ("escuro", 390, 844, True), ("pc", 1280, 900, False)):
             B, bb = await page(w, h, esc)
-            await bb.locator(".tempo-aviso").first.wait_for()
+            await bb.locator(".time-notice").first.wait_for()
             await photo(B, f"agora-{name}")
             check(await fits(B), f"{name}: Agora fits")
             await item_list(B, bb)

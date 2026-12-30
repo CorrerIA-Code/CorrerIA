@@ -31,7 +31,7 @@ class Screen1157(unittest.TestCase):
         self.assertIn("for (const i of allItems) byId.set(i.id, i);", self.js, "a ficha de um arquivado abre")
 
     def test_a_ficha_e_a_janela(self):
-        self.assertIn('<div class="inews iarq" data-slot="item-arq">${fileHtml(it)}</div>', self.js)
+        self.assertIn('<div class="inews item-files" data-slot="item-arq">${fileHtml(it)}</div>', self.js)
         a = self.body("function fileHtml(it) {")
         for t in ('"item-reativar", "archive-restore", "Voltar a usar", " primary"', '"item-substituir", "swap", "Substituir"', '"item-arquivar", "archive", "Arquivar"', "no lugar:"):
             self.assertIn(t, a)
@@ -46,14 +46,14 @@ class Screen1157(unittest.TestCase):
                   'case "item-reativar": if (item) archiveItem(item, false); break;'):
             self.assertIn(c, self.js)
         self.assertIn('<symbol id="i-swap"', self.html)
-        self.assertIn(":is(.ivenda, .iarq, .iemp, .icar) .venda-b { display: grid", self.css)
+        self.assertIn(":is(.item-sale, .item-files, .item-lent, .item-car-row) .sale-b { display: grid", self.css)
 
     def test_arquivados_no_fim_no_buscar_e_nos_pareceres(self):
-        self.assertIn('<details class="news-out arquivados"', self.js)
+        self.assertIn('<details class="news-out archived"', self.js)
         self.assertIn("Arquivados (${int(its.length)})", self.js)
         self.assertIn('D.arqItems.length && ["arquivados", "Consumíveis arquivados"]', self.js)
         self.assertIn('else if (kind === "arquivados") list = D.arqItems;', self.js)
-        self.assertIn('<details class="news-out par-arq"', self.js)
+        self.assertIn('<details class="news-out research-file"', self.js)
         self.assertIn("const file = D.arqItems.filter((it) => res[it.id])", self.js)
 
     def test_a_previa_imita_o_servidor(self):
@@ -80,12 +80,12 @@ class SheetPaper(unittest.TestCase):
         js = helpers.screen_source()
         self.assertIn('const PAPER_ROLES = ["pautado", "quadriculado", "pontilhado", "liso"];', js)
         self.assertIn('const role = PAPER_ROLES.includes(a.papel) ? a.papel : "pautado";', js)
-        self.assertIn('<div class="folha papel-${role}${a.letra === "normal" ? " normal" : ""}', js)
+        self.assertIn('<div class="page-sheet paper-${role}${a.letra === "normal" ? " normal" : ""}', js)
 
     def test_o_css_de_cada_papel_e_a_letra(self):
         css = read(WEB, "style.css")
-        for t in (".folha:not(.papel-pautado)::before { content: none; }", ".folha.papel-quadriculado {", ".folha.papel-pontilhado { background: radial-gradient(",
-                  ".folha.papel-liso { background: var(--surface-2); }", '.folha:not(.normal) .folha-t, .folha:not(.normal) .folha-x { font-family: "Caveat",',
+        for t in (".page-sheet:not(.paper-pautado)::before { content: none; }", ".page-sheet.paper-quadriculado {", ".page-sheet.paper-pontilhado { background: radial-gradient(",
+                  ".page-sheet.paper-liso { background: var(--surface-2); }", '.page-sheet:not(.normal) .dialog-t, .page-sheet:not(.normal) .dialog-x { font-family: "Caveat",',
                   '@font-face { font-family: "Caveat"; src: url("fonts/caveat.woff2") format("woff2");'):
             self.assertIn(t, css)
         self.assertTrue(os.path.isfile(os.path.join(WEB, "fonts", "caveat.woff2")))

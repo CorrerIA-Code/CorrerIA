@@ -241,18 +241,18 @@ async def body(r, p):
         Flimpa(); F('POST', '^api/news/visto$', {}); F('DELETE', '^api/news/', { __erro: 'x' });
         T.S.settings.ai = false; T.openNews(it('ele')); res.push(ultimo().slice(0, 12)); T.S.settings.ai = true;
         T.newsOv = null; F('GET', '^api/news$', { itens: { [I.ele]: { news: { novidades: [{ titulo: 'Guardada', fonte: 'https://exemplo.com' }] }, at: '' } } });
-        T.openNews(it('ele')); await dorme(150); res.push(n().includes('Guardada'), !topo().querySelector('[data-apagar]').hidden); await clica('[data-x]', 150);
+        T.openNews(it('ele')); await dorme(150); res.push(n().includes('Guardada'), !topo().querySelector('[data-delete]').hidden); await clica('[data-x]', 150);
         let k = 0; F('POST', '^api/news$', async () => { k++; if (k === 1) await dorme(200); return { id: 'j' + k }; });
         T.newsOv = null; F('GET', '^api/news$', { itens: {} });
         Fseq('GET', '^api/news/j2$', [{ stage: 'busy' }, { stage: 'done', news: { novidades: [] } }]);
-        T.openNews(it('ele')); await dorme(60); await clica('[data-again]', 1700); res.push(n().includes('Nada novo nos últimos 12 meses'), topo().querySelector('[data-apagar]').hidden);
+        T.openNews(it('ele')); await dorme(60); await clica('[data-again]', 1700); res.push(n().includes('Nada novo nos últimos 12 meses'), topo().querySelector('[data-delete]').hidden);
         F('POST', '^api/news$', { __erro: 'Sem busca' }); await clica('[data-again]', 100); res.push(n());
         F('POST', '^api/news$', { id: 'j8' }); F('GET', '^api/news/j8$', { __erro: 'Caiu' }); await clica('[data-again]', 100); res.push(n());
         F('GET', '^api/news/j8$', { stage: 'error', msg: 'A IA não achou' }); await clica('[data-again]', 100); res.push(n());
         T.newsOv = { itens: {} }; F('GET', '^api/news/j8$', { stage: 'done', news: { novidades: [{ titulo: 'Nova Exemplo', fonte: 'https://exemplo.com' }] } });
         await clica('[data-again]', 150); res.push(n().includes('Nova Exemplo'), !!T.newsOv.itens[I.ele]);
-        F('DELETE', '^api/news\\\\?item=', { news: { novidades: [] }, at: '' }); await clica('[data-apagar]'); await resp('1'); await dorme(100); res.push(n().slice(0, 12));
-        await clica('[data-apagar]'); await resp('0');
+        F('DELETE', '^api/news\\\\?item=', { news: { novidades: [] }, at: '' }); await clica('[data-delete]'); await resp('1'); await dorme(100); res.push(n().slice(0, 12));
+        await clica('[data-delete]'); await resp('0');
         F('GET', '^api/news/j8$', async () => { await dorme(300); return { stage: 'busy' }; }); await clica('[data-again]', 50); await clica('[data-x]', 400); res.push(Fviu('DELETE api/news/j8'));
         T.newsOv = null; F('GET', '^api/news$', { __erro: 'x' }); F('POST', '^api/news$', { __erro: 'Sem rede' });
         T.openNews(it('ele')); await dorme(150); res.push(n()); await clica('[data-x]', 100);
@@ -269,11 +269,11 @@ async def body(r, p):
         Flimpa(); F('POST', '^api/news/visto$', {}); F('DELETE', '^api/news/[a-z]', { __erro: 'x' });
         const s = T.S.settings.news_apps; T.S.settings.news_apps = false; res.push(T.openAppNews({ nome: 'X' }) === undefined && !topo()); T.S.settings.news_apps = s;
         const a = { pacote: 'com.exemplo.app', nome: 'App Exemplo', res: { news: { novidades: [{ titulo: 'Versão 2', fonte: 'https://exemplo.com' }] }, at: '' } };
-        T.newsOv = null; T.openAppNews(a); await dorme(80); res.push(n().includes('Versão 2'), !topo().querySelector('[data-apagar]').hidden);
-        await clica('[data-apagar]'); await resp('0');
-        F('DELETE', '^api/news\\\\?pacote=', { __erro: 'Não apagou' }); await clica('[data-apagar]'); await resp('1'); await dorme(80); res.push(ultimo());
-        F('DELETE', '^api/news\\\\?pacote=', { news: { novidades: [] }, at: '' }); await clica('[data-apagar]'); await resp('1'); await dorme(80); res.push(ultimo(), n().slice(0, 12));
-        F('PUT', '^api/news/app$', { __erro: 'Não mudou' }); await clica('[data-fora]', 100); res.push(ultimo());
+        T.newsOv = null; T.openAppNews(a); await dorme(80); res.push(n().includes('Versão 2'), !topo().querySelector('[data-delete]').hidden);
+        await clica('[data-delete]'); await resp('0');
+        F('DELETE', '^api/news\\\\?pacote=', { __erro: 'Não apagou' }); await clica('[data-delete]'); await resp('1'); await dorme(80); res.push(ultimo());
+        F('DELETE', '^api/news\\\\?pacote=', { news: { novidades: [] }, at: '' }); await clica('[data-delete]'); await resp('1'); await dorme(80); res.push(ultimo(), n().slice(0, 12));
+        F('PUT', '^api/news/app$', { __erro: 'Não mudou' }); await clica('[data-outside]', 100); res.push(ultimo());
         T.newsOv = { apps: { lista: [{ ...a }] } };
         let k = 0; F('POST', '^api/news/app$', async () => { k++; if (k === 1) await dorme(200); return { id: 'a' + k }; });
         Fseq('GET', '^api/news/a2$', [{ stage: 'busy' }, { stage: 'done', example: true, news: { novidades: [{ titulo: 'Versão 3', fonte: 'https://exemplo.com' }] } }]);
@@ -287,7 +287,7 @@ async def body(r, p):
         F('PUT', '^api/news/app$', (b) => ({ apps: { lista: [{ pacote: 'com.exemplo.fora', nome: 'Fora Exemplo', conferir: b.acompanhar }] } }));
         F('POST', '^api/news/app$', { id: 'a9' }); F('GET', '^api/news/a9$', { stage: 'error', msg: 'Nada' });
         await clica('[data-dentro]', 200); res.push(n());
-        await clica('[data-fora]', 200); res.push(!!topo() && topo().querySelector('.news-of') ? 'aberta' : 'fechada', ultimo());
+        await clica('[data-outside]', 200); res.push(!!topo() && topo().querySelector('.news-of') ? 'aberta' : 'fechada', ultimo());
         F('POST', '^api/news/app$', { id: 'a7' }); F('GET', '^api/news/a7$', { stage: 'error', msg: 'Nada' });
         T.openAppNews({ pacote: 'com.exemplo.nao', nome: 'Novo Exemplo' }); await dorme(150); res.push(n()); await clica('[data-x]', 100);
         return res"""),
@@ -331,7 +331,7 @@ async def body(r, p):
         F('DELETE', '^api/parecer/', { __erro: 'x' });
         Fseq('GET', '^api/parecer/p2$', [{ stage: 'busy' }, { stage: 'done', parecer: { nota: 3.5, resumo: 'Bom Exemplo' } }]);
         T.searchResearch(T.IPAR, it('cons')); await dorme(20); T.searchResearch(T.IPAR, it('cons')); await dorme(1700);
-        res.push(fs('item-par').includes('Bom Exemplo'), T.sheet.dlg.querySelectorAll('.par-nota .on').length, T.sheet.dlg.querySelectorAll('.par-nota .meia').length);
+        res.push(fs('item-par').includes('Bom Exemplo'), T.sheet.dlg.querySelectorAll('.research-note .on').length, T.sheet.dlg.querySelectorAll('.research-note .half').length);
         F('POST', '^api/parecer$', { id: 'p9' }); F('GET', '^api/parecer/p9$', { __erro: 'Caiu' }); T.searchResearch(T.IPAR, it('cons')); await dorme(100); res.push(fs('item-par'));
         F('GET', '^api/parecer/p9$', { stage: 'error', msg: 'A IA não achou' }); T.searchResearch(T.IPAR, it('cons')); await dorme(100); res.push(fs('item-par'));
         T.IPAR.st = { busy: false }; T.renderResearch(T.IPAR); res.push(fs('item-par').includes('Buscar de novo'));
@@ -347,7 +347,7 @@ async def body(r, p):
         T.SHOPPING.st = { c: { na_lista: false, item: 'Outro Exemplo', vezes: 1, ultima: '2026-11-01', reposicao: { texto: 'A cada 30 dias' } } }; res.push(H());
         T.SHOPPING.st = { c: { na_lista: true, vezes: 0, listas: ['Mercado', 'Feira'] }, escolher: true, nas: new Set(['Mercado']) }; res.push(H());
         res.push(T.dayBr(''), T.dayBr('2026-11-01'));
-        const bt = (acao, lista, id = c.id) => { const b = document.createElement('button'); b.dataset.id = id; b.dataset.acao = acao; if (lista) b.dataset.lista = lista; return b; };
+        const bt = (acao, lista, id = c.id) => { const b = document.createElement('button'); b.dataset.id = id; b.dataset.acao = acao; if (lista) b.dataset.inList = lista; return b; };
         await T.purchaseDo(bt('lista', '', 'nao-ha'));
         // 1.203.0: o Pôr na lista já põe na lista padrão do EconomIA e abre o Em qual lista com ela marcada
         T.SHOPPING.st = { c: { na_lista: false, listas: ['Mercado', 'Feira'], lista_padrao: 'Mercado' } }; let pos = null;

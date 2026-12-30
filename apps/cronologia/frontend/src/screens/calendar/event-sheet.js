@@ -34,7 +34,7 @@ export const EventSheet = (Base) => class extends Base {
     return html`${this._sheetHead("Qualquer hora")}
       <p class="sheet-note top">${cap(dayLabel(d, now))} · ${done} de ${plural(list.length, "feita", "feitas")}</p>
       ${everyOne.length ? this._searchField("qhora", "Procurar no Qualquer hora", !rows.length) : nothing}
-      <div class="any-list" data-resultados>
+      <div class="any-list" data-results>
         ${this._partPickFor(rows, d)}
         ${rows.length ? rows.map((e) => this._renderAnyRow(e, d)) : everyOne.length ? nothing : html`<p class="empty-line">Nada sem horário neste dia.</p>`}
       </div>`;
@@ -149,7 +149,7 @@ export const EventSheet = (Base) => class extends Base {
     const soon = e.start > now ? untilLabel(e.start - now) : e.end > now ? "acontecendo agora" : "";
     // A cor do calendário só no cabeçalho (o pontinho antes do nome dele e o «em 2 h»), não na janela toda
     return html`
-      ${this._profileHead((KIND_UI[e.kind ? e.kind.kind : ""] || KIND_UI[""]).icon, e.summary, html`<span class="ev-swatch"></span>${cal ? this._calLabel(cal) : e.cal}${soon ? html` · <b>${soon}</b>` : nothing}${this._overdueMaint(e) ? html` · <b class="atrasada">atrasada</b>` : nothing}`, colorVars(this._colorOfEvent(e), this._dark))}
+      ${this._profileHead((KIND_UI[e.kind ? e.kind.kind : ""] || KIND_UI[""]).icon, e.summary, html`<span class="ev-swatch"></span>${cal ? this._calLabel(cal) : e.cal}${soon ? html` · <b>${soon}</b>` : nothing}${this._overdueMaint(e) ? html` · <b class="is-overdue">atrasada</b>` : nothing}`, colorVars(this._colorOfEvent(e), this._dark))}
       ${/* A hora, o Repete, o local e o resto numa seção Detalhes, que fecha como as outras; os botões (Feito, Quem fez?, Pular) embaixo dela. E os Anexos
    só no Editar */ ""}
       <div class="field ev-info">
@@ -170,11 +170,11 @@ export const EventSheet = (Base) => class extends Base {
       </div>
       ${e.kind && e.kind.kind === "remedio" ? this._renderMedInfoSection(e) : nothing}
       ${this._renderPreps(e)}
-      ${this._renderHow(this._sheetFor(e), "btn outline como-btn")}
+      ${this._renderHow(this._sheetFor(e), "btn outline how-to-btn")}
       <div class="ev-acts">${e.kind ? this._renderKindFacts(e, "acoes") : !e.todo && !e.gerencia ? html`${this._renderEventDone(e)}${this._renderPrepButton(e)}${this._renderSuitcaseButton(e)}${this._renderCountButton(e)}${this._renderSendButton(e)}` : nothing}</div>
       ${cal && !cal.canUpdate && !cal.canDelete ? html`<p class="sheet-note">${icon("lock")} Só leitura: este calendário não deixa editar pelo Home Assistant.</p>` : nothing}
       <div class="sheet-actions">
-        ${cal && cal.canDelete && e.uid ? html`<button class="btn danger lixeira" @click=${() => this._askDelete(e)} aria-label="Apagar">${icon("trash")}</button>` : nothing}
+        ${cal && cal.canDelete && e.uid ? html`<button class="btn danger trash" @click=${() => this._askDelete(e)} aria-label="Apagar">${icon("trash")}</button>` : nothing}
         ${this._writable().length ? html`<button class="btn outline" @click=${() => this._openForm({ ev: e, copy: true })}>${icon("copy")}Duplicar</button>` : nothing}
         ${/* O verde é só da ação principal (o Tomou, o Feito); o Editar fica com o contorno, como o Duplicar */ ""}
         ${cal && this._canEdit(e.cal) && e.uid ? html`<button class="btn outline" @click=${() => this._openForm({ ev: e })}>${icon("pencil")}Editar</button>` : nothing}

@@ -40,7 +40,7 @@ class OnScreen(unittest.TestCase):
                                                                                             "A IA chegou ao limite de uso por agora. Tente de novo mais tarde."))
         self.assertIn("""rede:[`Sem conexão com o ${ofHome().onde}.`, 'Tente de novo.'], app:['O EconomIA não respondeu.', 'Espere um pouco e tente de novo.']""", PAGE)
         self.assertIn("As chaves das Integrações não vão junto.", PAGE)
-        self.assertIn("if (!ofHome().ha) $('zeroLista').textContent = 'do site';", PAGE, "o Começar do zero diz de quem é a lista")
+        self.assertIn("if (!ofHome().ha) $('zero-list').textContent = 'do site';", PAGE, "o Começar do zero diz de quem é a lista")
 
     def test_os_textos_que_sairam(self):
         """«Não deu para…» virou «Não consegui…»; Remover, Tirar; «Voltar para esta versão?», Restaurar; o CorrerIA e o EconomIA.

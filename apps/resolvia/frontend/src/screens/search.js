@@ -43,8 +43,8 @@ export const SearchScreen = (Base) => class extends Base {
       this._searchWho = n;
       this.requestUpdate();
     };
-    return html`<span class="filters-sub" id="incluir-quem">${icon("user-round", "lbl-ic")}De quem é</span>
-      <div class="filters who-filter" role="radiogroup" aria-labelledby="incluir-quem" style="--n:${people.length + 1}">${["", ...people].map((n) => {
+    return html`<span class="filters-sub" id="include-who">${icon("user-round", "lbl-ic")}De quem é</span>
+      <div class="filters who-filter" role="radiogroup" aria-labelledby="include-who" style="--n:${people.length + 1}">${["", ...people].map((n) => {
         const on = n ? fold(cur) === fold(n) : !cur;
         const color = n ? this._personColor(n) : ""; // A pessoa na cor dela (a da CronologIA), com o pontinho
         return html`<button class="pick ${color ? "list" : ""} ${on ? "on" : ""}" style=${color} role="radio" aria-checked=${on ? "true" : "false"} @click=${() => pick(n)}>${color ? html`<span class="dot"></span>` : icon(n ? "user-round" : "users")}<span>${n || "Todos"}</span></button>`;
@@ -83,14 +83,14 @@ export const SearchScreen = (Base) => class extends Base {
     // Com o De quem é ligado
     const who = this._byPerson();
     if (!due && !rooms && !who) return nothing; // a Lista sozinha: sem o Agrupar por
-    return html`<button type="button" class="filters-label agrupar-l" id="agrupar-por" tabindex="-1" aria-expanded=${this._agruparShut ? "false" : "true"} @click=${() => {
+    return html`<button type="button" class="filters-label grouping-l" id="grouping-by" tabindex="-1" aria-expanded=${this._agruparShut ? "false" : "true"} @click=${() => {
         this._haptic("light");
         this._agruparShut = !this._agruparShut;
         store.set(GROUP_CLOSED_KEY, this._agruparShut);
         this.requestUpdate();
       }}>${icon("layers", "lbl-ic")}Agrupar por${this._agruparShut ? html`<span class="filters-val">· ${name}</span>` : nothing}</button>
-      <div class="incluir ${this._agruparShut ? "shut" : ""}">
-        <div class="seg agrupar-seg" role="radiogroup" aria-labelledby="agrupar-por" style="--n:${1 + (due ? 1 : 0) + (rooms ? 1 : 0) + (who ? 1 : 0)}">${op("lista", "list-checks", "Lista")}${due ? op("prazo", "calendar-days", "Prazo") : nothing}${rooms ? op("comodo", "door-open", "Cômodo") : nothing}${who ? op("quem", "user-round", "De quem é") : nothing}</div>
+      <div class="include ${this._agruparShut ? "shut" : ""}">
+        <div class="seg grouping-seg" role="radiogroup" aria-labelledby="grouping-by" style="--n:${1 + (due ? 1 : 0) + (rooms ? 1 : 0) + (who ? 1 : 0)}">${op("lista", "list-checks", "Lista")}${due ? op("prazo", "calendar-days", "Prazo") : nothing}${rooms ? op("comodo", "door-open", "Cômodo") : nothing}${who ? op("quem", "user-round", "De quem é") : nothing}</div>
       </div>`;
   }
 
@@ -213,7 +213,7 @@ export const SearchScreen = (Base) => class extends Base {
     const showList = how !== "lista";
     const head = selecting
       ? this._renderSelHead(this._bsel.keys, shown, (keys) => (this._bsel = { ...this._bsel, keys }), () => this._endBulk())
-      : html`<div class="res-head">
+      : html`<div class="result-head">
           <p class="page-sub">${needle || this._searchDone ? plural(count, "resultado", "resultados") : plural(count, "pendente", "pendentes")}</p>
           ${count ? html`<button class="text-btn" @click=${() => this._startBulk()}>${icon("list-checks")}Selecionar</button>` : nothing}
         </div>`;
@@ -221,26 +221,26 @@ export const SearchScreen = (Base) => class extends Base {
       <section class="page ${selecting ? "selecting-page" : ""}">
         ${'' }${this._renderPageHead("Tarefas", null)}
         ${/* O Abrir tudo e o Fechar tudo dos grupos à direita do Procurar (saíram da linha da contagem) */ ""}
-        <div class="busca-linha">
+        <div class="search-line">
         <label class="search-box">
           ${icon("search")}
           <input type="search" data-q="buscar" placeholder="Procurar" .value=${this._query} @input=${(e) => (this._query = e.target.value)} enterkeyhint="search" aria-label="Procurar em todas as listas" /><kbd aria-hidden="true">/</kbd>
           ${this._query ? html`<button class="icon-btn" @click=${() => (this._query = "")} aria-label="Limpar">${icon("x")}</button>` : nothing}
         </label>
-        ${selecting ? nothing : this._foldAll(".grp-h, .fila > .mais-head", false)}
+        ${selecting ? nothing : this._foldAll(".grp-h, .queue > .more-head", false)}
         </div>
         ${selecting ? nothing : this._renderQueue()}
-        ${'' /* O Filtros e o Agrupar por num cartão só (.panel.alto-lista) */}
-        <div class="panel alto-lista">
-        <button type="button" class="filters-label" id="incluir" tabindex="-1" aria-expanded=${this._incluirShut ? "false" : "true"} @click=${() => {
+        ${'' /* O Filtros e o Agrupar por num cartão só (.panel.upper-list) */}
+        <div class="panel upper-list">
+        <button type="button" class="filters-label" id="include" tabindex="-1" aria-expanded=${this._incluirShut ? "false" : "true"} @click=${() => {
           this._haptic("light");
           this._incluirShut = !this._incluirShut;
           store.set(INCLUDE_KEY, this._incluirShut);
           this.requestUpdate();
         }}>${icon("sliders-horizontal", "lbl-ic")}Filtros${this._incluirShut ? html`<span class="filters-val">· ${this._filtersVal(selecting) || "Só pendentes"}</span>` : nothing}</button>
-        <div class="incluir ${this._incluirShut ? "shut" : ""}">
+        <div class="include ${this._incluirShut ? "shut" : ""}">
         ${'' /* O --n é o número de escolhas, para caberem todas numa linha quando há lugar (o .filters do styles.js) */}
-        <div class="filters" role="group" aria-labelledby="incluir" style="--n:${[!selecting, this._extOn(), this._rooms && this._rooms.encontrado && this._roomsOn(), this._rooms && this._rooms.encontrado && this._equipsOn()].filter(Boolean).length}">
+        <div class="filters" role="group" aria-labelledby="include" style="--n:${[!selecting, this._extOn(), this._rooms && this._rooms.encontrado && this._roomsOn(), this._rooms && this._rooms.encontrado && this._equipsOn()].filter(Boolean).length}">
           ${selecting ? nothing : this._searchToggle("circle-check", "Concluídos", this._searchDone, () => (this._searchDone = !this._searchDone))}
           ${/* Serviços externos, Cômodos and Equipamentos only with their option on (off: they aren't there) */ ""}
           ${this._extOn() ? this._searchToggle("hard-hat", "Serviços externos", this._searchExt, () => (this._searchExt = !this._searchExt)) : nothing}
@@ -253,7 +253,7 @@ export const SearchScreen = (Base) => class extends Base {
         </div>
         ${results.length
           ? html`${head}
-              <div class="grp-cols" data-resultados>${groups.map((g) => {
+              <div class="grp-cols" data-results>${groups.map((g) => {
                   // Each group folds with a tap on its name (open again each time Buscar is entered)
                   const shut = only ? fold(g.name) !== only : this._searchShut.has(g.id);
                   return html`
@@ -278,11 +278,11 @@ export const SearchScreen = (Base) => class extends Base {
                 },
               )}</div>
               ${selecting
-                ? html`<div class="sel-bar ${this._splitOn() ? "tres" : "dois"}">${this._renderSelDelete()}${this._renderSelSplit()}${this._renderSelUpdate()}</div>`
+                ? html`<div class="sel-bar ${this._splitOn() ? "three-cols" : "two-cols"}">${this._renderSelDelete()}${this._renderSelSplit()}${this._renderSelUpdate()}</div>`
                 : nothing}`
           : needle
             ? this._searchNothing("", "", () => (this._query = ""))
-            : html`<div class="panel"><div class="empty"><div class="em-icon">${icon("circle-check")}</div><h3>Nada pendente</h3><p>Tudo concluído nas listas.</p></div></div>`}
+            : html`<div class="panel"><div class="empty"><div class="emoji-icon">${icon("circle-check")}</div><h3>Nada pendente</h3><p>Tudo concluído nas listas.</p></div></div>`}
       </section>
     `;
   }

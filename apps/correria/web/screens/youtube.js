@@ -29,13 +29,13 @@ const YT_ERROR = { 100: 'Este vídeo não existe mais ou é privado.', 2: 'Este 
 export const LEARN = {
   /* Os mesmos passos no cartão (aqui) e no Saiba mais da Tela cheia */
   // Na Tela cheia, os nomes sem o link, que abriria o navegador; a chave se cola fora dela
-  chave: here => { const site = here ? outsideSite : (h, t) => html`<b>${t}</b>`; return html`<div class="yt-saiba"><p>A chave é grátis, com um limite de buscas por dia.</p><ol>
+  chave: here => { const site = here ? outsideSite : (h, t) => html`<b>${t}</b>`; return html`<div class="yt-learn-more"><p>A chave é grátis, com um limite de buscas por dia.</p><ol>
       <li>Entre no ${site('https://console.cloud.google.com/projectcreate', 'Google Cloud')} com a sua conta do Google e crie um projeto (qualquer nome; pode ser o mesmo do Gemini Notebook).</li>
       <li>Ative a ${site('https://console.cloud.google.com/apis/library/youtube.googleapis.com', 'YouTube Data API v3')} nele.</li>
       <li>Em ${site('https://console.cloud.google.com/apis/credentials', 'Credenciais')}, toque em <b>Criar credenciais › Chave de API</b>.</li>
       <li>Em <b>Editar chave de API › Restrições de API</b>, escolha só a <b>YouTube Data API v3</b> e salve. A restrição de aplicativo não precisa.</li>
       <li>${here ? html`Cole aqui e toque em <b>Salvar e testar</b>.` : html`Cole a chave em <b>Configurações › Integrações › YouTube</b>, fora da Tela cheia, e toque em <b>Salvar e testar</b>.`}</li></ol></div>`; },
-  nv: () => html`<div class="yt-saiba"><p>O Chrome virtual é um navegador completo, com a sua conta do Google, as inscrições, o mouse e o teclado daqui.</p><ol>
+  nv: () => html`<div class="yt-learn-more"><p>O Chrome virtual é um navegador completo, com a sua conta do Google, as inscrições, o mouse e o teclado daqui.</p><ol>
       <li>Fora da Tela cheia, abra <b>Configurações › Opções › Tela cheia</b>.</li>
       <li>Ligue <b>Chrome virtual</b>, embaixo do YouTube. Ele só roda quando você abre e fecha sozinho depois de 20 minutos sem uso. Um vídeo tocando conta como uso.</li>
       <li>Volte aqui: o botão do Chrome virtual aparece no alto do YouTube.</li></ol>
@@ -47,41 +47,41 @@ export function ytEl() {
     el = document.createElement('section');
     el.id = 'yt';
     el.setAttribute('aria-label', 'YouTube');
-    draw(html`<div class="yt-cab"></div><div class="yt-tela" hidden><div class="yt-erro" hidden></div></div>
-        <div class="yt-escolha"></div><button type="button" class="yt-voltar" data-a="yt-amplo" aria-label="Voltar" title="Voltar">${ic('back', 'ic-s')}<span>Voltar</span></button>`, el);
+    draw(html`<div class="yt-header"></div><div class="yt-screen" hidden><div class="yt-error" hidden></div></div>
+        <div class="yt-choice"></div><button type="button" class="yt-back" data-a="yt-amplo" aria-label="Voltar" title="Voltar">${ic('back', 'ic-s')}<span>Voltar</span></button>`, el);
     el.addEventListener('mousemove', ytBackShows, { passive: true });
     document.body.insertBefore(el, $('#app'));
   }
   return el;
 }
-const ytItem = (v, rec) => { if (v.id && v.titulo) titles.set(v.id, v.titulo); return html`<div class="yt-item"><button type="button" class="yt-ir" data-a="yt-video" data-id="${v.id}" data-lista="${v.lista || ''}" data-titulo="${v.titulo || ''}" data-canal="${v.canal || ''}">
-      ${v.id ? html`<img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" width="112" height="63" loading="lazy" decoding="async">` : html`<span class="yt-sem">${ic('list-checks')}</span>`}
+const ytItem = (v, rec) => { if (v.id && v.titulo) titles.set(v.id, v.titulo); return html`<div class="yt-item"><button type="button" class="yt-go" data-a="yt-video" data-id="${v.id}" data-in-list="${v.lista || ''}" data-titulo="${v.titulo || ''}" data-canal="${v.canal || ''}">
+      ${v.id ? html`<img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" width="112" height="63" loading="lazy" decoding="async">` : html`<span class="yt-no">${ic('list-checks')}</span>`}
       <span class="yt-txt"><b>${v.titulo || 'Vídeo do YouTube'}</b>${v.canal ? html`<small>${v.canal}</small>` : ''}</span></button>
-      ${rec ? html`<button type="button" class="bt-icone peq" data-a="yt-esquecer" data-id="${v.id}" data-lista="${v.lista || ''}" aria-label="Tirar dos Recentes" title="Tirar dos Recentes">${ic('x', 'ic-s')}</button>` : ''}</div>`; };
+      ${rec ? html`<button type="button" class="bt-icon small" data-a="yt-esquecer" data-id="${v.id}" data-in-list="${v.lista || ''}" aria-label="Tirar dos Recentes" title="Tirar dos Recentes">${ic('x', 'ic-s')}</button>` : ''}</div>`; };
 function ytChoice() {
   if (ytChrome()) {
     const n = YT.nv || {};
-    if (n.fase === 'erro') return html`<div class="yt-carrega"><p>${n.msg || 'O Chrome virtual não abriu.'}</p><button type="button" class="btn out" data-a="yt-nv-tentar">${ic('refresh', 'ic-s')}Tentar de novo</button></div>`;
-    return html`<div class="yt-carrega" role="status"><div class="ch-pensando" aria-hidden="true"><span></span><span></span><span></span></div><p>Ligando o Chrome virtual…</p><small>Leva alguns segundos na primeira vez.</small></div>`;
+    if (n.fase === 'erro') return html`<div class="yt-loading"><p>${n.msg || 'O Chrome virtual não abriu.'}</p><button type="button" class="btn out" data-a="yt-nv-tentar">${ic('refresh', 'ic-s')}Tentar de novo</button></div>`;
+    return html`<div class="yt-loading" role="status"><div class="ch-thinking" aria-hidden="true"><span></span><span></span><span></span></div><p>Ligando o Chrome virtual…</p><small>Leva alguns segundos na primeira vez.</small></div>`;
   }
   const key = !!(YT.dados && YT.dados.chave), rec = (YT.dados && YT.dados.recentes) || [];
-  return html`<div class="yt-busca"><div class="busca-rapida"><span class="br-ic" aria-hidden="true">${ic(key ? 'busca' : 'link', 'ic-s')}</span>
+  return html`<div class="yt-search"><div class="search-quick"><span class="br-ic" aria-hidden="true">${ic(key ? 'busca' : 'link', 'ic-s')}</span>
         <input id="yt-q" class="inp" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="${key ? 'Cole o link ou procure' : 'Cole o link do vídeo'}" aria-label="${key ? 'Link do vídeo ou o que procurar' : 'Link do vídeo'}" .value=${valorVivo(YT.q)}>
-        <button type="button" class="busca-x" data-a="yt-limpar" aria-label="Limpar" ?hidden=${live(!YT.q)}>${ic('x', 'ic-s')}</button></div>
-        <button type="button" class="btn pri" data-a="yt-ir">${ic('chev', 'ic-s')}<span id="yt-ir-n" .textContent=${live(!key || ytIsLink(YT.q) ? 'Abrir' : 'Procurar')}></span></button></div>
-      ${key ? '' : html`<p class="dica">Para procurar pelo nome, falta a chave grátis do YouTube. <button type="button" class="yt-link" data-a="yt-saiba" data-v="chave" aria-expanded="${YT.saiba === 'chave'}">Saiba mais</button></p>${YT.saiba === 'chave' ? LEARN.chave() : ''}`}
-      ${YT.msg ? html`<p class="vazio yt-msg">${YT.msg}</p>` : ''}
-      ${YT.buscando ? html`<p class="vazio yt-msg">Procurando…</p>` : ''}
-      ${YT.res && YT.res.length ? html`<h3 class="yt-sub">${ic('busca', 'ic-s')}Resultados</h3><div class="yt-lista">${YT.res.map(v => ytItem(v, false))}</div>` : ''}
-      ${rec.length ? html`<h3 class="yt-sub">${ic('clock', 'ic-s')}Recentes</h3><div class="yt-lista">${rec.map(v => ytItem(v, true))}</div>`
-      : YT.dados && !YT.res ? html`<p class="vazio">Os vídeos que você abrir aqui ficam em Recentes.</p>` : ''}
-      ${YT.dados && !ytNv() && S.e && S.e.chrome && S.e.chrome.disponivel ? html`<p class="dica yt-nv-dica">${ic('chrome', 'ic-s')}Também dá para assistir num Chrome virtual. <button type="button" class="yt-link" data-a="yt-saiba" data-v="nv" aria-expanded="${YT.saiba === 'nv'}">Saiba mais</button></p>${YT.saiba === 'nv' ? LEARN.nv() : ''}` : ''}`;
+        <button type="button" class="search-x" data-a="yt-limpar" aria-label="Limpar" ?hidden=${live(!YT.q)}>${ic('x', 'ic-s')}</button></div>
+        <button type="button" class="btn pri" data-a="yt-ir">${ic('chev', 'ic-s')}<span id="yt-go-n" .textContent=${live(!key || ytIsLink(YT.q) ? 'Abrir' : 'Procurar')}></span></button></div>
+      ${key ? '' : html`<p class="tip-text">Para procurar pelo nome, falta a chave grátis do YouTube. <button type="button" class="yt-link" data-a="yt-saiba" data-v="chave" aria-expanded="${YT.saiba === 'chave'}">Saiba mais</button></p>${YT.saiba === 'chave' ? LEARN.chave() : ''}`}
+      ${YT.msg ? html`<p class="empty-text yt-msg">${YT.msg}</p>` : ''}
+      ${YT.buscando ? html`<p class="empty-text yt-msg">Procurando…</p>` : ''}
+      ${YT.res && YT.res.length ? html`<h3 class="yt-sub">${ic('busca', 'ic-s')}Resultados</h3><div class="yt-list">${YT.res.map(v => ytItem(v, false))}</div>` : ''}
+      ${rec.length ? html`<h3 class="yt-sub">${ic('clock', 'ic-s')}Recentes</h3><div class="yt-list">${rec.map(v => ytItem(v, true))}</div>`
+      : YT.dados && !YT.res ? html`<p class="empty-text">Os vídeos que você abrir aqui ficam em Recentes.</p>` : ''}
+      ${YT.dados && !ytNv() && S.e && S.e.chrome && S.e.chrome.disponivel ? html`<p class="tip-text yt-nv-tip">${ic('chrome', 'ic-s')}Também dá para assistir num Chrome virtual. <button type="button" class="yt-link" data-a="yt-saiba" data-v="nv" aria-expanded="${YT.saiba === 'nv'}">Saiba mais</button></p>${YT.saiba === 'nv' ? LEARN.nv() : ''}` : ''}`;
 }
 export function ytDraw() {
   const on = !!(S.cheia && YT.aberto);
   document.body.classList.toggle('yt-on', on);
-  document.body.classList.toggle('yt-junto', on && !!S.aberta);
-  document.body.classList.toggle('yt-amplo', on && YT.amplo);
+  document.body.classList.toggle('yt-together', on && !!S.aberta);
+  document.body.classList.toggle('yt-wide', on && YT.amplo);
   const el = $('#yt');
   if (!el) return;
   const chrome = ytChrome(), src = chrome ? (YT.nv && YT.nv.fase === 'pronto' ? YT.nv.tela : '') : YT.video ? ytSrc(YT.video) : '';
@@ -89,14 +89,14 @@ export function ytDraw() {
   // O Chrome virtual é um botão do alto, aceso quando está nele (o Embutido e o Chrome virtual de baixo saíram), e o fechar tem o ícone do Recolher
   // a Conversa
   const nv = ytNv(), tnv = chrome ? 'Voltar ao player do YouTube' : 'Assistir no Chrome virtual';
-  draw(html`<h2 class="yt-tit">${ic('youtube')}<span>${tit || 'YouTube'}</span></h2>
-      ${nv ? html`<button type="button" class="bt-icone${chrome ? ' on' : ''}" data-a="yt-modo" data-v="${chrome ? 'embutido' : 'chrome'}" aria-pressed="${chrome}" aria-label="${tnv}" title="${tnv}">${ic('chrome')}</button>` : ''}
-      ${!chrome && player && ytHasNext() ? html`<button type="button" class="bt-icone" data-a="yt-proxima" aria-label="Próxima" title="Próxima">${ic('skip-forward')}</button>` : ''}
-      ${!chrome && YT.video ? html`<button type="button" class="bt-icone" data-a="yt-outro" aria-label="Outro vídeo" title="Outro vídeo">${ic('busca')}</button>` : ''}
-      <button type="button" class="bt-icone${f ? ' on' : ''}" data-a="yt-fixar" aria-pressed="${f}" aria-label="${tf}" title="${tf}">${ic('pin')}</button>
-      ${src ? html`<button type="button" class="bt-icone" data-a="yt-amplo" aria-label="Ampliar" title="Ampliar">${ic('maximize')}</button>` : ''}
-      <button type="button" class="bt-icone" data-a="yt-fechar" aria-label="Recolher o YouTube" title="Recolher o YouTube">${ic('recolher')}</button>`, el.querySelector('.yt-cab'));
-  const screen = el.querySelector('.yt-tela');
+  draw(html`<h2 class="yt-heading">${ic('youtube')}<span>${tit || 'YouTube'}</span></h2>
+      ${nv ? html`<button type="button" class="bt-icon${chrome ? ' on' : ''}" data-a="yt-modo" data-v="${chrome ? 'embutido' : 'chrome'}" aria-pressed="${chrome}" aria-label="${tnv}" title="${tnv}">${ic('chrome')}</button>` : ''}
+      ${!chrome && player && ytHasNext() ? html`<button type="button" class="bt-icon" data-a="yt-proxima" aria-label="Próxima" title="Próxima">${ic('skip-forward')}</button>` : ''}
+      ${!chrome && YT.video ? html`<button type="button" class="bt-icon" data-a="yt-outro" aria-label="Outro vídeo" title="Outro vídeo">${ic('busca')}</button>` : ''}
+      <button type="button" class="bt-icon${f ? ' on' : ''}" data-a="yt-fixar" aria-pressed="${f}" aria-label="${tf}" title="${tf}">${ic('pin')}</button>
+      ${src ? html`<button type="button" class="bt-icon" data-a="yt-amplo" aria-label="Ampliar" title="Ampliar">${ic('maximize')}</button>` : ''}
+      <button type="button" class="bt-icon" data-a="yt-fechar" aria-label="Recolher o YouTube" title="Recolher o YouTube">${ic('recolher')}</button>`, el.querySelector('.yt-header'));
+  const screen = el.querySelector('.yt-screen');
   let q = screen.querySelector('iframe');
   if (q && q.dataset.src !== src) { dropFrame(q); q = null; }
   if (src && !q) {
@@ -116,11 +116,11 @@ export function ytDraw() {
     if (chrome) fsScreen(q); else listen(q);
   }
   screen.hidden = !src;
-  const error = !chrome && YT.video && YT.erro ? YT.erro : 0, ce = screen.querySelector('.yt-erro');
+  const error = !chrome && YT.video && YT.erro ? YT.erro : 0, ce = screen.querySelector('.yt-error');
   ce.hidden = !error;
   // Sem o Assistir no YouTube, que saía da Tela cheia; com o Chrome virtual ligado, assistir nele
-  draw(error ? html`<p>${YT_ERROR[error] || 'Este vídeo não toca fora do YouTube.'}</p><div class="yt-erro-acoes">${ytNv() ? html`<button type="button" class="btn pri" data-a="yt-modo" data-v="chrome">${ic('chrome', 'ic-s')}Assistir no Chrome virtual</button>` : ''}<button type="button" class="btn${ytNv() ? ' out' : ' pri'}" data-a="yt-outro">${ic('busca', 'ic-s')}Outro vídeo</button></div>` : '', ce);
-  const choice = el.querySelector('.yt-escolha');
+  draw(error ? html`<p>${YT_ERROR[error] || 'Este vídeo não toca fora do YouTube.'}</p><div class="yt-error-actions">${ytNv() ? html`<button type="button" class="btn pri" data-a="yt-modo" data-v="chrome">${ic('chrome', 'ic-s')}Assistir no Chrome virtual</button>` : ''}<button type="button" class="btn${ytNv() ? ' out' : ' pri'}" data-a="yt-outro">${ic('busca', 'ic-s')}Outro vídeo</button></div>` : '', ce);
+  const choice = el.querySelector('.yt-choice');
   choice.hidden = !!src;
   draw(src ? nothing : ytChoice(), choice);
 }
@@ -231,9 +231,9 @@ export function ytWide(on, cameBack) {
 }
 let ytBackT = null;
 function ytBackShows() {  // o Voltar discreto do Ampliar: aparece com o mouse e some sozinho
-  const b = $('#yt .yt-voltar');
+  const b = $('#yt .yt-back');
   if (!b || !YT.amplo) return;
-  b.classList.add('mostra');
+  b.classList.add('shows');
   clearTimeout(ytBackT);
-  ytBackT = setTimeout(() => b.classList.remove('mostra'), 2500);
+  ytBackT = setTimeout(() => b.classList.remove('shows'), 2500);
 }

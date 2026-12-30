@@ -38,12 +38,12 @@ const rich = (t) => {
   const p = String(t).split("**");
   return p.length % 2 ? p.map((x, i) => (i % 2 ? html`<b>${x}</b>` : x)) : t;
 };
-const newVersion = (v) => html`<h3 class="nov-v">Versão ${v.versao}</h3>
-  <ul class="nov-l">
+const newVersion = (v) => html`<h3 class="news-v">Versão ${v.versao}</h3>
+  <ul class="news-l">
     ${v.itens.map((t) => html`<li>${rich(t)}</li>`)}
   </ul>`;
 const fold = (e) => {
-  const closed = e.currentTarget.parentElement.classList.toggle("fechado");
+  const closed = e.currentTarget.parentElement.classList.toggle("is-closed");
   e.currentTarget.setAttribute("aria-expanded", String(!closed));
 };
 
@@ -51,13 +51,13 @@ const fold = (e) => {
 export function newsItemsCard(versions) {
   const [thisOne, ...before] = versions || [];
   if (!thisOne) return "";
-  return html`<div class="panel about-nov">
-    <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("megaphone")}</span><h2>Novidades da versão</h2></div>
+  return html`<div class="panel about-news">
+    <div class="more-head"><span class="more-ic" aria-hidden="true">${icon("megaphone")}</span><h2>Novidades da versão</h2></div>
     ${newVersion(thisOne)}
     ${before.length
-      ? html`<div class="nov-antes fechado">
-          <button type="button" class="agrupar-l" tabindex="-1" aria-expanded="false" @click=${fold}>${icon("archive-restore")}<span>Versões anteriores</span>${icon("chevron-down")}</button>
-          <div class="nov-velhas">${before.map(newVersion)}</div>
+      ? html`<div class="news-before is-closed">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false" @click=${fold}>${icon("archive-restore")}<span>Versões anteriores</span>${icon("chevron-down")}</button>
+          <div class="news-old">${before.map(newVersion)}</div>
         </div>`
       : ""}
   </div>`;
@@ -66,7 +66,7 @@ export function newsItemsCard(versions) {
 /** The page. app: the name of this app (marked "Este app", with its version); novidades: as versões do CHANGELOG.md. */
 export function aboutPage({ app, version, novidades: newsItems }) {
   return html`<div class="about">
-    <div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel > .mais-head" data-escopo=".about" data-min="1" hidden></button></div>
+    <div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".panel > .more-head" data-escopo=".about" data-min="1" hidden></button></div>
     <div class="about-hero">
       <span class="ab-mark" aria-hidden="true">${icon("zap")}</span>
       <h2 class="ab-name">Correr<span>IA</span> Code</h2>
@@ -77,18 +77,18 @@ export function aboutPage({ app, version, novidades: newsItems }) {
     ${newsItemsCard(newsItems)}
 
     <div class="panel about-why">
-      <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("hourglass")}</span><h2>Por que CorrerIA?</h2></div>
+      <div class="more-head"><span class="more-ic" aria-hidden="true">${icon("hourglass")}</span><h2>Por que CorrerIA?</h2></div>
       <p>Porque eu sou um programador sem tempo: vivo na correria. Então eu uso a IA para rodar tudo isso aqui. Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos.</p>
     </div>
 
     <div class="panel">
-      <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("layers")}</span><h2>Os módulos</h2></div>
+      <div class="more-head"><span class="more-ic" aria-hidden="true">${icon("layers")}</span><h2>Os módulos</h2></div>
       <ul class="about-apps" aria-label="Os módulos">
         ${PRODUCTS.map(
           ([name, repo, ic, line]) => html`<li>
             ${link(
               pageOf(repo),
-              html`<span class="mais-ic" aria-hidden="true">${icon(ic)}</span>
+              html`<span class="more-ic" aria-hidden="true">${icon(ic)}</span>
                 <span class="mb"><b class="ab-app">${wordmark(name)}${name === app ? html`<em class="ab-here">Este módulo · v${version}</em>` : ""}</b><span>${line}</span></span>
                 ${icon("external-link")}`,
               `ab-row${name === app ? " here" : ""}`,
@@ -171,14 +171,14 @@ export const aboutStyles = css`
     font-size: 15px;
     line-height: 1.55;
   }
-  .nov-v {
+  .news-v {
     margin: 0 0 8px;
     color: var(--rv-muted);
     font-size: 14px;
     font-weight: 500;
     line-height: 1.3;
   }
-  .nov-l {
+  .news-l {
     display: grid;
     gap: 8px;
     margin: 0;
@@ -186,16 +186,16 @@ export const aboutStyles = css`
     font-size: 15px;
     line-height: 1.55;
   }
-  .nov-l li::marker {
+  .news-l li::marker {
     color: var(--rv-accent-ink);
   }
-  .nov-antes {
+  .news-before {
     margin: 12px 0 10px;
   }
-  .about-nov > .nov-l:last-child {
+  .about-news > .news-l:last-child {
     margin-bottom: 20px;
   }
-  .nov-antes > .agrupar-l {
+  .news-before > .grouping-l {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -213,31 +213,31 @@ export const aboutStyles = css`
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .nov-antes > .agrupar-l > .i {
+  .news-before > .grouping-l > .i {
     flex: none;
     width: 18px;
     height: 18px;
     color: var(--rv-accent-ink);
   }
-  .nov-antes > .agrupar-l > .i:last-child {
+  .news-before > .grouping-l > .i:last-child {
     margin-left: auto;
     color: var(--rv-muted);
     transition: transform 0.2s;
   }
-  .nov-antes.fechado > .agrupar-l > .i:last-child {
+  .news-before.is-closed > .grouping-l > .i:last-child {
     transform: rotate(-90deg);
   }
-  .nov-velhas {
+  .news-old {
     display: grid;
     padding-top: 8px;
   }
-  .nov-velhas > .nov-l + .nov-v {
+  .news-old > .news-l + .news-v {
     margin-top: 18px;
   }
-  .nov-velhas > .nov-l:last-child {
+  .news-old > .news-l:last-child {
     margin-bottom: 10px;
   }
-  .nov-antes.fechado > .nov-velhas {
+  .news-before.is-closed > .news-old {
     display: none;
   }
   .about-apps {

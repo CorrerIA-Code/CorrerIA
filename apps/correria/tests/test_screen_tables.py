@@ -8,9 +8,9 @@ from data import tables
 from services import config
 from shared import model_lifecycle
 
-ROWS = "() => [...document.querySelectorAll('#tabelas .exp-linha')].map((l) => [l.querySelector('b').textContent, l.querySelector('small').textContent, l.querySelector('a').href])"
+ROWS = "() => [...document.querySelectorAll('#tabelas .export-line')].map((l) => [l.querySelector('b').textContent, l.querySelector('small').textContent, l.querySelector('a').href])"
 BUTTON = """() => { const b = document.querySelector('#tabelas .btn'), r = b.getBoundingClientRect(), v = document.querySelector('#versoes .btn, #backup .btn.out').getBoundingClientRect(), c = document.getElementById('tabelas').getBoundingClientRect();
-  const [first, second] = [...document.querySelectorAll('#tabelas .exp-linha')].map((l) => l.getBoundingClientRect()), last = [...document.querySelectorAll('#tabelas .exp-linha')].pop().getBoundingClientRect();
+  const [first, second] = [...document.querySelectorAll('#tabelas .export-line')].map((l) => l.getBoundingClientRect()), last = [...document.querySelectorAll('#tabelas .export-line')].pop().getBoundingClientRect();
   return {gaps: [Math.round(second.top - first.bottom), Math.round(r.top - last.bottom)], same: Math.round(r.height) === Math.round(v.height), inside: r.left >= c.left && r.right <= c.right, wide: document.documentElement.scrollWidth > innerWidth}; }"""
 
 
@@ -18,7 +18,7 @@ class TestTables(Base):
     def card(self):
         self.open_(width=390, height=844)
         self.tab("dados")
-        self.pg.wait_for_selector("#tabelas .exp-linha")
+        self.pg.wait_for_selector("#tabelas .export-line")
 
     def test_what_it_shows(self):
         shown = [[t["nome"], f"Conferida em {'/'.join(reversed(t['conferida'].split('-')))}. Ver a fonte", t["fonte"]] for t in tables.for_screen()]
@@ -51,11 +51,11 @@ class TestTables(Base):
         self.addCleanup(config.save_config, {"claude_chave": ""})
         self.open_(width=390, height=844)
         said = f"O Claude Opus 5.6 sai do ar em {day:%d/%m/%Y}."
-        self.pg.wait_for_selector(".aviso-topo.novo")
-        self.assertIn(said, self.pg.inner_text(".aviso-topo.novo"))
-        self.pg.click(".aviso-topo.novo")
-        self.pg.wait_for_selector("#ch-claude .dica")
-        self.assertIn(said, self.pg.inner_text("#ch-claude .campo .dica"))
+        self.pg.wait_for_selector(".notice-top.is-new")
+        self.assertIn(said, self.pg.inner_text(".notice-top.is-new"))
+        self.pg.click(".notice-top.is-new")
+        self.pg.wait_for_selector("#ch-claude .tip-text")
+        self.assertIn(said, self.pg.inner_text("#ch-claude .form-field .tip-text"))
         self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
 
     def test_the_youtube_limit(self):
@@ -68,7 +68,7 @@ class TestTables(Base):
         self.pg.fill("#f-yt-limit", "500")
         self.pg.press("#f-yt-limit", "Tab")
         self.saw("Até 500 buscas por dia")
-        self.assertIn("0 de 500 buscas", " ".join(self.pg.inner_text("#youtube .yt-cota").split()))
+        self.assertIn("0 de 500 buscas", " ".join(self.pg.inner_text("#youtube .yt-quota").split()))
         self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
         self.pg.fill("#f-yt-limit", "")
         self.pg.press("#f-yt-limit", "Tab")

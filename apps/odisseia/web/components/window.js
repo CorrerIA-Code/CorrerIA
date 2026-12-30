@@ -32,7 +32,7 @@ const WIDE_SHEETS = ['adicionar', 'titulo', 'sit-titulo', 'mao', 'cat-titulo', '
 const FIELD_NAME = '#cat-nome, #mao-nome';
 
 export function renderDialogWindow() {
-  const el = $('#janela');
+  const el = $('#window');
   const f = S.folha;
   const ofTitle = f && ['titulo', 'cat-titulo', 'sit-titulo'].includes(f.tipo), t = ofTitle ? S.e.titulos.find(x => x.id === f.id) : null;
   const j = !f || (ofTitle && !t) || (f.tipo === 'conversa' && !iaOn()) || (f.tipo === 'falar' && !S.add) ? null : f.tipo === 'conversa' ? conversationSheet() : f.tipo === 'falar' ? speakSheet() : f.tipo === 'adicionar' ? addSheet() : f.tipo === 'colar' && S.add ? pasteSheet() : f.tipo === 'colecao' ? collectionSheet(f)
@@ -40,10 +40,10 @@ export function renderDialogWindow() {
       : f.tipo === 'backups' || f.tipo === 'versoes' ? zipsSheet(f) : f.tipo === 'assistidos' ? watchedSheet() : titleSheet(t);
   if (!j) {
     draw(nothing, el);
-    document.body.classList.remove('com-folha');
+    document.body.classList.remove('with-dialog');
     return;
   }
-  const key = f.tipo + (f.id || ''), bodyBefore = el.querySelector('.folha-corpo'), scrolled = bodyBefore && bodyBefore.dataset.k === key ? bodyBefore.scrollTop : 0;
+  const key = f.tipo + (f.id || ''), bodyBefore = el.querySelector('.dialog-body'), scrolled = bodyBefore && bodyBefore.dataset.k === key ? bodyBefore.scrollTop : 0;
   const focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
   const sel = focus && selectionOf(document.activeElement);
   const btFocus = !focus ? focusOf(el) : null;  // Um botão com o foco do teclado continua com ele
@@ -51,39 +51,39 @@ export function renderDialogWindow() {
   const pinned = bodyBefore && bodyBefore.dataset.k === key;
   // As de adicionar e de editar vão até 1280 px no computador (WIDE_SHEETS)
   const broad = WIDE_SHEETS.includes(f.tipo);
-  // O Falar, pequeno no computador (o .falar): o pé fica dentro do que rola, preso no fim da janela (o position: sticky); o da Conversa é o campo de
+  // O Falar, pequeno no computador (o .speak): o pé fica dentro do que rola, preso no fim da janela (o position: sticky); o da Conversa é o campo de
   // escrever, que não rola
-  const foot = j.pe ? html`<div class="folha-pe">${j.pe}</div>` : '';
+  const foot = j.pe ? html`<div class="dialog-footer">${j.pe}</div>` : '';
   // keyed: outra janela nasce de novo; a mesma, só o que mudou
-  draw(keyed(key, html`<div class="veu" data-a="fechar"></div><div class="folha${j.alta ? ' alta' : ''}${j.conversa ? ' conversa' : ''}${pinned ? ' fixa' : ''}${broad ? ' larga' : ''}${f.tipo === 'falar' ? ' falar' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${j.titulo}">
-      <div class="folha-cab"><h2><span class="folha-ic">${ic(j.icone)}</span><span class="folha-tt">${j.titulo}</span></h2><button class="fechar" data-a="fechar" tabindex="-1" aria-label="Fechar">${ic('x')}</button></div>
-      <div class="folha-corpo" data-k="${key}"><div class="folha-meio">${j.corpo}</div>${j.conversa ? '' : foot}</div>${j.conversa ? foot : ''}</div>
-      ${S.sair && sheetChanged() ? html`<div class="sair-fundo" data-a="sair-ficar"><div class="sair-caixa" role="alertdialog" aria-modal="true" aria-labelledby="sair-t" data-a="sair-nada">
-        <h2 id="sair-t"><span class="folha-ic" aria-hidden="true">${ic('alert')}</span>Salvar as mudanças?</h2>
-        <div class="acoes dois"><button class="btn perigo" data-a="sair-descartar">${ic('x', 'ic-s')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check', 'ic-s')}Salvar</button></div></div></div>` : ''}`), el);
-  document.body.classList.add('com-folha');
-  const body = el.querySelector('.folha-corpo');
+  draw(keyed(key, html`<div class="veil" data-a="fechar"></div><div class="page-sheet${j.alta ? ' high' : ''}${j.conversa ? ' conversation' : ''}${pinned ? ' fixed' : ''}${broad ? ' is-wide' : ''}${f.tipo === 'falar' ? ' speak' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${j.titulo}">
+      <div class="dialog-header"><h2><span class="dialog-ic">${ic(j.icone)}</span><span class="dialog-tt">${j.titulo}</span></h2><button class="close" data-a="fechar" tabindex="-1" aria-label="Fechar">${ic('x')}</button></div>
+      <div class="dialog-body" data-k="${key}"><div class="dialog-middle">${j.corpo}</div>${j.conversa ? '' : foot}</div>${j.conversa ? foot : ''}</div>
+      ${S.sair && sheetChanged() ? html`<div class="leave-backdrop" data-a="sair-ficar"><div class="leave-box" role="alertdialog" aria-modal="true" aria-labelledby="leave-t" data-a="sair-nada">
+        <h2 id="leave-t"><span class="dialog-ic" aria-hidden="true">${ic('alert')}</span>Salvar as mudanças?</h2>
+        <div class="actions two-cols"><button class="btn risk" data-a="sair-descartar">${ic('x', 'ic-s')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check', 'ic-s')}Salvar</button></div></div></div>` : ''}`), el);
+  document.body.classList.add('with-dialog');
+  const body = el.querySelector('.dialog-body');
   // Cada campo da janela fecha e abre pelo título, com a seta no canto; o aparelho lembra (pelo título): o nome do que se cria ou edita fica sempre
   // aberto, também no aparelho que o tinha fechado
   const F = new Set(readJSON('odisseia-campos', []));
-  body.querySelectorAll('.folha-meio > .campo, .folha-meio > .campos-par > .campo').forEach(c => {
+  body.querySelectorAll('.dialog-middle > .form-field, .dialog-middle > .fields-pair > .form-field').forEach(c => {
     const r = c.querySelector(':scope > .lbl, :scope > label');
     if (!r || !c.children[1] || c.querySelector(FIELD_NAME)) return;
     const k = [...r.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('.fl-val'))).map(n => n.textContent).join('').trim().replace(/^\d+ /, '');
-    r.classList.add('dobra-campo');
+    r.classList.add('fold-field');
     r.dataset.campo = k;
     r.setAttribute('role', 'button');
-    const closed = F.has(k) && !(f.nov && c.classList.contains('nov-campo'));  // Quem veio pelas novidades acha a seção aberta
+    const closed = F.has(k) && !(f.nov && c.classList.contains('news-field'));  // Quem veio pelas novidades acha a seção aberta
     r.setAttribute('aria-expanded', String(!closed));
     // Fechado, o escolhido ou o escrito ao lado do título, como nos outros apps
     const v = fieldValue(c) || (c.dataset.resumo != null ? '' : emptyOf(k));
-    append(html`<span class="fl-val">${v ? `· ${v}` : ''}</span>${ic('chev', 'ic-s seta')}`, r);
-    c.classList.toggle('fechado', closed);
+    append(html`<span class="fl-val">${v ? `· ${v}` : ''}</span>${ic('chev', 'ic-s arrow')}`, r);
+    c.classList.toggle('is-closed', closed);
   });
   if (scrolled) body.scrollTop = scrolled;
   lookNews(f, body);
   if (j.conversa && S.ch.rolar) { body.scrollTop = body.scrollHeight; S.ch.rolar = false; }  // a mensagem nova à vista
   if (focus && $('#' + focus)) voltarAoCampo($('#' + focus), sel);
   else if (btFocus) returnFocus(el, btFocus);
-  else if (S.focarFolha) { S.focarFolha = false; const fo = el.querySelector('.folha'); if (fo) fo.focus({ preventScroll: true }); }
+  else if (S.focarFolha) { S.focarFolha = false; const fo = el.querySelector('.page-sheet'); if (fo) fo.focus({ preventScroll: true }); }
 }

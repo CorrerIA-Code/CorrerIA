@@ -35,7 +35,7 @@ async def body(r, p):
 
     # -- o que se ligou à mão não passa para outro: o grupo fechado e o filtro que muda de lista
     await r.open(pg, "#/consumiveis", ".mscreen.cons .zone")
-    closed_groups = "[...document.querySelectorAll('.mscreen.cons .zone')].map((z) => [z.dataset.zk, z.classList.contains('fechada'), z.querySelector('.zone-h').getAttribute('aria-expanded')])"
+    closed_groups = "[...document.querySelectorAll('.mscreen.cons .zone')].map((z) => [z.dataset.zk, z.classList.contains('folded'), z.querySelector('.zone-h').getAttribute('aria-expanded')])"
     before = await pg.evaluate(closed_groups)
     await pg.click(".mscreen.cons .zone .zone-h")
     await pg.click('[data-act="cons-agrupar"][data-v="vence"]')
@@ -64,7 +64,7 @@ async def body(r, p):
         eu.click(); await dorme(40); T.renderView(false); await dorme(200); res.push(diz()); solta(); return res; }"""),
          [["Criar backup", False, True], ["Criando", True, False], ["Criando", True, False], ["Criar backup", False, True], True, ["Criar backup", False, True]], "o botão ocupado volta ao que dizia")
     r.eq(await pg.evaluate("""() => { const T = window.INV_T, d = document.createElement('div'), it = T.S.items[0], A = { file: 'f1', nome: 'Nota', tipo: 'application/pdf', tam: 2048 }; document.body.append(d);
-        const res = [], n = () => d.querySelectorAll('li.anx').length;
+        const res = [], n = () => d.querySelectorAll('li.attachment-row').length;
         T.draw(T.attachmentsHtml(it), d); res.push(n()); T.draw(T.attachmentsBody({ ...it, anexos: [A] }), d.querySelector('[data-anexos]')); res.push(n());  // só o miolo
         T.draw(T.attachmentsHtml({ ...it, anexos: [A, A] }), d); res.push(n(), d.querySelector('h3').textContent.trim());                                    // e tudo outra vez, por cima
         T.draw(T.searchFor({ id: 'zz' }, 'Procurar', 'a'), d); const c = d.querySelector('input'); res.push([c.value, c.defaultValue]); c.value = 'b'; res.push(c.defaultValue);
@@ -91,8 +91,8 @@ async def body(r, p):
         r.eq(await pg.evaluate(no_markup), [0, 0, False], f"a janela de {opener.split(chr(34))[1]}")
         await pg.keyboard.press("Escape")
         await pg.wait_for_timeout(150)
-        if await pg.locator('dialog.sair [data-r="descartar"]').count():  # o Duplicar pergunta antes de fechar
-            await pg.click('dialog.sair [data-r="descartar"]')
+        if await pg.locator('dialog.leave [data-r="descartar"]').count():  # o Duplicar pergunta antes de fechar
+            await pg.click('dialog.leave [data-r="descartar"]')
         await pg.wait_for_selector("dialog.modal", state="detached")
     # a pergunta de apagar e o aviso levam o nome
     await pg.click('dialog.sheet [data-act="item-edit"]')

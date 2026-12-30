@@ -10,7 +10,7 @@ from e2e_lib import OVERFLOW, SIZES, main
 SIZES.update(c390=(390, 844, True))
 WITHOUT, NO_APP = "Sem conexão com o Home Assistant.", "O InventarIA não respondeu."
 # os avisos à vista: a frase, o botão (o nome, a altura, a largura dele e a do lugar) e o cartão
-NOTICES = """() => [...document.querySelectorAll('#view .nao-veio, #view .empty[data-volta], dialog[open] .nao-veio')].filter((e) => e.getClientRects().length).map((e) => { const b = e.querySelector('.btn'), q = b.getBoundingClientRect(), c = e.closest('section.panel, .inews, dialog');
+NOTICES = """() => [...document.querySelectorAll('#view .did-not-come, #view .empty[data-volta], dialog[open] .did-not-come')].filter((e) => e.getClientRects().length).map((e) => { const b = e.querySelector('.btn'), q = b.getBoundingClientRect(), c = e.closest('section.panel, .inews, dialog');
   return { frase: e.querySelector('p, h2').textContent, letra: getComputedStyle(e.querySelector('p, h2')).fontSize, botao: b.textContent.trim(), icone: !!b.querySelector('svg'), alto: Math.round(q.height), larg: Math.round(q.width), lugar: Math.round(e.getBoundingClientRect().width),
     onde: ((c && c.querySelector('h2, h3, .inews-h')) || document.querySelector('.page-title, h1') || {}).textContent }; })"""
 IS_LOADING = "() => [...document.querySelectorAll('#view .panel p, #view .skel-l')].filter((e) => e.getClientRects().length && (/Carregando/.test(e.textContent) || /skel/.test(e.className))).length"
@@ -53,7 +53,7 @@ async def body(r, p):
         await pg.route("**/api/**", falls)
 
         async def checks(tag, which_ones, back=True):
-            await pg.wait_for_function("(n) => [...document.querySelectorAll('.nao-veio, .empty[data-volta]')].filter((e) => e.getClientRects().length).length >= n", arg=len(which_ones), timeout=8000)
+            await pg.wait_for_function("(n) => [...document.querySelectorAll('.did-not-come, .empty[data-volta]')].filter((e) => e.getClientRects().length).length >= n", arg=len(which_ones), timeout=8000)
             await pg.wait_for_timeout(250)
             ms = await pg.evaluate(NOTICES)
             still_missing = [q for q in which_ones if not any(q in (m["onde"] or "") for m in ms)]
@@ -69,17 +69,17 @@ async def body(r, p):
         await pg.evaluate("location.hash = '#/pesquisas/recursos'")
         await checks(f"[{size}] os Recursos", ["Eletrônicos"])
         await pg.unroute("**/api/**", falls)
-        await pg.wait_for_function("() => !document.querySelector('#view .nao-veio') && document.querySelector('#view .nlist > li')", timeout=15000)
+        await pg.wait_for_function("() => !document.querySelector('#view .did-not-come') && document.querySelector('#view .nlist > li')", timeout=15000)
         r.check(True, f"[{size}] a conexão voltou: a lista carrega sozinha")
 
         # a ficha: as compras do consumível e as anotações do item
         for info_card, url, name, slot in ((sab, "**/api/economia/compras?*", "Compras no EconomIA", "compras-lista"), ("sal-001", "**/api/memoria/**", "Anotações no MemorIA", "item-anotacoes")):
             await pg.route(url, falls)
-            await r.open(pg, f"#/i/{info_card}", f'dialog.sheet [data-slot="{slot}"] .nao-veio')
+            await r.open(pg, f"#/i/{info_card}", f'dialog.sheet [data-slot="{slot}"] .did-not-come')
             ms = [m for m in await pg.evaluate(NOTICES) if m["frase"] == WITHOUT]
             r.check([(m["botao"], m["alto"], m["icone"]) for m in ms] == [("Tentar de novo", 50, True)] and await pg.evaluate(OVERFLOW), f"[{size}] a ficha, {name}: a frase e o Tentar de novo ({ms})")
             await pg.unroute(url, falls)
-            await pg.click(f'dialog.sheet [data-slot="{slot}"] .nao-veio .btn')
+            await pg.click(f'dialog.sheet [data-slot="{slot}"] .did-not-come .btn')
             await pg.wait_for_function("([s, t]) => { const e = document.querySelector(`dialog.sheet [data-slot=\"${s}\"]`); return e && !e.textContent.includes(t) && !/Carregando/.test(e.textContent); }", arg=[slot, WITHOUT], timeout=15000)
             r.check(True, f"[{size}] a ficha, {name}: o Tentar de novo pergunta outra vez")
 
@@ -88,13 +88,13 @@ async def body(r, p):
         for act, url, name in (("backups", "**/api/backups", "Backups"), ("versions", "**/api/history", "Versões anteriores")):
             await pg.route(url, falls)
             await pg.click(f'#view [data-act="{act}"]')
-            await pg.wait_for_selector("dialog[open] .nao-veio")
+            await pg.wait_for_selector("dialog[open] .did-not-come")
             await pg.wait_for_timeout(500) # a janela termina de abrir
             m = (await pg.evaluate(NOTICES))[-1]
             r.eq([m["frase"], m["botao"], m["alto"]], [WITHOUT, "Tentar de novo", 50], f"[{size}] {name} sem conexão: a frase e o Tentar de novo")
             await pg.unroute(url, falls)
-            await pg.click("dialog[open] .nao-veio .btn")
-            await pg.wait_for_selector("dialog[open] .nao-veio", state="detached", timeout=8000)
+            await pg.click("dialog[open] .did-not-come .btn")
+            await pg.wait_for_selector("dialog[open] .did-not-come", state="detached", timeout=8000)
             r.check(await pg.locator("dialog[open] .dlg-b :is(li, p)").count() > 0, f"[{size}] {name}: o Tentar de novo carrega a lista")
             await pg.click("dialog[open] .dlg-h [data-x]")
             await pg.wait_for_selector("dialog[open]", state="detached")
@@ -143,14 +143,14 @@ async def body(r, p):
         n.append(1)
         await route.fulfill(status=500, content_type="application/json", body='{"error": "Não consegui ler a pasta."}')
     await pg.route("**/api/backups", bad)
-    await r.open(pg, "#/config/dados", '[data-slot="backups"] .nao-veio')
-    r.eq([(await pg.text_content('[data-slot="backups"] .nao-veio p')).strip(), await pg.locator("#view [data-volta]").count()], ["Não consegui ler a pasta.", 0], "outro erro: a mensagem do app, sem tentar sozinho")
+    await r.open(pg, "#/config/dados", '[data-slot="backups"] .did-not-come')
+    r.eq([(await pg.text_content('[data-slot="backups"] .did-not-come p')).strip(), await pg.locator("#view [data-volta]").count()], ["Não consegui ler a pasta.", 0], "outro erro: a mensagem do app, sem tentar sozinho")
     before = len(n)
     await pg.wait_for_timeout(5600)
     r.eq(len(n), before, "nenhum pedido a mais enquanto ninguém toca")
     await pg.unroute("**/api/backups", bad)
-    await pg.click('[data-slot="backups"] .nao-veio .btn')
-    await pg.wait_for_selector('[data-slot="backups"] .nao-veio', state="detached", timeout=8000)
+    await pg.click('[data-slot="backups"] .did-not-come .btn')
+    await pg.wait_for_selector('[data-slot="backups"] .did-not-come', state="detached", timeout=8000)
     r.check(True, "o Tentar de novo carrega o cartão")
 
     # -- um cartão sem conexão e uma chave escrita noutro, ainda não salva: nada recarrega sozinho por cima dela

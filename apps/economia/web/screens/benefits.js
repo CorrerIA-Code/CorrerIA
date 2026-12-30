@@ -32,7 +32,7 @@ export function clubHtml(c, l){
   // Um botão do app com a caixinha de marcar, para ficar claro que o toque diz que você é do clube (o preço de sócio passa a valer); com o nome do
   // clube quando a busca sabe
   var labelText = 'Sou do ' + (rb && rb.clube ? rb.clube : k && k !== 'tem' ? k : 'clube');
-  return html`<button type="button" class="ghost big ic-btn loja-btn clube" data-clube="${l.rede}" aria-pressed="${partner}" aria-label="${labelText + ': ' + G[l.rede].nome}" title="${labelText}">${
+  return html`<button type="button" class="ghost big ic-btn store-btn club" data-clube="${l.rede}" aria-pressed="${partner}" aria-label="${labelText + ': ' + G[l.rede].nome}" title="${labelText}">${
     smallBox(partner)}Sou do clube</button>`;
 }
 function smallBox(on){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}${on ? desenhoSvg(icons.CHECK) : ''}</svg>`; }
@@ -41,7 +41,7 @@ export function subscriptionHtml(name){
   var n = norm(name || ''), m = MKT.filter(function(x){ return n.indexOf(norm(x.nome)) === 0; })[0], a = m && SUBS.filter(function(x){ return x.loja === m.id; })[0];
   if (!a) return '';
   var id = a.id, on = state.online.assinaturas.indexOf(id) >= 0;
-  return html`<button type="button" class="ghost big ic-btn loja-btn clube" data-assin="${id}" aria-pressed="${on}" aria-label="${'Sou do ' + a.nome + ': ' + name}" title="${'Sou do ' + a.nome}">${
+  return html`<button type="button" class="ghost big ic-btn store-btn club" data-assin="${id}" aria-pressed="${on}" aria-label="${'Sou do ' + a.nome + ': ' + name}" title="${'Sou do ' + a.nome}">${
     smallBox(on)}Sou do clube</button>`;
 }
 // Benefícios do clube: a IA procura o que o clube da loja dá (guardado no servidor, por loja); com a IA ligada
@@ -58,33 +58,33 @@ export var ICO_LOVED = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenh
 export var FP = {itens:{}, ofertas:{}};
 export function storeFree(fp){ FP = fp && fp.itens ? fp : {itens:{}, ofertas:{}}; }
 export function freeOf(name){ return FP.itens[norm(name)] || null; }
-var FREE_CHIP = html`<span class="chip selo" title="Na Farmácia Popular">De graça</span>`;
+var FREE_CHIP = html`<span class="chip seal" title="Na Farmácia Popular">De graça</span>`;
 export function freeChip(g){ return g ? html` ${FREE_CHIP}` : ''; }
 export function freeRow(name, offer){
-  return !(offer ? FP.ofertas[name] : freeOf(name)) ? '' : html`<p class="i-esc-nota">${FREE_CHIP} na Farmácia Popular. <button type="button" class="link" data-gratis="${name}" data-of=${offer ? '1' : nothing}>O que levar</button></p>`;
+  return !(offer ? FP.ofertas[name] : freeOf(name)) ? '' : html`<p class="i-choice-note">${FREE_CHIP} na Farmácia Popular. <button type="button" class="link" data-gratis="${name}" data-of=${offer ? '1' : nothing}>O que levar</button></p>`;
 }
 export function htmlFree(g, cls){
-  return html`<div class="jn-campo"><span class="jn-tit">${IC_MEDICINE}De graça na Farmácia Popular</span><p class="av-prod"><b>${g.nome}</b><small>Para ${g.para} · lista de ${FP.lista}</small></p><p
+  return html`<div class="window-field"><span class="window-heading">${IC_MEDICINE}De graça na Farmácia Popular</span><p class="notice-prod"><b>${g.nome}</b><small>Para ${g.para} · lista de ${FP.lista}</small></p><p
     class="hint">${g.codigo ? 'Este produto está na lista do programa.' : 'O programa tem este remédio nesta dose. Pergunte na farmácia quais marcas saem de graça.'}</p></div><div
-    class="jn-campo"><span class="jn-tit">${IC_TAKE}O que levar</span><ol class="passos"><li>Documento com foto e CPF.</li><li>Receita médica na validade, do SUS ou particular.</li></ol></div>${FP.farmacias ? html`<div
+    class="window-field"><span class="window-heading">${IC_TAKE}O que levar</span><ol class="instructions"><li>Documento com foto e CPF.</li><li>Receita médica na validade, do SUS ou particular.</li></ol></div>${FP.farmacias ? html`<div
     class="row-form">${openLink({url:FP.farmacias}, cls + ' ic-btn', html`${ICO_OPEN}Ver farmácias do programa`)}</div>` : html`<p class="hint" id="fpNoSearch">Procure na fachada a placa <b>Aqui tem Farmácia Popular</b>.</p>`}`;
 }
 function openFree(name, offer){
   var g = offer ? FP.ofertas[name] : freeOf(name); if (!g) return;
-  openDialog(name, '', html`<div class="marca-corpo">${htmlFree(g, 'btn')}</div>`);
-  draw(IC_MEDICINE, $('jnIc'));
+  openDialog(name, '', html`<div class="brand-body">${htmlFree(g, 'btn')}</div>`);
+  draw(IC_MEDICINE, $('window-ic'));
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-gratis]'); if (b) openFree(b.dataset.gratis, !!b.dataset.of); });
 export function lovedBlock(x, p){
   var am = LOVED[x.it.produto];
   if (!am) return '';
   var who = norm(am.nome) === norm(x.it.produto) ? '' : ' ' + asText(am.nome);
-  var h = html`<p class="i-amado">${ICO_LOVED}<span>Vocês amam${who}${am.porque ? ': ' + asText(am.porque) : ''}</span></p>`;
+  var h = html`<p class="i-loved">${ICO_LOVED}<span>Vocês amam${who}${am.porque ? ': ' + asText(am.porque) : ''}</span></p>`;
   var a = (p || []).filter(function(y){ return arr(am.redes).indexOf(y.id) >= 0; })[0], best = (p || [])[0];
   if (!a || !best) return h;
-  if (a === best) return html`${h}<p class="i-amado num"><span>O que vocês amam é o mais barato: <b>${brl.format(a.v)}</b> (${G[a.id].nome}).</span></p>`;
+  if (a === best) return html`${h}<p class="i-loved num"><span>O que vocês amam é o mais barato: <b>${brl.format(a.v)}</b> (${G[a.id].nome}).</span></p>`;
   var pct = Math.round((a.v - best.v) / best.v * 100);
-  return html`${h}<p class="i-amado num"><span>O que vocês amam sai <b>${brl.format(a.v)}</b> (${G[a.id].nome}), ${pct}% a mais que o mais barato: ${
+  return html`${h}<p class="i-loved num"><span>O que vocês amam sai <b>${brl.format(a.v)}</b> (${G[a.id].nome}), ${pct}% a mais que o mais barato: ${
     brl.format(best.v)}${best.obs ? ', ' + asText(best.obs) : ''}.</span></p>`;
 }
 export var SAVED_YES = {};
@@ -98,7 +98,7 @@ export function scheduleOf(l){ var h = String(l.horario || '').trim(); return /\
 export function benefitsHtml(c, l){
   if (c && !/^(farmacias|mercados|petshops|online)$/.test(c.id)) return '';
   var k = c ? clubOf(c, l) : '', name = storeName(l.rede), r = BEN_CLUBS[storeKey(name)];
-  if (CLUB_SEARCH === l.rede) return html`<span class="testando">Procurando os benefícios…</span>`;
+  if (CLUB_SEARCH === l.rede) return html`<span class="testing">Procurando os benefícios…</span>`;
   if (k === null && !r) return '';
   if (!r) return '';  // O Benefícios do clube fica nos botões da loja
   // O botão Benefícios fica sempre nos botões da loja (os benefícios mudam: procura de novo daqui a meses); aqui, só o que foi achado. Sem clube,
@@ -107,7 +107,7 @@ export function benefitsHtml(c, l){
   var rows = chunks(arr(r.beneficios).map(function(b){ return html`<li><b>${b.titulo}</b>${b.detalhe ? ' ' + asText(b.detalhe) : ''}</li>`; }));
   var extra = chunks([r.custo ? 'Custo: ' + r.custo : '', r.como_entrar ? 'Como entrar: ' + r.como_entrar : ''].filter(Boolean).map(function(t){ return html`<li>${t}</li>`; }));
   var tit = 'Benefícios ' + (r.clube ? 'do ' + r.clube : 'do clube');
-  return html`<details class="fonte-det clube-ben" ?open=${live(!!(CLUB_OPEN[l.rede]))} data-clube-det="${l.rede}"><summary>${tit}${
+  return html`<details class="source-detail club-ben" ?open=${live(!!(CLUB_OPEN[l.rede]))} data-clube-det="${l.rede}"><summary>${tit}${
     r.em ? ' · ' + asText(shortWhen(r.em)) : ''}</summary><div class="fd-box">${chunks([rows, extra]) ? html`<ul>${rows}${extra}</ul>` : ''}${
     r.fonte ? html`<a class="linkbtn" href="${r.fonte}" target="_blank" rel="noopener">Fonte: ${host(r.fonte)}</a>` : ''}</div></details>`;
 }
@@ -147,7 +147,7 @@ function benefitStores(){
   return ids;
 }
 function renderAllBenefits(msg){
-  var b = $('benTodas'), m = $('benTodasMsg');
+  var b = $('benefit-all'), m = $('benefit-all-msg');
   b.querySelector('span').textContent = BEN_BATCH ? 'Parar' : 'Benefícios de todas';
   b.setAttribute('aria-pressed', BEN_BATCH ? 'true' : 'false');
   if (msg != null){ m.textContent = msg; m.hidden = !msg; }

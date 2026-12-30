@@ -27,8 +27,8 @@ async def body(r, p):
           window.F('GET', '^api/nfce/estado$', { chrome: { disponivel: false }, gerencia: { ligado: false }, pendentes: [], ia_on: false });
           window.SALVOU = null; window.F('POST', '^api/nfce/salvar$', (b) => { window.SALVOU = b; return { ok: true, items: [] }; }); }""", NOTE)
         await pg.evaluate("() => window.INV_T.openFiscalReceipt()")
-        await pg.wait_for_selector("dialog[open] #nfce-arq", state="attached")
-        await pg.set_input_files("dialog[open] #nfce-arq", file)
+        await pg.wait_for_selector("dialog[open] #nfce-file", state="attached")
+        await pg.set_input_files("dialog[open] #nfce-file", file)
         await pg.wait_for_selector("dialog[open] .nfce-li")
         await pg.wait_for_timeout(300)
         dlg = pg.locator("dialog[open]")
@@ -36,7 +36,7 @@ async def body(r, p):
         # o Nunca controlar: desmarcado e com o selo; os outros marcados
         # A alface vai para o fim, no grupo Ignorados (fechado), com o Ignorar marcado
         r.eq([await li.nth(i).evaluate("(e) => e.classList.contains('off')") for i in range(3)], [False, False, True], f"[{size}] a alface desmarcada")
-        r.eq(await li.nth(2).evaluate("(e) => !!e.closest('.nfce-ign-grupo') && e.querySelector('.nfce-dest.on').dataset.d"), "ignorar", f"[{size}] a alface nos Ignorados")
+        r.eq(await li.nth(2).evaluate("(e) => !!e.closest('.nfce-ign-group') && e.querySelector('.nfce-dest.on').dataset.d"), "ignorar", f"[{size}] a alface nos Ignorados")
         # o Quando repor: só nos consumíveis, na altura dos campos, dentro da tela
         r.eq([await li.nth(i).locator(".nfce-dur").count() for i in range(3)], [1, 0, 0], f"[{size}] o Quando repor só nos consumíveis (o ignorado sem ele)")
         cx = await pg.evaluate("""() => [...document.querySelectorAll('dialog[open] .nfce-dur')].map((s) => { const b = s.getBoundingClientRect(), d = s.closest('dialog').getBoundingClientRect(); return [Math.round(b.height), b.right <= d.right + 1 && b.left >= d.left - 1]; })""")
@@ -44,14 +44,14 @@ async def body(r, p):
         # No celular, o nome, a foto com os detalhes, os três botões e o Quando repor, um embaixo do outro, começando onde começa o nome ("Eles devem
         # começar com espaçamento a esquerda maior, igual o Repor estava"); em todas as telas, o Quando repor com a letra, a borda, os cantos e a
         # altura dos três, na largura deles
-        row = await pg.evaluate("""() => { const l = document.querySelector('dialog[open] .nfce-li'), c = (s) => l.querySelector(s).getBoundingClientRect(), n = c('.nfce-nome'), i = c('.nfce-info'), g = c('.nfce-dest-seg'), d = c('.nfce-dur');
+        row = await pg.evaluate("""() => { const l = document.querySelector('dialog[open] .nfce-li'), c = (s) => l.querySelector(s).getBoundingClientRect(), n = c('.nfce-name'), i = c('.nfce-info'), g = c('.nfce-dest-seg'), d = c('.nfce-dur');
           const j = (e) => { const x = getComputedStyle(e), t = getComputedStyle(e.querySelector('span')); return [x.fontSize, x.fontWeight, x.color, t.fontSize, x.borderTopWidth, x.borderTopColor, x.borderRadius, x.backgroundColor, e.querySelector('svg').getBoundingClientRect().width, Math.round(e.getBoundingClientRect().height)].join(' '); };
           return [i.top >= n.bottom && g.top >= i.bottom && d.top >= g.bottom, i.left === n.left && g.left === n.left && g.right === n.right, Math.round(d.left - g.left), Math.round(d.right - g.right), j(l.querySelector('.nfce-dest:not(.on)')) === j(l.querySelector('.nfce-dur'))]; }""")
         r.eq(row, [size != "pc", size != "pc", 0, 0, True], f"[{size}] a foto e os detalhes em cima dos botões, alinhados ao nome, e o Quando repor no padrão deles")
         if size == "cel":
             # sem a barra de rolagem, que num celular não ocupa lugar: com 412 px os três cabem lado a lado; com 390, o Ignorar desce
             await pg.add_style_tag(content="* { scrollbar-width: none !important; } *::-webkit-scrollbar { display: none !important; }")
-            await pg.evaluate("() => document.querySelector('dialog[open] .nfce-info').insertAdjacentHTML('afterbegin', `<img class=\"nfce-foto\" alt=\"\" width=\"40\" height=\"40\" src=\"data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 40\"><rect x=\"12\" y=\"5\" width=\"16\" height=\"30\" rx=\"4\" fill=\"#8a4b2a\"/></svg>')}\">`)")
+            await pg.evaluate("() => document.querySelector('dialog[open] .nfce-info').insertAdjacentHTML('afterbegin', `<img class=\"nfce-photo\" alt=\"\" width=\"40\" height=\"40\" src=\"data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 40\"><rect x=\"12\" y=\"5\" width=\"16\" height=\"30\" rx=\"4\" fill=\"#8a4b2a\"/></svg>')}\">`)")
             # Larga, as letras uns 4 px mais largas, como no Linux do GitHub: a letra continua com 14 px
             for w, broad, lanes in ((412, 0, [3]), (412, .4, [3]), (390, 0, [2, 1])):
                 await pg.add_style_tag(content=".nfce-dest-seg .pk span { letter-spacing: %spx !important; }" % broad)
@@ -62,8 +62,8 @@ async def body(r, p):
                 v = await pg.evaluate("""() => { const l = document.querySelector('dialog[open] .nfce-li'), b = [...l.querySelectorAll('.nfce-dest')], y = b.map((x) => Math.round(x.getBoundingClientRect().top));
                   return [[...new Set(y)].map((k) => y.filter((q) => q === k).length), [...new Set([...b, l.querySelector('.nfce-dur')].map((x) => getComputedStyle(x.querySelector('span')).fontSize))].join(), b.every((x) => x.scrollWidth <= x.clientWidth), l.querySelectorAll('.nfce-dest svg').length, Math.round(l.parentElement.clientWidth)]; }""")
                 r.eq(v[:4], [lanes, "14px", True, 3], f"[{w}{', letras largas' if broad else ''}] os botões e o Quando repor com a letra de 14 px, sem cortar e com os ícones (a lista com {v[4]} px)")
-                await pg.locator("dialog[open] .nfce-lista").first.screenshot(path=r.shot_path(f"nota-{w}{'-larga' if broad else ''}"))
-            await pg.evaluate("() => document.querySelector('dialog[open] img.nfce-foto[src^=\"data:\"]').remove()")  # a que este teste pôs: a pintura não a tira
+                await pg.locator("dialog[open] .nfce-list").first.screenshot(path=r.shot_path(f"nota-{w}{'-larga' if broad else ''}"))
+            await pg.evaluate("() => document.querySelector('dialog[open] img.nfce-photo[src^=\"data:\"]').remove()")  # a que este teste pôs: a pintura não a tira
         # A caixa de seleção virou o botão que abre as escolhas embaixo da linha, com o Outro no fim
         bt = li.nth(0).locator(".nfce-dur")
         r.eq([(await bt.inner_text()).strip(), await bt.get_attribute("aria-expanded"), await li.nth(0).locator(".nfce-dur-ops").count()], ["Quando repor", "false", 0], f"[{size}] fechado, só o botão")
@@ -75,9 +75,9 @@ async def body(r, p):
           return [new Set(b.map((x) => Math.round(x.width))).size, Math.round(g.right - Math.max(...b.map((x) => x.right))), Math.min(...b.map((x) => x.height)) >= 44]; }""")
         r.eq(ends_list, [1, 0, True], f"[{size}] os botões do mesmo tamanho, até o fim da linha")
         # a casa de teste não tem a foto do Café na base local (o servidor responde 404): a imagem some, sem ficar quebrada
-        await pg.wait_for_function("() => !document.querySelector('dialog[open] img.nfce-foto')", timeout=4000)
-        r.eq(await li.nth(0).locator("img.nfce-foto").count(), 0, f"[{size}] a foto que não baixou some")
-        r.eq(await li.nth(1).locator("img.nfce-foto").count(), 0, f"[{size}] sem foto, sem a imagem")
+        await pg.wait_for_function("() => !document.querySelector('dialog[open] img.nfce-photo')", timeout=4000)
+        r.eq(await li.nth(0).locator("img.nfce-photo").count(), 0, f"[{size}] a foto que não baixou some")
+        r.eq(await li.nth(1).locator("img.nfce-photo").count(), 0, f"[{size}] sem foto, sem a imagem")
         # o Outro: o número e a unidade; fora da faixa, a tela diz qual é e nada segue
         await ops.last.click()
         await pg.fill("dialog[open] [data-nfce-durn]", "20")

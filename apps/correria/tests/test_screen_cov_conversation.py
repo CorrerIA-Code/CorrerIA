@@ -25,13 +25,13 @@ class InEachState(Drawings):
             ("e.rondas.prazos = { casa: 7 }; S.ch.rondaPulos = { casa: { Sala: 1 } }; S.ch.rondaUltimasDe = { casa: { Sala: 9 } };", ["Sala pulada ontem"], ["Pular"]),
             ("R.lista[0] = { id: 'livre', nome: 'Ronda livre', livre: true, etapas: et };", ["Ronda livre", "Começar"], ["Pular", "Procurar"]),
         ], ROUNDS)
-        behind = "[...document.querySelectorAll('.ch-ronda-op .n-atras')].map(x => x.getAttribute('aria-label') + ' ' + x.textContent)"
+        behind = "[...document.querySelectorAll('.ch-round-op .n-behind')].map(x => x.getAttribute('aria-label') + ' ' + x.textContent)"
         for js, says in (("e.rondas.atrasados_de = [{ ronda: 'casa', onde: 'Sala' }, { ronda: 'noite', onde: '' }];", ["1 cômodo atrasado 1", "Atrasada 1"]),
                         ("e.rondas.atrasados_de = [{ ronda: 'casa', onde: 'Sala' }, { ronda: 'casa', onde: 'Quarto' }];", ["2 cômodos atrasados 2"])):
             self.assertEqual(self.drawing(ROUNDS + js, "=" + behind), says)
 
     def test_as_rondas_atrasadas_no_alto(self):
-        top_edge = "=[...document.querySelectorAll('.cab-bts [data-a=rondas]')].map(b => b.getAttribute('aria-label') + '|' + b.innerText.trim())[0]"
+        top_edge = "=[...document.querySelectorAll('.header-bts [data-a=rondas]')].map(b => b.getAttribute('aria-label') + '|' + b.innerText.trim())[0]"
         rounds = WITH_APP + "e.ia_on = true; S.ch.rondas = null; S.ch.msgs = []; e.rondas = { ligado: true, atrasados: Array.from({ length: x }, (_, i) => 'r' + i) };"
         for n, name, on_button in ((0, "Roteiros", ""), (1, "Roteiros: 1 ronda atrasada", "1"), (2, "Roteiros: 2 rondas atrasadas", "2"), (120, "Roteiros: 120 rondas atrasadas", "99+")):
             self.assertEqual(self.drawing(rounds, top_edge, n), f"{name}|{on_button}")
@@ -56,7 +56,7 @@ class InEachState(Drawings):
 
     def test_o_anexo_na_caixa(self):
         with_ = WITH_APP + "S.ch.msgs = []; S.ch.anexos = [{ nome: 'nota.pdf', b64: 'data:application/pdf;base64,x' }, { nome: 'sem.txt' }]; S.ch.enviando = x; S.ch.texto = '';"
-        speak = "=[...document.querySelectorAll('.ch-barra [data-a=ch-falar]')].map(b => b.disabled)"
+        speak = "=[...document.querySelectorAll('.ch-bar [data-a=ch-falar]')].map(b => b.disabled)"
         self.assertEqual(self.drawing(with_, speak, False), [False])
         self.assertEqual(self.drawing(with_, speak, True), [True])
         self.assertIn("nota.pdf", self.drawing(with_, ".ch-prevs", False))
@@ -70,7 +70,7 @@ class InEachState(Drawings):
             ("localStorage.setItem('correria-perguntas', '{ruim');", ["Editar perguntas", "É golpe?"]),
             ("localStorage.removeItem('correria-perguntas'); e.apps = [{ app: 'um-app-novo', nome: 'Novo', ferramentas: true }];", ["Resume o meu dia", "É golpe?"]),
         ], ed)
-        self.assertIn("Nova pergunta", self.drawing(ed + "S.ch.editando = { lista: ['Oi?'], rascunho: '' };", "=document.querySelector('.ch-ed-nova input').placeholder"))
+        self.assertIn("Nova pergunta", self.drawing(ed + "S.ch.editando = { lista: ['Oi?'], rascunho: '' };", "=document.querySelector('.ch-ed-new input').placeholder"))
         self.drawing("S.ch.editando = null;")
 
 

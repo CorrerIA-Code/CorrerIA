@@ -92,7 +92,7 @@
       hill("#54507d", 430, [180, 300, 400, 440], [560, 340, 760, 470], [980, 380, 1200, 450]); hill("#2f6f7a", 520, [600, 500, 1200, 520]);
       x.fillStyle = "rgba(255, 230, 180, .5)"; for (let i = 0; i < 26; i++) x.fillRect(700 - i * 3 + (i * 37 % 40), 530 + i * 7, 110 - i * 2, 2);
       hill("#c9a26b", 720, [400, 660, 1200, 740]); x.fillStyle = "#33262b"; [[330, 600, 1], [390, 616, .9], [440, 646, .55]].forEach(([a, b, k]) => { x.beginPath(); x.arc(a, b, 15 * k, 0, 7); x.fill(); x.fillRect(a - 14 * k, b + 17 * k, 28 * k, 92 * k); });
-      const app = document.querySelector("#painel").contentDocument.querySelector("cronologia-app");
+      const app = document.querySelector("#wall-panel").contentDocument.querySelector("cronologia-app");
       app._blocos = { ...app._blocos, nove: true, dir_meio: { foto: c.toDataURL("image/jpeg"), titulo: "Fotos", n: 1, de: 1 } };
       return 0;
     },

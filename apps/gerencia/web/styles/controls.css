@@ -9,14 +9,14 @@
 }
 .seg button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 /* Cada botão com a mesma largura, não a do texto (as abas, não) */
-.seg:where(:not(.bc-abas)) > button { flex: 1 1 0; gap: 6px; padding-left: 6px; padding-right: 6px; }
-.seg:where(:not(.bc-abas)) > button > svg, .chip > svg.ic-s { flex: none; width: 17px; height: 17px; }
+.seg:where(:not(.bank-account-tabs)) > button { flex: 1 1 0; gap: 6px; padding-left: 6px; padding-right: 6px; }
+.seg:where(:not(.bank-account-tabs)) > button > svg, .chip > svg.ic-s { flex: none; width: 17px; height: 17px; }
 .seg button small { font-size: 13px; font-weight: 500; opacity: .75; }
 .seg button.on small { opacity: .9; }  /* 4,5 ou mais de contraste */
 
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-.chips.rola { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 14px; padding: 0 16px; scrollbar-width: none; }
-.chips.rola::-webkit-scrollbar { display: none; }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 14px; padding: 0 16px; scrollbar-width: none; }
+.chips.scroll::-webkit-scrollbar { display: none; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: var(--r-ctl);
   border: 1.5px solid var(--line-2); color: var(--text-2); font: 500 14px/1.2 var(--font); white-space: nowrap;
@@ -25,20 +25,20 @@
 .chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
 /* escolhas em botões do mesmo tamanho, em colunas e com o texto no meio, como no EconomIA, no ResolvIA e no CronologIA
    (as fileiras que rolam para o lado continuam em pílulas); as curtas ficam três ou quatro por linha */
-.chips:not(.rola) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 8px; }
-.chips:not(.rola) > .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.chips:not(.scroll) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 8px; }
+.chips:not(.scroll) > .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .chips.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .chips.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .chips.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.campos-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fields-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 /* Numa linha, como o .seg; o que não cabe, o no-clipping.js resolve (quebra entre as palavras na mesma altura, a letra até 80%, depois sem os ícones);
    antes, a quebra em qualquer letra deixava o Horizonte com 98 px num celular */
-.chips:not(.rola) > .chip { justify-content: center; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 12px; text-align: center; white-space: nowrap; overflow: hidden; line-height: 1.2; }
+.chips:not(.scroll) > .chip { justify-content: center; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 12px; text-align: center; white-space: nowrap; overflow: hidden; line-height: 1.2; }
 .chips.c3 > .chip, .chips.c4 > .chip, .chips.c5 > .chip { padding-left: 6px; padding-right: 6px; }
-.chip .bol { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
-.chip.on:not(.pcor) .bol { box-shadow: 0 0 0 2px var(--on-accent); }  /* A da mesma cor do app sumia no botão escolhido */
+.chip .boleto { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.chip.on:not(.pcor) .boleto { box-shadow: 0 0 0 2px var(--on-accent); }  /* A da mesma cor do app sumia no botão escolhido */
 /* A pessoa com a cor da CronologIA, marcada, no fundo com 18% da cor e a borda na cor, não na cor do app */
-.chip.pcor.on, .chips:not(.rola) > .chip.pcor.on { background: color-mix(in srgb, var(--c) 18%, transparent); border-color: var(--c); color: var(--text); }
+.chip.pcor.on, .chips:not(.scroll) > .chip.pcor.on { background: color-mix(in srgb, var(--c) 18%, transparent); border-color: var(--c); color: var(--text); }
 .chip.add { border-style: dashed; color: var(--accent-text); }
 
 .btn {
@@ -48,14 +48,14 @@
 }
 .btn > .ic { width: 18px; height: 18px; flex: none; }
 /* a ação principal em verde, as escolhas na cor do app */
-.btn.pri { background: var(--acao, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
+.btn.pri { background: var(--action, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
 /* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
+button.btn.new-button { background: var(--new, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
 /* um botão cheio na cor do app por cartão; os outros com o contorno na cor das linhas e o texto na cor do texto */
 .btn.out { background: transparent; border: 1.5px solid var(--line-2); color: var(--text); }
-.btn.perigo { background: transparent; border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
-.btn.peq { padding: 8px 13px; font-size: 14px; }
-.btn.larga { width: 100%; }
+.btn.risk { background: transparent; border-color: color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
+.btn.small { padding: 8px 13px; font-size: 14px; }
+.btn.is-wide { width: 100%; }
 .btn:active { transform: translateY(1px); }
 .btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .link { color: var(--accent-text); font: 500 15px var(--font); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
@@ -64,8 +64,8 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .sw.on { background: var(--accent); }
 .sw.on::after { transform: translateX(20px); }
 .sw:disabled { opacity: .45; cursor: default; }  /* A que não dá para mudar agora (o Criar backup sozinho sem a pasta share) */
-.linha-sw { display: flex; align-items: center; gap: 14px; }
-.linha-sw > div { flex: 1; min-width: 0; }
-.linha-sw b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
-.linha-sw b > .ic-s { color: var(--accent-text); }
-.linha-sw span { color: var(--muted); font-size: 14px; }
+.line-sw { display: flex; align-items: center; gap: 14px; }
+.line-sw > div { flex: 1; min-width: 0; }
+.line-sw b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.line-sw b > .ic-s { color: var(--accent-text); }
+.line-sw span { color: var(--muted); font-size: 14px; }

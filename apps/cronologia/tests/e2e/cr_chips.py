@@ -27,8 +27,8 @@ async def uniform(a, scope, label):
         r = rows.nth(i)
         if not await r.is_visible(): continue
         cx = [await r.locator(":scope > .pick").nth(k).bounding_box() for k in range(await r.locator(":scope > .pick").count())]
-        # As cinco do A cada da manutenção, com o Outro, em três e duas (a .cinco): iguais em cada linha, as duas até a borda
-        lines = [[c for c in cx if round(c["y"]) == y] for y in sorted({round(c["y"]) for c in cx})] if "cinco" in (await r.get_attribute("class")) else [cx]
+        # As cinco do A cada da manutenção, com o Outro, em três e duas (a .five-cols): iguais em cada linha, as duas até a borda
+        lines = [[c for c in cx if round(c["y"]) == y] for y in sorted({round(c["y"]) for c in cx})] if "five-cols" in (await r.get_attribute("class")) else [cx]
         # A que sobra sozinha na última linha toma a linha inteira (o mesmo dos outros apps)
         by_y = [[c for c in cx if round(c["y"]) == y] for y in sorted({round(c["y"]) for c in cx})]
         if len(by_y) > 1 and len(by_y[-1]) == 1: lines = by_y[:-1]

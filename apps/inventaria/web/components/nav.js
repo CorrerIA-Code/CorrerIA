@@ -25,7 +25,7 @@ export function applySideFilter() {
     a.hidden = !ok;
     n += ok ? 1 : 0;
   }
-  const v = $("#side .side-vazio");
+  const v = $("#side .side-empty");
   if (v) v.hidden = !q || n > 0;
 }
 putOnSide();
@@ -35,7 +35,7 @@ export function renderSide() {
   const cr = (name) => (cur.name === name ? { 'aria-current': 'page' } : null);
   // Cada link leva o data-caminho do new-tab.js (a rota sem o #), que abre a tela no painel do Home Assistant numa aba nova
   draw(html`
-      <div class="side-alto"><a class="brand" href="#/" tabindex="-1" aria-label="InventarIA: ir para o Agora" title="Agora">${BRAND}${SHORT ? "" : html`<span class="brand-name">Inventar<span>IA</span></span>`}</a>${foldsSide()}</div>
+      <div class="side-upper"><a class="brand" href="#/" tabindex="-1" aria-label="InventarIA: ir para o Agora" title="Agora">${BRAND}${SHORT ? "" : html`<span class="brand-name">Inventar<span>IA</span></span>`}</a>${foldsSide()}</div>
       <nav class="nav" aria-label="Seções">
         <a href="#/" ${attrs(cr("home"))} ${attrs(sideHint("Agora"))}>${ic("clock")}<span>Agora</span></a>
         <a href="#/buscar" ${attrs(cr("search"))} ${attrs(sideHint("Buscar"))}>${ic("search")}<span>Buscar</span><kbd>/</kbd></a>
@@ -45,9 +45,9 @@ export function renderSide() {
         <a href="#/mais" aria-current=${inMore(cur.name) && cur.name !== "report" && cur.name !== "charts" && !(cur.name in KIND) ? 'page' : nothing} ${attrs(sideHint("Mais"))}>${ic("menu")}<span>Mais</span></a>
       </nav>
       ${itemsOn() ? html`<div class="side-h"><h2>Cômodos</h2><span>${int(D.rooms.length)}</span></div>` : ""}
-      ${itemsOn() ? html`<label class="side-busca">${ic("search", "sm")}<input type="search" id="side-busca" placeholder="Procurar" aria-label="Procurar cômodo" autocomplete="off" enterkeyhint="search" .value=${valorVivo(SIDE_Q)}></label>` : ""}
-      <div class="side-rooms" data-resultados ?hidden=${!itemsOn()}>
-        <p class="side-vazio" hidden>${SEARCH_NOTHING}</p>
+      ${itemsOn() ? html`<label class="side-search">${ic("search", "sm")}<input type="search" id="side-search" placeholder="Procurar" aria-label="Procurar cômodo" autocomplete="off" enterkeyhint="search" .value=${valorVivo(SIDE_Q)}></label>` : ""}
+      <div class="side-rooms" data-results ?hidden=${!itemsOn()}>
+        <p class="side-empty" hidden>${SEARCH_NOTHING}</p>
         ${D.rooms.map((r) => html`<a class="side-room" data-resultado href="#/c/${encodeURIComponent(r.id)}" data-busca="${fold(`${r.name} ${r.code} ${D.items.filter((it) => it.room === r.id).map((it) => it.name).join(" ")}`)}" aria-current=${cur.name === "room" && cur.id === r.id ? 'page' : nothing}>
           <span class="mt soft">${r.code}</span><span class="rn">${roomPoint(r.id)}${r.name}</span><span class="rv">${numTxt(Math.round(D.roomTotals.get(r.id) || 0))}</span></a>`)}
         <button type="button" class="side-room" data-act="room-new">${ic("plus", "sm")}<span class="rn">Novo cômodo</span></button>
@@ -72,7 +72,7 @@ export function renderTop() {
   const r = base;
   const first = (S.user || "").trim().split(/\s+/)[0];
   const up = r.name === "room" ? (r.conferir ? [hashOf({ ...r, conferir: false }), D.roomById.get(r.id)?.name || "Cômodo"] : zoneHere() ? [`#/c/${encodeURIComponent(r.id)}`, D.roomById.get(r.id).name] : ["#/comodos", "Cômodos"]) : inMore(r.name) && r.name !== "menu" ? ["#/mais", "Mais"] : null;
-  // O Relatório com o título; e o ‹ Mais das telas que a barra lateral do computador abre (os tipos e o Relatório) só no celular (.na-lateral)
+  // O Relatório com o título; e o ‹ Mais das telas que a barra lateral do computador abre (os tipos e o Relatório) só no celular (.in-side)
   const title = r.name === "room" && !r.conferir ? "" : viewTitle(r), iconName = r.conferir ? "conferir" : r.name === "news" && !aiOn() ? "wallet" : PAGE_IC[r.name];
   const inSidebar = up && (r.name === "report" || r.name === "charts" || r.name in KIND);
   const aq = addHere(r);
@@ -85,10 +85,10 @@ export function renderTop() {
         ${voiceReady() && itemsOn() ? html`<button type="button" class="mic-top" data-act="voice" aria-label="Falar: adicionar itens falando" title="Falar">${ic("mic")}<span class="top-lbl">Falar</span></button>` : ""}
         ${/* O Adicionar do alto abre o menu Adicionar (que já traz Adicionar item, Catalogar itens com IA e Falar os itens), como o + da barra */ ""}
         <div class="top-actions">
-          <button type="button" class="btn nova wide" data-act="${aq.act}" data-kind=${aq.kind || nothing} data-room=${aq.act === "add-menu" && r.name === "room" ? r.id : nothing} ${attrs(addLabel(aq))}>${ic("plus")}Adicionar</button></div>
+          <button type="button" class="btn new-button wide" data-act="${aq.act}" data-kind=${aq.kind || nothing} data-room=${aq.act === "add-menu" && r.name === "room" ? r.id : nothing} ${attrs(addLabel(aq))}>${ic("plus")}Adicionar</button></div>
         </div>
       </div>
-      ${up ? html`<a class="uplink${inSidebar ? " na-lateral" : ""}" href="${up[0]}">${ic("back", "sm")}${up[1]}</a>` : ""}
+      ${up ? html`<a class="uplink${inSidebar ? " in-side" : ""}" href="${up[0]}">${ic("back", "sm")}${up[1]}</a>` : ""}
       ${title ? html`<h1 class="page-title">${iconName ? html`<span class="sec-ic" aria-hidden="true">${ic(iconName)}</span>` : ""}${title}</h1>` : ""}
 `, el);
   // a 3ª aba é a tela do tipo principal: Cômodos; sem os itens da casa, Bens (ou Consumíveis)

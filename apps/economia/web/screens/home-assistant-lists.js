@@ -28,14 +28,14 @@ function renderSyncInfo(){
   el.textContent = st && st.ultima ? 'Conferida ' + when(st.ultima) + '.' : '';
 }
 export function renderSyncUI(){
-  var sel = $('syncEnt'), s = state.sync, allLists = HA_LISTS || [];
+  var sel = $('sync-incoming'), s = state.sync, allLists = HA_LISTS || [];
   $('syncDesc').hidden = !s.ativo;  // "o que entrar lá aparece aqui" só sincronizando
   var opts = doMerge(html`<option value="">Não sincronizar</option>`, allLists.map(function(l){ return html`<option value="${l.id}">${l.nome}</option>`; }));
   opts = doMerge(opts, (s.entidade && !allLists.some(function(l){ return l.id === s.entidade; })) ? html`<option value="${s.entidade}">${s.entidade}</option>` : '');
   draw(opts, sel);
   sel.value = s.ativo ? s.entidade : '';
-  $('syncNovos').checked = s.enviar_novos; $('syncAcabando').checked = s.enviar_acabando;
-  $('syncNovos').disabled = $('syncAcabando').disabled = !s.ativo;
+  $('sync-new').checked = s.enviar_novos; $('sync-ending').checked = s.enviar_acabando;
+  $('sync-new').disabled = $('sync-ending').disabled = !s.ativo;
   renderSyncInfo();
 }
 function asksFor(route){ return fetch(route, {cache:'no-store'}).then(function(r){ return r.json(); }); }
@@ -63,12 +63,12 @@ export function syncNow(){
   if (!state.sync.ativo) return pullState();
   fetch('api/sincronizar-lista', {method:'POST'}).then(function(){ pullState(); }).catch(function(){});
 }
-$('syncEnt').addEventListener('change', function(){
+$('sync-incoming').addEventListener('change', function(){
   state.sync.entidade = this.value; state.sync.ativo = !!this.value;
   save(this.value ? 'Sincronizando com ' + this.options[this.selectedIndex].text : 'Sincronização desligada');
   renderSyncUI();
   if (this.value) setTimeout(syncNow, 1500);
 });
-$('syncNovos').addEventListener('change', function(){ state.sync.enviar_novos = this.checked; save(); });
-$('syncAcabando').addEventListener('change', function(){ state.sync.enviar_acabando = this.checked; save(); });
+$('sync-new').addEventListener('change', function(){ state.sync.enviar_novos = this.checked; save(); });
+$('sync-ending').addEventListener('change', function(){ state.sync.enviar_acabando = this.checked; save(); });
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) syncNow(); });

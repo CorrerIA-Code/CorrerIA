@@ -174,7 +174,7 @@ export const EditList = (Base) => class extends Base {
 
   _renderNewList() {
     if (!this._canNewList()) return nothing;
-    return html`<div class="btn-row sec-actions nova-fim"><button class="btn nova" @click=${() => this._newList()}>${icon("plus")}Nova lista</button></div>`;
+    return html`<div class="btn-row sec-actions new-end"><button class="btn new-button" @click=${() => this._newList()}>${icon("plus")}Nova lista</button></div>`;
   }
 
   /** A janela Nova lista (o Adicionar do CorrerIA e o /novo/lista): o Nome e a Cor, como a de uma categoria. */
@@ -187,7 +187,7 @@ export const EditList = (Base) => class extends Base {
       </div>
       <label class="field">
         <span class="flabel">${icon("pencil", "lbl-ic")}Nome</span>
-        <textarea rows="1" data-obrigatorio="name" aria-required="true" aria-invalid=${this._missing === "name" ? "true" : "false"} aria-describedby="falta-name" .value=${f.name} @input=${(e) => ((this._missing = ""), this._setForm({ name: e.target.value }))} @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), this._saveNewList())} placeholder="Nome da lista"></textarea>
+        <textarea rows="1" data-obrigatorio="name" aria-required="true" aria-invalid=${this._missing === "name" ? "true" : "false"} aria-describedby="missing-name" .value=${f.name} @input=${(e) => ((this._missing = ""), this._setForm({ name: e.target.value }))} @keydown=${(e) => e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && (e.preventDefault(), this._saveNewList())} placeholder="Nome da lista"></textarea>
         ${this._whatIsMissing("name", "Escreva o nome da lista.")}
       </label>
       <div class="field">
@@ -196,7 +196,7 @@ export const EditList = (Base) => class extends Base {
       </div>
       ${this._noticeSave(f)}
       <div class="sheet-actions">
-        <button class="btn outline outro" ?disabled=${!!f.busy} @click=${() => this._saveNewList(true)}>${this._icSave(f, "outro", "plus")}Adicionar e abrir outro</button>
+        <button class="btn outline other" ?disabled=${!!f.busy} @click=${() => this._saveNewList(true)}>${this._icSave(f, "outro", "plus")}Adicionar e abrir outro</button>
         <button class="btn primary" ?disabled=${!!f.busy} @click=${() => this._saveNewList()}>${this._icSave(f, "salvar", "plus")}Adicionar</button>
       </div>
     `;

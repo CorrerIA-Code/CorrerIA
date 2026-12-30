@@ -14,10 +14,10 @@ function apiQuotaRange(labelText, used, limit, remain, unitId) {
   const u = Math.max(0, Number(used) || 0), lim = Math.max(1, Number(limit) || 1);
   const r = Math.max(0, Number(remain != null ? remain : lim - u) || 0);
   const pct = Math.min(100, Math.round((u * 100) / lim));
-  const cls = pct >= 90 || r === 0 ? " erro" : pct >= 70 ? " aviso" : "";
-  return html`<div class="api-cota${cls}">
-      <div class="api-cota-top"><span class="api-cota-k">${labelText}</span><b class="api-cota-v">${u.toLocaleString("pt-BR")} de ${lim.toLocaleString("pt-BR")} ${unitId}</b><span class="api-cota-r">restam ${r.toLocaleString("pt-BR")}</span></div>
-      <div class="api-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+  const cls = pct >= 90 || r === 0 ? " error" : pct >= 70 ? " notice" : "";
+  return html`<div class="api-quota${cls}">
+      <div class="api-quota-top"><span class="api-quota-k">${labelText}</span><b class="api-quota-v">${u.toLocaleString("pt-BR")} de ${lim.toLocaleString("pt-BR")} ${unitId}</b><span class="api-quota-r">restam ${r.toLocaleString("pt-BR")}</span></div>
+      <div class="api-quota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
     </div>`;
 }
 // Barras iguais ao CorrerIA
@@ -69,7 +69,7 @@ const keyField = (ini, has) => (manages() ? html`<div class="field"><label for="
   : html`<p class="help">Só quem administra muda as chaves e as contas da casa.</p>`);
 function keyButtons(ini, has) {
   const owner = manages();
-  return owner || has ? html`<div class="api-acoes">${owner ? html`<button type="button" class="btn primary" data-api-act="${ini}-save">${ic("check")}Salvar e testar</button>` : ""}
+  return owner || has ? html`<div class="api-actions">${owner ? html`<button type="button" class="btn primary" data-api-act="${ini}-save">${ic("check")}Salvar e testar</button>` : ""}
           <button type="button" class="btn" data-api-act="${ini}-test">${ic("refresh")}Testar</button>
           ${owner && has ? html`<button type="button" class="btn danger" data-api-act="${ini}-del">${ic("trash")}Apagar</button>` : ""}</div>` : "";
 }
@@ -83,9 +83,9 @@ export function renderExtApis(j) {
     const sec = $("#g-cotas");
     if (hasNow !== hadQuotas || (hasNow && !sec)) { renderView(false); return; }
     if (hasNow) {
-      const closed = sec.classList.contains("fechada");
+      const closed = sec.classList.contains("folded");
       paintScreen(); foldPanels();
-      if (closed) $("#g-cotas")?.classList.add("fechada");
+      if (closed) $("#g-cotas")?.classList.add("folded");
     }
   }
   const vslot = $('#view [data-slot="vision-panel"]');
@@ -111,7 +111,7 @@ export function renderExtApis(j) {
     draw(html`${keyLine("serp", sp.tem_chave && (ft || mc), sst)}
         ${sp.tem_chave && sc && sc.mes ? apiQuotaRange("Usado neste mês", sc.usadas || 0, sc.mes, sc.restam, "buscas") : ""}
         ${keyField("serp", sp.tem_chave)}
-        ${sp.tem_chave ? html`<div class="sub-box api-sub"><p class="sub-tit">${oti("search")}Onde o SerpApi é usado no InventarIA</p><ul class="opts">
+        ${sp.tem_chave ? html`<div class="sub-box api-sub"><p class="sub-heading">${oti("search")}Onde o SerpApi é usado no InventarIA</p><ul class="opts">
           <li><div class="ot"><b id="serp-mc-h">${oti("wallet")}Preço de mercado (usados)</b><span>Pesquisa anúncios novos e usados na ficha do item, em Pôr à venda e em ${researchName()}. Cada item usa de 2 a 4 buscas.</span></div>
             <div class="oa">${switchHtml("serp-mercado", mc, "serp-mc-h")}</div></li>
           <li><div class="ot"><b id="serp-ft-h">${oti("image")}Fotos da internet</b><span>Busca fotos no Google Imagens na ficha do item.</span></div>

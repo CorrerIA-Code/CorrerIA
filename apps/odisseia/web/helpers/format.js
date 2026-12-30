@@ -114,8 +114,8 @@ export const personColor = id => {
   return L[Math.max(0, P.filter(x => !has(x)).findIndex(x => x.id === id)) % L.length];
 };
 // o botão de uma pessoa (Quem, Quem recebe, Alterar vários): com a cor da CronologIA, como o da categoria (o pontinho na cor e, marcado, o fundo
-// clarinho nessa cor, .escolha.cor.on); sem ela, neutro como antes; o tema não muda
+// clarinho nessa cor, .choice.color.on); sem ela, neutro como antes; o tema não muda
 export const cronColor = id => { const p = S.e.pessoas.find(x => x.id === id); return p && PALETTE.some(c => c.id === p.cor) ? p.cor : ''; };
 export const pickPerson = (a, p, on, extra = null, end = '') => cronColor(p.id)
-  ? html`<button class="escolha cor${on ? ' on' : ''}" style="${colorStyle(cronColor(p.id))}" data-a="${a}" data-v="${p.id}" ${attrs(extra)}><span class="dot"></span>${p.nome.split(' ')[0]}${end}</button>`
-  : html`<button class="escolha${on ? ' on' : ''}" data-a="${a}" data-v="${p.id}" ${attrs(extra)}>${ic(on ? 'check' : 'user', 'ic-s')}${p.nome.split(' ')[0]}${end}</button>`;
+  ? html`<button class="choice color${on ? ' on' : ''}" style="${colorStyle(cronColor(p.id))}" data-a="${a}" data-v="${p.id}" ${attrs(extra)}><span class="dot"></span>${p.nome.split(' ')[0]}${end}</button>`
+  : html`<button class="choice${on ? ' on' : ''}" data-a="${a}" data-v="${p.id}" ${attrs(extra)}>${ic(on ? 'check' : 'user', 'ic-s')}${p.nome.split(' ')[0]}${end}</button>`;

@@ -34,8 +34,8 @@ export async function readCode() {  // só com a câmera ao vivo (o camCan): sem
     return;
   }
   const el = document.createElement('div');
-  el.className = 'cod-cam';
-  draw(html`<video playsinline muted></video><div class="cod-guia"></div><p>Aponte para o código de barras do livro</p><button class="btn out" data-a="cod-fechar">${ic('x', 'ic-s')}Fechar</button>`, el);
+  el.className = 'code-cam';
+  draw(html`<video playsinline muted></video><div class="code-guide"></div><p>Aponte para o código de barras do livro</p><button class="btn out" data-a="cod-fechar">${ic('x', 'ic-s')}Fechar</button>`, el);
   document.body.appendChild(el);
   Object.assign(CODE_ID, { aberto: true, el });
   history.pushState(Object.assign({}, history.state, { cod: 1 }), '');

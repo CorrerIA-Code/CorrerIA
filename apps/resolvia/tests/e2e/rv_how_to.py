@@ -91,7 +91,7 @@ def screen(b, w, h, theme_name, n):
     # escolher a folha no Editar tarefa
     goes("/lista/todo.casa")
     a.locator(".item [data-abre]").first.click(); dialog.wait_for(); pg.wait_for_timeout(500)
-    field = dialog.locator(".folha-campo")
+    field = dialog.locator(".dialog-field")
     if "shut" in (field.get_attribute("class") or ""): field.locator(".flabel").click()
     field.locator(".eq-row").first.wait_for()
     check(field.locator(".eq-row").count() == 6 and "Ver mais (2)" in field.inner_text(), f"{tag}: seis folhas e o Ver mais")
@@ -104,9 +104,9 @@ def screen(b, w, h, theme_name, n):
     dialog.get_by_role("button", name="Salvar").click()
     waits(lambda: [x["id"] for x in sheets()] == ["folha4"], f"{tag}: gravou a folha da tarefa")
     # a linha
-    b_ = a.locator(".item button.como")
+    b_ = a.locator(".item button.how-to")
     waits(lambda: b_.count() == 1, f"{tag}: o Como se faz na linha")
-    row = a.locator(".item", has=pg.locator("button.como"))
+    row = a.locator(".item", has=pg.locator("button.how-to"))
     cx = b_.bounding_box(); lx = row.bounding_box()
     check(cx["x"] >= lx["x"] and cx["x"] + cx["width"] <= lx["x"] + lx["width"] and cx["height"] >= 24, f"{tag}: o botão cabe na linha ({cx})")
     b_.scroll_into_view_if_needed(); pg.wait_for_timeout(200); photo("lista"); passes("a lista")
@@ -118,7 +118,7 @@ def screen(b, w, h, theme_name, n):
     a.evaluate("async (e, nome) => { await e.hass.callWS({ type: 'resolvia/passos/set', entity_id: 'todo.casa', summary: nome, passos: [{ t: 'Varrer antes', f: false }, { t: 'Torcer bem o pano', f: false }] }); await e._loadSteps(); }", name)
     pg.wait_for_timeout(300)
     row.locator("[data-abre]").click(); dialog.wait_for(); pg.wait_for_timeout(300)
-    check(dialog.locator(".como-btn").inner_text().strip() == "Como se faz", f"{tag}: o botão na janela Passos")
+    check(dialog.locator(".how-to-btn").inner_text().strip() == "Como se faz", f"{tag}: o botão na janela Passos")
     photo("passos"); passes("a janela Passos")
     dialog.locator("[aria-label='Fechar']").click(); pg.wait_for_timeout(300)
     a.evaluate("async (e, nome) => { await e.hass.callWS({ type: 'resolvia/passos/set', entity_id: 'todo.casa', summary: nome, passos: [] }); await e._loadSteps(); }", name)
@@ -128,7 +128,7 @@ def screen(b, w, h, theme_name, n):
     if "shut" in (field.get_attribute("class") or ""): field.locator(".flabel").click()
     field.locator(".eq-sel .icon-btn").click(); pg.wait_for_timeout(200)
     dialog.get_by_role("button", name="Salvar").click()
-    waits(lambda: sheets() == [] and a.locator(".item button.como").count() == 0, f"{tag}: tirou a folha, e o botão saiu")
+    waits(lambda: sheets() == [] and a.locator(".item button.how-to").count() == 0, f"{tag}: tirou a folha, e o botão saiu")
     if n == 2:  # o MemorIA parou
         ANSWERS["sim"] = False
         pg.goto(URL); pg.wait_for_timeout(21000)

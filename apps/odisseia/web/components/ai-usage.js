@@ -12,7 +12,7 @@ import { aiName } from "./voice.js";
 const USAGE_TYPE = { conversa: 'Conversa por chat', foto: 'Conversa por chat com foto', pesquisa: 'Conversa por chat e pesquisa na internet', novidades: 'Novidades dos jogos', mensagem: 'Títulos da mensagem colada', foto_titulos: 'Títulos da foto', historico: 'Colunas do histórico importado', voz: 'Passar a fala para texto' };
 const USAGE_RES_PT = { ok: '', cota: 'Recusado pelo limite', formato: 'Resposta que não deu para ler', erro: 'Com erro' };  // «cota» vira «limite»
 const thousandTokens = n => n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.', ',')} mil` : String(Math.round(n || 0));
-export const USAGE_APP = { grade: 'uso-tiles', quadro: 'uso-tile', rotulo: 'uk', nota: 'nota uso-nota', dobra: 'uso-ult uso-onde', mil: thousandTokens, toque: d => ({ 'data-a': 'uso-dia', 'data-v': d }),
+export const USAGE_APP = { grade: 'usage-tiles', quadro: 'usage-tile', rotulo: 'uk', nota: 'note-text usage-remark', dobra: 'usage-last usage-where', mil: thousandTokens, toque: d => ({ 'data-a': 'uso-dia', 'data-v': d }),
   ic: n => ic({ seta: 'chev', relogio: 'clock', info: 'info', carteira: 'wallet' }[n], 'ic-s') };
 function monthCost(u) {
   const v = [u.hoje, u.semana, u.mes].map(t => (t && t.custo_usd) || 0);

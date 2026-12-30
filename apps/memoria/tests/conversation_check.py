@@ -134,23 +134,23 @@ with sync_playwright() as p:
         # Editar perguntas has 20 more models; a tap puts one in the list (and it leaves the models)
         sheet.locator(".chat-quick .chat-ed-open").click()
         pg.wait_for_timeout(200)
-        mods = [t.strip() for t in sheet.locator(".chat-ed-modelo").all_inner_texts()]
+        mods = [t.strip() for t in sheet.locator(".chat-ed-template").all_inner_texts()]
         check(len(mods) == 20 and not set(mods) & set(qk), f"{tag}: 20 models beyond the ready ones ({len(mods)})")
-        check(sheet.locator(".chat-ed-mais").inner_text().strip() == "Mais perguntas (20)", f"{tag}: Mais perguntas (20)")
-        check(sheet.locator('.chat-ed-dobra[data-dobra="prontas"]').inner_text().strip().startswith("Perguntas prontas ("), f"{tag}: Perguntas prontas with the count")
-        n0 = sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-modelo)").count()
-        sheet.locator(".chat-ed-modelo").first.click()
+        check(sheet.locator(".chat-ed-more").inner_text().strip() == "Mais perguntas (20)", f"{tag}: Mais perguntas (20)")
+        check(sheet.locator('.chat-ed-fold[data-fold="prontas"]').inner_text().strip().startswith("Perguntas prontas ("), f"{tag}: Perguntas prontas with the count")
+        n0 = sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template)").count()
+        sheet.locator(".chat-ed-template").first.click()
         pg.wait_for_timeout(150)
-        check(sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-modelo)").count() == n0 + 1 and sheet.locator(".chat-ed-modelo").count() == 19, f"{tag}: a tap on a model puts it in the list")
+        check(sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template)").count() == n0 + 1 and sheet.locator(".chat-ed-template").count() == 19, f"{tag}: a tap on a model puts it in the list")
         # A tap on a question changes it; Perguntas prontas and Mais perguntas fold by the title
-        txt = sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-modelo) > .chat-ed-txt").first
+        txt = sheet.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template) > .chat-ed-txt").first
         txt.fill("Pergunta mudada?")
         txt.press("Enter")
         check(txt.input_value() == "Pergunta mudada?", f"{tag}: a question changed in place")
-        sheet.locator('.chat-ed-dobra[data-dobra="mais"]').click()
+        sheet.locator('.chat-ed-fold[data-fold="mais"]').click()
         pg.wait_for_timeout(150)
-        check(sheet.locator(".chat-ed-modelo").count() == 0 and sheet.locator('.chat-ed-dobra[data-dobra="mais"]').get_attribute("aria-expanded") == "false", f"{tag}: Mais perguntas closes")
-        sheet.locator('.chat-ed-dobra[data-dobra="mais"]').click()
+        check(sheet.locator(".chat-ed-template").count() == 0 and sheet.locator('.chat-ed-fold[data-fold="mais"]').get_attribute("aria-expanded") == "false", f"{tag}: Mais perguntas closes")
+        sheet.locator('.chat-ed-fold[data-fold="mais"]').click()
         pg.wait_for_timeout(150)
         pg.screenshot(path=str(SHOTS / f"conversa-modelos-{scheme}-{w}.png"))
         sheet.locator(".chat-ed-acts .btn.outline").click()  # Padrão: back to the app's
@@ -203,9 +203,9 @@ with sync_playwright() as p:
         check(sheet.locator(".chat-file .chat-pdf").count() == 1 and sheet.locator(".chat-file-n").inner_text().strip() == "ata.pdf", f"{tag}: the PDF chosen, before sending")
         sheet.locator(".chat-send").click()
         pg.wait_for_timeout(1300)
-        file = [t.strip() for t in sheet.locator(".chat-msg.me .chat-arq").all_inner_texts()]
+        file = [t.strip() for t in sheet.locator(".chat-msg.me .chat-attached").all_inner_texts()]
         check(file == ["ata.pdf"] and sheet.locator(".chat-file").count() == 0, f"{tag}: the PDF goes with the message, its name in it ({file})")
-        check("o arquivo" in sheet.locator(".chat-msg.ia .chat-bubble").last.inner_text(), f"{tag}: and the AI answers about it")
+        check("o arquivo" in sheet.locator(".chat-msg.ai-mark .chat-bubble").last.inner_text(), f"{tag}: and the AI answers about it")
         # Ctrl+V: a photo or a PDF in the clipboard goes like the clip; a text goes to the box
         PASTE = """async (tipos) => {
           const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect(0, 0, 8, 8);
@@ -225,7 +225,7 @@ with sync_playwright() as p:
                 break
             pg.wait_for_timeout(150)
         pg.wait_for_timeout(200)
-        check(sheet.locator(".chat-file").count() == 2 and sheet.locator(".chat-file .chat-pdf").count() == 1 and sheet.locator(".chat-mais").count() == 1, f"{tag}: the photo and the PDF, with Adicionar mais")
+        check(sheet.locator(".chat-file").count() == 2 and sheet.locator(".chat-file .chat-pdf").count() == 1 and sheet.locator(".chat-more").count() == 1, f"{tag}: the photo and the PDF, with Adicionar mais")
         for _ in range(2):
             sheet.locator(".chat-file .icon-btn").first.click()
             pg.wait_for_timeout(200)
@@ -270,14 +270,14 @@ with sync_playwright() as p:
         # ---- Usar IA off: everything that uses the AI is gone
         a.evaluate("(el) => el._go('/config')")
         pg.wait_for_timeout(500)
-        heads = [h.strip() for h in a.locator("[role=tabpanel] .mais-head h2").all_inner_texts()]
+        heads = [h.strip() for h in a.locator("[role=tabpanel] .more-head h2").all_inner_texts()]
         check(heads == ["InventarIA", "CorrerIA", "IA", "Memória da IA", "Falar", "Uso da IA", "Sensores no Home Assistant"], f"{tag}: Integrações in the order of the family ({heads})")
         sw = a.locator(".ai-switch input[role=switch]")
         check(sw.is_checked(), f"{tag}: Usar IA on")
         pg.screenshot(path=str(SHOTS / f"integracoes-ia-{scheme}-{w}.png"))
         sw.click()
         pg.wait_for_timeout(500)
-        heads = [h.strip() for h in a.locator("[role=tabpanel] .mais-head h2").all_inner_texts()]
+        heads = [h.strip() for h in a.locator("[role=tabpanel] .more-head h2").all_inner_texts()]
         check(heads == ["InventarIA", "CorrerIA", "IA", "Sensores no Home Assistant"] and a.locator("#leitura-ia select").count() == 0, f"{tag}: off: only the switch, no Uso da IA; CorrerIA stays ({heads})")
         check(tops(a) == [], f"{tag}: off: no Conversar, no Falar ({tops(a)})")
         pg.screenshot(path=str(SHOTS / f"integracoes-ia-desligada-{scheme}-{w}.png"))
@@ -311,7 +311,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(900)
     a.locator(".mic-top:not(.chat-top):visible").first.click()
     pg.wait_for_timeout(1600)
-    m = a.locator(".sheet").evaluate("""(s) => { const r = s.getBoundingClientRect(); const m = s.getRootNode().querySelector('main'); const p = m ? m.getBoundingClientRect() : { left: 0, right: innerWidth }; return { w: Math.round(r.width), esq: Math.round(r.left - p.left), dir: Math.round(p.right - r.right), corta: s.scrollWidth > s.clientWidth + 1, falar: s.classList.contains('falar'), larga: s.classList.contains('larga') }; }""")
+    m = a.locator(".sheet").evaluate("""(s) => { const r = s.getBoundingClientRect(); const m = s.getRootNode().querySelector('main'); const p = m ? m.getBoundingClientRect() : { left: 0, right: innerWidth }; return { w: Math.round(r.width), esq: Math.round(r.left - p.left), dir: Math.round(p.right - r.right), corta: s.scrollWidth > s.clientWidth + 1, falar: s.classList.contains('speak'), larga: s.classList.contains('is-wide') }; }""")
     check(m["falar"] and not m["larga"] and 300 <= m["w"] <= 440 and abs(m["esq"] - m["dir"]) <= 2 and not m["corta"], f"1280px: Falar até 440 px, no meio da área ao lado da barra, nada cortado ({m})")
     pg.screenshot(path=str(SHOTS / "falar-1280.png"))
     a.locator(".sheet .icon-btn[aria-label=Fechar]").first.click()

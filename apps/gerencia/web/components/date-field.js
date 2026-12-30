@@ -40,7 +40,7 @@ export function dateField(id, label, value, turnsOn, op = {}) {
   DC[id] = Object.assign(DC[id] && JSON.stringify(DC[id].liga) === JSON.stringify(turnsOn) ? { mes: DC[id].mes, meses: DC[id].meses } : {}, { rotulo: label, liga: turnsOn, tipo: op.tipo || 'futuro', min: op.min || '', max: op.max || '', opcional: !!op.opcional, ajuda: op.ajuda || '' });
   // op.dobra: fecha pelo título, como os outros campos; fechado, a data (ou Sem data) ao lado
   const val = op.dobra ? html`<span class="fl-val">· ${/^\d{4}-\d{2}-\d{2}$/.test(value || '') ? shortDate(value) : 'Sem data'}</span>` : '';
-  return html`<div class="campo dc${op.dobra ? ' dobra-c' : ''}" data-dobra=${op.dobra || nothing} data-dc="${id}" ${renderAtEnd(dcBody(id, value))}><div class="lbl" id="${id}-l">${label}${val}</div></div>`;
+  return html`<div class="form-field date-choice${op.dobra ? ' fold-c' : ''}" data-fold=${op.dobra || nothing} data-dc="${id}" ${renderAtEnd(dcBody(id, value))}><div class="lbl" id="${id}-l">${label}${val}</div></div>`;
 }
 function dcBody(id, value) {
   const o = DC[id], v = /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : '';
@@ -48,10 +48,10 @@ function dcBody(id, value) {
   const at = dateShortcuts(o.tipo).filter(([, x]) => inside(x)), fast = at.some(([, x]) => x === v);
   const another = v && !fast;
   return html`<input type="hidden" id="${id}" ${attrs(o.liga)} data-dcv value=${live(v)}>
-    <div class="chips dc-ch" role="group" aria-labelledby="${id}-l">${at.map(([t, x]) => html`<button type="button" class="chip${x === v ? ' on' : ''}" aria-pressed="${x === v}" data-a="dc" data-id="${id}" data-v="${x}">${ic('calendar-days', 'ic-s')}${t}</button>`)}
-      <button type="button" class="chip dc-outra${another ? ' on' : ''}" aria-pressed="${another}" aria-expanded="${!!o.mes}" data-a="dc-cal" data-id="${id}">${ic('calendar', 'ic-s')}<span>${another ? shortDate(v) : 'Outra data'}</span></button>
+    <div class="chips date-choice-ch" role="group" aria-labelledby="${id}-l">${at.map(([t, x]) => html`<button type="button" class="chip${x === v ? ' on' : ''}" aria-pressed="${x === v}" data-a="dc" data-id="${id}" data-v="${x}">${ic('calendar-days', 'ic-s')}${t}</button>`)}
+      <button type="button" class="chip date-choice-other${another ? ' on' : ''}" aria-pressed="${another}" aria-expanded="${!!o.mes}" data-a="dc-cal" data-id="${id}">${ic('calendar', 'ic-s')}<span>${another ? shortDate(v) : 'Outra data'}</span></button>
       ${o.opcional && v ? html`<button type="button" class="chip" data-a="dc" data-id="${id}" data-v="">${ic('x', 'ic-s')}<span>Sem data</span></button>` : ''}</div>
-    ${o.mes ? dcMonth(id, v) : ''}${o.ajuda ? html`<div class="ajuda">${o.ajuda}</div>` : ''}`;
+    ${o.mes ? dcMonth(id, v) : ''}${o.ajuda ? html`<div class="help-text">${o.ajuda}</div>` : ''}`;
 }
 // o mês (ou, tocando no nome, os meses do ano): domingo primeiro, como nos calendários do Brasil
 function dcMonth(id, v) {
@@ -61,8 +61,8 @@ function dcMonth(id, v) {
   if (o.meses) {
     const ok = k => (!o.max || `${y}-${String(k + 1).padStart(2, '0')}-01` <= o.max) && (!o.min || iso(new Date(y, k + 1, 0)) >= o.min);
     return html`<div class="cal" role="group" aria-label="Escolher o mês">
-      <div class="cal-cab">${nav(-12, 'Ano anterior', !o.min || +o.min.slice(0, 4) < y)}<button type="button" class="cal-tit" data-a="dc-meses" data-id="${id}" aria-label="Voltar aos dias">${y}</button>${nav(12, 'Próximo ano', !o.max || +o.max.slice(0, 4) > y)}</div>
-      <div class="cal-meses">${MONTHS.map((t, k) => { const ym = `${y}-${String(k + 1).padStart(2, '0')}`; return html`<button type="button" class="cal-m${ym === monthOf(v) && v ? ' on' : ''}${ym === hj.slice(0, 7) ? ' hoje' : ''}" data-a="dc-ir" data-id="${id}" data-v="${ym}" ?disabled=${!ok(k)}>${t}</button>`; })}</div></div>`;
+      <div class="cal-header">${nav(-12, 'Ano anterior', !o.min || +o.min.slice(0, 4) < y)}<button type="button" class="cal-heading" data-a="dc-meses" data-id="${id}" aria-label="Voltar aos dias">${y}</button>${nav(12, 'Próximo ano', !o.max || +o.max.slice(0, 4) > y)}</div>
+      <div class="cal-month-list">${MONTHS.map((t, k) => { const ym = `${y}-${String(k + 1).padStart(2, '0')}`; return html`<button type="button" class="cal-m${ym === monthOf(v) && v ? ' on' : ''}${ym === hj.slice(0, 7) ? ' hoje' : ''}" data-a="dc-ir" data-id="${id}" data-v="${ym}" ?disabled=${!ok(k)}>${t}</button>`; })}</div></div>`;
   }
   const prim = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), cels = [];
   for (let i = 0; i < prim.getDay(); i++) cels.push(html`<span></span>`);
@@ -72,8 +72,8 @@ function dcMonth(id, v) {
   }
   const before = iso(addDays(prim, -1)), after = iso(new Date(y, m, 1));
   return html`<div class="cal" role="group" aria-label="Escolher a data">
-    <div class="cal-cab">${nav(-1, 'Mês anterior', !o.min || before >= o.min)}<button type="button" class="cal-tit" data-a="dc-meses" data-id="${id}" aria-live="polite" aria-label="${LONG_MONTHS[m - 1]} de ${y}: escolher o mês">${LONG_MONTHS[m - 1][0].toUpperCase() + LONG_MONTHS[m - 1].slice(1)} de ${y}</button>${nav(1, 'Próximo mês', !o.max || after <= o.max)}</div>
-    <div class="cal-grade">${START_DAYS.map(t => html`<span class="cal-s" aria-hidden="true">${t}</span>`)}${cels}</div></div>`;
+    <div class="cal-header">${nav(-1, 'Mês anterior', !o.min || before >= o.min)}<button type="button" class="cal-heading" data-a="dc-meses" data-id="${id}" aria-live="polite" aria-label="${LONG_MONTHS[m - 1]} de ${y}: escolher o mês">${LONG_MONTHS[m - 1][0].toUpperCase() + LONG_MONTHS[m - 1].slice(1)} de ${y}</button>${nav(1, 'Próximo mês', !o.max || after <= o.max)}</div>
+    <div class="cal-day-grid">${START_DAYS.map(t => html`<span class="cal-s" aria-hidden="true">${t}</span>`)}${cels}</div></div>`;
 }
 // redesenha só o campo (o resto da janela fica como está)
 export function dcRender(id) {
@@ -85,7 +85,7 @@ export function dcRender(id) {
 }
 // o foco fica no campo de data depois de redesenhar: no dia escolhido do mês aberto, ou no botão escolhido
 export function dcFocus(id) {
-  const b = document.querySelector(`[data-dc="${id}"] .cal-d.on, [data-dc="${id}"] .cal-m.on, [data-dc="${id}"] .cal-tit, [data-dc="${id}"] .chip.on`) || document.querySelector(`[data-dc="${id}"] .dc-outra`);
+  const b = document.querySelector(`[data-dc="${id}"] .cal-d.on, [data-dc="${id}"] .cal-m.on, [data-dc="${id}"] .cal-heading, [data-dc="${id}"] .chip.on`) || document.querySelector(`[data-dc="${id}"] .date-choice-other`);
   if (b) b.focus({ preventScroll: true });
 }
 // escolher uma data: o valor vai para o campo escondido (o "input" de sempre) e o mês fecha

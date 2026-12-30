@@ -38,7 +38,7 @@ OVER = """(el) => {
   if (document.documentElement.scrollWidth > W) bad.push("page " + document.documentElement.scrollWidth);
   return bad.slice(0, 4);
 }"""
-SHEETS = "(el) => [...el.renderRoot.querySelectorAll('.folha .label')].map((x) => x.textContent.trim())"
+SHEETS = "(el) => [...el.renderRoot.querySelectorAll('.page-sheet .label')].map((x) => x.textContent.trim())"
 NAMES = "(el) => [...el.renderRoot.querySelectorAll('.page .shelf-list .block-row .label')].map((x) => x.textContent.trim())"
 PRESSED = "(el) => [...el.renderRoot.querySelectorAll('.shelf-list .block-row.selr.on .label')].map((x) => x.textContent.trim())"
 BLOCK = "(el) => Object.fromEntries(el._data.blocks.map((b) => [b.name, [b.category || '', b.owner || '']]))"
@@ -46,7 +46,7 @@ OF_ANA = ["Hoje", "Reunião das 10h", "Semana", "Domingo", "Bolo de cenoura", "I
 # A caixinha de cada linha, à vista (24 px, a borda de 2 px, dentro da linha); vazia (sem fundo, o ✓ transparente) ou marcada (cheia na cor do app).
 # Na ponta esquerda, antes do ícone
 MARKS = """(el) => {
-  const h = getComputedStyle(el.renderRoot.querySelector('.root')).getPropertyValue('--mm-cor-app').trim().replace('#', '');
+  const h = getComputedStyle(el.renderRoot.querySelector('.root')).getPropertyValue('--mm-app-color').trim().replace('#', '');
   const app = `rgb(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)})`;
   return [...el.renderRoot.querySelectorAll('.shelf-list .block-row.selr')].map((r) => {
     const m = r.querySelector('.sel-mark');
@@ -82,7 +82,7 @@ with sync_playwright() as p:
 
         # ---- Na primeira vez, no celular, o Filtros e o Agrupar por começam
         # fechados, com o que vale ao lado; um toque abre
-        top = [a.locator(".filters-label"), a.locator("#buscar-agrupar")]
+        top = [a.locator(".filters-label"), a.locator("#fetch-grouping")]
         check([x.get_attribute("aria-expanded") for x in top] == ["false", "false"] and all("·" in x.inner_text() for x in top) and a.locator(".who-filter").count() == 0, f"{tag}: na primeira vez, o Filtros e o Agrupar por fechados, com o que vale ao lado")
         for x in top:
             x.click()
@@ -91,10 +91,10 @@ with sync_playwright() as p:
         # ---- as folhas já vêm, sem escrever nada: as dos blocos da Ana e as de todos, da mais nova para a mais antiga
         check(a.evaluate(SHEETS) == OF_ANA, f"{tag}: Folhas mostra as folhas, da mais nova para a mais antiga ({a.evaluate(SHEETS)})")
         check(a.locator(".sel-head .sel-n").inner_text().strip() == "6 folhas" and a.locator("[data-sel-start]").count() == 0, f"{tag}: quantas são, sem o Selecionar")
-        hint = a.locator(".folha .hint").first.text_content()
+        hint = a.locator(".page-sheet .hint").first.text_content()
         check(hint.startswith("Diário · "), f"{tag}: o bloco e o dia embaixo do nome ({hint})")
-        tile = a.locator(".folha .tile").first.evaluate("t => [getComputedStyle(t).backgroundColor, t.querySelectorAll('svg').length]")
-        other = a.locator(".folha .tile").nth(1).evaluate("t => getComputedStyle(t).backgroundColor")
+        tile = a.locator(".page-sheet .tile").first.evaluate("t => [getComputedStyle(t).backgroundColor, t.querySelectorAll('svg').length]")
+        other = a.locator(".page-sheet .tile").nth(1).evaluate("t => getComputedStyle(t).backgroundColor")
         check(tile[1] == 1 and tile[0] != other, f"{tag}: o ícone na cor do bloco de cada uma ({tile}, {other})")
         check(a.evaluate(OVER) == [], f"{tag}: inside the screen {a.evaluate(OVER)}")
         # Opening the tab does not focus the field (the keyboard of the phone stays down), as in ResolvIA
@@ -113,19 +113,19 @@ with sync_playwright() as p:
         # as palavras em qualquer ordem, com o pedaço achado e a marca só no resultado
         field.fill("outubro ORCAMENTO")
         pg.wait_for_timeout(500)
-        did_find = a.locator(".folha").evaluate_all("(l) => l.map((x) => [x.querySelector('.label').textContent.trim(), [...x.querySelectorAll('mark')].map((m) => m.textContent)])")
+        did_find = a.locator(".page-sheet").evaluate_all("(l) => l.map((x) => [x.querySelector('.label').textContent.trim(), [...x.querySelectorAll('mark')].map((m) => m.textContent)])")
         check(did_find == [["Reunião das 10h", ["Orçamento", "outubro"]], ["Semana", ["orçamento", "outubro"]]], f"{tag}: as palavras em qualquer ordem, marcadas no pedaço achado ({did_find})")
         check(a.locator(".sel-head .sel-n").inner_text().strip() == "2 folhas encontradas", f"{tag}: quantas achou")
-        check(" · " in a.locator(".folha .trecho").first.inner_text(), f"{tag}: as linhas do pedaço separadas por « · » ({a.locator('.folha .trecho').first.inner_text()!r})")
+        check(" · " in a.locator(".page-sheet .excerpt").first.inner_text(), f"{tag}: as linhas do pedaço separadas por « · » ({a.locator('.page-sheet .excerpt').first.inner_text()!r})")
         field.fill("folhas")
         pg.wait_for_timeout(500)
-        check(pg.evaluate("() => !CSS.highlights.has('busca-rapida') || CSS.highlights.get('busca-rapida').size === 0"), f"{tag}: nada marcado fora dos resultados (o Filtros, a contagem)")
+        check(pg.evaluate("() => !CSS.highlights.has('search-quick') || CSS.highlights.get('search-quick').size === 0"), f"{tag}: nada marcado fora dos resultados (o Filtros, a contagem)")
         check("Nada com esse nome. Tente outra palavra." in a.locator(".page").inner_text(), f"{tag}: nada achado, com o que fazer")
         field.fill("")
         pg.wait_for_timeout(300)
 
         # ---- um toque abre a folha, no bloco dela; o Voltar traz a lista
-        a.locator(".folha", has_text="Bolo de cenoura").click()
+        a.locator(".page-sheet", has_text="Bolo de cenoura").click()
         pg.wait_for_timeout(500)
         where = a.evaluate("(el) => [el._view().name, el._view().id, el._page(el._pad.page).text.split('\\n')[0]]")
         check(where == ["block", "ideias00001", "Bolo de cenoura"], f"{tag}: um toque abre a folha ({where})")
@@ -142,16 +142,16 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
         every_one = a.evaluate(SHEETS)
         check(every_one[-2:] == ["Mala", "Roteiro da serra"] and len(every_one) == 10, f"{tag}: Incluir arquivados: as do bloco arquivado, no fim ({every_one})")
-        check(a.locator(".folha", has_text="Mala").locator(".hint").last.inner_text().strip().endswith("arquivado"), f"{tag}: e a linha diz que está arquivado")
+        check(a.locator(".page-sheet", has_text="Mala").locator(".hint").last.inner_text().strip().endswith("arquivado"), f"{tag}: e a linha diz que está arquivado")
         # ---- A categoria nos Filtros, como em Blocos
-        cats = [t.strip() for t in a.locator(".filtros .cat-filter .pick").all_inner_texts()]
+        cats = [t.strip() for t in a.locator(".filters .cat-filter .pick").all_inner_texts()]
         check(cats[0] == "Todas" and len(cats) >= 3, f"{tag}: the categories in Filtros ({cats})")
-        a.locator(".filtros .cat-filter .pick").nth(1).click()
+        a.locator(".filters .cat-filter .pick").nth(1).click()
         pg.wait_for_timeout(300)
         after = a.evaluate(SHEETS)
         check(sorted(after) == sorted(["Hoje", "Domingo", "Treino A — peito e tríceps", "Treino B — costas e bíceps"]), f"{tag}: a category: only the sheets of its blocks ({after})")
         check(pg.evaluate("() => localStorage.getItem('memoria.buscar.categoria')") not in (None, '""'), f"{tag}: kept on the device")
-        a.locator(".filtros .cat-filter .pick", has_text="Todas").click()
+        a.locator(".filters .cat-filter .pick", has_text="Todas").click()
         pg.wait_for_timeout(300)
         check(a.evaluate(SHEETS) == every_one, f"{tag}: Todas: all again")
         # ---- Filtros fecha e abre De quem e Incluir arquivados; fechado fica guardado e diz o que está valendo
@@ -182,26 +182,26 @@ with sync_playwright() as p:
 
         # ----: o Agrupar por no cartão do Filtros, os grupos em cartões e o Abrir tudo e o Fechar tudo ao lado da busca.
         # Das folhas; de início o Nenhum, com as mais novas da casa em cima
-        sec = a.locator(".panel.alto-lista .agrupar-seg button")
+        sec = a.locator(".panel.upper-list .grouping-seg button")
         ops = [t.strip() for t in sec.all_inner_texts()]
-        check(ops[-1] == "Nenhum" and len(ops) >= 2 and a.locator(".agrupar-seg button.on").inner_text().strip() == "Nenhum", f"{tag}: Agrupar por no cartão do Filtros, no Nenhum de início ({ops})")
+        check(ops[-1] == "Nenhum" and len(ops) >= 2 and a.locator(".grouping-seg button.on").inner_text().strip() == "Nenhum", f"{tag}: Agrupar por no cartão do Filtros, no Nenhum de início ({ops})")
         # Com o Nenhum, as folhas num cartão só, e o Abrir tudo à vista
-        check(a.locator(".shelf-grp").count() == 1 and a.locator(".busca-linha > .dobrar-tudo:not([hidden])").count() == 1, f"{tag}: o Nenhum num cartão só, com o Abrir tudo")
-        a.locator(".agrupar-seg button", has_text="Categoria").click()
+        check(a.locator(".shelf-grp").count() == 1 and a.locator(".search-line > .fold-all-button:not([hidden])").count() == 1, f"{tag}: o Nenhum num cartão só, com o Abrir tudo")
+        a.locator(".grouping-seg button", has_text="Categoria").click()
         pg.wait_for_timeout(300)
-        groups = a.locator(".shelf-grp").evaluate_all("(g) => g.map((x) => [x.querySelector('.grp-h b').textContent, x.querySelector('.grp-n').textContent, x.querySelectorAll('.folha').length])")
+        groups = a.locator(".shelf-grp").evaluate_all("(g) => g.map((x) => [x.querySelector('.grp-h b').textContent, x.querySelector('.grp-n').textContent, x.querySelectorAll('.page-sheet').length])")
         check(groups == [["Pessoal", "2 folhas", 2], ["Trabalho", "2 folhas", 2], ["Sem categoria", "2 folhas", 2]], f"{tag}: agrupado por Categoria, cada grupo num cartão com quantas folhas ({groups})")
         # O Abrir tudo e o Fechar tudo na linha da busca, à direita do campo, à vista também com um grupo só
-        dt = a.locator(".busca-linha > .dobrar-tudo")
-        check(dt.is_visible() and a.locator(".sel-head > .dobrar-tudo").count() == 0, f"{tag}: o Abrir tudo e o Fechar tudo ao lado do Procurar")
-        d, c = dt.bounding_box(), a.locator(".busca-linha .search-box").bounding_box()
+        dt = a.locator(".search-line > .fold-all-button")
+        check(dt.is_visible() and a.locator(".sel-head > .fold-all-button").count() == 0, f"{tag}: o Abrir tudo e o Fechar tudo ao lado do Procurar")
+        d, c = dt.bounding_box(), a.locator(".search-line .search-box").bounding_box()
         check(d["x"] >= c["x"] + c["width"] - 1, f"{tag}: à direita do campo ({d}, {c})")
         dt.click()
         pg.wait_for_timeout(400)
-        check(a.locator(".folha").count() == 0 and a.locator(".shelf-grp").count() == 3, f"{tag}: o Fechar tudo fecha os grupos")
+        check(a.locator(".page-sheet").count() == 0 and a.locator(".shelf-grp").count() == 3, f"{tag}: o Fechar tudo fecha os grupos")
         dt.click()
         pg.wait_for_timeout(400)
-        check(a.locator(".folha").count() == 6, f"{tag}: e o Abrir tudo abre")
+        check(a.locator(".page-sheet").count() == 6, f"{tag}: e o Abrir tudo abre")
         sec.filter(has_text="Nenhum").click()
         pg.wait_for_timeout(300)
 
@@ -251,8 +251,8 @@ with sync_playwright() as p:
         heads = [t.strip() for t in sheet.locator(".flabel").all_inner_texts()]
         check(heads == ["Categoria", "De quem é"], f"{tag}: Categoria and De quem é ({heads})")
         # Os dois campos fecham, e o Fechar tudo no alto da janela: no cabeçalho, antes do X, sem a linha fina embaixo
-        dt = sheet.locator(".sheet-head > .dobrar-tudo.dt-cab")
-        check(dt.count() == 1 and dt.is_visible() and sheet.locator(".field.dobravel").count() == 2 and sheet.locator(".dt-janela").count() == 0, f"{tag}: 1.74.2: o Abrir tudo e o Fechar tudo no Alterar")
+        dt = sheet.locator(".sheet-head > .fold-all-button.dt-header")
+        check(dt.count() == 1 and dt.is_visible() and sheet.locator(".field.foldable").count() == 2 and sheet.locator(".dt-window").count() == 0, f"{tag}: 1.74.2: o Abrir tudo e o Fechar tudo no Alterar")
         dt.click()
         pg.wait_for_timeout(250)
         vals = [x.get_attribute("data-val") for x in sheet.locator(".field.shut > .flabel").all()]
@@ -326,11 +326,11 @@ with sync_playwright() as p:
     a.evaluate(MANY_F)
     a.evaluate("(el) => el._go('/buscar')")
     pg.wait_for_timeout(700)
-    check(a.locator(".sel-head .sel-n").inner_text().strip() == "1.234 folhas" and a.locator(".folha").count() == 200, f"a conta é a de todas, com as primeiras 200 desenhadas ({a.locator('.sel-head .sel-n').inner_text()}, {a.locator('.folha').count()})")
+    check(a.locator(".sel-head .sel-n").inner_text().strip() == "1.234 folhas" and a.locator(".page-sheet").count() == 200, f"a conta é a de todas, com as primeiras 200 desenhadas ({a.locator('.sel-head .sel-n').inner_text()}, {a.locator('.page-sheet').count()})")
     check(not a.locator(".page").get_by_text("Ver mais").count(), "sem o botão Ver mais")
     SCROLLS = """(el, passo) => new Promise((ok) => {
       const main = el.renderRoot.querySelector('main');
-      const linhas = () => [...el.renderRoot.querySelectorAll('.folha')];
+      const linhas = () => [...el.renderRoot.querySelectorAll('.page-sheet')];
       let pulo = 0, n = 0;
       const anda = () => {
         const v = linhas().find((x) => x.getBoundingClientRect().bottom > 120);
@@ -383,9 +383,9 @@ with sync_playwright() as p:
     field = a.locator(".page .search-box input")
     WHERE = """() => { let x = document.activeElement;
       while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement;
-      const l = x.closest('.bl-linha, .folha');
+      const l = x.closest('.bl-line, .page-sheet');
       const nome = l && l.querySelector('.label');
-      return [x.matches('.page .search-box input, .page .busca-rapida input') ? 'busca' : x.classList.contains('lapis') ? 'lápis' : x.classList.contains('folha') ? 'folha' : x.classList.contains('block-row') ? 'bloco' : x.localName, nome ? nome.textContent.trim() : '']; }"""
+      return [x.matches('.page .search-box input, .page .search-quick input') ? 'busca' : x.classList.contains('pencil') ? 'lápis' : x.classList.contains('page-sheet') ? 'folha' : x.classList.contains('block-row') ? 'bloco' : x.localName, nome ? nome.textContent.trim() : '']; }"""
 
     def squeeze(*key_names):
         for t in key_names:
@@ -395,10 +395,10 @@ with sync_playwright() as p:
 
     field.fill("i")
     pg.wait_for_timeout(400)
-    everything = [["folha", t.strip()] for t in a.locator(".page .folha .label").all_text_contents()]
+    everything = [["folha", t.strip()] for t in a.locator(".page .page-sheet .label").all_text_contents()]
     check(len(everything) >= 5, f"Folhas achou várias ({len(everything)})")
     field.focus()
-    columns = a.locator(".page .folha").evaluate_all("(l) => l.map((x) => Math.round(x.getBoundingClientRect().left))")
+    columns = a.locator(".page .page-sheet").evaluate_all("(l) => l.map((x) => Math.round(x.getBoundingClientRect().left))")
     check(len(set(columns)) == 2 and [squeeze("ArrowDown") for _ in everything] == everything, "da busca, a seta para baixo passa por todas as folhas achadas, também em duas colunas")
     pg.screenshot(path=str(SHOTS / "buscar-setas.png"))
     check(squeeze("Home") == everything[0] and squeeze("End") == everything[-1], "o Home e o End, na primeira e na última")
@@ -413,13 +413,13 @@ with sync_playwright() as p:
     # em Blocos, em Lista: também o lápis de cada linha
     a.evaluate("(el) => { el._go('/blocos'); el._setShelfView('lista'); }")
     pg.wait_for_timeout(500)
-    field = a.locator(".page .busca-rapida input")
+    field = a.locator(".page .search-quick input")
     field.fill("i")
     pg.wait_for_timeout(500)
-    blocks = [["bloco", t.strip()] for t in a.locator(".page .bl-linha .label").all_text_contents()]
+    blocks = [["bloco", t.strip()] for t in a.locator(".page .bl-line .label").all_text_contents()]
     field.focus()
     check(len(blocks) >= 2 and squeeze("ArrowDown") == blocks[0] and squeeze("ArrowRight") == ["lápis", blocks[0][1]] and squeeze("ArrowLeft") == blocks[0], f"em Blocos, para o lado, o lápis do mesmo bloco, e de volta ({blocks})")
-    brands = pg.evaluate("() => [...(CSS.highlights.get('busca-rapida') || [])].map((r) => !!r.startContainer.parentElement.closest('.alto-lista, .sel-head'))")
+    brands = pg.evaluate("() => [...(CSS.highlights.get('search-quick') || [])].map((r) => !!r.startContainer.parentElement.closest('.upper-list, .sel-head'))")
     check(len(brands) > 0 and not any(brands), f"o que se procura marcado só nos resultados, e não no Filtros ({brands})")
     # a lista comprida pelo teclado: a seta passa das 200, e o End vai à última de todas
     a.evaluate(MANY_F)
@@ -433,7 +433,7 @@ with sync_playwright() as p:
     for i in range(224):
         pg.keyboard.press("ArrowDown")
         if i == 180:  # com a rolagem suave, a lista chega um pouco depois das setas: espera entrarem as seguintes
-            a.locator(".folha").nth(230).wait_for(state="attached")
+            a.locator(".page-sheet").nth(230).wait_for(state="attached")
     pg.wait_for_timeout(400)
     where = pg.evaluate(WHERE)
     check(where == ["folha", "Folha 224"], f"a seta para baixo segue além das 200 primeiras ({where})")

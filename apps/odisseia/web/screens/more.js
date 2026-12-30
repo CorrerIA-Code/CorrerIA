@@ -26,10 +26,10 @@ export const MORE = [['pesquisas', 'ir-pesquisas', 'sparkles', 'Pesquisas da IA'
   ['relatorio', 'ir-relatorio', 'relatorio', 'Relatório', 'Os gráficos, os gêneros, as plataformas e os títulos, em PDF.'],
   ['config', 'ir-config', 'ajustes', 'Configurações', 'Integrações, dados, aparência e opções.'], ['sobre', 'sobre', 'info', 'Sobre', 'CorrerIA Code, os módulos e o GitHub.']];
 export function moreScreen() {
-  const row = ([k, a, iconName, title, txt]) => html`<button class="linha" data-a="${a}" data-tela="${k}"><span class="rot-ic">${ic(iconName)}</span><span class="linha-t"><b>${title}</b><small>${txt}</small></span>${ic('chev', 'ic-s chev')}</button>`;
+  const row = ([k, a, iconName, title, txt]) => html`<button class="line" data-a="${a}" data-screen="${k}"><span class="rot-ic">${ic(iconName)}</span><span class="line-t"><b>${title}</b><small>${txt}</small></span>${ic('chev', 'ic-s chev')}</button>`;
   const side = withSide() ? sideScreens() : new Set(navItems().map(([k]) => k));
-  return html`${top('Mais')}<section class="card linha-card">${MORE.filter(([k]) => !side.has(k) && (k !== 'pesquisas' || newsActive()) && (k !== 'biblioteca' || libraryOn())).map(row)}</section>
-      <p class="mais-ver"><b>Odisse<span class="ia">IA</span></b><small>v${S.e.versao} · ${WHAT_IT_IS}</small></p>`;  // O nome, a versão e o que o app é (a linha dele no Sobre)
+  return html`${top('Mais')}<section class="card line-card">${MORE.filter(([k]) => !side.has(k) && (k !== 'pesquisas' || newsActive()) && (k !== 'biblioteca' || libraryOn())).map(row)}</section>
+      <p class="more-see"><b>Odisse<span class="ai-mark">IA</span></b><small>v${S.e.versao} · ${WHAT_IT_IS}</small></p>`;  // O nome, a versão e o que o app é (a linha dele no Sobre)
 }
 /* ----------: Mais › Pesquisas da IA › Novidades, a seção Novidades na ficha do jogo e, em Opções, as Novidades dos jogos ("E na tela de config
    poder definir a cada x tempo receber alerta as novidades e quem recebe"). O modelo é o das Novidades do InventarIA: o que a IA achou fica no
@@ -62,7 +62,7 @@ export function configScreen() {
   const integrations = () => chunks([correrIACard(), iaCard(), S.e.ajustes.ia ? chunks([memoryCard(), speakCard(), usageCard()]) : '', l.some(isTV) ? chunks([tmdbCard(), omdbCard(), outflowsCard()]) : '', l.includes('jogo') ? igdbCard() : '', l.includes('livro') ? chunks([cardGB(), kindleCard()]) : '', storeCards(), sensorsCard()]);
   const everyOne = noAccent(bq('config')) || S.cfgTodas;  // Procurando, os cartões de todas as abas (e no Abrir tudo e no Fechar tudo)
   const body = everyOne ? [integrations(), dataTab(), appearanceTab(), optionsTab()] : S.aba === 'dados' ? dataTab() : S.aba === 'aparencia' ? appearanceTab() : S.aba === 'opcoes' ? optionsTab() : integrations();
-  return html`${top('Configurações', 'Mais')}${searchField('config', 'Procurar nas configurações', FOLD_ALL)}${everyOne ? '' : tabs}<div class="cfg-grade">${body}</div>`;
+  return html`${top('Configurações', 'Mais')}${searchField('config', 'Procurar nas configurações', FOLD_ALL)}${everyOne ? '' : tabs}<div class="cfg-grid">${body}</div>`;
 }
 const WHAT_IT_IS = 'Filmes, séries, jogos e livros, e onde assistir.';  // A mesma linha no Mais e no Sobre
 export const ABOUT = { este: 'odisseia', versao: () => S.e.versao, icones: { clapperboard: 'play' }, ic: k => html`<span class="rot-ic" aria-hidden="true">${ic(k)}</span>`, fora: ic('external-link', 'sb-ext') };
@@ -76,12 +76,12 @@ function loadVersions() {
 function versionCard() {
   loadVersions();
   const V = S.versoes || [];
-  return !V.length ? '' : card('versao', 'megaphone', 'Novidades da versão', versionsHtml(V, { aberta: S.versoesAbertas, botao: { id: 'versoes-l', 'data-a': 'versoes-dobra' }, icone: ic('archive-restore', 'ic-s'), seta: ic('chev', 'ic-s seta') }));
+  return !V.length ? '' : card('versao', 'megaphone', 'Novidades da versão', versionsHtml(V, { aberta: S.versoesAbertas, botao: { id: 'versions-l', 'data-a': 'versoes-dobra' }, icone: ic('archive-restore', 'ic-s'), seta: ic('chev', 'ic-s arrow') }));
 }
 export function aboutScreen() {
-  return html`${top('Sobre', 'Mais')}<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>
-      <div class="sobre-topo"><span class="sb-raio" aria-hidden="true">${ic('zap')}</span>
-        <h2 class="sb-nome">Correr<span>IA</span> Code</h2><p class="sb-oque">desenvolvimento de softwares</p><p class="sb-lema">Feito na correria, rodado pela IA.</p></div>
+  return html`${top('Sobre', 'Mais')}<div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>
+      <div class="about-top"><span class="sb-bolt" aria-hidden="true">${ic('zap')}</span>
+        <h2 class="sb-name">Correr<span>IA</span> Code</h2><p class="sb-what">desenvolvimento de softwares</p><p class="sb-motto">Feito na correria, rodado pela IA.</p></div>
       ${versionCard()}
       ${card('porque', 'hourglass', 'Por que CorrerIA?', html`<p class="sb-txt">${ABOUT_WHY}</p>`)}
       ${card('apps', 'layers', 'Os módulos', aboutApps())}

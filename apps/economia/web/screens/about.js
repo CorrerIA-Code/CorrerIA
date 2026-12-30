@@ -8,7 +8,7 @@ import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { priceTogether } from "./stores.js";
 
-$('versaoTxt').textContent = VERSION ? 'v' + VERSION : 'exemplo';
+$('version-txt').textContent = VERSION ? 'v' + VERSION : 'exemplo';
 var IC_ABOUT = {
   zap:desenhoSvg(icons.ZAP),
   hourglass:desenhoSvg(icons.HOURGLASS),
@@ -32,11 +32,11 @@ function externalLink(href, body, cls){ return html`<a class="${cls}" href="${hr
 function aboutHdr(id, ic, t){ return html`<div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${svgOver(ic)}</span>${t}</h2></div>`; }
 var NEWS_ITEMS = null;
 function renderAbout(){
-  draw(html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas=".panel.dobra > .sec-head .fold-btn" data-escopo="#mp-sobre" data-min="1" hidden></button></div><div
-    class="sobre-topo"><span class="sb-raio" aria-hidden="true">${svgOver('zap')}</span><h2
-    class="sb-nome">Correr<span>IA</span> Code</h2><p class="sb-oque">desenvolvimento de softwares</p><p class="sb-lema">Feito na correria, rodado pela IA.</p></div>${
+  draw(html`<div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas=".panel.fold > .sec-head .fold-btn" data-escopo="#mp-sobre" data-min="1" hidden></button></div><div
+    class="about-top"><span class="sb-bolt" aria-hidden="true">${svgOver('zap')}</span><h2
+    class="sb-name">Correr<span>IA</span> Code</h2><p class="sb-what">desenvolvimento de softwares</p><p class="sb-motto">Feito na correria, rodado pela IA.</p></div>${
     NEWS_ITEMS && NEWS_ITEMS.length ? html`<section class="panel" id="novidades" aria-labelledby="h-novidades">${aboutHdr('h-novidades', 'megafone', 'Novidades da versão')}<div
-      >${versionsHtml(NEWS_ITEMS, {todas:true, botao:{id:'novAntes'}, icone:svgOver('antes')})}</div></section>` : ''}<section
+      >${versionsHtml(NEWS_ITEMS, {todas:true, botao:{id:'news-before-list'}, icone:svgOver('antes')})}</div></section>` : ''}<section
     class="panel" id="por-que" aria-labelledby="h-porque">${aboutHdr('h-porque', 'hourglass', 'Por que CorrerIA?')}<p
     class="sb-txt">${ABOUT_WHY}</p></section><section
     class="panel" id="os-apps" aria-labelledby="h-apps">${aboutHdr('h-apps', 'layers', 'Os módulos')}${
@@ -57,8 +57,8 @@ export function loadsNews(){
   }).catch(function(){ NEWS_ITEMS = null; });  // sem resposta: pede de novo na próxima vez
 }
 $('mp-sobre').addEventListener('click', function(e){
-  var b = e.target.closest('#novAntes'); if (!b) return;
+  var b = e.target.closest('#news-before-list'); if (!b) return;
   window.semPular.segurar(b);
-  b.setAttribute('aria-expanded', String(!b.parentNode.classList.toggle('fechado')));
+  b.setAttribute('aria-expanded', String(!b.parentNode.classList.toggle('is-closed')));
   window.semPular.acertar();
 });

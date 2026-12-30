@@ -106,7 +106,7 @@ describe("the app in a page: what it does after drawing", () => {
   it("the titles of the cards fold and unfold by a touch or Enter, and the device remembers", async () => {
     const app = await build();
     const root = app.renderRoot;
-    const heads = root.querySelectorAll(".panel.dobra > .fold-head");
+    const heads = root.querySelectorAll(".panel.fold > .fold-head");
     assert.ok(heads.length >= 2, `the cards of the Agora fold (${heads.length}): ${dbg(app)}`);
     for (const h of heads) {
       assert.equal(h.getAttribute("role"), "button");
@@ -116,11 +116,11 @@ describe("the app in a page: what it does after drawing", () => {
     const h = heads[0];
     h.click();
     assert.equal(h.getAttribute("aria-expanded"), "false");
-    assert.ok(h.parentElement.classList.contains("fechada"));
+    assert.ok(h.parentElement.classList.contains("folded"));
     const key = JSON.parse(kept["cronologia-fechadas"])[0];
     assert.ok(key, "kept in the device");
     draw(app);
-    const again = root.querySelectorAll(".panel.dobra > .fold-head")[0];
+    const again = root.querySelectorAll(".panel.fold > .fold-head")[0];
     assert.equal(again.getAttribute("aria-expanded"), "false", "drawn again: still closed");
     const ev = pg.evento("keydown", again, { key: "Enter" });
     assert.ok(ev.defaultPrevented);
@@ -134,9 +134,9 @@ describe("the app in a page: what it does after drawing", () => {
     const app = await build();
     app._openForm({});
     const root = draw(app);
-    const fields = root.querySelectorAll(".sheet .field.dobravel");
+    const fields = root.querySelectorAll(".sheet .field.foldable");
     assert.ok(fields.length >= 2, `the fields of the new event fold (${fields.length})`);
-    assert.equal(root.querySelector(".sheet .field > .ev-title-input")?.parentElement.classList.contains("dobravel") ?? false, false, "the Título does not fold");
+    assert.equal(root.querySelector(".sheet .field > .ev-title-input")?.parentElement.classList.contains("foldable") ?? false, false, "the Título does not fold");
     const lab = fields[0].querySelector(":scope > .flabel, :scope > .flabel-row");
     assert.ok(lab.querySelector("svg.lbl-ic") || lab.querySelector(".flabel > svg") || lab.querySelector("svg"), "the title has its icon");
     pg.evento("click", lab.matches(".flabel") ? lab : lab.querySelector(".flabel"));
@@ -153,10 +153,10 @@ describe("the app in a page: what it does after drawing", () => {
     const app = await build();
     app._openForm({});
     app._setForm({ details: true });
-    const closed = () => draw(app).querySelectorAll(".sheet .field.dobravel.shut").map((c) => c.querySelector(".flabel").textContent.trim().replace(/\s*[·].*$/, ""));
+    const closed = () => draw(app).querySelectorAll(".sheet .field.foldable.shut").map((c) => c.querySelector(".flabel").textContent.trim().replace(/\s*[·].*$/, ""));
     assert.deepEqual(closed(), ["Começa", "Horário", "Repete", "Observações"]);
     // aberto de novo, o aparelho guarda só os nomes novos
-    app._toggleFold(app.renderRoot.querySelectorAll(".sheet .field.dobravel.shut")[0].querySelector(".flabel"), true);
+    app._toggleFold(app.renderRoot.querySelectorAll(".sheet .field.foldable.shut")[0].querySelector(".flabel"), true);
     assert.deepEqual(JSON.parse(kept["cronologia-campos"]).sort(), ["Horário", "Observaçõe", "Repete"]);
     delete kept["cronologia-campos"];
     app._closeSheet();

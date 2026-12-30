@@ -31,13 +31,13 @@ async def the_stops():
     d = home(items, [{"produto": "Arroz", "qtd": 3}, {"produto": "Feijão"}, {"produto": "Sabão", "qtd": 2}, {"produto": "Vela"}, {"produto": "Pilha"}, {"produto": "Colírio", "qtd": 2}, {"produto": "Luva"}], roteiro={"paradas": 3, "escopo": "tudo"})
     async with screen(**d) as (pg, _api):
         await pg.evaluate("() => { T.goTo('roteiro'); T.renderItinerary(); }")
-        r = await pg.evaluate(CLEAN, "#rotRes")
+        r = await pg.evaluate(CLEAN, "#route-result")
         check("em 1 parada + pedido online" in r and "Com 2 paradas" not in r, f"duas lojas pelo mesmo preço: fica a que resolve numa parada ({r})")
         check("3 × Arroz" in r and "R$ 30,00" in r and "2 × Sabão" in r and "R$ 6,00 c/ frete" in r and "R$ 3,00 + frete" in r and "chega em 4 dias" in r, f"a quantidade em cada linha ({r})")
         check("Sem preço em nenhuma loja2 itens2 × ColírioLuva" in r.replace("\n", ""), f"os sem preço, com a quantidade ({r})")
         # só o que se compra pela internet: sem sair de casa
-        r = await pg.evaluate("""() => { const l = T.state.lista; T.state.lista = l.filter((i) => ['Vela', 'Pilha'].includes(i.produto)); T.renderItinerary(); const a = txt('#rotRes');
-          T.state.categorias = ['mercados', 'farmacias']; T.renderItinerary(); const b = txt('#rotRes'); T.state.categorias = ['mercados', 'farmacias', 'online'];
+        r = await pg.evaluate("""() => { const l = T.state.lista; T.state.lista = l.filter((i) => ['Vela', 'Pilha'].includes(i.produto)); T.renderItinerary(); const a = txt('#route-result');
+          T.state.categorias = ['mercados', 'farmacias']; T.renderItinerary(); const b = txt('#route-result'); T.state.categorias = ['mercados', 'farmacias', 'online'];
           T.state.lista = l; T.renderItinerary(); return [a, b]; }""")
         check("sem sair de casa" in r[0] and "Abrir rota" not in r[0] and r[1].startswith("Os preços aparecem depois"), f"só pela internet; e com o Online desligado ({r})")
         # o texto do Mandar a lista: com o que foi achado e o que ficou sem preço
@@ -51,14 +51,14 @@ async def the_order():
     d = home(items, roteiro={"paradas": 2, "escopo": "tudo"})
     km = {"azul": {"km": 1.2, "min": 4}, "verde": {"km": 30, "min": 65}}
     async with screen(responses={"GET api/rotas": (200, {"ligado": True, "lojas": km})}, **d) as (pg, api):
-        names = "() => [...document.querySelectorAll('#rotRes .parada-h b')].map((b) => b.textContent)"
+        names = "() => [...document.querySelectorAll('#route-result .stop-h b')].map((b) => b.textContent)"
         for response, sentence in (((500, {}), ""), ((200, {"ordem": [], "erro": "O Google não respondeu."}), "O Google não respondeu."), ((None, {}), ""), ((200, {"ordem": ["verde"], "km": 9, "min": 20}), "")):
             api.responses["POST api/rotas/roteiro"] = response
-            r = await pg.evaluate("""async () => { T.ROUTE_ROT = {}; T.ROUTES_ERROR = ''; T.goTo('roteiro'); T.loadsRoutes(); await quieto(); await ate(() => T.ROUTES_ENABLED); T.renderItinerary(); await quieto(); await dorme(80); T.renderItinerary(); return txt('#rotRes').replace(/\\u00a0/g, ' '); }""")
+            r = await pg.evaluate("""async () => { T.ROUTE_ROT = {}; T.ROUTES_ERROR = ''; T.goTo('roteiro'); T.loadsRoutes(); await quieto(); await ate(() => T.ROUTES_ENABLED); T.renderItinerary(); await quieto(); await dorme(80); T.renderItinerary(); return txt('#route-result').replace(/\\u00a0/g, ' '); }""")
             check(await pg.evaluate(names) == ["Mercado Azul", "Mercado Verde"] and sentence in r and "Ordem pelo Google" not in r, f"a ordem do Google não veio ({response[0]}): da mais perto ({r})")
         check("1,2 km · 4 min de carro" in r and "30,0 km · 1 h 05 de carro" in r, f"a distância de carro ({r})")
         api.responses["POST api/rotas/roteiro"] = (200, {"ordem": ["verde", "azul"], "km": 31, "min": 60})
-        r = await pg.evaluate("""async () => { T.ROUTE_ROT = {}; T.renderItinerary(); await quieto(); await dorme(80); return txt('#rotRes').replace(/\\u00a0/g, ' '); }""")
+        r = await pg.evaluate("""async () => { T.ROUTE_ROT = {}; T.renderItinerary(); await quieto(); await dorme(80); return txt('#route-result').replace(/\\u00a0/g, ' '); }""")
         check(await pg.evaluate(names) == ["Mercado Verde", "Mercado Azul"] and "Ordem pelo Google, de carro: 31,0 km e 1 h, ida e volta." in r, f"a ordem do Google ({r})")
         check(await pg.evaluate("() => T.cartTxt('rosa')") == "", "a loja sem rota")
 
@@ -73,7 +73,7 @@ async def the_cart():
                  ({"loja": "Mercado Azul", "retirada": {}, "entrega": {}}, ["No siteR$ 0,00", "Retirar: grátis · Entregar: grátis"])]
         for response, sentences in cases:
             api.responses["POST api/carrinho"] = (200, response)
-            r = await pg.evaluate("async () => { document.querySelector('[data-carrinho]').click(); await ate(() => T.DLG); const t = [txt('#jnTit'), txt('#jnCorpo').replace(/\\u00a0/g, ' ')]; T.closeDialog(); await quieto(); return t; }")
+            r = await pg.evaluate("async () => { document.querySelector('[data-carrinho]').click(); await ate(() => T.DLG); const t = [txt('#jnTit'), txt('#window-body').replace(/\\u00a0/g, ' ')]; T.closeDialog(); await quieto(); return t; }")
             check(r[0] == "Carrinho no Mercado Azul" and all(f in r[1] for f in sentences), f"o carrinho no site ({r})")
         for response, sentence in (((502, {}), "O site da loja não respondeu. Tente de novo."), ((502, {"erro": "O carrinho mudou."}), "O carrinho mudou."), ((None, {}), "Sem conexão com o Home Assistant. Tente de novo.")):
             api.responses["POST api/carrinho"] = response
@@ -95,21 +95,21 @@ async def the_limit():
         await pg.evaluate("async () => { T.goTo('roteiro'); T.loadsRepeatSources(); await quieto(); await ate(() => T.consOf('Vela')); }")
         for expense, sentence, foot in cases:
             api.responses["GET api/limite"] = lim(expense)
-            r = await pg.evaluate("async (g) => { await ate(() => !T.LIM_REQUESTING); T.asksLimit(true); await ate(() => T.LIM && T.LIM.gasto === g); T.renderItinerary(); return txt('#rotLimite').replace(/\\u00a0/g, ' '); }", expense)
+            r = await pg.evaluate("async (g) => { await ate(() => !T.LIM_REQUESTING); T.asksLimit(true); await ate(() => T.LIM && T.LIM.gasto === g); T.renderItinerary(); return txt('#route-limit').replace(/\\u00a0/g, ' '); }", expense)
             check(sentence in r.replace("/2026", ""), f"o limite, com {expense} gastos ({r})")
             if foot:
-                r = await pg.evaluate("async () => { el('rotDepois').click(); await ate(() => T.DLG); el('depFim').dispatchEvent(new MouseEvent('click', {bubbles: true})); return [txt('#cpTot').replace(/\\u00a0/g, ' '), el('depFim').disabled, [...document.querySelectorAll('#jnCorpo [role=checkbox]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim())]; }")
+                r = await pg.evaluate("async () => { el('route-later').click(); await ate(() => T.DLG); el('dep-end').dispatchEvent(new MouseEvent('click', {bubbles: true})); return [txt('#purchase-tot').replace(/\\u00a0/g, ' '), el('dep-end').disabled, [...document.querySelectorAll('#window-body [role=checkbox]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim())]; }")
                 check(foot in r[0] and r[1] is True, f"o pé da janela ({r})")
                 if expense < 850:
                     await pg.evaluate("async () => { T.closeDialog(); await quieto(); }")
         # a ordem: primeiro o que ainda dura mais, depois o que não se sabe, no fim o que já acabou
         check([x.split("Dura")[0].split("2 uni")[0].strip()[:4] for x in r[2]] == ["Arro", "Vela", "Pilh", "Feij"] and "2 unidadesDura mais 20 dias" in r[2][0] and "Dura mais 5 dias" in r[2][1] and "Dura" not in r[2][2] and "Já acabou" in r[2][3], f"o que pode esperar vem primeiro ({r[2]})")
-        r = await pg.evaluate("""async () => { const bs = [...document.querySelectorAll('#jnCorpo [role=checkbox]')]; bs[0].click(); bs[1].click(); const pe = txt('#cpTot').replace(/\\u00a0/g, ' '); const m = await aviso(() => el('depFim').click()); return [pe, m, T.state.lista.map((i) => i.produto)]; }""")
+        r = await pg.evaluate("""async () => { const bs = [...document.querySelectorAll('#window-body [role=checkbox]')]; bs[0].click(); bs[1].click(); const pe = txt('#purchase-tot').replace(/\\u00a0/g, ' '); const m = await aviso(() => el('dep-end').click()); return [pe, m, T.state.lista.map((i) => i.produto)]; }""")
         check(r[1] == "2 itens saíram da lista" and r[2] == ["Feijão", "Pilha", "Pomada da Ana", "Luva", "Balde"], f"o Deixar para depois tira os escolhidos ({r})")
-        r = await pg.evaluate("async () => { el('rotDepois').click(); await ate(() => T.DLG); document.querySelector('#jnCorpo [role=checkbox]').click(); return await aviso(() => el('depFim').click()); }")
+        r = await pg.evaluate("async () => { el('route-later').click(); await ate(() => T.DLG); document.querySelector('#window-body [role=checkbox]').click(); return await aviso(() => el('dep-end').click()); }")
         check(r == "1 item saiu da lista", f"e um só ({r})")
         # sobrou só a farmácia: o limite do mercado não aparece
-        r = await pg.evaluate("() => { T.state.lista = T.state.lista.filter((i) => i.produto === 'Pomada da Ana'); T.renderItinerary(); const a = !!el('rotLimite'); T.openLater(); return [a, !!T.DLG]; }")
+        r = await pg.evaluate("() => { T.state.lista = T.state.lista.filter((i) => i.produto === 'Pomada da Ana'); T.renderItinerary(); const a = !!el('route-limit'); T.openLater(); return [a, !!T.DLG]; }")
         check(r == [False, False], f"só a farmácia: nada do limite do mercado ({r})")
 
 
@@ -120,8 +120,8 @@ async def the_purchase():
       TRAVAS.push(t); if (PEDE === 'nao') no(new Error('recusado')); else if (PEDE === 'ok') ok(t); else window.DEPOIS = () => ok(t); })}}); })()"""
     async with screen(init=init, **home(items, item_list)) as (pg, _api):
         await pg.evaluate("() => { T.goTo('roteiro'); T.renderItinerary(); }")
-        r = await pg.evaluate("""async () => { document.querySelector('[data-comprar]').click(); await ate(() => T.DLG); await dorme(50); el('cpLista').dispatchEvent(new MouseEvent('click', {bubbles: true}));
-          return [[...document.querySelectorAll('.cp-l')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim().replace(/\\u00a0/g, ' ')), TRAVAS.length, txt('#cpTot').replace(/\\u00a0/g, ' ')]; }""")
+        r = await pg.evaluate("""async () => { document.querySelector('[data-comprar]').click(); await ate(() => T.DLG); await dorme(50); el('purchase-list').dispatchEvent(new MouseEvent('click', {bubbles: true}));
+          return [[...document.querySelectorAll('.purchase-l')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim().replace(/\\u00a0/g, ' ')), TRAVAS.length, txt('#purchase-tot').replace(/\\u00a0/g, ' ')]; }""")
         rows = [x.replace("\xa0", " ") for x in r[0]]
         check(any("Compensa levar" in x for x in rows) and any("3 unidades" in x and "sem preço" in x for x in rows) and r[2] == "R$ 0,00no carrinho · faltam 3" and r[1] == 1, f"a lista da loja, com a dica e o sem preço; a tela fica acesa ({r})")
         # voltar para o app: a trava que ainda vale não é pedida de novo; a que o navegador soltou é
@@ -129,20 +129,20 @@ async def the_purchase():
           PEDE = 'depois'; TRAVAS[1].released = true; v(); T.closeDialog(); await quieto(); await dorme(60); DEPOIS(); await dorme(30); return [a, b, TRAVAS.map((t) => t.released), T.LIT]; }""")
         check(r == [1, 2, [True, True, True], None], f"a trava da tela: uma por vez, e a que chega depois de fechar é solta ({r})")
         # recusada: o vídeo mudo no lugar; fechada antes da recusa, nada
-        r = await pg.evaluate("""async () => { PEDE = 'nao'; const abre = async () => { document.querySelector('[data-comprar]').click(); await ate(() => T.DLG); }; await abre(); await ate(() => document.querySelector('video.tela-acesa')); const a = !!document.querySelector('video.tela-acesa');
-          document.dispatchEvent(new Event('visibilitychange')); const b = document.querySelectorAll('video.tela-acesa').length; T.closeDialog(); await quieto(); await dorme(60); const c = document.querySelectorAll('video.tela-acesa').length;
-          T.screenOn(true); T.screenOn(false); await dorme(30); const d = document.querySelectorAll('video.tela-acesa').length;
-          const cs = HTMLCanvasElement.prototype.captureStream; HTMLCanvasElement.prototype.captureStream = () => { throw new Error('sem vídeo'); }; T.screenOn(true); await dorme(30); const e = document.querySelectorAll('video.tela-acesa').length; T.screenOn(false); HTMLCanvasElement.prototype.captureStream = cs; PEDE = 'ok'; return [a, b, c, d, e]; }""")
+        r = await pg.evaluate("""async () => { PEDE = 'nao'; const abre = async () => { document.querySelector('[data-comprar]').click(); await ate(() => T.DLG); }; await abre(); await ate(() => document.querySelector('video.screen-awake')); const a = !!document.querySelector('video.screen-awake');
+          document.dispatchEvent(new Event('visibilitychange')); const b = document.querySelectorAll('video.screen-awake').length; T.closeDialog(); await quieto(); await dorme(60); const c = document.querySelectorAll('video.screen-awake').length;
+          T.screenOn(true); T.screenOn(false); await dorme(30); const d = document.querySelectorAll('video.screen-awake').length;
+          const cs = HTMLCanvasElement.prototype.captureStream; HTMLCanvasElement.prototype.captureStream = () => { throw new Error('sem vídeo'); }; T.screenOn(true); await dorme(30); const e = document.querySelectorAll('video.screen-awake').length; T.screenOn(false); HTMLCanvasElement.prototype.captureStream = cs; PEDE = 'ok'; return [a, b, c, d, e]; }""")
         check(r == [True, 1, 0, 0, 0], f"recusada, o vídeo mudo, que sai ao fechar ({r})")
         # marca um: a compra fica guardada; a loja que saiu das paradas continua à mão
-        r = await pg.evaluate("""async () => { document.querySelector('[data-comprar]').click(); await ate(() => T.DLG); document.querySelector('.cp-l').click(); await dorme(500); T.closeDialog(); await quieto(); await dorme(60); const a = txt('#rotRes [data-comprar]');
+        r = await pg.evaluate("""async () => { document.querySelector('[data-comprar]').click(); await ate(() => T.DLG); document.querySelector('.purchase-l').click(); await dorme(500); T.closeDialog(); await quieto(); await dorme(60); const a = txt('#route-result [data-comprar]');
           T.itemOf('Arroz'); T.D.lista.forEach((i) => { i.precos = i.produto === 'Luva' ? {verde: 3} : {}; i.tamanhos = []; }); T.D.categorias[0].redes = T.D.categorias[0].redes.filter((r) => r.id !== 'azul'); T.indexes(); T.renderItinerary();
-          const b = txt('#rotRes .parada'); document.querySelector('#rotRes [data-comprar="azul"]').click(); await ate(() => T.DLG); return [a, b, txt('#jnTit')]; }""")
+          const b = txt('#route-result .stop'); document.querySelector('#route-result [data-comprar="azul"]').click(); await ate(() => T.DLG); return [a, b, txt('#jnTit')]; }""")
         check(r[0] == "Continuar a compra" and r[1].startswith("Mercado Azul1 item marcado") and r[2] == "Compra em Mercado Azul", f"a compra começada numa loja que saiu ({r})")
-        r = await pg.evaluate("async () => { const m = await aviso(() => el('cpFim').click()); return [m, T.PAID && T.PAID.loja, T.state.lista.filter((i) => (i.compras || []).length).map((i) => i.produto)]; }")
+        r = await pg.evaluate("async () => { const m = await aviso(() => el('purchase-end').click()); return [m, T.PAID && T.PAID.loja, T.state.lista.filter((i) => (i.compras || []).length).map((i) => i.produto)]; }")
         check(len(r[2]) == 1 and r[1] in (None, ""), f"termina a compra de uma loja que saiu ({r})")
         # a lista mudou em outro aparelho: o que está marcado já não está nela
-        r = await pg.evaluate("""async () => { T.renderItinerary(); document.querySelector('#rotRes [data-comprar="verde"]').click(); await ate(() => T.DLG); document.querySelector('.cp-l').click(); T.state.lista = T.state.lista.filter((i) => i.produto !== 'Luva'); el('cpFim').click(); await dorme(50); const a = !!T.DLG; T.closeDialog(); await quieto(); await dorme(500); return a; }""")
+        r = await pg.evaluate("""async () => { T.renderItinerary(); document.querySelector('#route-result [data-comprar="verde"]').click(); await ate(() => T.DLG); document.querySelector('.purchase-l').click(); T.state.lista = T.state.lista.filter((i) => i.produto !== 'Luva'); el('purchase-end').click(); await dorme(50); const a = !!T.DLG; T.closeDialog(); await quieto(); await dorme(500); return a; }""")
         check(r is True, "o marcado saiu da lista: o Terminar não registra nada")
 
 
@@ -159,7 +159,7 @@ async def the_text():
         for f in ("- Arroz: R$ 10,00 (clube, visto em ", "- Frango: R$ 14,00 (similar: Sobrecoxa 1 kg)", "- Sabão: R$ 12,00 (Pacote 2 kg)", "Sem preço nestas lojas\n- Vela"):
             check(f in r, f"no texto: {f!r} ({r})")
         await pg.evaluate("() => { T.goTo('roteiro'); T.renderItinerary(); }")
-        r = await pg.evaluate(CLEAN, "#rotRes")
+        r = await pg.evaluate(CLEAN, "#route-result")
         check("Similar: Sobrecoxa 1 kg" in r and "Pacote 2 kg, o que compensa mais" in r and "Sem preço nas lojas deste roteiro1 item" in r, f"e nas paradas ({r})")
         # copiar sem o clipboard do navegador, e com ele sem deixar
         r = await pg.evaluate("""async () => { Object.defineProperty(navigator, 'clipboard', {configurable: true, value: undefined}); const e0 = document.execCommand, r = [];

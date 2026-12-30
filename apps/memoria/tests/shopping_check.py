@@ -24,10 +24,10 @@ def check(c, label):
 
 
 TEXT = "Bolo da vó\\n☐ 2 xícaras (chá) de leite\\n☐ 3 ovos\\n☑ Farinha de trigo\\n☐ Café\\n☐ 1 lata de leite condensado bem cremoso para a cobertura e o recheio"
-ROWS = """(el) => [...el.renderRoot.querySelectorAll('.compra')].map((l) => [l.querySelector('[role=checkbox]').getAttribute('aria-checked') === 'true',
+ROWS = """(el) => [...el.renderRoot.querySelectorAll('.purchase')].map((l) => [l.querySelector('[role=checkbox]').getAttribute('aria-checked') === 'true',
   l.querySelector('input').value, (l.querySelector('.field-hint') || {textContent: ''}).textContent])"""
 # o círculo no meio do campo; nada passa da largura; entre um item e outro, o mesmo vão
-MEASURE_JS = """(el) => { const s = el.renderRoot.querySelector('.sheet'), l = [...s.querySelectorAll('.compra')], q = (x) => x.getBoundingClientRect();
+MEASURE_JS = """(el) => { const s = el.renderRoot.querySelector('.sheet'), l = [...s.querySelectorAll('.purchase')], q = (x) => x.getBoundingClientRect();
   return {sobra: s.scrollWidth - s.clientWidth, meio: Math.max(...l.map((x) => Math.abs((q(x.querySelector('.sel-mark')).top + q(x.querySelector('.sel-mark')).bottom) / 2 - (q(x.querySelector('input')).top + q(x.querySelector('input')).bottom) / 2))),
     esq: Math.round(q(l[0].querySelector('.sel-mark')).left - q(s.querySelector('.sheet-note')).left), dir: Math.round(q(s.querySelector('.sheet-actions .primary')).right - Math.max(...l.map((x) => q(x.querySelector('input')).right))), altos: [...new Set(l.map((x) => Math.round(q(x.querySelector('input')).height)))],
     letra: getComputedStyle(l[0].querySelector('input')).fontSize, colunas: new Set(l.map((x) => Math.round(q(x).left))).size, pe: Math.round(q(s.querySelector('.sheet-actions .btn')).top - q(l[l.length - 1]).bottom),
@@ -76,7 +76,7 @@ with sync_playwright() as p:
 
         # ---- a janela: cada item com o nome limpo e, embaixo, a linha da folha e o que o EconomIA sabe
         option.click()
-        sheet.locator(".compra").first.wait_for()
+        sheet.locator(".purchase").first.wait_for()
         pg.wait_for_timeout(350)
         has = a.evaluate(ROWS)
         check(has == [[True, "Leite", "2 xícaras (chá) de leite"], [False, "Ovos", "3 ovos · já está na lista"], [False, "Farinha de trigo", ""],
@@ -90,14 +90,14 @@ with sync_playwright() as p:
         pg.screenshot(path=str(SHOTS / f"compras-{w}.png"))
 
         # ---- o círculo e o nome: corrigir marca; sem nenhum marcado, um aviso
-        circle_shape = lambda n: sheet.locator(".compra [role=checkbox]").nth(n)
+        circle_shape = lambda n: sheet.locator(".purchase [role=checkbox]").nth(n)
         circle_shape(0).click()
         circle_shape(4).click()
         by.click()
         pg.wait_for_timeout(200)
-        check(toast() == "Marque pelo menos um item." and sheet.locator(".compra").count() == 5, f"{tag}: sem nada marcado, o aviso")
+        check(toast() == "Marque pelo menos um item." and sheet.locator(".purchase").count() == 5, f"{tag}: sem nada marcado, o aviso")
         circle_shape(0).click()
-        sheet.locator(".compra input").nth(1).fill("Ovos caipiras")
+        sheet.locator(".purchase input").nth(1).fill("Ovos caipiras")
         pg.wait_for_timeout(100)
         check(a.evaluate(ROWS)[1] == [True, "Ovos caipiras", "3 ovos"], f"{tag}: corrigir o nome marca o item")
         by.click()
@@ -111,15 +111,15 @@ with sync_playwright() as p:
         # ---- o EconomIA que não responde: o motivo e o Tentar de novo; ao pôr, a janela fica
         a.evaluate("(el) => { const e = Object.assign(new Error('O EconomIA não respondeu. Espere um pouco e tente de novo.'), {code: 'economia_error'}); el.__saber = el.api.comprasSaber; el.api.comprasSaber = async () => { throw e; }; el.__por = el.api.comprasPor; el.api.comprasPor = async () => { throw e; }; }")
         a.evaluate("(el, id) => el._openShoppingList(id)", pid)
-        sheet.locator(".nao-veio").wait_for()
-        check("O EconomIA não respondeu." in sheet.locator(".nao-veio").inner_text() and sheet.locator(".compra").count() == 0, f"{tag}: sem resposta, o motivo na janela")
+        sheet.locator(".did-not-come").wait_for()
+        check("O EconomIA não respondeu." in sheet.locator(".did-not-come").inner_text() and sheet.locator(".purchase").count() == 0, f"{tag}: sem resposta, o motivo na janela")
         pg.screenshot(path=str(SHOTS / f"compras-erro-{w}.png"))
         a.evaluate("(el) => { el.api.comprasSaber = el.__saber; }")
-        sheet.locator(".nao-veio .btn").click()
-        sheet.locator(".compra").first.wait_for()
+        sheet.locator(".did-not-come .btn").click()
+        sheet.locator(".purchase").first.wait_for()
         by.click()
         pg.wait_for_timeout(400)
-        check(toast().startswith("O EconomIA não respondeu.") and sheet.locator(".compra").count() == 5 and by.is_enabled(), f"{tag}: não deu para pôr: a janela fica como estava")
+        check(toast().startswith("O EconomIA não respondeu.") and sheet.locator(".purchase").count() == 5 and by.is_enabled(), f"{tag}: não deu para pôr: a janela fica como estava")
         a.evaluate("(el) => { el.api.comprasPor = el.__por; }")
         sheet.locator(".sheet-actions .btn.outline").click()
         pg.wait_for_timeout(400)

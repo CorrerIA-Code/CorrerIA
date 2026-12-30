@@ -15,36 +15,36 @@ with sync_playwright() as p:
     pg.set_default_timeout(8000)
     pg.on('pageerror', lambda e: errors.append('PAGEERROR ' + str(e)))
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
-    title = lambda: pg.inner_text('.folha-cab h2') if pg.locator('.folha-cab h2').count() else '(nenhuma)'
+    title = lambda: pg.inner_text('.dialog-header h2') if pg.locator('.dialog-header h2').count() else '(nenhuma)'
     def submit(t):
         pg.fill('#ch-txt', t); pg.press('#ch-txt', 'Enter')
-        pg.wait_for_function("() => !document.querySelector('.ch-pensando')", timeout=10000); pg.wait_for_timeout(200)
+        pg.wait_for_function("() => !document.querySelector('.ch-thinking')", timeout=10000); pg.wait_for_timeout(200)
 
     pg.goto(B); pg.wait_for_timeout(800)
     pg.click('[data-a="carregar-exemplo"]'); pg.wait_for_timeout(1500)
-    is_equal([x.get_attribute('data-a') for x in pg.locator('.cab-topo button:not(.marca)').all()], ['chat', 'falar'], 'o balão ao lado do microfone')
-    pg.click('.cab-topo [data-a="chat"]'); pg.wait_for_timeout(600)
+    is_equal([x.get_attribute('data-a') for x in pg.locator('.header-top button:not(.brand-mark)').all()], ['chat', 'falar'], 'o balão ao lado do microfone')
+    pg.click('.header-top [data-a="chat"]'); pg.wait_for_timeout(600)
     is_equal(title(), 'Conversa', 'abre o chat')
     is_equal(pg.locator('.ch-sug .chip').count(), 6, 'conversa nova com as 6 sugestões (1.79.0)')
     pg.screenshot(path=f'{SP}/shots/chat-vazio.png')
 
     submit('qual o saldo do caixa?')
-    has(pg.locator('.ch-msg.ia .ch-bolha').last.inner_text(), 'O saldo do caixa hoje é', 'responde com os dados do app')
+    has(pg.locator('.ch-msg.ai-mark .ch-bubble').last.inner_text(), 'O saldo do caixa hoje é', 'responde com os dados do app')
 
     n0 = len(get('api/state')['lancamentos'])
     submit('gastei 45 no mercado')
-    has(pg.locator('.ch-acao').last.inner_text(), 'Mercado', 'propõe o lançamento')
+    has(pg.locator('.ch-action').last.inner_text(), 'Mercado', 'propõe o lançamento')
     pg.locator('[data-a="ch-ok"]').last.click(); pg.wait_for_timeout(900)
     d = get('api/state')
     new_item = [l for l in d['lancamentos'] if l['descricao'] == 'Mercado' and l['data'] == date.today().isoformat() and l['valor'] == 45]
     is_equal((len(d['lancamentos']) - n0, len(new_item)), (1, 1), 'Confirmar lança no caixa')
-    is_equal(pg.locator('.ch-feito').last.inner_text().strip(), 'Lançado', 'o cartão fica como lançado')
+    is_equal(pg.locator('.ch-completed').last.inner_text().strip(), 'Lançado', 'o cartão fica como lançado')
 
     light_power = next(l for l in get('api/state')['recorrencias'] if l['id'] == 'r-luz')
     submit(f"paguei a {light_power['descricao'].lower()}, 287,45")
-    has(pg.locator('.ch-acao').last.inner_text(), 'R$ 287,45', 'propõe pagar a conta com o valor dito')
+    has(pg.locator('.ch-action').last.inner_text(), 'R$ 287,45', 'propõe pagar a conta com o valor dito')
     pg.locator('[data-a="ch-editar"]').last.click(); pg.wait_for_timeout(500)
-    is_equal((title(), pg.input_value('#pg-v')), ('Confirmar pagamento', '287,45'), 'Editar abre o Confirmar pagamento')
+    is_equal((title(), pg.input_value('#pay-v')), ('Confirmar pagamento', '287,45'), 'Editar abre o Confirmar pagamento')
     pg.go_back(); pg.wait_for_timeout(400)
     is_equal(title(), 'Conversa', 'Voltar do celular volta para a conversa')
     pg.locator('[data-a="ch-editar"]').last.click(); pg.wait_for_timeout(400)
@@ -60,13 +60,13 @@ with sync_playwright() as p:
     yes(get('api/ia/uso')['today'].get('kinds', {}).get('chat', 0) >= 3, 'conta no uso da IA como conversa')
 
     pg.reload(); pg.wait_for_timeout(1200)
-    pg.click('.cab-topo [data-a="chat"]'); pg.wait_for_timeout(700)
+    pg.click('.header-top [data-a="chat"]'); pg.wait_for_timeout(700)
     is_equal(pg.locator('.ch-msg').count(), 6, 'depois de recarregar, a conversa volta de onde parou')
     is_equal(pg.locator('[data-a="ch-ok"]').count(), 0, 'e o que foi confirmado não pede de novo')
     pg.go_back(); pg.wait_for_timeout(400)
     is_equal(title(), '(nenhuma)', 'Voltar fecha o chat')
 
-    pg.click('.cab-topo [data-a="chat"]'); pg.wait_for_timeout(500)
+    pg.click('.header-top [data-a="chat"]'); pg.wait_for_timeout(500)
     pg.click('[data-a="ch-nova"]'); pg.wait_for_timeout(500)
     is_equal((pg.locator('.ch-msg').count(), get('api/chat')['mensagens']), (0, []), 'Nova conversa recomeça do zero')
     print('ERROS', errors); b.close()

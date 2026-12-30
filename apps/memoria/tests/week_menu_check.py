@@ -25,10 +25,10 @@ def check(c, label):
 
 RECIPES = ["Lasanha\nIngredientes\n3 ovos\n500 g de carne moída\nModo de preparo\nAsse por 40 minutos", "Bolo de fubá\n☐ 2 ovos\n☐ 1 xícara de fubá",
             "Torta de frango com requeijão e milho da Maria Aparecida, a de domingo\n☐ 1 lata de milho"]
-DIALOG = """(el) => { const s = el.renderRoot.querySelector('.sheet'), q = (x) => x.getBoundingClientRect(), bs = [...s.querySelectorAll('.cardapio-dias > .menu-row, .cardapio-folhas > .pick')], b = bs.map(q);
+DIALOG = """(el) => { const s = el.renderRoot.querySelector('.sheet'), q = (x) => x.getBoundingClientRect(), bs = [...s.querySelectorAll('.meal-plan-days > .menu-row, .meal-plan-sheets > .pick')], b = bs.map(q);
   return {sobra: s.scrollWidth - s.clientWidth, colunas: new Set(b.map((x) => Math.round(x.left))).size, larguras: new Set(b.map((x) => Math.round(x.width))).size,
     fora: bs.filter((x) => q(x).right > q(s).right + 0.5 || x.scrollWidth > x.clientWidth + 1).length, altos: b.map((x) => Math.round(x.height)), pe: Math.round(q(s.querySelector('.sheet-actions')).top - Math.max(...b.map((x) => x.bottom)))}; }"""
-PAGE = """(el) => { const m = el.renderRoot.querySelector('main'), c = [...m.querySelectorAll('.cardapio-hoje')], q = (x) => x.getBoundingClientRect(), p = m.querySelector('.pad');
+PAGE = """(el) => { const m = el.renderRoot.querySelector('main'), c = [...m.querySelectorAll('.meal-plan-today')], q = (x) => x.getBoundingClientRect(), p = m.querySelector('.pad');
   return {textos: c.map((x) => x.innerText.trim()), alto: c.map((x) => Math.round(q(x).height)), esq: c.length && Math.round(q(c[0]).left - q(m.querySelector('.page')).left), dir: c.length && Math.round(q(c[c.length - 1]).right - q(m.querySelector('.page')).right),
     vao: p && c.length ? Math.round(q(p).top - q(c[c.length - 1]).bottom) : 0, rola: m.scrollHeight - m.clientHeight, lado: document.documentElement.scrollWidth - innerWidth}; }"""
 
@@ -57,7 +57,7 @@ with sync_playwright() as p:
         # ---- a chave nos Ajustes do bloco: ligada e salva, o botão aparece no bloco
         a.evaluate("(el, id) => el._go('/bloco/' + id)", bid)
         waits()
-        check(a.locator(".cardapio-hoje").count() == 0, f"{tag}: sem a opção, o bloco como sempre")
+        check(a.locator(".meal-plan-today").count() == 0, f"{tag}: sem a opção, o bloco como sempre")
         a.evaluate("(el, id) => el._openBlockSheet(el._block(id))", bid)
         waits()
         a.evaluate("(el) => { const f = el.renderRoot.querySelector('.sheet .block-opts'); if (!f.querySelector('.row')?.offsetHeight) f.querySelector('.flabel').click(); }")
@@ -73,35 +73,35 @@ with sync_playwright() as p:
         check(m["vao"] >= 8, f"{tag}: o vão até a folha ({m['vao']})")
 
         # ---- a semana e a escolha do dia
-        a.locator(".cardapio-hoje").click()
-        sheet.locator(".cardapio-dias").wait_for()
+        a.locator(".meal-plan-today").click()
+        sheet.locator(".meal-plan-days").wait_for()
         waits()
-        days = sheet.locator(".cardapio-dias > .menu-row")
+        days = sheet.locator(".meal-plan-days > .menu-row")
         t = [x.split("\n") for x in days.all_inner_texts()]
         check(len(t) == 7 and t[0] == ["Hoje", "Nada escolhido"] and t[1][0] == "Amanhã", f"{tag}: os 7 dias ({t})")
         check(sheet.locator(".sheet-actions").count() == 0, f"{tag}: sem nada a comprar, sem o Pôr tudo na lista")
         days.nth(0).click()
-        sheet.locator(".cardapio-folhas").wait_for()
+        sheet.locator(".meal-plan-sheets").wait_for()
         waits()
         m = a.evaluate(DIALOG)
         check(m["sobra"] <= 0 and m["fora"] == 0 and m["larguras"] <= 2 and min(m["altos"]) >= 50, f"{tag}: as folhas em botões iguais, nada cortado ({m})")
         check(a.evaluate("(el) => (el.renderRoot.activeElement || {}).tagName === 'INPUT'") == (w >= 1000), f"{tag}: no computador, o cursor já no campo; no celular, nada abre o teclado sozinho")
         pg.screenshot(path=str(SHOTS / f"cardapio-dia-{w}.png"))
-        sheet.locator(".cardapio-folhas .pick", has_text="Lasanha").click()
+        sheet.locator(".meal-plan-sheets .pick", has_text="Lasanha").click()
         waits(600)
         check(days.nth(0).inner_text().split("\n") == ["Hoje", "Lasanha"], f"{tag}: o toque escolhe e volta para a semana")
         days.nth(1).click()
         waits()
-        sheet.locator(".cardapio-outro input").fill("Pizza")
+        sheet.locator(".meal-plan-other input").fill("Pizza")
         sheet.locator(".sheet-actions .btn.primary").click()
         waits(600)
         days.nth(2).click()
         waits()
-        sheet.locator(".cardapio-folhas .pick", has_text="Torta").click()
+        sheet.locator(".meal-plan-sheets .pick", has_text="Torta").click()
         waits(600)
         days.nth(3).click()
         waits()
-        sheet.locator(".cardapio-folhas .pick", has_text="Bolo").click()
+        sheet.locator(".meal-plan-sheets .pick", has_text="Bolo").click()
         waits(600)
         check([x.split("\n")[1] for x in days.all_inner_texts()][:5] == ["Lasanha", "Pizza", RECIPES[2].split("\n")[0], "Bolo de fubá", "Nada escolhido"], f"{tag}: o Outro e as outras folhas")
         m = a.evaluate(DIALOG)
@@ -109,18 +109,18 @@ with sync_playwright() as p:
         pg.screenshot(path=str(SHOTS / f"cardapio-{w}.png"))
         days.nth(1).click()
         waits()
-        check(sheet.locator(".cardapio-outro input").input_value() == "Pizza", f"{tag}: o Outro abre com o que estava")
+        check(sheet.locator(".meal-plan-other input").input_value() == "Pizza", f"{tag}: o Outro abre com o que estava")
         sheet.locator(".sheet-actions .btn", has_text="Cancelar").click()
         waits(500)
 
         # ---- O Usar antes de vencer: a receita que leva o que vence; o toque põe no primeiro dia livre, e o Desfazer tira
-        check(sheet.locator(".usar-antes").count() == 0, f"{tag}: sem nada para vencer, sem o Usar antes de vencer")
+        check(sheet.locator(".use-before").count() == 0, f"{tag}: sem nada para vencer, sem o Usar antes de vencer")
         a.evaluate("""async (el, id) => { const d = (n) => { const x = new Date(Date.now() + n * 86400000); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
           await el.api.savePage({block: id, text: 'Estrogonofe da Maria Aparecida\\n☐ 1 caixa de creme de leite\\n☐ 500 g de peito de frango'});
           await el.api.savePage({block: id, text: 'Sopa de abóbora\\n☐ 1 kg de abóbora'});
           el.api.vencendo = [{nome: 'Creme de leite Lume caixinha 200 g', tambem: [], vence: d(5)}, {nome: 'Pasta de polir Lume', tambem: [], vence: d(2)}, {nome: 'Frango em cubos', tambem: [], vence: d(10)}, {nome: 'Abóbora cabotiá', tambem: [], vence: d(12)}]; await el._readExpiring(); }""", bid)
         waits(500)
-        use = sheet.locator(".usar-antes .menu-row")
+        use = sheet.locator(".use-before .menu-row")
         use.first.scroll_into_view_if_needed()
         waits(200)
         t = [x.split("\n") for x in use.all_inner_texts()]
@@ -137,9 +137,9 @@ with sync_playwright() as p:
 
         # ---- o Pôr tudo na lista: a janela da lista de compras com as receitas somadas
         sheet.locator(".sheet-actions .btn", has_text="Pôr tudo na lista").click()
-        sheet.locator(".compra").first.wait_for()
+        sheet.locator(".purchase").first.wait_for()
         waits()
-        names = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.compra')].map((l) => l.querySelector('input').value)")
+        names = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.purchase')].map((l) => l.querySelector('input').value)")
         check(names == ["Ovos", "Carne moída", "Milho", "Fubá"] and "3 ovos (Lasanha) · 2 ovos (Bolo de fubá)" in sheet.inner_text(), f"{tag}: os ingredientes da semana, um de cada ({names})")
         pg.screenshot(path=str(SHOTS / f"cardapio-compras-{w}.png"))
         sheet.locator(".sheet-actions .btn.primary").click()
@@ -157,7 +157,7 @@ with sync_playwright() as p:
         m = a.evaluate(PAGE)
         check(m["textos"] == ["Hoje: Lasanha"] and m["alto"] == [50] and m["lado"] <= 0 and m["esq"] == -m["dir"] and m["rola"] <= max(was_scrolling, 1), f"{tag}: o Agora diz o de hoje, sem rolar mais do que antes ({m}, antes {was_scrolling})")
         pg.screenshot(path=str(SHOTS / f"cardapio-agora-{w}.png"))
-        a.locator(".cardapio-hoje").click()
+        a.locator(".meal-plan-today").click()
         waits(600)
         check(a.evaluate("(el) => [el._view().id, el._page(el._pad.page).text.split('\\n')[0]]") == [bid, "Lasanha"], f"{tag}: o toque abre a receita")
 

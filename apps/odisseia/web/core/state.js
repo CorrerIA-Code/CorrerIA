@@ -24,7 +24,7 @@ if (DIALOG) {
   H.back = () => floor(-1);
   H.forward = () => floor(1);
   H.go = n => floor(n);  // o app sempre diz o passo
-  document.documentElement.classList.add('janela');
+  document.documentElement.classList.add('window');
 }
 // os avisos só para a página em volta, na mesma origem
 export function notify(newItem, extra) {

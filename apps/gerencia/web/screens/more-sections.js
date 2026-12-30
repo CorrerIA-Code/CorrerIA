@@ -23,10 +23,10 @@ export function moreBanks() {
   let h = doMerge(chunks([moreHeader('bank', 'Bancos'), moreLead('Quem tem conta em cada banco e os cartões, com fechamento e vencimento.')]));
   // O resto fica no Editar banco
   for (const b of d.bancos)
-    h = doMerge(h, html`<button class="banco-row" data-a="banco" data-id="${b.id}"><span class="ini" style="--c:${colorOk(b.cor) || '#B5B9C2'}">${(b.nome || '?').slice(0, 1).toUpperCase()}</span>
+    h = doMerge(h, html`<button class="bank-row" data-a="banco" data-id="${b.id}"><span class="home" style="--c:${colorOk(b.cor) || '#B5B9C2'}">${(b.nome || '?').slice(0, 1).toUpperCase()}</span>
       <div class="op-t"><b>${b.nome}</b></div>${ic('chev', 'chev')}</button>`);
   // O Novo banco só sem nenhum banco
-  h = doMerge(h, (!d.bancos.length) ? html`<button class="btn nova larga pe-banco" data-a="banco">${ic('plus')}Novo banco</button>` : '');
+  h = doMerge(h, (!d.bancos.length) ? html`<button class="btn new-button is-wide footer-bank" data-a="banco">${ic('plus')}Novo banco</button>` : '');
   // Os bancos sugeridos saíram daqui; ficam no Novo banco, embaixo do Nome (bankSuggestions)
   return html`<section class="card" id="bancos">${h}</section>`;
 }
@@ -34,21 +34,21 @@ export function moreBanks() {
 export function bankSuggestions() {
   const has = n => S.d.bancos.some(b => noAccent(b.nome || '') === noAccent(n));
   const sug = bankNames().filter(n => !has(n)).slice(0, 10);
-  return sug.length ? html`<div class="chips banco-sug" role="group" aria-label="Bancos comuns">${sug.map(n => { const on = noAccent(FB.nome || '') === noAccent(n);
+  return sug.length ? html`<div class="chips bank-sug" role="group" aria-label="Bancos comuns">${sug.map(n => { const on = noAccent(FB.nome || '') === noAccent(n);
     return html`<button type="button" class="chip${on ? ' on' : ''}" aria-pressed="${on}" data-a="b-sug" data-v="${n}">${ic('bank', 'ic-s')}${n}</button>`; })}</div>` : '';
 }
 
 /* --------- Caixa: fixos, categorias e dicas */
 export function moreCash() {
   return recurringCard() || html`<section class="card" id="fixos">${moreHeader('repeat', 'Fixos')}${moreLead('Ao lançar, escolha Repetir: Todo mês, Todo ano ou Outro.')}
-    <button class="btn nova larga" data-a="fixo-novo">${ic('plus')}Novo fixo</button></section>`;
+    <button class="btn new-button is-wide" data-a="fixo-novo">${ic('plus')}Novo fixo</button></section>`;
 }
 
 /* --------- Invest: índices de mercado */
 export function moreInvest() {
   const I = S.d.indices;
   const when = I.atualizado_em ? new Date(I.atualizado_em) : null;
-  const st = I.erro ? ['erro', `${asText(I.erro)}. Usando os últimos valores.`]
+  const st = I.erro ? ['error', `${asText(I.erro)}. Usando os últimos valores.`]
     : I.fonte === 'manual' ? ['manual', `Valores digitados à mão${when ? ' em ' + fData(when) : ''}.`]
       : I.fonte === 'bcb' && when ? ['', `Atualizado pelo Banco Central em ${fData(when)} às ${when.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`]
         : ['manual', `Valores de ${I.mes ? monthName(I.mes) : 'partida'}. Toque em Atualizar agora.`];
@@ -57,7 +57,7 @@ export function moreInvest() {
     ${[['cdi', 'CDI', 'Taxa DI, ao ano'], ['selic', 'Selic', 'Meta do Copom, ao ano'], ['ipca', 'IPCA', 'Inflação dos últimos 12 meses'], ['tr', 'TR', 'Taxa referencial, ao mês (poupança)']].map(([k, n, s]) =>
       html`<button class="idx-row" data-a="indice" data-v="${k}"><div><b>${n}</b><span>${s}</span></div><span class="vl">${pct(+I[k] || 0)}%</span>${ic('chev', 'chev')}</button>`)}
     <div class="status ${st[0]}">${st[1]}</div>
-    <button class="btn out pe-status" data-a="indices-atualizar">${ic('refresh')}Atualizar agora</button></section>${opportunitiesCard()}${cashPriceCard()}${moreTipsCard()}`;
+    <button class="btn out footer-status" data-a="indices-atualizar">${ic('refresh')}Atualizar agora</button></section>${opportunitiesCard()}${cashPriceCard()}${moreTipsCard()}`;
 }
 // perda de valor por ano, por categoria: vale para os bens do InventarIA e para os investimentos do tipo Bens (de terceiros, um carro…); em
 // Configurações › Opções, depois de Investimentos
@@ -75,7 +75,7 @@ export function assetLossCard() {
   const dir = (k, v) => { const on = v < 0 === grows(k); return html`<button type="button" class="" data-a="bens-dir" data-k="${k}" data-v="${v}" ${classes({ on })} ${attrs({ 'aria-pressed': on })}>${ic(v < 0 ? 'trend' : 'minus', 'ic-s')}${v < 0 ? 'Valoriza' : 'Perde'}</button>`; };
   return html`<section class="card" id="perda-bens">${moreHeader('car', 'Valor dos bens por ano')}
     ${moreLead('Quanto cada categoria perde ou valoriza por ano.')}
-    <div class="bens-taxas">${cats.map(k => { const t = assetRate(k), n = assetCatName(k); return html`<div class="bens-tx"><span>${n}<small>${brl(value(k), 0)}</small></span>
-      <span class="bens-ctl"><span class="seg tx-dir" role="group" aria-label="${n}: perde ou valoriza">${dir(k, 1)}${dir(k, -1)}</span>
-      <span class="pref mini"><input data-bens-taxa="${k}" inputmode="decimal" .value=${valorVivo(String(Math.abs(t)).replace('.', ','))} aria-label="${grows(k) ? 'Valorização' : 'Perda'} por ano de ${n}, em %"><span>%</span></span></span></div>`; })}</div></section>`;
+    <div class="assets-rates">${cats.map(k => { const t = assetRate(k), n = assetCatName(k); return html`<div class="assets-tx"><span>${n}<small>${brl(value(k), 0)}</small></span>
+      <span class="assets-ctl"><span class="seg tx-right" role="group" aria-label="${n}: perde ou valoriza">${dir(k, 1)}${dir(k, -1)}</span>
+      <span class="prefix mini"><input data-bens-taxa="${k}" inputmode="decimal" .value=${valorVivo(String(Math.abs(t)).replace('.', ','))} aria-label="${grows(k) ? 'Valorização' : 'Perda'} por ano de ${n}, em %"><span>%</span></span></span></div>`; })}</div></section>`;
 }

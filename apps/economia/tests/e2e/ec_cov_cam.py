@@ -38,7 +38,7 @@ FAKE = """() => {
     for (let i = 0; i < m.length; i++) if (m[i] === '1') x.fillRect(40 + i * u, 10, u, 140);
     return cv; };
   window.blob = (cv, tipo = 'image/png') => new Promise((ok) => cv.toBlob(ok, tipo));
-  window.msgCod = () => document.getElementById('codMsg').textContent;
+  window.msgCod = () => document.getElementById('barcode-msg').textContent;
   return true; }"""
 
 
@@ -56,13 +56,13 @@ async def main():
             r = await pg.evaluate("""async () => { const T = ECO_T, f0 = window.fetch;
               window.fetch = (u, o) => String(u).indexOf('produto-por-codigo') >= 0 ? Promise.resolve({json: () => Promise.resolve({ok: false})}) : f0(u, o);
               DET = ['falha', [], [{rawValue: '123'}], [{rawValue: '036000291452'}]]; T.abreCodLeitura && T.abreCodLeitura();
-              T.openCam('codigo'); await dorme(400); const a = !document.getElementById('codCamUI').hidden;
+              T.openCam('codigo'); await dorme(400); const a = !document.getElementById('barcode-cam-ui').hidden;
               for (let i = 0; i < 30 && T.CAM; i++) await dorme(150);
-              window.fetch = f0; return [a, T.CAM, document.getElementById('codNum').value, document.getElementById('codCamUI').hidden]; }""")
+              window.fetch = f0; return [a, T.CAM, document.getElementById('barcode-num').value, document.getElementById('barcode-cam-ui').hidden]; }""")
             check(r == [True, None, "0036000291452", True], f"o leitor do navegador falha, não acha e acha ({r})")
             # o leitor que não abre: a câmera fica, sem ler; o X fecha
             r = await pg.evaluate("""async () => { const T = ECO_T; DET = 'quebra'; T.openCam('codigo'); await dorme(300); const a = !!T.CAM && !T.CAM.timer;
-              document.getElementById('codCamX').click(); T.closeCam(); return [a, T.CAM]; }""")
+              document.getElementById('barcode-cam-x').click(); T.closeCam(); return [a, T.CAM]; }""")
             check(r == [True, None], f"sem o leitor do navegador, a câmera abre; o X fecha ({r})")
             # o Esc e o Voltar com a câmera aberta
             r = await pg.evaluate("""async () => { const T = ECO_T; DET = []; T.openCam('codigo'); await dorme(300);
@@ -71,7 +71,7 @@ async def main():
             check(r == [None, None], f"o Esc e o Voltar fecham ({r})")
             # a câmera recusada e quebrada, nos dois modos
             r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = [];
-              for (const e of ['NotAllowedError', 'NotReadableError']) { CAM_ERRO = e; T.openCam('codigo'); await dorme(80); r.push(msgCod(), document.getElementById('codGal').hidden);
+              for (const e of ['NotAllowedError', 'NotReadableError']) { CAM_ERRO = e; T.openCam('codigo'); await dorme(80); r.push(msgCod(), document.getElementById('barcode-gal').hidden);
                 t.hidden = true; T.openCam('chat'); await dorme(80); r.push(t.textContent); }
               CAM_ERRO = null; return r; }""")
             check(r[0] == "Sem permissão para usar a câmera. Libere a câmera para o app do Home Assistant nas configurações do celular, ou escolha uma foto." and r[1] is False and r[2] == "Sem permissão para usar a câmera. Libere a câmera para o app do Home Assistant nas configurações do celular, ou escolha uma foto.",
@@ -100,33 +100,33 @@ async def main():
 
             # -- a foto da Conversa: o botão antes do vídeo nada faz; depois, a foto vai para os anexos
             r = await pg.evaluate("""async () => { const T = ECO_T; T.CHAT.arqs = []; T.openCam('chat'); await dorme(30);
-              const v = document.getElementById('codVideo'); const w0 = v.videoWidth; if (!w0) document.getElementById('codCamFoto').click();
+              const v = document.getElementById('barcode-video'); const w0 = v.videoWidth; if (!w0) document.getElementById('barcode-cam-photo').click();
               for (let i = 0; i < 20 && !v.videoWidth; i++) await dorme(100);
-              const r = [document.getElementById('codCamUI').classList.contains('livre'), document.getElementById('codCamGal').hidden];
-              document.getElementById('codCamFoto').click(); await dorme(600);
+              const r = [document.getElementById('barcode-cam-ui').classList.contains('is-free'), document.getElementById('barcode-cam-gal').hidden];
+              document.getElementById('barcode-cam-photo').click(); await dorme(600);
               // 1.89.0: a câmera fica aberta para a próxima foto, com quantas; o Pronto fecha
-              r.push(!!T.CAM, document.getElementById('codCamDica').textContent, !document.getElementById('codCamPronto').hidden);
-              document.getElementById('codCamPronto').click(); await dorme(100);
+              r.push(!!T.CAM, document.getElementById('barcode-cam-tip').textContent, !document.getElementById('barcode-cam-ready').hidden);
+              document.getElementById('barcode-cam-ready').click(); await dorme(100);
               r.push(T.CAM, T.CHAT.arqs.map((a) => a.nome)); T.CHAT.arqs = []; T.renderFiles(); return r; }""")
             check(r == [True, True, True, "1 foto. Tire outra ou toque em Pronto.", True, None, ["Foto 1.jpg"]], f"a foto da Conversa ({r})")
             # A sexta foto fecha a câmera sozinha (a conta não espera a foto ser lida)
             r = await pg.evaluate("""async () => { const T = ECO_T; T.CHAT.arqs = [1, 2, 3, 4].map((i) => ({nome: 'F' + i, pdf: false, b64: 'x'}));
-              T.openCam('chat'); const v = document.getElementById('codVideo'); for (let i = 0; i < 20 && !v.videoWidth; i++) await dorme(100);
-              const b = document.getElementById('codCamFoto'); b.click(); const a = !!T.CAM; b.click(); await dorme(600);
+              T.openCam('chat'); const v = document.getElementById('barcode-video'); for (let i = 0; i < 20 && !v.videoWidth; i++) await dorme(100);
+              const b = document.getElementById('barcode-cam-photo'); b.click(); const a = !!T.CAM; b.click(); await dorme(600);
               const r = [a, T.CAM, T.CHAT.arqs.map((x) => x.nome).slice(4)]; T.CHAT.arqs = []; T.renderFiles(); return r; }""")
             check(r == [True, None, ["Foto 5.jpg", "Foto 6.jpg"]], f"a sexta foto fecha a câmera ({r})")
             # a foto do código pela câmera: vai para o leitor
             r = await pg.evaluate("""async () => { const T = ECO_T, l0 = T.readCodePhoto; let lido = null; T.readCodePhoto = (bl) => { lido = bl && bl.type; };
-              DET = []; T.openCam('codigo'); const v = document.getElementById('codVideo'); for (let i = 0; i < 20 && !v.videoWidth; i++) await dorme(100);
-              document.getElementById('codCamFoto').click(); await dorme(500); T.readCodePhoto = l0; return [lido, T.CAM]; }""")
+              DET = []; T.openCam('codigo'); const v = document.getElementById('barcode-video'); for (let i = 0; i < 20 && !v.videoWidth; i++) await dorme(100);
+              document.getElementById('barcode-cam-photo').click(); await dorme(500); T.readCodePhoto = l0; return [lido, T.CAM]; }""")
             check(r == ["image/jpeg", None], f"a foto do código vai para o leitor ({r})")
 
             # -- sem https: a câmera não abre, a galeria sim
             r = await pg.evaluate("""() => { const T = ECO_T, d = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
               Object.defineProperty(navigator, 'mediaDevices', {configurable: true, value: undefined});
-              document.getElementById('codFoto').click(); const r = [msgCod(), document.getElementById('codGal').hidden];
-              Object.defineProperty(navigator, 'mediaDevices', d); DET = []; document.getElementById('codFoto').click();
-              r.push(document.getElementById('codGal').hidden); T.closeCam(); return r; }""")
+              document.getElementById('barcode-by-photo').click(); const r = [msgCod(), document.getElementById('barcode-gal').hidden];
+              Object.defineProperty(navigator, 'mediaDevices', d); DET = []; document.getElementById('barcode-by-photo').click();
+              r.push(document.getElementById('barcode-gal').hidden); T.closeCam(); return r; }""")
             check(r[0] == "" and r[1] is False and r[2] is True, f"sem https ({r})")
 
             # -- a foto do código: o leitor do navegador, o leitor próprio e a imagem que não abre

@@ -67,7 +67,7 @@ test("quando abre: sem os horários da casa, o período sem a hora", () => {
 test("uma casa sem as listas (um arquivo antigo): o relatório vazio, sem quebrar", () => {
   const rep = annotations({}, { now: NOW });
   assert.deepEqual([rep.sections, rep.categories, rep.blocks, rep.total], [[], [], [], 0]);
-  assert.match(reportHtml(rep), /<p class="vazio">O relatório aparece quando houver folhas escritas\.<\/p>/); // Era «Nenhum bloco.»
+  assert.match(reportHtml(rep), /<p class="empty-text">O relatório aparece quando houver folhas escritas\.<\/p>/); // Era «Nenhum bloco.»
   assert.deepEqual(emojisOf({ sections: [{ name: "Ana", pages: [{}] }] }), []);
   assert.deepEqual(emojisOf({ sections: [{ name: "Ana 🍕", pages: [{ title: "☕", text: null, body: ["🎉"] }] }] }).sort(), ["☕", "🍕", "🎉"].sort());
 });

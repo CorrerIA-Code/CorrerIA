@@ -22,7 +22,7 @@ const COLORS = `
   <div class="sheet" role="dialog">
     <div class="sheet-head"><button id="voltar" aria-label="Voltar">‹</button><h2>Nova categoria</h2></div>
     <input id="nome">
-    <div class="field"><span>Cor</span><div class="cores">
+    <div class="field"><span>Cor</span><div class="colors">
       <label><input type="radio" name="cor" id="c1" pos="0 0 40 40"></label><label><input type="radio" name="cor" id="c2" pos="50 0 40 40" checked></label><label><input type="radio" name="cor" id="c3" pos="100 0 40 40"></label>
       <label><input type="radio" name="cor" id="c4" pos="0 50 40 40"></label><label><input type="radio" name="cor" id="c5" pos="50 50 40 40"></label><label><input type="radio" name="cor" id="c6" pos="100 50 40 40" disabled></label>
     </div></div>

@@ -93,21 +93,21 @@ describe("1.182.0: o caderno e o Resumo do Agora", () => {
     app._home = home();
     const v = app._renderNowHero(NOW);
     const h = render(v).html;
-    assert.match(h, /<div class="folhinha now-hero">/);
-    assert.equal((h.match(/class="fl-argola"/g) || []).length, 2, "the two rings of a desk calendar");
-    assert.equal((h.match(/class="fl-baixo/g) || []).length, 2, "the pages of the next days underneath");
+    assert.match(h, /<div class="calendar-leaf now-hero">/);
+    assert.equal((h.match(/class="fl-ring"/g) || []).length, 2, "the two rings of a desk calendar");
+    assert.equal((h.match(/class="fl-bottom/g) || []).length, 2, "the pages of the next days underneath");
     assert.doesNotMatch(h, /class="ring"|hero-card/, "not the notebook of the ResolvIA");
     // O dia da semana em frase normal («Terça»), sem as maiúsculas espaçadas
     const day = WEEKDAYS[NOW.getDay()];
     assert.match(text(v), new RegExp(`^${MONTHS[NOW.getMonth()]}\\s*${NOW.getFullYear()}\\s*${NOW.getDate()}\\s*${day[0].toUpperCase() + day.slice(1)}\\s*Bom dia`));
     assert.match(text(v), /5\s*para hoje/);
     assert.match(text(v), /1 remédio · 1 rotina · 2 tarefas · 1 conta/);
-    assert.doesNotMatch(h, /class="fl-carimbo"/);
+    assert.doesNotMatch(h, /class="fl-stamp"/);
     app._home = home({ meds: [], routines: [], bills: [], todos: { lists: [], items: [] } });
     const t = text(app._renderNowHero(NOW));
     assert.match(t, /Tudo\s*em dia/);
     assert.match(t, /Nada pendente hoje\. Aproveita\./);
-    assert.match(render(app._renderNowHero(NOW)).html, /<div class="fl-carimbo">EM DIA<\/div>/);
+    assert.match(render(app._renderNowHero(NOW)).html, /<div class="fl-stamp">EM DIA<\/div>/);
     // before the index arrives: nothing (it would say «em dia» for nothing)
     app._home = null;
     assert.equal(app._renderNowHero(NOW), nothing);
@@ -128,14 +128,14 @@ describe("1.182.0: o caderno e o Resumo do Agora", () => {
     assert.equal(rows[0].tom, "late");
     const v = app._renderNowSummary(NOW, { next: nextItem });
     const h = render(v).html;
-    assert.match(h, /<section class="panel home-resumo" id="agora-resumo">\s*<div class="chores-head sec-head ">/);
+    assert.match(h, /<section class="panel home-summary" id="agora-resumo">\s*<div class="chores-head sec-head ">/);
     assert.match(text(v), /^Resumo/);
     assert.equal((h.match(/class="fact-row go"/g) || []).length, 6);
     assert.match(h, /<span class="fact-value fv late">3<\/span>/);
     // the row leads to its card: opens it when closed and scrolls to it
     const seen = [];
     const head = {};
-    const card = { classList: { contains: (c) => c === "fechada" }, querySelector: () => head, scrollIntoView: (o) => seen.push(o) };
+    const card = { classList: { contains: (c) => c === "folded" }, querySelector: () => head, scrollIntoView: (o) => seen.push(o) };
     Object.defineProperty(app, "renderRoot", { value: { querySelector: (s) => (s === "#remedios-hoje" ? card : null), querySelectorAll: () => [] }, configurable: true });
     const didFold = [];
     app._toggleFold = (el) => didFold.push(el);
@@ -216,13 +216,13 @@ describe("1.182.0: o caderno e o Resumo do Agora", () => {
     app._desk = true;
     const h = render(app._renderNow()).html;
     // O Procurar em cima, e a folhinha e o Resumo, os dois primeiros da grade dos cartões
-    assert.match(h, /<div class="busca-linha now-busca">[\s\S]*?<div class="now-grade "><div class="folhinha now-hero">[\s\S]*?<\/div><section class="panel home-resumo" id="agora-resumo">[\s\S]*?<\/section>\s*<div class="panel meds/);
-    assert.equal((h.match(/now-busca/g) || []).length, 1);
+    assert.match(h, /<div class="search-line now-search">[\s\S]*?<div class="now-grid "><div class="calendar-leaf now-hero">[\s\S]*?<\/div><section class="panel home-summary" id="agora-resumo">[\s\S]*?<\/section>\s*<div class="panel meds/);
+    assert.equal((h.match(/now-search/g) || []).length, 1);
     assert.doesNotMatch(h, /home-top|home-side/);
     app._desk = false;
     const c = render(app._renderNow()).html;
-    assert.match(c, /<div class="folhinha now-hero">/);
-    assert.doesNotMatch(c, /agora-resumo|now-grade/);
+    assert.match(c, /<div class="calendar-leaf now-hero">/);
+    assert.doesNotMatch(c, /agora-resumo|now-grid/);
     app._fullOn = () => true;
     const t = render(app._renderNow()).html;
     assert.doesNotMatch(t, /now-hero|agora-resumo/);
@@ -233,18 +233,18 @@ describe("1.182.0: o caderno e o Resumo do Agora", () => {
     assert.match(css, /\.facts \{\s+display: none;/);
     // As colunas dos cartões; Na própria grade deles, a folhinha à esquerda, o Resumo à direita e o primeiro cartão embaixo da folhinha; para a
     // altura do Resumo, quem cresce é a folha do dia
-    assert.match(css, /@media \(min-width: 1000px\) \{[\s\S]*?\.now-grade > \.folhinha \{\s+grid-column: 1;\s+display: flex;\s+flex-direction: column;/);
-    assert.match(css, /\.now-grade > \.folhinha > \.fl-folha \{\s+flex: 1 0 auto;/);
-    assert.match(css, /\.now-grade > \.panel\.home-resumo \{\s+grid-column: 2;[\s\S]*?\.now-grade > \.home-resumo \+ \* \{\s+grid-column: 1;/);
-    assert.match(read("frontend/src/styles/styles.js"), /\.now-page > \.now-busca \{\s+margin-bottom: 18px;/);
+    assert.match(css, /@media \(min-width: 1000px\) \{[\s\S]*?\.now-grid > \.calendar-leaf \{\s+grid-column: 1;\s+display: flex;\s+flex-direction: column;/);
+    assert.match(css, /\.now-grid > \.calendar-leaf > \.fl-leaf \{\s+flex: 1 0 auto;/);
+    assert.match(css, /\.now-grid > \.panel\.home-summary \{\s+grid-column: 2;[\s\S]*?\.now-grid > \.home-summary \+ \* \{\s+grid-column: 1;/);
+    assert.match(read("frontend/src/styles/styles.js"), /\.now-page > \.now-search \{\s+margin-bottom: 18px;/);
     assert.match(read("frontend/src/styles/styles.js"), /\.fact-row \{\s+display: grid;\s+grid-template-columns: 150px minmax\(0, 1fr\) auto;/);
     assert.match(css, /\.fact-row:last-child \{\s+border-bottom: 0;/);
     assert.doesNotMatch(css, /:hover/, "passing the mouse paints nothing");
     // The tear-off calendar, its own drawing (the band in the color of the app, the day in it, the perforation); the notebook of the ResolvIA is
     // gone from here
-    assert.match(css, /\.fl-topo \{[\s\S]*?background: var\(--rv-accent\);/);
+    assert.match(css, /\.fl-top \{[\s\S]*?background: var\(--rv-accent\);/);
     assert.match(css, /\.fl-num \{[\s\S]*?color: var\(--rv-accent-ink\);/);
-    assert.match(css, /\.fl-folha \{[\s\S]*?background-image: radial-gradient\(/);
+    assert.match(css, /\.fl-leaf \{[\s\S]*?background-image: radial-gradient\(/);
     assert.doesNotMatch(read("frontend/src/styles/styles.js"), /\.hero-card|\.rings \{/);
     assert.match(read("frontend/src/styles/index.js"), /nowSummaryStyles,\s+attachmentsStyles,\s+unsafeCSS\(medInfoStyles\),\s+\];/);
   });

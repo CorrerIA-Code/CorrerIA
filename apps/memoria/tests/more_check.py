@@ -115,7 +115,7 @@ with sync_playwright() as p:
         check(a.locator(".overline", has_text="Aparência").count() == 0 and a.locator(".swatches, .tag-swatches").count() == 0, f"{tag}: no settings on the menu")
         foot = " ".join(a.locator(".foot").inner_text().split())
         check(foot == f"MemorIA v{VERSION} · Cadernos de anotação que abrem na hora certa.", f"{tag}: 1.62.2: the foot, the version and what the app is ({foot})")
-        color = a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ia'), m = r.querySelector('.marca span');
+        color = a.evaluate("""(el) => { const r = el.shadowRoot || el.renderRoot; const b = r.querySelector('.foot b'), ia = b && b.querySelector('.ai-mark'), m = r.querySelector('.brand-mark span');
   return ia ? { ia: getComputedStyle(ia).color, nome: getComputedStyle(b).color, marca: m ? getComputedStyle(m).color : '', texto: ia.textContent, todo: b.textContent } : null; }""")
         check(color and color["todo"] == "MemorIA" and color["texto"] == "IA" and color["ia"] == color["marca"] and color["nome"] != color["ia"], f"{tag}: the «IA» of the name at the bottom in the color of the brand, the rest not ({color})")
         check(not a.evaluate(OVER), f"{tag}: menu: nothing past the edge")
@@ -147,28 +147,28 @@ with sync_playwright() as p:
         check(tabs == ["Integrações", "Dados", "Aparência", "Opções"], f"{tag}: the four tabs ({tabs})")
         bar = a.locator(".more-tabs").evaluate("(x) => [x.scrollWidth, x.clientWidth, [...x.querySelectorAll('button')].map((b) => b.scrollWidth <= b.clientWidth + 1)]")
         check(bar[0] <= bar[1] + 1 and all(bar[2]), f"{tag}: the four tabs fit, no text cut ({bar})")
-        heads = [t.strip() for t in a.locator("[role=tabpanel] .mais-head h2").all_inner_texts()]
+        heads = [t.strip() for t in a.locator("[role=tabpanel] .more-head h2").all_inner_texts()]
         check(heads == ["InventarIA", "CorrerIA", "IA", "Memória da IA", "Falar", "Uso da IA", "Sensores no Home Assistant"], f"{tag}: Integrações in the order of the family ({heads})")
         check(a.locator("#leitura-ia select").count() == 2, f"{tag}: IA para conversar and para ler fotos e PDFs in Integrações")
         usage = a.locator("#uso-ia")
-        check(usage.locator(".uso-tile").count() == 3 and usage.locator(".uso-bar").count() == 7, f"{tag}: Uso da IA: today, 7 days, this month and a bar per day")
+        check(usage.locator(".usage-tile").count() == 3 and usage.locator(".usage-bar").count() == 7, f"{tag}: Uso da IA: today, 7 days, this month and a bar per day")
         # like the CorrerIA: the last thing in the card, after the notes; the arrow (turned when open) and the clock before the name no computador,
         # os Últimos pedidos já abertos, à direita
-        lay = usage.evaluate("""(p) => { const g = p.parentElement.closest('.cfg-pares') || p.parentElement, h = p.querySelector('.uso-hist').getBoundingClientRect(), u = p.querySelector('.uso-cons').getBoundingClientRect();
+        lay = usage.evaluate("""(p) => { const g = p.parentElement.closest('.cfg-pairs') || p.parentElement, h = p.querySelector('.usage-hist').getBoundingClientRect(), u = p.querySelector('.usage-cons').getBoundingClientRect();
   return [innerWidth >= 1000, Math.round(g.getBoundingClientRect().width - p.getBoundingClientRect().width), Math.round(u.left - h.right), Math.round(h.top - u.top), u.top > h.bottom - 1]; }""")
         check((lay[1:4] == [0, 18, 0]) if lay[0] else lay[4], f"{tag}: no computador, o Uso da IA na largura toda e o histórico e os Últimos pedidos lado a lado; no celular, um embaixo do outro ({lay})")
-        is_open = usage.locator(".uso-ult:not(.uso-onde)").evaluate("(d) => d.open")
+        is_open = usage.locator(".usage-last:not(.usage-where)").evaluate("(d) => d.open")
         check(is_open == (w >= 1000), f"{tag}: os Últimos pedidos abertos de início só no computador ({is_open})")
         if not is_open:
-            usage.locator(".uso-ult:not(.uso-onde) summary").click(); pg.wait_for_timeout(250)
-        last = usage.evaluate("(p) => { const d = p.querySelector('.uso-cons').lastElementChild, ic = [...d.querySelectorAll('summary > svg')], n = p.querySelector('.uso-note'); return [d.tagName, d.className, ic.length, !!n && !!(n.compareDocumentPosition(d) & 4), ic.length ? getComputedStyle(ic[0]).transform : ''] }")
-        usage.locator(".uso-ult:not(.uso-onde) summary").click(); pg.wait_for_timeout(250)
-        check(last[:4] == ["DETAILS", "uso-ult", 2, True] and ", 1, -1," in last[4], f"{tag}: Uso da IA: Últimos pedidos at the end of the card, the arrow turned when open ({last})")
+            usage.locator(".usage-last:not(.usage-where) summary").click(); pg.wait_for_timeout(250)
+        last = usage.evaluate("(p) => { const d = p.querySelector('.usage-cons').lastElementChild, ic = [...d.querySelectorAll('summary > svg')], n = p.querySelector('.usage-note'); return [d.tagName, d.className, ic.length, !!n && !!(n.compareDocumentPosition(d) & 4), ic.length ? getComputedStyle(ic[0]).transform : ''] }")
+        usage.locator(".usage-last:not(.usage-where) summary").click(); pg.wait_for_timeout(250)
+        check(last[:4] == ["DETAILS", "usage-last", 2, True] and ", 1, -1," in last[4], f"{tag}: Uso da IA: Últimos pedidos at the end of the card, the arrow turned when open ({last})")
         # a ordem do cartão é a do CorrerIA, igual em todos os apps; as notas de onde ver numa dobra fechada de início, antes dos Últimos pedidos
         pos = usage.evaluate("""(p) => { const y = (s) => { const e = p.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : -1; };
-            const o = p.querySelector('.uso-onde');
-            return { ordem: ['.uso-days', '.uso-onde', '.uso-ult:not(.uso-onde)'].map(y).filter((v) => v >= 0), cap: p.querySelectorAll('.uso-cap').length, kinds: !!p.querySelector('.uso-kinds'),
-              em7: p.innerText.includes('Em 7 dias'), onde: o ? [o.open, o.querySelector('summary').textContent.trim(), o.querySelectorAll('.uso-note').length] : null }; }""")
+            const o = p.querySelector('.usage-where');
+            return { ordem: ['.usage-days', '.usage-where', '.usage-last:not(.usage-where)'].map(y).filter((v) => v >= 0), cap: p.querySelectorAll('.usage-cap').length, kinds: !!p.querySelector('.uso-kinds'),
+              em7: p.innerText.includes('Em 7 dias'), onde: o ? [o.open, o.querySelector('summary').textContent.trim(), o.querySelectorAll('.usage-note').length] : null }; }""")
         # no computador, os Últimos pedidos no alto da coluna da direita: a ordem do histórico, e eles acima do dia
         order = pos["ordem"] if w < 1000 or len(pos["ordem"]) < 3 else pos["ordem"][:2]
         top_edge = w < 1000 or len(pos["ordem"]) < 3 or pos["ordem"][2] < pos["ordem"][0]
@@ -193,7 +193,7 @@ with sync_playwright() as p:
             check(view(a) == v, f"{tag}: tab {t} ({view(a)})")
             on = a.locator(".more-tabs button.on")
             check(on.count() == 1 and on.inner_text().strip() == t and on.get_attribute("aria-selected") == "true", f"{tag}: {t} marked")
-            heads = [x.strip() for x in a.locator("[role=tabpanel] .mais-head h2").all_inner_texts()]
+            heads = [x.strip() for x in a.locator("[role=tabpanel] .more-head h2").all_inner_texts()]
             check(heads == want, f"{tag}: {t}: {heads}")
             if t == "Dados":  # As frases comuns como nos outros apps
                 leads = " | ".join(" ".join(x.split()) for x in a.locator("[role=tabpanel] .panel-lead").all_inner_texts())

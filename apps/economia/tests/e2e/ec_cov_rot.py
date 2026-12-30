@@ -49,25 +49,25 @@ async def main():
             await pg.click('.tabbar [data-view="roteiro"]')
             await pg.wait_for_timeout(300)
             r = await pg.evaluate("""async () => { const T = ECO_T; T.state.roteiro.paradas = 4; T.state.roteiro.online = true; T.routeView = null; T.renderItinerary();
-              const on = [...document.querySelectorAll('#rotRes .parada')].map((li) => li.textContent);
-              ['rotParadas', 'rotEscopo', 'rotRes', 'rotListas'].forEach((id) => document.getElementById(id).dispatchEvent(new MouseEvent('click', {bubbles: true})));
+              const on = [...document.querySelectorAll('#route-result .stop')].map((li) => li.textContent);
+              ['route-stops', 'route-scope', 'route-result', 'route-lists'].forEach((id) => document.getElementById(id).dispatchEvent(new MouseEvent('click', {bubbles: true})));
               return on; }""")
             txt = " | ".join(r).replace("\xa0", " ")
             check("chega em 1 dia" in txt and "c/ frete" in txt, f"o pedido online ({txt})")
             check(any("Mercado Sem Distância" in x and " km · " not in x for x in r), f"a loja sem distância ({txt})")
-            r = await pg.evaluate("""() => { const T = ECO_T; T.state.roteiro.escopo = 'acabando'; T.renderItinerary(); const a = document.getElementById('rotRes').textContent;
+            r = await pg.evaluate("""() => { const T = ECO_T; T.state.roteiro.escopo = 'acabando'; T.renderItinerary(); const a = document.getElementById('route-result').textContent;
               T.state.roteiro.escopo = 'tudo'; T.renderItinerary(); return a; }""")
             check(r.startswith("Nada acaba nos próximos 7 dias."), f"o Acabando sem nada acabando ({r})")
 
             # -- as lojas com busca direta
-            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], st = () => document.getElementById('opDiretasSt').textContent, ul = () => document.querySelector('#opDiretasLojas ul').textContent;
+            r = await pg.evaluate("""async () => { const T = ECO_T, r = [], st = () => document.getElementById('option-direct-st').textContent, ul = () => document.querySelector('#option-direct-stores ul').textContent;
               const vai = async (lojas) => { R['api/lojas-diretas'] = lojas === 'cai' ? 'cai' : {lojas}; T.loadsDirect(); await dorme(120); return st(); };
               const c0 = T.state.cep; T.state.cep = ''; T.loadsDirect(); r.push(st()); T.state.cep = c0;
-              r.push(await vai([]), document.getElementById('opDiretasLojas').hidden);
+              r.push(await vai([]), document.getElementById('option-direct-stores').hidden);
               r.push(await vai([{nome: 'Mercado Azul', atende: true}]));
               r.push(await vai([{nome: 'Mercado Azul', atende: true, loja: 'Centro'}, {nome: 'Mercado Verde', paginas: true}]), ul());
               r.push(await vai([{nome: 'Mercado Azul', atende: true}, {nome: 'Mercado Verde', atende: false}, {nome: 'Mercado Exemplo'}]), ul());
-              r.push(await vai('cai')); const bt = () => [...document.querySelectorAll('.set-row:has(#opDiretasSt) + .row-form [data-tenta="diretas"]')];
+              r.push(await vai('cai')); const bt = () => [...document.querySelectorAll('.set-row:has(#option-direct-st) + .row-form [data-tenta="diretas"]')];
               r.push(bt().length); R['api/lojas-diretas'] = {lojas: []}; bt()[0].click(); await dorme(120); r.push(st(), bt().length); delete R['api/lojas-diretas']; return r; }""")
             check(r[0] == "Salve o CEP em Configurações › Casa para ver as lojas." and r[1] == "Nenhuma loja com busca direta." and r[2] is True, f"sem CEP; nenhuma ({r[:3]})")
             check(r[3] == "1 loja com preço direto." and r[4] == "Todas as 2 lojas com preço direto.", f"uma; todas ({r[3:5]})")

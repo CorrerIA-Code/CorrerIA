@@ -9,7 +9,7 @@ CSS = re.sub(r"\s+", " ", (ROOT / "app/www/styles.css").read_text(encoding="utf-
 
 class TestColumnStages(unittest.TestCase):
     def block(self):
-        i = CSS.index("#janela .janela.larga .sub-box.rd-lista {")
+        i = CSS.index("#window .window.is-wide .sub-box.rounds-list {")
         ini = CSS.rindex("@media (min-width: 1000px) {", 0, i)
         return CSS[ini:CSS.index(" } }", i) + 4]
 
@@ -20,7 +20,7 @@ class TestColumnStages(unittest.TestCase):
 
     def test_a_linha_deitada_sem_a_de_cima(self):
         b = self.block()
-        self.assertIn(".btn.rd-pronta { border-top: 1px solid var(--line); margin-top: -1px; }", b)
+        self.assertIn(".btn.rounds-ready { border-top: 1px solid var(--line); margin-top: -1px; }", b)
         self.assertIn("padding: 0 14px; overflow: hidden;", b)
 
     def test_1_112_1_as_linhas_se_juntam_no_meio(self):
@@ -28,8 +28,8 @@ class TestColumnStages(unittest.TestCase):
         b = self.block()
         self.assertIn("column-gap: 0; padding: 0 14px;", b)
         self.assertNotIn("column-gap: 28px", b)
-        self.assertIn(".btn.rd-pronta:nth-child(odd of .btn.rd-pronta:not([hidden])) { padding-right: 14px; }", b)
-        self.assertIn(".btn.rd-pronta:nth-child(even of .btn.rd-pronta:not([hidden])) { padding-left: 14px; }", b)
+        self.assertIn(".btn.rounds-ready:nth-child(odd of .btn.rounds-ready:not([hidden])) { padding-right: 14px; }", b)
+        self.assertIn(".btn.rounds-ready:nth-child(even of .btn.rounds-ready:not([hidden])) { padding-left: 14px; }", b)
 
 
 if __name__ == "__main__":

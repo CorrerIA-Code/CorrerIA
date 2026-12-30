@@ -35,7 +35,7 @@ async def main():
             async def txt(loc): return " ".join((await loc.inner_text()).split())
             if n == 0:
                 await a.evaluate(OPENS, "Viagem para a praia com a família toda"); await dialog.wait_for()
-                check(await dialog.locator("#contar").count() == 0, "desligado, sem o botão")
+                check(await dialog.locator("#count").count() == 0, "desligado, sem o botão")
                 await a.evaluate("(e) => e._closeSheet()"); await A.wait_for_timeout(400)
                 await a.evaluate("(e) => e._go('/config/opcoes')"); await A.wait_for_timeout(700)
                 sw = a.locator("input[aria-label='Contar os dias']")
@@ -45,9 +45,9 @@ async def main():
                 await photo("opcoes", sw)
                 await a.evaluate("(e) => e._go('/agora')"); await A.wait_for_timeout(500)
                 for name, fig in (("Viagem para a praia com a família toda", "Praia"), ("Aniversário do Davi", "Aniversário"), ("Show na praça", "Show")):
-                    await a.evaluate(OPENS, name); await dialog.locator("#contar").wait_for()
-                    if fig == "Praia": await photo("ficha-antes", dialog.locator("#contar"))
-                    await dialog.locator("#contar").click()
+                    await a.evaluate(OPENS, name); await dialog.locator("#count").wait_for()
+                    if fig == "Praia": await photo("ficha-antes", dialog.locator("#count"))
+                    await dialog.locator("#count").click()
                     is_marked = dialog.locator("[role='radio'][aria-checked='true']"); await is_marked.wait_for()
                     check(await txt(is_marked) == fig, f"{name}: a figura do nome ({await txt(is_marked)})")
                     if fig == "Praia":
@@ -61,25 +61,25 @@ async def main():
             else:
                 await a.evaluate("(e) => e._go('/agora')"); await A.wait_for_timeout(700)
             c = a.locator("#contagem-agora"); await c.wait_for()
-            rows = c.locator(".conta-linha")
+            rows = c.locator(".bill-line")
             ts = [await txt(x) for x in await rows.all()]
             check(len(ts) == 3 and ts[0].endswith("É hoje!") and ts[1].endswith("12 dias") and ts[2].endswith("45 dias"), f"{w} px: da mais perto para a mais longe ({ts})")
-            cx = [await x.bounding_box() for x in await c.locator(".conta-n").all()]
+            cx = [await x.bounding_box() for x in await c.locator(".bill-n").all()]
             check(len({round(x["x"] + x["width"]) for x in cx}) == 1, f"{w} px: os números alinhados à direita ({[round(x['x'] + x['width']) for x in cx]})")
             check(all([await x.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1") for x in await rows.all()]), f"{w} px: nada cortado na linha")
             await photo("agora", rows.last)
             if w >= 1100:
                 await a.evaluate("(e) => e._setFull(true)"); await A.wait_for_timeout(900)
-                pn = a.locator("#contagem-painel"); await pn.wait_for()
-                cs = [await x.bounding_box() for x in await pn.locator(".pn-conta").all()]
+                pn = a.locator("#countdown-panel"); await pn.wait_for()
+                cs = [await x.bounding_box() for x in await pn.locator(".wall-account").all()]
                 check(len(cs) == 3 and len({round(x["y"]) for x in cs}) == 1 and len({round(x["height"]) for x in cs}) == 1, f"{theme_name}: a faixa da Tela cheia numa linha, na mesma altura ({cs})")
                 await photo("cheia")
                 await a.evaluate("(e) => e._setFull(false)"); await A.wait_for_timeout(500)
             # o toque abre o compromisso; no último, o Parar e o Desfazer
-            await a.locator("#contagem-agora .conta-linha").nth(2).click(); await dialog.wait_for(); await A.wait_for_timeout(400)
+            await a.locator("#contagem-agora .bill-line").nth(2).click(); await dialog.wait_for(); await A.wait_for_timeout(400)
             check("Show na praça" in await txt(dialog), f"{w} px: o toque abre o compromisso")
             if n == 3:
-                await dialog.locator("#contar").click(); await A.wait_for_timeout(400)
+                await dialog.locator("#count").click(); await A.wait_for_timeout(400)
                 ys = [round((await x.bounding_box())["y"]) for x in await dialog.locator(".sheet-actions .btn").all()]
                 check(len(ys) == 2 and len(set(ys)) == 1, f"a lixeira e o Salvar lado a lado ({ys})")
                 await photo("mudar")

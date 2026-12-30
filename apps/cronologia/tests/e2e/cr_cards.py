@@ -26,8 +26,8 @@ today = datetime.datetime.now(SPZ).date()
 at = lambda h, m=0: datetime.datetime(today.year, today.month, today.day, h, m, tzinfo=SPZ)
 # which card each child of the Agora page is
 ORDER = """() => [...document.querySelector('cronologia-app').shadowRoot.querySelector('section.page').children].map((el) =>
-  el.matches('.away-card') ? 'away' : el.matches('.home-search, .now-busca') ? 'search' : el.matches('.panel.meds') ? 'meds' : el.matches('.panel.bills') ? 'bills'
-  : el.matches('.hero-ev') ? 'now' : el.matches('.panel.agenda') ? 'day' : el.matches('.panel.memo') ? 'memoria' : el.matches('.panel.chores') ? 'home' : el.matches('.panel.todos') ? 'todos' : null).filter(Boolean)
+  el.matches('.away-card') ? 'away' : el.matches('.home-search, .now-search') ? 'search' : el.matches('.panel.meds') ? 'meds' : el.matches('.panel.bills') ? 'bills'
+  : el.matches('.hero-ev') ? 'now' : el.matches('.panel.agenda') ? 'day' : el.matches('.panel.memo') ? 'memoria' : el.matches('.panel.chores') ? 'home' : el.matches('.panel.everyone') ? 'todos' : null).filter(Boolean)
   .filter((x, i, a) => a.indexOf(x) === i)"""
 async def open_at(b, when, scheme="dark", w=390, h=844):
     ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, color_scheme=scheme, timezone_id="America/Sao_Paulo")
@@ -48,7 +48,7 @@ async def main():
         # Fechados, todos os cartões com título da mesma altura (78 px por dentro, mais a borda)
         await a.locator("button", has_text="Fechar tudo").first.click()
         await pg.wait_for_timeout(400)
-        alt = await pg.evaluate("""() => [...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.dobra.fechada')]
+        alt = await pg.evaluate("""() => [...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('.panel.fold.folded')]
           .filter(e => e.offsetParent).map(e => [e.classList[1], Math.round(e.getBoundingClientRect().height)])""")
         check(len(alt) >= 4 and all(78 <= h <= 80 for _, h in alt), f"closed cards with the same height ({alt})")
         await a.locator("button", has_text="Abrir tudo").first.click()

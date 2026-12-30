@@ -3,10 +3,10 @@ import { css } from "../../vendor/lit-all.min.js";
 
 export const scoreSettingsStyles = css`
   /* ---------- tarefas com prazo (ResolvIA) ---------- */
-  .panel.todos {
+  .panel.everyone {
     padding: 0 0 4px;
   }
-  .panel.todos.alert {
+  .panel.everyone.alert {
     border-color: var(--rv-late);
   }
   .chores-head small.late {
@@ -213,13 +213,13 @@ export const scoreSettingsStyles = css`
     width: 100%;
   }
   /* Quem recebe (and Quem cuida): a button for each person, the same size, side by side; who has no phone says so */
-  .flabel.quem-l {
+  .flabel.who-l {
     display: block;
     margin-top: 14px;
   }
   /* Toda escolha de pessoas (o Quem participa, o Quem faz, o De quem, o Quem fez) é uma grade de dois por linha, na largura do campo, como o Quem
      recebe dos outros apps */
-  .chip-row.quem,
+  .chip-row.who,
   .chip-row.care-pick,
   .chip-row:has(> .pick.person) {
     display: grid;
@@ -230,37 +230,37 @@ export const scoreSettingsStyles = css`
     justify-content: center;
     min-width: 0;
   }
-  .chip-row > .pick.quem-p {
+  .chip-row > .pick.who-p {
     flex-wrap: wrap;
     gap: 0 7px;
     min-width: 0;
   }
-  .pick.quem-p b {
+  .pick.who-p b {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 600;
   }
-  .pick.quem-p small {
+  .pick.who-p small {
     width: 100%;
     color: var(--rv-muted);
     font-size: 13px;
     line-height: 1.2;
     white-space: nowrap;
   }
-  .pick.quem-p.on small {
+  .pick.who-p.on small {
     color: inherit;
     opacity: 0.8;
   }
-  .pick.quem-p .i {
+  .pick.who-p .i {
     width: 17px;
     height: 17px;
     flex: none;
   }
   /* Testar no meu celular: the whole width, at the bottom (the same in all the apps) */
-  #avisos .aviso-test,
-  .field > .aviso-test {
+  #avisos .notice-test,
+  .field > .notice-test {
     display: flex;
     width: 100%;
     min-height: 50px;
@@ -321,7 +321,7 @@ export const scoreSettingsStyles = css`
     color: inherit;
   }
   /* O nome de cada demérito da lista com o peso normal (o Deméritos do Agora continua com o nome em destaque) */
-  .dm-edit .dm-nome {
+  .dm-edit .dm-name {
     font-weight: 400;
     line-height: 1.3;
   }
@@ -334,27 +334,27 @@ export const scoreSettingsStyles = css`
      título e o resto na largura toda */
   @media (min-width: 1000px) {
     .panel.demerits-set,
-    .panel.valem-pontos {
+    .panel.worth-points {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-content: start;
     }
     .panel.demerits-set > :not(.dm-edit),
-    .panel.valem-pontos > :not(.vp-row) {
+    .panel.worth-points > :not(.vp-row) {
       grid-column: 1 / -1;
     }
     .panel.demerits-set > .dm-edit:nth-child(odd of .dm-edit),
-    .panel.valem-pontos > .vp-row:nth-child(odd of .vp-row) {
+    .panel.worth-points > .vp-row:nth-child(odd of .vp-row) {
       box-shadow: inset -1px 0 0 var(--rv-line);
     }
-    .panel.valem-pontos > .vp-row:nth-child(odd of .vp-row) {
+    .panel.worth-points > .vp-row:nth-child(odd of .vp-row) {
       padding-right: 14px;
     }
-    .panel.valem-pontos > .vp-row:nth-child(even of .vp-row) {
+    .panel.worth-points > .vp-row:nth-child(even of .vp-row) {
       padding-left: 14px;
     }
     .panel.demerits-set > .dm-edit:nth-child(1 of .dm-edit):nth-last-child(1 of .dm-edit),
-    .panel.valem-pontos > .vp-row:nth-child(1 of .vp-row):nth-last-child(1 of .vp-row) {
+    .panel.worth-points > .vp-row:nth-child(1 of .vp-row):nth-last-child(1 of .vp-row) {
       box-shadow: none;
     }
     /* As pessoas em duas colunas, na ordem, com a linha em pé entre elas; o aviso e o botão embaixo, na largura toda */
@@ -384,28 +384,28 @@ export const scoreSettingsStyles = css`
     }
   }
   /* No computador, as linhas em duas colunas, na ordem (da esquerda para a direita), com a linha fina em pé no da esquerda; o resto (o título, as
-     partes, o Concluídas, os botões, a seção dos pausados) na largura toda. Nas Rotinas futuras, cada dia é uma .future-lista (o dia em cima, na
+     partes, o Concluídas, os botões, a seção dos pausados) na largura toda. Nas Rotinas futuras, cada dia é uma .future-list (o dia em cima, na
      largura toda) */
   @media (min-width: 1000px) {
     /* As Mais puladas e as Esquecidas, cada uma na largura toda, uma embaixo da outra, e as rotinas delas em duas colunas, como as seções de cima (o
-       .g-duas do GerencIA 1.165.1): o Fazer hoje e o Mudar a repetição embaixo de cada uma; com um número ímpar, a última fica sozinha à esquerda e
+       .g-two do GerencIA 1.165.1): o Fazer hoje e o Mudar a repetição embaixo de cada uma; com um número ímpar, a última fica sozinha à esquerda e
        a linha em pé vai até embaixo */
-    .panel.cat-sec.esq-card > .esq-linha {
+    .panel.cat-sec.left-card > .left-line {
       grid-column: auto;
       min-width: 0;
     }
-    .panel.cat-sec.esq-card > .esq-linha:nth-child(odd of .esq-linha) {
+    .panel.cat-sec.left-card > .left-line:nth-child(odd of .left-line) {
       padding-right: 12px;
       box-shadow: inset -1px 0 0 var(--rv-line);
     }
-    .panel.cat-sec.esq-card > .esq-linha:nth-child(even of .esq-linha) {
+    .panel.cat-sec.left-card > .left-line:nth-child(even of .left-line) {
       padding-left: 12px;
     }
-    .panel.cat-sec.esq-card > .esq-linha:nth-child(2 of .esq-linha) {
+    .panel.cat-sec.left-card > .left-line:nth-child(2 of .left-line) {
       border-top: 0;
     }
     .panel.chores.score-today,
-    .panel.chores.score-future .future-lista,
+    .panel.chores.score-future .future-list,
     .panel.cat-sec {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -413,23 +413,23 @@ export const scoreSettingsStyles = css`
       align-content: start;
     }
     .panel.chores.score-today > :not(.chore),
-    .panel.cat-sec > :not(.cat-linha) {
+    .panel.cat-sec > :not(.cat-line) {
       grid-column: 1 / -1;
     }
     .panel.chores.score-today > .chore:not(.done):nth-child(odd of .chore:not(.done)),
     .panel.chores.score-today > .chore.done:nth-child(odd of .chore.done),
-    .panel.chores.score-future .future-lista > .chore:nth-child(odd of .chore),
-    .panel.cat-sec > .cat-linha:nth-child(odd of .cat-linha) {
+    .panel.chores.score-future .future-list > .chore:nth-child(odd of .chore),
+    .panel.cat-sec > .cat-line:nth-child(odd of .cat-line) {
       box-shadow: inset -1px 0 0 var(--rv-line);
     }
-    .panel.cat-sec > .cat-linha:nth-child(odd of .cat-linha) {
+    .panel.cat-sec > .cat-line:nth-child(odd of .cat-line) {
       padding-right: 12px;
     }
-    .panel.cat-sec > .cat-linha:nth-child(even of .cat-linha) {
+    .panel.cat-sec > .cat-line:nth-child(even of .cat-line) {
       padding-left: 12px;
     }
     /* a primeira linha das duas colunas sem a linha deitada em cima (a do título já separa) */
-    .panel.cat-sec > .cat-linha:nth-child(2 of .cat-linha) {
+    .panel.cat-sec > .cat-line:nth-child(2 of .cat-line) {
       border-top: 0;
     }
     /* Os deméritos em duas colunas, na ordem, com a linha em pé entre elas; o título e a frase de cima na largura toda */
@@ -461,7 +461,7 @@ export const scoreSettingsStyles = css`
     color: var(--rv-muted);
   }
   /* O dia em que vencem, por cima das rotinas dele (o ícone na cor do app, como os dias do Extrato) */
-  .future-dia {
+  .future-day {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -471,14 +471,14 @@ export const scoreSettingsStyles = css`
     font-weight: 600;
     color: var(--rv-text);
   }
-  .future-dia .i {
+  .future-day .i {
     flex: none;
     width: 18px;
     height: 18px;
     color: var(--rv-accent);
   }
   /* A linha fina (o::after, junto do Extrato) entre o dia e quantas */
-  .future-dia small {
+  .future-day small {
     order: 2;
     font-size: 13px;
     font-weight: 400;

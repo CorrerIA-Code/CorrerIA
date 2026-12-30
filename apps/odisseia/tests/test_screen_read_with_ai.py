@@ -40,14 +40,14 @@ class TestReadWithAI(unittest.TestCase):
         return pg
 
     def speakers(self, pg):
-        return pg.evaluate("""[...document.querySelectorAll('.add-ia .btn')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height), b.textContent.trim()]; })""")
+        return pg.evaluate("""[...document.querySelectorAll('.add-ai .btn')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height), b.textContent.trim()]; })""")
 
     def test_colar_mensagem(self):
         for width in (390, 1280):
             with self.subTest(largura=width):
                 pg = self.open_(width)
                 pg.keyboard.press("F2")
-                pg.wait_for_selector(".folha .add-ia")
+                pg.wait_for_selector(".page-sheet .add-ai")
                 cx = self.speakers(pg)
                 self.assertEqual([c[3] for c in cx], ["Colar mensagem", "Ler com IA", "Escrever à mão"])
                 if width > 700:
@@ -62,26 +62,26 @@ class TestReadWithAI(unittest.TestCase):
                 pg.click('[data-a="add-colar"]')
                 pg.wait_for_selector("#add-colar-txt")
                 pg.go_back()
-                pg.wait_for_selector(".folha .add-ia")
+                pg.wait_for_selector(".page-sheet .add-ai")
                 self.assertEqual(pg.locator("#add-colar-txt").count(), 0, "o Voltar volta ao Adicionar")
                 pg.click('[data-a="add-colar"]')
                 pg.click('[data-a="add-colar-ler"]')
                 pg.wait_for_selector("#add-colar-txt")  # vazia: fica e pede a mensagem
                 pg.fill("#add-colar-txt", "Farol Distante\nNada Que Exista Aqui")
                 pg.click('[data-a="add-colar-ler"]')
-                pg.wait_for_selector(".add-lidos")
-                self.assertEqual(pg.inner_text(".add-lidos"), "Achei 1 título na mensagem.")
-                self.assertIn("Não achei: Nada Que Exista Aqui", pg.inner_text(".folha"))
-                self.assertEqual(pg.locator(".folha .cz-nome").all_inner_texts(), ["Farol Distante"])
-                pg.click('.folha [data-a="cz-quero"]')
-                pg.wait_for_selector('.folha [data-a="cz-quero"][aria-pressed="true"]')
+                pg.wait_for_selector(".add-read")
+                self.assertEqual(pg.inner_text(".add-read"), "Achei 1 título na mensagem.")
+                self.assertIn("Não achei: Nada Que Exista Aqui", pg.inner_text(".page-sheet"))
+                self.assertEqual(pg.locator(".page-sheet .poster-name").all_inner_texts(), ["Farol Distante"])
+                pg.click('.page-sheet [data-a="cz-quero"]')
+                pg.wait_for_selector('.page-sheet [data-a="cz-quero"][aria-pressed="true"]')
                 self.assertEqual([t["nome"] for t in S.read()["titulos"]], ["Farol Distante"])
-                gap = pg.evaluate("document.querySelector('[data-a=add-lidos-x]').getBoundingClientRect().top - document.querySelector('.folha .cartazes').getBoundingClientRect().bottom")
+                gap = pg.evaluate("document.querySelector('[data-a=add-lidos-x]').getBoundingClientRect().top - document.querySelector('.page-sheet .posters').getBoundingClientRect().bottom")
                 self.assertGreaterEqual(gap, 16)
                 pg.click('[data-a="add-lidos-x"]')
-                pg.wait_for_selector(".listas-prontas")
+                pg.wait_for_selector(".lists-ready")
                 pg.go_back()
-                pg.wait_for_function("!document.querySelector('.folha')")
+                pg.wait_for_function("!document.querySelector('.page-sheet')")
                 self.assertTrue(pg.url.startswith(self.base), "o Voltar fecha o Adicionar e fica no app")
                 self.assertEqual(self.errors, [])
                 support.clear()
@@ -90,21 +90,21 @@ class TestReadWithAI(unittest.TestCase):
     def test_ler_foto_e_ia_desligada(self):
         pg = self.open_()
         pg.click("#nav .add")
-        pg.wait_for_selector(".folha .add-ia")
+        pg.wait_for_selector(".page-sheet .add-ai")
         # A tela desenhada de novo com o seletor aberto (a lista que acabou de abrir) não perde a foto escolhida
         with pg.expect_file_chooser() as choice:
             pg.click('[data-a="add-ler"]')
-        pg.evaluate("document.querySelector('#add-ler-foto').replaceWith(document.querySelector('#add-ler-foto').cloneNode())")
+        pg.evaluate("document.querySelector('#add-read-photo').replaceWith(document.querySelector('#add-read-photo').cloneNode())")
         choice.value.set_files(files=[{"name": "capa.jpg", "mimeType": "image/jpeg", "buffer": support.COVERS["/viagem.jpg"]}])
-        pg.wait_for_selector(".add-lidos")
-        self.assertIn("na foto", pg.inner_text(".add-lidos"))
+        pg.wait_for_selector(".add-read")
+        self.assertIn("na foto", pg.inner_text(".add-read"))
         self.assertEqual(self.errors, [])
         pg.close()
         S.change_settings({"ia": False})
         pg = self.open_()
         pg.click("#nav .add")
-        pg.wait_for_selector(".listas-prontas")
-        self.assertEqual([x.strip() for x in pg.locator(".add-ia .btn").all_inner_texts()], ["Escrever à mão"], "sem a IA, sem os dois botões dela")
+        pg.wait_for_selector(".lists-ready")
+        self.assertEqual([x.strip() for x in pg.locator(".add-ai .btn").all_inner_texts()], ["Escrever à mão"], "sem a IA, sem os dois botões dela")
 
 
 if __name__ == "__main__":

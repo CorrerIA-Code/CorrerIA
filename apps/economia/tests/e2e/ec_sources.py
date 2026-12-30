@@ -24,9 +24,9 @@ def before(S):
 
 
 CARD_ITEM = """() => { const s = document.getElementById('h-fontes').closest('section'), t = (e) => e.textContent.replace(/\\s+/g, ' ').trim();
-  return {altura: Math.round(s.getBoundingClientRect().height), fechada: s.classList.contains('fechada'), abre: document.querySelector('#h-fontes > .fold-btn').getAttribute('aria-expanded'),
+  return {altura: Math.round(s.getBoundingClientRect().height), fechada: s.classList.contains('folded'), abre: document.querySelector('#h-fontes > .fold-btn').getAttribute('aria-expanded'),
     antes: s.previousElementSibling.querySelector('h2').id, depois: s.nextElementSibling.querySelector('h2').id, titulo: t(document.getElementById('h-fontes')), frase: t(s.querySelector('.set-head .sec-meta'))}; }"""
-ROWS = """() => [...document.querySelectorAll('#fontes > .fonte')].filter((l) => l.getClientRects().length).map((l) => { const b = l.firstElementChild, c = getComputedStyle(b), v = b.querySelector('.agrupar-val');
+ROWS = """() => [...document.querySelectorAll('#sources > .source')].filter((l) => l.getClientRects().length).map((l) => { const b = l.firstElementChild, c = getComputedStyle(b), v = b.querySelector('.grouping-val');
   return [b.children[1].textContent, v.textContent, b.getAttribute('aria-expanded'), Math.round(b.getBoundingClientRect().height), c.fontSize, c.fontWeight]; })"""
 OUT_MARK = """() => { const W = innerWidth, ruins = [];
   for (const e of document.querySelectorAll('#mp-integracoes *')) { const r = e.getBoundingClientRect(); if (r.width && (r.right > W + 1 || r.left < -1)) ruins.push(e.id || e.className || e.tagName); }
@@ -41,7 +41,7 @@ async def one_width(app, p, width, dark_tone):
     await pg.goto(app.url)
     await waits(pg, "() => !!document.querySelector('#wish li.item')")
     await open_more(pg, "integracoes", width >= 1000)
-    await waits(pg, "() => document.querySelector('#fontes .agrupar-val').textContent !== ''")
+    await waits(pg, "() => document.querySelector('#sources .grouping-val').textContent !== ''")
     c = await pg.evaluate(CARD_ITEM)
     check(c["altura"] == 78 or abs(c["altura"] - 80) <= 1, f"{width} px: fechado de início, na altura de todo cartão fechado ({c})")
     check(c["fechada"] and c["abre"] == "false" and [c["antes"], c["depois"], c["titulo"]] == ["h-uso", "h-ha", "Mais fontes de preço"], f"{width} px: um cartão só, depois do Uso da IA ({c})")
@@ -53,17 +53,17 @@ async def one_width(app, p, width, dark_tone):
     check([x[0] for x in ls] == NAMES, f"{width} px: as ligadas no alto; sem o Mercado Livre, que ninguém tem ({[x[0] for x in ls]})")
     check([x[1] for x in ls] == ["· Ligado", "· Ligado"] + ["· Desligado"] * 5, f"{width} px: o estado de cada uma ({[x[1] for x in ls]})")
     check(all(x[2:] == ["false", 40, "15px", "500"] for x in ls), f"{width} px: linhas que dobram, de 40 px ({ls[0]})")
-    gray = await pg.evaluate("""() => { const v = document.querySelector('#fontes .agrupar-val'), r = document.createElement('i'); r.style.color = 'var(--muted)'; v.append(r); const m = getComputedStyle(r).color; r.remove();
+    gray = await pg.evaluate("""() => { const v = document.querySelector('#sources .grouping-val'), r = document.createElement('i'); r.style.color = 'var(--muted)'; v.append(r); const m = getComputedStyle(r).color; r.remove();
       return getComputedStyle(v).color === m; }""")
     check(gray and await pg.evaluate(OUT_MARK) == [], f"{width} px: o estado em cinza, e nada passa da tela ({await pg.evaluate(OUT_MARK)})")
     await pg.locator('section[aria-labelledby="h-fontes"]').scroll_into_view_if_needed()
     await shot(pg, f"fontes-linhas-{width}")
     # o toque na linha abre, e o nome tocado não sai do lugar
     y0 = await pg.evaluate("document.getElementById('h-serp').getBoundingClientRect().top")
-    await pg.click('#fontes [data-fonte="serp"] > .agrupar-l')
+    await pg.click('#sources [data-fonte="serp"] > .grouping-l')
     await pg.wait_for_timeout(120)
     y1 = await pg.evaluate("document.getElementById('h-serp').getBoundingClientRect().top")
-    check(abs(y1 - y0) <= 2 and await pg.locator("#spKey").is_visible() and not await pg.locator("#shApp").is_visible(), f"{width} px: a linha tocada abre, no mesmo lugar ({y0} → {y1})")
+    check(abs(y1 - y0) <= 2 and await pg.locator("#sp-key").is_visible() and not await pg.locator("#sh-app").is_visible(), f"{width} px: a linha tocada abre, no mesmo lugar ({y0} → {y1})")
     check(await pg.text_content("#spSt") == "Ligado: Amazon, Google Shopping e Mercado Livre.", f"{width} px: de onde vêm os preços ({await pg.text_content('#spSt')})")
     keys = await pg.evaluate("() => [...document.querySelectorAll('#spOpts .set-row')].map((r) => [r.querySelector('label').textContent.trim(), r.querySelector('input').checked])")
     check(keys == [["Google Shopping na busca de preços", True], ["Amazon Brasil na busca de preços", True], ["Mercado Livre na busca de preços", True]],
@@ -73,20 +73,20 @@ async def one_width(app, p, width, dark_tone):
     await pg.wait_for_timeout(150)
     await shot(pg, f"fontes-serpapi-{width}")
     # aberta, 18 px entre as partes e antes da linha de baixo; a chave do Mercado Livre como as outras duas
-    gaps = await pg.evaluate("""() => { const c = document.querySelector('[data-fonte="serp"] > .fonte-c'), r = (e) => e.getBoundingClientRect();
+    gaps = await pg.evaluate("""() => { const c = document.querySelector('[data-fonte="serp"] > .source-c'), r = (e) => e.getBoundingClientRect();
       const ps = [...c.children].filter((e) => e.getClientRects().length); return [ps.slice(1).map((e, i) => Math.round(r(e).top - r(ps[i]).bottom)), Math.round(r(c.parentNode.nextElementSibling).top - r(ps[ps.length - 1]).bottom)]; }""")
     check(set(gaps[0]) == {18} and gaps[1] == 11, f"{width} px: 18 px entre as partes, e o mesmo até o nome da linha de baixo ({gaps})")
     await pg.locator('section[aria-labelledby="h-fontes"]').screenshot(path=f"{SHOTS}/fontes-inteiro-{width}.png")
-    await pg.click('#fontes [data-fonte="serp"] > .agrupar-l')
-    check(not await pg.locator("#spKey").is_visible(), f"{width} px: o toque de novo fecha")
+    await pg.click('#sources [data-fonte="serp"] > .grouping-l')
+    check(not await pg.locator("#sp-key").is_visible(), f"{width} px: o toque de novo fecha")
     return b, pg
 
 
 async def search(pg, q):
     """Escreve no Procurar das Configurações e devolve [os cartões à vista, se o de fontes está aberto, as linhas à vista e se cada uma está aberta]."""
-    await pg.fill("#cfgBuscaIn", q)
+    await pg.fill("#cfg-search-in", q)
     await pg.wait_for_timeout(120)
-    return [await pg.evaluate("() => [...document.querySelectorAll('.mais-painel section.panel')].filter((s) => s.getClientRects().length).map((s) => s.querySelector('h2').id)"),
+    return [await pg.evaluate("() => [...document.querySelectorAll('.more-panel section.panel')].filter((s) => s.getClientRects().length).map((s) => s.querySelector('h2').id)"),
             (await pg.evaluate(CARD_ITEM))["abre"] == "true", [[x[0], x[2] == "true"] for x in await pg.evaluate(ROWS)]]
 
 
@@ -99,8 +99,8 @@ async def in_charts(app, pg):
     await waits(pg, "() => !!document.querySelector('#gr-cotas .vis-bar li')")
     r = await pg.evaluate(QUOTA)
     check(len(r) == 1 and "40/250" in r[0] and "restam 210 buscas no mês" in r[0], f"nos Gráficos, o que resta do mês ({r})")
-    r = await pg.evaluate("() => { const h = document.querySelector('#gr-cotas'), f = h.querySelector('.g-frase'); return [h.querySelector('h2').textContent, f.textContent, f.className, !!h.querySelector('p[style]')]; }")
-    check(r[0] == "Limites das integrações" and r[1].endswith("neste mês.") and r[2:] == ["g-frase s-neutro", False], f"1.153.0: a frase do cartão, com a letra dos outros gráficos ({r})")
+    r = await pg.evaluate("() => { const h = document.querySelector('#gr-cotas'), f = h.querySelector('.g-phrase'); return [h.querySelector('h2').textContent, f.textContent, f.className, !!h.querySelector('p[style]')]; }")
+    check(r[0] == "Limites das integrações" and r[1].endswith("neste mês.") and r[2:] == ["g-phrase s-neutro", False], f"1.153.0: a frase do cartão, com a letra dos outros gráficos ({r})")
     app.S.write_json(app.S.SERPAPI_CACHE, {})
     await pg.reload()
     await open_more(pg, "graficos")
@@ -108,7 +108,7 @@ async def in_charts(app, pg):
     r = await pg.evaluate(QUOTA)
     check(len(r) == 1 and "Para ver o limite, toque em Testar no SerpApi, em Configurações › Integrações › Mais fontes de preço." in r[0], f"sem o Testar, o caminho certo ({r})")
     await open_more(pg, "integracoes")
-    await waits(pg, "() => document.querySelector('#fontes .agrupar-val').textContent !== ''")
+    await waits(pg, "() => document.querySelector('#sources .grouping-val').textContent !== ''")
 
 
 async def toggle_on_off(app, pg):
@@ -121,7 +121,7 @@ async def toggle_on_off(app, pg):
     app.S.write_config(dict(app.S.load_config(), online={"marketplaces": ["amazon"]}))
     await pg.reload()
     await open_more(pg, "integracoes")
-    await waits(pg, "() => document.querySelector('#fontes .agrupar-val').textContent !== ''")
+    await waits(pg, "() => document.querySelector('#sources .grouping-val').textContent !== ''")
     check((await pg.evaluate(CARD_ITEM))["abre"] == "true" and all(x[2] == "false" for x in await pg.evaluate(ROWS)), "recarregado: o cartão continua aberto, e as linhas, fechadas")
     await open_sources(pg, "serp")
     await pg.click("#spMl")
@@ -132,20 +132,20 @@ async def toggle_on_off(app, pg):
         await pg.wait_for_timeout(100)
     check(app.saved_config()["online"]["marketplaces"] == ["amazon", "mercadolivre"], "ligado aqui, o Mercado Livre entra marcado em Mais › Lojas › Online")
     await open_sources(pg, "brave")
-    await pg.fill("#bKey", "chave-errada")
-    await pg.click("#bSalvar")
-    await waits(pg, "() => document.getElementById('bSt').className.includes('erro')")
+    await pg.fill("#b-key", "chave-errada")
+    await pg.click("#b-save")
+    await waits(pg, "() => document.getElementById('bSt').className.includes('error')")
     check(dict([x[:2] for x in await pg.evaluate(ROWS)])["Brave Search"] == "· Com erro", "a chave recusada: a linha diz Com erro")
     await pg.locator('section[aria-labelledby="h-fontes"]').scroll_into_view_if_needed()
-    await pg.click("#spApagar")
-    await waits(pg, "() => document.querySelector('[data-fonte=\"serp\"] .agrupar-val').textContent === '· Desligado'")
+    await pg.click("#sp-delete")
+    await waits(pg, "() => document.querySelector('[data-fonte=\"serp\"] .grouping-val').textContent === '· Desligado'")
     check([x[0] for x in await pg.evaluate(ROWS)] == NAMES and await pg.locator("#spOpts").is_hidden(), "apagada com a linha aberta: nada muda de lugar")
     for f in ("serp", "brave"):
-        await pg.click(f'#fontes [data-fonte="{f}"] > .agrupar-l')
+        await pg.click(f'#sources [data-fonte="{f}"] > .grouping-l')
     await pg.wait_for_timeout(3100)  # a mesma aba, de novo em menos de 3 s, não lê outra vez
     await open_more(pg, "dados")
-    await pg.click("#aba-integracoes")
-    await waits(pg, "() => document.querySelector('#fontes > .fonte:not([hidden]) .agrupar-l').textContent.includes('Brave')")
+    await pg.click("#tab-integracoes")
+    await waits(pg, "() => document.querySelector('#sources > .source:not([hidden]) .grouping-l').textContent.includes('Brave')")
     check([x[0] for x in await pg.evaluate(ROWS)] == ["Brave Search", "Shopee", "AliExpress", "SerpApi", "TomTom", "Google Places", "Instagram"], "ao voltar para a aba, a desligada vai para o lugar dela")
 
 
@@ -154,7 +154,7 @@ async def searching(app, pg):
     await pg.click("#h-fontes")
     check(not await pg.evaluate(STORED), "fechado: volta ao de início")
     cs, is_open, ls = await search(pg, "brave")
-    check(cs == ["h-fontes"] and is_open and ls == [["Brave Search", True]] and await pg.locator("#bKey").is_visible(), f"procurando brave: o cartão aberto só com a linha dele ({cs}, {ls})")
+    check(cs == ["h-fontes"] and is_open and ls == [["Brave Search", True]] and await pg.locator("#b-key").is_visible(), f"procurando brave: o cartão aberto só com a linha dele ({cs}, {ls})")
     check(not await pg.evaluate(STORED), "e o aparelho não guarda que o cartão abriu")
     await shot(pg, "fontes-busca-390")
     cs, is_open, ls = await search(pg, "mercado livre")
@@ -170,17 +170,17 @@ async def searching(app, pg):
     await pg.click("#h-fontes")
     check(len(await pg.evaluate(ROWS)) == 7 and await pg.evaluate(STORED), "aberto, com todas as linhas")
     cs, is_open, ls = await search(pg, "zzz")
-    check(cs == [] and await pg.locator("#cfgBuscaNada").is_visible(), "nada achado: a frase")
+    check(cs == [] and await pg.locator("#cfg-search-nothing").is_visible(), "nada achado: a frase")
     await search(pg, "brave")
-    await pg.click("#cfgBuscaX")
+    await pg.click("#cfg-search-x")
     ls = await pg.evaluate(ROWS)
     check(len(ls) == 7 and all(x[2] == "false" for x in ls) and (await pg.evaluate(CARD_ITEM))["abre"] == "true", f"limpando a busca, tudo volta a como estava ({ls})")
     await search(pg, "brave")
     await pg.click("#h-fontes")
     check((await pg.evaluate(CARD_ITEM))["abre"] == "false" and not await pg.evaluate(STORED), "o cartão que a pessoa deixou aberto fecha no primeiro toque, também procurando")
-    await pg.click("#cfgBuscaX")
+    await pg.click("#cfg-search-x")
     # o Abrir tudo e o Fechar tudo
-    bt = pg.locator("#cfgDobrar")
+    bt = pg.locator("#cfg-fold-all")
     await bt.click()
     if (await bt.get_attribute("data-estado")) == "abrir":  # havia algum aberto: o primeiro toque fechou todos
         check((await pg.evaluate(CARD_ITEM))["abre"] == "false", "o Fechar tudo deixa fechado")
@@ -193,15 +193,15 @@ async def without_reading(app, pg):
     await pg.route("**/api/integracoes", lambda r: r.abort())
     await pg.reload()
     await open_more(pg, "integracoes")
-    await waits(pg, "() => !document.getElementById('fontesSt').hidden")
-    check(await pg.text_content("#fontesSt") == "Sem conexão com o Home Assistant." and {x[1] for x in await pg.evaluate(ROWS)} == {""}, "sem conexão: o aviso no alto, e nenhum estado inventado")
+    await waits(pg, "() => !document.getElementById('sources-st').hidden")
+    check(await pg.text_content("#sources-st") == "Sem conexão com o Home Assistant." and {x[1] for x in await pg.evaluate(ROWS)} == {""}, "sem conexão: o aviso no alto, e nenhum estado inventado")
     await pg.locator('section[aria-labelledby="h-fontes"]').scroll_into_view_if_needed()
     await shot(pg, "fontes-sem-conexao-390")
     await pg.unroute("**/api/integracoes")
-    await pg.click('#fontesSt + .row-form [data-tenta="integ"]')
-    await waits(pg, "() => document.getElementById('fontesSt').hidden")
+    await pg.click('#sources-st + .row-form [data-tenta="integ"]')
+    await waits(pg, "() => document.getElementById('sources-st').hidden")
     # a chave errada do Brave, de antes, segue com erro depois de recarregar (dizia «Ligado» de novo)
-    check((await pg.evaluate(ROWS))[0][:2] == ["Brave Search", "· Com erro"] and await pg.locator("#fontesSt + .row-form").count() == 0, "o Tentar de novo lê, e o aviso sai")
+    check((await pg.evaluate(ROWS))[0][:2] == ["Brave Search", "· Com erro"] and await pg.locator("#sources-st + .row-form").count() == 0, "o Tentar de novo lê, e o aviso sai")
 
 
 async def main():

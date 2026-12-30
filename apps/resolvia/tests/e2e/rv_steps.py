@@ -55,13 +55,13 @@ def screen(b, w, h, theme_name):
     a.locator(".page-title").first.wait_for()
     pg.wait_for_timeout(700)
     name = f"Pintar o quarto {w}"
-    rows = a.locator(".passos-campo .imp-row")
-    focus = lambda: a.evaluate("(el) => !!(el.shadowRoot.activeElement && el.shadowRoot.activeElement.matches('.passos-campo textarea'))")
+    rows = a.locator(".instructions-field .imp-row")
+    focus = lambda: a.evaluate("(el) => !!(el.shadowRoot.activeElement && el.shadowRoot.activeElement.matches('.instructions-field textarea'))")
     opens()
     sheet.locator("textarea[data-obrigatorio]").fill(name)
-    if sheet.locator(".det-linha").get_attribute("aria-expanded") != "true":
-        sheet.locator(".det-linha").click(); pg.wait_for_timeout(250)
-    field = sheet.locator(".passos-campo")
+    if sheet.locator(".detail-line").get_attribute("aria-expanded") != "true":
+        sheet.locator(".detail-line").click(); pg.wait_for_timeout(250)
+    field = sheet.locator(".instructions-field")
     field.scroll_into_view_if_needed()
     check(field.locator(".flabel").inner_text().strip() == "Passos" and rows.count() == 0, f"{tag}: sem passos, só o título e o botão")
     field.locator(".add-row").click(); pg.wait_for_timeout(250)
@@ -87,13 +87,13 @@ def screen(b, w, h, theme_name):
     a.evaluate("(el) => el._go('/lista/todo.casa')"); pg.wait_for_timeout(600)
     row = a.locator(".item", has_text=name).first
     row.scroll_into_view_if_needed()
-    check(row.locator(".tag.passos").inner_text().strip() == "0 de 4", f"{tag}: a tarefa diz quantos passos ({row.locator('.tag.passos').inner_text()!r})")
+    check(row.locator(".tag.instructions").inner_text().strip() == "0 de 4", f"{tag}: a tarefa diz quantos passos ({row.locator('.tag.instructions').inner_text()!r})")
     row.locator(".it-text").click(); pg.wait_for_timeout(500)
-    check(sheet.locator("h3").inner_text() == "Passos" and sheet.locator(".confirm-text").inner_text() == name and sheet.locator(".passo-l").count() == 4, f"{tag}: o toque na tarefa abre os passos")
-    sheet.locator(".passo-l").nth(0).click(); sheet.locator(".passo-l").nth(1).click(); pg.wait_for_timeout(400)
-    check(sheet.locator(".passos-n").inner_text() == "2 de 4" and sheet.locator(".passo-l[aria-checked=true]").count() == 2, f"{tag}: cada toque risca um")
-    r = sheet.evaluate("""(s) => { const q = s.getBoundingClientRect(), p = [...s.querySelectorAll('.passo-l')].map((x) => x.getBoundingClientRect()), b = [...s.querySelectorAll('.sheet-actions .btn')].map((x) => x.getBoundingClientRect());
-      const l = s.querySelector('.passos-lista').getBoundingClientRect();
+    check(sheet.locator("h3").inner_text() == "Passos" and sheet.locator(".confirm-text").inner_text() == name and sheet.locator(".step-l").count() == 4, f"{tag}: o toque na tarefa abre os passos")
+    sheet.locator(".step-l").nth(0).click(); sheet.locator(".step-l").nth(1).click(); pg.wait_for_timeout(400)
+    check(sheet.locator(".instructions-n").inner_text() == "2 de 4" and sheet.locator(".step-l[aria-checked=true]").count() == 2, f"{tag}: cada toque risca um")
+    r = sheet.evaluate("""(s) => { const q = s.getBoundingClientRect(), p = [...s.querySelectorAll('.step-l')].map((x) => x.getBoundingClientRect()), b = [...s.querySelectorAll('.sheet-actions .btn')].map((x) => x.getBoundingClientRect());
+      const l = s.querySelector('.instructions-list').getBoundingClientRect();
       return {baixo: Math.min(...p.map((x) => x.height)) >= 50, sai: p.some((x) => x.right > q.right), botoes: b.map((x) => Math.round(x.height)), junto: Math.round(b[0].top - b[1].top), vao: b[0].top - l.bottom >= 14, corta: [...s.querySelectorAll('.btn')].some((x) => x.scrollWidth > x.clientWidth)}; }""")
     check(r == {"baixo": True, "sai": False, "botoes": [50, 50], "junto": 0, "vao": True, "corta": False}, f"{tag}: linhas de 50 px ou mais, os dois botões lado a lado ({r})")
     photo("passos")
@@ -108,7 +108,7 @@ def screen(b, w, h, theme_name):
     photo("editar")
     rows.nth(0).locator(".icon-btn").click(); pg.wait_for_timeout(200)
     sheet.locator(".btn.primary").click(); pg.wait_for_timeout(700)
-    check(row.locator(".tag.passos").inner_text().strip() == "1 de 3", f"{tag}: tirado um, a tarefa diz 1 de 3 ({row.locator('.tag.passos').inner_text()!r})")
+    check(row.locator(".tag.instructions").inner_text().strip() == "1 de 3", f"{tag}: tirado um, a tarefa diz 1 de 3 ({row.locator('.tag.instructions').inner_text()!r})")
     photo("lista")
     row.locator(".it-text").click(); pg.wait_for_timeout(450)
     pg.go_back(); pg.wait_for_timeout(450)

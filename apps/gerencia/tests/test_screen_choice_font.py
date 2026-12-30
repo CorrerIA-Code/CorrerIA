@@ -10,9 +10,9 @@ from tests.test_screen_cash import NET, BAKERY
 from tests.test_screen_invest import INVS
 
 FONT = "14px"
-CHOICES = ":is(.seg:not(.bc-abas) > button, .chips:not(.rola) > .chip)"  # Também as grades de botões (.chips)
+CHOICES = ":is(.seg:not(.bank-account-tabs) > button, .chips:not(.scroll) > .chip)"  # Também as grades de botões (.chips)
 MEASURE_IT = """(sel) => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.textContent.trim())
-  .map(e => { const s = getComputedStyle(e); return [s.fontSize, e.scrollWidth > e.clientWidth + 1, e.closest('.seg, .chips').className + ' ' + e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 24), e.classList.contains('sc-sem-ic') || [...e.querySelectorAll('svg')].some(i => !i.getClientRects().length)]; })"""
+  .map(e => { const s = getComputedStyle(e); return [s.fontSize, e.scrollWidth > e.clientWidth + 1, e.closest('.seg, .chips').className + ' ' + e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 24), e.classList.contains('choice-no-ic') || [...e.querySelectorAll('svg')].some(i => !i.getClientRects().length)]; })"""
 ROWS = """(sel) => [...document.querySelectorAll(sel)].filter(g => g.offsetParent)
   .map(g => new Set([...g.children].filter(b => b.offsetParent).map(b => Math.round(b.getBoundingClientRect().top))).size)"""
 
@@ -44,11 +44,11 @@ class TestGroupBy(Screen):
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT}))
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=[BAKERY, NET]), ui=ui)
         self.pg.evaluate("() => window.semCorte && window.semCorte.conferir(document)")
-        letters = self.pg.evaluate(MEASURE_IT, "#app .agrupar-seg > button")
+        letters = self.pg.evaluate(MEASURE_IT, "#app .grouping-seg > button")
         if os.environ.get("GERENCIA_SHOTS"):  # os prints para conferir a olho
-            self.pg.locator("#app .agrupar-seg").first.scroll_into_view_if_needed()
+            self.pg.locator("#app .grouping-seg").first.scroll_into_view_if_needed()
             self.pg.screenshot(path=os.path.join(os.environ["GERENCIA_SHOTS"], f"agrupar-{ui['tab']}-{width}.png"))
-        return letters, self.pg.evaluate(ROWS, "#app .agrupar-seg")
+        return letters, self.pg.evaluate(ROWS, "#app .grouping-seg")
 
     def test_investimentos_e_caixa(self):
         # no Investimentos, dois: o dos investimentos (Banco, De quem, Vencimento, Nenhum) e o dos bancos (Banco, De quem, Tipo, Liquidez)

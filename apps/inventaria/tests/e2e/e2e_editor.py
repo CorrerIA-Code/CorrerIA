@@ -70,7 +70,7 @@ async def body(r, p):
     r.check(await pg.is_hidden('[data-err="value"]'), "ao corrigir o valor, o aviso some")
     # Um erro no bloco Valores (antes, Quantidade e valor) fechado abre o bloco, para o aviso aparecer
     await pg.fill("#f-value", "doze reais")
-    await pg.click("dialog .field.dobravel > .lbl:has-text('Valores')"); await pg.wait_for_timeout(150)
+    await pg.click("dialog .field.foldable > .lbl:has-text('Valores')"); await pg.wait_for_timeout(150)
     r.check(not await pg.is_visible("#f-value"), "o bloco Valores fechado")
     await pg.click('[data-ed="save"]')
     await pg.wait_for_selector('[data-err="value"]:not([hidden])', timeout=3000)

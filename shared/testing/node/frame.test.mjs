@@ -161,13 +161,13 @@ describe("as abas que não cabem", () => {
     const { el, classes } = tabs();
     m.campos[".tabs-wrap > .more-tabs"] = el;
     m._markTabs();
-    assert.deepEqual([...classes], ["tem-dir"]);
+    assert.deepEqual([...classes], ["has-right"]);
     el.scrollLeft = 100;
     m._markTabs();
-    assert.deepEqual([...classes].sort(), ["tem-dir", "tem-esq"]);
+    assert.deepEqual([...classes].sort(), ["has-left", "has-right"]);
     el.scrollLeft = 200;
     m._markTabs();
-    assert.deepEqual([...classes], ["tem-esq"]);
+    assert.deepEqual([...classes], ["has-left"]);
     Object.assign(el, { scrollLeft: 0, scrollWidth: 300 });
     m._markTabs();
     assert.deepEqual([...classes], []);
@@ -197,7 +197,7 @@ describe("as abas que não cabem", () => {
       assert.deepEqual(eyes[0].vistos, [a.el, "b1", "b2"]);
       a.el.scrollWidth = 400;
       eyes[0].fn();
-      assert.deepEqual([...a.classes], ["tem-dir"]);
+      assert.deepEqual([...a.classes], ["has-right"]);
       m.campos[".tabs-wrap > .more-tabs"] = tabs().el;
       m._markTabs();
       assert.deepEqual([eyes.length, eyes[0].largou], [2, true]);
@@ -211,7 +211,7 @@ describe("o Atalho no celular", () => {
   const withShortcut = () => {
     const m = new Frame({ _shortcut: "/painel-inventado" });
     m._showToast = (t) => m.foi.push([t]);
-    m.campos[`#${APP.prefixo}-atalho`] = { value: "/painel-inventado", focus: () => m.foi.push(["foco"]), select: () => m.foi.push(["marcou"]) };
+    m.campos[`#${APP.prefixo}-shortcut`] = { value: "/painel-inventado", focus: () => m.foi.push(["foco"]), select: () => m.foi.push(["marcou"]) };
     return m;
   };
 

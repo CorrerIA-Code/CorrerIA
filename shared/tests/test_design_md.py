@@ -97,7 +97,7 @@ class DesignMd(unittest.TestCase):
                 self.assertEqual(declared(css, "(?:(?:rv-)?r-ctl|r)"), {self.value("control")})
 
     def test_the_two_action_colors(self):
-        for color, name in (("primary", "acao"), ("new", "nova")):
+        for color, name in (("primary", "action"), ("new", "new")):
             for app in (*WEB, *LIT_APPS):
                 css = sheets(app) + read("shared/lit/unsaved-changes.js") + read("shared/web/parts/common.css")
                 with self.subTest(app=app, color=color):

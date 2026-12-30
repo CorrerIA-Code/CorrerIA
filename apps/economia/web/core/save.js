@@ -65,16 +65,16 @@ export function setNOBANK(v) { return (NO_BANK = v); }  // NO_BANK: os dados nã
 export function renderData(d){
   DATA = d || {};
   var no = !!DATA.nao_abriu, owner = manages(), how = owner ? 'Restaure um backup ou importe um arquivo.' : 'Quem administra pode restaurar uma versão.';
-  ['cfgImportar', 'cfgVersoes', 'cfgZerar', 'comecarImp', 'expVolta', 'bkVer', 'expBancoLi'].forEach(function(id){ $(id).hidden = !owner; });
-  $('bkVer').parentNode.classList.toggle('dois', owner);  // sozinho, o Criar backup é como os outros botões da aba
-  $('dadosComo').textContent = how;
+  ['cfgImportar', 'cfgVersoes', 'cfgZerar', 'get-started-imp', 'export-back', 'backup-see', 'export-bank-li'].forEach(function(id){ $(id).hidden = !owner; });
+  $('backup-see').parentNode.classList.toggle('two-cols', owner);  // sozinho, o Criar backup é como os outros botões da aba
+  $('data-how-to').textContent = how;
   $('dadosAviso').hidden = !no && !DATA.voltou;
-  $('dadosTxt').textContent = no ? 'Não consegui abrir os dados guardados. Nada foi apagado. ' + how
+  $('data-txt').textContent = no ? 'Não consegui abrir os dados guardados. Nada foi apagado. ' + how
     : DATA.voltou ? 'O arquivo dos dados estragou. Voltei à versão de ' + dataAs(DATA.voltou).replace(' às ', ', ') + '. O que mudou depois dela se perdeu.' : '';
-  $('dadosEntendi').hidden = no; $('dadosVer').hidden = no || !owner;
-  $('dadosBackups').hidden = !no || !owner; $('dadosNao').hidden = !no; $('semBanco').hidden = no || !NO_BANK;
-  $('dadosEntendi').parentNode.hidden = no && !owner;
-  ['expXlsx', 'expJson', 'expOf', 'expBanco'].forEach(function(id){
+  $('data-got-it').hidden = no; $('data-see').hidden = no || !owner;
+  $('data-backups').hidden = !no || !owner; $('dadosNao').hidden = !no; $('semBanco').hidden = no || !NO_BANK;
+  $('data-got-it').parentNode.hidden = no && !owner;
+  ['export-xlsx', 'export-json', 'export-of', 'export-bank'].forEach(function(id){
     var a = $(id);
     if (!a.dataset.href) a.dataset.href = a.getAttribute('href');
     if (no){ a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
@@ -103,9 +103,9 @@ export function storePend(){
   else { try { localStorage.removeItem(KEY_PEND); } catch { /* sem o armazenamento */ } }
 }
 export function renderUnsaved(){
-  var m = $('porSalvar'), n = UNSAVED;
+  var m = $('by-save'), n = UNSAVED;
   m.hidden = !n;
-  draw(n ? html`<div class="rot-aviso ra-linha ra-err"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${SAVE_ERROR ? desenhoSvg(icons.CIRCLE_ALERT) : IC_OFFLINE}</svg><span class="ra-t">${
+  draw(n ? html`<div class="route-notice ra-line ra-err"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${SAVE_ERROR ? desenhoSvg(icons.CIRCLE_ALERT) : IC_OFFLINE}</svg><span class="ra-t">${
     SAVE_ERROR ? 'O ' + ofHome().onde + ' não gravou' : OUT_MARK === 'app' ? 'O EconomIA não respondeu' : OUT_MARK === 'sessao' ? OFFLINE.sessao[0].slice(0, -1) : 'Sem conexão'}: ${n}${n === 1 ? ' mudança' : ' mudanças'} por salvar.</span></div>` : '', m);
 }
 export function save(msg){  // devolve a promessa (o Buscar similares busca depois de gravar)
@@ -125,7 +125,7 @@ function writeQueue(){
     setRECORDING(false);
     if (x.como === 'cai' && !NEW){
       // Por cima do aviso com o Desfazer, não: a linha do alto já diz que a mudança espera
-      if (mineList && !$('toast').classList.contains('com-acao')) toast(x.erro || (OUT_MARK === 'sessao' ? noHA() : OUT_MARK === 'app' ? 'O EconomIA não respondeu. A mudança vai sozinha daqui a pouco.' : 'Sem conexão. A mudança vai quando a conexão voltar.'));
+      if (mineList && !$('toast').classList.contains('with-action')) toast(x.erro || (OUT_MARK === 'sessao' ? noHA() : OUT_MARK === 'app' ? 'O EconomIA não respondeu. A mudança vai sozinha daqui a pouco.' : 'Sem conexão. A mudança vai quando a conexão voltar.'));
       setTOSAVE(UNSAVED + (mineList)); setSAVEERROR(!!x.erro);
       setSaveT(setTimeout(trySave, x.erro ? 20000 : 5000));
     } else if (x.como === 'ok' || x.como === 'junto'){

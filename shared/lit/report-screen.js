@@ -54,7 +54,7 @@ export function nameOfDay(prefix, d = new Date()) {
   return `${prefix}-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.pdf`;
 }
 
-/** Os dados que a parte do relatório traz na .relatorio (data-escolhas: as escolhas do alto da tela; data-faltam: os emojis
+/** Os dados que a parte do relatório traz na .report (data-escolhas: as escolhas do alto da tela; data-faltam: os emojis
  *  que o PDF ainda não tem), lidos do texto que o servidor mandou. */
 export function partData(text) {
   const main = /<(?:main|div)\b[^>]*>/.exec(String(text || ""));

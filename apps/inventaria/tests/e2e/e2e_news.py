@@ -40,7 +40,7 @@ async def body(r, p):
     await pg.wait_for_selector("dialog.sheet .news li", timeout=10000)
     r.eq((await pg.text_content('dialog.sheet [data-slot="item-news"] .inews-h')).strip(), "Novidades", "as novidades aparecem na ficha, com título")
     rows = await pg.evaluate("""[...document.querySelectorAll('dialog.sheet .news li')].map(li => ({
-        tipo: [...li.querySelectorAll('.pill:not(.nova)')].map(p => p.textContent), nova: li.querySelectorAll('.pill.nova').length, data: li.querySelector('.news-date')?.textContent || '',
+        tipo: [...li.querySelectorAll('.pill:not(.new-button)')].map(p => p.textContent), nova: li.querySelectorAll('.pill.new-button').length, data: li.querySelector('.news-date')?.textContent || '',
         titulo: li.querySelector('b').textContent, site: li.querySelector('a').textContent, href: li.querySelector('a').href,
         alvo: li.querySelector('a').target }))""")
     r.eq([x["titulo"] for x in rows], ["Modelo novo da mesma linha", "Atualização de software melhora o Wi-Fi", "Troca da fonte de alimentação em um lote"],
@@ -91,7 +91,7 @@ async def body(r, p):
     with open(mock, "w", encoding="utf-8") as f:
         json.dump({"produto": "Monitor", "novidades": []}, f)
     await r.open(pg, "#/i/sal-001", "dialog.sheet h1")
-    r.eq(await pg.locator('dialog.sheet .inews:not(.ivenda):not(.icons):not([data-slot="item-merc"]), dialog.sheet [data-act="item-news"]').count(), 0, "o sofá (Móveis) não tem Novidades: só os eletrônicos")
+    r.eq(await pg.locator('dialog.sheet .inews:not(.item-sale):not(.icons):not([data-slot="item-merc"]), dialog.sheet [data-act="item-news"]').count(), 0, "o sofá (Móveis) não tem Novidades: só os eletrônicos")
     await r.open(pg, "#/i/esc-002", "dialog.sheet h1")
     await pg.click('dialog.sheet [data-act="item-news"]')
     await pg.wait_for_selector("dialog.sheet .news-foot", timeout=10000)

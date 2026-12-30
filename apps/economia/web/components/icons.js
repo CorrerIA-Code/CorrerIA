@@ -33,4 +33,4 @@ export var IC_TAG = {skincare:desenhoSvg(icons.DROPLET),
 // o desenho que a página já traz noutro lugar (o do título, o da linha do Mais)
 export function cloneIcon(el){ return el ? Array.from(el.children, function(x){ return x.cloneNode(true); }) : ''; }
 export function icPick(d){  // O emoji de uma lista entra no lugar do ícone (o icList)
-  return !d ? '' : typeof d !== 'string' ? html`<svg class="pick-ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` : html`<span class="pick-em" aria-hidden="true">${d}</span>`; }
+  return !d ? '' : typeof d !== 'string' ? html`<svg class="pick-ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` : html`<span class="pick-emoji" aria-hidden="true">${d}</span>`; }

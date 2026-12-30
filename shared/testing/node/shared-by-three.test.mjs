@@ -74,8 +74,8 @@ describe("as Configurações em linhas de dois, no computador", () => {
     t.renderRoot = p.doc.body;
     t._cfgPairs();
     p.quadros(); // uma tela sem as linhas de dois
-    const grid = p.html('<div class="cfg-pares"><div class="panel" id="a"></div><div class="cfg-junto"><div class="panel" id="b"></div><div class="panel" id="c" hidden></div></div></div>');
-    const account = () => (t._cfgPairs(), t._cfgPairs(), p.quadros(), grid.classList.contains("mos-um"));
+    const grid = p.html('<div class="cfg-pairs"><div class="panel" id="a"></div><div class="cfg-together"><div class="panel" id="b"></div><div class="panel" id="c" hidden></div></div></div>');
+    const account = () => (t._cfgPairs(), t._cfgPairs(), p.quadros(), grid.classList.contains("mosaic-one"));
     assert.equal(account(), false);
     p.doc.querySelector("#a").hidden = true;
     assert.equal(account(), true);
@@ -161,7 +161,7 @@ describe("o que não carregou", () => {
     const { again } = await import("../frontend/src/shared/search.js");
     let times = 0;
     const v = again("Sem conexão com o Home Assistant.", () => times++);
-    assert.match(draw(v).html, /<div class="panel nao-veio" role="status"><p>Sem conexão com o Home Assistant\.<\/p><button type="button" class="btn outline"/);
+    assert.match(draw(v).html, /<div class="panel did-not-come" role="status"><p>Sem conexão com o Home Assistant\.<\/p><button type="button" class="btn outline"/);
     const [b, ...more] = buttonsOf(v, "click");
     assert.equal(b.texto, "Tentar de novo");
     assert.equal(more.length, 0);

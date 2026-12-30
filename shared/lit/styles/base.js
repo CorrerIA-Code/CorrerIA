@@ -130,7 +130,7 @@ export const baseStyles = css`
       opacity: 0;
     }
   }
-  .empty .em-icon {
+  .empty .emoji-icon {
     width: 50px;
     height: 50px;
     border-radius: 18px;
@@ -174,13 +174,13 @@ export const baseStyles = css`
     }
   }
   @supports (animation-timeline: scroll()) {
-    @keyframes pe-linha {
+    @keyframes footer-line {
       0%,
       97% {
-        box-shadow: 0 var(--pe-alto) 0 var(--rv-surface), 0 calc(var(--pe-alto) - 1px) 0 var(--rv-line);
+        box-shadow: 0 var(--footer-upper) 0 var(--rv-surface), 0 calc(var(--footer-upper) - 1px) 0 var(--rv-line);
       }
       100% {
-        box-shadow: 0 var(--pe-alto) 0 var(--rv-surface), 0 calc(var(--pe-alto) - 1px) 0 transparent;
+        box-shadow: 0 var(--footer-upper) 0 var(--rv-surface), 0 calc(var(--footer-upper) - 1px) 0 transparent;
       }
     }
   }

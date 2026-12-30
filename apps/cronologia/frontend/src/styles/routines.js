@@ -76,7 +76,7 @@ export const routinesStyles = css`
     color: var(--rv-text);
     font-variant-numeric: tabular-nums;
   }
-  .ring2 b.longo {
+  .ring2 b.long {
     font-size: 10px;
     letter-spacing: -0.2px;
   }
@@ -109,10 +109,10 @@ export const routinesStyles = css`
     height: 58%;
   }
   /* A janela Nova pessoa ou pet (era o .person-add, direto na tela) */
-  .seg.pessoa-tipo button {
+  .seg.person-kind button {
     gap: 6px;
   }
-  .seg.pessoa-tipo .i {
+  .seg.person-kind .i {
     width: 16px;
     height: 16px;
   }
@@ -241,7 +241,7 @@ export const routinesStyles = css`
     font-size: 13px;
   }
   /* O que foi tomado, embaixo do Tomados (n) (até a 1.158.0, «Ana tomou todos» em cima dele) */
-  .meds-tomados {
+  .meds-taken {
     padding: 0 0 4px;
   }
   .who-bell {
@@ -341,12 +341,12 @@ export const routinesStyles = css`
      contorno. O vermelho é só do Apagar (o atraso já aparece na hora e no texto da linha). */
   .dose-btn.agora,
   .dose-btn.atrasado {
-    background: var(--acao, #1a7f37);
-    border-color: var(--acao, #1a7f37);
+    background: var(--action, #1a7f37);
+    border-color: var(--action, #1a7f37);
     color: #fff;
   }
-  :is(.dose, .bill, .maint, .pn-line):has(.dose-btn:is(.agora, .atrasado))
-    ~ :is(.dose, .bill, .maint, .pn-line)
+  :is(.dose, .bill, .maint, .wall-line):has(.dose-btn:is(.agora, .atrasado))
+    ~ :is(.dose, .bill, .maint, .wall-line)
     .dose-btn:is(.agora, .atrasado) {
     background: transparent;
     border-color: var(--rv-line-strong);

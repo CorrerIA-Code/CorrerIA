@@ -22,7 +22,7 @@ from base_e2e import CEP, App, FakeHA, check, waits, page, summary, shot
 CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto": "Arroz de Exemplo"}, {"produto": "Feijão de Exemplo"}]}
 WITHOUT = "Sem conexão com o Home Assistant."
 SIGHT = """() => { const v = (s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); };
-  return {logo: v('#opening'), carga: v('#v-carga') ? document.getElementById('cargaTxt').textContent : '', tentar: v('#cargaTentar'), banner: v('#banner'), barra: v('.tabbar'), acoes: v('.top-acts'), lado: v('#lado button'),
+  return {logo: v('#opening'), carga: v('#v-carga') ? document.getElementById('load-txt').textContent : '', tentar: v('#load-retry'), banner: v('#banner'), barra: v('.tabbar'), acoes: v('.top-acts'), lado: v('#sidebar button'),
     telas: ['v-lista', 'v-roteiro', 'v-ofertas', 'v-mais'].filter((i) => v('#' + i)), itens: document.querySelectorAll('#wish li[data-k]').length}; }"""
 
 
@@ -43,9 +43,9 @@ async def bad_signal(p):
             await waits(pg, "() => document.querySelectorAll('#wish li[data-k]').length === 2", 12000)
             v = await pg.evaluate(SIGHT)
             check(not v["carga"] and not v["logo"] and v["itens"] == 2, f"[{width}] 3 s depois, a lista da casa ({v})")
-            await waits(pg, "() => { const i = document.querySelector('#jnCorpo #novoItem'); return !!(i && i.getClientRects().length); }")
+            await waits(pg, "() => { const i = document.querySelector('#window-body #new-item'); return !!(i && i.getClientRects().length); }")
             check(True, f"[{width}] o + tocado antes de os dados chegarem abre o Novo item")
-            await pg.fill("#novoItem", "Leite de teste")
+            await pg.fill("#new-item", "Leite de teste")
             await pg.click("#addOk")
             await pg.wait_for_timeout(500)
             check("Leite de teste" in [i["produto"] for i in app.saved_config()["lista"]], f"[{width}] e o item vai para a casa")
@@ -63,13 +63,13 @@ async def without_network(p):
             await (route.abort() if fell["on"] else route.continue_())
         await pg.route("**/api/**", maybe)
         await pg.goto(app.url)
-        await waits(pg, "() => !document.getElementById('cargaAcao').hidden")
+        await waits(pg, "() => !document.getElementById('load-action').hidden")
         v = await pg.evaluate(SIGHT)
         check(v["carga"] == WITHOUT and v["tentar"] and not v["logo"], f"sem conexão ao abrir: o aviso e o Tentar de novo ({v})")
         check(not v["barra"] and not v["acoes"] and not v["telas"] and not v["banner"], f"e nada que grave, nem o Exemplo ({v})")
         await shot(pg, "abertura-sem-conexao")
-        await pg.click("#cargaTentar")
-        await waits(pg, "() => !document.getElementById('cargaAcao').hidden")
+        await pg.click("#load-retry")
+        await waits(pg, "() => !document.getElementById('load-action').hidden")
         check((await pg.evaluate(SIGHT))["carga"] == WITHOUT, "o Tentar de novo sem rede: o aviso volta")
         fell["on"] = False
         t = time.time()
@@ -102,7 +102,7 @@ async def in_home_assistant(p):
         b, pg = await page(p)
         await pg.context.route(base + "**", serve)
         await pg.goto(base)
-        await waits(pg, "() => !document.getElementById('cargaAcao').hidden")
+        await waits(pg, "() => !document.getElementById('load-action').hidden")
         v = await pg.evaluate(SIGHT)
         check(v["carga"] == sentence and v["tentar"] and not v["banner"] and not v["barra"], f"no Home Assistant, um {code}: «{sentence}» ({v})")
         await waits(pg, "() => document.querySelectorAll('#wish li[data-k]').length > 0", 9000)
@@ -117,7 +117,7 @@ async def new_home(p):
     with App({}, fetch=False, before=lambda S: strip(S, S.CONFIG), ha=ha) as app:
         b, pg = await page(p)
         await pg.goto(app.url)
-        await waits(pg, "() => document.documentElement.classList.contains('sem-dados') === false")
+        await waits(pg, "() => document.documentElement.classList.contains('no-data') === false")
         await pg.wait_for_timeout(600)
         v = await pg.evaluate(SIGHT)
         check(v["telas"] == ["v-lista"] and v["itens"] == 0 and v["banner"], f"casa nova: a lista vazia, e o Exemplo só para ver ({v})")
@@ -125,7 +125,7 @@ async def new_home(p):
         check("inventados" in t and "Buscar ofertas" in t and "são reais" not in t and "18/10" not in t, f"o aviso ({t})")
         t = " ".join((await pg.inner_text("#comecar")).split())
         check(t == "Vamos começar Salve o CEP: é com ele que o EconomIA acha as lojas perto de casa. Salvar o CEP Adicionar item Importar lista", f"o passo certo, o CEP, e as opções ({t})")
-        check(not await pg.locator("#bannerAcao").is_visible(), "com o Vamos começar à vista, o aviso do Exemplo não repete o Salvar o CEP")
+        check(not await pg.locator("#banner-action").is_visible(), "com o Vamos começar à vista, o aviso do Exemplo não repete o Salvar o CEP")
         await shot(pg, "abertura-casa-nova")
         await pg.click('.tabbar [data-view="ofertas"]')
         t = await pg.inner_text("#v-ofertas")
@@ -143,10 +143,10 @@ async def new_home(p):
         await pg.click('.tabbar [data-view="lista"]')
         t = " ".join((await pg.inner_text("#comecar")).split())
         check(t == "Vamos começar Adicione o que vocês compram sempre, como café ou sabão. Adicionar item Preencher o perfil Importar lista", f"com o CEP, o passo é o primeiro item ({t})")
-        check(await pg.locator("#bannerAcao").is_hidden(), "e o aviso não pede o CEP de novo")
+        check(await pg.locator("#banner-action").is_hidden(), "e o aviso não pede o CEP de novo")
         await pg.click('#comecar [data-ir="item"]')
-        await waits(pg, "() => { const i = document.querySelector('#jnCorpo #novoItem'); return !!(i && i.getClientRects().length); }")
-        await pg.fill("#novoItem", "Café Sol 500 g")
+        await waits(pg, "() => { const i = document.querySelector('#window-body #new-item'); return !!(i && i.getClientRects().length); }")
+        await pg.fill("#new-item", "Café Sol 500 g")
         await pg.click("#addOk")
         await pg.wait_for_timeout(500)
         check([i["produto"] for i in app.saved_config()["lista"]] == ["Café Sol 500 g"], "o primeiro item da casa é o que ela pôs")

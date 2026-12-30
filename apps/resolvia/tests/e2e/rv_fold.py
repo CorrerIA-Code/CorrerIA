@@ -24,9 +24,9 @@ with open(f"{SP}/rvfd_app.log", "w") as exit_:
     app = subprocess.Popen(["node", f"{REPO}/rootfs/app/server.js"], env=dict(os.environ, TZ="America/Sao_Paulo", RESOLVIA_DEV="1", HA_WS_URL=f"ws://127.0.0.1:{HA_PORT}/api/websocket", HA_TOKEN="test", DATA_DIR=DATA, SHARE_DIR=SHARE, PORT=APP_PORT), stdout=exit_, stderr=subprocess.STDOUT)
 time.sleep(1.2)
 
-HEADS = """(el) => [...el.renderRoot.querySelectorAll('.panel > .mais-head')].map((h) => ({
+HEADS = """(el) => [...el.renderRoot.querySelectorAll('.panel > .more-head')].map((h) => ({
   t: h.querySelector('h2').textContent.trim(), role: h.getAttribute('role'), exp: h.getAttribute('aria-expanded'),
-  arrow: getComputedStyle(h, '::after').width, dobra: h.parentElement.classList.contains('dobra') }))"""
+  arrow: getComputedStyle(h, '::after').width, dobra: h.parentElement.classList.contains('fold') }))"""
 
 async def main():
     async with async_playwright() as p:
@@ -49,22 +49,22 @@ async def main():
             heads = await a.evaluate(HEADS)
             check(len(heads) >= 3 and all(h["role"] == "button" and h["exp"] == "true" and h["dobra"] and h["arrow"] == "20px" for h in heads), f"{scheme}: every section of Integrações with the arrow, open ({[h['t'] for h in heads]})")
             speak = a.locator("#falar")
-            body = speak.locator(":scope > :not(.mais-head)").first
+            body = speak.locator(":scope > :not(.more-head)").first
             check(await body.is_visible(), f"{scheme}: Falar open at first")
             h0 = (await speak.bounding_box())["height"]
-            await speak.locator(":scope > .mais-head").click(); await pg.wait_for_timeout(300)
+            await speak.locator(":scope > .more-head").click(); await pg.wait_for_timeout(300)
             h1 = (await speak.bounding_box())["height"]
-            check(not await body.is_visible() and await speak.locator(":scope > .mais-head").get_attribute("aria-expanded") == "false" and h1 < h0 - 20, f"{scheme}: a tap on the heading closes Falar ({h0} → {h1})")
-            pad = await speak.evaluate("(c) => { const h = c.querySelector(':scope > .mais-head').getBoundingClientRect(), r = c.getBoundingClientRect(), t = h.top + h.height / 2; return [Math.round(t - r.top), Math.round(r.bottom - t)] }")
+            check(not await body.is_visible() and await speak.locator(":scope > .more-head").get_attribute("aria-expanded") == "false" and h1 < h0 - 20, f"{scheme}: a tap on the heading closes Falar ({h0} → {h1})")
+            pad = await speak.evaluate("(c) => { const h = c.querySelector(':scope > .more-head').getBoundingClientRect(), r = c.getBoundingClientRect(), t = h.top + h.height / 2; return [Math.round(t - r.top), Math.round(r.bottom - t)] }")
             check(abs(pad[0] - pad[1]) <= 3, f"{scheme}: closed, the heading in the middle of the card {pad}")
             if scheme == "dark": await pg.screenshot(path=f"{SP}/shots/rvfd-fechada-{scheme}.png")
             # ---- kept on the device: open the app again
             await pg.reload(); await pg.wait_for_timeout(1500)
             await go("/config")
-            check(await a.locator("#falar > .mais-head").get_attribute("aria-expanded") == "false" and not await a.locator("#falar > :not(.mais-head)").first.is_visible(), f"{scheme}: still closed after opening the app again")
+            check(await a.locator("#falar > .more-head").get_attribute("aria-expanded") == "false" and not await a.locator("#falar > :not(.more-head)").first.is_visible(), f"{scheme}: still closed after opening the app again")
             # ---- the keyboard: Enter opens
-            await a.locator("#falar > .mais-head").focus(); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(300)
-            check(await a.locator("#falar > .mais-head").get_attribute("aria-expanded") == "true" and await a.locator("#falar > :not(.mais-head)").first.is_visible(), f"{scheme}: Enter on the heading opens it again")
+            await a.locator("#falar > .more-head").focus(); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(300)
+            check(await a.locator("#falar > .more-head").get_attribute("aria-expanded") == "true" and await a.locator("#falar > :not(.more-head)").first.is_visible(), f"{scheme}: Enter on the heading opens it again")
             kept = await pg.evaluate("() => localStorage.getItem('resolvia-fechadas')")
             check(kept == "[]", f"{scheme}: open again, nothing kept ({kept})")
             # ---- Gráficos folds too
@@ -75,10 +75,10 @@ async def main():
             await go("/sobre")
             sb = await a.evaluate(HEADS)
             check([h["t"] for h in sb][:2] == ["Novidades da versão", "Por que CorrerIA?"] and len(sb) == 3 and all(h["role"] == "button" and h["exp"] == "true" and h["dobra"] and h["arrow"] == "20px" for h in sb), f"{scheme}: the cards of the Sobre with the arrow ({sb})")
-            check((await a.locator(".about .dobrar-tudo").inner_text()).strip() == "Fechar tudo", f"{scheme}: and the Fechar tudo")
-            await a.locator(".about-why > .mais-head").click(); await pg.wait_for_timeout(250)
+            check((await a.locator(".about .fold-all-button").inner_text()).strip() == "Fechar tudo", f"{scheme}: and the Fechar tudo")
+            await a.locator(".about-why > .more-head").click(); await pg.wait_for_timeout(250)
             check(not await a.locator(".about-why > p").is_visible(), f"{scheme}: a tap on a title of the Sobre closes it")
-            await a.locator(".about-why > .mais-head").click(); await pg.wait_for_timeout(250)
+            await a.locator(".about-why > .more-head").click(); await pg.wait_for_timeout(250)
             check(await a.locator(".about-why > p").is_visible(), f"{scheme}: and another opens it")
 
             # ---- the icons of the Nova tarefa window
@@ -106,7 +106,7 @@ async def main():
             check("Prazo" in kept, f"{scheme}: kept on the device ({kept})")
             # O Amanhã é uma mudança: o X pergunta «Salvar as mudanças?», e o Descartar fecha
             await a.locator(".sheet .icon-btn[aria-label=Fechar]").click()
-            await a.locator(".sair-descartar").click(); await pg.wait_for_timeout(400)
+            await a.locator(".leave-discard").click(); await pg.wait_for_timeout(400)
             await a.locator("nav .tab.fab").click(); await pg.wait_for_timeout(600)
             check(await due_date.locator(":scope > .flabel").get_attribute("aria-expanded") == "false", f"{scheme}: opened again, Prazo still closed")
             await due_date.locator(":scope > .flabel").click(); await pg.wait_for_timeout(200)
@@ -119,9 +119,9 @@ async def main():
 
             # ---- Buscar › Incluir folds, kept on the device; the lists of the results open again on each visit
             await go("/buscar")
-            inc = a.locator("#incluir")
+            inc = a.locator("#include")
             # Na primeira vez, no celular, começa fechado, para a lista aparecer; um toque abre
-            check(await inc.get_attribute("aria-expanded") == "false" and await a.locator("#agrupar-por").get_attribute("aria-expanded") == "false" and await a.locator(".filters .pick:visible").count() == 0, f"{scheme}: the first time on the phone, Filtros and Agrupar por closed")
+            check(await inc.get_attribute("aria-expanded") == "false" and await a.locator("#grouping-by").get_attribute("aria-expanded") == "false" and await a.locator(".filters .pick:visible").count() == 0, f"{scheme}: the first time on the phone, Filtros and Agrupar por closed")
             await inc.click(); await pg.wait_for_timeout(250)
             check((await inc.inner_text()).strip() == "Filtros", f"{scheme}: the heading of the filters is Filtros, as in every app ({await inc.inner_text()})")
             check(await inc.get_attribute("aria-expanded") == "true" and await inc.locator("svg.lbl-ic").count() == 1, f"{scheme}: Filtros (2.78.0; before, Incluir) with its icon, open")
@@ -136,12 +136,12 @@ async def main():
             name = (await lst.locator(".grp-h .grp-n").inner_text()).strip()
             check(n0 > 0 and n1 == 0 and await lst.locator(".grp-h").get_attribute("aria-expanded") == "false" and name in ((f"{n0} tarefas", f"{n0} itens") if n0 > 1 else ("1 tarefa", "1 item")), f"{scheme}: a list of Buscar closes by its name, with how many ({name}, {n0} → {n1})")
             await go("/listas"); await go("/buscar")
-            check(await a.locator("#incluir").get_attribute("aria-expanded") == "false" and await a.locator(".filters .pick:visible").count() == 0
+            check(await a.locator("#include").get_attribute("aria-expanded") == "false" and await a.locator(".filters .pick:visible").count() == 0
                   and await a.locator(".search-list .grp-h[aria-expanded=false]").count() == 0, f"{scheme}: back to Buscar, Incluir still closed (kept), the lists open again")
             await pg.reload(); await pg.wait_for_timeout(1200); await go("/buscar")
-            check(await a.locator("#incluir").get_attribute("aria-expanded") == "false" and await pg.evaluate("() => localStorage.getItem('resolvia-incluir-fechado')") == "true", f"{scheme}: after reopening the app too")
-            await a.locator("#incluir").click(); await pg.wait_for_timeout(250)
-            check(await a.locator("#incluir").get_attribute("aria-expanded") == "true" and await a.locator(".filters .pick:visible").count() > 0 and await pg.evaluate("() => localStorage.getItem('resolvia-incluir-fechado')") == "false", f"{scheme}: a tap opens it again, kept")
+            check(await a.locator("#include").get_attribute("aria-expanded") == "false" and await pg.evaluate("() => localStorage.getItem('resolvia-incluir-fechado')") == "true", f"{scheme}: after reopening the app too")
+            await a.locator("#include").click(); await pg.wait_for_timeout(250)
+            check(await a.locator("#include").get_attribute("aria-expanded") == "true" and await a.locator(".filters .pick:visible").count() > 0 and await pg.evaluate("() => localStorage.getItem('resolvia-incluir-fechado')") == "false", f"{scheme}: a tap opens it again, kept")
             await ctx.close()
         check(not errs, f"no page errors {errs[:3]}")
         await b.close()

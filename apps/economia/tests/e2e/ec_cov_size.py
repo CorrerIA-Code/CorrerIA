@@ -26,8 +26,8 @@ WHEEL = """([prod, cru, it, r, estoque]) => {
     const d = renderDetached(m.html), lis = renderDetached([m.lista, m.fora], 'ul');
     const t = (e) => e ? e.textContent.replace(/\\u00a0/g, ' ') : '';
     return {chip: t(d.querySelector('.dchip')), chipOn: !!d.querySelector('.dchip.on'), chipWarn: !!d.querySelector('.dchip.warn'),
-      linha: t(d.querySelector('p:not(.i-nota)')), nota: t(d.querySelector('.i-nota')), economia: m.economia, principal: m.principal,
-      n: m.n, nFora: m.nFora, foraTxt: m.foraTxt, dica: !!m.dica, prox: !!(m.dica && m.dica.prox), escolhida: lis.querySelectorAll('li.escolhida').length};
+      linha: t(d.querySelector('p:not(.i-note)')), nota: t(d.querySelector('.i-note')), economia: m.economia, principal: m.principal,
+      n: m.n, nFora: m.nFora, foraTxt: m.foraTxt, dica: !!m.dica, prox: !!(m.dica && m.dica.prox), escolhida: lis.querySelectorAll('li.chosen').length};
   } finally { T.D.lista = antes; T.state.cotidiano.estoque = est; }
 }"""
 

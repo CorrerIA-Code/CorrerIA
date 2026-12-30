@@ -20,7 +20,7 @@ const NEEDS_SETUP = new Set(['no_client', 'no_account', 'expired', 'bad_client',
 const TRY_AGAIN = new Set(['busy', 'offline', 'restricted', 'refused']);
 const PLAYING_EVERY = 10000, IDLE_EVERY = 30000, AFTER_COMMAND = 700, SKIP_BY = 15000;
 
-const roundButton = (icon, label, onClick, className = '', disabled = false) => html`<button type="button" class="${`bt-icone ${className}`.trim()}" aria-label="${label}" title="${label}" ?disabled=${disabled} @click=${onClick}>${ic(icon)}</button>`;
+const roundButton = (icon, label, onClick, className = '', disabled = false) => html`<button type="button" class="${`bt-icon ${className}`.trim()}" aria-label="${label}" title="${label}" ?disabled=${disabled} @click=${onClick}>${ic(icon)}</button>`;
 const outsideButton = (href, text, className) => html`<a href="${href}" target="_blank" rel="noopener noreferrer" class="${className}">${ic('external-link', 'ic-s')}${text}</a>`;
 /* Quem canta, com o endereço de cada um; por texto, para o rótulo dos botões */
 const peopleLinks = by => intercalar(by.map(who => (who.link ? site(who.link, who.name) : who.name)), ', ');
@@ -60,10 +60,10 @@ class SpotifyCard extends HTMLElement {
         ${roundButton('recolher', 'Recolher o Spotify', () => hideSpotify(), 'spotify-only-card')}${roundButton('maximize', 'Abrir o Spotify', () => openSpotify(), 'spotify-only-bar')}${roundButton('x', stops ? 'Parar e fechar' : 'Fechar', () => closeSpotify(), 'spotify-only-bar')}</header>
       <div class="spotify-body">${this.nowPart()}
         <div class="spotify-note" role="status" ?hidden=${!note}>${note ? keyed(note, html`<p>${note.text}</p>${note.action ? html`<button type="button" class="btn out" @click=${note.action[2]}>${ic(note.action[0], 'ic-s')}${note.action[1]}</button>` : ''}`) : ''}</div>
-        <div class="spotify-search spotify-only-card" ?hidden=${this.view === 'devices'}><div class="busca-rapida"><span class="br-ic" aria-hidden="true">${ic('busca', 'ic-s')}</span>
+        <div class="spotify-search spotify-only-card" ?hidden=${this.view === 'devices'}><div class="search-quick"><span class="br-ic" aria-hidden="true">${ic('busca', 'ic-s')}</span>
           <input id="spotify-query" class="inp" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="200" placeholder="Música ou artista" aria-label="Procurar no Spotify" .value=${valorVivo(this.query)}
             @input=${ev => { this.query = ev.target.value; this.paint(); }} @keydown=${ev => { if (ev.key === 'Enter' && !ev.isComposing) this.search(); }}>
-          <button type="button" class="busca-x" aria-label="Limpar" ?hidden=${!this.query} @click=${() => { this.query = ''; this.found = null; this.paint(); }}>${ic('x', 'ic-s')}</button></div>
+          <button type="button" class="search-x" aria-label="Limpar" ?hidden=${!this.query} @click=${() => { this.query = ''; this.found = null; this.paint(); }}>${ic('x', 'ic-s')}</button></div>
           <button type="button" class="btn pri" @click=${() => this.search()}>${ic('busca', 'ic-s')}Procurar</button></div>
         <div class="spotify-list">${this.listPart()}</div></div>`, this);
   }
@@ -105,9 +105,9 @@ class SpotifyCard extends HTMLElement {
   // ---- as listas
   listPart() {
     if (this.view === 'devices') return keyed('devices', this.deviceList());
-    if (this.found) return keyed(this.found, html`${this.found.groups.length ? this.found.groups.map(g => this.itemList(GROUPS[g.kind], g.items)) : html`<p class="vazio">Nada com esse nome no Spotify.</p>`}${this.moreLink(this.found.more)}`);
+    if (this.found) return keyed(this.found, html`${this.found.groups.length ? this.found.groups.map(g => this.itemList(GROUPS[g.kind], g.items)) : html`<p class="empty-text">Nada com esse nome no Spotify.</p>`}${this.moreLink(this.found.more)}`);
     if (!this.items) return '';
-    return keyed('playlists', html`${this.items.length ? this.itemList(GROUPS.playlist, this.items) : html`<p class="vazio">As playlists que você criar no Spotify aparecem aqui.</p>`}${this.moreLink(this.more)}`);
+    return keyed('playlists', html`${this.items.length ? this.itemList(GROUPS.playlist, this.items) : html`<p class="empty-text">As playlists que você criar no Spotify aparecem aqui.</p>`}${this.moreLink(this.more)}`);
   }
 
   moreLink(href) { return outsideButton(href, 'Ver mais no Spotify', 'btn out'); }
@@ -118,7 +118,7 @@ class SpotifyCard extends HTMLElement {
       return keyedRow(item.uri, html`<li><button type="button" class="spotify-item" aria-label="Tocar ${name}${by ? `, de ${by}` : ''}" @click=${() => this.play(item)}>
           ${item.cover ? html`<img src="${item.cover}" alt="" width="56" height="56" loading="lazy" decoding="async">` : html`<span class="spotify-no-cover">${ic('music', 'ic-s')}</span>`}
           <span class="spotify-item-names"><b>${name}</b>${by ? html`<small>${by}</small>` : ''}</span></button>
-        ${item.link ? html`<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="bt-icone" aria-label="Abrir ${name} no Spotify" title="Abrir no Spotify">${ic('external-link', 'ic-s')}</a>` : ''}</li>`);
+        ${item.link ? html`<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="bt-icon" aria-label="Abrir ${name} no Spotify" title="Abrir no Spotify">${ic('external-link', 'ic-s')}</a>` : ''}</li>`);
     }))}</ul>`;
   }
 
@@ -128,9 +128,9 @@ class SpotifyCard extends HTMLElement {
     const active = this.chosen || (this.playback && this.playback.device && this.playback.device.id) || '';
     const all = [...(this.browser.id ? [{ id: this.browser.id, kind: 'here' }] : []), ...this.devices.filter(d => d.id !== this.browser.id)];
     const chip = d => keyedRow(d.id, html`<button type="button" role="radio" class="chip${d.id === active ? ' on' : ''}" aria-checked="${d.id === active}" @click=${() => this.choose(d.id)}>${ic(DEVICE_ICONS[d.kind] || 'speaker', 'ic-s')}${this.nameOf(d)}</button>`);
-    return html`<h3 class="spotify-title">Onde tocar</h3>${all.length ? html`<div class="chips-tempo" role="radiogroup" aria-label="Onde tocar">${keyedRows(all.map(chip))}</div>` : ''}
-      ${this.noSound ? html`<p class="dica">${this.noSound}</p>` : ''}
-      <p class="dica">A TV, a caixa de som ou o celular aparece aqui com o Spotify aberto na mesma conta.</p>
+    return html`<h3 class="spotify-title">Onde tocar</h3>${all.length ? html`<div class="chips-time" role="radiogroup" aria-label="Onde tocar">${keyedRows(all.map(chip))}</div>` : ''}
+      ${this.noSound ? html`<p class="tip-text">${this.noSound}</p>` : ''}
+      <p class="tip-text">A TV, a caixa de som ou o celular aparece aqui com o Spotify aberto na mesma conta.</p>
       <button type="button" class="btn out" @click=${() => this.loadDevices()}>${ic('refresh', 'ic-s')}Procurar aparelhos</button>`;
   }
 

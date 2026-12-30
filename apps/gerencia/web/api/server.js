@@ -38,7 +38,7 @@ window.addEventListener('online', checkReturn);
 document.addEventListener('visibilitychange', checkReturn);
 // A busca que não acha nada diz o mesmo em toda tela (a frase dos 8 apps), com o Limpar embaixo (o que o X do campo faz)
 export const nothingFound = (action, where = '') => html`Nada com esse nome${where}. Tente outra palavra.<br><br><button type="button" class="btn out" ${attrs(action)}>${ic('x')}Limpar</button>`;
-export const failureHtml = (text, action) => html`<div class="vazio">${text}<br><br><button type="button" class="btn out" ${attrs(action)}>${ic('refresh')}Tentar de novo</button></div>`;
+export const failureHtml = (text, action) => html`<div class="empty-text">${text}<br><br><button type="button" class="btn out" ${attrs(action)}>${ic('refresh')}Tentar de novo</button></div>`;
 /* o que um cartão ou uma janela pede sozinho e não chegou fica em FALTA, com a frase. Antes, um dizia «Nenhuma senha cadastrada.», outro
    ficava em Carregando… para sempre. O lugar dele mostra a frase com o Tentar de novo, não pede de novo a cada desenho e, sem conexão,
    se completa sozinho na volta. */

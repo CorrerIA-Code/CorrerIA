@@ -34,7 +34,7 @@ COMPARED = {"o-som": {"em": datetime.now().strftime("%Y-%m-%dT12:00:00+00:00"), 
              "o-tv": {"em": datetime.now().strftime("%Y-%m-%dT12:00:00+00:00"), "produto": "TV Lume 50 polegadas", "preco": 499, "precos": [
                  {"loja": "Loja Antiga", "preco": 2500, "equivale": 2500, "online": True, "fonte": "https://lojaantiga.com.br/tv"}]}}
 OUT_MARK = """() => { const W = innerWidth, ruins = [];
-  for (const e of document.querySelectorAll('#deals *, #wish *, #janela .janela, #jnCorpo *')) { const r = e.getBoundingClientRect();
+  for (const e of document.querySelectorAll('#deals *, #wish *, #window .window, #window-body *')) { const r = e.getBoundingClientRect();
     if (r.width && (r.right > W + 1 || r.left < -1)) ruins.push(e.className || e.tagName); }
   if (document.documentElement.scrollWidth > W) ruins.push('página ' + document.documentElement.scrollWidth);
   return ruins.slice(0, 4); }"""
@@ -56,13 +56,13 @@ async def txt(loc):
 
 
 async def goes(pg, screen, width):
-    await pg.click(f'.tabbar [data-view="{screen}"]' if width < 1000 else f'#lado [data-lado="{screen}"]')
+    await pg.click(f'.tabbar [data-view="{screen}"]' if width < 1000 else f'#sidebar [data-lado="{screen}"]')
 
 
 async def open_store(pg, offer, store):
     await pg.locator(f'#deals [data-oferta="{offer}"] .cmp button', has_text=store).click()
-    await waits(pg, "() => !/Vendo desde quando/.test(document.getElementById('jnCorpo').textContent)")
-    return await txt(pg.locator("#jnCorpo"))
+    await waits(pg, "() => !/Vendo desde quando/.test(document.getElementById('window-body').textContent)")
+    return await txt(pg.locator("#window-body"))
 
 
 async def main():
@@ -82,7 +82,7 @@ async def main():
                 # o Agora
                 coffee, phone_num, pot = [pg.locator("#wish .item", has_text=n) for n in ("Café Solar", "Fone Azul", "Panela Lume")]
                 check("R$ 18,50" in await txt(coffee.locator(".i-best")) and "Loja Antiga" in await txt(coffee.locator(".i-best")), f"{tag}: o mais barato é o do site antigo ({await txt(coffee.locator('.i-best'))})")
-                rows = [await txt(x) for x in await coffee.locator(".i-aparte").all()]
+                rows = [await txt(x) for x in await coffee.locator(".i-aside").all()]
                 check(rows == [f"Loja Novinha · R$ 9,90 com frete Site novo existe desde {BR}: confira a loja antes de comprar",
                                  f"Loja Novinha · 1 kg · R$ 14,00 com frete Site novo existe desde {BR}: confira a loja antes de comprar"], f"{tag}: o do site novo continua no item, à parte, nos dois tamanhos ({rows})")
                 check("Sem preço" in await txt(phone_num.locator(".i-best")) and "Loja Novinha · R$ 19,90 + frete Site novo" in await txt(phone_num), f"{tag}: o único preço é de um site novo ({await txt(phone_num)})")
@@ -99,9 +99,9 @@ async def main():
                 await waits(pg, "() => document.querySelectorAll('#deals li.deal').length === 2")
                 check("Caixa de som" in await txt(pg.locator("#sumTopS")), f"{tag}: o Destaque não é o do site novo ({await txt(pg.locator('#sumTopS'))})")
                 for order in ("voce", "desconto", "preco"):
-                    if not await pg.locator(f'#ofOrdem [data-ord="{order}"]').count():
-                        await pg.click("#ofOrdemL")
-                    await pg.click(f'#ofOrdem [data-ord="{order}"]')
+                    if not await pg.locator(f'#of-order [data-ord="{order}"]').count():
+                        await pg.click("#of-order-l")
+                    await pg.click(f'#of-order [data-ord="{order}"]')
                     ids = await pg.locator("#deals li.deal").evaluate_all("ls => ls.map(l => l.dataset.oferta)")
                     check(ids == ["o-som", "o-tv"], f"{tag}: por último na ordem {order} ({ids})")
                 tv = pg.locator('#deals [data-oferta="o-tv"]')
@@ -112,7 +112,7 @@ async def main():
                 await sound.locator(".cmp-t").click()
                 lis = [await txt(x) for x in await sound.locator(".cmp li").all()]
                 check(lis == ["Loja Surpresa R$ 599,00", "Loja da Ana R$ 799,00", "Mercado Solaris R$ 950,00", "Loja Novinha R$ 199,00 Site novo"], f"{tag}: a do site novo por último, com a etiqueta ({lis})")
-                check([await txt(x) for x in await sound.locator(".cmp li.barato").all()] == lis[:2], f"{tag}: e sem o destaque do barato")
+                check([await txt(x) for x in await sound.locator(".cmp li.cheap").all()] == lis[:2], f"{tag}: e sem o destaque do barato")
                 check(await pg.evaluate(OUT_MARK) == [], f"{tag}: as Ofertas cabem {await pg.evaluate(OUT_MARK)}")
                 await sound.evaluate("e => e.scrollIntoView({block: 'start'})")
                 await pg.wait_for_timeout(200)
@@ -123,7 +123,7 @@ async def main():
                 check(body == f"Caixa de som Neblina R$ 199,00 Site da loja Existe desde {BR} Site novo lojanovinha.com.br Tem menos de 6 meses. Confira bem a loja antes de comprar. Abrir na loja",
                       f"{tag}: a janela avisa do site novo ({body})")
                 check(await pg.evaluate(OUT_MARK) == [], f"{tag}: a janela cabe {await pg.evaluate(OUT_MARK)}")
-                check(await pg.locator("#jnCorpo .jn-tit svg > *").count() > 0, f"{tag}: o título do campo tem o ícone")
+                check(await pg.locator("#window-body .window-heading svg > *").count() > 0, f"{tag}: o título do campo tem o ícone")
                 await pg.wait_for_timeout(200)
                 await shot(pg, f"sn-janela-{width}")
                 await close_dialog(pg)
@@ -146,12 +146,12 @@ async def main():
                 if width == 390:  # o registro fora do ar: diz e tenta de novo
                     await pg.route("**/api/site-da-loja", lambda r: r.abort())
                     await pg.locator('#deals [data-oferta="o-tv"] .cmp button').click()
-                    await waits(pg, "() => document.querySelector('#jnCorpo .hint.err')")
-                    check([await txt(x) for x in await pg.locator("#jnCorpo .jn-acoes > *").all()] == ["Tentar de novo", "Abrir na loja"], f"{tag}: com erro, o Tentar de novo")
+                    await waits(pg, "() => document.querySelector('#window-body .hint.err')")
+                    check([await txt(x) for x in await pg.locator("#window-body .window-actions > *").all()] == ["Tentar de novo", "Abrir na loja"], f"{tag}: com erro, o Tentar de novo")
                     await pg.unroute("**/api/site-da-loja")
-                    await pg.click('#jnCorpo [data-ra="de-novo"]')
-                    await waits(pg, "() => document.querySelector('#jnCorpo .jn-campo')")
-                    check("Existe desde 15/03/2009" in await txt(pg.locator("#jnCorpo")), f"{tag}: e agora respondeu")
+                    await pg.click('#window-body [data-ra="de-novo"]')
+                    await waits(pg, "() => document.querySelector('#window-body .window-field')")
+                    check("Existe desde 15/03/2009" in await txt(pg.locator("#window-body")), f"{tag}: e agora respondeu")
                     await close_dialog(pg)
                 check(not pg.errors, f"{tag}: sem erros na página {pg.errors}")
                 await b.close()

@@ -29,8 +29,8 @@ export function dataNotice() {
   return html`<section class="sec" id="home-dados">
       <div class="sec-h"><h2>${sectionIcon("alert")}Os dados não abriram</h2></div>
       <p class="lead">${S.naoAbriu ? didNotOpen() : `O arquivo dos dados estragou. Voltei à versão de ${asText(shortDateTime(S.voltou).replace(" às", ","))}. O que mudou depois dela se perdeu.`}</p>
-      ${S.naoAbriu ? (owner ? html`<div class="sec-acao"><button type="button" class="btn" data-act="backups">${ic("archive-restore")}Ver backups</button></div>` : "")
-      : html`<div class="sec-acao${owner ? " dois" : ""}">${owner ? html`<button type="button" class="btn" data-act="versions">${ic("archive-restore")}Ver versões</button>` : ""}
+      ${S.naoAbriu ? (owner ? html`<div class="sec-action"><button type="button" class="btn" data-act="backups">${ic("archive-restore")}Ver backups</button></div>` : "")
+      : html`<div class="sec-action${owner ? " two-cols" : ""}">${owner ? html`<button type="button" class="btn" data-act="versions">${ic("archive-restore")}Ver versões</button>` : ""}
         <button type="button" class="btn" data-act="dados-entendi">${ic("check")}Entendi</button></div>`}
     </section>`;
 }
@@ -52,12 +52,12 @@ export function viewHome() {
             </div>
           </div>
         </div>
-        <section class="panel comeco welcome-text" id="comeco">
+        <section class="panel intro welcome-text" id="comeco">
           <h2>${sectionIcon("flag")}Vamos começar</h2>
           <p>Crie o primeiro cômodo.${owner ? " Se você já tem um backup, importe." : ""}</p>
-          <div class="comeco-acts" data-sc-grade><button type="button" class="btn nova" data-act="room-new">${ic("plus")}Criar o primeiro cômodo</button>${owner ? html`
+          <div class="intro-acts" data-choice-grid><button type="button" class="btn new-button" data-act="room-new">${ic("plus")}Criar o primeiro cômodo</button>${owner ? html`
             <button type="button" class="btn" data-act="import-file">${ic("upload")}Importar backup</button>` : ""}</div>
-          ${"" /* A frase das partes aparece com o toque no Importar (quem começa não tem um backup) */}<p class="muted bk-dica" ?hidden=${live(true)}>${MULTI_PICK ? "Backup em partes: escolha todas de uma vez." : "Backup em partes: uma de cada vez, começando pela parte 1."}</p>
+          ${"" /* A frase das partes aparece com o toque no Importar (quem começa não tem um backup) */}<p class="muted bk-tip" ?hidden=${live(true)}>${MULTI_PICK ? "Backup em partes: escolha todas de uma vez." : "Backup em partes: uma de cada vez, começando pela parte 1."}</p>
         </section>
       </section>`;
   }
@@ -71,11 +71,11 @@ export function viewHome() {
   const account = [itemsOn() && `${plural(D.houseCount, "item", "itens")} em ${plural(D.rooms.length, "cômodo", "cômodos")}`,
     D.bensItems.length && plural(D.bensItems.length, "bem", "bens")].filter(Boolean).join(" e ") || "Nada com valor ainda";
   // Com mais de um tipo ligado, um quadro para cada (itens da casa, bens, consumíveis), lado a lado: a contagem, o total e um toque para abrir
-  const tile = (k, n1, n2, sub) => html`<a class="tipo" href="${KIND[k][0]}" data-tipo="${k}"><span class="sec-ic" aria-hidden="true">${ic(KIND[k][1])}</span>
+  const tile = (k, n1, n2, sub) => html`<a class="kind" href="${KIND[k][0]}" data-tipo="${k}"><span class="sec-ic" aria-hidden="true">${ic(KIND[k][1])}</span>
       <b>${k === "itens" ? "Itens da casa" : KIND[k][2]}</b><span class="tn">${n1}</span><span class="ts">${n2}</span>${sub ? html`<span class="tv">${sub}</span>` : ""}</a>`;
   // (só com os consumíveis ligados ou com mais de um tipo em uso: quem só tem os itens da casa fica como antes)
   const inUse = [itemsOn() && D.houseCount, D.bensItems.length, D.consItems.length].filter(Boolean).length;
-  const tiles = kindsOn() > 1 && (consOn() || inUse > 1) ? html`<nav class="tipos n${kindsOn()}" aria-label="O que o inventário guarda">
+  const tiles = kindsOn() > 1 && (consOn() || inUse > 1) ? html`<nav class="kinds n${kindsOn()}" aria-label="O que o inventário guarda">
       ${itemsOn() ? tile("itens", int(D.houseCount), D.houseCount === 1 ? "item" : "itens", moneyR(D.houseTotal)) : ""}
       ${assetsOn() ? tile("bens", int(D.bensItems.length), D.bensItems.length === 1 ? "bem" : "bens", moneyR(D.bensTotal)) : ""}
       ${consOn() ? tile("cons", int(D.consItems.length), D.consItems.length === 1 ? "consumível" : "consumíveis", "") : ""}</nav>` : "";
@@ -96,13 +96,13 @@ export function viewHome() {
       ${/* A busca com o Abrir tudo e o Fechar tudo à direita, e os números de cima (Mais valioso…) com os quadros dos tipos num cartão só, o Resumo, que
    fecha pelo título. No computador, a busca numa linha inteira em cima; embaixo, a etiqueta e o Resumo lado a lado, com a mesma altura (no celular,
    a etiqueta, a busca e o Resumo, como antes) */ ""}
-      <div class="busca-linha home-busca">
+      <div class="search-line home-search">
       <form data-form="homesearch" role="search">${searchFor({ name: 'q', 'data-input': 'home-q' }, `Procurar entre ${plural(n, "item", "itens")}`)}</form>
-      <button type="button" class="dobrar-tudo" data-cabecas="section.sec[id] > .sec-h .fold-btn" data-escopo="#view" data-min="1" hidden></button>
+      <button type="button" class="fold-all-button" data-cabecas="section.sec[id] > .sec-h .fold-btn" data-escopo="#view" data-min="1" hidden></button>
       </div>
-      ${n ? "" : (() => { const c = firstItem(); return html`<section class="sec home-primeiro"><div class="sec-h"><h2>${sectionIcon(c.icone)}Cadastre o primeiro ${c.nome}</h2></div>
+      ${n ? "" : (() => { const c = firstItem(); return html`<section class="sec home-first"><div class="sec-h"><h2>${sectionIcon(c.icone)}Cadastre o primeiro ${c.nome}</h2></div>
         <p class="muted">${c.frase}</p><div class="acts">${c.acts}</div></section>`; })()}
-      ${n ? html`<section class="sec home-resumo" id="home-resumo">
+      ${n ? html`<section class="sec home-summary" id="home-resumo">
       <div class="sec-h"><h2>${sectionIcon("pie")}Resumo</h2></div>
       <dl class="facts">
         ${top && vl(top) > 0 ? html`<div><dt>${sectionIcon("gem")}Mais valioso</dt><dd><a href="#/i/${encodeURIComponent(top.id)}">${top.name}</a></dd><dd class="fv">${money(vl(top))}</dd></div>` : ""}
@@ -116,7 +116,7 @@ export function viewHome() {
     ${cardsNow({ cons: runningOutCard(), pilhas: batteriesCard(), notas: invoicesCard(), novas: newsCard(), bilhetes: ticketsCard(), devolver: returnCard(), garantias: warrantiesCard(), comodos: itemsOn() ? html`<section class="sec" id="home-comodos">
       <div class="sec-h"><h2>${sectionIcon("rooms")}Cômodos</h2></div>
       <ul class="rows">${D.rooms.map((r) => roomRow(r, maxRoom))}</ul>
-      ${D.rooms.length ? "" : html`<div class="nova-fim"><button type="button" class="btn nova room-nova" data-act="room-new">${ic("plus")}Novo cômodo</button></div>`}
+      ${D.rooms.length ? "" : html`<div class="new-end"><button type="button" class="btn new-button room-new" data-act="room-new">${ic("plus")}Novo cômodo</button></div>`}
     </section>` : "",
   bens: D.bensItems.length ? html`<section class="sec" id="home-bens">
       <div class="sec-h"><h2>${sectionIcon("car")}Bens</h2><a class="aside" href="#/bens">Ver todos</a></div>
@@ -166,7 +166,7 @@ function invoicesCard() {
   const ns = invoicesToPost();
   return actionCard("notas", ns.length, html`<ul class="nlist">${ns.map((p) => html`<li><button type="button" class="nrow" data-act="nota-ver" data-id="${p.chave}"><span class="nb"><b>${p.emitente}</b>
         <span class="nm">${[p.data, invoiceQty(p)].filter(Boolean).join(" · ")}</span>${p.falta_gasto ? html`<span class="nm nt ruim">${expenseNote(p)}</span>` : ""}</span><span class="val">${money(p.total)}</span></button>
-        <button type="button" class="btn ghost icon nfce-pend-x" data-act="nota-dispensar" data-id="${p.chave}" tabindex="-1" aria-label="Dispensar ${p.emitente}" title="Dispensar">${ic("close", "sm")}</button></li>`)}</ul>`);
+        <button type="button" class="btn ghost icon nfce-pending-x" data-act="nota-dispensar" data-id="${p.chave}" tabindex="-1" aria-label="Dispensar ${p.emitente}" title="Dispensar">${ic("close", "sm")}</button></li>`)}</ul>`);
 }
 function newsCard() {
   const ns = newsToRead();
@@ -275,7 +275,7 @@ export function checkElectricity() {
     if (src !== requestedLight || !Array.isArray(r.gastos) || (r.erro && S.luz)) return;
     const changed = JSON.stringify(r) !== JSON.stringify(S.luz);
     S.luz = r;
-    if (changed && (["item", "charts"].includes(base.name) || sheet || $("#view #luz-st"))) refreshAll();
+    if (changed && (["item", "charts"].includes(base.name) || sheet || $("#view #power-st"))) refreshAll();
   }).catch(() => { /* fica como está; pergunta de novo depois */ });
 }
 // a frase da chave Gasto de luz: o que ela faz (desligada) ou o que o app achou
@@ -341,18 +341,18 @@ function cardsNow(C) {
   setNOWWATCHED(NOW_CARDS.filter(([id]) => C[id]));
   setNOWWATCHED(chartsSortOrder(st.agora_ordem, NOW_IDS).map((id) => NOW_WATCHED.find((x) => x[0] === id)).filter(Boolean));
   const ids = chartsToShow(st, NOW_IDS, "agora").filter((id) => C[id]);
-  return chunks([ids.length ? repeat(ids, (id) => id, (id) => C[id]) : (NOW_WATCHED.length ? html`<p class="muted ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>` : ""), NOW_WATCHED.length ? html`<button type="button" class="ordem-fim" data-act="agora-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>` : ""]);
+  return chunks([ids.length ? repeat(ids, (id) => id, (id) => C[id]) : (NOW_WATCHED.length ? html`<p class="muted order-empty">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>` : ""), NOW_WATCHED.length ? html`<button type="button" class="order-end" data-act="agora-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>` : ""]);
 }
 export const emptyMark = () => html`<svg class="empty-mark" viewBox="0 0 74 50" aria-hidden="true"><path d="M18 2h52a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2H18L2 33V17z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="17" cy="25" r="5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
 
 /* O convite para o primeiro, o mesmo no Agora, nos Itens, no Buscar e nos Gráficos: o que cadastrar, e os botões (os itens moram num cômodo: sem
    nenhum, ele vem antes) */
 export const catalogBtn = (rid = "") => (aiOn() ? html`<button type="button" class="btn" data-act="catalog" data-room=${rid || nothing}>${ic("scan")}Catalogar itens com IA</button>` : "");
-export const newBtn = (labelText, rid = "") => html`<button type="button" class="btn nova" data-act="item-new" data-room=${rid || nothing}>${ic("plus")}Adicionar ${labelText}</button>`;
+export const newBtn = (labelText, rid = "") => html`<button type="button" class="btn new-button" data-act="item-new" data-room=${rid || nothing}>${ic("plus")}Adicionar ${labelText}</button>`;
 export const NAME_ONLY = "Basta o nome: a foto e o valor podem ficar para depois.";
 export function firstItem() {
   if (itemsOn() && !D.rooms.length) return { nome: "item", icone: "package", frase: "Os itens ficam dentro dos cômodos. Comece por um.",
-    acts: html`<button type="button" class="btn nova" data-act="room-new">${ic("plus")}Criar o primeiro cômodo</button>` };
+    acts: html`<button type="button" class="btn new-button" data-act="room-new">${ic("plus")}Criar o primeiro cômodo</button>` };
   if (itemsOn()) return { nome: "item", icone: "package", frase: `Sofá, geladeira, furadeira: o que fica dentro de casa. ${NAME_ONLY}`, acts: chunks([newBtn("item"), catalogBtn()]) };
   if (assetsOn()) return { nome: "bem", icone: "home", frase: ASSETS_SENTENCE, acts: newBtn("bem", assetsId()) };
   return { nome: "consumível", icone: "drop", frase: CONS_SENTENCE, acts: newBtn("consumível", consId()) };

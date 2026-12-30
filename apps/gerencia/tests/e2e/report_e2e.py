@@ -40,59 +40,59 @@ with sync_playwright() as p:
     mine_list = [i for i in d['investimentos'] if i.get('titular') != 'terceiros' and i.get('tipo') != 'bens']
     assets_here = [i for i in d['investimentos'] if i.get('titular') != 'terceiros' and i.get('tipo') == 'bens']
     yes(trd and mine_list, 'o exemplo tem investimentos meus e de terceiros', (len(mine_list), len(trd)))
-    # de Mais, a linha do relatório: uma tela do app (o ‹ Mais, a barra lateral no computador), com a parte do servidor no #rel-corpo
+    # de Mais, a linha do relatório: uma tela do app (o ‹ Mais, a barra lateral no computador), com a parte do servidor no #report-body
     pg.click('#nav [data-v="mais"]'); pg.wait_for_timeout(300)
     url0 = pg.url
     pg.click('#app .menu-row[data-v="relatorio"]')
-    pg.locator('#rel-corpo .cab h1').wait_for()
+    pg.locator('#report-body .header h1').wait_for()
     pg.wait_for_timeout(300)
     is_equal(pg.url, url0, 'uma tela do app: a página é a mesma')
     is_equal(pg.locator('#app .uplink').inner_text().strip(), 'Mais', 'o ‹ Mais no alto')
-    is_equal(pg.inner_text('#app .cab-linha h1').strip(), 'Relatório', 'o título da tela, como nas outras abas')
+    is_equal(pg.inner_text('#app .header-line h1').strip(), 'Relatório', 'o título da tela, como nas outras abas')
     # As abas do Relatório, a de patrimônio escolhida; E a Gráficos, no meio
     is_equal(pg.locator('#app .rel-abas [role=tab]').all_inner_texts(), ['Patrimônio', 'Financeiro', 'Benefícios e oportunidades'], 'as abas do Relatório (1.174.0: a dos gráficos se chama Financeiro)')
     is_equal(pg.get_attribute('#app .rel-abas [aria-selected=true]', 'data-v'), 'patrimonio', 'a de patrimônio')
-    is_equal(pg.locator('#app .cab-linha h1 .mais-ic svg').count(), 1, 'o título com o ícone')
-    is_equal(pg.evaluate("getComputedStyle(document.getElementById('rel-corpo').shadowRoot.querySelector('.cab')).backgroundColor"), 'rgb(28, 28, 28)', 'no tema do app (escuro)')
-    is_equal(pg.inner_text('#rel-corpo .cab h1'), 'Relatório', 'título no cabeçalho (1.173.2: só Relatório)')
-    is_equal(pg.inner_text('#rel-corpo .cab .app'), 'GerencIA · finanças', 'o app')
-    is_equal(' '.join(pg.inner_text('#rel-corpo .marca').split()), 'CorrerIA Code DESENVOLVIMENTO DE SOFTWARES', 'no fim, a marca CorrerIA Code (como no Sobre)')
-    yes(re.fullmatch(r'\d+ investimentos em \d+ bancos · \d+ bens · \d\d/\d\d/\d{4} às \d\d:\d\d', pg.inner_text('#rel-corpo .cab p')), 'a contagem e quando', pg.inner_text('#rel-corpo .cab p'))
-    is_equal(pg.locator('#rel-corpo .cab .ic').count(), 1, 'o ícone do app')
-    is_equal(pg.locator('.rel-tools a.btn').inner_text().strip(), 'Baixar PDF', 'o Baixar PDF em cima')
-    pg.click('#filtros-relatorio'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado, com o escolhido ao lado
-    is_equal([pg.locator('.rel-tools .rel-quem').count(), pg.locator('.rel-tools .filtros-corpo > *').count()], [0, 1], 'no Filtros, só o Detalhar: sem o De quem')
-    is_equal(pg.locator('#rel-corpo .resumo .rt').all_inner_texts(), ['Patrimônio', 'Investido', 'Bens', 'De terceiros'], 'o resumo, como no Início')
+    is_equal(pg.locator('#app .header-line h1 .more-ic svg').count(), 1, 'o título com o ícone')
+    is_equal(pg.evaluate("getComputedStyle(document.getElementById('report-body').shadowRoot.querySelector('.header')).backgroundColor"), 'rgb(28, 28, 28)', 'no tema do app (escuro)')
+    is_equal(pg.inner_text('#report-body .header h1'), 'Relatório', 'título no cabeçalho (1.173.2: só Relatório)')
+    is_equal(pg.inner_text('#report-body .header .app'), 'GerencIA · finanças', 'o app')
+    is_equal(' '.join(pg.inner_text('#report-body .brand-mark').split()), 'CorrerIA Code DESENVOLVIMENTO DE SOFTWARES', 'no fim, a marca CorrerIA Code (como no Sobre)')
+    yes(re.fullmatch(r'\d+ investimentos em \d+ bancos · \d+ bens · \d\d/\d\d/\d{4} às \d\d:\d\d', pg.inner_text('#report-body .header p')), 'a contagem e quando', pg.inner_text('#report-body .header p'))
+    is_equal(pg.locator('#report-body .header .ic').count(), 1, 'o ícone do app')
+    is_equal(pg.locator('.report-tools a.btn').inner_text().strip(), 'Baixar PDF', 'o Baixar PDF em cima')
+    pg.click('#filters-relatorio'); pg.wait_for_timeout(200)  # No celular, o Filtros começa fechado, com o escolhido ao lado
+    is_equal([pg.locator('.report-tools .report-who').count(), pg.locator('.report-tools .filters-body > *').count()], [0, 1], 'no Filtros, só o Detalhar: sem o De quem')
+    is_equal(pg.locator('#report-body .overview .rt').all_inner_texts(), ['Patrimônio', 'Investido', 'Bens', 'De terceiros'], 'o resumo, como no Início')
     # Cada número com o ícone e o nome em cima
-    is_equal(pg.locator('#rel-corpo .resumo > div > .hic svg').count(), 4, 'um ícone em cada número')
-    q = pg.evaluate("(() => { const d = document.querySelector('#rel-corpo').shadowRoot.querySelector('.resumo > div'), r = (s) => d.querySelector(s).getBoundingClientRect(); return [r('.hic').top < r('b').top, Math.abs(r('.hic').top - r('.rt').top) < 12]; })()")
+    is_equal(pg.locator('#report-body .overview > div > .hic svg').count(), 4, 'um ícone em cada número')
+    q = pg.evaluate("(() => { const d = document.querySelector('#report-body').shadowRoot.querySelector('.overview > div'), r = (s) => d.querySelector(s).getBoundingClientRect(); return [r('.hic').top < r('b').top, Math.abs(r('.hic').top - r('.rt').top) < 12]; })()")
     is_equal(q, [True, True], 'o ícone e o nome em cima, o número embaixo')
-    title_list = [h.split('\n')[0].strip() for h in pg.locator('#rel-corpo h2 > span').all_inner_texts()]
+    title_list = [h.split('\n')[0].strip() for h in pg.locator('#report-body h2 > span').all_inner_texts()]
     yes(title_list[0] == 'Seu dinheiro' and title_list[1] in ('Bens', 'Bens e imóveis'), 'o seu dinheiro e os bens primeiro', title_list)
-    section = lambda: pg.locator('#rel-corpo section', has=pg.locator('h2 span', has_text='Bens')).inner_text()
+    section = lambda: pg.locator('#report-body section', has=pg.locator('h2 span', has_text='Bens')).inner_text()
     n_assets = 2 + len(assets_here)
     # sem detalhar: os bens numa linha (e os imóveis em outra, quando há)
     has(section(), f'{n_assets} itens', 'sem detalhar: os bens numa linha só')
     without(section(), 'Televisão', 'sem detalhar: sem os itens')
-    is_equal(pg.get_attribute('.rel-det .sw', 'aria-checked'), 'false', 'Detalhar começa desligado')
+    is_equal(pg.get_attribute('.report-detail .sw', 'aria-checked'), 'false', 'Detalhar começa desligado')
     pg.screenshot(path=f'{SP}/shots/relatorio-todos.png', full_page=True)
     n0 = pg.evaluate('history.length')
-    pg.click('.rel-det .sw'); pg.wait_for_timeout(1000)
-    is_equal(pg.get_attribute('.rel-det .sw', 'aria-checked'), 'true', 'Detalhar ligado')
+    pg.click('.report-detail .sw'); pg.wait_for_timeout(1000)
+    is_equal(pg.get_attribute('.report-detail .sw', 'aria-checked'), 'true', 'Detalhar ligado')
     is_equal(pg.evaluate('history.length'), n0, 'trocar o Detalhar não empilha páginas')
     for name in ['Televisão 55"', 'Sofá 3 lugares'] + [i['nome'] for i in assets_here]:
         has(section(), name, f'Bens detalhados: {name}')
     has(section(), 'perde 20% a.a.', 'Bens: a taxa da categoria')
-    has(pg.get_attribute('.rel-tools a.btn', 'href'), 'detalhar=1', 'o PDF vem detalhado também')
+    has(pg.get_attribute('.report-tools a.btn', 'href'), 'detalhar=1', 'o PDF vem detalhado também')
     yes(not pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), 'nada sai da tela (390 px)')
     pg.screenshot(path=f'{SP}/shots/relatorio-todos-detalhado.png', full_page=True)
-    pg.click('.rel-det .sw'); pg.wait_for_timeout(800)
+    pg.click('.report-detail .sw'); pg.wait_for_timeout(800)
     # a casa toda: o seu dinheiro e o de cada pessoa
     for i in mine_list[:3] + trd:
-        has(pg.inner_text('#rel-corpo [data-escolhas]'), i['nome'], f'a casa toda: {i["nome"]}')
+        has(pg.inner_text('#report-body [data-escolhas]'), i['nome'], f'a casa toda: {i["nome"]}')
     # Baixar PDF
     with pg.expect_download(timeout=30000) as dl:  # um download: o arquivo é feito no servidor e pode passar dos 8 s
-        pg.click('.rel-tools a.btn')
+        pg.click('.report-tools a.btn')
     file = dl.value
     is_equal(file.suggested_filename, f'patrimonio-{date.today().isoformat()}.pdf', 'o PDF baixa com a data no nome')
     full_path = f'{SP}/shots/relatorio-baixado.pdf'; file.save_as(full_path)
@@ -118,22 +118,22 @@ with sync_playwright() as p:
     if shutil.which('pdftoppm'):
         subprocess.run(['pdftoppm', '-r', '80', '-png', '-l', '2', f'{SP}/shots/relatorio-todos.pdf', f'{SP}/shots/relatorio-todos-pdf'], check=False)
     # O botão no fim da aba; a página e o PDF na ordem da casa e sem os escondidos, com o cabeçalho, o Filtros e o Baixar PDF no lugar
-    TIT = "[...document.getElementById('rel-corpo').shadowRoot.querySelectorAll('.resumo, h2 > span')].map(e => e.matches('.resumo') ? 'Resumo' : [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim())"
+    TIT = "[...document.getElementById('report-body').shadowRoot.querySelectorAll('.overview, h2 > span')].map(e => e.matches('.overview') ? 'Resumo' : [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim())"
     sections = lambda: pg.evaluate(TIT)
     def wait_sections(before):
         pg.wait_for_function(f"a => JSON.stringify({TIT}) !== a", arg=json.dumps(before, ensure_ascii=False, separators=(',', ':')))
         return sections()
     always = sections()
     is_equal(always[:3], ['Resumo', 'Seu dinheiro', always[2]], 'a ordem de sempre')
-    pg.click('#app .ordem-fim'); pg.wait_for_selector('#folhas .folha.on .ord-linha'); pg.wait_for_timeout(400)
-    names = pg.locator('#folhas .ord-nome').all_inner_texts()
+    pg.click('#app .order-end'); pg.wait_for_selector('#sheets .page-sheet.on .ord-line'); pg.wait_for_timeout(400)
+    names = pg.locator('#sheets .ord-name').all_inner_texts()
     is_equal(names[:3], ['Resumo', 'Seu dinheiro', always[2]], 'Ordem dos cartões: os cartões da aba, com os nomes dela')
-    g, r = (pg.locator(f'#folhas .ord-linha[data-cartao="{c}"] {s}').bounding_box() for c, s in (('bens', '.grip'), ('p_resumo', '.ord-nome')))
+    g, r = (pg.locator(f'#sheets .ord-line[data-cartao="{c}"] {s}').bounding_box() for c, s in (('bens', '.grip'), ('p_resumo', '.ord-name')))
     pg.mouse.move(g['x'] + g['width'] / 2, g['y'] + g['height'] / 2); pg.mouse.down()
     pg.mouse.move(g['x'] + g['width'] / 2, r['y'], steps=8); pg.mouse.up()
     new_one = wait_sections(always)
     is_equal(new_one[:3], [always[2], 'Resumo', 'Seu dinheiro'], 'arrastar: a página na ordem nova, com a janela aberta')
-    pg.click('#folhas .ord-linha[data-cartao="terceiros"] .sw')
+    pg.click('#sheets .ord-line[data-cartao="terceiros"] .sw')
     less = wait_sections(new_one)
     is_equal([x for x in new_one if x not in less] and len(less) < len(new_one), True, 'o Mostrar desligado: o cartão sai da página')
     pg.screenshot(path=f'{SP}/shots/relatorio-ordem.png')
@@ -144,24 +144,24 @@ with sync_playwright() as p:
     yes(together.index(always[2]) < together.index('Seu dinheiro'), 'PDF: na mesma ordem')
     for i in trd:
         without(together, i['nome'][:20], 'PDF: sem o cartão escondido')
-    pg.click('#folhas .ord-voltar')
+    pg.click('#sheets .ord-back')
     back = wait_sections(less)
     is_equal(back[:3], always[:3], 'Voltar à ordem de sempre: só a ordem; o escondido continua escondido')
-    is_equal(pg.locator('#folhas .ord-voltar').is_disabled(), True, 'na ordem de sempre, o Voltar desligado')
-    while pg.locator('#folhas .ord-linha .sw[aria-checked="true"]').count():
-        pg.locator('#folhas .ord-linha .sw[aria-checked="true"]').first.click(); pg.wait_for_timeout(250)
-    pg.wait_for_function("!document.getElementById('rel-corpo').shadowRoot.querySelector('.resumo, h2 > span')")
-    pg.keyboard.press('Escape'); pg.wait_for_function("!document.querySelector('#folhas .folha.on')")
-    has(pg.inner_text('#rel-corpo [data-escolhas]'), 'Ordem dos cartões', 'tudo escondido: a frase diz onde mostrar de novo')
-    pg.click('#app .ordem-fim'); pg.wait_for_selector('#folhas .folha.on .ord-linha'); pg.wait_for_timeout(400)
-    while pg.locator('#folhas .ord-linha .sw[aria-checked="false"]').count():
-        pg.locator('#folhas .ord-linha .sw[aria-checked="false"]').first.click(); pg.wait_for_timeout(250)
+    is_equal(pg.locator('#sheets .ord-back').is_disabled(), True, 'na ordem de sempre, o Voltar desligado')
+    while pg.locator('#sheets .ord-line .sw[aria-checked="true"]').count():
+        pg.locator('#sheets .ord-line .sw[aria-checked="true"]').first.click(); pg.wait_for_timeout(250)
+    pg.wait_for_function("!document.getElementById('report-body').shadowRoot.querySelector('.overview, h2 > span')")
+    pg.keyboard.press('Escape'); pg.wait_for_function("!document.querySelector('#sheets .page-sheet.on')")
+    has(pg.inner_text('#report-body [data-escolhas]'), 'Ordem dos cartões', 'tudo escondido: a frase diz onde mostrar de novo')
+    pg.click('#app .order-end'); pg.wait_for_selector('#sheets .page-sheet.on .ord-line'); pg.wait_for_timeout(400)
+    while pg.locator('#sheets .ord-line .sw[aria-checked="false"]').count():
+        pg.locator('#sheets .ord-line .sw[aria-checked="false"]').first.click(); pg.wait_for_timeout(250)
     pg.wait_for_function(f"a => JSON.stringify({TIT}) === a", arg=json.dumps(always, ensure_ascii=False, separators=(',', ':')))
-    pg.keyboard.press('Escape'); pg.wait_for_function("!document.querySelector('#folhas .folha.on')")
+    pg.keyboard.press('Escape'); pg.wait_for_function("!document.querySelector('#sheets .page-sheet.on')")
     is_equal(st()['ajustes']['relatorio_ocultos'], [], 'e tudo de volta')
     # Voltar: de volta ao menu Mais, de onde o relatório abriu
     pg.go_back(); pg.wait_for_timeout(800)
-    yes(pg.locator('#app .menu-list').count() == 1 and pg.locator('#rel-corpo').count() == 0, 'Voltar: de volta ao Mais')
+    yes(pg.locator('#app .menu-list').count() == 1 and pg.locator('#report-body').count() == 0, 'Voltar: de volta ao Mais')
     # num quadro, como no Home Assistant: o app do Home Assistant no Android só baixa o que a página de cima pede, então o Baixar PDF põe o link lá e
     # clica (como o Home Assistant faz com os backups). Numa aba nova, no lugar da resposta do rev (o mesmo endereço, sem o app): trocada a página do
     # app, a conferência dele de tempos em tempos não achava o #app
@@ -171,13 +171,13 @@ with sync_playwright() as p:
     ha.evaluate("""() => { document.documentElement.innerHTML = '<body style="margin:0"><iframe id="ha" src="../relatorio" style="width:390px;height:800px;border:0"></iframe></body>';
       document.addEventListener('click', (e) => { if (e.target.download) window.__top = [e.target.href, e.target.download, e.target.target]; }, true); }""")
     fr = ha.frame_locator('#ha')
-    fr.locator('.barra a.pri').wait_for()
+    fr.locator('.meter-bar a.pri').wait_for()
     with ha.expect_download(timeout=30000) as dl2:  # um download: o arquivo é feito no servidor e pode passar dos 8 s
-        fr.locator('.barra a.pri').click()
+        fr.locator('.meter-bar a.pri').click()
     top = ha.evaluate('window.__top')
     yes(top and top[0].endswith('/relatorio.pdf') and top[1] == f'patrimonio-{date.today().isoformat()}.pdf' and top[2] == '_blank', 'num quadro: o link vai para a página de cima', top)
     yes(Path(dl2.value.path()).read_bytes()[:5] == b'%PDF-', 'num quadro: o PDF baixa', dl2.value.suggested_filename)
-    is_equal(fr.locator('.barra a.pri').inner_text().strip(), 'Baixando…', 'num quadro: diz que está baixando')
+    is_equal(fr.locator('.meter-bar a.pri').inner_text().strip(), 'Baixando…', 'num quadro: diz que está baixando')
     # Bens no InventarIA desligado: os itens de lá saem do relatório (os cadastrados aqui ficam)
     d = st(); d['ajustes']['bens'] = False
     req(B, 'api/state', d, 'PUT')
@@ -190,7 +190,7 @@ with sync_playwright() as p:
     pg2.set_default_timeout(8000)
     pg2.goto(B + 'relatorio?tema=claro&quem=meus'); pg2.wait_for_timeout(400)  # o endereço de antes abre a casa toda
     is_equal(pg2.evaluate("getComputedStyle(document.body).backgroundColor"), 'rgb(250, 250, 250)', 'claro: o fundo claro do Home Assistant (1.78.0)')
-    is_equal(pg2.evaluate("getComputedStyle(document.querySelector('.cab')).backgroundColor"), 'rgb(255, 255, 255)', 'claro: o cabeçalho branco')
+    is_equal(pg2.evaluate("getComputedStyle(document.querySelector('.header')).backgroundColor"), 'rgb(255, 255, 255)', 'claro: o cabeçalho branco')
     is_equal(pg2.locator('nav').count(), 0, 'claro: sem o De quem')
     has(pg2.inner_text('main'), trd[0]['nome'], 'claro: a casa toda')
     pg2.screenshot(path=f'{SP}/shots/relatorio-claro.png', full_page=True)
@@ -202,30 +202,30 @@ with sync_playwright() as p:
     pg3.set_default_timeout(8000)
     pg3.on('pageerror', lambda e: errors.append(str(e)))
     pg3.goto(B); pg3.wait_for_timeout(800)
-    pg3.click('#lado .side-link[data-v="caixa"]'); pg3.wait_for_timeout(400)
-    pg3.click('#lado .side-link[data-v="relatorio"]')
-    pg3.locator('#rel-corpo .cab h1').wait_for()
-    is_equal(pg3.inner_text('#lado .side-link[aria-current="page"]').strip(), 'Relatório', 'computador: o Relatório marcado na barra lateral')
+    pg3.click('#sidebar .side-link[data-v="caixa"]'); pg3.wait_for_timeout(400)
+    pg3.click('#sidebar .side-link[data-v="relatorio"]')
+    pg3.locator('#report-body .header h1').wait_for()
+    is_equal(pg3.inner_text('#sidebar .side-link[aria-current="page"]').strip(), 'Relatório', 'computador: o Relatório marcado na barra lateral')
     # No computador, sem o ‹ Mais
     is_equal(pg3.locator('#app .uplink').is_visible(), False, 'computador: sem o ‹ Mais (veio da barra lateral)')
-    is_equal(pg3.inner_text('#app .cab-linha h1').strip(), 'Relatório', 'computador: o título da tela')
-    yes(pg3.locator('#lado').is_visible(), 'computador: a barra lateral à vista no relatório')
+    is_equal(pg3.inner_text('#app .header-line h1').strip(), 'Relatório', 'computador: o título da tela')
+    yes(pg3.locator('#sidebar').is_visible(), 'computador: a barra lateral à vista no relatório')
     # o Voltar volta para a tela de onde saiu (o Caixa), sem sair do app
     pg3.go_back(); pg3.wait_for_timeout(600)
-    is_equal([pg3.locator('#rel-corpo').count(), pg3.get_attribute('#lado .side-link[aria-current="page"]', 'data-v')], [0, 'caixa'], 'computador: o Voltar volta para a tela de onde saiu')
-    pg3.click('#lado .side-link[data-v="mais"]'); pg3.wait_for_timeout(400)
+    is_equal([pg3.locator('#report-body').count(), pg3.get_attribute('#sidebar .side-link[aria-current="page"]', 'data-v')], [0, 'caixa'], 'computador: o Voltar volta para a tela de onde saiu')
+    pg3.click('#sidebar .side-link[data-v="mais"]'); pg3.wait_for_timeout(400)
     is_equal(pg3.locator('#app .menu-row[data-v="relatorio"]').is_visible(), False, 'computador: o Mais não repete o Relatório')
-    pg3.click('#lado .side-link[data-v="relatorio"]')
-    pg3.locator('#rel-corpo .cab h1').wait_for()
-    pg3.click('.rel-det .sw'); pg3.wait_for_timeout(600)
-    focus = pg3.evaluate("[document.activeElement.tagName, getComputedStyle(document.activeElement).outlineStyle, document.documentElement.dataset.foco]")
+    pg3.click('#sidebar .side-link[data-v="relatorio"]')
+    pg3.locator('#report-body .header h1').wait_for()
+    pg3.click('.report-detail .sw'); pg3.wait_for_timeout(600)
+    focus = pg3.evaluate("[document.activeElement.tagName, getComputedStyle(document.activeElement).outlineStyle, document.documentElement.dataset.focus]")
     is_equal(focus[1:], ['none', 'ponteiro'], 'computador: depois do clique, sem o contorno do foco')
     pg3.keyboard.press('Tab'); pg3.wait_for_timeout(400)
-    is_equal(pg3.evaluate("[getComputedStyle(document.activeElement).outlineStyle, getComputedStyle(document.activeElement).outlineWidth, document.documentElement.dataset.foco]"), ['solid', '2px', 'teclado'], 'computador: com o Tab, o contorno')
+    is_equal(pg3.evaluate("[getComputedStyle(document.activeElement).outlineStyle, getComputedStyle(document.activeElement).outlineWidth, document.documentElement.dataset.focus]"), ['solid', '2px', 'teclado'], 'computador: com o Tab, o contorno')
     pg3.screenshot(path=f'{SP}/shots/relatorio-computador.png')
     # No computador, as seções do Patrimônio e do Financeiro em duas colunas, as duas de uma linha com a mesma altura; o Benefícios e oportunidades,
     # uma por linha
-    SECTIONS = """[...document.getElementById('rel-corpo').shadowRoot.querySelectorAll('.relatorio > section, .secoes > section')].map(x => {
+    SECTIONS = """[...document.getElementById('report-body').shadowRoot.querySelectorAll('.report > section, .secoes > section')].map(x => {
       const r = x.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })"""
     def columns(name, two_of):
         sec = pg3.evaluate(SECTIONS)
@@ -236,13 +236,13 @@ with sync_playwright() as p:
         else:
             yes(len({x[0] for x in sec}) == 1 and all(x[2] > 800 for x in sec) and all(sec[i + 1][1] > sec[i][1] for i in range(len(sec) - 1)),
                 f'computador, {name}: uma seção por linha, na largura toda', sec)
-    pg3.click('.rel-det .sw'); pg3.wait_for_timeout(700)
+    pg3.click('.report-detail .sw'); pg3.wait_for_timeout(700)
     columns('Patrimônio', True)
     pg3.screenshot(path=f'{SP}/shots/relatorio-computador-colunas.png', full_page=True)
-    pg3.click('#app .rel-abas [data-v="graficos"]'); pg3.locator('#rel-corpo section').first.wait_for(); pg3.wait_for_timeout(700)
+    pg3.click('#app .rel-abas [data-v="graficos"]'); pg3.locator('#report-body section').first.wait_for(); pg3.wait_for_timeout(700)
     columns('Financeiro', True)
     pg3.screenshot(path=f'{SP}/shots/relatorio-computador-financeiro.png', full_page=True)
-    pg3.click('#app .rel-abas [data-v="ob"]'); pg3.locator('#rel-corpo section').first.wait_for(); pg3.wait_for_timeout(700)
+    pg3.click('#app .rel-abas [data-v="ob"]'); pg3.locator('#report-body section').first.wait_for(); pg3.wait_for_timeout(700)
     columns('Benefícios e oportunidades', False)
     b.close()
 print('ERROS', errors)

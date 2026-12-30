@@ -10,7 +10,7 @@ def txt(s):
     return " ".join((s or "").replace("\xa0", " ").split())
 
 
-KINDS = "[...document.querySelectorAll('.tipos .tipo')].map(a => [a.querySelector('b').textContent, a.querySelector('.tn').textContent, a.querySelector('.ts').textContent, a.getAttribute('href')])"
+KINDS = "[...document.querySelectorAll('.kinds .kind')].map(a => [a.querySelector('b').textContent, a.querySelector('.tn').textContent, a.querySelector('.ts').textContent, a.getAttribute('href')])"
 MENU = "[...document.querySelectorAll('.menu-row b')].map(b => b.textContent)"
 TAB3 = "(a => [a.textContent.trim(), a.getAttribute('href'), a.getAttribute('aria-current')])(document.querySelector('.tabbar [data-tab=\"rooms\"]'))"
 
@@ -31,7 +31,7 @@ async def body(r, p):
     st, _, _ = r.app.request("POST", "api/rooms", {"kind": "consumiveis"})
     r.eq(st, 409, "o servidor não cria a área com os consumíveis desligados")
     await r.open(pg, "#/", ".tag")
-    r.eq(await pg.locator(".tipos").count(), 0, "Agora: só com os itens da casa em uso, sem os quadros (como antes)")
+    r.eq(await pg.locator(".kinds").count(), 0, "Agora: só com os itens da casa em uso, sem os quadros (como antes)")
 
     # -- Opções: o cartão Inventário com as três chaves
     await r.open(pg, "#/config/opcoes", "#p-tipos")
@@ -69,7 +69,7 @@ async def body(r, p):
     await pg.click('.mscreen [data-act="item-new"]')
     await pg.wait_for_selector("#f-name")
     r.eq(txt(await pg.text_content("dialog.modal .dlg-h h2")), "Novo consumível", "a janela diz Novo consumível")
-    r.eq(await pg.locator("#f-room, #f-zone, .seg.tipo").count(), 0, "um consumível não tem Cômodo, Zona nem o Tipo dos bens")
+    r.eq(await pg.locator("#f-room, #f-zone, .seg.kind").count(), 0, "um consumível não tem Cômodo, Zona nem o Tipo dos bens")
     # Sem a Quantidade e sem o Valor; a Categoria é a dos consumíveis e, no lugar, a Duração estimada com os atalhos
     r.eq(await pg.locator("#f-cat").count(), 1, "tem a Categoria")
     r.check(not await pg.locator("#f-qty").is_visible() and not await pg.locator("#f-value").is_visible(), "sem a Quantidade e sem o Valor")
@@ -85,7 +85,7 @@ async def body(r, p):
         r.check(not await pg.locator(field).is_visible() and await pg.get_attribute(target, "aria-expanded") == "false", f"{field} fecha pelo título")
         await pg.click(target)
         r.check(await pg.locator(field).is_visible() and await pg.get_attribute(target, "aria-expanded") == "true", f"{field} abre de novo")
-    r.eq(await pg.locator(".dur-outra").count(), 0, "sem a Outra escolhida, sem o quadro dela")
+    r.eq(await pg.locator(".duration-other").count(), 0, "sem a Outra escolhida, sem o quadro dela")
     cx = await pg.evaluate("[...document.querySelectorAll('#f-dur .chip')].map(c => { const b = c.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), c.scrollWidth > c.clientWidth + 1]; })")
     r.check(len({c[0] for c in cx}) == 1 and len({c[1] for c in cx}) == 1 and not any(c[2] for c in cx), f"os atalhos do mesmo tamanho, sem cortar ({cx})")
     r.eq(txt(await pg.text_content('label[for="f-details"]')), "O que é e para que serve", "no lugar dos Detalhes")
@@ -130,10 +130,10 @@ async def body(r, p):
     groups = await pg.evaluate("[...document.querySelectorAll('.mscreen.cons .zone')].map(z => [z.querySelector('h3').textContent.trim(), z.querySelector('.zs').textContent.trim(), [...z.querySelectorAll('.ilist > li')].map(r => [r.querySelector('.nm').textContent, (r.querySelector('.iv .val') || {textContent: ''}).textContent, ((r.querySelector('.iv .qty') || {}).textContent || '').replace(/\u00a0/g, ' ')])])")
     r.eq([(g[0], g[1]) for g in groups], [("Higiene e cuidados", "1 consumível"), ("Manutenção e reparos", "2 consumíveis")], "os grupos são as categorias dos consumíveis, com a contagem")
     # A busca no alto; o grupo sem nenhum some
-    await pg.fill("#busca-cons", "pilhas")
+    await pg.fill("#search-cons", "pilhas")
     vis = await pg.evaluate("[...document.querySelectorAll('.mscreen.cons .zone:not([hidden]) .ilist > li:not([hidden]) .nm')].map(n => n.textContent)")
     r.eq(vis, ["Pilhas AA"], "1.123.0: só o consumível que casa, sem maiúscula")
-    await pg.click(".mscreen.cons .busca-rapida .busca-x")
+    await pg.click(".mscreen.cons .search-quick .search-x")
     import re as _re
     until = groups[1][2][0][1]
     r.check(_re.fullmatch(r"até \d\d/\d\d/\d{4}", until), f"1.168.0: a linha diz até quando dura em destaque, com o ano quando não é este ({until})")
@@ -148,7 +148,7 @@ async def body(r, p):
     await pg.wait_for_selector("#f-name")
     await pg.fill("#f-name", "Filtro de água")
     await pg.locator("#f-dur .chip", has_text="Outra").click()
-    await pg.wait_for_selector(".dur-outra #f-dur-n")
+    await pg.wait_for_selector(".duration-other #f-dur-n")
     r.eq(await pg.evaluate("[...document.querySelectorAll('#f-dur-u option')].map(o => o.textContent)"), ["dias", "semanas", "meses", "anos"], "a unidade da Outra")
     await pg.click('[data-ed="save"]')
     await pg.wait_for_timeout(300)
@@ -204,10 +204,10 @@ async def body(r, p):
     await r.open(pg, "#/", ".tag")
     r.eq(await pg.evaluate(KINDS), [["Itens da casa", str(n_house), "itens", "#/itens"], ["Bens", "1", "bem", "#/bens"], ["Consumíveis", "3", "consumíveis", "#/consumiveis"]],
          "Agora: os três quadros, cada um com a contagem e o caminho")
-    speakers = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo')].map(a => { const b = a.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width), Math.round(b.height)]; })")
+    speakers = await pg.evaluate("[...document.querySelectorAll('.kinds .kind')].map(a => { const b = a.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width), Math.round(b.height)]; })")
     r.check(len({c[0] for c in speakers}) == 1 and len({c[1] for c in speakers}) == 1 and len({c[2] for c in speakers}) == 1, f"lado a lado, do mesmo tamanho ({speakers})")
     await pg.evaluate("document.fonts.ready.then(() => 1)")
-    clipped = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo b, .tipos .tipo .tv')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent)")
+    clipped = await pg.evaluate("[...document.querySelectorAll('.kinds .kind b, .kinds .kind .tv')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent)")
     r.eq(clipped, [], "nenhum nome ou total cortado nos quadros")
     val = int("".join(ch for ch in await pg.text_content(".tag-value") if ch.isdigit()))
     r.eq(val, round(house_total + 60000), "o patrimônio com os bens e sem os consumíveis")
@@ -215,9 +215,9 @@ async def body(r, p):
     r.eq(await pg.locator("#home-cons").count(), 0, "1.215.0: nenhum acaba nos próximos dias: sem o cartão Consumíveis acabando (o quadro leva à lista)")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "agora", full_page=True)
-    await pg.evaluate("document.querySelector('.tipos').scrollIntoView({ block: 'center' })")
+    await pg.evaluate("document.querySelector('.kinds').scrollIntoView({ block: 'center' })")
     await r.shot(pg, "quadros")
-    await pg.click('.tipos [data-tipo="cons"]')
+    await pg.click('.kinds [data-tipo="cons"]')
     await pg.wait_for_selector(".mscreen.cons")
     r.check(pg.url.endswith("#/consumiveis"), "o quadro abre a tela do tipo")
 
@@ -264,7 +264,7 @@ async def body(r, p):
     r.eq(txt(await pg.text_content("#g-acaba h2")), "O que acaba e quando", "o gráfico do que acaba")
     r.check(await pg.locator("#g-acaba .hbar").count() > 0 and "R$" not in txt(await pg.text_content("#g-acaba")), "os grupos dos consumíveis, sem valor")
     r.eq(txt(await pg.text_content("#g-cats h3")), "Categorias", "as da casa, em Onde está o valor (1.182.0)")
-    secs = await pg.evaluate("[...document.querySelectorAll('.charts section.panel')].map(s => [s.id, s.classList.contains('dobra'), getComputedStyle(s).borderTopWidth !== '0px'])")
+    secs = await pg.evaluate("[...document.querySelectorAll('.charts section.panel')].map(s => [s.id, s.classList.contains('fold'), getComputedStyle(s).borderTopWidth !== '0px'])")
     r.check(len(secs) >= 4 and all(s[1] and s[2] for s in secs), f"todo gráfico é um cartão que fecha pelo cabeçalho ({secs})")
     await pg.click("#g-acaba > h2")
     r.check(not await pg.locator("#g-acaba .hbars").is_visible(), "O que acaba fecha num toque")
@@ -277,10 +277,10 @@ async def body(r, p):
     await r.open(pg, "#/categorias", "#p-cats-cons")
     r.eq(await pg.locator('#view [data-act="cat-new"]').count(), 0, "1.169.0: as duas listas sem a Nova categoria no fim (o + cria)")
     # A lista fechada abre procurando; a que não tem nenhuma some
-    await pg.fill("#busca-cats", "jardim")
+    await pg.fill("#search-cats", "jardim")
     vis = await pg.evaluate("[...document.querySelectorAll('#view section.panel:not([hidden]) .catrow:not([hidden]) b')].map(b => [b.closest('section').id, b.textContent])")
     r.eq(vis, [["p-cats-cons", "Jardim"]], "1.123.0: só a categoria que casa")
-    await pg.click(".mscreen.cats .busca-rapida .busca-x")
+    await pg.click(".mscreen.cats .search-quick .search-x")
     await ctx.close()
 
     # -- computador: a lateral com os três tipos; os quadros
@@ -288,7 +288,7 @@ async def body(r, p):
     await r.open(pg, "#/", ".tag")
     nav = await pg.evaluate("[...document.querySelectorAll('#side .nav a')].map(a => a.textContent.replace('/', '').trim())")
     r.eq(nav, ["Agora", "Buscar", "Itens", "Bens", "Consumíveis", "Gráficos", "Relatório", "Mais"], "no computador, a lateral com os três tipos (1.171.0: os Gráficos antes do Relatório)")
-    r.eq(await pg.locator(".tipos .tipo").count(), 3, "e os três quadros no Agora")
+    r.eq(await pg.locator(".kinds .kind").count(), 3, "e os três quadros no Agora")
     r.check(await pg.evaluate(OVERFLOW), "Agora no computador, sem rolagem para o lado")
     await r.shot(pg, "agora-pc", full_page=True)
     await pg.click('#side .nav a[href="#/consumiveis"]')
@@ -345,7 +345,7 @@ async def body(r, p):
     r.eq((st, out.get("error") or out.get("erro") or out.get("message")), (409, "Pelo menos um fica ligado: itens da casa, bens ou consumíveis."), "e o servidor recusa desligar o último")
     await r.shot(pg, "opcoes-um-so", full_page=True)
     await r.open(pg, "#/", ".tag")
-    r.eq(await pg.locator(".tipos").count(), 0, "com um tipo só, sem os quadros")
+    r.eq(await pg.locator(".kinds").count(), 0, "com um tipo só, sem os quadros")
     await r.open(pg, "#/mais", ".menu-list")
     r.check("Consumíveis" not in await pg.evaluate(MENU), "o Mais sem Consumíveis (está na barra)")
     await r.open(pg, "#/config/opcoes", "#p-tipos")
@@ -364,11 +364,11 @@ async def body(r, p):
         r.check(await pg.evaluate(OVERFLOW), f"320 px, {h}: nada passa da largura")
     await r.open(pg, "#/", ".tag")
     await pg.evaluate("document.fonts.ready.then(() => 1)")
-    clipped = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo b, .tipos .tipo .tv')].filter(e => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1).map(e => e.textContent)")
+    clipped = await pg.evaluate("[...document.querySelectorAll('.kinds .kind b, .kinds .kind .tv')].filter(e => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1).map(e => e.textContent)")
     r.eq(clipped, [], "320 px: nenhum nome ou total cortado nos quadros")
-    tops = await pg.evaluate("[...document.querySelectorAll('.tipos .tipo .tn')].map(e => Math.round(e.getBoundingClientRect().top))")
+    tops = await pg.evaluate("[...document.querySelectorAll('.kinds .kind .tn')].map(e => Math.round(e.getBoundingClientRect().top))")
     r.check(len(set(tops)) == 1, f"320 px: os números dos três quadros na mesma linha ({tops})")
-    await pg.evaluate("document.querySelector('.tipos').scrollIntoView({ block: 'center' })")
+    await pg.evaluate("document.querySelector('.kinds').scrollIntoView({ block: 'center' })")
     await r.shot(pg, "estreito")
     await ctx.close()
     await b.close()

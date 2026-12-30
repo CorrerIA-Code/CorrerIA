@@ -23,7 +23,7 @@ async def measures(pg):
     """A janela aberta, depois da animação de abrir: a largura, o meio (diferença do meio da tela), se cabe e se é o Falar."""
     await pg.wait_for_function("() => { const d = document.querySelector('dialog[open]'); return d && !d.getAnimations().length; }")
     return await pg.evaluate("""() => { const d = document.querySelector('dialog[open]'), r = d.getBoundingClientRect(), W = document.documentElement.clientWidth;
-      return { w: Math.round(r.width), meio: Math.round((r.left + r.right) / 2 - W / 2), falar: d.classList.contains('falar'),
+      return { w: Math.round(r.width), meio: Math.round((r.left + r.right) / 2 - W / 2), falar: d.classList.contains('speak'),
                dentro: r.left >= -0.5 && r.right <= W + 0.5 && r.top >= -0.5 && r.bottom <= innerHeight + 0.5 }; }""")
 
 

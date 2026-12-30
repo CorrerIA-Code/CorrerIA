@@ -28,10 +28,10 @@ if (typeof window.INV_TEST === "function") {
 if (window.abaNova) window.abaNova.ligar(document); // A tela numa aba nova pelo botão do meio do mouse
 if (window.appsDoSite) window.appsDoSite.ligar(document); // No site do CorrerIA, o nome do app no alto abre a lista de apps
 // O Abrir tudo e o Fechar tudo; Nas janelas também, numa linha no alto: sem o ícone, a linha de baixo, a letra menor
-if (window.semCorte) window.semCorte.observar(document, { botoes: ".seg > button, .btn, .chip, .pk, .ia-lg" });
-if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: ".dlg-b", topo: ".dlg-h", cabecas: ".field.dobravel > [aria-expanded]" }] }); // O botão no .dlg-h, antes do X
+if (window.semCorte) window.semCorte.observar(document, { botoes: ".seg > button, .btn, .chip, .pk, .ai-lg" });
+if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: ".dlg-b", topo: ".dlg-h", cabecas: ".field.foldable > [aria-expanded]" }] }); // O botão no .dlg-h, antes do X
 // Por um instante, as Configurações desenham os cartões de todas as abas, e o Abrir tudo e o Fechar tudo tocam em todos
-document.addEventListener("input", (e) => { if (e.target && e.target.id === "side-busca") { setSIDE_Q(e.target.value); applySideFilter(); } });
+document.addEventListener("input", (e) => { if (e.target && e.target.id === "side-search") { setSIDE_Q(e.target.value); applySideFilter(); } });
 document.addEventListener("dobrartudo-todas", (e) => {
   if (base.name === "data") { setCFGALL(!!e.detail.liga); renderView(false); }
   else if (base.name === "news") { setRESEARCHALL(!!e.detail.liga); renderView(false); } // As abas das Pesquisas da IA

@@ -32,14 +32,14 @@ class Scale(unittest.TestCase):
     def test_numero_de_destaque_com_tabular_nums(self):
         # O número do alto dos Gráficos e do Relatório é o do quadro das Ofertas (o .fact .v)
         self.assertIn('class="fact g-num', T)
-        for sel in (".rc-v", ".av-media b", ".rep-dias-val b", ".i-best .por", ".rot-total .por", ".fact .v", ".rc-itens .v"):
+        for sel in (".receipt-v", ".notice-average b", ".restock-days-val b", ".i-best .via", ".route-total .via", ".fact .v", ".receipt-items .v"):
             self.assertEqual((_rule(sel) or {}).get("font-variant-numeric"), "tabular-nums", sel)
 
     def test_papeis(self):
-        self.assertEqual(_rule(".jn-cab h2")["font-size"], "22px", "o título da janela")
-        self.assertEqual(_rule(".chat-cab h2")["font-size"], "22px", "o da Conversa também")
+        self.assertEqual(_rule(".window-header h2")["font-size"], "22px", "o título da janela")
+        self.assertEqual(_rule(".chat-header h2")["font-size"], "22px", "o da Conversa também")
         self.assertEqual(_rule(".menu-row b")["font-size"], "17px", "a linha do Mais")
-        self.assertEqual(_rule(".sb-nome")["font-size"], "34px", "o nome no Sobre")
+        self.assertEqual(_rule(".sb-name")["font-size"], "34px", "o nome no Sobre")
 
     def test_so_as_marcas_em_maiusculas(self):
         owners = []
@@ -47,7 +47,7 @@ class Scale(unittest.TestCase):
             if t == "maiúsculas":
                 a = T.rfind("\n", 0, pos) + 1
                 owners.append(T[a:T.find("{", a)].strip())
-        self.assertEqual(owners, [".eyebrow", ".rc-top", ".rc-k", ".sb-oque", ".rel-marca small"])
+        self.assertEqual(owners, [".eyebrow", ".receipt-top", ".receipt-k", ".sb-what", ".report-brand small"])
 
     def test_18_px_entre_o_que_fica_no_cartao(self):
         self.assertEqual(_rule(".panel")["gap"], "18px")

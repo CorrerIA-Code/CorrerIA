@@ -21,7 +21,7 @@ class Screen1191(unittest.TestCase):
         self.css = read("style.css")
 
     def test_pesquisas_so_com_todos_e_os_que_faltam(self):
-        self.assertIn('<div class="oa lote-dois"><button type="button" class="btn" ${attrs(allItems)}>${ic("checks")}Todos</button>'
+        self.assertIn('<div class="oa batch-two"><button type="button" class="btn" ${attrs(allItems)}>${ic("checks")}Todos</button>'
                       '<button type="button" class="btn" ${attrs(stillMissing)}>${ic(ia ? "spark" : "search")}Os que faltam</button></div>', self.js)
         # Os dois de contorno
         self.assertNotIn('class="btn primary" ${attrs(faltam)}', self.js)
@@ -36,7 +36,7 @@ class Screen1191(unittest.TestCase):
         self.assertIsNone(re.search(r"function escolher(Recursos|Pc|Pareceres|Mercado|Manual)\b", self.js))
         # do mesmo tamanho: duas colunas iguais; 1.193.0:
         # na largura toda também no computador, sem os 280 px de antes
-        self.assertIn(".opts .oa.lote-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", self.css)
+        self.assertIn(".opts .oa.batch-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", self.css)
         self.assertNotIn("repeat(2, 280px)", self.css)
 
     def test_apps_do_computador_e_do_celular(self):
@@ -65,17 +65,17 @@ class Screen1191(unittest.TestCase):
         self.assertIn("i === seriesList.length - 1 || (i % every === 0 && (seriesList.length - 1 - i) * step >= 60)", self.js)
 
     def test_os_cartoes_do_relatorio_com_borda(self):
-        self.assertIn(".report .rep-graf > .rep-g, .report .rep-valor .valor-parte { min-width: 0; padding: 4px 16px 12px; "
+        self.assertIn(".report .rep-chart > .rep-g, .report .rep-value .value-part { min-width: 0; padding: 4px 16px 12px; "
                       "border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); break-inside: avoid; }", self.css)
-        self.assertIn(".report .rep-graf { gap: 18px; align-items: stretch; }", self.css)
-        self.assertIn(".report .rep-valor .valor-partes { gap: 18px; align-items: stretch; }", self.css)
+        self.assertIn(".report .rep-chart { gap: 18px; align-items: stretch; }", self.css)
+        self.assertIn(".report .rep-value .value-parts { gap: 18px; align-items: stretch; }", self.css)
 
     def test_escolher_fotos_ao_lado_do_codigo(self):
-        self.assertIn('<div class="row2 re-linha">', self.js)
-        self.assertIn(".form .row2.re-linha { grid-template-columns: minmax(0, 1fr) 120px auto; align-items: end; }", self.css)
+        self.assertIn('<div class="row2 re-line">', self.js)
+        self.assertIn(".form .row2.re-line { grid-template-columns: minmax(0, 1fr) 120px auto; align-items: end; }", self.css)
         # no celular: o Nome na linha toda, o Código e as fotos na de baixo
-        self.assertIn("@media (max-width: 480px) { .form .row2.re-linha { grid-template-columns: 96px minmax(0, 1fr); } "
-                      ".form .row2.re-linha > .field:first-child { grid-column: 1 / -1; }", self.css)
+        self.assertIn("@media (max-width: 480px) { .form .row2.re-line { grid-template-columns: 96px minmax(0, 1fr); } "
+                      ".form .row2.re-line > .field:first-child { grid-column: 1 / -1; }", self.css)
 
 
 if __name__ == "__main__":

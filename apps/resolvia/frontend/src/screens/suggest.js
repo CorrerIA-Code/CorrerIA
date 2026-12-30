@@ -276,7 +276,7 @@ export const SuggestMixin = (Base) =>
       if (!rows.length && !aiOn) return nothing;
       const busy = !!this._aiBusy;
       return html`<div class="panel items start ${byAi ? "by-ai" : ""}">
-        <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon(byAi ? "sparkles" : "flag")}</span><h2>Comece por aqui</h2><small class="mh-count">${rows.length}</small></div>
+        <div class="more-head"><span class="more-ic" aria-hidden="true">${icon(byAi ? "sparkles" : "flag")}</span><h2>Comece por aqui</h2><small class="mh-count">${rows.length}</small></div>
         ${byAi
           ? html`<p class="start-by">${icon("sparkles")}<span>Escolhidos pela IA.</span></p>`
           : nothing}
@@ -316,7 +316,7 @@ export const SuggestMixin = (Base) =>
         <p class="sheet-note top">${note}</p>
         <ol class="now-cards">
           ${rows.map((r) => html`<li class="row nc-row ${r.sub || r.off ? "off" : ""}" data-card=${r.id}>
-              <span class="mais-ic ${r.late ? "late" : ""}" aria-hidden="true">${icon(r.ic)}</span>
+              <span class="more-ic ${r.late ? "late" : ""}" aria-hidden="true">${icon(r.ic)}</span>
               <div class="grow"><div class="label">${r.name}</div>${r.sub ? html`<div class="hint">${r.sub}</div>` : nothing}</div>
               ${rows.length > 1 ? html`<button class="grip" tabindex="-1" aria-label="Arrastar ${r.name}" title="Arrastar para mudar a ordem" @pointerdown=${(e) => this._cardDragStart(e, drop)} @row-move=${(e) => this._cardDragStart(e, drop)} @click=${(e) => e.preventDefault()}>${icon("grip-vertical")}</button>` : nothing}
               ${show
@@ -372,8 +372,8 @@ export const SuggestMixin = (Base) =>
       fact("list-checks", "", "Mais cheia", full ? full.name : "Nada pendente", full ? plural(full.pending, "pendente", "pendentes") : "", full ? () => this._go(`/lista/${full.id}`) : null);
       if (!this._dueOn()) fact("circle-check", "", "Concluídos", countOf(lists, done, "", ""), "", null);
       // Num cartão, o Resumo (o #home-resumo do InventarIA), que fecha pelo título como os outros e entra no Abrir tudo
-      return html`<section class="panel home-resumo" id="home-resumo">
-        <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("chart-pie")}</span><h2>Resumo</h2></div>
+      return html`<section class="panel home-summary" id="home-resumo">
+        <div class="more-head"><span class="more-ic" aria-hidden="true">${icon("chart-pie")}</span><h2>Resumo</h2></div>
         <div class="facts">
         ${facts.map(
           (f) => html`<div class="fact-row ${f.go ? "go" : ""}" role=${f.go ? "link" : "group"} tabindex=${f.go ? "0" : "-1"} @click=${f.go || (() => {})} @keydown=${(e) => f.go && e.key === "Enter" && f.go()}>
@@ -390,8 +390,8 @@ export const SuggestMixin = (Base) =>
     _toCard(id) {
       const card = this.renderRoot && this.renderRoot.querySelector(`.now-cards > .due-group[data-card="${id}"]`);
       if (!card) return;
-      const head = card.querySelector(":scope > .mais-head");
-      if (head && card.classList.contains("fechada")) this._toggleFold(head);
+      const head = card.querySelector(":scope > .more-head");
+      if (head && card.classList.contains("folded")) this._toggleFold(head);
       window.semPular?.solta(); // Aqui a tela vai até o cartão (o título não fica preso; o steady-title.js vem com o painel)
       card.scrollIntoView({ block: "start", behavior: "smooth" });
     }
@@ -403,8 +403,8 @@ export const SuggestMixin = (Base) =>
      */
     _noList(numbers = "") {
       if (this._visible().length) return null;
-      const empty = (ic, title, text, button = nothing) => html`<div class="panel sem-lista">
-        <div class="empty"><div class="em-icon">${icon(ic)}</div><h3>${title}</h3>${text ? html`<p>${text}</p>` : nothing}</div>${button}
+      const empty = (ic, title, text, button = nothing) => html`<div class="panel no-list">
+        <div class="empty"><div class="emoji-icon">${icon(ic)}</div><h3>${title}</h3>${text ? html`<p>${text}</p>` : nothing}</div>${button}
       </div>`;
       if (this._L.length) return empty("eye-off", "Nenhuma lista ativa", "Ligue as que você usa em Mais › Listas.", html`<div class="btn-row sec-actions"><button class="btn outline" @click=${() => this._go("/listas")}>${icon("list-checks")}Listas</button></div>`);
       if (this.hass.connected === false || this.hass.ha === false) return nothing; // as listas ainda não vieram: a faixa do alto já diz
@@ -418,8 +418,8 @@ export const SuggestMixin = (Base) =>
       if (this.hass.connected === false || this.hass.ha === false || this._dataFailedToOpen()) return null;
       const itemList = (className) => ["plus", "Nova lista", () => this._newList(), className];
       const doImport = this._manages() ? [["upload", "Importar backup", () => this._go("/config/dados")]] : [];
-      if (!this._L.length) return this._canNewList() ? beginning("Crie a primeira lista da casa.", [itemList("nova"), ...doImport]) : null;
-      return beginning("Escreva a primeira tarefa da casa.", [["plus", "Nova tarefa", () => this._openAdd(null), "nova"], ...(this._canNewList() ? [itemList()] : []), ...doImport]);
+      if (!this._L.length) return this._canNewList() ? beginning("Crie a primeira lista da casa.", [itemList("new-button"), ...doImport]) : null;
+      return beginning("Escreva a primeira tarefa da casa.", [["plus", "Nova tarefa", () => this._openAdd(null), "new-button"], ...(this._canNewList() ? [itemList()] : []), ...doImport]);
     }
 
     /** As listas sem item nenhum, nem no histórico: com tudo feito e limpo, a casa não é nova. */
@@ -459,7 +459,7 @@ export const SuggestMixin = (Base) =>
           ${/* O Procurar (o _renderHomeSearch das Listas, que leva ao Buscar) em cima do resumo, como o .homesearch do Início do InventarIA */ ""}
           ${/* O Abrir tudo e o Fechar tudo dos cartões à direita do Procurar; sem o Procurar, no fim da linha fina */ ""}
           ${/* No computador, essa linha é a primeira, na largura toda; embaixo, a folha e o Resumo lado a lado */ ""}
-          <div class="home-top">${this._renderHero()}${any || queue !== nothing ? html`<div class="busca-linha agora-linha">${this._renderHomeSearch()}${this._foldAll(".home-resumo > .mais-head, .fila > .mais-head, .now-cards .panel > .mais-head", false, 1)}</div>` : this._renderHomeSearch()}${this._renderHomeFacts(this._visible())}</div>
+          <div class="home-top">${this._renderHero()}${any || queue !== nothing ? html`<div class="search-line now-line">${this._renderHomeSearch()}${this._foldAll(".home-summary > .more-head, .queue > .more-head, .now-cards .panel > .more-head", false, 1)}</div>` : this._renderHomeSearch()}${this._renderHomeFacts(this._visible())}</div>
           ${queue}
           ${any
             ? html`${/* Já com um cartão */ ""}${concealedOnes ? noCards() : html`<div class="now-cards">${seenItems}</div>`}

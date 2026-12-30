@@ -16,7 +16,7 @@ import contextlib
 
 # cada cartão do mosaico: a coluna (o x), o alto e o fim
 CARDS = """(sel) => [...document.querySelectorAll(sel)].map((c) => { const r = c.getBoundingClientRect();
-  return { id: c.id, x: Math.round(r.left), top: r.top + scrollY, bottom: r.bottom + scrollY, fechada: c.classList.contains('fechada') }; })"""
+  return { id: c.id, x: Math.round(r.left), top: r.top + scrollY, bottom: r.bottom + scrollY, fechada: c.classList.contains('folded') }; })"""
 
 
 def texts(raw):
@@ -56,27 +56,27 @@ async def body(r, p):
     r.eq(" ".join((await pg.inner_text(".rep-tools")).split()), "Filtros Tipo Completo Para o seguro Mostrar itens Mostrar fotos Baixar PDF", "no alto: o Filtros com o Tipo (1.225.0), o Mostrar itens e o Mostrar fotos, e o Baixar PDF")
     # Num cartão, do mesmo tamanho, na largura toda dele
     bb = [await pg.locator(s).bounding_box() for s in (".rep-itens", ".rep-fotos", '[data-act="rep-pdf"]')]
-    card = await pg.locator(".rep-tools > .alto-lista").bounding_box()
+    card = await pg.locator(".rep-tools > .upper-list").bounding_box()
     r.check(all(abs(x["width"] - bb[0]["width"]) <= 1.5 and abs(x["height"] - 50) <= 1 and abs(x["y"] - bb[0]["y"]) <= 1 for x in bb[:2])
             and abs(bb[0]["x"] - card["x"] - 15) <= 1.5 and abs(card["x"] + card["width"] - (bb[1]["x"] + bb[1]["width"]) - 15) <= 1.5 and bb[0]["width"] > 250,
             f"computador: os dois lado a lado, na largura toda do cartão ({[(round(x['x']), round(x['width'])) for x in bb]}, {card})")
     r.check(abs(bb[2]["width"] - 280) <= 1.5 and abs(bb[2]["height"] - 50) <= 1 and abs(card["x"] + card["width"] - (bb[2]["x"] + bb[2]["width"])) <= 1.5
             and abs(bb[2]["y"] - card["y"] - card["height"] - 18) <= 1.5, f"o Baixar PDF embaixo do cartão, à direita, com 280 px ({bb[2]}, {card})")
-    background = await pg.evaluate("getComputedStyle(document.querySelector('.rep-tools > .alto-lista')).borderTopWidth")
+    background = await pg.evaluate("getComputedStyle(document.querySelector('.rep-tools > .upper-list')).borderTopWidth")
     r.eq(background, "1px", "as escolhas num cartão, com a borda")
-    await pg.click("#rep-filtros-h")
-    r.eq([await pg.get_attribute("#rep-filtros-h", "aria-expanded"), " ".join((await pg.inner_text("#rep-filtros-h")).split()), await pg.is_visible(".rep-itens"), await pg.is_visible('[data-act="rep-pdf"]')],
+    await pg.click("#rep-filters-h")
+    r.eq([await pg.get_attribute("#rep-filters-h", "aria-expanded"), " ".join((await pg.inner_text("#rep-filters-h")).split()), await pg.is_visible(".rep-itens"), await pg.is_visible('[data-act="rep-pdf"]')],
          ["false", "Filtros · Completo, com itens, fotos", False, True], "o Filtros fechado diz o que mostra, e o Baixar PDF fica à vista")
     await r.shot(pg, "relatorio-filtros-fechado")
     await pg.reload()
     await pg.wait_for_selector(".report")
     r.check(not await pg.is_visible(".rep-itens"), "o aparelho lembra o Filtros fechado")
-    await pg.click("#rep-filtros-h")
+    await pg.click("#rep-filters-h")
     r.check(await pg.is_visible(".rep-itens"), "e o toque abre de novo")
     r.eq(await pg.locator(".rep-room").count(), 7, "as tabelas dos 6 cômodos e a dos bens")
 
     # -- o mosaico de «Onde está o valor»: cada parte na coluna mais curta
-    cs = await pg.evaluate(CARDS, "#rg-valor .valor-parte")
+    cs = await pg.evaluate(CARDS, "#rg-valor .value-part")
     r.eq([c["id"] for c in cs], ["rg-rooms", "rg-cats", "rg-top", "rg-bens"], "as partes na ordem de sempre")
     # No relatório, cada parte num cartão com borda, com os 18 px de sempre entre um e outro (Espaçamentos)
     check_mosaic(r, cs, 18, "relatório")
@@ -91,9 +91,9 @@ async def body(r, p):
     await pg.click(".rep-fotos", force=True)
     await pg.wait_for_timeout(200)
     r.check(await pg.is_checked('[data-input="rep-photos"]'), "o toque não muda o Mostrar fotos")
-    r.eq(await pg.locator("#rg-valor .valor-parte").count(), 4, "os gráficos ficam")
+    r.eq(await pg.locator("#rg-valor .value-part").count(), 4, "os gráficos ficam")
     r.eq(await pg.locator(".rtotal > .kpi").count(), 4, "os números ficam")
-    r.eq(await pg.evaluate("document.querySelector('.report').lastElementChild.className"), "marca", "a marca CorrerIA Code no fim")
+    r.eq(await pg.evaluate("document.querySelector('.report').lastElementChild.className"), "brand-mark", "a marca CorrerIA Code no fim")
     bb = [await pg.locator(s).bounding_box() for s in (".rep-itens", ".rep-fotos", '[data-act="rep-pdf"]')]
     r.check(all(abs(x["width"] - bb[0]["width"]) <= 1.5 and abs(x["y"] - bb[0]["y"]) <= 1 for x in bb[:2]), "os dois lado a lado, do mesmo tamanho")
     href = await pg.get_attribute('[data-act="rep-pdf"]', "href")
@@ -125,7 +125,7 @@ async def body(r, p):
     r.check(value["fechada"] and value["bottom"] - value["top"] < 90, "Onde está o valor começa fechado, só com o título")
     await pg.click("#g-valor > h2")
     await pg.wait_for_timeout(300)
-    cs = await pg.evaluate(CARDS, "#g-valor .valor-parte")
+    cs = await pg.evaluate(CARDS, "#g-valor .value-part")
     r.eq([c["id"] for c in cs], ["g-rooms", "g-cats", "g-top", "g-bens"], "as partes na ordem de sempre")
     check_mosaic(r, cs, 22, "Gráficos")
     r.eq(await pg.locator("#g-time").count(), 1, "o mês a mês continua")
@@ -139,19 +139,19 @@ async def body(r, p):
     r.check((await pg.evaluate(CARDS, "#g-valor"))[0]["fechada"], "fecha num toque")
     await pg.click("#g-valor > h2")
     await pg.wait_for_timeout(300)
-    check_mosaic(r, await pg.evaluate(CARDS, "#g-valor .valor-parte"), 22, "Gráficos, aberto de novo")
+    check_mosaic(r, await pg.evaluate(CARDS, "#g-valor .value-part"), 22, "Gráficos, aberto de novo")
     await ctx.close()
 
     # -- celular: uma coluna, na ordem; as chaves (com 50 × 30 e o ícone) e o Baixar PDF um embaixo do outro, na largura toda
     for size in ("cel", "estreito"):
         ctx, pg = await r.page(b, size, "dark")
         await r.open(pg, "#/relatorio", ".report")
-        cs = await pg.evaluate(CARDS, "#rg-valor .valor-parte")
+        cs = await pg.evaluate(CARDS, "#rg-valor .value-part")
         r.check(len(cs) == 4 and len({c["x"] for c in cs}) == 1 and [c["top"] for c in cs] == sorted(c["top"] for c in cs), f"{size}: os gráficos numa coluna, na ordem")
-        r.eq([await pg.get_attribute("#rep-filtros-h", "aria-expanded"), await pg.is_visible(".rep-itens")], ["false", False], f"{size}: no celular, o Filtros começa fechado")
+        r.eq([await pg.get_attribute("#rep-filters-h", "aria-expanded"), await pg.is_visible(".rep-itens")], ["false", False], f"{size}: no celular, o Filtros começa fechado")
         await r.shot(pg, f"relatorio-{size}-fechado")
-        await pg.click("#rep-filtros-h")
-        bb = [await pg.locator(s).bounding_box() for s in (".rep-itens", ".rep-fotos", '[data-act="rep-pdf"]', ".rep-tools > .alto-lista")]
+        await pg.click("#rep-filters-h")
+        bb = [await pg.locator(s).bounding_box() for s in (".rep-itens", ".rep-fotos", '[data-act="rep-pdf"]', ".rep-tools > .upper-list")]
         r.check(bb[0]["y"] < bb[1]["y"] < bb[2]["y"] and len({(round(x["x"]), round(x["width"]), round(x["height"])) for x in bb[:2]}) == 1 and round(bb[2]["height"]) == 50 and abs(bb[2]["width"] - bb[3]["width"]) <= 1,
                 f"{size}: as chaves e o Baixar PDF um embaixo do outro, até a borda ({[(round(x['x']), round(x['width']), round(x['height'])) for x in bb]})")
         keys = await pg.evaluate("() => [...document.querySelectorAll('.rep-sw')].map(b => { const s = b.querySelector('.switch').getBoundingClientRect(); return [s.width, s.height, b.querySelector('.ic').getBoundingClientRect().width > 0]; })")
@@ -163,7 +163,7 @@ async def body(r, p):
         await r.open(pg, "#/graficos", ".kpis")
         await pg.click("#g-valor > h2")
         await pg.wait_for_timeout(300)
-        cs = await pg.evaluate(CARDS, "#g-valor .valor-parte")
+        cs = await pg.evaluate(CARDS, "#g-valor .value-part")
         r.check(len(cs) == 4 and len({c["x"] for c in cs}) == 1, f"{size}: os Gráficos numa coluna")
         await ctx.close()
     await b.close()

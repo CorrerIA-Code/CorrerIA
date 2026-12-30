@@ -72,12 +72,12 @@ export const CalendarScreen = (Base) => class extends Base {
     return html`<section class="page cal-page">
       ${this._renderHead("Calendário", null)}
       <div class="cal-top">
-        <div class="cal-mes-box">
-          <h2 class="cal-mes">${title}</h2>
+        <div class="cal-month-box">
+          <h2 class="cal-month-name">${title}</h2>
         </div>
         <div class="cal-nav">
           ${ ""}
-          <button class="pick hoje-btn ${isToday ? "on" : ""}" @click=${() => {
+          <button class="pick today-btn ${isToday ? "on" : ""}" @click=${() => {
             this._cursor = startOfDay(new Date());
             this._scrollWeek = true;
           }}>${icon("sun")}<span>Hoje</span></button>
@@ -92,7 +92,7 @@ export const CalendarScreen = (Base) => class extends Base {
         </div>
       </div>
       <div class="cal-tools">
-        <div class="seg compact cal-modo" role="tablist" aria-label="Modo">
+        <div class="seg compact cal-mode" role="tablist" aria-label="Modo">
           ${modes.map(([k, label, ic]) => html`<button class=${mode === k ? "on" : ""} role="tab" aria-selected=${mode === k ? "true" : "false"} @click=${() => this._setMode(k)}>${icon(ic)}<span>${label}</span></button>`)}
         </div>
       </div>
@@ -132,7 +132,7 @@ export const CalendarScreen = (Base) => class extends Base {
             const colors = [...new Set(list.map((e) => this._colorOfEvent(e).fill))].slice(0, 4);
             const st = this._dayState(list, d, now);
             const hol = holiday(d);
-            return html`<button class="cell ${out ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sameDay(d, cur) ? "sel" : ""} ${this._awayDay(d) ? "away" : ""} ${hol ? "fer" : ""} ${st}" title=${hol || nothing} aria-pressed=${sameDay(d, cur) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${hol ? `, feriado: ${hol}` : ""}${this._awayDay(d) ? " (férias)" : ""}: ${plural(list.length, "compromisso", "compromissos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
+            return html`<button class="cell ${out ? "out" : ""} ${sameDay(d, now) ? "today" : ""} ${sameDay(d, cur) ? "sel" : ""} ${this._awayDay(d) ? "away" : ""} ${hol ? "holiday" : ""} ${st}" title=${hol || nothing} aria-pressed=${sameDay(d, cur) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${hol ? `, feriado: ${hol}` : ""}${this._awayDay(d) ? " (férias)" : ""}: ${plural(list.length, "compromisso", "compromissos")}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
               <span class="num">${d.getDate()}</span>
               <span class="dots">${colors.map((c) => html`<i style="background:${c}"></i>`)}${list.length > 4 ? html`<b>+</b>` : nothing}</span>
             </button>`;
@@ -140,7 +140,7 @@ export const CalendarScreen = (Base) => class extends Base {
         </div>
       </div>
       ${'' /* Fora do cartão do dia, em cima dele */}
-      ${dayAll.length ? html`<div class="day-busca">${this._searchField("mesdia", "Procurar neste dia", !dayEvents.length)}</div>` : nothing}
+      ${dayAll.length ? html`<div class="day-search">${this._searchField("mesdia", "Procurar neste dia", !dayEvents.length)}</div>` : nothing}
       <div class="panel agenda day-panel">
         <div class="day-title ${sameDay(cur, now) ? "today" : ""}">
           <span class="dh-cal" aria-hidden="true"><small>${WEEKDAYS_SHORT[cur.getDay()].slice(0, 3)}</small><b>${cur.getDate()}</b></span>
@@ -148,7 +148,7 @@ export const CalendarScreen = (Base) => class extends Base {
           <button class="text-btn" @click=${() => this._openForm({ date: cur })}>${icon("plus")}Compromisso</button>
         </div>
         ${this._holidayRow(cur)}
-        ${dayEvents.length ? html`<div class="mes-linhas" data-resultados>${this._renderDayRows(dayEvents, cur, { grupos: true })}</div>` : dayAll.length ? nothing : html`<p class="empty-line">${this._store.loading(gridStart, gridEnd) ? "Carregando…" : "Nada marcado."}</p>`}
+        ${dayEvents.length ? html`<div class="month-lines" data-results>${this._renderDayRows(dayEvents, cur, { grupos: true })}</div>` : dayAll.length ? nothing : html`<p class="empty-line">${this._store.loading(gridStart, gridEnd) ? "Carregando…" : "Nada marcado."}</p>`}
       </div>
     `;
   }
@@ -180,7 +180,7 @@ export const CalendarScreen = (Base) => class extends Base {
     const wsDay = (d) => {
       const st = this._dayState(eventsOfDay(stripEvents, d), d, now);
       const hol = holiday(d);
-      return html`<button class="ws-day ${sameDay(d, now) ? "today" : ""} ${sameDay(d, this._cursor) ? "sel" : ""} ${hol ? "fer" : ""} ${st}" title=${hol || nothing} aria-pressed=${sameDay(d, this._cursor) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${hol ? `, feriado: ${hol}` : ""}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
+      return html`<button class="ws-day ${sameDay(d, now) ? "today" : ""} ${sameDay(d, this._cursor) ? "sel" : ""} ${hol ? "holiday" : ""} ${st}" title=${hol || nothing} aria-pressed=${sameDay(d, this._cursor) ? "true" : "false"} aria-current=${sameDay(d, now) ? "date" : "false"} @click=${() => (this._cursor = d)} aria-label="${dayName(d, now)}${hol ? `, feriado: ${hol}` : ""}${st === "all-done" ? ", tudo feito" : st === "left" ? ", algo ficou para trás" : ""}">
         <span>${WEEKDAYS_SHORT[d.getDay()]}</span><b>${d.getDate()}</b>
       </button>`;
     };
@@ -231,7 +231,7 @@ export const CalendarScreen = (Base) => class extends Base {
                 const med = !!(e.kind && e.kind.kind === "remedio");
                 const done = !!this._checkOf(e);
                 const fits = blockRows(h);
-                return html`<button class="tg-ev ${fits.nome === 1 ? "uma" : ""} ${med ? "med" : ""} ${done ? "done" : ""}" title=${e.summary} style="${colorVars(done ? okColor : this._colorOfEvent(e), this._dark)}--ln:${fits.nome};--ls:${fits.so};top:${top * HOUR_H}px;height:${h}px;--lane:${lane / lanes};--lanes:${lanes}" @click=${() => this._openEvent(e)}>
+                return html`<button class="tg-ev ${fits.nome === 1 ? "single" : ""} ${med ? "med" : ""} ${done ? "done" : ""}" title=${e.summary} style="${colorVars(done ? okColor : this._colorOfEvent(e), this._dark)}--ln:${fits.nome};--ls:${fits.so};top:${top * HOUR_H}px;height:${h}px;--lane:${lane / lanes};--lanes:${lanes}" @click=${() => this._openEvent(e)}>
                   <b>${med ? icon(done ? "check" : "pill") : done ? "✓ " : ""}${e.summary}</b>${fits.hora ? html`<small>${hm(e.start)}${n === 1 && e.location ? ` · ${e.location}` : ""}${n === 1 && med && e.kind.dose ? ` · ${e.kind.dose}` : ""}</small>` : nothing}
                 </button>`;
               })}
@@ -281,14 +281,14 @@ export const CalendarScreen = (Base) => class extends Base {
       </label>
       ${needle ? html`<p class="page-sub" style="margin-top:0">${loading ? "Buscando…" : plural(events.length, "compromisso encontrado", "compromissos encontrados")} · ${SEARCH_LIST}</p>` : nothing}
       ${byDay.length
-        ? html`<div class="panel agenda lista" data-resultados>
-            ${byDay.map(({ d, list }) => html`<div class="ag-dia">${this._dayHead(d, list.length, () => this._openDay(d, "dia"))}${this._renderDayRows(list, d)}</div>`)}
+        ? html`<div class="panel agenda item-list" data-results>
+            ${byDay.map(({ d, list }) => html`<div class="agenda-day">${this._dayHead(d, list.length, () => this._openDay(d, "dia"))}${this._renderDayRows(list, d)}</div>`)}
           </div>`
         : needle
           ? loading
             ? nothing
             : this._searchNothing("", "", () => (this._query = ""))
-          : html`<div class="panel"><div class="empty"><div class="em-icon">${icon("calendar-check")}</div><h3>${loading ? "Carregando…" : "Nada marcado"}</h3><p>Nenhum compromisso nos próximos 30 dias.</p></div></div>`}
+          : html`<div class="panel"><div class="empty"><div class="emoji-icon">${icon("calendar-check")}</div><h3>${loading ? "Carregando…" : "Nada marcado"}</h3><p>Nenhum compromisso nos próximos 30 dias.</p></div></div>`}
     `;
   }
 };

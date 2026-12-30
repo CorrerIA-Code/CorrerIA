@@ -174,18 +174,18 @@ class OnScreen(TE.Base):
         self.open_(waits=None, width=width, before=before)
         self.pg.goto(self.url + "casa-falsa.html")
         fr = self.pg.frame_locator("#app")
-        fr.locator('#lado [data-v="mais"]' if width >= 1000 else "[data-a='mais']").first.click()
-        fr.locator(".mais-menu [data-a='opcoes']").click()
+        fr.locator('#sidebar [data-v="mais"]' if width >= 1000 else "[data-a='mais']").first.click()
+        fr.locator(".more-list [data-a='opcoes']").click()
         return fr, next(f for f in self.pg.frames if f != self.pg.main_frame)
 
     def card_list(self, fr, app, photo=""):
         """{cartão: (o texto, os campos, os botões de mexer, quantas dicas)}, passando por todas as abas das Configurações."""
         out = {}
-        for i in range(fr.locator(".abas [data-v]").count()):
-            fr.locator(".abas [data-v]").nth(i).click()
+        for i in range(fr.locator(".tab-row [data-v]").count()):
+            fr.locator(".tab-row [data-v]").nth(i).click()
             out.update(app.evaluate("""([ids, mexer, dica]) => Object.fromEntries(ids.map(id => [id, document.getElementById(id)]).filter(x => x[1]).map(([id, c]) => [id, [c.innerText,
                 [...c.querySelectorAll('input')].map(x => x.id), [...c.querySelectorAll('[data-a]')].map(x => x.dataset.a).filter(a => mexer.includes(a)),
-                [...c.querySelectorAll('.dica')].filter(x => x.textContent === dica).length]]))""", [list(self.CARDS), list(self.TOUCH), HINT]))
+                [...c.querySelectorAll('.tip-text')].filter(x => x.textContent === dica).length]]))""", [list(self.CARDS), list(self.TOUCH), HINT]))
             self.assertTrue(app.evaluate("document.documentElement.scrollWidth <= innerWidth"), "nada sobra para o lado")
             if PHOTOS and photo:
                 for c in self.CARDS:
@@ -211,7 +211,7 @@ class OnScreen(TE.Base):
                 fr, app = self.at_home({"id": "u-ana", "is_admin": True}, with_)
                 v = self.card_list(fr, app)
                 self.assertEqual({c: x[3] for c, x in v.items()}, dict.fromkeys(self.CARDS, 0))
-                self.assertEqual(v["whatsapp"][1], ["f-numero", "f-token", "f-segredo"])
+                self.assertEqual(v["whatsapp"][1], ["f-number", "f-token", "f-secret"])
                 self.assertEqual(v["telegram"][1:3], [["f-telegram-token"], ["dados-pedir", "telegram-save", "telegram-unlink", "telegram-link"] if with_ else ["telegram-save"]])
                 self.assertEqual(v["ch-claude"][2], ["ch-apagar", "ch-salvar"] if with_ else ["ch-salvar"])
                 self.assertEqual([v[c][2] for c in ("notebook", "google", "outlook")], [["nb-desconectar"], ["google-sair"], ["outlook-sair"]] if with_ else [["nb-cliente"], ["google-cliente"], ["outlook-cliente"]])
@@ -220,7 +220,7 @@ class OnScreen(TE.Base):
         """O salvar sozinho de outra opção, na tela de quem não administra: só ela vai no pedido."""
         for sel in ('#whatsapp [data-a="ligado"]', '#whatsapp [data-a="conferir"]'):
             fr, _ = self.at_home({"id": "u-beto", "is_admin": False}, True)
-            fr.locator('.abas [data-v="whatsapp"]').click()
+            fr.locator('.tab-row [data-v="whatsapp"]').click()
             with self.pg.expect_request(lambda r: r.method == "POST") as request:
                 fr.locator(sel).click()
             self.assertFalse({"token", "segredo", "numero_id"} & set(json.loads(request.value.post_data or "{}")), sel)

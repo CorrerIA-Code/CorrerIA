@@ -85,7 +85,7 @@ export const StepsMixin = (Base) =>
     /** A etiqueta «3 de 7» da linha. */
     _renderStepsTag(listId, item) {
       const p = this._stepsOf(listId, item.summary);
-      return p.length ? html`<span class="tag passos">${icon("list-checks")}${howManySteps(p)}</span>` : nothing;
+      return p.length ? html`<span class="tag instructions">${icon("list-checks")}${howManySteps(p)}</span>` : nothing;
     }
 
     // ------------------------------------------------------------ a janela Passos, no toque da tarefa
@@ -109,11 +109,11 @@ export const StepsMixin = (Base) =>
           <button class="icon-btn" tabindex="-1" @click=${() => this._requestClose()} aria-label="Fechar">${icon("x")}</button>
         </div>
         <p class="confirm-text">${name}</p>
-        <p class="passos-n">${steps.length ? howManySteps(steps) : "Nenhum passo."}</p>
-        ${this._renderHow(this._stored("folhas", f.listId, name), "btn outline como-btn")}
-        <div class="passos-lista">
+        <p class="instructions-n">${steps.length ? howManySteps(steps) : "Nenhum passo."}</p>
+        ${this._renderHow(this._stored("folhas", f.listId, name), "btn outline how-to-btn")}
+        <div class="instructions-list">
           ${steps.map(
-            (p) => html`<button type="button" class="passo-l ${p.f ? "feito" : ""}" role="checkbox" aria-checked=${p.f ? "true" : "false"} @click=${() => this._markStep(l, name, p)}>
+            (p) => html`<button type="button" class="step-l ${p.f ? "completed" : ""}" role="checkbox" aria-checked=${p.f ? "true" : "false"} @click=${() => this._markStep(l, name, p)}>
               <span class="sel-mark ${p.f ? "on" : ""}" aria-hidden="true">${icon("check")}</span><span>${p.t}</span>
             </button>`,
           )}
@@ -160,9 +160,9 @@ export const StepsMixin = (Base) =>
       const change = (i, x) => this._setForm({ passos: ps.map((p, j) => (j === i ? { ...p, ...x } : p)) });
       const fullItems = stepsOk(ps);
       const summary = !fullItems.length ? "Nenhum" : f.mode === "add" ? String(fullItems.length) : howManySteps(fullItems);
-      return html`<div class="field passos-campo">
+      return html`<div class="field instructions-field">
         <span class="flabel">${icon("list-checks", "lbl-ic")}Passos<span class="fl-val">· ${summary}</span></span>
-        <div class="passos-linhas ${ps.length ? "imp-list" : ""}">
+        <div class="instructions-lines ${ps.length ? "imp-list" : ""}">
           ${ps.map(
             (p, i) => html`<div class="imp-row ${p.f ? "off" : ""}">
               ${f.mode === "add"
@@ -188,7 +188,7 @@ export const StepsMixin = (Base) =>
 
     async _focusStep(i, keyboard) {
       await this.updateComplete;
-      const field = this.renderRoot && this.renderRoot.querySelectorAll(".passos-campo .imp-text")[i];
+      const field = this.renderRoot && this.renderRoot.querySelectorAll(".instructions-field .imp-text")[i];
       if (field && keyboard) field.focus();
       else rejectedField(field); // no computador, o foco; no celular, só a rolagem até ela
     }

@@ -56,8 +56,8 @@ async def main():
                 T.SEARCH_IT = {[T.norm('Ração Rex')]: {nome: 'Ração Rex', estado: 'fila', msg: ''}}; T.ui.lista = 'resumida'; T.renderList();
                 r.push(/Na fila/.test(tx('Ração Rex')));
                 // o Buscar ofertas gira só com a busca de tudo
-                T.showSearch({rodando: true, tipo: 'itens', tudo: '', etapa: 'ração rex', total: 1}); r.push(document.getElementById('buscar').disabled);
-                T.showSearch({rodando: true, tipo: 'itens', tudo: 'fila', total: 1}); r.push(document.getElementById('buscarTxt').textContent);
+                T.showSearch({rodando: true, tipo: 'itens', tudo: '', etapa: 'ração rex', total: 1}); r.push(document.getElementById('fetch').disabled);
+                T.showSearch({rodando: true, tipo: 'itens', tudo: 'fila', total: 1}); r.push(document.getElementById('fetch-txt').textContent);
                 T.showSearch({rodando: false}, true);
               } finally { window.fetch = f0; T.SEARCH_IT = {}; T.ui.lista = 'completa'; T.renderList(); }
               return r; }""")

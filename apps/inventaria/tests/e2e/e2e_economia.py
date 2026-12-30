@@ -15,16 +15,16 @@ from e2e_lib import OVERFLOW, SIZES, main  # noqa: E402
 
 SIZES["c390"] = (390, 844, True)  # um celular comum
 
-ROWS = "[...document.querySelectorAll('dialog.sheet .icompras .clist li')].map(li => [li.querySelector('b').textContent, li.querySelector('span').textContent])"
-BUTTONS = "[...document.querySelectorAll('dialog.sheet .icompras .cbtns .btn')].map(b => b.textContent.trim())"
+ROWS = "[...document.querySelectorAll('dialog.sheet .item-purchases .clist li')].map(li => [li.querySelector('b').textContent, li.querySelector('span').textContent])"
+BUTTONS = "[...document.querySelectorAll('dialog.sheet .item-purchases .cbtns .btn')].map(b => b.textContent.trim())"
 # Os vãos da seção Compras no EconomIA, os das outras seções da ficha (Trocar de produto, Parecer da IA) e a caixa Em qual lista? com as escolhas em
 # botões do padrão
 GAPS = """(() => {
   const d = document.querySelector('dialog.sheet'), R = (e) => e.getBoundingClientRect(), vao = (a, b) => Math.round(R(b).top - R(a).bottom);
   const secao = (h) => [...d.querySelectorAll('.inews > .inews-h')].find((x) => x.textContent.trim() === h);
   const primeiro = (h) => { let e = h.nextElementSibling; while (e && e.matches('[data-slot]') && e.firstElementChild) e = e.firstElementChild; return e; };
-  const comp = secao('Compras no EconomIA'), lista = d.querySelector('.icompras .clist'), btns = d.querySelector('.icompras .cbtns');
-  const caixa = d.querySelector('.icompras .clistas'), tit = caixa && caixa.querySelector('.lbl'), grade = caixa && caixa.querySelector('.clistas-b');
+  const comp = secao('Compras no EconomIA'), lista = d.querySelector('.item-purchases .clist'), btns = d.querySelector('.item-purchases .cbtns');
+  const caixa = d.querySelector('.item-purchases .clistas'), tit = caixa && caixa.querySelector('.lbl'), grade = caixa && caixa.querySelector('.clistas-b');
   const btn = btns.querySelector('.btn'), esc = grade ? [...grade.querySelectorAll('button')] : [], cs = (e) => getComputedStyle(e);
   const ant = (s) => { const p = s.closest('.inews').previousElementSibling; return p ? vao(p, s.closest('.inews')) : null; };
   return {
@@ -56,30 +56,30 @@ async def body(r, p):
         FakeEconomia.state = {"na_lista": False, "vezes": 2, "ultima": "2026-10-28", "compras": ["2026-10-28", "2026-09-01"], "reposicao": None}
         tag = f"[{size} {scheme}]"
         ctx, pg = await r.page(b, size, scheme)
-        await r.open(pg, f"#/i/{cream['id']}", "dialog.sheet .icompras .clist")
-        r.eq((await pg.text_content("dialog.sheet .icompras h3")).strip(), "Compras no EconomIA", f"{tag} o título da seção")
+        await r.open(pg, f"#/i/{cream['id']}", "dialog.sheet .item-purchases .clist")
+        r.eq((await pg.text_content("dialog.sheet .item-purchases h3")).strip(), "Compras no EconomIA", f"{tag} o título da seção")
         r.eq(await pg.evaluate(ROWS), [["Lista de compras", "Fora da lista"], ["Última compra", "28/10/2026 · 2 compras"], ["Reposição", "Não"]], f"{tag} o que o EconomIA sabe")
         # Sem a linha entre os rótulos
-        borders = await pg.evaluate("[...document.querySelectorAll('dialog.sheet .icompras .clist, dialog.sheet .icompras .clist li')].map(e => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderBottomWidth])")
+        borders = await pg.evaluate("[...document.querySelectorAll('dialog.sheet .item-purchases .clist, dialog.sheet .item-purchases .clist li')].map(e => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderBottomWidth])")
         r.check(all(x == ["0px", "0px"] for x in borders), f"{tag} 1.169.0: os rótulos sem a linha entre eles ({borders})")
         props = await pg.evaluate("[...document.querySelectorAll('dialog.sheet .props dt, dialog.sheet .props dd')].map(e => getComputedStyle(e).borderBottomWidth)")
         block = await pg.evaluate("(() => { const s = getComputedStyle(document.querySelector('dialog.sheet .props')); return [s.borderTopWidth, s.borderBottomWidth]; })()")
         r.check(props and all(x == "0px" for x in props) and block == ["1px", "1px"], f"{tag} 1.169.0: o alto da ficha também, com a linha só em cima e embaixo ({props}, {block})")
         r.eq(await pg.evaluate(BUTTONS), ["Pôr na lista", "Repor a cada 6 meses"], f"{tag} os dois botões")
-        hs = await pg.evaluate("[...document.querySelectorAll('dialog.sheet .icompras .cbtns .btn')].map(b => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top)])")
+        hs = await pg.evaluate("[...document.querySelectorAll('dialog.sheet .item-purchases .cbtns .btn')].map(b => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top)])")
         r.check(abs(hs[0][0] - hs[1][0]) <= 1 and hs[0][1] == hs[1][1], f"{tag} lado a lado, do mesmo tamanho ({hs})")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} sem rolagem para o lado")
         # A linha do consumível atrás da ficha, com o carrinho, cabe em 320 px (sem o lápis no estreito)
-        vis = await pg.evaluate("[...document.querySelectorAll('.iacts.durs:has(> .ia-compra) > .ia-b')].filter(b => b.offsetWidth).map(b => b.dataset.act)")
+        vis = await pg.evaluate("[...document.querySelectorAll('.iacts.durs:has(> .ai-purchase) > .ai-b')].filter(b => b.offsetWidth).map(b => b.dataset.act)")
         if size == "estreito":
             r.check(vis and "item-edit" not in vis and "linha-compra" in vis, f"{tag} 1.172.1: com o carrinho, a linha sem o lápis ({vis})")
-        await pg.locator("dialog.sheet .icompras").scroll_into_view_if_needed()
+        await pg.locator("dialog.sheet .item-purchases").scroll_into_view_if_needed()
         await r.shot(pg, f"ficha-{size}-{scheme}")
-        await pg.locator("dialog.sheet .icompras .btn", has_text="Pôr na lista").click()
+        await pg.locator("dialog.sheet .item-purchases .btn", has_text="Pôr na lista").click()
         await pg.locator(".toast", has_text="Pus Creme de mãos na lista.").wait_for(timeout=6000)
         r.eq((await pg.evaluate(ROWS))[0], ["Lista de compras", "Está na lista"], f"{tag} depois do Pôr na lista")
         r.eq(await pg.evaluate(BUTTONS), ["Tirar da lista", "Repor a cada 6 meses"], f"{tag} o Pôr na lista vira Tirar da lista")
-        await pg.locator("dialog.sheet .icompras .btn", has_text="Repor a cada 6 meses").click()
+        await pg.locator("dialog.sheet .item-purchases .btn", has_text="Repor a cada 6 meses").click()
         await pg.locator(".toast", has_text="Pus Creme de mãos na Reposição.").wait_for(timeout=6000)
         r.eq((await pg.evaluate(ROWS))[2], ["Reposição", "a cada 6 meses · volta em 02/05/2027"], f"{tag} depois do Repor")
         r.eq(await pg.evaluate(BUTTONS), ["Tirar da lista", "Tirar reposição"], f"{tag} com os dois ligados, ficam os botões de tirar")
@@ -89,11 +89,11 @@ async def body(r, p):
                                 "item": "Creme de mãos Lume 50 g", "listas": ["Mercado", "Farmácia"], "lista_padrao": "Mercado"}
         await pg.evaluate("location.hash = '#/'")
         await pg.reload()
-        await r.open(pg, f"#/i/{cream['id']}", "dialog.sheet .icompras .clist")
+        await r.open(pg, f"#/i/{cream['id']}", "dialog.sheet .item-purchases .clist")
         r.eq((await pg.evaluate(ROWS))[0], ["Lista de compras", "Fora da lista · Creme de mãos Lume 50 g"], f"{tag} o item parecido, com o nome dele")
         r.eq(await pg.locator("dialog.sheet .clistas").count(), 0, f"{tag} as listas só depois do toque")
         # O toque já põe na lista padrão do EconomIA e abre o Em qual lista com ela marcada
-        await pg.locator("dialog.sheet .icompras .cbtns .btn", has_text="Pôr na lista").click()
+        await pg.locator("dialog.sheet .item-purchases .cbtns .btn", has_text="Pôr na lista").click()
         await pg.wait_for_selector("dialog.sheet .clistas .btn")
         await pg.locator(".toast", has_text="Pus Creme de mãos na lista.").wait_for(timeout=6000)
         r.eq(FakeEconomia.requests[-1]["corpo"], {"nome": "Creme de mãos", "acao": "lista", "lista": "Mercado"}, f"{tag} 1.203.0: já na lista padrão")
@@ -121,7 +121,7 @@ async def body(r, p):
         await pg.wait_for_timeout(300)
         r.eq(len(FakeEconomia.requests), n_before + 1, f"{tag} a lista onde já está não pede de novo")
         await r.open(pg, f"#/i/{home['id']}", "dialog.sheet h1")
-        r.eq(await pg.locator("dialog.sheet .icompras").count(), 0, f"{tag} um item da casa não tem Compras no EconomIA")
+        r.eq(await pg.locator("dialog.sheet .item-purchases").count(), 0, f"{tag} um item da casa não tem Compras no EconomIA")
         await ctx.close()
     # O carrinho da linha liga e desliga, e diz se está na lista
     FakeEconomia.state = {"na_lista": True, "vezes": 1, "ultima": "2026-10-30", "compras": ["2026-10-30"], "reposicao": None}
@@ -153,7 +153,7 @@ async def body(r, p):
     await pg.click(cart)
     await pg.locator(".toast", has_text="Creme de mãos saiu da lista de compras.").wait_for(timeout=6000)
     r.eq(FakeEconomia.requests[-1]["corpo"], {"nome": "Creme de mãos", "acao": "tirar_lista"}, "1.169.0: na lista, o carrinho tira")
-    state = "(s) => { const b = document.querySelector(s); return [b.getAttribute('aria-pressed'), b.classList.contains('na-lista'), b.getAttribute('aria-label')]; }"
+    state = "(s) => { const b = document.querySelector(s); return [b.getAttribute('aria-pressed'), b.classList.contains('in-list'), b.getAttribute('aria-label')]; }"
     r.eq(await pg.evaluate(state, cart), ["false", False, "Pôr na lista de compras"], "1.169.0: fora da lista, o carrinho diz Pôr na lista")
     # O Desfazer pede o item como era (a quantidade, o setor e as listas)
     await pg.locator(".toast button", has_text="Desfazer").click()

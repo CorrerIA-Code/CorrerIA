@@ -29,7 +29,7 @@ const aiSteps = () => !ofHome().ha ? html`<ol class="steps">${stepsOf([...ofHome
     <li>Escolha essa IA aqui, em Mais › Configurações › Integrações.</li></ol>`;
 export function renderAiPanel(slot, st) {
   if (st.preview) {
-    draw(html`<ul class="opts"><li><div class="ot"><b><span class="status warn"><i></i>Exemplo simulado na prévia</span></b><span>Na prévia, a leitura é simulada.</span></div></li></ul><div class="ai-como"><b>Como configurar no Home Assistant</b>${aiSteps()}</div>`, slot);
+    draw(html`<ul class="opts"><li><div class="ot"><b><span class="status warn"><i></i>Exemplo simulado na prévia</span></b><span>Na prévia, a leitura é simulada.</span></div></li></ul><div class="ai-how-to"><b>Como configurar no Home Assistant</b>${aiSteps()}</div>`, slot);
     return;
   }
   const ents = st.entities || [], agents = st.agents || [];
@@ -49,7 +49,7 @@ export function renderAiPanel(slot, st) {
   draw(html`<ul class="opts">
       <li><div class="ot"><b><span class="status ${cls}"><i></i>${st.ready ? "Pronta para ler fotos" : "Não configurada"}</span></b><span>${aiReasonText(st)}</span></div>
 </li></ul>
-      ${ents.length || agents.length ? html`<div class="ia-campos">
+      ${ents.length || agents.length ? html`<div class="ai-fields">
       ${ents.length ? html`<div class="field"><label for="ai-chat">${oti("chat")}Para conversar</label><select id="ai-chat" class="select" data-input="ai-chat">
           <option value="">${ofHome().ha ? "Padrão do Home Assistant" : "Escolha uma"}</option>
           ${ents.map((e) => opt(e, st.chat))}${hasLeft(st.chat)}
@@ -63,8 +63,8 @@ export function renderAiPanel(slot, st) {
           ${toResearch.length ? html`<optgroup label="Tarefas de IA">${toResearch.map((e) => opt(e, st.search))}</optgroup>` : ""}
           ${agents.length ? html`<optgroup label="Assistentes de conversa">${agents.map((e) => opt(e, st.search))}</optgroup>` : ""}${hasLeft(st.search, toResearch)}
         </select>${ofHome().ha ? html`<p class="help">${note}</p>` : ""}</div></div>` : ""}
-      <ul class="opts"><li class="oa-fim"><div class="oa"><button class="btn" data-act="ai-refresh">${ic("refresh")}Verificar de novo</button></div></li>
-    </ul>${st.ready ? "" : html`<div class="ai-como"><b>Como configurar</b>${aiSteps()}</div>`}`, slot);
+      <ul class="opts"><li class="oa-end"><div class="oa"><button class="btn" data-act="ai-refresh">${ic("refresh")}Verificar de novo</button></div></li>
+    </ul>${st.ready ? "" : html`<div class="ai-how-to"><b>Como configurar</b>${aiSteps()}</div>`}`, slot);
 }
 export async function needAi() {
   const st = await aiStatus();

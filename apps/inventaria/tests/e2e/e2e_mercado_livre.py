@@ -42,7 +42,7 @@ class FakeSerp(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
 
-ADS = "[...document.querySelectorAll('[data-slot=\"item-merc\"] .man-fontes li')].map((l) => [l.querySelector('a').textContent.trim(), l.querySelector('.merc-cond').textContent.replace(/\\s+/g, ' ').trim()])"
+ADS = "[...document.querySelectorAll('[data-slot=\"item-merc\"] .manual-sources li')].map((l) => [l.querySelector('a').textContent.trim(), l.querySelector('.market-cond').textContent.replace(/\\s+/g, ' ').trim()])"
 MENU = "[...document.querySelectorAll('.menu-row')].filter((a) => a.hash === '#/pesquisas').map((a) => [a.querySelector('b').textContent, a.querySelector('.mb > span').textContent])"
 ROWS = "[...document.querySelectorAll('#p-merc-list .nrow')].map((l) => [l.querySelector('b').textContent, l.querySelector('.pill')?.textContent.replace(/\\s+/g, ' ') || ''])"
 WHERE = "#view .ot:has(#serp-mc-h) > span"  # a frase da chave do Preço de mercado, nas Integrações
@@ -68,11 +68,11 @@ async def body(r, p):
             r.eq((await pg.text_content('[data-slot="item-merc"] .muted')).strip(), "Preço médio de um usado no Brasil, pelos anúncios do Mercado Livre e do Google Shopping.", f"{tag} de onde vem o preço, com a IA desligada")
             r.eq(await pg.locator('dialog.sheet [data-act="web-photo"]').count(), 1, f"{tag} e as fotos da internet, sem abrir as Integrações antes")
             await pg.click('[data-slot="item-merc"] [data-act="item-merc"]')
-        await pg.wait_for_selector('[data-slot="item-merc"] .man-fontes-h')
-        r.eq((await pg.text_content('[data-slot="item-merc"] .merc-val b')).replace("\xa0", " "), "R$ 240", f"{tag} o preço do meio dos usados")
+        await pg.wait_for_selector('[data-slot="item-merc"] .manual-sources-h')
+        r.eq((await pg.text_content('[data-slot="item-merc"] .market-val b')).replace("\xa0", " "), "R$ 240", f"{tag} o preço do meio dos usados")
         vi = [[t, c.replace("\xa0", " ")] for t, c in await pg.evaluate(ADS)]
         r.eq([c for _, c in vi], ["Usado · R$ 240 · Mercado Livre", "Usado · R$ 260 · Mercado Livre", "Usado · R$ 210 · Mercado Livre", "Novo · R$ 399 · Loja Ana"], f"{tag} os anúncios, com a etiqueta, o preço e a loja")
-        r.eq(await pg.text_content('[data-slot="item-merc"] .par-resumo'),
+        r.eq(await pg.text_content('[data-slot="item-merc"] .research-summary'),
              "Preço de usado em 3 anúncios do Mercado Livre, entre R$ 210,00 e R$ 260,00. Um novo sai entre R$ 399,00 e R$ 459,00.".replace("R$ ", "R$\xa0"), f"{tag} o resumo, sem o R$ sozinho no fim da linha")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} a ficha cabe")
         await pg.evaluate("document.querySelector('[data-slot=\"item-merc\"]').scrollIntoView({ block: 'center' })")
@@ -98,8 +98,8 @@ async def body(r, p):
     await pg.wait_for_function("() => [...document.querySelectorAll('#p-merc-list .nrow')].every((l) => l.querySelector('.pill'))")
     r.check(len(REQUESTS) <= 2 * len(before) + 1, f"os que faltam: duas buscas por item, e uma no mês para saber o código de novo e de usado ({len(REQUESTS)} em {len(before)} linhas)")
     await pg.locator("#p-merc-list .nrow", has_text="Furadeira").click()
-    await pg.wait_for_selector("dialog.modal .man-fontes-h")
-    r.eq(await pg.locator("dialog.modal .man-fontes li").count(), 4, "a janela do item, com os mesmos anúncios")
+    await pg.wait_for_selector("dialog.modal .manual-sources-h")
+    r.eq(await pg.locator("dialog.modal .manual-sources li").count(), 4, "a janela do item, com os mesmos anúncios")
     await pg.click("dialog.modal .dlg-h [data-x]")
     await pg.wait_for_selector("dialog.modal", state="detached")
     await pg.click('[data-act="merc-clear"]')

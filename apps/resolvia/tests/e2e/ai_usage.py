@@ -66,22 +66,22 @@ async def run(app):
             await root.locator(".more-tabs button", has_text="Integrações").click(); await pg.wait_for_timeout(900)
             panel = root.locator("#uso-ia")
             await panel.wait_for(timeout=8000)
-            tiles = [t.replace("\n", " ") for t in await panel.locator(".uso-tile").all_inner_texts()]
+            tiles = [t.replace("\n", " ") for t in await panel.locator(".usage-tile").all_inner_texts()]
             check(len(tiles) == 3 and tiles[0].upper().startswith("HOJE 3") and "tokens" in tiles[0], f"{name}: tiles ({tiles})")
-            check(await panel.locator(".uso-bar").count() == 7 and await panel.locator(".uso-days span").last.inner_text() == "hoje", f"{name}: 7 bars, the last one today")
-            check(await panel.locator(".uso-cap").count() == 0, f"{name}: no caption for today, already in its tile")
-            await panel.locator(".uso-bar").first.click(); await pg.wait_for_timeout(200)
-            check("0 pedidos" in await panel.locator(".uso-cap").inner_text(), f"{name}: tapping a bar shows that day")
+            check(await panel.locator(".usage-bar").count() == 7 and await panel.locator(".usage-days span").last.inner_text() == "hoje", f"{name}: 7 bars, the last one today")
+            check(await panel.locator(".usage-cap").count() == 0, f"{name}: no caption for today, already in its tile")
+            await panel.locator(".usage-bar").first.click(); await pg.wait_for_timeout(200)
+            check("0 pedidos" in await panel.locator(".usage-cap").inner_text(), f"{name}: tapping a bar shows that day")
             check(await panel.locator(".uso-kinds").count() == 0 and "Em 7 dias" not in await panel.inner_text(), f"{name}: no Em 7 dias")
             # a dobra fechada de início; aberta, o link
-            where = panel.locator(".uso-onde")
+            where = panel.locator(".usage-where")
             check(await where.count() == 1 and not await where.evaluate("(d) => d.open") and "Google AI Studio" not in await panel.inner_text(), f"{name}: Onde ver o consumo e o saldo, closed at first")
             await where.locator("summary").click(); await pg.wait_for_timeout(200)
             where_txt = await where.inner_text()
             check(where_txt.startswith("Onde ver o consumo e o saldo") and await where.locator("a[href='https://aistudio.google.com/']").is_visible(), f"{name}: opened, the link of the provider ({where_txt.strip()[:80]})")
-            last_d = panel.locator(".uso-ult:not(.uso-onde)")
+            last_d = panel.locator(".usage-last:not(.usage-where)")
             # no computador, os Últimos pedidos já abertos, à direita
-            lay = await panel.evaluate("""(p) => { const g = p.parentElement.closest('.cfg-pares') || p.parentElement, h = p.querySelector('.uso-hist').getBoundingClientRect(), u = p.querySelector('.uso-cons').getBoundingClientRect();
+            lay = await panel.evaluate("""(p) => { const g = p.parentElement.closest('.cfg-pairs') || p.parentElement, h = p.querySelector('.usage-hist').getBoundingClientRect(), u = p.querySelector('.usage-cons').getBoundingClientRect();
   return [innerWidth >= 1000, Math.round(g.getBoundingClientRect().width - p.getBoundingClientRect().width), Math.round(u.left - h.right), Math.round(h.top - u.top), u.top > h.bottom - 1]; }""")
             check((lay[1:4] == [0, 18, 0]) if lay[0] else lay[4], f"{name}: no computador, o Uso da IA na largura toda e o histórico e os Últimos pedidos lado a lado; no celular, um embaixo do outro ({lay})")
             if not await last_d.evaluate("(d) => d.open"):
@@ -91,13 +91,13 @@ async def run(app):
             # o nome de cada tipo é o do app (usage-names.js)
             check("Ler mensagem colada" in kinds and "Ler fotos e PDF" in kinds and "Mensagens" not in kinds, f"{name}: kinds of call with the names of the app")
             # like the CorrerIA: the last thing in the card, after the notes; the arrow (turned, open) and the clock before the name
-            last = await panel.evaluate("(p) => { const d = p.querySelector('.uso-cons').lastElementChild, ic = [...d.querySelectorAll('summary > svg')], n = p.querySelector('.uso-note'); return [d.tagName, d.className, ic.length, !!n && !!(n.compareDocumentPosition(d) & 4), ic.length ? getComputedStyle(ic[0]).transform : ''] }")
-            check(last[:4] == ["DETAILS", "uso-ult", 2, True] and ", 1, -1," in last[4], f"{name}: Últimos pedidos at the end of the card, the arrow turned when open ({last})")
+            last = await panel.evaluate("(p) => { const d = p.querySelector('.usage-cons').lastElementChild, ic = [...d.querySelectorAll('summary > svg')], n = p.querySelector('.usage-note'); return [d.tagName, d.className, ic.length, !!n && !!(n.compareDocumentPosition(d) & 4), ic.length ? getComputedStyle(ic[0]).transform : ''] }")
+            check(last[:4] == ["DETAILS", "usage-last", 2, True] and ", 1, -1," in last[4], f"{name}: Últimos pedidos at the end of the card, the arrow turned when open ({last})")
             note = await panel.inner_text()
             check("Google AI Studio" in note and "Cloud Console" not in note and f"sensor.{app}_ia_hoje" not in note, f"{name}: provider link (Gemini); the sensor is in Sensores, not here")
             # a ordem do cartão é a do CorrerIA, igual em todos os apps
             pos = await panel.evaluate("""(p) => { const y = (s) => { const e = p.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : -1; };
-                return { ordem: ['.uso-cap', '.uso-onde', '.uso-note', '.uso-ult:not(.uso-onde)'].map(y), sub: p.querySelectorAll('.uso-sub').length }; }""")
+                return { ordem: ['.usage-cap', '.usage-where', '.usage-note', '.usage-last:not(.usage-where)'].map(y), sub: p.querySelectorAll('.usage-sub').length }; }""")
             check(pos["ordem"][0] >= 0 and all(a < b for a, b in zip(pos["ordem"], pos["ordem"][1:])) and pos["sub"] == 0,
                   f"{name}: o dia, a dobra Onde ver o consumo e o saldo com as notas e os Últimos pedidos no fim ({pos})")
             await panel.screenshot(path=f"{SP}/shots/uso-organizado-{app}-390.png")

@@ -16,7 +16,7 @@ from data import tables
 from shared import internet
 
 TOMORROW = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()  # mais nova que a que vem com o módulo, seja de que dia for
-ROWS = "() => [...document.querySelectorAll('#tabelas .exp-linha')].map((l) => [l.querySelector('b').textContent.trim(), l.querySelector('span').textContent.trim(), l.querySelector('a').href])"
+ROWS = "() => [...document.querySelectorAll('#tabelas .export-line')].map((l) => [l.querySelector('b').textContent.trim(), l.querySelector('span').textContent.trim(), l.querySelector('a').href])"
 
 
 class Site(http.server.BaseHTTPRequestHandler):
@@ -81,7 +81,7 @@ class TestTablesCard(unittest.TestCase):
         for width, theme in ((390, "dark"), (320, "light"), (1280, "light")):
             with self.subTest(width=width):
                 pg = self.data(width, theme)
-                pg.wait_for_selector("#tabelas .exp-linha")
+                pg.wait_for_selector("#tabelas .export-line")
                 self.assertEqual(pg.evaluate(ROWS), shown)
                 self.default_value(pg, "Dados com as tabelas")
                 if width == 390:

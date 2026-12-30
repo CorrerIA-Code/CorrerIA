@@ -12,12 +12,12 @@ CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto
 async def open_from_menu(pg):
     """No menu Mais rolado até o fim, abre as Configurações. Devolve onde o menu estava."""
     await pg.click('.tabbar [data-view="mais"]')
-    await pg.wait_for_function("!(history.state && history.state.tela) && !document.getElementById('maisMenu').hidden")
+    await pg.wait_for_function("!(history.state && history.state.tela) && !document.getElementById('more-menu').hidden")
     await pg.wait_for_timeout(200)
     await pg.evaluate("window.scrollTo(0, 9999)")
     y = await pg.evaluate("Math.round(scrollY)")
     check(y > 50, f"o menu Mais rola ({y})")
-    await pg.click('#maisMenu [data-mais="config"]')
+    await pg.click('#more-menu [data-mais="config"]')
     await pg.wait_for_function("history.state && history.state.tela === 'config' && scrollY === 0")
     return y
 
@@ -44,7 +44,7 @@ async def main():
             got = await left(pg)
             check(got == [y, "auto"], f"pelo Voltar, o menu fica no lugar {got}")
             y = await open_from_menu(pg)
-            await pg.click("#maisVolta")
+            await pg.click("#more-back")
             got = await left(pg)
             check(got == [y, "auto"], f"pelo ‹ Mais, também {got}")
             check(not pg.errors, f"sem erros na página {pg.errors}")

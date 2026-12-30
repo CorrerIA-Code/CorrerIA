@@ -38,12 +38,12 @@ class Style(unittest.TestCase):
         self.assertEqual(left(".n { font-variant-numeric: tabular-nums; }\n.n small { font-size: 18px; }"), [("letra", "18px")])
 
     def test_the_purpose_is_of_the_role_not_of_the_file(self):
-        for text in (".eyebrow { text-transform: uppercase; }", ".painel .hora { font-size: 44px; }", ".anel.longo b { font-size: 10px; }", "@media print { body { font-size: 11pt; } }",
+        for text in (".eyebrow { text-transform: uppercase; }", ".wall-panel .hora { font-size: 44px; }", ".progress-ring.long b { font-size: 10px; }", "@media print { body { font-size: 11pt; } }",
                      "x = html`<svg class=\"app-ic\"><text font-size=\"10.5\">R$</text></svg>`", "css`.cover .sticker b { font-size: 25px; }`",
                      '<input type="checkbox" class="circle" data-x>', '<input type="checkbox" class="a"><span class="pk"></span>', '<input type="checkbox" role="switch">'):
             with self.subTest(text=text):
                 self.assertEqual(left(text), [])
-        for text, case in ((".card h3 { text-transform: uppercase; }", ("maiúsculas", "uppercase")), (".painel small { font-size: 12.5px; }", ("letra", "12.5px")),
+        for text, case in ((".card h3 { text-transform: uppercase; }", ("maiúsculas", "uppercase")), (".wall-panel small { font-size: 12.5px; }", ("letra", "12.5px")),
                            ("@media (max-width: 400px) { .t { font-size: 11px; } }", ("letra", "11px")), ('<input type="checkbox" data-x>', ("caixinha", 'type="checkbox"')),
                            ("<svg class=\"g\"><text font-size=\"10.5\">3</text></svg>", ("letra", "10.5px"))):
             with self.subTest(text=text):

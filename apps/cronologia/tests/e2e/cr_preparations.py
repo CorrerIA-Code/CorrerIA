@@ -48,7 +48,7 @@ async def main():
         when = lambda n, h=15: f"{day(n)}T{h:02d}:00:00"
         party = lambda n: {"summary": "Aniversário do Davi", "dtstart": when(n), "dtend": when(n, 19)}
         st.create(CAL, party(20))
-        prep = dialog.locator("#preparar")
+        prep = dialog.locator("#prepare")
 
         await opens("Aniversário do Davi")
         check(await prep.count() == 0, "desligado: sem o Preparar"); await closes()
@@ -65,12 +65,12 @@ async def main():
         await photo("preparar")
         item = lambda name: dialog.locator(".prep-item", has_text=name)
         await item("Comprar a decoração").locator(".chk").click()
-        await item("Encomendar o bolo").locator(".prep-abre").click()
-        await dialog.locator(".prep-item.aberta .pick", has_text="Outro").click(); await dialog.locator(".outro-row input").fill("10")
-        await photo("tarefa-aberta", dialog.locator(".prep-item.aberta"))
-        await dialog.locator("button.nova").click(); await dialog.locator(".prep-item.aberta input").first.fill("Alugar as cadeiras")
-        await dialog.locator(".prep-item.aberta .pick", has_text="3 dias antes").click()
-        await photo("nova", dialog.locator(".prep-item.aberta")); await photo("fim", dialog.locator(".sheet-actions"))
+        await item("Encomendar o bolo").locator(".prep-opener").click()
+        await dialog.locator(".prep-item.is-open .pick", has_text="Outro").click(); await dialog.locator(".other-row input").fill("10")
+        await photo("tarefa-aberta", dialog.locator(".prep-item.is-open"))
+        await dialog.locator("button.new-button").click(); await dialog.locator(".prep-item.is-open input").first.fill("Alugar as cadeiras")
+        await dialog.locator(".prep-item.is-open .pick", has_text="3 dias antes").click()
+        await photo("nova", dialog.locator(".prep-item.is-open")); await photo("fim", dialog.locator(".sheet-actions"))
         clipped = await dialog.locator(".btn, .pick").evaluate_all("(l) => l.filter((x) => x.scrollWidth > x.clientWidth + 1).length")
         check(clipped == 0 and not await A.evaluate(WIDE), "390 px: sem cortar")
         home = dialog.locator(".pick.list", has_text="Casa")
@@ -84,12 +84,12 @@ async def main():
         check({"nome": "Comprar a decoração", "dias": 10, "fora": True} in m and len(m) == 9, "o modelo Festa, guardado como ficou")
 
         # a ficha, com os preparativos
-        await dialog.locator("#preparativos .chore").first.wait_for()
-        t = await txt(dialog.locator("#preparativos")); check("0 de 8 feitas" in t and "Alugar as cadeiras" in t, f"os Preparativos na ficha ({t[:200]!r})")
-        await dialog.locator("#preparativos .chk").first.click()
+        await dialog.locator("#preparations .chore").first.wait_for()
+        t = await txt(dialog.locator("#preparations")); check("0 de 8 feitas" in t and "Alugar as cadeiras" in t, f"os Preparativos na ficha ({t[:200]!r})")
+        await dialog.locator("#preparations .chk").first.click()
         await wait_for(lambda: item_list()["Fazer a lista de convidados"]["status"] == "completed", "concluir ali conclui lá")
-        await wait_for(lambda: sum(1 for t in tasks() if t.get("feita")) == 1, "e o app sabe"); await photo("ficha", dialog.locator("#preparativos"))
-        await dialog.locator("#preparativos button", has_text="Adicionar tarefa").click(); await dialog.locator(".prep-item.aberta input").first.fill("Comprar gelo")
+        await wait_for(lambda: sum(1 for t in tasks() if t.get("feita")) == 1, "e o app sabe"); await photo("ficha", dialog.locator("#preparations"))
+        await dialog.locator("#preparations button", has_text="Adicionar tarefa").click(); await dialog.locator(".prep-item.is-open input").first.fill("Comprar gelo")
         await photo("mais"); await dialog.locator(".sheet-actions .primary").click()
         await wait_for(lambda: "Comprar gelo" in item_list() and len(tasks()) == 9, "mais uma tarefa"); await A.wait_for_timeout(400); await closes()
 
@@ -101,7 +101,7 @@ async def main():
         check(item_list()["Fazer a lista de convidados"]["due"] == day(0) and br(day(27)) in item_list()["Arrumar a casa"]["description"], "a feita fica como estava, e a frase muda")
 
         # apagar o compromisso com as tarefas, e desfazer
-        await opens("Aniversário do Davi"); await dialog.locator(".sheet-actions .lixeira[aria-label='Apagar']").click(); await dialog.locator(".prep-apaga").wait_for()
+        await opens("Aniversário do Davi"); await dialog.locator(".sheet-actions .trash[aria-label='Apagar']").click(); await dialog.locator(".prep-deletes").wait_for()
         t = await txt(dialog); check("Apagar também as 8 tarefas dos preparativos" in t, f"a pergunta ({t!r})"); await photo("apagar")
         await dialog.locator(".sheet-actions .danger").click()
         await wait_for(lambda: "Arrumar a casa" not in item_list() and "Fazer a lista de convidados" in item_list(), "as abertas saíram com ele")
@@ -121,8 +121,8 @@ async def main():
         st.create(CAL, {"summary": "Viagem para a serra", "dtstart": when(12), "dtend": when(14)})
         B, a2 = await page(1280, 900, "dark")
         await a2.locator("#preparos-agora").wait_for(); await photo("pc-agora", a2.locator("#preparos-agora"), B)
-        await opens("Viagem para a serra", a2); await a2.locator("#preparar").click(); await a2.locator(".prep-item").first.wait_for()
-        await a2.locator(".prep-item", has_text="Arrumar as malas").locator(".prep-abre").click(); await photo("pc", None, B)
+        await opens("Viagem para a serra", a2); await a2.locator("#prepare").click(); await a2.locator(".prep-item").first.wait_for()
+        await a2.locator(".prep-item", has_text="Arrumar as malas").locator(".prep-opener").click(); await photo("pc", None, B)
         await photo("pc-fim", a2.locator(".sheet .sheet-actions"), B)
         check(not await B.evaluate(WIDE), "1280 px: nada passa da largura")
         await card.locator(".danger").click()
@@ -132,8 +132,8 @@ async def main():
         # 320 px: a janela
         await opens("Viagem para a serra"); await prep.click(); await dialog.locator(".prep-item").first.wait_for()
         await dialog.locator(".pick", has_text="Novo modelo").click(); await photo("novo-modelo-320")
-        await dialog.locator(".prep-abre").first.click(); await dialog.locator(".pick", has_text="Viagem").first.click()
-        await dialog.locator(".prep-abre").first.click(); await photo("viagem-320")
+        await dialog.locator(".prep-opener").first.click(); await dialog.locator(".pick", has_text="Viagem").first.click()
+        await dialog.locator(".prep-opener").first.click(); await photo("viagem-320")
         clipped = await dialog.locator(".btn, .pick").evaluate_all("(l) => l.filter((x) => x.scrollWidth > x.clientWidth + 1).length")
         check(clipped == 0 and not await A.evaluate(WIDE), "320 px: sem cortar")
         check(not errs, f"sem erros na página ({errs[:3]})")

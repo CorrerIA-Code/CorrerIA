@@ -21,7 +21,7 @@ let waitPlace = null;
 export let saidVisit;
 export const panelVisit = () => S.e && S.e.visita && S.e.visita.ligada ? !!S.e.visita.agora : undefined;
 export function reportToPanel() {
-  const q = $('#painel');
+  const q = $('#wall-panel');
   if (!panelHdr() || !q || !q.contentWindow) return;
   // O que vai para o painel da CronologIA. pedir: a linha de pedido rápido no alto (só com a IA ligada); recolher_ms: o Recolher daqui, que
   // as Anotações usam; adicionar: algum app da família ligado aqui; fixa: a Conversa fixada, e as Anotações abrem embaixo dela, sem
@@ -34,7 +34,7 @@ export function reportToPanel() {
 /* O painel manda {painel: "pedir", texto}; vai para a Conversa de sempre, sem abrir, e a resposta volta ao painel ({pedido: {enviando, resposta,
    confirmar, erro}}), com o Sim e o Não quando a IA espera a confirmação. */
 function countRequest(p) {
-  const q = $('#painel');
+  const q = $('#wall-panel');
   if (!q || !q.contentWindow) return;
   try { q.contentWindow.postMessage({ pedido: p }, location.origin); } catch { /* fechou */ }
 }
@@ -115,14 +115,14 @@ async function requestFromPanel(text) {
   ytRequest();  // «toca no YouTube…» abre na hora
 }
 export function applyPlace(l) {
-  const st = document.body.style, q = $('#painel'), r = q ? q.getBoundingClientRect() : { left: 0, top: 0 };
+  const st = document.body.style, q = $('#wall-panel'), r = q ? q.getBoundingClientRect() : { left: 0, top: 0 };
   if (l && l.w > 0 && l.h > 0) {
     st.setProperty('--lx', Math.round(r.left + l.x) + 'px'); st.setProperty('--ly', Math.round(r.top + l.y) + 'px');
     st.setProperty('--lw', Math.round(l.w) + 'px'); st.setProperty('--lh', Math.round(l.h) + 'px');
   } else ['--lx', '--ly', '--lw', '--lh'].forEach(k => st.removeProperty(k));
   if (l && l.w > 0) {
     clearTimeout(waitPlace);
-    document.body.classList.remove('espera-lugar');
+    document.body.classList.remove('waiting-place');
   }
   ytMeasure();
 }
@@ -144,9 +144,9 @@ export function ytMeasure() {
 }
 export function waitForPlace() {  // abrindo: a Conversa aparece já no lugar da folha (ou, sem resposta, à direita)
   if (!panelHdr()) return;
-  document.body.classList.add('espera-lugar');
+  document.body.classList.add('waiting-place');
   clearTimeout(waitPlace);
-  waitPlace = setTimeout(() => document.body.classList.remove('espera-lugar'), 700);
+  waitPlace = setTimeout(() => document.body.classList.remove('waiting-place'), 700);
 }
 export function toggleConversation() {
   if (!S.cheia) return;
@@ -166,7 +166,7 @@ async function toggleVisit() {
   }
 }
 window.addEventListener('message', ev => {
-  const q = $('#painel'), d = ev.data;
+  const q = $('#wall-panel'), d = ev.data;
   if (!S.cheia || !q || ev.source !== q.contentWindow || ev.origin !== location.origin || !d || typeof d !== 'object') return;
   if (d.painel === 'conversa') toggleConversation();
   else if (d.painel === 'youtube') ytToggle();  // O botão do YouTube no alto do painel

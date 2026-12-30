@@ -131,7 +131,7 @@ DIALOGS = [
 NO_FOOT = {"openMonthCat", "openAssetChoice", "openNewChoice", "openEmailMenu", "openRecurringIA", "openWasThere", "openBackups", "openVersions", "viewPhoto",
           "openYearAccounts", "openReserve", "openCashPrice"}
 OTHER_ONES = {"editChatAction", "confirmChatAction", "openChat"}  # a Conversa tem o campo dela embaixo (test_a_conversa_como_era)
-SHEET = "#folhas > .folha"
+SHEET = "#sheets > .page-sheet"
 
 
 def opens(js):
@@ -155,7 +155,7 @@ class TestAllDialogs(unittest.TestCase):
             self.assertIn("window.GERENCIA_DEMO = true;", html)
             with open(preview_data, "w", encoding="utf-8") as f:
                 f.write(html.replace("window.GERENCIA_DEMO = true;", "window.GERENCIA_DEMO = true; window.GERENCIA_TESTE = true;", 1))
-            foot = Foot("file:///" + preview_data.replace("\\", "/").lstrip("/"), [(name, opens(js)) for name, js in DIALOGS], dialog=SHEET, foot=".folha-pe", is_ready="#app .card",
+            foot = Foot("file:///" + preview_data.replace("\\", "/").lstrip("/"), [(name, opens(js)) for name, js in DIALOGS], dialog=SHEET, foot=".dialog-footer", is_ready="#app .card",
                     before=home, waits=90, context={"reduced_motion": "reduce"})
             errors = foot.measure()
         self.assertEqual(errors, [])
@@ -179,7 +179,7 @@ class TestAllDialogs(unittest.TestCase):
 # do fim do conteúdo (o último filho à vista) ao primeiro botão, e a linha em cima dos botões, no começo e no fim da rolagem
 _MEASURE_JS = """async () => {
   const quadro = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const f = [...document.querySelectorAll('#folhas > .folha')].pop(), c = f && f.querySelector('.folha-corpo'), p = f && f.querySelector('.folha-pe');
+  const f = [...document.querySelectorAll('#sheets > .page-sheet')].pop(), c = f && f.querySelector('.dialog-body'), p = f && f.querySelector('.dialog-footer');
   if (!p) return null;
   // a cor da linha: "rgba(0, 0, 0, 0)" ou, no meio da animação, "oklab(0 0 0 / 0)", quando ela não aparece
   const linha = async y => { c.scrollTop = y; await quadro(); await quadro(); return !/[,/] 0\\)$/.test(getComputedStyle(p).borderTopColor); };
@@ -193,7 +193,7 @@ _MEASURE_JS = """async () => {
 class _Dialogs(Screen):
     def dialog(self, js):
         self.js(f"(T.closeSheet(true), T.S.lsel = null, {js}, true)")
-        self.pg.wait_for_function("() => { const f = document.querySelector('#folhas > .folha.on'); return !!f && getComputedStyle(f).transform === 'none'; }")
+        self.pg.wait_for_function("() => { const f = document.querySelector('#sheets > .page-sheet.on'); return !!f && getComputedStyle(f).transform === 'none'; }")
 
     def measure(self):
         return self.pg.evaluate(_MEASURE_JS)
@@ -219,8 +219,8 @@ class TestUpfront(_Dialogs):
     def test_a_conversa_como_era(self):
         self.open_(HOME)
         self.js("(T.openChat(), true)")
-        self.pg.wait_for_selector("#folhas .folha.on .ch-pe")
-        self.assertTrue(self.js("!/[,/] 0\\)$/.test(getComputedStyle(document.querySelector('#folhas .folha-pe')).borderTopColor)"), "o campo de escrever com a linha dele")
+        self.pg.wait_for_selector("#sheets .page-sheet.on .ch-footer")
+        self.assertTrue(self.js("!/[,/] 0\\)$/.test(getComputedStyle(document.querySelector('#sheets .dialog-footer')).borderTopColor)"), "o campo de escrever com a linha dele")
 
     def test_a_tela_baixa_rola_inteira(self):
         """O celular deitado ou o teclado aberto: a janela rola inteira, com o título no alto e os botões no fim."""
@@ -228,22 +228,22 @@ class TestUpfront(_Dialogs):
         self.pg.set_viewport_size({"width": 740, "height": 360})
         try:
             self.dialog("T.openEntry(null, { tipo: 'despesa' })")
-            m = self.js("""(() => { const f = document.querySelector('#folhas > .folha'), p = f.querySelector('.folha-pe'), c = f.querySelector('.folha-cab');
+            m = self.js("""(() => { const f = document.querySelector('#sheets > .page-sheet'), p = f.querySelector('.dialog-footer'), c = f.querySelector('.dialog-header');
               const antes = p.getBoundingClientRect().top; f.scrollTop = 99999;
               const b = p.querySelector('.btn.pri').getBoundingClientRect(), t = c.getBoundingClientRect();
               return { fora: antes > innerHeight, botao: b.top > 0 && b.bottom <= innerHeight, titulo: Math.round(t.top - f.getBoundingClientRect().top), rola: T.scrollSheet(f) === f }; })()""")
             self.assertEqual(m, {"fora": True, "botao": True, "titulo": 0, "rola": True})
             # a janela que se desenha de novo (o toque numa escolha) continua onde estava
             self.js("(T.renderSheet(), true)")
-            self.assertGreater(self.js("document.querySelector('#folhas > .folha').scrollTop"), 200)
-            self.assertEqual(self.js("(T.closeSheet(true), T.openChat(), getComputedStyle(document.querySelector('#folhas > .folha')).overflowY)"), "visible", "a Conversa, não: a dela é a lista das mensagens")
+            self.assertGreater(self.js("document.querySelector('#sheets > .page-sheet').scrollTop"), 200)
+            self.assertEqual(self.js("(T.closeSheet(true), T.openChat(), getComputedStyle(document.querySelector('#sheets > .page-sheet')).overflowY)"), "visible", "a Conversa, não: a dela é a lista das mensagens")
         finally:
             self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT})
         self.js("(T.closeSheet(true), true)")
         self.dialog("T.openEntry(null, { tipo: 'despesa' })")
-        self.assertTrue(self.js("T.scrollSheet(document.querySelector('#folhas > .folha')) === document.querySelector('#folhas .folha-corpo')"))
+        self.assertTrue(self.js("T.scrollSheet(document.querySelector('#sheets > .page-sheet')) === document.querySelector('#sheets .dialog-body')"))
 
-    NOTICE = """(() => { const t = document.getElementById('toast').getBoundingClientRect(), bs = [...document.querySelectorAll('#folhas .folha-pe .btn')].map(b => b.getBoundingClientRect());
+    NOTICE = """(() => { const t = document.getElementById('toast').getBoundingClientRect(), bs = [...document.querySelectorAll('#sheets .dialog-footer .btn')].map(b => b.getBoundingClientRect());
       return { alto: t.top < innerHeight / 2, cobre: bs.some(b => t.bottom > b.top && t.top < b.bottom && t.right > b.left && t.left < b.right) }; })()"""
 
     def test_o_aviso_nunca_cobre_os_botoes(self):
@@ -259,7 +259,7 @@ class TestUpfront(_Dialogs):
                             self.pg.wait_for_timeout(260)
                             self.assertEqual(self.js(self.NOTICE), {"alto": top_edge, "cobre": False})
                 self.js("(T.closeSheet(true), T.toast('Lançamento salvo'), true)")
-                self.pg.wait_for_function("() => !document.querySelector('#folhas > .folha')")
+                self.pg.wait_for_function("() => !document.querySelector('#sheets > .page-sheet')")
                 self.assertFalse(self.js("document.getElementById('toast').getBoundingClientRect().top < innerHeight / 2"), "sem janela, embaixo como sempre")
         finally:
             self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT})

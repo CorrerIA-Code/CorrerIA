@@ -31,11 +31,11 @@ export function cashCategories() {
   const [src, until] = catDateRange(), p = CAT_PER.some(([k]) => k === S.ui.catPer) && (S.ui.catPer !== 'outro' || ymOk(S.ui.catMes)) ? S.ui.catPer : 'mes';
   const labelText = k => k === 'outro' && p === 'outro' ? capitalize(monthName(src)) : CAT_PER.find(x => x[0] === k)[1];
   const chips = html`<div class="chips c4">${CAT_PER.map(([k]) => html`<button class="chip${p === k ? ' on' : ''}" data-a="cat-per" data-v="${k}" aria-label=${k === 'outro' ? 'Outro mês' : nothing}>${ic(k === 'outro' ? 'edit' : 'calendar', 'ic-s')}${labelText(k)}</button>`)}</div>`;
-  return html`<div class="dobrar-linha cx-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card.cx-sec > .rot" data-escopo="#app" hidden></button></div><div
-    class="card alto-lista per-card">${filtersHtml('categorias', labelText(p), chips)}</div>${
+  return html`<div class="fold-all-line cash-fold-all"><button type="button" class="fold-all-button" data-cabecas=".card.cash-sec > .rot" data-escopo="#app" hidden></button></div><div
+    class="card upper-list per-card">${filtersHtml('categorias', labelText(p), chips)}</div>${
     cashKindCategories(src, 'despesa', 'cx-', until)}${cashKindCategories(src, 'receita', 'cx-', until)}`;
 }
-// o Outro: o ano com os 12 meses (os nomes do campo de data, o .cal-meses); o toque num mês fica com ele
+// o Outro: o ano com os 12 meses (os nomes do campo de data, o .cal-month-list); o toque num mês fica com ele
 export let CAT_YEAR = 0;
 export function setCATYEAR(v) { return (CAT_YEAR = v); }
 export function openMonthCat() {
@@ -44,8 +44,8 @@ export function openMonthCat() {
     const y = CAT_YEAR, on = S.ui.catPer === 'outro' && ymOk(S.ui.catMes) ? S.ui.catMes : '', hj = compToday();
     const nav = (n, txt) => html`<button type="button" class="icbtn cal-nav" data-a="cat-ano" data-v="${n}" aria-label="${txt}">${ic(n < 0 ? 'chevL' : 'chev')}</button>`;
     return { titulo: 'Escolher o mês', icone: 'calendar',
-      corpo: html`<div class="cal" role="group" aria-label="Escolher o mês"><div class="cal-cab">${nav(-1, 'Ano anterior')}<span class="cal-tit">${y}</span>${nav(1, 'Próximo ano')}</div>
-        <div class="cal-meses">${MONTHS.map((t, k) => { const ym = `${y}-${String(k + 1).padStart(2, '0')}`;
+      corpo: html`<div class="cal" role="group" aria-label="Escolher o mês"><div class="cal-header">${nav(-1, 'Ano anterior')}<span class="cal-heading">${y}</span>${nav(1, 'Próximo ano')}</div>
+        <div class="cal-month-list">${MONTHS.map((t, k) => { const ym = `${y}-${String(k + 1).padStart(2, '0')}`;
           return html`<button type="button" class="cal-m${ym === on ? ' on' : ''}${ym === hj ? ' hoje' : ''}" data-a="cat-mes" data-v="${ym}" aria-pressed="${ym === on}" aria-label="${LONG_MONTHS[k]} de ${y}">${t}</button>`; })}</div></div>` };
   });
 }
@@ -84,7 +84,7 @@ function cashKindCategories(ym, kind, pre = 'cx-', until = ym) {
   const ant = one ? [1, 2, 3].map(k => group(periodEntries(addYm(ym, -k)))) : [];
   let gs = [...current.values()].sort((a, b) => b.v - a.v);
   const total = gs.reduce((s, g) => s + g.v, 0);
-  if (!gs.length) return cashSec(id, 'chart-column', title, html`<div class="vazio">Nenhum ${expense ? 'gasto' : 'recebimento'} ${when}.</div>`, '', false, pre);
+  if (!gs.length) return cashSec(id, 'chart-column', title, html`<div class="empty-text">Nenhum ${expense ? 'gasto' : 'recebimento'} ${when}.</div>`, '', false, pre);
   // Num mês só, a que tem limite mostra quanto dele já foi, e nunca vai para as Outras
   const lim = g => one && expense ? catLimit(catOf(g.k)) : 0;
   const rest = gs.length > 8 ? gs.slice(7).filter(g => !lim(g)) : [];
@@ -94,33 +94,33 @@ function cashKindCategories(ym, kind, pre = 'cx-', until = ym) {
   const key = g => `${kind}:${g.k}`, sel = gs.find(g => key(g) === u.cxSel);
   const name = g => g.k === '_outras' ? `Outras (${g.outras})` : g.k === '-' ? 'Sem categoria' : (catOf(g.k)?.nome || 'Sem categoria');
   const color = g => g.k === '_outras' || g.k === '-' ? 'var(--c0)' : (colorOk(catOf(g.k)?.cor) || 'var(--c0)');
-  return cashSec(id, 'chart-column', title, html`<div class="graf-card">
-    <div class="stat-duo no-graf"><div><span>${expense ? 'Gastos' : 'Recebimentos'} ${when}</span><b>${brl(total, 0)}</b></div>
+  return cashSec(id, 'chart-column', title, html`<div class="chart-card">
+    <div class="stat-duo in-chart"><div><span>${expense ? 'Gastos' : 'Recebimentos'} ${when}</span><b>${brl(total, 0)}</b></div>
       ${one ? html`<div><span>Média dos 3 meses antes</span><b>${brl(ant.reduce((s, m) => s + [...m.values()].reduce((a, g) => a + g.v, 0), 0) / 3, 0)}</b></div>`
         : html`<div><span>Por mês</span><b>${brl(total / months.length, 0)}</b></div>`}</div>
-    <div class="pilha-cap">${sel ? html`<b>${name(sel)}</b> · ${brl(sel.v, 0)} · ${pct1(sel.v / total * 100)}%` : ''}</div>
-    <div class="pilha" role="img" aria-label="Divisão por categoria">${gs.map(g => html`<i data-a="cx-sel" data-t="${kind}" data-v="${g.k}" style="--c:${color(g)};flex:${g.v / total} 1 0"></i>`)}</div>
+    <div class="stack-cap">${sel ? html`<b>${name(sel)}</b> · ${brl(sel.v, 0)} · ${pct1(sel.v / total * 100)}%` : ''}</div>
+    <div class="stack" role="img" aria-label="Divisão por categoria">${gs.map(g => html`<i data-a="cx-sel" data-t="${kind}" data-v="${g.k}" style="--c:${color(g)};flex:${g.v / total} 1 0"></i>`)}</div>
     <div class="comps">${gs.map(g => {
       const media = g.k === '_outras' || !one ? null : ant.reduce((s, m) => s + (m.get(g.k)?.v || 0), 0) / 3;
       const diff = media ? (g.v - media) / media * 100 : null, l = lim(g), more = l ? round2(g.v - l) : 0;
       const foot = l ? html`de ${brl(l, 0)}${more > 0 ? html` · <b>${brl(more, more < 1 ? 2 : 0)} acima</b>` : ''}`
         : `${pct1(g.v / total * 100)}%${diff != null && Math.abs(diff) >= 10 ? ` · ${diff > 0 ? '▲' : '▼'} ${pct(Math.round(Math.abs(diff)))}%` : ''}`;
-      return html`<div class="comp${u.cxSel === key(g) ? ' on' : ''}${more > 0 ? ' passou' : ''}" data-a="cx-sel" data-t="${kind}" data-v="${g.k}" style="--c:${color(g)}">
+      return html`<div class="composition${u.cxSel === key(g) ? ' on' : ''}${more > 0 ? ' over' : ''}" data-a="cx-sel" data-t="${kind}" data-v="${g.k}" style="--c:${color(g)}">
         <span class="sq"></span><div class="nm"><b>${name(g)}</b><span class="sub">${plural(g.n, 'lançamento', 'lançamentos')}${media ? ` · média ${brl(media, 0)}` : !one ? ` · ${brl(g.v / months.length, 0)} por mês` : ''}</span></div>
         <div class="vl">${brl(g.v, 0)}<small>${foot}</small></div>
-        <div class="barra"><i style="width:${Math.min(100, g.v / (l || gs[0].v) * 100).toFixed(1)}%"></i></div></div>`;
+        <div class="meter-bar"><i style="width:${Math.min(100, g.v / (l || gs[0].v) * 100).toFixed(1)}%"></i></div></div>`;
     })}</div></div>
-    ${expense ? html`<p class="nota">Pela data da compra.</p>` : ''}`, '', false, pre);
+    ${expense ? html`<p class="note-text">Pela data da compra.</p>` : ''}`, '', false, pre);
 }
 
 export function categoriesCard() {
   const group = kind => chunks(S.d.categorias.filter(c => c.tipo === kind).map(c =>
-    html`<button class="chip" data-a="categoria" data-id="${c.id}" style="--c:${colorOk(c.cor) || '#B5B9C2'}"><span class="bol"></span>${c.nome}</button>`));
+    html`<button class="chip" data-a="categoria" data-id="${c.id}" style="--c:${colorOk(c.cor) || '#B5B9C2'}"><span class="boleto"></span>${c.nome}</button>`));
   // A tela Categorias, os gastos e os recebimentos em cartões separados (como os Fixos); a Nova categoria só sem nenhuma
   const card = (id, kind, iconMarkup, title, lead) => {
     const n = S.d.categorias.filter(c => c.tipo === kind).length;
     return html`<section class="card" id="${id}">${moreHeader(iconMarkup, title, n ? String(n) : '')}${lead ? moreLead(lead) : ''}
-      ${n ? html`<div class="chips" style="margin:0">${group(kind)}</div>` : html`<button class="btn nova larga" data-a="categoria-nova" data-v="${kind}">${ic('plus')}Nova categoria</button>`}</section>`;
+      ${n ? html`<div class="chips" style="margin:0">${group(kind)}</div>` : html`<button class="btn new-button is-wide" data-a="categoria-nova" data-v="${kind}">${ic('plus')}Nova categoria</button>`}</section>`;
   };
   return chunks([card('categorias', 'despesa', 'trendDown', 'Gastos', 'Toque numa categoria para mudar o nome ou a cor.'), card('categorias-rec', 'receita', 'trend', 'Recebimentos', '')]);
 }
@@ -137,9 +137,9 @@ export function recurringCard() {
   // O fixo da Conta de luz vale o que o lançamento do mês diz (a projeção pelo consumo, a mesma do Caixa), não o valor padrão
   const electricityMonth = r => monthElectricity(r.id), hourMonth = r => recurringHours(r.id);
   const recurringValue = r => { const m = recurringMonths(r) === 1 && (electricityMonth(r) || hourMonth(r)); return m ? +m.valor || 0 : +r.valor || 0; };
-  const row = r => html`<button class="banco-row" data-a="fixo" data-id="${r.id}"><span class="ini" style="--c:${catColor(r)}">${(r.descricao || '?').slice(0, 1).toUpperCase()}</span>
+  const row = r => html`<button class="bank-row" data-a="fixo" data-id="${r.id}"><span class="home" style="--c:${catColor(r)}">${(r.descricao || '?').slice(0, 1).toUpperCase()}</span>
     <div class="op-t"><b>${r.descricao}</b><span>${merge([when(r), r.conta && accountName(accountOf(r.conta)), r.conta && r.cartao && 'cartão', nBenefits('fixo:' + r.id) && plural(nBenefits('fixo:' + r.id), 'benefício', 'benefícios')])}</span></div>
-    <span class="op-n ${r.tipo === 'receita' ? 'ent' : 'sai'}">${brl(recurringValue(r), 0)}<small>${recurringMonths(r) > 1 ? (recurringMonths(r) === 12 ? 'por ano' : 'por vez') : electricityMonth(r) ? (electricityMonth(r).pago ? 'este mês' : 'projeção') : hourMonth(r) ? (hourMonth(r).pago ? 'este mês' : 'pelas horas') : hasDiscounts(r) || (isRec(r) && recurringLinked(r).length) ? 'líquido ' + brl(recurringNet(r), 0) : 'padrão'}</small></span>${ic('chev', 'chev')}</button>`;
+    <span class="op-n ${r.tipo === 'receita' ? 'incoming' : 'outgoing'}">${brl(recurringValue(r), 0)}<small>${recurringMonths(r) > 1 ? (recurringMonths(r) === 12 ? 'por ano' : 'por vez') : electricityMonth(r) ? (electricityMonth(r).pago ? 'este mês' : 'projeção') : hourMonth(r) ? (hourMonth(r).pago ? 'este mês' : 'pelas horas') : hasDiscounts(r) || (isRec(r) && recurringLinked(r).length) ? 'líquido ' + brl(recurringNet(r), 0) : 'padrão'}</small></span>${ic('chev', 'chev')}</button>`;
   const monthlyItems = actives.filter(r => recurringMonths(r) === 1), yearly = actives.filter(r => recurringMonths(r) === 12), otherItems = actives.filter(r => ![1, 12].includes(recurringMonths(r)));
   const rec = monthlyItems.filter(r => r.tipo === 'receita'), des = monthlyItems.filter(r => r.tipo !== 'receita');
   const total = l => l.reduce((s, r) => s + recurringValue(r), 0);

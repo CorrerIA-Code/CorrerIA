@@ -33,7 +33,7 @@ class Telegram(Services):
         self.photo(f"telegram-{name}-{width}")
 
     def row(self, name):
-        return self.pg.locator(f"{CARD} .conexao", has=self.pg.locator("b", has_text=name))
+        return self.pg.locator(f"{CARD} .connection", has=self.pg.locator("b", has_text=name))
 
     def test_from_the_token_to_the_first_person(self):
         for width, height, theme in SCREEN_LIST:
@@ -41,11 +41,11 @@ class Telegram(Services):
                 self.clean()
                 self.integrations(width, height, theme)
                 self.pg.wait_for_selector(f'{CARD} [data-a="telegram-toggle"][aria-checked="false"]')
-                self.assertEqual(self.pg.locator(f"{CARD} .campo").count(), 0, "desligado, só a chave")
+                self.assertEqual(self.pg.locator(f"{CARD} .form-field").count(), 0, "desligado, só a chave")
                 self.pg.click(f'{CARD} [data-a="telegram-toggle"]')
                 self.notice("Telegram ligado")
-                self.assertEqual(self.pg.eval_on_selector_all(f"{CARD} .yt-saiba a", "l => l.map(a => a.href)"), ["https://t.me/BotFather"])
-                self.assertEqual(self.pg.locator(f"{CARD} .conexao").count(), 0, "sem o bot, não há a quem ligar")
+                self.assertEqual(self.pg.eval_on_selector_all(f"{CARD} .yt-learn-more a", "l => l.map(a => a.href)"), ["https://t.me/BotFather"])
+                self.assertEqual(self.pg.locator(f"{CARD} .connection").count(), 0, "sem o bot, não há a quem ligar")
                 self.shown("token", width)
                 self.pg.click(f'{CARD} [data-a="telegram-save"]')
                 self.notice("Cole o token do bot.")
@@ -71,16 +71,16 @@ class Telegram(Services):
                 self.fake.deliver(message(ANA, text=code))
                 self.pg.wait_for_function("() => document.querySelector('#telegram').innerText.includes('Ana Exemplo no Telegram')", timeout=12000)
                 self.assertEqual(self.pg.locator("#f-telegram-code").count(), 0, "ligou: o código sai da tela sozinho")
-                self.pg.click(f'{CARD} details.leu summary')
+                self.pg.click(f'{CARD} details.was-read summary')
                 self.assertIn("Ligou o Telegram.", self.text(f"{CARD} .msgs"))
                 self.shown("people", width)
                 self.pg.click(f'{CARD} [data-a="telegram-unlink"]')
                 self.notice("Ana não conversa mais pelo Telegram")
                 self.assertEqual(self.account.read()["people"], {})
                 self.pg.click(f'{CARD} [data-a="limpar"]')
-                self.pg.wait_for_function("() => document.querySelector('#telegram details.leu').innerText.includes('Nenhuma mensagem.')")
+                self.pg.wait_for_function("() => document.querySelector('#telegram details.was-read').innerText.includes('Nenhuma mensagem.')")
                 self.pg.click(f'{CARD} [data-a="dados-pedir"]')
-                self.assertIn("Quem conversa pelo Telegram é desligado.", self.text(f"{CARD} .dados-conf"))
+                self.assertIn("Quem conversa pelo Telegram é desligado.", self.text(f"{CARD} .data-confirm"))
                 self.pg.click(f'{CARD} [data-a="dados-cancelar"]')
                 self.pg.click(f'{CARD} [data-a="dados-pedir"]')
                 self.pg.click(f'{CARD} [data-a="telegram-forget"]')
@@ -93,7 +93,7 @@ class Telegram(Services):
         self.account.set_token(TOKEN)
         S.save_config({"telegram_on": True})
         self.integrations()
-        self.pg.wait_for_selector(f"{CARD} .conexao")
+        self.pg.wait_for_selector(f"{CARD} .connection")
 
     def test_the_code_that_nobody_used(self):
         self.ready()
@@ -101,7 +101,7 @@ class Telegram(Services):
         self.pg.click(f'{CARD} [data-a="telegram-link"][data-v="person.beto"]')
         self.pg.wait_for_function("() => document.querySelector('#telegram').innerText.includes('O código de Beto venceu.')")
         self.put(telegram_account, "CODE_LASTS", 600)
-        self.pg.click(f'{CARD} .dados-acoes [data-a="telegram-link"]')
+        self.pg.click(f'{CARD} .data-actions [data-a="telegram-link"]')
         self.pg.wait_for_selector("#f-telegram-code")
         self.pg.click(f'{CARD} [data-a="telegram-close"]')
         self.pg.wait_for_selector("#f-telegram-code", state="detached")
@@ -113,8 +113,8 @@ class Telegram(Services):
         self.fake.fail["getUpdates"] = (409, {"ok": False, "description": "Conflict"})
         self.ready()
         self.pg.evaluate("window.CORRERIA_TESTE.carregar()")
-        self.pg.wait_for_selector(f"{CARD} .status.erro")
-        self.assertEqual(self.text(f"{CARD} .status.erro"), telegram.OTHER_PROGRAM)
+        self.pg.wait_for_selector(f"{CARD} .status.error")
+        self.assertEqual(self.text(f"{CARD} .status.error"), telegram.OTHER_PROGRAM)
 
     def test_who_left_the_house_is_disconnected_here(self):
         self.ready()

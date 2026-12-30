@@ -958,12 +958,12 @@ class TestWholeHomeReport(unittest.TestCase):
         """O cabeçalho do ResolvIA: o ícone, Gerenc + IA na cor do app, "finanças", o título, a contagem e quando (a data
         só aqui); no pé, só quem faz o app."""
         h = S.generate_report(wallet(), "claro").decode()
-        self.assertIn('<header class="cab"><svg class="ic"', h)
+        self.assertIn('<header class="header"><svg class="ic"', h)
         self.assertIn('<span class="wm">Gerenc<b>IA</b></span> · finanças</div><h1>Relatório</h1>', h)  # Só Relatório
         self.assertRegex(h, r"<p>5 investimentos em 2 bancos · \d\d/\d\d/\d{4} às \d\d:\d\d</p></div></header>")
         # No fim, a marca CorrerIA Code como no Mais › Sobre (a mesma do ResolvIA e do InventarIA)
-        self.assertIn('<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L3 14L12 14L11 22L21 10L12 10Z"/></svg></span>'
-                      '<span><b class="nome">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>\n</main>', h)
+        self.assertIn('<footer class="brand-mark"><span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L3 14L12 14L11 22L21 10L12 10Z"/></svg></span>'
+                      '<span><b class="name">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>\n</main>', h)
         self.assertEqual(h.count(" às "), 1, "a hora uma vez só")
 
     def test_voltar_volta_ao_app(self):
@@ -979,13 +979,13 @@ class TestWholeHomeReport(unittest.TestCase):
         # No app do Home Assistant no Android, o download vai pela página de cima (o do quadro não acontece)
         self.assertTrue(S.DOWNLOAD.startswith("try{var d=window.top.document") and '"' not in S.DOWNLOAD)
         self.assertNotIn("print()", h)
-        self.assertIn(".barra,.det{display:none}", h, "no papel, sem botões")
+        self.assertIn(".meter-bar,.detail{display:none}", h, "no papel, sem botões")
 
     def test_pagina_vazia(self):
         h = S.generate_report(wallet(), None)
-        self.assertNotIn(b'class="vazio"', h)
+        self.assertNotIn(b'class="empty-text"', h)
         h = S.generate_report(data(), None).decode()
-        self.assertIn('<p class="vazio">Nenhum investimento cadastrado.</p>', h)
+        self.assertIn('<p class="empty-text">Nenhum investimento cadastrado.</p>', h)
         self.assertNotIn("Por banco", h)
 
 
@@ -1054,15 +1054,15 @@ class TestAssetReport(unittest.TestCase):
 
     def test_interruptor_de_detalhar_na_pagina(self):
         h = S.generate_report(with_assets(wallet()), "escuro", HOME).decode()
-        self.assertIn('<a class="det" role="switch" aria-checked="false" href="relatorio?detalhar=1&tema=escuro" '
+        self.assertIn('<a class="detail" role="switch" aria-checked="false" href="relatorio?detalhar=1&tema=escuro" '
                       'onclick="location.replace(this.href);return false"><span>Detalhar bens e imóveis</span><i class="sw"></i></a>', h)
         self.assertIn('href="relatorio.pdf"', h)
         h = S.generate_report(with_assets(wallet()), "escuro", HOME, show_detail=True).decode()
         self.assertIn('aria-checked="true" href="relatorio?tema=escuro"', h, "ligado: tocar desliga")
         self.assertIn('href="relatorio.pdf?detalhar=1"', h, "o PDF vem detalhado também")
         self.assertIn("<span>Detalhar bens</span>", S.generate_report(data(), inventaria=HOME).decode(), "sem imóveis")
-        self.assertNotIn('class="det"', S.generate_report(wallet()).decode(), "sem bens, sem o interruptor")
-        self.assertIn(".barra,.det{display:none}", h, "no papel, sem o interruptor")
+        self.assertNotIn('class="detail"', S.generate_report(wallet()).decode(), "sem bens, sem o interruptor")
+        self.assertIn(".meter-bar,.detail{display:none}", h, "no papel, sem o interruptor")
 
     def test_pdf_resumido_ou_detalhado(self):
         marked = S.generate_report_pdf(with_assets(wallet()), HOME)
@@ -1100,17 +1100,17 @@ class TestAssetReport(unittest.TestCase):
         self.assertEqual(r["bancos"], [])
         h = S.generate_report(data(), inventaria=HOME).decode()
         self.assertNotIn("Por banco", h)
-        self.assertNotIn('class="vazio"', h)
+        self.assertNotIn('class="empty-text"', h)
 
     def test_inventaria_fora_do_ar(self):
         notice = {"itens": [], "categorias": {}, "aviso": "Não consegui ler o InventarIA: os bens da casa ficaram de fora."}
-        self.assertIn('<p class="aviso">Não consegui ler o InventarIA: os bens da casa ficaram de fora.</p>',
+        self.assertIn('<p class="notice">Não consegui ler o InventarIA: os bens da casa ficaram de fora.</p>',
                       S.generate_report(wallet(), inventaria=notice).decode())
         self.assertIn("Não consegui ler o InventarIA: os bens da casa ficaram de fora.", texts(S.generate_report_pdf(wallet(), inventaria=notice)))
 
     def test_pagina_com_as_colunas_dos_bens(self):
         h = S.generate_report(with_assets(wallet()), inventaria=HOME, show_detail=True).decode()
-        self.assertIn(f"<h2><span><span class=hic>{S.svg_rel('car')}</span>Bens e imóveis</span><b>R$\u00a0147.700,00</b></h2><div class=rola><table class=inv><thead><tr><th>Bem</th><th>Cômodo</th>"
+        self.assertIn(f"<h2><span><span class=hic>{S.svg_rel('car')}</span>Bens e imóveis</span><b>R$\u00a0147.700,00</b></h2><div class=scroll><table class=invest><thead><tr><th>Bem</th><th>Cômodo</th>"
                       "<th>Por ano</th><th>Informado em</th><th class=n>Valor hoje</th>", h)
         self.assertIn("<td>TV da sala<small>Eletrônicos<span class=bm> · Sala</span></small></td><td>Sala</td><td>perde 20% a.a.</td>", h)
         self.assertIn("Bens: perdem ou ganham por ano a taxa da categoria", h)

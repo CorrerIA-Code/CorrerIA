@@ -77,7 +77,7 @@ class Home extends SheetsMixin(class {
   _foldsGroup(k, id) { stashes({ [k]: [id] }); }
   _openPage(block, page) { this.aberta = [block, page]; }
   /** As linhas desenhadas: [id da folha, o que se lê nela]. */
-  linhas() { return controls(this._renderSearch()).filter((c) => /class="row block-row folha"/.test(c.attrs)).map((c) => [/data-folha="([^"]*)"/.exec(c.attrs)[1], c.text]); }
+  linhas() { return controls(this._renderSearch()).filter((c) => /class="row block-row page-sheet"/.test(c.attrs)).map((c) => [/data-folha="([^"]*)"/.exec(c.attrs)[1], c.text]); }
   ids() { return this.linhas().map(([id]) => id); }
 }
 const manyList = (n) => Array.from({ length: n }, (_, i) => sheet(`m${i}`, ["mercado", "diario"][i % 2], `Folha ${i}`, i));
@@ -224,7 +224,7 @@ describe("a tela", () => {
     const scrolled = [];
     const main = { scrollBy: (o) => scrolled.push(o.top) };
     let row = { getBoundingClientRect: () => ({ top: 900 }) };
-    c.renderRoot = { querySelector: (s) => (s === "main" ? main : s === '.folha[data-folha="f1"]' ? row : null) };
+    c.renderRoot = { querySelector: (s) => (s === "main" ? main : s === '.page-sheet[data-folha="f1"]' ? row : null) };
     await c._sheetsInPlace();
     assert.deepEqual(scrolled, [], "sem ter aberto nenhuma");
     c._openNotebookPage(BLOCKS[1], SHEETS[0], "", { getBoundingClientRect: () => ({ top: 260 }) });
@@ -245,7 +245,7 @@ describe("a tela", () => {
 
 describe("com milhares de folhas", () => {
   /** A marca das que faltam, na tela desenhada: [ate, de] de cada lista. */
-  const stillMissing = (c) => [...render(c._renderSearch()).html.matchAll(/<div class="faltam" data-ate="(\d+)" data-de="(\d+)">/g)].map((m) => [+m[1], +m[2]]);
+  const stillMissing = (c) => [...render(c._renderSearch()).html.matchAll(/<div class="remaining" data-ate="(\d+)" data-de="(\d+)">/g)].map((m) => [+m[1], +m[2]]);
   const everyOne = (n) => manyList(n).map((p) => p.id);
   /** A marca de uma lista como a tela a dá: onde está (top), a lista dela e o que vem depois. */
   const brand = ([until, src], top, group = ":-", after = null) => ({ dataset: { ate: String(until), de: String(src) }, closest: () => ({ dataset: { grupo: group }, nextElementSibling: null }), nextElementSibling: after, getBoundingClientRect: () => ({ top }) });
@@ -293,7 +293,7 @@ describe("com milhares de folhas", () => {
       const f = stillMissing(c)[0];
       const itemList = { querySelector: () => f && brand(f, 5000, ":-", f[1] < 1234 ? { firstElementChild: null } : null) };
       const rows = c.ids().map((id) => ({ id, focus: () => focusedOnes.push(id) }));
-      c.renderRoot = { activeElement: { matches: (s) => s === ".folha" }, querySelector: () => ({ getBoundingClientRect: () => ({ top: 0 }) }), querySelectorAll: (s) => (s === ".folha" ? rows : [itemList]) };
+      c.renderRoot = { activeElement: { matches: (s) => s === ".page-sheet" }, querySelector: () => ({ getBoundingClientRect: () => ({ top: 0 }) }), querySelectorAll: (s) => (s === ".page-sheet" ? rows : [itemList]) };
     };
     likeTheScreen();
     Object.defineProperty(c, "updateComplete", { get: () => (likeTheScreen(), Promise.resolve()) });

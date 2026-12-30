@@ -158,7 +158,7 @@ class TestWeeklyTables(Base):
 class TestBoardWindow(ScreenBase):
     """A janela do quadro que avisa a partir de um número: em branco, o da tabela."""
     def open_board(self, kind):
-        self.pg.click(f'.qd-lista[data-qd="{kind}"] [data-a="qd-editar"]')
+        self.pg.click(f'.board-list[data-qd="{kind}"] [data-a="qd-editar"]')
         self.pg.wait_for_selector("#qd-editor")
 
     def save(self):
@@ -176,22 +176,22 @@ class TestBoardWindow(ScreenBase):
         self.open_board("plantas")
         fields = lambda: self.pg.evaluate("() => [...document.querySelectorAll('[data-qd-limit]')].map((i) => [i.dataset.qdLimit, i.placeholder, i.value])")  # noqa: E731
         self.assertEqual(fields(), [["terra_seca", "25", ""]])
-        self.pg.fill("#qd-lim-terra_seca", "3x0")
+        self.pg.fill("#board-lim-terra_seca", "3x0")
         self.save()
         self.pg.wait_for_selector("#qd-editor", state="detached")
         self.assertEqual(self.kept("plantas"), {"terra_seca": 30})
         self.open_board("plantas")
         self.assertEqual(fields(), [["terra_seca", "25", "30"]])
-        self.pg.fill("#qd-lim-terra_seca", "")
+        self.pg.fill("#board-lim-terra_seca", "")
         self.save()
         self.pg.wait_for_selector("#qd-editor", state="detached")
         self.assertIsNone(self.kept("plantas"), "em branco, volta ao da tabela")
         self.open_board("ar_casa")
         self.assertEqual([f[:2] for f in fields()], [["co2_bom", "800"], ["co2_medio", "1200"], ["pm25_bom", "9"], ["pm25_medio", "35"]])
-        self.pg.fill("#qd-lim-co2_bom", "1300")
+        self.pg.fill("#board-lim-co2_bom", "1300")
         self.save()
         self.saw("«CO₂ bom até (ppm)» precisa ser menor que «CO₂ médio até (ppm)».")
-        self.pg.fill("#qd-lim-co2_medio", "1600")
+        self.pg.fill("#board-lim-co2_medio", "1600")
         self.save()
         self.pg.wait_for_selector("#qd-editor", state="detached")
         self.assertEqual(self.kept("ar_casa"), {"co2_bom": 1300, "co2_medio": 1600})

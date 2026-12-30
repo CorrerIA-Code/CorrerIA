@@ -125,7 +125,7 @@ async def main():
         check(tabs == ["Integrações", "Dados", "Aparência", "Opções"], f"Configurações in tabs ({tabs})")
         check(await pg.locator(".more-tabs button.on").inner_text() == "Integrações" and await pg.locator("#dados").count() == 0, "Configurações opens on Integrações, only its panels")
         await pg.get_by_role("tab", name="Opções", exact=True).click(); await pg.wait_for_timeout(300)
-        check(await pg.locator(".panel .mais-head", has_text="Exibição").count() == 1, "Opções has Exibição")
+        check(await pg.locator(".panel .more-head", has_text="Exibição").count() == 1, "Opções has Exibição")
         await pg.go_back(); await pg.wait_for_timeout(400)
         check(await pg.locator(".more-tabs").count() == 0 and await pg.locator(".more-row").count() == 5, "Back goes to the menu instead of walking the tabs")
         await pg.locator(".more-row", has_text="Configurações").click(); await pg.wait_for_timeout(400)
@@ -258,7 +258,7 @@ async def main():
         check("__error" in r, "version name is validated")
 
         # ---- The sections of Dados in the order of every app, and Começar do zero last
-        heads = [t.strip() for t in await pg.locator("#dados .panel .mais-head").all_inner_texts()]
+        heads = [t.strip() for t in await pg.locator("#dados .panel .more-head").all_inner_texts()]
         heads = [h.split("\n")[0] for h in heads]
         check(heads == ["Exportar", "Backup na pasta share", "Apagados", "Importar", "Versões anteriores", "Onde ficam os dados", "Começar do zero"], f"Dados in the order of every app ({heads})")
         await ws({"type": "resolvia/points/set", "entity_id": "todo.casa", "summary": "Regar plantas", "points": 5})

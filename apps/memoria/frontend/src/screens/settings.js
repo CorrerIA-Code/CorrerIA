@@ -25,7 +25,7 @@ export const SettingsScreen = (Base) => class extends Base {
             ${this._moreRows().map(
               ([path, ic, title, text]) => html`<li>
                 <button class="more-row" @click=${() => this._openFromMenu(path)}>
-                  <span class="mais-ic" aria-hidden="true">${icon(ic)}</span>
+                  <span class="more-ic" aria-hidden="true">${icon(ic)}</span>
                   <span class="mb"><b>${title}</b><span>${text}</span></span>
                   ${icon("chevron-right", "chev")}
                 </button>
@@ -66,21 +66,21 @@ export const SettingsScreen = (Base) => class extends Base {
     return html`
       <section class="page config-page">
         ${this._renderHead("Configurações", null, true)}
-        ${this._searchField("config", "Procurar", false, html`<button type="button" class="dobrar-tudo" data-cabecas=".panel > .mais-head" data-escopo=".page" data-todas hidden></button>`)}${this._searchNothing("config", "config-nada")}
+        ${this._searchField("config", "Procurar", false, html`<button type="button" class="fold-all-button" data-cabecas=".panel > .more-head" data-escopo=".page" data-todas hidden></button>`)}${this._searchNothing("config", "config-nothing")}
         ${search
-          ? html`<div class="config-tudo cfg-pares">${body}</div>`
+          ? html`<div class="config-everything cfg-pairs">${body}</div>`
           : html`<div class="tabs-wrap"><div class="seg compact more-tabs" role="tablist" aria-label="Seções de Configurações" @scroll=${() => this._markTabs()}>
           ${tabs.map(([k, label, ic]) => html`<button class=${tab === k ? "on" : ""} role="tab" aria-selected=${tab === k ? "true" : "false"} @click=${() => go(k)}>${icon(ic)}<span>${label}</span></button>`)}
-        </div><span class="tabs-fim esq" aria-hidden="true">${icon("chevron-left")}</span><span class="tabs-fim dir" aria-hidden="true">${icon("chevron-right")}</span></div>
-        <div class="cfg-pares" role="tabpanel" aria-label=${tabs.find((t) => t[0] === tab)[1]}>${body}</div>`}
+        </div><span class="tabs-end at-left" aria-hidden="true">${icon("chevron-left")}</span><span class="tabs-end at-right" aria-hidden="true">${icon("chevron-right")}</span></div>
+        <div class="cfg-pairs" role="tabpanel" aria-label=${tabs.find((t) => t[0] === tab)[1]}>${body}</div>`}
       </section>
     `;
   }
 
   /** A busca nas Configurações esconde os cartões que não casam (e diz quando nenhum casou). */
   _searchConfig() {
-    const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-tudo");
-    const nothingVal = this.renderRoot && this.renderRoot.querySelector("#config-nada");
+    const root = this.renderRoot && this.renderRoot.querySelector(".config-page .config-everything");
+    const nothingVal = this.renderRoot && this.renderRoot.querySelector("#config-nothing");
     // sem nada escrito não há a caixa dos resultados: a frase do que não achou sai junto
     const someOne = !root || this._searchCards(root, "config");
     if (nothingVal) nothingVal.hidden = someOne || !this._searching("config");
@@ -194,7 +194,7 @@ export const SettingsScreen = (Base) => class extends Base {
       ${sw("Equipamentos do InventarIA", "package", eon, "Cada bloco pode ser de um equipamento. O InventarIA mostra as anotações na ficha do equipamento.", "equips_on")}
       ${(on || eon) && (!r.encontrado || r.bens) ? sw("Bens do InventarIA", "car", this._app("bens_on", false) === true, "Um bloco pode ser de um bem, como a casa ou o carro.", "bens_on") : nothing}
       ${(on || eon) && r.encontrado && !r.erro && !r.bens
-        ? html`<div class="row" id="inv-bens-motivo">
+        ? html`<div class="row" id="inv-assets-reason">
             <div class="grow"><div class="label">${icon("car", "lbl-ic")}Bens do InventarIA</div><div class="hint" style="white-space:normal">O InventarIA não está compartilhando os bens: ligue em InventarIA › Configurações › Opções › Usar bens.</div></div>
           </div>`
         : nothing}
@@ -222,7 +222,7 @@ export const SettingsScreen = (Base) => class extends Base {
         ${this._switch(on, "Usar com o CorrerIA", (e) => this._saveSettings({ app: { correria: e.target.checked ? true : null } }))}
       </div>
       ${on
-        ? html`<div class="sub-op"><div class="sub-box"><div class="ai-state ${used ? "ok" : "off"} correria-uso"><span class="dot"></span><div>${used ? html`<b>${used}</b>` : html`<b>Nenhum pedido</b><span>Faça um pedido na Conversa do CorrerIA.</span>`}</div></div></div></div>`
+        ? html`<div class="sub-op"><div class="sub-box"><div class="ai-state ${used ? "ok" : "off"} correria-usage"><span class="dot"></span><div>${used ? html`<b>${used}</b>` : html`<b>Nenhum pedido</b><span>Faça um pedido na Conversa do CorrerIA.</span>`}</div></div></div></div>`
         : nothing}
     </div>`;
   }

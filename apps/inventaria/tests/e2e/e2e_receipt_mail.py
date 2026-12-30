@@ -65,13 +65,13 @@ async def body(r, p):
 
     # -- a chave: sem os Anexos e sem o Gmail, o motivo; para quem não está em Quem recebe, a frase a mais; de início, desligada
     ctx, pg = await r.page(b, "cel390", "dark", user_id="beto")
-    row = pg.locator("#p-correria li", has=pg.locator("#nota-h"))
+    row = pg.locator("#p-correria li", has=pg.locator("#note-h"))
     await r.open(pg, "#/mais/integracoes", "#p-correria")
-    r.eq((await row.locator(".motivo").inner_text(), await row.locator("input").count()), ("Ligue antes Anexos, em Configurações › Opções.", 0), "sem os Anexos: o motivo")
+    r.eq((await row.locator(".reason").inner_text(), await row.locator("input").count()), ("Ligue antes Anexos, em Configurações › Opções.", 0), "sem os Anexos: o motivo")
     r.api("PUT", "/api/settings", {"anexos": True})
     await pg.reload()
     await r.open(pg, "#/mais/integracoes", "#p-correria")
-    r.eq(await row.locator(".motivo").inner_text(), "Atualize o CorrerIA e ligue nele o Gmail, em Integrações › Conta do Google.", "sem o Gmail: o motivo")
+    r.eq(await row.locator(".reason").inner_text(), "Atualize o CorrerIA e ligue nele o Gmail, em Integrações › Conta do Google.", "sem o Gmail: o motivo")
     publishes(nota=[hashlib.sha256(b"ana").hexdigest()[:16]])
     await pg.reload()
     await r.open(pg, "#/mais/integracoes", "#p-correria")
@@ -97,7 +97,7 @@ async def body(r, p):
     for size, theme_name in (("cel390", "dark"), ("estreito", "light"), ("pc", "light")):
         ctx, pg = await r.page(b, size, theme_name, accent="laranja", user_id="ana")
         bt = await opens(pg)
-        r.eq(await pg.locator("dialog.sheet .anx-add .btn").evaluate_all(CUTOFFS), [], f"{size}: os três botões inteiros")
+        r.eq(await pg.locator("dialog.sheet .attachment-add .btn").evaluate_all(CUTOFFS), [], f"{size}: os três botões inteiros")
         await r.shot(pg, f"ficha-{size}-{theme_name}")
         Correria.waits = 0.5
         await bt.click()
@@ -109,20 +109,20 @@ async def body(r, p):
         r.eq(await dlg.locator("[data-email] .nm").all_inner_texts(), [m["assunto"] for m in EMAILS], f"{size}: os e-mails")
         r.check(await pg.evaluate(OVERFLOW), f"{size}: a janela cabe")
         r.eq(await dlg.locator(".nm, .z, .btn, .help").evaluate_all(CUTOFFS), [], f"{size}: nada cortado")
-        ct = await pg.evaluate(CONTRAST, [".nota-l .nm", ".nota-l .z", "dialog .help"])
+        ct = await pg.evaluate(CONTRAST, [".note-l .nm", ".note-l .z", "dialog .help"])
         r.check(all(x and x >= 4.5 for x in ct), f"{size}: se lê ({ct})")
         await r.shot(pg, f"lista-{size}-{theme_name}")
 
         # o e-mail sem arquivo, o Voltar e o da nota
         await dlg.locator("[data-email]").nth(1).click()
         await dlg.get_by_text("O e-mail não traz a nota em arquivo.").wait_for(timeout=8000)
-        r.eq(await dlg.locator(".anx-sug b").all_inner_texts(), ["Comprado em", "Loja"], f"{size}: sem arquivo, o que o e-mail diz")
+        r.eq(await dlg.locator(".attachment-sug b").all_inner_texts(), ["Comprado em", "Loja"], f"{size}: sem arquivo, o que o e-mail diz")
         await r.shot(pg, f"sem-arquivo-{size}-{theme_name}")
         await dlg.get_by_role("button", name="Voltar").click()
         await dlg.locator("[data-email]").first.click()
         t = pg.locator(".toast", has_text="Nota guardada nos anexos").first
         await t.wait_for(timeout=8000)
-        r.eq([x.split("\n")[1] for x in await dlg.locator(".anx-sug-t").all_inner_texts()], ["10/03/2024", "R$\xa03.200", "Loja Sol"], f"{size}: o que a nota diz")
+        r.eq([x.split("\n")[1] for x in await dlg.locator(".attachment-sug-t").all_inner_texts()], ["10/03/2024", "R$\xa03.200", "Loja Sol"], f"{size}: o que a nota diz")
         await r.shot(pg, f"nota-{size}-{theme_name}")
         await dlg.locator("input[value=loja]").locator("..").click()
         await dlg.get_by_role("button", name="Usar os marcados").click()

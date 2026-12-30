@@ -1,7 +1,7 @@
 """Dois padrões da família, lidos no styles.css, no keyboard-keys.js e no select-sheet.js:
 
 - «O contorno do foco só com o teclado»: o keyboard-keys.js
-  marca o jeito da última mexida no data-foco do <html>; o CSS só desenha o contorno com o teclado (também no foco que o
+  marca o jeito da última mexida no data-focus do <html>; o CSS só desenha o contorno com o teclado (também no foco que o
   restore_focus põe de volta depois de desenhar a tela), e nas linhas por dentro.
 - «Passar o mouse não pinta nada»: nenhum:hover pinta, fora as linhas da barra lateral (o X de uma conversa só aparece, não pinta).
 """
@@ -13,7 +13,7 @@ WWW = Path(__file__).resolve().parent.parent / "app" / "www"
 read = lambda name: (WWW / name).read_text(encoding="utf-8").replace("\r\n", "\n")
 
 CAN = {"cursor", "text-decoration", "text-decoration-line", "text-underline-offset", "opacity"}
-LATERAL = re.compile(r"^(\.side-link:hover, \.side-item:hover|\.side-nova:hover|\.side-todas:hover)$")
+LATERAL = re.compile(r"^(\.side-link:hover, \.side-item:hover|\.side-new:hover|\.side-all:hover)$")
 
 
 def hovers(css):
@@ -36,9 +36,9 @@ class Focus(unittest.TestCase):
     def test_o_contorno_so_com_o_teclado(self):
         css = read("styles.css")
         self.assertIn(":focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }", css)
-        self.assertIn('html:not([data-foco="teclado"]) :focus-visible,\nhtml:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !important; }', css)
-        self.assertRegex(css, r"\.linha:focus-visible, \.conv:focus-visible, \.conv-abrir:focus-visible, \.side-link:focus-visible[^{]*\{ outline-offset: -2px; \}")
-        self.assertIn('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
+        self.assertIn('html:not([data-focus="teclado"]) :focus-visible,\nhtml:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !important; }', css)
+        self.assertRegex(css, r"\.line:focus-visible, \.conv:focus-visible, \.conv-open:focus-visible, \.side-link:focus-visible[^{]*\{ outline-offset: -2px; \}")
+        self.assertIn('html[data-focus="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
 
 
 class Mouse(unittest.TestCase):

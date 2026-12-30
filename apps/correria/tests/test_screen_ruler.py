@@ -21,7 +21,7 @@ def goes(screen, tab=""):
 
 
 # o botão chega com os dados do Relatório; quando a régua derruba o servidor, ele não vem, e fica a tela do erro
-ORDER = """async () => { for (let n = 0; n < 60; n++) { const b = document.querySelector('#app .ordem-fim'); if (b) { b.click(); return; } await new Promise((r) => setTimeout(r, 50)); } }"""
+ORDER = """async () => { for (let n = 0; n < 60; n++) { const b = document.querySelector('#app .order-end'); if (b) { b.click(); return; } await new Promise((r) => setTimeout(r, 50)); } }"""
 SCREEN_LIST = [("Conversa", goes("conversa")), ("Agora", goes("agora")), ("Conversas", goes("conversas")), ("Rondas", goes("rondas")), ("Escolher a ronda", goes("ronda-escolha")), ("Quadros", goes("quadros")), ("Páginas vigiadas", lambda pg: (pg.evaluate(goes("paginas")), pg.evaluate("() => fetch('api/paginas').then(r => r.json()).then(r => { const C = window.CORRERIA_TESTE; C.S.pages = r; C.render(); }).catch(() => 0)"))), ("Assuntos acompanhados", lambda pg: (pg.evaluate(goes("assuntos")), pg.evaluate("() => fetch('api/assuntos').then(r => r.json()).then(r => { const C = window.CORRERIA_TESTE; C.S.topics = r; C.render(); }).catch(() => 0)"))), ("Relatório", goes("relatorio")), ("Mais", goes("mais")), ("Rádio", goes("radio")),
          ("Integrações", goes("opcoes", "apps")), ("WhatsApp", goes("opcoes", "whatsapp")), ("MCP", goes("opcoes", "mcp")), ("Dados", goes("opcoes", "dados")), ("Aparência", goes("opcoes", "aparencia")), ("Opções", goes("opcoes", "opcoes")), ("Sobre", goes("sobre")),
          ("Adicionar", lambda pg: (pg.evaluate(goes("agora")), pg.wait_for_timeout(300), pg.evaluate("() => document.querySelector('#app [data-a=\"adicionar\"]').click()"))),
@@ -91,9 +91,9 @@ class FamilyRuler(Base):
             json.dump(kept, f)
         S._write_screen("_", [{"id": f"c{i}", "titulo": t, "criada": at, "atualizada": at, "mensagens": [{"papel": "eu", "texto": t, "em": at}, {"papel": "ia", "texto": "Neste mês foram *R$ 612,30* em Mercado, em 7 compras.", "em": at, "app": "GerencIA"}]}
                              for i, t in enumerate(("Quanto gastei com mercado este mês?", "Qual é o melhor plano de celular para uma família com quatro pessoas?"))])
-        errors = Ruler(self.url, SCREEN_LIST, is_ready="#app .cab-bts, #lado", outside=["Ana", "Beto", "GerencIA"], accepted=[
-            (r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px"),
-            (r"^cortado: .*sl-nome", "a lista da barra do lado: o nome inteiro está na tela Conversas"),
+        errors = Ruler(self.url, SCREEN_LIST, is_ready="#app .header-bts, #sidebar", outside=["Ana", "Beto", "GerencIA"], accepted=[
+            (r"^toque: .*usage-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px"),
+            (r"^cortado: .*sl-name", "a lista da barra do lado: o nome inteiro está na tela Conversas"),
         ]).measure()
         self.assertEqual(errors, [], "\n" + "\n".join(errors))
 

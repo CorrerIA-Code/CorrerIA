@@ -100,12 +100,12 @@ class Page(Server):
         texto da página ou do servidor manda para o caminho antigo (Mais › Integrações, Mais › Opções)."""
         st, html = self.asks("GET", "/")
         self.assertEqual(st, 200)
-        menu = re.search(r'<nav id="maisMenu" aria-label="Mais">(.*?)</nav>', html, re.S).group(1)
+        menu = re.search(r'<nav id="more-menu" aria-label="Mais">(.*?)</nav>', html, re.S).group(1)
         self.assertEqual(re.findall(r'data-mais="(\w+)"', menu), ["lojas", "reposicao", "combustivel", "graficos", "relatorio", "config", "sobre"])
         self.assertEqual(re.findall(r'<span class="mb"><b>([^<]+)</b>', menu), ["Lojas", "Reposição", "Combustíveis", "Gráficos", "Relatório", "Configurações", "Sobre"])
         self.assertEqual(menu.count('class="h-ic"'), 7, "cada linha com o ícone no quadradinho")
         self.assertEqual(menu.count('class="chev"'), 7, "e a seta")
-        tabs = re.search(r'<div class="mais-abas" id="maisAbas" role="tablist" aria-label="Seções de Configurações">(.*?)</div>', html, re.S).group(1)
+        tabs = re.search(r'<div class="more-tab-row" id="more-tabs" role="tablist" aria-label="Seções de Configurações">(.*?)</div>', html, re.S).group(1)
         # A aba Casa
         self.assertEqual(re.findall(r'data-aba="(\w+)"', tabs), ["integracoes", "casa", "dados", "aparencia", "opcoes"])
         self.assertNotIn('data-mais="casa"', html)

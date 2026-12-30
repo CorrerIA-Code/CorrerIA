@@ -56,10 +56,10 @@ class TestTwoDevices(Screen):
     def test_cada_um_lanca_uma_coisa(self):
         self.open_(lancamentos=[wake_alarm("l1", "Padaria", 12)])
         self._raw("(T.openEntry(null, { tipo: 'despesa' }), true)")
-        self.type_in("#lf-valor", "5000")
+        self.type_in("#lf-value", "5000")
         self.fill_in("#lf-desc", "Farmácia")
         self.other("d.lancamentos.push({ id: 'x-beto', tipo: 'despesa', descricao: 'Mercado do Beto', valor: 80, categoria: '', conta: '', cartao: false, data: '2026-11-02', pago: true, obs: '' });")
-        self.click('.folha [data-a="lf-salvar"]:not([data-mais])')
+        self.click('.page-sheet [data-a="lf-salvar"]:not([data-mais])')
         self.assertIsNone(self.sheet(), "salvou na primeira vez")
         self.assertNotIn("aparelho", self.notice() or "")
         self.assertEqual(sorted(x["descricao"] for x in self.data()["lancamentos"]), ["Farmácia", "Mercado do Beto", "Padaria"])
@@ -70,7 +70,7 @@ class TestTwoDevices(Screen):
         self.edit("l1")
         self.other("d.lancamentos[0].valor = 333; d.lancamentos[0].categoria = 'c-saude';")
         self.fill_in("#lf-desc", "Dentista do Beto")
-        self.click('.folha [data-a="lf-salvar"]:not([data-mais])')
+        self.click('.page-sheet [data-a="lf-salvar"]:not([data-mais])')
         self.assertIsNone(self.sheet())
         l = self.entry("l1")
         self.assertEqual((l["descricao"], l["valor"], l["categoria"]), ("Dentista do Beto", 333, "c-saude"))
@@ -79,8 +79,8 @@ class TestTwoDevices(Screen):
         self.open_(lancamentos=[wake_alarm("l1", "Dentista", 300)])
         self.edit("l1")
         self.other("d.lancamentos[0].valor = 333; d.lancamentos[0].obs = 'com recibo';")
-        self.type_in("#lf-valor", "31000")
-        self.click('.folha [data-a="lf-salvar"]:not([data-mais])')
+        self.type_in("#lf-value", "31000")
+        self.click('.page-sheet [data-a="lf-salvar"]:not([data-mais])')
         self.assertEqual((self.entry("l1")["valor"], self.entry("l1")["obs"]), (310, "com recibo"))
 
     def test_um_apaga_o_que_o_outro_muda(self):
@@ -88,7 +88,7 @@ class TestTwoDevices(Screen):
         self.edit("l1")
         self.other("d.lancamentos = d.lancamentos.filter(l => l.id !== 'l1');")
         self.fill_in("#lf-desc", "Dentista do Beto")
-        self.click('.folha [data-a="lf-salvar"]:not([data-mais])')
+        self.click('.page-sheet [data-a="lf-salvar"]:not([data-mais])')
         self.assertEqual([x["descricao"] for x in self.data()["lancamentos"]], ["Dentista do Beto", "Luz"], "quem acabou de escrever não perde o que fez")
         self.other("d.lancamentos.find(l => l.id === 'l2').valor = 95;")
         self.save("d.lancamentos = d.lancamentos.filter(l => l.id !== 'l2');", "Lançamento apagado", True)
@@ -110,21 +110,21 @@ class TestTwoDevices(Screen):
 
     def test_os_dois_tocam_em_paguei_no_mesmo_fixo(self):
         self.open_(recorrencias=[LIGHT])
-        self.click('button.visto[data-id="v:r-luz:2026-11"]')
-        self.type_in("#pg-v", "18000")
+        self.click('button.watched[data-id="v:r-luz:2026-11"]')
+        self.type_in("#pay-v", "18000")
         self.other("""d.lancamentos.push({ id: 'x-beto', tipo: 'despesa', descricao: 'Luz', valor: 175, categoria: '', conta: 'k-ana', cartao: false, data: '2026-11-10', pago: true, obs: 'no app do banco',
             recorrencia: 'r-luz', competencia: '2026-11' });""")
-        self.click('.folha-pe [data-a="pg-ok"]')
+        self.click('.dialog-footer [data-a="pg-ok"]')
         ls = self.data()["lancamentos"]
         self.assertEqual([(x["id"], x["valor"], x["pago"]) for x in ls], [("x-beto", 180, True)], "a conta entra uma vez só no caixa")
 
     def test_os_dois_aplicam_no_mesmo_investimento(self):
         self.open_(investimentos=[CDB, TES])
         self._raw("(T.openInvest('i-cdb'), true)")
-        self.type_in("#ap-v", "10000")
-        self.click('.folha [data-a="ap-destino"][data-v="nenhum"]')
+        self.type_in("#apply-v", "10000")
+        self.click('.page-sheet [data-a="ap-destino"][data-v="nenhum"]')
         self.other("const i = d.investimentos.find(x => x.id === 'i-cdb'); i.valor = 1050; i.nome = 'CDB do Azul';")
-        self.click('.folha-pe [data-a="ap-ok"]')
+        self.click('.dialog-footer [data-a="ap-ok"]')
         self.assertIsNone(self.sheet())
         i = self.data()["investimentos"][0]
         self.assertEqual((i["valor"], i["nome"]), (1150, "CDB do Azul"), "R$ 50 dele e R$ 100 daqui")
@@ -132,19 +132,19 @@ class TestTwoDevices(Screen):
     def test_transferir_depois_de_o_outro_aplicar(self):
         self.open_(investimentos=[CDB, TES])
         self._raw("(T.openTransfer('i-cdb'), true)")
-        self.click('.folha [data-a="tr-tudo"]')
-        self.click('.folha [data-a="tr-para"][data-v="i-tes"]')
+        self.click('.page-sheet [data-a="tr-tudo"]')
+        self.click('.page-sheet [data-a="tr-para"][data-v="i-tes"]')
         self.other("d.investimentos.find(x => x.id === 'i-cdb').valor = 1050;")
-        self.click('.folha-pe [data-a="tr-ok"]')
+        self.click('.dialog-footer [data-a="tr-ok"]')
         self.assertIsNone(self.sheet())
         self.assertEqual([i["valor"] for i in self.data()["investimentos"]], [50, 1500], "o dinheiro do outro não some")
 
     def test_os_dois_ajustam_o_saldo(self):
         self.open_(lancamentos=[wake_alarm("l1", "Salário", 1000, tipo="receita", pago=True, data="2026-11-01")])
         self._raw("(T.openSetting(), true)")
-        self.type_in("#aj-v", "120000")
+        self.type_in("#adjust-v", "120000")
         self.other("d.lancamentos.push({ id: 'x-beto', tipo: 'receita', descricao: 'Ajuste de saldo', valor: 200, categoria: '', conta: '', cartao: false, data: '2026-11-02', pago: true, ajuste: true, obs: '' });")
-        self.click('.folha-pe [data-a="aj-ok"]')
+        self.click('.dialog-footer [data-a="aj-ok"]')
         self.assertIsNone(self.sheet())
         self.assertEqual(self.js("T.round2(T.cashBalance())"), 1200)
         self.assertEqual(len(self.data()["lancamentos"]), 2, "o ajuste do outro já deixou certo")
@@ -154,7 +154,7 @@ class TestTwoDevices(Screen):
         self._raw("(T.openBank('b-azul'), true)")
         self.wait()
         self.other("d.bancos[0].contas.push({ id: 'k-caio', pessoa: 'Caio', cartao: false, fechamento: 1, vencimento: 10 });")
-        self.fill_in("#b-nome", "Banco Azul Claro")
+        self.fill_in("#b-name", "Banco Azul Claro")
         self.click('[data-a="b-salvar"]:not([data-mais])')
         b = self.data()["bancos"][0]
         self.assertEqual((b["nome"], [k["id"] for k in b["contas"]]), ("Banco Azul Claro", ["k-ana", "k-beto", "k-caio"]))
@@ -175,13 +175,13 @@ class TestTwoDevices(Screen):
             T.api.save = async c => { n++; const d = await T.api.state(); d.lancamentos[0].valor++; await de(d); return de(c); };
             window.__volta = () => { T.api.save = de; }; return true; })()""")
         self.addCleanup(self._raw, "(window.__volta(), true)")
-        self.click('.folha [data-a="lf-salvar"]:not([data-mais])')
+        self.click('.page-sheet [data-a="lf-salvar"]:not([data-mais])')
         self.assertEqual(self.notice(), "Os dados mudaram em outro aparelho. Confira e tente de novo.")
         self.assertEqual(self._raw("window.__vezes()"), 4)
         self.assertEqual((self.sheet(), self.pg.input_value("#lf-desc")), ("Despesa", "Dentista do Beto"))
         self.assertEqual(self.entry("l1")["valor"], 304, "os dados do outro aparelho")
         self._raw("(window.__volta(), true)")
-        self.click('.folha [data-a="lf-salvar"]:not([data-mais])')
+        self.click('.page-sheet [data-a="lf-salvar"]:not([data-mais])')
         self.assertEqual(self.entry("l1")["descricao"], "Dentista do Beto")
 
     # ---- a mesma coisa feita nos dois aparelhos: vale uma vez (antes da 1.192.0, o segundo só avisava)
@@ -191,30 +191,30 @@ class TestTwoDevices(Screen):
     def test_os_dois_transferem_o_mesmo_dinheiro(self):
         self.open_(investimentos=[CDB, TES])
         self._raw("(T.openTransfer('i-cdb'), true)")
-        self.click('.folha [data-a="tr-tudo"]')
-        self.click('.folha [data-a="tr-para"][data-v="i-tes"]')
+        self.click('.page-sheet [data-a="tr-tudo"]')
+        self.click('.page-sheet [data-a="tr-para"][data-v="i-tes"]')
         self.other("d.investimentos[1].valor += d.investimentos[0].valor; d.investimentos[0].valor = 0;")
-        self.click('.folha-pe [data-a="tr-ok"]')
+        self.click('.dialog-footer [data-a="tr-ok"]')
         self.assertEqual((self.notice(), self.values()), (HAVE_CHANGED, [0, 1500]), "o dinheiro não se multiplica")
         self.assertEqual(self.sheet(), "Transferir de CDB Azul")
         self.assertIn("Tudo (R$ 0)", self.sheet_text(), "a janela mostra o que há agora")
-        self.click('.folha-pe [data-a="tr-ok"]')
+        self.click('.dialog-footer [data-a="tr-ok"]')
         self.assertIn("Passa do valor de hoje (R$ 0,00).", self.sheet_text())
         self.assertEqual(self.values(), [0, 1500])
 
     def test_transferir_do_que_o_outro_apagou(self):
         self.open_(investimentos=[CDB, TES])
         self._raw("(T.openTransfer('i-cdb'), true)")
-        self.type_in("#tr-v", "20000")
-        self.click('.folha [data-a="tr-para"][data-v="i-tes"]')
+        self.type_in("#transfer-v", "20000")
+        self.click('.page-sheet [data-a="tr-para"][data-v="i-tes"]')
         self.other("d.investimentos = d.investimentos.filter(i => i.id !== 'i-tes');")
-        self.click('.folha-pe [data-a="tr-ok"]')
+        self.click('.dialog-footer [data-a="tr-ok"]')
         self.assertEqual((self.notice(), self.values(), self.sheet()), (HAVE_CHANGED, [1000], "Transferir de CDB Azul"), "o destino sumiu: escolhe outro")
         self.other("d.investimentos = [];")
         self._raw("(T.S.d.investimentos.push(a), true)", TES)  # a tela de antes
-        self.click('.folha [data-a="tr-apagar"][data-v=""]') if self.account('.folha [data-a="tr-apagar"]') else None
+        self.click('.page-sheet [data-a="tr-apagar"][data-v=""]') if self.account('.page-sheet [data-a="tr-apagar"]') else None
         self._raw("(T.TR.para = 'i-tes', true)")
-        self.click('.folha-pe [data-a="tr-ok"]')
+        self.click('.dialog-footer [data-a="tr-ok"]')
         self.assertEqual((self.notice(), self.values(), self.sheet()), (GONE, [], None))
 
     def test_o_mesmo_aporte_confirmado_nos_dois(self):
@@ -224,18 +224,18 @@ class TestTwoDevices(Screen):
 
         def i_applied():
             self._raw("(T.openPay('v:r-apo:2026-11'), true)")
-            return '.folha-pe [data-a="pg-ok"]'
+            return '.dialog-footer [data-a="pg-ok"]'
 
         def ledger_entry():
             self.edit("v:r-apo:2026-11")
             self._raw("(Object.assign(T.LF, { pago: true, investimento: 'i-cdb' }), T.renderSheet(), true)")
-            return '.folha [data-a="lf-salvar"]:not([data-mais])'
+            return '.page-sheet [data-a="lf-salvar"]:not([data-mais])'
 
         def apply():
             self._raw("(T.openInvest('i-cdb'), true)")
-            self.type_in("#ap-v", "30000")
+            self.type_in("#apply-v", "30000")
             self.assertEqual(self._raw("T.AP.destino"), "v:r-apo:2026-11")
-            return '.folha-pe [data-a="ap-ok"]'
+            return '.dialog-footer [data-a="ap-ok"]'
         for opens in (i_applied, ledger_entry, apply):
             with self.subTest(opens.__name__):
                 self.open_(investimentos=[CDB, TES], recorrencias=[CONTRIBUTION])
@@ -248,31 +248,31 @@ class TestTwoDevices(Screen):
     def test_aplicar_no_que_o_outro_apagou(self):
         self.open_(investimentos=[CDB, TES], recorrencias=[CONTRIBUTION])
         self._raw("(T.openInvest('i-cdb'), true)")
-        self.type_in("#ap-v", "10000")
+        self.type_in("#apply-v", "10000")
         self.other("d.investimentos = d.investimentos.filter(i => i.id !== 'i-cdb');")
-        self.click('.folha-pe [data-a="ap-ok"]')
+        self.click('.dialog-footer [data-a="ap-ok"]')
         self.assertEqual((self.notice(), self.sheet(), self.values(), self.data()["lancamentos"]), (GONE, None, [500], []), "o investimento não volta")
         # no Apliquei, a janela fica: dá para escolher outro investimento
         self.open_(investimentos=[CDB, TES], recorrencias=[CONTRIBUTION])
         self._raw("(T.openPay('v:r-apo:2026-11'), true)")
         self.other("d.investimentos = d.investimentos.filter(i => i.id !== 'i-cdb');")
-        self.click('.folha-pe [data-a="pg-ok"]')
+        self.click('.dialog-footer [data-a="pg-ok"]')
         self.assertEqual((self.notice(), self.sheet(), self.values(), self.data()["lancamentos"]), (GONE, "Confirmar aporte", [500], []))
 
     def test_os_dois_dizem_quanto_tem_agora(self):
         """O total novo, visto no app do banco pelos dois: o aporte é a diferença para o que já está lançado."""
         self.open_(investimentos=[CDB, TES])
         self._raw("(T.openInvest('i-cdb'), true)")
-        self.click('.folha [data-a="ap-modo"][data-v="total"]')
-        self.type_in("#ap-v", "150000")
+        self.click('.page-sheet [data-a="ap-modo"][data-v="total"]')
+        self.type_in("#apply-v", "150000")
         self.other("d.investimentos[0].valor = 1400;")
-        self.click('.folha-pe [data-a="ap-ok"]')
+        self.click('.dialog-footer [data-a="ap-ok"]')
         self.assertEqual((self.values(), [x["valor"] for x in self.data()["lancamentos"]]), ([1500, 500], [100]))
         self._raw("(T.openInvest('i-cdb'), true)")
-        self.click('.folha [data-a="ap-modo"][data-v="total"]')
-        self.type_in("#ap-v", "160000")
+        self.click('.page-sheet [data-a="ap-modo"][data-v="total"]')
+        self.type_in("#apply-v", "160000")
         self.other("d.investimentos[0].valor = 1600;")
-        self.click('.folha-pe [data-a="ap-ok"]')
+        self.click('.dialog-footer [data-a="ap-ok"]')
         self.assertEqual((self.notice(), self.values(), len(self.data()["lancamentos"])), (HAVE_CHANGED, [1600, 500], 1), "o outro já tinha posto")
 
     def check(self, items=(), invs=()):
@@ -286,25 +286,25 @@ class TestTwoDevices(Screen):
         self.open_()
         self.check([read_data("Feira", 40), read_data("Pão", 12)])
         self.other(fair + bread)
-        self.click('.folha-pe [data-a="ia-salvar"]')
+        self.click('.dialog-footer [data-a="ia-salvar"]')
         self.assertEqual((self.notice(), self.sheet(), len(self.data()["lancamentos"])), (DONE, None, 2), "tudo já estava lá")
         # só uma das linhas: as outras continuam marcadas, e ela mostra que já foi lançada
         self.open_()
         self.check([read_data("Feira", 40), read_data("Pão", 12)])
         self.other(fair)
-        self.click('.folha-pe [data-a="ia-salvar"]')
+        self.click('.dialog-footer [data-a="ia-salvar"]')
         self.assertEqual((self.notice(), len(self.data()["lancamentos"])), (HAVE_CHANGED, 1))
         self.assertEqual(self._raw("T.AIS.itens.map(i => [i.marcado, i.dup])"), [[False, True], [True, False]])
-        self.assertEqual(self.account('.folha .ia-item.off'), 1, "a janela já mostra")
-        self.click('.folha-pe [data-a="ia-salvar"]')
+        self.assertEqual(self.account('.page-sheet .ai-item.off'), 1, "a janela já mostra")
+        self.click('.dialog-footer [data-a="ia-salvar"]')
         self.assertEqual(sorted(x["descricao"] for x in self.data()["lancamentos"]), ["Feira", "Pão"])
         # quem marca de novo quer lançar mesmo assim
         self.open_()
         self.check([read_data("Feira", 40), read_data("Pão", 12)])
         self.other(fair)
-        self.click('.folha-pe [data-a="ia-salvar"]')
-        self.click('.folha [data-a="ia-marca"]')
-        self.click('.folha-pe [data-a="ia-salvar"]')
+        self.click('.dialog-footer [data-a="ia-salvar"]')
+        self.click('.page-sheet [data-a="ia-marca"]')
+        self.click('.dialog-footer [data-a="ia-salvar"]')
         self.assertEqual(sorted(x["descricao"] for x in self.data()["lancamentos"]), ["Feira", "Feira", "Pão"])
 
     def test_o_que_a_ia_leu_e_vai_para_o_fixo(self):
@@ -313,20 +313,20 @@ class TestTwoDevices(Screen):
         self._raw("(Object.assign(T.AIS.itens[0], { fixo: 'r-luz', fixoNome: 'Luz', fixoMes: '2026-11' }), true)")
         self.other("""d.lancamentos.push({ id: 'x-beto', tipo: 'despesa', descricao: 'Luz', valor: 180, categoria: '', conta: 'k-ana', cartao: false, data: '2026-11-10', pago: true, obs: '',
             recorrencia: 'r-luz', competencia: '2026-11' });""")
-        self.click('.folha-pe [data-a="ia-salvar"]')
+        self.click('.dialog-footer [data-a="ia-salvar"]')
         self.assertEqual((self.notice(), self.sheet(), len(self.data()["lancamentos"])), (DONE, None, 1))
 
     def test_o_investimento_que_a_ia_leu_nos_dois(self):
         self.open_(investimentos=[CDB])
         self.check(invs=[inv_read("CDB Azul", contribution=200, existing="i-cdb"), inv_read("LCA Azul", value=700)])
         self.other("d.investimentos[0].valor = 1200; d.investimentos.push(Object.assign({}, d.investimentos[0], { id: 'x-lca', nome: 'LCA Azul', valor: 700 }));")
-        self.click('.folha-pe [data-a="ia-salvar"]')
+        self.click('.dialog-footer [data-a="ia-salvar"]')
         self.assertEqual((self.notice(), self.sheet(), self.values()), (DONE, None, [1200, 700]))
         # o saldo lido por inteiro não soma: pode gravar de novo
         self.open_(investimentos=[CDB])
         self.check(invs=[inv_read("CDB Azul", value=1250, existing="i-cdb")])
         self.other("d.investimentos[0].valor = 1200;")
-        self.click('.folha-pe [data-a="ia-salvar"]')
+        self.click('.dialog-footer [data-a="ia-salvar"]')
         self.assertEqual((self.sheet(), self.values()), (None, [1250]))
 
     def test_a_conversa_confirmada_nos_dois(self):
@@ -358,12 +358,12 @@ class TestTwoDevices(Screen):
                 self.open_(recorrencias=[recurring])
                 self._raw("(T.S.dicas = { dicas: [a], assinaturas: [] }, T.openYearlyTip('d1'), true)", hint)
                 self.other(other)
-                self.click('.folha-pe [data-a="da-ok"]')
+                self.click('.dialog-footer [data-a="da-ok"]')
                 self.assertEqual((self.notice(), self.sheet(), [r["id"] for r in self.data()["recorrencias"]]), (notice, None, they_stay))
         # um anual do mesmo nome que já havia antes não impede
         self.open_(recorrencias=[recurring, dict(recurring, id="r-velho", freq="anual", inicio="2024-03", fim="2025-02")])
         self._raw("(T.S.dicas = { dicas: [a], assinaturas: [] }, T.openYearlyTip('d1'), true)", hint)
-        self.click('.folha-pe [data-a="da-ok"]')
+        self.click('.dialog-footer [data-a="da-ok"]')
         self.assertEqual((self.notice(), len(self.data()["recorrencias"])), ("Pronto: agora é anual", 3))
 
     def test_o_que_o_outro_tirou_de_dentro_nao_volta(self):
@@ -372,7 +372,7 @@ class TestTwoDevices(Screen):
         self._raw("(T.openBank('b-azul'), true)")
         self.wait()
         self.other("d.bancos[0].contas = d.bancos[0].contas.filter(c => c.id !== 'k-beto');")
-        self.fill_in("#b-nome", "Banco Azul Claro")
+        self.fill_in("#b-name", "Banco Azul Claro")
         self.click('[data-a="b-salvar"]:not([data-mais])')
         b = self.data()["bancos"][0]
         self.assertEqual((b["nome"], [k["id"] for k in b["contas"]]), ("Banco Azul Claro", ["k-ana"]))

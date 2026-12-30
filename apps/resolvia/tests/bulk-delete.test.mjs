@@ -112,11 +112,11 @@ describe("2.154.0: o Apagar do Selecionar", () => {
 
   it("o botão: na lista que apaga, Apagar, Mover e Alterar lado a lado; em Tarefas, Apagar e Alterar", () => {
     // Os botões são os mesmos nas duas telas, cada um escrito uma vez só; a lista também tem o Mover
-    assert.match(src, /_renderSelDelete\(\) \{\n\s*return html`<button class="btn outline danger sel-apagar" \?disabled=\$\{!this\._deletables\(\)\.length\} @click=\$\{\(\) => this\._confirmDeleteSel\(\)\}>\$\{icon\("trash"\)\}Apagar<\/button>`/);
-    assert.match(src, /<div class="sel-bar \$\{\["dois", "tres", "dois quatro"\]\[Number\(canDelete\) \+ Number\(this\._splitOn\(\)\)\]\}">\n\s*\$\{canDelete \? this\._renderSelDelete\(\) : nothing\}\n\s*<button class="btn outline" [^\n]*Mover<\/button>\n\s*\$\{this\._renderSelSplit\(\)\}\n\s*\$\{this\._renderSelUpdate\(\)\}/);
-    assert.match(src, /<div class="sel-bar \$\{this\._splitOn\(\) \? "tres" : "dois"\}">\$\{this\._renderSelDelete\(\)\}\$\{this\._renderSelSplit\(\)\}\$\{this\._renderSelUpdate\(\)\}<\/div>/);
+    assert.match(src, /_renderSelDelete\(\) \{\n\s*return html`<button class="btn outline danger sel-delete" \?disabled=\$\{!this\._deletables\(\)\.length\} @click=\$\{\(\) => this\._confirmDeleteSel\(\)\}>\$\{icon\("trash"\)\}Apagar<\/button>`/);
+    assert.match(src, /<div class="sel-bar \$\{\["two-cols", "three-cols", "two-cols four-cols"\]\[Number\(canDelete\) \+ Number\(this\._splitOn\(\)\)\]\}">\n\s*\$\{canDelete \? this\._renderSelDelete\(\) : nothing\}\n\s*<button class="btn outline" [^\n]*Mover<\/button>\n\s*\$\{this\._renderSelSplit\(\)\}\n\s*\$\{this\._renderSelUpdate\(\)\}/);
+    assert.match(src, /<div class="sel-bar \$\{this\._splitOn\(\) \? "three-cols" : "two-cols"\}">\$\{this\._renderSelDelete\(\)\}\$\{this\._renderSelSplit\(\)\}\$\{this\._renderSelUpdate\(\)\}<\/div>/);
     // A barra é a do search.js, igual nos três: com fundo, encostada na de baixo
   const search = readFileSync(new URL("../frontend/src/shared/search.js", import.meta.url), "utf8");
-  assert.match(search, /\.sel-bar\.tres \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
+  assert.match(search, /\.sel-bar\.three-cols \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
   });
 });

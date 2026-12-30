@@ -54,9 +54,9 @@ async def main():
               T.state.lojas.adicionar.push({nome: 'Mercado Azul', site: 'https://velho.exemplo'});
               r.push(T.saveSite('merc-azul', 'mercados', '@mercado.azul'), T.state.lojas.adicionar.filter((a) => a.nome === 'Mercado Azul').map((a) => a.site + '|' + a.categoria));
               T.state.lojas.adicionar = T.state.lojas.adicionar.filter((a) => a.nome !== 'Mercado Azul');
-              T.goTo('mais', 'lojas'); const b = document.createElement('button'); b.dataset.clube = 'merc-azul'; document.getElementById('lojasCats').appendChild(b);
+              T.goTo('mais', 'lojas'); const b = document.createElement('button'); b.dataset.clube = 'merc-azul'; document.getElementById('stores-cats').appendChild(b);
               b.click(); r.push(T.state.clubes.indexOf('merc-azul') >= 0);
-              const b2 = document.createElement('button'); b2.dataset.clube = 'merc-azul'; document.getElementById('lojasCats').appendChild(b2); b2.click(); r.push(T.state.clubes.indexOf('merc-azul') >= 0);
+              const b2 = document.createElement('button'); b2.dataset.clube = 'merc-azul'; document.getElementById('stores-cats').appendChild(b2); b2.click(); r.push(T.state.clubes.indexOf('merc-azul') >= 0);
               T.goTo('lista'); return r; }""")
             check(r[0] is True and r[1] == ["https://www.instagram.com/mercado.azul/|mercados"], f"o site salvo de novo pelo @ ({r[:2]})")
             check(r[2] is True and r[3] is False, f"o preço de clube ligado e desligado ({r[2:]})")
@@ -66,7 +66,7 @@ async def main():
               R['PUT api/config'] = {ok: true, j: {config: {rev: 1}}};
               T.matters([{produto: 'Arroz de Exemplo', compras: ['2026-10-15']}]); r.push(msg());
               T.matters({lista: ['Café de Exemplo', 'Pão de Exemplo', {produto: 'Arroz de Exemplo', compras: ['2026-10-20', '2026-10-25']}]}); r.push(msg());
-              const inp = document.getElementById('impArq'); inp.dispatchEvent(new Event('change'));
+              const inp = document.getElementById('imp-file'); inp.dispatchEvent(new Event('change'));
               const xl = (n) => { const dt = new DataTransfer(); dt.items.add(new File(['PK'], n, {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); inp.files = dt.files; inp.dispatchEvent(new Event('change')); };
               R['POST api/importar/planilha'] = {ok: false, j: {}}; xl('lista.xlsx'); await dorme(150); r.push(msg());
               R['POST api/importar/planilha'] = {ok: true, j: {lista: [{produto: 'Feijão de Exemplo'}]}}; xl('lista.xlsx'); await dorme(400); r.push(msg());
@@ -78,18 +78,18 @@ async def main():
             check(r[4] == "No Home Assistant, a planilha do Exportar volta para a lista.", f"a planilha fora do add-on ({r[4]})")
 
             # -- o Onde: o CEP incompleto e sem tipo de loja
-            r = await pg.evaluate("""() => { const T = ECO_T, r = [], f = document.getElementById('ondeForm'), cep = document.getElementById('cep'), c0 = cep.value;
-              T.openMore('config', 'casa'); cep.value = '8920'; f.requestSubmit(); r.push(document.getElementById('ondeMsg').textContent);
-              cep.value = c0; cep.dispatchEvent(new Event('change')); r.push(document.getElementById('ondeMsg').textContent);
+            r = await pg.evaluate("""() => { const T = ECO_T, r = [], f = document.getElementById('where-form'), cep = document.getElementById('cep'), c0 = cep.value;
+              T.openMore('config', 'casa'); cep.value = '8920'; f.requestSubmit(); r.push(document.getElementById('where-msg').textContent);
+              cep.value = c0; cep.dispatchEvent(new Event('change')); r.push(document.getElementById('where-msg').textContent);
               const c0s = T.state.categorias.slice(), marc = () => [...document.querySelectorAll('#catsCfg .pick[aria-pressed="true"]:not([data-v="postos"])')];
               for (let i = 0; i < 10 && marc().length > 1; i++) marc()[0].click();
-              marc()[0].click(); r.push(document.getElementById('ondeMsg').textContent, marc().length, T.state.categorias.length);
+              marc()[0].click(); r.push(document.getElementById('where-msg').textContent, marc().length, T.state.categorias.length);
               T.state.categorias = c0s; T.save(false); T.everything(); T.goTo('lista'); return r; }""")
             # Sem o Salvar, o CEP pela metade avisa e o último tipo não sai
             check(r == ["Digite os 8 números do CEP.", "", "Marque pelo menos um tipo de loja.", 1, 1], f"o Onde ({r})")
 
             # -- o Buscar de um item e a busca em andamento
-            r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = [], m = () => document.getElementById('buscaMsg').textContent; await quieto();
+            r = await pg.evaluate("""async () => { const T = ECO_T, t = document.getElementById('toast'), r = [], m = () => document.getElementById('search-msg').textContent; await quieto();
               const c0 = T.state.cep; T.state.cep = ''; T.searchPrice('Arroz de Exemplo'); r.push(T.ui.maisTela); T.state.cep = c0; T.goTo('lista');
               R['GET api/busca'] = {ok: true, j: {rodando: false}};
               const e = () => (T.SEARCH_IT[T.norm('Arroz de Exemplo')] || {});

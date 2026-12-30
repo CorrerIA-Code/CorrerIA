@@ -379,15 +379,15 @@ const partColor = (x) => x.color || PART[x.key] || "var(--a)";
 /** A chart of the page: the whole split in parts, then a row per part (name, number, bar; the share in Por prazo). */
 function chartHtml(c) {
   const head = `<h3><span class="hic">${svg(CHART_IC[c.title])}</span>${esc(c.title)}</h3>`;
-  if (c.ainda) return `<section class="g">${head}<p class="ainda">${esc(c.ainda)}</p></section>`;
-  const signal = c.frase ? `<p class="sinal ${c.sinal}">${esc(c.frase)}</p>` : "";
+  if (c.ainda) return `<section class="g">${head}<p class="still">${esc(c.ainda)}</p></section>`;
+  const signal = c.frase ? `<p class="sign ${c.sinal}">${esc(c.frase)}</p>` : "";
   const foot = c.foot ? `<p class="gpe">${esc(c.foot)}</p>` : "";
   if (c.kind === "linha") {
     const { top, pts } = rowPoints(c.serie, 300, 90);
     const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-    return `<section class="g">${head}${signal}<div class="linha ${c.sinal}" role="img" aria-label="Atrasados por dia: ${esc(c.serie.map((p) => `${short(p.dia)} ${p.n}`).join(", "))}"><span class="max">${top}</span>` +
-      `<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><polygon class="area" points="0,90 ${line} 300,90"/><polyline class="traco" points="${line}"/></svg></div>` +
-      `<div class="eixo"><span>${short(c.serie[0].dia)}</span><span>Hoje</span></div>${foot}</section>`;
+    return `<section class="g">${head}${signal}<div class="line ${c.sinal}" role="img" aria-label="Atrasados por dia: ${esc(c.serie.map((p) => `${short(p.dia)} ${p.n}`).join(", "))}"><span class="max">${top}</span>` +
+      `<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><polygon class="area" points="0,90 ${line} 300,90"/><polyline class="dash" points="${line}"/></svg></div>` +
+      `<div class="axis"><span>${short(c.serie[0].dia)}</span><span>Hoje</span></div>${foot}</section>`;
   }
   if (c.kind === "colunas") {
     const top = Math.max(1, ...c.serie.map((x) => Math.max(x.criadas, x.feitas)));
@@ -413,53 +413,53 @@ function chartHtml(c) {
 }
 
 /** The mark of CorrerIA Code (as in Mais › Sobre): the lightning in the tilted square, the name and what it does. */
-const BRAND = `<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M${ZAP.map((p) => p.join(" ")).join("L")}Z"/></svg></span>` +
-  `<span><b class="nome">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>`;
+const BRAND = `<footer class="brand-mark"><span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M${ZAP.map((p) => p.join(" ")).join("L")}Z"/></svg></span>` +
+  `<span><b class="name">Correr<i>IA</i> Code</b><small>desenvolvimento de softwares</small></span></footer>`;
 
 /**
  * Inside the app, the report has the letters of the app, by the name it loads them (frontend/src/core/fonts.js: with the name of the page, the
  * titles and the numbers came out in the wide letter of the system), and its text and its grays.
  */
 const appFont = (css) => css.replaceAll('"Barlow Condensed",Barlow', '"RV Barlow Condensed","RV Barlow"').replaceAll(" Barlow,sans-serif", ' "RV Barlow",sans-serif');
-const DO_APP = "--bg:var(--rv-bg);--card:var(--rv-surface);--fg:var(--rv-text);--mut:var(--rv-muted);--linha:var(--rv-line);--linha2:var(--rv-surface-2);--borda:var(--rv-line-strong);--late:var(--rv-late);--late-t:var(--rv-late-ink);--at:var(--rv-accent-ink)";
+const DO_APP = "--bg:var(--rv-bg);--card:var(--rv-surface);--fg:var(--rv-text);--mut:var(--rv-muted);--rule-line:var(--rv-line);--rule-line-2:var(--rv-surface-2);--border:var(--rv-line-strong);--late:var(--rv-late);--late-t:var(--rv-late-ink);--at:var(--rv-accent-ink)";
 
 /**
  * The look of the report (the header, the counts, the charts, the lists and the mark), the same on the page and on the screen of the app (the report
  * is a screen of the app, the part of the page inside it). 18 px entre os blocos, como em toda tela. Os quatro números numa linha só ou dois e dois,
  * nunca três e um sozinho (654 px = 4 × 150 + 3 × 18; abaixo disso, a coluna vale metade).
  */
-const CSS = `.cab{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--linha);border-left:6px solid var(--a);border-radius:16px;padding:16px 18px;margin-bottom:18px}
-.cab .ic{width:52px;height:52px;flex:none;color:var(--fg)}
-.cab .app{font:600 13.5px/1.2 Barlow,sans-serif;color:var(--mut)}
-.cab .app .wm{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);letter-spacing:.01em}
-.cab .app .wm b{color:var(--at)}
-.cab h1{font:700 34px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0 4px;letter-spacing:-.01em}
-.cab p{margin:0;color:var(--mut);font-size:13.5px}
-.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(150px,(654px - 100%)*999,50% - 9px),1fr));gap:18px;margin-top:18px}
-.resumo div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
-.resumo b{grid-column:1/-1;display:block;font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
-.resumo .late b{color:var(--late)}
-.resumo .late .hic{--c:var(--late)}
-.resumo .rt{min-width:0;font-size:14px;font-weight:600;line-height:1.2;color:var(--fg);overflow-wrap:anywhere}
-section{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:6px 16px 10px;margin-top:18px}
+const CSS = `.header{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--rule-line);border-left:6px solid var(--a);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.header .ic{width:52px;height:52px;flex:none;color:var(--fg)}
+.header .app{font:600 13.5px/1.2 Barlow,sans-serif;color:var(--mut)}
+.header .app .wm{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);letter-spacing:.01em}
+.header .app .wm b{color:var(--at)}
+.header h1{font:700 34px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0 4px;letter-spacing:-.01em}
+.header p{margin:0;color:var(--mut);font-size:13.5px}
+.overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(150px,(654px - 100%)*999,50% - 9px),1fr));gap:18px;margin-top:18px}
+.overview div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--rule-line);border-radius:12px;padding:10px 12px}
+.overview b{grid-column:1/-1;display:block;font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.overview .late b{color:var(--late)}
+.overview .late .hic{--c:var(--late)}
+.overview .rt{min-width:0;font-size:14px;font-weight:600;line-height:1.2;color:var(--fg);overflow-wrap:anywhere}
+section{background:var(--card);border:1px solid var(--rule-line);border-radius:16px;padding:6px 16px 10px;margin-top:18px}
 h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;border-bottom:2px solid var(--a);padding:8px 0 6px;margin:0 0 4px}
 h2 span{font:700 20px/1.2 "Barlow Condensed",Barlow,sans-serif}
 h2 small{color:var(--mut);font-size:13px;font-weight:400}
 table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:9px 6px;border-bottom:1px solid var(--linha2);vertical-align:top;overflow-wrap:anywhere}
+td{padding:9px 6px;border-bottom:1px solid var(--rule-line-2);vertical-align:top;overflow-wrap:anywhere}
 tr:last-child td{border-bottom:0}
 td small{display:block;color:var(--mut);font-size:13px}
 .ck{width:26px;padding-right:0}
-.ck::before{content:"";display:block;width:16px;height:16px;margin-top:2px;border:2px solid var(--borda);border-radius:5px}
+.ck::before{content:"";display:block;width:16px;height:16px;margin-top:2px;border:2px solid var(--border);border-radius:5px}
 .n{text-align:right;white-space:nowrap;font-size:13.5px}
 .n.late{color:var(--late);font-weight:600}
 .pts{color:var(--pts)!important;font-weight:600}
 /* 2.177.0 (o nome principal sai inteiro): no celular, o prazo fica ao lado do nome quando cabe; senão, desce, à direita (um link no nome punha os prazos para fora da tela) */
-@media (max-width:480px){table,tbody{display:block}tr{display:flex;flex-wrap:wrap;justify-content:flex-end;row-gap:2px;padding:9px 0;border-bottom:1px solid var(--linha2)}tr:last-child{border-bottom:0}td{display:block;padding:0 6px;border-bottom:0}.ck{flex:none}td:nth-child(2){flex:1;flex-basis:min-content;min-width:0;max-width:calc(100% - 26px);overflow-wrap:break-word}td:nth-child(2) small{contain:inline-size}}
-.mut,.vazio{color:var(--mut)}
-.vazio{margin:10px 0}
-.graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px;align-items:stretch}
-.graficos section{margin:0;padding:12px 16px}
+@media (max-width:480px){table,tbody{display:block}tr{display:flex;flex-wrap:wrap;justify-content:flex-end;row-gap:2px;padding:9px 0;border-bottom:1px solid var(--rule-line-2)}tr:last-child{border-bottom:0}td{display:block;padding:0 6px;border-bottom:0}.ck{flex:none}td:nth-child(2){flex:1;flex-basis:min-content;min-width:0;max-width:calc(100% - 26px);overflow-wrap:break-word}td:nth-child(2) small{contain:inline-size}}
+.mut,.empty-text{color:var(--mut)}
+.empty-text{margin:10px 0}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px;align-items:stretch}
+.charts section{margin:0;padding:12px 16px}
 .g h3{display:flex;align-items:center;gap:10px;font:700 20px/1.2 "Barlow Condensed",Barlow,sans-serif;margin:2px 0 10px}
 .hic{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--c,var(--a)) 22%,transparent);color:var(--fg)}
 .hic .i{width:17px;height:17px}
@@ -474,7 +474,7 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 .nm b{max-width:100%;min-width:0;font-size:15px;font-weight:600;overflow-wrap:break-word}
 .nm small{max-width:100%;min-width:0;color:var(--mut);font-size:13px}
 .v{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
-.bar{grid-column:1/-1;height:7px;border-radius:4px;background:var(--linha2);overflow:hidden}
+.bar{grid-column:1/-1;height:7px;border-radius:4px;background:var(--rule-line-2);overflow:hidden}
 .gl.pct .bar{grid-column:1/2}
 .bar i{display:block;height:100%;border-radius:4px}
 .p{font-size:12px;line-height:1;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
@@ -482,21 +482,21 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 .gpe b{color:var(--fg);font-weight:600}
 .gpe.lead{margin:0 0 4px}
 .gl.late small{color:var(--late)}
-.sinal{margin:0 0 10px;padding:7px 10px;border-radius:10px;font-size:13.5px;font-weight:600;line-height:1.35;background:var(--linha2);color:var(--mut)}
-.sinal.ruim{background:color-mix(in srgb,var(--late) 12%,transparent);color:var(--late-t)}
-.sinal.bom{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok-t)}
-.ainda{margin:4px 0 8px;color:var(--mut);font-size:14px}
+.sign{margin:0 0 10px;padding:7px 10px;border-radius:10px;font-size:13.5px;font-weight:600;line-height:1.35;background:var(--rule-line-2);color:var(--mut)}
+.sign.ruim{background:color-mix(in srgb,var(--late) 12%,transparent);color:var(--late-t)}
+.sign.bom{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok-t)}
+.still{margin:4px 0 8px;color:var(--mut);font-size:14px}
 .bar.duo{display:flex}
 .bar.duo i{border-radius:0}
-.linha{position:relative;height:110px;padding-top:16px;border-bottom:1px solid var(--linha);--c:var(--g1)}
-.linha.ruim{--c:var(--late)}
-.linha.bom{--c:var(--ok)}
-.linha svg{display:block;width:100%;height:100%;overflow:visible}
-.linha .traco{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.linha .area{fill:var(--c);opacity:.12}
-.linha .max{position:absolute;top:0;left:0;font-size:12px;line-height:16px;color:var(--mut)}
-.eixo{display:flex;justify-content:space-between;margin:6px 0 2px;font-size:12px;color:var(--mut)}
-.cols{display:flex;gap:6px;height:120px;border-bottom:1px solid var(--linha);margin-bottom:26px}
+.line{position:relative;height:110px;padding-top:16px;border-bottom:1px solid var(--rule-line);--c:var(--g1)}
+.line.ruim{--c:var(--late)}
+.line.bom{--c:var(--ok)}
+.line svg{display:block;width:100%;height:100%;overflow:visible}
+.line .dash{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.line .area{fill:var(--c);opacity:.12}
+.line .max{position:absolute;top:0;left:0;font-size:12px;line-height:16px;color:var(--mut)}
+.axis{display:flex;justify-content:space-between;margin:6px 0 2px;font-size:12px;color:var(--mut)}
+.cols{display:flex;gap:6px;height:120px;border-bottom:1px solid var(--rule-line);margin-bottom:26px}
 .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
 .cb{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px}
 .cb i{display:block;flex:0 1 12px;min-width:4px;border-radius:4px 4px 0 0}
@@ -505,12 +505,12 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .leg i{display:block;width:10px;height:10px;border-radius:3px}
 .leg b{color:var(--fg)}
-.marca{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--linha)}
-.raio{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:var(--a);transform:rotate(-8deg);box-shadow:0 8px 18px -10px var(--a)}
-.raio svg{width:19px;height:19px;fill:#1a1210}
-.marca .nome{display:block;font:700 20px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg)}
-.marca .nome i{font-style:normal;color:var(--at)}
-.marca small{display:block;margin-top:4px;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}`;
+.brand-mark{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule-line)}
+.bolt{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:var(--a);transform:rotate(-8deg);box-shadow:0 8px 18px -10px var(--a)}
+.bolt svg{width:19px;height:19px;fill:#1a1210}
+.brand-mark .name{display:block;font:700 20px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg)}
+.brand-mark .name i{font-style:normal;color:var(--at)}
+.brand-mark small{display:block;margin-top:4px;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}`;
 
 /**
  * The page (HTML): a header with the app, what the report is, when and which lists; the choice of the lists and Baixar PDF (not on paper); the
@@ -546,15 +546,15 @@ export function reportHtml(rep, { tema: themeName = null, cor: color = "#ff8a65"
       )
       .join("");
     const sub = [s.owner ? `de ${s.owner}` : "", plural(s.rows.length, "pendente", "pendentes"), s.late ? `${s.late} ${s.late === 1 ? "atrasado" : "atrasados"}` : ""].filter(Boolean).join(" · ");
-    return `<section><h2><span><span class="hic"${s.color ? ` style="--c:${esc(s.color)}"` : ""}>${svg("list-todo")}</span>${esc(s.name)}</span><small>${esc(sub)}</small></h2>${s.rows.length ? `<table><tbody>${rows}</tbody></table>` : `<p class="vazio">Nada pendente nesta lista.</p>`}</section>`;
+    return `<section><h2><span><span class="hic"${s.color ? ` style="--c:${esc(s.color)}"` : ""}>${svg("list-todo")}</span>${esc(s.name)}</span><small>${esc(sub)}</small></h2>${s.rows.length ? `<table><tbody>${rows}</tbody></table>` : `<p class="empty-text">Nada pendente nesta lista.</p>`}</section>`;
   };
-  const light = "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;--linha2:#eef1f4;--borda:#d6dbe2;--late:#d92d20;--late-t:#b42318;--pts:#7d5600;--today:#f59e0b;--ext:#4f46e5;--g1:#7b8590;--g2:#aab3bd;--g3:#d5dbe2;--ok:#1a7f37;--ok-t:#166c2f;--at:" + inkOf(accent);
-  const darkTone = "--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;--linha2:#1f2732;--borda:#334051;--late:#ff6b5e;--late-t:#ff6b5e;--pts:#f5c451;--today:#ffb547;--ext:#a5b4fc;--g1:#9aa6b4;--g2:#66727f;--g3:#3a4552;--ok:#4ac26b;--ok-t:#4ac26b;--at:var(--a)";
+  const light = "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--rule-line:#e3e7ec;--rule-line-2:#eef1f4;--border:#d6dbe2;--late:#d92d20;--late-t:#b42318;--pts:#7d5600;--today:#f59e0b;--ext:#4f46e5;--g1:#7b8590;--g2:#aab3bd;--g3:#d5dbe2;--ok:#1a7f37;--ok-t:#166c2f;--at:" + inkOf(accent);
+  const darkTone = "--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--rule-line:#2a3340;--rule-line-2:#1f2732;--border:#334051;--late:#ff6b5e;--late-t:#ff6b5e;--pts:#f5c451;--today:#ffb547;--ext:#a5b4fc;--g1:#9aa6b4;--g2:#66727f;--g3:#3a4552;--ok:#4ac26b;--ok-t:#4ac26b;--at:var(--a)";
   const { blocos: blocks, escondidos: concealedOnes } = cardList(rep, { itens: items, ordem: order, ocultos: hiddenItems });
-  const block = (b) => (b.resumo ? `<div class="resumo">${tiles}</div>` : b.graficos ? `<div class="graficos">${b.graficos.map(chartHtml).join("")}</div>` : section(b.lista));
-  const content = `<header class="cab">${ICON(accent)}<div><div class="app"><span class="wm">Resolv<b>IA</b></span> · listas de tarefas</div><h1>Relatório</h1><p>O que falta fazer ${esc(which)} · ${when}</p></div></header>
+  const block = (b) => (b.resumo ? `<div class="overview">${tiles}</div>` : b.graficos ? `<div class="charts">${b.graficos.map(chartHtml).join("")}</div>` : section(b.lista));
+  const content = `<header class="header">${ICON(accent)}<div><div class="app"><span class="wm">Resolv<b>IA</b></span> · listas de tarefas</div><h1>Relatório</h1><p>O que falta fazer ${esc(which)} · ${when}</p></div></header>
 ${blocks.map(block).join("\n")}
-${!rep.sections.length ? `<p class="vazio">Nenhuma lista marcada.</p>` : concealedOnes ? `<section><p class="vazio">${NO_CARDS}</p></section>` : ""}
+${!rep.sections.length ? `<p class="empty-text">Nenhuma lista marcada.</p>` : concealedOnes ? `<section><p class="empty-text">${NO_CARDS}</p></section>` : ""}
 ${BRAND}`;
   // The part that goes inside the screen of the app (in a shadow root: its look stays its own), in the theme of the app; the app draws the top of
   // the screen, the choice of the lists and Baixar PDF
@@ -562,7 +562,7 @@ ${BRAND}`;
     return `<style>:host{display:block;--a:${accent};${themeName === "escuro" ? darkTone : light};${DO_APP};color:var(--fg);font:15px/1.45 "RV Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 main{display:block}
-${appFont(CSS)}</style><div class="relatorio">${content}</div>`;
+${appFont(CSS)}</style><div class="report">${content}</div>`;
   }
   return `<!doctype html><html lang="pt-BR"${attr}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -580,17 +580,17 @@ ${appFont(CSS)}</style><div class="relatorio">${content}</div>`;
 @media (hover:hover) and (pointer:fine){*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}*::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 22%,transparent);border:3px solid transparent;border-radius:99px;background-clip:padding-box}*::-webkit-scrollbar-button{display:none}@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}}}
 body{font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);margin:0;padding:20px 16px 48px}
 main{max-width:860px;margin:0 auto}
-.barra{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
-.barra a,.barra button,.barra select{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--borda);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer;text-align:center}
-.barra a{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
-.barra .i{width:18px;height:18px;flex:none}
+.meter-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.meter-bar a,.meter-bar button,.meter-bar select{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer;text-align:center}
+.meter-bar a{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+.meter-bar .i{width:18px;height:18px;flex:none}
 /* the box closed like the boxes of the app: its own arrow, never the one of the phone (it opens in select-sheet.js) */
-.barra select{grid-column:1/-1;text-align:left;font-size:15px;padding:10px 40px 10px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}
-.barra .pdf{background:var(--a);border-color:transparent;color:#1a1210}
+.meter-bar select{grid-column:1/-1;text-align:left;font-size:15px;padding:10px 40px 10px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}
+.meter-bar .pdf{background:var(--a);border-color:transparent;color:#1a1210}
 ${CSS}
-@media print{:root,:root[data-theme],:root:not([data-theme="light"]){${light};--bg:#fff;color-scheme:light} .barra{display:none} body{padding:0} section,.marca{break-inside:avoid-page} .cab,section,.resumo div{border-color:#d6dbe2} .raio{box-shadow:none}}
+@media print{:root,:root[data-theme],:root:not([data-theme="light"]){${light};--bg:#fff;color-scheme:light} .meter-bar{display:none} body{padding:0} section,.brand-mark{break-inside:avoid-page} .header,section,.overview div{border-color:#d6dbe2} .bolt{box-shadow:none}}
 </style><script src="select-sheet.js"></script><script src="ha-theme.js"></script></head><body><main>
-<div class="barra">
+<div class="meter-bar">
 <select aria-label="Listas" onchange="var u=new window.URL(window.location.href);if(this.value)u.searchParams.set('lista',this.value);else u.searchParams.delete('lista');location.replace(u.href)">${options}</select>
 <a href="./" onclick="if(history.length>1){history.back();return false}">${svg("chevron-left")}<span>Voltar</span></a><a class="pdf" href="${esc(pdfHref)}" download="${esc(pdfName(rep))}" onclick="${DOWNLOAD}">${svg("download")}<span>Baixar PDF</span></a>
 </div>

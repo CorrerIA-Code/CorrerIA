@@ -20,9 +20,9 @@
 .btn:active { transform: translateY(1px); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
 /* a ação principal em verde, as escolhas na cor do app */
-.btn.primary { background: var(--acao, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
+.btn.primary { background: var(--action, #1a7f37); border-color: transparent; color: #fff; font-weight: 600; }
 /* o Nova <coisa> e o Adicionar <coisa> das telas em laranja, #c83c0a, fora da paleta */
-button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
+button.btn.new-button { background: var(--new, #c83c0a); border-color: transparent; color: #fff; font-weight: 600; }
 .btn.dark { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .btn.ghost { border-color: transparent; background: transparent; }
 /* Apagar sempre em vermelho, o contorno e o texto (também na confirmação) */
@@ -86,8 +86,8 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
 .money::before { content: "R$"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font: 500 16px/1 var(--font-c); pointer-events: none; }
 .check { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px; }
 /* O texto e a chave no fim */
-.check.sw-linha { justify-content: space-between; }
-.check.sw-linha .switch input { width: 100%; height: 100%; }
+.check.sw-line { justify-content: space-between; }
+.check.sw-line .switch input { width: 100%; height: 100%; }
 /* A barra de escolhas é feita de botões com a borda, do mesmo tamanho, lado a lado; a marcada cheia na cor do app. Nunca a barra cinza com a
    escolhida em branco. */
 .seg { display: inline-flex; gap: 8px; }
@@ -133,7 +133,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
 @container (max-width: 420px) {
   .mh-row .top-acts > .mic-top, .mh-row .top-acts > .chat-top { width: 44px; padding: 0; border-radius: 50%; justify-content: center; }
   .mh-row .top-acts > .mic-top .top-lbl, .mh-row .top-acts > .chat-top .top-lbl { display: none; }
-  .mh-row .top-acts .btn.tema { width: 50px; padding: 0; justify-content: center; }
+  .mh-row .top-acts .btn.theme { width: 50px; padding: 0; justify-content: center; }
 }
 /* No computador, o Conversar e o Falar com os 50 px do Catalogar e do Adicionar, também redondos sem o nome, e o nome de todos com a mesma letra (o
    font com o var(--font, inherit) não valia: o inherit não cabe no font, e o nome ficava com 16 px) */

@@ -266,7 +266,7 @@ class InConversation(Base, Home):
         rule_def = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:\">"
         pg.evaluate("([html, r, tema]) => { jeito.tema = tema; jeito.resultado = r; document.querySelector('iframe').srcdoc = html; }", [html.replace("<head>", "<head>" + rule_def, 1), r, theme_name])
         self.ia, self.q = pg, pg.frame_locator("iframe")
-        self.q.locator("h1, .aviso:not(:text('Abrindo'))").first.wait_for()
+        self.q.locator("h1, .notice:not(:text('Abrindo'))").first.wait_for()
         return self.q
 
     def saw(self, js, duration=3000):
@@ -274,11 +274,11 @@ class InConversation(Base, Home):
 
     def test_marca_e_desmarca(self):
         q = self.conversation("compras")
-        self.assertEqual((q.locator("h1").inner_text(), q.locator("#falta").inner_text(), q.locator("h2").all_inner_texts()), ("Lista de compras", "Falta comprar 2", ["Para comprar", "Já comprado"]))
+        self.assertEqual((q.locator("h1").inner_text(), q.locator("#missing").inner_text(), q.locator("h2").all_inner_texts()), ("Lista de compras", "Falta comprar 2", ["Para comprar", "Já comprado"]))
         rice = q.get_by_role("checkbox", name=re.compile("Arroz"))
         rice.click()
         self.saw("contexto.length === 1")
-        self.assertEqual((rice.get_attribute("aria-checked"), q.locator("#falta").inner_text()), ("true", "Falta comprar 1"))
+        self.assertEqual((rice.get_attribute("aria-checked"), q.locator("#missing").inner_text()), ("true", "Falta comprar 1"))
         self.assertEqual((self.done, self.written), ([("economia_comprei", {"produto": "Arroz 5 kg"})], [("economia_comprei", {"produto": "Arroz 5 kg"})]))
         q.get_by_role("checkbox", name=re.compile("Café")).click()
         self.saw("contexto.length === 2")
@@ -290,10 +290,10 @@ class InConversation(Base, Home):
         rice.click()
         q.get_by_role("checkbox", name=re.compile("Café")).click()
         self.saw("contexto.length === 6")
-        self.assertEqual(q.locator("#falta").inner_text(), "Tudo comprado")
+        self.assertEqual(q.locator("#missing").inner_text(), "Tudo comprado")
         q.get_by_role("button", name="Atualizar").click()
         q.locator("h2").nth(0).filter(has_text="Já comprado").wait_for()
-        self.assertEqual(q.locator(".item.feito").count(), 3)
+        self.assertEqual(q.locator(".item.completed").count(), 3)
         self.assertEqual(self.ai_errors, [])
 
     def test_o_app_recusou(self):
@@ -304,11 +304,11 @@ class InConversation(Base, Home):
         self.assertEqual(q.get_by_role("alert").inner_text(), "Diga quem fez em quem.")
         self.assertEqual(q.get_by_role("checkbox", name=re.compile("Vitamina D")).get_attribute("aria-checked"), "false", "volta como estava")
         self.assertEqual((self.done, self.ia.evaluate("contexto")), ([], []))
-        self.assertEqual(q.locator("#falta").inner_text(), "Falta fazer 5")
+        self.assertEqual(q.locator("#missing").inner_text(), "Falta fazer 5")
 
     def test_so_ver(self):
         q = self.conversation("compras", who=dict(CLAUDE, so_ver=True))
-        self.assertEqual((q.get_by_role("checkbox").count(), q.locator(".bola").count(), q.locator("#falta").inner_text()), (0, 0, "Falta comprar 2"))
+        self.assertEqual((q.get_by_role("checkbox").count(), q.locator(".ball").count(), q.locator("#missing").inner_text()), (0, 0, "Falta comprar 2"))
 
     def test_a_conversa_reaberta_pede_de_novo(self):
         self.item_list["Café"] = (1, "sem preço na última busca", True)
@@ -319,14 +319,14 @@ class InConversation(Base, Home):
         self.saw("recados.some(m => m.method === 'tools/call')")
         self.assertEqual(self.ia.evaluate("recados.find(m => m.method === 'tools/call').params"), {"name": "correria_ver_compras", "arguments": {}})
         self.ia.wait_for_timeout(300)
-        self.assertEqual((self.ia.evaluate("recados.filter(m => m.method === 'tools/call').length"), q.locator("#de-novo.indo").count()), (1, 0), "uma vez só")
+        self.assertEqual((self.ia.evaluate("recados.filter(m => m.method === 'tools/call').length"), q.locator("#from-new.going").count()), (1, 0), "uma vez só")
 
     def test_muitos_itens_e_o_teclado(self):
         self.item_list = {f"Item {i:02d}": (1, "sem preço na última busca", False) for i in range(40)}
         q = self.conversation("compras")
         self.assertEqual(q.locator(".item").count(), 15)
         q.get_by_role("button", name="Mostrar os outros 25").click()
-        self.assertEqual((q.locator(".item").count(), q.locator(".mais").count()), (40, 0))
+        self.assertEqual((q.locator(".item").count(), q.locator(".more-screen").count()), (40, 0))
         q.locator(".item").nth(2).focus()
         self.ia.keyboard.press("Space")
         self.saw("contexto.length === 1")
@@ -336,7 +336,7 @@ class InConversation(Base, Home):
         self.on = False
         with mock.patch.object(self.t, "is_valid", lambda who: True):
             q = self.conversation("compras")
-        self.assertEqual(q.locator(".aviso").inner_text(), T.DISABLED_LIST)
+        self.assertEqual(q.locator(".notice").inner_text(), T.DISABLED_LIST)
         self.ia.evaluate("manda({ id: 77, method: 'ui/resource-teardown', params: {} }); manda({ id: 78, method: 'ui/outra', params: {} })")
         self.saw("recados.some(m => m.id === 78)")
         self.assertEqual(self.ia.evaluate("recados.filter(m => m.id > 70).map(m => m.result ? 'ok' : m.error.code)"), ["ok", -32601])
@@ -349,10 +349,10 @@ class InConversation(Base, Home):
                     self.ia.wait_for_timeout(150)
                     body = q.locator("body")
                     self.assertEqual(body.evaluate("() => document.documentElement.scrollWidth - innerWidth"), 0, "sem rolar para o lado")
-                    self.assertLessEqual(abs(body.evaluate("() => document.getElementById('tela').getBoundingClientRect().height - innerHeight")), 1, "o quadro tem a altura da tela")
+                    self.assertLessEqual(abs(body.evaluate("() => document.getElementById('screen').getBoundingClientRect().height - innerHeight")), 1, "o quadro tem a altura da tela")
                     self.assertEqual(body.evaluate("() => [...document.querySelectorAll('button')].filter(b => b.offsetHeight < 44).length"), 0)
                     if screen != "contas":
-                        self.assertEqual(body.evaluate("() => new Set([...document.querySelectorAll('ul')].map(u => [...u.querySelectorAll('.bola')].map(b => b.getBoundingClientRect().left)).flat()).size"), 1)
+                        self.assertEqual(body.evaluate("() => new Set([...document.querySelectorAll('ul')].map(u => [...u.querySelectorAll('.ball')].map(b => b.getBoundingClientRect().left)).flat()).size"), 1)
                     self.assertEqual(self.ai_errors, [])
                     if os.environ.get("CORRERIA_PRINTS"):
                         self.ia.set_viewport_size({"width": min(wid, 720), "height": int(body.evaluate("() => innerHeight"))})
@@ -366,21 +366,21 @@ class TheKey(FromScreen):
         self.addCleanup(S.save_config, {"mcp_telas": False})
         self.connect("Outra IA")
         self.in_tab(390, 844, "dark")
-        self.assertEqual(self.pg.locator("#mcp-telas").count(), 0, "só serve com o Claude conectado")
+        self.assertEqual(self.pg.locator("#mcp-screens").count(), 0, "só serve com o Claude conectado")
         p = mock.patch.object(S.AUT, "from_claude", lambda *a: True)
         p.start()
         self.addCleanup(p.stop)
         for wid, alt, theme_name in SCREEN_LIST:
             with self.subTest(largura=wid):
                 self.in_tab(wid, alt, theme_name)
-                self.pg.click("#mcp-telas .sw")
+                self.pg.click("#mcp-screens .sw")
                 self.notice("Telas dentro do Claude ligadas")
                 self.assertIs(S.load_config()["mcp_telas"], True)
-                self.pg.wait_for_function("() => { const e = document.querySelector('#mcp-telas .sw.on'); if (e) e.scrollIntoView({block: 'center'}); return !!e; }")
+                self.pg.wait_for_function("() => { const e = document.querySelector('#mcp-screens .sw.on'); if (e) e.scrollIntoView({block: 'center'}); return !!e; }")
                 self.pg.wait_for_timeout(350)
                 self.fits()
                 self.photo(f"183-chave-{wid}")
-                self.pg.click("#mcp-telas .sw")
+                self.pg.click("#mcp-screens .sw")
                 self.notice("Telas dentro do Claude desligadas")
                 self.assertIs(S.load_config()["mcp_telas"], False)
 

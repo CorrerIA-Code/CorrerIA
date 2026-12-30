@@ -20,7 +20,7 @@ export const RememberMixin = (Base) =>
     /** O botão da janela do item: a largura toda, antes do Salvar. */
     _rememberButton(f) {
       if (!this._prefsRemote || !this._dialogItem(f)) return nothing;
-      return html`<button type="button" class="btn outline lembrar" ?disabled=${!!f.busy} @click=${() => this._openRemember()}>${icon("bell")}Lembrar alguém</button>`;
+      return html`<button type="button" class="btn outline remind" ?disabled=${!!f.busy} @click=${() => this._openRemember()}>${icon("bell")}Lembrar alguém</button>`;
     }
 
     _openRemember() {

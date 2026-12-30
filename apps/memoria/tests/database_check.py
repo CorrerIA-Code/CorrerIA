@@ -29,7 +29,7 @@ BUTTONS = """(el) => { const u = el.renderRoot.querySelector('#dados .opts'), p 
   return { n: r.length, iguais: new Set(r.map((x) => [x.left, x.width, x.height].map(Math.round).join())).size === 1,
     cabe: [...u.querySelectorAll('li, .ot, .ot b, .ot span, .btn')].every((x) => x.scrollWidth <= x.clientWidth + 1 || getComputedStyle(x).display === 'inline') && r.every((x) => x.right <= p.right && x.left >= p.left) }; }"""
 # o cartão do aviso: o primeiro da aba, com a largura toda, e dentro da tela
-NOTICE = """(el) => { const d = el.renderRoot.querySelector('#dados'), c = d.querySelector('.dados-aviso'), r = c.getBoundingClientRect(), t = d.closest('.cfg-pares') || d, q = t.getBoundingClientRect();
+NOTICE = """(el) => { const d = el.renderRoot.querySelector('#dados'), c = d.querySelector('.data-notice'), r = c.getBoundingClientRect(), t = d.closest('.cfg-pairs') || d, q = t.getBoundingClientRect();
   return d.firstElementChild === c && Math.abs(r.left - q.left) <= 1 && Math.abs(r.right - q.right) <= 1 && c.scrollWidth <= c.clientWidth + 1; }"""
 SENTENCE = "Não consegui atualizar onde os dados ficam guardados. Nada se perdeu. Confira o espaço livre e reinicie o MemorIA."
 
@@ -61,11 +61,11 @@ with sync_playwright() as p:
         pg.screenshot(path=str(SHOTS / f"banco-exportar-{w}.png"))
         last.locator(".btn").click()
         check(a.locator(".toast").inner_text().startswith("Na prévia"), f"{tag}: o botão pede o arquivo")
-        check(a.locator(".dados-aviso").count() == 0, f"{tag}: tudo certo com o banco, nenhum aviso")
+        check(a.locator(".data-notice").count() == 0, f"{tag}: tudo certo com o banco, nenhum aviso")
 
         # ---- os dados não passaram para o banco
         a.evaluate("(el) => el._dataChanged({ voltou: '', nao_abriu: false, falha: '', sem_banco: true })")
-        notice = a.locator("#dados .dados-aviso")
+        notice = a.locator("#dados .data-notice")
         notice.wait_for()
         text = " ".join(notice.inner_text().split())
         check(text == f"Os dados não mudaram de lugar {SENTENCE}", f"{tag}: o cartão diz o que houve e o que fazer: {text!r}")
@@ -76,7 +76,7 @@ with sync_playwright() as p:
         pg.screenshot(path=str(SHOTS / f"banco-aviso-{w}.png"))
         a.evaluate("(el) => el._go('/')")
         pg.wait_for_timeout(300)
-        check(a.locator(".dados-aviso").count() == 0, f"{tag}: só na aba Dados")
+        check(a.locator(".data-notice").count() == 0, f"{tag}: só na aba Dados")
 
         # ---- quem não administra
         a.evaluate("(el) => { el._manages = () => false; el._go('/config/dados'); }")

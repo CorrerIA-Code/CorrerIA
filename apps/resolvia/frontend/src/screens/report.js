@@ -122,7 +122,7 @@ export const ReportScreen = (Base) => class extends Base {
   /** A tela do relatório (como a do InventarIA): o alto de toda tela com o ‹ Mais, a lista e o Baixar PDF, e o relatório. */
   _renderReport() {
     const without = this._noList("clipboard-list");
-    if (without) return html`<section class="page relatorio-tela">${this._renderPageHead("Relatório", null, "lateral")}${without}</section>`;
+    if (without) return html`<section class="page report-screen">${this._renderPageHead("Relatório", null, "lateral")}${without}</section>`;
     const r = this.hass && this.hass.resolvia;
     const marked = this._L.filter((l) => !l.hidden);
     const pdf = r && r.report ? r.report(this._repQuery(false)).replace(/\/relatorio\?/, "/relatorio.pdf?") : "#";
@@ -140,19 +140,19 @@ export const ReportScreen = (Base) => class extends Base {
     const didNotOpen = this._dataFailedToOpen(); // O PDF desligado e, no lugar do relatório, o cartão que diz por quê
     const nothingVal = didNotOpen || this._repCards().rows.every((c) => c.off); // Com todos os cartões escondidos, também
     // O alto de toda tela, com o título; o ‹ Mais só sem a barra lateral
-    return html`<section class="page relatorio-tela">
+    return html`<section class="page report-screen">
       ${this._renderPageHead("Relatório", null, "lateral")}
       ${/* O que se escolhe no Filtros, e só o Baixar PDF fora */ ""}
       <div class="rep-tools">
-        <div class="panel alto-lista">
-        <button type="button" class="filters-label" id="rep-filtros" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => {
+        <div class="panel upper-list">
+        <button type="button" class="filters-label" id="rep-filters" tabindex="-1" aria-expanded=${shut ? "false" : "true"} @click=${() => {
           this._haptic("light");
           store.set(REP_FILTERS_KEY, !shut);
           this.requestUpdate();
         }}>${icon("sliders-horizontal", "lbl-ic")}Filtros${shut ? html`<span class="filters-val">· ${val}</span>` : nothing}</button>
-        <div class="incluir ${shut ? "shut" : ""}"><div class="rep-fil">
-        <div class="field"><span class="flabel" id="rep-lista">${icon("list-todo", "lbl-ic")}Lista</span>
-          <div class="chip-row grid" role="radiogroup" aria-labelledby="rep-lista">${choice("", "Todas")}${marked.map((l) => choice(l.id, l.name, colorVars(l.color, this._dark)))}</div>
+        <div class="include ${shut ? "shut" : ""}"><div class="rep-filter">
+        <div class="field"><span class="flabel" id="rep-items">${icon("list-todo", "lbl-ic")}Lista</span>
+          <div class="chip-row grid" role="radiogroup" aria-labelledby="rep-items">${choice("", "Todas")}${marked.map((l) => choice(l.id, l.name, colorVars(l.color, this._dark)))}</div>
         </div>
         <label class="btn outline rep-sw"><span class="rep-sw-l">${icon("list")}<span>Mostrar o que falta</span></span><span class="switch"><input type="checkbox" switch role="switch" .checked=${this._repItems()} @change=${(e) => this._setRepItems(e.target.checked)} aria-label="Mostrar o que falta" /><span class="track"></span></span></label>
         </div></div>
@@ -165,7 +165,7 @@ export const ReportScreen = (Base) => class extends Base {
         ? this._cardData()
         : this._repErro
           ? again(this._repErro, () => this._repeatAgain())
-          : html`<rel-corpo class="rep-corpo" .html=${this._repHtml || ""}></rel-corpo>
+          : html`<rel-corpo class="rep-body" .html=${this._repHtml || ""}></rel-corpo>
             ${/* No fim, como no Agora e nos Gráficos */ ""}
             ${this._repVeio && marked.length ? html`<button class="add-line now-order" @click=${() => this._openSheet("relatorio")}>${icon("sliders-horizontal")}Ordem dos cartões</button>` : nothing}`}
     </section>`;

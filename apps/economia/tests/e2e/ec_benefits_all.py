@@ -73,13 +73,13 @@ async def main():
                 await pg.wait_for_timeout(1200)
                 await open_more(pg, "lojas")
                 await pg.wait_for_timeout(500)
-                every_one, find = pg.locator("#benTodas"), pg.locator("#acharLojas2")
+                every_one, find = pg.locator("#benefit-all"), pg.locator("#find-stores-2")
                 bt, ba = await every_one.bounding_box(), await find.bounding_box()
                 check(await every_one.is_visible() and "Benefícios de todas" in await every_one.inner_text() and await every_one.locator("svg").count() >= 1,
                       f"{width} px: Benefícios de todas, com o ícone")
-                # 1.126.2 / 1.127.0: os dois botões no fim do cartão, depois da lista (e sem #addLoja dentro do cartão)
-                cats_box = await pg.locator("#lojasCats").bounding_box()
-                check(await pg.locator("#lojasSec #addLoja").count() == 0 and ba["y"] >= cats_box["y"] + cats_box["height"],
+                # 1.126.2 / 1.127.0: os dois botões no fim do cartão, depois da lista (e sem #add-store dentro do cartão)
+                cats_box = await pg.locator("#stores-cats").bounding_box()
+                check(await pg.locator("#lojasSec #add-store").count() == 0 and ba["y"] >= cats_box["y"] + cats_box["height"],
                       f"{width} px: Encontrar lojas e Benefícios no fim do cartão, depois da lista ({ba}, {cats_box})")
                 # no celular, um embaixo do outro, na largura do cartão
                 check(abs(bt["x"] - ba["x"]) < 1 and bt["y"] > ba["y"] and abs(bt["height"] - ba["height"]) < 1 and abs(bt["width"] - ba["width"]) < 2,
@@ -93,20 +93,20 @@ async def main():
 
                 # Parar: termina a loja que está sendo procurada e para
                 await every_one.click()
-                await waits(pg, "() => /Procurando os benefícios: 1 de 5 · Droga Raia/.test(document.getElementById('benTodasMsg').textContent)")
+                await waits(pg, "() => /Procurando os benefícios: 1 de 5 · Droga Raia/.test(document.getElementById('benefit-all-msg').textContent)")
                 check((await every_one.inner_text()).strip() == "Parar", "durante a procura, o botão vira Parar")
                 bt2, ba2 = await every_one.bounding_box(), await find.bounding_box()
                 check(abs(bt2["x"] - bt["x"]) < 1 and abs(bt2["width"] - bt["width"]) < 1 and abs(bt2["height"] - bt["height"]) < 1
                       and abs((bt2["y"] - ba2["y"]) - (bt["y"] - ba["y"])) < 1,
                       f"no mesmo lugar (embaixo do Encontrar lojas) e do mesmo tamanho ({bt2}, {ba2} vs {bt}, {ba})")
-                await open_actions(pg.locator("#lojasCats li.row", has_text="Farmácia Sol"))  # O Benefícios de cada loja nas Ações dela
+                await open_actions(pg.locator("#stores-cats li.row", has_text="Farmácia Sol"))  # O Benefícios de cada loja nas Ações dela
                 check(await pg.locator("#mp-lojas [data-clube-ben]").count() == 1 and await pg.locator('#mp-lojas [data-clube-ben]:not([disabled])').count() == 0, "os Benefícios de cada loja esperam")
                 await pg.locator("#mp-lojas").screenshot(path=SHOTS + "/ecbt-andamento.png")
                 await every_one.click()
-                check("Parando depois desta loja" in await pg.text_content("#benTodasMsg"), "Parar: avisa que para depois desta loja")
+                check("Parando depois desta loja" in await pg.text_content("#benefit-all-msg"), "Parar: avisa que para depois desta loja")
                 STOPPED_AT.set()
-                await waits(pg, "() => /Benefícios procurados/.test(document.getElementById('benTodasMsg').textContent)")
-                msg = await pg.text_content("#benTodasMsg")
+                await waits(pg, "() => /Benefícios procurados/.test(document.getElementById('benefit-all-msg').textContent)")
+                msg = await pg.text_content("#benefit-all-msg")
                 check(msg == "Benefícios procurados em 1 loja. Nenhuma com clube.", f"parou depois da primeira ({msg})")
                 check(requests(ha) == ["Droga Raia"], f"só a Droga Raia foi perguntada ({requests(ha)})")
                 check((await every_one.inner_text()).strip() == "Benefícios de todas", "volta a Benefícios de todas")
@@ -114,14 +114,14 @@ async def main():
                 # de novo: as que faltam, uma por rede (o Mercado Vale - Centro é o mesmo Mercado Vale; a Drogaria Serra foi procurada ontem;
                 # o Atacado Norte você não acompanha), e as lojas online que você acompanha (o Mercado Livre e a Amazon, de início)
                 await every_one.click()
-                await waits(pg, "() => /Benefícios procurados/.test(document.getElementById('benTodasMsg').textContent)", 20000)
-                msg = await pg.text_content("#benTodasMsg")
+                await waits(pg, "() => /Benefícios procurados/.test(document.getElementById('benefit-all-msg').textContent)", 20000)
+                msg = await pg.text_content("#benefit-all-msg")
                 check(msg == "Benefícios procurados em 4 lojas: 2 com clube.", f"as outras quatro ({msg})")
                 check(requests(ha) == ["Droga Raia", "Farmácia Sol", "Mercado Vale", "Mercado Livre", "Amazon"], f"uma vez cada, da mais perto para a mais longe ({requests(ha)})")
                 saved_items = app.api("GET", "/api/estado").get("clubes") or {}
                 check(any(v.get("clube") == "Clube Vale" for v in saved_items.values()), "os benefícios do Mercado Vale guardados")
                 # recolhidos, como o Como foi testado
-                await pg.click('#lojasAbas [data-loja-aba="mercados"]')
+                await pg.click('#stores-tabs [data-loja-aba="mercados"]')
                 await pg.wait_for_timeout(300)
                 det = pg.locator('#mp-lojas details[data-clube-det="merc-mercado-vale"]')
                 check(await det.count() == 1 and "Benefícios do Clube Vale" in await det.locator("summary").inner_text()

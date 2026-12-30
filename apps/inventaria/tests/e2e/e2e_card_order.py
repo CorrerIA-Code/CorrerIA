@@ -20,13 +20,13 @@ IDS = list(G.CARD_GRAPHS)
 NAMES = {"kpis": "Resumo", "acaba": "O que acaba e quando", "garantias": "Garantias vencendo", "valiosos": "Valiosos sem foto",
          "deprec": "Valor dos bens daqui a um ano", "time": "Patrimônio mês a mês", "valor": "Onde está o valor"}
 SCREEN = "[...document.querySelectorAll('.mscreen.charts section.panel')].map(s => s.id.slice(2))"
-ROWS = "[...document.querySelectorAll('dialog[open] .ord-linha')].map(l => l.dataset.id)"
+ROWS = "[...document.querySelectorAll('dialog[open] .ord-line')].map(l => l.dataset.id)"
 # a tela por blocos: um mosaico (a lista dos cartões dele) ou um cartão na largura toda
 BLOCKS = """[...document.querySelectorAll('.mscreen.charts > *')].map(e => e.classList.contains('chart-pair') ? [...e.children].map(c => c.id.slice(2))
   : e.matches('section.panel') ? e.id.slice(2) : e.className)"""
 GO_BACK = """(b => [b.disabled, b.textContent.trim(), b.querySelector('use').getAttribute('href'), getComputedStyle(b).opacity, b.classList.contains('btn'),
-  b === b.parentElement.lastElementChild, Math.abs(b.getBoundingClientRect().width - document.querySelector('dialog[open] .ord-lista').getBoundingClientRect().width) < 1,
-  parseFloat(getComputedStyle(b).borderTopWidth) > 0])(document.querySelector('dialog[open] .ord-voltar'))"""
+  b === b.parentElement.lastElementChild, Math.abs(b.getBoundingClientRect().width - document.querySelector('dialog[open] .ord-list').getBoundingClientRect().width) < 1,
+  parseFloat(getComputedStyle(b).borderTopWidth) > 0])(document.querySelector('dialog[open] .ord-back'))"""
 
 
 def move(order, src, to):
@@ -60,8 +60,8 @@ async def body(r, p):
         r.eq(server(), wants, label)
 
     async def dialog(pg):
-        await pg.click(".mscreen.charts > .ordem-fim")
-        await pg.wait_for_selector("dialog[open] .ord-lista li")
+        await pg.click(".mscreen.charts > .order-end")
+        await pg.wait_for_selector("dialog[open] .ord-list li")
         await pg.wait_for_timeout(300)
 
     async def photo(pg, name):
@@ -78,10 +78,10 @@ async def body(r, p):
     CARDS = [x for x in IDS if x in screen]
     r.eq(screen, CARDS, "de início, a ordem de sempre")
     r.check({"kpis", "acaba", "garantias", "valiosos", "valor"} <= set(screen), f"a casa com cinco cartões ou mais ({screen})")
-    r.eq(await pg.evaluate(BLOCKS), ["dobrar-linha", "kpis", ["acaba", "garantias", "valiosos"], *[x for x in CARDS if x not in ("kpis", "acaba", "garantias", "valiosos")], "ordem-fim"],
+    r.eq(await pg.evaluate(BLOCKS), ["fold-all-line", "kpis", ["acaba", "garantias", "valiosos"], *[x for x in CARDS if x not in ("kpis", "acaba", "garantias", "valiosos")], "order-end"],
          "na ordem de sempre, a tela de antes: o Resumo, os três em mosaico, os outros na largura toda e, no fim, o botão")
     r.eq(await pg.evaluate("""(b => [b.tagName, b.textContent.trim(), b.querySelector('use').getAttribute('href'), b === b.parentElement.lastElementChild,
-      getComputedStyle(b).minHeight])(document.querySelector('.mscreen.charts .ordem-fim'))"""),
+      getComputedStyle(b).minHeight])(document.querySelector('.mscreen.charts .order-end'))"""),
          ["BUTTON", "Ordem dos cartões", "#i-sliders-horizontal", True, "50px"], "o botão Ordem dos cartões no fim da própria tela, com o ícone")
     for h in ("#/config", "#/config/dados", "#/config/aparencia", "#/config/opcoes"):  # O Agora tem a dele
         await r.open(pg, h, ".tag, .more-tabs")
@@ -90,14 +90,14 @@ async def body(r, p):
     # a janela
     await r.open(pg, "#/graficos", ".mscreen.charts")
     await dialog(pg)
-    button_icon = await pg.evaluate("document.querySelector('.mscreen.charts > .ordem-fim use').getAttribute('href')")
+    button_icon = await pg.evaluate("document.querySelector('.mscreen.charts > .order-end use').getAttribute('href')")
     r.eq(await pg.evaluate("(h => [h.textContent.trim(), h.querySelector('.dlg-ic use').getAttribute('href')])(document.querySelector('dialog[open] .dlg-h h2'))"),
          ["Ordem dos cartões", button_icon], "o título com o ícone do botão")
-    r.eq((await pg.text_content("dialog[open] .ord-nota")).strip(), "A ordem dos Gráficos e quais cartões aparecem, para todos da casa.", "a frase do ResolvIA")
+    r.eq((await pg.text_content("dialog[open] .ord-note")).strip(), "A ordem dos Gráficos e quais cartões aparecem, para todos da casa.", "a frase do ResolvIA")
     r.eq(await pg.evaluate(ROWS), CARDS, "uma linha por cartão da tela, na ordem dela")
-    rows = await pg.evaluate("""[...document.querySelectorAll('dialog[open] .ord-linha')].map(l => {
+    rows = await pg.evaluate("""[...document.querySelectorAll('dialog[open] .ord-line')].map(l => {
       const g = l.querySelector('.grip'), s = l.querySelector('input[data-mostrar]');
-      return [l.querySelector('.ord-nome').textContent, !!l.querySelector('.sec-ic svg'), g.getAttribute('tabindex'), g.getAttribute('aria-label'), g.title,
+      return [l.querySelector('.ord-name').textContent, !!l.querySelector('.sec-ic svg'), g.getAttribute('tabindex'), g.getAttribute('aria-label'), g.title,
         g.querySelector('use').getAttribute('href'), s.getAttribute('role'), s.getAttribute('aria-label'), s.checked, l.classList.contains('off')]; })""")
     for c, l in zip(CARDS, rows):
         n = NAMES[c]
@@ -108,7 +108,7 @@ async def body(r, p):
     await photo(pg, "ordem-390")
 
     # arrastar para cima: o Onde está o valor no lugar do O que acaba e quando
-    await r.drag(pg, 'dialog[open] .ord-linha[data-id="valor"] .grip', 'dialog[open] .ord-linha[data-id="acaba"]')
+    await r.drag(pg, 'dialog[open] .ord-line[data-id="valor"] .grip', 'dialog[open] .ord-line[data-id="acaba"]')
     order = move(IDS, "valor", "acaba")
     seen_items = [x for x in order if x in CARDS]
     r.eq(await pg.evaluate(ROWS), seen_items, "arrastar e soltar: a linha vai para o lugar da outra")
@@ -116,20 +116,20 @@ async def body(r, p):
     wait_server((order, []), "a ordem inteira no servidor; os cartões que a tela não tem ficam no lugar deles")
     r.eq((await pg.evaluate(GO_BACK))[0], False, "fora da ordem de sempre, o Voltar à ordem de sempre vale")
     # as setas na alça: o Resumo desce uma linha, e o foco fica na alça dele
-    await pg.focus('dialog[open] .ord-linha[data-id="kpis"] .grip')
+    await pg.focus('dialog[open] .ord-line[data-id="kpis"] .grip')
     await pg.keyboard.press("ArrowDown")
     await pg.wait_for_timeout(200)
     order = move(order, "kpis", "valor")
     seen_items = [x for x in order if x in CARDS]
     r.eq(await pg.evaluate(ROWS), seen_items, "a seta para baixo na alça desce o cartão uma linha")
-    r.eq(await pg.evaluate("document.activeElement.closest('.ord-linha').dataset.id"), "kpis", "o foco continua na alça do cartão que andou")
+    r.eq(await pg.evaluate("document.activeElement.closest('.ord-line').dataset.id"), "kpis", "o foco continua na alça do cartão que andou")
     wait_server((order, []), "a ordem do teclado no servidor")
     await pg.keyboard.press("Escape")
     await pg.wait_for_selector("dialog[open]", state="detached")
     # abrir de novo (como em outro aparelho): a mesma ordem
     await r.open(pg, "#/graficos", ".mscreen.charts")
     r.eq(await pg.evaluate(SCREEN), seen_items, "ao abrir de novo, a tela na ordem guardada")
-    r.eq(await pg.evaluate(BLOCKS), ["dobrar-linha", "valor", "kpis", ["acaba", "garantias", "valiosos"], *[x for x in seen_items if x not in ("valor", "kpis", "acaba", "garantias", "valiosos")], "ordem-fim"],
+    r.eq(await pg.evaluate(BLOCKS), ["fold-all-line", "valor", "kpis", ["acaba", "garantias", "valiosos"], *[x for x in seen_items if x not in ("valor", "kpis", "acaba", "garantias", "valiosos")], "order-end"],
          "os da largura toda no lugar deles, os três ainda em mosaico")
     await dialog(pg)
     r.eq(await pg.evaluate(ROWS), seen_items, "e a janela também")
@@ -139,25 +139,25 @@ async def body(r, p):
     await pg.wait_for_timeout(200)
     r.eq(await pg.locator("#g-valiosos").count(), 0, "o Valiosos sem foto saiu dos Gráficos")
     r.eq(await pg.evaluate(ROWS), seen_items, "e continua na janela, no lugar dele")
-    sub = 'dialog[open] .ord-linha[data-id="valiosos"]'
+    sub = 'dialog[open] .ord-line[data-id="valiosos"]'
     r.eq(await pg.evaluate(f"(l => [l.classList.contains('off'), l.querySelector('input').checked])(document.querySelector('{sub}'))"), [True, False], "a linha desligada")
     color = "(s => getComputedStyle(document.querySelector(s)).color)"
     deleted = await pg.evaluate("""(() => { const e = document.createElement('b'); e.style.color = 'var(--muted)'; document.querySelector('dialog[open]').append(e);
       const c = getComputedStyle(e).color; e.remove(); return c; })()""")
-    r.eq(await pg.evaluate(f"{color}('{sub} .ord-nome')"), deleted, "o nome apagado")
-    r.check(await pg.evaluate(f"{color}('{sub} .ord-nome')") != await pg.evaluate(f"{color}('dialog[open] .ord-linha[data-id=\"acaba\"] .ord-nome')"), "diferente dos ligados")
+    r.eq(await pg.evaluate(f"{color}('{sub} .ord-name')"), deleted, "o nome apagado")
+    r.check(await pg.evaluate(f"{color}('{sub} .ord-name')") != await pg.evaluate(f"{color}('dialog[open] .ord-line[data-id=\"acaba\"] .ord-name')"), "diferente dos ligados")
     wait_server((order, ["valiosos"]), "o escondido no servidor")
     r.eq((await pg.evaluate(GO_BACK))[0], False, "esconder não mexe no Voltar à ordem de sempre")
     await photo(pg, "ordem-390-desligado")
     # o Voltar à ordem de sempre volta só a ordem: o escondido continua escondido
-    await pg.click("dialog[open] .ord-voltar")
+    await pg.click("dialog[open] .ord-back")
     await pg.wait_for_timeout(200)
     r.eq(await pg.evaluate(ROWS), CARDS, "Voltar à ordem de sempre: a janela na ordem de sempre")
     r.eq(await pg.evaluate(SCREEN), [x for x in CARDS if x != "valiosos"], "a tela também, ainda sem o escondido")
     r.eq(await pg.evaluate(f"document.querySelector('{sub} input').checked"), False, "o escondido continua desligado")
     wait_server(([], ["valiosos"]), "no servidor, a ordem vazia (a de sempre) e o escondido")
     r.eq((await pg.evaluate(GO_BACK))[0], True, "de novo desativado")
-    r.eq(await pg.locator("dialog[open] .ord-lista").count(), 1, "a janela continua aberta")
+    r.eq(await pg.locator("dialog[open] .ord-list").count(), 1, "a janela continua aberta")
     await pg.click(f"{sub} input")
     wait_server(([], []), "ligado de novo")
     r.eq(await pg.evaluate(SCREEN), CARDS, "e o cartão volta para o lugar dele")
@@ -167,16 +167,16 @@ async def body(r, p):
     ctx, pg = await r.page(b, "pc", "light")
     await r.open(pg, "#/graficos", ".mscreen.charts")
     await dialog(pg)
-    await r.drag(pg, 'dialog[open] .ord-linha[data-id="valor"] .grip', 'dialog[open] .ord-linha[data-id="garantias"]')
+    await r.drag(pg, 'dialog[open] .ord-line[data-id="valor"] .grip', 'dialog[open] .ord-line[data-id="garantias"]')
     order = move(IDS, "valor", "garantias")
     seen_items = [x for x in order if x in CARDS]
     r.eq(await pg.evaluate(ROWS), seen_items, "[1280] arrastar com o mouse")
     wait_server((order, []), "[1280] a ordem no servidor")
     await r.open(pg, "#/graficos", ".mscreen.charts")
     blocks = await pg.evaluate(BLOCKS)
-    r.eq(blocks[:5], ["dobrar-linha", "kpis", ["acaba"], "valor", ["garantias", "valiosos"]], "[1280] o Onde está o valor entre dois mosaicos")
+    r.eq(blocks[:5], ["fold-all-line", "kpis", ["acaba"], "valor", ["garantias", "valiosos"]], "[1280] o Onde está o valor entre dois mosaicos")
     await pg.wait_for_timeout(300)
-    r.eq(await pg.evaluate("[...document.querySelectorAll('.mscreen.charts .chart-pair')].map(m => m.classList.contains('mos-on'))"), [True, True], "[1280] os dois em mosaico")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('.mscreen.charts .chart-pair')].map(m => m.classList.contains('mosaic-on'))"), [True, True], "[1280] os dois em mosaico")
     r.check(await pg.evaluate(OVERFLOW), "[1280] nada passa da largura")
     await dialog(pg)
     r.eq(await pg.evaluate("(d => { const r = d.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 2 && r.width <= 461; })(document.querySelector('dialog[open]'))"),
@@ -189,8 +189,8 @@ async def body(r, p):
     ctx, pg = await r.page(b, "cel", "light")
     await r.open(pg, "#/graficos", ".mscreen.charts")
     r.eq(await pg.evaluate(SCREEN), [], "todos escondidos: nenhum cartão")
-    r.eq((await pg.text_content(".mscreen.charts .ordem-vazio")).strip(), "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", "a frase diz o que fazer")
-    r.eq(await pg.locator(".mscreen.charts > .ordem-fim").count(), 1, "e o botão continua no fim")
+    r.eq((await pg.text_content(".mscreen.charts .order-empty")).strip(), "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", "a frase diz o que fazer")
+    r.eq(await pg.locator(".mscreen.charts > .order-end").count(), 1, "e o botão continua no fim")
     await ctx.close()
     r.api("PUT", "api/settings", {"graficos_ocultos": []})
 

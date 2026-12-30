@@ -15,14 +15,14 @@ import { CONS_SENTENCE, emptyMark } from "./home.js";
 function archivedHtml() {
   if (!D.arqItems.length) return "";
   const its = D.arqItems.toSorted((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  return html`<details class="news-out arquivados" ?open=${live(!!(document.querySelector(".arquivados[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Arquivados (${int(its.length)})</summary>
+  return html`<details class="news-out archived" ?open=${live(!!(document.querySelector(".archived[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Arquivados (${int(its.length)})</summary>
       <ul class="ilist">${its.map((it) => itemRow(it, { mode: "room" }))}</ul></details>`;
 }
 export function viewConsumables() {
   if (!D.consItems.length) {
     return html`<div class="mscreen"><div class="empty">${emptyMark()}<h2>Nenhum consumível ainda</h2>
         <p>${CONS_SENTENCE}</p>
-        <div class="acts"><button type="button" class="btn nova" data-act="item-new" data-room="${consId()}">${ic("plus")}Adicionar consumível</button></div></div>${archivedHtml()}</div>`;
+        <div class="acts"><button type="button" class="btn new-button" data-act="item-new" data-room="${consId()}">${ic("plus")}Adicionar consumível</button></div></div>${archivedHtml()}</div>`;
   }
   // Agrupar por Categoria ou, com Consumíveis por cômodo, por Cômodo (o de vários cômodos aparece em cada um; os sem cômodo, no fim); cada grupo
   // fecha pelo título e o aparelho lembra.
@@ -48,10 +48,10 @@ export function viewConsumables() {
   const top = accountRow(sel, sel && sel.size === itemList.length, html`<span class="ssum-n">${plural(itemList.length, "consumível", "consumíveis")}</span>`);
   return html`<div class="mscreen cons">
       ${searchField("cons", "Procurar consumível", foldGroups(".mscreen.cons"))}
-      <div class="alto-lista">${consFiltersHtml(filterSel)}${groupByHtml("cons-agrupar", options, how, "cons-agrupar", true)}</div>
+      <div class="upper-list">${consFiltersHtml(filterSel)}${groupByHtml("cons-agrupar", options, how, "cons-agrupar", true)}</div>
       ${itemList.length ? top : html`<p class="empty-line" data-slot="cons-nada">${filterSel === "amei" ? "Nenhum consumível amado em uso. Os arquivados ficam em Mais › Gostos." : filterSel === "odiei" ? "Nenhum consumível odiado em uso." : "Nenhum consumível vence nesse período."}</p>`}
       ${groups.map(([key, name, iconName, its]) => groupMarkup("cons-fechados", key, name, iconName, plural(its.length, "consumível", "consumíveis"),
-      html`<ul class="ilist">${its.sort(how === "vence" ? byDate : byName).map((it) => itemRow(it, { mode: how === "comodo" ? "cons" : "room", ...(sel ? { pick: sel.has(it.id) } : { acoes: true }) }))}</ul>`, key === "v:acabou" ? "acabou" : "", how === "cat" ? catColor(key.slice(2)) : how === "comodo" ? roomColor(key.slice(2)) : ""))}
+      html`<ul class="ilist">${its.sort(how === "vence" ? byDate : byName).map((it) => itemRow(it, { mode: how === "comodo" ? "cons" : "room", ...(sel ? { pick: sel.has(it.id) } : { acoes: true }) }))}</ul>`, key === "v:acabou" ? "ended" : "", how === "cat" ? catColor(key.slice(2)) : how === "comodo" ? roomColor(key.slice(2)) : ""))}
       ${sel ? selBar(n, plural(n, "consumível", "consumíveis"), "sel-arquivar", "archive", "Arquivar") : archivedHtml()}
     </div>`;
 }

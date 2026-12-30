@@ -33,13 +33,13 @@ class CityMap(Base):
 
     def go_to_boards(self):
         """Pelo Mais do alto (no celular) ou pela barra do lado (no computador)."""
-        self.pg.locator('#lado [data-a="lado-ir"][data-v="mais"], .cab-bts [data-a="mais"]').locator("visible=true").first.click()
-        self.pg.click('.mais-menu [data-a="tela-quadros"]')
-        self.pg.wait_for_selector("#quadro-listas")
+        self.pg.locator('#sidebar [data-a="lado-ir"][data-v="mais"], .header-bts [data-a="mais"]').locator("visible=true").first.click()
+        self.pg.click('.more-list [data-a="tela-quadros"]')
+        self.pg.wait_for_selector("#board-lists")
 
     def map_data(self):
         """{bloco: (a coluna, a primeira e a última linha onde está o desenho dele, os nomes)}, medido na tela."""
-        j = self.pg.evaluate("""() => { const m = document.querySelector('.qd-mapa'), M = m.getBoundingClientRect(), vao = parseFloat(getComputedStyle(m).columnGap);
+        j = self.pg.evaluate("""() => { const m = document.querySelector('.board-map'), M = m.getBoundingClientRect(), vao = parseFloat(getComputedStyle(m).columnGap);
             const l = (M.width - 2 * vao) / 3 + vao, a = (M.height - 2 * vao) / 3 + vao;
             return [...m.children].map(b => { const r = b.getBoundingClientRect();
                 return [b.dataset.v, Math.round((r.left - M.left) / l), Math.round((r.top - M.top) / a), Math.round((r.bottom - M.top) / a) - 1, [...b.children].map(s => s.textContent)]; }); }""")
@@ -55,26 +55,26 @@ class CityMap(Base):
             self.assertEqual(self.map_data(), {
                 "esq_cima": ("esq", 0, 0, ["A seguir"]), "esq_meio": ("esq", 1, 1, ["Depois"]), "esq_baixo": ("esq", 2, 2, ["Tempo", "Energia agora", "Energia por cômodo"]),
                 "meio_cima": ("meio", 0, 1, ["Tarefas do dia"]), "meio_baixo": ("meio", 2, 2, ["Placar"]), "dir_cima": ("dir", 0, 2, ["Folha do MemorIA"])}, wid)
-            self.assertEqual(self.pg.locator(".qd-lugar").evaluate_all("bs => bs.map(b => b.getAttribute('aria-label'))"),
+            self.assertEqual(self.pg.locator(".board-place").evaluate_all("bs => bs.map(b => b.getAttribute('aria-label'))"),
                              ["Superior esquerdo: A seguir", "No alto, no meio e Centro: Tarefas do dia", "Superior direito, Meio direito e Inferior direito: Folha do MemorIA",
                               "Meio esquerdo: Depois", "Inferior esquerdo: Tempo, Energia agora e Energia por cômodo", "Embaixo, no meio: Placar"], "na ordem das linhas")
             # o primeiro cartão, na largura toda; nada passa da tela, e cada lugar dá para tocar
-            cx = self.pg.evaluate("""() => { const q = s => document.querySelector(s).getBoundingClientRect(), m = q('#qd-mapa'), l = q('#quadro-listas');
+            cx = self.pg.evaluate("""() => { const q = s => document.querySelector(s).getBoundingClientRect(), m = q('#qd-mapa'), l = q('#board-lists');
                 return { largura: Math.round(m.width - l.width), alto: Math.round(m.top - l.top), passa: document.documentElement.scrollWidth > innerWidth,
-                    menor: Math.min(...[...document.querySelectorAll('.qd-lugar')].map(b => Math.min(b.getBoundingClientRect().height, b.getBoundingClientRect().width))) }; }""")
+                    menor: Math.min(...[...document.querySelectorAll('.board-place')].map(b => Math.min(b.getBoundingClientRect().height, b.getBoundingClientRect().width))) }; }""")
             self.assertEqual((cx["largura"], cx["alto"], cx["passa"]), (0, 0, False), wid)
             self.assertGreaterEqual(cx["menor"], 60, wid)
             if wid == 320:  # o nome que não cabe acaba em «…», sem quebrar no meio; um nome só usa duas linhas
-                end = self.pg.evaluate("""() => [...document.querySelectorAll('.qd-lugar > span')].filter(s => s.scrollWidth > s.clientWidth).map(s => [s.textContent, getComputedStyle(s).textOverflow])""")
+                end = self.pg.evaluate("""() => [...document.querySelectorAll('.board-place > span')].filter(s => s.scrollWidth > s.clientWidth).map(s => [s.textContent, getComputedStyle(s).textOverflow])""")
                 self.assertEqual(end, [["Energia por cômodo", "ellipsis"]])
-                self.contrast(".qd-lugar > span")
+                self.contrast(".board-place > span")
             self.pg.close()
         # «Acontecendo agora» a 320 px: duas linhas, sem partir a palavra
         self.board(("agora", "Acontecendo agora", "agora", "meio_meio"), *((i, i, i, "esq_cima", False) for i in ("tempo", "energia", "comodos", "aseguir", "depois", "tarefasdia", "folha", "placar")))
         self.open_(width=320)
         self.go_to_boards()
         self.assertEqual(self.pg.evaluate("""async () => { await document.fonts.ready;  // com a letra reserva, mais larga, a palavra se partia
-            const n = [...document.querySelector('.qd-lugar[data-v="meio_meio"] > span').childNodes].find(x => x.nodeType === 3), r = document.createRange();
+            const n = [...document.querySelector('.board-place[data-v="meio_meio"] > span').childNodes].find(x => x.nodeType === 3), r = document.createRange();
             return n.textContent.split(' ').map(p => { const i = n.textContent.indexOf(p); r.setStart(n, i); r.setEnd(n, i + p.length); return [p, r.getClientRects().length]; }); }"""),
                          [["Acontecendo", 1], ["agora", 1]])
 
@@ -95,7 +95,7 @@ class CityMap(Base):
             self.pg.wait_for_selector("#ch-txt")
             self.go_to_boards()
             self.assertEqual({b: (*v[:3], len(v[3])) for b, v in self.map_data().items()}, wants)
-        self.assertEqual(self.pg.locator(".qd-lugar.vazio").count(), 0)
+        self.assertEqual(self.pg.locator(".board-place.empty-text").count(), 0)
 
     def test_as_chaves_e_os_que_nao_cabem(self):
         """O desenho acompanha a chave de cada quadro e o app desligado; com mais de três nomes num lugar, dois e «mais N»."""
@@ -111,7 +111,7 @@ class CityMap(Base):
         self.assertEqual(self.map_data()["dir_cima"][:3], ("dir", 0, 2), "o quadro de um app que não está ligado aqui não conta")
         self.assertEqual([self.map_data()[b][3] for b in ("meio_cima", "meio_meio", "meio_baixo")], [[], [], []])
         self.pg.click('[data-a="qd-lista"][data-v="placar"]')
-        self.pg.wait_for_selector('.qd-lugar[data-v="meio_cima"]:not(.vazio)')
+        self.pg.wait_for_selector('.board-place[data-v="meio_cima"]:not(.empty-text)')
         self.assertEqual(self.map_data()["meio_cima"], ("meio", 0, 2, ["Placar"]))
         q = S.load_config()["quadro"]
         S.save_config({"quadro": dict(q, listas=[dict(l, bloco="esq_baixo", ligada=True) if l["id"] == "depois" else dict(l, bloco="esq_meio", ligada=True) if l["id"] == "aseguir" else l for l in q["listas"]])})
@@ -119,8 +119,8 @@ class CityMap(Base):
         self.pg.wait_for_selector("#ch-txt")
         self.go_to_boards()
         self.assertEqual(self.map_data()["esq_cima"], ("esq", 0, 0, ["Tempo", "Energia agora", "mais 2"]))
-        self.assertEqual(self.pg.get_attribute('.qd-lugar[data-v="esq_cima"]', "aria-label"), "Superior esquerdo: Tempo, Energia agora, Energia por cômodo e Clima da casa")
-        self.contrast(".qd-lugar-mais")
+        self.assertEqual(self.pg.get_attribute('.board-place[data-v="esq_cima"]', "aria-label"), "Superior esquerdo: Tempo, Energia agora, Energia por cômodo e Clima da casa")
+        self.contrast(".board-place-more")
 
     def test_o_toque_leva_ao_cartao(self):
         """O cartão do lugar abre (se estava fechado), vem para o alto da tela e fica com o foco no título; pelo teclado, as
@@ -130,25 +130,25 @@ class CityMap(Base):
             self.open_(width=wid)
             self.go_to_boards()
             self.pg.click("#qd-meio_cima > .rot")
-            self.pg.wait_for_selector("#qd-meio_cima.fechada")
+            self.pg.wait_for_selector("#qd-meio_cima.folded")
             self.pg.evaluate("scrollTo(0, 0)")
-            self.pg.click('.qd-lugar[data-v="meio_cima"]')
-            self.pg.wait_for_selector("#qd-meio_cima:not(.fechada) .qd-lista")
+            self.pg.click('.board-place[data-v="meio_cima"]')
+            self.pg.wait_for_selector("#qd-meio_cima:not(.folded) .board-list")
             self.assertEqual(self.pg.evaluate("[document.activeElement.className, document.activeElement.parentElement.id]"), ["rot", "qd-meio_cima"])
             self.assertAlmostEqual(self.pg.evaluate("document.querySelector('#qd-meio_cima').getBoundingClientRect().top"), 12, delta=1, msg="logo abaixo do alto da tela")
             self.assertNotIn("qd-bloco-meio_cima", self.pg.evaluate("localStorage.getItem('correria-fechadas')"), "o aparelho lembra que ele abriu")
             self.pg.close()
         self.open_(width=1280)
         self.go_to_boards()
-        self.pg.focus('.qd-lugar[data-v="esq_cima"]')
+        self.pg.focus('.board-place[data-v="esq_cima"]')
         advances = lambda *ts: [(self.pg.keyboard.press(t), self.pg.evaluate("document.activeElement.dataset.v"))[1] for t in ts]  # noqa: E731
         self.assertEqual(advances("ArrowRight", "ArrowRight", "ArrowRight", "ArrowLeft", "ArrowDown", "ArrowLeft", "ArrowUp", "ArrowUp", "ArrowUp"),
                          ["meio_cima", "dir_cima", "dir_cima", "meio_cima", "meio_baixo", "esq_baixo", "esq_meio", "esq_cima", "esq_cima"], "ao vizinho na direção da seta")
         self.assertEqual(advances("ArrowDown", "ArrowRight"), ["esq_meio", "meio_cima"], "o que ocupa a linha do lado")
-        self.assertEqual(self.pg.evaluate("document.documentElement.dataset.foco"), "teclado", "com o contorno do foco")
+        self.assertEqual(self.pg.evaluate("document.documentElement.dataset.focus"), "teclado", "com o contorno do foco")
         self.pg.keyboard.press("Tab")
-        self.assertFalse(self.pg.evaluate("!!document.activeElement.closest('.qd-mapa')"), "o Tab não passa por cada lugar")
-        self.pg.focus('.qd-lugar[data-v="dir_cima"]')
+        self.assertFalse(self.pg.evaluate("!!document.activeElement.closest('.board-map')"), "o Tab não passa por cada lugar")
+        self.pg.focus('.board-place[data-v="dir_cima"]')
         self.pg.keyboard.press("Enter")
         self.assertEqual(self.pg.evaluate("document.activeElement.parentElement.id"), "qd-dir_cima")
 
@@ -158,20 +158,20 @@ class CityMap(Base):
         self.open_()
         self.go_to_boards()
         self.assertEqual(self.pg.get_attribute("#qd-mapa > .rot", "aria-expanded"), "true")
-        self.pg.click(".dobrar-tudo")
-        self.pg.wait_for_selector("#qd-mapa.fechada")
-        self.assertEqual(self.pg.locator("#quadro-listas > .card:not(.fechada)").count(), 0)
+        self.pg.click(".fold-all-button")
+        self.pg.wait_for_selector("#qd-mapa.folded")
+        self.assertEqual(self.pg.locator("#board-lists > .card:not(.folded)").count(), 0)
         self.pg.click("#qd-mapa > .rot")
-        self.pg.wait_for_selector("#qd-mapa:not(.fechada) .qd-lugar")
-        self.pg.wait_for_selector(".dobrar-tudo:has-text('Fechar tudo')")  # com o Mapa aberto, há o que fechar
-        self.pg.click(".dobrar-tudo")
-        self.pg.wait_for_selector("#qd-mapa.fechada")
-        self.pg.wait_for_selector(".dobrar-tudo:has-text('Abrir tudo')")
-        self.pg.click(".dobrar-tudo")
-        self.pg.wait_for_selector("#qd-mapa:not(.fechada)")
-        self.pg.fill("#busca-quadros", "placar")
+        self.pg.wait_for_selector("#qd-mapa:not(.folded) .board-place")
+        self.pg.wait_for_selector(".fold-all-button:has-text('Fechar tudo')")  # com o Mapa aberto, há o que fechar
+        self.pg.click(".fold-all-button")
+        self.pg.wait_for_selector("#qd-mapa.folded")
+        self.pg.wait_for_selector(".fold-all-button:has-text('Abrir tudo')")
+        self.pg.click(".fold-all-button")
+        self.pg.wait_for_selector("#qd-mapa:not(.folded)")
+        self.pg.fill("#search-quadros", "placar")
         self.assertFalse(self.pg.is_visible("#qd-mapa"))
-        self.pg.fill("#busca-quadros", "")
+        self.pg.fill("#search-quadros", "")
         self.assertTrue(self.pg.is_visible("#qd-mapa"))
 
     def test_a_regua_com_nomes_de_60_letras(self):
@@ -182,8 +182,8 @@ class CityMap(Base):
                     *((i, i, i, "dir_cima", False) for i in ("comodos", "agora", "folha")))
         def screen(pg):
             pg.evaluate("() => { const C = window.CORRERIA_TESTE; C.S.tela = 'quadros'; C.render(); scrollTo(0, 0); }")
-            pg.wait_for_selector(".qd-lugar")
-        errors = Ruler(self.url, [("Quadros com o Mapa", screen)], is_ready="#app .cab-bts, #lado", outside=["Ana", "Beto"], error=False).measure()
+            pg.wait_for_selector(".board-place")
+        errors = Ruler(self.url, [("Quadros com o Mapa", screen)], is_ready="#app .header-bts, #sidebar", outside=["Ana", "Beto"], error=False).measure()
         self.assertEqual(errors, [], "\n" + "\n".join(errors))
 
     def test_sem_a_tela_cheia_nao_ha_mapa(self):
@@ -210,22 +210,22 @@ class ToDo(Base):
         self.open_()
         self.new_board()
         op = '#qd-pronto [data-a="qd-modelo"][data-v="por_fazer"]'
-        group = self.pg.evaluate("s => { const b = document.querySelector(s); return b.closest('.rd-app').querySelector('.rd-app-h').innerText.trim(); }", op)
+        group = self.pg.evaluate("s => { const b = document.querySelector(s); return b.closest('.rounds-app').querySelector('.rounds-app-h').innerText.trim(); }", op)
         self.assertEqual(group.split("\n")[0], "Compras", "no grupo do InventarIA, como os outros dele")
         self.assertEqual(self.pg.locator(op).inner_text().split("\n"), ["InventarIA: por fazer", "As notas por lançar e as novidades para ler."])
         self.pg.click(op)
-        self.pg.click('#janela [data-a="qd-salvar"]')
+        self.pg.click('#window [data-a="qd-salvar"]')
         self.notice("Quadro salvo")
         self.assertIn("por_fazer", [l["pronta"] for l in S.load_config()["quadro"]["listas"]])
-        self.assertEqual(self.text('.qd-lista[data-qd="por_fazer"] .qd-abre b'), "InventarIA: por fazer")
+        self.assertEqual(self.text('.board-list[data-qd="por_fazer"] .board-opener b'), "InventarIA: por fazer")
         # nos Gráficos, os dois números com os nomes; em dia, uma frase só
         for says, wants in ((self.NOW, ["2", "Notas por lançar", "Mercado Sol e Farmácia Lua", "1", "Novidades", "Televisão"]), ({"linhas": [], "total": 0}, ["Notas e novidades", "Em dia"])):
             S._now_cache.update(t=0.0, v=None)
             with mock.patch.object(S, "apps_board", lambda d=says: {"inventario": S.clear_now(d)}):
                 self.reload()
                 self.pg.wait_for_selector("#ch-txt")
-                self.pg.click('.cab-bts [data-a="mais"]')
-                self.pg.click('.mais-menu [data-a="tela-agora"]')
+                self.pg.click('.header-bts [data-a="mais"]')
+                self.pg.click('.more-list [data-a="tela-agora"]')
                 self.sees("#ag-por_fazer", "InventarIA: por fazer", *wants)
                 self.assertEqual(sorted(t for t in self.pg.inner_text("#ag-por_fazer").split("\n") if t.strip()), sorted(["InventarIA: por fazer", *wants]))
                 top_edge = self.pg.locator("#ag-por_fazer .vis-n-g").evaluate_all("ns => ns.map(n => Math.round(n.getBoundingClientRect().top))")

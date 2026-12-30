@@ -47,12 +47,12 @@ export function searchCat() {
 export function filtersSummary(groups) {
   const v = groups.map(g => g.ativo).filter(Boolean);
   const t = v.length ? v.join(', ') : (groups[0] ? groups[0].todos : '');
-  return t ? html`<span class="filtros-val"> · ${t}</span>` : '';
+  return t ? html`<span class="filters-val"> · ${t}</span>` : '';
 }
 // embaixo: o que o grupo abre depois dos botões (o De e o Até do Período). O id de cada botão é o que devolve o foco a ele quando a tela se
-// redesenha. O Período fica em quatro e três também no computador (o data-sc-grade do no-clipping.js): os sete numa linha só quebravam o nome de dois
+// redesenha. O Período fica em quatro e três também no computador (o data-choice-grid do no-clipping.js): os sete numa linha só quebravam o nome de dois
 export function groupFilter(k, iconMarkup, labelText, options, current, underneath = '') {
-  return html`<div class="fg"><span class="fg-l">${ic(iconMarkup, 'ic-s')}${labelText}</span><div class="fg-ops" role="group" aria-label="${labelText}" ?data-sc-grade=${k === 'g-periodo'}>${options.map(([v, n, extra, color]) => html`<button type="button" id="fs-${k}-${v}" class="f-chip${color ? ' cor' : ''}${v === current ? ' on' : ''}" style=${color ? colorStyle(color) : nothing} data-a="filtro-set" data-k="${k}" data-v="${v}" aria-pressed="${v === current}">${color ? html`<span class="dot"></span>` : extra || ''}${n}</button>`)}</div>${underneath}</div>`;
+  return html`<div class="fg"><span class="fg-l">${ic(iconMarkup, 'ic-s')}${labelText}</span><div class="fg-ops" role="group" aria-label="${labelText}" ?data-choice-grid=${k === 'g-periodo'}>${options.map(([v, n, extra, color]) => html`<button type="button" id="fs-${k}-${v}" class="f-chip${color ? ' color' : ''}${v === current ? ' on' : ''}" style=${color ? colorStyle(color) : nothing} data-a="filtro-set" data-k="${k}" data-v="${v}" aria-pressed="${v === current}">${color ? html`<span class="dot"></span>` : extra || ''}${n}</button>`)}</div>${underneath}</div>`;
 }
 export const opsKind = () => [['', 'Todos', ic('layers', 'ic-s')]].concat(enabled().map(k => [k, NAMES[k], ic(IC_KIND[k], 'ic-s')]));
 /* Qual streaming vale este mês: em Mídias, quantos dos filmes e das séries por ver estão em cada streaming: os da casa, também o que não tem nada da
@@ -67,13 +67,13 @@ const STREAMS_OPEN = 'streams-aberto';
 function streamsCard() {
   if (!hasStream() || !toView().length) return '';
   const total = toView().length, isOpen = closedList().has(STREAMS_OPEN);
-  const inner = x => html`<span class="rot-ic">${ic('tv')}</span><span class="linha-t"><b>${x.n}</b><small>${x.q ? `${x.q} de ${total} por ver` : 'Nada da sua lista'}${x.casa ? ' · a casa assina' : ''}</small></span>${x.q ? ic('chev', 'ic-s chev') : ''}`;
-  const row = x => x.q ? html`<button type="button" class="linha" data-a="stream-ver" data-v="${x.n}">${inner(x)}</button>` : html`<div class="linha">${inner(x)}</div>`;
-  return html`<section class="card streams${isOpen ? '' : ' fechada'}" id="streams">${hdr('tv', 'Qual streaming vale este mês', STREAMS_OPEN, '', { aberta: isOpen })}<div class="streams-l">${streamsBill().map(row)}</div></section>`;
+  const inner = x => html`<span class="rot-ic">${ic('tv')}</span><span class="line-t"><b>${x.n}</b><small>${x.q ? `${x.q} de ${total} por ver` : 'Nada da sua lista'}${x.casa ? ' · a casa assina' : ''}</small></span>${x.q ? ic('chev', 'ic-s chev') : ''}`;
+  const row = x => x.q ? html`<button type="button" class="line" data-a="stream-ver" data-v="${x.n}">${inner(x)}</button>` : html`<div class="line">${inner(x)}</div>`;
+  return html`<section class="card streams${isOpen ? '' : ' folded'}" id="streams">${hdr('tv', 'Qual streaming vale este mês', STREAMS_OPEN, '', { aberta: isOpen })}<div class="streams-l">${streamsBill().map(row)}</div></section>`;
 }
 export function streamSheet(f) {
   const ts = toView().filter(t => ((t.onde || {}).assinatura || []).includes(f.nome)).sort((x, y) => PASTE.compare(x.nome, y.nome));
-  return { titulo: f.nome, icone: 'tv', corpo: html`<p class="lead">${ts.length ? `${ts.length} de ${toView().length} por ver.` : 'Nada da sua lista.'}</p><ul class="titulos">${ts.map(t => titleRow(t))}</ul>` };
+  return { titulo: f.nome, icone: 'tv', corpo: html`<p class="lead">${ts.length ? `${ts.length} de ${toView().length} por ver.` : 'Nada da sua lista.'}</p><ul class="headings">${ts.map(t => titleRow(t))}</ul>` };
 }
 export function searchScreen() {
   const b = S.busca, e = S.e, kinds = enabled(), isOpen = openFilters('odisseia-filtros');
@@ -113,16 +113,16 @@ export function searchScreen() {
   const ts = sortBy(filtered());
   let h = doMerge(top('Mídias'));
   if (e.nao_abriu) return doMerge(h, didNotOpenCard());
-  h = doMerge(h, html`<section class="sbar"><div class="busca-linha"><label class="busca">${ic('search')}<input id="b-texto" type="search" placeholder="Procurar" aria-label="${searchFor()}" .value=${valorVivo(b.texto)} enterkeyhint="search" autocomplete="off"><kbd aria-hidden="true">/</kbd>${b.texto ? html`<button class="limpar" data-a="b-limpar" aria-label="Limpar">${ic('x', 'ic-s')}</button>` : ''}</label>${FOLD_GROUPS}</div>
-      <div class="alto-card"><button class="filtros-h" tabindex="-1" data-a="filtros" aria-expanded="${isOpen}">${ic('sliders', 'ic-s')}<span>Filtros${isOpen ? '' : filtersSummary(groups)}</span>${ic('chev', 'ic-s seta')}</button>
+  h = doMerge(h, html`<section class="sbar"><div class="search-line"><label class="search">${ic('search')}<input id="b-text" type="search" placeholder="Procurar" aria-label="${searchFor()}" .value=${valorVivo(b.texto)} enterkeyhint="search" autocomplete="off"><kbd aria-hidden="true">/</kbd>${b.texto ? html`<button class="clear" data-a="b-limpar" aria-label="Limpar">${ic('x', 'ic-s')}</button>` : ''}</label>${FOLD_GROUPS}</div>
+      <div class="upper-card"><button class="filters-h" tabindex="-1" data-a="filtros" aria-expanded="${isOpen}">${ic('sliders', 'ic-s')}<span>Filtros${isOpen ? '' : filtersSummary(groups)}</span>${ic('chev', 'ic-s arrow')}</button>
       <div class="sfiltros-chips" ?hidden=${!isOpen}>${groups.map(g => g.html)}</div>${ts.length ? rowsTop(ts) : ''}</div></section>`);
   h = doMerge(h, !b.texto && !S.sel ? streamsCard() : '');
   if (ts.length) return doMerge(h, selList(ts, { mais1: true, sits: true, comSit: true, id: 'resultado' }));
   // Sem nada para mostrar, o que houve e o próximo passo
-  const [sentence, bt] = !e.titulos.length ? ['A lista está vazia.', html`<button class="btn nova" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button>`]
+  const [sentence, bt] = !e.titulos.length ? ['A lista está vazia.', html`<button class="btn new-button" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button>`]
     : groups.some(g => g.ativo) ? ['Nenhum título com esses filtros.', html`<button class="btn out" data-a="b-limpar-filtros">${ic('x', 'ic-s')}Limpar os filtros</button>`]
       : ['Nada com esse nome. Tente outra palavra.', html`<button class="btn out" data-a="b-limpar">${ic('x', 'ic-s')}Limpar</button>`];
-  return doMerge(h, card('resultado', 'list', 'Títulos', html`<p class="lead">${sentence}</p><div class="acoes">${bt}</div>`, 'Títulos'));
+  return doMerge(h, card('resultado', 'list', 'Títulos', html`<p class="lead">${sentence}</p><div class="actions">${bt}</div>`, 'Títulos'));
 }
 
 /* ---------- Vistos: o que está salvo como visto (jogado), numa aba para cada tipo, com o filtro da categoria; o mais recente primeiro */
@@ -139,17 +139,17 @@ export function watchedScreen() {
   const ts = sortBy(allItems.filter(t => (!f || (f === 'sem' ? !catOf(t) : t.categoria === f)) && (!target || hasName(t, target))));
   let h = doMerge(top('Concluídos'), tabs.length < 2 ? '' : tabBar(chunks(tabs.map(([k, n, i]) => html`<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-a="hist" data-v="${k}">${ic(i, 'ic-s')}${n}</button>`))));
   if (!allItems.length) return doMerge(h, card('nada-visto', iconName, empty, html`<p class="lead">O que a casa ${tab === 'jogo' ? 'jogou' : tab === 'livro' ? 'leu' : 'viu'} aparece aqui.</p>
-      <div class="acoes"><button class="btn nova" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button></div>`, 'nada-visto'));
+      <div class="actions"><button class="btn new-button" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button></div>`, 'nada-visto'));
   // a categoria dentro do Filtros, que fecha (o aparelho lembra; fechado, a escolhida ao lado), e o Agrupar por logo embaixo. A categoria
   // numa caixa, como no Buscar e nos Filtros dos outros apps (sem as pílulas com a bolinha). O Procurar no alto, como em toda lista
   const vf = !openFilters('odisseia-vistos-filtros'), mini = n => ic(n, 'ic-s');
   const opsCat = [['', 'Todas', mini('layers')]].concat(cats.map(c => [c.id, c.nome, '', c.cor])).concat(cats.length && noCat ? [['sem', 'Sem categoria', mini('x')]] : []).concat(cats.length ? [] : [['__criar', 'Criar categorias…', mini('plus')]]);
   const activeCat = f === 'sem' ? 'Sem categoria' : ((cats.find(c => c.id === f) || {}).nome || '');
   const grCat = [{ html: groupFilter('vcat', 'tag', 'Categoria', opsCat, f), ativo: activeCat, todos: 'Todas as categorias' }];
-  h = doMerge(h, html`<section class="sbar"><div class="busca-linha"><label class="busca">${ic('search')}<input id="v-texto" type="search" placeholder="Procurar" aria-label="${searchFor(tab)}" .value=${valorVivo(S.vtexto)} enterkeyhint="search" autocomplete="off"><kbd aria-hidden="true">/</kbd>${S.vtexto ? html`<button class="limpar" data-a="v-limpar" aria-label="Limpar">${ic('x', 'ic-s')}</button>` : ''}</label>${FOLD_GROUPS}</div>
-      <div class="alto-card"><button class="filtros-h" id="vistos-filtros" tabindex="-1" data-a="vistos-filtros" aria-expanded="${!vf}">${ic('sliders', 'ic-s')}<span>Filtros${vf ? filtersSummary(grCat) : ''}</span>${ic('chev', 'ic-s seta')}</button>
+  h = doMerge(h, html`<section class="sbar"><div class="search-line"><label class="search">${ic('search')}<input id="v-text" type="search" placeholder="Procurar" aria-label="${searchFor(tab)}" .value=${valorVivo(S.vtexto)} enterkeyhint="search" autocomplete="off"><kbd aria-hidden="true">/</kbd>${S.vtexto ? html`<button class="clear" data-a="v-limpar" aria-label="Limpar">${ic('x', 'ic-s')}</button>` : ''}</label>${FOLD_GROUPS}</div>
+      <div class="upper-card"><button class="filters-h" id="watched-filters" tabindex="-1" data-a="vistos-filtros" aria-expanded="${!vf}">${ic('sliders', 'ic-s')}<span>Filtros${vf ? filtersSummary(grCat) : ''}</span>${ic('chev', 'ic-s arrow')}</button>
       <div class="sfiltros-chips" ?hidden=${vf}>${grCat[0].html}</div>${ts.length ? rowsTop(ts) : ''}</div></section>`);
   if (ts.length) return doMerge(h, selList(ts, { unidade: MEASURE_UNIT[tab], nome: tabName, icone: iconName, id: 'vistos', comData: true, semTipo: true }));
   const [sentence, a, labelText] = f ? ['Nenhum com essa categoria.', 'v-limpar-filtros', 'Limpar os filtros'] : ['Nada com esse nome. Tente outra palavra.', 'v-limpar', 'Limpar'];
-  return doMerge(h, card('vistos', iconName, title, html`<p class="lead">${sentence}</p><div class="acoes"><button class="btn out" data-a="${a}">${ic('x', 'ic-s')}${labelText}</button></div>`, 'vistos-' + tab));
+  return doMerge(h, card('vistos', iconName, title, html`<p class="lead">${sentence}</p><div class="actions"><button class="btn out" data-a="${a}">${ic('x', 'ic-s')}${labelText}</button></div>`, 'vistos-' + tab));
 }

@@ -26,7 +26,7 @@ def check(c, label):
 SCROLLS = """(el) => { const m = el.renderRoot.querySelector('main'), pad = m.querySelector('.pad'), leaf = pad.querySelector('.leaf'), r = leaf.getBoundingClientRect(), mr = m.getBoundingClientRect();
   return { main: [m.scrollHeight, m.clientHeight], doc: document.scrollingElement.scrollTop, fim: Math.round(mr.bottom - r.bottom), alto: Math.round(r.height) }; }"""
 LONG = """async (el) => { const p = el._page(el._pad.page); el._putPage({ ...p, text: Array.from({ length: 90 }, (_, i) => 'Linha ' + (i + 1) + ' de um texto comprido').join('\\n') }); await el.updateComplete; }"""
-TITLES = "(el) => [...el.renderRoot.querySelectorAll('.sheet .field > .flabel')].map((l) => [l.textContent.trim(), l.parentElement.classList.contains('dobravel'), l.parentElement.classList.contains('shut')])"
+TITLES = "(el) => [...el.renderRoot.querySelectorAll('.sheet .field > .flabel')].map((l) => [l.textContent.trim(), l.parentElement.classList.contains('foldable'), l.parentElement.classList.contains('shut')])"
 
 with sync_playwright() as p:
     b = p.chromium.launch()

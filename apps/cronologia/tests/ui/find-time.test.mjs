@@ -48,7 +48,7 @@ async function newApp(app0 = {}, events = {}) {
   return app;
 }
 const ev = (d, h, until, more = {}) => ({ uid: `${d}-${h}`, key: `k${d}-${h}`, cal: "calendar.a", summary: "Reunião", start: new Date(2027, 2, d, h), end: new Date(2027, 2, d, until), allDay: false, ...more });
-const options = (app) => controls(app._renderFreeSheet()).filter((c) => /livre-op/.test(c.attrs)).map((c) => c.text.replaceAll("\u00a0", " "));
+const options = (app) => controls(app._renderFreeSheet()).filter((c) => /free-op/.test(c.attrs)).map((c) => c.text.replaceAll("\u00a0", " "));
 const form = (more = {}) => ({ mode: "add", kind: "", cal: "calendar.a", date: "2027-03-01", start: "10:00", end: "11:00", endDate: "", allDay: false, title: "Jantar", ...more });
 
 describe("Achar um horário livre", () => {
@@ -91,7 +91,7 @@ describe("Achar um horário livre", () => {
     click(app._renderFreeSheet(), "Mostrar outros");
     assert.equal(app._form.pula, 0, "no fim, volta aos primeiros");
     click(app._renderFreeSheet(), "Beto");
-    const op = controls(app._renderFreeSheet()).find((c) => /livre-op/.test(c.attrs) && /Sexta/.test(c.text));
+    const op = controls(app._renderFreeSheet()).find((c) => /free-op/.test(c.attrs) && /Sexta/.test(c.text));
     op.on.click();
     assert.equal(app._sheet, "form");
     assert.deepEqual([app._form.title, app._form.date, app._form.start, app._form.end, app._form.allDay, app._form.endDate], ["Jantar", "2027-03-05", "19:00", "21:00", false, ""]);

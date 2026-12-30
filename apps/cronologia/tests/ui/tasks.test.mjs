@@ -100,7 +100,7 @@ class App extends hostOf(TasksMixin, TitleDateMixin, RememberMixin) {
   // Os botões de quem fez são os das rotinas (o _renderQuickWho das Recompensas, com o Todos)
   _renderQuickWho(title, points, go) {
     const ps = this.score.participants;
-    return html`<div class="qwho">${ps.map((p) => html`<button class="qw-btn" aria-label="${p} fez ${title} (+${points})" @click=${() => go(p)}>${p[0]}</button>`)}${ps.length > 1 ? html`<button class="qw-btn todos" aria-label="Todos fizeram ${title} (+${points} cada)" @click=${() => go("*")}>T</button>` : nothing}</div>`;
+    return html`<div class="qwho">${ps.map((p) => html`<button class="qw-btn" aria-label="${p} fez ${title} (+${points})" @click=${() => go(p)}>${p[0]}</button>`)}${ps.length > 1 ? html`<button class="qw-btn everyone" aria-label="Todos fizeram ${title} (+${points} cada)" @click=${() => go("*")}>T</button>` : nothing}</div>`;
   }
   _withWho(points, summary, run) {
     this.asked.push([points, summary]);
@@ -268,7 +268,7 @@ describe("tasks: the card of the Agora", () => {
     const h = render(a._renderTodosPanel()).html;
     assert.equal((h.match(/class="due-tag late"/g) || []).length, 3);
     assert.equal((h.match(/class="due-tag today"/g) || []).length, 2);
-    assert.match(h, /class="panel todos alert" id="tarefas"/);
+    assert.match(h, /class="panel everyone alert" id="tarefas"/);
     click(a._renderTodosPanel(), "Mais 2");
     const all = text(a._renderTodosPanel());
     assert.match(all, /Feita hoje concluída · Casa/);

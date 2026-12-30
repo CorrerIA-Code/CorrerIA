@@ -28,8 +28,8 @@ async def body(r, p):
     ctx, pg = await r.page(b, "pc", "light", init=HOOK)
     await ctx.clock.set_fixed_time(TODAY)
     await r.open(pg, "#/consumiveis", ".irow")
-    r.eq([txt(t) for t in await pg.locator(".agrupar .seg button").all_inner_texts()], ["Categoria", "Vencimento"], "sem os Consumíveis por cômodo: Categoria e Vencimento")
-    await pg.click('.agrupar [data-v="vence"]')
+    r.eq([txt(t) for t in await pg.locator(".grouping .seg button").all_inner_texts()], ["Categoria", "Vencimento"], "sem os Consumíveis por cômodo: Categoria e Vencimento")
+    await pg.click('.grouping [data-v="vence"]')
     await pg.wait_for_selector('.zone[data-zk^="v:"]')
     groups = []
     for _n, _d, g in ITEMS:
@@ -41,18 +41,18 @@ async def body(r, p):
         r.eq(names, [n for n, _d, gg in ITEMS if gg == g], f"{g}: os dele, o que acaba primeiro no alto")
     await r.shot(pg, "vencimento-pc", full_page=True)
     # A cor da data na linha (a data no `.iv-btn`, na linha do nome, fora dos botões)
-    tones = await pg.evaluate("""(ns) => ns.map((n) => { const li = [...document.querySelectorAll('li.ia-li')].find((l) => (l.querySelector('.nm') || {}).textContent === n);
-      const a = li && li.querySelector('.iv-btn .ate'); return a ? [[...a.classList].filter((c) => ['fim', 'semana', 'mes'].includes(c)).join(' '), getComputedStyle(a).color] : null; })""",
+    tones = await pg.evaluate("""(ns) => ns.map((n) => { const li = [...document.querySelectorAll('li.ai-li')].find((l) => (l.querySelector('.nm') || {}).textContent === n);
+      const a = li && li.querySelector('.iv-btn .ate'); return a ? [[...a.classList].filter((c) => ['at-end', 'week', 'month'].includes(c)).join(' '), getComputedStyle(a).color] : null; })""",
                              ["Pilhas velhas", "Detergente", "Sabão em pó", "Amaciante", "Pasta de polir"])
-    r.eq([t[0] for t in tones], ["fim", "semana", "mes", "mes", ""], "a data: acabou, esta semana (com a de hoje), este mês (com a semana que vem no mesmo mês), depois")
+    r.eq([t[0] for t in tones], ["at-end", "week", "month", "month", ""], "a data: acabou, esta semana (com a de hoje), este mês (com a semana que vem no mesmo mês), depois")
     r.eq(len({t[1] for t in tones}), 4, f"quatro cores diferentes ({[t[1] for t in tones]})")
     # Cada data sublinhada, na cor dela; o quanto dura, não
-    rows = await pg.evaluate("""() => [...document.querySelectorAll('li.dur-li > .iv-btn')].filter((b) => b.offsetParent).map((b) => {
+    rows = await pg.evaluate("""() => [...document.querySelectorAll('li.duration-li > .iv-btn')].filter((b) => b.offsetParent).map((b) => {
       const v = getComputedStyle(b.querySelector('.val')), q = b.querySelector('.qty');
       return [v.textDecorationLine, v.textDecorationColor === v.color, q ? getComputedStyle(q).textDecorationLine : 'none']; })""")
     r.check(rows and all(t[0] == "underline" and t[1] and t[2] == "none" for t in rows), f"a data de cada linha sublinhada, na cor dela, e o quanto dura sem a linha ({rows[:3]})")
     r.eq(await pg.evaluate("[[5, 11], [14, 11], [29, 11], [30, 11], [28, 28], [29, 28]].map(([d, h]) => __f.durTom({ dur: d, durAt: '2026-11-01T08:00:00' }, new Date(2026, 10, h)))"),
-         ["fim", "semana", "mes", "", "semana", "mes"], "o tom de cada data: o último dia do mês é do mês; o 1º do mês que vem, não; num sábado, o domingo é desta semana e a segunda, do mês")
+         ["at-end", "week", "month", "", "week", "month"], "o tom de cada data: o último dia do mês é do mês; o 1º do mês que vem, não; num sábado, o domingo é desta semana e a segunda, do mês")
     # as datas de cada grupo, pela regra do app (o due_group), em dias que mudam a conta: o domingo, a segunda e a virada do
     # ano (a duração contada de 1º/11: 60 dias é 31/12, 63 é 03/01, 64 é 04/01)
     cases = [("2026-11-15", 14, "semana"), ("2026-11-15", 15, "semana-vem"), ("2026-11-15", 21, "semana-vem"), ("2026-11-15", 22, "mes"),
@@ -66,12 +66,12 @@ async def body(r, p):
     r.eq(await pg.evaluate("__f.vence().map(([k]) => k)"), ["acabou", "semana", "semana-vem", "mes", "proximo", "depois", "sem"], "os grupos, na ordem")
     await pg.reload()
     await pg.wait_for_selector('.zone[data-zk^="v:"]')
-    r.eq(await pg.get_attribute('.agrupar [data-v="vence"]', "aria-pressed"), "true", "o aparelho lembra o agrupamento")
+    r.eq(await pg.get_attribute('.grouping [data-v="vence"]', "aria-pressed"), "true", "o aparelho lembra o agrupamento")
     await ctx.close()
     ctx, pg = await r.page(b, "cel", "dark")
     await ctx.clock.set_fixed_time(TODAY)
     await r.open(pg, "#/consumiveis", ".irow")
-    await pg.click('.agrupar [data-v="vence"]')
+    await pg.click('.grouping [data-v="vence"]')
     await pg.wait_for_selector('.zone[data-zk^="v:"]')
     r.eq([txt(t) for t in await pg.locator(".zone .zone-h h3").all_inner_texts()], groups, "no celular, os mesmos grupos")
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
@@ -80,9 +80,9 @@ async def body(r, p):
     # Em 320 px as escolhas cabem numa linha, sem nada cortado
     ctx, pg = await r.page(b, "estreito", "light")
     await r.open(pg, "#/consumiveis", ".irow")
-    speakers = [await x.bounding_box() for x in await pg.locator(".agrupar .seg button").all()]
+    speakers = [await x.bounding_box() for x in await pg.locator(".grouping .seg button").all()]
     r.check(len({round(c["y"]) for c in speakers}) == 1, "320 px: numa linha")
-    clipped = await pg.evaluate("() => [...document.querySelectorAll('.agrupar .seg button > span')].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.textContent)")
+    clipped = await pg.evaluate("() => [...document.querySelectorAll('.grouping .seg button > span')].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.textContent)")
     r.check(not clipped, f"320 px: nenhum nome cortado {clipped}")
     r.check(await pg.evaluate(OVERFLOW), "320 px: sem rolagem para o lado")
     await r.shot(pg, "vencimento-320")

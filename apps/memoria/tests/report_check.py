@@ -64,10 +64,10 @@ OVER = """() => {
 
 # The words of the numbers cut in two lines, and how far the last number of each line is from the edge
 MATCHES = """(el) => { const r = el.renderRoot.querySelector('rel-corpo').shadowRoot, out = [];
-  for (const e of r.querySelectorAll('.resumo .rt, .resumo small')) for (const n of e.childNodes) for (const m of n.data.matchAll(/\\S+/g)) {
+  for (const e of r.querySelectorAll('.overview .rt, .overview small')) for (const n of e.childNodes) for (const m of n.data.matchAll(/\\S+/g)) {
     const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); if (g.getClientRects().length > 1) out.push(m[0]); }
   return out; }"""
-ROWS = """(el) => { const g = el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelector('.resumo'), r = g.getBoundingClientRect(), l = {};
+ROWS = """(el) => { const g = el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelector('.overview'), r = g.getBoundingClientRect(), l = {};
   for (const x of g.children) { const b = x.getBoundingClientRect(); (l[Math.round(b.top)] ||= []).push(b.right); }
   return Object.values(l).map((d) => [d.length, Math.round(r.right - Math.max(...d))]); }"""
 FIELDS = "(el) => [...el.renderRoot.querySelectorAll('.rep-tools .field')].map((f) => [f.querySelector('.flabel').textContent.trim(), f.querySelectorAll('.flabel svg').length, f.querySelector('[role=radiogroup]').getAttribute('aria-labelledby')])"
@@ -104,23 +104,23 @@ try:
             accent = a.evaluate("(el) => el._accent().fill")
             url0 = pg.url
             a.locator(".more-row", has_text="Relatório").click()
-            pg.locator("rel-corpo .cab").wait_for()
+            pg.locator("rel-corpo .header").wait_for()
             pg.wait_for_timeout(300)
             check(pg.url == url0 and a.evaluate("(el) => el._view().name") == "relatorio", f"{tag}: a screen of the app, the same page ({pg.url})")
             check(a.locator(".brand-head .uplink", has_text="Mais").count() == 1, f"{tag}: the top of every screen, with ‹ Mais")
             # O título da tela, com o ícone, como as outras
             check(a.locator(".brand-head h1.page-title").inner_text().strip() == "Relatório" and a.locator(".brand-head h1.page-title .page-ic").count() == 1, f"{tag}: o título Relatório, com o ícone")
             content = "(el) => el.renderRoot.querySelector('rel-corpo')"
-            theme_name = a.evaluate(f"(el) => {{ const r = ({content})(el).shadowRoot; return [getComputedStyle(r.querySelector('.cab')).backgroundColor, getComputedStyle(r.querySelector('.relatorio')).getPropertyValue('--a').trim()]; }}")
+            theme_name = a.evaluate(f"(el) => {{ const r = ({content})(el).shadowRoot; return [getComputedStyle(r.querySelector('.header')).backgroundColor, getComputedStyle(r.querySelector('.report')).getPropertyValue('--a').trim()]; }}")
             lum = sum(int(x) for x in __import__("re").findall(r"\d+", theme_name[0])[:3])
             check(lum < 200 if scheme == "dark" else lum > 600, f"{tag}: the report in the theme of the app ({theme_name[0]})")
             check(theme_name[1].upper() == accent.upper(), f"{tag}: the color of the app ({theme_name[1]} {accent})")
             # the header of the apps
-            hdr = pg.locator("rel-corpo .cab")
+            hdr = pg.locator("rel-corpo .header")
             check(" ".join(hdr.locator(".app").inner_text().split()) == "MemorIA · anotações", f"{tag}: MemorIA · anotações")
-            ia = a.evaluate(f"(el) => {{ const b = ({content})(el).shadowRoot.querySelector('.cab .wm b'); return [b.textContent, getComputedStyle(b).color, getComputedStyle(b.parentElement).color]; }}")
+            ia = a.evaluate(f"(el) => {{ const b = ({content})(el).shadowRoot.querySelector('.header .wm b'); return [b.textContent, getComputedStyle(b).color, getComputedStyle(b.parentElement).color]; }}")
             check(ia[0] == "IA" and ia[1] != ia[2], f"{tag}: the IA in the color of the app")
-            stripe = a.evaluate(f"(el) => {{ const c = ({content})(el).shadowRoot.querySelector('.cab'); return [getComputedStyle(c).borderLeftWidth, getComputedStyle(c).borderLeftColor]; }}")
+            stripe = a.evaluate(f"(el) => {{ const c = ({content})(el).shadowRoot.querySelector('.header'); return [getComputedStyle(c).borderLeftWidth, getComputedStyle(c).borderLeftColor]; }}")
             check(stripe[0] == "6px", f"{tag}: the stripe ({stripe})")
             check(hdr.locator("h1").count() == 0, f"{tag}: 1.119.0: the title is the one of the screen, once")
             sub = hdr.locator("p").inner_text().strip()
@@ -141,7 +141,7 @@ try:
             heads = [h.strip() for h in pg.locator("rel-corpo .g h3").all_inner_texts()]
             # The charts of Mais › Gráficos, the numbers above them: without Abrem sozinhos, sem escrita
             check(heads == ["Blocos parados", "Hábito de escrita", "Itens sem marcar há muito tempo", "Ritmo de escrita", "Quem escreve"], f"{tag}: 1.104.0: the charts of Gráficos ({heads})")
-            nums = [" ".join(t.split()) for t in pg.locator("rel-corpo .resumo > div").all_inner_texts()]
+            nums = [" ".join(t.split()) for t in pg.locator("rel-corpo .overview > div").all_inner_texts()]
             check(len(nums) == 3 and nums[0].startswith("Parados") and not any("Abrem" in n for n in nums), f"{tag}: 1.104.0: the 3 numbers ({nums})")
             check(a.evaluate(MATCHES) == [] and a.evaluate(ROWS) == [[2, 0], [1, 0]], f"{tag}: 1.119.0: no word cut in the numbers, no gap in the lines ({a.evaluate(MATCHES)} {a.evaluate(ROWS)})")
             check(pg.locator("rel-corpo .g[data-g=habito] .cal").count() == 1, f"{tag}: 1.104.0: the calendar of the habit")
@@ -149,11 +149,11 @@ try:
             check(len(months) == 6 and all(m == m.lower() for m in months), f"{tag}: 1.119.0: the months in small letters ({months})")
             background = a.evaluate(f"(el) => {{ const r = ({content})(el).shadowRoot, d = document.createElement('i'); el.renderRoot.append(d); d.style.background = 'color-mix(in srgb, var(--rv-text) 8%, transparent)'; const c = getComputedStyle(d).backgroundColor; d.remove(); return [c, ...['.cal .n0', '.cols .ct'].map((s) => getComputedStyle(r.querySelector(s)).backgroundColor)]; }}")
             check(len(set(background)) == 1, f"{tag}: 1.119.0: the back of the bars is the text, very light, as in the Gráficos ({background})")
-            blocks = [h.strip() for h in pg.locator("rel-corpo .bloco h2 > span:first-child").all_inner_texts()]
+            blocks = [h.strip() for h in pg.locator("rel-corpo .block-item h2 > span:first-child").all_inner_texts()]
             check(blocks == ["Mercado", "Reforma da cozinha", "Inglês", "Ideias soltas"], f"{tag}: the blocks ({blocks})")
-            check(pg.locator("rel-corpo .folha").count() == 5, f"{tag}: the sheets with text")
-            brand = pg.locator("rel-corpo .marca")
-            check(" ".join(brand.inner_text().split()).lower() == "correria code desenvolvimento de softwares" and brand.locator(".raio svg").count() == 1, f"{tag}: the mark of CorrerIA Code at the end")
+            check(pg.locator("rel-corpo .page-sheet").count() == 5, f"{tag}: the sheets with text")
+            brand = pg.locator("rel-corpo .brand-mark")
+            check(" ".join(brand.inner_text().split()).lower() == "correria code desenvolvimento de softwares" and brand.locator(".bolt svg").count() == 1, f"{tag}: the mark of CorrerIA Code at the end")
             check(pg.locator("text=Ana Souza").count() == 0, f"{tag}: no name of the house")
             check(not pg.evaluate(OVER), f"{tag}: nothing past the edge {pg.evaluate(OVER)}")
             pg.screenshot(path=str(SHOTS / f"relatorio-{scheme}-{w}.png"))
@@ -167,12 +167,12 @@ try:
             check(len({m[0] for m in med}) == 1 and med[0][0] >= 44 and all(abs(m[1]) <= 1 and m[2] and m[3] for m in med), f"{tag}: buttons of one height, whole names, each line up to the edge ({med})")
             cats.filter(has_text="Casa").tap()
             pg.wait_for_timeout(1200)
-            sub = pg.locator("rel-corpo .cab p").inner_text().strip()
+            sub = pg.locator("rel-corpo .header p").inner_text().strip()
             check(sub.startswith("Casa · 2 blocos · 3 folhas"), f"{tag}: Casa ({sub})")
             check(names(block_list) == ["Todos", "Mercado", "Reforma da cozinha"], f"{tag}: the blocks of Casa ({names(block_list)})")
             block_list.filter(has_text="Reforma da cozinha").tap()
             pg.wait_for_timeout(1200)
-            check(pg.locator("rel-corpo .cab p").inner_text().strip().startswith("Reforma da cozinha · 1 folha"), f"{tag}: one block")
+            check(pg.locator("rel-corpo .header p").inner_text().strip().startswith("Reforma da cozinha · 1 folha"), f"{tag}: one block")
             check(pg.locator("rel-corpo .g").count() == 5, f"{tag}: 1.104.0: one block, the charts of it (1.108.2: 5, without Abrem sozinhos)")
             kept = json.loads(pg.evaluate("() => localStorage.getItem('memoria.relatorio')"))
             check(kept == {"categoria": "catcasa0001", "bloco": "reforma0001"}, f"{tag}: the choice is kept ({kept})")
@@ -185,12 +185,12 @@ try:
             check('filename="anotacoes-reforma-da-cozinha-' in res.headers.get("content-disposition", ""), f"{tag}: its name ({res.headers.get('content-disposition')})")
             check(a.locator(".rep-tools a.btn").get_attribute("download").startswith("anotacoes-reforma-da-cozinha-"), f"{tag}: download with the name")
             # The order and the hidden cards, on the screen and in the PDF
-            order = lambda: a.evaluate("(el) => [...el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('.relatorio > .resumo, .g, .bloco')].map((x) => x.dataset.g || x.classList[0])")
-            always = ["resumo", "parados", "habito", "checklists", "ritmo", "pessoas", "bloco"]
-            check(order() == always and a.locator(".relatorio-tela > :last-child").get_attribute("class") == "now-order", f"{tag}: 1.129.0: the order of always, and the button at the end ({order()})")
-            gap = a.evaluate("(el) => Math.round(el.renderRoot.querySelector('.relatorio-tela .now-order').getBoundingClientRect().top - el.renderRoot.querySelector('rel-corpo').getBoundingClientRect().bottom)")
+            order = lambda: a.evaluate("(el) => [...el.renderRoot.querySelector('rel-corpo').shadowRoot.querySelectorAll('.report > .overview, .g, .block-item')].map((x) => x.dataset.g || x.classList[0])")
+            always = ["overview", "parados", "habito", "checklists", "ritmo", "pessoas", "block-item"]
+            check(order() == always and a.locator(".report-screen > :last-child").get_attribute("class") == "now-order", f"{tag}: 1.129.0: the order of always, and the button at the end ({order()})")
+            gap = a.evaluate("(el) => Math.round(el.renderRoot.querySelector('.report-screen .now-order').getBoundingClientRect().top - el.renderRoot.querySelector('rel-corpo').getBoundingClientRect().bottom)")
             check(gap == 18, f"{tag}: 1.129.3: 18 px from the end of the report to the button ({gap})")
-            a.locator(".relatorio-tela .now-order").tap()
+            a.locator(".report-screen .now-order").tap()
             pg.wait_for_timeout(500)
             rows = a.locator(".sheet .now-cards .row").all_inner_texts()
             check([x.strip() for x in rows] == ["Resumo", "Blocos parados", "Hábito de escrita", "Itens sem marcar há muito tempo", "Ritmo de escrita", "Quem escreve", "Blocos e folhas"], f"{tag}: 1.129.0: a line for each card ({rows})")
@@ -201,13 +201,13 @@ try:
             a.evaluate("(el) => el._saveSettings({ app: { relatorio_ordem: ['ritmo', 'blocos'] } })")
             a.locator(".sheet .sheet-head .icon-btn, .sheet .x").first.tap()
             pg.wait_for_timeout(1200)
-            check(order() == ["ritmo", "bloco", "parados", "habito", "checklists", "pessoas"], f"{tag}: 1.129.0: the new order, without the Resumo ({order()})")
+            check(order() == ["ritmo", "block-item", "parados", "habito", "checklists", "pessoas"], f"{tag}: 1.129.0: the new order, without the Resumo ({order()})")
             check("ordem=ritmo%2Cblocos%2Cparados%2Chabito%2Cchecklists%2Cpessoas" in a.locator(".rep-tools a.btn").get_attribute("href"), f"{tag}: 1.129.0: the PDF in the same order")
-            pg.locator("rel-corpo .cab").scroll_into_view_if_needed()
+            pg.locator("rel-corpo .header").scroll_into_view_if_needed()
             pg.screenshot(path=str(SHOTS / f"relatorio-na-ordem-{scheme}-{w}.png"), full_page=True)
             a.evaluate("(el) => el._saveSettings({ app: { relatorio_ordem: null, relatorio_ocultos: ['resumo', 'parados', 'habito', 'checklists', 'ritmo', 'pessoas', 'blocos'] } })")
             pg.wait_for_timeout(1200)
-            check(order() == [] and pg.locator("rel-corpo .vazio").inner_text().strip() == "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões." and a.locator(".relatorio-tela .now-order").count() == 1, f"{tag}: 1.129.0: all hidden: the phrase, and the button stays")
+            check(order() == [] and pg.locator("rel-corpo .empty-text").inner_text().strip() == "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões." and a.locator(".report-screen .now-order").count() == 1, f"{tag}: 1.129.0: all hidden: the phrase, and the button stays")
             pg.screenshot(path=str(SHOTS / f"relatorio-sem-cartoes-{scheme}-{w}.png"))
             a.evaluate("(el) => el._saveSettings({ app: { relatorio_ocultos: null } })")
             pg.wait_for_timeout(1200)
@@ -217,12 +217,12 @@ try:
             pg.wait_for_timeout(800)
             check(a.evaluate("(el) => el._view().name") == "more", f"{tag}: Voltar goes back to Mais ({pg.url})")
             a.locator(".more-row", has_text="Relatório").click()
-            pg.locator("rel-corpo .cab").wait_for()
+            pg.locator("rel-corpo .header").wait_for()
             pg.wait_for_timeout(800)
-            check(marked(block_list) == ["Reforma da cozinha"] and pg.locator("rel-corpo .cab p").inner_text().strip().startswith("Reforma da cozinha"), f"{tag}: opening again, the same choice")
+            check(marked(block_list) == ["Reforma da cozinha"] and pg.locator("rel-corpo .header p").inner_text().strip().startswith("Reforma da cozinha"), f"{tag}: opening again, the same choice")
             cats.filter(has_text="Todas").tap()
             pg.wait_for_timeout(1200)
-            check(pg.locator("rel-corpo .cab p").inner_text().strip().startswith("4 blocos · 5 folhas"), f"{tag}: Todas as categorias: everything again")
+            check(pg.locator("rel-corpo .header p").inner_text().strip().startswith("4 blocos · 5 folhas"), f"{tag}: Todas as categorias: everything again")
             check(json.loads(pg.evaluate("() => localStorage.getItem('memoria.relatorio')")) == {"categoria": "", "bloco": ""}, f"{tag}: and that is kept")
             check(not errs, f"{tag}: no page errors {errs}")
             ctx.close()
@@ -237,7 +237,7 @@ try:
         a.locator(".page-title").first.wait_for()
         pg.wait_for_timeout(600)
         a.locator(".side .side-link", has_text="Relatório").click()
-        pg.locator("rel-corpo .cab").wait_for()
+        pg.locator("rel-corpo .header").wait_for()
         cur = a.locator('.side .side-link[aria-current="page"]').inner_text().strip()
         check(a.locator(".side").is_visible() and cur == "Relatório", f"computer: the side bar stays, with Relatório marked ({cur!r})")
         # Pela barra lateral, sem o ‹ Mais
@@ -261,22 +261,22 @@ try:
         procs[1].wait(10)
         pg.wait_for_timeout(600)
         a.locator(".side .side-link", has_text="Relatório").click()
-        missing = a.locator(".nao-veio")
+        missing = a.locator(".did-not-come")
         missing.wait_for()
         check(missing.locator("p").inner_text() == "Sem conexão com o Home Assistant." and missing.locator(".btn", has_text="Tentar de novo").count() == 1, f"without the server: the reason and the button ({missing.inner_text()!r})")
         pg.screenshot(path=str(SHOTS / "relatorio-sem-servidor.png"))
         procs[1] = subprocess.Popen(["node", "rootfs/app/server.js"], cwd=REPO, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        pg.locator("rel-corpo .cab").wait_for(timeout=40000)
+        pg.locator("rel-corpo .header").wait_for(timeout=40000)
         check(missing.count() == 0, "back: the Relatório opens by itself")
         # The house without sheets: when the report shows up, and Adicionar
         a.evaluate("(el) => { const d = structuredClone(el._data); d.pages = []; el._applyReset(d); }")
         pg.wait_for_timeout(400)
-        read_data = " ".join(a.locator(".relatorio-tela").inner_text().split())
-        check("O relatório aparece quando houver folhas escritas." in read_data and [x.strip() for x in a.locator(".relatorio-tela .sheet-actions .btn").all_inner_texts()] == ["Ver blocos", "Adicionar"] and a.locator("rel-corpo").count() == 0, f"without sheets: the sentence and the buttons ({read_data!r})")
+        read_data = " ".join(a.locator(".report-screen").inner_text().split())
+        check("O relatório aparece quando houver folhas escritas." in read_data and [x.strip() for x in a.locator(".report-screen .sheet-actions .btn").all_inner_texts()] == ["Ver blocos", "Adicionar"] and a.locator("rel-corpo").count() == 0, f"without sheets: the sentence and the buttons ({read_data!r})")
         pg.screenshot(path=str(SHOTS / "relatorio-sem-folhas.png"))
         # the first sheet comes (from another device): the report opens, asked again
         a.evaluate("(el) => { el._repHtml = ''; const d = structuredClone(el._data); d.pages = [{ id: 'pgprimeira1', block: d.blocks[0].id, text: 'A primeira', times: [], order: 0, created: Date.now(), updated: Date.now() }]; el._applyReset(d); }")
-        pg.locator("rel-corpo .cab").wait_for()
+        pg.locator("rel-corpo .header").wait_for()
         check(a.locator(".rep-tools .filters-label").count() == 1, "the first sheet: the report opens by itself")
         check(not errs, f"computer: no page errors {errs}")
         ctx.close()

@@ -40,13 +40,13 @@ export const notebookStyles = css`
     color: var(--rv-text);
   }
   /* o nome do bloco usa o lugar que há (o --n é quantos cartões a linha tem) e só aí passa para a linha de baixo, inteiro */
-  .tchip .t-nome {
+  .tchip .t-name {
     max-width: max(min(15em, 58vw), calc((100vw - 400px) / var(--n, 4) - 130px));
     line-height: 1.25;
     text-align: left;
     overflow-wrap: break-word;
   }
-  .tchip .t-mais {
+  .tchip .t-more {
     flex: none;
   }
   .tchip .dot {
@@ -89,7 +89,7 @@ export const notebookStyles = css`
     border-radius: 0;
     box-shadow: none;
     animation: none;
-    --pe-baixo: calc(22px + env(safe-area-inset-bottom, 0px));
+    --footer-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   }
   /* a janela é a página toda: o aviso, no alto, em qualquer largura */
   :host([janela]) .root .toast,
@@ -102,7 +102,7 @@ export const notebookStyles = css`
     display: none;
   }
   /* A seta entre um cartão e o seguinte (o próximo é o do lado): fina, sem caixa, cinza, no meio da altura */
-  .tseta {
+  .tab-arrow {
     flex: none;
     align-self: center;
     display: grid;
@@ -110,7 +110,7 @@ export const notebookStyles = css`
     width: 16px;
     color: var(--rv-faint);
   }
-  .tseta .i {
+  .tab-arrow .i {
     width: 16px;
     height: 16px;
     stroke-width: 2.25;

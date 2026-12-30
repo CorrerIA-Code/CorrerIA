@@ -149,7 +149,7 @@ class OnTheScreen(WithExtra, test_screen_read_only_connections.Screen166):
         line = '#mcps li[data-extra="mcp_brasil"]'
         self.pg.wait_for_selector(line)
         self.assertEqual(self.pg.inner_text(line).split("\n"), ["MCP Brasil", "CEP, dólar e feriados", "Ligar"])
-        self.assertEqual(self.pg.locator("#mcps .vazio").count(), 0)
+        self.assertEqual(self.pg.locator("#mcps .empty-text").count(), 0)
         for width, theme in ((1440, "dark"), (390, "light"), (320, "dark")):
             self.pg.set_viewport_size({"width": width, "height": 900})
             self.pg.emulate_media(color_scheme=theme)
@@ -177,7 +177,7 @@ class OnTheScreen(WithExtra, test_screen_read_only_connections.Screen166):
         self.assertFalse(self.pg.locator(f"{line} button").is_disabled())
         self.pg.click('[data-a="aba"][data-v="dados"]')
         self.pg.click('[data-a="aba"][data-v="mcp"]')  # a aba lê de novo
-        self.pg.wait_for_selector("#mcps .vazio >> text=Nenhum MCP.")
+        self.pg.wait_for_selector("#mcps .empty-text >> text=Nenhum MCP.")
 
 
 for name in [n for n in dir(test_screen_read_only_connections.Screen166) if n.startswith("test")]:  # os testes da classe emprestada já rodam no arquivo dela

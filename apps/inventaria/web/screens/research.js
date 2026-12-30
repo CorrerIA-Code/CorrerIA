@@ -28,18 +28,18 @@ export function viewResearch() {
   const bar = T.length > 1 ? html`<div class="more-anchor" aria-hidden="true"></div>
     <div class="tabs-wrap"><div class="more-tabs" role="tablist" aria-label="Seções das Pesquisas da IA">
       ${T.map(([k, l, i]) => html`<button type="button" role="tab" id="pt-${k}" aria-controls="pp" aria-selected="${k === tab}" tabindex="${k === tab ? 0 : -1}" data-act="pesq-tab" data-tab="${k}">${ic(i, "sm")}<span>${l}</span></button>`)}
-    </div><span class="tabs-fim esq" aria-hidden="true">${ic("back", "sm")}</span><span class="tabs-fim dir" aria-hidden="true">${ic("chev", "sm")}</span></div>` : "";
+    </div><span class="tabs-end at-left" aria-hidden="true">${ic("back", "sm")}</span><span class="tabs-end at-right" aria-hidden="true">${ic("chev", "sm")}</span></div>` : "";
   // No fim de uma linha fina. Acima das abas, com o data-todas (como nas Configurações: o RESEARCH_ALL desenha por um instante os cartões de todas as
   // abas, e o fold-all.js toca em cada título): o Procurar no alto, com o Abrir tudo ao lado; com algo escrito, os cartões de todas as abas, sem
   // as abas (como nas Configurações)
-  const fold = html`<button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2 > .fold-btn" data-escopo="#pp" ?data-todas=${T.length > 1} hidden></button>`;
+  const fold = html`<button type="button" class="fold-all-button" data-cabecas="section.panel > h2 > .fold-btn" data-escopo="#pp" ?data-todas=${T.length > 1} hidden></button>`;
   const search = searchField("pesq", "Procurar nas pesquisas", fold);
   // Procurando, só as listas de todas as abas (researchLists: sem os cartões de conferir e de limpar), e o applySearches deixa em cada uma só as linhas
   // que casam. O campo é o mesmo nos dois jeitos (o teclado do celular fica aberto); o painel de cada aba nasce de novo
   const query = hasSearch("pesq");
-  const panel = query ? html`<div class="more-panel pesq-tudo" id="pp" aria-label="${researchName()}">${researchLists(T)}</div>`
+  const panel = query ? html`<div class="more-panel research-everything" id="pp" aria-label="${researchName()}">${researchLists(T)}</div>`
     : html`<div class="more-panel" id="pp" role="tabpanel" aria-labelledby=${T.length > 1 ? `pt-${tab}` : nothing} aria-label="${label}">${RESEARCH_ALL ? T.map(([k]) => bodies[k]()) : bodies[tab]()}</div>`;
-  return html`<div class="mscreen pesq">${search}${query ? "" : bar}${keyed(query ? "busca" : RESEARCH_ALL ? "todas" : tab, panel)}</div>`;
+  return html`<div class="mscreen research">${search}${query ? "" : bar}${keyed(query ? "busca" : RESEARCH_ALL ? "todas" : tab, panel)}</div>`;
 }
 // As listas de cada aba (as de Novidades: Equipamentos e Apps do celular), que a busca do alto mostra juntas
 function researchLists(T) {
@@ -85,12 +85,12 @@ function researchNewsLists() {
 // Em toda aba das Pesquisas da IA, o mesmo par, do mesmo tamanho: Todos (pesquisa de novo todos) e Os que faltam. Os dois de contorno, na
 // cor normal. Antes de começar, o que os dois fazem; o que o Parar guarda só aparece com o lote andando
 const batchHtml = (allItems, stillMissing, verbWord, ia = true) => html`<ul class="opts"><li><div class="ot"><b>${oti("checks")}Vários de uma vez</b><span>${ia ? `A IA ${verbWord}` : "Busca"} todos de uma vez, ou só os que faltam.</span></div>
-        <div class="oa lote-dois"><button type="button" class="btn" ${attrs(allItems)}>${ic("checks")}Todos</button><button type="button" class="btn" ${attrs(stillMissing)}>${ic(ia ? "spark" : "search")}Os que faltam</button></div></li></ul>`;
+        <div class="oa batch-two"><button type="button" class="btn" ${attrs(allItems)}>${ic("checks")}Todos</button><button type="button" class="btn" ${attrs(stillMissing)}>${ic(ia ? "spark" : "search")}Os que faltam</button></div></li></ul>`;
 // o lote andando, igual nas abas: em que ponto está, a barra, o que o Parar guarda e o Parar
 export const runningBatch = (st, msg, stop) => {
   const p = st.progress || {}, pct = p.total ? Math.round((p.feitos / p.total) * 100) : 0;
   return html`<div class="njob"><p aria-live="polite"><span class="spin"></span><span>${st.msg || msg}</span></p>
-        <div class="prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+        <div class="program" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
         <p class="help">Se parar, o que já foi feito fica guardado.</p>
         <button type="button" class="btn sm" data-act="${stop}">${ic("close", "sm")}Parar</button></div>`;
 };
@@ -106,9 +106,9 @@ function researchNews() {
     <section class="panel" id="p-news-clear">
       <h2>${sectionIcon("trash")}Apagar pesquisas</h2>
       <ul class="opts"><li><div class="ot"><b>${oti("spark")}Novidades</b><span>As que a IA achou e o que ela escolheu conferir.</span></div>
-        ${someApp() ? html`<div class="oa news-tres"><button type="button" class="btn danger" data-act="news-clear" data-so="">${ic("trash")}Apagar todas</button>
+        ${someApp() ? html`<div class="oa news-three"><button type="button" class="btn danger" data-act="news-clear" data-so="">${ic("trash")}Apagar todas</button>
           <button type="button" class="btn danger" data-act="news-clear" data-so="itens">${ic("trash")}Apagar as dos equipamentos</button><button type="button" class="btn danger" data-act="news-clear" data-so="apps">${ic("trash")}Apagar as dos apps</button></div>`
-        : html`<div class="oa limpar-um"><button type="button" class="btn danger" data-act="news-clear" data-so="">${ic("trash")}Apagar novidades</button></div>`}</li></ul>
+        : html`<div class="oa clear-one"><button type="button" class="btn danger" data-act="news-clear" data-so="">${ic("trash")}Apagar novidades</button></div>`}</li></ul>
     </section>`;
 }
 // Recursos: os eletrônicos (Novidades › Eletrônicos) e Buscar recursos
@@ -132,7 +132,7 @@ function clearHtml(id, iconName, name, sub, act, labelText) {
   return html`<section class="panel" id="${id}">
       <h2>${sectionIcon("trash")}Apagar pesquisas</h2>
       <ul class="opts"><li><div class="ot"><b>${oti(iconName)}${name}</b><span>${sub}</span></div>
-        <div class="oa limpar-um"><button type="button" class="btn danger" data-act="${act}">${ic("trash")}${labelText}</button></div></li></ul>
+        <div class="oa clear-one"><button type="button" class="btn danger" data-act="${act}">${ic("trash")}${labelText}</button></div></li></ul>
     </section>`;
 }
 export async function clearResearch(which) {

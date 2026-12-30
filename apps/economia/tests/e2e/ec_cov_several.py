@@ -62,7 +62,7 @@ async def main():
             cp = await pg.evaluate("""async () => { ECO_T.renderShortcut('/app/economia_exemplo'); const r = [], t = document.getElementById('toast');
               for (const w of [() => Promise.resolve(), () => Promise.reject(new Error('não')), () => { throw new Error('sem'); }]) {
                 Object.defineProperty(navigator, 'clipboard', {value: {writeText: w}, configurable: true});
-                t.hidden = true; document.getElementById('opAtalhoCopiar').click(); await dorme(60); r.push(t.textContent); }
+                t.hidden = true; document.getElementById('option-shortcut-copy').click(); await dorme(60); r.push(t.textContent); }
               return r; }""")
             check(cp == ["Caminho copiado", "Toque e segure no texto para copiar", "Toque e segure no texto para copiar"], f"o Copiar ({cp})")
 

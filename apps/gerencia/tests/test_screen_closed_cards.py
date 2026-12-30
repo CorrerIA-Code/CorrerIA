@@ -5,7 +5,7 @@ import unittest
 from tests.screen_base import Screen, base, BANKS, sync_playwright
 from tests.test_screen_invest import INVS
 
-HEIGHTS = """() => [...document.querySelectorAll('#app .card.dobra.fechada')].filter(e => e.offsetParent)
+HEIGHTS = """() => [...document.querySelectorAll('#app .card.fold.folded')].filter(e => e.offsetParent)
   .map(e => [(e.id || e.className).slice(0, 40), Math.round(e.getBoundingClientRect().height)])"""
 
 
@@ -18,8 +18,8 @@ class TestClosedCards(Screen):
             for tab in ("inicio", "investimentos"):
                 self.open_(base(bancos=BANKS, investimentos=INVS), ui={"tab": tab})
                 # todos os títulos fechados (no celular, o Fechar tudo é só o ícone): um toque em cada título aberto
-                while self.pg.locator("#app .card.dobra:not(.fechada) > .rot:visible").count():
-                    self.pg.locator("#app .card.dobra:not(.fechada) > .rot:visible").first.click()
+                while self.pg.locator("#app .card.fold:not(.folded) > .rot:visible").count():
+                    self.pg.locator("#app .card.fold:not(.folded) > .rot:visible").first.click()
                     self.wait()
                 alt = self.pg.evaluate(HEIGHTS)
                 self.assertGreaterEqual(len(alt), 1, f"{w} {tab}: os cartões fechados ({alt})")

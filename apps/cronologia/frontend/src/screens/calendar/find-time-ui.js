@@ -35,7 +35,7 @@ export const CombineMixin = (Base) =>
 
     _renderFreeButton() {
       if (this._app("horario_livre", false) !== true || !this._peopleCals().length) return nothing;
-      return html`<button type="button" class="btn outline livre-abre" id="horario-livre" @click=${() => this._openFree()}>${icon("calendar-search")}Achar um horário livre</button>`;
+      return html`<button type="button" class="btn outline free-opener" id="schedule-free" @click=${() => this._openFree()}>${icon("calendar-search")}Achar um horário livre</button>`;
     }
 
     _openFree() {
@@ -108,7 +108,7 @@ export const CombineMixin = (Base) =>
           <span class="flabel">Parte do dia<span class="fl-val">· ${PARTS.find((p) => p.id === f.parte).label}</span></span>
           <div class="chip-row grid" role="radiogroup" aria-label="Parte do dia">${PARTS.map((p) => pick(f.parte === p.id, p.icon, p.label, () => change({ parte: p.id })))}</div>
         </div>
-        <div class="field livre-lista">
+        <div class="field free-list">
           <span class="flabel">Horários livres</span>
           ${this._renderFreeList(f, src, until, now)}
         </div>`;
@@ -131,7 +131,7 @@ export const CombineMixin = (Base) =>
       const failed = cals.filter((c) => errors.has(c)).map((c) => this._calLabel(c));
       const l = schedules({ eventos: events, de: src, ate: until, minutos: minutesCount, parte: f.parte, agora: now, fora: (d) => this._freeExcluded(d) });
       const occasion = l.slice(f.pula, f.pula + PER_TIME);
-      return html`${occasion.map((x) => html`<button type="button" class="livre-op" @click=${() => this._freeChooses(x)}>${icon("calendar-check")}<span><b>${cap(dayLabel(x.inicio, now))}</b><small>${hm(x.inicio)} – ${hm(x.fim)}${x.junto.length ? ` · no dia: ${x.junto.join(", ")}` : ""}</small></span>${icon("chevron-right", "sm")}</button>`)}
+      return html`${occasion.map((x) => html`<button type="button" class="free-op" @click=${() => this._freeChooses(x)}>${icon("calendar-check")}<span><b>${cap(dayLabel(x.inicio, now))}</b><small>${hm(x.inicio)} – ${hm(x.fim)}${x.junto.length ? ` · no dia: ${x.junto.join(", ")}` : ""}</small></span>${icon("chevron-right", "sm")}</button>`)}
         ${l.length ? nothing : notice("info", `Nenhum horário de ${durationText(f)}. Escolha outra semana, outra parte do dia ou menos tempo.`)}
         ${failed.length ? notice("triangle-alert", `Não consegui ler o calendário de ${failed.join(" e de ")}.`) : nothing}
         ${l.length > PER_TIME ? html`<button type="button" class="btn outline" @click=${() => this._setForm({ pula: f.pula + PER_TIME < l.length ? f.pula + PER_TIME : 0 })}>${icon("chevron-down")}Mostrar outros</button>` : nothing}
@@ -158,7 +158,7 @@ export const CombineMixin = (Base) =>
     /** O Mandar: ligado, num compromisso que não acabou. */
     _renderSendButton(e) {
       if (this._app("mandar_on", false) !== true || e.end <= new Date(this._now)) return nothing;
-      return html`<button type="button" class="btn outline kind-act" id="mandar" @click=${() => this._openSubSheet("mandar", { ev: e, notas: false })}>${icon("send")}Mandar</button>`;
+      return html`<button type="button" class="btn outline kind-act" id="send" @click=${() => this._openSubSheet("mandar", { ev: e, notas: false })}>${icon("send")}Mandar</button>`;
     }
 
     _renderSendSheet() {
@@ -168,7 +168,7 @@ export const CombineMixin = (Base) =>
       return html`${this._sheetHead("Mandar", () => this._backToParent(), "send")}
         <div class="field">
           <span class="flabel">Mensagem</span>
-          <div class="mandar-texto">${splitLinks(text.replace(/^\*(.+)\*$/m, "$1")).map((p) => (p.url ? html`<a href=${p.url} target="_blank" rel="noopener noreferrer">${new URL(p.url).host}/…</a>` : p.text))}</div>
+          <div class="send-text">${splitLinks(text.replace(/^\*(.+)\*$/m, "$1")).map((p) => (p.url ? html`<a href=${p.url} target="_blank" rel="noopener noreferrer">${new URL(p.url).host}/…</a>` : p.text))}</div>
           <div class="field-hint">${icon("info")}<span>Quem recebe toca no último link e põe na agenda. Se o compromisso mudar, mande de novo.</span></div>
         </div>
         ${obs

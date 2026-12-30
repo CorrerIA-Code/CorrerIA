@@ -19,13 +19,13 @@ import { readyKms } from "./settings-options.js";
 
 var TARGET = {pRestr:function(){ return state.perfil.restricoes; }, pInt:function(){ return state.perfil.interesses; },
   pNunca:function(){ return state.perfil.nunca; }, dMercado:function(){ return state.cotidiano.mercado; }, dFarmacia:function(){ return state.cotidiano.farmacia; }};
-$('pNuncaProd').addEventListener('click', function(e){
+$('household-never-prod').addEventListener('click', function(e){
   var b = e.target.closest('[data-termo]'); if (!b) return;
   removeNever(b.dataset.termo); save('“' + b.dataset.termo + '” volta a aparecer'); renderProfile(); renderScreenOffers();
 });
-$('fNuncaProd').addEventListener('submit', function(e){
+$('f-never-prod').addEventListener('submit', function(e){
   e.preventDefault();
-  var inp = $('nuncaProdIn'), t = inp.value.trim();
+  var inp = $('never-prod-in'), t = inp.value.trim();
   if (!neverProduct(t)){ toast('Escreva uma palavra do produto.'); return; }
   inp.value = '';
   save('Você não vai mais ver ofertas com “' + t + '”'); renderProfile(); renderScreenOffers();
@@ -37,12 +37,12 @@ $('v-mais').addEventListener('click', function(e){
   save(); everything();
 });
 // O campo é texto com inputmode="numeric", e o que não é número sai ao digitar
-['pAdultos', 'pCriancas', 'pBebes', 'pCaes', 'pGatos', 'pOutros'].forEach(function(id){
+['household-adults', 'household-children', 'household-babies', 'household-dogs', 'household-cats', 'household-others'].forEach(function(id){
   $(id).addEventListener('input', function(){ var v = this.value.replace(/\D/g, ''); if (v !== this.value) this.value = v; });
 });
-['pAdultos', 'pCriancas', 'pBebes'].forEach(function(id){
+['household-adults', 'household-children', 'household-babies'].forEach(function(id){
   $(id).addEventListener('change', function(){
-    var field = {pAdultos:'adultos', pCriancas:'criancas', pBebes:'bebes'}[id];
+    var field = {'household-adults':'adultos', 'household-children':'criancas', 'household-babies':'bebes'}[id];
     state.perfil[field] = n0(this.value, 0); this.value = state.perfil[field];
     save(); everything();
   });
@@ -84,11 +84,11 @@ export function renderHomeCep(){
 }
 function markedCats(){ return Array.prototype.map.call($('catsCfg').querySelectorAll('.pick[aria-pressed="true"]:not([data-v="postos"])'), function(b){ return b.dataset.v; }); }
 // O CEP (com os 8 números), a distância e os tipos de loja se salvam sozinhos, como as outras opções; o CEP pela metade não vale, e o aviso diz
-function whereNotice(t){ var m = $('ondeMsg'); m.className = t ? 'hint err' : 'hint'; m.textContent = t || ''; }
+function whereNotice(t){ var m = $('where-msg'); m.className = t ? 'hint err' : 'hint'; m.textContent = t || ''; }
 function saveWhere(notifies, km){
   var cep = mask($('cep').value), ok = cep.replace('-', '').length === 8, radius = km || state.raio_km, cats = markedCats();
   if (!ok && cep && notifies) whereNotice('Digite os 8 números do CEP.');
-  else if ($('ondeMsg').classList.contains('err')) whereNotice('');
+  else if ($('where-msg').classList.contains('err')) whereNotice('');
   var newCep = ok ? cep : state.cep;
   if (newCep === state.cep && radius === state.raio_km && cats.join() === (state.categorias || []).join()) return;
   if (radius !== state.raio_km) setCOMB(null);  // A distância dos postos é esta
@@ -110,7 +110,7 @@ $('catsCfg').addEventListener('click', function(e){
   b.setAttribute('aria-pressed', String(turnsOn));
   saveWhere(false);
 });
-$('ondeForm').addEventListener('submit', function(e){ e.preventDefault(); saveWhere(true); });
+$('where-form').addEventListener('submit', function(e){ e.preventDefault(); saveWhere(true); });
 
 // Encontrar lojas: só o mapa, na hora, sem buscar preços
 function locateStores(b, msg, inStores){
@@ -140,12 +140,12 @@ function locateStores(b, msg, inStores){
     })
     .catch(function(){ b.disabled = false; msg.className = 'hint err'; msg.textContent = noHA(); });
 }
-$('acharLojas').addEventListener('click', function(){ locateStores(this, $('ondeMsg'), false); });
-$('benTodas').addEventListener('click', allBenefits);
-$('acharLojas2').addEventListener('click', function(){ $('lojasAcharMsg').hidden = false; locateStores(this, $('lojasAcharMsg'), true); });
-$('lojasAcharMsg').addEventListener('click', function(e){ if (e.target.closest('[data-buscar-ja]')) $('buscar').click(); });
+$('find-stores').addEventListener('click', function(){ locateStores(this, $('where-msg'), false); });
+$('benefit-all').addEventListener('click', allBenefits);
+$('find-stores-2').addEventListener('click', function(){ $('stores-find-msg').hidden = false; locateStores(this, $('stores-find-msg'), true); });
+$('stores-find-msg').addEventListener('click', function(e){ if (e.target.closest('[data-buscar-ja]')) $('fetch').click(); });
 
-$('ondeMsg').addEventListener('click', function(e){ if (e.target.closest('[data-buscar-ja]')) $('buscar').click(); });
+$('where-msg').addEventListener('click', function(e){ if (e.target.closest('[data-buscar-ja]')) $('fetch').click(); });
 
 // ---------- início ---------- O aviso do Exemplo, embaixo do título. A data da última busca saiu da tela
 export function renderSync(){
@@ -153,5 +153,5 @@ export function renderSync(){
   $('bannerTxt').textContent = MODE !== 'addon'
     ? 'As lojas, os preços e os itens são inventados. No Home Assistant, o Buscar ofertas traz os do seu bairro.'
     : 'As lojas e os preços daqui são inventados.' + (DATA.nao_abriu ? '' : (state.cep ? ' Toque' : ' Salve o CEP e toque') + ' em Buscar ofertas para ver os do seu bairro.');
-  $('bannerAcao').hidden = MODE !== 'addon' || !!state.cep || !!DATA.nao_abriu;
+  $('banner-action').hidden = MODE !== 'addon' || !!state.cep || !!DATA.nao_abriu;
 }

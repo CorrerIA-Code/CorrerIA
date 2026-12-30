@@ -100,7 +100,7 @@ describe("CR-R47: Outro dia na conta do GerencIA", () => {
     assert.equal(days(a._renderBillSheet()).length, 0, "o mês fechou");
     const v = a._renderBillSheet();
     assert.match(text(v), /Pagar hoje Pagar amanhã Terça, 24 de nov Paguei/, "o botão diz o dia");
-    assert.match(render(v).html, /pagar-quando on" aria-pressed="true"/);
+    assert.match(render(v).html, /pay-when on" aria-pressed="true"/);
     await a.undos.at(-1).run();
     assert.equal(a._app_.pagar_em, null);
     assert.match(text(a._renderBillSheet()), /Pagar amanhã Outro dia Paguei/);
@@ -149,7 +149,7 @@ describe("CR-R47: Outro dia na conta do GerencIA", () => {
     const scrolled = [];
     a.found = { scrollIntoView: (o) => scrolled.push(o.block) };
     await plays(a, "Outro dia");
-    assert.deepEqual([scrolled, a.asked], [["nearest"], ".pagar-mes"]);
+    assert.deepEqual([scrolled, a.asked], [["nearest"], ".pay-month"]);
   });
   it("a conta paga não tem o Outro dia", () => {
     const a = newOne({ c: account({ pago: true }) });

@@ -22,8 +22,8 @@ export function moreOptions() {
       // o único ligado fica preso: pelo menos um tipo
       .map(([k, h, i, t, d, on]) => { const so = on && kindsOn() === 1; return html`<li><div class="ot"><b id="${h}">${oti(i)}${t}</b><span>${so ? "Pelo menos um fica ligado." : d}</span></div>
         <div class="oa">${switchHtml(k, on, h, so)}</div></li>${k === "cons-on" && on && itemsOn() ? html`<li class="sub"><div class="sub-box"><ul class="opts"><li>
-          <div class="ot"><b id="consc-h">${oti("rooms")}Consumíveis por cômodo</b><span>Cada consumível diz em que cômodo é usado.</span></div>
-          <div class="oa">${switchHtml("consc-on", S.settings.cons_comodo === true, "consc-h")}</div></li></ul></div></li>` : ""}`; })}</ul>
+          <div class="ot"><b id="consumables-by-room-h">${oti("rooms")}Consumíveis por cômodo</b><span>Cada consumível diz em que cômodo é usado.</span></div>
+          <div class="oa">${switchHtml("consc-on", S.settings.cons_comodo === true, "consumables-by-room-h")}</div></li></ul></div></li>` : ""}`; })}</ul>
     </section>
     ${itemsOn() ? html`<section class="panel" id="p-zones">
       <h2>${sectionIcon("pin")}Zonas</h2>
@@ -34,13 +34,13 @@ export function moreOptions() {
     ${lifePanel()}
     <section class="panel" id="p-anexos">
       <h2>${sectionIcon("clip")}Anexos</h2>
-      <ul class="opts"><li><div class="ot"><b id="anx-h">${oti("clip")}Usar anexos</b><span>Cada item ou bem guarda a nota fiscal, a garantia, o manual ou os documentos, em PDF ou foto.</span></div>
-        <div class="oa">${switchHtml("anx-on", S.settings.anexos === true, "anx-h")}</div></li></ul>
+      <ul class="opts"><li><div class="ot"><b id="attachment-h">${oti("clip")}Usar anexos</b><span>Cada item ou bem guarda a nota fiscal, a garantia, o manual ou os documentos, em PDF ou foto.</span></div>
+        <div class="oa">${switchHtml("anx-on", S.settings.anexos === true, "attachment-h")}</div></li></ul>
     </section>` : ""}
     ${itemsOn() ? html`<section class="panel" id="p-pecas">
       <h2>${sectionIcon("swap")}O que ele usa</h2>
-      <ul class="opts"><li><div class="ot"><b id="pecas-h">${oti("swap")}Guardar as peças de cada item</b><span>O filtro, o refil ou o saco de cada aparelho, com o código e de quanto em quanto tempo se troca.${partsOn() && !searchOn() ? " Para procurar na internet, ligue o Manual e recall em Integrações." : ""}</span></div>
-        <div class="oa">${switchHtml("pecas-on", partsOn(), "pecas-h")}</div></li></ul>
+      <ul class="opts"><li><div class="ot"><b id="parts-h">${oti("swap")}Guardar as peças de cada item</b><span>O filtro, o refil ou o saco de cada aparelho, com o código e de quanto em quanto tempo se troca.${partsOn() && !searchOn() ? " Para procurar na internet, ligue o Manual e recall em Integrações." : ""}</span></div>
+        <div class="oa">${switchHtml("pecas-on", partsOn(), "parts-h")}</div></li></ul>
     </section>` : ""}
     ${nfceIgnorePanel()}
     ${accessPanel()}
@@ -53,14 +53,14 @@ function warrantyPanel() {
   const on = warOn(), notice = warNoticeOn(), dev = warNoticeOn("devolver_aviso"), time = S.settings.garantia_hora || "10:00";
   return html`<section class="panel" id="p-garantia">
       <h2>${sectionIcon("calendar")}Garantia</h2>
-      <ul class="opts"><li><div class="ot"><b id="gar-h">${oti("calendar")}Controlar garantia</b><span>Cada item ou bem guarda até quando vale a garantia e, se veio pela internet, até quando dá para devolver.</span></div>
-        <div class="oa">${switchHtml("gar-on", on, "gar-h")}</div></li>
-      ${on ? html`<li><div class="ot"><b id="gar-aviso-h">${oti("send")}Avisar a garantia que vence</b><span>Uma mensagem no celular, 30 dias antes.</span></div>
-        <div class="oa">${switchHtml("gar-aviso", notice, "gar-aviso-h")}</div></li>
-      <li class=${notice || dev ? 'tem-sub' : nothing}><div class="ot"><b id="dev-aviso-h">${oti("package")}Avisar o prazo de devolver</b><span>Uma mensagem no celular, 2 dias antes.</span></div>
-        <div class="oa">${switchHtml("dev-aviso", dev, "dev-aviso-h")}</div></li>` : ""}
-      ${notice || dev ? html`<li class="sub"><div class="sub-box aviso-quando">${timeHtml("gar-hora", time)}
-          <div class="aviso-quem" data-slot="gar-quem" ${renderInto(whoGets("garantia"))}></div></div></li>` : ""}</ul>
+      <ul class="opts"><li><div class="ot"><b id="warranty-h">${oti("calendar")}Controlar garantia</b><span>Cada item ou bem guarda até quando vale a garantia e, se veio pela internet, até quando dá para devolver.</span></div>
+        <div class="oa">${switchHtml("gar-on", on, "warranty-h")}</div></li>
+      ${on ? html`<li><div class="ot"><b id="warranty-notice-h">${oti("send")}Avisar a garantia que vence</b><span>Uma mensagem no celular, 30 dias antes.</span></div>
+        <div class="oa">${switchHtml("gar-aviso", notice, "warranty-notice-h")}</div></li>
+      <li class=${notice || dev ? 'has-sub' : nothing}><div class="ot"><b id="return-notice-h">${oti("package")}Avisar o prazo de devolver</b><span>Uma mensagem no celular, 2 dias antes.</span></div>
+        <div class="oa">${switchHtml("dev-aviso", dev, "return-notice-h")}</div></li>` : ""}
+      ${notice || dev ? html`<li class="sub"><div class="sub-box notice-when">${timeHtml("gar-hora", time)}
+          <div class="notice-who" data-slot="gar-quem" ${renderInto(whoGets("garantia"))}></div></div></li>` : ""}</ul>
     </section>`;
 }
 // Quantos anos dura cada tipo, para o Consertar ou trocar: os que têm um número de sempre e as categorias criadas na casa. O número que a casa muda
@@ -71,9 +71,9 @@ function lifePanel() {
   return types.length ? html`<section class="panel" id="p-vida">
       <h2>${sectionIcon("clock")}Quanto dura cada tipo</h2>
       <p class="lead">O <b>Consertar ou trocar?</b> usa esses anos para saber se um item já está velho.</p>
-      <div class="ia-campos vida-campos">${types.map(([id, name]) => { const own = CAT_YEARS[id], usual = S.vida[id] || 0, n = own || usual; return html`<div class="field"><label for="vida-${id}">${name}</label>
-        <div class="vp-outro"><input id="vida-${id}" class="input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" data-input="vida-${id}" data-id="${id}" placeholder="Sem número" .value=${valorVivo(n ? String(n) : "")}><span>${n === 1 ? "ano" : "anos"}</span></div>
-        ${own && usual && own !== usual ? html`<button type="button" class="btn vida-volta" data-act="vida-volta" data-v="${id}">${ic("refresh", "sm")}Voltar ao número de sempre</button>` : ""}</div>`; })}</div>
+      <div class="ai-fields lifespan-fields">${types.map(([id, name]) => { const own = CAT_YEARS[id], usual = S.vida[id] || 0, n = own || usual; return html`<div class="field"><label for="lifespan-${id}">${name}</label>
+        <div class="sale-price-other"><input id="lifespan-${id}" class="input" type="text" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" data-input="vida-${id}" data-id="${id}" placeholder="Sem número" .value=${valorVivo(n ? String(n) : "")}><span>${n === 1 ? "ano" : "anos"}</span></div>
+        ${own && usual && own !== usual ? html`<button type="button" class="btn lifespan-back" data-act="vida-volta" data-v="${id}">${ic("refresh", "sm")}Voltar ao número de sempre</button>` : ""}</div>`; })}</div>
     </section>` : "";
 }
 // vazio: o número de sempre
@@ -99,7 +99,7 @@ function nfceIgnorePanel() {
       <div class="nfce-ign-add"><input id="nfce-ign-in" class="input" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Nome, NCM ou código de barras" aria-label="Nome, NCM ou código de barras para nunca controlar" .value=${valorVivo("")}>
         <button type="button" class="btn" data-act="nfce-ign-add">${ic("plus", "sm")}Adicionar</button></div>
       ${l.length ? html`<ul class="nfce-ign-l" aria-label="Nunca controlar">${l.map((r, i) => html`<li><span class="nfce-ign-t">${ic(isNcm(r) || isEan(r) ? "receipt" : "tag", "sm")}<span>${ncmTxt(r)}${isNcm(r) ? html` <small class="muted">NCM</small>` : isEan(r) ? html` <small class="muted">código de barras</small>` : ""}</span></span>
-        <button type="button" class="btn ghost icon" data-act="nfce-ign-x" data-v="${i}" aria-label="${`Tirar ${ncmTxt(r)}`}" title="Tirar">${ic("close", "sm")}</button></li>`)}</ul>` : html`<p class="muted nfce-ign-vazio">Nada na lista.</p>`}
+        <button type="button" class="btn ghost icon" data-act="nfce-ign-x" data-v="${i}" aria-label="${`Tirar ${ncmTxt(r)}`}" title="Tirar">${ic("close", "sm")}</button></li>`)}</ul>` : html`<p class="muted nfce-ign-empty">Nada na lista.</p>`}
     </section>`;
 }
 export async function nfceIgnore(itemList, msg) {
@@ -129,9 +129,9 @@ const accessPanel = () => (manages() && !PREVIEW && !(ACCESS && !ACCESS.administ
 function accessBody() {
   const A = ACCESS;
   if (!A) return html`<p class="help">Procurando os logins da casa…</p>`;
-  return html`<div class="seg agrupar-seg" role="group" aria-label="Quem abre este módulo" style="--n:2">${[[true, "Todos da casa", "users"], [false, "Só alguns", "user"]].map(([k, v, i]) => html`<button type="button" data-act="acesso-todos" data-v="${k ? 1 : ""}" aria-pressed="${A.todos === k}">${ic(i, "sm")}<span>${v}</span></button>`)}</div>
-      ${A.todos ? "" : html`<div class="sub-box acesso-quem"><div class="field"><span class="lbl" id="acesso-l">${oti("users")}Quem pode abrir</span>
-        <div class="quem" role="group" aria-labelledby="acesso-l">${A.logins.map((u) => html`<button type="button" class="quem-p${u.pode ? " on" : ""}" data-act="acesso-quem" data-id="${u.id}" aria-pressed="${u.pode}" ?disabled=${u.admin}>${ic(u.admin ? "lock" : "user", "sm")}<b>${u.nome}</b></button>`)}</div>
+  return html`<div class="seg grouping-seg" role="group" aria-label="Quem abre este módulo" style="--n:2">${[[true, "Todos da casa", "users"], [false, "Só alguns", "user"]].map(([k, v, i]) => html`<button type="button" data-act="acesso-todos" data-v="${k ? 1 : ""}" aria-pressed="${A.todos === k}">${ic(i, "sm")}<span>${v}</span></button>`)}</div>
+      ${A.todos ? "" : html`<div class="sub-box access-who"><div class="field"><span class="lbl" id="access-l">${oti("users")}Quem pode abrir</span>
+        <div class="who" role="group" aria-labelledby="access-l">${A.logins.map((u) => html`<button type="button" class="who-p${u.pode ? " on" : ""}" data-act="acesso-quem" data-id="${u.id}" aria-pressed="${u.pode}" ?disabled=${u.admin}>${ic(u.admin ? "lock" : "user", "sm")}<b>${u.nome}</b></button>`)}</div>
         <p class="help">Quem administra sempre abre. Os outros veem só um aviso, sem nenhum dado.</p></div></div>`}`;
 }
 function renderAccess() {
@@ -155,7 +155,7 @@ function moreShortcut() {
       <h2>${sectionIcon("phone")}Atalho no celular</h2>
       <p class="lead">Um ícone na tela inicial do celular que abre o InventarIA direto.</p>
       <ol class="steps"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
-      <div class="field atalho-f"><label for="atalho-c">${oti("phone")}Caminho</label><div class="copy-row"><input id="atalho-c" class="input" readonly value="${S.atalho}">
-        <button type="button" class="btn" data-act="copy-field" data-target="atalho-c">${ic("copy")}Copiar</button></div></div>
+      <div class="field shortcut-f"><label for="shortcut-c">${oti("phone")}Caminho</label><div class="copy-row"><input id="shortcut-c" class="input" readonly value="${S.atalho}">
+        <button type="button" class="btn" data-act="copy-field" data-target="shortcut-c">${ic("copy")}Copiar</button></div></div>
     </section>`;
 }

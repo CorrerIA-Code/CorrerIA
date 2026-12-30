@@ -3,16 +3,16 @@ import { css } from "../../../vendor/lit-all.min.js";
 
 export const sheetsStyles = css`
   /* 2.148.0 (padrão do GerencIA): linha fina separando campos fixos (como Tarefa/Nome) dos campos dobráveis */
-  .sheet .field:not(.dobravel):has(+ .field.dobravel) {
+  .sheet .field:not(.foldable):has(+ .field.foldable) {
     border-bottom: 1px solid var(--rv-line);
     padding-bottom: 18px;
   }
-  .sheet .field.dobravel + .field:not(.dobravel) {
+  .sheet .field.foldable + .field:not(.foldable) {
     border-top: 1px solid var(--rv-line);
     padding-top: 18px;
   }
   /* Closed, what is chosen or written comes after the title, also in the fields without their own .fl-val */
-  .sheet .field.dobravel.shut > .flabel[data-val]::before {
+  .sheet .field.foldable.shut > .flabel[data-val]::before {
     content: "· " attr(data-val);
     order: 1;
     flex: 0 1 auto;
@@ -49,7 +49,7 @@ export const sheetsStyles = css`
   .search-box input::-webkit-search-cancel-button {
     display: none;
   }
-  .seg.agrupar-seg button > span {
+  .seg.grouping-seg button > span {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -141,18 +141,18 @@ export const sheetsStyles = css`
      como no título */
   .sheet > .sheet-actions {
     position: sticky;
-    bottom: calc(-1 * var(--pe-baixo));
+    bottom: calc(-1 * var(--footer-bottom));
     z-index: 3;
-    margin: 8px -20px calc(-1 * var(--pe-baixo));
-    padding: 0 20px var(--pe-baixo);
+    margin: 8px -20px calc(-1 * var(--footer-bottom));
+    padding: 0 20px var(--footer-bottom);
     background: var(--rv-surface);
     /* o respiro em cima dos botões é uma sombra: o vão até o último campo continua o de sempre (18 px) */
-    --pe-alto: -12px;
-    box-shadow: 0 var(--pe-alto) 0 var(--rv-surface), 0 calc(var(--pe-alto) - 1px) 0 transparent;
+    --footer-upper: -12px;
+    box-shadow: 0 var(--footer-upper) 0 var(--rv-surface), 0 calc(var(--footer-upper) - 1px) 0 transparent;
   }
   @supports (animation-timeline: scroll()) {
     .sheet > .sheet-actions {
-      animation: pe-linha linear both;
+      animation: footer-line linear both;
       animation-timeline: scroll(nearest block);
     }
   }
@@ -162,8 +162,8 @@ export const sheetsStyles = css`
     }
   }
   /* o Adicionar e abrir outro (PADROES.md): o nome em duas linhas justas cabe nos 50 px da família, com o ícone */
-  .sheet-actions > .btn.outro,
-  .sheet-actions > .btn.outro ~ .btn.primary {
+  .sheet-actions > .btn.other,
+  .sheet-actions > .btn.other ~ .btn.primary {
     white-space: normal;
     line-height: 1.12;
     padding-top: 3px;
@@ -171,8 +171,8 @@ export const sheetsStyles = css`
     text-wrap: balance;
   }
   @media (max-width: 380px) {
-    .sheet-actions > .btn.outro,
-    .sheet-actions > .btn.outro ~ .btn.primary {
+    .sheet-actions > .btn.other,
+    .sheet-actions > .btn.other ~ .btn.primary {
       padding-left: 10px;
       padding-right: 10px;
       gap: 5px;
@@ -182,7 +182,7 @@ export const sheetsStyles = css`
     transform: scale(0.97);
   }
   /* Nas janelas, logo depois do título (o fold-all.js põe) */
-  .sheet .dobrar-linha.dt-janela {
+  .sheet .fold-all-line.dt-window {
     margin: -6px 0 8px;
   }
   .confirm-text {
@@ -287,6 +287,6 @@ export const sheetsStyles = css`
     outline-offset: 2px;
   }
   @media (max-width: 999.98px), (pointer: coarse) {
-    .field.dobravel > .flabel { padding-block: 10px; margin-block: -10px; }
+    .field.foldable > .flabel { padding-block: 10px; margin-block: -10px; }
   }
 `;

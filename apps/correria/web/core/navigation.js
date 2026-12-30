@@ -144,4 +144,4 @@ export function loadConversation(how = f => f()) {  // como: o noScrollDown, na 
    e tem Voltar, Próxima e Sair. Cada etapa chega como uma mensagem da IA, que leu o app e faz a pergunta. */
 export const nBehind = e => ((e.rondas || {}).atrasados || []).length;
 // O número no lugar do ponto, no menu, no botão de cima e no cartão de cada ronda atrasada
-export const nBehindB = n => n ? html`<span class="n-atras" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '';
+export const nBehindB = n => n ? html`<span class="n-behind" aria-hidden="true">${n > 99 ? '99+' : n}</span>` : '';

@@ -13,7 +13,7 @@ def spoken(g, label):
 
 
 # as cores do tema na página (as variáveis do CSS do relatório) e no papel (sempre claro)
-SVG_COLOR = {"a": "var(--a)", "ruim": "var(--ruim)", "bom": "var(--bom)", "mut": "var(--mut)", "linha": "var(--linha)", "txt": "var(--fg)"}
+SVG_COLOR = {"a": "var(--a)", "ruim": "var(--poor-tone)", "bom": "var(--good-tone)", "mut": "var(--mut)", "linha": "var(--rule-line)", "txt": "var(--fg)"}
 PDF_COLOR = {"ruim": "#cf222e", "bom": "#1a7f37", "mut": "#5b6573", "linha": "#e3e7ec", "txt": "#141a22"}
 
 
@@ -54,7 +54,7 @@ def svg(g, label=""):
             p.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{_svg_color(color)}" stroke-width="{esp}"'
                      + (f' stroke-dasharray="{comp * pct / 100:.2f} {comp:.2f}" stroke-linecap="round" transform="rotate(-90 {cx} {cy})"' if pct < 100 else "")
                      + "/>")
-    return (f'<svg class="graf" viewBox="0 0 {g["w"]} {g["h"]:.0f}" role="img" aria-label="{e(spoken(g, label))}" '
+    return (f'<svg class="chart-figure" viewBox="0 0 {g["w"]} {g["h"]:.0f}" role="img" aria-label="{e(spoken(g, label))}" '
             f'style="max-width:{g["w"]}px">{"".join(p)}</svg>')
 
 

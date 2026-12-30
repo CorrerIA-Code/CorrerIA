@@ -42,7 +42,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(400)
         sheets = lambda block: a.evaluate("(el, b) => el._pagesOf(b).map((p) => p.text)", block)
         how_many_of = lambda: a.evaluate("(el) => el._data.pages.length")
-        question = a.locator(".sair-caixa")
+        question = a.locator(".leave-box")
         field = a.locator(".sheet textarea").first
         outside = lambda: pg.mouse.click(w / 2, 6)
 

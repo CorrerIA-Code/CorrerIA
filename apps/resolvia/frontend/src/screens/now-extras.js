@@ -149,9 +149,9 @@ export const OnNowMixin = (Base) =>
       const view = theyFit.slice(skips, skips + THEY_FIT);
       const empty = this._tempoPensa ? "" : with_.length ? `Nada cabe em ${timeTxt(t.min)}.` : this._tempoErro ? "" : "Nenhuma tarefa diz quanto tempo leva. Abra uma e escolha em Quanto tempo leva.";
       const bt = (on, ic, name, run) => html`<button class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${run}>${icon(ic)}<span>${name}</span></button>`;
-      return html`<div class="panel items tempinho">
-        <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("hourglass")}</span><h2>Quanto tempo você tem?</h2></div>
-        <div class="chip-row grid tempinho-op" role="group" aria-label="Quanto tempo você tem?">
+      return html`<div class="panel items short-while">
+        <div class="more-head"><span class="more-ic" aria-hidden="true">${icon("hourglass")}</span><h2>Quanto tempo você tem?</h2></div>
+        <div class="chip-row grid short-while-op" role="group" aria-label="Quanto tempo você tem?">
           ${PRESETS.map((m) => bt(!t.outro && t.min === m, "clock", label(m), () => this._chooseShortTime(m)))}
           ${bt(!!t.outro, "pencil", "Outro", () => this._chooseShortTime(0, true))}
         </div>
@@ -204,9 +204,9 @@ export const OnNowMixin = (Base) =>
       if (!this._reviewOn() || !this._reviewToday()) return nothing;
       const n = this._stops().length;
       if (!n) return nothing;
-      return html`<div class="panel rever">
-        <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("list-restart")}</span><h2>Ainda vale?</h2></div>
-        <p class="rever-txt">${n === 1 ? "1 tarefa está parada" : `${n} tarefas estão paradas`} há mais de 30 dias.</p>
+      return html`<div class="panel recheck">
+        <div class="more-head"><span class="more-ic" aria-hidden="true">${icon("list-restart")}</span><h2>Ainda vale?</h2></div>
+        <p class="recheck-txt">${n === 1 ? "1 tarefa está parada" : `${n} tarefas estão paradas`} há mais de 30 dias.</p>
         <div class="ai-actions start-acts">
           <button class="btn outline sm" @click=${() => this._reviewNotNow()}>${icon("clock")}Agora não</button>
           <button class="btn primary sm" @click=${() => this._openReview()}>${icon("list-restart")}Rever</button>
@@ -263,17 +263,17 @@ export const OnNowMixin = (Base) =>
       const d = !l.noDue && l.canDue && i.due ? dueInfo(i.due) : null;
       const notesList = stripMark(i.description).trim();
       const can = this._canSnooze(l, i);
-      const bt = (which, ic, name, says, cls = "") => html`<button class="rever-op ${cls}" ?disabled=${!!f.busy} @click=${() => this._reviewDecide(which, r)}>${icon(ic)}<span><b>${name}</b><small>${says}</small></span></button>`;
+      const bt = (which, ic, name, says, cls = "") => html`<button class="recheck-op ${cls}" ?disabled=${!!f.busy} @click=${() => this._reviewDecide(which, r)}>${icon(ic)}<span><b>${name}</b><small>${says}</small></span></button>`;
       const already = f.fiz + f.depois + f.saiu;
       return html`
-        <p class="passos-n">${Math.min(already + 1, Math.max(f.total, already + 1))} de ${Math.max(f.total, already + 1)}</p>
-        <p class="rever-nome">${i.summary}</p>
-        <p class="rever-onde">${l.name} · na lista há ${ageText(days)}${d ? ` · prazo: ${d.text.charAt(0).toLowerCase()}${d.text.slice(1)}` : ""}</p>
-        ${notesList ? html`<p class="rever-notas">${clip(notesList, 200)}</p>` : nothing}
-        <div class="rever-ops">
+        <p class="instructions-n">${Math.min(already + 1, Math.max(f.total, already + 1))} de ${Math.max(f.total, already + 1)}</p>
+        <p class="recheck-name">${i.summary}</p>
+        <p class="recheck-where">${l.name} · na lista há ${ageText(days)}${d ? ` · prazo: ${d.text.charAt(0).toLowerCase()}${d.text.slice(1)}` : ""}</p>
+        ${notesList ? html`<p class="recheck-notes">${clip(notesList, 200)}</p>` : nothing}
+        <div class="recheck-ops">
           ${can ? bt("fiz", "calendar-check", "Fazer nesta semana", `Com prazo até ${this._weekdayOf(thisWeek())}.`) : nothing}
           ${bt("depois", "clock", "Deixar para depois", "Pergunto de novo daqui a 3 meses.")}
-          ${has(l.features, F.DELETE) ? bt("saiu", "trash", "Não preciso mais", "Sai da lista.", "perigo") : nothing}
+          ${has(l.features, F.DELETE) ? bt("saiu", "trash", "Não preciso mais", "Sai da lista.", "risk") : nothing}
         </div>`;
     }
 
@@ -294,7 +294,7 @@ export const OnNowMixin = (Base) =>
         </div>
         ${r
           ? this._renderReview1(r)
-          : html`<div class="empty"><div class="em-icon">${icon("circle-check")}</div><h3>Tudo revisto</h3>${account.length ? html`<p>${account.join(", ")}.</p>` : nothing}</div>
+          : html`<div class="empty"><div class="emoji-icon">${icon("circle-check")}</div><h3>Tudo revisto</h3>${account.length ? html`<p>${account.join(", ")}.</p>` : nothing}</div>
               <div class="sheet-actions"><button class="btn primary" @click=${() => this._requestClose()}>${icon("check")}Pronto</button></div>`}
       `;
     }

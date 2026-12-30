@@ -129,7 +129,7 @@ async def main():
         check(real is None, f"o state do navegador no quadro como estava (nenhum replaceState) ({real})")
         # --- a ordem fechar com mudança: a pergunta; de novo, fecha sem salvar
         await pg.evaluate("fechar()"); await pg.wait_for_timeout(500)
-        check(await fr.locator(".sair-caixa").is_visible() and "Salvar as mudanças?" in await fr.locator(".sair-caixa").inner_text(), "fechar com mudança: «Salvar as mudanças?»")
+        check(await fr.locator(".leave-box").is_visible() and "Salvar as mudanças?" in await fr.locator(".leave-box").inner_text(), "fechar com mudança: «Salvar as mudanças?»")
         check(await sheet.count() == 1 and await notices(pg) == [{"novo": "pronto", "tipo": "item"}], "a janela fica, sem aviso")
         await pg.evaluate("fechar()"); await pg.wait_for_timeout(500)
         check(await sheet.count() == 0 and await notices(pg) == [{"novo": "pronto", "tipo": "item"}, {"novo": "fechou", "tipo": "item"}], f"fechar de novo: fecha sem salvar, e o fechou ({await notices(pg)})")
@@ -198,7 +198,7 @@ async def main():
         # quem não administra o Home Assistant: a janela sozinha diz o porquê
         fr = await open_(pg, "/?novo=lista&janela=1", beto=True)
         await wait_for(lambda: _has(pg, {"novo": "pronto", "tipo": "lista"}), "Beto: pronto")
-        txt = await fr.locator(".janela-vazia").inner_text()
+        txt = await fr.locator(".window-empty").inner_text()
         check("Nova lista" in txt and "Só quem administra cria listas." in txt and await fr.locator(".sheet").count() == 0, f"Beto: sem a janela, com o porquê ({txt!r})")
         # --- computador e escuro
         await pg.set_viewport_size({"width": 1280, "height": 860})

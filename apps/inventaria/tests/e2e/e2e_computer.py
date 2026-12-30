@@ -55,10 +55,10 @@ async def body(r, p):
                 and near(top[0]["r"], m["topbar"]["r"] - m["padR"]), f"{tag} Adicionar item no alto, à direita ({top})")
 
         # -- 1.216.0: o Procurar e o Fechar tudo numa linha inteira; embaixo, a etiqueta e o Resumo lado a lado, da mesma altura
-        search, tag_label, summary = await pg.evaluate("['.home-busca', '.tagwrap', '#home-resumo'].map(s => { const r = document.querySelector('.hero ' + s).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom].map(Math.round); })")
+        search, tag_label, summary = await pg.evaluate("['.home-search', '.tagwrap', '#home-resumo'].map(s => { const r = document.querySelector('.hero ' + s).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom].map(Math.round); })")
         r.check(search[3] < min(tag_label[2], summary[2]) and near(search[0], tag_label[0]) and near(search[1], summary[1]), f"{tag} o Procurar em cima, na largura toda ({search})")
         r.check(tag_label[1] < summary[0] and near(tag_label[2], summary[2]) and near(tag_label[3], summary[3]), f"{tag} a etiqueta e o Resumo lado a lado, da mesma altura ({tag_label}, {summary})")
-        secs = await pg.evaluate("[...document.querySelectorAll('#view .sec:not(.home-resumo)')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })")
+        secs = await pg.evaluate("[...document.querySelectorAll('#view .sec:not(.home-summary)')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })")
         r.check(len(secs) == 2 and all(s == secs[0] for s in secs), f"{tag} Cômodos e Cadastrados recentemente na largura toda ({secs})")
         if w == 1920:
             r.check(m["view"]["w"] > 1500 and m["view"]["l"] == m["main"]["l"] and near(m["view"]["r"], m["main"]["r"]), f"{tag} 1.147.0: o conteúdo na largura toda, sem sobrar os lados ({m['view']}, {m['main']})")
@@ -113,14 +113,14 @@ async def body(r, p):
 
         # --: os cartões de cada aba das Configurações em linhas de dois: as colunas, no máximo dois por linha, os dois de cada linha (abertos)
         # terminando juntos e uma linha de dois
-        measures = """() => { const g = document.querySelector('#mp.cfg-pares'), cs = [...g.children].filter(c => c.getClientRects().length)
-            .map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('fechada')}));
+        measures = """() => { const g = document.querySelector('#mp.cfg-pairs'), cs = [...g.children].filter(c => c.getClientRects().length)
+            .map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('folded')}));
           const xs = new Set(cs.map(c => Math.round(c.r.left))).size, ls = {};
           cs.forEach(c => (ls[Math.round(c.r.top)] = ls[Math.round(c.r.top)] || []).push(c));
           const ps = Object.values(ls).filter(l => l.length === 2);
           return [xs, Object.values(ls).every(l => l.length <= 2), ps.filter(l => !l[0].f && !l[1].f).every(l => Math.abs(l[0].r.bottom - l[1].r.bottom) <= 1), ps.length > 0]; }"""
         # no cartão de meia largura, nenhum botão passa da borda dele (o Criar backup, os Baixar)
-        outside = """() => [...document.querySelectorAll('#mp.cfg-pares > .panel')].flatMap(p => { const c = p.getBoundingClientRect();
+        outside = """() => [...document.querySelectorAll('#mp.cfg-pairs > .panel')].flatMap(p => { const c = p.getBoundingClientRect();
           return [...p.querySelectorAll('.btn')].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect())
             .filter(r => r.left < c.left - 1 || r.right > c.right + 1).map(() => p.id); })"""
         for tab in ("dados", "integracoes", "opcoes"):
@@ -133,13 +133,13 @@ async def body(r, p):
             await r.shot(pg, f"config-{tab}-{w}")
         # Todos fechados, cada linha com a altura do cartão e o vão de 18 px (antes, a grade esticava as linhas até a altura da tela)
         await r.open(pg, "#/config/integracoes", "#mp")
-        await pg.click("#view .dobrar-tudo")
+        await pg.click("#view .fold-all-button")
         await pg.wait_for_timeout(400)
-        gaps = await pg.evaluate("""() => { const cs = [...document.querySelectorAll('#mp.cfg-pares > *')].filter(c => c.getClientRects().length)
+        gaps = await pg.evaluate("""() => { const cs = [...document.querySelectorAll('#mp.cfg-pairs > *')].filter(c => c.getClientRects().length)
             .map(c => c.getBoundingClientRect()), ls = [...new Set(cs.map(r => Math.round(r.top)))].sort((a, b) => a - b);
           return ls.slice(1).map((t, i) => t - Math.round(Math.max(...cs.filter(r => Math.round(r.top) === ls[i]).map(r => r.bottom)))); }""")
         r.check(len(gaps) >= 1 and all(17 <= v <= 19 for v in gaps), f"{tag} Configurações fechadas: 18 px entre as linhas ({gaps})")
-        await pg.click("#view .dobrar-tudo")
+        await pg.click("#view .fold-all-button")
         await ctx.close()
     await b.close()
 

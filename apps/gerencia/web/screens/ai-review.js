@@ -29,9 +29,9 @@ export function aiReview() {
   const ml = s.itens.filter(i => i.marcado), mi = s.invs.filter(i => i.marcado);
   const didFind = [nl ? plural(nl, 'lançamento', 'lançamentos') : '', ni ? plural(ni, 'investimento', 'investimentos') : ''].filter(Boolean).join(' e ');
   const already = s.extrato ? s.itens.filter(i => i.dup && !i.desconsiderado).length : 0;
-  let body = doMerge(html`<p class="da-intro curta">Achei <b style="color:var(--text)">${s.saldos ? plural(ni, 'saldo', 'saldos') : didFind}</b>${already ? `, ${already === nl ? (nl > 1 ? 'todos já lançados' : 'já lançado') : plural(already, 'já lançado', 'já lançados')}` : ''}.${already && already === nl ? '' : ' Desmarque o que não quiser.'}</p>`);
-  body = doMerge(body, nl ? chunks([ni ? html`<h3 class="ia-sec">${ic('fluxo', 'ic-s')}Lançamentos</h3>` : '', cashReview()]) : '');
-  body = doMerge(body, ni ? chunks([nl ? html`<h3 class="ia-sec">${ic('wallet', 'ic-s')}Investimentos</h3>` : '', investReview()]) : '');
+  let body = doMerge(html`<p class="da-intro short">Achei <b style="color:var(--text)">${s.saldos ? plural(ni, 'saldo', 'saldos') : didFind}</b>${already ? `, ${already === nl ? (nl > 1 ? 'todos já lançados' : 'já lançado') : plural(already, 'já lançado', 'já lançados')}` : ''}.${already && already === nl ? '' : ' Desmarque o que não quiser.'}</p>`);
+  body = doMerge(body, nl ? chunks([ni ? html`<h3 class="ai-sec">${ic('fluxo', 'ic-s')}Lançamentos</h3>` : '', cashReview()]) : '');
+  body = doMerge(body, ni ? chunks([nl ? html`<h3 class="ai-sec">${ic('wallet', 'ic-s')}Investimentos</h3>` : '', investReview()]) : '');
   body = doMerge(body, s.itens.some(i => i.parcelas_total > i.parcela_atual) ? optionsField(keyRow('iac-futuras', s.futuras, 'Lançar as próximas parcelas', 'Aparecem nas faturas dos próximos meses.', 'iac-futuras')) : '');
   const total = ml.reduce((a, i) => a + (i.tipo === 'receita' ? i.valor : -i.valor), 0);
   const n = ml.length + mi.length;
@@ -41,7 +41,7 @@ export function aiReview() {
     // Ignorar) nem no que veio da Conversa. Com ele, o Voltar fica só com a seta, para os dois do mesmo tamanho caberem
     pe: s.email ? html`<button class="btn" data-a="email-ignorar">${ic('x')}Ignorar</button><button class="btn pri" data-a="ia-salvar" ?disabled=${!n}>${ic(s.saldos ? 'check' : 'plus')}${labelText}</button>`
       : s.saldos || s.chat ? html`<button class="btn" data-a="ia-voltar">${ic('back')}Voltar</button><button class="btn pri" data-a="ia-salvar" ?disabled=${!n}>${ic(s.saldos ? 'check' : 'plus')}${labelText}</button>`
-      : html`<button class="btn so-ic" data-a="ia-voltar" aria-label="Voltar" title="Voltar">${ic('back')}</button>${otherButton('ia-outro', undefined, !n)}<button class="btn pri" data-a="ia-salvar" ?disabled=${!n}>${ic('plus')}${labelText}</button>` };
+      : html`<button class="btn only-ic" data-a="ia-voltar" aria-label="Voltar" title="Voltar">${ic('back')}</button>${otherButton('ia-outro', undefined, !n)}<button class="btn pri" data-a="ia-salvar" ?disabled=${!n}>${ic('plus')}${labelText}</button>` };
 }
 // o lançamento fica pago ou pendente: Automática segue o que a IA viu (conta a pagar, a receber) e, sem isso, a data
 function aiPaid(it, data) {
@@ -72,44 +72,44 @@ function cashReview() {
   const everyOne = [...new Set(s.itens.map(i => i.conta || ''))], single = everyOne.length === 1 ? everyOne[0] : null;
   const account = single != null ? accountOf(single) : null, wakeAlarm = s.itens.filter(i => i.tipo === 'despesa');
   const allCard = wakeAlarm.length && wakeAlarm.every(aiOnCard), noneCard = wakeAlarm.every(i => !aiOnCard(i));
-  return html`<div class="campo"><div class="lbl">Lançar todos em</div><div class="chips" style="margin:0">
+  return html`<div class="form-field"><div class="lbl">Lançar todos em</div><div class="chips" style="margin:0">
       <button class="chip${single === '' ? ' on' : ''}" data-a="iac-conta" data-v="">${ic('x', 'ic-s')}Sem conta</button>
-      ${accounts().map(k => html`<button class="chip${single === k.id ? ' on' : ''}" data-a="iac-conta" data-v="${k.id}" style="--c:${colorOk(k.cor) || '#B5B9C2'}"><span class="bol"></span>${accountName(k)}</button>`)}
+      ${accounts().map(k => html`<button class="chip${single === k.id ? ' on' : ''}" data-a="iac-conta" data-v="${k.id}" style="--c:${colorOk(k.cor) || '#B5B9C2'}"><span class="boleto"></span>${accountName(k)}</button>`)}
       <button class="chip add" data-a="iac-banco-novo">${ic('plus', 'ic-s')}${s.bancoNovo || 'Banco'}</button></div>
-      ${s.bancoNovo ? html`<div class="ajuda">${s.bancoNovo} não está nos seus bancos.</div>` : ''}
-      ${account?.cartao && wakeAlarm.length ? html`<div class="seg mini sob"><button class="${noneCard ? 'on' : ''}" data-a="iac-cartao" data-v="">${ic('wallet', 'ic-s')}${noCard(account)}</button><button class="${allCard ? 'on' : ''}" data-a="iac-cartao" data-v="1">${ic('card', 'ic-s')}Cartão de crédito</button></div>` : ''}</div>
-    ${s.extrato ? '' : html`<div class="campo"><div class="lbl">Situação</div><div class="seg mini" style="margin:0">
+      ${s.bancoNovo ? html`<div class="help-text">${s.bancoNovo} não está nos seus bancos.</div>` : ''}
+      ${account?.cartao && wakeAlarm.length ? html`<div class="seg mini under"><button class="${noneCard ? 'on' : ''}" data-a="iac-cartao" data-v="">${ic('wallet', 'ic-s')}${noCard(account)}</button><button class="${allCard ? 'on' : ''}" data-a="iac-cartao" data-v="1">${ic('card', 'ic-s')}Cartão de crédito</button></div>` : ''}</div>
+    ${s.extrato ? '' : html`<div class="form-field"><div class="lbl">Situação</div><div class="seg mini" style="margin:0">
       <button class="${s.situacao === 'auto' ? 'on' : ''}" data-a="iac-sit" data-v="auto">${ic('auto')}Automática</button>
       <button class="${s.situacao === 'pago' ? 'on' : ''}" data-a="iac-sit" data-v="pago">${ic('check')}Tudo pago</button>
       <button class="${s.situacao === 'apagar' ? 'on' : ''}" data-a="iac-sit" data-v="apagar">${ic('clock')}Tudo pendente</button></div>
-      ${s.situacao === 'auto' ? html`<div class="ajuda">Contas a pagar e a receber ficam pendentes; o resto, pela data.</div>` : ''}</div>`}
+      ${s.situacao === 'auto' ? html`<div class="help-text">Contas a pagar e a receber ficam pendentes; o resto, pela data.</div>` : ''}</div>`}
     ${(() => {
     // os pagamentos da própria fatura (Pagamento online, pagamento recebido...) ficam no fim, desmarcados: não são recebimento
     const row = (it, k) => {
       const cats = S.d.categorias.filter(c => c.tipo === it.tipo);
-      return html`<div class="ia-item${it.marcado ? '' : ' off'}">
-        <button class="ia-check${it.marcado ? ' on' : ''}" data-a="ia-marca" data-i="${k}" aria-label="${it.marcado ? 'Desmarcar' : 'Marcar'}">${it.marcado ? ic('check', 'ic-s') : ''}</button>
-        <div class="ia-item-t"><b>${it.descricao}</b>
-          <span>${fDataC(pData(it.data))}${it.parcelas_total ? ` · parcela ${it.parcela_atual}/${it.parcelas_total}` : ''}${aiOnCard(it) ? ' · na fatura' : aiPaid(it, it.data) ? '' : html` · <b class="ia-pend">${it.tipo === 'receita' ? 'a receber' : 'a pagar'}</b>`}${it.dup ? html` · <em>${!it.ja ? 'parece já lançado' : sameName(it.ja, it.descricao) ? 'já lançado' : `já lançado como ${asText(it.ja)}`}</em>` : ''}${it.confianca === 'baixa' ? html` · <em>confira</em>` : ''}</span>
-          ${it.estava ? html`<button class="ia-fixo" data-a="ia-estava" data-i="${k}">${ic(it.separado ? 'plus' : 'clock', 'ic-s')}${it.separado ? 'Separado de' : isRec(it) ? 'Estava a receber:' : 'Estava a pagar:'} ${it.estava.descricao}, ${fDataC(pData(it.estava.data))}</button>`
-            : it.fixo ? html`<button class="ia-fixo" data-a="ia-fixo" data-i="${k}">${ic('repeat', 'ic-s')}${it.fixo === 'novo' ? `Novo fixo · todo dia ${dayOfMonth(it.data)}` : `Fixo ${asText(it.fixoNome)} · ${monthName(it.fixoMes, true)}`}</button>`
-            : it.tipo === 'despesa' && !it.parcelas_total ? html`<button class="ia-fixar" data-a="ia-fixo" data-i="${k}">${ic('repeat', 'ic-s')}Fixo</button>` : ''}</div>
-        <b class="${it.tipo === 'receita' ? 'ent' : 'sai'}">${it.tipo === 'receita' ? '+' : '−'} ${brl(it.valor)}</b>
-        <div class="ia-item-x dois">
-          ${it.estava && it.estava._partes && !it.separado ? html`<span class="ia-atualiza">Em ${it.estava._partes.length} categorias</span>` : html`<select class="inp ia-cat" data-iai="categoria" data-i="${k}" aria-label="Categoria">${cats.map(c => html`<option value="${c.id}" .selected=${live(c.id === it.categoria)}>${c.nome}</option>`)}</select>`}
-          <select class="inp ia-cat" data-iai="contasel" data-i="${k}" aria-label="Conta">${aiAccountOptions(it)}</select></div></div>`;
+      return html`<div class="ai-item${it.marcado ? '' : ' off'}">
+        <button class="ai-check${it.marcado ? ' on' : ''}" data-a="ia-marca" data-i="${k}" aria-label="${it.marcado ? 'Desmarcar' : 'Marcar'}">${it.marcado ? ic('check', 'ic-s') : ''}</button>
+        <div class="ai-item-t"><b>${it.descricao}</b>
+          <span>${fDataC(pData(it.data))}${it.parcelas_total ? ` · parcela ${it.parcela_atual}/${it.parcelas_total}` : ''}${aiOnCard(it) ? ' · na fatura' : aiPaid(it, it.data) ? '' : html` · <b class="ai-pending">${it.tipo === 'receita' ? 'a receber' : 'a pagar'}</b>`}${it.dup ? html` · <em>${!it.ja ? 'parece já lançado' : sameName(it.ja, it.descricao) ? 'já lançado' : `já lançado como ${asText(it.ja)}`}</em>` : ''}${it.confianca === 'baixa' ? html` · <em>confira</em>` : ''}</span>
+          ${it.estava ? html`<button class="ai-fixed" data-a="ia-estava" data-i="${k}">${ic(it.separado ? 'plus' : 'clock', 'ic-s')}${it.separado ? 'Separado de' : isRec(it) ? 'Estava a receber:' : 'Estava a pagar:'} ${it.estava.descricao}, ${fDataC(pData(it.estava.data))}</button>`
+            : it.fixo ? html`<button class="ai-fixed" data-a="ia-fixo" data-i="${k}">${ic('repeat', 'ic-s')}${it.fixo === 'novo' ? `Novo fixo · todo dia ${dayOfMonth(it.data)}` : `Fixo ${asText(it.fixoNome)} · ${monthName(it.fixoMes, true)}`}</button>`
+            : it.tipo === 'despesa' && !it.parcelas_total ? html`<button class="ai-pin" data-a="ia-fixo" data-i="${k}">${ic('repeat', 'ic-s')}Fixo</button>` : ''}</div>
+        <b class="${it.tipo === 'receita' ? 'incoming' : 'outgoing'}">${it.tipo === 'receita' ? '+' : '−'} ${brl(it.valor)}</b>
+        <div class="ai-item-x two-cols">
+          ${it.estava && it.estava._partes && !it.separado ? html`<span class="ai-refresh">Em ${it.estava._partes.length} categorias</span>` : html`<select class="inp ai-cat" data-iai="categoria" data-i="${k}" aria-label="Categoria">${cats.map(c => html`<option value="${c.id}" .selected=${live(c.id === it.categoria)}>${c.nome}</option>`)}</select>`}
+          <select class="inp ai-cat" data-iai="contasel" data-i="${k}" aria-label="Conta">${aiAccountOptions(it)}</select></div></div>`;
     };
     const ks = s.itens.map((it, k) => k), outside = ks.filter(k => s.itens[k].desconsiderado);
     // Marcar todos e Desmarcar todos (com muitas linhas, uma por uma não dá): marcar deixa de fora os que parecem já lançados
     // e os pagamentos da fatura, que a pessoa marca um por um se quiser
     const princ = s.itens.filter(i => !i.desconsiderado), markables = princ.filter(i => !i.dup);
-    const allItems = princ.length > 1 ? html`<div class="btns-2 ia-todos"><button class="btn out" data-a="ia-todos" data-v="1" ?disabled=${markables.every(i => i.marcado)}>${ic('check', 'ic-s')}Marcar todos</button>
+    const allItems = princ.length > 1 ? html`<div class="btns-2 ai-all"><button class="btn out" data-a="ia-todos" data-v="1" ?disabled=${markables.every(i => i.marcado)}>${ic('check', 'ic-s')}Marcar todos</button>
       <button class="btn out" data-a="ia-todos" data-v="" ?disabled=${!s.itens.some(i => i.marcado)}>${ic('x', 'ic-s')}Desmarcar todos</button></div>` : '';
     // no extrato, os já lançados vão para o fim, fechados: à vista fica o que é novo
     const isDupThere = k => !!s.extrato && s.itens[k].dup, sight = ks.filter(k => !s.itens[k].desconsiderado && !isDupThere(k)), rep = ks.filter(k => !s.itens[k].desconsiderado && isDupThere(k));
-    return chunks([sight.length ? html`${allItems}<div class="ia-itens">${sight.map(k => row(s.itens[k], k))}</div>` : '', collapsed('ia-rep', 'Já lançados', rep.length, () => html`<div class="ia-itens">${rep.map(k => row(s.itens[k], k))}</div>`, 'check'), collapsed('ia-fora', 'Pagamentos desconsiderados', outside.length, html`<div class="ajuda topo">${outside.some(k => s.itens[k].tipo === 'despesa') ? 'A fatura já conta pelas compras dela. Marque se quiser lançar também o pagamento.'
+    return chunks([sight.length ? html`${allItems}<div class="ai-items">${sight.map(k => row(s.itens[k], k))}</div>` : '', collapsed('ia-rep', 'Já lançados', rep.length, () => html`<div class="ai-items">${rep.map(k => row(s.itens[k], k))}</div>`, 'check'), collapsed('ia-fora', 'Pagamentos desconsiderados', outside.length, html`<div class="help-text page-top">${outside.some(k => s.itens[k].tipo === 'despesa') ? 'A fatura já conta pelas compras dela. Marque se quiser lançar também o pagamento.'
         : 'O pagamento da fatura não é recebimento. Marque se quiser lançar.'}</div>
-        <div class="ia-itens">${outside.map(k => row(s.itens[k], k))}</div>`)]);
+        <div class="ai-items">${outside.map(k => row(s.itens[k], k))}</div>`)]);
     })()}`;
 }
 // salva o que estiver marcado nos dois grupos de uma vez
@@ -132,7 +132,7 @@ export async function saveAI(isOther) {
     if (other && AIS === s) {
       // a leitura de novo, limpa, com o que se repete (a conta, o cartão, a situação, as parcelas e de quem é)
       setAIS(Object.assign({}, s, { etapa: 'entrada', rec: 'off', arquivo: null, texto: '', itens: [], invs: [], erro: '', ouvido: '' }));
-      return afterTheOther(s.extrato ? '#folhas [data-a="ext-arq"]' : '#ia-txt');
+      return afterTheOther(s.extrato ? '#sheets [data-a="ext-arq"]' : '#ia-txt');
     }
     // A fatura do e-mail fica para conferir até lançar todas as linhas, só com as que ficaram (sem as que parecem já lançadas e os pagamentos da
     // fatura); o Ignorar encerra o resto
@@ -197,21 +197,21 @@ function investReview() {
   const diffs = s.invs.filter(i => i.marcado).map(balanceDiff).filter(Boolean);
   const ap = diffs.filter(x => x.dif > 0).reduce((a, x) => a + x.dif, 0), rs = diffs.filter(x => x.dif < 0).reduce((a, x) => a - x.dif, 0);
   const newOwner = it => s.pessoa && s.pessoa !== 'meu' ? s.pessoa : s.pessoa === 'meu' ? '' : it.dono || '';
-  return html`${diffs.length ? html`<div class="ia-saldos-res"><span>Aportes <b class="ent">${brl(ap)}</b></span>${rs > 0.005 ? html`<span>Resgates <b class="sai">${brl(rs)}</b></span>` : ''}</div>`
+  return html`${diffs.length ? html`<div class="ai-balances-result"><span>Aportes <b class="incoming">${brl(ap)}</b></span>${rs > 0.005 ? html`<span>Resgates <b class="outgoing">${brl(rs)}</b></span>` : ''}</div>`
       : ''}
-    <div class="ia-itens">${s.invs.map((it, k) => {
+    <div class="ai-items">${s.invs.map((it, k) => {
       const ex = it.existente && S.d.investimentos.find(i => i.id === it.existente), df = balanceDiff(it);
       const row = df ? (df.dif > 0.005 ? html`Aporte de <b>${brl(df.dif)}</b>: ${brl(df.antes)} → ${brl(it.valor)}` : df.dif < -0.005 ? html`Resgate de <b>${brl(-df.dif)}</b>: ${brl(df.antes)} → ${brl(it.valor)}` : `Sem mudança: ${brl(it.valor)}`)
         : ex && it.aporte > 0 && !(it.valor > 0) ? `Aplica ${brl(it.aporte)} em ${asText(ex.nome)}: ${brl(todayValue(ex))} → ${brl(todayValue(ex) + it.aporte)}` : ex ? `Atualiza ${asText(ex.nome)}: ${brl(todayValue(ex))} → ${brl(it.valor)}` : '';
-      const right = df ? html`<b class="${df.dif > 0.005 ? 'ent' : df.dif < -0.005 ? 'sai' : ''}">${df.dif > 0.005 ? '+ ' : df.dif < -0.005 ? '− ' : ''}${brl(Math.abs(df.dif))}</b>` : html`<b>${brl(it.aporte > 0 && !(it.valor > 0) ? it.aporte : it.valor)}</b>`;
-      return html`<div class="ia-item${it.marcado ? '' : ' off'}">
-        <button class="ia-check${it.marcado ? ' on' : ''}" data-a="ia-marca-inv" data-i="${k}" aria-label="${it.marcado ? 'Desmarcar' : 'Marcar'}">${it.marcado ? ic('check', 'ic-s') : ''}</button>
-        <div class="ia-item-t"><b>${s.saldos ? [it.banco, it.banco && noAccent(it.nome) === noAccent(it.banco) ? '' : it.nome].filter(Boolean).join(' · ') || it.nome : it.nome}</b>
+      const right = df ? html`<b class="${df.dif > 0.005 ? 'incoming' : df.dif < -0.005 ? 'outgoing' : ''}">${df.dif > 0.005 ? '+ ' : df.dif < -0.005 ? '− ' : ''}${brl(Math.abs(df.dif))}</b>` : html`<b>${brl(it.aporte > 0 && !(it.valor > 0) ? it.aporte : it.valor)}</b>`;
+      return html`<div class="ai-item${it.marcado ? '' : ' off'}">
+        <button class="ai-check${it.marcado ? ' on' : ''}" data-a="ia-marca-inv" data-i="${k}" aria-label="${it.marcado ? 'Desmarcar' : 'Marcar'}">${it.marcado ? ic('check', 'ic-s') : ''}</button>
+        <div class="ai-item-t"><b>${s.saldos ? [it.banco, it.banco && noAccent(it.nome) === noAccent(it.banco) ? '' : it.nome].filter(Boolean).join(' · ') || it.nome : it.nome}</b>
           ${s.saldos ? '' : html`<span>${[it.banco, kindOf(it.tipo).nome, rateLabel(it), it.vencimento ? 'vence ' + fData(pData(it.vencimento)) : ''].filter(Boolean).join(' · ')}</span>`}</div>
         ${right}
-        <div class="ia-item-x">
-          <select class="inp ia-cat" data-iav="existente" data-i="${k}" aria-label="Investimento">${invBalanceOptions(it.existente)}</select>
-          ${row ? html`<span class="ia-atualiza">${row}</span>` : html`<span class="ia-atualiza novo">Novo investimento${newOwner(it) ? ` de ${asText(newOwner(it))}` : ''}${s.saldos || s.soInvest ? `, com ${brl(it.valor)}` : ''}</span>`}
+        <div class="ai-item-x">
+          <select class="inp ai-cat" data-iav="existente" data-i="${k}" aria-label="Investimento">${invBalanceOptions(it.existente)}</select>
+          ${row ? html`<span class="ai-refresh">${row}</span>` : html`<span class="ai-refresh is-new">Novo investimento${newOwner(it) ? ` de ${asText(newOwner(it))}` : ''}${s.saldos || s.soInvest ? `, com ${brl(it.valor)}` : ''}</span>`}
           ${it.dup ? html`<span><em>Já foi salvo em outro aparelho</em></span>` : it.confianca === 'baixa' ? html`<span><em>Confira os números</em></span>` : ''}
           <button class="link" data-a="iai-revisar" data-i="${k}">${ic('edit', 'ic-s')}Revisar antes</button></div></div>`;
     })}</div>`;
@@ -248,17 +248,17 @@ export function reviseInvestItem(k) {
 }
 export function reviseItemHTML() {
   const r = AIS.edit.r, ex = r.existente && S.d.investimentos.find(i => i.id === r.existente), ix = idxOf(r.indexador);
-  const value = html`<div class="campo"><label for="iae-v">${ex ? 'Saldo de agora' : 'Valor de hoje'}</label><div class="pref grande"><span>R$</span><input id="iae-v" data-iae="valor" inputmode="numeric" .value=${valorVivo(r.valor ? NF2.format(r.valor) : '')} placeholder="0,00"></div>
-      ${ex ? html`<div class="ajuda">${ex.nome}: ${brl(todayValue(ex))} hoje.</div>` : ''}</div>`;
+  const value = html`<div class="form-field"><label for="iae-v">${ex ? 'Saldo de agora' : 'Valor de hoje'}</label><div class="prefix large"><span>R$</span><input id="iae-v" data-iae="valor" inputmode="numeric" .value=${valorVivo(r.valor ? NF2.format(r.valor) : '')} placeholder="0,00"></div>
+      ${ex ? html`<div class="help-text">${ex.nome}: ${brl(todayValue(ex))} hoje.</div>` : ''}</div>`;
   let body = value;
-  if (!ex) body = html`<div class="campo"><label for="iae-nome">Nome</label><textarea id="iae-nome" class="inp grow" rows="1" data-iae="nome" autocomplete="off" .value=${valorVivo(r.nome)}></textarea></div>
+  if (!ex) body = html`<div class="form-field"><label for="iae-nome">Nome</label><textarea id="iae-nome" class="inp grow" rows="1" data-iae="nome" autocomplete="off" .value=${valorVivo(r.nome)}></textarea></div>
       ${value}
-      <div class="campo"><label for="iae-banco">Banco</label><input id="iae-banco" class="inp" data-iae="banco" .value=${valorVivo(r.banco)} data-sug="dl-iae-bancos" autocomplete="off">
-        <datalist id="dl-iae-bancos">${[...new Set([...S.d.bancos.map(b => b.nome), ...bankNames()])].map(n => html`<option value="${n}">`)}</datalist></div>
-      <div class="campos-2"><div class="campo"><label for="iae-tipo">Tipo</label><select id="iae-tipo" class="inp" data-iae="tipo">${KINDS.map(t => html`<option value="${t.id}" .selected=${live(t.id === r.tipo)}>${t.nome}</option>`)}</select></div>
-        <div class="campo"><label for="iae-idx">Rendimento</label><select id="iae-idx" class="inp" data-iae="indexador">${IDX.filter(x => !x.oculto || x.id === r.indexador).map(x => html`<option value="${x.id}" .selected=${live(x.id === r.indexador)}>${x.nome}</option>`)}</select></div></div>
-      ${ix.taxa ? html`<div class="campo"><label for="iae-taxa">Taxa (${ix.suf})</label><input id="iae-taxa" class="inp" data-iae="taxa" inputmode="decimal" .value=${valorVivo(r.taxa || r.taxa === 0 ? String(r.taxa).replace('.', ',') : '')} placeholder="${ix.ph}"></div>` : ''}
-      <div class="campo"><div class="lbl">Liquidez</div><div class="seg mini" style="margin:0"><button class="${r.liquidez === 'diaria' ? 'on' : ''}" data-a="iae-liq" data-v="diaria">${ic('calendar-days')}Diária</button><button class="${r.liquidez !== 'diaria' ? 'on' : ''}" data-a="iae-liq" data-v="vencimento">${ic('calendar')}No vencimento</button></div></div>
+      <div class="form-field"><label for="iae-bank">Banco</label><input id="iae-bank" class="inp" data-iae="banco" .value=${valorVivo(r.banco)} data-sug="dl-iae-banks" autocomplete="off">
+        <datalist id="dl-iae-banks">${[...new Set([...S.d.bancos.map(b => b.nome), ...bankNames()])].map(n => html`<option value="${n}">`)}</datalist></div>
+      <div class="fields-2"><div class="form-field"><label for="iae-kind">Tipo</label><select id="iae-kind" class="inp" data-iae="tipo">${KINDS.map(t => html`<option value="${t.id}" .selected=${live(t.id === r.tipo)}>${t.nome}</option>`)}</select></div>
+        <div class="form-field"><label for="iae-idx">Rendimento</label><select id="iae-idx" class="inp" data-iae="indexador">${IDX.filter(x => !x.oculto || x.id === r.indexador).map(x => html`<option value="${x.id}" .selected=${live(x.id === r.indexador)}>${x.nome}</option>`)}</select></div></div>
+      ${ix.taxa ? html`<div class="form-field"><label for="iae-rate">Taxa (${ix.suf})</label><input id="iae-rate" class="inp" data-iae="taxa" inputmode="decimal" .value=${valorVivo(r.taxa || r.taxa === 0 ? String(r.taxa).replace('.', ',') : '')} placeholder="${ix.ph}"></div>` : ''}
+      <div class="form-field"><div class="lbl">Liquidez</div><div class="seg mini" style="margin:0"><button class="${r.liquidez === 'diaria' ? 'on' : ''}" data-a="iae-liq" data-v="diaria">${ic('calendar-days')}Diária</button><button class="${r.liquidez !== 'diaria' ? 'on' : ''}" data-a="iae-liq" data-v="vencimento">${ic('calendar')}No vencimento</button></div></div>
       ${dateField('iae-venc', 'Vencimento', r.vencimento || '', { 'data-iae': 'vencimento' }, { tipo: 'longe', opcional: true })}`;
   return { titulo: ex ? `Revisar ${asText(ex.nome)}` : 'Revisar investimento novo', corpo: body,
     pe: html`<button class="btn" data-a="iae-voltar">${ic('back')}Voltar</button><button class="btn pri" data-a="iae-ok">${ic('check')}Pronto</button>` };
@@ -277,7 +277,7 @@ document.addEventListener('paste', ev => {
   if (AIS && AIS.etapa === 'entrada') { ev.preventDefault(); aiPickFile(f); return; }
   if (BLER && BLER.etapa === 'entrada' && TOP_SHEET && TOP_SHEET.montar === buildReadBenefits) { ev.preventDefault(); blerPickFile(f); return; }
   // com a Nova despesa ou o Novo investimento aberto, colar uma imagem já abre a leitura por IA com ela
-  if (!AIS && TOP_SHEET && $('#folhas .imp-campo')) {
+  if (!AIS && TOP_SHEET && $('#sheets .imp-field')) {
     ev.preventDefault();
     if (BENEFIT_MODES.includes(tilesMode())) { benOf('', tilesMode(), f); return; }
     { const inv = TOP_SHEET.montar === buildInvForm; openIA(inv ? 'invest' : 'caixa', 'colado', { soInvest: inv, sobre: true }); }
@@ -287,9 +287,9 @@ document.addEventListener('paste', ev => {
 
 // No computador, dá para arrastar a imagem ou o PDF para a janela (Nova despesa, Novo investimento ou Ler com IA). De qual janela são os
 // quadrinhos à vista (caixa, invest, ben, milhas, metas)
-const tilesMode = () => { const c = TOP_SHEET && $('#folhas .imp-campo'); return c ? c.dataset.modo || '' : ''; };
+const tilesMode = () => { const c = TOP_SHEET && $('#sheets .imp-field'); return c ? c.dataset.modo || '' : ''; };
 const blerDrop = () => BLER && BLER.etapa === 'entrada' && TOP_SHEET && TOP_SHEET.montar === buildReadBenefits;
-const canDrop = () => iaOn() && TOP_SHEET && ((AIS && AIS.etapa === 'entrada') || blerDrop() || (!AIS && $('#folhas .imp-campo')));
+const canDrop = () => iaOn() && TOP_SHEET && ((AIS && AIS.etapa === 'entrada') || blerDrop() || (!AIS && $('#sheets .imp-field')));
 document.addEventListener('dragover', ev => {
   if (canDrop() && [...(ev.dataTransfer?.types || [])].includes('Files')) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; }
 });

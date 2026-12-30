@@ -10,7 +10,7 @@ export const tablesPanel = () => html`<section class="panel" id="p-tables">
       <h2>${sectionIcon("sheet")}Tabelas</h2>
       <p class="lead">Preços e outros valores que mudam de fora. O InventarIA atualiza sozinho.</p>
       <div data-slot="tables"><p class="muted">Carregando…</p></div>
-      <div class="sec-acao"><button type="button" class="btn" data-act="tables-refresh">${ic("refresh")}Atualizar agora</button></div>
+      <div class="sec-action"><button type="button" class="btn" data-act="tables-refresh">${ic("refresh")}Atualizar agora</button></div>
     </section>`;
 const rows = (tables) => html`<ul class="opts">${tables.map((t) => html`<li><div class="ot"><b>${oti("sheet")}${t.nome}</b><span>Conferida em ${t.conferida.split("-").reverse().join("/")}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label="Ver a fonte: ${t.nome}">Ver a fonte</a></span></div></li>`)}</ul>`;
 const paint = (what) => { const slot = $('#view [data-slot="tables"]'); if (slot) draw(what, slot); };

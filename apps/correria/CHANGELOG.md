@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.239.2
+
+- **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 1.239.1
 
 - **Por dentro**: a lista dos aparelhos do Home Assistant é pedida uma vez para a tela toda. Antes, cada parte pedia a dela, e numa casa com muitos aparelhos isso pesava. Nada muda na tela nem no que está guardado.

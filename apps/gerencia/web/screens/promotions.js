@@ -42,15 +42,15 @@ function promoRow(x) {
   const per = x.periodo ? [`no plano de ${x.meses} meses`, x.total ? outsideBrl(x.total) : '', x.pct ? `${x.pct}% a menos` : ''] : [monthsTxt(x.meses)];
   const sub = [x.plano, ...per, x.quem, x.ate ? 'até ' + fDataC(pData(x.ate)) : '', x.paga ? `você paga ${brl(x.paga)}` : '',
     x.onde ? 'em ' + x.onde : x.busca ? 'pela busca da IA' : ''].filter(Boolean).join(' · ');  // Não conferida na página (o site só mostra no navegador); A de um parceiro diz onde
-  return html`<div class="ben-row promo-row"><a class="ben-t" href="${x.url}" target="_blank" rel="noopener"><b>${x.nome}${newPromo(x) ? html`<i class="promo-nova">nova</i>` : ''}</b><span>${sub}</span></a>
-    <div class="ben-v"><b>${outsideBrl(x.preco)}</b><small>${x.normal ? 'de ' + asText(outsideBrl(x.normal)) : 'por mês'}</small></div></div>`;
+  return html`<div class="benefit-row promo-row"><a class="benefit-t" href="${x.url}" target="_blank" rel="noopener"><b>${x.nome}${newPromo(x) ? html`<i class="promo-new">nova</i>` : ''}</b><span>${sub}</span></a>
+    <div class="benefit-v"><b>${outsideBrl(x.preco)}</b><small>${x.normal ? 'de ' + asText(outsideBrl(x.normal)) : 'por mês'}</small></div></div>`;
 }
 // O site que só se monta num navegador, com o Leitor de página desligado no CorrerIA
-export const precisaDeNavegador = cls => html`<p class="dica-quando ${cls}">${ic('external-link', 'ic ic-s')}<span>Uma página só aparece num navegador. Para ler, ligue o Leitor de página no CorrerIA, em Mais › Configurações › Integrações.</span></p>`;
+export const precisaDeNavegador = cls => html`<p class="tip-when ${cls}">${ic('external-link', 'ic ic-s')}<span>Uma página só aparece num navegador. Para ler, ligue o Leitor de página no CorrerIA, em Mais › Configurações › Integrações.</span></p>`;
 export function promosBlock() {
   const P = S.promos;
   if (P === undefined && !MISSING.has('promos')) loadPromos();
-  if (!P && promosOn() && MISSING.has('promos')) return html`<section class="card promo-grupo" id="promocoes">${moreHeader('percent', 'Assinaturas em promoção')}${missingCard('promos')}</section>`;
+  if (!P && promosOn() && MISSING.has('promos')) return html`<section class="card promo-group" id="promocoes">${moreHeader('percent', 'Assinaturas em promoção')}${missingCard('promos')}</section>`;
   if (!P || !P.ligado) return '';
   const itemList = P.promocoes || [], servs = P.servicos || [];
   const without = servs.filter(x => !['ok', 'pendente'].includes(x.status)), readItems = servs.filter(x => x.status === 'ok').length;
@@ -62,14 +62,14 @@ export function promosBlock() {
   const ap = (P.aparelhos || []).length ? ` Nos seus aparelhos: ${joinAnd(P.aparelhos)}.` : '';
   // Um cartão
   let h = doMerge(html`${moreHeader('percent', 'Assinaturas em promoção', itemList.length ? String(itemList.length) : '')}
-    ${itemList.length ? itemList.map(promoRow) : html`<p class="vazio promo-vazio">${P.conferindo && !when ? 'Conferindo as páginas oficiais…' : 'Nenhuma agora.'}</p>`}
-    ${P.conferindo && P.progresso ? chunks([progConf(P.progresso), ap ? html`<p class="dica-quando promo-st">${ic('home', 'ic ic-s')}<span>${ap.trim()}</span></p>` : ''])
-      : html`<p class="dica-quando promo-st">${ic(P.conferindo ? 'refresh' : 'clock', 'ic ic-s')}<span>${st + ap}</span></p>`}`);
+    ${itemList.length ? itemList.map(promoRow) : html`<p class="empty-text promo-empty">${P.conferindo && !when ? 'Conferindo as páginas oficiais…' : 'Nenhuma agora.'}</p>`}
+    ${P.conferindo && P.progresso ? chunks([progConf(P.progresso), ap ? html`<p class="tip-when promo-st">${ic('home', 'ic ic-s')}<span>${ap.trim()}</span></p>` : ''])
+      : html`<p class="tip-when promo-st">${ic(P.conferindo ? 'refresh' : 'clock', 'ic ic-s')}<span>${st + ap}</span></p>`}`);
   // O recolhido antes do botão, e a lista dele numa grade (duas colunas a partir de 1000 px)
-  h = doMerge(h, collapsed('promo-sem', 'Sem como conferir', without.length, html`<div class="promo-sem-lista">${without.map(x => html`<p class="promo-sem-l">${x.url ? html`<a href="${x.url}" target="_blank" rel="noopener">${x.nome}</a>` : x.nome} <small>${ST_PROMO[x.status] || ''}</small></p>`)}</div>`, 'alert'));
+  h = doMerge(h, collapsed('promo-sem', 'Sem como conferir', without.length, html`<div class="promo-no-list">${without.map(x => html`<p class="promo-no-l">${x.url ? html`<a href="${x.url}" target="_blank" rel="noopener">${x.nome}</a>` : x.nome} <small>${ST_PROMO[x.status] || ''}</small></p>`)}</div>`, 'alert'));
   h = doMerge(h, P.navegador ? precisaDeNavegador('promo-nav') : '');
-  h = doMerge(h, html`<div class="dica-btns promo-btns"><button class="btn out" data-a="promo-conferir" ?disabled=${P.conferindo}>${ic('refresh')}${P.conferindo ? 'Conferindo…' : 'Conferir agora'}</button></div>`);
-  return html`<section class="card promo-grupo" id="promocoes">${h}</section>`;
+  h = doMerge(h, html`<div class="tip-btns promo-btns"><button class="btn out" data-a="promo-conferir" ?disabled=${P.conferindo}>${ic('refresh')}${P.conferindo ? 'Conferindo…' : 'Conferir agora'}</button></div>`);
+  return html`<section class="card promo-group" id="promocoes">${h}</section>`;
 }
 export function promosDemo() {
   const h = today(), d = n => iso(new Date(h.getTime() + n * 86400000));

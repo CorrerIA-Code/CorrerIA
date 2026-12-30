@@ -1,4 +1,4 @@
-// CronologIA: as listas de cada busca, marcadas para o keyboard-keys.js: o cartão (data-resultados), a linha (data-resultado) e, onde o primeiro botão da
+// CronologIA: as listas de cada busca, marcadas para o keyboard-keys.js: o cartão (data-results), a linha (data-resultado) e, onde o primeiro botão da
 // linha não é o que abre o item, esse botão (data-abre).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ const has = (f, ...excerpts) => excerpts.forEach((t) => assert.ok(source[f].incl
 
 describe("as listas que as setas percorrem a partir da busca", () => {
   it("o Qualquer hora, o dia do Mês, a Lista da Agenda e os Calendários", () => {
-    has("cronologia-app.js", '<div class="any-list" data-resultados>', '<div class="mes-linhas" data-resultados>', '<div class="panel agenda lista" data-resultados>', '<div class="panel" data-resultados>');
+    has("cronologia-app.js", '<div class="any-list" data-results>', '<div class="month-lines" data-results>', '<div class="panel agenda item-list" data-results>', '<div class="panel" data-results>');
     assert.match(source["cronologia-app.js"], /<div class="chore \$\{done [^\n]*data-resultado style=/, "a linha do Qualquer hora");
     assert.match(source["cronologia-app.js"], /<button class="chore-tx" data-abre @click=\$\{\(\) => this\._openEvent\(e\)\}>/, "abre pelo nome, não pelo círculo");
     assert.match(source["cronologia-app.js"], /<div class="row cal-row [^\n]*data-resultado /);
@@ -27,8 +27,8 @@ describe("as listas que as setas percorrem a partir da busca", () => {
   });
 
   it("as Rotinas (os cadastros, as Pausadas, as Mais puladas e as Esquecidas)", () => {
-    has("models.js", 'class="cat-linha" data-resultado>', 'class="esq-linha" data-resultado>', 'id="cat-${sec.kind}" data-resultados>', 'id="cat-puladas" data-resultados>', 'id="cat-esquecidas" data-resultados>');
-    assert.equal(source["models.js"].match(/class="panel cat-sec[^>]*>/g).filter((t) => !t.includes("data-resultados")).length, 0, "nenhum cartão de fora");
+    has("models.js", 'class="cat-line" data-resultado>', 'class="left-line" data-resultado>', 'id="cat-${sec.kind}" data-results>', 'id="cat-puladas" data-results>', 'id="cat-esquecidas" data-results>');
+    assert.equal(source["models.js"].match(/class="panel cat-sec[^>]*>/g).filter((t) => !t.includes("data-results")).length, 0, "nenhum cartão de fora");
   });
 
   it("toda linha com o círculo de marcar abre pelo nome: a rotina, a tarefa do ResolvIA, a manutenção e o cadastro futuro", () => {
@@ -41,13 +41,13 @@ describe("as listas que as setas percorrem a partir da busca", () => {
   });
 
   it("os cartões das Recompensas e dos Ajustes", () => {
-    has("rewards.js", 'class="panel chores score-today" data-resultados>', 'id="rotinas-futuras" data-resultados>', 'id="demeritos" data-resultados>', 'class="panel history" data-resultados>', 'id="demeritos-ajustes" data-resultados>', 'id="valem-pontos" data-resultados>');
+    has("rewards.js", 'class="panel chores score-today" data-results>', 'id="rotinas-futuras" data-results>', 'id="demeritos" data-results>', 'class="panel history" data-results>', 'id="demeritos-ajustes" data-results>', 'id="valem-pontos" data-results>');
     has("rewards.js", 'class="demerit" data-resultado>', 'class="demerit dm-edit" data-resultado ', 'class="hist-row" data-resultado>', 'class="row cat-row vp-row" data-resultado ');
   });
 
   it("os achados da Tela cheia e a escolha do bloco do MemorIA", () => {
-    has("wall-panel.js", 'role="listbox" tabindex="-1" aria-label="Achados" data-resultados ');
-    has("memoria-card.js", '<div class="memo-pick-lista" role="presentation" data-resultados>', "memo-pick-back\" data-resultado ");
-    assert.match(source["memoria-card.js"], /\.memo-pick-lista \{\n\s*display: contents;/, "o vão entre os blocos continua o da lista");
+    has("wall-panel.js", 'role="listbox" tabindex="-1" aria-label="Achados" data-results ');
+    has("memoria-card.js", '<div class="memo-pick-list" role="presentation" data-results>', "memo-pick-back\" data-resultado ");
+    assert.match(source["memoria-card.js"], /\.memo-pick-list \{\n\s*display: contents;/, "o vão entre os blocos continua o da lista");
   });
 });

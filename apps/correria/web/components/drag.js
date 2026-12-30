@@ -24,5 +24,5 @@ async function dropped(g, src, to) {
 onGrabHandle((ev, grip) => {
   const g = grip.dataset.arrasta, rows = siblingRows(grip.closest('[data-ordem]'), '[data-ordem]').filter(x => x.querySelector(`.grip[data-arrasta="${g}"]`)), scrolls = scrollable(grip);
   // O fim da janela é em cima dos botões presos
-  moveRow(ev, grip, rows, (src, to) => dropped(g, Number(rows[src].dataset.ordem), Number(rows[to].dataset.ordem)), { rola: scrolls, borda: 70, passo: Infinity, pe: scrolls.querySelector(':scope > .jn-pe') });
+  moveRow(ev, grip, rows, (src, to) => dropped(g, Number(rows[src].dataset.ordem), Number(rows[to].dataset.ordem)), { rola: scrolls, borda: 70, passo: Infinity, pe: scrolls.querySelector(':scope > .window-footer') });
 });

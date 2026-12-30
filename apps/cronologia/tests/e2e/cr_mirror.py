@@ -83,7 +83,7 @@ async def main():
         await wait_for(count8, "count shown in Mais")
         # left out of the Tarefas card here
         await a.locator(".tab", has_text="Agora").click(); await A.wait_for_timeout(600)
-        card = await a.locator(".panel.todos").inner_text() if await a.locator(".panel.todos").count() else ""
+        card = await a.locator(".panel.everyone").inner_text() if await a.locator(".panel.everyone").count() else ""
         check("Trocar o filtro de água" not in card and "Regar as plantas" not in card.split("TAREFAS")[-1], "mirrored tasks are not repeated in the Tarefas card")
         # the ResolvIA learns which tasks they are
         def esp(): return json.loads(Path(f"{data}/share/cronologia/integracao.json").read_text()).get("espelho", {}).get("todo.casa", {})

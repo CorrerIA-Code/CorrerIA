@@ -164,7 +164,7 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
       // Perguntas prontas e Mais perguntas fecham num toque no título, com a seta no canto (o aparelho lembra)
       const shut = edShut(app);
       const head = (k, ic, title, cls = "") =>
-        html`<button type="button" class="chat-ed-h chat-ed-dobra ${cls}" data-dobra=${k} aria-expanded=${shut.has(k) ? "false" : "true"} @click=${() => (edToggle(app, k), redraw({}))}>${icon(ic)}<span>${title}</span><span class="chat-ed-seta">${icon("chevron-down")}</span></button>`;
+        html`<button type="button" class="chat-ed-h chat-ed-fold ${cls}" data-fold=${k} aria-expanded=${shut.has(k) ? "false" : "true"} @click=${() => (edToggle(app, k), redraw({}))}>${icon(ic)}<span>${title}</span><span class="chat-ed-arrow">${icon("chevron-down")}</span></button>`;
       return html`<div class="chat-ed">
         ${head("prontas", "pencil", `Perguntas prontas (${ed.list.length})`)}
         ${shut.has("prontas") ? nothing : html`${ed.list.map((q, i) => html`<div class="chat-ed-row">
@@ -174,10 +174,10 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
         <div class="chat-ed-new">
           <input type="text" maxlength="120" .value=${ed.draft || ""} placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done"
             @input=${(e) => (ed.draft = e.target.value)} @keydown=${(e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); add(e.target); } }} />
-          <button type="button" class="btn nova sm" @click=${(e) => add(e.currentTarget)}>${icon("plus")}Adicionar</button>
+          <button type="button" class="btn new-button sm" @click=${(e) => add(e.currentTarget)}>${icon("plus")}Adicionar</button>
         </div>`}
-        ${((more) => (more.length ? html`${head("mais", "sparkles", `Mais perguntas (${more.length})`, "chat-ed-mais")}
-          ${shut.has("mais") ? nothing : more.map((q) => html`<button type="button" class="chat-ed-row chat-ed-modelo" aria-label=${`Pôr “${q}”`} @click=${() => redraw({ editing: { ...ed, list: [...ed.list, q] } })}><span>${q}</span><span class="chat-ed-mais-ic">${icon("plus")}</span></button>`)}` : nothing))(
+        ${((more) => (more.length ? html`${head("mais", "sparkles", `Mais perguntas (${more.length})`, "chat-ed-more")}
+          ${shut.has("mais") ? nothing : more.map((q) => html`<button type="button" class="chat-ed-row chat-ed-template" aria-label=${`Pôr “${q}”`} @click=${() => redraw({ editing: { ...ed, list: [...ed.list, q] } })}><span>${q}</span><span class="chat-ed-more-ic">${icon("plus")}</span></button>`)}` : nothing))(
           // os modelos do app que ainda não estão na lista: um toque põe
           models.filter((q, i) => models.indexOf(q) === i && !ed.list.includes(q)),
         )}
@@ -203,8 +203,8 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
   const bubble = (m, k) => {
     const todo = (m.actions || []).filter((a) => a.tipo !== "abrir" && a.state !== "done" && a.state !== "doing").length;
     const fileList = m.role === "user" && Array.isArray(m.anexos) ? m.anexos : [];
-    return html`<div class="chat-msg ${m.role === "user" ? "me" : "ia"}">
-      ${m.text || fileList.length ? html`<div class="chat-bubble">${fileList.map((n) => html`<span class="chat-arq">${icon("paperclip")}${n}</span>`)}${m.text || ""}</div>` : nothing}
+    return html`<div class="chat-msg ${m.role === "user" ? "me" : "ai-mark"}">
+      ${m.text || fileList.length ? html`<div class="chat-bubble">${fileList.map((n) => html`<span class="chat-attached">${icon("paperclip")}${n}</span>`)}${m.text || ""}</div>` : nothing}
       ${(m.actions || []).length
         ? html`<div class="chat-acts">
             ${m.actions.map((a, j) => actionRow(m, k, a, j))}
@@ -225,7 +225,7 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
   return html`<div class="chat">
     <div class="chat-head">
       <h3 class="chat-title">${icon("message-circle")}Conversa</h3>
-      ${messages.length ? html`<button type="button" class="text-btn chat-nova" aria-label="Nova conversa" @click=${() => onClear()}>${icon("plus")}<span>Nova conversa</span></button>` : nothing}
+      ${messages.length ? html`<button type="button" class="text-btn chat-new" aria-label="Nova conversa" @click=${() => onClear()}>${icon("plus")}<span>Nova conversa</span></button>` : nothing}
       <button type="button" class="icon-btn" tabindex="-1" aria-label="Fechar" @click=${() => onClose()}>${icon("x")}</button>
     </div>
     <div class="chat-log">
@@ -234,7 +234,7 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
         : qs.length || app
           ? html`<div class="chat-empty">${quickBlock()}</div>`
           : nothing}
-      ${busy ? html`<div class="chat-msg ia"><div class="chat-bubble typing"><i></i><i></i><i></i></div></div>` : nothing}
+      ${busy ? html`<div class="chat-msg ai-mark"><div class="chat-bubble typing"><i></i><i></i><i></i></div></div>` : nothing}
       ${error ? html`<div class="chat-error">${icon("circle-alert")}<span>${error}</span></div>` : nothing}
     </div>
     ${messages.length && (UI.quick || UI.editing) ? html`<div class="chat-quick">${quickBlock()}</div>` : nothing}
@@ -248,7 +248,7 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
     ${files.length
       ? html`<div class="chat-files">${files.map(
           (f, i) => html`<div class="chat-file">${f.pdf ? html`<span class="chat-pdf">${icon("file-text")}</span>` : html`<img src=${f.url} alt="" width="36" height="36" decoding="async" />`}<span class="chat-file-n">${f.nome}</span><button type="button" class="icon-btn" aria-label=${`Tirar ${f.nome}`} @click=${() => onFileRemove(i)}>${icon("x")}</button></div>`,
-        )}${clip && files.length < CHAT_MAX_FILES ? html`<button type="button" class="chat-mais" @click=${() => onAttach(UI.fonte || "fotos")}>${icon("plus")}<span>Adicionar mais</span></button>` : nothing}</div>`
+        )}${clip && files.length < CHAT_MAX_FILES ? html`<button type="button" class="chat-more" @click=${() => onAttach(UI.fonte || "fotos")}>${icon("plus")}<span>Adicionar mais</span></button>` : nothing}</div>`
       : nothing}
     <form class="chat-input" @submit=${(e) => (e.preventDefault(), send())}>
       ${clip ? html`<button type="button" class="icon-btn chat-clip ${menu ? "on" : ""}" aria-label="Anexar" title="Anexar" aria-expanded=${menu ? "true" : "false"} ?disabled=${busy} @click=${() => redraw({ menu: !UI.menu, quick: false, editing: null })}>${icon("paperclip")}<span class="cb-n">Anexar</span></button>` : nothing}
@@ -268,7 +268,7 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
         ? html`<button type="button" class="icon-btn chat-qbtn ${UI.quick || UI.editing ? "on" : ""}" aria-label="Perguntas prontas" aria-expanded=${UI.quick || UI.editing ? "true" : "false"} title="Perguntas prontas" @click=${() => redraw({ quick: !(UI.quick || UI.editing), editing: null, menu: false })}>${icon("sparkles")}<span class="cb-n">Perguntas prontas</span></button>`
         : nothing}
       ${micToo
-        ? html`<button type="button" class="icon-btn chat-mic chat-falar2" aria-label="Falar: junto com os arquivos" title="Falar" ?disabled=${busy || voice.starting} @click=${() => onMic()}>${icon("mic")}<span class="cb-n">Falar</span></button>`
+        ? html`<button type="button" class="icon-btn chat-mic chat-speak-2" aria-label="Falar: junto com os arquivos" title="Falar" ?disabled=${busy || voice.starting} @click=${() => onMic()}>${icon("mic")}<span class="cb-n">Falar</span></button>`
         : nothing}
       ${micMode
         ? html`<button type="button" class="icon-btn chat-mic ${rec ? "on" : ""}" aria-label=${rec ? "Pronto: enviar o que falei" : "Falar"} ?disabled=${busy || voice.starting} @click=${() => onMic()}>${icon(rec ? "check" : "mic")}<span class="cb-n">${rec ? "Pronto" : "Falar"}</span></button>`
@@ -278,21 +278,21 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
 }
 
 export const chatStyles = `
-  .chat { display: flex; flex-direction: column; height: min(78vh, 680px); margin: -4px -4px 0; --chat-lado: 16px; }
+  .chat { display: flex; flex-direction: column; height: min(78vh, 680px); margin: -4px -4px 0; --chat-side: 16px; }
   /* o PADROES.md: no computador, a Conversa é um
      painel na lateral direita, da altura da tela; a tela continua à vista. O app põe as classes sheet-chat e chat-scrim. */
-  @keyframes chat-lado { from { transform: translateX(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes chat-side { from { transform: translateX(48px); opacity: 0; } to { transform: none; opacity: 1; } }
   @media (min-width: 1000px) {
-    .sheet.sheet-chat { left: auto !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: 440px !important; max-width: 440px !important; height: auto !important; max-height: none !important; margin: 0 !important; border-radius: 0 !important; padding: 6px 20px 20px !important; border-left: 1px solid var(--rv-line); display: flex; flex-direction: column; animation-name: chat-lado !important; }
-    .sheet.sheet-chat .chat { flex: 1; min-height: 0; height: auto; margin: 0; --chat-lado: 20px; }
+    .sheet.sheet-chat { left: auto !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: 440px !important; max-width: 440px !important; height: auto !important; max-height: none !important; margin: 0 !important; border-radius: 0 !important; padding: 6px 20px 20px !important; border-left: 1px solid var(--rv-line); display: flex; flex-direction: column; animation-name: chat-side !important; }
+    .sheet.sheet-chat .chat { flex: 1; min-height: 0; height: auto; margin: 0; --chat-side: 20px; }
     .scrim.chat-scrim { background: rgba(0, 0, 0, 0.12) !important; backdrop-filter: none !important; }
   }
   /* o alto igual ao das outras janelas: a letra delas e a linha embaixo, de borda a borda */
-  .chat-head { display: flex; align-items: center; gap: 10px; margin: 0 calc(-1 * var(--chat-lado)); padding: 8px var(--chat-lado) 12px; border-bottom: 1px solid var(--rv-line); }
+  .chat-head { display: flex; align-items: center; gap: 10px; margin: 0 calc(-1 * var(--chat-side)); padding: 8px var(--chat-side) 12px; border-bottom: 1px solid var(--rv-line); }
   .chat-title { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; margin: 0; font: 600 22px/1.15 var(--rv-display); }
   .chat-title .i { width: 32px; height: 32px; padding: 7px; border-radius: 9px; background: var(--rv-accent-soft); color: var(--rv-accent-ink, var(--rv-accent)); }
   .chat-head .text-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  @media (max-width: 340px) { .chat-nova span { display: none; } }
+  @media (max-width: 340px) { .chat-new span { display: none; } }
   .chat-head .text-btn .i { width: 16px; height: 16px; }
   .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 2px; overscroll-behavior: contain; }
   /* as perguntas prontas no meio da largura, uma por linha, como no CorrerIA (igual em todos os apps) */
@@ -303,10 +303,10 @@ export const chatStyles = `
   .chat-ex .pick .i { width: 16px; height: 16px; flex: none; color: var(--rv-accent-ink, var(--rv-accent)); }
   .chat-msg { display: flex; flex-direction: column; gap: 6px; max-width: 88%; }
   .chat-msg.me { align-self: flex-end; align-items: flex-end; }
-  .chat-msg.ia { align-self: flex-start; }
+  .chat-msg.ai-mark { align-self: flex-start; }
   .chat-bubble { padding: 10px 14px; border-radius: 18px; font-size: 16px; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; }
   .chat-msg.me .chat-bubble { background: var(--rv-accent); color: var(--rv-on-accent, #fff); border-bottom-right-radius: 6px; }
-  .chat-msg.ia .chat-bubble { background: color-mix(in srgb, var(--rv-muted) 14%, transparent); color: var(--rv-text); border-bottom-left-radius: 6px; }
+  .chat-msg.ai-mark .chat-bubble { background: color-mix(in srgb, var(--rv-muted) 14%, transparent); color: var(--rv-text); border-bottom-left-radius: 6px; }
   .chat-bubble.typing { display: inline-flex; gap: 5px; padding: 14px 16px; }
   .chat-bubble.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--rv-muted); animation: chat-dot 1.2s infinite ease-in-out; }
   .chat-bubble.typing i:nth-child(2) { animation-delay: 0.15s; }
@@ -352,22 +352,22 @@ export const chatStyles = `
   .chat-file img, .chat-file .chat-pdf { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex: none; display: grid; place-items: center; color: var(--rv-accent-ink, var(--rv-accent)); }
   .chat-file-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chat-file .icon-btn { width: 36px; height: 36px; flex: none; }
-  .chat-mais { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border-radius: 12px; border: 1.5px dashed var(--rv-line-strong, var(--rv-line)); background: transparent; color: var(--rv-accent-ink, var(--rv-accent)); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .chat-mais svg { width: 18px; height: 18px; }
-  .chat-arq { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
-  .chat-arq .i { width: 15px; height: 15px; flex: none; }
+  .chat-more { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; border-radius: 12px; border: 1.5px dashed var(--rv-line-strong, var(--rv-line)); background: transparent; color: var(--rv-accent-ink, var(--rv-accent)); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .chat-more svg { width: 18px; height: 18px; }
+  .chat-attached { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+  .chat-attached .i { width: 15px; height: 15px; flex: none; }
   .chat-quick { max-height: 42vh; overflow-y: auto; padding: 10px 2px; border-top: 1px solid var(--rv-line); text-align: center; }
   .chat-ed-open { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
   .chat-ed-open .i { width: 16px; height: 16px; }
   .chat-ed { display: grid; gap: 8px; color: var(--rv-text); text-align: left; }
   .chat-ed-h { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
   .chat-ed-h .i { width: 18px; height: 18px; color: var(--rv-accent-ink, var(--rv-accent)); }
-  .chat-ed-dobra { display: flex; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; font-size: 15px; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .chat-ed-dobra > span:not(.chat-ed-seta) { flex: 1; min-width: 0; }
-  .chat-ed-seta { flex: none; display: grid; place-items: center; transition: transform 0.2s; }
-  .chat-ed-dobra .chat-ed-seta .i { width: 20px; height: 20px; color: var(--rv-muted); }
-  .chat-ed-dobra[aria-expanded="false"] .chat-ed-seta { transform: rotate(-90deg); }
-  .chat-ed-dobra:focus-visible { outline: 2px solid var(--rv-accent); outline-offset: 4px; border-radius: 12px; }
+  .chat-ed-fold { display: flex; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; font-size: 15px; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .chat-ed-fold > span:not(.chat-ed-arrow) { flex: 1; min-width: 0; }
+  .chat-ed-arrow { flex: none; display: grid; place-items: center; transition: transform 0.2s; }
+  .chat-ed-fold .chat-ed-arrow .i { width: 20px; height: 20px; color: var(--rv-muted); }
+  .chat-ed-fold[aria-expanded="false"] .chat-ed-arrow { transform: rotate(-90deg); }
+  .chat-ed-fold:focus-visible { outline: 2px solid var(--rv-accent); outline-offset: 4px; border-radius: 12px; }
   .chat-ed-row { display: flex; align-items: center; gap: 8px; padding: 4px 0 4px 12px; border-radius: 12px; border: 1.5px solid var(--rv-line); font-size: 15px; }
   .chat-ed-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .chat-ed-txt { flex: 1; min-width: 0; min-height: 24px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; line-height: 1.35; resize: none; field-sizing: content; overflow-wrap: anywhere; }
@@ -375,10 +375,10 @@ export const chatStyles = `
   .chat-ed-row:has(.chat-ed-txt:focus) { border-color: var(--rv-accent); }
   .chat-ed-row .icon-btn { width: 40px; height: 40px; flex: none; }
   .chat-ed-new { display: flex; gap: 8px; }
-  .chat-ed-mais { margin-top: 6px; }
-  .chat-ed-modelo { width: 100%; background: none; color: inherit; font: inherit; font-size: 16px; text-align: left; cursor: pointer; border-style: dashed; padding-right: 0; }
-  .chat-ed-mais-ic { width: 40px; height: 40px; flex: none !important; display: grid; place-items: center; color: var(--rv-accent-ink, var(--rv-accent)); }
-  .chat-ed-mais-ic .i { width: 20px; height: 20px; }
+  .chat-ed-more { margin-top: 6px; }
+  .chat-ed-template { width: 100%; background: none; color: inherit; font: inherit; font-size: 16px; text-align: left; cursor: pointer; border-style: dashed; padding-right: 0; }
+  .chat-ed-more-ic { width: 40px; height: 40px; flex: none !important; display: grid; place-items: center; color: var(--rv-accent-ink, var(--rv-accent)); }
+  .chat-ed-more-ic .i { width: 20px; height: 20px; }
   .chat-ed-new input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--rv-line-strong, var(--rv-line)); background: var(--rv-input-bg, transparent); color: var(--rv-text); font: inherit; font-size: 15px; }
   .chat-ed-new input:focus { outline: none; border-color: var(--rv-accent); }
   .chat-ed-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

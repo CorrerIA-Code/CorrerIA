@@ -45,8 +45,8 @@ test("1.146.0: nenhum campo de busca com outro texto dentro, e cada um diz o qu�
 });
 
 test("1.146.0: toda busca com o fundo cinza, a borda fina e os cantos do Procurar das Configurações", () => {
-  const ref = ruleDef(searchStyles, ".busca-rapida input");
-  for (const [source, sel] of [[read("frontend/src/styles/styles.js"), ".search-box"], [read("frontend/src/screens/now/wall-panel.js"), ".pn-busca"]]) {
+  const ref = ruleDef(searchStyles, ".search-quick input");
+  for (const [source, sel] of [[read("frontend/src/styles/styles.js"), ".search-box"], [read("frontend/src/screens/now/wall-panel.js"), ".wall-search"]]) {
     const r = ruleDef(source, sel);
     assert.match(r, /background: var\(--rv-surface-2\)/, sel);
     assert.match(r, /border: 1px solid var\(--rv-field-line\)/, sel);
@@ -126,7 +126,7 @@ test("1.172.0: o Procurar nas caixas de seleção longas", () => {
   assert.match(s, /const BUSCA_MIN = 8;/);
   assert.match(s, /<input type="search" placeholder="Procurar" aria-label="\$\{name\}"/);
   assert.match(s, /const name = \(title \? `Procurar em \$\{title\}` : "Procurar"\)/);
-  assert.match(s, /class="ss-limpa" tabindex="-1" aria-label="Limpar a busca" hidden/);
+  assert.match(s, /class="ss-clear" tabindex="-1" aria-label="Limpar a busca" hidden/);
   assert.match(s, /"Nada com esse nome\. Tente outra palavra\."/);
   assert.match(s, /normalize\("NFD"\)\.replace\(\/\[\\u0300-\\u036f\]\/g, ""\)\.toLowerCase\(\)/);
 });

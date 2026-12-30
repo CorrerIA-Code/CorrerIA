@@ -32,19 +32,19 @@ function histDlg(){ try { return !!(history.state && history.state.janela); } ca
 export function openDialog(tit, icOf, content, onClick, broad){
   if (DLG && DLG.aoFechar) DLG.aoFechar();
   DLG = {clique:onClick};
-  document.querySelector('#janela .janela').classList.toggle('larga', !!broad);
-  document.querySelector('#janela .janela').classList.remove('falar', 'compra');  // O openSpeech põe de novo; E o openPurchase
-  $('jnTitTxt').textContent = tit;
-  draw(cloneIcon($(icOf) && $(icOf).querySelector('.h-ic')), $('jnIc'));
-  dialogBody(content); $('jnCorpo').scrollTop = 0;
-  $('janela').hidden = false; document.documentElement.classList.add('com-janela');
+  document.querySelector('#window .window').classList.toggle('is-wide', !!broad);
+  document.querySelector('#window .window').classList.remove('speak', 'purchase');  // O openSpeech põe de novo; E o openPurchase
+  $('window-heading-txt').textContent = tit;
+  draw(cloneIcon($(icOf) && $(icOf).querySelector('.h-ic')), $('window-ic'));
+  dialogBody(content); $('window-body').scrollTop = 0;
+  $('window').hidden = false; document.documentElement.classList.add('with-window');
   if (!histDlg()){ var j = DLG; putEntry(function(){ return {tela:histScreen() || undefined, janela:true}; }, function(){ return DLG === j; }); }
   // No computador, o foco vai para a janela (o Tab seguinte é o primeiro campo dela), não fica na tela de trás
-  if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches){ var dlg = document.querySelector('#janela .janela'); if (dlg){ dlg.tabIndex = -1; dlg.focus({preventScroll:true}); } }
+  if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches){ var dlg = document.querySelector('#window .window'); if (dlg){ dlg.tabIndex = -1; dlg.focus({preventScroll:true}); } }
 }
 // O Tab preso na janela de cima e as setas nas escolhas (o keyboard-keys.js, o mesmo em todos os apps): o fold-all.js. Nas janelas também, numa
 // linha no alto
-if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.jn-corpo', topo: '.jn-cab', cabecas: '.jn-campo.dobravel > [aria-expanded]' }] });
+if (window.dobrarTudo) window.dobrarTudo.observar(document, { janelas: [{ janela: '.window-body', topo: '.window-header', cabecas: '.window-field.foldable > [aria-expanded]' }] });
 // Por um instante, as quatro abas das Configurações à vista, e o Abrir tudo e o Fechar tudo tocam em todos os cartões
 document.addEventListener('dobrartudo-todas', function(e){
   if (e.detail.liga) CONFIG_TABS.forEach(function(x){ $('mp-' + x).hidden = false; });
@@ -59,12 +59,12 @@ if (window.abaNova) window.abaNova.ligar(document);
   if (ofHome().ha) return;
   var steps = function(l){ return chunks(l.map(function(p){ return html`<li>${p}</li>`; })); }, c = ofHome();
   document.querySelector('[aria-labelledby="h-ia"] > .set-head > .sec-meta').textContent = c.ia;
-  draw(steps(c.passosIa), document.querySelector('#iaComo ol'));
-  draw(steps(c.passosFala), document.querySelector('#vozComo ol'));
+  draw(steps(c.passosIa), document.querySelector('#ai-how-to ol'));
+  draw(steps(c.passosFala), document.querySelector('#speech-how-to ol'));
   document.querySelector('[aria-labelledby="h-sens"]').hidden = true;
-  $('alexaComo').hidden = true;
+  $('alexa-how-to').hidden = true;
   $('h-ha').lastChild.textContent = 'Lista de tarefas';
-  $('syncEnt').setAttribute('aria-label', 'Lista de tarefas');
+  $('sync-incoming').setAttribute('aria-label', 'Lista de tarefas');
 })();
 window.appsDoSite.ligar(document); // No site do CorrerIA, o nome do app no alto abre a lista de apps
 // Sem o ícone, a linha de baixo, a letra menor (o no-clipping.js, o mesmo em todos os apps)
@@ -98,7 +98,7 @@ if (window.parent !== window && !NEW) {
   };
   haPath(function(p){ if (p) openPath(p); });
 }
-if (window.tecladoComputador) window.tecladoComputador({raiz:function(){ return document; }, janelas:'#janela .janela, #sairJn .sair-caixa, #chat', grupos:'.seg, .pick-row, .chips, .lojas-abas, .rep-dur, [role=radiogroup], [role=group]',
+if (window.tecladoComputador) window.tecladoComputador({raiz:function(){ return document; }, janelas:'#window .window, #leave-window .leave-box, #chat', grupos:'.seg, .pick-row, .chips, .stores-tabs, .restock-dur, [role=radiogroup], [role=group]',
   principal:'button.btn',
   adicionar:addNow});
 // F2 e o /novo/item: o Agora, com o foco no campo do produto novo
@@ -115,16 +115,16 @@ export function openAdd(noFocus){
   if (DLG && DLG.add) return;
   if (listsOn() && !state.listas.length){ toast(byBlocked()); return; }
   openItemDialog();
-  if (!noFocus) $('novoItem').focus({preventScroll:true});
+  if (!noFocus) $('new-item').focus({preventScroll:true});
 }
 // o keyed: a mesma janela só se atualiza; outra, mesmo aberta por cima dela, nasce de novo
-export function dialogBody(content){ if (DLG) draw(keyed(DLG, content), $('jnCorpo')); }
+export function dialogBody(content){ if (DLG) draw(keyed(DLG, content), $('window-body')); }
 export function closeDialog(viaGoBack){
   if (!DLG) return;
   var after = DLG.aoFechar; DLG = null; var didRemove = after ? after() === true : false;  // true: o aoFechar já cuidou do histórico
-  $('janela').hidden = true; draw(nothing, $('jnCorpo')); document.documentElement.classList.remove('com-janela');
+  $('window').hidden = true; draw(nothing, $('window-body')); document.documentElement.classList.remove('with-window');
   if (!viaGoBack && !didRemove && histDlg()){ DLG_BACK = true; try { history.back(); } catch { DLG_BACK = null; } }
-  $('sairJn').hidden = true;
+  $('leave-window').hidden = true;
 }
 /* A janela com Salvar guarda a foto dos campos ao abrir (JN.foto, JN.salvar); mudou, o X, o Cancelar, o fundo, o Esc e o Voltar perguntam «Salvar as
    mudanças?», sem entrada no histórico. No Voltar, o app volta para a entrada da janela com o history.forward (DLG_SKIP); o Voltar com a pergunta
@@ -140,58 +140,58 @@ function whenQuiet(fn){
 export function afterWindow(fn){ DLG_AFTER = fn; setTimeout(function(){ if (DLG_AFTER === fn && !DLG_BACK){ DLG_AFTER = null; fn(); } }, 0); }
 export function photoJn(){
   if (DLG && DLG.fotoDe) return DLG.fotoDe();  // O Novo item conta só o Item, o Onde comprar e a Lista
-  return JSON.stringify([].map.call($('jnCorpo').querySelectorAll('input, textarea, select, [data-sujo]'), function(x){ return x.dataset && x.dataset.sujo != null ? x.dataset.sujo : x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value; }));  // E as linhas da Nova reposição
+  return JSON.stringify([].map.call($('window-body').querySelectorAll('input, textarea, select, [data-sujo]'), function(x){ return x.dataset && x.dataset.sujo != null ? x.dataset.sujo : x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value; }));  // E as linhas da Nova reposição
 }
 function dlgChanged(){ return !!(DLG && DLG.foto && photoJn() !== DLG.foto); }
-export function leaveOpen(){ return !$('sairJn').hidden; }
-export function asksClose(){ if (dlgChanged()){ $('sairJn').hidden = false; return; } closeDialog(); }
-$('sairJn').addEventListener('click', function(e){ if (e.target === this) this.hidden = true; });
-$('sairDescartar').addEventListener('click', function(){ $('sairJn').hidden = true; if (DLG) DLG.foto = null; closeDialog(); });
+export function leaveOpen(){ return !$('leave-window').hidden; }
+export function asksClose(){ if (dlgChanged()){ $('leave-window').hidden = false; return; } closeDialog(); }
+$('leave-window').addEventListener('click', function(e){ if (e.target === this) this.hidden = true; });
+$('leave-discard-button').addEventListener('click', function(){ $('leave-window').hidden = true; if (DLG) DLG.foto = null; closeDialog(); });
 // A foto põe a entrada dela no toque que a abriu, por cima do que estiver aberto (a tela, a janela), e o Voltar fecha só ela
 function histPhoto(){ try { return !!(history.state && history.state.fotoLb); } catch { return false; } }
-function openPhoto(){ return !$('fotoLb').hidden; }
+function openPhoto(){ return !$('photo-lb').hidden; }
 export function openPhotoLb(src, tit, sub){
   if (!src) return;
-  $('fotoLbTit').textContent = tit || 'Foto';
-  $('fotoLbSub').textContent = sub || ''; $('fotoLbSub').hidden = !sub;  // O preço da última compra
-  $('fotoLbImg').src = src;
-  $('fotoLbImg').alt = tit || '';
-  $('fotoLb').hidden = false;
+  $('photo-lb-heading').textContent = tit || 'Foto';
+  $('photo-lb-sub').textContent = sub || ''; $('photo-lb-sub').hidden = !sub;  // O preço da última compra
+  $('photo-lb-img').src = src;
+  $('photo-lb-img').alt = tit || '';
+  $('photo-lb').hidden = false;
   if (!histPhoto()) putEntry(function(){ return Object.assign({}, history.state || {}, {fotoLb:true}); }, function(){ return openPhoto() && !histPhoto(); });
 }
 function closePhotoLb(){
-  $('fotoLb').hidden = true; $('fotoLbImg').src = '';
+  $('photo-lb').hidden = true; $('photo-lb-img').src = '';
   if (histPhoto()){ try { history.back(); } catch { /* sem histórico */ } }  // pelo Voltar, a entrada já saiu
 }
 window.addEventListener('popstate', function(){ if (openPhoto() && !histPhoto()) closePhotoLb(); });
-$('fotoLbX').addEventListener('click', closePhotoLb);
-$('fotoLb').addEventListener('click', function(e){ if (e.target === this) closePhotoLb(); });
-$('jnCorpo').addEventListener('error', function(e){
+$('photo-lb-x').addEventListener('click', closePhotoLb);
+$('photo-lb').addEventListener('click', function(e){ if (e.target === this) closePhotoLb(); });
+$('window-body').addEventListener('error', function(e){
   var im = e.target;
-  if (im && im.classList && im.classList.contains('marca-foto')) markBrokenPhoto(im);
+  if (im && im.classList && im.classList.contains('brand-photo')) markBrokenPhoto(im);
 }, true);
-$('jnCorpo').addEventListener('input', function(e){
-  if (e.target && e.target.id === 'marcaBuscaIn' && BRANDS_DLG){
+$('window-body').addEventListener('input', function(e){
+  if (e.target && e.target.id === 'brand-search-in' && BRANDS_DLG){
     BRANDS_DLG.q = e.target.value;
     filterBrands();
   }
 });
-$('sairSalvar').addEventListener('click', function(){ $('sairJn').hidden = true; if (DLG && DLG.salvar) DLG.salvar(); });
-$('jnX').addEventListener('click', function(){ asksClose(); });
-$('janela').addEventListener('click', function(e){
+$('leave-save-button').addEventListener('click', function(){ $('leave-window').hidden = true; if (DLG && DLG.salvar) DLG.salvar(); });
+$('window-x').addEventListener('click', function(){ asksClose(); });
+$('window').addEventListener('click', function(e){
   if (e.target === this){ asksClose(); return; }
   if (DLG && DLG.clique) DLG.clique(e);
 });
 document.addEventListener('keydown', function(e){
   if (e.key === 'Escape' && openPhoto()){ e.preventDefault(); closePhotoLb(); return; }
-  if (e.key === 'Escape' && leaveOpen()){ e.preventDefault(); $('sairJn').hidden = true; return; }
+  if (e.key === 'Escape' && leaveOpen()){ e.preventDefault(); $('leave-window').hidden = true; return; }
   if (e.key === 'Escape' && DLG){ e.preventDefault(); asksClose(); }
 });
 window.addEventListener('popstate', function(){
   if (DLG_SKIP){ DLG_SKIP--; return; }
   if (DLG_BACK){ DLG_BACK = null; if (DLG_AFTER){ var f = DLG_AFTER; DLG_AFTER = null; f(); } return; }
   // Com a pergunta aberta, o Voltar fecha a janela sem salvar
-  if (DLG && !histDlg() && leaveOpen()){ $('sairJn').hidden = true; DLG.foto = null; closeDialog(true); return; }
+  if (DLG && !histDlg() && leaveOpen()){ $('leave-window').hidden = true; DLG.foto = null; closeDialog(true); return; }
   // No Novo item, com uma caixa aberta (Colar mensagem, Histórico, Código de barras, fotos), o Voltar fecha só ela
   if (DLG && DLG.add && !histDlg() && panelOpen() && !HOME_VOICE){
     closePanels();
@@ -200,7 +200,7 @@ window.addEventListener('popstate', function(){
     return;
   }
   if (DLG && !histDlg() && dlgChanged()){
-    $('sairJn').hidden = false;
+    $('leave-window').hidden = false;
     DLG_SKIP++;
     try { history.forward(); } catch { DLG_SKIP--; }
     return;

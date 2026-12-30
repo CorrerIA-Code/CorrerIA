@@ -1,7 +1,7 @@
 """Três padrões da família, lidos no app.js, no styles.css, no keyboard-keys.js e no select-sheet.js:
 
 - «O contorno do foco só com o teclado»: o keyboard-keys.js
-  marca o jeito da última mexida no data-foco do <html>; o CSS só desenha o contorno com o teclado, e nas linhas por dentro.
+  marca o jeito da última mexida no data-focus do <html>; o CSS só desenha o contorno com o teclado, e nas linhas por dentro.
 - «Passar o mouse não pinta nada»: nenhum:hover
   do CSS pinta, fora as linhas da barra lateral.
 - «O relatório é uma tela do app»: Mais › Relatório de patrimônio é
@@ -48,9 +48,9 @@ class Focus(unittest.TestCase):
     def test_o_contorno_so_com_o_teclado(self):
         css = read("styles.css")
         self.assertIn(":focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }", css)
-        self.assertIn('html:not([data-foco="teclado"]) :focus-visible,\nhtml:not([data-foco="teclado"]) :has(> input:focus-visible) { outline: none !important; }', css.replace("\r\n", "\n"))
+        self.assertIn('html:not([data-focus="teclado"]) :focus-visible,\nhtml:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !important; }', css.replace("\r\n", "\n"))
         self.assertRegex(css, r"\.menu-row:focus-visible, \.side-link:focus-visible, \.side-item:focus-visible, \.op:focus-visible[^{]*\{ outline-offset: -2px; \}")
-        self.assertIn('html[data-foco="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
+        self.assertIn('html[data-focus="teclado"] .ss-opt:focus-visible{background:var(--ss-soft2)}', read("select-sheet.js"))
 
 
 class Mouse(unittest.TestCase):
@@ -79,14 +79,14 @@ class IconTests(unittest.TestCase):
     """Sem lugar, quem tira o ícone, medindo e no fim, é só o no-clipping.js."""
 
     def test_nenhum_css_esconde_o_icone_de_um_botao(self):
-        self.assertEqual(hide_icon(read("styles.css")), [".abas-wrap.cfg .mais-abas .ic-s"], "só as abas das Configurações, no celular")
+        self.assertEqual(hide_icon(read("styles.css")), [".tab-row-wrap.cfg .more-tab-row .ic-s"], "só as abas das Configurações, no celular")
         pages = facade.source(os.path.join(WWW, "..")).replace("{{", "{").replace("}}", "}")
         self.assertEqual([s for s in hide_icon(pages) if len(s) < 200], [])
 
     def test_o_teste_acha_o_que_procura(self):
-        self.assertEqual(hide_icon("""/* .a svg { display: none } */ @media (max-width: 380px) { .seg.temas button .ic { display: none; } .b { color: red } }
-            .comp-seg > button > svg, .x:is(.y, .z) .ic-s { gap: 1px; display:none } .cab > .icbtn, .top .lbl, .c:has(> .ic) { display: none; }"""),
-                         [".seg.temas button .ic", ".comp-seg > button > svg", ".x:is(.y, .z) .ic-s"])
+        self.assertEqual(hide_icon("""/* .a svg { display: none } */ @media (max-width: 380px) { .seg.theme-list button .ic { display: none; } .b { color: red } }
+            .composition-seg > button > svg, .x:is(.y, .z) .ic-s { gap: 1px; display:none } .header > .icbtn, .top .lbl, .c:has(> .ic) { display: none; }"""),
+                         [".seg.theme-list button .ic", ".composition-seg > button > svg", ".x:is(.y, .z) .ic-s"])
 
 
 class Orange(unittest.TestCase):
@@ -94,8 +94,8 @@ class Orange(unittest.TestCase):
         """«Nova e Adicionar em laranja»: no computador, o fundo transparente dos botões do alto deixava o Adicionar branco no
         branco (o `.top-acts .btn:not(.pri)` passava por cima do `button.btn.nova`)."""
         css = read("styles.css")
-        self.assertIn("button.btn.nova { background: var(--nova, #c83c0a);", css)
-        self.assertIn(".top-acts .btn:not(.pri):not(.nova) { background: transparent; }", css)
+        self.assertIn("button.btn.new-button { background: var(--new, #c83c0a);", css)
+        self.assertIn(".top-acts .btn:not(.pri):not(.new-button) { background: transparent; }", css)
         self.assertNotIn(".top-acts .btn:not(.pri) {", css)
 
 
@@ -105,9 +105,9 @@ class Now(unittest.TestCase):
         app = screen_source()
         now = app[app.index("function startScreen()"):app.index("function indicesNotice(")]
         # Na linha do Procurar, à direita; saiu a linha fina solta do alto
-        self.assertIn("""<button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`;""", now)
-        self.assertNotIn("agora-dobrar", now.replace("a .agora-dobrar", ""))
-        self.assertLess(now.index('class="busca ini-busca"'), now.index('class="dobrar-tudo"'), "depois do campo")
+        self.assertIn("""<button type="button" class="fold-all-button" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`;""", now)
+        self.assertNotIn("agora-dobrar", now.replace("a .now-fold-all", ""))
+        self.assertLess(now.index('class="search home-search"'), now.index('class="fold-all-button"'), "depois do campo")
 
 
 class Report(unittest.TestCase):
@@ -118,16 +118,16 @@ class Report(unittest.TestCase):
         # Benefícios e oportunidades; E a Gráficos, no meio
         self.assertIn("return chunks([header(MORE_SCREENS.relatorio, '', false, 'lateral'), reportTabs(), relTab() === 'ob' ? reportScreenOB() : relTab() === 'graficos' ? reportChartScreen() : reportScreen()]);", app)
         self.assertIn("'Relatório': 'clipboard-list'", app)
-        self.assertIn("@media (min-width: 1000px) { .uplink.na-lateral { display: none; } }", read("styles.css"))
+        self.assertIn("@media (min-width: 1000px) { .uplink.in-side { display: none; } }", read("styles.css"))
         self.assertNotIn("location.href = ", app)
         self.assertIn("""<button class="side-link" data-a="mais-tela" data-v="relatorio" data-caminho="/relatorio\"""", app)
         self.assertIn("else if (r === '/relatorio') { if (TOP_SHEET) closeSheet(); S.ui.relAba = 'patrimonio'; goTo('mais', null, 'relatorio'); }", app)
-        # O #rel-corpo e, no fim, a Ordem dos cartões vêm do report_body, nas três abas
-        self.assertIn("""const reportBody = R => html`<div id="rel-corpo" class="rel-corpo"></div>${relCards(R).length ? orderButton('rel-ordem') : ''}`;""", app)
+        # O #report-body e, no fim, a Ordem dos cartões vêm do report_body, nas três abas
+        self.assertIn("""const reportBody = R => html`<div id="report-body" class="report-body"></div>${relCards(R).length ? orderButton('rel-ordem') : ''}`;""", app)
         screen = app[app.index("function reportScreen()"):app.index("function drawReport()")]
         self.assertLess(screen.index("pdfButton(`relatorio.pdf"), screen.index("${reportBody(REL)}"), "o Baixar PDF em cima")
         self.assertIn("const root = el.shadowRoot || el.attachShadow({ mode: 'open' });", app)
-        self.assertIn("@media (min-width: 1000px) { .menu-list > li.na-lateral { display: none; } }", read("styles.css"))
+        self.assertIn("@media (min-width: 1000px) { .menu-list > li.in-side { display: none; } }", read("styles.css"))
 
     def test_a_parte_do_servidor(self):
         S = import_server()
@@ -136,9 +136,9 @@ class Report(unittest.TestCase):
         self.assertTrue(part.startswith("<style>:host{display:block;--a:"))
         self.assertIn("--bg:var(--ha-bg-dark", part)
         self.assertNotRegex(part, r"<html|<body|class=\"filtro\"|Voltar|@font-face|<script")
-        for chunk in ('<header class="cab">', "<h1>Relatório</h1>", '<div class="resumo">', '<footer class="marca">'):
+        for chunk in ('<header class="header">', "<h1>Relatório</h1>", '<div class="overview">', '<footer class="brand-mark">'):
             self.assertIn(chunk, part)
-        m = re.search(r'<div class="relatorio" data-escolhas="([^"]*)">', part)
+        m = re.search(r'<div class="report" data-escolhas="([^"]*)">', part)
         esc = json.loads(m.group(1).replace("&quot;", '"').replace("&#x27;", "'").replace("&amp;", "&"))
         self.assertEqual(esc, {"detalhar": False, "tem_bens": False, "rotulo_det": "Detalhar bens", "pdf": esc["pdf"],
                                "cartoes": ["p_resumo"], "imoveis": False}, "1.192.0: sem o De quem; 1.199.0: os cartões dela")
@@ -146,7 +146,7 @@ class Report(unittest.TestCase):
         self.assertIn("--bg:var(--ha-bg-light", S.generate_report(d, "claro", part=True).decode())
         # a página do servidor continua com os botões dela
         page = S.generate_report(d, "claro").decode()
-        self.assertTrue(page.startswith("<!doctype html>") and '<div class="barra">' in page and ".cab{display:flex;gap:14px;" in page)
+        self.assertTrue(page.startswith("<!doctype html>") and '<div class="meter-bar">' in page and ".header{display:flex;gap:14px;" in page)
 
 
 if __name__ == "__main__":

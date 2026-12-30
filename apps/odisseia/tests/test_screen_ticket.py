@@ -46,8 +46,8 @@ class Ticket(unittest.TestCase):
 
     def says(self, pg):
         """O que o ingresso diz: o rótulo, o número, o que vem ao lado dele, o nome e a linha de baixo."""
-        return pg.evaluate("""() => { const t = s => { const x = document.querySelector('.ingresso ' + s); return x ? x.innerText.replace(/\\s+/g, ' ').trim() : ''; };
-            const n = document.querySelector('.ingresso .ing-n'); return [t('.ing-rot'), [...n.childNodes].find(x => x.nodeType === 3).data, t('.ing-n small'), t('.ing-nome'), [...document.querySelectorAll('.ing-l span')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())]; }""")
+        return pg.evaluate("""() => { const t = s => { const x = document.querySelector('.ticket ' + s); return x ? x.innerText.replace(/\\s+/g, ' ').trim() : ''; };
+            const n = document.querySelector('.ticket .ticket-n'); return [t('.ticket-rot'), [...n.childNodes].find(x => x.nodeType === 3).data, t('.ticket-n small'), t('.ticket-name'), [...document.querySelectorAll('.ticket-l span')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())]; }""")
 
     def on_sensor(self):
         return S.sensor_states(S.read(), datetime.date.fromisoformat(TODAY))[S.SENSOR_OUT_TODAY]["state"]
@@ -65,8 +65,8 @@ class Ticket(unittest.TestCase):
         numbers = {x["k"]: x["valor"] for x in REL.data(S.read(), today=datetime.date.fromisoformat(TODAY))["numeros"]}
         self.assertEqual(row, [f"{numbers['lista']} títulos na lista", f"{numbers['andamento']} em andamento"])
         self.assertEqual(row, ["8 títulos na lista", "3 em andamento"])
-        self.assertEqual(pg.get_attribute(".ingresso", "role"), "img")
-        self.assertEqual(pg.get_attribute(".ingresso", "aria-label"), "Saem hoje: 2 episódios e 1 jogo. 8 títulos na lista. 3 em andamento.")
+        self.assertEqual(pg.get_attribute(".ticket", "role"), "img")
+        self.assertEqual(pg.get_attribute(".ticket", "aria-label"), "Saem hoje: 2 episódios e 1 jogo. 8 títulos na lista. 3 em andamento.")
         S.change_settings({"tipos": {"jogo": False}})
         pg = self.open_()
         self.assertEqual(self.says(pg)[:3], ["Saem hoje", "2", "episódios"])
@@ -74,21 +74,21 @@ class Ticket(unittest.TestCase):
         S.change_settings({"tipos": {"jogo": True, "serie": False}})
         pg = self.open_()
         self.assertEqual(self.says(pg)[:3], ["Sai hoje", "1", "jogo"])
-        self.assertEqual(pg.get_attribute(".ingresso", "aria-label"), "Sai hoje: 1 jogo. 5 títulos na lista. 2 em andamento.")
+        self.assertEqual(pg.get_attribute(".ticket", "aria-label"), "Sai hoje: 1 jogo. 5 títulos na lista. 2 em andamento.")
 
     def test_sem_nada_hoje_o_proximo_com_o_dia(self):
         self.home(series(1, "Mar Alto", "2026-11-27"), game(1, "Ilha Azul", "2027-03-01"), game(2, "Já Saiu", "2026-11-23"))
         pg = self.open_()
         self.assertEqual(self.says(pg), ["Próximo a sair", "27/11", "sexta", "Mar Alto", ["3 títulos na lista"]], "sem nada em andamento, só a primeira conta")
-        self.assertEqual(pg.get_attribute(".ingresso", "aria-label"), "Próximo a sair: Mar Alto, sexta, 27/11. 3 títulos na lista.")
+        self.assertEqual(pg.get_attribute(".ticket", "aria-label"), "Próximo a sair: Mar Alto, sexta, 27/11. 3 títulos na lista.")
         self.home(series(1, "Mar Alto", "2026-11-25"), game(1, "Ilha Azul", "2026-11-25"))
         pg = self.open_()
         self.assertEqual(self.says(pg)[:4], ["Próximo a sair", "Amanhã", "", "Ilha Azul e mais 1"])
-        self.assertEqual(pg.get_attribute(".ingresso", "aria-label"), "Próximo a sair: Ilha Azul e mais 1, amanhã. 2 títulos na lista.")
+        self.assertEqual(pg.get_attribute(".ticket", "aria-label"), "Próximo a sair: Ilha Azul e mais 1, amanhã. 2 títulos na lista.")
         self.home(game(1, "Ilha Azul", "2027-03-01"))
         pg = self.open_()
         self.assertEqual(self.says(pg), ["Próximo a sair", "01/03", "de 2027", "Ilha Azul", ["1 título na lista"]])
-        self.assertEqual(pg.get_attribute(".ingresso", "aria-label"), "Próximo a sair: Ilha Azul, 01/03 de 2027. 1 título na lista.")
+        self.assertEqual(pg.get_attribute(".ticket", "aria-label"), "Próximo a sair: Ilha Azul, 01/03 de 2027. 1 título na lista.")
 
     def test_sem_nada_com_data_e_sem_nenhum_titulo(self):
         self.home(movie(1), series(1, "Mar Alto", temp=1, ep=2))
@@ -97,18 +97,18 @@ class Ticket(unittest.TestCase):
         self.home(movie(1, situacao="visto", visto_em="2026-11-02"))
         pg = self.open_()
         self.assertEqual(self.says(pg), ["Na lista", "1", "título", "", []])
-        self.assertEqual(pg.get_attribute(".ingresso", "aria-label"), "1 título na lista.")
+        self.assertEqual(pg.get_attribute(".ticket", "aria-label"), "1 título na lista.")
         self.assertEqual(pg.locator("#nada-agora").count(), 1)
         self.home()
         for width in (390, 1280):
             pg = self.open_(width=width)
             self.assertEqual(pg.locator("#comeco").count(), 1, "o Vamos começar")
-            self.assertEqual(pg.locator(".ingresso").count(), 0, "sem ingresso vazio")
+            self.assertEqual(pg.locator(".ticket").count(), 0, "sem ingresso vazio")
 
-    PLACE = """() => { const r = s => { const x = document.querySelector(s); return x && x.getBoundingClientRect(); }, ing = r('.ingresso');
+    PLACE = """() => { const r = s => { const x = document.querySelector(s); return x && x.getBoundingClientRect(); }, ing = r('.ticket');
         const cs = [...document.querySelectorAll('#app .card')].map(c => c.getBoundingClientRect());
-        return { cab: Math.round(ing.top - r('.cab-tela').bottom), linha: Math.round(ing.top - r('.agora-dobrar').bottom), l: Math.round(ing.left), r: Math.round(ing.right), t: Math.round(ing.top), b: Math.round(ing.bottom),
-                 app: [Math.round(r('.cab-tela').left), Math.round(r('.cab-tela').right)], cards: cs.map(c => ({ l: Math.round(c.left), r: Math.round(c.right), t: Math.round(c.top), b: Math.round(c.bottom) })) }; }"""
+        return { cab: Math.round(ing.top - r('.header-screen').bottom), linha: Math.round(ing.top - r('.now-fold-all').bottom), l: Math.round(ing.left), r: Math.round(ing.right), t: Math.round(ing.top), b: Math.round(ing.bottom),
+                 app: [Math.round(r('.header-screen').left), Math.round(r('.header-screen').right)], cards: cs.map(c => ({ l: Math.round(c.left), r: Math.round(c.right), t: Math.round(c.top), b: Math.round(c.bottom) })) }; }"""
 
     def test_no_celular_logo_embaixo_do_titulo(self):
         self.home(series(1, "Mar Alto", TODAY, temp=1, ep=4), *[movie(i, f"Filme {i}") for i in range(4)])
@@ -120,7 +120,7 @@ class Ticket(unittest.TestCase):
             self.assertLess(m["linha"], 0, "antes da linha do Fechar tudo")
             self.assertTrue(all(c["t"] > m["b"] for c in m["cards"]), m)
             self.assertGreaterEqual(m["b"] - m["t"], 196, "a altura da etiqueta do InventarIA")
-            self.assertEqual(pg.locator("#app .ingresso button, #app .ingresso a").count(), 0)
+            self.assertEqual(pg.locator("#app .ticket button, #app .ticket a").count(), 0)
 
     def test_no_computador_ao_lado_do_primeiro_cartao(self):
         """O primeiro do mosaico, na coluna da esquerda, com um cartão ao lado e os outros embaixo dele. O cartão curto termina
@@ -128,7 +128,7 @@ class Ticket(unittest.TestCase):
         self.home(series(1, "Mar Alto", TODAY, temp=1, ep=4), game(1, "Ilha Azul", TODAY), *[movie(i, f"Filme {i}") for i in range(6)])
         for width in (1000, 1280, 1920):
             pg = self.open_(width=width)
-            pg.wait_for_selector(".g-mosaico.mos-on")
+            pg.wait_for_selector(".g-mosaic.mosaic-on")
             m = pg.evaluate(self.PLACE)
             self.assertGreaterEqual(m["linha"], 0, "depois da linha do Fechar tudo")
             self.assertEqual(m["l"], m["app"][0])
@@ -149,7 +149,7 @@ class Ticket(unittest.TestCase):
         self.assertEqual((m["cards"][0]["l"], m["cards"][0]["r"], m["cards"][0]["t"] - m["b"]), (m["l"], m["r"], 18))
         # fechado o cartão, o ingresso volta para o lado dele
         pg.click("#app .card > .rot")
-        pg.wait_for_function("() => !document.querySelector('.ingresso.inteiro')")
+        pg.wait_for_function("() => !document.querySelector('.ticket.full-width')")
         m = pg.evaluate(self.PLACE)
         self.assertEqual(m["cards"][0]["t"], m["t"])
         # Os Quero têm a largura toda. Só com eles, o ingresso também; com outros antes, as duas colunas de cima terminam juntas
@@ -160,7 +160,7 @@ class Ticket(unittest.TestCase):
         self.home(game(1, "Ilha Azul", jogando=True), series(1, "Mar Alto", temp=1, ep=2), {"id": "t0000c001", "tipo": "livro", "nome": "Farol Azul", "pagina": 20, "paginas": 200}, *[movie(i, f"Filme {i}") for i in range(6)])
         for width in (1000, 1280, 1920):
             pg = self.open_(width=width)
-            pg.wait_for_selector(".g-mosaico.mos-on")
+            pg.wait_for_selector(".g-mosaic.mosaic-on")
             m = pg.evaluate(self.PLACE)
             i_want = next(c for c in m["cards"] if c["r"] - c["l"] == m["app"][1] - m["app"][0])
             upward = [c for c in m["cards"] if c["b"] <= i_want["t"]]
@@ -171,7 +171,7 @@ class Ticket(unittest.TestCase):
         # todos escondidos
         self.home(movie(1), agora_ocultos=["quero"])
         pg = self.open_without_card(1280)
-        m = pg.evaluate(self.PLACE.replace("r('.agora-dobrar').bottom", "0"))
+        m = pg.evaluate(self.PLACE.replace("r('.now-fold-all').bottom", "0"))
         self.assertEqual((m["l"], m["r"]), tuple(m["app"]))
         self.assertIn("Todos os cartões estão escondidos.", pg.inner_text("#app"))
 
@@ -179,7 +179,7 @@ class Ticket(unittest.TestCase):
         pg = self.nav.new_page(viewport={"width": width, "height": 800})
         self.addCleanup(pg.close)
         pg.goto(self.base + "/")
-        pg.wait_for_selector("#app .ingresso")
+        pg.wait_for_selector("#app .ticket")
         return pg
 
     def test_nada_cortado(self):
@@ -191,8 +191,8 @@ class Ticket(unittest.TestCase):
             for width in (320, 390, 1000, 1280, 1920):
                 pg = self.open_(width=width)
                 pg.add_style_tag(content="* { letter-spacing: 0.3px !important }")
-                outside = pg.evaluate("""() => { const c = document.querySelector('.ing-corpo').getBoundingClientRect(), o = [];
-                    for (const x of document.querySelectorAll('.ing-corpo p, .ing-corpo small, .ing-corpo span')) { const g = document.createRange(); g.selectNodeContents(x); const r = g.getBoundingClientRect();
+                outside = pg.evaluate("""() => { const c = document.querySelector('.ticket-body').getBoundingClientRect(), o = [];
+                    for (const x of document.querySelectorAll('.ticket-body p, .ticket-body small, .ticket-body span')) { const g = document.createRange(); g.selectNodeContents(x); const r = g.getBoundingClientRect();
                       if (r.width && (r.left < c.left || r.right > c.right - 9 || r.top < c.top || r.bottom > c.bottom)) o.push([x.className || x.tagName, x.textContent, Math.round(r.right - c.right)]); } return o; }""")
                 self.assertEqual(outside, [], f"{width}: {title_list[0]['nome']}")
 

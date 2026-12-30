@@ -11,7 +11,7 @@ SCREEN_LIST = [("Agora", goes("")), ("Calendário, mês", mode("mes")), ("Calend
          ("Integrações", goes("/config")), ("Opções", goes("/config/opcoes")), ("Aparência", goes("/config/aparencia")), ("Dados", goes("/config/dados")), ("Sobre", goes("/mais/sobre")),
          ("Adicionar", opens("el._openForm({});")), ("Conversa", opens("el._openChat();"))]
 errors = Ruler(f"file:///{REPO.lstrip('/')}/preview/cronologia-preview.html", SCREEN_LIST, is_ready="cronologia-app .page-title", outside=["Ana", "Beto", "Casa", "Aurora", "Davi"], accepted=[
-    (r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px"),
+    (r"^toque: .*usage-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px"),
     (r"^toque: .*(\.cell|ws-day)", "os 7 dias da semana dividem a largura do celular"),
     (r"^toque: .*(tg-ev|tg-ad|tg-any)", "na grade da semana, a caixa tem o tamanho da hora; o mesmo compromisso está na Lista"),
     (r"^(cortado|encostado): .*(tg-ev|tg-ad)", "na grade da semana, o toque na caixa abre o compromisso com o nome inteiro"),

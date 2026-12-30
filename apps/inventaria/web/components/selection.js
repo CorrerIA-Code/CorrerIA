@@ -56,7 +56,7 @@ export function mergeables() {
 export function selBar(n, name, act = "", iconName = "", txt = "") {
   const bts = [act ? html`<button type="button" class="btn" data-act="${act}" ?disabled=${!n}>${ic(iconName)}${txt}</button>` : "",
     mergeables().length ? html`<button type="button" class="btn" data-act="sel-juntar">${ic("merge")}Juntar</button>` : ""].filter(Boolean);
-  return html`<div class="selbar${["", " dois", " tres"][bts.length]}">${bts}<button type="button" class="btn primary" data-act="sel-change" ?disabled=${!n}>${ic("edit")}${n ? `Alterar ${name}` : "Alterar"}</button></div>`;
+  return html`<div class="selbar${["", " two-cols", " three-cols"][bts.length]}">${bts}<button type="button" class="btn primary" data-act="sel-change" ?disabled=${!n}>${ic("edit")}${n ? `Alterar ${name}` : "Alterar"}</button></div>`;
 }
 export function selEnd() {
   if (history.state && history.state.invSel) { history.back(); return; } // o popstate abaixo sai
@@ -92,15 +92,15 @@ export function selEdit() {
   };
   const batch = batchDialog(n, html`
           <div class="field" data-f="room"><span class="lbl" id="bk-l-room">Cômodo</span>
-            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-room">${keepChip("bk-room")}${D.rooms.map((r) => chipRoom(batchChip, "bk-room", r))}</div>
+            <div class="chips columns" role="radiogroup" aria-labelledby="bk-l-room">${keepChip("bk-room")}${D.rooms.map((r) => chipRoom(batchChip, "bk-room", r))}</div>
             <p class="help" id="bk-help" hidden>Em outro cômodo, o item ganha um código novo${zOn ? " e fica sem zona, se não escolher uma" : ""}.</p></div>
           <div class="field" data-f="cat"><span class="lbl" id="bk-l-cat">Categoria</span>
-            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-cat">${keepChip("bk-cat")}${homeCats(...its.map((i) => i.cat)).map(([k, v]) => batchChip("bk-cat", k, chunks([catPoint(k), v]), false, "", { cor: catColor(k) }))}</div></div>
+            <div class="chips columns" role="radiogroup" aria-labelledby="bk-l-cat">${keepChip("bk-cat")}${homeCats(...its.map((i) => i.cat)).map(([k, v]) => batchChip("bk-cat", k, chunks([catPoint(k), v]), false, "", { cor: catColor(k) }))}</div></div>
           ${zOn ? html`<div class="field" data-f="zone"><span class="lbl" id="bk-l-zone">Zona</span>
-            <div class="chips colunas" id="bk-zones" role="radiogroup" aria-labelledby="bk-l-zone" ${renderInto(zoneChips(""))}></div>
+            <div class="chips columns" id="bk-zones" role="radiogroup" aria-labelledby="bk-l-zone" ${renderInto(zoneChips(""))}></div>
             <input id="bk-zone-new" class="input" placeholder="Nome da zona" maxlength="120" autocomplete="off" aria-label="Nome da zona" hidden></div>` : ""}
-          <div class="field" data-f="venda"><span class="lbl" id="bk-l-venda">À venda</span>
-            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-venda">${keepChip("bk-venda")}${batchChip("bk-venda", "sim", "Sim", false, "tag")}${batchChip("bk-venda", "nao", "Não", false, "close")}</div></div>`), { dlg, ok, val } = batch;
+          <div class="field" data-f="venda"><span class="lbl" id="bk-l-sale">À venda</span>
+            <div class="chips columns" role="radiogroup" aria-labelledby="bk-l-sale">${keepChip("bk-venda")}${batchChip("bk-venda", "sim", "Sim", false, "tag")}${batchChip("bk-venda", "nao", "Não", false, "close")}</div></div>`), { dlg, ok, val } = batch;
   const zoneOf = () => { const z = zOn ? val("bk-zone") : KEEP; return z === OTHER ? $("#bk-zone-new", dlg).value.trim() : z; };
   const sync = () => {
     const room = val("bk-room"), z = zOn ? val("bk-zone") : KEEP;
@@ -144,7 +144,7 @@ export async function openMerge(its, bt) {
   const nf = (i) => (i.photos || []).length;
   const summary = (i) => [tagOf(i), isArea(i.room) ? "" : (D.roomById.get(i.room) || {}).name, cons ? durText(i.dur) : "", nf(i) ? plural(nf(i), "foto", "fotos") : ""].filter(Boolean).join(" · ");
   const entry = openDialog({
-    cls: "modal narrow curta", label: title,
+    cls: "modal narrow short", label: title,
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("merge", title)}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b"><div class="form">
           <div class="field" data-f="jt"><span class="lbl" id="jt-l">${oti("check")}Qual fica?</span>
@@ -164,9 +164,9 @@ export async function openMerge(its, bt) {
     $$("[data-jt]", dlg).forEach((b) => brand(b, b.dataset.jt === stays));
     $$("[data-jq]", dlg).forEach((b) => brand(b, (b.dataset.jq === "soma") === total));
     $('[data-f="jt"]', dlg).dataset.valFixo = its.find((i) => i.id === stays).name;
-    const o = p.opcoes[stays], account = total ? o : o.mesmo, row = (t, v) => (v ? html`<li><span class="vp-n">${t}</span><span class="vp-v">${v}</span></li>` : "");
+    const o = p.opcoes[stays], account = total ? o : o.mesmo, row = (t, v) => (v ? html`<li><span class="sale-price-n">${t}</span><span class="sale-price-v">${v}</span></li>` : "");
     const rows = chunks([row(two ? "Vem do outro" : "Vem dos outros", o.vem), row("Quantidade", account.qtd), row("Valor total", account.valor ? money(account.valor) : "")]);
-    draw(html`${rows ? html`<ul class="vp-lista">${rows}</ul>` : ""}
+    draw(html`${rows ? html`<ul class="sale-price-list">${rows}</ul>` : ""}
         <p class="help">${o.fora ? `${asText(o.fora)} ` : ""}${two ? "O outro vai" : "Os outros vão"} para Configurações › Dados › Apagados, por 30 dias.</p>`, $('[data-slot="jt"]', dlg));
   };
   paint();
@@ -201,10 +201,10 @@ function selEditAssets(its) {
   const n = plural(its.length, "bem", "bens"), war = warOn();
   const KINDS = [["imoveis", "Imóvel", "home"], ["veiculos", "Veículo", "car"], ["outro", "Outro", "gem"]];
   const batch = batchDialog(n, html`
-          <div class="field" data-f="tipo"><span class="lbl" id="bk-l-tipo">Tipo</span>
-            <div class="chips grid" role="radiogroup" aria-labelledby="bk-l-tipo">${keepChip("bk-tipo")}${KINDS.map(([k, t, i]) => batchChip("bk-tipo", k, html`${ic(i, "sm")}<span>${t}</span>`))}</div></div>
-          ${war ? html`<div class="field" data-f="gar"><span class="lbl" id="bk-l-gar">Garantia até</span>
-            <div class="chips grid" role="radiogroup" aria-labelledby="bk-l-gar">${keepChip("bk-gar")}${WARRANTIES.map(([v, t, i]) => batchChip("bk-gar", v, html`${ic(i, "sm")}<span ?data-gar-l=${v === "outra"}>${t}</span>`))}</div>
+          <div class="field" data-f="tipo"><span class="lbl" id="bk-l-kind">Tipo</span>
+            <div class="chips grid" role="radiogroup" aria-labelledby="bk-l-kind">${keepChip("bk-tipo")}${KINDS.map(([k, t, i]) => batchChip("bk-tipo", k, html`${ic(i, "sm")}<span>${t}</span>`))}</div></div>
+          ${war ? html`<div class="field" data-f="gar"><span class="lbl" id="bk-l-warranty">Garantia até</span>
+            <div class="chips grid" role="radiogroup" aria-labelledby="bk-l-warranty">${keepChip("bk-gar")}${WARRANTIES.map(([v, t, i]) => batchChip("bk-gar", v, html`${ic(i, "sm")}<span ?data-gar-l=${v === "outra"}>${t}</span>`))}</div>
             <div data-gar-cal hidden></div></div>` : ""}`), { dlg, ok, val } = batch;
   let another = ""; // a Outra data escolhida no mês (AAAA-MM-DD)
   const warVal = () => { const g = val("bk-gar"); return g === KEEP ? KEEP : g === "outra" ? another : g ? inMonths(+g) : ""; };
@@ -241,13 +241,13 @@ function selEditConsumables(its) {
   const noDur = its.filter((i) => !durNum(i.dur)).length;
   const batch = batchDialog(n, html`
           <div class="field" data-f="cat"><span class="lbl" id="bk-l-cat">Categoria</span>
-            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-cat">${keepChip("bk-cat")}${CCATS.map(([k, v]) => batchChip("bk-cat", k, chunks([catPoint(k), v]), false, "", { cor: catColor(k) }))}</div></div>
-          ${byRoom ? html`<div class="field" data-f="usado"><span class="lbl" id="bk-l-usado">Cômodo onde é usado</span>
-            <div class="chips colunas" role="radiogroup" aria-labelledby="bk-l-usado">${keepChip("bk-usado")}${batchChip("bk-usado", "", "Nenhum", false, "close")}${D.rooms.map((r) => chipRoom(batchChip, "bk-usado", r))}</div></div>` : ""}
+            <div class="chips columns" role="radiogroup" aria-labelledby="bk-l-cat">${keepChip("bk-cat")}${CCATS.map(([k, v]) => batchChip("bk-cat", k, chunks([catPoint(k), v]), false, "", { cor: catColor(k) }))}</div></div>
+          ${byRoom ? html`<div class="field" data-f="usado"><span class="lbl" id="bk-l-used">Cômodo onde é usado</span>
+            <div class="chips columns" role="radiogroup" aria-labelledby="bk-l-used">${keepChip("bk-usado")}${batchChip("bk-usado", "", "Nenhum", false, "close")}${D.rooms.map((r) => chipRoom(batchChip, "bk-usado", r))}</div></div>` : ""}
           ${noDur < its.length ? html`<div class="field" data-f="dur"><span class="lbl" id="bk-l-dur">Duração estimada</span>
             <p class="help">Soma ou tira dias da duração de cada um. A data em que acaba muda junto.${noDur ? ` ${noDur === 1 ? "Um sem duração fica como está." : `${int(noDur)} sem duração ficam como estão.`}` : ""}</p>
-            <div class="chips passos" role="radiogroup" aria-labelledby="bk-l-dur">${keepChip("bk-dur")}${BATCH_DAYS.map((d) => batchChip("bk-dur", d, daysLabel(d), false, d > 0 ? "plus" : "minus", { fala: `${daysLabel(d)} a ${d > 0 ? "mais" : "menos"}` }))}</div>
-            <div class="vp-outro"><input id="bk-dur-n" class="input" name="dur" inputmode="text" placeholder="Outro: -10 ou 10" autocomplete="off" aria-label="Outro número de dias"><span aria-hidden="true">dias</span></div></div>` : ""}`), { dlg, ok, val } = batch;
+            <div class="chips instructions" role="radiogroup" aria-labelledby="bk-l-dur">${keepChip("bk-dur")}${BATCH_DAYS.map((d) => batchChip("bk-dur", d, daysLabel(d), false, d > 0 ? "plus" : "minus", { fala: `${daysLabel(d)} a ${d > 0 ? "mais" : "menos"}` }))}</div>
+            <div class="sale-price-other"><input id="bk-dur-n" class="input" name="dur" inputmode="text" placeholder="Outro: -10 ou 10" autocomplete="off" aria-label="Outro número de dias"><span aria-hidden="true">dias</span></div></div>` : ""}`), { dlg, ok, val } = batch;
   const other = $("#bk-dur-n", dlg);
   const sync = () => {
     const d = days();

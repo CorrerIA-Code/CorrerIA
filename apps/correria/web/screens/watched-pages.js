@@ -24,10 +24,10 @@ export function watchCard(e) {
   const C = choices(e), on = !!C.ligado, name = 'Avisar quando uma página mudar';
   if (on && S.rondas == null && !S.rondasPedidas) { S.rondasPedidas = true; loadRounds(); }  // com as pessoas do Quem recebe
   return html`<section class="card" id="watch-pages">${hdr('eye', 'Vigiar páginas')}
-      <div class="linha-sw"><div>${rowTitle('eye', name)}<span>Cole o link de um produto, um edital ou uma notícia, e receba no celular o que mudou.</span></div>
+      <div class="line-sw"><div>${rowTitle('eye', name)}<span>Cole o link de um produto, um edital ou uma notícia, e receba no celular o que mudou.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="pw-on" role="switch" aria-checked="${on}" aria-label="${name}"></button></div>
       ${on ? html`<div class="sub-op"><div class="sub-box">${whoGets({ para: C.recebe }, 'pw-person', 'pw-test', 'Escolha quem recebe.')}
-        <span class="dica">A lista fica em Mais › Páginas vigiadas.${(e.leitor || {}).on ? '' : ' Para os sites que só aparecem num navegador, ligue também o Leitor de página.'}</span></div></div>` : ''}</section>`;
+        <span class="tip-text">A lista fica em Mais › Páginas vigiadas.${(e.leitor || {}).on ? '' : ' Para os sites que só aparecem num navegador, ligue também o Leitor de página.'}</span></div></div>` : ''}</section>`;
 }
 
 /* ---------- Mais › Páginas vigiadas */
@@ -40,37 +40,37 @@ const sideBySide = (title, text) => (text ? html`<span class="t">${title}: ${tog
 
 function history(p) {
   const busy = (S.pagesBusy || {})[p.id];
-  return html`<details class="uso-ult trk-hist" data-v="${p.id}" ?open=${live(!!(S.trackOpen || {})[p.id])}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}O que mudou${p.mudancas.length ? ` (${p.mudancas.length})` : ''}</summary>
-      ${p.mudancas.length ? html`<ul>${p.mudancas.map(m => html`<li><b>${whenG(m.em)}</b><span class="t">${together(m.frase)}</span>${sideBySide('Antes', m.antes)}${sideBySide('Agora', m.agora)}</li>`)}</ul>` : html`<p class="vazio">Nenhuma mudança até agora.</p>`}
-      <button class="btn out op-testar" data-a="pw-check" data-v="${p.id}" ?disabled=${busy} aria-busy=${busy ? 'true' : nothing}>${ic('refresh', 'ic-s')}${busy ? 'Conferindo…' : 'Conferir agora'}</button></details>`;
+  return html`<details class="usage-last trk-hist" data-v="${p.id}" ?open=${live(!!(S.trackOpen || {})[p.id])}><summary>${ic('chev', 'ic-s')}${ic('clock', 'ic-s')}O que mudou${p.mudancas.length ? ` (${p.mudancas.length})` : ''}</summary>
+      ${p.mudancas.length ? html`<ul>${p.mudancas.map(m => html`<li><b>${whenG(m.em)}</b><span class="t">${together(m.frase)}</span>${sideBySide('Antes', m.antes)}${sideBySide('Agora', m.agora)}</li>`)}</ul>` : html`<p class="empty-text">Nenhuma mudança até agora.</p>`}
+      <button class="btn out op-test" data-a="pw-check" data-v="${p.id}" ?disabled=${busy} aria-busy=${busy ? 'true' : nothing}>${ic('refresh', 'ic-s')}${busy ? 'Conferindo…' : 'Conferir agora'}</button></details>`;
 }
 function row(p) {
   const busy = (S.pagesBusy || {})[p.id], waits = p.grupo === 'espera';
-  return html`<li data-page="${p.id}"><span><b>${p.nome}</b><small class="${p.grupo === 'erro' ? 'erro' : ''}">${together(p.frase)}</small>${waits ? html`<small>${p.link}</small>` : ''}${about(p) ? html`<small>${about(p)}</small>` : ''}</span>
-      ${waits ? html`<button class="btn out peq" data-a="pw-approve" data-v="${p.id}" ?disabled=${busy}>${ic('check', 'ic-s')}${busy ? 'Abrindo…' : 'Vigiar'}</button>`
-    : html`<a class="btn out peq" href="${p.link}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${p.nome}">${ic('external-link', 'ic-s')}Abrir</a>`}
-      <button class="bt-icone" data-a="pw-delete" data-v="${p.id}" aria-label="Apagar ${p.nome}" title="Apagar">${ic('trash', 'ic-s')}</button>${waits ? '' : history(p)}</li>`;
+  return html`<li data-page="${p.id}"><span><b>${p.nome}</b><small class="${p.grupo === 'erro' ? 'error' : ''}">${together(p.frase)}</small>${waits ? html`<small>${p.link}</small>` : ''}${about(p) ? html`<small>${about(p)}</small>` : ''}</span>
+      ${waits ? html`<button class="btn out small" data-a="pw-approve" data-v="${p.id}" ?disabled=${busy}>${ic('check', 'ic-s')}${busy ? 'Abrindo…' : 'Vigiar'}</button>`
+    : html`<a class="btn out small" href="${p.link}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${p.nome}">${ic('external-link', 'ic-s')}Abrir</a>`}
+      <button class="bt-icon" data-a="pw-delete" data-v="${p.id}" aria-label="Apagar ${p.nome}" title="Apagar">${ic('trash', 'ic-s')}</button>${waits ? '' : history(p)}</li>`;
 }
 export function watchedPagesScreen() {
   const P = S.pages, top = screenTop(TITLE, 'Mais'), missing = WAS_MISSING.paginas ? cardAgain('paginas') : '';
-  if (!P) return chunks([top, missing || html`<p class="vazio">Abrindo…</p>`]);
+  if (!P) return chunks([top, missing || html`<p class="empty-text">Abrindo…</p>`]);
   const cards = GROUPS.map(([g, icon, name]) => { const L = P.itens.filter(p => p.grupo === g); return L.length ? html`<section class="card" id="pw-${g}">${hdr(icon, name)}<ul class="zips">${L.map(row)}</ul></section>` : ''; });
-  return html`${top}${missing}${P.itens.length ? chunks([foldAllBt('.card > .rot'), cards]) : html`<section class="card"><p class="vazio">Nenhuma página vigiada. Toque em Vigiar página e cole o link.</p></section>`}
-      <div class="dados-acoes nova-fim"><button class="btn nova" data-a="pw-new">${ic('plus', 'ic-s')}Vigiar página</button></div>`;
+  return html`${top}${missing}${P.itens.length ? chunks([foldAllBt('.card > .rot'), cards]) : html`<section class="card"><p class="empty-text">Nenhuma página vigiada. Toque em Vigiar página e cole o link.</p></section>`}
+      <div class="data-actions new-end"><button class="btn new-button" data-a="pw-new">${ic('plus', 'ic-s')}Vigiar página</button></div>`;
 }
 
 /* ---------- a janela */
 const chosen = () => S.num['pw-every'] || 'dia';
 export const isNewPageDirty = () => S.janela === 'pw-new' && FIELDS.some(typedText);
 export function newPageBody() {
-  const busy = !!S.pageAdding, field = (id, icon, name, hint, extra = {}) => html`<div class="campo">${label(id, icon, name)}<input id="${id}" class="inp" type="text" data-escrito maxlength="${extra.max || 60}" inputmode="${extra.mode || 'text'}"
-        aria-required=${extra.required ? 'true' : nothing} autocomplete="off" autocapitalize="${extra.mode ? 'none' : 'sentences'}" spellcheck="false" placeholder="${hint}" .value=${valorVivo(typed(id, ''))}>${extra.tip ? html`<span class="dica">${extra.tip}</span>` : ''}</div>`;
+  const busy = !!S.pageAdding, field = (id, icon, name, hint, extra = {}) => html`<div class="form-field">${label(id, icon, name)}<input id="${id}" class="inp" type="text" data-escrito maxlength="${extra.max || 60}" inputmode="${extra.mode || 'text'}"
+        aria-required=${extra.required ? 'true' : nothing} autocomplete="off" autocapitalize="${extra.mode ? 'none' : 'sentences'}" spellcheck="false" placeholder="${hint}" .value=${valorVivo(typed(id, ''))}>${extra.tip ? html`<span class="tip-text">${extra.tip}</span>` : ''}</div>`;
   return html`${field('pw-link', 'link', 'Link', 'https://', { mode: 'url', max: 2000, required: true })}
       ${field('pw-name', 'tag', 'Nome', 'Cafeteira da cozinha')}
       ${field('pw-look', 'eye', 'O que olhar', 'o preço', { max: 80, tip: 'Como «o preço», «o estoque» ou «inscrições abertas»: só avisa quando isso mudar. Sem preencher, avisa qualquer mudança no texto.' })}
-      <div class="campo" id="pw-every">${rowTitle('clock', 'Conferir')}<div class="chips-tempo" role="radiogroup" aria-label="Conferir">
+      <div class="form-field" id="pw-every">${rowTitle('clock', 'Conferir')}<div class="chips-time" role="radiogroup" aria-label="Conferir">
         ${[['dia', 'Uma vez por dia', 'calendar'], ['6h', 'De 6 em 6 horas', 'clock']].map(([v, name, icon]) => html`<button role="radio" aria-checked="${chosen() === v}" class="chip${chosen() === v ? ' on' : ''}" data-a="pw-every" data-v="${v}">${ic(icon, 'ic-s')}${name}</button>`)}</div></div>
-      <div class="jn-pe"><div class="dados-acoes dois outro-pe"><button class="btn out outro" data-a="pw-add-more" ?disabled=${busy}>${ic('plus', 'ic-s')}Adicionar e abrir outro</button>
+      <div class="window-footer"><div class="data-actions two-cols other-footer"><button class="btn out other" data-a="pw-add-more" ?disabled=${busy}>${ic('plus', 'ic-s')}Adicionar e abrir outro</button>
         <button class="btn pri" data-a="pw-add" ?disabled=${busy} aria-busy=${busy ? 'true' : nothing}>${ic('plus', 'ic-s')}${busy ? 'Abrindo a página…' : 'Adicionar'}</button></div></div>`;
 }
 const clearNewPage = () => FIELDS.forEach(id => { delete S.num[id]; });

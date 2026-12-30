@@ -23,7 +23,7 @@ export const roomsShown = (rooms = [], all = []) => (isAllRooms(rooms, all) ? [A
 
 /**
  * rooms and equips: names; all: the rooms of the house (all of them: one tag). Nothing when there are none. colorOf: the color of a room by its name,
- * as the variables of a list ("" without it); the tag of one room is in its color (.tag.room.cor), the others stay neutral.
+ * as the variables of a list ("" without it); the tag of one room is in its color (.tag.room.color), the others stay neutral.
  */
 export function placeTags(rooms = [], equips = [], all = [], colorOf = () => "") {
   const rs = (rooms || []).filter(Boolean);
@@ -31,7 +31,7 @@ export function placeTags(rooms = [], equips = [], all = [], colorOf = () => "")
   if (!rs.length && !es.length) return nothing;
   const tag = (ic, name, title = name, color = "") =>
     color
-      ? html`<span class="tag room cor" style=${color} title=${title}>${icon(ic)}<span class="tt">${name}</span></span>`
+      ? html`<span class="tag room color" style=${color} title=${title}>${icon(ic)}<span class="tt">${name}</span></span>`
       : html`<span class="tag room" title=${title}>${icon(ic)}<span class="tt">${name}</span></span>`;
   if (es.length > 1) return html`<span class="place-tags">${tag("package", MANY_EQUIPS, es.join(", "))}</span>`;
   const room = isAllRooms(rs, all) ? tag("house", ALL_ROOMS, rs.join(", ")) : rs.length > 1 ? tag("door-open", MANY_ROOMS, rs.join(", ")) : rs.length ? tag("door-open", rs[0], rs[0], colorOf(rs[0])) : nothing;

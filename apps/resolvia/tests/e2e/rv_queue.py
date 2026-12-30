@@ -30,10 +30,10 @@ def check(c, label):
     else: failed.append(label)
 
 # the card: inside the screen, 18 px to the next one, the rows in line with the ones of the other cards, the X at the end
-MEASURE_JS = """(el) => { const q = (s) => el.shadowRoot.querySelector(s), r = (x) => x.getBoundingClientRect(), f = q('.fila'), c = r(f), xs = [...f.querySelectorAll('.item')];
+MEASURE_JS = """(el) => { const q = (s) => el.shadowRoot.querySelector(s), r = (x) => x.getBoundingClientRect(), f = q('.queue'), c = r(f), xs = [...f.querySelectorAll('.item')];
   let p = f.nextElementSibling; while (p && !p.offsetHeight) p = p.nextElementSibling;
   if (p && p.classList.contains('now-cards')) p = p.querySelector('.panel');
-  const o = q('.now-cards .check, .items:not(.fila) .check'), ic = f.querySelector('.fila-ic'), painel = o && r(o.closest('.panel'));
+  const o = q('.now-cards .check, .items:not(.queue) .check'), ic = f.querySelector('.queue-ic'), painel = o && r(o.closest('.panel'));
   return { fora: document.documentElement.scrollWidth - innerWidth, vao: p ? Math.round(r(p).top - c.bottom) : null, circulo: o && painel ? Math.round((r(o).left - painel.left) - (r(ic).left - c.left)) : 0,
     corta: xs.some((x) => [...x.querySelectorAll('.it-text, .tag, .icon-btn')].some((e) => r(e).right > c.right + 0.5 || r(e).left < c.left)), titulo: r(f.querySelector('h2')).height,
     x: xs.map((x) => { const b = r(x.querySelector('.icon-btn')); return [Math.round(b.width), Math.round(b.height), Math.round(c.right - b.right)]; }), alturas: [Math.round(c.height), Math.round(r(xs[0]).height)] }; }"""
@@ -48,7 +48,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.locator("resolvia-panel .page-title").wait_for()
         a = pg.locator("resolvia-panel")
-        sheet, queue, toast, off = a.locator(".sheet"), a.locator(".fila"), a.locator(".toast"), a.locator(".offline")
+        sheet, queue, toast, off = a.locator(".sheet"), a.locator(".queue"), a.locator(".toast"), a.locator(".offline")
         goes = lambda path: a.evaluate("(el, p) => el._go(p)", path)
         async def until(fn, secs=12):
             for _ in range(int(secs * 10)):
@@ -58,7 +58,7 @@ async def main():
         async def account(loc, n): return await loc.count() == n
         async def has(loc, t): return any(t in x for x in await loc.all_inner_texts())
         rows = lambda: queue.locator(".it-text").all_inner_texts()
-        home = a.locator(".items:not(.fila) .item")
+        home = a.locator(".items:not(.queue) .item")
         async def on_server(name):
             return await a.evaluate("(el, n) => el.hass.callWS({type: 'todo/item/list', entity_id: 'todo.casa'}).then((r) => r.items.filter((i) => i.summary === n).map((i) => [i.status, i.due || null]))", name)
 
@@ -95,9 +95,9 @@ async def main():
         # the card folds with the others
         await goes("/"); await pg.wait_for_timeout(400)
         await a.locator("button", has_text="Fechar tudo").first.click()
-        check(await until(lambda: account(a.locator(".fila.fechada"), 1), 3), "Fechar tudo folds it")
+        check(await until(lambda: account(a.locator(".queue.folded"), 1), 3), "Fechar tudo folds it")
         await a.locator("button", has_text="Abrir tudo").first.click()
-        check(await until(lambda: account(a.locator(".fila:not(.fechada)"), 1), 3), "Abrir tudo opens it")
+        check(await until(lambda: account(a.locator(".queue:not(.folded)"), 1), 3), "Abrir tudo opens it")
 
         # ---- a tap opens the window of the new one; the X takes it out, with Desfazer
         await queue.locator(".it-text", has_text="Comprar lâmpadas").click(); await sheet.locator("textarea").first.wait_for()

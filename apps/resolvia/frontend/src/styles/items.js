@@ -87,7 +87,7 @@ export const itemsStyles = css`
   }
   /* Buscar: how many, and Selecionar; selecting: X, how many, Todos/Nenhum */
   /* 2.97.0 (PADROES.md): a contagem à esquerda, em 15 px, cinza; o Selecionar à direita, na cor do app */
-  .res-head {
+  .result-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -95,25 +95,25 @@ export const itemsStyles = css`
     margin: 4px 2px 12px;
     min-height: 40px;
   }
-  .res-head .page-sub {
+  .result-head .page-sub {
     margin: 0;
     font-size: 15px;
   }
-  .res-head .text-btn {
+  .result-head .text-btn {
     font-size: 15px;
     font-weight: 600;
   }
-  .res-head .text-btn {
+  .result-head .text-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
   }
-  .res-head .text-btn .i {
+  .result-head .text-btn .i {
     width: 18px;
     height: 18px;
   }
-  .res-head .res-n {
+  .result-head .result-n {
     flex: 1;
     min-width: 0;
     font-size: 15px; /* A medida de toda contagem */
@@ -127,7 +127,7 @@ export const itemsStyles = css`
   .chip-row.ext-row.bulk-ext .keep {
     grid-column: 1 / -1;
   }
-  .chip-row.ext-row.bulk-ext.sc-linha .keep {
+  .chip-row.ext-row.bulk-ext.choice-line .keep {
     grid-column: auto; /* No computador, os três numa linha só (o no-clipping.js), sem sobrar um vão */
   }
   /* 2.177.0 (o nome principal sai inteiro): quando uma palavra do nome não cabe ao lado dos pontos e da alça (no celular
@@ -217,16 +217,16 @@ export const itemsStyles = css`
   }
 
   /* O Limpar, no fim do cartão dos Concluídos aberto */
-  .panel.items > .limpar {
+  .panel.items > .clear {
     display: flex;
     width: 100%;
     margin: 12px 0 18px;
   }
   /* A casa sem nenhuma lista: o botão logo embaixo do texto, no mesmo cartão */
-  .sem-lista .empty:not(:last-child) {
+  .no-list .empty:not(:last-child) {
     padding-bottom: 18px;
   }
-  .sem-lista .btn-row {
+  .no-list .btn-row {
     margin: 0;
   }
   .empty .big-stamp {
@@ -291,12 +291,12 @@ export const itemsStyles = css`
     -webkit-tap-highlight-color: transparent;
   }
   /* O Filtros e o Agrupar por num cartão só, o .panel, com o que abrem dentro dele */
-  .panel.alto-lista > .incluir > :last-child {
+  .panel.upper-list > .include > :last-child {
     margin-bottom: 0; /* O último bloco aberto sem o vão dele: embaixo sobrava o triplo do respiro de cima */
   }
   /* O Procurar das listas da barra lateral */
   /* 2.123.0 («Toda busca igual»): o fundo cinza, a borda e os cantos do Procurar das Configurações */
-  .side-busca {
+  .side-search {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -314,7 +314,7 @@ export const itemsStyles = css`
     height: 18px;
     color: var(--rv-accent-ink);
   }
-  .incluir:not(.shut) {
+  .include:not(.shut) {
     margin: 4px 0 8px;
   }
   /* Incluir folds with a tap (the arrow at the end); closed, only the ones on; open again on each visit */
@@ -330,7 +330,7 @@ export const itemsStyles = css`
     transition: transform 0.2s;
   }
   .filters.shut,
-  .incluir.shut {
+  .include.shut {
     display: none;
   }
   /* O Agrupar por fechado mostra o escolhido ao lado do título */
@@ -371,19 +371,19 @@ export const itemsStyles = css`
   }
   /* Buscar › Agrupar por; No padrão da família (o dos Consumíveis do InventarIA): as escolhas numa barra só, do mesmo tamanho, e cada grupo com o
      ícone, o nome, quantos e a seta */
-  .seg.agrupar-seg {
+  .seg.grouping-seg {
     display: grid;
     grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
     margin: 0 0 18px;
   }
-  .seg.agrupar-seg button {
+  .seg.grouping-seg button {
     min-width: 0;
     padding-left: 6px;
     padding-right: 6px;
   }
   /* Em 320 px, com três escolhas, o «Cômodo» perdia a última letra (o no-clipping.js aceita 1 px) */
   @media (max-width: 360px) {
-    .seg.agrupar-seg button {
+    .seg.grouping-seg button {
       gap: 4px;
       padding-left: 3px;
       padding-right: 3px;
@@ -475,7 +475,7 @@ export const itemsStyles = css`
   }
   /* Com lugar, todas as escolhas numa linha só, do mesmo tamanho, como o Agrupar por (o --n no style); no celular estreito, como antes: duas por
      linha e o ímpar do fim na linha toda */
-  .incluir {
+  .include {
     container-type: inline-size;
   }
   @container (min-width: 560px) {

@@ -29,11 +29,11 @@ class InEachState(Drawings):
             (f"n.ultimos = [{{ titulo: 'Dezembro', estado: 'enviado', origem: 'resumo', em: {today} }}, {{ titulo: 'Receita', estado: 'erro', motivo: 'O Google não respondeu.', origem: 'conversa:ana', em: {today} }}, {{ titulo: 'Bloco', estado: 'novo_estado', origem: 'memoria/bloco', em: 'sem data' }}, {{ titulo: 'Outra', estado: 'erro', em: {today} }}];",
              ["Últimos envios (4)"]),
         ], before)
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.nb-ult li')].map(l => l.textContent.replace(/\\s+/g, ' ').replace(/hoje \\d\\d:\\d\\d/, 'agora').trim())"),
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.nb-last li')].map(l => l.textContent.replace(/\\s+/g, ' ').replace(/hoje \\d\\d:\\d\\d/, 'agora').trim())"),
                          ["DezembroEnviado Resumo do mês · agora", "ReceitaNão enviado Conversa · agoraO Google não respondeu.", "Bloco MemorIA ·", "OutraNão enviado · agora"])
-        for sources, hue in ((10, "ok"), (36, "aviso"), (46, "erro")):
+        for sources, hue in ((10, "ok"), (36, "notice"), (46, "error")):
             self.drawing(before + f"n.fontes = {sources};")
-            self.assertEqual(self.pg.evaluate("document.querySelector('#notebook .yt-cota').className"), "yt-cota " + hue, sources)
+            self.assertEqual(self.pg.evaluate("document.querySelector('#notebook .yt-quota').className"), "yt-quota " + hue, sources)
         self.drawing("S.nbAberto = S.nbLista = null; S.nbNegou = false;")
 
     def test_a_conta_do_google_e_a_do_outlook(self):
@@ -150,7 +150,7 @@ class InEachState(Drawings):
     def test_os_quadros_e_o_que_cada_um_mostra(self):
         def sub(js, l="{ id: 'q1', nome: 'Um', pronta: 'fotos', sensores: [] }"):
             self.drawing(APPS + f"S.tela = 'quadros'; e.quadro = {{ disponivel: true, usar: true, listas: [{{ ligada: true, ...{l} }}], modelos: [], tempos: [60], trocas: {{}} }}; {js}")
-            return self.pg.evaluate("document.querySelector('.qd-lista .qd-abre > span:last-of-type').textContent")
+            return self.pg.evaluate("document.querySelector('.board-list .board-opener > span:last-of-type').textContent")
         photos = "e.quadro.fotos = "
         self.assertEqual(sub(""), "Copiando as fotos do álbum.")
         self.assertEqual(sub(photos + "{ copiando: true, n: 3, total: 9 };"), "Copiando as fotos do álbum: 3 de 9.")

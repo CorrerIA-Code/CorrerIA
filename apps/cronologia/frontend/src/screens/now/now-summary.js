@@ -15,7 +15,7 @@ const icon = (name, cls = "") =>
 /** Até 2 nomes, «e mais N» depois. */
 export const names = (itemList) => (itemList.length > 2 ? `${itemList.slice(0, 2).join(", ")} e mais ${itemList.length - 2}` : itemList.join(", "));
 
-/** Os cartões do Agora que ocupam a largura toda no computador (styles.js, .now-grade); os outros, meia largura. */
+/** Os cartões do Agora que ocupam a largura toda no computador (styles.js, .now-grid); os outros, meia largura. */
 const WIDE_CARDS = new Set(["gavisos", "home", "todos"]);
 
 /**
@@ -66,7 +66,7 @@ export const NowSummaryMixin = (Base) =>
       const f = upcoming(today, 1)[0];
       if (!f || (fromYmd(f.data) - startOfDay(now)) / 86400000 > 7) return nothing;
       const when = f.data === today ? "Hoje é feriado" : `Feriado ${dayLabel(fromYmd(f.data), now, { long: false, cap: false })}`;
-      return html`<div class="fl-feriado">${icon("party-popper")}<span>${when}: ${f.nome}</span></div>`;
+      return html`<div class="fl-holiday">${icon("party-popper")}<span>${when}: ${f.nome}</span></div>`;
     }
 
     /** A folhinha do alto do Agora; antes de o índice chegar, nada (senão diria «em dia» à toa). */
@@ -81,12 +81,12 @@ export const NowSummaryMixin = (Base) =>
         f.acabando.length ? plural(f.acabando.length, "remédio acabando", "remédios acabando") : "",
       ].filter(Boolean);
       const runsOut = f.acabando.length;
-      return html`<div class="folhinha now-hero">
-        <div class="fl-topo"><span class="fl-argola" aria-hidden="true"></span><span class="fl-argola" aria-hidden="true"></span><span class="fl-mes">${MONTHS[now.getMonth()]}</span><span class="fl-ano">${now.getFullYear()}</span></div>
-        <div class="fl-folha">
-          <div class="fl-dia"><b class="fl-num">${now.getDate()}</b><span class="fl-sem">${cap(WEEKDAYS[now.getDay()])}</span></div>
+      return html`<div class="calendar-leaf now-hero">
+        <div class="fl-top"><span class="fl-ring" aria-hidden="true"></span><span class="fl-ring" aria-hidden="true"></span><span class="fl-month">${MONTHS[now.getMonth()]}</span><span class="fl-year">${now.getFullYear()}</span></div>
+        <div class="fl-leaf">
+          <div class="fl-day"><b class="fl-num">${now.getDate()}</b><span class="fl-none">${cap(WEEKDAYS[now.getDay()])}</span></div>
           <div class="fl-info">
-            <div class="fl-ola">${greeting(this._userName(), now)}</div>
+            <div class="fl-greeting">${greeting(this._userName(), now)}</div>
             ${f.total
               ? html`<div class="fl-big">${f.total}<small>para hoje${f.atrasados.length ? `, ${plural(f.atrasados.length, "atrasado", "atrasados")}` : ""}</small></div>
                   <div class="fl-sub">${bits.join(" · ")}</div>`
@@ -96,11 +96,11 @@ export const NowSummaryMixin = (Base) =>
               : html`<div class="fl-big">Tudo<small>em dia</small></div>
                   <div class="fl-sub">Nada pendente hoje. Aproveita.</div>`}
             ${this._holidayCalendar(now)}
-            ${f.total || runsOut ? nothing : html`<div class="fl-carimbo">EM DIA</div>`}
+            ${f.total || runsOut ? nothing : html`<div class="fl-stamp">EM DIA</div>`}
           </div>
         </div>
-        <div class="fl-baixo" aria-hidden="true"></div>
-        <div class="fl-baixo dois" aria-hidden="true"></div>
+        <div class="fl-bottom" aria-hidden="true"></div>
+        <div class="fl-bottom two-cols" aria-hidden="true"></div>
       </div>`;
     }
 
@@ -108,7 +108,7 @@ export const NowSummaryMixin = (Base) =>
     _goToCard(id) {
       const el = this.renderRoot.querySelector(`#${id}`);
       if (!el) return;
-      if (el.classList.contains("fechada")) this._toggleFold(el.querySelector(":scope > .fold-head"));
+      if (el.classList.contains("folded")) this._toggleFold(el.querySelector(":scope > .fold-head"));
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -145,7 +145,7 @@ export const NowSummaryMixin = (Base) =>
     _renderNowSummary(now, when = {}) {
       if (!this._home) return nothing;
       const rows = this._summaryRows(now, when);
-      return html`<section class="panel home-resumo" id="agora-resumo">
+      return html`<section class="panel home-summary" id="agora-resumo">
         ${this._panelHead("clipboard-list", "accent", "Resumo")}
         <div class="facts">
           ${rows.map(
@@ -162,12 +162,12 @@ export const NowSummaryMixin = (Base) =>
 
 // A folhinha (a assinatura da CronologIA no Agora), o lado dela e o Resumo (o do ResolvIA).
 export const nowSummaryStyles = css`
-  .folhinha {
+  .calendar-leaf {
     position: relative;
     margin: 24px 4px 18px;
     filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.1));
   }
-  .fl-topo {
+  .fl-top {
     position: relative;
     display: flex;
     align-items: baseline;
@@ -181,7 +181,7 @@ export const nowSummaryStyles = css`
     letter-spacing: 1.5px;
   }
   /* as duas argolas do calendário de mesa, passando pela faixa */
-  .fl-argola {
+  .fl-ring {
     position: absolute;
     top: -13px;
     left: 24%;
@@ -191,11 +191,11 @@ export const nowSummaryStyles = css`
     border-radius: 7px;
     opacity: 0.85;
   }
-  .fl-argola + .fl-argola {
+  .fl-ring + .fl-ring {
     left: auto;
     right: 24%;
   }
-  .fl-argola::after {
+  .fl-ring::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -207,18 +207,18 @@ export const nowSummaryStyles = css`
     background: var(--rv-bg);
     box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35);
   }
-  .fl-mes {
+  .fl-month {
     font-size: 20px;
     font-weight: 700;
   }
-  .fl-ano {
+  .fl-year {
     margin-left: auto;
     font-size: 15px;
     font-weight: 600;
     opacity: 0.8;
   }
   /* a folha do dia, com o picotado em cima (onde se arranca a de ontem) */
-  .fl-folha {
+  .fl-leaf {
     position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -234,7 +234,7 @@ export const nowSummaryStyles = css`
     border-top: 0;
     border-radius: 0 0 16px 16px;
   }
-  .fl-dia {
+  .fl-day {
     display: grid;
     justify-items: center;
     min-width: 76px;
@@ -250,13 +250,13 @@ export const nowSummaryStyles = css`
     font-variant-numeric: tabular-nums;
   }
   /* O dia da semana em frase normal («Sexta») */
-  .fl-sem {
+  .fl-none {
     margin-top: 6px;
     font-size: 15px;
     font-weight: 500;
     color: var(--rv-muted);
   }
-  .fl-ola {
+  .fl-greeting {
     margin-bottom: 6px;
     font-size: 15px;
     font-weight: 500;
@@ -283,7 +283,7 @@ export const nowSummaryStyles = css`
     font-weight: 500;
     color: var(--rv-text-2);
   }
-  .fl-feriado {
+  .fl-holiday {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -292,20 +292,20 @@ export const nowSummaryStyles = css`
     font-weight: 600;
     color: var(--rv-late);
   }
-  .fl-feriado svg {
+  .fl-holiday svg {
     width: 16px;
     height: 16px;
     flex: none;
   }
   /* No celular o carimbo tem a linha dele, e não cai em cima do texto */
   @media (max-width: 600px) {
-    .folhinha .fl-carimbo {
+    .calendar-leaf .fl-stamp {
       position: static;
       width: fit-content;
       margin: 8px 0 0 auto;
     }
   }
-  .fl-carimbo {
+  .fl-stamp {
     position: absolute;
     right: 18px;
     bottom: 18px;
@@ -319,16 +319,16 @@ export const nowSummaryStyles = css`
     letter-spacing: 1.5px;
     opacity: 0.4;
     transform: rotate(-8deg);
-    animation: fl-carimbo 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+    animation: fl-stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
   }
-  @keyframes fl-carimbo {
+  @keyframes fl-stamp {
     from {
       transform: rotate(-8deg) scale(1.6);
       opacity: 0;
     }
   }
   /* as folhas dos próximos dias, embaixo */
-  .fl-baixo {
+  .fl-bottom {
     height: 6px;
     margin: 0 9px;
     background: var(--rv-surface);
@@ -336,15 +336,15 @@ export const nowSummaryStyles = css`
     border-top: 0;
     border-radius: 0 0 12px 12px;
   }
-  .fl-baixo.dois {
+  .fl-bottom.two-cols {
     margin: 0 18px;
   }
   @media (max-width: 360px) {
-    .fl-folha {
+    .fl-leaf {
       gap: 14px;
       padding: 18px 14px;
     }
-    .fl-dia {
+    .fl-day {
       min-width: 62px;
       padding-right: 14px;
     }
@@ -353,22 +353,22 @@ export const nowSummaryStyles = css`
     display: none;
   }
   @media (min-width: 1000px) {
-    /* As mesmas colunas dos cartões; Na própria grade deles (o .now-grade), a folhinha à esquerda e o Resumo à direita, com o alto na mesma linha, e
+    /* As mesmas colunas dos cartões; Na própria grade deles (o .now-grid), a folhinha à esquerda e o Resumo à direita, com o alto na mesma linha, e
        o primeiro cartão embaixo da folhinha. Para ficar com a altura do Resumo, quem cresce é a folha do dia */
-    .now-grade > .folhinha {
+    .now-grid > .calendar-leaf {
       grid-column: 1;
       display: flex;
       flex-direction: column;
       margin: 0 0 18px;
     }
-    .now-grade > .folhinha > .fl-folha {
+    .now-grid > .calendar-leaf > .fl-leaf {
       flex: 1 0 auto;
     }
-    .now-grade > .panel.home-resumo {
+    .now-grid > .panel.home-summary {
       grid-column: 2;
       padding: 0 0 4px;
     }
-    .now-grade > .home-resumo + * {
+    .now-grid > .home-summary + * {
       grid-column: 1;
     }
     /* (o ícone de cada linha embaixo do ícone do título) */

@@ -74,7 +74,7 @@ with sync_playwright() as p:
     ids = pg.evaluate("[...document.querySelectorAll('#app section.card.g-sec')].map(c => c.id)")
     is_equal(ids, ['g-resumo', 'g-renda', 'g-subiu', 'g-subiu3', 'g-sobra', 'g-cartoes', 'g-fluxo', 'g-saldo'], 'primeiro os que levam a uma ação')
     without(' '.join(ids), 'g-divisao', 'sem a Divisão do patrimônio')
-    is_equal(pg.get_attribute('#g-cartoes .rot-ic', 'class'), 'rot-ic falta', 'o cartão passou de 70%: vermelho')
+    is_equal(pg.get_attribute('#g-cartoes .rot-ic', 'class'), 'rot-ic missing', 'o cartão passou de 70%: vermelho')
     has(pg.inner_text('#g-cartoes .g-txt'), 'Banco Lua · Beto: R$ 2.400 de R$ 3.000, passou de 70%', 'o pior cartão')
     has(pg.inner_text('#g-subiu .g-txt'), 'Mercado +R$', 'o mercado subiu')
     # O Saldo em caixa com o sinal e a frase (o salário do mês cobre o aluguel)
@@ -86,22 +86,22 @@ with sync_playwright() as p:
     yes(pg.locator('#g-sobra svg.g-svg circle').count() >= 2, 'quanto sobrou, mês a mês')
     yes(not pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), 'nada sai da tela (390 px)')
     pg.screenshot(path=f'{SP}/shots/graficos-celular.png', full_page=True)
-    has(pg.inner_text('#g-subiu3 .nota'), 'a média dos 3 meses antes', 'contra a média de 3 meses')
+    has(pg.inner_text('#g-subiu3 .note-text'), 'a média dos 3 meses antes', 'contra a média de 3 meses')
     # o Relatório › Gráficos: os mesmos, desenhados pelo servidor
     pg.click('#nav [data-v="mais"]'); pg.wait_for_timeout(300)
     pg.click('#app .menu-row[data-v="relatorio"]')
     pg.click('#app .rel-abas [data-v="graficos"]')
-    pg.wait_for_function("() => (document.getElementById('rel-corpo')?.shadowRoot?.querySelector('.relatorio')?.dataset.escolhas || '').includes('graficos')")  # O título é igual nas abas
+    pg.wait_for_function("() => (document.getElementById('report-body')?.shadowRoot?.querySelector('.report')?.dataset.escolhas || '').includes('graficos')")  # O título é igual nas abas
     pg.wait_for_timeout(300)
-    is_equal(pg.inner_text('#rel-corpo .cab h1'), 'Relatório', 'o título no cabeçalho (1.173.2: só Relatório)')
-    title_list = [h.split('\n')[0].strip() for h in pg.locator('#rel-corpo h2 > span').all_inner_texts()]
+    is_equal(pg.inner_text('#report-body .header h1'), 'Relatório', 'o título no cabeçalho (1.173.2: só Relatório)')
+    title_list = [h.split('\n')[0].strip() for h in pg.locator('#report-body h2 > span').all_inner_texts()]
     is_equal(title_list, ['Renda comprometida', 'O que mais subiu no mês', 'O que mais subiu em 3 meses', 'Quanto sobrou', 'Cartões', 'Fluxo de caixa mensal', 'Saldo em caixa'], 'na ordem da tela')
-    has(pg.inner_text('#rel-corpo [data-escolhas]'), 'Banco Lua · Beto: R$ 2.400 de R$ 3.000, passou de 70%', 'o mesmo texto da tela')
-    has(pg.inner_text('#rel-corpo [data-escolhas]'), 'O caixa fecha o mês positivo', 'a mesma frase do Saldo em caixa')
-    yes(pg.locator('#rel-corpo svg.graf').count() >= 5, 'os gráficos em SVG')
+    has(pg.inner_text('#report-body [data-escolhas]'), 'Banco Lua · Beto: R$ 2.400 de R$ 3.000, passou de 70%', 'o mesmo texto da tela')
+    has(pg.inner_text('#report-body [data-escolhas]'), 'O caixa fecha o mês positivo', 'a mesma frase do Saldo em caixa')
+    yes(pg.locator('#report-body svg.chart-figure').count() >= 5, 'os gráficos em SVG')
     pg.screenshot(path=f'{SP}/shots/graficos-relatorio.png', full_page=True)
     with pg.expect_download(timeout=30000) as dl:
-        pg.click('.rel-tools a.btn')
+        pg.click('.report-tools a.btn')
     file = dl.value
     is_equal(file.suggested_filename, f'graficos-{today.isoformat()}.pdf', 'o PDF baixa')
     full_path = f'{SP}/shots/graficos.pdf'; file.save_as(full_path)
@@ -116,8 +116,8 @@ with sync_playwright() as p:
     pg3.set_default_timeout(8000)
     pg3.on('pageerror', lambda e: errors.append(str(e)))
     pg3.goto(B); pg3.wait_for_timeout(800)
-    pg3.click('#lado .side-link[data-v="graficos"]'); pg3.wait_for_timeout(800)
-    xs = pg3.evaluate("[...new Set([...document.querySelectorAll('#app .g-pares.g-cartoes > .card')].map(c => Math.round(c.getBoundingClientRect().left)))].length")
+    pg3.click('#sidebar .side-link[data-v="graficos"]'); pg3.wait_for_timeout(800)
+    xs = pg3.evaluate("[...new Set([...document.querySelectorAll('#app .g-pairs.g-cards > .card')].map(c => Math.round(c.getBoundingClientRect().left)))].length")
     is_equal(xs, 2, 'computador: em duas colunas')
     pg3.screenshot(path=f'{SP}/shots/graficos-computador.png', full_page=True)
     b.close()

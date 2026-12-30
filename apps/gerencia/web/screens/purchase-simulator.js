@@ -58,22 +58,22 @@ export function purchaseResponse() {
   const f = AV, n = +f.vezes || 0;
   if (!(f.avista > 0 && f.parcela > 0 && n >= 2 && n <= 120)) return '';
   const r = comparesPurchase(f.avista, n, f.parcela);
-  return html`<p class="acerto-diz">${r.melhor === 'avista' ? html`<b>À vista.</b> Parcelar custa ${brl(r.dif, 0)} a mais, mesmo com o dinheiro rendendo.`
+  return html`<p class="hit-says">${r.melhor === 'avista' ? html`<b>À vista.</b> Parcelar custa ${brl(r.dif, 0)} a mais, mesmo com o dinheiro rendendo.`
     : r.melhor === 'parcelado' ? html`<b>Parcelado.</b> Sobram ${brl(r.dif, 0)}, se o dinheiro ficar rendendo até pagar as parcelas.` : html`<b>Dá quase na mesma.</b>`}</p>
-    ${r.falta && r.melhor !== 'parcelado' ? html`<div class="aviso-fixo">${ic('info', 'ic-s')}<span>À vista, faltam ${brl(r.falta, 0)} para fechar ${monthNameH(compToday())}.</span></div>` : ''}
-    <div class="ajuda">Parcelado, o total é ${brl(r.total)}. O rendimento usado é o ${r.rs.curto === '100% do CDI' ? 'do CDI' : `de ${asText(r.rs.curto)}`}.</div>`;
+    ${r.falta && r.melhor !== 'parcelado' ? html`<div class="notice-fixed">${ic('info', 'ic-s')}<span>À vista, faltam ${brl(r.falta, 0)} para fechar ${monthNameH(compToday())}.</span></div>` : ''}
+    <div class="help-text">Parcelado, o total é ${brl(r.total)}. O rendimento usado é o ${r.rs.curto === '100% do CDI' ? 'do CDI' : `de ${asText(r.rs.curto)}`}.</div>`;
 }
 // da Nova despesa vêm as parcelas (o valor dela é o total parcelado); falta só o preço à vista
 export function openCashPrice(total, times) {
   AV = { avista: 0, vezes: times || '', parcela: total && times >= 2 ? installmentOf(total, times) : 0 };
-  const din = k => html`<div class="pref"><span>R$</span><input id="av-${k}" data-av="${k}" inputmode="numeric" autocomplete="off" .value=${valorVivo(AV[k] ? NF2.format(AV[k]) : '')} placeholder="0,00"></div>`;
-  openSheet(() => ({ titulo: 'À vista ou parcelado?', icone: 'percent', corpo: html`<div class="campo"><label for="av-avista">Preço à vista</label>${din('avista')}</div>
-    <div class="duo"><div class="campo"><label for="av-vezes">Parcelas</label><div class="pref"><input id="av-vezes" data-av="vezes" inputmode="numeric" autocomplete="off" .value=${valorVivo(AV.vezes)} placeholder="10"><span>vezes</span></div></div>
-      <div class="campo"><label for="av-parcela">Cada parcela</label>${din('parcela')}</div></div>
-    <div class="campo" id="av-resposta" aria-live="polite" ${renderInto(purchaseResponse())}></div>` }), null, true);
+  const din = k => html`<div class="prefix"><span>R$</span><input id="purchase-${k}" data-av="${k}" inputmode="numeric" autocomplete="off" .value=${valorVivo(AV[k] ? NF2.format(AV[k]) : '')} placeholder="0,00"></div>`;
+  openSheet(() => ({ titulo: 'À vista ou parcelado?', icone: 'percent', corpo: html`<div class="form-field"><label for="purchase-avista">Preço à vista</label>${din('avista')}</div>
+    <div class="duo"><div class="form-field"><label for="purchase-vezes">Parcelas</label><div class="prefix"><input id="purchase-vezes" data-av="vezes" inputmode="numeric" autocomplete="off" .value=${valorVivo(AV.vezes)} placeholder="10"><span>vezes</span></div></div>
+      <div class="form-field"><label for="purchase-parcela">Cada parcela</label>${din('parcela')}</div></div>
+    <div class="form-field" id="purchase-answer" aria-live="polite" ${renderInto(purchaseResponse())}></div>` }), null, true);
 }
 export const cashPriceCard = () => html`<section class="card" id="avista">${moreHeader('percent', 'À vista ou parcelado?')}${moreLead('Compara os dois preços, com o que o seu dinheiro renderia até pagar as parcelas.')}
-  <button class="btn out pe-status" data-a="avista">${ic('percent')}Fazer a conta</button></section>`;
+  <button class="btn out footer-status" data-a="avista">${ic('percent')}Fazer a conta</button></section>`;
 
 /* O financiamento da casa, do carro ou o empréstimo. Quanto falta, e se vale antecipar contra deixar o dinheiro rendendo. As contas são as do
    financing.py, centavo a centavo: parcelas, resumo, simular */
@@ -128,32 +128,32 @@ function simulateFinance(f, value, cuts) {
     melhor: Math.abs(diff) < Math.max(1, Math.max(economia, wouldRender) * 0.03) ? 'tanto_faz' : diff > 0 ? 'antecipar' : 'investir', de: without.proxima.valor, para: with_.proxima ? with_.proxima.valor : 0 };
 }
 export const missingFin = () => finOn() ? memo('faltaFin', () => round2(S.d.financiamentos.reduce((s, f) => s + finSummary(f).falta, 0))) : 0;
-const finBar = r => html`<span class="ben-barra" aria-hidden="true"><i style="width:${Math.round(r.pagas / Math.max(1, r.pagas + r.faltam) * 100)}%"></i></span>`;
+const finBar = r => html`<span class="benefit-bar" aria-hidden="true"><i style="width:${Math.round(r.pagas / Math.max(1, r.pagas + r.faltam) * 100)}%"></i></span>`;
 const outOfHowMany = r => r.faltam ? `${r.faltam === 1 ? 'Falta' : 'Faltam'} ${r.faltam} de ${plural(r.pagas + r.faltam, 'parcela', 'parcelas')}` : 'Tudo pago';
 export function finCard() {
   const fs = S.d.financiamentos;
   return html`<section class="card" id="financiamentos">${moreHeader('hand-coins', 'Financiamentos', fs.length > 1 ? brl(missingFin(), 0) : '')}${moreLead('Quanto falta para quitar hoje. Toque para ver se vale antecipar.')}
-    ${chunks(fs.map(f => { const r = finSummary(f); return html`<button class="banco-row cofre-row" data-a="fin" data-id="${f.id}"><span class="ini" style="--c:var(--accent)">${ic(icFin(f), 'ic-s')}</span>
+    ${chunks(fs.map(f => { const r = finSummary(f); return html`<button class="bank-row vault-row" data-a="fin" data-id="${f.id}"><span class="home" style="--c:var(--accent)">${ic(icFin(f), 'ic-s')}</span>
       <div class="op-t"><b>${f.nome}</b><span>${outOfHowMany(r)}</span>${finBar(r)}</div><span class="op-n">${brl(r.falta, 0)}</span></button>`; }))
-      || html`<button class="btn nova larga pe-banco" data-a="fin-novo">${ic('plus')}Novo financiamento</button>`}</section>`;
+      || html`<button class="btn new-button is-wide footer-bank" data-a="fin-novo">${ic('plus')}Novo financiamento</button>`}</section>`;
 }
 const FIN_VALUES = [1000, 5000, 10000];
 export let FIN = null, FFIN = null;
 const findFin = () => S.d.financiamentos.find(x => x.id === (FIN && FIN.id));
 const monthYearFin = s => `${LONG_MONTHS[+s.slice(5, 7) - 1]} de ${s.slice(0, 4)}`;
-const moneyFin = (k, id = k) => html`<div class="pref" ${classes({ erro: FFIN.erros[k] })}><span>R$</span><input id="fin-${id}" data-fin="${k}" inputmode="numeric" autocomplete="off" .value=${valorVivo(FFIN[k] ? NF2.format(FFIN[k]) : '')} placeholder="0,00"></div>${finError(k)}`;
-const finError = k => FFIN.erros[k] ? html`<div class="msg-erro">${FFIN.erros[k]}</div>` : '';
-const secFinance = (action, label, ops, isValid) => html`<div class="seg mini" data-sc-grade role="radiogroup" aria-label="${label}">${ops.map(([v, t, i]) =>
+const moneyFin = (k, id = k) => html`<div class="prefix" ${classes({ error: FFIN.erros[k] })}><span>R$</span><input id="loan-${id}" data-fin="${k}" inputmode="numeric" autocomplete="off" .value=${valorVivo(FFIN[k] ? NF2.format(FFIN[k]) : '')} placeholder="0,00"></div>${finError(k)}`;
+const finError = k => FFIN.erros[k] ? html`<div class="msg-error">${FFIN.erros[k]}</div>` : '';
+const secFinance = (action, label, ops, isValid) => html`<div class="seg mini" data-choice-grid role="radiogroup" aria-label="${label}">${ops.map(([v, t, i]) =>
   html`<button type="button" class="${v === isValid ? 'on' : ''}" role="radio" aria-checked="${v === isValid}" data-a="${action}" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`)}</div>`;
 const CUT_FIN = [['parcelas', 'Cortar parcelas', 'calendar'], ['valor', 'Baixar a parcela', 'trendDown']];
 export function finResponse() {
   const f = findFin(), r = f && simulateFinance(f, FIN.valor, FIN.corta);
   if (!r) return '';
   const c = r.rs.curto, where = c === '100% do CDI' ? 'a 100% do CDI' : c === 'seus investimentos' ? 'como os seus investimentos' : `em ${asText(c)}`;
-  return html`<p class="acerto-diz">${r.quita ? html`Quitar hoje custa ${brl(r.valor)} e economiza <b>${brl(r.economia, 0)}</b> de juros.`
+  return html`<p class="hit-says">${r.quita ? html`Quitar hoje custa ${brl(r.valor)} e economiza <b>${brl(r.economia, 0)}</b> de juros.`
     : FIN.corta === 'valor' ? html`A parcela cai de ${brl(r.de)} para <b>${brl(r.para)}</b>, e você economiza <b>${brl(r.economia, 0)}</b> de juros.`
       : html`Corta <b>${plural(r.menos, 'parcela', 'parcelas')}</b> e economiza <b>${brl(r.economia, 0)}</b> de juros.`}</p>
-    <p class="acerto-diz">${r.melhor === 'antecipar' ? html`<b>Antecipar vale mais.</b>` : r.melhor === 'investir' ? html`<b>Investir vale mais.</b>` : html`<b>Dá quase na mesma.</b>`} Investido ${where}, esse dinheiro renderia ${brl(r.renderia, 0)}, já sem o imposto.</p>`;
+    <p class="hit-says">${r.melhor === 'antecipar' ? html`<b>Antecipar vale mais.</b>` : r.melhor === 'investir' ? html`<b>Investir vale mais.</b>` : html`<b>Dá quase na mesma.</b>`} Investido ${where}, esse dinheiro renderia ${brl(r.renderia, 0)}, já sem o imposto.</p>`;
 }
 function openFin(id) {
   FIN = { id, corta: 'parcelas', outro: false, valor: 0 };
@@ -163,25 +163,25 @@ function openFin(id) {
   FIN.valor = fits.includes(5000) ? 5000 : fits[fits.length - 1] || finSummary(ini).falta;
   openSheet(() => {
     const f = findFin();
-    if (!f) return { titulo: 'Financiamento', icone: 'hand-coins', corpo: html`<p class="conf-txt">Esse financiamento foi apagado em outro aparelho.</p>`, pe: '' };
+    if (!f) return { titulo: 'Financiamento', icone: 'hand-coins', corpo: html`<p class="confirm-txt">Esse financiamento foi apagado em outro aparelho.</p>`, pe: '' };
     const r = finSummary(f), vs = FIN_VALUES.filter(v => v < r.falta), paysOff = !FIN.outro && !vs.includes(FIN.valor);
     const bt = (v, t, on, i) => html`<button type="button" class="${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-a="fin-valor" data-v="${v}">${ic(i, 'ic-s')}${t}</button>`;
-    const extras = f.extras.slice().sort((x, y) => y.data.localeCompare(x.data)).map(e => html`<button class="banco-row" data-a="fin-extra" data-id="${e.id}"><span class="ini" style="--c:#8BD45F">${ic('check', 'ic-s')}</span>
+    const extras = f.extras.slice().sort((x, y) => y.data.localeCompare(x.data)).map(e => html`<button class="bank-row" data-a="fin-extra" data-id="${e.id}"><span class="home" style="--c:#8BD45F">${ic('check', 'ic-s')}</span>
       <div class="op-t"><b>${longDayText(e.data)}</b><span>${e.corta === 'valor' ? 'Baixou a parcela' : 'Cortou parcelas'}</span></div><span class="op-n">${brl(e.valor)}</span></button>`);
     return {
       titulo: f.nome, icone: icFin(f),
-      corpo: html`<p class="acerto-diz cofre-tem"><b>${r.faltam ? brl(r.falta) : 'Tudo pago'}</b></p>
-        ${r.faltam ? html`<p class="acerto-diz">É o que falta para quitar hoje. ${outOfHowMany(r)}.</p>${finBar(r)}
-        <div class="stat-duo fin-duo"><div><span>Próxima parcela</span><b>${brl(r.proxima.valor)}</b><small class="neutro">${longDayText(r.proxima.data)}</small></div>
+      corpo: html`<p class="hit-says vault-has"><b>${r.faltam ? brl(r.falta) : 'Tudo pago'}</b></p>
+        ${r.faltam ? html`<p class="hit-says">É o que falta para quitar hoje. ${outOfHowMany(r)}.</p>${finBar(r)}
+        <div class="stat-duo loan-duo"><div><span>Próxima parcela</span><b>${brl(r.proxima.valor)}</b><small class="neutro">${longDayText(r.proxima.data)}</small></div>
           <div><span>Juros até o fim</span><b>${brl(r.juros, 0)}</b><small class="neutro">acaba em ${monthYearFin(r.fim)}</small></div></div>
-        <div class="campo">${fieldLabel('percent', 'Antecipar quanto?')}<div class="seg mini" data-sc-grade role="radiogroup" aria-label="Antecipar quanto?">${vs.map(v => bt(v, outsideBrl(v, 0), !FIN.outro && FIN.valor === v, 'wallet'))}${bt('quitar', 'Quitar', paysOff, 'check')}${
+        <div class="form-field">${fieldLabel('percent', 'Antecipar quanto?')}<div class="seg mini" data-choice-grid role="radiogroup" aria-label="Antecipar quanto?">${vs.map(v => bt(v, outsideBrl(v, 0), !FIN.outro && FIN.valor === v, 'wallet'))}${bt('quitar', 'Quitar', paysOff, 'check')}${
           btOther(FIN.outro, { role: 'radio', 'aria-checked': FIN.outro, 'data-a': 'fin-outro' })}</div>
-          ${FIN.outro ? html`<div class="outro-n"><div class="pref"><span>R$</span><input id="fin-quanto" data-fin-quanto inputmode="numeric" autocomplete="off" aria-label="Antecipar quanto?" .value=${valorVivo(FIN.valor ? NF2.format(FIN.valor) : '')} placeholder="0,00"></div></div>` : ''}</div>
-        ${paysOff ? '' : html`<div class="campo">${fieldLabel('sliders', 'Para')}${secFinance('fin-corta', 'Para', CUT_FIN, FIN.corta)}</div>`}
-        <div class="campo" id="fin-resposta" aria-live="polite" ${renderInto(finResponse())}></div>
-        <div class="ajuda">O número oficial é o do banco: seguros, taxas e correção ficam fora desta conta.${f.banco ? ` Acertado pelo banco em ${longDayText(f.banco.data)}.` : ''}</div>
-        <div class="cofre-btns"><button class="btn out" data-a="fin-antecipei">${ic('check')}Já antecipei</button><button class="btn out" data-a="fin-banco">${ic('bank')}Acertar pelo banco</button></div>` : ''}
-        ${extras.length ? html`<div class="cofre-movs">${extras}</div>` : ''}`,
+          ${FIN.outro ? html`<div class="other-n"><div class="prefix"><span>R$</span><input id="loan-how-much" data-fin-quanto inputmode="numeric" autocomplete="off" aria-label="Antecipar quanto?" .value=${valorVivo(FIN.valor ? NF2.format(FIN.valor) : '')} placeholder="0,00"></div></div>` : ''}</div>
+        ${paysOff ? '' : html`<div class="form-field">${fieldLabel('sliders', 'Para')}${secFinance('fin-corta', 'Para', CUT_FIN, FIN.corta)}</div>`}
+        <div class="form-field" id="loan-answer" aria-live="polite" ${renderInto(finResponse())}></div>
+        <div class="help-text">O número oficial é o do banco: seguros, taxas e correção ficam fora desta conta.${f.banco ? ` Acertado pelo banco em ${longDayText(f.banco.data)}.` : ''}</div>
+        <div class="vault-btns"><button class="btn out" data-a="fin-antecipei">${ic('check')}Já antecipei</button><button class="btn out" data-a="fin-banco">${ic('bank')}Acertar pelo banco</button></div>` : ''}
+        ${extras.length ? html`<div class="vault-movs">${extras}</div>` : ''}`,
       pe: html`${trashFooter('fin-apagar')}<button class="btn pri" data-a="fin-editar">${ic('edit')}Editar</button>`,
     };
   });
@@ -195,15 +195,15 @@ export function openFinForm(id) {
     const f = FFIN;
     return {
       titulo: f.id ? 'Editar financiamento' : 'Novo financiamento', icone: 'hand-coins',
-      corpo: html`<div class="campo"><label for="fin-nome">Nome</label><input id="fin-nome" class="inp" ${classes({ erro: f.erros.nome })} data-fin="nome" maxlength="60" .value=${valorVivo(f.nome)} placeholder="Ex.: Casa" autocomplete="off">${finError('nome')}</div>
-        <div class="campo">${fieldLabel('tag', 'O que é')}${secFinance('fin-tipo', 'O que é', FIN_KINDS, f.tipo)}</div>
-        <div class="campo"><label for="fin-valor">Valor financiado</label>${moneyFin('valor')}</div>
-        <div class="campo"><label for="fin-juros">Juros</label><div class="duo"><div><div class="pref" ${classes({ erro: f.erros.juros })}><input id="fin-juros" data-fin="juros" inputmode="decimal" autocomplete="off" .value=${valorVivo(f.juros)} placeholder="0"><span>%</span></div></div>
-          <div>${secFinance('fin-juros-em', 'Juros', [['mes', 'Ao mês', 'calendar'], ['ano', 'Ao ano', 'calendar-days']], f.juros_em)}</div></div>${finError('juros')}<div class="ajuda">No contrato, é a taxa efetiva.</div></div>
-        <div class="campo"><label for="fin-vezes">Parcelas</label><div class="pref" ${classes({ erro: f.erros.vezes })}><input id="fin-vezes" data-fin="vezes" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(f.vezes)} placeholder="Ex.: 360"><span>vezes</span></div>${finError('vezes')}</div>
-        <div class="campo">${fieldLabel('trendDown', 'O valor delas')}${secFinance('fin-sac', 'O valor delas', [['iguais', 'Todas iguais', 'minus'], ['menos', 'Vão diminuindo', 'trendDown']], f.sac ? 'menos' : 'iguais')}
-          <div class="ajuda">${f.sac ? 'É a tabela SAC, comum na casa.' : 'É a tabela Price, comum no carro e no empréstimo.'}</div></div>
-        ${dateField('fin-primeira', 'Primeira parcela', f.primeira, { 'data-fin': 'primeira' }, { tipo: 'livre' })}${finError('primeira')}`,
+      corpo: html`<div class="form-field"><label for="loan-nome">Nome</label><input id="loan-nome" class="inp" ${classes({ error: f.erros.nome })} data-fin="nome" maxlength="60" .value=${valorVivo(f.nome)} placeholder="Ex.: Casa" autocomplete="off">${finError('nome')}</div>
+        <div class="form-field">${fieldLabel('tag', 'O que é')}${secFinance('fin-tipo', 'O que é', FIN_KINDS, f.tipo)}</div>
+        <div class="form-field"><label for="loan-valor">Valor financiado</label>${moneyFin('valor')}</div>
+        <div class="form-field"><label for="loan-juros">Juros</label><div class="duo"><div><div class="prefix" ${classes({ error: f.erros.juros })}><input id="loan-juros" data-fin="juros" inputmode="decimal" autocomplete="off" .value=${valorVivo(f.juros)} placeholder="0"><span>%</span></div></div>
+          <div>${secFinance('fin-juros-em', 'Juros', [['mes', 'Ao mês', 'calendar'], ['ano', 'Ao ano', 'calendar-days']], f.juros_em)}</div></div>${finError('juros')}<div class="help-text">No contrato, é a taxa efetiva.</div></div>
+        <div class="form-field"><label for="loan-vezes">Parcelas</label><div class="prefix" ${classes({ error: f.erros.vezes })}><input id="loan-vezes" data-fin="vezes" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(f.vezes)} placeholder="Ex.: 360"><span>vezes</span></div>${finError('vezes')}</div>
+        <div class="form-field">${fieldLabel('trendDown', 'O valor delas')}${secFinance('fin-sac', 'O valor delas', [['iguais', 'Todas iguais', 'minus'], ['menos', 'Vão diminuindo', 'trendDown']], f.sac ? 'menos' : 'iguais')}
+          <div class="help-text">${f.sac ? 'É a tabela SAC, comum na casa.' : 'É a tabela Price, comum no carro e no empréstimo.'}</div></div>
+        ${dateField('loan-primeira', 'Primeira parcela', f.primeira, { 'data-fin': 'primeira' }, { tipo: 'livre' })}${finError('primeira')}`,
       pe: html`<button class="btn pri" data-a="fin-ok">${ic('check')}${f.id ? 'Salvar' : 'Adicionar'}</button>`,
     };
   }, null, !!TOP_SHEET);
@@ -231,9 +231,9 @@ function openFinExtra(id) {
   FFIN = { id: id || '', valor: e ? e.valor : FIN.valor, corta: e ? e.corta : FIN.corta, data: e ? e.data : iso(today()), erros: {} };
   openSheet(() => ({
     titulo: 'Já antecipei', icone: 'check',
-    corpo: html`<div class="campo"><label for="fin-pago">Quanto</label>${moneyFin('valor', 'pago')}</div>
-      <div class="campo">${fieldLabel('sliders', 'O que mudou')}${secFinance('fin-extra-corta', 'O que mudou', [['parcelas', 'Cortou parcelas', 'calendar'], ['valor', 'Baixou a parcela', 'trendDown']], FFIN.corta)}</div>
-      ${dateField('fin-data', 'Data', FFIN.data, { 'data-fin': 'data' }, { tipo: 'passado', max: iso(today()) })}`,
+    corpo: html`<div class="form-field"><label for="loan-pago">Quanto</label>${moneyFin('valor', 'pago')}</div>
+      <div class="form-field">${fieldLabel('sliders', 'O que mudou')}${secFinance('fin-extra-corta', 'O que mudou', [['parcelas', 'Cortou parcelas', 'calendar'], ['valor', 'Baixou a parcela', 'trendDown']], FFIN.corta)}</div>
+      ${dateField('loan-data', 'Data', FFIN.data, { 'data-fin': 'data' }, { tipo: 'passado', max: iso(today()) })}`,
     pe: html`${FFIN.id ? trashFooter('fin-extra-apagar') : ''}<button class="btn pri" data-a="fin-extra-ok">${ic('check')}Salvar</button>`,
   }), null, true);
 }
@@ -243,10 +243,10 @@ function openFinBank() {
   FFIN = { valor: 0, faltam: String(r.faltam), data: iso(today()), tinha: !!f.banco, erros: {} };
   openSheet(() => ({
     titulo: 'Acertar pelo banco', icone: 'bank',
-    corpo: html`<p class="painel-lead">Copie do aplicativo do banco. A conta segue daí para a frente.</p>
-      <div class="campo"><label for="fin-saldo">Quanto falta para quitar</label>${moneyFin('valor', 'saldo')}</div>
-      <div class="campo"><label for="fin-faltam">Parcelas que faltam</label><input id="fin-faltam" class="inp" ${classes({ erro: FFIN.erros.faltam })} data-fin="faltam" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(FFIN.faltam)}>${finError('faltam')}</div>
-      ${dateField('fin-data', 'Data', FFIN.data, { 'data-fin': 'data' }, { tipo: 'passado', max: iso(today()) })}`,
+    corpo: html`<p class="panel-intro">Copie do aplicativo do banco. A conta segue daí para a frente.</p>
+      <div class="form-field"><label for="loan-saldo">Quanto falta para quitar</label>${moneyFin('valor', 'saldo')}</div>
+      <div class="form-field"><label for="loan-remaining">Parcelas que faltam</label><input id="loan-remaining" class="inp" ${classes({ error: FFIN.erros.faltam })} data-fin="faltam" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(FFIN.faltam)}>${finError('faltam')}</div>
+      ${dateField('loan-data', 'Data', FFIN.data, { 'data-fin': 'data' }, { tipo: 'passado', max: iso(today()) })}`,
     pe: html`${FFIN.tinha ? trashFooter('fin-banco-tirar') : ''}<button class="btn pri" data-a="fin-banco-ok">${ic('check')}Salvar</button>`,
   }), null, true);
 }

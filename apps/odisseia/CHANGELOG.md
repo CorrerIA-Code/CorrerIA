@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.120.16
+
+- **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 0.120.15
 
 - **Por dentro**: o **Escolher juntos** e a tela aberta não leem mais a lista inteira a cada vez, o que pesava numa casa com muitos títulos. Nada muda na tela nem no que está guardado.

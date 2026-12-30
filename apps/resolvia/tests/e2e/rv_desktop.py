@@ -46,9 +46,9 @@ async def main():
         check(end[0] <= end[2] and end[1] <= end[2] - 8 and end[3] and end[4] == "12", f"a long name is whole, in more lines, and the number stays on the bar ({end})")
         await a.evaluate("el => { delete el._visible; el.requestUpdate(); }"); await pg.wait_for_timeout(300)
         # O Procurar à vista, também quando só uma lista aparece
-        check(await side.locator(".side-busca input").is_visible(), "the Procurar of the lists")
+        check(await side.locator(".side-search input").is_visible(), "the Procurar of the lists")
         await a.evaluate("el => { const v = el._visible.bind(el); el._visible = () => v().slice(0, 1); el.requestUpdate(); }"); await pg.wait_for_timeout(300)
-        check(await side.locator(".side-list").count() == 1 and await side.locator(".side-busca input").is_visible(), "one list: the Procurar still there")
+        check(await side.locator(".side-list").count() == 1 and await side.locator(".side-search input").is_visible(), "one list: the Procurar still there")
         await a.evaluate("el => { delete el._visible; el.requestUpdate(); }"); await pg.wait_for_timeout(300)
         check(not await a.locator(".eyebrow .brand").first.is_visible(), "the page header leaves the name to the sidebar")
         # a list
@@ -65,8 +65,8 @@ async def main():
         # Adicionar item at the top right (like the InventarIA): a window in the middle
         check(await side.locator(".side-add").count() == 0, "no Adicionar on the sidebar: it is at the top right")
         await side.locator(".side-link", has_text="Catálogo").click(); await pg.wait_for_timeout(600)
-        # O Adicionar é o laranja (.btn.nova);
-        await a.locator(".top-acts .btn.nova").click(); await pg.wait_for_timeout(600)
+        # O Adicionar é o laranja (.btn.new-button);
+        await a.locator(".top-acts .btn.new-button").click(); await pg.wait_for_timeout(600)
         check("Nova tarefa" in await a.locator(".sheet h3").first.inner_text(), "in Minhas listas, Adicionar opens the Nova tarefa")
         sh = await a.locator(".sheet").bounding_box()
         check(sh and sh["y"] > 10 and abs((sh["x"] + sh["width"] / 2) - (272 + (1200 - 272) / 2)) < 4, f"Adicionar opens in the middle ({sh})")
@@ -87,15 +87,15 @@ async def main():
         check(not any("Ler com IA" in t for t in acts), f"no Ler com IA at the top ({acts})")
         # Em Mais › Listas, o Adicionar do alto abre a Nova lista, e a lista não tem mais o Nova lista no fim
         await a.evaluate("(el) => el._go('/listas')"); await pg.wait_for_timeout(600)
-        check(await a.locator(".lists-panel .nova-fim").count() == 0, "Mais › Listas: no Nova lista at the end")
-        await a.locator(".top-acts .btn.nova").click(); await pg.wait_for_timeout(600)
+        check(await a.locator(".lists-panel .new-end").count() == 0, "Mais › Listas: no Nova lista at the end")
+        await a.locator(".top-acts .btn.new-button").click(); await pg.wait_for_timeout(600)
         check("Nova lista" in await a.locator(".sheet h3").first.inner_text(), "Mais › Listas: Adicionar opens the Nova lista")
         await a.locator(".sheet .icon-btn[aria-label='Fechar']").first.click(); await pg.wait_for_timeout(400)
         # Em toda tela com o botão do alto, o texto é só Adicionar; o nome começa por ele
         name_list = {}
         for path in ("/", "/buscar", "/minhas-listas", "/lista/todo.casa", "/listas", "/mais", "/graficos", "/relatorio", "/config", "/config/opcoes", "/sobre"):
             await a.evaluate(f"(el) => el._go({path!r})"); await pg.wait_for_timeout(450)
-            bt = a.locator(".top-acts .btn.nova")
+            bt = a.locator(".top-acts .btn.new-button")
             if await bt.count(): name_list[path] = [(await bt.inner_text()).strip(), await bt.get_attribute("aria-label")]
         check(len(name_list) >= 8 and all(n[0] == "Adicionar" and n[1].startswith("Adicionar: ") for n in name_list.values()) and name_list.get("/listas", [0, 0])[1] == "Adicionar: nova lista",
               f"1280 px: o botão do alto sempre Adicionar, em toda tela ({name_list})")
@@ -106,11 +106,11 @@ async def main():
         # the cards, with the same height
         await side.locator(".side-link", has_text="Agora").click(); await pg.wait_for_timeout(800)
         hero = await a.locator(".home-top > .hero").bounding_box()
-        facts = await a.locator(".home-top > .home-resumo > .facts").bounding_box()  # No cartão Resumo
+        facts = await a.locator(".home-top > .home-summary > .facts").bounding_box()  # No cartão Resumo
         check(hero and facts and facts["x"] >= hero["x"] + hero["width"] + 18, f"Agora: the summary beside the notebook page ({hero}, {facts})")
         TOP_EDGE = """(e) => { const b = (s) => { const x = e.renderRoot.querySelector(s); if (!x || !x.getClientRects().length) return null; const r = x.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10); };
           const aneis = [...e.renderRoot.querySelectorAll('.home-top .ring')].map((x) => x.getBoundingClientRect().top), c = [...e.renderRoot.querySelectorAll('.now-cards > .panel')].map((x) => x.getBoundingClientRect());
-          return { busca: b('.home-top > .agora-linha'), folha: b('.home-top .hero-card'), aneis: Math.min(...aneis), resumo: b('.home-top > .home-resumo'), grade: b('.now-cards'), dois: [c[0].right, c[1].left] }; }"""
+          return { busca: b('.home-top > .now-line'), folha: b('.home-top .hero-card'), aneis: Math.min(...aneis), resumo: b('.home-top > .home-summary'), grade: b('.now-cards'), dois: [c[0].right, c[1].left] }; }"""
         for w in (1280, 1000):
             await pg.set_viewport_size({"width": w, "height": 900}); await pg.wait_for_timeout(500)
             m = await a.evaluate(TOP_EDGE); bu, fo, re_, gr = m["busca"], m["folha"], m["resumo"], m["grade"]
@@ -119,7 +119,7 @@ async def main():
             check(abs(re_[0] - m["dois"][1]) <= 1 and abs(re_[2] - gr[2]) <= 1 and fo[2] <= m["dois"][0] + 1, f"Agora {w} px: in the two columns of the cards ({m})")
             check(all(abs(x - 18) <= 1 for x in (re_[1] - bu[3], gr[1] - re_[3], m["dois"][1] - m["dois"][0])), f"Agora {w} px: 18 px between everything ({m})")
         await pg.set_viewport_size({"width": 1200, "height": 800}); await pg.wait_for_timeout(500)
-        facts = await a.locator(".home-top > .home-resumo > .facts").bounding_box()
+        facts = await a.locator(".home-top > .home-summary > .facts").bounding_box()
         rows = a.locator(".home-top .fact-row")
         boxes = [await rows.nth(k).bounding_box() for k in range(await rows.count())]
         check(len(boxes) == 4 and len({round(bx["x"]) for bx in boxes}) == 1 and all(boxes[k + 1]["y"] >= boxes[k]["y"] + boxes[k]["height"] - 1 for k in range(3)),
@@ -134,12 +134,12 @@ async def main():
         await pg.screenshot(path=f"{SP}/shots/rvdk-agora.png")
         # Atrasados and Para hoje: their card on this screen, opened if it was closed, in view (not the Agora again)
         card = a.locator(".now-cards > .due-group[data-card='late']")
-        await card.locator(".mais-head").click(); await pg.wait_for_timeout(300)
-        check("fechada" in await card.get_attribute("class"), "the card Atrasados closed")
+        await card.locator(".more-head").click(); await pg.wait_for_timeout(300)
+        check("folded" in await card.get_attribute("class"), "the card Atrasados closed")
         before = (await card.bounding_box())["y"]
         await rows.filter(has_text="Atrasados").click(); await pg.wait_for_timeout(1000)
         after = (await card.bounding_box())["y"]
-        check("fechada" not in await card.get_attribute("class"), "a tap on Atrasados opens its card")
+        check("folded" not in await card.get_attribute("class"), "a tap on Atrasados opens its card")
         check(before > 300 and abs(after) <= 2, f"and scrolls to it ({before:.0f} → {after:.0f})")
         check("Agora" in await side.locator(".side-link[aria-current='page']").inner_text(), "still on Agora")
         # back to the top (the page scrolls inside the app, not the window)
@@ -164,9 +164,9 @@ async def main():
         check("Mais" in await side.locator(".side-link[aria-current='page']").inner_text(), "Mais")
         check((await side.locator(".side-foot").inner_text()).startswith("ResolvIA 2."), "the version at the bottom")
         # Os cartões de cada aba das Configurações em linhas de dois, os dois de uma linha terminando juntos
-        measures = """(t) => { const g = document.querySelector('resolvia-panel').shadowRoot.querySelector('.config-page .cfg-pares'); if (!g) return null;
-          const kids = [...g.children].flatMap(c => c.classList.contains('cfg-junto') ? [...c.children] : [c]).filter(c => c.getClientRects().length && !c.classList.contains('sr'));
-          const cs = kids.map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('fechada')})), linhas = {};
+        measures = """(t) => { const g = document.querySelector('resolvia-panel').shadowRoot.querySelector('.config-page .cfg-pairs'); if (!g) return null;
+          const kids = [...g.children].flatMap(c => c.classList.contains('cfg-together') ? [...c.children] : [c]).filter(c => c.getClientRects().length && !c.classList.contains('sr'));
+          const cs = kids.map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('folded')})), linhas = {};
           cs.forEach(c => (linhas[Math.round(c.r.top)] ||= []).push(c));
           const ls = Object.values(linhas), xs = new Set(cs.map(c => Math.round(c.r.left))).size;
           // no cartão de meia largura, nenhum botão passa da borda dele (o Criar backup, os Baixar)

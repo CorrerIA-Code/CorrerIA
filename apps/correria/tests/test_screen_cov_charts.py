@@ -26,7 +26,7 @@ class OnBoards(Drawings):
         self.assertIn("Ana na frente por 3 pontos", scoreboard(("Ana", 5), ("Beto", 2), "Ana"))
         self.assertTrue(scoreboard(("Ana", 5), ("Beto", 5), "Ana").endswith("Ana na frente"), "com os mesmos pontos, sem o «por»")
         self.assertIn("Empatados", scoreboard(("Ana", 0), ("Beto", 0), "Empate"))
-        self.assertEqual(self.pg.evaluate("document.querySelector('.pl-cabo span').style.width"), "50%", "sem pontos, a corda no meio")
+        self.assertEqual(self.pg.evaluate("document.querySelector('.score-stem span').style.width"), "50%", "sem pontos, a corda no meio")
         self.assertIn("Ninguém pontuou", scoreboard(("Ana", 0), ("Beto", 0), "Ninguém"))
         self.assertIn("?", scoreboard((" ", 1), ("Beto", 0), ""), "sem o nome, a interrogação na bolinha")
 
@@ -48,12 +48,12 @@ class OnBoards(Drawings):
         self.assertIn("Outros 100 W 50%", self.page({"id": "energia", "titulo": "Energia", "energia": {"total": 200, "valor": "200 W"}, "linhas": [{"nome": "Geladeira", "valor": "100 W", "n": 100}, {"nome": "Outros", "valor": "40 W", "n": 40}]}))
 
     def test_as_fotos_e_os_modelos_que_a_tela_nao_conhece(self):
-        self.assertEqual(self.html({"id": "fotos", "titulo": "Fotos", "fotos": {}}, "svg.qp-foto"), 1, "sem foto, o desenho de exemplo")
-        self.assertEqual(self.html({"id": "fotos", "titulo": "Fotos", "fotos": {"uma": "f1"}}, "img.qp-foto[src$='/api/fotos/f1']"), 1)
+        self.assertEqual(self.html({"id": "fotos", "titulo": "Fotos", "fotos": {}}, "svg.board-preview-photo"), 1, "sem foto, o desenho de exemplo")
+        self.assertEqual(self.html({"id": "fotos", "titulo": "Fotos", "fotos": {"uma": "f1"}}, "img.board-preview-photo[src$='/api/fotos/f1']"), 1)
         self.assertIn("Sala ligada", self.page({"id": "novo_modelo", "titulo": "Novo", "estilo": "proprio", "vis": "desenho_novo", "linhas": [{"nome": "Sala", "valor": "ligada"}]}), "o desenho que esta tela não tem: em linhas")
         # a escala da linha: metade de 100, e não o maior do quadro
         self.page({"id": "bat", "linhas": [{"nome": "Celular", "valor": "50%", "n": 50, "de": 100}]})
-        self.assertEqual(self.pg.evaluate("document.querySelector('#ag-bat .ag-bar i').style.width"), "50%")
+        self.assertEqual(self.pg.evaluate("document.querySelector('#ag-bat .now-bar i').style.width"), "50%")
 
     def test_cada_desenho(self):
         def vis(which, *rows, **k):
@@ -66,9 +66,9 @@ class OnBoards(Drawings):
         self.assertEqual(vis("barras", {"nome": "Quarto"}), "Quadro Quarto", "sem número, sem barra")
         # o estado: o alerta pelas palavras, o seguro em verde, o resto na cor do app
         vis("estado", {"nome": "Portão", "valor": "aberto"}, {"nome": "Porta", "valor": "trancada"}, {"nome": "Sala", "valor": ""}, {"nome": "Resumo", "valor": "1 aberta", "destaque": True})
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#ag-v .vis-est li')].map(x => x.className)"), ["alerta", "ok", ""])
-        self.assertEqual(self.pg.evaluate("document.querySelector('#ag-v .vis-hero').className"), "vis-hero alerta")
-        for value, class_name in (("Nenhuma aberta", "vis-hero so"), ("2 abertas", "vis-hero so alerta")):
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#ag-v .vis-estimate li')].map(x => x.className)"), ["warning", "ok", ""])
+        self.assertEqual(self.pg.evaluate("document.querySelector('#ag-v .vis-hero').className"), "vis-hero warning")
+        for value, class_name in (("Nenhuma aberta", "vis-hero only"), ("2 abertas", "vis-hero only warning")):
             vis("estado", {"nome": "Portas", "valor": value, "destaque": True})
             self.assertEqual(self.pg.evaluate("document.querySelector('#ag-v .vis-hero').className"), class_name, value)
         self.assertIn("8h30 Dentista Rua das Flores", vis("agenda", {"nome": "Dentista", "valor": "às 8h30 · Rua das Flores", "tom": "hoje"}, {"nome": "Aniversário"}))
@@ -100,7 +100,7 @@ class OfHome(Drawings):
     def test_os_graficos_da_casa_com_pouco(self):
         done_list = lambda n: [{"id": "feitas_30_dias", "valor": n}]  # noqa: E731
         self.assertEqual(self.home({"id": "carga_por_pessoa", "pessoas": [{"nome": "Ana", "numeros": done_list(0), "atrasadas": 2}, {"nome": "Beto", "numeros": [], "texto": "nada feito"}]}), "Gráfico Ana Beto nada feito")
-        self.assertEqual(self.pg.evaluate("[document.querySelectorAll('.cg-pessoas li.ruim').length, document.querySelectorAll('.cg-pessoas .cg-bar').length]"), [1, 0], "ninguém fez nada: sem barra")
+        self.assertEqual(self.pg.evaluate("[document.querySelectorAll('.chart-people li.ruim').length, document.querySelectorAll('.chart-people .chart-bar').length]"), [1, 0], "ninguém fez nada: sem barra")
         self.assertIn("Uma coisa piorou. Contas GerencIA 2 → 5", self.home({"id": "o_que_piorou", "frase": "Uma coisa piorou.", "linhas": [{"titulo": "Contas", "nome": "GerencIA", "antes": 2, "agora": 5}]}))
         self.assertEqual(self.home({"id": "o_que_piorou", "linhas": []}), "Gráfico")
         self.assertIn("R$ 0 de R$ 0 · EconomIA: R$ 90", self.home({"id": "orcamento_realizado", "linhas": [{"titulo": "Mercado", "realizado": 0, "orcamento": 0, "texto_realizado": "R$ 0", "texto_orcamento": "R$ 0", "outros": [{"nome": "EconomIA", "valor": "R$ 90"}]}]}))
@@ -120,10 +120,10 @@ class OfHome(Drawings):
 
     def test_a_ordem_dos_cartoes(self):
         # abrindo, e com um cartão só (sem a alça de arrastar)
-        self.assertIn("Abrindo…", self.drawing("S.tela = 'agora'; S.ag = null; S.janela = 'gr-ordem'; e.graficos = undefined; e.apps = [];", "#janela"))
-        self.assertIn("Abrindo…", self.drawing("S.tela = 'relatorio'; S.rel.dados = null; S.janela = 'rel-ordem'; e.relatorio = undefined;", "#janela"))
-        self.drawing(APPS + "S.tela = 'agora'; S.casaG = []; e.quadro.listas = []; S.ag = { apps: [], em_dia: [], sem_resposta: 'O GerencIA não respondeu.', paginas: [] }; S.janela = 'gr-ordem';", "#janela")
-        self.assertEqual(self.pg.evaluate("[document.querySelectorAll('#janela .gr-linha').length, document.querySelectorAll('#janela .grip').length]"), [1, 0])
+        self.assertIn("Abrindo…", self.drawing("S.tela = 'agora'; S.ag = null; S.janela = 'gr-ordem'; e.graficos = undefined; e.apps = [];", "#window"))
+        self.assertIn("Abrindo…", self.drawing("S.tela = 'relatorio'; S.rel.dados = null; S.janela = 'rel-ordem'; e.relatorio = undefined;", "#window"))
+        self.drawing(APPS + "S.tela = 'agora'; S.casaG = []; e.quadro.listas = []; S.ag = { apps: [], em_dia: [], sem_resposta: 'O GerencIA não respondeu.', paginas: [] }; S.janela = 'gr-ordem';", "#window")
+        self.assertEqual(self.pg.evaluate("[document.querySelectorAll('#window .charts-line').length, document.querySelectorAll('#window .grip').length]"), [1, 0])
         self.drawing("S.tela = ''; S.janela = null;")
 
     def test_arrastar_guarda_tambem_quem_nao_esta_na_janela(self):
@@ -131,9 +131,9 @@ class OfHome(Drawings):
         did_send = self.sent_items("**/api/config", {})
         self.drawing("""S.tela = 'agora'; e.apps = [{ app: 'gerencia', nome: 'GerencIA' }]; e.graficos = { ordem: ['casa:saude_da_casa', 'cotas', 'q:apagado', 'q:b', 'q:a'], ocultos: [] };
             e.quadro.listas = [{ id: 'a', nome: 'Um', ligada: true, sensores: [] }, { id: 'b', nome: 'Dois', ligada: true, sensores: [] }]; S.casaG = []; S.agEm = Date.now();
-            S.ag = { apps: [], em_dia: [], paginas: [] }; S.janela = 'gr-ordem';""", "#janela")
-        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#janela .gr-linha')].map(l => l.dataset.cartao)"), ["q:b", "q:a"])
-        self.drag('#janela .gr-linha[data-cartao="q:a"] .grip', '#janela .gr-linha[data-cartao="q:b"]')
+            S.ag = { apps: [], em_dia: [], paginas: [] }; S.janela = 'gr-ordem';""", "#window")
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('#window .charts-line')].map(l => l.dataset.cartao)"), ["q:b", "q:a"])
+        self.drag('#window .charts-line[data-cartao="q:a"] .grip', '#window .charts-line[data-cartao="q:b"]')
         self.when(lambda: did_send)
         self.assertEqual(did_send, [{"graficos_ordem": ["casa:saude_da_casa", "cotas", "q:a", "q:b"]}])
 
@@ -174,8 +174,8 @@ class ReportAndYear(Screens):
         """No Relatório, o porquê fica depois dos cartões, com o Tentar de novo."""
         self.publish_app()
         self.open_(before=lambda pg: self.fail_now("**/api/casa/graficos**", "A casa não respondeu.", pg=pg))
-        self.pg.click('.cab-bts [data-a="mais"]')
-        self.pg.click('.mais-menu [data-a="tela-relatorio"]')
+        self.pg.click('.header-bts [data-a="mais"]')
+        self.pg.click('.more-list [data-a="tela-relatorio"]')
         self.sees("#app", "Não consegui ler os gráficos da casa. A casa não respondeu.", "Tentar de novo")
 
     def test_o_ano_da_casa(self):
@@ -194,12 +194,12 @@ class ReportAndYear(Screens):
         requests = []
         self.pg.on("request", lambda r: requests.append(r.url) if "/api/ano?" in r.url else None)
         self.pg.reload()
-        self.pg.click('.cab-bts [data-a="mais"]')
+        self.pg.click('.header-bts [data-a="mais"]')
         self.pg.click('[data-a="tela-ano"]')
         self.pg.wait_for_function("window.CORRERIA_TESTE.S.ano.dados && !window.CORRERIA_TESTE.S.ano.lendo")
-        self.pg.click('.cab-tela [data-a="voltar"]')
-        self.pg.click('.mais-menu [data-a="tela-ano"]')
-        self.pg.wait_for_selector(".rel-cab")
+        self.pg.click('.header-screen [data-a="voltar"]')
+        self.pg.click('.more-list [data-a="tela-ano"]')
+        self.pg.wait_for_selector(".report-header")
         self.assertEqual(len(requests), 1)
 
 

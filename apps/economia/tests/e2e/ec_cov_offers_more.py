@@ -25,12 +25,12 @@ CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "usar_ia": True, "i
        "cupons_meus": [{"rede": "merc-azul", "beneficio": "Frete grátis de exemplo", "produto": "Arroz", "valido_ate": D(3)},
                        {"rede": "merc-azul", "beneficio": "Brinde de exemplo", "valido_ate": D(-1)}]}
 
-# toca no botão de ação de uma oferta (no #deals ou no #dealsInat) e devolve o aviso
+# toca no botão de ação de uma oferta (no #deals ou no #deals-inactive) e devolve o aviso
 ACTION = """() => { window.acao = async (attrs, raiz = 'deals', ms = 120) => {
   const t = document.getElementById('toast'); await quieto(); t.hidden = true; t.textContent = '';
   const b = document.createElement('button'); b.type = 'button'; Object.entries(attrs).forEach(([k, v]) => b.setAttribute(k, v));
   document.getElementById(raiz).appendChild(b); b.click(); await dorme(ms); await quieto(); return t.hidden ? '' : t.textContent.trim(); };
-  window.vazio = () => (document.querySelector('#deals .empty, #deals .busca-nada p') || {}).textContent || '';
+  window.vazio = () => (document.querySelector('#deals .empty, #deals .search-nothing p') || {}).textContent || '';
   return true; }"""
 
 # o fetch do api/comparar troca pelo pedido: {ok, j} ou 'cai'
@@ -56,16 +56,16 @@ async def main():
 
             # -- o resumo: o cupom em reais; o Destaque com um filtro e uma busca
             r = await pg.evaluate("""async () => { const T = ECO_T; T.renderScreenOffers();
-              const s = document.getElementById('sumCupomS').textContent;
-              T.filterSel = 'merc-verde'; T.OF_SEARCH = 'bisc'; document.getElementById('ofBusca').value = 'bisc'; T.renderDeals();
+              const s = document.getElementById('sum-coupon-s').textContent;
+              T.filterSel = 'merc-verde'; T.OF_SEARCH = 'bisc'; document.getElementById('of-search').value = 'bisc'; T.renderDeals();
               document.getElementById('factTop').click(); await dorme(50);
-              return [s, T.filterSel, T.OF_SEARCH, document.getElementById('ofBusca').value]; }""")
+              return [s, T.filterSel, T.OF_SEARCH, document.getElementById('of-search').value]; }""")
             check(r[0].startswith("Mercado Azul · R$ 10 de desconto · vence em") and r[1:] == ["todas", "", ""], f"o resumo e o Destaque ({r})")
             await pg.evaluate("""() => { const T = ECO_T, t0 = T.TOP_ID; T.TOP_ID = null; document.getElementById('factTop').click(); T.TOP_ID = 'nao-existe';
               document.getElementById('factTop').click(); T.TOP_ID = t0; return true; }""")
 
             # -- as ofertas vazias
-            r = await pg.evaluate("""async () => { const T = ECO_T, b = document.getElementById('ofBusca'), r = [];
+            r = await pg.evaluate("""async () => { const T = ECO_T, b = document.getElementById('of-search'), r = [];
               b.value = 'nada disso'; b.dispatchEvent(new Event('input', {bubbles: true})); await dorme(30); r.push(vazio());
               b.value = ''; b.dispatchEvent(new Event('input', {bubbles: true}));
               T.G['merc-cinza'].nota = 'O Mercado Cinza não tem ofertas de exemplo.'; T.filterSel = 'merc-cinza'; T.renderDeals(); r.push(vazio());
@@ -82,18 +82,18 @@ async def main():
               await acao({'data-act': 'menu', 'data-id': id}); r.push(T.openMenu === id);
               await acao({'data-act': 'menu', 'data-id': id}); r.push(T.openMenu);
               await acao({'data-act': 'menu', 'data-id': id}); await acao({'data-act': 'fechar'}); r.push(T.openMenu);
-              await acao({'data-act': 'menu', 'data-id': id}); await acao({'data-act': 'termo', 'data-id': id}); r.push(!!document.getElementById('termoIn'));
-              const f = document.querySelector('#deals .termo-form');
-              document.getElementById('termoIn').value = ' '; f.requestSubmit(); await dorme(80); await quieto(); r.push(document.getElementById('toast').textContent);
-              document.getElementById('termoIn').value = 'Café'; f.requestSubmit(); await dorme(80); await quieto(); r.push(document.getElementById('toast').textContent, T.state.perfil.nunca_produtos.slice());
-              r.push(await acao({'data-act': 'mostrar', 'data-termo': 'café'}, 'dealsInat'), T.state.perfil.nunca_produtos.length);
-              const o = document.createElement('form'); o.className = 'outro'; document.getElementById('deals').appendChild(o); o.addEventListener('submit', (e) => e.preventDefault()); o.requestSubmit();
+              await acao({'data-act': 'menu', 'data-id': id}); await acao({'data-act': 'termo', 'data-id': id}); r.push(!!document.getElementById('term-in'));
+              const f = document.querySelector('#deals .term-form');
+              document.getElementById('term-in').value = ' '; f.requestSubmit(); await dorme(80); await quieto(); r.push(document.getElementById('toast').textContent);
+              document.getElementById('term-in').value = 'Café'; f.requestSubmit(); await dorme(80); await quieto(); r.push(document.getElementById('toast').textContent, T.state.perfil.nunca_produtos.slice());
+              r.push(await acao({'data-act': 'mostrar', 'data-termo': 'café'}, 'deals-inactive'), T.state.perfil.nunca_produtos.length);
+              const o = document.createElement('form'); o.className = 'other'; document.getElementById('deals').appendChild(o); o.addEventListener('submit', (e) => e.preventDefault()); o.requestSubmit();
               r.push(await acao({'data-act': 'avaliar', 'data-id': 'nao-existe'}));
               r.push(await acao({'data-act': 'esconder', 'data-id': id}), T.state.ocultas.indexOf(id) >= 0);
-              r.push(await acao({'data-act': 'mostrar', 'data-id': id}, 'dealsInat'), T.state.ocultas.indexOf(id) >= 0);
+              r.push(await acao({'data-act': 'mostrar', 'data-id': id}, 'deals-inactive'), T.state.ocultas.indexOf(id) >= 0);
               r.push(await acao({'data-act': 'nunca', 'data-tag': 'doces'}), T.state.perfil.nunca.indexOf('doces') >= 0);
               await acao({'data-act': 'nunca', 'data-tag': 'doces'}); r.push(T.state.perfil.nunca.filter((x) => x === 'doces').length);
-              r.push(await acao({'data-act': 'mostrar', 'data-tag': 'doces'}, 'dealsInat'), T.state.perfil.nunca.indexOf('doces'));
+              r.push(await acao({'data-act': 'mostrar', 'data-tag': 'doces'}, 'deals-inactive'), T.state.perfil.nunca.indexOf('doces'));
               await acao({'data-act': 'perfil'}); r.push(T.ui.view + '/' + T.ui.maisTela + '/' + T.ui.maisAba);
               T.goTo('ofertas'); return r; }""")
             check(r[:4] == [True, None, None, True], f"abrir, fechar e o Nunca com uma palavra ({r[:4]})")
@@ -121,7 +121,7 @@ async def main():
             # -- os cupons: o seu (com o produto), o vencido e o Copiar sem a área de transferência
             r = await pg.evaluate("""async () => { const T = ECO_T; T.renderCoupons();
               const tk = [...document.querySelectorAll('#tickets .ticket')].map((x) => x.textContent.replace(/\\u00a0/g, ' '));
-              const inat = document.getElementById('ticketsInat').textContent;
+              const inat = document.getElementById('tickets-inactive').textContent;
               Object.defineProperty(navigator, 'clipboard', {value: {writeText: () => { throw new Error('sem'); }}, configurable: true});
               const c = document.querySelector('#tickets .copy'); c.click(); await dorme(30); const a = c.textContent;
               Object.defineProperty(navigator, 'clipboard', {value: {writeText: () => Promise.reject(new Error('não'))}, configurable: true});

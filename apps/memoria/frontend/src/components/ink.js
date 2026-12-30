@@ -427,7 +427,7 @@ export const InkMixin = (Base) => class extends Base {
   }
 
   _editFromView(e, page) {
-    if (e.target.closest && e.target.closest("a, .chk, .foto-folha")) return;
+    if (e.target.closest && e.target.closest("a, .chk, .photo-dialog")) return;
     if (this._fullOn()) return; // Tela cheia: only reading
     const abs = this._offsetAt(e, page);
     const tas = [...this.renderRoot.querySelectorAll(".pad textarea.ink")];

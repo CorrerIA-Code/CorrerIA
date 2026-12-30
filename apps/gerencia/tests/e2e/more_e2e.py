@@ -29,7 +29,7 @@ def full_screen(pg, name):
     pg.screenshot(path=f'{SP}/shots/{name}.png')
     pg.set_viewport_size({'width':396,'height':860}); pg.wait_for_timeout(100)
 def no_menu(pg):
-    return (pg.inner_text('.cab h1'), pg.locator('#app .menu-list').count(), pg.evaluate('!!(history.state && history.state.tela)'))
+    return (pg.inner_text('.header h1'), pg.locator('#app .menu-list').count(), pg.evaluate('!!(history.state && history.state.tela)'))
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':396,'height':860}, device_scale_factor=2, color_scheme='dark', extra_http_headers={'X-Remote-User-Display-Name': 'Ana Souza'}); pg.set_default_timeout(8000)
     pg.on('pageerror', lambda e: errors.append('PAGEERROR '+str(e)))
@@ -40,24 +40,24 @@ with sync_playwright() as p:
     # uma leitura por IA para ter uso
     pg.click('#nav [data-a="novo"]'); pg.wait_for_timeout(300); pg.click('.op[data-a="ia"]'); pg.wait_for_timeout(400)
     pg.fill('[data-ias="texto"]', 'gastei 50 no mercado'); pg.click('[data-a="ia-ler"]'); pg.wait_for_timeout(2500)
-    pg.click('.folha-cab [data-a="fechar"]'); pg.wait_for_timeout(400)
+    pg.click('.dialog-header [data-a="fechar"]'); pg.wait_for_timeout(400)
     # o menu
     pg.click('#nav [data-v="mais"]'); pg.wait_for_timeout(800)
     is_equal(pg.locator('#app .menu-row b').all_inner_texts(), ROWS, 'Mais: as linhas do menu, Configurações e Sobre por último')
     is_equal(pg.locator('#nav [aria-current="page"]').get_attribute('data-v'), 'mais', 'Mais marcado embaixo')
-    is_equal((pg.locator('#app .uplink').count(), pg.locator('#app .mais-abas').count()), (0, 0), 'no menu, sem ‹ Mais e sem abas')
+    is_equal((pg.locator('#app .uplink').count(), pg.locator('#app .more-tab-row').count()), (0, 0), 'no menu, sem ‹ Mais e sem abas')
     full_screen(pg, 'm0-menu-escuro')
     # cada linha abre a sua tela
     for i, (screen, (title, sections)) in enumerate(SCREEN_LIST.items(), 1):
         pg.click(f'#app .menu-row[data-v="{screen}"]'); pg.wait_for_timeout(800)
-        is_equal((pg.inner_text('.cab h1'), pg.inner_text('#app .uplink').strip()), (title, 'Mais'), f'{title}: o título e ‹ Mais no alto')
+        is_equal((pg.inner_text('.header h1'), pg.inner_text('#app .uplink').strip()), (title, 'Mais'), f'{title}: o título e ‹ Mais no alto')
         is_equal(pg.locator('#nav [aria-current="page"]').get_attribute('data-v'), 'mais', f'{title}: Mais continua marcado')
-        is_equal(pg.locator('.mais-painel .mais-head h2').all_inner_texts(), sections, f'Mais › {title}: as seções')
+        is_equal(pg.locator('.more-panel .more-head h2').all_inner_texts(), sections, f'Mais › {title}: as seções')
         # A linha embaixo do título saiu (só aparece sem o Banco Central) 1.111.0: a linha embaixo do título saiu; nas telas do Mais, nem a do Banco
         # Central (o Invest diz no cartão dos índices)
-        is_equal(pg.locator('.cab .sync').count(), 0, f'{title}: sem a linha embaixo do título')
+        is_equal(pg.locator('.header .sync').count(), 0, f'{title}: sem a linha embaixo do título')
         if screen == 'bancos':
-            is_equal(pg.locator('#bancos .banco-row').count(), len(d0['bancos']), 'Bancos: um por linha')
+            is_equal(pg.locator('#bancos .bank-row').count(), len(d0['bancos']), 'Bancos: um por linha')
         full_screen(pg, f'm{i}-{title}')
         if i % 2:
             pg.go_back(); pg.wait_for_timeout(500)
@@ -67,20 +67,20 @@ with sync_playwright() as p:
             is_equal(no_menu(pg), ('Mais', 1, False), f'{title}: ‹ Mais volta ao menu')
     # Configurações em abas
     pg.click('#app .menu-row[data-v="config"]'); pg.wait_for_timeout(800)
-    is_equal(pg.inner_text('.cab h1'), 'Configurações', 'Configurações: o título')
-    tabs=pg.locator('.mais-abas button'); n=tabs.count()
+    is_equal(pg.inner_text('.header h1'), 'Configurações', 'Configurações: o título')
+    tabs=pg.locator('.more-tab-row button'); n=tabs.count()
     is_equal([tabs.nth(i).inner_text().strip() for i in range(n)], list(TABS), 'Configurações: as abas')
     for i in range(n):
         tabs.nth(i).click(); pg.wait_for_timeout(900)
         name=tabs.nth(i).inner_text().strip()
         if name=='Dados':
             pg.click('[data-a="backup"]'); pg.wait_for_timeout(900)
-            is_equal(pg.inner_text('#versoes .painel-lead'), 'O GerencIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.', 'Dados: quando as versões anteriores são guardadas')
+            is_equal(pg.inner_text('#versoes .panel-intro'), 'O GerencIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.', 'Dados: quando as versões anteriores são guardadas')
             yes(len(get('api/backups')['backups']) >= 1, 'Dados: Criar backup grava o .zip na pasta share', get('api/backups'))
         full_screen(pg, f'm{4+i}-Config-{name}')
-        is_equal(pg.locator('.mais-painel .mais-head h2').all_inner_texts(), TABS.get(name), f'Mais › Configurações › {name}: as seções')
+        is_equal(pg.locator('.more-panel .more-head h2').all_inner_texts(), TABS.get(name), f'Mais › Configurações › {name}: as seções')
         if name == 'Integrações':
-            is_equal(pg.locator('.cab .sync').count(), 0, 'Integrações: sem a linha embaixo do título (1.111.0)')
+            is_equal(pg.locator('.header .sync').count(), 0, 'Integrações: sem a linha embaixo do título (1.111.0)')
     # tema claro: o menu e Configurações
     pg.emulate_media(color_scheme='light'); pg.wait_for_timeout(300)
     tabs.nth(0).click(); pg.wait_for_timeout(600)
@@ -100,7 +100,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({'width':396,'height':860}); pg.wait_for_timeout(200)
     # desligar IA
     pg.click('#app .menu-row[data-v="config"]'); pg.wait_for_timeout(500)
-    pg.click('.mais-abas [data-v="integracoes"]'); pg.wait_for_timeout(600)
+    pg.click('.more-tab-row [data-v="integracoes"]'); pg.wait_for_timeout(600)
     yes(pg.locator('#uso-ia').count() == 1, 'com a IA ligada, o Uso da IA aparece')
     pg.click('#ia [data-a="ajuste"][data-k="ia"]'); pg.wait_for_timeout(1000)
     is_equal(st()['ajustes'].get('ia'), False, 'Usar IA desligado e salvo')
@@ -108,9 +108,9 @@ with sync_playwright() as p:
     pg.click('#nav [data-v="inicio"]'); pg.wait_for_timeout(500)
     pg.click('#nav [data-a="novo"]'); pg.wait_for_timeout(300)
     is_equal(pg.locator('.op[data-a="ia"]').is_visible() if pg.locator('.op[data-a="ia"]').count() else False, False, 'desligada: sem Ler com IA no Adicionar')
-    pg.click('.escolhas [data-a="lanc-novo"][data-v="despesa"]'); pg.wait_for_timeout(300)
+    pg.click('.choices [data-a="lanc-novo"][data-v="despesa"]'); pg.wait_for_timeout(300)
     is_equal(pg.locator('.imp-tile').count(), 0, 'desligada: sem os quadrinhos de IA na Nova despesa')
-    pg.click('.folha-cab [data-a="fechar"]'); pg.wait_for_timeout(400)
+    pg.click('.dialog-header [data-a="fechar"]'); pg.wait_for_timeout(400)
     r=urllib.request.Request(B+'api/ia/ler', data=json.dumps({'modo':'caixa','texto':'x'}).encode(), method='POST', headers={'Content-Type':'application/json'})
     try: urllib.request.urlopen(r); is_equal('aceitou', 'recusou', 'desligada: o servidor recusa a leitura por IA')
     except urllib.error.HTTPError as e: is_equal((e.code, json.loads(e.read())['erro']), (400, 'A IA está desligada. Para usar, ligue em Mais › Configurações › Integrações.'), 'desligada: o servidor recusa a leitura por IA')
@@ -119,7 +119,7 @@ with sync_playwright() as p:
     pg.locator('#inv-carteira').scroll_into_view_if_needed(); pg.wait_for_timeout(300)
     is_equal(pg.locator('#q').is_visible(), True, 'Carteira: a busca à mostra')
     pg.fill('#q','tesouro'); pg.wait_for_timeout(400)
-    is_equal(sorted(pg.locator('.inv .inv-nome').all_inner_texts()), sorted(i['nome'] for i in d0['investimentos'] if 'tesouro' in i['nome'].lower()), 'busca: os Tesouros')
+    is_equal(sorted(pg.locator('.invest .invest-name').all_inner_texts()), sorted(i['nome'] for i in d0['investimentos'] if 'tesouro' in i['nome'].lower()), 'busca: os Tesouros')
     is_equal(pg.locator('[data-a="busca-limpar"]').count(), 1, 'com o botão de limpar')
     pg.screenshot(path=f'{SP}/shots/m-busca.png')
     print('ERROS', errors); b.close()

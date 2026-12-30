@@ -31,7 +31,7 @@ SCREEN_LIST = [("Agora", goes("/agora")), ("Catálogo", goes("/minhas-listas")),
          ("Listas", goes("/listas")), ("Repetições", goes("/repeticoes")), ("Integrações", goes("/config")), ("Opções", goes("/config/opcoes")), ("Aparência", goes("/config/aparencia")), ("Dados", goes("/config/dados")), ("Sobre", goes("/sobre")),
          ("Adicionar", opens("el._openAdd('todo.casa');")), ("Nova lista", opens("el._newList();")), ("a tarefa", lambda pg: (pg.evaluate(goes("/lista/todo.casa")), pg.locator("resolvia-panel .item .it-text").first.click())), ("Conversa", opens("el._openChat();"))]
 try:
-    errors = Ruler(f"http://127.0.0.1:{APP_PORT}/", SCREEN_LIST, is_ready="resolvia-panel .page-title", outside=["Ana", "Beto", "Casa"], before=before, accepted=[(r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")]).measure()
+    errors = Ruler(f"http://127.0.0.1:{APP_PORT}/", SCREEN_LIST, is_ready="resolvia-panel .page-title", outside=["Ana", "Beto", "Casa"], before=before, accepted=[(r"^toque: .*usage-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")]).measure()
 finally:
     for x in (app, fake): x.terminate()
 for e in errors: print("FAIL " + e)

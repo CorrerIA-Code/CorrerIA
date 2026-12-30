@@ -81,11 +81,11 @@ async def main():
                 check(await a.locator(".full-top").count() == 0, f"{tag}: sem o botão Tela cheia")
                 await ctx.close(); continue
             await a.locator(".full-top").click(); await A.wait_for_timeout(700)  # No alto, com as ações
-            memo, tcol, rest = a.locator(".pn-cols.three > .full-memo"), a.locator(".pn-cols > .pn-time"), a.locator(".pn-cols > .pn-day")
+            memo, tcol, rest = a.locator(".wall-cols.three > .full-memo"), a.locator(".wall-cols > .wall-time"), a.locator(".wall-cols > .wall-day")
             check(await memo.count() == 1 and await tcol.count() == 1 and await rest.count() == 1 and await a.locator(".panel.memo").count() == 1, f"{tag}: as três colunas do painel (a folha uma vez só)")
-            first = await tcol.evaluate("(el) => { const c = [...el.children].find((x) => x.matches('.hero-ev, .panel, .pn-now')); return c ? c.className : ''; }")
-            now = await tcol.locator(".pn-now").count()
-            check(("pn-now" if now else "hero-ev") in first, f"{tag}: {'o Acontecendo agora' if now else 'o A seguir'} é a primeira coisa ({first})")
+            first = await tcol.evaluate("(el) => { const c = [...el.children].find((x) => x.matches('.hero-ev, .panel, .wall-now')); return c ? c.className : ''; }")
+            now = await tcol.locator(".wall-now").count()
+            check(("wall-now" if now else "hero-ev") in first, f"{tag}: {'o Acontecendo agora' if now else 'o A seguir'} é a primeira coisa ({first})")
             check(await a.locator(".memo-more").count() == 0 and "Comprar pão integral e frutas." in await memo.inner_text(), f"{tag}: a folha inteira, sem o Ver mais")
             check(await memo.locator(".sec-head").count() == 0 and "MemorIA" not in await memo.inner_text(), f"{tag}: só a folha, sem o cabeçalho MemorIA")
             green = await a.evaluate("(el) => { const f = el.renderRoot.querySelector('.full-memo .memo-ink .fmt.c-verde.big'); return f ? [f.textContent, getComputedStyle(f).color] : null; }")
@@ -100,7 +100,7 @@ async def main():
             check(await pl.count() == 1 and kids[-1] == "placar-agora" and await rest.locator(":scope > #placar-agora").count() == 0, f"{tag}: o placar embaixo do Depois ({kids})")
             pt = await pl.inner_text()
             # O completo, com o duelo (o compacto fica só no CorrerIA)
-            check("Davi" in pt and "Aurora" in pt and await pl.locator(".duel .duel-side").count() == 2 and await a.locator("#placar-agora.compacto").count() == 0, f"{tag}: o placar completo, com o duelo")
+            check("Davi" in pt and "Aurora" in pt and await pl.locator(".duel .duel-side").count() == 2 and await a.locator("#placar-agora.is-compact").count() == 0, f"{tag}: o placar completo, com o duelo")
             tasks = await a.locator("#tarefas-do-dia").inner_text()
             check(await a.locator("#gerencia-avisos").count() == 0 and tasks.lower().startswith("tarefas do dia") and "Sem prazo" not in tasks and "Café" not in tasks and "Das listas do ResolvIA" not in tasks,
                   f"{tag}: sem os Avisos do GerencIA e sem as tarefas sem prazo")
@@ -139,14 +139,14 @@ async def main():
                 await A.keyboard.press("ArrowLeft"); await A.wait_for_timeout(300)
             if w == 1280 and scheme == "light":
                 # as Tarefas do dia descem dentro do card; a folha, o A seguir e o placar ficam onde estão
-                tops0 = [(await x.bounding_box())["y"] for x in (memo, pl, a.locator(".pn-time > .hero-ev"))]
+                tops0 = [(await x.bounding_box())["y"] for x in (memo, pl, a.locator(".wall-time > .hero-ev"))]
                 scrolled = await A.evaluate("() => { const r = document.querySelector('cronologia-app').shadowRoot.querySelector('#tarefas-do-dia'); r.scrollTop = 400; return r.scrollTop; }")
                 await A.wait_for_timeout(300)
-                tops1 = [(await x.bounding_box())["y"] for x in (memo, pl, a.locator(".pn-time > .hero-ev"))]
+                tops1 = [(await x.bounding_box())["y"] for x in (memo, pl, a.locator(".wall-time > .hero-ev"))]
                 check(scrolled > 100 and all(abs(x - y) < 1 for x, y in zip(tops0, tops1)), f"{tag}: descendo as tarefas, o resto fica parado ({tops0} → {tops1}, rolou {scrolled})")
             # Muitos na mesma hora: o A seguir cede o lugar (o alto dele fica, a lista rola dentro) e o placar continua à vista
             await A.evaluate(MANY); await A.wait_for_timeout(500)
-            hero = a.locator(".pn-time > .hero-ev.many")
+            hero = a.locator(".wall-time > .hero-ev.many")
             if await hero.count():
                 hb, pb2 = await hero.bounding_box(), await pl.bounding_box()
                 lst = await hero.evaluate("(el) => { const l = el.querySelector('.tk-list'); const r = l.firstElementChild; return [l.children.length, l.scrollHeight - l.clientHeight, getComputedStyle(l).overflowY, r ? r.scrollHeight - r.clientHeight : -1]; }")
@@ -195,8 +195,8 @@ async def main():
         await A.evaluate("() => document.querySelector('cronologia-app')._loadMemoria(true)"); await A.wait_for_timeout(600)  # past the cache of the server
         await a.locator(".full-top").click(); await A.wait_for_timeout(600)
         await A.evaluate("() => document.querySelector('cronologia-app')._loadMemoria(true)"); await A.wait_for_timeout(600)  # the Tela cheia asks apart (proximos)
-        check(await A.evaluate(FULL) and await a.locator(".pn-cols.two").count() == 1 and await a.locator(".full-memo").count() == 0, "sem folha agora: as duas colunas do painel")
-        check(await a.locator(".pn-time > #placar-agora").count() == 1, "sem folha agora: o placar embaixo do Depois")
+        check(await A.evaluate(FULL) and await a.locator(".wall-cols.two").count() == 1 and await a.locator(".full-memo").count() == 0, "sem folha agora: as duas colunas do painel")
+        check(await a.locator(".wall-time > #placar-agora").count() == 1, "sem folha agora: o placar embaixo do Depois")
         await A.screenshot(path=f"{SP}/shots/crcheiamemo-sem-folha.png")
         await ctx.close()
         # ?painel=1, o painel dentro do CorrerIA: já abre na tela cheia, em qualquer largura, sem o botão de sair
@@ -208,7 +208,7 @@ async def main():
             A.on("pageerror", lambda e: errs.append(str(e)))
             await A.goto(URL + "?painel=1"); await A.wait_for_timeout(2000)
             a = A.locator("cronologia-app")
-            check(await A.evaluate(FULL) and await a.locator(".pn-cols").count() == 1 and await a.locator("#tarefas-do-dia").count() == 1, f"?painel=1 em {w} px: já na tela cheia, com o painel")
+            check(await A.evaluate(FULL) and await a.locator(".wall-cols").count() == 1 and await a.locator("#tarefas-do-dia").count() == 1, f"?painel=1 em {w} px: já na tela cheia, com o painel")
             # O Anotações (.memo-btn) fica também no painel; o Sair da tela cheia, não
             check(await a.locator(".full-btn:not(.memo-btn)").count() == 0 and await a.locator(".full-clock").count() == 1 and await a.locator("nav").is_hidden(), f"?painel=1 em {w} px: o relógio, sem o botão de sair e sem a barra")
             await A.keyboard.press("Escape"); await A.wait_for_timeout(300)
@@ -246,14 +246,14 @@ async def main():
         memo_box = await a.locator(".full-memo").bounding_box() if await a.locator(".full-memo").count() else None
         await A.evaluate("postMessage({conversa: {aberta: true, novidade: true}}, location.origin)"); await A.wait_for_timeout(400)
         cls = await conv.get_attribute("class")
-        check("on" in cls.split() and "novo" in cls.split() and await conv.get_attribute("aria-pressed") == "true", f"aberta e com resposta nova: o botão marcado, com o ponto ({cls})")
-        lug, slot = await A.evaluate("window.__lugar"), await a.locator("#lugar-conversa").bounding_box()
+        check("on" in cls.split() and "is-new" in cls.split() and await conv.get_attribute("aria-pressed") == "true", f"aberta e com resposta nova: o botão marcado, com o ponto ({cls})")
+        lug, slot = await A.evaluate("window.__lugar"), await a.locator("#place-conversation").bounding_box()
         check(await a.locator(".full-memo").count() == 0 and slot is not None, "a Conversa aberta: a folha sai e fica o lugar dela")
         check(lug and abs(lug["x"] - slot["x"]) <= 1 and abs(lug["w"] - slot["width"]) <= 1 and lug["h"] > 300, f"o lugar vai para a página em volta ({lug})")
         if memo_box:
             check(abs(slot["x"] - memo_box["x"]) <= 2 and abs(slot["width"] - memo_box["width"]) <= 2, f"no mesmo lugar da folha ({slot['x']:.0f}/{memo_box['x']:.0f}, {slot['width']:.0f}/{memo_box['width']:.0f})")
         await A.evaluate("postMessage({conversa: {aberta: false}}, location.origin)"); await A.wait_for_timeout(400)
-        check(await a.locator(".full-memo").count() == (1 if memo_box else 0) and await a.locator("#lugar-conversa").count() == 0 and (await A.evaluate("window.__lugar"))["w"] == 0, "recolhida: a folha volta")
+        check(await a.locator(".full-memo").count() == (1 if memo_box else 0) and await a.locator("#place-conversation").count() == 0 and (await A.evaluate("window.__lugar"))["w"] == 0, "recolhida: a folha volta")
         # O YouTube do CorrerIA 1.120.0: o pronto diz que o painel desenha o botão; ele fica entre as Anotações e o Conversar, o toque manda youtube
         # e, aberto lá, ocupa o lugar da Conversa
         check(is_ready.get("youtube") is True, f"1.193.0: o pronto diz youtube ({is_ready})")
@@ -271,10 +271,10 @@ async def main():
         check(await A.evaluate("window.__msgs.at(-1)") == "youtube" or "youtube" in await A.evaluate("window.__msgs"), "o toque manda youtube")
         await A.evaluate("postMessage({conversa: {aberta: false, youtube: true, youtube_aberto: true}}, location.origin)"); await A.wait_for_timeout(400)
         ytb = a.locator(".brand-head .full-btn", has_text="YouTube")
-        check(await ytb.get_attribute("aria-pressed") == "true" and await a.locator("#lugar-conversa").count() == 1 and (await A.evaluate("window.__lugar"))["w"] > 0, "aberto lá: o botão marcado e o lugar da Conversa para ele")
+        check(await ytb.get_attribute("aria-pressed") == "true" and await a.locator("#place-conversation").count() == 1 and (await A.evaluate("window.__lugar"))["w"] > 0, "aberto lá: o botão marcado e o lugar da Conversa para ele")
         cy = await a.evaluate(YT_COLORS)
         check(cy["yt"] == cy["cheio"], f"1.197.3: aberto, o YouTube cheio na cor do app, como as Anotações e o Conversar abertos ({cy})")
-        # A folha aberta pelo botão Anotações (sem fixar), e o YouTube abrindo lá: a folha fecha, sem o .pn-junto, e o lugar do YouTube é a beirada
+        # A folha aberta pelo botão Anotações (sem fixar), e o YouTube abrindo lá: a folha fecha, sem o .wall-together, e o lugar do YouTube é a beirada
         # inteira da direita, o mesmo da Conversa aberta (o lug de cima)
         await A.evaluate("postMessage({conversa: {aberta: false, youtube: true, youtube_aberto: false}}, location.origin)"); await A.wait_for_timeout(400)
         await a.locator(".brand-head .full-btn", has_text="Anotações").click(); await A.wait_for_timeout(500)
@@ -282,29 +282,29 @@ async def main():
         yt_before = await a.locator(".full-memo").count()
         check(yt_before == 1 and memo_on and not await A.evaluate("localStorage.getItem('cronologia-memo-fixa')"), f"1.197.3: a folha aberta pelo botão Anotações, sem fixar ({yt_before}, {memo_on})")
         await A.evaluate("postMessage({conversa: {aberta: false, youtube: true, youtube_aberto: true}}, location.origin)"); await A.wait_for_timeout(500)
-        lug_yt, slot_yt = await A.evaluate("window.__lugar"), await a.locator("#lugar-conversa").bounding_box()
-        check(await a.locator(".full-memo").count() == 0 and await a.locator(".pn-junto").count() == 0 and slot_yt is not None,
-              f"1.197.3: nada fixado, o YouTube abrindo tira a folha: sem a folha e sem o .pn-junto ({yt_before})")
+        lug_yt, slot_yt = await A.evaluate("window.__lugar"), await a.locator("#place-conversation").bounding_box()
+        check(await a.locator(".full-memo").count() == 0 and await a.locator(".wall-together").count() == 0 and slot_yt is not None,
+              f"1.197.3: nada fixado, o YouTube abrindo tira a folha: sem a folha e sem o .wall-together ({yt_before})")
         check(lug_yt and all(abs(lug_yt[k] - lug[k]) <= 2 for k in ("x", "y", "w", "h")), f"1.197.3: o YouTube na beirada inteira da direita, como a Conversa ({lug_yt} × {lug})")
         await A.screenshot(path=f"{SP}/shots/crmemo-youtube-sem-folha.png")
         await A.evaluate("postMessage({conversa: {aberta: false, youtube: false}}, location.origin)"); await A.wait_for_timeout(400)
-        check(await a.locator(".brand-head .full-btn", has_text="YouTube").count() == 0 and await a.locator("#lugar-conversa").count() == 0, "o YouTube desligado lá: sem o botão")
+        check(await a.locator(".brand-head .full-btn", has_text="YouTube").count() == 0 and await a.locator("#place-conversation").count() == 0, "o YouTube desligado lá: sem o botão")
         # O Quadro de sensores do CorrerIA 1.47.0: um cartão embaixo, na coluna da esquerda, com a lista que ele manda
         check(await a.locator("#quadro").count() == 0, "sem nada mandado, o painel não tem o Quadro")
         await A.evaluate("postMessage({quadro: {titulo: 'Rede', n: 2, de: 3, linhas: [{nome: 'Agora', valor: '1,35 kW', destaque: true}, {nome: 'Roteador Uso do CPU com um nome bem comprido para cortar', valor: '20%'}, {nome: 'Total de clientes', valor: '12'}]}}, location.origin)"); await A.wait_for_timeout(400)
         qd = a.locator("#quadro")
         check(await qd.count() == 1 and "Rede" in await qd.inner_text() and "2 de 3" in await qd.inner_text(), "o Quadro aparece com o nome da lista e qual é")
-        qb, col = await qd.bounding_box(), await a.locator(".pn-col.pn-time").bounding_box()
+        qb, col = await qd.bounding_box(), await a.locator(".wall-col.wall-time").bounding_box()
         # o que a coluna tem antes (o Acontecendo agora, o A seguir) muda com a hora; com ela cheia, o Depois cede o lugar até o
         # mínimo dele e o Quadro fica depois dele, o último da coluna
-        full_screen = await a.locator(".pn-col.pn-time").evaluate("""(c) => {
-            const d = c.querySelector(':scope > .pn-later');
+        full_screen = await a.locator(".wall-col.wall-time").evaluate("""(c) => {
+            const d = c.querySelector(':scope > .wall-later');
             return c.scrollHeight > c.clientHeight + 2 && (!d || d.getBoundingClientRect().height <= parseFloat(getComputedStyle(d).minHeight) + 2);
         }""")
         at_end = abs((qb["y"] + qb["height"]) - (col["y"] + col["height"])) <= 2
         last = await qd.evaluate("(q) => !q.nextElementSibling")
         check(abs(qb["x"] - col["x"]) <= 2 and last and (at_end or full_screen), f"embaixo, na coluna da esquerda ({qb['y'] + qb['height']:.0f}/{col['y'] + col['height']:.0f}{', a coluna cheia' if full_screen else ''})")
-        rows = await A.evaluate("[...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('#quadro .pn-qd > div')].map((d) => [d.querySelector('dt').scrollWidth <= d.clientWidth, d.querySelector('dd').textContent, d.getBoundingClientRect().right])")
+        rows = await A.evaluate("[...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('#quadro .wall-board-tile > div')].map((d) => [d.querySelector('dt').scrollWidth <= d.clientWidth, d.querySelector('dd').textContent, d.getBoundingClientRect().right])")
         check([l[1] for l in rows] == ["1,35 kW", "20%", "12"] and all(l[2] <= qb["x"] + qb["width"] + 1 for l in rows), f"uma linha por sensor, com o valor à direita, nada para fora ({rows})")
         await A.screenshot(path=f"{SP}/shots/crcheiamemo-painel-quadro.png")
         await A.evaluate("postMessage({quadro: null}, location.origin)"); await A.wait_for_timeout(300)
@@ -313,24 +313,24 @@ async def main():
         await A.evaluate("""postMessage({blocos: {esquerda: null, meio: {titulo: 'Energia agora', n: 1, de: 2, linhas: [{nome: 'Agora', valor: '1,29 kW', destaque: true},
             {nome: 'Chuveiro', valor: '1,20 kW', n: 1200}, {nome: 'Geladeira', valor: '92 W', n: 92}]}}}, location.origin)"""); await A.wait_for_timeout(400)
         middle = a.locator("#quadro-meio")
-        day = await a.locator(".pn-col.pn-day").bounding_box()
+        day = await a.locator(".wall-col.wall-day").bounding_box()
         mb = await middle.bounding_box() if await middle.count() else None
         check(mb is not None and abs(mb["x"] - day["x"]) <= 2, "a Energia agora no bloco do meio")
         check(await a.locator("#placar-agora").count() == 0 and await a.locator("#quadro").count() == 0, "o Placar não aparece: não é a vez dele; a esquerda sem nada")
-        bars = await A.evaluate("[...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('#quadro-meio .pn-qd-t > span')].map((s) => Math.round(s.getBoundingClientRect().width / s.parentElement.getBoundingClientRect().width * 100))")
+        bars = await A.evaluate("[...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('#quadro-meio .wall-board-tile-t > span')].map((s) => Math.round(s.getBoundingClientRect().width / s.parentElement.getBoundingClientRect().width * 100))")
         check(bars == [100, 8], f"as barras: o maior inteiro, o outro na proporção ({bars})")
         await A.evaluate("window.__dados = []")
         await middle.locator("[aria-label='Próxima lista']").click(); await A.wait_for_timeout(200)
         check(await A.evaluate("window.__dados.some((d) => d.painel === 'quadro' && d.bloco === 'meio' && d.passo === 1)"), "a seta pede a próxima lista do bloco")
-        check(await middle.get_attribute("class") == "panel pn-quadro dobra", "a seta não fecha o cartão")
+        check(await middle.get_attribute("class") == "panel wall-board fold", "a seta não fecha o cartão")
         # A divisória entre as colunas muda a largura; a de cima do bloco, a altura; o aparelho guarda
-        wid = lambda: A.evaluate("[...document.querySelector('cronologia-app').shadowRoot.querySelector('.pn-cols').children].filter((e) => !e.classList.contains('pn-split')).map((e) => Math.round(e.getBoundingClientRect().width))")
+        wid = lambda: A.evaluate("[...document.querySelector('cronologia-app').shadowRoot.querySelector('.wall-cols').children].filter((e) => !e.classList.contains('wall-split')).map((e) => Math.round(e.getBoundingClientRect().width))")
         before = await wid()
-        sv = await a.locator(".pn-split-v").first.bounding_box()
+        sv = await a.locator(".wall-split-v").first.bounding_box()
         await A.mouse.move(sv["x"] + sv["width"] / 2, sv["y"] + 60); await A.mouse.down(); await A.mouse.move(sv["x"] + sv["width"] / 2 + 100, sv["y"] + 60, steps=5); await A.mouse.up(); await A.wait_for_timeout(300)
         after = await wid()
         check(abs((after[0] - before[0]) - 100) <= 3 and abs((before[1] - after[1]) - 100) <= 3 and (len(before) < 3 or abs(after[2] - before[2]) <= 2), f"a divisória: a coluna da esquerda cresce, a do lado diminui ({before} → {after})")
-        sh = a.locator(".pn-col.pn-day .pn-split-h")
+        sh = a.locator(".wall-col.wall-day .wall-split-h")
         hm0 = (await middle.bounding_box())["height"]
         hb2 = await sh.bounding_box()
         # 60 px para cima a partir de onde pegou (o meio da divisória, que ficou mais alta: medir do topo dava 60 + a metade dela)
@@ -343,18 +343,18 @@ async def main():
         await A.evaluate("""postMessage({blocos: {esquerda: null, meio: {titulo: 'Energia agora', n: 1, de: 2, linhas: [{nome: 'Agora', valor: '1,29 kW', destaque: true},
             {nome: 'Chuveiro', valor: '1,20 kW', n: 1200}, {nome: 'Geladeira', valor: '92 W', n: 92}]}}}, location.origin)"""); await A.wait_for_timeout(400)
         check(abs((await wid())[0] - after[0]) <= 3 and abs((await middle.bounding_box())["height"] - hm1) <= 3, "recarregada, os tamanhos ficam")
-        await a.locator(".pn-split-v").first.dblclick(); await sh.dblclick(); await A.wait_for_timeout(300)
+        await a.locator(".wall-split-v").first.dblclick(); await sh.dblclick(); await A.wait_for_timeout(300)
         check(abs((await wid())[0] - before[0]) <= 3 and await A.evaluate("localStorage.getItem('cronologia-painel-tamanhos')") == "{}", "dois cliques: o tamanho de sempre")
         await A.screenshot(path=f"{SP}/shots/crcheiamemo-painel-blocos.png")
         await middle.screenshot(path=f"{SP}/shots/crcheiamemo-bloco-meio.png")
-        heights = await A.evaluate("[...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('#quadro-meio .pn-qd > .pn-qd-bar')].map((d) => d.getBoundingClientRect().height >= d.querySelector('dd').getBoundingClientRect().height)")
+        heights = await A.evaluate("[...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('#quadro-meio .wall-board-tile > .wall-board-tile-bar')].map((d) => d.getBoundingClientRect().height >= d.querySelector('dd').getBoundingClientRect().height)")
         check(heights == [True, True], f"cada linha com a altura do texto ({heights})")
         # O Tempo do CorrerIA 1.53.0 com cara de previsão
         await A.evaluate("""postMessage({blocos: {meio: null, esquerda: {titulo: 'Tempo', n: 1, de: 1, linhas: [{nome: 'Agora', valor: 'Nublado · 20 °C', destaque: true}],
             tempo: {un: '°C', agora: {cond: 'cloudy', texto: 'Nublado', temp: 20}, dias: [{curto: 'Hoje', cond: 'rainy', texto: 'Chuva', max: 20, min: 18, chuva: 65},
               {curto: 'Dom', cond: 'cloudy', texto: 'Nublado', max: 22, min: 19, chuva: 65}, {curto: 'Seg', cond: 'sunny', texto: 'Sol', max: 24, min: 21, chuva: 15}]}}}}, location.origin)"""); await A.wait_for_timeout(300)
-        tp = a.locator("#quadro.pn-tempo")
-        check(await tp.count() == 1 and await a.locator("#quadro .pn-tp-dias li").count() == 3, "o Tempo como previsão, os dias lado a lado")
+        tp = a.locator("#quadro.wall-weather")
+        check(await tp.count() == 1 and await a.locator("#quadro .wall-tp-days li").count() == 3, "o Tempo como previsão, os dias lado a lado")
         await tp.screenshot(path=f"{SP}/shots/crcheiamemo-tempo.png")
         # Os desenhos próprios do CorrerIA 1.135.0: a marca de ontem dentro da barra (o medidor sozinho não enche a barra toda), a bateria de 0 a 100
         # em vermelho, o nome comprido quebrando a linha (sem «…»), o Tocando agora sem alerta e um só na largura toda; o resumo sozinho que diz que
@@ -363,24 +363,24 @@ async def main():
             {nome: 'Energia', valor: '12 kWh · ontem 16 kWh', n: 12, ref: 16},
             {nome: 'Sensor da porta da cozinha com um nome bem comprido para quebrar a linha', valor: '15%', n: 15, de: 100, tom: 'atrasado'}]},
           meio: {titulo: 'Tocando agora', estilo: 'proprio', vis: 'estado', ic: 'tocando', n: 1, de: 1, linhas: [{nome: 'TV da sala', valor: 'Jornal da noite · TV aberta', tom: 'tocando'}]}}}, location.origin)"""); await A.wait_for_timeout(400)
-        vb = await A.evaluate("""[...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('#quadro .pn-vbar > li')].map((li) => {
-            const t = li.querySelector('.pn-vb-t').getBoundingClientRect(), i = li.querySelector('.pn-vb-t i'), u = li.querySelector('.pn-vb-t u');
-            const ur = u && u.getBoundingClientRect(), nome = li.querySelector('.pn-vb-l > span'), cs = getComputedStyle(nome);
+        vb = await A.evaluate("""[...document.querySelector('cronologia-app').shadowRoot.querySelectorAll('#quadro .wall-vbar > li')].map((li) => {
+            const t = li.querySelector('.wall-vb-t').getBoundingClientRect(), i = li.querySelector('.wall-vb-t i'), u = li.querySelector('.wall-vb-t u');
+            const ur = u && u.getBoundingClientRect(), nome = li.querySelector('.wall-vb-l > span'), cs = getComputedStyle(nome);
             return {barra: Math.round(i.getBoundingClientRect().width / t.width * 100), ontem: ur ? Math.round((ur.left + ur.width / 2 - t.left) / t.width * 100) : null,
               cor: getComputedStyle(i).backgroundColor, corta: cs.textOverflow === 'ellipsis' || nome.scrollWidth > nome.clientWidth + 1};
         })""")
-        late = await A.evaluate("""(() => { const d = document.createElement('i'); d.style.color = 'var(--rv-late)'; const r = document.querySelector('cronologia-app').shadowRoot.querySelector('#quadro .pn-vbar'); r.appendChild(d);
+        late = await A.evaluate("""(() => { const d = document.createElement('i'); d.style.color = 'var(--rv-late)'; const r = document.querySelector('cronologia-app').shadowRoot.querySelector('#quadro .wall-vbar'); r.appendChild(d);
             const c = getComputedStyle(d).color; d.remove(); return c; })()""")
         check(len(vb) == 2 and abs(vb[0]["barra"] - 75) <= 1 and abs(vb[0]["ontem"] - 100) <= 1, f"a marca de ontem dentro da barra: 12 de 16, ontem no fim ({vb})")
         check(abs(vb[1]["barra"] - 15) <= 1 and vb[1]["ontem"] is None and vb[1]["cor"] == late, f"a bateria de 0 a 100, em vermelho ({vb[1]}, {late})")
         check(not vb[1]["corta"], f"o nome comprido não é cortado com «…» ({vb[1]})")
-        est = await A.evaluate("""(() => { const ul = document.querySelector('cronologia-app').shadowRoot.querySelector('#quadro-meio .pn-vest'), li = ul.querySelector('li');
+        est = await A.evaluate("""(() => { const ul = document.querySelector('cronologia-app').shadowRoot.querySelector('#quadro-meio .wall-vest'), li = ul.querySelector('li');
             return {cls: li.className, li: Math.round(li.getBoundingClientRect().width), ul: Math.round(ul.getBoundingClientRect().width)}; })()""")
         check(est["cls"] == "" and abs(est["li"] - est["ul"]) <= 1, f"o Tocando agora sem alerta («TV aberta» é o programa), um só na largura toda ({est})")
         await A.screenshot(path=f"{SP}/shots/crcheiamemo-desenhos.png")
         await A.evaluate("""postMessage({blocos: {esquerda: null, meio: {titulo: 'Segurança', estilo: 'proprio', vis: 'estado', ic: 'trava', n: 1, de: 1,
             linhas: [{nome: 'Tudo certo', valor: 'tudo fechado', destaque: true}]}}}, location.origin)"""); await A.wait_for_timeout(400)
-        so = await A.evaluate("""(() => { const p = document.querySelector('cronologia-app').shadowRoot.querySelector('#quadro-meio .pn-vh.so'), b = p.querySelector('b');
+        so = await A.evaluate("""(() => { const p = document.querySelector('cronologia-app').shadowRoot.querySelector('#quadro-meio .wall-vh.only'), b = p.querySelector('b');
             const d = document.createElement('i'); d.style.color = 'var(--rv-ok-ink)'; p.appendChild(d); const ok = getComputedStyle(d).color; d.remove();
             return {b: getComputedStyle(b).color, ok, fundo: getComputedStyle(p).backgroundColor}; })()""")
         check(so["b"] == so["ok"] and so["fundo"] not in ("rgba(0, 0, 0, 0)", "transparent"), f"o resumo sozinho que está tudo bem, em verde ({so})")
@@ -391,36 +391,36 @@ async def main():
         check(isinstance(has_now, bool), f"1.148.0: o painel diz se há algo acontecendo agora ({has_now})")
         nine = "esq_cima: {fixo: 'aseguir', titulo: 'A seguir'}, esq_meio: {fixo: 'depois', titulo: 'Depois'}, meio_cima: {fixo: 'tarefasdia', titulo: 'Tarefas do dia'}"
         await A.evaluate("postMessage({blocos: {" + nine + ", meio_meio: {fixo: 'agora', titulo: 'Acontecendo agora'}}}, location.origin)"); await A.wait_for_timeout(400)
-        left, middle9 = a.locator(".pn-col.nove[data-col='esquerda']"), a.locator(".pn-col.nove[data-col='meio']")
-        check(await left.locator(".pn-hero, .hero-ev").count() >= 1 and await left.locator(".pn-now").count() == 0, "o A seguir sem o Acontecendo agora, que está em outro bloco")
-        check(await middle9.locator("#acontecendo-agora").count() == (1 if has_now else 0) and await a.locator(".pn-now").count() == (1 if has_now else 0), f"o Acontecendo agora no bloco dele, só com algo agora ({has_now})")
+        left, middle9 = a.locator(".wall-col.nine-cols[data-col='esquerda']"), a.locator(".wall-col.nine-cols[data-col='meio']")
+        check(await left.locator(".wall-hero, .hero-ev").count() >= 1 and await left.locator(".wall-now").count() == 0, "o A seguir sem o Acontecendo agora, que está em outro bloco")
+        check(await middle9.locator("#happening-now").count() == (1 if has_now else 0) and await a.locator(".wall-now").count() == (1 if has_now else 0), f"o Acontecendo agora no bloco dele, só com algo agora ({has_now})")
         await A.evaluate("postMessage({blocos: {" + nine + "}}, location.origin)"); await A.wait_for_timeout(400)
-        check(await middle9.locator(".pn-now").count() == 0 and await left.locator(".pn-now").count() == (1 if has_now else 0), "sem ele num bloco (um CorrerIA de antes): o A seguir com ele em cima, como sempre")
+        check(await middle9.locator(".wall-now").count() == 0 and await left.locator(".wall-now").count() == (1 if has_now else 0), "sem ele num bloco (um CorrerIA de antes): o A seguir com ele em cima, como sempre")
         await A.evaluate("postMessage({blocos: null}, location.origin)"); await A.wait_for_timeout(300)
         # A linha de pedido rápido (o CorrerIA 1.51.0 diz pedir: true), entre o título e o relógio
-        check(await a.locator(".pn-pedir").count() == 0, "sem o pedir do CorrerIA, sem a linha")
+        check(await a.locator(".wall-ask").count() == 0, "sem o pedir do CorrerIA, sem a linha")
         await A.evaluate("postMessage({conversa: {aberta: false, pedir: true}}, location.origin)"); await A.wait_for_timeout(300)
-        row = a.locator(".pn-pedir")
+        row = a.locator(".wall-ask")
         check(await row.count() == 1, "a linha no alto do painel")
         lb, rb, tb = await row.bounding_box(), await a.locator(".full-clock").bounding_box(), await a.locator(".page-title").bounding_box()
         check(tb["x"] + tb["width"] <= rb["x"] and rb["x"] + rb["width"] <= lb["x"] and abs((lb["y"] + lb["height"] / 2) - (rb["y"] + rb["height"] / 2)) < 12, f"depois do relógio, na mesma linha (título {tb}, linha {lb}, relógio {rb})")
         # O Procurar entre o relógio e o Pedir algo, na mesma linha; em 1500 px, com o nome nos botões, os dois campos com 240 px ou mais
-        bb = await a.locator(".brand-head .pn-busca").bounding_box()
+        bb = await a.locator(".brand-head .wall-search").bounding_box()
         check(rb["x"] + rb["width"] <= bb["x"] and bb["x"] + bb["width"] <= lb["x"] and abs((bb["y"] + bb["height"] / 2) - (lb["y"] + lb["height"] / 2)) < 4, f"o Procurar entre o relógio e o Pedir algo ({bb}, {lb})")
         names = [t.strip() for t in await a.locator(".brand-head .full-btn").all_inner_texts()]
         check(min(bb["width"], lb["width"]) >= 240 and names == ["Anotações", "Conversar", "Sair da tela cheia"], f"1.149.0: os dois campos com 240 px ou mais e os botões com o nome ({bb['width']:.0f}, {lb['width']:.0f}, {names})")
         await A.screenshot(path=f"{SP}/shots/crcheiamemo-alto-1500.png")
-        await a.locator(".brand-head .pn-busca input").click(); await A.wait_for_timeout(150)
-        bf = await a.locator(".brand-head .pn-busca").bounding_box()
+        await a.locator(".brand-head .wall-search input").click(); await A.wait_for_timeout(150)
+        bf = await a.locator(".brand-head .wall-search").bounding_box()
         check(abs(bf["width"] - bb["width"]) < 1, f"1.152.1: com o foco, o Procurar fica do mesmo tamanho ({bb['width']:.0f} → {bf['width']:.0f})")
-        await a.locator(".brand-head .pn-busca input").blur()
+        await a.locator(".brand-head .wall-search input").blur()
         await A.evaluate("window.__dados = []")
         await row.locator("input").fill("liga a luz da sala"); await row.locator("input").press("Enter"); await A.wait_for_timeout(200)
         requests = await A.evaluate("window.__dados.filter((d) => d.painel === 'pedir').map((d) => d.texto)")
         check(requests == ["liga a luz da sala"], f"o Enter manda o pedido ao CorrerIA ({requests})")
-        check(await row.locator("input").is_disabled() and "Pensando" in await a.locator(".pn-resp").inner_text(), "enquanto a IA pensa, a linha espera")
+        check(await row.locator("input").is_disabled() and "Pensando" in await a.locator(".wall-answer").inner_text(), "enquanto a IA pensa, a linha espera")
         await A.evaluate("postMessage({pedido: {enviando: false, texto: 'liga a luz da sala', resposta: 'Vou fazer isto:\\n- **Ligar** a luz da sala\\nResponda *sim*.', confirmar: true}}, location.origin)"); await A.wait_for_timeout(300)
-        resp = a.locator(".pn-resp")
+        resp = a.locator(".wall-answer")
         check("Ligar a luz da sala" in await resp.inner_text() and "**" not in await resp.inner_text(), "a resposta embaixo da linha, sem as marcas")
         bts = [t.strip() for t in await resp.locator("button").all_inner_texts()]
         check(bts[:3] == ["Não", "Sim", "Abrir na Conversa"], f"o Sim, o Não e o Abrir na Conversa ({bts})")
@@ -430,26 +430,26 @@ async def main():
         check(await A.evaluate("window.__dados.filter((d) => d.painel === 'pedir').map((d) => d.texto)") == ["Sim"], "o Sim vai como resposta")
         await A.evaluate("postMessage({pedido: {enviando: false, texto: 'Sim', resposta: 'Feito! A luz da sala está ligada.'}}, location.origin)"); await A.wait_for_timeout(300)
         await A.evaluate("window.__dados = []")
-        await a.locator(".pn-resp button", has_text="Abrir na Conversa").click(); await A.wait_for_timeout(200)
-        check(await A.evaluate("window.__dados.some((d) => d.painel === 'conversa')") and await a.locator(".pn-resp").count() == 0, "Abrir na Conversa abre e fecha a resposta")
+        await a.locator(".wall-answer button", has_text="Abrir na Conversa").click(); await A.wait_for_timeout(200)
+        check(await A.evaluate("window.__dados.some((d) => d.painel === 'conversa')") and await a.locator(".wall-answer").count() == 0, "Abrir na Conversa abre e fecha a resposta")
         await A.evaluate("postMessage({conversa: {aberta: false, pedir: false}}, location.origin)"); await A.wait_for_timeout(300)
-        check(await a.locator(".pn-pedir").count() == 0, "a IA desligada no CorrerIA: a linha sai")
+        check(await a.locator(".wall-ask").count() == 0, "a IA desligada no CorrerIA: a linha sai")
         # O Procurar no alto do painel, logo depois do relógio (também sem o Pedir algo); os achados numa lista embaixo dele, por tipo, com o quando
         # de cada um; acha também o que é de outro dia, e o toque abre a ficha
         target = await a.evaluate("(el) => { const c = (el._ix().catalog || []).filter((x) => x.kind !== 'remedio').sort((x, y) => y.next.localeCompare(x.next))[0]; return c ? [c.summary, c.next] : null; }")
         check(target is not None, f"há o que buscar ({target})")
-        field = a.locator(".brand-head #pn-busca-q")
-        check(await a.locator("#tarefas-do-dia .pn-busca").count() == 0 and await field.count() == 1, "o Procurar saiu das Tarefas do dia e está no alto")
-        rb, bb = await a.locator(".full-clock").bounding_box(), await a.locator(".brand-head .pn-busca").bounding_box()
+        field = a.locator(".brand-head #wall-search-q")
+        check(await a.locator("#tarefas-do-dia .wall-search").count() == 0 and await field.count() == 1, "o Procurar saiu das Tarefas do dia e está no alto")
+        rb, bb = await a.locator(".full-clock").bounding_box(), await a.locator(".brand-head .wall-search").bounding_box()
         check(rb["x"] + rb["width"] <= bb["x"] < rb["x"] + rb["width"] + 30, f"sem o Pedir algo, logo depois do relógio ({rb}, {bb})")
-        check(await a.locator(".pn-busca-x").count() == 0 and await a.locator(".pn-achados").count() == 0, "sem nada escrito, sem o X e sem a lista")
+        check(await a.locator(".wall-search-x").count() == 0 and await a.locator(".wall-findings").count() == 0, "sem nada escrito, sem o X e sem a lista")
         await field.fill("h"); await A.wait_for_timeout(200)
-        check("Escreva mais uma letra" in await a.locator(".pn-achados").inner_text(), "com uma letra, a dica")
-        check(await a.locator(".pn-busca-x").count() == 1, "com algo escrito, um X só")
+        check("Escreva mais uma letra" in await a.locator(".wall-findings").inner_text(), "com uma letra, a dica")
+        check(await a.locator(".wall-search-x").count() == 1, "com algo escrito, um X só")
         await field.fill(target[0]); await A.wait_for_timeout(300)
-        findings = [t.split("\n")[0] for t in await a.locator(".pn-achados .pn-ach .pn-ach-tx").all_inner_texts()]
+        findings = [t.split("\n")[0] for t in await a.locator(".wall-findings .wall-finding .wall-finding-tx").all_inner_texts()]
         check(target[0] in findings, f"achou «{target[0]}», de outro dia ({findings})")
-        item_list = await a.locator(".pn-achados").bounding_box()
+        item_list = await a.locator(".wall-findings").bounding_box()
         check(item_list["y"] >= bb["y"] + bb["height"] and item_list["x"] + item_list["width"] <= 1500 and item_list["width"] >= 500, f"a lista embaixo do campo, por cima do painel ({item_list})")
         await A.screenshot(path=f"{SP}/shots/crcheiamemo-busca.png")
         # os compromissos da agenda, também dos próximos dias (até 90)
@@ -460,23 +460,23 @@ async def main():
         ev = await a.evaluate(FIND_EV)
         check(ev is not None, f"há compromisso por vir ({ev})")
         await field.fill(ev or "zzqq"); await A.wait_for_timeout(400)
-        groups = [t.strip().upper() for t in await a.locator(".pn-achados .pn-ach-grp span").all_inner_texts()]
-        findings = [t.split("\n")[0] for t in await a.locator(".pn-achados .pn-ach .pn-ach-tx").all_inner_texts()]
+        groups = [t.strip().upper() for t in await a.locator(".wall-findings .wall-finding-grp span").all_inner_texts()]
+        findings = [t.split("\n")[0] for t in await a.locator(".wall-findings .wall-finding .wall-finding-tx").all_inner_texts()]
         check("COMPROMISSOS" in groups and ev in findings, f"o compromisso «{ev}» no grupo Compromissos ({groups}, {findings})")
         # As folhas do MemorIA, no grupo Anotações; o toque abre aquela folha na tela cheia, também fora do horário dela
         await field.fill("manhã"); await A.wait_for_timeout(300)
-        note = a.locator(".pn-achados .pn-ach").filter(has_text=re.compile(r"^\s*Noite"))
-        txt = await a.locator(".pn-achados").inner_text()
+        note = a.locator(".wall-findings .wall-finding").filter(has_text=re.compile(r"^\s*Noite"))
+        txt = await a.locator(".wall-findings").inner_text()
         check("ANOTAÇÕES" in txt.upper() and await note.count() == 1 and "amanhã às 07:00" in await note.inner_text(), f"a folha das 07:00 em Anotações ({txt[:200]})")
         await A.screenshot(path=f"{SP}/shots/crcheiamemo-busca-anotacoes.png")
         await note.click(); await A.wait_for_timeout(500)
-        check(await a.locator(".memo-full").count() == 1 and "07:00" in await a.locator(".memo-full").inner_text() and await a.locator(".pn-achados").count() == 0, "o toque abre a folha das 07:00 e fecha a lista")
+        check(await a.locator(".memo-full").count() == 1 and "07:00" in await a.locator(".memo-full").inner_text() and await a.locator(".wall-findings").count() == 0, "o toque abre a folha das 07:00 e fecha a lista")
         await field.fill("zzqq nada"); await A.wait_for_timeout(200)
-        check("Nada com esse nome. Tente outra palavra." in await a.locator(".pn-achados").inner_text(), "sem nada, diz")
-        await a.locator(".pn-achados .busca-nada .btn", has_text="Limpar").click(); await A.wait_for_timeout(300)
-        check(await field.input_value() == "" and await a.locator(".pn-achados").count() == 0 and await a.evaluate("(e) => e.renderRoot.activeElement?.id") == "pn-busca-q", "o Limpar tira o que foi escrito, e o cursor fica no campo")
+        check("Nada com esse nome. Tente outra palavra." in await a.locator(".wall-findings").inner_text(), "sem nada, diz")
+        await a.locator(".wall-findings .search-nothing .btn", has_text="Limpar").click(); await A.wait_for_timeout(300)
+        check(await field.input_value() == "" and await a.locator(".wall-findings").count() == 0 and await a.evaluate("(e) => e.renderRoot.activeElement?.id") == "wall-search-q", "o Limpar tira o que foi escrito, e o cursor fica no campo")
         await field.fill(target[0]); await A.wait_for_timeout(300)
-        await a.locator(".pn-achados .pn-ach", has_text=target[0]).first.click(); await A.wait_for_timeout(400)
+        await a.locator(".wall-findings .wall-finding", has_text=target[0]).first.click(); await A.wait_for_timeout(400)
         check(await a.locator(".sheet").count() >= 1 and target[0] in await a.locator(".sheet").first.inner_text(), "o toque abre a ficha")
         await A.keyboard.press("Escape"); await A.wait_for_timeout(300)
         await field.press("Escape"); await A.wait_for_timeout(200)

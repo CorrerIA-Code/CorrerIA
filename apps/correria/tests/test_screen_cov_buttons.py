@@ -118,9 +118,9 @@ class TheDialogs(Taps):
             self.play("alexa-dia", v=str(d))
         self.assertEqual(self.pg.evaluate("[window.CORRERIA_TESTE.S.al.dias, window.CORRERIA_TESTE.S.alSino]"), [[3], True])
         self.play("janela-fechar")  # mudou: pergunta antes
-        self.sees("#sair", "Salvar as mudanças?")
+        self.sees("#leave", "Salvar as mudanças?")
         self.pg.click('[data-a="sair-descartar"]')
-        self.pg.wait_for_selector("#janela", state="detached")
+        self.pg.wait_for_selector("#window", state="detached")
 
     def test_a_encomenda_que_chegou(self):
         self.open_()
@@ -129,16 +129,16 @@ class TheDialogs(Taps):
         self.taps([(ENC, "enc-voltar", {"v": "e1"}, {"encomendas/mudar": {"id": "e1", "acao": "nao_chegou"}}, "De volta às encomendas a caminho", {"itens": []})])
         self.drawing(ENC)
         self.play("enc-guardar", v="não existe")
-        self.assertEqual(self.pg.locator("#janela").count(), 0)
+        self.assertEqual(self.pg.locator("#window").count(), 0)
         self.play("enc-guardar", v="e1")
         self.sees("#enc-comodos", "O InventarIA não respondeu.")
         rooms["r"] = {"comodos": [{"id": "c1", "nome": "Sala"}]}
         self.pg.click("#enc-comodos button")
         self.sees("#enc-comodos", "Sala")
-        self.assertEqual(self.pg.input_value("#f-enc-nome"), "", "«Encomenda» não é o nome do item")
+        self.assertEqual(self.pg.input_value("#f-parcel-name"), "", "«Encomenda» não é o nome do item")
         self.pg.click('[data-a="enc-guardar-ok"]')
         self.saw("Escreva o nome do item.")
-        self.pg.fill("#f-enc-nome", "Cafeteira")
+        self.pg.fill("#f-parcel-name", "Cafeteira")
         self.pg.click('[data-a="enc-guardar-ok"]')
         self.saw("Escolha o cômodo.")
         self.pg.click('[data-a="enc-comodo"]')
@@ -146,7 +146,7 @@ class TheDialogs(Taps):
         did_send = self.sent_items("**/api/encomendas/mudar", "O InventarIA não guardou.")
         self.pg.click('[data-a="enc-guardar-ok"]')
         self.saw("O InventarIA não guardou.")
-        self.assertEqual(self.pg.input_value("#f-enc-nome"), "Cafeteira", "a janela fica, com o que foi escrito")
+        self.assertEqual(self.pg.input_value("#f-parcel-name"), "Cafeteira", "a janela fica, com o que foi escrito")
         self.assertEqual(did_send, [{"id": "e1", "acao": "guardar", "nome": "Cafeteira", "comodo": "c1"}])
 
     def test_o_que_falta_nas_janelas(self):
@@ -160,8 +160,8 @@ class TheDialogs(Taps):
             (ALEXA + "S.al = { onde: 'a1', hora: '07:00', dias: [], orig: '' }; S.janela = 'alexa-alarme';", "alexa-criar", {}, {"alexa/alarme": {"onde": ["a1"], "hora": "07:00", "dias": []}}, "!A Amazon não respondeu."),
             (arrival, "chegada-salvar", {}, {"chegadas/salvar": {"id": "", "pessoa": "beto", "lugar": "zone.home", "ate": "12:40", "dias": [1], "para": ["ana"], "descansa": True}}, "!Essa chegada já existe."),
         ])
-        self.sees("#janela", "Beto", "Casa")
-        self.assertEqual(self.pg.input_value("#chg-ate"), "12:40")
+        self.sees("#window", "Beto", "Casa")
+        self.assertEqual(self.pg.input_value("#arrival-until"), "12:40")
 
     def test_a_tela_que_nao_atualiza_fica_com_o_que_tinha(self):
         """A leitura que falhou com a lista na tela: a frase e o Tentar de novo por cima, e a lista de antes embaixo."""

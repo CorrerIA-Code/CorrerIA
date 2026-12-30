@@ -95,7 +95,7 @@ export const BarcodeMixin = (Base) => class extends Base {
     e.preventDefault();
     // O Procurar da tela em que a pessoa está (o do Agora abre a busca na primeira letra); sem ele, a busca de sempre
     const root = this.renderRoot;
-    const here = root && root.querySelectorAll ? [...root.querySelectorAll(".page .search-box input, .page .busca-rapida input")].find((i) => i.offsetWidth) : null;
+    const here = root && root.querySelectorAll ? [...root.querySelectorAll(".page .search-box input, .page .search-quick input")].find((i) => i.offsetWidth) : null;
     if (here) here.focus();
     else this._toSearch();
   };

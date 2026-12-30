@@ -63,14 +63,14 @@ async def main():
         await scoreboard()
         cfg = a.locator("#demeritos-ajustes")
         check(await cfg.count() == 1 and "toalha molhada na cama" in (await cfg.inner_text()).lower(), "Mais › Placar has the deméritos with ideas")
-        check(await cfg.locator(".btn.nova", has_text="Novo demérito").count() == 1, "empty list: the Novo demérito at the end")
+        check(await cfg.locator(".btn.new-button", has_text="Novo demérito").count() == 1, "empty list: the Novo demérito at the end")
         await cfg.locator(".dm-ideas .pick", has_text="Toalha molhada na cama").click()
         await wait_for(lambda: [d["title"] for d in dms()] == ["Toalha molhada na cama"] and dms()[0]["points"] == 5, "an idea becomes a demérito")
         await rewards()
         row = panel.locator(".demerit", has_text="Toalha molhada na cama")
         check(await panel.locator(".btn", has_text="Novo demérito").count() == 0 and await panel.locator(".dm-ideas").count() == 0, "Recompensas only shows and marks")
         # The round buttons of Para pontuar hoje (one per person and Todos), the points on the line below
-        check(await row.locator(".pts-inline.neg").inner_text() == "−5" and await row.locator(".qw-btn").count() == 3 and await row.locator(".qw-btn.todos").count() == 1, "row shows −5, one round button per person and Todos")
+        check(await row.locator(".pts-inline.neg").inner_text() == "−5" and await row.locator(".qw-btn").count() == 3 and await row.locator(".qw-btn.everyone").count() == 1, "row shows −5, one round button per person and Todos")
         await row.locator(".qw-btn[aria-label*='descontar de Davi']").click()
         await wait_for(lambda: any(e["kind"] == "demerito" and e["who"] == "Davi" and e["points"] == -5 for e in entries()), "tapping Davi takes 5 points")
         toast = await a.locator(".toast").inner_text()
@@ -117,14 +117,14 @@ async def main():
         check(sum(1 for e in entries() if e["kind"] == "demerito") == 2, "unknown demérito or person is ignored")
         # feed: negative and removable
         await rewards()
-        frow = a.locator(".ext-row", has_text="Roupa no chão").first
+        frow = a.locator(".statement-row", has_text="Roupa no chão").first
         check("−3" in await frow.locator(".pts.neg").inner_text() and "Demérito: Roupa no chão" in await frow.inner_text(), "Extrato shows it in red as a demérito")
         await frow.locator(".icon-btn").click()
         await wait_for(lambda: not any(e["title"] == "Roupa no chão" for e in entries()), "× takes it off")
         await A.wait_for_timeout(500)
-        top = (await a.locator(".ext-row").first.inner_text())
+        top = (await a.locator(".statement-row").first.inner_text())
         check("Roupa no chão" in top and "Tirado do placar" in top and "+3" in top, f"the Extrato gets a new line ({top!r})")
-        check(await a.locator(".ext-row", has_text="Roupa no chão").locator(".icon-btn").count() == 0, "no × left on it")
+        check(await a.locator(".statement-row", has_text="Roupa no chão").locator(".icon-btn").count() == 0, "no × left on it")
         # delete from the list
         await scoreboard()
         await cfg.locator(".dm-edit", has_text="Roupa no chão").click(); await A.wait_for_timeout(300)

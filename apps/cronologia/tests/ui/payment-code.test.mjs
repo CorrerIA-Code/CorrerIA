@@ -36,7 +36,7 @@ describe("Copiar código do boleto", () => {
   it("shows the button and the warning only for what is still to pay and has a code", () => {
     const app = new App(account({ codigo: CODE_ID, codigo_aviso: "Confira antes de pagar: o código é de R$ 123,45." }));
     assert.match(text(app._renderBillSheet()), /Confira antes de pagar: o código é de R\$ 123,45\.[\s\S]*Copiar código/);
-    assert.match(render(app._renderCode(app._form.b.c, "bill-cod")).html, /bill-cod/);
+    assert.match(render(app._renderCode(app._form.b.c, "bill-code")).html, /bill-code/);
     const correct = text(new App(account({ codigo: CODE_ID }))._renderBillSheet());
     assert.match(correct, /Copiar código/);
     assert.doesNotMatch(correct, /Confira/);

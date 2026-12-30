@@ -39,10 +39,10 @@ export const tasksNotesStyles = css`
     }
   }
   /* A Nova categoria e o Novo bloco são o botão com contorno no fim da lista, como a Nova lista do ResolvIA */
-  .nova-fim {
+  .new-end {
     margin-top: 12px;
   }
-  .nova-fim .btn {
+  .new-end .btn {
     flex: 1;
   }
   .now-order .i {
@@ -50,12 +50,12 @@ export const tasksNotesStyles = css`
     height: 18px;
   }
   /* every card with a heading folds: a tap on the heading, the arrow at the end (kept on the device) */
-  .panel.dobra > .mais-head {
+  .panel.fold > .more-head {
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
-  .panel.dobra > .mais-head::after {
+  .panel.fold > .more-head::after {
     content: "";
     flex: none;
     width: 20px;
@@ -66,16 +66,16 @@ export const tasksNotesStyles = css`
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px no-repeat;
     transition: transform 0.2s;
   }
-  .panel.dobra > .mais-head:has(> .mh-count)::after {
+  .panel.fold > .more-head:has(> .mh-count)::after {
     margin-left: 0;
   }
-  .panel.dobra.fechada > .mais-head::after {
+  .panel.fold.folded > .more-head::after {
     transform: rotate(-90deg);
   }
-  .panel.dobra.fechada > :not(.mais-head) {
+  .panel.fold.folded > :not(.more-head) {
     display: none !important;
   }
-  .panel.dobra.fechada > .mais-head {
+  .panel.fold.folded > .more-head {
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -87,7 +87,7 @@ export const tasksNotesStyles = css`
   }
   /* The fields of choices of a window fold with a tap on the title (the arrow at the end); closed, only the chosen chips (or the chosen equipment)
      show */
-  .sheet .field.dobravel > .flabel {
+  .sheet .field.foldable > .flabel {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -95,7 +95,7 @@ export const tasksNotesStyles = css`
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
-  .sheet .field.dobravel > .flabel::after {
+  .sheet .field.foldable > .flabel::after {
     content: "";
     flex: none;
     width: 18px;
@@ -106,22 +106,22 @@ export const tasksNotesStyles = css`
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
     transition: transform 0.2s;
   }
-  .sheet .field.dobravel.shut > .flabel::after {
+  .sheet .field.foldable.shut > .flabel::after {
     transform: rotate(-90deg);
   }
-  .sheet .field.dobravel.shut > :not(.flabel) {
+  .sheet .field.foldable.shut > :not(.flabel) {
     display: none !important;
   }
   /* Closed, what is chosen or written comes after the title, in one line (field-value.js: data-val) */
-  .sheet .field.dobravel > .flabel::after {
+  .sheet .field.foldable > .flabel::after {
     order: 2;
   }
-  .sheet .field.dobravel > .flabel:focus-visible {
+  .sheet .field.foldable > .flabel:focus-visible {
     outline: 2px solid var(--rv-accent);
     outline-offset: 2px;
     border-radius: 8px;
   }
-  .panel.dobra > .mais-head:focus-visible {
+  .panel.fold > .more-head:focus-visible {
     outline: 2px solid var(--rv-accent);
     outline-offset: 2px;
     border-radius: 10px;
@@ -221,15 +221,15 @@ export const tasksNotesStyles = css`
     padding: 1px 8px 1px 6px;
     margin: 1px 0;
   }
-  .side-busca:focus-within {
+  .side-search:focus-within {
     border-color: var(--rv-accent);
   }
-  .side-busca .i {
+  .side-search .i {
     width: 18px;
     height: 18px;
     flex: none;
   }
-  .side-busca input {
+  .side-search input {
     flex: 1;
     min-width: 0;
     border: 0;
@@ -239,7 +239,7 @@ export const tasksNotesStyles = css`
     color: var(--rv-text);
     outline: none;
   }
-  .side-vazio {
+  .side-empty {
     margin: 0;
     padding: 6px 10px;
     color: var(--rv-muted);
@@ -263,7 +263,7 @@ export const tasksNotesStyles = css`
     border-color: var(--rv-accent);
   }
   @media (max-width: 420px) {
-    .sheet-head > .dobrar-tudo.dt-cab .dt-l {
+    .sheet-head > .fold-all-button.dt-header .dt-l {
       display: none;
     }
   }

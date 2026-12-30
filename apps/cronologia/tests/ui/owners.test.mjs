@@ -1,5 +1,5 @@
 // tests/ui: CronologIA 1.154.0.
-// - o .dobrar-tudo (o Abrir tudo e o Fechar tudo) em Mais › Calendários, Recompensas, Avisos e Férias (numa linha fina) e nas
+// - o .fold-all-button (o Abrir tudo e o Fechar tudo) em Mais › Calendários, Recompensas, Avisos e Férias (numa linha fina) e nas
 //   Rotinas (na linha da contagem, antes do Selecionar).
 // - no Editar demérito, a lixeira sozinha, vermelha, sem o nome ao lado.
 // - o Calendário e o De quem do Editar sem o «(mover)».
@@ -55,29 +55,29 @@ describe("1.154.0: Abrir tudo e Fechar tudo nas telas do Mais", () => {
       const app = await newApp();
       app._view = () => ({ name: "more", tab });
       const h = render(app._renderMore()).html;
-      assert.match(h, /<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas="\.panel\.dobra > \.fold-head" data-escopo="\.page" data-min="1"/);
+      assert.match(h, /<div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas="\.panel\.fold > \.fold-head" data-escopo="\.page" data-min="1"/);
     });
   }
   it("rotinas: (1.162.0) in the line of Procurar, right of the field, and no thin line", async () => {
     const app = await newApp();
     app._view = () => ({ name: "more", tab: "rotinas" });
-    assert.doesNotMatch(render(app._renderMore()).html, /dobrar-linha/);
+    assert.doesNotMatch(render(app._renderMore()).html, /fold-all-line/);
     // a linha do Procurar só existe com cadastros (o MockApi daqui não tem): o que o _renderCatalog desenha nela
     const js = read("frontend/src/screens/routines/models.js");
-    assert.match(js, /<div class="busca-linha cat-busca">\s*<label class="search-box cat-search">[\s\S]*?<\/label>\s*\$\{sel \? nothing : html`<button type="button" class="dobrar-tudo" data-cabecas="\.panel\.cat-sec > \.fold-head" data-escopo="\.page" data-min="1" hidden><\/button>`\}\s*<\/div>/);
-    assert.doesNotMatch(js, /res-n">\$\{plural\(nShown[^\n]*dobrar-tudo/);
-    assert.match(read("frontend/src/styles/cal-styles.js"), /\.busca-linha\.cat-busca > \.cat-search \{\s*flex: 1;/);
+    assert.match(js, /<div class="search-line cat-search-box">\s*<label class="search-box cat-search">[\s\S]*?<\/label>\s*\$\{sel \? nothing : html`<button type="button" class="fold-all-button" data-cabecas="\.panel\.cat-sec > \.fold-head" data-escopo="\.page" data-min="1" hidden><\/button>`\}\s*<\/div>/);
+    assert.doesNotMatch(js, /result-n">\$\{plural\(nShown[^\n]*fold-all-button/);
+    assert.match(read("frontend/src/styles/cal-styles.js"), /\.search-line\.cat-search-box > \.cat-search \{\s*flex: 1;/);
   });
   // O Sobre fecha de novo, com o Fechar tudo
   it("sobre: the button, as in the other screens", async () => {
     const app = await newApp();
     app._view = () => ({ name: "more", tab: "sobre" });
-    assert.match(render(app._renderMore()).html, /<div class="dobrar-linha"><button type="button" class="dobrar-tudo"/);
+    assert.match(render(app._renderMore()).html, /<div class="fold-all-line"><button type="button" class="fold-all-button"/);
   });
   it("Férias: the card has a heading (Dias fora), so it folds", async () => {
     const app = await newApp();
     const h = render(app._renderAwayOptions("tela")).html;
-    assert.match(h, /class="mais-head"/);
+    assert.match(h, /class="more-head"/);
     assert.match(text(app._renderAwayOptions("tela")), /Dias fora/);
   });
 });
@@ -164,13 +164,13 @@ describe("1.154.0: a barra lateral e o ícone do app", () => {
     let wasDone = null;
     app._goTab = (p) => (wasDone = p);
     const side = render(app._renderSide({ name: "calendar" })).html;
-    assert.match(side, /<button type="button" class="side-brand marca" tabindex="-1" aria-label="CronologIA: ir para o Agora"/);
-    assert.match(render(app._renderHead("Agora")).html, /<button type="button" class="brand marca" tabindex="-1" aria-label="CronologIA: ir para o Agora"/);
+    assert.match(side, /<button type="button" class="side-brand brand-mark" tabindex="-1" aria-label="CronologIA: ir para o Agora"/);
+    assert.match(render(app._renderHead("Agora")).html, /<button type="button" class="brand brand-mark" tabindex="-1" aria-label="CronologIA: ir para o Agora"/);
     const r = render(app._brand("brand"));
     r.html.match(/data-on-click="(\d+)"/);
     app._brand("brand").values.find((v) => typeof v === "function")();
     assert.equal(wasDone, "", "the Agora");
-    assert.match(read("frontend/src/styles/styles.js"), /button\.marca \{\s*background: none;\s*border: 0;\s*cursor: pointer;/);
+    assert.match(read("frontend/src/styles/styles.js"), /button\.brand-mark \{\s*background: none;\s*border: 0;\s*cursor: pointer;/);
   });
 });
 
@@ -178,7 +178,7 @@ describe("1.154.0: os Avisos do GerencIA em duas colunas", () => {
   // Sempre no computador, não só com um cartão (o teste no tests/now-two-cards.test.mjs)
   it("the Avisos of the GerencIA in two columns, the title across", () => {
     const css = read("frontend/src/styles/styles.js");
-    assert.match(css, /\.now-grade \.panel\.gavisos,\s*\.now-grade \.panel\.todos \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-    assert.match(css, /\.now-grade \.panel\.gavisos > :not\(\.bill\),\s*\.now-grade \.panel\.todos > :not\(\.chore\) \{\s*grid-column: 1 \/ -1;/);
+    assert.match(css, /\.now-grid \.panel\.gerencia-notices,\s*\.now-grid \.panel\.everyone \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+    assert.match(css, /\.now-grid \.panel\.gerencia-notices > :not\(\.bill\),\s*\.now-grid \.panel\.everyone > :not\(\.chore\) \{\s*grid-column: 1 \/ -1;/);
   });
 });

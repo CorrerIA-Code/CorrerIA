@@ -83,7 +83,7 @@ export const PeopleMixin = (Base) =>
 
     /** O campo Cor (as 12 da paleta, como no Personalizar de um calendário). */
     _colorField(value, pick) {
-      return html`<div class="field p-cor-f">
+      return html`<div class="field p-color-f">
         <span class="flabel">Cor</span>
         ${colorPicker({ palette: PALETTE, value, rotulo: "Cor", onPick: pick })}
       </div>`;
@@ -93,7 +93,7 @@ export const PeopleMixin = (Base) =>
     _personKindField(f, change) {
       return html`<div class="field">
           <span class="flabel">Tipo</span>
-          <div class="seg pessoa-tipo" role="group" aria-label="Pessoa ou pet">
+          <div class="seg person-kind" role="group" aria-label="Pessoa ou pet">
             <button class=${f.pet ? "" : "on"} aria-pressed=${f.pet ? "false" : "true"} @click=${() => change(false)}>${icon("user-round")}Pessoa</button>
             <button class=${f.pet ? "on" : ""} aria-pressed=${f.pet ? "true" : "false"} @click=${() => change(true)}>${icon("paw-print")}Pet</button>
           </div>
@@ -142,7 +142,7 @@ export const PeopleMixin = (Base) =>
           ${own
             ? nothing
             : html`<div class="chip-row">${bt("", "Quem cuida", icon("users"))}${[...with_.map((p) => p.name), ...(without ? [without] : [])].map((n) => bt(n, n, initial(n)))}</div>`}
-          ${owner ? html`<button type="button" class="btn outline aviso-test" ?disabled=${!own && hasTouched} @click=${() => this._testAlert(f.name)}>${icon("send")}Testar no celular de ${clip(owner, 24)}</button>` : nothing}
+          ${owner ? html`<button type="button" class="btn outline notice-test" ?disabled=${!own && hasTouched} @click=${() => this._testAlert(f.name)}>${icon("send")}Testar no celular de ${clip(owner, 24)}</button>` : nothing}
           ${hint ? html`<span class="field-hint">${icon("info")}<span>${hint}</span></span>` : nothing}
         </div>`;
     }
@@ -153,7 +153,7 @@ export const PeopleMixin = (Base) =>
       const has = f.alergias ? f.alergias.split(",") : [];
       const spoken = listNamesOf({ alergias: has, alergia_outra: f.outra ? f.alergia_outra : "" });
       const plays = (id) => this._setForm({ alergias: ALLERGIES.map((a) => a[0]).filter((a) => (a === id ? !has.includes(a) : has.includes(a))).join() });
-      return html`<div class="field pessoa-alergias">
+      return html`<div class="field person-allergies">
           <span class="flabel">Alergias${spoken.length ? html`<span class="fl-val">· ${spoken.join(", ")}</span>` : nothing}</span>
           <div class="chip-row">${ALLERGIES.map(([id, name, ic]) => html`<button type="button" class="pick ${has.includes(id) ? "on" : ""}" aria-pressed=${has.includes(id) ? "true" : "false"} @click=${() => plays(id)}>${icon(ic)}${name}</button>`)}
             <button type="button" class="pick ${f.outra ? "on" : ""}" aria-pressed=${f.outra ? "true" : "false"} @click=${() => this._setForm({ outra: !f.outra })}>${icon("pencil")}Outra</button></div>
@@ -173,7 +173,7 @@ export const PeopleMixin = (Base) =>
         ${this._colorField(f.cor, (id) => this._setForm({ cor: id }))}
         ${this._personAllergiesField(f)}
         <div class="sheet-actions">
-          ${f.daqui ? html`<button class="btn danger lixeira" @click=${() => this._deletePerson()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
+          ${f.daqui ? html`<button class="btn danger trash" @click=${() => this._deletePerson()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
           <button class="btn primary" @click=${() => this._savePerson()}>${icon("check")}Salvar</button>
         </div>`;
     }
@@ -185,15 +185,15 @@ export const PeopleMixin = (Base) =>
       const stFlight = this._voos || { tem_chave: false };
       return html`${this._sheetHead(isFlight ? "Novo voo" : "Nova pessoa ou pet", null, isFlight ? "plane" : "")}
         ${f.fromAvisos
-          ? html`<div class="field"><span class="flabel">O que adicionar</span><div class="seg pessoa-tipo" role="tablist" aria-label="O que adicionar">
+          ? html`<div class="field"><span class="flabel">O que adicionar</span><div class="seg person-kind" role="tablist" aria-label="O que adicionar">
               <button type="button" class=${isFlight ? "" : "on"} role="tab" aria-selected=${isFlight ? "false" : "true"} @click=${() => this._setForm({ aba: "pessoa" })}>${icon("user-round")}<span>Pessoa ou pet</span></button>
               <button type="button" class=${isFlight ? "on" : ""} role="tab" aria-selected=${isFlight ? "true" : "false"} @click=${() => this._setForm({ aba: "voo" })}>${icon("plane")}<span>Voo</span></button>
             </div></div>`
           : nothing}
         ${isFlight
           ? html`<div class="field" data-sem-dobrar>
-                <label class="flabel" for="voo-cod">Código do voo</label>
-                <input id="voo-cod" type="text" maxlength="10" data-obrigatorio="codigo" aria-required="true" aria-invalid=${this._missing === "codigo" ? "true" : "false"} placeholder="Ex.: LA3021" .value=${f.codigo || ""} @input=${(e) => this._setForm({ codigo: e.target.value })} @keydown=${(e) => e.key === "Enter" && (e.preventDefault(), this._saveFlightForm())} />
+                <label class="flabel" for="flight-code">Código do voo</label>
+                <input id="flight-code" type="text" maxlength="10" data-obrigatorio="codigo" aria-required="true" aria-invalid=${this._missing === "codigo" ? "true" : "false"} placeholder="Ex.: LA3021" .value=${f.codigo || ""} @input=${(e) => this._setForm({ codigo: e.target.value })} @keydown=${(e) => e.key === "Enter" && (e.preventDefault(), this._saveFlightForm())} />
               </div>
               ${datePickField("Data do voo", f.date || ymd(new Date(this._now || Date.now())), (v) => v && this._setForm({ date: v }), { weekStart: this._app("week_start", 1), bid: "voo-data" })}
               <div class="field">
@@ -203,7 +203,7 @@ export const PeopleMixin = (Base) =>
               </div>
               ${stFlight.tem_chave ? nothing : html`<span class="field-hint">${icon("info")}<span>Para receber avisos de atraso e portão, ligue Voos (AirLabs) em Mais › Configurações › Integrações.</span></span>`}
               <div class="sheet-actions">
-                <button type="button" class="btn outline outro" ?disabled=${f.saving} @click=${() => this._saveFlightForm(true)}>${icon("plus")}Adicionar e abrir outro</button>
+                <button type="button" class="btn outline other" ?disabled=${f.saving} @click=${() => this._saveFlightForm(true)}>${icon("plus")}Adicionar e abrir outro</button>
                 <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveFlightForm()}>${icon("plus")}${f.saving ? "Salvando…" : "Adicionar"}</button>
               </div>`
           : html`<label class="field">
@@ -216,7 +216,7 @@ export const PeopleMixin = (Base) =>
         ${this._personProfileField(f)}
         ${this._colorField(f.cor, (id) => this._setForm({ cor: id }))}
         <div class="sheet-actions">
-          <button class="btn outline outro" @click=${() => this._savePerson(true)}>${icon("plus")}Adicionar e abrir outro</button>
+          <button class="btn outline other" @click=${() => this._savePerson(true)}>${icon("plus")}Adicionar e abrir outro</button>
           <button class="btn primary" @click=${() => this._savePerson()}>${icon("plus")}Adicionar</button>
         </div>`}`;
     }

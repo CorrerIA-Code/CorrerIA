@@ -17,8 +17,8 @@ SVG_ICON = ('<svg class="ic" viewBox="0 0 64 64" aria-hidden="true"><rect width=
              '<rect x="10" y="31.3" width="44" height="1.4" fill="#05070a"/></svg>')
 # no fim do relatório, a marca CorrerIA Code como no Mais › Sobre (a mesma do ResolvIA e do InventarIA): o raio no
 # quadrado inclinado na cor do app, Correr IA Code e DESENVOLVIMENTO DE SOFTWARES
-BRAND = ('<footer class="marca"><span class="raio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M'
-         + "L".join(f"{x} {y}" for x, y in pdf_parts.RADIUS) + 'Z"/></svg></span><span><b class="nome">Correr<i>IA</i> Code</b>'
+BRAND = ('<footer class="brand-mark"><span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M'
+         + "L".join(f"{x} {y}" for x, y in pdf_parts.RADIUS) + 'Z"/></svg></span><span><b class="name">Correr<i>IA</i> Code</b>'
          '<small>desenvolvimento de softwares</small></span></footer>')
 # Baixar PDF: a página fica num quadro da página do Home Assistant, e o app dele no Android só baixa o que a página de cima pede. O link vai
 # para lá e é clicado (mesma origem, pelo ingress); sem isso, o link baixa daqui mesmo. Igual no ResolvIA e no InventarIA.
@@ -107,7 +107,7 @@ def ring_rel(done, total):
     """O anel de quantos de quantos: «feitos/total» no meio, verde com todos."""
     c, v, label_text = 2 * math.pi * 15, min(1, done / total) if total else 1, f"{done}/{total}"
     fg = f'<circle class="a-fg" cx="18" cy="18" r="15" stroke-dasharray="{v * c:.2f} {c:.2f}"/>' if v > 0 else ""
-    return (f'<span class="anel{" ok" if v >= 1 else ""}{" longo" if len(label_text) > 5 else ""}" role="img" aria-label="{done} de {total}">'
+    return (f'<span class="progress-ring{" ok" if v >= 1 else ""}{" long" if len(label_text) > 5 else ""}" role="img" aria-label="{done} de {total}">'
             f'<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="a-bg" cx="18" cy="18" r="15"/>{fg}</svg><b>{label_text}</b></span>')
 
 
@@ -116,6 +116,6 @@ def board_summary(name, value):
     e, m = html.escape, OF_TOTAL_RE.match(str(value))
     top = f'<span class="hic">{svg_rel(IC_SUMMARY.get(name, "trend"))}</span><span class="rt">{e(name)}</span>'
     if m:
-        return f'<div class="com-anel">{top}<b>{m[1]}</b>{ring_rel(int(m[1]), int(m[2]))}</div>'
+        return f'<div class="with-ring">{top}<b>{m[1]}</b>{ring_rel(int(m[1]), int(m[2]))}</div>'
     # um milhão ou mais não cabe no cartão de duas colunas do celular: a letra um pouco menor
-    return f"<div>{top}<b{' class=longo' if len(str(value)) > 14 else ''}>{e(str(value))}</b></div>"
+    return f"<div>{top}<b{' class=long' if len(str(value)) > 14 else ''}>{e(str(value))}</b></div>"

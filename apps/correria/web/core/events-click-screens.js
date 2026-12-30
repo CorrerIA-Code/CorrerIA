@@ -33,9 +33,9 @@ export async function screensClick(a, el, ev) {
   } else if (a === 'tela-ano') {
     openScreen('ano'); loadYear();
   } else if (a === 'ano-qual') {
-    if (Number(el.dataset.v) !== currentYear()) { S.ano.qual = Number(el.dataset.v); loadYear(); noSkip('.rel-tools', render); }
+    if (Number(el.dataset.v) !== currentYear()) { S.ano.qual = Number(el.dataset.v); loadYear(); noSkip('.report-tools', render); }
   } else if (a === 'ano-reais') {
-    stash(BRL_YEAR, brlYear() ? '0' : '1'); loadYear(); noSkip('.rel-tools', render);
+    stash(BRL_YEAR, brlYear() ? '0' : '1'); loadYear(); noSkip('.report-tools', render);
   } else if (a === 'tela-quadros') {
     openScreen('quadros');
   } else if (a === 'quadros-ligar') {  // Os Quadros ligam e desligam
@@ -45,7 +45,7 @@ export async function screensClick(a, el, ev) {
   } else if (a === 'tela-agora') {
     openScreen('agora');
   } else if (a === 'nov-antes') {  // As Versões anteriores do Novidades da versão
-    S.novAntes = !S.novAntes; noSkip('#nov-antes', render);
+    S.novAntes = !S.novAntes; noSkip('#news-before', render);
   } else if (a === 'opcoes' || a === 'sobre' || a === 'mais') {
     openScreen(a);
   } else if (a === 'lado-dobrar') {
@@ -230,11 +230,11 @@ export async function screensClick(a, el, ev) {
     S.usoDia = el.dataset.v; render();
   } else if (a === 'uso-por') {  // Uso da IA › Custo: o agrupamento, guardado neste aparelho
     // No mesmo lugar
-    S.usoPor = el.dataset.v; stash('correria-uso-por', S.usoPor); noSkip('#uso .uso-agrupar', render);
+    S.usoPor = el.dataset.v; stash('correria-uso-por', S.usoPor); noSkip('#uso .usage-grouping', render);
   } else if (a === 'rel-filtros') {
-    stash(REL_CLOSED, relClosed() ? '0' : '1'); noSkip('.rel-tools', render);
+    stash(REL_CLOSED, relClosed() ? '0' : '1'); noSkip('.report-tools', render);
   } else if (a === 'uso-por-dobra') {  // o Agrupar por fecha e abre; o aparelho lembra
-    stash('correria-uso-por-fechado', stored('correria-uso-por-fechado') === '1' ? '0' : '1'); noSkip('#uso .uso-agrupar', render);
+    stash('correria-uso-por-fechado', stored('correria-uso-por-fechado') === '1' ? '0' : '1'); noSkip('#uso .usage-grouping', render);
   } else if (a === 'limpar') {
     await action('registro/limpar', { canal: el.dataset.v }, el.dataset.v === 'mcp' ? 'Mudanças apagadas' : 'Mensagens apagadas');
   }

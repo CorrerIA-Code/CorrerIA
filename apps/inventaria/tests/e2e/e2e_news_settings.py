@@ -7,10 +7,10 @@ from e2e_lib import OVERFLOW, FakeHA, main
 
 PHONE = "mobile_app_celular_da_ana"  # o celular ligado à Ana no Home Assistant de mentira
 ANA = "person.ana"
-PEOPLE_LIST = "[...document.querySelectorAll('.quem-p')].map(b => [b.querySelector('b').textContent, b.getAttribute('aria-pressed') === 'true', (b.querySelector('span') || {}).textContent || ''])"
+PEOPLE_LIST = "[...document.querySelectorAll('.who-p')].map(b => [b.querySelector('b').textContent, b.getAttribute('aria-pressed') === 'true', (b.querySelector('span') || {}).textContent || ''])"
 GEO = """(() => { const r = (e) => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), b.width, Math.round(b.height)]; };
-  const li = document.querySelector('.aviso-quem');
-  return { quando: [...document.querySelectorAll('.aviso-quando select')].map(r), quem: [...document.querySelectorAll('.quem-p')].map(r),
+  const li = document.querySelector('.notice-who');
+  return { quando: [...document.querySelectorAll('.notice-when select')].map(r), quem: [...document.querySelectorAll('.who-p')].map(r),
            testar: r(document.querySelector('[data-act=news-notify-test]')), largura: li.clientWidth - parseFloat(getComputedStyle(li).paddingLeft) - parseFloat(getComputedStyle(li).paddingRight) }; })()"""
 # Os botões de um campo (k: news-every, recall-every, recall-max): os nomes, quantas larguras e alturas, quanto falta para as duas pontas do campo e
 # o alto dele
@@ -22,7 +22,7 @@ GRID = """(k) => { const r = (e) => { const b = e.getBoundingClientRect(); retur
 # cada quadro de sub-opções: a chave logo acima dele, se está dentro, quanto recua e se tem borda
 SUB = """[...document.querySelectorAll('#p-news-opts .sub-box')].map(b => { const li = b.closest('li'), cima = li.previousElementSibling;
   const sw = cima && cima.querySelector('[data-input]'), r = b.getBoundingClientRect(), rc = cima.getBoundingClientRect();
-  return [sw && sw.dataset.input, !!(b.querySelector('.aviso-testar, select')), Math.round(r.left - rc.left), parseFloat(getComputedStyle(b).borderTopWidth) > 0]; })"""
+  return [sw && sw.dataset.input, !!(b.querySelector('.notice-test, select')), Math.round(r.left - rc.left), parseFloat(getComputedStyle(b).borderTopWidth) > 0]; })"""
 # o painel do app no Home Assistant (/app/<app>/novidades): a tela pede as propriedades e recebe o resto do endereço
 HA_PANEL = """<!doctype html><body style="margin:0"><iframe id="ha" src="%s" style="border:0;width:100vw;height:100vh"></iframe><script>
 let path = "/novidades";
@@ -53,7 +53,7 @@ async def body(r, p):
     for size, scheme, accent in (("cel", "dark", "laranja"), ("estreito", "light", "azul"), ("pc", "light", "verde")):
         ctx, pg = await r.page(b, size, scheme, accent=accent, user="Ana", user_id="u-ana")
         await r.open(pg, "#/config/opcoes", "#p-news-opts")
-        await pg.wait_for_selector(".quem-p", timeout=8000)
+        await pg.wait_for_selector(".who-p", timeout=8000)
         if size == "cel":
             r.eq((await pg.evaluate("[...document.querySelectorAll('#news-hora option')].map(o => o.textContent)"))[:3], ["00:00", "00:30", "01:00"], "o horário de meia em meia hora, sem AM/PM")
             r.eq(await pg.input_value("#news-hora"), "10:00", "às 10:00, de início")
@@ -117,18 +117,18 @@ async def body(r, p):
     r.eq([await pg.locator("#news-every").count(), r.data()["settings"]["news_every"]], [0, 15], "um dos prontos fecha o Outro")
     await pg.click('label.switch:has([data-input="news-aviso"])')
     await pg.locator(".toast", has_text="Aviso no celular ligado").wait_for(timeout=5000)
-    await pg.wait_for_selector(".quem-p", timeout=8000)
+    await pg.wait_for_selector(".who-p", timeout=8000)
     st = r.data()["settings"]
     r.eq((st["news_aviso"], st["news_para"]), (True, [ANA]), "ligar o aviso sem ninguém escolhido: começa com quem está usando o app")
-    await pg.click('.quem-p[data-id="person.carla"]')
+    await pg.click('.who-p[data-id="person.carla"]')
     await pg.locator(".toast", has_text="Carla recebe o aviso").wait_for(timeout=5000)
     r.eq(r.data()["settings"]["news_para"], [ANA, "person.carla"], "tocar numa pessoa a põe em Quem recebe")
-    await pg.click('.quem-p[data-id="person.beto"]')
+    await pg.click('.who-p[data-id="person.beto"]')
     await pg.locator(".help", has_text="Sem celular para Beto").wait_for(timeout=5000)
     r.check(True, "quem não tem celular: diz para ligar o celular à pessoa")
-    await pg.click('.quem-p[data-id="person.beto"]')
+    await pg.click('.who-p[data-id="person.beto"]')
     await pg.locator(".toast", has_text="Beto não recebe o aviso").wait_for(timeout=5000)
-    r.eq(await pg.evaluate("[...document.querySelectorAll('.quem-p[aria-pressed=true] b')].map(b => b.textContent)"), ["Ana", "Carla"], "tocar de novo tira")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('.who-p[aria-pressed=true] b')].map(b => b.textContent)"), ["Ana", "Carla"], "tocar de novo tira")
     test = pg.locator('[data-act="news-notify-test"]')
     n = len(ha.calls("POST", "/core/api/services/notify/"))
     await test.click()
@@ -142,7 +142,7 @@ async def body(r, p):
     r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
     await r.shot(pg, "escolhido", full_page=True)
     await pg.reload()
-    await pg.wait_for_selector(".quem-p", timeout=8000)
+    await pg.wait_for_selector(".who-p", timeout=8000)
     r.eq([await pg.input_value("#news-hora"), (await pg.evaluate(GRID, "news-every"))["marcado"]], ["21:30", ["15 dias"]], "ao abrir de novo, o mesmo horário e intervalo")
 
     # Conferir sozinho desligado: o horário e o aviso somem, e o que foi escolhido fica guardado
@@ -152,13 +152,13 @@ async def body(r, p):
     r.eq(r.data()["settings"]["news_para"], [ANA, "person.carla"], "quem recebe continua guardado")
     await pg.click('label.switch:has([data-input="news-auto"])')
     await pg.locator('[data-act="news-notify-test"]').wait_for(timeout=5000)
-    r.eq(await pg.evaluate("[...document.querySelectorAll('.quem-p[aria-pressed=true] b')].map(b => b.textContent)"), ["Ana", "Carla"], "ligado de novo: o aviso volta com as mesmas pessoas")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('.who-p[aria-pressed=true] b')].map(b => b.textContent)"), ["Ana", "Carla"], "ligado de novo: o aviso volta com as mesmas pessoas")
 
     # quem está na tela sem celular: o Testar fica inativo e diz o porquê
     ctx2, pg2 = await r.page(b, "cel", "light", user="Beto", user_id="u-beto")
     await r.open(pg2, "#/config/opcoes", "#p-news-opts")
-    await pg2.wait_for_selector(".quem-p", timeout=8000)
-    r.check(await pg2.is_disabled('[data-act="news-notify-test"]') and "Nenhum celular ligado a você" in await pg2.text_content(".aviso-quem"), "sem celular: Testar inativo, com o porquê")
+    await pg2.wait_for_selector(".who-p", timeout=8000)
+    r.check(await pg2.is_disabled('[data-act="news-notify-test"]') and "Nenhum celular ligado a você" in await pg2.text_content(".notice-who"), "sem celular: Testar inativo, com o porquê")
     await ctx2.close()
 
     # desligar: somem do menu Mais, do endereço e da ficha
@@ -187,9 +187,9 @@ async def body(r, p):
     r.api("PUT", "api/settings", {"news_every": 7, "news_aviso": True, "news_para": [ANA]})
     ctx, pg = await r.page(b, "estreito", "light", accent="verde", user="Ana", user_id="u-ana")
     await r.open(pg, "#/config/opcoes", "#p-news-opts")
-    await pg.wait_for_selector(".quem-p", timeout=8000)
+    await pg.wait_for_selector(".who-p", timeout=8000)
     r.eq(await pg.evaluate(PEOPLE_LIST), [["Ana", True, "sem celular"], ["Beto", False, "sem celular"]], "ninguém com celular: cada pessoa diz")
-    r.check("Sem celular para Ana" in await pg.text_content(".aviso-quem") and await pg.is_disabled('[data-act="news-notify-test"]'), "o aviso diz onde ligar, e o Testar fica inativo")
+    r.check("Sem celular para Ana" in await pg.text_content(".notice-who") and await pg.is_disabled('[data-act="news-notify-test"]'), "o aviso diz onde ligar, e o Testar fica inativo")
     r.check(await pg.evaluate(OVERFLOW), "320 px: sem rolagem para o lado")
     await r.shot(pg, "sem-celular", full_page=True)
     await ctx.close()

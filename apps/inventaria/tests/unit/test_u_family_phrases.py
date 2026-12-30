@@ -36,7 +36,7 @@ class TestSentences(UnitBase):
             self.assertIn(sentence, js)
         # o campo de busca das listas mora num lugar só (o procurar); à parte, o da barra lateral e o da foto na internet
         fields = [l for l in js.splitlines() if re.search(r'<input[^>]*type="search"', l)]
-        self.assertEqual([next((n for n in ("const searchFor", "side-busca", 'id="wq"') if n in l), l.strip()[:80]) for l in fields], ["side-busca", "const searchFor", 'id="wq"'])
+        self.assertEqual([next((n for n in ("const searchFor", "side-search", 'id="wq"') if n in l), l.strip()[:80]) for l in fields], ["side-search", "const searchFor", 'id="wq"'])
         self.assertEqual(js.count("Nada com esse nome"), 1, "a frase de quando nada casa mora num lugar só")
 
     def test_zip_sem_chaves(self):

@@ -70,36 +70,36 @@ function fmtChat(t){ return excerpts(String(t || '').replace(/^#+\s*/gm, ''), /\
 // As telas que a resposta diz, cada uma com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
 export function screenMap(){
   return {telas:Object.keys(MORE_SCREENS).map(function(k){ return [k, MORE_SCREENS[k]]; }), config:'config',
-    abas:CONFIG_TABS.map(function(k){ return [k, $('aba-' + k).textContent.trim()]; }),
+    abas:CONFIG_TABS.map(function(k){ return [k, $('tab-' + k).textContent.trim()]; }),
     abre:function(screen, tab){ return new Promise(function(ok){ var goTo = function(){ openMore(screen, tab); ok(); }; if (CHAT.aberto) closeChatPanel(goTo); else goTo(); }); },
-    raiz:function(){ return document; }, fora:'#lado, #views, #chat, #maisAbas, #maisMenu, #toast', cor:'var(--accent)'};
+    raiz:function(){ return document; }, fora:'#sidebar, #views, #chat, #more-tabs, #more-menu, #toast', cor:'var(--accent)'};
 }
 window.abreCaminho.mapa = screenMap;  // o teste abre cada caminho do manual
 var screenOk = function(c){ return Array.isArray(c) && c.every(function(x){ return typeof x === 'string'; }) && !!window.abreCaminho.sabe(c, screenMap()); };
 function chatScreens(m){
   return chunks(arr(m.caminhos).filter(screenOk).map(function(c){
-    return html`<div class="cm-tela"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${desenhoSvg(icons.MAP_PIN)}</svg></span><span
-      class="cm-tela-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(' › ')}</small></span><button
+    return html`<div class="chat-msg-screen"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${desenhoSvg(icons.MAP_PIN)}</svg></span><span
+      class="chat-msg-screen-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(' › ')}</small></span><button
       type="button" class="ghost big" data-chat-tela="${c.map(encodeURIComponent).join('/')}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>Abrir</button></div>`;
   }));
 }
 export var pathOf = function(t){ try { return t.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); } catch { return []; } };  // um endereço quebrado
 function renderChat(){
-  var h = doMerge(!CHAT.msgs.length && !CHAT.esperando ? html`<p class="chat-vazio">Pergunte sobre a lista, as ofertas ou o que quiser. A IA sugere; você confirma.</p>` : '');
+  var h = doMerge(!CHAT.msgs.length && !CHAT.esperando ? html`<p class="chat-blank">Pergunte sobre a lista, as ofertas ou o que quiser. A IA sugere; você confirma.</p>` : '');
   CHAT.msgs.forEach(function(m, i){
-    if (m.de === 'eu'){ h = doMerge(h, html`<div class="cm eu">${arr(m.anexos).map(function(n){ return html`<p class="cm-arq">${SVG_CLIP}${n}</p>`; })}${m.texto ? html`<p>${m.texto}</p>` : ''}</div>`); return; }
-    if (m.de === 'erro'){ h = doMerge(h, html`<div class="cm erro" role="alert">${m.texto} <button type="button" class="link" data-chat-repete="1">Tentar de novo</button></div>`); return; }
+    if (m.de === 'eu'){ h = doMerge(h, html`<div class="chat-msg-body from-me">${arr(m.anexos).map(function(n){ return html`<p class="chat-msg-file">${SVG_CLIP}${n}</p>`; })}${m.texto ? html`<p>${m.texto}</p>` : ''}</div>`); return; }
+    if (m.de === 'erro'){ h = doMerge(h, html`<div class="chat-msg-body error" role="alert">${m.texto} <button type="button" class="link" data-chat-repete="1">Tentar de novo</button></div>`); return; }
     var actions = arr(m.acoes);
-    h = doMerge(h, html`<div class="cm ia">${m.texto ? html`<p>${fmtChat(m.texto)}</p>` : ''}${actions.length ? html`<div class="cm-acoes">${actions.map(function(a, j){
+    h = doMerge(h, html`<div class="chat-msg-body ai-mark">${m.texto ? html`<p>${fmtChat(m.texto)}</p>` : ''}${actions.length ? html`<div class="chat-msg-actions">${actions.map(function(a, j){
       var done = !!a.feito && a.tipo !== 'abrir';
-      return html`<button type="button" class="cm-acao" data-chat-m="${i}" data-chat-a="${j}" ?disabled=${done}><svg viewBox="0 0 24 24" aria-hidden="true">${
+      return html`<button type="button" class="chat-msg-action" data-chat-m="${i}" data-chat-a="${j}" ?disabled=${done}><svg viewBox="0 0 24 24" aria-hidden="true">${
         done ? SVG_DONE : CHAT_ACTION[a.tipo].ic}</svg><span>${actionText(a, done)}</span></button>`;
     })}</div>` : ''}${chatScreens(m)}</div>`);
   });
-  h = doMerge(h, CHAT.esperando ? html`<div class="cm ia pensando" role="status" aria-label="A IA está respondendo"><i></i><i></i><i></i></div>` : '');
+  h = doMerge(h, CHAT.esperando ? html`<div class="chat-msg-body ai-mark thinking" role="status" aria-label="A IA está respondendo"><i></i><i></i><i></i></div>` : '');
   var box = $('chatMsgs'); draw(h, box); box.scrollTop = box.scrollHeight;
   renderSug(); renderFiles();
-  $('chatNova').hidden = !CHAT.msgs.length; $('chatNova').disabled = CHAT.esperando;  // Só com mensagens, como nos outros apps
+  $('chat-new').hidden = !CHAT.msgs.length; $('chat-new').disabled = CHAT.esperando;  // Só com mensagens, como nos outros apps
   renderSending();
 }
 function defaultQuestions(){
@@ -118,13 +118,13 @@ var SVG_ARROW = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(ic
 function editClosed(){ var v = readLocal(KEY_ASK_CLOSED); return Array.isArray(v) ? v : []; }
 function editFold(k){ var f = editClosed(), i = f.indexOf(k); if (i < 0) f.push(k); else f.splice(i, 1); writeLocal(KEY_ASK_CLOSED, f); }
 function editHeader(k, ic, title, closed, cls){
-  return html`<button type="button" class="chat-ed-h chat-ed-dobra${cls || ''}" data-chat-ed="dobra" data-k="${k}" aria-expanded="${String(!closed)}">${ic}<span>${title}</span><span class="chat-ed-seta">${SVG_ARROW}</span></button>`;
+  return html`<button type="button" class="chat-ed-h chat-ed-fold${cls || ''}" data-chat-ed="dobra" data-k="${k}" aria-expanded="${String(!closed)}">${ic}<span>${title}</span><span class="chat-ed-arrow">${SVG_ARROW}</span></button>`;
 }
 // as perguntas: na conversa vazia, à vista; com a conversa andando, pelo ✨; Editar perguntas vira uma lista para mudar
 function renderSug(){
   ovChat();
   var box = $('chatSug'), walking = CHAT.msgs.length > 0, shows = !CHAT.esperando && (!walking || CHAT.rapidas || !!CHAT.ed);
-  box.hidden = !shows; box.classList.toggle('aberta', shows && walking);
+  box.hidden = !shows; box.classList.toggle('is-open', shows && walking);
   var q = $('chatQ'), isOpen = walking && (CHAT.rapidas || !!CHAT.ed);
   q.hidden = !walking || !!CHAT.arqs.length; q.classList.toggle('on', isOpen); q.setAttribute('aria-expanded', String(isOpen));
   if (!shows){ draw(nothing, box); return; }
@@ -132,28 +132,28 @@ function renderSug(){
   if (ed){
     var F = editClosed(), fp = F.indexOf('prontas') >= 0, fm = F.indexOf('mais') >= 0;
     draw(html`<div class="chat-ed">${editHeader('prontas', SVG_PENCIL, 'Perguntas prontas (' + ed.lista.length + ')', fp)}${
-      fp ? '' : html`${ed.lista.map(function(t, i){ return html`<div class="chat-ed-lin"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(t.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${t}”" .value=${valorVivo(t)}></textarea><button type="button" data-chat-ed="tirar" data-i="${i}" aria-label="Tirar “${t}”" title="Tirar">${SVG_X}</button></div>`; })}<div
-      class="chat-ed-nova"><input id="chatEdTxt" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho)}><button
-      type="button" class="btn nova big" data-chat-ed="add">${SVG_MORE}Adicionar</button></div>`}${
-      (function(more){ return more.length ? chunks([editHeader('mais', SVG_GLOW, 'Mais perguntas (' + more.length + ')', fm, ' chat-ed-mais'), fm ? '' : more.map(function(t){ return html`<button type="button" class="chat-ed-lin chat-ed-modelo" data-chat-ed="por" data-t="${t}" aria-label="Pôr “${t}”"><span>${t}</span><span class="chat-ed-mais-ic">${SVG_MORE}</span></button>`; })]) : ''; })(
+      fp ? '' : html`${ed.lista.map(function(t, i){ return html`<div class="chat-ed-line"><textarea class="chat-ed-txt" data-ed-q="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(t.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${t}”" .value=${valorVivo(t)}></textarea><button type="button" data-chat-ed="tirar" data-i="${i}" aria-label="Tirar “${t}”" title="Tirar">${SVG_X}</button></div>`; })}<div
+      class="chat-ed-add"><input id="chatEdTxt" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho)}><button
+      type="button" class="btn new-button big" data-chat-ed="add">${SVG_MORE}Adicionar</button></div>`}${
+      (function(more){ return more.length ? chunks([editHeader('mais', SVG_GLOW, 'Mais perguntas (' + more.length + ')', fm, ' chat-ed-more'), fm ? '' : more.map(function(t){ return html`<button type="button" class="chat-ed-line chat-ed-template" data-chat-ed="por" data-t="${t}" aria-label="Pôr “${t}”"><span>${t}</span><span class="chat-ed-more-ic">${SVG_MORE}</span></button>`; })]) : ''; })(
           questionModels().filter(function(t){ return ed.lista.indexOf(t) < 0; }))}<div
       class="chat-ed-bts"><button type="button" class="ghost big" data-chat-ed="padrao">${SVG_UNDO}Padrão</button><button type="button" class="btn" data-chat-ed="pronto">${SVG_DONE_BTN}Pronto</button></div></div>`, box);
     return;
   }
   var l = questions();
   draw(html`${l.length ? html`<div class="chat-sug-l">${l.map(function(t){ return html`<button type="button" data-chat-sug="${t}">${SVG_GLOW}<span>${t}</span></button>`; })}</div>` : ''}<button
-    type="button" class="chat-ed-abrir" data-chat-ed="abrir">${SVG_PENCIL}Editar perguntas</button>`, box);
+    type="button" class="chat-ed-show" data-chat-ed="abrir">${SVG_PENCIL}Editar perguntas</button>`, box);
 }
 function renderFiles(){
   ovChat();
-  var box = $('chatArqs');
+  var box = $('chat-files');
   $('chatMenu').hidden = !CHAT.menu;
   var c = $('chatClip'); c.classList.toggle('on', CHAT.menu); c.setAttribute('aria-expanded', String(CHAT.menu)); c.disabled = CHAT.esperando;
   box.hidden = !CHAT.arqs.length;
   draw(chunks([CHAT.arqs.map(function(a, i){
-    return html`<div class="chat-arq">${a.pdf ? html`<span class="chat-pdf">${SVG_PDF}</span>` : html`<img src="${a.b64}" alt="" width="36" height="36" decoding="async">`}<span class="chat-arq-n">${a.nome}</span><button
+    return html`<div class="chat-attached">${a.pdf ? html`<span class="chat-pdf">${SVG_PDF}</span>` : html`<img src="${a.b64}" alt="" width="36" height="36" decoding="async">`}<span class="chat-attached-n">${a.nome}</span><button
       type="button" data-chat-arq-rm="${i}" aria-label="Tirar ${a.nome}" tabindex="-1">${SVG_X}</button></div>`;
-  }), CHAT.arqs.length < CHAT_MAX_FILE && CHAT.voz === 'off' ? html`<button type="button" class="chat-mais" data-chat-mais>${SVG_MORE}<span>Adicionar mais</span></button>` : '']), box);
+  }), CHAT.arqs.length < CHAT_MAX_FILE && CHAT.voz === 'off' ? html`<button type="button" class="chat-more" data-chat-mais>${SVG_MORE}<span>Adicionar mais</span></button>` : '']), box);
 }
 // o botão redondo da direita: com a caixa vazia, o microfone (gravando, o Pronto); com texto ou arquivo, o Enviar: com arquivo e a caixa vazia, o
 // Falar ao lado do Enviar; o que se fala vai para a caixa e segue com os arquivos
@@ -161,7 +161,7 @@ export function renderSending(){
   var empty = !$('chatTxt').value.trim() && !CHAT.arqs.length, mic = readyVoice() && (empty || CHAT.voz !== 'off'),
       together = readyVoice() && CHAT.voz === 'off' && !!CHAT.arqs.length && !$('chatTxt').value.trim();
   $('chatMic').hidden = !(mic || together); $('chatEnv').hidden = mic && !together;
-  $('chatMic').classList.toggle('chat-falar2', together);
+  $('chatMic').classList.toggle('chat-speak-2', together);
   if (CHAT.voz === 'off') $('chatMic').setAttribute('aria-label', together ? 'Falar: junto com os arquivos' : 'Falar');
   $('chatEnv').disabled = CHAT.esperando || empty;
 }
@@ -187,8 +187,8 @@ export function opensChat(){
   if (!iaOn()) return;
   if (!onComputer() && !histChat()){ try { history.pushState({tela:histScreen() || undefined, chat:true}, ''); } catch { /* sem histórico */ } }
   CHAT.menu = false; CHAT.rapidas = false; CHAT.ed = null;   // A Conversa abre sempre no chat
-  CHAT.aberto = true; $('chat').hidden = false; $('chatFundo').hidden = false;
-  document.documentElement.classList.add('chat-aberto');
+  CHAT.aberto = true; $('chat').hidden = false; $('chat-backdrop').hidden = false;
+  document.documentElement.classList.add('chat-open');
   markBubble(true);
   renderChat(); adjustTxt();
   if (onComputer()) $('chatTxt').focus();
@@ -197,8 +197,8 @@ export function closeChatPanel(after){
   var isRecording = histWrite(), ov = histOv();
   CHAT.aberto = false;
   toVoiceChat(true);
-  $('chat').hidden = true; $('chatFundo').hidden = true;
-  document.documentElement.classList.remove('chat-aberto');
+  $('chat').hidden = true; $('chat-backdrop').hidden = true;
+  document.documentElement.classList.remove('chat-open');
   markBubble(false);
   var end = typeof after === 'function' ? after : null;
   if (histChat()){
@@ -216,14 +216,14 @@ window.addEventListener('popstate', function(){
   if (CHAT.aberto && histChat() && !histOv() && ovWants()){ CHAT.menu = false; CHAT.rapidas = false; CHAT.ed = null; renderSug(); renderFiles(); return; }
   if (CHAT.aberto && !histChat()) closeChatPanel();  // o Voltar do celular
 });
-$('chatFechar').addEventListener('click', function(){ closeChatPanel(); });
-$('chatFundo').addEventListener('click', function(){ closeChatPanel(); });
+$('chat-close').addEventListener('click', function(){ closeChatPanel(); });
+$('chat-backdrop').addEventListener('click', function(){ closeChatPanel(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && CHAT.aberto) closeChatPanel(); });
 // O keyboard-keys.js (igual em todos os apps) abre pelo Conversar e, com uma janela aberta (a Conversa é uma), deixa a tecla passar; aqui, com a Conversa
 // por cima (nenhuma janela nem caixa de seleção sobre ela), o F3 fecha pelo mesmo caminho do X dela
 /* A tecla «/» leva ao Procurar da tela, como no ResolvIA; sem ele, ao das Ofertas. Não vale com uma janela aberta nem enquanto se escreve. */
 document.addEventListener('keydown', function(e){
-  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || CHAT.aberto || !$('janela').hidden || !$('sairJn').hidden || (window.__selectSheet && window.__selectSheet.isOpen())) return;
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || CHAT.aberto || !$('window').hidden || !$('leave-window').hidden || (window.__selectSheet && window.__selectSheet.isOpen())) return;
   if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
   e.preventDefault();
   var field = function(){ return [...document.querySelectorAll('.wrap input[type=search]')].find(function(i){ return i.offsetWidth; }); };
@@ -232,11 +232,11 @@ document.addEventListener('keydown', function(e){
 });
 document.addEventListener('keydown', function(e){
   if (e.key !== 'F3' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.defaultPrevented || !CHAT.aberto) return;
-  if (!$('janela').hidden || !$('sairJn').hidden || (window.__selectSheet && window.__selectSheet.isOpen())) return;
+  if (!$('window').hidden || !$('leave-window').hidden || (window.__selectSheet && window.__selectSheet.isOpen())) return;
   e.preventDefault();
   closeChatPanel();
 });
-$('chatNova').addEventListener('click', function(){ if (CHAT.esperando) return; CHAT.msgs = []; CHAT.rapidas = false; CHAT.menu = false; storeChat(); renderChat(); });
+$('chat-new').addEventListener('click', function(){ if (CHAT.esperando) return; CHAT.msgs = []; CHAT.rapidas = false; CHAT.menu = false; storeChat(); renderChat(); });
 // "Vale a pena?" numa oferta: a conversa abre e a IA avalia o produto com a busca na web (avaliações, reclamações, preço de costume)
 export function ratesOffer(o){
   if (!iaOn()) return;
@@ -339,7 +339,7 @@ document.addEventListener('paste', function(e){
   if (!CHAT.fonte) CHAT.fonte = 'arquivo';
   putFiles(l);
 });
-$('chatArqs').addEventListener('click', function(e){
+$('chat-files').addEventListener('click', function(e){
   if (e.target.closest('[data-chat-mais]')){ var op = CHAT.fonte || 'fotos'; if (op === 'camera' && camCan()) openCam('chat'); else chooseChatFile(op); return; }
   var b = e.target.closest('[data-chat-arq-rm]'); if (!b) return; CHAT.arqs.splice(Number(b.dataset.chatArqRm), 1); renderFiles(); renderSending(); renderSug(); });
 $('chatQ').addEventListener('click', function(){ CHAT.rapidas = !(CHAT.rapidas || CHAT.ed); CHAT.ed = null; CHAT.menu = false; renderSug(); renderFiles(); });
@@ -420,7 +420,7 @@ $('chatMsgs').addEventListener('click', function(e){
   if (doChatAction(a)){ a.feito = true; storeChat(); if (CHAT.aberto) renderChat(); }
 });
 // microfone da conversa: o que você falar vira texto na caixa, para conferir antes de enviar
-function voiceChatMsg(t, err){ var o = $('chatOuvindo'); o.hidden = !t; o.textContent = t || ''; o.className = 'chat-ouvindo' + (err ? ' err' : ''); }
+function voiceChatMsg(t, err){ var o = $('chat-listening'); o.hidden = !t; o.textContent = t || ''; o.className = 'chat-listening' + (err ? ' err' : ''); }
 function renderChatMic(){
   renderSending();
   var b = $('chatMic'), on = CHAT.voz === 'on';

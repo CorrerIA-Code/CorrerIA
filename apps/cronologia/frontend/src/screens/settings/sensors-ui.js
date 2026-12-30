@@ -121,7 +121,7 @@ export const SensoresMixin = (Base) =>
       return html`${this._sheetHead(`${GROUPS[group][field][0]} de ${who}`, () => this._backToParent(), GROUPS[group][field][1])}
         ${itemList.length > 8 ? this._searchField("sensor", "Procurar sensor", !sights.length) : nothing}
         ${itemList.length ? nothing : html`<p class="field-hint">${icon("info")}<span>Nenhum sensor da casa serve aqui.</span></p>`}
-        <div class="chip-row grid apa-lista" role="group" aria-label=${GROUPS[group][field][0]}>
+        <div class="chip-row grid appearance-list" role="group" aria-label=${GROUPS[group][field][0]}>
           ${button("", "Nenhum", "")}
           ${sights.map((o) => button(o.id, o.nome, [o.id === sugestao && "Sugestão", o.agora || "Sem valor agora", !o.nome.includes(o.onde) && o.onde].filter(Boolean).join(" · ")))}
         </div>`;

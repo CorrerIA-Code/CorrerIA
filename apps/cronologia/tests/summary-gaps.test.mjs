@@ -13,14 +13,14 @@ describe("1.179.0: os vãos", () => {
     const g = read("charts-report.js");
     assert.match(g, /\.g-panel \{ padding-bottom: 14px; \}/);
     assert.match(g, /\.g-panel > \.g-kpis:last-child \{ margin-bottom: 4px; \}/);
-    assert.match(g, /\.g-filtros \.field \{ margin: 14px 0 0; gap: 7px; \}/);
+    assert.match(g, /\.g-filters \.field \{ margin: 14px 0 0; gap: 7px; \}/);
     assert.match(g, /<div class="panel g-panel g-full" id="cr-resumo">/); // Na grade dos outros, na largura toda
   });
   it("o Filtros dos Gráficos é o cartão do alto das listas, com a linha que fecha", () => {
     const g = read("charts-report.js");
-    assert.match(g, /<div class="panel alto-lista g-filtros" id="cg-filtros">/);
-    assert.match(g, /class="agrupar-l filtros-l" id="cg-filtros-l" tabindex="-1"/);
-    assert.match(g, /<span class="agrupar-val">· \$\{valFilters\}<\/span>/);
+    assert.match(g, /<div class="panel upper-list g-filters" id="cg-filtros">/);
+    assert.match(g, /class="grouping-l filters-l" id="cg-filters-l" tabindex="-1"/);
+    assert.match(g, /<span class="grouping-val">· \$\{valFilters\}<\/span>/);
     assert.doesNotMatch(g, /_secHead\("sliders-horizontal", "Filtros"\)/);
   });
   it("o fechado fica no aparelho; na primeira vez, fechado só no celular", async () => {

@@ -258,7 +258,7 @@ test("renderCronologiaGraficos e renderCronologiaRelatorio cobrem filtros, estad
   // O que não carregou diz o porquê, com o Tentar de novo embaixo, que pede a mesma tela
   for (const [draws, error, which] of [[renderCronologiaCharts, "_grafErr", "graf"], [renderCronologiaReport, "_relErr", "rel"]]) {
     const v = draws(makeHost({ [error]: "Sem conexão com o Home Assistant." }), ic);
-    assert.match(render(v).html, /<div class="panel nao-veio" role="status"><p>Sem conexão com o Home Assistant\.<\/p>/);
+    assert.match(render(v).html, /<div class="panel did-not-come" role="status"><p>Sem conexão com o Home Assistant\.<\/p>/);
     click(v, "Tentar de novo");
     assert.deepEqual(calls.pop(), [which, true]);
   }
@@ -314,7 +314,7 @@ test("renderCronologiaGraficos e renderCronologiaRelatorio cobrem filtros, estad
   // Sem o Por tipo e o Por cômodo, que só contavam; no lugar, as Rotinas atrasadas por cômodo, a notícia ruim com a ação
   assert.doesNotMatch(rChart.html, /Por tipo|Por cômodo|g-split|Nada registrado/);
   assert.match(rChart.html, /door-open:Rotinas atrasadas por cômodo:Agora: as rotinas atrasadas e as manutenções vencidas\./);
-  assert.match(rChart.html, /<p class="g-frase ruim"><i data-ic="triangle-alert"><\/i><span>Cozinha: 2 de 3 atrasadas\. Comece por lá, no Agora\.<\/span>/);
+  assert.match(rChart.html, /<p class="g-phrase ruim"><i data-ic="triangle-alert"><\/i><span>Cozinha: 2 de 3 atrasadas\. Comece por lá, no Agora\.<\/span>/);
   assert.match(rChart.html, /<span class="g-tile"><i data-ic="door-open"><\/i><\/span>\s*<span class="g-name"><b>Cozinha<\/b><small>1 rotina · 1 manutenção<\/small>/);
   assert.match(rChart.html, /<span class="g-tile"><i data-ic="house"><\/i><\/span>\s*<span class="g-name"><b>Sem cômodo<\/b><small>1 rotina<\/small>/);
   assert.match(rChart.html, /--c:#FF5A4F/, "as barras em vermelho");
@@ -330,28 +330,28 @@ test("renderCronologiaGraficos e renderCronologiaRelatorio cobrem filtros, estad
   assert.doesNotMatch(rChart.html, /Por calendário|Por dia da semana|Por período/);
   const ids = [...rChart.html.matchAll(/id="(cg-[a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, ["cg-filtros", "cg-resumo", "cg-quem", "cg-doses", "cg-mensal", "cg-pontos", "cg-atrasadas", "cg-remedios"]);
-  assert.match(rChart.html, /<p class="g-frase bom"><i data-ic="circle-check"><\/i><span>Bem dividido: Ana fez 64% e Beto, 36%\.<\/span>/);
-  assert.match(rChart.html, /<p class="g-frase ruim"><i data-ic="triangle-alert"><\/i><span>1 dose esquecida/);
-  assert.match(rChart.html, /<p class="g-frase neutro"><i data-ic="info"><\/i><span>Ana está na frente/);
+  assert.match(rChart.html, /<p class="g-phrase bom"><i data-ic="circle-check"><\/i><span>Bem dividido: Ana fez 64% e Beto, 36%\.<\/span>/);
+  assert.match(rChart.html, /<p class="g-phrase ruim"><i data-ic="triangle-alert"><\/i><span>1 dose esquecida/);
+  assert.match(rChart.html, /<p class="g-phrase neutro"><i data-ic="info"><\/i><span>Ana está na frente/);
   assert.match(rChart.html, /<b>Ana<\/b><small>6 rotinas · 1 manutenção<\/small>/);
   assert.match(rChart.html, /aria-label="Feitos ao longo do período: 1\/12 4, 8\/12 9, 15\/12 0"/);
   assert.match(rChart.html, /title="Todos: 2"/);
   // o calendário: começa na terça (1/12/2026): Com a semana de segunda, um quadrado fora antes e um depois
-  assert.equal((rChart.html.match(/<i class="fora"><\/i>/g) || []).length, 2);
-  assert.match(rChart.html, /<i class="fora"><\/i><i class="ok" title="01\/12: 2 no horário"><\/i><i class="atraso"[^>]*><\/i><i class="esquecida" title="03\/12: 1 esquecida, 1 no horário"><\/i><i class="nada"[^>]*><\/i><i class="sem" title="05\/12: sem registro"><\/i><i class="fora">/);
+  assert.equal((rChart.html.match(/<i class="outside"><\/i>/g) || []).length, 2);
+  assert.match(rChart.html, /<i class="outside"><\/i><i class="ok" title="01\/12: 2 no horário"><\/i><i class="atraso"[^>]*><\/i><i class="esquecida" title="03\/12: 1 esquecida, 1 no horário"><\/i><i class="nada"[^>]*><\/i><i class="sem" title="05\/12: sem registro"><\/i><i class="outside">/);
   assert.match(rChart.html, /aria-label="Feito × esperado: nov 80%, dez —"/);
   assert.match(rChart.html, /style="height:95%" title="Remédios: 95%"/);
   // ainda juntando: só a frase
   const merging = { frase: "O gráfico aparece com 2 semanas de histórico. Até agora, 3 dias.", sinal: "neutro", ainda: true };
   const early = render(renderCronologiaCharts(makeHost({ _grafData: { ...full, quemFaz: { ...merging, pessoas: [], serie: [] }, doses: { ...merging, dias: [], total: 0 }, mensal: { ...merging, meses: [] } } }), ic)).html;
   assert.equal((early.match(/O gráfico aparece com 2 semanas/g) || []).length, 3);
-  assert.doesNotMatch(early, /g-dosecal|g-meses|g-tempo/);
+  assert.doesNotMatch(early, /g-dosecal|g-months|g-time/);
   const noDoses = render(renderCronologiaCharts(makeHost({ _grafData: { ...full, doses: { ...full.doses, total: 0, ainda: false } } }), ic)).html;
   assert.doesNotMatch(noDoses, /id="cg-doses"/, "sem remédio no período: sem o calendário");
   for (const fn of rChart.fns) fn({ target: { value: "calendar.ana" }, detail: { value: "" } });
   // nada atrasado: a notícia boa, sem barras; nas férias, a frase neutra; sem cômodo nas rotinas, nada
   const upToDate = render(renderCronologiaCharts(makeHost({ _grafData: { ...full, atrasadas: { frase: "Nenhuma rotina ou manutenção atrasada.", sinal: "bom", total: 0, comodos: [] } } }), ic)).html;
-  assert.match(upToDate, /<p class="g-frase bom"><i data-ic="circle-check"><\/i><span>Nenhuma rotina ou manutenção atrasada\.<\/span>/);
+  assert.match(upToDate, /<p class="g-phrase bom"><i data-ic="circle-check"><\/i><span>Nenhuma rotina ou manutenção atrasada\.<\/span>/);
   const dashboard = upToDate.slice(upToDate.indexOf('id="cg-atrasadas"'), upToDate.indexOf('id="cg-remedios"'));
   assert.ok(dashboard.length > 50 && !/g-row|Ver no Agora/.test(dashboard), dashboard);
   assert.doesNotMatch(render(renderCronologiaCharts(makeHost({ _grafData: { ...full, atrasadas: null } }), ic)).html, /atrasadas/);
@@ -366,24 +366,24 @@ test("renderCronologiaGraficos e renderCronologiaRelatorio cobrem filtros, estad
   const rRel = render(renderCronologiaReport(hRel, ic));
   assert.match(rRel.html, /Dentista/);
   assert.match(rRel.html, /Vitamina D/);
-  assert.match(rRel.html, /class="rep-cab"/);
+  assert.match(rRel.html, /class="rep-header"/);
   assert.match(rRel.html, /Cronolog<b>IA<\/b><\/span> · agenda da família/);
-  assert.match(rRel.html, /<h2 class="rep-tit">Relatório<\/h2>/); // Só Relatório
+  assert.match(rRel.html, /<h2 class="rep-heading">Relatório<\/h2>/); // Só Relatório
   assert.match(rRel.html, /id="cr-resumo"/);
   assert.match(rRel.html, /chart-column:Resumo/);
   assert.doesNotMatch(rRel.html, /rep-sw|type="checkbox"/, "sem as chaves");
-  assert.doesNotMatch(rRel.html, /dobrar-tudo|cr-opcoes|O que entra no relatório/);
+  assert.doesNotMatch(rRel.html, /fold-all-button|cr-opcoes|O que entra no relatório/);
   assert.match(rRel.html, /Dentista<\/b><small>Casa · 07\/12 · 15:00 · Centro<\/small><\/span>\s*<span class="rep-right">1 de 1 realizados \(100%\)/);
-  assert.match(rRel.html, /class="rep-grade"/);
-  assert.match(rRel.html, /class="rep-marca"/);
+  assert.match(rRel.html, /class="rep-grid"/);
+  assert.match(rRel.html, /class="rep-brand"/);
   assert.match(rRel.html, /btn primary rep-pdf"/);
-  assert.match(rRel.html, /<div class="rep-tools">\s*<div class="panel alto-lista g-filtros"><div class="agrupar[^"]*">\s*<button type="button" class="agrupar-l filtros-l" id="cr-filtros-l"/, "o Período no Filtros");
+  assert.match(rRel.html, /<div class="rep-tools">\s*<div class="panel upper-list g-filters"><div class="grouping[^"]*">\s*<button type="button" class="grouping-l filters-l" id="cr-filtros-l"/, "o Período no Filtros");
   assert.match(rRel.html, /per-field[\s\S]*<\/div><\/div>\s*<a class="btn primary rep-pdf"/, "o Baixar PDF fora do cartão");
   // O Período em botões (sem a caixa de seleção), um por período, o escolhido marcado
   assert.doesNotMatch(rRel.html, /<select[^>]*aria-label="Período"/);
   assert.match(rRel.html, /class="field per-field" role="group" aria-label="Período"/);
   assert.equal((rRel.html.match(/per-field[\s\S]*?<\/div>/)[0].match(/class="pick/g) || []).length, 8, "1.219.0: os mesmos dos Gráficos, com o Outro");
-  assert.match(rRel.html, /<div class="per-datas" data-do-outro>/, "o Outro marcado: o De e o Até embaixo");
+  assert.match(rRel.html, /<div class="per-dates" data-do-outro>/, "o Outro marcado: o De e o Até embaixo");
   // O Relatório com os mesmos gráficos dos Gráficos, e sem o Por calendário
   const reportIds = [...rRel.html.matchAll(/id="(cr-[a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(reportIds, ["cr-resumo", "cr-quem", "cr-doses", "cr-mensal", "cr-pontos", "cr-atrasadas", "cr-eventos", "cr-rotinas", "cr-remedios"]);
@@ -578,29 +578,29 @@ test("1.180.0: ao filtrar, os Gráficos e o Relatório de antes ficam até os no
   assert.match(render(renderCronologiaCharts(host({ _grafBusy: true }), ic)).html, /g-grid skeleton/);
   assert.match(render(renderCronologiaReport(host({ _relBusy: true }), ic)).html, /panel skeleton/);
 
-  // lendo com os dados de antes: nada de esqueleto, os números à vista, apagados (.lendo) e com o aria-busy
+  // lendo com os dados de antes: nada de esqueleto, os números à vista, apagados (.reading) e com o aria-busy
   const g = render(renderCronologiaCharts(host({ _grafData: data, _grafBusy: true }), ic)).html;
   assert.doesNotMatch(g, /skeleton|Carregando/);
-  assert.match(g, /class="g-grid lendo" aria-busy="true"/);
+  assert.match(g, /class="g-grid reading" aria-busy="true"/);
   assert.match(g, /id="cg-resumo"/);
   const r = render(renderCronologiaReport(host({ _relData: data, _relBusy: true }), ic)).html;
   assert.doesNotMatch(r, /skeleton|Montando/);
   assert.match(r, /aria-busy="true"/);
-  for (const c of ["rep-cab lendo", "rep-grade lendo", "rep-marca lendo"]) assert.ok(r.includes(`class="${c}"`), c);
+  for (const c of ["rep-header reading", "rep-grid reading", "rep-brand reading"]) assert.ok(r.includes(`class="${c}"`), c);
 
-  // chegou: sem o .lendo
+  // chegou: sem o .reading
   const g2 = render(renderCronologiaCharts(host({ _grafData: data }), ic)).html;
   assert.match(g2, /class="g-grid" aria-busy="false"/);
   const r2 = render(renderCronologiaReport(host({ _relData: data }), ic)).html;
   assert.doesNotMatch(r2, /lendo/);
-  assert.match(r2, /relatorio-tela" aria-busy="false"/);
+  assert.match(r2, /report-screen" aria-busy="false"/);
 });
 
 test("1.180.0: o .lendo só apaga depois de 150 ms, também sem animação", async () => {
   const { readFileSync } = await import("./_source.mjs");
   const css = readFileSync(new URL("../frontend/src/styles/styles.js", import.meta.url), "utf8");
-  assert.match(css, /\.lendo \{ opacity: 0\.55; transition: opacity 0\.2s ease 0\.15s; \}/);
-  assert.match(css, /prefers-reduced-motion: reduce\)[^@]*\.lendo \{ transition: opacity 0s linear 0\.15s; \}/);
+  assert.match(css, /\.reading \{ opacity: 0\.55; transition: opacity 0\.2s ease 0\.15s; \}/);
+  assert.match(css, /prefers-reduced-motion: reduce\)[^@]*\.reading \{ transition: opacity 0s linear 0\.15s; \}/);
 });
 
 // Os caminhos que faltavam nos gráficos do
@@ -636,13 +636,13 @@ test("1.194.0: a frase sem sinal, uma coluna só, a pessoa sem feito, um esqueci
     else delete globalThis.localStorage;
   }
   assert.match(html, /aria-expanded="true"/, "o aparelho que não deixa ler: o Filtros aberto");
-  assert.match(html, /<p class="g-frase neutro"><i data-ic="info"><\/i><span>Só Ana marcou feito no período\.<\/span>/, "sem o sinal: neutro");
-  assert.match(html, /<p class="g-frase estranho"><i data-ic="info"><\/i><span>1 dose esquecida/, "um sinal que não existe: o ícone de informação");
-  assert.doesNotMatch(html, /g-tempo/, "uma coluna só: sem o gráfico no tempo");
+  assert.match(html, /<p class="g-phrase neutro"><i data-ic="info"><\/i><span>Só Ana marcou feito no período\.<\/span>/, "sem o sinal: neutro");
+  assert.match(html, /<p class="g-phrase estranho"><i data-ic="info"><\/i><span>1 dose esquecida/, "um sinal que não existe: o ícone de informação");
+  assert.doesNotMatch(html, /g-time/, "uma coluna só: sem o gráfico no tempo");
   assert.match(html, /aria-label="Doses: 0 no horário, 0 com atraso, 1 esquecida\. Esquecidas em 06\/12\."/);
   const threeItems = render(renderCronologiaCharts(host({ _grafData: { ...data, doses: { ...data.doses, p: 3, total: 3 } } }), ic)).html;
   assert.match(threeItems, /aria-label="Doses: 0 no horário, 0 com atraso, 3 esquecidas\. /);
-  assert.doesNotMatch(html, /id="cg-mensal"[^]*g-frase/, "a frase vazia não aparece");
+  assert.doesNotMatch(html, /id="cg-mensal"[^]*g-phrase/, "a frase vazia não aparece");
   // o Filtros fechado diz o escolhido: o período que não existe vira os 30 dias; o calendário pelo nome
   const closed = { getItem: () => "true", setItem() {} };
   Object.defineProperty(globalThis, "localStorage", { value: closed, configurable: true, writable: true });

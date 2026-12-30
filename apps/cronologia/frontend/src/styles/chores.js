@@ -51,14 +51,14 @@ export const choresStyles = css`
   .qw-btn,
   .dose-done,
   .hist-gift,
-  .ext-row .icon-btn.mini {
+  .statement-row .icon-btn.mini {
     position: relative;
   }
   button.chk::before,
   .qw-btn::before,
   .dose-done::before,
   .hist-gift::before,
-  .ext-row .icon-btn.mini::before {
+  .statement-row .icon-btn.mini::before {
     content: "";
     position: absolute;
     left: 50%;
@@ -214,26 +214,26 @@ export const choresStyles = css`
     margin: 0 -8px 8px;
   }
   /* O Como se faz numa linha só dele, embaixo do nome, que não perde largura */
-  :is(.dose, .chore, .maint):has(> .como-linha) {
+  :is(.dose, .chore, .maint):has(> .how-to-line) {
     flex-wrap: wrap;
     row-gap: 2px;
   }
-  .como-linha {
+  .how-to-line {
     flex: 0 0 100%;
     display: flex;
     padding: 0 0 8px 58px;
   }
-  .chore > .como-linha {
+  .chore > .how-to-line {
     padding-left: 42px;
   }
-  .maint > .como-linha {
+  .maint > .how-to-line {
     padding-left: 56px;
   }
-  .pn-main > .como-linha {
+  .wall-main > .how-to-line {
     padding: 0 0 4px;
   }
   /* na ficha, numa linha só dele, com o mesmo vão dos botões de baixo */
-  .btn.como-btn:has(+ .ev-acts) {
+  .btn.how-to-btn:has(+ .ev-acts) {
     margin-bottom: 10px;
   }
   .panel.bills .add-line,

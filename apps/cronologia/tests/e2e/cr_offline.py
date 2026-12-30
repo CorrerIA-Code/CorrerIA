@@ -48,7 +48,7 @@ async def main():
         check(await a.locator(".panel.agenda").count() >= 1, "keeps showing the agenda")
         await pg.screenshot(path=f"{SP}/shots/cro-offline.png")
         # The Gráficos and the Relatório opened without the server: the reason and Tentar de novo; back, they open by themselves
-        missing = a.locator(".nao-veio")
+        missing = a.locator(".did-not-come")
         for screen in ("graficos", "relatorio"):
             await a.evaluate("(el, t) => el._go('/' + t)", screen); await pg.wait_for_timeout(400); await missing.wait_for()
             check((await missing.locator("p").inner_text()) == "Sem conexão com o Home Assistant." and await missing.locator(".btn", has_text="Tentar de novo").count() == 1, f"{screen}: the reason and the button ({await missing.inner_text()!r})")

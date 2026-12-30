@@ -12,10 +12,10 @@ describe("as telas da barra lateral sem o ‹ Mais", () => {
   it("os Gráficos e o Relatório pedem o ‹ Mais da lateral", () => {
     assert.match(charts, /_renderPageHead\("Gráficos", status, "lateral"\)/);
     assert.match(app, /_renderPageHead\("Relatório", null, "lateral"\)/);
-    assert.match(app, /class="uplink \$\{up === "lateral" \? "na-lateral" : ""\}"/);
+    assert.match(app, /class="uplink \$\{up === "lateral" \? "in-side" : ""\}"/);
   });
   it("o CSS esconde esse ‹ Mais a partir de 1000 px, com a barra lateral", () => {
-    const i = css.indexOf(".uplink.na-lateral { display: none; }");
+    const i = css.indexOf(".uplink.in-side { display: none; }");
     assert.ok(i > 0);
     const m = css.lastIndexOf("@media", i);
     assert.match(css.slice(m, m + 40), /min-width: 1000px/);

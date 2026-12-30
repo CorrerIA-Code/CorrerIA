@@ -69,7 +69,7 @@ async def main():
         await wait_for(js("avisos.some((a) => a.novo === 'pronto')"), "the Rotina: «pronto»")
         await sheet.locator(".ev-title-input").fill("Molhar a horta do Beto")
         await A.evaluate("ordem({ novo: 'fechar' })")
-        async def question(): return await app.locator(".sair-caixa").count()
+        async def question(): return await app.locator(".leave-box").count()
         await wait_for(question, "with a change: «Salvar as mudanças?»")
         check(not any(a["novo"] == "fechou" for a in await notices()), "nothing told while asking")
         await A.evaluate("ordem({ novo: 'fechar' })")

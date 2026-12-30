@@ -403,6 +403,6 @@ const bands = (sel, src) =>
   src.map(([px, n], i) => `@container escolhas (min-width: ${px}px)${src[i + 1] ? ` and (max-width: ${src[i + 1][0] - 0.02}px)` : ""} { ${inColumns(sel, n)} }`).join("\n");
 /** 152 px por escolha (106 nos pontos), com 8 px entre elas. Com menos de 312 px, uma embaixo da outra. */
 export const CHOICES_CSS = [
-  bands(".chip-row.grid:not(.rep-modos, .pts-row)", [[312, 2], [472, 3], [632, 4], [792, 5], [952, 6]]),
+  bands(".chip-row.grid:not(.rep-modes, .pts-row)", [[312, 2], [472, 3], [632, 4], [792, 5], [952, 6]]),
   bands(".chip-row.grid.pts-row", [[0, 2], [333, 3], [446, 4]]),
 ].join("\n");

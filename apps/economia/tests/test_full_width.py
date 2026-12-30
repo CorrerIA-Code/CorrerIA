@@ -17,7 +17,7 @@ class TestFullWidth(unittest.TestCase):
 
     def test_os_botoes_do_alto_com_a_mesma_altura(self):
         """50 px, também redondos."""
-        rule_def = "@media (min-width:1000px){.top-acts .mic-top{height:var(--altura);min-width:var(--altura)}.top-acts .btn,.top-acts .ghost.big{font-size:14px;font-weight:600}}"
+        rule_def = "@media (min-width:1000px){.top-acts .mic-top{height:var(--height);min-width:var(--height)}.top-acts .btn,.top-acts .ghost.big{font-size:14px;font-weight:600}}"
         for file in FILES:
             html = re.sub(r"\s+", " ", (ROOT / file).read_text(encoding="utf-8"))
             with self.subTest(arq=file):

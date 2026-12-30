@@ -186,65 +186,65 @@ def report_notes(r, no_pdf=False):
 
 # O visual do relatório (o cabeçalho, os números, as seções, as notas e a marca), o mesmo na página e na tela do app (o relatório é uma tela do app,
 # com a parte da página dentro dela)
-CSS_REPORT = """.cab{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--linha);border-left:6px solid var(--a);border-radius:16px;padding:16px 18px;margin-bottom:18px}
-.cab .ic{width:52px;height:52px;flex:none}
-.cab .app{font:600 13.5px/1.2 Barlow,sans-serif;color:var(--mut)}
-.cab .app .wm{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);letter-spacing:.01em}
-.cab .app .wm b{color:var(--at)}
-.cab h1{font:700 30px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0;letter-spacing:-.01em}
-.cab p{margin:0;color:var(--mut);font-size:13.5px}
-.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-bottom:0}
-.resumo div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
-.resumo div > b{grid-column:1/-1;display:block;font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
-.resumo .rt{min-width:0;font-size:14px;font-weight:600;line-height:1.2;color:var(--fg);overflow-wrap:anywhere}
-.resumo div > b.longo{font-size:21px}
-.resumo div.com-anel{grid-template-columns:30px minmax(0,1fr) auto}
-.resumo .com-anel .rt{grid-column:2/-1}
-.resumo .com-anel > b{grid-column:1/3}
-.resumo .com-anel > .anel{grid-column:3;grid-row:2}
-.anel{position:relative;width:44px;height:44px;flex:none;display:inline-grid;place-items:center}
-.anel svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.anel circle{fill:none;stroke-width:3.6}
-.anel .a-bg{stroke:var(--linha)}
-.anel .a-fg{stroke:var(--a);stroke-linecap:round}
-.anel.ok .a-fg{stroke:#1a7f37}
-.anel b{font:700 13px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
-.anel.longo{width:52px;height:52px}
-.anel.longo b{font-size:12px}
-.vazio,.aviso{color:var(--mut)}
-.vazio{margin:20px 0}
-.aviso{margin:10px 0 0;font-size:13px}
-section{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:6px 16px 10px;margin-top:18px}
-.cab + section,.cab + .secoes > section:first-child,.cab + .aviso{margin-top:0}
-.secoes + .resumo,section + .resumo,.aviso + .resumo{margin-top:18px}
+CSS_REPORT = """.header{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--rule-line);border-left:6px solid var(--a);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.header .ic{width:52px;height:52px;flex:none}
+.header .app{font:600 13.5px/1.2 Barlow,sans-serif;color:var(--mut)}
+.header .app .wm{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);letter-spacing:.01em}
+.header .app .wm b{color:var(--at)}
+.header h1{font:700 30px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0;letter-spacing:-.01em}
+.header p{margin:0;color:var(--mut);font-size:13.5px}
+.overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-bottom:0}
+.overview div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--rule-line);border-radius:12px;padding:10px 12px}
+.overview div > b{grid-column:1/-1;display:block;font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.overview .rt{min-width:0;font-size:14px;font-weight:600;line-height:1.2;color:var(--fg);overflow-wrap:anywhere}
+.overview div > b.long{font-size:21px}
+.overview div.with-ring{grid-template-columns:30px minmax(0,1fr) auto}
+.overview .with-ring .rt{grid-column:2/-1}
+.overview .with-ring > b{grid-column:1/3}
+.overview .with-ring > .progress-ring{grid-column:3;grid-row:2}
+.progress-ring{position:relative;width:44px;height:44px;flex:none;display:inline-grid;place-items:center}
+.progress-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.progress-ring circle{fill:none;stroke-width:3.6}
+.progress-ring .a-bg{stroke:var(--rule-line)}
+.progress-ring .a-fg{stroke:var(--a);stroke-linecap:round}
+.progress-ring.ok .a-fg{stroke:#1a7f37}
+.progress-ring b{font:700 13px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.progress-ring.long{width:52px;height:52px}
+.progress-ring.long b{font-size:12px}
+.empty-text,.notice{color:var(--mut)}
+.empty-text{margin:20px 0}
+.notice{margin:10px 0 0;font-size:13px}
+section{background:var(--card);border:1px solid var(--rule-line);border-radius:16px;padding:6px 16px 10px;margin-top:18px}
+.header + section,.header + .secoes > section:first-child,.header + .notice{margin-top:0}
+.secoes + .overview,section + .overview,.notice + .overview{margin-top:18px}
 h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;border-bottom:2px solid var(--a);padding:8px 0 6px;margin:0 0 4px}
 h2 span,h2 b{font:700 20px/1.2 "Barlow Condensed",Barlow,sans-serif}
 h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 .hic{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--fg)}
 .hic .i{width:17px;height:17px}
-.barra .i{width:18px;height:18px;flex:none}
+.meter-bar .i{width:18px;height:18px;flex:none}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:8px 6px;border-bottom:1px solid var(--linha)}
-td{padding:9px 6px;border-bottom:1px solid var(--linha2);vertical-align:top}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:8px 6px;border-bottom:1px solid var(--rule-line)}
+td{padding:9px 6px;border-bottom:1px solid var(--rule-line-2);vertical-align:top}
 tr:last-child td{border-bottom:0}
 td small{display:block;color:var(--mut);font-size:12.5px}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.notas{color:var(--mut);font-size:12px;margin-top:22px}
-.notas p{margin:0 0 4px}
-.marca{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--linha)}
-.raio{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:var(--a);transform:rotate(-8deg);box-shadow:0 8px 18px -10px var(--a)}
-.raio svg{width:19px;height:19px;fill:#0b0f14}
-.marca .nome{display:block;font:700 20px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg)}
-.marca .nome i{font-style:normal;color:var(--at)}
-.marca small{display:block;margin-top:4px;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.notes{color:var(--mut);font-size:12px;margin-top:22px}
+.notes p{margin:0 0 4px}
+.brand-mark{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule-line)}
+.bolt{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:var(--a);transform:rotate(-8deg);box-shadow:0 8px 18px -10px var(--a)}
+.bolt svg{width:19px;height:19px;fill:#0b0f14}
+.brand-mark .name{display:block;font:700 20px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg)}
+.brand-mark .name i{font-style:normal;color:var(--at)}
+.brand-mark small{display:block;margin-top:4px;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .bm{display:none}
-@media (max-width:600px){.inv th:nth-child(2),.inv td:nth-child(2),.inv th:nth-child(4),.inv td:nth-child(4){display:none} .bm{display:inline}}
-main,.relatorio{container-type:inline-size}
+@media (max-width:600px){.invest th:nth-child(2),.invest td:nth-child(2),.invest th:nth-child(4),.invest td:nth-child(4){display:none} .bm{display:inline}}
+main,.report{container-type:inline-size}
 section{container-type:inline-size}
-.rola{overflow-x:auto}
+.scroll{overflow-x:auto}
 @container (max-width:340px){table{font-size:13px}th{font-size:12px}th,td{padding-left:4px;padding-right:4px}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}.rs{display:none}}
-@container (max-width:600px){.inv th:nth-child(2),.inv td:nth-child(2),.inv th:nth-child(4),.inv td:nth-child(4){display:none} .bm{display:inline}}
-@container (min-width:900px){.secoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px;align-items:stretch}.secoes>section{margin-top:0}.cab + .secoes{margin-top:0}}"""
+@container (max-width:600px){.invest th:nth-child(2),.invest td:nth-child(2),.invest th:nth-child(4),.invest td:nth-child(4){display:none} .bm{display:inline}}
+@container (min-width:900px){.secoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px;align-items:stretch}.secoes>section{margin-top:0}.header + .secoes{margin-top:0}}"""
 # A grade (.secoes) só fica com duas colunas a partir de 900 px de relatório (a tela do app no computador); a página solta (860 px), o
 # celular e o Benefícios e oportunidades ficam com uma. Numa coluna estreita, a tabela esconde o Banco e o Vencimento, como no celular.
 
@@ -264,12 +264,12 @@ def cards_html(r, by, grid=True, notice=""):
     for k in r["ordem"]:
         if k.endswith("_resumo"):
             closes()
-            out += [f'<div class="resumo">{by[k]}</div>', notice]
+            out += [f'<div class="overview">{by[k]}</div>', notice]
         else:
             sec += by[k] if isinstance(by[k], list) else [by[k]]
     closes()
     if r["cartoes"] and not r["ordem"]:
-        out.append(f'<p class="vazio">{NO_CARDS}</p>')
+        out.append(f'<p class="empty-text">{NO_CARDS}</p>')
     return "\n".join(x for x in out if x)
 
 
@@ -295,29 +295,29 @@ def generate_report(d, theme_name=None, inventaria=None, show_detail=False, user
         hdr = "".join(f"<th>{e(c)}</th>" for c in s["colunas"])
         by.setdefault(s["id"], []).append(
             f"<section><h2><span><span class=hic>{common.svg_rel(common.section_icon(s['titulo']))}</span>{e(s['titulo'])}</span><b>{calc.fmt_brl(s['total'])}</b></h2>"
-            f"<div class=rola><table class=inv><thead><tr>{hdr}<th class=n>Valor hoje</th></tr></thead><tbody>" + rows + "</tbody></table></div></section>")
+            f"<div class=scroll><table class=invest><thead><tr>{hdr}<th class=n>Valor hoje</th></tr></thead><tbody>" + rows + "</tbody></table></div></section>")
     if r["bancos"]:
         banks_html = "".join(f"<tr><td>{e(n)}</td><td class=n>{calc.fmt_brl(v)}</td><td class=n>{calc.fmt_pct(p)}%</td></tr>"
                               for n, v, p in r["bancos"])
         by["bancos"] = f"""<section><h2><span><span class=hic>{common.svg_rel("bank")}</span>Por banco</span><b>{calc.fmt_brl(r['total'])}</b></h2>
 <table><thead><tr><th>Banco</th><th class=n>Valor</th><th class=n>Parte</th></tr></thead><tbody>{banks_html}</tbody></table></section>"""
     by["p_resumo"] = "".join(common.board_summary(n, calc.fmt_brl(v)) for n, v in r["resumo"])
-    body = cards_html(r, by, notice=f'<p class="aviso">{e(r["aviso"])}</p>' if r["aviso"] else "")
+    body = cards_html(r, by, notice=f'<p class="notice">{e(r["aviso"])}</p>' if r["aviso"] else "")
     if not r["secoes"] and r["ordem"]:
-        body += f'\n<p class="vazio">{e(r["vazio"])}</p>'
+        body += f'\n<p class="empty-text">{e(r["vazio"])}</p>'
     notes_list = "".join(f"<p>{e(n)}</p>" for n in report_notes(r))
     detail_label = "Detalhar bens e imóveis" if r["tem_imoveis"] else "Detalhar bens"
     # o Detalhar não empilha páginas: o Voltar (e o do celular) volta direto ao app
     swap = "&".join(([] if r["detalhar"] else ["detalhar=1"]) + ([f"tema={theme_name}"] if theme_name else []))
-    detail = (f'<a class="det" role="switch" aria-checked="{"true" if r["detalhar"] else "false"}" href="relatorio{"?" + swap if swap else ""}"'
+    detail = (f'<a class="detail" role="switch" aria-checked="{"true" if r["detalhar"] else "false"}" href="relatorio{"?" + swap if swap else ""}"'
                f' onclick="location.replace(this.href);return false">'
                f'<span>{detail_label}</span><i class="sw{" on" if r["detalhar"] else ""}"></i></a>') if r["tem_bens"] else ""
-    header = (f'<header class="cab">{common.SVG_ICON}<div><div class="app"><span class="wm">Gerenc<b>IA</b></span> · finanças</div>'
+    header = (f'<header class="header">{common.SVG_ICON}<div><div class="app"><span class="wm">Gerenc<b>IA</b></span> · finanças</div>'
                  f'<h1>Relatório</h1>'
                  f'<p>{e(_countdown(r))} · {r["gerado"]}</p></div></header>')
 
-    light = f"--at:{r['cor_letra']};" "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;--linha2:#eef1f4;--borda:#d6dbe2"
-    dark_tone = "--at:var(--a);--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;--linha2:#1f2732;--borda:#334051"
+    light = f"--at:{r['cor_letra']};" "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--rule-line:#e3e7ec;--rule-line-2:#eef1f4;--border:#d6dbe2"
+    dark_tone = "--at:var(--a);--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--rule-line:#2a3340;--rule-line-2:#1f2732;--border:#334051"
     # no automático, sem o tema do app: o do Home Assistant (a página abre dentro dele) ou o do aparelho
     if part:
         # A parte que vai dentro da tela do app (num Shadow DOM: o visual fica só dela), no tema do app; o app desenha o alto da tela, o Detalhar e o
@@ -326,8 +326,8 @@ def generate_report(d, theme_name=None, inventaria=None, show_detail=False, user
                     "cartoes": r["cartoes"], "imoveis": bool(r["tem_imoveis"])}
         return (f'<style>:host{{display:block;--a:{r["cor"]};{dark_tone if theme_name == "escuro" else light};color:var(--fg);'
                 f'font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}\n*{{box-sizing:border-box}}\n'
-                f'{CSS_REPORT}</style><div class="relatorio" data-escolhas="{e(json.dumps(choices, ensure_ascii=False))}">'
-                f'{header}\n{body}\n<div class="notas">{notes_list}</div>\n{common.BRAND}\n</div>').encode("utf-8")
+                f'{CSS_REPORT}</style><div class="report" data-escolhas="{e(json.dumps(choices, ensure_ascii=False))}">'
+                f'{header}\n{body}\n<div class="notes">{notes_list}</div>\n{common.BRAND}\n</div>').encode("utf-8")
     theme_script = "" if theme_name else """<script>try{var h=parent!==window?parent.document.querySelector('home-assistant'):null,m=h&&h.hass&&h.hass.themes?h.hass.themes.darkMode:null;
 if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'dark':'light')}catch(e){}</script>"""
     return f"""<!doctype html><html lang="pt-BR"{theme_attr}><head><meta charset="utf-8">
@@ -346,22 +346,22 @@ if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'da
 @media (hover:hover) and (pointer:fine){{*::-webkit-scrollbar{{width:10px;height:10px}}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{{background:transparent}}*::-webkit-scrollbar-thumb{{background:color-mix(in srgb,currentColor 22%,transparent);border:3px solid transparent;border-radius:99px;background-clip:padding-box}}*::-webkit-scrollbar-button{{display:none}}@supports not selector(::-webkit-scrollbar){{*{{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}}}}}}
 body{{font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);margin:0;padding:20px 16px 48px}}
 main{{max-width:860px;margin:0 auto}}
-.barra{{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}}
-.barra a{{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--borda);background:var(--card);color:var(--fg);text-decoration:none}}
-.barra a.pri{{background:var(--a);border-color:transparent;color:#0b0f14}}
-.det{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0 18px;padding:10px 14px;border-radius:12px;border:1px solid var(--linha);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600;font-size:14px}}
-.det .sw{{flex:none;width:44px;height:26px;border-radius:13px;background:var(--borda);position:relative}}
-.det .sw::after{{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}}
-.det .sw.on{{background:var(--a)}}
-.det .sw.on::after{{left:21px}}
+.meter-bar{{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}}
+.meter-bar a{{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg);text-decoration:none}}
+.meter-bar a.pri{{background:var(--a);border-color:transparent;color:#0b0f14}}
+.detail{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0 18px;padding:10px 14px;border-radius:12px;border:1px solid var(--rule-line);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600;font-size:14px}}
+.detail .sw{{flex:none;width:44px;height:26px;border-radius:13px;background:var(--border);position:relative}}
+.detail .sw::after{{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}}
+.detail .sw.on{{background:var(--a)}}
+.detail .sw.on::after{{left:21px}}
 {CSS_REPORT}
-@media print{{:root,:root[data-theme],:root:not([data-theme="light"]){{{light};--bg:#fff;color-scheme:light}} .barra,.det{{display:none}} body{{padding:0}} section,.marca{{break-inside:avoid-page}} .cab,section,.resumo div{{border-color:#d6dbe2}} .raio{{box-shadow:none}}}}
+@media print{{:root,:root[data-theme],:root:not([data-theme="light"]){{{light};--bg:#fff;color-scheme:light}} .meter-bar,.detail{{display:none}} body{{padding:0}} section,.brand-mark{{break-inside:avoid-page}} .header,section,.overview div{{border-color:#d6dbe2}} .bolt{{box-shadow:none}}}}
 </style></head><body><main>
-<div class="barra"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio.pdf{'?detalhar=1' if r['detalhar'] else ''}" download="{report_name()}" onclick="{common.DOWNLOAD}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
+<div class="meter-bar"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio.pdf{'?detalhar=1' if r['detalhar'] else ''}" download="{report_name()}" onclick="{common.DOWNLOAD}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
 {detail}
 {header}
 {body}
-<div class="notas">{notes_list}</div>
+<div class="notes">{notes_list}</div>
 {common.BRAND}
 </main></body></html>""".encode("utf-8")
 

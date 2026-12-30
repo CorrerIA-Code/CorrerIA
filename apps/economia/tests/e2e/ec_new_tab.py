@@ -64,7 +64,7 @@ async def main():
 
         # ----- o botão do meio: a aba nova, já nas Ofertas -----
         async with ctx.expect_page() as new_info:
-            await fr.click('#lado [data-caminho="/ofertas"]', button="middle")
+            await fr.click('#sidebar [data-caminho="/ofertas"]', button="middle")
         new_one = await new_info.value
         await new_one.wait_for_load_state()
         check(new_one.url == PANEL_UI + "/ofertas", f"o botão do meio abre a aba nova no painel do app ({new_one.url})")
@@ -76,14 +76,14 @@ async def main():
 
         # ----- o Ctrl + clique: a aba nova; o app fica onde estava -----
         async with ctx.expect_page() as new_info:
-            await fr.click('#lado [data-caminho="/roteiro"]', modifiers=["Control"])
+            await fr.click('#sidebar [data-caminho="/roteiro"]', modifiers=["Control"])
         new_one = await new_info.value
         check(new_one.url == PANEL_UI + "/roteiro", f"o Ctrl + clique abre o Roteiro numa aba nova ({new_one.url})")
         await new_one.close()
         check(await fr.text_content("#screenTitle") == "Agora", "e o app fica no Agora")
 
         # ----- o clique comum: a tela no próprio app -----
-        await fr.click('#lado [data-caminho="/roteiro"]')
+        await fr.click('#sidebar [data-caminho="/roteiro"]')
         check(await fr.text_content("#screenTitle") == "Roteiro" and len(ctx.pages) == 1, "o clique comum abre o Roteiro no próprio app")
 
         # ----- uma categoria das Ofertas pelo caminho (a barra lateral não tem mais as categorias: os links) -----
@@ -106,7 +106,7 @@ async def main():
             fr = next((f for f in pg.frames if f.url.endswith("/tok/")), None)
             if fr:
                 try:
-                    if await fr.evaluate("() => !!window.abaNova && !!document.getElementById('lado')"):
+                    if await fr.evaluate("() => !!window.abaNova && !!document.getElementById('sidebar')"):
                         break
                 except Exception:  # noqa: BLE001 (o quadro ainda carregando)
                     pass
@@ -114,11 +114,11 @@ async def main():
         check(await fr.evaluate("() => window.abaNova.endereco('/ofertas')") == "http://ha.test/b9_economia/ofertas", "com uma página no meio, a aba nova é a do painel lá do alto")
         # ----- dentro de outro app (a página em volta é um ingress): nada abre -----
         await pg.goto("http://ha.test/api/hassio_ingress/outro/")
-        await waits(pg, "() => { const f = document.getElementById('app'); return f && f.contentDocument && f.contentDocument.getElementById('lado'); }")
+        await waits(pg, "() => { const f = document.getElementById('app'); return f && f.contentDocument && f.contentDocument.getElementById('sidebar'); }")
         fr = [f for f in pg.frames if f.url.endswith("/tok/")][0]
         await waits(fr, "() => document.getElementById('opening').hidden")
         check(await fr.evaluate("() => window.abaNova.endereco('/ofertas')") is None, "dentro de outro app, não há aba nova")
-        await fr.click('#lado [data-caminho="/roteiro"]', modifiers=["Control"])
+        await fr.click('#sidebar [data-caminho="/roteiro"]', modifiers=["Control"])
         await pg.wait_for_timeout(300)
         check(len(ctx.pages) == 1 and await fr.text_content("#screenTitle") == "Roteiro", "e o Ctrl + clique fica no próprio app")
         check(pg.errors == [], f"sem erros na página ({pg.errors})")

@@ -38,11 +38,11 @@ async def main():
         route = await A.evaluate("() => document.querySelector('cronologia-app')._view()")
         check(route.get("name") == "routines", f"its own tab /rotinas ({route})")
         # After the sections by kind, the Esquecidas (and the Mais puladas, when some routine is skipped 80% of the times or more), cards of their
-        # own (.esq-card): the Lavar a louça of the fake HA, every day and never done
-        SECS = ".cat-sec:not(.esq-card)"
+        # own (.left-card): the Lavar a louça of the fake HA, every day and never done
+        SECS = ".cat-sec:not(.left-card)"
         heads = [h.split("\n")[0].strip().upper() for h in await a.locator(f"{SECS} .chores-head .overline").all_inner_texts()]
         check(heads == ["ROTINA DA CASA", "REMÉDIOS", "MANUTENÇÃO DA CASA", "CONTAS A PAGAR"], f"sections by kind ({heads})")
-        left = [h.split("\n")[0].strip().upper() for h in await a.locator(".cat-sec.esq-card .chores-head .overline").all_inner_texts()]
+        left = [h.split("\n")[0].strip().upper() for h in await a.locator(".cat-sec.left-card .chores-head .overline").all_inner_texts()]
         check(left == ["ESQUECIDAS"], f"then the Esquecidas, at the end ({left})")
         n_cards = await a.locator(".cat-sec").count()
         check(await a.locator(f"{SECS} .chores-head .sec-ic").count() == 4 and await a.locator(".cat-sec .chores-head .sec-ic").count() == n_cards, "each section has its icon (the Esquecidas too)")
@@ -65,8 +65,8 @@ async def main():
         check("próxima" in bat and said in bat and (str(far.year) in bat) == (far.year != date.today().year), f"a far one says when ({bat.splitlines()[-1]}; {far})")
         light_power = await a.locator("#cat-conta .cat-row", has_text="Conta de luz").inner_text()
         check("R$" in light_power and "todo mês" in light_power and "vence" in light_power, f"bills: value, how often, due ({light_power.splitlines()[-1]})")
-        # The count is in the line above the list (.res-head), not under the title
-        status = await a.locator(".res-head .res-n").first.inner_text()
+        # The count is in the line above the list (.result-head), not under the title
+        status = await a.locator(".result-head .result-n").first.inner_text()
         check("cadastros" in status, f"the line above the list counts them ({status.strip()})")
         await A.screenshot(path=f"{SP}/shots/crc-top.png")
         # search
@@ -79,7 +79,7 @@ async def main():
         check("Tirar o lixo" in labels and "Cálcio" in labels and "Regar as plantas" not in labels, "Buscar by person too")
         await box.fill("xyzw"); await A.wait_for_timeout(300)
         check("Nada com esse nome. Tente outra palavra." in await a.locator(".page").first.inner_text(), "nothing found: says so")
-        check(await a.locator(".esq-card").count() == 0, "and the Esquecidas hides too (the Procurar is for the whole screen)")
+        check(await a.locator(".left-card").count() == 0, "and the Esquecidas hides too (the Procurar is for the whole screen)")
         await a.locator(".cat-search button[aria-label='Limpar a busca']").click(); await A.wait_for_timeout(300)
         check(await a.locator(SECS).count() == 4 and await a.locator("#cat-esquecidas").count() == 1, "Limpar: all sections back, and the Esquecidas")
         # a tap opens it
@@ -90,7 +90,7 @@ async def main():
         await A.keyboard.press("Escape"); await A.wait_for_timeout(400)
         if await sheet.count(): await sheet.locator(".icon-btn[aria-label='Fechar']").first.click(); await A.wait_for_timeout(400)
         # No + Nova at the end of the cards; the + of this tab opens the Nova rotina, with the Tipo to change
-        check(await a.locator(".cat-nova").count() == 0, "no + Nova at the end of the cards")
+        check(await a.locator(".cat-new").count() == 0, "no + Nova at the end of the cards")
         await a.locator("nav .tab.fab").click(); await A.wait_for_timeout(600)
         check(await sheet.count() == 1 and await sheet.locator(".model.on", has_text="Rotina").count() == 1, "the + opens the Nova rotina")
         # Novo remédio from here (the Tipo), 2x a day: one line with both times
@@ -105,7 +105,7 @@ async def main():
         vc = a.locator("#cat-remedio .cat-row", has_text="Zinco")
         txt = await vc.first.inner_text() if await vc.count() else ""
         n_rows = await a.locator(".cat-row").count()
-        st = (await a.locator(".res-head .res-n").first.inner_text()).strip()
+        st = (await a.locator(".result-head .result-n").first.inner_text()).strip()
         check(st.startswith(f"{n_rows} cadastros"), f"the line above the list counts the lines ({st} / {n_rows})")
         check(await vc.count() == 1 and "08:00, 20:00" in txt, f"a medicine twice a day: one line with both times ({txt.splitlines()[-1] if txt else ''})")
         await a.locator("#cat-remedio").screenshot(path=f"{SP}/shots/crc-remedio.png")
@@ -118,7 +118,7 @@ async def main():
         # No computador, os cadastros achados pelo teclado
         where = lambda: A.evaluate("""() => { let x = document.activeElement;
           while (x && x.shadowRoot && x.shadowRoot.activeElement) x = x.shadowRoot.activeElement;
-          const l = x.closest('.cat-linha');
+          const l = x.closest('.cat-line');
           return [x.matches('.cat-search input') ? 'busca' : x.classList.contains('cat-edit') ? 'lápis' : x.classList.contains('cat-row') ? 'nome' : x.localName, l ? l.querySelector('.label').textContent.trim() : '']; }""")
         async def squeeze(*key_names):
             for t in key_names: await A.keyboard.press(t); await A.wait_for_timeout(60)

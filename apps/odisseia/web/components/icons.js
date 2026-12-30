@@ -103,7 +103,7 @@ relatorio: icons.CLIPBOARD_LIST,
 export const ic = (n, cls = 'ic') => html`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${desenhoSvg(IC[n])}</svg>`;
 export const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
 export const stash = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só nesta vez */ } };
-// a barra lateral à vista: o mesmo @media do styles.css (#lado)
+// a barra lateral à vista: o mesmo @media do styles.css (#sidebar)
 export const SIDE_MQ = '(min-width: 1000px)';
 export const withSide = () => { try { return matchMedia(SIDE_MQ).matches; } catch { return false; } };
 // Na primeira vez, o Filtros, o Agrupar por e o Ver como começam abertos no computador e fechados no celular, com o escolhido ao lado do nome (a

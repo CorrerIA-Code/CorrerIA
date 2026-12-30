@@ -16,7 +16,7 @@ SCREEN_LIST = [("Agora", ui(tab="inicio")), ("Caixa", ui(tab="caixa")), ("Caixa,
 class FamilyRuler(unittest.TestCase):
     def test_todas_as_telas(self):
         url = "file:///" + os.path.join(ROOT, "preview", "gerencia-previa.html").replace("\\", "/").lstrip("/")
-        errors = Ruler(url, SCREEN_LIST, is_ready="#app .card", script="window.GERENCIA_TESTE = true;", outside=["Ana", "Beto"], before=lambda pg: pg.evaluate(f"() => {{ {T}.S.d = window.__regua.alongar({T}.S.d); {T}.render(); }}"), accepted=[(r"^toque: .*uso-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")], error=False).measure()
+        errors = Ruler(url, SCREEN_LIST, is_ready="#app .card", script="window.GERENCIA_TESTE = true;", outside=["Ana", "Beto"], before=lambda pg: pg.evaluate(f"() => {{ {T}.S.d = window.__regua.alongar({T}.S.d); {T}.render(); }}"), accepted=[(r"^toque: .*usage-bar", "as 7 barras do Uso da IA dividem a largura do celular de 320 px")], error=False).measure()
         self.assertEqual(errors, [], "\n" + "\n".join(errors))
 
 

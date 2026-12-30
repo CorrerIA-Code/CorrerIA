@@ -22,8 +22,8 @@ export function choiceBox(x, es, best, dc, clearBtn){
   if (es.sim) cheap = 'Similar no lugar do item. O item pedido sai ' + brl.format(best.v) + ' no ' + G[best.id].nome + '.';
   var N = timesOf(x.it, es);
   var cmp = cmpAttr(x.it.produto, y.obs || es.emb || x.it.produto, G[y.id].nome, es.total, es.q || q0Of(x.it.produto), es.sim ? {unidade:(similarTo(x.it).filter(function(z){ return isYes(x.it, z); })[0] || {}).unidade} : baseOf(x.it.produto));
-  return html`<div class="i-best-wrap">${openLink(l, 'i-best i-link', html`<span class="lbl">${es.sim ? 'Sua escolha · similar' : 'Sua escolha'}</span><span class="por num${aboveCls(x, es.sim || es.emb ? '' : y.id)}">${brl.format(es.total * N)}${N > 1 ? html`<span class="un">${N} × ${brl.format(es.total)}</span>` : ''}</span><span class="i-store">${es.emb ? asText(es.emb) + ' · ' : ''}${G[y.id].nome} <span class="chip">${G[y.id].singular}</span>${y.novo ? html` ${newChip(y.novo)}` : ''}${y.online ? html`<small>${shippingTxt(y, true)}</small>` : ''}${watchedHtml(x.it.produto, y.id)}</span>${linkArrow(l)}`, cmp)}${clearBtn || ''}</div><p
-    class="i-esc-nota num">${cheap} <button type="button" class="link" data-desescolher="${x.i}">Desfazer escolha</button></p>`;
+  return html`<div class="i-best-wrap">${openLink(l, 'i-best i-link', html`<span class="lbl">${es.sim ? 'Sua escolha · similar' : 'Sua escolha'}</span><span class="via num${aboveCls(x, es.sim || es.emb ? '' : y.id)}">${brl.format(es.total * N)}${N > 1 ? html`<span class="unit">${N} × ${brl.format(es.total)}</span>` : ''}</span><span class="i-store">${es.emb ? asText(es.emb) + ' · ' : ''}${G[y.id].nome} <span class="chip">${G[y.id].singular}</span>${y.novo ? html` ${newChip(y.novo)}` : ''}${y.online ? html`<small>${shippingTxt(y, true)}</small>` : ''}${watchedHtml(x.it.produto, y.id)}</span>${linkArrow(l)}`, cmp)}${clearBtn || ''}</div><p
+    class="i-choice-note num">${cheap} <button type="button" class="link" data-desescolher="${x.i}">Desfazer escolha</button></p>`;
 }
 export function whenPrices(p){
   var at = p.map(function(y){ return y.em || ''; }).filter(Boolean).sort();
@@ -54,11 +54,11 @@ function writeOffOf(x){
 }
 export function lowRow(x){
   var b = writeOffOf(x);
-  return b ? html`<p class="i-esc-nota i-baixa">${b.txt}${b.esperar ? html` <b>Dá para esperar.</b>` : ''}</p>` : '';
+  return b ? html`<p class="i-choice-note i-drop">${b.txt}${b.esperar ? html` <b>Dá para esperar.</b>` : ''}</p>` : '';
 }
 export function writeOffChip(x){
   var b = writeOffOf(x);
-  return b && (b.agora || b.esperar) ? html` <span class="chip selo">${b.agora ? 'Na baixa' : 'Dá para esperar'}</span>` : '';
+  return b && (b.agora || b.esperar) ? html` <span class="chip seal">${b.agora ? 'Na baixa' : 'Dá para esperar'}</span>` : '';
 }
 function contraMedia(v, media){
   var pct = media ? Math.round((v - media) / media * 100) : 0;
@@ -76,14 +76,14 @@ export function historyBlock(x){
   var Y = function(v){ return max > min ? H - P - (v - min) / (max - min) * (H - 2 * P) : H / 2; };
   var pts = d.map(function(y){ return X(y).toFixed(1) + ',' + Y(y[1]).toFixed(1); }).join(' ');
   var dm = function(iso){ return iso.slice(8, 10) + '/' + iso.slice(5, 7); };
-  var graph = html`<svg class="hist-graf" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="O menor preço de cada dia: ${d.map(function(y){ return dm(y[0]) + ', ' + brl.format(y[1]); }).join('; ')}"><line
-    class="hist-media" x1="${P}" x2="${W - P}" y1="${Y(media).toFixed(1)}" y2="${Y(media).toFixed(1)}"/><polyline
-    class="hist-linha" points="${pts}"/><circle
-    class="hist-ponto" cx="${X(last).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="3.5"/></svg>`;
-  return html`<details class="i-det i-hist" data-det="${k + '|hist'}" ?open=${live(!!(DET_OPEN[k + '|hist']))}><summary><svg
-    class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRENDING_UP)}</svg>Histórico de preços · ${contraMedia(last[1], media)}</summary><div
-    class="i-tam">${graph}<p
-    class="hist-datas num"><span>${dm(d[0][0])}</span><span>${dm(last[0])}</span></p><p
+  var graph = html`<svg class="hist-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="O menor preço de cada dia: ${d.map(function(y){ return dm(y[0]) + ', ' + brl.format(y[1]); }).join('; ')}"><line
+    class="hist-average" x1="${P}" x2="${W - P}" y1="${Y(media).toFixed(1)}" y2="${Y(media).toFixed(1)}"/><polyline
+    class="hist-line" points="${pts}"/><circle
+    class="hist-dot" cx="${X(last).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="3.5"/></svg>`;
+  return html`<details class="i-detail i-hist" data-det="${k + '|hist'}" ?open=${live(!!(DET_OPEN[k + '|hist']))}><summary><svg
+    class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRENDING_UP)}</svg>Histórico de preços · ${contraMedia(last[1], media)}</summary><div
+    class="i-size">${graph}<p
+    class="hist-dates num"><span>${dm(d[0][0])}</span><span>${dm(last[0])}</span></p><p
     class="i-sub num">${last[0] === todaySP() ? 'Hoje' : 'Em ' + dm(last[0])} <b>${brl.format(last[1])}</b>${last[2] ? ' (' + asText(last[2]) + ')' : ''} · média <b>${brl.format(media)}</b> em ${d.length} dias</p><p
     class="i-sub num">Menor <b>${brl.format(min)}</b> em ${dm(d[iMin][0])}${d[iMin][2] ? ' (' + asText(d[iMin][2]) + ')' : ''} · maior <b>${brl.format(max)}</b> em ${dm(d[iMax][0])}</p></div
     ></details>`;
@@ -93,15 +93,15 @@ export function purchaseDetails(x, p, dc, mt){
   if (!on && !mt) return '';
   var k = norm(x.it.produto);
   var labelText = on && mt ? 'Online e tamanhos' : on ? 'Online ou na loja' : 'Comparar tamanhos (' + mt.n + ')';
-  var ic = on && !mt ? html`<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRUCK)}</svg>`
-    : html`<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.COMPARE_SIZES)}</svg>`;
-  return html`<details class="i-det" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary>${ic}${labelText}</summary>${on}${
-    mt ? html`${mt.html}<div class="i-tam"><p class="i-sub">${on ? 'Tamanhos (' + mt.n + '), ' : ''}do mais barato por ${mt.un} para o mais caro</p><ul class="tam-list num">${mt.lista}</ul></div>` : ''}</details
+  var ic = on && !mt ? html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRUCK)}</svg>`
+    : html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.COMPARE_SIZES)}</svg>`;
+  return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary>${ic}${labelText}</summary>${on}${
+    mt ? html`${mt.html}<div class="i-size"><p class="i-sub">${on ? 'Tamanhos (' + mt.n + '), ' : ''}do mais barato por ${mt.un} para o mais caro</p><ul class="size-list num">${mt.lista}</ul></div>` : ''}</details
     >${
-    mt && mt.nFora ? html`<details class="i-det i-fora" data-det="${k + '|fora'}" ?open=${live(!!(DET_OPEN[k + '|fora']))}><summary><svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.BAN)}</svg>Desconsiderados (${mt.nFora})</summary><div
-      class="i-tam"><p class="i-sub">${mt.foraTxt}</p><ul class="tam-list num">${mt.fora}</ul></div></details>` : ''}`;
+    mt && mt.nFora ? html`<details class="i-detail i-outside" data-det="${k + '|fora'}" ?open=${live(!!(DET_OPEN[k + '|fora']))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.BAN)}</svg>Desconsiderados (${mt.nFora})</summary><div
+      class="i-size"><p class="i-sub">${mt.foraTxt}</p><ul class="size-list num">${mt.fora}</ul></div></details>` : ''}`;
 }
-onOpen($('wish'), function(d, didOpen){ if (d.classList.contains('i-det')) DET_OPEN[d.dataset.det] = didOpen; });
+onOpen($('wish'), function(d, didOpen){ if (d.classList.contains('i-detail')) DET_OPEN[d.dataset.det] = didOpen; });
 // Comparar: o toque numa opção marca ou desmarca (e não abre o link nem escolhe)
 $('wish').addEventListener('click', function(e){
   if (!CMP) return;

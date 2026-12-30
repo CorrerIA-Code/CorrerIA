@@ -26,11 +26,11 @@ class AddOrSave(unittest.TestCase):
     def test_1_163_o_adicionar_e_abrir_outro_em_toda_janela_que_cria(self):
         """O botão com contorno, com o +, à esquerda do Adicionar verde, em toda janela que cria; não ao editar, no Duplicar nem no banco por cima do
         Conferir."""
-        self.assertIn("const otherButton = (action, name = 'Adicionar e abrir outro', disabled = false) => html`<button class=\"btn outro\" data-a=\"${action}\" data-mais=\"1\" ?disabled=${disabled}>${ic('plus')}${name}</button>`;", self.js)
+        self.assertIn("const otherButton = (action, name = 'Adicionar e abrir outro', disabled = false) => html`<button class=\"btn other\" data-a=\"${action}\" data-mais=\"1\" ?disabled=${disabled}>${ic('plus')}${name}</button>`;", self.js)
         for before in ("${FC.id ? '' : otherButton('cat-salvar')}<button class=\"btn pri\" data-a=\"cat-salvar\">",
                       "${FB.id || about ? '' : otherButton('b-salvar')}<button class=\"btn pri\" data-a=\"b-salvar\">",
                       "${f.id ? trashFooter('fmeta-excluir') : otherButton('fmeta-salvar')}<button class=\"btn pri\" data-a=\"fmeta-salvar\">",
-                      "${f.id ? trashFooter('horas-apagar') : otherButton('horas-salvar')}<button class=\"btn pri larga\" data-a=\"horas-salvar\">"):
+                      "${f.id ? trashFooter('horas-apagar') : otherButton('horas-salvar')}<button class=\"btn pri is-wide\" data-a=\"horas-salvar\">"):
             self.assertIn(before, self.js)
         self.assertEqual(self.js.count("${f.id ? trashFooter('fben-excluir') : otherButton('fben-salvar')}<button class=\"btn pri\" data-a=\"fben-salvar\">"), 2,
                          "as milhas e o benefício")

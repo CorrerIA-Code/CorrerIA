@@ -11,7 +11,7 @@ import { moreSection } from "./search.js";
 // Números grandes que não cabem diminuem até caber. Pela proporção (largura que cabe ÷ largura do texto), em até 4 passos:
 // funciona também quando o celular aumenta as letras (fonte grande no Android), em que o tamanho medido não é o aplicado.
 export function adjustTexts() {
-  const els = $$('.stat-duo b, .inv-valor, .hl-n, .cxv-v, .inv-sec > .rot > b');  // Os números do Caixa do mês
+  const els = $$('.stat-duo b, .invest-value, .hl-n, .cash-view-v, .invest-sec > .rot > b');  // Os números do Caixa do mês
   els.forEach(el => { el.style.fontSize = ''; });
   for (const el of els) {
     for (let n = 0; n < 4 && el.scrollWidth > el.clientWidth + 1; n++) {
@@ -20,22 +20,22 @@ export function adjustTexts() {
     }
   }
   // Os três valores embaixo do placar encolhem juntos, até a soma das colunas caber no painel
-  $$('.placar-cols').forEach(g => {
+  $$('.scoreboard-cols').forEach(g => {
     const bs = $$('b', g), total = () => [...g.children].reduce((s, e) => s + e.offsetWidth, 0);
     bs.forEach(b => { b.style.fontSize = ''; });
     for (let fs = 19; fs >= 12 && total() > g.clientWidth + 1; fs--) bs.forEach(b => { b.style.fontSize = fs + 'px'; });
   });
   // Vencimentos com muitas colunas (muitos anos, 320 px). A letra não desce de 12 px (chegava a 9): os nomes do eixo que não cabem ficam um sim, um
   // não, e os valores em cima das colunas saem (tocar na coluna mostra os dois)
-  $$('.venc-card').forEach(c => {
-    const names = $$('.venc-eixo span', c), today = Math.max(0, names.findIndex(e => e.classList.contains('hoje')));
-    c.classList.remove('um-sim', 'sem-valor');
-    names.forEach(e => e.classList.remove('pula'));
+  $$('.due-card').forEach(c => {
+    const names = $$('.due-axis span', c), today = Math.max(0, names.findIndex(e => e.classList.contains('hoje')));
+    c.classList.remove('one-yes', 'no-value');
+    names.forEach(e => e.classList.remove('skip'));
     if (names.some(e => e.scrollWidth > e.clientWidth + 1)) {  // o de hoje e o Imediato (que tem a largura dele) nunca saem
-      c.classList.add('um-sim');
-      names.forEach((e, k) => e.classList.toggle('pula', (k - today) % 2 !== 0 && e.textContent !== 'Imediato'));
+      c.classList.add('one-yes');
+      names.forEach((e, k) => e.classList.toggle('skip', (k - today) % 2 !== 0 && e.textContent !== 'Imediato'));
     }
-    if ($$('.venc-bar small', c).some(e => e.scrollWidth > e.parentElement.clientWidth + 1)) c.classList.add('sem-valor');
+    if ($$('.due-bar small', c).some(e => e.scrollWidth > e.parentElement.clientWidth + 1)) c.classList.add('no-value');
   });
   // os dois números de cada par ficam do mesmo tamanho (o menor dos dois)
   $$('.stat-duo').forEach(duo => {
@@ -67,18 +67,18 @@ export function closedList() {
   return CLOSED_LIST;
 }
 const foldKey = card => {
-  const t = card && card.querySelector(':scope > .mais-head h2, :scope > .rot .rot-t');
+  const t = card && card.querySelector(':scope > .more-head h2, :scope > .rot .rot-t');
   return card ? card.id || (card.dataset && card.dataset.card) || (t ? t.textContent.trim() : '') : '';
 };
 export function applyFolds(root = document) {
   const f = closedList();
-  for (const hdr of root.querySelectorAll('.card > .mais-head, .card > .rot')) {
+  for (const hdr of root.querySelectorAll('.card > .more-head, .card > .rot')) {
     const card = hdr.parentElement, k = foldKey(card);
     if (!k) continue;
     // Um cartão com data-fechado começa fechado (a Tabela por mês do Fluxo); aberto, fica guardado como «+chave»
     const off = card.hasAttribute('data-fechado') ? !f.has(`+${k}`) : f.has(k);
-    card.classList.add('dobra');
-    card.classList.toggle('fechada', off);
+    card.classList.add('fold');
+    card.classList.toggle('folded', off);
     hdr.setAttribute('role', 'button');
     hdr.tabIndex = -1;
     hdr.setAttribute('aria-expanded', off ? 'false' : 'true');
@@ -96,7 +96,7 @@ export function toggleFold(hdr) {
   drawCharts();
 }
 const foldHdr = ev => {
-  const hdr = ev.target.closest && ev.target.closest('.card.dobra > .mais-head, .card.dobra > .rot');
+  const hdr = ev.target.closest && ev.target.closest('.card.fold > .more-head, .card.fold > .rot');
   return hdr && !ev.target.closest('button, a, input, select, textarea, label, summary, [data-a]') ? hdr : null;
 };
 document.addEventListener('click', ev => { const hdr = foldHdr(ev); if (hdr) toggleFold(hdr); });

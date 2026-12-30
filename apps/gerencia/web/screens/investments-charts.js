@@ -23,9 +23,9 @@ import { filterScope } from "./investments.js";
 export const withAssetsG = () => assetsOn() && filterScope() !== 'terc' && !S.ui.gSemBens && !S.ui.banco;
 // a chave só aparece quando há bens (do InventarIA ou do tipo Bens) no que está na tela
 const hasAssetsG = () => (assetsOn() && filterScope() !== 'terc') || byScope(filterScope()).some(i => i.tipo === 'bens');
-export const noAssetsKey = () => hasAssetsG() ? html`<div class="linha-sw sem-bens"><div>${rowTitle('eye', 'Ocultar bens e imóveis')}<span>Mostra só os investimentos, sem os bens do InventarIA nem os do tipo Bens.</span></div>
+export const noAssetsKey = () => hasAssetsG() ? html`<div class="line-sw no-assets"><div>${rowTitle('eye', 'Ocultar bens e imóveis')}<span>Mostra só os investimentos, sem os bens do InventarIA nem os do tipo Bens.</span></div>
       <button class="sw${S.ui.gSemBens ? ' on' : ''}" data-a="g" data-k="gSemBens" data-v="${S.ui.gSemBens ? '' : '1'}" role="switch" aria-checked="${!!S.ui.gSemBens}" aria-label="Ocultar bens e imóveis"></button></div>` : '';
-export const incomeTaxKey = () => html`<div class="linha-sw com-ir"><div>${rowTitle('percent', 'Descontar imposto de renda')}<span>Pela tabela de Configurações › Dados › Tabelas ou pela alíquota que você pôs no investimento.</span></div>
+export const incomeTaxKey = () => html`<div class="line-sw with-go"><div>${rowTitle('percent', 'Descontar imposto de renda')}<span>Pela tabela de Configurações › Dados › Tabelas ou pela alíquota que você pôs no investimento.</span></div>
       <button class="sw${S.ui.gIR ? ' on' : ''}" data-a="g" data-k="gIR" data-v="${S.ui.gIR ? '' : '1'}" role="switch" aria-checked="${!!S.ui.gIR}" aria-label="Descontar imposto de renda"></button></div>`;
 export const assetsIn = m => (S.bens.categorias || []).reduce((a, c) => a + c.hoje * Math.pow(1 - (c.taxa || 0) / 100, m / 12), 0);
 
@@ -54,21 +54,21 @@ export function trendGraph(itemList) {
   const otherYears = !FIXED_HZ.includes(u.gAnos);
   const hz = html`<div class="chips c5">${FIXED_HZ.map(a =>
     html`<button class="chip${u.gAnos === a ? ' on' : ''}" data-a="g" data-k="gAnos" data-v="${a}">${ic('calendar', 'ic-s')}${a === 1 ? '1 ano' : a + ' anos'}</button>`)}<button class="chip${otherYears ? ' on' : ''}" data-a="g-anos-outro" aria-label="Outro horizonte">${ic('edit', 'ic-s')}${otherYears ? u.gAnos + ' anos' : 'Outro'}</button></div>`;
-  let page = doMerge(html`<div class="card alto-lista hz-card">${filtersHtml('horizonte', yearsTxt, hz, 'Horizonte', 'calendar')}</div>
-  <div class="graf-card">
+  let page = doMerge(html`<div class="card upper-list horizon-card">${filtersHtml('horizonte', yearsTxt, hz, 'Horizonte', 'calendar')}</div>
+  <div class="chart-card">
     <div class="stat-duo"><div><span>${assetsOnly ? 'Bens hoje' : 'Hoje'}</span><b>${brl(assetsOnly ? b0 : pj.pts[0].valor, 0)}</b>${CACHE.bens && !assetsOnly ? html`<small class="neutro">mais ${brl(b0, 0)} em bens</small>` : ''}</div>
       <div><span>Em ${yearsTxt}${u.gIR && !assetsOnly ? ', líquido' : ''}</span><b>${brl(assetsOnly ? bN : end.valor, 0)}</b><small class=${assetsOnly ? 'neutro' : nothing}>${assetsOnly ? `perdem ${brl(b0 - bN, 0)}` : `+${brl(rend, 0)} de rendimento${diff(assetsLoss, '\u00a0· bens ', '')}`}${CACHE.bens && !assetsOnly ? html`<span>mais ${brl(bN, 0)} em bens${diff(b0 - bN, ' (', ')')}</span>` : ''}</small></div></div>
     <div class="chart" id="ch-evo" role="img" aria-label="Evolução do dinheiro: registrado até hoje e projetado para ${yearsTxt}"></div>
     <div class="leg">${assetsOnly ? html`<span><i class="k" style="--kc:var(--c4)"></i>Bens</span>` : html`
       ${CACHE.hist.length ? html`<span><i class="k" style="--kc:var(--accent)"></i>Registrado</span>` : ''}
-      <span><i class="k tr" style="--kc:var(--accent)"></i>Projetado</span>
+      <span><i class="k transfer" style="--kc:var(--accent)"></i>Projetado</span>
       <span><i class="k" style="--kc:var(--c0)"></i>${ap ? 'Investido + aportes' : 'Valor investido'}</span>
       <span><i class="k" style="--kc:var(--c2)"></i>Em dinheiro de hoje</span>
       ${CACHE.bens ? html`<span><i class="k" style="--kc:var(--c4)"></i>Bens</span>` : ''}`}
     </div></div>`);
-  page = doMerge(page, html`<p class="nota">Com os índices de hoje (CDI ${pct(S.d.indices.cdi)}%, IPCA ${pct(S.d.indices.ipca)}%): rendimento médio de ${pct(pj.rMed * 100)}% a.a. "Em dinheiro de hoje" desconta a inflação.</p>
-  <details class="card tab-ano"><summary>${ic('chev', 'ic-s')}${ic('table', 'ic-s')}Ver tabela por ano</summary>
-  <div class="tabela-rola"><table class="tabela"><thead><tr><th>Quando</th>${assetsOnly ? '' : html`<th class="n">Projetado</th><th class="n">Rendeu</th><th class="n">Em dinheiro de hoje</th>`}${CACHE.bens ? html`<th class="n">Bens</th>` : ''}</tr></thead><tbody>
+  page = doMerge(page, html`<p class="note-text">Com os índices de hoje (CDI ${pct(S.d.indices.cdi)}%, IPCA ${pct(S.d.indices.ipca)}%): rendimento médio de ${pct(pj.rMed * 100)}% a.a. "Em dinheiro de hoje" desconta a inflação.</p>
+  <details class="card tab-year"><summary>${ic('chev', 'ic-s')}${ic('table', 'ic-s')}Ver tabela por ano</summary>
+  <div class="table-scroll"><table class="table"><thead><tr><th>Quando</th>${assetsOnly ? '' : html`<th class="n">Projetado</th><th class="n">Rendeu</th><th class="n">Em dinheiro de hoje</th>`}${CACHE.bens ? html`<th class="n">Bens</th>` : ''}</tr></thead><tbody>
   ${Array.from({ length: u.gAnos }, (_, k) => pj.pts[(k + 1) * 12]).map(p =>
     html`<tr><td>${fMonthYear(new Date(p.t))}</td>${assetsOnly ? '' : html`<td class="n">${brl(p.valor, 0)}</td><td class="n">${brl(p.valor - p.aplicado, 0)}</td><td class="n">${brl(p.real, 0)}</td>`}${CACHE.bens ? html`<td class="n">${brl(assetsIn(p.m), 0)}</td>` : ''}</tr>`)}
   </tbody></table></div></details>`);
@@ -80,9 +80,9 @@ export function openHorizon() {
   const pre = [3, 15, 20, 25, 30, 40];
   openSheet(() => ({
     titulo: 'Horizonte da projeção',
-    corpo: html`<div class="campo"><div class="lbl">Atalhos</div><div class="chips c3" style="margin:0">${pre.map(a => html`<button class="chip${S.ui.gAnos === a ? ' on' : ''}" data-a="g-anos-pre" data-v="${a}">${ic('calendar', 'ic-s')}${a} anos</button>`)}</div></div>
-      <div class="campo"><label class="lbl" for="hz-anos">Anos</label><input id="hz-anos" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(FIXED_HZ.includes(S.ui.gAnos) ? 20 : S.ui.gAnos)}><div class="ajuda">De 1 a ${MAX_HZ} anos.</div></div>`,
-    pe: html`<button class="btn pri larga" data-a="g-anos-ok">${ic('trend')}Ver a projeção</button>`,
+    corpo: html`<div class="form-field"><div class="lbl">Atalhos</div><div class="chips c3" style="margin:0">${pre.map(a => html`<button class="chip${S.ui.gAnos === a ? ' on' : ''}" data-a="g-anos-pre" data-v="${a}">${ic('calendar', 'ic-s')}${a} anos</button>`)}</div></div>
+      <div class="form-field"><label class="lbl" for="horizon-years">Anos</label><input id="horizon-years" class="inp" inputmode="numeric" maxlength="3" autocomplete="off" .value=${valorVivo(FIXED_HZ.includes(S.ui.gAnos) ? 20 : S.ui.gAnos)}><div class="help-text">De 1 a ${MAX_HZ} anos.</div></div>`,
+    pe: html`<button class="btn pri is-wide" data-a="g-anos-ok">${ic('trend')}Ver a projeção</button>`,
   }));
 }
 export function applyHorizon(v) {
@@ -94,18 +94,18 @@ export function applyHorizon(v) {
 // O aporte por mês não se digita aqui: vem das contas a pagar do tipo Aporte (o compromisso de aplicar). A seção Aporte por mês, logo embaixo da
 // Evolução
 export function contributionInfo(ap) {
-  if (filterScope() === 'terc') return html`<p class="ajuda aporte-terc">Aportes contam só nos seus investimentos.</p>`;
+  if (filterScope() === 'terc') return html`<p class="help-text contribution-third">Aportes contam só nos seus investimentos.</p>`;
   const fx = recurringContributions(), ms = contributionMonths();
   if (!fx.length) {
     // sem aporte fixo, o gráfico só com os aportes já lançados (o Aplicar mais, um aporte avulso)
-    return html`${ms.length > 1 ? contributionGraph(ms, 0) : ''}<p class="ajuda ap-vazio">${ms.length > 1 ? 'Nenhum aporte fixo' : 'Nenhum'}. Cadastre uma conta a pagar do tipo <b>Aporte</b>, todo mês.</p>
+    return html`${ms.length > 1 ? contributionGraph(ms, 0) : ''}<p class="help-text apply-empty">${ms.length > 1 ? 'Nenhum aporte fixo' : 'Nenhum'}. Cadastre uma conta a pagar do tipo <b>Aporte</b>, todo mês.</p>
       <div class="btns-2"><button class="btn out" data-a="aporte-novo">${ic('plus', 'ic-s')}Cadastrar aporte</button></div>`;
   }
   const r = fx[0], account = r.conta ? accountOf(r.conta) : null;
   const when = fx.length > 1 ? `${fx.length} aportes fixos nas contas a pagar` : `${recurringMonths(r) > 1 ? `${whenRecurring(r).replace(/, dia .*$/, '')}, dividido por ${recurringMonths(r)}` : `todo dia ${r.dia}`}${account ? `, saindo de ${asText(accountName(account))}` : ''}`;
-  return html`<div class="aporte-info"><b>${brl(ap)}</b><span>${when[0].toUpperCase() + when.slice(1)}.</span></div>
+  return html`<div class="contribution-info"><b>${brl(ap)}</b><span>${when[0].toUpperCase() + when.slice(1)}.</span></div>
     ${ms.length > 1 ? contributionGraph(ms, ap) : emptyG('O gráfico aparece depois de 2 meses de aportes.')}
-    <div class="btns-2 ap-acoes"><button class="btn" data-a="aporte-ajustar">${ic('edit', 'ic-s')}${fx.length > 1 ? 'Ver os aportes' : 'Mudar o aporte'}</button>
+    <div class="btns-2 apply-actions"><button class="btn" data-a="aporte-ajustar">${ic('edit', 'ic-s')}${fx.length > 1 ? 'Ver os aportes' : 'Mudar o aporte'}</button>
       <button class="btn" data-a="aporte-novo">${ic('plus', 'ic-s')}Outro aporte</button></div>`;
 }
 // O aporte de cada mês, dos últimos 12 (do primeiro com aporte em diante), no gráfico de barras dos Gráficos (o barsG): cheio o que já foi
@@ -126,7 +126,7 @@ function contributionMonths(ym = compToday()) {
 }
 function contributionGraph(ms, ap) {
   const last = ms[ms.length - 1], tot = last.feito + last.falta;
-  return html`<div class="graf-card g-novo ap-graf">${svgG(barsG(ms.map(x => shortMonth(x.mes)), ms.map(x => [[x.feito, 'a'], [x.falta, 'a~']]),
+  return html`<div class="chart-card g-new apply-chart">${svgG(barsG(ms.map(x => shortMonth(x.mes)), ms.map(x => [[x.feito, 'a'], [x.falta, 'a~']]),
     { partes: ['aplicado', 'a aplicar'], ref: ap > 0 ? [ap, brl(ap, 0), 'mut'] : null, topo: ms.map(x => !(ap > 0) && x === last && tot ? compact(tot) : ''), destaque: ms.length - 1 }), 'Aporte de cada mês')}${
     legendG([['a', 'Aplicado'], ['a~', 'A aplicar']].concat(ap > 0 ? [['mut', 'Aporte fixo']] : []))}</div>`;
 }
@@ -191,7 +191,7 @@ export function drawTrend() {
     g = doMerge(g, histC.length ? svg`<path class="l-hist" d="${row(histC, p => p.v)}"/>` : '');
     g = doMerge(g, svg`<path class="l-proj" d="${row(proj, p => p.valor)}"/>`);
   }
-  g = doMerge(g, CACHE.bens ? svg`<path class="l-bens${assetsOnly ? ' so' : ''}" d="${row(CACHE.bens, p => p.v)}"/>` : '');
+  g = doMerge(g, CACHE.bens ? svg`<path class="l-assets${assetsOnly ? ' only' : ''}" d="${row(CACHE.bens, p => p.v)}"/>` : '');
   const last = proj[proj.length - 1], bU = CACHE.bens ? CACHE.bens[CACHE.bens.length - 1] : null;
   if (assetsOnly) g = doMerge(g, svg`<circle class="pt" cx="${X(bU.t).toFixed(1)}" cy="${Y(bU.v).toFixed(1)}" r="4.5" fill="var(--c4)"/><circle class="pt" cx="${X(CACHE.bens[0].t).toFixed(1)}" cy="${Y(CACHE.bens[0].v).toFixed(1)}" r="4.5" fill="var(--c4)"/>`);
   else {
@@ -239,7 +239,7 @@ export function drawTrend() {
       : [[q.hist, 'Registrado', 'var(--accent)']];
     for (const [v, n, c, tr] of rows) {
       const row = document.createElement('div'); row.className = 't-r';
-      const k = document.createElement('i'); k.className = 'k' + (tr ? ' tr' : ''); k.style.setProperty('--kc', c);
+      const k = document.createElement('i'); k.className = 'k' + (tr ? ' transfer' : ''); k.style.setProperty('--kc', c);
       const b = document.createElement('b'); b.textContent = brl(v, 0);
       const s = document.createElement('span'); s.textContent = n;
       row.append(k, b, s); tip.appendChild(row);
@@ -282,16 +282,16 @@ export function compositionGraph(itemList) {
   const opts = [['banco', 'Banco'], ['dono', 'De quem'], ['tipo', 'Tipo'], ['liq', 'Liquidez']];
   // O Agrupar por da família. O Agrupar por no cartão do alto das listas, como o Horizonte da Evolução
   const grp = groupByHtml('divisao', opts.map(([k, n]) => [k, n, { banco: 'bank', dono: 'user', tipo: 'layers', liq: 'clock' }[k]]), u.gAgrup, k => ({ 'data-a': 'g', 'data-k': 'gAgrup', 'data-v': k }));
-  let page = doMerge(grp ? html`<div class="card alto-lista">${grp}</div>` : '');
-  page = doMerge(page, html`<div class="graf-card inv-graf">
-    <div class="stat-duo no-graf"><div><span>Total</span><b>${brl(total, 0)}</b></div><div><span>Rende por mês</span><b>${brl(gs.reduce((s, g) => s + g.mes, 0), 0)}</b></div></div>
-    <div class="pilha-cap">${sel ? html`<b>${sel.nome}</b> · ${brl(sel.v, 0)} · ${pct1(sel.v / total * 100)}%` : ''}</div>
-    <div class="pilha" role="img" aria-label="Divisão do dinheiro por ${opts.find(o => o[0] === u.gAgrup)[1].toLowerCase()}">
+  let page = doMerge(grp ? html`<div class="card upper-list">${grp}</div>` : '');
+  page = doMerge(page, html`<div class="chart-card invest-chart">
+    <div class="stat-duo in-chart"><div><span>Total</span><b>${brl(total, 0)}</b></div><div><span>Rende por mês</span><b>${brl(gs.reduce((s, g) => s + g.mes, 0), 0)}</b></div></div>
+    <div class="stack-cap">${sel ? html`<b>${sel.nome}</b> · ${brl(sel.v, 0)} · ${pct1(sel.v / total * 100)}%` : ''}</div>
+    <div class="stack" role="img" aria-label="Divisão do dinheiro por ${opts.find(o => o[0] === u.gAgrup)[1].toLowerCase()}">
       ${gs.map(g => html`<i data-a="g" data-k="gSel" data-v="${g.k}" style="--c:${g.cor};flex:${g.v / total} 1 0"></i>`)}</div>
-    <div class="comp-lista">${gs.map(g => html`<div class="comp${u.gSel === g.k ? ' on' : ''}" data-a="g" data-k="gSel" data-v="${g.k}" style="--c:${g.cor}">
+    <div class="composition-list">${gs.map(g => html`<div class="composition${u.gSel === g.k ? ' on' : ''}" data-a="g" data-k="gSel" data-v="${g.k}" style="--c:${g.cor}">
       <span class="sq"></span><div class="nm"><b>${g.nome}</b><span class="sub">${g.bens ? `${plural(g.n, 'item', 'itens')} · ${varYear(S.bens.perde_ano)}` : `${plural(g.n, 'investimento', 'investimentos')} · ${g.perde > g.mes ? `perde ≈ ${brl(g.perde - g.mes, 0)}/mês` : `≈ ${brl(g.mes, 0)}/mês`}`}</span></div>
       <div class="vl">${brl(g.v, 0)}<small>${pct1(g.v / total * 100)}%</small></div>
-      <div class="barra"><i style="width:${(g.v / gs[0].v * 100).toFixed(1)}%"></i></div></div>`)}</div>
+      <div class="meter-bar"><i style="width:${(g.v / gs[0].v * 100).toFixed(1)}%"></i></div></div>`)}</div>
   </div>`);
   return doMerge(page, u.gAgrup === 'liq' ? dueDatesGraph(itemList) : '');
 }
@@ -326,16 +326,16 @@ function dueDatesGraph(itemList) {
   // a coluna Imediato com espaço para o nome; as outras dividem o resto (o gráfico e o eixo com as mesmas colunas)
   const tpl = withImed && cols.length > 1 ? { style: `--cols:${cols.length - 1}` } : null;
   const when = x => x.passou ? `venceu ${fData(x.d)}` : x.venceHoje ? 'vence hoje' : !x.imed ? `vence ${fData(x.d)}` : x.i.liquidez === 'diaria' ? 'liquidez diária' : 'sem vencimento';
-  return html`<div class="graf-card venc-card"><h3 class="g-tit">${labelIc('calendar')}<span>Vencimentos</span></h3>
+  return html`<div class="chart-card due-card"><h3 class="g-heading">${labelIc('calendar')}<span>Vencimentos</span></h3>
     <div class="chips c2"><button class="chip${year ? '' : ' on'}" data-a="g-venc" data-k="ano" data-v="">${ic('calendar', 'ic-s')}Por ano</button>
       <button class="chip${year ? ' on' : ''}" data-a="g-venc" data-k="ano" data-v="${year || (sel && sel.k !== 'imediato' ? sel.k : nextItem)}">${ic('calendar-days', 'ic-s')}Por mês</button></div>
-    ${year ? html`<div class="mes-nav venc-nav">${step(before, 'Ano anterior com vencimento', -1)}<div class="mes-nome">${year}</div>${step(after, 'Próximo ano com vencimento', 1)}</div>` : ''}
-    <div class="venc-cap" aria-live="polite"><b>${sel ? sel.nome : year || 'Todos'}</b> · ${brl(shows.reduce((s, x) => s + x.v, 0), 0)} · ${plural(shows.length, 'investimento', 'investimentos')}</div>
-    <div class="venc-chart${dense ? ' denso' : ''}${sel ? ' sel' : ''}" role="group" aria-label="Vencimentos por ${year ? 'mês de ' + year : 'ano'}" ${attrs(tpl)}>${cols.map(c =>
-      html`<button class="venc-bar" data-a="g-venc" data-k="sel" data-v="${c.k}" aria-pressed="${c === sel}" aria-label="${c.nome}: ${brl(c.v, 0)}, ${plural(c.l.length, 'investimento', 'investimentos')}">${dense ? '' : html`<small>${compact(c.v)}</small>`}<i style="height:${Math.max(3, Math.round(c.v / max * (dense ? 96 : 80)))}%"></i></button>`)}</div>
-    <div class="venc-eixo${dense ? ' denso' : ''}" aria-hidden="true" ${attrs(tpl)}>${cols.map(c => html`<span class=${c.k === (year ? h.slice(0, 7) : thisYear) ? 'hoje' : nothing}>${c.rot}</span>`)}</div>
-    <div class="venc-lista">${shows.map(x => { const b = bankOf(x.i.banco); return html`<button class="venc-it" data-a="inv" data-id="${x.i.id}" style="--c:${colorOk(b?.cor) || 'var(--c0)'}">
+    ${year ? html`<div class="month-nav due-nav">${step(before, 'Ano anterior com vencimento', -1)}<div class="month-name">${year}</div>${step(after, 'Próximo ano com vencimento', 1)}</div>` : ''}
+    <div class="due-cap" aria-live="polite"><b>${sel ? sel.nome : year || 'Todos'}</b> · ${brl(shows.reduce((s, x) => s + x.v, 0), 0)} · ${plural(shows.length, 'investimento', 'investimentos')}</div>
+    <div class="due-chart${dense ? ' dense' : ''}${sel ? ' sel' : ''}" role="group" aria-label="Vencimentos por ${year ? 'mês de ' + year : 'ano'}" ${attrs(tpl)}>${cols.map(c =>
+      html`<button class="due-bar" data-a="g-venc" data-k="sel" data-v="${c.k}" aria-pressed="${c === sel}" aria-label="${c.nome}: ${brl(c.v, 0)}, ${plural(c.l.length, 'investimento', 'investimentos')}">${dense ? '' : html`<small>${compact(c.v)}</small>`}<i style="height:${Math.max(3, Math.round(c.v / max * (dense ? 96 : 80)))}%"></i></button>`)}</div>
+    <div class="due-axis${dense ? ' dense' : ''}" aria-hidden="true" ${attrs(tpl)}>${cols.map(c => html`<span class=${c.k === (year ? h.slice(0, 7) : thisYear) ? 'hoje' : nothing}>${c.rot}</span>`)}</div>
+    <div class="due-list">${shows.map(x => { const b = bankOf(x.i.banco); return html`<button class="due-it" data-a="inv" data-id="${x.i.id}" style="--c:${colorOk(b?.cor) || 'var(--c0)'}">
       <span class="sq"></span><span class="nm"><b>${x.i.nome}</b><span class="sub">${investBank(x.i) || 'Sem banco'} · ${kindOf(x.i.tipo).nome}</span></span>
-      <span class="vl">${brl(x.v, 0)}<small class=${x.passou ? 'alerta' : nothing}>${when(x)}</small></span></button>`; })}</div>
+      <span class="vl">${brl(x.v, 0)}<small class=${x.passou ? 'warning' : nothing}>${when(x)}</small></span></button>`; })}</div>
   </div>`;
 }

@@ -40,12 +40,12 @@ describe("Tela cheia: the divider between two columns", () => {
     const dashboard = new Panel();
     dashboard.renderRoot = pg.doc;
     dashboard._tellChatSlot = () => dashboard.lugares++; // o lugar da Conversa do CorrerIA, contado
-    const cx = pg.html('<div class="pn-cols"><div class="pn-col" pos="0 0 400 600"></div><div class="pn-col" pos="410 0 400 600"></div><div class="pn-col" pos="820 0 400 600"></div></div>');
+    const cx = pg.html('<div class="wall-cols"><div class="wall-col" pos="0 0 400 600"></div><div class="wall-col" pos="410 0 400 600"></div><div class="wall-col" pos="820 0 400 600"></div></div>');
     const bar = divider(dashboard, dashboard._pnSplitV(0, "three"));
     cx.insertBefore(bar, cx.children[1]);
     return { pg, painel: dashboard, cx, barra: bar };
   }
-  const widths = (cx) => [1, 2, 3].map((k) => cx.style[`--pn-c${k}`]);
+  const widths = (cx) => [1, 2, 3].map((k) => cx.style[`--wall-c${k}`]);
 
   it("dragging to the right widens the left column and narrows the next one; letting go keeps the widths", () => {
     const { painel: dashboard, cx, barra: bar } = columns();
@@ -97,7 +97,7 @@ describe("Tela cheia: the divider over the block at the bottom of a column", () 
     const pg = newPage();
     const dashboard = new Panel();
     dashboard.renderRoot = pg.doc;
-    const col = pg.html(`<div class="pn-col" pos="0 0 400 800">${withBefore ? '<div class="panel" pos="0 0 400 500"></div>' : ""}<div class="panel" pos="0 520 400 280"></div></div>`);
+    const col = pg.html(`<div class="wall-col" pos="0 0 400 800">${withBefore ? '<div class="panel" pos="0 0 400 500"></div>' : ""}<div class="panel" pos="0 520 400 280"></div></div>`);
     const bar = divider(dashboard, dashboard._pnSplitH("esquerda"));
     col.insertBefore(bar, col.children[withBefore ? 1 : 0]);
     bar.setAttribute("pos", "0 510 400 10");
@@ -108,12 +108,12 @@ describe("Tela cheia: the divider over the block at the bottom of a column", () 
     const { col, barra: bar } = column();
     bar.dispatchEvent(ev("pointerdown", { clientY: 515 }));
     bar.dispatchEvent(ev("pointermove", { clientY: 415 }));
-    assert.ok(col.classList.contains("alto"));
-    assert.equal(col.style["--pn-alto"], "380px");
+    assert.ok(col.classList.contains("upper"));
+    assert.equal(col.style["--wall-upper"], "380px");
     bar.dispatchEvent(ev("pointermove", { clientY: -1000 }));
-    assert.equal(col.style["--pn-alto"], `${280 + (510 - 136)}px`, "up to the 120 px of the list above");
+    assert.equal(col.style["--wall-upper"], `${280 + (510 - 136)}px`, "up to the 120 px of the list above");
     bar.dispatchEvent(ev("pointermove", { clientY: 2000 }));
-    assert.equal(col.style["--pn-alto"], "100px", "at least 100 px");
+    assert.equal(col.style["--wall-upper"], "100px", "at least 100 px");
     bar.dispatchEvent(ev("pointerup"));
     assert.equal(pnSizes().esquerda, 100);
   });
@@ -121,13 +121,13 @@ describe("Tela cheia: the divider over the block at the bottom of a column", () 
   it("the arrows move it 24 px; two clicks go back; without a list above, the top of the column is the limit", () => {
     const { col, barra: bar } = column({ comAntes: false });
     bar.dispatchEvent(ev("keydown", { key: "ArrowUp" }));
-    assert.equal(col.style["--pn-alto"], "304px");
+    assert.equal(col.style["--wall-upper"], "304px");
     bar.dispatchEvent(ev("keydown", { key: "ArrowDown" }));
-    assert.equal(col.style["--pn-alto"], "256px", "from the height on the screen");
+    assert.equal(col.style["--wall-upper"], "256px", "from the height on the screen");
     bar.dispatchEvent(ev("keydown", { key: "ArrowLeft" }));
     bar.dispatchEvent(ev("dblclick"));
-    assert.equal(col.classList.contains("alto"), false);
-    assert.equal(col.style["--pn-alto"], undefined);
+    assert.equal(col.classList.contains("upper"), false);
+    assert.equal(col.style["--wall-upper"], undefined);
     assert.equal(pnSizes().esquerda, undefined);
     const d = ev("pointerdown", { button: 1 });
     bar.dispatchEvent(d);

@@ -137,7 +137,7 @@ MEASURE_JS = r"""(cfg) => {
   if (so) return saida;
 
   // a barra do lado: o número inteiro dentro dela, e nada para rolar de lado
-  if (W >= 1000) for (const b of usa.filter((e) => e.matches('nav, aside, .side, .lado, #lado') && e.getBoundingClientRect().height > H * 0.6 && e.getBoundingClientRect().width < 420)) { const r = b.getBoundingClientRect();
+  if (W >= 1000) for (const b of usa.filter((e) => e.matches('nav, aside, .side, .sidebar, #sidebar') && e.getBoundingClientRect().height > H * 0.6 && e.getBoundingClientRect().width < 420)) { const r = b.getBoundingClientRect();
     for (const e of usa) { if (!dentro(e, b)) continue; if (e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(est(e).overflowX) && e.clientWidth > 60) diz('barra', e, 'rola de lado'); const nos = letras(e); if (!nos.length || !/^(R\$|US\$)?\s?[-−]?[\d.,]+\+?( mil| mi| bi)?$/.test(limpo(e.textContent))) continue;
       for (const q of caixas(nos)) if (q.right > r.right - 1 || q.left < r.left) diz('barra', e, e.textContent); } }
 

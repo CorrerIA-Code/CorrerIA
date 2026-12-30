@@ -115,6 +115,6 @@ class Screen(UnitBase):
         self.assertNotIn("requestClose(entry, { force: true });\n    onEnd(", j)
 
     def test_as_cores_na_largura_do_campo(self):
-        self.assertIn(".field:has(> .swatches.cn-cores) { container-type: inline-size; }", self.css)
-        self.assertIn("@container (min-width: 400px) { .swatches.cn-cores { grid-template-columns: repeat(6, minmax(0, 1fr)); } }", self.css)
-        self.assertIn("@container (min-width: 800px) { .swatches.cn-cores { grid-template-columns: repeat(12, minmax(0, 1fr)); } }", self.css)
+        self.assertIn(".field:has(> .swatches.cn-colors) { container-type: inline-size; }", self.css)
+        self.assertIn("@container (min-width: 400px) { .swatches.cn-colors { grid-template-columns: repeat(6, minmax(0, 1fr)); } }", self.css)
+        self.assertIn("@container (min-width: 800px) { .swatches.cn-colors { grid-template-columns: repeat(12, minmax(0, 1fr)); } }", self.css)

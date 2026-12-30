@@ -40,8 +40,8 @@ class Revision(unittest.TestCase):
         return S.read()["titulos"][i]
 
     def info_card(self, pg, name):
-        pg.click(f"#resultado .tit:has-text('{name}')")
-        pg.wait_for_selector(".folha")
+        pg.click(f"#resultado .heading:has-text('{name}')")
+        pg.wait_for_selector(".page-sheet")
 
     # ---------------------------------------------------------------- as listas
     def test_no_celular_o_alto_da_lista_comeca_fechado(self):
@@ -50,41 +50,41 @@ class Revision(unittest.TestCase):
         self.home(MOVIE, SERIES_ITEM)
         reset = lambda p: p.add_init_script("""if (!sessionStorage.z) { sessionStorage.z = 1;
             for (const k of ['odisseia-filtros', 'odisseia-vistos-filtros', 'odisseia-agrupar-fechado', 'odisseia-ordenar-fechado', 'odisseia-ver-fechado']) localStorage.removeItem(k); }""")
-        TOP_EDGE = "() => [...document.querySelectorAll('#app .filtros-h, #app .agrupar-l')].map(b => b.getAttribute('aria-expanded'))"
+        TOP_EDGE = "() => [...document.querySelectorAll('#app .filters-h, #app .grouping-l')].map(b => b.getAttribute('aria-expanded'))"
         pg = self.open_(before=reset)
         pg.click("#nav [data-v=buscar]")
-        pg.wait_for_selector("#resultado .tit")
+        pg.wait_for_selector("#resultado .heading")
         self.assertEqual(pg.evaluate(TOP_EDGE), ["false"] * 4)
-        self.assertLess(pg.evaluate("() => document.querySelector('#resultado .tit').getBoundingClientRect().top"), 520, "o primeiro título sem rolar")
-        pg.click("#app .filtros-h")
+        self.assertLess(pg.evaluate("() => document.querySelector('#resultado .heading').getBoundingClientRect().top"), 520, "o primeiro título sem rolar")
+        pg.click("#app .filters-h")
         self.assertEqual(pg.evaluate(TOP_EDGE), ["true", "false", "false", "false"])
         pg.reload()
         pg.wait_for_selector("#app .card")
         pg.click("#nav [data-v=buscar]")
-        self.assertEqual(pg.get_attribute("#app .filtros-h", "aria-expanded"), "true", "o aparelho lembra")
+        self.assertEqual(pg.get_attribute("#app .filters-h", "aria-expanded"), "true", "o aparelho lembra")
         pg = self.open_(width=1280, before=reset)
-        pg.click("#lado [data-v=buscar]")
-        pg.wait_for_selector("#resultado .cz")
+        pg.click("#sidebar [data-v=buscar]")
+        pg.wait_for_selector("#resultado .poster")
         self.assertEqual(pg.evaluate(TOP_EDGE), ["true"] * 4)
         pg = self.open_(width=1000, before=reset)
-        pg.click("#lado [data-v=buscar]")
-        pg.wait_for_selector("#resultado .cz")
+        pg.click("#sidebar [data-v=buscar]")
+        pg.wait_for_selector("#resultado .poster")
         self.assertEqual(pg.evaluate(TOP_EDGE), ["false", "true", "false", "true"], "no notebook estreito, os filtros e o Ordenar por abertos tomariam a tela")
-        self.assertLess(pg.evaluate("() => document.querySelector('#resultado .cz').getBoundingClientRect().top"), 620)
+        self.assertLess(pg.evaluate("() => document.querySelector('#resultado .poster').getBoundingClientRect().top"), 620)
 
     def test_o_meio_da_linha_abre_o_titulo(self):
         """A etiqueta da categoria tem mais lugar para o dedo, mas o meio da linha continua abrindo o título."""
         self.home(dict(MOVIE, categoria="c0000e1"), categorias={"filme": [{"id": "c0000e1", "nome": "Favoritos", "cor": "azul"}]})
         pg = self.open_()
         pg.click("#nav [data-v=buscar]")
-        self.assertGreaterEqual(pg.locator("#resultado .cat-toque").bounding_box()["height"], 30)
-        pg.click("#resultado .tit")
-        pg.wait_for_selector(".folha #f-notas")
+        self.assertGreaterEqual(pg.locator("#resultado .cat-tap").bounding_box()["height"], 30)
+        pg.click("#resultado .heading")
+        pg.wait_for_selector(".page-sheet #f-notas")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
-        pg.click("#resultado .cat-toque")
-        pg.wait_for_selector(".folha [data-a=cat]")
-        self.assertEqual(pg.locator(".folha #f-notas").count(), 0, "na etiqueta, só a categoria")
+        pg.wait_for_selector(".page-sheet", state="detached")
+        pg.click("#resultado .cat-tap")
+        pg.wait_for_selector(".page-sheet [data-a=cat]")
+        self.assertEqual(pg.locator(".page-sheet #f-notas").count(), 0, "na etiqueta, só a categoria")
 
     def test_a_etiqueta_comprida_nao_entra_embaixo_do_botao(self):
         """A categoria de nome comprido quebra entre as palavras. Antes, na coluna estreita (o celular de 320 px, as duas colunas do computador), ela
@@ -93,11 +93,11 @@ class Revision(unittest.TestCase):
         for wid in (320, 390, 1000, 1280):
             with self.subTest(larg=wid):
                 pg = self.open_(width=wid)
-                li = "#app .linha-tit:has(.mais1):has-text('Casa no Morro')"
+                li = "#app .line-heading:has(.plus-one):has-text('Casa no Morro')"
                 pg.wait_for_selector(li)
                 leftover, truncated = pg.eval_on_selector(li, """l => {
-                    const b = l.querySelector('.mais1').getBoundingClientRect().left, t = l.querySelector('.cat-tag');
-                    return [Math.max(...[...l.querySelectorAll('.t-g b, .t-g small, .cat-tag, .pessoas-mini')].map(e => e.getBoundingClientRect().right)) - b, t.scrollWidth > t.clientWidth + 1];
+                    const b = l.querySelector('.plus-one').getBoundingClientRect().left, t = l.querySelector('.cat-tag');
+                    return [Math.max(...[...l.querySelectorAll('.t-g b, .t-g small, .cat-tag, .people-mini')].map(e => e.getBoundingClientRect().right)) - b, t.scrollWidth > t.clientWidth + 1];
                 }""")
                 self.assertLessEqual(leftover, 0, "nada da linha embaixo do botão")
                 self.assertFalse(truncated, "o nome inteiro")
@@ -107,14 +107,14 @@ class Revision(unittest.TestCase):
         self.home(*[dict(MOVIE, id=f"t0000e01{i}", nome=n, situacao="visto", visto_em=day(-i) + "T20:00:00") for i, n in enumerate(("Rio Lua", "Mar Aberto"))])
         pg = self.open_()
         pg.click("#nav [data-v=vistos]")
-        pg.fill("#v-texto", "mar")
-        pg.wait_for_function("() => document.querySelectorAll('#vistos .tit').length === 1")
+        pg.fill("#v-text", "mar")
+        pg.wait_for_function("() => document.querySelectorAll('#vistos .heading').length === 1")
         self.assertIn("Mar Aberto", pg.inner_text("#vistos"))
-        pg.fill("#v-texto", "zzz")
+        pg.fill("#v-text", "zzz")
         pg.wait_for_selector("[data-a=v-limpar]")
         self.assertIn("Nada com esse nome. Tente outra palavra.", pg.inner_text("#app"))
         pg.click("[data-a=v-limpar]")
-        pg.wait_for_function("() => document.querySelectorAll('#vistos .tit').length === 2")
+        pg.wait_for_function("() => document.querySelectorAll('#vistos .heading').length === 2")
 
     # ---------------------------------------------------------------- os dados que não abriram
     def test_o_arquivo_que_voltou_e_o_que_nao_abriu(self):
@@ -145,7 +145,7 @@ class Revision(unittest.TestCase):
             self.assertEqual(pg.locator("#app .card").count(), 1, f"{v}: só o cartão que explica")
             self.assertEqual(pg.locator("#app .rep-pdf, #app .g-num").count(), 0, f"{v}: nem os zeros nem o PDF")
         pg.click("#nao-abriu [data-a=ver-zips]")
-        pg.wait_for_selector(".folha:has-text('Backups')")
+        pg.wait_for_selector(".page-sheet:has-text('Backups')")
 
     # ---------------------------------------------------------------- a ficha
     def test_a_nota_nao_se_perde(self):
@@ -158,16 +158,16 @@ class Revision(unittest.TestCase):
         pg.route("**/api/titulo", lambda r: r.abort())
         pg.fill("#f-notas", "Rever no domingo")
         pg.locator("#f-notas").blur()
-        pg.wait_for_selector(".folha .nota-falta")
-        self.assertEqual(pg.inner_text(".folha .nota-falta p"), "A nota não foi salva. Sem conexão com o Home Assistant.")
+        pg.wait_for_selector(".page-sheet .rating-missing")
+        self.assertEqual(pg.inner_text(".page-sheet .rating-missing p"), "A nota não foi salva. Sem conexão com o Home Assistant.")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.wait_for_selector(".page-sheet", state="detached")
         self.info_card(pg, "Rio Lua")
         self.assertEqual(pg.input_value("#f-notas"), "Rever no domingo", "o que se escreveu continua ali")
         self.assertEqual(self.title()["notas"], "Com pipoca", "e o servidor não recebeu")
         pg.unroute("**/api/titulo")
-        pg.click(".folha [data-a=nota-salvar]")
-        pg.wait_for_selector(".folha .nota-falta", state="detached")
+        pg.click(".page-sheet [data-a=nota-salvar]")
+        pg.wait_for_selector(".page-sheet .rating-missing", state="detached")
         self.assertEqual(self.title()["notas"], "Rever no domingo")
         # outra pessoa escreve na mesma nota
         pg.fill("#f-notas", "Rever no domingo com a Carla")
@@ -179,9 +179,9 @@ class Revision(unittest.TestCase):
         for part in ("com a Carla", "Levar pipoca"):
             self.assertIn(part, self.title()["notas"])
         pg.fill("#f-notas", "a" * 1950)
-        self.assertEqual(pg.inner_text("#f-notas-conta"), "Cabem mais 50 letras.")
+        self.assertEqual(pg.inner_text("#f-notes-account"), "Cabem mais 50 letras.")
         pg.fill("#f-notas", "a" * 1999)
-        self.assertEqual(pg.inner_text("#f-notas-conta"), "Cabe mais 1 letra.")
+        self.assertEqual(pg.inner_text("#f-notes-account"), "Cabe mais 1 letra.")
 
     def test_a_nota_espera_a_conexao(self):
         """Escreveu sem conexão e fechou a ficha: quando a conexão volta, a nota vai sozinha."""
@@ -192,7 +192,7 @@ class Revision(unittest.TestCase):
         pg.route("**/api/titulo", lambda r: r.abort())
         pg.fill("#f-notas", "Da próxima, com legenda")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.wait_for_selector(".page-sheet", state="detached")
         pg.wait_for_function("() => (JSON.parse(localStorage.getItem('odisseia-notas') || '{}').t0000e001 || {}).erro")
         pg.unroute("**/api/titulo")
         with pg.expect_response("**/api/titulo"):
@@ -214,19 +214,19 @@ class Revision(unittest.TestCase):
         self.assertEqual([self.title()["temp"], self.title()["ep"]], [1, 1])
         pg.click("#nav [data-v=buscar]")
         self.info_card(pg, "Rio Lua")
-        pg.click(".folha [data-a=sit][data-v=visto]")
+        pg.click(".page-sheet [data-a=sit][data-v=visto]")
         self.saw(pg, "Rio Lua: Visto.")
         self.assertEqual(self.title(1)["situacao"], "visto")
         pg.click("#toast .toast-a")
-        pg.wait_for_function("() => document.querySelector('.folha [data-a=sit][data-v=quero]').classList.contains('on')")
+        pg.wait_for_function("() => document.querySelector('.page-sheet [data-a=sit][data-v=quero]').classList.contains('on')")
         self.assertEqual([self.title(1)["situacao"], self.title(1).get("visto_em") or ""], ["quero", ""])
-        pg.click(".folha [data-a=conf]")
-        self.assertIn("Apagar «Rio Lua» da lista?", pg.inner_text(".folha"))
-        pg.click(".folha [data-a=apagar]")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.click(".page-sheet [data-a=conf]")
+        self.assertIn("Apagar «Rio Lua» da lista?", pg.inner_text(".page-sheet"))
+        pg.click(".page-sheet [data-a=apagar]")
+        pg.wait_for_selector(".page-sheet", state="detached")
         self.assertEqual(len(S.read()["titulos"]), 1)
         pg.click("#toast .toast-a")
-        pg.wait_for_selector("#resultado .tit:has-text('Rio Lua')")
+        pg.wait_for_selector("#resultado .heading:has-text('Rio Lua')")
         self.assertEqual([t["notas"] for t in S.read()["titulos"] if t["nome"] == "Rio Lua"], ["Com pipoca"], "volta com as notas")
 
     def test_a_pagina_e_o_total_do_livro(self):
@@ -235,11 +235,11 @@ class Revision(unittest.TestCase):
         pg = self.open_()
         pg.click("#nav [data-v=buscar]")
         self.info_card(pg, "O Farol")
-        self.assertEqual([pg.input_value("#f-pagina"), pg.input_value("#f-paginas")], ["10", "320"])
-        pg.fill("#f-pagina", "40")
-        pg.fill("#f-paginas", "280")
-        pg.press("#f-paginas", "Enter")
-        pg.wait_for_function("() => document.querySelector('.folha .pag-txt').textContent.includes('280')")
+        self.assertEqual([pg.input_value("#f-page"), pg.input_value("#f-pages")], ["10", "320"])
+        pg.fill("#f-page", "40")
+        pg.fill("#f-pages", "280")
+        pg.press("#f-pages", "Enter")
+        pg.wait_for_function("() => document.querySelector('.page-sheet .page-txt').textContent.includes('280')")
         self.assertEqual([self.title()["pagina"], self.title()["paginas"]], [40, 280])
 
     # ---------------------------------------------------------------- o Adicionar, os cartões e as abas
@@ -250,11 +250,11 @@ class Revision(unittest.TestCase):
         pg = self.open_(before=lambda p: p.route("**/api/busca?*", lambda r: r.fulfill(json={"resultados": [found], "falhas": ["O IGDB não respondeu."]})))
         pg.click("#nav .add")
         pg.fill("#add-q", "rio")
-        pg.wait_for_selector(".folha [data-a=add-de-novo]")
-        self.assertIn("Rio Lua", pg.inner_text(".folha"))
-        self.assertIn("O IGDB não respondeu.", pg.inner_text(".folha"))
+        pg.wait_for_selector(".page-sheet [data-a=add-de-novo]")
+        self.assertIn("Rio Lua", pg.inner_text(".page-sheet"))
+        self.assertIn("O IGDB não respondeu.", pg.inner_text(".page-sheet"))
         with pg.expect_request("**/api/busca?*"):
-            pg.click(".folha [data-a=add-de-novo]")
+            pg.click(".page-sheet [data-a=add-de-novo]")
 
     def test_a_ordem_dos_cartoes_do_agora(self):
         """A Ordem dos cartões, que só os Gráficos tinham, também no Agora: esconder um cartão tira só dele."""
@@ -262,12 +262,12 @@ class Revision(unittest.TestCase):
         pg = self.open_()
         self.assertEqual(pg.locator("#app .card h2").all_inner_texts()[1:], ["Continuar vendo 1", "Continuar lendo 1", "Continuar jogando 1"], "depois do Comece aqui")
         pg.click("[data-a=gr-ordem-abrir]")
-        pg.wait_for_selector(".folha .ord-lista")
-        self.assertIn("A ordem do Agora e quais cartões aparecem, para todos da casa.", pg.inner_text(".folha"))
+        pg.wait_for_selector(".page-sheet .ord-list")
+        self.assertIn("A ordem do Agora e quais cartões aparecem, para todos da casa.", pg.inner_text(".page-sheet"))
         with pg.expect_response("**/api/ajustes"):
-            pg.click(".folha .ord-linha:has-text('Continuar jogando') [data-a=gr-mostrar]")
+            pg.click(".page-sheet .ord-line:has-text('Continuar jogando') [data-a=gr-mostrar]")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".folha", state="detached")
+        pg.wait_for_selector(".page-sheet", state="detached")
         self.assertNotIn("Ilha Azul", pg.inner_text("#app"))
         self.assertIn("Casa no Morro", pg.inner_text("#app"))
         self.assertEqual([len(S.read()["ajustes"]["agora_ocultos"]), S.read()["ajustes"]["graficos_ocultos"]], [1, []])
@@ -277,15 +277,15 @@ class Revision(unittest.TestCase):
         self.home(MOVIE)
         pg = self.open_(width=320)
         pg.click("#nav .add")
-        pg.wait_for_selector(".folha .abas-wrap")
-        SIDES = "() => { const w = document.querySelector('.folha .abas-wrap').classList; return [w.contains('tem-esq'), w.contains('tem-dir')]; }"
+        pg.wait_for_selector(".page-sheet .tab-row-wrap")
+        SIDES = "() => { const w = document.querySelector('.page-sheet .tab-row-wrap').classList; return [w.contains('has-left'), w.contains('has-right')]; }"
         self.assertEqual(pg.evaluate(SIDES), [False, True])
-        pg.evaluate("() => document.querySelector('.folha [data-a=add-tipo][data-v=livro]').click()")
-        pg.wait_for_function("() => document.querySelector('.folha .abas-wrap').classList.contains('tem-esq')")
+        pg.evaluate("() => document.querySelector('.page-sheet [data-a=add-tipo][data-v=livro]').click()")
+        pg.wait_for_function("() => document.querySelector('.page-sheet .tab-row-wrap').classList.contains('has-left')")
         self.assertEqual(pg.evaluate(SIDES), [True, False])
-        self.assertTrue(pg.evaluate("() => { const a = document.querySelector('.folha .abas').getBoundingClientRect(), b = document.querySelector('.folha .abas .on').getBoundingClientRect(); return b.left >= a.left - 1 && b.right <= a.right + 1; }"))
-        pg.evaluate("() => { document.querySelector('.folha .abas').scrollLeft = 0; }")
-        pg.wait_for_function("() => !document.querySelector('.folha .abas-wrap').classList.contains('tem-esq')")
+        self.assertTrue(pg.evaluate("() => { const a = document.querySelector('.page-sheet .tab-row').getBoundingClientRect(), b = document.querySelector('.page-sheet .tab-row .on').getBoundingClientRect(); return b.left >= a.left - 1 && b.right <= a.right + 1; }"))
+        pg.evaluate("() => { document.querySelector('.page-sheet .tab-row').scrollLeft = 0; }")
+        pg.wait_for_function("() => !document.querySelector('.page-sheet .tab-row-wrap').classList.contains('has-left')")
 
     def test_o_sobre_fecha_e_as_lojas_num_cartao(self):
         """O Sobre como nos outros apps, com a seta e o Fechar tudo; as lojas de jogos juntas num cartão só, cada uma com a chave."""
@@ -294,15 +294,15 @@ class Revision(unittest.TestCase):
         pg.click("#nav [data-v=mais]")
         pg.click("[data-a=sobre]")
         pg.wait_for_selector("#versao")  # O Novidades da versão, que chega depois da tela
-        pg.wait_for_selector("#app .dobrar-tudo:has-text('Fechar tudo')")  # o texto também
-        self.assertEqual((pg.locator("#app .card > .rot[aria-expanded=true]").count(), pg.locator("#app .dobrar-tudo").inner_text().strip()), (3, "Fechar tudo"))
+        pg.wait_for_selector("#app .fold-all-button:has-text('Fechar tudo')")  # o texto também
+        self.assertEqual((pg.locator("#app .card > .rot[aria-expanded=true]").count(), pg.locator("#app .fold-all-button").inner_text().strip()), (3, "Fechar tudo"))
         pg.click("#porque > .rot")
         self.assertFalse(pg.locator("#porque .sb-txt").is_visible())
         pg.click("#porque > .rot")
         self.assertTrue(pg.locator("#porque .sb-txt").is_visible())
         self.config(pg)
-        self.assertEqual(pg.locator("#lojas .loja").count(), len(S.R.STORES))
-        self.assertEqual(pg.locator("#lojas .loja > .linha-sw .sw").count(), len(S.R.STORES))
+        self.assertEqual(pg.locator("#lojas .store").count(), len(S.R.STORES))
+        self.assertEqual(pg.locator("#lojas .store > .line-sw .sw").count(), len(S.R.STORES))
 
     def test_o_relatorio_no_notebook_estreito(self):
         """Com 1000 px e a barra do lado, a caixa dos tipos sumia embaixo do Mostrar itens. O período, o tipo e o Mostrar itens no Filtros e, embaixo
@@ -310,7 +310,7 @@ class Revision(unittest.TestCase):
         self.home(MOVIE, SERIES_ITEM)
         for width in (1000, 1280):
             pg = self.open_(width=width)
-            pg.click("#lado [data-v=relatorio]")
+            pg.click("#sidebar [data-v=relatorio]")
             pg.wait_for_selector('.rep-tools [data-k="g-tipo"]')
             cx = pg.evaluate("() => [...document.querySelectorAll('.rep-tools .sfiltros-chips > *, .rep-tools > .btn')].map(e => e.getBoundingClientRect()).map(r => [r.left, r.right, r.top, r.width])")
             self.assertEqual((len(cx), len({round(c[2]) for c in cx})), (4, 4), width)
@@ -355,9 +355,9 @@ class Revision(unittest.TestCase):
             with self.subTest(modo=mode):
                 pg = self.open_(width=390 if mode != "app" else 1280, before=lambda p: [p.route(f"**/api/{r}", answers) for r in route_list])
                 if mode == "app":  # no computador, pela barra lateral
-                    pg.click("#lado [data-v=mais]")
+                    pg.click("#sidebar [data-v=mais]")
                     pg.click("[data-a=ir-config]")
-                    pg.wait_for_selector("#app .abas")
+                    pg.wait_for_selector("#app .tab-row")
                 else:
                     self.config(pg)
                 pg.click("[data-a=aba][data-v=integracoes]")
@@ -370,15 +370,15 @@ class Revision(unittest.TestCase):
                 self.assertGreaterEqual(pg.locator("[data-a=falta-de-novo][data-v=pessoas]").count(), 1, "o Quem recebe")
                 self.assertIn(sentence, pg.inner_text("#ia"))
                 self.assertIn(sentence, pg.inner_text("#falar"))
-                self.assertEqual(pg.locator("#falar .passos-box").count(), 0, "não se sabe se falta a fala para texto: nada de passos para instalar")
+                self.assertEqual(pg.locator("#falar .instructions-box").count(), 0, "não se sabe se falta a fala para texto: nada de passos para instalar")
                 self.assertGreaterEqual(pg.evaluate("""() => { const c = document.querySelector('#memoria-ia'), r = e => e.getBoundingClientRect();
-                  return r(c.querySelector('[data-a=falta-de-novo]').closest('.acoes').previousElementSibling).top - r(c.querySelector('[data-a=mem-add]')).bottom; }"""), 16, "a frase não encosta no botão")
+                  return r(c.querySelector('[data-a=falta-de-novo]').closest('.actions').previousElementSibling).top - r(c.querySelector('[data-a=mem-add]')).bottom; }"""), 16, "a frase não encosta no botão")
                 self.assertLessEqual(pg.evaluate("() => document.documentElement.scrollWidth - innerWidth"), 0)
                 # não pede de novo a cada desenho
                 requests = []
                 pg.on("request", lambda r: requests.append(r.url))
                 for _ in range(3):
-                    pg.click("#precos > .rot[data-dobra]")
+                    pg.click("#precos > .rot[data-fold]")
                 pg.wait_for_timeout(200)
                 self.assertEqual([u for u in requests if u.rsplit("/api/", 1)[-1] in route_list], [])
                 for r in route_list:
@@ -394,17 +394,17 @@ class Revision(unittest.TestCase):
         _, _, sentence = self.OUT_MARK["app"]
         pg = self.open_(before=lambda p: p.route("**/api/conversa", self.OUT_MARK["app"][0]))
         pg.click("#app .chat-top")
-        pg.wait_for_selector(".folha [data-a=falta-de-novo]")
-        self.assertIn(sentence, pg.inner_text(".folha"))
-        self.assertNotIn("Pergunte sobre a lista da casa", pg.inner_text(".folha"))
-        pg.fill("#conv-texto", "o que vimos este mês?")
-        pg.click(".folha [data-a=conv-enviar]")
+        pg.wait_for_selector(".page-sheet [data-a=falta-de-novo]")
+        self.assertIn(sentence, pg.inner_text(".page-sheet"))
+        self.assertNotIn("Pergunte sobre a lista da casa", pg.inner_text(".page-sheet"))
+        pg.fill("#conv-text", "o que vimos este mês?")
+        pg.click(".page-sheet [data-a=conv-enviar]")
         self.saw(pg, self.OUT_MARK["app"][1])
-        self.assertEqual(pg.input_value("#conv-texto"), "o que vimos este mês?")
-        self.assertIn(sentence, pg.inner_text(".folha"))
+        self.assertEqual(pg.input_value("#conv-text"), "o que vimos este mês?")
+        self.assertIn(sentence, pg.inner_text(".page-sheet"))
         pg.unroute("**/api/conversa")
-        pg.click(".folha [data-a=falta-de-novo]")
-        pg.wait_for_selector(".folha .conv-vazia")
+        pg.click(".page-sheet [data-a=falta-de-novo]")
+        pg.wait_for_selector(".page-sheet .conv-empty")
 
     def test_a_resposta_da_conversa_que_se_perde_no_caminho(self):
         """O celular bloqueou com a IA pensando: a mensagem voltava para a caixa como se não tivesse ido, e mandar de novo a punha em dobro. A tela
@@ -426,15 +426,15 @@ class Revision(unittest.TestCase):
             return None
         pg = self.open_(before=lambda p: (p.route("**/api/conversa", full_path), p.route("**/api/conversa/sim", full_path)))
         pg.click("#app .chat-top")
-        pg.fill("#conv-texto", "quero ver Farol Distante")
-        pg.click(".folha [data-a=conv-enviar]")
-        pg.wait_for_selector(".folha [data-a=conv-sim][data-v='1']")
+        pg.fill("#conv-text", "quero ver Farol Distante")
+        pg.click(".page-sheet [data-a=conv-enviar]")
+        pg.wait_for_selector(".page-sheet [data-a=conv-sim][data-v='1']")
         self.assertEqual((len(were), len(set(were))), (2, 1), "o mesmo número nas duas")
-        self.assertEqual((pg.input_value("#conv-texto"), len(S.read_conversation()["mensagens"])), ("", 2))
+        self.assertEqual((pg.input_value("#conv-text"), len(S.read_conversation()["mensagens"])), ("", 2))
         were.clear()
         loses[0] = 1
-        pg.click(".folha [data-a=conv-sim][data-v='1']")
-        pg.wait_for_selector(".folha >> text=Adicionado: Farol Distante")
+        pg.click(".page-sheet [data-a=conv-sim][data-v='1']")
+        pg.wait_for_selector(".page-sheet >> text=Adicionado: Farol Distante")
         self.assertEqual((len(were), len(set(were)), [t["nome"] for t in S.read()["titulos"]]), (2, 1, ["Farol Distante"]))
         self.assertNotIn("Nada esperando", pg.inner_text("body"))
 
@@ -460,11 +460,11 @@ class Revision(unittest.TestCase):
         pg = self.open_(before=lambda p: p.route("**/api/dados", self.OUT_MARK["app"][0]))
         self.config(pg, "dados")
         pg.click("[data-a=ver-zips][data-v=backups]")
-        pg.wait_for_selector(".folha [data-a=dados-de-novo]")
-        self.assertIn("O OdisseIA não respondeu.", pg.inner_text(".folha"))
+        pg.wait_for_selector(".page-sheet [data-a=dados-de-novo]")
+        self.assertIn("O OdisseIA não respondeu.", pg.inner_text(".page-sheet"))
         pg.unroute("**/api/dados")
         pg.evaluate("() => dispatchEvent(new Event('online'))")
-        pg.wait_for_selector(".folha:has-text('Nenhum backup. Toque em Criar backup.')")
+        pg.wait_for_selector(".page-sheet:has-text('Nenhum backup. Toque em Criar backup.')")
 
     def test_o_tentar_de_novo_das_pesquisas(self):
         """As Pesquisas da IA sem conexão: a frase, o Tentar de novo, e a tela que vem depois dele (a Biblioteca de jogos, no
@@ -485,16 +485,16 @@ class Revision(unittest.TestCase):
         """Nada com os filtros escolhidos: a frase e o Limpar os filtros, no Buscar e no Concluídos."""
         self.home(MOVIE, dict(SERIES_ITEM, situacao="visto", visto_em=day(-2) + "T20:00:00"), categorias={"serie": [{"id": "c0000e2", "nome": "Favoritas", "cor": "azul"}]})
         pg = self.open_(width=1280)
-        pg.click("#lado [data-v=buscar]")
+        pg.click("#sidebar [data-v=buscar]")
         pg.click("[data-k=tipo][data-v=jogo]")
         pg.click("[data-a=b-limpar-filtros]")
-        pg.wait_for_selector("#resultado .cz:has-text('Rio Lua')")
-        pg.click("#lado [data-v=vistos]")
+        pg.wait_for_selector("#resultado .poster:has-text('Rio Lua')")
+        pg.click("#sidebar [data-v=vistos]")
         pg.click("[data-a=hist][data-v=serie]")
-        pg.wait_for_selector("#vistos .cz:has-text('Casa no Morro')")
+        pg.wait_for_selector("#vistos .poster:has-text('Casa no Morro')")
         pg.click("#app .sfiltros-chips button:has-text('Favoritas')")
         pg.click("[data-a=v-limpar-filtros]")
-        pg.wait_for_selector("#vistos .cz:has-text('Casa no Morro')")
+        pg.wait_for_selector("#vistos .poster:has-text('Casa no Morro')")
 
     def test_a_seta_do_comeco_acima_do_selecionar(self):
         """A seta de ir para o começo fica acima da barra do Selecionar, sem cobrir os botões, e some com uma janela aberta."""
@@ -502,16 +502,16 @@ class Revision(unittest.TestCase):
         pg = self.open_()
         pg.click("#nav [data-v=buscar]")
         pg.click("[data-a=sel-comecar]")
-        pg.click("#resultado .linha-tit >> nth=0")
+        pg.click("#resultado .line-heading >> nth=0")
         pg.wait_for_selector(".selbar")
         pg.mouse.wheel(0, 1500)
-        pg.wait_for_function("() => { const b = document.querySelector('.mwg-topo'); return b && getComputedStyle(b).visibility === 'visible' && getComputedStyle(b).opacity === '1'; }")
+        pg.wait_for_function("() => { const b = document.querySelector('.mwg-top'); return b && getComputedStyle(b).visibility === 'visible' && getComputedStyle(b).opacity === '1'; }")
         pg.wait_for_timeout(350)
-        arrow, bar = pg.locator(".mwg-topo").bounding_box(), pg.locator(".selbar").bounding_box()
+        arrow, bar = pg.locator(".mwg-top").bounding_box(), pg.locator(".selbar").bounding_box()
         self.assertLessEqual(arrow["y"] + arrow["height"], bar["y"] + 0.5, "acima da barra")
         pg.click("[data-a=sel-alterar]")
-        pg.wait_for_selector(".folha")
-        pg.wait_for_function("() => getComputedStyle(document.querySelector('.mwg-topo')).visibility === 'hidden'")
+        pg.wait_for_selector(".page-sheet")
+        pg.wait_for_function("() => getComputedStyle(document.querySelector('.mwg-top')).visibility === 'hidden'")
 
 
 if __name__ == "__main__":

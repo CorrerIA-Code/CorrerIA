@@ -317,7 +317,7 @@ def main():
                 for n, text in enumerate(("O que está atrasado?", "Adiciona pilhas e lâmpada na lista Casa"), 1):
                     chat.locator("textarea").fill(text)
                     chat.locator(".chat-send").click()
-                    chat.locator(".chat-msg.ia .chat-bubble:not(.typing)").nth(n - 1).wait_for()
+                    chat.locator(".chat-msg.ai-mark .chat-bubble:not(.typing)").nth(n - 1).wait_for()
                 shot("conversa.png", 900)
             b.close()
             if errors:

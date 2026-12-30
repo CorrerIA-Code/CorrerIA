@@ -36,7 +36,7 @@ async def body(r, p):
         r.api("PUT", f"api/items/{iid}", {"name": n})
     b = await r.browser(p)
     ctx, pg = await r.page(b, "c390", "light", accent="ouro")
-    st = lambda: pg.text_content("#luz-st")  # noqa: E731
+    st = lambda: pg.text_content("#power-st")  # noqa: E731
 
     async def waits(js):
         await pg.wait_for_function(js, timeout=8000)
@@ -44,8 +44,8 @@ async def body(r, p):
     # -- vem desligada; ligada, diz o que falta
     await r.open(pg, "#/mais/integracoes", "#p-aparelhos")
     r.eq((await pg.is_checked('[data-input="luz-on"]'), await st()), (False, "Cada item com um medidor mostra quanto gasta por mês."), "vem desligada")
-    await pg.click('#p-aparelhos li:has(#luz-h) .switch')
-    await waits("() => /Nenhum item tem medidor/.test(document.querySelector('#luz-st').textContent)")
+    await pg.click('#p-aparelhos li:has(#power-h) .switch')
+    await waits("() => /Nenhum item tem medidor/.test(document.querySelector('#power-st').textContent)")
     r.eq(r.data()["settings"]["luz"], True, "ligada, grava")
 
     # -- no Editar, o Medidor de luz
@@ -65,7 +65,7 @@ async def body(r, p):
     await r.open(pg, f"#/i/{gel}", '[data-slot="luz"]')
     r.eq(cleaned(await pg.text_content('[data-slot="luz"]')), "57 kWh por mês", "sem o preço, os kWh")
     await r.open(pg, "#/mais/integracoes", "#p-aparelhos")
-    await waits("() => /^Falta o preço do kWh\\. Escreva no GerencIA/.test(document.querySelector('#luz-st').textContent)")
+    await waits("() => /^Falta o preço do kWh\\. Escreva no GerencIA/.test(document.querySelector('#power-st').textContent)")
 
     # -- a TV pelo aparelho associado; a Impressora, com um medidor novo
     r.api("PUT", f"api/items/{tv}", {"ha": ["d-b"]})
@@ -73,7 +73,7 @@ async def body(r, p):
     price(1.07)
     await pg.reload()
     await r.open(pg, "#/mais/integracoes", "#p-aparelhos")
-    await waits("() => /^3 itens com medidor, com o kWh a R\\$\\s1,07\\.$/.test(document.querySelector('#luz-st').textContent)")
+    await waits("() => /^3 itens com medidor, com o kWh a R\\$\\s1,07\\.$/.test(document.querySelector('#power-st').textContent)")
     await r.open(pg, f"#/i/{gel}", '[data-slot="luz"]')
     r.eq(cleaned(await pg.text_content('[data-slot="luz"]')), "R$ 61 por mês · 57 kWh", "a ficha da geladeira")
     await r.shot(pg, "ficha")
@@ -98,7 +98,7 @@ async def body(r, p):
         r.check(all(x and x >= 4.5 for x in c), f"{size} {theme_name}: contraste ({c})")
         await r.shot(pg, f"graficos-{size}-{theme_name}")
         await r.open(pg, "#/mais/integracoes", "#p-aparelhos")
-        await pg.wait_for_function("() => /^3 itens/.test(document.querySelector('#luz-st').textContent)", timeout=8000)
+        await pg.wait_for_function("() => /^3 itens/.test(document.querySelector('#power-st').textContent)", timeout=8000)
         await pg.locator("#p-aparelhos").scroll_into_view_if_needed()
         r.check(await pg.evaluate(OVERFLOW), f"{size} {theme_name}: Integrações sem rolagem para o lado")
         await r.shot(pg, f"config-{size}-{theme_name}")

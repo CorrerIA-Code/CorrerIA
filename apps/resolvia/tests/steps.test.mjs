@@ -97,7 +97,7 @@ describe("a tela", () => {
   it("na lista: «1 de 3» na tarefa, e o toque abre a janela Passos; a sem passos abre o Editar", () => {
     const t = screen();
     const row = render(t._renderItem(home(t), t.item(HOME, "Pintar o quarto")));
-    assert.match(row.html, /tag passos/);
+    assert.match(row.html, /tag instructions/);
     assert.match(text(t._renderItem(home(t), t.item(HOME, "Pintar o quarto"))), /1 de 3/);
     assert.doesNotMatch(text(t._renderItem(home(t), t.item(HOME, "Regar"))), / de /);
     t._openTask(home(t), t.item(HOME, "Pintar o quarto"));
@@ -138,7 +138,7 @@ describe("a tela", () => {
     assert.deepEqual([t._sheet, done], [null, [[HOME, "Pintar o quarto"]]]);
     t._openEdit(home(t), item);
     assert.equal(t._form.passos.length, 3);
-    assert.match(render(t._renderItemSheet()).html, /passos-campo[\s\S]*· 1 de 3/);
+    assert.match(render(t._renderItemSheet()).html, /instructions-field[\s\S]*· 1 de 3/);
   });
 
   it("o campo: o Enter põe a linha de baixo, o Backspace tira a vazia, a lista colada vira uma linha para cada", async () => {

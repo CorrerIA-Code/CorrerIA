@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.250.2
+
+- **Por dentro**: os nomes das classes e das medidas das telas passaram para o inglês. Nada muda na tela nem no que está guardado.
+
 ## 1.250.1
 
 - **Por dentro**: o que este módulo fazia igual aos outros passou a ter um código só. Nada muda na tela nem no que está guardado.

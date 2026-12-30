@@ -31,11 +31,11 @@ export function read(r, sentence){
   });
 }
 export function toast(msg){
-  var t = $('toast'); t.textContent = msg; t.hidden = false; t.classList.remove('com-acao');
+  var t = $('toast'); t.textContent = msg; t.hidden = false; t.classList.remove('with-action');
   clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; }, Math.min(9000, Math.max(2200, String(msg).length * 55))));
 }
 // O que chega sem a pessoa pedir não passa por cima de um aviso com botões (o Desfazer, o Quanto pagou?)
-export function toastAlone(msg){ if (!$('toast').classList.contains('com-acao')) toast(msg); }
+export function toastAlone(msg){ if (!$('toast').classList.contains('with-action')) toast(msg); }
 /* O que a pessoa muda não se perde. A BASE é o config como o servidor o tem; o que ela mudou desde então entra por cima do que outro aparelho gravou
    (mergeThree), sem recusar o toque. Um Salvar por vez: o que muda durante um vai no seguinte. Sem rede, a mudança fica na tela e neste aparelho
    (KEY_PEND), com a linha «Sem conexão: 1 mudança por salvar.» no alto, e vai sozinha quando a rede volta, também depois de fechar e abrir o app. */

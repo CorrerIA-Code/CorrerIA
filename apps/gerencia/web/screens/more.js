@@ -19,7 +19,7 @@ import { moreData } from "./settings-data.js";
 import { moreAppearance, moreIntegrations, moreOptions } from "./settings.js";
 
 // O nome, a versão e o que o app é (a linha do Sobre), só embaixo do menu Mais
-const moreFooter = () => html`<p class="foot"><b>Gerenc<span class="ia">IA</span></b><br>${DEMO ? 'Prévia' : `v${VERSION}`} · Caixa, contas, cartões, investimentos, metas e benefícios.</p>`;
+const moreFooter = () => html`<p class="foot"><b>Gerenc<span class="ai-mark">IA</span></b><br>${DEMO ? 'Prévia' : `v${VERSION}`} · Caixa, contas, cartões, investimentos, metas e benefícios.</p>`;
 export function moreScreen() {
   const screen = moreSection();
   if (!screen) return moreMenu();
@@ -28,31 +28,31 @@ export function moreScreen() {
   if (screen === 'bancos') {
     const cs = d.bancos.flatMap(b => b.contas || []);
     status = ['', d.bancos.length ? `${plural(d.bancos.length, 'banco', 'bancos')} · ${plural(cs.length, 'conta', 'contas')} · ${plural(cs.filter(c => c.cartao).length, 'cartão', 'cartões')}` : 'Nenhum banco'];
-    // O .g-duas do CSS, também nos Fixos e nos Benefícios
-    body = html`<div class="mais-painel g-duas">${moreBanks()}</div>`;
+    // O .g-two do CSS, também nos Fixos e nos Benefícios
+    body = html`<div class="more-panel g-two">${moreBanks()}</div>`;
   } else if (screen === 'caixa') {
     const n = activeRecurrings().length;
     status = ['', n ? plural(n, 'fixo', 'fixos') : 'Nenhum fixo'];
-    body = html`<div class="mais-painel g-duas g-linhas">${moreCash()}</div>`;  // Cada cartão na sua linha
+    body = html`<div class="more-panel g-two g-lines">${moreCash()}</div>`;  // Cada cartão na sua linha
   } else if (screen === 'financia') {
     const n = d.financiamentos.length;
     status = ['', n ? plural(n, 'financiamento', 'financiamentos') : 'Nenhum financiamento'];
-    body = html`<div class="mais-painel">${finCard()}</div>`;
+    body = html`<div class="more-panel">${finCard()}</div>`;
   } else if (screen === 'reembolsos') {
     const n = openRefunds().length;
     status = ['', n ? plural(n, 'reembolso', 'reembolsos') : 'Nenhum reembolso'];
-    body = html`<div class="mais-painel">${refundsCard()}</div>`;
+    body = html`<div class="more-panel">${refundsCard()}</div>`;
   } else if (screen === 'categorias') {
     status = ['', plural(d.categorias.length, 'categoria', 'categorias')];
-    body = html`<div class="mais-painel">${categoriesCard()}</div>`;
+    body = html`<div class="more-panel">${categoriesCard()}</div>`;
   } else if (screen === 'invest') {
     status = syncInfo();
-    body = html`<div class="mais-painel">${moreInvest()}</div>`;
+    body = html`<div class="more-panel">${moreInvest()}</div>`;
   } else if (screen === 'beneficios') {
     const n = d.beneficios.length;
     status = ['', n ? plural(n, 'benefício', 'benefícios') : 'Nenhum benefício'];
     // Os Benefícios Gerais e os de Cartões cada um na sua linha, os grupos de dentro em duas colunas
-    body = html`<div class="mais-painel g-duas g-linhas">${moreBenefits()}</div>`;
+    body = html`<div class="more-panel g-two g-lines">${moreBenefits()}</div>`;
   } else if (screen === 'graficos') {
     return chartsScreen();
   } else if (screen === 'relatorio') { // O relatório é uma tela do app; Com o título, como as outras, e o
@@ -60,38 +60,38 @@ export function moreScreen() {
     // da mesma tela
     return chunks([header(MORE_SCREENS.relatorio, '', false, 'lateral'), reportTabs(), relTab() === 'ob' ? reportScreenOB() : relTab() === 'graficos' ? reportChartScreen() : reportScreen()]);
   } else if (screen === 'sobre') { // a versão já está em "Este app": sem a linha embaixo do título nem o rodapé
-    return html`${header('Sobre', '', false, true)}<div class="mais-painel sb-pagina">${moreAbout()}</div>`;
+    return html`${header('Sobre', '', false, true)}<div class="more-panel sb-page">${moreAbout()}</div>`;
   } else {
     const tab = moreTab();
-    if (tab === 'integracoes') status = !iaOn() ? ['manual', 'IA desligada'] : DEMO ? ['', 'IA simulada na prévia'] : !S.ia ? (MISSING.has('ia') ? ['erro', MISSING.get('ia').texto] : ['manual', 'Verificando a IA…']) : S.ia.pronta ? ['', 'IA pronta'] : ['erro', S.ia.motivo || 'IA não está pronta'];
+    if (tab === 'integracoes') status = !iaOn() ? ['manual', 'IA desligada'] : DEMO ? ['', 'IA simulada na prévia'] : !S.ia ? (MISSING.has('ia') ? ['error', MISSING.get('ia').texto] : ['manual', 'Verificando a IA…']) : S.ia.pronta ? ['', 'IA pronta'] : ['error', S.ia.motivo || 'IA não está pronta'];
     const fns = { integracoes: moreIntegrations, dados: moreData, aparencia: moreAppearance, opcoes: moreOptions };
     // O botão do fold-all.js (o mesmo em todos os apps), à direita, na linha da busca
     const search = searchField('config', 'Procurar',
-      html`<button type="button" class="dobrar-tudo" data-cabecas=".card > .mais-head, .card > .rot" data-escopo=".mais-painel" data-todas hidden></button>`);
+      html`<button type="button" class="fold-all-button" data-cabecas=".card > .more-head, .card > .rot" data-escopo=".more-panel" data-todas hidden></button>`);
     // a busca no mesmo lugar nas duas: o campo é o mesmo ao escrever
-    if (hasSearch('config') || S.cfgTodas) body = chunks([search, html`<div class="mais-painel config-tudo g-pares">${CONFIG_TABS.map(([k]) => fns[k]())}</div>`]);
+    if (hasSearch('config') || S.cfgTodas) body = chunks([search, html`<div class="more-panel config-everything g-pairs">${CONFIG_TABS.map(([k]) => fns[k]())}</div>`]);
     else body = chunks([search, html`${tabsHtml(CONFIG_TABS, tab, 'mais-aba', 'Seções de Configurações', 'cfg')}
-      <div class="mais-painel abas g-pares" role="tabpanel" aria-label="${CONFIG_TABS.find(([k]) => k === tab)[1]}">${fns[tab]()}</div>`]);
+      <div class="more-panel tab-row g-pairs" role="tabpanel" aria-label="${CONFIG_TABS.find(([k]) => k === tab)[1]}">${fns[tab]()}</div>`]);
   }
   // O campo no alto, com o Abrir tudo à direita; procura nas linhas dos cartões
   if (SEARCH_MORE[screen]) body = chunks([searchField('mais-' + screen, SEARCH_MORE[screen],
-    html`<button type="button" class="dobrar-tudo" data-cabecas=".card > .mais-head" data-escopo=".mais-painel" hidden></button>`), body]);
+    html`<button type="button" class="fold-all-button" data-cabecas=".card > .more-head" data-escopo=".more-panel" hidden></button>`), body]);
   return chunks([header(MORE_SCREENS[screen], '', status, true), body]);
 }
 const SEARCH_MORE = { bancos: 'Procurar nos bancos', caixa: 'Procurar nos fixos', financia: 'Procurar nos financiamentos', reembolsos: 'Procurar nos reembolsos', categorias: 'Procurar nas categorias', invest: 'Procurar nos índices, oportunidades e dicas', beneficios: 'Procurar nos benefícios' };
 // o que a busca de uma tela do Mais esconde: a linha que não casa; o grupo e o cartão sem nenhuma (o título do cartão casando,
 // o cartão fica inteiro)
-const RESULTS = '.banco-row, .ben-row, .idx-row, .ass-row, .op, .chip[data-a="categoria"], .chip[data-a="banco-sug"]';  // A seta para baixo do Procurar anda por elas
-const SEARCH_ROWS = '.banco-row, .ben-row, .idx-row, .ass-row, .op, .bens-tx, .chip[data-a="categoria"], .chip[data-a="banco-sug"], .linha-sw';
+const RESULTS = '.bank-row, .benefit-row, .idx-row, .subscription-row, .op, .chip[data-a="categoria"], .chip[data-a="banco-sug"]';  // A seta para baixo do Procurar anda por elas
+const SEARCH_ROWS = '.bank-row, .benefit-row, .idx-row, .subscription-row, .op, .assets-tx, .chip[data-a="categoria"], .chip[data-a="banco-sug"], .line-sw';
 export function searchRows(q) {
   let someOne = false;
-  for (const l of document.querySelectorAll('#app .mais-painel')) { l.setAttribute('data-resultados', ''); for (const x of l.querySelectorAll(RESULTS)) x.setAttribute('data-resultado', ''); }
-  for (const card of document.querySelectorAll('#app .mais-painel > section.card')) {
-    const hdr = card.querySelector(':scope > .mais-head');
+  for (const l of document.querySelectorAll('#app .more-panel')) { l.setAttribute('data-results', ''); for (const x of l.querySelectorAll(RESULTS)) x.setAttribute('data-resultado', ''); }
+  for (const card of document.querySelectorAll('#app .more-panel > section.card')) {
+    const hdr = card.querySelector(':scope > .more-head');
     const integer = !q || (hdr && hasAll(foldTxt(hdr.textContent), q));
     let has = integer;
     for (const l of card.querySelectorAll(SEARCH_ROWS)) { const ok = integer || hasAll(foldTxt(l.textContent), q); l.hidden = !ok; if (ok) has = true; }
-    for (const gr of card.querySelectorAll('.ben-grupo, .op-grupo, .chips, .recolhido')) gr.hidden = !integer && !gr.querySelector(`${SEARCH_ROWS.split(', ').map(x => x + ':not([hidden])').join(', ')}`);
+    for (const gr of card.querySelectorAll('.benefit-group, .op-group, .chips, .collapsed')) gr.hidden = !integer && !gr.querySelector(`${SEARCH_ROWS.split(', ').map(x => x + ':not([hidden])').join(', ')}`);
     card.hidden = !has;
     if (has) someOne = true;
   }
@@ -116,7 +116,7 @@ function moreMenu() {
     ['sobre', 'info', 'Sobre', 'CorrerIA Code, os módulos e o GitHub.'],
   ];
   return html`${header('Mais', '', false)}
-    <nav aria-label="Mais"><ul class="menu-list">${rows.map(([k, i, t, s]) => html`<li class=${k === 'relatorio' || k === 'graficos' ? 'na-lateral' : nothing}><button class="menu-row" data-a="mais-tela" data-v="${k}">
-      <span class="mais-ic" aria-hidden="true">${ic(i)}</span><span class="mb"><b>${t}</b><span>${s}</span></span>${ic('chev', 'chev')}</button></li>`)}</ul></nav>
+    <nav aria-label="Mais"><ul class="menu-list">${rows.map(([k, i, t, s]) => html`<li class=${k === 'relatorio' || k === 'graficos' ? 'in-side' : nothing}><button class="menu-row" data-a="mais-tela" data-v="${k}">
+      <span class="more-ic" aria-hidden="true">${ic(i)}</span><span class="mb"><b>${t}</b><span>${s}</span></span>${ic('chev', 'chev')}</button></li>`)}</ul></nav>
     ${moreFooter()}`;
 }

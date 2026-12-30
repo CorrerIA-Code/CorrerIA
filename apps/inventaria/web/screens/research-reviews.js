@@ -23,12 +23,12 @@ function renderParAll() {
   const row = (it) => {
     const r = res[it.id];
     return researchRow({ ato: "par-open", id: it.id, nome: it.name, sub: `${CCAT[it.cat] || "Outros"} · ${r ? `Avaliado ${whenShort(r.at)}` : "Ainda não avaliado"}`, busca: `${it.name} ${CCAT[it.cat] || ""} ${usedAt(it).map((x) => x.name).join(" ")}`,
-      pill: r && r.nota ? html`<span class="pill par-pill" aria-label="Nota ${ratingTxt(r.nota)}">${ic("star", "sm")}${ratingTxt(r.nota)}</span>` : "" });
+      pill: r && r.nota ? html`<span class="pill research-pill" aria-label="Nota ${ratingTxt(r.nota)}">${ic("star", "sm")}${ratingTxt(r.nota)}</span>` : "" });
   };
   // Os arquivados com parecer, no fim, recolhidos; o parecer abre como o dos outros
   const file = D.arqItems.filter((it) => res[it.id]).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  draw(chunks([researchList(its.map(row), "Nenhum consumível ainda."), file.length ? html`<details class="news-out par-arq" ?open=${live(!!(document.querySelector(".par-arq[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Arquivados (${int(file.length)})</summary>
-        <ul class="nlist" data-resultados>${file.map(row)}</ul></details>` : ""]), sl);
+  draw(chunks([researchList(its.map(row), "Nenhum consumível ainda."), file.length ? html`<details class="news-out research-file" ?open=${live(!!(document.querySelector(".research-file[open]")))}><summary>${ic("chev", "sm")}${oti("archive")}Arquivados (${int(file.length)})</summary>
+        <ul class="nlist" data-results>${file.map(row)}</ul></details>` : ""]), sl);
   applySearches();
 }
 // a janela do parecer de um consumível: o guardado, sem chamar a IA; sem nada guardado, avalia

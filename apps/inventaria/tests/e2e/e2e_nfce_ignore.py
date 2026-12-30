@@ -30,8 +30,8 @@ async def body(r, p):
           window.F('GET', '^api/nfce/estado$', { chrome: { disponivel: false }, gerencia: { ligado: false }, pendentes: [], ia_on: false });
           window.SALVOU = null; window.F('POST', '^api/nfce/salvar$', (b) => { window.SALVOU = b; return { ok: true, items: [] }; }); }""", NOTE)
         await pg.evaluate("() => window.INV_T.openFiscalReceipt()")
-        await pg.wait_for_selector("dialog[open] #nfce-arq", state="attached")
-        await pg.set_input_files("dialog[open] #nfce-arq", file)
+        await pg.wait_for_selector("dialog[open] #nfce-file", state="attached")
+        await pg.set_input_files("dialog[open] #nfce-file", file)
         await pg.wait_for_selector("dialog[open] .nfce-li")
         await pg.wait_for_timeout(300)
         dlg = pg.locator("dialog[open]")
@@ -48,46 +48,46 @@ async def body(r, p):
         await pg.evaluate("() => document.querySelector('dialog[open] [data-nfce-li=\"6\"]').scrollIntoView({ block: 'center' })")
         await pg.wait_for_timeout(200)
         t0 = await pg.evaluate(TOP, 6)
-        r.eq(await dlg.locator(".nfce-comodo").count(), 0, f"[{size}] só consumíveis: sem o Cômodo")
+        r.eq(await dlg.locator(".nfce-room").count(), 0, f"[{size}] só consumíveis: sem o Cômodo")
         await dlg.locator('[data-nfce-li="6"] .nfce-dest[data-d="item"]').click()
-        await pg.wait_for_selector("dialog[open] .nfce-comodo")
+        await pg.wait_for_selector("dialog[open] .nfce-room")
         r.check(abs(await pg.evaluate(TOP, 6) - t0) <= 1, f"[{size}] o Item: o Cômodo aparece e a linha fica no lugar")
         await dlg.locator('[data-nfce-li="6"] .nfce-dest[data-d="consumivel"]').click()
-        await pg.wait_for_selector("dialog[open] .nfce-comodo", state="detached")
+        await pg.wait_for_selector("dialog[open] .nfce-room", state="detached")
         r.check(abs(await pg.evaluate(TOP, 6) - t0) <= 1, f"[{size}] de volta ao Consumível: a linha fica no lugar")
         # o Ignorar com o EAN: ele vai para a lista; a linha some para os Ignorados (fechado, «1 item») e a de baixo fica no lugar
         await pg.evaluate("() => document.querySelector('dialog[open] [data-nfce-li=\"3\"]').scrollIntoView({ block: 'center' })")
         await pg.wait_for_timeout(200)
         t3 = await pg.evaluate(TOP, 3)
         await dlg.locator('[data-nfce-li="2"] .nfce-dest[data-d="ignorar"]').click()
-        await pg.wait_for_selector("dialog[open] .nfce-ign-grupo")
+        await pg.wait_for_selector("dialog[open] .nfce-ign-group")
         r.eq(r.api("GET", "api/data")["settings"]["nfce_ignorar"], [EAN], f"[{size}] o EAN no Nunca controlar")
         r.check(abs(await pg.evaluate(TOP, 3) - t3) <= 1, f"[{size}] a linha de baixo fica no lugar")
-        g = await pg.evaluate("""() => { const g = document.querySelector('dialog[open] .nfce-ign-grupo'), l = g.querySelector(':scope > .lbl');
-          return [g.classList.contains('shut'), l.textContent.trim(), l.getAttribute('data-val'), !!g.closest('.nfce-itens'), g === g.parentElement.lastElementChild,
+        g = await pg.evaluate("""() => { const g = document.querySelector('dialog[open] .nfce-ign-group'), l = g.querySelector(':scope > .lbl');
+          return [g.classList.contains('shut'), l.textContent.trim(), l.getAttribute('data-val'), !!g.closest('.nfce-items'), g === g.parentElement.lastElementChild,
                   Math.round(getComputedStyle(l).fontSize.replace('px', '')), getComputedStyle(l).fontWeight]; }""")
         r.eq(g, [True, "Ignorados", "1 item", True, True, 14, "500"], f"[{size}] o Ignorados no fim, fechado, com quantos")
-        r.check(await dlg.locator('.nfce-ign-grupo [data-nfce-li="2"]').is_hidden(), f"[{size}] fechado, a linha escondida")
+        r.check(await dlg.locator('.nfce-ign-group [data-nfce-li="2"]').is_hidden(), f"[{size}] fechado, a linha escondida")
         # sem o EAN: o nome
         await dlg.locator('[data-nfce-li="4"] .nfce-dest[data-d="ignorar"]').click()
-        await pg.wait_for_function("() => document.querySelector('dialog[open] .nfce-ign-grupo > .lbl').getAttribute('data-val') === '2 itens'", timeout=4000)
+        await pg.wait_for_function("() => document.querySelector('dialog[open] .nfce-ign-group > .lbl').getAttribute('data-val') === '2 itens'", timeout=4000)
         r.eq(r.api("GET", "api/data")["settings"]["nfce_ignorar"], [EAN, "Arroz Exemplo"], f"[{size}] sem o EAN, o nome")
         # abre: o Ignorar marcado e desmarcados; continua aberto depois de outro toque
-        await dlg.locator(".nfce-ign-grupo > .lbl").click()
-        await pg.wait_for_function("() => !document.querySelector('dialog[open] .nfce-ign-grupo').classList.contains('shut')", timeout=4000)
-        r.eq(await pg.evaluate("() => [...document.querySelectorAll('dialog[open] .nfce-ign-grupo .nfce-li')].map((l) => [l.dataset.nfceLi, l.classList.contains('off'), l.querySelector('.nfce-dest.on').dataset.d, !!l.querySelector('.nfce-dur')])"),
+        await dlg.locator(".nfce-ign-group > .lbl").click()
+        await pg.wait_for_function("() => !document.querySelector('dialog[open] .nfce-ign-group').classList.contains('shut')", timeout=4000)
+        r.eq(await pg.evaluate("() => [...document.querySelectorAll('dialog[open] .nfce-ign-group .nfce-li')].map((l) => [l.dataset.nfceLi, l.classList.contains('off'), l.querySelector('.nfce-dest.on').dataset.d, !!l.querySelector('.nfce-dur')])"),
              [["2", True, "ignorar", False], ["4", True, "ignorar", False]], f"[{size}] os dois, desmarcados, com o Ignorar marcado e sem o Quando repor")
         await r.shot(pg, f"nfce-1214-ignorados-{size}")
         if size == "pc":
             # a lista larga: cada item numa linha só (o nome, os detalhes, os botões e o Quando repor); a 1280 px, em duas
-            two = await pg.evaluate("() => { const l = document.querySelector('dialog[open] .nfce-li'); return l.querySelector('.nfce-info').getBoundingClientRect().top > l.querySelector('.nfce-nome').getBoundingClientRect().bottom; }")
+            two = await pg.evaluate("() => { const l = document.querySelector('dialog[open] .nfce-li'); return l.querySelector('.nfce-info').getBoundingClientRect().top > l.querySelector('.nfce-name').getBoundingClientRect().bottom; }")
             r.check(two, "[pc] a 1280 px, os detalhes embaixo do nome")
             vp = pg.viewport_size
             await pg.set_viewport_size({"width": 1920, "height": 1080})
             await pg.wait_for_timeout(400)
             one = await pg.evaluate("""() => { const l = document.querySelector('dialog[open] [data-nfce-li="0"]'), c = (s) => { const b = l.querySelector(s).getBoundingClientRect(); return Math.round(b.top + b.height / 2); };
-              const xs = ['.nfce-nome', '.nfce-info', '.nfce-dest-seg', '.nfce-dur'].map((s) => l.querySelector(s).getBoundingClientRect());
-              return [new Set(['.nfce-nome', '.nfce-info', '.nfce-dest-seg', '.nfce-dur'].map(c)).size, xs.every((x, i) => i === 0 || x.left >= xs[i - 1].right - 1), Math.round(l.getBoundingClientRect().height)]; }""")
+              const xs = ['.nfce-name', '.nfce-info', '.nfce-dest-seg', '.nfce-dur'].map((s) => l.querySelector(s).getBoundingClientRect());
+              return [new Set(['.nfce-name', '.nfce-info', '.nfce-dest-seg', '.nfce-dur'].map(c)).size, xs.every((x, i) => i === 0 || x.left >= xs[i - 1].right - 1), Math.round(l.getBoundingClientRect().height)]; }""")
             r.eq(one[:2], [1, True], f"[largo] numa linha só, na ordem ({one})")
             r.check(one[2] <= 76, f"[largo] a linha com a altura de um campo ({one[2]} px)")
             await r.shot(pg, "nfce-1214-largo")
@@ -95,11 +95,11 @@ async def body(r, p):
             await pg.wait_for_timeout(300)
         await dlg.locator('[data-nfce-li="0"] .nfce-dest[data-d="item"]').click()
         await pg.wait_for_timeout(200)
-        r.check(not await pg.evaluate("() => document.querySelector('dialog[open] .nfce-ign-grupo').classList.contains('shut')"), f"[{size}] o Ignorados fica aberto")
+        r.check(not await pg.evaluate("() => document.querySelector('dialog[open] .nfce-ign-group').classList.contains('shut')"), f"[{size}] o Ignorados fica aberto")
         await dlg.locator('[data-nfce-li="0"] .nfce-dest[data-d="consumivel"]').click()
         # o Consumível num ignorado: sai do Nunca controlar e volta marcado para a lista
-        await dlg.locator('.nfce-ign-grupo [data-nfce-li="4"] .nfce-dest[data-d="consumivel"]').click()
-        await pg.wait_for_function("() => !document.querySelector('dialog[open] [data-nfce-li=\"4\"]').closest('.nfce-ign-grupo')", timeout=4000)
+        await dlg.locator('.nfce-ign-group [data-nfce-li="4"] .nfce-dest[data-d="consumivel"]').click()
+        await pg.wait_for_function("() => !document.querySelector('dialog[open] [data-nfce-li=\"4\"]').closest('.nfce-ign-group')", timeout=4000)
         r.eq(r.api("GET", "api/data")["settings"]["nfce_ignorar"], [EAN], f"[{size}] o Consumível tira o nome da lista")
         r.check(not await pg.evaluate("() => document.querySelector('dialog[open] [data-nfce-li=\"4\"]').classList.contains('off')"), f"[{size}] e volta marcado")
         # o Marcar todos não marca os ignorados; o Adicionar não leva o ignorado

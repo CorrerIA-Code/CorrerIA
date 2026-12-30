@@ -122,18 +122,18 @@ export const StockMixin = (Base) =>
       const x = this._stockFor(e.summary, e.kind.who);
       if (!x) return nothing;
       const itemList = x.acaba || x.na_lista ? this._listBtn(x, "btn outline") : nothing;
-      return html`<div class="kind-later estoque-acts ${itemList === nothing ? "" : "two"}">${itemList}${this._boughtBtn(x, "btn outline")}</div>`;
+      return html`<div class="kind-later stock-acts ${itemList === nothing ? "" : "two"}">${itemList}${this._boughtBtn(x, "btn outline")}</div>`;
     }
 
     _boughtBtn(x, cls) {
-      return html`<button class="${cls} comprei-mais" aria-label="Comprei mais: ${x.nome}" @click=${() => this._openSubSheet("comprei", { chave: x.chave, nome: x.nome, quem: x.quem, n: "" })}>${icon("plus")}Comprei mais</button>`;
+      return html`<button class="${cls} bought-more" aria-label="Comprei mais: ${x.nome}" @click=${() => this._openSubSheet("comprei", { chave: x.chave, nome: x.nome, quem: x.quem, n: "" })}>${icon("plus")}Comprei mais</button>`;
     }
 
     /** O botão que põe também tira. Sem o EconomIA que aceita pedidos daqui, não há botão. */
     _listBtn(x, cls) {
       if (!this._ix().compras) return nothing;
       const na = !!x.na_lista;
-      return html`<button class="${cls} na-lista ${na ? "on" : ""}" aria-pressed=${na ? "true" : "false"} aria-label="${na ? "Tirar da lista de compras" : "Pôr na lista de compras"}: ${x.nome}" ?disabled=${this._naListaIndo === x.chave} @click=${() => this._inList(x, !na)}>${icon("shopping-cart")}${na ? "Na lista" : "Pôr na lista"}</button>`;
+      return html`<button class="${cls} in-list ${na ? "on" : ""}" aria-pressed=${na ? "true" : "false"} aria-label="${na ? "Tirar da lista de compras" : "Pôr na lista de compras"}: ${x.nome}" ?disabled=${this._naListaIndo === x.chave} @click=${() => this._inList(x, !na)}>${icon("shopping-cart")}${na ? "Na lista" : "Pôr na lista"}</button>`;
     }
 
     async _inList(x, by, undoes = true) {
@@ -163,7 +163,7 @@ export const StockMixin = (Base) =>
           <input type="text" inputmode="decimal" maxlength="8" data-obrigatorio="n" aria-required="true" aria-invalid=${this._missing === "n" ? "true" : "false"} .value=${f.n} placeholder="Ex.: 30" @input=${(e) => this._setForm({ n: quantityOnly(e) })} @keydown=${(e) => e.key === "Enter" && !e.isComposing && this._saveBought()} />
           ${x.un === "gota" ? html`<div class="field-hint">1 ml tem cerca de 20 gotas.</div>` : nothing}
         </label>
-        <p class="next-line com-prev">${icon("package")}<span>${f.nome}${f.quem ? ` de ${f.quem}` : ""}: ${n ? html`fica com <b>${howMuchText(total(x.tem, n), x)}</b>` : html`<b>${howMuchText(x.tem, x)}</b> em casa`}</span></p>
+        <p class="next-line with-prev">${icon("package")}<span>${f.nome}${f.quem ? ` de ${f.quem}` : ""}: ${n ? html`fica com <b>${howMuchText(total(x.tem, n), x)}</b>` : html`<b>${howMuchText(x.tem, x)}</b> em casa`}</span></p>
         <div class="sheet-actions"><button class="btn primary" ?disabled=${f.saving} @click=${() => this._saveBought()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button></div>`;
     }
 
@@ -203,12 +203,12 @@ export const StockMixin = (Base) =>
       if (!l.length) return nothing;
       return html`${this._panelHead("package", l.some((x) => x.dias === 0 && !x.na_lista) ? "late" : "gold", "Remédios acabando", "", { cls: sub ? "sub" : "" })}
         ${l.map(
-          (x) => html`<div class="bill acaba ${x.dias === 0 && !x.na_lista ? "late" : ""}" data-chave=${x.chave}>
+          (x) => html`<div class="bill ends ${x.dias === 0 && !x.na_lista ? "late" : ""}" data-chave=${x.chave}>
             <button class="bill-main" @click=${() => this._openStock(x)}>
-              <span class="bill-due gav-ic">${icon("pill")}</span>
+              <span class="bill-due gerencia-notice-ic">${icon("pill")}</span>
               <span class="bill-tx"><b>${x.nome}</b><small>${[runsOutText(x), x.tem > 0 ? howMuchText(x.tem, x) : "", x.quem].filter(Boolean).join(" · ")}</small></span>
             </button>
-            <div class="acaba-bts">${this._listBtn(x, "dose-btn")}${this._boughtBtn(x, "dose-btn")}</div>
+            <div class="ends-bts">${this._listBtn(x, "dose-btn")}${this._boughtBtn(x, "dose-btn")}</div>
           </div>`,
         )}`;
     }

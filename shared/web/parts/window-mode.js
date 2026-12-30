@@ -7,5 +7,5 @@ if (DIALOG) {
   const h = window.history;
   h.pushState = h.replaceState = h.go = h.forward = () => {};
   h.back = () => { setTimeout(() => window.dispatchEvent(new PopStateEvent('popstate', { state: null })), 0); };
-  document.documentElement.dataset.janela = '1';
+  document.documentElement.dataset.window = '1';
 }

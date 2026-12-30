@@ -195,7 +195,7 @@ export const PhotosMixin = (Base) =>
     /** On the task in a list: how many attachments it has. */
     _renderPhotoTag(listId, item) {
       const n = this._photosOf(listId, item.summary).length;
-      return n ? html`<span class="tag fotos" title="${n === 1 ? "1 anexo" : `${n} anexos`}">${icon("paperclip")}${n}</span>` : nothing;
+      return n ? html`<span class="tag photos" title="${n === 1 ? "1 anexo" : `${n} anexos`}">${icon("paperclip")}${n}</span>` : nothing;
     }
 
     /** Apagar, confirmed: a saved one leaves the task now; a new one (not saved yet) leaves the server now. */
@@ -278,35 +278,35 @@ export const PhotosMixin = (Base) =>
       const st = nb.anexos && nb.anexos[file];
       const isReading = f.anexoLendo === file;
       const sug = f.anexoSug && f.anexoSug.file === file ? f.anexoSug : null;
-      return html`<div class="anexo" data-file=${file}>
+      return html`<div class="attachment" data-file=${file}>
         ${pdf
-          ? html`<a class="anexo-thumb pdf" href=${url} target="_blank" rel="noopener" aria-label="Abrir ${name}">${icon("file-text")}</a>`
-          : html`<button class="anexo-thumb photo-open" @click=${(e) => this._openPhoto(file, e)} aria-label="Abrir a foto ${i + 1}"><img src=${url} alt="Foto ${i + 1}" width="56" height="56" loading="lazy" decoding="async" /></button>`}
-        <div class="anexo-txt">
-          <span class="anexo-nome" title=${name}>${name}</span>
-          <span class="anexo-meta">${meta}</span>
-          ${st ? html`<span class="anexo-nb ${st.estado === "erro" ? "erro" : ""}">${st.texto}</span>` : nothing}
+          ? html`<a class="attachment-thumb pdf" href=${url} target="_blank" rel="noopener" aria-label="Abrir ${name}">${icon("file-text")}</a>`
+          : html`<button class="attachment-thumb photo-open" @click=${(e) => this._openPhoto(file, e)} aria-label="Abrir a foto ${i + 1}"><img src=${url} alt="Foto ${i + 1}" width="56" height="56" loading="lazy" decoding="async" /></button>`}
+        <div class="attachment-txt">
+          <span class="attachment-name" title=${name}>${name}</span>
+          <span class="attachment-meta">${meta}</span>
+          ${st ? html`<span class="attachment-nb ${st.estado === "erro" ? "error" : ""}">${st.texto}</span>` : nothing}
         </div>
-        <div class="anexo-acts">
+        <div class="attachment-acts">
           ${download ? html`<a class="text-btn" href=${download} download=${name}>${icon("download")}Baixar</a>` : nothing}
           ${this._aiOn && this._aiOn() && !local && this.hass && this.hass.resolvia
             ? html`<button class="text-btn" ?disabled=${!!f.anexoLendo} @click=${() => this._readAttachment(file)}>${icon(isReading ? "loader-circle" : "sparkles", isReading ? "ai-spin" : "")}${isReading ? "Lendo…" : "Ler com a IA"}</button>`
             : nothing}
           ${nb.conectado && saved ? html`<button class="text-btn" @click=${() => this._sendAttachment(file)}>${icon("send")}Mandar ao Gemini Notebook</button>` : nothing}
-          <button class="text-btn perigo" @click=${() => this._setForm({ anexoApagar: file })} aria-label="Apagar o anexo ${i + 1}">${icon("trash")}Apagar</button>
+          <button class="text-btn risk" @click=${() => this._setForm({ anexoApagar: file })} aria-label="Apagar o anexo ${i + 1}">${icon("trash")}Apagar</button>
         </div>
         ${f.anexoApagar === file
-          ? html`<div class="anexo-confirma" role="alert">
+          ? html`<div class="attachment-confirm" role="alert">
               <span>Apagar ${name}? ${saved ? taskOrItem(this._list(f.target), "O anexo sai da tarefa agora.", "O anexo sai do item agora.") : "O anexo ainda não foi salvo."}</span>
               <button class="btn outline sm" @click=${() => this._setForm({ anexoApagar: null })}>${icon("x")}Cancelar</button>
               <button class="btn danger sm" @click=${() => this._deleteAttachment(file)}>${icon("trash")}Apagar</button>
             </div>`
           : nothing}
         ${sug
-          ? html`<div class="anexo-sug">
-              <span class="anexo-sug-t">${icon("sparkles")}Sugestões da IA</span>
-              ${sug.titulo ? html`<div class="anexo-sug-l"><span>${taskOrItem(this._list(f.target), "Tarefa", "Item")}: <b>${sug.titulo}</b></span><button class="btn outline sm" @click=${() => this._useSuggestion("titulo")} aria-label="Usar o nome sugerido">${icon("check")}Usar</button></div>` : nothing}
-              ${sug.prazo ? html`<div class="anexo-sug-l"><span>Prazo: <b>${brDate(sug.prazo)}</b></span><button class="btn outline sm" @click=${() => this._useSuggestion("prazo")} aria-label="Usar o prazo sugerido">${icon("check")}Usar</button></div>` : nothing}
+          ? html`<div class="attachment-sug">
+              <span class="attachment-sug-t">${icon("sparkles")}Sugestões da IA</span>
+              ${sug.titulo ? html`<div class="attachment-sug-l"><span>${taskOrItem(this._list(f.target), "Tarefa", "Item")}: <b>${sug.titulo}</b></span><button class="btn outline sm" @click=${() => this._useSuggestion("titulo")} aria-label="Usar o nome sugerido">${icon("check")}Usar</button></div>` : nothing}
+              ${sug.prazo ? html`<div class="attachment-sug-l"><span>Prazo: <b>${brDate(sug.prazo)}</b></span><button class="btn outline sm" @click=${() => this._useSuggestion("prazo")} aria-label="Usar o prazo sugerido">${icon("check")}Usar</button></div>` : nothing}
               <button class="text-btn" @click=${() => this._setForm({ anexoSug: null })}>${icon("x")}Fechar</button>
             </div>`
           : nothing}
@@ -320,9 +320,9 @@ export const PhotosMixin = (Base) =>
       const full = list.length + (f.photosBusy || 0) >= MAX_PHOTOS;
       const rows =
         list.length || f.photosBusy
-          ? html`<div class="anexo-list">
+          ? html`<div class="attachment-list">
               ${list.map((file, i) => this._renderAttachment(f, file, i))}
-              ${Array.from({ length: f.photosBusy || 0 }, () => html`<div class="anexo busy" aria-label="Enviando">${icon("loader-circle", "ai-spin")}<span>Enviando…</span></div>`)}
+              ${Array.from({ length: f.photosBusy || 0 }, () => html`<div class="attachment busy" aria-label="Enviando">${icon("loader-circle", "ai-spin")}<span>Enviando…</span></div>`)}
             </div>`
           : nothing;
       return html`<div class="field photos-field">
@@ -406,7 +406,7 @@ export const PhotosMixin = (Base) =>
         close();
       };
       return html`<div class="photo-view" role="dialog" aria-modal="true" aria-label="Foto" tabindex="-1" @click=${close} @keydown=${keyName}>
-        ${this._fotoNao ? html`<p class="photo-falta" role="status">${this._fotoNao}</p>` : html`<img src=${this._photoUrl(file)} alt="Foto anexada" decoding="async" fetchpriority="high" @error=${() => this._photoDidNotOpen(file)} />`}
+        ${this._fotoNao ? html`<p class="photo-missing" role="status">${this._fotoNao}</p>` : html`<img src=${this._photoUrl(file)} alt="Foto anexada" decoding="async" fetchpriority="high" @error=${() => this._photoDidNotOpen(file)} />`}
         <button class="icon-btn photo-close" @click=${close} aria-label="Fechar">${icon("x")}</button>
       </div>`;
     }

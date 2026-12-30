@@ -859,8 +859,8 @@ class OnScreen(UnitBase):
         self.js = helpers.screen_source()
 
     def test_o_cartao_e_a_ficha(self):
-        for part in ('<h2>${sectionIcon("search")}Manual e recall</h2>', 'switchHtml("busca-on", on, "busca-h", !b.central)', "Usar a busca com fonte",
-                      "Conferir recalls sozinho", 'switchHtml("recall-aviso", notice, "recall-aviso-h")', 'whoGets("recall")',
+        for part in ('<h2>${sectionIcon("search")}Manual e recall</h2>', 'switchHtml("busca-on", on, "search-h", !b.central)', "Usar a busca com fonte",
+                      "Conferir recalls sozinho", 'switchHtml("recall-aviso", notice, "recall-notice-h")', 'whoGets("recall")',
                       '"recall-notify-test": "recall"', 'data-act="item-manual-guardar"', "Guardar o link do manual",
                       "const searchOn = () => aiOn() && !!S.busca && S.busca.modo !== \"desligado\";", 'manual: "Manual e recall"',
                       'if (!cons && searchOn()) { body.brand = F.brand.trim(); body.model = F.model.trim(); }',

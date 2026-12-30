@@ -56,7 +56,7 @@ def t(s):
 
 
 async def stops(pg):
-    return [t(await li.locator(".parada-h").inner_text()) for li in await pg.locator("#rotRes .parada").all()]
+    return [t(await li.locator(".stop-h").inner_text()) for li in await pg.locator("#route-result .stop").all()]
 
 
 async def itinerary(pg):
@@ -71,14 +71,14 @@ async def main():
             await pg.goto(app.url)
             await pg.wait_for_timeout(1200)
             await itinerary(pg)
-            await waits(pg, "() => /Ordem pelo Google/.test(document.getElementById('rotRes').textContent)", 10000)
+            await waits(pg, "() => /Ordem pelo Google/.test(document.getElementById('route-result').textContent)", 10000)
             ps = await stops(pg)
             check([x.split("\n")[0].strip() for x in ps] == ["1", "2", "3"] and len(ps) == 3, f"três paradas ({ps})")
-            names = [await li.locator(".parada-h b").inner_text() for li in await pg.locator("#rotRes .parada").all()]
+            names = [await li.locator(".stop-h b").inner_text() for li in await pg.locator("#route-result .stop").all()]
             check(names == ["Mercado Cedro", "Mercado Brisa", "Mercado Aurora"], f"na ordem do Google ({names})")
-            ced = t(await pg.locator("#rotRes .parada", has_text="Mercado Cedro").locator(".sub").inner_text())
+            ced = t(await pg.locator("#route-result .stop", has_text="Mercado Cedro").locator(".sub").inner_text())
             check(ced.startswith("3,0 km · 10 min de carro · "), f"os km e o tempo de carro da parada ({ced})")
-            hint = t(await pg.text_content("#rotRes"))
+            hint = t(await pg.text_content("#route-result"))
             check("Ordem pelo Google, de carro: 7,4 km e 25 min, ida e volta." in hint, "a ordem do Google, com o total de ida e volta")
             check("Routes API" not in hint, "sem a linha da recusa")
             await pg.locator("#roteiro").screenshot(path=SHOTS + "/ecs-rotas-roteiro.png")
@@ -88,32 +88,32 @@ async def main():
             check("Mercado Cedro: economiza R$ 4,00, mas são 3,2 km a mais (ida e volta)." in cmp, f"na oferta, o que economiza e os km a mais ({cmp})")
             await open_more(pg, "integracoes")
             await open_sources(pg, "google")
-            steps = [t(x) for x in await pg.locator("#gComo ol.passos li").all_text_contents()]
+            steps = [t(x) for x in await pg.locator("#g-how-to ol.instructions li").all_text_contents()]
             check(len(steps) == 5 and "só avisa por e-mail: ele não trava nada" in steps[4] and any("Ative também a Routes API e inclua na restrição da chave" in x for x in steps), f"o passo da Routes API ({steps})")
-            check(not await pg.evaluate("document.getElementById('gComo').open"), "com a chave, os passos fechados")
-            check(await pg.locator("#gRotasSt").is_hidden(), "o Routes respondeu: sem a linha da recusa")
+            check(not await pg.evaluate("document.getElementById('g-how-to').open"), "com a chave, os passos fechados")
+            check(await pg.locator("#g-routes-st").is_hidden(), "o Routes respondeu: sem a linha da recusa")
             # A Hora de sair do CronologIA, com a mesma chave: desligada de início; ligada, as consultas do mês
-            check(await pg.locator("#gSair").is_visible() and not await pg.is_checked("#opSair") and "Achar endereços" not in await pg.text_content("#gLimits"),
+            check(await pg.locator("#g-leave").is_visible() and not await pg.is_checked("#option-leave") and "Achar endereços" not in await pg.text_content("#gLimits"),
                   "Hora de sair do CronologIA: à vista com a chave, desligada, sem as consultas")
-            await pg.click("#opSair")
+            await pg.click("#option-leave")
             await waits(pg, "() => document.getElementById('gLimits').textContent.includes('Achar endereços')")
-            ct = [t(x) for x in await pg.locator("#gLimits .api-cota-top").all_text_contents()]
+            ct = [t(x) for x in await pg.locator("#gLimits .api-quota-top").all_text_contents()]
             check(len(ct) == 4 and "de 900" in ct[0] and "de 4.500" in ct[1] and "de 9.000" in ct[3], f"ligada, as consultas do mês, por tipo ({ct})")
             await pg.wait_for_timeout(700)
             check(app.saved_config()["repor"]["sair"] is True, "guardada")
             # o limite da pessoa, no lugar do da tabela
             await pg.click("#gLimits summary")
-            check(await pg.get_attribute("#gLim-lojas", "placeholder") == "900" and round((await pg.locator("#gLim-lojas").bounding_box())["height"]) == 50, "vazio, o da tabela, num campo de 50 px")
-            await pg.fill("#gLim-lojas", "3.000")
-            await pg.press("#gLim-lojas", "Tab")
-            await waits(pg, "() => document.querySelector('#gLimits .api-cota-v').textContent.includes('de 3.000')")
+            check(await pg.get_attribute("#google-limit-lojas", "placeholder") == "900" and round((await pg.locator("#google-limit-lojas").bounding_box())["height"]) == 50, "vazio, o da tabela, num campo de 50 px")
+            await pg.fill("#google-limit-lojas", "3.000")
+            await pg.press("#google-limit-lojas", "Tab")
+            await waits(pg, "() => document.querySelector('#gLimits .api-quota-v').textContent.includes('de 3.000')")
             check("Depois de 1.000 no mês, o Google cobra." in await pg.text_content("#gLimits"), "acima do grátis, diz que o Google cobra")
             for wid, theme_name in ((390, "light"), (320, "light"), (1280, "dark")):
                 await pg.set_viewport_size({"width": wid, "height": 900})
                 await pg.emulate_media(color_scheme=theme_name)
                 await pg.wait_for_timeout(300)
                 check(await pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, f"{wid} px: nada passa da largura")
-                await pg.locator('#fontes [data-fonte="google"]').screenshot(path=f"{SHOTS}/ec-sair-{wid}.png")
+                await pg.locator('#sources [data-fonte="google"]').screenshot(path=f"{SHOTS}/ec-sair-{wid}.png")
             check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
     with App(CFG, fetch=False, prepare=routes(True), before=before, service_list=True) as app:
@@ -122,17 +122,17 @@ async def main():
             await pg.goto(app.url)
             await pg.wait_for_timeout(1500)
             await itinerary(pg)
-            await waits(pg, "() => /Routes API/.test(document.getElementById('rotRes').textContent)", 10000)
-            hint = t(await pg.text_content("#rotRes"))
+            await waits(pg, "() => /Routes API/.test(document.getElementById('route-result').textContent)", 10000)
+            hint = t(await pg.text_content("#route-result"))
             check("O Google recusou o Routes: ative também a Routes API e inclua na restrição da chave do Google Places. As distâncias ficam em linha reta." in hint,
                   "a recusa explicada no Roteiro")
             check("Ordem sugerida:" not in hint, "sem a legenda de ordem sugerida")
-            ced = t(await pg.locator("#rotRes .parada", has_text="Mercado Cedro").locator(".sub").inner_text())
+            ced = t(await pg.locator("#route-result .stop", has_text="Mercado Cedro").locator(".sub").inner_text())
             check(ced.startswith("2,0 km · "), f"a distância em linha reta ({ced})")
             await open_more(pg, "integracoes")
             await open_sources(pg, "google")
-            st = await pg.text_content("#gRotasSt")
-            check(await pg.locator("#gRotasSt").is_visible() and "Routes API" in st, f"a recusa no cartão do Google Places ({st})")
+            st = await pg.text_content("#g-routes-st")
+            check(await pg.locator("#g-routes-st").is_visible() and "Routes API" in st, f"a recusa no cartão do Google Places ({st})")
             check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
 

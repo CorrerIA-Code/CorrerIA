@@ -18,10 +18,10 @@ HINT = "NCM é o código do tipo de produto. Nesta nota, "
 
 # as linhas da lista e as dos Ignorados, as escolhas abertas (de qual linha) e o que cada Ignorar diz que abre
 STATE = """() => { const d = document.querySelector('dialog[open]'), li = [...d.querySelectorAll('.nfce-li')], n = (l) => Number(l.dataset.nfceLi);
-  return { lista: li.filter((l) => !l.closest('.nfce-ign-grupo')).map(n), fora: li.filter((l) => l.closest('.nfce-ign-grupo')).map(n), desmarcados: li.filter((l) => l.classList.contains('off')).map(n),
+  return { lista: li.filter((l) => !l.closest('.nfce-ign-group')).map(n), fora: li.filter((l) => l.closest('.nfce-ign-group')).map(n), desmarcados: li.filter((l) => l.classList.contains('off')).map(n),
     ops: [...d.querySelectorAll('.nfce-dur-ops')].map((o) => [o.classList.contains('nfce-ign-ops') ? 'ignorar' : 'repor', n(o.closest('.nfce-li'))]),
     abre: Object.fromEntries(li.map((l) => [n(l), l.querySelector('.nfce-dest[data-d="ignorar"]').getAttribute('aria-expanded')])),
-    marcas: Object.fromEntries(li.flatMap((l) => [...l.querySelectorAll('.nfce-tag.fora')].map((t) => [n(l), t.textContent.trim()]))) }; }"""
+    marcas: Object.fromEntries(li.flatMap((l) => [...l.querySelectorAll('.nfce-tag.outside')].map((t) => [n(l), t.textContent.trim()]))) }; }"""
 # as duas escolhas: o tamanho, o lugar, o texto e o ícone inteiros, a letra de sempre e a dica dentro da linha
 MEASURE_JS = """(idx) => { const d = document.querySelector('dialog[open]'), li = d.querySelector(`[data-nfce-li="${idx}"]`), o = li.querySelector('.nfce-ign-ops'), r = (e) => e.getBoundingClientRect(), z = Math.round, L = r(li), t = (e) => e.textContent.replace(/\\s+/g, ' ').trim();
   const bs = [...o.querySelectorAll('.pick-grid > .pk')], seg = r(li.querySelector('.nfce-dest-seg')), p = o.querySelector('.help'), G = r(o);
@@ -46,11 +46,11 @@ def xml():
 
 
 async def read(pg, file):
-    if not await pg.locator("dialog[open] #nfce-arq").count():
+    if not await pg.locator("dialog[open] #nfce-file").count():
         await pg.evaluate("() => window.INV_T.openFiscalReceipt()")
-        await pg.wait_for_selector("dialog[open] #nfce-arq", state="attached")
+        await pg.wait_for_selector("dialog[open] #nfce-file", state="attached")
         await pg.wait_for_timeout(300)
-    await pg.set_input_files("dialog[open] #nfce-arq", file)
+    await pg.set_input_files("dialog[open] #nfce-file", file)
     await pg.wait_for_selector("dialog[open] .nfce-li")
     await pg.wait_for_timeout(300)
 
@@ -120,10 +120,10 @@ async def revision(r, b, file, size, theme_name):
     r.eq([e["fora"], e["desmarcados"], e["ops"], rule_list()], [[LETTUCE, ARUGULA], [LETTUCE, ARUGULA], [], [NCM]], f"{tag} todo o NCM: os dois nos Ignorados, e os 8 números no Nunca controlar")
     r.check(abs(await pg.evaluate(TOP, RICE) - t0) <= 1, f"{tag} a linha de baixo fica no lugar")
     r.eq(e["marcas"], {str(LETTUCE): f"NCM {POINTS_LIST}", str(ARUGULA): f"NCM {POINTS_LIST}"}, f"{tag} nos Ignorados, a linha diz o NCM que pegou")
-    await pg.locator("dialog[open] .nfce-ign-grupo > .lbl").click()
+    await pg.locator("dialog[open] .nfce-ign-group > .lbl").click()
     await pg.locator(f'dialog[open] [data-nfce-li="{ARUGULA}"]').scroll_into_view_if_needed()
     await pg.wait_for_timeout(200)
-    r.check(await pg.evaluate("() => [...document.querySelectorAll('dialog[open] .nfce-ign-grupo .nfce-li')].every((l) => { const L = l.getBoundingClientRect(), t = l.querySelector('.nfce-tag.fora').getBoundingClientRect(); return t.width > 0 && t.left >= L.left && t.right <= L.right; })"), f"{tag} a marca à vista, dentro da linha")
+    r.check(await pg.evaluate("() => [...document.querySelectorAll('dialog[open] .nfce-ign-group .nfce-li')].every((l) => { const L = l.getBoundingClientRect(), t = l.querySelector('.nfce-tag.outside').getBoundingClientRect(); return t.width > 0 && t.left >= L.left && t.right <= L.right; })"), f"{tag} a marca à vista, dentro da linha")
     await r.shot(pg, f"ignorados-{size}-{theme_name}")
     # Consumível num deles devolve os dois e limpa a lista
     await bt(ARUGULA, "consumivel").click()
@@ -140,11 +140,11 @@ async def revision(r, b, file, size, theme_name):
     await bt(ARUGULA, "ignorar").click()
     r.check((await pg.text_content("dialog[open] .nfce-ign-ops .help")).endswith("2 itens têm esse."), f"{tag} a dica conta também o que já está ignorado")
     await choice(ARUGULA, "ign-ncm").click()
-    await pg.wait_for_function("() => document.querySelectorAll('dialog[open] .nfce-ign-grupo .nfce-li').length === 2", timeout=6000)
+    await pg.wait_for_function("() => document.querySelectorAll('dialog[open] .nfce-ign-group .nfce-li').length === 2", timeout=6000)
     e = await state()
     r.eq([rule_list(), sorted(e["marcas"])], [["Alface Exemplo", NCM], [str(LETTUCE), str(ARUGULA)]], f"{tag} com as duas regras, a linha também diz o NCM")
     await bt(LETTUCE, "item").click()
-    await pg.wait_for_function("() => !document.querySelector('dialog[open] .nfce-ign-grupo')", timeout=6000)
+    await pg.wait_for_function("() => !document.querySelector('dialog[open] .nfce-ign-group')", timeout=6000)
     r.eq([(await state())["fora"], rule_list()], [[], []], f"{tag} voltar tira as duas regras: nada sobra na lista")
 
     # sem o NCM, um toque só; com um só do NCM, a frase e o aviso no singular; com o código de barras, é ele que fica na lista

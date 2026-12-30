@@ -395,7 +395,7 @@ class OnScreen(Screen166):
         self.pg.route("**/api/hassio_ingress/**", lambda r: r.fulfill(body=PANEL_UI % (", fotos: true" if knows else ""), content_type="text/html"))
         self.reload()
         self.pg.click('[data-a="cheia"]')
-        self.pg.wait_for_function("() => { const p = document.querySelector('#painel'); return p && p.contentWindow.__b && p.contentWindow.__b.length; }")
+        self.pg.wait_for_function("() => { const p = document.querySelector('#wall-panel'); return p && p.contentWindow.__b && p.contentWindow.__b.length; }")
         return next(f for f in self.pg.frames if "painel=1" in f.url)
 
     def test_do_link_a_tela_cheia(self):
@@ -407,7 +407,7 @@ class OnScreen(Screen166):
         self.pg.click('[data-aqui="qd-nova"]')
         self.pg.click('#qd-pronto [data-a="qd-modelo"][data-v="fotos"]')
         self.pg.wait_for_selector("#qd-album")
-        self.assertEqual(self.pg.locator("#qd-estilo, #qd-nome, #qd-busca").count(), 0, "só o link e o lugar")
+        self.assertEqual(self.pg.locator("#qd-style, #qd-nome, #qd-busca").count(), 0, "só o link e o lugar")
         self.pg.click('[data-a="qd-salvar"]')
         self.pg.wait_for_selector('#qd-album[aria-invalid="true"]')
         self.pg.fill("#qd-album", "https://photos.app.goo.gl/NaoExiste99")
@@ -419,7 +419,7 @@ class OnScreen(Screen166):
         self.photo("196-janela-1440")
         self.pg.click('[data-a="qd-salvar"]')
         self.pg.wait_for_selector("#qd-album", state="detached")
-        row = '.qd-lista[data-qd="fotos"]'
+        row = '.board-list[data-qd="fotos"]'
         self.assertIn("Copiando as fotos do álbum.", self.pg.inner_text(row))
         self.assertIn("Trocar a cada", self.pg.inner_text("#qd-dir_meio"), "as fotos trocam mesmo sendo o único quadro do lugar")
         S.PHOTO_ALBUM.iteration()
@@ -428,17 +428,17 @@ class OnScreen(Screen166):
         self.pg.click(f'{row} [data-a="qd-editar"]')
         self.assertEqual(self.pg.input_value("#qd-album"), LINK)
         self.pg.click('[data-a="qd-ver"]')
-        self.pg.wait_for_function("() => { const i = document.querySelector('#qd-previa-corpo img.qp-foto'); return i && i.naturalWidth === 320; }")
+        self.pg.wait_for_function("() => { const i = document.querySelector('#qd-previa-corpo img.board-preview-photo'); return i && i.naturalWidth === 320; }")
         self.pg.keyboard.press("Escape")
         self.pg.keyboard.press("Escape")
         self.pg.wait_for_selector("#qd-album", state="detached")
-        self.pg.click('#lado [data-a="lado-ir"] >> nth=0')
+        self.pg.click('#sidebar [data-a="lado-ir"] >> nth=0')
         # a CronologIA de antes não sabe desenhar: o lugar fica sem nada, em vez de um cartão vazio
         fr = self.dashboard(knows=False)
         self.pg.wait_for_timeout(600)
         self.assertIsNone(fr.evaluate("__b.at(-1).dir_meio"))
         self.pg.keyboard.press("Escape")
-        self.pg.wait_for_selector("body:not(.cheia)")
+        self.pg.wait_for_selector("body:not(.full-screen)")
         S.save_config({"quadro_mudar": {"trocas": {"dir_meio": 5}}})
         requested = len(self.g.requests)
         fr = self.dashboard()
@@ -481,7 +481,7 @@ class OnScreen(Screen166):
         self.photo("pasta-da-casa-390")
         self.assertEqual(self.pg.evaluate("document.documentElement.scrollWidth"), 390)
         self.pg.click('[data-a="qd-salvar"]')
-        row = '.qd-lista[data-qd="fotos"]'
+        row = '.board-list[data-qd="fotos"]'
         self.pg.wait_for_function("(s) => { const l = document.querySelector(s); return l && l.innerText.includes('2 fotos na pasta.'); }", arg=row)
         self.assertEqual(self.g.requests, [])
         self.pg.click(f'{row} [data-a="qd-editar"]')
@@ -495,7 +495,7 @@ class OnScreen(Screen166):
         S.PHOTO_ALBUM.iteration(1000 + F.DAY)
         self.open_(width=390, height=844)
         self.go_to("quadros")
-        row = '.qd-lista[data-qd="fotos"]'
+        row = '.board-list[data-qd="fotos"]'
         for said in ("Não consegui ler esse álbum", "As 4 fotos guardadas continuam na Tela cheia.", "use a Pasta da casa."):
             self.assertIn(said, self.pg.inner_text(row))
         self.pg.click(f'{row} [data-a="qd-editar"]')

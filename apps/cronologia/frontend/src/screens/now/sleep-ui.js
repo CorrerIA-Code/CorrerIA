@@ -45,12 +45,12 @@ export const SleepMixin = (Base) =>
       const s = this._sleep();
       const itemList = s.ligado ? s.noites || [] : [];
       if (!itemList.length) return nothing;
-      return html`<div class="panel noites" id="noite">
+      return html`<div class="panel nights" id="noite">
         ${this._panelHead("moon", "accent", "A noite")}
-        ${itemList.map((n) => html`<button class="bill gav" @click=${() => this._openSheet("noite", { quem: n.quem })}>
+        ${itemList.map((n) => html`<button class="bill gerencia-notice" @click=${() => this._openSheet("noite", { quem: n.quem })}>
           <span class="avatar pc" style=${personColor(this, n.quem)} aria-hidden="true">${n.quem.trim().charAt(0).toUpperCase()}</span>
           <span class="bill-tx"><b>${n.quem} dormiu ${lasts(n.dormiu)}</b><small>${nightHours(n).replace(/^./, (c) => c.toUpperCase())}</small></span>
-          ${icon("chevron-right", "gav-chev")}
+          ${icon("chevron-right", "gerencia-notice-chev")}
         </button>`)}
       </div>`;
     }

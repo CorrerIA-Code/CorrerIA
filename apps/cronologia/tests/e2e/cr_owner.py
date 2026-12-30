@@ -38,9 +38,9 @@ async def now(b):
     pg.set_default_timeout(8000)
     await pg.goto("http://127.0.0.1:8099/"); await pg.wait_for_timeout(1500)
     a = pg.locator("cronologia-app")
-    await a.locator(".panel.todos").wait_for(timeout=8000)
-    if await a.locator(".panel.todos .add-line", has_text="Mais").count(): await a.locator(".panel.todos .add-line", has_text="Mais").click(); await pg.wait_for_timeout(300)
-    return pg, a, await a.locator(".panel.todos").inner_text()
+    await a.locator(".panel.everyone").wait_for(timeout=8000)
+    if await a.locator(".panel.everyone .add-line", has_text="Mais").count(): await a.locator(".panel.everyone .add-line", has_text="Mais").click(); await pg.wait_for_timeout(300)
+    return pg, a, await a.locator(".panel.everyone").inner_text()
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

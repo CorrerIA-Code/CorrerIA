@@ -205,7 +205,7 @@ class OnScreen(Screen166):
                 fr.wait_for_selector(f'{self.CARD} [data-v="u-beto"][aria-pressed="false"]')
                 self.assertEqual(self.access.who, [])
                 m = fr.evaluate("""c => { const s = document.querySelector(c), r = s.getBoundingClientRect(), b = [...s.querySelectorAll('.chip')].map(x => x.getBoundingClientRect());
-                    const q = s.querySelector('.sub-box').getBoundingClientRect(), t = s.querySelector('.chips-tempo').getBoundingClientRect(), a = s.firstElementChild.getBoundingClientRect();
+                    const q = s.querySelector('.sub-box').getBoundingClientRect(), t = s.querySelector('.chips-time').getBoundingClientRect(), a = s.firstElementChild.getBoundingClientRect();
                     return { sobra: document.documentElement.scrollWidth - innerWidth, baixos: b.filter(x => x.height < 49).length, dentro: b.every(x => x.right <= r.right && x.left >= r.left),
                         vao: Math.round(q.top - t.bottom), alto: Math.round(a.top - r.top), pe: Math.round(r.bottom - q.bottom), corta: [...s.querySelectorAll('.chip')].filter(x => x.scrollWidth > x.clientWidth + 1).length }; }""", self.CARD)
                 self.assertEqual((m["sobra"], m["baixos"], m["dentro"], m["corta"], m["vao"]), (0, 0, True, 0, 14), m)

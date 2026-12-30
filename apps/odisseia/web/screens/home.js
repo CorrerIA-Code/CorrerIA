@@ -18,7 +18,7 @@ import { dateTime } from "./settings-data.js";
 // O que não veio (sem conexão, o servidor reiniciando): a frase e o Tentar de novo no mesmo lugar (com o botão embaixo, a frase não repete o «tente
 // de novo»)
 export const isShort = txt => String(txt).replace(/ (Espere um pouco e tente|Tente) de novo\.$/, '');
-export const again = (txt, a, v) => html`<p class="lead">${isShort(txt)}</p><div class="acoes"><button class="btn out" data-a="${a}" data-v=${v || nothing}>${ic('refresh', 'ic-s')}Tentar de novo</button></div>`;
+export const again = (txt, a, v) => html`<p class="lead">${isShort(txt)}</p><div class="actions"><button class="btn out" data-a="${a}" data-v=${v || nothing}>${ic('refresh', 'ic-s')}Tentar de novo</button></div>`;
 /* O que um cartão pede sozinho e não chegou fica em FALTA, com a frase: o lugar dele a mostra, com o Tentar de novo. Não pede de novo a
    cada desenho; sem conexão, vem sozinho na volta (o religar) */
 export const MISSING = new Map();  // o nome do pedido → { txt, semRede, pedir }
@@ -27,12 +27,12 @@ export const missingHtml = name => again(MISSING.get(name).txt, 'falta-de-novo',
 export function requestAgain(name) { const x = MISSING.get(name); MISSING.delete(name); if (x) x.pedir(); }
 // O ícone do app ao lado do nome (o mesmo desenho do ícone do add-on), na cor do app
 export const APP_ICON = html`<svg class="app-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="13" transform="rotate(-8 32 32)" fill="var(--accent)"/><path d="M26 21.5v21a2 2 0 0 0 3 1.7l17-10.5a2 2 0 0 0 0-3.4L29 19.8a2 2 0 0 0-3 1.7z" fill="#1a1206"/></svg>`;
-const itemList = (ts, opts) => html`<ul class="titulos">${ts.map(t => titleRow(t, opts))}</ul>`;
+const itemList = (ts, opts) => html`<ul class="headings">${ts.map(t => titleRow(t, opts))}</ul>`;
 const order = ts => ts.toSorted((a, b) => String(b.atualizado).localeCompare(String(a.atualizado)));
 
 /* ---------- Agora */
 /* O que não cabe num cartão abre nele mesmo, com o Ver mais (N); aberto, fica até recarregar */
-export const seeMore = (k, n) => n < 1 || S.abertos.has(k) ? '' : html`<div class="acoes ver-todos"><button class="btn out" data-a="ver-mais" data-v="${k}">${ic('chev', 'ic-s abaixo')}Ver mais (${n})</button></div>`;
+export const seeMore = (k, n) => n < 1 || S.abertos.has(k) ? '' : html`<div class="actions see-all"><button class="btn out" data-a="ver-mais" data-v="${k}">${ic('chev', 'ic-s below')}Ver mais (${n})</button></div>`;
 // os cartões do Agora, cada um com o id da ordem guardada (agora_ordem), o ícone, o nome e o que mostra (nada, sem títulos);
 // só os dos tipos que a casa controla
 export const staysQuiet = t => t.situacao === 'quero' && !inProgress(t) && !readingBook(t) && !playingGame(t) && !followingGame(t);
@@ -48,31 +48,31 @@ export function listNow() {
   }
   if (newsActive()) cardItem('novidades', 'sparkles', 'Novidades para ler', () => {  // Uma linha por jogo; a ficha dele marca como lidas
     const x = order(newsToRead());
-    return x.length ? card('para-ler', 'sparkles', html`Novidades para ler <span class="cont">${x.length}</span>`, html`<ul class="titulos">${x.map(t => titleRow(t, { dest: true, sub: plural(S.novas[t.id], 'nova', 'novas') }))}</ul>`, 'Novidades para ler') : '';
+    return x.length ? card('para-ler', 'sparkles', html`Novidades para ler <span class="cont">${x.length}</span>`, html`<ul class="headings">${x.map(t => titleRow(t, { dest: true, sub: plural(S.novas[t.id], 'nova', 'novas') }))}</ul>`, 'Novidades para ler') : '';
   });
   if (l.includes('serie')) cardItem('episodios', 'calendar', 'Novos episódios', () => {
     const until = new Date(todayISO() + 'T12:00:00'); until.setDate(until.getDate() + 30);
     const untilISO = until.toISOString().slice(0, 10);
     const newOnes = thatGoOut(ts.filter(t => t.tipo === 'serie')).filter(t => leaves(t) <= untilISO);
-    return newOnes.length ? card('episodios', 'calendar', html`Novos episódios <span class="cont">${newOnes.length}</span>`, html`<ul class="titulos">${newOnes.map(t => titleRow(t, { dest: true, sub: `${ep(epOf(t).temp, epOf(t).ep)} · ${asText(day(leaves(t)))}` }))}</ul>`, 'Novos episódios') : '';
+    return newOnes.length ? card('episodios', 'calendar', html`Novos episódios <span class="cont">${newOnes.length}</span>`, html`<ul class="headings">${newOnes.map(t => titleRow(t, { dest: true, sub: `${ep(epOf(t).temp, epOf(t).ep)} · ${asText(day(leaves(t)))}` }))}</ul>`, 'Novos episódios') : '';
   });
   if (l.includes('filme') || l.includes('jogo')) cardItem('saem', 'ticket', 'Vão sair', () => {  // O que sai hoje também; Os filmes, com os jogos
     const theyLeave = thatGoOut(ts.filter(t => t.tipo !== 'serie'));
     const v = S.abertos.has('saem') ? theyLeave : theyLeave.slice(0, 6);
-    return theyLeave.length ? card('saem', 'ticket', html`Vão sair <span class="cont">${theyLeave.length}</span>`, html`<ul class="titulos">${v.map(t => titleRow(t, { dest: true, sub: 'sai ' + asText(leavesIn(t.data)) }))}</ul>${seeMore('saem', theyLeave.length - v.length)}`, 'Vão sair') : '';
+    return theyLeave.length ? card('saem', 'ticket', html`Vão sair <span class="cont">${theyLeave.length}</span>`, html`<ul class="headings">${v.map(t => titleRow(t, { dest: true, sub: 'sai ' + asText(leavesIn(t.data)) }))}</ul>${seeMore('saem', theyLeave.length - v.length)}`, 'Vão sair') : '';
   });
   if (sagasOn()) cardItem('sagas', 'layers', 'Continuações', sagasNow);
   if (graOn()) cardItem('gratis', 'gift', 'Grátis na Epic', freeNow);
   if (freeOn()) cardItem('free', 'gift', 'Jogos grátis', agoraFree);
   if (preOn()) cardItem('promo', 'zap', 'Em promoção', promoNow);
-  // No computador, estes três na largura toda, com os títulos em duas colunas (o .largo do styles.css)
+  // No computador, estes três na largura toda, com os títulos em duas colunas (o .broad do styles.css)
   for (const [id, dom, name, iconName, so, vt] of [['quero', 'quero', 'Quero ver', 'bookmark', t => isTV(t.tipo), ''], ['quero_jogar', 'quero-jogar', 'Quero jogar', 'gamepad', t => t.tipo === 'jogo', 'jogo'], ['quero_ler', 'quero-ler', 'Quero ler', 'book-open', t => t.tipo === 'livro', 'livro']]) {
     if (vt ? !l.includes(vt) : !l.some(isTV)) continue;
     cardItem(id, iconName, name, () => {
       const iWant = order(ts.filter(t => staysQuiet(t) && so(t)));
       const bts = [!vt && iWant.filter(released).length > 1 && html`<button class="btn out" data-a="sorteio">${ic('dices', 'ic-s')}O que ver hoje</button>`,
         iWant.length > 6 && html`<button class="btn out" data-a="ver-quero" data-v="${vt}">${ic('list', 'ic-s')}Ver todos</button>`].filter(Boolean);
-      return iWant.length ? card(dom, iconName, html`${name} <span class="cont">${iWant.length}</span>`, chunks([itemList(iWant.slice(0, 6), { mais1: true }), bts.length ? html`<div class="acoes ver-todos${bts.length > 1 ? ' dois' : ''}">${bts}</div>` : '']), name, ' largo') : '';
+      return iWant.length ? card(dom, iconName, html`${name} <span class="cont">${iWant.length}</span>`, chunks([itemList(iWant.slice(0, 6), { mais1: true }), bts.length ? html`<div class="actions see-all${bts.length > 1 ? ' two-cols' : ''}">${bts}</div>` : '']), name, ' broad') : '';
     });
   }
   return c;
@@ -103,17 +103,17 @@ function ticket() {
     name = ofDay[0].nome + (n > 1 ? ` e mais ${n - 1}` : '');
     spoken = `${labelText}: ${name}, ${unit === week ? `${week}, ${num}` : `${num} ${unit}`.trim().toLowerCase()}`;
   }
-  return html`<div class="ingresso" role="img" aria-label="${[spoken].concat(parts.map(p => p.join(' '))).join('. ')}."><div class="ing-corpo"><div class="ing-t"><p class="ing-rot">${labelText}</p>
-      <p class="ing-n">${num}${unit ? html`<small>${unit}</small>` : ''}</p>${name ? html`<p class="ing-nome">${name}</p>` : ''}</div>
-      ${parts.length ? html`<p class="ing-l">${parts.map(([q, x]) => html`<span><b>${q}</b> ${x}</span>`)}</p>` : ''}</div><div class="ing-canhoto"><span class="ing-play">${ic('play')}</span></div></div>`;
+  return html`<div class="ticket" role="img" aria-label="${[spoken].concat(parts.map(p => p.join(' '))).join('. ')}."><div class="ticket-body"><div class="ticket-t"><p class="ticket-rot">${labelText}</p>
+      <p class="ticket-n">${num}${unit ? html`<small>${unit}</small>` : ''}</p>${name ? html`<p class="ticket-name">${name}</p>` : ''}</div>
+      ${parts.length ? html`<p class="ticket-l">${parts.map(([q, x]) => html`<span><b>${q}</b> ${x}</span>`)}</p>` : ''}</div><div class="ticket-stub"><span class="ticket-play">${ic('play')}</span></div></div>`;
 }
 // O arquivo dos dados não abriu: a casa sabe, em vez de ver uma lista vazia
 export const didNotOpen = () => `Não consegui abrir os dados guardados. Nada foi apagado. ${manages() ? 'Restaure um backup ou importe um arquivo.' : 'Quem administra pode restaurar uma versão.'}`;
 export const didNotOpenCard = () => card('nao-abriu', 'alert', 'Os dados não abriram', html`<p class="lead">${didNotOpen()}</p>
-      ${manages() ? html`<div class="acoes"><button class="btn out" data-a="ver-zips" data-v="backups">${ic('archive-restore', 'ic-s')}Ver backups</button></div>` : ''}`);
+      ${manages() ? html`<div class="actions"><button class="btn out" data-a="ver-zips" data-v="backups">${ic('archive-restore', 'ic-s')}Ver backups</button></div>` : ''}`);
 // e quando o app voltou sozinho à última versão boa, até alguém tocar em Entendi
 const returnedCard = () => S.e.voltou ? card('voltou', 'alert', 'Os dados não abriram', html`<p class="lead">O arquivo dos dados estragou. Voltei à versão de ${dateTime(S.e.voltou)}. O que mudou depois dela se perdeu.</p>
-      <div class="acoes${manages() ? ' dois' : ''}"><button class="btn out" data-a="entendi">${ic('check', 'ic-s')}Entendi</button>${manages() ? html`<button class="btn out" data-a="ver-zips" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button>` : ''}</div>`) : '';
+      <div class="actions${manages() ? ' two-cols' : ''}"><button class="btn out" data-a="entendi">${ic('check', 'ic-s')}Entendi</button>${manages() ? html`<button class="btn out" data-a="ver-zips" data-v="versoes">${ic('archive-restore', 'ic-s')}Ver versões</button>` : ''}</div>`) : '';
 // a casa nova. Uma frase, o passo certo (as contas, que sem elas nada é achado; depois, o primeiro título) e até três opções embaixo
 function beginning(missingTV, missingJG) {
   const l = enabled(), wants = [l.some(isTV) && 'ver', l.includes('jogo') && 'jogar', l.includes('livro') && 'ler'].filter(Boolean);
@@ -124,7 +124,7 @@ function beginning(missingTV, missingJG) {
   const accounts = html`<button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${missingTV && missingJG ? 'Conectar as contas' : missingTV ? 'Pôr a chave' : 'Conectar a conta'}</button>`;
   const add = className => html`<button class="btn ${className}" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button>`;
   return noClose(() => card('comeco', 'flag', 'Vamos começar', html`<p class="lead">${sentence}</p>
-      <div class="comeco-acts">${missingTV || missingJG ? chunks([accounts, add('out')]) : add('nova')}${l.includes('livro') ? '' : html`<button class="btn out" data-a="aj-tipo" data-k="livro">${ic('book-open', 'ic-s')}Ligar os livros</button>`}${manages() ? html`<button class="btn out" data-a="ir-config" data-v="dados">${ic('subir', 'ic-s')}Importar backup</button>` : ''}</div>`));
+      <div class="intro-acts">${missingTV || missingJG ? chunks([accounts, add('out')]) : add('new-button')}${l.includes('livro') ? '' : html`<button class="btn out" data-a="aj-tipo" data-k="livro">${ic('book-open', 'ic-s')}Ligar os livros</button>`}${manages() ? html`<button class="btn out" data-a="ir-config" data-v="dados">${ic('subir', 'ic-s')}Importar backup</button>` : ''}</div>`));
 }
 export function screenNow() {
   const e = S.e, ts = e.titulos;
@@ -140,15 +140,15 @@ export function screenNow() {
       : missingTV ? html`Para procurar os filmes e as séries, crie a sua chave grátis no ${site('https://www.themoviedb.org/settings/api', 'TMDB')} e cole em Configurações.`
         : html`Para procurar os jogos, crie um app grátis no ${site('https://dev.twitch.tv/console', 'Twitch Developers')}. Cole o Client ID e o Client Secret em Configurações.`;
     h = doMerge(h, card('comeco', 'key', 'Comece aqui', html`<p class="lead">${txt}</p><p class="lead">Os livros não pedem conta.</p>
-        <div class="acoes${l.includes('livro') ? '' : ' dois'}">${l.includes('livro') ? '' : html`<button class="btn out" data-a="aj-tipo" data-k="livro">${ic('book-open', 'ic-s')}Ligar os livros</button>`}<button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${missingTV && missingJG ? 'Conectar as contas' : missingTV ? 'Pôr a chave' : 'Conectar a conta'}</button></div>`));
+        <div class="actions${l.includes('livro') ? '' : ' two-cols'}">${l.includes('livro') ? '' : html`<button class="btn out" data-a="aj-tipo" data-k="livro">${ic('book-open', 'ic-s')}Ligar os livros</button>`}<button class="btn pri" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}${missingTV && missingJG ? 'Conectar as contas' : missingTV ? 'Pôr a chave' : 'Conectar a conta'}</button></div>`));
   }
   // O Abrir tudo e o Fechar tudo dos cartões, sem busca: no fim da linha fina, à direita, antes deles: no computador, o mosaicG. A Ordem
   // dos cartões, como nos Gráficos e no Agora dos outros apps, no fim da aba
   const cs = cardsOf('agora'), cardList = chunks(cs.filter(r => !r.off).map(r => r.html())), body = chunks([side ? ing : '', cardList]);
-  h = doMerge(h, html`<div class="dobrar-linha agora-dobrar"><button type="button" class="dobrar-tudo" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`);
-  if (cardList) h = doMerge(h, html`<div class="g-mosaico">${body}</div>`);
-  else if (cs.some(r => r.off && r.html())) h = doMerge(h, html`${body}<p class="vazio gr-todos-off">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`);
+  h = doMerge(h, html`<div class="fold-all-line now-fold-all"><button type="button" class="fold-all-button" data-cabecas=".card > .rot" data-escopo="#app" data-min="1" hidden></button></div>`);
+  if (cardList) h = doMerge(h, html`<div class="g-mosaic">${body}</div>`);
+  else if (cs.some(r => r.off && r.html())) h = doMerge(h, html`${body}<p class="empty-text gr-all-off">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`);
   else h = doMerge(h, body, card('nada-agora', 'film', 'Nada esperando', html`<p class="lead">Tudo o que está na lista já foi concluído.</p>
-        <div class="acoes"><button class="btn nova" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button></div>`));
+        <div class="actions"><button class="btn new-button" data-a="adicionar">${ic('plus', 'ic-s')}Adicionar</button></div>`));
   return doMerge(h, orderButton('agora'));
 }

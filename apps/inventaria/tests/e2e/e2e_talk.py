@@ -89,11 +89,11 @@ async def body(r, p):
     r.eq(ideas2, ideas, "as mesmas da conversa vazia")
     await pg.click("dialog.chat .chat-quick [data-ed-open]")
     r.eq(len(ideas), 6, "1.76.0: 6 perguntas prontas")
-    mods = await pg.evaluate("[...document.querySelectorAll('dialog.chat .chat-ed-modelo')].map(b => b.textContent.trim())")
+    mods = await pg.evaluate("[...document.querySelectorAll('dialog.chat .chat-ed-template')].map(b => b.textContent.trim())")
     r.check(len(mods) == 20 and not set(mods) & set(ideas), f"1.76.0: mais 20 modelos em Editar perguntas ({len(mods)})")
-    r.eq((await pg.text_content("dialog.chat .chat-ed-mais")).strip(), "Mais perguntas (20)", "com a contagem")
-    await pg.click("dialog.chat .chat-ed-modelo >> nth=0")
-    r.eq(await pg.locator("dialog.chat .chat-ed-modelo").count(), 19, "um toque põe o modelo na lista")
+    r.eq((await pg.text_content("dialog.chat .chat-ed-more")).strip(), "Mais perguntas (20)", "com a contagem")
+    await pg.click("dialog.chat .chat-ed-template >> nth=0")
+    r.eq(await pg.locator("dialog.chat .chat-ed-template").count(), 19, "um toque põe o modelo na lista")
     await pg.click("dialog.chat [data-ed-rm] >> nth=6")
     await pg.click("dialog.chat [data-ed-rm] >> nth=0")
     await pg.fill("dialog.chat [data-ed-in]", "Quanto vale a cozinha?")
@@ -110,7 +110,7 @@ async def body(r, p):
     heads = await pg.evaluate("[...document.querySelectorAll('dialog.chat [data-ed-fold]')].map(b => b.textContent.trim())")
     r.eq(heads, ["Perguntas prontas (6)", "Mais perguntas (20)"], "os dois títulos, com a contagem (o modelo tirado volta)")
     await pg.click('dialog.chat [data-ed-fold="mais"]')
-    r.eq(await pg.locator("dialog.chat .chat-ed-modelo").count(), 0, "Mais perguntas fecha")
+    r.eq(await pg.locator("dialog.chat .chat-ed-template").count(), 0, "Mais perguntas fecha")
     await pg.click('dialog.chat [data-ed-fold="prontas"]')
     r.eq(await pg.locator("dialog.chat [data-ed-q]").count(), 0, "Perguntas prontas fecha")
     r.eq(sorted(await pg.evaluate("JSON.parse(localStorage.getItem('inv.perguntas-fechadas'))")), ["mais", "prontas"], "o aparelho lembra")
@@ -141,12 +141,12 @@ async def body(r, p):
     r.eq((await pg.text_content("dialog.chat .chat-prev > span:not(.chat-pdf)")).strip(), "etiqueta.png", "a foto escolhida, antes de mandar")
     r.eq(await pg.locator('dialog.chat .chat-in button[type="submit"]').count(), 1, "com arquivo: o Enviar")
     # Com arquivo e a caixa vazia, o Falar ao lado do Enviar; e o Adicionar mais e os PDFs juntos
-    r.eq(await pg.locator("dialog.chat .chat-in .chat-falar2[data-mic]").count(), 1, "com arquivo: o Falar ao lado do Enviar")
+    r.eq(await pg.locator("dialog.chat .chat-in .chat-speak-2[data-mic]").count(), 1, "com arquivo: o Falar ao lado do Enviar")
     r.eq(await pg.locator("dialog.chat [data-quick]:not([hidden])").count(), 0, "com arquivo, sem as perguntas prontas")
     # Na cor de ler do tema (no escuro, ele ficava com a tinta do claro)
     for theme_name in ("light", "dark"):
         await pg.emulate_media(color_scheme=theme_name)
-        c = (await pg.evaluate(CONTRAST, ["dialog.chat .chat-mais"]))[0]
+        c = (await pg.evaluate(CONTRAST, ["dialog.chat .chat-more"]))[0]
         r.check(c >= 4.5, f"{theme_name}: dá para ler o Adicionar mais ({c}:1)")
     async with pg.expect_file_chooser() as fc:
         await pg.click("dialog.chat [data-mais]")
@@ -183,11 +183,11 @@ async def body(r, p):
     for _ in range(2):
         await pg.click('dialog.chat [data-file-rm="1"]')
     await pg.fill("dialog.chat textarea", "o que diz?")
-    r.eq(await pg.locator("dialog.chat .chat-falar2").count(), 0, "escrevendo, só o Enviar")
+    r.eq(await pg.locator("dialog.chat .chat-speak-2").count(), 0, "escrevendo, só o Enviar")
     ha.ai_reply = lambda kind, payload: (asked.append(payload.get("instructions", "")), f"Diz 220 V. ({len(payload.get('attachments') or [])} arquivo)")[1]
     await pg.press("dialog.chat textarea", "Enter")
     await pg.wait_for_function("() => document.querySelectorAll('dialog.chat .msg.ai:not(.typing)').length === 3", timeout=15000)
-    r.eq(await pg.evaluate("[...document.querySelectorAll('dialog.chat .msg.me .msg-arq')].map(x => x.textContent.trim())"), ["etiqueta.png"], "o nome do arquivo na pergunta")
+    r.eq(await pg.evaluate("[...document.querySelectorAll('dialog.chat .msg.me .msg-file')].map(x => x.textContent.trim())"), ["etiqueta.png"], "o nome do arquivo na pergunta")
     r.check("Diz 220 V. (1 arquivo)" in (await pg.evaluate(MSGS))[-1][1], "a foto foi junto para a IA")
     r.check("Pessoa: [mandou etiqueta.png] o que diz?" in asked[-1], "a IA sabe que a pessoa mandou um arquivo")
     r.eq(await pg.locator("dialog.chat .chat-prev").count(), 0, "depois de mandar, a caixa limpa")

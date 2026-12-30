@@ -65,7 +65,7 @@ async def body(r, p):
         r.eq(await last.locator(".sec-ic use").get_attribute("href"), "#i-info", f"{tag} com o ícone de informação, no quadradinho das outras linhas")
         hs = await pg.evaluate("[...document.querySelectorAll('.menu-row')].map(a => Math.round(a.getBoundingClientRect().height))")
         r.check(hs[-1] >= 64, f"{tag} a linha do Sobre é grande como as outras ({hs})")
-        # O Mais é um cartão, com a linha fina entre as linhas e nenhuma no fim; no computador, as linhas que a barra lateral já tem (.na-lateral)
+        # O Mais é um cartão, com a linha fina entre as linhas e nenhuma no fim; no computador, as linhas que a barra lateral já tem (.in-side)
         # não aparecem: conta só as que estão à vista
         cx = await pg.evaluate("""(() => { const u = getComputedStyle(document.querySelector('.menu-list')), rs = [...document.querySelectorAll('.menu-row')].filter((r) => r.getClientRects().length).map((r) => getComputedStyle(r));
           return [u.borderTopWidth, parseFloat(u.borderRadius) > 0, rs[0].borderTopWidth, rs[1].borderTopWidth, rs.at(-1).borderBottomWidth]; })()""")
@@ -99,22 +99,22 @@ async def body(r, p):
 
         # As novidades da versão que está rodando; as cinco de antes numa linha fechada
         nov = await pg.evaluate(f"""(c => {{ const q = {SQUISH}; return [c.previousElementSibling.className, q(c.querySelector('h2').textContent), c.querySelector('h2 use').getAttribute('href'),
-          c.nextElementSibling.classList.contains('about-why'), [...c.querySelectorAll('.nov-v')].map(h => h.textContent), [...c.querySelectorAll('.nov-l')].map(l => l.children.length)]; }})(document.querySelector('.about-nov'))""")
+          c.nextElementSibling.classList.contains('about-why'), [...c.querySelectorAll('.news-v')].map(h => h.textContent), [...c.querySelectorAll('.news-l')].map(l => l.children.length)]; }})(document.querySelector('.about-news'))""")
         r.eq(nov, ["about-hero", "Novidades da versão", "#i-megaphone", True, [f"Versão {v['versao']}" for v in VERSIONS], [len(v["itens"]) for v in VERSIONS]],
              f"{tag} as Novidades da versão embaixo do cartão CorrerIA Code, com o que mudou em cada uma")
         r.eq((VERSIONS[0]["versao"], len(VERSIONS)), (VERSION, 6), f"{tag} a de cima é a que está rodando, e mais cinco")
-        r.check("**" not in await pg.inner_text(".about-nov") and await pg.locator(".about-nov > .nov-l b").count() > 0, f"{tag} o nome de cada novidade em destaque, sem asteriscos")
-        before = pg.locator(".about-nov [data-act='nov-antes']")
-        r.eq([(await before.inner_text()).strip(), await before.get_attribute("aria-expanded"), await pg.locator(".nov-velhas").is_visible()], ["Versões anteriores", "false", False], f"{tag} as Versões anteriores fechadas")
+        r.check("**" not in await pg.inner_text(".about-news") and await pg.locator(".about-news > .news-l b").count() > 0, f"{tag} o nome de cada novidade em destaque, sem asteriscos")
+        before = pg.locator(".about-news [data-act='nov-antes']")
+        r.eq([(await before.inner_text()).strip(), await before.get_attribute("aria-expanded"), await pg.locator(".news-old").is_visible()], ["Versões anteriores", "false", False], f"{tag} as Versões anteriores fechadas")
         await before.click()
-        r.eq([await before.get_attribute("aria-expanded"), await pg.locator(".nov-velhas .nov-v").last.is_visible()], ["true", True], f"{tag} um toque mostra")
+        r.eq([await before.get_attribute("aria-expanded"), await pg.locator(".news-old .news-v").last.is_visible()], ["true", True], f"{tag} um toque mostra")
         r.check(await pg.evaluate(OVERFLOW) and not await pg.evaluate(INSIDE), f"{tag} abertas, nada passa da borda")
         await r.shot(pg, f"novidades-{scheme}-{SIZES[size][0]}", full_page=True)
         await before.click()
-        r.eq(await pg.locator(".nov-velhas").is_visible(), False, f"{tag} e outro esconde")
-        await pg.locator(".about-nov > h2").click()
-        r.eq([await pg.locator(".about-nov > .nov-l").is_visible(), (await pg.locator(".about .dobrar-tudo").inner_text()).strip()], [False, "Fechar tudo"], f"{tag} o cartão fecha pelo título, como os outros")
-        await pg.locator(".about-nov > h2").click()
+        r.eq(await pg.locator(".news-old").is_visible(), False, f"{tag} e outro esconde")
+        await pg.locator(".about-news > h2").click()
+        r.eq([await pg.locator(".about-news > .news-l").is_visible(), (await pg.locator(".about .fold-all-button").inner_text()).strip()], [False, "Fechar tudo"], f"{tag} o cartão fecha pelo título, como os outros")
+        await pg.locator(".about-news > h2").click()
 
         # por que CorrerIA
         r.eq((await pg.text_content(".about-why h2")).strip(), "Por que CorrerIA?", f"{tag} Por que CorrerIA?")
@@ -122,7 +122,7 @@ async def body(r, p):
 
         # os apps: cada um com o seu GitHub, o nome com o IA em destaque e uma linha
         # Os cartões fecham pelo título, e o Fechar tudo fica no alto
-        r.eq((await pg.locator(".about .dobrar-tudo").inner_text()).strip(), "Fechar tudo", f"{tag} o Fechar tudo no alto")
+        r.eq((await pg.locator(".about .fold-all-button").inner_text()).strip(), "Fechar tudo", f"{tag} o Fechar tudo no alto")
         await pg.locator(".about-why > h2").click()
         r.eq(await pg.locator(".about-why p").is_visible(), False, f"{tag} um toque no título fecha o cartão")
         await pg.locator(".about-why > h2").click()
@@ -192,12 +192,12 @@ async def body(r, p):
     await pg.route("**/api/novidades", lambda rt: rt.abort())
     await r.open(pg, "#/sobre", ".about")
     await pg.wait_for_timeout(300)
-    r.eq([await pg.locator(".about-nov").count(), await pg.locator(".about-apps .ab-row").count()], [0, 8], "sem as novidades, o resto do Sobre continua")
+    r.eq([await pg.locator(".about-news").count(), await pg.locator(".about-apps .ab-row").count()], [0, 8], "sem as novidades, o resto do Sobre continua")
     await pg.unroute("**/api/novidades")
     await pg.evaluate("location.hash = '#/mais'")
     await pg.wait_for_selector(".menu-list")
     await pg.evaluate("location.hash = '#/sobre'")
-    await pg.wait_for_selector(".about-nov", timeout=8000)
+    await pg.wait_for_selector(".about-news", timeout=8000)
     r.check(True, "ao abrir de novo, o cartão vem")
     await ctx.close()
 

@@ -18,7 +18,7 @@ async def body(r, p):
         facts = await pg.evaluate("[...document.querySelectorAll('.facts dt')].map(e => e.textContent.trim())")
         r.eq(facts, ["Mais valioso", "Maior cômodo", "Último cadastro", "Fotos"], f"[{size}] destaques")
         r.check(await pg.evaluate("document.querySelectorAll('.facts .sec-ic').length") == 4, f"[{size}] destaques com ícone")
-        pos = await pg.evaluate("[document.querySelector('.home-busca').getBoundingClientRect().bottom, document.querySelector('.facts').getBoundingClientRect().top]")
+        pos = await pg.evaluate("[document.querySelector('.home-search').getBoundingClientRect().bottom, document.querySelector('.facts').getBoundingClientRect().top]")
         r.check(pos[0] < pos[1], f"[{size}] busca acima de Mais valioso")
         heads = await pg.evaluate("[...document.querySelectorAll('.sec-h h2')].map(h => h.textContent.trim())")
         r.eq(heads, ["Resumo", "Cômodos", "Últimos cadastros"], f"[{size}] seções (1.148.0: o Resumo fecha): Categorias e Mais valiosos ficam em Mais > Gráficos")
@@ -29,13 +29,13 @@ async def body(r, p):
         # O cursor na busca quando o app abre: só no computador (no celular, o teclado abriria)
         r.eq(await pg.evaluate("document.activeElement.dataset.input || ''"), "home-q" if size == "pc" else "", f"[{size}] onde está o cursor quando o app abre")
         # Fechadas, as seções com a mesma altura, 78 px por dentro mais a borda
-        while await pg.locator(".sec.dobra:not(.fechada) > .sec-h").count():
-            await pg.locator(".sec.dobra:not(.fechada) > .sec-h").first.click()
+        while await pg.locator(".sec.fold:not(.folded) > .sec-h").count():
+            await pg.locator(".sec.fold:not(.folded) > .sec-h").first.click()
         await pg.wait_for_timeout(200)
-        alt = await pg.evaluate("[...document.querySelectorAll('.sec.dobra.fechada')].filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().height))")
+        alt = await pg.evaluate("[...document.querySelectorAll('.sec.fold.folded')].filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().height))")
         r.check(len(alt) >= 2 and all(78 <= x <= 80 for x in alt), f"[{size}] as seções fechadas da mesma altura ({alt})")
-        while await pg.locator(".sec.dobra.fechada > .sec-h").count():
-            await pg.locator(".sec.dobra.fechada > .sec-h").first.click()
+        while await pg.locator(".sec.fold.folded > .sec-h").count():
+            await pg.locator(".sec.fold.folded > .sec-h").first.click()
         await pg.wait_for_timeout(200)
         await r.shot(pg, f"inicio-{size}-{scheme}", full_page=True)
         if size == "pc":
@@ -76,8 +76,8 @@ async def body(r, p):
     r.check("ord=val" in pg.url, "a busca fica no endereço (Voltar e compartilhar)")
     await pg.fill('[data-input="search-q"]', "xyzinexistente")
     await pg.wait_for_timeout(400)
-    r.eq(" ".join((await pg.inner_text("#results > .busca-nada")).split()), "Nada com esse nome. Tente outra palavra. Limpar", "sem resultado: a frase e o Limpar")
-    await r.shot(pg, "busca-vazia")
+    r.eq(" ".join((await pg.inner_text("#results > .search-nothing")).split()), "Nada com esse nome. Tente outra palavra. Limpar", "sem resultado: a frase e o Limpar")
+    await r.shot(pg, "search-vazia")
     await pg.goto(r.base + "#/buscar?q=livros&cat=livros")
     await pg.wait_for_selector(".ssum")
     r.eq(await pg.input_value('[data-input="search-cat"]'), "livros", "abrir a busca pelo endereço já aplica os filtros")

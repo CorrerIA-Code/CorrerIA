@@ -11,12 +11,12 @@ from e2e_lib import OVERFLOW, SIZES, main, short_date
 
 SIZES.update(c390=(390, 844, True))
 # cada linha: o nome, a data, o que está embaixo dela, o que o toque nela muda e os botões da compra e da duração
-ROWS = """(raiz) => [...document.querySelectorAll(raiz + ' li.ia-li')].map((li) => { const t = (s) => li.querySelector(s)?.textContent.trim() || '';
-  return [t('.nm'), t('.iv-btn .val'), t('.iv-btn .qty'), li.querySelector('.iv-btn')?.dataset.act || '', [...li.querySelectorAll('.iacts .ia-b')].filter((b) => b.offsetParent).map((b) => b.dataset.act).filter((a) => /^dur-|comprei/.test(a)).join(' ')]; })"""
-FIELD = """[document.querySelector('[name=valEsc]:checked').value, document.querySelector('[data-val-l]').textContent, document.querySelector('#f-lote-f').hidden ? '' : document.querySelector('#f-lote').value]"""
+ROWS = """(raiz) => [...document.querySelectorAll(raiz + ' li.ai-li')].map((li) => { const t = (s) => li.querySelector(s)?.textContent.trim() || '';
+  return [t('.nm'), t('.iv-btn .val'), t('.iv-btn .qty'), li.querySelector('.iv-btn')?.dataset.act || '', [...li.querySelectorAll('.iacts .ai-b')].filter((b) => b.offsetParent).map((b) => b.dataset.act).filter((a) => /^dur-|comprei/.test(a)).join(' ')]; })"""
+FIELD = """[document.querySelector('[name=valEsc]:checked').value, document.querySelector('[data-val-l]').textContent, document.querySelector('#f-batch-f').hidden ? '' : document.querySelector('#f-batch').value]"""
 NOTICE = ".toast"
 # os consumíveis com a data por cima do nome (numa tela de 320 px, a palavra comprida passa para a segunda linha)
-COVERED_ONES = """[...document.querySelectorAll('.mscreen.cons li.ia-li')].filter((li) => { const d = li.querySelector('.iv-btn .val'), r = document.createRange();
+COVERED_ONES = """[...document.querySelectorAll('.mscreen.cons li.ai-li')].filter((li) => { const d = li.querySelector('.iv-btn .val'), r = document.createRange();
   if (!d) return false; r.selectNodeContents(li.querySelector('.nm')); return [...r.getClientRects()].some((x) => x.right > d.getBoundingClientRect().left); }).map((li) => li.querySelector('.nm').textContent.trim())"""
 
 
@@ -68,12 +68,12 @@ async def body(r, p):
         r.eq(await pg.evaluate(ROWS, "#home-cons"), now, f"{tag} no Agora, do que passou há mais tempo ao que vence por último")
         r.eq([(await pg.text_content("#home-cons .cnt")).strip(), (await pg.locator("#tabbar .badge, #side .side-badge").first.text_content()).strip()], ["5", "5"], f"{tag} o vencido entra no número")
         r.eq(await pg.get_attribute(f'#home-cons .iv-btn[data-id="{milk}"]', "aria-label"), "Alterar validade de Leite em pó", f"{tag} o nome do toque na data")
-        r.check(await pg.locator(f'#home-cons .iv-btn[data-id="{protector}"] .val.fim').count() == 1, f"{tag} o vencido em vermelho")
+        r.check(await pg.locator(f'#home-cons .iv-btn[data-id="{protector}"] .val.at-end').count() == 1, f"{tag} o vencido em vermelho")
         r.check(await pg.evaluate(OVERFLOW), f"{tag} o Agora cabe")
         await r.shot(pg, f"agora-{size}")
-        await r.open(pg, "#/consumiveis", ".mscreen.cons .ia-li")
-        await pg.click('.agrupar [data-v="vence"]')
-        await pg.wait_for_function("() => document.querySelector('.mscreen.cons li.ia-li .nm').textContent.trim() === 'Filtro de água'")
+        await r.open(pg, "#/consumiveis", ".mscreen.cons .ai-li")
+        await pg.click('.grouping [data-v="vence"]')
+        await pg.wait_for_function("() => document.querySelector('.mscreen.cons li.ai-li .nm').textContent.trim() === 'Filtro de água'")
         rows = await pg.evaluate(ROWS, ".mscreen.cons")
         r.eq(rows[:5], now, f"{tag} nos Consumíveis, a mesma data e os mesmos botões, na mesma ordem")
         r.eq(rows[5:], [["Azeite", f"vence em {at(300)}", "", "linha-val", "linha-comprei"], ["Desengordurante", f"vence em {at(800)}", "", "linha-val", "linha-comprei"], ["Esponja de aço", "", "", "", ""]], f"{tag} longe, o dia; sem data, sem o Comprei hoje")
@@ -88,7 +88,7 @@ async def body(r, p):
     async def saves():
         await pg.click('dialog.modal [data-ed="save"]')
         await pg.wait_for_selector("dialog.modal", state="detached")
-    await r.open(pg, "#/consumiveis", ".mscreen.cons .ia-li")
+    await r.open(pg, "#/consumiveis", ".mscreen.cons .ai-li")
     await pg.click(f'.mscreen.cons .iv-btn[data-id="{milk}"]')
     await pg.wait_for_selector("#f-val-f:not(.shut)")
     await pg.wait_for_function("() => { const x = document.querySelector('#f-val-f').getBoundingClientRect(); return x.top >= 0 && x.bottom <= innerHeight; }")
@@ -111,12 +111,12 @@ async def body(r, p):
     r.eq(await pg.locator(f'#f-val-f .tcal-d.on[data-day="{months(6).isoformat()}"]').count(), 1, "a Outra data abre o mês da data gravada")
     await pg.click(f'#f-val-f .tcal-d[data-day="{other.isoformat()}"]')
     r.eq([await pg.is_hidden("#f-val-f [data-val-cal]"), await pg.evaluate(FIELD)], [True, ["outra", br(other, True), "L20"]], "o dia escolhido fica no botão, e o mês fecha")
-    await pg.fill("#f-lote", "L21")
+    await pg.fill("#f-batch", "L21")
     await saves()
     r.eq([item(milk)[k] for k in ("validade", "lote")], [other.isoformat(), "L21"], "gravou o dia e o lote")
     await pg.click('dialog.sheet [data-act="item-edit"].primary')
     await pg.click('#f-val-f .chip:has(input[value=""])')
-    await pg.fill("#f-lote", "")
+    await pg.fill("#f-batch", "")
     await saves()
     r.eq([item(milk).get(k) for k in ("validade", "lote", "valAt")], [None] * 3, "o Sem validade tira")
     await pg.wait_for_function("() => !document.querySelector('dialog.sheet [data-slot=\"validade\"]')")
@@ -138,7 +138,7 @@ async def body(r, p):
     row = next(x for x in await pg.evaluate(ROWS, "#home-cons") if x[0] == "Pão de forma")
     r.eq([row, item(bread)["dur"]], [["Pão de forma", f"vence em {at(3)}", "faltam 3 dias", "linha-val", "linha-comprei"], 4], "gravado, a linha é a da validade")
     r.api("PUT", f"api/items/{bread}", {"validade": iso(0)})
-    await r.open(pg, "#/consumiveis", ".mscreen.cons .ia-li")
+    await r.open(pg, "#/consumiveis", ".mscreen.cons .ai-li")
     row = next(x for x in await pg.evaluate(ROWS, ".mscreen.cons") if x[0] == "Pão de forma")
     r.eq(row[1:3], [f"vence em {at(0)}", "é hoje"], "no dia")
     r.api("DELETE", f"api/items/{bread}")
@@ -157,7 +157,7 @@ async def body(r, p):
     r.eq({k: item(protector)[k] for k in ("validade", "lote", "valAt")}, {k: before[k] for k in ("validade", "lote", "valAt")}, "o Desfazer devolve a validade, o lote e a data deles")
 
     # -- alterado noutro aparelho com o Editar aberto: o Carregar a versão atual traz tudo do consumível, e o Salvar não o desfaz
-    await r.open(pg, "#/consumiveis", ".mscreen.cons .ia-li")
+    await r.open(pg, "#/consumiveis", ".mscreen.cons .ai-li")
     await pg.click(f'.mscreen.cons .iv-btn[data-id="{yogurt}"]')
     await pg.wait_for_selector("#f-val-f")
     r.api("PUT", f"api/items/{yogurt}", {"dur": 90, "usedIn": ["cozinha"], "validade": iso(40), "lote": "Y7", "name": "Iogurte de morango"})
@@ -173,7 +173,7 @@ async def body(r, p):
     # -- o Buscar acha pelo lote; os Gráficos e o Relatório dizem a mesma data
     await r.open(pg, "#/buscar?q=l20", "#view .ilist .nm")
     r.eq(await pg.evaluate("[...document.querySelectorAll('#view .ilist .nm')].map((e) => e.textContent.trim())"), ["Leite em pó"], "o Buscar acha pelo lote")
-    await r.open(pg, "#/graficos", ".kpis, .graf")
+    await r.open(pg, "#/graficos", ".kpis, .chart-figure")
     r.check("2 consumíveis já acabaram ou venceram: hora de comprar de novo." in " ".join((await pg.text_content("#view")).split()), "nos Gráficos, O que acaba e quando")
     await r.open(pg, "#/relatorio?itens=1", ".report")
     if not await pg.locator(".rep-cons-sec").count():

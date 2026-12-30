@@ -31,18 +31,18 @@ async def main():
         A.on("pageerror", lambda e: errs.append(str(e)))
         await A.goto(URL); await A.wait_for_timeout(1500)
         a = A.locator("cronologia-app"); sheet = a.locator(".sheet")
-        title = lambda: a.locator(".cal-mes").first.inner_text()  # The month below the title Calendário
+        title = lambda: a.locator(".cal-month-name").first.inner_text()  # The month below the title Calendário
         mode = lambda m: a.locator(".seg.compact button", has_text=re.compile(r"^\s*" + m + r"\s*$"))
         nav = lambda which: a.locator(f".cal-nav .icon-btn[aria-label='{which}']")
-        today_date = a.locator(".cal-nav .hoje-btn", has_text="Hoje")  # Na linha do mês, ao lado do < >
+        today_date = a.locator(".cal-nav .today-btn", has_text="Hoje")  # Na linha do mês, ao lado do < >
         await a.locator(".tab", has_text="Calendário").click(); await A.wait_for_timeout(500)
 
         # Mês: the grid from Monday (the default, the same as the placar), a tap on a day lists it, the arrows change the month, Hoje comes back
         await mode("Mês").click(); await A.wait_for_timeout(700)
-        tabs = await a.locator(".cal-tools .cal-modo > button").evaluate_all("""(bs) => bs.map((b) => { const i = b.querySelector('svg'), r = i && i.getBoundingClientRect();
+        tabs = await a.locator(".cal-tools .cal-mode > button").evaluate_all("""(bs) => bs.map((b) => { const i = b.querySelector('svg'), r = i && i.getBoundingClientRect();
             return [!!(r && r.width > 0), getComputedStyle(b).fontSize, b.scrollWidth <= b.clientWidth + 1]; })""")
         check(len(tabs) == 5 and all(x[0] and x[2] for x in tabs), f"1.215.0: at 390 px the five tabs with the icon, nothing cut ({tabs})")
-        check(await a.locator(".cal-top .cal-nav .hoje-btn").count() == 1 and await a.locator(".cal-tools .pick").count() == 0, "1.215.0: Hoje on the month's line, next to < >")
+        check(await a.locator(".cal-top .cal-nav .today-btn").count() == 1 and await a.locator(".cal-tools .pick").count() == 0, "1.215.0: Hoje on the month's line, next to < >")
         check((await a.locator("h1.page-title").first.inner_text()).strip() == "Calendário" and await a.locator("h1.page-title svg").count() >= 1, "1.161.0: the title Calendário, with its icon, like the other screens")
         check(await title() == month_title(today), f"Mês: the month's name ({await title()})")
         check([t.strip() for t in await a.locator(".month .wd span").all_inner_texts()] == ["S", "T", "Q", "Q", "S", "S", "D"], "the week starts on Monday (default, like the placar)")
@@ -182,7 +182,7 @@ async def main():
             if t.count(" ") > 2 or "\n" in t:
                 break
             await a.locator(".cal-nav [aria-label=Próximo]").click(); await A.wait_for_timeout(250)
-        wid = await a.locator(".cal-mes").first.evaluate("(e) => [e.scrollWidth - e.clientWidth, e.getBoundingClientRect().right - e.closest('.cal-top').querySelector('.cal-nav').getBoundingClientRect().left]")
+        wid = await a.locator(".cal-month-name").first.evaluate("(e) => [e.scrollWidth - e.clientWidth, e.getBoundingClientRect().right - e.closest('.cal-top').querySelector('.cal-nav').getBoundingClientRect().left]")
         check("–" in t and len(re.findall("[a-z]{3}", t)) == 2 and wid[0] <= 1 and wid[1] <= 0, f"a semana de dois meses inteira em 320 px ({t!r}, {wid})")
         check(not errs, f"no page errors {errs}")
         await b.close()

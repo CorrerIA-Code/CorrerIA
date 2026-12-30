@@ -55,12 +55,12 @@ async def main():
             # -- os toques fora dos botões, o Desmarcar que não vale, o Agrupar sem escolha, o Enter no nome
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], cl = (id) => document.getElementById(id).dispatchEvent(new MouseEvent('click', {bubbles: true}));
               const t = document.getElementById('toast'); t.hidden = false; cl('toast'); r.push(t.hidden); t.hidden = true;
-              cl('visLista'); cl('listaAgrupar'); cl('wishComprados');
-              const bd = document.createElement('button'); bd.dataset.descomprar = '99'; document.getElementById('wishComprados').appendChild(bd); bd.click(); bd.remove();
-              const bg = document.createElement('button'); bg.dataset.agrupar = ''; document.getElementById('listaAgrupar').appendChild(bg); bg.click(); r.push(T.ui.agrupar);
+              cl('vis-list'); cl('list-grouping'); cl('wish-bought');
+              const bd = document.createElement('button'); bd.dataset.descomprar = '99'; document.getElementById('wish-bought').appendChild(bd); bd.click(); bd.remove();
+              const bg = document.createElement('button'); bg.dataset.agrupar = ''; document.getElementById('list-grouping').appendChild(bg); bg.click(); r.push(T.ui.agrupar);
               T.ui.agrupar = 'nenhum'; T.ui.lista = 'resumida'; T.RES_OPEN = {}; T.renderList();
               const k = T.norm('Arroz de Exemplo'); T.RES_OPEN[k] = true; T.renderList();
-              const h = document.querySelector('#wish .i-head[data-fechar]'); h.dispatchEvent(new KeyboardEvent('keydown', {key: 'x', bubbles: true}));
+              const h = document.querySelector('#wish .i-head[data-close]'); h.dispatchEvent(new KeyboardEvent('keydown', {key: 'x', bubbles: true}));
               r.push(!!T.RES_OPEN[k]); h.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true})); r.push(!!T.RES_OPEN[k]);
               const li = document.querySelector('#wish li[data-k]'); T.enterCompare(); li.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true})); r.push(T.SELL);
               document.getElementById('cmpBtn').click(); r.push(T.CMP); await dorme(200);
@@ -76,7 +76,7 @@ async def main():
               T.DAY_PRICES[k] = d.map((y, i) => [y, 10 + (i % 3), i % 2 ? 'Mercado Azul' : '']); T.DET_OPEN[k + '|hist'] = true; r.push(renderDetached(T.historyBlock(x)).innerHTML);
               delete T.DAY_PRICES[k]; delete T.DET_OPEN[k + '|hist']; return r; }""", [D(-7), D(-6), D(-5), D(-4), D(-3), D(-2), D(-1), D(0)])
             check(r[:3] == ["na média", "20% acima da média", "20% abaixo da média"], f"contra a média ({r[:3]})")
-            check("hist-graf" in r[3] and "em 2 dias" in r[3] and "na média" in r[3], "o mesmo dia e o mesmo preço")
+            check("hist-chart" in r[3] and "em 2 dias" in r[3] and "na média" in r[3], "o mesmo dia e o mesmo preço")
             check(" open" in r[4] and "poucos dias" not in r[4] and "(Mercado Azul)" in r[4], "7 dias ou mais, aberto, com e sem a loja")
 
             # -- o Tirar de uma lista de quem está em duas; o Limpar de vários; o Desfazer que junta
@@ -86,13 +86,13 @@ async def main():
               const i = T.state.lista.findIndex((it) => it.produto === 'Arroz de Exemplo');
               const bt = document.createElement('button'); bt.dataset.rm = String(i); document.getElementById('wish').appendChild(bt);
               const ab = T.currentList(); bt.click(); r.push(ab, T.state.lista[i].listas);
-              document.getElementById('limpar').click(); r.push(document.getElementById('limparTxt').textContent);
-              document.getElementById('limparNao').click();
+              document.getElementById('clear').click(); r.push(document.getElementById('clear-txt').textContent);
+              document.getElementById('clear-no').click();
               T.state.opcoes.listas = false; T.state.listas = []; T.state.lista.forEach((it) => { delete it.listas; }); T.renderList();
-              document.getElementById('limpar').click(); r.push(document.getElementById('limparTxt').textContent.slice(0, 30));
-              document.getElementById('limparSim').click(); await dorme(400);
+              document.getElementById('clear').click(); r.push(document.getElementById('clear-txt').textContent.slice(0, 30));
+              document.getElementById('clear-yes').click(); await dorme(400);
               T.state.lista.push({produto: 'Arroz de Exemplo'}, {produto: 'Pão de Exemplo'});
-              document.getElementById('selDesfazer').click(); await dorme(50); r.push(T.state.lista.map((it) => it.produto).sort());
+              document.getElementById('sel-undo').click(); await dorme(50); r.push(T.state.lista.map((it) => it.produto).sort());
               return r; }""")
             check(r[1] == ["mes"] if r[0] == "semana" else True, f"o Tirar de uma lista de quem está em duas ({r[:2]})")
             check("os " in r[2] and r[3].startswith("Tirar os 3 itens da lista?"), f"o Limpar de vários ({r[2:4]})")

@@ -16,10 +16,10 @@ describe("2.175.0: o aviso dentro da janela", () => {
   it("o que não deu certo, o que é bom saber antes, e o item que outro apagou; sem nada a dizer, nada", () => {
     const v = p._noticeSave({ erro: NO_CONNECTION, aviso: "outro" });
     assert.equal(text(v), NO_CONNECTION);
-    assert.match(render(v).html, /^<div class="imp-error salva-aviso " role="alert">/);
+    assert.match(render(v).html, /^<div class="imp-error saved-notice " role="alert">/);
     const a = p._noticeSave({ aviso: "Também mudou em outro aparelho." });
     assert.equal(text(a), "Também mudou em outro aparelho.");
-    assert.match(render(a).html, /class="imp-error salva-aviso soft"/);
+    assert.match(render(a).html, /class="imp-error saved-notice soft"/);
     assert.equal(text(p._noticeSave({ sumiu: "item" })), "Essa tarefa foi apagada em outro aparelho. O que você escreveu está aqui.");
     assert.equal(text(p._noticeSave({ sumiu: "item", listId: "todo.compras" })), "Esse item foi apagado em outro aparelho. O que você escreveu está aqui.");
     assert.equal(text(p._noticeSave({ sumiu: "lista" })), "Essa lista não existe mais. O que você escreveu está aqui.");
@@ -34,7 +34,7 @@ describe("2.175.0: o aviso dentro da janela", () => {
     const q = dashboard();
     const wasDone = [];
     const el = (name, more = {}) => ({ scrollIntoView: (o) => wasDone.push([name, o.block]), ...more });
-    q.renderRoot = { querySelector: (s) => (s === ".sheet .salva-aviso" ? el("aviso", { nextElementSibling: el("botões") }) : null) };
+    q.renderRoot = { querySelector: (s) => (s === ".sheet .saved-notice" ? el("aviso", { nextElementSibling: el("botões") }) : null) };
     q._showNotice();
     await new Promise((r) => setImmediate(r));
     assert.deepEqual(wasDone, [["botões", "nearest"], ["aviso", "nearest"]]);

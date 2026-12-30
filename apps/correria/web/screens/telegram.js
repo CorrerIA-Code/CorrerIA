@@ -14,17 +14,17 @@ import { typed } from "./settings-messages.js";
 
 const TOKEN = 'f-telegram-token', FORGET = 'telegram-forget';
 
-const steps = T => html`<div class="yt-saiba"><ol><li>No Telegram, abra o ${site(T.botfather, '@BotFather')} e mande <b>/newbot</b>.</li>
+const steps = T => html`<div class="yt-learn-more"><ol><li>No Telegram, abra o ${site(T.botfather, '@BotFather')} e mande <b>/newbot</b>.</li>
         <li>Escolha o nome do bot e o usuário dele, que termina em <b>bot</b>.</li>
         <li>Copie o token que o @BotFather mandar, cole aqui e toque em <b>Salvar e testar</b>.</li></ol></div>`;
 
 function tokenPart(T) {
-  const how = T.token ? html`<details class="uso-ult ch-como" data-v="telegram" ?open=${live(!!((S.chComo || {}).telegram))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outro bot</summary>${steps(T)}</details>` : steps(T);
+  const how = T.token ? html`<details class="usage-last ch-how-to" data-v="telegram" ?open=${live(!!((S.chComo || {}).telegram))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outro bot</summary>${steps(T)}</details>` : steps(T);
   const save = html`<button class="btn pri" data-a="telegram-save">${ic('check', 'ic-s')}Salvar e testar</button>`;
-  return html`<div class="campo">${label(TOKEN, 'key', 'Token do bot')}<input id="${TOKEN}" class="inp" type="password" data-escrito autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${T.token ? `${T.token} · cole outro para trocar` : 'Cole aqui'}" .value=${valorVivo(typed(TOKEN, ''))}></div>
+  return html`<div class="form-field">${label(TOKEN, 'key', 'Token do bot')}<input id="${TOKEN}" class="inp" type="password" data-escrito autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${T.token ? `${T.token} · cole outro para trocar` : 'Cole aqui'}" .value=${valorVivo(typed(TOKEN, ''))}></div>
       ${how}
       ${S.confirma === FORGET ? confirms(FORGET, 'Apagar o token? Quem conversa pelo Telegram é desligado.', 'trash', 'Apagar')
-    : html`<div class="dados-acoes${T.token ? ' dois' : ''}">${T.token ? html`<button class="btn perigo" data-a="dados-pedir" data-v="${FORGET}">${ic('trash', 'ic-s')}Apagar</button>` : ''}${save}</div>`}`;
+    : html`<div class="data-actions${T.token ? ' two-cols' : ''}">${T.token ? html`<button class="btn risk" data-a="dados-pedir" data-v="${FORGET}">${ic('trash', 'ic-s')}Apagar</button>` : ''}${save}</div>`}`;
 }
 
 /* O código à vista, enquanto a pessoa não o manda ao bot. Ele chega só a quem pediu, e nunca vem no estado da tela */
@@ -36,30 +36,30 @@ function waiting(T) {
 function codePart(T, C) {
   const { name } = T.people.find(p => p.id === C.person), late = Date.now() >= C.until;
   if (late) return html`<div class="status manual">O código de ${name} venceu.</div>
-      <div class="dados-acoes dois"><button class="btn out" data-a="telegram-close">${ic('x', 'ic-s')}Cancelar</button><button class="btn pri" data-a="telegram-link" data-v="${C.person}">${ic('refresh', 'ic-s')}Novo código</button></div>`;
-  return html`<div class="yt-saiba"><ol><li>No celular de ${name}, abra o bot <b>@${T.bot.username}</b> no Telegram.</li><li>Mande o código. Ele vale uma vez, por ${Math.round(C.seconds / 60)} minutos.</li></ol>
+      <div class="data-actions two-cols"><button class="btn out" data-a="telegram-close">${ic('x', 'ic-s')}Cancelar</button><button class="btn pri" data-a="telegram-link" data-v="${C.person}">${ic('refresh', 'ic-s')}Novo código</button></div>`;
+  return html`<div class="yt-learn-more"><ol><li>No celular de ${name}, abra o bot <b>@${T.bot.username}</b> no Telegram.</li><li>Mande o código. Ele vale uma vez, por ${Math.round(C.seconds / 60)} minutos.</li></ol>
         <p>Se o celular é este, toque em <b>Abrir o bot</b> e depois em <b>Começar</b>.</p></div>
-      <div class="campo">${label('f-telegram-code', 'key', `Código de ${name}`)}<div class="copiar"><input id="f-telegram-code" class="inp" readonly .value=${valorVivo(C.code)}><button class="btn peq out" data-a="copiar" data-v="f-telegram-code" aria-label="Copiar o código">${ic('copy', 'ic-s')}Copiar</button></div></div>
-      <div class="dados-acoes dois"><button class="btn out" data-a="telegram-close">${ic('x', 'ic-s')}Cancelar</button><a class="btn pri" href="${C.url}" target="_blank" rel="noopener noreferrer">${ic('external-link', 'ic-s')}Abrir o bot</a></div>`;
+      <div class="form-field">${label('f-telegram-code', 'key', `Código de ${name}`)}<div class="copy-button"><input id="f-telegram-code" class="inp" readonly .value=${valorVivo(C.code)}><button class="btn small out" data-a="copiar" data-v="f-telegram-code" aria-label="Copiar o código">${ic('copy', 'ic-s')}Copiar</button></div></div>
+      <div class="data-actions two-cols"><button class="btn out" data-a="telegram-close">${ic('x', 'ic-s')}Cancelar</button><a class="btn pri" href="${C.url}" target="_blank" rel="noopener noreferrer">${ic('external-link', 'ic-s')}Abrir o bot</a></div>`;
 }
 
 function peoplePart(T) {
   const isManager = manages(), C = waiting(T), log = T.messages;
-  const row = p => html`<div class="conexao"><span class="av">${(p.name || '?').slice(0, 1).toUpperCase()}</span>
-        <div class="conexao-t"><b>${p.name}</b>${p.gone ? html`<span class="saiu">Não está mais na casa.</span>` : html`<span>${p.account ? `${asText(p.account)} no Telegram` : 'Não conversa'}</span>`}</div>
-        ${!isManager ? '' : p.account || p.gone ? html`<button class="btn peq out" data-a="telegram-unlink" data-v="${p.id}" aria-label="Desligar ${p.name}">${ic('unlink', 'ic-s')}Desligar</button>`
-    : html`<button class="btn peq out" data-a="telegram-link" data-v="${p.id}" aria-label="Ligar ${p.name}" ?disabled=${!!C && C.person === p.id}>${ic('link', 'ic-s')}Ligar</button>`}</div>`;
-  return html`<div class="lbl">${ic('users', 'ic-s')}Quem conversa</div>${chunks(T.people.map(row)) || html`<p class="vazio">Nenhuma pessoa cadastrada na casa.</p>`}
+  const row = p => html`<div class="connection"><span class="av">${(p.name || '?').slice(0, 1).toUpperCase()}</span>
+        <div class="connection-t"><b>${p.name}</b>${p.gone ? html`<span class="departed">Não está mais na casa.</span>` : html`<span>${p.account ? `${asText(p.account)} no Telegram` : 'Não conversa'}</span>`}</div>
+        ${!isManager ? '' : p.account || p.gone ? html`<button class="btn small out" data-a="telegram-unlink" data-v="${p.id}" aria-label="Desligar ${p.name}">${ic('unlink', 'ic-s')}Desligar</button>`
+    : html`<button class="btn small out" data-a="telegram-link" data-v="${p.id}" aria-label="Ligar ${p.name}" ?disabled=${!!C && C.person === p.id}>${ic('link', 'ic-s')}Ligar</button>`}</div>`;
+  return html`<div class="lbl">${ic('users', 'ic-s')}Quem conversa</div>${chunks(T.people.map(row)) || html`<p class="empty-text">Nenhuma pessoa cadastrada na casa.</p>`}
       ${C && isManager ? codePart(T, C) : ''}
-      <details class="uso-ult leu" data-v="telegram" ?open=${live(!!((S.leuAberto || {}).telegram))}><summary>${ic('chev', 'ic-s')}${ic('inbox', 'ic-s')}Últimas mensagens (${log.length})</summary>${msgList(log, 'Nenhuma mensagem.', 'telegram')}</details>`;
+      <details class="usage-last was-read" data-v="telegram" ?open=${live(!!((S.leuAberto || {}).telegram))}><summary>${ic('chev', 'ic-s')}${ic('inbox', 'ic-s')}Últimas mensagens (${log.length})</summary>${msgList(log, 'Nenhuma mensagem.', 'telegram')}</details>`;
 }
 
 export function telegramCard(e) {
   const T = e.telegram || {}, name = 'Usar o Telegram', voice = e.fala || {};
-  const status = T.problem ? html`<div class="status erro"><span>${T.problem}</span></div>` : T.bot ? html`<div class="status"><span>${T.bot.name} · ${site(T.bot.url, `@${T.bot.username}`)}</span></div>` : '';
+  const status = T.problem ? html`<div class="status error"><span>${T.problem}</span></div>` : T.bot ? html`<div class="status"><span>${T.bot.name} · ${site(T.bot.url, `@${T.bot.username}`)}</span></div>` : '';
   const audio = !T.bot ? '' : voice.pronta ? html`<div class="status">Áudios viram texto pelo ${voice.nome}.</div>` : html`<div class="status manual"><span>Áudios não viram texto. ${voice.motivo || ''}</span></div>`;
   return html`<section class="card" id="telegram">${hdr('send', 'Telegram')}
-      <div class="linha-sw"><div>${rowTitle('send', name)}<span>As pessoas da casa conversam com os módulos por um bot no Telegram.</span></div>
+      <div class="line-sw"><div>${rowTitle('send', name)}<span>As pessoas da casa conversam com os módulos por um bot no Telegram.</span></div>
         <button class="sw${T.on ? ' on' : ''}" data-a="telegram-toggle" role="switch" aria-checked="${!!T.on}" aria-label="${name}"></button></div>
       ${T.on ? html`<div class="sub-op"><div class="sub-box">${status}${audio}${ownerOnly(tokenPart(T))}${T.bot ? peoplePart(T) : ''}</div></div>` : ''}</section>`;
 }

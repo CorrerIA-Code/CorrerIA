@@ -274,7 +274,7 @@ export const ChartsMixin = (Base) =>
     /** A chart: the icon in the soft square and its title, like the sections of Mais. */
     _gPanel(key, ic, title, body) {
       return html`<div class="panel g-panel" id="g-${key}">
-        <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2></div>
+        <div class="more-head"><span class="more-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2></div>
         ${body}
       </div>`;
     }
@@ -309,7 +309,7 @@ export const ChartsMixin = (Base) =>
             ]),
       ];
       return html`<div class="panel g-panel g-full" id="g-resumo">
-        <div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon("chart-column")}</span><h2>Resumo</h2></div>
+        <div class="more-head"><span class="more-ic" aria-hidden="true">${icon("chart-column")}</span><h2>Resumo</h2></div>
         <div class="g-kpis" style="--k:${kpis.length}">
           ${kpis.map(
             (k) => html`<div class="g-kpi ${k.cls || ""}"><span class="g-kpi-ic">${icon(k.ic)}</span><b>${k.n}</b><span class="g-kpi-t">${k.t}</span>${k.sub ? html`<small>${k.sub}</small>` : nothing}</div>`,
@@ -354,7 +354,7 @@ export const ChartsMixin = (Base) =>
         "list-checks",
         "Por lista",
         html`${s.frase ? this._gSignal(s.sinal, s.frase) : nothing}${this._gSplit("Pendentes por lista", split)}
-          ${f.shown.map((l) => this._gRow({ name: l.name, sub: sub(l), n: l.n, max: rows[0].n, tile: l.icon, style: tone(l), cls: l.late ? "tem-late" : "" }))}
+          ${f.shown.map((l) => this._gRow({ name: l.name, sub: sub(l), n: l.n, max: rows[0].n, tile: l.icon, style: tone(l), cls: l.late ? "has-late" : "" }))}
           ${this._gMore(f, ["lista", "listas"])}`,
       );
     }
@@ -374,7 +374,7 @@ export const ChartsMixin = (Base) =>
         key,
         ic,
         title,
-        html`${s.frase ? this._gSignal(s.sinal, s.frase) : nothing}${f.shown.map((r) => this._gRow({ name: r.name, sub: subPlace(r.late, d7(r), r.room || ""), n: r.n, max: data.rows[0].n, cls: r.late ? "tem-late" : "", style: key === "rooms" ? this._roomColor(r.id) : "" }))}
+        html`${s.frase ? this._gSignal(s.sinal, s.frase) : nothing}${f.shown.map((r) => this._gRow({ name: r.name, sub: subPlace(r.late, d7(r), r.room || ""), n: r.n, max: data.rows[0].n, cls: r.late ? "has-late" : "", style: key === "rooms" ? this._roomColor(r.id) : "" }))}
           ${this._gMore(f, unit)}
           ${data.none ? html`<p class="g-foot">${none}: <b>${data.none}</b></p>` : nothing}`,
       );
@@ -454,12 +454,12 @@ export const ChartsMixin = (Base) =>
 
     /** Ainda sem o bastante: a frase que diz quando aparece, nunca um gráfico vazio ou reto. */
     _gStill(text) {
-      return html`<p class="panel-lead g-empty g-ainda">${icon("hourglass")}<span>${text}</span></p>`;
+      return html`<p class="panel-lead g-empty g-still">${icon("hourglass")}<span>${text}</span></p>`;
     }
 
     /** A frase do sinal, no alto do gráfico: verde o que está bom, vermelho o que está ruim. */
     _gSignal(signal, text) {
-      return html`<p class="g-sinal ${signal}">${icon(signal === "ruim" ? "triangle-alert" : signal === "bom" ? "circle-check" : "activity")}<span>${text}</span></p>`;
+      return html`<p class="g-sign ${signal}">${icon(signal === "ruim" ? "triangle-alert" : signal === "bom" ? "circle-check" : "activity")}<span>${text}</span></p>`;
     }
 
     /** Atrasados ao longo do tempo: uma linha, do retrato de cada dia; vermelha quando cresce. */
@@ -479,13 +479,13 @@ export const ChartsMixin = (Base) =>
         "activity",
         "Atrasados ao longo do tempo",
         html`${this._gSignal(a.sinal, a.frase)}
-          <div class="g-linha ${a.sinal}" role="img" aria-label="Atrasados por dia: ${s.map((p) => `${short(p.dia)} ${p.n}`).join(", ")}">
+          <div class="g-line ${a.sinal}" role="img" aria-label="Atrasados por dia: ${s.map((p) => `${short(p.dia)} ${p.n}`).join(", ")}">
             <span class="g-max">${top}</span>
             <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-              ${svg`<polygon class="g-area" points="0,${H} ${line} ${W},${H}"></polygon><polyline class="g-traco" points=${line}></polyline>`}
+              ${svg`<polygon class="g-area" points="0,${H} ${line} ${W},${H}"></polygon><polyline class="g-dash" points=${line}></polyline>`}
             </svg>
           </div>
-          <div class="g-eixo"><span>${short(s[0].dia)}</span><span>Hoje</span></div>`,
+          <div class="g-axis"><span>${short(s[0].dia)}</span><span>Hoje</span></div>`,
       );
     }
 
@@ -611,10 +611,10 @@ export const ChartsMixin = (Base) =>
         ${s.pending
           ? concealedOnes
             ? noCards()
-            : html`${this._foldAll(".g-grid > .panel > .mais-head")}<div class="g-grid">${cards}</div>`
+            : html`${this._foldAll(".g-grid > .panel > .more-head")}<div class="g-grid">${cards}</div>`
           : html`<div class="panel">
                 <div class="empty">
-                  <div class="em-icon">${icon("chart-column")}</div>
+                  <div class="emoji-icon">${icon("chart-column")}</div>
                   <h3>Nada pendente</h3>
                 </div>
               </div>
@@ -683,23 +683,23 @@ export const chartStyles = `
   .k-novas { --c: var(--g-later); }
   .k-meio { --c: var(--g-today); }
   .g-kpi.bom > b { color: var(--rv-ok); }
-  .g-row.tem-late .g-name small { color: var(--rv-late); }
-  .g-sinal { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 20px;
+  .g-row.has-late .g-name small { color: var(--rv-late); }
+  .g-sign { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 20px;
     background: var(--rv-surface-2); color: var(--rv-text-2); }
-  .g-sinal .i { width: 18px; height: 18px; flex: none; margin-top: 1px; }
-  .g-sinal.ruim { background: var(--rv-late-soft); color: var(--rv-late-ink); }
-  .g-sinal.bom { background: var(--rv-ok-soft); color: var(--rv-ok); }
-  .g-ainda { display: flex; align-items: flex-start; gap: 8px; color: var(--rv-muted); }
-  .g-ainda .i { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+  .g-sign .i { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+  .g-sign.ruim { background: var(--rv-late-soft); color: var(--rv-late-ink); }
+  .g-sign.bom { background: var(--rv-ok-soft); color: var(--rv-ok); }
+  .g-still { display: flex; align-items: flex-start; gap: 8px; color: var(--rv-muted); }
+  .g-still .i { width: 18px; height: 18px; flex: none; margin-top: 2px; }
   .g-lead { margin: 0 0 8px; font-size: 13.5px; color: var(--rv-muted); }
-  .g-linha { position: relative; height: 120px; padding: 18px 0 0; border-bottom: 1px solid var(--rv-line); --c: var(--g-week); }
-  .g-linha.ruim { --c: var(--rv-late); }
-  .g-linha.bom { --c: var(--rv-ok); }
-  .g-linha svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .g-traco { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .g-line { position: relative; height: 120px; padding: 18px 0 0; border-bottom: 1px solid var(--rv-line); --c: var(--g-week); }
+  .g-line.ruim { --c: var(--rv-late); }
+  .g-line.bom { --c: var(--rv-ok); }
+  .g-line svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .g-dash { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .g-area { fill: var(--c); opacity: 0.12; stroke: none; }
   .g-max { position: absolute; top: 0; left: 0; font-size: 12px; line-height: 16px; color: var(--rv-muted); font-variant-numeric: tabular-nums; }
-  .g-eixo { display: flex; justify-content: space-between; margin: 6px 0 4px; font-size: 13px; color: var(--rv-muted); }
+  .g-axis { display: flex; justify-content: space-between; margin: 6px 0 4px; font-size: 13px; color: var(--rv-muted); }
   .g-cols { display: flex; align-items: stretch; gap: 6px; height: 130px; border-bottom: 1px solid var(--rv-line); }
   .g-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
   .g-col-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }

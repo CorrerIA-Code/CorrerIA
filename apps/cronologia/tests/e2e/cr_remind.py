@@ -38,16 +38,16 @@ async def main():
         await fld.locator(".seg button", has_text="Manhã").click(); await A.wait_for_timeout(700)
         check(st.stored()["app"]["score"].get("remind") == "09:00" and await value(fld.locator(".pickf.remind-time")) == "09:00", "Manhã: 09:00")
         # Quem recebe, a button for each player (all of them at first), like the alerts of every app
-        who = [t.strip() for t in await fld.locator(".quem-p").all_inner_texts()]
-        on = [t.strip() for t in await fld.locator(".quem-p.on").all_inner_texts()]
+        who = [t.strip() for t in await fld.locator(".who-p").all_inner_texts()]
+        on = [t.strip() for t in await fld.locator(".who-p.on").all_inner_texts()]
         check(who == ["Davi", "Aurora"] and on == who, f"Quem recebe: the players, all marked ({who}, {on})")
-        qb = [await fld.locator(".quem-p").nth(i).bounding_box() for i in range(2)]
+        qb = [await fld.locator(".who-p").nth(i).bounding_box() for i in range(2)]
         check(abs(qb[0]["width"] - qb[1]["width"]) < 1 and abs(qb[0]["y"] - qb[1]["y"]) < 1, "Quem recebe: side by side, the same size")
-        await fld.locator(".quem-p", has_text="Aurora").click()
+        await fld.locator(".who-p", has_text="Aurora").click()
         await wait_for(lambda: st.stored()["app"]["score"].get("remind_to") == ["Davi"], "a tap takes Aurora out (saved)")
-        async def one_on(): return await fld.locator(".quem-p.on").count() == 1
+        async def one_on(): return await fld.locator(".who-p.on").count() == 1
         await wait_for(one_on, "and the screen shows it")
-        await fld.locator(".quem-p", has_text="Aurora").click()
+        await fld.locator(".who-p", has_text="Aurora").click()
         await wait_for(lambda: st.stored()["app"]["score"].get("remind_to") is None, "and back: everyone again")
         await fld.screenshot(path=f"{SP}/shots/crrm-field.png")
         bx = [await fld.locator(sel).bounding_box() for sel in (".pickf.remind-time", ".remind-test")]

@@ -23,7 +23,7 @@ export function problemUrl() {
   return `${GITHUB}/CorrerIA/issues/new?${new URLSearchParams({ template: 'bug_report.yml', module: name, version: ABOUT.versao(), device: device(), environment: place() })}`;
 }
 export const ABOUT_WHY = 'Porque eu sou um programador sem tempo: vivo na correria. Então eu uso a IA para rodar tudo isso aqui. Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos.';
-export const ABOUT_CL = { marca: 'sb-wm', lista: 'sb-apps', app: 'sb-app', este: 'aqui', aqui: 'sb-aqui' };
+export const ABOUT_CL = { marca: 'sb-wm', lista: 'sb-apps', app: 'sb-app', este: 'here', aqui: 'sb-here' };
 // o nome com o "IA" na cor de destaque, numa peça só (não quebra)
 export const brandName = n => html`<span class="${(ABOUT.cl || ABOUT_CL).marca}">${n.slice(0, -2)}<span>${n.slice(-2)}</span></span>`;
 export function aboutApps() {
@@ -38,9 +38,9 @@ export function aboutApps() {
    ({ id, 'data-a' }); todas: as de antes na página mesmo fechadas (o CSS esconde) */
 // «**Nome**: o que mudou», com o nome em negrito; um ** sem par sai como veio
 export const bold = t => { const p = String(t).split('**'); return p.length % 2 ? p.map((x, i) => (i % 2 ? html`<b>${x}</b>` : x)) : t; };
-export const newVersion = v => html`<h3 class="nov-v">Versão ${v.versao}</h3><ul class="nov-l">${v.itens.map(t => html`<li>${bold(t)}</li>`)}</ul>`;
+export const newVersion = v => html`<h3 class="news-v">Versão ${v.versao}</h3><ul class="news-l">${v.itens.map(t => html`<li>${bold(t)}</li>`)}</ul>`;
 export function versionsHtml([thisOne, ...before], { aberta: opened = false, botao: button, icone: iconName, seta: arrow = '', todas: everyOne = false }) {
-  return html`${newVersion(thisOne)}${!before.length ? '' : html`<div class="agrupar nov-antes${opened ? '' : ' fechado'}">
-      <button type="button" class="agrupar-l" ${attrs(button)} tabindex="-1" aria-expanded="${!!opened}">${iconName}<span>Versões anteriores</span>${arrow}</button>
-      ${opened || everyOne ? html`<div class="nov-velhas">${before.map(newVersion)}</div>` : ''}</div>`}`;
+  return html`${newVersion(thisOne)}${!before.length ? '' : html`<div class="grouping news-before${opened ? '' : ' is-closed'}">
+      <button type="button" class="grouping-l" ${attrs(button)} tabindex="-1" aria-expanded="${!!opened}">${iconName}<span>Versões anteriores</span>${arrow}</button>
+      ${opened || everyOne ? html`<div class="news-old">${before.map(newVersion)}</div>` : ''}</div>`}`;
 }

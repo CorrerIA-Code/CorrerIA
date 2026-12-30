@@ -65,10 +65,10 @@ async def main():
         check(mid["off"] <= 1 and mid["lines"] == mid["n"], f"the questions centered, one per line ({mid})")
         check(await chat.count() == 1 and "O que tenho hoje?" in ex, f"the chat opens empty, with examples ({ex})")
         await pg.screenshot(path=f"{SP}/shots/crh-empty.png")
-        async def answered(n): return await chat.locator(".chat-msg.ia .chat-bubble:not(.typing)").count() >= n
+        async def answered(n): return await chat.locator(".chat-msg.ai-mark .chat-bubble:not(.typing)").count() >= n
         await chat.locator(".chat-ex .pick", has_text="O que tenho hoje?").click()
         await wait_for(lambda: answered(1), "the AI answers")
-        ia = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
+        ia = await chat.locator(".chat-msg.ai-mark .chat-bubble").last.inner_text()
         check(ia.startswith("Hoje:") and ("Regar as plantas" in ia or "Lavar a louça" in ia), f"it knows today's routines ({ia!r})")
         box = chat.locator("textarea")
         # a routine: a card, nothing before the tap
@@ -129,24 +129,24 @@ async def main():
         check(await chat.locator(".chat-msg").count() >= 8, "the conversation is kept when it opens again")
         await box.fill("oi"); await box.press("Enter")
         await wait_for(lambda: answered(6), "Enter sends")
-        ia = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
+        ia = await chat.locator(".chat-msg.ai-mark .chat-bubble").last.inner_text()
         check("tela: Calendário" in ia, f"the AI knows the screen ({ia!r})")
         # Perguntas prontas at any moment (the sparkles by the box), with Editar perguntas
         await chat.locator(".chat-qbtn").click(); await pg.wait_for_timeout(250)
         qk = [t.strip() for t in await chat.locator(".chat-quick .chat-ex .pick").all_inner_texts()]
         check(len(qk) >= 1 and await chat.locator(".chat-quick .chat-ed-open").count() == 1, f"Perguntas prontas at any moment, with Editar perguntas ({qk})")
         await chat.locator(".chat-quick .chat-ed-open").click(); await pg.wait_for_timeout(250)
-        mods = [t.strip() for t in await chat.locator(".chat-ed-modelo").all_inner_texts()]
+        mods = [t.strip() for t in await chat.locator(".chat-ed-template").all_inner_texts()]
         check(len(qk) == 6 and len(mods) == 20 and not set(mods) & set(qk), f"1.102.0: 6 ready questions and 20 more models in Editar perguntas ({len(qk)}, {len(mods)})")
-        await chat.locator(".chat-ed-modelo").first.click(); await pg.wait_for_timeout(150)
-        check(await chat.locator(".chat-ed-modelo").count() == 19, "a tap on a model puts it in the list")
+        await chat.locator(".chat-ed-template").first.click(); await pg.wait_for_timeout(150)
+        check(await chat.locator(".chat-ed-template").count() == 19, "a tap on a model puts it in the list")
         # A tap on a question changes it; the two titles fold
-        txt = chat.locator(".chat-ed > .chat-ed-row:not(.chat-ed-modelo) > .chat-ed-txt").first
+        txt = chat.locator(".chat-ed > .chat-ed-row:not(.chat-ed-template) > .chat-ed-txt").first
         await txt.fill("Pergunta mudada?"); await txt.press("Enter"); await pg.wait_for_timeout(100)
         check(await txt.input_value() == "Pergunta mudada?", "a question changed in place")
-        await chat.locator('.chat-ed-dobra[data-dobra="mais"]').click(); await pg.wait_for_timeout(150)
-        check(await chat.locator(".chat-ed-modelo").count() == 0, "Mais perguntas closes by the title")
-        await chat.locator('.chat-ed-dobra[data-dobra="mais"]').click(); await pg.wait_for_timeout(150)
+        await chat.locator('.chat-ed-fold[data-fold="mais"]').click(); await pg.wait_for_timeout(150)
+        check(await chat.locator(".chat-ed-template").count() == 0, "Mais perguntas closes by the title")
+        await chat.locator('.chat-ed-fold[data-fold="mais"]').click(); await pg.wait_for_timeout(150)
         await chat.locator(".chat-ed-acts .btn", has_text="Padrão").click(); await pg.wait_for_timeout(150)
         await chat.locator(".chat-ed-acts .btn", has_text="Pronto").click(); await pg.wait_for_timeout(200)
         await chat.locator(".chat-qbtn").click(); await pg.wait_for_timeout(200)
@@ -170,9 +170,9 @@ async def main():
         await wait_for(lambda: chat.locator(".chat-file .chat-pdf").count(), "the PDF chosen, before sending")
         await box.fill("que dia é a festa?"); await box.press("Enter")
         await wait_for(lambda: answered(7), "the PDF goes with the question")
-        ia = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
+        ia = await chat.locator(".chat-msg.ai-mark .chat-bubble").last.inner_text()
         check(ia == "Li o arquivo (application/pdf).", f"the AI got the PDF ({ia!r})")
-        file = [t.strip() for t in await chat.locator(".chat-msg.me .chat-arq").all_inner_texts()]
+        file = [t.strip() for t in await chat.locator(".chat-msg.me .chat-attached").all_inner_texts()]
         check(file == ["convite.pdf"] and await chat.locator(".chat-file").count() == 0, f"its name in the question; the box clean ({file})")
         # Tirar foto: the camera of the app, titled Tirar foto; Pronto puts the photo in the Conversa
         await chat.locator(".chat-clip").click(); await pg.wait_for_timeout(200)
@@ -199,7 +199,7 @@ async def main():
         check(await pg.evaluate(PASTE, ["foto", "pdf"]), "Ctrl+V with a photo and a PDF: the app takes them")
         await wait_for(lambda: chat.locator(".chat-file").count(), "the pasted files")
         await pg.wait_for_timeout(300)
-        check(await chat.locator(".chat-file").count() == 2 and await chat.locator(".chat-file .chat-pdf").count() == 1 and await chat.locator(".chat-mais").count() == 1, "the photo and the PDF, with Adicionar mais")
+        check(await chat.locator(".chat-file").count() == 2 and await chat.locator(".chat-file .chat-pdf").count() == 1 and await chat.locator(".chat-more").count() == 1, "the photo and the PDF, with Adicionar mais")
         for _ in range(2):
             await chat.locator(".chat-file .icon-btn").first.click(); await pg.wait_for_timeout(200)
         check((await chat.locator(".chat-head .text-btn").inner_text()).strip() == "Nova conversa", "Nova conversa (the same in all the apps)")

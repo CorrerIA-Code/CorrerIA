@@ -56,9 +56,9 @@ DIALOGS = [
     ("Falar", "(ECO_T.iaOn = () => true, ECO_T.VOICE_ST = {pronta: true}, ECO_T.openSpeech())"),
     ("Versões anteriores", "ECO_T.openDialog('Versões anteriores', 'h-ver', ECO_T.htmlVersions({t: 'Sem cópias.'}))"),
     ("Backups", "ECO_T.openDialog('Backups', 'h-bk', ECO_T.htmlBackups({t: 'Sem backups.'}))"),
-    ("Nova lista", "document.querySelector('#listasBar [data-lnova]').click()"),
-    ("Mover itens", "document.querySelector('#listasExtra [data-lmover]').click()"),
-    ("Alterar", "(document.querySelector('#selBtn').click(), document.querySelector('#selTodos').click(), ECO_T.openAlt())"),
+    ("Nova lista", "document.querySelector('#lists-bar [data-lnova]').click()"),
+    ("Mover itens", "document.querySelector('#lists-extra [data-lmover]').click()"),
+    ("Alterar", "(document.querySelector('#selBtn').click(), document.querySelector('#sel-all').click(), ECO_T.openAlt())"),
     # A loja da internet, com a nota do Reclame Aqui, a que não resolve nada, a que não achou e com erro
     *[(f"Loja da internet, {n}", f"ECO_T.openDialog('Loja Lume', 'h-lojas', ECO_T.htmlComplain(loja({json.dumps(d, ensure_ascii=False)})))") for n, d in (
         ("com a nota", {"em": YESTERDAY, "empresa": company("Ótima", 8.4, 90.2, 1234)}), ("não recomendada", {"em": YESTERDAY, "empresa": company("Não recomendada", 0, 0, 37)}),
@@ -67,13 +67,13 @@ DIALOGS = [
 # o alto (da linha do título ao primeiro texto, campo ou caixa), o pé, o título, a sobra no fim da última linha de escolhas e os
 # textos com pouco contraste (a opacidade de quem está em volta conta)
 MEASURE_JS = """() => {
-  const c = document.getElementById('jnCorpo'), jn = document.querySelector('#janela .janela'), cab = jn.querySelector('.jn-cab').getBoundingClientRect();
+  const c = document.getElementById('window-body'), jn = document.querySelector('#window .window'), cab = jn.querySelector('.window-header').getBoundingClientRect();
   const vis = (e) => { const s = getComputedStyle(e); return e.getClientRects().length && s.visibility !== 'hidden' && +s.opacity > .01; };
   const caixa = (e) => { const s = getComputedStyle(e); return /^(INPUT|SELECT|TEXTAREA|BUTTON|IMG)$/.test(e.tagName) || parseFloat(s.borderTopWidth) > 0; };
   let alto = 1e9; for (const e of c.querySelectorAll('*')) { if (!vis(e) || e.closest('svg')) continue; const t = [...e.childNodes].some((x) => x.nodeType === 3 && x.nodeValue.trim()); if (!t && !caixa(e)) continue; alto = Math.min(alto, e.getBoundingClientRect().top - cab.bottom); }
   c.scrollTop = 1e6; const fundo = Math.max(...[...c.querySelectorAll('*')].filter((e) => vis(e) && !e.closest('svg') && caixa(e) || e.tagName === 'P' && vis(e)).map((e) => e.getBoundingClientRect().bottom)); const pe = jn.getBoundingClientRect().bottom - fundo; c.scrollTop = 0;
-  const h = jn.querySelector('.jn-cab h2'), hs = getComputedStyle(h), ic = jn.querySelector('.jn-cab .h-ic').getBoundingClientRect();
-  const sobra = [...c.querySelectorAll('.escolhas')].filter(vis).map((g) => { const bs = [...g.children].filter(vis); return bs.length ? Math.round(g.getBoundingClientRect().right - bs[bs.length - 1].getBoundingClientRect().right) : 0; });
+  const h = jn.querySelector('.window-header h2'), hs = getComputedStyle(h), ic = jn.querySelector('.window-header .h-ic').getBoundingClientRect();
+  const sobra = [...c.querySelectorAll('.choices')].filter(vis).map((g) => { const bs = [...g.children].filter(vis); return bs.length ? Math.round(g.getBoundingClientRect().right - bs[bs.length - 1].getBoundingClientRect().right) : 0; });
   const cv = document.createElement('canvas').getContext('2d', {willReadFrequently: true}); cv.canvas.width = cv.canvas.height = 1;
   const rgba = (s) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = s; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
   const mix = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1), lum = (k) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(k[0]) + .7152 * f(k[1]) + .0722 * f(k[2]); };
@@ -83,8 +83,8 @@ MEASURE_JS = """() => {
     let bg = [255, 255, 255, 1]; for (const b of fs.reverse()) bg = mix(b, bg); const cs = getComputedStyle(e), k = rgba(cs.color); k[3] *= op; const a = lum(mix(k, bg)), b = lum(bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
     if (r < (parseFloat(cs.fontSize) >= 20 ? 3 : 4.5)) fracos.push(t.slice(0, 24) + ' ' + r.toFixed(1)); }
   return {alto: Math.round(alto), pe: Math.round(pe), titulo: [hs.fontSize, hs.fontWeight, hs.fontFamily.includes('Condensed')], ic: Math.round(ic.width), sobra, fracos}; }"""
-LEAVE = """() => { const h = document.getElementById('sairTit'), s = getComputedStyle(h); return [document.getElementById('sairJn').hidden, s.fontSize, s.fontWeight, s.fontFamily.includes('Condensed'), Math.round(h.querySelector('.h-ic').getBoundingClientRect().width), document.querySelector('.sair-caixa p').textContent]; }"""
-GAPS = """() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), f = R('#semPrecos > *'); return [Math.round(f.top - R('#cats').bottom), Math.round(R('#v-ofertas .of-grade').top - f.bottom)]; }"""
+LEAVE = """() => { const h = document.getElementById('sairTit'), s = getComputedStyle(h); return [document.getElementById('leave-window').hidden, s.fontSize, s.fontWeight, s.fontFamily.includes('Condensed'), Math.round(h.querySelector('.h-ic').getBoundingClientRect().width), document.querySelector('.leave-box p').textContent]; }"""
+GAPS = """() => { const R = (s) => document.querySelector(s).getBoundingClientRect(), f = R('#no-prices > *'); return [Math.round(f.top - R('#cats').bottom), Math.round(R('#v-ofertas .of-grid').top - f.bottom)]; }"""
 
 
 async def main():
@@ -101,7 +101,7 @@ async def main():
                     await pg.wait_for_timeout(250)
                     if name == "Falar":
                         await pg.wait_for_timeout(500)
-                        d = await pg.evaluate("[...document.querySelectorAll('#vozPronto path')].map((x) => x.getAttribute('d')).join()")
+                        d = await pg.evaluate("[...document.querySelectorAll('#speech-ready path')].map((x) => x.getAttribute('d')).join()")
                         check(d == "M20 6 9 17l-5-5", f"{tag} Falar: o Pronto com o ícone de certo ({d})")
                     m = await pg.evaluate(MEASURE_JS)
                     check(17 <= m["alto"] <= 20 and 17 <= m["pe"] <= 19, f"{tag} {name}: 18 px em cima e embaixo ({m['alto']} e {m['pe']})")
@@ -113,10 +113,10 @@ async def main():
                     await pg.evaluate("() => { if (ECO_T.DLG) ECO_T.DLG.foto = null; ECO_T.closeDialog(); }")
                     await pg.wait_for_timeout(200)
                 # a pergunta ao sair, com a letra das janelas
-                await pg.evaluate("document.getElementById('sairJn').hidden = false")
+                await pg.evaluate("document.getElementById('leave-window').hidden = false")
                 s = await pg.evaluate(LEAVE)
                 check(s == [False, "22px", "600", True, 32, "Você mudou e não salvou."], f"{tag} Salvar as mudanças?: igual às outras janelas ({s})")
-                await pg.evaluate("document.getElementById('sairJn').hidden = true")
+                await pg.evaluate("document.getElementById('leave-window').hidden = true")
                 # as Oportunidades no recuo dos outros cartões; a faixa Sem preços a 18 px das abas e do Resumo
                 x = await pg.evaluate("""() => ['.opps', '#listasWrap'].map((s) => { const c = document.querySelector(s), h = c.querySelector('h2 .h-ic'); return Math.round(h.getBoundingClientRect().left - c.getBoundingClientRect().left); })""")
                 check(x == [19, 19], f"{tag} Agora: o título das Oportunidades no lugar do das Listas ({x})")

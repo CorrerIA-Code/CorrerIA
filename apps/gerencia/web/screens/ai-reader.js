@@ -43,8 +43,8 @@ export function openBankStatement(about) {
 }
 const statementInflow = () => ({
   titulo: 'Trazer o extrato', icone: 'sheet',
-  corpo: html`<p class="da-intro curta">No site do banco, abra o extrato ou a fatura e baixe em OFX. Se não houver OFX, baixe em CSV.</p>
-    ${AIS.erro ? html`<div class="msg-erro">${AIS.erro}</div>` : ''}`,
+  corpo: html`<p class="da-intro short">No site do banco, abra o extrato ou a fatura e baixe em OFX. Se não houver OFX, baixe em CSV.</p>
+    ${AIS.erro ? html`<div class="msg-error">${AIS.erro}</div>` : ''}`,
   pe: html`<button class="btn pri" data-a="ext-arq">${ic('upload')}Escolher o arquivo</button>`,
 });
 export async function grabBankStatement(file) {
@@ -63,65 +63,65 @@ export async function grabBankStatement(file) {
 export function buildAI() {
   const s = AIS;
   if (s.extrato && s.etapa === 'entrada') return statementInflow();
-  if (s.extrato && s.etapa === 'lendo') return { titulo: 'Trazer o extrato', icone: 'sheet', corpo: html`<div class="ia-lendo"><span class="giro"></span><p>Lendo o arquivo…</p></div>` };
+  if (s.extrato && s.etapa === 'lendo') return { titulo: 'Trazer o extrato', icone: 'sheet', corpo: html`<div class="ai-reading"><span class="turnover"></span><p>Lendo o arquivo…</p></div>` };
   if (s.etapa === 'voz') return speechScreen();
-  if (s.etapa === 'transcrevendo') return { titulo: 'Falar', falar: true, corpo: html`<div class="ia-lendo"><span class="giro"></span><p>Transcrevendo o que você disse…</p></div>` };
+  if (s.etapa === 'transcrevendo') return { titulo: 'Falar', falar: true, corpo: html`<div class="ai-reading"><span class="turnover"></span><p>Transcrevendo o que você disse…</p></div>` };
   if (s.etapa === 'revisao' && s.ouvido) { const r = aiReview(); r.corpo = chunks([heardHTML(s), r.corpo]); return r; }
-  if (s.etapa === 'lendo') return { titulo: 'Lendo com IA', corpo: html`<div class="ia-lendo"><span class="giro"></span><p>Lendo ${s.arquivo ? (s.arquivo.pdf ? 'o PDF' : 'a imagem') : 'o texto'} com a IA do Home Assistant…<br>Pode levar até um minuto.</p></div>` };
+  if (s.etapa === 'lendo') return { titulo: 'Lendo com IA', corpo: html`<div class="ai-reading"><span class="turnover"></span><p>Lendo ${s.arquivo ? (s.arquivo.pdf ? 'o PDF' : 'a imagem') : 'o texto'} com a IA do Home Assistant…<br>Pode levar até um minuto.</p></div>` };
   if (s.etapa === 'item') return reviseItemHTML();
   if (s.etapa === 'revisao') return aiReview();
-  const notice = S.ia && S.ia.pronta === false ? html`<div class="aviso-fixo alerta">${ic('alert', 'ic-s')}<span>${S.ia.motivo || 'A IA não está pronta.'} Veja em Mais › Configurações › Integrações.</span></div>` : '';
+  const notice = S.ia && S.ia.pronta === false ? html`<div class="notice-fixed warning">${ic('alert', 'ic-s')}<span>${S.ia.motivo || 'A IA não está pronta.'} Veja em Mais › Configurações › Integrações.</span></div>` : '';
   const file = s.arquivo;
   if (s.saldos) return balanceInflow(notice);
   // aberto do Novo investimento (ou do Invest): os textos falam de investimentos; a IA continua separando sozinha
   const inv = s.dica === 'invest';
-  const prevFile = file ? html`<div class="ia-arq">${previousFile(file)}</div>` : '';
+  const prevFile = file ? html`<div class="ai-file">${previousFile(file)}</div>` : '';
   const foot = html`<button class="btn pri" data-a="ia-ler" ?disabled=${live(!file && !s.texto.trim())}>${ic('ia', 'ic-s')}Ler com IA</button>`;
-  const error = s.erro ? html`<div class="msg-erro">${s.erro}</div>` : '';
+  const error = s.erro ? html`<div class="msg-error">${s.erro}</div>` : '';
   if (s.so === 'texto') return {
     titulo: 'Colar mensagem',
-    corpo: html`${notice}${prevFile}<div class="campo"><label for="ia-txt">Mensagem</label>
+    corpo: html`${notice}${prevFile}<div class="form-field"><label for="ia-txt">Mensagem</label>
         <textarea id="ia-txt" class="inp" data-ias="texto" rows="8" placeholder="${inv ? 'Ex.: “Apliquei 2 mil num CDB do Banco Sol a 110% do CDI, vence em março de 2028” ou o e-mail da corretora' : 'Ex.: “gastei 45 no mercado”, “recebi 300 do João”, “boleto do IPVA vence dia 10”'}" .value=${valorVivo(s.texto)}></textarea>
       </div>${error}`,
     pe: foot };
   if (s.so === 'arquivo') return {
     titulo: inv ? 'Escolher fotos' : 'Escolher fotos ou PDF',
-    corpo: html`${notice}${prevFile || html`<div class="ia-arq"><button class="btn larga" data-a="ia-arq">${ic('image')}${inv ? 'Escolher o print do banco, a foto ou o PDF' : 'Escolher a fatura, o print ou a foto'}</button>${camButton()}</div>`}
-      <p class="ajuda colar">Dá também para colar a imagem aqui.</p>${error}${pdfPasswordField()}`,
+    corpo: html`${notice}${prevFile || html`<div class="ai-file"><button class="btn is-wide" data-a="ia-arq">${ic('image')}${inv ? 'Escolher o print do banco, a foto ou o PDF' : 'Escolher a fatura, o print ou a foto'}</button>${camButton()}</div>`}
+      <p class="help-text paste">Dá também para colar a imagem aqui.</p>${error}${pdfPasswordField()}`,
     pe: foot };
   return {
     titulo: inv ? 'Ler investimento com IA' : 'Ler com IA',
     corpo: html`${notice}${fileField(!file && readyVoice() ? 'Fotos, PDF ou fala' : 'Fotos ou PDF', file, html`${file ? previousFile(file)
-        : html`<button class="btn larga" data-a="ia-arq">${ic('image')}${inv ? 'Print do banco, extrato ou PDF' : 'Fatura, print, foto ou PDF'}</button>${camButton()}`}
-        ${!file && readyVoice() ? html`<button class="btn larga em-baixo" data-a="ia-falar">${ic('mic')}Falar</button>` : ''}`)}
-      <div class="campo"><label for="ia-txt">Ou cole o texto</label>
+        : html`<button class="btn is-wide" data-a="ia-arq">${ic('image')}${inv ? 'Print do banco, extrato ou PDF' : 'Fatura, print, foto ou PDF'}</button>${camButton()}`}
+        ${!file && readyVoice() ? html`<button class="btn is-wide at-bottom" data-a="ia-falar">${ic('mic')}Falar</button>` : ''}`)}
+      <div class="form-field"><label for="ia-txt">Ou cole o texto</label>
         <textarea id="ia-txt" class="inp" data-ias="texto" rows="6" placeholder="${inv ? 'Ex.: “Apliquei 2 mil num CDB do Banco Sol a 110% do CDI, vence em março de 2028”, e-mail da corretora, nota de aplicação ou extrato'
           : 'Ex.: mensagens do WhatsApp (“gastei 45 no mercado”, “recebi 300 do João”, “boleto do IPVA vence dia 10”, “apliquei 2 mil no CDB do Banco Sol”), fatura, extrato ou e-mail do banco'}" .value=${valorVivo(s.texto)}></textarea></div>
-      ${s.erro ? html`<div class="msg-erro">${s.erro}</div>` : ''}${pdfPasswordField()}`,
+      ${s.erro ? html`<div class="msg-error">${s.erro}</div>` : ''}${pdfPasswordField()}`,
     pe: html`<button class="btn pri" data-a="ia-ler" ?disabled=${live(!file && !s.texto.trim())}>${ic('ia', 'ic-s')}Ler com IA</button>`,
   };
 }
 export function previousFile(file, remove = 'ia-arq-rm') {
   const n = (file.paginas || []).length;
-  return html`<div class="ia-prev">${file.pdf ? html`<span class="ia-pdf">${ic('file')}</span>` : html`<img src="${file.dataUrl}" alt="" width="44" height="44" decoding="async">`}
+  return html`<div class="ai-prev">${file.pdf ? html`<span class="ai-pdf">${ic('file')}</span>` : html`<img src="${file.dataUrl}" alt="" width="44" height="44" decoding="async">`}
     <span><b>${file.nome}</b><small>${file.pdf ? 'PDF' : n > 1 ? `${n} páginas` : 'Imagem'}</small></span><button class="icbtn" data-a="${remove}" aria-label="Tirar arquivo">${ic('x')}</button></div>`;
 }
-const camButton = () => html`<button class="btn larga em-baixo" data-a="ia-cam">${ic('scan')}Digitalizar com IA</button>`;
+const camButton = () => html`<button class="btn is-wide at-bottom" data-a="ia-cam">${ic('scan')}Digitalizar com IA</button>`;
 // As fotos e o PDF do Ler com IA num campo que fecha pelo título; fechado, o nome do arquivo escolhido
-export const fileField = (title, file, body) => html`<div class="campo"><div class="lbl">${title}${file ? html`<span class="fl-val">· ${file.nome}</span>` : ''}</div><div class="ia-arq">${body}</div></div>`;
+export const fileField = (title, file, body) => html`<div class="form-field"><div class="lbl">${title}${file ? html`<span class="fl-val">· ${file.nome}</span>` : ''}</div><div class="ai-file">${body}</div></div>`;
 const balanceOwners = () => [['', 'Vários'], ['meu', 'Meus'], ...peopleList().map(p => [p, p])];
 function balanceInflow(notice) {
   const s = AIS, file = s.arquivo;
   return {
     titulo: s.pessoa && s.pessoa !== 'meu' ? `Atualizar investimentos de ${asText(s.pessoa)}` : 'Atualizar investimentos',
-    corpo: html`${notice}<p class="da-intro curta">O valor de agora de cada investimento. O aporte é a diferença para o valor de hoje.</p>
-      <div class="campo"><div class="lbl">De quem são</div><div class="chips" style="margin:0">${balanceOwners().map(([k, n]) =>
+    corpo: html`${notice}<p class="da-intro short">O valor de agora de cada investimento. O aporte é a diferença para o valor de hoje.</p>
+      <div class="form-field"><div class="lbl">De quem são</div><div class="chips" style="margin:0">${balanceOwners().map(([k, n]) =>
         k && k !== 'meu' ? personChip(n, s.pessoa === k, { 'data-a': 'ias-pessoa', 'data-v': k }) : html`<button class="chip${s.pessoa === k ? ' on' : ''}" data-a="ias-pessoa" data-v="${k}">${ic(k === 'varios' ? 'users' : 'user', 'ic-s')}${n}</button>`)}</div></div>
-      ${fileField('Fotos ou PDF', file, file ? previousFile(file) : html`<button class="btn larga" data-a="ia-arq">${ic('image')}Escolher fotos ou PDF</button>${camButton()}`)}
-      <div class="campo"><label for="ia-txt">Ou cole a lista</label>
+      ${fileField('Fotos ou PDF', file, file ? previousFile(file) : html`<button class="btn is-wide" data-a="ia-arq">${ic('image')}Escolher fotos ou PDF</button>${camButton()}`)}
+      <div class="form-field"><label for="ia-txt">Ou cole a lista</label>
         <textarea id="ia-txt" class="inp" data-ias="texto" rows="6" placeholder="Ex.:&#10;Banco Lua, valor atualizado, R$ 500&#10;Cofrinho, valor atualizado, R$ 600" .value=${valorVivo(s.texto)}></textarea>
       </div>
-      ${s.erro ? html`<div class="msg-erro">${s.erro}</div>` : ''}`,
+      ${s.erro ? html`<div class="msg-error">${s.erro}</div>` : ''}`,
     pe: html`<button class="btn pri" data-a="ia-ler" ?disabled=${live(!file && !s.texto.trim())}>${ic('ia', 'ic-s')}Ler os saldos</button>`,
   };
 }
@@ -183,7 +183,7 @@ export async function aiRead() {
   } catch (e) {
     if (!AIS) return;
     // PDF com senha: a folha pede a senha (e oferece guardar para as próximas faturas)
-    if (e.codigo === 'senha_pdf') { s.pedeSenha = true; s.etapa = 'entrada'; s.erro = e.message; renderSheet(); setTimeout(() => { const i = $('#ia-senha'); if (i) i.focus(); }, 60); return; }
+    if (e.codigo === 'senha_pdf') { s.pedeSenha = true; s.etapa = 'entrada'; s.erro = e.message; renderSheet(); setTimeout(() => { const i = $('#ai-password'); if (i) i.focus(); }, 60); return; }
     s.etapa = 'entrada'; s.erro = failedMsg('Não consegui ler.', e); renderSheet();
   }
 }
@@ -208,8 +208,8 @@ export function aiResult(r) {
 function pdfPasswordField() {
   const s = AIS;
   if (!s.pedeSenha || !s.arquivo || !s.arquivo.pdf) return '';
-  return html`<div class="campo ia-senha"><label for="ia-senha">Senha do PDF</label>
-      <input id="ia-senha" class="inp" data-ias="senha" .value=${valorVivo(s.senha || '')} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: os primeiros dígitos do CPF">
+  return html`<div class="form-field ai-password"><label for="ai-password">Senha do PDF</label>
+      <input id="ai-password" class="inp" data-ias="senha" .value=${valorVivo(s.senha || '')} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: os primeiros dígitos do CPF">
       ${keyRow('ias-guardar', s.guardarSenha !== false, 'Guardar para as próximas faturas', 'As próximas faturas com essa senha abrem sozinhas.', 'ias-guardar')}</div>`;
 }
 // a conta de um banco: no cartão, a que tem cartão (se houver); senão a primeira pessoa: de quem é o celular do aviso; a conta dela primeiro (igual
@@ -300,7 +300,7 @@ export function openWasThere(k) {
   const op = (v, iconName, t, sub) => html`<button class="op" data-a="ia-estava-usar" data-i="${k}" data-v="${v}"><div class="op-ic">${ic(iconName)}</div><div class="op-t"><b>${t}</b><span>${sub}</span></div>${!v === !!it.separado ? ic('check', 'chev') : ''}</button>`;
   openSheet(() => ({
     titulo: isRec(l) ? 'Estava a receber' : 'Estava a pagar', icone: 'clock',
-    corpo: html`<p class="da-intro junta">${it.descricao} · ${brl(it.valor)}</p><div class="ia-fixos">
+    corpo: html`<p class="da-intro joined">${it.descricao} · ${brl(it.valor)}</p><div class="ai-fixed-list">
       ${op('1', 'check', `É ${asText(l.descricao)}, de ${fDataC(pData(l.data))}`, isRec(l) ? 'Fica como recebido.' : 'Fica como pago.')}
       ${op('', 'plus', 'Lançar separado', 'Vira outro lançamento.')}</div>`,
   }), null, true);

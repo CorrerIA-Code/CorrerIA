@@ -81,21 +81,21 @@ export function editFoldAll(k) {
   if (f.has(k)) f.delete(k); else f.add(k);
   store.set('perguntas-fechadas', [...f]);
 }
-const editHeader = (k, iconName, title, closed, cls = '') => html`<button type="button" class="ch-ed-h ch-ed-dobra${cls}" data-a="ch-ed-dobra" data-v="${k}" aria-expanded="${!closed}">${ic(iconName, 'ic-s')}<span>${title}</span><span class="ch-ed-seta" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>`;
+const editHeader = (k, iconName, title, closed, cls = '') => html`<button type="button" class="ch-ed-h ch-ed-fold${cls}" data-a="ch-ed-dobra" data-v="${k}" aria-expanded="${!closed}">${ic(iconName, 'ic-s')}<span>${title}</span><span class="ch-ed-arrow" aria-hidden="true">${ic('chev', 'ic-s')}</span></button>`;
 function questionsBlock() {
   const ed = CH.editando;
   const F = editClosed();
   if (ed) return html`<div class="ch-ed">${editHeader('prontas', 'edit', `Perguntas prontas (${ed.lista.length})`, F.has('prontas'))}
-      ${F.has('prontas') ? '' : html`${ed.lista.map((q, i) => html`<div class="ch-ed-lin"><textarea class="ch-ed-txt" data-ch-ed="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="icbtn" data-a="ch-ed-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x')}</button></div>`)}
-      <div class="ch-ed-nova"><input id="ch-ed-txt" class="inp" data-ch="rascunho" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho || '')}>
-        <button class="btn nova" data-a="ch-ed-add">${ic('plus')}Adicionar</button></div>`}
-      ${((more) => more.length ? html`${editHeader('mais', 'ia', `Mais perguntas (${more.length})`, F.has('mais'), ' ch-ed-mais')}
-        ${F.has('mais') ? '' : more.map(q => html`<button class="ch-ed-lin ch-ed-modelo" data-a="ch-ed-por" data-v="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="ch-ed-mais-ic">${ic('plus')}</span></button>`)}` : '')(
+      ${F.has('prontas') ? '' : html`${ed.lista.map((q, i) => html`<div class="ch-ed-line"><textarea class="ch-ed-txt" data-ch-ed="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="icbtn" data-a="ch-ed-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x')}</button></div>`)}
+      <div class="ch-ed-new"><input id="ch-ed-txt" class="inp" data-ch="rascunho" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho || '')}>
+        <button class="btn new-button" data-a="ch-ed-add">${ic('plus')}Adicionar</button></div>`}
+      ${((more) => more.length ? html`${editHeader('mais', 'ia', `Mais perguntas (${more.length})`, F.has('mais'), ' ch-ed-more')}
+        ${F.has('mais') ? '' : more.map(q => html`<button class="ch-ed-line ch-ed-template" data-a="ch-ed-por" data-v="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="ch-ed-more-ic">${ic('plus')}</span></button>`)}` : '')(
         modelQuestions().filter(q => !ed.lista.includes(q)))}
       <div class="ch-ed-bts"><button class="btn" data-a="ch-ed-padrao">${ic('rotate-ccw')}Padrão</button><button class="btn pri" data-a="ch-ed-pronto">${ic('check')}Pronto</button></div></div>`;
   const itemList = chatQuestions();
   return html`${itemList.length ? html`<div class="ch-sug">${itemList.map(t => html`<button class="chip" data-a="ch-sug" data-v="${t}">${ic('ia', 'ic-s')}${t}</button>`)}</div>` : ''}
-    <button class="ch-ed-abrir" data-a="ch-ed-abrir">${ic('edit', 'ic-s')}Editar perguntas</button>`;
+    <button class="ch-ed-open" data-a="ch-ed-abrir">${ic('edit', 'ic-s')}Editar perguntas</button>`;
 }
 export function newQuestion() {
   const ed = CH && CH.editando, t = ed && (ed.rascunho || '').trim();
@@ -173,23 +173,23 @@ function chatActionRows(g, itemList, done) {
   const li = (t, sub, v, cls) => html`<li><span>${t}${sub ? html`<small>${sub}</small>` : ''}</span><b class=${cls || nothing}>${v}</b></li>`;
   if (g === 'lancamentos') return chunks(itemList.map(it => li(asText(it.descricao) + (it.parcelas_total ? ` · ${it.parcela_atual}/${it.parcelas_total}` : ''),
     [it.data === iso(today()) ? 'hoje' : fData(pData(it.data)), catOf(it.categoria)?.nome, it.cartao ? (it.tipo === 'receita' ? 'estorno no cartão' : 'no cartão') : '', it.situacao === 'pendente' ? (it.tipo === 'receita' ? 'a receber' : 'a pagar') : ''].filter(Boolean).join(' · '),
-    brl(it.valor), it.tipo === 'receita' ? 'ent' : 'sai')));
+    brl(it.valor), it.tipo === 'receita' ? 'incoming' : 'outgoing')));
   if (g === 'investimentos') return chunks(itemList.map(it => {
     const ex = it.existente && S.d.investimentos.find(i => i.id === it.existente);
-    if (ex && it.aporte > 0 && !(it.valor > 0)) return li(`Aplicar em ${asText(ex.nome)}`, done ? '' : `${brl(todayValue(ex))} → ${brl(todayValue(ex) + it.aporte)}`, '+ ' + brl(it.aporte), 'ent');
+    if (ex && it.aporte > 0 && !(it.valor > 0)) return li(`Aplicar em ${asText(ex.nome)}`, done ? '' : `${brl(todayValue(ex))} → ${brl(todayValue(ex) + it.aporte)}`, '+ ' + brl(it.aporte), 'incoming');
     if (ex) return li(`Saldo de ${asText(ex.nome)}`, done ? '' : `hoje ${brl(todayValue(ex))}`, brl(it.valor));
     return li(`Novo: ${asText(it.nome)}`, [it.banco, rateLabel(it)].filter(Boolean).join(' · '), brl(it.valor || it.aporte));
   }));
-  return chunks(itemList.map(it => li(it.descricao, `vence ${fDataC(pData(it.vencimento))}${Math.abs(it.valor - it.valor_conta) > 0.005 ? ` · conta de ${brl(it.valor_conta)}` : ''}`, brl(it.valor), 'sai')));
+  return chunks(itemList.map(it => li(it.descricao, `vence ${fDataC(pData(it.vencimento))}${Math.abs(it.valor - it.valor_conta) > 0.005 ? ` · conta de ${brl(it.valor_conta)}` : ''}`, brl(it.valor), 'outgoing')));
 }
 function chatActionCard(m, g, i) {
   const key = i == null ? g : `${g}.${i}`;
   const est = (m.estado || {})[key];
   const itemList = i == null ? m.acoes[g] : [m.acoes[g][i]];
   const title = g === 'pagar' ? (itemList[0].tipo === 'fatura' ? 'Pagar fatura' : 'Pagar conta') : g === 'lancamentos' ? (itemList.length > 1 ? `Lançar ${itemList.length}` : 'Lançar') : 'Investimentos';
-  const foot = est === 'feito' ? html`<p class="ch-feito">${ic('check', 'ic-s')}${CH_DONE[g]}</p>` : est === 'dispensado' ? html`<p class="ch-feito off">Deixado de lado</p>`
+  const foot = est === 'feito' ? html`<p class="ch-completed">${ic('check', 'ic-s')}${CH_DONE[g]}</p>` : est === 'dispensado' ? html`<p class="ch-completed off">Deixado de lado</p>`
     : html`<div class="ch-bts"><button class="btn" data-a="ch-editar" data-id="${m.id}" data-g="${key}">${ic('edit')}Editar</button><button class="btn pri" data-a="ch-ok" data-id="${m.id}" data-g="${key}">${ic('check')}Confirmar</button></div>`;
-  return html`<div class="ch-acao${est ? ' ' + est : ''}" data-g="${key}"><p class="ch-acao-t">${title}</p><ul class="ch-itens">${chatActionRows(g, itemList, est === 'feito')}</ul>${foot}</div>`;
+  return html`<div class="ch-action${est ? ' ' + ({ feito: 'completed', dispensado: 'dismissed' }[est] || est) : ''}" data-g="${key}"><p class="ch-action-t">${title}</p><ul class="ch-items">${chatActionRows(g, itemList, est === 'feito')}</ul>${foot}</div>`;
 }
 function chatActionsHTML(m) {
   const a = m.acoes || {};
@@ -206,22 +206,22 @@ const screenMap = (names = []) => ({
     delete SEARCHES.config; delete SEARCHES['mais-' + screen];  // a busca de antes esconderia o lugar
     goTo('mais', null, screen);
   },
-  raiz: () => document, fora: '#lado, #nav, #folhas, #toast, .abas-wrap.cfg', cor: 'var(--accent)' });
+  raiz: () => document, fora: '#sidebar, #nav, #sheets, #toast, .tab-row-wrap.cfg', cor: 'var(--accent)' });
 window.abreCaminho.mapa = screenMap;  // o teste abre cada caminho do manual
 export const openPath = v => { const names = v.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); window.abreCaminho.ir(names, screenMap(names)); };
-const answerScreens = m => chunks((m.caminhos || []).filter(c => window.abreCaminho.sabe(c, screenMap())).map(c => html`<div class="ch-tela">${labelIc('map-pin')}
-    <span class="ch-tela-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(' › ')}</small></span><button class="btn out" data-a="ch-abrir" data-v="${c.map(encodeURIComponent).join('/')}">${ic('chev')}Abrir</button></div>`));
+const answerScreens = m => chunks((m.caminhos || []).filter(c => window.abreCaminho.sabe(c, screenMap())).map(c => html`<div class="ch-screen">${labelIc('map-pin')}
+    <span class="ch-screen-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(' › ')}</small></span><button class="btn out" data-a="ch-abrir" data-v="${c.map(encodeURIComponent).join('/')}">${ic('chev')}Abrir</button></div>`));
 export function buildChat() {
   const s = CH, on = s.rec === 'on', busy = chatBusy(s);
   let body;
-  if (!s.msgs) body = missingDialog('chat') || html`<div class="ia-lendo"><span class="giro"></span><p>Abrindo a conversa…</p></div>`;
+  if (!s.msgs) body = missingDialog('chat') || html`<div class="ai-reading"><span class="turnover"></span><p>Abrindo a conversa…</p></div>`;
   else {
-    const empty = s.msgs.length ? '' : html`<div class="ch-vazio"><p>Pergunte sobre o que está na tela, peça para lançar, pagar ou atualizar um saldo, ou converse sobre outro assunto.</p>
+    const empty = s.msgs.length ? '' : html`<div class="ch-empty"><p>Pergunte sobre o que está na tela, peça para lançar, pagar ou atualizar um saldo, ou converse sobre outro assunto.</p>
       ${questionsBlock()}</div>`;
     const msgs = chunks(s.msgs.map(m => m.papel === 'eu'
-      ? html`<div class="ch-msg eu"><div class="ch-bolha">${(m.anexos || []).map(n => html`<span class="ch-anexo">${ic('file', 'ic-s')}${n}</span>`)}${m.fala ? ic('mic', 'ic-s') : ''}${excerpts(m.texto, /\n/g, () => html`<br>`)}</div></div>`
-      : html`<div class="ch-msg ia"><div class="ch-bolha">${fmtIA(m.texto)}</div>${chatActionsHTML(m)}${answerScreens(m)}</div>`));
-    body = html`<div class="ch-lista">${empty}${msgs}${s.enviando ? html`<div class="ch-msg ia"><div class="ch-bolha ch-pensando" aria-label="Pensando"><span></span><span></span><span></span></div></div>` : ''}</div>`;
+      ? html`<div class="ch-msg from-me"><div class="ch-bubble">${(m.anexos || []).map(n => html`<span class="ch-attachment">${ic('file', 'ic-s')}${n}</span>`)}${m.fala ? ic('mic', 'ic-s') : ''}${excerpts(m.texto, /\n/g, () => html`<br>`)}</div></div>`
+      : html`<div class="ch-msg ai-mark"><div class="ch-bubble">${fmtIA(m.texto)}</div>${chatActionsHTML(m)}${answerScreens(m)}</div>`));
+    body = html`<div class="ch-list">${empty}${msgs}${s.enviando ? html`<div class="ch-msg ai-mark"><div class="ch-bubble ch-thinking" aria-label="Pensando"><span></span><span></span><span></span></div></div>` : ''}</div>`;
   }
   const ph = on ? 'Ouvindo… toque no visto quando terminar' : s.rec === 'starting' ? 'Abrindo o microfone…' : s.rec === 'transcrevendo' ? 'Transcrevendo…' : 'Escreva para a IA';
   // o clipe (Tirar foto, Escolher fotos, Escolher arquivo) à esquerda; o ✨ das perguntas prontas com a conversa andando; o botão redondo da direita:
@@ -232,9 +232,9 @@ export function buildChat() {
       <button class="ch-op" role="menuitem" data-a="ch-camera">${ic('camera')}Tirar foto</button>
       <button class="ch-op" role="menuitem" data-a="ch-galeria">${ic('image')}Escolher fotos</button>
       <button class="ch-op" role="menuitem" data-a="ch-arquivo">${ic('file')}Escolher arquivo</button></div>` : '';
-  const prev = s.anexos.length ? html`<div class="ch-prevs">${s.anexos.map((a, i) => html`<div class="ch-prev">${a.pdf ? html`<span class="ia-pdf">${ic('file')}</span>` : html`<img src="${a.dataUrl}" alt="" width="36" height="36" decoding="async">`}<span>${a.nome}</span><button class="icbtn" data-a="ch-anexo-rm" data-v="${i}" aria-label="Tirar ${a.nome}" tabindex="-1">${ic('x')}</button></div>`)}${s.anexos.length < CH_MAX_FILE && !busy ? html`<button class="ch-mais" data-a="ch-mais">${ic('plus', 'ic-s')}<span>Adicionar mais</span></button>` : ''}</div>` : '';
-  const foot = html`<div class="ch-pe">${isOpen ? html`<div class="ch-rapidas">${questionsBlock()}</div>` : ''}${menu}${prev}${s.erro ? html`<div class="msg-erro">${s.erro}</div>` : ''}<div class="ch-campo">
-        ${on ? html`<button class="icbtn ch-cancelar" data-a="ch-mic-cancelar" aria-label="Cancelar: não enviar o que falei" title="Cancelar">${ic('x')}<span class="cb-n">Cancelar</span></button>` : ''}
+  const prev = s.anexos.length ? html`<div class="ch-prevs">${s.anexos.map((a, i) => html`<div class="ch-prev">${a.pdf ? html`<span class="ai-pdf">${ic('file')}</span>` : html`<img src="${a.dataUrl}" alt="" width="36" height="36" decoding="async">`}<span>${a.nome}</span><button class="icbtn" data-a="ch-anexo-rm" data-v="${i}" aria-label="Tirar ${a.nome}" tabindex="-1">${ic('x')}</button></div>`)}${s.anexos.length < CH_MAX_FILE && !busy ? html`<button class="ch-more" data-a="ch-mais">${ic('plus', 'ic-s')}<span>Adicionar mais</span></button>` : ''}</div>` : '';
+  const foot = html`<div class="ch-footer">${isOpen ? html`<div class="ch-quick">${questionsBlock()}</div>` : ''}${menu}${prev}${s.erro ? html`<div class="msg-error">${s.erro}</div>` : ''}<div class="ch-field">
+        ${on ? html`<button class="icbtn ch-cancel" data-a="ch-mic-cancelar" aria-label="Cancelar: não enviar o que falei" title="Cancelar">${ic('x')}<span class="cb-n">Cancelar</span></button>` : ''}
         ${busy ? '' : html`<button class="icbtn ch-clip${s.menu ? ' on' : ''}" data-a="ch-menu" aria-label="Anexar" title="Anexar" aria-expanded="${s.menu ? 'true' : 'false'}" ?disabled=${s.enviando}>${ic('clip')}<span class="cb-n">Anexar</span></button>`}
         <textarea id="ch-txt" data-ch="texto" rows="1" data-size="off" enterkeyhint="${onCellphone() ? 'enter' : 'send'}" aria-label="Mensagem para a IA" placeholder="${ph}" ?disabled=${busy} .value=${valorVivo(s.texto)}></textarea>
         ${rap ? html`<button class="icbtn ch-qbt${isOpen ? ' on' : ''}" data-a="ch-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${isOpen ? 'true' : 'false'}">${ic('ia')}<span class="cb-n">Perguntas prontas</span></button>` : ''}
@@ -250,7 +250,7 @@ export function buildChat() {
 export function speakButton2() {
   const s = CH;
   return s && readyVoice() && s.rec === 'off' && s.anexos.length && !s.texto.trim()
-    ? html`<button class="icbtn ch-mic ch-falar2" data-a="ch-mic" aria-label="Falar: junto com os arquivos" title="Falar" ?disabled=${s.enviando}>${ic('mic')}<span class="cb-n">Falar</span></button>` : '';
+    ? html`<button class="icbtn ch-mic ch-speak-2" data-a="ch-mic" aria-label="Falar: junto com os arquivos" title="Falar" ?disabled=${s.enviando}>${ic('mic')}<span class="cb-n">Falar</span></button>` : '';
 }
 const chatBusy = s => ['on', 'starting', 'transcrevendo'].includes(s.rec);
 export const chatMainAction = () => readyVoice() && (chatBusy(CH) || (!CH.texto.trim() && !CH.anexos.length)) ? 'ch-mic' : 'ch-enviar';

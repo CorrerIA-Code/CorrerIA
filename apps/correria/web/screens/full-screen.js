@@ -36,7 +36,7 @@ export function openConversation() {
   if (S.tela) openScreen('');
   S.aberta = true;
   if (!hadPlace) waitForPlace();
-  document.body.classList.remove('recolhida');
+  document.body.classList.remove('collapsed');
   render();
   armCollapse();
   setTimeout(() => { const t = $('#ch-txt'); if (t) t.focus(); }, 60);
@@ -46,14 +46,14 @@ export function collectBack() {
   stopSpeech();
   S.aberta = false;
   S.ch.menu = false;
-  document.body.classList.add('recolhida');
+  document.body.classList.add('collapsed');
   render();
 }
 export function rail() {
-  return html`<div class="trilho">
-      <button class="tr-bt pri" data-a="conversa-abrir" data-novas-nome="Abrir a Conversa" aria-label=${live(newOnesName('Abrir a Conversa'))} title="Abrir a Conversa">${ic('chat')}${newB()}</button>
-      <span class="tr-nome" aria-hidden="true">Conversa</span><span class="tr-esp"></span>
-      <button class="tr-bt" data-a="cheia" aria-label="Sair da tela cheia" title="Sair da tela cheia">${ic('minimize')}</button></div>`;
+  return html`<div class="rail">
+      <button class="rail-bt pri" data-a="conversa-abrir" data-novas-nome="Abrir a Conversa" aria-label=${live(newOnesName('Abrir a Conversa'))} title="Abrir a Conversa">${ic('chat')}${newB()}</button>
+      <span class="rail-name" aria-hidden="true">Conversa</span><span class="rail-spacer"></span>
+      <button class="rail-bt" data-a="cheia" aria-label="Sair da tela cheia" title="Sair da tela cheia">${ic('minimize')}</button></div>`;
 }
 /* O YouTube da Tela cheia, no lugar da Conversa (o que o painel da CronologIA diz: --lx, --ly, --lw, --lh), num #yt fora do #app para o
    player não recarregar a cada render.
@@ -180,12 +180,12 @@ function monitorTodo(on, again) {
 }
 // O painel que não abriu (o watchPanel): a frase e o Sair no meio da tela
 export function noPanel(on) {
-  let el = $('#sem-painel');
+  let el = $('#no-panel');
   if (!on || el) { if (!on && el) el.remove(); return; }
   el = document.createElement('div');
-  el.id = 'sem-painel';
+  el.id = 'no-panel';
   el.setAttribute('role', 'status');
-  draw(html`<p class="vazio">O CronologIA não respondeu agora. Tentando de novo…</p><button type="button" class="btn out" data-a="cheia">${ic('minimize', 'ic-s')}Sair da tela cheia</button>`, el);
+  draw(html`<p class="empty-text">O CronologIA não respondeu agora. Tentando de novo…</p><button type="button" class="btn out" data-a="cheia">${ic('minimize', 'ic-s')}Sair da tela cheia</button>`, el);
   document.body.appendChild(el);
 }
 // O painel com os botões no alto diz «pronto» quando abre. O que carregou e não disse está fechado: a frase, e a pergunta a cada 5 s; de
@@ -194,7 +194,7 @@ export function noPanel(on) {
 function watchPanel(q) {
   let hasStopped = false, laps = 0, clock = 0;
   const fromHere = ms => { clearTimeout(clock); clock = setTimeout(lookAt, ms); };
-  const ranOut = () => q !== $('#painel') || !!q.dataset.pronto;
+  const ranOut = () => q !== $('#wall-panel') || !!q.dataset.pronto;
   const lookAt = async () => {
     if (ranOut()) return;
     const url = S.e.painel, ok = !!url && await answers(url);
@@ -215,21 +215,21 @@ export function fullScreen(on, cameBack) {
   const wide = YT.amplo;
   Object.assign(YT, { aberto: on && ytPinned() && ytCan(S.e), amplo: false, video: null, erro: 0, nv: null, res: null, msg: '' });
   clearTimeout(collapseTimer);
-  document.body.classList.toggle('cheia', on);
-  document.body.classList.toggle('recolhida', on && !S.aberta);
-  document.body.classList.toggle('cab-painel', panelHdr());
+  document.body.classList.toggle('full-screen', on);
+  document.body.classList.toggle('collapsed', on && !S.aberta);
+  document.body.classList.toggle('header-panel', panelHdr());
   if (on && (S.aberta || YT.aberto)) waitForPlace();
-  if (!on) { closeSpotify(); applyPlace(null); document.body.classList.remove('espera-lugar'); }
+  if (!on) { closeSpotify(); applyPlace(null); document.body.classList.remove('waiting-place'); }
   if (on && YT.aberto) { ytEl(); ytLoad(); }
   else if (!on && $('#yt')) $('#yt').remove();
   ytWatch(on && ytCan(S.e));
   watchRadio(on && hasRadio(S.e));
   ytDraw();
   boardInFullScreen(on);  // O Quadro de sensores do painel
-  let board = $('#painel');
+  let board = $('#wall-panel');
   if (on && !board) {
     board = document.createElement('iframe');
-    board.id = 'painel';
+    board.id = 'wall-panel';
     board.title = 'Painel do CronologIA';
     board.src = S.e.painel;
     board.addEventListener('load', reportToPanel);
@@ -253,7 +253,7 @@ if (DESK) {
 export function speakButton2(e) {
   const c = S.ch;
   return !c.fala && (e.fala_tela || {}).pronta && c.anexos.length && !c.texto.trim()
-    ? html`<button class="ch-bt ch-falar2" data-a="ch-falar" aria-label="Falar: a legenda do anexo" title="Falar" ?disabled=${c.enviando}>${ic('mic')}<span class="ch-bt-n">Falar</span></button>` : '';
+    ? html`<button class="ch-bt ch-speak-2" data-a="ch-falar" aria-label="Falar: a legenda do anexo" title="Falar" ?disabled=${c.enviando}>${ic('mic')}<span class="ch-bt-n">Falar</span></button>` : '';
 }
 // Sem nenhum app ligado nem a casa do Home Assistant, ninguém responde: a caixa, o Falar e o Enviar ficam apagados
 export const noAnswerer = e => !e.apps.length && !(e.casa && e.casa.ligado && e.casa.disponivel);
@@ -263,7 +263,7 @@ export const mainAction = e => (canSpeak(e) || S.ch.fala === 'ouvindo' || S.ch.f
 export function priButton(e) {
   const c = S.ch, f = c.fala, isMuted = noAnswerer(e);
   if (f === 'ouvindo' || f === 'abrindo')
-    return html`<button id="ch-pri" class="ch-bt pri gravando" data-a="ch-falar" aria-label="Pronto: enviar o que falei" title="Pronto: enviar o que falei" ?disabled=${f === 'abrindo'}>${ic('check')}<span class="ch-bt-n">Pronto</span></button>`;
+    return html`<button id="ch-pri" class="ch-bt pri recording-now" data-a="ch-falar" aria-label="Pronto: enviar o que falei" title="Pronto: enviar o que falei" ?disabled=${f === 'abrindo'}>${ic('check')}<span class="ch-bt-n">Pronto</span></button>`;
   if (canSpeak(e))
     return html`<button id="ch-pri" class="ch-bt pri" data-a="ch-falar" aria-label="Falar" title="Falar" ?disabled=${c.enviando || isMuted}>${ic('mic')}<span class="ch-bt-n">Falar</span></button>`;
   return html`<button id="ch-pri" class="ch-bt pri" data-a="ch-enviar" aria-label="Enviar" ?disabled=${c.enviando || f || isMuted}>${ic('send')}<span class="ch-bt-n">Enviar</span></button>`;

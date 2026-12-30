@@ -42,7 +42,7 @@ describe("os feriados na tela", () => {
     assert.match(text(app._renderNowHero(ALL_SOULS)), /Hoje é feriado: Finados/);
     const day10 = new Date(2026, 10, 10, 10);
     assert.match(text(app._holidayCalendar(day10)), /^Feriado domingo, 15 de nov: Proclamação da República$/);
-    assert.match(render(app._holidayCalendar(day10)).html, /class="fl-feriado"/);
+    assert.match(render(app._holidayCalendar(day10)).html, /class="fl-holiday"/);
     assert.equal(app._holidayCalendar(new Date(2026, 7, 3, 10)), nothing, "agosto: o próximo está a mais de 7 dias");
   });
   it("o índice traz os da BrasilAPI: valem no lugar da conta", async () => {
@@ -62,19 +62,19 @@ describe("os feriados na tela", () => {
     app._setMode("mes");
     app._cursor = new Date(2026, 10, 2);
     let h = render(app.render()).html;
-    assert.match(h, /class="cell [^"]*\bfer\b[^"]*" title="Finados"/);
+    assert.match(h, /class="cell [^"]*\bholiday\b[^"]*" title="Finados"/);
     assert.match(h, /aria-label="Hoje, segunda, 2 de novembro, feriado: Finados/);
-    assert.match(h, /<div class="fer-linha">.*Feriado · Finados/s);
+    assert.match(h, /<div class="holiday-line">.*Feriado · Finados/s);
     for (const mode of ["semana", "3dias", "dia"]) {
       app._setMode(mode);
       app._cursor = new Date(2026, 10, 2);
       h = render(app.render()).html;
-      assert.match(h, /class="ws-day [^"]*\bfer\b/, mode);
+      assert.match(h, /class="ws-day [^"]*\bholiday\b/, mode);
       assert.match(h, /Feriado · (seg 2 )?Finados/, mode);
     }
     app._setMode("semana");
     app._cursor = new Date(2026, 10, 25);
-    assert.doesNotMatch(render(app.render()).html, /fer-linha/, "a week without a holiday: no line");
+    assert.doesNotMatch(render(app.render()).html, /holiday-line/, "a week without a holiday: no line");
     assert.equal(app._holidaysRow([new Date(2026, 10, 9), new Date(2026, 10, 10)]), nothing);
     assert.match(text(app._holidaysRow([new Date(2026, 10, 14), new Date(2026, 10, 15), new Date(2026, 10, 20)])), /Feriado · dom 15 Proclamação da República · sex 20 Dia da consciência negra/);
     assert.match(text(app._dayHead(new Date(2026, 10, 15), 2, () => {})), /Proclamação da República/);

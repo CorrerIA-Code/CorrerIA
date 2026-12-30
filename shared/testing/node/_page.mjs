@@ -343,7 +343,7 @@ class Text extends No {
   }
 }
 
-// background-color vira backgroundColor; uma propriedade própria (--pn-c1) fica como é
+// background-color vira backgroundColor; uma propriedade própria (--wall-c1) fica como é
 const camel = (k) => (k.trim().startsWith("--") ? k.trim() : k.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
 function readStyle(s) {
   const st = {};

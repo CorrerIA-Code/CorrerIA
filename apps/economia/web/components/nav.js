@@ -37,10 +37,10 @@ var IC_SIDE = {fecha:desenhoSvg(icons.PANEL_LEFT_CLOSE),
   busca:desenhoSvg(icons.SEARCH)};
 var SIDE_Q = '';
 function applySideSearch(){
-  var q = foldTxt(SIDE_Q), bs = $('ladoItens') ? $('ladoItens').children : [], n = 0;
+  var q = foldTxt(SIDE_Q), bs = $('side-items') ? $('side-items').children : [], n = 0;
   [].forEach.call(bs, function(b){ var outside = !!q && !hasAll(b.dataset.bt, q); b.hidden = outside; if (!outside) n++; });
-  if ($('ladoNada')) $('ladoNada').hidden = n > 0;
-  if ($('ladoBuscaX')) $('ladoBuscaX').hidden = !SIDE_Q;
+  if ($('side-nothing')) $('side-nothing').hidden = n > 0;
+  if ($('side-search-x')) $('side-search-x').hidden = !SIDE_Q;
 }
 // o que falta comprar na lista aberta, na ordem do Agora (o que acaba antes primeiro)
 function itemsToBuy(){
@@ -72,16 +72,16 @@ export function goToItem(k){
 var highlightTimer = 0;
 export function clearHighlight(){
   clearTimeout(highlightTimer);
-  Array.prototype.forEach.call(document.querySelectorAll('.achada'), function(li){ li.classList.remove('achada'); });
+  Array.prototype.forEach.call(document.querySelectorAll('.found'), function(li){ li.classList.remove('found'); });
 }
 export function highlight(li){
-  clearHighlight(); void li.offsetWidth; li.classList.add('achada');
+  clearHighlight(); void li.offsetWidth; li.classList.add('found');
   highlightTimer = setTimeout(clearHighlight, 2600);
 }
-/* O botão ao lado do nome recolhe a barra para só os ícones das telas, e a tela ganha a largura; o aparelho lembra. O lado-curto do body só vale com
+/* O botão ao lado do nome recolhe a barra para só os ícones das telas, e a tela ganha a largura; o aparelho lembra. O side-short do body só vale com
    a barra à vista */
 var SHORT_SIDE = 'economia.ladoCurto', SHORT = readLocal(SHORT_SIDE) === true;
-function dressSide(){ document.body.classList.toggle('lado-curto', SHORT); }
+function dressSide(){ document.body.classList.toggle('side-short', SHORT); }
 function foldsSide(){
   SHORT = !SHORT;
   writeLocal(SHORT_SIDE, SHORT);
@@ -90,7 +90,7 @@ function foldsSide(){
 }
 dressSide();
 export function renderSide(){
-  var el = $('lado'); if (!el || !state || !D) return;
+  var el = $('sidebar'); if (!el || !state || !D) return;
   var v = ui.view, svgL = function(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_SIDE[k]}</svg>`; };
   // O data-caminho do new-tab.js: a Reposição na barra, antes do Mais, marcada quando aberta (e o Mais, não): os Gráficos e o Relatório também, como
   // no GerencIA
@@ -98,17 +98,17 @@ export function renderSide(){
   var here = function(k){ return MORE_SIDE.indexOf(k) >= 0 ? v === 'mais' && ui.maisTela === k : v === k && !(k === 'mais' && inBar); };
   var link = function(k, extra){ return html`<button type="button" class="side-link" data-lado="${k}" data-caminho="/${k === 'lista' ? '' : k === 'reposicao' ? 'mais/reposicao' : k}" aria-current=${here(k) ? 'page' : nothing} title=${SHORT ? TITLES[k] || MORE_SCREENS[k] : nothing}>${svgL(k)}<span>${TITLES[k] || MORE_SCREENS[k]}</span>${extra || ''}</button>`; };
   var hint = SHORT ? 'Abrir o menu' : 'Recolher o menu';
-  var h = doMerge(html`<div class="side-alto"><button type="button" class="side-brand marca" data-lado="lista" tabindex="-1" aria-label="EconomIA: ir para o Agora" title="Agora">${APP_ICON}${SHORT ? '' : html`Econom<span>IA</span>`}</button><button
-    type="button" class="side-dobra" tabindex="-1" aria-label="${hint}" title="${hint}">${svgL(SHORT ? 'abre' : 'fecha')}</button></div><nav class="side-nav" aria-label="Telas">${
+  var h = doMerge(html`<div class="side-upper"><button type="button" class="side-brand brand-mark" data-lado="lista" tabindex="-1" aria-label="EconomIA: ir para o Agora" title="Agora">${APP_ICON}${SHORT ? '' : html`Econom<span>IA</span>`}</button><button
+    type="button" class="side-fold" tabindex="-1" aria-label="${hint}" title="${hint}">${svgL(SHORT ? 'abre' : 'fecha')}</button></div><nav class="side-nav" aria-label="Telas">${
     link('lista')}${link('roteiro')}${link('ofertas')}${link('reposicao')}${link('graficos')}${link('relatorio')}${link('mais')}</nav>`);  // O Buscar ofertas vai para o alto
   var to = itemsToBuy();
   h = doMerge(h, html`<div class="side-h"><span>Para comprar</span><small>${to.length}</small></div>`,
-    html`<div class="busca-rapida side-procurar"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input type="search" id="ladoBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar nos itens para comprar" autocomplete="off" enterkeyhint="search" .value=${valorVivo(SIDE_Q)}><button type="button" class="busca-x" id="ladoBuscaX" tabindex="-1" aria-label="Limpar a busca" ?hidden=${!SIDE_Q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`,
-    html`<div class="side-lista" id="ladoItens" data-resultados>${to.map(function(x){
+    html`<div class="search-quick side-find"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input type="search" id="side-search-in" class="field" placeholder="Procurar" aria-label="Procurar nos itens para comprar" autocomplete="off" enterkeyhint="search" .value=${valorVivo(SIDE_Q)}><button type="button" class="search-x" id="side-search-x" tabindex="-1" aria-label="Limpar a busca" ?hidden=${!SIDE_Q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`,
+    html`<div class="side-items" id="side-items" data-results>${to.map(function(x){
       var p = pricesOf(x.it.produto), k = norm(x.it.produto);  // O preço que a lista mostra (a sua escolha, o tamanho que compensa ou o mais barato)
-      return html`<button type="button" class="side-item" data-resultado data-lado-item="${k}" data-bt="${foldTxt(x.it.produto)}" title="${x.it.produto}"><span class="sl-nome">${x.it.produto}</span>${
+      return html`<button type="button" class="side-item" data-resultado data-lado-item="${k}" data-bt="${foldTxt(x.it.produto)}" title="${x.it.produto}"><span class="sl-name">${x.it.produto}</span>${
         p.length ? html`<span class="sl-num">${brl.format(summaryPrice(x, p).v)}</span>` : ''}</button>`;
-    })}</div><p class="busca-nada side-nada" id="ladoNada" hidden>${to.length ? NOTHING_FOUND : 'A lista está vazia.'}</p>`);
+    })}</div><p class="search-nothing side-nothing" id="side-nothing" hidden>${to.length ? NOTHING_FOUND : 'A lista está vazia.'}</p>`);
   draw(doMerge(h, html`<apps-do-site></apps-do-site><p class="side-foot">EconomIA${VERSION ? ' ' + VERSION : ''}${MODE !== 'addon' ? ' · exemplo' : ''}</p>`), el);
   applySideSearch(); renderAccount();
 }
@@ -121,7 +121,7 @@ function needActionItems(){
 export function renderAccount(){
   if (!state) return;
   var n = needActionItems(), txt = 'Agora: ' + n + (n > 1 ? ' itens precisam' : ' item precisa') + ' de atenção';
-  [['#lado .side-nav [data-lado="lista"]', 'side-badge'], ['#views [data-view="lista"]', 'badge']].forEach(function(x){
+  [['#sidebar .side-nav [data-lado="lista"]', 'side-badge'], ['#views [data-view="lista"]', 'badge']].forEach(function(x){
     var b = document.querySelector(x[0]), c = b && b.querySelector('.' + x[1]); if (!b) return;
     if (!n){ if (c) c.remove(); b.removeAttribute('aria-label'); return; }
     b.setAttribute('aria-label', txt);
@@ -129,17 +129,17 @@ export function renderAccount(){
     c.title = txt; c.textContent = n > 99 ? '99+' : n;
   });
 }
-$('lado').addEventListener('click', function(e){
+$('sidebar').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  if (b.classList.contains('side-dobra')){ foldsSide(); return; }
-  if (b.id === 'ladoBuscaX'){ SIDE_Q = ''; $('ladoBuscaIn').value = ''; applySideSearch(); $('ladoBuscaIn').focus(); return; }
+  if (b.classList.contains('side-fold')){ foldsSide(); return; }
+  if (b.id === 'side-search-x'){ SIDE_Q = ''; $('side-search-in').value = ''; applySideSearch(); $('side-search-in').focus(); return; }
   if (b.dataset.ladoItem){ goToItem(b.dataset.ladoItem); return; }
   if (MORE_SIDE.indexOf(b.dataset.lado) >= 0){ openMore(b.dataset.lado); return; }
   if (b.dataset.lado){ goTo(b.dataset.lado); window.scrollTo(0, 0); }
 });
 
-$('lado').addEventListener('input', function(e){ if (e.target.id === 'ladoBuscaIn'){ SIDE_Q = e.target.value; applySideSearch(); } });
-$('lado').addEventListener('keydown', function(e){ if (e.target.id === 'ladoBuscaIn' && e.key === 'Escape' && SIDE_Q){ e.preventDefault(); e.stopPropagation(); SIDE_Q = ''; e.target.value = ''; applySideSearch(); } });
+$('sidebar').addEventListener('input', function(e){ if (e.target.id === 'side-search-in'){ SIDE_Q = e.target.value; applySideSearch(); } });
+$('sidebar').addEventListener('keydown', function(e){ if (e.target.id === 'side-search-in' && e.key === 'Escape' && SIDE_Q){ e.preventDefault(); e.stopPropagation(); SIDE_Q = ''; e.target.value = ''; applySideSearch(); } });
 
 // ----- busca na hora -----: antes, um buscaItem só (o segundo toque tirava o «Buscando» do primeiro) e o servidor recusava o segundo (ja_rodando).
 // Agora cada item tem o seu estado (SEARCH_IT, do /api/busca: fila, buscando, pronto ou erro, com a mensagem): o servidor põe na fila o que não

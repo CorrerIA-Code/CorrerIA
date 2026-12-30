@@ -76,7 +76,7 @@ export const RoutinePanels = (Base) =>
           ? html`<button class="add-line done-fold" tabindex="-1" aria-expanded=${open ? "true" : "false"} @click=${() => ((this._medsDoneOpen = !open), this.requestUpdate())}>
               ${icon(open ? "chevron-down" : "chevron-right")}<span>Tomados (${doneN})</span>
             </button>
-            ${takenDoses.length ? html`<div class="meds-tomados">${takenDoses.map((g) => html`${whoHead(g)}${repeat(g.list.filter((m) => m.taken), (m) => m.key, (m) => this._renderDose(m))}`)}</div>` : nothing}`
+            ${takenDoses.length ? html`<div class="meds-taken">${takenDoses.map((g) => html`${whoHead(g)}${repeat(g.list.filter((m) => m.taken), (m) => m.key, (m) => this._renderDose(m))}`)}</div>` : nothing}`
           : nothing}
         ${full ? nothing : this._alertsHint(meds)}
         ${this._renderRunningOut(true)}
@@ -142,7 +142,7 @@ export const RoutinePanels = (Base) =>
               ? html`<button class="dose-done" @click=${() => this._unpay(b)} aria-label="Desfazer pagamento de ${b.title}">${icon("check")}</button>`
               : html`<button class="dose-btn ${b.overdue ? "atrasado" : today ? "agora" : ""}" ?disabled=${b.busy} @click=${() => this._pay(b)}>${icon("check")}Paguei</button>`}
           </div>
-          ${b.source === "gerencia" ? this._renderCode(b.c, "bill-cod") : nothing}`;
+          ${b.source === "gerencia" ? this._renderCode(b.c, "bill-code") : nothing}`;
         })}
         ${g.ligado && g.erro ? html`<div class="panel-foot plain">${icon("wallet")}<span>${/GerencIA/.test(g.erro) ? g.erro : `GerencIA: ${g.erro}`}</span></div>` : nothing}
       </div>`;
@@ -157,12 +157,12 @@ export const RoutinePanels = (Base) =>
       const ICON = { email: "mail", whatsapp: "message-circle", senha: "lock", erro: "circle-alert", venceu: "triangle-alert", vence: "calendar", valores: "clock", indices: "trending-up", beneficio: "gift", beneficio_para: "triangle-alert", compra: "wallet", banco: "wallet" };
       const LATE = ["erro", "venceu", "beneficio_para"];
       const row = (a) => {
-        const right = a.valor != null ? html`<span class="gav-n">${formatMoney(a.valor, false)}</span>` : a.dias != null ? html`<span class="gav-n late">${a.dias}<small>${a.dias === 1 ? "dia" : "dias"}</small></span>` : a.n ? html`<span class="gav-n">${a.n}</span>` : nothing;
-        const inner = html`<span class="bill-due gav-ic">${icon(ICON[a.tipo] || "info")}</span><span class="bill-tx"><b>${a.titulo}</b><small>${a.texto}</small></span>${right}${g.painel ? icon("chevron-right", "gav-chev") : nothing}`;
-        const cls = `bill gav ${LATE.includes(a.tipo) ? "alerta" : ""}`;
+        const right = a.valor != null ? html`<span class="gerencia-notice-n">${formatMoney(a.valor, false)}</span>` : a.dias != null ? html`<span class="gerencia-notice-n late">${a.dias}<small>${a.dias === 1 ? "dia" : "dias"}</small></span>` : a.n ? html`<span class="gerencia-notice-n">${a.n}</span>` : nothing;
+        const inner = html`<span class="bill-due gerencia-notice-ic">${icon(ICON[a.tipo] || "info")}</span><span class="bill-tx"><b>${a.titulo}</b><small>${a.texto}</small></span>${right}${g.painel ? icon("chevron-right", "gerencia-notice-chev") : nothing}`;
+        const cls = `bill gerencia-notice ${LATE.includes(a.tipo) ? "warning" : ""}`;
         return g.painel ? html`<a class=${cls} href=${g.painel + (a.caminho || "")} target="_top">${inner}</a>` : html`<div class=${cls}>${inner}</div>`;
       };
-      return html`<div class="panel gavisos" id="gerencia-avisos">
+      return html`<div class="panel gerencia-notices" id="gerencia-avisos">
         ${this._panelHead("triangle-alert", "gold", "Avisos do GerencIA", String(list.length))}
         ${repeat(list, (a) => a.id, row)}
       </div>`;
@@ -246,6 +246,6 @@ export const RoutinePanels = (Base) =>
       const list = this._ix().maint || [];
       return html`${this._sheetHead("Manutenção da casa")}
                 <div class="maint-list">${list.length ? repeat(list, (m) => m.key, (m) => this._renderMaintRow(m)) : html`<p class="empty-line">Nenhuma manutenção.</p>`}</div>
-        <div class="sheet-actions"><button class="btn nova" @click=${() => this._openKindForm({ kind: "manutencao" })}>${icon("plus")}Nova manutenção</button></div>`;
+        <div class="sheet-actions"><button class="btn new-button" @click=${() => this._openKindForm({ kind: "manutencao" })}>${icon("plus")}Nova manutenção</button></div>`;
     }
   };

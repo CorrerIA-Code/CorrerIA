@@ -59,7 +59,7 @@ def screen(b, w, h, theme_name, n):
     passes = lambda where: check(a.evaluate(PASSES) == [], f"{tag}: {where} não passa da largura ({a.evaluate(PASSES)})")
     pg.goto(URL); pg.wait_for_timeout(1500)
     if n == 0:
-        check(a.locator(".tempinho, .rever").count() == 0, "desligados de início: nenhum dos dois cartões")
+        check(a.locator(".short-while, .recheck").count() == 0, "desligados de início: nenhum dos dois cartões")
         goes("/config/opcoes")
         for name, key in (("Tenho um tempinho", "tempo_on"), ("Rever as paradas", "rever_on")):
             sw = a.locator(f"#no-agora input[aria-label='{name}']")
@@ -72,7 +72,7 @@ def screen(b, w, h, theme_name, n):
     a.locator("#no-agora").scroll_into_view_if_needed(); pg.wait_for_timeout(200); photo("opcoes"); passes("a tela das Opções")
     # Quanto tempo você tem?
     goes("/agora"); pg.wait_for_timeout(500)
-    card = a.locator(".tempinho")
+    card = a.locator(".short-while")
     photo("agora")
     card.locator(".pick", has_text="20 min").click()
     card.locator(".it-why").first.wait_for()
@@ -80,7 +80,7 @@ def screen(b, w, h, theme_name, n):
     saying = [x.replace("\xa0", " ") for x in card.locator(".it-why").all_inner_texts()]
     check(0 < len(saying) <= 3 and all("10 min" in x or "25 min" in x or "5 min" in x for x in saying), f"{tag}: até três, só as que cabem ({saying})")
     card.scroll_into_view_if_needed(); pg.wait_for_timeout(200); photo("tempo"); passes("o Agora")
-    heights = {round(x) for x in card.locator(".tempinho-op .pick").evaluate_all("(l) => l.map((x) => x.getBoundingClientRect().height)")}
+    heights = {round(x) for x in card.locator(".short-while-op .pick").evaluate_all("(l) => l.map((x) => x.getBoundingClientRect().height)")}
     check(heights == {50}, f"{tag}: os botões do tamanho dos outros ({heights})")
     card.locator(".pick", has_text="Outro").click()
     card.locator("input").fill("5"); pg.wait_for_timeout(300)
@@ -97,26 +97,26 @@ def screen(b, w, h, theme_name, n):
     waits(lambda: kept()["tempos"][HOME]["passar pano na casa"] == {"m": 25}, f"{tag}: o tempo certo ficou no lugar do palpite")
     pg.wait_for_timeout(600)
     # Ainda vale?
-    review_again = a.locator(".rever")
+    review_again = a.locator(".recheck")
     review_again.scroll_into_view_if_needed(); pg.wait_for_timeout(200); photo("cartao-rever")
     how_many_of = a.evaluate("(e) => e._stops().length")
     check(how_many_of >= 4 and f"{how_many_of} tarefas estão paradas" in review_again.inner_text(), f"{tag}: quantas estão paradas ({review_again.inner_text()!r})")
     review_again.locator(".btn", has_text="Rever").click(); pg.wait_for_timeout(500)
     check(f"1 de {how_many_of}" in dialog.inner_text(), f"{tag}: uma por vez ({dialog.inner_text()!r})")
     photo("rever"); passes("a janela Ainda vale?")
-    name = dialog.locator(".rever-nome").inner_text()
-    dialog.locator(".rever-op", has_text="Não preciso mais").click(); pg.wait_for_timeout(700)
-    check(f"2 de {how_many_of}" in dialog.inner_text() and name not in dialog.locator(".rever-nome").inner_text(), f"{tag}: saiu da lista, e veio a próxima")
+    name = dialog.locator(".recheck-name").inner_text()
+    dialog.locator(".recheck-op", has_text="Não preciso mais").click(); pg.wait_for_timeout(700)
+    check(f"2 de {how_many_of}" in dialog.inner_text() and name not in dialog.locator(".recheck-name").inner_text(), f"{tag}: saiu da lista, e veio a próxima")
     photo("rever-2")
     a.locator(".toast button", has_text="Desfazer").click(); pg.wait_for_timeout(900)
     check("1 de " in dialog.inner_text(), f"{tag}: Desfazer: a conta volta")
     for _ in range(12):
-        if dialog.locator(".rever-op").count() == 0: break
-        dialog.locator(".rever-op", has_text="Deixar para depois").click(); pg.wait_for_timeout(350)
+        if dialog.locator(".recheck-op").count() == 0: break
+        dialog.locator(".recheck-op", has_text="Deixar para depois").click(); pg.wait_for_timeout(350)
     check("Tudo revisto" in dialog.inner_text(), f"{tag}: no fim, a conta ({dialog.inner_text()!r})")
     photo("fim")
     dialog.locator(".btn.primary").click(); pg.wait_for_timeout(500)
-    check(a.locator(".rever").count() == 0, f"{tag}: revisto: o cartão só volta no mês que vem")
+    check(a.locator(".recheck").count() == 0, f"{tag}: revisto: o cartão só volta no mês que vem")
     a.locator(".now-order").click(); pg.wait_for_timeout(400)
     check("Quanto tempo você tem?" in dialog.inner_text() and "Ainda vale?" in dialog.inner_text(), f"{tag}: os dois na Ordem dos cartões")
     check(not errs, f"{tag}: sem erros na página ({errs})")

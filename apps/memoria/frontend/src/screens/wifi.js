@@ -43,7 +43,7 @@ export const WifiMixin = (Base) =>
       const sight = this._senhaVista === id;
       const tab = live ? "0" : "-1";
       const keyName = (e) => (enterKey(e) || e.key === " ") && e.stopPropagation(); // o botão do cartão, e não a folha
-      return html`<div class="wf" @click=${(e) => e.stopPropagation()} @keydown=${keyName}><svg class="wf-qr" viewBox="0 0 ${side} ${side}" shape-rendering="crispEdges" role="img" aria-label="QR Code do Wi-Fi ${w.rede}"><rect width=${side} height=${side} fill="#fff"></rect><path d=${d} fill="#000"></path></svg><div class="wf-lado"><b class="wf-rede">${w.rede}</b><span class="wf-senha ${sight ? "vista" : ""}">${!w.senha ? "Sem senha" : sight ? w.senha : html`<span aria-label="Senha escondida">••••••••</span>`}</span><div class="wf-btns">${w.senha
+      return html`<div class="wf" @click=${(e) => e.stopPropagation()} @keydown=${keyName}><svg class="wf-qr" viewBox="0 0 ${side} ${side}" shape-rendering="crispEdges" role="img" aria-label="QR Code do Wi-Fi ${w.rede}"><rect width=${side} height=${side} fill="#fff"></rect><path d=${d} fill="#000"></path></svg><div class="wf-side"><b class="wf-network">${w.rede}</b><span class="wf-password ${sight ? "view-panel" : ""}">${!w.senha ? "Sem senha" : sight ? w.senha : html`<span aria-label="Senha escondida">••••••••</span>`}</span><div class="wf-btns">${w.senha
         ? html`<button class="btn outline" tabindex=${tab} aria-pressed=${sight ? "true" : "false"} @click=${() => (this._senhaVista = sight ? "" : id)}>${icon(sight ? "eye-off" : "eye")}${sight ? "Esconder a senha" : "Mostrar a senha"}</button>`
         : nothing}${this._fullOn()
         ? nothing
@@ -137,9 +137,9 @@ export const WifiMixin = (Base) =>
         ${f.aberta
           ? nothing
           : html`<div class="field">
-              <label class="flabel" for="wf-senha">${icon("key", "lbl-ic")}Senha</label>
-              <div class="wf-campo">
-                <input id="wf-senha" type=${f.senhaOpen ? "text" : "password"} maxlength=${MAX_PASSWORD} autocomplete="off" autocapitalize="off" spellcheck="false" data-obrigatorio="senha" aria-required="true" aria-invalid=${error("senha") ? "true" : "false"} .value=${f.senha} placeholder="A senha da rede" @input=${(e) => change({ senha: e.target.value })} @keydown=${enter} />
+              <label class="flabel" for="wf-password">${icon("key", "lbl-ic")}Senha</label>
+              <div class="wf-field">
+                <input id="wf-password" type=${f.senhaOpen ? "text" : "password"} maxlength=${MAX_PASSWORD} autocomplete="off" autocapitalize="off" spellcheck="false" data-obrigatorio="senha" aria-required="true" aria-invalid=${error("senha") ? "true" : "false"} .value=${f.senha} placeholder="A senha da rede" @input=${(e) => change({ senha: e.target.value })} @keydown=${enter} />
                 <button type="button" class="icon-btn" aria-label=${f.senhaOpen ? "Esconder a senha" : "Mostrar a senha"} title=${f.senhaOpen ? "Esconder a senha" : "Mostrar a senha"} aria-pressed=${f.senhaOpen ? "true" : "false"} @click=${() => this._setForm({ senhaOpen: !f.senhaOpen })}>${icon(f.senhaOpen ? "eye-off" : "eye")}</button>
               </div>
               ${error("senha") ? html`<span class="field-error" role="alert">${error("senha")}</span>` : nothing}
@@ -192,25 +192,25 @@ export const wifiStyles = `
     width: round(down, min(100%, 288px), 32px);
     margin-left: 0;
   }
-  .wf-lado {
+  .wf-side {
     flex: 1 1 200px;
     min-width: 0;
   }
-  .wf-rede,
-  .wf-senha {
+  .wf-network,
+  .wf-password {
     display: block;
     line-height: 32px;
     overflow-wrap: anywhere;
   }
-  .wf-rede {
+  .wf-network {
     font-weight: 700;
   }
-  .wf-senha {
+  .wf-password {
     color: var(--ink-soft);
     font-family: var(--rv-body);
     font-size: 16px;
   }
-  .wf-senha.vista {
+  .wf-password.view-panel {
     color: var(--ink);
     font-family: ui-monospace, Consolas, Menlo, monospace; /* o l, o 1 e o I bem diferentes */
     user-select: text;
@@ -235,13 +235,13 @@ export const wifiStyles = `
       flex: none;
     }
   }
-  .wf-campo {
+  .wf-field {
     position: relative;
   }
-  .wf-campo input {
+  .wf-field input {
     padding-right: 52px;
   }
-  .wf-campo .icon-btn {
+  .wf-field .icon-btn {
     position: absolute;
     top: 3px;
     right: 3px;

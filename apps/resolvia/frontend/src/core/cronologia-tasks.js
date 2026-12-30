@@ -110,7 +110,7 @@ export const ChronoMixin = (Base) =>
     _renderCrono() {
       const q = this._cq;
       if (!q) return nothing;
-      return html`<div class="cr-espera" aria-hidden="true">${icon("hourglass")}<span>Abrindo o CronologIA…</span></div><iframe title="Editar no CronologIA" src=${q.url}></iframe>`;
+      return html`<div class="cr-waiting" aria-hidden="true">${icon("hourglass")}<span>Abrindo o CronologIA…</span></div><iframe title="Editar no CronologIA" src=${q.url}></iframe>`;
     }
   };
 
@@ -118,7 +118,7 @@ export const ChronoMixin = (Base) =>
 export const chronoStyles = `
   .sheet.sheet-cr { height: min(860px, 94dvh); max-height: 94dvh; padding: 0; overflow: hidden; }
   .sheet-cr > iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; }
-  .sheet-cr.pronto > iframe { opacity: 1; }
-  .sheet-cr > .cr-espera { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--rv-muted); }
-  .sheet-cr.pronto > .cr-espera { display: none; }
+  .sheet-cr.ready > iframe { opacity: 1; }
+  .sheet-cr > .cr-waiting { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--rv-muted); }
+  .sheet-cr.ready > .cr-waiting { display: none; }
 `;

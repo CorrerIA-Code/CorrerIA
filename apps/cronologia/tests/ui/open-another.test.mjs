@@ -92,7 +92,7 @@ describe("1.187.0: Adicionar e abrir outro", () => {
     // a tarefa: o mesmo botão, fora da janela de outro app
     const { readFileSync } = await import("node:fs");
     const tasks = readFileSync(new URL("../../frontend/src/screens/routines/tasks.js", import.meta.url), "utf8");
-    assert.match(tasks, /\$\{html`<button class="btn outline outro" \?disabled=\$\{f\.saving \|\| !l\} @click=\$\{\(\) => this\._saveTodoForm\(true\)\}>/);
+    assert.match(tasks, /\$\{html`<button class="btn outline other" \?disabled=\$\{f\.saving \|\| !l\} @click=\$\{\(\) => this\._saveTodoForm\(true\)\}>/);
   });
 });
 

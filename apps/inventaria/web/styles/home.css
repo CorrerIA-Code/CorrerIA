@@ -43,7 +43,7 @@
 .sec { margin-top: 18px; padding: 20px 18px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .sec > .rows, .sec > .ilist { border-top: 0; }
 .sec > .rows > li:last-child > .rrow, .sec > .ilist > li:last-child > .irow { border-bottom: 0; }
-.sec > .rows:has(+ .room-nova) > li:last-child > .rrow { border-bottom: 1px solid var(--line); }
+.sec > .rows:has(+ .room-new) > li:last-child > .rrow { border-bottom: 1px solid var(--line); }
 .sec .rrow, .sec .irow { padding-left: 0; padding-right: 0; column-gap: 12px; }
 /* O código, o nome e o valor nas mesmas colunas em todas as linhas */
 @supports (grid-template-columns: subgrid) {
@@ -57,15 +57,15 @@
 .sec-h h2 { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-c); letter-spacing: 0.005em; } /* igual nos 8 apps */
 /* ícone dos títulos de seção: quadradinho no tom suave da cor do app */
 /* Os cartões do Agora fecham pelo título, com a seta no canto */
-.sec.dobra > .sec-h { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
-.sec.dobra > .sec-h .fold-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; color: var(--muted); transition: transform 0.15s; transform: rotate(90deg); }
-.sec.dobra.fechada > .sec-h .fold-ic { transform: none; }
-.sec.dobra.fechada > :not(.sec-h) { display: none !important; }
-.sec.dobra.fechada > .sec-h { margin-bottom: 0; }
-.sec.dobra.fechada { padding-bottom: 20px; }
+.sec.fold > .sec-h { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.sec.fold > .sec-h .fold-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; color: var(--muted); transition: transform 0.15s; transform: rotate(90deg); }
+.sec.fold.folded > .sec-h .fold-ic { transform: none; }
+.sec.fold.folded > :not(.sec-h) { display: none !important; }
+.sec.fold.folded > .sec-h { margin-bottom: 0; }
+.sec.fold.folded { padding-bottom: 20px; }
 /* Fechado, todo cartão com título tem a mesma altura nos 8 apps, 78 px por dentro, com o título no meio */
-.sec.dobra.fechada { padding-top: 0 !important; padding-bottom: 0 !important; }
-.sec.dobra.fechada > .sec-h { box-sizing: border-box; min-height: 78px; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+.sec.fold.folded { padding-top: 0 !important; padding-bottom: 0 !important; }
+.sec.fold.folded > .sec-h { box-sizing: border-box; min-height: 78px; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 8px !important; padding-bottom: 8px !important; }
 .sec-ic { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--tag-soft); color: var(--tag-text); }
 .sec-ic .ic { width: 21px; height: 21px; }
 .sec-h .aside { color: var(--muted); font-size: 14px; white-space: nowrap; }
@@ -118,12 +118,12 @@ mark { background: var(--tag-soft); color: inherit; border-radius: 2px; padding:
 /* No celular, a linha com os botões da venda tem o nome na largura toda e, embaixo, o código à esquerda e o valor à direita; em 320 px, em toda
    linha, o valor desce mais uma */
 @media (min-width: 340px) and (max-width: 480px) {
-  .ilist > li:has(> .iacts > :is(.ia-venda, .ia-lg)) > .irow { row-gap: 4px; }
-  .ilist > li:has(> .iacts > :is(.ia-venda, .ia-lg)) > .irow > .thumb { grid-row: 1 / span 2; }
-  .ilist > li:has(> .iacts > :is(.ia-venda, .ia-lg)) > .irow > .ib { display: contents; }
-  .ilist > li:has(> .iacts > :is(.ia-venda, .ia-lg)) > .irow .nm { grid-column: 2 / -1; }
-  .ilist > li:has(> .iacts > :is(.ia-venda, .ia-lg)) > .irow .meta { grid-column: 2; grid-row: 2; }
-  .ilist > li:has(> .iacts > :is(.ia-venda, .ia-lg)) > .irow > .iv { grid-column: 3; grid-row: 2; }
+  .ilist > li:has(> .iacts > :is(.ai-sale, .ai-lg)) > .irow { row-gap: 4px; }
+  .ilist > li:has(> .iacts > :is(.ai-sale, .ai-lg)) > .irow > .thumb { grid-row: 1 / span 2; }
+  .ilist > li:has(> .iacts > :is(.ai-sale, .ai-lg)) > .irow > .ib { display: contents; }
+  .ilist > li:has(> .iacts > :is(.ai-sale, .ai-lg)) > .irow .nm { grid-column: 2 / -1; }
+  .ilist > li:has(> .iacts > :is(.ai-sale, .ai-lg)) > .irow .meta { grid-column: 2; grid-row: 2; }
+  .ilist > li:has(> .iacts > :is(.ai-sale, .ai-lg)) > .irow > .iv { grid-column: 3; grid-row: 2; }
 }
 @media (max-width: 339px) {
   .ilist > li > a.irow:has(> .iv) { grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px; }
@@ -134,8 +134,8 @@ mark { background: var(--tag-soft); color: inherit; border-radius: 2px; padding:
 }
 
 /* ---------- aba Cômodos (o Procurar no alto; em cada linha, o link do cômodo, o lápis e a alça; procurando, sem a alça) */
-.rooms-busca { margin-top: 18px; }
-.room-nova { margin-top: 4px; border-bottom: 0; }
+.rooms-search { margin-top: 18px; }
+.room-new { margin-top: 4px; border-bottom: 0; }
 .zone > .ilist.rooms { border-top: 0; } /* A lista num cartão, sem título (o da tela já é Cômodos) */
 .zone:has(> .ilist.rooms > li):not(:has(> .ilist.rooms > li:not([hidden]))) { display: none; } /* a busca que não acha nada */
 .croom.irow { grid-template-columns: minmax(0, 1fr) auto; padding-top: 0; padding-bottom: 0; }
@@ -165,6 +165,6 @@ mark { background: var(--tag-soft); color: inherit; border-radius: 2px; padding:
 .croom .meta .rc { white-space: nowrap; }
 .croom .thumb .ic { width: 24px; height: 24px; }
 .croom .ra { display: flex; align-items: center; gap: 6px; }
-.ilist.rooms.buscando .grip { display: none; }
+.ilist.rooms.searching .grip { display: none; }
 .croom.moved { animation: moved 1.1s ease-out; }
 @keyframes moved { from { background: var(--tag-soft); } }

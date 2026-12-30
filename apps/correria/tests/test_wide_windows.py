@@ -14,20 +14,20 @@ WIDE = "max-width: min(1280px, calc(100vw - var(--side-w, 0px) - 48px));"
 
 class TestWideDialogs(unittest.TestCase):
     def test_a_regra_so_no_computador(self):
-        i = CSS.index(".janela.larga {")
+        i = CSS.index(".window.is-wide {")
         ini = CSS.rindex("@media (min-width: 1000px) {", 0, i)
         self.assertNotIn("} }", CSS[ini:i], "dentro do bloco de 1000 px")
-        self.assertIn(".janela.larga { " + WIDE + " }", CSS)
-        self.assertIn(".janela { width: 100%; max-width: 640px;", CSS)
+        self.assertIn(".window.is-wide { " + WIDE + " }", CSS)
+        self.assertIn(".window { width: 100%; max-width: 640px;", CSS)
 
     def test_a_janela_do_quadro_com_a_previa_tambem(self):
         # A Prévia saiu do lado e abre na janelinha do olho
         self.assertNotIn("com-previa", CSS)
-        self.assertIn(".qd-ver-caixa", CSS)
+        self.assertIn(".board-view-box", CSS)
         self.assertNotIn("1120px", CSS)
 
     def test_so_as_de_editar_sao_largas(self):
-        self.assertIn("class=\"janela${j.larga ? ' larga' : ''}\"", JS)
+        self.assertIn("class=\"window${j.larga ? ' is-wide' : ''}\"", JS)
         self.assertEqual(JS.count("return { larga: true, titulo:"), 3, "a ronda, o quadro e o assunto acompanhado")
         self.assertIn("if (S.tela === 'ronda-editor' && S.ed) return { larga: true,", JS)
         self.assertIn("if (S.qd && S.tela === 'quadros') return { larga: true,", JS)

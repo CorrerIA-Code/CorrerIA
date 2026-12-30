@@ -171,7 +171,7 @@ const newPanel = (g) => html`<section class="panel" id="g-${g.id}"><h2>${section
 export function whereAmount(c, pre, leads) {
   const T = c.total, nb = c.bens.length, of = nb ? "do que há em casa" : "do patrimônio";
   const lead = (t) => (leads ? html`<p class="lead">${t}</p>` : "");
-  const part = (id, icon, title, body) => html`<div class="valor-parte" id="${pre}-${id}"><h3>${sectionIcon(icon)}${title}</h3>${body}</div>`;
+  const part = (id, icon, title, body) => html`<div class="value-part" id="${pre}-${id}"><h3>${sectionIcon(icon)}${title}</h3>${body}</div>`;
   const top = c.valued.slice(0, 10);
   return chunks([
     c.rooms.length ? part("rooms", "rooms", "Cômodos", chunks([c.rooms.length > 1 ? lead(c.half === 1 ? `${asText(c.rooms[0].r.name)} tem ${pctTxt(c.rooms[0].v, T)} ${of}.` : `${int(c.half)} cômodos somam metade ${of}.`) : "", hbars(c.rooms.map((x) => ({ tag: html`<span class="mt soft">${x.r.code}</span>`, cor: roomColor(x.r.id), name: x.r.name, sub: plural(x.n, "item", "itens"), v: x.v, share: pctTxt(x.v, T) })))])) : "",
@@ -186,7 +186,7 @@ export function viewCharts() {
   for (const g of newCharts()) { C[g.id] = newPanel(g); names[g.id] = g.title; }
   const usageH = aiUsageCardG(usageChart);  // O Uso da IA, só com custo neste mês (com ou sem patrimônio)
   if (usageH) C.uso_ia = usageH;
-  const fold = html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas="section.panel > h2 > .fold-btn" data-escopo=".mscreen.charts" hidden></button></div>`;
+  const fold = html`<div class="fold-all-line"><button type="button" class="fold-all-button" data-cabecas="section.panel > h2 > .fold-btn" data-escopo=".mscreen.charts" hidden></button></div>`;
   if (!D.pat.length) {
     delete C.deprec; // sem patrimônio, só os gráficos que levam a uma ação (como antes)
     if (!Object.keys(C).length) return html`<div class="empty">${emptyMark()}<h2>Nada para mostrar ainda</h2><p>Cadastre itens com valor para ver os gráficos.</p><div class="acts">${firstItem().acts}</div></div>`;
@@ -212,9 +212,9 @@ export function viewCharts() {
   }
   const lightH = electricityCard();
   if (lightH) C.luz = lightH;
-  C.valor = html`<section class="panel valor" id="g-valor" data-recolhida>
+  C.valor = html`<section class="panel value" id="g-valor" data-recolhida>
       <h2>${sectionIcon("wallet")}Onde está o valor</h2>
-      <div class="valor-partes mosaico">${whereAmount(c, "g", true)}</div>
+      <div class="value-parts mosaic">${whereAmount(c, "g", true)}</div>
     </section>`;
   const quotasH = quotasChartHtml(extInteg);
   if (quotasH) C.cotas = quotasH;
@@ -239,8 +239,8 @@ function electricityCard() {
 let usageChart = null, usageChartAt = 0, usageChartRequest = false;
 function aiUsageCardG(u) {
   const iconName = { custo: "wallet", ia: "spark", tokens: "bars" };
-  const h = aiOn() ? aiUsageChart(u, usageName, (part, title, body, cls = "") => html`<div class="iag-b field${cls}"><div class="lbl"><span class="ot-ic" aria-hidden="true">${ic(iconName[part])}</span>${title}</div>${body}</div>`) : "";
-  return h && html`<section class="panel uso-ia-g" id="g-uso-ia">
+  const h = aiOn() ? aiUsageChart(u, usageName, (part, title, body, cls = "") => html`<div class="ai-chart-b field${cls}"><div class="lbl"><span class="ot-ic" aria-hidden="true">${ic(iconName[part])}</span>${title}</div>${body}</div>`) : "";
+  return h && html`<section class="panel usage-ai-g" id="g-uso-ia">
       <h2>${sectionIcon("spark")}Uso da IA</h2>
       ${h}
     </section>`;
@@ -293,13 +293,13 @@ function chartCards(C, names) {
   });
   const h = [], cardList = (ids) => repeat(ids, (id) => id, (id) => C[id]);
   let pair = [];
-  const closes = () => { if (pair.length) h.push([`par-${pair[0]}`, html`<div class="chart-pair mosaico">${cardList(pair)}</div>`]); pair = []; };
+  const closes = () => { if (pair.length) h.push([`par-${pair[0]}`, html`<div class="chart-pair mosaic">${cardList(pair)}</div>`]); pair = []; };
   for (const id of chartsToShow(st).filter((x) => C[x])) {
     if (GRAPH_PAIR.includes(id)) pair.push(id);
     else { closes(); h.push([id, C[id]]); }
   }
   closes();
-  return html`${h.length ? repeat(h, (x) => x[0], (x) => x[1]) : html`<p class="muted ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`}<button type="button" class="ordem-fim" data-act="graf-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>`;
+  return html`${h.length ? repeat(h, (x) => x[0], (x) => x[1]) : html`<p class="muted order-empty">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`}<button type="button" class="order-end" data-act="graf-ordem">${ic("sliders-horizontal")}Ordem dos cartões</button>`;
 }
 /* A janela: a frase do ResolvIA, uma linha por cartão (o ícone, o nome, a alça e a chave Mostrar; o desligado fica apagado) e, no pé, sempre à
    vista, o Voltar à ordem de sempre (na ordem de sempre, desativado), que volta só a ordem. Arrastar é o alca e o arrastar dos cômodos (o evento
@@ -316,13 +316,13 @@ export function openChartOrder(q = "graficos") {
   const entry = openDialog({
     cls: "modal narrow ordem-graf", label: "Ordem dos cartões", onClose: () => { renderOrder = null; },
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("sliders-horizontal", "Ordem dos cartões")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><p class="muted ord-nota">${cfg.nota}</p><ol class="ord-lista" data-slot="ord"></ol></div>
-        <div class="dlg-f"><button type="button" class="btn ord-voltar" data-ord-voltar>${ic("rotate-ccw")}Voltar à ordem de sempre</button></div></div>`,
+        <div class="dlg-b"><p class="muted ord-note">${cfg.nota}</p><ol class="ord-list" data-slot="ord"></ol></div>
+        <div class="dlg-f"><button type="button" class="btn ord-back" data-ord-voltar>${ic("rotate-ccw")}Voltar à ordem de sempre</button></div></div>`,
   });
   const dlg = entry.dlg, itemList = $('[data-slot="ord"]', dlg), goBack = $("[data-ord-voltar]", dlg);
   renderOrder = (focus) => {
     const st = S.settings || {}, seenItems = sortCfg(q).vistos, oc = new Set(cardsChart(st[cfg.ocultos], cfg.ids)), n = seenItems.length;
-    draw(chunks(seenItems.map(([id, iconName, name], i) => html`<li class="ord-linha${oc.has(id) ? " off" : ""}" data-ordem="${i}" data-id="${id}">${sectionIcon(iconName)}<b class="ord-nome">${name}</b>
+    draw(chunks(seenItems.map(([id, iconName, name], i) => html`<li class="ord-line${oc.has(id) ? " off" : ""}" data-ordem="${i}" data-id="${id}">${sectionIcon(iconName)}<b class="ord-name">${name}</b>
         ${n > 1 ? handle("graf", name) : ""}<label class="switch"><input type="checkbox" role="switch" switch data-mostrar="${id}" aria-label="${`Mostrar ${name}`}" .checked=${live(!oc.has(id))}><span class="track" aria-hidden="true"></span></label></li>`)), itemList);
     goBack.disabled = chartsSortOrder(st[cfg.ordem], cfg.ids).join() === cfg.ids.join();
     if (focus) $(`[data-id="${focus}"] .grip`, itemList)?.focus({ preventScroll: true });

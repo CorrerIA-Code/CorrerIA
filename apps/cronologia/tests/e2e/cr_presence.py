@@ -46,7 +46,7 @@ async def main():
         row = await a.locator("#resolvia .row", has_text="Problem List").inner_text()
         check("prazos desligados no ResolvIA" in row, f"list with deadlines off in the ResolvIA ({row.strip()})")
         await a.locator(".tab", has_text="Agora").click(); await pg.wait_for_timeout(500)
-        card = await a.locator(".panel.todos").inner_text()
+        card = await a.locator(".panel.everyone").inner_text()
         check("Dispositivo sem resposta" not in card and "Pagar o IPVA" in card, "its dates don't show as tasks on Agora")
         await b.close()
 try:

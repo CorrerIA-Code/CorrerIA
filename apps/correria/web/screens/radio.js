@@ -24,9 +24,9 @@ export const isRadioOpen = () => !!(S.cheia && S.aberta && S.tela === 'radio');
 export function radioCard(e) {
   const on = hasRadio(e), name = 'Usar a rádio';
   return html`<section class="card" id="radio">${hdr('radio', 'Rádio')}
-      <div class="linha-sw"><div>${rowTitle('radio', name)}<span>Estações do mundo todo em Mais › Rádio, na Tela cheia e nas caixas de som.</span></div>
+      <div class="line-sw"><div>${rowTitle('radio', name)}<span>Estações do mundo todo em Mais › Rádio, na Tela cheia e nas caixas de som.</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="radio-toggle" role="switch" aria-checked="${on}" aria-label="${name}"></button></div>
-      ${on ? html`<p class="dica">A lista é do ${site(e.radio.site, 'Radio Browser')}, feita por voluntários.</p>` : ''}</section>`;
+      ${on ? html`<p class="tip-text">A lista é do ${site(e.radio.site, 'Radio Browser')}, feita por voluntários.</p>` : ''}</section>`;
 }
 
 /* ---------- o que se sabe agora */
@@ -43,7 +43,7 @@ export const loadRadio = () => askFor('radio').then(keep).catch(err => { WAS_MIS
 setInterval(() => { if (S.tela === 'radio' && S.radio && !document.hidden) askFor('radio').then(keep).catch(() => {}); }, REFRESH);  // a caixa parada ou mudada por outra pessoa; sem resposta, fica o que estava
 
 /* ---------- a tela */
-const roundButton = (action, icon, label, value, extra = '', pressed = nothing) => html`<button class="bt-icone${extra}" data-a="${action}" data-v="${value}" aria-label="${label}" aria-pressed=${pressed} title="${label}">${ic(icon, 'ic-s')}</button>`;
+const roundButton = (action, icon, label, value, extra = '', pressed = nothing) => html`<button class="bt-icon${extra}" data-a="${action}" data-v="${value}" aria-label="${label}" aria-pressed=${pressed} title="${label}">${ic(icon, 'ic-s')}</button>`;
 function stationRow(s) {
   const saved = favorites().some(f => f.id === s.id), on = (playingAt(place()) || {}).id === s.id;
   return html`<li><span><b>${s.name}</b><small>${about(s)}</small></span>
@@ -53,8 +53,8 @@ function stationRow(s) {
 /* Uma linha por lugar em que a rádio toca: aqui e em cada caixa */
 function playingRow(id) {
   const box = boxes().find(b => b.id === id), station = id ? box.station : RADIO.station, volume = id ? box.volume : RADIO.volume, where = nameOf(id);
-  const state = !id && RADIO.error ? html`<small class="erro" role="alert">${RADIO.error}</small>` : html`<small>${!id && RADIO.state === 'loading' ? 'Abrindo… · ' : ''}${where}${volume === null ? '' : ` · volume ${volume}%`}</small>`;
-  const louder = by => html`<button class="bt-icone" data-a="radio-volume" data-v="${id}" data-by="${by}" aria-label="${by > 0 ? 'Aumentar' : 'Diminuir'} o volume: ${where}" title="${by > 0 ? 'Aumentar' : 'Diminuir'} o volume" ?disabled=${by > 0 ? volume >= 100 : volume <= 0}>${ic(by > 0 ? 'plus' : 'minus', 'ic-s')}</button>`;
+  const state = !id && RADIO.error ? html`<small class="error" role="alert">${RADIO.error}</small>` : html`<small>${!id && RADIO.state === 'loading' ? 'Abrindo… · ' : ''}${where}${volume === null ? '' : ` · volume ${volume}%`}</small>`;
+  const louder = by => html`<button class="bt-icon" data-a="radio-volume" data-v="${id}" data-by="${by}" aria-label="${by > 0 ? 'Aumentar' : 'Diminuir'} o volume: ${where}" title="${by > 0 ? 'Aumentar' : 'Diminuir'} o volume" ?disabled=${by > 0 ? volume >= 100 : volume <= 0}>${ic(by > 0 ? 'plus' : 'minus', 'ic-s')}</button>`;
   return html`<li><span><b>${station.name}</b>${state}</span>
       ${!id && RADIO.error ? roundButton('radio-play', 'play', `Tocar ${station.name} de novo`, station.id) : volume === null ? '' : [louder(-STEP), louder(STEP)]}
       ${roundButton('radio-stop', !id && RADIO.error ? 'x' : 'stop', `${!id && RADIO.error ? 'Fechar' : 'Parar'}: ${where}`, id)}</li>`;
@@ -63,29 +63,29 @@ function placeCard() {
   const at = place(), chip = (id, icon, name, off) => html`<button class="chip${at === id ? ' on' : ''}" data-a="radio-place" data-v="${id}" role="radio" aria-checked="${at === id}" ?disabled=${off}>${ic(icon, 'ic-s')}${name}</button>`;
   const playing = [...(RADIO.station ? [''] : []), ...boxes().filter(b => b.station).map(b => b.id)], off = boxes().filter(b => b.off).map(b => b.name), problem = (S.radio || {}).problem;
   return html`<section class="card" id="radio-place">${hdr('speaker', 'Onde tocar')}
-      <div class="chips-tempo" role="radiogroup" aria-label="Onde tocar">${chip('', 'monitor', 'Nesta tela', false)}${boxes().map(b => chip(b.id, 'speaker', b.name, b.off))}</div>
-      ${off.length ? html`<p class="dica">Sem rede agora: ${off.join(', ')}.</p>` : ''}${problem ? html`<div class="status manual"><span>As caixas não apareceram. ${problem}</span></div>` : ''}
+      <div class="chips-time" role="radiogroup" aria-label="Onde tocar">${chip('', 'monitor', 'Nesta tela', false)}${boxes().map(b => chip(b.id, 'speaker', b.name, b.off))}</div>
+      ${off.length ? html`<p class="tip-text">Sem rede agora: ${off.join(', ')}.</p>` : ''}${problem ? html`<div class="status manual"><span>As caixas não apareceram. ${problem}</span></div>` : ''}
       ${playing.length ? html`<ul class="zips">${playing.map(playingRow)}</ul>` : ''}</section>`;
 }
 function searchCard() {
   const F = S.radioFound || {}, text = typed(QUERY, '');
-  const list = F.busy ? html`<p class="vazio">Procurando…</p>` : F.error ? html`<div class="status erro"><span>${F.error}</span></div>` : !F.list ? '' : F.list.length ? html`<ul class="zips">${F.list.map(stationRow)}</ul>` : html`<p class="vazio">Nenhuma rádio com «${F.text}». Tente outro nome, a cidade ou o gênero.</p>`;
+  const list = F.busy ? html`<p class="empty-text">Procurando…</p>` : F.error ? html`<div class="status error"><span>${F.error}</span></div>` : !F.list ? '' : F.list.length ? html`<ul class="zips">${F.list.map(stationRow)}</ul>` : html`<p class="empty-text">Nenhuma rádio com «${F.text}». Tente outro nome, a cidade ou o gênero.</p>`;
   return html`<section class="card" id="radio-search">${hdr('busca', 'Procurar')}
-      <div class="ch-ed-nova ronda-outro"><input id="${QUERY}" class="inp" type="text" data-escrito autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="Nome, cidade ou gênero" aria-label="Procurar uma rádio" .value=${valorVivo(text)}
+      <div class="ch-ed-new round-other"><input id="${QUERY}" class="inp" type="text" data-escrito autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="60" placeholder="Nome, cidade ou gênero" aria-label="Procurar uma rádio" .value=${valorVivo(text)}
           @keydown=${ev => { if (ev.key === 'Enter' && !ev.isComposing) search(); }}>
         <button class="btn pri" data-a="radio-search" ?disabled=${!!F.busy}>${ic('busca', 'ic-s')}Procurar</button></div>
       ${list}</section>`;
 }
 export function radioScreen() {
   const top = screenTop('Rádio', 'Mais');
-  if (!S.radio) return chunks([top, WAS_MISSING.radio ? cardAgain('radio') : html`<p class="vazio">Abrindo…</p>`]);
+  if (!S.radio) return chunks([top, WAS_MISSING.radio ? cardAgain('radio') : html`<p class="empty-text">Abrindo…</p>`]);
   const saved = favorites();
   return html`${top}${placeCard()}
-      <section class="card" id="radio-favorites">${hdr('heart', 'Favoritas')}${saved.length ? html`<ul class="zips">${saved.map(stationRow)}</ul>` : html`<p class="vazio">Nenhuma favorita. Procure uma rádio e toque no coração.</p>`}</section>
+      <section class="card" id="radio-favorites">${hdr('heart', 'Favoritas')}${saved.length ? html`<ul class="zips">${saved.map(stationRow)}</ul>` : html`<p class="empty-text">Nenhuma favorita. Procure uma rádio e toque no coração.</p>`}</section>
       ${searchCard()}`;
 }
 /* A rádio tocando aqui, no alto da Conversa: por ele se chega ao Parar */
-export const radioNotice = () => (RADIO.station && RADIO.state ? html`<button class="aviso-topo novo" data-a="tela-radio">${ic('radio', 'ic-s')}<span>Tocando ${RADIO.station.name}</span>${ic('chev', 'ic-s')}</button>` : '');
+export const radioNotice = () => (RADIO.station && RADIO.state ? html`<button class="notice-top is-new" data-a="tela-radio">${ic('radio', 'ic-s')}<span>Tocando ${RADIO.station.name}</span>${ic('chev', 'ic-s')}</button>` : '');
 
 /* ---------- os toques */
 async function search() {

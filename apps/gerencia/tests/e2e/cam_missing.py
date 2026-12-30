@@ -21,6 +21,6 @@ with sync_playwright() as p:
     with pg.expect_file_chooser() as fc: pg.click('[data-a="cam-galeria"]')
     is_equal(fc.value.element.get_attribute('capture'), 'environment', 'o seletor já pede a câmera de trás do celular')
     fc.value.set_files(f'{SP}/print.jpg'); pg.wait_for_timeout(3500)
-    is_equal(pg.inner_text('.folha-cab h2'), 'Conferir lançamentos', 'a foto escolhida vai direto para a IA')
-    yes(pg.locator('.ia-item').count() > 0, 'com o que a IA leu', pg.locator('.ia-item').count())
+    is_equal(pg.inner_text('.dialog-header h2'), 'Conferir lançamentos', 'a foto escolhida vai direto para a IA')
+    yes(pg.locator('.ai-item').count() > 0, 'com o que a IA leu', pg.locator('.ai-item').count())
     print('ERROS', errors); b.close()

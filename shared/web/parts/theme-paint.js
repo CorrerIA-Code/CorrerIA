@@ -16,5 +16,5 @@ export function renderColor(fill, ink, light = fill === '#FF5A4F' ? '#FF7268' : 
   const r = document.documentElement.style;
   r.setProperty('--accent', fill);
   r.setProperty('--accent-ink', ink);
-  r.setProperty('--accent-claro', light);
+  r.setProperty('--accent-light', light);
 }

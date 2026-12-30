@@ -61,8 +61,8 @@ async def main():
                 check("Troca de óleo" in await txt(notice), f"o aviso diz a manutenção que mudou ({await txt(notice)})")
             await a.evaluate("(e) => e._closeSheet()"); await A.wait_for_timeout(500)
             # o carro novo, com o Outro e o sensor do Home Assistant
-            await a.locator("#carros .add-line").click(); await dialog.locator("#carro-nome").wait_for(); await A.wait_for_timeout(500)
-            await dialog.locator("#carro-nome").fill(f"Solaris {w}")
+            await a.locator("#carros .add-line").click(); await dialog.locator("#car-name").wait_for(); await A.wait_for_timeout(500)
+            await dialog.locator("#car-name").fill(f"Solaris {w}")
             await dialog.get_by_role("radio", name="Outro").click(); await A.wait_for_timeout(200)
             await photo("novo"); await photo("novo-fim", dialog.locator(".sheet-actions"))
             if n == 0:

@@ -44,16 +44,16 @@ async def main():
               const a = document.createElement('section'); a.className = 'panel'; a.innerHTML = '<p>sem cabeçalho</p>'; v.appendChild(a);
               const b = document.createElement('section'); b.className = 'panel'; b.innerHTML = '<div class="sec-head"><h2>Sem chave</h2></div>'; v.appendChild(b);
               const c = document.createElement('section'); c.className = 'panel'; c.setAttribute('aria-labelledby', 'secExemplo'); c.innerHTML = '<div class="sec-head"><h3>Com chave</h3></div><p>corpo</p>'; v.appendChild(c);
-              T.appliesFolds(); r.push(a.classList.contains('dobra'), b.classList.contains('dobra'), c.classList.contains('dobra'));
+              T.appliesFolds(); r.push(a.classList.contains('fold'), b.classList.contains('fold'), c.classList.contains('fold'));
               const h = c.querySelector('.sec-head'), bt = h.querySelector(':scope > h3 > button.fold-btn'); r.push(bt.textContent + ' ' + bt.getAttribute('aria-expanded'));
-              bt.click(); r.push(c.classList.contains('fechada')); h.click(); r.push(c.classList.contains('fechada'));
+              bt.click(); r.push(c.classList.contains('folded')); h.click(); r.push(c.classList.contains('folded'));
               T.appliesFolds(); r.push(h.querySelectorAll('.fold-btn').length);
               a.remove(); b.remove(); c.remove(); return r; }""")
             check(r == [False, False, True, "Com chave true", True, False, 1], f"o abrir e fechar das seções: pelo botão de dentro do título e pelo cabeçalho todo ({r})")
 
             # -- o cupom do resumo das ofertas
-            r = await pg.evaluate("""() => { const T = ECO_T, c = T.CAT; T.CAT = T.D.categorias[0]; T.renderSummary(); const a = [document.getElementById('sumCupom').textContent, document.getElementById('sumCupomS').textContent];
-              T.CAT.cupons = T.CAT.cupons.filter((x) => x.codigo !== 'VERDE10'); T.renderSummary(); a.push(document.getElementById('sumCupom').textContent, document.getElementById('sumCupomS').textContent);
+            r = await pg.evaluate("""() => { const T = ECO_T, c = T.CAT; T.CAT = T.D.categorias[0]; T.renderSummary(); const a = [document.getElementById('sum-coupon').textContent, document.getElementById('sum-coupon-s').textContent];
+              T.CAT.cupons = T.CAT.cupons.filter((x) => x.codigo !== 'VERDE10'); T.renderSummary(); a.push(document.getElementById('sum-coupon').textContent, document.getElementById('sum-coupon-s').textContent);
               T.CAT = c; return a; }""")
             check(r[0] == "VERDE10" and "dez por cento em frutas" in r[1], f"o cupom de maior valor, em texto ({r[:2]})")
             check(r[2] == "AZUL5" and "R$ 5 de desconto" in r[3], f"o cupom em reais ({r[2:]})")

@@ -12,9 +12,9 @@ REPO = Path(__file__).resolve().parent.parent
 PREVIEW = os.environ.get("MEMORIA_PREVIEW_URL") or (REPO / "preview" / "memoria-preview.html").as_uri()
 SHOTS = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("MEMORIA_SHOTS", Path(tempfile.gettempdir()) / "memoria-shots"))
 SHOTS.mkdir(parents=True, exist_ok=True)
-KIDS = "(g) => [...g.children].flatMap(c => c.classList.contains('cfg-junto') ? [...c.children] : [c]).filter(c => !c.classList.contains('sr'))"
-MEASURE_JS = """(el) => { const KIDS = """ + KIDS + """; const g = el.renderRoot.querySelector('.config-page .cfg-pares'); if (!g) return null;
-  const cs = KIDS(g).filter(c => c.getClientRects().length).map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('fechada')})), linhas = {};
+KIDS = "(g) => [...g.children].flatMap(c => c.classList.contains('cfg-together') ? [...c.children] : [c]).filter(c => !c.classList.contains('sr'))"
+MEASURE_JS = """(el) => { const KIDS = """ + KIDS + """; const g = el.renderRoot.querySelector('.config-page .cfg-pairs'); if (!g) return null;
+  const cs = KIDS(g).filter(c => c.getClientRects().length).map(c => ({r: c.getBoundingClientRect(), f: c.classList.contains('folded')})), linhas = {};
   cs.forEach(c => (linhas[Math.round(c.r.top)] ||= []).push(c));
   const ls = Object.values(linhas);
   // duas colunas, no máximo dois por linha, os dois abertos de uma linha terminando juntos e alguma linha com dois
@@ -22,7 +22,7 @@ MEASURE_JS = """(el) => { const KIDS = """ + KIDS + """; const g = el.renderRoot
     ls.every(l => l.length < 2 || l.some(c => c.f) || Math.abs(l[0].r.bottom - l[1].r.bottom) <= 1), ls.some(l => l.length === 2)]; }"""
 
 # nenhum botão sai do cartão dele (o Criar backup passava da borda do cartão de meia largura)
-OUT_MARK = """(el) => { const g = el.renderRoot.querySelector('.config-page .cfg-pares'), fora = [];
+OUT_MARK = """(el) => { const g = el.renderRoot.querySelector('.config-page .cfg-pairs'), fora = [];
   for (const p of g.querySelectorAll('.panel')) { const r = p.getBoundingClientRect(); if (!r.width) continue;
     for (const b of p.querySelectorAll('.btn')) { const q = b.getBoundingClientRect();
       if (q.width && (q.left < r.left - 1 || q.right > r.right + 1)) fora.push((b.textContent || '').trim()); } }
@@ -71,39 +71,39 @@ with sync_playwright() as p:
     a.evaluate("(el) => el._go('/config/opcoes')")
     pg.wait_for_timeout(900)
     # procurando, um cartão sozinho usa a largura toda
-    a.locator("#busca-config, input[data-busca='config']").first.fill("planilha")
+    a.locator("#search-config, input[data-busca='config']").first.fill("planilha")
     pg.wait_for_timeout(900)
-    wid = a.evaluate("(el) => { const KIDS = " + KIDS + "; const g = el.renderRoot.querySelector('.config-page .cfg-pares'), c = KIDS(g).find(c => c.getClientRects().length); return [g.classList.contains('mos-um'), Math.round(c.getBoundingClientRect().width), Math.round(g.getBoundingClientRect().width)]; }")
+    wid = a.evaluate("(el) => { const KIDS = " + KIDS + "; const g = el.renderRoot.querySelector('.config-page .cfg-pairs'), c = KIDS(g).find(c => c.getClientRects().length); return [g.classList.contains('mosaic-one'), Math.round(c.getBoundingClientRect().width), Math.round(g.getBoundingClientRect().width)]; }")
     check(wid[0] and abs(wid[1] - wid[2]) <= 1, f"computer: a search with one card, the whole width ({wid})")
     # nada encontrado: a frase aparece, e some com a busca limpa
-    a.locator("#busca-config").fill("xyzw")
+    a.locator("#search-config").fill("xyzw")
     pg.wait_for_timeout(500)
-    before = a.evaluate("(el) => el.renderRoot.querySelector('#config-nada').hidden")
-    a.locator("#busca-config").fill("")
+    before = a.evaluate("(el) => el.renderRoot.querySelector('#config-nothing').hidden")
+    a.locator("#search-config").fill("")
     pg.wait_for_timeout(500)
-    after = a.evaluate("(el) => el.renderRoot.querySelector('#config-nada').hidden")
+    after = a.evaluate("(el) => el.renderRoot.querySelector('#config-nothing').hidden")
     check(before is False and after is True, f"nothing found: the phrase shows, and goes away when the search is cleared ({before}, {after})")
     # os dados não abriram (o data-notice.js): o cartão na largura toda em cima dos outros, os botões que guardariam uma casa
     # vazia desligados, a faixa em toda tela e, no Agora, só o cartão com o Ver backups; resolvido, tudo volta
     a.evaluate("(el) => { el._go('/config/dados'); el._dataChanged({voltou: '', nao_abriu: true, falha: ''}); }")
     pg.wait_for_timeout(900)
-    r = a.evaluate("""(el) => { const g = el.renderRoot.querySelector('.config-page .cfg-pares'), c = g.querySelector('.dados-aviso');
+    r = a.evaluate("""(el) => { const g = el.renderRoot.querySelector('.config-page .cfg-pairs'), c = g.querySelector('.data-notice');
       return [Math.round(c.getBoundingClientRect().width - g.getBoundingClientRect().width), [...g.querySelectorAll('#dados .btn:disabled')].map(b => b.textContent.trim()).join(', '),
         el.renderRoot.querySelector('.offline').textContent.trim()]; }""")
     check(r == [0, "Baixar CSV, Baixar JSON, Baixar ZIP, Baixar banco de dados, Criar backup", "O que você mudar agora não fica guardado: os dados não abriram."], f"the data did not open: the card, the buttons off and the band ({r})")
     a.evaluate("(el) => el._go('')")
     pg.wait_for_timeout(900)
-    r = a.evaluate("(el) => [[...el.renderRoot.querySelectorAll('main .page > *')].map(x => x.classList[0]), Math.round(el.renderRoot.querySelector('.dados-aviso .btn').getBoundingClientRect().height)]")
+    r = a.evaluate("(el) => [[...el.renderRoot.querySelectorAll('main .page > *')].map(x => x.classList[0]), Math.round(el.renderRoot.querySelector('.data-notice .btn').getBoundingClientRect().height)]")
     check(r[0][-1] == "panel" and len(r[0]) == 2 and r[1] == 50, f"the data did not open: Agora only with the card ({r})")
     a.evaluate("(el) => el._dataChanged(null)")
     pg.wait_for_timeout(600)
-    r = a.evaluate("(el) => [el.renderRoot.querySelectorAll('.dados-aviso, .offline').length, el.renderRoot.querySelectorAll('main .page > *').length]")
+    r = a.evaluate("(el) => [el.renderRoot.querySelectorAll('.data-notice, .offline').length, el.renderRoot.querySelectorAll('main .page > *').length]")
     check(r[0] == 0 and r[1] > 1, f"solved: no card, no band, the Agora of always ({r})")
     # Quem não administra o Home Assistant (o Beto) não vê o que importa, restaura ou apaga tudo; o que fica continua em linhas de dois, o Criar
     # backup na largura do botão sozinho e o último cartão na largura toda
     a.evaluate("(el) => { el._manages = () => false; el._go('/config/dados'); }")
     pg.wait_for_timeout(900)
-    BETO = """(el) => { const g = el.renderRoot.querySelector('.config-page .cfg-pares'), ps = [...g.querySelectorAll('.panel')].filter(p => p.getClientRects().length);
+    BETO = """(el) => { const g = el.renderRoot.querySelector('.config-page .cfg-pairs'), ps = [...g.querySelectorAll('.panel')].filter(p => p.getClientRects().length);
       const L = (x) => Math.round(x.getBoundingClientRect().width), bs = [...g.querySelectorAll('.btn')].filter(x => x.getClientRects().length);
       return [ps.map(p => p.querySelector('h2, h3').textContent.trim()).join(', '), bs.map(x => x.textContent.trim()).join(', '), L(ps.at(-1)) === L(g), new Set(bs.map(L)).size]; }"""
     SO = ["Exportar, Backup na pasta share, Apagados, Onde ficam os dados", "Baixar CSV, Baixar JSON, Baixar ZIP, Criar backup, Ver apagados"]
@@ -112,14 +112,14 @@ with sync_playwright() as p:
     pg.screenshot(path=str(SHOTS / "config-colunas-beto.png"), full_page=True)
     findings = {}
     for search_term in ("importar", "versões anteriores", "apagar tudo", "ver backups", "começar do zero"):
-        a.locator("#busca-config").fill(search_term)
+        a.locator("#search-config").fill(search_term)
         pg.wait_for_timeout(400)
         findings[search_term] = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.config-page .panel')].filter(p => p.getClientRects().length).map(p => p.querySelector('h2, h3').textContent.trim()).filter(t => ['Importar', 'Versões anteriores', 'Começar do zero'].includes(t))")
     check(not any(findings.values()), f"and Procurar does not find those cards ({findings})")
-    a.locator("#busca-config").fill("")
+    a.locator("#search-config").fill("")
     a.evaluate("(el) => el._dataChanged({voltou: '', nao_abriu: true, falha: ''})")
     pg.wait_for_timeout(600)
-    r = a.evaluate("(el) => { const c = el.renderRoot.querySelector('.config-page .dados-aviso'); return [c.textContent.includes('Quem administra pode restaurar uma versão.'), c.querySelectorAll('.btn').length]; }")
+    r = a.evaluate("(el) => { const c = el.renderRoot.querySelector('.config-page .data-notice'); return [c.textContent.includes('Quem administra pode restaurar uma versão.'), c.querySelectorAll('.btn').length]; }")
     check(r == [True, 0], f"the data did not open: who can solve it, with no button ({r})")
     pg.set_viewport_size({"width": 390, "height": 844})
     a.evaluate("(el) => el._dataChanged(null)")

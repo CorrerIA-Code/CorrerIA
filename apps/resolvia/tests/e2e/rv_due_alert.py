@@ -90,12 +90,12 @@ async def main():
                 check((await ss.locator(".ss-head b").inner_text()).strip() == "Horário do aviso" and len(opts) == 48 and opts[15] == "07:30" and not any("M" in o for o in opts), f"{tag}: the sheet of the app, every half an hour, no AM/PM ({opts[:2]}…)")
                 check(await ss.locator(".ss-opt.on").inner_text() == "08:00", f"{tag}: 08:00 marked")
                 # A long list has the Procurar; on the phone, the keyboard opens only with the tap on it
-                search = ss.locator(".ss-busca input")
+                search = ss.locator(".ss-search input")
                 check(await search.count() == 1 and await search.get_attribute("placeholder") == "Procurar" and await search.get_attribute("aria-label") == "Procurar em Horário do aviso" and not await search.evaluate("(b) => document.activeElement === b"), f"{tag}: the Procurar, the keyboard closed")
                 await search.tap(); await search.fill("07:3")
                 vis = [x.strip() for x in await ss.locator(".ss-opt:not([hidden])").all_inner_texts()]
                 check(vis == ["07:30"], f"{tag}: the Procurar filters ({vis})")
-                await ss.locator(".ss-limpa").tap(); await pg.wait_for_timeout(150)
+                await ss.locator(".ss-clear").tap(); await pg.wait_for_timeout(150)
                 check(await ss.locator(".ss-opt:not([hidden])").count() == 48 and await search.input_value() == "" and await search.evaluate("(b) => document.activeElement === b"), f"{tag}: the X clears it, the field still in use")
                 await pg.screenshot(path=f"{SP}/shots/rvda-horarios.png")
                 await ss.locator(".ss-opt", has_text="07:30").click(); await pg.wait_for_timeout(800)

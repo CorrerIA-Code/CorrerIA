@@ -121,8 +121,8 @@ function appDialog({ url, app, rotulo: label, fim: onEnd, semResposta: noRespons
     finalizeThen(entry, () => { onEnd(wasSaved, name, error); after(); });
   };
   entry = openDialog({
-    cls: "modal rv-quadro", label: label,
-    html: html`<div class="rv-espera" aria-hidden="true">${ic("hourglass")}<span>Abrindo o ${app}…</span></div><iframe title="${label}" src="${url}"></iframe>`,
+    cls: "modal rv-board", label: label,
+    html: html`<div class="rv-waiting" aria-hidden="true">${ic("hourglass")}<span>Abrindo o ${app}…</span></div><iframe title="${label}" src="${url}"></iframe>`,
     // fechar por aqui é pedir à janela do outro app (ela fecha e avisa); antes do pronto, fecha direto
     guard: () => { if (!est.pronto || est.fim) return true; board.contentWindow.postMessage({ novo: "fechar" }, location.origin); return false; },
     onClose: () => { est.fim = true; window.removeEventListener("message", listen); clearTimeout(duration); clearInterval(measures); },
@@ -133,7 +133,7 @@ function appDialog({ url, app, rotulo: label, fim: onEnd, semResposta: noRespons
     if (e.source !== board.contentWindow || e.origin !== location.origin || !e.data || typeof e.data.novo !== "string") return;
     if (e.data.novo === "pronto") {
       est.pronto = true;
-      entry.dlg.classList.add("pronto");
+      entry.dlg.classList.add("ready");
       try { board.focus(); } catch { /* ok */ }
       measure();
       clearInterval(measures);
@@ -155,15 +155,15 @@ export function openNewTask(it) {
         <form class="dlg-b" data-tn><div class="form">
           <p class="muted" style="margin:0">${it.name}</p>
           <div class="field"><label for="tn-nome">${oti("edit")}Tarefa</label><textarea id="tn-nome" class="input grow" rows="1" name="tarefa" aria-required="true" maxlength="255" placeholder="Ex.: Trocar o filtro" autocomplete="off"></textarea></div>
-          <div class="field dobravel"><span class="lbl" id="tn-l-lista">${oti("checks")}Lista</span>
-            <div class="chips grid" role="radiogroup" aria-labelledby="tn-l-lista" data-slot="tn-listas"><p class="muted">Carregando…</p></div></div>
-          <div class="field dobravel" data-tn-prazo hidden><span class="lbl" id="tn-l-prazo">${oti("calendar")}Prazo</span>
-            <div class="chips grid" role="radiogroup" aria-labelledby="tn-l-prazo">${DUE_DATES.map(([v, t], k) => html`<label class="chip" ?data-outra=${v === "outra"}><input type="radio" name="prazo" value="${v}" .checked=${live(k === 0)}>${v === "outra" ? html`${ic("calendar", "sm")}<span data-outra-l>${t}</span>` : html`${ic(DUE_DATE_IC[v] || "calendar", "sm")}<span>${t}</span>`}</label>`)}</div>
+          <div class="field foldable"><span class="lbl" id="tn-l-list">${oti("checks")}Lista</span>
+            <div class="chips grid" role="radiogroup" aria-labelledby="tn-l-list" data-slot="tn-listas"><p class="muted">Carregando…</p></div></div>
+          <div class="field foldable" data-tn-prazo hidden><span class="lbl" id="tn-l-deadline">${oti("calendar")}Prazo</span>
+            <div class="chips grid" role="radiogroup" aria-labelledby="tn-l-deadline">${DUE_DATES.map(([v, t], k) => html`<label class="chip" ?data-other=${v === "outra"}><input type="radio" name="prazo" value="${v}" .checked=${live(k === 0)}>${v === "outra" ? html`${ic("calendar", "sm")}<span data-outra-l>${t}</span>` : html`${ic(DUE_DATE_IC[v] || "calendar", "sm")}<span>${t}</span>`}</label>`)}</div>
             <div data-tn-cal hidden></div>
 </div>
           <div class="formerr" data-err hidden></div>
         </div></form>
-        <div class="dlg-f"><button type="button" class="btn outro" data-outro disabled>${ic("plus")}Adicionar e abrir outro</button><button class="btn primary" data-ok disabled>${ic("plus")}Adicionar</button></div></div>`,
+        <div class="dlg-f"><button type="button" class="btn other" data-outro disabled>${ic("plus")}Adicionar e abrir outro</button><button class="btn primary" data-ok disabled>${ic("plus")}Adicionar</button></div></div>`,
   });
   // O Adicionar e abrir outro também aqui
   const form = $("[data-tn]", entry.dlg), err = $("[data-err]", entry.dlg), ok = $("[data-ok]", entry.dlg), otherBtn = $("[data-outro]", entry.dlg);
@@ -184,7 +184,7 @@ export function openNewTask(it) {
   // Outra data: o mês abre embaixo; escolhido o dia, ele fica no botão e o mês fecha (tocar de novo reabre)
   const cal = calendarCal($("[data-tn-cal]", entry.dlg), { aoEscolher: (d) => { $("[data-outra-l]", entry.dlg).textContent = shortDate(d); err.hidden = true; } });
   $("[data-tn-prazo] .chips", entry.dlg).addEventListener("change", (e) => { if (e.target.name === "prazo") { if (e.target.value === "outra") cal.abrir(); else cal.fechar(); } err.hidden = true; });
-  $("[data-outra]", entry.dlg).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !cal.aberto && cal.valor) cal.abrir(); });
+  $("[data-other]", entry.dlg).addEventListener("click", (e) => { if (e.target.matches("input") && e.target.checked && !cal.aberto && cal.valor) cal.abrir(); });
   form.tarefa.addEventListener("input", () => { err.hidden = true; });
   cursorNo(form.tarefa);
   // o outro adiciona e deixa a janela aberta, limpa, com a mesma lista e o mesmo prazo

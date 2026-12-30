@@ -7,52 +7,52 @@
 <title>CorrerIA</title>
 <style>
   :root { color-scheme: light dark;
-    --texto: var(--color-text-primary, light-dark(#141413, #faf9f5)); --cinza: var(--color-text-secondary, light-dark(#3d3d3a, #c2c0b6));
-    --linha: var(--color-border-tertiary, light-dark(rgba(31,30,29,.15), rgba(222,220,209,.15)));
-    --borda: var(--color-border-primary, light-dark(rgba(31,30,29,.4), rgba(222,220,209,.4)));
-    --mal: var(--color-text-danger, light-dark(#7f2c28, #ee8884)); --foco: var(--color-ring-primary, light-dark(rgba(20,20,19,.7), rgba(250,249,245,.7))); }
+    --text-tone: var(--color-text-primary, light-dark(#141413, #faf9f5)); --gray: var(--color-text-secondary, light-dark(#3d3d3a, #c2c0b6));
+    --rule-line: var(--color-border-tertiary, light-dark(rgba(31,30,29,.15), rgba(222,220,209,.15)));
+    --border: var(--color-border-primary, light-dark(rgba(31,30,29,.4), rgba(222,220,209,.4)));
+    --mal: var(--color-text-danger, light-dark(#7f2c28, #ee8884)); --focus: var(--color-ring-primary, light-dark(rgba(20,20,19,.7), rgba(250,249,245,.7))); }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: transparent; color: var(--texto); font: 400 16px/1.4 var(--font-sans, system-ui, sans-serif); -webkit-text-size-adjust: 100%; }
-  #tela { padding: 12px 14px; }
+  html, body { margin: 0; background: transparent; color: var(--text-tone); font: 400 16px/1.4 var(--font-sans, system-ui, sans-serif); -webkit-text-size-adjust: 100%; }
+  #screen { padding: 12px 14px; }
   header { display: flex; align-items: center; gap: 8px; }
   header > div { flex: 1; min-width: 0; }
   h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
-  #falta { color: var(--cinza); font-size: 15px; font-variant-numeric: tabular-nums; }
-  h2 { margin: 18px 0 2px; font-size: 14px; line-height: 1.3; font-weight: 500; color: var(--cinza); }
+  #missing { color: var(--gray); font-size: 15px; font-variant-numeric: tabular-nums; }
+  h2 { margin: 18px 0 2px; font-size: 14px; line-height: 1.3; font-weight: 500; color: var(--gray); }
   ul { list-style: none; margin: 0; padding: 0; }
-  li + li { border-top: 1px solid var(--linha); }
+  li + li { border-top: 1px solid var(--rule-line); }
   button { font: inherit; color: inherit; background: none; border: 0; margin: 0; cursor: pointer; }
-  button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 8px; }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
   .item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 0; text-align: left; }
-  .bola { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--borda); border-radius: 50%; }
-  .bola.sem { visibility: hidden; }
-  .bola svg { display: none; }
-  .feito .bola { background: #1a7f37; border-color: #1a7f37; color: #fff; }
-  .feito .bola svg { display: block; }
-  .diz { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .diz span, .diz small { display: block; }
-  .diz small { font-size: 14px; color: var(--cinza); }
-  .valor { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .feito .diz span, .feito .valor { text-decoration: line-through; color: var(--cinza); }
-  .atrasado:not(.feito) small, .erro { color: var(--mal); }
-  .erro { margin: 0 0 8px 38px; font-size: 14px; }
-  .mais { display: block; width: 100%; min-height: 50px; margin-top: 8px; border: 1.5px solid var(--borda); border-radius: 12px; font-size: 15px; font-weight: 500; }
-  #de-novo { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--cinza); }
-  .indo svg { animation: gira 1s linear infinite; }
-  .aviso { margin: 12px 0 0; font-size: 14px; color: var(--cinza); }
-  @keyframes gira { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .indo svg { animation: none; } }
+  .ball { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--border); border-radius: 50%; }
+  .ball.no { visibility: hidden; }
+  .ball svg { display: none; }
+  .completed .ball { background: #1a7f37; border-color: #1a7f37; color: #fff; }
+  .completed .ball svg { display: block; }
+  .says { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .says span, .says small { display: block; }
+  .says small { font-size: 14px; color: var(--gray); }
+  .value { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .completed .says span, .completed .value { text-decoration: line-through; color: var(--gray); }
+  .atrasado:not(.completed) small, .error { color: var(--mal); }
+  .error { margin: 0 0 8px 38px; font-size: 14px; }
+  .more-screen { display: block; width: 100%; min-height: 50px; margin-top: 8px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 15px; font-weight: 500; }
+  #from-new { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--gray); }
+  .going svg { animation: rotate 1s linear infinite; }
+  .notice { margin: 12px 0 0; font-size: 14px; color: var(--gray); }
+  @keyframes rotate { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .going svg { animation: none; } }
 </style>
 </head>
 <body>
-<main id="tela"><p class="aviso" role="status">Abrindo…</p></main>
+<main id="screen"><p class="notice" role="status">Abrindo…</p></main>
 <script>
 (() => {
   'use strict';
   // o desenho dos ícones: Lucide (licença ISC)
   const IC = { check: 'M20 6 9 17l-5-5', gira: 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5' };
   const STALE = 5 * 60 * 1000;  // uma conversa reaberta depois disso pede os dados de novo
-  const home = document.getElementById('tela'), waits = new Map(), markedItems = new Map(), openItems = new Set();
+  const home = document.getElementById('screen'), waits = new Map(), markedItems = new Map(), openItems = new Set();
   let nxt = 1, d = null, can = {}, isGoing = false, messageLeft = '';
 
   // ---- a conversa com o Claude: JSON-RPC pelo postMessage (ui/initialize, tools/call…)
@@ -149,15 +149,15 @@
 
   function row(i, ball) {
     const brand = i.feito ? i.desliga : i.liga;
-    const e = el(brand || i.indo ? 'button' : 'div', `item${i.feito ? ' feito' : ''}${i.tom ? ' ' + i.tom : ''}`, ball ? el('span', i.info ? 'bola sem' : 'bola', ic('check')) : null,
-      el('span', 'diz', el('span', '', i.nome), i.detalhe ? el('small', '', i.detalhe) : null), i.valor_txt ? el('span', 'valor', i.valor_txt) : null);
+    const e = el(brand || i.indo ? 'button' : 'div', `item${i.feito ? ' completed' : ''}${i.tom ? ' ' + i.tom : ''}`, ball ? el('span', i.info ? 'ball no' : 'ball', ic('check')) : null,
+      el('span', 'says', el('span', '', i.nome), i.detalhe ? el('small', '', i.detalhe) : null), i.valor_txt ? el('span', 'value', i.valor_txt) : null);
     if (brand || i.indo) {
       Object.assign(e, { type: 'button', onclick: () => plays(i) });
       e.setAttribute('role', 'checkbox');
       e.setAttribute('aria-checked', String(!!i.feito));
       e.dataset.k = JSON.stringify(i.liga || i.desliga);
     }
-    return el('li', '', e, i.erro ? Object.assign(el('p', 'erro', i.erro), { role: 'alert' }) : null);
+    return el('li', '', e, i.erro ? Object.assign(el('p', 'error', i.erro), { role: 'alert' }) : null);
   }
 
   function summary() {
@@ -168,21 +168,21 @@
 
   function paint() {
     const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
-    if (!d) { home.replaceChildren(Object.assign(el('p', 'aviso', messageLeft || 'Abrindo…'), { role: 'status' })); return; }
+    if (!d) { home.replaceChildren(Object.assign(el('p', 'notice', messageLeft || 'Abrindo…'), { role: 'status' })); return; }
     const missing = el('div', '', summary());
-    missing.id = 'falta';
-    const newItem = Object.assign(el('button', isGoing ? 'indo' : '', ic('gira')), { type: 'button', id: 'de-novo', title: 'Atualizar', onclick: again });
+    missing.id = 'missing';
+    const newItem = Object.assign(el('button', isGoing ? 'going' : '', ic('gira')), { type: 'button', id: 'from-new', title: 'Atualizar', onclick: again });
     newItem.setAttribute('aria-label', 'Atualizar');
     newItem.dataset.k = 'de-novo';
     const body = d.grupos.flatMap(g => {
       const allItems = openItems.has(g.titulo) || g.itens.length <= g.mostra + 1, itemList = allItems ? g.itens : g.itens.slice(0, g.mostra), rest = g.itens.length - itemList.length;
       const ball = g.itens.some(i => i.liga || i.desliga);  // em Só ver ninguém tem o círculo, e os nomes ficam alinhados
       return [el('h2', '', g.titulo), el('ul', '', ...itemList.map(i => row(i, ball))),
-        rest ? Object.assign(el('button', 'mais', `Mostrar os outros ${rest}`), { type: 'button', onclick: () => { openItems.add(g.titulo); paint(); } }) : null];
+        rest ? Object.assign(el('button', 'more-screen', `Mostrar os outros ${rest}`), { type: 'button', onclick: () => { openItems.add(g.titulo); paint(); } }) : null];
     });
-    const notices = [...(d.avisos || []), messageLeft].filter(Boolean).map(t => Object.assign(el('p', 'aviso', t), { role: 'status' }));
+    const notices = [...(d.avisos || []), messageLeft].filter(Boolean).map(t => Object.assign(el('p', 'notice', t), { role: 'status' }));
     home.replaceChildren(el('header', '', el('div', '', el('h1', '', d.titulo), missing), newItem), ...body.filter(Boolean),
-      ...(d.grupos.length || !d.vazio ? [] : [el('p', 'aviso', d.vazio)]), ...notices);
+      ...(d.grupos.length || !d.vazio ? [] : [el('p', 'notice', d.vazio)]), ...notices);
     if (focus) { const f = [...home.querySelectorAll('[data-k]')].find(x => x.dataset.k === focus); if (f) f.focus({ preventScroll: true }); }
   }
 

@@ -208,7 +208,7 @@ export const settingsStyles = css`
   /* Nas linhas de dois das Configurações o cartão tem meia largura; os dois botões dividem a linha até 280 px cada, sem sair do cartão, e o Baixar
      de cada formato fica à direita da linha */
   @media (min-width: 1000px) {    /* O último cartão, sozinho na linha, usa a largura toda (como no MemorIA) */
-    .cfg-pares:not(.config-tudo) > #dados > .panel:nth-last-child(1 of .panel):nth-child(odd of .panel:not(.dados-aviso)) {
+    .cfg-pairs:not(.config-everything) > #dados > .panel:nth-last-child(1 of .panel):nth-child(odd of .panel:not(.data-notice)) {
       grid-column: 1 / -1;
     }
   }
@@ -280,7 +280,7 @@ export const settingsStyles = css`
   .side-link[aria-current="page"] .i {
     color: var(--rv-accent-ink);
   }
-  .side-dobra .i {
+  .side-fold .i {
     width: 20px;
     height: 20px;
   }
@@ -293,11 +293,11 @@ export const settingsStyles = css`
       max-height: 86%;
       margin: auto;
       border-radius: 24px;
-      --pe-baixo: 22px; /* no meio da tela, longe da borda do aparelho (o tablet deitado) */
+      --footer-bottom: 22px; /* no meio da tela, longe da borda do aparelho (o tablet deitado) */
       animation-name: rv-pop;
     }
     /* As janelas de adicionar e de editar com o dobro da largura (até 1280 px), 24 px de folga de cada lado */
-    .sheet.larga {
+    .sheet.is-wide {
       max-width: min(1280px, calc(100vw - var(--rv-side-w) - 48px));
     }
     /* a wide sheet: the import tiles stop being squares */
@@ -307,14 +307,14 @@ export const settingsStyles = css`
     }
   }
   /* Dentro do CorrerIA, com a Conversa aberta ao lado (fixada ou não), a janela no meio do lugar livre à esquerda dela e da folha das Anotações
-     embaixo dela, nunca embaixo (o _chatLado do wall-panel.js põe o chat-lado e o --chat-livre); a janela larga com a largura desse lugar. Sem a
+     embaixo dela, nunca embaixo (o _chatLado do wall-panel.js põe o chat-lado e o --chat-free); a janela larga com a largura desse lugar. Sem a
      Conversa, como sempre. */
   :host([chat-lado]) .sheet {
     left: 0;
-    right: var(--chat-livre, 0px);
+    right: var(--chat-free, 0px);
   }
-  :host([chat-lado]) .sheet.larga {
-    max-width: min(1280px, calc(100vw - var(--chat-livre, 0px) - 48px));
+  :host([chat-lado]) .sheet.is-wide {
+    max-width: min(1280px, calc(100vw - var(--chat-free, 0px) - 48px));
   }
 
   /* CronologIA on the computer: the small month and the calendars of the sidebar */
@@ -339,7 +339,7 @@ export const settingsStyles = css`
     font-weight: 600;
   }
   /* O Hoje do mês da barra (só longe de hoje), na cor do app, sem caixa */
-  .sm-hoje {
+  .sm-today {
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -355,7 +355,7 @@ export const settingsStyles = css`
     font-weight: 600;
     cursor: pointer;
   }
-  .sm-hoje .i {
+  .sm-today .i {
     width: 15px;
     height: 15px;
   }
@@ -530,143 +530,143 @@ export const settingsStyles = css`
     }
     /* No computador também, cada seção é um cartão (antes, as seções ficavam soltas na página) */
     /* Calendário: the top line goes across the page, so the actions sit at the top right, above the arrows */
-    .cal-mes-box {
+    .cal-month-box {
       flex: 1;
     }
-    /* Os cartões do Agora numa grade de duas colunas, em mosaico (o _mosaico põe a .mosaico e o --mos de cada um: as linhas de 2 px que ele ocupa);
+    /* Os cartões do Agora numa grade de duas colunas, em mosaico (o _mosaico põe a .mosaic e o --mosaic de cada um: as linhas de 2 px que ele ocupa);
        a Rotina da casa na largura toda */
-    .now-grade {
+    .now-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0 18px;
       align-items: start;
     }
-    .now-grade > * {
+    .now-grid > * {
       min-width: 0;
     }
     /* O dense põe no vão antes de um cartão na largura toda o primeiro dos seguintes que cabe nele */
-    .now-grade.mosaico {
+    .now-grid.mosaic {
       grid-auto-rows: 2px;
       grid-auto-flow: row dense;
       row-gap: 0;
       align-items: stretch;
     }
-    .now-grade.mosaico > * {
+    .now-grid.mosaic > * {
       margin: 0 0 18px;
-      grid-row-end: span var(--mos, 1);
+      grid-row-end: span var(--mosaic, 1);
     }
-    .now-grade.mosaico.medindo > *,
-    .now-grade.mosaico > .fechada {
+    .now-grid.mosaic.measuring > *,
+    .now-grid.mosaic > .folded {
       align-self: start;
     }
-    /* Os fechados com a altura do mais alto deles (o --fechada-h do _mosaico), com o título no meio */
-    .now-grade.mosaico:not(.medindo) > .fechada {
-      min-height: var(--fechada-h, 0);
+    /* Os fechados com a altura do mais alto deles (o --folded-h do _mosaico), com o título no meio */
+    .now-grid.mosaic:not(.measuring) > .folded {
+      min-height: var(--folded-h, 0);
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
     /* Os cartões do Relatório no mesmo mosaico do Agora (o _mosaicoDe) */
-    .rep-grade {
+    .rep-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0 18px;
       align-items: start;
     }
-    .rep-grade > * {
+    .rep-grid > * {
       min-width: 0;
     }
-    .rep-grade > .g-full {
+    .rep-grid > .g-full {
       grid-column: 1 / -1;
     }
-    .rep-grade.mosaico {
+    .rep-grid.mosaic {
       grid-auto-rows: 2px;
       grid-auto-flow: row dense;
       row-gap: 0;
       align-items: stretch;
     }
-    .rep-grade.mosaico > * {
+    .rep-grid.mosaic > * {
       margin: 0 0 18px;
-      grid-row-end: span var(--mos, 1);
+      grid-row-end: span var(--mosaic, 1);
     }
-    .rep-grade.mosaico.medindo > *,
-    .rep-grade.mosaico > .fechada {
+    .rep-grid.mosaic.measuring > *,
+    .rep-grid.mosaic > .folded {
       align-self: start;
     }
-    .rep-grade.mosaico:not(.medindo) > .fechada {
-      min-height: var(--fechada-h, 0);
+    .rep-grid.mosaic:not(.measuring) > .folded {
+      min-height: var(--folded-h, 0);
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
-    .now-grade > .panel.chores {
+    .now-grid > .panel.chores {
       grid-column: 1 / -1;
     }
     /* as rotinas e as manutenções em duas colunas, com a linha fina em pé entre elas; o título, a escolha de quem e o
        Concluídas na largura do cartão */
-    .now-grade .panel.chores {
+    .now-grid .panel.chores {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 0;
       align-content: start;
     }
-    .now-grade .panel.chores > :not(.chore):not(.maint) {
+    .now-grid .panel.chores > :not(.chore):not(.maint) {
       grid-column: 1 / -1;
     }
-    .now-grade .panel.chores > .chore:nth-child(odd of .chore:not(.done)),
-    .now-grade .panel.chores > .chore.done:nth-child(odd of .chore.done),
-    .now-grade .panel.chores > .maint:nth-child(odd of .maint) {
+    .now-grid .panel.chores > .chore:nth-child(odd of .chore:not(.done)),
+    .now-grid .panel.chores > .chore.done:nth-child(odd of .chore.done),
+    .now-grid .panel.chores > .maint:nth-child(odd of .maint) {
       box-shadow: inset -1px 0 0 var(--rv-line);
       margin-right: 0;
     }
     /* Um cartão só (ou sozinho entre dois largos), na largura toda; os Remédios de hoje com as doses em duas colunas; o nome de cada pessoa, o aviso
        dos atrasados e o resto na largura do cartão */
-    .now-grade.solo > :not(.folhinha):not(.home-resumo),
-    .now-grade > .larga {
+    .now-grid.solo > :not(.calendar-leaf):not(.home-summary),
+    .now-grid > .is-wide {
       grid-column: 1 / -1;
     }
-    .now-grade.solo .panel.meds,
-    .now-grade > .panel.meds.larga {
+    .now-grid.solo .panel.meds,
+    .now-grid > .panel.meds.is-wide {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 12px;
       align-items: start;
     }
-    .now-grade.solo .panel.meds > :not(.dose),
-    .now-grade > .panel.meds.larga > :not(.dose) {
+    .now-grid.solo .panel.meds > :not(.dose),
+    .now-grid > .panel.meds.is-wide > :not(.dose) {
       grid-column: 1 / -1;
     }
     /* O Procurar numa linha só dele, com o mesmo vão dos cartões embaixo */
-    .now-page > .now-busca {
+    .now-page > .now-search {
       margin-bottom: 18px;
     }
     /* Os Avisos do GerencIA também, o título na largura do cartão; sempre no computador, como a Rotina da casa, os Avisos e as Tarefas na largura
        toda, as linhas em duas colunas e a linha fina em pé entre elas (as sem prazo, .sem, depois do título delas, começam de novo na esquerda) */
-    .now-grade > .panel.gavisos,
-    .now-grade > .panel.todos {
+    .now-grid > .panel.gerencia-notices,
+    .now-grid > .panel.everyone {
       grid-column: 1 / -1;
     }
-    .now-grade .panel.gavisos,
-    .now-grade .panel.todos {
+    .now-grid .panel.gerencia-notices,
+    .now-grid .panel.everyone {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 0;
       align-content: start;
     }
-    .now-grade .panel.gavisos > :not(.bill),
-    .now-grade .panel.todos > :not(.chore) {
+    .now-grid .panel.gerencia-notices > :not(.bill),
+    .now-grid .panel.everyone > :not(.chore) {
       grid-column: 1 / -1;
     }
     /* A linha em pé dos avisos era o box-shadow do aviso, que tem os cantos redondos e a margem: saía em pedaços curvos. Agora é um traço reto, do
        lado de fora do aviso da esquerda, que cobre também a margem de cima e de baixo: uma linha só, de cima até o fim */
-    .now-grade .panel.gavisos > .bill {
+    .now-grid .panel.gerencia-notices > .bill {
       position: relative;
     }
-    .now-grade .panel.gavisos > .bill:nth-child(odd of .bill) {
+    .now-grid .panel.gerencia-notices > .bill:nth-child(odd of .bill) {
       margin-right: 0;
       padding-right: 20px;
     }
-    .now-grade .panel.gavisos > .bill:nth-child(odd of .bill)::after {
+    .now-grid .panel.gerencia-notices > .bill:nth-child(odd of .bill)::after {
       content: "";
       position: absolute;
       top: -2px;
@@ -675,18 +675,18 @@ export const settingsStyles = css`
       width: 1px;
       background: var(--rv-line);
     }
-    .now-grade .panel.todos > .chore:not(.sem):nth-child(odd of .chore:not(.sem)),
-    .now-grade .panel.todos > .chore.sem:nth-child(odd of .chore.sem) {
+    .now-grid .panel.everyone > .chore:not(.sem):nth-child(odd of .chore:not(.sem)),
+    .now-grid .panel.everyone > .chore.sem:nth-child(odd of .chore.sem) {
       box-shadow: inset -1px 0 0 var(--rv-line);
     }
     /* A linha deitada entre uma linha e outra (a de cima de cada tarefa, menos as duas primeiras de cada parte) */
-    .now-grade .panel.todos > .chore {
+    .now-grid .panel.everyone > .chore {
       border-top: 1px solid var(--rv-line);
       padding-top: 6px;
       padding-bottom: 6px;
     }
-    .now-grade .panel.todos > .chore:not(.sem):nth-child(-n + 2 of .chore:not(.sem)),
-    .now-grade .panel.todos > .chore.sem:nth-child(-n + 2 of .chore.sem) {
+    .now-grid .panel.everyone > .chore:not(.sem):nth-child(-n + 2 of .chore:not(.sem)),
+    .now-grid .panel.everyone > .chore.sem:nth-child(-n + 2 of .chore.sem) {
       border-top: 0;
     }
   }

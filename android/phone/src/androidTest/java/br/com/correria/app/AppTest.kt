@@ -80,7 +80,7 @@ class AppTest : PhoneTestBase() {
         // o relógio: aqui não há nenhum, e a tela diz
         waitForJs("!!document.querySelector('#relogio [data-ligar]')")
         js("(document.querySelector('#relogio [data-ligar]').click(), true)")
-        waitForJs("document.querySelector('#relogio .erro').textContent === '${WatchLink.NO_WATCH}'", 60_000)
+        waitForJs("document.querySelector('#relogio .error').textContent === '${WatchLink.NO_WATCH}'", 60_000)
         js("(document.querySelector('#celular [data-app=endereco]').click(), true)")
         find(By.desc("Cancelar")).click()
         waitForJs("location.pathname === '/correria/-/conta'")

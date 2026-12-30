@@ -101,16 +101,16 @@ class TestEmptyValues(Screen):
 
     def test_cota_e_custo(self):
         self.open_(base(bancos=BANKS))
-        quota = "(h => [(/api-cota (erro|aviso)/.exec(h) || [])[1] || '', (/api-cota-v\">([^<]*)/.exec(h) || [])[1] || '', (/restam [^<]*/.exec(h) || [])[0] || ''])(T.brapiQuotaHtml(a))"
-        for c, waits in ((None, ["", "", ""]), ({"limite": 100}, ["", "0 de 100 consultas", "restam 100"]), ({"limite": 100, "usadas": 75}, ["aviso", "75 de 100 consultas", "restam 25"]),
-                          ({"limite": 100, "usadas": 95}, ["erro", "95 de 100 consultas", "restam 5"]), ({"limite": 100, "usadas": 10, "restam": 0}, ["erro", "10 de 100 consultas", "restam 0"]),
+        quota = "(h => [(/api-quota (error|notice)/.exec(h) || [])[1] || '', (/api-quota-v\">([^<]*)/.exec(h) || [])[1] || '', (/restam [^<]*/.exec(h) || [])[0] || ''])(T.brapiQuotaHtml(a))"
+        for c, waits in ((None, ["", "", ""]), ({"limite": 100}, ["", "0 de 100 consultas", "restam 100"]), ({"limite": 100, "usadas": 75}, ["notice", "75 de 100 consultas", "restam 25"]),
+                          ({"limite": 100, "usadas": 95}, ["error", "95 de 100 consultas", "restam 5"]), ({"limite": 100, "usadas": 10, "restam": 0}, ["error", "10 de 100 consultas", "restam 0"]),
                           ({"limite": "?", "usadas": "?", "restam": "?"}, ["", "", ""]), ({"limite": None, "usadas": 7}, ["", "7 consultas", ""]), ({"limite": None, "usadas": 1}, ["", "1 consulta", ""]),
-                          ({"limite": 1000, "usadas": 940, "restam": 60, "renova": "2027-01-21T10:00:00"}, ["erro", "940 de 1.000 consultas", "restam 60 até 21/01/2027"])):
+                          ({"limite": 1000, "usadas": 940, "restam": 60, "renova": "2027-01-21T10:00:00"}, ["error", "940 de 1.000 consultas", "restam 60 até 21/01/2027"])):
             with self.subTest(cota=c):
                 self.assertEqual(self.js(quota, c), waits)
         self.checks(
             ("T.monthCost({})", ""),
-            ("(h => [h.includes('menos de 1 centavo'), h.includes('uso-custo'), h.includes('uso-agrupar')])(T.monthCost({ today: { custo_usd: .005 }, month: { custo_usd: 2 } }))", [True, False, False]),
+            ("(h => [h.includes('menos de 1 centavo'), h.includes('usage-cost'), h.includes('usage-grouping')])(T.monthCost({ today: { custo_usd: .005 }, month: { custo_usd: 2 } }))", [True, False, False]),
             ("[T.aiUsageCardG(null), T.aiUsageCardG({ month: { custo_usd: 2 } })]", ["", ""]),
         )
         kinds = [["caixa", {"usd": 2, "ias": {"claude": {}, "outra": {"usd": .5}}}], ["novo-tipo", {"tokens": 10}], ["vazio", {}]]
@@ -132,13 +132,13 @@ class TestEmptyValues(Screen):
             with self.subTest(lote=batch):
                 self.js("(T.S.loteBen = { lote: { andando: true } }, T.batchArrived({ lote: a, achados: {} }), true)", batch)
                 self.assertEqual(self.text("#toast"), notice)
-        block = "(T.S.loteBen = { lote: a }, (h => [(/giro mini[^>]*><.span><span>([^<]*)/.exec(h) || [])[1] || '', (/style=\"width:([^\"]*)/.exec(h) || [])[1] || '', h.split(' disabled').length - 1])(T.batchBlock('cartoes')))"
+        block = "(T.S.loteBen = { lote: a }, (h => [(/turnover mini[^>]*><.span><span>([^<]*)/.exec(h) || [])[1] || '', (/style=\"width:([^\"]*)/.exec(h) || [])[1] || '', h.split(' disabled').length - 1])(T.batchBlock('cartoes')))"
         advances = {"andando": True, "grupo": "cartoes", "total": 0, "feitos": 0, "atual": ""}
         self.assertEqual(self.js(block, advances), ["Começando… 0 de 0", "0.0%", 2])
         self.assertEqual(self.js(block, dict(advances, grupo="todos", total=4, feitos=1, atual="Banco Azul · Ana")), ["Procurando Banco Azul · Ana… 1 de 4", "25.0%", 2])
         self.assertEqual(self.js(block, dict(advances, grupo="contas")), ["", "", 2], "o de outro grupo: só espera")
         self.assertEqual(self.js(block, None), ["", "", 0])
-        finds = "(T.S.loteBen = { achados: a.achados }, (h => [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('.achado-row .ben-t span')].map(e => e.textContent))(T.findsHtml(a.grupo)))"
+        finds = "(T.S.loteBen = { achados: a.achados }, (h => [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('.finding-row .benefit-t span')].map(e => e.textContent))(T.findsHtml(a.grupo)))"
         findings = {"conta:k-ana": {}, "conta:k-beto": {"beneficios": [{}], "oportunidades": [{}, {}], "proximo": {"nivel": "Black"}}, "conta:nao-existe": {"beneficios": [{}]}}
         self.assertEqual(self.js(finds, {"achados": findings, "grupo": "cartoes"}), ["Achou nada", "Achou 1 benefício e 2 oportunidades e o próximo nível"])
         self.assertEqual(self.js(finds, {"achados": findings, "grupo": "metas"}), ["Achou 1 benefício e 2 oportunidades e o próximo nível"], "no Para ganhar mais, só com oportunidade ou próximo nível")

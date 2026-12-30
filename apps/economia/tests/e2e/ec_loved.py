@@ -15,7 +15,7 @@ LOVED = {MILK: {"nome": "Leite Rex Integral", "porque": "Não talha no café", "
           COFFEE: {"nome": "Café Zeta", "porque": "O cheiro", "redes": []}}
 
 LOVED_ONE = """(k) => { const li = [...document.querySelectorAll('#wish li.item')].find(l => l.querySelector('.i-prod').textContent === k);
-  return li ? [...li.querySelectorAll('.i-amado')].map(p => p.textContent.replace(/\\u00a0/g, ' ')) : null; }"""
+  return li ? [...li.querySelectorAll('.i-loved')].map(p => p.textContent.replace(/\\u00a0/g, ' ')) : null; }"""
 
 
 async def main():
@@ -37,13 +37,13 @@ async def main():
         check(coffee == ["Vocês amam Café Zeta: O cheiro"], f"sem uma loja com o amado: só o coração ({coffee})")
         other = next(p for p in ITEM_LIST if p not in LOVED)
         check(await pg.evaluate(LOVED_ONE, other) == [], "o item sem amado: nada")
-        check(await pg.evaluate("() => getComputedStyle(document.querySelector('.i-amado svg')).fill") != "none", "o coração cheio")
+        check(await pg.evaluate("() => getComputedStyle(document.querySelector('.i-loved svg')).fill") != "none", "o coração cheio")
         await pg.evaluate("(k) => [...document.querySelectorAll('#wish li.item')].find(l => l.querySelector('.i-prod').textContent === k).scrollIntoView()", MILK)
         await shot(pg, "amados-cartao")
         # a lista resumida: o coração ao lado do nome
-        await pg.click('#visLista [data-vis="resumida"]')
+        await pg.click('#vis-list [data-vis="resumida"]')
         await waits(pg, "() => document.querySelector('#wish li.mini')")
-        n = await pg.evaluate("() => [...document.querySelectorAll('#wish li.mini')].filter(l => l.querySelector('.i-mini-amado')).length")
+        n = await pg.evaluate("() => [...document.querySelectorAll('#wish li.mini')].filter(l => l.querySelector('.i-mini-loved')).length")
         check(n == 3, f"resumida: o coração nos 3 amados ({n})")
         await shot(pg, "amados-resumida")
         await b.close()

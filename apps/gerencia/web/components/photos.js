@@ -51,21 +51,21 @@ export function rendText(ix, rate) {
 // Observação do lançamento e do investimento: o título com o ícone e a seta no fim, como os campos que fecham; fechada, a primeira linha ao lado
 export function obsButton(f, action) {
   const t = String(f.obs || '').trim().split('\n')[0];
-  return html`<button class="abre ttl${f.obsAberta ? ' on' : ''}" data-a="${action}" aria-expanded="${!!f.obsAberta}">${ic(fieldIcon('Observação'), 'ic-s campo-ic')}<span>Observação</span>${!f.obsAberta && t ? html`<span class="fl-val">· ${t}</span>` : ''}</button>`;
+  return html`<button class="opener ttl${f.obsAberta ? ' on' : ''}" data-a="${action}" aria-expanded="${!!f.obsAberta}">${ic(fieldIcon('Observação'), 'ic-s field-ic')}<span>Observação</span>${!f.obsAberta && t ? html`<span class="fl-val">· ${t}</span>` : ''}</button>`;
 }
 
 /* --------- imagens no formulário de investimento */
 // Imagens guardadas com o investimento: só guardar, sem IA (como combinado). Quem lê com IA é o Ler com IA do Adicionar.
 export function photosFormHTML() {
   const photos = F.fotos || [];
-  return html`<div class="campo dobra-c" data-dobra="inv-fotos"><div class="lbl">Imagens guardadas${photos.length ? html`<span class="fl-val">· ${plural(photos.length, 'imagem', 'imagens')}</span>` : ''}</div><div class="fotos">
-    ${photos.map(n => html`<div class="foto"><img src="${photoSrc(n)}" alt="Imagem do investimento" width="96" height="96" loading="lazy" decoding="async" data-a="foto-ver" data-v="${n}">
-      <button class="foto-x" data-a="f-foto-rm" data-v="${n}" aria-label="Tirar foto da lista">${ic('x', 'ic-s')}</button></div>`)}
-    <button class="foto add" data-a="f-foto-add">${ic('camera')}<span>Guardar</span></button></div>
-    <div class="ajuda">Comprovante, print ou extrato.</div></div>`;
+  return html`<div class="form-field fold-c" data-fold="inv-fotos"><div class="lbl">Imagens guardadas${photos.length ? html`<span class="fl-val">· ${plural(photos.length, 'imagem', 'imagens')}</span>` : ''}</div><div class="photos">
+    ${photos.map(n => html`<div class="picture"><img src="${photoSrc(n)}" alt="Imagem do investimento" width="96" height="96" loading="lazy" decoding="async" data-a="foto-ver" data-v="${n}">
+      <button class="photo-x" data-a="f-foto-rm" data-v="${n}" aria-label="Tirar foto da lista">${ic('x', 'ic-s')}</button></div>`)}
+    <button class="picture add" data-a="f-foto-add">${ic('camera')}<span>Guardar</span></button></div>
+    <div class="help-text">Comprovante, print ou extrato.</div></div>`;
 }
 export function viewPhoto(n) {
-  openSheet(() => ({ titulo: 'Imagem', corpo: html`<img class="foto-grande" src="${photoSrc(n)}" alt="Imagem do investimento" decoding="async" fetchpriority="high">` }), null, true);
+  openSheet(() => ({ titulo: 'Imagem', corpo: html`<img class="photo-large" src="${photoSrc(n)}" alt="Imagem do investimento" decoding="async" fetchpriority="high">` }), null, true);
 }
 export function bankByName(name, d = S.d) {
   const n = noAccent(name);

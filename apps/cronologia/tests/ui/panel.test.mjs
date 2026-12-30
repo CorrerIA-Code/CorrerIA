@@ -346,31 +346,31 @@ describe("the panel on the screen", () => {
     const i = (s) => t.indexOf(s);
     assert.ok(i("Tarefas do dia") < i("Atrasadas") && i("Atrasadas") < i("Tarde") && i("Tarde") < i("Noite") && i("Noite") < i("Qualquer hora") && i("Qualquer hora") < i("Contas a pagar"));
     assert.ok(i("Depois") < i("Placar") && i("Placar") < i("Tarefas do dia"), "the placar at the bottom of the left column");
-    assert.ok(h.indexOf("placar-agora") < h.indexOf("pn-col pn-day") && h.indexOf("pn-split-h") < h.indexOf("placar-agora"), "after the divider of the left column");
+    assert.ok(h.indexOf("placar-agora") < h.indexOf("wall-col wall-day") && h.indexOf("wall-split-h") < h.indexOf("placar-agora"), "after the divider of the left column");
     assert.match(t, /até 18:00 · faltam 40 min/);
     assert.match(t, /Conta de luz · R\$\s*245,90/);
     assert.match(t, /GerencIA/);
     assert.doesNotMatch(t, /Aluguel|Sem prazo|Caixa d'água|Varrer|Ômega 3/);
-    assert.match(h, /class="full-cols pn-cols three"/);
-    assert.ok(h.indexOf("pn-day") < h.indexOf("full-memo"), "the sheet on the right");
+    assert.match(h, /class="full-cols wall-cols three"/);
+    assert.ok(h.indexOf("wall-day") < h.indexOf("full-memo"), "the sheet on the right");
   });
   it("1.149.0: the Procurar left the Tarefas do dia for the top of the panel; with something written, the list under it", () => {
     const app = new App();
     app._home = { ...app._home, catalog: [{ kind: "rotina", summary: "Regar a horta", next: "2026-12-12", time: "", cal: "calendar.casa", uid: "h1", who: "Ana" }] };
     const h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html;
-    assert.doesNotMatch(h, /pn-busca/, "no field in the Tarefas do dia");
+    assert.doesNotMatch(h, /wall-search/, "no field in the Tarefas do dia");
     assert.match(text(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })), /Tarefas do dia[\s\S]*Atrasadas/);
     // the field: «Procurar», the lupa; the X only with something written; the list only while it is in use
     let field = render(app._pnSearchField()).html;
-    assert.match(field, /<form class="pn-busca\s+" role="search"/);
-    assert.match(field, /id="pn-busca-q" type="search"[^>]*placeholder="Procurar"/);
+    assert.match(field, /<form class="wall-search\s+" role="search"/);
+    assert.match(field, /id="wall-search-q" type="search"[^>]*placeholder="Procurar"/);
     assert.match(field, /aria-label="Procurar na tela: compromissos, rotinas, remédios, contas, tarefas, anotações e deméritos"/);
-    assert.doesNotMatch(field, /pn-busca-x|class="pn-achados"/);
+    assert.doesNotMatch(field, /wall-search-x|class="wall-findings"/);
     app._pnBusca = "h";
     field = render(app._pnSearchField()).html;
-    assert.match(field, /class="pn-busca tem"/);
-    assert.match(field, /class="pn-busca-x" tabindex="-1" aria-label="Limpar a busca"/);
-    assert.doesNotMatch(field, /class="pn-achados"/, "out of the field: the list closed, the text kept");
+    assert.match(field, /class="wall-search has"/);
+    assert.match(field, /class="wall-search-x" tabindex="-1" aria-label="Limpar a busca"/);
+    assert.doesNotMatch(field, /class="wall-findings"/, "out of the field: the list closed, the text kept");
     app._pnBuscaAberta = true;
     assert.match(text(app._pnSearchField()), /Escreva mais uma letra/);
     assert.match(render(app._pnSearchField()).html, /aria-expanded="true"/);
@@ -381,7 +381,7 @@ describe("the panel on the screen", () => {
     // A frase e o Limpar de toda busca (o SEARCH_NOTHING), sem uma lista vazia para o leitor de tela
     const nothingVal = render(app._pnSearchField()).html;
     assert.match(text(app._pnSearchField()), /Nada com esse nome\. Tente outra palavra\. Limpar/);
-    assert.doesNotMatch(nothingVal, /role="listbox"|data-resultados/);
+    assert.doesNotMatch(nothingVal, /role="listbox"|data-results/);
   });
   it("1.149.0: the found ones of every kind, each with when, and a tap opens its sheet", () => {
     const app = new App();
@@ -447,9 +447,9 @@ describe("the panel on the screen", () => {
     assert.equal(app._pnBuscaAberta, true, "back in the field: it opens again");
     let prevented = 0;
     form.on.submit({ preventDefault: () => prevented++ });
-    const itemList = controls(app._pnSearchField()).find((c) => c.tag === "div" && /pn-achados/.test(c.attrs));
+    const itemList = controls(app._pnSearchField()).find((c) => c.tag === "div" && /wall-findings/.test(c.attrs));
     itemList.on.pointerdown({ preventDefault: () => prevented++ });
-    const found = controls(app._pnSearchField()).find((c) => c.tag === "button" && /class="pn-ach /.test(c.attrs));
+    const found = controls(app._pnSearchField()).find((c) => c.tag === "button" && /class="wall-finding /.test(c.attrs));
     found.on.pointerdown({ preventDefault: () => prevented++ });
     assert.equal(prevented, 3, "the Enter stays, and a tap on the list keeps the focus in the field");
     click(app._pnSearchField(), "Limpar a busca");
@@ -511,44 +511,44 @@ describe("the panel on the screen", () => {
   });
   it("Acontecendo agora: big, with the live dot and how much of the appointment went by (1.97.0)", () => {
     const h = render(view()).html;
-    assert.match(h, /class="pn-now varios" role="group" aria-label="Acontecendo agora"/, "1.221.0: the Plantão and the Magnésio at the same time, a lower line each");
+    assert.match(h, /class="wall-now several" role="group" aria-label="Acontecendo agora"/, "1.221.0: the Plantão and the Magnésio at the same time, a lower line each");
     const app = new App();
-    assert.match(render(app._pnNow({ current: app._planPanel(EVENTS).current.slice(0, 1) }, new Date(NOW))).html, /class="pn-now" role="group" aria-label="Acontecendo agora"/, "only one: big");
+    assert.match(render(app._pnNow({ current: app._planPanel(EVENTS).current.slice(0, 1) }, new Date(NOW))).html, /class="wall-now" role="group" aria-label="Acontecendo agora"/, "only one: big");
     assert.match(h, /<span class="overline">Acontecendo agora<\/span><small>2<\/small>/, "1.221.0: how many at the same time, as in the groups of the Tarefas do dia (in a low screen the list scrolls)");
     assert.match(render(app._pnNow({ current: app._planPanel(EVENTS).current.slice(0, 1) }, new Date(NOW))).html, /<span class="overline">Acontecendo agora<\/span>\s*<\/div>/, "one: no number");
-    assert.match(h, /class="pn-now-badge"/, "the big round icon (1.99.0)");
-    assert.match(h, /class="pn-went" aria-hidden="true"><i style="width:53%"/, "Plantão 16:00–18:30 at 17:20: 53%");
-    assert.equal((h.match(/class="pn-went"/g) || []).length, 1, "only the appointment (not the dose)");
+    assert.match(h, /class="wall-now-badge"/, "the big round icon (1.99.0)");
+    assert.match(h, /class="wall-went" aria-hidden="true"><i style="width:53%"/, "Plantão 16:00–18:30 at 17:20: 53%");
+    assert.equal((h.match(/class="wall-went"/g) || []).length, 1, "only the appointment (not the dose)");
   });
   it("inside the CorrerIA, its Conversa open takes the place of the sheet; closed, the sheet is back (1.97.0)", () => {
     const app = new App();
     app._embedChat = true;
     app._conv = { aberta: true };
     let h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: html`<div class="panel memo">Folha</div>` })).html;
-    assert.match(h, /class="full-cols pn-cols three"/);
-    assert.match(h, /class="pn-chat-slot" id="lugar-conversa"/);
+    assert.match(h, /class="full-cols wall-cols three"/);
+    assert.match(h, /class="wall-chat-slot" id="place-conversation"/);
     assert.doesNotMatch(h, /full-memo|Folha/, "the sheet hidden");
-    assert.ok(h.indexOf("pn-day") < h.indexOf("pn-chat-slot"), "in the place of the sheet");
+    assert.ok(h.indexOf("wall-day") < h.indexOf("wall-chat-slot"), "in the place of the sheet");
     h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html;
-    assert.match(h, /pn-cols three[\s\S]*pn-chat-slot/, "no sheet: the Conversa as the third column");
+    assert.match(h, /wall-cols three[\s\S]*wall-chat-slot/, "no sheet: the Conversa as the third column");
     app._conv = { aberta: false };
     h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: html`<div class="panel memo">Folha</div>` })).html;
     assert.match(h, /full-memo/);
-    assert.doesNotMatch(h, /pn-chat-slot/);
+    assert.doesNotMatch(h, /wall-chat-slot/);
   });
   it("inside the CorrerIA, its Quadro de sensores at the bottom of the left column (1.121.0)", () => {
     const app = new App();
     app._embedChat = true;
     let h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html;
-    assert.doesNotMatch(h, /pn-quadro/, "nothing sent: no card");
+    assert.doesNotMatch(h, /wall-board/, "nothing sent: no card");
     app._board = cleanBoard({ titulo: "Rede", n: 2, de: 3, linhas: [{ nome: "Agora", valor: "1,35 kW", destaque: true }, { nome: "Uso do CPU", valor: "20%" }] });
     h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html;
-    assert.match(h, /class="panel pn-quadro" id="quadro" role="group" aria-label="Rede"/);
+    assert.match(h, /class="panel wall-board" id="quadro" role="group" aria-label="Rede"/);
     assert.match(text(h), /Rede[\s\S]*2 de 3[\s\S]*Agora[\s\S]*1,35 kW[\s\S]*Uso do CPU[\s\S]*20%/);
     assert.match(h, /<div class="big">/, "the total in evidence");
-    assert.ok(h.indexOf("pn-quadro") < h.indexOf("pn-col pn-day"), "in the left column, after Depois");
+    assert.ok(h.indexOf("wall-board") < h.indexOf("wall-col wall-day"), "in the left column, after Depois");
     app._embedChat = false;
-    assert.doesNotMatch(render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html, /pn-quadro/, "only inside the CorrerIA");
+    assert.doesNotMatch(render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html, /wall-board/, "only inside the CorrerIA");
   });
   it("1.142.0: the parts of a line (the Clima da casa of the CorrerIA 1.71.0) with the icons of the temperature and the humidity", () => {
     const app = new App();
@@ -558,8 +558,8 @@ describe("the panel on the screen", () => {
     assert.deepEqual(app._board.linhas[0].partes, [{ ic: "temperatura", texto: "24,9 °C" }, { ic: "umidade", texto: "66%" }], "only the kinds it knows");
     assert.equal(app._board.linhas[1].partes, undefined, "no parts: the valor");
     const h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html;
-    assert.equal((h.match(/class="pn-qd-p"/g) || []).length, 2);
-    assert.match(h, /class="i pn-qd-ic"[\s\S]*?24,9 °C[\s\S]*?class="i pn-qd-ic"[\s\S]*?66%/);
+    assert.equal((h.match(/class="wall-board-tile-p"/g) || []).length, 2);
+    assert.match(h, /class="i wall-board-tile-ic"[\s\S]*?24,9 °C[\s\S]*?class="i wall-board-tile-ic"[\s\S]*?66%/);
     assert.match(text(h), /Sala[\s\S]*23 °C/);
     assert.equal(PART_IC.temperatura, "thermometer");
     assert.equal(PART_IC.umidade, "droplet");
@@ -576,10 +576,10 @@ describe("the panel on the screen", () => {
     assert.deepEqual(air.linhas[2].cartao, { grande: "24°" }, "an icon it doesn't know: out (the one of the quadro instead)");
     app._board = air;
     let h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html;
-    assert.match(h, /class="pn-card-resumo"><span>Ligados<\/span><b>2 de 3<\/b>/, "the summary on top");
-    assert.match(h, /class="pn-cards" style="--c:2"/);
-    assert.match(h, /class="pn-card ic-frio\s*"[\s\S]*?Ar do quarto[\s\S]*?class="pn-card-g">23°[\s\S]*?class="pn-card-t">esfriando[\s\S]*?class="pn-card-p">agora 25°/);
-    assert.match(h, /class="pn-card ic-ligado\s*"[\s\S]*?Ar da sala/, "without its icon: the one of the quadro");
+    assert.match(h, /class="wall-card-summary"><span>Ligados<\/span><b>2 de 3<\/b>/, "the summary on top");
+    assert.match(h, /class="wall-cards" style="--c:2"/);
+    assert.match(h, /class="wall-card ic-frio\s*"[\s\S]*?Ar do quarto[\s\S]*?class="wall-card-g">23°[\s\S]*?class="wall-card-t">esfriando[\s\S]*?class="wall-card-p">agora 25°/);
+    assert.match(h, /class="wall-card ic-ligado\s*"[\s\S]*?Ar da sala/, "without its icon: the one of the quadro");
     assert.equal(CARD_IC.frio, "snowflake");
     assert.equal(CARD_IC.horas, "clock-3", "1.186.0: o Horas do mês do CorrerIA 1.117.0");
     // A nota por lançar, a novidade para ler e o recall do InventarIA, que o CorrerIA 1.159.1 manda nas linhas
@@ -592,7 +592,7 @@ describe("the panel on the screen", () => {
     // the lines of always, in 2 columns; a short valor is the big one in a card
     app._board = cleanBoard({ titulo: "Luzes", colunas: 2, linhas: [{ nome: "Luz da sala", valor: "Sala" }, { nome: "Luz do quarto", valor: "Quarto" }] });
     h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html;
-    assert.match(h, /class="pn-qd cols" style="--c:2"/);
+    assert.match(h, /class="wall-board-tile cols" style="--c:2"/);
     assert.equal(cleanBoard({ titulo: "X", colunas: 5, estilo: "animado", linhas: [{ nome: "a", valor: "1" }] }).estilo, undefined, "a style it doesn't know: the lines");
   });
   it("1.165.0: the own design of each ready quadro of the CorrerIA (estilo proprio, vis)", () => {
@@ -624,11 +624,11 @@ describe("the panel on the screen", () => {
       { nome: "Sala", valor: "23 °C · 60%", partes: [{ ic: "temperatura", texto: "23 °C" }, { ic: "umidade", texto: "60%" }] },
       { nome: "Quarto", valor: "21 °C", cartao: { grande: "21°", pequeno: "seco" } },
     ] });
-    assert.match(h, /class="panel pn-quadro pn-vis"/);
-    assert.match(h, /class="pn-vnum" style="--k:\d+"/);
-    assert.match(h, /class="pn-vn pn-vn-hero" style="--k:\d+"[\s\S]*?Média[\s\S]*?class="pn-vn-g">23 °C/);
-    assert.match(h, /Sala<\/span><\/span><b class="pn-vn-g">23 °C<\/b><small>60%<\/small>/);
-    assert.match(h, /Quarto<\/span><\/span><b class="pn-vn-g">21°<\/b><small>seco<\/small>/);
+    assert.match(h, /class="panel wall-board pn-vis"/);
+    assert.match(h, /class="wall-vnum" style="--k:\d+"/);
+    assert.match(h, /class="wall-vn wall-vn-hero" style="--k:\d+"[\s\S]*?Média[\s\S]*?class="wall-vn-g">23 °C/);
+    assert.match(h, /Sala<\/span><\/span><b class="wall-vn-g">23 °C<\/b><small>60%<\/small>/);
+    assert.match(h, /Quarto<\/span><\/span><b class="wall-vn-g">21°<\/b><small>seco<\/small>/);
     // barras: how much each one, the late one in red
     h = draws({ titulo: "Gastos do mês", estilo: "proprio", vis: "barras", linhas: [
       { nome: "Total", valor: "R$ 300", destaque: true },
@@ -636,37 +636,37 @@ describe("the panel on the screen", () => {
       { nome: "Farmácia", valor: "R$ 100", n: 100, tom: "atrasado" },
       { nome: "Sem número", valor: "R$ 0" },
     ] });
-    assert.match(h, /class="pn-vh"><span>Total<\/span><b>R\$ 300<\/b>/);
+    assert.match(h, /class="wall-vh"><span>Total<\/span><b>R\$ 300<\/b>/);
     assert.match(h, /Mercado<\/span><b>R\$ 200<\/b><\/span><small>3 compras<\/small>[\s\S]*?width:100%/);
     assert.match(h, /class="atrasado"[\s\S]*?var\(--rv-late\);width:50%/);
-    assert.doesNotMatch(h.split("Sem número")[1].split("</li>")[0], /pn-vb-t/, "without the number, no bar");
+    assert.doesNotMatch(h.split("Sem número")[1].split("</li>")[0], /wall-vb-t/, "without the number, no bar");
     // estado: a dot per device; the alert and the ok
     h = draws({ titulo: "Aberturas", estilo: "proprio", vis: "estado", ic: "porta", linhas: [
       { nome: "Abertas", valor: "1 aberta", destaque: true },
       { nome: "Porta da frente", valor: "aberta" },
       { nome: "Janela", valor: "fechada", tom: "hoje" },
     ] });
-    assert.match(h, /class="pn-vh alerta"><span>Abertas/);
-    assert.match(h, /class="alerta"><i class="pn-vdot"[\s\S]*?Porta da frente/);
-    assert.match(h, /class="ok"><i class="pn-vdot"[\s\S]*?Janela/);
+    assert.match(h, /class="wall-vh warning"><span>Abertas/);
+    assert.match(h, /class="warning"><i class="wall-vdot"[\s\S]*?Porta da frente/);
+    assert.match(h, /class="ok"><i class="wall-vdot"[\s\S]*?Janela/);
     h = draws({ titulo: "Segurança", estilo: "proprio", vis: "estado", linhas: [{ nome: "Tudo", valor: "tudo fechado", destaque: true }] });
-    assert.match(h, /class="pn-vh so"><span>/, "only the summary: with the icon");
-    assert.doesNotMatch(h, /pn-vest/);
+    assert.match(h, /class="wall-vh only"><span>/, "only the summary: with the icon");
+    assert.doesNotMatch(h, /wall-vest/);
     // agenda: the hour on the left, without the «às»
     h = draws({ titulo: "Amanhã", estilo: "proprio", vis: "agenda", linhas: [{ nome: "Reunião inventada", valor: "às 09:00 · Sala" }, { nome: "Sem hora", valor: "" }] });
-    assert.match(h, /class="pn-va-h">09:00<\/span>[\s\S]*?Reunião inventada<\/b><small>Sala<\/small>/);
+    assert.match(h, /class="wall-va-h">09:00<\/span>[\s\S]*?Reunião inventada<\/b><small>Sala<\/small>/);
     // lista: the value on the right only when it is short and a number
     h = draws({ titulo: "Contas", estilo: "proprio", vis: "lista", ic: "conta", linhas: [
       { nome: "Luz", valor: "R$ 120 · vence amanhã" }, { nome: "Água", valor: "em 3 dias" },
     ] });
-    assert.match(h, /Luz<\/b><small>vence amanhã<\/small><\/span><b class="pn-vl-v">R\$ 120<\/b>/);
+    assert.match(h, /Luz<\/b><small>vence amanhã<\/small><\/span><b class="wall-vl-v">R\$ 120<\/b>/);
     assert.match(h, /Água<\/b><small>em 3 dias<\/small><\/span><\/li>/);
     // capas: the color and the initials of each title
     h = draws({ titulo: "Quero ver", estilo: "proprio", vis: "capas", ic: "serie", linhas: [{ nome: "O Filme Inventado", valor: "Filme" }, { nome: "Série B", valor: "" }] });
-    assert.match(h, new RegExp(`class="pn-vcapa\\s*" style="--c:${visColor("O Filme Inventado")}"[\\s\\S]*?<b>FI</b>`));
+    assert.match(h, new RegExp(`class="wall-cover\\s*" style="--c:${visColor("O Filme Inventado")}"[\\s\\S]*?<b>FI</b>`));
     // cartoes: the cards, in the columns of the page
     h = draws({ titulo: "Ar-condicionado", estilo: "proprio", vis: "cartoes", colunas: 1, ic: "ligado", linhas: [{ nome: "Ar do quarto", valor: "23°" }] });
-    assert.match(h, /class="pn-cards" style="--c:1"/);
+    assert.match(h, /class="wall-cards" style="--c:1"/);
   });
   it("os desenhos próprios iguais aos do CorrerIA 1.135.0", () => {
     const app = new App();
@@ -702,31 +702,31 @@ describe("the panel on the screen", () => {
     assert.match(li(h, "Controle"), /var\(--rv-late\);width:8%"><\/i><u style="left:20%">/);
     assert.match(li(h, "Outro"), /width:100%/);
     h = draws({ titulo: "Zeros", estilo: "proprio", vis: "barras", linhas: [{ nome: "Nada", valor: "0", n: 0 }] });
-    assert.doesNotMatch(h, /pn-vb-t/, "tudo zero e sem de: sem escala, sem barra");
+    assert.doesNotMatch(h, /wall-vb-t/, "tudo zero e sem de: sem escala, sem barra");
     // estado: o tom decide; sem ele, as palavras (o alerta, o seguro em verde, o resto na cor do app)
     h = draws({ titulo: "Tocando agora", estilo: "proprio", vis: "estado", ic: "tocando", linhas: [{ nome: "TV da sala", valor: "Jornal da noite · TV aberta", tom: "tocando" }] });
-    assert.match(h, /<li class=""><i class="pn-vdot"[\s\S]*?TV da sala/, "o nome do programa não é alerta");
+    assert.match(h, /<li class=""><i class="wall-vdot"[\s\S]*?TV da sala/, "o nome do programa não é alerta");
     assert.ok(VIS_ALERT.test("TV da sala Jornal da noite · TV aberta"), "sem o tom, seria");
     h = draws({ titulo: "Segurança", estilo: "proprio", vis: "estado", ic: "trava", linhas: [
       { nome: "Porta da frente", valor: "trancada" }, { nome: "Porta dos fundos", valor: "destrancada" }, { nome: "Alarme", valor: "armado" }, { nome: "Alarme 2", valor: "desarmado" },
       { nome: "Pessoas", valor: "todos em casa" }, { nome: "Aspirador", valor: "parado" }, { nome: "Janela", valor: "aberta", tom: "hoje" },
     ] });
-    assert.deepEqual([...h.matchAll(/<li class="([^"]*)"><i class="pn-vdot"/g)].map((m) => m[1]), ["ok", "alerta", "ok", "alerta", "ok", "", "ok"]);
+    assert.deepEqual([...h.matchAll(/<li class="([^"]*)"><i class="wall-vdot"/g)].map((m) => m[1]), ["ok", "warning", "ok", "warning", "ok", "", "ok"]);
     assert.ok(VIS_OK.test("Nenhum") && VIS_OK.test("tudo certo") && !VIS_OK.test("destrancado") && !VIS_OK.test("desarmado") && !VIS_OK.test("Desfechado"));
     // um só: a lista com um, que o CSS põe na largura toda; o resumo sozinho que não é alerta, em verde
     h = draws({ titulo: "Campainha", estilo: "proprio", vis: "estado", linhas: [{ nome: "Campainha", valor: "tocou há 5 min" }] });
     assert.equal((h.match(/<li /g) || []).length, 1);
     const css = ["styles", "cal-styles", "charts", "panel", "panel-cards", "panel-lines", "panel-wide"].map((f) => readFileSync(new URL(`../../frontend/src/styles/${f}.js`, import.meta.url), "utf8")).join("\n");
-    assert.match(css, /\.pn-vest li:only-child \{\s*grid-column: 1 \/ -1;/);
-    assert.match(css, /\.pn-vh\.so:not\(\.alerta\) \{\s*background: color-mix\(in srgb, var\(--rv-ok\) 14%, transparent\);/);
-    assert.match(css, /\.pn-vh\.so:not\(\.alerta\) b,\s*\.pn-vh\.so:not\(\.alerta\) \.i \{\s*color: var\(--rv-ok-ink\);/);
-    assert.match(css, /\.pn-vb-t \{\s*position: relative;/);
-    assert.match(css, /\.pn-vb-t u \{\s*position: absolute;[^}]*width: 3px;[^}]*background: var\(--rv-text\);\s*opacity: 0\.55;/);
-    // nada cortado com «…» nos desenhos próprios (da .pn-vh até as barras das linhas de sempre): o texto quebra entre as palavras
-    const own = css.slice(css.indexOf(".pn-vh {"), css.indexOf(".pn-qd > .pn-qd-bar {"));
+    assert.match(css, /\.wall-vest li:only-child \{\s*grid-column: 1 \/ -1;/);
+    assert.match(css, /\.wall-vh\.only:not\(\.warning\) \{\s*background: color-mix\(in srgb, var\(--rv-ok\) 14%, transparent\);/);
+    assert.match(css, /\.wall-vh\.only:not\(\.warning\) b,\s*\.wall-vh\.only:not\(\.warning\) \.i \{\s*color: var\(--rv-ok-ink\);/);
+    assert.match(css, /\.wall-vb-t \{\s*position: relative;/);
+    assert.match(css, /\.wall-vb-t u \{\s*position: absolute;[^}]*width: 3px;[^}]*background: var\(--rv-text\);\s*opacity: 0\.55;/);
+    // nada cortado com «…» nos desenhos próprios (da .wall-vh até as barras das linhas de sempre): o texto quebra entre as palavras
+    const own = css.slice(css.indexOf(".wall-vh {"), css.indexOf(".wall-board-tile > .wall-board-tile-bar {"));
     assert.ok(own.length > 1000);
     assert.doesNotMatch(own, /ellipsis|line-clamp|nowrap/);
-    assert.match(own, /\.pn-vc-n \{[^}]*overflow-wrap: anywhere;/);
+    assert.match(own, /\.wall-vc-n \{[^}]*overflow-wrap: anywhere;/);
   });
   it("1.124.0: the two blocks of the CorrerIA: the Placar on the left, a list with bars in the middle, the arrows", () => {
     const app = new App();
@@ -741,11 +741,11 @@ describe("the panel on the screen", () => {
       meio: { titulo: "Energia agora", n: 2, de: 2, linhas: [{ nome: "Agora", valor: "1,29 kW", destaque: true, n: 5 }, { nome: "Chuveiro", valor: "1,20 kW", n: 1200 }, { nome: "Geladeira", valor: "92 W", n: 92 }] },
     });
     h = dashboard();
-    const day = h.indexOf("pn-col pn-day");
+    const day = h.indexOf("wall-col wall-day");
     assert.ok(h.indexOf("placar-agora") > 0 && h.indexOf("placar-agora") < day, "the Placar in the left block");
     assert.ok(h.indexOf('id="quadro-meio"') > day, "the energy in the middle block");
     assert.doesNotMatch(h, /placar-x/, "the Placar of always is not drawn again");
-    assert.match(h, /class="pn-qd barras"/);
+    assert.match(h, /class="wall-board-tile bars"/);
     assert.match(h, /width:100%;background:#3CCBDA/, "the biggest, the whole bar, in the first color");
     assert.match(h, /width:8%;background:#FFA23E/, "92 of 1200");
     assert.match(h, /<div class="big"><dt[^>]*>Agora/, "the total without a bar");
@@ -774,15 +774,15 @@ describe("the panel on the screen", () => {
     // a block with nothing now, the Quadro off there (null: the panel of always), a list without numbers (no bars)
     app._blocos = { esquerda: null, meio: null };
     h = dashboard();
-    assert.doesNotMatch(h, /placar-x|placar-agora|pn-quadro/);
+    assert.doesNotMatch(h, /placar-x|placar-agora|wall-board/);
     app._blocos = cleanBlocks(null);
     h = dashboard();
     assert.match(h, /placar-x/);
-    assert.doesNotMatch(h, /pn-quadro/);
+    assert.doesNotMatch(h, /wall-board/);
     app._blocos = cleanBlocks({ esquerda: { titulo: "Rede", linhas: [{ nome: "CPU", valor: "20%" }, { nome: "Porta", valor: "fechada" }] } });
     h = dashboard();
-    assert.match(h, /class="pn-qd"/, "without numbers, no bars");
-    assert.doesNotMatch(h, /pn-qd-t/);
+    assert.match(h, /class="wall-board-tile"/, "without numbers, no bars");
+    assert.doesNotMatch(h, /wall-board-tile-t/);
     assert.equal(app._pnList(null, "esquerda"), nothing);
     assert.equal(app._pnList({ placar: true }, "esquerda"), nothing);
   });
@@ -803,28 +803,28 @@ describe("the panel on the screen", () => {
     app._blocos = cleanBlocks(today);
     assert.equal(app._blocos.nove, true);
     let h = dashboard();
-    const middle = h.indexOf("pn-col nove pn-day");
-    const dir = h.indexOf("pn-col nove  pn-dir") >= 0 ? h.indexOf("pn-col nove  pn-dir") : h.indexOf("pn-dir");
-    assert.ok(h.indexOf("pn-hero") < h.indexOf('id="depois"') && h.indexOf('id="depois"') < h.indexOf('id="quadro-esq_baixo"') && h.indexOf('id="quadro-esq_baixo"') < middle,
+    const middle = h.indexOf("wall-col nine-cols wall-day");
+    const dir = h.indexOf("wall-col nove  pn-dir") >= 0 ? h.indexOf("wall-col nove  pn-dir") : h.indexOf("pn-dir");
+    assert.ok(h.indexOf("wall-hero") < h.indexOf('id="depois"') && h.indexOf('id="depois"') < h.indexOf('id="quadro-esq_baixo"') && h.indexOf('id="quadro-esq_baixo"') < middle,
       "on the left: A seguir, Depois and the list at the bottom");
-    assert.ok(h.indexOf("pn-tasks") > middle && h.indexOf("placar-agora") > h.indexOf("pn-tasks") && h.indexOf("placar-agora") < dir, "in the middle: Tarefas do dia, then the Placar");
+    assert.ok(h.indexOf("wall-tasks") > middle && h.indexOf("placar-agora") > h.indexOf("wall-tasks") && h.indexOf("placar-agora") < dir, "in the middle: Tarefas do dia, then the Placar");
     assert.equal(compact, true, "the Placar compact");
     assert.ok(h.indexOf("full-memo") > dir, "the sheet on the right");
-    assert.match(h, /pn-cols three/);
-    assert.equal((h.match(/pn-split-h/g) || []).length, 2, "the divider over the one at the bottom, where there is something above it");
+    assert.match(h, /wall-cols three/);
+    assert.equal((h.match(/wall-split-h/g) || []).length, 2, "the divider over the one at the bottom, where there is something above it");
     // they go anywhere: Tarefas do dia in the middle of the right; with nothing on the right (no sheet now), two columns
     app._blocos = cleanBlocks({ ...today, meio_cima: null, dir_meio: { fixo: "tarefasdia", titulo: "Tarefas do dia" } });
     h = dashboard();
-    assert.ok(h.indexOf("pn-tasks") > h.indexOf("pn-dir"), "Tarefas do dia on the right");
+    assert.ok(h.indexOf("wall-tasks") > h.indexOf("pn-dir"), "Tarefas do dia on the right");
     app._blocos = cleanBlocks({ ...today, dir_cima: null });
     h = dashboard(nothing);
-    assert.match(h, /pn-cols two/);
+    assert.match(h, /wall-cols two/);
     assert.doesNotMatch(h, /pn-dir/);
     // the Conversa open takes the place of the one on top of the right
     app._conv = { aberta: true };
     app._blocos = cleanBlocks({ ...today, dir_baixo: { titulo: "Rede", linhas: [{ nome: "CPU", valor: "20%" }] } });
     h = dashboard();
-    assert.ok(h.indexOf("lugar-conversa") > h.indexOf("pn-dir") && h.indexOf("lugar-conversa") < h.indexOf('id="quadro-dir_baixo"'));
+    assert.ok(h.indexOf("place-conversation") > h.indexOf("pn-dir") && h.indexOf("place-conversation") < h.indexOf('id="quadro-dir_baixo"'));
     assert.doesNotMatch(h, /full-memo/);
     app._conv = null;
     assert.equal(app._pnSlot("x", null), nothing);
@@ -850,16 +850,16 @@ describe("the panel on the screen", () => {
       return render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing, placar: nothing })).html;
     };
     let h = shows(A);
-    assert.match(h, /class="panel pn-quadro pn-fotos" id="quadro-meio_meio" role="group" aria-label="Fotos"/);
-    assert.equal((h.match(/class="pn-ft/g) || []).length, 1, "the first: nothing under it");
+    assert.match(h, /class="panel wall-board wall-photos" id="quadro-meio_meio" role="group" aria-label="Fotos"/);
+    assert.equal((h.match(/class="wall-ft/g) || []).length, 1, "the first: nothing under it");
     assert.equal(h.split(A).length - 1, 2, "the photo and its blurred copy around it");
     assert.doesNotMatch(h, /Próxima lista/, "the only list of the block: no arrows");
     h = shows(A, 2);
-    assert.equal((h.match(/class="pn-ft/g) || []).length, 1, "the same photo again: nothing changes");
+    assert.equal((h.match(/class="wall-ft/g) || []).length, 1, "the same photo again: nothing changes");
     assert.match(h, /Próxima lista/);
     h = shows(B);
     assert.ok(h.indexOf(A) < h.indexOf(B), "the one of before, under the new one");
-    assert.match(h, /class="pn-ft entra"[^>]*>\s*<img[^>]*class="fundo"[^>]*src="\/correria/, "only the new one comes in");
+    assert.match(h, /class="wall-ft enter"[^>]*>\s*<img[^>]*class="backdrop"[^>]*src="\/correria/, "only the new one comes in");
     assert.equal((h.match(/alt="Foto do álbum"/g) || []).length, 1);
   });
   it("a Foto da NASA do dia: o título, a explicação e o nome de quem fez, embaixo da foto", () => {
@@ -871,7 +871,7 @@ describe("the panel on the screen", () => {
     app._embedChat = true;
     app._blocos = cleanBlocks({ meio_meio: { foto: photo, titulo: "Foto da NASA do dia", legenda: caption } });
     const h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing, placar: nothing })).html;
-    assert.match(h, /<div class="pn-ft-leg"><b>Nebulosa da Ana<\/b><p>Uma nuvem de gás\.<\/p><small>Crédito: Beto Exemplo<\/small><\/div>/);
+    assert.match(h, /<div class="wall-ft-leg"><b>Nebulosa da Ana<\/b><p>Uma nuvem de gás\.<\/p><small>Crédito: Beto Exemplo<\/small><\/div>/);
     assert.match(h, /alt="Nebulosa da Ana"/);
   });
   it("1.148.0: the Acontecendo agora alone in a block (the CorrerIA 1.84.0); the A seguir with it only when it is not in view", () => {
@@ -891,24 +891,24 @@ describe("the panel on the screen", () => {
     let h = dashboard();
     const left = col(h, "esquerda");
     const middle = col(h, "meio");
-    assert.equal((h.match(/class="pn-now varios"/g) || []).length, 1, "once");
-    assert.doesNotMatch(left, /pn-now|Acontecendo agora/, "the A seguir without it");
-    assert.match(left, /class="hero-ev ticket many pn-hero"/);
+    assert.equal((h.match(/class="wall-now several"/g) || []).length, 1, "once");
+    assert.doesNotMatch(left, /wall-now|Acontecendo agora/, "the A seguir without it");
+    assert.match(left, /class="hero-ev ticket many wall-hero"/);
     assert.match(text(app._pnSlot("esq_cima", app._blocos.esq_cima, app._planPanel(EVENTS), new Date(NOW), nothing, true)), /^A seguir/, "the A seguir first in its block");
-    assert.ok(middle.indexOf('id="acontecendo-agora"') > middle.indexOf("pn-tasks"), "in the block of the CorrerIA: under the Tarefas do dia");
+    assert.ok(middle.indexOf('id="happening-now"') > middle.indexOf("wall-tasks"), "in the block of the CorrerIA: under the Tarefas do dia");
     assert.match(text(app._pnNow(app._planPanel(EVENTS), new Date(NOW))), /Acontecendo agora\s*2\s*Magnésio[\s\S]*Plantão/);
     assert.equal(app._recurringsHave().agora, true, "the CorrerIA is told it has something to show");
     // the CorrerIA of before (no agora), or the Acontecendo agora off there: the A seguir with it on top, as it was
     app._blocos = cleanBlocks(base);
     h = dashboard();
     const left2 = col(h, "esquerda");
-    assert.ok(left2.indexOf("pn-now") >= 0 && left2.indexOf("pn-now") < left2.indexOf("pn-hero"), "Acontecendo agora, then A seguir, in the same block");
-    assert.equal((h.match(/class="pn-now varios"/g) || []).length, 1);
+    assert.ok(left2.indexOf("wall-now") >= 0 && left2.indexOf("wall-now") < left2.indexOf("wall-hero"), "Acontecendo agora, then A seguir, in the same block");
+    assert.equal((h.match(/class="wall-now several"/g) || []).length, 1);
     // nothing going on now (15:00): the block of the Acontecendo agora with nothing, and the CorrerIA is told (it skips it)
     app._now = at(2026, 11, 17, 15, 0).getTime();
     app._blocos = cleanBlocks({ ...base, meio_meio: { fixo: "agora", titulo: "Acontecendo agora" } });
     h = dashboard();
-    assert.doesNotMatch(h, /pn-now/);
+    assert.doesNotMatch(h, /wall-now/);
     assert.equal(app._pnSlot("meio_meio", app._blocos.meio_meio, app._planPanel(EVENTS), new Date(app._now), nothing, true), nothing);
     assert.match(col(h, "esquerda"), /Nada mais com horário hoje|class="hero-ev ticket/, "the A seguir of always");
     assert.equal(app._pnAgoraTem, false);
@@ -918,7 +918,7 @@ describe("the panel on the screen", () => {
     app._blocos = null;
     h = dashboard();
     const left3 = col(h, "esquerda");
-    assert.ok(left3.indexOf("pn-now") >= 0 && left3.indexOf("pn-now") < left3.indexOf("pn-hero"), "the panel of always");
+    assert.ok(left3.indexOf("wall-now") >= 0 && left3.indexOf("wall-now") < left3.indexOf("wall-hero"), "the panel of always");
   });
   it("cleanQuadro and cleanBlocos: the Placar as a page, the number of the bars (1.124.0)", () => {
     assert.deepEqual(cleanBoard({ placar: true, n: 2, de: 3 }), { placar: true, titulo: "Placar", n: 2, de: 3 });
@@ -954,10 +954,10 @@ describe("the panel on the screen", () => {
     app._blocos = cleanBlocks({ esquerda: { titulo: "Tempo", n: 1, de: 2, linhas: [{ nome: "Agora", valor: "x" }], tempo: T }, meio: null });
     const v = app._renderPanel({ head: nothing, events: EVENTS, memo: nothing });
     const h = render(v).html;
-    assert.match(h, /class="panel pn-quadro pn-tempo"/);
+    assert.match(h, /class="panel wall-board wall-weather"/);
     assert.match(text(v), /23\s*°C\s*Parcialmente nublado/);
-    assert.match(h, /class="pn-tp-dias" style="--n:5"/);
-    assert.match(h, /<li class="chove"><span class="d"[^>]*>Hoje/, "80% of rain: blue");
+    assert.match(h, /class="wall-tp-days" style="--n:5"/);
+    assert.match(h, /<li class="raining"><span class="d"[^>]*>Hoje/, "80% of rain: blue");
     assert.match(text(v), /Hoje\s*26°\s*18°\s*80%/);
   });
   it("o Tempo leva a qualidade do ar, com o que evitar quando ela está ruim", () => {
@@ -973,8 +973,8 @@ describe("the panel on the screen", () => {
       return app._renderPanel({ head: nothing, events: EVENTS, memo: nothing });
     };
     assert.match(text(draw(air)), /Ar:\s*Ruim · 180\s*Evite exercício ao ar livre\./);
-    assert.match(render(draw(air)).html, /class="pn-tp-air bad"/);
-    assert.doesNotMatch(render(draw(undefined)).html, /pn-tp-air/);
+    assert.match(render(draw(air)).html, /class="wall-tp-air bad"/);
+    assert.doesNotMatch(render(draw(undefined)).html, /wall-tp-air/);
   });
   it("cleanQuadro: only text, a few lines; nothing to show is null (1.121.0)", () => {
     assert.equal(cleanBoard(null), null);
@@ -996,7 +996,7 @@ describe("the panel on the screen", () => {
     const app = new App();
     app._app_ = { who_pick: true };
     const h = render(app._renderPanel({ head: nothing, events: EVENTS, memo: nothing })).html;
-    assert.match(h, /class="full-cols pn-cols two"/, "no sheet now: two columns");
+    assert.match(h, /class="full-cols wall-cols two"/, "no sheet now: two columns");
     assert.match(h, /aria-label="Tomado: Magnésio, Luna"/);
     assert.match(h, /aria-label="Tomei: Vitamina D"/);
     assert.match(h, /Paguei/);

@@ -1,55 +1,55 @@
 <!-- O aviso, a câmera, as barras, as janelas e a Conversa. -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <!-- A câmera do próprio app (o seletor de arquivo do celular, no app do Home Assistant, abre a galeria) -->
-  <div class="cam" id="codCamUI" role="dialog" aria-modal="true" aria-label="Foto do código de barras" hidden>
-    <video id="codVideo" playsinline muted autoplay></video>
-    <div class="cam-guia" aria-hidden="true"></div>
-    <p class="cam-dica" id="codCamDica">Aponte para o código de barras, de perto e reto.</p>
-    <div class="cam-barra">
-      <button type="button" class="cam-x" id="codCamX" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button>
-      <button type="button" class="cam-disparo" id="codCamFoto" aria-label="Tirar a foto"></button>
-      <label class="cam-gal" for="codArq" id="codCamGal">Escolher foto</label>
-      <button type="button" class="cam-pronto" id="codCamPronto" hidden>Pronto</button>
+  <div class="cam" id="barcode-cam-ui" role="dialog" aria-modal="true" aria-label="Foto do código de barras" hidden>
+    <video id="barcode-video" playsinline muted autoplay></video>
+    <div class="cam-guide" aria-hidden="true"></div>
+    <p class="cam-tip" id="barcode-cam-tip">Aponte para o código de barras, de perto e reto.</p>
+    <div class="cam-bar">
+      <button type="button" class="cam-x" id="barcode-cam-x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button>
+      <button type="button" class="cam-trigger" id="barcode-cam-photo" aria-label="Tirar a foto"></button>
+      <label class="cam-gal" for="barcode-file" id="barcode-cam-gal">Escolher foto</label>
+      <button type="button" class="cam-ready" id="barcode-cam-ready" hidden>Pronto</button>
     </div>
   </div>
 </main>
 
-<div class="cmp-bar sel-bar" id="selBar" role="region" aria-label="Selecionar" data-noswipe hidden><div class="cmp-acoes" id="selAcoes"></div></div>
-<div class="cmp-bar" id="cmpBar" role="region" aria-label="Comparar com IA" data-noswipe hidden><p class="cmp-n num" id="cmpN" aria-live="polite"></p><div class="cmp-acoes"><button type="button" class="ghost big" id="cmpCancel">Cancelar</button><button type="button" class="btn" id="cmpGo" disabled>Comparar</button></div></div>
+<div class="cmp-bar sel-bar" id="selBar" role="region" aria-label="Selecionar" data-noswipe hidden><div class="cmp-actions" id="sel-actions"></div></div>
+<div class="cmp-bar" id="cmpBar" role="region" aria-label="Comparar com IA" data-noswipe hidden><p class="cmp-n num" id="cmpN" aria-live="polite"></p><div class="cmp-actions"><button type="button" class="ghost big" id="cmpCancel">Cancelar</button><button type="button" class="btn" id="cmpGo" disabled>Comparar</button></div></div>
 <nav class="tabbar" id="views" aria-label="Telas">
   <div class="tabbar-in">
     <button type="button" class="tab" data-view="lista"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg>Agora</button>
     <button type="button" class="tab" data-view="roteiro"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon route}}</svg>Roteiro</button>
     <!-- No meio, o + (o Adicionar item; em Mais › Reposição, a Nova reposição), como nos outros apps -->
-    <button type="button" class="tab tab-main" id="tabAdd" aria-label="Adicionar: novo item" title="Novo item"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg></span><span class="so-leitor">Adicionar</span></button>
+    <button type="button" class="tab tab-main" id="tabAdd" aria-label="Adicionar: novo item" title="Novo item"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg></span><span class="only-reader">Adicionar</span></button>
     <button type="button" class="tab" data-view="ofertas"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg>Ofertas</button>
     <button type="button" class="tab" data-view="mais"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon ellipsis}}</svg>Mais</button>
   </div>
 </nav>
 
 <!-- A janela da família (os Backups e as Versões anteriores): embaixo no celular, no meio no computador -->
-<span id="icFalar" hidden><span class="h-ic"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon mic}}</svg></span></span>
-<div class="jn-fundo" id="janela" data-noswipe hidden><section class="janela" role="dialog" aria-modal="true" aria-labelledby="jnTit">
-  <header class="jn-cab"><h2 id="jnTit"><span class="h-ic" id="jnIc" aria-hidden="true"></span><span id="jnTitTxt"></span></h2>
-    <button type="button" class="chat-x" id="jnX" tabindex="-1" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button></header>
-  <div class="jn-corpo" id="jnCorpo"></div>
+<span id="ic-speak" hidden><span class="h-ic"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon mic}}</svg></span></span>
+<div class="window-backdrop" id="window" data-noswipe hidden><section class="window" role="dialog" aria-modal="true" aria-labelledby="jnTit">
+  <header class="window-header"><h2 id="jnTit"><span class="h-ic" id="window-ic" aria-hidden="true"></span><span id="window-heading-txt"></span></h2>
+    <button type="button" class="chat-x" id="window-x" tabindex="-1" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button></header>
+  <div class="window-body" id="window-body"></div>
 </section></div>
-<input type="file" id="itemFotoArq" class="arq" accept="image/*" aria-label="Foto do item" tabindex="-1">
-<div class="foto-lb" id="fotoLb" data-noswipe hidden><div class="foto-lb-box" role="dialog" aria-modal="true" aria-labelledby="fotoLbTit">
-  <header class="foto-lb-cab"><span class="foto-lb-t"><b id="fotoLbTit"></b><small class="num" id="fotoLbSub" hidden></small></span><button type="button" class="chat-x" id="fotoLbX" aria-label="Fechar foto"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button></header>
-  <img class="foto-lb-img" id="fotoLbImg" src="" alt="">
+<input type="file" id="item-photo-file" class="file-chip" accept="image/*" aria-label="Foto do item" tabindex="-1">
+<div class="photo-lb" id="photo-lb" data-noswipe hidden><div class="photo-lb-box" role="dialog" aria-modal="true" aria-labelledby="photo-lb-heading">
+  <header class="photo-lb-header"><span class="photo-lb-t"><b id="photo-lb-heading"></b><small class="num" id="photo-lb-sub" hidden></small></span><button type="button" class="chat-x" id="photo-lb-x" aria-label="Fechar foto"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button></header>
+  <img class="photo-lb-img" id="photo-lb-img" src="" alt="">
 </div></div>
-<div class="sair-fundo" id="sairJn" data-noswipe hidden><div class="sair-caixa" role="alertdialog" aria-modal="true" aria-labelledby="sairTit">
+<div class="leave-backdrop" id="leave-window" data-noswipe hidden><div class="leave-box" role="alertdialog" aria-modal="true" aria-labelledby="sairTit">
   <h2 id="sairTit"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon triangle-alert}}</svg></span>Salvar as mudanças?</h2>
   <p>Você mudou e não salvou.</p>
-  <div class="sair-bts"><button type="button" class="ghost big perigo" id="sairDescartar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg>Descartar</button><button type="button" class="btn" id="sairSalvar"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon check}}</svg>Salvar</button></div>
+  <div class="leave-bts"><button type="button" class="ghost big risk" id="leave-discard-button"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg>Descartar</button><button type="button" class="btn" id="leave-save-button"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon check}}</svg>Salvar</button></div>
 </div></div>
-<div class="chat-fundo" id="chatFundo" data-noswipe hidden></div>
+<div class="chat-backdrop" id="chat-backdrop" data-noswipe hidden></div>
 <section class="chat" id="chat" role="dialog" aria-labelledby="chatTit" data-noswipe hidden>
-  <header class="chat-cab">
+  <header class="chat-header">
     <h2 id="chatTit"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon message-circle}}</svg></span>Conversa</h2>
-    <button type="button" class="chat-nova" id="chatNova">Nova conversa</button>
-    <button type="button" class="chat-x" id="chatFechar" tabindex="-1" aria-label="Fechar a conversa"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button>
+    <button type="button" class="chat-new" id="chat-new">Nova conversa</button>
+    <button type="button" class="chat-x" id="chat-close" tabindex="-1" aria-label="Fechar a conversa"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button>
   </header>
   <div class="chat-msgs" id="chatMsgs" aria-live="polite"></div>
   <div class="chat-sug" id="chatSug"></div>
@@ -58,8 +58,8 @@
     <button type="button" class="chat-op" role="menuitem" data-chat-op="fotos"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon image}}</svg>Escolher fotos</button>
     <button type="button" class="chat-op" role="menuitem" data-chat-op="arquivo"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon file-text}}</svg>Escolher arquivo</button>
   </div>
-  <div class="chat-arqs" id="chatArqs" hidden></div>
-  <p class="chat-ouvindo" id="chatOuvindo" aria-live="polite" hidden></p>
+  <div class="chat-attached-list" id="chat-files" hidden></div>
+  <p class="chat-listening" id="chat-listening" aria-live="polite" hidden></p>
   <form class="chat-form" id="chatForm" novalidate>
     <button type="button" class="chat-clip" id="chatClip" aria-label="Anexar" title="Anexar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon paperclip}}</svg><span class="cb-n">Anexar</span></button>
     <button type="button" class="chat-clip chat-cancel" id="chatMicX" aria-label="Cancelar: não enviar o que falei" title="Cancelar" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg><span class="cb-n">Cancelar</span></button>

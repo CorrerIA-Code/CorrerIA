@@ -76,7 +76,7 @@ class TestEmailWithLittle(Cases):
         self.assertEqual(self.sheet(), "E-mail", "sem nome nem endereço")
         t = self.sheet_text()
         self.assertNotIn("E-mails deste remetente", t, "sem o endereço, sem as regras")
-        self.assertIn('download="fatura.pdf"', self.js("document.querySelector('#folhas .email-menu a').outerHTML"))
+        self.assertIn('download="fatura.pdf"', self.js("document.querySelector('#sheets .email-menu a').outerHTML"))
         self.js("T.openSender('e1')")  # sem o endereço: nada
         self.wait()
         self.assertEqual(self.sheet(), "E-mail")
@@ -84,7 +84,7 @@ class TestEmailWithLittle(Cases):
         self.js("T.openSender('e2')")  # um endereço sem @: sem o domínio; o nome do fixo novo, o próprio endereço
         self.wait()
         self.assertEqual(self.js("[T.FREM.dom, T.FREM.novoNome, T.FREM.dia, T.FREM.ym]"), ["", "Contato", 2, "2026-11"])
-        self.assertEqual(self.account('#folhas [data-a="frem-de"]'), 1, "só o endereço, sem o Todo o domínio")
+        self.assertEqual(self.account('#sheets [data-a="frem-de"]'), 1, "só o endereço, sem o Todo o domínio")
         self.js("T.closeSheet(true)")
         self.js("T.openSender('e3')")  # o nome igual ao endereço: o do domínio; a regra do domínio já escolhida
         self.wait()
@@ -100,7 +100,7 @@ class TestEmailWithLittle(Cases):
         self.assertIn("Escolha o fixo.", self.sheet_text())
         self.js("(T.FREM.fixo = 'novo', T.FREM.novoNome = '  ', T.saveSender(), true)")
         self.assertIn("Escreva o nome do fixo.", self.sheet_text())
-        self.assertIn("erro", self.js("document.querySelector('#frem-nome').className"), "o campo vazio em vermelho")
+        self.assertIn("error", self.js("document.querySelector('#frem-name').className"), "o campo vazio em vermelho")
         # sem a categoria Assinaturas: a primeira de despesa; a data torta: o mês de agora
         self.js("(T.S.d.categorias = T.S.d.categorias.filter(c => c.id !== 'c-assinaturas'), T.FREM.novoNome = 'Loja Azul', T.FREM.ym = 'x', T.saveSender(), true)")
         self.wait()
@@ -220,7 +220,7 @@ class TestPasteAndDrop(Cases):
         janela."""
         self.js("(T.openBenefit(null), true)")
         self.wait()
-        self.assertEqual(self.js("document.querySelectorAll('#folhas .folha').length"), 1)
+        self.assertEqual(self.js("document.querySelectorAll('#sheets .page-sheet').length"), 1)
         self.assertTrue(self.event("paste"))
         self.assertEqual(self.js("[T.BLER.so, T.BLER.foco, T.BLER.form]"), ["arquivo", "", True])
         self.assertEqual(self.sheet(), "Escolher fotos ou PDF")
@@ -716,7 +716,7 @@ class TestBenefitsWithLittle(Cases):
         t = self.sheet_text()
         self.assertIn("Já dá para o Ouro.", t)
         self.assertIn("Resgates depois do saldo", t, "o resgate de depois do saldo aparece; o de antes, não")
-        self.assertEqual(self.account('#folhas [data-a="fmil-lote-rm"]'), 1)
+        self.assertEqual(self.account('#sheets [data-a="fmil-lote-rm"]'), 1)
         self.js("(Object.assign(T.FBEN, { prox_tem: '1000', prox_unidade: 'trechos', usos: [] }), T.renderSheet(), true)")
         self.assertIn("Faltam 4.000 trechos qualificáveis", self.sheet_text())
         self.js("T.closeSheet(true)")
@@ -744,9 +744,9 @@ class TestOpportunitiesWithLittle(Cases):
             self.assertIn("a cada 3 dias", h)
             self.assertIn('value="10:15" selected', h, "um horário fora da meia hora entra na lista")
             if why:
-                self.assertIn(f'<p class="nota op-porque">{why}', h, "1.171.0: o porquê numa nota embaixo, não no title")
+                self.assertIn(f'<p class="note-text op-why">{why}', h, "1.171.0: o porquê numa nota embaixo, não no title")
             else:
-                self.assertNotIn('op-porque', h)
+                self.assertNotIn('op-why', h)
             self.assertNotIn('title="', h.split('op-testar')[1].split('>')[0])
         self.js("(T.S.d.ajustes.op_dias = 1, true)")
         self.assertIn("As oportunidades que passam, no horário.", self.html("T.opportunityOptions()"))
@@ -896,7 +896,7 @@ class TestChatWithLittle(Cases):
         # O Editar da fatura abre o Pagar fatura, com o total do banco para conferir; o Confirmar paga direto
         self.js("T.editChatAction('m1', 'pagar.4')")
         self.wait()
-        self.assertEqual(self.js("document.querySelector('.folha-titulo, .folha h2').textContent.trim()"), "Pagar fatura")
+        self.assertEqual(self.js("document.querySelector('.folha-titulo, .page-sheet h2').textContent.trim()"), "Pagar fatura")
         self.js("T.closeSheet(true)")
         self.assertEqual(self.confirm("pagar.4"), "Fatura paga")
         self.assertTrue(next(l for l in self.data()["lancamentos"] if l["id"] == "l-loja")["pago"])
@@ -967,7 +967,7 @@ class TestServerRefuses(TestDirectTaps):
         for a, title, msg in (("restaurar", "Restaurar esta versão?", "O servidor caiu."), ("bk-restaurar", "Restaurar backup?", "Não consegui restaurar. O servidor caiu.")):
             self.play(a, v="x.json")
             self.assertEqual(self.sheet(), title)
-            self.click('#folhas [data-a="confirmar"]')
+            self.click('#sheets [data-a="confirmar"]')
             self.wait()
             self.wait_notice(msg, a)
             if self.sheet():
@@ -1141,7 +1141,7 @@ class TestSelectWithLittle(Cases):
         self.js("T.lselDelete()")
         self.wait()
         self.assertIn("O fixo sai só deste mês; as parcelas, só elas.", self.sheet_text())
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.wait_notice("3 lançamentos apagados")
         d = self.data()
         light_power = next(l for l in d["lancamentos"] if l.get("recorrencia") == "r-luz")
@@ -1182,7 +1182,7 @@ class TestSelectWithLittle(Cases):
     def test_segurar_o_dedo(self):
         self.js("(T.S.ui.tab = 'caixa', T.S.ui.cxFiltro = 'tudo', T.render(), true)")
         self.wait()
-        hold = lambda i: self.js("(id => { const r = document.querySelector(`.cx-lista .lanc[data-id=\"${id}\"]`); if (!r) return false; "
+        hold = lambda i: self.js("(id => { const r = document.querySelector(`.cash-list .entry[data-id=\"${id}\"]`); if (!r) return false; "
                                     "r.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); return true; })(a)", i)
         if hold("l5"):
             self.assertIsNone(self.js("T.S.lsel"), "o ajuste não entra")
@@ -1475,12 +1475,12 @@ class TestKeysAndChanges(Cases):
         self.wait_notice("IA escolhida")
 
     def test_perda_dos_bens(self):
-        self.do_change('<div class="bens-tx"><button data-a="bens-dir" data-v="-1" class="on"></button><input data-bens-taxa="outros"></div>', "5")
+        self.do_change('<div class="assets-tx"><button data-a="bens-dir" data-v="-1" class="on"></button><input data-bens-taxa="outros"></div>', "5")
         self.wait_notice("Valoriza 5% por ano")
         d = {i["id"]: i for i in self.data()["investimentos"]}
         self.assertEqual(d["i2"]["taxa"], -5, "sem a categoria: Outros")
         self.assertEqual(d["i3"]["partes"][1]["taxa"], -5)
-        self.do_change('<div class="bens-tx"><input data-bens-taxa="moveis"></div>', "0")
+        self.do_change('<div class="assets-tx"><input data-bens-taxa="moveis"></div>', "0")
         self.wait_notice("Mantém o valor")
 
 
@@ -1648,12 +1648,12 @@ class TestCashReading(Cases):
         self.assertEqual(view(), correct)
         self.js("(T.openSheet(T.buildAI), true)")
         self.wait()
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas select[data-iai=\"contasel\"]')].map(s => s.selectedOptions[0].textContent)")[:2],
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets select[data-iai=\"contasel\"]')].map(s => s.selectedOptions[0].textContent)")[:2],
                          ["Crédito · Banco Azul · Ana", "Estorno · Banco Azul · Ana"])
-        self.click('#folhas [data-a="iac-conta"][data-v="k-verde"]')
+        self.click('#sheets [data-a="iac-conta"][data-v="k-verde"]')
         self.assertEqual([x[0] for x in view()], [False] * 4, "uma conta sem cartão")
-        self.click('#folhas [data-a="iac-conta"][data-v="k-ana"]')
-        self.click('#folhas [data-a="iac-cartao"][data-v="1"]')
+        self.click('#sheets [data-a="iac-conta"][data-v="k-ana"]')
+        self.click('#sheets [data-a="iac-cartao"][data-v="1"]')
         self.assertEqual(view(), correct, "de volta no cartão")
         self.js("T.saveAI()")
         self.wait()
@@ -1727,7 +1727,7 @@ class TestDirectTaps3(TestDirectTaps):
         self.wait()
         self.js("(window.scrollTo(0, document.documentElement.scrollHeight), true)")
         self.play("mais-aba", v="integracoes")
-        self.assertGreaterEqual(self.js("Math.round(document.querySelector('.mais-abas').getBoundingClientRect().top)"), 0, "as abas voltam para a tela")
+        self.assertGreaterEqual(self.js("Math.round(document.querySelector('.more-tab-row').getBoundingClientRect().top)"), 0, "as abas voltam para a tela")
         self.js("(T.SEARCHES.config = 'senha', T.render(), true)")
         self.play("busca-x", v="config")
         self.assertFalse(self.js("T.hasSearch('config')"))
@@ -1739,7 +1739,7 @@ class TestDirectTaps3(TestDirectTaps):
     def test_restaurar_com_uma_janela_aberta(self):
         self.js("(T.api.restoreBackup = async () => { T.openIndex('cdi'); return T.clone(T.S.d); }, true)")
         self.play("bk-restaurar", v="b.json")
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.wait_notice("Backup restaurado")
         self.assertIsNone(self.sheet(), "a janela que estava aberta fecha")
 
@@ -1864,12 +1864,12 @@ class TestChartsAndCards(Cases):
             ym = f"{2025 + k // 12}-{k % 12 + 1:02d}"
             series.append({"ym": ym, "ent": 0 if k == 3 else 1000 + k, "sai": 600, "apo": 0 if k % 2 else 100, "est": 50 if k >= 21 else 0,
                           "net": 300, "saldo": -200 + k * 30, "prev": k >= 21, "atual": False})
-        self.js("""(s => { for (const id of ['ch-fluxo', 'ch-saldo']) { const d = document.createElement('div'); d.id = id; d.className = 'teste-graf'; d.hidden = true; document.body.prepend(d); }
+        self.js("""(s => { for (const id of ['ch-flow', 'ch-balance']) { const d = document.createElement('div'); d.id = id; d.className = 'teste-graf'; d.hidden = true; document.body.prepend(d); }
             T.CACHE.fluxo = s; T.drawFlow(); T.drawBalance(); return true; })(a)""", series)
-        years = self.js("[...document.querySelectorAll('#ch-fluxo svg text')].map(t => t.textContent)")
+        years = self.js("[...document.querySelectorAll('#ch-flow svg text')].map(t => t.textContent)")
         self.assertIn("2026", years, "muitos meses: o ano no lugar de janeiro")
         tips = self.js("""(() => { const r = [];
-            for (const id of ['ch-fluxo', 'ch-saldo']) { const el = document.getElementById(id);
+            for (const id of ['ch-flow', 'ch-balance']) { const el = document.getElementById(id);
               for (const [tipo, x] of [['pointerdown', 40], ['pointermove', 260]]) { el.dispatchEvent(new PointerEvent(tipo, { clientX: x })); r.push(el.querySelector('.tip').textContent); }
               el.dispatchEvent(new PointerEvent('pointerleave')); r.push(el.querySelector('.tip').style.display); }
             return r; })()""")
@@ -1881,7 +1881,7 @@ class TestChartsAndCards(Cases):
         self.assertEqual(tips[5], "none")
         is_short = [{"ym": f"2026-{m:02d}", "ent": 0, "sai": 0, "apo": 0, "est": 0, "net": 0, "saldo": 0, "prev": m > 11, "atual": m == 11} for m in range(7, 13)]
         self.js("(T.CACHE.fluxo = a, T.drawFlow(), T.drawBalance(), true)", is_short)
-        self.assertIn("hoje-t", self.js("document.querySelector('#ch-saldo svg').innerHTML"))
+        self.assertIn("today-t", self.js("document.querySelector('#ch-balance svg').innerHTML"))
         self.js("(document.querySelectorAll('.teste-graf').forEach(d => d.remove()), T.CACHE.fluxo = null, true)")
 
     def test_evolucao_com_historico_longo_e_tudo_zerado(self):
@@ -2080,7 +2080,7 @@ class TestDialogsWithLittle(Cases):
         self.wait()
         self.js("(T.LF.repete = 'parcelado', T.LF.vezes = '', T.LF.valor = 100, T.renderSheet(), true)")
         self.assertIn("Valor total", self.sheet_text())
-        colors = self.js("[...document.querySelectorAll('#folhas [data-a=\"lf-set\"][data-k=\"categoria\"], #folhas [data-a=\"lf-conta\"]')].map(b => b.style.getPropertyValue('--c'))")
+        colors = self.js("[...document.querySelectorAll('#sheets [data-a=\"lf-set\"][data-k=\"categoria\"], #sheets [data-a=\"lf-conta\"]')].map(b => b.style.getPropertyValue('--c'))")
         self.assertIn("#B5B9C2", colors, "uma cor que não é cor: o cinza")
         self.js("T.closeSheet(true)")
 
@@ -2228,7 +2228,7 @@ class TestFeaturesWithLittle(Cases):
             self.assertIn(has, h)
             if no:
                 self.assertNotIn(no, h)
-        self.assertEqual(self.js("(T.AIS = { edit: { r: a } }, (h => h.match(/id=\"iae-taxa\"[^>]*value=\"([^\"]*)\"/)[1])(T.reviseItemHTML().corpo))",
+        self.assertEqual(self.js("(T.AIS = { edit: { r: a } }, (h => h.match(/id=\"iae-rate\"[^>]*value=\"([^\"]*)\"/)[1])(T.reviseItemHTML().corpo))",
                                  {"valor": 10, "indexador": "pre", "tipo": "cdb", "taxa": 0}), "0")
         self.js("(T.AIS = null, true)")
 
@@ -2252,7 +2252,7 @@ class TestFeaturesWithLittle(Cases):
         self.wait()
         self.pg.fill('#app input[data-busca="config"]', "senha")
         self.wait()
-        self.assertTrue(self.js("!!document.querySelector('#app .mais-painel.config-tudo')"), "o primeiro caractere: os cartões de todas as abas")
+        self.assertTrue(self.js("!!document.querySelector('#app .more-panel.config-everything')"), "o primeiro caractere: os cartões de todas as abas")
         self.pg.fill('#app input[data-busca="config"]', "senhas")
         self.pg.fill('#app input[data-busca="config"]', "")
         self.wait()
@@ -2328,7 +2328,7 @@ class TestMoreFeaturesWithLittle(Cases):
         self.js("(T.addingEmail(), true)")  # sem o campo: nada
         self.js("T.persist(d => { delete d.ajustes.email_de; })")
         self.wait()
-        self.js("""(() => { const i = document.createElement('input'); i.id = 'email-de'; i.hidden = true; document.body.appendChild(i); i.value = 'Loja Azul <Contas@LojaAzul.com>';
+        self.js("""(() => { const i = document.createElement('input'); i.id = 'email-from'; i.hidden = true; document.body.appendChild(i); i.value = 'Loja Azul <Contas@LojaAzul.com>';
             T.addingEmail(); i.value = ' @lojaazul.com '; T.addingEmail(); i.value = 'contas@lojaazul.com'; T.addingEmail(); i.value = ''; T.addingEmail(); i.remove(); return true; })()""")
         self.wait()
         self.assertEqual(self.data()["ajustes"]["email_de"], ["contas@lojaazul.com", "lojaazul.com"], "o mesmo de novo: uma vez só")
@@ -2377,7 +2377,7 @@ class TestMoreFeaturesWithLittle(Cases):
     def test_bancos_sem_nome_e_dicas(self):
         self.js("(Object.assign(T.S.ui, { tab: 'mais', maisTela: 'bancos' }), T.render(), true)")
         self.wait()
-        self.assertIn("?", self.texts("#app .banco-row .ini"), "sem nome: o ponto de interrogação")
+        self.assertIn("?", self.texts("#app .bank-row .home"), "sem nome: o ponto de interrogação")
         self.js("(Object.assign(T.S.ui, { tab: 'agora', maisTela: '' }), T.render(), true)")
         self.js("T.persist(d => { delete d.ajustes.dicas_fora; })")
         self.wait()
@@ -2436,13 +2436,13 @@ class TestDirectTaps4(TestDirectTaps):
         self.assertEqual(self.js("[T.FBEN.vencem_mais, T.FBEN.usos]"), [[], []])
         self.play("fben-excluir")
         self.assertEqual(self.sheet(), "Apagar milhas?")
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.wait_notice("Milhas apagadas")
         self.assertEqual(self.data()["beneficios"], [])
         self.js("T.openBank('b-sem')")
         self.wait()
         self.play("b-excluir")
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.wait_notice("Banco apagado")
         self.assertNotIn("b-sem", [b["id"] for b in self.data()["bancos"]])
         self.play("nada-disso")  # um botão que o app não conhece: nada
@@ -2483,9 +2483,9 @@ class TestDirectTaps4(TestDirectTaps):
     def test_conversa_escrevendo(self):
         self.js("T.openChat()")
         self.wait()
-        self.pg.fill('#folhas [data-ch="texto"]', "a")
-        self.pg.fill('#folhas [data-ch="texto"]', "ab")
-        self.assertFalse(self.js("document.querySelector('#folhas .ch-pri').disabled"))
+        self.pg.fill('#sheets [data-ch="texto"]', "a")
+        self.pg.fill('#sheets [data-ch="texto"]', "ab")
+        self.assertFalse(self.js("document.querySelector('#sheets .ch-pri').disabled"))
 
 
 class TestPreviewApi(Cases):
@@ -2576,7 +2576,7 @@ class TestLastCases(Cases):
         self.assertEqual(self.js("[T.fieldIcon(null), T.sheetIcon(undefined)]"), ["edit", "edit"])
         self.assertEqual(self.js("T.photoSheet(null)"), "")
         f = self.js("""(() => { const d = document.createElement('div');
-            d.innerHTML = '<div class="folha-corpo"><input type="checkbox" checked><input type="radio"><button class="sw on"></button><div class="chips"><button class="on">Tudo</button><button class="on" data-a="x" data-k="k"></button></div></div>';
+            d.innerHTML = '<div class="dialog-body"><input type="checkbox" checked><input type="radio"><button class="sw on"></button><div class="chips"><button class="on">Tudo</button><button class="on" data-a="x" data-k="k"></button></div></div>';
             return T.photoSheet(d); })()""")
         self.assertEqual(f, '[true,false,true,":Tudo","x:k"]')
 
@@ -2691,7 +2691,7 @@ class TestMoreRecent(Cases):
         self.js("(T.openInvestment(null), true)")
         self.wait()
         self.js("(Object.assign(T.F, { tipo: 'xx', indexador: 'xx' }), T.renderSheet(), true)")
-        self.assertTrue(self.js("!!document.querySelector('#folhas [data-dobra=\"inv-tipo\"]')"))
+        self.assertTrue(self.js("!!document.querySelector('#sheets [data-fold=\"inv-tipo\"]')"))
 
     def test_conferencia_com_cartao_sem_cor(self):
         self.js("""(T.AIS = { dica: 'caixa', etapa: 'entrada', rec: 'off', arquivo: null, texto: 'x', erro: '', conta: '', cartao: false, situacao: 'pago',

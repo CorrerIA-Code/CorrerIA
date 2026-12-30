@@ -39,7 +39,7 @@ export const HowMixin = (Base) =>
     /** O botão numa linha do Agora, embaixo do nome. */
     _renderAsRow(x) {
       const b = this._renderHow(this._sheetFor(x));
-      return b === nothing ? nothing : html`<span class="como-linha">${b}</span>`;
+      return b === nothing ? nothing : html`<span class="how-to-line">${b}</span>`;
     }
 
     /** O campo da janela, na rotina, na manutenção e no remédio. */

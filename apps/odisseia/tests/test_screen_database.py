@@ -19,10 +19,10 @@ class TheDatabase(unittest.TestCase):
 
     def data(self, width, theme_name="dark"):
         pg = self.open_(width, theme_name)
-        pg.click(f"{'#nav' if width < 1000 else '#lado'} [data-v=mais]")
+        pg.click(f"{'#nav' if width < 1000 else '#sidebar'} [data-v=mais]")
         pg.click("[data-a=ir-config]")
         pg.click("[data-a=aba][data-v=dados]")
-        pg.wait_for_selector("#exportar .exp-linha >> nth=1")
+        pg.wait_for_selector("#exportar .export-line >> nth=1")
         return pg
 
     def photo(self, pg, name):
@@ -34,14 +34,14 @@ class TheDatabase(unittest.TestCase):
         for width, theme_name in ((390, "dark"), (320, "light"), (1280, "light")):
             with self.subTest(largura=width):
                 pg = self.data(width, theme_name)
-                self.assertEqual(pg.inner_text("#exportar .exp-linha >> nth=2 >> b"), "Banco de dados (SQLite)")
+                self.assertEqual(pg.inner_text("#exportar .export-line >> nth=2 >> b"), "Banco de dados (SQLite)")
                 self.assertEqual(pg.locator("#sem-banco").count(), 0)
                 with pg.expect_download() as dl:
                     pg.click("#exportar a:has-text('Baixar banco de dados')")
                 self.assertEqual(dl.value.suggested_filename, "odisseia-2026-11-24.db")
                 with open(dl.value.path(), "rb") as f:
                     self.assertEqual(f.read(15), b"SQLite format 3")
-                speakers = pg.evaluate("() => [...document.querySelectorAll('#exportar .exp-linha .btn')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })")
+                speakers = pg.evaluate("() => [...document.querySelectorAll('#exportar .export-line .btn')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; })")
                 self.assertEqual(len({tuple(c) for c in speakers}), 1, f"os três botões iguais e alinhados: {speakers}")
                 self.default_value(pg, "Dados")
                 self.photo(pg, f"dados-{width}-{theme_name}")

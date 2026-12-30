@@ -219,7 +219,7 @@ class SystemScreen(Screen):
         self.js("(clearTimeout(T.tipsSchedule), clearTimeout(T.tipsTimer), true)")
         super().open_(d, ui, assets)
         # a janela do teste anterior some na hora (o fundo escuro dela seguraria o primeiro toque)
-        self.js("(T.TOP_SHEET || (document.getElementById('folhas').innerHTML = ''), true)")
+        self.js("(T.TOP_SHEET || (document.getElementById('sheets').innerHTML = ''), true)")
 
     def wait_for_notice(self, part, ms=4000):
         """Espera o aviso (embaixo) com este texto e devolve o texto inteiro."""
@@ -490,24 +490,24 @@ class TestOpenWithServer(ServerScreen):
         failure = json.dumps({"GET api/state": {"status": status, "corpo": body}})
         pg = self.add_new_page(errors, f"if (window.name !== 'falhou') {{ window.name = 'falhou'; window.__srvInicio = {failure}; }}")
         self.addCleanup(pg.close)
-        pg.wait_for_function("document.querySelector('#app .vazio')")
+        pg.wait_for_function("document.querySelector('#app .empty-text')")
         return pg, errors
 
     def test_sem_os_dados_explica_e_tentar_de_novo_recarrega(self):
         pg, errors = self.error_page(500, {"erro": "Disco cheio"})
-        self.assertEqual(pg.inner_text("#app .vazio").split("\n")[:2], ["Não consegui abrir os dados.", "Disco cheio"])
-        self.assertEqual(pg.inner_text("#app .vazio button"), "Tentar de novo")
+        self.assertEqual(pg.inner_text("#app .empty-text").split("\n")[:2], ["Não consegui abrir os dados.", "Disco cheio"])
+        self.assertEqual(pg.inner_text("#app .empty-text button"), "Tentar de novo")
         self.assertFalse(pg.evaluate("!!window.GERENCIA_TESTE.S.d"), "sem dados, nada mais é desenhado")
         with pg.expect_navigation():
-            pg.click("#app .vazio button")
+            pg.click("#app .empty-text button")
         pg.wait_for_function(READY)
         self.assertEqual(pg.evaluate("window.GERENCIA_TESTE.S.usuario"), "Ana", "na segunda vez abriu")
-        self.assertEqual(pg.locator("#app .vazio").count(), 0)
+        self.assertEqual(pg.locator("#app .empty-text").count(), 0)
         self.assertEqual(errors, [])
 
     def test_erro_sem_mensagem_mostra_o_numero(self):
         pg, errors = self.error_page(502, None)
-        self.assertEqual(pg.inner_text("#app .vazio").split("\n")[:2], ["Não consegui abrir os dados.", "Erro 502"])
+        self.assertEqual(pg.inner_text("#app .empty-text").split("\n")[:2], ["Não consegui abrir os dados.", "Erro 502"])
         self.assertEqual(errors, [])
 
 
@@ -527,7 +527,7 @@ class TestScreenWithServer(ServerScreen):
         # O Falar num cartão só dele, depois do IA, com os mesmos textos dos outros apps da família
         self.assertEqual(self.js("[...document.querySelectorAll('#ia, #falar, #uso-ia')].map(e => e.id)"), ["ia", "falar", "uso-ia"])
         self.assertEqual(self.text("#falar h2"), "Falar")
-        self.assertEqual(self.text("#falar .painel-lead"), "Quem transforma a sua fala em texto, na Conversa.")
+        self.assertEqual(self.text("#falar .panel-intro"), "Quem transforma a sua fala em texto, na Conversa.")
         self.click('#ia [data-a="ia-verificar"]')  # Verificar de novo, ainda esperando
         self.assertEqual(self.requests("api/voz/status"), [["GET", "api/voz/status"]], "Verificar de novo pergunta também pela fala")
         self.assertEqual(self.drop("GET api/voz/status"), 1)
@@ -536,8 +536,8 @@ class TestScreenWithServer(ServerScreen):
         st = [_cleaned(t) for t in self.texts("#ia .status, #falar .status")]
         self.assertEqual(st[0], "Pronta. Usando a IA padrão do Home Assistant.")
         self.assertEqual(st[1], "Pronto para ouvir · Transcreve com Fala da Casa.", "1.82.0: como nos outros apps")
-        self.assertEqual(self.account("#falar .passos-box"), 0, "pronto: sem o Como configurar")
-        self.assertEqual(self.js("[...document.querySelectorAll('#ia-ent option')].map(o => o.textContent)"), ["Padrão do Home Assistant", "IA da Casa"])
+        self.assertEqual(self.account("#falar .instructions-box"), 0, "pronto: sem o Como configurar")
+        self.assertEqual(self.js("[...document.querySelectorAll('#ai-incoming option')].map(o => o.textContent)"), ["Padrão do Home Assistant", "IA da Casa"])
 
     def test_mais_pede_a_situacao_da_ia_uma_vez_so(self):
         """Enquanto o Home Assistant não responde, redesenhar Mais não pede de novo (até a 1.24.3 pedia a cada vez)."""
@@ -558,7 +558,7 @@ class TestScreenWithServer(ServerScreen):
         self.click('#ia [data-a="ia-verificar"]')
         self.wait_for_notice("IA pronta")
         self.assertEqual(self.cleaned("#ia .status"), "Pronta. Usando IA da Casa.")
-        self.assertEqual(self.js("document.querySelector('#ia-ent').selectedOptions[0].textContent"), "IA da Casa", "1.76.0: para conversar, a de texto serve")
+        self.assertEqual(self.js("document.querySelector('#ai-incoming').selectedOptions[0].textContent"), "IA da Casa", "1.76.0: para conversar, a de texto serve")
 
     def test_1_197_0_falar_pelo_gemini(self):
         """O Gemini do CorrerIA na fala para texto: escolhido, a tela diz para onde o áudio vai; o que saiu do CorrerIA, não."""
@@ -568,19 +568,19 @@ class TestScreenWithServer(ServerScreen):
         self.answer("GET api/voz/status", 200, {"pronta": True, "nome": gemini["nome"], "selecionada": gemini["id"], "escolha_sumiu": False, "opcoes": options})
         self.click('#falar [data-a="voz-verificar"]')
         self.wait_for_notice("fala")
-        self.assertEqual(self.js("[...document.querySelectorAll('#voz-motor option')].map(o => o.textContent)"), ["Automático", "Fala da Casa", "Gemini (pelo CorrerIA)"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#speech-engine option')].map(o => o.textContent)"), ["Automático", "Fala da Casa", "Gemini (pelo CorrerIA)"])
         self.assertEqual(self.cleaned("#falar .status"), "Pronto para ouvir · Transcreve com Gemini (pelo CorrerIA).")
-        self.assertEqual(self.cleaned("#falar .campo .ajuda"), "O áudio vai para o Google, na frase da tabela.")
+        self.assertEqual(self.cleaned("#falar .form-field .help-text"), "O áudio vai para o Google, na frase da tabela.")
         chatgpt = {"id": "correria.chatgpt", "nome": "ChatGPT (pelo CorrerIA)", "aviso": "O áudio vai para a OpenAI."}
         self.js("(T.S.d.ajustes.voz_motor = 'correria.chatgpt', true)")
         self.answer("GET api/voz/status", 200, {"pronta": True, "nome": chatgpt["nome"], "selecionada": chatgpt["id"], "escolha_sumiu": False, "opcoes": [*options, chatgpt]})
         self.click('#falar [data-a="voz-verificar"]')
-        self.pg.wait_for_function("() => document.querySelector('#falar .campo .ajuda')?.textContent === 'O áudio vai para a OpenAI.'")
+        self.pg.wait_for_function("() => document.querySelector('#falar .form-field .help-text')?.textContent === 'O áudio vai para a OpenAI.'")
         self.assertEqual(self.cleaned("#falar .status"), "Pronto para ouvir · Transcreve com ChatGPT (pelo CorrerIA).")
         self.js("(T.S.d.ajustes.voz_motor = 'correria.gemini', true)")
         self.answer("GET api/voz/status", 200, {"pronta": True, "nome": "Fala da Casa", "selecionada": "", "escolha_sumiu": True, "opcoes": options[:1]})
         self.click('#falar [data-a="voz-verificar"]')
-        self.pg.wait_for_function("() => !document.querySelector('#falar .campo .ajuda')")
+        self.pg.wait_for_function("() => !document.querySelector('#falar .form-field .help-text')")
         self.assertIn("O escolhido não foi encontrado: usando o automático.", self.cleaned("#falar .status"))
 
     def test_ia_nao_pronta_mostra_o_motivo(self):
@@ -590,36 +590,36 @@ class TestScreenWithServer(ServerScreen):
         self.click('#ia [data-a="ia-verificar"]')
         self.assertEqual(self.wait_for_notice("Nenhuma"), "Nenhuma IA configurada no Home Assistant.")
         self.assertEqual(self.js("[...document.querySelectorAll('#ia .status, #falar .status')].map(e => [e.className, e.textContent])"),
-                         [["status erro", "Nenhuma IA configurada no Home Assistant."], ["status erro", "Sem fala para texto · nenhum assistente com fala para texto."]])
-        self.assertEqual(self.account("#ia .passos-box"), 0, "sem o sem_ia do servidor, nenhum Como configurar")
+                         [["status error", "Nenhuma IA configurada no Home Assistant."], ["status error", "Sem fala para texto · nenhum assistente com fala para texto."]])
+        self.assertEqual(self.account("#ia .instructions-box"), 0, "sem o sem_ia do servidor, nenhum Como configurar")
         # Sem nenhuma IA no Home Assistant, o Como configurar dos outros apps
         self.answer("GET api/ia/status", 200, {"pronta": False, "motivo": "Nenhuma IA configurada no Home Assistant.", "entidades": [], "sem_ia": True})
         self.click('#ia [data-a="ia-verificar"]')
         self.wait_for_notice("Nenhuma")
-        self.assertEqual(self.text("#ia .passos-box b"), "Como configurar")
-        self.assertEqual(self.js("[...document.querySelectorAll('#ia .passos li')].map(e => e.textContent)"),
+        self.assertEqual(self.text("#ia .instructions-box b"), "Como configurar")
+        self.assertEqual(self.js("[...document.querySelectorAll('#ia .instructions li')].map(e => e.textContent)"),
                          ["No Home Assistant, abra Configurações › Dispositivos e serviços › Adicionar integração.",
                           "Escolha a IA: Anthropic para o Claude, OpenAI, Google Gemini ou Ollama, que roda em casa e é de graça. Cole a chave quando o Home Assistant pedir.",
                           "Na integração, adicione uma tarefa de IA. Para ler fotos, escolha um modelo que entenda imagens.",
                           "Volte aqui, toque em Verificar de novo e escolha essa IA na lista."])
-        self.assertEqual(self.account('#app .cab-topo [data-a="falar"]'), 0, "sem a IA pronta, o microfone do alto some")
+        self.assertEqual(self.account('#app .header-top [data-a="falar"]'), 0, "sem a IA pronta, o microfone do alto some")
         # sem fala para texto: o Como configurar dos outros apps, e o Verificar de novo do próprio cartão
-        self.assertEqual(self.text("#falar .passos-box b"), "Como configurar")
-        self.assertEqual(self.js("[...document.querySelectorAll('#falar .passos li')].map(e => e.textContent)"),
+        self.assertEqual(self.text("#falar .instructions-box b"), "Como configurar")
+        self.assertEqual(self.js("[...document.querySelectorAll('#falar .instructions li')].map(e => e.textContent)"),
                          ["Com o Home Assistant Cloud, a fala para texto já vem pronta.",
                           "Sem ele, instale o app Whisper e aceite a integração que o Home Assistant oferecer. Ele é de graça e roda em casa.",
                           "Volte aqui, toque em Verificar de novo e escolha o motor na lista."])
         # O Home Assistant Cloud abre o site num toque
-        self.assertEqual(self.js("[...document.querySelectorAll('#falar .passos a')].map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel])"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#falar .instructions a')].map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel])"),
                          [["Home Assistant Cloud", "https://www.nabucasa.com/", "_blank", "noopener noreferrer"]])
         self.answer("GET api/voz/status", 200, {"pronta": True, "nome": "Fala da Casa", "opcoes": [{"id": "stt.casa", "nome": "Fala da Casa"}]})
         self.click('#falar [data-a="voz-verificar"]')
         self.assertEqual(self.wait_for_notice("fala"), "Passar a fala para texto: atualizado")
-        self.assertEqual(self.js("[...document.querySelectorAll('#voz-motor option')].map(o => o.textContent)"), ["Automático: Fala da Casa", "Fala da Casa"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#speech-engine option')].map(o => o.textContent)"), ["Automático: Fala da Casa", "Fala da Casa"])
         self.answer("GET api/voz/status", 500, {"erro": "fora do ar"})
         self.click('#falar [data-a="voz-verificar"]')
-        self.pg.wait_for_selector("#falar .status.erro")
-        self.assertEqual(self.account("#falar .passos-box"), 0, "sem a resposta, o Como configurar não ajuda")
+        self.pg.wait_for_selector("#falar .status.error")
+        self.assertEqual(self.account("#falar .instructions-box"), 0, "sem a resposta, o Como configurar não ajuda")
         self.assertEqual(self.js("window.__srv.pedidos.filter(p => p.rota === 'api/voz/status').pop().busca"), "novo=1",
                          "o Verificar de novo do Falar lê os motores de novo, sem esperar o minuto")
         # O Home Assistant reiniciando não é um Home Assistant sem fala para texto
@@ -628,7 +628,7 @@ class TestScreenWithServer(ServerScreen):
         self.click('#falar [data-a="voz-verificar"]')
         self.assertEqual(self.wait_for_notice("O Home Assistant"), "O Home Assistant não respondeu. Espere um pouco e tente de novo.")
         self.assertEqual(self.cleaned("#falar .status"), "Sem fala para texto · O Home Assistant não respondeu. Espere um pouco e tente de novo.")
-        self.assertEqual(self.account("#falar .passos-box"), 0)
+        self.assertEqual(self.account("#falar .instructions-box"), 0)
 
     # (era bug: a fala para texto pronta e a IA não, a linha dizia "Falar: pronto… O microfone fica no alto de cada tela", sem microfone)
     def test_falar_nao_diz_pronto_sem_a_ia_pronta(self):
@@ -638,7 +638,7 @@ class TestScreenWithServer(ServerScreen):
         self.wait_for_notice("Nenhuma")
         self.assertEqual(self.js("T.S.voz.pronta"), True, "a fala para texto está pronta")
         self.assertEqual(self.js("[...document.querySelectorAll('#ia .status, #falar .status')].map(e => [e.className, e.textContent])"),
-                         [["status erro", "Nenhuma IA configurada no Home Assistant."], ["status manual", "Sem fala para texto · Só com a IA pronta."]])
+                         [["status error", "Nenhuma IA configurada no Home Assistant."], ["status manual", "Sem fala para texto · Só com a IA pronta."]])
         self.assertEqual(self.account('#app [data-a="falar"]'), 0, "e o microfone não aparece")
 
     def test_verificar_de_novo_com_o_servidor_fora_avisa(self):
@@ -658,8 +658,8 @@ class TestScreenWithServer(ServerScreen):
         self.answer("GET api/backups", 200, {"disponivel": True, "backups": [{"nome": "gerencia-2026-11-01-2105.zip", "tamanho": 182000, "quando": "2026-11-01T21:05:00-03:00"},
                                                 {"nome": "gerencia-2026-10-25-2105.zip", "tamanho": 2621440, "quando": "2026-10-25T21:05:00-03:00"}]})
         self.drop("GET api/backups")
-        self.pg.wait_for_selector("#folhas .bk-row")
-        self.assertEqual([_cleaned(t) for t in self.texts("#folhas .bk-row > div")],
+        self.pg.wait_for_selector("#sheets .bk-row")
+        self.assertEqual([_cleaned(t) for t in self.texts("#sheets .bk-row > div")],
                          ["01/11/2026 às 21:05 178 KB · gerencia-2026-11-01-2105.zip", "25/10/2026 às 21:05 2,5 MB · gerencia-2026-10-25-2105.zip"])
 
     def test_restaurar_backup_troca_os_dados(self):
@@ -668,10 +668,10 @@ class TestScreenWithServer(ServerScreen):
         restored = dict(base(), rev=40, bancos=[BANKS[1]], usuario="Ana")
         self.answer("POST api/backups/restaurar", 200, restored)
         self.click('#backup [data-a="ver-backups"]')
-        self.click('#folhas [data-a="bk-restaurar"]')
+        self.click('#sheets [data-a="bk-restaurar"]')
         self.assertEqual(self.sheet(), "Restaurar backup?")
         self.assertIn("gerencia-2026-11-01-2105.zip", self.sheet_text())
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.assertEqual(self.wait_for_notice("restaurado"), "Backup restaurado")
         self.assertEqual(self.js("window.__srv.pedidos.filter(p => p.rota === 'api/backups/restaurar').map(p => p.corpo)"), [{"nome": "gerencia-2026-11-01-2105.zip"}])
         self.assertEqual(([b["nome"] for b in self.data()["bancos"]], self.data()["rev"]), (["Banco Verde"], 40))
@@ -681,8 +681,8 @@ class TestScreenWithServer(ServerScreen):
         self.js("(T.S.backups = { disponivel: true, backups: [{ nome: 'gerencia-2026-11-01-2105.zip', tamanho: 182000, quando: '2026-11-01T21:05:00-03:00' }] }, T.render(), true)")
         self.answer("POST api/backups/restaurar", 400, {"erro": "Esse backup está corrompido."})
         self.click('#backup [data-a="ver-backups"]')
-        self.click('#folhas [data-a="bk-restaurar"]')
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="bk-restaurar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.assertEqual(self.wait_for_notice("restaurar"), "Não consegui restaurar. Esse backup está corrompido.")
         self.assertEqual(len(self.data()["bancos"]), 2)
 
@@ -694,25 +694,25 @@ class TestScreenWithServer(ServerScreen):
         self.assertEqual(self.sheet(), "Importar arquivo?")
         self.assertIn("gerência 2026.zip", self.sheet_text())
         self.assertEqual(self.requests("api/importar"), [], "só importa depois de confirmar")
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.assertEqual(self.wait_for_notice("importados"), "Dados importados")
         p = self.js("window.__srv.pedidos.find(p => p.rota === 'api/importar')")
         self.assertEqual((p["cabecalhos"], p["corpo"]["tamanho"]), ({"X-Nome-Arquivo": "ger%C3%AAncia%202026.zip"}, 14))
         self.assertEqual((self.js("T.S.ui.tab"), [b["nome"] for b in self.data()["bancos"]]), ("inicio", ["Banco Azul", "Banco Verde"]))
-        self.assertEqual(self.js("document.getElementById('arquivo').value"), "", "o mesmo arquivo pode ser escolhido de novo")
+        self.assertEqual(self.js("document.getElementById('file').value"), "", "o mesmo arquivo pode ser escolhido de novo")
 
     def test_importar_com_erro_avisa(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
         self.answer("POST api/importar", 400, {"erro": "Esse arquivo não é um backup do GerencIA."})
         self.gallery('#importar [data-a="importar"]').set_files({"name": "fotos.zip", "mimeType": "application/zip", "buffer": b"PK"})
         self.wait()
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.assertEqual(self.wait_for_notice("importar"), "Não consegui importar. Esse arquivo não é um backup do GerencIA.")
         self.assertEqual((self.js("T.S.ui.tab"), len(self.data()["bancos"])), ("mais", 2))
 
     def test_desistir_de_escolher_o_arquivo_nao_abre_nada(self):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
-        self.js("(document.getElementById('arquivo').dispatchEvent(new Event('change')), true)")
+        self.js("(document.getElementById('file').dispatchEvent(new Event('change')), true)")
         self.wait()
         self.assertIsNone(self.sheet())
 
@@ -782,9 +782,9 @@ class TestScreenWithServer(ServerScreen):
         self.answer("GET api/bens", 200, outside)
         self.open_(base(bancos=BANKS, investimentos=[CDB]))
         self.js("(T.loadAssets(), true)")
-        self.pg.wait_for_selector(".placar .status")
+        self.pg.wait_for_selector(".scoreboard .status")
         self.assertEqual((self.texts("#app .status"), sentence), ([sentence], "Sem os bens da casa: o InventarIA não respondeu."))
-        self.assertEqual(_cleaned(self.pg.get_attribute(".placar-num", "aria-label")), "Patrimônio de R$ 10.661")
+        self.assertEqual(_cleaned(self.pg.get_attribute(".scoreboard-num", "aria-label")), "Patrimônio de R$ 10.661")
         self.go_to_more("graficos")
         self.assertEqual(self.texts("#g-resumo .status"), [sentence])
         self.js("(T.S.ui.maisTela = '', T.S.ui.tab = 'investimentos', T.render(), true)")
@@ -810,7 +810,7 @@ class TestScreenWithServer(ServerScreen):
         self.assertEqual(self.texts("#app .status"), [sentence])
         self.assertTrue(minute())
         self.pg.wait_for_selector('.hl-row[data-a="bens"]')
-        self.assertEqual((self.account("#app .status"), _cleaned(self.pg.get_attribute(".placar-num", "aria-label"))), (0, "Patrimônio de R$ 42.161"), "com os 31.500")
+        self.assertEqual((self.account("#app .status"), _cleaned(self.pg.get_attribute(".scoreboard-num", "aria-label"))), (0, "Patrimônio de R$ 42.161"), "com os 31.500")
         self.assertFalse(minute(), "respondeu: não pergunta mais")
 
     def test_sem_os_bens_nada_a_dizer(self):
@@ -835,7 +835,7 @@ class TestScreenWithServer(ServerScreen):
         self.assertEqual(self.cleaned("#indices .status"), f"Valores de {starting_month()}. Toque em Atualizar agora.")
         self.click('#indices [data-a="indice"][data-v="cdi"]')
         self.fill_in("#i-v", "14,4")
-        self.click('#folhas [data-a="i-salvar"]')
+        self.click('#sheets [data-a="i-salvar"]')
         self.assertEqual(self.wait_for_notice("Índice"), "Índice atualizado")
         self.assertEqual(self.js("window.__srv.pedidos.filter(p => p.rota === 'api/indices').map(p => p.corpo)"), [{"cdi": 14.4}])
         self.assertEqual(self.cleaned("#indices .status"), "Valores digitados à mão.")
@@ -866,7 +866,7 @@ class TestScreenWithServer(ServerScreen):
         self.click('#indices [data-a="indices-atualizar"]')
         self.assertEqual(self.wait_for_notice("Banco Central"), "Banco Central não respondeu. Mantive os valores.")
         self.assertEqual(self.js("(e => [e.className, e.textContent])(document.querySelector('#indices .status'))"),
-                         ["status erro", "O Banco Central não respondeu. Usando os últimos valores."])
+                         ["status error", "O Banco Central não respondeu. Usando os últimos valores."])
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1033,22 +1033,22 @@ class TestPreview(SystemScreen):
     def test_restaurar_backup_na_previa_explica(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
         self.click('#backup [data-a="ver-backups"]')
-        self.pg.wait_for_selector("#folhas .bk-row")
-        self.assertEqual(self.account("#folhas .bk-row"), 3)
-        self.click('#folhas [data-a="bk-restaurar"]')
+        self.pg.wait_for_selector("#sheets .bk-row")
+        self.assertEqual(self.account("#sheets .bk-row"), 3)
+        self.click('#sheets [data-a="bk-restaurar"]')
         self.assertEqual(self.sheet(), "Restaurar backup?")
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.assertEqual(self.wait_for_notice("backups"), "Não consegui restaurar. Na prévia não dá para restaurar backups.")
         self.assertEqual(len(self.data()["bancos"]), 2, "nada mudou")
 
     def test_restaurar_versao_na_previa_explica(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
         self.click('#versoes [data-a="versoes"]')
-        self.pg.wait_for_selector("#folhas .versao-row")
-        self.assertEqual(self.account("#folhas .versao-row"), 3)
-        self.click('#folhas [data-a="restaurar"]')
+        self.pg.wait_for_selector("#sheets .version-row")
+        self.assertEqual(self.account("#sheets .version-row"), 3)
+        self.click('#sheets [data-a="restaurar"]')
         self.assertEqual((self.sheet(), self.levels_list()), ("Restaurar esta versão?", 2), "a confirmação abre por cima da lista")
-        self.click('#folhas [data-a="confirmar"]')
+        self.click('#sheets [data-a="confirmar"]')
         self.assertEqual(self.wait_for_notice("versões"), "Na prévia não dá para restaurar versões.")
 
     def test_importar_na_previa_explica(self):
@@ -1056,8 +1056,8 @@ class TestPreview(SystemScreen):
         self.gallery('#importar [data-a="importar"]').set_files({"name": "gerencia.json", "mimeType": "application/json", "buffer": b'{"bancos": []}'})
         self.wait()
         self.assertEqual(self.sheet(), "Importar arquivo?")
-        self.assertEqual(self.cleaned("#folhas .folha p"), "Os dados de agora são trocados pelos de gerencia.json. Antes, o GerencIA guarda uma cópia do que existe hoje.")
-        self.click('#folhas [data-a="confirmar"]')
+        self.assertEqual(self.cleaned("#sheets .page-sheet p"), "Os dados de agora são trocados pelos de gerencia.json. Antes, o GerencIA guarda uma cópia do que existe hoje.")
+        self.click('#sheets [data-a="confirmar"]')
         self.assertEqual(self.wait_for_notice("importar"), "Não consegui importar. Na prévia não dá para importar arquivos.")
         self.assertEqual(len(self.data()["bancos"]), 2)
 
@@ -1070,7 +1070,7 @@ class TestPreview(SystemScreen):
         self.assertEqual((b.inner_text().strip(), b.is_disabled()), ("Buscando…", True), "enquanto busca, o botão espera")
         self.release_api()
         self.assertEqual(self.wait_for_notice("Índices"), "Índices atualizados")
-        self.assertEqual(self.js("(e => [e.classList.contains('manual') || e.classList.contains('erro'), e.textContent])(document.querySelector('#indices .status'))"),
+        self.assertEqual(self.js("(e => [e.classList.contains('manual') || e.classList.contains('error'), e.textContent])(document.querySelector('#indices .status'))"),
                          [False, "Atualizado pelo Banco Central em 02/11/2026 às 10:00."], "sem o tom de aviso")
         self.assertEqual([_cleaned(t) for t in self.texts("#indices .idx-row .vl")], [f"{round(starting_rates()[k], 2):g}%".replace(".", ",") for k in ("cdi", "selic", "ipca", "tr")], "os índices de partida")
         self.assertEqual(self.cleaned('#indices [data-a="indices-atualizar"]'), "Atualizar agora")
@@ -1106,10 +1106,10 @@ class TestPreview(SystemScreen):
         self.js("T.loadTips()")
         self.wait()
         self.js("(T.S.dicas = Object.assign({}, T.S.dicas, {conferindo: true, progresso: {atual: 'Spotify', feitos: 0, total: 2}}), T.render(), true)")
-        self.pg.wait_for_function("() => !!document.querySelector('#dicas .conf-prog')")
-        self.assertEqual(" ".join(self.text("#dicas .conf-prog p").split()), "Conferindo Spotify · 1 de 2")
-        self.assertEqual(self.pg.get_attribute("#dicas .conf-prog .prog", "aria-valuenow"), "0")
-        self.assertEqual(self.account("#dicas .dica-quando"), 0, "no lugar do Conferindo agora…")
+        self.pg.wait_for_function("() => !!document.querySelector('#dicas .confirm-progress')")
+        self.assertEqual(" ".join(self.text("#dicas .confirm-progress p").split()), "Conferindo Spotify · 1 de 2")
+        self.assertEqual(self.pg.get_attribute("#dicas .confirm-progress .program", "aria-valuenow"), "0")
+        self.assertEqual(self.account("#dicas .tip-when"), 0, "no lugar do Conferindo agora…")
 
     def test_verificar_a_ia_na_previa(self):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
@@ -1122,7 +1122,7 @@ class TestPreview(SystemScreen):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"}, assets={"ok": False, "motivo": "O InventarIA não respondeu."})
         self.click('#bens [data-a="bens-atualizar"]')
         self.assertTrue(self.js("T.S.bens.ok && T.S.bens.n > 0"))
-        self.assertRegex(self.cleaned("#bens .linha-sw span"), r"^R\$ [\d.]+ em \d+ itens do InventarIA no patrimônio\.$")
+        self.assertRegex(self.cleaned("#bens .line-sw span"), r"^R\$ [\d.]+ em \d+ itens do InventarIA no patrimônio\.$")
 
     def test_leitura_e_fala_simuladas_respondem_como_o_servidor(self):
         self.open_(base(bancos=BANKS, investimentos=[CDB, RESERVE]))
@@ -1283,17 +1283,17 @@ class SpeechScreen(SystemScreen):
         self.js("(window.__pcm = null, window.__lido = null, window.__chat = null, true)")
 
     def speak(self):
-        self.click('#app .cab-topo [data-a="falar"]')
+        self.click('#app .header-top [data-a="falar"]')
         self.pg.wait_for_function("() => { const s = window.GERENCIA_TESTE.AIS; return s && s.etapa === 'voz' && s.rec !== 'starting'; }")
         self.wait()
 
     def open_chat(self):
-        self.click('#app .cab-topo [data-a="chat"]')
+        self.click('#app .header-top [data-a="chat"]')
         self.pg.wait_for_function("window.GERENCIA_TESTE.CH && window.GERENCIA_TESTE.CH.msgs")
         self.wait()
 
     def dictate_text(self):
-        self.click('#folhas [data-a="ch-mic"]')
+        self.click('#sheets [data-a="ch-mic"]')
         self.pg.wait_for_function("() => { const c = window.GERENCIA_TESTE.CH; return c && c.rec !== 'starting'; }")
         self.wait()
 
@@ -1307,10 +1307,10 @@ class TestSpeechInPreview(SpeechScreen):
         self.block_microphone("NotAllowedError", "Permission denied")
         self.speak()
         self.assertTrue(self.js("T.REC instanceof T.SimulatedRecorder"), "segue com a gravação simulada")
-        self.assertIn("Ouvindo…", self.text("#folhas .voz-estado"))
-        self.assertEqual(self.account("#folhas .msg-erro"), 0, "na prévia não aparece o erro do microfone")
-        self.pg.wait_for_function("+getComputedStyle(document.querySelector('.voz-mic')).getPropertyValue('--lvl') > 0")  # o nível simulado mexe o anel
-        self.click('#folhas [data-a="fala-ok"]')
+        self.assertIn("Ouvindo…", self.text("#sheets .speech-state"))
+        self.assertEqual(self.account("#sheets .msg-error"), 0, "na prévia não aparece o erro do microfone")
+        self.pg.wait_for_function("+getComputedStyle(document.querySelector('.speech-mic')).getPropertyValue('--lvl') > 0")  # o nível simulado mexe o anel
+        self.click('#sheets [data-a="fala-ok"]')
         self.pg.wait_for_function("() => !window.GERENCIA_TESTE.AIS || window.GERENCIA_TESTE.AIS.etapa === 'revisao'")
         self.wait()
         self.assertEqual(self.js("window.__pcm"), 16000, "pelo menos 1 s de áudio simulado (o relógio está parado)")
@@ -1372,9 +1372,9 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
         self.speak()
         self.assertTrue(self.js("T.REC instanceof T.Recorder"), "o gravador de verdade")
         self.pg.wait_for_function("window.GERENCIA_TESTE.REC.seconds() >= 0.7")
-        self.pg.wait_for_function("getComputedStyle(document.querySelector('.voz-mic')).getPropertyValue('--lvl').trim() !== '0'")
-        self.assertRegex(self.text("#folhas .voz-tempo"), r"^0:0\d$")
-        self.click('#folhas [data-a="fala-ok"]')
+        self.pg.wait_for_function("getComputedStyle(document.querySelector('.speech-mic')).getPropertyValue('--lvl').trim() !== '0'")
+        self.assertRegex(self.text("#sheets .speech-time"), r"^0:0\d$")
+        self.click('#sheets [data-a="fala-ok"]')
         self.pg.wait_for_function("() => window.GERENCIA_TESTE.AIS && window.GERENCIA_TESTE.AIS.etapa === 'revisao'")
         self.wait()
         speech_voice = self.js("window.__srv.pedidos.find(p => p.rota === 'api/voz')")
@@ -1383,7 +1383,7 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
         read_data = self.js("window.__srv.pedidos.find(p => p.rota === 'api/ia/ler').corpo")
         self.assertEqual((read_data["texto"], read_data["fala"]), ("gastei 45 no mercado", True))
         self.assertEqual(self.sheet(), "Conferir lançamentos")
-        self.assertEqual(_cleaned(self.text("#folhas .ouvido")), "“gastei 45 no mercado”")
+        self.assertEqual(_cleaned(self.text("#sheets .transcript")), "“gastei 45 no mercado”")
 
     def test_erros_do_microfone_explicam_o_que_fazer(self):
         cases = [
@@ -1403,9 +1403,9 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
                 else:
                     self.block_microphone(name, msg)
                 self.speak()
-                self.assertEqual(self.text("#folhas .msg-erro"), awaited)
-                self.assertEqual((self.text("#folhas .voz-estado"), self.js("[T.REC, T.AIS.rec]")), ("Toque no microfone e fale", [None, "off"]))
-                self.assertTrue(self.pg.locator('#folhas [data-a="fala-ok"]').is_disabled())
+                self.assertEqual(self.text("#sheets .msg-error"), awaited)
+                self.assertEqual((self.text("#sheets .speech-state"), self.js("[T.REC, T.AIS.rec]")), ("Toque no microfone e fale", [None, "off"]))
+                self.assertTrue(self.pg.locator('#sheets [data-a="fala-ok"]').is_disabled())
                 self.js("(delete navigator.mediaDevices, delete navigator.mediaDevices.getUserMedia, true)")
 
     def test_ditado_sem_microfone_explica_no_chat(self):
@@ -1413,7 +1413,7 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
         self.open_chat()
         self.block_microphone("NotFoundError", "Requested device not found")
         self.dictate_text()
-        self.assertEqual(self.text("#folhas .ch-pe .msg-erro"), "Não achei um microfone neste aparelho.")
+        self.assertEqual(self.text("#sheets .ch-footer .msg-error"), "Não achei um microfone neste aparelho.")
         self.assertEqual(self.js("[T.CH.rec, T.CHG]"), ["off", None])
         self.assertFalse(self.pg.locator("#ch-txt").is_disabled(), "dá para escrever")
 
@@ -1424,7 +1424,7 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
         self.assertTrue(self.js("T.CHG instanceof T.Recorder"))
         self.pg.wait_for_function("document.querySelector('#ch-txt').placeholder.startsWith('Ouvindo… 0:0')")
         self.pg.wait_for_function("window.GERENCIA_TESTE.CHG.seconds() >= 0.6")
-        self.click('#folhas [data-a="ch-mic"]')
+        self.click('#sheets [data-a="ch-mic"]')
         self.pg.wait_for_function("window.__srv.pedidos.some(p => p.rota === 'api/chat' && p.metodo === 'POST')")
         self.pg.wait_for_function("!window.GERENCIA_TESTE.CH.enviando")
         self.wait()
@@ -1432,7 +1432,7 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
         self.assertGreaterEqual(speech_voice["amostras"], 0.6 * 16000)
         chat = self.js("window.__srv.pedidos.find(p => p.rota === 'api/chat' && p.metodo === 'POST').corpo")
         self.assertEqual((chat["texto"], chat["fala"], chat["aba"]), ("gastei 45 no mercado", True, "inicio"))
-        self.assertEqual([_cleaned(t) for t in self.texts(".ch-msg .ch-bolha")], ["gastei 45 no mercado", "Anotado."])
+        self.assertEqual([_cleaned(t) for t in self.texts(".ch-msg .ch-bubble")], ["gastei 45 no mercado", "Anotado."])
 
     def test_ditado_com_erro_ao_transcrever_mostra_o_erro(self):
         self.open_(base(bancos=BANKS))
@@ -1441,10 +1441,10 @@ class TestSpeechWithServer(SpeechScreen, ServerScreen):
         self.addCleanup(lambda: self.js("(T.Recorder = window.__G, true)"))
         self.open_chat()
         self.dictate_text()
-        self.click('#folhas [data-a="ch-mic"]')
+        self.click('#sheets [data-a="ch-mic"]')
         self.pg.wait_for_function("window.GERENCIA_TESTE.CH.rec === 'off'")
         self.wait()
-        self.assertEqual(self.text("#folhas .ch-pe .msg-erro"), "A fala para texto do Home Assistant não respondeu.")
+        self.assertEqual(self.text("#sheets .ch-footer .msg-error"), "A fala para texto do Home Assistant não respondeu.")
         self.assertEqual(self.requests("api/chat"), [["GET", "api/chat"]], "nada vai para a IA")
         self.assertEqual(self.account(".ch-msg"), 0)
 
@@ -1490,7 +1490,7 @@ class TestDrag(SystemScreen):
         self.wait()
 
     def y_title(self):
-        return self.js("(r => r.top + r.height / 2)(document.querySelector('#app .cab h1').getBoundingClientRect())")
+        return self.js("(r => r.top + r.height / 2)(document.querySelector('#app .header h1').getBoundingClientRect())")
 
     def middle(self, sel):
         return self.js("(r => [r.left + r.width / 2, r.top + r.height / 2])(document.querySelector(a).getBoundingClientRect())", sel)
@@ -1509,7 +1509,7 @@ class TestDrag(SystemScreen):
             self.drag(300, 100)
             sights.append(self.tab())
         self.assertEqual(sights, ["caixa", "investimentos", "mais", "mais"], "depois de Mais não há outra")
-        self.assertEqual(self.js("document.querySelector('#app .cab h1').textContent"), "Mais")
+        self.assertEqual(self.js("document.querySelector('#app .header h1').textContent"), "Mais")
         self.assertEqual(self.js("JSON.parse(localStorage.getItem('gerencia.ui')).tab"), "mais", "a aba fica guardada")
 
     def test_dedo_para_a_direita_volta_ate_o_inicio(self):
@@ -1565,7 +1565,7 @@ class TestDrag(SystemScreen):
 
     def test_num_grafico_o_dedo_mostra_os_valores_e_nao_troca(self):
         self.open_(base(bancos=BANKS, lancamentos=RESTAURANTS), ui={"tab": "caixa", "cxModo": "fluxo"})
-        x, y = self.middle("#ch-fluxo")
+        x, y = self.middle("#ch-flow")
         self.drag(x + 80, x - 100, y)
         self.assertEqual(self.tab(), "caixa")
 
@@ -1579,7 +1579,7 @@ class TestDrag(SystemScreen):
         invs = [{"id": f"i-{i}", "nome": f"CDB {i}", "tipo": "cdb", "banco": f"b-{i}", "conta": f"k-{i}", "valor": 1000, "data_valor": "2026-11-01",
                  "indexador": "cdi_pct", "taxa": 100, "liquidez": "diaria", "dono": "meu"} for i in range(5)]
         self.open_(base(bancos=banks, investimentos=invs), ui={"tab": "investimentos"})
-        queue = '.chips.fil-chips:has([data-a="banco-f"])'
+        queue = '.chips.filter-chips:has([data-a="banco-f"])'
         self.assertLessEqual(self.js(f"(e => e.scrollWidth - e.clientWidth)(document.querySelector('{queue}'))"), 0, "a fileira dos bancos não rola")
         self.assertGreater(self.js(f"new Set([...document.querySelectorAll('{queue} > .chip')].map(c => Math.round(c.getBoundingClientRect().top))).size"), 1, "quebra a linha")
         self.assertLessEqual(self.js("document.documentElement.scrollWidth"), 320)
@@ -1590,7 +1590,7 @@ class TestDrag(SystemScreen):
         self.drag(300, 100)
         self.assertEqual((self.tab(), self.js("T.S.ui.maisTela")), ("mais", "config"), "para a esquerda, nada (não há tela depois)")
         self.drag(100, 300)
-        self.assertEqual((self.tab(), self.js("T.S.ui.maisTela"), self.text("#app .cab h1")), ("mais", "", "Mais"), "para a direita, o menu")
+        self.assertEqual((self.tab(), self.js("T.S.ui.maisTela"), self.text("#app .header h1")), ("mais", "", "Mais"), "para a direita, o menu")
         self.assertEqual(self.inputs(), [["translateX(-40px)", 280]], "o menu entra pela esquerda")
         self.pg.wait_for_function("!(history.state && history.state.tela)")
         self.drag(100, 300)
@@ -1621,14 +1621,14 @@ class TestOptions(SystemScreen):
         return base(bancos=BANKS, lancamentos=RESTAURANTS, investimentos=[CDB], ajustes=dict({"corrigir": True}, **settings))
 
     def options_texts(self):
-        return [_cleaned(t) for t in self.texts("#app .mais-painel .linha-sw span")]
+        return [_cleaned(t) for t in self.texts("#app .more-panel .line-sw span")]
 
     def key(self, k):
-        self.click(f'#app .mais-painel [data-a="ajuste"][data-k="{k}"]')
+        self.click(f'#app .more-panel [data-a="ajuste"][data-k="{k}"]')
 
     def test_as_tres_chaves_comecam_ligadas_com_o_que_fazem(self):
         self.open_(self.home(), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"})
-        self.assertEqual(self.texts("#app .mais-painel .linha-sw b"), ["Dicas de economia", "Conferir sozinho", "Avisar no celular",
+        self.assertEqual(self.texts("#app .more-panel .line-sw b"), ["Dicas de economia", "Conferir sozinho", "Avisar no celular",
                                                                       "Prever o dia a dia", "Dividir gastos", "Reembolsos", "O mês fecha", "Avisar no celular", "Corrigir valores pelo rendimento",
                                                                       "Atualizar sozinho", "Avisar no celular", "Financiamentos", "Buscar as oportunidades", "Avisar no celular",
                                                                       "Procurar sozinho"])
@@ -1651,13 +1651,13 @@ class TestOptions(SystemScreen):
             "As taxas do Tesouro Direto, as ofertas dos seus bancos e as assinaturas em promoção, com o GerencIA aberto em Mais › Índices e oportunidades e no horário do aviso.",
             "As oportunidades que passam, no horário.",
             "De tempos em tempos, a IA procura benefícios novos e avisa no celular."])  # Desligado de início
-        self.assertEqual(self.js("[...document.querySelectorAll('#app .mais-painel .sw')].map(b => b.getAttribute('aria-checked'))"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#app .more-panel .sw')].map(b => b.getAttribute('aria-checked'))"),
                          ["true", "true", "false", "true", "false", "false", "false", "true", "false", "false", "false", "true", "false", "false"])
         # Ligado, diz a cada quantos dias procura e mostra o Horário, o A cada e Quem recebe
         self.key("ben_auto")
         self.assertIs(self.data()["ajustes"]["ben_auto"], True)
         self.pg.wait_for_selector("#op-ben [data-ben-hora]")
-        self.assertEqual(_cleaned(self.text("#op-ben .linha-sw span")), "A cada 30 dias, a IA procura benefícios novos e avisa quem você escolheu.")
+        self.assertEqual(_cleaned(self.text("#op-ben .line-sw span")), "A cada 30 dias, a IA procura benefícios novos e avisa quem você escolheu.")
 
     def test_quem_abre_este_app(self):
         """Todos da casa ou só alguns; quem administra entra sempre; cada toque com o Desfazer."""
@@ -1695,19 +1695,19 @@ class TestOptions(SystemScreen):
     def test_desligar_as_dicas_tira_do_inicio(self):
         self.open_(self.home(), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"})
         self.go_to("inicio")
-        self.assertIn("Restaurantes acima da média", self.text(".card.dicas"))
+        self.assertIn("Restaurantes acima da média", self.text(".card.tips"))
         self.go_to_more("config", "opcoes")
         self.key("dicas")
         self.assertIs(self.data()["ajustes"]["dicas"], False)
         self.assertEqual(self.pg.get_attribute('#op-inicio [data-k="dicas"]', "aria-checked"), "false")
         self.go_to("inicio")
-        self.assertEqual(self.account(".card.dicas"), 0)
+        self.assertEqual(self.account(".card.tips"), 0)
         self.go_to_more("invest")
         self.assertEqual(self.cleaned("#dicas .status"), "Desligadas em Mais › Configurações › Opções.")
         self.go_to_more("config", "opcoes")
         self.key("dicas")
         self.go_to("inicio")
-        self.assertIn("Restaurantes acima da média", self.text(".card.dicas"), "ligada de novo, a dica volta")
+        self.assertIn("Restaurantes acima da média", self.text(".card.tips"), "ligada de novo, a dica volta")
 
     def test_desligar_prever_o_dia_a_dia_tira_a_media_do_fluxo(self):
         self.open_(self.home(), ui={"tab": "caixa", "cxModo": "fluxo"})
@@ -1732,7 +1732,7 @@ class TestOptions(SystemScreen):
         self.assertIs(self.data()["ajustes"]["corrigir"], False)
         self.assertEqual(self.js("document.querySelector('#op-invest .sw').getAttribute('aria-checked')"), "false")
         self.go_to("investimentos")
-        self.assertEqual(self.js("document.querySelector('.inv-valor').textContent"), "R$ 10.000,00", "o valor informado em maio, sem rendimento")
+        self.assertEqual(self.js("document.querySelector('.invest-value').textContent"), "R$ 10.000,00", "o valor informado em maio, sem rendimento")
         self.go_to_more("config")
         self.key("corrigir")
         self.assertAlmostEqual(self.js("T.todayValue(T.S.d.investimentos[0])"), fixed, places=2)
@@ -1760,31 +1760,31 @@ class TestAssets(SystemScreen):
 
     def test_atualizar_do_inventaria_mostra_procurando_e_depois_o_novo_total(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"}, assets=ASSETS)
-        self.assertEqual(self.cleaned("#bens .linha-sw span"), "R$ 30.000 em 12 itens do InventarIA no patrimônio.")
+        self.assertEqual(self.cleaned("#bens .line-sw span"), "R$ 30.000 em 12 itens do InventarIA no patrimônio.")
         self.hold()
         self.click('#bens [data-a="bens-atualizar"]')
         self.assertEqual(self.cleaned("#bens .status"), "Procurando o InventarIA…")
         self.assertEqual(self.calls(), ["atualizar"], "pede ao InventarIA de novo (sem a cópia de 10 minutos)")
         self.drop()
-        self.assertEqual(self.cleaned("#bens .linha-sw span"), "R$ 31.500 em 13 itens do InventarIA no patrimônio.")
+        self.assertEqual(self.cleaned("#bens .line-sw span"), "R$ 31.500 em 13 itens do InventarIA no patrimônio.")
         self.assertEqual(self.cleaned('#bens [data-a="bens-atualizar"]'), "Atualizar do InventarIA")
 
     def test_atualizar_dentro_de_bens_da_casa_redesenha_a_janela(self):
         self.open_(base(bancos=BANKS, investimentos=[CDB]), assets=ASSETS)
         self.click('.hl-row[data-a="bens"]')
         self.assertEqual(self.sheet(), "Bens da casa")
-        self.assertEqual(self.cleaned("#folhas .stat-duo > div b"), "R$ 30.000")
+        self.assertEqual(self.cleaned("#sheets .stat-duo > div b"), "R$ 30.000")
         self.hold()
-        self.click('#folhas [data-a="bens-atualizar"]')
-        self.assertEqual(self.cleaned("#folhas .status"), "Procurando o InventarIA…")
+        self.click('#sheets [data-a="bens-atualizar"]')
+        self.assertEqual(self.cleaned("#sheets .status"), "Procurando o InventarIA…")
         self.drop()
-        self.assertEqual((self.sheet(), self.cleaned("#folhas .stat-duo > div b")), ("Bens da casa", "R$ 31.500"))
+        self.assertEqual((self.sheet(), self.cleaned("#sheets .stat-duo > div b")), ("Bens da casa", "R$ 31.500"))
 
     def test_inventaria_fora_do_ar_tenta_de_novo(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"}, assets={"ok": False, "motivo": "O InventarIA não respondeu."})
         self.assertEqual(self.cleaned("#bens .status"), "O InventarIA não respondeu.")
         self.click('#bens [data-a="bens-atualizar"]')
-        self.assertEqual(self.cleaned('#bens .linha-sw span'), "R$ 31.500 em 13 itens do InventarIA no patrimônio.")
+        self.assertEqual(self.cleaned('#bens .line-sw span'), "R$ 31.500 em 13 itens do InventarIA no patrimônio.")
         self.assertEqual(self.account("#bens .status"), 0)
 
     def test_sem_resposta_os_bens_ficam_e_a_tela_diz_o_dia(self):
@@ -1794,7 +1794,7 @@ class TestAssets(SystemScreen):
         self.open_(base(bancos=BANKS, investimentos=[CDB]), assets=stale)
         self.assertIn("30.000", self.cleaned('.hl-row[data-a="bens"]'), "no Agora, como antes")
         self.click('.hl-row[data-a="bens"]')
-        self.assertEqual(self.cleaned("#folhas .status"), "O InventarIA não respondeu. Valores de 01/11/2026.")
+        self.assertEqual(self.cleaned("#sheets .status"), "O InventarIA não respondeu. Valores de 01/11/2026.")
         self.go_back()
         # o Atualizar sem resposta do próprio app (o celular sem rede, um erro): os que estavam na tela ficam
         self.go_to_more("config", "integracoes")
@@ -1803,7 +1803,7 @@ class TestAssets(SystemScreen):
         self.click('#bens [data-a="bens-atualizar"]')
         self.pg.wait_for_selector("#bens .status")
         self.assertEqual(self.cleaned("#bens .status"), "Sem conexão. Valores de 02/11/2026.")
-        self.assertIn("itens do InventarIA no patrimônio.", self.cleaned("#bens .linha-sw span"))
+        self.assertIn("itens do InventarIA no patrimônio.", self.cleaned("#bens .line-sw span"))
 
     def loss(self, k, text, was_saved=None):
         # digitar e sair do campo num passo só: um redesenho no meio (o que a tela ainda buscava) trocaria o campo, e a
@@ -1827,7 +1827,7 @@ class TestAssets(SystemScreen):
 
     def test_perda_de_valor_lista_as_categorias_pelo_valor(self):
         self.open_(base(investimentos=[CAR, BEACH]), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"}, assets=ASSETS)
-        rows = self.js("[...document.querySelectorAll('#perda-bens .bens-tx')].map(l => [l.querySelector('span').innerText.replace(/\\s+/g, ' '), l.querySelector('input').value])")
+        rows = self.js("[...document.querySelectorAll('#perda-bens .assets-tx')].map(l => [l.querySelector('span').innerText.replace(/\\s+/g, ' '), l.querySelector('input').value])")
         self.assertEqual(rows, [["Veículos R$ 40.000", "15"], ["Móveis R$ 26.000", "10"], ["Eletrônicos R$ 14.000", "20"]],
                          "o carro, os móveis (8 mil daqui e 18 mil do InventarIA) e os eletrônicos (2 mil e 12 mil)")
 
@@ -1852,10 +1852,10 @@ class TestAssets(SystemScreen):
     def test_valoriza_ao_lado_da_perda(self):
         self.open_(base(investimentos=[CAR, BEACH]), ui={"tab": "mais", "maisTela": "config", "maisAba": "opcoes"}, assets=ASSETS)
         self.assertEqual(self.text("#perda-bens h2"), "Valor dos bens por ano")
-        self.assertEqual(self.js("[...document.querySelectorAll('#perda-bens .tx-dir')].map(g => [...g.querySelectorAll('button')].map(b => b.textContent))"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#perda-bens .tx-right')].map(g => [...g.querySelectorAll('button')].map(b => b.textContent))"),
                          [["Perde", "Valoriza"]] * 3, "cada categoria: Perde ou Valoriza")
         self.assertEqual(self.dir_on("moveis"), "Perde", "de costume, perde")
-        wid = self.js("[...document.querySelectorAll('#perda-bens .tx-dir button')].map(b => Math.round(b.getBoundingClientRect().width))")
+        wid = self.js("[...document.querySelectorAll('#perda-bens .tx-right button')].map(b => Math.round(b.getBoundingClientRect().width))")
         self.assertEqual(len(set(wid)), 1, f"os dois botões do mesmo tamanho ({wid})")
         self.click('#perda-bens [data-a="bens-dir"][data-k="moveis"][data-v="-1"]')
         self.wait()
@@ -1908,63 +1908,63 @@ class TestForms(SystemScreen):
         self.assertEqual(self.sheet(), "Nova despesa")
 
     def help_installments(self):
-        return self.js("(e => e ? e.textContent.trim() : null)(document.querySelector('#folhas [data-lf=\"vezes\"]').closest('.duo').querySelector('.ajuda'))")
+        return self.js("(e => e ? e.textContent.trim() : null)(document.querySelector('#sheets [data-lf=\"vezes\"]').closest('.duo').querySelector('.help-text'))")
 
     def test_vezes_do_parcelado_redesenha_depois_sem_perder_o_foco(self):
         self.open_(base(bancos=BANKS))
         self.new_expense()
-        self.type_in("#lf-valor", "100000")
-        self.click('#folhas [data-a="lf-set"][data-k="repete"][data-v="parcelado"]')
+        self.type_in("#lf-value", "100000")
+        self.click('#sheets [data-a="lf-set"][data-k="repete"][data-v="parcelado"]')
         self.assertEqual(self.help_installments(), "10x de R$ 100,00")
-        self.type_in('#folhas [data-lf="vezes"]', "4")
+        self.type_in('#sheets [data-lf="vezes"]', "4")
         self.assertEqual(self.help_installments(), "10x de R$ 100,00", "enquanto digita, a janela não se redesenha")
-        self.pg.wait_for_function("document.querySelector('#folhas [data-lf=\"vezes\"]').closest('.duo').querySelector('.ajuda').textContent.includes('4x')")
+        self.pg.wait_for_function("document.querySelector('#sheets [data-lf=\"vezes\"]').closest('.duo').querySelector('.help-text').textContent.includes('4x')")
         self.assertEqual(self.help_installments(), "4x de R$ 250,00")
         self.assertEqual(self.js("[document.activeElement.dataset.lf, document.activeElement.selectionStart]"), ["vezes", 1], "o cursor continua no campo")
 
     def test_data_futura_vira_a_pagar_depois_de_digitar(self):
         self.open_(base(bancos=BANKS))
         self.new_expense()
-        self.assertEqual(self.cleaned('#folhas [data-a="lf-pago"].on'), "Pago")
-        self.click('#folhas [data-dc="lf-data"] [data-a="dc-cal"]')
-        self.click('#folhas [data-dc="lf-data"] .cal-d[data-v="2026-11-20"]')
-        self.pg.wait_for_function("document.querySelector('#folhas [data-a=\"lf-pago\"].on').textContent === 'A pagar'")
+        self.assertEqual(self.cleaned('#sheets [data-a="lf-pago"].on'), "Pago")
+        self.click('#sheets [data-dc="lf-data"] [data-a="dc-cal"]')
+        self.click('#sheets [data-dc="lf-data"] .cal-d[data-v="2026-11-20"]')
+        self.pg.wait_for_function("document.querySelector('#sheets [data-a=\"lf-pago\"].on').textContent === 'A pagar'")
         self.assertEqual(self.js("document.activeElement.closest('[data-dc]')?.dataset.dc"), "lf-data", "o foco volta para a data")
 
     def test_observacao_abre_e_e_salva(self):
         self.open_(base(bancos=BANKS))
         self.new_expense()
-        self.assertEqual(self.account('#folhas [data-lf="obs"]'), 0, "fechada no começo")
-        self.click('#folhas [data-a="lf-obs"]')
-        self.fill_in('#folhas [data-lf="obs"]', "Dividido com o Beto")
-        self.click('#folhas [data-a="lf-obs"]')
-        self.assertEqual(self.account('#folhas [data-lf="obs"]'), 0)
-        self.click('#folhas [data-a="lf-obs"]')
-        self.assertEqual(self.pg.input_value('#folhas [data-lf="obs"]'), "Dividido com o Beto", "fechar não apaga")
-        self.type_in("#lf-valor", "4500")
-        self.click('#folhas [data-a="lf-salvar"]:not([data-mais])')
+        self.assertEqual(self.account('#sheets [data-lf="obs"]'), 0, "fechada no começo")
+        self.click('#sheets [data-a="lf-obs"]')
+        self.fill_in('#sheets [data-lf="obs"]', "Dividido com o Beto")
+        self.click('#sheets [data-a="lf-obs"]')
+        self.assertEqual(self.account('#sheets [data-lf="obs"]'), 0)
+        self.click('#sheets [data-a="lf-obs"]')
+        self.assertEqual(self.pg.input_value('#sheets [data-lf="obs"]'), "Dividido com o Beto", "fechar não apaga")
+        self.type_in("#lf-value", "4500")
+        self.click('#sheets [data-a="lf-salvar"]:not([data-mais])')
         self.assertIsNone(self.sheet())
         self.assertEqual(self.data()["lancamentos"][0]["obs"], "Dividido com o Beto")
 
     def test_salvar_e_lancar_outro_limpa_e_continua_na_janela(self):
         self.open_(base(bancos=BANKS))
         self.new_expense()
-        self.type_in("#lf-valor", "4500")
+        self.type_in("#lf-value", "4500")
         self.fill_in("#lf-desc", "Mercado")
-        self.click('#folhas [data-a="lf-set"][data-k="categoria"][data-v="c-mercado"]')
-        self.click('#folhas [data-a="lf-conta"][data-v="k-verde"]')
-        self.click('#folhas [data-a="lf-obs"]')
-        self.fill_in('#folhas [data-lf="obs"]', "Feira de domingo")
-        self.click('#folhas [data-a="lf-salvar"][data-mais="1"]')
+        self.click('#sheets [data-a="lf-set"][data-k="categoria"][data-v="c-mercado"]')
+        self.click('#sheets [data-a="lf-conta"][data-v="k-verde"]')
+        self.click('#sheets [data-a="lf-obs"]')
+        self.fill_in('#sheets [data-lf="obs"]', "Feira de domingo")
+        self.click('#sheets [data-a="lf-salvar"][data-mais="1"]')
         self.assertEqual(self.wait_for_notice("Lançado"), "Lançado")
         self.assertEqual(self.sheet(), "Nova despesa", "a janela continua aberta")
-        self.assertEqual((self.pg.input_value("#lf-valor"), self.pg.input_value("#lf-desc"), self.account('#folhas [data-lf="obs"]')), ("", "", 0),
+        self.assertEqual((self.pg.input_value("#lf-value"), self.pg.input_value("#lf-desc"), self.account('#sheets [data-lf="obs"]')), ("", "", 0),
                          "valor, descrição e observação limpos")
         self.assertEqual(self.js("document.activeElement.id"), "lf-desc", "1.192.0: o nome é o primeiro campo, pronto para o próximo lançamento")
-        self.assertEqual(self.cleaned('#folhas [data-a="lf-conta"].on'), "Banco Verde · Ana", "a conta continua")
-        self.type_in("#lf-valor", "1200")
+        self.assertEqual(self.cleaned('#sheets [data-a="lf-conta"].on'), "Banco Verde · Ana", "a conta continua")
+        self.type_in("#lf-value", "1200")
         self.fill_in("#lf-desc", "Padaria")
-        self.click('#folhas [data-a="lf-salvar"]:not([data-mais])')
+        self.click('#sheets [data-a="lf-salvar"]:not([data-mais])')
         self.assertIsNone(self.sheet())
         ls = self.data()["lancamentos"]
         self.assertEqual([(l["descricao"], l["valor"], l["conta"], l["categoria"], l["obs"]) for l in ls],
@@ -2018,10 +2018,10 @@ class TestForms(SystemScreen):
         self.assertEqual(self.sheet(), "Recebimento")
 
     def summary(self):
-        return self.js("[...document.querySelectorAll('#lf-desc-res > div')].map(d => d.querySelector('b').textContent)")
+        return self.js("[...document.querySelectorAll('#lf-desc-result > div')].map(d => d.querySelector('b').textContent)")
 
     def enabled(self):
-        return [_cleaned(t) for t in self.texts("#folhas .lig-l")]
+        return [_cleaned(t) for t in self.texts("#sheets .link-l")]
 
     def test_plano_ligado_aparece_no_salario_fixo_e_desconta_do_liquido(self):
         self.open_salary()
@@ -2044,7 +2044,7 @@ class TestForms(SystemScreen):
 
     def read_receipt(self, payslip):
         self.replace_api("aiRead", "async c => { window.__recibo = c; return { holerite: " + json.dumps(payslip) + ", entidade: 'ai_task.ia_da_casa' }; }")
-        self.gallery('#folhas [data-a="lf-ler-recibo"]').set_files({"name": "recibo-novembro.pdf", "mimeType": "application/pdf", "buffer": PDF})
+        self.gallery('#sheets [data-a="lf-ler-recibo"]').set_files({"name": "recibo-novembro.pdf", "mimeType": "application/pdf", "buffer": PDF})
         self.wait_for_notice("Recibo lido")
         self.wait()
 
@@ -2056,8 +2056,8 @@ class TestForms(SystemScreen):
         self.read_receipt(PAYSLIP)
         self.assertEqual(self.js("[window.__recibo.modo, window.__recibo.anexo.b64.startsWith('data:application/pdf')]"), ["holerite", True])
         self.assertEqual(self.enabled(), ["Plano de saúde · valor do recibo neste mês − R$ 300,00"])
-        self.assertEqual(self.cleaned("#folhas .desc-conf"), "Confere com o líquido do recibo: R$ 3.850,00.")
-        self.click('#folhas [data-a="lf-salvar"][data-v="este"]')
+        self.assertEqual(self.cleaned("#sheets .desc-confirm"), "Confere com o líquido do recibo: R$ 3.850,00.")
+        self.click('#sheets [data-a="lf-salvar"][data-v="este"]')
         self.assertIsNone(self.sheet())
         self.assertEqual(self.november_plan(), [(300, False)], "o plano de novembro com o valor do recibo")
         d = self.data()
@@ -2070,14 +2070,14 @@ class TestForms(SystemScreen):
                "competencia": "2026-11", "categoria": "c-saude", "vinculo": "r-sal", "pago": False}
         self.open_salary([month])
         self.read_receipt(PAYSLIP)
-        self.click('#folhas [data-a="lf-salvar"][data-v="este"]')
+        self.click('#sheets [data-a="lf-salvar"][data-v="este"]')
         self.assertEqual(self.november_plan(), [(300, False)], "o mesmo lançamento, com o valor novo (sem repetir)")
 
     def test_recibo_com_o_mesmo_valor_nao_mexe_no_plano(self):
         self.open_salary()
         is_equal = dict(PAYSLIP, debitos=PAYSLIP["debitos"][:2] + [{"descricao": "Plano de saúde", "valor": 250, "tipo": "saude"}], total_debitos=1100, liquido=3900)
         self.read_receipt(is_equal)
-        self.click('#folhas [data-a="lf-salvar"][data-v="este"]')
+        self.click('#sheets [data-a="lf-salvar"][data-v="este"]')
         self.assertEqual(self.november_plan(), [], "nada novo: o fixo de 250 já vale")
 
     # (era bug)
@@ -2089,34 +2089,34 @@ class TestForms(SystemScreen):
                   "competencia": "2026-11", "categoria": "c-saude", "vinculo": "r-sal", "pago": False, "pulado": True}
         self.open_salary([was_skipped])
         self.read_receipt(PAYSLIP)
-        self.assertEqual(self.cleaned("#folhas .desc-conf"), "Confere com o líquido do recibo: R$ 3.850,00.")
-        self.click('#folhas [data-a="lf-salvar"][data-v="este"]')
+        self.assertEqual(self.cleaned("#sheets .desc-confirm"), "Confere com o líquido do recibo: R$ 3.850,00.")
+        self.click('#sheets [data-a="lf-salvar"][data-v="este"]')
         self.assertEqual(self.november_plan(), [(300, False)], "o plano de 300 entra em novembro")
 
     def read_with_ai(self, items):
         self.replace_api("aiRead", "async c => ({ lancamentos: " + json.dumps(items) + ", investimentos: [], entidade: 'ai_task.ia_da_casa' })")
         self.click('#nav [data-a="novo"]')
-        self.click('#folhas .op[data-a="ia"]')
+        self.click('#sheets .op[data-a="ia"]')
 
     def test_lancar_todos_no_cartao_de_credito(self):
         self.open_(base(bancos=BANKS))
         pix = dict(GROCERY_ENTRY, tipo="receita", descricao="Pix do Beto", valor=150, categoria="c-reembolso")
         self.read_with_ai([GROCERY_ENTRY, pix])
         self.fill_in("#ia-txt", "gastei 45 no mercado e o Beto mandou 150")
-        self.click('#folhas [data-a="ia-ler"]')
+        self.click('#sheets [data-a="ia-ler"]')
         self.pg.wait_for_function("window.GERENCIA_TESTE.AIS.etapa === 'revisao'")
         self.wait()
-        self.click('#folhas [data-a="iac-conta"][data-v="k-verde"]')
-        self.assertEqual(self.account('#folhas [data-a="iac-cartao"]'), 0, "conta sem cartão: sem a escolha")
-        self.click('#folhas [data-a="iac-conta"][data-v="k-ana"]')
-        self.click('#folhas [data-a="iac-cartao"][data-v="1"]')
+        self.click('#sheets [data-a="iac-conta"][data-v="k-verde"]')
+        self.assertEqual(self.account('#sheets [data-a="iac-cartao"]'), 0, "conta sem cartão: sem a escolha")
+        self.click('#sheets [data-a="iac-conta"][data-v="k-ana"]')
+        self.click('#sheets [data-a="iac-cartao"][data-v="1"]')
         self.assertEqual(self.js("T.AIS.itens.map(i => [i.descricao, i.noCartao])"), [["Mercado", True], ["Pix do Beto", False]], "só o gasto vai para o cartão")
-        self.assertIn("na fatura", self.text("#folhas .ia-item"))
-        self.assertEqual(self.cleaned('#folhas [data-a="iac-cartao"].on'), "Cartão de crédito")
-        self.click('#folhas [data-a="iac-cartao"][data-v=""]')
+        self.assertIn("na fatura", self.text("#sheets .ai-item"))
+        self.assertEqual(self.cleaned('#sheets [data-a="iac-cartao"].on'), "Cartão de crédito")
+        self.click('#sheets [data-a="iac-cartao"][data-v=""]')
         self.assertEqual(self.js("T.AIS.itens.map(i => i.noCartao)"), [False, False])
-        self.click('#folhas [data-a="iac-cartao"][data-v="1"]')
-        self.click('#folhas [data-a="ia-salvar"]')
+        self.click('#sheets [data-a="iac-cartao"][data-v="1"]')
+        self.click('#sheets [data-a="ia-salvar"]')
         self.pg.wait_for_function("!window.GERENCIA_TESTE.AIS")
         self.wait()
         self.assertEqual([(l["descricao"], l["conta"], l["cartao"]) for l in self.data()["lancamentos"]],
@@ -2125,15 +2125,15 @@ class TestForms(SystemScreen):
     def test_tirar_o_arquivo_da_leitura(self):
         self.open_(base(bancos=BANKS))
         self.read_with_ai([GROCERY_ENTRY])
-        self.gallery('#folhas [data-a="ia-arq"]').set_files({"name": "fatura-azul.pdf", "mimeType": "application/pdf", "buffer": PDF})
+        self.gallery('#sheets [data-a="ia-arq"]').set_files({"name": "fatura-azul.pdf", "mimeType": "application/pdf", "buffer": PDF})
         self.pg.wait_for_function("window.GERENCIA_TESTE.AIS.arquivo")
         self.wait()
-        self.assertEqual(self.cleaned("#folhas .ia-prev b"), "fatura-azul.pdf")
-        self.assertFalse(self.pg.locator('#folhas [data-a="ia-ler"]').is_disabled())
-        self.click('#folhas [data-a="ia-arq-rm"]')
-        self.assertEqual((self.js("T.AIS.arquivo"), self.account("#folhas .ia-prev")), (None, 0))
-        self.assertTrue(self.pg.locator('#folhas [data-a="ia-ler"]').is_disabled(), "sem arquivo nem texto, não há o que ler")
-        self.assertEqual(self.account('#folhas [data-a="ia-arq"]'), 1, "o botão de escolher volta")
+        self.assertEqual(self.cleaned("#sheets .ai-prev b"), "fatura-azul.pdf")
+        self.assertFalse(self.pg.locator('#sheets [data-a="ia-ler"]').is_disabled())
+        self.click('#sheets [data-a="ia-arq-rm"]')
+        self.assertEqual((self.js("T.AIS.arquivo"), self.account("#sheets .ai-prev")), (None, 0))
+        self.assertTrue(self.pg.locator('#sheets [data-a="ia-ler"]').is_disabled(), "sem arquivo nem texto, não há o que ler")
+        self.assertEqual(self.account('#sheets [data-a="ia-arq"]'), 1, "o botão de escolher volta")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -2154,10 +2154,10 @@ class TestCornerCases(SystemScreen):
     def test_navegador_sem_camera_explica_e_oferece_escolher_a_foto(self):
         self.open_(base(bancos=BANKS))
         self.click('#nav [data-a="novo"]')
-        self.click('#folhas .op[data-a="ia"]')
+        self.click('#sheets .op[data-a="ia"]')
         self.js("(Object.defineProperty(navigator, 'mediaDevices', { value: undefined, configurable: true }), true)")
         self.addCleanup(lambda: self.js("(delete navigator.mediaDevices, true)"))
-        self.click('#folhas [data-a="ia-cam"]')
+        self.click('#sheets [data-a="ia-cam"]')
         self.assertEqual(self.cleaned("#camera .cam-msg p"), "Este navegador não deixa usar a câmera aqui. Dá para tirar a foto pelo celular e escolher.",
                          "com https mas sem a câmera no navegador")
         self.assertEqual(self.cleaned('#camera [data-a="cam-galeria"]'), "Tirar ou escolher foto")
@@ -2166,40 +2166,40 @@ class TestCornerCases(SystemScreen):
     def test_dicas_mostram_a_ultima_verificacao(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "invest"})
         self.js("(T.S.dicas = { dicas: [], assinaturas: [], conferindo: false, catalogo: ['Spotify'], atualizado: '2026-11-01T21:05:00-03:00' }, T.render(), true)")
-        self.assertEqual(self.cleaned("#dicas .dica-quando"), "Última verificação: ontem às 21:05.")
+        self.assertEqual(self.cleaned("#dicas .tip-when"), "Última verificação: ontem às 21:05.")
 
     def test_dicas_sendo_conferidas_aparecem_no_inicio(self):
         light_power = {"id": "l-luz", "tipo": "despesa", "descricao": "Luz", "valor": 180, "data": "2026-11-01", "pago": True, "categoria": "c-contas"}
         self.open_(base(bancos=BANKS, lancamentos=[light_power]))
         self.js("(T.S.dicas = { dicas: [], assinaturas: [{ chave: 'r:x', status: 'conferindo', nome: 'Spotify', descricao: 'Spotify', valor: 23.9 }], conferindo: true }, T.render(), true)")
-        self.assertEqual(self.cleaned(".card.dicas .dica-conf"), "Conferindo os preços das suas assinaturas nas páginas oficiais…")
+        self.assertEqual(self.cleaned(".card.tips .tip-confirm"), "Conferindo os preços das suas assinaturas nas páginas oficiais…")
 
     def test_os_bancos_comuns_ficam_no_novo_banco(self):
         """Os bancos sugeridos saíram do Mais › Bancos; no Novo banco, embaixo do Nome, um toque põe o nome."""
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "bancos"})
-        self.assertEqual(self.account('#app .chip[data-a="b-sug"], #app [data-a="banco-sug"], #app [data-dobra="bancos-sug"]'), 0, "fora da tela")
+        self.assertEqual(self.account('#app .chip[data-a="b-sug"], #app [data-a="bank-sug"], #app [data-fold="bancos-sug"]'), 0, "fora da tela")
         self.assertNotIn("Toque para cadastrar", self.screen())
         self.click('#nav [data-a="novo"]')
         self.assertEqual(self.sheet(), "Novo banco")
-        sug = self.js("[...document.querySelectorAll('#folhas [data-a=\"b-sug\"]')].map(b => b.textContent)")
+        sug = self.js("[...document.querySelectorAll('#sheets [data-a=\"b-sug\"]')].map(b => b.textContent)")
         self.assertEqual(sug[:3], ["Nubank", "Itaú", "Bradesco"])
         self.assertLessEqual(len(sug), 10)
-        self.assertEqual(self.account('#folhas [data-a="b-sug"] .ic-s'), len(sug), "cada um com o ícone")
-        self.assertTrue(self.js("document.querySelector('#b-nome').compareDocumentPosition(document.querySelector('#folhas .banco-sug')) & Node.DOCUMENT_POSITION_FOLLOWING"),
+        self.assertEqual(self.account('#sheets [data-a="b-sug"] .ic-s'), len(sug), "cada um com o ícone")
+        self.assertTrue(self.js("document.querySelector('#b-name').compareDocumentPosition(document.querySelector('#sheets .bank-sug')) & Node.DOCUMENT_POSITION_FOLLOWING"),
                         "embaixo do Nome")
-        self.click('#folhas [data-a="b-sug"][data-v="Itaú"]')
-        self.assertEqual((self.sheet(), self.pg.input_value("#b-nome")), ("Novo banco", "Itaú"))
-        self.assertEqual(self.texts('#folhas [data-a="b-sug"].on'), ["Itaú"])
-        self.assertIn("341", self.text("#folhas .banco-cod"), "com o código do banco")
-        self.click('#folhas [data-a="b-salvar"]:not([data-mais])')
+        self.click('#sheets [data-a="b-sug"][data-v="Itaú"]')
+        self.assertEqual((self.sheet(), self.pg.input_value("#b-name")), ("Novo banco", "Itaú"))
+        self.assertEqual(self.texts('#sheets [data-a="b-sug"].on'), ["Itaú"])
+        self.assertIn("341", self.text("#sheets .bank-code"), "com o código do banco")
+        self.click('#sheets [data-a="b-salvar"]:not([data-mais])')
         self.assertIn("Itaú", [b["nome"] for b in self.data()["bancos"]])
         self.click('#app [data-a="banco"]:has-text("Itaú")')
-        self.assertEqual(self.account('#folhas .banco-sug'), 0, "no Editar banco, nada de sugestões")
+        self.assertEqual(self.account('#sheets .bank-sug'), 0, "no Editar banco, nada de sugestões")
 
     def test_adicionar_recebimento_e_lancar_um_fixo(self):
         self.open_(base(bancos=BANKS))
         self.click('#nav [data-a="novo"]')
-        self.click('#folhas [data-a="lanc-novo"][data-v="receita"]')
+        self.click('#sheets [data-a="lanc-novo"][data-v="receita"]')
         self.assertEqual((self.sheet(), self.js("T.LF.tipo")), ("Novo recebimento", "receita"))
         self.go_back()
         self.go_to_more("caixa")
@@ -2210,20 +2210,20 @@ class TestCornerCases(SystemScreen):
     def test_tirar_uma_pessoa_do_banco(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "bancos"})
         self.click('#bancos [data-a="banco"][data-id="b-azul"]')
-        self.assertEqual(self.account('#folhas [data-a="bc-rm"]'), 2)
-        self.click('#folhas [data-a="bc-rm"][data-i="1"]')
-        self.assertEqual(self.account('#folhas [data-a="bc-rm"]'), 0, "com uma pessoa só, não dá para tirar")
-        self.click('#folhas [data-a="b-salvar"]:not([data-mais])')
+        self.assertEqual(self.account('#sheets [data-a="bc-rm"]'), 2)
+        self.click('#sheets [data-a="bc-rm"][data-i="1"]')
+        self.assertEqual(self.account('#sheets [data-a="bc-rm"]'), 0, "com uma pessoa só, não dá para tirar")
+        self.click('#sheets [data-a="b-salvar"]:not([data-mais])')
         self.assertIsNone(self.sheet())
         self.assertEqual([c["pessoa"] for c in self.data()["bancos"][0]["contas"]], ["Ana"], "o Beto saiu do Banco Azul")
 
     def test_observacao_do_investimento_abre_e_guarda_o_texto(self):
         self.open_(base(bancos=BANKS, investimentos=[RESERVE]), ui={"tab": "investimentos"})
         self.click('#app [data-a="inv"][data-id="res-verde"]')
-        self.assertEqual(self.account('#folhas [data-f="obs"]'), 0)
-        self.click('#folhas [data-a="f-obs"]')
-        self.fill_in('#folhas [data-f="obs"]', "Reserva de emergência da casa")
-        self.click('#folhas [data-a="f-salvar"]:not([data-mais])')
+        self.assertEqual(self.account('#sheets [data-f="obs"]'), 0)
+        self.click('#sheets [data-a="f-obs"]')
+        self.fill_in('#sheets [data-f="obs"]', "Reserva de emergência da casa")
+        self.click('#sheets [data-a="f-salvar"]:not([data-mais])')
         self.assertIsNone(self.sheet())
         self.assertEqual(self.data()["investimentos"][0]["obs"], "Reserva de emergência da casa")
 
@@ -2231,7 +2231,7 @@ class TestCornerCases(SystemScreen):
         self.open_(base(), ui={"tab": "mais"})
         self.click('#app .menu-row[data-v="relatorio"]')
         # A tela do relatório, que na prévia explica
-        self.assertEqual(self.js("document.getElementById('rel-corpo').shadowRoot.textContent.trim()"), "Na prévia, o relatório não abre.")
+        self.assertEqual(self.js("document.getElementById('report-body').shadowRoot.textContent.trim()"), "Na prévia, o relatório não abre.")
         self.go_to_more("config", "dados")
         self.assertEqual(self.account('#exportar [data-a="relatorio"]'), 0, "o relatório saiu de Exportar: tem a sua linha no menu")
         self.click('#exportar [data-a="demo-arq"]')
@@ -2309,19 +2309,19 @@ class TestNoConnection1192(ServerScreen):
         self.open_(base(ajustes={"ia": True}))
         self.fall()
         self.js("(T.openChat(), true)")
-        self.pg.wait_for_selector('#folhas [data-a="falta-de-novo"]')
-        self.assertIn("Sem conexão com o Home Assistant.", self.text("#folhas .vazio"))
-        self.assertNotIn("Pergunte sobre o que está na tela", self.text("#folhas"), "sem parecer uma conversa nova")
+        self.pg.wait_for_selector('#sheets [data-a="falta-de-novo"]')
+        self.assertIn("Sem conexão com o Home Assistant.", self.text("#sheets .empty-text"))
+        self.assertNotIn("Pergunte sobre o que está na tela", self.text("#sheets"), "sem parecer uma conversa nova")
         self.fall(False)
         self.answer("GET api/chat", 200, {"mensagens": [{"id": "m1", "papel": "eu", "texto": "oi"}, {"id": "m2", "papel": "ia", "texto": "Olá, Ana!"}]})
         self.js("(window.dispatchEvent(new Event('online')), true)")
-        self.pg.wait_for_selector("#folhas .ch-msg.ia")
-        self.assertEqual((self.account("#folhas .ch-msg"), self.account("#folhas .vazio")), (2, 0))
+        self.pg.wait_for_selector("#sheets .ch-msg.ai-mark")
+        self.assertEqual((self.account("#sheets .ch-msg"), self.account("#sheets .empty-text")), (2, 0))
         # fechada sem conexão: nada fica para pedir depois
         self.js("(T.closeSheet(true), delete window.__srv.resp['GET api/chat'], true)")
         self.fall()
         self.js("(T.openChat(), true)")
-        self.pg.wait_for_selector('#folhas [data-a="falta-de-novo"]')
+        self.pg.wait_for_selector('#sheets [data-a="falta-de-novo"]')
         self.js("(T.closeSheet(true), true)")
         self.assertEqual(self.js("[T.MISSING.has('chat'), T.NO_NETWORK.fazer.has('chat')]"), [False, False])
 
@@ -2341,16 +2341,16 @@ class TestNoConnection1192(ServerScreen):
         self.pg.evaluate(self.LOSES, 1)
         self.pg.fill("#ch-txt", "Quanto sobra?")
         self.pg.click('[data-a="ch-enviar"]')
-        self.pg.wait_for_selector("#folhas .ch-msg.ia >> text=Anotado.")
+        self.pg.wait_for_selector("#sheets .ch-msg.ai-mark >> text=Anotado.")
         ids = self.sent_list()
         self.assertEqual(([t for t, _ in ids], len({p for _, p in ids}), bool(ids[0][1])), (["Quanto sobra?"] * 2, 1, True), "o mesmo número nas duas")
-        self.assertEqual((self.pg.input_value("#ch-txt"), self.account("#folhas .ch-msg.eu")), ("", 1))
+        self.assertEqual((self.pg.input_value("#ch-txt"), self.account("#sheets .ch-msg.from-me")), ("", 1))
         # nenhuma volta: o texto fica no campo, com a frase, e o Enviar de novo leva o mesmo número
         self.js("(window.__srv.pedidos.length = 0, window.__perde = 4, true)")
         self.pg.fill("#ch-txt", "E no mês que vem?")
         self.pg.click('[data-a="ch-enviar"]')
         self.pg.wait_for_function("document.querySelector('#ch-txt').value === 'E no mês que vem?'", timeout=20000)
-        self.assertIn("Sem conexão com o Home Assistant. Tente de novo.", self.text("#folhas"))
+        self.assertIn("Sem conexão com o Home Assistant. Tente de novo.", self.text("#sheets"))
         self.assertEqual(len(self.sent_list()), 4)
         self.pg.click('[data-a="ch-enviar"]')
         self.pg.wait_for_function("document.querySelector('#ch-txt').value === ''")
@@ -2376,7 +2376,7 @@ class TestNoConnection1192(ServerScreen):
         self.assertEqual(self.requests("api/senhas"), [])
         self.answer("GET api/senhas", 200, {"senhas": [{"id": "s1", "nome": "CPF da Ana", "fim": "••••45"}]})
         self.click('#senhas-pdf [data-a="falta-de-novo"]')
-        self.pg.wait_for_function("document.querySelector('#senhas-pdf .senha-l')")
+        self.pg.wait_for_function("document.querySelector('#senhas-pdf .password-l')")
         self.assertEqual(self.account('#senhas-pdf [data-a="falta-de-novo"]'), 0)
 
     def test_versoes_e_backups_se_completam_na_volta(self):
@@ -2388,14 +2388,14 @@ class TestNoConnection1192(ServerScreen):
                 self.fall()
                 self.js("(delete T.S.backups, true)")
                 self.click(opens)
-                self.pg.wait_for_function("document.querySelector('#folhas .vazio')")
-                self.assertEqual([x for x in self.text("#folhas .vazio").split("\n") if x.strip()], ["Sem conexão com o Home Assistant.", "Tentar de novo"], "e não «Nenhum backup»")
-                self.click('#folhas [data-a="falta-de-novo"]')
-                self.pg.wait_for_function("document.querySelector('#folhas .vazio')")
+                self.pg.wait_for_function("document.querySelector('#sheets .empty-text')")
+                self.assertEqual([x for x in self.text("#sheets .empty-text").split("\n") if x.strip()], ["Sem conexão com o Home Assistant.", "Tentar de novo"], "e não «Nenhum backup»")
+                self.click('#sheets [data-a="falta-de-novo"]')
+                self.pg.wait_for_function("document.querySelector('#sheets .empty-text')")
                 self.fall(False)
                 self.answer(route, 200, item_list)
                 self.js("(window.dispatchEvent(new Event('online')), true)")
-                self.pg.wait_for_function("document.querySelectorAll('#folhas .versao-row').length === 1")
+                self.pg.wait_for_function("document.querySelectorAll('#sheets .version-row').length === 1")
                 self.js("(T.closeSheet(true), true)")
 
     def test_versoes_e_backups_com_o_erro_do_servidor(self):
@@ -2408,12 +2408,12 @@ class TestNoConnection1192(ServerScreen):
                 self.answer(route, 500, {"erro": "Não consegui ler a pasta."})
                 self.js("(delete T.S.backups, true)")
                 self.click(opens)
-                self.pg.wait_for_function("document.querySelector('#folhas .vazio')")
-                self.assertEqual([x for x in self.text("#folhas .vazio").split("\n") if x.strip()], ["Não consegui ler a pasta.", "Tentar de novo"])
+                self.pg.wait_for_function("document.querySelector('#sheets .empty-text')")
+                self.assertEqual([x for x in self.text("#sheets .empty-text").split("\n") if x.strip()], ["Não consegui ler a pasta.", "Tentar de novo"])
                 self.assertNotIn("Nenhum", self.sheet_text())
                 self.answer(route, 200, correct)
-                self.click('#folhas [data-a="falta-de-novo"]')
-                self.pg.wait_for_function("document.querySelectorAll('#folhas .versao-row').length === 1")
+                self.click('#sheets [data-a="falta-de-novo"]')
+                self.pg.wait_for_function("document.querySelectorAll('#sheets .version-row').length === 1")
                 self.js("(T.closeSheet(true), true)")
 
     def test_por_que_o_backup_nao_sai(self):
@@ -2421,32 +2421,32 @@ class TestNoConnection1192(ServerScreen):
         gravar desliga os dois."""
         self.answer("GET api/backups", 200, {"disponivel": True, "backups": [], "sem_espaco": True})
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
-        self.pg.wait_for_selector("#backup .bk-nota")
-        self.assertEqual(self.text("#backup .bk-nota").replace("\u00a0", " "), "O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço.")
+        self.pg.wait_for_selector("#backup .bk-note")
+        self.assertEqual(self.text("#backup .bk-note").replace("\u00a0", " "), "O backup sozinho está parado: há menos de 2 GB livres no Home Assistant. Libere espaço.")
         self.assertEqual(self.js("""(() => { const r = s => document.querySelector('#backup ' + s).getBoundingClientRect();
-          return [r('.bk-nota').top - r('.bk-acoes').bottom, r('.linha-sw b').top - r('.bk-nota').bottom].map(Math.round); })()"""), [18, 18], "o vão de cima e o de baixo")
+          return [r('.bk-note').top - r('.bk-actions').bottom, r('.line-sw b').top - r('.bk-note').bottom].map(Math.round); })()"""), [18, 18], "o vão de cima e o de baixo")
         disabled = "[...document.querySelectorAll('#backup [data-a=\"backup\"], #backup .sw')].map(b => b.disabled)"
         self.assertEqual(self.js(disabled), [False, False])
         was_deleted = "+getComputedStyle(document.querySelector('#backup .sw')).opacity"
         self.assertEqual(self.js(was_deleted), 1)
         # com a chave desligada, não há o que dizer; ligada de novo, a frase volta
         self.click("#backup .sw")
-        self.assertEqual(self.account("#backup .bk-nota"), 0)
+        self.assertEqual(self.account("#backup .bk-note"), 0)
         self.click("#backup .sw")
-        self.assertEqual(self.account("#backup .bk-nota"), 1)
+        self.assertEqual(self.account("#backup .bk-note"), 1)
         # abrir a aba de novo pergunta de novo: já há espaço
         self.answer("GET api/backups", 200, {"disponivel": True, "backups": []})
-        self.click('.mais-abas [data-v="opcoes"]')
+        self.click('.more-tab-row [data-v="opcoes"]')
         self.clear_requests()
-        self.click('.mais-abas [data-v="dados"]')
+        self.click('.more-tab-row [data-v="dados"]')
         self.pg.wait_for_function("window.__srv.pedidos.some(p => p.rota === 'api/backups') && window.GERENCIA_TESTE.S.backups")
-        self.assertEqual(self.account("#backup .bk-nota"), 0)
+        self.assertEqual(self.account("#backup .bk-note"), 0)
         # a pasta que não deixa gravar
         self.answer("GET api/backups", 200, {"disponivel": False, "backups": []})
-        self.click('.mais-abas [data-v="opcoes"]')
-        self.click('.mais-abas [data-v="dados"]')
-        self.pg.wait_for_selector("#backup .bk-nota")
-        self.assertEqual(self.text("#backup .bk-nota"), "O GerencIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
+        self.click('.more-tab-row [data-v="opcoes"]')
+        self.click('.more-tab-row [data-v="dados"]')
+        self.pg.wait_for_selector("#backup .bk-note")
+        self.assertEqual(self.text("#backup .bk-note"), "O GerencIA não consegue gravar na pasta do Home Assistant onde ficam os backups. Confira se há espaço livre e reinicie o GerencIA em Configurações › Aplicativos do Home Assistant.")
         self.assertEqual(self.js(disabled), [True, True])
         self.assertLess(self.js(was_deleted), .5, "a chave que não responde ao toque fica apagada, como o botão")
 
@@ -2491,17 +2491,17 @@ class TestNoConnection1192(ServerScreen):
         failure = json.dumps({"GET api/state": {"status": 200, "corpo": "<html>Entrar</html>"}})
         pg = self.add_new_page(errors, f"if (window.name !== 'pagina') {{ window.name = 'pagina'; window.__srvInicio = {failure}; }}")
         self.addCleanup(pg.close)
-        pg.wait_for_function("document.querySelector('#app .vazio')")
-        self.assertEqual([x for x in pg.inner_text("#app .vazio").split("\n") if x.strip()], ["O GerencIA não respondeu.", "Tentar de novo"])
+        pg.wait_for_function("document.querySelector('#app .empty-text')")
+        self.assertEqual([x for x in pg.inner_text("#app .empty-text").split("\n") if x.strip()], ["O GerencIA não respondeu.", "Tentar de novo"])
         self.assertEqual(errors, [])
 
     def test_abrir_sem_rede_e_carregar_na_volta(self):
         errors = []
         pg = self.add_new_page(errors, "if (window.name !== 'caiu') { window.name = 'caiu'; window.__srvInicio = { '*': { cai: true } }; }")
         self.addCleanup(pg.close)
-        pg.wait_for_function("document.querySelector('#app .vazio')")
-        self.assertEqual([x for x in pg.inner_text("#app .vazio").split("\n") if x.strip()], ["Sem conexão com o Home Assistant.", "Tentar de novo"])
-        self.assertIn("out", pg.get_attribute("#app .vazio button", "class").split())
+        pg.wait_for_function("document.querySelector('#app .empty-text')")
+        self.assertEqual([x for x in pg.inner_text("#app .empty-text").split("\n") if x.strip()], ["Sem conexão com o Home Assistant.", "Tentar de novo"])
+        self.assertIn("out", pg.get_attribute("#app .empty-text button", "class").split())
         with pg.expect_navigation():  # a rede voltou: carrega sozinho
             pg.evaluate("(delete window.__srv.resp['*'], window.dispatchEvent(new Event('online')))")
         pg.wait_for_function(READY)
@@ -2529,34 +2529,34 @@ class TestNoConnection1192(ServerScreen):
         self.assertGreaterEqual(len(did_find), 9, "as telas buscaram o que é delas: %s" % sorted(did_find))
 
     def test_o_relatorio_tem_onde_tocar_e_abre_sozinho(self):
-        sheet = '<style>p{margin:0}</style><main class="relatorio" data-escolhas="{}"><p id="parte">O relatório</p></main>'
+        sheet = '<style>p{margin:0}</style><main class="report" data-escolhas="{}"><p id="parte">O relatório</p></main>'
         self.open_(base())
         self.fall()
         self.js("(T.goTo('mais', null, 'relatorio'), true)")
-        self.pg.wait_for_function("document.querySelector('#rel-corpo .vazio')")
-        self.assertEqual([x for x in self.text("#rel-corpo").split("\n") if x.strip()], ["Sem conexão com o Home Assistant.", "Tentar de novo"])
-        self.assertTrue(self.js("(e => e.offsetWidth > 0 && e.offsetHeight >= 44)(document.querySelector('#rel-corpo button'))"), "o botão aparece")
+        self.pg.wait_for_function("document.querySelector('#report-body .empty-text')")
+        self.assertEqual([x for x in self.text("#report-body").split("\n") if x.strip()], ["Sem conexão com o Home Assistant.", "Tentar de novo"])
+        self.assertTrue(self.js("(e => e.offsetWidth > 0 && e.offsetHeight >= 44)(document.querySelector('#report-body button'))"), "o botão aparece")
         self.pg.wait_for_timeout(300)
         self.assertEqual(len(self.requests("relatorio")), 1, "um pedido, e não um atrás do outro")
         self.js("(T.render(), true)")
         self.assertEqual(len(self.requests("relatorio")), 1)
-        self.click('#rel-corpo [data-a="rel-de-novo"]')
+        self.click('#report-body [data-a="rel-de-novo"]')
         self.pg.wait_for_function("window.__srv.pedidos.filter(p => p.rota === 'relatorio').length === 2")
-        self.pg.wait_for_function("document.querySelector('#rel-corpo .vazio')")
+        self.pg.wait_for_function("document.querySelector('#report-body .empty-text')")
         self.fall(False)
         self.answer("GET relatorio", 200, sheet)
         self.js("(window.dispatchEvent(new Event('online')), true)")
-        self.pg.wait_for_function("(e => e.shadowRoot.querySelector('#parte') && !e.querySelector('.vazio'))(document.getElementById('rel-corpo'))")
+        self.pg.wait_for_function("(e => e.shadowRoot.querySelector('#parte') && !e.querySelector('.empty-text'))(document.getElementById('report-body'))")
         # outro erro: diz que não abriu, com o mesmo botão, e não fica pedindo sozinho
         self.answer("GET relatorio-graficos", 500, {"erro": "KeyError"})
         self.js("(T.S.ui.relAba = 'graficos', T.render(), true)")
-        self.pg.wait_for_function("document.querySelector('#rel-corpo .vazio')")
-        self.assertEqual([x for x in self.text("#rel-corpo").split("\n") if x.strip()], ["Não consegui abrir o relatório.", "Tentar de novo"])
+        self.pg.wait_for_function("document.querySelector('#report-body .empty-text')")
+        self.assertEqual([x for x in self.text("#report-body").split("\n") if x.strip()], ["Não consegui abrir o relatório.", "Tentar de novo"])
         # uma página que não é a do relatório (a de entrar): não entra no lugar dele
         self.answer("GET relatorio-graficos", 200, "<html><body>Entrar</body></html>")
-        self.click('#rel-corpo [data-a="rel-de-novo"]')
-        self.pg.wait_for_function("(document.querySelector('#rel-corpo .vazio')?.textContent || '').includes('não respondeu')")
-        self.assertEqual([x for x in self.text("#rel-corpo").split("\n") if x.strip()], ["O GerencIA não respondeu.", "Tentar de novo"])
+        self.click('#report-body [data-a="rel-de-novo"]')
+        self.pg.wait_for_function("(document.querySelector('#report-body .empty-text')?.textContent || '').includes('não respondeu')")
+        self.assertEqual([x for x in self.text("#report-body").split("\n") if x.strip()], ["O GerencIA não respondeu.", "Tentar de novo"])
 
 
 class TestLostResponse1192(ServerScreen):
@@ -2564,7 +2564,7 @@ class TestLostResponse1192(ServerScreen):
     de novo: a mudança é uma só. (Antes, a despesa entrava duas vezes e a transferência saía em dobro.)"""
     WITHOUT = "Sem conexão com o Home Assistant. Tente de novo."
     BEFORE = "A mudança de antes foi salva. Confira e tente de novo."
-    SAVE = '#folhas [data-a="lf-salvar"]:not([data-mais])'
+    SAVE = '#sheets [data-a="lf-salvar"]:not([data-mais])'
     WATER = {"id": "l-agua", "tipo": "despesa", "descricao": "Água", "valor": 90, "categoria": "", "conta": "k-verde", "cartao": False, "data": "2026-11-02",
             "pago": False, "obs": ""}
 
@@ -2584,7 +2584,7 @@ class TestLostResponse1192(ServerScreen):
 
     def new_one(self, value="1000", description="Pão novo", more="{}"):
         self.js("(T.openEntry(null, { tipo: 'despesa' }), true)")
-        self.type_in("#lf-valor", value)
+        self.type_in("#lf-value", value)
         self.fill_in("#lf-desc", description)
         self.js("(Object.assign(T.LF, %s), T.renderSheet(), true)" % more)
 
@@ -2592,29 +2592,29 @@ class TestLostResponse1192(ServerScreen):
         def hour_list():
             self.home(recorrencias=[SALARY], ajustes={"corrigir": True, "hora_on": True, "hora_fixo": "r-sal", "hora_valor": 50, "hora_mes": 200})
             self.js("(T.openHours(null), true)")
-            self.type_in("#hf-horas", "8")
+            self.type_in("#hf-hours", "8")
 
         def transfer():
             self.js("(T.openTransfer('cdb-azul'), true)")
-            self.type_in("#tr-v", "20000")
-            self.click('#folhas [data-a="tr-para"][data-v="res-verde"]')
+            self.type_in("#transfer-v", "20000")
+            self.click('#sheets [data-a="tr-para"][data-v="res-verde"]')
 
         def apply():
             self.js("(T.openInvest('res-verde'), true)")
-            self.type_in("#ap-v", "10000")
-            self.click('#folhas [data-a="ap-destino"][data-v="novo"]')
+            self.type_in("#apply-v", "10000")
+            self.click('#sheets [data-a="ap-destino"][data-v="novo"]')
 
         def adjust():
             self.js("(T.openSetting(), true)")
-            self.type_in("#aj-v", "77700")
+            self.type_in("#adjust-v", "77700")
         cases = (("despesa", self.new_one, self.SAVE, "Lançado"),
                  ("3 parcelas", lambda: self.new_one("9000", "Tênis novo", "{ repete: 'parcelado', vezes: 3 }"), self.SAVE, "3 parcelas lançadas"),
                  ("fixo", lambda: self.new_one("7000", "Academia nova", "{ repete: 'mensal' }"), self.SAVE, "Fixo cadastrado"),
-                 ("horas", hour_list, '#folhas [data-a="horas-salvar"]:not([data-mais])', "8 h lançadas"),
-                 ("transferir", transfer, '#folhas [data-a="tr-ok"]', "Transferido"),
-                 ("aplicar", apply, '#folhas [data-a="ap-ok"]', "Aplicado"),
-                 ("paguei", lambda: self.js("(T.openPay('l-agua'), true)"), '#folhas [data-a="pg-ok"]', "Pagamento confirmado"),
-                 ("ajustar", adjust, '#folhas [data-a="aj-ok"]', "Saldo ajustado"))
+                 ("horas", hour_list, '#sheets [data-a="horas-salvar"]:not([data-mais])', "8 h lançadas"),
+                 ("transferir", transfer, '#sheets [data-a="tr-ok"]', "Transferido"),
+                 ("aplicar", apply, '#sheets [data-a="ap-ok"]', "Aplicado"),
+                 ("paguei", lambda: self.js("(T.openPay('l-agua'), true)"), '#sheets [data-a="pg-ok"]', "Pagamento confirmado"),
+                 ("ajustar", adjust, '#sheets [data-a="aj-ok"]', "Saldo ajustado"))
         for name, opens, button, ok in cases:
             with self.subTest(name):
                 self.home()
@@ -2657,7 +2657,7 @@ class TestLostResponse1192(ServerScreen):
         self.lose()
         self.click(self.SAVE)
         self.wait_for_notice("conexão")
-        self.type_in("#lf-valor", "1200")
+        self.type_in("#lf-value", "1200")
         self.click(self.SAVE)
         self.assertEqual(self.wait_for_notice("antes"), self.BEFORE)
         self.assertIsNotNone(self.sheet())
@@ -2744,16 +2744,16 @@ class TestWholeHomeReport1192(ServerScreen):
         return '<main data-escolhas="%s"><p id="parte">O relatório</p></main>' % json.dumps(e, ensure_ascii=False).replace('"', "&quot;")
 
     def link(self):
-        return self.js("(a => [a.getAttribute('href'), a.getAttribute('download')])(document.querySelector('#app .rel-tools a'))")
+        return self.js("(a => [a.getAttribute('href'), a.getAttribute('download')])(document.querySelector('#app .report-tools a'))")
 
     def test_o_pedido_e_o_pdf(self):
         searches = "window.__srv.pedidos.filter(p => p.rota === 'relatorio').map(p => p.busca)"
         self.open_(base(ajustes={"tema": "escuro"}))
         self.answer("GET relatorio", 200, self.part(True))
         self.js("(T.S.ui.relAba = 'patrimonio', T.goTo('mais', null, 'relatorio'), true)")
-        self.pg.wait_for_selector("#app .rel-tools [data-a='rel-det']")  # veio com bens: o Filtros aparece
+        self.pg.wait_for_selector("#app .report-tools [data-a='rel-det']")  # veio com bens: o Filtros aparece
         self.assertEqual((self.js(searches), self.link()), (["parte=1&tema=escuro"], ["relatorio.pdf", "patrimonio-2026-11-02.pdf"]))
-        self.assertEqual(self.text("#app .rel-tools .rel-det b"), "Detalhar bens e imóveis", "o nome vem do servidor")
+        self.assertEqual(self.text("#app .report-tools .report-detail b"), "Detalhar bens e imóveis", "o nome vem do servidor")
         self.click("#app [data-a='rel-det']")
         self.pg.wait_for_function("(%s).length === 2" % searches)
         self.assertEqual((self.js(searches)[1], self.link()[0]), ("detalhar=1&parte=1&tema=escuro", "relatorio.pdf?detalhar=1"))
@@ -2764,7 +2764,7 @@ class TestWholeHomeReport1192(ServerScreen):
         self.js("(T.REL.chave = null, T.REL.escolhas = null, T.render(), true)")
         self.pg.wait_for_function("(%s).length === 4" % searches)
         self.pg.wait_for_timeout(150)
-        self.assertEqual((self.account("#app .rel-tools > *"), self.link()), (1, ["relatorio.pdf", "patrimonio-2026-11-02.pdf"]))
+        self.assertEqual((self.account("#app .report-tools > *"), self.link()), (1, ["relatorio.pdf", "patrimonio-2026-11-02.pdf"]))
 
 
 class TestNewsWithServer1199(ServerScreen):
@@ -2821,17 +2821,17 @@ class TestReportCardOrder1199(ServerScreen):
 
     def tab(self, tab):
         self.js("(T.S.ui.relAba = a, T.S.ui.maisTela === 'relatorio' ? T.render() : T.goTo('mais', null, 'relatorio'), true)", tab)
-        self.pg.wait_for_function("a => (e => e && e.shadowRoot && e.shadowRoot.querySelector('#parte')?.textContent === a)(document.getElementById('rel-corpo'))", arg=tab)
+        self.pg.wait_for_function("a => (e => e && e.shadowRoot && e.shadowRoot.querySelector('#parte')?.textContent === a)(document.getElementById('report-body'))", arg=tab)
 
     def requested(self, tab="patrimonio"):
         return self.js("window.__srv.pedidos.filter(p => p.rota === a).length", self.ROUTE_LIST[tab])
 
     def order(self):
-        self.click("#app .ordem-fim")
+        self.click("#app .order-end")
         self.assertEqual(self.sheet(), "Ordem dos cartões")
 
     def rows(self):
-        return self.js("[...document.querySelectorAll('#folhas .ord-linha')].map(l => [l.dataset.cartao, l.querySelector('.ord-nome').textContent, l.querySelector('.sw').getAttribute('aria-checked') === 'true'])")
+        return self.js("[...document.querySelectorAll('#sheets .ord-line')].map(l => [l.dataset.cartao, l.querySelector('.ord-name').textContent, l.querySelector('.sw').getAttribute('aria-checked') === 'true'])")
 
     def test_a_ordem_de_cada_aba(self):
         self.open_(base())
@@ -2839,18 +2839,18 @@ class TestReportCardOrder1199(ServerScreen):
         self.report("graficos", ["g_resumo", "fluxo", "saldo"])
         self.report("ob", ["o_resumo", "dicas"])
         self.tab("patrimonio")
-        self.assertTrue(self.js("document.querySelector('#app').lastElementChild.matches('button.ordem-fim[data-a=\"rel-ordem\"]')"), "o último da aba, como no Agora e nos Gráficos")
-        self.assertEqual((self.text("#app .ordem-fim"), self.requested()), ("Ordem dos cartões", 1))
+        self.assertTrue(self.js("document.querySelector('#app').lastElementChild.matches('button.order-end[data-a=\"rel-ordem\"]')"), "o último da aba, como no Agora e nos Gráficos")
+        self.assertEqual((self.text("#app .order-end"), self.requested()), ("Ordem dos cartões", 1))
         self.order()
         self.assertEqual(self.rows(), [["p_resumo", "Resumo", True], ["dinheiro", "Seu dinheiro", True], ["bens", "Bens", True], ["bancos", "Por banco", True]])
-        self.assertEqual(self.text("#folhas .ord-nota"), "A ordem desta aba e quais cartões aparecem, na tela e no PDF, para todos da casa.")
-        self.assertTrue(self.js("document.querySelector('#folhas .ord-voltar').disabled"))
+        self.assertEqual(self.text("#sheets .ord-note"), "A ordem desta aba e quais cartões aparecem, na tela e no PDF, para todos da casa.")
+        self.assertTrue(self.js("document.querySelector('#sheets .ord-back').disabled"))
         # esconder: guarda e pede a página de novo, com a janela aberta
-        self.click('#folhas .ord-linha[data-cartao="bancos"] .sw')
+        self.click('#sheets .ord-line[data-cartao="bancos"] .sw')
         self.pg.wait_for_function("window.__srv.pedidos.filter(p => p.rota === 'relatorio').length === 2")
         self.assertEqual((self.data()["ajustes"]["relatorio_ocultos"], self.rows()[3], self.sheet()), (["bancos"], ["bancos", "Por banco", False], "Ordem dos cartões"))
         # arrastar pela alça: a ordem das três abas numa lista só
-        g, a = (self.pg.locator(f'#folhas .ord-linha[data-cartao="{c}"] {s}').bounding_box() for c, s in (("bens", ".grip"), ("p_resumo", "> .mais-ic")))
+        g, a = (self.pg.locator(f'#sheets .ord-line[data-cartao="{c}"] {s}').bounding_box() for c, s in (("bens", ".grip"), ("p_resumo", "> .more-ic")))
         self.pg.mouse.move(g["x"] + g["width"] / 2, g["y"] + g["height"] / 2)
         self.pg.mouse.down()
         self.pg.mouse.move(g["x"] + g["width"] / 2, a["y"] + a["height"] / 2 - 8, steps=8)
@@ -2859,27 +2859,27 @@ class TestReportCardOrder1199(ServerScreen):
         self.assertEqual([x[0] for x in self.rows()], ["bens", "p_resumo", "dinheiro", "bancos"])
         order = self.data()["ajustes"]["relatorio_ordem"]
         self.assertEqual((order[:3], sorted(order) == sorted(self.js("T.REL_IDS"))), (["bens", "p_resumo", "dinheiro"], True))
-        self.assertFalse(self.js("document.querySelector('#folhas .ord-voltar').disabled"))
+        self.assertFalse(self.js("document.querySelector('#sheets .ord-back').disabled"))
         # as outras abas, cada uma com os dela, na ordem de sempre
         self.js("(T.closeSheet(true), true)")
         for tab, has in (("graficos", ["g_resumo", "fluxo", "saldo"]), ("ob", ["o_resumo", "dicas"])):
             self.tab(tab)
             self.order()
             self.assertEqual([x[0] for x in self.rows()], has)
-            self.assertTrue(self.js("document.querySelector('#folhas .ord-voltar').disabled"), tab)
+            self.assertTrue(self.js("document.querySelector('#sheets .ord-back').disabled"), tab)
             self.js("(T.closeSheet(true), true)")
-        self.click("#app .ordem-fim")
+        self.click("#app .order-end")
         self.js("(T.dropChart('dicas', 'o_resumo', 'relatorio'), true)")
         self.wait()
         self.js("(T.closeSheet(true), true)")
         # o Voltar à ordem de sempre: só a ordem, e só a da aba aberta
         self.tab("patrimonio")
         self.order()
-        self.click("#folhas .ord-voltar")
+        self.click("#sheets .ord-back")
         self.assertEqual([x[0] for x in self.rows()], self.PAT)
         aj = self.data()["ajustes"]
         self.assertEqual((self.js("T.chartsSortOrder(a, T.REL_IDS).filter(id => ['o_resumo', 'dicas'].includes(id))", aj["relatorio_ordem"]), aj["relatorio_ocultos"]), (["dicas", "o_resumo"], ["bancos"]))
-        self.assertTrue(self.js("document.querySelector('#folhas .ord-voltar').disabled"))
+        self.assertTrue(self.js("document.querySelector('#sheets .ord-back').disabled"))
         self.assertEqual(self.data()["ajustes"].get("graficos_ordem") or [], [], "a dos Gráficos é outra")
 
     def test_com_tudo_escondido_o_baixar_pdf_fica_desligado(self):
@@ -2888,7 +2888,7 @@ class TestReportCardOrder1199(ServerScreen):
         self.report("patrimonio", ["p_resumo", "bancos"], tem_bens=True)
         self.report("graficos", ["g_resumo"])
         self.report("ob", ["o_resumo", "dicas"])
-        pdf = "(b => [b.tagName, b.textContent.trim(), !!b.disabled])(document.querySelector('#app .rel-tools > .btn'))"
+        pdf = "(b => [b.tagName, b.textContent.trim(), !!b.disabled])(document.querySelector('#app .report-tools > .btn'))"
         for tab, ids in (("patrimonio", ["p_resumo", "bancos"]), ("graficos", ["g_resumo"]), ("ob", ["o_resumo", "dicas"])):
             with self.subTest(tab):
                 self.tab(tab)
@@ -2904,7 +2904,7 @@ class TestReportCardOrder1199(ServerScreen):
         # um cartão que passou a ter o que mostrar liga o botão, sem sair da tela
         self.report("ob", ["o_resumo", "dicas", "milhas"])
         self.js("(T.showChart('metas', 'relatorio'), true)")
-        self.pg.wait_for_function("document.querySelector('#app .rel-tools > .btn').tagName === 'A'")
+        self.pg.wait_for_function("document.querySelector('#app .report-tools > .btn').tagName === 'A'")
 
     def test_o_nome_dos_bens_e_sem_cartoes(self):
         self.open_(base())
@@ -2916,7 +2916,7 @@ class TestReportCardOrder1199(ServerScreen):
         # um relatório sem nada para mostrar: sem o botão
         self.report("ob", [])
         self.tab("ob")
-        self.assertEqual(self.account("#app .ordem-fim"), 0)
+        self.assertEqual(self.account("#app .order-end"), 0)
 
 
 class TestReportAtScreenWidth1192(ServerScreen):
@@ -2926,9 +2926,9 @@ class TestReportAtScreenWidth1192(ServerScreen):
         widths = "window.__srv.pedidos.filter(p => p.rota === 'relatorio-graficos').map(p => +new URLSearchParams(p.busca).get('larg'))"
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": 390, "height": 844}))
         self.open_(base())
-        self.answer("GET relatorio-graficos", 200, '<main class="relatorio" data-escolhas="{}"><p id="parte">Os gráficos</p></main>')
+        self.answer("GET relatorio-graficos", 200, '<main class="report" data-escolhas="{}"><p id="parte">Os gráficos</p></main>')
         self.js("(T.S.ui.relAba = 'graficos', T.goTo('mais', null, 'relatorio'), true)")
-        self.pg.wait_for_function("(e => e && e.shadowRoot && e.shadowRoot.querySelector('#parte'))(document.getElementById('rel-corpo'))")
+        self.pg.wait_for_function("(e => e && e.shadowRoot && e.shadowRoot.querySelector('#parte'))(document.getElementById('report-body'))")
         self.assertEqual(self.js(widths), [390 - 32 - 34], "a tela menos o respiro da página e o do cartão")
         self.js("(T.render(), true)")
         self.pg.set_viewport_size({"width": 384, "height": 700})
@@ -2982,7 +2982,7 @@ class TestUnopenedData1192(ServerScreen):
         self.with_({"nao_abriu": True}, bancos=[], categorias=[])
         self.assertEqual(self.cleaned("#app").split("Agora ")[1], "Os dados não abriram Não consegui abrir os dados guardados. Nada foi apagado. "
                                                                  "Restaure um backup ou importe um arquivo. Ver backups", "sem o Vamos começar")
-        self.assertEqual(self.account("#app .placar"), 0)
+        self.assertEqual(self.account("#app .scoreboard"), 0)
         self.js("(T.goTo('mais', null, 'config'), T.S.ui.maisAba = 'dados', T.render(), true)")
         self.assertEqual(self.cleaned("#nao-abriu"), "Os dados não abriram Não consegui abrir os dados guardados. Nada foi apagado. Restaure um backup ou "
                                                    "importe um arquivo. Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia.")
@@ -3002,10 +3002,10 @@ class TestUnopenedData1192(ServerScreen):
                 self.with_({"nao_abriu": True}, bancos=[], categorias=[])
                 self.answer("GET " + route, 400, {"erro": no, "codigo": "nao_abriu"})
                 self.js("(T.S.ui.relAba = a, T.goTo('mais', null, 'relatorio'), true)", tab)
-                self.pg.wait_for_function("document.querySelector('#rel-corpo .vazio')")
-                self.assertEqual([x for x in self.text("#rel-corpo").split("\n") if x.strip()],
+                self.pg.wait_for_function("document.querySelector('#report-body .empty-text')")
+                self.assertEqual([x for x in self.text("#report-body").split("\n") if x.strip()],
                                  ["Não consegui abrir os dados guardados. Nada foi apagado. Restaure um backup ou importe um arquivo.", "Tentar de novo"])
-                self.assertEqual((self.texts("#app .rel-tools .btn[disabled]"), self.account("#app .rel-tools a")), (["Baixar PDF"], 0), "nenhum PDF da casa vazia")
+                self.assertEqual((self.texts("#app .report-tools .btn[disabled]"), self.account("#app .report-tools a")), (["Baixar PDF"], 0), "nenhum PDF da casa vazia")
 
     def test_a_pagina_abre_no_agora(self):
         errors = []
@@ -3032,7 +3032,7 @@ class TestAdminsOnly1193(ServerScreen):
             self.js("(T.goTo('mais', null, 'config'), T.S.ui.maisAba = 'dados', T.render(), true)")
 
     def card_list(self):
-        return self.js("[...document.querySelectorAll('#app .mais-painel > section.card')].map(s => s.id)")
+        return self.js("[...document.querySelectorAll('#app .more-panel > section.card')].map(s => s.id)")
 
     def test_quem_nao_administra(self):
         self.addCleanup(self.pg.set_viewport_size, {"width": self.WIDTH, "height": self.HEIGHT})
@@ -3042,7 +3042,7 @@ class TestAdminsOnly1193(ServerScreen):
                 self.at_home({"id": "u-beto", "is_admin": False}, investimentos=[CDB])
                 self.assertEqual(self.card_list(), ["exportar", "backup", "tabelas", "onde"])
                 self.assertEqual(self.texts("#backup .btn"), ["Criar backup"])
-                self.assertNotRegex(self.text("#app .mais-painel"), "Apagar tudo|Importar|Versões anteriores|Ver backups")
+                self.assertNotRegex(self.text("#app .more-panel"), "Apagar tudo|Importar|Versões anteriores|Ver backups")
                 bt, card = (self.js("(() => { const r = document.querySelector(a).getBoundingClientRect(); return [r.left, r.width]; })()", s) for s in ("#backup .btn", "#backup"))
                 self.assertAlmostEqual(bt[1], 280 if width == 1280 else card[1] - 2 * (bt[0] - card[0]), delta=1.5, msg="sozinho, como os outros botões do cartão")
                 self.assertTrue(self.js("document.documentElement.scrollWidth <= innerWidth"))
@@ -3061,7 +3061,7 @@ class TestAdminsOnly1193(ServerScreen):
             with self.subTest(adm=adm):
                 me = {"id": "u-1", "is_admin": adm}
                 self.at_home(me, screen="agora", bancos=[], categorias=[])
-                self.assertEqual("Importar backup" in self.texts(".comeco .btn"), adm)
+                self.assertEqual("Importar backup" in self.texts(".intro .btn"), adm)
                 self.at_home(me, {"nao_abriu": True}, "agora", bancos=[], categorias=[])
                 self.assertEqual(self.cleaned("#dados-aviso"), sentence + ("Restaure um backup ou importe um arquivo. Ver backups" if adm else "Quem administra pode restaurar uma versão."))
                 self.js("(T.goTo('mais', null, 'config'), T.S.ui.maisAba = 'dados', T.render(), true)")
@@ -3075,7 +3075,7 @@ class TestAdminsOnly1193(ServerScreen):
         self.at_home(None, investimentos=[CDB])
         self.answer("PUT api/state", 403, {"erro": so + "apaga tudo.", "codigo": "so_adm"})
         self.click('#zerar [data-a="apagar-tudo"]')
-        self.pg.locator("#folhas .btn.perigo", has_text="Apagar tudo").click()
+        self.pg.locator("#sheets .btn.risk", has_text="Apagar tudo").click()
         self.assertEqual(self.wait_for_notice("apaga tudo."), so + "apaga tudo.")
         self.assertEqual(self.js("T.S.d.investimentos.length"), 1, "nada saiu da tela")
         self.assertEqual([self.js("T.failedMsg(a, { message: 'x', codigo: 'so_adm' })", x) for x in ("Não consegui importar.", "Não consegui restaurar.")], ["x", "x"])

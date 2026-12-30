@@ -169,13 +169,13 @@ describe("renderEquipPicker", () => {
     },
   );
 
-  it("2.142.0: the first 10, then Ver mais (N) outside the data-resultados", () => {
+  it("2.142.0: the first 10, then Ver mais (N) outside the data-results", () => {
     const many = Array.from({ length: 50 }, (_, i) => ({ id: `e${i}`, nome: `Equip ${String(i).padStart(2, "0")}`, roomId: i < 4 ? "sala" : "outro", roomName: i < 4 ? "Sala" : "Outro" }));
     const first = picker({ items: many, room: "sala", roomName: "Sala", query: "equip" });
     assert.equal(first.rows, 10, "the 4 of the room and 6 of the others");
     assert.match(first.t, /Em outros cômodos/);
     assert.match(first.t, /\[chevron-down\]Ver mais \(40\)/);
-    assert.match(first.t, /data-resultados/);
+    assert.match(first.t, /data-results/);
     assert.ok(first.t.indexOf("Ver mais") > first.t.lastIndexOf("eq-row"), "after the list, so the Tab reaches it");
     handlers(first.tpl).find((f) => /onMore\(\)/.test(f.toString()))();
     assert.equal(first.calls.more, 1);

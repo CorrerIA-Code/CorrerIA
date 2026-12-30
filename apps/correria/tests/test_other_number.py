@@ -13,7 +13,7 @@ from tests import test_screen_states as E
 
 S = T.S
 # em cada fileira de escolhas à vista, quanto sobra da largura em cada linha (o normal: 0)
-LEFTOVERS = """() => [...document.querySelectorAll('.chips-tempo')].filter(g => g.getClientRects().length).map(g => {
+LEFTOVERS = """() => [...document.querySelectorAll('.chips-time')].filter(g => g.getClientRects().length).map(g => {
   const largura = g.getBoundingClientRect().width, linhas = {};
   for (const b of g.querySelectorAll(':scope > .chip')) { const r = b.getBoundingClientRect(); (linhas[Math.round(r.top)] ||= []).push(r); }
   return [g.getAttribute('aria-label'), Object.values(linhas).map(l => l.length), Math.max(...Object.values(linhas).map(l =>
@@ -38,7 +38,7 @@ class Another(E.Base):
 
     def save(self, k, *notices):
         self.pg.evaluate("() => { window.__avisos = []; }")
-        self.pg.click(f"#tempo-{k}-ok")
+        self.pg.click(f"#time-{k}-ok")
         for a in notices:
             self.saw(a)
 
@@ -64,7 +64,7 @@ class Another(E.Base):
         def how_it_is():
             return S.load_config()["apagar_dias"], [x["id"] for x in (S.read_json(S.CONVERSATIONS_FILE)["tela"].get("_") or {}).get("lista", [])]
 
-        card, field = "#conversas-velhas", "#tempo-apagar_dias"
+        card, field = "#conversas-velhas", "#time-apagar_dias"
         self.open_()
         self.tab("opcoes")
         self.assertEqual(self.pg.locator(f"{card} .chip").all_inner_texts(), ["7 dias", "30 dias", "90 dias", "Sempre", "Outro"])
@@ -114,7 +114,7 @@ class Another(E.Base):
     def test_sem_conexao_o_escrito_fica_e_sair_desiste(self):
         """Não gravou: o número continua no campo, para tentar de novo; a outra aba e a outra tela fecham o Outro não salvo."""
         self.addCleanup(S.save_config, {"apagar_dias": 30})
-        card, field = "#conversas-velhas", "#tempo-apagar_dias"
+        card, field = "#conversas-velhas", "#time-apagar_dias"
         self.open_()
         self.tab("opcoes")
         self.pg.click(f'{card} [data-v="outro"]')
@@ -124,7 +124,7 @@ class Another(E.Base):
         self.redraw()
         self.assertEqual((self.pg.input_value(field), self.is_marked(card), S.load_config()["apagar_dias"]), ("45", ["Outro"], 30))
         self.pg.unroute("**/api/config")
-        for leave, go_back in (('.abas [data-v="aparencia"]', '.abas [data-v="opcoes"]'), (None, None)):
+        for leave, go_back in (('.tab-row [data-v="aparencia"]', '.tab-row [data-v="opcoes"]'), (None, None)):
             if leave:
                 self.pg.click(leave)
                 self.pg.wait_for_selector(card, state="detached")
@@ -132,8 +132,8 @@ class Another(E.Base):
             else:
                 self.pg.go_back()  # as Configurações voltam ao Mais
                 self.pg.wait_for_selector(card, state="detached")
-                self.pg.click('.mais-menu [data-a="opcoes"]')
-                self.pg.click('.abas [data-v="opcoes"]')
+                self.pg.click('.more-list [data-a="opcoes"]')
+                self.pg.click('.tab-row [data-v="opcoes"]')
             self.pg.wait_for_selector(card)
             self.assertEqual((self.is_marked(card), self.pg.locator(field).count()), (["30 dias"], 0), "o que não foi salvo não fica marcado")
             self.pg.click(f'{card} [data-v="outro"]')
@@ -150,17 +150,17 @@ class Another(E.Base):
         self.with_cronologia()
         self.open_()
         self.tab("opcoes")
-        field = "#tempo-recolher"
-        self.assertEqual(self.is_marked("#recolher"), ["3 min"])
-        self.pg.click('#recolher [data-v="outro"]')
-        self.sees("#recolher", "De 1 a 120 minutos.")
+        field = "#time-recolher"
+        self.assertEqual(self.is_marked("#collapse"), ["3 min"])
+        self.pg.click('#collapse [data-v="outro"]')
+        self.sees("#collapse", "De 1 a 120 minutos.")
         for v in ("", "0", "121"):
             self.write_out(field, v)
             self.save("recolher", "De 1 a 120 minutos.")
             self.assertEqual((self.pg.get_attribute(field, "aria-invalid"), S.load_config()["recolher"]), ("true", 3), v)
         self.write_out(field, "25")
         self.save("recolher", "Recolhe depois de 25 minutos sem uso")
-        self.assertEqual((S.load_config()["recolher"], self.is_marked("#recolher")), (25, ["Outro"]))
+        self.assertEqual((S.load_config()["recolher"], self.is_marked("#collapse")), (25, ["Outro"]))
         # na Tela cheia, o relógio adiantado: aberta até os 25 minutos
         self.pg.set_viewport_size({"width": 1440, "height": 900})
         self.pg.route("**/api/hassio_ingress/**", lambda r: r.fulfill(body=T.Screen.FAKE_PANEL, content_type="text/html"))
@@ -168,19 +168,19 @@ class Another(E.Base):
         self.pg.clock.install()
         self.reload()
         self.pg.click('[data-a="cheia"]')
-        self.pg.wait_for_selector("body.cheia.recolhida #painel", state="attached")
+        self.pg.wait_for_selector("body.full-screen.collapsed #wall-panel", state="attached")
         fr = T.Screen.panel_frame(self)
         fr.wait_for_function("() => window.__c.length && window.__c.at(-1).recolher_ms === 25 * 60000")
         self.pg.evaluate("() => { window.CORRERIA_TESTE.S.e.recolher = 90; window.CORRERIA_TESTE.render(); }")
-        self.pg.frame_locator("#painel").locator("#conv").click()
-        self.pg.wait_for_selector("body.cheia:not(.recolhida) #ch-txt")
+        self.pg.frame_locator("#wall-panel").locator("#conv").click()
+        self.pg.wait_for_selector("body.full-screen:not(.collapsed) #ch-txt")
         fr.wait_for_function("() => window.__c.at(-1).recolher_ms === 3600000")
         self.pg.evaluate("() => { window.CORRERIA_TESTE.S.e.recolher = 25; window.CORRERIA_TESTE.render(); }")
         self.pg.click("#ch-txt")  # usar conta o tempo de novo
         self.pg.clock.fast_forward("24:00")
-        self.assertEqual(self.pg.locator("body.recolhida").count(), 0, "24 minutos: continua aberta")
+        self.assertEqual(self.pg.locator("body.collapsed").count(), 0, "24 minutos: continua aberta")
         self.pg.clock.fast_forward("01:10")
-        self.pg.wait_for_selector("body.recolhida", state="attached")
+        self.pg.wait_for_selector("body.collapsed", state="attached")
 
     # ------------------------------------------------------------------------------------------------ onde o Outro já existia
     def test_o_escrito_fica_nas_rondas_e_nos_quadros(self):
@@ -189,25 +189,25 @@ class Another(E.Base):
         self.publish_app()
         self.with_cronologia()
         self.open_(before=lambda pg: self.api("**/api/rondas", get=E.ROUNDS, pg=pg))
-        self.pg.click('.cab-bts [data-a="mais"]')
-        self.pg.click('.mais-menu [data-a="tela-rondas"]')
+        self.pg.click('.header-bts [data-a="mais"]')
+        self.pg.click('.more-list [data-a="tela-rondas"]')
         self.pg.wait_for_selector("#ronda-casa")
         self.did_load("api/rondas", "api/rondas/editor")
-        self.write_out("#ronda-outro-casa", "20")
+        self.write_out("#round-other-casa", "20")
         self.redraw()
-        self.assertEqual(self.pg.input_value("#ronda-outro-casa"), "20")
+        self.assertEqual(self.pg.input_value("#round-other-casa"), "20")
         self.pg.click('[data-a="ronda-outro"][data-r="casa"]')
         self.saw("Aviso depois de 20 dias sem ronda")
         self.assertEqual(S.load_config()["ronda_prazos"].get("casa"), 20)
         icon_name = "s => document.querySelector(s + ' svg').innerHTML"
         pencil = self.pg.evaluate(icon_name, '#ronda-casa [data-a="ronda-dias"][data-v="outro"]')
         self.pg.go_back()
-        self.pg.wait_for_selector(".mais-menu")
-        self.pg.click('.mais-menu [data-a="tela-quadros"]')
+        self.pg.wait_for_selector(".more-list")
+        self.pg.click('.more-list [data-a="tela-quadros"]')
         self.pg.click('[data-a="qd-tempo-outro"][data-b="esq_baixo"]')
-        self.write_out("#qd-outro-esq_baixo", "45")
+        self.write_out("#board-other-esq_baixo", "45")
         self.redraw()
-        self.assertEqual(self.pg.input_value("#qd-outro-esq_baixo"), "45")
+        self.assertEqual(self.pg.input_value("#board-other-esq_baixo"), "45")
         self.pg.click('[data-a="qd-tempo-salvar"][data-b="esq_baixo"]')
         self.pg.wait_for_function("() => (window.__avisos || []).some(t => t.startsWith('Troca a cada 45'))")
         self.assertEqual(S.load_config()["quadro"]["trocas"]["esq_baixo"], 45)
@@ -232,16 +232,16 @@ class Another(E.Base):
         self.open_(before=lambda pg: pg.clock.set_fixed_time(day))
         self.requests = []
         self.pg.on("request", lambda r: self.requests.append(dict(urllib.parse.parse_qsl(urllib.parse.urlparse(r.url).query))) if "/api/relatorio?" in r.url else None)
-        self.pg.click('.cab-bts [data-a="mais"]')
-        self.pg.click('.mais-menu [data-a="tela-relatorio"]')
-        self.pg.wait_for_selector(".rel-cab")
+        self.pg.click('.header-bts [data-a="mais"]')
+        self.pg.click('.more-list [data-a="tela-relatorio"]')
+        self.pg.wait_for_selector(".report-header")
         if self.pg.get_attribute("#rel-filtros", "aria-expanded") == "false":  # No celular, o Filtros do Relatório começa fechado
             self.pg.click("#rel-filtros")
 
     def header(self, *beginning):
         """A linha do cabeçalho do relatório já com o que se espera (o de antes fica apagado até o novo chegar)."""
         t = " · ".join(beginning)
-        self.pg.wait_for_function("t => !document.querySelector('.rel-cab.lendo') && (document.querySelector('.rel-meta') || {}).textContent?.startsWith(t)", arg=t)
+        self.pg.wait_for_function("t => !document.querySelector('.report-header.reading') && (document.querySelector('.report-meta') || {}).textContent?.startsWith(t)", arg=t)
 
     def dates(self):
         return [self.text("#rel-de").replace("\n", " "), self.text("#rel-ate").replace("\n", " ")]
@@ -284,11 +284,11 @@ class Another(E.Base):
         self.assertEqual(([d for d, is_inactive, _ in days if not is_inactive], [d for d, _, today in days if today]), ([str(n) for n in range(1, 11)], ["10"]), "depois de hoje, nada")
         self.assertTrue(self.pg.is_disabled('.tcal [aria-label="Próximo mês"]'))
         self.pg.click(".tcal-t")
-        months = lambda: self.pg.evaluate("[...document.querySelectorAll('.tcal-mes')].filter(b => !b.disabled).map(b => b.textContent)")  # noqa: E731
+        months = lambda: self.pg.evaluate("[...document.querySelectorAll('.tcal-month')].filter(b => !b.disabled).map(b => b.textContent)")  # noqa: E731
         self.assertEqual((self.text(".tcal-t"), months(), self.pg.is_disabled('.tcal [aria-label="Próximo ano"]')), ("2026", ["jan", "fev", "mar"], True))
         self.pg.click('.tcal [aria-label="Ano anterior"]')
         self.assertEqual((self.text(".tcal-t"), len(months())), ("2025", 12))
-        self.pg.click('.tcal-mes[data-v="2025-12"]')
+        self.pg.click('.tcal-month[data-v="2025-12"]')
         self.assertEqual(self.text(".tcal-t"), "Dezembro de 2025")
         self.pg.click('.tcal-d[data-v="2025-12-31"]')
         self.header("2 rondas feitas", "01/11/2025 a 31/12/2025")
@@ -306,7 +306,7 @@ class Another(E.Base):
         self.header("1 ronda feita", "20/12/2025", "10/03/2026")
         self.assertEqual(self.dates(), ["De 20/12/2025", "Até 20/12/2025"])
         # o PDF das mesmas datas
-        href = self.pg.get_attribute(".rel-tools a.btn.pri", "href")
+        href = self.pg.get_attribute(".report-tools a.btn.pri", "href")
         self.assertIn("periodo=outro&de=2025-12-20&ate=2025-12-20", href)
         self.assertEqual(self.pg.evaluate("h => fetch(h).then(r => r.arrayBuffer().then(b => [r.status, new TextDecoder('latin1').decode(b.slice(0, 5))]))", href), [200, "%PDF-"])
         # do Tudo para o Outro: o De é o dia da primeira ronda; e uma pronta fecha o Outro
@@ -333,7 +333,7 @@ class Another(E.Base):
         self.pg.keyboard.press("Enter")
         self.assertEqual((self.text(".tcal-t"), focus()), ("Março de 2026", "Março de 2026: escolher o mês e o ano"), "a seta parou: o foco no título")
         self.pg.keyboard.press("Enter")
-        self.pg.focus('.tcal-mes[data-v="2026-01"]')
+        self.pg.focus('.tcal-month[data-v="2026-01"]')
         self.pg.keyboard.press("Enter")
         self.assertEqual(focus(), "Janeiro de 2026: escolher o mês e o ano")
         self.pg.focus('.tcal-d[data-v="2026-01-20"]')
@@ -373,13 +373,13 @@ class Another(E.Base):
         self.assertEqual(self.pg.evaluate(side, "#rel-de"), [0, 0, True])
         self.width(390)
         self.pg.go_back()
-        self.pg.wait_for_selector(".mais-menu")
-        self.pg.click('.mais-menu [data-a="opcoes"]')
-        self.pg.click('.abas [data-v="opcoes"]')
-        self.pg.wait_for_selector("#recolher")
+        self.pg.wait_for_selector(".more-list")
+        self.pg.click('.more-list [data-a="opcoes"]')
+        self.pg.click('.tab-row [data-v="opcoes"]')
+        self.pg.wait_for_selector("#collapse")
         check("as Opções", "Guardar as conversas por", "Recolher a Conversa sozinha")
         self.pg.click('#conversas-velhas [data-v="outro"]')
-        self.pg.click('#recolher [data-v="outro"]')
+        self.pg.click('#collapse [data-v="outro"]')
         check("as Opções no Outro", "Guardar as conversas por", "Recolher a Conversa sozinha")
 
     # ------------------------------------------------------------------------------------------------ o nome e as Opções
@@ -390,20 +390,20 @@ class Another(E.Base):
         S.write_config({"rondas_on": True})
         self.open_(before=lambda pg: (pg.add_init_script("if (!localStorage.getItem('correria-fechadas')) localStorage.setItem('correria-fechadas', '[\"Ronda\"]');"),
                                      self.api("**/api/rondas", get=E.ROUNDS, pg=pg), self.api("**/api/rondas/editor", get=E.editor(False), pg=pg)))
-        self.pg.click('.cab-bts [data-a="mais"]')
-        self.pg.click('.mais-menu [data-a="tela-rondas"]')
+        self.pg.click('.header-bts [data-a="mais"]')
+        self.pg.click('.more-list [data-a="tela-rondas"]')
         self.pg.click('[data-a="rd-editar"][data-v="casa"]')
-        self.pg.wait_for_selector("#janela #rd-etapas")
-        parts = "[...document.querySelectorAll('#janela section.card, #janela #rd-acoes')].map(x => x.id)"
-        self.assertEqual(self.pg.evaluate(parts), ["rd-ronda", "rd-etapas", "rd-opcoes", "rd-acoes"])
-        fields = "[...document.querySelectorAll('#janela .campo > label')].slice(0, 2).map(l => l.innerText.trim())"
-        self.assertEqual((self.pg.evaluate(fields), self.pg.locator("#rd-ronda [data-dobra], #rd-ronda .dobra-ic").count()), (["Nome", "Objetivo"], 0))
+        self.pg.wait_for_selector("#window #rd-etapas")
+        parts = "[...document.querySelectorAll('#window section.card, #window #rounds-actions')].map(x => x.id)"
+        self.assertEqual(self.pg.evaluate(parts), ["rd-ronda", "rd-etapas", "rd-opcoes", "rounds-actions"])
+        fields = "[...document.querySelectorAll('#window .form-field > label')].slice(0, 2).map(l => l.innerText.trim())"
+        self.assertEqual((self.pg.evaluate(fields), self.pg.locator("#rd-ronda [data-fold], #rd-ronda .fold-arrow").count()), (["Nome", "Objetivo"], 0))
         self.assertTrue(self.pg.is_visible("#rd-nome"), "o «Ronda» fechado de antes não esconde o Nome")
         title, key = "#rd-opcoes > .rot", '#rd-opcoes [data-a="rd-onde"]'
         self.assertEqual((self.text(title), self.pg.is_visible(key), self.pg.get_attribute(key, "aria-checked")), ("Opções", True, "true"), "aberta: só o nome")
-        everything = "#janela .jn-cab > .dobrar-tudo.dt-cab"
+        everything = "#window .window-header > .fold-all-button.dt-header"
         self.pg.click(everything)
-        self.pg.wait_for_selector("#rd-opcoes.fechada")
+        self.pg.wait_for_selector("#rd-opcoes.folded")
         self.assertEqual((self.text(title), self.pg.is_visible(key), self.pg.is_visible("#rd-nome")), ("Opções · Por cômodo", False, True), "o Fechar tudo não fecha o Nome")
         self.assertEqual(self.pg.get_attribute(title, "aria-expanded"), "false")
         self.pg.click(title)
@@ -414,11 +414,11 @@ class Another(E.Base):
         self.pg.click(title)
         # a Nova ronda: as mesmas partes, com o Adicionar etapa antes das Opções
         self.pg.click(key)  # como estava: nada a salvar
-        self.pg.click('#janela [data-a="janela-fechar"]')
-        self.pg.wait_for_selector("#janela", state="detached")
-        self.pg.click('#app .cab-bts [data-a="adicionar"]')
-        self.pg.wait_for_selector("#janela #rd-catalogo")
-        self.assertEqual(self.pg.evaluate(parts), ["rd-ronda", "rd-etapas", "rd-catalogo", "rd-opcoes", "rd-acoes"])
+        self.pg.click('#window [data-a="janela-fechar"]')
+        self.pg.wait_for_selector("#window", state="detached")
+        self.pg.click('#app .header-bts [data-a="adicionar"]')
+        self.pg.wait_for_selector("#window #rd-catalogo")
+        self.assertEqual(self.pg.evaluate(parts), ["rd-ronda", "rd-etapas", "rd-catalogo", "rd-opcoes", "rounds-actions"])
 
     def test_o_nome_do_quadro_em_primeiro(self):
         """Novo quadro: o Nome do quadro antes do O que mostrar, sem fechar; as Colunas, três na mesma linha, na largura toda."""
@@ -428,11 +428,11 @@ class Another(E.Base):
         self.pg.wait_for_selector("#qd-editor #qd-pronto")
         y = "s => document.querySelector(s).getBoundingClientRect().top"
         self.assertLess(self.pg.evaluate(y, "#qd-nome"), self.pg.evaluate(y, "#qd-pronto"))
-        self.assertEqual(self.pg.evaluate("document.querySelector('#qd-editor .campo label').innerText.trim()"), "Nome do quadro")
-        self.pg.click("#janela .jn-cab > .dobrar-tudo.dt-cab")
-        self.pg.wait_for_function("() => document.querySelector('#janela .dt-cab').getAttribute('aria-label') === 'Abrir tudo'")
+        self.assertEqual(self.pg.evaluate("document.querySelector('#qd-editor .form-field label').innerText.trim()"), "Nome do quadro")
+        self.pg.click("#window .window-header > .fold-all-button.dt-header")
+        self.pg.wait_for_function("() => document.querySelector('#window .dt-header').getAttribute('aria-label') === 'Abrir tudo'")
         self.assertTrue(self.pg.is_visible("#qd-nome"), "o Fechar tudo não fecha o Nome")
-        self.pg.click("#janela .jn-cab > .dobrar-tudo.dt-cab")
+        self.pg.click("#window .window-header > .fold-all-button.dt-header")
         self.pg.click('#qd-pronto [data-a="qd-modelo"][data-v=""]')
         self.pg.wait_for_selector('[data-a="qd-colunas"]')
         self.assertLess(self.pg.evaluate(y, "#qd-nome"), self.pg.evaluate(y, "#qd-pronto"), "com o escolhido, também")

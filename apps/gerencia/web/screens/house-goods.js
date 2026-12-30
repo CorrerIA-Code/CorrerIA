@@ -56,7 +56,7 @@ export function theAssetsCard(a) {
   if (on) rest = !b ? html`<div class="status manual">Procurando o InventarIA…</div>`
     : !b.ok ? html`<div class="status manual">${b.motivo || 'O InventarIA não respondeu.'}</div>
     <button class="btn out" data-a="bens-atualizar">${ic('refresh')}Tentar de novo</button>`
-    : html`${assetsOn() ? html`<p class="nota antes">Quanto cada categoria perde ou valoriza por ano fica em <button class="link-in" data-a="tab" data-v="mais" data-ancora="perda-bens">Opções</button>.</p>` : ''}
+    : html`${assetsOn() ? html`<p class="note-text before">Quanto cada categoria perde ou valoriza por ano fica em <button class="link-in" data-a="tab" data-v="mais" data-ancora="perda-bens">Opções</button>.</p>` : ''}
     ${assetsNotice(b)}<button class="btn out" data-a="bens-atualizar">${ic('refresh')}Atualizar do InventarIA</button>`;
   return html`<section class="card" id="bens">${moreHeader('car', 'Bens no InventarIA')}
     ${moreLead('Os valores dos itens do InventarIA, somados no patrimônio.')}
@@ -65,15 +65,15 @@ export function theAssetsCard(a) {
 export function buildAssets() {
   const b = S.bens;
   if (!b || !b.ok) return { titulo: 'Bens da casa', corpo: html`<div class="status manual">${(b && b.motivo) || 'Procurando o InventarIA…'}</div>` };
-  const row = (n, sub, v) => html`<div class="bens-l"><span><b>${n}</b><small>${sub}</small></span><b>${brl(v, 0)}</b></div>`;
+  const row = (n, sub, v) => html`<div class="assets-l"><span><b>${n}</b><small>${sub}</small></span><b>${brl(v, 0)}</b></div>`;
   return {
     titulo: 'Bens da casa',
-    corpo: html`${assetsNotice(b)}<div class="stat-duo rente"><div><span>Hoje</span><b>${brl(b.hoje, 0)}</b><small>registrado ${brl(b.registrado, 0)}</small></div>
+    corpo: html`${assetsNotice(b)}<div class="stat-duo flush-edge"><div><span>Hoje</span><b>${brl(b.hoje, 0)}</b><small>registrado ${brl(b.registrado, 0)}</small></div>
         <div><span>${b.perde_ano < 0 ? 'Valorizam por ano' : 'Perdem por ano'}</span><b>${brl(Math.abs(b.perde_ano), 0)}</b></div></div>
-      <div class="bens-evo">${[1, 5, 10].map(a => html`<div><span>Em ${a === 1 ? '1 ano' : a + ' anos'}</span><b>${brl(assetsIn(a * 12), 0)}</b></div>`)}</div>
-      <h3 class="ia-sec">Por categoria</h3>${b.categorias.map(c => row(c.nome, `${plural(c.n, 'item', 'itens')} · ${c.taxa > 0 ? `−${pct(c.taxa)}% ao ano` : c.taxa < 0 ? `+${pct(-c.taxa)}% ao ano` : 'mantém o valor'}`, c.hoje))}
-      <h3 class="ia-sec">Por cômodo</h3>${b.comodos.map(c => row(c.nome, plural(c.n, 'item', 'itens'), c.hoje))}
-      <p class="nota">O valor de hoje dos bens do InventarIA. Mude em Configurações › Opções quanto cada categoria perde ou ganha por ano.</p>`,
+      <div class="assets-evo">${[1, 5, 10].map(a => html`<div><span>Em ${a === 1 ? '1 ano' : a + ' anos'}</span><b>${brl(assetsIn(a * 12), 0)}</b></div>`)}</div>
+      <h3 class="ai-sec">Por categoria</h3>${b.categorias.map(c => row(c.nome, `${plural(c.n, 'item', 'itens')} · ${c.taxa > 0 ? `−${pct(c.taxa)}% ao ano` : c.taxa < 0 ? `+${pct(-c.taxa)}% ao ano` : 'mantém o valor'}`, c.hoje))}
+      <h3 class="ai-sec">Por cômodo</h3>${b.comodos.map(c => row(c.nome, plural(c.n, 'item', 'itens'), c.hoje))}
+      <p class="note-text">O valor de hoje dos bens do InventarIA. Mude em Configurações › Opções quanto cada categoria perde ou ganha por ano.</p>`,
     // O X, o toque fora e o Voltar fecham
     pe: html`<button class="btn pri" data-a="bens-atualizar">${ic('refresh', 'ic-s')}Atualizar</button>`,
   };

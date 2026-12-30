@@ -50,7 +50,7 @@ async def main():
             check(lines == 0, f"{w}px: no line between the options ({lines})")
             cls = await a.evaluate("(el) => el.renderRoot.querySelector('.tabs-wrap').className")
             fits = await a.evaluate("(el) => { const t = el.renderRoot.querySelector('.more-tabs'); return t.scrollWidth <= t.clientWidth + 2 }")
-            check(("tem-dir" in cls) == (not fits), f"{w}px: the arrow only when the tabs don't fit ({cls}, fits {fits})")
+            check(("has-right" in cls) == (not fits), f"{w}px: the arrow only when the tabs don't fit ({cls}, fits {fits})")
             # ---- folding a card of Mais, kept on the device
             card = a.locator("#leitura-ia")
             head = card.locator(":scope > .fold-head")
@@ -64,7 +64,7 @@ async def main():
             check(await a.locator("#leitura-ia .sub-box").is_visible(), f"{w}px: open again")
             # ---- the cards of the Agora fold too
             await go(""); await A.wait_for_timeout(700)
-            heads = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.panel.dobra > .fold-head')].length")
+            heads = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.panel.fold > .fold-head')].length")
             check(heads >= 3, f"{w}px: the cards of the Agora fold ({heads})")
             # ---- a window: the fields of choices fold by the title
             await a.locator(".tab.fab").click(); await A.wait_for_timeout(700)
@@ -72,7 +72,7 @@ async def main():
             if await a.locator(".sheet").count():
                 miss = await a.evaluate(NO_ICON)
                 check(not miss, f"{w}px: Adicionar: an icon on every title {miss[:4]}")
-                fold = a.locator(".sheet .field.dobravel > .flabel").first
+                fold = a.locator(".sheet .field.foldable > .flabel").first
                 check(await fold.count() == 1, f"{w}px: Adicionar has fields of choices that fold")
                 if await fold.count():
                     await fold.click(); await A.wait_for_timeout(250)

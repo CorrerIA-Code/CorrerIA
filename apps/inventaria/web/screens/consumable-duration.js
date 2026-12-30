@@ -26,39 +26,39 @@ export function openDurationRow(id) {
   const elapsed = Math.max(0, Math.round((today0 - baseD) / 864e5));
   const endDateOf = (days) => { const d = new Date(baseD.getFullYear(), baseD.getMonth(), baseD.getDate() + days); return isoDay(d); };
   let draft = orig, mode = "total", remainingPart = Math.max(1, orig - elapsed), saving = false;
-  const step = (go, txt, iconName) => html`<button type="button" class="ia-b so-ic" data-dur="${go}" aria-label="${txt}" title="${txt}">${ic(iconName)}</button>`;
+  const step = (go, txt, iconName) => html`<button type="button" class="ai-b only-ic" data-dur="${go}" aria-label="${txt}" title="${txt}">${ic(iconName)}</button>`;
   const [q0, u0] = durParts(orig);
   const entry = openDialog({
     cls: "modal narrow", label: it0.name,
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("drop", it0.name)}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
-        <div class="dlg-b"><div class="form linha-dur">
+        <div class="dlg-b"><div class="form line-dur">
           <div class="field" data-dur-campo><span class="lbl">${oti("sliders")}Como ajustar</span>
-            <div class="seg dur-modo" role="group" aria-label="Como ajustar a duração">
+            <div class="seg duration-mode" role="group" aria-label="Como ajustar a duração">
               <button type="button" data-dur-modo="total" aria-pressed="true">${ic("clock", "sm")}<span>Total</span></button>
               <button type="button" data-dur-modo="falta" aria-pressed="false">${ic("hourglass", "sm")}<span>Ainda dura</span></button>
               <button type="button" data-dur-modo="data" aria-pressed="false">${ic("calendar", "sm")}<span>Data final</span></button>
             </div>
-            <div class="dur-hero">
+            <div class="duration-hero">
               <p class="help" data-dur-lbl>Duração estimada</p>
-              <div class="iacts durs grande" data-slot="dur"></div>
-              <p class="help dur-calc" data-slot="hoje-sub" hidden></p>
+              <div class="iacts durs large" data-slot="dur"></div>
+              <p class="help duration-calc" data-slot="hoje-sub" hidden></p>
             </div>
           </div>
-          <div class="field dobravel" data-dur-nums><span class="lbl">${oti("clock")}Ajuste rápido</span>
-            <div class="chips grid dur-saltos" role="group" aria-label="Ajuste rápido">
+          <div class="field foldable" data-dur-nums><span class="lbl">${oti("clock")}Ajuste rápido</span>
+            <div class="chips grid duration-steps" role="group" aria-label="Ajuste rápido">
               <button type="button" class="chip" data-dur="-30">${icTxt("minus", "30 dias")}</button>
               <button type="button" class="chip" data-dur="-7">${icTxt("minus", "7 dias")}</button>
               <button type="button" class="chip" data-dur="7">${icTxt("plus", "7 dias")}</button>
               <button type="button" class="chip" data-dur="30">${icTxt("plus", "30 dias")}</button>
             </div>
           </div>
-          <div class="field dobravel" data-dur-nums><span class="lbl">${oti("calendar")}Duração pronta</span>
-            <div class="chips grid durs dur-prontas" data-slot="prontas"></div>
+          <div class="field foldable" data-dur-nums><span class="lbl">${oti("calendar")}Duração pronta</span>
+            <div class="chips grid durs duration-ready" data-slot="prontas"></div>
           </div>
-          <div class="field dobravel" data-dur-nums><span class="lbl">${oti("edit")}Outra duração</span>
-            <form class="row2 dur-livre" data-dur-form>
-              <div class="field"><label for="ld-qtd">Quanto</label><input id="ld-qtd" type="text" class="input" name="qtd" inputmode="numeric" maxlength="4" .value=${valorVivo(String(q0 || ""))} placeholder="Ex.: 45"></div>
-              <div class="field"><label for="ld-un">Unidade</label><select id="ld-un" class="select" name="un">
+          <div class="field foldable" data-dur-nums><span class="lbl">${oti("edit")}Outra duração</span>
+            <form class="row2 duration-free" data-dur-form>
+              <div class="field"><label for="ld-quantity">Quanto</label><input id="ld-quantity" type="text" class="input" name="qtd" inputmode="numeric" maxlength="4" .value=${valorVivo(String(q0 || ""))} placeholder="Ex.: 45"></div>
+              <div class="field"><label for="ld-unit">Unidade</label><select id="ld-unit" class="select" name="un">
                 <option value="1" .selected=${live(u0 === 1)}>dias</option>
                 <option value="7" .selected=${live(u0 === 7)}>semanas</option>
                 <option value="30" .selected=${live(u0 === 30)}>meses</option>
@@ -67,7 +67,7 @@ export function openDurationRow(id) {
             </form>
           </div>
           <div class="field" data-dur-cal-f hidden><span class="lbl">${oti("calendar")}Dia em que acaba</span>
-            <div class="dur-cal" data-dur-cal></div>
+            <div class="duration-cal" data-dur-cal></div>
           </div>
         </div></div>
         <div class="dlg-f"><button type="button" class="btn primary" data-dur-ok>${ic("check")}Salvar</button></div></div>`,

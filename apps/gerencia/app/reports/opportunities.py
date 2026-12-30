@@ -221,11 +221,11 @@ def ob_report_data(d, show="tudo", now=None, inputs_data=None):
 
 
 # o que só este relatório tem: a barra embaixo do nome, a etiqueta do que passa e, no celular, a 3ª coluna embaixo do nome
-CSS_OB = """.obar{display:block;height:6px;max-width:240px;margin-top:7px;border-radius:3px;background:var(--linha2);overflow:hidden}
+CSS_OB = """.obar{display:block;height:6px;max-width:240px;margin-top:7px;border-radius:3px;background:var(--rule-line-2);overflow:hidden}
 .obar i{display:block;height:100%;border-radius:3px;background:var(--a)}
 .otag{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;color:var(--fg);background:color-mix(in srgb,var(--a) 24%,transparent)}
 td.n small{white-space:normal}
-tr.ja td:first-child{opacity:.75}
+tr.already td:first-child{opacity:.75}
 @media (max-width:600px){.ob .c1,.ob .c2{display:none}}"""
 
 
@@ -240,7 +240,7 @@ def _part_ob(r, e):
             return f'<span class=bm>{" · " if l["sub"] and t else ""}{e(t)}</span>' if t else ""
         rows = "".join(
             '<tr{}><td>{}{}{}</td><td class=c1>{}</td>{}<td class=n>{}{}{}</td></tr>'.format(
-                ' class=ja' if l.get("ja") else "", e(l["nome"]),
+                ' class=already' if l.get("ja") else "", e(l["nome"]),
                 f'<small>{e(l["sub"])}{middle(l)}</small>' if l["sub"] or middle(l) else "",
                 f'<span class=obar aria-hidden=true><i style="width:{max(0.0, min(100.0, l["pct"])):.1f}%"></i></span>' if l.get("pct") is not None else "",
                 e(l["c1"]), f"<td class=c2>{e(l['c2'])}</td>" if has3 else "", e(l["valor"]),
@@ -252,9 +252,9 @@ def _part_ob(r, e):
                         f"<table class=ob><thead><tr>{hdr}<th class=n>{e(s['colunas'][3])}</th></tr></thead><tbody>{rows}</tbody></table></section>")
     body = wealth.cards_html(r, by, grid=False)
     if not r["secoes"] and (r["ordem"] or not r["cartoes"]):
-        body += f'\n<p class="vazio">{e(r["vazio"])}</p>'
+        body += f'\n<p class="empty-text">{e(r["vazio"])}</p>'
     notes_list = "".join(f"<p>{e(n)}</p>" for n in r["notas"])
-    return body + (f'\n<div class="notas">{notes_list}</div>' if notes_list else "") + f"\n{common.BRAND}"
+    return body + (f'\n<div class="notes">{notes_list}</div>' if notes_list else "") + f"\n{common.BRAND}"
 
 
 @common.value_together
@@ -265,16 +265,16 @@ def generate_ob_report(d, theme_name=None, show="tudo", part=False, inputs_data=
     r = ob_report_data(d, show, inputs_data=inputs_data)
     e = html.escape
     q_theme = f"&tema={theme_name}" if theme_name else ""
-    header = (f'<header class="cab">{common.SVG_ICON}<div><div class="app"><span class="wm">Gerenc<b>IA</b></span> · finanças</div>'
+    header = (f'<header class="header">{common.SVG_ICON}<div><div class="app"><span class="wm">Gerenc<b>IA</b></span> · finanças</div>'
                  f'<h1>Relatório</h1><p>{SUB_OB[r["mostrar"]]}{e(r["contagem"]) + " · " if r["contagem"] else ""}{r["gerado"]}</p></div></header>')
-    light = f"--at:{r['cor_letra']};" "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--linha:#e3e7ec;--linha2:#eef1f4;--borda:#d6dbe2;--seg:#e9edf1"
-    dark_tone = "--at:var(--a);--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--linha:#2a3340;--linha2:#1f2732;--borda:#334051;--seg:#0b0f14"
+    light = f"--at:{r['cor_letra']};" "--bg:var(--ha-bg-light,#fafafa);--card:var(--ha-card-light,#fff);--fg:#141a22;--mut:#5b6573;--rule-line:#e3e7ec;--rule-line-2:#eef1f4;--border:#d6dbe2;--seg:#e9edf1"
+    dark_tone = "--at:var(--a);--bg:var(--ha-bg-dark,#111111);--card:var(--ha-card-dark,#1c1c1c);--fg:#e8edf3;--mut:#9aa6b4;--rule-line:#2a3340;--rule-line-2:#1f2732;--border:#334051;--seg:#0b0f14"
     body = header + "\n" + _part_ob(r, e)
     if part:
         choices = {"mostrar": r["mostrar"], "pdf": report_name_ob(r["mostrar"]), "cartoes": r["cartoes"]}
         return (f'<style>:host{{display:block;--a:{r["cor"]};{dark_tone if theme_name == "escuro" else light};color:var(--fg);'
                 f'font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}\n*{{box-sizing:border-box}}\n'
-                f'{wealth.CSS_REPORT}\n{CSS_OB}</style><div class="relatorio" data-escolhas="{e(json.dumps(choices, ensure_ascii=False))}">'
+                f'{wealth.CSS_REPORT}\n{CSS_OB}</style><div class="report" data-escolhas="{e(json.dumps(choices, ensure_ascii=False))}">'
                 f'{body}\n</div>').encode("utf-8")
     filter_sel = "".join(f'<a href="relatorio-oportunidades?mostrar={k}{q_theme}" onclick="location.replace(this.href);return false"'
                      f'{" class=on aria-current=page" if k == r["mostrar"] else ""}>{n}</a>' for k, n in SHOW_OB.items())
@@ -296,18 +296,18 @@ if(typeof m==='boolean')document.documentElement.setAttribute('data-theme',m?'da
 @media (hover:hover) and (pointer:fine){{*::-webkit-scrollbar{{width:10px;height:10px}}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{{background:transparent}}*::-webkit-scrollbar-thumb{{background:color-mix(in srgb,currentColor 22%,transparent);border:3px solid transparent;border-radius:99px;background-clip:padding-box}}*::-webkit-scrollbar-button{{display:none}}@supports not selector(::-webkit-scrollbar){{*{{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}}}}}}
 body{{font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);margin:0;padding:20px 16px 48px}}
 main{{max-width:860px;margin:0 auto}}
-.filtro{{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--seg);border:1px solid var(--linha);margin:0 0 8px}}
-.filtro a{{flex:1;text-align:center;padding:8px 6px;border-radius:9px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}}
-.filtro a.on{{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.15)}}
-.barra{{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}}
-.barra a{{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--borda);background:var(--card);color:var(--fg);text-decoration:none}}
-.barra a.pri{{background:var(--a);border-color:transparent;color:#0b0f14}}
+.filter{{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--seg);border:1px solid var(--rule-line);margin:0 0 8px}}
+.filter a{{flex:1;text-align:center;padding:8px 6px;border-radius:9px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}}
+.filter a.on{{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.15)}}
+.meter-bar{{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}}
+.meter-bar a{{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--fg);text-decoration:none}}
+.meter-bar a.pri{{background:var(--a);border-color:transparent;color:#0b0f14}}
 {wealth.CSS_REPORT}
 {CSS_OB}
-@media print{{:root,:root[data-theme],:root:not([data-theme="light"]){{{light};--bg:#fff;color-scheme:light}} .barra,.filtro{{display:none}} body{{padding:0}} section,.marca{{break-inside:avoid-page}} .cab,section,.resumo div{{border-color:#d6dbe2}} .raio{{box-shadow:none}}}}
+@media print{{:root,:root[data-theme],:root:not([data-theme="light"]){{{light};--bg:#fff;color-scheme:light}} .meter-bar,.filter{{display:none}} body{{padding:0}} section,.brand-mark{{break-inside:avoid-page}} .header,section,.overview div{{border-color:#d6dbe2}} .bolt{{box-shadow:none}}}}
 </style></head><body><main>
-<nav class="filtro" aria-label="Mostrar">{filter_sel}</nav>
-<div class="barra"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio-oportunidades.pdf?mostrar={r['mostrar']}" download="{report_name_ob(r['mostrar'])}" onclick="{common.DOWNLOAD}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
+<nav class="filter" aria-label="Mostrar">{filter_sel}</nav>
+<div class="meter-bar"><a href="./" onclick="if(history.length>1){{history.back();return false}}">{common.svg_rel("back")}<span>Voltar</span></a><a class="pri" href="relatorio-oportunidades.pdf?mostrar={r['mostrar']}" download="{report_name_ob(r['mostrar'])}" onclick="{common.DOWNLOAD}">{common.svg_rel("download")}<span>Baixar PDF</span></a></div>
 {body}
 </main></body></html>""".encode("utf-8")
 

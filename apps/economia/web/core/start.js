@@ -30,7 +30,7 @@ import { D, KEY, MODE, state, indexes, readLocal, normalizes, renderShortcut, se
 function begin(){
   loadScreen('');
   cfgPairsObserve();
-  if (haAndroid()) ['encArq', 'fotoArq', 'cupArq'].forEach(function(id){ var x = $(id); if (x) x.multiple = false; });  // Uma foto de cada vez lá
+  if (haAndroid()) ['flyer-file', 'photo-file', 'coupon-file'].forEach(function(id){ var x = $(id); if (x) x.multiple = false; });  // Uma foto de cada vez lá
   titleIcons(); groupIcons(); buttonIcons(); appliesFolds(); markTabs();
   // Também nos botões desenhados depois (as janelas, as confirmações, as listas), uma vez por quadro
   var icPend = false;
@@ -39,7 +39,7 @@ function begin(){
     icPend = true;
     requestAnimationFrame(function(){ icPend = false; buttonIcons(); });
   }).observe(document.body, { childList: true, characterData: true, subtree: true });  // characterData: o Lit troca só o texto do botão
-  draw(html`<button type="button" class="brand marca" data-acao="agora" tabindex="-1" aria-label="EconomIA: ir para o Agora" title="Agora">${APP_ICON}Econom<span>IA</span></button>${user ? html`<span class="eb-sep"> · </span>Olá, ${user}` : ''}`, $('hello'));
+  draw(html`<button type="button" class="brand brand-mark" data-acao="agora" tabindex="-1" aria-label="EconomIA: ir para o Agora" title="Agora">${APP_ICON}Econom<span>IA</span></button>${user ? html`<span class="eb-sep"> · </span>Olá, ${user}` : ''}`, $('hello'));
   renderSync(); everything(); goTo(ui.view, ui.maisTela);
   loadsLists(); loadsAIs(); loadsUsage(); loadsVoice(); loadsMemory();
   // A Reposição olha o dia de hoje: com a página aberta de um dia para o outro, o cartão aparece ao voltar a ela
@@ -65,10 +65,10 @@ function useSample(){
 var IN_HA = location.pathname.indexOf('/hassio_ingress/') >= 0, LOAD_TIME = 0, LOAD_T = null;
 function loadScreen(which){  // '': os dados chegaram; 'caiu': sem conexão; 'de novo': a logo da abertura outra vez
   var cls = document.documentElement.classList;
-  cls.toggle('sem-dados', !!which); cls.toggle('caiu', which === 'caiu');
+  cls.toggle('no-data', !!which); cls.toggle('fell', which === 'caiu');
   opening(which === 'de novo');
-  if (which === 'caiu') $('cargaTxt').textContent = noHA(true);
-  $('v-carga').hidden = $('cargaAcao').hidden = which !== 'caiu';
+  if (which === 'caiu') $('load-txt').textContent = noHA(true);
+  $('v-carga').hidden = $('load-action').hidden = which !== 'caiu';
 }
 // o toque de antes de os dados chegarem (o + logo ao abrir) espera por eles: o begin() toca de novo
 document.addEventListener('click', function(e){
@@ -76,7 +76,7 @@ document.addEventListener('click', function(e){
   e.stopImmediatePropagation(); e.preventDefault();
   setEARLYTAP(e.target.closest('button, a') || EARLY_TAP);
 }, true);
-$('cargaTentar').addEventListener('click', function(){ loadScreen('de novo'); loads(); });
+$('load-retry').addEventListener('click', function(){ loadScreen('de novo'); loads(); });
 window.addEventListener('online', function(){ if (!state) loads(); });
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && !state && LOAD_T) loads(); });
 function loads(){

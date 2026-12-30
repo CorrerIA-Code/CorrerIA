@@ -12,7 +12,7 @@ import { toast } from "../shared/toast.js";
 const SWITCHES = { air: ['air_on', 'Qualidade do ar', 'a'], tavily: ['tavily_on', 'Pesquisa pelo Tavily', 'a'] };  // a chave no config.json, o nome no aviso e o fim de «ligada»
 
 function toggleRow(id, on, icon, name, hint) {
-  return html`<div class="linha-sw"><div>${rowTitle(icon, name)}<span>${hint}</span></div>
+  return html`<div class="line-sw"><div>${rowTitle(icon, name)}<span>${hint}</span></div>
         <button class="sw${on ? ' on' : ''}" data-a="service-toggle" data-v="${id}" role="switch" aria-checked="${on}" aria-label="${name}"></button></div>`;
 }
 
@@ -23,12 +23,12 @@ export const isAirBad = air => !['good', 'moderate'].includes(air.nivel);
 export function airCard(e) {
   const A = e.air || {}, air = A.agora;
   const place = noSite() ? 'Diga onde fica a casa em Administrar o site › Lugares e tempo.' : 'No Home Assistant, ponha o endereço em Configurações › Sistema › Geral.';
-  const status = !A.on ? '' : air ? html`<div class="status${LEVEL_CLASS[air.nivel] ?? ' erro'}"><span><b>${airText(air)}</b>${air.evitar ? ` · ${air.evitar}` : ''}</span></div>`
+  const status = !A.on ? '' : air ? html`<div class="status${LEVEL_CLASS[air.nivel] ?? ' error'}"><span><b>${airText(air)}</b>${air.evitar ? ` · ${air.evitar}` : ''}</span></div>`
     : html`<div class="status manual"><span>${A.erro ? `${A.erro}${/onde fica/.test(A.erro) ? ` ${place}` : ''}` : 'Buscando a qualidade do ar…'}</span></div>`;
   return html`<section class="card" id="air">${hdr('wind', 'Qualidade do ar')}
       ${toggleRow('air', !!A.on, 'wind', 'Mostrar a qualidade do ar', 'Junto da previsão do tempo, com o que evitar quando o ar está ruim.')}
       ${status}
-      ${A.on ? html`<p class="dica">Dados da ${site('https://open-meteo.com/en/docs/air-quality-api', 'Open-Meteo')} e do ${site('https://atmosphere.copernicus.eu/', 'CAMS')}.</p>` : ''}</section>`;
+      ${A.on ? html`<p class="tip-text">Dados da ${site('https://open-meteo.com/en/docs/air-quality-api', 'Open-Meteo')} e do ${site('https://atmosphere.copernicus.eu/', 'CAMS')}.</p>` : ''}</section>`;
 }
 
 // Os serviços com chave: o nome no cartão e nos avisos, o ícone, para que serve e os passos com os links
@@ -52,20 +52,20 @@ const KEYS = {
 
 /** O cartão de um serviço com chave. extra: o que entra embaixo do estado, com a chave. */
 export function serviceKeyCard(e, id, extra = '') {
-  const X = KEYS[id], { key = '', stopped } = (e.services || {})[id] || {}, steps = html`<div class="yt-saiba"><ol>${X.steps()}</ol></div>`;
+  const X = KEYS[id], { key = '', stopped } = (e.services || {})[id] || {}, steps = html`<div class="yt-learn-more"><ol>${X.steps()}</ol></div>`;
   return html`<section class="card" id="service-${id}">${hdr(X.icon, X.name)}<p class="lead">${X.lead}</p>
-      ${key && stopped ? html`<div class="status erro" id="stopped-${id}"><span>${X.gone}</span></div>` : key ? html`<div class="status">Chave ${key} · funcionando</div>${extra}` : ''}
-      ${ownerOnly(html`<div class="campo">${label('f-key-' + id, 'key', 'Chave da API')}
+      ${key && stopped ? html`<div class="status error" id="stopped-${id}"><span>${X.gone}</span></div>` : key ? html`<div class="status">Chave ${key} · funcionando</div>${extra}` : ''}
+      ${ownerOnly(html`<div class="form-field">${label('f-key-' + id, 'key', 'Chave da API')}
         <input id="f-key-${id}" class="inp" type="password" autocomplete="off" spellcheck="false" placeholder="${key ? `${key} · cole outra para trocar` : 'Cole aqui'}" .value=${valorVivo('')}></div>
-      ${key ? html`<details class="uso-ult ch-como" data-v="${id}" ?open=${live(!!((S.chComo || {})[id]))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${steps}</details>` : steps}
-      <div class="dados-acoes${key ? ' dois' : ''}">${key ? html`<button class="btn perigo" data-a="service-key-delete" data-v="${id}">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="service-key-save" data-v="${id}">${ic('check', 'ic-s')}Salvar e testar</button></div>`)}</section>`;
+      ${key ? html`<details class="usage-last ch-how-to" data-v="${id}" ?open=${live(!!((S.chComo || {})[id]))}><summary>${ic('chev', 'ic-s')}${ic('key', 'ic-s')}Como criar outra chave</summary>${steps}</details>` : steps}
+      <div class="data-actions${key ? ' two-cols' : ''}">${key ? html`<button class="btn risk" data-a="service-key-delete" data-v="${id}">${ic('trash', 'ic-s')}Apagar</button>` : ''}<button class="btn pri" data-a="service-key-save" data-v="${id}">${ic('check', 'ic-s')}Salvar e testar</button></div>`)}</section>`;
 }
 
 /** O Tavily: com a chave, a pessoa liga e desliga, vê os créditos do mês e o que acontece quando eles acabam. */
 export function tavilyCard(e) {
   const T = e.tavily;
   return serviceKeyCard(e, 'tavily', !T ? '' : html`${toggleRow('tavily', T.on, 'globe', 'Pesquisar pelo Tavily', 'Quando os créditos do mês acabam, a IA de sempre pesquisa.')}
-      ${T.on && T.cota ? quotaRange('Usado neste mês', T.cota.usadas, T.cota.limite, 'créditos', T.acabou) : T.on && T.acabou ? html`<div class="status erro">Os créditos do mês acabaram.</div>` : ''}
+      ${T.on && T.cota ? quotaRange('Usado neste mês', T.cota.usadas, T.cota.limite, 'créditos', T.acabou) : T.on && T.acabou ? html`<div class="status error">Os créditos do mês acabaram.</div>` : ''}
       ${T.on && T.erro ? html`<div class="status manual">${T.erro}</div>` : ''}`);
 }
 

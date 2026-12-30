@@ -87,26 +87,26 @@ export const coversStyles = css`
     height: 12px;
   }
   /* O lápis do bloco (Editar bloco): no caderno, embaixo à direita, na altura dos horários (que deixam o lugar dele); na lista, no fim da linha,
-     antes da seta (a linha guarda o lugar, .lapis-lugar); na Tela cheia, não há */
-  .capa,
-  .bl-linha {
+     antes da seta (a linha guarda o lugar, .pencil-place); na Tela cheia, não há */
+  .front-cover,
+  .bl-line {
     position: relative;
     min-width: 0;
   }
-  .capa {
+  .front-cover {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
-  .capa > .cover .when {
+  .front-cover > .cover .when {
     padding-right: 34px;
   }
-  .lapis {
+  .pencil {
     position: absolute;
     display: grid;
     place-items: center;
     border-radius: 50%;
   }
-  .lapis.na-capa {
+  .pencil.on-cover {
     right: 8px;
     bottom: 7px;
     width: 30px;
@@ -114,21 +114,21 @@ export const coversStyles = css`
     background: rgba(0, 0, 0, 0.16);
     color: var(--rv-on-accent);
   }
-  .lapis.na-capa .i {
+  .pencil.on-cover .i {
     width: 15px;
     height: 15px;
   }
   /* 44 × 44 para o dedo, sem mudar o desenho (a área passa da borda do botão): o lápis, o × de um horário, a caixa de marcar (na altura da linha) e
      o Abrir tudo das janelas */
-  .lapis::after,
+  .pencil::after,
   .time-chip button::after,
   .chk::after,
-  .sheet-head > .dobrar-tudo.dt-cab::after {
+  .sheet-head > .fold-all-button.dt-header::after {
     content: "";
     position: absolute;
     inset: -7px;
   }
-  .lapis.na-linha::after {
+  .pencil.in-line::after {
     inset: -3px;
   }
   .time-chip button::after {
@@ -137,10 +137,10 @@ export const coversStyles = css`
   .chk::after {
     inset: -7px -13px;
   }
-  .sheet-head > .dobrar-tudo.dt-cab::after {
+  .sheet-head > .fold-all-button.dt-header::after {
     inset: -2px -11px;
   }
-  .lapis.na-linha {
+  .pencil.in-line {
     right: 34px;
     top: 50%;
     width: 38px;
@@ -149,39 +149,39 @@ export const coversStyles = css`
     background: var(--rv-surface-2);
     color: var(--rv-muted);
   }
-  .lapis.na-linha .i {
+  .pencil.in-line .i {
     width: 18px;
     height: 18px;
   }
-  .block-row .lapis-lugar {
+  .block-row .pencil-place {
     flex: none;
     width: 38px;
   }
   /* as folhas, de quem é e quando abre: numa linha só, em 390 px o fim sumia */
-  .bl-linha .hint {
+  .bl-line .hint {
     white-space: normal;
   }
   /* No celular estreito, o lápis fica embaixo do nome, que ganha a largura dele (uma palavra comprida quebrava no meio) */
   @media (max-width: 360px) {
-    :host(:not([full])) .block-row .lapis-lugar {
+    :host(:not([full])) .block-row .pencil-place {
       display: none;
     }
-    :host(:not([full])) .bl-linha .hint {
+    :host(:not([full])) .bl-line .hint {
       display: flex;
       align-items: center;
       min-height: 38px;
       padding-right: 46px;
     }
-    .lapis.na-linha {
+    .pencil.in-line {
       top: auto;
       bottom: 13px;
       margin-top: 0;
     }
   }
-  :host([full]) .lapis {
+  :host([full]) .pencil {
     display: none;
   }
-  :host([full]) .capa > .cover .when {
+  :host([full]) .front-cover > .cover .when {
     padding-right: 0;
   }
   .cover.add {
@@ -266,7 +266,7 @@ export const coversStyles = css`
     flex: 1 1 calc((100% - 17px) / 3);
     min-width: 0;
   }
-  .time-list > .add-time-wrap:has(> .tp-digitar) {
+  .time-list > .add-time-wrap:has(> .tp-typing) {
     flex-basis: 100%;
   }
   .time-list .add-time {
@@ -307,7 +307,7 @@ export const coversStyles = css`
     font-family: var(--rv-body); /* A janela (select-sheet.js) copia a letra da caixa: saía em Arial */
   }
   /* Digitar o horário, no lugar do + Horário */
-  .tp-digitar {
+  .tp-typing {
     flex: 1;
     display: flex;
     align-items: center;
@@ -329,7 +329,7 @@ export const coversStyles = css`
     font-variant-numeric: tabular-nums;
     outline: 0;
   }
-  .tp-digitar .icon-btn {
+  .tp-typing .icon-btn {
     flex: none;
     width: 44px;
     height: 44px;

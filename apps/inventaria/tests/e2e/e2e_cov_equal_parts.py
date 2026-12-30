@@ -203,43 +203,43 @@ async def body(r, p):
         const host = document.createElement('div'); document.body.append(host);
         const sr = host.attachShadow({ mode: 'open' });
         const H = (t, ab = true) => `<span class="h" aria-expanded="${ab}">${t}</span>`;
-        const j4 = () => `<h3 class="cab">T4</h3>${H('g')}${H('h')}`;
+        const j4 = () => `<h3 class="header">T4</h3>${H('g')}${H('h')}`;
         sr.innerHTML = `
-          <div class="j" id="j1"><h3 class="cab">T1</h3><div>${H('a')}</div><div>${H('b', false)}</div></div>
-          <div class="j" id="j2" data-sem-dobrar><h3 class="cab">T2</h3>${H('x')}${H('y')}</div>
-          <div class="j" id="j3"><div class="dobrar-linha"><button class="dobrar-tudo" data-cabecas=".h" data-escopo="#j3"></button></div>${H('c')}${H('c2')}</div>
+          <div class="j" id="j1"><h3 class="header">T1</h3><div>${H('a')}</div><div>${H('b', false)}</div></div>
+          <div class="j" id="j2" data-sem-dobrar><h3 class="header">T2</h3>${H('x')}${H('y')}</div>
+          <div class="j" id="j3"><div class="fold-all-line"><button class="fold-all-button" data-cabecas=".h" data-escopo="#j3"></button></div>${H('c')}${H('c2')}</div>
           <div class="j" id="j4">${j4()}</div>
-          <div class="j" id="j5"><h3 class="cab">T5</h3>${H('s')}${H('t')}</div>
+          <div class="j" id="j5"><h3 class="header">T5</h3>${H('s')}${H('t')}</div>
           <div class="k" id="k1">${H('d')}${H('e')}</div>
-          <button class="dobrar-tudo" id="geral" data-escopo="#k1" data-cabecas=".h"></button>
-          <button class="dobrar-tudo" id="semescopo" data-min="1" data-escopo="#j2"></button>
-          <button class="dobrar-tudo" id="naoacha" data-escopo="#nao-ha"></button>
-          <button class="dobrar-tudo" id="longe" data-escopo="^.nao-ha" data-cabecas=".h"></button>
-          <button class="dobrar-tudo" id="todas" data-todas data-escopo="#k1" data-cabecas=".h"></button>`;
+          <button class="fold-all-button" id="geral" data-escopo="#k1" data-cabecas=".h"></button>
+          <button class="fold-all-button" id="semescopo" data-min="1" data-escopo="#j2"></button>
+          <button class="fold-all-button" id="naoacha" data-escopo="#nao-ha"></button>
+          <button class="fold-all-button" id="longe" data-escopo="^.nao-ha" data-cabecas=".h"></button>
+          <button class="fold-all-button" id="todas" data-todas data-escopo="#k1" data-cabecas=".h"></button>`;
         sr.addEventListener('click', (e) => {
           const h = e.target.closest && e.target.closest('.h'); if (!h) return;
           h.setAttribute('aria-expanded', h.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
           const j = h.closest('.j');
-          if (j && j.id === 'j4') { const ab = [...j.querySelectorAll('.h')].map((x) => x.getAttribute('aria-expanded')); j.innerHTML = `<h3 class="cab">T4</h3>${H('g', ab[0])}${H('h', ab[1])}`; }
+          if (j && j.id === 'j4') { const ab = [...j.querySelectorAll('.h')].map((x) => x.getAttribute('aria-expanded')); j.innerHTML = `<h3 class="header">T4</h3>${H('g', ab[0])}${H('h', ab[1])}`; }
           if (j && j.id === 'j5') j.remove();
         });
-        D.observar(sr, { janelas: [{ janela: '.j', cabeca: '.cab', cabecas: '.h' }] });
+        D.observar(sr, { janelas: [{ janela: '.j', cabeca: '.header', cabecas: '.h' }] });
         D.observar(sr, { janelas: [{ janela: '.k', cabeca: '', cabecas: '.h' }] });
         D.observar(sr);
         await dorme(80);
         const q = (s) => sr.querySelector(s);
         // O botão no cabeçalho (.dt-cab); sem cabeçalho, a linha no começo
-        res.push(!!q('#j1 > .cab > .dt-cab'), !!q('#j2 .dt-cab'), !!q('#j3 .dt-cab'), q('#k1').firstElementChild.className);
-        res.push(q('#j1 .dt-cab').textContent, q('#geral').textContent, q('#semescopo').hidden, q('#naoacha').hidden);
+        res.push(!!q('#j1 > .header > .dt-header'), !!q('#j2 .dt-header'), !!q('#j3 .dt-header'), q('#k1').firstElementChild.className);
+        res.push(q('#j1 .dt-header').textContent, q('#geral').textContent, q('#semescopo').hidden, q('#naoacha').hidden);
         // o botão e a linha fora do lugar: saem, e o lugar ganha os deles
-        q('#j1').append(q('#j1 .dt-cab')); q('#k1 .h').append(q('#k1 .dt-janela')); D.rotular(sr);
-        res.push(!!q('#j1 > .cab > .dt-cab') && sr.querySelectorAll('#j1 .dobrar-tudo').length === 1, q('#k1').firstElementChild.className);
+        q('#j1').append(q('#j1 .dt-header')); q('#k1 .h').append(q('#k1 .dt-window')); D.rotular(sr);
+        res.push(!!q('#j1 > .header > .dt-header') && sr.querySelectorAll('#j1 .fold-all-button').length === 1, q('#k1').firstElementChild.className);
         // fechar tudo numa janela; numa que se desenha de novo a cada toque; numa que some no toque; longe de tudo
-        q('#j1 .dt-cab').click(); await dorme(50);
+        q('#j1 .dt-header').click(); await dorme(50);
         res.push([...sr.querySelectorAll('#j1 .h')].map((h) => h.getAttribute('aria-expanded')).join());
-        D.rotular(sr); q('#j4 .dt-cab').click(); await dorme(50);
+        D.rotular(sr); q('#j4 .dt-header').click(); await dorme(50);
         res.push([...sr.querySelectorAll('#j4 .h')].map((h) => h.getAttribute('aria-expanded')).join());
-        q('#j5 .dt-cab').click(); await dorme(50); res.push(!q('#j5'));
+        q('#j5 .dt-header').click(); await dorme(50); res.push(!q('#j5'));
         await D.alternar(q('#longe'));
         // o geral, duas vezes; o de todas as abas com o app que espera
         q('#geral').click(); await dorme(50); res.push([...sr.querySelectorAll('#k1 .h')].map((h) => h.getAttribute('aria-expanded')).join(), q('#geral').textContent);
@@ -247,7 +247,7 @@ async def body(r, p):
         q('#todas').click(); await dorme(120); res.push([...sr.querySelectorAll('#k1 .h')].map((h) => h.getAttribute('aria-expanded')).join(), avisos.join());
         sr.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         host.remove(); return res"""),
-         [True, True, False, False, "dobrar-linha dt-janela", "Fechar tudo", "Fechar tudo", False, False, True, "dobrar-linha dt-janela",
+         [True, True, False, False, "fold-all-line dt-window", "Fechar tudo", "Fechar tudo", False, False, True, "fold-all-line dt-window",
           "false,false", "false,false", True, "false,false", "Abrir tudo", "true,true", "true,false"],
          "dobrartudo: de novo, as janelas (o botão no cabeçalho, fora do lugar, desenhada de novo, que some), o geral e o de todas as abas")
 
@@ -278,7 +278,7 @@ async def body(r, p):
           <select id="s3" aria-labelledby="nao-ha" style="--a: #abc">${ops}</select>
           <div class="field"><span class="flabel">Do campo</span><select id="s4" style="--a: #112233">${ops}</select></div>
           <label><span><select id="s5">${ops}</select></span></label>
-          <div class="campo"><b><svg id="ic3"></svg></b><select id="s6" aria-label="Com nome">${ops}</select></div>
+          <div class="form-field"><b><svg id="ic3"></svg></b><select id="s6" aria-label="Com nome">${ops}</select></div>
           <select id="s9"><option value="x" disabled>X</option></select>
           <dialog id="dm"><select id="s10">${ops}</select></dialog><dialog id="dn"><select id="s11">${ops}</select></dialog>
           <select id="s14" style="background: transparent"><option value="v"></option><option value="w">W</option></select>
@@ -392,16 +392,16 @@ async def body(r, p):
         const d = w.document, S = w.__selectSheet, $ = (id) => d.getElementById(id);
         const op = (v, t) => `<option value="${v}">${t}</option>`;
         const oito = [1, 2, 3, 4, 5, 6, 7].map((n) => op(n, 'N' + n)).join('');
-        d.body.innerHTML = `<div class="campo"><label for="m">Medidor</label><select id="m">${op('', 'Escolha')}${op('g', 'Consumo total · Geladeira · Cozinha')}${op('l', 'Consumo total · Máquina de lavar · Lavanderia')}${op('t', 'Televisão · Sala')}${op('f', 'Forno · Cozinha')}${op('c', 'Chuveiro · Banheiro')}${op('a', 'Ar · Quarto')}<optgroup label="Lá fora">${op('p', 'Piscina')}<option value="x" disabled>Portão</option></optgroup></select></div>
+        d.body.innerHTML = `<div class="form-field"><label for="m">Medidor</label><select id="m">${op('', 'Escolha')}${op('g', 'Consumo total · Geladeira · Cozinha')}${op('l', 'Consumo total · Máquina de lavar · Lavanderia')}${op('t', 'Televisão · Sala')}${op('f', 'Forno · Cozinha')}${op('c', 'Chuveiro · Banheiro')}${op('a', 'Ar · Quarto')}<optgroup label="Lá fora">${op('p', 'Piscina')}<option value="x" disabled>Portão</option></optgroup></select></div>
           <select id="sn">${oito}<optgroup>${op(8, 'N8')}</optgroup><optgroup label="Vazio"></optgroup></select><select id="curta">${op(1, 'Um')}${op(2, 'Dois')}</select>`;
         const aberta = () => d.querySelector('.ss-wrap:not(.out)');
         const fecha = async () => { S.close(); await dorme(450); };
         const vis = () => [...aberta().querySelectorAll('.ss-opt:not([hidden])')].map((x) => x.textContent.trim()).join('|');
         const grupos = () => [...aberta().querySelectorAll('.ss-group:not([hidden])')].map((x) => x.textContent).join('|');
         const tecla = (alvo, key, o) => { const e = new w.KeyboardEvent('keydown', Object.assign({ key, bubbles: true, cancelable: true }, o)); alvo.dispatchEvent(e); return e.defaultPrevented; };
-        S.open($('curta')); await dorme(40); res.push(!!aberta().querySelector('.ss-busca'), aberta().querySelector('.ss-sheet').style.height); await fecha();
+        S.open($('curta')); await dorme(40); res.push(!!aberta().querySelector('.ss-search'), aberta().querySelector('.ss-sheet').style.height); await fecha();
         S.open($('m')); await dorme(40);
-        const b = aberta().querySelector('.ss-busca input'), lx = aberta().querySelector('.ss-limpa'), nada = aberta().querySelector('.ss-nada');
+        const b = aberta().querySelector('.ss-search input'), lx = aberta().querySelector('.ss-clear'), nada = aberta().querySelector('.ss-nothing');
         const escreve = (t) => { b.value = t; b.dispatchEvent(new w.Event('input', { bubbles: true })); };
         res.push(b.type, b.placeholder, b.getAttribute('aria-label'), aberta().querySelector('.ss-list').getAttribute('aria-label'), lx.hidden, nada.hidden, d.activeElement !== b, aberta().querySelector('.ss-sheet').style.height !== '');
         escreve('COZINHA'); res.push(vis(), lx.hidden);
@@ -418,10 +418,10 @@ async def body(r, p):
         escreve('piscina'); tecla(b, 'Enter'); await dorme(450); res.push($('m').value, !!aberta());
         w.matchMedia = () => ({ matches: false });
         S.open($('sn')); await dorme(40);
-        const b2 = aberta().querySelector('.ss-busca input');
+        const b2 = aberta().querySelector('.ss-search input');
         res.push(b2.getAttribute('aria-label'), aberta().querySelector('.ss-list').getAttribute('aria-label'));
         b2.value = '8'; b2.dispatchEvent(new w.Event('input')); res.push(vis(), grupos());
-        d.body.focus(); aberta().querySelector('.ss-limpa').click(); res.push(d.activeElement === b2, grupos());
+        d.body.focus(); aberta().querySelector('.ss-clear').click(); res.push(d.activeElement === b2, grupos());
         await fecha();
         } catch (e) { res.push("ERRO " + e.stack); }
         return res"""),
@@ -444,7 +444,7 @@ async def body(r, p):
         res.push(evento(wa, wa.document.getElementById('x1'), 'F2'), evento(wa, wa.document.getElementById('x1'), 'Tab'));
         // sem raiz: nada acha a janela, a busca nem o Adicionar
         const wc = await quadro(); await carrega(wc, 'keyboard-keys.js'); wc.tecladoComputador({ raiz: () => null, adicionar: '.add' });
-        wc.document.body.innerHTML = '<section class="card"><input type="search" id="b"><ul data-resultados><li><button id="r">R</button></li></ul><button class="btn primary" id="p">P</button></section>';
+        wc.document.body.innerHTML = '<section class="card"><input type="search" id="b"><ul data-results><li><button id="r">R</button></li></ul><button class="btn primary" id="p">P</button></section>';
         const C = (id) => wc.document.getElementById(id);
         C('b').focus(); res.push(evento(wc, C('b'), 'ArrowDown'), evento(wc, C('b'), 'F4'), evento(wc, C('b'), 'F2'));
         C('r').focus(); res.push(evento(wc, C('r'), 'Tab', { shiftKey: true }), evento(wc, C('r'), 'Tab'));
@@ -456,7 +456,7 @@ async def body(r, p):
           <button class="add" disabled>Add0</button><button class="add" id="add1" style="display:none">Add1</button>
           <section class="card" id="cart">
             <input id="campo" type="search">
-            <ul data-resultados id="lista">
+            <ul data-results id="lista">
               <li><button id="r1">R1</button><button id="r1b">R1b</button></li>
               <li><button id="r2" disabled>R2</button></li><li><button id="r3" style="visibility:hidden">R3</button></li>
               <li><button id="r4" tabindex="-1">R4</button></li><li><a href="#" id="r5">R5</a></li>
@@ -470,7 +470,7 @@ async def body(r, p):
             <div class="seg" style="display:grid;grid-template-columns:1fr 1fr" id="grade"><button id="q1">1</button><button id="q2" aria-pressed="true">2</button><button id="q3">3</button><button id="q4">4</button></div>
             <button class="btn primary" id="jpri">OK</button><input id="j1">
             <div class="seg" id="jseg"><button id="jg1">X</button><button id="jg2" aria-checked="true">Y</button></div>
-            <input type="search" id="jbusca"><ul data-resultados id="jlista"><li><button id="jr1">J1</button></li><li><button id="jr2">J2</button></li></ul>
+            <input type="search" id="jbusca"><ul data-results id="jlista"><li><button id="jr1">J1</button></li><li><button id="jr2">J2</button></li></ul>
             <button id="jfim">Fim</button>
           </div>
           <div class="jan" id="jvazia" hidden><p>nada</p></div>
@@ -483,8 +483,8 @@ async def body(r, p):
         const k = (key, o) => evento(wb, sr.activeElement || db.body, key, o);
         const vai = (id) => { B(id).focus(); return foco(); };
         // o jeito da última mexida, também no host
-        wb.dispatchEvent(new wb.PointerEvent('pointerdown')); const p1 = db.getElementById('host').getAttribute('data-foco');
-        vai('texto'); k('ArrowLeft'); const p2 = db.documentElement.getAttribute('data-foco'); vai('g1'); k('PageDown'); res.push(p1, p2, db.documentElement.getAttribute('data-foco'));
+        wb.dispatchEvent(new wb.PointerEvent('pointerdown')); const p1 = db.getElementById('host').getAttribute('data-focus');
+        vai('texto'); k('ArrowLeft'); const p2 = db.documentElement.getAttribute('data-focus'); vai('g1'); k('PageDown'); res.push(p1, p2, db.documentElement.getAttribute('data-focus'));
         // o F2: com o Shift, repetido, o Adicionar escondido
         res.push(k('F2', { shiftKey: true }), k('F2', { repeat: true }), k('F2'), adds);
         // a dica ao passar o mouse; o toque e o que não é botão não dão dica

@@ -203,7 +203,7 @@ export const CarMixin = (Base) =>
       const enter = (e) => e.key === "Enter" && !e.isComposing && this._saveCarInfo();
       return html`${this._sheetHead(f.id ? "Editar carro" : "Novo carro", () => this._backToParent(), "car")}
         <label class="field"><span class="flabel">Nome</span>
-          <input type="text" id="carro-nome" maxlength="40" data-obrigatorio="nome" aria-required="true" aria-invalid=${yes(this._missing === "nome")} placeholder="Ex.: Carro da Ana" autocomplete="off" .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} @keydown=${enter} /></label>
+          <input type="text" id="car-name" maxlength="40" data-obrigatorio="nome" aria-required="true" aria-invalid=${yes(this._missing === "nome")} placeholder="Ex.: Carro da Ana" autocomplete="off" .value=${f.nome} @input=${(e) => this._setForm({ nome: e.target.value })} @keydown=${enter} /></label>
         ${f.id || f.sensor
           ? nothing
           : html`<div class="field"><span class="flabel">Quilômetros no painel</span>
@@ -228,7 +228,7 @@ export const CarMixin = (Base) =>
               <p class="field-hint">${icon("info")}<span>Vale até o CronologIA aprender com as leituras.</span></p>
             </div>`}
         <div class="sheet-actions">
-          ${f.id ? html`<button type="button" class="btn danger lixeira" @click=${() => this._deletesCar()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
+          ${f.id ? html`<button type="button" class="btn danger trash" @click=${() => this._deletesCar()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
           <button type="button" class="btn primary" ?disabled=${f.saving} @click=${() => this._saveCarInfo()}>${icon("check")}${f.saving ? "Salvando…" : "Salvar"}</button>
         </div>`;
     }
@@ -237,11 +237,11 @@ export const CarMixin = (Base) =>
     _kmOther(label, value, change, min, max) {
       const n = readKm(value);
       const bom = n !== null && n >= min && n <= max;
-      return html`<div class="time-row outro-row" data-do-outro>
+      return html`<div class="time-row other-row" data-do-outro>
           <input type="text" inputmode="numeric" maxlength="7" class="num-input km" aria-label=${label} aria-invalid=${yes(!bom)} .value=${typeof value === "number" ? thousands(value) : String(value ?? "")} @input=${(e) => change(e.target.value.replace(/[^\d.]/g, ""))} />
           <span class="tl">quilômetros</span>
         </div>
-        ${bom ? nothing : html`<span class="field-hint outro-faixa" role="status">${icon("info")}<span>De ${kmText(min)} a ${kmText(max)}.</span></span>`}`;
+        ${bom ? nothing : html`<span class="field-hint other-strip" role="status">${icon("info")}<span>De ${kmText(min)} a ${kmText(max)}.</span></span>`}`;
     }
 
     async _saveCarInfo() {

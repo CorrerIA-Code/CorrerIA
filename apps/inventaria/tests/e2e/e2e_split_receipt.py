@@ -55,7 +55,7 @@ async def body(r, p):
     async def until_the_expense(pg, n, **more):
         await read(pg, note(n, **more))
         await pg.click('dialog[open] [data-nfce="ir-fin"]')
-        await pg.wait_for_selector("dialog[open] .nfce-ger-forma")
+        await pg.wait_for_selector("dialog[open] .nfce-gerencia-form")
 
     async def plays(pg, sel):
         await pg.locator(f"dialog[open] {sel}").first.click()
@@ -69,15 +69,15 @@ async def body(r, p):
     ctx, pg = await r.page(b, "c390", "dark", without_csp=True)
     row = pg.locator("#p-gerencia li", has=pg.locator("#sep-h"))
     await r.open(pg, "#/mais/integracoes", "#p-gerencia")
-    r.eq((await row.locator(".motivo").inner_text(), await row.locator("input").count()), ("Atualize o GerencIA.", 0), "um GerencIA de antes: o motivo")
+    r.eq((await row.locator(".reason").inner_text(), await row.locator("input").count()), ("Atualize o GerencIA.", 0), "um GerencIA de antes: o motivo")
     publishes()
     await pg.reload()
-    await row.locator(".motivo").wait_for()
-    r.eq(await row.locator(".motivo").inner_text(), "Ligue antes Usar com o CorrerIA.", "sem o CorrerIA: o motivo")
+    await row.locator(".reason").wait_for()
+    r.eq(await row.locator(".reason").inner_text(), "Ligue antes Usar com o CorrerIA.", "sem o CorrerIA: o motivo")
     r.api("PUT", "/api/settings", {"correria": True})
     await pg.reload()
     await row.locator("input").wait_for(state="attached")
-    r.eq((await row.locator("input").is_checked(), await row.locator(".motivo").count()), (False, 0), "vem desligada")
+    r.eq((await row.locator("input").is_checked(), await row.locator(".reason").count()), (False, 0), "vem desligada")
 
     # -- desligada: a Categoria única de sempre, pelo CorrerIA
     await r.on_the_inside(pg, "#/", "#view")
@@ -126,15 +126,15 @@ async def body(r, p):
     await plays(pg, dose("c-lazer"))
     await plays(pg, '[data-nfce="sep-todos"]')
     await plays(pg, cat("c-mercado"))
-    await pg.fill("dialog[open] #nfce-ger-val", "180,10")
+    await pg.fill("dialog[open] #nfce-gerencia-val", "180,10")
     t = await pg.evaluate(READ)
     r.eq([g[:3] for g in t["grupos"]], [["Mercado", "4 produtos, mais R$ 8,10", "R$ 86,10"], ["Pets", "1 produto", "R$ 64"], ["Casa", "1 produto", "R$ 30"]], "o valor muda, a maior acompanha")
     rows = [("c-mercado", 29.9), ("c-mercado", 37.8), ("c-pets", 64), ("c-casa", 30), ("c-mercado", 10.2), ("c-mercado", 0.1)]
     for paid in (0.03, 10, 94.01, 300.55):
-        await pg.fill("dialog[open] #nfce-ger-val", f"{paid:.2f}".replace(".", ","))
+        await pg.fill("dialog[open] #nfce-gerencia-val", f"{paid:.2f}".replace(".", ","))
         screen = await pg.evaluate("() => [...document.querySelectorAll('dialog[open] [data-nfce=\"sep-grupo\"]')].map((b) => [b.dataset.v, Number(b.querySelector('.val').innerText.replace(/[^0-9,]/g, '').replace(',', '.'))])")
         r.eq({c: v for c, v in screen if v}, {x["categoria"]: x["valor"] for x in sum_(rows, paid)}, f"R$ {paid}: a conta da tela é a do servidor, também com um desconto maior do que a categoria")
-    await pg.fill("dialog[open] #nfce-ger-val", "167,00")
+    await pg.fill("dialog[open] #nfce-gerencia-val", "167,00")
 
     # -- lançar: uma compra, três partes
     Home.requests.clear()
@@ -154,20 +154,20 @@ async def body(r, p):
     # -- o Desfazer: sem resposta, diz; depois tira todas e volta ao gasto
     Home.mode = "recusa"
     await pg.click('dialog[open] [data-nfce="gasto-desfazer"]')
-    await pg.wait_for_selector("dialog[open] .nfce-alert.erro")
+    await pg.wait_for_selector("dialog[open] .nfce-alert.error")
     r.check(len(Home.purchases) == 1 and await pg.is_enabled('dialog[open] [data-nfce="gasto-desfazer"]'), "não deu: diz e deixa tentar de novo")
     Home.mode = ""
     await pg.click('dialog[open] [data-nfce="gasto-desfazer"]')
-    await pg.wait_for_selector("dialog[open] .nfce-ger-forma")
+    await pg.wait_for_selector("dialog[open] .nfce-gerencia-form")
     t = await pg.evaluate(READ)
-    r.eq((Home.purchases, [g[0] for g in t["grupos"]], (await pg.locator('dialog[open] .nfce-pe [data-nfce="salvar"]').inner_text()).strip()), ({}, ["Mercado", "Pets", "Casa"], "Lançar no GerencIA"), "o Desfazer tira todas e volta ao gasto, com as mesmas categorias")
+    r.eq((Home.purchases, [g[0] for g in t["grupos"]], (await pg.locator('dialog[open] .nfce-footer [data-nfce="salvar"]').inner_text()).strip()), ({}, ["Mercado", "Pets", "Casa"], "Lançar no GerencIA"), "o Desfazer tira todas e volta ao gasto, com as mesmas categorias")
     r.eq(r.api("GET", "/api/data")["notas"][0].get("falta_gasto"), True, "a nota volta às Pendentes")
 
     # -- a resposta que se perdeu: diz para lançar de novo, e não repete
     Home.mode = "mudo"
     await pg.click('dialog[open] [data-nfce="salvar"]')
-    await pg.wait_for_selector("dialog[open] .nfce-alert.erro")
-    r.eq((await pg.locator("dialog[open] .nfce-alert.erro").inner_text()).strip(), "O GerencIA não respondeu a tempo. Lance de novo: o gasto não entra repetido.", "sem resposta")
+    await pg.wait_for_selector("dialog[open] .nfce-alert.error")
+    r.eq((await pg.locator("dialog[open] .nfce-alert.error").inner_text()).strip(), "O GerencIA não respondeu a tempo. Lance de novo: o gasto não entra repetido.", "sem resposta")
     Home.mode = ""
     await pg.click('dialog[open] [data-nfce="salvar"]')
     await pg.wait_for_selector('dialog[open] [data-nfce="gasto-desfazer"]')

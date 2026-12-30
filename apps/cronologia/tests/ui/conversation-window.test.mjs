@@ -28,25 +28,25 @@ describe("1.191.0: as janelas ao lado da Conversa do CorrerIA", () => {
     const a = new App();
     a._chatSide({ left: 1300, width: 600 }, 1920);
     assert.ok(a.attrs.has("chat-lado"));
-    assert.equal(a.props.get("--chat-livre"), `${1920 - 1300 + CHAT_SLACK}px`);
-    assert.equal(a.perguntou, "#lugar-conversa ~ .full-memo", "a folha das Anotações embaixo dela");
+    assert.equal(a.props.get("--chat-free"), `${1920 - 1300 + CHAT_SLACK}px`);
+    assert.equal(a.perguntou, "#place-conversation ~ .full-memo", "a folha das Anotações embaixo dela");
     // a folha embaixo, mais à esquerda: o lugar livre acaba nela
     const b = new App([1250]);
     b._chatSide({ left: 1300, width: 600 }, 1920);
-    assert.equal(b.props.get("--chat-livre"), `${1920 - 1250 + CHAT_SLACK}px`);
+    assert.equal(b.props.get("--chat-free"), `${1920 - 1250 + CHAT_SLACK}px`);
   });
   it("sem a Conversa (ou sem largura), nada: as janelas como sempre", () => {
     const a = new App();
     a._chatSide({ left: 1300, width: 600 }, 1920);
     a._chatSide(null, 1920);
     assert.ok(!a.attrs.has("chat-lado"));
-    assert.equal(a.props.has("--chat-livre"), false);
+    assert.equal(a.props.has("--chat-free"), false);
     a._chatSide({ left: 0, width: 0 });
     assert.ok(!a.attrs.has("chat-lado"));
     // sem a largura dada, a da janela (aqui, a do teste)
     globalThis.innerWidth = 1600;
     a._chatSide({ left: 1000, width: 500 });
-    assert.equal(a.props.get("--chat-livre"), `${600 + CHAT_SLACK}px`);
+    assert.equal(a.props.get("--chat-free"), `${600 + CHAT_SLACK}px`);
   });
   it("o _tellChatSlot passa o lugar da Conversa (e o nenhum) para o _chatSide", () => {
     const a = new App();
@@ -61,8 +61,8 @@ describe("1.191.0: as janelas ao lado da Conversa do CorrerIA", () => {
   });
   it("o CSS: a .sheet entre a borda esquerda e a Conversa; a larga com a largura do lugar livre", () => {
     const s = read("styles.js");
-    assert.match(s, /:host\(\[chat-lado\]\) \.sheet \{ left: 0; right: var\(--chat-livre, 0px\); \}/);
-    assert.match(s, /:host\(\[chat-lado\]\) \.sheet\.larga \{ max-width: min\(1280px, calc\(100vw - var\(--chat-livre, 0px\) - 48px\)\); \}/);
+    assert.match(s, /:host\(\[chat-lado\]\) \.sheet \{ left: 0; right: var\(--chat-free, 0px\); \}/);
+    assert.match(s, /:host\(\[chat-lado\]\) \.sheet\.is-wide \{ max-width: min\(1280px, calc\(100vw - var\(--chat-free, 0px\) - 48px\)\); \}/);
   });
   it("a ficha: o Quem fez em duas colunas de 50 px (o Todos também), Pular, Amanhã e Hoje iguais, Duplicar e Editar iguais, a lixeira quadrada", () => {
     const c = read("cal-styles.js");
@@ -72,8 +72,8 @@ describe("1.191.0: as janelas ao lado da Conversa do CorrerIA", () => {
     assert.match(c, /\.kind-later\.three \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
     const s = read("styles.js");
     assert.match(s, /\.sheet-actions > \.btn:not\(\.danger\) \{ min-width: 0; \}/);
-    assert.match(s, /\.sheet-actions > \.btn\.lixeira \{ width: 50px; padding: 0; \}/);
+    assert.match(s, /\.sheet-actions > \.btn\.trash \{ width: 50px; padding: 0; \}/);
     assert.match(s, /\.sheet-actions > \.btn\.primary \{ border: 1\.5px solid transparent; \}/);
-    assert.match(read("cronologia-app.js"), /<button class="btn danger lixeira" @click=\$\{\(\) => this\._askDelete\(e\)\} aria-label="Apagar">/);
+    assert.match(read("cronologia-app.js"), /<button class="btn danger trash" @click=\$\{\(\) => this\._askDelete\(e\)\} aria-label="Apagar">/);
   });
 });

@@ -46,7 +46,7 @@ class Choices(unittest.TestCase):
         self.assertIn("color: var(--tag-ink)", on)
         self.assertNotIn("box-shadow", on)
         self.assertIn("color: inherit", rule_def('.seg.themes button[aria-pressed="true"] .ic'))
-        self.assertIn("min-height: var(--altura)", rule_def(".seg.tipo button", last=True))
+        self.assertIn("min-height: var(--height)", rule_def(".seg.kind button", last=True))
 
     def test_as_grades_esticam_ate_a_borda(self):
         self.assertIn("repeat(auto-fit,", rule_def(".chips.grid"))

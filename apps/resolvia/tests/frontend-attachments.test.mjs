@@ -49,7 +49,7 @@ describe("anexos: the row", () => {
     p._nb = { conectado: true, anexos: { [P]: { estado: "enviado", texto: "Enviado ao Gemini Notebook em 13/12" }, [J]: { estado: "erro", texto: "Não foi enviado: cota" } } };
     assert.match(text(row(p, P)), /Enviado ao Gemini Notebook em 13\/12 Baixar Ler com a IA Mandar ao Gemini Notebook Apagar/);
     assert.doesNotMatch(text(row(p, J)), /Mandar ao Gemini Notebook/, "not saved yet");
-    assert.match(render(row(p, J)).html, /class="anexo-nb erro"/);
+    assert.match(render(row(p, J)).html, /class="attachment-nb error"/);
     p._nb = { conectado: false, anexos: {} };
     assert.doesNotMatch(text(row(p, P)), /Mandar/);
   });

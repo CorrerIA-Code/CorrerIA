@@ -125,7 +125,7 @@ class MoreScreen(Screen):
                        [sel, contains])
 
     def scoreboard_label(self):
-        return self.js("document.querySelector('.placar-num').getAttribute('aria-label')")
+        return self.js("document.querySelector('.scoreboard-num').getAttribute('aria-label')")
 
     def visible(self, sel):
         return self.pg.locator(sel).first.is_visible() if self.account(sel) else False
@@ -139,16 +139,16 @@ class TestWelcomeAndSample(MoreScreen):
     def test_sem_dados_mostra_boas_vindas_com_os_caminhos_para_comecar(self):
         self.open_(base())
         self.assertIn("Vamos começar", self.screen())
-        buttons = [t.strip() for t in self.texts(".comeco button")]
+        buttons = [t.strip() for t in self.texts(".intro button")]
         self.assertEqual(buttons, ["Cadastrar salário e gastos fixos", "Cadastrar investimento", "Ler fatura ou print com IA", "Importar backup", "Ver com dados de exemplo"])
-        self.assertEqual(self.account(".placar-cols"), 0, "sem números ainda")
+        self.assertEqual(self.account(".scoreboard-cols"), 0, "sem números ainda")
         # Num cartão, com uma frase, e ele não dobra
-        self.assertEqual([self.account(".card.comeco .maislead, .card.comeco p"), self.account(".card.comeco.dobra")], [1, 0])
+        self.assertEqual([self.account(".card.intro .maislead, .card.intro p"), self.account(".card.intro.fold")], [1, 0])
 
     def test_boas_vindas_sem_o_botao_de_ia_com_a_ia_desligada(self):
         self.open_(base(ajustes={"ia": False}))
-        self.assertFalse(self.visible('.comeco [data-a="ia"]'), "Ler fatura ou print com IA some com a IA desligada")
-        self.assertTrue(self.visible('.comeco [data-a="novo-inv"]'))
+        self.assertFalse(self.visible('.intro [data-a="ia"]'), "Ler fatura ou print com IA some com a IA desligada")
+        self.assertTrue(self.visible('.intro [data-a="novo-inv"]'))
 
     def test_ver_com_dados_de_exemplo_carrega_e_avisa_que_e_exemplo(self):
         self.open_(base())
@@ -157,28 +157,28 @@ class TestWelcomeAndSample(MoreScreen):
         d = self.data()
         self.assertTrue(d["exemplo"])
         self.assertTrue(d["investimentos"] and d["lancamentos"] and d["recorrencias"] and d["bancos"], "investimentos, caixa e bancos de exemplo")
-        self.assertIn("Patrimônio", self.js("document.querySelector('.placar-cab').textContent"))
-        self.assertIn("Exemplo. Para usar os seus valores, apague o exemplo.", self.text(".exemplo"))
-        self.assertTrue(self.visible('.exemplo [data-a="apagar-exemplo"]'))
+        self.assertIn("Patrimônio", self.js("document.querySelector('.scoreboard-header').textContent"))
+        self.assertIn("Exemplo. Para usar os seus valores, apague o exemplo.", self.text(".example"))
+        self.assertTrue(self.visible('.example [data-a="apagar-exemplo"]'))
 
     def test_apagar_exemplo_pede_confirmacao_e_volta_ao_comeco(self):
         self.open_(base())
         self.click('[data-a="carregar-exemplo"]')
         self.click('[data-a="apagar-exemplo"]')
         self.assertEqual(self.sheet(), "Apagar exemplo?")
-        self.click('.folha-pe [data-a="confirmar"]')
+        self.click('.dialog-footer [data-a="confirmar"]')
         d = self.data()
         self.assertEqual((d["exemplo"], d["bancos"], d["investimentos"], d["lancamentos"], d["recorrencias"]), (False, [], [], [], []))
         self.assertEqual(self.wait_for_notice("Exemplo apagado"), "Exemplo apagado")
         self.assertIn("Vamos começar", self.screen())
-        self.assertEqual(self.account(".exemplo"), 0, "sem o aviso de exemplo")
+        self.assertEqual(self.account(".example"), 0, "sem o aviso de exemplo")
 
     def test_cancelar_apagar_exemplo_mantem_os_dados(self):
         self.open_(base())
         self.click('[data-a="carregar-exemplo"]')
         n = len(self.data()["investimentos"])
         self.click('[data-a="apagar-exemplo"]')
-        self.click('.folha-pe [data-a="fechar"]')
+        self.click('.dialog-footer [data-a="fechar"]')
         self.assertIsNone(self.sheet())
         self.assertEqual(len(self.data()["investimentos"]), n)
         self.assertTrue(self.data()["exemplo"])
@@ -188,22 +188,22 @@ class TestStartScreen(MoreScreen):
     def test_so_com_caixa_o_placar_mostra_o_saldo_e_o_mes(self):
         self.open_(base(bancos=BANKS, lancamentos=ENTRY_DATA))
         self.assertEqual(self.scoreboard_label(), "Saldo em caixa de R$ 3.800")
-        self.assertEqual(self.pairs(".placar-cols > div"), [["Entrou", "R$ 5.000"], ["Saiu", "R$ 1.200"], ["Sobrou", "R$ 3.800"]])
+        self.assertEqual(self.pairs(".scoreboard-cols > div"), [["Entrou", "R$ 5.000"], ["Saiu", "R$ 1.200"], ["Sobrou", "R$ 3.800"]])
 
     def test_1_98_gasto_previsto_no_mes(self):
         """No cartão do Caixa do Agora, a previsão de gastos do mês (a conta vem do servidor) contra a média."""
         inv = {"id": "i1", "nome": "CDB Azul", "banco": BANKS[0]["id"], "tipo": "cdb", "valor": 1000, "data_valor": "2026-11-02", "indexador": "cdi_pct", "taxa": 100, "liquidez": "diaria"}
         self.open_(base(bancos=BANKS, lancamentos=ENTRY_DATA, investimentos=[inv]))
-        self.assertEqual(self.account("#cx-previsao"), 0, "na prévia e sem a conta do servidor, sem a linha")
+        self.assertEqual(self.account("#cash-forecast"), 0, "na prévia e sem a conta do servidor, sem a linha")
         self.js("(T.S.previsaoRev = T.S.d.rev, T.S.previsao = a, T.render())", {"mes": "2026-11", "previsto": 2300.4, "media": 2000})
-        self.assertEqual(self.text("#cx-previsao"), "Gasto previsto no mês R$ 2.300 · 15% acima da média")
+        self.assertEqual(self.text("#cash-forecast"), "Gasto previsto no mês R$ 2.300 · 15% acima da média")
         self.js("(T.S.previsao = a, T.render())", {"mes": "2026-11", "previsto": 900, "media": 0})
-        self.assertEqual(self.text("#cx-previsao"), "Gasto previsto no mês R$ 900")
+        self.assertEqual(self.text("#cash-forecast"), "Gasto previsto no mês R$ 900")
         self.js("(T.S.previsao = a, T.render())", {"mes": "2026-11", "previsto": 900, "media": 1000})
-        self.assertEqual(self.text("#cx-previsao"), "Gasto previsto no mês R$ 900 · 10% abaixo da média")
+        self.assertEqual(self.text("#cash-forecast"), "Gasto previsto no mês R$ 900 · 10% abaixo da média")
         self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
         # No celular, a previsão colada no Saldo hoje; no computador, na mesma linha, o saldo à direita
-        speakers = '[...document.querySelectorAll(".cx-card-pes > *")].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right]; })'
+        speakers = '[...document.querySelectorAll(".cash-card-footers > *")].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right]; })'
         (p, s) = self.pg.evaluate(speakers)
         self.assertLess(p[1] - p[0], 40, "a previsão sem os 50 px")
         self.assertAlmostEqual(s[0], p[1], delta=1)
@@ -218,7 +218,7 @@ class TestStartScreen(MoreScreen):
         (p, s) = self.pg.evaluate(speakers)
         self.assertAlmostEqual((p[0] + p[1]) / 2, (s[0] + s[1]) / 2, delta=1, msg="na mesma linha")
         self.assertLess(p[3], s[3])
-        end = self.pg.evaluate('(() => { const b = document.querySelector(".cx-saldo-pe"), r = b.getBoundingClientRect(), t = b.querySelector("span").getBoundingClientRect(); return [r.right - t.right, t.left - r.left]; })()')
+        end = self.pg.evaluate('(() => { const b = document.querySelector(".cash-balance-footer"), r = b.getBoundingClientRect(), t = b.querySelector("span").getBoundingClientRect(); return [r.right - t.right, t.left - r.left]; })()')
         self.assertLess(end[0], end[1], "o Saldo hoje à direita")
 
     def test_rende_por_mes_e_em_1_ano_abrem_a_evolucao(self):
@@ -230,7 +230,7 @@ class TestStartScreen(MoreScreen):
         self.assertEqual([l.split("\n")[0] for l in rows], ["Rende por mês", "Seu dinheiro em 1 ano"])
         self.click('#app [data-a="inv-modo"][data-v="evolucao"]')
         self.assertEqual(self.js("T.S.ui.tab"), "investimentos")
-        self.assertFalse(self.js("document.getElementById('inv-evolucao').classList.contains('fechada')"), "1.127.0: leva à seção Evolução, aberta")
+        self.assertFalse(self.js("document.getElementById('inv-evolucao').classList.contains('folded')"), "1.127.0: leva à seção Evolução, aberta")
         self.click('#inv-evolucao > .rot')  # fechada de novo, como estava
 
     def test_aviso_de_conta_atrasada_com_o_valor(self):
@@ -258,7 +258,7 @@ class TestStartScreen(MoreScreen):
     def test_patrimonio_e_so_o_seu_sem_o_dinheiro_de_terceiros(self):
         self.open_(base(bancos=BANKS, investimentos=INVS))
         self.assertEqual(self.scoreboard_label(), "Patrimônio de R$ 14.000", "10.000 + 4.000; os 2.500 da Carla ficam de fora")
-        self.assertEqual(self.pairs(".placar-cols > div"), [["Investimentos", "2"], ["Bancos", "2"], ["Por mês", "+" + brl0(MY_YIELD)]])
+        self.assertEqual(self.pairs(".scoreboard-cols > div"), [["Investimentos", "2"], ["Bancos", "2"], ["Por mês", "+" + brl0(MY_YIELD)]])
 
     def test_dinheiro_de_terceiros_fora_do_inicio(self):
         self.open_(base(bancos=BANKS, investimentos=INVS))
@@ -282,10 +282,10 @@ class TestStartScreen(MoreScreen):
 
     def test_card_do_caixa_do_mes_com_saldo_de_hoje_e_do_fim_do_mes(self):
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=ENTRY_DATA))
-        card = self.row(".cx-card", "Caixa de")
+        card = self.row(".cash-card", "Caixa de")
         self.assertTrue(card.startswith("Caixa de novembro"), card)
         # As linhas do extrato (o test_screen_now confere o resto)
-        self.assertEqual(self.js("[...document.querySelectorAll('.cx-card .cxv-l')].map(l => [l.querySelector('.cxv-k').textContent, l.querySelector('.cxv-v').textContent])"),
+        self.assertEqual(self.js("[...document.querySelectorAll('.cash-card .cash-view-l')].map(l => [l.querySelector('.cash-view-k').textContent, l.querySelector('.cash-view-v').textContent])"),
                          [["Entrou", "R$ 5.000"], ["Saiu", "R$ 1.200"], ["Sobrou", "R$ 3.800"]])
         self.assertIn("+ R$ 190 a pagar", card, "internet e academia de novembro")
         self.assertIn("Saldo hoje R$ 3.800 · fim do mês R$ 3.460", card, "3.800 menos luz, internet e academia")
@@ -295,35 +295,35 @@ class TestStartScreen(MoreScreen):
           const c = getComputedStyle(e).color; e.remove(); return getComputedStyle(document.querySelector(sel)).color === c; }"""
         for invs in ([], INVS):
             self.open_(base(bancos=BANKS, investimentos=invs, lancamentos=ENTRY_DATA))
-            self.assertEqual(self.text("#fim-mes .fim-hero"), "Vai sobrar\nR$ 3.610\nFaltam 28 dias", "entra 5.000, sai 1.200 e 190 a pagar")
+            self.assertEqual(self.text("#fim-mes .end-hero"), "Vai sobrar\nR$ 3.610\nFaltam 28 dias", "entra 5.000, sai 1.200 e 190 a pagar")
             self.assertEqual(self.text("#fim-mes .rot-t"), "Fim de novembro")
-            self.assertEqual(self.texts("#fim-mes .fim-bk"), ["Entra\nR$ 5.000", "Sai\nR$ 1.390"])
-            self.assertEqual(self.texts("#fim-mes .fim-b small"), ["R$ 5.000 já entrou", "R$ 1.200 já saiu · R$ 190 a pagar"])
-            self.assertTrue(self.js("document.querySelector('#fim-mes').classList.contains('sobra')"))
-            self.assertTrue(self.pg.evaluate(f"({color})('#fim-mes .fim-v', '--good')"), "sobra: o verde")
+            self.assertEqual(self.texts("#fim-mes .end-bk"), ["Entra\nR$ 5.000", "Sai\nR$ 1.390"])
+            self.assertEqual(self.texts("#fim-mes .end-b small"), ["R$ 5.000 já entrou", "R$ 1.200 já saiu · R$ 190 a pagar"])
+            self.assertTrue(self.js("document.querySelector('#fim-mes').classList.contains('leftover')"))
+            self.assertTrue(self.pg.evaluate(f"({color})('#fim-mes .end-v', '--good')"), "sobra: o verde")
             order = self.js("""(() => { const t = s => document.querySelector(s)?.getBoundingClientRect().top;
-              return [t('#app .placar'), t('#ini-resumo') ?? t('#ini-q'), t('#fim-mes'), t('#app .card.avisos')]; })()""")
+              return [t('#app .scoreboard'), t('#ini-resumo') ?? t('#home-q'), t('#fim-mes'), t('#app .card.notices')]; })()""")
             # O alto fixo (o placar, o Procurar e o Resumo) e, logo depois, o primeiro dos cartões de baixo
             self.assertLess(order[0], order[1])
             self.assertLess(order[1], order[2], "o primeiro depois do alto")
             self.assertLess(order[2], order[3], "antes dos avisos")
-        wid = self.js("[...document.querySelectorAll('#fim-mes .fim-trilho i')].map(i => Math.round(parseFloat(i.style.width)))")
+        wid = self.js("[...document.querySelectorAll('#fim-mes .end-rail i')].map(i => Math.round(parseFloat(i.style.width)))")
         self.assertEqual(wid, [100, 0, 24, 4, 0], "a escala é o maior: o que entra (5.000); sai 1.200 e 190")
         # com o dia a dia que ainda deve vir (o servidor), falta: o vermelho e a seta para baixo
         self.js("(T.S.previsaoRev = T.S.d.rev, T.S.previsao = a, T.render())", {"mes": "2026-11", "previsto": 5590, "media": 3000, "dia_a_dia": 4000})
-        self.assertEqual(self.text("#fim-mes .fim-hero"), "Vai faltar\nR$ 390\nFaltam 28 dias")
-        self.assertEqual(self.texts("#fim-mes .fim-bk")[1], "Sai\nR$ 5.390")
-        self.assertEqual(self.texts("#fim-mes .fim-b small")[1], "R$ 1.200 já saiu · R$ 190 a pagar · R$ 4.000 do dia a dia")
-        self.assertTrue(self.js("document.querySelector('#fim-mes').classList.contains('falta')"))
-        self.assertTrue(self.pg.evaluate(f"({color})('#fim-mes .fim-v', '--danger-ink')"), "falta: o vermelho das letras, em cima do clarinho")
-        self.assertEqual(self.js("document.querySelectorAll('#fim-mes .fim-trilho.dia, #fim-mes .fim-trilho .dia').length"), 1)
+        self.assertEqual(self.text("#fim-mes .end-hero"), "Vai faltar\nR$ 390\nFaltam 28 dias")
+        self.assertEqual(self.texts("#fim-mes .end-bk")[1], "Sai\nR$ 5.390")
+        self.assertEqual(self.texts("#fim-mes .end-b small")[1], "R$ 1.200 já saiu · R$ 190 a pagar · R$ 4.000 do dia a dia")
+        self.assertTrue(self.js("document.querySelector('#fim-mes').classList.contains('missing')"))
+        self.assertTrue(self.pg.evaluate(f"({color})('#fim-mes .end-v', '--danger-ink')"), "falta: o vermelho das letras, em cima do clarinho")
+        self.assertEqual(self.js("document.querySelectorAll('#fim-mes .end-rail.day, #fim-mes .end-rail .day').length"), 1)
         # fecha pelo título; fechado, o resultado ao lado do nome
-        self.assertFalse(self.visible("#fim-mes .fim-rv"))
+        self.assertFalse(self.visible("#fim-mes .end-rv"))
         self.click("#fim-mes > .rot")
-        self.assertEqual(self.text("#fim-mes .fim-rv"), "−R$ 390")
-        self.assertFalse(self.visible("#fim-mes .fim-hero"))
+        self.assertEqual(self.text("#fim-mes .end-rv"), "−R$ 390")
+        self.assertFalse(self.visible("#fim-mes .end-hero"))
         self.click("#fim-mes > .rot")
-        self.assertTrue(self.visible("#fim-mes .fim-hero"))
+        self.assertTrue(self.visible("#fim-mes .end-hero"))
         for w in (390, 320):
             self.pg.set_viewport_size({"width": w, "height": 800})
             self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"), w)
@@ -337,11 +337,11 @@ class TestStartScreen(MoreScreen):
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": 390, "height": 844}))
         for invs in ([], INVS):
             self.open_(base(bancos=BANKS, investimentos=invs, lancamentos=ENTRY_DATA))
-            self.js("(document.querySelector('#app .card.avisos').style.minHeight = '2400px', true)")  # avisos bem compridos
+            self.js("(document.querySelector('#app .card.notices').style.minHeight = '2400px', true)")  # avisos bem compridos
             # Os cartões de baixo em linhas de dois; a linha seguinte começa logo embaixo da do Fim do mês
             gap = self.js("""(() => { const f = document.querySelector('[data-agora=fim]'), r = f.getBoundingClientRect();
-              const prox = [...document.querySelectorAll('#app .ini-c')].find(c => c.getBoundingClientRect().top > r.top + 1);
-              return Math.round(prox.getBoundingClientRect().top - Math.max(r.bottom, ...[...document.querySelectorAll('#app .ini-c')]
+              const prox = [...document.querySelectorAll('#app .home-c')].find(c => c.getBoundingClientRect().top > r.top + 1);
+              return Math.round(prox.getBoundingClientRect().top - Math.max(r.bottom, ...[...document.querySelectorAll('#app .home-c')]
                 .filter(c => Math.abs(c.getBoundingClientRect().top - r.top) < 1).map(c => c.getBoundingClientRect().bottom))); })()""")
             self.assertLessEqual(gap, 20, f"o cartão seguinte logo embaixo do Fim do mês ({'só caixa' if not invs else 'com o placar'})")
 
@@ -350,9 +350,9 @@ class TestStartScreen(MoreScreen):
         self.pg.set_viewport_size({"width": 1440, "height": 900})
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": 390, "height": 844}))
         self.open_(base(bancos=BANKS, investimentos=invs, lancamentos=ENTRY_DATA))
-        r = self.js("""(() => { const g = document.querySelector('#app .ini-cards'), av = document.querySelector('#app .ini-c > .card.avisos');
+        r = self.js("""(() => { const g = document.querySelector('#app .home-cards'), av = document.querySelector('#app .home-c > .card.notices');
           const ops = [...av.querySelectorAll(':scope > .op')].map(o => { const b = o.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), getComputedStyle(o).borderRightWidth]; });
-          const fundo = Math.max(...[...document.querySelectorAll('#app .placar, #app .hl, #app .ini-c:not([data-agora=avisos]) > *')].map(c => c.getBoundingClientRect().bottom));
+          const fundo = Math.max(...[...document.querySelectorAll('#app .scoreboard, #app .hl, #app .home-c:not([data-agora=avisos]) > *')].map(c => c.getBoundingClientRect().bottom));
           return {abaixo: av.getBoundingClientRect().top >= fundo, larg: Math.round(g.getBoundingClientRect().width - av.getBoundingClientRect().width), ops}; })()""")
         self.assertTrue(r["abaixo"], "os Avisos depois de todos os outros cartões")
         self.assertLessEqual(r["larg"], 1, "na largura toda")
@@ -367,7 +367,7 @@ class TestStartScreen(MoreScreen):
             self.assertEqual(ops[-1][2], "0px", "o último sozinho na coluna da esquerda, sem a linha")
         # no celular, uma coluna só
         self.pg.set_viewport_size({"width": 390, "height": 844})
-        lefts = self.js("[...document.querySelectorAll('#app .card.avisos > .op')].map(o => Math.round(o.getBoundingClientRect().left))")
+        lefts = self.js("[...document.querySelectorAll('#app .card.notices > .op')].map(o => Math.round(o.getBoundingClientRect().left))")
         self.assertEqual(len(set(lefts)), 1, "no celular, um embaixo do outro")
 
     def test_1_156_resumo_num_cartao_que_fecha(self):
@@ -377,7 +377,7 @@ class TestStartScreen(MoreScreen):
         self.assertGreater(self.account("#ini-resumo .hl-row"), 3, "os destaques dentro dele")
         self.assertEqual(self.account("#app .hl-row"), self.account("#ini-resumo .hl-row"), "nenhum destaque solto")
         self.click("#ini-resumo > .rot")
-        self.assertTrue(self.js("document.querySelector('#ini-resumo').classList.contains('fechada')"))
+        self.assertTrue(self.js("document.querySelector('#ini-resumo').classList.contains('folded')"))
         self.assertFalse(self.pg.locator("#ini-resumo .hl-row").first.is_visible(), "fechado, só o título")
         self.assertIn("ini-resumo", self.js("localStorage.getItem('gerencia.fechadas') || ''"), "o aparelho lembra")
         # o Fechar tudo do Agora também fecha e abre o Resumo
@@ -387,7 +387,7 @@ class TestStartScreen(MoreScreen):
     def test_1_148_o_caixa_logo_antes_dos_avisos(self):
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=ENTRY_DATA))
         order = self.js("""(() => { const t = e => e.getBoundingClientRect().top;
-          return [t(document.querySelector('#app .hl')), t(document.querySelector('#app .cx-card')), t(document.querySelector('#app .card.avisos .op'))]; })()""")
+          return [t(document.querySelector('#app .hl')), t(document.querySelector('#app .cash-card')), t(document.querySelector('#app .card.notices .op'))]; })()""")
         self.assertLess(order[0], order[1], "no celular, os destaques antes do Caixa do mês")
         self.assertLess(order[1], order[2], "e o Caixa logo antes dos Avisos")
 
@@ -418,12 +418,12 @@ class TestStartScreen(MoreScreen):
         self.assertEqual(self.js("[T.S.ui.tab, T.S.ui.maisTela]"), ["mais", "invest"])
         self.assertTrue(self.visible("#indices"), "a seção Índices de mercado (Mais › Invest) na tela")
         self.go_back()
-        self.assertEqual((self.js("T.S.ui.tab"), self.text(".cab h1")), ("inicio", "Agora"), "o Voltar volta para a Agora, de onde veio")
+        self.assertEqual((self.js("T.S.ui.tab"), self.text(".header h1")), ("inicio", "Agora"), "o Voltar volta para a Agora, de onde veio")
 
     def test_bens_do_inventaria_somam_no_patrimonio(self):
         self.open_(base(bancos=BANKS, investimentos=INVS), assets=ASSETS)
         self.assertEqual(self.scoreboard_label(), "Patrimônio de R$ 44.000")
-        self.assertEqual(self.pairs(".placar-cols > div")[:2], [["Investido", "R$ 14.000"], ["Bens", "R$ 30.000"]])
+        self.assertEqual(self.pairs(".scoreboard-cols > div")[:2], [["Investido", "R$ 14.000"], ["Bens", "R$ 30.000"]])
         self.assertEqual(self.row(".hl-row", "Bens da casa"), "Bens da casa 12 itens no InventarIA R$ 30.000 perdem ≈ R$ 4.200/ano")
 
     def test_bens_desligados_nao_somam_nem_aparecem(self):
@@ -434,7 +434,7 @@ class TestStartScreen(MoreScreen):
     def test_esconder_valores_vale_em_todas_as_telas_e_fica_guardado(self):
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=ENTRY_DATA))
         self.addCleanup(lambda: self.js("(T.S.oculto = false, localStorage.setItem('gerencia.oculto', 'false'), true)"))
-        self.click('.cab-linha [data-a="olho"]')
+        self.click('.header-line [data-a="olho"]')
         self.assertEqual(self.scoreboard_label(), "Patrimônio de R$ •••••")
         self.assertNotIn("14.000", self.screen())
         self.go_to("caixa")
@@ -455,49 +455,49 @@ class TestMoreBanks(MoreScreen):
         # Sem a linha «2 bancos · 3 contas · 2 cartões» embaixo do título
         self.assertEqual(self.account("#app .sync"), 0)
         # As pessoas, os cartões e os investimentos ficam no Editar banco
-        self.assertEqual(self.row(".banco-row", "Banco Azul"), "B Banco Azul")
-        self.assertEqual(self.row(".banco-row", "Banco Verde"), "B Banco Verde")
+        self.assertEqual(self.row(".bank-row", "Banco Azul"), "B Banco Azul")
+        self.assertEqual(self.row(".bank-row", "Banco Verde"), "B Banco Verde")
 
     def test_1_157_abrir_tudo_com_um_cartao_so(self):
         """A tela tem um cartão só, e o botão aparece ao lado do Procurar."""
         self.open_banks()
-        self.assertEqual(self.account(".mais-painel > .card.dobra"), 1)
-        sel = '.busca-linha > .dobrar-tudo[data-cabecas=".card > .mais-head"]'
+        self.assertEqual(self.account(".more-panel > .card.fold"), 1)
+        sel = '.search-line > .fold-all-button[data-cabecas=".card > .more-head"]'
         self.assertTrue(self.visible(sel), "com um cartão que fecha, o Abrir tudo à vista")
         self.assertEqual(self.pg.locator(sel).inner_text().strip(), "Fechar tudo")
         self.click(sel)
-        self.pg.wait_for_function("() => document.querySelector('#bancos.fechada, #bancos > .mais-head[aria-expanded=\"false\"]')")
+        self.pg.wait_for_function("() => document.querySelector('#bancos.folded, #bancos > .more-head[aria-expanded=\"false\"]')")
         self.assertEqual(self.pg.locator(sel).inner_text().strip(), "Abrir tudo")
         self.click(sel)  # aberto de novo (o aparelho lembra, e os outros testes usam o cartão)
         self.assertEqual(self.pg.locator(sel).inner_text().strip(), "Fechar tudo")
 
     def tab(self, v, i=0):
         """Editar banco: as abas de cada pessoa (Conta, Cartões, Global)."""
-        self.click(f'.folha [data-a="bc-aba"][data-i="{i}"][data-v="{v}"]')
+        self.click(f'.page-sheet [data-a="bc-aba"][data-i="{i}"][data-v="{v}"]')
 
     def test_1_68_abas_conta_cartoes_global(self):
         self.open_banks(base(bancos=BANKS, investimentos=INVS))
-        self.click('.banco-row[data-id="b-azul"]')
-        self.assertEqual(self.texts('.folha .conta-ed >> nth=0 >> .bc-abas button'), ["Conta", "Cartões", "Global"])
-        self.assertEqual(self.texts('.folha .conta-ed >> nth=0 >> .bc-abas button.on'), ["Conta"], "abre na Conta")
-        content = lambda: self.js("""[...document.querySelectorAll('.folha .conta-ed')[0].querySelectorAll('[data-nivel], [data-a^="bc-"]:not([data-a="bc-aba"]):not([data-a="bc-rm"]):not([data-a="bc-nivel"]), [data-a="ben-identificar"]')]
+        self.click('.bank-row[data-id="b-azul"]')
+        self.assertEqual(self.texts('.page-sheet .account-ed >> nth=0 >> .bank-account-tabs button'), ["Conta", "Cartões", "Global"])
+        self.assertEqual(self.texts('.page-sheet .account-ed >> nth=0 >> .bank-account-tabs button.on'), ["Conta"], "abre na Conta")
+        content = lambda: self.js("""[...document.querySelectorAll('.page-sheet .account-ed')[0].querySelectorAll('[data-nivel], [data-a^="bc-"]:not([data-a="bc-aba"]):not([data-a="bc-rm"]):not([data-a="bc-nivel"]), [data-a="ben-identificar"]')]
             .map(e => e.dataset.nivel || e.dataset.a + (e.dataset.k ? ':' + e.dataset.k : ''))""")  # noqa: E731
         self.assertEqual(content(), ["nivel", "meta_nivel", "ben-identificar"], "Conta: o nível, o próximo nível e os benefícios")
         self.tab("cartoes")
         self.assertEqual(content(), ["bc-debito", "bc-cartao", "cartao_nivel", "bc-adic"], "Cartões: débito, crédito (com o nível e o limite) e o adicional")
         # O débito e o crédito cada um no seu grupo; o que é do crédito (fecha, vence, nível, limite, adicional) dentro do dele
-        groups = """[...document.querySelectorAll('.folha .conta-ed')[0].querySelectorAll('.bc-grupo')].map(g => [g.dataset.grupo,
-            [...g.querySelectorAll('.bc-op [data-fbc], .bc-op [data-nivel], .bc-op [data-a^="bc-"]:not([data-a="bc-nivel"])')].map(e => e.dataset.fbc || e.dataset.nivel || e.dataset.a)])"""
+        groups = """[...document.querySelectorAll('.page-sheet .account-ed')[0].querySelectorAll('.bank-account-group')].map(g => [g.dataset.grupo,
+            [...g.querySelectorAll('.bank-account-op [data-fbc], .bank-account-op [data-nivel], .bank-account-op [data-a^="bc-"]:not([data-a="bc-nivel"])')].map(e => e.dataset.fbc || e.dataset.nivel || e.dataset.a)])"""
         self.assertEqual(self.js(groups), [["debito", []], ["credito", ["fechamento", "vencimento", "cartao_nivel", "limite", "bc-adic"]]])
-        bx = self.js("[...document.querySelectorAll('.folha .conta-ed')[0].querySelectorAll('.bc-grupo')].map(g => { const r = g.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.bottom)]; })")
+        bx = self.js("[...document.querySelectorAll('.page-sheet .account-ed')[0].querySelectorAll('.bank-account-group')].map(g => { const r = g.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.bottom)]; })")
         self.assertTrue(bx[0][:2] == bx[1][:2] and bx[1][2] > bx[0][3], f"os dois grupos da mesma largura, um embaixo do outro ({bx})")
         self.tab("global")
         self.assertEqual(content(), ["bc-global:debito_global", "bc-global:credito_global"], "Global: débito e crédito global")
-        self.assertEqual(self.texts('.folha .conta-ed >> nth=1 >> .bc-abas button.on'), ["Conta"], "cada pessoa com a sua aba")
-        self.assertEqual(self.account('.folha .conta-ed >> nth=0 >> .bc-abas .bc-ponto'), 1, "o ponto na aba Cartões: tem cartão de crédito")
-        self.click('.folha [data-a="bc-global"][data-k="debito_global"][data-i="0"]')
-        self.assertEqual(self.account('.folha .conta-ed >> nth=0 >> .bc-abas .bc-ponto'), 2, "e na Global, com um global ligado")
-        wid = self.js("[...document.querySelectorAll('.folha .conta-ed')[0].querySelectorAll('.bc-abas button')].map(b => Math.round(b.getBoundingClientRect().width))")
+        self.assertEqual(self.texts('.page-sheet .account-ed >> nth=1 >> .bank-account-tabs button.on'), ["Conta"], "cada pessoa com a sua aba")
+        self.assertEqual(self.account('.page-sheet .account-ed >> nth=0 >> .bank-account-tabs .bank-account-dot'), 1, "o ponto na aba Cartões: tem cartão de crédito")
+        self.click('.page-sheet [data-a="bc-global"][data-k="debito_global"][data-i="0"]')
+        self.assertEqual(self.account('.page-sheet .account-ed >> nth=0 >> .bank-account-tabs .bank-account-dot'), 2, "e na Global, com um global ligado")
+        wid = self.js("[...document.querySelectorAll('.page-sheet .account-ed')[0].querySelectorAll('.bank-account-tabs button')].map(b => Math.round(b.getBoundingClientRect().width))")
         self.assertEqual(len(set(wid)), 1, f"as abas do mesmo tamanho ({wid})")
         self.click('[data-a="b-salvar"]:not([data-mais])')
         self.assertNotIn("_aba", self.bank("b-azul")["contas"][0], "a aba não é gravada")
@@ -511,23 +511,23 @@ class TestMoreBanks(MoreScreen):
         self.addCleanup(lambda: self.js("(localStorage.removeItem('gerencia.campos'), T.FIELDS_F = null, true)"))
         self.click('[data-a="banco"][data-id="b-verde"]')
         for k in ("banco-cor", "banco-obs", "banco-ofertas"):
-            self.assertEqual(self.account(f'.folha .dobra-c[data-dobra="{k}"] > .lbl[aria-expanded="true"]'), 1, k)
+            self.assertEqual(self.account(f'.page-sheet .fold-c[data-fold="{k}"] > .lbl[aria-expanded="true"]'), 1, k)
         self.fill_in('#b-obs', "Agência 1234\nGerente Carla")
-        self.click('.folha .dobra-c[data-dobra="banco-cor"] > .lbl')
-        self.click('.folha .dobra-c[data-dobra="banco-obs"] > .lbl')
-        self.assertEqual(self.account('.folha [data-a="b-cor"]:visible'), 0, "a cor fechada")
-        self.assertEqual(self.account('.folha .dobra-c[data-dobra="banco-cor"] .cor-val:visible'), 1, "com a cor escolhida ao lado do título")
-        self.assertEqual(self.account('.folha #b-obs:visible'), 0)
+        self.click('.page-sheet .fold-c[data-fold="banco-cor"] > .lbl')
+        self.click('.page-sheet .fold-c[data-fold="banco-obs"] > .lbl')
+        self.assertEqual(self.account('.page-sheet [data-a="b-cor"]:visible'), 0, "a cor fechada")
+        self.assertEqual(self.account('.page-sheet .fold-c[data-fold="banco-cor"] .color-val:visible'), 1, "com a cor escolhida ao lado do título")
+        self.assertEqual(self.account('.page-sheet #b-obs:visible'), 0)
         self.js("(T.renderSheet(), true)")
-        self.assertEqual(self.text('.folha .dobra-c[data-dobra="banco-obs"] .fl-val'), "· Agência 1234", "a primeira linha da observação")
+        self.assertEqual(self.text('.page-sheet .fold-c[data-fold="banco-obs"] .fl-val'), "· Agência 1234", "a primeira linha da observação")
         self.click('[data-a="b-salvar"]:not([data-mais])')
         self.assertEqual(self.bank("b-verde")["obs"], "Agência 1234\nGerente Carla", "fechada, a observação continua")
         self.assertEqual(sorted(self.js("JSON.parse(localStorage.getItem('gerencia.campos'))")), ["banco-cor", "banco-obs"], "o aparelho lembra")
         self.js("(T.FIELDS_F = null, T.render(), true)")
         self.click('[data-a="banco"][data-id="b-verde"]')
-        self.assertTrue(self.js("document.querySelector('.folha .dobra-c[data-dobra=\"banco-obs\"]').classList.contains('shut')"))
-        self.click('.folha .dobra-c[data-dobra="banco-obs"] > .lbl')
-        self.assertEqual(self.account('.folha #b-obs:visible'), 1, "abre de novo num toque")
+        self.assertTrue(self.js("document.querySelector('.page-sheet .fold-c[data-fold=\"banco-obs\"]').classList.contains('shut')"))
+        self.click('.page-sheet .fold-c[data-fold="banco-obs"] > .lbl')
+        self.assertEqual(self.account('.page-sheet #b-obs:visible'), 1, "abre de novo num toque")
 
     def test_1_89_campos_de_escolha_fecham_com_o_escolhido(self):
         """Nas janelas, todo campo de escolher (os chips, as opções lado a lado, as datas) fecha pelo título, como nos outros apps; fechado, o
@@ -535,8 +535,8 @@ class TestMoreBanks(MoreScreen):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": ""})  # Em Bancos, o + já é o Novo banco
         self.addCleanup(lambda: self.js("(localStorage.removeItem('gerencia.campos'), T.FIELDS_F = null, true)"))
         self.click('#nav [data-a="novo"]')
-        self.click('#folhas [data-a="lanc-novo"][data-v="despesa"]')
-        status = '.folha .dobra-c[data-dobra="c:Situação"]'
+        self.click('#sheets [data-a="lanc-novo"][data-v="despesa"]')
+        status = '.page-sheet .fold-c[data-fold="c:Situação"]'
         self.assertEqual(self.account(status + ' > .lbl[role="button"][aria-expanded="true"]'), 1, "Situação fecha pelo título")
         self.assertEqual(self.account(status + ' .fl-auto:visible'), 0, "aberto, sem o escolhido no título")
         self.click(status + ' > .lbl')
@@ -545,7 +545,7 @@ class TestMoreBanks(MoreScreen):
         self.assertRegex(self.text(status + ' .fl-auto'), r"^· (Pago|A pagar)$", "fechado, o escolhido ao lado do título")
         # Sem nada escolhido, Nenhum (Sem categoria, Ninguém, Nenhuma), como nos outros apps
         self.assertEqual(self.js("[T.emptyOf('Categoria'), T.emptyOf('Quem paga'), T.emptyOf('Conta'), T.emptyOf('Banco')]"), ["Sem categoria", "Ninguém", "Nenhuma", "Nenhum"])
-        data = '.folha .dobra-c[data-dobra="c:Data da compra"], .folha .dobra-c[data-dobra="c:Data"]'
+        data = '.page-sheet .fold-c[data-fold="c:Data da compra"], .page-sheet .fold-c[data-fold="c:Data"]'
         self.assertEqual(self.account(data), 1, "a data também fecha")
         self.assertEqual(sorted(self.js("JSON.parse(localStorage.getItem('gerencia.campos'))")), ["c:Situação"], "o aparelho lembra")
         self.click(status + ' > .lbl')
@@ -565,10 +565,10 @@ class TestMoreBanks(MoreScreen):
         self.open_banks()
         self.click("#nav .add")  # Com bancos, o + da barra (Novo banco) cria
         self.assertEqual(self.sheet(), "Novo banco")
-        self.fill_in("#b-nome", "Banco Roxo")
+        self.fill_in("#b-name", "Banco Roxo")
         self.assertEqual(self.pg.input_value('[data-fbc="pessoa"]'), "Ana", "começa com quem está usando o app")
         self.tab("cartoes")
-        self.click('.folha [data-a="bc-cartao"][data-i="0"]')
+        self.click('.page-sheet [data-a="bc-cartao"][data-i="0"]')
         self.fill_in('[data-fbc="fechamento"]', "3")
         self.fill_in('[data-fbc="vencimento"]', "10")
         self.click('[data-a="b-salvar"]:not([data-mais])')
@@ -576,29 +576,29 @@ class TestMoreBanks(MoreScreen):
         purple = next(b for b in self.data()["bancos"] if b["nome"] == "Banco Roxo")
         self.assertEqual([(c["pessoa"], c["cartao"], c["fechamento"], c["vencimento"]) for c in purple["contas"]], [("Ana", True, 3, 10)])
         self.assertEqual(self.wait_for_notice("Banco"), "Banco cadastrado")
-        self.assertIsNotNone(self.row(".banco-row", "Banco Roxo"), "já aparece na lista")
+        self.assertIsNotNone(self.row(".bank-row", "Banco Roxo"), "já aparece na lista")
 
     def test_1_57_tem_cartao_de_debito(self):
         # cada conta diz se tem cartão de débito (de começo, tem); sem ele, a despesa sem o cartão de crédito é Pix
         self.open_banks()
         self.click("#nav .add")  # Com bancos, o + da barra (Novo banco) cria
-        self.fill_in("#b-nome", "Banco Roxo")
+        self.fill_in("#b-name", "Banco Roxo")
         self.tab("cartoes")
-        deb = '.folha [data-a="bc-debito"][data-i="0"]'
+        deb = '.page-sheet [data-a="bc-debito"][data-i="0"]'
         self.assertIn("on", self.pg.get_attribute(deb, "class"), "de começo, com cartão de débito")
-        self.assertEqual(self.js("[...document.querySelectorAll('.folha .conta-ed .linha-sw b')].map(b => b.textContent)")[:2],
+        self.assertEqual(self.js("[...document.querySelectorAll('.page-sheet .account-ed .line-sw b')].map(b => b.textContent)")[:2],
                          ["Tem cartão de débito?", "Tem cartão de crédito?"], "o débito antes do crédito")
         self.click(deb)
         self.assertNotIn("on", self.pg.get_attribute(deb, "class"))
-        self.click('.folha [data-a="bc-cartao"][data-i="0"]')
+        self.click('.page-sheet [data-a="bc-cartao"][data-i="0"]')
         self.click('[data-a="b-salvar"]:not([data-mais])')
         purple = next(b for b in self.data()["bancos"] if b["nome"] == "Banco Roxo")
         self.assertEqual([(c["debito"], c["cartao"]) for c in purple["contas"]], [(False, True)])
-        self.assertEqual(self.row(".banco-row", "Banco Roxo"), "B Banco Roxo")
+        self.assertEqual(self.row(".bank-row", "Banco Roxo"), "B Banco Roxo")
         blue = next(b for b in self.data()["bancos"] if b["id"] == "b-azul")
         self.assertNotIn("debito", blue["contas"][0], "as de antes continuam com débito, sem nada gravado")
         # ligado de novo, volta a não gravar nada
-        self.click(f'.banco-row[data-id="{purple["id"]}"]')
+        self.click(f'.bank-row[data-id="{purple["id"]}"]')
         self.tab("cartoes")
         self.click(deb)
         self.click('[data-a="b-salvar"]:not([data-mais])')
@@ -608,38 +608,38 @@ class TestMoreBanks(MoreScreen):
         # débito global e crédito global, cada um com a moeda (Dólar de começo); o de crédito diz se tem adicional
         self.open_banks()
         self.click("#nav .add")  # Com bancos, o + da barra (Novo banco) cria
-        self.fill_in("#b-nome", "Banco Roxo")
-        labels = lambda: self.js("[...document.querySelectorAll('.folha .conta-ed .linha-sw b')].map(b => b.textContent)")  # noqa: E731
+        self.fill_in("#b-name", "Banco Roxo")
+        labels = lambda: self.js("[...document.querySelectorAll('.page-sheet .account-ed .line-sw b')].map(b => b.textContent)")  # noqa: E731
         self.tab("global")
         self.assertEqual(labels(), ["Tem cartão de débito global?", "Tem cartão de crédito global?"], "na aba Global")
-        self.assertEqual(self.account(".folha .bc-moeda"), 0, "desligados: sem moeda")
-        self.click('.folha [data-a="bc-global"][data-k="debito_global"]')
-        self.click('.folha [data-a="bc-global"][data-k="credito_global"]')
-        self.assertEqual(self.texts('.folha .bc-moeda button.on'), ["Dólar", "Dólar"], "de começo, em dólar")
+        self.assertEqual(self.account(".page-sheet .bank-account-currency"), 0, "desligados: sem moeda")
+        self.click('.page-sheet [data-a="bc-global"][data-k="debito_global"]')
+        self.click('.page-sheet [data-a="bc-global"][data-k="credito_global"]')
+        self.assertEqual(self.texts('.page-sheet .bank-account-currency button.on'), ["Dólar", "Dólar"], "de começo, em dólar")
         # Cada um no seu grupo, com a moeda e o adicional dele (o do débito também)
         self.assertEqual(labels(), ["Tem cartão de débito global?", "Tem cartão adicional?", "Tem cartão de crédito global?", "Tem cartão adicional?"])
-        self.assertEqual(self.js("[...document.querySelectorAll('.folha .bc-grupo')].map(g => [g.dataset.grupo, g.querySelectorAll('.bc-op .bc-moeda').length, g.querySelectorAll('.bc-op [data-a=\"bc-global-adic\"]').length])"),
+        self.assertEqual(self.js("[...document.querySelectorAll('.page-sheet .bank-account-group')].map(g => [g.dataset.grupo, g.querySelectorAll('.bank-account-op .bank-account-currency').length, g.querySelectorAll('.bank-account-op [data-a=\"bc-global-adic\"]').length])"),
                          [["debito_global", 1, 1], ["credito_global", 1, 1]], "a moeda e o adicional dentro do grupo de cada cartão")
         # Embaixo da Moeda, a cotação de hoje do Banco Central
-        self.pg.wait_for_selector(".folha .bc-cambio")
-        self.assertRegex(self.texts(".folha .bc-cambio")[0], r"^Dólar hoje: R\$\s5,0400 · Banco Central, \d\d/\d\d$")
-        self.click('.folha [data-a="bc-moeda"][data-k="credito_global"][data-v="EUR"]')
-        self.assertEqual([t.split(":")[0] for t in self.texts(".folha .bc-cambio")], ["Dólar hoje", "Euro hoje"])
+        self.pg.wait_for_selector(".page-sheet .bank-account-exchange")
+        self.assertRegex(self.texts(".page-sheet .bank-account-exchange")[0], r"^Dólar hoje: R\$\s5,0400 · Banco Central, \d\d/\d\d$")
+        self.click('.page-sheet [data-a="bc-moeda"][data-k="credito_global"][data-v="EUR"]')
+        self.assertEqual([t.split(":")[0] for t in self.texts(".page-sheet .bank-account-exchange")], ["Dólar hoje", "Euro hoje"])
         self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
-        self.click('.folha [data-a="bc-global-adic"][data-k="credito_global_adicional"]')
+        self.click('.page-sheet [data-a="bc-global-adic"][data-k="credito_global_adicional"]')
         # Ligado, pede para quem é (logo abaixo, no grupo do crédito global)
-        self.assertEqual(self.account('.folha [data-grupo="credito_global"] .bc-op [data-fbc="credito_global_para"]'), 1, "Para quem, logo abaixo")
-        self.fill_in('.folha [data-fbc="credito_global_para"]', "Beto")
-        self.click('.folha [data-a="bc-global-adic"][data-k="debito_global_adicional"]')
-        self.assertEqual(self.account('.folha [data-grupo="debito_global"] .bc-op [data-fbc="debito_global_para"]'), 1, "o débito global também")
+        self.assertEqual(self.account('.page-sheet [data-grupo="credito_global"] .bank-account-op [data-fbc="credito_global_para"]'), 1, "Para quem, logo abaixo")
+        self.fill_in('.page-sheet [data-fbc="credito_global_para"]', "Beto")
+        self.click('.page-sheet [data-a="bc-global-adic"][data-k="debito_global_adicional"]')
+        self.assertEqual(self.account('.page-sheet [data-grupo="debito_global"] .bank-account-op [data-fbc="debito_global_para"]'), 1, "o débito global também")
         # No quadro recuado, embaixo da chave
-        rec = self.js("""[...document.querySelectorAll('.folha [data-a="bc-global-adic"]')].map(sw => {
-            const linha = sw.closest('.linha-sw'), box = linha.nextElementSibling && linha.nextElementSibling.querySelector(':scope > .sub-box');
-            return box ? [!!box.querySelector('.bc-para input'), Math.round(box.getBoundingClientRect().left - linha.getBoundingClientRect().left),
-              Math.round(linha.closest('.bc-grupo').getBoundingClientRect().right - box.getBoundingClientRect().right)] : null; })""")
+        rec = self.js("""[...document.querySelectorAll('.page-sheet [data-a="bc-global-adic"]')].map(sw => {
+            const linha = sw.closest('.line-sw'), box = linha.nextElementSibling && linha.nextElementSibling.querySelector(':scope > .sub-box');
+            return box ? [!!box.querySelector('.bank-account-to input'), Math.round(box.getBoundingClientRect().left - linha.getBoundingClientRect().left),
+              Math.round(linha.closest('.bank-account-group').getBoundingClientRect().right - box.getBoundingClientRect().right)] : null; })""")
         self.assertEqual(rec, [[True, 26, 13], [True, 26, 13]], "o Para quem no quadro recuado, até a borda do grupo")
-        self.fill_in('.folha [data-fbc="debito_global_para"]', "Ana")
-        med = self.js("[...document.querySelectorAll('.folha .bc-moeda')[0].querySelectorAll('button')].map(b => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top)])")
+        self.fill_in('.page-sheet [data-fbc="debito_global_para"]', "Ana")
+        med = self.js("[...document.querySelectorAll('.page-sheet .bank-account-currency')[0].querySelectorAll('button')].map(b => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().top)])")
         self.assertTrue(len(med) == 3 and len({w for w, _ in med}) == 1 and len({t for _, t in med}) == 1, f"as moedas lado a lado, do mesmo tamanho ({med})")
         self.click('[data-a="b-salvar"]:not([data-mais])')
         purple = next(b for b in self.data()["bancos"] if b["nome"] == "Banco Roxo")["contas"][0]
@@ -647,9 +647,9 @@ class TestMoreBanks(MoreScreen):
                          {"debito_global": "USD", "credito_global": "EUR", "credito_global_adicional": True, "credito_global_para": "Beto",
                           "debito_global_adicional": True, "debito_global_para": "Ana"})
         # desligar o crédito global tira a moeda e o adicional
-        self.click(f'.banco-row[data-id="{next(b for b in self.data()["bancos"] if b["nome"] == "Banco Roxo")["id"]}"]')
+        self.click(f'.bank-row[data-id="{next(b for b in self.data()["bancos"] if b["nome"] == "Banco Roxo")["id"]}"]')
         self.tab("global")
-        self.click('.folha [data-a="bc-global"][data-k="credito_global"]')
+        self.click('.page-sheet [data-a="bc-global"][data-k="credito_global"]')
         self.click('[data-a="b-salvar"]:not([data-mais])')
         purple = next(b for b in self.data()["bancos"] if b["nome"] == "Banco Roxo")["contas"][0]
         self.assertEqual(("credito_global" in purple, "credito_global_adicional" in purple, "credito_global_para" in purple, purple["debito_global"]), (False, False, False, "USD"))
@@ -658,19 +658,19 @@ class TestMoreBanks(MoreScreen):
     def test_nivel_da_conta_do_cartao_e_o_proximo(self):
         # Banco Azul: Ana tem 10.000 (CDB Azul, dela); o próximo nível pede 25.000
         self.open_banks(base(bancos=BANKS, investimentos=INVS))
-        self.click('.banco-row[data-id="b-azul"]')
-        self.assertEqual(self.text('.folha .nivel-meta[data-meta="0"]'), "Você tem R$ 10.000 investidos aqui.")
+        self.click('.bank-row[data-id="b-azul"]')
+        self.assertEqual(self.text('.page-sheet .level-meta[data-meta="0"]'), "Você tem R$ 10.000 investidos aqui.")
         # Os níveis em botões
-        nv = lambda k, v: f'.folha [data-a="bc-nivel"][data-k="{k}"][data-i="0"][data-v="{v}"]'  # noqa: E731
-        self.assertEqual(self.account(".folha .conta-ed select"), 0, "sem caixa de seleção")
+        nv = lambda k, v: f'.page-sheet [data-a="bc-nivel"][data-k="{k}"][data-i="0"][data-v="{v}"]'  # noqa: E731
+        self.assertEqual(self.account(".page-sheet .account-ed select"), 0, "sem caixa de seleção")
         self.tab("cartoes")
-        self.assertEqual(self.account(".folha .conta-ed select"), 0)
+        self.assertEqual(self.account(".page-sheet .account-ed select"), 0)
         self.tab("conta")
-        self.assertEqual(self.account(".folha datalist#dl-niveis"), 0)
-        self.assertEqual(self.texts('.folha [data-nivel="nivel"][data-i="0"] .chip')[:3], ["Nenhum", "Black", "Platinum"])
-        self.assertEqual(self.texts('.folha [data-nivel="nivel"][data-i="0"] .chip.on'), ["Nenhum"])
-        self.assertEqual(self.js("[...document.querySelectorAll('.folha [data-nivel=\"nivel\"][data-i=\"0\"] .chip')].every(b => b.querySelector('svg'))"), True, "cada botão com o ícone")
-        open_ = lambda k: self.click(f'.folha .dobra-c[data-dobra="nivel:0:{k}"] > .lbl')  # noqa: E731  (cada nível fecha pelo título)
+        self.assertEqual(self.account(".page-sheet datalist#dl-niveis"), 0)
+        self.assertEqual(self.texts('.page-sheet [data-nivel="nivel"][data-i="0"] .chip')[:3], ["Nenhum", "Black", "Platinum"])
+        self.assertEqual(self.texts('.page-sheet [data-nivel="nivel"][data-i="0"] .chip.on'), ["Nenhum"])
+        self.assertEqual(self.js("[...document.querySelectorAll('.page-sheet [data-nivel=\"nivel\"][data-i=\"0\"] .chip')].every(b => b.querySelector('svg'))"), True, "cada botão com o ícone")
+        open_ = lambda k: self.click(f'.page-sheet .fold-c[data-fold="nivel:0:{k}"] > .lbl')  # noqa: E731  (cada nível fecha pelo título)
         open_("nivel")
         self.click(nv("nivel", "One"))
         self.tab("cartoes")
@@ -683,18 +683,18 @@ class TestMoreBanks(MoreScreen):
         self.pg.wait_for_function("() => document.activeElement && document.activeElement.dataset.fbc === 'meta_nivel'")
         self.fill_in('[data-fbc="meta_nivel"][data-i="0"]', "Black Plus")
         self.fill_in('[data-fbc="meta_valor"][data-i="0"]', "25.000")
-        self.assertEqual(self.text('.folha .nivel-meta[data-meta="0"]'), "Você tem R$ 10.000 aqui; o Black Plus pede R$ 25.000. Faltam R$ 15.000.", "muda enquanto digita")
+        self.assertEqual(self.text('.page-sheet .level-meta[data-meta="0"]'), "Você tem R$ 10.000 aqui; o Black Plus pede R$ 25.000. Faltam R$ 15.000.", "muda enquanto digita")
         self.click('[data-a="b-salvar"]:not([data-mais])')
         c = self.bank("b-azul")["contas"][0]
         self.assertEqual({k: c.get(k) for k in ("nivel", "cartao_nivel", "meta_nivel", "meta_valor")},
                          {"nivel": "One", "cartao_nivel": "Gold", "meta_nivel": "Black Plus", "meta_valor": 25000})
         self.assertNotIn("_outro", c, "o Outro… não é gravado")
         # aberto de novo, o nível escrito entra na lista
-        self.click('.banco-row[data-id="b-azul"]')
-        self.assertEqual(self.texts('.folha [data-nivel="meta_nivel"][data-i="0"] .chip.on'), ["Black Plus"])
+        self.click('.bank-row[data-id="b-azul"]')
+        self.assertEqual(self.texts('.page-sheet [data-nivel="meta_nivel"][data-i="0"] .chip.on'), ["Black Plus"])
         self.go_back()
         self.assertNotIn("nivel", self.bank("b-azul")["contas"][1], "o vazio não é gravado")
-        self.assertEqual(self.row(".banco-row", "Banco Azul"), "B Banco Azul", "1.141.1: na lista, só o nome")
+        self.assertEqual(self.row(".bank-row", "Banco Azul"), "B Banco Azul", "1.141.1: na lista, só o nome")
         self.assertEqual(self.js("T.goalLevel(T.S.d.bancos.find(b => b.id === 'b-azul').contas[0], 'b-azul')"),
                          {"nome": "Black Plus", "pede": 25000, "tem": 10000, "falta": 15000})
 
@@ -705,34 +705,34 @@ class TestMoreBanks(MoreScreen):
                 {"id": "c2", "tipo": "receita", "descricao": "Estorno", "valor": 200, "data": "2026-11-02", "conta": "k-ana", "cartao": True, "pago": False},
                 {"id": "c3", "tipo": "despesa", "descricao": "Paga", "valor": 999, "data": "2026-10-01", "conta": "k-ana", "cartao": True, "pago": True}]
         self.open_banks(base(bancos=BANKS, investimentos=INVS, lancamentos=entry))
-        self.click('.banco-row[data-id="b-azul"]')
-        order = self.js("""(() => { const card = document.querySelector('.folha .conta-ed');
+        self.click('.bank-row[data-id="b-azul"]')
+        order = self.js("""(() => { const card = document.querySelector('.page-sheet .account-ed');
             const pos = el => [...card.querySelectorAll('*')].indexOf(el);
             return [pos(card.querySelector('[data-nivel="nivel"]')), pos(card.querySelector('[data-nivel="meta_nivel"]')), pos(card.querySelector('[data-fbc="meta_valor"]'))]; })()""")
         self.assertEqual(order, sorted(order), "nível, próximo nível e pede investido (o cartão, na aba Cartões)")
         self.tab("cartoes")
         self.fill_in('[data-fbc="limite"][data-i="0"]', "5.000")
-        self.assertEqual(self.text('.folha .limite-disp[data-lim="0"]'), "Usado R$ 1.000; disponível R$ 4.000.", "as compras não pagas menos o estorno")
-        self.click('.folha [data-a="bc-adic"][data-i="0"]')
+        self.assertEqual(self.text('.page-sheet .limit-available[data-lim="0"]'), "Usado R$ 1.000; disponível R$ 4.000.", "as compras não pagas menos o estorno")
+        self.click('.page-sheet [data-a="bc-adic"][data-i="0"]')
         self.fill_in('[data-fba="pessoa"][data-i="0"][data-j="0"]', "Beto")
         self.fill_in('[data-fba="limite"][data-i="0"][data-j="0"]', "1.500")
-        self.click('.folha [data-a="bc-adic-add"][data-i="0"]')
+        self.click('.page-sheet [data-a="bc-adic-add"][data-i="0"]')
         self.fill_in('[data-fba="pessoa"][data-i="0"][data-j="1"]', "Carla")
         # Os adicionais no quadro recuado, com a linha fina entre um e outro e o Outro adicional dentro
-        self.assertEqual(self.js("""(() => { const box = document.querySelector('.folha [data-grupo="credito"] .sub-op > .sub-box');
-            const it = [...box.querySelectorAll(':scope > .adic-item')];
+        self.assertEqual(self.js("""(() => { const box = document.querySelector('.page-sheet [data-grupo="credito"] .sub-op > .sub-box');
+            const it = [...box.querySelectorAll(':scope > .addition-item')];
             return [it.length, it.map(x => getComputedStyle(x).borderTopStyle), !!box.querySelector(':scope > [data-a="bc-adic-add"]'),
-              Math.round(box.getBoundingClientRect().left - box.closest('.bc-op').getBoundingClientRect().left)]; })()"""),
+              Math.round(box.getBoundingClientRect().left - box.closest('.bank-account-op').getBoundingClientRect().left)]; })()"""),
                          [2, ["none", "solid"], True, 26])
-        self.click('.folha [data-a="bc-adic-add"][data-i="0"]')  # um vazio: não é gravado
+        self.click('.page-sheet [data-a="bc-adic-add"][data-i="0"]')  # um vazio: não é gravado
         self.click('[data-a="b-salvar"]:not([data-mais])')
         c = self.bank("b-azul")["contas"][0]
         self.assertEqual((c["limite"], [(a["pessoa"], a.get("limite")) for a in c["adicionais"]]), (5000, [("Beto", 1500), ("Carla", None)]))
         # sem cartão, o limite e os adicionais não ficam
-        self.click('.banco-row[data-id="b-azul"]')
+        self.click('.bank-row[data-id="b-azul"]')
         self.tab("cartoes")
-        self.click('.folha [data-a="bc-cartao"][data-i="0"]')
-        self.assertEqual(self.account('.folha [data-fbc="limite"][data-i="0"], .folha [data-a="bc-adic"][data-i="0"]'), 0)
+        self.click('.page-sheet [data-a="bc-cartao"][data-i="0"]')
+        self.assertEqual(self.account('.page-sheet [data-fbc="limite"][data-i="0"], .page-sheet [data-a="bc-adic"][data-i="0"]'), 0)
         self.click('[data-a="b-salvar"]:not([data-mais])')
         c = self.bank("b-azul")["contas"][0]
         self.assertNotIn("limite", c)
@@ -742,22 +742,22 @@ class TestMoreBanks(MoreScreen):
         """Cada adicional pode ter o mesmo limite do principal: o campo só mostra o do principal, e o limite dele não é gravado (fica mesmo_limite);
         a lista e a IA dizem."""
         self.open_banks(base(bancos=BANKS))
-        self.click('.banco-row[data-id="b-azul"]')
+        self.click('.bank-row[data-id="b-azul"]')
         self.tab("cartoes")
         self.fill_in('[data-fbc="limite"][data-i="0"]', "8.000")
-        self.click('.folha [data-a="bc-adic"][data-i="0"]')
+        self.click('.page-sheet [data-a="bc-adic"][data-i="0"]')
         self.fill_in('[data-fba="pessoa"][data-i="0"][data-j="0"]', "Beto")
         self.fill_in('[data-fba="limite"][data-i="0"][data-j="0"]', "1.500")
-        self.assertEqual(self.account('.folha [data-a="bc-adic-mesmo"][data-j="0"]'), 1, "Mesmo limite do principal, em cada adicional")
-        self.click('.folha [data-a="bc-adic-mesmo"][data-i="0"][data-j="0"]')
-        lim = '.folha [data-fba="limite"][data-i="0"][data-j="0"]'
+        self.assertEqual(self.account('.page-sheet [data-a="bc-adic-mesmo"][data-j="0"]'), 1, "Mesmo limite do principal, em cada adicional")
+        self.click('.page-sheet [data-a="bc-adic-mesmo"][data-i="0"][data-j="0"]')
+        lim = '.page-sheet [data-fba="limite"][data-i="0"][data-j="0"]'
         self.assertEqual((self.pg.input_value(lim), self.pg.get_attribute(lim, "readonly")), ("8.000", ""), "o do principal, só à mostra")
         self.click('[data-a="b-salvar"]:not([data-mais])')
         (a,) = self.bank("b-azul")["contas"][0]["adicionais"]
         self.assertEqual((a["pessoa"], a.get("mesmo_limite"), "limite" in a), ("Beto", True, False))
-        self.click('.banco-row[data-id="b-azul"]')
+        self.click('.bank-row[data-id="b-azul"]')
         self.tab("cartoes")
-        self.click('.folha [data-a="bc-adic-mesmo"][data-i="0"][data-j="0"]')
+        self.click('.page-sheet [data-a="bc-adic-mesmo"][data-i="0"][data-j="0"]')
         self.fill_in(lim, "2.000")
         self.click('[data-a="b-salvar"]:not([data-mais])')
         (a,) = self.bank("b-azul")["contas"][0]["adicionais"]
@@ -765,16 +765,16 @@ class TestMoreBanks(MoreScreen):
 
     def test_adicional_desligado_tira_os_adicionais(self):
         self.open_banks(base(bancos=BANKS))
-        self.click('.banco-row[data-id="b-azul"]')
+        self.click('.bank-row[data-id="b-azul"]')
         self.tab("cartoes")
-        self.click('.folha [data-a="bc-adic"][data-i="0"]')
+        self.click('.page-sheet [data-a="bc-adic"][data-i="0"]')
         self.fill_in('[data-fba="pessoa"][data-i="0"][data-j="0"]', "Beto")
-        self.click('.folha [data-a="bc-adic-rm"][data-i="0"][data-j="0"]')
-        self.assertEqual(self.account('.folha [data-fba="pessoa"]'), 0, "a lixeira tira")
-        self.click('.folha [data-a="bc-adic"][data-i="0"]')
-        self.click('.folha [data-a="bc-adic"][data-i="0"]')
-        self.assertEqual(self.account('.folha [data-fba="pessoa"]'), 0, "desligar tira todos")
-        self.assertEqual(self.text('.folha .limite-disp[data-lim="0"]'), "", "sem limite, nada")
+        self.click('.page-sheet [data-a="bc-adic-rm"][data-i="0"][data-j="0"]')
+        self.assertEqual(self.account('.page-sheet [data-fba="pessoa"]'), 0, "a lixeira tira")
+        self.click('.page-sheet [data-a="bc-adic"][data-i="0"]')
+        self.click('.page-sheet [data-a="bc-adic"][data-i="0"]')
+        self.assertEqual(self.account('.page-sheet [data-fba="pessoa"]'), 0, "desligar tira todos")
+        self.assertEqual(self.text('.page-sheet .limit-available[data-lim="0"]'), "", "sem limite, nada")
 
     def test_meta_de_um_terceiro_conta_os_investimentos_dele(self):
         banks = [{"id": "b-verde", "nome": "Banco Verde", "cor": "#4CD3A5", "contas": [
@@ -789,58 +789,58 @@ class TestMoreBanks(MoreScreen):
     def test_sugestoes_no_visual_do_app(self):
         self.open_banks(base(bancos=BANKS))
         self.click("#nav .add")  # Com bancos, o + da barra (Novo banco) cria
-        self.assertEqual(self.account('.folha input[list]'), 0, "nenhum campo com a lista do celular")
-        self.pg.click("#b-nome")
+        self.assertEqual(self.account('.page-sheet input[list]'), 0, "nenhum campo com a lista do celular")
+        self.pg.click("#b-name")
         self.pg.keyboard.type("bra")
-        self.pg.wait_for_selector(".folha .sug-box .sug-op")
+        self.pg.wait_for_selector(".page-sheet .sug-box .sug-op")
         # Da lista oficial dos bancos, com o código
-        self.assertEqual(self.texts(".folha .sug-box .sug-op"), ["Banco do Brasil · 001", "Bradesco · 237"], "o que tem o texto em qualquer parte")
-        self.pg.click(".folha .sug-op >> nth=1")
-        self.assertEqual(self.pg.input_value("#b-nome"), "Bradesco", "o nome, sem o código")
+        self.assertEqual(self.texts(".page-sheet .sug-box .sug-op"), ["Banco do Brasil · 001", "Bradesco · 237"], "o que tem o texto em qualquer parte")
+        self.pg.click(".page-sheet .sug-op >> nth=1")
+        self.assertEqual(self.pg.input_value("#b-name"), "Bradesco", "o nome, sem o código")
         self.assertEqual(self.js("T.FB.nome"), "Bradesco", "o campo recebe como se fosse digitado")
         self.assertEqual(self.js("T.FB.codigo"), "237")
-        self.assertEqual(self.account(".folha .sug-box"), 0, "escolheu, fecha")
+        self.assertEqual(self.account(".page-sheet .sug-box"), 0, "escolheu, fecha")
         # a pessoa da conta: as sugestões ficam embaixo da linha do nome
         self.pg.fill('[data-fbc="pessoa"][data-i="0"]', "")
         self.pg.keyboard.type("b")
-        self.pg.wait_for_selector(".folha .conta-ed .sug-box")
-        self.assertEqual(self.texts(".folha .conta-ed .sug-op"), ["Beto"])
-        self.assertTrue(self.js("document.querySelector('.folha .conta-ed .sug-box').previousElementSibling.classList.contains('conta-l')"))
+        self.pg.wait_for_selector(".page-sheet .account-ed .sug-box")
+        self.assertEqual(self.texts(".page-sheet .account-ed .sug-op"), ["Beto"])
+        self.assertTrue(self.js("document.querySelector('.page-sheet .account-ed .sug-box').previousElementSibling.classList.contains('account-l')"))
         self.pg.click("#b-obs")
-        self.pg.wait_for_function("() => !document.querySelector('.folha .sug-box')")
+        self.pg.wait_for_function("() => !document.querySelector('.page-sheet .sug-box')")
 
     def test_o_cursor_da_janela_nao_abre_as_sugestoes(self):
         """No computador, a janela já traz o cursor no nome; a lista espera a pessoa escrever, para não cobrir o resto."""
         self.open_banks(base(bancos=BANKS))
         self.click("#nav .add")
-        self.pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'b-nome'")
+        self.pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'b-name'")
         self.pg.wait_for_timeout(250)
-        self.assertEqual(self.account(".folha .sug-box"), 0, "o cursor sozinho não abre a lista")
+        self.assertEqual(self.account(".page-sheet .sug-box"), 0, "o cursor sozinho não abre a lista")
         self.pg.keyboard.type("bra")
-        self.pg.wait_for_selector(".folha .sug-box .sug-op")
-        self.assertEqual(len(self.texts(".folha .sug-box .sug-op")), 2, "escreveu sem clicar no campo, e ela abre")
+        self.pg.wait_for_selector(".page-sheet .sug-box .sug-op")
+        self.assertEqual(len(self.texts(".page-sheet .sug-box .sug-op")), 2, "escreveu sem clicar no campo, e ela abre")
 
     def test_banco_sem_nome_nao_salva(self):
         self.open_banks()
         self.click("#nav .add")  # Com bancos, o + da barra (Novo banco) cria
         self.click('[data-a="b-salvar"]:not([data-mais])')
         self.assertEqual(self.sheet(), "Novo banco", "a janela continua aberta")
-        self.assertEqual(self.text(".folha .msg-erro"), "Dê um nome ao banco.")
+        self.assertEqual(self.text(".page-sheet .msg-error"), "Dê um nome ao banco.")
         self.assertEqual(len(self.data()["bancos"]), 2)
 
     def test_banco_com_nome_repetido_nao_salva(self):
         self.open_banks()
         self.click("#nav .add")  # Com bancos, o + da barra (Novo banco) cria
-        self.fill_in("#b-nome", "banco azul")
+        self.fill_in("#b-name", "banco azul")
         self.click('[data-a="b-salvar"]:not([data-mais])')
-        self.assertEqual(self.text(".folha .msg-erro"), "Já existe um banco com esse nome.", "sem diferença de maiúsculas")
+        self.assertEqual(self.text(".page-sheet .msg-error"), "Já existe um banco com esse nome.", "sem diferença de maiúsculas")
         self.assertEqual(len(self.data()["bancos"]), 2)
 
     def test_dia_do_cartao_so_aceita_numeros_e_fica_dentro_do_mes(self):
         self.open_banks()
         self.click('[data-a="banco"][data-id="b-verde"]')
         self.tab("cartoes")
-        self.click('.folha [data-a="bc-cartao"][data-i="0"]')
+        self.click('.page-sheet [data-a="bc-cartao"][data-i="0"]')
         self.type_in('[data-fbc="fechamento"]', "4x5")
         self.assertEqual(self.pg.input_value('[data-fbc="fechamento"]'), "45", "letras não entram")
         self.type_in('[data-fbc="vencimento"]', "12")
@@ -852,24 +852,24 @@ class TestMoreBanks(MoreScreen):
         self.open_banks()
         self.click('[data-a="banco"][data-id="b-verde"]')
         self.assertEqual(self.sheet(), "Editar banco")
-        self.click('.folha [data-a="b-cor"][data-v="#FF77A9"]')
-        self.click('.folha [data-a="bc-add"]')
+        self.click('.page-sheet [data-a="b-cor"][data-v="#FF77A9"]')
+        self.click('.page-sheet [data-a="bc-add"]')
         self.fill_in('[data-fbc="pessoa"][data-i="1"]', "Carla")
         self.click('[data-a="b-salvar"]:not([data-mais])')
         green = self.bank("b-verde")
         self.assertEqual((green["cor"], [c["pessoa"] for c in green["contas"]]), ("#FF77A9", ["Ana", "Carla"]))
         self.assertEqual(self.wait_for_notice("Banco"), "Banco salvo")
-        self.assertEqual(self.js("document.querySelector('[data-a=\"banco\"][data-id=\"b-verde\"] .ini').style.getPropertyValue('--c')"), "#FF77A9",
+        self.assertEqual(self.js("document.querySelector('[data-a=\"banco\"][data-id=\"b-verde\"] .home').style.getPropertyValue('--c')"), "#FF77A9",
                          "a cor nova na lista")
 
     def test_excluir_banco_pede_confirmacao_e_solta_investimentos_e_lancamentos(self):
         entry = [{"id": "c1", "tipo": "despesa", "descricao": "Farmácia", "valor": 120, "data": "2026-10-01", "conta": "k-ana", "cartao": True, "pago": True}]
         self.open_banks(base(bancos=BANKS, investimentos=[INV_CDB], lancamentos=entry))
         self.click('[data-a="banco"][data-id="b-azul"]')
-        self.click('.folha [data-a="b-excluir"]')
+        self.click('.page-sheet [data-a="b-excluir"]')
         self.assertEqual(self.sheet(), "Apagar banco?")
         self.assertIn("1 investimento e 1 lançamento ficam sem banco. Dá para escolher outro depois.", self.sheet_text())
-        self.click('.folha-pe [data-a="confirmar"]')
+        self.click('.dialog-footer [data-a="confirmar"]')
         d = self.data()
         self.assertEqual([b["nome"] for b in d["bancos"]], ["Banco Verde"])
         self.assertEqual(d["investimentos"][0]["banco"], "")
@@ -881,8 +881,8 @@ class TestMoreBanks(MoreScreen):
         self.open_banks(base(bancos=BANKS, investimentos=[INV_CDB], lancamentos=entry))
         before = self.data()
         self.click('[data-a="banco"][data-id="b-azul"]')
-        self.click('.folha [data-a="b-excluir"]')
-        self.click('.folha-pe [data-a="confirmar"]')
+        self.click('.page-sheet [data-a="b-excluir"]')
+        self.click('.dialog-footer [data-a="confirmar"]')
         self.wait_for_notice("Banco")
         self.click('#toast .toast-a')
         self.wait_for_notice("Desfeito")
@@ -895,8 +895,8 @@ class TestMoreBanks(MoreScreen):
     def test_cancelar_a_exclusao_volta_para_editar_banco_sem_apagar(self):
         self.open_banks()
         self.click('[data-a="banco"][data-id="b-azul"]')
-        self.click('.folha [data-a="b-excluir"]')
-        self.click('.folha-pe [data-a="fechar"]')
+        self.click('.page-sheet [data-a="b-excluir"]')
+        self.click('.dialog-footer [data-a="fechar"]')
         self.assertEqual(len(self.data()["bancos"]), 2, "nada apagado")
         self.assertEqual(self.sheet(), "Editar banco")
 
@@ -911,19 +911,19 @@ class TestMoreCash(MoreScreen):
     def test_nova_categoria_de_gasto_com_cor(self):
         # A tela Categorias, sem a Nova categoria no fim; o + de baixo cria uma
         self.open_cats(base())
-        self.assertEqual(self.text("#app .cab h1"), "Categorias")
+        self.assertEqual(self.text("#app .header h1"), "Categorias")
         self.assertEqual(self.account('[data-a="categoria-nova"]'), 0)
-        self.assertEqual(self.js("[...document.querySelectorAll('#app .mais-painel > section.card')].map(c => [c.id, c.querySelector('.mais-head h2').textContent])"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#app .more-panel > section.card')].map(c => [c.id, c.querySelector('.more-head h2').textContent])"),
                          [["categorias", "Gastos"], ["categorias-rec", "Recebimentos"]], "os gastos e os recebimentos em cartões separados")
         self.assertEqual(self.pg.get_attribute("#nav .add", "aria-label"), "Adicionar: nova categoria")
         self.click("#nav .add")
         self.assertEqual(self.sheet(), "Nova categoria")
-        self.assertEqual(self.text('.folha [data-a="cat-tipo"].on'), "Gasto", "a Nova categoria começa em Gasto")
+        self.assertEqual(self.text('.page-sheet [data-a="cat-tipo"].on'), "Gasto", "a Nova categoria começa em Gasto")
         # O Limite por mês embaixo do tipo
-        self.assertEqual(self.js("[...document.querySelectorAll('#folhas .folha-corpo > .campo')].map(c => c.querySelector('#cat-nome') ? 'nome' : c.querySelector('[data-a=\"cat-tipo\"]') ? 'tipo' : c.querySelector('#cat-limite') ? 'limite' : c.matches('[data-dobra=\"cat-cor\"]') ? 'cor' : '?')"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#sheets .dialog-body > .form-field')].map(c => c.querySelector('#cat-nome') ? 'nome' : c.querySelector('[data-a=\"cat-tipo\"]') ? 'tipo' : c.querySelector('#cat-limit') ? 'limite' : c.matches('[data-fold=\"cat-cor\"]') ? 'cor' : '?')"),
                          ["nome", "tipo", "limite", "cor"])
         self.fill_in("#cat-nome", "Viagens")
-        self.click('.folha [data-a="cat-cor"][data-v="#3CCBDA"]')
+        self.click('.page-sheet [data-a="cat-cor"][data-v="#3CCBDA"]')
         self.click('[data-a="cat-salvar"]:not([data-mais])')
         self.assertIsNone(self.sheet())
         new_one = self.data()["categorias"][-1]
@@ -937,7 +937,7 @@ class TestMoreCash(MoreScreen):
         self.open_cats(base(categorias=[{"id": "c-x", "nome": "Freela", "tipo": "receita", "cor": "#3CCBDA"}]))
         self.assertEqual(self.account('#categorias-rec [data-a="categoria-nova"]'), 0)
         self.click('#categorias [data-a="categoria-nova"][data-v="despesa"]')
-        self.assertEqual(self.text('.folha [data-a="cat-tipo"].on'), "Gasto")
+        self.assertEqual(self.text('.page-sheet [data-a="cat-tipo"].on'), "Gasto")
 
     def test_1_157_o_salario_e_fixo(self):
         # O Salário volta quando falta, com o nome de sempre; na janela, o nome travado e sem o Apagar; só a cor muda
@@ -948,9 +948,9 @@ class TestMoreCash(MoreScreen):
         self.click('[data-a="categoria"][data-id="c-salario"]')
         self.assertEqual(self.sheet(), "Editar categoria")
         self.assertTrue(self.js("document.querySelector('#cat-nome').readOnly"))
-        self.assertEqual(self.account('.folha [data-a="cat-excluir"]'), 0, "sem o Apagar")
+        self.assertEqual(self.account('.page-sheet [data-a="cat-excluir"]'), 0, "sem o Apagar")
         self.assertIn("Esta categoria é dos Descontos na fonte", self.sheet_text())
-        self.click('.folha [data-a="cat-cor"][data-v="#F2C14E"]')
+        self.click('.page-sheet [data-a="cat-cor"][data-v="#F2C14E"]')
         self.click('[data-a="cat-salvar"]:not([data-mais])')
         c = next(x for x in self.data()["categorias"] if x["id"] == "c-salario")
         self.assertEqual((c["nome"], c["cor"]), ("Salário", "#F2C14E"))
@@ -962,9 +962,9 @@ class TestMoreCash(MoreScreen):
         self.open_cats(base())
         n = len(self.data()["categorias"])
         self.click("#nav .add")
-        self.click('.folha [data-a="cat-tipo"][data-v="receita"]')
+        self.click('.page-sheet [data-a="cat-tipo"][data-v="receita"]')
         self.click('[data-a="cat-salvar"]:not([data-mais])')
-        self.assertEqual(self.text(".folha .msg-erro"), "Dê um nome.")
+        self.assertEqual(self.text(".page-sheet .msg-error"), "Dê um nome.")
         self.assertEqual(len(self.data()["categorias"]), n)
 
     def test_editar_categoria_mostra_quantos_usam_e_troca_nome_e_cor(self):
@@ -975,7 +975,7 @@ class TestMoreCash(MoreScreen):
         self.assertEqual(self.sheet(), "Editar categoria")
         self.assertIn("2 lançamentos usam esta categoria.", self.sheet_text())
         self.fill_in("#cat-nome", "Supermercado")
-        self.click('.folha [data-a="cat-cor"][data-v="#F2C14E"]')
+        self.click('.page-sheet [data-a="cat-cor"][data-v="#F2C14E"]')
         self.click('[data-a="cat-salvar"]:not([data-mais])')
         c = next(x for x in self.data()["categorias"] if x["id"] == "c-mercado")
         self.assertEqual((c["nome"], c["cor"]), ("Supermercado", "#F2C14E"))
@@ -987,10 +987,10 @@ class TestMoreCash(MoreScreen):
         rec = [{"id": "r-m", "tipo": "despesa", "descricao": "Cesta", "valor": 200, "dia": 3, "inicio": "2026-01", "categoria": "c-mercado"}]
         self.open_cats(base(lancamentos=entry, recorrencias=rec))
         self.click('[data-a="categoria"][data-id="c-mercado"]')
-        self.click('.folha [data-a="cat-excluir"]')
+        self.click('.page-sheet [data-a="cat-excluir"]')
         self.assertEqual(self.sheet(), "Apagar categoria?")
         self.assertIn("Os lançamentos dela ficam sem categoria.", self.sheet_text())
-        self.click('.folha-pe [data-a="confirmar"]')
+        self.click('.dialog-footer [data-a="confirmar"]')
         d = self.data()
         self.assertNotIn("c-mercado", [c["id"] for c in d["categorias"]])
         self.assertEqual([l["categoria"] for l in d["lancamentos"]], ["", "c-lazer"], "só os dela ficam sem categoria")
@@ -1004,24 +1004,24 @@ class TestMoreCash(MoreScreen):
         self.assertEqual(self.account('#fixos [data-a="fixo-novo"]'), 0)
         self.assertEqual(self.pg.get_attribute("#nav .add", "aria-label"), "Adicionar: novo fixo")
         self.click("#nav .add")
-        self.assertEqual(self.text('.folha [data-a="lf-set"][data-k="repete"].on'), "Todo mês")
+        self.assertEqual(self.text('.page-sheet [data-a="lf-set"][data-k="repete"].on'), "Todo mês")
 
     def test_fixos_separados_com_o_total_por_mes_e_sem_os_parados(self):
         self.open_box(base(bancos=BANKS, recorrencias=RECURRINGS))
         # Um cartão para cada, com o total por mês no título; os de uma vez por ano no cartão deles, com os encerrados no fim
-        self.assertEqual(self.text("#app .cab h1"), "Fixos")
+        self.assertEqual(self.text("#app .header h1"), "Fixos")
         self.assertEqual(self.account("#app #categorias"), 0, "as categorias têm a tela delas")
-        self.assertEqual(self.js("[...document.querySelectorAll('#app .mais-painel > section.card')].map(c => [c.id, c.querySelector('.mais-head h2').textContent, (c.querySelector('.mais-aside') || {}).textContent || ''])"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#app .more-panel > section.card')].map(c => [c.id, c.querySelector('.more-head h2').textContent, (c.querySelector('.more-aside') || {}).textContent || ''])"),
                          [["fixos-rec", "Recebimentos", "R$ 5.000 por mês"], ["fixos", "Gastos", "R$ 1.300 por mês"], ["fixos-ano", "Uma vez por ano", ""]])
-        self.assertEqual(self.account("#app .mais-painel .painel-lead"), 0, "sem a frase de cima")
-        self.assertIn("Todo dia 15 · Banco Azul · Ana · cartão", self.row("#fixos .banco-row", "Internet"))
-        self.assertIn("Todo ano, 1 de fevereiro", self.row("#fixos-ano .banco-row", "IPTU"))
-        self.assertIsNone(self.row("#app .banco-row", "Academia"), "parou em outubro: sai da lista")
+        self.assertEqual(self.account("#app .more-panel .panel-intro"), 0, "sem a frase de cima")
+        self.assertIn("Todo dia 15 · Banco Azul · Ana · cartão", self.row("#fixos .bank-row", "Internet"))
+        self.assertIn("Todo ano, 1 de fevereiro", self.row("#fixos-ano .bank-row", "IPTU"))
+        self.assertIsNone(self.row("#app .bank-row", "Academia"), "parou em outubro: sai da lista")
         self.assertEqual(self.text('#fixos-ano [data-a="recolher"]'), "Encerrados (1)")
         self.click('#fixos-ano [data-a="recolher"]')
-        self.assertIn("até out/26", self.row('#fixos-ano [data-rec="fixos-encerrados"] .banco-row', "Academia"))
+        self.assertIn("até out/26", self.row('#fixos-ano [data-rec="fixos-encerrados"] .bank-row', "Academia"))
         self.click('#fixos-ano [data-a="recolher"]')
-        self.assertEqual(self.account('#fixos-ano [data-rec="fixos-encerrados"] .banco-row'), 0, "fecha de novo")
+        self.assertEqual(self.account('#fixos-ano [data-rec="fixos-encerrados"] .bank-row'), 0, "fecha de novo")
 
     def test_1_142_o_fixo_da_conta_de_luz_pela_projecao(self):
         """O fixo de R$ 0 ligado à Conta de luz vale o lançamento do mês (a projeção pelo consumo), no valor, nos Gastos e no total; sem «R$ -0 por
@@ -1031,13 +1031,13 @@ class TestMoreCash(MoreScreen):
                  "recorrencia": "r-luz", "competencia": "2026-11",
                  "obs": "Energia: 40,0 kWh até o dia 2 (R$ 12,51) · projeção do mês: 600,0 kWh (R$ 187,60)"}]
         self.open_box(base(lancamentos=entry, recorrencias=rec))
-        self.assertIn("R$ 188", self.row("#fixos .banco-row", "Luz"))
-        self.assertIn("projeção", self.row("#fixos .banco-row", "Luz"))
-        self.assertEqual(self.js("document.querySelector('#fixos .mais-aside').textContent"), "R$ 188 por mês")
+        self.assertIn("R$ 188", self.row("#fixos .bank-row", "Luz"))
+        self.assertIn("projeção", self.row("#fixos .bank-row", "Luz"))
+        self.assertEqual(self.js("document.querySelector('#fixos .more-aside').textContent"), "R$ 188 por mês")
         # sem o lançamento do mês com a energia: o valor padrão, e o que arredonda para zero sai sem o sinal
         self.open_box(base(recorrencias=rec))
-        self.assertIn("padrão", self.row("#fixos .banco-row", "Luz"))
-        self.assertEqual(self.js("document.querySelector('#fixos .mais-aside').textContent"), "R$ 0 por mês", "sem o «R$ -0»")
+        self.assertIn("padrão", self.row("#fixos .bank-row", "Luz"))
+        self.assertEqual(self.js("document.querySelector('#fixos .more-aside').textContent"), "R$ 0 por mês", "sem o «R$ -0»")
 
     def test_1_143_1_o_valor_da_luz_travado(self):
         """Com a Conta de luz ligada, o valor deste mês do fixo dela não se escreve até ser pago; marcado como pago, abre; A pagar de novo, volta o
@@ -1048,47 +1048,47 @@ class TestMoreCash(MoreScreen):
                  "obs": "Energia: 40,0 kWh até o dia 2 (R$ 12,51) · projeção do mês: 600,0 kWh (R$ 187,60)"}]
         self.addCleanup(lambda: self.js("(T.S.luzFixo = '', true)"))
         open_ = lambda lid: (self.js("(T.openEntry(a), true)", lid), self.wait())
-        lock = lambda: self.js("(e => e.readOnly)(document.querySelector('#lf-valor'))")
+        lock = lambda: self.js("(e => e.readOnly)(document.querySelector('#lf-value'))")
         # sem a Conta de luz ligada: o valor se escreve como sempre
         self.open_box(base(lancamentos=entry, recorrencias=rec))
         self.js("(T.S.luzFixo = '', true)")
         open_("l-luz")
         self.assertFalse(lock())
-        self.assertEqual(self.account(".folha .lf-luz"), 0)
+        self.assertEqual(self.account(".page-sheet .lf-power"), 0)
         self.js("(T.closeSheet(), true)")
         self.wait()
         # ligada: travado, com o porquê
         self.js("(T.S.luzFixo = 'r-luz', true)")
         open_("l-luz")
         self.assertTrue(lock())
-        self.assertEqual(self.account(".folha .pref.travado"), 1)
-        self.assertIn("Vem do consumo de energia", self.text(".folha .lf-luz .ajuda"))
-        self.assertEqual(self.js("document.querySelector('#lf-valor').value"), "187,60")
+        self.assertEqual(self.account(".page-sheet .prefix.is-locked"), 1)
+        self.assertIn("Vem do consumo de energia", self.text(".page-sheet .lf-power .help-text"))
+        self.assertEqual(self.js("document.querySelector('#lf-value').value"), "187,60")
         # Pago: abre para pôr o valor da conta; A pagar de novo: volta o do mês
-        self.click('.folha [data-a="lf-pago"][data-v="1"]')
+        self.click('.page-sheet [data-a="lf-pago"][data-v="1"]')
         self.assertFalse(lock())
-        self.type_in("#lf-valor", "21040")
+        self.type_in("#lf-value", "21040")
         self.assertEqual(self.js("T.LF.valor"), 210.4)
-        self.click('.folha [data-a="lf-pago"][data-v=""]')
+        self.click('.page-sheet [data-a="lf-pago"][data-v=""]')
         self.assertTrue(lock())
         self.assertEqual(self.js("T.LF.valor"), 187.6)
         # Todos os meses travado: o valor padrão do fixo fica, a projeção do mês também
-        self.click('.folha-pe [data-a="lf-salvar"][data-v="todos"]')
+        self.click('.dialog-footer [data-a="lf-salvar"][data-v="todos"]')
         d = self.data()
         self.assertEqual(next(r for r in d["recorrencias"] if r["id"] == "r-luz")["valor"], 0.3)
         self.assertEqual(next(x for x in d["lancamentos"] if x["id"] == "l-luz")["valor"], 187.6)
         # no começo do mês a projeção é zero: travado, salva mesmo assim (o consumo põe o valor depois)
         open_("l-luz")
         self.js("(T.LF.valor = 0, T.LF.descricao = 'Luz de casa', true)")
-        self.click('.folha-pe [data-a="lf-salvar"][data-v="este"]')
+        self.click('.dialog-footer [data-a="lf-salvar"][data-v="este"]')
         self.wait()
         self.assertEqual(self.js("JSON.stringify(T.LF.erros)"), "{}", "sem o Coloque o valor")
         self.assertEqual(next(x for x in self.data()["lancamentos"] if x["id"] == "l-luz")["descricao"], "Luz de casa")
         # pago com o valor da conta
         open_("l-luz")
-        self.click('.folha [data-a="lf-pago"][data-v="1"]')
-        self.type_in("#lf-valor", "19990")
-        self.click('.folha-pe [data-a="lf-salvar"][data-v="este"]')
+        self.click('.page-sheet [data-a="lf-pago"][data-v="1"]')
+        self.type_in("#lf-value", "19990")
+        self.click('.dialog-footer [data-a="lf-salvar"][data-v="este"]')
         x = next(x for x in self.data()["lancamentos"] if x["id"] == "l-luz")
         self.assertEqual((x["valor"], x["pago"]), (199.9, True))
         open_("l-luz")
@@ -1100,13 +1100,13 @@ class TestMoreCash(MoreScreen):
         self.wait()
         self.assertEqual(self.js("T.LF.competencia"), "2026-12")
         self.assertTrue(lock())
-        self.assertEqual(self.js("document.querySelector('#lf-valor').value"), "199,90", "a estimativa: o deste mês")
-        self.assertIn("quando o mês começar", self.text(".folha .lf-luz .ajuda"))
-        self.assertIn("O valor vem do consumo de energia.", self.text(".folha .aviso-fixo"))
-        self.assertNotIn("Valor de cada", self.text(".folha .aviso-fixo"))
-        self.click('.folha [data-a="lf-pago"][data-v="1"]')
+        self.assertEqual(self.js("document.querySelector('#lf-value').value"), "199,90", "a estimativa: o deste mês")
+        self.assertIn("quando o mês começar", self.text(".page-sheet .lf-power .help-text"))
+        self.assertIn("O valor vem do consumo de energia.", self.text(".page-sheet .notice-fixed"))
+        self.assertNotIn("Valor de cada", self.text(".page-sheet .notice-fixed"))
+        self.click('.page-sheet [data-a="lf-pago"][data-v="1"]')
         self.assertFalse(lock(), "pago, abre")
-        self.click('.folha [data-a="lf-pago"][data-v=""]')
+        self.click('.page-sheet [data-a="lf-pago"][data-v=""]')
         self.assertTrue(lock())
         self.assertEqual(self.js("T.LF.valor"), 199.9)
         self.js("(T.closeSheet(), true)")
@@ -1114,7 +1114,7 @@ class TestMoreCash(MoreScreen):
         # um mês que passou e ficou a pagar: travado também
         open_("v:r-luz:2026-10")
         self.assertTrue(lock())
-        self.assertIn("Vem do consumo de energia", self.text(".folha .lf-luz .ajuda"))
+        self.assertIn("Vem do consumo de energia", self.text(".page-sheet .lf-power .help-text"))
         self.js("(T.closeSheet(), true)")
         self.wait()
         # um recebimento com o mesmo fixo não é a conta de luz
@@ -1125,7 +1125,7 @@ class TestMoreCash(MoreScreen):
         self.click('#fixos [data-a="fixo"][data-id="r-alug"]')
         self.assertEqual(self.sheet(), "Despesa")
         self.assertEqual(self.js("[T.LF.competencia, T.LF.data, T.LF.valor]"), ["2026-12", "2026-12-10", 1200])
-        self.assertEqual([t.strip() for t in self.texts(".folha-pe .btn")], ["", "Salvar só este mês", "Salvar todos os meses"], "1.135.0: a lixeira na frente")
+        self.assertEqual([t.strip() for t in self.texts(".dialog-footer .btn")], ["", "Salvar só este mês", "Salvar todos os meses"], "1.135.0: a lixeira na frente")
 
 # ---------------------------------------------------------------------------------------------------------------
 class TestIntegrations(MoreScreen):
@@ -1154,38 +1154,38 @@ class TestIntegrations(MoreScreen):
         self.assertFalse(self.data()["ajustes"]["ia"])
         self.assertEqual(self.account("#app .sync"), 0, "1.111.0: sem a linha «IA desligada» embaixo do título")
         self.assertIn("A IA lê as faturas e os recibos, ouve você, conversa e atualiza os saldos e os preços das dicas.", self.text("#ia"))
-        self.assertEqual((self.account("#uso-ia"), self.account("#ia-ent")), (0, 0), "somem o Uso da IA e a escolha da IA")
+        self.assertEqual((self.account("#uso-ia"), self.account("#ai-incoming")), (0, 0), "somem o Uso da IA e a escolha da IA")
         self.go_to("caixa")
         self.click('#nav [data-a="novo"]')
         self.assertEqual(self.sheet(), "Nova despesa")
         self.assertEqual(self.account(".imp-tile"), 0, "sem Colar mensagem, Fatura e Digitalizar")
-        self.click('.folha-cab [data-a="fechar"]')
+        self.click('.dialog-header [data-a="fechar"]')
         self.go_to("inicio")
         self.click('#nav [data-a="novo"]')
-        self.assertFalse(self.visible('.escolhas [data-a="ia"]'), "Ler com IA some do Adicionar")
+        self.assertFalse(self.visible('.choices [data-a="ia"]'), "Ler com IA some do Adicionar")
 
     # ---- a Memória da IA: o cartão em Integrações, logo depois do IA; uma memória só, compartilhada por todos os apps
     def test_memoria_da_ia(self):
         self.open_()
         self.go_to_more("config", "integracoes")
-        self.pg.wait_for_selector("#memoria-ia .mem-lista .senha-l")
+        self.pg.wait_for_selector("#memoria-ia .mem-list .password-l")
         ids = self.js("[...document.querySelectorAll('#app section.card, #tela section.card, section.card')].map(s => s.id)")
         self.assertEqual(ids.index("memoria-ia"), ids.index("ia") + 1, ids)
         self.assertEqual(self.text("#memoria-ia h2"), "Memória da IA")
-        self.assertEqual(self.text("#memoria-ia .painel-lead"), "O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.")
-        self.assertEqual(self.js("[document.querySelectorAll('#memoria-ia .mais-head svg').length > 0, document.querySelectorAll('#memoria-ia .lbl svg').length, [...document.querySelectorAll('#memoria-ia .btn')].every(b => b.querySelector('svg'))]"), [True, 1, True])
-        self.assertEqual(self.js("[...document.querySelectorAll('#memoria-ia .senha-l')].map(l => l.querySelector('b').textContent)"), ["Padaria é sempre da categoria Alimentação"])
-        self.assertIn("GerencIA · Ana", self.text("#memoria-ia .senha-l small"))
+        self.assertEqual(self.text("#memoria-ia .panel-intro"), "O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.")
+        self.assertEqual(self.js("[document.querySelectorAll('#memoria-ia .more-head svg').length > 0, document.querySelectorAll('#memoria-ia .lbl svg').length, [...document.querySelectorAll('#memoria-ia .btn')].every(b => b.querySelector('svg'))]"), [True, 1, True])
+        self.assertEqual(self.js("[...document.querySelectorAll('#memoria-ia .password-l')].map(l => l.querySelector('b').textContent)"), ["Padaria é sempre da categoria Alimentação"])
+        self.assertIn("GerencIA · Ana", self.text("#memoria-ia .password-l small"))
         self.fill_in("#mem-texto", "A feira da casa é sempre no sábado de manhã, e o pão é o da padaria da esquina, nunca o do mercado")
         self.assertTrue(self.js("(() => { const t = document.querySelector('#mem-texto'); return t.scrollHeight <= t.clientHeight + 1 && t.offsetHeight > 60; })()"), "o campo cresce com o texto, sem rolagem dentro dele")
         self.fill_in("#mem-texto", "A feira é no sábado")
         self.click('#memoria-ia [data-a="mem-add"]')
-        self.pg.wait_for_function("document.querySelectorAll('#memoria-ia .senha-l').length === 2")
+        self.pg.wait_for_function("document.querySelectorAll('#memoria-ia .password-l').length === 2")
         self.assertEqual(self.pg.input_value("#mem-texto"), "", "o campo fica vazio para a próxima")
         self.click('#memoria-ia [data-a="mem-del"]')
-        self.pg.wait_for_function("document.querySelectorAll('#memoria-ia .senha-l').length === 1")
-        self.assertEqual(self.js("document.querySelector('#memoria-ia .senha-l b').textContent"), "A feira é no sábado")
-        box = self.js("[Math.round(document.querySelector('#mem-texto').getBoundingClientRect().height), Math.round(document.querySelector('.mem-salvar').getBoundingClientRect().height)]")
+        self.pg.wait_for_function("document.querySelectorAll('#memoria-ia .password-l').length === 1")
+        self.assertEqual(self.js("document.querySelector('#memoria-ia .password-l b').textContent"), "A feira é no sábado")
+        box = self.js("[Math.round(document.querySelector('#mem-texto').getBoundingClientRect().height), Math.round(document.querySelector('.mem-save').getBoundingClientRect().height)]")
         self.assertEqual(box[0], box[1], "o campo e o botão com a mesma altura")
         self.assertTrue(self.js("document.documentElement.scrollWidth <= window.innerWidth"), "nada passa da largura")
         # a memória é da IA: com Usar IA desligado, o cartão some
@@ -1194,7 +1194,7 @@ class TestIntegrations(MoreScreen):
 
     # ---- Senhas dos PDFs (as senhas ficam no servidor; a tela só vê o nome e o fim escondido)
     def passwords(self):
-        return self.js("[...document.querySelectorAll('#senhas-pdf .senha-l')].map(l => [l.querySelector('b').textContent, l.querySelector('small').textContent])")
+        return self.js("[...document.querySelectorAll('#senhas-pdf .password-l')].map(l => [l.querySelector('b').textContent, l.querySelector('small').textContent])")
 
     def dialog_closed(self):
         """Espera a janela fechar e o Voltar que ela deu no histórico chegar (antes dele, uma janela nova fecharia junto)."""
@@ -1206,19 +1206,19 @@ class TestIntegrations(MoreScreen):
         """Abre a Nova senha e espera o foco ir para o Nome (60 ms depois, no computador): um fill nesse meio-tempo
         escrevia a senha no Nome (o teste da senha que voltava «Nenhum» no GitHub)."""
         self.click('#senhas-pdf [data-a="senha-nova"]')
-        self.pg.wait_for_function("document.activeElement && document.activeElement.id === 'sn-nome'")
+        self.pg.wait_for_function("document.activeElement && document.activeElement.id === 'password-form-name'")
 
     def new_password(self, name, password):
         self.open_password()
-        self.fill_in("#sn-nome", name)
-        self.fill_in("#sn-senha", password)
-        self.click('#folhas [data-a="senha-salvar"]:not([data-mais])')
+        self.fill_in("#password-form-name", name)
+        self.fill_in("#password-form-value", password)
+        self.click('#sheets [data-a="senha-salvar"]:not([data-mais])')
         self.dialog_closed()
 
     def test_1_158_o_preco_a_cada_e_quem_recebe(self):
         """Com a IA, o Buscar o preço a cada (de início, Nunca) e, com ele, o Avisar no celular com o Quem recebe e o Testar."""
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
-        self.pg.wait_for_selector("#energia .en-cada")
+        self.pg.wait_for_selector("#energia .energy-every")
         self.did_load()
         self.assertEqual(self.texts('#energia [data-a="en-cada"]'), ["Nunca", "7 dias", "15 dias", "30 dias", "Outro"])
         self.assertEqual(self.texts('#energia [data-a="en-cada"].on'), ["Nunca"])
@@ -1228,7 +1228,7 @@ class TestIntegrations(MoreScreen):
         self.assertEqual(self.data()["ajustes"]["en_cada"], 15)
         self.assertEqual(self.pg.locator('#energia [data-k="en_aviso"]').get_attribute("aria-checked"), "false", "o aviso começa desligado")
         self.click('#energia [data-k="en_aviso"]')
-        self.pg.wait_for_selector('#energia .sub-op .sub-op .quem-p, #energia .sub-op .sub-op .nota')
+        self.pg.wait_for_selector('#energia .sub-op .sub-op .who-p, #energia .sub-op .sub-op .note-text')
         self.assertTrue(self.data()["ajustes"]["en_aviso"])
         self.assertEqual(self.account('#energia [data-a="aviso-testar"][data-v="energia"]'), 1, "o Testar manda o aviso da luz")
         self.click('#energia [data-a="en-cada"][data-v="0"]')
@@ -1236,7 +1236,7 @@ class TestIntegrations(MoreScreen):
         self.assertEqual(self.data()["ajustes"]["en_cada"], 0)
         self.open_(base(bancos=BANKS, ajustes={"ia": False}), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
         self.pg.wait_for_selector("#energia #en-preco")
-        self.assertEqual(self.account("#energia .en-cada"), 0, "sem a IA, a busca não existe")
+        self.assertEqual(self.account("#energia .energy-every"), 0, "sem a IA, a busca não existe")
 
     def test_1_164_procurar_os_beneficios_sozinho(self):
         """Em Opções › Benefícios, o Procurar sozinho (de início, desligado); ligado, o Horário, o A cada (7, 15 ou 30 dias) e Quem recebe, num
@@ -1274,9 +1274,9 @@ class TestIntegrations(MoreScreen):
         self.assertEqual(self.pg.locator('#op-caixa [data-k="conta_aviso"]').get_attribute("aria-checked"), "false", "de início, desligado")
         self.assertEqual(self.account('#op-caixa [data-a="aviso-hora"], #op-caixa [data-a="aviso-pessoa"]'), 0)
         self.click('#op-caixa [data-k="conta_aviso"]')
-        self.pg.wait_for_selector('#op-caixa .quem-p.on')
+        self.pg.wait_for_selector('#op-caixa .who-p.on')
         self.assertEqual(aj("conta_aviso", "conta_aviso_para", "conta_aviso_hora", "conta_aviso_dias"), [True, ["person.ana"], "09:00", 1], "começa com quem está usando")
-        self.assertEqual(self.texts('#op-caixa .sub-box .lbl, #op-caixa .sub-box .campo > label'), ["Horário", "Quantos dias antes", "Quem recebe"])
+        self.assertEqual(self.texts('#op-caixa .sub-box .lbl, #op-caixa .sub-box .form-field > label'), ["Horário", "Quantos dias antes", "Quem recebe"])
         # o horário
         self.assertEqual(self.texts('#op-caixa [data-a="aviso-hora"]'), ["08:00", "09:00", "12:00", "18:00", "Outro"])
         self.assertEqual((on("aviso-hora"), self.account('#op-caixa select[data-aviso-hora]')), (["09:00"], 0))
@@ -1300,7 +1300,7 @@ class TestIntegrations(MoreScreen):
         self.wait_for_notice("No dia")
         self.click('#op-caixa [data-a="conta-dias"]:last-child')
         field = self.pg.locator('#op-caixa [data-outro-dias]')
-        self.assertEqual((on("conta-dias"), field.input_value(), field.get_attribute("aria-label"), self.text('#op-caixa .outro-n')), (["Outro"], "10", "Quantos dias antes", "dias antes"))
+        self.assertEqual((on("conta-dias"), field.input_value(), field.get_attribute("aria-label"), self.text('#op-caixa .other-n')), (["Outro"], "10", "Quantos dias antes", "dias antes"))
         for v, stays, notice in (("31", 10, "Use de 1 a 30 dias."), ("0", 10, "Use de 1 a 30 dias."), ("7", 7, "7 dias antes"), ("1", 1, "1 dia antes")):
             with self.subTest(dias=v):
                 field.fill(v)
@@ -1322,9 +1322,9 @@ class TestIntegrations(MoreScreen):
         self.assertIn("Os investimentos que vencem: 7 dias antes e no dia, às 9h.", self.text("#op-invest"))
         self.assertEqual(self.account('#op-invest .sub-op'), 0, "de início, desligado")
         self.click('#op-invest [data-k="inv_aviso"]')
-        self.pg.wait_for_selector('#op-invest .quem-p.on')
+        self.pg.wait_for_selector('#op-invest .who-p.on')
         self.assertEqual([self.data()["ajustes"][k] for k in ("inv_aviso", "inv_aviso_para", "conta_aviso", "conta_aviso_para")], [True, ["person.ana"], False, []])
-        self.assertEqual(self.texts('#op-invest .sub-box .campo > label, #op-invest .sub-box .lbl'), ["Quem recebe"])
+        self.assertEqual(self.texts('#op-invest .sub-box .form-field > label, #op-invest .sub-box .lbl'), ["Quem recebe"])
         self.click('#op-invest [data-a="aviso-pessoa"][data-v="person.ana"]')
         self.assertEqual(self.data()["ajustes"]["inv_aviso_para"], [])
         self.assertEqual(self.account('#op-invest [data-a="aviso-testar"][data-v="investimentos"]'), 1)
@@ -1334,36 +1334,36 @@ class TestIntegrations(MoreScreen):
         até hoje e a projeção do mês."""
         recurring = {"id": "r-luz", "tipo": "despesa", "descricao": "Conta de luz", "valor": 200, "dia": 10, "inicio": "2026-01"}
         self.open_(base(bancos=BANKS, recorrencias=[recurring]), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
-        self.pg.wait_for_selector("#energia #en-fixo")
+        self.pg.wait_for_selector("#energia #energy-fixed")
         self.did_load()
         self.assertEqual(self.text("#energia h2"), "Conta de luz")
         self.assertEqual(self.pg.locator("#energia [data-a='en-ligar']").get_attribute("aria-checked"), "false")
         self.click('#energia [data-a="en-ligar"]')
         self.pg.wait_for_function("document.body.innerText.includes('Antes de ligar, escolha o fixo')")
-        self.pg.select_option("#en-fixo", "r-luz")
-        self.pg.wait_for_function("document.querySelector('#en-fixo').value === 'r-luz'")
-        self.pg.select_option("#en-sensor", "sensor.energia_da_casa")
-        self.pg.wait_for_function("document.querySelector('#en-sensor').value === 'sensor.energia_da_casa'")
+        self.pg.select_option("#energy-fixed", "r-luz")
+        self.pg.wait_for_function("document.querySelector('#energy-fixed').value === 'r-luz'")
+        self.pg.select_option("#energy-sensor", "sensor.energia_da_casa")
+        self.pg.wait_for_function("document.querySelector('#energy-sensor').value === 'sensor.energia_da_casa'")
         self.did_store()
-        self.assertEqual(self.account("#en-conta"), 0)
+        self.assertEqual(self.account("#energy-account"), 0)
         # com a IA, o preço vem da busca (e continua um campo que se pode mudar)
         self.click('#energia [data-a="en-buscar"]')
         self.pg.wait_for_function("document.body.innerText.includes('Diga a cidade')")
         self.pg.fill("#en-onde", "Cidade Exemplo, EX")
         self.click('#energia [data-a="en-buscar"]')
         self.pg.wait_for_function("document.querySelector('#en-preco').value === '0,98'")
-        self.assertIn("Distribuidora Exemplo · bandeira verde", self.text("#en-tarifa"))
+        self.assertIn("Distribuidora Exemplo · bandeira verde", self.text("#energy-tariff"))
         self.pg.fill("#en-extra", "20")
         self.pg.dispatch_event("#en-extra", "change")
         self.did_store()  # o campo é guardado 250 ms depois e a tela é redesenhada: só então o toque no Ligar
         self.click('#energia [data-a="en-ligar"]')
-        self.pg.wait_for_selector("#en-conta", timeout=15000)
+        self.pg.wait_for_selector("#energy-account", timeout=15000)
         self.assertEqual(self.pg.locator("#energia [data-a='en-ligar']").get_attribute("aria-checked"), "true")
-        labels = self.js("[...document.querySelectorAll('#en-conta span')].map(x => x.textContent.replace(/ \\(dia \\d+\\)/, ''))")
+        labels = self.js("[...document.querySelectorAll('#energy-account span')].map(x => x.textContent.replace(/ \\(dia \\d+\\)/, ''))")
         self.assertEqual(labels, ["Até hoje", "Projeção do mês"], "os dois à vista")
-        self.assertEqual(self.text("#en-atual").replace("\xa0", " "), "R$ 141,12")
-        self.assertRegex(self.text("#en-proj").replace("\xa0", " "), r"^R\$ [\d.]+,\d\d$")
-        speakers = [self.pg.locator(f"#en-conta > div:nth-child({i})").bounding_box() for i in (1, 2)]
+        self.assertEqual(self.text("#energy-current").replace("\xa0", " "), "R$ 141,12")
+        self.assertRegex(self.text("#energy-proj").replace("\xa0", " "), r"^R\$ [\d.]+,\d\d$")
+        speakers = [self.pg.locator(f"#energy-account > div:nth-child({i})").bounding_box() for i in (1, 2)]
         self.assertEqual(round(speakers[0]["width"]), round(speakers[1]["width"]))
         self.assertEqual(round(self.pg.locator('#energia [data-a="en-atualizar"]').bounding_box()["height"]), 50)
         self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"))
@@ -1380,21 +1380,21 @@ class TestIntegrations(MoreScreen):
         """O Fixo (a conta de luz) lista os fixos de agora: um fixo criado com as Configurações já abertas aparece, pelo nome; uma receita e um que
         acabou, não."""
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
-        self.pg.wait_for_selector("#energia #en-fixo")
+        self.pg.wait_for_selector("#energia #energy-fixed")
         self.did_load()
-        self.assertEqual(self.js("[...document.querySelectorAll('#en-fixo option')].map(o => o.textContent)"), ["Escolha"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#energy-fixed option')].map(o => o.textContent)"), ["Escolha"])
         new_ones = [{"id": "r-luz", "tipo": "despesa", "descricao": "Luz Exemplo", "valor": 0.01, "dia": 10, "inicio": "2026-01"},
                  {"id": "r-agua", "tipo": "despesa", "descricao": "Água", "valor": 80, "dia": 5, "inicio": "2026-01"},
                  {"id": "r-sal", "tipo": "receita", "descricao": "Salário", "valor": 5000, "dia": 5, "inicio": "2026-01"},
                  {"id": "r-velho", "tipo": "despesa", "descricao": "Aluguel antigo", "valor": 900, "dia": 1, "inicio": "2000-01", "fim": "2001-01"}]
         self.js("T.persist(d => { d.recorrencias.push(...a); })", new_ones)
         self.wait()
-        self.assertEqual(self.js("[...document.querySelectorAll('#en-fixo option')].map(o => o.textContent)"), ["Escolha", "Água", "Luz Exemplo"])
-        self.pg.select_option("#en-fixo", "r-luz")
+        self.assertEqual(self.js("[...document.querySelectorAll('#energy-fixed option')].map(o => o.textContent)"), ["Escolha", "Água", "Luz Exemplo"])
+        self.pg.select_option("#energy-fixed", "r-luz")
         # o campo é guardado 250 ms depois e a tela redesenhada: espera aqui, para não cair no meio do teste seguinte
         self.pg.wait_for_function("window.GERENCIA_TESTE.S.energia && window.GERENCIA_TESTE.S.energia.fixo === 'r-luz'")
         self.did_store()
-        self.assertEqual(self.pg.locator("#en-fixo").input_value(), "r-luz")
+        self.assertEqual(self.pg.locator("#energy-fixed").input_value(), "r-luz")
 
     def test_1_99_cotacoes_da_b3(self):
         """O cartão Cotações da B3: a chave da brapi (só o fim volta), o Atualizar agora e o Tirar a chave; vale sem a IA."""
@@ -1403,7 +1403,7 @@ class TestIntegrations(MoreScreen):
         self.pg.wait_for_selector("#cotacoes #brapi-token")
         self.did_load()
         self.assertEqual(self.text("#cotacoes h2"), "Cotações da B3")
-        self.assertEqual(self.pg.get_attribute("#cotacoes .painel-lead a", "href"), "https://brapi.dev")
+        self.assertEqual(self.pg.get_attribute("#cotacoes .panel-intro a", "href"), "https://brapi.dev")
         self.click('#cotacoes [data-a="cot-salvar"]')
         # o aviso some em 3,2 s: com a máquina ocupada, o texto do aviso (que fica até o próximo) é o que vale
         self.pg.wait_for_function("(document.querySelector('#toast') || {}).textContent?.includes('Cole a chave da brapi')")
@@ -1411,13 +1411,13 @@ class TestIntegrations(MoreScreen):
         self.js("(T.render(), true)")  # Outro cartão que termina de carregar redesenha a tela; a chave colada fica
         self.assertEqual(self.pg.locator("#brapi-token").input_value(), "chave-de-teste-abcd")
         self.click('#cotacoes [data-a="cot-salvar"]')
-        self.pg.wait_for_selector("#cot-status")
-        self.assertEqual(self.text("#cot-status"), "Chave ••••abcd · 1 investimento com código · toque em Atualizar agora")
+        self.pg.wait_for_selector("#quotes-status")
+        self.assertEqual(self.text("#quotes-status"), "Chave ••••abcd · 1 investimento com código · toque em Atualizar agora")
         self.assertNotIn("chave-de-teste", self.pg.inner_text("#cotacoes"))
         speakers = [self.pg.locator(f'#cotacoes [data-a="{a}"]').bounding_box() for a in ("cot-atualizar", "cot-apagar")]
         self.assertEqual((round(speakers[0]["height"]), round(speakers[0]["width"])), (round(speakers[1]["height"]), round(speakers[1]["width"])))
         self.click('#cotacoes [data-a="cot-atualizar"]')
-        self.pg.wait_for_function("document.querySelector('#cot-status').textContent.includes('atualizado em')")
+        self.pg.wait_for_function("document.querySelector('#quotes-status').textContent.includes('atualizado em')")
         self.click('#cotacoes [data-a="cot-apagar"]')
         self.pg.wait_for_selector("#cotacoes #brapi-token")
         self.did_load()
@@ -1425,9 +1425,9 @@ class TestIntegrations(MoreScreen):
 
     def test_senhas_dos_pdfs_comeca_vazio_e_some_sem_ia(self):
         self.open_int()
-        self.pg.wait_for_selector("#senhas-pdf .nota")
+        self.pg.wait_for_selector("#senhas-pdf .note-text")
         self.assertEqual(self.text("#senhas-pdf h2"), "Senhas dos PDFs")
-        self.assertEqual(self.text("#senhas-pdf .nota"), "Nenhuma senha cadastrada.")
+        self.assertEqual(self.text("#senhas-pdf .note-text"), "Nenhuma senha cadastrada.")
         self.assertEqual(self.account('#senhas-pdf [data-a="senha-nova"]'), 1)
         self.open_(base(bancos=BANKS, ajustes={"ia": False}), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
         self.assertEqual(self.account("#senhas-pdf"), 0, "sem a IA, as senhas não servem para nada")
@@ -1435,73 +1435,73 @@ class TestIntegrations(MoreScreen):
     def test_1_127_1_a_senha_fecha_e_o_nome_nao(self):
         self.open_int()
         self.open_password()
-        self.assertEqual(self.account('.folha .campo:has(#sn-nome).dobra-c'), 0, "o nome do que se cria não fecha")
-        self.fill_in("#sn-senha", "12345")
-        self.click('.folha .campo:has(#sn-senha) > label')
-        self.assertEqual(self.account('.folha .campo:has(#sn-senha).shut'), 1)
-        self.assertEqual(self.text('.folha .campo:has(#sn-senha) > label .fl-val'), "· ••••", "a senha nunca aparece")
+        self.assertEqual(self.account('.page-sheet .form-field:has(#password-form-name).fold-c'), 0, "o nome do que se cria não fecha")
+        self.fill_in("#password-form-value", "12345")
+        self.click('.page-sheet .form-field:has(#password-form-value) > label')
+        self.assertEqual(self.account('.page-sheet .form-field:has(#password-form-value).shut'), 1)
+        self.assertEqual(self.text('.page-sheet .form-field:has(#password-form-value) > label .fl-val'), "· ••••", "a senha nunca aparece")
         # Com um campo só, o botão aparece
-        self.assertEqual(self.js("[...document.querySelectorAll('.folha .dobrar-tudo')].filter(b => b.offsetParent).map(b => b.getAttribute('aria-label') || b.textContent.trim())"),
+        self.assertEqual(self.js("[...document.querySelectorAll('.page-sheet .fold-all-button')].filter(b => b.offsetParent).map(b => b.getAttribute('aria-label') || b.textContent.trim())"),
                          ["Abrir tudo"], "um campo só, fechado: o Abrir tudo")
-        self.click('.folha .campo:has(#sn-senha) > label')  # aberto de novo (o aparelho lembra, e os outros testes escrevem nele)
-        self.assertEqual(self.account('.folha .campo:has(#sn-senha).shut'), 0)
+        self.click('.page-sheet .form-field:has(#password-form-value) > label')  # aberto de novo (o aparelho lembra, e os outros testes escrevem nele)
+        self.assertEqual(self.account('.page-sheet .form-field:has(#password-form-value).shut'), 0)
 
     def test_cadastrar_senha_mostra_so_o_fim(self):
         self.open_int()
         self.open_password()
         self.assertEqual(self.sheet(), "Nova senha")
-        self.pg.wait_for_function("document.activeElement && document.activeElement.id === 'sn-nome'")
-        self.fill_in("#sn-nome", "CPF da Ana")
-        self.fill_in("#sn-senha", "12345")
-        self.click('#folhas [data-a="senha-salvar"]:not([data-mais])')
+        self.pg.wait_for_function("document.activeElement && document.activeElement.id === 'password-form-name'")
+        self.fill_in("#password-form-name", "CPF da Ana")
+        self.fill_in("#password-form-value", "12345")
+        self.click('#sheets [data-a="senha-salvar"]:not([data-mais])')
         self.dialog_closed()
         self.assertEqual(self.wait_for_notice("Senha guardada"), "Senha guardada")
         self.assertEqual(self.passwords(), [["CPF da Ana", "••••45"]])
         self.assertNotIn("12345", self.js("document.body.innerHTML"), "a senha nunca vai para a tela")
         self.new_password("Beto", "987")
         self.assertEqual(self.passwords(), [["CPF da Ana", "••••45"], ["Beto", "••••"]], "curta: nada à mostra")
-        self.assertEqual(self.clipped("#senhas-pdf .senha-l b"), [])
+        self.assertEqual(self.clipped("#senhas-pdf .password-l b"), [])
 
     def test_1_163_adicionar_e_abrir_outro_na_nova_senha(self):
         """A Nova senha guarda e fica aberta, limpa, sem entrada nova no histórico; o Adicionar verde depois fecha."""
         self.open_int()
         self.open_password()
-        self.assertEqual(self.texts('#folhas .folha-pe .btn'), ["Adicionar e abrir outro", "Adicionar"])
+        self.assertEqual(self.texts('#sheets .dialog-footer .btn'), ["Adicionar e abrir outro", "Adicionar"])
         h = self.js("history.length")
-        self.fill_in("#sn-nome", "CPF da Ana")
-        self.fill_in("#sn-senha", "12345")
-        self.click('#folhas [data-a="senha-salvar"][data-mais]')
+        self.fill_in("#password-form-name", "CPF da Ana")
+        self.fill_in("#password-form-value", "12345")
+        self.click('#sheets [data-a="senha-salvar"][data-mais]')
         self.assertEqual(self.wait_for_notice("Adicionado. Pode adicionar o próximo."), "Adicionado. Pode adicionar o próximo.")
-        self.assertEqual((self.sheet(), self.pg.input_value("#sn-nome"), self.pg.input_value("#sn-senha"), self.js("history.length")),
+        self.assertEqual((self.sheet(), self.pg.input_value("#password-form-name"), self.pg.input_value("#password-form-value"), self.js("history.length")),
                          ("Nova senha", "", "", h), "a janela fica, limpa, sem entrada a mais")
         self.assertEqual(self.passwords(), [["CPF da Ana", "••••45"]])
-        self.fill_in("#sn-nome", "Beto")
-        self.fill_in("#sn-senha", "98765")
-        self.click('#folhas [data-a="senha-salvar"]:not([data-mais])')
+        self.fill_in("#password-form-name", "Beto")
+        self.fill_in("#password-form-value", "98765")
+        self.click('#sheets [data-a="senha-salvar"]:not([data-mais])')
         self.dialog_closed()
         self.assertEqual(self.passwords(), [["CPF da Ana", "••••45"], ["Beto", "••••65"]])
 
     def test_sem_senha_nao_salva_e_o_aviso_sai_ao_digitar(self):
         self.open_int()
         self.open_password()
-        self.fill_in("#sn-nome", "CPF da Ana")
-        self.click('#folhas [data-a="senha-salvar"]:not([data-mais])')
-        self.assertEqual(self.text("#folhas .msg-erro"), "Digite a senha.")
+        self.fill_in("#password-form-name", "CPF da Ana")
+        self.click('#sheets [data-a="senha-salvar"]:not([data-mais])')
+        self.assertEqual(self.text("#sheets .msg-error"), "Digite a senha.")
         self.assertEqual(self.sheet(), "Nova senha", "continua aberta")
-        self.assertEqual(self.pg.input_value("#sn-nome"), "CPF da Ana", "o nome não se perde")
-        self.type_in("#sn-senha", "1")
-        self.assertEqual(self.account("#folhas .msg-erro"), 0, "ao digitar, o aviso sai")
-        self.assertEqual(self.js("document.activeElement.id"), "sn-senha", "sem perder o cursor")
+        self.assertEqual(self.pg.input_value("#password-form-name"), "CPF da Ana", "o nome não se perde")
+        self.type_in("#password-form-value", "1")
+        self.assertEqual(self.account("#sheets .msg-error"), 0, "ao digitar, o aviso sai")
+        self.assertEqual(self.js("document.activeElement.id"), "password-form-value", "sem perder o cursor")
         self.assertEqual(self.passwords(), [])
 
     def test_erro_do_servidor_aparece_na_janela(self):
         self.open_int()
         self.replace_api("passwordNew", "async () => { throw new Error('Já são 20 senhas. Apague uma antes.'); }")
         self.open_password()
-        self.fill_in("#sn-senha", "12345")
-        self.click('#folhas [data-a="senha-salvar"]:not([data-mais])')
-        self.pg.wait_for_selector("#folhas .msg-erro")
-        self.assertEqual(self.text("#folhas .msg-erro"), "Já são 20 senhas. Apague uma antes.")
+        self.fill_in("#password-form-value", "12345")
+        self.click('#sheets [data-a="senha-salvar"]:not([data-mais])')
+        self.pg.wait_for_selector("#sheets .msg-error")
+        self.assertEqual(self.text("#sheets .msg-error"), "Já são 20 senhas. Apague uma antes.")
 
     def test_apagar_senha(self):
         self.open_int()
@@ -1515,18 +1515,18 @@ class TestIntegrations(MoreScreen):
     def test_voltar_do_celular_fecha_a_nova_senha_e_fica_nas_integracoes(self):
         self.open_int()
         self.open_password()
-        self.fill_in("#sn-senha", "12345")
+        self.fill_in("#password-form-value", "12345")
         self.go_back()
         # Mudou, o Voltar pergunta antes, e a janela fica
-        self.assertEqual(self.js("document.querySelectorAll('.sair-fundo').length"), 1, "Salvar as mudanças?")
+        self.assertEqual(self.js("document.querySelectorAll('.leave-backdrop').length"), 1, "Salvar as mudanças?")
         self.assertEqual(self.levels_list(), 1, "a janela continua aberta")
         # O Voltar de novo, com a pergunta aberta, fecha a janela sem salvar
         self.go_back()
-        self.assertEqual((self.js("document.querySelectorAll('.sair-fundo').length"), self.levels_list()), (0, 0), "o Voltar de novo fecha a janela")
+        self.assertEqual((self.js("document.querySelectorAll('.leave-backdrop').length"), self.levels_list()), (0, 0), "o Voltar de novo fecha a janela")
         # o X com mudança também pergunta; o Descartar fecha sem salvar
         self.open_password()
-        self.fill_in("#sn-senha", "12345")
-        self.click('.folha-cab [data-a="fechar"]')
+        self.fill_in("#password-form-value", "12345")
+        self.click('.dialog-header [data-a="fechar"]')
         self.click('[data-a="sair-descartar"]')
         self.assertEqual(self.levels_list(), 0, "Descartar fecha a janela")
         self.assertEqual((self.js("T.S.ui.maisTela"), self.js("T.S.ui.maisAba")), ("config", "integracoes"), "continua nas Integrações")
@@ -1537,18 +1537,18 @@ class TestIntegrations(MoreScreen):
         faz nada; o Salvar dela toca no Salvar da janela."""
         self.open_int()
         self.open_password()
-        self.fill_in("#sn-senha", "12345")
-        self.click('.folha-cab [data-a="fechar"]')
-        self.pg.locator(".sair-caixa h3, .sair-caixa").first.click(position={"x": 5, "y": 5})
+        self.fill_in("#password-form-value", "12345")
+        self.click('.dialog-header [data-a="fechar"]')
+        self.pg.locator(".leave-box h3, .leave-box").first.click(position={"x": 5, "y": 5})
         self.wait()
-        self.assertEqual(self.account(".sair-fundo"), 1, "um toque dentro da caixa não fecha a pergunta")
+        self.assertEqual(self.account(".leave-backdrop"), 1, "um toque dentro da caixa não fecha a pergunta")
         self.pg.mouse.click(5, 5)  # fora da pergunta
         self.wait()
-        self.assertEqual((self.account(".sair-fundo"), self.levels_list()), (0, 1), "continua editando, com a janela aberta")
-        self.assertEqual(self.pg.input_value("#sn-senha"), "12345")
-        self.click('.folha-cab [data-a="fechar"]')
+        self.assertEqual((self.account(".leave-backdrop"), self.levels_list()), (0, 1), "continua editando, com a janela aberta")
+        self.assertEqual(self.pg.input_value("#password-form-value"), "12345")
+        self.click('.dialog-header [data-a="fechar"]')
         self.click('[data-a="sair-salvar"]')
-        self.pg.wait_for_function("document.querySelectorAll('#senhas-pdf .senha-l').length === 1")
+        self.pg.wait_for_function("document.querySelectorAll('#senhas-pdf .password-l').length === 1")
         self.assertEqual(self.levels_list(), 0)
 
     # ---- CorrerIA (WhatsApp, Claude e Gemini leem e gravam pelas ferramentas)
@@ -1556,7 +1556,7 @@ class TestIntegrations(MoreScreen):
         self.open_int()
         self.assertEqual(self.text("#correria h2"), "CorrerIA")
         self.assertIn("Veja e mude as finanças pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.", self.text("#correria"))
-        self.assertEqual(self.account("#correria .painel-lead"), 0, "sem o texto de cima (T7)")
+        self.assertEqual(self.account("#correria .panel-intro"), 0, "sem o texto de cima (T7)")
         self.assertEqual(self.account("#correria .status"), 0)
         self.click('#correria [data-a="ajuste"][data-k="correria"]')
         self.assertTrue(self.data()["ajustes"]["correria"])
@@ -1577,22 +1577,22 @@ class TestIntegrations(MoreScreen):
         self.open_(base(bancos=BANKS, investimentos=[INV_CDB]))
         self.addCleanup(lambda: self.js("(T.S.voz = null, true)"))
         self.js("(T.S.voz = { pronta: true, nome: 'Fala de teste', opcoes: [] }, T.render(), true)")
-        self.assertGreater(self.account('.cab [data-a="falar"]'), 0, "o microfone no alto")
+        self.assertGreater(self.account('.header [data-a="falar"]'), 0, "o microfone no alto")
         self.open_(base(bancos=BANKS, investimentos=[INV_CDB], ajustes={"ia": False}))
         self.assertEqual(self.account('[data-a="falar"]'), 0)
 
     def test_uso_da_ia_com_hoje_7_dias_e_o_mes(self):
         self.js("(T.S.usoSel = null, true)")
         self.open_int()
-        self.pg.wait_for_selector("#uso-ia .uso-tile")
-        tiles = self.js("[...document.querySelectorAll('#uso-ia .uso-tile')].map(t => [t.querySelector('.uk').textContent, t.querySelector('.v').textContent])")
+        self.pg.wait_for_selector("#uso-ia .usage-tile")
+        tiles = self.js("[...document.querySelectorAll('#uso-ia .usage-tile')].map(t => [t.querySelector('.uk').textContent, t.querySelector('.v').textContent])")
         self.assertEqual(tiles, [["Hoje", "5"], ["7 dias", "16"], ["Este mês", "38"]])
-        self.assertEqual(self.account("#uso-ia .uso-bar"), 7, "uma barra por dia")
-        self.assertEqual(self.account("#uso-ia .uso-cap"), 0, "o de hoje já está no quadrinho Hoje")
-        self.click("#uso-ia .uso-bar", 3)
-        self.assertEqual(self.js("document.querySelector('#uso-ia .uso-cap').textContent"), "Sex, 30/10: 2 pedidos, 1 com erro.", "tocar num dia mostra o dele")
+        self.assertEqual(self.account("#uso-ia .usage-bar"), 7, "uma barra por dia")
+        self.assertEqual(self.account("#uso-ia .usage-cap"), 0, "o de hoje já está no quadrinho Hoje")
+        self.click("#uso-ia .usage-bar", 3)
+        self.assertEqual(self.js("document.querySelector('#uso-ia .usage-cap').textContent"), "Sex, 30/10: 2 pedidos, 1 com erro.", "tocar num dia mostra o dele")
         # a chamada com erro diz o motivo, embaixo dela
-        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .uso-ult li')].map(li => (li.querySelector('.uso-motivo') || {}).textContent || '')"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#uso-ia .usage-last li')].map(li => (li.querySelector('.usage-reason') || {}).textContent || '')"),
                          ["", "", "", "", "O Home Assistant recusou o pedido: 429 Too Many Requests: limite de uso atingido"])
 
     ALL_SENSORS = "[...document.querySelectorAll('#sensores > .sub-op > .sub-box.sensor-list .sensor-row code')].map(c => c.textContent)"
@@ -1600,7 +1600,7 @@ class TestIntegrations(MoreScreen):
     def test_ligar_os_sensores(self):
         self.open_int()
         self.assertIn("O que o GerencIA acompanha aparece no Home Assistant, para usar em painéis e automações.", self.text("#sensores"))
-        self.assertEqual(self.account("#sensores .painel-lead"), 0, "sem o texto de cima (T6)")
+        self.assertEqual(self.account("#sensores .panel-intro"), 0, "sem o texto de cima (T6)")
         self.assertEqual(self.js(self.ALL_SENSORS), [], "desligados: sem a lista")
         self.click('#sensores [data-a="ajuste"][data-k="sensores"]')
         self.assertTrue(self.data()["ajustes"]["sensores"])
@@ -1684,7 +1684,7 @@ class TestIntegrations(MoreScreen):
         self.assertIn("R$ 30.000 em 12 itens do InventarIA no patrimônio.", self.text("#bens"))
         self.assertTrue(self.visible('#bens [data-a="bens-atualizar"]'))
         self.go_to_more("config", "opcoes")
-        self.assertEqual(self.js("[...document.querySelectorAll('#perda-bens .bens-tx input')].map(i => [i.dataset.bensTaxa, i.value])"),
+        self.assertEqual(self.js("[...document.querySelectorAll('#perda-bens .assets-tx input')].map(i => [i.dataset.bensTaxa, i.value])"),
                          [["moveis", "10"], ["eletronicos", "20"]], "a perda por ano de cada categoria, da que vale mais para a que vale menos")
 
     def test_bens_desligado_some_da_carteira_e_da_perda_de_valor(self):
@@ -1694,7 +1694,7 @@ class TestIntegrations(MoreScreen):
         self.go_to_more("config", "opcoes")
         self.assertEqual(self.account("#perda-bens"), 0, "sem bens, sem a tabela de perda de valor")
         self.go_to("investimentos")
-        self.assertEqual(self.account(".inv-ro"), 0, "sem o cartão Bens da casa na Carteira")
+        self.assertEqual(self.account(".invest-ro"), 0, "sem o cartão Bens da casa na Carteira")
 
     def test_inventaria_fora_do_ar_oferece_tentar_de_novo(self):
         self.open_int(assets={"ok": False, "motivo": "O InventarIA não respondeu."})
@@ -1709,7 +1709,7 @@ class TestAppearanceAndData(MoreScreen):
     def test_tema_claro_e_escuro(self):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "aparencia"})
         self.assertIn("Cada aparelho guarda a sua escolha.", self.text("#tema"))
-        self.assertEqual(self.text("#cor .painel-lead"), "Vale para todos os aparelhos.", "1.82.0: os mesmos textos dos outros apps")
+        self.assertEqual(self.text("#cor .panel-intro"), "Vale para todos os aparelhos.", "1.82.0: os mesmos textos dos outros apps")
         self.click('[data-a="tema"][data-v="claro"]')
         self.assertEqual((self.js("document.documentElement.dataset.theme"), self.theme_here()), ("light", '"claro"'))
         self.assertEqual(self.js("document.querySelector('[data-a=\"tema\"][data-v=\"claro\"]').getAttribute('aria-checked')"), "true")
@@ -1755,7 +1755,7 @@ class TestAppearanceAndData(MoreScreen):
 
     def test_cor_do_dia_ligada_por_padrao(self):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "aparencia"})
-        self.assertEqual(self.row("#cor .linha-sw", "Cor do dia"), "Cor do dia Muda a cor do módulo todo dia.")
+        self.assertEqual(self.row("#cor .line-sw", "Cor do dia"), "Cor do dia Muda a cor do módulo todo dia.")
         self.assertEqual(self.day_color_key(), "true")
         self.assertEqual(self.accent_mark(), "#FFA23E", "02/11/2026: Laranja, no app todo")
         self.assertEqual(self.is_marked(), ["Laranja"], "a cor do dia é a marcada")
@@ -1833,7 +1833,7 @@ class TestAppearanceAndData(MoreScreen):
         """Criar backup e Ver backups lado a lado; a lista na janela Backups."""
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
         self.assertEqual(self.account("#backup .bk-row"), 0, "sem a lista no cartão")
-        speakers = self.js("[...document.querySelectorAll('#backup .bk-acoes .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.top), Math.round(r.width)]; })")
+        speakers = self.js("[...document.querySelectorAll('#backup .bk-actions .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.top), Math.round(r.width)]; })")
         self.assertEqual(([c[0] for c in speakers], speakers[0][1:]), (["Criar backup", "Ver backups"], speakers[1][1:]), "lado a lado, do mesmo tamanho")
         self.click('[data-a="ver-backups"]')
         self.assertEqual(self.sheet(), "Backups")
@@ -1852,7 +1852,7 @@ class TestAppearanceAndData(MoreScreen):
         self.assertEqual(self.sheet(), "Restaurar backup?")
         self.assertIn("gerencia-2026-11-02-2105.zip", self.sheet_text())
         self.assertIsNone(self.js("window.__restaurado || null"), "antes de confirmar, nada muda")
-        self.click('.folha-pe [data-a="confirmar"]')
+        self.click('.dialog-footer [data-a="confirmar"]')
         self.assertEqual(self.wait_for_notice("Backup"), "Backup restaurado")
         self.assertEqual(self.js("window.__restaurado"), "gerencia-2026-11-02-2105.zip")
         self.assertEqual([b["nome"] for b in self.data()["bancos"]], ["Banco Lilás"])
@@ -1861,10 +1861,10 @@ class TestAppearanceAndData(MoreScreen):
         self.open_(base(bancos=BANKS, investimentos=[INV_CDB]), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
         self.click('[data-a="versoes"]')
         self.assertEqual(self.sheet(), "Versões anteriores")
-        self.pg.wait_for_selector(".versao-row")
-        self.assertEqual(self.account(".versao-row"), 3, "as 3 mais recentes")
-        self.assertIn("1 investimento · R$ 10.000 · automática", self.text(".versao-row"))
-        self.click('.versao-row [data-a="restaurar"]')
+        self.pg.wait_for_selector(".version-row")
+        self.assertEqual(self.account(".version-row"), 3, "as 3 mais recentes")
+        self.assertIn("1 investimento · R$ 10.000 · automática", self.text(".version-row"))
+        self.click('.version-row [data-a="restaurar"]')
         self.assertEqual(self.sheet(), "Restaurar esta versão?")
 
     def test_apagar_tudo_pede_confirmacao_e_mantem_categorias_e_preferencias(self):
@@ -1877,7 +1877,7 @@ class TestAppearanceAndData(MoreScreen):
         self.assertIn(f"Saem {len(ENTRY_DATA)} lançamentos, {len(RECURRINGS)} fixos, 1 investimento e 2 bancos. Uma cópia fica em Versões anteriores.", self.sheet_text())
         # O pedido avisa o servidor (zerar), que guarda a cópia de antes na hora
         self.js("(() => { const s = T.api.save; window.__zerar = []; T.api.save = (c) => { window.__zerar.push(c.zerar === true); return s.call(T.api, c); }; })()")
-        self.click('.folha-pe [data-a="confirmar"]')
+        self.click('.dialog-footer [data-a="confirmar"]')
         d = self.data()
         self.assertEqual((d["bancos"], d["investimentos"], d["lancamentos"], d["recorrencias"]), ([], [], [], []))
         self.assertIn("c-viagens", [c["id"] for c in d["categorias"]], "as categorias continuam")
@@ -1896,24 +1896,24 @@ class TestTips(MoreScreen):
 
     def test_dica_de_plano_anual_aparece_no_inicio_com_a_economia_real(self):
         self.open_tips(base(bancos=BANKS, recorrencias=[SPOTIFY]))
-        card = self.row(".card.dicas", "Dicas")
+        card = self.row(".card.tips", "Dicas")
         self.assertIsNotNone(card, "o quadro de dicas aparece")
         self.assertIn("Spotify no plano anual R$ 239 por ano em vez de R$ 23,90 por mês, 2 meses grátis.", card)
         real = self.js("T.actualEconomia(23.9, 239)")
         self.assertGreater(real["real"], 10)
-        self.assertEqual(self.js("[...document.querySelector('.card.dicas .dica-v').childNodes].find(n => n.nodeType === 3 && n.data.trim()).textContent"), brl0(real["real"]),
+        self.assertEqual(self.js("[...document.querySelector('.card.tips .tip-v').childNodes].find(n => n.nodeType === 3 && n.data.trim()).textContent"), brl0(real["real"]),
                          "a economia real: o desconto menos o que o dinheiro renderia")
         self.assertIn(f"Você ganha {brl0(real['desconto'])} de desconto e deixa de ganhar {brl0(real['rende'])} de rendimento", card)
         self.assertIn("Preço conferido em spotify.com em 18/10/2026", card)
         # Mudar para anual e Agora não dividem a linha, do mesmo tamanho
-        ws = self.js("[...document.querySelectorAll('.card.dicas .dica-acoes .btn')].map((b) => Math.round(b.getBoundingClientRect().width))")
+        ws = self.js("[...document.querySelectorAll('.card.tips .tip-actions .btn')].map((b) => Math.round(b.getBoundingClientRect().width))")
         self.assertTrue(len(ws) == 2 and abs(ws[0] - ws[1]) <= 1, ws)
 
     def test_agora_nao_dispensa_a_dica(self):
         self.open_tips(base(bancos=BANKS, recorrencias=[SPOTIFY]))
         self.click(f'[data-a="dica-fora"][data-v="{SPOTIFY_HINT}"]')
         self.assertEqual(self.data()["ajustes"]["dicas_fora"], [SPOTIFY_HINT])
-        self.assertEqual(self.account(".card.dicas"), 0)
+        self.assertEqual(self.account(".card.tips"), 0)
         self.assertEqual(self.wait_for_notice("Dica"), "Dica dispensada")
 
     def test_mostrar_dispensadas_traz_a_dica_de_volta(self):
@@ -1923,15 +1923,15 @@ class TestTips(MoreScreen):
         self.assertEqual(self.data()["ajustes"]["dicas_fora"], [])
         self.assertEqual(self.wait_for_notice("Dicas"), "Dicas de volta")
         self.go_to("inicio")
-        self.assertIn("Spotify no plano anual", self.text(".card.dicas"))
+        self.assertIn("Spotify no plano anual", self.text(".card.tips"))
 
     def test_mudar_para_anual_abre_a_janela_com_o_preco_e_a_data(self):
         self.open_tips(base(bancos=BANKS, recorrencias=[SPOTIFY]))
         self.click(f'[data-a="dica-anual"][data-v="{SPOTIFY_HINT}"]')
         self.assertEqual(self.sheet(), "Spotify no plano anual")
-        self.assertEqual(self.pg.input_value("#da-valor"), "239,00", "o preço da página oficial")
+        self.assertEqual(self.pg.input_value("#da-value"), "239,00", "o preço da página oficial")
         self.assertEqual(self.pg.input_value("#da-data"), "2026-11-22", "a próxima cobrança, no dia 22")
-        self.assertIn("Você economiza", self.text("#da-eco"))
+        self.assertIn("Você economiza", self.text("#da-savings"))
 
     def test_confirmar_o_anual_para_o_mensal_e_cria_o_fixo_anual(self):
         self.open_tips(base(bancos=BANKS, recorrencias=[SPOTIFY]))
@@ -1946,32 +1946,32 @@ class TestTips(MoreScreen):
 
     def test_dica_de_categoria_acima_da_media(self):
         self.open_tips(base(lancamentos=RESTAURANTS), subscriptions=False)
-        card = self.row(".card.dicas", "Dicas")
+        card = self.row(".card.tips", "Dicas")
         self.assertIn("Restaurantes acima da média Em outubro foram R$ 900, R$ 450 a mais que a média de julho a setembro.", card)
-        self.assertEqual(self.js("[...document.querySelector('.card.dicas .dica-v').childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('')"), "+R$ 450")
+        self.assertEqual(self.js("[...document.querySelector('.card.tips .tip-v').childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('')"), "+R$ 450")
 
     def test_ver_categorias_e_agora_nao_da_dica_de_categoria(self):
         self.open_tips(base(lancamentos=RESTAURANTS), subscriptions=False)
-        self.click('.card.dicas [data-a="dica-cat"]')
+        self.click('.card.tips [data-a="dica-cat"]')
         # As Categorias com o período delas; outubro é o Mês passado
         self.assertEqual(self.js("[T.S.ui.tab, T.S.ui.cxModo, T.S.ui.catPer]"), ["caixa", "categorias", "passado"])
         self.assertIn("Gastos em outubro", self.screen(), "o Caixa por categoria de outubro")
         self.assertEqual(self.texts('#app [data-a="cat-per"].on'), ["Mês passado"])
         self.go_to("inicio")
-        self.click('.card.dicas [data-a="dica-fora"]')
+        self.click('.card.tips [data-a="dica-fora"]')
         self.assertEqual(self.wait_for_notice("Dica"), "Dica dispensada")
         self.assertEqual(self.data()["ajustes"]["dicas_fora"], ["cat:c-restaurantes:2026-10"])
-        self.assertEqual(self.account(".card.dicas"), 0, "sem outra dica, o cartão some")
+        self.assertEqual(self.account(".card.tips"), 0, "sem outra dica, o cartão some")
 
     def test_dicas_desligadas_nas_opcoes_somem_do_inicio(self):
         self.open_tips(base(bancos=BANKS, recorrencias=[SPOTIFY], lancamentos=RESTAURANTS, ajustes={"dicas": False}))
-        self.assertEqual(self.account(".card.dicas"), 0)
+        self.assertEqual(self.account(".card.tips"), 0)
 
     def test_com_a_ia_desligada_a_dica_de_categoria_continua(self):
         self.open_tips(base(lancamentos=RESTAURANTS, ajustes={"ia": False}), ui={"tab": "mais", "maisTela": "invest"}, subscriptions=False)
         self.assertIn("Com a IA desligada, os planos anuais não são conferidos.", self.text("#dicas"))
         self.go_to("inicio")
-        self.assertIn("Restaurantes acima da média", self.text(".card.dicas"), "não usa IA")
+        self.assertIn("Restaurantes acima da média", self.text(".card.tips"), "não usa IA")
 
     # (era bug: com a IA desligada a dica de plano anual continuava no Início)
     def test_com_a_ia_desligada_a_dica_de_plano_anual_some_do_inicio(self):
@@ -1985,7 +1985,7 @@ class TestTips(MoreScreen):
             with self.subTest(ia=ia):
                 self.open_(base(bancos=BANKS, recorrencias=[SPOTIFY], ajustes={"corrigir": True, "ia": ia}))
                 self.js("(T.S.dicas = a, T.render(), true)", verifying)
-                self.assertEqual(self.account(".card.dicas .dica-conf"), board)
+                self.assertEqual(self.account(".card.tips .tip-confirm"), board)
         self.assertNotIn("Conferindo", self.screen())
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -2058,11 +2058,11 @@ class TestThemedReport(MoreScreen):
             pg.set_viewport_size({"width": 390, "height": 844})
             pg.goto("file://" + file)
             self.assertFalse(pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), "nada sai da tela")
-            self.assertEqual(pg.inner_text(".inv td small"), "Tesouro · Corretora Norte")
-            self.assertFalse(pg.locator(".inv td:nth-child(2)").is_visible(), "a coluna Banco some no celular")
+            self.assertEqual(pg.inner_text(".invest td small"), "Tesouro · Corretora Norte")
+            self.assertFalse(pg.locator(".invest td:nth-child(2)").is_visible(), "a coluna Banco some no celular")
             pg.set_viewport_size({"width": 1100, "height": 800})
-            self.assertTrue(pg.locator(".inv td:nth-child(2)").is_visible(), "no computador, a coluna Banco volta")
-            self.assertEqual(pg.inner_text(".inv td small"), "Tesouro")
+            self.assertTrue(pg.locator(".invest td:nth-child(2)").is_visible(), "no computador, a coluna Banco volta")
+            self.assertEqual(pg.inner_text(".invest td small"), "Tesouro")
         finally:
             pg.close()
 
@@ -2083,24 +2083,24 @@ class TestThemedReport(MoreScreen):
             pg.set_viewport_size({"width": 390, "height": 844})
             pg.goto("file://" + file)
             self.assertFalse(pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"))
-            speakers = pg.evaluate("[...document.querySelectorAll('.barra a')].map(a => { const r = a.getBoundingClientRect(); return [a.textContent, Math.round(r.width), Math.round(r.top), Math.round(r.height)] })")
+            speakers = pg.evaluate("[...document.querySelectorAll('.meter-bar a')].map(a => { const r = a.getBoundingClientRect(); return [a.textContent, Math.round(r.width), Math.round(r.top), Math.round(r.height)] })")
             self.assertEqual([c[0] for c in speakers], ["Voltar", "Baixar PDF"])
             self.assertEqual(speakers[0][1:], speakers[1][1:], "mesmo tamanho e alinhados")
-            self.assertEqual(pg.evaluate("[...document.querySelectorAll('.barra a > svg.i, section > h2 .hic > svg.i')].length"), 2 + pg.evaluate("document.querySelectorAll('section > h2').length"), "1.72.0: Voltar, Baixar PDF e cada seção com o ícone")
+            self.assertEqual(pg.evaluate("[...document.querySelectorAll('.meter-bar a > svg.i, section > h2 .hic > svg.i')].length"), 2 + pg.evaluate("document.querySelectorAll('section > h2').length"), "1.72.0: Voltar, Baixar PDF e cada seção com o ícone")
             self.assertEqual(pg.locator("nav").count(), 0)
             self.assertEqual([h.split("\n")[0] for h in pg.locator("h2").all_inner_texts()], ["Seu dinheiro", "De Beto", "Por banco"])
-            self.assertEqual(spaces(pg.inner_text(".resumo")), "Patrimônio\nR$ 1.000,00\nDe terceiros\nR$ 1.218.500,00")
-            leeway = pg.evaluate("""[...document.querySelectorAll('.resumo > div')].map(c => { const r = document.createRange(); r.selectNodeContents(c.querySelector('b'));
+            self.assertEqual(spaces(pg.inner_text(".overview")), "Patrimônio\nR$ 1.000,00\nDe terceiros\nR$ 1.218.500,00")
+            leeway = pg.evaluate("""[...document.querySelectorAll('.overview > div')].map(c => { const r = document.createRange(); r.selectNodeContents(c.querySelector('b'));
               return Math.round(c.getBoundingClientRect().right - r.getBoundingClientRect().right); })""")
             self.assertGreaterEqual(min(leeway), 12, f"o número, mesmo de um milhão, dentro do cartão: {leeway}")
             # o cabeçalho dos relatórios dos apps: o ícone, o app, o título e a linha de baixo, sem nada cortado
-            self.assertEqual(pg.inner_text(".cab h1"), "Relatório")
-            self.assertEqual(pg.inner_text(".cab .app"), "GerencIA · finanças")
-            self.assertEqual(" ".join(pg.inner_text(".marca").split()), "CorrerIA Code DESENVOLVIMENTO DE SOFTWARES")
-            self.assertEqual(pg.evaluate("document.querySelector('main').lastElementChild.className"), "marca", "a marca é a última coisa")
-            self.assertNotEqual(pg.evaluate("getComputedStyle(document.querySelector('.marca .raio')).transform"), "none", "o raio inclinado, como no Sobre")
-            self.assertTrue(pg.inner_text(".cab p").startswith("2 investimentos · "))
-            box = pg.evaluate("(c => { const r = c.getBoundingClientRect(), i = c.querySelector('.ic').getBoundingClientRect(); return [r.left, r.right, i.width] })(document.querySelector('.cab'))")
+            self.assertEqual(pg.inner_text(".header h1"), "Relatório")
+            self.assertEqual(pg.inner_text(".header .app"), "GerencIA · finanças")
+            self.assertEqual(" ".join(pg.inner_text(".brand-mark").split()), "CorrerIA Code DESENVOLVIMENTO DE SOFTWARES")
+            self.assertEqual(pg.evaluate("document.querySelector('main').lastElementChild.className"), "brand-mark", "a marca é a última coisa")
+            self.assertNotEqual(pg.evaluate("getComputedStyle(document.querySelector('.brand-mark .bolt')).transform"), "none", "o raio inclinado, como no Sobre")
+            self.assertTrue(pg.inner_text(".header p").startswith("2 investimentos · "))
+            box = pg.evaluate("(c => { const r = c.getBoundingClientRect(), i = c.querySelector('.ic').getBoundingClientRect(); return [r.left, r.right, i.width] })(document.querySelector('.header'))")
             self.assertEqual(box[2], 52, "o ícone inteiro")
             self.assertLessEqual(box[1], 390 - 16 + 0.5, "o cabeçalho cabe na tela")
         finally:
@@ -2127,11 +2127,11 @@ class TestTipOptions(MoreScreen):
 
     def test_com_a_ia_e_as_dicas(self):
         self.open_options()
-        self.assertEqual(self.texts("#op-dicas .linha-sw b"), ["Conferir sozinho", "Avisar no celular"])
-        self.assertEqual(self.text("#op-dicas .linha-sw span"), "O GerencIA confere cada assinatura nova assim que você a põe.")
+        self.assertEqual(self.texts("#op-dicas .line-sw b"), ["Conferir sozinho", "Avisar no celular"])
+        self.assertEqual(self.text("#op-dicas .line-sw span"), "O GerencIA confere cada assinatura nova assim que você a põe.")
         self.assertEqual(self.texts("#op-dicas .op-freq button"), ["Toda semana", "A cada 15 dias", "Todo mês", "Outro"])
         self.assertEqual(self.texts("#op-dicas .op-freq button.on"), ["Todo mês"], "começa em todo mês (como antes)")
-        self.assertEqual(self.account("#op-dicas .quem-p"), 0, "o aviso começa desligado")
+        self.assertEqual(self.account("#op-dicas .who-p"), 0, "o aviso começa desligado")
 
     def test_some_sem_a_ia_ou_sem_as_dicas(self):
         for settings in ({"ia": False}, {"dicas": False}):
@@ -2143,7 +2143,7 @@ class TestTipOptions(MoreScreen):
         self.open_options()
         self.click('#op-dicas [data-k="dicas_auto"]')
         self.assertIs(self.data()["ajustes"]["dicas_auto"], False)
-        self.assertEqual(self.text("#op-dicas .linha-sw span"), "O GerencIA confere cada assinatura nova assim que você a põe.")
+        self.assertEqual(self.text("#op-dicas .line-sw span"), "O GerencIA confere cada assinatura nova assim que você a põe.")
         self.assertEqual(self.account("#op-dicas .op-freq"), 0)
 
     def test_de_quanto_em_quanto_tempo(self):
@@ -2162,23 +2162,23 @@ class TestTipOptions(MoreScreen):
     def test_avisar_comeca_com_quem_esta_usando(self):
         self.open_options()
         self.click('#op-dicas [data-k="dicas_aviso"]')
-        self.pg.wait_for_selector("#op-dicas .quem-p.on")
+        self.pg.wait_for_selector("#op-dicas .who-p.on")
         self.assertIs(self.data()["ajustes"]["dicas_aviso"], True)
         self.assertEqual(self.data()["ajustes"]["dicas_para"], ["person.ana"])
-        self.assertEqual(self.texts("#op-dicas .quem-p"), ["Ana", "Beto\nsem celular"])
-        self.assertEqual(self.texts("#op-dicas .quem-p.on"), ["Ana"])
-        self.assertEqual(self.texts("#op-dicas .linha-sw > div > span")[1], "Avisa quando aparece uma dica nova.")
+        self.assertEqual(self.texts("#op-dicas .who-p"), ["Ana", "Beto\nsem celular"])
+        self.assertEqual(self.texts("#op-dicas .who-p.on"), ["Ana"])
+        self.assertEqual(self.texts("#op-dicas .line-sw > div > span")[1], "Avisa quando aparece uma dica nova.")
 
     def test_quem_recebe(self):
         self.open_options({"dicas_aviso": True, "dicas_para": ["person.ana"]})
-        self.pg.wait_for_selector("#op-dicas .quem-p")
+        self.pg.wait_for_selector("#op-dicas .who-p")
         self.click('#op-dicas [data-a="aviso-pessoa"][data-v="person.beto"]')
         self.assertEqual(self.data()["ajustes"]["dicas_para"], ["person.ana", "person.beto"])
-        self.assertEqual(self.text("#op-dicas .nota"), "Sem celular para Beto: ligue o celular à pessoa no Home Assistant.")
+        self.assertEqual(self.text("#op-dicas .note-text"), "Sem celular para Beto: ligue o celular à pessoa no Home Assistant.")
         self.click('#op-dicas [data-a="aviso-pessoa"][data-v="person.ana"]')
         self.click('#op-dicas [data-a="aviso-pessoa"][data-v="person.beto"]')
         self.assertEqual(self.data()["ajustes"]["dicas_para"], [])
-        self.assertEqual(self.pg.locator("#op-dicas .nota").count(), 0, "ninguém escolhido: sem a frase óbvia")
+        self.assertEqual(self.pg.locator("#op-dicas .note-text").count(), 0, "ninguém escolhido: sem a frase óbvia")
 
     def test_testar_no_meu_celular(self):
         self.open_options({"dicas_aviso": True, "dicas_para": ["person.ana"]})
@@ -2211,11 +2211,11 @@ class TestTipOptions(MoreScreen):
     def test_testar_inativo_sem_celular(self):
         without = [dict(p, celular=False) for p in self.PEOPLE_LIST]
         self.open_options({"dicas_aviso": True, "dicas_para": ["person.ana"]}, people_list=without)
-        self.pg.wait_for_selector("#op-dicas .quem-p")
+        self.pg.wait_for_selector("#op-dicas .who-p")
         b = self.pg.locator('#op-dicas [data-a="aviso-testar"]')
         self.assertTrue(b.is_disabled())
         self.assertIsNone(b.get_attribute("title"), "1.171.0: no celular o title não aparece")
-        self.assertEqual(self.text("#op-dicas .op-porque"), "Nenhum celular ligado a você no Home Assistant.")
+        self.assertEqual(self.text("#op-dicas .op-why"), "Nenhum celular ligado a você no Home Assistant.")
 
     def test_no_site_os_avisos_ligam_em_a_sua_conta(self):
         # No site, nada manda ligar o celular no Home Assistant
@@ -2227,8 +2227,8 @@ class TestTipOptions(MoreScreen):
                                ([beto], ["Sem celular para Beto: cada um liga os avisos no próprio aparelho, em A sua conta.", my_one]),
                                ([], ["Nenhuma pessoa cadastrada no site.", my_one]), ([ana], [])):
             self.open_options({"dicas_aviso": True, "dicas_para": ["person.beto"]}, people_list=people_list)
-            self.pg.wait_for_function("() => { const n = document.querySelector('#op-dicas .nota'); return !n || !n.textContent.includes('Procurando'); }")
-            self.assertEqual(self.texts("#op-dicas .nota"), notes_list)
+            self.pg.wait_for_function("() => { const n = document.querySelector('#op-dicas .note-text'); return !n || !n.textContent.includes('Procurando'); }")
+            self.assertEqual(self.texts("#op-dicas .note-text"), notes_list)
             self.js("(T.S.d.ajustes.op_aviso = true, true)")
             self.assertEqual(my_one in self.js("T.opportunityOptions()"), bool(notes_list), "o aviso das oportunidades diz o mesmo")
 
@@ -2237,18 +2237,18 @@ class TestTipOptions(MoreScreen):
         self.js("(T.S.avisoPessoas = undefined, T.S.avisoPedido = null, true)")
         self.open_(base(bancos=BANKS, ajustes={"dicas_aviso": True}))
         self.go_to_more("config", "opcoes")
-        self.pg.wait_for_function("() => !document.querySelector('#op-dicas .nota').textContent.includes('Procurando')")
-        self.assertEqual(self.text("#op-dicas .nota"), "Fora do Home Assistant não dá para avisar no celular.")
+        self.pg.wait_for_function("() => !document.querySelector('#op-dicas .note-text').textContent.includes('Procurando')")
+        self.assertEqual(self.text("#op-dicas .note-text"), "Fora do Home Assistant não dá para avisar no celular.")
         self.assertTrue(self.pg.locator('#op-dicas [data-a="aviso-testar"]').is_disabled())
 
     def test_sem_pessoas_e_pedido_que_falha(self):
         self.open_options({"dicas_aviso": True}, people_list=[])
-        self.pg.wait_for_function("() => !document.querySelector('#op-dicas .nota').textContent.includes('Procurando')")
-        self.assertEqual(self.text("#op-dicas .nota"), "Nenhuma pessoa da casa no Home Assistant.")
+        self.pg.wait_for_function("() => !document.querySelector('#op-dicas .note-text').textContent.includes('Procurando')")
+        self.assertEqual(self.text("#op-dicas .note-text"), "Nenhuma pessoa da casa no Home Assistant.")
         self.replace_api("avisoPessoas", "async () => ({ pessoas: null })")
         self.js("(T.S.avisoPessoas = undefined, T.S.avisoPedido = null, T.render(), true)")
-        self.pg.wait_for_function("() => !document.querySelector('#op-dicas .nota').textContent.includes('Procurando')")
-        self.assertEqual(self.text("#op-dicas .nota"), "Não consegui ver as pessoas da casa.")
+        self.pg.wait_for_function("() => !document.querySelector('#op-dicas .note-text').textContent.includes('Procurando')")
+        self.assertEqual(self.text("#op-dicas .note-text"), "Não consegui ver as pessoas da casa.")
         # O pedido que nem chegou diz o que houve, com o Tentar de novo
         self.replace_api("avisoPessoas", "async () => { throw new Error('O GerencIA parou.') }")
         self.js("(T.S.avisoPessoas = undefined, T.S.avisoPedido = null, T.render(), true)")
@@ -2295,7 +2295,7 @@ class TestMoreMenu(MoreScreen):
              "sobre": ("Sobre", ["por-que", "os-apps"])}
 
     def no_menu(self):
-        return self.js("[T.S.ui.tab, T.S.ui.maisTela, document.querySelector('#app .cab h1').textContent, !!document.querySelector('#app .menu-list')]") == ["mais", "", "Mais", True]
+        return self.js("[T.S.ui.tab, T.S.ui.maisTela, document.querySelector('#app .header h1').textContent, !!document.querySelector('#app .menu-list')]") == ["mais", "", "Mais", True]
 
     def is_marked(self):
         return self.js("[...document.querySelectorAll('#nav [aria-current=\"page\"]')].map(e => e.dataset.v)")
@@ -2308,7 +2308,7 @@ class TestMoreMenu(MoreScreen):
         self.assertEqual([tuple(x) for x in rows], self.ROWS)
         self.assertEqual(self.js("[...document.querySelectorAll('#app .menu-row')].map(r => r.dataset.v || r.dataset.a)"),
                          ["bancos", "caixa", "categorias", "invest", "beneficios", "graficos", "relatorio", "config", "sobre"])
-        self.assertEqual(self.account("#app .menu-row .mais-ic svg"), 9, "cada linha com o ícone no quadradinho")
+        self.assertEqual(self.account("#app .menu-row .more-ic svg"), 9, "cada linha com o ícone no quadradinho")
         # Um cartão, com a linha fina entre as linhas e nenhuma no fim
         box = self.js("(() => { const u = getComputedStyle(document.querySelector('#app .menu-list')); const rs = [...document.querySelectorAll('#app .menu-row')].map(r => getComputedStyle(r)); return [u.borderTopWidth, parseFloat(u.borderRadius) > 0, rs[0].borderTopWidth, rs[1].borderTopWidth, rs[rs.length - 1].borderBottomWidth]; })()")
         self.assertEqual(box, ["1px", True, "0px", "1px", "0px"])
@@ -2316,7 +2316,7 @@ class TestMoreMenu(MoreScreen):
         self.assertEqual(self.js("T.P.chat.split('<path').length - 1"), 1)
         self.assertEqual(self.account("#app .uplink"), 0, "no menu não há ‹ Mais")
         self.assertEqual(self.account("#app .sync"), 0, "nem a linha embaixo do título")
-        self.assertEqual(self.account("#app .mais-abas"), 0, "as abas ficaram em Configurações")
+        self.assertEqual(self.account("#app .more-tab-row"), 0, "as abas ficaram em Configurações")
         self.assertEqual(self.is_marked(), ["mais"])
         self.assertEqual(self.account('#nav [data-v="mais"] svg circle'), 3, "o ícone de Mais são três pontos")
 
@@ -2333,22 +2333,22 @@ class TestMoreMenu(MoreScreen):
                 self.go_to("mais")
                 self.click(f'#app .menu-row[data-v="{screen}"]')
                 self.assertEqual(self.js("[T.S.ui.tab, T.S.ui.maisTela, history.state && history.state.tela]"), ["mais", screen, screen])
-                self.assertEqual(self.text("#app .cab h1"), title)
-                self.assertEqual(self.text("#app .cab .uplink").strip(), "Mais")
-                self.assertEqual(self.js("[...document.querySelectorAll('#app .mais-painel > section.card')].map(s => s.id)"), boards)
+                self.assertEqual(self.text("#app .header h1"), title)
+                self.assertEqual(self.text("#app .header .uplink").strip(), "Mais")
+                self.assertEqual(self.js("[...document.querySelectorAll('#app .more-panel > section.card')].map(s => s.id)"), boards)
                 self.assertEqual(self.is_marked(), ["mais"], "Mais continua marcado embaixo")
                 self.assertEqual(self.account("#app .menu-list"), 0)
 
     def test_configuracoes_em_abas_e_a_aba_fica_guardada(self):
         self.open_(base(bancos=BANKS))
         self.go_to_more("config")
-        self.assertEqual([t.strip() for t in self.texts("#app .mais-abas button")], ["Integrações", "Dados", "Aparência", "Opções"])
+        self.assertEqual([t.strip() for t in self.texts("#app .more-tab-row button")], ["Integrações", "Dados", "Aparência", "Opções"])
         for tab, boards in (("dados", ["exportar", "backup", "tabelas", "importar", "versoes", "onde", "zerar"]), ("aparencia", ["tema", "cor"]),
                              ("opcoes", ["op-inicio", "op-dicas", "op-caixa", "op-invest", "op-oport", "op-ben", "op-acesso"])):
-            self.click(f'#app .mais-abas [data-v="{tab}"]')
-            self.assertEqual(self.js("[...document.querySelectorAll('#app .mais-painel > section.card')].map(s => s.id)"), boards)
-            self.assertEqual(self.js("document.querySelector('#app .mais-abas [aria-selected=\"true\"]').dataset.v"), tab)
-        self.assertEqual(self.text("#app .cab h1"), "Configurações", "trocar de aba não troca de tela")
+            self.click(f'#app .more-tab-row [data-v="{tab}"]')
+            self.assertEqual(self.js("[...document.querySelectorAll('#app .more-panel > section.card')].map(s => s.id)"), boards)
+            self.assertEqual(self.js("document.querySelector('#app .more-tab-row [aria-selected=\"true\"]').dataset.v"), tab)
+        self.assertEqual(self.text("#app .header h1"), "Configurações", "trocar de aba não troca de tela")
         self.go_to("inicio")
         self.go_to_more("config")
         self.assertEqual(self.js("T.S.ui.maisAba"), "opcoes", "volta na última aba")
@@ -2371,17 +2371,17 @@ class TestMoreMenu(MoreScreen):
         self.assertEqual(self.account("#op-atalho"), 0, "fora do Home Assistant, sem o cartão")
         self.js("(T.S.atalho = '/app/a1b2c3d4_gerencia', T.render(), true)")
         self.addCleanup(lambda: self.js("(T.S.atalho = null, true)"))
-        self.assertEqual(self.js("document.querySelector('#op-atalho-c').value"), "/app/a1b2c3d4_gerencia")
-        self.assertIn("Gerenciar atalhos", self.text("#op-atalho .passos"))
-        self.assertEqual(self.js("[...document.querySelectorAll('#app .mais-painel > section.card')].map(s => s.id).pop()"), "op-atalho", "por último")
+        self.assertEqual(self.js("document.querySelector('#op-shortcut-c').value"), "/app/a1b2c3d4_gerencia")
+        self.assertIn("Gerenciar atalhos", self.text("#op-atalho .instructions"))
+        self.assertEqual(self.js("[...document.querySelectorAll('#app .more-panel > section.card')].map(s => s.id).pop()"), "op-atalho", "por último")
         self.click('#op-atalho [data-a="copiar"]')
         self.pg.wait_for_function("() => /Copiado|Toque e segure/.test(document.querySelector('#toast') ? document.querySelector('#toast').textContent : '')")
-        self.assertEqual(self.js("document.activeElement.id"), "op-atalho-c", "o texto fica selecionado")
+        self.assertEqual(self.js("document.activeElement.id"), "op-shortcut-c", "o texto fica selecionado")
         self.assertFalse(self.js("document.documentElement.scrollWidth > innerWidth"), "nada sai da tela")
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT}))
         for w in (390, 320):  # o caminho inteiro à vista, sem cortar
             self.pg.set_viewport_size({"width": w, "height": 844})
-            self.assertTrue(self.js("(e => e.scrollWidth <= e.clientWidth)(document.querySelector('#op-atalho-c'))"), f"{w} px: o caminho cortado")
+            self.assertTrue(self.js("(e => e.scrollWidth <= e.clientWidth)(document.querySelector('#op-shortcut-c'))"), f"{w} px: o caminho cortado")
 
     def test_1_57_1_campos_de_texto_guardam_o_tamanho(self):
         # text-areas.js (o mesmo arquivo dos outros apps): aumentado, o campo volta do mesmo tamanho na próxima vez
@@ -2397,7 +2397,7 @@ class TestMoreMenu(MoreScreen):
 
     def test_versoes_anteriores_explicam_quando_guardam(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
-        self.assertEqual(self.text("#versoes .painel-lead"), "O GerencIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.")
+        self.assertEqual(self.text("#versoes .panel-intro"), "O GerencIA guarda uma cópia sozinho enquanto você usa e antes de importar, restaurar ou começar do zero.")
 
     def test_mais_no_alto_volta_ao_menu(self):
         self.open_(base(bancos=BANKS))
@@ -2407,7 +2407,7 @@ class TestMoreMenu(MoreScreen):
         self.pg.wait_for_function("!(history.state && history.state.tela)")
         self.assertEqual(self.is_marked(), ["mais"])
         colors = self.js("""(() => { const c = s => getComputedStyle(document.querySelector(s)).color;
-          return [document.querySelector('#app .foot b').textContent, c('#app .foot b .ia') === c('.marca span'), c('#app .foot b .ia') !== c('#app .foot b')]; })()""")
+          return [document.querySelector('#app .foot b').textContent, c('#app .foot b .ai-mark') === c('.brand-mark span'), c('#app .foot b .ai-mark') !== c('#app .foot b')]; })()""")
         self.assertEqual(colors, ["GerencIA", True, True], "o «IA» do rodapé na cor da marca")
 
     def test_voltar_do_celular_volta_ao_menu(self):
@@ -2425,10 +2425,10 @@ class TestMoreMenu(MoreScreen):
         self.click('#bancos [data-a="banco"][data-id="b-azul"]')
         self.assertEqual(self.sheet(), "Editar banco")
         self.go_back()
-        self.assertEqual((self.sheet(), self.text("#app .cab h1")), (None, "Bancos"), "fechou a janela e ficou em Bancos")
+        self.assertEqual((self.sheet(), self.text("#app .header h1")), (None, "Bancos"), "fechou a janela e ficou em Bancos")
         self.click('#bancos [data-a="banco"][data-id="b-verde"]')
-        self.click('.folha-cab [data-a="fechar"]')
-        self.assertEqual(self.text("#app .cab h1"), "Bancos", "o X também fica em Bancos")
+        self.click('.dialog-header [data-a="fechar"]')
+        self.assertEqual(self.text("#app .header h1"), "Bancos", "o X também fica em Bancos")
         self.go_back()
         self.assertTrue(self.no_menu(), "o Voltar seguinte volta ao menu")
 
@@ -2443,7 +2443,7 @@ class TestMoreMenu(MoreScreen):
         self.go_to_more("invest")
         self.go_to("caixa")
         self.pg.wait_for_function("!(history.state && history.state.tela)")
-        self.assertEqual(self.text("#app .cab h1"), "Caixa")
+        self.assertEqual(self.text("#app .header h1"), "Caixa")
         self.go_to("mais")
         self.assertTrue(self.no_menu(), "Mais abre o menu, não a última tela")
 
@@ -2452,7 +2452,7 @@ class TestMoreMenu(MoreScreen):
         self.js("(Object.assign(T.S.d.indices, {fonte: 'bcb', auto: true, atualizado_em: '2026-10-28T09:00:00-03:00'}), T.render(), true)")  # parados: no aviso
         self.pg.locator("#app .op", has_text="Índices").first.click()
         self.wait()
-        self.assertEqual(self.text("#app .cab h1"), "Índices e oportunidades")
+        self.assertEqual(self.text("#app .header h1"), "Índices e oportunidades")
         self.click("#app .uplink")
         self.assertTrue(self.no_menu())
 
@@ -2469,8 +2469,8 @@ class TestMoreMenu(MoreScreen):
         self.click('#app .menu-row[data-v="relatorio"]')
         self.assertEqual(self.js("[T.S.ui.tab, T.S.ui.maisTela]"), ["mais", "relatorio"])
         self.assertEqual(self.text("#app .uplink").strip(), "Mais")
-        self.assertEqual(self.text("#app .rel-tools").strip(), "Baixar PDF")
-        self.assertEqual(self.js("document.getElementById('rel-corpo').shadowRoot.querySelector('p').textContent"), "Na prévia, o relatório não abre.")
+        self.assertEqual(self.text("#app .report-tools").strip(), "Baixar PDF")
+        self.assertEqual(self.js("document.getElementById('report-body').shadowRoot.querySelector('p').textContent"), "Na prévia, o relatório não abre.")
         self.click("#app .uplink")
         self.assertTrue(self.no_menu(), "o ‹ Mais volta ao menu")
 
@@ -2483,11 +2483,11 @@ class TestMoreMenu(MoreScreen):
         self.open_(d, ui={"tab": "mais", "relAba": "graficos"})
         self.click('#app .menu-row[data-v="relatorio"]')
         self.assertEqual(self.js("document.querySelector('#app [data-a=relgr-horas]').getAttribute('aria-checked')"), "false", "desligada de início")
-        self.assertEqual(self.js("document.querySelector('#app .rel-tools a').getAttribute('href')"), "relatorio-graficos.pdf")
-        self.assertIn("Apontamento de horas", self.text("#app .rel-horas"))
+        self.assertEqual(self.js("document.querySelector('#app .report-tools a').getAttribute('href')"), "relatorio-graficos.pdf")
+        self.assertIn("Apontamento de horas", self.text("#app .report-hours"))
         self.click('#app [data-a="relgr-horas"]')
         self.assertEqual(self.js("document.querySelector('#app [data-a=relgr-horas]').getAttribute('aria-checked')"), "true")
-        self.assertEqual(self.js("document.querySelector('#app .rel-tools a').getAttribute('href')"), "relatorio-graficos.pdf?horas=1", "o PDF com as horas")
+        self.assertEqual(self.js("document.querySelector('#app .report-tools a').getAttribute('href')"), "relatorio-graficos.pdf?horas=1", "o PDF com as horas")
 
     def test_1_143_relatorio_de_oportunidades_e_uma_tela_do_mais(self):
         """O Mostrar (Tudo, Benefícios, Oportunidades) nos Filtros. É a aba Benefícios e oportunidades do Relatório."""
@@ -2497,33 +2497,33 @@ class TestMoreMenu(MoreScreen):
         self.assertEqual(self.js("document.querySelector('#app .rel-abas [aria-selected=true]').dataset.v"), "patrimonio")
         self.click('#app .rel-abas [data-v="ob"]')
         self.assertEqual(self.js("[T.S.ui.tab, T.S.ui.maisTela, T.S.ui.relAba, history.state && history.state.tela]"), ["mais", "relatorio", "ob", "relatorio"])
-        self.assertEqual(self.text("#app .cab h1"), "Relatório")
+        self.assertEqual(self.text("#app .header h1"), "Relatório")
         self.assertEqual(self.js("document.querySelector('#app .rel-abas [aria-selected=true]').dataset.v"), "ob")
         self.assertEqual(self.text("#app .uplink").strip(), "Mais")
-        self.assertEqual(self.texts("#app .rel-quem button"), ["Tudo", "Benefícios", "Oportunidades"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#app .rel-quem button')].map(b => b.getAttribute('aria-pressed'))"), ["true", "false", "false"])
-        self.assertIn("Baixar PDF", self.text("#app .rel-tools"))
-        self.assertEqual(self.js("document.querySelector('#app .rel-tools a').getAttribute('href')"), "relatorio-oportunidades.pdf?mostrar=tudo")
-        self.assertEqual(self.js("document.getElementById('rel-corpo').shadowRoot.querySelector('p').textContent"), "Na prévia, o relatório não abre.")
-        self.click('#app .rel-quem button[data-v="oportunidades"]')
-        self.assertEqual(self.js("document.querySelector('#app .rel-tools a').getAttribute('href')"), "relatorio-oportunidades.pdf?mostrar=oportunidades")
-        self.assertEqual(self.js("document.querySelector('#app .rel-quem .on').dataset.v"), "oportunidades")
-        self.click("#filtros-relob")
-        self.assertEqual(self.text("#filtros-relob .agrupar-val"), "· Oportunidades", "fechado, o Filtros diz o escolhido")
-        self.click("#filtros-relob")
+        self.assertEqual(self.texts("#app .report-who button"), ["Tudo", "Benefícios", "Oportunidades"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#app .report-who button')].map(b => b.getAttribute('aria-pressed'))"), ["true", "false", "false"])
+        self.assertIn("Baixar PDF", self.text("#app .report-tools"))
+        self.assertEqual(self.js("document.querySelector('#app .report-tools a').getAttribute('href')"), "relatorio-oportunidades.pdf?mostrar=tudo")
+        self.assertEqual(self.js("document.getElementById('report-body').shadowRoot.querySelector('p').textContent"), "Na prévia, o relatório não abre.")
+        self.click('#app .report-who button[data-v="oportunidades"]')
+        self.assertEqual(self.js("document.querySelector('#app .report-tools a').getAttribute('href')"), "relatorio-oportunidades.pdf?mostrar=oportunidades")
+        self.assertEqual(self.js("document.querySelector('#app .report-who .on').dataset.v"), "oportunidades")
+        self.click("#filters-relob")
+        self.assertEqual(self.text("#filters-relob .grouping-val"), "· Oportunidades", "fechado, o Filtros diz o escolhido")
+        self.click("#filters-relob")
         for w in (390, 320):
             self.pg.set_viewport_size({"width": w, "height": 700})
             self.pg.wait_for_timeout(200)
             self.pg.evaluate("() => window.semCorte && window.semCorte.conferir(document)")  # O no-clipping.js confere de novo quando a largura muda
             self.assertLessEqual(self.js("document.documentElement.scrollWidth"), w, "o Mostrar cabe")
-            self.assertLessEqual(self.js("(b => b.scrollWidth - b.clientWidth)(document.querySelector('#app .rel-quem [data-v=oportunidades] span'))"), 0, "o Oportunidades cabe no botão")
+            self.assertLessEqual(self.js("(b => b.scrollWidth - b.clientWidth)(document.querySelector('#app .report-who [data-v=oportunidades] span'))"), 0, "o Oportunidades cabe no botão")
         self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT})
         # a aba fica guardada: de volta ao Relatório, a mesma; o caminho de antes (relob) abre nela
         self.click('#app .rel-abas [data-v="patrimonio"]')
-        self.assertEqual(self.js("document.querySelector('#app .rel-tools a').getAttribute('href')"), "relatorio.pdf")
+        self.assertEqual(self.js("document.querySelector('#app .report-tools a').getAttribute('href')"), "relatorio.pdf")
         self.js("T.goTo('mais', null, 'relob')")
         self.assertEqual(self.js("[T.S.ui.maisTela, T.S.ui.relAba]"), ["relatorio", "ob"])
-        self.assertIn("relatorio-oportunidades.pdf?", self.js("document.querySelector('#app .rel-tools a').getAttribute('href')"))
+        self.assertIn("relatorio-oportunidades.pdf?", self.js("document.querySelector('#app .report-tools a').getAttribute('href')"))
         self.click("#app .uplink")
         self.assertTrue(self.no_menu())
 
@@ -2574,65 +2574,65 @@ class TestMoreAbout(MoreScreen):
         last = self.pg.locator("#app .menu-row").last
         self.assertEqual((last.get_attribute("data-a"), last.get_attribute("data-v")), ("mais-tela", "sobre"))
         self.assertEqual(" ".join(last.inner_text().split()), "Sobre CorrerIA Code, os módulos e o GitHub.")
-        self.assertEqual(self.js("document.querySelector('#app .menu-row[data-v=\"sobre\"] .mais-ic svg').innerHTML.replace(/<!--.*?-->/g, '')"),
+        self.assertEqual(self.js("document.querySelector('#app .menu-row[data-v=\"sobre\"] .more-ic svg').innerHTML.replace(/<!--.*?-->/g, '')"),
                          self.js("(d => (d.innerHTML = T.ic('info'), d.firstChild.innerHTML))(document.createElement('div'))"), "o ícone de informação")
 
     def test_o_alto_com_o_nome_o_que_faz_e_o_lema(self):
         self.open_about()
         self.assertEqual(self.js("[T.S.ui.maisTela, history.state && history.state.tela]"), ["sobre", "sobre"])
-        self.assertEqual((self.text("#app .cab h1"), self.text("#app .uplink").strip()), ("Sobre", "Mais"))
+        self.assertEqual((self.text("#app .header h1"), self.text("#app .uplink").strip()), ("Sobre", "Mais"))
         self.assertEqual((self.account("#app .sync"), self.account("#app .foot")), (0, 0), "a versão já está em Este app: sem a linha do alto nem o rodapé")
-        self.assertEqual(self.js("document.querySelector('.sb-nome').innerHTML"), "Correr<span>IA</span> Code", "o IA na cor de destaque")
-        self.assertEqual(self.js("getComputedStyle(document.querySelector('.sb-nome span')).color"),
-                         self.js("getComputedStyle(document.querySelector('.cab .brand span')).color"), "a mesma cor do IA de GerencIA no alto")
-        self.assertEqual(self.js("document.querySelector('.sb-oque').textContent"), "desenvolvimento de softwares")
-        self.assertEqual(self.js("getComputedStyle(document.querySelector('.sb-oque')).textTransform"), "uppercase")
-        self.assertEqual(self.text(".sb-lema"), "Feito na correria, rodado pela IA.")
-        self.assertEqual(self.js("getComputedStyle(document.querySelector('.sb-lema')).fontStyle"), "italic")
-        self.assertEqual(self.account(".sobre-topo .sb-raio svg"), 1, "o raio")
+        self.assertEqual(self.js("document.querySelector('.sb-name').innerHTML"), "Correr<span>IA</span> Code", "o IA na cor de destaque")
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('.sb-name span')).color"),
+                         self.js("getComputedStyle(document.querySelector('.header .brand span')).color"), "a mesma cor do IA de GerencIA no alto")
+        self.assertEqual(self.js("document.querySelector('.sb-what').textContent"), "desenvolvimento de softwares")
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('.sb-what')).textTransform"), "uppercase")
+        self.assertEqual(self.text(".sb-motto"), "Feito na correria, rodado pela IA.")
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('.sb-motto')).fontStyle"), "italic")
+        self.assertEqual(self.account(".about-top .sb-bolt svg"), 1, "o raio")
 
     def test_por_que_correria(self):
         self.open_about()
-        self.assertEqual(self.text("#por-que .mais-head h2"), "Por que CorrerIA?")
+        self.assertEqual(self.text("#por-que .more-head h2"), "Por que CorrerIA?")
         self.assertEqual(self.text("#por-que .sb-txt"), "Porque eu sou um programador sem tempo: vivo na correria. Então eu uso a IA para rodar tudo isso aqui. "
                                                          "Ela escreve, testa e publica; eu dou as ideias e reclamo dos botões tortos.")
 
     def test_os_sete_apps_cada_um_com_a_linha_e_o_github(self):
         self.open_about()
-        self.assertEqual(self.text("#os-apps .mais-head h2"), "Os módulos")
+        self.assertEqual(self.text("#os-apps .more-head h2"), "Os módulos")
         # Os cartões do Sobre fecham pelo título, e o aparelho lembra; o Fechar tudo fica no alto
         self.js("(T.closedList().add('os-apps'), T.render(), true)")
         self.addCleanup(lambda: self.js("(T.closedList().delete('os-apps'), true)"))
-        self.assertEqual(self.js("[...document.querySelectorAll('.sb-pagina .card')].map(c => [c.classList.contains('fechada'), c.querySelector('.mais-head').getAttribute('aria-expanded')])"),
+        self.assertEqual(self.js("[...document.querySelectorAll('.sb-page .card')].map(c => [c.classList.contains('folded'), c.querySelector('.more-head').getAttribute('aria-expanded')])"),
                          [[False, 'true'], [True, 'false']])
-        self.pg.wait_for_selector(".sb-pagina > .dobrar-linha > .dobrar-tudo:not([hidden])")
-        self.click("#os-apps .mais-head")
+        self.pg.wait_for_selector(".sb-page > .fold-all-line > .fold-all-button:not([hidden])")
+        self.click("#os-apps .more-head")
         self.assertTrue(self.js("document.querySelector('#os-apps .sb-apps').offsetHeight > 0"))
         rows = self.js("[...document.querySelectorAll('#os-apps .sb-app')].map(a => [a.querySelector('.sb-wm').textContent, a.getAttribute('href'), a.querySelector('.mb > span').textContent])")
         self.assertEqual([tuple(x) for x in rows], [(n, self.page_of(r), t) for n, r, t in self.APPS])
         self.assertEqual(self.js("[...document.querySelectorAll('#os-apps .sb-wm')].map(w => w.innerHTML.replace(/<!--.*?-->/g, ''))"),
                          [f"{n[:-2]}<span>IA</span>" for n, _, _ in self.APPS], "o IA de cada nome na cor de destaque, sem espaço no meio")
-        self.assertEqual(self.account("#os-apps .sb-app .mais-ic svg"), 8, "cada app com o seu ícone")
+        self.assertEqual(self.account("#os-apps .sb-app .more-ic svg"), 8, "cada app com o seu ícone")
 
     def test_este_app_marcado_com_a_versao(self):
         self.open_about()
         v = self.version()
         self.assertEqual(self.js("T.VERSION"), v, "a mesma versão do config.yaml")
-        here = self.pg.locator("#os-apps .sb-app.aqui")
+        here = self.pg.locator("#os-apps .sb-app.here")
         self.assertEqual(here.count(), 1)
         self.assertEqual(here.get_attribute("href"), self.page_of("gerencia"))
-        self.assertEqual(self.texts("#os-apps .sb-aqui"), [f"Este módulo · v{v}"])
+        self.assertEqual(self.texts("#os-apps .sb-here"), [f"Este módulo · v{v}"])
 
     def test_os_oito_links_abrem_fora_e_meu_github(self):
         self.open_about()
-        links = self.js("[...document.querySelectorAll('#app .sb-pagina a')].map(a => [a.getAttribute('href'), a.target, a.rel])")
+        links = self.js("[...document.querySelectorAll('#app .sb-page a')].map(a => [a.getAttribute('href'), a.target, a.rel])")
         report = links.pop(8)
         self.assertRegex(report[0], r"^https://github\.com/CorrerIA-Code/CorrerIA/issues/new\?template=bug_report\.yml&module=GerencIA&version=[\d.]+&device=\S+&environment=\S+$")
         self.assertEqual(report[1:], ["_blank", "noopener"])
         self.assertEqual(links, [[self.page_of(r), "_blank", "noopener"] for _, r, _ in self.APPS] + [[self.GH, "_blank", "noopener"]])
         gh = self.pg.locator("#app a.sb-github")
-        self.assertEqual((gh.inner_text().strip(), gh.get_attribute("class")), ("Meu GitHub", "btn pri larga sb-github"))
-        self.assertEqual(self.js("[...document.querySelectorAll('#app .sb-pagina a')].some(a => a.closest('[data-a]'))"), False, "um toque abre o link, não uma ação do app")
+        self.assertEqual((gh.inner_text().strip(), gh.get_attribute("class")), ("Meu GitHub", "btn pri is-wide sb-github"))
+        self.assertEqual(self.js("[...document.querySelectorAll('#app .sb-page a')].some(a => a.closest('[data-a]'))"), False, "um toque abre o link, não uma ação do app")
 
     def test_voltar_e_mais_no_alto_voltam_ao_menu(self):
         self.open_about()
@@ -2647,7 +2647,7 @@ class TestMoreAbout(MoreScreen):
         self.open_about()
         self.assertEqual(self.kept()["maisTela"], "sobre")
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "sobre"})
-        self.assertEqual(self.text("#app .cab h1"), "Sobre")
+        self.assertEqual(self.text("#app .header h1"), "Sobre")
 
     def test_de_320_px_ao_computador_nada_passa_da_borda(self):
         self.addCleanup(lambda: self.pg.set_viewport_size({"width": self.WIDTH, "height": self.HEIGHT}))
@@ -2656,22 +2656,22 @@ class TestMoreAbout(MoreScreen):
                 self.pg.set_viewport_size({"width": w, "height": 844})
                 self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "sobre"})
                 self.assertLessEqual(self.js("document.documentElement.scrollWidth"), w)
-                outside = self.js("""(() => { const p = document.querySelector('.sb-pagina').getBoundingClientRect();
-                  return [...document.querySelectorAll('.sb-pagina .sobre-topo, .sb-pagina .card, .sb-pagina .sb-app, .sb-pagina .sb-github, .sb-pagina .sb-app b')]
+                outside = self.js("""(() => { const p = document.querySelector('.sb-page').getBoundingClientRect();
+                  return [...document.querySelectorAll('.sb-page .about-top, .sb-page .card, .sb-page .sb-app, .sb-page .sb-github, .sb-page .sb-app b')]
                     .filter(x => { const b = x.getBoundingClientRect(); return b.left < p.left - 1 || b.right > p.right + 1; }).length; })()""")
                 self.assertEqual(outside, 0)
                 gh, card = self.js("[document.querySelector('.sb-github').getBoundingClientRect().width, document.querySelector('#os-apps').getBoundingClientRect().width]")
                 self.assertAlmostEqual(gh, card, delta=1, msg="Meu GitHub da largura dos cartões")
-                height, source = self.js("(x => [x.getBoundingClientRect().height, parseFloat(getComputedStyle(x).fontSize)])(document.querySelector('.sb-oque'))")
+                height, source = self.js("(x => [x.getBoundingClientRect().height, parseFloat(getComputedStyle(x).fontSize)])(document.querySelector('.sb-what'))")
                 self.assertLess(height, source * 2, "desenvolvimento de softwares numa linha só")
-                self.assertLess(self.js("document.querySelector('.sb-nome').getBoundingClientRect().height"), 60, "CorrerIA Code numa linha só")
+                self.assertLess(self.js("document.querySelector('.sb-name').getBoundingClientRect().height"), 60, "CorrerIA Code numa linha só")
 
     def test_tema_claro_e_escuro(self):
         colors = {}
         for theme_name in ("claro", "escuro"):
             self.open_(base(bancos=BANKS, ajustes={"corrigir": True, "tema": theme_name}))
             self.go_to_more("sobre")
-            colors[theme_name] = self.js("[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.sobre-topo')).backgroundColor, getComputedStyle(document.querySelector('.sb-nome')).color]")
+            colors[theme_name] = self.js("[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.about-top')).backgroundColor, getComputedStyle(document.querySelector('.sb-name')).color]")
         self.assertNotEqual(colors["claro"][0], colors["escuro"][0])
         self.assertEqual(colors["claro"][1:], ["rgb(255, 255, 255)", "rgb(18, 24, 32)"], "no claro, o cartão branco e o nome escuro")
         self.assertEqual(colors["escuro"][1:], ["rgb(28, 28, 28)", "rgb(238, 242, 246)"], "no escuro, o cartão escuro (o do tema do Home Assistant) e o nome claro")
@@ -2692,43 +2692,43 @@ class TestVersionNews1199(MoreScreen):
 
     def test_o_cartao_logo_abaixo_da_correria_code(self):
         self.about()
-        self.assertEqual(self.js("[...document.querySelectorAll('.sb-pagina > :is(.sobre-topo, .card)')].map(e => e.id || e.classList[0])"), ["sobre-topo", "novidades", "por-que", "os-apps"])
-        self.assertEqual(self.text("#novidades .mais-head h2"), "Novidades da versão")
-        self.assertIn('d="m3 11 18-5v12L3 14v-3z"', self.js("document.querySelector('#novidades .mais-ic svg').innerHTML"), "o megafone")
-        self.assertEqual(self.texts("#novidades .nov-v"), ["Versão 1.199.0"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#novidades .nov-l > li')].map(l => l.innerHTML.replace(/<!--.*?-->/g, ''))"),
+        self.assertEqual(self.js("[...document.querySelectorAll('.sb-page > :is(.about-top, .card)')].map(e => e.id || e.classList[0])"), ["about-top", "novidades", "por-que", "os-apps"])
+        self.assertEqual(self.text("#novidades .more-head h2"), "Novidades da versão")
+        self.assertIn('d="m3 11 18-5v12L3 14v-3z"', self.js("document.querySelector('#novidades .more-ic svg').innerHTML"), "o megafone")
+        self.assertEqual(self.texts("#novidades .news-v"), ["Versão 1.199.0"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#novidades .news-l > li')].map(l => l.innerHTML.replace(/<!--.*?-->/g, ''))"),
                          ["<b>Caixa</b>: os gastos contra os do mês passado.", "Um &lt;i&gt;assim&lt;/i&gt; e um ** sozinho."], "o nome em negrito, e o resto como texto")
-        measurement = self.js("""(() => { const c = (s, p) => getComputedStyle(document.querySelector('#novidades ' + s), p), v = c('.nov-v'), l = c('.nov-l > li'), u = c('.nov-l');
+        measurement = self.js("""(() => { const c = (s, p) => getComputedStyle(document.querySelector('#novidades ' + s), p), v = c('.news-v'), l = c('.news-l > li'), u = c('.news-l');
           const cor = n => { const e = document.createElement('i'); e.style.color = `var(${n})`; document.body.append(e); const x = getComputedStyle(e).color; e.remove(); return x; };
-          return [[v.fontSize, v.fontWeight, v.color === cor('--text-2')], [l.fontSize, l.lineHeight, l.color === cor('--text')], u.rowGap, c('.nov-l > li', '::marker').color === cor('--accent-text')]; })()""")
+          return [[v.fontSize, v.fontWeight, v.color === cor('--text-2')], [l.fontSize, l.lineHeight, l.color === cor('--text')], u.rowGap, c('.news-l > li', '::marker').color === cor('--accent-text')]; })()""")
         self.assertEqual(measurement, [["14px", "500", True], ["15px", "23.25px", True], "8px", True])
 
     def test_as_versoes_anteriores_dobram(self):
         self.about()
-        row = "#nov-antes"
-        self.assertEqual((self.text(row), self.js("document.querySelector('#nov-antes').getAttribute('aria-expanded')"), self.account(".nov-velhas")), ("Versões anteriores", "false", 0))
+        row = "#news-before"
+        self.assertEqual((self.text(row), self.js("document.querySelector('#news-before').getAttribute('aria-expanded')"), self.account(".news-old")), ("Versões anteriores", "false", 0))
         end = "Math.round(document.querySelector('#novidades').getBoundingClientRect().bottom - document.querySelector(a).getBoundingClientRect().bottom)"
         self.assertAlmostEqual(self.js(end, row + " > span"), 20, delta=3, msg="fechada, o respiro de sempre no fim do cartão")
         self.click(row)
-        self.assertEqual(self.js("document.querySelector('#nov-antes').getAttribute('aria-expanded')"), "true")
-        self.assertEqual(self.texts("#novidades .nov-velhas .nov-v"), ["Versão 1.198.0", "Versão 1.197.0"])
-        self.assertEqual(self.texts("#novidades .nov-velhas li"), ["Fixos: a busca.", "O Falar pelo Gemini."])
+        self.assertEqual(self.js("document.querySelector('#news-before').getAttribute('aria-expanded')"), "true")
+        self.assertEqual(self.texts("#novidades .news-old .news-v"), ["Versão 1.198.0", "Versão 1.197.0"])
+        self.assertEqual(self.texts("#novidades .news-old li"), ["Fixos: a busca.", "O Falar pelo Gemini."])
         self.js("(T.render(), true)")
-        self.assertEqual(self.account(".nov-velhas"), 1, "a tela que se desenha de novo não fecha")
+        self.assertEqual(self.account(".news-old"), 1, "a tela que se desenha de novo não fecha")
         self.click(row)
-        self.assertEqual(self.account(".nov-velhas"), 0)
+        self.assertEqual(self.account(".news-old"), 0)
 
     def test_fecha_pelo_titulo_como_os_outros(self):
         self.about()
         self.addCleanup(lambda: self.js("(T.closedList().delete('novidades'), true)"))
-        self.click("#novidades .mais-head")
-        self.assertEqual(self.js("[document.querySelector('#novidades').classList.contains('fechada'), document.querySelector('#novidades .nov-l').getClientRects().length]"), [True, 0])
-        self.click("#novidades .mais-head")
-        self.assertEqual(self.js("document.querySelector('#novidades .nov-l').getClientRects().length"), 1)
+        self.click("#novidades .more-head")
+        self.assertEqual(self.js("[document.querySelector('#novidades').classList.contains('folded'), document.querySelector('#novidades .news-l').getClientRects().length]"), [True, 0])
+        self.click("#novidades .more-head")
+        self.assertEqual(self.js("document.querySelector('#novidades .news-l').getClientRects().length"), 1)
 
     def test_uma_versao_so_e_nenhuma(self):
         self.about(self.NEW_LIST[:1])
-        self.assertEqual((self.account("#novidades"), self.account("#nov-antes")), (1, 0))
+        self.assertEqual((self.account("#novidades"), self.account("#news-before")), (1, 0))
         self.about([])
         self.assertEqual((self.account("#novidades"), self.account("#por-que")), (0, 1), "sem versões, sem o cartão")
 
@@ -2738,7 +2738,7 @@ class TestVersionNews1199(MoreScreen):
         for w in (320, 390, 1280):
             self.pg.set_viewport_size({"width": w, "height": 844})
             self.about(long)
-            self.click("#nov-antes")
+            self.click("#news-before")
             self.assertLessEqual(self.js("document.documentElement.scrollWidth"), w)
             self.assertEqual(self.js("[...document.querySelectorAll('#novidades *')].filter(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth).length"), 0, w)
 
@@ -2757,11 +2757,11 @@ class TestAutoBackup1199(MoreScreen):
 
     def test_a_chave_ligada_de_inicio(self):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
-        row = "#backup .linha-sw"
-        self.assertEqual(self.js(f"(e => [e.querySelector('b').textContent.trim(), e.querySelector('span').textContent, e.previousElementSibling.matches('.bk-acoes')])(document.querySelector('{row}'))"),
+        row = "#backup .line-sw"
+        self.assertEqual(self.js(f"(e => [e.querySelector('b').textContent.trim(), e.querySelector('span').textContent, e.previousElementSibling.matches('.bk-actions')])(document.querySelector('{row}'))"),
                          ["Criar backup sozinho", "Um por semana. Ficam os 10 últimos.", True], "embaixo dos botões")
         self.assertIn('d="M16 14v2.2l1.6 1"', self.js(f"document.querySelector('{row} b svg').innerHTML"), "o calendar-clock")
-        self.assertAlmostEqual(self.js(f"document.querySelector('{row} b').getBoundingClientRect().top - document.querySelector('#backup .bk-acoes').getBoundingClientRect().bottom"), 18, delta=.5)
+        self.assertAlmostEqual(self.js(f"document.querySelector('{row} b').getBoundingClientRect().top - document.querySelector('#backup .bk-actions').getBoundingClientRect().bottom"), 18, delta=.5)
         key = f'{row} .sw[data-k="backup_auto"]'
         self.assertEqual(self.js(f"document.querySelector('{key}').getAttribute('aria-checked')"), "true")
         self.click(key)
@@ -2771,7 +2771,7 @@ class TestAutoBackup1199(MoreScreen):
 
     def test_com_os_dados_que_nao_abriram(self):
         self.open_(base(), ui={"tab": "mais", "maisTela": "config", "maisAba": "dados"})
-        self.assertEqual(self.js("[...document.querySelectorAll('#backup .bk-acoes .btn, #backup .sw')].map(b => b.disabled)"), [False, False, False])
+        self.assertEqual(self.js("[...document.querySelectorAll('#backup .bk-actions .btn, #backup .sw')].map(b => b.disabled)"), [False, False, False])
         self.js("(T.S.d.dados = { nao_abriu: true }, T.render(), true)")
         self.assertTrue(self.js("document.querySelector('#backup .sw').disabled"), "como o Criar backup")
 
@@ -2806,7 +2806,7 @@ class TestNavigation(MoreScreen):
         self.open_(base(bancos=BANKS, investimentos=INVS, lancamentos=ENTRY_DATA))
         for tab, title in (("caixa", "Caixa"), ("investimentos", "Investimentos"), ("mais", "Mais"), ("inicio", "Agora")):
             self.go_to(tab)
-            self.assertEqual(self.js("document.querySelector('.cab h1').textContent"), title)
+            self.assertEqual(self.js("document.querySelector('.header h1').textContent"), title)
             self.assertEqual(self.js("document.querySelector('#nav [aria-current=\"page\"]').dataset.v"), tab, "a aba aberta fica marcada")
 
     def test_aba_filtros_e_modos_ficam_guardados(self):
@@ -2850,7 +2850,7 @@ class TestNavigation(MoreScreen):
 
     def test_x_volta_para_a_janela_de_baixo(self):
         self.new_expense_with_paste()
-        self.click('.folha-cab [data-a="fechar"]')
+        self.click('.dialog-header [data-a="fechar"]')
         self.assertEqual((self.sheet(), self.levels_list()), ("Nova despesa", 1))
 
     def test_tocar_fora_volta_para_a_janela_de_baixo(self):
@@ -2862,17 +2862,17 @@ class TestNavigation(MoreScreen):
     def test_o_que_foi_digitado_na_janela_de_baixo_continua_ao_voltar(self):
         self.open_(base(bancos=BANKS), ui={"tab": "caixa"})
         self.click('#nav [data-a="novo"]')
-        self.type_in("#lf-valor", "4590")
+        self.type_in("#lf-value", "4590")
         self.fill_in("#lf-desc", "Padaria do bairro")
         self.click('.imp-tile[data-ini="texto"]')
         self.go_back()
-        self.assertEqual((self.pg.input_value("#lf-valor"), self.pg.input_value("#lf-desc")), ("45,90", "Padaria do bairro"))
+        self.assertEqual((self.pg.input_value("#lf-value"), self.pg.input_value("#lf-desc")), ("45,90", "Padaria do bairro"))
 
     def test_fundo_escuro_fecha_a_janela(self):
         self.open_(base(bancos=BANKS, investimentos=[INV_CDB]))
         self.click('#nav [data-a="novo"]')
         self.assertEqual(self.sheet(), "Adicionar")
-        self.pg.locator("#folhas .veu").click(position={"x": 20, "y": 20})
+        self.pg.locator("#sheets .veil").click(position={"x": 20, "y": 20})
         self.wait()
         self.assertEqual(self.levels_list(), 0)
 
@@ -2891,19 +2891,19 @@ class TestNavigation(MoreScreen):
     def test_busca_no_invest_filtra_e_limpa(self):
         self.open_(base(bancos=BANKS, investimentos=INVS), ui={"tab": "investimentos"})
         self.fill_in("#q", "carla")
-        self.assertEqual(self.texts(".inv .inv-nome"), ["Poupança da Carla"], "acha pela pessoa")
+        self.assertEqual(self.texts(".invest .invest-name"), ["Poupança da Carla"], "acha pela pessoa")
         self.fill_in("#q", "banco verde")
-        self.assertEqual(sorted(self.texts(".inv .inv-nome")), ["Poupança da Carla", "Tesouro Verde"], "acha pelo banco")
+        self.assertEqual(sorted(self.texts(".invest .invest-name")), ["Poupança da Carla", "Tesouro Verde"], "acha pelo banco")
         self.fill_in("#q", "nada disso")
         self.assertIn("Nada com esse nome. Tente outra palavra.", self.screen())
         self.click('[data-a="busca-limpar"]')
-        self.assertEqual(self.account(".inv"), 3)
+        self.assertEqual(self.account(".invest"), 3)
         self.assertEqual(self.js("document.activeElement.id"), "q", "o cursor continua na busca")
 
     def test_digitar_na_busca_filtra_a_carteira(self):
         self.open_(base(bancos=BANKS, investimentos=INVS), ui={"tab": "investimentos"})
         self.fill_in("#q", "cdb")
-        self.assertEqual(self.texts(".inv .inv-nome"), ["CDB Azul"])
+        self.assertEqual(self.texts(".invest .invest-name"), ["CDB Azul"])
 
 # ---------------------------------------------------------------------------------------------------------------
 class TestComputer(MoreScreen):
@@ -2912,49 +2912,49 @@ class TestComputer(MoreScreen):
 
     def test_barra_lateral_no_lugar_do_menu_de_baixo(self):
         self.open_(base(bancos=BANKS, investimentos=INVS))
-        self.assertTrue(self.visible("#lado"))
+        self.assertTrue(self.visible("#sidebar"))
         self.assertFalse(self.visible("#nav"))
         self.assertEqual([t.strip() for t in self.texts(".top-acts .btn, .top-acts .ia-top")], ["Adicionar"], "as ações no alto à direita (1.174.0: sem o Ler com IA, que fica no Adicionar)")
-        names = self.js("[...document.querySelectorAll('#lado .side-nav .side-link span:first-of-type')].map(s => s.textContent)")
+        names = self.js("[...document.querySelectorAll('#sidebar .side-nav .side-link span:first-of-type')].map(s => s.textContent)")
         self.assertEqual(names, ["Agora", "Caixa", "Investimentos", "Gráficos", "Relatório", "Mais"],
                          "1.120.0: o Relatório também na barra; 1.127.1: sem o Buscar; 1.145.0: o de oportunidades e benefícios é uma aba do Relatório; 1.159.0: os Gráficos acima dele")
-        self.click('#lado [data-a="tab"][data-v="mais"]')
-        self.assertEqual(self.js("[...document.querySelectorAll('#lado [aria-current=\"page\"]')].map(e => e.textContent.trim())"), ["Mais"], "a seção aberta marcada")
+        self.click('#sidebar [data-a="tab"][data-v="mais"]')
+        self.assertEqual(self.js("[...document.querySelectorAll('#sidebar [aria-current=\"page\"]')].map(e => e.textContent.trim())"), ["Mais"], "a seção aberta marcada")
         self.click('#app .menu-row[data-v="config"]')
-        self.assertEqual(self.js("[...document.querySelectorAll('#lado [aria-current=\"page\"]')].map(e => e.textContent.trim())"), ["Mais"],
+        self.assertEqual(self.js("[...document.querySelectorAll('#sidebar [aria-current=\"page\"]')].map(e => e.textContent.trim())"), ["Mais"],
                          "numa tela de Mais, Mais continua marcado")
-        up, h1 = self.pg.locator("#app .uplink").bounding_box(), self.pg.locator("#app .cab h1").bounding_box()
+        up, h1 = self.pg.locator("#app .uplink").bounding_box(), self.pg.locator("#app .header h1").bounding_box()
         self.assertLess(up["y"] + up["height"], h1["y"] + 8, "‹ Mais em cima do título")
         self.assertLess(abs(up["x"] - h1["x"]), 12, "alinhado com o título")
 
     def test_caixa_na_barra_lateral_sem_o_numero(self):
         # O Caixa da barra lateral sem o número das contas atrasadas
         self.open_(base(bancos=BANKS, lancamentos=ENTRY_DATA))
-        self.assertEqual(self.text('#lado [data-v="caixa"]'), "Caixa")
-        self.assertEqual(self.account('#lado [data-v="caixa"] .side-badge'), 0, "1.192.0: o número em vermelho é só o do Agora")
-        self.assertEqual(self.account('#lado [data-a="buscar"]'), 0, "sem investimentos, sem o Buscar")
+        self.assertEqual(self.text('#sidebar [data-v="caixa"]'), "Caixa")
+        self.assertEqual(self.account('#sidebar [data-v="caixa"] .side-badge'), 0, "1.192.0: o número em vermelho é só o do Agora")
+        self.assertEqual(self.account('#sidebar [data-a="buscar"]'), 0, "sem investimentos, sem o Buscar")
 
     def test_bancos_e_pessoas_na_barra_lateral_abrem_a_carteira_filtrada(self):
         self.open_(base(bancos=BANKS, investimentos=INVS))
-        self.assertEqual(self.js("[...document.querySelectorAll('#lado [data-a=\"lado-banco\"] .sl-nome')].map(s => s.textContent)"), ["Banco Azul", "Banco Verde"])
-        self.click('#lado [data-a="lado-banco"][data-v="b-verde"]')
+        self.assertEqual(self.js("[...document.querySelectorAll('#sidebar [data-a=\"lado-banco\"] .sl-name')].map(s => s.textContent)"), ["Banco Azul", "Banco Verde"])
+        self.click('#sidebar [data-a="lado-banco"][data-v="b-verde"]')
         u = self.js("T.S.ui")
         self.assertEqual((u["tab"], u["filtro"], u["banco"]), ("investimentos", "todos", "b-verde"))
-        self.assertEqual(sorted(self.texts(".inv .inv-nome")), ["Poupança da Carla", "Tesouro Verde"])
-        self.click('#lado [data-a="pessoa"][data-v="Carla"]')
-        self.assertEqual(self.texts(".inv .inv-nome"), ["Poupança da Carla"])
-        self.assertEqual(self.js("[...document.querySelectorAll('#lado [aria-current=\"page\"]')].map(e => e.querySelector('.sl-nome').textContent)"), ["Carla"],
+        self.assertEqual(sorted(self.texts(".invest .invest-name")), ["Poupança da Carla", "Tesouro Verde"])
+        self.click('#sidebar [data-a="pessoa"][data-v="Carla"]')
+        self.assertEqual(self.texts(".invest .invest-name"), ["Poupança da Carla"])
+        self.assertEqual(self.js("[...document.querySelectorAll('#sidebar [aria-current=\"page\"]')].map(e => e.querySelector('.sl-name').textContent)"), ["Carla"],
                          "só a pessoa aberta fica marcada")
 
     def test_o_nome_inteiro_na_barra_lateral(self):
         """O banco e a pessoa de nome comprido passam para a linha de baixo, com o ícone no meio e o valor inteiro."""
         bank = "Banco Cooperativo dos Trabalhadores do Vale"
         self.open_(base(bancos=[dict(BANKS[0], nome=bank), *BANKS[1:]], investimentos=INVS))
-        self.assertIn(bank, self.js("[...document.querySelectorAll('#lado [data-a=\"lado-banco\"] .sl-nome')].map(s => s.textContent)"))
+        self.assertIn(bank, self.js("[...document.querySelectorAll('#sidebar [data-a=\"lado-banco\"] .sl-name')].map(s => s.textContent)"))
         for broad in (False, True):
             if broad:
                 self.js("(document.head.insertAdjacentHTML('beforeend', '<style>* { letter-spacing: .3px !important }</style>'), true)")
-            self.assertEqual(self.js("""[...document.querySelectorAll('#lado .side-item')].flatMap(l => { const c = l.getBoundingClientRect();
+            self.assertEqual(self.js("""[...document.querySelectorAll('#sidebar .side-item')].flatMap(l => { const c = l.getBoundingClientRect();
               return [...l.querySelectorAll('span, b')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' || r.right > c.right + 1 || r.bottom > c.bottom + 1); })
                 .map(e => e.className + ': ' + e.textContent.trim()); })"""), [], f"nada cortado nem para fora da linha (letra larga: {broad})")
 
@@ -2963,12 +2963,12 @@ class TestComputer(MoreScreen):
         # Com um Procurar na tela, o cursor vai para ele; a dica «/» some com o cursor nele
         self.pg.keyboard.press("/")
         self.wait()
-        self.assertEqual(self.js("[T.S.ui.tab, document.activeElement.id]"), ["inicio", "ini-q"])
+        self.assertEqual(self.js("[T.S.ui.tab, document.activeElement.id]"), ["inicio", "home-q"])
         self.js("(document.activeElement.blur(), Object.assign(T.S.ui, { tab: 'mais', maisTela: 'sobre' }), T.render(), true)")
         self.pg.keyboard.press("/")
         self.wait()
         self.assertEqual(self.js("[T.S.ui.tab, document.activeElement.id]"), ["investimentos", "q"], "sem um Procurar na tela, os Investimentos")
-        hint = "getComputedStyle(document.querySelector('#app .busca kbd')).display !== 'none'"
+        hint = "getComputedStyle(document.querySelector('#app .search kbd')).display !== 'none'"
         self.pg.set_viewport_size({"width": 1280, "height": 900})
         self.js("(Object.assign(T.S.ui, { tab: 'investimentos' }), T.render(), true)")
         self.wait()  # no computador, a tela abre com o cursor no Procurar
@@ -2981,7 +2981,7 @@ class TestComputer(MoreScreen):
         self.open_(base(bancos=BANKS, investimentos=INVS))
         self.click('.top-acts [data-a="novo"]')
         self.assertEqual(self.sheet(), "Adicionar")
-        f = self.pg.locator("#folhas .folha").bounding_box()
+        f = self.pg.locator("#sheets .page-sheet").bounding_box()
         middle = 272 + (self.WIDTH - 272) / 2
         self.assertAlmostEqual(f["x"] + f["width"] / 2, middle, delta=20, msg="no meio do espaço ao lado da barra")
         self.assertAlmostEqual(f["y"] + f["height"] / 2, self.HEIGHT / 2, delta=40, msg="no meio da altura, não presa embaixo")
@@ -3046,14 +3046,14 @@ class TestReopen(MoreScreen):
         self.reopen({"tab": "caixa", "cxModo": "fluxo", "gAnos": 10, "maisTela": "", "maisAba": "dados", "filtro": "terc"})
         u = self.js("T.S.ui")
         self.assertEqual((u["tab"], u["cxModo"], u["gAnos"], u["maisAba"], u["filtro"]), ("caixa", "fluxo", 10, "dados", "terc"))
-        self.assertEqual(self.js("document.querySelector('.cab h1').textContent"), "Caixa")
+        self.assertEqual(self.js("document.querySelector('.header h1').textContent"), "Caixa")
         self.assertEqual(self.js("T.iso(T.today())"), "2026-11-02", "o relógio continua parado")
 
     def test_reabrir_numa_tela_de_mais_volta_nela_e_o_voltar_vai_ao_menu(self):
         self.reopen({"tab": "mais", "maisTela": "config", "maisAba": "aparencia"})
-        self.assertEqual((self.text(".cab h1"), self.text(".mais-abas button.on").strip()), ("Configurações", "Aparência"))
+        self.assertEqual((self.text(".header h1"), self.text(".more-tab-row button.on").strip()), ("Configurações", "Aparência"))
         self.go_back()
-        self.assertEqual((self.text(".cab h1"), self.js("T.S.ui.maisTela")), ("Mais", ""))
+        self.assertEqual((self.text(".header h1"), self.js("T.S.ui.maisTela")), ("Mais", ""))
 
     def test_quem_estava_numa_aba_antiga_de_mais_cai_no_lugar_novo(self):
         """Até a 1.25, Mais era em abas (maisAba): Dados, Integrações, Aparência e Opções viraram abas de Configurações;
@@ -3063,7 +3063,7 @@ class TestReopen(MoreScreen):
             with self.subTest(stale):
                 self.reopen({"tab": "mais", "maisAba": stale})
                 u = self.js("T.S.ui")
-                self.assertEqual((u["maisTela"], u["maisAba"], self.text(".cab h1")), (screen, tab, title))
+                self.assertEqual((u["maisTela"], u["maisAba"], self.text(".header h1")), (screen, tab, title))
         self.reopen({"tab": "caixa", "maisAba": "aparencia"})
         self.assertEqual(self.js("[T.S.ui.tab, T.S.ui.maisTela, T.S.ui.maisAba]"), ["caixa", "", "aparencia"], "fora de Mais, Mais abre no menu")
 
@@ -3081,7 +3081,7 @@ class TestNoticeNumberConflict(MoreScreen):
 
     def register_purple_bank(self):
         self.click("#nav .add")  # Com bancos, o + da barra (Novo banco) cria
-        self.fill_in("#b-nome", "Banco Roxo")
+        self.fill_in("#b-name", "Banco Roxo")
         self.click('[data-a="b-salvar"]:not([data-mais])')
 
     def test_conflito_ao_salvar_junta_os_dois(self):
@@ -3092,7 +3092,7 @@ class TestNoticeNumberConflict(MoreScreen):
         self.assertEqual(self.wait_for_notice("Banco"), "Banco cadastrado")
         self.assertIsNone(self.sheet())
         self.assertEqual([b["nome"] for b in self.data()["bancos"]], ["Banco Azul", "Banco Verde", "Banco Lilás", "Banco Roxo"])
-        self.assertIsNotNone(self.row(".banco-row", "Banco Lilás"), "a lista já mostra o que mudou")
+        self.assertIsNotNone(self.row(".bank-row", "Banco Lilás"), "a lista já mostra o que mudou")
 
     def test_erro_ao_salvar_avisa_e_nao_muda_nada(self):
         self.open_(base(bancos=BANKS), ui={"tab": "mais", "maisTela": "config", "maisAba": "integracoes"})
@@ -3109,21 +3109,21 @@ class TestNoticeNumberConflict(MoreScreen):
 
     def test_numeros_longos_cabem_na_carteira_sem_cobrir_o_nome(self):
         self.open_(base(bancos=BANKS, investimentos=[dict(INV_CDB, valor=987654321.98), INV_TES]), ui={"tab": "investimentos"})
-        self.assertEqual(self.js("document.querySelector('.inv-valor').textContent"), "R$ 987.654.321,98")
-        self.assertEqual(self.clipped(".inv-valor"), [])
-        name, value = self.pg.locator(".inv .inv-nome").first.bounding_box(), self.pg.locator(".inv .inv-valor").first.bounding_box()
+        self.assertEqual(self.js("document.querySelector('.invest-value').textContent"), "R$ 987.654.321,98")
+        self.assertEqual(self.clipped(".invest-value"), [])
+        name, value = self.pg.locator(".invest .invest-name").first.bounding_box(), self.pg.locator(".invest .invest-value").first.bounding_box()
         self.assertLessEqual(name["x"] + name["width"], value["x"] + 1, "o nome termina antes do valor")
 
     def test_numeros_grandes_do_placar_nao_se_sobrepoem(self):
         # uma casa com muito dinheiro: 12 milhões investidos e 4,5 milhões em bens
         self.open_(base(bancos=BANKS, investimentos=[dict(INV_CDB, valor=12345678.9)]), assets=dict(ASSETS, hoje=4567890, n=300))
-        cols = self.js("""[...document.querySelectorAll('.placar-cols > div')].map(d => { const r = document.createRange(); r.selectNodeContents(d.querySelector('b'));
+        cols = self.js("""[...document.querySelectorAll('.scoreboard-cols > div')].map(d => { const r = document.createRange(); r.selectNodeContents(d.querySelector('b'));
             const t = r.getBoundingClientRect(), c = d.getBoundingClientRect(); return [t.left, t.right, c.left, c.right]; })""")
         self.assertEqual(len(cols), 3)
         for k, (tl, tr, cl, cr) in enumerate(cols):
             self.assertGreaterEqual(tl, cl - 0.5, f"o número {k + 1} começa dentro da coluna")
             self.assertLessEqual(tr, cr + 0.5, f"o número {k + 1} termina dentro da coluna")
-        self.assertLessEqual(self.js("document.querySelector('.placar').scrollWidth"), self.js("document.querySelector('.placar').clientWidth") + 1, "o placar cabe na tela")
+        self.assertLessEqual(self.js("document.querySelector('.scoreboard').scrollWidth"), self.js("document.querySelector('.scoreboard').clientWidth") + 1, "o placar cabe na tela")
 
     def test_os_dois_numeros_do_par_ficam_do_mesmo_tamanho_e_cabem(self):
         self.open_(base(bancos=BANKS, investimentos=[INV_CDB]), assets=dict(ASSETS, hoje=876543210.55, perde_ano=4321, n=1200))
@@ -3131,8 +3131,8 @@ class TestNoticeNumberConflict(MoreScreen):
         self.assertEqual(self.sheet(), "Bens da casa")
         self.assertIn("Por categoria", self.sheet_text())
         self.js("(T.adjustTexts(), true)")
-        self.assertEqual(self.clipped(".folha .stat-duo b"), [])
-        sizes = self.js("[...document.querySelectorAll('.folha .stat-duo > div > b')].map(b => getComputedStyle(b).fontSize)")
+        self.assertEqual(self.clipped(".page-sheet .stat-duo b"), [])
+        sizes = self.js("[...document.querySelectorAll('.page-sheet .stat-duo > div > b')].map(b => getComputedStyle(b).fontSize)")
         self.assertEqual(len(set(sizes)), 1, f"Hoje e Perdem por ano do mesmo tamanho ({sizes})")
 
 if __name__ == "__main__":

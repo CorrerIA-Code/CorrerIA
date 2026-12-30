@@ -18,7 +18,7 @@ MOCK = """() => { const f0 = window.fetch; window.R = {};
   window.fetch = (u, o) => { const k = String(u).replace(/\\?.*/, ''), r = window.R[k]; if (!r) return f0(u, o);
     if (r === 'cai') return Promise.reject(new TypeError('Failed to fetch'));
     const j = typeof r.j === 'function' ? r.j() : r.j; return Promise.resolve({ok: r.ok, json: () => Promise.resolve(j)}); };
-  window.corpo = () => document.getElementById('jnCorpo').textContent.replace(/\\u00a0/g, ' ').replace(/^(Abrir|Fechar) tudo/, '');
+  window.corpo = () => document.getElementById('window-body').textContent.replace(/\\u00a0/g, ' ').replace(/^(Abrir|Fechar) tudo/, '');
   window.toca = async (sel, ms = 120) => { const t = document.getElementById('toast'); await quieto(); t.hidden = true; t.textContent = '';
     const b = document.querySelector(sel); if (!b) return 'sem ' + sel; b.click(); await dorme(ms); await quieto(); return t.hidden ? '' : t.textContent.trim(); };
   window.cfg = () => JSON.parse(JSON.stringify(ECO_T.state));
@@ -41,18 +41,18 @@ async def main():
 
             # -- as Versões anteriores
             r = await pg.evaluate("""async (V) => { const T = ECO_T, r = [];
-              R['api/versoes'] = {ok: true, j: {versoes: []}}; await toca('#verBtn'); r.push(corpo()); T.closeDialog(true);
-              R['api/versoes'] = 'cai'; await toca('#verBtn'); r.push(corpo()); T.closeDialog(true);
-              R['api/versoes'] = {ok: true, j: {versoes: V}}; await toca('#verBtn'); r.push(corpo());
-              await toca('#jnCorpo [data-ver="0"]'); r.push(corpo()); await toca('#jnCorpo [data-ver-nao]'); r.push(corpo().indexOf('Restaurar esta versão?') < 0);
-              await toca('#jnCorpo [data-ver="1"]'); R['api/versoes/restaurar'] = {ok: false, j: {erro: 'Versão estragada de exemplo.'}};
-              await toca('#jnCorpo [data-ver-sim]'); r.push(corpo());
-              T.VERSIONS = V; T.dialogBody(T.htmlVersions()); await toca('#jnCorpo [data-ver="0"]'); R['api/versoes/restaurar'] = {ok: false, j: {}};
-              await toca('#jnCorpo [data-ver-sim]'); r.push(corpo());
-              T.dialogBody(T.htmlVersions()); await toca('#jnCorpo [data-ver="0"]'); const b = document.querySelector('#jnCorpo [data-ver-sim]'); b.dataset.verSim = '9';
-              r.push(await toca('#jnCorpo [data-ver-sim]'));
-              const c = cfg(); R['api/versoes/restaurar'] = {ok: true, j: {config: c}}; T.dialogBody(T.htmlVersions()); await toca('#jnCorpo [data-ver="0"]');
-              r.push(await toca('#jnCorpo [data-ver-sim]'), T.DLG); R['api/versoes'] = null; R['api/versoes/restaurar'] = null;
+              R['api/versoes'] = {ok: true, j: {versoes: []}}; await toca('#see-btn'); r.push(corpo()); T.closeDialog(true);
+              R['api/versoes'] = 'cai'; await toca('#see-btn'); r.push(corpo()); T.closeDialog(true);
+              R['api/versoes'] = {ok: true, j: {versoes: V}}; await toca('#see-btn'); r.push(corpo());
+              await toca('#window-body [data-ver="0"]'); r.push(corpo()); await toca('#window-body [data-ver-nao]'); r.push(corpo().indexOf('Restaurar esta versão?') < 0);
+              await toca('#window-body [data-ver="1"]'); R['api/versoes/restaurar'] = {ok: false, j: {erro: 'Versão estragada de exemplo.'}};
+              await toca('#window-body [data-ver-sim]'); r.push(corpo());
+              T.VERSIONS = V; T.dialogBody(T.htmlVersions()); await toca('#window-body [data-ver="0"]'); R['api/versoes/restaurar'] = {ok: false, j: {}};
+              await toca('#window-body [data-ver-sim]'); r.push(corpo());
+              T.dialogBody(T.htmlVersions()); await toca('#window-body [data-ver="0"]'); const b = document.querySelector('#window-body [data-ver-sim]'); b.dataset.verSim = '9';
+              r.push(await toca('#window-body [data-ver-sim]'));
+              const c = cfg(); R['api/versoes/restaurar'] = {ok: true, j: {config: c}}; T.dialogBody(T.htmlVersions()); await toca('#window-body [data-ver="0"]');
+              r.push(await toca('#window-body [data-ver-sim]'), T.DLG); R['api/versoes'] = null; R['api/versoes/restaurar'] = null;
               return r; }""", V)
             check(r[0] == "Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa." and r[1] == "Sem conexão com o Home Assistant.Tentar de novo", f"sem nenhuma; sem conexão ({r[:2]})")
             check("automática · 1 item · CEP 01000-000" in r[2] and "antes de importar · 3 itens" in r[2], f"as versões ({r[2]})")
@@ -64,18 +64,18 @@ async def main():
 
             # -- os Backups
             r = await pg.evaluate("""async (BK) => { const T = ECO_T, r = [];
-              R['api/backups'] = {ok: true, j: {disponivel: false, backups: []}}; T.BACKUPS = null; await toca('#bkVer'); r.push(corpo(), document.getElementById('bkMsg').textContent, document.getElementById('bkCriar').disabled);
-              T.closeDialog(true); R['api/backups'] = 'cai'; T.loadsBackups(); await dorme(80); r.push(document.getElementById('bkMsg').textContent + document.querySelectorAll('#bkMsg + .row-form [data-tenta="backups"]').length);
-              R['api/backups'] = {ok: true, j: BK}; await toca('#bkVer'); r.push(corpo());
-              await toca('#jnCorpo [data-bk="1"]'); r.push(corpo().indexOf('Restaurar este backup?') >= 0); await toca('#jnCorpo [data-bk-nao]');
-              await toca('#jnCorpo [data-bk="0"]'); R['api/backup/restaurar'] = {ok: false, j: {}}; await toca('#jnCorpo [data-bk-sim]'); r.push(corpo());
-              T.dialogBody(T.htmlBackups()); await toca('#jnCorpo [data-bk="0"]'); document.querySelector('#jnCorpo [data-bk-sim]').dataset.bkSim = '9'; r.push(await toca('#jnCorpo [data-bk-sim]'));
-              T.dialogBody(T.htmlBackups()); await toca('#jnCorpo [data-bk="0"]'); R['api/backup/restaurar'] = {ok: true, j: {config: cfg()}};
-              r.push(await toca('#jnCorpo [data-bk-sim]', 200));
-              R['api/backup'] = {ok: false, j: {erro: 'Sem espaço de exemplo.'}}; await toca('#bkCriar'); r.push(document.getElementById('bkMsg').textContent);
-              R['api/backup'] = {ok: false, j: {}}; await toca('#bkCriar'); r.push(document.getElementById('bkMsg').textContent);
-              R['api/backup'] = 'cai'; await toca('#bkCriar'); r.push(document.getElementById('bkMsg').textContent, document.getElementById('bkCriar').disabled);
-              R['api/backup'] = {ok: true, j: BK}; r.push(await toca('#bkCriar'));
+              R['api/backups'] = {ok: true, j: {disponivel: false, backups: []}}; T.BACKUPS = null; await toca('#backup-see'); r.push(corpo(), document.getElementById('backup-msg').textContent, document.getElementById('backup-create').disabled);
+              T.closeDialog(true); R['api/backups'] = 'cai'; T.loadsBackups(); await dorme(80); r.push(document.getElementById('backup-msg').textContent + document.querySelectorAll('#backup-msg + .row-form [data-tenta="backups"]').length);
+              R['api/backups'] = {ok: true, j: BK}; await toca('#backup-see'); r.push(corpo());
+              await toca('#window-body [data-bk="1"]'); r.push(corpo().indexOf('Restaurar este backup?') >= 0); await toca('#window-body [data-bk-nao]');
+              await toca('#window-body [data-bk="0"]'); R['api/backup/restaurar'] = {ok: false, j: {}}; await toca('#window-body [data-bk-sim]'); r.push(corpo());
+              T.dialogBody(T.htmlBackups()); await toca('#window-body [data-bk="0"]'); document.querySelector('#window-body [data-bk-sim]').dataset.bkSim = '9'; r.push(await toca('#window-body [data-bk-sim]'));
+              T.dialogBody(T.htmlBackups()); await toca('#window-body [data-bk="0"]'); R['api/backup/restaurar'] = {ok: true, j: {config: cfg()}};
+              r.push(await toca('#window-body [data-bk-sim]', 200));
+              R['api/backup'] = {ok: false, j: {erro: 'Sem espaço de exemplo.'}}; await toca('#backup-create'); r.push(document.getElementById('backup-msg').textContent);
+              R['api/backup'] = {ok: false, j: {}}; await toca('#backup-create'); r.push(document.getElementById('backup-msg').textContent);
+              R['api/backup'] = 'cai'; await toca('#backup-create'); r.push(document.getElementById('backup-msg').textContent, document.getElementById('backup-create').disabled);
+              R['api/backup'] = {ok: true, j: BK}; r.push(await toca('#backup-create'));
               ['api/backups', 'api/backup', 'api/backup/restaurar'].forEach((k) => { R[k] = null; }); return r; }""", BK)
             check(r[0] == "Nenhum backup. Toque em Criar backup." and r[1].startswith("O EconomIA não consegue gravar na pasta do Home Assistant onde ficam os backups.") and r[2] is True, f"a pasta share fora ({r[:3]})")
             check(r[3] == "Sem conexão com o Home Assistant.1", f"sem conexão, com o Tentar de novo ({r[3]})")
@@ -87,10 +87,10 @@ async def main():
             # -- o Começar do zero
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], h0 = T.state.historico, l0 = T.state.lista;
               T.state.historico = []; T.state.lista = [{produto: 'Arroz de Exemplo', compras: []}]; await toca('#zeroBtn'); r.push(document.getElementById('zeroTxt').textContent);
-              await toca('#zeroNao'); r.push(document.getElementById('zeroConf').hidden);
+              await toca('#zero-no'); r.push(document.getElementById('zero-confirm').hidden);
               T.state.historico = [{produto: 'X', compras: [], saiu: '2026-10-01'}]; T.state.lista = l0.concat([{produto: 'Y', compras: []}]); await toca('#zeroBtn');
               r.push(document.getElementById('zeroTxt').textContent);
-              R['api/zerar'] = {ok: false, j: {}}; await toca('#zeroSim'); r.push(document.getElementById('zeroMsg').textContent, document.getElementById('zeroConf').hidden);
+              R['api/zerar'] = {ok: false, j: {}}; await toca('#zero-yes'); r.push(document.getElementById('zeroMsg').textContent, document.getElementById('zero-confirm').hidden);
               T.state.historico = h0; T.state.lista = l0; R['api/zerar'] = null; return r; }""")
             check(r[0].startswith("Saem 1 item da lista, o perfil") and r[1] is True and r[2].startswith("Saem 2 itens da lista, 1 do histórico"), f"o texto ({r[:3]})")
             check(r[3] == "Não consegui apagar. Tente de novo." and r[4] is True, f"recusado ({r[3:]})")
@@ -104,14 +104,14 @@ async def main():
                 ultimas: [{tipo: 'ler', ia: 'ai_task.google_ai', resultado: 'cota', segundos: 1.5, tokens: 1200, imagens: 2, quando: new Date().toISOString()},
                           {tipo: 'outro', ia: 'ai_task.outra_ia', segundos: 2, tokens: 10, imagens: 1, quando: '2026-10-01T10:00:00-03:00'}]};
               T.dayUsage = ontem; T.renderUsage(); const tx = (id) => document.getElementById(id).textContent.replace(/\\u00a0/g, ' ');
-              const r = [tx('usoTiles'), tx('usoCap'), document.getElementById('usoCorpo').textContent, tx('usoUlt'), document.getElementById('usoProv').textContent];
+              const r = [tx('usage-tiles'), tx('usage-cap'), document.getElementById('usage-body').textContent, tx('usage-last'), document.getElementById('usage-prov').textContent];
               T.USAGE = {hoje: {chamadas: 0}, semana: {chamadas: 0}, mes: {chamadas: 0}, dias: [], ultimas: []}; T.dayUsage = 'x'; T.renderUsage();
-              r.push(tx('usoUlt'), tx('usoCap'), !document.getElementById('usoTipos') && document.getElementById('usoProv').hidden);
+              r.push(tx('usage-last'), tx('usage-cap'), !document.getElementById('usoTipos') && document.getElementById('usage-prov').hidden);
               T.USAGE = {}; T.renderUsage(); T.USAGE = u0; T.AIS = ias0; r.push(T.thousandTokens(null), T.aiName(null)); return r; }""")
             # As IAs em uso todas pelo CorrerIA: só a nota do CorrerIA, mesmo com pedidos de antes a uma IA do Home Assistant; a de pesquisar pelo
             # Home Assistant: a nota do provedor dela também; sem nota nenhuma (T5), o parágrafo some
             notes_list = await pg.evaluate("""() => { const T = ECO_T, u0 = T.USAGE, ia0 = T.state.ia, hoje = T.todaySP(), out = [];
-              const ler = () => { const p = document.getElementById('usoProv'); return p.hidden ? null : [...p.querySelectorAll('p.uso-nota')].map((l) => l.textContent); };
+              const ler = () => { const p = document.getElementById('usage-prov'); return p.hidden ? null : [...p.querySelectorAll('p.usage-remark')].map((l) => l.textContent); };
               T.USAGE = {hoje: {chamadas: 1}, semana: {chamadas: 1, ias: {'ai_task.google_ai': 1}}, mes: {chamadas: 1, ias: {'ai_task.google_ai': 1}}, dias: [{dia: hoje, chamadas: 1}], ultimas: []};
               T.state.ia = {conversa: 'correria.claude', fotos: '', busca: ''}; T.renderUsage(); out.push(ler());
               T.state.ia = {conversa: 'correria.claude', fotos: '', busca: 'conversation.google_x'}; T.renderUsage(); out.push(ler());

@@ -40,7 +40,7 @@ async def main():
             await until(lambda: "Leite de Exemplo" in names(app), f"com o nome comprido no histórico, o app grava ({names(app)})")
             h = app.saved_config()["historico"][0]["produto"]
             check(h == LONG[:120] and h.endswith("🍅"), f"e o emoji do corte fica inteiro ({h[-4:]})")
-            check(await pg.locator("#porSalvar").is_hidden(), "sem «Sem conexão»")
+            check(await pg.locator("#by-save").is_hidden(), "sem «Sem conexão»")
 
             pairs = [("🍌🍌", "🍎🍎"), ("バナナ", "りんご"), ("Молоко", "Хлеб")]
             for a, c in pairs:
@@ -50,7 +50,7 @@ async def main():
             ks = await pg.evaluate(ITEMS)
             check(len(ks) == 8 and len(set(ks)) == 8 and all(ks), f"cada um com a sua linha ({ks})")
             await new_entry(pg)
-            await pg.fill("#novoItem", "🍌🍌")
+            await pg.fill("#new-item", "🍌🍌")
             await pg.click("#addForm button[type=submit]")
             await waits(pg, "() => /já está na lista/.test(document.getElementById('addMsg').textContent)")
             check(True, "o mesmo de novo continua recusado")

@@ -17,26 +17,26 @@ export function annotationsHtml(it) {
   // Com a Nova folha (a tela do MemorIA), ela mesma liga um bloco ao item
   if (!st.lista.length) return html`<p class="muted">${S.memoriaTela ? "Nenhuma anotação deste item ainda." : "Nenhum bloco ligado a este item. No MemorIA, escolha o equipamento no Ajustes do bloco."}</p>`;
   // Embaixo do bloco, a última folha como uma folha de caderno (as pautas, a margem na cor do bloco, o título e o texto com as linhas); uma folha
-  // longa mostra o começo e o Ler tudo (folha-toda) abre o resto
+  // longa mostra o começo e o Ler tudo (dialog-whole) abre o resto
   return html`<ul class="alist">${st.lista.map((a, k) => {
     const text = a.texto || a.trecho || "";
     const long = text.length > 420 || text.split("\n").length > 9;
     // O papel (pautado, quadriculado, pontilhado ou liso) e a letra (à mão ou normal) do bloco no MemorIA
     const role = PAPER_ROLES.includes(a.papel) ? a.papel : "pautado";
-    return html`<li class="anota" data-accent=${a.cor || nothing}><button type="button" class="arow" data-act="anotacao-abrir" data-bloco="${a.bloco_id}">
+    return html`<li class="note-down" data-accent=${a.cor || nothing}><button type="button" class="arow" data-act="anotacao-abrir" data-bloco="${a.bloco_id}">
         <span class="zone-ic" data-accent=${a.cor || nothing}>${ic("book")}</span>
         <span class="atx"><b>${a.bloco}${a.arquivado ? html` <span class="muted">· arquivado</span>` : ""}</b>
           <span>${[!a.folhas ? "Sem folhas" : a.folhas > 1 ? `${int(a.folhas)} folhas` : "1 folha", a.atualizada ? shortDate(a.atualizada) : ""].filter(Boolean).join(" · ")}</span></span>
         ${S.memoriaPainel ? ic("chev") : ""}</button>
-        ${a.titulo || text ? html`<div class="folha papel-${role}${a.letra === "normal" ? " normal" : ""}${long ? " longa" : ""}" id="folha-${k}">${a.titulo ? html`<b class="folha-t">${a.titulo}</b>` : ""}${text ? html`<p class="folha-x">${text}</p>` : ""}</div>
-        ${long ? html`<button type="button" class="link folha-toda" data-act="folha-toda" aria-expanded="false" aria-controls="folha-${k}">${ic("chev")}<span>Ler tudo</span></button>` : ""}` : ""}</li>`;
+        ${a.titulo || text ? html`<div class="page-sheet paper-${role}${a.letra === "normal" ? " normal" : ""}${long ? " is-long" : ""}" id="dialog-${k}">${a.titulo ? html`<b class="dialog-t">${a.titulo}</b>` : ""}${text ? html`<p class="dialog-x">${text}</p>` : ""}</div>
+        ${long ? html`<button type="button" class="link dialog-whole" data-act="folha-toda" aria-expanded="false" aria-controls="dialog-${k}">${ic("chev")}<span>Ler tudo</span></button>` : ""}` : ""}</li>`;
   })}</ul>`;
 }
 /** O Ler tudo de uma folha longa: abre e fecha o resto do texto. */
 export function wholeSheet(b) {
-  const f = b.closest(".anota") && $(".folha", b.closest(".anota"));
+  const f = b.closest(".note-down") && $(".page-sheet", b.closest(".note-down"));
   if (!f) return;
-  const whole = f.classList.toggle("toda");
+  const whole = f.classList.toggle("whole");
   b.setAttribute("aria-expanded", whole ? "true" : "false");
   $("span", b).textContent = whole ? "Ler menos" : "Ler tudo";
 }

@@ -79,7 +79,7 @@ describe("a janela", () => {
     app._saveDocument();
     click(app._renderDocumentSheet(), "Outro");
     app._saveDocument();
-    fire(app._renderDocumentSheet(), /^$|Nome/, "input", { target: { value: " Carteirinha  do clube " } }, (c) => /doc-nome/.test(c.attrs || ""));
+    fire(app._renderDocumentSheet(), /^$|Nome/, "input", { target: { value: " Carteirinha  do clube " } }, (c) => /doc-name/.test(c.attrs || ""));
     app._saveDocument();
     assert.deepEqual(app.avisos.map(([f]) => f), ["Escolha o documento", "Escreva o nome do documento", "Escolha quando ele vence, ou marque Não vence"]);
     fire(app._renderDocumentSheet(), "Não vence", "change", { target: { checked: true } });

@@ -149,7 +149,7 @@ async def body(r, p):
         for (const h of ['#/c/vazio-ex', '#/c/um-ex', '#/comodos', '#/relatorio', '#/graficos']) { location.hash = h; await dorme(350); res.push(txt().length > 0); }
         location.hash = '#/c/um-ex'; await dorme(300); res.push(txt().includes('1 item'));
         const rf = document.querySelector('[data-input="room-filter"]'); if (rf) { rf.value = 'zzzz'; rf.dispatchEvent(new Event('input', { bubbles: true })); await dorme(250); res.push(txt().includes('Nada com')); } else res.push('sem o filtro');
-        for (const v of ['cat', 'comodo', '']) { T.LS.set('vendas-agrupar', v); location.hash = '#/vendas'; await dorme(100); T.renderView(false); await dorme(250); res.push(document.querySelectorAll('#view .vend-l > li').length); location.hash = '#/'; await dorme(150); }
+        for (const v of ['cat', 'comodo', '']) { T.LS.set('vendas-agrupar', v); location.hash = '#/vendas'; await dorme(100); T.renderView(false); await dorme(250); res.push(document.querySelectorAll('#view .sold-l > li').length); location.hash = '#/'; await dorme(150); }
         // um item só, sem valor e sem data; e os de dois anos (o mês a mês passa de dezembro para janeiro)
         T.S.items = [{ ...S0.items[0], value: 0, createdAt: '' }]; T.S.sold = []; T.derive();
         for (const h of ['#/graficos', '#/relatorio']) { location.hash = h; await dorme(400); res.push(txt().length > 0); }

@@ -54,7 +54,7 @@ async def main():
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark")
         await pg.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
         # Na primeira vez, no celular, os Filtros e o Agrupar por começam fechados: aqui, abertos
-        await pg.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
+        await pg.add_init_script("try{for(const k of ['incluir','agrupar','list-grouping','lists-grouping'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
         pg.set_default_timeout(8000)
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://127.0.0.1:8099/?aba=listas"); await pg.wait_for_timeout(2000)
@@ -241,26 +241,26 @@ async def main():
         res = lambda: a.locator(".panel.items .item").all_inner_texts()
         found = lambda txts, w: any(w in t for t in txts)
         fl = [t.strip() for t in await a.locator(".filters .pick").all_inner_texts()]
-        check(fl == ["Concluídos", "Serviços externos", "Cômodos", "Equipamentos"] and (await a.locator("#incluir").inner_text()).strip() == "Filtros", f"Buscar › Incluir: the switches ({fl})")
+        check(fl == ["Concluídos", "Serviços externos", "Cômodos", "Equipamentos"] and (await a.locator("#include").inner_text()).strip() == "Filtros", f"Buscar › Incluir: the switches ({fl})")
         check(await a.locator(".filters .pick.on", has_text="Cômodos").count() == 1 and await a.locator(".filters .pick.on", has_text="Equipamentos").count() == 1, "both on by default")
         # Agrupar por: with the rooms on, also Cômodo (the rooms in the order of the InventarIA, then Sem cômodo)
-        ops = [t.strip() for t in await a.locator(".agrupar-seg button").all_inner_texts()]
+        ops = [t.strip() for t in await a.locator(".grouping-seg button").all_inner_texts()]
         check(ops == ["Lista", "Prazo", "Cômodo"], f"Agrupar por: Lista, Prazo and Cômodo ({ops})")
         GR = "(el) => [...el.renderRoot.querySelectorAll('.search-list')].map((g) => [g.querySelector('.grp-h b').textContent.trim(), g.querySelectorAll('.item, .row').length, g.dataset.group])"
         n_list = sum(x[1] for x in await a.evaluate(GR))
-        await a.locator(".agrupar-seg button", has_text="Cômodo").click(); await pg.wait_for_timeout(350)
+        await a.locator(".grouping-seg button", has_text="Cômodo").click(); await pg.wait_for_timeout(350)
         gr = await a.evaluate(GR)
         check(all(g.startswith("comodo:") for _, _, g in gr) and gr[-1][0] == "Sem cômodo" and len(gr) >= 2 and sum(x[1] for x in gr) == n_list, f"by room: the rooms, then Sem cômodo, the same items ({[(x[0], x[1]) for x in gr]})")
         coz = next((x for x in gr if x[0] == "Cozinha"), None)
         check(coz and coz[1] >= 1 and "Limpar a geladeira" in await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.search-list')].find((g) => g.querySelector('.grp-h b').textContent.trim() === 'Cozinha').innerText"), f"the task of the kitchen under Cozinha ({coz})")
-        cx = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.agrupar-seg button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.top)]; })")
+        cx = await a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.grouping-seg button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.top)]; })")
         check(len({tuple(c) for c in [(c[0], c[1]) for c in cx]} ) <= 3 and len({c[1] for c in cx}) == 1 and max(c[0] for c in cx) - min(c[0] for c in cx) <= 1, f"the three the same size, side by side ({cx})")
-        await a.locator(".agrupar-seg").screenshot(path=f"{T}/agrupar.png")
-        await a.locator(".agrupar-seg button", has_text="Lista").click(); await pg.wait_for_timeout(300)
+        await a.locator(".grouping-seg").screenshot(path=f"{T}/agrupar.png")
+        await a.locator(".grouping-seg button", has_text="Lista").click(); await pg.wait_for_timeout(300)
         # The link of a round of the CorrerIA: ?aba=buscar&comodo=<name> opens the Buscar by room, only that room open
         pg2 = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark")
         await pg2.add_init_script("try{localStorage.setItem('resolvia-mais-detalhes','true')}catch(e){}")  # A Nova tarefa com o Mais detalhes aberto
-        await pg2.add_init_script("try{for(const k of ['incluir','agrupar','lista-agrupar','listas-agrupar'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
+        await pg2.add_init_script("try{for(const k of ['incluir','agrupar','list-grouping','lists-grouping'])if(localStorage.getItem(`resolvia-${k}-fechado`)===null)localStorage.setItem(`resolvia-${k}-fechado`,'false')}catch(e){}")
         pg2.set_default_timeout(8000)
         await pg2.goto("http://127.0.0.1:8099/?aba=buscar&comodo=cozinha"); await pg2.wait_for_timeout(2500)
         a2 = pg2.locator("resolvia-panel")
@@ -307,7 +307,7 @@ async def main():
         await a.evaluate("(el) => el._go('/buscar')"); await pg.wait_for_timeout(600)
         fl = [t.strip() for t in await a.locator(".filters .pick").all_inner_texts()]
         check(fl == ["Concluídos", "Serviços externos"], f"off: no Cômodos nor Equipamentos in Incluir ({fl})")
-        check([t.strip() for t in await a.locator(".agrupar-seg button").all_inner_texts()] == ["Lista", "Prazo"], "off: no Cômodo in Agrupar por")
+        check([t.strip() for t in await a.locator(".grouping-seg button").all_inner_texts()] == ["Lista", "Prazo"], "off: no Cômodo in Agrupar por")
         await box.fill("cozinha"); await pg.wait_for_timeout(300)
         t = await res(); check(not found(t, "Limpar a geladeira"), "off: not by the room")
         await a.locator(".filters").screenshot(path=f"{T}/search-off.png")

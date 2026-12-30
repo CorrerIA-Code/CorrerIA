@@ -12,7 +12,7 @@ S = T.S
 PINK = "rgb(255, 119, 169)"
 FOLKS = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "rosa"},
                      {"id": "person.beto", "nome": "Beto", "celular": False, "eu": False}]}
-ANA, BETO = '#resumo-aviso [data-v="person.ana"]', '#resumo-aviso [data-v="person.beto"]'
+ANA, BETO = '#summary-notice [data-v="person.ana"]', '#summary-notice [data-v="person.beto"]'
 BUTTON = """(sel) => { const e = document.querySelector(sel), d = e.querySelector('.pdot'), s = getComputedStyle(e);
   return { ponto: d ? getComputedStyle(d).backgroundColor : '', icone: !!e.querySelector('svg'), fundo: s.backgroundColor, borda: s.borderTopColor }; }"""
 INK = """([cor, perto]) => { const t = document.createElement('span'); t.style.cssText = `display:block;border-top:1px solid ${cor};background:color-mix(in srgb, ${cor} 18%, var(--card))`;
@@ -47,10 +47,10 @@ class PeopleColor(Base):
                 if width < 1000:
                     self.options("opcoes")
                 else:  # no computador, Configurações fica na barra lateral
-                    self.pg.click('#lado [data-a="lado-ir"][data-v="mais"]')
-                    self.pg.click('.mais-menu [data-a="opcoes"]')
-                    self.pg.click('.abas [data-v="opcoes"]')
-                    self.pg.wait_for_selector('.abas [data-v="opcoes"].on')
+                    self.pg.click('#sidebar [data-a="lado-ir"][data-v="mais"]')
+                    self.pg.click('.more-list [data-a="opcoes"]')
+                    self.pg.click('.tab-row [data-v="opcoes"]')
+                    self.pg.wait_for_selector('.tab-row [data-v="opcoes"].on')
                 self.pg.wait_for_selector(ANA)
                 color0 = self.pg.evaluate(APP_COLOR)
                 a, b = self.pg.evaluate(BUTTON, ANA), self.pg.evaluate(BUTTON, BETO)
@@ -59,15 +59,15 @@ class PeopleColor(Base):
                 self.pg.click(ANA)
                 self.pg.wait_for_selector(ANA + '[aria-pressed="true"]')
                 a = self.pg.evaluate(BUTTON, ANA)
-                self.assertEqual([a["borda"], a["fundo"]], self.pg.evaluate(INK, [PINK, "#resumo-aviso"]), "a Ana marcada no fundo e na borda rosa")
+                self.assertEqual([a["borda"], a["fundo"]], self.pg.evaluate(INK, [PINK, "#summary-notice"]), "a Ana marcada no fundo e na borda rosa")
                 self.pg.click(BETO)
                 self.pg.wait_for_selector(BETO + '[aria-pressed="true"]')
-                self.assertEqual(self.pg.evaluate(BUTTON, BETO)["fundo"], self.pg.evaluate(DO_APP, "#resumo-aviso"), "o Beto, sem cor, marcado na cor do app como antes")
+                self.assertEqual(self.pg.evaluate(BUTTON, BETO)["fundo"], self.pg.evaluate(DO_APP, "#summary-notice"), "o Beto, sem cor, marcado na cor do app como antes")
                 self.assertEqual(self.pg.evaluate(RULER, [ANA, BETO]), [], "as duas marcadas, iguais")
                 self.assertEqual(self.pg.evaluate(APP_COLOR), color0, "a cor do app não muda")
                 self.assertFalse(self.pg.evaluate("document.documentElement.scrollWidth > innerWidth"), "nada passa da largura")
                 if os.environ.get("CORRERIA_PRINTS"):  # os prints para conferir a olho
-                    self.pg.locator("#resumo-aviso").scroll_into_view_if_needed()
+                    self.pg.locator("#summary-notice").scroll_into_view_if_needed()
                     self.pg.screenshot(path=os.path.join(os.environ["CORRERIA_PRINTS"], f"correria-pessoas-cor-{theme_name}-{width}.png"))
                 self.pg.close()
 

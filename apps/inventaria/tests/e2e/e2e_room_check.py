@@ -6,18 +6,18 @@ from e2e_lib import CONTRAST, OVERFLOW, SIZES, main
 SIZES.update(c390=(390, 844, True), t1000=(1000, 800, False))
 LIVING_ROOM = "#/c/sala/conferir"
 # cada linha: o nome, o que está marcado (o aria-pressed diz o mesmo que a cor)
-ROWS = """() => [...document.querySelectorAll('.conf-li')].filter((l) => l.getClientRects().length).map((l) => [l.querySelector('.nm').textContent.trim(),
+ROWS = """() => [...document.querySelectorAll('.confirm-li')].filter((l) => l.getClientRects().length).map((l) => [l.querySelector('.nm').textContent.trim(),
   [...l.querySelectorAll('.pk')].filter((b) => b.classList.contains('on') && b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent.trim()).join(' e ')])"""
 GROUPS = "() => Object.fromEntries([...document.querySelectorAll('.conferir .zone')].map((z) => [z.querySelector('h3').textContent.trim(), z.querySelector('.zs').textContent.trim()]))"
 ACCOUNT = "() => (document.querySelector('[data-slot=\"conf-n\"]') || {}).textContent"
 STATS = "() => [...document.querySelectorAll('.rhead .stats span')].map((s) => s.textContent.trim())"
 # os botões de uma linha: [a linha em que cada um está, a largura e a altura], o que saiu do cartão ou foi cortado, e se ficam ao lado do nome
-MEASUREMENTS = """(sel) => [...document.querySelectorAll('.conf-li')].filter((l) => l.querySelector(sel)).map((l) => { const L = l.getBoundingClientRect(), G = l.querySelector(sel).getBoundingClientRect(), bs = [...l.querySelectorAll(sel + ' > button')];
+MEASUREMENTS = """(sel) => [...document.querySelectorAll('.confirm-li')].filter((l) => l.querySelector(sel)).map((l) => { const L = l.getBoundingClientRect(), G = l.querySelector(sel).getBoundingClientRect(), bs = [...l.querySelectorAll(sel + ' > button')];
   return { linhas: new Set(bs.map((b) => Math.round(b.getBoundingClientRect().top))).size, altos: [...new Set(bs.map((b) => Math.round(b.getBoundingClientRect().height)))], larg: Math.round(Math.min(...bs.map((b) => b.getBoundingClientRect().width))),
     fora: bs.filter((b) => { const r = b.getBoundingClientRect(); return r.left < L.left - 0.5 || r.right > L.right + 0.5 || b.scrollWidth > b.clientWidth + 1; }).length, lado: G.top < l.querySelector('.irow').getBoundingClientRect().bottom - 1,
     nome: Math.round(l.querySelector('.nm').getBoundingClientRect().width) }; })"""
 # o pé: quantos já foram à esquerda, o Terminar à direita, na mesma linha
-PE = """() => { const p = document.querySelector('.selbar.conf-pe'), n = p.querySelector('.conf-n').getBoundingClientRect(), b = p.querySelector('.btn').getBoundingClientRect(), v = document.querySelector('#view .conferir').getBoundingClientRect();
+PE = """() => { const p = document.querySelector('.selbar.confirm-footer'), n = p.querySelector('.confirm-n').getBoundingClientRect(), b = p.querySelector('.btn').getBoundingClientRect(), v = document.querySelector('#view .conferir').getBoundingClientRect();
   return { lado: n.top < b.bottom && n.bottom > b.top && n.right <= b.left, larg: Math.round(b.width), alto: Math.round(b.height), direita: Math.abs(b.right - v.right) <= 1, visivel: b.bottom <= innerHeight }; }"""
 
 # o dedo para a direita (como no e2e_navigation)
@@ -56,7 +56,7 @@ async def body(r, p):
     r.eq([await pg.locator(".rhead-acts .btn").all_text_contents(), await pg.evaluate("(() => { const [a, b] = [...document.querySelectorAll('.rhead-acts .btn')].map((x) => x.getBoundingClientRect()), v = document.querySelector('.rhead').getBoundingClientRect(); return [Math.round(b.right - a.left - v.width), Math.round(a.width - b.width), a.top === b.top, Math.round(a.height)]; })()")],
          [["Conferir", "Imprimir etiqueta", "Etiqueta de encostar"], [0, 0, True, 50]], "o Conferir ao lado do Imprimir etiqueta (1.226.0), de lado a lado no celular")
     await pg.click(".rhead-acts .btn")
-    await pg.wait_for_selector(".conf-li")
+    await pg.wait_for_selector(".confirm-li")
     r.eq((await pg.evaluate("location.hash"), await pg.text_content("h1.page-title"), (await pg.text_content(".uplink")).strip(), await pg.evaluate("document.querySelector('h1.page-title use').getAttribute('href')")),
          (LIVING_ROOM, "Conferir", "Sala de estar", "#i-conferir"), "a tela Conferir, com a volta para o cômodo")
     li = await pg.evaluate(ROWS)
@@ -66,12 +66,12 @@ async def body(r, p):
     r.eq((await pg.evaluate(OVERFLOW), await pg.evaluate(PE)), (True, {"lado": True, "larg": 175, "alto": 50, "direita": True, "visivel": True}), "no pé, a conta e o Terminar")
 
     # -- marcar: na hora, sem a linha sair do lugar; o mesmo toque tira; o outro troca
-    y = await pg.evaluate("document.querySelectorAll('.conf-li')[2].getBoundingClientRect().top")
+    y = await pg.evaluate("document.querySelectorAll('.confirm-li')[2].getBoundingClientRect().top")
     await plays("sal-001", "aqui")
     r.eq((await pg.evaluate(ROWS))[0], ["Sofá de 3 lugares cinza-azulado", "Está aqui"], "marcado na hora")
     await plays("sal-002", "nao")
     await until(lambda: brands() == (["sal-001"], ["sal-002"]), "as duas marcas no servidor")
-    r.eq((await pg.evaluate(ACCOUNT), await pg.evaluate(GROUPS), await pg.evaluate("document.querySelectorAll('.conf-li')[2].getBoundingClientRect().top") == y), ("2 de 12", {"Itens": "2 de 12"}, True), "2 de 12, sem a lista se mexer")
+    r.eq((await pg.evaluate(ACCOUNT), await pg.evaluate(GROUPS), await pg.evaluate("document.querySelectorAll('.confirm-li')[2].getBoundingClientRect().top") == y), ("2 de 12", {"Itens": "2 de 12"}, True), "2 de 12, sem a lista se mexer")
     await plays("sal-002", "aqui")
     r.eq((await pg.evaluate(ROWS))[1][1], "Está aqui", "o outro botão troca")
     await plays("sal-001", "aqui")
@@ -89,7 +89,7 @@ async def body(r, p):
     await pg.fill('[data-busca="conf"]', "nada disso")
     r.eq(await pg.evaluate(ROWS), [], "nada achado")
     await pg.fill('[data-busca="conf"]', "")
-    await pg.click(".conferir .dobrar-tudo")
+    await pg.click(".conferir .fold-all-button")
     r.eq(await pg.evaluate(ROWS), [], "Fechar tudo")
     await pg.click(".conferir .zone > .zone-h")
     r.eq(len(await pg.evaluate(ROWS)), 12, "o título abre o grupo")
@@ -98,9 +98,9 @@ async def body(r, p):
     await pg.click(".uplink")
     await pg.wait_for_selector(".rhead-acts")
     r.eq((await pg.evaluate(STATS))[-1], "Conferindo: 4 de 12", "no cômodo, até onde foi")
-    await r.open(pg, LIVING_ROOM, ".conf-li")
+    await r.open(pg, LIVING_ROOM, ".confirm-li")
     c2, pc = await r.page(b, "pc", "dark", accent="ouro")
-    await r.open(pc, LIVING_ROOM, ".conf-li")
+    await r.open(pc, LIVING_ROOM, ".confirm-li")
     r.eq(await pc.evaluate(ACCOUNT), "4 de 12", "no computador, continua dali")
     await plays("sal-006", "nao", pc)
     await pg.wait_for_function("() => document.querySelector('[data-slot=\"conf-n\"]').textContent === '5 de 12'", timeout=30000)
@@ -138,15 +138,15 @@ async def body(r, p):
     await pg.wait_for_selector("#conf-fim")
     r.eq((conf()["n"], sorted(conf()["nao"])), (9, ["sal-001", "sal-006", "sal-012"]), "terminada: o sem marca entrou no Não achei")
     r.eq((await pg.text_content("#conf-fim h2"), await pg.text_content("#conf-fim .lead"), await pg.evaluate(GROUPS)), (f"Conferido em {day()}", "9 itens estavam aqui.", {"Não achei": "3 itens"}), "o dia, quantos e os que não achou")
-    r.eq([await pg.locator('.conf-li [data-act]').all_text_contents()][0][:4], ["Achei", "Mudar de lugar", "Vendido", "Apagar"], "o que fazer com cada um")
-    m = await pg.evaluate(MEASUREMENTS, ".conf-acts")
+    r.eq([await pg.locator('.confirm-li [data-act]').all_text_contents()][0][:4], ["Achei", "Mudar de lugar", "Vendido", "Apagar"], "o que fazer com cada um")
+    m = await pg.evaluate(MEASUREMENTS, ".confirm-acts")
     r.check(all((x["linhas"], x["altos"], x["fora"]) == (2, [50], 0) for x in m) and await pg.evaluate(OVERFLOW), f"dois em cada linha no celular ({m[0]})")
     r.eq((await pc.wait_for_selector("#conf-fim", timeout=30000)) is not None, True, "o computador também mostra terminada")
     for screen, where in ((pg, "390 px"), (pc, "1280 px")):
         r.eq(await screen.evaluate("Math.round(document.querySelector('#conf-fim + .zone').getBoundingClientRect().top - document.querySelector('#conf-fim').getBoundingClientRect().bottom)"), 18, f"{where}: 18 px entre os dois cartões")
-    m = await pc.evaluate(MEASUREMENTS, ".conf-acts")
+    m = await pc.evaluate(MEASUREMENTS, ".confirm-acts")
     r.check(all((x["linhas"], x["altos"], x["fora"], x["lado"]) == (1, [50], 0, True) and x["nome"] >= 160 for x in m), f"no computador, os quatro ao lado do nome ({m})")
-    r.check(min(await pc.evaluate(CONTRAST, ["#conf-fim .lead", ".conf-acts .btn.danger", ".conferir .zone .zs"])) >= 4.5, "no escuro, dá para ler")
+    r.check(min(await pc.evaluate(CONTRAST, ["#conf-fim .lead", ".confirm-acts .btn.danger", ".conferir .zone .zs"])) >= 4.5, "no escuro, dá para ler")
 
     # -- o Achei, com o Desfazer
     await pg.click('[data-act="conf-achei"][data-id="sal-012"]')
@@ -164,14 +164,14 @@ async def body(r, p):
     await pg.wait_for_selector('[data-act="item-move"][data-id="sal-006"]', state="detached")
     r.eq((next(i for i in r.data()["items"] if i["id"] == "sal-006")["room"], await pg.evaluate(GROUPS)), ("quarto", {"Não achei": "2 itens"}), "Mudar de lugar")
     await pg.click('[data-act="venda-vendido"][data-id="sal-012"]')
-    await pg.fill("#vd-valor", "80")
+    await pg.fill("#sale-form-value", "80")
     await pg.click("dialog[open] [data-ok]")
     await pg.wait_for_selector('[data-act="venda-vendido"][data-id="sal-012"]', state="detached")
     r.eq(([x["name"] for x in r.data()["sold"]][-1:], await pg.evaluate(GROUPS)), (["Livros variados"], {"Não achei": "1 item"}), "Vendido")
     await pg.click('[data-act="item-apagar"][data-id="sal-001"]')
     await pg.click("dialog[open] .btn.danger")
     t = await notice("Item apagado")
-    r.eq((any(i["id"] == "sal-001" for i in r.data()["items"]), await pg.locator(".conf-li").count(), await pg.text_content("#conf-fim .lead")), (False, 0, "Os 9 itens estavam aqui."), "Apagar: a lista acabou")
+    r.eq((any(i["id"] == "sal-001" for i in r.data()["items"]), await pg.locator(".confirm-li").count(), await pg.text_content("#conf-fim .lead")), (False, 0, "Os 9 itens estavam aqui."), "Apagar: a lista acabou")
     await t.locator("button").click()
     await pg.wait_for_selector('[data-act="item-apagar"][data-id="sal-001"]')
     r.eq(await pg.evaluate(GROUPS), {"Não achei": "1 item"}, "o Desfazer do Apagar o traz de volta à lista")
@@ -186,7 +186,7 @@ async def body(r, p):
     # -- Conferir de novo: só vale com a primeira marca
     await r.open(pg, LIVING_ROOM, "#conf-fim")
     await pg.click('[data-act="conf-nova"]')
-    await pg.wait_for_selector(".conf-pe")
+    await pg.wait_for_selector(".confirm-footer")
     r.eq((await pg.evaluate(ACCOUNT), {x[1] for x in await pg.evaluate(ROWS)}, bool(conf().get("fim"))), ("0 de 10", {""}, True), "tudo sem marca, e a de antes ainda vale")
     await pg.click(".uplink")
     await pg.wait_for_selector(".rhead-acts")
@@ -208,11 +208,11 @@ async def body(r, p):
             await plays(x["id"], "aqui")
     await pg.click('[data-act="conf-terminar"]')
     await pg.wait_for_selector("#conf-fim")
-    r.eq((await pg.text_content("#conf-fim .lead"), await pg.locator(".conf-li").count()), ("Os 10 itens estavam aqui.", 0), "todos: sem a pergunta e sem a lista")
+    r.eq((await pg.text_content("#conf-fim .lead"), await pg.locator(".confirm-li").count()), ("Os 10 itens estavam aqui.", 0), "todos: sem a pergunta e sem a lista")
 
     # -- outro aparelho terminou enquanto este marcava: tirar uma marca não dá mais, e a tela conta o que houve
     post("cozinha", marcas={"coz-001": "aqui"})
-    await r.open(pg, "#/c/cozinha/conferir", ".conf-li")
+    await r.open(pg, "#/c/cozinha/conferir", ".confirm-li")
     await pg.evaluate("window.fetch = ((f) => (u, o) => String(u).includes('api/rev') ? new Promise(() => {}) : f(u, o))(window.fetch)")
     post("cozinha", terminar=True, resto="nao")
     await plays("coz-001", "aqui")
@@ -232,7 +232,7 @@ async def body(r, p):
     r.api("POST", "api/rooms/cozinha/conferir", {"de_novo": True, "marcas": {"coz-001": "aqui"}})
     await r.open(pg, "#/mais", ".menu-list")
     await pg.reload()
-    await r.open(pg, "#/c/cozinha/conferir", ".conf-li")
+    await r.open(pg, "#/c/cozinha/conferir", ".confirm-li")
     await ctx.set_offline(True)
     await plays("coz-002", "nao")
     await notice("As marcas vão sozinhas quando voltar.")
@@ -244,11 +244,11 @@ async def body(r, p):
     at_home = lambda: next(x for x in r.data()["rooms"] if x["id"] == "cozinha")["conf"]  # noqa: E731
     r.eq((await pg.evaluate(ACCOUNT), at_home()["nao"]), ("3 de 7", []), "marcados aqui, sem ter ido")
     await pg.reload()
-    await pg.wait_for_selector(".conf-li")
+    await pg.wait_for_selector(".confirm-li")
     r.eq((await pg.evaluate(ACCOUNT), at_home()["nao"]), ("3 de 7", []), "depois de recarregar, as marcas continuam na tela")
     await pg.unroute("**/conferir")
     await pg.reload()
-    await pg.wait_for_selector(".conf-li")
+    await pg.wait_for_selector(".confirm-li")
     await until(lambda: (at_home()["aqui"], at_home()["nao"]) == (["coz-001", "coz-003"], ["coz-002"]), "e vão sozinhas quando o app abre de novo")
     r.eq(await pg.evaluate("localStorage.getItem('inv:conferir-fila')"), "{}", "nada fica guardado depois de ir")
     # A marca de mais de um dia atrás mudava uma conferência que outra pessoa já tinha terminado
@@ -266,11 +266,11 @@ async def body(r, p):
     post("quarto", marcas={"qua-002": "aqui"}, terminar=True, resto="nao")
     await r.open(pg, "#/c/quarto/conferir", "#conf-fim")
     await pg.click('[data-act="conf-nova"]')
-    await pg.wait_for_selector(".conf-pe")
+    await pg.wait_for_selector(".confirm-footer")
     zone_list = {i.get("zone") for i in r.data()["items"] if i["room"] == "quarto" and not i.get("lentTo")}
     g = await pg.evaluate(GROUPS)
     r.eq((set(g), g["Emprestados"], await pg.evaluate(ACCOUNT)), ({z or "Sem zona" for z in zone_list} | {"Emprestados"}, "1 item", "0 de 6"), "um grupo por zona; o emprestado, fora da conta")
-    r.eq(await pg.locator(".conferir .zone:last-of-type [data-act='conf-marca'], .conferir .zone:last-of-type .emp-tag").count(), 1, "o emprestado sem os dois botões, com quem está")
+    r.eq(await pg.locator(".conferir .zone:last-of-type [data-act='conf-marca'], .conferir .zone:last-of-type .lent-tag").count(), 1, "o emprestado sem os dois botões, com quem está")
     r.api("POST", "api/rooms", {"name": "Edícula"})
     await r.open(pg, "#/c/edicula", ".rhead")
     r.eq(await pg.locator(".rhead-acts").count(), 0, "cômodo sem itens: sem o Conferir")
@@ -301,14 +301,14 @@ async def body(r, p):
         gaps = await pg.evaluate("""() => { const q = [...document.querySelectorAll('.rhead .stats > *')].map((e) => e.getBoundingClientRect()), l = [...new Set(q.map((x) => Math.round(x.top)))];
           return l.slice(1).map((t) => Math.round(t - Math.max(...q.filter((x) => Math.round(x.top) < t).map((x) => x.bottom)))); }""")
         r.check(all(v <= 6 for v in gaps), f"{size}: as linhas do que há no cômodo, juntas ({gaps})")
-        await r.open(pg, LIVING_ROOM, ".conf-li")
+        await r.open(pg, LIVING_ROOM, ".confirm-li")
         m = await pg.evaluate(MEASUREMENTS, ".pick-grid")
         several = [x for x in m if size != "pc" or x["larg"] > 141]  # no computador, o sozinho na zona fica com os botões ao lado
         r.check(all(x["linhas"] == 1 and x["altos"] == [50] and x["fora"] == 0 for x in m) and all(x["lado"] == side for x in several), f"{size}: os dois botões inteiros, {'ao lado' if side else 'embaixo'} do nome ({m[0]})")
-        r.eq(await pg.evaluate("(() => { const l = [...document.querySelectorAll('.conf-li')]; return l[0].getBoundingClientRect().top === l[1].getBoundingClientRect().top ? 2 : 1; })()"), columns, f"{size}: as colunas")
+        r.eq(await pg.evaluate("(() => { const l = [...document.querySelectorAll('.confirm-li')]; return l[0].getBoundingClientRect().top === l[1].getBoundingClientRect().top ? 2 : 1; })()"), columns, f"{size}: as colunas")
         foot = await pg.evaluate(PE)
         r.check(foot["lado"] and foot["direita"] and foot["alto"] == 50 and (foot["larg"] == 280 or size in ("estreito", "tablet")), f"{size}: o pé ({foot})")
-        r.check(await pg.evaluate(OVERFLOW) and min(await pg.evaluate(CONTRAST, [".conferir .muted", ".conf-li .pk.on", ".conf-li .pk:not(.on)", ".conf-n"])) >= 4.5, f"{size}: sem rolagem para o lado e com contraste")
+        r.check(await pg.evaluate(OVERFLOW) and min(await pg.evaluate(CONTRAST, [".conferir .muted", ".confirm-li .pk.on", ".confirm-li .pk:not(.on)", ".confirm-n"])) >= 4.5, f"{size}: sem rolagem para o lado e com contraste")
         await r.shot(pg, f"lista-{size}")
         await ctx.close()
     await b.close()

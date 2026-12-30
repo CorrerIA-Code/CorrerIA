@@ -24,14 +24,14 @@ async def main():
             await pg.goto(URL); await pg.wait_for_timeout(2200)
             a = pg.locator("cronologia-app"); chat = a.locator(".sheet .chat")
             async def question(t):
-                n = await chat.locator(".chat-msg.ia .chat-bubble:not(.typing)").count()
+                n = await chat.locator(".chat-msg.ai-mark .chat-bubble:not(.typing)").count()
                 await chat.locator("textarea").click(); await chat.locator("textarea").fill(t)
                 await chat.locator(".chat-send").click()
-                async def came(): return await chat.locator(".chat-msg.ia .chat-bubble:not(.typing)").count() > n
+                async def came(): return await chat.locator(".chat-msg.ai-mark .chat-bubble:not(.typing)").count() > n
                 await wait_for(came, f"{name}: a resposta de «{t}»")
             await a.evaluate("(e) => e._openChat()"); await pg.wait_for_timeout(500)
             await question("Como faço para achar um horário livre?")
-            txt = await chat.locator(".chat-msg.ia .chat-bubble").last.inner_text()
+            txt = await chat.locator(".chat-msg.ai-mark .chat-bubble").last.inner_text()
             check(txt == "Ligue em Mais › Configurações › Opções › Adicionar.", f"{name}: a resposta sai do manual, com o caminho ({txt})")
             row = chat.locator(".chat-act")
             check(await row.count() == 1 and (await row.inner_text()).split("\n") == ["Adicionar", "Mais › Configurações › Opções", "Abrir"], f"{name}: a tela com o Abrir ({await row.all_inner_texts()})")

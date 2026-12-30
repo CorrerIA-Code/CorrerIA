@@ -100,7 +100,7 @@ export function setLovedView(k) {
   LS.set("amados-ver", k);
   renderView(false);
   window.scrollTo(0, Math.min(y, natural));
-  $(`#am-${k}`)?.focus({ preventScroll: true });
+  $(`#taste-tab-${k}`)?.focus({ preventScroll: true });
 }
 export const tasteOf = (it) => (it && it.gosto && TASTE_NAME[it.gosto.v] ? it.gosto : null);
 export function dueOn(it, f, today = new Date()) {
@@ -122,10 +122,10 @@ export function consFiltersHtml(f) {
   const shut = closedTop("cons-filtros");
   const p = consPeriod();
   const name = f === "periodo" ? dateRangeTxt(p.de, p.ate) : DUE_FILTER.find(([k]) => k === f)[1];
-  const side = (k, t) => html`<button type="button" class="chip" id="cons-per-${k}" data-act="cons-per" data-v="${k}" aria-expanded=${live("false")}>${icTxt("calendar", `${t} ${shortDate(p[k])}`)}</button>`;
-  return html`<button type="button" class="filtros-h" id="cons-filtros-h" tabindex="-1" data-act="cons-filtros" aria-expanded="${!shut}">${ic("sliders", "sm")}<span>Filtros${shut ? html`<span class="filtros-val"> · ${name}</span>` : ""}</span>${ic("chev", "sm seta")}</button>
-      <div class="seg agrupar-seg cons-vence" role="group" aria-labelledby="cons-filtros-h" style="--n:2" ?hidden=${shut}>${DUE_FILTER.map(([k, v, i]) => html`<button type="button" data-act="cons-filtro" data-v="${k}" aria-pressed="${f === k}">${ic(i, "sm")}<span>${v}</span></button>`)}</div>
-      ${f === "periodo" ? html`<div class="sub-box cons-periodo" ?hidden=${shut}><div class="chips colunas" role="group" aria-label="Período">${side("de", "De")}${side("ate", "Até")}</div><div data-slot="cons-cal" ${renderInto("")}></div></div>` : ""}`;
+  const side = (k, t) => html`<button type="button" class="chip" id="consumable-period-${k}" data-act="cons-per" data-v="${k}" aria-expanded=${live("false")}>${icTxt("calendar", `${t} ${shortDate(p[k])}`)}</button>`;
+  return html`<button type="button" class="filters-h" id="consumable-filters-h" tabindex="-1" data-act="cons-filtros" aria-expanded="${!shut}">${ic("sliders", "sm")}<span>Filtros${shut ? html`<span class="filters-val"> · ${name}</span>` : ""}</span>${ic("chev", "sm arrow")}</button>
+      <div class="seg grouping-seg consumable-expires" role="group" aria-labelledby="consumable-filters-h" style="--n:2" ?hidden=${shut}>${DUE_FILTER.map(([k, v, i]) => html`<button type="button" data-act="cons-filtro" data-v="${k}" aria-pressed="${f === k}">${ic(i, "sm")}<span>${v}</span></button>`)}</div>
+      ${f === "periodo" ? html`<div class="sub-box consumable-period" ?hidden=${shut}><div class="chips columns" role="group" aria-label="Período">${side("de", "De")}${side("ate", "Até")}</div><div data-slot="cons-cal" ${renderInto("")}></div></div>` : ""}`;
 }
 export function applyCats(list, clist) {
   CATS = Array.isArray(list) && list.length ? list.map((c) => [c.id, c.name]) : DEFAULT_CATS;

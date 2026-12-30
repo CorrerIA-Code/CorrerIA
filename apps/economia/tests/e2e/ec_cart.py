@@ -40,26 +40,26 @@ async def main():
             await pg.wait_for_timeout(1500)
             await pg.click('.tabbar [data-view="roteiro"]')
             await pg.wait_for_timeout(1500)
-            await pg.wait_for_selector("#rotRes [data-carrinho]", timeout=12000)
-            bt = pg.locator("#rotRes [data-carrinho]")
+            await pg.wait_for_selector("#route-result [data-carrinho]", timeout=12000)
+            bt = pg.locator("#route-result [data-carrinho]")
             check(await bt.count() == 1, "a parada no Giassi tem o Simular carrinho")
             check("Simular carrinho" in (await bt.first.inner_text()), "o nome do botão")
             # O Simular carrinho e o Abrir rota no Maps do mesmo tamanho, alinhados, os dois com o ícone
-            two = await pg.evaluate("""() => [...document.querySelectorAll('#rotRes [data-carrinho], #rotRes a.ghost.big')].map(e => { const r = e.getBoundingClientRect();
+            two = await pg.evaluate("""() => [...document.querySelectorAll('#route-result [data-carrinho], #route-result a.ghost.big')].map(e => { const r = e.getBoundingClientRect();
               return [Math.round(r.left), Math.round(r.width), Math.round(r.height), !!e.querySelector('svg')]; })""")
             check(len(two) == 2 and two[0] == two[1] and two[0][3], f"o Simular carrinho e o Abrir rota do mesmo tamanho, alinhados, com o ícone ({two})")
             await bt.first.click()
 
-            await pg.wait_for_selector("#janela:not([hidden])", timeout=8000)
-            dlg = await pg.inner_text("#janela")
+            await pg.wait_for_selector("#window:not([hidden])", timeout=8000)
+            dlg = await pg.inner_text("#window")
             check("Carrinho no Giassi" in dlg, f"a janela com a loja ({dlg[:60]!r})")
             check(REQUESTS and REQUESTS[-1]["items"][0] == {"id": "11", "quantity": 2, "seller": "giassi01"} and REQUESTS[-1]["postalCode"] == CEP,
                   f"o SKU, a quantidade, a loja e o CEP ({REQUESTS[-1] if REQUESTS else None})")
             for t in ("2 × Café torrado 500 g", "35,80", "Entregar", "Retirar", "grátis", "Frete Grátis acima de R$ 300", "Fora do estoque agora: Leite integral 1 L"):
                 check(t in dlg, f"na janela: {t}")
             check("Só uma simulação" not in dlg, f"1.128.0: sem a frase 'Só uma simulação' ({dlg})")
-            await pg.locator("#janela .janela").screenshot(path=SHOTS + "/ec-carrinho.png")
-            await pg.click("#jnX")
+            await pg.locator("#window .window").screenshot(path=SHOTS + "/ec-carrinho.png")
+            await pg.click("#window-x")
             # O Incluir o que acabou no InventarIA (que foi para o Agora, no Acabando no InventarIA) e o Pedir online saíram da Preparação, também
             # com os consumíveis ligados
             c2 = app.saved_config()

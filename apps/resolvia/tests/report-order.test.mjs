@@ -37,7 +37,7 @@ const IDS = CHART_CARDS.map((c) => c.id);
 const ALL = [...IDS, "todo.casa", "todo.mercado"];
 const NAME = Object.fromEntries(CHART_CARDS.map((c) => [c.id, c.name]));
 /** O que a página traz embaixo do cabeçalho, na ordem: o Resumo, os títulos dos gráficos e os nomes das listas. */
-const onPage = (h) => [...h.slice(h.lastIndexOf("</header>")).matchAll(/<div class="resumo">|<h3>.*?<\/span>([^<]+)<\/h3>|<h2><span><span class="hic">.*?<\/svg><\/span>([^<]+)<\/span>/g)].map((m) => m[1] || m[2] || "Resumo");
+const onPage = (h) => [...h.slice(h.lastIndexOf("</header>")).matchAll(/<div class="overview">|<h3>.*?<\/span>([^<]+)<\/h3>|<h2><span><span class="hic">.*?<\/svg><\/span>([^<]+)<\/span>/g)].map((m) => m[1] || m[2] || "Resumo");
 const octal = (s) => [...s].map((c) => (c.charCodeAt(0) > 126 ? `\\${c.charCodeAt(0).toString(8)}` : c)).join("");
 /** O mesmo, no PDF: a ordem em que os títulos são escritos. */
 const noPdf = (b, names) => {
@@ -50,7 +50,7 @@ describe("2.185.0 o servidor: a página e o PDF na ordem da casa", () => {
   it("sem nada guardado: o Resumo, os gráficos na ordem dos Gráficos e as listas, como antes", () => {
     assert.deepEqual(onPage(reportHtml(rep())), ALWAYS);
     assert.deepEqual(onPage(reportHtml(rep(), { ordem: [], ocultos: [] })), ALWAYS);
-    assert.equal((reportHtml(rep()).match(/<div class="graficos">/g) || []).length, 1, "os gráficos numa grade só");
+    assert.equal((reportHtml(rep()).match(/<div class="charts">/g) || []).length, 1, "os gráficos numa grade só");
   });
   it("cada id dos Gráficos é o mesmo cartão no Relatório", () => {
     for (const id of IDS) assert.deepEqual(onPage(reportHtml(rep(), { itens: false, ocultos: IDS.filter((x) => x !== id) })), [NAME[id]], id);
@@ -60,9 +60,9 @@ describe("2.185.0 o servidor: a página e o PDF na ordem da casa", () => {
     const wants = ["Mercado", "Por lista", "Resumo", "Por prazo", "Casa", "Quem faz", ...IDS.filter((id) => !order.includes(id)).map((id) => NAME[id])];
     const h = reportHtml(rep(), { ordem: order });
     assert.deepEqual(onPage(h), wants, "os que a ordem não tem ficam depois dela");
-    assert.equal((h.match(/<div class="graficos">/g) || []).length, 3, "os que ficam seguidos, juntos na mesma grade");
+    assert.equal((h.match(/<div class="charts">/g) || []).length, 3, "os que ficam seguidos, juntos na mesma grade");
     assert.match(h, /<\/header>\s*<section><h2>.*?Mercado/, "o cabeçalho segue no alto");
-    assert.ok(h.lastIndexOf('<footer class="marca">') > h.lastIndexOf('class="graficos"'), "e a marca, no fim");
+    assert.ok(h.lastIndexOf('<footer class="brand-mark">') > h.lastIndexOf('class="charts"'), "e a marca, no fim");
     assert.deepEqual(noPdf(reportPdf(rep(), { ordem: order, ocultos: ["listas"] }), wants.filter((n) => n !== "Mercado" && n !== "Casa")), wants.filter((n) => !["Mercado", "Casa", "Por lista"].includes(n)));
     const s = reportPdf(rep(), { ordem: order }).toString("latin1");
     assert.ok(s.indexOf("(Leite) Tj") < s.indexOf("(Pendentes) Tj") && s.indexOf("(Pendentes) Tj") < s.indexOf("(Trocar filtro) Tj"), "os itens, com a lista deles");
@@ -81,7 +81,7 @@ describe("2.185.0 o servidor: a página e o PDF na ordem da casa", () => {
   it("tudo escondido: a frase dos Gráficos no lugar dos cartões, com o cabeçalho e a marca", () => {
     const h = reportHtml(rep(), { ocultos: ALL });
     assert.deepEqual(onPage(h), []);
-    assert.match(h, /<\/header>\s*<section><p class="vazio">Todos os cartões estão escondidos\. Mostre algum em Ordem dos cartões\.<\/p><\/section>\s*<footer class="marca">/);
+    assert.match(h, /<\/header>\s*<section><p class="empty-text">Todos os cartões estão escondidos\. Mostre algum em Ordem dos cartões\.<\/p><\/section>\s*<footer class="brand-mark">/);
     assert.equal(cardList(rep(), { ocultos: ALL }).escondidos, true);
     const s = reportPdf(rep(), { ocultos: ALL }).toString("latin1");
     assert.ok(s.includes(`(${octal(NO_CARDS)}) Tj`) && s.includes("(Relat\\363rio) Tj"));

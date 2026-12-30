@@ -9,7 +9,7 @@ from tests.test_screen_last_backup import SCREEN_LIST, HomeUpToDate, S
 
 class WakeAlarm(HomeUpToDate):
     FOLKS = {"pessoas": [{"id": "person.ana", "nome": "Ana", "celular": True, "eu": True, "cor": "azul"}, {"id": "person.beto", "nome": "Beto", "celular": True, "eu": False}]}
-    CASH, KEY = "#desp-aviso", '#avisos [data-a="aviso-desp"]'
+    CASH, KEY = "#expense-notice", '#avisos [data-a="aviso-desp"]'
 
     def setUp(self):
         super().setUp()
@@ -69,33 +69,33 @@ class WakeAlarm(HomeUpToDate):
                 self.pg.wait_for_selector(f'{self.CASH} [data-a="desp-pessoa"]')
                 self.assertEqual((S.load_config()["desp_on"], S.load_config()["desp_para"]), (True, ["person.ana"]), "começa com quem está na tela")
                 self.assertEqual(before(), [["30 minutos", "true"], ["1 hora", "false"], ["1 hora e meia", "false"], ["Outro", "false"]])
-                for b in (f'{self.CASH} [data-a="desp-antes"]', f'{self.CASH} [data-a="desp-testar"]', "#desp-hora"):
+                for b in (f'{self.CASH} [data-a="desp-antes"]', f'{self.CASH} [data-a="desp-testar"]', "#expense-time"):
                     self.assertGreaterEqual(self.height(b), 50)
                 self.assertNotIn("não vê o despertador", self.pg.inner_text(self.CASH), "o celular da Ana conta")
                 self.pg.click(f'{self.CASH} [data-a="desp-pessoa"] >> text=Beto')
                 self.wait_config("desp_para", ["person.ana", "person.beto"])
                 self.sees(self.CASH, "Beto: o CorrerIA não vê o despertador.")
-                self.pg.select_option("#desp-hora", "20:30")
+                self.pg.select_option("#expense-time", "20:30")
                 self.wait_config("desp_hora", "20:30")
                 self.pg.click(f'{self.CASH} [data-a="desp-antes"] >> text=Outro')
-                self.pg.wait_for_selector("#desp-outro")
+                self.pg.wait_for_selector("#expense-other")
                 self.fits()
                 self.pg.wait_for_timeout(2600)  # o aviso de «ligado» sai de cima
-                self.scrolls("#desp-outro")
+                self.scrolls("#expense-other")
                 self.photo(f"184-despertador-{wid}")
                 self.pg.click(f'{self.CASH} [data-a="desp-outro"]')
                 self.saw("Escreva os minutos, de 0 a 240.")
-                self.pg.fill("#desp-outro", "45")
+                self.pg.fill("#expense-other", "45")
                 self.pg.click(f'{self.CASH} [data-a="desp-outro"]')
                 self.wait_config("desp_folga", 45)
                 self.reload()
                 self.options()
-                self.pg.wait_for_selector("#desp-outro")
-                self.assertEqual((self.pg.input_value("#desp-outro"), before()[3]), ("45", ["Outro", "true"]), "o valor do Outro continua à vista")
+                self.pg.wait_for_selector("#expense-other")
+                self.assertEqual((self.pg.input_value("#expense-other"), before()[3]), ("45", ["Outro", "true"]), "o valor do Outro continua à vista")
                 self.pg.click(f'{self.CASH} [data-a="desp-antes"] >> text="1 hora"')
                 self.wait_config("desp_folga", 60)
-                self.pg.wait_for_selector("#desp-outro", state="detached")
-        self.contrast(f"{self.CASH} .chip.on", f"{self.CASH} .dica")
+                self.pg.wait_for_selector("#expense-other", state="detached")
+        self.contrast(f"{self.CASH} .chip.on", f"{self.CASH} .tip-text")
         self.pg.click(f'{self.CASH} [data-a="desp-testar"]')
         self.saw("Aviso enviado para o seu celular.")
         self.assertEqual(len(self.testes), 1)
@@ -119,7 +119,7 @@ class WakeAlarm(HomeUpToDate):
         self.options()
         self.sees(self.CASH, "O Home Assistant não respondeu.")
         self.without = ["person.beto"]
-        self.pg.click(f"{self.CASH} .dados-acoes button")
+        self.pg.click(f"{self.CASH} .data-actions button")
         self.sees(self.CASH, "Beto: o CorrerIA não vê o despertador.")
 
 

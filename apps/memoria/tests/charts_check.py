@@ -38,22 +38,22 @@ STALE_LIST = """(el) => {
   el._applyReset(structuredClone(d));
 }"""
 Q = "(el, s) => [...el.renderRoot.querySelectorAll(s)].map((x) => x.textContent.replace(/\\s+/g, ' ').trim())"
-IDS = "(el) => [...el.renderRoot.querySelectorAll('.graf-grid > .panel')].map((p) => p.id)"
+IDS = "(el) => [...el.renderRoot.querySelectorAll('.chart-grid > .panel')].map((p) => p.id)"
 # as linhas da grade: [[id, altura],...] dos cartões com o mesmo alto
-ROWS = """(el) => { const l = {}; for (const p of el.renderRoot.querySelectorAll('.graf-grid > .panel')) { const r = p.getBoundingClientRect();
+ROWS = """(el) => { const l = {}; for (const p of el.renderRoot.querySelectorAll('.chart-grid > .panel')) { const r = p.getBoundingClientRect();
   (l[Math.round(r.top)] ||= []).push([p.id, Math.round(r.height), Math.round(r.width)]); } return Object.values(l); }"""
 BLOCK = "(el, id) => { const b = el._data.blocks.find((x) => x.id === id); return b ? { archived: !!b.archived, periods: b.periods || [], times: b.times || [] } : null; }"
 TOAST = "(el) => { const t = el.renderRoot.querySelector('.toast'); return t ? t.textContent.replace(/\\s+/g, ' ').trim() : ''; }"
-OVER = "(el) => { const p = el.renderRoot.querySelector('.graf-page'); return [document.documentElement.scrollWidth - innerWidth, p.scrollWidth - p.clientWidth]; }"
-LOOSE_ONES = "(el) => [...el.renderRoot.querySelectorAll('.graf-page .panel[id^=mg-]')].flatMap((p) => [...p.querySelectorAll('a, button, [role=button]')].filter((e) => !e.closest('.mais-head')).map((e) => p.id + ': ' + e.outerHTML.slice(0, 80)))"
+OVER = "(el) => { const p = el.renderRoot.querySelector('.chart-page'); return [document.documentElement.scrollWidth - innerWidth, p.scrollWidth - p.clientWidth]; }"
+LOOSE_ONES = "(el) => [...el.renderRoot.querySelectorAll('.chart-page .panel[id^=mg-]')].flatMap((p) => [...p.querySelectorAll('a, button, [role=button]')].filter((e) => !e.closest('.more-head')).map((e) => p.id + ': ' + e.outerHTML.slice(0, 80)))"
 
 
 # As medidas do cartão do Filtros (o de Folhas e o dos Gráficos têm de dar o mesmo)
-CASH = """(el) => { const p = el.renderRoot.querySelector('.panel.alto-lista'); if (!p) return null;
+CASH = """(el) => { const p = el.renderRoot.querySelector('.panel.upper-list'); if (!p) return null;
   const m = (s, ks) => { const e = s ? p.querySelector(s) : p; if (!e) return null; const c = getComputedStyle(e); return ks.map((k) => c[k]).concat(s ? Math.round(e.getBoundingClientRect().height) : []); };
   const letra = ['fontSize', 'fontWeight', 'color'], bot = [...letra, 'borderTopWidth', 'borderRadius', 'backgroundColor', 'padding'];
-  return { painel: m('', ['padding', 'borderRadius', 'marginBottom', 'backgroundColor', 'borderTopWidth', 'width']), cabeca: m('.filters-label', letra), dentro: [getComputedStyle(p.querySelector('.filtros')).margin],
-    titulo: m('.filtros .field > .flabel', letra), pessoa: m('.who-filter .pick:not(.on)', bot), ligado: m('.who-filter .pick.on', bot), arquivados: m('.search-opts .pick', bot) }; }"""
+  return { painel: m('', ['padding', 'borderRadius', 'marginBottom', 'backgroundColor', 'borderTopWidth', 'width']), cabeca: m('.filters-label', letra), dentro: [getComputedStyle(p.querySelector('.filters')).margin],
+    titulo: m('.filters .field > .flabel', letra), pessoa: m('.who-filter .pick:not(.on)', bot), ligado: m('.who-filter .pick.on', bot), arquivados: m('.search-opts .pick', bot) }; }"""
 # as linhas de um grupo de botões ou de números: [quantos, a distância do último até a borda], de cada linha
 FULL_ROW = """(el, [grupo, item]) => { const g = el.renderRoot.querySelector(grupo), r = g.getBoundingClientRect(), l = {};
   for (const x of g.querySelectorAll(item)) { const b = x.getBoundingClientRect(); (l[Math.round(b.top)] ||= []).push(b.right); }
@@ -87,62 +87,62 @@ with sync_playwright() as p:
         # ---- a ordem: os números, depois os gráficos (Blocos parados primeiro)
         ids = a.evaluate(IDS)
         check(ids == ["mg-resumo", "mg-parados", "mg-habito", "mg-checklists", "mg-ritmo", "mg-pessoas"], f"{tag}: os gráficos na ordem, sem o Abrem sozinhos ({ids})")
-        check("Abrem" not in a.locator(".graf-page").inner_text(), f"{tag}: nada do Abrem sozinhos, sem escrita")
-        nums = a.evaluate(Q, "#mg-resumo .graf-kpi")
+        check("Abrem" not in a.locator(".chart-page").inner_text(), f"{tag}: nada do Abrem sozinhos, sem escrita")
+        nums = a.evaluate(Q, "#mg-resumo .chart-kpi")
         check(len(nums) == 3 and "Parados" in nums[0] and "Sem escrever" in nums[1] and "Itens abertos" in nums[2], f"{tag}: os 3 números ({nums})")
-        kpis = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#mg-resumo .graf-kpi')].map((k) => Math.round(k.getBoundingClientRect().top))")
+        kpis = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('#mg-resumo .chart-kpi')].map((k) => Math.round(k.getBoundingClientRect().top))")
         check(w < 640 or len(set(kpis)) == 1, f"{tag}: os 3 números numa linha, sem buraco ({kpis})")
         if w >= 1000:
             lines = a.evaluate(ROWS)
             equal = all(len({h for _, h, _ in l}) == 1 for l in lines)
             check(equal and [len(l) for l in lines] == [1, 2, 2, 1], f"{tag}: como no ResolvIA, duas colunas e os cartões de uma linha com a altura do maior ({lines})")
-        check(a.locator("#mg-resumo .graf-kpi.ruim[data-n=parados]").count() == 1, f"{tag}: Parados em vermelho (um bloco há 120 dias)")
-        check(a.locator("#mg-resumo .graf-kpi .graf-kpi-ic svg").count() == 3, f"{tag}: o ícone em cada número")
-        color = a.evaluate("(el) => getComputedStyle(el.renderRoot.querySelector('#mg-resumo .graf-kpi.ruim b')).color")
+        check(a.locator("#mg-resumo .chart-kpi.ruim[data-n=parados]").count() == 1, f"{tag}: Parados em vermelho (um bloco há 120 dias)")
+        check(a.locator("#mg-resumo .chart-kpi .chart-kpi-ic svg").count() == 3, f"{tag}: o ícone em cada número")
+        color = a.evaluate("(el) => getComputedStyle(el.renderRoot.querySelector('#mg-resumo .chart-kpi.ruim b')).color")
         check(color in ("rgb(198, 61, 47)", "rgb(255, 122, 107)"), f"{tag}: o vermelho da família ({color})")
 
         # ---- Blocos parados: o ranking, 🔴 mais de 60 dias; Sem botão nenhum
-        rows = a.evaluate(Q, "#mg-parados .graf-bar-name")
+        rows = a.evaluate(Q, "#mg-parados .chart-bar-name")
         check(rows[:1] == ["Receitas antigas"], f"{tag}: o mais parado primeiro ({rows})")
-        check(a.locator("#mg-parados .graf-bar-row").first.locator(".graf-bar-val.ruim").count() == 1, f"{tag}: 120 dias em vermelho")
+        check(a.locator("#mg-parados .chart-bar-row").first.locator(".chart-bar-val.ruim").count() == 1, f"{tag}: 120 dias em vermelho")
         check(a.locator("#mg-parados .panel-lead.ruim").count() == 1, f"{tag}: a linha de cima diz o ruim")
         loose = a.evaluate(LOOSE_ONES)
         check(loose == [], f"{tag}: nada para clicar dentro dos gráficos ({loose})")
-        clipped = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.graf-kpi-t, .graf-bar-name span')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent)")
+        clipped = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.chart-kpi-t, .chart-bar-name span')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent)")
         check(clipped == [], f"{tag}: nenhum nome cortado ({clipped})")
 
         # ---- Hábito de escrita: o calendário de 16 semanas
-        check(a.locator("#mg-habito .graf-cal i").count() == 16 * 7, f"{tag}: 16 semanas de domingo a sábado")
-        check(a.locator("#mg-habito .graf-cal i.n1, #mg-habito .graf-cal i.n2, #mg-habito .graf-cal i.n3, #mg-habito .graf-cal i.n4").count() >= 20, f"{tag}: os dias com escrita pintados")
-        check(a.locator("#mg-habito .graf-legenda").count() == 1, f"{tag}: Menos … Mais")
+        check(a.locator("#mg-habito .chart-cal i").count() == 16 * 7, f"{tag}: 16 semanas de domingo a sábado")
+        check(a.locator("#mg-habito .chart-cal i.n1, #mg-habito .chart-cal i.n2, #mg-habito .chart-cal i.n3, #mg-habito .chart-cal i.n4").count() >= 20, f"{tag}: os dias com escrita pintados")
+        check(a.locator("#mg-habito .chart-legend").count() == 1, f"{tag}: Menos … Mais")
         lead = a.evaluate(Q, "#mg-habito .panel-lead")
         check(len(lead) == 1 and lead[0].startswith(("Escrito hoje", "Última escrita")), f"{tag}: o hábito em dia ({lead})")
 
         # ---- Checklists; Quem escreve
-        items = a.evaluate(Q, "#mg-checklists .graf-bar-name")
+        items = a.evaluate(Q, "#mg-checklists .chart-bar-name")
         check(items[:1] == ["Comprar fubá"], f"{tag}: o item aberto mais velho primeiro ({items})")
-        check(a.evaluate(Q, "#mg-checklists .graf-bar-det")[:1] == ["Receitas antigas"], f"{tag}: o bloco do item embaixo")
-        who = a.evaluate(Q, "#mg-pessoas .graf-bar-name")
+        check(a.evaluate(Q, "#mg-checklists .chart-bar-detail")[:1] == ["Receitas antigas"], f"{tag}: o bloco do item embaixo")
+        who = a.evaluate(Q, "#mg-pessoas .chart-bar-name")
         check(who == ["Ana", "Beto"], f"{tag}: quem escreve, do registro ({who})")
-        check(a.locator("#mg-ritmo .graf-col").count() == 6, f"{tag}: o ritmo dos 6 meses")
+        check(a.locator("#mg-ritmo .chart-col").count() == 6, f"{tag}: o ritmo dos 6 meses")
 
         # ---- O Resumo: a palavra inteira, a linha dos números sem vão
-        check(a.evaluate(MATCHES, ".graf-kpi-t, .graf-kpi small") == [], f"{tag}: nenhuma palavra do Resumo partida ({a.evaluate(MATCHES, '.graf-kpi-t, .graf-kpi small')})")
-        full = a.evaluate(FULL_ROW, ["#mg-resumo .graf-kpis", ".graf-kpi"])
+        check(a.evaluate(MATCHES, ".chart-kpi-t, .chart-kpi small") == [], f"{tag}: nenhuma palavra do Resumo partida ({a.evaluate(MATCHES, '.chart-kpi-t, .chart-kpi small')})")
+        full = a.evaluate(FULL_ROW, ["#mg-resumo .chart-kpis", ".chart-kpi"])
         check([n for n, _ in full] == ([3] if w >= 640 else [2, 1]) and all(abs(d) <= 1 for _, d in full), f"{tag}: as linhas dos números vão até a borda ({full})")
         # ---- O Filtros: fechado no celular na primeira vez, aberto no computador; o que vale ao lado do nome
-        hdr = a.locator(".graf-page .filters-label")
+        hdr = a.locator(".chart-page .filters-label")
         is_open = hdr.get_attribute("aria-expanded") == "true"
         check(hdr.count() == 1 and is_open == (w >= 1000), f"{tag}: o Filtros {'aberto' if w >= 1000 else 'fechado'} na primeira vez")
         if not is_open:
             check(" ".join(hdr.inner_text().split()) == "Filtros · Todos", f"{tag}: fechado, o que vale ao lado ({hdr.inner_text()!r})")
             hdr.click()
             pg.wait_for_timeout(300)
-        names = a.evaluate(Q, ".graf-page .alto-lista .pick")
+        names = a.evaluate(Q, ".chart-page .upper-list .pick")
         check(names == ["Ana", "Beto", "Da casa", "Todos", "Incluir arquivados"], f"{tag}: De quem é e o Incluir arquivados ({names})")
-        full = a.evaluate(FULL_ROW, [".graf-page .who-filter .chip-track", ".pick"]) + a.evaluate(FULL_ROW, [".graf-page .search-opts", ".pick"])
+        full = a.evaluate(FULL_ROW, [".chart-page .who-filter .chip-track", ".pick"]) + a.evaluate(FULL_ROW, [".chart-page .search-opts", ".pick"])
         check(all(abs(d) <= 1 for _, d in full), f"{tag}: as linhas de botões vão até a borda ({full})")
-        gap = a.evaluate("(el) => { const r = (s) => el.renderRoot.querySelector(s).getBoundingClientRect(); return Math.round(r('.graf-grid').top - r('.alto-lista').bottom); }")
+        gap = a.evaluate("(el) => { const r = (s) => el.renderRoot.querySelector(s).getBoundingClientRect(); return Math.round(r('.chart-grid').top - r('.upper-list').bottom); }")
         check(gap == 18, f"{tag}: 18 px até o primeiro cartão ({gap})")
         from_here = a.evaluate(CASH)
         a.evaluate("(el) => el._go('/buscar')")
@@ -171,26 +171,26 @@ with sync_playwright() as p:
         a.locator(".who-filter .pick", has_text="Beto").click()
         pg.wait_for_timeout(300)
         check(summary() != all_items and a.evaluate(Q, ".who-filter .pick.on") == ["Beto"], f"o Beto: só os blocos dele ({all_items} {summary()})")
-        a.locator(".graf-page .filters-label").click()
+        a.locator(".chart-page .filters-label").click()
         pg.wait_for_timeout(300)
-        check(" ".join(a.locator(".graf-page .filters-label").inner_text().split()) == "Filtros · Beto", "fechado: Filtros · Beto")
-        a.locator(".graf-page .filters-label").click()
+        check(" ".join(a.locator(".chart-page .filters-label").inner_text().split()) == "Filtros · Beto", "fechado: Filtros · Beto")
+        a.locator(".chart-page .filters-label").click()
         a.evaluate("(el) => { el._guardaDados = structuredClone(el.api.data); const d = structuredClone(el.api.data); d.pages = d.pages.filter((p) => (d.blocks.find((b) => b.id === p.block) || {}).owner !== 'Beto'); el._applyReset(d); }")
         pg.wait_for_timeout(400)
-        nothing_val = a.locator(".graf-page .busca-nada")
-        check(nothing_val.count() == 1 and " ".join(nothing_val.inner_text().split()) == "Nenhuma folha com esses filtros. Limpar filtros" and a.locator(".graf-page .graf-grid").count() == 0, "sem folha do Beto: a frase e o Limpar filtros")
+        nothing_val = a.locator(".chart-page .search-nothing")
+        check(nothing_val.count() == 1 and " ".join(nothing_val.inner_text().split()) == "Nenhuma folha com esses filtros. Limpar filtros" and a.locator(".chart-page .chart-grid").count() == 0, "sem folha do Beto: a frase e o Limpar filtros")
         pg.screenshot(path=str(SHOTS / "graficos-sem-folha-dele.png"))
         nothing_val.locator(".btn").click()
         pg.wait_for_timeout(300)
-        check(a.evaluate(Q, ".who-filter .pick.on") == ["Todos"] and a.locator(".graf-page .graf-grid").count() == 1, "o Limpar filtros traz tudo de volta")
+        check(a.evaluate(Q, ".who-filter .pick.on") == ["Todos"] and a.locator(".chart-page .chart-grid").count() == 1, "o Limpar filtros traz tudo de volta")
         a.evaluate("(el) => { const d = structuredClone(el.api.data); d.pages = []; el._applyReset(d); }")
         pg.wait_for_timeout(400)
-        read_data = " ".join(a.locator(".graf-page").inner_text().split())
-        check("Os gráficos aparecem quando houver folhas escritas." in read_data and a.locator(".graf-page .panel").count() == 1 and a.locator(".graf-page .now-order").count() == 0, f"a casa sem folha: um cartão só ({read_data[:160]!r})")
-        wid = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.graf-page .sheet-actions .btn')].map((b) => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)])")
+        read_data = " ".join(a.locator(".chart-page").inner_text().split())
+        check("Os gráficos aparecem quando houver folhas escritas." in read_data and a.locator(".chart-page .panel").count() == 1 and a.locator(".chart-page .now-order").count() == 0, f"a casa sem folha: um cartão só ({read_data[:160]!r})")
+        wid = a.evaluate("(el) => [...el.renderRoot.querySelectorAll('.chart-page .sheet-actions .btn')].map((b) => [b.textContent.trim(), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)])")
         check([x[0] for x in wid] == ["Ver blocos", "Adicionar"] and len({tuple(x[1:]) for x in wid}) == 1, f"os botões do mesmo tamanho ({wid})")
         pg.screenshot(path=str(SHOTS / "graficos-sem-folhas.png"))
-        a.locator(".graf-page .sheet-actions .btn", has_text="Adicionar").click()
+        a.locator(".chart-page .sheet-actions .btn", has_text="Adicionar").click()
         pg.wait_for_timeout(500)
         check(a.locator(".sheet").count() == 1, "o Adicionar abre a janela de sempre")
         a.evaluate("(el) => el._closeSheet()")
@@ -202,11 +202,11 @@ with sync_playwright() as p:
         a.evaluate("async (el) => { el._now = Date.now() + 20 * 86400000; await el.updateComplete; }")
         lead = a.evaluate(Q, "#mg-habito .panel-lead.ruim")
         check(len(lead) == 1 and lead[0].startswith("Diário parado: nada escrito há"), f"o diário parado ({lead})")
-        check(a.locator("#mg-resumo .graf-kpi.ruim[data-n=sem_escrever]").count() == 1, "Sem escrever em vermelho")
+        check(a.locator("#mg-resumo .chart-kpi.ruim[data-n=sem_escrever]").count() == 1, "Sem escrever em vermelho")
         pg.screenshot(path=str(SHOTS / "graficos-diario-parado.png"), full_page=True)
         # ---- sem histórico ainda: o Quem escreve junta dados
         a.evaluate("async (el) => { el._now = Date.now(); el._hist = { desde: '', edicoes: [], marcas: [], checks: {} }; await el.updateComplete; }")
-        empty = a.evaluate(Q, "#mg-pessoas .graf-empty")
+        empty = a.evaluate(Q, "#mg-pessoas .chart-empty")
         check(empty == ["O gráfico aparece com 2 semanas de histórico."], f"Quem escreve com a frase de quando aparece ({empty})")
         # ----: o botão Ordem dos cartões no fim dos
         # Gráficos abre a janela, cada cartão com a alça e a chave Mostrar; arrastar o Ritmo de escrita para o alto e
@@ -215,9 +215,9 @@ with sync_playwright() as p:
         pg.wait_for_timeout(700)
         check(a.locator("#graficos-ordem").count() == 0 and "Ordem dos cartões" not in a.locator(".page").first.inner_text(), "Configurações › Opções: sem o cartão Gráficos")
         charts(a, pg)
-        end = a.evaluate("(el) => { const p = el.renderRoot.querySelector('.graf-page'); return p.lastElementChild.className; }")
-        btn = a.locator(".graf-page .now-order")
-        style = a.evaluate("(el) => { const s = getComputedStyle(el.renderRoot.querySelector('.graf-page .now-order')); return [s.display, s.justifyContent, s.minHeight, s.fontWeight, s.fontSize]; }")
+        end = a.evaluate("(el) => { const p = el.renderRoot.querySelector('.chart-page'); return p.lastElementChild.className; }")
+        btn = a.locator(".chart-page .now-order")
+        style = a.evaluate("(el) => { const s = getComputedStyle(el.renderRoot.querySelector('.chart-page .now-order')); return [s.display, s.justifyContent, s.minHeight, s.fontWeight, s.fontSize]; }")
         check(btn.count() == 1 and btn.inner_text().strip() == "Ordem dos cartões" and "now-order" in end and style == ["flex", "center", "50px", "600", "14px"],
               f"Gráficos: o Ordem dos cartões, o último da aba, como o do Agora do ResolvIA ({end}, {style})")
         btn.scroll_into_view_if_needed()
@@ -249,7 +249,7 @@ with sync_playwright() as p:
         charts(a, pg)
         ids = a.evaluate(IDS)
         check(ids[:2] == ["mg-ritmo", "mg-resumo"] and "mg-habito" not in ids and len(ids) == 5, f"os Gráficos na ordem nova, sem o Hábito de escrita ({ids})")
-        a.locator(".graf-page .now-order").click()
+        a.locator(".chart-page .now-order").click()
         pg.wait_for_timeout(500)
         check(a.evaluate(Q, ".sheet .nc-row .label")[:2] == ["Ritmo de escrita", "Resumo"], "a ordem ficou (ida e volta)")
         a.locator(".sheet .sheet-actions .btn").click()

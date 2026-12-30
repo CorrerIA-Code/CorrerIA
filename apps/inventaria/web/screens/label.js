@@ -22,18 +22,18 @@ export function openTag(id, zone = "") {
     cls: "modal narrow", label: "Imprimir etiqueta",
     html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("printer", "Imprimir etiqueta")}</h2><button class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <form class="dlg-b" data-etq><div class="form">
-          ${zoneList.length ? html`<div class="field"><span class="lbl" id="etq-l-de">${oti("tag")}Etiqueta de</span><div class="pick-grid" role="group" aria-labelledby="etq-l-de" data-etq-de></div></div>` : ""}
-          <div class="field"><span class="lbl" id="etq-l-tam">${oti("image")}Tamanho</span>
-            <div class="chips grid durs" role="radiogroup" aria-labelledby="etq-l-tam">${ETQ.map(([k, t, m]) => html`<label class="chip etq-tam"><input type="radio" name="etq-tam" value="${k}" .checked=${live(k === F.tam)}>${icTxt("tag", html`${t}<small>${m}</small>`)}</label>`)}</div></div>
-          <div class="field"><span class="lbl" id="etq-l-n">${oti("layers")}Quantas</span>
-            <div class="chips grid etq-n" role="radiogroup" aria-labelledby="etq-l-n">${["1", "2", "4"].map((n) => chip("etq-n", n, n, n === F.n, "tag"))}${chip("etq-n", "outra", "Outro", false, "edit")}</div>
-            <div class="vp-outro" data-etq-outro hidden><input id="etq-n-n" class="input" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="Ex.: 6" aria-label="Quantas etiquetas"></div>
+          ${zoneList.length ? html`<div class="field"><span class="lbl" id="label-l-from">${oti("tag")}Etiqueta de</span><div class="pick-grid" role="group" aria-labelledby="label-l-from" data-etq-de></div></div>` : ""}
+          <div class="field"><span class="lbl" id="label-l-size">${oti("image")}Tamanho</span>
+            <div class="chips grid durs" role="radiogroup" aria-labelledby="label-l-size">${ETQ.map(([k, t, m]) => html`<label class="chip label-size"><input type="radio" name="etq-tam" value="${k}" .checked=${live(k === F.tam)}>${icTxt("tag", html`${t}<small>${m}</small>`)}</label>`)}</div></div>
+          <div class="field"><span class="lbl" id="label-l-n">${oti("layers")}Quantas</span>
+            <div class="chips grid label-n" role="radiogroup" aria-labelledby="label-l-n">${["1", "2", "4"].map((n) => chip("etq-n", n, n, n === F.n, "tag"))}${chip("etq-n", "outra", "Outro", false, "edit")}</div>
+            <div class="sale-price-other" data-etq-outro hidden><input id="label-n-n" class="input" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" placeholder="Ex.: 6" aria-label="Quantas etiquetas"></div>
             <p class="help" data-etq-conta></p></div>
-          <div class="field dobravel" data-etq-campo><span class="lbl" id="etq-l-end">${oti("external")}Endereço no QR Code</span><div class="etq-f" data-etq-end></div></div>
+          <div class="field foldable" data-etq-campo><span class="lbl" id="label-l-end">${oti("external")}Endereço no QR Code</span><div class="label-f" data-etq-end></div></div>
         </div></form>
         <div class="dlg-f" data-etq-f></div></div>`,
   });
-  const dlg = entry.dlg, otherN = $("#etq-n-n", dlg), src = $("[data-etq-de]", dlg);
+  const dlg = entry.dlg, otherN = $("#label-n-n", dlg), src = $("[data-etq-de]", dlg);
   const renderOf = () => {
     if (!src) return;
     const bt = (v, name, on, p) => html`<button type="button" class="pk${on ? " on" : ""}${p.cls}" data-etq-z="${v}" aria-pressed="${on}" ${attrs(p.attr)}>${p.ico}<span>${name}</span></button>`;
@@ -54,8 +54,8 @@ export function openTag(id, zone = "") {
     if (!F.ends.length) return html`<p>Falta o endereço do Home Assistant, que o QR Code abre.</p>
         <p class="help" style="margin:0">No Home Assistant, preencha a URL em <b>Configurações › Sistema › Rede</b> e abra esta janela de novo.</p>`;
     const one = F.ends.find((e) => e.url === F.base), hint = one.casa ? "O QR Code só abre no Wi-Fi de casa." : "O QR Code abre em casa e fora.";
-    return F.ends.length === 1 ? html`<p class="etq-end">${noProtocol(one.url)}</p><p class="help">${hint}</p>`
-      : html`<div class="chips grid etq-ends" role="radiogroup" aria-labelledby="etq-l-end">${F.ends.map((e) => chip("etq-end", e.url, noProtocol(e.url), e.url === F.base, e.casa ? "home" : "external"))}</div><p class="help">${hint}</p>`;
+    return F.ends.length === 1 ? html`<p class="label-end">${noProtocol(one.url)}</p><p class="help">${hint}</p>`
+      : html`<div class="chips grid label-ends" role="radiogroup" aria-labelledby="label-l-end">${F.ends.map((e) => chip("etq-end", e.url, noProtocol(e.url), e.url === F.base, e.casa ? "home" : "external"))}</div><p class="help">${hint}</p>`;
   };
   // sem o endereço não há QR Code: no lugar das escolhas, só o que fazer
   const noAddr = () => !!F.ends && !F.ends.length;

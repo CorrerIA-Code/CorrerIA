@@ -18,7 +18,7 @@ export function goodPriceBlock(id){
   var r = PB[id];
   if (!r) return '';
   if (!r.ok) return html`<p class="hint pb" aria-live="polite">${r.msg || 'Não consegui saber agora. Tente de novo.'}</p>`;
-  var cls = r.veredito === 'bom' ? 'chip selo' : r.veredito === 'caro' ? 'chip warn' : 'chip';
+  var cls = r.veredito === 'bom' ? 'chip seal' : r.veredito === 'caro' ? 'chip warn' : 'chip';
   var sources = intercalar(arr(r.fontes).slice(0, 3).map(function(f){ return openLink({url:f.url}, 'site', f.titulo); }), ' · ');
   return html`<div class="pb" aria-live="polite"><p class="pb-t"><span class="${cls}">${{bom:'Bom', normal:'Normal', caro:'Caro'}[r.veredito] || ''}</span> ${r.texto}</p>${
     sources ? html`<p class="hint">Fontes: ${sources}</p>` : ''}</div>`;
@@ -26,10 +26,10 @@ export function goodPriceBlock(id){
 // ----- Comparar pelo sentido (o Gemini pelo CorrerIA; A chave da família; O Para reconhecer o mesmo produto do cartão da IA). Sem a central do
 // CorrerIA, a caixa fica no Nenhuma, sem toque, e a frase diz o que fazer -----
 var SENT_TXT = 'Acerta qual oferta é de cada item: «ovo» não traz «Ovomaltine».';
-function sentSt(msg, ok){ var el = $('sentSt'); el.className = 'ia-st' + (ok === true ? ' ok' : ok === false ? ' erro' : ''); el.textContent = msg || SENT_TXT; }
+function sentSt(msg, ok){ var el = $('sentSt'); el.className = 'ai-st' + (ok === true ? ' ok' : ok === false ? ' error' : ''); el.textContent = msg || SENT_TXT; }
 export function renderSemantic(j){
   var s = (j && j.sentido) || {}, color = s.correria || {};
-  $('iaSentido').value = s.modo ? 'correria' : 'desligado'; $('iaSentido').disabled = !color.ok;
+  $('ai-direction').value = s.modo ? 'correria' : 'desligado'; $('ai-direction').disabled = !color.ok;
   if (!color.ok) sentSt(color.msg || '', false);
   else sentSt(s.modo && s.erro ? s.erro : '', s.modo && s.erro ? false : null);
 }
@@ -40,7 +40,7 @@ function testaSentido(){
     .then(function(r){ return r.json(); }).then(function(j){ sentSt(j.msg || 'O Gemini pelo CorrerIA não respondeu. Tente de novo.', !!j.ok); })
     .catch(function(){ sentSt(noHA(true), false); });
 }
-$('iaSentido').addEventListener('change', function(){
+$('ai-direction').addEventListener('change', function(){
   var el = this, v = el.value, before = v === 'correria' ? 'desligado' : 'correria';
   if (MODE !== 'addon'){ el.value = before; toast('Só no Home Assistant'); return; }
   fetch('api/integracoes', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sentido:v})})
@@ -62,19 +62,19 @@ export function renderAI(){
   // A IA de cada uso, como nos outros apps; a de fotos e a de pesquisar vazias são a de conversar. Com o CorrerIA ligado, o Claude e o
   // Gemini de lá em conversar e em ler fotos e PDFs; em pesquisar, só pelo CorrerIA que pesquisa: sem ele, com a de conversar pelo
   // CorrerIA, a de pesquisar vazia é a padrão do Home Assistant
-  draw(html`<option value="">${ofHome().ha ? 'Padrão do Home Assistant' : 'Escolha uma'}</option>${t.concat(c).map(function(x){ return opt(x, ''); })}${extra(ia.conversa, t.concat(c))}`, $('iaConversa'));
-  draw(html`<option value="">${IA_CENTRAL[ia.conversa] && !searchConv && ofHome().ha ? 'Padrão do Home Assistant' : 'Igual à de conversar'}</option>${t.map(function(x){ return opt(x, 'Tarefa de IA: '); })}${a.map(function(x){ return opt(x, 'Assistente: '); })}${cp.map(function(x){ return opt(x, ''); })}${extra(ia.busca, t.concat(a, cp))}`, $('iaBusca'));
-  draw(html`<option value="">Igual à de conversar</option>${t.map(function(x){ return opt(x, x.anexos ? '' : '(não lê imagens) '); })}${c.map(function(x){ return opt(x, x.imagens ? '' : '(não lê imagens) '); })}${extra(ia.fotos, t.concat(c))}`, $('iaFotos'));
-  $('iaConversa').value = ia.conversa || ''; $('iaBusca').value = ia.busca; $('iaFotos').value = ia.fotos;
+  draw(html`<option value="">${ofHome().ha ? 'Padrão do Home Assistant' : 'Escolha uma'}</option>${t.concat(c).map(function(x){ return opt(x, ''); })}${extra(ia.conversa, t.concat(c))}`, $('ai-conversation'));
+  draw(html`<option value="">${IA_CENTRAL[ia.conversa] && !searchConv && ofHome().ha ? 'Padrão do Home Assistant' : 'Igual à de conversar'}</option>${t.map(function(x){ return opt(x, 'Tarefa de IA: '); })}${a.map(function(x){ return opt(x, 'Assistente: '); })}${cp.map(function(x){ return opt(x, ''); })}${extra(ia.busca, t.concat(a, cp))}`, $('ai-search'));
+  draw(html`<option value="">Igual à de conversar</option>${t.map(function(x){ return opt(x, x.anexos ? '' : '(não lê imagens) '); })}${c.map(function(x){ return opt(x, x.imagens ? '' : '(não lê imagens) '); })}${extra(ia.fotos, t.concat(c))}`, $('ai-photos'));
+  $('ai-conversation').value = ia.conversa || ''; $('ai-search').value = ia.busca; $('ai-photos').value = ia.fotos;
   var disappeared = AIS && !AIS.falhou ? [[ia.conversa, c], [ia.fotos, c], [ia.busca, cp]].filter(function(v){ return IA_CENTRAL[v[0]] && !v[1].some(function(x){ return x.id === v[0]; }); }).map(function(v){ return v[0]; })[0] : '';
-  $('iaComo').hidden = ofHome().ha || !AIS || !!AIS.falhou || !!(t.length || c.length);  // sem o Home Assistant e sem o CorrerIA: os passos
-  [].forEach.call(document.querySelectorAll('#iaDet .set-row'), function(el){ el.hidden = !$('iaComo').hidden; });
-  $('iaMotivo').hidden = !disappeared; $('iaMotivo').textContent = disappeared ? hubLeft(disappeared) : '';
+  $('ai-how-to').hidden = ofHome().ha || !AIS || !!AIS.falhou || !!(t.length || c.length);  // sem o Home Assistant e sem o CorrerIA: os passos
+  [].forEach.call(document.querySelectorAll('#ai-detail .set-row'), function(el){ el.hidden = !$('ai-how-to').hidden; });
+  $('ai-reason').hidden = !disappeared; $('ai-reason').textContent = disappeared ? hubLeft(disappeared) : '';
   // A dica fixa do Gemini saiu, como nos outros apps; o que ligar no Home Assistant vem no aviso de quando a pesquisa falha (o como_busca)
   var photosC = IA_CENTRAL[ia.fotos || ia.conversa];
-  [['busca', 'iaBuscaSt', 'Toque em Verificar de novo para testar.'], ['fotos', 'iaFotosSt', photosC ? 'Usando o ' + photosC + '.' : ofHome().ha ? 'Usando a IA preferida do Home Assistant.' : 'Escolha a IA em Para conversar.']].forEach(function(x){
+  [['busca', 'ai-search-st', 'Toque em Verificar de novo para testar.'], ['fotos', 'ai-photos-st', photosC ? 'Usando o ' + photosC + '.' : ofHome().ha ? 'Usando a IA preferida do Home Assistant.' : 'Escolha a IA em Para conversar.']].forEach(function(x){
     var st = IA_ST[x[0]], el = $(x[1]);
-    el.className = 'ia-st' + (st && st.ok === true ? ' ok' : st && st.ok === false ? ' erro' : '');
+    el.className = 'ai-st' + (st && st.ok === true ? ' ok' : st && st.ok === false ? ' error' : '');
     el.textContent = st ? st.msg : x[2];
   });
   renderUsage();
@@ -89,28 +89,28 @@ export function testaIA(usage){
     .then(function(r){ return r.json(); }).then(function(j){ IA_ST[usage] = j; renderAI(); })
     .catch(function(){ IA_ST[usage] = {ok:false, msg:noHA()}; renderAI(); });
 }
-$('iaConversa').addEventListener('change', function(){
+$('ai-conversation').addEventListener('change', function(){
   state.ia.conversa = this.value; IA_ST.fotos = null; IA_ST.busca = null;
   save('IA para conversar: ' + this.options[this.selectedIndex].text); renderAI();
 });
-$('iaBusca').addEventListener('change', function(){
+$('ai-search').addEventListener('change', function(){
   state.ia.busca = this.value; IA_ST.busca = null;
   save('IA para pesquisar na internet: ' + this.options[this.selectedIndex].text); renderAI();
   setTimeout(function(){ testaIA('busca'); }, 800);
 });
-$('iaFotos').addEventListener('change', function(){
+$('ai-photos').addEventListener('change', function(){
   state.ia.fotos = this.value; IA_ST.fotos = null;
   save('IA para ler fotos e PDFs: ' + this.options[this.selectedIndex].text); renderAI();
   setTimeout(function(){ testaIA('fotos'); }, 800);
 });
-$('iaTestar').addEventListener('click', function(){ loadsAIs(); testaIA('busca'); testaIA('fotos'); loadsVoice(); if ($('iaSentido').value === 'correria' && !$('iaSentido').disabled) testaSentido(); });
-$('vozTestar').addEventListener('click', function(){ setVOICEST(null); renderVoice(); loadsVoice(true); });
-$('memSalvar').addEventListener('click', function(){ changeMemory({acao:'nova', texto:$('memTexto').value}, 'A IA vai lembrar'); });
-$('memLista').addEventListener('click', function(ev){
+$('ai-test').addEventListener('click', function(){ loadsAIs(); testaIA('busca'); testaIA('fotos'); loadsVoice(); if ($('ai-direction').value === 'correria' && !$('ai-direction').disabled) testaSentido(); });
+$('speech-test').addEventListener('click', function(){ setVOICEST(null); renderVoice(); loadsVoice(true); });
+$('mem-save').addEventListener('click', function(){ changeMemory({acao:'nova', texto:$('memTexto').value}, 'A IA vai lembrar'); });
+$('mem-list').addEventListener('click', function(ev){
   var b = ev.target.closest ? ev.target.closest('[data-mem]') : null;
   if (b) changeMemory({acao:'apagar', id:b.getAttribute('data-mem')}, 'Apagado da memória');
 });
-$('iaVoz').addEventListener('change', function(){
+$('ai-speech').addEventListener('change', function(){
   state.ia.voz = this.value; setVOICEST(null); renderVoice();
   save('Passar a fala para texto: ' + this.options[this.selectedIndex].text);
   setTimeout(loadsVoice, 800);

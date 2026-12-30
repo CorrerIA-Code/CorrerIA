@@ -28,15 +28,15 @@ class Integrations(Screens):
                 j["gb"] = dict(gb, cota=quota)
             return f
         cases = [
-            (lambda j: j["tmdb"].update(erro="O TMDB não aceitou a chave."), "#tmdb .status.erro", "O TMDB não aceitou a chave."),
-            (lambda j: j["igdb"].update(erro="A Twitch não aceitou a conta."), "#igdb .status.erro", "A Twitch não aceitou a conta."),
-            (lambda j: j.update(saidas=dict(exits, erro="A chave venceu.")), "#saidas .status.erro", "A chave venceu."),
+            (lambda j: j["tmdb"].update(erro="O TMDB não aceitou a chave."), "#tmdb .status.error", "O TMDB não aceitou a chave."),
+            (lambda j: j["igdb"].update(erro="A Twitch não aceitou a conta."), "#igdb .status.error", "A Twitch não aceitou a conta."),
+            (lambda j: j.update(saidas=dict(exits, erro="A chave venceu.")), "#saidas .status.error", "A chave venceu."),
             (lambda j: j.update(saidas=exits), "#saidas", "Chave ••••zzzz · funcionando Marque os streamings da casa em Opções."),
             (lambda j: (j.update(saidas=dict(exits, lida=False)), j["ajustes"]["servicos"].update(Netflix=True)), "#saidas", "vendo o que sai…"),
             (lambda j: (j.update(saidas=exits), j["ajustes"]["servicos"].update(Netflix=True)), "#saidas", "nada da lista vai sair neste mês"),
-            (books({"usadas": 120, "limite": 1000}), "#gb .api-cota:not(.aviso):not(.erro)", "120 de 1.000 buscas restam 880"),
-            (books({"usadas": 750, "limite": 1000, "restam": 250}), "#gb .api-cota.aviso", "750 de 1.000 buscas restam 250"),
-            (books({"usadas": 1000, "limite": 1000}), "#gb .api-cota.erro", "1.000 de 1.000 buscas restam 0"),
+            (books({"usadas": 120, "limite": 1000}), "#gb .api-quota:not(.notice):not(.error)", "120 de 1.000 buscas restam 880"),
+            (books({"usadas": 750, "limite": 1000, "restam": 250}), "#gb .api-quota.notice", "750 de 1.000 buscas restam 250"),
+            (books({"usadas": 1000, "limite": 1000}), "#gb .api-quota.error", "1.000 de 1.000 buscas restam 0"),
         ]
         for i, (change, sel, text) in enumerate(cases):
             with self.subTest(text):
@@ -51,10 +51,10 @@ class Integrations(Screens):
             j["ajustes"]["precos"] = True
         self.swap["precos"] = {"precos": True, "jogos": {}, "alvos": [], "ultima": {"at": "2026-11-23T10:00", "jogos": 3, "promo": 0}, "erro": "", "ativo": False, "fonte": "itad", "gratis": {"itens": []}}
         self.config("integracoes", price_values)
-        self.sees("#loja-steam", "Conectada como ana_joga 12 jogos, lidos ")
-        self.sees("#loja-epic .status.erro", "A Epic pediu para entrar de novo.")
-        self.sees("#loja-gog .status.manual", "Lendo a biblioteca da GOG…")
-        self.assertTrue(self.pg.is_disabled("#loja-gog [data-a=loja-atualizar]"))
+        self.sees("#store-steam", "Conectada como ana_joga 12 jogos, lidos ")
+        self.sees("#store-epic .status.error", "A Epic pediu para entrar de novo.")
+        self.sees("#store-gog .status.manual", "Lendo a biblioteca da GOG…")
+        self.assertTrue(self.pg.is_disabled("#store-gog [data-a=loja-atualizar]"))
         self.sees("#precos", "3 jogos, nenhum em promoção.")
 
     def test_a_ia_e_o_uso(self):
@@ -67,14 +67,14 @@ class Integrations(Screens):
                              "ultimas": [{"tipo": "conversa", "ia": "correria.claude", "resultado": "ok", "segundos": 2.5, "tokens": 900, "custo_usd": 0.25, "quando": "2026-11-21T09:30:00"},
                                          {"tipo": "receita", "ia": "ai_task.sumiu", "resultado": "cota", "segundos": 1, "tokens": 0, "custo_usd": 0.001, "quando": "2026-11-21T09:00:00"}]}
         pg = self.config()
-        self.sees("#uso-ia .uso-tiles", "4 recusados pelo limite", "1 recusado pelo limite", "menos de 1 centavo", "US$ 0,50")
-        self.sees("#uso-ia .uso-custo", "OdisseIA: receita US$ 0,40 900 tokens", "OdisseIA: Conversa por chat US$ 0,10 2,1 mil tokens")
-        pg.click("#uso-ia .uso-cons summary")
-        self.sees("#uso-ia .uso-cons", "Claude pelo CorrerIA", "US$ 0,25", "ai_task.sumiu Recusado pelo limite", "US$ 0,0010")
+        self.sees("#uso-ia .usage-tiles", "4 recusados pelo limite", "1 recusado pelo limite", "menos de 1 centavo", "US$ 0,50")
+        self.sees("#uso-ia .usage-cost", "OdisseIA: receita US$ 0,40 900 tokens", "OdisseIA: Conversa por chat US$ 0,10 2,1 mil tokens")
+        pg.click("#uso-ia .usage-cons summary")
+        self.sees("#uso-ia .usage-cons", "Claude pelo CorrerIA", "US$ 0,25", "ai_task.sumiu Recusado pelo limite", "US$ 0,0010")
         pg.click("#uso-ia [data-a=uso-dia][data-v='2026-11-21']")
-        self.sees("#uso-ia .uso-cap", "Sáb, 21/11: 6 pedidos, 1 com erro, 3 recusados pelo limite.")
+        self.sees("#uso-ia .usage-cap", "Sáb, 21/11: 6 pedidos, 1 com erro, 3 recusados pelo limite.")
         pg.click("#uso-ia [data-a=uso-dia][data-v='2026-11-22']")
-        self.sees("#uso-ia .uso-cap", "Dom, 22/11: 1 pedido, 1 recusado pelo limite.")
+        self.sees("#uso-ia .usage-cap", "Dom, 22/11: 1 pedido, 1 recusado pelo limite.")
 
     def test_o_que_a_ia_responde(self):
         """O cartão da IA e o do Falar, com e sem a IA pronta."""
@@ -116,7 +116,7 @@ class Options(Screens):
         path = "/app/a1b2c3d4_odisseia"
         pg = self.config("opcoes", lambda j: j.update(atalho=path))
         self.sees("#atalho", "Atalho no celular", "Um ícone na tela inicial do celular que abre o OdisseIA direto.", "Gerenciar atalhos", "Caminho", "Copiar")
-        self.assertEqual(pg.input_value("#f-atalho"), path)
+        self.assertEqual(pg.input_value("#f-shortcut"), path)
         pg.context.grant_permissions(["clipboard-read", "clipboard-write"])
         pg.click("[data-a=copy-shortcut]")
         self.did_notify("Caminho copiado")

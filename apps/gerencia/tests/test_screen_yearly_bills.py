@@ -43,9 +43,9 @@ class YearBills(Screen):
         self.assertNotIn("13º", t, "só entra na conta quando marcado")
         self.assertEqual(self.texts(CARD_ITEM + " .btns .btn"), ["Escolher onde guardar"])
         self.click(CARD_ITEM + ' [data-a="ano-ajustar"]')
-        self.assertEqual(self.texts('#folhas [data-a="ano-inv"]'), ["Em nenhum", "Poupança da casa"])
-        self.click('#folhas [data-a="ano-inv"][data-v="i-cofre"]')
-        self.click('#folhas [data-a="ano-conta"]')
+        self.assertEqual(self.texts('#sheets [data-a="ano-inv"]'), ["Em nenhum", "Poupança da casa"])
+        self.click('#sheets [data-a="ano-inv"][data-v="i-cofre"]')
+        self.click('#sheets [data-a="ano-conta"]')
         self.pg.wait_for_function("() => window.GERENCIA_TESTE.S.d.ajustes.ano_conta.length === 1")
         self.photo("janela-390")
         aj = self.data()["ajustes"]
@@ -64,18 +64,18 @@ class YearBills(Screen):
             self.assertEqual(wid[:2], [280, 280] if w == 1280 else [wid[2]] * 2)
         self.pg.set_viewport_size({"width": 390, "height": 844})
         self.click(CARD_ITEM + ' [data-a="ano-ajustar"]')
-        self.click('#folhas [data-a="ano-inv"][data-v=""]')
-        self.click('#folhas [data-a="ano-conta"]')
+        self.click('#sheets [data-a="ano-inv"][data-v=""]')
+        self.click('#sheets [data-a="ano-conta"]')
         self.pg.wait_for_function("() => !window.GERENCIA_TESTE.S.d.ajustes.ano_conta.length")
         self.assertEqual(self.data()["ajustes"]["ano_inv"], "", "o que põe também tira")
 
     def test_guardar_todo_mes(self):
         self.flux(IPVA, ano_inv="i-cofre")
         self.click(CARD_ITEM + ' [data-a="ano-guardar"]')
-        self.pg.wait_for_selector("#folhas .folha")
+        self.pg.wait_for_selector("#sheets .page-sheet")
         self.assertEqual(self.js("[T.LF.aporte, T.LF.valor, T.LF.repete, T.LF.descricao]"), [True, 150, "mensal", "Contas do ano"])
         self.js("(T.LF.pago = false, T.LF.pagoMexido = true, T.renderSheet(), true)")
-        self.click('#folhas .folha-pe [data-a="lf-salvar"]:not([data-mais])')
+        self.click('#sheets .dialog-footer [data-a="lf-salvar"]:not([data-mais])')
         self.pg.wait_for_function("() => !window.GERENCIA_TESTE.TOP_SHEET")
         r = self.data()["recorrencias"][-1]
         self.assertEqual((r["aporte"], r["valor"], r["investimento"]), (True, 150, "i-cofre"))
@@ -84,11 +84,11 @@ class YearBills(Screen):
 
     def test_a_linha_abre_a_conta_e_as_outras_ficam_recolhidas(self):
         self.flux(IPVA, IPTU, INSURANCE, *MANY_F)
-        self.assertEqual(self.account(CARD_ITEM + " .banco-row"), 6)
+        self.assertEqual(self.account(CARD_ITEM + " .bank-row"), 6)
         self.click(CARD_ITEM + ' [data-a="recolher"]')
-        self.assertEqual(self.account(CARD_ITEM + " .banco-row"), 7)
+        self.assertEqual(self.account(CARD_ITEM + " .bank-row"), 7)
         self.click(CARD_ITEM + ' [data-id="v:r-ipva:2027-01"]')
-        self.assertIn("IPVA", self.pg.input_value("#folhas #lf-desc"))
+        self.assertIn("IPVA", self.pg.input_value("#sheets #lf-desc"))
 
     def test_sem_nada_para_escolher_diz_o_que_fazer(self):
         self.flux(IPVA, invs=())

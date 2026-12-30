@@ -23,9 +23,9 @@ export const SettingsScreen = (Base) => class extends Base {
         <div class="panel more-menu" role="navigation" aria-label="Mais">
           <ul>
             ${this._moreRows().map(
-              ([path, ic, title, text]) => html`<li class=${IN_SIDEBAR.includes(path) ? "na-lateral" : ""}>
+              ([path, ic, title, text]) => html`<li class=${IN_SIDEBAR.includes(path) ? "in-side" : ""}>
                 <button class="more-row" @click=${() => this._openFromMenu(path)}>
-                  <span class="mais-ic" aria-hidden="true">${icon(ic)}</span>
+                  <span class="more-ic" aria-hidden="true">${icon(ic)}</span>
                   <span class="mb"><b>${title}</b><span>${text}</span></span>
                   ${icon("chevron-right", "chev")}
                 </button>
@@ -70,13 +70,13 @@ export const SettingsScreen = (Base) => class extends Base {
     return html`
       <section class="page config-page">
         ${this._renderPageHead("Configurações", null, true)}
-        ${this._searchField("config", "Procurar", false, this._foldAll(".panel > .mais-head", false, 1, true))}${this._searchNothing("config", "config-nada")}
+        ${this._searchField("config", "Procurar", false, this._foldAll(".panel > .more-head", false, 1, true))}${this._searchNothing("config", "config-nothing")}
         ${search
-          ? html`<div class="config-tudo cfg-pares">${body}</div>`
+          ? html`<div class="config-everything cfg-pairs">${body}</div>`
           : html`<div class="tabs-wrap"><div class="seg compact more-tabs" role="tablist" aria-label="Seções de Configurações" @scroll=${() => this._markTabs()}>
           ${tabs.map(([k, label, ic]) => html`<button class=${tab === k ? "on" : ""} role="tab" aria-selected=${tab === k ? "true" : "false"} @click=${() => go(k)}>${icon(ic)}<span>${label}</span></button>`)}
-        </div><span class="tabs-fim esq" aria-hidden="true">${icon("chevron-left")}</span><span class="tabs-fim dir" aria-hidden="true">${icon("chevron-right")}</span></div>
-        <div class="cfg-pares" role="tabpanel" aria-label=${tabs.find((t) => t[0] === tab)[1]}>${body}</div>`}
+        </div><span class="tabs-end at-left" aria-hidden="true">${icon("chevron-left")}</span><span class="tabs-end at-right" aria-hidden="true">${icon("chevron-right")}</span></div>
+        <div class="cfg-pairs" role="tabpanel" aria-label=${tabs.find((t) => t[0] === tab)[1]}>${body}</div>`}
       </section>
     `;
   }
@@ -95,23 +95,23 @@ export const SettingsScreen = (Base) => class extends Base {
     const on = this._L.filter((l) => !l.hidden && finds(l));
     const row = (l) => html`
       <div class="row ${l.hidden ? "inact" : ""}" data-resultado style=${colorVars(l.color, this._dark)}>
-        <button class="tile ${l.icon ? "" : "sem"}" @click=${() => this._openCustomize(l)} aria-label="Personalizar ${l.name}">${l.icon ? icon(l.icon) : nothing}</button>
+        <button class="tile ${l.icon ? "" : "no"}" @click=${() => this._openCustomize(l)} aria-label="Personalizar ${l.name}">${l.icon ? icon(l.icon) : nothing}</button>
         <button class="grow" data-abre style="text-align:left" @click=${() => this._openCustomize(l)}>
           <div class="label">${l.name}</div>
           ${l.group ? html`<div class="hint">${l.group}</div>` : nothing}
         </button>
-        <span class="abre-sep" aria-hidden="true"></span>${sw(!l.hidden, `Mostrar ${l.name}`, (e) => this._saveListPrefs(l.id, { hidden: e.target.checked ? null : true }))}
+        <span class="opener-sep" aria-hidden="true"></span>${sw(!l.hidden, `Mostrar ${l.name}`, (e) => this._saveListPrefs(l.id, { hidden: e.target.checked ? null : true }))}
       </div>
     `;
     // O cartão Ativas e, com alguma desligada, o Inativas embaixo, fechado de início; o Abrir tudo e o Fechar tudo dos dois ao lado do Procurar (sem
     // a busca, na linha fina)
     const searching = this._searching("listas");
-    const hdr = (ic, title, n) => html`<div class="mais-head"><span class="mais-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2><small class="mh-count">${n}</small></div>`;
-    const fold = this._foldAll(".lists-panel > .mais-head", this._L.length < 2);
+    const hdr = (ic, title, n) => html`<div class="more-head"><span class="more-ic" aria-hidden="true">${icon(ic)}</span><h2>${title}</h2><small class="mh-count">${n}</small></div>`;
+    const fold = this._foldAll(".lists-panel > .more-head", this._L.length < 2);
     return html`
         ${this._L.length > 1 ? this._searchField("listas", "Procurar lista", !on.length && !off.length, fold) : fold}
         ${on.length || !searching
-          ? html`<section class="panel lists-panel" id="listas-ativas" data-resultados>
+          ? html`<section class="panel lists-panel" id="listas-ativas" data-results>
               ${hdr("list-checks", "Ativas", on.length)}
               ${on.length ? repeat(on, (l) => l.id, row) : html`<div class="row"><div class="hint">${this._L.length ? "Nenhuma lista ativa." : "Nenhuma lista encontrada."}</div></div>`}
               ${/* O Adicionar do alto e o + da barra criam a lista aqui; o Nova lista no fim, só sem nenhuma lista */ ""}
@@ -119,7 +119,7 @@ export const SettingsScreen = (Base) => class extends Base {
             </section>`
           : nothing}
         ${off.length
-          ? html`<section class="panel lists-panel inativas ${searching ? "buscando" : ""}" id="listas-inativas" data-inicio-fechado data-resultados>${hdr("eye-off", "Inativas", off.length)}${repeat(off, (l) => l.id, row)}</section>`
+          ? html`<section class="panel lists-panel inactive ${searching ? "searching" : ""}" id="listas-inativas" data-inicio-fechado data-results>${hdr("eye-off", "Inativas", off.length)}${repeat(off, (l) => l.id, row)}</section>`
           : nothing}
 
         ${hasHA() && this.hass.user && this.hass.user.is_admin
@@ -154,15 +154,15 @@ export const SettingsScreen = (Base) => class extends Base {
               </div>
               ${!on && !n
                 ? nothing
-                : html`<div class="sub-op"><div class="sub-box rep-list ${on ? "" : "paused"}" id="repetem">
-                    <div class="sub-tit">${icon("rotate-ccw", "lbl-ic")}<span>Tarefas que se repetem</span>${n ? html`<small>${n}</small>` : nothing}</div>
+                : html`<div class="sub-op"><div class="sub-box rep-list ${on ? "" : "paused"}" id="repeat">
+                    <div class="sub-heading">${icon("rotate-ccw", "lbl-ic")}<span>Tarefas que se repetem</span>${n ? html`<small>${n}</small>` : nothing}</div>
                     ${n < 2 ? nothing : this._searchField("repete", "Procurar tarefa", n > 0 && !this._rules.some((r) => this._matches("repete", r.summary || r.match, (this._list(r.entity_id) || {}).name || "")))}
                     ${!on && n
                       ? html`<p class="panel-lead">Não voltam mais sozinhas. Apague para limpar.</p>
                           <div class="btn-row sec-actions"><button class="btn danger sm" @click=${() => this._confirmClearRules(false)}>${icon("trash")}Apagar ${plural(n, "repetição", "repetições")}</button></div>`
                       : nothing}
                     ${n
-                      ? html`<div data-resultados>${this._rules.map((r) => {
+                      ? html`<div data-results>${this._rules.map((r) => {
                           const l = this._list(r.entity_id);
                           if (!l || !this._matches("repete", r.summary || r.match, l.name)) return nothing;
                           return html`<div class="row" data-resultado style=${colorVars(l.color, this._dark)}>
@@ -283,8 +283,8 @@ export const SettingsScreen = (Base) => class extends Base {
             </div>
             ${/* 2.183.0 (a ideia «Avisar alguns dias antes») */ ""}
             <div class="field">
-              <span class="flabel" id="alerta-antes">${icon("calendar-clock", "lbl-ic")}Quando avisar</span>
-              <div class="due-who" role="radiogroup" aria-labelledby="alerta-antes">
+              <span class="flabel" id="warning-before">${icon("calendar-clock", "lbl-ic")}Quando avisar</span>
+              <div class="due-who" role="radiogroup" aria-labelledby="warning-before">
                 ${[[0, "No dia", "sun"], [1, "Na véspera", "sunrise"], [3, "3 dias antes", "calendar-days"]].map(
                   ([n, name, ic]) => html`<button type="button" class="pick ${!other && before === n ? "on" : ""}" role="radio" aria-checked=${!other && before === n ? "true" : "false"} @click=${() => this._changeBefore(n)}>${icon(ic)}<span>${name}</span></button>`,
                 )}
@@ -306,7 +306,7 @@ export const SettingsScreen = (Base) => class extends Base {
                 ? html`<p class="field-hint">Procurando as pessoas da casa…</p>`
                 : people.length
                   ? html`<div class="due-who" role="group" aria-label="Quem recebe">${people.map(
-                      (p) => html`<button type="button" class="dw ${isOn(p) ? "on" : ""} ${p.phone ? "" : "off"} ${this._personColor(p.name) ? "cor" : ""}" style=${this._personColor(p.name)} aria-pressed=${isOn(p) ? "true" : "false"} @click=${() => this._toggleAlertPerson(p)}>${icon("user-round")}<b>${p.name}</b>${p.phone ? nothing : html`<span>sem celular</span>`}</button>`,
+                      (p) => html`<button type="button" class="dw ${isOn(p) ? "on" : ""} ${p.phone ? "" : "off"} ${this._personColor(p.name) ? "color" : ""}" style=${this._personColor(p.name)} aria-pressed=${isOn(p) ? "true" : "false"} @click=${() => this._toggleAlertPerson(p)}>${icon("user-round")}<b>${p.name}</b>${p.phone ? nothing : html`<span>sem celular</span>`}</button>`,
                     )}</div>
                     ${without.length
                       ? html`<p class="field-hint">${icon("info")}<span>Sem celular para ${list(without)}: ${window.appsDoSite.casa().comoLigar}</span></p>`

@@ -85,7 +85,7 @@ class TestSelfClearingField(Corners):
         self.js("(T.openCashPrice(300, 3), true)")
         self.wait()
         for k in ("total", "avista"):
-            if self.account(f'#folhas [data-av="{k}"]'):
+            if self.account(f'#sheets [data-av="{k}"]'):
                 self.assertEqual(self.type_into({"av": k}, "12345"), "123,45")
                 self.assertEqual((self.type_into({"av": k}, ""), self.js(f"T.AV.{k}")), ("", 0))
         self.assertEqual(self.type_into({"av": "vezes"}, "12x4"), "124")
@@ -185,8 +185,8 @@ class TestFailingRequest(Corners):
         self.js(f"(window.__antes = T.api.{name}, T.api.{name} = () => Promise.reject(new Error('Não foi desta vez.')), {prepares}, true)")
         try:
             self.play_on(action, **ds)
-            if self.account("#folhas .folha-pe .btn") and action == "restaurar":
-                self.click('#folhas [data-a="confirma-ok"], #folhas .folha-pe .btn.pri')
+            if self.account("#sheets .dialog-footer .btn") and action == "restaurar":
+                self.click('#sheets [data-a="confirma-ok"], #sheets .dialog-footer .btn.pri')
             self.wait_notice(sentence)
         finally:
             self.js(f"(T.api.{name} = window.__antes, true)")
@@ -225,7 +225,7 @@ class TestFailingRequest(Corners):
         self.wait()
         self.play_on("b-excluir")
         self.assertIn("As compras da fatura aberta viram contas a pagar no vencimento dela", self.sheet_text())
-        self.click('#folhas .folha-pe .btn.perigo, #folhas .folha-pe .btn.del, #folhas .folha-pe .btn:last-child')
+        self.click('#sheets .dialog-footer .btn.risk, #sheets .dialog-footer .btn.del, #sheets .dialog-footer .btn:last-child')
         self.wait()
         d = self.data()
         self.assertEqual([b["id"] for b in d["bancos"]], ["b-verde"])
@@ -249,7 +249,7 @@ class TestDeviceThatDoesNotStore(Corners):
     def test_dobrar_um_cartao_e_um_campo(self):
         self.js("(T.goTo('mais', 'aparencia', 'config'), true)")
         self.wait()
-        hdr = "document.querySelector('#app .card > .mais-head, #app .card > .rot')"
+        hdr = "document.querySelector('#app .card > .more-head, #app .card > .rot')"
         before = self.js(f"{hdr}.getAttribute('aria-expanded')")
         self.js(f"(T.toggleFold({hdr}), true)")
         self.assertNotEqual(self.js(f"{hdr}.getAttribute('aria-expanded')"), before)
@@ -257,14 +257,14 @@ class TestDeviceThatDoesNotStore(Corners):
         self.assertEqual(self.js(f"{hdr}.getAttribute('aria-expanded')"), before)
         self.js("(T.openEntry(null, { tipo: 'despesa' }), true)")
         self.wait()
-        label_text = "document.querySelector('#folhas .dobra-c > .lbl')"
+        label_text = "document.querySelector('#sheets .fold-c > .lbl')"
         closed = self.js(f"{label_text}.parentElement.classList.contains('shut')")
         self.js(f"(T.toggleField({label_text}), true)")
         self.assertNotEqual(self.js(f"{label_text}.parentElement.classList.contains('shut')"), closed)
 
     def test_um_cartao_sem_nome_nao_dobra(self):
         self.assertTrue(self.js("""(() => { const c = document.createElement('section'); c.className = 'card'; c.innerHTML = '<div class="rot"></div>'; document.getElementById('app').appendChild(c);
-            T.applyFolds(); T.toggleFold(c.firstChild); const r = !c.classList.contains('dobra'); c.remove(); return r; })()"""))
+            T.applyFolds(); T.toggleFold(c.firstChild); const r = !c.classList.contains('fold'); c.remove(); return r; })()"""))
 
 
 class TestPreviewRefusal(Corners):
@@ -524,9 +524,9 @@ class TestWithoutDialog(Corners):
 
     def test_a_cota_das_cotacoes(self):
         self.assertEqual([self.js("T.brapiQuotaHtml(a)", c) for c in (None, {}, {"limite": 0})], ["", "", ""])
-        for quota, hue in (({"limite": 100, "usadas": 10}, ""), ({"limite": 100, "usadas": 75}, " aviso"), ({"limite": 100, "usadas": 95}, " erro"), ({"limite": 100, "usadas": 1, "restam": 0}, " erro"), ({"limite": "x", "usadas": "y", "restam": "z"}, "")):
+        for quota, hue in (({"limite": 100, "usadas": 10}, ""), ({"limite": 100, "usadas": 75}, " notice"), ({"limite": 100, "usadas": 95}, " error"), ({"limite": 100, "usadas": 1, "restam": 0}, " error"), ({"limite": "x", "usadas": "y", "restam": "z"}, "")):
             h = self.js("T.brapiQuotaHtml(a)", quota)
-            self.assertEqual((" erro" in h, " aviso" in h), (hue == " erro", hue == " aviso"), quota)
+            self.assertEqual((" error" in h, " notice" in h), (hue == " error", hue == " notice"), quota)
 
     def test_o_banco_pelo_nome(self):
         for name in ("", "  ", "!!!", None):
