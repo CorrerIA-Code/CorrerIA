@@ -1,10 +1,9 @@
 /* As contas do preço de um item: escolher a oferta, comparar a unidade e o ritmo. */
 import { toast } from "../api/server.js";
-import { fmtDaySP } from "../components/ai-usage.js";
 import { DUE_DATE_MAX } from "../components/custom-field.js";
 import { IC_PICK } from "../components/icons.js";
 import { SIMILAR, SEARCHED_ONES } from "../components/nav.js";
-import { TZ, arr, brl } from "../core/boot.js";
+import { arr, brl } from "../core/boot.js";
 import { newChip, everything } from "../core/navigation.js";
 import { isTracking, save } from "../core/save.js";
 import { D, G, MKT, MODE, DEPARTMENTS, state, example, petsTotal } from "../core/state.js";
@@ -20,7 +19,7 @@ import { iaOn } from "../screens/settings-options.js";
 import { mktOf } from "../screens/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, desenhoSvg, asText, html, live, chunks } from "../shared/lit.js";
-import { yearDate, brDate, longDay, daysUntil, todaySP, norm, total, utc } from "./format.js";
+import { yearDate, brDate, fmtDayISO, longDay, daysUntil, todayISO, norm, total, utc } from "./format.js";
 import { activeCategory } from "./offers.js";
 
 // ===== Minha lista =====
@@ -123,8 +122,8 @@ export function watchedAt(product, id){
   var vs = (itemOf(product) || {}).vistos || {}, t = vs[id] ? +new Date(vs[id].em) : 0;
   if (!t) return '';
   var last = Math.max.apply(null, Object.keys(vs).map(function(r){ return +new Date(vs[r].em) || 0; }).concat(+new Date(D.gerado_em) || 0));
-  var day = last - t > 36e5 ? fmtDaySP.format(new Date(t)) : '';
-  return day && day < fmtDaySP.format(new Date(last)) ? 'visto em ' + brDate(day) : '';
+  var day = last - t > 36e5 ? fmtDayISO.format(new Date(t)) : '';
+  return day && day < fmtDayISO.format(new Date(last)) ? 'visto em ' + brDate(day) : '';
 }
 export function watchedHtml(product, id, before){ var d = watchedAt(product, id); return d ? html`${before || ''}<small class="i-watched">${d}</small>` : ''; }
 export function pricesOf(product){
@@ -229,13 +228,13 @@ export function onlineDecision(r, p, dc){
     + (net.prazo != null ? (net.prazo === 0 ? ', chega hoje' : ', chega em ' + day(net.prazo)) : '') + (net.obs ? ' · ' + net.obs : '');  // Sem "preço visto … pela busca na web": o pé do cartão já diz de quando são os preços
   var chip, note = '';
   // data limite para o pedido chegar antes de acabar (um dia de folga)
-  var askUntil = r.dias != null && net.prazo != null ? total(todaySP(), r.dias - net.prazo - 1) : null;
+  var askUntil = r.dias != null && net.prazo != null ? total(todayISO(), r.dias - net.prazo - 1) : null;
   if (!store){ chip = html`<span class="dchip on">Só online</span>`; }
   else if (net.v < store.v){
     var diff = brl.format(store.v - net.v);
     if (r.dias != null && net.prazo != null && net.prazo > r.dias){
       chip = html`<span class="dchip warn">Compra na loja agora</span>`;
-      var nxt = r.media ? total(todaySP(), r.media - net.prazo - 1) : null;
+      var nxt = r.media ? total(todayISO(), r.media - net.prazo - 1) : null;
       note = 'Online sai ' + diff + ' mais barato, mas chega depois de acabar.' + (nxt ? ' Na próxima, peça até ' + longDay(nxt) + '.' : '');
     } else if (net.carrinho){
       chip = html`<span class="dchip">Confira o frete</span>`;
@@ -311,7 +310,7 @@ export var ICON_SIMILAR = desenhoSvg(icons.SIMILAR);
 export function yesSavedAt(it){
   var info = itemOf(it.produto), sv = SAVED_YES[it.produto], d = sinceOf(it.produto);
   // Os guardados de antes de o item entrar na lista ficam de fora (preço antigo)
-  var old = d && sv && String(sv.em || '') <= new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date(d));
+  var old = d && sv && String(sv.em || '') <= fmtDayISO.format(new Date(d));
   return !arr(info && info.similares).length && sv && arr(sv.itens).length && !old ? String(sv.em || '') : '';
 }
 export function similarTo(it){

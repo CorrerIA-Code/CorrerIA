@@ -1,10 +1,11 @@
 // Num bloco com a opção Cardápio da semana, o que vai em cada um dos próximos 7 dias: uma folha do bloco (a receita) ou um texto curto (Outro). O
-// Agora e a Tela cheia mostram o de hoje, e o Pôr tudo na lista leva os ingredientes da semana ao EconomIA (shopping-list.js). As contas são do
+// Agora e a Tela cheia mostram o de hoje, e o Pôr tudo na lista leva os ingredientes da semana ao EconomIA (shopping-list.js). O Repetir uma semana
+// põe nos dias livres o que foi numa semana que já passou. As contas são do
 // services/week-menu.js, iguais no servidor.
 import { html, nothing, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { enterKey, fold, ymd } from "../helpers/util.js";
-import { withMealPlan, todays, weekItems, MAX_TXT, sheetName, onDay, week } from "../../../rootfs/app/services/week-menu.js";
+import { withMealPlan, todays, weekItems, MAX_TXT, sheetName, onDay, pastWeeks, week } from "../../../rootfs/app/services/week-menu.js";
 import { freeDay, when, useBefore } from "../../../rootfs/app/integrations/expiring.js";
 
 const icon = (name, cls = "") =>
@@ -91,6 +92,7 @@ export const MealPlanMixin = (Base) =>
       if (!b) return this._sheetHead("Cardápio da semana");
       const days = week(this._today());
       const purchases = this._compras === true && weekItems(this._data, b, this._today()).length > 0;
+      const repeats = pastWeeks(this._data, b, this._today()).length > 0;
       return html`
         ${this._sheetHead("Cardápio da semana", null, "utensils")}
         <div class="meal-plan-days">
@@ -100,8 +102,46 @@ export const MealPlanMixin = (Base) =>
           })}
         </div>
         ${this._renderUseBefore(b)}
-        ${purchases ? html`<div class="sheet-actions"><button class="btn primary" @click=${() => this._openWeekShopping(b)}>${icon("shopping-cart")}Pôr tudo na lista</button></div>` : nothing}
+        ${purchases || repeats
+          ? html`<div class="sheet-actions">
+              ${repeats ? html`<button class="btn outline" @click=${() => this._openSubSheet("cardapiorepetir", { bloco: b.id })}>${icon("rotate-ccw")}Repetir uma semana</button>` : nothing}
+              ${purchases ? html`<button class="btn primary" @click=${() => this._openWeekShopping(b)}>${icon("shopping-cart")}Pôr tudo na lista</button>` : nothing}
+            </div>`
+          : nothing}
       `;
+    }
+
+    /** As semanas que já foram, da mais nova para a mais antiga; o toque preenche os dias livres dos próximos 7. */
+    _renderRepeatWeek() {
+      const b = this._block(this._form.bloco);
+      if (!b) return this._sheetHead("Repetir uma semana");
+      return html`
+        ${this._sheetHead("Repetir uma semana", null, "rotate-ccw")}
+        <p class="sheet-note top">O que foi em cada dia vai para o mesmo dia da semana. O dia que já tem algo escolhido fica como está.</p>
+        <div class="meal-plan-days">
+          ${pastWeeks(this._data, b, this._today()).map(
+            (w) => html`<button class="menu-row op-tip" ?disabled=${this._form.busy} @click=${() => this._repeatWeek(b, w)}><span class="op-txt"><b>${w.rotulo}</b><small>${w.nomes.join(" · ")}</small></span></button>`,
+          )}
+        </div>
+      `;
+    }
+
+    async _repeatWeek(b, w) {
+      this._setForm({ busy: true });
+      try {
+        const { block, dias: days } = await this.api.cardapioRepetir(b.id, w.de);
+        this._onEvent({ kind: "block", block });
+        this._haptic("light");
+        if (this._sheet === "cardapiorepetir") this._sheetBack();
+        const undo = async () => {
+          for (const d of days) await this._storesDay(b.id, d.dia, null);
+        };
+        if (!days.length) this._showToast("Os próximos 7 dias já têm algo escolhido. Toque num dia para trocar.");
+        else this._showToast(days.length === 1 ? `${days[0].nome}: ${days[0].oque}` : `${days.length} dias preenchidos`, { label: "Desfazer", run: () => undo().catch((err) => this._showToast(this._whyNotCame(err))) });
+      } catch (err) {
+        if (this._sheet === "cardapiorepetir") this._setForm({ busy: false });
+        this._showToast(this._whyNotCame(err));
+      }
     }
 
     _openMealPlanDay(block, day, name) {

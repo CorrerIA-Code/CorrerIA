@@ -151,13 +151,17 @@ export function openSetting() {
     pe: html`<button class="btn pri" data-a="aj-ok">${ic('sliders')}Ajustar</button>`,
   }));
 }
+/** O lançamento que põe ou tira `diff` do saldo de hoje, fora das entradas e saídas. */
+export function fixBalance(d, diff) {
+  const value = round2(Math.abs(diff));
+  if (value >= 0.01) d.lancamentos.push({ id: uid(), tipo: diff > 0 ? 'receita' : 'despesa', descricao: 'Ajuste de saldo', valor: value, categoria: '', conta: '', cartao: false,
+    data: iso(today()), pago: true, ajuste: true, obs: '' });
+}
 export function confirmSetting() {
   const target = AJ.valor, missing = () => round2(target - cashBalance());
   if (Math.abs(missing()) < 0.01) { closeSheet(); toast('O saldo já está certo.'); return; }
   persist(d => {
-    const diff = missing();  // com o que outro aparelho gravou agora (S.d já é o dele)
-    if (Math.abs(diff) >= 0.01) d.lancamentos.push({ id: uid(), tipo: diff > 0 ? 'receita' : 'despesa', descricao: 'Ajuste de saldo', valor: Math.abs(diff), categoria: '', conta: '', cartao: false,
-      data: iso(today()), pago: true, ajuste: true, obs: '' });
+    fixBalance(d, missing());  // com o que outro aparelho gravou agora (S.d já é o dele)
   }, 'Saldo ajustado').then(ok => { if (ok) closeSheet(); });
 }
 

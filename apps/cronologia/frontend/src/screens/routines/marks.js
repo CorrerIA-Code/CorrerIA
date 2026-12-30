@@ -242,7 +242,7 @@ export const MarksMixin = (Base) =>
       return { ...e, start: s, end: e.allDay ? addDays(due, 1) : new Date(s.getTime() + Math.max(0, e.end - e.start)), afterDue: true };
     }
 
-    /** Bills of the Agora panel: GerencIA ones and the #conta events, late first. */
+    /** Bills of the Agora panel: GerencIA ones and the #conta events, late first. The late ones with the same name are one row, the oldest: more, how many others; total, all of them. */
     _billsList() {
       const ix = this._ix();
       const today = startOfDay(new Date(this._now));
@@ -250,13 +250,22 @@ export const MarksMixin = (Base) =>
       const lim = ymd(addDays(today, 8));
       const back = ymd(addDays(today, -1));
       const out = [];
+      const lateByName = new Map();
       for (const c of (ix.gerencia && ix.gerencia.contas) || []) {
         const open = !c.pago;
         const paidHere = this._paidNow && this._paidNow.has(c.id);
         if (open ? !(c.atrasada || c.vencimento <= lim) : !paidHere && !(c.vencimento >= back && c.vencimento <= lim)) continue;
         // O dia em que vou pagar (o Hoje e o Amanhã da ficha), só o de hoje em diante
         const plan = open ? this._payOn(c.id, t) : null;
-        out.push({ id: c.id, source: "gerencia", title: c.descricao, value: c.valor, due: c.vencimento, paid: !!c.pago, overdue: open && (c.atrasada || c.vencimento < t), sub: c.tipo === "fatura" ? plural(c.itens || 0, "compra", "compras") : c.categoria || "", ...(plan ? { plan } : {}), c });
+        const overdue = open && (c.atrasada || c.vencimento < t);
+        const older = overdue && lateByName.get(c.descricao);
+        if (older) {
+          older.more = (older.more || 0) + 1;
+          older.total = (older.total ?? older.value ?? 0) + (c.valor || 0);
+          continue;
+        }
+        out.push({ id: c.id, source: "gerencia", title: c.descricao, value: c.valor, due: c.vencimento, paid: !!c.pago, overdue, sub: c.tipo === "fatura" ? plural(c.itens || 0, "compra", "compras") : c.categoria || "", ...(plan ? { plan } : {}), c });
+        if (overdue) lateByName.set(c.descricao, out.at(-1));
       }
       for (const b of ix.bills || []) {
         const cal = this._cal(b.cal);

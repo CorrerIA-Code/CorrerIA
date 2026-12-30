@@ -3,7 +3,7 @@ import flyers from "../../app/tables/flyer-sites.json";
 import stores from "../../app/tables/stores.json";
 import { daysEach } from "../components/custom-field.js";
 import { peopleOf } from "../components/icons.js";
-import { cuts, todaySP, norm } from "../helpers/format.js";
+import { cuts, todayISO, norm } from "../helpers/format.js";
 import { STOCK_ID, otherStock } from "../helpers/price-math.js";
 import { cardsOnly } from "../screens/charts.js";
 import { qtyOf } from "../screens/compare.js";
@@ -108,11 +108,11 @@ export function normalizes(c){
   // as listas prontas (Compra semanal, Compra mensal…): {id, nome, padrao?}; sempre há uma lista padrão
   var allLists = arr(c.listas).filter(function(x){ return x && /^[a-z0-9-]{1,40}$/.test(String(x.id || '')) && String(x.nome || '').trim(); })
     .map(function(x){
-      var l = {id:String(x.id), nome:cuts(String(x.nome).trim(), 30), comprados:arr(x.comprados).filter(function(k){ return typeof k === 'string' && k; }).slice(0, 300)};
+      var l = {id:String(x.id), nome:cuts(String(x.nome).trim(), 30), comprados:arr(x.comprados).filter(function(k){ return typeof k === 'string' && k; })};
       if (LIST_ICONS.indexOf(x.icone) >= 0) l.icone = x.icone;  // O ícone da lista, um dos de LIST_ICONS
       if (x.padrao === true) l.padrao = true;
       return l;
-    }).slice(0, 20), idsLists = {};
+    }), idsLists = {};
   if (allLists.length){
     var padL = allLists.filter(function(x){ return x.padrao === true; })[0] || allLists[0];
     allLists.forEach(function(x){ if (x === padL) x.padrao = true; else delete x.padrao; });
@@ -137,7 +137,7 @@ export function normalizes(c){
       listas:arr(i.listas).filter(function(id){ return idsLists[id]; }).length ? arr(i.listas).filter(function(id, k, a){ return idsLists[id] && a.indexOf(id) === k; }) : undefined,
       escolha:i.escolha && i.escolha.rede ? {rede:String(i.escolha.rede), q:Number(i.escolha.q) || null, obs:cuts(i.escolha.obs || '', 120), sim:i.escolha.sim ? true : undefined} : undefined}; }).filter(function(i){ return i.produto; }),
     // itens que saíram da lista, com as compras, para voltar com um toque
-    historico: arr(c.historico).filter(function(i){ return i && i.produto; }).map(function(i){ return {produto:cuts(i.produto, 120), compras:arr(i.compras).filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); }), saiu:String(i.saiu || ''), ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, similares:i.similares === true ? true : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined}; }).slice(-300),
+    historico: arr(c.historico).filter(function(i){ return i && i.produto; }).map(function(i){ return {produto:cuts(i.produto, 120), compras:arr(i.compras).filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); }), saiu:String(i.saiu || ''), ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, similares:i.similares === true ? true : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined}; }),
     perfil: {adultos:n0(p.adultos, 1), criancas:n0(p.criancas, 0), bebes:n0(p.bebes, 0), pets:petsOf(p.pets), restricoes:arr(p.restricoes), interesses:arr(p.interesses), nunca:arr(p.nunca),
       nunca_produtos:arr(p.nunca_produtos).map(function(t){ return cuts(String(t).trim(), 40); }).filter(function(t){ return norm(t); }).slice(0, 100)},
     cotidiano: {mercado:arr(r.mercado), farmacia:arr(r.farmacia), avisar:r.avisar || 'vespera', estoque:STOCK_ID.some(function(p){ return p.id === r.estoque; }) || otherStock(r.estoque) ? r.estoque : 'normal'},
@@ -178,7 +178,7 @@ export function normalizes(c){
       var n = Math.round(Number(x.cada));
       var r = {id:/^[a-z0-9]{4,20}$/.test(String(x.id || '')) ? String(x.id) : 'r' + i + Date.now().toString(36), nome:cuts(String(x.nome).trim(), 120),
         cada:n >= 1 && n <= 365 ? n : 30, unidade:x.unidade === 'semana' || x.unidade === 'mes' ? x.unidade : 'dia',
-        desde:/^\d{4}-\d{2}-\d{2}$/.test(String(x.desde || '')) ? String(x.desde) : todaySP()};
+        desde:/^\d{4}-\d{2}-\d{2}$/.test(String(x.desde || '')) ? String(x.desde) : todayISO()};
       if (x.origem === 'cronologia' || x.origem === 'inventario') r.origem = x.origem;
       if (x.origem === 'inventario' && /^[A-Za-z0-9_-]{1,64}$/.test(String(x.foto || ''))) r.foto = String(x.foto);  // O id do consumível
       return r;

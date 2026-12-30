@@ -177,12 +177,12 @@ test("categories: Começar do zero keeps them; an import brings and validates th
   store.flush();
 });
 
-test("categories: at most 50", () => {
+test("categories: as many as the house wants, and none is lost when it opens again", () => {
   const { store } = fresh();
-  for (let i = 0; i < 50; i++) store.saveCategory({ name: `C${i}` });
-  // A que um bloco usa só fica inativa ao apagar, e continua contando
-  assert.throws(() => store.saveCategory({ name: "Mais uma" }), { code: "limite", message: "Você já tem 50 categorias, o máximo. Apague uma que nenhum bloco usa para criar outra." });
+  for (let i = 0; i < 160; i++) store.saveCategory({ name: `C${i}` });
   store.flush();
+  assert.equal(normalize(JSON.parse(JSON.stringify(store.data))).categories.length, store.data.categories.length);
+  assert.ok(store.data.categories.length >= 160);
 });
 
 // ------------------------------------------------------------------ Usar IA and Falar

@@ -7,7 +7,7 @@ A ligação é automática: os outros módulos só leem os cômodos e os itens (
 - **ResolvIA** e **CronologIA**: uma tarefa ou uma rotina pode dizer o cômodo e o equipamento. Ligue no ResolvIA.
 - **Tarefas no ResolvIA**, na ficha de cada item: as tarefas abertas ligadas a ele, com o ✓ para concluir. **Nova tarefa** abre a janela do ResolvIA, já com o item escolhido. Tocar numa tarefa abre o Editar dela. Se a lista já tem uma aberta com o mesmo nome, o InventarIA liga este item a ela: assim uma tarefa vale para vários equipamentos. Precisa dos equipamentos ligados lá; com o ResolvIA fechado na hora, a ligação vai quando ele volta.
 - **Consertos**, na ficha: quem consertou, quando, quanto cobrou, a garantia do serviço e o **WhatsApp**. Vem do **Quem consertou** do ResolvIA; para mudar, é lá.
-- **MemorIA**: ligue **Mais › Configurações › Integrações › MemorIA › Anotações na ficha** e, lá, os equipamentos. A ficha mostra os blocos ligados ao item e a última folha de cada um. **Ler tudo** abre o resto, um toque abre o bloco, e **Nova folha** abre a janela de lá. Nada fica guardado aqui.
+- **MemorIA**: ligue **Mais › Configurações › Integrações › MemorIA › Anotações na ficha** e, lá, os equipamentos. A ficha mostra os blocos ligados ao item e a última folha de cada um. **Ler tudo** abre o resto, **Ver todas** mostra os que não couberam, um toque abre o bloco, e **Nova folha** abre a janela de lá. Nada fica guardado aqui.
 - **GerencIA**: soma os itens e os bens no patrimônio, com a perda de valor por categoria (os imóveis não perdem; os veículos, 15% ao ano, e dá para mudar lá). Desliga nas Integrações de lá.
 
 ### Valor de hoje (GerencIA)

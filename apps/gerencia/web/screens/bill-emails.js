@@ -22,6 +22,8 @@ import { toast } from "../shared/toast.js";
 import { openIA, aiRead, aiResult, withoutStatementPayments } from "./ai-reader.js";
 import { breakEnd, collapsed } from "./bank-form.js";
 import { learnedNotices, noticeText } from "./bank-notices.js";
+
+const RECEIVED_SHOWN = 5;  // antes do Ver mais
 import { activeRecurrings } from "./cash-categories.js";
 
 /* --------- Faturas por e-mail: a integração IMAP do Home Assistant (o Gmail, com uma senha de app) avisa cada e-mail
@@ -73,8 +75,10 @@ function emailSummary(it) {
   return (r.lancamentos || []).length ? plural(l.length, 'lançamento', 'lançamentos') : plural(v.length, 'investimento', 'investimentos');
 }
 // no Início, junto dos avisos: cada fatura que chegou e ainda não foi lançada nem ignorada
+const PENDING_SHOWN = 8;
 export function emailNotices() {
-  return pendingEmails().map(it => {
+  const waiting = pendingEmails(), hidden = S.ui.pendingAll ? 0 : Math.max(0, waiting.length - PENDING_SHOWN);
+  const rows = waiting.slice(0, waiting.length - hidden).map(it => {
     const t = it.estado === 'conferir' ? totalEmail(it) : 0;
     const cls = it.estado === 'erro' ? ' warning' : it.estado === 'senha' ? ' neutro' : ' third';
     return { n: it.estado === 'lendo' ? 0 : 1, html: html`<button class="op" data-a="email-abrir" data-v="${it.id}" ?disabled=${it.estado === 'lendo'}><div class="op-ic${cls}">${ic(it.estado === 'senha' ? 'lock' : it.estado === 'erro' ? 'alert' : ofPhone(it) ? 'card' : ofBankStatement(it) ? 'bank' : doEmail(it) ? 'mail' : 'chat')}</div>
@@ -84,6 +88,8 @@ export function emailNotices() {
         : html`<b>Enviado por ${it.de}</b><span>Pelo WhatsApp · ${emailSummary(it)}</span>`}</div>
       ${t > 0 ? html`<div class="op-n">${brl(t, 0)}</div>` : ''}${it.estado === 'lendo' ? html`<span class="turnover small"></span>` : ic('chev', 'chev')}</button>` };
   });
+  if (hidden) rows.push({ n: hidden, html: html`<button class="op" data-a="pending-all"><div class="op-ic third">${ic('layers')}</div><div class="op-t"><b>Mais ${hidden} para conferir</b><span>Toque para ver todos</span></div>${ic('chev', 'chev')}</button>` });
+  return rows;
 }
 // tocar no aviso: a conferência do que a IA leu; com senha, o PDF com o campo da senha; com erro, lê de novo
 export function openEmail(id) {
@@ -134,8 +140,9 @@ export function emailCard() {
       <button class="icbtn" data-a="email-regra-rm" data-v="${r.de}" tabindex="-1" aria-label="Tirar a regra de ${r.de}">${ic('trash', 'ic-s')}</button></div>`;
   const pinned = R.filter(r => r.acao === 'fixo'), never = R.filter(r => r.acao === 'nunca');
   h = doMerge(h, pinned.length ? html`<div class="form-field email-rules"><div class="lbl">${ic('users', 'ic-s')}Remetentes</div>${pinned.map(ruleDef)}</div>` : '');
-  const allItems = ((E && E.itens) || []).filter(doEmail), L = allItems.filter(x => x.estado !== 'ignorado').slice(0, 5), ign = allItems.filter(x => x.estado === 'ignorado').slice(0, 10);
-  h = doMerge(h, L.length ? html`<h3 class="ai-sec">Recebidos</h3><div class="emails">${L.map(emailRow)}</div>` : '');
+  const allItems = ((E && E.itens) || []).filter(doEmail), L = allItems.filter(x => x.estado !== 'ignorado'), ign = allItems.filter(x => x.estado === 'ignorado'), hidden = S.ui.emailsAll ? 0 : L.length - RECEIVED_SHOWN;
+  h = doMerge(h, L.length ? html`<h3 class="ai-sec">Recebidos</h3><div class="emails">${(hidden > 0 ? L.slice(0, RECEIVED_SHOWN) : L).map(emailRow)}</div>
+    ${hidden > 0 ? html`<button class="link op-all" data-a="emails-all">${ic('chev', 'ic-s')}Ver mais ${hidden}</button>` : ''}` : '');
   h = doMerge(h, collapsed('email-ignorados', 'Ignorados', ign.length, html`<div class="emails">${ign.map(emailRow)}</div>`),
     collapsed('email-nunca', 'Nunca considerar', never.length, html`<div class="email-rules">${never.map(ruleDef)}</div>`));
   return html`<section class="card" id="email">${h}</section>`;

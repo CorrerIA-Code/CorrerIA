@@ -99,6 +99,16 @@ describe("store: the preferences of the alert", () => {
     store.setAppPrefs({ due_alert_time: "07:15" });
     assert.equal(store.prefs.app.due_alert_time, "07:15");
   });
+  it("Parada depois de: the days of the house; the first value and what doesn't fit are not kept", () => {
+    store.setAppPrefs({ paradas_dias: 60 });
+    store.setAppPrefs({ due_alert: true });
+    assert.equal(store.prefs.app.paradas_dias, 60, "outra opção não mexe nela");
+    for (const n of [30, 1, 9999]) {
+      store.setAppPrefs({ paradas_dias: 60 });
+      store.setAppPrefs({ paradas_dias: n });
+      assert.equal(store.prefs.app.paradas_dias, undefined, String(n));
+    }
+  });
   it("Quem recebe: only persons, once each; null goes back to everyone", () => {
     store.setAppPrefs({ due_alert_people: ["person.ana", "person.ana", "person.beto", "mobile_app_x", "person.Bad"] });
     assert.deepEqual(store.prefs.app.due_alert_people, ["person.ana", "person.beto"]);
@@ -143,7 +153,7 @@ function house(app, { items = new Map([["todo.casa", [item("Trocar filtro", "202
     },
   };
   const ofIt = new DueAlert({ ha, store, lists, items, log: { info() {}, warn() {} } });
-  return { da: ofIt, calls, sent, ha, notes: () => calls.filter((c) => c.domain === "notify") };
+  return { da: ofIt, calls, sent, ha, store, notes: () => calls.filter((c) => c.domain === "notify") };
 }
 const at = (h, m) => new Date(2026, 10, 6, h, m);
 
@@ -157,10 +167,9 @@ describe("DueAlert", () => {
     ]);
   });
 
-  it("at the time (up to 2 h after), once a day, to every person with a phone (the list is everyone's)", async () => {
+  it("at the time, once a day, to every person with a phone (the list is everyone's)", async () => {
     const { da: ofIt, notes, sent } = house({ due_alert: true, due_alert_time: "08:00" });
     assert.equal(await ofIt.tick(at(7, 59)), false, "before the time");
-    assert.equal(await ofIt.tick(at(10, 1)), false, "more than 2 h after");
     assert.equal(notes().length, 0);
     assert.equal(await ofIt.tick(at(8, 0)), true);
     assert.deepEqual(notes().map((n) => n.service).sort(), ["mobile_app_celular_da_ana", "mobile_app_celular_do_beto", "mobile_app_tablet"], "every phone of each person; not a phone of nobody");
@@ -171,6 +180,45 @@ describe("DueAlert", () => {
     assert.equal(sent.prazos, toIsoDay(at(8, 0)));
     assert.equal(await ofIt.tick(at(8, 1)), false, "once a day");
     assert.equal(notes().length, 3);
+  });
+
+  it("the app was off at the time: it goes when it is back, on the same day, and says so; only once", async () => {
+    const { da: ofIt, ha, notes } = house({ due_alert: true, due_alert_time: "08:00", due_alert_people: ["person.ana"] });
+    ha.ready = false; // a luz voltou às 11h, e o Home Assistant leva uns minutos
+    assert.equal(await ofIt.tick(at(11, 0)), false);
+    ha.ready = true;
+    assert.equal(await ofIt.tick(at(11, 3)), true);
+    assert.equal(notes().length, 1);
+    assert.match(notes()[0].service_data.message, /\n\nEste aviso é das 08:00\. O ResolvIA estava parado nesse horário\.$/);
+    for (const [h, m] of [[11, 4], [15, 0], [23, 59]]) assert.equal(await ofIt.tick(at(h, m)), false, "one a day");
+    assert.equal(notes().length, 1);
+  });
+
+  it("days off: only the alert of today, never one for each day missed; past midnight, nothing of yesterday", async () => {
+    const { da: ofIt, notes, sent } = house({ due_alert: true, due_alert_time: "08:00", due_alert_people: ["person.ana"] });
+    sent.prazos = "2026-01-01"; // o último aviso foi há meses
+    assert.equal(await ofIt.tick(at(0, 5)), false, "o de ontem não sai de madrugada");
+    assert.equal(await ofIt.tick(at(22, 0)), true);
+    assert.equal(notes().length, 1);
+  });
+
+  it("a few minutes late is not late: no line about it", async () => {
+    const { da: ofIt, notes } = house({ due_alert: true, due_alert_time: "08:00", due_alert_people: ["person.ana"] });
+    assert.equal(await ofIt.tick(at(8, 4)), true);
+    assert.doesNotMatch(notes()[0].service_data.message, /estava parado/);
+  });
+
+  it("turned on, or moved to a time already gone, with the app on: it starts tomorrow, not now", async () => {
+    const { da: ofIt, notes, sent, store } = house({ due_alert_time: "08:00" });
+    assert.equal(await ofIt.tick(at(15, 0)), false);
+    store.prefs.app.due_alert = true;
+    assert.equal(await ofIt.tick(at(15, 1)), false, "ligado às 15h: nada de dizer que estava parado");
+    assert.equal(sent.prazos, toIsoDay(at(15, 1)));
+    assert.equal(notes().length, 0);
+    delete sent.prazos;
+    store.prefs.app.due_alert_time = "14:00";
+    assert.equal(await ofIt.tick(at(15, 2)), false);
+    assert.equal(notes().length, 0);
   });
 
   it("2.54.0: Quem recebe: only the persons chosen get it; Testar still goes to mine", async () => {

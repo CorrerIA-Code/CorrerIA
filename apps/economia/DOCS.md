@@ -52,7 +52,7 @@ Em cada item da lista:
 - **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade.
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
 - **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**.
-- **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova.
+- **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
 
 **Quanto pagou?** vem com o preço da loja escolhida e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho.
 
@@ -350,7 +350,9 @@ Contam os itens das paradas em mercado e os do online que não são de farmácia
 
 Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
 
+- **Quais aparecem**: todas as que o mapa mostra dentro da distância que você escolheu, uma por rede, a mais perto.
 - **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o EconomIA não força a entrada: o preço vem da busca da IA.
+- **Muitas lojas ou uma lista comprida**: uma busca abre poucas páginas de cada site, para não pesar nele. O que não coube fica com o preço de antes e vai primeiro na busca seguinte. O aviso no fim da busca diz quantos itens e lojas ficaram.
 - **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e dá para marcar de novo.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.

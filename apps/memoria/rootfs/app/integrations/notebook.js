@@ -18,7 +18,6 @@ import { noPhotos } from "../helpers/links.js";
 import { localIso } from "../shared/correria.js";
 import { NotebookInbox, dayInName, when } from "../shared/notebook-inbox.js";
 
-export const NB_MAX = 1000 * 1000; // bytes de uma fonte de texto (o limite do Google é 1 MB)
 export const NB_WEEK = 7 * 86400000;
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -70,7 +69,7 @@ export function blockMarkdown(data, block, { cats = true } = {}) {
  * O Markdown em partes de até max bytes, pelas linhas (a primeira já começa com «# Nome»; a parte 2 em diante, com
  * «# Nome (parte N)»). Uma linha maior que uma parte (não acontece com o MAX_TEXT de hoje) é cortada.
  */
-export function partsOf(md, name, max = NB_MAX) {
+export function partsOf(md, name, max) {
   if (Buffer.byteLength(md) <= max) return [md];
   const parts = [];
   let cur = [];
@@ -107,8 +106,10 @@ const STATUS_TEXT = {
 };
 
 export class Notebook extends NotebookInbox {
-  constructor(options) {
+  /** textMax: quantos bytes o Google aceita num texto (a tabela service-limits). */
+  constructor({ textMax, ...options }) {
     super("blocos", options);
+    this.textMax = textMax;
   }
 
   /**
@@ -118,7 +119,7 @@ export class Notebook extends NotebookInbox {
   doSend(data, block, { cats = true } = {}) {
     const now = this.agora();
     const md = blockMarkdown(data, block, { cats });
-    const parts = partsOf(md, block.name);
+    const parts = partsOf(md, block.name, this.textMax());
     const base = `${block.id}-${dayInName(now)}`;
     const slugs = parts.map((_, i) => (i ? `${base}-parte-${i + 1}` : base));
     const before = this.reg.blocos[block.id];

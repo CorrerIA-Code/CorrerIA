@@ -3,7 +3,7 @@
 // comprido e só as marcas. Pessoas e blocos inventados.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { homeBlocks, itemAnnotations, MAX_TEXT_OUT, MAX_BLOCKS_OUT } from "../rootfs/app/integrations/shared-now.js";
+import { homeBlocks, itemAnnotations, MAX_TEXT_OUT } from "../rootfs/app/integrations/shared-now.js";
 
 test("blocosDaCasa sem dados: nenhum bloco", () => {
   assert.deepEqual(homeBlocks(null), []);
@@ -29,8 +29,8 @@ test("blocosDaCasa: os sem ordem no fim, por nome; sem cor, lilás; papel que n�
 test("blocosDaCasa: «De quem é» desligado mostra os de todos; até MAX_BLOCOS_OUT", () => {
   const data = { app: { owners_off: true }, blocks: [{ id: "b1", name: "Da Ana", owner: "Ana" }, { id: "b2", name: "Do Beto", owner: "Beto" }] };
   assert.deepEqual(homeBlocks(data, { person: "Ana" }).map((b) => b.bloco_id), ["b1", "b2"]);
-  const many = { blocks: Array.from({ length: MAX_BLOCKS_OUT + 5 }, (_, i) => ({ id: `b${i}`, name: `Bloco ${String(i).padStart(3, "0")}` })) };
-  assert.equal(homeBlocks(many).length, MAX_BLOCKS_OUT);
+  const many = { blocks: Array.from({ length: 300 }, (_, i) => ({ id: `b${i}`, name: `Bloco ${String(i).padStart(3, "0")}` })) };
+  assert.equal(homeBlocks(many).length, 300);
 });
 
 test("blocosDaCasa: o texto comprido é cortado com reticências, e o formatado também", () => {

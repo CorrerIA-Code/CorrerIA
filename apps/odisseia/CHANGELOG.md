@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.120.18
+
+- **Menor preço**: todos os jogos que a casa quer são conferidos. Antes, numa lista de desejos grande, os do fim nunca eram vistos, e a promoção passava sem aviso. Uma lista comprida é conferida em partes, sozinha, e a tela diz quantos faltam.
+- **Lista de desejos da Steam** e jogos da **Battle.net**: aparecem todos. Antes, ficavam de fora os que passavam de 300 e de 500.
+
 ## 0.120.17
 
 - **Opções**: o que é de uma opção desligada agora some das telas e das respostas. Nada é apagado: ligou de novo, volta como estava.

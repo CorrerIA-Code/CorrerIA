@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.251.0
+
+- **Contas atrasadas**: a conta que ninguém pagou continua nos avisos, no Caixa, no CronologIA e no CorrerIA até você pagar ou apagar. Antes, depois de dois meses, ela sumia sozinha. As de mesmo nome contam juntas.
+- **Resolver várias atrasadas**: no Caixa › **Lançamentos**, com o filtro **A pagar e receber**, marque várias e toque em **Já paguei**, ou apague as que não existem mais. **Manter o saldo de hoje** serve para quem já acertou o saldo em caixa.
+- **Faturas por e-mail**: a que espera você conferir fica até ser lançada ou ignorada. Antes, a 31ª tirava a mais velha. Das resolvidas, você escolhe **Quantas resolvidas guardar**.
+- **Financiamentos**: do 21º em diante, eles pareciam criados e sumiam ao gravar. Agora ficam guardados.
+
 ## 1.250.3
 
 - **Opções**: o que é de uma opção desligada agora some das telas e das respostas. Nada é apagado: ligou de novo, volta como estava.

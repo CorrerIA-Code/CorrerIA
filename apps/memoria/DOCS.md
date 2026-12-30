@@ -283,14 +283,15 @@ No **⋯** da folha: leva os ingredientes de uma receita para a lista do EconomI
 
 ### Cardápio da semana
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/cardapio.webp" width="260" alt="O Cardápio da semana"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/cardapio.webp" width="260" alt="O Cardápio da semana"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/docs/cardapio-repetir.webp" width="260" alt="Repetir uma semana"></p>
 
 Para um bloco de receitas: ligue em **Ajustes do bloco › Opções**. No alto do bloco aparece o botão com os próximos 7 dias.
 
 - Toque num dia e escolha uma folha do bloco. Em **Outro**, escreva outra coisa, como «Pizza» (até 60 letras). Tocar na folha já escolhida tira.
 - O Agora e a **Tela cheia** mostram «Hoje: Lasanha», e o toque abre a receita. Com mais de um bloco com cardápio, aparece o nome do bloco no lugar de «Hoje».
 - **Pôr tudo na lista** junta os ingredientes da semana na janela **Pôr na lista de compras**. O item de duas receitas entra uma vez, com a linha de cada uma embaixo. A receita repetida na semana conta uma vez.
-- Desligar a opção não apaga o que foi escolhido. Os dias que passaram há mais de 14 dias saem sozinhos.
+- **Repetir uma semana** mostra as semanas que já passaram, com o que foi em cada uma. Um toque põe tudo nos dias livres dos próximos 7, cada receita no mesmo dia da semana, com **Desfazer**. O dia que já tem algo escolhido fica como está. O botão aparece depois da primeira semana.
+- O cardápio de cada dia fica guardado. Desligar a opção não apaga o que foi escolhido.
 
 **Usar antes de vencer**, embaixo dos dias: as receitas do bloco que levam algo que está para vencer nos próximos 14 dias, como «Estrogonofe · Creme de leite vence quinta, 31/12». Um toque põe a receita no primeiro dia livre antes de vencer, com **Desfazer**. O que já vai numa receita da semana sai dali.
 

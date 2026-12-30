@@ -1,7 +1,7 @@
 // services/trends.js: the trend charts from the history, the same on the screen, in the report and in the indicadores tool of the CorrerIA.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { trends, monthly, signals, indicators, compactCharts, short, RANGES, MIN_ROW, MIN_WEEKS, stopsOf, nameColors } from "../rootfs/app/services/trends.js";
+import { trends, monthly, signals, indicators, compactCharts, short, ranges, MIN_ROW, MIN_WEEKS, stopsOf, nameColors } from "../rootfs/app/services/trends.js";
 import { PEOPLE_COLORS } from "../rootfs/app/shared/people-colors.js";
 import { DAY } from "../rootfs/app/data/history.js";
 import { local } from "./_helpers.mjs";
@@ -78,7 +78,12 @@ describe("tendencias: the age of the pending ones", () => {
     assert.deepEqual(t.idades.faixas.map((x) => [x.key, x.nome, x.n]), [["novas", "Até 7 dias", 3], ["meio", "De 8 a 30 dias", 2], ["late", "Mais de 30 dias", 2]]);
     assert.deepEqual([t.idades.total, t.idades.paradas, t.idades.sinal, t.idades.frase], [7, 2, "ruim", "2 parados há mais de 30 dias"]);
     assert.deepEqual(t.idades.desde, { dia: toIsoDay(ini), n: 2 });
-    assert.equal(RANGES.length, 3);
+    assert.deepEqual([30, 60, 7, 2].map((n) => ranges(n).map((x) => x.nome)), [["Até 7 dias", "De 8 a 30 dias", "Mais de 30 dias"], ["Até 7 dias", "De 8 a 60 dias", "Mais de 60 dias"],
+      ["Até 3 dias", "De 4 a 7 dias", "Mais de 7 dias"], ["Até 1 dia", "2 dias", "Mais de 2 dias"]]);
+    const long = trends({ hist: null, idades: ages, idadesInicio: ini, ids: IDS, now: NOW, parada: 60 });
+    assert.deepEqual([long.idades.paradas, long.idades.faixas.map((x) => x.n), signals(long)], [0, [3, 4, 0], []], "numa casa de lista comprida, 60 dias");
+    const short7 = trends({ hist: null, idades: ages, idadesInicio: ini, ids: IDS, now: NOW, parada: 7 });
+    assert.deepEqual([short7.idades.paradas, signals(short7)[0].texto, stopsOf({ idades: ages, ids: IDS, nomes: { "todo.casa": { c: "Calha", b: "Torneira" } }, now: NOW, parada: 7 })], [4, "Paradas há mais de 7 dias", ["Calha"]]);
     const ok = trends({ hist: null, idades: { "todo.casa": { a: NOW } }, ids: IDS, now: NOW });
     assert.deepEqual([ok.idades.sinal, ok.idades.frase, ok.idades.desde], ["bom", "Nada parado há mais de 30 dias", null]);
     const single = trends({ hist: null, idades: { "todo.casa": { a: NOW - 31 * DAY } }, ids: IDS, now: NOW });

@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.264.12
+
+- **Anotações no MemorIA**, na ficha de um item: com muitas, aparecem as 10 mais novas e o **Ver todas**. Antes, as que passavam de 30 não apareciam. Precisa do MemorIA 1.155.0.
+
 ## 1.264.11
 
 - **Opções**: o que é de uma opção desligada agora some das telas e das respostas. Nada é apagado: ligou de novo, volta como estava.

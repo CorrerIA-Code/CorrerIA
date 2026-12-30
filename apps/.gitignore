@@ -452,6 +452,7 @@
 /gerencia/app/shared/central_ai.py
 /gerencia/app/shared/database.py
 /gerencia/app/shared/dates.py
+/gerencia/app/shared/house_numbers.py
 /gerencia/app/shared/http_app.py
 /gerencia/app/shared/internet.py
 /gerencia/app/shared/late_call.py
@@ -581,6 +582,7 @@
 /inventaria/app/shared/database.py
 /inventaria/app/shared/dates.py
 /inventaria/app/shared/google_limits.py
+/inventaria/app/shared/house_numbers.py
 /inventaria/app/shared/http_app.py
 /inventaria/app/shared/internet.py
 /inventaria/app/shared/late_call.py
@@ -781,6 +783,7 @@
 /memoria/rootfs/app/shared/ws.js
 /memoria/rootfs/app/shared/zip.js
 /memoria/rootfs/app/tables/ai-errors.json
+/memoria/rootfs/app/tables/service-limits.json
 /memoria/rootfs/app/tables/speech-privacy.json
 /memoria/tests/_old-app.mjs
 /memoria/tests/_page.mjs

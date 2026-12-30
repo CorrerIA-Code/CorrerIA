@@ -335,16 +335,16 @@ class Data(Server):
         self.assertEqual(st, 404)
         st, d = self.asks("POST", "/api/nao-existe", {"x": 1})
         self.assertEqual(st, 404)
-        self.assertEqual(self.size_only("PUT", "/api/config", 2 * 1024 * 1024 + 1), (413, {"erro": "O pedido é grande demais."}))
+        self.assertEqual(self.size_only("PUT", "/api/config", 16 * 1024 * 1024 + 1), (413, {"erro": "O pedido é grande demais."}))
         self.assertEqual(self.size_only("POST", "/api/ler-lista", 16 * 1024 * 1024 + 1)[0], 413, "fotos: até 16 MB")
         self.assertEqual(self.size_only("POST", "/api/voz", self.S.voice_input.MAX_BYTES + 4097), (413, {"erro": "Fale até 2 minutos de cada vez."}))
         st, d = self.asks("PUT", "/api/config", raw=b"x" * 1000)
         self.assertEqual((st, d), (400, {"erro": "Conteúdo inválido."}))
         # a revisão de agora
         rev = int((self.asks("GET", "/api/estado")[1]["config"] or {}).get("rev") or 0)
-        big = {"rev": rev, "cep": CEP, "lista": [], "nota": "x" * (2 * 1024 * 1024 - 100)}
+        big = {"rev": rev, "cep": CEP, "lista": [], "nota": "x" * (3 * 1024 * 1024)}
         st, d = self.asks("PUT", "/api/config", big)
-        self.assertEqual(st, 200, "abaixo de 2 MB passa")
+        self.assertEqual(st, 200, "uma casa de muitos anos passa dos 2 MB")
 
 
 class MapAndSources(Server):

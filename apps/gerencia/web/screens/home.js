@@ -8,7 +8,7 @@ import { TOP_SHEET, openSheet, closeSheet } from "../components/sheet.js";
 import { render } from "../core/render.js";
 import { api, persist } from "../core/save.js";
 import { S } from "../core/state.js";
-import { LONG_MONTHS, addYm, monthlyContribution, everyTxt, compToday, compOn, compYm, accountOf, cashDate, recurringDate, longDayText, monthDay, isInflow, rangeComp, closesCfg, endComp, entriesBetween, recurringMonths, accountName, monthSummary, cashBalance, expectedBalance, hasBox, outputValue } from "../helpers/cash-math.js";
+import { LONG_MONTHS, addYm, monthlyContribution, everyTxt, compToday, compOn, compYm, cashDate, recurringDate, longDayText, monthDay, rangeComp, closesCfg, endComp, entriesBetween, recurringMonths, monthSummary, cashBalance, expectedBalance, hasBox, outputValue } from "../helpers/cash-math.js";
 import { brl, daysBetween, fData, fDataC, today, iso, numf, pData, pct, plural, wasLeft } from "../helpers/format.js";
 import { bankOf, owner, byScope, projectAhead, rateLabel, annualRate, kindOf, totalsList, todayValue } from "../helpers/investments-math.js";
 import { cardsChart, chartsSortOrder } from "../shared/card-order.js";
@@ -26,6 +26,7 @@ import { benefitNotices } from "./goals.js";
 import { noAssetsNotice, assetsOn } from "./house-goods.js";
 import { varYear } from "./investment-form.js";
 import { invCard } from "./investments.js";
+import { billName, openBills } from "./overdue.js";
 import { missingFin } from "./purchase-simulator.js";
 import { refundNotices } from "./refunds.js";
 import { hoursNotices, hoursCard } from "./salary-hours.js";
@@ -339,14 +340,15 @@ function homeCashCard() {
 }
 // as contas e as faturas sem pagar, uma por nome. As de hoje numa linha própria, para o número do Agora (as atrasadas e as de hoje) ser o que se lê;
 // as dos próximos 5 dias só avisam
+const NAMES_SHOWN = 6;
+const someNames = names => names.slice(0, NAMES_SHOWN).join(', ') + (names.length > NAMES_SHOWN ? ` e mais ${names.length - NAMES_SHOWN}` : '');
 function cashNotices(h) {
   if (!hasBox()) return [];
   const hj = iso(h), testes = new Set(freeOpen(h).map(x => x.r.id));  // O teste grátis tem a linha dele
-  const pend = entriesBetween(addYm(compToday(), -2), addYm(compToday(), 1)).filter(l => !l.pago && !(testes.has(l.recorrencia) && l.dc >= hj) && !l.ajuste && !isInflow(l) && !l.vinculo && !l.desconto);
-  const names = l => l.cartao && accountOf(l.conta)?.cartao ? 'Fatura ' + accountName(accountOf(l.conta)) : l.descricao;
-  const group = itemList => { const m = new Map(); for (const l of itemList) { const k = names(l); m.set(k, (m.get(k) || 0) + outputValue(l)); }
+  const pend = openBills(1).filter(l => !(testes.has(l.recorrencia) && l.dc >= hj));
+  const group = itemList => { const m = new Map(); for (const l of itemList) { const k = billName(l); m.set(k, (m.get(k) || 0) + outputValue(l)); }
     return new Map([...m].filter(x => x[1] > 0.004)); };  // a fatura só com estorno não é conta a pagar
-  const row = (m, n, hue, iconName, title) => m.size ? [notice(n, { 'data-a': 'cx-ir', 'data-v': 'pendentes' }, hue, iconName, title, [...m.keys()].join(', '),
+  const row = (m, n, hue, iconName, title) => m.size ? [notice(n, { 'data-a': 'cx-ir', 'data-v': 'pendentes' }, hue, iconName, title, someNames([...m.keys()]),
     html`<div class="op-n${hue === 'warning' ? ' warning' : ''}">${brl([...m.values()].reduce((a, b) => a + b, 0), 0)}</div>`)] : [];
   const behind = group(pend.filter(l => l.dc < hj)), todays = group(pend.filter(l => l.dc === hj)), brief = group(pend.filter(l => l.dc > hj && daysBetween(h, pData(l.dc)) <= 5));
   return [...row(behind, behind.size, 'warning', 'alert', behind.size === 1 ? 'Uma conta atrasada' : `${behind.size} contas atrasadas`),

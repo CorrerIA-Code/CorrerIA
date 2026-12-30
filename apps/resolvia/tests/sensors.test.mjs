@@ -84,6 +84,7 @@ describe("sensors: what they say", () => {
       { tarefa: "Pagar a luz", lista: "Casa", desde: "2026-10-06" },
     ]);
     assert.deepEqual([p.attributes.unit_of_measurement, p.attributes.friendly_name], ["tarefas", "ResolvIA: paradas"]);
+    assert.deepEqual([15, 40, 300].map((n) => sensorStates(LISTS, ITEMS, { now: NOW, idades: ages, parada: n })["sensor.resolvia_paradas"].state), [4, 2, 0], "o Parada depois de da casa");
     assert.deepEqual(Object.keys(sensorStates(LISTS, ITEMS, { now: NOW, idades: ages, dueOn: false })), ["sensor.resolvia_paradas", "binary_sensor.resolvia_compras"]);
   });
   // Desligado, o sensor sai, não fica em 0

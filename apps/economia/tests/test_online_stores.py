@@ -7,7 +7,7 @@ import hashlib
 import sys
 import types
 
-from support import APP, CLOSES, Scenario, category, prod, read_screen
+from support import APP, CLOSES, Scenario, category, clock, prod, read_screen
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
@@ -24,7 +24,7 @@ def urlset(urls):
 class Base(Scenario):
     def setUp(self):
         super().setUp()
-        self.S.time = types.SimpleNamespace(time=self.S.time.time, sleep=lambda s: None)  # sem as pausas educadas entre pedidos
+        self.S.time = clock(self.S.time, sleep=lambda s: None)  # sem as pausas educadas entre pedidos
         b, lj = self.stores.base, self.stores
         # Farmácia Vida: robots.txt proíbe /api/, publica o sitemap (índice → produtos em .gz) e as páginas de produto
         lj.pages["/farmavida/robots.txt"] = (200, f"User-agent: *\nDisallow: /api/\nDisallow: /checkout\nSitemap: {b}/farmavida/sitemap.xml\n", "text/plain")

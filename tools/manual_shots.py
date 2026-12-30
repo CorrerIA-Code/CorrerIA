@@ -131,6 +131,7 @@ SHOTS = {
         "tarefas": "Tarefas",
         "tempinho": f"{OPTIONS} › +Tenho um tempinho › Agora › 20 min › [Quanto tempo você tem?]",
         "paradas": f"{OPTIONS} › +Rever as paradas › Agora › [Ainda vale?]",
+        "no-agora": f"{OPTIONS} › +Rever as paradas › [No Agora]",
         "selecionar": "Tarefas › Selecionar › Pagar conta de luz › Trocar filtro",
         "dividir": f"{OPTIONS} › +Dividir as tarefas › Tarefas › Selecionar › Pagar conta de luz › Trocar filtro › Levar o carro › Dividir",
         "novo-item": "Adicionar › O que precisa := Trocar a lâmpada da varanda",
@@ -219,6 +220,7 @@ SHOTS = {
     },
     "gerencia": {
         "cambio": "Mais › Bancos › Banco Lua › Global › css:[data-a=bc-global][data-k=debito_global] › ~500 › ^Quem tem conta neste banco",
+        "atrasadas": "js:__stage.late() › Caixa › Lançamentos › Resolver várias atrasadas › Aluguel › Internet",
         "cofrinhos": "Caixa › Fluxo › [Cofrinhos]",
         "mudancas": "Mais › Bancos › Banco Lua › Nome := Banco Lua Azul › =Escape",
         "nova-despesa": "Caixa › Adicionar › Ex.: Mercado := Mercado",
@@ -353,6 +355,7 @@ SHOTS = {
         "colar": "Adicionar › Colar mensagem",
         "receita": f"{OPTIONS} › +Receita da internet › Agora › Adicionar › Receita da internet",
         "cardapio": "Blocos › Editar bloco › +Cardápio da semana › Salvar › Diário de Ana › Cardápio",
+        "cardapio-repetir": "Blocos › Editar bloco › +Cardápio da semana › Salvar › js:__stage.pastMenus() › Diário de Ana › Cardápio › Repetir uma semana",
         "graficos": "Mais › Gráficos",
         "relatorio": "Mais › Relatório",
         "inventaria": f"{INTEG} › +Cômodos do InventarIA › [InventarIA]",

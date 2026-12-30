@@ -386,6 +386,16 @@ export function writeOffLinked(d, rec) {
 
 export function done() { return memo('feitos', () => new Set(S.d.lancamentos.filter(l => l.recorrencia).map(l => l.recorrencia + '|' + l.competencia))); }
 
+// O mês do caixa da conta mais velha que falta pagar (o first_month do overdue.py, com um mês de folga, porque O mês fecha muda o dia em que ele começa)
+const OLDEST = '2000-01';  // uma data digitada errada (o ano 202) não vira milhares de meses
+export const firstOpenMonth = () => memo('firstOpenMonth', () => {
+  const isDone = done();
+  let first = ymToday();
+  for (const l of S.d.lancamentos) if (!l.pago && !l.pulado && l.data && ymFrom(l.data) < first) first = ymFrom(l.data);
+  for (const r of S.d.recorrencias)
+    for (let ym = r.inicio || first; ym < first && activeIn(r, ym); ym = addYm(ym, recurringMonths(r))) if (!isDone.has(r.id + '|' + ym)) { first = ym; break; }
+  return first < OLDEST ? OLDEST : addYm(first, -1);
+});
 // Tudo o que entra ou sai do caixa entre dois meses (pela data do caixa: no cartão, o vencimento da fatura)
 export function entriesBetween(ymStart, ymEnd) {
   return memo(`e:${ymStart}:${ymEnd}`, () => {

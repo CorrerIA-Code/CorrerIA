@@ -209,6 +209,25 @@ describe("Quanto tempo você tem?", () => {
     assert.deepEqual(t._prefs.app, {});
   });
 
+  it("Parada depois de: 30 dias de início, os botões e o Outro; muda o cartão e o que se rever", () => {
+    const t = screen({ itens: [{ summary: "Varrer" }, { summary: "Lavar" }], idades: { 0: 20, 1: 70 } });
+    const sw = () => html``;
+    const card = () => t._renderNoAgoraOption(sw);
+    assert.match(text(card()), /Parada depois de\s*15 dias\s*30 dias\s*60 dias\s*90 dias\s*Outro/);
+    assert.match(text(t._renderReview()), /1 tarefa está parada há mais de 30 dias\./);
+    click(card(), "15 dias");
+    assert.deepEqual([t._prefs.app.paradas_dias, t._stops().length], [15, 2]);
+    assert.match(text(t._renderReview()), /2 tarefas estão paradas há mais de 15 dias\./);
+    click(card(), "Outro");
+    fire(card(), "Quantos dias na lista", "change", { target: { value: "120" } });
+    assert.deepEqual([t._prefs.app.paradas_dias, t._stops().length, text(t._renderReview())], [120, 0, ""]);
+    fire(card(), "Quantos dias na lista", "change", { target: { value: "" } });
+    assert.equal("paradas_dias" in t._prefs.app, false, "vazio volta ao de início, que não fica guardado");
+    assert.match(render(card()).html, /Quantos dias na lista/, "o campo continua à vista");
+    click(card(), "30 dias");
+    assert.doesNotMatch(render(card()).html, /Quantos dias na lista/);
+  });
+
   it("sem a IA, só o que tem o tempo dito; outro toque fecha", async () => {
     const t = screen();
     click(t._renderLittleWhile(), "20 min");

@@ -1,6 +1,7 @@
 // Os gráficos de tendência, do histórico (data/history.js) e das idades (data/ages.js), os mesmos nos Gráficos (resolvia/historico/get), no
 // Relatório (a página e o PDF) e na ferramenta indicadores do CorrerIA. Só conta: nada aqui lê arquivo nem relógio (o agora vem de fora).
 import { DAY } from "../data/history.js";
+import { STALE_DAYS } from "./per-task.js";
 import { PEOPLE_COLORS, colorOfPerson } from "../shared/people-colors.js";
 import { toIsoDay } from "../shared/dates.js";
 
@@ -23,11 +24,15 @@ export const WEEKS = 8;
 export const PEOPLE_DAYS = 28;
 export const DONE_DAYS = 30; // O feitas_30_dias de cada pessoa (a Carga por pessoa do CorrerIA)
 export const REPEATED_DAYS = 90;
-export const RANGES = [
-  { key: "novas", nome: "Até 7 dias", ate: 7 },
-  { key: "meio", nome: "De 8 a 30 dias", ate: 30 },
-  { key: "late", nome: "Mais de 30 dias", ate: Infinity },
-];
+/** As faixas de Há quanto tempo estão na lista: a última é a das paradas (stale: o Parada depois de da casa). */
+export function ranges(stale = STALE_DAYS) {
+  const first = stale > 7 ? 7 : Math.floor(stale / 2);
+  return [
+    { key: "novas", nome: `Até ${oneTwo(first, "dia", "dias")}`, ate: first },
+    { key: "meio", nome: first + 1 < stale ? `De ${first + 1} a ${stale} dias` : `${stale} dias`, ate: stale },
+    { key: "late", nome: `Mais de ${stale} dias`, ate: Infinity },
+  ];
+}
 
 /**
  * A cor de cada nome de Concluídas por pessoa, a da família no CronologIA (ofHome: [{nome, cor}]). Quem não tem uma fica com a primeira livre da
@@ -70,7 +75,7 @@ function ofDay(d, ids) {
  * e idadesInicio (ms: desde quando o app anota as idades); repete: a repetição ligada; pessoas: as da casa, com a cor
  * [{nome, cor}]. Devolve {hoje, inicio, historico (os dias de histórico), atrasadas, semanas, idades, pessoas, repetidas, listas, feitas7, criadas7}.
  */
-export function trends({ hist, idades: ages = {}, idadesInicio: startAges = 0, ids = [], now = Date.now(), repete: repeats = true, pessoas: ofHome = [] }) {
+export function trends({ hist, idades: ages = {}, idadesInicio: startAges = 0, ids = [], now = Date.now(), repete: repeats = true, pessoas: ofHome = [], parada: stale = STALE_DAYS }) {
   const today = toIsoDay(now);
   const days = (hist && hist.dias) || {};
   const start = (hist && hist.inicio) || today;
@@ -124,26 +129,28 @@ export function trends({ hist, idades: ages = {}, idadesInicio: startAges = 0, i
   const weekList = { serie: without, saldo: balance, sinal: balance > 0 ? "bom" : balance < 0 ? "ruim" : "neutro", frase: sentenceS, pronto: historyLog >= MIN_WEEKS, falta: MIN_WEEKS };
 
   // a idade de cada pendente; as que já estavam quando o app começou a anotar contam desde então
-  const bands = RANGES.map((f) => ({ key: f.key, nome: f.nome, n: 0 }));
+  const limits = ranges(stale);
+  const bands = limits.map((f) => ({ key: f.key, nome: f.nome, n: 0 }));
   let since = 0;
   for (const id of ids) {
     for (const seen of Object.values(ages[id] || {})) {
       if (!Number.isFinite(seen)) continue;
       const d = Math.max(0, Math.floor((now - seen) / DAY));
-      bands[RANGES.findIndex((f) => d <= f.ate)].n++;
+      bands[limits.findIndex((f) => d <= f.ate)].n++;
       if (startAges && seen - startAges < 3600000) since++;
     }
   }
   const staleItems = bands[2].n;
-  // Nada passou de 30 dias, mas alguns já estavam lá quando a contagem começou: ainda não dá para saber
+  // Nada parado, mas alguns já estavam lá quando a contagem começou: ainda não dá para saber
   const dontKnow = !staleItems && since > 0;
   const agesOut = {
     faixas: bands,
     total: bands.reduce((n, f) => n + f.n, 0),
     paradas: staleItems,
+    parada_dias: stale,
     desde: since && startAges ? { dia: toIsoDay(startAges), n: since } : null,
     sinal: staleItems ? "ruim" : dontKnow || !(bands[0].n + bands[1].n) ? "neutro" : "bom",
-    frase: staleItems ? `${oneTwo(staleItems, "parado", "parados")} há mais de 30 dias` : dontKnow ? "" : "Nada parado há mais de 30 dias",
+    frase: staleItems ? `${oneTwo(staleItems, "parado", "parados")} há mais de ${stale} dias` : dontKnow ? "" : `Nada parado há mais de ${stale} dias`,
   };
 
   // quem concluiu (4 semanas) e as repetidas (90 dias), das conclusões das listas
@@ -274,15 +281,15 @@ export function monthly(hist, ids, now = Date.now()) {
 }
 
 /**
- * Os nomes das paradas há mais de 30 dias (das listas ids), da mais velha para a mais nova: idades {todo.x: {uid: ms}} e nomes {todo.x: {uid: o nome
+ * Os nomes das paradas há mais de parada dias (das listas ids), da mais velha para a mais nova: idades {todo.x: {uid: ms}} e nomes {todo.x: {uid: o nome
  * da tarefa pendente}}; sem o nome (a tarefa saiu ou foi concluída), fica de fora.
  */
-export function stopsOf({ idades: ages = {}, ids = [], nomes: names = {}, now = Date.now() }) {
+export function stopsOf({ idades: ages = {}, ids = [], nomes: names = {}, now = Date.now(), parada: stale = STALE_DAYS }) {
   const out = [];
   for (const id of ids) {
     for (const [uid, seen] of Object.entries(ages[id] || {})) {
       const name = String(((names[id] || {})[uid]) || "").trim();
-      if (name && Number.isFinite(seen) && Math.floor((now - seen) / DAY) > RANGES[1].ate) out.push([seen, name]);
+      if (name && Number.isFinite(seen) && Math.floor((now - seen) / DAY) > stale) out.push([seen, name]);
     }
   }
   return out.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], "pt-BR")).map(([, name]) => name);
@@ -301,7 +308,7 @@ export function signals(t, { due = true, paradas: stops = [] } = {}) {
   if (n) {
     const view = stops.slice(0, 3);
     const detail = view.length ? `${view.join(", ")}${n > view.length ? ` e mais ${n - view.length}` : ""}` : oneTwo(n, "tarefa", "tarefas");
-    out.push({ id: "paradas_30d", texto: "Paradas há mais de 30 dias", detalhe: detail });
+    out.push({ id: "paradas_30d", texto: `Paradas há mais de ${t.idades.parada_dias} dias`, detalhe: detail }); // o id é o combinado com o CorrerIA, com qualquer número de dias
   }
   return out;
 }
@@ -324,7 +331,7 @@ export function indicators({ t, agora: now, due = true, meses: months = [], retr
     items.push({ id: "atrasados", titulo: "Atrasadas", valor: now.a, unidade: "itens", sinal: !now.a || less ? "bom" : "ruim", detalhe: a.antes !== null ? `${a.antes} há 7 dias` : "" });
     items.push({ id: "vencem_hoje", titulo: "Vencem hoje", valor: now.h, unidade: "itens", sinal: "neutro", detalhe: "" });
   }
-  items.push({ id: "paradas_30d", titulo: "Paradas há mais de 30 dias", valor: t.idades.paradas, unidade: "itens", sinal: t.idades.paradas ? "ruim" : t.idades.desde ? "neutro" : "bom", detalhe: t.idades.desde ? `${t.idades.desde.n} contadas desde ${short(t.idades.desde.dia)}` : "" });
+  items.push({ id: "paradas_30d", titulo: `Paradas há mais de ${t.idades.parada_dias} dias`, valor: t.idades.paradas, unidade: "itens", sinal: t.idades.paradas ? "ruim" : t.idades.desde ? "neutro" : "bom", detalhe: t.idades.desde ? `${t.idades.desde.n} contadas desde ${short(t.idades.desde.dia)}` : "" });
   items.push({ id: "criadas_semana", titulo: "Criadas na semana", valor: t.criadas7, unidade: "itens", sinal: "neutro", detalhe: `${t.criadasAntes} na semana anterior` });
   items.push({ id: "concluidas_semana", titulo: "Concluídas na semana", valor: t.feitas7, unidade: "itens", sinal: t.feitas7 > t.criadas7 ? "bom" : t.feitas7 < t.criadas7 ? "ruim" : "neutro", detalhe: `${t.feitasAntes} na semana anterior` });
   for (const i of items) if (!i.detalhe) delete i.detalhe;

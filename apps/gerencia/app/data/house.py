@@ -15,7 +15,9 @@ from services import refund
 from services import emergency_fund
 from services import notice_sensors
 from services import due_notices
+from services.number_options import NUMBERS
 import settings
+from shared import house_numbers
 from shared import phone_notice
 from shared.card_order import chart_cards, charts_order
 
@@ -172,6 +174,7 @@ def normalize(d):
     who_owes.clean_settings(aj)
     aj["financia"] = aj.get("financia") is True
     refund.clean_settings(aj)
+    house_numbers.clean(NUMBERS, aj)
     due_notices.clean_settings(aj)
     requests = [x for x in d["pedidos"] if isinstance(x, str) and 0 < len(x) <= 40][-settings.REQUESTS_MAX:] if isinstance(d.get("pedidos"), list) else []
     if requests:

@@ -10,7 +10,7 @@ from search import focused, merge, queue, results, silent_stores, without_ai
 from services import options, price_drop, shopping_list
 import settings
 import state
-from stores import find, map as map_mod, names, region, site_age, sites as sites_mod
+from stores import find, map as map_mod, names, region, site_age, sites as sites_mod, turns
 import contextlib
 
 
@@ -56,7 +56,7 @@ def fetch():
                 raise settings.SearchError("As lojas não responderam. Os preços de antes continuam." if had else queue.DID_NOT_REPLY)
             merge.blend_result(scripts, cfg, report, map_data, full=True)
             state.SEARCH["chamadas_ia"] = 0
-            state.SEARCH["avisos"] = silent_stores._silent_notice(had) + map_notice
+            state.SEARCH["avisos"] = silent_stores._silent_notice(had) + turns.notice() + map_notice
             if not scripts:
                 state.SEARCH["avisos"] = ["Nenhum site trouxe preço agora" + ("; as lojas foram atualizadas pelo mapa." if map_data and not map_notice else "."), *map_notice]
             settings.log("busca sem IA: " + (", ".join(rel_s) or "nenhum site trouxe preço") + (", mapa atualizado" if map_data and not map_notice else ""))
@@ -226,7 +226,7 @@ def fetch():
                 "categorias": new_list,
                 "relatorio": report,
             })
-        state.SEARCH["avisos"] = (["Algumas buscas falharam e mantive o resultado anterior: " + " | ".join(failures)] if failures else []) + silent_stores._silent_notice(had) + map_notice
+        state.SEARCH["avisos"] = (["Algumas buscas falharam e mantive o resultado anterior: " + " | ".join(failures)] if failures else []) + silent_stores._silent_notice(had) + turns.notice() + map_notice
         settings.log(f"busca concluída com {usage._local_usage.calls} chamada(s) de IA" + (f"; sem preço: {', '.join(report['sem_preco'])}" if report["sem_preco"] else ""))
         right = True
     except settings.SearchError as e:

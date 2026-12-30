@@ -5,7 +5,7 @@ import { DLG, openDialog, dialogBody } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
 import { writtenElsewhere } from "../core/save.js";
 import { CARDS, KEY, MODE, PAGE, state, writeLocal, ui } from "../core/state.js";
-import { todaySP } from "../helpers/format.js";
+import { todayISO } from "../helpers/format.js";
 import { cardsChart, moveChart, chartsSortOrder } from "../shared/card-order.js";
 import { onGrabHandle, moveRow, siblingRows } from "../shared/drag-rows.js";
 import * as icons from "../shared/icon-set.js";
@@ -29,7 +29,7 @@ var IC_GR = {cesta:desenhoSvg(icons.SHOPPING_BAG), seta:desenhoSvg(icons.TRENDIN
   resumo:desenhoSvg(icons.CHART_PIE)};
 export function icGr(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_GR[k] || IC_GR.lista}</svg>`; }
 export function loadsCharts(){
-  if (MODE !== 'addon'){ GR = GR || {em:todaySP(), resumo:[], blocos:[], itens:[]}; renderCharts(); return; }
+  if (MODE !== 'addon'){ GR = GR || {em:todayISO(), resumo:[], blocos:[], itens:[]}; renderCharts(); return; }
   clearTimeout(GR_T);
   GR_READING = true; renderReading();
   if (!INTEG && MODE === 'addon') loadsShopee(false);

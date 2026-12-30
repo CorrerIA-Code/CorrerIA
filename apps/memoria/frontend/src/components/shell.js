@@ -144,6 +144,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     else if (this._sheet === "fazer") body = this._renderMake();
     else if (this._sheet === "outro") body = this._renderOther();
     else if (this._sheet === "cardapiodia") body = this._renderMealPlanDay();
+    else if (this._sheet === "cardapiorepetir") body = this._renderRepeatWeek();
     else if (this._sheet === "textos") body = this._renderTexts();
     else if (this._sheet === "bulk") body = this._renderBulkSheet();
     else if (this._sheet === "graficos") body = renderChartsOrder(this, icon); // Gráficos › Ordem dos cartões

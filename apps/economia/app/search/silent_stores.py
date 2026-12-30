@@ -18,6 +18,7 @@ _SEARCH = {}  # durante o Buscar item: norm(item) -> {"achou": [], "nada": [], "
 # Quem respondeu na busca de agora. O preço de antes só sai quando a loja dele respondeu pelo item. E a que não responde não segura a busca
 # (seriam 15 s em cada item): duas esperas estouradas ou três erros seguidos, e ela fica para a próxima, com os preços de antes e um aviso.
 QUERY = {}  # (norm do item, norm da loja) -> se ela respondeu por ele; ("", norm da loja): a loja toda sem resposta
+LATER = set()  # (norm do item, norm da loja) que ficou para a próxima busca (stores/turns.py); ("", norm da loja): a loja toda
 SILENT_STORES = []  # as lojas largadas ou sem nenhuma resposta, pelo nome
 GIVES_UP = 3  # a conta dos erros seguidos: a espera estourada vale 2; outro erro, 1
 
@@ -33,6 +34,7 @@ _new_query = {"falta": False, "rede": False}  # uma busca que ainda não foi ano
 def reset_query():
     queue.RESPONSES.update(ok=0, falhou=0)
     QUERY.clear()
+    LATER.clear()
     SILENT_STORES.clear()
     _new_query.update(falta=True, rede=False)
 
@@ -93,8 +95,15 @@ def _went_mute(store, whole=False):
         settings.log(f"{store} não respondeu; ficam os preços de antes dela")
 
 
+def leave_for_next(store, item=""):
+    """O item (ou a loja toda) não coube nesta busca: o preço de antes fica, e a loja não conta como sem resposta."""
+    LATER.add((text.norm(item), text.norm(store)))
+
+
 def _is_muted(item, store):
-    """A loja não respondeu pelo item na busca de agora: o preço de antes dela fica."""
+    """A loja não respondeu pelo item na busca de agora, ou ele ficou para a próxima: o preço de antes dela fica."""
+    if LATER & {(text.norm(item), text.norm(store)), ("", text.norm(store))}:
+        return True
     v = QUERY.get((text.norm(item), text.norm(store)))
     return v is False or (v is None and ("", text.norm(store)) in QUERY)
 

@@ -6,7 +6,7 @@ import json
 import types
 import unittest.mock
 
-from support import Scenario, spoils
+from support import Scenario, clock, spoils
 from test_purchases import InventariaFalso
 
 
@@ -405,7 +405,7 @@ class Sync(SyncBase):
 
         def to(_):
             raise Stop
-        S.time = types.SimpleNamespace(time=S.time.time, sleep=to)
+        S.time = clock(S.time, sleep=to)
         self.config(sync=self.sync(), lista=[], sensores=True)
         with self.assertRaises(Stop):
             S.sync_loop()

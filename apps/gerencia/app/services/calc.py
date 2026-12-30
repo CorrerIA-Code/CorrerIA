@@ -1268,16 +1268,15 @@ def _watched_items(data, ini, end):
 
 def box(data, today=None):
     """Saldo em caixa (os pagos até hoje, pelo paid_day; os ajustes só entram aqui) e o movimento do mês do caixa. O atrasado é o dos avisos
-    da tela: as contas não pagas que venceram, dos dois meses do caixa antes deste para cá, sem as despesas vinculadas a um recebimento e
-    os descontos na fonte, que saem junto com ele."""
+    da tela: as contas não pagas que venceram, por mais velhas que sejam (o total do overdue.py)."""
+    from services import overdue  # ele usa este arquivo
     today = today or date.today()
     hi = today.isoformat()
     cfg = close_cfg(data)
     ym = comp_ym(data, today, cfg)
     ini, end = period_start(data, ym, cfg), end_comp(data, ym, cfg)
-    start_overdue = period_start(data, _ym_plus(ym, -2), cfg)
     card_list = accounts_map(data)
-    r = {"saldo": 0.0, "entrou_mes": 0.0, "saiu_mes": 0.0, "a_receber_mes": 0.0, "a_pagar_mes": 0.0, "atrasado": 0.0}
+    r = {"saldo": 0.0, "entrou_mes": 0.0, "saiu_mes": 0.0, "a_receber_mes": 0.0, "a_pagar_mes": 0.0, "atrasado": overdue.total(data, today)}
     for l in data.get("lancamentos", []):
         if l.get("pulado"):
             continue
@@ -1286,7 +1285,7 @@ def box(data, today=None):
             r["saldo"] += num(l.get("valor")) * (1 if l.get("tipo") == "receita" else -1)
             r["saldo"] -= sum(d["valor"] for d in discounts_of(l))
     # movimento do mês: competências deste mês e dos dois anteriores (o cartão empurra a saída para frente)
-    for l in _watched_items(data, start_overdue, end):
+    for l in _watched_items(data, ini, end):
         if l.get("ajuste"):
             continue
         dc = cash_date(l, card_list, data)
@@ -1295,8 +1294,6 @@ def box(data, today=None):
         v = num(l.get("valor")) * (-1 if reversal(l) else 1)
         rec = l.get("tipo") == "receita" and not reversal(l)
         paid = bool(l.get("pago"))
-        if not paid and not rec and not l.get("vinculo") and not l.get("desconto") and start_overdue <= dc < today:
-            r["atrasado"] += v
         if not ini <= dc <= end:
             continue
         if rec:
@@ -1305,7 +1302,6 @@ def box(data, today=None):
             r["saiu_mes" if paid else "a_pagar_mes"] += v
     r["entrou_mes"], r["saiu_mes"] = without_negative(r["entrou_mes"], r["saiu_mes"])
     r["a_receber_mes"], r["a_pagar_mes"] = without_negative(r["a_receber_mes"], r["a_pagar_mes"])
-    r["atrasado"] = max(0.0, r["atrasado"])
     out = {k: round(x, 2) for k, x in r.items()}
     out.update(mes=ym, inicio=ini.isoformat(), fim=end.isoformat())
     return out

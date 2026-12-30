@@ -17,7 +17,9 @@ from data import backup, store
 from helpers import pdf_passwords
 from integrations import card_purchases, home_assistant, open_finance, unread_purchases
 from services import savings_tips
+from services.number_options import NUMBERS
 import settings
+from shared import house_numbers
 from shared import ws_ha
 from shared import misnamed_files
 from shared import safe_files
@@ -27,11 +29,11 @@ import contextlib
 
 # As faturas por e-mail. A integração IMAP do Home Assistant avisa cada e-mail novo (evento imap_content); o app escuta pelo WebSocket
 # (emails.Escuta), pega o PDF (imap.fetch_part), abre com as senhas cadastradas e lê com a IA. A fatura lida espera a conferência na tela:
-# nada é lançado sozinho. Fica no banco (o `faturas`) e os PDFs em /data/emails, fora das exportações; os mais velhos saem sozinhos.
+# nada é lançado sozinho. Fica no banco (o `faturas`) e os PDFs em /data/emails, fora das exportações. O que espera a pessoa fica até ela resolver.
 EMAILS_PDF = os.path.join(settings.DATA_DIR, "emails")
-EMAILS_MAX = 30          # os últimos e-mails com PDF guardados
 SEEN_EMAILS = 600      # os já recebidos, pelo número e pelo conteúdo (o Home Assistant manda o último de novo quando reinicia)
 EMAIL_STATES = ("lendo", "conferir", "senha", "erro", "fora", "feito", "ignorado")
+SETTLED = ("fora", "feito", "ignorado")  # os que não esperam ninguém: só estes saem, os mais velhos primeiro
 RE_EMAIL_ID = re.compile(r"^[0-9a-f]{12}$")
 SIMULATED_EMAIL = {}      # só com a IA simulada (testes e prévia): uid -> bytes do PDF
 _emails_lock = threading.RLock()  # RLock: o email_rest lê e muda (o _email_change) com ela
@@ -79,6 +81,18 @@ def _dedupe(items):
 
 def _write_emails(e):
     store.DATABASE.write("faturas", e)
+
+
+def keep_latest(e):
+    """Tira os já resolvidos que passam do que a casa escolheu guardar (0: todos), com o PDF. O que falta conferir nunca sai."""
+    keep, settled, stay = house_numbers.get(NUMBERS, store.load()["ajustes"], "email_guardar"), 0, []
+    for x in e["itens"]:  # do mais novo ao mais velho
+        settled += x.get("estado") in SETTLED
+        if x.get("estado") in SETTLED and keep and settled > keep:
+            _email_delete_pdf(x["id"])
+        else:
+            stay.append(x)
+    e["itens"] = stay
 
 
 def _email_pdf(eid):
@@ -262,9 +276,7 @@ def email_arrived(ev, notify=True):
                   "data": str(ev.get("date") or "")[:25], "recebido_em": settings.now_iso(), "arquivo": str(file)[:120],
                   "estado": "lendo" if statement else "fora", "erro": ""}
             e["itens"].insert(0, it)
-            for stale in e["itens"][EMAILS_MAX:]:
-                _email_delete_pdf(stale["id"])
-            e["itens"] = e["itens"][:EMAILS_MAX]
+            keep_latest(e)
             _write_emails(e)
     if redo:
         settings.log(f"E-mail de {emails.address(ev.get('sender'))}: lendo de novo, pelo número {ev['uid']}")

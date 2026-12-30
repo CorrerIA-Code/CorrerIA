@@ -292,11 +292,12 @@ class Server(FakePluggy):
         S.email_close("e00000000001", "ignorado", 1)
         self.assertEqual(S.bank_statement_arrived("Banco Lua", c, [x]), {num(1)})
 
-    def test_o_limite_da_fila(self):
+    def test_a_conferencia_cheia_abre_outra(self):
         c = {"id": ACCOUNT, "nome": "Conta", "final": "", "cartao": False, "dono": "Ana"}
         with mock.patch.object(S, "PURCHASES_MAX", 2):
-            r = S.bank_statement_arrived("Banco Lua", c, [{"id": num(n), "data": ha(n)[:10], "nome": f"Loja {n}", "valor": -n, "parcela_atual": 0, "parcelas_total": 0} for n in (1, 2, 3)])
-        self.assertEqual(r, {num(3), num(2)}, "as mais velhas primeiro; o resto volta na próxima")
+            r = [S.bank_statement_arrived("Banco Lua", c, [{"id": num(n), "data": ha(n)[:10], "nome": f"Loja {n}", "valor": -n, "parcela_atual": 0, "parcelas_total": 0} for n in ns]) for ns in ((1, 2), (3,), (4,))]
+        self.assertEqual(r, [{num(1), num(2)}, {num(3)}, {num(4)}], "nenhum lançamento fica de fora")
+        self.assertEqual([len(x["resultado"]["lancamentos"]) for x in S.read_emails()["itens"]], [2, 2])
 
     def test_pelo_correria(self):
         self.post_entry(descricao="Internet", valor=100, pago=False)

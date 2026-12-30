@@ -5,7 +5,7 @@ import { onOpen, bIc } from "../components/title-icons.js";
 import { $, arr } from "../core/boot.js";
 import { isTracking, save } from "../core/save.js";
 import { CAT, G, MODE, state, sourceLink } from "../core/state.js";
-import { cuts, brDate, daysUntil, todaySP, norm, total, validity } from "../helpers/format.js";
+import { cuts, brDate, daysUntil, todayISO, norm, total, validity } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { renderHero } from "./home.js";
@@ -125,7 +125,7 @@ $('coupon-read').addEventListener('click', function(){
   if (MODE !== 'addon'){
     coupT = setTimeout(function(){
       b.disabled = false;
-      showReadCoupons([{loja:'Drogaria Lua', beneficio:'15% em vitamina C', condicao:'Ativado no app da loja', valido_ate:total(todaySP(), 9)}, {loja:'Atacado Estrela', codigo:'ESTRELA10', beneficio:'R$ 10 acima de R$ 150', valido_ate:total(todaySP(), 5)}]);
+      showReadCoupons([{loja:'Drogaria Lua', beneficio:'15% em vitamina C', condicao:'Ativado no app da loja', valido_ate:total(todayISO(), 9)}, {loja:'Atacado Estrela', codigo:'ESTRELA10', beneficio:'R$ 10 acima de R$ 150', valido_ate:total(todayISO(), 5)}]);
       msg.textContent += ' No Home Assistant, a IA lê seus prints de verdade.';
     }, 900);
     return;
@@ -141,7 +141,7 @@ $('coupon-add').addEventListener('click', function(){
     var c = readSet[Number(li.dataset.k)], network = li.querySelector('select').value, ben = cuts(li.querySelector('textarea').value.trim(), 60);
     if (!c || !li.querySelector('input[type=checkbox]').checked || !network || ben.length < 2) return;
     if (state.cupons_meus.some(function(k){ return k.rede === network && norm(k.beneficio) === norm(ben) && (k.codigo || null) === (c.codigo || null); })) return;
-    state.cupons_meus.push({id:'meu-' + Date.now().toString(36) + '-' + newOnes, rede:network, beneficio:ben, codigo:c.codigo || null, condicao:c.condicao || '', valido_ate:c.valido_ate || null, produto:c.produto || '', criado:todaySP()});
+    state.cupons_meus.push({id:'meu-' + Date.now().toString(36) + '-' + newOnes, rede:network, beneficio:ben, codigo:c.codigo || null, condicao:c.condicao || '', valido_ate:c.valido_ate || null, produto:c.produto || '', criado:todayISO()});
     newOnes++;
   });
   if (!newOnes){ $('coupon-msg').className = 'hint err'; $('coupon-msg').textContent = 'Marque pelo menos um cupom e escolha a loja.'; return; }

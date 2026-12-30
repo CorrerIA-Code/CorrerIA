@@ -12,9 +12,10 @@ from integrations import keys, postal_code, quotas, web
 from services import options
 import settings
 from shared import api_versions
-from stores import direct as stores_direct, names, price_test
+from stores import direct as stores_direct, names, price_test, turns
 
 AI_SITES = os.path.join(settings.DATA, "sites_ia.json")
+SITES_A_TURN = 15  # lojas por Encontrar lojas: cada uma gasta a chave do Brave ou a IA da casa
 
 
 def site_instructions(stores, city, uf):
@@ -98,11 +99,12 @@ def sites_by_ai(cfg, stores, force=False):
     cache = data_files.read_json(AI_SITES, {}) or {}
     month = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(timespec="seconds")
     stale = lambda l: force or (cache.get(text.norm(l["nome"])) or {}).get("em", "") < month  # noqa: E731
+    waited = lambda l: (cache.get(text.norm(l["nome"])) or {}).get("em")  # noqa: E731
     changed = False
     ch = brave_key()
     if ch:
         city, _ = postal_code.cep_city(cfg.get("cep"), data_files.read_json(settings.FLYERS, {}) or {})
-        for l in [l for l in stores if stale(l)][:15]:
+        for l in turns.longest_waiting([l for l in stores if stale(l)], waited)[:SITES_A_TURN]:
             try:
                 u = site_via_brave(l["nome"], city or "", ch)
             except settings.SearchError as e:
@@ -113,8 +115,8 @@ def sites_by_ai(cfg, stores, force=False):
             settings.log(f"site de {l['nome']} pelo Brave: {u or 'não achei'}")
             time.sleep(1.1)  # a chave do plano grátis de antes: uma busca por segundo
     # a IA tenta as que ninguém achou ainda (ou que só o Brave procurou)
-    missing = [l for l in stores if stale(l) or (not (cache.get(text.norm(l["nome"])) or {}).get("site")
-                                             and (cache.get(text.norm(l["nome"])) or {}).get("via") != "ia")][:15]
+    missing = turns.longest_waiting([l for l in stores if stale(l) or (not (cache.get(text.norm(l["nome"])) or {}).get("site")
+                                                                       and (cache.get(text.norm(l["nome"])) or {}).get("via") != "ia")], waited)[:SITES_A_TURN]
     if missing and options.is_ai_enabled(cfg):
         city, uf = postal_code.cep_city(cfg.get("cep"), data_files.read_json(settings.FLYERS, {}) or {})
         try:
@@ -132,6 +134,14 @@ def sites_by_ai(cfg, stores, force=False):
     if changed:
         data_files.write_json(AI_SITES, cache)
     return {k: v["site"] for k, v in cache.items() if isinstance(v, dict) and v.get("site")}
+
+
+def left_to_ask(stores, cfg):
+    """De quantas lojas sem site ainda vai faltar procurar o site depois desta vez, com a chave do Brave ou a IA: elas vão na frente na próxima."""
+    if not brave_key() and not options.is_ai_enabled(cfg):
+        return 0
+    cache = data_files.read_json(AI_SITES, {}) or {}
+    return max(0, sum(1 for l in stores if text.norm(l["nome"]) not in cache) - SITES_A_TURN)
 
 
 def without_site(l, name, city, cfg):

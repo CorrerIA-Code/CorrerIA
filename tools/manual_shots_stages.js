@@ -223,6 +223,16 @@
       T.render();
       return 0;
     },
+    /** Contas de meses atrás que ninguém marcou, no Caixa do GerencIA: a demonstração vem com tudo pago. */
+    late() {
+      const T = window.GERENCIA_TESTE, old = [["Aluguel", 1500, 75], ["Aluguel", 1500, 45], ["Aluguel", 1500, 15], ["Internet", 120, 40], ["Internet", 120, 10], ["Condomínio", 480, 20]];
+      const bills = old.map(([description, value, days], n) => ({ id: `atrasada${n}`, conta: "k-lua-ana", cartao: false, recorrencia: null, competencia: null, parcela: null, grupo: null, tipo: "despesa",
+        descricao: description, valor: value, categoria: "c-contas", data: at(-days).slice(0, 10), pago: false }));
+      T.S.d = { ...T.S.d, lancamentos: [...T.S.d.lancamentos, ...bills] };
+      T.S.ui.cxFiltro = "pendentes";
+      T.render();
+      return 0;
+    },
     /** O gasto previsto no mês, que o servidor do GerencIA calcula. */
     forecast() {
       const T = window.GERENCIA_TESTE;
@@ -256,6 +266,12 @@
       el._putPage({ id: "p-cena", block: block.id, text, times: [], created: when, updated: when });
     }),
     /** O MemorIA com a lista de compras do EconomIA aceitando os itens. */
+    // duas semanas de cardápio que já passaram, no bloco que tem o Cardápio da semana
+    pastMenus: () => lit("memoria-app", (el) => {
+      const dishes = ["Lasanha", "Sopa de legumes", "Pizza", "Peixe assado", "Estrogonofe", "Tapioca", "Frango com quiabo", "Risoto", "Macarrão ao molho", "Salada de grão-de-bico"];
+      const block = el._data.blocks.find((b) => b.cardapio);
+      block.menu = Object.fromEntries(dishes.map((txt, k) => [at(-1 - k).slice(0, 10), { txt }]));
+    }),
     shopping: () => lit("memoria-app", (el) => {
       el._compras = true;
       el.api.purchasesKnow = async (names) => ({ itens: names.map((name) => ({ nome: name, na_lista: name === "Ovos", comprado: "" })) });

@@ -11,7 +11,7 @@ import { $, arr, brl } from "../core/boot.js";
 import { offerOf } from "../core/navigation.js";
 import { afterWrite, save } from "../core/save.js";
 import { D, MODE, state } from "../core/state.js";
-import { yearDate, todaySP, norm } from "../helpers/format.js";
+import { yearDate, todayISO, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, doMerge, chunks, travar } from "../shared/lit.js";
 import { shrinks } from "./list-photo.js";
@@ -32,7 +32,7 @@ $('option-recipes').addEventListener('change', function(){
 var LIM = null, LIM_T = 0, LIM_REQUESTING = false;
 export function limitOf(){
   if (MODE === 'addon') return LIM;
-  var h = todaySP().split('-').map(Number), cs = [{nome:'Mercado', gasto:520, limite:800}, {nome:'Restaurante', gasto:180, limite:300}];  // o exemplo
+  var h = todayISO().split('-').map(Number), cs = [{nome:'Mercado', gasto:520, limite:800}, {nome:'Restaurante', gasto:180, limite:300}];  // o exemplo
   return Object.assign({tem:true, ligado:true, aviso:'', ate:new Date(Date.UTC(h[0], h[1], 0)).toISOString().slice(0, 10), categorias:cs.map(function(c){ return c.nome; })},
     cs.filter(function(c){ return c.nome === state.repor.limite_cat; })[0] || cs[0]);
 }
@@ -296,7 +296,7 @@ $('option-icms').addEventListener('change', function(){
   if (p && p.then) p.then(function(){ asksGenerics(true); });
 });
 // Na página solta, o ICMS de hoje do estado inventado, pela tabela que veio com o módulo
-function icmsOf(uf){ return icms.data.geral.filter(function(r){ return r.uf === uf && r.desde <= todaySP(); }).pop().icms; }
+function icmsOf(uf){ return icms.data.geral.filter(function(r){ return r.uf === uf && r.desde <= todayISO(); }).pop().icms; }
 export function renderGenericOp(){
   var on = state.repor.generico, c = MODE !== 'addon' ? {tabela:'2026-12-24', uf:'ES', icms:{tabela:icmsOf('ES'), conferida:icms.updated, opcoes:['12', '17', '17.5', '18', '19', '19.5', '20', '20.5', '21', '22', '22.5', '23']}} : GEN, st = $('option-generic-st');
   renderRate(on && c && c.icms);

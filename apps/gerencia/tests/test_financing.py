@@ -159,6 +159,8 @@ class NoApp(unittest.TestCase):
         d = S.normalize(dict(self.home(fin(), {"id": "x"}), ajustes={"financia": "sim"}))
         self.assertEqual((len(d["financiamentos"]), d["ajustes"]["financia"]), (1, False))
         self.assertIs(S.features(d)["financiamentos"], False)
+        many = [fin(id=f"f{k}", nome=f"Empréstimo {k}") for k in range(60)]
+        self.assertEqual([f["id"] for f in S.normalize(self.home(*many))["financiamentos"]], [f["id"] for f in many], "o 21º aparecia criado e sumia ao gravar")
         self.assertNotIn("financiamentos", [f["nome"] for f in definitions.item_list(S.features(d))])
 
     def test_as_de_ler(self):

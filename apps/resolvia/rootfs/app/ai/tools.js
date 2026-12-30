@@ -12,7 +12,7 @@ import { dueText, pendingIssues, charts } from "../reports/report.js";
 import { label, pinned, first, following, interval, firstMonth } from "../services/repeat-types.js";
 import { holiday } from "../shared/holidays.js";
 import { repairOk, warrantyDays } from "../services/repairs.js";
-import { TIME_MAX } from "../services/per-task.js";
+import { STALE_DAYS, STALE_RANGE, staleAfter, staleOk, TIME_MAX } from "../services/per-task.js";
 import { WEEK, taskProps } from "./task-fields.js";
 import { pickStart, startScore, strongestFirst } from "../services/start-here.js";
 import { loads, divide, BY } from "../services/split-tasks.js";
@@ -357,7 +357,7 @@ export function toolList(on) {
       nome: "mudar_opcoes",
       titulo: "Mudar opções",
       descricao:
-        "Muda opções de Mais › Configurações (só o que for mandado): controlar_prazos, pontos (o placar do CronologIA), repeticao (Repetir tarefas), comodos e equipamentos (do InventarIA), bens, de_quem_e, servicos_externos, quem_consertou (ao concluir um serviço externo, pergunta quem fez, o valor e a garantia), tenho_um_tempinho (quanto tempo cada tarefa leva, e o que cabe no tempo que há), rever_as_paradas (uma vez por mês o Agora oferece rever o que está parado há mais de 30 dias), dividir_as_tarefas (reparte tarefas entre quem está em casa), como_se_faz (a folha do MemorIA que explica uma tarefa), notas, concluidos_abertos, agrupar_por_dispositivo, sensores, e o aviso do que vence hoje: avisar_vencimentos, horario_aviso (HH:MM, de meia em meia hora) aviso_dias_antes (0: só no dia; 1: também na véspera), backup_sozinho (um por semana na pasta share; ligado de início) e aviso_para (as pessoas; vazia: todas).",
+        "Muda opções de Mais › Configurações (só o que for mandado): controlar_prazos, pontos (o placar do CronologIA), repeticao (Repetir tarefas), comodos e equipamentos (do InventarIA), bens, de_quem_e, servicos_externos, quem_consertou (ao concluir um serviço externo, pergunta quem fez, o valor e a garantia), tenho_um_tempinho (quanto tempo cada tarefa leva, e o que cabe no tempo que há), rever_as_paradas (uma vez por mês o Agora oferece rever o que está parado), parada_depois_de (depois de quantos dias na lista uma tarefa conta como parada), dividir_as_tarefas (reparte tarefas entre quem está em casa), como_se_faz (a folha do MemorIA que explica uma tarefa), notas, concluidos_abertos, agrupar_por_dispositivo, sensores, e o aviso do que vence hoje: avisar_vencimentos, horario_aviso (HH:MM, de meia em meia hora) aviso_dias_antes (0: só no dia; 1: também na véspera), backup_sozinho (um por semana na pasta share; ligado de início) e aviso_para (as pessoas; vazia: todas).",
       entrada: obj({
         controlar_prazos: { type: "boolean" },
         pontos: { type: "boolean" },
@@ -370,6 +370,7 @@ export function toolList(on) {
         quem_consertou: { type: "boolean" },
         tenho_um_tempinho: { type: "boolean" },
         rever_as_paradas: { type: "boolean" },
+        parada_depois_de: { type: "integer", description: `Quantos dias na lista até a tarefa contar como parada, de ${STALE_RANGE[0]} a ${STALE_RANGE[1]} (${STALE_DAYS} de início).` },
         dividir_as_tarefas: { type: "boolean" },
         como_se_faz: { type: "boolean" },
         notas: { type: "boolean" },
@@ -433,7 +434,7 @@ export function toolList(on) {
       nome: "indicadores",
       titulo: "Indicadores e gráficos",
       descricao:
-        `A fonte para análise, "como estamos" e "o que piorou": os números de agora com o sinal (bom, ruim, neutro)${on.due ? ": atrasadas (e há 7 dias), vencem hoje" : ":"} pendentes, paradas há mais de 30 dias, criadas e concluídas na semana (e na anterior), de cada pessoa as concluídas na semana e em 30 dias e as abertas${on.due ? " e atrasadas" : ""} das listas de que é dona (pessoas), e os meses do histórico (mensal). ` +
+        `A fonte para análise, "como estamos" e "o que piorou": os números de agora com o sinal (bom, ruim, neutro)${on.due ? ": atrasadas (e há 7 dias), vencem hoje" : ":"} pendentes, paradas, criadas e concluídas na semana (e na anterior), de cada pessoa as concluídas na semana e em 30 dias e as abertas${on.due ? " e atrasadas" : ""} das listas de que é dona (pessoas), e os meses do histórico (mensal). ` +
         "Com graficos: true, também a série curta de cada gráfico de Mais › Gráficos (as atrasadas ao longo do tempo, criadas × concluídas por semana, a idade das pendências, quem concluiu, as repetidas em dia × atrasadas e onde estão as pendências, com quanto cada lista e cada lugar mudou em 7 dias), para escrever a análise.",
       entrada: obj({
         graficos: { type: "boolean", description: "true: inclui as séries de cada gráfico (para uma análise)." },
@@ -770,7 +771,6 @@ export class Tools {
           prazo: l.due && dueDay ? Math.round((dueDay.getTime() - day(now)) / 86400000) : null,
         };
         out.push({ list: l.id, since: !!since, sent });
-        if (out.length >= 150) return out;
       }
     }
     return out;
@@ -804,6 +804,7 @@ export class Tools {
       quem_consertou: app.consertos_on === true,
       tenho_um_tempinho: app.tempo_on === true,
       rever_as_paradas: app.rever_on === true,
+      parada_depois_de: staleAfter(app),
       dividir_as_tarefas: app.dividir_on === true,
       como_se_faz: app.folhas_on === true,
       notas: app.notes_off !== true,
@@ -854,6 +855,8 @@ export class Tools {
       p.due_alert_time = h;
       mud.push(`aviso às ${h}`);
     }
+    if (a.parada_depois_de !== undefined && !(p.paradas_dias = staleOk(a.parada_depois_de))) throw err(`parada_depois_de: de ${STALE_RANGE[0]} a ${STALE_RANGE[1]} dias.`);
+    if (p.paradas_dias) mud.push(`parada depois de ${p.paradas_dias} dias`);
     if (a.aviso_dias_antes !== undefined) {
       const n = a.aviso_dias_antes;
       if (!Number.isInteger(n) || n < 0 || n > 30) throw err("aviso_dias_antes: de 0 a 30.");
@@ -1348,7 +1351,7 @@ export class Tools {
    */
   async agora(on) {
     const now = this.now();
-    // Os sinais ruins do histórico (Atrasadas crescendo, Paradas há mais de 30 dias) no alto, em vermelho
+    // Os sinais ruins do histórico (Atrasadas crescendo, Paradas) no alto, em vermelho
     const items = (this.c.sinais ? this.c.sinais() : []).map((s) => ({ o: -1, at: 0, l: { texto: s.texto, detalhe: s.detalhe, tom: "atrasado", tipo: "aviso" } }));
     for (const l of (await this.lists()).filter((x) => !x.hidden && !x.unavailable)) {
       const pending = (await this.items(l)).filter((i) => i.status !== "completed" && String(i.summary).trim() && !this.c.placar.mirrored(l.id, i.uid));

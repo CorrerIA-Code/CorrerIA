@@ -12,12 +12,16 @@ import settings
 from stores import direct as stores_direct, map as map_mod, names, price_test, region
 
 
+MAP_IN_PROMPT = 25
+
+
 def map_txt(cfg, cat_id):
     stores = (cfg.get("_mapa") or {}).get(cat_id) or []
     if not stores:
         return ""
-    items = [f"{l['nome']}" + (f" ({l['endereco']})" if l.get("endereco") else "") + f", {str(l['distancia_km']).replace('.', ',')} km" for l in stores[:25]]
-    return ("Lojas do raio, pelo mapa (são estas que existem perto da casa, com a distância certa): " + "; ".join(items) + ". "
+    items = [f"{l['nome']}" + (f" ({l['endereco']})" if l.get("endereco") else "") + f", {str(l['distancia_km']).replace('.', ',')} km" for l in stores[:MAP_IN_PROMPT]]
+    count = f"as {MAP_IN_PROMPT} mais perto, de {len(stores)}" if len(stores) > MAP_IN_PROMPT else "são estas que existem perto da casa"
+    return (f"Lojas do raio, pelo mapa ({count}, com a distância certa): " + "; ".join(items) + ". "
             "Procure o preço dos itens da lista nessas lojas e use esses nomes. Em \"lojas\", não repita as do mapa: traga só outras do raio que achar.")
 
 

@@ -90,7 +90,7 @@ def insta_validity(token):
     if d.get("expires_at") == 0:
         return " A chave não vence."
     if exp:
-        day = (datetime.fromtimestamp(int(exp), timezone.utc) - timedelta(hours=3)).strftime("%d/%m/%Y")
+        day = dates.br_date(dates.house_day(int(exp)))
         return f" A chave vale até {day}."
     return ""
 
@@ -145,12 +145,12 @@ def insta_posts(handle, cache, force=False):
 
 def flyer_posts(posts):
     """Posts de oferta dos últimos dias, pela legenda: [{id, url, de, imgs, legenda}] (até 3)."""
-    limit = (datetime.now(timezone.utc) - timedelta(days=INSTA_DAYS)).date().isoformat()
+    limit = (datetime.fromisoformat(dates.today_br()) - timedelta(days=INSTA_DAYS)).date().isoformat()
     out = []
     for p in posts:
         if not isinstance(p, dict) or p.get("media_type") not in ("IMAGE", "CAROUSEL_ALBUM"):
             continue
-        ts = str(p.get("timestamp") or "")[:10]
+        ts = dates.day_of(p.get("timestamp"))
         if not ts or ts < limit or not OFFER_CAPTION.search(str(p.get("caption") or "")):
             continue
         if p["media_type"] == "IMAGE":

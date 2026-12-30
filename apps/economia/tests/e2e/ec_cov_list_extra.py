@@ -63,7 +63,7 @@ async def how_much_paid():
         await pg.evaluate("async () => { T.goTo('lista'); T.openPaid(T.itemPaid(T.state.lista[0])); await dorme(40); muda('#paid-price', '7'); el('paid-save').click(); T.PAID = null; await quieto(); await dorme(60); }")
         check(api.bodies("POST api/pago")[-1] == {"desfazer": "p2"}, "fechada no meio, o preço não fica")
         # sem loja nenhuma no bairro: o campo do nome, livre
-        r = await pg.evaluate("""async () => { T.D.categorias = []; T.indexes(); T.openPaid({nome: 'Coisa rara', itens: [{produto: 'Coisa rara', qtd: 1}], n: 1, precos: {}, loja: '', lojas: [], data: T.todaySP(), msg: ''}); await dorme(40);
+        r = await pg.evaluate("""async () => { T.D.categorias = []; T.indexes(); T.openPaid({nome: 'Coisa rara', itens: [{produto: 'Coisa rara', qtd: 1}], n: 1, precos: {}, loja: '', lojas: [], data: T.todayISO(), msg: ''}); await dorme(40);
           const campo = [!!el('paid-stores'), el('paid-other').hidden, document.querySelector('label[for=paid-other]') != null]; muda('#paid-price', '5'); return campo.concat(await aviso(() => el('paid-save').click())); }""")
         check(r[:3] == [False, False, True] and r[3].replace("\xa0", " ") == "Coisa rara: R$ 5,00", f"sem lojas ({r})")
 

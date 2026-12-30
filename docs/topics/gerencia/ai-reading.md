@@ -64,10 +64,11 @@ O GerencIA lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem
 A fatura lida aparece nos **Avisos** do Agora. **Adicionar** grava o que está marcado, e o que ficou desmarcado continua em **Para conferir**. **Ignorar** encerra. Se o PDF tem senha, toque e digite: ela abre também as outras que esperavam. Se a leitura deu erro, tocar lê de novo.
 
 - **Procurar faturas agora** abre os 30 e-mails mais novos de cada conta. O mesmo e-mail não entra duas vezes.
-- **Recebidos** mostra os últimos 5 com PDF. No **⋯** de cada um, **Abrir o PDF** e **E-mails deste remetente**: **Normal**, **É um fixo** (lido sempre, e a despesa vai para o fixo do mês) ou **Nunca**. Vale para o endereço ou para **Todo o** domínio. As regras ficam em **Remetentes**.
+- **Recebidos** mostra os últimos 5 com PDF; o **Ver mais** traz os outros. No **⋯** de cada um, **Abrir o PDF** e **E-mails deste remetente**: **Normal**, **É um fixo** (lido sempre, e a despesa vai para o fixo do mês) ou **Nunca**. Vale para o endereço ou para **Todo o** domínio. As regras ficam em **Remetentes**.
 - **Avisar no celular**, em **Mais › Configurações › Opções › Faturas por e-mail** (vem desligado): quando uma fatura fica pronta para conferir.
 - O Home Assistant avisa um e-mail por vez. Se chegarem dois juntos, o mais antigo pode não aparecer: leia pelo **Ler com IA**.
-- Ficam os últimos 30 e-mails, fora do ZIP do Exportar. Lançada ou ignorada, a cópia do PDF é apagada.
+- A fatura para conferir fica, com o PDF, até você lançar ou ignorar. Depois, a cópia do PDF é apagada.
+- **Quantas resolvidas guardar**, em **Mais › Configurações › Opções › Faturas por e-mail**: quantas das já lançadas e ignoradas ficam na lista, ou **Sem limite**. Nada disso vai no ZIP do Exportar.
 
 ### Compras do cartão pelo aviso do banco
 

@@ -14,7 +14,7 @@ const pad = (n) => String(n).padStart(2, "0");
 export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const PHONE_RE = /^mobile_app_[a-z0-9_]+$/;
 export const DEFAULT_TIME = "08:00";
-const WINDOW_MS = 2 * 3600 * 1000; // sent up to 2 h after the time (the app was off at the time)
+const LATE_MS = 10 * 60 * 1000; // depois disso, o aviso diz que atrasou
 const MAX_LINES = 5;
 const coded = (code, message) => Object.assign(new Error(message), { code });
 
@@ -78,12 +78,13 @@ export function dueToday(lists, items, now = new Date(), whom = undefined, days 
 /** Up to 5 tasks, one per line, then "e mais N". */
 const rows = (xs) => [...xs.slice(0, MAX_LINES).map((t) => `• ${t.summary}${t.time ? ` às ${t.time}` : ""}`), ...(xs.length > MAX_LINES ? [`e mais ${xs.length - MAX_LINES}`] : [])];
 
-/** The text: "Vence hoje" and its tasks; Then the ones of some days from now, in the same alert; the late ones at the end. */
-export function dueText({ today, late, soon = [], days = 0 }) {
+/** delayed: the time it should have gone, when the app was off then. The text: "Vence hoje" and its tasks; Then the ones of some days from now, in the same alert; the late ones at the end. */
+export function dueText({ today, late, soon = [], days = 0 }, delayed = "") {
   const lines = rows(today);
   if (today.length && soon.length) lines.push("", `${days === 1 ? "Amanhã" : `Em ${days} dias`}:`);
   lines.push(...rows(soon));
   if (late) lines.push(late === 1 ? "E 1 atrasado." : `E ${late} atrasados.`);
+  if (delayed) lines.push("", `Este aviso é das ${delayed}. O ResolvIA estava parado nesse horário.`);
   const n = today.length || soon.length;
   const when = today.length ? "hoje" : days === 1 ? "amanhã" : `em ${days} dias`;
   return { title: n === 1 ? `📅 Vence ${when}` : `📅 Vencem ${when}: ${n}`, message: lines.join("\n") };
@@ -162,23 +163,33 @@ export class DueAlert {
     return [...byPhone].map(([target, names]) => ({ target, names, due: dueToday(lists, this.items, now, names, days) }));
   }
 
-  /** Every minute: at the time (up to 2 h after), once a day, to each person what is due today for them. */
+  /**
+   * Every minute: at the time, once a day, to each person what is due today for them. The app was off (or without Home Assistant) at the time: it
+   * goes when it is back, still on that day, and says so; the days it was off are not made up for. Turned on or moved to a time well gone, it
+   * starts tomorrow.
+   */
   async tick(now = new Date()) {
     const s = alertSettings(this.store.prefs.app);
-    if (!s.on || !this.ha.ready) return false;
     const [h, m] = s.time.split(":").map(Number);
     const at = new Date(now);
     at.setHours(h, m, 0, 0);
-    if (now < at || now - at > WINDOW_MS) return false;
     const day = toIsoDay(now);
-    if (this.store.alertSent("prazos") === day) return false;
+    const key = s.on ? s.time : "";
+    const last = this.last;
+    this.last = { when: now, key };
+    if (!s.on || now < at || this.store.alertSent("prazos") === day) return false;
+    if (last && last.key !== key && last.when >= at && now - at > LATE_MS) {
+      this.store.markAlert("prazos", day);
+      return false;
+    }
+    if (!this.ha.ready) return false;
     // just started: the items of the lists aren't here yet (tried again in a minute)
     if (!this.items.size) return false;
     this.store.markAlert("prazos", day);
     let sent = false;
     for (const { target, due } of await this.perPhone(now)) {
       if (!due.today.length && !due.soon.length) continue;
-      await this.send([target], dueText(due), "resolvia-prazos");
+      await this.send([target], dueText(due, now - at > LATE_MS ? s.time : ""), "resolvia-prazos");
       sent = true;
     }
     return sent;

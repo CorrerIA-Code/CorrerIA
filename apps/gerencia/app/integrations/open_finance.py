@@ -54,8 +54,8 @@ def bank_statement_arrived(bank, account, rows):
                 is_waiting.remove(is_equal)
             elif x["id_banco"] not in is_ready:
                 enter_all.append(x)
-        it = next((y for y in e["itens"] if y.get("origem") == "banco" and y.get("conta_banco") == account["id"] and y["estado"] == "conferir"), None)
-        enter_all = enter_all[:card_purchases.PURCHASES_MAX - len(it["resultado"]["lancamentos"] if it else ())]
+        it = next((y for y in e["itens"] if y.get("origem") == "banco" and y.get("conta_banco") == account["id"] and y["estado"] == "conferir"
+                   and len(y["resultado"]["lancamentos"]) + len(enter_all) <= card_purchases.PURCHASES_MAX), None)
         if enter_all:
             if it:
                 e["itens"].remove(it)
@@ -65,9 +65,7 @@ def bank_statement_arrived(bank, account, rows):
             it.update(data=settings.now_iso(), recebido_em=settings.now_iso(), assunto=account["nome"] + (f" final {account['final']}" if account["final"] else ""))
             it["resultado"]["lancamentos"] += enter_all
             e["itens"].insert(0, it)
-            for stale in e["itens"][bill_emails.EMAILS_MAX:]:
-                bill_emails._email_delete_pdf(stale["id"])
-            e["itens"] = e["itens"][:bill_emails.EMAILS_MAX]
+            bill_emails.keep_latest(e)
             bill_emails._write_emails(e)
     return is_ready | {x["id_banco"] for x in enter_all}
 

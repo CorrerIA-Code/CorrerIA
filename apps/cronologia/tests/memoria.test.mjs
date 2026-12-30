@@ -76,6 +76,8 @@ describe("Memoria", () => {
     assert.equal(f.mock.callCount(), 2, "2: the same as without");
     await m.agora({ proximos: 99 });
     assert.match(f.mock.calls[2].arguments[0], /proximos=12&blocos=1$/);
+    many.blocos = Array.from({ length: 150 }, (_, i) => ({ bloco: `Bloco ${i}`, bloco_id: `bloco${i}` }));
+    assert.equal((await m.agora({ proximos: 7 })).blocos.length, 150, "every block of the house, to choose from");
   });
   it("without a person: no query", async () => {
     writeInfo(INFO);

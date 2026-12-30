@@ -1006,7 +1006,7 @@ describe("Store: the deadlines of the app (2.58.0, the lists that take no date)"
 
 describe("Store: the notes of the app (2.166.0, the lists that take no notes)", () => {
   it("by the name of the task; a rename takes them along; a task gone loses them (the done ones keep theirs); checked on loading", async () => {
-    const { cleanNote, MAX_NOTE, MAX_NOTE_COUNT } = await import("../rootfs/app/data/store.js");
+    const { cleanNote, MAX_NOTE } = await import("../rootfs/app/data/store.js");
     assert.equal(cleanNote("  Duas\r\ncartelas  "), "Duas\ncartelas");
     assert.equal(cleanNote("   "), null);
     assert.equal(cleanNote(null), null);
@@ -1035,10 +1035,15 @@ describe("Store: the notes of the app (2.166.0, the lists that take no notes)", 
     assert.deepEqual(store.notas, {}, "the last one gone: the list goes too");
     assert.throws(() => store.setNote("light.x", "Sabão", "x"), /to-do/);
     assert.throws(() => store.setNote(L, "  ", "x"), /name/);
-    // the list full: a new one doesn't go in, the ones there still change
-    store.data.notas = { [L]: Object.fromEntries(Array.from({ length: MAX_NOTE_COUNT }, (_, i) => [`t${i}`, "x"])) };
-    assert.equal(store.setNote(L, "Nova", "y"), null);
+    // uma lista de muitos anos: a observação nova entra, e nenhuma se perde ao abrir de novo
+    store.data.notas = { [L]: Object.fromEntries(Array.from({ length: 6000 }, (_, i) => [`t${i}`, "x"])) };
+    assert.equal(store.setNote(L, "Nova", "y"), "y");
     assert.equal(store.setNote(L, "t1", "z"), "z");
+    const again = normalize(JSON.parse(JSON.stringify(store.data)));
+    assert.deepEqual([Object.keys(again.notas[L]).length, again.notas[L].nova], [6001, "y"]);
+    const many = (value) => ({ [L]: Object.fromEntries(Array.from({ length: 6000 }, (_, i) => [`t${i}`, value])) });
+    const kept = normalize({ dues: many("2026-12-01"), dues_feitas: many("2026-12-01"), quem: many("Ana"), tempos: many(5) });
+    for (const field of ["dues", "dues_feitas", "quem", "tempos"]) assert.equal(Object.keys(kept[field][L]).length, 6000, field);
     assert.deepEqual(
       normalize({ notas: { [L]: { "Sabão  em pó": " O de coco ", x: "  ", y: 3, z: {} }, "light.x": { a: "b" }, "todo.z": "x" } }).notas,
       { [L]: { "sabao em po": "O de coco", y: "3" } },

@@ -25,7 +25,8 @@ def _tool_list(a, cfg, of):
     missing = restock.left_to_buy(cfg)
     if not items:
         return "A lista de compras está vazia."
-    rows = [f"Lista de compras ({len(items)} itens)." + (f" Preços da última busca, de {dates.br_date(generated[:10])}." if dates.data_ok(str(generated or "")[:10]) else "")]
+    searched = dates.day_of(generated)
+    rows = [f"Lista de compras ({len(items)} itens)." + (f" Preços da última busca, de {dates.br_date(searched)}." if searched else "")]
     # Com as listas prontas ligadas, em qual lista está cada item (sempre há uma lista padrão)
     ready = {x["id"]: str(x["nome"]) for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")} \
         if (cfg.get("opcoes") or {}).get("listas") is True else None

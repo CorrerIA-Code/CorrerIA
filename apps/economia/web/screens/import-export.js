@@ -55,7 +55,6 @@ function matters(datum){
   d.listas.forEach(function(l){
     var fromHere = state.listas.filter(function(x){ return norm(x.nome) === norm(l.nome); })[0];
     if (!fromHere){
-      if (state.listas.length >= 20) return;
       fromHere = Object.assign({}, l, {id:listObj(l.id) ? listId(l.nome) : l.id});
       if (!noLists) delete fromHere.padrao;  // a padrão é a da casa
       state.listas.push(fromHere);

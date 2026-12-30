@@ -17,7 +17,7 @@ from search import direct as search_direct, results, silent_stores
 from services import shopping_list
 import settings
 import state
-from stores import catalog, direct as stores_direct, names, price_test
+from stores import catalog, direct as stores_direct, names, price_test, turns
 from shared import robots
 
 # A página de ofertas do site, lida sem IA. Muita farmácia pequena tem uma página com os produtos e os preços no próprio HTML, sem sitemap
@@ -254,8 +254,9 @@ def site_offers(site, info, force=False):
 
 SITE_SEARCHES = ["/pesquisa?terms={}", "/busca?q={}", "/search?q={}", "/busca?termo={}", "/pesquisa?q={}", "/busca/{}",
                "/catalogsearch/result/?q={}", "/search?type=product&q={}", "/{}?_q={}&map=ft"]
-MAX_SEARCH_SITES = 6
-SITE_SEARCH_ITEMS = 15
+MAX_SEARCH_SITES = 6  # vezes SITE_SEARCH_ITEMS, quantas buscas em sites de loja cabem numa busca de ofertas; o resto vai na frente na próxima
+SITE_SEARCH_ITEMS = 15  # por loja
+MAX_OFFER_PAGES = 8  # páginas de ofertas abertas numa busca
 
 
 def site_search(origin, info, search_term, force=False):
@@ -312,14 +313,17 @@ def site_searches():
 
 def search_sites(cfg, items=None, cats=None):
     """Itens da lista pela busca do próprio site das lojas onde ela funcionou no teste. Devolve [(categoria, parcial)]."""
-    name_list = (items or shopping_list.list_names(cfg))[:SITE_SEARCH_ITEMS]
+    every_item = items or shopping_list.list_names(cfg)
     memo = data_files.read_json(stores_direct.SITE_STORES, {}) or {}
     near, mkts = search_prompts.nearby_stores_cat(cfg), search_prompts.marked_mkts(cfg)
-    out = []
+    out, turn = [], turns.Round("busca", SITE_SEARCH_ITEMS, SITE_SEARCH_ITEMS * MAX_SEARCH_SITES)
     # A loja online que o Testar agora achou com busca no site, só com ela marcada
-    for origin, m in [(o, m) for o, m in memo.items() if m.get("busca") and m.get("nome") and not (m.get("marketplace") and names.mkt_id(m["nome"]) not in mkts)][:MAX_SEARCH_SITES]:
+    for origin, m in turn.stores([(o, m) for o, m in memo.items() if m.get("busca") and m.get("nome") and not (m.get("marketplace") and names.mkt_id(m["nome"]) not in mkts)]):
         cat_id = "online" if m.get("marketplace") else search_prompts.store_category(m["nome"], near)  # fora do raio: loja que entrega
         if cats and cat_id not in cats:
+            continue
+        name_list = turn.items(origin, m["nome"], every_item)
+        if not name_list:
             continue
         state.SEARCH["etapa"] = "busca do site · " + m["nome"]
         raw_list, errors, answered = [], 0, False
@@ -337,6 +341,7 @@ def search_sites(cfg, items=None, cats=None):
                 errors += silent_stores._error_weight(e)
                 continue
             silent_stores._queried(name, m["nome"], True)
+            turn.done(origin, [name])
             errors, answered = 0, True
             time.sleep(0.4)  # devagar, para não pesar no site da loja
             cands = [{"nome": o["produto"], "preco": o["preco"], "de": o.get("preco_normal"), "tam": size.name_size(o["produto"]),
@@ -351,39 +356,48 @@ def search_sites(cfg, items=None, cats=None):
             stores_b = [] if cat_id == "online" else [{"rede": m["nome"], "site": origin, "fontes": ["Site"]}]
             out.append(results.normalize(cat_id, {"lojas": stores_b, "cupons": [], "ofertas": [], "lista": raw_list, "_via": "site"},
                                   dict(cfg, lista=[{"produto": x} for x in name_list])))
+    turn.save(memo, shopping_list.list_names(cfg))
     return out
+
+
+def _is_page_fresh(url):
+    """A página lida nas últimas 12 horas sai do que está guardado, sem abrir o site."""
+    kept = (data_files.read_json(OFFER_PAGES, {}) or {}).get(url) or {}
+    return kept.get("em", "") >= (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat(timespec="seconds") and not page_browser.is_stale(kept)
 
 
 def search_offer_pages(cfg, cats, already, items=None):
     """Lojas cuja página do site mostra os preços (achadas no teste do Encontrar lojas): itens da lista e ofertas, sem IA."""
     sources = data_files.read_json(price_test.PROBE_FILE, {}) or {}
     memo = data_files.read_json(stores_direct.SITE_STORES, {}) or {}
-    name_list = (items or shopping_list.list_names(cfg))[:40]
+    name_list = items or shopping_list.list_names(cfg)
     skip = {text.norm(n) for v in already.values() for n in v}
-    out, n = [], 0
-    for cat_id, by in sources.items():
-        if cats and cat_id not in cats:
+    out, turn, opened = [], turns.Round("paginas", len(name_list), float("inf")), 0  # a página é uma só: serve à lista inteira
+    pages = [(st["url"], (cat_id, k, st)) for cat_id, by in sources.items() if not cats or cat_id in cats for k, st in (by or {}).items()
+             if isinstance(st, dict) and st.get("como") == "ofertas_site" and text.url_ok(st.get("url")) and k not in skip]
+    for url, (cat_id, k, st) in turn.stores(pages):
+        name = st.get("nome") or k
+        opened += not _is_page_fresh(url)
+        if opened > MAX_OFFER_PAGES:
+            silent_stores.leave_for_next(name)
             continue
-        for k, st in (by or {}).items():
-            if not isinstance(st, dict) or st.get("como") != "ofertas_site" or not text.url_ok(st.get("url")) or k in skip or n >= 8:
-                continue
-            n += 1
-            name, url = st.get("nome") or k, st["url"]
-            state.SEARCH["etapa"] = "ofertas do site · " + name
-            try:
-                ofs, _ = site_offers(url, memo.get(stores_direct.source_of(url)) or {})
-            except Exception as e:  # noqa: BLE001
-                settings.log(f"ofertas do site de {name}: {e}")
-                silent_stores._went_mute(name, whole=True)
-                continue
-            if not ofs:
-                continue
-            item_list = weekly.prices_by_offer(ofs, name_list, set())
-            brand = lambda x: dict(x, rede=name, fonte=x.get("fonte") or url)  # noqa: E731
-            raw = {"_via": "site", "cupons": [],
-                     "lojas": [{"rede": name, "endereco": None, "distancia_km": None, "fontes": ["Site"]}],
-                     "ofertas": [dict(o, rede=name, preco_oferta=o["preco"], fonte=o.get("link") or url, encarte=True) for o in ofs[:20]],
-                     "lista": [dict(it, precos=[brand(x) for x in it["precos"]], tamanhos=[brand(x) for x in it["tamanhos"]]) for it in item_list]}
-            out.append(results.normalize(cat_id, raw, dict(cfg, lista=[{"produto": x} for x in name_list])))
-            settings.log(f"ofertas do site de {name}: {len(ofs)} produto(s) na página, {len(item_list)} item(ns) da lista")
+        turn.done(url, [])
+        state.SEARCH["etapa"] = "ofertas do site · " + name
+        try:
+            ofs, _ = site_offers(url, memo.get(stores_direct.source_of(url)) or {})
+        except Exception as e:  # noqa: BLE001
+            settings.log(f"ofertas do site de {name}: {e}")
+            silent_stores._went_mute(name, whole=True)
+            continue
+        if not ofs:
+            continue
+        item_list = weekly.prices_by_offer(ofs, name_list, set())
+        brand = lambda x: dict(x, rede=name, fonte=x.get("fonte") or url)  # noqa: E731
+        raw = {"_via": "site", "cupons": [],
+                 "lojas": [{"rede": name, "endereco": None, "distancia_km": None, "fontes": ["Site"]}],
+                 "ofertas": [dict(o, rede=name, preco_oferta=o["preco"], fonte=o.get("link") or url, encarte=True) for o in ofs[:20]],
+                 "lista": [dict(it, precos=[brand(x) for x in it["precos"]], tamanhos=[brand(x) for x in it["tamanhos"]]) for it in item_list]}
+        out.append(results.normalize(cat_id, raw, dict(cfg, lista=[{"produto": x} for x in name_list])))
+        settings.log(f"ofertas do site de {name}: {len(ofs)} produto(s) na página, {len(item_list)} item(ns) da lista")
+    turn.save({st.get("url") for by in sources.values() for st in (by or {}).values() if isinstance(st, dict)}, [])
     return out

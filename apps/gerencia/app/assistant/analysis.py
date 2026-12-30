@@ -9,6 +9,7 @@ from services import hourly_salary
 from services import cash_or_installments
 from integrations import shared_data
 from services import due_notices
+from services import overdue
 from assistant import definitions_gerencia as definitions
 from assistant import values_gerencia as values
 from assistant import investments
@@ -181,16 +182,18 @@ SIGNAL_KIND = {"renda": "aviso", "sobra": "saldo", "cartao": "aviso"}  # O ícon
 
 
 def now_text(d, today, notices=(), signals=()):
-    """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total}. As contas atrasadas, as de
-    hoje e as dos próximos dias (as do integracao.listar, as mesmas do CronologIA) e os avisos do Início."""
+    """O que vale agora, para o Agora do CorrerIA: {linhas: [{texto, detalhe?, tom?: atrasado|hoje}], total}. As contas atrasadas (uma linha
+    por nome), as de hoje e as dos próximos dias (as da list_items, as mesmas do CronologIA) e os avisos do Início."""
     items = []
-    for c in shared_data.list_items(d, today, today + timedelta(days=NOW_DAYS), today)["contas"]:
-        if c["pago"]:
+    bills = [c for c in shared_data.list_items(d, today, today + timedelta(days=NOW_DAYS), today)["contas"] if not c["pago"]]
+    for g in overdue.by_name([c for c in bills if c["atrasada"]]):
+        times, day = ("atrasada", "venceu") if g["vezes"] == 1 else (f"{g['vezes']} atrasadas", "desde")
+        items.append((0, g["desde"], {"texto": g["descricao"], "detalhe": f"{times} · {values._brl(g['valor'])} · {day} {overdue.since_text(g['desde'], today)}", "tom": "atrasado", "tipo": "conta"}))
+    for c in bills:
+        if c["atrasada"]:
             continue
         v, value = date.fromisoformat(c["vencimento"]), values._brl(c["valor"])
-        if c.get("atrasada"):
-            items.append((0, c["vencimento"], {"texto": c["descricao"], "detalhe": f"atrasada · {value} · venceu {values._dm(c['vencimento'])[:5]}", "tom": "atrasado", "tipo": "conta"}))
-        elif v == today:
+        if v == today:
             items.append((1, c["vencimento"], {"texto": c["descricao"], "detalhe": f"vence hoje · {value}", "tom": "hoje", "tipo": "conta"}))
         else:
             items.append((3, c["vencimento"], {"texto": c["descricao"], "detalhe": f"vence {'amanhã' if v == today + timedelta(days=1) else values._dm(c['vencimento'])[:5]} · {value}", "tipo": "conta"}))

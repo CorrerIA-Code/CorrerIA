@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "./_source.mjs";
 import path from "node:path";
-import { AI, matchExact, matchList, cleanItems, cleanItemsWithLists, cleanSuggestItems, suggestInstructions, parseSuggestions, stripNumbers, attachmentSuggestions } from "../rootfs/app/ai/ai.js";
+import { AI, textParts, matchExact, matchList, cleanItems, cleanItemsWithLists, cleanSuggestItems, suggestInstructions, parseSuggestions, stripNumbers, attachmentSuggestions } from "../rootfs/app/ai/ai.js";
 import { tmpDir, fakeLog, local, flushPromises } from "./_helpers.mjs";
 
 const LISTS = [
@@ -118,11 +118,11 @@ describe("cleanItems", () => {
     for (const v of [null, undefined, 5, {}, { items: "x" }]) assert.deepEqual(cleanItems(v), []);
   });
 
-  it("limits each item to 255 characters and the answer to 150 items", () => {
+  it("limits each item to 255 characters, and takes every item of the answer", () => {
     assert.equal(cleanItems(["x".repeat(400)])[0].length, 255);
     const many = cleanItems(Array.from({ length: 200 }, (_, i) => `item ${i}`));
-    assert.equal(many.length, 150);
-    assert.equal(many[149], "Item 149");
+    assert.equal(many.length, 200);
+    assert.equal(many[199], "Item 199");
   });
 });
 
@@ -183,12 +183,12 @@ describe("cleanItemsWithLists", () => {
     for (const v of [null, undefined, 3, { listas: ["Casa"] }]) assert.deepEqual(cleanItemsWithLists(v, LISTS, ROOMS, EQUIPS), { items: [], lists: [], rooms: [], equips: [] });
   });
 
-  it("stops at 150 items, with as many answers", () => {
-    const items = Array.from({ length: 160 }, (_, i) => `Item ${i}`);
+  it("takes every item, with as many answers", () => {
+    const items = Array.from({ length: 260 }, (_, i) => `Item ${i}`);
     const out = cleanItemsWithLists({ items, listas: items.map(() => "Casa") }, LISTS);
-    assert.equal(out.items.length, 150);
-    assert.equal(out.lists.length, 150);
-    assert.equal(out.rooms.length, 150);
+    assert.equal(out.items.length, 260);
+    assert.equal(out.lists.length, 260);
+    assert.equal(out.rooms.length, 260);
   });
 });
 
@@ -246,8 +246,8 @@ describe("cleanSuggestItems", () => {
     assert.equal(cleanSuggestItems([{ ...ok, dias: 2.6 }])[0].dias, 3);
   });
 
-  it("takes at most 150 items", () => {
-    assert.equal(cleanSuggestItems(Array.from({ length: 200 }, (_, n) => ({ ...ok, key: `todo.casa|u${n}` }))).length, 150);
+  it("takes every item", () => {
+    assert.equal(cleanSuggestItems(Array.from({ length: 200 }, (_, n) => ({ ...ok, key: `todo.casa|u${n}` }))).length, 200);
   });
 });
 
@@ -506,7 +506,7 @@ describe("AI.extract: what is asked", () => {
     assert.doesNotMatch(d.instructions, /Quando nenhuma combinar/);
   });
 
-  it("cleans what the app sends: valid lists (max 20), rooms (max 60), equipment (max 300), text up to 20000", async () => {
+  it("cleans what the app sends: only the valid lists, rooms and equipment, and the whole text", async () => {
     const { ai, ha } = newAI();
     const lists = [{ id: "light.x", name: "Luz" }, { id: "todo.ok", name: "N".repeat(100) }, { id: "todo.noname" }, null, ...Array.from({ length: 30 }, (_, i) => ({ id: `todo.l${i}`, name: `L${i}` }))];
     const rooms = [{ id: 5, name: "x" }, { id: "r0", name: "" }, ...Array.from({ length: 70 }, (_, i) => ({ id: `r${i + 1}`, name: `Cômodo ${i + 1}${"!".repeat(70)}` }))];
@@ -515,14 +515,50 @@ describe("AI.extract: what is asked", () => {
     const { structure: s, instructions: p } = serviceCall(ha).service_data;
     const names = (desc) => desc.split("um destes: ")[1].split(/\. (Na dúvida|Use)/)[0].replace(/\.$/, "").split("; ");
     const listNames = names(s.listas.description);
-    assert.equal(listNames.length, 20);
+    assert.equal(listNames.length, 31);
     assert.equal(listNames[0], "N".repeat(80));
     assert.ok(!listNames.includes("Luz"));
     const roomNames = names(s.comodos.description);
-    assert.equal(roomNames.length, 60);
+    assert.equal(roomNames.length, 70);
     assert.ok(roomNames.every((n) => n.length <= 60));
-    assert.equal(names(s.equipamentos.description).length, 300);
-    assert.equal(p.split('"""')[1].trim().length, 20000);
+    assert.equal(names(s.equipamentos.description).length, 320);
+    const sent = ha.calls.filter((c) => c.type === "call_service").map((c) => c.service_data.instructions.split('"""')[1].trim());
+    assert.equal(p, serviceCall(ha).service_data.instructions);
+    assert.deepEqual([sent.length > 1, sent.join("").length], [true, 25000], "a long text goes in parts, and nothing is left out");
+  });
+
+  it("a list of 300 lines: read in parts to the end, each item once, with the list of each one", async () => {
+    const lines = Array.from({ length: 300 }, (_, i) => `coisa ${i}`);
+    const { ai, ha } = newAI({ answer: (m) => {
+      const got = m.instructions.split('"""')[1].trim().split("\n");
+      return { items: [...got, "coisa 0"], listas: [...got, "coisa 0"].map((x) => (x.endsWith("7") ? "Mercado" : "Casa")) };
+    } });
+    const out = await ai.extract({ text: lines.join("\n"), lists: LISTS });
+    assert.equal(ha.calls.filter((c) => c.type === "call_service").length, 3);
+    assert.deepEqual([out.items.length, out.lists.length, out.items.at(-1), "resto" in out], [300, 300, "Coisa 299", false]);
+    assert.equal(new Set(out.lists).size, 2);
+  });
+
+  it("a part that fails: what was read comes with the text still to read; the first one failing is an error", async () => {
+    let n = 0;
+    const { ai } = newAI({ answer: (m) => {
+      if (++n === 2) throw new Error("overloaded");
+      return { items: m.instructions.split('"""')[1].trim().split("\n") };
+    } });
+    const out = await ai.extract({ text: Array.from({ length: 300 }, (_, i) => `coisa ${i}`).join("\n") });
+    assert.equal(out.items.length, 120);
+    assert.deepEqual([out.resto.split("\n")[0], out.resto.split("\n").at(-1)], ["coisa 120", "coisa 299"]);
+    n = 1;
+    await assert.rejects(ai.extract({ text: "leite" }));
+  });
+
+  it("textParts: by the lines; one long line, at a comma or a space", () => {
+    assert.deepEqual(textParts("leite\npão"), ["leite\npão"]);
+    const row = Array.from({ length: 4000 }, (_, i) => `item ${i}`).join(", ");
+    const parts = textParts(row);
+    assert.ok(parts.length > 2 && parts.every((p) => p.length <= 12000));
+    assert.deepEqual(parts.flatMap((p) => p.split(",").map((x) => x.trim()).filter(Boolean)).length, 4000);
+    assert.equal(textParts("y".repeat(30000)).join("").length, 30000);
   });
 
   it("only lists with more than one option get the listas field", async () => {
@@ -674,6 +710,14 @@ describe("AI.suggest", () => {
     prompts = fake.calls.filter((c) => c.type === "call_service").map((c) => c.service_data.instructions);
     for (const p of prompts) assert.match(p, /serviço externo: Eletricista/);
     assert.equal(newAI().ai.external(), true, "on unless said otherwise");
+  });
+
+  it("more tasks than fit in a request: the AI picks from each part, then among the ones it picked", async () => {
+    const { ai, ha } = newAI({ answer: (m) => ({ items: [/Tarefa 799 /.test(m.instructions) ? `${m.instructions.match(/(\d+) \| Casa \| Tarefa 799 /)[1]} | a mais velha` : "1 | rápida"] }) });
+    const many = Array.from({ length: 800 }, (_, i) => ({ key: `todo.casa|u${i}`, lista: "Casa", texto: `Tarefa ${i} de casa`, dias: i }));
+    const out = await ai.suggest(many);
+    assert.deepEqual(out.picks, [{ key: "todo.casa|u799", motivo: "A mais velha" }], "a de número 800 também é olhada");
+    assert.equal(ha.calls.filter((c) => c.type === "call_service").length, 4);
   });
 
   it("does nothing without items", async () => {

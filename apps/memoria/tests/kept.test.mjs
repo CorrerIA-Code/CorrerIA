@@ -86,17 +86,18 @@ describe("Apagados", () => {
     assert.equal(store.banco.ler(DELETED_ONES).itens.length, 0);
   });
 
-  it("os limites da casa: 200 blocos e 20 mil folhas", () => {
+  it("uma casa cheia: a folha e o bloco apagados voltam", () => {
     const { store } = opens();
     const block = store.saveBlock({ name: "Festa" });
     const sheet = store.savePage({ block: block.id, text: "Bolo" });
     store.deletePage(sheet.id);
     const manyList = Array.from({ length: 20000 - store.data.pages.length }, (_, i) => ({ id: `cheia${i}`, block: block.id, text: "x", times: [], created: 1, updated: 1 }));
     store.data.pages.push(...manyList);
-    assert.deepEqual(says(() => store.restaurar(sheet.id)), ["limite", "Você já tem 20 mil folhas, o máximo. Apague uma para criar outra."]);
+    assert.equal(store.restaurar(sheet.id).pages[0].text, "Bolo");
+    store.data.pages = store.data.pages.filter((p) => !p.id.startsWith("cheia"));
     store.deleteBlock(block.id);
     while (store.data.blocks.length < 200) store.saveBlock({ name: "Cheio" });
-    assert.deepEqual(says(() => store.restaurar(block.id)), ["limite", "Você já tem 200 blocos, o máximo. Apague um para criar outro."]);
+    assert.equal(store.restaurar(block.id).block.name, "Festa");
   });
 
   it("importar e restaurar não mexem na lista; o Começar do zero a esvazia", () => {

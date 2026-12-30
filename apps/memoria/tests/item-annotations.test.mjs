@@ -41,6 +41,8 @@ test("1.89.0: anotacoesDoItem leva o papel do bloco e a Letra de mão, como os t
   const d = (paper, app) => ({ app, blocks: [{ id: "b", name: "B", paper, equips: ["x"], updated: 1 }], pages: [] });
   assert.deepEqual(["liso", "quadriculado", "pontilhado", "pautado"].map((p) => itemAnnotations(d(p), "x")[0].papel), ["liso", "quadriculado", "pontilhado", "pautado"]);
   assert.equal(itemAnnotations(d(undefined), "x")[0].papel, "pautado", "sem papel escolhido, o pautado de sempre");
+  const car = { blocks: Array.from({ length: 40 }, (_, i) => ({ id: `b${i}`, name: `Revisão ${i}`, equips: ["carro"] })), pages: [] };
+  assert.equal(itemAnnotations(car, "carro").length, 40, "todas as anotações do carro");
   assert.equal(itemAnnotations(d("papiro"), "x")[0].papel, "pautado", "um que não existe, também");
   assert.equal(itemAnnotations(d("liso"), "x")[0].letra, "mao", "a Letra de mão de início");
   assert.equal(itemAnnotations(d("liso", { hand: false }), "x")[0].letra, "normal");

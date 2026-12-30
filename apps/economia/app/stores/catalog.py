@@ -18,7 +18,7 @@ from search import direct as search_direct, results, silent_stores
 from services import shopping_list
 import settings
 import state
-from stores import direct as stores_direct, names, offers_page
+from stores import direct as stores_direct, names, offers_page, turns
 import contextlib
 from shared import published_price, robots
 
@@ -26,7 +26,8 @@ from shared import published_price, robots
 # é baixada uma vez por dia, os itens da lista são achados pelo nome, e o preço é lido na página de cada um (dados schema.org), sem IA. É o
 # preço padrão do site.
 CATALOGS = os.path.join(settings.DATA, "catalogos")
-MAX_CATALOGS = 6
+MAX_CATALOGS = 6  # quantas listas de produtos se baixam numa busca; as outras lojas vão na frente na próxima
+CATALOG_ITEMS = 40  # por loja: cada item abre até ITEM_PAGES páginas dela
 ITEM_PAGES = 2
 
 
@@ -34,12 +35,16 @@ def catalog_file(origin):
     return os.path.join(CATALOGS, text.slug(origin.split("://", 1)[-1], 60) + ".json")
 
 
+def _is_fresh(c):
+    """A lista de produtos guardada é de hoje ou de ontem: a loja não é incomodada de novo."""
+    return "urls" in c and c.get("em", "") >= (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(timespec="seconds")
+
+
 def download_catalog(origin, info):
     """Endereços das páginas de produto que a loja publica no sitemap. Baixa de novo uma vez por dia."""
     file = catalog_file(origin)
     c = data_files.read_json(file, {}) or {}
-    yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(timespec="seconds")
-    if c.get("em", "") >= yesterday and "urls" in c:
+    if _is_fresh(c):
         return c
     rule_list = info.get("regras") or []
     queue = list(info.get("sitemaps") or []) or [origin + "/sitemap.xml"]
@@ -180,16 +185,21 @@ def _allowed_product(m, u):
 
 def search_catalogs(cfg, items=None, cats=None):
     """Preço dos itens da lista nas lojas que só deixam abrir as páginas de produto. Devolve [(categoria, parcial)]."""
-    name_list = (items or shopping_list.list_names(cfg))[:40]
+    every_item = items or shopping_list.list_names(cfg)
     memo = data_files.read_json(stores_direct.SITE_STORES, {}) or {}
     near = search_prompts.nearby_stores_cat(cfg)
     stores = [(o, m) for o, m in memo.items() if m.get("nome") and m.get("paginas") and not (m.get("vtex") and m.get("permite"))
              and not m.get("marketplace") and not names.is_marketplace(m["nome"])]  # o sitemap de marketplace tem milhões de páginas
-    out = []
-    for origin, m in stores[:MAX_CATALOGS]:
+    out, turn, downloads = [], turns.Round("produtos", CATALOG_ITEMS, CATALOG_ITEMS * MAX_CATALOGS), 0
+    for origin, m in turn.stores(stores):
         cat_id = search_prompts.store_category(m["nome"], near)  # fora do raio: mercado que entrega
         if cats and cat_id not in cats:
             continue
+        downloads += not _is_fresh(data_files.read_json(catalog_file(origin), {}) or {})
+        if downloads > MAX_CATALOGS or turn.left <= 0:
+            silent_stores.leave_for_next(m["nome"])
+            continue
+        turn.done(origin, [])
         state.SEARCH["etapa"] = "lista de produtos · " + m["nome"]
         try:
             cat = download_catalog(origin, m)
@@ -199,6 +209,7 @@ def search_catalogs(cfg, items=None, cats=None):
             continue
         if not cat.get("urls"):
             continue
+        name_list = turn.items(origin, m["nome"], every_item)
         state.SEARCH["etapa"] = "preços no site · " + m["nome"]
         raw_list, n, errors = [], 0, 0
         for name in name_list:
@@ -221,6 +232,8 @@ def search_catalogs(cfg, items=None, cats=None):
                 short = (r["marca"] + " " + search_prompts.fmt_base({"quantidade": extent[0], "unidade": extent[1]})) if r.get("marca") and extent else pn[:60]
                 cands.append({"nome": pn, "curto": short, "preco": r["preco"], "de": None, "tam": extent, "link": u})
             silent_stores._queried(name, m["nome"], not is_muted)
+            if not is_muted:
+                turn.done(origin, [name])
             if cands:
                 n += 1
                 ent, _ = search_direct.build_item(name, {m["nome"]: cands}, shipping="carrinho" if cat_id == "online" else None)
@@ -234,4 +247,5 @@ def search_catalogs(cfg, items=None, cats=None):
             stores_b = [] if cat_id == "online" else [{"rede": m["nome"], "site": origin, "fontes": ["Site"]}]
             out.append(results.normalize(cat_id, {"lojas": stores_b, "cupons": [], "ofertas": [], "lista": raw_list, "_via": "site"},
                                   dict(cfg, lista=[{"produto": x} for x in name_list])))
+    turn.save(memo, shopping_list.list_names(cfg))
     return out

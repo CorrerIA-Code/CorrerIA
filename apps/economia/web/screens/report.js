@@ -4,7 +4,7 @@ import { $, arr, brl } from "../core/boot.js";
 import { DATA } from "../core/save.js";
 import { CARDS, state, ui } from "../core/state.js";
 import { cssColor, saveUI } from "../core/theme.js";
-import { brDate, todaySP } from "../helpers/format.js";
+import { brDate, todayISO } from "../helpers/format.js";
 import { draw, html, chunks } from "../shared/lit.js";
 import { svgOver } from "./about.js";
 import { GR, ALL_HIDDEN, blockGr, orderButton, cardsToShow, screenCards, icGr } from "./charts.js";
@@ -27,7 +27,7 @@ export function renderReport(){
   putPdf(DATA.nao_abriu ? '' : pdf);  // Sem os dados, não há o que baixar (como o Exportar)
   if (!GR) return;
   if (GR.erro){ draw(noResponse(GR.erro, 'graficos'), $('report-body')); return; }
-  var n = arr(GR.itens).length, d = GR.em || todaySP();
+  var n = arr(GR.itens).length, d = GR.em || todayISO();
   var hdr = html`<header class="report-header"><span class="report-ic">${APP_ICON}</span><div><p class="report-app">Econom<span>IA</span> <small>· compras</small></p><h2
     class="report-heading">Relatório</h2><p class="report-meta">${n}${n === 1 ? ' item' : ' itens'} na lista · ${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}</p></div></header>`;
   var nums = arr(GR.resumo).length ? html`<div class="g-nums">${GR.resumo.map(function(x){ return html`<div class="fact g-num s-${x.sinal}"><span class="fact-ic" aria-hidden="true">${icGr(x.ic)}</span><span class="k">${x.nome}</span><b class="v">${x.valor}</b>${x.sub ? html`<span class="s">${x.sub}</span>` : ''}</div>`; })}</div>` : '';

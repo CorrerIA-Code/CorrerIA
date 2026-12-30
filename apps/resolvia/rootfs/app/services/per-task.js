@@ -3,7 +3,11 @@
 import { cleanByTask, withTask } from "../data/by-task.js";
 
 export const TIME_MAX = 600; // minutos
-export const STOP_POINT = 30; // dias na lista: as mesmas paradas dos Gráficos
+export const STALE_DAYS = 30; // Parada depois de: de início; cada casa escolhe nas Opções
+export const STALE_RANGE = [2, 3650];
+export const staleOk = (n) => (Number.isInteger(n) && n >= STALE_RANGE[0] && n <= STALE_RANGE[1] ? n : null);
+/** Depois de quantos dias na lista uma tarefa está parada, nesta casa (as opções do app). */
+export const staleAfter = (app) => staleOk(app && app.paradas_dias) || STALE_DAYS;
 export const AGAIN = 90; // dias até perguntar de novo pela que ficou para depois
 
 /** "AAAA-MM-DD" que existe, ou null. */
@@ -32,7 +36,7 @@ export const FIELDS = { tempos: isTimeOk, depois: dayOk, quem: nameOk, nao_faz: 
 
 /** O mapa de um campo como veio do arquivo: só listas e valores que servem. */
 export function cleanField(field, raw) {
-  return cleanByTask(raw, FIELDS[field], { max: 2000, keyOf: (k) => (k.length <= 255 ? k : "") });
+  return cleanByTask(raw, FIELDS[field], { keyOf: (k) => (k.length <= 255 ? k : "") });
 }
 
 /** O mapa com um valor a mais, trocado ou tirado (null); era: a chave do nome de antes. */

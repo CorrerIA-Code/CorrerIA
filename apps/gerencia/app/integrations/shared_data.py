@@ -22,9 +22,11 @@ from datetime import date, timedelta
 from services import payment_code
 from services import calc
 from services import free_trials
+from services import overdue
 from services import refund
 
 MAX_DAYS = 400
+WAITING_SHOWN = 10  # as faturas para conferir que vão uma a uma nos avisos; as outras, contadas numa linha
 PAID_DAYS = 60  # Até quantos dias atrás vai a data do pagar
 
 
@@ -50,12 +52,12 @@ def _category_name(d, cid):
     return ""
 
 
-def _instances(d, ym_start, ym_end):
-    """Lançamentos e fixos (ainda não lançados) cuja data do caixa cai entre os dois meses."""
+def _instances(d, ym_start, ym_end, only_open=False):
+    """Lançamentos e fixos (ainda não lançados) cuja data do caixa cai entre os dois meses; só os que faltam pagar, com only_open."""
     accounts = calc.accounts_map(d)
     out = []
     for l in d.get("lancamentos", []):
-        if l.get("pulado"):
+        if l.get("pulado") or (only_open and l.get("pago")):
             continue
         dc = calc.cash_date(l, accounts, d)
         if dc and ym_start <= dc.isoformat()[:7] <= ym_end:
@@ -127,9 +129,7 @@ def list_items(d, src, until, today=None):
     today = today or date.today()
     if (until - src).days > MAX_DAYS or until < src:
         raise ValueError("Período inválido.")
-    overdue_limit = today - timedelta(days=62)
-    ini = min(src, overdue_limit)
-    statements, loose = _statements_and_bills(d, _instances(d, ini.isoformat()[:7], until.isoformat()[:7]))
+    statements, loose = _statements_and_bills(d, _instances(d, min(src.isoformat()[:7], overdue.first_month(d, today)), until.isoformat()[:7]))
     out = []
     for c in statements + loose:
         c.pop("_itens", None)
@@ -137,7 +137,7 @@ def list_items(d, src, until, today=None):
             continue
         v = date.fromisoformat(c["vencimento"])
         late = not c["pago"] and v < today
-        if src <= v <= until or (late and v >= overdue_limit):
+        if src <= v <= until or late:
             c["atrasada"] = late
             out.append(c)
     out.sort(key=lambda c: (c["vencimento"], c["descricao"]))
@@ -199,7 +199,11 @@ def notices(d, emails_items=(), today=None, promos=(), unread=0):
     indices, beneficio, beneficio_para) e caminho, onde o toque abre o GerencIA. emails_items: os e-mails e fotos pendentes que a tela
     mostra; promos: as assinaturas em promoção dos últimos 7 dias; unread: quantos avisos do banco o app não entendeu (o texto deles não sai daqui)."""
     today = today or date.today()
-    out = [_email_notice(it) for it in emails_items]
+    waiting = list(emails_items)
+    out = [_email_notice(it) for it in waiting[:WAITING_SHOWN]]
+    if len(waiting) > WAITING_SHOWN:
+        n = len(waiting) - WAITING_SHOWN
+        out.append({"id": "email:mais", "tipo": "email", "titulo": f"Mais {n} para conferir", "texto": "Faturas, compras e extratos", "n": n, "caminho": "/agora"})
     if unread:
         out.append({"id": "avisos-banco", "tipo": "compra", "titulo": f"{_plural(unread, 'aviso', 'avisos')} do banco que não entendi", "texto": "Diga se é compra", "caminho": "/agora"})
     for x in free_trials.open_items(d, today):  # O teste grátis que acaba, igual ao Agora daqui
@@ -503,7 +507,7 @@ def _card_id(c, used_items):
 def bill_sensors(d, today=None):
     """Os sensores das contas a pagar e dos cartões, {entidade: (estado, atributos)}:
     - sensor.gerencia_proxima_conta: o valor da próxima conta que vence, com o que é, quando e as próximas de 30 dias;
-    - binary_sensor.gerencia_conta_vencida: ligado com alguma conta vencida e não paga dos últimos 2 meses, como no CronologIA;
+    - binary_sensor.gerencia_conta_vencida: ligado com alguma conta vencida e não paga, como no CronologIA;
     - sensor.gerencia_fatura_<cartão>: a fatura aberta (a que pega uma compra de hoje), quando fecha e vence, a fechada que falta pagar e
     quanto do limite está usado (as compras não pagas)."""
     today = today or date.today()

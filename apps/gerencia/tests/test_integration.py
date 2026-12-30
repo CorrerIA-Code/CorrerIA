@@ -63,13 +63,13 @@ class TestListing(unittest.TestCase):
         r = I.list_items(data(), date(2026, 11, 1), date(2026, 11, 30), TODAY)
         self.assertEqual(r["hoje"], "2026-11-15")
         by = {c["descricao"]: c for c in r["contas"]}
-        self.assertEqual(sorted(by), ["Atrasada", "Internet", "Luz", "Água"], "as compras do cartão vencem em dezembro")
+        self.assertEqual(sorted(by), ["Atrasada", "Internet", "Luz", "Muito antiga", "Água"], "as compras do cartão vencem em dezembro")
         self.assertEqual(by["Luz"], {"id": "l-luz", "tipo": "conta", "descricao": "Luz", "valor": 180.46, "vencimento": "2026-11-20", "pago": False,
                                       "categoria": "Casa", "conta": "", "atrasada": False})
         nets = [(c["id"], c["tipo"], c["vencimento"], c["categoria"], c["atrasada"]) for c in r["contas"] if c["descricao"] == "Internet"]
-        self.assertEqual(nets, [("v:r-net:2026-09", "fixo", "2026-09-25", "Casa", True), ("v:r-net:2026-10", "fixo", "2026-10-25", "Casa", True),
-                                ("v:r-net:2026-11", "fixo", "2026-11-25", "Casa", False)], "os fixos dos meses passados sem pagar entram como atrasados")
-        self.assertTrue(by["Atrasada"]["atrasada"], "atrasada há menos de 62 dias aparece mesmo fora do período")
+        self.assertEqual(nets, [(f"v:r-net:2026-{m:02d}", "fixo", f"2026-{m:02d}-25", "Casa", m < 11) for m in range(1, 12)], "o fixo sem pagar, desde o primeiro mês dele, entra como atrasado")
+        self.assertTrue(by["Atrasada"]["atrasada"], "a atrasada aparece mesmo fora do período")
+        self.assertTrue(by["Muito antiga"]["atrasada"], "e por mais velha que seja: só sai quando alguém paga ou apaga")
         self.assertEqual([c["vencimento"] for c in r["contas"]], sorted(c["vencimento"] for c in r["contas"]))
         self.assertEqual(r["categorias"], [{"id": "c-casa", "nome": "Casa", "cor": "#62B5FF"}, {"id": "c-x", "nome": "Sem tipo"}], "1.93.1: com a cor, quando tem")
 
@@ -264,19 +264,20 @@ class TestContractEdges(unittest.TestCase):
     def test_fixo_encerrado_some_depois_do_fim(self):
         d = self.base(recurrences=[{"id": "r", "tipo": "despesa", "descricao": "Academia", "valor": 99, "dia": 10, "inicio": "2026-01", "fim": "2026-10"}])
         c = self.accounts(d, today=date(2026, 11, 1))
-        self.assertEqual([(x["id"], x["atrasada"]) for x in c], [("v:r:2026-09", True), ("v:r:2026-10", True)], "só os atrasados de antes do fim; novembro não")
+        self.assertEqual([(x["id"], x["atrasada"]) for x in c], [(f"v:r:2026-{m:02d}", True) for m in range(1, 11)], "só os atrasados de antes do fim; novembro não")
 
     def test_fixo_anual_so_no_mes_dele(self):
         d = self.base(recurrences=[{"id": "r", "tipo": "despesa", "descricao": "IPVA", "valor": 900, "dia": 15, "inicio": "2026-03", "freq": "anual"}])
-        self.assertEqual(self.accounts(d), [], "em novembro não")
+        self.assertEqual([x["id"] for x in self.accounts(d) if not x["atrasada"]], [], "em novembro não")
+        self.assertEqual([x["id"] for x in self.accounts(d)], ["v:r:2026-03"], "o de março, que ninguém pagou")
         c = self.accounts(d, date(2027, 3, 1), date(2027, 3, 31), today=date(2027, 3, 1))
-        self.assertEqual([(x["id"], x["vencimento"]) for x in c], [("v:r:2027-03", "2027-03-15")])
+        self.assertEqual([(x["id"], x["vencimento"]) for x in c if not x["atrasada"]], [("v:r:2027-03", "2027-03-15")])
 
     def test_dia_31_em_fevereiro_vira_o_ultimo_dia(self):
         d = self.base(recurrences=[{"id": "r", "tipo": "despesa", "descricao": "Aluguel", "valor": 2000, "dia": 31, "inicio": "2026-01"}])
         c = self.accounts(d, date(2027, 2, 1), date(2027, 2, 28), today=date(2027, 2, 1))
         self.assertEqual([x["vencimento"] for x in c if not x["atrasada"]], ["2027-02-28"])
-        self.assertEqual([x["vencimento"] for x in c if x["atrasada"]], ["2026-12-31", "2027-01-31"], "e os de dezembro e janeiro sem pagar")
+        self.assertEqual([x["vencimento"] for x in c if x["atrasada"]][-2:], ["2026-12-31", "2027-01-31"], "e os de dezembro e janeiro sem pagar")
 
     def test_fixo_pulado_no_mes_nao_aparece(self):
         d = self.base(entries=[{"id": "p", "tipo": "despesa", "descricao": "Internet", "valor": 120, "data": "2026-11-25", "recorrencia": "r-net", "competencia": "2026-11", "pulado": True}],
@@ -397,9 +398,8 @@ class TestBillSensors(unittest.TestCase):
         self.assertNotIn("state_class", p)
         self.assertEqual([c["descricao"] for c in p["proximas"]], ["Luz", "Internet", "Fatura Banco Azul · Ana"])
         state, v = s["binary_sensor.gerencia_conta_vencida"]
-        self.assertEqual((state, v["device_class"], v["quantidade"], v["total"]), ("on", "problem", 3, 290.0))
-        self.assertEqual(v["contas"][1], {"descricao": "Atrasada", "vencimento": "2026-10-01", "valor": 50.0})
-        self.assertNotIn("Muito antiga", json.dumps(v), "mais de 2 meses: fica de fora, como no CronologIA")
+        self.assertEqual((state, v["device_class"], v["quantidade"], v["total"]), ("on", "problem", 12, 1300.0), "a Internet desde janeiro, a de agosto e a de outubro")
+        self.assertEqual((len(v["contas"]), v["contas"][7]), (10, {"descricao": "Muito antiga", "vencimento": "2026-08-01", "valor": 50.0}), "só as 10 mais velhas vão no sensor")
 
     def test_nada_a_pagar(self):
         s = I.bill_sensors({"lancamentos": [], "recorrencias": [], "bancos": []}, TODAY)

@@ -9,7 +9,7 @@ import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
 import { D, G, MODE, DEPARTMENTS, state, setToastT, toastT, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { todaySP, norm } from "../helpers/format.js";
+import { todayISO, norm } from "../helpers/format.js";
 import { openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, sameQ, purchaseLink, measurementTxt, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
@@ -312,7 +312,7 @@ function selRow(x){
 // o Comprei hoje de um item, dos marcados no Selecionar e do Comprar agora: a compra de hoje, o comprado da lista pronta (lo; sem ela, como na
 // Conversa, as listas prontas do item) e a Reposição, que recomeça de hoje (o InventarIA fica sabendo e a tela pergunta quanto dura)
 export function purchaseToday(its, lo){
-  var today = todaySP();
+  var today = todayISO();
   its.forEach(function(it){
     if (arr(it.compras).indexOf(today) < 0) it.compras = arr(it.compras).concat([today]);
     (lo !== undefined ? [lo] : listsOn() ? arr(it.listas).map(listObj) : []).forEach(function(l){

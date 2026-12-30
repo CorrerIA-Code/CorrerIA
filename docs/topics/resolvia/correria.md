@@ -13,4 +13,4 @@
 
 Ao concluir uma tarefa que vale pontos, eles vão para quem está falando ou para quem a pessoa disser; sem saber quem foi, o CorrerIA pergunta. As manutenções e rotinas do CronologIA se concluem por aqui, mas se editam lá.
 
-No **Hoje** do CorrerIA e nas rondas aparecem dois avisos: **Atrasadas crescendo**, com mais atrasadas do que 7 dias atrás, e **Paradas há mais de 30 dias**.
+No **Hoje** do CorrerIA e nas rondas aparecem dois avisos: **Atrasadas crescendo**, com mais atrasadas do que 7 dias atrás, e **Paradas há mais de** tantos dias, os do **Parada depois de** das Opções.

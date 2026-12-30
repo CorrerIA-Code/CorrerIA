@@ -10,7 +10,7 @@ import { close, enable } from "./_server.mjs";
 import { home } from "./fixtures/home.mjs";
 import { Store } from "../rootfs/app/data/store.js";
 import { callTool, listTools, putOnList, featuresOf, ToolError } from "../rootfs/app/ai/tools.js";
-import { withMealPlan, todays, dayOk, weekItems, menuIn, changeMenu, sheetName, onDay, week } from "../rootfs/app/services/week-menu.js";
+import { withMealPlan, todays, dayOk, weekItems, menuIn, changeMenu, sheetName, onDay, pastWeeks, repeatWeek, week } from "../rootfs/app/services/week-menu.js";
 import { toIsoDay } from "../rootfs/app/shared/dates.js";
 
 const { html } = await import("../frontend/vendor/lit-all.min.js");
@@ -31,14 +31,34 @@ describe("as contas", () => {
     assert.deepEqual([week(TODAY)[0].dia, week(TODAY)[6].dia, toIsoDay(TODAY)], ["2026-12-26", "2027-01-01", "2026-12-26"]);
     assert.deepEqual(["2026-12-26", "2026-02-30", "26/12/2026", "", null].map(dayOk), [true, false, false, false, false]);
   });
-  it("um dia por vez: põe, troca, tira, e os de mais de 14 dias saem", () => {
+  it("um dia por vez: põe, troca, tira, e os que já passaram continuam guardados", () => {
     let m = changeMenu(undefined, "2026-12-26", { page: "lasanha001" }, TODAY);
-    m = changeMenu({ ...m, "2026-12-12": { txt: "Pizza" }, "2026-12-11": { txt: "Sopa" } }, "2026-12-27", { txt: "  Sobras   de ontem " }, TODAY);
-    assert.deepEqual(m, { "2026-12-26": { page: "lasanha001" }, "2026-12-12": { txt: "Pizza" }, "2026-12-27": { txt: "Sobras de ontem" } });
+    m = changeMenu({ ...m, "2026-12-12": { txt: "Pizza" }, "2025-12-24": { txt: "Sopa" } }, "2026-12-27", { txt: "  Sobras   de ontem " }, TODAY);
+    assert.deepEqual(m, { "2026-12-26": { page: "lasanha001" }, "2026-12-12": { txt: "Pizza" }, "2025-12-24": { txt: "Sopa" }, "2026-12-27": { txt: "Sobras de ontem" } });
     assert.deepEqual(changeMenu({ "2026-12-26": { txt: "Pizza" } }, "2026-12-26", { page: "bolofuba01" }, TODAY), { "2026-12-26": { page: "bolofuba01" } });
     assert.equal(changeMenu({ "2026-12-26": { txt: "Pizza" } }, "2026-12-26", null, TODAY), undefined);
     assert.equal(changeMenu({}, "2026-12-26", { page: "x", txt: 3 }, TODAY), undefined);
     assert.equal(changeMenu({}, "2026-12-26", { txt: "a".repeat(80) }, TODAY)["2026-12-26"].txt.length, 60);
+  });
+  it("as semanas que já foram, da mais nova para a mais antiga, e a repetida nos dias livres, no mesmo dia da semana", () => {
+    const d = data({
+      "2026-12-26": { txt: "Peixe" }, // hoje, sábado: já escolhido, fica
+      "2026-12-19": { page: "lasanha001" }, "2026-12-20": { txt: "Pizza" }, "2026-12-22": { page: "apagada001" }, "2026-12-25": { page: "bolofuba01" },
+      "2025-12-27": { txt: "Rabanada" },
+    });
+    const b = d.blocks[0];
+    assert.deepEqual(pastWeeks(d, b, TODAY).map((w) => [w.de, w.ate, w.rotulo, w.nomes.length]), [["2026-12-19", "2026-12-25", "19/12 a 25/12", 3], ["2025-12-27", "2026-01-02", "27/12/2025 a 02/01", 1]]);
+    assert.deepEqual(repeatWeek(d, b, "2026-12-19", TODAY).map((x) => [x.dia, x.nome, x.oque]), [["2026-12-27", "Amanhã", "Pizza"], ["2027-01-01", "Sexta, 01/01", "Bolo de fubá"]], "o sábado de hoje fica com o peixe");
+    assert.deepEqual([pastWeeks(d, { id: "x" }, TODAY), pastWeeks(d, { menu: { "2026-12-30": { txt: "Sopa" } } }, TODAY), repeatWeek(d, b, "2026-02-30", TODAY), repeatWeek(d, b, "2024-01-06", TODAY)], [[], [], [], []]);
+  });
+  it("três anos de cardápio: tudo continua ao importar, e a conta das semanas é rápida", () => {
+    const menu = {};
+    for (let i = 1; i <= 1100; i++) menu[toIsoDay(new Date(2026, 11, 26 - i, 12))] = { txt: `Prato ${i}` };
+    assert.equal(Object.keys(menuIn(menu)).length, 1100);
+    const d = data(menu);
+    const started = performance.now();
+    assert.equal(pastWeeks(d, d.blocks[0], TODAY).length, 158);
+    assert.ok(performance.now() - started < 1000);
   });
   it("de um arquivo, só o que vale", () => {
     assert.deepEqual(menuIn({ "2026-12-26": { page: "lasanha001", lixo: 1 }, "2026-13-01": { txt: "Pizza" }, "2026-12-27": "Pizza", "2026-12-28": { txt: "Sopa" } }), { "2026-12-26": { page: "lasanha001" }, "2026-12-28": { txt: "Sopa" } });
@@ -161,6 +181,26 @@ describe("pelo CorrerIA", () => {
   });
 });
 
+describe("repetir uma semana, pela ferramenta", () => {
+  it("mostra a que passou, repete nos dias livres e diz o que há quando não acha", () => {
+    const { store: shop, b, l } = store();
+    const run = (nome, args) => callTool(nome, args, { store: shop, now: TODAY }).texto;
+    assert.throws(() => run("mudar_cardapio", { repetir: "2026-12-20" }), /Nenhuma semana guardada ainda/);
+    assert.throws(() => run("mudar_cardapio", { texto: "Pizza" }), /Diga o dia, ou repetir/);
+    shop.saveCardapio(b.id, "2026-12-20", { page: l.id });
+    shop.saveCardapio(b.id, "2026-12-22", { txt: "Peixe" });
+    const past = JSON.parse(run("cardapio", { de: "2026-12-19" })).blocos[0];
+    assert.deepEqual(past.dias.filter((d) => d.escolha).map((d) => [d.dia, d.escolha]), [["2026-12-20", "Lasanha"], ["2026-12-22", "Peixe"]]);
+    assert.deepEqual([past.semanas_guardadas, "usar_antes_de_vencer" in past], [["2026-12-19 a 2026-12-25"], false]);
+    assert.throws(() => run("mudar_cardapio", { repetir: "2026-12-02" }), /Nada guardado nessa semana\. As que há: 19\/12\/2026 a 25\/12\/2026\./);
+    assert.equal(run("mudar_cardapio", { repetir: "2026-12-22" }), "Repetida a semana de 19/12/2026 a 25/12/2026: 27/12/2026: Lasanha; 29/12/2026: Peixe.");
+    assert.deepEqual(shop.block(b.id).menu["2026-12-27"], { page: l.id });
+    assert.match(run("mudar_cardapio", { repetir: "2026-12-22" }), /já têm algo escolhido/);
+    assert.throws(() => shop.repeatCardapio("naoexiste1", "2026-12-19"), /bloco foi apagado/);
+    assert.throws(() => shop.repeatCardapio(b.id, "2026-02-30"), /dia inválido/);
+  });
+});
+
 describe("a tela", () => {
   const open = (o = {}) => {
     const d = data({ "2026-12-26": { page: "lasanha001" }, "2026-12-27": { txt: "Pizza" } });
@@ -258,6 +298,42 @@ describe("a tela", () => {
     click(t._renderMealPlanDay(), "Cancelar");
     assert.equal(t._sheet, "cardapio");
   });
+  it("Repetir uma semana: só com uma que já passou; o toque preenche os dias livres, com Desfazer", async () => {
+    const t = open();
+    t._openMealPlan("receitas01");
+    assert.doesNotMatch(text(t._renderMealPlan()), /Repetir uma semana/);
+    const block = () => t._data.blocks[0];
+    block().menu = { ...block().menu, "2026-12-21": { page: "bolofuba01" }, "2026-12-22": { txt: "Sopa" } };
+    t.api.cardapioRepetir = async (id, start) => {
+      const days = repeatWeek(t._data, block(), start, TODAY);
+      return { block: { ...block(), menu: days.reduce((m, d) => changeMenu(m, d.dia, d.escolha), block().menu) }, dias: days };
+    };
+    click(t._renderMealPlan(), "Repetir uma semana");
+    assert.equal(t._sheet, "cardapiorepetir");
+    assert.match(text(t._renderRepeatWeek()), /19\/12 a 25\/12\s*Bolo de fubá · Sopa/);
+    click(t._renderRepeatWeek(), "19/12 a 25/12 Bolo de fubá · Sopa");
+    await new Promise((r) => setTimeout(r));
+    assert.deepEqual([t._sheet, t.avisos.at(-1), block().menu["2026-12-28"], block().menu["2026-12-26"]], ["cardapio", "2 dias preenchidos [Desfazer]", { page: "bolofuba01" }, { page: "lasanha001" }]);
+    await t.acao.run();
+    await new Promise((r) => setTimeout(r));
+    assert.deepEqual(["2026-12-28" in block().menu, "2026-12-21" in block().menu], [false, true], "o Desfazer tira só o que entrou");
+    // tudo já escolhido, a falha e o bloco apagado
+    for (const d of week(TODAY)) block().menu = changeMenu(block().menu, d.dia, { txt: "Peixe" });
+    const w = pastWeeks(t._data, block(), TODAY)[0];
+    t._openSubSheet("cardapiorepetir", { bloco: "receitas01" });
+    await t._repeatWeek(block(), w);
+    assert.match(t.avisos.at(-1), /já têm algo escolhido/);
+    block().menu = changeMenu(block().menu, "2026-12-28", null);
+    t._openSubSheet("cardapiorepetir", { bloco: "receitas01" });
+    await t._repeatWeek(block(), w);
+    assert.equal(t.avisos.at(-1), "Segunda, 28/12: Bolo de fubá [Desfazer]");
+    t.api.cardapioRepetir = async () => Promise.reject(new Error("x"));
+    t._openSubSheet("cardapiorepetir", { bloco: "receitas01" });
+    await t._repeatWeek(block(), w);
+    assert.deepEqual([t._sheet, t._form.busy, t.avisos.at(-1)], ["cardapiorepetir", false, "Sem conexão. Tente de novo."]);
+    t._form = { bloco: "apagado001" };
+    assert.equal(text(t._renderRepeatWeek()).trim(), "Repetir uma semana");
+  });
   it("sem folhas, muitas folhas com o Procurar, e a falha que fica na janela", async () => {
     const t = open();
     t._openMealPlanDay("receitas01", "2026-12-28", "Segunda, 28/12");
@@ -302,6 +378,13 @@ describe("no servidor de verdade", () => {
     assert.ok(await until(() => beto.avisos.some((x) => x.kind === "block" && x.block.menu && x.block.menu[day].txt === "Pizza")), "a outra tela ouve");
     assert.ok(await until(() => features() === true), "o CorrerIA sabe");
     await assert.rejects(ana("cardapio/dia", { block_id: b.id, dia: "ontem", escolha: null }), /dia inválido/);
+    const now = new Date();
+    const lastWeek = toIsoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 12));
+    await ana("cardapio/dia", { block_id: b.id, dia: lastWeek, escolha: { txt: "Sopa" } });
+    const start = toIsoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7, 12));
+    const again = await ana("cardapio/repetir", { block_id: b.id, de: start });
+    assert.deepEqual(again.dias.map((d) => [d.nome, d.oque]), [["Amanhã", "Sopa"]], "hoje já tem a pizza");
+    for (const d of [lastWeek, again.dias[0].dia]) await ana("cardapio/dia", { block_id: b.id, dia: d, escolha: null });
     assert.equal("menu" in (await ana("cardapio/dia", { block_id: b.id, dia: day, escolha: null })), false);
   });
 });

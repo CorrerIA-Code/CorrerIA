@@ -7,7 +7,7 @@ import re
 import types
 import urllib.error
 
-from support import CEP, Scenario, category, prod
+from support import CEP, Scenario, category, clock, prod
 from fake_ha import Err
 
 POULTRY = "Açougue/Aves"
@@ -109,7 +109,7 @@ class Search(Scenario):
         ha.ai_answers(("Pesquisar preços", "de supermercados, hipermercados"), Err(429, "Too Many Requests"), times=1)
         ha.ai_answers(("Pesquisar preços", "de supermercados, hipermercados"), self.photo(groceries_page))
         pauses = []
-        S.time = types.SimpleNamespace(time=S.time.time, sleep=lambda s: pauses.append((s, S.SEARCH["etapa"])))
+        S.time = clock(S.time, sleep=lambda s: pauses.append((s, S.SEARCH["etapa"])))
         S.QUOTA_WAIT = 60
         S.fetch()
         self.assertIsNone(S.SEARCH["erro"])
@@ -219,7 +219,7 @@ class StoresDown(Scenario):
 
     def setUp(self):
         super().setUp()
-        self.S.time = types.SimpleNamespace(time=self.S.time.time, sleep=lambda s: None, monotonic=self.S.time.monotonic)
+        self.S.time = clock(self.S.time, sleep=lambda s: None)
         self.stores.catalog["giassi"] = [prod("Café Pilão Tradicional 500g", 19.90, "Mercearia/Café"), prod("Leite Integral Tirol 1L", 5.49, "Laticínios/Leite")]
         self.stores.catalog["angeloni"] = [prod("Café Pilão Tradicional 500g", 18.50, "Mercearia/Café")]
         self.before = {"Café Pilão 500 g": {"merc-giassi": 19.9, "merc-angeloni": 18.5}, "Leite integral 1 L": {"merc-giassi": 5.49}}

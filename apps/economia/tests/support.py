@@ -24,6 +24,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 import unicodedata
 import urllib.parse
@@ -329,7 +330,7 @@ services.ethanol services.fair_price services.fuel services.generics services.li
 services.offers services.options services.popular_pharmacy services.price_drop services.price_history services.receipt services.restock
 services.reviews services.shopping_list services.spending services.tastes services.what_changed settings state stores.benefits stores.cart stores.catalog
 stores.direct stores.house_stores stores.find stores.map stores.names stores.offers_page stores.price_test stores.region stores.routine stores.site_age
-stores.sites stores.store_list shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular integrations.google_quota"""
+stores.sites stores.store_list stores.turns shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular integrations.google_quota"""
 
 
 # A casa dos testes já tem duas lojas com preço direto (as redes falsas do FakeStores), com o site conferido há pouco: o módulo não traz nenhuma
@@ -450,6 +451,11 @@ class Scenario(unittest.TestCase):
             time.sleep(0.02)
         self.fail(msg)
         return None
+
+
+def clock(base, **swap):
+    """O relógio do módulo com o que o teste troca (o sleep que não espera, a hora de mentira); o resto continua o de verdade."""
+    return types.SimpleNamespace(**{**{k: v for k, v in vars(base).items() if not k.startswith("_")}, **swap})
 
 
 def category(cid, networks, offers=(), coupons=()):

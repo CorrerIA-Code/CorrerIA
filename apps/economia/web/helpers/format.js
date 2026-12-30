@@ -1,5 +1,4 @@
 /* Escrever dinheiro, datas, nomes e plurais. */
-import { TZ } from "../core/boot.js";
 import { G } from "../core/state.js";
 import { SITE_SEARCHES } from "../screens/benefits.js";
 import { storeKey } from "../screens/stores.js";
@@ -30,17 +29,17 @@ export function key(s){
   return r;
 }
 
-// ---------- datas (fuso de São Paulo) ----------
-var SP_DAY = null;
-export function todaySP(){ return (SP_DAY = SP_DAY || new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'})).format(new Date()); }
+// ---------- datas (o dia e a hora do aparelho) ----------
+export var fmtDayISO = new Intl.DateTimeFormat('en-CA', {year:'numeric', month:'2-digit', day:'2-digit'});
+export function todayISO(){ return fmtDayISO.format(new Date()); }
 export function utc(iso){ var a = iso.split('-').map(Number); return Date.UTC(a[0], a[1]-1, a[2]); }
 export function total(iso, n){ return new Date(utc(iso) + n*86400000).toISOString().slice(0, 10); }
-export function daysUntil(iso){ return Math.round((utc(iso) - utc(todaySP())) / 86400000); }
+export function daysUntil(iso){ return Math.round((utc(iso) - utc(todayISO())) / 86400000); }
 export function brDate(iso){ var p = iso.split('-'); return p[2] + '/' + p[1]; }
 export function yearDate(iso){ return brDate(iso) + '/' + iso.slice(0, 4); }
 var fmtDay = new Intl.DateTimeFormat('pt-BR', {timeZone:'UTC', weekday:'long', day:'2-digit', month:'2-digit'});
 export function longDay(iso){ return fmtDay.format(new Date(utc(iso))); }
-export function when(iso){ return new Intl.DateTimeFormat('pt-BR', {timeZone:TZ, weekday:'long', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date(iso)); }
+export function when(iso){ return new Intl.DateTimeFormat('pt-BR', {weekday:'long', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date(iso)); }
 export function validity(c){
   if (!c.valido_ate) return c.status === 'testar' ? {t:'Não confirmado', k:'warn'} : {t:'Sem data de validade', k:''};
   var n = daysUntil(c.valido_ate);

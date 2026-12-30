@@ -6,6 +6,7 @@ from datetime import date, timedelta
 
 from services import calc
 from services import free_trials
+from services import overdue
 from integrations import shared_data
 from shared import phone_notice
 
@@ -25,7 +26,7 @@ SUBJECTS = {
 ALL = {**SUBJECTS, "testes": {**SUBJECTS["contas"], "caminho": "/agora", "canal": "Teste grátis que acaba", "tag": "gerencia-testes"}}
 BEFORE, AFTER = 1, 2  # o que já foi avisado: antes de vencer; a conta que atrasou ou o investimento no dia
 MAX_LINES = 5
-STORES = 120  # por quantos dias depois do vencimento a marca fica (a conta atrasada some da lista com 62)
+STORES = 120  # por quantos dias depois do vencimento a marca fica; a atrasada há mais tempo não avisa sozinha: vai junto das outras
 WEEK = ("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
 
 
@@ -61,20 +62,24 @@ def _text(emoji, name, rows, total=None, end=()):
 
 def _accounts(d, today, done_list):
     """As contas que vencem nos próximos tantos dias (0: só hoje) e que ninguém avisou, com todas as atrasadas no fim. Nada novo, nada:
-    uma conta atrasada avisa uma vez só e depois vai junto das outras. A lista é a do CronologIA (integracao.listar): sem as pagas."""
+    uma conta atrasada avisa uma vez só e depois vai junto das outras, uma linha por nome. A lista é a do CronologIA (list_items): sem as pagas."""
     open_ones = [c for c in shared_data.list_items(d, today, today + timedelta(days=d["ajustes"].get("conta_aviso_dias", DAYS)), today)["contas"] if not c["pago"]]
     testes = tuple(f"v:{x['id']}:" for x in free_trials.open_items(d, today))  # O teste grátis que acaba tem a mensagem dele (_tests)
     open_ones = [c for c in open_ones if c["atrasada"] or not c["id"].startswith(testes)] if testes else open_ones
     key = lambda c: f"{c['id']}|{c['vencimento']}"  # noqa: E731
     are_due = [c for c in open_ones if not c["atrasada"] and not done_list.get(key(c))]
     late = [c for c in open_ones if c["atrasada"]]
-    if not are_due and all(done_list.get(key(c)) == AFTER for c in late):
+    unmarked = {key(c) for c in late if done_list.get(key(c)) != AFTER} & set(stash({key(c): AFTER for c in late}, today))
+    if not are_due and not unmarked:
         return None
+    names = overdue.by_name(late)
+    if len(names) > MAX_LINES:  # a que atrasou agora não fica escondida no «e mais 7»
+        names.sort(key=lambda g: not any(key(c) in unmarked for c in g["contas"]))
     row = lambda c, before: f"{before}: {c['descricao']}, {calc.fmt_brl(c['valor'])}"  # noqa: E731
     day = lambda c: date.fromisoformat(c["vencimento"])  # noqa: E731
     return (_text("💸", ("Conta a pagar", "Contas a pagar") if are_due else ("Conta atrasada", "Contas atrasadas"),
                    [row(c, when(day(c), today)) for c in are_due], sum(c["valor"] for c in are_due),
-                   [row(c, f"Atrasada desde {day(c):%d/%m}") for c in late]),
+                   [row(g, ("Atrasada" if g["vezes"] == 1 else f"{g['vezes']} atrasadas") + f" desde {overdue.since_text(g['desde'], today)}") for g in names]),
             {**{key(c): BEFORE for c in are_due}, **{key(c): AFTER for c in late}})
 
 

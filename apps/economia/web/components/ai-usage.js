@@ -1,7 +1,7 @@
 /* O cartão do Uso da IA. */
-import { $, TZ, arr } from "../core/boot.js";
+import { $, arr } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
-import { brDate, todaySP, total } from "../helpers/format.js";
+import { brDate, fmtDayISO, todayISO, total } from "../helpers/format.js";
 import { renderAI } from "../screens/ai-settings.js";
 import { IA_CENTRAL, usageBars, usageCost, weekday, usageDay, usageLegend, aiNotes, usageNoteList, boardsUsage, lastUsage, usdRequest, chosenUsage, todayUsage, usageSeconds } from "../shared/ai-usage.js";
 import * as icons from "../shared/icon-set.js";
@@ -18,16 +18,15 @@ export function setUSAGE(v) { return (USAGE = v); }
 var USAGE_TYPE = {busca:'Pesquisar preços da lista na internet', itens:'Pesquisar de novo os itens sem preço', encarte:'Ler os encartes das lojas', fotos:'Ler a lista de uma foto ou mensagem', fala:'Ler a lista de compras falada', voz:'Passar a fala para texto', cupons:'Ler os cupons de desconto de um print', nota:'Ler a nota ou o cupom fiscal da compra', conversa:'Conversa por chat', avaliar:'Avaliar um produto pelas avaliações', preco_bom:'Conferir se o preço está bom', sentido:'Reconhecer o mesmo produto nas lojas e ofertas', clube:'Achar os benefícios do clube de uma loja', sites:'Achar o site de cada loja', teste:'Testar a IA'};
 var USAGE_RES_PT = {ok:'', cota:'recusado pelo limite', formato:'resposta que não deu para ler', erro:'erro'};  // O do CorrerIA
 function sampleUsage(){
-  var h = todaySP(), days = [3, 0, 9, 4, 0, 14, 6].map(function(n, i){ return {dia:total(h, i - 6), chamadas:n, erros:i === 5 ? 1 : 0, cota:i === 5 ? 1 : 0}; });
+  var h = todayISO(), days = [3, 0, 9, 4, 0, 14, 6].map(function(n, i){ return {dia:total(h, i - 6), chamadas:n, erros:i === 5 ? 1 : 0, cota:i === 5 ? 1 : 0}; });
   var last = [['fotos', 'ai_task.google_ai_task', 'ok', 6.2, 1800, 2], ['busca', 'conversation.google_generative_ai', 'ok', 41.5, 5200, 0], ['itens', 'conversation.google_generative_ai', 'ok', 23.1, 2600, 0], ['busca', 'conversation.google_generative_ai', 'ok', 38.0, 4900, 0]];
   return {hoje:{chamadas:6, erros:0, cota:0, tokens:21000, imagens:2, tipos:{busca:3, itens:1, encarte:1, fotos:1}, ias:{'conversation.google_generative_ai':4, 'ai_task.google_ai_task':2}},
     semana:{chamadas:36, erros:1, cota:1, tokens:118000, imagens:7, tipos:{busca:20, itens:6, encarte:5, fotos:3, teste:2}, ias:{'conversation.google_generative_ai':28, 'ai_task.google_ai_task':8}},
     mes:{chamadas:92, erros:2, cota:1, tokens:301000, imagens:15, tipos:{}, ias:{}}, dias:days, sensor:'sensor.economia_ia_hoje',
     ultimas:last.map(function(x, i){ return {quando:new Date(Date.now() - (i * 7 + 3) * 60000).toISOString(), tipo:x[0], ia:x[1], resultado:x[2], segundos:x[3], tokens:x[4], imagens:x[5]}; })};
 }
-var fmtTime = new Intl.DateTimeFormat('pt-BR', {timeZone:TZ, hour:'2-digit', minute:'2-digit'});
-export var fmtDaySP = new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'});
-export function shortWhen(iso){ var d = new Date(iso), day = fmtDaySP.format(d); return (day === todaySP() ? 'hoje' : brDate(day)) + ' ' + fmtTime.format(d); }
+var fmtTime = new Intl.DateTimeFormat('pt-BR', {hour:'2-digit', minute:'2-digit'});
+export function shortWhen(iso){ var d = new Date(iso), day = fmtDayISO.format(d); return (day === todayISO() ? 'hoje' : brDate(day)) + ' ' + fmtTime.format(d); }
 function thousandTokens(n){ n = Number(n) || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mi' : n >= 1000 ? Math.round(n / 1000) + ' mil' : String(Math.round(n)); }
 // «Gemini pelo CorrerIA» também é o do Comparar pelo sentido e do Esse preço está bom? pelo CorrerIA
 function isCentral(id){ return !!IA_CENTRAL[id] || /pelo CorrerIA$/.test(String(id || '')); }

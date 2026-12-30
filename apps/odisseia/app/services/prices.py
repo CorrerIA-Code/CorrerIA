@@ -59,7 +59,7 @@ def target_prices(d, b=None):
             if n not in seen_items and n not in has and not w.get("gratis"):  # O desejo que a casa já tem em outra loja fica de fora
                 seen_items.add(n)
                 out.append({"k": "d:" + n, "nome": w["nome"], "appid": w.get("appid")})
-    return out[:stores.PRICES_MAX]
+    return out
 
 
 def prices_state(d=None):
@@ -67,23 +67,33 @@ def prices_state(d=None):
     busy = stores.PRICES_JOB["ativo"]  # antes dos preços: a conferência que acabasse no meio saía como parada, com os de antes, e a tela não perguntava mais
     p = stores.prices_read()
     pre, gra = R.prices_enabled(d), R.free_enabled(d)
-    names = {a["k"]: a["nome"] for a in target_prices(d)} if pre else {}
+    targets = target_prices(d) if pre else []
+    names = {a["k"]: a["nome"] for a in targets}
     games = {k: dict(v, promo=PR.on_promotion(v), nome=names[k]) for k, v in p["jogos"].items() if k in names}
     g = p["gratis"]
-    return {"precos": pre, "gratis_ligado": gra, "jogos": games, "alvos": list(names), "ultima": p["ultima"] if pre else {}, "erro": str(p.get("erro") or "") if pre else "",
+    return {"precos": pre, "gratis_ligado": gra, "jogos": games, "alvos": list(names), "ultima": p["ultima"] if pre else {}, "faltam": _left(targets, p), "erro": str(p.get("erro") or "") if pre else "",
             "ativo": busy, "fonte": "itad" if stores.itad_key() else "cheapshark",
             "gratis": {"itens": g.get("itens") or [], "em": g.get("em", ""), "erro": g.get("erro", "")} if gra else {"itens": []}}
 
 
-def prices_check(auto=False):
+def _left(targets, p):
+    """Quantos jogos ainda faltam na volta de agora (p["volta"]: quando ela começou)."""
+    return sum(1 for a in targets if p["vistos"].get(a["k"], "") < p.get("volta", "")) if p.get("faltam") else 0
+
+
+def prices_check(auto=False, again=False):
     """Os preços de agora e o menor de todos dos jogos que a casa quer; os que entraram em promoção (com desconto e até 10%
-    acima do menor de todos) vão no aviso da conferência sozinha, uma vez por queda."""
+    acima do menor de todos) vão no aviso da conferência sozinha, uma vez por queda. São até PRICES_MAX por vez, os que esperam há mais
+    tempo primeiro: again continua a volta que começou antes, e o aviso sai quando ela acaba, com todos juntos."""
     d = store.read()
     if not R.prices_enabled(d):
         return []
     with stores.STORES_LOCK:
         p = stores.prices_read()
-    targets = target_prices(d)
+    every_game = target_prices(d)
+    again = again and bool(p.get("volta"))
+    waiting = [a for a in every_game if not again or p["vistos"].get(a["k"], "") < p["volta"]]
+    targets = sorted(waiting, key=lambda a: p["vistos"].get(a["k"], ""))[:stores.PRICES_MAX]
     now, key = settings.now_iso(), stores.itad_key()
     try:
         if key:
@@ -96,11 +106,14 @@ def prices_check(auto=False):
         msg = "A chave do IsThereAnyDeal não vale mais. Ponha de novo." if e.kind == "sessao" else str(e)
         with stores.STORES_LOCK:
             p2 = stores.prices_read()
-            p2.update(erro=msg, tipo=e.kind, itad=p["itad"], cs=p["cs"])
+            p2.update(erro=msg, tipo=e.kind, tentativa=now, itad=p["itad"], cs=p["cs"])
             stores._write_json(stores.PRICES_FILE, p2)
         settings.log("Preços:", msg)
         return []
-    valid_items = {a["k"]: a["nome"] for a in targets}
+    valid_items = {a["k"]: a["nome"] for a in every_game}
+    wanted = {n for a in every_game for n in (f"a:{a.get('appid')}", f"n:{PR.norm(a['nome'])}")}  # os números guardados dos jogos que ninguém quer mais saem
+    ids = p["itad"] if key else p["cs"]
+    seen_now = [a["k"] for a in targets if key or PR.cs_key(a) in ids]  # o que a CheapShark ainda não procurou continua na frente
     entered = []
     with stores.STORES_LOCK:
         p2 = stores.prices_read()
@@ -113,12 +126,20 @@ def prices_check(auto=False):
                     p2["avisados"][k] = v
             else:
                 p2["avisados"].pop(k, None)
-        p2.update(jogos=games, itad=dict(list(p["itad"].items())[-2000:]), cs=dict(list(p["cs"].items())[-2000:]), erro="", tipo="",
+        p2.update(jogos=games, itad={k: v for k, v in p["itad"].items() if k in wanted}, cs={k: v for k, v in p["cs"].items() if k in wanted}, erro="", tipo="",
                   cs_lojas=p.get("cs_lojas") or {}, cs_lojas_em=p.get("cs_lojas_em", ""),
-                  ultima={"at": now, "jogos": len(targets), "promo": sum(1 for v in games.values() if PR.on_promotion(v))})
+                  vistos={k: v for k, v in {**p2["vistos"], **dict.fromkeys(seen_now, now)}.items() if k in valid_items})
+        if not again:
+            p2["volta"] = now
+        p2["faltam"] = True
+        left = p2["faltam"] = _left(every_game, p2)
+        p2["ultima"] = {"at": p2["volta"], "jogos": len(every_game) - left, "promo": sum(1 for v in games.values() if PR.on_promotion(v))}
+        if auto:
+            p2["entraram"] = [*(p2.get("entraram") or []), *([n, pr] for n, pr in entered)]
+        ready = p2.pop("entraram", None) or [] if not left else []
         stores._write_json(stores.PRICES_FILE, p2)
-    if auto and entered:
-        notify_to("pre_para", "pre_aviso", PR.promotion_notice(entered), "odisseia-promocao", "/biblioteca", "Promoções dos jogos")
+    if ready:
+        notify_to("pre_para", "pre_aviso", PR.promotion_notice([tuple(x) for x in ready]), "odisseia-promocao", "/biblioteca", "Promoções dos jogos")
     return entered
 
 
@@ -131,9 +152,9 @@ def prices_start():
     return prices_state()
 
 
-def safe_prices(auto=False):
+def safe_prices(auto=False, again=False):
     try:
-        prices_check(auto)
+        prices_check(auto, again)
     except Exception as e:  # noqa: BLE001
         settings.log("Preços:", e)
     finally:

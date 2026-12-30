@@ -33,8 +33,8 @@ export { foldKeepSpaces as fold } from "../../../rootfs/app/shared/text.js";
 /** Alguma folha escrita na casa: sem nenhuma, os Gráficos e o Relatório não têm o que mostrar. */
 export const hasSheet = (data) => ((data && data.pages) || []).some((p) => String(p.text || "").trim());
 
-/** O aviso do que não deu certo: o que era e o porquê. O limite da casa já vem do servidor numa frase inteira. */
-export const failedMsg = (whatItIs, err) => (err.code === "limite" ? err.message : `${whatItIs}: ${err.message}`);
+/** O aviso do que não deu certo: o que era e o porquê. */
+export const failedMsg = (whatItIs, err) => `${whatItIs}: ${err.message}`;
 
 /** «1 folha», «3 folhas», «1.234 folhas». */
 export const plural = (n, one, many) => `${String(n).replace(/\B(?=(\d{3})+$)/g, ".")} ${n === 1 ? one : many}`;

@@ -108,10 +108,10 @@ async def main():
               return envia('Compra do mês'); }""")
             check(r == "Lista Compra do mês criada", f"o Criar sem o estado do formulário ({r})")
 
-            # -- 20 listas: sem o + Nova
-            r = await pg.evaluate("""() => { const T = ECO_T, ls = T.state.listas; T.state.listas = Array.from({length: 20}, (_, i) => ({id: 'l' + i, nome: 'Lista ' + i}));
+            # -- 40 listas: a Nova lista continua ali
+            r = await pg.evaluate("""() => { const T = ECO_T, ls = T.state.listas; T.state.listas = Array.from({length: 40}, (_, i) => ({id: 'l' + i, nome: 'Lista ' + i}));
               T.LIST_ED = null; T.renderLists(); const r = !!document.querySelector('[data-lnova]'); T.state.listas = ls; T.renderLists(); return r; }""")
-            check(r is False, "com 20 listas, sem o + Nova")
+            check(r is True, "com 40 listas, ainda dá para criar outra")
 
             # -- 1.132.0: a última lista não se apaga (sempre há uma padrão): sem o Apagar lista, e o da janela de antes avisa
             r = await pg.evaluate("""async () => { const T = ECO_T; T.state.listas = [{id: 'unica', nome: 'Única'}]; T.state.lista.forEach((it) => { it.listas = ['unica']; });

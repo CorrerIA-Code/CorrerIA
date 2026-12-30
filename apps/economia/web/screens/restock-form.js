@@ -10,7 +10,7 @@ import { onWrite } from "../core/new-from-correria.js";
 import { save } from "../core/save.js";
 import { cap, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { cuts, todaySP, norm } from "../helpers/format.js";
+import { cuts, todayISO, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
@@ -157,7 +157,7 @@ $('restock-form').addEventListener('submit', function(e){
   if (r){ r.nome = name; r.cada = n; r.unidade = unit; if (RESTOCK_SOURCE) r.origem = RESTOCK_SOURCE; else delete r.origem; }
   else {
     if (state.reposicao.length >= 200){ toast('A reposição chegou a 200 itens.'); return; }
-    r = {id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), nome:name, cada:n, unidade:unit, desde:todaySP()};
+    r = {id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), nome:name, cada:n, unidade:unit, desde:todayISO()};
     if (RESTOCK_SOURCE) r.origem = RESTOCK_SOURCE;
     state.reposicao.push(r);
   }
@@ -180,7 +180,7 @@ function saveSeveral(writtenText, n, unit, other){
   allItems.forEach(function(x){
     if (state.reposicao.some(function(r){ return norm(r.nome) === norm(x.nome); })){ repeatedItems.push(x.nome); return; }
     if (state.reposicao.length >= 200) return;
-    var r = {id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36) + newOnes.length, nome:x.nome, cada:n, unidade:unit, desde:todaySP()};
+    var r = {id:'r' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36) + newOnes.length, nome:x.nome, cada:n, unidade:unit, desde:todayISO()};
     if (x.origem) r.origem = x.origem;
     var fi = x.origem === 'inventario' ? f.inventario.itens.filter(function(i){ return i && i.foto && norm(i.nome) === norm(x.nome); })[0] : null;
     if (fi) r.foto = String(fi.foto);

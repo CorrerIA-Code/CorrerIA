@@ -156,9 +156,7 @@ def pending_whatsapp(name, text, file, result):
     with bill_emails._emails_lock:
         e = bill_emails.read_emails()
         e["itens"].insert(0, it)
-        for stale in e["itens"][bill_emails.EMAILS_MAX:]:
-            bill_emails._email_delete_pdf(stale["id"])
-        e["itens"] = e["itens"][:bill_emails.EMAILS_MAX]
+        bill_emails.keep_latest(e)
         bill_emails._write_emails(e)
     settings.log("CorrerIA: o que veio de", name or "alguém", "pelo WhatsApp ficou para conferir")
     return it

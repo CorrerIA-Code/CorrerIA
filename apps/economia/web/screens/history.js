@@ -4,7 +4,7 @@ import { $, arr } from "../core/boot.js";
 import { tidiesTiles } from "../core/new-from-correria.js";
 import { save } from "../core/save.js";
 import { DEPARTMENTS, state } from "../core/state.js";
-import { brDate, todaySP, norm } from "../helpers/format.js";
+import { brDate, todayISO, norm } from "../helpers/format.js";
 import { markSince } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
@@ -17,17 +17,13 @@ import { renderScreenOffers } from "./offers.js";
 
 // ===== Histórico: o que já esteve na lista (removido ou limpo), do mais comprado para o menos =====
 export function goesToHistory(items){
-  var today = todaySP();
+  var today = todayISO();
   items.forEach(function(it){
     var k = norm(it.produto), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0];
     // Os similares ligados também (o item volta com eles, e os guardados aparecem sem outra busca)
     if (h){ arr(it.compras).forEach(function(d){ if (h.compras.indexOf(d) < 0) h.compras.push(d); }); h.saiu = today; if (it.ean) h.ean = it.ean; if (it.foto) h.foto = it.foto; h.similares = it.similares ? true : undefined; h.setor = it.setor || undefined; }
     else state.historico.push({produto:it.produto, compras:arr(it.compras).slice(), saiu:today, ean:it.ean, foto:it.foto, similares:it.similares ? true : undefined, setor:it.setor || undefined});
   });
-  if (state.historico.length > 300){  // fica o que foi mais comprado e saiu por último
-    state.historico.sort(function(a, b){ return (a.compras.length - b.compras.length) || String(a.saiu).localeCompare(String(b.saiu)); });
-    state.historico = state.historico.slice(-300);
-  }
 }
 export function goesOnList(name, department, qtyCount){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: canPut)
   if (!canPut()) return null;
@@ -43,7 +39,8 @@ export var HIST_OPEN = false;
 export function setHISTOPEN(v) { return (HIST_OPEN = v); }
 export function historyOrder(){
   var last = function(x){ return x.compras.length ? x.compras.toSorted().pop() : ''; };
-  return state.historico.filter(function(x){ return !state.lista.some(function(i){ return norm(i.produto) === norm(x.produto); }); })
+  var inList = new Set(state.lista.map(function(i){ return norm(i.produto); }));
+  return state.historico.filter(function(x){ return !inList.has(norm(x.produto)); })
     .sort(function(a, b){ return (b.compras.length - a.compras.length) || last(b).localeCompare(last(a)) || String(b.saiu).localeCompare(String(a.saiu)); });
 }
 export function renderHist(){
@@ -57,7 +54,7 @@ export function renderHist(){
   if (!HIST_OPEN) return;
   var lst = q ? allItems.filter(function(x){ return hasAll(norm(x.produto), q); }) : allItems;
   $('histMeta').textContent = q ? (lst.length ? 'Com "' + $('new-item').value.trim() + '":' : 'Nada com "' + $('new-item').value.trim() + '" no histórico.') : 'Do que você mais compra para o que menos compra. Toque para pôr na lista.';
-  draw(chunks(lst.slice(0, 40).map(function(x){
+  draw(chunks(lst.map(function(x){
     var n = x.compras.length, last = n ? x.compras.toSorted().pop() : '';
     var sub = n ? (n === 1 ? 'Comprou 1 vez' : 'Comprou ' + n + ' vezes') + ', a última em ' + brDate(last) : 'Saiu da lista em ' + brDate(x.saiu);
     var i = state.historico.indexOf(x);

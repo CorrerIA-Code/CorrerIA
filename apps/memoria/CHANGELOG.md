@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.155.0
+
+- **Cardápio da semana**: o que foi em cada dia fica guardado. Antes, depois de duas semanas, era apagado. O botão **Repetir uma semana** mostra as que já passaram e põe a escolhida nos dias livres dos próximos 7, com **Desfazer**. O CorrerIA também repete e conta o que foi numa semana.
+- **Blocos, categorias e folhas**: sem máximo. Antes, era preciso apagar um bloco para criar o 201º.
+- **Anotações na ficha de um item do InventarIA**, folhas para ligar a uma tarefa ou rotina e blocos na **Tela cheia** do CronologIA: vão todos. Antes, ficavam de fora os que passavam de 30, 600 e 60. A ficha precisa do InventarIA 1.264.12, e a Tela cheia, do CronologIA 1.283.4.
+- **Gemini Notebook**: o tamanho de cada parte de um bloco grande acompanha o que o Google aceita, sem esperar uma versão nova.
+
 ## 1.154.15
 
 - **Controle por pessoa desligado**: pela Conversa, a IA não pergunta, não muda e não diz mais de quem é cada bloco. O dono fica guardado e volta quando você liga de novo.

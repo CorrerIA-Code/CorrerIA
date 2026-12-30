@@ -1,5 +1,13 @@
 # Mudanças
 
+## 2.211.0
+
+- **Parada depois de**: em **Mais › Configurações › Opções › No Agora**, escolha com quantos dias na lista uma tarefa conta como parada. Vale para o **Ainda vale?**, os **Gráficos**, o **Relatório**, o sensor e o CorrerIA. Quem não mexer continua com 30 dias.
+- **Avisar o que vence hoje**: se faltou luz no horário, o aviso sai quando o ResolvIA volta, no mesmo dia, e diz isso. Antes, duas horas depois ele não saía mais.
+- **Consertos e observações**: nada some mais. Antes, com 500 consertos, o mais velho saía, com o telefone de quem fez. Numa lista com 2.000 observações ou prazos, a nova não entrava, e nada avisava.
+- **Colar mensagem e fotos**: uma lista comprida é lida até o fim. Antes, a partir do item 150, o resto ficava de fora sem dizer. Se a IA parar no meio, aparece o **Ler o resto**.
+- **Sugerir com IA**: olha todas as tarefas pendentes, e não só 150.
+
 ## 2.210.17
 
 - **IA desligada**: o **Comece por aqui** pela Conversa é o mesmo da tela, e não a última escolha da IA. O palpite dela para o tempo de cada tarefa some do **Quanto tempo você tem?** e volta com ela.

@@ -6,7 +6,7 @@ import { DLG, openPhotoLb, openDialog, closeDialog } from "../components/window.
 import { $, arr, brl } from "../core/boot.js";
 import { G, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { todaySP, norm } from "../helpers/format.js";
+import { todayISO, norm } from "../helpers/format.js";
 import { inSector, departmentOf, watchedAt } from "../helpers/price-math.js";
 import { attrs, draw, html, live, chunks, repeat } from "../shared/lit.js";
 import { freeChip, freeOf } from "./benefits.js";
@@ -104,7 +104,7 @@ function finishPurchase(){
     paid = itemPaid(its[0]);
     if (G[c.loja]){ paid.loja = c.loja; paid.precos[c.loja] = done[0].v; paid.lojas = paidStores([c.loja].concat(paid.lojas), ok); }
     paid.n = paid.itens[0].qtd = done[0].q; paid.msg = msg;
-  } else paid = {nome:msg, msg:msg, total:sumPurchase(), data:todaySP(), loja:G[c.loja] ? c.loja : '', lojas:paidStores([c.loja], ok),
+  } else paid = {nome:msg, msg:msg, total:sumPurchase(), data:todayISO(), loja:G[c.loja] ? c.loja : '', lojas:paidStores([c.loja], ok),
     itens:done.map(function(x){ return {produto:x.n, qtd:x.q, preco:x.v}; })};
   c.ok = []; storePurchase(c); closeDialog();
   changeList(function(){ purchaseToday(its, listObj(c.lista)); return msg; }, morePaid(paid));

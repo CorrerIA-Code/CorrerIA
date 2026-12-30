@@ -4,7 +4,7 @@
 // Mixed into <cronologia-app>.
 import { ymd, hm, startOfDay, addDays, clip, rruleLabel } from "../helpers/util.js";
 import { kmMissing } from "./family/car-ui.js";
-import { periodInfo, everyLabel, eachLabel } from "../../../rootfs/app/services/kinds.js";
+import { formatMoney, periodInfo, everyLabel, eachLabel } from "../../../rootfs/app/services/kinds.js";
 import { saysWho } from "../../../rootfs/app/services/take-turns.js";
 import { moreName } from "../core/routes.js";
 import { remainingText } from "./routines/stock-ui.js";
@@ -124,7 +124,7 @@ export const ChatMixin = (Base) =>
         livres: this._freeForAi ? this._freeForAi() : [], // «quando dá para jantar todo mundo?»
         rotinas: (ix.routines || []).map((r) => ({ id: r.key, nome: r.summary, feito: !!r.done, pulada: !!(r.done && r.done.skipped), periodo: (periodInfo(r.period) || {}).label || "", hora: r.time || null, quem: saysWho(r), pontos: r.points || 0, atrasada: !r.done && (r.late > 0 || !!r.yesterday) })),
         remedios: (ix.meds || []).map((m) => ({ id: m.key, nome: m.summary, hora: m.time || null, quem: m.who || "", dose: m.dose || "", estado: m.state || "", ...remains(m.summary, m.who) })),
-        contas: (this._billsList ? this._billsList() : []).filter((b) => !b.paid).map((b) => ({ nome: b.title, valor: b.value == null ? null : Number(b.value), vence: b.due, atrasada: !!b.overdue })),
+        contas: (this._billsList ? this._billsList() : []).filter((b) => !b.paid).map((b) => ({ nome: b.more ? `${b.title} (a mais velha; com as outras ${b.more} atrasadas, ${formatMoney(b.total)})` : b.title, valor: b.value == null ? null : Number(b.value), vence: b.due, atrasada: !!b.overdue })),
         manutencao: (ix.maint || []).map((m) => ({ nome: m.falta != null ? `${m.summary} (${m.carro}, ${kmMissing(m)})` : m.summary, vence: m.due, estado: m.state })),
         placar: score && this._scoreOn && this._scoreOn() ? (score.rows || []).map((r) => ({ pessoa: r.name, pontos: r.points })) : [],
         // O período, o prêmio, as últimas linhas do extrato e os deméritos (antes, só os pontos)

@@ -275,7 +275,7 @@ describe("o Mais e as Configurações", () => {
 
   it("a busca esconde o que não casa e diz quando nada casou", () => {
     const nothing = {}, root = { querySelectorAll: () => [] };
-    const t = new Screen("/config", { _search: { config: "xyz" }, renderRoot: { querySelector: (s) => (s === "#config-nada" ? nothing : root) } });
+    const t = new Screen("/config", { _search: { config: "xyz" }, renderRoot: { querySelector: (s) => (s === "#config-nothing" ? nothing : root) } });
     t._searchConfig();
     assert.equal(nothing.hidden, false);
     t._searching = () => false;

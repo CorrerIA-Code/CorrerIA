@@ -1102,7 +1102,7 @@ describe("2.101.0: what only the screen did", () => {
     const seenItems = [];
     const s = setup({ extras: { prefs: () => app, recipients: async () => PEOPLE_LIST, setApp: (p) => (seenItems.push(p), Object.assign(app, p)) } });
     let r = await s.read("opcoes");
-    assert.deepEqual(r, { controlar_prazos: true, pontos: true, repeticao: true, comodos: true, equipamentos: false, bens: false, de_quem_e: false, servicos_externos: true, quem_consertou: false, tenho_um_tempinho: false, rever_as_paradas: false, dividir_as_tarefas: false, como_se_faz: false, notas: true, concluidos_abertos: false, agrupar_por_dispositivo: true, sensores: false, usar_ia: true, aviso_do_que_vence_hoje: { ligado: true, horario: "07:30", dias_antes: 0, para: ["Beto"] }, backup_sozinho: true, pessoas: ["Ana Souza", "Beto"] });
+    assert.deepEqual(r, { controlar_prazos: true, pontos: true, repeticao: true, comodos: true, equipamentos: false, bens: false, de_quem_e: false, servicos_externos: true, quem_consertou: false, tenho_um_tempinho: false, rever_as_paradas: false, parada_depois_de: 30, dividir_as_tarefas: false, como_se_faz: false, notas: true, concluidos_abertos: false, agrupar_por_dispositivo: true, sensores: false, usar_ia: true, aviso_do_que_vence_hoje: { ligado: true, horario: "07:30", dias_antes: 0, para: ["Beto"] }, backup_sozinho: true, pessoas: ["Ana Souza", "Beto"] });
     const t = await s.run("mudar_opcoes", { controlar_prazos: false, servicos_externos: false, notas: false, concluidos_abertos: true, horario_aviso: "21:00", aviso_para: ["ana", "Beto", "ana souza"] });
     assert.equal(t, "Opções mudadas: controlar prazos desligado; serviços externos desligado; notas desligado; concluídos abertos ligado; aviso às 21:00; o aviso vai para Ana Souza, Beto.");
     assert.deepEqual(seenItems[0], { due_off: true, ext_off: true, notes_off: true, show_done: true, due_alert_time: "21:00", due_alert_people: ["person.ana", "person.beto"] });
@@ -1110,6 +1110,9 @@ describe("2.101.0: what only the screen did", () => {
     assert.deepEqual(seenItems[1], { due_off: null, due_alert_people: null });
     r = await s.read("opcoes");
     assert.equal(r.aviso_do_que_vence_hoje.para, "todas");
+    assert.equal(await s.run("mudar_opcoes", { parada_depois_de: 60 }), "Opções mudadas: parada depois de 60 dias.");
+    assert.equal((await s.read("opcoes")).parada_depois_de, 60);
+    for (const bad of [1, 0, 4000, "60", 2.5]) await s.fails("mudar_opcoes", { parada_depois_de: bad }, /parada_depois_de: de 2 a 3650 dias/);
     await s.fails("mudar_opcoes", {}, /Nada a mudar/);
     await s.fails("mudar_opcoes", { pontos: "sim" }, /pontos: true ou false/);
     await s.fails("mudar_opcoes", { horario_aviso: "21:15" }, /de meia em meia hora/);

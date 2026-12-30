@@ -1,13 +1,13 @@
 // Os dois recursos de Mais › Configurações › Opções › No Agora, desligados de início: Tenho um tempinho: o cartão com 10 min, 20 min, 1 hora e
 // Outro, e até três tarefas que cabem. Cada tarefa tem quanto tempo leva: a pessoa diz no Editar tarefa ou, com o Usar IA, a IA dá um palpite, uma
-// vez. Rever as paradas: uma vez por mês, o Agora oferece rever o que está na lista há mais de 30 dias, uma por vez: Fazer nesta semana, Deixar para
+// vez. Rever as paradas: uma vez por mês, o Agora oferece rever o que está na lista há mais tempo que o Parada depois de, uma por vez: Fazer nesta semana, Deixar para
 // depois ou Não preciso mais. O servidor guarda pelo nome da tarefa (services/per-task.js). Mixed into <resolvia-panel>.
-import { html, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
+import { html, live, nothing, repeat, unsafeSVG } from "../../vendor/lit-all.min.js";
 import { ICONS } from "../helpers/icons.js";
 import { addDays, clip, dayDiff, dueInfo, F, fromYmd, has, isDone, keyOf, parseDue, plural, why, numberOnly, ymd } from "../helpers/util.js";
 import { stripMark } from "./points.js";
 import { ageText } from "../../../rootfs/app/services/start-here.js";
-import { alreadyAsks, STOP_POINT, TIME_BATCH, TIME_MAX, isTimeOk } from "../../../rootfs/app/services/per-task.js";
+import { alreadyAsks, staleAfter, STALE_DAYS, STALE_RANGE, TIME_BATCH, TIME_MAX, isTimeOk } from "../../../rootfs/app/services/per-task.js";
 import { taskKey } from "../../../rootfs/app/helpers/task-key.js";
 import { loadInto, saveTask } from "../core/load.js";
 
@@ -20,6 +20,7 @@ const PRESETS = [10, 20, 60]; // os do cartão
 const BATCH_SIZE = [5, 10, 15, 20, 30, 45, 60, 120]; // os do Editar tarefa
 const THEY_FIT = 3; // quantas o cartão mostra por vez
 const MONTH = 30; // dias até o Agora oferecer de novo
+const STALE_CHOICES = [15, 30, 60, 90];
 const label = (m) => (m === 60 ? "1 hora" : m === 120 ? "2 horas" : timeTxt(m));
 
 /** O sábado desta semana (no próprio sábado, a sexta que vem): sempre dentro dos próximos 7 dias. */
@@ -51,10 +52,43 @@ export const OnNowMixin = (Base) =>
           ${sw(this._timeOn(), "Tenho um tempinho", (e) => this._saveAppPrefs({ tempo_on: e.target.checked ? true : null }))}
         </div>
         <div class="row switch-row">
-          <div class="grow"><div class="label">${icon("list-restart", "lbl-ic")}Rever as paradas</div><div class="hint" style="white-space:normal">Uma vez por mês, o Agora pergunta se ainda vale o que está parado há mais de 30 dias.</div></div>
+          <div class="grow"><div class="label">${icon("list-restart", "lbl-ic")}Rever as paradas</div><div class="hint" style="white-space:normal">Uma vez por mês, o Agora pergunta se ainda vale o que está parado há muito tempo.</div></div>
           ${sw(this._reviewOn(), "Rever as paradas", (e) => this._saveAppPrefs({ rever_on: e.target.checked ? true : null }))}
         </div>
+        ${this._renderStaleDays()}
       </div>`;
+    }
+
+    /** Parada depois de: vale para o Rever as paradas, os Gráficos, o Relatório, o sensor e o CorrerIA. */
+    _renderStaleDays() {
+      const days = this._staleDays();
+      const other = this._paradaOutro || !STALE_CHOICES.includes(days);
+      return html`<div class="field" id="stale-days">
+        <span class="flabel" id="stale-days-l">${icon("calendar-clock", "lbl-ic")}Parada depois de</span>
+        <div class="due-who" role="radiogroup" aria-labelledby="stale-days-l">
+          ${STALE_CHOICES.map((n) => html`<button type="button" class="pick ${!other && days === n ? "on" : ""}" role="radio" aria-checked=${!other && days === n ? "true" : "false"} @click=${() => this._changeStaleDays(n)}>${icon("calendar-days")}<span>${n} dias</span></button>`)}
+          <button type="button" class="pick ${other ? "on" : ""}" role="radio" aria-checked=${other ? "true" : "false"} @click=${() => this._changeStaleDays(days, true)}>${icon("pencil")}<span>Outro</span></button>
+        </div>
+        ${other
+          ? html`<div class="time-row">
+              <input type="text" inputmode="numeric" maxlength="4" class="num" aria-label="Quantos dias na lista" .value=${live(String(days))} @input=${numberOnly} @change=${(e) => this._changeStaleDays(Math.max(STALE_RANGE[0], Math.min(STALE_RANGE[1], parseInt(e.target.value, 10) || STALE_DAYS)), true)} />
+              <span class="tl">dias na lista</span>
+            </div>`
+          : nothing}
+        <p class="field-hint">${icon("info")}<span>Muda também o que os Gráficos e o Relatório mostram como parado.</span></p>
+      </div>`;
+    }
+
+    _staleDays() {
+      return staleAfter({ paradas_dias: this._app("paradas_dias", null) });
+    }
+
+    /** outro: o campo livre fica à vista, também com um número dos botões. */
+    _changeStaleDays(n, other = false) {
+      this._haptic("light");
+      this._paradaOutro = other;
+      this.requestUpdate();
+      if (n !== this._staleDays()) this._saveAppPrefs({ paradas_dias: n === STALE_DAYS ? null : n });
     }
 
     // ------------------------------------------------------------ Tenho um tempinho
@@ -184,7 +218,7 @@ export const OnNowMixin = (Base) =>
           if (isDone(i) || !i.uid || this._sinceDate(l, i)) continue;
           const days = this._ageOf(l, i, now);
           const due = !l.noDue && l.canDue && i.due ? parseDue(i.due) : null;
-          if (days == null || days <= STOP_POINT || (due && dayDiff(due.date, now) >= 0) || this._ruleFor(l.id, i) || this._mirrored(l.id, i.uid)) continue;
+          if (days == null || days <= this._staleDays() || (due && dayDiff(due.date, now) >= 0) || this._ruleFor(l.id, i) || this._mirrored(l.id, i.uid)) continue;
           if (alreadyAsks(this._stored("depois", l.id, i.summary), today)) out.push({ l, i, dias: days });
         }
       }
@@ -207,7 +241,7 @@ export const OnNowMixin = (Base) =>
       if (!n) return nothing;
       return html`<div class="panel recheck">
         <div class="more-head"><span class="more-ic" aria-hidden="true">${icon("list-restart")}</span><h2>Ainda vale?</h2></div>
-        <p class="recheck-txt">${n === 1 ? "1 tarefa está parada" : `${n} tarefas estão paradas`} há mais de 30 dias.</p>
+        <p class="recheck-txt">${n === 1 ? "1 tarefa está parada" : `${n} tarefas estão paradas`} há mais de ${this._staleDays()} dias.</p>
         <div class="ai-actions start-acts">
           <button class="btn outline sm" @click=${() => this._reviewNotNow()}>${icon("clock")}Agora não</button>
           <button class="btn primary sm" @click=${() => this._openReview()}>${icon("list-restart")}Rever</button>

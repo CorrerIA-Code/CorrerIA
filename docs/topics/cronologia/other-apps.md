@@ -2,7 +2,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/docs/contas.png" width="260" alt="As contas do GerencIA"></p>
 
-As **contas a pagar, os fixos e as faturas do cartão** do GerencIA aparecem no cartão **Contas a pagar** e no calendário, no dia do vencimento. Vem desligado: ligue em **Mais › Configurações › Integrações › Contas do GerencIA › Usar a integração**. Não há mais nada a configurar. No mesmo cartão, dá para tirar as contas do calendário. Para cortar pelo outro lado, desligue o **CronologIA** nas Integrações do GerencIA.
+As **contas a pagar, os fixos e as faturas do cartão** do GerencIA aparecem no cartão **Contas a pagar** e no calendário, no dia do vencimento. A atrasada continua ali até você pagar ou apagar no GerencIA. As de mesmo nome ficam numa linha só, que diz quantas mais faltam. Vem desligado: ligue em **Mais › Configurações › Integrações › Contas do GerencIA › Usar a integração**. Não há mais nada a configurar. No mesmo cartão, dá para tirar as contas do calendário. Para cortar pelo outro lado, desligue o **CronologIA** nas Integrações do GerencIA.
 
 - **Paguei** dá baixa no GerencIA: o fixo do mês fica pago, e a fatura, toda paga. **Desfazer** volta.
 - **Avisos do GerencIA**, no Agora: as faturas que chegaram por e-mail para conferir, o investimento que vence logo, os valores para atualizar, os índices parados e os benefícios para usar. Um toque abre o GerencIA no lugar certo.

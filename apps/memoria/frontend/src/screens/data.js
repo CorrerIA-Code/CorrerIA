@@ -129,7 +129,7 @@ export const DataScreen = (Base) => class extends DataPanelBase(Base) {
       this._showToast(`${plural(n.blocks, "bloco novo", "blocos novos")}, com ${plural(n.pages, "folha", "folhas")}`, { label: "Ver", run: () => this._go("/blocos") });
     } catch (err) {
       if (this._sheet === "textos") this._setForm({ busy: false });
-      this._showToast(["unauthorized", "unavailable", "limite"].includes(err.code) ? err.message : `Não consegui trazer. ${err.message}`);
+      this._showToast(["unauthorized", "unavailable"].includes(err.code) ? err.message : `Não consegui trazer. ${err.message}`);
     }
   }
 

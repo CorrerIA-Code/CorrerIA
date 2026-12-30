@@ -6,15 +6,14 @@ const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 export const isList = (id) => typeof id === "string" && /^todo\.[a-z0-9_]+$/.test(id);
 
 /**
- * O mapa que veio do arquivo, só com as listas e os valores que servem. valueOf(v): o valor limpo, ou null, que sai; max: quantas tarefas por lista;
- * keyOf: como se escreve a chave.
+ * O mapa que veio do arquivo, só com as listas e os valores que servem. valueOf(v): o valor limpo, ou null, que sai; keyOf: como se escreve a chave.
  */
-export function cleanByTask(raw, valueOf, { max = Infinity, keyOf = taskKey } = {}) {
+export function cleanByTask(raw, valueOf, { keyOf = taskKey } = {}) {
   const out = {};
   for (const [id, tasks] of Object.entries(isObject(raw) ? raw : {})) {
     if (!isList(id) || !isObject(tasks)) continue;
     const map = {};
-    for (const [k, v] of Object.entries(tasks).slice(0, max)) {
+    for (const [k, v] of Object.entries(tasks)) {
       const key = keyOf(k);
       const value = valueOf(v);
       if (key && value != null) map[key] = value;

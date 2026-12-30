@@ -20,7 +20,7 @@ VERSION_REASONS = {"auto": "automática", "importar": "antes de importar", "rest
 BACKUP_DATA = ("ofertas.json", "comparacoes.json", "precos_dia.json", "pagos.json", "gastos.json", "combustivel_mes.json", "baixou.json")
 # A nota das lojas e as que não respondem saem junto, sem ir na cópia: o app volta a saber sozinho. E o que o InventarIA disse por último,
 # com o que espera por ele; E desde quando existe o site de cada loja
-OUT_AT_ZERO = ("reclame_aqui.json", "sites_desde.json", "mudas.json", "inventario-lido.json", "inventario-fila.json", "inventario-feitos.json", "alergenos.json", "cmed.db", "cmed.json")
+OUT_AT_ZERO = ("reclame_aqui.json", "sites_desde.json", "mudas.json", "vezes.json", "inventario-lido.json", "inventario-fila.json", "inventario-feitos.json", "alergenos.json", "cmed.db", "cmed.json")
 
 
 def store_version(reason="auto", force=False):

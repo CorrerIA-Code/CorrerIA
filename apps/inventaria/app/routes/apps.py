@@ -60,7 +60,7 @@ def r_memory_notes(h, query):
     for out in outs if is_enabled else []:
         already = {a["bloco_id"] for a in annotations}
         annotations += [a for a in memoria.memoria_notes(out) if a["bloco_id"] not in already]
-    h.send_json({"anotacoes": annotations[:30], "ligado": is_enabled})
+    h.send_json({"anotacoes": annotations, "ligado": is_enabled})
 
 
 def r_resolvia_lists(h, query):

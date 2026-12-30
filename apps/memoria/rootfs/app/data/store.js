@@ -10,7 +10,7 @@ import { readTexts } from "../services/text-files.js";
 import { withOthers } from "../services/private.js";
 import { DEFAULT_PERIODS, PAPERS, PERIODS, durOk, normTime, ownerName } from "../services/schedule.js";
 import { doMerge } from "./merge.js";
-import { dayOk, menuIn, changeMenu } from "../services/week-menu.js";
+import { dayOk, menuIn, changeMenu, repeatWeek } from "../services/week-menu.js";
 import { WENT, rowWent } from "../ai/conversation-page.js";
 import { MAX_TEXT, folded, freeColor, setCheck } from "../helpers/writing.js";
 import { wifiError, cleanWifi, wifiOf } from "../services/wifi.js";
@@ -27,9 +27,6 @@ const OLD_COLORS = { framboesa: "rosa", amarelo: "ouro", roxo: "lilas", magenta:
 export const paletteColor = (c, fallback) => (COLORS.includes(c) ? c : OLD_COLORS[c] || fallback);
 const PERIOD_IDS = PERIODS.map((p) => p.id);
 export { MAX_TEXT };
-const MAX_PAGES = 20000;
-const MAX_BLOCKS = 200;
-const MAX_CATEGORIES = 50;
 const ID_RE = /^[a-z0-9]{6,32}$/i;
 const SO_RE = /^[\w-]{1,64}$/; // o id de um login do Home Assistant
 // the AI of each use: an AI task of Home Assistant or the Claude, the Gemini or the ChatGPT of the CorrerIA
@@ -95,7 +92,6 @@ function normCategories(list, now) {
   const ids = new Set();
   const names = new Set();
   for (const c of Array.isArray(list) ? list : []) {
-    if (out.length >= MAX_CATEGORIES) break;
     if (!c || typeof c !== "object") continue;
     const name = typeof c.name === "string" ? c.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
     if (!name || names.has(fold(name))) continue;
@@ -136,7 +132,6 @@ export function normalize(raw, current = {}) {
   const blockIds = new Set();
   const blocks = [];
   for (const b of raw.blocks) {
-    if (blocks.length >= MAX_BLOCKS) break;
     if (!b || typeof b !== "object") continue;
     const id = typeof b.id === "string" && ID_RE.test(b.id) && !blockIds.has(b.id) ? b.id : newId();
     blockIds.add(id);
@@ -168,7 +163,6 @@ export function normalize(raw, current = {}) {
   const pageIds = new Set();
   const pages = [];
   for (const p of raw.pages) {
-    if (pages.length >= MAX_PAGES) break;
     if (!p || typeof p !== "object" || !blockIds.has(p.block)) continue;
     const id = typeof p.id === "string" && ID_RE.test(p.id) && !pageIds.has(p.id) ? p.id : newId();
     pageIds.add(id);
@@ -339,19 +333,12 @@ export class Store extends StoreBase {
     return this.data.pages.find((p) => p.id === id);
   }
 
-  /** Cabe mais um bloco? A recusa diz o limite, que conta os arquivados, e o que fazer (dizia só «blocos demais»). */
-  _fitsBlock() {
-    if (this.data.blocks.length < MAX_BLOCKS) return;
-    fail(`Você já tem ${MAX_BLOCKS} blocos, o máximo. Apague um ${this.data.blocks.some((b) => b.archived) ? "arquivado " : ""}para criar outro.`, "limite");
-  }
-
   saveBlock(input) {
     if (!input || typeof input !== "object") fail("bloco inválido");
     const now = Date.now();
     const existing = input.id ? this.block(input.id) : null;
     // Apagado em outro aparelho com os ajustes dele abertos aqui (antes, nascia um «Novo bloco» no lugar)
     if (input.id && !existing) fail("Este bloco foi apagado em outro aparelho", "gone");
-    if (!existing) this._fitsBlock();
     const b = existing ? { ...existing } : { id: newId(), created: now, order: this.data.blocks.length };
     if ("name" in input || !existing) b.name = str(input.name || "Novo bloco", 60, "nome").trim() || "Sem nome";
     if ("color" in input || !existing) b.color = paletteColor(input.color, "lilas");
@@ -437,7 +424,6 @@ export class Store extends StoreBase {
     const existing = input.id ? this.category(input.id) : null;
     if (input.id && !existing) fail("categoria não existe");
     // (a que um bloco usa só fica inativa ao apagar, e continua contando)
-    if (!existing && this.data.categories.length >= MAX_CATEGORIES) fail(`Você já tem ${MAX_CATEGORIES} categorias, o máximo. Apague uma que nenhum bloco usa para criar outra.`, "limite");
     const c = existing ? { ...existing } : { id: newId(), created: now, order: this.data.categories.length, color: "grafite" };
     if ("name" in input || !existing) {
       const name = str(input.name == null ? "" : input.name, 200, "nome").replace(/\s+/g, " ").trim().slice(0, 40);
@@ -515,11 +501,9 @@ export class Store extends StoreBase {
     let block = this.block(x.bloco.id);
     if (!block) {
       if (x.tipo === "folha" && this.guardados.acha(x.bloco.id, this.data)) fail(`O bloco “${x.bloco.name}” também foi apagado. Traga o bloco de volta antes.`);
-      this._fitsBlock();
     }
     const has = new Set(this.data.pages.map((p) => p.id));
     const pages = x.folhas.filter((p) => !has.has(p.id)).map((p) => ({ ...p, block: x.bloco.id }));
-    this._sheetsFit(pages.length);
     if (!block) {
       block = { ...x.bloco };
       if (block.category && !this.category(block.category)) delete block.category;
@@ -532,11 +516,6 @@ export class Store extends StoreBase {
     return { block, pages, marks };
   }
 
-  /** Cabem mais `n` folhas? */
-  _sheetsFit(n) {
-    if (this.data.pages.length + n > MAX_PAGES) fail(`Você já tem ${MAX_PAGES / 1000} mil folhas, o máximo. Apague uma para criar outra.`, "limite");
-  }
-
   /**
    * Importar arquivos de texto ([{nome, texto}]; text-files.js): um bloco para cada um, com as folhas dele, ao lado do que já
    * existe: [{block, pages, marks}]. A categoria escrita no arquivo vale quando a casa tem uma com o mesmo nome.
@@ -544,9 +523,6 @@ export class Store extends StoreBase {
   bringTexts(texts) {
     const readSet = readTexts(Array.isArray(texts) ? texts : [], this.data);
     if (!readSet.length) fail("Nenhum texto nesses arquivos.");
-    const theyFit = MAX_BLOCKS - this.data.blocks.length;
-    if (readSet.length > theyFit) fail(theyFit > 0 ? `São ${readSet.length} blocos, e cabem mais ${theyFit}. Escolha menos arquivos.` : `Você já tem ${MAX_BLOCKS} blocos, o máximo. Apague um para criar outro.`, "limite");
-    this._sheetsFit(readSet.reduce((n, b) => n + b.folhas.length, 0));
     if (this.timer) this.flush({ version: false });
     this.version("antes-de-importar", true);
     const now = Date.now();
@@ -606,7 +582,6 @@ export class Store extends StoreBase {
     const existing = input.id ? this.page(input.id) : null;
     // `antes` é o texto que a tela tinha do servidor: a folha existia e foi apagada em outro aparelho (ela não volta sozinha)
     if (!existing && typeof input.antes === "string") fail("A folha foi apagada em outro aparelho", "gone");
-    if (!existing) this._sheetsFit(1);
     const blockId = "block" in input ? input.block : existing && existing.block;
     if (!this.block(blockId)) fail("bloco não existe");
     // Keep the client's id for new pages, so the device that created it can follow it.
@@ -720,17 +695,31 @@ export class Store extends StoreBase {
   }
 
   /** O que vai num dia do cardápio do bloco (x: {page}, {txt} ou null, que tira). */
-  saveCardapio(blockId, day, x, today = new Date()) {
+  saveCardapio(blockId, day, x) {
     const b = this.block(blockId);
     if (!b) fail("Este bloco foi apagado em outro aparelho", "gone");
     if (!dayOk(day)) fail("dia inválido");
     if (x && x.page && !this.page(x.page)) fail("Esta folha foi apagada em outro aparelho", "gone");
-    const menu = changeMenu(b.menu, day, x, today);
+    const menu = changeMenu(b.menu, day, x);
     if (menu) b.menu = menu;
     else delete b.menu;
     b.updated = Date.now();
     this.save();
     return b;
+  }
+
+  /** Repetir uma semana do cardápio: a que começou em start, nos dias livres dos próximos 7. Devolve {block, dias: [{dia, nome, oque}]}. */
+  repeatCardapio(blockId, start, today = new Date()) {
+    const b = this.block(blockId);
+    if (!b) fail("Este bloco foi apagado em outro aparelho", "gone");
+    if (!dayOk(start)) fail("dia inválido");
+    const days = repeatWeek(this.data, b, start, today);
+    if (days.length) {
+      b.menu = days.reduce((menu, d) => changeMenu(menu, d.dia, d.escolha), b.menu);
+      b.updated = Date.now();
+      this.save();
+    }
+    return { block: b, dias: days.map(({ dia: day, nome: name, oque: what }) => ({ dia: day, nome: name, oque: what })) };
   }
 
   deletePage(id) {

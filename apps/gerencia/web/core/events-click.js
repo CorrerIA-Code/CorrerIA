@@ -43,6 +43,8 @@ import { AJ, FC, PF, PG, openSetting, openCategory, openPay, newCategory, confir
 import { loadPromos } from "../screens/promotions.js";
 import { openCashPrice, openFinForm, finAction } from "../screens/purchase-simulator.js";
 import { openNewPassword, quotesAction, saveNewPassword } from "../screens/quotes-and-passwords.js";
+import { lateAction } from "../screens/overdue.js";
+import { numberAction } from "../components/number-choice.js";
 import { refundAction } from "../screens/refunds.js";
 import { REL, REL_GR, REL_OB, downloadReportPdf, relAgain } from "../screens/report.js";
 import { HF, HV, openHours, openViewHours, deleteHours, daysWithoutTime, isHourLocked, buildDaysWithoutHours, buildViewHours, didNoWork, saveHours, followSchedule, removeSlacks } from "../screens/salary-hours.js";
@@ -128,6 +130,9 @@ document.addEventListener('click', ev => {
     case 'pf-ok': confirmStatement(); break;
     case 'pf-compras': PF.compras = !PF.compras; renderSheet(); break;
     case 'cx-ajuste': openSetting(); break;
+    case 'number-set': case 'number-other': numberAction(a, el.dataset.k, v); break;
+    case 'late-more': S.ui.cxAtrasadas = true; render(); break;
+    case 'late-open': case 'late-mark': case 'late-all': case 'late-keep': case 'late-paid': case 'late-delete': lateAction(a, v); break;
     case 'aj-ok': confirmSetting(); break;
     case 'aj-sinal': if (AJ) { AJ.neg = v === '-'; renderSheet(); } break;
     case 'cx-modo': S.ui.cxModo = v; S.ui.cxSel = null; saveUI(); render(); break;
@@ -212,6 +217,8 @@ document.addEventListener('click', ev => {
     case 'acesso-quem': { const u = S.acesso.logins.find(x => x.id === v);
       if (u && !u.admin) editAccess({ quem: S.acesso.logins.filter(x => (x.id === v ? !x.pode : x.pode) && !x.admin).map(x => x.id) }, u.pode ? `${u.nome} não abre mais o GerencIA` : `${u.nome} abre o GerencIA`); break; }
     case 'aviso-pessoa': { const k = ['email_para', 'op_para', 'en_para', 'ben_para', 'hora_aviso_para', 'conta_aviso_para', 'inv_aviso_para'].includes(el.dataset.k) ? el.dataset.k : 'dicas_para'; persist(d => { const p = new Set(d.ajustes[k] || []); if (p.has(v)) p.delete(v); else p.add(v); d.ajustes[k] = [...p]; }); break; }
+    case 'emails-all': S.ui.emailsAll = true; render(); break;
+    case 'pending-all': S.ui.pendingAll = true; render(); break;
     case 'email-abrir': openEmail(v); break;
     case 'email-ignorar': { const s = AIS || {}; closeSheet(); if (s.email) emailAction('ignorar', s.email, s.celular ? 'Compras ignoradas' : 'Fatura ignorada', s.vistas); break; }
     case 'compra-cel': { const sensor = el.dataset.k; chooseNoticeSensor(sensor, !(sensor in (S.d.ajustes.compras_sensores || {}))); break; }

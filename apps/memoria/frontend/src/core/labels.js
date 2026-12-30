@@ -5,7 +5,7 @@ import { INTERNET_RECIPE } from "../screens/recipe.js";
 /** The icon of each screen (the family: every title with its icon). */
 /* As janelas de adicionar e de editar (.sheet.is-wide, até 1280 px a partir de 1000 px); as confirmações, os menus, o link e a Conversa ficam como
    estão. A da folha (pagemenu: o horário, o Fica no Agora, o bloco e as opções) também */
-export const WIDE_DIALOGS = new Set(["new", "block", "category", "bulk", "pagemenu", "compras", "cardapio", "cardapiodia", "fazer", "outro", "wifi"]);
+export const WIDE_DIALOGS = new Set(["new", "block", "category", "bulk", "pagemenu", "compras", "cardapio", "cardapiodia", "cardapiorepetir", "fazer", "outro", "wifi"]);
 /** The icon of each window, by its title. */
 export const sheetIc = (title = "") =>
   /^Novo|^Nova/.test(title) ? "plus" : /^Folha/.test(title) ? "notebook-text" : /^Alterar/.test(title) ? "pencil" : /^Ajustes/.test(title) ? "sliders-horizontal" :

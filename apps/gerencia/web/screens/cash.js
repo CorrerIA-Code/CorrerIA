@@ -8,7 +8,7 @@ import { openSheet, confirm, closeSheet } from "../components/sheet.js";
 import { render } from "../core/render.js";
 import { persist } from "../core/save.js";
 import { S } from "../core/state.js";
-import { WEEKDAYS, findEntry, addYm, writeOffLinked, catOf, compOf, compToday, compOn, accountOf, catColor, monthDay, isContribution, isInflow, isReversal, isRec, rangeComp, statementsOf, endComp, matchPurchase, mergePurchase, entriesBetween, capitalize, materialize, accountName, monthName, linkName, monthSummary, cashBalance, expectedBalance, signal, hasBox, hasDiscounts, partText, totalDiscounts, ymToday } from "../helpers/cash-math.js";
+import { WEEKDAYS, findEntry, firstOpenMonth, addYm, writeOffLinked, catOf, compOf, compToday, compOn, accountOf, catColor, monthDay, isContribution, isInflow, isReversal, isRec, rangeComp, statementsOf, endComp, matchPurchase, mergePurchase, entriesBetween, capitalize, materialize, accountName, monthName, linkName, monthSummary, cashBalance, expectedBalance, signal, hasBox, hasDiscounts, partText, totalDiscounts, ymToday } from "../helpers/cash-math.js";
 import { MONTHS, brl, colorOk, fData, fDataC, today, iso, merge, pData, plural, wasLeft, store } from "../helpers/format.js";
 import { bankOf } from "../helpers/investments-math.js";
 import { attrs, html, doMerge, chunks, valorVivo } from "../shared/lit.js";
@@ -17,6 +17,7 @@ import { cashCategories } from "./cash-categories.js";
 import { cashFlow, piggyBanksCard } from "./cash-flow.js";
 import { untilSameDay, longMonth } from "./charts.js";
 import { discountsBlock } from "./income-deductions.js";
+import { lateBills } from "./overdue.js";
 import { tabsHtml } from "./report.js";
 
 /* ------------------------------------------------------------------ Caixa (telas) */
@@ -61,6 +62,7 @@ function sameDayRow(ym) {
   return html`<p class="cash-same">Até o dia ${c.dia}: ${how} em ${longMonth(c.antes)}</p>`;
 }
 
+const LATE_SHOWN = 30;  // quantas atrasadas de outros meses aparecem antes do Ver mais
 function cashList() {
   const u = S.ui, ym = cashMonth(), current = ym === compToday(), hj = iso(today());
   // o Procurar e o cartão do Filtros e Agrupar por no alto, na largura toda; logo abaixo, o mês, o Entrou/Saiu/Sobrou e o saldo (no
@@ -73,17 +75,24 @@ function cashList() {
   // O Filtros e o Agrupar por num cartão só (.card.upper-list)
   const filHtml = filtersHtml('caixa', (CF_F.find(([k]) => k === u.cxFiltro) || CF_F[0])[1], html`<div class="chips c4">${CF_F.map(([k, n]) =>
     html`<button class="chip${u.cxFiltro === k ? ' on' : ''}" data-a="cx-filtro" data-v="${k}">${ic({ tudo: 'layers', entradas: 'plus', saidas: 'minus', pendentes: 'clock' }[k], 'ic-s')}${n}</button>`)}</div>`);
-  let itemList = entriesBetween(ym, ym);
+  let itemList = entriesBetween(ym, ym), late = [], hiddenLate = 0;
   const q = foldTxt(u.cxBusca);
   if (u.cxFiltro === 'entradas') itemList = itemList.filter(isInflow);
   if (u.cxFiltro === 'saidas') itemList = itemList.filter(l => !isInflow(l));
   if (u.cxFiltro === 'pendentes') {
     itemList = itemList.filter(l => !l.pago);
-    // no mês de hoje, o que ficou para trás sem pagar (os 2 meses que o aviso de atrasadas conta) aparece primeiro
-    if (current) itemList = [...entriesBetween(addYm(ym, -2), addYm(ym, -1)).filter(l => !l.pago && !l.ajuste && !l.vinculo && !l.desconto && l.dc < hj), ...itemList];
+    // no mês de hoje, tudo o que ficou para trás sem pagar ou receber aparece primeiro
+    if (current) late = entriesBetween(firstOpenMonth(), addYm(ym, -1)).filter(l => !l.pago && !l.ajuste && !l.vinculo && !l.desconto && l.dc < hj);
   }
   // O que se escreve no Procurar, na descrição, na categoria, na conta, no valor ou na obs
-  if (q) itemList = itemList.filter(l => entryById(l, q));
+  if (q) { itemList = itemList.filter(l => entryById(l, q)); late = late.filter(l => entryById(l, q)); }
+  if (late.length > LATE_SHOWN && !q && !u.cxAtrasadas) {  // as mais novas; as outras, no Ver mais. A fatura fica inteira
+    const cut = late[late.length - LATE_SHOWN].dc;
+    hiddenLate = late.length;
+    late = late.filter(l => l.dc >= cut);
+    hiddenLate -= late.length;
+  }
+  itemList = [...late, ...itemList];
   const statements = statementsOf(itemList);
   const inStatement = new Set(statements.flatMap(f => f.itens.map(l => l.id)));
   // impostos na fonte e despesas ligadas (plano de saúde) ficam dentro do recebimento; no filtro Saídas aparecem soltos
@@ -96,7 +105,7 @@ function cashList() {
   const inside = new Set([...linkedOf.values()].flat().map(x => x.id));
   const country = new Set(itemList.filter(l => hasDiscounts(l)).map(l => l.id));
   const loose = itemList.filter(l => !inStatement.has(l.id) && !inside.has(l.id) && !(nests && l.desconto && country.has(l.pai)));
-  const how = cashGroupBy(), byCat = how === 'categoria', op = { data: how !== 'data', semCat: byCat };
+  const how = cashGroupBy(), byCat = how === 'categoria', op = { data: how !== 'data', semCat: byCat, ano: true };
   const sel = selEntry(itemList, [...loose, ...statements.filter(f => byCat || S.ui.faturaAberta === f.k).flatMap(f => f.itens)]);
   const inputs = [
     ...loose.map(l => {
@@ -113,7 +122,9 @@ function cashList() {
   const search = html`<div class="search-line cash-search-line"><div class="search cash-search">${ic('search', 'ic-s')}<input id="cash-q" type="search" data-ui="cx-busca" .value=${valorVivo(u.cxBusca || '')} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar nos lançamentos"><kbd aria-hidden="true">/</kbd>
     ${u.cxBusca ? html`<button class="icbtn mini" data-a="cx-busca-limpar" aria-label="Limpar a busca">${ic('x', 'ic-s')}</button>` : ''}</div>${fold}</div>`;
   const month = monthName(ym).split(' ')[0];
-  const list = inputs.length ? chunks([sel.cab, cashGroups(inputs, how, hj), sel.pe])
+  const lateHead = u.cxFiltro !== 'pendentes' || !current || S.lsel || q ? '' : html`${lateBills().length > 1 || lateBills()[0]?.times > 1 ? html`<button class="btn" data-a="late-open">${ic('list-checks')}Resolver várias atrasadas</button>` : ''}
+    ${hiddenLate ? html`<button class="link op-all" data-a="late-more">${ic('chev', 'ic-s')}Ver mais ${plural(hiddenLate, 'atrasada', 'atrasadas')}</button>` : ''}`;
+  const list = inputs.length ? chunks([lateHead, sel.cab, cashGroups(inputs, how, hj), sel.pe])
     : html`<div class="empty-text">${q ? nothingFound({ 'data-a': 'cx-busca-limpar' }, ` em ${month}`) : html`Nada ${u.cxFiltro === 'tudo' ? 'lançado' : 'com esse filtro'} em ${month}.<br><br>
       <button class="btn new-button" data-a="lanc-novo" data-v="despesa">${ic('plus')}Lançar</button>`}</div>`;
   return html`${search}<div class="card upper-list">${filHtml}${inputs.length ? cashGroupByHtml() : ''}</div>${twoColumns(list)}`;
@@ -161,7 +172,7 @@ function cashGroups(inputs, how, hj) {
   }[how];
   const info = k => {
     // Cada dia é um grupo que fecha, como os outros, na ordem dos dias
-    if (how === 'data') { const d = pData(k); return [`${k === hj ? 'Hoje' : WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`, 'calendar', k === hj ? 'var(--accent)' : '#B5B9C2']; }
+    if (how === 'data') { const d = pData(k); return [`${k === hj ? 'Hoje' : WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}${k.slice(0, 4) !== cashMonth().slice(0, 4) ? ' de ' + k.slice(0, 4) : ''}`, 'calendar', k === hj ? 'var(--accent)' : '#B5B9C2']; }
     if (how === 'categoria') return k === '_ajuste' ? ['Ajuste de saldo', 'sliders', '#B5B9C2'] : k ? [catOf(k).nome, 'tag', catColor({ categoria: k })] : ['Sem categoria', 'tag', '#B5B9C2'];
     if (how === 'conta') { const c = accountOf(k); return c ? [accountName(c), c.cartao ? 'card' : 'bank', colorOk(bankOf(c.banco)?.cor) || '#B5B9C2'] : ['Sem conta', 'wallet', '#B5B9C2']; }
     if (how === 'nenhum') return ['Lançamentos', 'list-checks', 'var(--accent)'];
@@ -284,7 +295,7 @@ export function lselDelete() {
     texto: html`<b>${plural(ls.length, 'lançamento', 'lançamentos')}</b>, ${brl(total)}.${note ? ' ' + note.charAt(0).toUpperCase() + note.slice(1) + '.' : ''} Uma cópia fica em Versões anteriores.`,
     acao: () => persist(d => deleteBatch(d, ls), `${plural(ls.length, 'lançamento apagado', 'lançamentos apagados')}`, true).then(ok => { if (ok) { S.lsel = null; render(); } }) });
 }
-function deleteBatch(d, ls) {
+export function deleteBatch(d, ls) {
   for (const l of ls) {
     if (l.recorrencia) {
       if (l.virtual) d.lancamentos.push(materialize(l, { pulado: true }));
@@ -312,7 +323,7 @@ export function entryRow(l, insideStatement, op = {}) {
   const behind = !l.pago && (l.dc || l.data) < iso(today());
   const rec = isRec(l);
   const account = insideStatement !== true && l.conta ? accountName(accountOf(l.conta)) + (l.cartao ? ' · cartão' : '') : '';
-  // Nos achados do Procurar do Agora (op.ano), a data de outro ano com o ano
+  // No Procurar do Agora e no Caixa (op.ano), a data de outro ano com o ano
   const when = op.data && !insideStatement && l.dc ? (op.ano && l.dc.slice(0, 4) !== String(today().getFullYear()) ? fData(pData(l.dc)) : fDataC(pData(l.dc)))
     : insideStatement === 'cartao' ? fDataC(pData(l.data)) : '';
   const extras = [l.parcela ? 'parcela\u00a0' + l.parcela : '', l.recorrencia ? 'fixo' : '', insideStatement === true ? fDataC(pData(l.data)) : '',

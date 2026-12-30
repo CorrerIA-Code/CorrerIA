@@ -6,7 +6,7 @@ import json
 import types
 from datetime import datetime, timedelta, timezone
 
-from support import CLOSES, Scenario, category, prod
+from support import CLOSES, Scenario, category, clock, prod
 
 LD = '<script type="application/ld+json">{}</script>'
 
@@ -14,7 +14,7 @@ LD = '<script type="application/ld+json">{}</script>'
 class Base(Scenario):
     def setUp(self):
         super().setUp()
-        self.S.time = types.SimpleNamespace(time=self.S.time.time, sleep=lambda s: None)
+        self.S.time = clock(self.S.time, sleep=lambda s: None)
         self.b = self.stores.base
 
     def proof(self, name, l, cat="farmacias", cfg=None, force=False, cache_f=None):

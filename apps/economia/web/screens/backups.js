@@ -3,7 +3,7 @@ import { reloads } from "../api/search.js";
 import { errorMsg, noHA, toast } from "../api/server.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody, closeDialog } from "../components/window.js";
-import { $, EX, TZ, arr } from "../core/boot.js";
+import { $, EX, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { DATA, adopts, renderData, didRestore } from "../core/save.js";
 import { MODE, state, indexes, setD, setSample } from "../core/state.js";
@@ -14,7 +14,7 @@ import { jsonResponse, noResponseTxt, tryHere } from "./fuel.js";
 import { setCOMP } from "./offers.js";
 import { renderSync } from "./settings-house.js";
 
-var fmtDataAs = new Intl.DateTimeFormat('pt-BR', {timeZone:TZ, day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+var fmtDataAs = new Intl.DateTimeFormat('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
 export function dataAs(iso){ var p = {}; fmtDataAs.formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; }); return p.day + '/' + p.month + '/' + p.year + ' às ' + p.hour + ':' + p.minute; }
 var ICO_REST = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARCHIVE_RESTORE)}</svg>`;
 var ICO_X = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg>`;

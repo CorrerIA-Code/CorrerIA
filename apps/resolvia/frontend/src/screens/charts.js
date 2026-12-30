@@ -515,7 +515,7 @@ export const ChartsMixin = (Base) =>
       );
     }
 
-    /** Há quanto tempo estão pendentes: há quanto tempo cada um está na lista; Mais de 30 dias em vermelho. */
+    /** Há quanto tempo estão pendentes: há quanto tempo cada um está na lista; as paradas em vermelho. */
     _gAges(h) {
       const d = h.idades;
       const parts = d.faixas.filter((f) => f.n);

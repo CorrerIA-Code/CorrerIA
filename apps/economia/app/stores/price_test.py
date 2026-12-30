@@ -279,9 +279,11 @@ def probe_stores(cfg):
         memo = data_files.read_json(stores_direct.SITE_STORES, {}) or {}
         cache_f = data_files.read_json(settings.FLYERS, {}) or {}
         city, _ = postal_code.cep_city(cfg.get("cep"), cache_f)
+        left = 0
         still_missing = [{"nome": name, "endereco": l.get("endereco")} for _, _, name, l in targets if sites.without_site(l, name, city or "", cfg)]
         if still_missing:
             PROBE["loja"] = "procurando o site das lojas"
+            left = sites.left_to_ask(still_missing, cfg)
             findings = sites.sites_by_ai(cfg, still_missing)
             targets = [(c, r, n, dict(l, _site_ia=findings[text.norm(n)]) if text.norm(n) in findings and sites.without_site(l, n, city or "", cfg) else l)
                      for c, r, n, l in targets]
@@ -316,7 +318,8 @@ def probe_stores(cfg):
         if account.get("nenhum"):
             parts.append(f"{account['nenhum']} sem fonte de preço sem IA")
         PROBE["resumo"] = (("Testei " + str(len(targets)) + (" loja: " if len(targets) == 1 else " lojas: ") + ", ".join(parts) + ".") if targets else "Nenhuma loja para testar.") \
-            + (f" Benefícios do clube de {n_clubs} rede{'s' if n_clubs != 1 else ''}." if n_clubs else "")
+            + (f" Benefícios do clube de {n_clubs} rede{'s' if n_clubs != 1 else ''}." if n_clubs else "") \
+            + (f" Falta procurar o site de {left} loja{'s' if left != 1 else ''}: toque de novo em Encontrar lojas." if left else "")
     except Exception as e:  # noqa: BLE001
         PROBE["resumo"] = settings.with_reason("O teste parou. Tente de novo.", e)
     finally:

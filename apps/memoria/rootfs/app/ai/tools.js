@@ -14,7 +14,7 @@ import { ONLY_WITH, featuresOf, listTools } from "./tool-list.js";
 import { saidOfPhotos, spokenOf, parseLinks, linksToText, normalizeUrl } from "../helpers/links.js";
 import { firstLine, appendText, appendLink, freeColor, checkOf, didFind, whereFound, putPhotos, photoExcerpt } from "../helpers/writing.js";
 import { withWhatHas, sheetItems } from "../services/ingredients.js";
-import { withMealPlan, weekItems, MAX_TXT, sheetName, onDay, week } from "../services/week-menu.js";
+import { withMealPlan, weekItems, MAX_TXT, sheetName, onDay, week, pastWeeks } from "../services/week-menu.js";
 import { useBefore } from "../integrations/expiring.js";
 import { sheetText } from "./chat.js";
 import { opensText } from "../reports/report.js";
@@ -340,20 +340,20 @@ export const TOOLS = [
     nome: "cardapio",
     titulo: "O cardápio da semana",
     grava: false,
-    descricao: "O que vai em cada um dos próximos 7 dias, em cada bloco com o Cardápio da semana: o dia, o nome e o id da folha com a receita. Use para «o que tem para jantar hoje?». O usar_antes_de_vencer traz as receitas do bloco que levam algo que está para vencer no InventarIA.",
-    entrada: obj({ bloco: BLOCK }),
+    descricao: "O que vai em cada um dos próximos 7 dias, em cada bloco com o Cardápio da semana: o dia, o nome e o id da folha com a receita. Use para «o que tem para jantar hoje?». O usar_antes_de_vencer traz as receitas do bloco que levam algo que está para vencer no InventarIA. Com de, os 7 dias a partir dele, também os que já passaram («o que comemos na semana do Natal?»); as semanas_guardadas dizem quais há.",
+    entrada: obj({ bloco: BLOCK, de: DATE }),
   },
   {
     nome: "mudar_cardapio",
     titulo: "Mudar o cardápio da semana",
     grava: true,
-    descricao: "Escolhe o que vai num dia do Cardápio da semana: uma folha do bloco (a receita, pelo id ou pelo nome) ou um texto curto (Pizza, sobras). Com tirar: true, o dia fica sem nada.",
+    descricao: "Escolhe o que vai num dia do Cardápio da semana: uma folha do bloco (a receita, pelo id ou pelo nome) ou um texto curto (Pizza, sobras). Com tirar: true, o dia fica sem nada. Com repetir, no lugar do dia, a semana que já passou vai para os dias livres dos próximos 7, cada um no mesmo dia da semana.",
     entrada: obj(
       {
         dia: DATE, folha: { type: "string", description: "O id ou o nome da folha do bloco com a receita." }, texto: { type: "string", description: `No lugar da folha: o que vai no dia, até ${MAX_TXT} letras.` },
         tirar: { type: "boolean", description: "true: tira o que estava no dia." }, bloco: { type: "string", description: "O bloco do cardápio: só se houver mais de um." },
+        repetir: { type: "string", description: "Um dia (AAAA-MM-DD) da semana a repetir, das semanas_guardadas do cardapio." },
       },
-      ["dia"],
     ),
   },
   {
@@ -1165,20 +1165,24 @@ const withUse = (items) => (items.length ? { usar_antes_de_vencer: items.map((r)
 
 function mealPlan(store, a, now, person, { vencendo: expiring = [] } = {}) {
   const blocks = has(a, "bloco") || !withMealPlan(store.data).length ? [mealPlanBlock(store, a)] : withMealPlan(store.data);
+  const start = has(a, "de") ? day(a.de, now, "de") : now;
   return json({
     blocos: blocks.map((b) => ({
       id: b.id, bloco: b.name,
-      dias: week(now).map(({ dia: day, nome: name }) => {
+      dias: week(now, start).map(({ dia: day, nome: name }) => {
         const x = onDay(store.data, b, day);
         return { dia: day, nome: name, escolha: x ? x.nome : "", ...(x && x.page ? { folha: x.page } : {}) };
       }),
-      ...withUse(useBefore(store.data, b, pagesOf(store, b.id), expiring, now)),
+      ...(has(a, "de") ? {} : withUse(useBefore(store.data, b, pagesOf(store, b.id), expiring, now))),
+      semanas_guardadas: pastWeeks(store.data, b, now).map(({ de: from, ate: to }) => `${from} a ${to}`),
     })),
   });
 }
 
 function changeMealPlan(store, a, now) {
   const b = mealPlanBlock(store, a);
+  if (has(a, "repetir")) return repeatMealPlan(store, b, a, now);
+  if (!has(a, "dia")) throw new ToolError("Diga o dia, ou repetir com um dia da semana a repetir.");
   const when = toIsoDay(day(a.dia, now, "dia").getTime());
   let choice = null;
   if (a.tirar !== true) {
@@ -1195,6 +1199,16 @@ function changeMealPlan(store, a, now) {
   return { texto: `${dayLabel(when)}: ${x ? x.nome : "nada escolhido"}.`, events: [{ kind: "block", block }] };
 }
 const dayLabel = (d) => d.split("-").reverse().join("/");
+
+function repeatMealPlan(store, b, a, now) {
+  const which = toIsoDay(day(a.repetir, now, "repetir").getTime());
+  const past = pastWeeks(store.data, b, now);
+  const target = past.find((w) => w.de <= which && which <= w.ate);
+  if (!target) throw new ToolError(past.length ? `Nada guardado nessa semana. As que há: ${past.map((w) => `${dayLabel(w.de)} a ${dayLabel(w.ate)}`).join("; ")}.` : "Nenhuma semana guardada ainda: o cardápio fica guardado depois que o dia passa.");
+  const { block, dias: days } = store.repeatCardapio(b.id, target.de, now);
+  if (!days.length) return { texto: "Os próximos 7 dias já têm algo escolhido: nada mudou." };
+  return { texto: `Repetida a semana de ${dayLabel(target.de)} a ${dayLabel(target.ate)}: ${days.map((d) => `${dayLabel(d.dia)}: ${d.oque}`).join("; ")}.`, events: [{ kind: "block", block }] };
+}
 
 const NO_ECONOMIA = "O EconomIA não está aceitando os itens do MemorIA. Lá, ligue Mais › Configurações › Opções › Lista de compras › Receitas do MemorIA.";
 /** Os ingredientes de uma folha na lista do EconomIA (compras: o integrations/shopping-list.js; null: ele não aceita). */
@@ -1363,7 +1377,7 @@ export function callTool(name, args, { store, now = new Date(), pessoa: person =
     return WRITE[n](store, a, now, people, { pessoa: person, aplicar: apply, backup, inv, notebook });
   } catch (err) {
     // the Store says what is wrong in lower case ("bloco não existe", "categoria não existe") or, at a limit, in a whole sentence
-    if (["invalid_format", "limite"].includes(err.code)) throw new ToolError(`${err.message[0].toUpperCase()}${err.message.slice(1)}.`.replace(/\.\.$/, "."));
+    if (err.code === "invalid_format") throw new ToolError(`${err.message[0].toUpperCase()}${err.message.slice(1)}.`.replace(/\.\.$/, "."));
     throw err;
   }
 }

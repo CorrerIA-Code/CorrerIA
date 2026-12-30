@@ -34,6 +34,6 @@ describe("a tabela dos erros da IA", () => {
     const saved = path.join(dir, "tabelas", "ai-errors.json");
     for (let i = 0; i < 60 && !fs.existsSync(saved); i++) await new Promise((ok) => setTimeout(ok, 100));
     assert.equal(JSON.parse(fs.readFileSync(saved, "utf8")).updated, "2026-12-31");
-    assert.deepEqual(requests, ["/tables/ai-errors.json"]);
+    assert.deepEqual(requests, ["/tables/ai-errors.json", "/tables/service-limits.json"]);
   });
 });

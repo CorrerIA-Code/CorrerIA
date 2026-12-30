@@ -1,6 +1,7 @@
 """O nome, o site e a rede de uma loja."""
 import re
 import urllib.request
+from functools import lru_cache
 
 from helpers import text_economia as text
 from stores import direct as stores_direct, store_list
@@ -110,6 +111,7 @@ def km_between(a, b, c, d):
     return round(2 * r * math.asin(math.sqrt(h)), 1)
 
 
+@lru_cache(maxsize=16384)  # o mapa de uma cidade grande compara centenas de lojas, todas com todas
 def store_key(name):
     """"Droga Raia" e "Raia" viram "raia"; "Farmácia da Praça" vira "praca";
     "Supermercado Vale - Exemplópolis" vira "vale" (o que vem depois do traço é filial, bairro ou cidade)."""
@@ -128,7 +130,7 @@ def same_store(a, b):
 def same_place(a, b, name_a, name_b):
     """Duas lojas no mesmo lugar (até 150 m) com nomes quase iguais são a mesma ("Impeatriz", erro de digitação no mapa)."""
     import difflib
-    if a.get("lat") is None or b.get("lat") is None:
+    if a.get("lat") is None or b.get("lat") is None or abs(a["lat"] - b["lat"]) > 0.002 or abs(a["lon"] - b["lon"]) > 0.003:  # longe demais, sem fazer a conta
         return False
     if km_between(a["lat"], a["lon"], b["lat"], b["lon"]) > 0.15:
         return False

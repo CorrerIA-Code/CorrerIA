@@ -890,6 +890,10 @@
     "correria",
     "odisseia"
    ],
+   "house_numbers.py": [
+    "gerencia",
+    "inventaria"
+   ],
    "usage_days.py": [
     "gerencia",
     "inventaria",
@@ -1902,7 +1906,8 @@
    "service-limits.json": [
     "correria",
     "economia",
-    "inventaria"
+    "inventaria",
+    "memoria"
    ],
    "ai-errors.json": [
     "resolvia",

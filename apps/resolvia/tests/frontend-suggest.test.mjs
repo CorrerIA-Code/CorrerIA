@@ -268,10 +268,10 @@ describe("suggest: the AI", () => {
     await p._askAi();
     assert.equal(p.hass.calls[1].items[0].externo, "");
   });
-  it("at most 150 items; nothing pending, or already thinking: nothing is asked", async () => {
+  it("every pending item goes; nothing pending, or already thinking: nothing is asked", async () => {
     const many = new Panel([list("todo.a", Array.from({ length: 200 }, (_, k) => `t${k}`))], { "resolvia/ai/suggest": { picks: [] } });
     await many._askAi();
-    assert.equal(many.hass.calls[0].items.length, 150);
+    assert.equal(many.hass.calls[0].items.length, 200);
     const none = new Panel([list("todo.a", [{ summary: "x", status: "completed" }])]);
     await none._askAi();
     const busy = new Panel(lists());

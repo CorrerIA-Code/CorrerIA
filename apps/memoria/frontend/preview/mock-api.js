@@ -4,7 +4,7 @@ import { DEFAULT_PERIODS, PAPERS, PERIODS, durOk, normTime, ownerName } from "..
 import { doMerge } from "../../rootfs/app/data/merge.js";
 import { MAX_TEXT, setCheck } from "../../rootfs/app/helpers/writing.js";
 import { rowWent, buildSheet } from "../../rootfs/app/ai/conversation-page.js";
-import { changeMenu } from "../../rootfs/app/services/week-menu.js";
+import { changeMenu, repeatWeek } from "../../rootfs/app/services/week-menu.js";
 import { readTexts } from "../../rootfs/app/services/text-files.js";
 import { wifiOf } from "../../rootfs/app/services/wifi.js";
 import { cleanSpoken, photosOf } from "../../rootfs/app/helpers/links.js";
@@ -335,11 +335,19 @@ export class MockApi {
     await wait(40);
     return { itens: clone(this.vencendo || []) };
   }
+  async cardapioRepetir(blockId, start) {
+    await wait(120);
+    if (this.semConexao) throw new Error("Sem conexão com o Home Assistant. Tente de novo.");
+    const b = this.data.blocks.find((x) => x.id === blockId);
+    const days = repeatWeek(this.data, b, start, new Date());
+    if (days.length) b.menu = days.reduce((menu, d) => changeMenu(menu, d.dia, d.escolha), b.menu);
+    return { block: structuredClone(b), dias: days };
+  }
   async cardapioDia(blockId, day, choice) {
     await wait(120);
     if (this.semConexao) throw new Error("Sem conexão com o Home Assistant. Tente de novo.");
     const b = this.data.blocks.find((x) => x.id === blockId);
-    const menu = changeMenu(b.menu, day, choice, new Date());
+    const menu = changeMenu(b.menu, day, choice);
     if (menu) b.menu = menu;
     else delete b.menu;
     return structuredClone(b);

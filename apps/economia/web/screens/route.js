@@ -7,7 +7,7 @@ import { $, arr, brl } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { G, STORE, MODE, NONE_OF_THEM, state, example, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { brDate, todaySP, km, norm } from "../helpers/format.js";
+import { brDate, todayISO, km, norm } from "../helpers/format.js";
 import { catOf, choiceOf, pctTxt, pricesOf, pace, departmentOf, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, live, chunks } from "../shared/lit.js";
@@ -61,7 +61,7 @@ function worthOf(it, p, r){
 }
 // o que falta comprar da lista: numa lista pronta, o que não está marcado como comprado; sem ela, o que não foi comprado hoje (depois do Comprar
 // agora, o que já veio continuava no roteiro)
-export function leftToBuy(it, id){ return listObj(id) ? !bought(it, id) : arr(it.compras).indexOf(todaySP()) < 0; }
+export function leftToBuy(it, id){ return listObj(id) ? !bought(it, id) : arr(it.compras).indexOf(todayISO()) < 0; }
 function routeItems(main, everything){
   var ls = listsOn() && state.listas.length ? [routeList()] : [];
   var res = state.lista.filter(function(it){ return main ? toBuy(it) && leftToBuy(it, currentList()) : (!ls.length || asList(it, ls[0])) && leftToBuy(it, ls[0]); }).map(function(it){ var p = pricesOf(it.produto), r = pace(it.compras), es = choiceOf(it, p) || worthOf(it, p, r); return {it:it, r:r, p:es ? [es.y] : p, n:timesOf(it, es), auto:!!(es && es.auto)}; })

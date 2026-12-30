@@ -33,6 +33,8 @@ test("folhasDaCasa: a mudada por último primeiro, com o título limpo, o bloco 
   assert.equal(homeSheets(home, "p4")[0].titulo, "Do arquivado", "pelo id, também a de um bloco arquivado");
   assert.deepEqual(homeSheets(home, "p5"), []);
   assert.deepEqual(homeSheets({}), []);
+  const many = { blocks: [{ id: "b", name: "Receitas" }], pages: Array.from({ length: 3000 }, (_, i) => ({ id: `f${i}`, block: "b", text: `Folha ${i}`, updated: i })) };
+  assert.deepEqual([homeSheets(many).length, homeSheets(many).at(-1).titulo], [3000, "Folha 0"], "a casa toda, também a que ninguém muda há anos");
 });
 
 test("a rota das folhas: com a chave, sem as dos blocos Só eu vejo; o arquivo diz a rota e o caminho", async () => {

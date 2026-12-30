@@ -6,7 +6,7 @@
 - `sensor.gerencia_ia_hoje` (com a IA ligada): os pedidos à IA de hoje, com erros, recusados pelo limite, tokens estimados, por tipo, últimos 7 dias e mês
 - `sensor.gerencia_bens` (com o InventarIA): os bens da casa, já com a perda de valor (`registrado`, `perde_por_ano` e `itens`)
 - `sensor.gerencia_proxima_conta`: o valor da próxima conta a pagar, com `descricao`, `vencimento`, `dias`, `tipo` (conta, fixo ou fatura), `conta`, `categoria`, `vence_hoje` (quantas), `a_pagar_7_dias` e `proximas` (as dos próximos 30 dias); sem nada, fica desconhecido
-- `binary_sensor.gerencia_conta_vencida`: ligado com alguma conta vencida e não paga (dos últimos 2 meses), com `quantidade`, `total` e `contas`
+- `binary_sensor.gerencia_conta_vencida`: ligado com alguma conta vencida e não paga, com `quantidade`, `total` e `contas`
 - `sensor.gerencia_fatura_<cartão>` (um por cartão de crédito, como `sensor.gerencia_fatura_banco_azul_ana`): a fatura aberta, com `fecha`, `vence`, `dias_para_fechar`, `fechada` (a que já fechou e falta pagar) e, com o limite preenchido, `limite`, `usado`, `disponivel` e `uso_limite` (%)
 
 Exemplos de automação:

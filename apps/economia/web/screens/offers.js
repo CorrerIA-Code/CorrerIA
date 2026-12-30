@@ -1,7 +1,6 @@
 /* As Ofertas. */
 import { followSearch, showSearch, reloads } from "../api/search.js";
 import { noHA, toast } from "../api/server.js";
-import { fmtDaySP } from "../components/ai-usage.js";
 import { markTabs } from "../components/folds.js";
 import { IC_PICK, icPick } from "../components/icons.js";
 import { clearHighlight, highlight } from "../components/nav.js";
@@ -12,7 +11,7 @@ import { openMore, newChip, ofListReading, writeColor, inList, note, asksFromLis
 import { isTracking, save } from "../core/save.js";
 import { CAT, D, G, STORE, MODE, NEVER, LABEL_TAG, state, example, filterSel, sourceLink, openMenu, petsTotal, setCAT, setFilter, setMenuOpen, setTermOpen, openTerm, ui } from "../core/state.js";
 import { applyColor, currentColor, paletteColor, saveUI } from "../core/theme.js";
-import { yearDate, brDate, daysUntil, todaySP, km, offerLink, norm, pct, validity } from "../helpers/format.js";
+import { yearDate, brDate, daysUntil, fmtDayISO, todayISO, km, offerLink, norm, pct, validity } from "../helpers/format.js";
 import { NO_ONLINE, hidden, idOf, neverProduct, wordOf, removeNever } from "../helpers/offers.js";
 import { ICO_OPEN, openLink, measurementTxt, perUnit } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
@@ -292,8 +291,8 @@ function compareBlock(o, id){
   // O preço de um site novo aparece depois dos outros, com a etiqueta, e não é o menor de nenhum
   var correct = ps.filter(function(p){ return !p.site_novo; }), newOnes = ps.filter(function(p){ return p.site_novo; });
   var cheap = correct.filter(function(p){ return p.equivale < target - 0.005; });
-  var day = c.em ? fmtDaySP.format(new Date(c.em)) : '';
-  var when = day && day !== todaySP() ? ' · ' + brDate(day) : '';
+  var day = c.em ? fmtDayISO.format(new Date(c.em)) : '';
+  var when = day && day !== todayISO() ? ' · ' + brDate(day) : '';
   var tit = cheap.length ? (cheap.length > 1 ? 'Mais barato em ' + cheap.length + ' lojas' : 'Mais barato em outra loja')
     : !correct.length ? 'Preço só em site novo' : o.site_novo ? 'Preço em ' + (correct.length > 1 ? 'outras ' + correct.length + ' lojas' : 'outra loja') : 'Menor preço entre ' + (correct.length + 1) + ' lojas';
   var chip = function(p){
@@ -382,11 +381,11 @@ function htmlComplain(a){
   else if (j.msg) h = doMerge(h, html`<p class="hint err" role="alert">${j.msg}</p>`);
   else if (!e) h = doMerge(h, html`<p class="hint" role="status">Não achei essa loja no Reclame Aqui.</p>`);
   else {
-    var n = e.reclamacoes, day = j.em ? fmtDaySP.format(new Date(j.em)) : '';
+    var n = e.reclamacoes, day = j.em ? fmtDayISO.format(new Date(j.em)) : '';
     h = doMerge(h, html`<div class="window-field" role="status"><span class="window-heading">${ICO_SHIELD}Reclame Aqui</span><p class="notice-average num">${
       e.nota != null ? html`${ICO_STAR}<b>${noteBR(e.nota)}</b><span>de 10</span>` : ''}<span class="chip ${RA_COLOR[e.selo] || ''}">${e.reputacao}</span></p><p
       class="notice-prod num"><small>${[n == null ? '' : n ? qtyBR(n) + (n === 1 ? ' reclamação' : ' reclamações') : 'Nenhuma reclamação', e.resolve != null && n !== 0 ? 'resolve ' + noteBR(e.resolve) + '%' : '',
-        day && day !== todaySP() ? 'visto em ' + brDate(day) : ''].filter(Boolean).join(' · ')}</small><small
+        day && day !== todayISO() ? 'visto em ' + brDate(day) : ''].filter(Boolean).join(' · ')}</small><small
       >${e.nome}${e.site ? ' · ' + asText(e.site) : ''}</small></p></div>`);
   }
   var foot = chunks([e ? openLink({url:e.link}, 'ghost big ic-btn', html`${ICO_SHIELD}Ver reclamações`) : (j && j.msg) || (a.site && a.site.msg) ? html`<button type="button" class="ghost big" data-ra="de-novo">Tentar de novo</button>` : '', p.fonte ? openLink({url:p.fonte}, 'btn ic-btn', html`${ICO_OPEN}Abrir na loja`) : '']);

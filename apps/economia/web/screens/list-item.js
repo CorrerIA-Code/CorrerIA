@@ -5,7 +5,7 @@ import { onOpen } from "../components/title-icons.js";
 import { $, arr, brl } from "../core/boot.js";
 import { newChip } from "../core/navigation.js";
 import { G } from "../core/state.js";
-import { todaySP, norm } from "../helpers/format.js";
+import { todayISO, norm } from "../helpers/format.js";
 import { openLink, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, asText, html, live } from "../shared/lit.js";
@@ -44,13 +44,13 @@ function hasUntil(it){
   var r = repFromName(it.produto, consOf(it.produto)), c = r && r.origem === 'inventario' ? consOf(r.nome) : null, day = /^\d{4}-\d{2}-\d{2}$/;
   if (!r) return '';
   if (c && day.test(String(c.dura_ate || ''))) return c.dura_ate;
-  var cs = arr(it.compras).filter(function(d){ return day.test(d) && d <= todaySP(); }).toSorted();
+  var cs = arr(it.compras).filter(function(d){ return day.test(d) && d <= todayISO(); }).toSorted();
   return cs.length ? restockUpcoming(r, cs[cs.length - 1]) : '';
 }
 function writeOffOf(x){
   var b = WRITE_OFFS[norm(x.it.produto)];
   if (!b) return null;
-  return {txt:b.txt, agora:!!b.agora, esperar:!b.agora && b.proxima > todaySP() && !(x.r.dias != null && x.r.dias <= 3) && hasUntil(x.it) >= b.proxima};
+  return {txt:b.txt, agora:!!b.agora, esperar:!b.agora && b.proxima > todayISO() && !(x.r.dias != null && x.r.dias <= 3) && hasUntil(x.it) >= b.proxima};
 }
 export function lowRow(x){
   var b = writeOffOf(x);
@@ -84,7 +84,7 @@ export function historyBlock(x){
     class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRENDING_UP)}</svg>Histórico de preços · ${contraMedia(last[1], media)}</summary><div
     class="i-size">${graph}<p
     class="hist-dates num"><span>${dm(d[0][0])}</span><span>${dm(last[0])}</span></p><p
-    class="i-sub num">${last[0] === todaySP() ? 'Hoje' : 'Em ' + dm(last[0])} <b>${brl.format(last[1])}</b>${last[2] ? ' (' + asText(last[2]) + ')' : ''} · média <b>${brl.format(media)}</b> em ${d.length} dias</p><p
+    class="i-sub num">${last[0] === todayISO() ? 'Hoje' : 'Em ' + dm(last[0])} <b>${brl.format(last[1])}</b>${last[2] ? ' (' + asText(last[2]) + ')' : ''} · média <b>${brl.format(media)}</b> em ${d.length} dias</p><p
     class="i-sub num">Menor <b>${brl.format(min)}</b> em ${dm(d[iMin][0])}${d[iMin][2] ? ' (' + asText(d[iMin][2]) + ')' : ''} · maior <b>${brl.format(max)}</b> em ${dm(d[iMax][0])}</p></div
     ></details>`;
 }

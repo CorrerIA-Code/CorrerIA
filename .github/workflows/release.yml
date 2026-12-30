@@ -106,7 +106,11 @@ jobs:
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           echo "$APPS" | jq -r '.[] | "\(.image) \(.version)"' | while read -r image version; do
-            docker buildx imagetools create -t "$image:$version" "$image:$version-amd64" "$image:$version-aarch64"
+            for wait in 5 15 30 60 0; do # a imagem que acabou de subir demora a aparecer no depósito
+              docker buildx imagetools create -t "$image:$version" "$image:$version-amd64" "$image:$version-aarch64" < /dev/null && break
+              [ "$wait" = 0 ] && exit 1
+              sleep "$wait"
+            done
           done
           python3 tools/ci_plan.py --missing > missing.txt # sem o cano: com ele, a pergunta que falhou passava por imagem fechada
           cat missing.txt

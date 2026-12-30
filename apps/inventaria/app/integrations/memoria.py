@@ -68,7 +68,7 @@ def memoria_notes(out: dict) -> list:
     txt = lambda v, n: " ".join(str(v or "").split())[:n]  # noqa: E731
     idok = lambda v: v if isinstance(v, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", v) else ""  # noqa: E731
     item_list = []
-    for a in (out.get("anotacoes") if isinstance(out.get("anotacoes"), list) else [])[:30]:
+    for a in out.get("anotacoes") if isinstance(out.get("anotacoes"), list) else []:
         if not isinstance(a, dict) or not idok(a.get("bloco_id")):
             continue
         n = a.get("folhas")

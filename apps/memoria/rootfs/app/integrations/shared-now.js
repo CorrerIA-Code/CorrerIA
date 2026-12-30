@@ -17,8 +17,6 @@ export const ROUTE = "/api/integracao/agora";
 export const NOTES_ROUTE = "/api/integracao/anotacoes";
 // As folhas, para o ResolvIA e o CronologIA ligarem uma a uma tarefa ou rotina
 export const SHEETS_ROUTE = "/api/integracao/folhas";
-export const MAX_SHEETS = 600;
-export const MAX_NOTES = 30;
 export const MAX_TEXT_OUT = 1500;
 const byCreated = (a, b) => a.created - b.created || (a.id < b.id ? -1 : 1);
 const KIND = { page: "trecho", period: "periodo", time: "horario" };
@@ -127,20 +125,20 @@ export function excerpts(data, { person = "", now = new Date(), next = 2 } = {})
 }
 
 /**
- * Todos os blocos não arquivados da pessoa/casa (até 60), cada um com sua última folha, para o seletor da Tela cheia do CronologIA (GET
+ * Todos os blocos não arquivados da pessoa/casa, cada um com sua última folha, para o seletor da Tela cheia do CronologIA (GET
  * /api/integracao/agora?blocos=1).
  */
-export const MAX_BLOCKS_OUT = 60;
 export function homeBlocks(data, { person = "" } = {}) {
   const who = data && data.app && data.app.owners_off === true ? "" : person;
   const pages = (data && data.pages) || [];
   const list = ((data && data.blocks) || [])
     .filter((b) => opensFor(b, who))
     .slice()
-    .sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || String(a.name || "").localeCompare(String(b.name || ""), "pt-BR"))
-    .slice(0, MAX_BLOCKS_OUT);
+    .sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || String(a.name || "").localeCompare(String(b.name || ""), "pt-BR"));
+  const lastOf = new Map(); // numa passada só: uma casa pode ter mil blocos e dezenas de milhares de folhas
+  for (const p of pages) if (!lastOf.has(p.block) || byCreated(lastOf.get(p.block), p) < 0) lastOf.set(p.block, p);
   return list.map((b) => {
-    const page = pages.filter((p) => p.block === b.id).sort(byCreated).pop() || null;
+    const page = lastOf.get(b.id) || null;
     const raw = page ? page.text || "" : "";
     const text = page ? linksToText(raw).trim() : "";
     const out = {
@@ -209,7 +207,7 @@ export function itemAnnotations(data, item) {
         ...(b.archived ? { arquivado: true } : {}),
       };
     });
-  return out.sort((a, b) => Number(!!a.arquivado) - Number(!!b.arquivado) || (a.atualizada < b.atualizada ? 1 : -1)).slice(0, MAX_NOTES);
+  return out.sort((a, b) => Number(!!a.arquivado) - Number(!!b.arquivado) || (a.atualizada < b.atualizada ? 1 : -1));
 }
 
 /**
@@ -221,7 +219,6 @@ export function homeSheets(data, id = "") {
   return (data.pages || [])
     .filter((p) => (id ? p.id === id : !(blocks.get(p.block) || {}).archived) && blocks.has(p.block) && String(p.text || "").trim())
     .sort((a, b) => (b.updated || 0) - (a.updated || 0))
-    .slice(0, MAX_SHEETS)
     .map((p) => {
       const b = blocks.get(p.block);
       const photos = photosOf(p.text).length;

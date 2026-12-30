@@ -104,11 +104,16 @@ def itad_prices(key, ids, now):
 
 # ---------------------------------------------------------------- CheapShark (sem conta, em dólar)
 
+def cs_key(a):
+    """Como o número de um jogo na CheapShark fica guardado: pelo da Steam ou pelo nome."""
+    return f"a:{a['appid']}" if a.get("appid") else f"n:{norm(a['nome'])}"
+
+
 def cs_ids(targets, cache, per_time=CS_BATCH):
     """Os números da CheapShark (gameID): pelo da Steam ou pelo nome igual; até per_time novos (os outros na próxima)."""
     done = 0
     for a in targets:
-        ch = f"a:{a['appid']}" if a.get("appid") else f"n:{norm(a['nome'])}"
+        ch = cs_key(a)
         if ch in cache or done >= per_time:
             continue
         done += 1
@@ -120,7 +125,7 @@ def cs_ids(targets, cache, per_time=CS_BATCH):
         if not a.get("appid"):
             did_find = [x for x in did_find if norm(x.get("external")) == norm(a["nome"])]
         cache[ch] = str(did_find[0]["gameID"]) if did_find else ""
-    return {a["k"]: cache.get(f"a:{a['appid']}" if a.get("appid") else f"n:{norm(a['nome'])}") or "" for a in targets}
+    return {a["k"]: cache.get(cs_key(a)) or "" for a in targets}
 
 
 def cs_stores():

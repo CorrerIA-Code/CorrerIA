@@ -7,7 +7,7 @@ import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
 import { isTracking } from "../core/save.js";
 import { G, STORE, MODE, writeLocal, readLocal } from "../core/state.js";
-import { cuts, todaySP, norm } from "../helpers/format.js";
+import { cuts, todayISO, norm } from "../helpers/format.js";
 import { activeCategory } from "../helpers/offers.js";
 import { choiceOf, inSector, pricesOf, departmentOf } from "../helpers/price-math.js";
 import { draw, html, travar, valorVivo } from "../shared/lit.js";
@@ -32,7 +32,7 @@ export function itemPaid(it){
   var ps = pricesOf(it.produto), es = choiceOf(it, ps), priceValues = {}, n = timesOf(it, es), store = es ? es.y.id : ps.length ? ps[0].id : '';
   ps.forEach(function(y){ priceValues[y.id] = y.v; });
   if (es) priceValues[store] = es.y.v;
-  return {nome:it.produto, itens:[{produto:it.produto, qtd:n}], n:n, precos:priceValues, loja:store, data:todaySP(), msg:'Comprado: ' + it.produto,
+  return {nome:it.produto, itens:[{produto:it.produto, qtd:n}], n:n, precos:priceValues, loja:store, data:todayISO(), msg:'Comprado: ' + it.produto,
     lojas:paidStores((store ? [store] : []).concat(ps.map(function(y){ return y.id; })), inSector(departmentOf(it.produto)))};
 }
 export function morePaid(c){

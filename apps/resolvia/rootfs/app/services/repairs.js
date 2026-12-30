@@ -6,8 +6,6 @@ import crypto from "node:crypto";
 
 export { warrantyDays } from "./consumer-law.js";
 
-export const MAX_REPAIRS = 500;
-
 const row = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
 const day = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v ? v : null);
 
@@ -47,7 +45,7 @@ export function repairOk(raw) {
 export function repairsOk(raw) {
   const seenItems = new Set();
   const out = (Array.isArray(raw) ? raw : []).map(repairOk).filter((c) => c && !seenItems.has(c.id) && seenItems.add(c.id));
-  return out.sort((a, b) => b.data.localeCompare(a.data) || b.em - a.em).slice(0, MAX_REPAIRS);
+  return out.sort((a, b) => b.data.localeCompare(a.data) || b.em - a.em);
 }
 
 /** O que os outros apps leem (o InventarIA, na ficha do item): só os de algum item. */

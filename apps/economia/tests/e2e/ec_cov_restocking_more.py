@@ -83,14 +83,14 @@ async def the_dialog():
         for names, sentence, n in ((["Vela", "Luva"], '"Luva" volta em 30 dias (1 já estava na reposição)', 4), (["Vela", "Luva", "Rolha", "Fita"], "2 itens adicionados (2 já estavam na reposição)", 6), (["Vela", "Fita"], "Esses itens já estão na reposição.", 6)):
             r = await pg.evaluate(several, names)
             check(r == [sentence, n], f"vários de uma vez ({r})")
-        r = await pg.evaluate("async () => { while (T.state.reposicao.length < 199) T.state.reposicao.push({id: 'x' + T.state.reposicao.length, nome: 'Item ' + T.state.reposicao.length, cada: 9, unidade: 'dia', desde: T.todaySP()}); return (" + several + ")(['Um', 'Dois']); }")
+        r = await pg.evaluate("async () => { while (T.state.reposicao.length < 199) T.state.reposicao.push({id: 'x' + T.state.reposicao.length, nome: 'Item ' + T.state.reposicao.length, cada: 9, unidade: 'dia', desde: T.todayISO()}); return (" + several + ")(['Um', 'Dois']); }")
         check(r == ['"Um" volta em 30 dias', 200], f"só o que cabe ({r})")
         r = await pg.evaluate(several, ["Dois"])
         check(r == ["A reposição chegou a 200 itens.", 200], f"cheia ({r})")
-        r = await pg.evaluate("async () => { T.openRepeat(null); el('restock-name').value = 'Três'; const m = await aviso(() => el('restock-form').requestSubmit()); T.restockEdit(null); T.closeDialog(); await quieto(); T.RESTOCK_COMP = {produto: 'Três', em: T.todaySP(), rep: null, con: null, n: 0, un: 'dia'}; return [m, await aviso(() => T.restockChooseDur(1, 'mes'))]; }")
+        r = await pg.evaluate("async () => { T.openRepeat(null); el('restock-name').value = 'Três'; const m = await aviso(() => el('restock-form').requestSubmit()); T.restockEdit(null); T.closeDialog(); await quieto(); T.RESTOCK_COMP = {produto: 'Três', em: T.todayISO(), rep: null, con: null, n: 0, un: 'dia'}; return [m, await aviso(() => T.restockChooseDur(1, 'mes'))]; }")
         check(r == ["A reposição chegou a 200 itens.", "A Reposição chegou a 200 itens."], f"cheia, pelos outros caminhos ({r})")
         # mudar o que é do remédio para um nome da pessoa: deixa de ser de lá; um ano conta 365 dias para o InventarIA
-        r = await pg.evaluate("""async () => { T.state.reposicao = [{id: 'r1', nome: 'Vitamina do Beto', cada: 30, unidade: 'dia', desde: T.todaySP(), origem: 'cronologia'}]; T.openRepeat(T.state.reposicao[0]); muda('#restock-name', 'Vitamina da Ana'); const m = await aviso(() => el('restock-form').requestSubmit());
+        r = await pg.evaluate("""async () => { T.state.reposicao = [{id: 'r1', nome: 'Vitamina do Beto', cada: 30, unidade: 'dia', desde: T.todayISO(), origem: 'cronologia'}]; T.openRepeat(T.state.reposicao[0]); muda('#restock-name', 'Vitamina da Ana'); const m = await aviso(() => el('restock-form').requestSubmit());
           return [m, T.state.reposicao[0].origem || '']; }""")
         check(r == ["Salvo", ""], f"o nome mudado à mão ({r})")
         api.requests.clear()

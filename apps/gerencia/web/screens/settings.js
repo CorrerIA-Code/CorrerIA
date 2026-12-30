@@ -20,6 +20,7 @@ import { shoppingCard, emailCard, openFinanceCard, emailOn } from "./bill-emails
 import { splitOnMark, variablesAverage } from "./cash-flow.js";
 import { energyCard } from "./energy.js";
 import { btOther, daysChoice } from "./entry-form-parts.js";
+import { numberChoice } from "../components/number-choice.js";
 import { theAssetsCard, correriaCard, otherAppsCard } from "./house-goods.js";
 import { assetLossCard } from "./more-sections.js";
 import { keyRowIdx, benefitOptions, opportunityOptions } from "./opportunities.js";
@@ -218,7 +219,8 @@ function emailOptions() {
   return html`<section class="card" id="op-email">${moreHeader('mail', 'Faturas por e-mail')}
     ${moreLead('A IA lê a fatura que chega por e-mail e deixa para você conferir no Agora.')}
     ${keyRow('email_aviso', notice, 'Avisar no celular', 'Avisa quando uma fatura do e-mail fica pronta para conferir.')}
-    ${notice ? subOptions(whoGets('email_para', true, 'email')) : ''}</section>`;
+    ${notice ? subOptions(whoGets('email_para', true, 'email')) : ''}
+    ${numberChoice('email_guardar')}</section>`;
 }
 // o que só vale com a chave de cima ligada fica num quadro recuado, logo abaixo dela
 export const subOptions = body => html`<div class="sub-op"><div class="sub-box">${body}</div></div>`;

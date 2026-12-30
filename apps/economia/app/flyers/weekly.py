@@ -349,7 +349,7 @@ def none_since(cfg):
         arrived = datetime.fromisoformat(cache[ARRIVED])
     except (ValueError, TypeError, KeyError):
         return ""
-    return arrived.date().isoformat() if looked - arrived >= timedelta(days=STALE_DAYS) else ""
+    return dates.day_of(cache[ARRIVED]) if looked - arrived >= timedelta(days=STALE_DAYS) else ""
 
 
 def flyers_panel(cfg):

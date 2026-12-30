@@ -19,7 +19,6 @@ function house(touches) {
   return { dir, store, log };
 }
 /** O limite: a frase inteira, com o código dela (a tela mostra a frase sozinha). */
-const full = (fn, msg) => assert.throws(fn, { code: "limite", message: msg });
 const refusal = (fn, msg) => assert.throws(fn, (e) => e.code === "invalid_format" && (msg instanceof RegExp ? msg.test(e.message) : e.message === msg));
 
 test("blocos: o que o Store recusa (e a mensagem), o nome vazio, a ordem e o tempo do Fica no Agora", () => {
@@ -42,17 +41,13 @@ test("blocos: o que o Store recusa (e a mensagem), o nome vazio, a ordem e o tem
   assert.equal(store.data.blocks.length, n);
 });
 
-test("blocos demais: o 201º é recusado", () => {
+test("quantos blocos a casa quiser: o 201º entra", () => {
   const { store } = house((d) => {
-    for (let i = d.blocks.length; i < 200; i++) d.blocks.push({ id: `bloco${String(i).padStart(6, "0")}`, name: `Bloco ${i}` });
+    for (let i = d.blocks.length; i < 600; i++) d.blocks.push({ id: `bloco${String(i).padStart(6, "0")}`, name: `Bloco ${i}` });
   });
-  assert.equal(store.data.blocks.length, 200);
-  // Diz o limite (os arquivados contam) e o que fazer; dizia só «blocos demais»
-  full(() => store.saveBlock({ name: "Mais um da Ana" }), "Você já tem 200 blocos, o máximo. Apague um para criar outro.");
-  store.saveBlock({ id: "bloco000150", archived: true });
-  full(() => store.saveBlock({ name: "Mais um da Ana" }), "Você já tem 200 blocos, o máximo. Apague um arquivado para criar outro.");
-  store.deleteBlock("bloco000150");
+  assert.equal(store.data.blocks.length, 600);
   assert.equal(store.saveBlock({ name: "Mais um da Ana" }).name, "Mais um da Ana");
+  assert.equal(store.data.blocks.length, 601);
 });
 
 test("categorias: inválida, sem nome, a ordem", () => {
@@ -174,7 +169,7 @@ test("1.119.0: o Desfazer do Apagar bloco: ele volta com as folhas e as marcas d
   for (const id of sixItems) store.deleteBlock(id);
   assert.equal(store.restaurar(sixItems[0]).block.name, "Bloco 0");
   for (let i = store.data.blocks.length; i < 200; i++) store.saveBlock({ name: `Cheio ${i}` });
-  full(() => store.restaurar(sixItems[1]), "Você já tem 200 blocos, o máximo. Apague um para criar outro.");
+  assert.equal(store.restaurar(sixItems[1]).block.name, "Bloco 1", "com 200 blocos, o apagado também volta");
   store.replaceAll(home());
   assert.equal(store.restaurar(sixItems[5]).block.name, "Bloco 5");
   store.erase();
@@ -206,11 +201,12 @@ test("revisão: Marcar no Agora, uma linha sobre as marcas daqui (a da ferrament
   clearTimeout(store.timer);
 });
 
-test("folhas demais: a de número 20001 é recusada", () => {
+test("quantas folhas a casa quiser: a de número 20001 entra", () => {
   const { store } = house();
   const extra = Array.from({ length: 20000 - store.data.pages.length }, (_, i) => ({ id: `p${i}`, block: "mercado0001", text: "", times: [] }));
   store.data.pages.push(...extra);
-  full(() => store.savePage({ block: "mercado0001", text: "Mais uma" }), "Você já tem 20 mil folhas, o máximo. Apague uma para criar outra.");
+  assert.equal(store.savePage({ block: "mercado0001", text: "Mais uma" }).text, "Mais uma");
+  clearTimeout(store.timer);
 });
 
 test("marcas do Agora: o horário e as linhas que não servem", () => {
@@ -246,7 +242,7 @@ test("importar: um arquivo que não é backup; um backup com lixo, ids repetidos
     app: { hand: true, sensor: false },
   };
   const n = normalize(raw, { ai_photos: "ai_task.leitura", ai_entity: "ai_task.conversa" });
-  assert.equal(n.blocks.length, 200, "até 200");
+  assert.equal(n.blocks.length, 207, "todos os que servem");
   assert.equal(n.blocks[0].name, "Sem nome");
   assert.ok(n.blocks[0].archived > 0, "arquivado: true vira a hora de agora");
   assert.equal(n.blocks[0].dur, 30);

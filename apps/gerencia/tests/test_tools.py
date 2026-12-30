@@ -1504,9 +1504,9 @@ class TestNow1106(unittest.TestCase):
                   {"tipo": "valores", "titulo": "Atualize os valores"}, {"tipo": "x"}]
         r = json.loads(analysis.now_text(d, TODAY, notices))
         self.assertEqual([(l["texto"], l.get("tom")) for l in r["linhas"]], [
-            ("Internet", "atrasado"), ("Atrasada", "atrasado"), ("Internet", "atrasado"), ("Um investimento venceu", "atrasado"),
+            ("Internet", "atrasado"), ("Muito antiga", "atrasado"), ("Atrasada", "atrasado"), ("Um investimento venceu", "atrasado"),
             ("Gás", "hoje"), ("Fatura Banco Azul", "hoje"), ("Atualize os valores", None), ("Condomínio", None), ("Seguro", None)])
-        self.assertEqual(r["linhas"][0]["detalhe"], "atrasada · R$ 120,00 · venceu 25/09")
+        self.assertEqual([l["detalhe"] for l in r["linhas"][:2]], ["10 atrasadas · R$ 1.200,00 · desde 25/01", "atrasada · R$ 50,00 · venceu 01/08"], "as de mesmo nome, numa linha só")
         self.assertEqual((r["linhas"][4]["detalhe"], r["linhas"][7]["detalhe"]), ("vence hoje · R$ 90,00", "vence amanhã · R$ 700,00"))
         self.assertEqual(r["total"], 9)
         d["lancamentos"] += [{"id": f"m{k}", "tipo": "despesa", "descricao": f"Parcela {k}", "valor": 10, "data": "2026-11-15", "pago": False} for k in range(40)]

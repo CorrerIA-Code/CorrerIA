@@ -1,17 +1,31 @@
 """Datas: agora, hoje e escrever o dia."""
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from functools import lru_cache
 
 from flyers import aggregators
+from shared import usage_days
 
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def house_day(at=None):
+    """O dia AAAA-MM-DD na casa de um instante em segundos (o de agora, sem ele). O fuso é o que o Home Assistant ou o site dá no TZ."""
+    return usage_days.day_of(at)
+
+
 def today_br():
-    return (datetime.now(timezone.utc) - timedelta(hours=3)).date().isoformat()
+    """O dia de hoje na casa."""
+    return house_day()
+
+
+def day_of(stored):
+    """O dia na casa de um instante guardado em UTC; o texto que já é só um dia fica como está, e o que não é data dá ""."""
+    at = _when(stored)
+    day = str(stored or "")[:10] if at is None else house_day(at)
+    return day if data_ok(day) else ""
 
 
 def data_ok(v):
@@ -65,5 +79,5 @@ def br_date(iso):
 
 def _when_search(of):
     """«da busca de 12/12/2026»: o dia dos preços da última busca ("" sem ele)."""
-    d = str((of or {}).get("gerado_em") or "")[:10]
-    return f"da busca de {br_date(d)}" if data_ok(d) else ""
+    d = day_of((of or {}).get("gerado_em"))
+    return f"da busca de {br_date(d)}" if d else ""

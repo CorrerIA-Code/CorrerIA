@@ -19,6 +19,7 @@ import { Access } from "../shared/access.js";
 import { programFailure } from "../shared/failure-text.js";
 import { log } from "../shared/http.js";
 import { LiveTables } from "../shared/live-tables.js";
+import { TABLE as LIMITS, checkTable as checkLimits, notebookTextMax } from "./service-limits.js";
 import { TABLE as AI_ERRORS, checkTable as checkAiErrors, useTable as useAiErrors } from "../shared/ai-errors.js";
 
 export const DEV = process.env.MEMORIA_DEV === "1";
@@ -42,16 +43,17 @@ export const ai = new AI({ ha, log, mediaDir: MEDIA_DIR, selected: () => store.d
 export const voice = new Voice({ ha, rest: HA_REST, token: TOKEN, log, pick: () => store.data.app.voice_engine || "" });
 // Mais › Configurações › Integrações › Usar IA: off, nothing goes to the AI
 export const aiOff = () => store.data.app.ai_off === true;
-// As palavras que dizem por que a IA recusou, da tabela que fica no GitHub: a que veio com o módulo ou a mais nova, uma vez por dia e só com Usar IA ligado
+// As palavras que dizem por que a IA recusou e o tamanho que o Gemini Notebook aceita, das tabelas que ficam no GitHub: a que veio com o módulo ou a mais
+// nova, uma vez por dia e só com Usar IA ou o Gemini Notebook ligado
 const tables = new LiveTables({
-  valid: { [AI_ERRORS]: checkAiErrors },
+  valid: { [AI_ERRORS]: checkAiErrors, [LIMITS]: checkLimits },
   bundled: fileURLToPath(new URL("../tables/", import.meta.url)),
   saved: path.join(DATA_DIR, "tabelas"),
   log,
   changed: () => useAiErrors(tables.data(AI_ERRORS)),
 });
 useAiErrors(tables.data(AI_ERRORS));
-export const refreshTables = () => (aiOff() ? Promise.resolve() : tables.refresh());
+export const refreshTables = () => (aiOff() && !nbOn() ? Promise.resolve() : tables.refresh());
 export const offError = () => Object.assign(new Error("A IA está desligada em Mais › Configurações › Integrações."), { code: "ai_off" });
 // Criar sensores (like the ResolvIA): one switch for all of them (MemorIA agora and Chamadas de IA hoje)
 export const sensorsOn = () => store.data.app.sensor !== false;
@@ -68,7 +70,7 @@ export const photos = new Photos(path.join(DATA_DIR, "fotos"), log);
 export const correriaOn = () => store.data.app.correria === true;
 // «Mandar ao Gemini Notebook», pela pasta de entrada do share (integrations/notebook.js); só com o CorrerIA ligado aqui e conectado ao Gemini
 // Notebook lá (o estado.json dele)
-export const notebook = new Notebook({ shareRoot: path.dirname(SHARE_DIR), appDir: SHARE_DIR, dataDir: DATA_DIR, log });
+export const notebook = new Notebook({ shareRoot: path.dirname(SHARE_DIR), appDir: SHARE_DIR, dataDir: DATA_DIR, log, textMax: () => notebookTextMax(tables) });
 export const nbOn = () => correriaOn() && notebook.conectado();
 // Os ingredientes de uma folha na lista de compras do EconomIA, quando ele aceita (integrations/shopping-list.js)
 export const purchases = new Shopping({ shareDir: path.dirname(SHARE_DIR) });

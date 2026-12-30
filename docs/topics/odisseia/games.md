@@ -55,6 +55,6 @@ Se uma loja mudar o acesso, aparece «A Steam mudou o acesso» só nela. Quando 
 Também em Integrações:
 
 - **Menor preço** (desligado de início): o melhor preço de agora e o menor de todos dos jogos em **Quero jogar** e da lista de desejos da Steam, sem os que você já tem. Com a chave grátis do [IsThereAnyDeal](https://isthereanydeal.com/apps/my/) (crie um app e copie a **API key**), as lojas do Brasil, em reais; sem ela, a [CheapShark](https://www.cheapshark.com), em dólar.
-- **Conferir a cada**: Só quando eu pedir, Todo dia (de início), A cada 3 dias, Toda semana ou **Outro**, de 1 a 365 dias, no **Horário** escolhido. **Conferir agora** faz na hora.
+- **Conferir a cada**: Só quando eu pedir, Todo dia (de início), A cada 3 dias, Toda semana ou **Outro**, de 1 a 365 dias, no **Horário** escolhido. **Conferir agora** faz na hora. Uma lista com centenas de jogos é conferida em partes, sozinha, e a tela diz quantos faltam.
 - **Avisar no celular** (desligado de início): um aviso com os jogos que entraram em promoção, com desconto e até 10% acima do menor preço de todos. É um aviso por queda, para quem estiver em **Quem recebe**.
 - **Grátis na Epic** (desligado de início): os grátis da semana na Epic Games Store, no Agora, olhados de 6 em 6 horas, com um **Avisar no celular** só dele.

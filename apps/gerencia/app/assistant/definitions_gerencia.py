@@ -142,7 +142,7 @@ TOOLS = [
      "entrada": _obj({"meses": {"type": "integer", "minimum": 1, "maximum": 480, "description": "Padrão: 12."},
                       "aporte_mensal": {"type": "number", "minimum": 0, "description": "Quanto entra por mês (opcional)."}})},
     {"nome": "contas_a_pagar", "titulo": "Contas a pagar", "grava": False,
-     "descricao": "Contas, fixos e faturas de cartão a pagar (e as já pagas) num período, com as atrasadas dos últimos 2 meses. "
+     "descricao": "Contas, fixos e faturas de cartão a pagar (e as já pagas) num período, com todas as atrasadas, por mais velhas que sejam. "
                   "Sem período, de hoje a 45 dias. O id serve em gerencia_marcar_pago.",
      "entrada": _obj({"de": _DATA, "ate": _DATA})},
     {"nome": "investimentos", "titulo": "Investimentos", "grava": False,

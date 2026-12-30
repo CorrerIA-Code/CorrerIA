@@ -90,10 +90,8 @@ describe("na casa", () => {
     assert.equal(error([{ nome: "x.txt", texto: "" }]), "Nenhum texto nesses arquivos.");
     assert.equal(error("nada"), "Nenhum texto nesses arquivos.");
     while (s.data.blocks.length < 199) s.saveBlock({ name: "Cheio" });
-    const two = [{ nome: "a.txt", texto: "a" }, { nome: "b.txt", texto: "b" }];
-    assert.equal(error(two), "São 2 blocos, e cabem mais 1. Escolha menos arquivos.");
-    s.saveBlock({ name: "Cheio" });
-    assert.equal(error(two), "Você já tem 200 blocos, o máximo. Apague um para criar outro.");
+    assert.equal(error([{ nome: "a.txt", texto: "a" }, { nome: "b.txt", texto: "b" }]), "");
+    assert.equal(s.data.blocks.length, 201, "entram todos");
   });
 
   it("pelo Importar do servidor: só quem administra, e as telas recebem os blocos", async () => {

@@ -30,7 +30,7 @@ import { openIdentify } from "../screens/identify-item.js";
 import { openSoldAttachments, openEmailInvoice } from "../screens/invoice-email.js";
 import { openEditor } from "../screens/item-editor.js";
 import { storeManual, searchItemManual } from "../screens/item-manual.js";
-import { openNote, openPanel, wholeSheet, loadNotes } from "../screens/item-notes.js";
+import { openNote, openPanel, showAllNotes, wholeSheet, loadNotes } from "../screens/item-notes.js";
 import { storeFound, openPart, paintUses, searchParts } from "../screens/item-parts.js";
 import { CAR, loadCar, openRepair } from "../screens/item-repairs.js";
 import { IMARKET, INEWS, IPAR, IREC, dismissNews, openAppNews, openNews, parseGroceryValue, useFipe, useValue } from "../screens/item-research.js";
@@ -198,6 +198,7 @@ document.addEventListener("click", async (e) => {
     case "conserto": if (item) openRepair(item); break;
     case "carro-abrir": if (CAR.st && CAR.st.painel) openPanel(`${CAR.st.painel}/mais/rotinas`); break;
     case "folha-toda": wholeSheet(b); break;
+    case "anotacoes-todas": showAllNotes(D.itemById.get(sheet.itemId)); break;
     case "tarefa-nova": if (item) { if (S.resolviaTela) openNewResolvia(item); else openNewTask(item); } break;
     case "folha-nova": if (item && S.memoriaTela) openNewSheet(item); break;
     case "tarefa-concluir": if (item) completeTask(item, +b.dataset.k); break;

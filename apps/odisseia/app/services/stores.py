@@ -34,7 +34,7 @@ PRICES_JOB = {"ativo": False}
 STORES_TICK = max(1, int(os.environ.get("ODISSEIA_LOJAS_TICK") or 600))  # de quanto em quanto tempo o laço olha (s)
 STORE_EVERY = timedelta(hours=20)    # a biblioteca de cada loja, uma vez por dia
 FREE_EVERY = timedelta(hours=6)   # o Grátis na Epic, de 6 em 6 horas
-PRICES_MAX = 200                   # jogos por conferência de preços
+PRICES_MAX = 200                   # jogos por pedido de preços: o que o IsThereAnyDeal aceita de uma vez, e um tanto que a CheapShark aguenta. Os outros vão no laço seguinte
 
 
 def _write_json(file, d):
@@ -58,7 +58,7 @@ def library_read():
 
 def prices_read():
     p = safe_files.read_dict(PRICES_FILE)
-    for k in ("jogos", "itad", "cs", "avisados", "gratis", "ultima"):
+    for k in ("jogos", "itad", "cs", "avisados", "gratis", "ultima", "vistos"):
         if not isinstance(p.get(k), dict):
             p[k] = {}
     return p
@@ -304,6 +304,9 @@ def stores_round(now=None):
                 _write_json(PRICES_FILE, p)
                 PRICES_JOB["ativo"] = True
             prices.safe_prices(auto=True)
+        elif p.get("faltam") and (not p.get("erro") or now - (moment_or_none(p.get("tentativa")) or datetime.min) >= NV.ERROR_WAIT):  # uma lista comprida: o resto da volta, um tanto por laço
+            PRICES_JOB["ativo"] = True
+            prices.safe_prices(auto=True, again=True)
 
 
 # A página do livro em Lendo segue o Kindle de quem está lendo
@@ -337,6 +340,9 @@ def stores_loop():
                 settings.log(name, e)
 
 
+TEXT_GAMES = 40
+
+
 def prices_text(a):
     """A ferramenta precos: o menor preço dos jogos que a casa quer (os em promoção primeiro) e o Grátis na Epic."""
     d = store.read()
@@ -349,7 +355,11 @@ def prices_text(a):
                        key=lambda x: (not x[1]["promo"], x[0].lower()))
         source = "IsThereAnyDeal, no Brasil" if st["fonte"] == "itad" else "CheapShark, em dólar"
         rows.append(f"Menor preço ({source}" + (f"; conferido em {st['ultima']['at'][:10]}" if st["ultima"].get("at") else "; ainda não conferido") + "):")
-        rows += [f"- {n}: {PR.price_txt(v)}" + (" — EM PROMOÇÃO" if v["promo"] else "") for n, v in items[:40]] or ["- nenhum jogo" + (f" com «{a['jogo']}»" if target else "") + " com preço ainda."]
+        rows += [f"- {n}: {PR.price_txt(v)}" + (" — EM PROMOÇÃO" if v["promo"] else "") for n, v in items[:TEXT_GAMES]] or ["- nenhum jogo" + (f" com «{a['jogo']}»" if target else "") + " com preço ainda."]
+        if len(items) > TEXT_GAMES:
+            rows.append(f"Estes são {TEXT_GAMES} de {len(items)} jogos com preço: para outro, peça pelo nome (jogo).")
+        if st["faltam"]:
+            rows.append(f"A conferência continua: faltam {st['faltam']} jogos.")
         if st["erro"]:
             rows.append(f"Erro na última conferência: {st['erro']}")
     if st["gratis_ligado"]:

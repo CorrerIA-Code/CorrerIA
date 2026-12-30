@@ -12,10 +12,9 @@ describe("cleanByTask: the map that came from a file", () => {
     for (const bad of [null, undefined, 5, "x", [1]]) assert.deepEqual(cleanByTask(bad, positive), {});
   });
 
-  it("takes at most max tasks of each list, and the key as keyOf writes it", () => {
+  it("takes every task of each list, and the key as keyOf writes it", () => {
     const raw = { "todo.casa": { A: 1, B: 2, C: 3 } };
-    assert.deepEqual(cleanByTask(raw, positive, { max: 2 }), { "todo.casa": { a: 1, b: 2 } });
-    assert.deepEqual(cleanByTask(raw, positive, { max: 2, keyOf: String }), { "todo.casa": { A: 1, B: 2 } });
+    assert.deepEqual(cleanByTask(raw, positive, { keyOf: String }), raw);
   });
 });
 

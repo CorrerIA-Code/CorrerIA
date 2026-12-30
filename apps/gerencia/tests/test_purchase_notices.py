@@ -123,6 +123,13 @@ class Server(WithServer):
         self.adjust(compras=False)
         self.assertEqual((S.pending_emails(S.load()), S.purchase_arrived(notice(s=20))), ([], None))
 
+    def test_a_conferencia_cheia_abre_outra(self):
+        row = {"tipo": "despesa", "descricao": "Padaria Lume", "valor": 5, "data": "2026-11-02", "cartao": True}
+        with mock.patch.object(S.card_purchases, "PURCHASES_MAX", 3):
+            for _ in range(4):
+                S.to_check([dict(row)])
+        self.assertEqual([len(x["resultado"]["lancamentos"]) for x in self.items()], [1, 3], "nenhuma compra sai antes de a pessoa conferir")
+
     def test_o_mesmo_cartao_em_dois_celulares(self):
         S.purchase_arrived(notice())
         self.assertIsNone(S.purchase_arrived(notice(ent=BETO, s=2)))

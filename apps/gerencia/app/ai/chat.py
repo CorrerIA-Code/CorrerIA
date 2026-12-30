@@ -13,6 +13,7 @@ from services.house_goods import notice_sentence
 from services import free_trials
 from services import hourly_salary
 from services import investment_tax
+from services import overdue
 from data import tables
 from integrations import shared_data
 from shared import manual
@@ -23,6 +24,7 @@ MAX_HISTORY = 16   # as últimas que vão para a IA, para ela lembrar da convers
 MAX_TEXT = 2000     # uma mensagem da pessoa
 MAX_SCREEN = 3000      # o texto da tela que a pessoa está vendo
 MAX_ANSWER = 4000
+LATE_SHOWN = 40  # as contas atrasadas que vão uma a uma, com o id para pagar
 MANUAL = manual.Manual("GerencIA")  # O DOCS.md, para o «Como faço para…?»
 GROUPS = ("lancamentos", "investimentos", "pagar")
 STATES = ("feito", "dispensado")
@@ -92,7 +94,7 @@ def _brl(v):
 
 
 def bills_to_pay(d, today):
-    """Do jeito do CronologIA (o mesmo id serve para pagar): atrasadas dos últimos 2 meses e as dos próximos 45 dias."""
+    """Do jeito do CronologIA (o mesmo id serve para pagar): todas as atrasadas e as dos próximos 45 dias."""
     try:
         return shared_data.list_items(d, today, today + timedelta(days=45), today)["contas"]
     except (ValueError, KeyError, TypeError):
@@ -143,10 +145,15 @@ def summary(d, today=None, assets=None, extras=""):
     ap = bills_to_pay(d, today)
     if ap:
         L.append("\nContas a pagar (id | descrição | valor | vencimento | situação):")
-        for c in ap[:60]:
-            status = "paga" if c["pago"] else "ATRASADA" if c.get("atrasada") else "a pagar"
-            L.append(f"{c['id']} | {c['descricao']} | {_brl(c['valor'])} | {c['vencimento']} | {status}")
-        _more(L, len(ap), 60, "contas")
+        late, rest = [c for c in ap if c["atrasada"]], [c for c in ap if not c["atrasada"]]
+        for c in rest[:60]:
+            L.append(f"{c['id']} | {c['descricao']} | {_brl(c['valor'])} | {c['vencimento']} | {'paga' if c['pago'] else 'a pagar'}")
+        _more(L, len(rest), 60, "contas")
+        for c in late[-LATE_SHOWN:]:
+            L.append(f"{c['id']} | {c['descricao']} | {_brl(c['valor'])} | {c['vencimento']} | ATRASADA")
+        if len(late) > LATE_SHOWN:  # As mais velhas, juntas pelo nome: a IA sabe de todas
+            _more(L, len(late), LATE_SHOWN, "atrasadas, mais velhas")
+            L += [f"{g['vezes']} de {g['descricao']}, {_brl(g['valor'])}, desde {g['desde']}" for g in overdue.by_name(late[:-LATE_SHOWN])]
 
     since = (today - timedelta(days=45)).isoformat()
     entry = sorted((l for l in d.get("lancamentos", []) if not l.get("pulado") and str(l.get("data") or "") >= since),
@@ -423,7 +430,7 @@ def clear_payable(item_list, d, today=None):
     """Só contas que existem e ainda não foram pagas; leva junto o que o cartão mostra (nome, vencimento, valor)."""
     today = today or date.today()
     try:
-        open_ones = {c["id"]: c for c in shared_data.list_items(d, today - timedelta(days=62), today + timedelta(days=90), today)["contas"] if not c["pago"]}
+        open_ones = {c["id"]: c for c in shared_data.list_items(d, today, today + timedelta(days=90), today)["contas"] if not c["pago"]}
     except (ValueError, KeyError, TypeError):
         open_ones = {}
     out, seen_items = [], set()
@@ -491,6 +498,6 @@ def mocked(text, d, today=None, attachments=0):
     if re.search(r"vence|a pagar|\bcontas\b", t):
         if not ap:
             return {"resposta": "Não tem conta a pagar nos próximos dias."}
-        rows = "\n".join(f"- {c['descricao']}: {_brl(c['valor'])}, {c['vencimento'][8:10]}/{c['vencimento'][5:7]}" for c in ap[:5])
+        rows = "\n".join(f"- {c['descricao']}: {_brl(c['valor'])}, {c['vencimento'][8:10]}/{c['vencimento'][5:7]}" for c in sorted(ap, key=lambda c: c["atrasada"])[:5])
         return {"resposta": "As próximas contas:\n" + rows}
     return {"resposta": "Posso responder sobre o seu caixa, as contas e os investimentos, lançar gastos, marcar contas pagas e atualizar saldos. Também converso sobre outros assuntos."}

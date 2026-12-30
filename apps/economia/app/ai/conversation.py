@@ -35,9 +35,10 @@ def chat_context(screen, cfg=None, of=None):
     today = dates.today_br()
     rows = [f"Hoje é {WEEKDAYS[datetime.strptime(today, '%Y-%m-%d').weekday()]}, {dates.br_date(today)}.",
               f"Tela aberta no EconomIA: {CHAT_SCREENS.get(screen, CHAT_SCREENS['lista'])}."]
-    if dates.data_ok(str(generated or "")[:10]):
+    searched = dates.day_of(generated)
+    if searched:
         stale = any(p.get("visto") for i in items for p in i["precos"])
-        rows.append(f"Preços da última busca, de {dates.br_date(generated[:10])}" + ("; os com «visto em» são de antes dela" if stale else "") + ".")
+        rows.append(f"Preços da última busca, de {dates.br_date(searched)}" + ("; os com «visto em» são de antes dela" if stale else "") + ".")
     home, _, restr, interests = search_prompts.describe_home(cfg)
     rows.append("Casa: " + home + (f"; restrições: {', '.join(restr)}" if restr else "")
                   + (f"; interesses: {', '.join(interests)}" if interests else "") + ".")

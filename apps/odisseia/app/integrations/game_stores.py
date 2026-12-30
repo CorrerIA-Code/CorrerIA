@@ -255,7 +255,7 @@ def steam_wishlist(steamid):
     """A lista de desejos (sem a chave; a fechada volta vazia), com o nome e o preço da Steam."""
     r = dic(ask_for("steam", "GET", f"{tables.address('steam')}/IWishlistService/GetWishlist/{api_versions.version('steam_wishlist')}/?" + urllib.parse.urlencode({"steamid": steamid})), "steam")
     items = dic(r.get("response") or {}, "steam").get("items") or []
-    appids = [int(x["appid"]) for x in items if isinstance(x, dict) and _int(x.get("appid"))][:300]
+    appids = [int(x["appid"]) for x in items if isinstance(x, dict) and _int(x.get("appid"))]
     info = steam_items(appids) if appids else {}
     out = []
     for a in appids:
@@ -826,7 +826,6 @@ def _ubi_read(s, r):
 # só ficam o número e o nome de cada jogo
 BNET_ENTER = "https://account.battle.net/api/games-and-subs"
 BNET_NAME_RE = re.compile(r'localizedGameName"?\s*:?\s*("(?:[^"\\\n]|\\.)+")')  # a página enfeitada pelo navegador, sem o JSON inteiro
-BNET_MAX = 500
 
 
 def battlenet_enter():
@@ -846,7 +845,7 @@ def battlenet_list(text):
         name = game("", x.get("localizedGameName"))["nome"] if isinstance(x, dict) and isinstance(x.get("localizedGameName"), str) else ""
         if name:
             by.setdefault(name.lower(), [str(_int(x.get("titleId")) or name.lower())[:60], name])
-    return list(by.values())[:BNET_MAX]
+    return list(by.values())
 
 
 def _json_text(v):

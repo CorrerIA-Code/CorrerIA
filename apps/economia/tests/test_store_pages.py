@@ -8,7 +8,7 @@ import json
 import sys
 import types
 
-from support import APP, VOCAB_NAMES, Scenario, category
+from support import APP, VOCAB_NAMES, Scenario, category, clock
 
 if APP not in sys.path:
     sys.path.insert(0, APP)
@@ -137,7 +137,7 @@ class ProductPage(Scenario):
 class Sitemap(Scenario):
     def setUp(self):
         super().setUp()
-        self.S.time = types.SimpleNamespace(time=self.S.time.time, sleep=lambda s: None)
+        self.S.time = clock(self.S.time, sleep=lambda s: None)
         self.o = self.stores.base + "/mk"
 
     def test_gz_quebrado_e_sitemap_que_nao_abre(self):
@@ -220,7 +220,7 @@ class Sitemap(Scenario):
 class SiteSearch(Scenario):
     def setUp(self):
         super().setUp()
-        self.S.time = types.SimpleNamespace(time=self.S.time.time, sleep=lambda s: None)
+        self.S.time = clock(self.S.time, sleep=lambda s: None)
         self.o = self.stores.base + "/s"
 
     def test_tenta_o_nucleo_do_item(self):

@@ -4,8 +4,8 @@
 // - sensor.resolvia_vence_hoje: how many are due today, with the time of each;
 // - binary_sensor.resolvia_compras: on while a shopping list has something to buy, the items in the attributes (at the
 //   zone of the market, the list on the phone).
-// - sensor.resolvia_paradas: how many pending tasks have been on their list for more than 30 days (the Paradas
-//   of the Gráficos), the oldest first.
+// - sensor.resolvia_paradas: how many pending tasks have been on their list for longer than the Parada depois de
+//   of the house (the Paradas of the Gráficos), the oldest first.
 // The same lists as the screens: the hidden ones and the ones whose dates are only information stay out; with
 // Controlar prazos off, nothing is late or due. Published when the items change (once a second at most) and every 15
 // minutes (the day turns); nothing is sent when nothing changed. 2.164.0: the counts with state_class measurement (the long history of Home Assistant); with De quem é on, quem in each
@@ -13,7 +13,7 @@
 // all again (SE-VA2, check()).
 import { dueParts } from "../services/due-alert.js";
 import { datesInfo } from "../data/store.js";
-import { RANGES } from "../services/trends.js";
+import { STALE_DAYS } from "../services/per-task.js";
 import { foldTrim } from "../shared/text.js";
 import { toIsoDay } from "../shared/dates.js";
 
@@ -35,7 +35,7 @@ export function isShopping(id, l) {
  * deadlines of the app); dueOn: Controlar prazos; ownersOn: De quem é (prefs.owner of each list); idades: when each
  * pending item was first seen ({todo.x: {uid: ms}}, data/ages.js), for the paradas (without it, no sensor of paradas).
  */
-export function sensorStates(lists, items, { now = new Date(), dueOn = true, ownersOn = false, idades: ages = null } = {}) {
+export function sensorStates(lists, items, { now = new Date(), dueOn = true, ownersOn = false, idades: ages = null, parada: staleDays = STALE_DAYS } = {}) {
   const today = toIsoDay(now);
   const late = [];
   const due = [];
@@ -51,7 +51,7 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
     if (ages) {
       for (const i of pending) {
         const seen = i.uid && (ages[id] || {})[i.uid];
-        if (Number.isFinite(seen) && Math.floor((now.getTime() - seen) / DAY) > RANGES[1].ate) stale.push([seen, src({ tarefa: String(i.summary).trim(), lista: l.name, desde: toIsoDay(new Date(seen)) })]);
+        if (Number.isFinite(seen) && Math.floor((now.getTime() - seen) / DAY) > staleDays) stale.push([seen, src({ tarefa: String(i.summary).trim(), lista: l.name, desde: toIsoDay(new Date(seen)) })]);
       }
     }
     if (isShopping(id, l)) {
@@ -78,7 +78,7 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
       attributes: { friendly_name: "ResolvIA: compras", icon: shop.length ? "mdi:cart" : "mdi:cart-outline", quantidade: shop.length, listas: [...shopLists], itens: shop.slice(0, MAX) },
     },
   };
-  // As paradas há mais de 30 dias, as dos Gráficos, da mais velha para a mais nova
+  // As paradas, as dos Gráficos, da mais velha para a mais nova
   const stops = ages
     ? {
         "sensor.resolvia_paradas": {
@@ -107,9 +107,9 @@ export function sensorStates(lists, items, { now = new Date(), dueOn = true, own
 }
 
 export class TaskSensors {
-  /** {rest, token, log, enabled: () => bool, lists: () => Map, items: Map, dueOn: () => bool, ownersOn: () => bool, idades: () => object} */
-  constructor({ rest, token, log, enabled, lists, items, dueOn, ownersOn = () => false, idades: ages = () => null }) {
-    Object.assign(this, { rest, token, log, enabled, lists, items, dueOn, ownersOn, idades: ages });
+  /** {rest, token, log, enabled: () => bool, lists: () => Map, items: Map, dueOn: () => bool, ownersOn: () => bool, idades: () => object, parada: () => dias} */
+  constructor({ rest, token, log, enabled, lists, items, dueOn, ownersOn = () => false, idades: ages = () => null, parada: staleDays = () => STALE_DAYS }) {
+    Object.assign(this, { rest, token, log, enabled, lists, items, dueOn, ownersOn, idades: ages, parada: staleDays });
     this.last = {};
     this.timer = null;
     this.warned = false;
@@ -126,7 +126,7 @@ export class TaskSensors {
 
   async publish(now = new Date()) {
     if (!this.rest || !this.token || !this.enabled()) return;
-    const states = sensorStates(this.lists(), this.items, { now, dueOn: this.dueOn(), ownersOn: this.ownersOn(), idades: this.idades() });
+    const states = sensorStates(this.lists(), this.items, { now, dueOn: this.dueOn(), ownersOn: this.ownersOn(), idades: this.idades(), parada: this.parada() });
     // O que saiu (o Controlar prazos desligado) é apagado do Home Assistant, uma vez
     for (const id of SENSOR_IDS) {
       if (id in states || this.last[id] === GONE) continue;

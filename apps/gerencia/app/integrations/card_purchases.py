@@ -15,7 +15,7 @@ from shared import phone_notice, ws_ha
 
 # As compras do cartão pelo aviso do banco (o purchase_notices.py tira a loja e o valor) se juntam num item só das faturas (a origem «celular»), para
 # conferir com as do e-mail; o texto delas não se guarda. O aviso com valor que não se entende espera a pessoa no unread_purchases.py.
-PURCHASES_MAX = 300
+PURCHASES_MAX = 300  # numa conferência só; a compra seguinte abre outra
 _house = {"t": 0, "v": None, "people": []}
 _SIMULATED = [{"ent": "sensor.celular_da_ana_aviso", "nome": "Celular da Ana Última notificação", "agora": "Compra de R$ 25,90 APROVADA em PADARIA LUME", "pessoa": "Ana", "sugestao": True},
               {"ent": "sensor.celular_do_beto_aviso", "nome": "Celular do Beto Última notificação", "agora": "", "pessoa": "Beto", "sugestao": False}]
@@ -141,23 +141,21 @@ def purchase_arrived(state):
 
 
 def to_check(rows):
-    """As compras entram no item «Compras do cartão», aberto enquanto espera a conferência. Devolve o id dele."""
+    """As compras entram no item «Compras do cartão», aberto enquanto espera a conferência; cheio, abre outro. Devolve o id dele."""
     if not rows:
         return None
     with bill_emails._emails_lock:
         e = bill_emails.read_emails()
-        it = next((y for y in e["itens"] if y.get("origem") == "celular" and y.get("estado") == "conferir"), None)
+        it = next((y for y in e["itens"] if y.get("origem") == "celular" and y.get("estado") == "conferir" and len(y["resultado"]["lancamentos"]) + len(rows) <= PURCHASES_MAX), None)
         if it:
             e["itens"].remove(it)
         else:
             it = {"id": secrets.token_hex(6), "origem": "celular", "chave": "", "de": "Compras do cartão", "assunto": "", "arquivo": "",
                   "estado": "conferir", "erro": "", "resultado": {"lancamentos": [], "investimentos": []}}
         it.update(data=settings.now_iso(), recebido_em=settings.now_iso())
-        it["resultado"]["lancamentos"] = (it["resultado"]["lancamentos"] + rows)[:PURCHASES_MAX]
+        it["resultado"]["lancamentos"] = it["resultado"]["lancamentos"] + rows
         e["itens"].insert(0, it)
-        for stale in e["itens"][bill_emails.EMAILS_MAX:]:
-            bill_emails._email_delete_pdf(stale["id"])
-        e["itens"] = e["itens"][:bill_emails.EMAILS_MAX]
+        bill_emails.keep_latest(e)
         bill_emails._write_emails(e)
     settings.log("Compras do cartão: uma compra ficou para conferir" if len(rows) == 1 else f"Compras do cartão: {len(rows)} compras ficaram para conferir")
     return it["id"]

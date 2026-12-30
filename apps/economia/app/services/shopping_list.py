@@ -99,9 +99,6 @@ def goes_to_history(cfg, item, today):
         if yes:
             new_item["similares"] = True
         hist.append(new_item)
-    if len(hist) > 300:  # fica o que foi mais comprado e saiu por último
-        hist.sort(key=lambda x: (len(x.get("compras") or []), str(x.get("saiu") or "")))
-        del hist[:-300]
 
 
 def pace_info(item):

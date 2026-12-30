@@ -85,13 +85,13 @@ async def main():
             check(lc[0] == "null" and lc[1] == "Arroz de Exemplo, 2 kg: R$ 10,00 (R$ 5,00/kg), em Mercado Azul"
                   and lc[2] == 'Arroz 5 kg: R$ 10,00 (R$ 2,00/kg), em Mercado Azul (para "Feijão")' and lc[3] == "Arroz: R$ 10,00, em Mercado Azul", f"a linha do Comparar ({lc})")
 
-            # -- o histórico cheio: ficam 300, o mais comprado; o nome da lista
+            # -- o histórico comprido: ninguém sai; o nome da lista
             hi = await pg.evaluate("""() => { const T = ECO_T, h0 = T.state.historico;
               T.state.historico = Array.from({length: 300}, (_, i) => ({produto: 'Item ' + i, compras: i === 0 ? [] : ['2026-01-01'], saiu: '2026-02-01'}));
               T.goesToHistory([{produto: 'Item 5', compras: ['2026-03-01'], ean: '123', similares: true, setor: 'mercados'}, {produto: 'Novo de Exemplo', compras: []}]);
               const r = [T.state.historico.length, T.state.historico.some((x) => x.produto === 'Item 0'), JSON.stringify(T.state.historico.find((x) => x.produto === 'Item 5'))];
               T.state.historico = h0; return r.concat([T.listName(''), T.listName('nao-existe'), T.hasSize(null)]); }""")
-            check(hi[0] == 300 and hi[1] is False and '"ean":"123"' in hi[2] and '"similares":true' in hi[2], f"o histórico cheio ({hi[:3]})")
+            check(hi[0] == 301 and hi[1] is True and '"ean":"123"' in hi[2] and '"similares":true' in hi[2], f"o histórico comprido ({hi[:3]})")
             check(hi[3:] == ["Nenhuma", "", False], f"o nome da lista ({hi[3:]})")
 
             check(not errors, f"nenhum erro na tela ({errors})")

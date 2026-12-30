@@ -1,5 +1,14 @@
 # Mudanças
 
+## 1.195.13
+
+- **O dia certo em toda casa**: o EconomIA usava sempre a hora de Brasília. Em Manaus, em Cuiabá, no Acre ou em Noronha, perto da meia-noite, a compra entrava com a data errada, a oferta vencia antes da hora e a **Reposição** pulava um dia. Agora vale a hora da casa.
+- **Lojas perto**: aparecem todas as que o mapa mostra dentro da distância que você escolheu. Antes, só as 30 mais próximas de cada tipo.
+- **Lista comprida**: todos os itens são procurados nas páginas das lojas. Antes, os do fim da lista ficavam sempre sem preço nelas. O que não couber numa busca vai primeiro na seguinte, com o preço de antes, e o aviso no fim da busca diz quanto ficou.
+- **Histórico** da lista: guarda e mostra tudo o que já saiu da lista. Antes, guardava 300 itens e mostrava 40, e o que foi comprado poucas vezes sumia.
+- **Histórico de preços**: nenhum produto perde mais os preços guardados. O **costuma baixar** não recomeça do zero.
+- **Listas prontas**: sem limite. Antes, na vigésima, o **Nova lista** sumia, e o **Importar** deixava as outras de fora sem dizer.
+
 ## 1.195.12
 
 - **Opções**: o que é de uma opção desligada agora some das telas e das respostas. Nada é apagado: ligou de novo, volta como estava.

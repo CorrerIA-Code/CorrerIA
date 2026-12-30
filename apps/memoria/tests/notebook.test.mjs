@@ -46,7 +46,7 @@ function build({ estado: state = null, agora: now = T0 } = {}) {
     fs.utimesSync(f, new Date(T0 + s * 1000), new Date(T0 + s * 1000));
   };
   if (state) r.estado(state);
-  r.nb = () => new Notebook({ shareRoot: r.share, appDir: r.app, dataDir: r.data, log: r.l, agora: () => r.t });
+  r.nb = () => new Notebook({ shareRoot: r.share, appDir: r.app, dataDir: r.data, log: r.l, agora: () => r.t, textMax: () => r.max || 1_000_000 });
   return r;
 }
 const files = (r) => (fs.existsSync(r.entrada) ? fs.readdirSync(r.entrada).sort() : []);
@@ -94,9 +94,18 @@ test("1.106.0: o bloco em Markdown: o nome, a categoria, cada folha como ##, as 
   assert.equal(sha256("a"), "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb");
 });
 
-test("1.106.0: mais de 1 MB vai em partes, cada uma com o título «(parte N)»", () => {
+test("o tamanho de cada parte é o da tabela, e o novo vale sem reiniciar", async () => {
+  const fs = await import("node:fs");
+  const { checkTable, notebookTextMax, TABLE } = await import("../rootfs/app/services/service-limits.js");
+  const table = JSON.parse(fs.readFileSync(new URL("../rootfs/app/tables/service-limits.json", import.meta.url), "utf8"));
+  checkTable(table.data);
+  assert.equal(notebookTextMax({ data: (name) => (assert.equal(name, TABLE), table.data) }), table.data.notebook.texto_bytes);
+  for (const bad of [null, {}, { notebook: {} }, { notebook: { texto_bytes: 0 } }, { notebook: { texto_bytes: "1000000" } }, { notebook: { texto_bytes: 9e9 } }]) assert.throws(() => checkTable(bad), /texto_bytes/);
+});
+
+test("1.106.0: mais do que cabe vai em partes, cada uma com o título «(parte N)»", () => {
   const md = `# Grande\n\n${Array.from({ length: 40 }, (_, i) => `## Folha ${i + 1}\n\n${"texto ".repeat(10)}`).join("\n\n")}\n`;
-  assert.deepEqual(partsOf(md, "Grande"), [md]);
+  assert.deepEqual(partsOf(md, "Grande", 1_000_000), [md]);
   const parts = partsOf(md, "**Grande**", 600);
   assert.ok(parts.length > 2);
   for (const p of parts) assert.ok(Buffer.byteLength(p) <= 600, String(Buffer.byteLength(p)));
@@ -142,6 +151,8 @@ test("1.106.0: mandar põe o .md e o .json na pasta de entrada do app; o registr
   assert.match(fs.readFileSync(path.join(r.entrada, "mercado0001-20261214-parte-2.md"), "utf8"), /^# Mercado \(parte 2\)\n/);
   // outro Notebook (o app reiniciado) lê o registro
   assert.deepEqual(r.nb().reg.blocos.mercado0001.slugs, two.slugs);
+  r.max = 400_000; // o Google baixou o limite: a tabela muda, e o próximo envio já vai em mais partes
+  assert.ok(r.nb().doSend(big, data.blocks[0]).partes > two.partes);
 });
 
 test("1.106.0: o status de cada bloco, pelo estado.json do CorrerIA", () => {

@@ -567,6 +567,32 @@ class TestPhoneNotice(EmailScreen):
         self.assertIn("Avisa quando uma fatura do e-mail fica pronta para conferir.", self.text("#op-email"))
         self.assertEqual(self.account("#op-email .who-p"), 0)
 
+    def test_quantas_resolvidas_guardar(self):
+        self.open_with([], ui=self.OP)
+        chosen = lambda: self.texts("#op-email .number-choice button.on")  # noqa: E731
+        self.assertEqual((self.texts("#op-email .number-choice button"), chosen()), (["30 faturas", "100 faturas", "Sem limite", "Outro"], ["30 faturas"]), "o padrão é o de sempre")
+        self.click('#op-email [data-a="number-set"][data-v="0"]')
+        self.assertEqual((self.data()["ajustes"]["email_guardar"], chosen()), (0, ["Sem limite"]))
+        self.click('#op-email [data-a="number-other"]')
+        self.assertEqual(self.data()["ajustes"]["email_guardar"], 0, "tocar no Outro ainda não muda nada")
+        self.fill_in('[data-number="email_guardar"]', "2")
+        self.pg.keyboard.press("Tab")
+        self.assertEqual((self.data()["ajustes"]["email_guardar"], self.notice()), (0, "Use de 5 a 1000 faturas."))
+        self.fill_in('[data-number="email_guardar"]', "250")
+        self.pg.keyboard.press("Tab")
+        self.wait()
+        self.assertEqual((self.data()["ajustes"]["email_guardar"], chosen()), (250, ["Outro"]))
+
+    def test_quarenta_esperando_nao_viram_uma_parede(self):
+        self.open_with([email(n, "conferir") for n in range(10, 50)])
+        self.assertEqual((len(self.notices()), self.text('[data-a="pending-all"] b')), (8, "Mais 32 para conferir"))
+        self.click('[data-a="pending-all"]')
+        self.assertEqual(len(self.notices()), 40)
+        self.open_with([email(n, "feito") for n in range(10, 50)], ui=INTEG)
+        self.assertEqual((self.account("#email .emails > *"), self.text('[data-a="emails-all"]')), (5, "Ver mais 35"))
+        self.click('[data-a="emails-all"]')
+        self.assertEqual(self.account("#email .emails > *"), 40)
+
     def test_ligar_comeca_com_quem_esta_usando_e_escolher_outras(self):
         self.open_with([], ui=self.OP)
         self.js("(T.S.avisoPessoas = undefined, T.S.avisoPedido = null, true)")

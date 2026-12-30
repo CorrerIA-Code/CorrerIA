@@ -8,6 +8,6 @@
 - **Fim do mês**: **Vai sobrar** ou **Vai faltar**, e quanto. A barra mostra o que já aconteceu, o que ainda vem e o dia a dia previsto. Se o caixa fica negativo em algum dia, uma linha em vermelho diz quando.
 - **Caixa do mês**: o que entrou, o que saiu e o que sobrou, com o que ainda falta.
 - **Dicas de economia**.
-- **Avisos**: só o que pede uma ação. As contas atrasadas ou que vencem em até 5 dias, os dias sem horas, as faturas para conferir, os avisos do banco que o GerencIA não entendeu, os investimentos que vencem hoje ou amanhã, os valores desatualizados, os índices parados há mais de 3 dias e a categoria que chegou a 90% do **Limite por mês**.
+- **Avisos**: só o que pede uma ação. As contas atrasadas, até você pagar ou apagar, as que vencem em até 5 dias, os dias sem horas, as faturas para conferir, os avisos do banco que o GerencIA não entendeu, os investimentos que vencem hoje ou amanhã, os valores desatualizados, os índices parados há mais de 3 dias e a categoria que chegou a 90% do **Limite por mês**.
 
 O **número em vermelho** ao lado do Agora é quanto espera uma ação sua: cada conta vencida ou de hoje, cada dia sem horas e cada aviso por conferir. O que vence nos próximos dias, a categoria perto do limite e o que está num cartão escondido não contam.

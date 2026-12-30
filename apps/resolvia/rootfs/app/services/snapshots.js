@@ -2,6 +2,7 @@
 import { datesInfo } from "../data/store.js";
 import { dueText, charts } from "../reports/report.js";
 import { homeYear } from "./year.js";
+import { staleAfter } from "./per-task.js";
 import { trends, monthly, signals, indicators, stopsOf } from "./trends.js";
 import { log } from "../shared/http.js";
 import { store, historyLog, scoreboard, roomsOn, itemsOn, ownerOf, ages } from "./context.js";
@@ -90,9 +91,9 @@ export function snapshotAfter() {
 export function trendsOf(ids = visibleLists()) {
   const app = store.prefs.app;
   const ruleList = Object.values(store.rules || {});
-  return trends({ hist: historyLog.ler(), idades: ages.all(), idadesInicio: ages.inicio, ids, now: Date.now(), repete: app.repeat_on === undefined ? ruleList.length > 0 : app.repeat_on === true, pessoas: (scoreboard.read() || {}).pessoas });
+  return trends({ hist: historyLog.ler(), idades: ages.all(), idadesInicio: ages.inicio, ids, now: Date.now(), repete: app.repeat_on === undefined ? ruleList.length > 0 : app.repeat_on === true, pessoas: (scoreboard.read() || {}).pessoas, parada: staleAfter(app) });
 }
-/** Os sinais ruins de agora (Atrasadas crescendo, Paradas há mais de 30 dias): o agora do CorrerIA e as rondas. */
+/** Os sinais ruins de agora (Atrasadas crescendo, Paradas): o agora do CorrerIA e as rondas. */
 export function signalsNow() {
   snapshotNow();
   const ids = visibleLists();
@@ -102,7 +103,7 @@ export function signalsNow() {
     names[id] = {};
     for (const i of recurring.items.get(id) || []) if (i && i.uid && i.status !== "completed" && String(i.summary || "").trim()) names[id][i.uid] = String(i.summary).trim();
   }
-  return signals(trendsOf(ids), { due: store.prefs.app.due_off !== true, paradas: stopsOf({ idades: ages.all(), ids, nomes: names, now: Date.now() }) });
+  return signals(trendsOf(ids), { due: store.prefs.app.due_off !== true, paradas: stopsOf({ idades: ages.all(), ids, nomes: names, now: Date.now(), parada: staleAfter(store.prefs.app) }) });
 }
 /** A ferramenta indicadores do CorrerIA: os números de agora, os meses e, com graficos, as séries de cada gráfico. */
 export async function indicatorsNow(a = {}) {

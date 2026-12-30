@@ -6,7 +6,6 @@ from datetime import datetime, timedelta
 
 from data import config, files as data_files
 from helpers import dates, money, text_economia as text
-from services import price_history
 import settings
 from assistant import schema
 from shared import safe_files
@@ -28,10 +27,7 @@ def _note_paid(product, data, price, store):
     k = text.norm(product)
     ls = [x for x in (h.get(k) if isinstance(h.get(k), list) else []) if isinstance(x, list) and len(x) >= 2]
     new_item = [data, round(float(price), 2), str(store or "")[:60]]
-    h[k] = sorted([x for x in ls if x[0] != data] + [new_item])[-40:]
-    if len(h) > price_history.PRICES_ITEMS_MAX:
-        for kk in sorted(h, key=lambda x: h[x][-1][0] if h[x] else "")[:len(h) - price_history.PRICES_ITEMS_MAX]:
-            del h[kk]
+    h[k] = sorted([x for x in ls if x[0] != data] + [new_item])
     data_files.write_json(PAID_ALL, h)
     return new_item, [x for x in ls if x[0] == data]
 

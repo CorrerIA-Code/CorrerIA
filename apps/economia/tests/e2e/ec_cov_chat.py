@@ -89,7 +89,7 @@ async def main():
               T.state.lista.find((x) => x.produto === 'Café de Exemplo').listas = ['a']; const rep = T.state.reposicao;
               T.state.reposicao = [{id: 'r1', nome: 'Café de Exemplo', cada: 20, unidade: 'dia', desde: '2026-10-01'}];
               await aviso(async () => T.doChatAction({tipo: 'comprei', produto: 'Café de Exemplo'}));
-              r.push([T.state.listas[0].comprados, T.state.reposicao[0].desde === T.todaySP()]); T.state.reposicao = rep; T.RESTOCK_COMP = null; T.renderRestockBought();
+              r.push([T.state.listas[0].comprados, T.state.reposicao[0].desde === T.todayISO()]); T.state.reposicao = rep; T.RESTOCK_COMP = null; T.renderRestockBought();
               T.state.opcoes.listas = false; T.state.listas = [];
               return r; }""")
             check(ac[0] == ['"Arroz de Exemplo" já está na lista', True], f"já na lista ({ac[0]})")

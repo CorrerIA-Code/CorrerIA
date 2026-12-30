@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 import { appDatabase } from "./tables.js";
 import { pinned } from "../services/repeat-types.js";
 import { repairOk, repairsOk } from "../services/repairs.js";
-import { FIELDS, withAmount, dayOk, cleanField, withoutOverdue } from "../services/per-task.js";
+import { FIELDS, withAmount, dayOk, cleanField, withoutOverdue, STALE_DAYS, staleOk } from "../services/per-task.js";
 import { StoreBase, stamp } from "../shared/store-base.js";
 import { taskKey } from "../helpers/task-key.js";
 import { cleanByTask, withTask } from "./by-task.js";
@@ -87,9 +87,10 @@ const APP_FIELDS = {
   // … › Quem consertou: true = concluding a Serviço externo asks who did it, the phone, the price and the warranty (off unless turned on)
   consertos_on: ["boolean"],
   // Mais > Configurações > Opções > No Agora, the two off unless turned on: Tenho um tempinho (each task has how long it takes, and the Agora says
-  // what fits) and Rever as paradas (once a month the Agora offers to go through what has been there over 30 days)
+  // what fits) and Rever as paradas (once a month the Agora offers to go through what has been there too long)
   tempo_on: ["boolean"],
   rever_on: ["boolean"],
+  paradas_dias: ["integer"], // Parada depois de (dias): o Rever as paradas, os Gráficos, o sensor e o CorrerIA (30 de início)
   dividir_on: ["boolean"], // Dividir as tarefas, e a divisão sem o aviso no celular
   dividir_calado: ["boolean"],
   folhas_on: ["boolean"], // Integrações › MemorIA › Como se faz: a folha que explica uma tarefa (off unless turned on)
@@ -110,6 +111,7 @@ export const LIST_IDS = ["list_order", "relatorio_ordem", "relatorio_ocultos"];
 
 /** Avisar o que vence hoje: a time "HH:MM" and phones notify.mobile_app_*; anything else is dropped. */
 function checkAlert(p) {
+  if (p.paradas_dias != null && (p.paradas_dias === STALE_DAYS || !staleOk(p.paradas_dias))) p.paradas_dias = null;
   if (p.due_alert_days != null && !(p.due_alert_days >= 1 && p.due_alert_days <= 30)) p.due_alert_days = null;
   if (typeof p.due_alert_time === "string" && !/^([01]\d|2[0-3]):[0-5]\d$/.test(p.due_alert_time)) p.due_alert_time = null;
   if (Array.isArray(p.due_alert_to)) p.due_alert_to = [...new Set(p.due_alert_to.filter((t) => /^mobile_app_[a-z0-9_]+$/.test(t)))];
@@ -181,7 +183,6 @@ export function externalValue(v) {
   return s || null;
 }
 
-const MAX_DUE_COUNT = 2000; // the deadlines of each list that the app keeps
 /** "2026-11-20" or "2026-11-20T15:00:00" (a deadline kept by the app), or null. */
 export function cleanDue(v) {
   const s = String(v || "").trim();
@@ -192,10 +193,9 @@ export function cleanDue(v) {
 
 /**
  * As notas que o app guarda para as listas cuja integração não aceita notas (a Lista de compras), como os prazos (dues): até MAX_NOTE letras cada
- * uma e MAX_NOTE_COUNT por lista. cleanNote -> o texto, sem \r e sem os espaços das pontas, ou null.
+ * uma, quantas a casa tiver. cleanNote -> o texto, sem \r e sem os espaços das pontas, ou null.
  */
 export const MAX_NOTE = 4000;
-export const MAX_NOTE_COUNT = 2000;
 export function cleanNote(v) {
   if (v == null || typeof v === "object") return null;
   const s = String(v).replace(/\r/g, "").trim().slice(0, MAX_NOTE);
@@ -317,13 +317,13 @@ export function normalize(raw, strict = false) {
   data.photos = cleanByTask(raw.photos, (v) => filled(photoList(v))); // {todo.x: {task key: ["file.jpg"]}}
   data.anexos = cleanAttachments(raw.anexos, data.photos); // {file: {nome, em}}
   data.equips = cleanByTask(raw.equips, linkValue); // {todo.x: {task key: item id | [item ids] of the InventarIA}}
-  data.dues = cleanByTask(raw.dues, cleanDue, { max: MAX_DUE_COUNT }); // {todo.x: {task key: deadline}}: the lists without dates
-  data.notas = cleanByTask(raw.notas, cleanNote, { max: MAX_NOTE_COUNT }); // {todo.x: {task key: text}}: the lists without notes
+  data.dues = cleanByTask(raw.dues, cleanDue); // {todo.x: {task key: deadline}}: the lists without dates
+  data.notas = cleanByTask(raw.notas, cleanNote); // {todo.x: {task key: text}}: the lists without notes
   data.passos = cleanByTask(raw.passos, (v) => filled(stepsList(v))); // {todo.x: {task key: [{t, f}]}}: os passos
   data.chegar = cleanByTask(raw.chegar, (v) => filled(placesList(v))); // {todo.x: {task key: ["zone.mercado"]}}: Quando chegar em
   data.consertos = repairsOk(raw.consertos); // [{id, nome, fone, valor, data, garantia, oque, itens, gasto}]
   for (const field of Object.keys(FIELDS)) data[field] = cleanField(field, raw[field]); // Por-tarefa.js
-  const doneList = cleanByTask(raw.dues_feitas, cleanDue, { max: MAX_DUE_COUNT, keyOf: String }); // {todo.x: {uid: deadline}}: the ones of the done tasks
+  const doneList = cleanByTask(raw.dues_feitas, cleanDue, { keyOf: String }); // {todo.x: {uid: deadline}}: the ones of the done tasks
   if (Object.keys(doneList).length) data.dues_feitas = doneList;
   // the day each daily alert went out ({prazos: "YYYY-MM-DD"}), so it goes once a day even after a restart
   if (isObj(raw.alerts) && typeof raw.alerts.prazos === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.alerts.prazos)) data.alerts = { prazos: raw.alerts.prazos };
@@ -713,11 +713,7 @@ export class Store extends StoreBase {
 
   /** Sets (a text) or clears (null or empty) the notes of a task; `previous`: the old name after a rename. */
   setNote(entityId, summary, text, previous = null) {
-    const key = taskKey(summary);
-    const was = previous == null ? key : taskKey(previous);
-    const others = Object.keys(this.notas[entityId] || {}).filter((k) => k === key || k !== was);
-    let t = cleanNote(text);
-    if (t && !others.includes(key) && others.length >= MAX_NOTE_COUNT) t = null; // a lista cheia: a nota nova não entra
+    const t = cleanNote(text);
     this._put("notas", entityId, summary, t, previous);
     return t;
   }

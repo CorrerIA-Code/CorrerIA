@@ -126,6 +126,16 @@ describe("models: Contas a pagar on the Agora", () => {
     assert.equal(new App()._renderBillsPanel(), nothing);
   });
 
+  it("a year of rent nobody marked is one row, the oldest, with how many more; paid, the next one comes", () => {
+    const rent = (m, extra = {}) => account(`v:r:2026-${m}`, { descricao: "Aluguel", valor: 1000, vencimento: `2026-${m}-10`, atrasada: true, ...extra });
+    const months = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"];
+    const a = new App({ home: { gerencia: { ligado: true, contas: [...months.map((m) => rent(m)), account("luz", { descricao: "Luz", valor: 50, vencimento: "2026-11-15", atrasada: true })] } } });
+    assert.deepEqual(a._billsList().map((b) => [b.id, b.title, b.more, b.total]), [["v:r:2026-01", "Aluguel", 10, 11000], ["luz", "Luz", undefined, undefined]]);
+    assert.match(text(a._renderBillsPanel()), /^Contas a pagar R\$ 11\.050 12 atrasadas 10 jan Aluguel R\$ 1\.000,00 · venceu .* · e mais 10 atrasadas · Casa Paguei 15 nov Luz/);
+    const paid = new App({ home: { gerencia: { ligado: true, contas: [rent("01", { pago: true, atrasada: false }), ...months.slice(1).map((m) => rent(m))] } } });
+    assert.deepEqual(paid._billsList().map((b) => [b.id, b.more]), [["v:r:2026-02", 9]]);
+  });
+
   it("nothing late: próximos 8 dias; all paid: tudo pago; the GerencIA out of reach says so", () => {
     const one = new App({ home: { bills: [COND] } });
     assert.equal(text(one._renderBillsPanel()), "Contas a pagar R$ 450 próximos 8 dias 20 nov Condomínio R$ 450,00 · vence em 2 dias · Casa Paguei");

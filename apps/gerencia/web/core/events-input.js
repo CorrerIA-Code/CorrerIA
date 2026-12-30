@@ -40,6 +40,7 @@ import { CAM } from "../shared/camera.js";
 import { draw, html } from "../shared/lit.js";
 import { dragScreens } from "../shared/swipe.js";
 import { toast } from "../shared/toast.js";
+import { numberTyped } from "../components/number-choice.js";
 import { $, DEMO, onCellphone } from "./constants.js";
 import { goTo, render } from "./render.js";
 import { api, persist } from "./save.js";
@@ -394,6 +395,7 @@ document.addEventListener('change', ev => {
     persist(d => { d.ajustes.reserva_meta = n; });
     return;
   }
+  if (el.dataset.number) { numberTyped(el); return; }
   if (el.dataset.outroDias) {
     const k = el.dataset.outroDias, n = otherNumber(/^\d+$/.test(el.value.trim()) ? +el.value : 0, 'dias');
     const account = k === 'conta_aviso_dias', max = account ? COUNT_DAYS_UNTIL : OTHER_UNTIL.dias;  // O da conta que vence, até 30 dias antes

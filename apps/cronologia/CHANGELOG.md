@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.283.4
+
+- **Contas a pagar**: a conta do GerencIA atrasada há mais de dois meses continua aqui até você pagar ou apagar. As de mesmo nome ficam numa linha, a mais velha, com quantas mais faltam. Precisa do GerencIA 1.251.0.
+- **Tela cheia**: a escolha do bloco do MemorIA mostra todos. Antes, só os 60 primeiros. Precisa do MemorIA 1.155.0.
+
 ## 1.283.3
 
 - **Recompensas desligadas**: a **Pontuação** sai do **Mais**, e os pontos saem da janela da rotina e da manutenção, da **Ordem dos cartões** e dos textos. Tudo volta quando você liga **Usar recompensas**, com os pontos que cada rotina já tinha.

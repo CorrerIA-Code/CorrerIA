@@ -4,7 +4,7 @@
 
 O seu próprio dinheiro, mês a mês, em três abas:
 
-- **Lançamentos**: o mês escolhido, dia a dia, com os filtros Tudo, Entradas, Saídas e A pagar e receber. O pago fica verde. O que falta tem um círculo: toque nele para dar baixa (Paguei, Recebi, Apliquei). As compras no cartão aparecem juntas na fatura, no dia em que ela vence. **Agrupar por**: **Data**, **Categoria** (as compras do cartão saem da fatura), **Conta**, **Situação** ou **Nenhum**. No mês de hoje, o que ficou sem pagar nos dois meses anteriores aparece primeiro no filtro A pagar e receber.
+- **Lançamentos**: o mês escolhido, dia a dia, com os filtros Tudo, Entradas, Saídas e A pagar e receber. O pago fica verde. O que falta tem um círculo: toque nele para dar baixa (Paguei, Recebi, Apliquei). As compras no cartão aparecem juntas na fatura, no dia em que ela vence. **Agrupar por**: **Data**, **Categoria** (as compras do cartão saem da fatura), **Conta**, **Situação** ou **Nenhum**. No mês de hoje, tudo o que ficou sem pagar aparece primeiro no filtro A pagar e receber, por mais antigo que seja.
 - **Fluxo**: as entradas e as saídas por mês, o que sobrou e o saldo, com **Último ano**, **Meio a meio** (6 meses para trás e 6 à frente), **Próximo ano** ou **Outro**, até 60 meses de cada lado.
 - **Categorias**: para onde foi e de onde veio o dinheiro, no **Mês atual**, **Mês passado**, **12 meses** ou **Outro**, com a média. A categoria com **Limite por mês** mostra o gasto e o limite (**de R$ 800**); passou, a barra fica vermelha e diz quanto (**R$ 52 acima**). O limite se põe em **Mais › Categorias**. Vazio, a categoria fica sem limite.
 
@@ -30,6 +30,20 @@ Em **Lançamentos**, toque em **Selecionar** (ou segure o dedo num) e marque vá
 
 - **Alterar** muda a **Categoria** e a **Situação**; tudo começa em **Manter**. **Apagar** tira todos: de um fixo, só o daquele mês; de uma compra parcelada, só a parcela. O **Desfazer** volta tudo.
 - Uma seleção é de um tipo só, despesas ou recebimentos. As compras no cartão aparecem com a fatura aberta e mudam só a categoria. Os descontos na fonte, os ajustes de saldo e os aportes ficam de fora.
+
+### Contas atrasadas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/atrasadas.webp" width="260" alt="A janela Contas atrasadas"></p>
+
+Uma conta atrasada continua nos avisos, no Caixa, no CronologIA e no CorrerIA até você pagar ou apagar. As de mesmo nome contam juntas: dez meses de aluguel são um aviso só.
+
+Para resolver várias de uma vez, abra **Caixa › Lançamentos**, escolha o filtro **A pagar e receber** no mês de hoje e toque em **Resolver várias atrasadas**. Marque as que quiser e escolha:
+
+- **Já paguei**: elas ficam pagas, também as faturas do cartão. O valor sai do saldo em caixa.
+- **Manter o saldo de hoje**: ligue antes do **Já paguei** quando o saldo em caixa já está certo. É o caso de quem começou a usar o GerencIA com contas antigas que nunca marcou.
+- A lixeira apaga as que não existem mais. De um fixo, saem só os meses atrasados.
+
+Num aporte, o **Já paguei** não muda o valor do investimento.
 
 ### Fixos
 
@@ -156,7 +170,7 @@ Em **Mais › Configurações › Opções › Fluxo de caixa**, **O mês fecha*
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aviso-contas.webp" width="260" alt="Avisar no celular"></p>
 
-Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar no celular** (vem desligado). Escolha o **Horário**, **Quantos dias antes** (**No dia**, 1, 2, 3, 5 ou, no **Outro**, até 30) e **Quem recebe**. Chega uma mensagem por dia, com todas as contas juntas e, no fim, as atrasadas: **Amanhã: Aluguel, R$ 1.500,00** e **Atrasada desde 20/12: Luz, R$ 180,00**.
+Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar no celular** (vem desligado). Escolha o **Horário**, **Quantos dias antes** (**No dia**, 1, 2, 3, 5 ou, no **Outro**, até 30) e **Quem recebe**. Chega uma mensagem por dia, com todas as contas juntas e, no fim, as atrasadas: **Amanhã: Aluguel, R$ 1.500,00** e **Atrasada desde 20/12: Luz, R$ 180,00**. A que atrasou há vários meses vem numa linha só: **3 atrasadas desde 10/10: Aluguel, R$ 4.500,00**.
 
 - Cada conta avisa uma vez antes de vencer e outra se atrasar. Sem nada novo, nenhuma mensagem. O que já foi pago fica de fora. Se o aviso não chegou, a conta vai no do dia seguinte.
 - O toque abre o **Caixa**. **Testar no meu celular** manda um agora.

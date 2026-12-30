@@ -1,6 +1,5 @@
 """As ofertas da última busca: por item, por loja e as que valem hoje."""
 import threading
-from datetime import datetime, timedelta, timezone
 
 from services import farmacia_popular
 from ai import meaning
@@ -16,7 +15,7 @@ from assistant import schema
 def watched_before(ent, generated=None):
     """{rede: dia} dos preços do item que não vieram na última busca (a de todos, `gerado`, ou a só dele, a do preço
     mais novo), como o watched_at da página. A busca que passa da meia-noite é uma só: 1 hora de folga."""
-    day = lambda t: (datetime.fromtimestamp(t, timezone.utc) - timedelta(hours=3)).date().isoformat()  # noqa: E731
+    day = dates.house_day
     at = {r: dates._when(v.get("em")) for r, v in (ent.get("vistos") or {}).items() if isinstance(v, dict)}
     last = max([t for t in [*at.values(), dates._when(generated)] if t], default=0)
     return {r: day(t) for r, t in at.items() if t and last - t > 3600 and day(t) < day(last)}
@@ -241,8 +240,8 @@ def _prices_row(data, of):
     extent = _list_bases(of).get(text.norm(data["produto"]))
     ent = next((i for i in (of or {}).get("lista") or [] if isinstance(i, dict) and text.norm(i.get("produto")) == text.norm(data["produto"])), {})
     info = export.followed_networks({}, of)[0] if ent.get("vistos") else {}
-    day = {text.norm(info[r]["nome"]): str(v.get("em") or "")[:10] for r, v in (ent.get("vistos") or {}).items() if r in info and isinstance(v, dict)}
-    general = str((of or {}).get("gerado_em") or "")[:10]
+    day = {text.norm(info[r]["nome"]): dates.day_of(v.get("em")) for r, v in (ent.get("vistos") or {}).items() if r in info and isinstance(v, dict)}
+    general = dates.day_of((of or {}).get("gerado_em"))
     parts = []
     for p in data["precos"][:8]:
         d = day.get(text.norm(p["loja"])) or ""

@@ -76,14 +76,14 @@ describe("importar arquivos de texto", () => {
   });
 
   it("enquanto traz, o botão diz e não aceita outro toque; a falha deixa a janela aberta", async () => {
-    const t = new Tab({ importTexts: error("Passou de 500 blocos.", "limite") });
+    const t = new Tab({ importTexts: error("Sem conexão com o servidor.", "unavailable") });
     await chooses(t, file("feira.txt", "banana", "text/plain"));
     const goes = t._bringsTexts();
     assert.match(text(t._renderTexts()), /Trazendo…$/);
     await t._bringsTexts();
     await goes;
     assert.equal(t.pedidos.length, 1);
-    assert.deepEqual([t._sheet, t._form.busy, t.toasts], ["textos", false, ["Passou de 500 blocos."]]);
+    assert.deepEqual([t._sheet, t._form.busy, t.toasts], ["textos", false, ["Sem conexão com o servidor."]]);
     const o = new Tab({ importTexts: error("O disco está cheio.") });
     await chooses(o, file("feira.txt", "banana"));
     await o._bringsTexts();

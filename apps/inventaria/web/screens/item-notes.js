@@ -8,7 +8,8 @@ import { draw, html, nothing } from "../shared/lit.js";
 
 // -- Anotações no MemorIA: os blocos do MemorIA ligados ao item (MemorIA, Usar equipamentos), com a última folha de cada um; o toque abre o
 // bloco no MemorIA (o painel dele, pelo Home Assistant em volta).
-const NOTES_DOWN = { id: null, st: null }; // st: {lista} | {erro} | null (carregando)
+const NOTES_DOWN = { id: null, st: null, all: false }; // st: {lista} | {erro} | null (carregando); all: o Ver todas
+const FIRST_NOTES = 10;
 const PAPER_ROLES = ["pautado", "quadriculado", "pontilhado", "liso"];
 export function annotationsHtml(it) {
   const st = NOTES_DOWN.id === it.id ? NOTES_DOWN.st : null;
@@ -18,7 +19,8 @@ export function annotationsHtml(it) {
   if (!st.lista.length) return html`<p class="muted">${S.memoriaTela ? "Nenhuma anotação deste item ainda." : "Nenhum bloco ligado a este item. No MemorIA, escolha o equipamento no Ajustes do bloco."}</p>`;
   // Embaixo do bloco, a última folha como uma folha de caderno (as pautas, a margem na cor do bloco, o título e o texto com as linhas); uma folha
   // longa mostra o começo e o Ler tudo (dialog-whole) abre o resto
-  return html`<ul class="alist">${st.lista.map((a, k) => {
+  const shown = NOTES_DOWN.all ? st.lista : st.lista.slice(0, FIRST_NOTES);
+  return html`<ul class="alist">${shown.map((a, k) => {
     const text = a.texto || a.trecho || "";
     const long = text.length > 420 || text.split("\n").length > 9;
     // O papel (pautado, quadriculado, pontilhado ou liso) e a letra (à mão ou normal) do bloco no MemorIA
@@ -30,7 +32,12 @@ export function annotationsHtml(it) {
         ${S.memoriaPainel ? ic("chev") : ""}</button>
         ${a.titulo || text ? html`<div class="page-sheet paper-${role}${a.letra === "normal" ? " normal" : ""}${long ? " is-long" : ""}" id="dialog-${k}">${a.titulo ? html`<b class="dialog-t">${a.titulo}</b>` : ""}${text ? html`<p class="dialog-x">${text}</p>` : ""}</div>
         ${long ? html`<button type="button" class="link dialog-whole" data-act="folha-toda" aria-expanded="false" aria-controls="dialog-${k}">${ic("chev")}<span>Ler tudo</span></button>` : ""}` : ""}</li>`;
-  })}</ul>`;
+  })}</ul>${st.lista.length > shown.length ? html`<button type="button" class="link dialog-whole" data-act="anotacoes-todas">${ic("chev")}<span>Ver todas (${int(st.lista.length)})</span></button>` : ""}`;
+}
+/** O Ver todas: as anotações que não couberam nas primeiras. */
+export function showAllNotes(it) {
+  NOTES_DOWN.all = true;
+  paintNotes(it);
 }
 /** O Ler tudo de uma folha longa: abre e fecha o resto do texto. */
 export function wholeSheet(b) {
@@ -45,7 +52,7 @@ function paintNotes(it) {
   if (el) draw(annotationsHtml(it), el);
 }
 export function loadNotes(it) {
-  Object.assign(NOTES_DOWN, { id: it.id, st: null });
+  Object.assign(NOTES_DOWN, { id: it.id, st: null, all: false });
   paintNotes(it);
   API.get(`api/memoria/anotacoes?item=${encodeURIComponent(it.id)}`)
     .then((r) => { if (NOTES_DOWN.id === it.id) { NOTES_DOWN.st = { lista: r.anotacoes || [] }; paintNotes(it); } })

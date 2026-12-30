@@ -9,9 +9,7 @@ newPage(); // o Lit procura o document quando carrega
 const { failedMsg, noticeTime } = await import("../frontend/src/helpers/util.js");
 
 describe("1.120.0: o que não deu certo, no aviso de baixo", () => {
-  it("o limite da casa é a frase do servidor sozinha; o resto diz o que era e o porquê", () => {
-    const limit = Object.assign(new Error("Você já tem 200 blocos, o máximo. Apague um arquivado para criar outro."), { code: "limite" });
-    assert.equal(failedMsg("Não consegui salvar o bloco", limit), limit.message);
+  it("diz o que era e o porquê", () => {
     assert.equal(failedMsg("Não consegui salvar o bloco", new Error("nome precisa ser texto")), "Não consegui salvar o bloco: nome precisa ser texto");
   });
 

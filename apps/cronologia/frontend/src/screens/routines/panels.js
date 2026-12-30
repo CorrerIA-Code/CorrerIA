@@ -121,14 +121,15 @@ export const RoutinePanels = (Base) =>
       const now = new Date(this._now);
       const open = bills.filter((b) => !b.paid);
       const late = open.filter((b) => b.overdue);
-      const sum = open.reduce((s, b) => s + (b.value || 0), 0);
+      const sum = open.reduce((s, b) => s + (b.total ?? b.value ?? 0), 0);
+      const lateCount = late.reduce((n, b) => n + 1 + (b.more || 0), 0);
       const shown = bills; // o PADROES.md: a lista inteira de uma vez, sem o Mostrar mais
       const g = this._ix().gerencia || {};
       return html`<div class="panel bills ${late.length ? "alert" : ""}" id="contas">
         <div class="bills-head">
           <span class="sec-ic ${late.length ? "late" : "gold"}">${icon("receipt")}</span>
           <span class="overline">Contas a pagar</span>
-          ${open.length ? html`<span class="bills-sum"><b>${formatMoney(sum, false)}</b><small>${late.length ? `${plural(late.length, "atrasada", "atrasadas")}` : "próximos 8 dias"}</small></span>` : html`<span class="bills-sum"><small>tudo pago</small></span>`}
+          ${open.length ? html`<span class="bills-sum"><b>${formatMoney(sum, false)}</b><small>${late.length ? `${plural(lateCount, "atrasada", "atrasadas")}` : "próximos 8 dias"}</small></span>` : html`<span class="bills-sum"><small>tudo pago</small></span>`}
         </div>
         ${repeat(shown, (b) => b.id, (b) => {
           const d = fromYmd(b.due);
@@ -136,7 +137,7 @@ export const RoutinePanels = (Base) =>
           return html`<div class="bill ${b.paid ? "paid" : b.overdue ? "late" : today ? "today" : ""}">
             <button class="bill-main" @click=${() => (b.source === "gerencia" ? this._openSheet("bill", { b }) : this._openIndexItem(b.item))}>
               <span class="bill-due"><b>${d.getDate()}</b><small>${MONTHS_SHORT[d.getMonth()]}</small></span>
-              <span class="bill-tx"><b>${b.title}</b><small>${b.value != null ? html`<span class="bill-val">${formatMoney(b.value)}</span> · ` : nothing}${[dueLabel(b.due, now, b.paid), payTxt(b.plan, now), b.sub].filter(Boolean).join(" · ")}</small></span>
+              <span class="bill-tx"><b>${b.title}</b><small>${b.value != null ? html`<span class="bill-val">${formatMoney(b.value)}</span> · ` : nothing}${[dueLabel(b.due, now, b.paid), payTxt(b.plan, now), b.more ? `e mais ${plural(b.more, "atrasada", "atrasadas")}` : "", b.sub].filter(Boolean).join(" · ")}</small></span>
             </button>
             ${b.paid
               ? html`<button class="dose-done" @click=${() => this._unpay(b)} aria-label="Desfazer pagamento de ${b.title}">${icon("check")}</button>`

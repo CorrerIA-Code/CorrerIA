@@ -1,5 +1,6 @@
 // As peças que dependem dos assuntos: as ferramentas do CorrerIA, os sensores, o Restaurar e o InventarIA. (Fora do context.js, que
 // abre primeiro e não conhece nenhum deles.)
+import { staleAfter } from "./per-task.js";
 import { default as fs } from "node:fs";
 import { default as crypto } from "node:crypto";
 import { default as path } from "node:path";
@@ -32,7 +33,7 @@ export const inventaria = new Inventaria({ shareDir: SHARE_DIR, log, enabled: ro
     notifyData({ comodos: true });
   } });
 // Sensores no Home Assistant: atrasados, vence hoje e compras, with the same switch of sensor.resolvia_ia_hoje
-export const taskSensors = new TaskSensors({ rest: HA_REST, token: TOKEN, log, enabled: () => store.prefs.app.sensors_on === true, lists: dueLists, items: recurring.items, dueOn: () => store.prefs.app.due_off !== true, ownersOn: () => store.prefs.app.owners_on === true, idades: () => ages.all() });
+export const taskSensors = new TaskSensors({ rest: HA_REST, token: TOKEN, log, enabled: () => store.prefs.app.sensors_on === true, lists: dueLists, items: recurring.items, dueOn: () => store.prefs.app.due_off !== true, ownersOn: () => store.prefs.app.owners_on === true, idades: () => ages.all(), parada: () => staleAfter(store.prefs.app) });
 
 export const tools = new Tools({
   // The reading of a photo or a PDF by the AI of this app (the same of Fotos e mensagens), for resolvia_ler_arquivo

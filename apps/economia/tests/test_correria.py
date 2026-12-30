@@ -284,18 +284,17 @@ class Tools(Scenario):
         self.assertEqual(S.screen_prices(days=1)[k], [["2026-11-02", 19.9, "Mercado Sol"]])
         spoils(S, S.DAY_PRICES)
         self.assertTrue(S.note_prices(), "um histórico estragado recomeça")
-        # um item só com dias estragados não tem histórico; o que passa do limite sai (o de preço mais antigo primeiro)
+        # um item só com dias estragados não tem histórico; o do que não é procurado há anos continua
         h = S.read_json(S.DAY_PRICES, {})
         h["velho"] = {"nome": "Velho", "dias": {"2020-01-01": [1.0, "Loja"]}}
         h["ruim"] = {"nome": "Ruim", "dias": {"x": [1]}}
         S.write_json(S.DAY_PRICES, h)
         self.assertIsNone(S._prices_summary(h["ruim"]))
-        stale_max, S.PRICES_ITEMS_MAX = S.PRICES_ITEMS_MAX, 2
-        self.addCleanup(setattr, S, "PRICES_ITEMS_MAX", stale_max)
         h[k]["dias"].pop(TODAY, None)
-        S.write_json(S.DAY_PRICES, {kk: v for kk, v in h.items() if kk != "ruim"} | {"outro": {"nome": "Outro", "dias": {"2026-01-01": [2.0, ""]}}})
+        S.write_json(S.DAY_PRICES, {kk: v for kk, v in h.items() if kk != "ruim"} | {f"outro {i}": {"nome": f"Outro {i}", "dias": {"2026-01-01": [2.0, ""]}} for i in range(1000)})
         self.assertTrue(S.note_prices())
-        self.assertNotIn("velho", S.read_json(S.DAY_PRICES, {}))
+        kept = S.read_json(S.DAY_PRICES, {})
+        self.assertEqual((len(kept), kept["velho"]["dias"]), (1002, {"2020-01-01": [1.0, "Loja"]}))
         # o histórico nunca atrapalha a gravação das ofertas
         from unittest import mock
         with mock.patch.object(S, "note_prices", side_effect=RuntimeError("quebrou")):
@@ -324,11 +323,9 @@ class Tools(Scenario):
         self.assertIn(["2026-10-20", 12.5, ""], S.paid_for("Café Pilão 500 g"))
         self.assertIn("pagos.json", S.BACKUP_FILE)
         self.assertEqual(S.paid_for("nada"), [])
-        stale, S.PRICES_ITEMS_MAX = S.PRICES_ITEMS_MAX, 1
-        self.addCleanup(setattr, S, "PRICES_ITEMS_MAX", stale)
-        S.note_paid("Outro item", "2026-01-01", 5)
-        S.note_paid("Café Pilão 500 g", TODAY, 19)
-        self.assertEqual(list(S.read_json(S.PAID_ALL, {})), [k], "passou do limite: sai o de compra mais antiga")
+        for i in range(60):
+            S.note_paid("Pão francês", f"2025-{1 + i // 28:02d}-{1 + i % 28:02d}", 5 + i / 100)
+        self.assertEqual(len(S.paid_for("Pão francês")), 60, "toda compra com o preço pago fica guardada")
 
     def test_lojas_e_mudar_loja(self):
         """Mais › Lojas pelo CorrerIA: ver, deixar de acompanhar e acompanhar de novo."""

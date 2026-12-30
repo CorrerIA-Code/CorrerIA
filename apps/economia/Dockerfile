@@ -2,8 +2,8 @@
 # https://developers.home-assistant.io/docs/apps/dockerfile
 FROM ghcr.io/home-assistant/base:3.24
 
-# o upgrade põe em dia os programas da base, com as correções de segurança que saíram depois dela
-RUN apk upgrade --no-cache && apk add --no-cache python3
+# o upgrade põe em dia os programas da base, com as correções de segurança que saíram depois dela; o tzdata dá a hora da casa
+RUN apk upgrade --no-cache && apk add --no-cache python3 tzdata
 
 # /app é só para ler (apparmor.txt): o Python não grava ali as cópias compiladas dele
 ENV PYTHONDONTWRITEBYTECODE=1

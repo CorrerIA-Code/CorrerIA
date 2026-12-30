@@ -50,7 +50,7 @@ Com a tela larga (1000 pixels ou mais), as abas de baixo viram uma **barra later
 - **Fim do mês**: **Vai sobrar** ou **Vai faltar**, e quanto. A barra mostra o que já aconteceu, o que ainda vem e o dia a dia previsto. Se o caixa fica negativo em algum dia, uma linha em vermelho diz quando.
 - **Caixa do mês**: o que entrou, o que saiu e o que sobrou, com o que ainda falta.
 - **Dicas de economia**.
-- **Avisos**: só o que pede uma ação. As contas atrasadas ou que vencem em até 5 dias, os dias sem horas, as faturas para conferir, os avisos do banco que o GerencIA não entendeu, os investimentos que vencem hoje ou amanhã, os valores desatualizados, os índices parados há mais de 3 dias e a categoria que chegou a 90% do **Limite por mês**.
+- **Avisos**: só o que pede uma ação. As contas atrasadas, até você pagar ou apagar, as que vencem em até 5 dias, os dias sem horas, as faturas para conferir, os avisos do banco que o GerencIA não entendeu, os investimentos que vencem hoje ou amanhã, os valores desatualizados, os índices parados há mais de 3 dias e a categoria que chegou a 90% do **Limite por mês**.
 
 O **número em vermelho** ao lado do Agora é quanto espera uma ação sua: cada conta vencida ou de hoje, cada dia sem horas e cada aviso por conferir. O que vence nos próximos dias, a categoria perto do limite e o que está num cartão escondido não contam.
 
@@ -70,7 +70,7 @@ No fim do Agora, dos Gráficos e do Relatório, **Ordem dos cartões** abre a li
 
 O seu próprio dinheiro, mês a mês, em três abas:
 
-- **Lançamentos**: o mês escolhido, dia a dia, com os filtros Tudo, Entradas, Saídas e A pagar e receber. O pago fica verde. O que falta tem um círculo: toque nele para dar baixa (Paguei, Recebi, Apliquei). As compras no cartão aparecem juntas na fatura, no dia em que ela vence. **Agrupar por**: **Data**, **Categoria** (as compras do cartão saem da fatura), **Conta**, **Situação** ou **Nenhum**. No mês de hoje, o que ficou sem pagar nos dois meses anteriores aparece primeiro no filtro A pagar e receber.
+- **Lançamentos**: o mês escolhido, dia a dia, com os filtros Tudo, Entradas, Saídas e A pagar e receber. O pago fica verde. O que falta tem um círculo: toque nele para dar baixa (Paguei, Recebi, Apliquei). As compras no cartão aparecem juntas na fatura, no dia em que ela vence. **Agrupar por**: **Data**, **Categoria** (as compras do cartão saem da fatura), **Conta**, **Situação** ou **Nenhum**. No mês de hoje, tudo o que ficou sem pagar aparece primeiro no filtro A pagar e receber, por mais antigo que seja.
 - **Fluxo**: as entradas e as saídas por mês, o que sobrou e o saldo, com **Último ano**, **Meio a meio** (6 meses para trás e 6 à frente), **Próximo ano** ou **Outro**, até 60 meses de cada lado.
 - **Categorias**: para onde foi e de onde veio o dinheiro, no **Mês atual**, **Mês passado**, **12 meses** ou **Outro**, com a média. A categoria com **Limite por mês** mostra o gasto e o limite (**de R$ 800**); passou, a barra fica vermelha e diz quanto (**R$ 52 acima**). O limite se põe em **Mais › Categorias**. Vazio, a categoria fica sem limite.
 
@@ -96,6 +96,20 @@ Em **Lançamentos**, toque em **Selecionar** (ou segure o dedo num) e marque vá
 
 - **Alterar** muda a **Categoria** e a **Situação**; tudo começa em **Manter**. **Apagar** tira todos: de um fixo, só o daquele mês; de uma compra parcelada, só a parcela. O **Desfazer** volta tudo.
 - Uma seleção é de um tipo só, despesas ou recebimentos. As compras no cartão aparecem com a fatura aberta e mudam só a categoria. Os descontos na fonte, os ajustes de saldo e os aportes ficam de fora.
+
+### Contas atrasadas
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/atrasadas.webp" width="260" alt="A janela Contas atrasadas"></p>
+
+Uma conta atrasada continua nos avisos, no Caixa, no CronologIA e no CorrerIA até você pagar ou apagar. As de mesmo nome contam juntas: dez meses de aluguel são um aviso só.
+
+Para resolver várias de uma vez, abra **Caixa › Lançamentos**, escolha o filtro **A pagar e receber** no mês de hoje e toque em **Resolver várias atrasadas**. Marque as que quiser e escolha:
+
+- **Já paguei**: elas ficam pagas, também as faturas do cartão. O valor sai do saldo em caixa.
+- **Manter o saldo de hoje**: ligue antes do **Já paguei** quando o saldo em caixa já está certo. É o caso de quem começou a usar o GerencIA com contas antigas que nunca marcou.
+- A lixeira apaga as que não existem mais. De um fixo, saem só os meses atrasados.
+
+Num aporte, o **Já paguei** não muda o valor do investimento.
 
 ### Fixos
 
@@ -222,7 +236,7 @@ Em **Mais › Configurações › Opções › Fluxo de caixa**, **O mês fecha*
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/docs/aviso-contas.webp" width="260" alt="Avisar no celular"></p>
 
-Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar no celular** (vem desligado). Escolha o **Horário**, **Quantos dias antes** (**No dia**, 1, 2, 3, 5 ou, no **Outro**, até 30) e **Quem recebe**. Chega uma mensagem por dia, com todas as contas juntas e, no fim, as atrasadas: **Amanhã: Aluguel, R$ 1.500,00** e **Atrasada desde 20/12: Luz, R$ 180,00**.
+Em **Mais › Configurações › Opções › Fluxo de caixa**, ligue **Avisar no celular** (vem desligado). Escolha o **Horário**, **Quantos dias antes** (**No dia**, 1, 2, 3, 5 ou, no **Outro**, até 30) e **Quem recebe**. Chega uma mensagem por dia, com todas as contas juntas e, no fim, as atrasadas: **Amanhã: Aluguel, R$ 1.500,00** e **Atrasada desde 20/12: Luz, R$ 180,00**. A que atrasou há vários meses vem numa linha só: **3 atrasadas desde 10/10: Aluguel, R$ 4.500,00**.
 
 - Cada conta avisa uma vez antes de vencer e outra se atrasar. Sem nada novo, nenhuma mensagem. O que já foi pago fica de fora. Se o aviso não chegou, a conta vai no do dia seguinte.
 - O toque abre o **Caixa**. **Testar no meu celular** manda um agora.
@@ -476,10 +490,11 @@ O GerencIA lê sozinho as faturas que chegam no seu e-mail. Nada é lançado sem
 A fatura lida aparece nos **Avisos** do Agora. **Adicionar** grava o que está marcado, e o que ficou desmarcado continua em **Para conferir**. **Ignorar** encerra. Se o PDF tem senha, toque e digite: ela abre também as outras que esperavam. Se a leitura deu erro, tocar lê de novo.
 
 - **Procurar faturas agora** abre os 30 e-mails mais novos de cada conta. O mesmo e-mail não entra duas vezes.
-- **Recebidos** mostra os últimos 5 com PDF. No **⋯** de cada um, **Abrir o PDF** e **E-mails deste remetente**: **Normal**, **É um fixo** (lido sempre, e a despesa vai para o fixo do mês) ou **Nunca**. Vale para o endereço ou para **Todo o** domínio. As regras ficam em **Remetentes**.
+- **Recebidos** mostra os últimos 5 com PDF; o **Ver mais** traz os outros. No **⋯** de cada um, **Abrir o PDF** e **E-mails deste remetente**: **Normal**, **É um fixo** (lido sempre, e a despesa vai para o fixo do mês) ou **Nunca**. Vale para o endereço ou para **Todo o** domínio. As regras ficam em **Remetentes**.
 - **Avisar no celular**, em **Mais › Configurações › Opções › Faturas por e-mail** (vem desligado): quando uma fatura fica pronta para conferir.
 - O Home Assistant avisa um e-mail por vez. Se chegarem dois juntos, o mais antigo pode não aparecer: leia pelo **Ler com IA**.
-- Ficam os últimos 30 e-mails, fora do ZIP do Exportar. Lançada ou ignorada, a cópia do PDF é apagada.
+- A fatura para conferir fica, com o PDF, até você lançar ou ignorar. Depois, a cópia do PDF é apagada.
+- **Quantas resolvidas guardar**, em **Mais › Configurações › Opções › Faturas por e-mail**: quantas das já lançadas e ignoradas ficam na lista, ou **Sem limite**. Nada disso vai no ZIP do Exportar.
 
 ### Compras do cartão pelo aviso do banco
 
@@ -955,7 +970,7 @@ Quando o Home Assistant reinicia, ele esquece os sensores: o GerencIA confere a 
 - `sensor.gerencia_ia_hoje` (com a IA ligada): os pedidos à IA de hoje, com erros, recusados pelo limite, tokens estimados, por tipo, últimos 7 dias e mês
 - `sensor.gerencia_bens` (com o InventarIA): os bens da casa, já com a perda de valor (`registrado`, `perde_por_ano` e `itens`)
 - `sensor.gerencia_proxima_conta`: o valor da próxima conta a pagar, com `descricao`, `vencimento`, `dias`, `tipo` (conta, fixo ou fatura), `conta`, `categoria`, `vence_hoje` (quantas), `a_pagar_7_dias` e `proximas` (as dos próximos 30 dias); sem nada, fica desconhecido
-- `binary_sensor.gerencia_conta_vencida`: ligado com alguma conta vencida e não paga (dos últimos 2 meses), com `quantidade`, `total` e `contas`
+- `binary_sensor.gerencia_conta_vencida`: ligado com alguma conta vencida e não paga, com `quantidade`, `total` e `contas`
 - `sensor.gerencia_fatura_<cartão>` (um por cartão de crédito, como `sensor.gerencia_fatura_banco_azul_ana`): a fatura aberta, com `fecha`, `vence`, `dias_para_fechar`, `fechada` (a que já fechou e falta pagar) e, com o limite preenchido, `limite`, `usado`, `disponivel` e `uso_limite` (%)
 
 Exemplos de automação:

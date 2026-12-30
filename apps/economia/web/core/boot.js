@@ -1,9 +1,8 @@
 /* O começo da página: o exemplo, a janela aberta pelo CorrerIA e o campo recusado. */
 export var EX = JSON.parse(document.getElementById('dados').textContent);
-export var TZ = 'America/Sao_Paulo';
 /* As datas do exemplo contam a partir de hoje (o gerado_em é o dia em que ele foi feito) */
 (function(){
-  var today = new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+  var today = new Intl.DateTimeFormat('en-CA', {year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
   var day = function(iso){ return Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); }, advances = day(today) - day(EX.gerado_em);
   var change = function(o){
     Object.keys(o).forEach(function(k){

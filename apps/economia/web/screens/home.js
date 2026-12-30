@@ -7,7 +7,7 @@ import { openMore, goTo, whyIs } from "../core/navigation.js";
 import { DATA, isTracking } from "../core/save.js";
 import { D, G, LABEL_TAG, state, example, setFilter, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { brDate, daysUntil, todaySP, norm } from "../helpers/format.js";
+import { brDate, daysUntil, todayISO, norm } from "../helpers/format.js";
 import { hidden } from "../helpers/offers.js";
 import { itemOf, pricesOf, pace } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
@@ -80,7 +80,7 @@ function couponWithoutValue(){
 }
 export function renderHero(){
   var o = opportunities();
-  $('heroData').textContent = brDate(todaySP());
+  $('heroData').textContent = brDate(todayISO());
   // O Vamos começar é só para quem começa: lista vazia e nada no Histórico (limpar a lista leva tudo para lá). Só na instalação nova de verdade (o
   // reallyNew)
   $('comecar').hidden = !!DATA.nao_abriu || !reallyNew();

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { text, click, fire, labels, controls, hostOf, render } from "./_lit.mjs"; // antes da tela: o Lit pede um HTMLElement
-import { repairOk, repairsOk, cleanPhone, toApps, MAX_REPAIRS } from "../rootfs/app/services/repairs.js";
+import { repairOk, repairsOk, cleanPhone, toApps } from "../rootfs/app/services/repairs.js";
 import { Gerencia } from "../rootfs/app/integrations/gerencia.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import { RepairsMixin, brlOf, brlBR, brPhone, zapOf, brDay, whichWarranty, guarantees } from "../frontend/src/screens/who-repaired.js";
@@ -50,11 +50,13 @@ describe("o que o servidor guarda", () => {
     assert.equal(cleanPhone(null), "");
   });
 
-  it("a lista, do mais novo para o mais antigo, sem repetir, até o limite", () => {
+  it("a lista, do mais novo para o mais antigo, sem repetir e sem limite", () => {
     const l = repairsOk([one({ id: "11111111" }), one({ id: "22222222", data: "2026-12-01", garantia: null }), one({ id: "11111111", nome: "Outro" }), {}, one({ id: "33333333", em: 5 })]);
     assert.deepEqual(l.map((c) => c.id), ["22222222", "33333333", "11111111"]);
     assert.deepEqual(repairsOk("x"), []);
-    assert.equal(repairsOk(Array.from({ length: MAX_REPAIRS + 5 }, () => ({ nome: "Ana", data: "2026-01-01" }))).length, MAX_REPAIRS);
+    const old = { nome: "Carla Refrigeração", fone: "(51) 3333-1234", data: "1999-01-01" };
+    const all = repairsOk([old, ...Array.from({ length: 3000 }, () => ({ nome: "Ana", data: "2026-01-01" }))]);
+    assert.deepEqual([all.length, all.at(-1).nome, all.at(-1).fone], [3001, "Carla Refrigeração", "5133331234"], "o conserto antigo continua lá, com o telefone");
     assert.deepEqual(toApps([one(), one({ itens: [] })]).map((c) => [c.nome, "gasto" in c, "em" in c]), [["Carla Refrigeração", false, false]], "para o InventarIA, só os de um item");
   });
 

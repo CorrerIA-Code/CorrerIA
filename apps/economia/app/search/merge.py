@@ -52,7 +52,7 @@ def _what_stays(previous, old, cats, without_ai, names):
         if ent["precos"] or ent["tamanhos"]:
             base[prod] = ent
     they_stay = {rid for ent in base.values() for rid in list(ent["precos"]) + [t["rede"] for t in ent["tamanhos"] + ent["similares"]]}
-    silent_list = {text.norm(x) for x in silent_stores.SILENT_STORES}
+    silent_list = {text.norm(x) for x in silent_stores.SILENT_STORES} | {store for item, store in silent_stores.LATER if not item}
     they_stay |= {rid for rid, name in name_of.items() if text.norm(name) in silent_list}
     stale_items = []
     for cid, c in old.items():

@@ -6,7 +6,7 @@ import types
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from support import category, exists, clean, server
+from support import category, clean, clock, exists, server
 from test_api_routes import RouteList
 
 STATES = [
@@ -480,7 +480,7 @@ class InLoop(Base):
 
         def to(_):
             raise End
-        S.time = types.SimpleNamespace(time=S.time.time, sleep=to)
+        S.time = clock(S.time, sleep=to)
         with self.assertRaises(End):
             S.sync_loop()
         self.assertEqual(tickets_list, ["lojas"])

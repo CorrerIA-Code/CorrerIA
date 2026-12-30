@@ -3,7 +3,7 @@
 import types
 import unittest
 
-from support import Scenario, category, prod
+from support import Scenario, category, clock, prod
 from test_api_flows import Server
 
 ITEMS = [{"produto": "Café Pilão 500 g"}, {"produto": "Leite integral 1 L"}]
@@ -15,7 +15,7 @@ class NoResponse(Scenario):
     def setUp(self):
         super().setUp()
         S = self.S
-        S.time = types.SimpleNamespace(time=S.time.time, sleep=lambda s: None, monotonic=S.time.monotonic)
+        S.time = clock(S.time, sleep=lambda s: None)
         self.stores.catalog["giassi"] = [prod("Café Pilão Tradicional 500g", 19.90, "Mercearia/Café"), prod("Leite Integral Tirol 1L", 5.49, "Laticínios/Leite")]
         self.stores.catalog["angeloni"] = [prod("Café Pilão Tradicional 500g", 18.50, "Mercearia/Café")]
         self.config(usar_ia=False, categorias=["mercados"], lista=ITEMS)

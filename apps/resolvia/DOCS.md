@@ -80,13 +80,15 @@ Pelo CorrerIA, peça «tenho 20 minutos, o que dá para fazer?».
 
 ### Ainda vale?
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/paradas.webp" width="260" alt="Ainda vale?"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/paradas.webp" width="260" alt="Ainda vale?"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/docs/no-agora.webp" width="260" alt="O cartão No Agora, nas Opções"></p>
 
-Ligue **Rever as paradas** em **Mais › Configurações › Opções › No Agora**. Uma vez por mês, o Agora diz quantas tarefas estão paradas há mais de 30 dias. **Rever** mostra uma por vez, da mais velha para a mais nova:
+Ligue **Rever as paradas** em **Mais › Configurações › Opções › No Agora**. Uma vez por mês, o Agora diz quantas tarefas estão paradas. **Rever** mostra uma por vez, da mais velha para a mais nova:
 
 - **Fazer nesta semana**: a tarefa ganha o prazo até sábado (some com o **Controlar prazos** desligado).
 - **Deixar para depois**: o ResolvIA não pergunta por ela de novo por 3 meses.
 - **Não preciso mais**: a tarefa sai da lista.
+
+No mesmo cartão das Opções, **Parada depois de** diz com quantos dias na lista uma tarefa conta como parada. Vale também para os **Gráficos**, o **Relatório**, o sensor e o CorrerIA.
 
 Cada resposta tem o **Desfazer**. **Agora não** esconde o cartão até o mês seguinte, só para você. Ficam de fora as tarefas com prazo de hoje em diante, as que se repetem e as que vêm do CronologIA.
 
@@ -298,6 +300,7 @@ Em **Mais › Configurações › Opções › Prazos**, desligado de início. U
 
 - **Quando avisar**: **Na véspera**, **3 dias antes** ou **Outro** (até 30 dias) põem no mesmo aviso o que vence naquele dia, também quando nada vence hoje.
 - **Quem recebe**: um botão para cada pessoa; toque para tirar ou pôr. De início, todos recebem. O aviso vai para os celulares ligados à pessoa no Home Assistant, em **Configurações > Pessoas**. Quem não tem aparece como «sem celular».
+- Se faltou luz ou o ResolvIA estava parado no horário, o aviso sai quando ele volta, no mesmo dia, e diz isso. Os dias parados não viram avisos.
 - **Testar no meu celular** manda o aviso de hoje para você, mesmo fora dos escolhidos.
 - Se nada vence para alguém, essa pessoa não recebe. Valem as listas que aparecem e que têm prazo.
 
@@ -638,7 +641,7 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 
 Ao concluir uma tarefa que vale pontos, eles vão para quem está falando ou para quem a pessoa disser; sem saber quem foi, o CorrerIA pergunta. As manutenções e rotinas do CronologIA se concluem por aqui, mas se editam lá.
 
-No **Hoje** do CorrerIA e nas rondas aparecem dois avisos: **Atrasadas crescendo**, com mais atrasadas do que 7 dias atrás, e **Paradas há mais de 30 dias**.
+No **Hoje** do CorrerIA e nas rondas aparecem dois avisos: **Atrasadas crescendo**, com mais atrasadas do que 7 dias atrás, e **Paradas há mais de** tantos dias, os do **Parada depois de** das Opções.
 
 ### Adicionar pelo CorrerIA
 
@@ -673,7 +676,7 @@ Quando o Home Assistant reinicia, ele esquece os sensores: o ResolvIA confere a 
 
 - `sensor.resolvia_atrasados`: quantas tarefas estão atrasadas, com cada uma (a tarefa, a lista e o prazo) nos atributos. Com **De quem é** ligado, cada tarefa diz de quem é a lista (`quem`; vazio numa lista de todos), e `por_pessoa` diz quantas cada pessoa tem, como `{"Ana": 2, "Beto": 1}`.
 - `sensor.resolvia_vence_hoje`: quantas vencem hoje, com o horário de cada uma (e o `quem`).
-- `sensor.resolvia_paradas`: quantas estão na lista há mais de 30 dias, com a tarefa, a lista e desde quando (`desde`), da mais velha para a mais nova.
+- `sensor.resolvia_paradas`: quantas estão na lista há mais dias do que o **Parada depois de** das Opções, com a tarefa, a lista e desde quando (`desde`), da mais velha para a mais nova.
 - `binary_sensor.resolvia_compras`: ligado quando uma lista de compras (a de ícone de carrinho, ou com compra, mercado ou feira no nome) tem algo para comprar, com os itens nos atributos.
 - `sensor.resolvia_ia_hoje`: os pedidos à IA de hoje, com os erros, o limite e os tokens estimados. Só com o **Usar IA** ligado.
 

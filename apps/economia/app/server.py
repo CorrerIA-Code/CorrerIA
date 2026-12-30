@@ -490,7 +490,7 @@ class Panel(Request):
             return None
         route = urllib.parse.urlsplit(self.path).path
         if route == "/api/config":
-            cfg = self._body()
+            cfg = self._body(limit=settings.MAX_BODY * 8)  # a tela manda tudo de uma vez, com anos de Comprados
             if cfg is None:
                 return None
             try:

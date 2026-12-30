@@ -10,7 +10,7 @@ from helpers import dates, text_economia as text
 from integrations import google_quota, home_assistant, keys, overpass, web
 import settings
 from shared import api_versions
-from stores import direct as stores_direct, names
+from stores import direct as stores_direct, names, turns
 
 # As lojas do raio pelo mapa: a casa do Home Assistant + OpenStreetMap (e Google Places, com chave). A IA não tem mapa: ela acha as lojas
 # que aparecem na busca e estima a distância. O mapa diz quais existem no raio, com endereço e distância de verdade (para rede, a filial
@@ -222,6 +222,31 @@ def silent_notice(cfg, cats, stores):
     return ["O mapa não respondeu. As lojas perto de casa continuam as de antes." if any(stores.values()) else "O mapa não respondeu: faltam as lojas perto de casa. Busque de novo mais tarde."]
 
 
+SITES_A_TURN = 30  # perguntas ao Google por leitura do mapa: cada uma gasta a chave da casa
+
+
+def _ask_sites(stores, sites, month, key):
+    """O site das lojas que o mapa trouxe sem ele (o OpenStreetMap quase nunca traz), pelo Google. A resposta vale 30 dias, e fica em sites. Devolve
+    quantas lojas faltou perguntar: elas vão na frente na próxima leitura."""
+    rows = [(f"{names.store_key(l['nome'])}@{l['lat']:.3f},{l['lon']:.3f}", l) for l in stores
+            if not l.get("site") and l.get("lat") is not None and not stores_direct.network_site(l["nome"])]
+    for old in set(sites) - {k for k, _ in rows}:
+        if sites[old].get("em", "") < month:
+            del sites[old]
+    stale = turns.longest_waiting([row for row in rows if (sites.get(row[0]) or {}).get("em", "") < month], lambda row: (sites.get(row[0]) or {}).get("em"))
+    asked = 0
+    for k, l in stale[:SITES_A_TURN]:
+        try:
+            sites[k] = dict(google_site(l["nome"], l["lat"], l["lon"], key), em=dates.now())
+        except Exception as e:  # noqa: BLE001
+            settings.log(f"mapa: site de {l['nome']} no Google: {e}")
+            break
+        asked += 1
+    for k, l in rows:
+        l.update({f: v for f, v in (sites.get(k) or {}).items() if f in ("site", "social", "place_id") and v and not l.get(f)})
+    return len(stale) - asked
+
+
 def map_stores(cfg, cats, force=False):
     """{categoria: [lojas]} do raio, da mais perto para a mais longe, uma por rede (a filial mais perto). Guardado por 7 dias."""
     cats = [c for c in cats if c in names.OSM_KINDS]
@@ -277,27 +302,10 @@ def map_stores(cfg, cats, force=False):
         if is_equal is not None and l["distancia_km"] < is_equal["distancia_km"] - 0.05:  # a filial mais perto da mesma rede
             is_equal.update({k: l.get(k) for k in ("endereco", "distancia_km", "lat", "lon", "place_id")})
     for c in stores:
-        stores[c] = sorted(stores[c], key=lambda x: x["distancia_km"])[:30]
+        stores[c].sort(key=lambda x: x["distancia_km"])
     month = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(timespec="seconds")
-    sites = {k: v for k, v in (memo.get("sites") or {}).items() if isinstance(v, dict) and v.get("em", "") >= month}
-    if g:  # lojas sem site (o OpenStreetMap quase nunca traz): pergunta ao Google, uma por uma, até 30; a resposta vale 30 dias
-        n = 0
-        for l in [x for c in stores for x in stores[c]]:
-            if l.get("site") or stores_direct.network_site(l["nome"]) or l.get("lat") is None:
-                continue
-            ks = f"{names.store_key(l['nome'])}@{l['lat']:.3f},{l['lon']:.3f}"
-            if ks not in sites:
-                if n >= 30:
-                    continue
-                n += 1
-                try:
-                    sites[ks] = dict(google_site(l["nome"], l["lat"], l["lon"], g), em=dates.now())
-                except Exception as e:  # noqa: BLE001
-                    settings.log(f"mapa: site de {l['nome']} no Google: {e}")
-                    break
-            for k in ("site", "social", "place_id"):
-                if sites[ks].get(k) and not l.get(k):
-                    l[k] = sites[ks][k]
-    data_files.write_json(MAP_STORES, {"chave": key, "em": dates.now(), "fontes": sources, "lojas": stores, "sites": sites})
+    sites = {k: v for k, v in (memo.get("sites") or {}).items() if isinstance(v, dict)}
+    left = _ask_sites([l for rows in stores.values() for l in rows], sites, month, g) if g else 0
+    data_files.write_json(MAP_STORES, {"chave": key, "em": dates.now(), "fontes": sources, "lojas": stores, "sites": sites, "sem_site": left})
     settings.log("mapa: " + ", ".join(f"{len(v)} {settings.CATEGORIES[c]['nome'].lower()}" for c, v in stores.items()) + f" no raio ({' e '.join(sources)})")
     return stores

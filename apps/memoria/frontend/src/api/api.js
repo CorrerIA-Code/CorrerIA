@@ -134,6 +134,10 @@ export class Api extends ApiBase {
   cardapioDia(blockId, day, choice) {
     return this.meu("cardapio/dia", { block_id: blockId, dia: day, escolha: choice });
   }
+  /** Repete a semana do cardápio que começou em day, nos dias livres dos próximos 7: {block, dias: [{dia, nome, oque}]}. */
+  cardapioRepetir(blockId, day) {
+    return this.meu("cardapio/repetir", { block_id: blockId, de: day });
+  }
   /** O que está para vencer nos consumíveis do InventarIA: {itens: [{nome, tambem, vence}]}. */
   cardapioVencendo() {
     return this.meu("cardapio/vencendo");

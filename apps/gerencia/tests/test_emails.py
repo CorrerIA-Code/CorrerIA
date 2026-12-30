@@ -548,12 +548,31 @@ class TestEmailArrived(WithServer):
         self.assertEqual(S._email_change(eid, se="lendo", estado="conferir")["estado"], "feito")
         self.assertEqual(self.items()[0]["estado"], "feito")
 
-    def test_guarda_so_os_ultimos(self):
-        with mock.patch.object(S, "EMAILS_MAX", 3):
-            ids = [S.email_arrived(event(str(n), subject=f"Fatura {n}")) for n in range(5)]
-        self.assertEqual([x["id"] for x in self.items()], ids[::-1][:3])
-        self.assertFalse(os.path.exists(S._email_pdf(ids[0])), "o PDF dos que saíram também sai")
-        self.assertEqual(len(S.read_emails()["vistos"]), 10, "mas continuam vistos (pelo número e pelo conteúdo)")
+    def keep(self, n):
+        d = S.load()
+        d["ajustes"]["email_guardar"] = n
+        S.save(d, version=False)
+
+    def test_o_que_espera_conferencia_nunca_sai(self):
+        self.keep(5)
+        ids = [S.email_arrived(event(str(n), subject=f"Fatura {n}")) for n in range(40)]
+        self.assertEqual([x["id"] for x in self.items()], ids[::-1], "um mês sem abrir: as 40 faturas esperam, e nenhuma sai")
+        self.assertTrue(all(os.path.exists(S._email_pdf(i)) for i in ids), "com o PDF de cada uma")
+        S._email_change(ids[1], estado="senha")
+        S._email_change(ids[2], estado="erro")
+        for i in ids[3:20]:
+            S._email_change(i, estado="feito")
+        new = S.email_arrived(event("90", subject="Fatura nova"))
+        kept = [x["id"] for x in self.items()]
+        self.assertEqual(kept, [new, *ids[20:][::-1], *ids[15:20][::-1], ids[2], ids[1], ids[0]], "das resolvidas, as 5 mais novas; a com senha e a com erro também esperam")
+        self.assertFalse(os.path.exists(S._email_pdf(ids[3])), "o PDF das que saíram também sai")
+        self.assertEqual(len(S.read_emails()["vistos"]), 82, "mas continuam vistas (pelo número e pelo conteúdo)")
+
+    def test_sem_limite_guarda_todas(self):
+        self.keep(0)
+        for n in range(40):
+            S._email_change(S.email_arrived(event(str(n), subject=f"Fatura {n}")), estado="feito")
+        self.assertEqual(len(self.items()), 40)
 
     def test_guardado_estragado(self):
         S.DATABASE.write("faturas", {"itens": None, "vistos": None})

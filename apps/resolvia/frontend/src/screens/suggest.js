@@ -165,7 +165,7 @@ export const SuggestMixin = (Base) =>
       this._aiErr = null;
       this.requestUpdate();
       try {
-        this._aiPick = await this.hass.callWS({ type: "resolvia/ai/suggest", items: items.slice(0, 150) });
+        this._aiPick = await this.hass.callWS({ type: "resolvia/ai/suggest", items });
         this._haptic("light");
       } catch (err) {
         this._aiErr = why(err, "Não consegui falar com a IA. Tente de novo.");

@@ -95,6 +95,17 @@ async def body(r, p):
         await r.open(pg, f"#/i/{well['id']}", 'dialog.sheet [data-slot="item-anotacoes"] .note-down')
         r.eq([x[0] for x in await pg.evaluate(BLOCKS)], ["Carros"], f"{tag} 1.172.2: num bem também, os blocos ligados a ele")
         await ctx.close()
+    # Um item com muitas anotações: as dez mais novas e o Ver todas, que traz o resto
+    FakeMemoria.by_item[well["id"]] = [{"bloco_id": f"b-{i}", "bloco": f"Revisão {i}", "cor": "verde", "folhas": 1, "texto": f"Óleo da revisão {i}"} for i in range(40)]
+    ctx, pg = await r.page(b, "cel", "light")
+    await r.open(pg, f"#/i/{well['id']}", 'dialog.sheet [data-act="anotacoes-todas"]')
+    r.eq(len(await pg.evaluate(BLOCKS)), 10, "muitas anotações: as dez primeiras")
+    r.eq((await pg.text_content('dialog.sheet [data-act="anotacoes-todas"]')).strip(), "Ver todas (40)", "e quantas são")
+    await pg.click('dialog.sheet [data-act="anotacoes-todas"]')
+    r.eq([x[0] for x in await pg.evaluate(BLOCKS)][-1], "Revisão 39", "o Ver todas mostra até a última")
+    r.eq(await pg.locator('dialog.sheet [data-act="anotacoes-todas"]').count(), 0, "e sai da tela")
+    r.check(await pg.evaluate(OVERFLOW), "sem rolagem para o lado")
+    await ctx.close()
     # Sem a tela do MemorIA, sem a Nova folha; com ela (MemorIA 1.98.0), a Nova folha abre a janela de lá num quadro, com o id e o nome do item, e a
     # lista vem de novo depois de salvar
     ctx, pg = await r.page(b, "cel", "light", without_csp=True)

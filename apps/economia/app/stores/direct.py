@@ -12,7 +12,7 @@ from helpers import dates, money, text_economia as text
 from integrations import postal_code, web
 from matching import size, vocabulary
 import settings
-from stores import house_stores, names, region, store_list
+from stores import house_stores, names, region, store_list, turns
 from shared import robots
 
 # ---------- busca direta nas lojas: o próprio site responde com o preço da loja do CEP ----------
@@ -193,7 +193,7 @@ def refreshes_direct(cfg, max_novas=6):
     memo = house_stores.keep_used()
     week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds")
     new_list, max_novas = 0, max_novas if memo or not max_novas else max(max_novas, FIRST_TIME)
-    for o, (name, cat) in site_candidates(cfg).items():
+    for o, (name, cat) in turns.longest_waiting(site_candidates(cfg).items(), lambda row: (memo.get(row[0]) or {}).get("em")):
         m = memo.get(o)
         if m and m.get("em", "") >= week:
             if not m.get("da_casa"):  # a da casa fica com o nome de antes: é por ele que se acham o histórico e o que se aprendeu dela

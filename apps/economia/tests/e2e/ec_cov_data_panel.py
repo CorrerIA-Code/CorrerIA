@@ -96,7 +96,7 @@ async def main():
             check(r[3] == "Não consegui apagar. Tente de novo." and r[4] is True, f"recusado ({r[3:]})")
 
             # -- o Uso da IA
-            r = await pg.evaluate("""() => { const T = ECO_T, u0 = T.USAGE, ias0 = T.AIS, hoje = T.todaySP(), ontem = new Date(Date.parse(hoje + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);  // no fuso daqui: depois das 21h, o do UTC já é hoje
+            r = await pg.evaluate("""() => { const T = ECO_T, u0 = T.USAGE, ias0 = T.AIS, hoje = T.todayISO(), ontem = new Date(Date.parse(hoje + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);  // no fuso daqui: depois das 21h, o do UTC já é hoje
               T.AIS = {tarefas: [{id: 'ai_task.google_ai', nome: 'Google AI Task'}], agentes: [{id: 'conversation.claude', nome: 'Claude'}]};
               T.USAGE = {hoje: {chamadas: 2, cota: 2}, semana: {chamadas: 3, erros: 1, tipos: {ler: 2, conversa: 5}, ias: {'ai_task.google_ai': 1}},
                 mes: {chamadas: 2500, tokens: 2500000, ias: {'ai_task.openai_gpt': 1, 'conversation.claude': 1}},
@@ -110,7 +110,7 @@ async def main():
               T.USAGE = {}; T.renderUsage(); T.USAGE = u0; T.AIS = ias0; r.push(T.thousandTokens(null), T.aiName(null)); return r; }""")
             # As IAs em uso todas pelo CorrerIA: só a nota do CorrerIA, mesmo com pedidos de antes a uma IA do Home Assistant; a de pesquisar pelo
             # Home Assistant: a nota do provedor dela também; sem nota nenhuma (T5), o parágrafo some
-            notes_list = await pg.evaluate("""() => { const T = ECO_T, u0 = T.USAGE, ia0 = T.state.ia, hoje = T.todaySP(), out = [];
+            notes_list = await pg.evaluate("""() => { const T = ECO_T, u0 = T.USAGE, ia0 = T.state.ia, hoje = T.todayISO(), out = [];
               const ler = () => { const p = document.getElementById('usage-prov'); return p.hidden ? null : [...p.querySelectorAll('p.usage-remark')].map((l) => l.textContent); };
               T.USAGE = {hoje: {chamadas: 1}, semana: {chamadas: 1, ias: {'ai_task.google_ai': 1}}, mes: {chamadas: 1, ias: {'ai_task.google_ai': 1}}, dias: [{dia: hoje, chamadas: 1}], ultimas: []};
               T.state.ia = {conversa: 'correria.claude', fotos: '', busca: ''}; T.renderUsage(); out.push(ler());

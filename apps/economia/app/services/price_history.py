@@ -1,5 +1,6 @@
 """O histórico de preços, e o Espere: costuma baixar."""
 import os
+from datetime import datetime
 
 from services import price_rhythm
 from data import config, documents, export, files as data_files
@@ -12,14 +13,13 @@ from shared import safe_files
 # O histórico de preços: a cada busca gravada, o menor preço de cada item da lista fica guardado, um por dia ({produto sem acento: {nome,
 # dias: {AAAA-MM-DD: [preço, loja]}}}), para saber se o preço de hoje é bom de verdade.
 DAY_PRICES = os.path.join(settings.DATA, "precos_dia.json")
-PRICES_DAYS_MAX = 400
-PRICES_ITEMS_MAX = 600
+PRICES_DAYS_MAX = 400  # por produto: o que o costuma baixar e as médias olham; o número de produtos não tem limite
 
 
 def note_prices(cfg=None, of=None, today=None):
     """O menor preço de hoje de cada item da lista entra no histórico (o do dia fica com o menor visto no dia). Só o preço visto hoje: o da loja que
     não respondeu e o do item que não foi buscado são de outro dia."""
-    when, today = (f"{today}T12:00:00-03:00", today) if today else (dates.now(), dates.today_br())
+    when, today = (datetime.fromisoformat(f"{today}T12:00").astimezone().isoformat(), today) if today else (dates.now(), dates.today_br())
     of = dict((data_files.read_json(settings.OFFERS, {}) or {}) if of is None else of, gerado_em=when)
     items = [dict(i, mais_barato=price_drop._cheapest_now(i), precos=[p for p in i["precos"] if not p.get("visto")]) for i in export.list_data(cfg, of)[0]]
     with safe_files.lock(DAY_PRICES):  # ler, mudar e gravar de uma vez só
@@ -53,9 +53,6 @@ def _note_prices(items, today):
         hist[k] = {"nome": str(i["produto"])[:120], "dias": {d: days[d] for d in sorted(days)[-PRICES_DAYS_MAX:]}}
         changed = True
     if changed:
-        if len(hist) > PRICES_ITEMS_MAX:  # saem os que não têm preço há mais tempo
-            for k in sorted(hist, key=lambda x: max(hist[x]["dias"]))[:len(hist) - PRICES_ITEMS_MAX]:
-                del hist[k]
         data_files.write_json(DAY_PRICES, hist)
     return changed
 

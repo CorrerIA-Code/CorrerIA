@@ -73,6 +73,13 @@ export const blockRoutes = {
     return broadcast({ kind: "block", block });
   },
 
+  // Repetir uma semana que já passou (de: o primeiro dia dela), nos dias livres dos próximos 7
+  "memoria/cardapio/repetir"(id, type, msg) {
+    const { block, dias: days } = store.repeatCardapio(String(msg.block_id || ""), String(msg.de || ""));
+    this.result(id, { block: toScreen(block), dias: days });
+    return days.length ? broadcast({ kind: "block", block }) : undefined;
+  },
+
   // O Usar antes de vencer: o que vence nos próximos dias nos consumíveis do InventarIA
   async "memoria/cardapio/vencendo"(id) {
     return this.result(id, { itens: expiringIn(await inventaria.consumiveis(), new Date()) });

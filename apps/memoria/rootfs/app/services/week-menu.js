@@ -1,5 +1,5 @@
 // O Cardápio da semana de um bloco de receitas. O bloco com a opção ligada (`cardapio: true`) guarda no `menu` o que vai em cada dia: {"2026-12-28":
-// {page: "id da folha"} ou {txt: "Pizza"}}. Serve ao servidor e à tela.
+// {page: "id da folha"} ou {txt: "Pizza"}}. Os dias que passaram ficam guardados, para repetir a semana. Serve ao servidor e à tela.
 import { sheetItems } from "./ingredients.js";
 import { linksToText } from "../helpers/links.js";
 import { firstLine } from "../helpers/writing.js";
@@ -8,8 +8,6 @@ import { toIsoDay } from "../shared/dates.js";
 
 /** Quantos dias a janela mostra, de hoje em diante. */
 export const MEAL_PLAN_DAYS = 7;
-/** Os dias que já foram há mais tempo que isto saem do bloco na próxima escolha. */
-const STORE_DAYS = 14;
 export const MAX_TXT = 60;
 const MAX_IN_LIST = 100;
 const WEEK = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
@@ -23,11 +21,13 @@ export function dayOk(day) {
   return !!m && toIsoDay(new Date(+m[1], +m[2] - 1, +m[3], 12)) === day;
 }
 
-/** Os dias da janela, de hoje em diante: [{dia, nome: "Hoje", "Amanhã" ou "Segunda, 28/12"}]. */
-export function week(today) {
+/** Os sete dias da janela, de hoje em diante, ou de outro começo: [{dia, nome: "Hoje", "Amanhã" ou "Segunda, 28/12"}]. */
+export function week(today, start = today) {
+  const near = { [toIsoDay(today)]: "Hoje", [toIsoDay(more(today, 1))]: "Amanhã" };
   return Array.from({ length: MEAL_PLAN_DAYS }, (_, i) => {
-    const d = more(today, i);
-    return { dia: toIsoDay(d), nome: i === 0 ? "Hoje" : i === 1 ? "Amanhã" : `${WEEK[d.getDay()]}, ${p2(d.getDate())}/${p2(d.getMonth() + 1)}` };
+    const d = more(start, i);
+    const day = toIsoDay(d);
+    return { dia: day, nome: near[day] || `${WEEK[d.getDay()]}, ${p2(d.getDate())}/${p2(d.getMonth() + 1)}` };
   });
 }
 
@@ -41,17 +41,16 @@ const choice = (v) => {
 /** O menu de um arquivo (importado, de um backup): só os dias e as escolhas que valem; vazio, undefined. */
 export function menuIn(v) {
   const out = {};
-  for (const [day, x] of Object.entries(v && typeof v === "object" && !Array.isArray(v) ? v : {}).slice(0, 100)) {
+  for (const [day, x] of Object.entries(v && typeof v === "object" && !Array.isArray(v) ? v : {})) {
     const e = dayOk(day) && choice(x);
     if (e) out[day] = e;
   }
   return Object.keys(out).length ? out : undefined;
 }
 
-/** O menu com a escolha de um dia (null: tira), sem os dias que já foram há tempo. */
-export function changeMenu(menu, day, x, today) {
-  const cutoff = toIsoDay(more(today, -STORE_DAYS));
-  const out = Object.fromEntries(Object.entries(menu || {}).filter(([d]) => d >= cutoff && d !== day));
+/** O menu com a escolha de um dia (null: tira). */
+export function changeMenu(menu, day, x) {
+  const out = Object.fromEntries(Object.entries(menu || {}).filter(([d]) => d !== day));
   const e = choice(x);
   if (e) out[day] = e;
   return Object.keys(out).length ? out : undefined;
@@ -68,6 +67,34 @@ export function onDay(data, block, day) {
   const page = data.pages.find((p) => p.id === x.page);
   const name = page && sheetName(page);
   return name ? { nome: name, page: page.id } : null;
+}
+
+const dateOf = (day) => new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8), 12);
+/** "21/12", ou "27/12/2025" no de outro ano. */
+const shortDay = (day, today) => day.split("-").slice(day.startsWith(String(today.getFullYear())) ? 1 : 0).reverse().join("/");
+
+/**
+ * As semanas que já foram, da mais nova para a mais antiga, contadas de hoje para trás de 7 em 7 dias, para a terça cair na terça: [{de, ate, rotulo:
+ * "21/12 a 27/12" (com o ano, se for outro), nomes}]. Só as que ainda têm o que repetir.
+ */
+export function pastWeeks(data, block, today) {
+  const first = Object.keys((block && block.menu) || {}).sort()[0];
+  const out = [];
+  for (let start = more(today, -MEAL_PLAN_DAYS); first && toIsoDay(more(start, MEAL_PLAN_DAYS - 1)) >= first; start = more(start, -MEAL_PLAN_DAYS)) {
+    const days = week(start).map((d) => d.dia);
+    const names = days.map((d) => (onDay(data, block, d) || {}).nome).filter(Boolean);
+    if (names.length) out.push({ de: days[0], ate: days[6], rotulo: `${shortDay(days[0], today)} a ${shortDay(days[6], today)}`, nomes: names });
+  }
+  return out;
+}
+
+/** O que a semana que começou em start põe nos dias livres dos próximos 7: [{dia, nome (do dia), escolha: {page} ou {txt}, oque}]. O dia já escolhido fica. */
+export function repeatWeek(data, block, start, today) {
+  if (!dayOk(start)) return [];
+  const from = week(today, dateOf(start));
+  return week(today)
+    .map((d, i) => ({ ...d, escolha: ((block && block.menu) || {})[from[i].dia], oque: (onDay(data, block, from[i].dia) || {}).nome }))
+    .filter((d) => d.oque && !onDay(data, block, d.dia));
 }
 
 /** Os blocos com o Cardápio da semana ligado (os arquivados não). */

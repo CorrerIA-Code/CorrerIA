@@ -27,5 +27,6 @@ Em **Mais › Configurações › Opções › Prazos**, desligado de início. U
 
 - **Quando avisar**: **Na véspera**, **3 dias antes** ou **Outro** (até 30 dias) põem no mesmo aviso o que vence naquele dia, também quando nada vence hoje.
 - **Quem recebe**: um botão para cada pessoa; toque para tirar ou pôr. De início, todos recebem. O aviso vai para os celulares ligados à pessoa no Home Assistant, em **Configurações > Pessoas**. Quem não tem aparece como «sem celular».
+- Se faltou luz ou o ResolvIA estava parado no horário, o aviso sai quando ele volta, no mesmo dia, e diz isso. Os dias parados não viram avisos.
 - **Testar no meu celular** manda o aviso de hoje para você, mesmo fora dos escolhidos.
 - Se nada vence para alguém, essa pessoa não recebe. Valem as listas que aparecem e que têm prazo.

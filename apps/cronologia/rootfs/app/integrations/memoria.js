@@ -144,7 +144,7 @@ export class MemoriaLink {
       try {
         const res = await this.request(info, `${route}${q.toString() ? `?${q}` : ""}`);
         const excerpts = (Array.isArray(res.trechos) ? res.trechos : []).map(cleanSnippet).filter(Boolean).slice(0, 1 + (more || 2));
-        const blocks = (Array.isArray(res.blocos) ? res.blocos : []).map(cleanBlock).filter(Boolean).slice(0, 60);
+        const blocks = (Array.isArray(res.blocos) ? res.blocos : []).map(cleanBlock).filter(Boolean);
         out = { ligado: true, encontrado: true, erro: null, versao: str(res.versao, 20) || null, painel: cleanPanel(info.painel), pessoa: str(res.pessoa, 80), trechos: excerpts, ...(blocks.length ? { blocos: blocks } : {}) };
         if (this.lastLog !== "ok") this.log.info(`MemorIA ${out.versao || ""} conectado`);
         this.lastLog = "ok";

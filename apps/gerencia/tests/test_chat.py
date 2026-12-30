@@ -165,7 +165,7 @@ class TestWhatAIReceives(unittest.TestCase):
 
     def test_fixos_sem_os_encerrados(self):
         self.assertIn("Internet | gasto | R$ 120,00 | todo dia 25 | Contas da casa", self.r)
-        self.assertNotIn("Academia", self.r)
+        self.assertNotIn("Academia | gasto", self.r)
         d = data()
         next(r for r in d["recorrencias"] if r["id"] == "r-net")["fds"] = "seg"
         self.assertIn("Internet | gasto | R$ 120,00 | todo dia 25 (no fim de semana ou feriado, no dia útil seguinte) | Contas da casa", C.summary(d, TODAY), "1.152.0")

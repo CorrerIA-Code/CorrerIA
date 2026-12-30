@@ -10,7 +10,7 @@ import { DLG, openPhotoLb, openDialog, dialogBody, afterWindow, closeDialog } fr
 import { $, arr, brl, paintLater } from "../core/boot.js";
 import { isTracking, save } from "../core/save.js";
 import { D, G, MODE, NONE_OF_THEM, DEPARTMENTS, state, writeLocal, readLocal, ui } from "../core/state.js";
-import { brDate, daysUntil, todaySP, norm, utc } from "../helpers/format.js";
+import { brDate, daysUntil, todayISO, norm, utc } from "../helpers/format.js";
 import { departmentOf } from "../helpers/price-math.js";
 import { goInHA } from "../shared/go-to-panel.js";
 import * as icons from "../shared/icon-set.js";
@@ -55,7 +55,7 @@ function restockSince(r){
   var c = r.origem === 'inventario' ? consOf(r.nome) : null;
   if (!c || !(c.dias > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.dura_ate || ''))) return r.desde;
   var account = new Date(utc(c.dura_ate) - c.dias * 86400000).toISOString().slice(0, 10);
-  return account > r.desde && account <= todaySP() ? account : r.desde;
+  return account > r.desde && account <= todayISO() ? account : r.desde;
 }
 export function restockUpcoming(r, src){  // de: contando deste dia, no lugar do desde do item
   var a = (src || restockSince(r)).split('-').map(Number), d;
@@ -258,7 +258,7 @@ function putAll(names, onPut){
 // Hora de repor ficam só lá (o consumiveis_acabando do servidor faz a mesma conta, para o agora e o por_acabando do CorrerIA)
 export function invRunningOut(occasion){
   if (!state.repor.inventario) return [];
-  var until = new Date(utc(todaySP()) + 7 * 86400000).toISOString().slice(0, 10), already = {};
+  var until = new Date(utc(todayISO()) + 7 * 86400000).toISOString().slice(0, 10), already = {};
   arr(occasion).forEach(function(r){  // Também com outro nome lá
     var c = r.origem === 'inventario' ? consOf(r.nome) : null;
     already[norm(r.nome)] = true; if (c) already[norm(c.nome)] = true;
@@ -517,13 +517,13 @@ export function repFromName(product, con){
 export function restockBought(product){
   var con = consOf(product), rep = repFromName(product, con);
   if (!rep && !con){ RESTOCK_COMP = null; renderRestockBought(); return; }
-  if (rep) rep.desde = todaySP();
+  if (rep) rep.desde = todayISO();
   if (con){
-    if (MODE === 'addon') INV_BEFORE.push({nome:con.nome, dura_ate:con.dura_ate || '', em:todaySP()});  // para o Desfazer; Vazio, não tinha duração
-    repAvisaInventaria(con.nome, 0, todaySP());
+    if (MODE === 'addon') INV_BEFORE.push({nome:con.nome, dura_ate:con.dura_ate || '', em:todayISO()});  // para o Desfazer; Vazio, não tinha duração
+    repAvisaInventaria(con.nome, 0, todayISO());
   }
   var d = !rep && con ? Math.round(Number(con.dias)) || 0 : 0, c = d > 0 ? restockOfDays(d) : null;
-  RESTOCK_COMP = {produto:product, em:todaySP(), rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'};
+  RESTOCK_COMP = {produto:product, em:todayISO(), rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'};
   DUE_DATES['restock-bought-op'].aberto = false;
   renderRestockBought();
 }
@@ -588,14 +588,14 @@ $('restock-now-list').addEventListener('click', function(e){
   var by = e.target.closest('[data-rep-por]'), iHave = e.target.closest('[data-rep-tenho]');
   var r = restockOf(by ? by.dataset.repPor : iHave ? iHave.dataset.repTenho : ''); if (!r) return;
   // O Pôr na lista recomeça a contagem (o item sai do cartão); o Tirar da lista, não
-  if (by){ putOrRemove(r.nome, function(){ r.desde = todaySP(); }); return; }
-  r.desde = todaySP();
+  if (by){ putOrRemove(r.nome, function(){ r.desde = todayISO(); }); return; }
+  r.desde = todayISO();
   save('"' + r.nome + '" volta ' + restockWhenTxt(r));
   renderList(); renderScreenOffers(); renderHist(); renderSide(); renderRestock();
 });
 $('restock-now-all').addEventListener('click', function(){
   var occasion = restockInNowList();
-  putAll(occasion.map(function(r){ return r.nome; }), function(n){ occasion.forEach(function(r){ if (r.nome === n) r.desde = todaySP(); }); });
+  putAll(occasion.map(function(r){ return r.nome; }), function(n){ occasion.forEach(function(r){ if (r.nome === n) r.desde = todayISO(); }); });
 });
 $('inventory-now-list').addEventListener('click', function(e){
   var a = e.target.closest('a.restock-ln');

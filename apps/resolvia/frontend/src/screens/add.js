@@ -138,14 +138,15 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
       });
       if (!live()) return;
       const found = res.items || [];
-      if (!found.length) {
+      const rest = res.resto || "";
+      if (!found.length && !rest) {
         const msg = text ? "Não encontrei nada para adicionar nessa mensagem." : "Não achei nada para adicionar nessa foto. Tente mais de perto e com boa luz.";
-        if (appending) this._setForm({ step: "review", note: msg });
+        if (appending) this._setForm({ step: "review", note: msg, rest: "" });
         else this._setForm({ step: text ? "text" : "pick", error: msg });
         return;
       }
       this._haptic("success");
-      this._setForm({ step: "review", items: merge(found, res.lists || [], res.rooms || [], res.equips || []), provider: res.provider || null, note: null, error: null });
+      this._setForm({ step: "review", items: merge(found, res.lists || [], res.rooms || [], res.equips || []), provider: res.provider || null, note: rest ? "A IA parou no meio: falta ler o fim da mensagem." : null, error: null, rest });
     } catch (err) {
       if (!live()) return;
       if (text) {
@@ -156,6 +157,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
             items: merge(local),
             provider: "local",
             note: "A IA não respondeu, então separei por linhas e vírgulas.",
+            rest: "",
           });
           return;
         }
@@ -180,6 +182,13 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
     const items = parseListText(text);
     if (items.length) this._setForm({ step: "review", items: items.map((t) => ({ text: t, on: true })), provider: "local", error: null });
     else this._setForm({ error: "Não encontrei nada para adicionar nesse texto." });
+  }
+
+  /** O fim da mensagem que a IA não chegou a ler: o que vier se junta ao que já está na revisão. */
+  _readRest() {
+    const text = this._form.rest;
+    this._setForm({ step: "loading", note: null, prevStep: "review", loadingText: "Lendo o resto…" });
+    return this._runExtract({ text, appending: true });
   }
 
   _setImportItem(i, changes) {
@@ -277,6 +286,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
         ${f.heard ? html`<p class="heard">${icon("mic")}<span>“${f.heard}”</span></p>` : nothing}
         <p class="sheet-note top">${countOf(f.items.map((i) => this._list(this._importListOf(i))), f.items.length, "encontrado")}.</p>
         ${f.note ? html`<div class="imp-error soft">${icon("sparkles")}<span>${f.note}</span></div>` : nothing}
+        ${f.rest ? html`<button type="button" class="btn outline imp-rest" @click=${() => this._readRest()}>${icon("scan-text")}Ler o resto</button>` : nothing}
         <div class="imp-list">
           ${f.items.map(
             (it, i) => {

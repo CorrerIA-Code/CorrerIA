@@ -125,7 +125,7 @@ describe("ferramentas: comece_por_aqui", () => {
     assert.deepEqual([items[3].dias, items[3].prazo], [10, null], "na lista que não aceita prazo, a data diz desde quando");
   });
 
-  it("de novo, tudo ligado: o cômodo, o equipamento que saiu do InventarIA, o serviço externo só como sim, os pontos e no máximo 150", async () => {
+  it("de novo, tudo ligado: o cômodo, o equipamento que saiu do InventarIA, o serviço externo só como sim, os pontos, e todas as tarefas", async () => {
     const lists = [{ id: "todo.muitas", name: "Muitas", features: EVERY, items: Array.from({ length: 160 }, (_, n) => t_(`Tarefa ${n + 1}`, { uid: `t${n}` })) }];
     const requests = [];
     const { run, store, recurring } = build({ lists, extras: { runSuggest: async (items) => requests.push(items), suggest: () => null } });
@@ -135,7 +135,7 @@ describe("ferramentas: comece_por_aqui", () => {
     store.setExternal("todo.muitas", "Tarefa 1", true);
     await run("comece_por_aqui", { de_novo: true });
     const [items] = requests;
-    assert.equal(items.length, 150);
+    assert.equal(items.length, 160);
     assert.deepEqual([items[0].comodo, items[0].equipamento, items[0].externo, items[0].pontos, items[0].dias], ["Sala", "Lustre", "sim", 0, null]);
     assert.deepEqual([items[1].texto, items[1].repete], ["Tarefa 2", 14], "a repetição diz de quantos em quantos dias");
   });
