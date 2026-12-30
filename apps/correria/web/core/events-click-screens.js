@@ -8,6 +8,7 @@ import { speak, stopSpeech } from "../components/voice.js";
 import { editFoldAll, storeAsked, newQuestion, questions } from "../screens/chat.js";
 import { loadList } from "../screens/conversations.js";
 import { openSearch } from "../screens/find-things.js";
+import { inNow, rereadCharts } from "../screens/home.js";
 import { isoDay, addMonth } from "../screens/more.js";
 import { REL_CLOSED, loadReport, relClosed, replaceHist } from "../screens/report.js";
 import { openRounds, readRoundsChoice, toConversation, roundStep } from "../screens/rounds-ask.js";
@@ -53,8 +54,10 @@ export async function screensClick(a, el, ev) {
   } else if (a === 'lado-ir' && el.dataset.v === 'procurar') {
     openSearch();
   } else if (a === 'lado-ir') {  // Conversa e Mais, na barra lateral
+    const already = inNow();
     openScreen(el.dataset.v);
     if (el.dataset.v === 'relatorio') loadReport(true);
+    if (already && inNow()) rereadCharts();  // O ícone dos Gráficos, já neles, atualiza
   } else if (a === 'tema') {
     S.tema = el.dataset.v; stash('correria-tema', S.tema); applyTheme(); render();
   } else if (a === 'cor') {  // escolher uma cor desliga a Cor do dia; vale para a casa toda

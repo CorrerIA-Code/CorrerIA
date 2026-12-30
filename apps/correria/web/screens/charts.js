@@ -15,12 +15,12 @@ import { todayAppsCard, pageCard, scoreboardNowCard, inNow } from "./home.js";
 import { cardsReport } from "./report.js";
 
 let homeReading = false;
-export function loadHome(newItem) {
+export async function loadHome(newItem) {
   if (homeReading) return;
   homeReading = true;
-  askFor('casa/graficos' + (newItem ? '?novo=1' : ''), { cache: 'no-store', priority: 'low' })
-    .then(r => { S.casaG = toSee(r.graficos || []); S.casaEm = Date.now(); came('casa'); })
-    .catch(err => { S.casaG = S.casaG || []; S.casaEm = Date.now(); WAS_MISSING.casa = err; })
+  await askFor('casa/graficos' + (newItem ? '?novo=1' : ''), { cache: 'no-store', priority: 'low' })
+    .then(r => { S.casaG = toSee(r.graficos || []); came('casa'); })
+    .catch(err => { S.casaG = S.casaG || []; WAS_MISSING.casa = err; })
     .finally(() => { homeReading = false; if (inNow() || S.tela === 'relatorio') render(); });
 }
 export const homeError = () => (WAS_MISSING.casa && !(S.casaG || []).length ? cardAgain('casa', 'Não consegui ler os gráficos da casa. ') : '');

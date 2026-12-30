@@ -24,18 +24,29 @@ import { iaOn } from "./rounds-ask.js";
 import { dataNotice, pendingItems } from "./settings.js";
 
 /* ----------: a tela Agora. Sem a IA, é onde o app abre; com ela, a primeira linha do Mais. No alto, Hoje nos apps (a ferramenta agora de cada app);
-   depois as listas ligadas do Quadro, as mesmas da Tela cheia (o Tempo, a energia, o Placar e as listas de sensores). Lê de novo a cada 30 s. */
-const NOW_MS = 30000;
-let readingNow = false, agTried = 0;
+   depois as listas ligadas do Quadro, as mesmas da Tela cheia (o Tempo, a energia, o Placar e as listas de sensores). Lê ao abrir e ao tocar de novo no
+   ícone; com a tela aberta, nada muda sozinho. */
+let readingNow = false, onCharts = false;
 export function loadNow(newItem) {
   if (readingNow) return;
-  readingNow = true; agTried = Date.now();
+  readingNow = true;
   askFor('agora' + (newItem ? '?novo=1' : ''), { cache: 'no-store', priority: 'low' })
     .then(r => { S.ag = toSee(r); S.agEm = Date.now(); came('agora'); })
     .catch(err => { if (S.ag && !WAS_MISSING.agora) toast(err.message); WAS_MISSING.agora = err; })  // Com os de antes na tela, avisa uma vez
     .finally(() => { readingNow = false; if (inNow()) render(); });
 }
 export const inNow = () => !!S.e && (S.tela === 'agora' || (!S.tela && !iaOn(S.e)));
+export function rereadCharts() {
+  loadNow(true);
+  if (S.e.apps.length) loadHome(true);
+}
+/* O render conta por aqui em que tela se está. Quem volta aos Gráficos lê de novo, com os números de antes à vista enquanto isso; na primeira
+   vez, quem lê é o screenNow. */
+export function arriveCharts() {
+  const here = inNow(), arrived = here && !onCharts;
+  onCharts = here;
+  if (arrived && S.ag !== undefined) rereadCharts();
+}
 // pelo id (resolvia) ou pelo nome (ResolvIA); as etapas e as ferramentas da casa vêm com o nome Home Assistant. O InventarIA se apresenta como
 // 'inventario', o id de sempre, e a tabela tem a pasta dele
 export const icApp = id => {
@@ -268,12 +279,11 @@ function valueQd(l) {
   return ps.length ? chunks(ps.map(x => html`<span class="board-p">${ic(PART_IC[x.ic], 'ic-s')}${x.texto}</span>`)) : l.valor;
 }
 /* Os gráficos da casa, no fim dos Gráficos, dos números que cada app manda (a ferramenta indicadores). Cada um com a frase do bom ou do
-   ruim e o «Abrir o <app>» onde agir; sem os números, o porquê. O servidor guarda 10 minutos; a tela lê de novo a cada 5. A Saúde da
-   casa que já está nos quadros não aparece duas vezes. */
-const HOME_MS = 300000;
+   ruim e o «Abrir o <app>» onde agir; sem os números, o porquê. O servidor guarda 10 minutos: ao abrir, os guardados aparecem na
+   hora e os de agora entram em seguida. A Saúde da casa que já está nos quadros não aparece duas vezes. */
 export function screenNow(e, start) {
   if (S.ag === undefined) { S.ag = null; loadNow(); } else if (!readingNow && !S.agEm && !WAS_MISSING.agora) loadNow();
-  if (S.casaG === undefined && e.apps.length) { S.casaG = null; loadHome(); }
+  if (S.casaG === undefined && e.apps.length) { S.casaG = null; loadHome().then(() => loadHome(true)); }
   const A = S.ag;
   const top = start ? html`<header class="header"><div class="header-l">${eyebrowApp()}<h1>${screenTitle('Gráficos')}</h1></div>
         <div class="header-bts">${findButton(e)}${fullScreenButton(e)}${addButton(e)}${lateral() || S.cheia ? '' : html`<button class="bt-icon" data-a="mais" aria-label="Mais" title="Mais">${ic('mais')}</button>`}</div></header>${pendingItems(e)}${dataNotice(e)}`
@@ -291,7 +301,3 @@ export function screenNow(e, start) {
       ${missing ? '' : homeError()}${cards && time ? html`<p class="now-in">Atualizado às ${time}</p>` : ''}
       ${rows.length ? orderButton('gr') : ''}`;
 }
-setInterval(() => {
-  if (inNow() && !document.hidden && Date.now() - agTried >= NOW_MS) loadNow();
-  if (inNow() && !document.hidden && S.casaEm && Date.now() - S.casaEm >= HOME_MS) loadHome();
-}, 5000);

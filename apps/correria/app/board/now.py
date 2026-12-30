@@ -20,7 +20,7 @@ from board import screen
 
 # A tela Agora: as listas ligadas do Quadro e, no alto, Hoje nos apps, a ferramenta de leitura `agora` de cada app ({linhas: [{texto,
 # detalhe?, tom?: atrasado|hoje}], total?}), sem a IA. Guardado 60 s, para a casa toda.
-NOW_SEC = 25  # a tela pede a cada 30 s e sempre recebe o de agora
+NOW_SEC = 5  # duas telas abertas juntas leem uma vez só; quem recarrega a página recebe o de agora
 # O CronologIA e o InventarIA mandam até 40 de cada tipo, e um quadro mostra só um tipo: ficam todas aqui, e só o Hoje nos apps corta em 8
 NOW_ROWS = 300
 TODAY_ROWS = 8

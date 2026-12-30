@@ -1047,7 +1047,7 @@ class TestNow152(Base):
         S.save_config({"quadro": q})
         _st, r = self.get("/api/agora")
         self.assertNotIn("tempo", [p["id"] for p in r["paginas"]], "sem esperar o tempo do que ficou guardado")
-        self.assertLess(S.NOW_SEC, 30, "a tela lê a cada 30 s e recebe sempre o de agora")
+        self.assertLess(S.NOW_SEC, 10, "quem recarrega a página recebe o de agora")
 
     def test_a_ia_le_os_quadros_de_outra_ferramenta_do_app(self):
         """O Saldo e mês e a Lista de compras leem outra ferramenta do app: a IA lia «nada para mostrar agora» para eles."""

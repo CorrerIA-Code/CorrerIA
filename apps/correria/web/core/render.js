@@ -14,7 +14,7 @@ import { conversationsScreen } from "../screens/conversations.js";
 import { parcelsScreen } from "../screens/find-things.js";
 import { rail } from "../screens/full-screen.js";
 import { findScreen } from "../screens/gov-emails.js";
-import { screenNow } from "../screens/home.js";
+import { arriveCharts, screenNow } from "../screens/home.js";
 import { aboutMore, moreScreen } from "../screens/more.js";
 import { scheduleScreen } from "../screens/program.js";
 import { radioScreen } from "../screens/radio.js";
@@ -64,6 +64,7 @@ export function render() {
   if (!iaOn(e) && S.tela === 'conversas') S.tela = '';  // Sem a IA, não há conversas
   if (!iaOn(e) && S.cheia && S.aberta && !S.tela) { S.aberta = false; document.body.classList.add('collapsed'); }  // Sem a Conversa, ao lado do painel só fica a Rádio
   document.body.dataset.screen = S.tela || (iaOn(e) ? 'conversa' : 'agora');
+  arriveCharts();
   $('#app').toggleAttribute('data-no-cursor', !!S.cheia);  // Na Tela cheia, o cursor num campo ficaria com o que o leitor de código de barras lê
   fixHistory();
   document.body.classList.toggle('sidebar', lateral());

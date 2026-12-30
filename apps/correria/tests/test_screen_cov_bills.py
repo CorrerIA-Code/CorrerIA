@@ -149,7 +149,7 @@ class InEachState(Drawings):
 
     def test_os_quadros_e_o_que_cada_um_mostra(self):
         def sub(js, l="{ id: 'q1', nome: 'Um', pronta: 'fotos', sensores: [] }"):
-            self.drawing(APPS + f"S.tela = 'quadros'; e.quadro = {{ disponivel: true, usar: true, listas: [{{ ligada: true, ...{l} }}], modelos: [], tempos: [60], trocas: {{}} }}; {js}")
+            self.drawing(APPS + f"S.tela = 'quadros'; e.painel = '/painel'; e.cheia = true; e.quadro = {{ disponivel: true, ligado: true, usar: true, listas: [{{ ligada: true, ...{l} }}], modelos: [], tempos: [60], trocas: {{}} }}; {js}")
             return self.pg.evaluate("document.querySelector('.board-list .board-opener > span:last-of-type').textContent")
         photos = "e.quadro.fotos = "
         self.assertEqual(sub(""), "Copiando as fotos do álbum.")

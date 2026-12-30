@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.239.4
+
+- Os **Gráficos** não se atualizam mais sozinhos. Os números são lidos quando a tela abre; para atualizar, toque de novo no ícone ou recarregue a página.
+
 ## 1.239.3
 
 - **IA desligada**: com o **Usar IA** desligado, somem também o **Telegram**, o **Tavily**, a aba **WhatsApp** e os textos que falavam da Conversa. As chaves, os números e o bot ficam guardados e voltam quando você liga a IA. Em **Dados**, somem a frase da **Memória da IA** e, das **Tabelas**, o **Fim dos modelos de IA** e o **Preço do WhatsApp**. Na **Conta do Google**, some o **Compromissos por e-mail**, que só a IA sabe achar.

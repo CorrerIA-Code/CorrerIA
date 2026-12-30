@@ -1106,7 +1106,7 @@ Cada ronda tem o **Lembrar desta ronda** (na da casa, **Lembrar de cada cômodo*
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
-Em **Mais › Gráficos**, o que vale agora. Sem a IA, é onde o CorrerIA abre. Tudo se atualiza a cada 30 segundos; os gráficos gerais, a cada 5 minutos. Os Gráficos só mostram: para lançar, use o **Adicionar**.
+Em **Mais › Gráficos**, o que vale agora. Sem a IA, é onde o CorrerIA abre. Os números são lidos quando a tela abre. Para atualizar, toque de novo no ícone dos **Gráficos** ou recarregue a página. Os Gráficos só mostram: para lançar, use o **Adicionar**.
 
 - **Hoje nos módulos**: o que cada módulo diz que vale hoje, até 8 linhas de cada, com o atrasado em vermelho. Um aviso de perigo do INMET ou da Defesa Civil, ligado no CronologIA, vem primeiro. A vacina atrasada e o documento vencido, com as **Vacinas** e os **Documentos que vencem** ligados no CronologIA, dizem de quem são. Com a **Visita em casa**, somem.
 - Os **Quadros** ligados. A chave de um quadro é a mesma dos dois lugares.
