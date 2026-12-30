@@ -93,7 +93,7 @@ export const BUSCA_NADA = "Nada com esse nome. Tente outra palavra.";
 export const naoVeio = (e, app) => (e instanceof TypeError || (e && e.code === "disconnected") ? `Sem conexão com o ${globalThis.appsDoSite?.casa().onde || "Home Assistant"}.` : `O ${app} não respondeu.`);
 /** O cartão do que não carregou: a frase e o Tentar de novo (quando a conexão volta, a tela carrega sozinha). */
 export const deNovo = (texto, fn) =>
-  html`<div class="panel nao-veio" role="status"><p>${texto}</p><button type="button" class="btn outline" @click=${fn}>${icon("rotate-ccw")}Tentar de novo</button></div>`;
+  html`<div class="panel nao-veio" role="status"><p>${texto}</p><button type="button" class="btn outline" @click=${fn}>${icon("rotate-cw")}Tentar de novo</button></div>`;
 
 /** O texto tem todas as palavras procuradas, em qualquer ordem («bolo vó» acha «Bolo da vó»); sem nada escrito, tem. */
 export const temTudo = (texto, q) => {

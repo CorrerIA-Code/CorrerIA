@@ -70,7 +70,7 @@ export function salvarNotas() {
 }
 function campoNotas(t) {
   const n = NOTAS[t.id], txt = n ? n.txt : t.notas, conta = cabemNotas(txt.length);
-  return html`<div class="campo">${lbl('nota', 'Notas', 'f-notas')}<textarea class="inp" id="f-notas" rows="3" maxlength="${MAX_NOTAS}" placeholder="${ehTV(t.tipo) ? 'O que a casa achou, quem indicou…' : 'Onde parou, o que achou…'}" .value=${valorVivo(txt)}></textarea>
+  return html`<div class="campo">${lbl('pencil', 'Notas', 'f-notas')}<textarea class="inp" id="f-notas" rows="3" maxlength="${MAX_NOTAS}" placeholder="${ehTV(t.tipo) ? 'O que a casa achou, quem indicou…' : 'Onde parou, o que achou…'}" .value=${valorVivo(txt)}></textarea>
       <p class="ajuda" id="f-notas-conta" aria-live="polite" ?hidden=${live(!conta)} .textContent=${live(conta)}></p>
       ${n && n.erro ? html`<div class="nota-falta" role="status"><p>A nota não foi salva. ${curta(n.erro)}</p><button class="btn out" data-a="nota-salvar" data-id="${t.id}">${ic('refresh', 'ic-s')}Tentar de novo</button></div>` : ''}</div>`;
 }
@@ -183,7 +183,7 @@ export function folhaTitulo(t) {
   const pares = lado ? [...(C.visto ? [['sit', 'visto'], ['anda']] : [['sit', 'anda']]), ['fim'], ['cat'], ['quem'], ['tempo'], ['col', 'onde'], ['rate'], ['preco', 'nov'], ['notas']] : [['sit'], ['visto'], ['anda'], ['fim'], ['tempo'], ['col'], ['cat'], ['quem'], ['onde'], ['rate'], ['nov'], ['preco'], ['sin'], ['notas']];
   const corpo = pedacos(pares.map(p => p.map(k => C[k]).filter(Boolean)).map(p => p.length > 1 ? html`<div class="campos-par">${p}</div>` : p));
   const pe = S.conf === 'apagar:' + t.id ? html`<p class="conf">${guarda() ? `Apagar «${emTexto(t.nome)}» da lista?` : `Terminou «${emTexto(t.nome)}»? Sai da lista.`}</p><button class="btn out" data-a="conf-nao">${ic('x', 'ic-s')}Cancelar</button><button class="btn perigo" data-a="apagar" data-id="${t.id}">${ic('trash', 'ic-s')}Apagar</button>`
-    : pedacos([apagarPe('apagar:' + t.id), ref(t) ? html`<button class="btn out" data-a="atualizar" data-id="${t.id}">${ic('refresh', 'ic-s')}Atualizar</button>` : html`<button class="btn out" data-a="mao-editar" data-id="${t.id}">${ic('nota', 'ic-s')}Editar</button>`]);
+    : pedacos([apagarPe('apagar:' + t.id), ref(t) ? html`<button class="btn out" data-a="atualizar" data-id="${t.id}">${ic('refresh', 'ic-s')}Atualizar</button>` : html`<button class="btn out" data-a="mao-editar" data-id="${t.id}">${ic('pencil', 'ic-s')}Editar</button>`]);
   return { titulo: t.nome, icone: TIPO[t.tipo][1], corpo: pedacos([h, corpo]), pe };
 }
 export function folhaColecao(f) {

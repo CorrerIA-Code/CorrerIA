@@ -58,7 +58,7 @@ export function openSubstituir(it) {
           ${aiOn() ? html`<div class="field imp-field" data-sb-ler><span class="lbl">${oti("scan")}Trazer de mensagem ou foto</span>
             <div class="imp-tiles">
               <button type="button" class="imp-tile" data-sb-imp="texto">${ic("paste")}<span>Colar mensagem</span></button>
-              <button type="button" class="imp-tile" data-sb-imp="arquivos">${ic("images")}<span>Escolher fotos ou PDF</span></button>
+              <button type="button" class="imp-tile" data-sb-imp="arquivos">${ic("image")}<span>Escolher fotos ou PDF</span></button>
               <button type="button" class="imp-tile${camOk ? "" : " no-cam"}" data-sb-imp="camera" ?disabled=${!camOk}>${ic("scan")}<span>Digitalizar com\u00a0IA</span>${camOk ? "" : html`<small>Precisa de endereço seguro</small>`}</button>
             </div>
             <p class="sb-lendo" data-sb-lendo hidden><span class="spin"></span>Lendo com IA…</p></div>` : ""}

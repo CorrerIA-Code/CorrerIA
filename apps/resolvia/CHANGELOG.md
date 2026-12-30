@@ -1,5 +1,10 @@
 # Mudanças
 
+## 2.210.6
+
+- **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.
+- **Ícones**: a mesma coisa tem o mesmo desenho em todos os módulos. O lápis é editar, o sino é o aviso no celular e a porta é o cômodo.
+
 ## 2.210.5
 
 - **Como faço para…?**: a parte comum aos módulos foi atualizada. Nada muda na tela.

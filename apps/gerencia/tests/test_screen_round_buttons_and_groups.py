@@ -55,7 +55,7 @@ class TestBotoesRedondos(TelaBen):
         self.assertIn("Toque no ✓ para descontar.", self.texto("#ben-cartoes"))
         self.redondo('#beneficios [data-a="ben-usar"][data-id="bn-cred"]', "Usei")
         self.redondo('[data-a="ben-usar"][data-id="bn-vip"]', "Usei 1")
-        self.assertEqual(self.js("document.querySelector('[data-a=\"ben-usar\"][data-id=\"bn-cred\"] svg path').getAttribute('d')").startswith("m5 12.5"), True, "o check")
+        self.assertEqual(self.js("document.querySelector('[data-a=\"ben-usar\"][data-id=\"bn-cred\"] svg path').getAttribute('d')").startswith("M20 6"), True, "o check")
         # à direita da linha, como antes
         for b in ("bn-cred", "bn-vip"):
             r = self.js(f"""(() => {{ const b = document.querySelector('[data-a="ben-usar"][data-id="{b}"]'), l = b.closest('.ben-row');
@@ -66,7 +66,7 @@ class TestBotoesRedondos(TelaBen):
         self.js("(T.S.loteBen = { achados: { 'conta:k-beto': { beneficios: [{ nome: 'Sala VIP' }] } } }, T.render(), true)")
         self.pg.wait_for_selector('#ben-cartoes .achado-row [data-a="achado-tirar"]')
         self.redondo('#ben-cartoes .achado-row [data-a="achado-tirar"]', "Descartar")
-        self.assertFalse(self.js("document.querySelector('#ben-cartoes [data-a=\"achado-tirar\"] svg path').getAttribute('d')").startswith("m5 12.5"), "o X, não o check")
+        self.assertFalse(self.js("document.querySelector('#ben-cartoes [data-a=\"achado-tirar\"] svg path').getAttribute('d')").startswith("M20 6"), "o X, não o check")
         r = self.js("""(() => { const b = document.querySelector('#ben-cartoes [data-a="achado-tirar"]'), l = b.closest('.ben-row');
           return [b.getBoundingClientRect().right, l.getBoundingClientRect().right]; })()""")
         self.assertAlmostEqual(r[0], r[1], delta=1, msg="à direita")

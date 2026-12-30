@@ -185,7 +185,7 @@ export function openChat() {
           ${((more) => (more.length ? html`${edHead("mais", "spark", `Mais perguntas (${more.length})`, shut.has("mais"), " chat-ed-mais")}
             ${shut.has("mais") ? "" : more.map((q) => html`<button type="button" class="chat-ed-row chat-ed-modelo" data-ed-put="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="chat-ed-mais-ic">${ic("plus", "sm")}</span></button>`)}` : ""))(
           chatModels(sc).filter((q) => !ed.list.includes(q)))}
-          <div class="chat-ed-acts"><button type="button" class="btn" data-ed-def>${ic("refresh")}Padrão</button><button type="button" class="btn primary" data-ed-ok>${ic("check")}Pronto</button></div></div>`;
+          <div class="chat-ed-acts"><button type="button" class="btn" data-ed-def>${ic("rotate-ccw")}Padrão</button><button type="button" class="btn primary" data-ed-ok>${ic("check")}Pronto</button></div></div>`;
     const qs = chatQuestions(sc);
     return html`${qs.length ? html`<div class="chat-ideas">${qs.map((t) => html`<button type="button" class="chip" data-idea>${ic("spark", "sm")}${t}</button>`)}</div>` : ""}
         <button type="button" class="btn ghost sm chat-ed-open" data-ed-open>${ic("edit", "sm")}Editar perguntas</button>`;

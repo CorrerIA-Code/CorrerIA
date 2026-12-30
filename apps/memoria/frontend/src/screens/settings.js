@@ -98,7 +98,7 @@ export const SettingsScreen = (Base) => class extends Base {
       <div class="panel">
         ${this._secHead("palette", "Cor do módulo", "Vale para todos os aparelhos.")}
         <div class="row switch-row daily-row">
-          <div class="grow"><div class="label">${icon("calendar-days", "lbl-ic")}Cor do dia</div><div class="hint">Muda a cor do módulo todo dia.</div></div>
+          <div class="grow"><div class="label">${icon("calendar", "lbl-ic")}Cor do dia</div><div class="hint">Muda a cor do módulo todo dia.</div></div>
           ${this._switch(daily, "Cor do dia", (e) => this._saveSettings({ app: { accent_daily: e.target.checked ? null : false } }))}
         </div>
         ${colorPicker({ palette: PALETTE, value: accent, onPick: (id) => this._saveSettings({ app: { accent: id, accent_daily: false } }) })}
@@ -182,14 +182,14 @@ export const SettingsScreen = (Base) => class extends Base {
       const title = busy ? "Verificando…" : got || (r.encontrado ? "Nada cadastrado" : "InventarIA não encontrado");
       const detail = busy ? "" : r.erro || (got ? "" : r.encontrado ? "Cadastre os cômodos e os itens no InventarIA." : "Instale ou atualize o InventarIA neste Home Assistant.");
       state = html`<div class="sub-op"><div class="sub-box"><div class="ai-state ${tone}"><span class="dot"></span><div><b>${title}</b>${detail ? html`<span>${detail}</span>` : nothing}</div></div>
-        <div class="ai-actions"><button class="btn outline" ?disabled=${busy} @click=${() => this._refreshRooms()}>${icon("rotate-ccw")}Verificar de novo</button></div></div></div>`;
+        <div class="ai-actions"><button class="btn outline" ?disabled=${busy} @click=${() => this._refreshRooms()}>${icon("rotate-cw")}Verificar de novo</button></div></div></div>`;
     }
     const sw = (label, ic, value, hint, key) => html`<div class="row switch-row">
       <div class="grow"><div class="label">${icon(ic, "lbl-ic")}${label}</div><div class="hint" style="white-space:normal">${hint}</div></div>
       ${this._switch(value, label, (e) => this._toggleInv(key, e.target.checked))}
     </div>`;
     return html`<div class="panel" id="inventaria">
-      ${this._secHead("house", "InventarIA", "Para ligar um bloco a um cômodo ou a um equipamento da casa.")}
+      ${this._secHead("package", "InventarIA", "Para ligar um bloco a um cômodo ou a um equipamento da casa.")}
       ${sw("Cômodos do InventarIA", "door-open", on, "Cada bloco pode ter cômodos, e Blocos agrupa por cômodo.", "rooms_on")}
       ${sw("Equipamentos do InventarIA", "package", eon, "Cada bloco pode ser de um equipamento. O InventarIA mostra as anotações na ficha do equipamento.", "equips_on")}
       ${(on || eon) && (!r.encontrado || r.bens) ? sw("Bens do InventarIA", "car", this._app("bens_on", false) === true, "Um bloco pode ser de um bem, como a casa ou o carro.", "bens_on") : nothing}

@@ -14,7 +14,8 @@ import { D, S, aiOn, consOn, derive, itensOn, setRev, upsertItem } from "../core
 import { roomPk } from "../helpers/colors.js";
 import { $, ic, icTxt, money, norm, plural } from "../helpers/format.js";
 import { seguirTamanho } from "../shared/frame-size.js";
-import { attrs, desenhar, emTexto, html, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { attrs, desenhar, desenhoSvg, emTexto, html, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { JANELA } from "../shared/window-mode.js";
 import { casaDaNota, contasDaForma, durConta, durDe, durLivre, durNome, durRotulo, gastoDaNota, listaDaNota, ncmDe, ncmQtd, parseValorGer, regraNcm, regraNf, temTxt } from "./fiscal-receipt-parts.js";
@@ -458,7 +459,7 @@ export function openCupomFiscal(opts = {}) {
   const pendHtml = () => {
     const ns = notasLancar();
     return ns.length ? html`<details class="aviso-det nfce-pend">
-            <summary>${ic("alert", "sm")}<span class="av-t">Pendentes de lançamento</span><span class="av-n">${plural(ns.length, "nota", "notas")}</span><svg class="av-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <summary>${ic("alert", "sm")}<span class="av-t">Pendentes de lançamento</span><span class="av-n">${plural(ns.length, "nota", "notas")}</span><svg class="av-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary>
             <ul class="nfce-pend-l">${ns.map((p) => html`<li class="nfce-pend-i">
               <button type="button" class="nfce-pend-go" data-nfce="abrir-pend" data-v="${p.chave}" ?disabled=${st.ocupado}>
                 <span class="nfce-pend-t"><b>${p.emitente}</b><small>${[p.data, notaQtd(p), p.falta_gasto && notaGasto(p).replace(/^./, (c) => c.toLowerCase())].filter(Boolean).join(" · ")}</small></span>
@@ -572,7 +573,7 @@ export function openCupomFiscal(opts = {}) {
             <small class="nfce-meta">${String(it.qtd).replace(".", ",")} ${it.un}${it.valor ? ` · ${emTexto(money(it.valor))}` : ""}${it.ean_achado ? html` · <span class="nfce-tag ean">Código de barras ✓</span>` : it.ia_achado ? html` · <span class="nfce-tag ia">IA ✓</span>` : it.ean ? ` · Código ${emTexto(it.ean)}` : ""}${it.entrou ? html` · <span class="nfce-tag fora">Já entrou</span>` : ""}${pego ? html` · <span class="nfce-tag fora">NCM ${ncmTxt(pego)}</span>` : ""}</small></span>
             ${/* As duas opções lado a lado, a do item marcada */ ""}
             ${/* O Ignorar ao lado, do mesmo tamanho; marcado, o item está no Nunca controlar */ ""}
-            <span class="pick-grid nfce-dest-seg" role="group" aria-label="${`Destino de ${it.nome}`}">${[...(consOn() ? [["consumivel", "drop", "Consumível"]] : []), ...(itensOn() ? [["item", "package", "Item"]] : []), ["ignorar", "ban", "Ignorar"]]
+            <span class="pick-grid nfce-dest-seg" role="group" aria-label="${`Destino de ${it.nome}`}">${[...(consOn() ? [["consumivel", "drop", "Consumível"]] : []), ...(itensOn() ? [["item", "package", "Item"]] : []), ["ignorar", "close", "Ignorar"]]
             .map(([d, i2, t]) => { const on = it.ignorado ? d === "ignorar" : d !== "ignorar" && (it.destino === "item" ? "item" : "consumivel") === d;
               return html`<button type="button" class="pk nfce-dest${on ? " on" : ""}" data-nfce="${d === "ignorar" ? "ignorar" : "dest"}" data-v="${idx}" data-d="${d}" aria-pressed="${on}" aria-expanded=${d === "ignorar" && ncm ? st.ignOps === idx : nothing}>${ic(i2, "sm")}<span>${t}</span></button>`; })}</span>
             ${ncm && st.ignOps === idx ? ignOps(it, idx, ncm) : ""}
@@ -666,7 +667,7 @@ export function openCupomFiscal(opts = {}) {
               </div>
               <div class="pick-grid nfce-ger-forma" role="group" aria-label="Forma de pagamento">
                 ${pk("ger-forma", "vista", !g.cartao, "wallet", "À vista / PIX / Débito")}
-                ${pk("ger-forma", "credito", g.cartao, "receipt", "Cartão de crédito")}
+                ${pk("ger-forma", "credito", g.cartao, "credit-card", "Cartão de crédito")}
               </div>
               ${grade("nfce-ger-conta", g.cartao ? "Cartão" : "Conta / banco", contasDaForma(contas, g.cartao).map((c) => pk("ger-conta", c.id, c.id === g.conta, g.cartao ? "receipt" : "wallet", c.nome, c.cor)),
               g.cartao ? "Nenhum cartão de crédito no GerencIA." : "Nenhuma conta para à vista, PIX ou débito no GerencIA.")}

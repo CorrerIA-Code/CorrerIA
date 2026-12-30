@@ -202,15 +202,15 @@ export const calendarNotesStyles = css`
     font: inherit;
     font-size: 16px;
     color: var(--rv-text);
-    background-color: var(--rv-surface-2);
+    background-color: var(--rv-bg);
     border: 1.5px solid var(--rv-field-line);
     border-radius: var(--rv-r-ctl);
     padding: 12px 40px 12px 14px;
     appearance: none;
     -webkit-appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, var(--rv-muted) 50%), linear-gradient(135deg, var(--rv-muted) 50%, transparent 50%);
-    background-position: calc(100% - 20px) 52%, calc(100% - 14px) 52%;
-    background-size: 6px 6px;
+    background-image: var(--rv-sel-arrow);
+    background-position: right 14px center;
+    background-size: 18px;
     background-repeat: no-repeat;
   }
   @media (min-width: 1000px) {

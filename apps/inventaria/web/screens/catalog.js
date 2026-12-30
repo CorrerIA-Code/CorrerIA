@@ -11,7 +11,7 @@ import { clock, splitSpoken } from "../components/voice.js";
 import { refreshAll } from "../core/render.js";
 import { D, S, aiOn, derive, setRev, upsertItem, zonesOf, zonesOn } from "../core/state.js";
 import { roomPk } from "../helpers/colors.js";
-import { $, CAMERA, COARSE, PREVIEW, ic, moneyInput, parseMoney, plural, src } from "../helpers/format.js";
+import { $, CAMERA, PREVIEW, ic, moneyInput, parseMoney, plural, src } from "../helpers/format.js";
 import { attrs, desenhar, html, live, markBusy, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { Gravador, VOZ_MAX_S, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
 import { openRoomNew } from "./room-forms.js";
@@ -87,7 +87,7 @@ export async function openCatalog({ room = null, zone = "", file = null, voice =
           : html`<div class="phs phs-grande">
                 ${C.uploading ? html`<div class="ph loading" style="aspect-ratio:4/3"><span class="spin lg"></span></div>` : html`
                 ${CAMERA ? html`<button type="button" class="add" style="aspect-ratio:4/3" data-ct="camera">${ic("camera", "lg")}Tirar foto</button>` : ""}
-                <button type="button" class="add" style="aspect-ratio:4/3" data-ct="upload">${ic(COARSE ? "image" : "upload", "lg")}Escolher fotos</button>
+                <button type="button" class="add" style="aspect-ratio:4/3" data-ct="upload">${ic("image", "lg")}Escolher fotos</button>
                 ${hasRoomPhotos ? html`<button type="button" class="add" style="aspect-ratio:4/3" data-ct="roomphoto">${ic("images", "lg")}Foto do cômodo</button>` : ""}`}
               </div>`}
           ${/* Um campo embaixo do outro; a Zona, filho do .form, fecha pelo título como os outros (o iconesCampos) */ ""}

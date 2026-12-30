@@ -28,7 +28,7 @@ export function openIdentificar(it0) {
         <div class="dlg-b">
           <div class="field"><label for="id-dica">${oti("spark")}Dica para a IA</label><div class="id-refino">
             <input type="text" id="id-dica" class="input" data-id-hint maxlength="400" autocomplete="off" placeholder="Ex.: qual modelo é esse?">
-            <button type="button" class="btn" data-id-again>${ic("refresh")}Identificar</button>
+            <button type="button" class="btn" data-id-again>${ic("spark")}Identificar</button>
           </div></div>
           <div data-slot="id-body" aria-live="polite"></div>
           <div class="formerr" data-id-err hidden></div>
@@ -60,7 +60,7 @@ export function openIdentificar(it0) {
             <div class="field"><label for="id-model">${oti("tag")}Modelo</label><input id="id-model" class="input" name="model" maxlength="60" autocomplete="off" .value=${valorVivo(r.model || it.model || "")} placeholder="Ex.: AB123"></div>
           </div>`}
           <div class="field"><label for="id-details">${oti("report")}${cons ? "O que é e para que serve" : "Detalhes atualizados"}</label><textarea id="id-details" class="textarea" rows="5" name="details" maxlength="4000" .value=${valorVivo(r.details || it.details || "")}></textarea></div>
-          ${bem ? campoEscolha("id-cat", "cat", html`${oti("grid")}Tipo`, catOpts(r.cat || it.cat), "seg tipo") : campoEscolha("id-cat", "cat", html`${oti("grid")}Categoria`, catOpts(r.cat || it.cat))}
+          ${bem ? campoEscolha("id-cat", "cat", html`${oti("layers")}Tipo`, catOpts(r.cat || it.cat), "seg tipo") : campoEscolha("id-cat", "cat", html`${oti("grid")}Categoria`, catOpts(r.cat || it.cat))}
           ${campoOpcoes(showVal ? html`<label class="id-opt"><span><b>Atualizar valor estimado</b><small>Sugerido: ${money(r.value)}${+it.value > 0 ? ` · atual: ${money(it.value)}` : ""}</small></span><span class="switch"><input type="checkbox" role="switch" switch name="useVal" .checked=${live(!!useValDefault)}><span class="track"></span></span></label>` : "",
         showDur ? html`<label class="id-opt"><span><b>Atualizar duração estimada</b><small>Sugerida: ${durText(r.dur)}${durNum(it.dur) ? ` · atual: ${emTexto(durText(it.dur))}` : ""}</small></span><span class="switch"><input type="checkbox" role="switch" switch name="useDur" .checked=${live(!!useDurDefault)}><span class="track"></span></span></label>` : "")}
         </form>`, slot);

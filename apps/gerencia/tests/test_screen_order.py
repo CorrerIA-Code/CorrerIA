@@ -78,7 +78,7 @@ class TestOrdemDosCartoes(_Ordem):
         self.graficos()
         self.ordem()
         self.assertEqual(self.conta("#folhas .folha-cab .folha-ic svg"), 1)
-        self.assertIn("<circle", self.js("document.querySelector('#folhas .folha-cab .folha-ic svg').innerHTML"), "o grip-vertical")
+        self.assertIn('<path d="M10 5H3"', self.js("document.querySelector('#folhas .folha-cab .folha-ic svg').innerHTML"), "o do botão, sliders-horizontal")
         self.assertEqual(self.texto("#folhas .ord-nota"), "A ordem dos Gráficos e quais cartões aparecem, para todos da casa.")
         self.assertEqual(self.linhas(), CARTOES)
         linhas = self.js("""[...document.querySelectorAll('#folhas .ord-linha')].map(l => {

@@ -5,7 +5,8 @@ import { aiCache } from "../screens/settings.js";
 import { linhasCustoUso, milTokens, usoLido } from "../shared/ai-usage-by-kind.js";
 import { IA_CENTRAL, corpoUso, custoUso, notasIA, usdPedido, usoEscolhido, usoSegundos } from "../shared/ai-usage.js";
 import { daCasa } from "../shared/house.js";
-import { desenhar, html } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html } from "../shared/lit.js";
 
 // CorrerIA (o WhatsApp e qualquer IA com MCP) usa as ferramentas do servidor (ferramentas.py),
 // sem a IA daqui: não depende do Usar IA. A linha diz quem usou por último (o cliente do último pedido) e quando.
@@ -52,12 +53,12 @@ export function usageExample() {
     month: { calls: 47, errors: 2, quota: 1, tokens: 78000, images: 36, kinds: {}, entities: {} },
     days: [2, 0, 5, 3, 0, 5, 4].map((calls, i) => ({ day: day(i), calls, errors: i === 2 ? 1 : 0, quota: i === 6 ? 1 : 0 })), recent, sensor: "sensor.inventaria_ia_hoje" };
 }
-const ULT_SETA = html`<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
-const ULT_RELOGIO = html`<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+const ULT_SETA = html`<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
+const ULT_RELOGIO = html`<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CLOCK)}</svg>`;
 export const USO_APP = { grade: "uso-tiles", quadro: "uso-tile", rotulo: "k", nota: "uso-nota", mil: milTokens, num: int, toque: (d) => ({ "data-usage-day": d }),
   ic: (n) => ({ seta: ULT_SETA, relogio: ULT_RELOGIO })[n] || ic({ info: "info", carteira: "wallet" }[n], "sm") };
 export const nomeUso = (k) => `InventarIA: ${USAGE_KIND[k] || k}`;
-const USO_AGRUPAR = [["linha", "Tipo e IA", "checks"], ["tipo", "Tipo", "tag"], ["ia", "IA", "spark"]];
+const USO_AGRUPAR = [["linha", "Tipo e IA", "checks"], ["tipo", "Tipo", "layers"], ["ia", "IA", "spark"]];
 // o custo do mês, para dentro do corpoUso()
 function custoDoMes(u) {
   const v = [u.today, u.week, u.month].map((t) => +(t && t.custo_usd) || 0);

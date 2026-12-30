@@ -207,7 +207,7 @@
 .chips.rola > .chip { padding: 0 16px; }
 .inp, select.inp, .pref, .pref.mini { min-height: var(--altura); }
 .pref > .inp { min-height: 0; }  /* O Saldo das milhas ficava com 52 px, 2 px acima do Nível ao lado */
-select.inp { text-overflow: ellipsis; }  /* A escolha que não cabe acaba em «…», e não no meio da letra */
+select.inp { appearance: none; -webkit-appearance: none; padding-right: 42px; background: var(--bg) var(--sel-arrow) no-repeat right 14px center / 18px; text-overflow: ellipsis; }  /* A escolha que não cabe acaba em «…», e não no meio da letra */
 .seg { min-height: var(--altura); align-items: stretch; }
 .mais-abas { min-height: var(--altura); }
 /* o Tema: os três do mesmo jeito dos outros botões de escolha, com o ícone ao lado. Nenhuma regra daqui esconde o ícone de um botão por falta de

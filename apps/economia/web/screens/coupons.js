@@ -6,7 +6,8 @@ import { $, arr } from "../core/boot.js";
 import { acompanha, salvar } from "../core/save.js";
 import { CAT, G, MODO, estado, fonteLink } from "../core/state.js";
 import { corta, dataBR, diasAte, hojeSP, norm, soma, validade } from "../helpers/format.js";
-import { desenhar, emTexto, html, live, nothing, pedacos, travar, valorVivo } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, emTexto, html, live, nothing, pedacos, travar, valorVivo } from "../shared/lit.js";
 import { pintaHero } from "./home.js";
 import { ICO_MAIS, MAX_FOTOS, reduz } from "./list-photo.js";
 import { setSELL_DESFAZ, toastDesfazer } from "./list.js";
@@ -30,7 +31,7 @@ export function pintaCupons(){
   var tiquete = function(c, i){
     var v = validade(c);
     var stub = c.codigo
-      ? html`<code class="code" id="code-${i}">${c.codigo}</code><button type="button" class="copy" data-code="${c.codigo}" data-target="code-${i}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copiar</button>`
+      ? html`<code class="code" id="code-${i}">${c.codigo}</code><button type="button" class="copy" data-code="${c.codigo}" data-target="code-${i}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.COPY)}</svg>Copiar</button>`
       : html`<span class="lock">${c.meu ? 'Já está no app da loja' : 'Sem código próprio'}</span>`;
     return html`<article class="ticket ${c.status}"><div
       class="t-main"><p class="t-rede">${G[c.rede].nome}${c.meu ? html` <span class="chip selo">Seu cupom</span>` : ''}</p><p class="t-ben num">${c.beneficio}</p><p class="t-cond num">${c.condicao}${fonteLink(c.fonte) ? html` · ${fonteLink(c.fonte)}` : ''}</p></div><div

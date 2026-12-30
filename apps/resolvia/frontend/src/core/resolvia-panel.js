@@ -520,7 +520,7 @@ class ResolviaPanel extends FoldsMixin(ListsCore(NavigationMixin(ReportScreen(Ad
   _renderFolhasPanel() {
     if (!this.hass.resolvia) return nothing;
     return html`<div class="panel" id="memoria-app">
-      ${this._secHead("notebook-pen", "MemorIA", "Para ligar uma tarefa às anotações da casa.")}
+      ${this._secHead("book-open", "MemorIA", "Para ligar uma tarefa às anotações da casa.")}
       ${this._renderFolhasSwitch("Escolha, na tarefa, a folha que explica o passo a passo. Um toque abre a folha na hora de fazer.")}
     </div>`;
   }

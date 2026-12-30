@@ -301,7 +301,7 @@ export const SettingsScreen = (Base) => class extends Base {
             <div class="field">
               <span class="flabel">${icon("users", "lbl-ic")}Quem recebe</span>
               ${people === null
-                ? html`<p class="field-hint">Não consegui ver as pessoas da casa.</p><button type="button" class="btn outline" @click=${() => { this._alertPeople = undefined; }}>${icon("rotate-ccw")}Tentar de novo</button>`
+                ? html`<p class="field-hint">Não consegui ver as pessoas da casa.</p><button type="button" class="btn outline" @click=${() => { this._alertPeople = undefined; }}>${icon("rotate-cw")}Tentar de novo</button>`
                 : people === undefined
                 ? html`<p class="field-hint">Procurando as pessoas da casa…</p>`
                 : people.length

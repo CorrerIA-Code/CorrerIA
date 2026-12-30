@@ -57,7 +57,7 @@
 .zone-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 6px 8px; }
 .zone-h h3 { margin: 0; font: 600 20px/1.2 var(--font-c); display: flex; align-items: center; gap: 10px; min-width: 0; }
 .zone-ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--tag-soft); color: var(--tag-text); }
-.zone-ic .ic { width: 19px; height: 19px; stroke-width: 1.9; }
+.zone-ic .ic { width: 19px; height: 19px; }
 /* o grupo de uma categoria: o quadrado na cor dela */
 .zone-ic[data-accent] { background: color-mix(in srgb, var(--a) 20%, transparent); color: var(--a-text); }
 :root[data-theme="dark"] .zone-ic[data-accent] { color: var(--a); }

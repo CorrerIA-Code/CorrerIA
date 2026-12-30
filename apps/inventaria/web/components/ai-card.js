@@ -54,7 +54,7 @@ export function renderAiPanel(slot, st) {
           <option value="">${daCasa().ha ? "Padrão do Home Assistant" : "Escolha uma"}</option>
           ${ents.map((e) => opt(e, st.chat))}${saiu(st.chat)}
         </select></div>
-      <div class="field"><label for="ai-entity">${oti("camera")}Para ler fotos e PDFs</label><select id="ai-entity" class="select" data-input="ai-entity">
+      <div class="field"><label for="ai-entity">${oti("scan")}Para ler fotos e PDFs</label><select id="ai-entity" class="select" data-input="ai-entity">
           <option value="">Igual à de conversar</option>
           ${ents.map((e) => html`<option value="${e.id}" .selected=${live(e.id === st.selected)} ?disabled=${!e.attachments}>${e.name}${e.attachments ? "" : " (não lê fotos)"}</option>`)}${saiu(st.selected)}
         </select></div>` : ""}

@@ -111,23 +111,23 @@ export function folhaMao(f) {
   const m = S.mao, l = ligados();
   const um = (k, i, n, ph = '', extra = null) => html`<div class="campo">${lbl(i, n, 'mao-' + k)}<textarea class="inp umalinha" rows="1" id="mao-${k}" data-mao="${k}" maxlength="160" placeholder="${ph}" ${attrs(extra)} .value=${valorVivo(m[k])}></textarea></div>`;
   const num = (k, i, n, max) => html`<div class="campo">${lbl(i, n, 'mao-' + k)}<input class="inp" id="mao-${k}" data-mao="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${max}" autocomplete="off" .value=${valorVivo(m[k])}></div>`;
-  const tipo = !f.id && l.length > 1 ? html`<div class="campo">${lbl('film', 'Tipo')}<div class="escolhas">${l.map(k => html`<button class="escolha${m.tipo === k ? ' on' : ''}" data-a="mao-tipo" data-v="${k}">${ic(TIPO[k][1], 'ic-s')}${TIPO[k][0]}</button>`)}</div></div>` : '';
+  const tipo = !f.id && l.length > 1 ? html`<div class="campo">${lbl('layers', 'Tipo')}<div class="escolhas">${l.map(k => html`<button class="escolha${m.tipo === k ? ' on' : ''}" data-a="mao-tipo" data-v="${k}">${ic(TIPO[k][1], 'ic-s')}${TIPO[k][0]}</button>`)}</div></div>` : '';
   const dele = { filme: () => num('duracao', 'clock', 'Duração em minutos', 4), serie: () => pedacos([num('temporadas', 'tv', 'Temporadas', 2), num('episodios', 'list', 'Episódios em cada temporada', 3)]),
     jogo: () => um('plataformas', 'gamepad', 'Plataformas', 'Ex.: PC, PlayStation 5'), livro: () => pedacos([um('autores', 'user', 'Autor'), num('paginas', 'book-open', 'Páginas', 5)]) }[m.tipo]();
-  const corpo = html`${um('nome', 'nota', 'Nome', '', { 'aria-required': 'true', enterkeyhint: 'done' })}${tipo}${num('ano', 'calendar', 'Ano', 4)}${dele}${um('generos', 'tag', 'Gêneros', 'Ex.: Aventura, Comédia')}<div class="campo">${lbl('texto', 'Sinopse', 'mao-sinopse')}<textarea class="inp" rows="3" id="mao-sinopse" data-mao="sinopse" maxlength="1200" .value=${valorVivo(m.sinopse)}></textarea></div>`;
+  const corpo = html`${um('nome', 'pencil', 'Nome', '', { 'aria-required': 'true', enterkeyhint: 'done' })}${tipo}${num('ano', 'calendar', 'Ano', 4)}${dele}${um('generos', 'tag', 'Gêneros', 'Ex.: Aventura, Comédia')}<div class="campo">${lbl('texto', 'Sinopse', 'mao-sinopse')}<textarea class="inp" rows="3" id="mao-sinopse" data-mao="sinopse" maxlength="1200" .value=${valorVivo(m.sinopse)}></textarea></div>`;
   // A foto da capa, que não é obrigatória
   const foto = m.foto ? 'data:image/jpeg;base64,' + m.foto : m.sem_foto ? '' : m.capa;
   const capaMao = html`<div class="campo" data-resumo="${foto ? 'com a foto' : 'sem a foto'}">${lbl('image', 'Foto da capa')}${foto ? html`<div class="mao-capa"><img class="capa g" src="${foto}" alt="A foto da capa" width="108" height="162"></div>` : ''}<div class="acoes${foto ? ' dois' : ''}">${foto ? html`<button class="btn perigo" data-a="mao-sem-foto">${ic('trash', 'ic-s')}Tirar a foto</button>` : ''}<button class="btn out" data-a="mao-foto">${ic('image', 'ic-s')}${foto ? 'Trocar a foto' : 'Escolher a foto'}</button></div></div>`;
-  return { titulo: f.id ? 'Editar' : 'Escrever à mão', icone: 'nota', corpo: pedacos([corpo, capaMao]), pe: html`<button class="btn pri" data-a="mao-salvar">${ic(f.id ? 'check' : 'plus', 'ic-s')}${f.id ? 'Salvar' : 'Adicionar'}</button>` };
+  return { titulo: f.id ? 'Editar' : 'Escrever à mão', icone: 'pencil', corpo: pedacos([corpo, capaMao]), pe: html`<button class="btn pri" data-a="mao-salvar">${ic(f.id ? 'check' : 'plus', 'ic-s')}${f.id ? 'Salvar' : 'Adicionar'}</button>` };
 }
 export function folhaCategoria(f) {
   const c = f.id ? (S.e.categorias[f.k] || []).find(x => x.id === f.id) : null, F = S.catf;
   const n = c ? S.e.titulos.filter(t => t.categoria === c.id).length : 0;
   // Pelo + da tela Categorias, com mais de um tipo (sem as categorias únicas), o tipo da categoria nova
-  const tipo = f.escolher ? html`<div class="campo">${lbl('film', 'Tipo')}<div class="escolhas">${ligados()
+  const tipo = f.escolher ? html`<div class="campo">${lbl('layers', 'Tipo')}<div class="escolhas">${ligados()
     .map(k => html`<button class="escolha${F.k === k ? ' on' : ''}" data-a="cat-tipo" data-v="${k}">${ic(F.k === k ? 'check' : ICONE_TIPO[k], 'ic-s')}${NOMES[k]}</button>`)}</div></div>` : '';
   // O Nome é o primeiro campo e não fecha (o NOME_CAMPO, no pintarJanela)
-  const corpo = html`<div class="campo">${lbl('nota', 'Nome', 'cat-nome')}<textarea class="inp umalinha" rows="1" id="cat-nome" maxlength="40" aria-required="true" placeholder="${unicas() ? 'Ex.: Favoritos' : EXEMPLO_CAT[F.k || f.k]}" enterkeyhint="done" .value=${valorVivo(F.nome)}></textarea></div>${tipo}
+  const corpo = html`<div class="campo">${lbl('pencil', 'Nome', 'cat-nome')}<textarea class="inp umalinha" rows="1" id="cat-nome" maxlength="40" aria-required="true" placeholder="${unicas() ? 'Ex.: Favoritos' : EXEMPLO_CAT[F.k || f.k]}" enterkeyhint="done" .value=${valorVivo(F.nome)}></textarea></div>${tipo}
       <div class="campo">${lbl('palette', 'Cor')}<div class="cores" role="radiogroup" aria-label="Cor da categoria">${PALETA.map(x => html`<button class="tsw${x.id === F.cor ? ' on' : ''}" role="radio" aria-checked="${x.id === F.cor}" style="--a:${x.fill}" data-a="cat-cor" data-v="${x.id}">
         <svg viewBox="-5 -5 40 30" aria-hidden="true"><path class="sw-ring" d="${TAG}"/><path class="sw-gap" d="${TAG}"/><path class="sw-fill" d="${TAG + FURO}"/><path class="sw-check" d="m14.6 10.3 3.2 3.2 6.5-6.9"/></svg><span>${x.nome}</span></button>`)}</div></div>`;
   const pe = c && S.conf === 'cat:' + c.id ? html`<p class="conf">Apagar «${c.nome}»?${n ? ` ${n === 1 ? 'O título dela fica' : `Os ${n} títulos dela ficam`} sem categoria.` : ''}</p><button class="btn out" data-a="conf-nao">${ic('x', 'ic-s')}Cancelar</button><button class="btn perigo" data-a="cat-apagar" data-id="${c.id}">${ic('trash', 'ic-s')}Apagar</button>`
@@ -154,7 +154,7 @@ export function folhaLote() {
   }
   const muda = L.cat !== MANTER || L.quem || L.sit !== MANTER;
   const pe = html`<button class="btn pri" data-a="lote-aplicar" ?disabled=${!muda}>${ic('check', 'ic-s')}Aplicar</button>`;
-  return { titulo: 'Alterar ' + plural(ts.length, 'título', 'títulos'), icone: 'nota', corpo: h, pe };
+  return { titulo: 'Alterar ' + plural(ts.length, 'título', 'títulos'), icone: 'pencil', corpo: h, pe };
 }
 export async function categorias(corpo) {
   try { const r = await api.post('categorias', corpo); S.e.categorias = r.categorias; novaRev(r.rev); S.conf = ''; render(); return true; } catch (err) { toast(err.message); return false; }

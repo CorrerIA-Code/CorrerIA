@@ -3,7 +3,7 @@ import random
 import unittest
 import unittest.mock as mock
 
-from tests import base  # noqa: F401  (o caminho do servidor)
+import tests.base  # noqa: F401  (põe a pasta do app no caminho)
 from tests.photo_samples import PLACE, exif, jpeg, jpeg_part, png, webp
 from helpers import photo_files as P
 

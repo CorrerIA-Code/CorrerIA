@@ -80,7 +80,7 @@ async def main():
             pb = [await prazos.locator(".due-who .dw").nth(i).bounding_box() for i in range(2)]
             check(abs(pb[0]["width"] - pb[1]["width"]) <= 1 and abs(pb[0]["y"] - pb[1]["y"]) <= 1 and pb[1]["x"] > pb[0]["x"], f"{tag}: the people side by side, the same size ({[(round(x['x']), round(x['width'])) for x in pb]})")
             check(await prazos.locator(".due-who .dw.on").count() == 2 and await prazos.locator(".due-who .dw[aria-pressed=true]").count() == 2, f"{tag}: everyone gets it at first")
-            look = await t.evaluate("(s) => { const c = getComputedStyle(s); return [c.appearance, c.borderTopLeftRadius, c.backgroundImage.includes('gradient'), c.pointerEvents]; }")
+            look = await t.evaluate("(s) => { const c = getComputedStyle(s); return [c.appearance, c.borderTopLeftRadius, c.backgroundImage.includes('m6 9 6 6 6-6'), c.pointerEvents]; }")
             check(look == ["none", "12px", True, "none"], f"{tag}: closed like the other boxes, its own arrow, and the tap is for the sheet ({look})")
             if k == 0:
                 await t.scroll_into_view_if_needed(); bt = await t.bounding_box()

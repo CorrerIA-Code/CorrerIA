@@ -30,20 +30,21 @@ Cor secundária, cinza, cor do app e borda forte: o token de cada app está em `
 | Linha do Mais | 76 px; o ícone num quadrado; o nome em 600 17px, a letra comum; embaixo, uma linha cinza do que é; a seta |
 | **Título de campo ou de grupo dentro do cartão** («Período do caixa», «Vários de uma vez», o título de um campo da janela) | ícone 18 px na cor do app + **500 14px/1.3 na cor secundária**, frase normal (só a 1ª maiúscula), 8 px entre ícone e nome; **7–8 px até os botões ou o campo** |
 | Linha que dobra (Filtros, Agrupar por, Ordenar por) | 40 px; ícone 18 px na cor do app; 500 15px/1.2 na cor do texto; «· o escolhido» em cinza, numa linha, com «…»; a seta de 18 px, cinza, à direita; aberta, 8 px até a linha seguinte |
-| Opção das Configurações | o nome em 600 15px, cor do texto, ícone 18 px; a frase de baixo em 400 13.5px/1.4, cinza, 2 px abaixo, alinhada ao nome (26 px com ícone); a chave no fim da linha |
+| Opção das Configurações, linha do Exportar, das Tabelas e da Memória da IA, estado de uma integração («Pronto para ouvir») | o nome em **600 16px**, cor do texto, ícone 18 px; a frase de baixo em **400 14px/1.4**, cinza, 2 px abaixo, alinhada ao nome (26 px com ícone); a chave no fim da linha |
+| Frase do alto do cartão, passos («No app do Home Assistant: …») | 400 14px/1.5, cinza; os passos, na cor secundária, com o que se toca em 600 na cor do texto |
 | Dica embaixo de um campo (quando há) | 400 13px/1.45, cinza, ícone 17 px |
-| **Botão de escolha** | **50 px**; borda **1.5 px** na cor da borda forte; cantos 12; **500 14px/1.2** na cor secundária; ícone **17 px ao lado** do texto, 6 px de vão; grade de colunas iguais, 8 px entre eles, até a borda do campo. Marcado: fundo e borda na cor do app, texto `on-accent`, 600. Com cor própria (categoria, lista, banco, cômodo): o pontinho de 10 px no lugar do ícone e, marcado, o fundo com 18% da cor e a borda na cor |
+| **Botão de escolha** | **50 px**; borda **1.5 px** na cor da borda forte; cantos 12; **500 14px/1.2** na cor secundária; ícone **17 px ao lado** do texto, na cor dele, 6 px de vão; grade de colunas iguais, 8 px entre eles, até a borda do campo. Marcado: fundo e borda na cor do app, texto `on-accent`, 600. Com cor própria (categoria, lista, banco, cômodo): o pontinho de 10 px no lugar do ícone e, marcado, o fundo com 18% da cor e a borda na cor |
 | Botão de ação (contorno) | 50 px; borda 1.5 px; cantos 12; 500 15px/1.2 na cor do texto; ícone 18 px ao lado, 8–9 px de vão; laterais 18 px. Celular: largura do cartão (dois dividem a linha). Computador: 280 px, à direita |
 | Botão principal | o mesmo, cheio de verde `#1a7f37` (`--acao`), texto branco, 600; um só por cartão ou janela |
 | Nova / Adicionar da tela | o mesmo, cheio de laranja `#c83c0a` (`--nova`), texto branco, 600 |
 | Apagar | contorno: borda 1.5 px no vermelho a 55%, texto vermelho, a lixeira |
-| **Campo** (texto, número, busca, caixa de seleção fechada) | **50 px**; borda 1.5 px na cor da borda do campo (3 de contraste com o cartão e o fundo); cantos 12; 12px 14px por dentro; **400 16px/1.4** (menos de 16 o iPhone dá zoom); fundo `--bg` do app; seta da caixa à direita |
+| **Campo** (texto, número, busca, caixa de seleção fechada) | **50 px**; borda 1.5 px na cor da borda do campo (3 de contraste com o cartão e o fundo); cantos 12; 12px 14px por dentro; **400 16px/1.4** (menos de 16 o iPhone dá zoom; o que só se copia, 14); fundo o da página (`--bg`), mais escuro que o cartão no tema escuro. O campo de busca é um tom acima do cartão (`--card-2`). Seta da caixa à direita |
 | Sim ou não | a chave das Configurações do app (`.sw` ou `.switch`): 50×30, a bolinha branca de 24 px, no fim da linha, o nome à esquerda |
 | Marcar itens de uma lista | o círculo de 26 px (borda 2 px) na ponta esquerda da linha |
 | Cartão | borda 1 px na cor das linhas; cantos 20; 18 px dos lados; **o respiro de cima até o conteúdo é igual ao de baixo** (20 px nos de cabeçalho); 18 px até o cartão seguinte |
 | Cartão fechado | **78 px por dentro em todos os apps** (20 + o quadrado de 38 + 20), o título no meio, também com a linha de baixo do título; a regra fica no `.dobra.fechada` de cada app, nunca um respiro por cartão |
 | Dentro do cartão | os vãos da tabela de baixo; nenhuma linha entre as opções |
-| Ícones | 18 px nos títulos de campo, nas linhas que dobram e nas opções; 17–18 px dentro dos botões (todos iguais na fileira); 22 px soltos |
+| Ícones | do conjunto dos oito (`shared/icons/icon-set.js`), de traço 2; 18 px nos títulos de campo, nas linhas que dobram e nas opções; 17–18 px dentro dos botões (todos iguais na fileira); 22 px soltos |
 
 **Os vãos** (de cima para baixo, e do lado). O que está junto é de uma coisa só; o que é outra coisa fica a 18 px:
 
@@ -60,8 +61,8 @@ Cor secundária, cinza, cor do app e borda forte: o token de cada app está em `
 
 **A escala das letras** (cada uma tem o seu papel): 34 título da tela · 23 título do cartão · 22 título da janela ·
 21 nome do app no alto · 20 título de grupo · 19 nome ou valor em destaque de uma linha com figura, nome do app no fim do
-Mais · 17 nome de uma linha do Mais · 16 texto no campo e corpo · 15 botão de ação, linha que dobra, nome da opção, linha
-da lista, contagem · 14 título de campo, botão de escolha · 13.5 frase de baixo da chave · 13 dica de campo, o «3/5» do
+Mais · 17 nome de uma linha do Mais · 16 texto no campo, corpo, nome da opção · 15 botão de ação, linha que dobra, linha
+da lista, contagem · 14 título de campo, botão de escolha, frase do alto do cartão e de baixo do nome da opção · 13.5 linha cinza dentro de uma lista · 13 dica de campo, o «3/5» do
 anel · 12 o «OLÁ, NOME» do alto, a barra de baixo e a marca do Sobre e do Relatório; nada menor (só o número de três
 algarismos dentro de um anel). Peso: 400 corpo e campo, 500 títulos de campo e botões, 600 marcado e nome de opção, 700 títulos de tela e
 cartão.
@@ -104,7 +105,7 @@ resto que sai de propósito (a Tela cheia, a letra à mão, a folha impressa) es
    `git diff -U0 -- apps/<app> | grep -n -E '^\+.*(letter-spacing|flex-direction: *column)'`
 3. **A régua dos oito módulos**: `python3 tools/measures.py <pasta da demonstração> [módulo]` abre as telas e mede o que o navegador desenhou: altura, cantos, borda, letra e ícone dos botões e dos
    campos, a chave, os cartões, os vãos, a fileira de botões, o alinhamento à esquerda, o texto cortado e o link na cor do navegador (azul, e roxo depois de aberto). Com `--where <palavra>`, diz a
-   aba, o cartão e o texto. Com `--same`, compara **o mesmo cartão nos oito**: a letra, a cor, o ícone, os cantos e o fundo que mudam de um módulo para outro. É ela que acha as duas regras certas que dão uma tela errada, o que o CSS sozinho não mostra. Medida nova na tabela daqui entra no `STANDARD` dela.
+   aba, o cartão e o texto. Com `--same`, compara **o mesmo cartão nos oito**: a letra, a cor, o ícone, o traço, os cantos e o fundo que mudam de um módulo para outro; o que sobra de propósito está em `reference/measures.md`, **O que a régua mostra de propósito**. É ela que acha as duas regras certas que dão uma tela errada, o que o CSS sozinho não mostra. Medida nova na tabela daqui entra no `STANDARD` dela.
 4. No teste de tela do app (o arquivo da tela, nunca a bateria inteira), a **régua** de `reference/measures.md`: o
    elemento novo contra a referência do mesmo papel (letra, peso, altura, padding, borda, cantos, vão, ícone) devolve `[]`.
 5. O respiro de cima do cartão é igual ao de baixo (±2 px), medido no mesmo teste.

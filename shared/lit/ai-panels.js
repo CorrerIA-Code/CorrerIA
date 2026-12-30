@@ -78,7 +78,7 @@ export const AiPanels = (Base) =>
                 : nothing}
             </label>`
           : nothing}
-        <div class="ai-actions"><button class="btn outline" ?disabled=${checking} @click=${again}>${icon("rotate-ccw")}${fora ? "Tentar de novo" : "Verificar de novo"}</button></div>
+        <div class="ai-actions"><button class="btn outline" ?disabled=${checking} @click=${again}>${icon("rotate-cw")}${fora ? "Tentar de novo" : "Verificar de novo"}</button></div>
         ${v && !v.ready && !v.fora
           ? html`<div class="steps-box">
               <b>Como configurar</b>
@@ -187,7 +187,7 @@ export const AiPanels = (Base) =>
             </div>`}
         </div></div>
         ${/* o Verificar de novo fora do quadro recuado, no fim do cartão, com a mesma largura e o mesmo lado dos outros botões */ ""}
-        <div class="ai-actions"><button class="btn outline" ?disabled=${this._aiChecking} @click=${() => this._refreshAi()}>${icon("rotate-ccw")}Verificar de novo</button></div>
+        <div class="ai-actions"><button class="btn outline" ?disabled=${this._aiChecking} @click=${() => this._refreshAi()}>${icon("rotate-cw")}Verificar de novo</button></div>
       </div>`;
     }
 
@@ -207,7 +207,7 @@ export const AiPanels = (Base) =>
 
     /** O cartão do que não carregou: a frase e o Tentar de novo. */
     _naoChegou(id, head, texto, deNovoJa) {
-      return html`<div class="panel ${id === "uso-ia" ? "uso-panel " : ""}nao-veio" id=${id}>${head}<p>${texto}</p><button type="button" class="btn outline" @click=${() => { this.requestUpdate(); deNovoJa(); }}>${icon("rotate-ccw")}Tentar de novo</button></div>`;
+      return html`<div class="panel ${id === "uso-ia" ? "uso-panel " : ""}nao-veio" id=${id}>${head}<p>${texto}</p><button type="button" class="btn outline" @click=${() => { this.requestUpdate(); deNovoJa(); }}>${icon("rotate-cw")}Tentar de novo</button></div>`;
     }
 
     _renderUsage() {

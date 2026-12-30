@@ -78,7 +78,6 @@ body.cheia .bt-icone { width: 40px; height: 40px; }
 /* O botão de escolha da família: 500 14px, borda 1.5px; marcado, 600 */
 .chips-tempo .chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; padding: 6px; border-radius: 12px; border-width: 1.5px; font: 500 14px/1.2 var(--font); color: var(--text-2); white-space: nowrap; }
 .chips-tempo .chip.on { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
-.chips-tempo .chip.on > .ic-s { color: inherit; }
 /* Em duas colunas, a última sozinha ocupa a linha toda */
 .chips-tempo:not(.sc-linha, .tres, .quatro, .sete) > .chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .dica { display: block; margin-top: 8px; font-size: 13.5px; color: var(--muted); }

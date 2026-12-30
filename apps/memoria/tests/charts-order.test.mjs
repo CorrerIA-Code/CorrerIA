@@ -105,7 +105,7 @@ describe("1.110.2 Gráficos › Ordem dos cartões (o botão no fim da aba, a ja
   });
   it("a janela: o título, a frase, uma linha por cartão com a alça e a chave Mostrar, sem Subir e Descer", () => {
     const h = render(renderGraficosOrdem(host(), icon)).html;
-    assert.match(h, /<h3 data-ic="grip-vertical">Ordem dos cartões<\/h3>/);
+    assert.match(h, /<h3 data-ic="sliders-horizontal">Ordem dos cartões<\/h3>/);
     assert.match(h, /<p class="sheet-note top">A ordem dos Gráficos e quais cartões aparecem, para todos da casa\.<\/p>/);
     assert.match(h, /<ol class="now-cards">/);
     assert.deepEqual(linhas(host()), TODOS);

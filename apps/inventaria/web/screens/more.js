@@ -17,7 +17,7 @@ export function viewMenu() {
   const rows = [
     itensOn() && mainTab() !== "itens" && ["#/itens", "package", "Itens", "Os itens da casa, com a busca e os filtros."],
     itensOn() && ["#/comodos", "rooms", "Cômodos", "Os cômodos e o que há em cada um."], // sempre no Mais
-    bensOn() && mainTab() !== "bens" && ["#/bens", "home", "Bens", "Casa, terreno, carro: o que fica fora de casa."],
+    bensOn() && mainTab() !== "bens" && ["#/bens", "car", "Bens", "Casa, terreno, carro: o que fica fora de casa."],
     consOn() && mainTab() !== "cons" && ["#/consumiveis", "drop", "Consumíveis", "Sabão, café, pilhas: o que se gasta."],
     consOn() && ["#/amados", "heart", "Gostos", "O que vocês amam e o que odeiam: consumíveis, marcas e produtos."],
     ["#/vendas", "tag", "Vendas", "O que está à venda e o que já foi vendido."], // A linha diz o que é a tela, não quantos

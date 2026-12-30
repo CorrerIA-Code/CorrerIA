@@ -79,7 +79,7 @@ const ICONE_FOLHA = [[/^Apagar/, 'trash'], [/^Restaurar|^Versões/, 'archive-res
   [/^Confirmar/, 'check'], [/fatura|^Pagar/, 'card'], [/saldo/i, 'wallet'], [/categoria/, 'tag'], [/banco/i, 'bank'],
   [/oportunidade/i, 'target'], [/milhas/i, 'plane'], [/benefício/i, 'gift'], [/^Aplicar/, 'plus'], [/^Transferir/, 'swap'],
   [/^Horizonte/, 'trend'], [/^Período/, 'calendar'], [/^Adicionar/, 'plus'], [/^Revisar|^Conferir/, 'list-checks'],
-  [/remetente|E-mail|@/, 'mail'], [/fix[oa]/, 'repeat'], [/senha/i, 'lock'], [/^Bens/, 'sofa'], [/investimento|Aporte|aporte/, 'trend'],
+  [/remetente|E-mail|@/, 'mail'], [/fix[oa]/, 'repeat'], [/senha/i, 'lock'], [/^Bens/, 'car'], [/investimento|Aporte|aporte/, 'trend'],
   [/recebimento|Recebimento/, 'plus'], [/despesa|Despesa|parcela/, 'minus'], [/plano anual/, 'percent']];
 // e a janela de uma caixa de seleção (select-sheet.js), com o ícone do que se escolhe (sem um, o do título da caixa)
 const ICONE_CAIXA = { 'lf-vinc': 'receipt', categoria: 'tag', contasel: 'bank', existente: 'trend', 'iae-tipo': 'layers', 'iae-idx': 'percent',
@@ -93,11 +93,11 @@ if (window.__selectSheet) window.__selectSheet.icon = sel => {
 const ICONE_CAMPO = [[/^opções/i, 'toggle-right'], [/^garantia/i, 'clock'], [/^juros/i, 'percent'], [/^código do boleto/i, 'scan'], [/devolveu/i, 'rotate-ccw'], [/^cor\b/i, 'palette'], [/^repetir|^a cada/i, 'repeat'], [/^o que se junta/i, 'plane'], [/^pede$/i, 'target'], [/^você tem$/i, 'check'], [/^nível do cartão/i, 'card'], [/^lançar todos/i, 'bank'], [/^no correria/i, 'chart-column'], [/^nível|^próximo nível/i, 'gift'], [/^descont|^imposto de renda/i, 'percent'], [/como pagou|onde entrou|de onde sai|^no caixa/i, 'wallet'], [/^situação/i, 'check'],
   [/^liquidez/i, 'clock'], [/^vale para/i, 'mail'], [/^(valor|aplicado) em/i, 'calendar'], [/^o que fazer/i, 'list-checks'], [/fim de semana/i, 'calendar'],
   [/^atalhos/i, 'zap'], [/ganha/i, 'gift'], [/investi/i, 'trend'], [/de onde v/i, 'bank'], [/a partir de|vale até/i, 'calendar'],
-  [/^renova/i, 'repeat'], [/^imagens/i, 'image'], [/^como\b(?!\s+(é|pagou))/i, 'blocks'], [/^fotos/i, 'image'], [/^o que é/i, 'info'], [/senha/i, 'lock'], [/milhas/i, 'plane'], [/taxa|%|índice/i, 'percent'], [/página|endereço|link|^site/i, 'external-link'],
+  [/^renova/i, 'repeat'], [/^imagens/i, 'image'], [/^como\b(?!\s+(é|pagou))/i, 'blocks'], [/^fotos/i, 'image'], [/^o que é/i, 'info'], [/senha/i, 'key'], [/milhas/i, 'plane'], [/taxa|%|índice/i, 'percent'], [/página|endereço|link|^site/i, 'external-link'],
   [/cole|mensagem/i, 'clipboard-paste'], [/valor|quanto|r\$|rendimento|cobrança|saldo|limite|preço|moeda/i, 'wallet'],
   [/meses|anos|data|vence|venc|fecha|dia\b|quando|período/i, 'calendar'], [/hor[aá]/i, 'clock'], [/banco|conta\b/i, 'bank'],
   [/cartão|cartões|fatura/i, 'card'], [/fixo|repet|parcela|assinatura/i, 'repeat'], [/de quem|pessoa|titular|quem/i, 'user'],
-  [/categoria/i, 'tag'], [/tipo|grupo/i, 'blocks'], [/caminho/i, 'smartphone'], [/e-mail|remetente/i, 'mail'], [/nível/i, 'gift']];
+  [/categoria/i, 'tag'], [/tipo|grupo/i, 'layers'], [/caminho/i, 'smartphone'], [/e-mail|remetente/i, 'mail'], [/nível/i, 'gift']];
 export const iconeCampo = t => (ICONE_CAMPO.find(([re]) => re.test(String(t || ''))) || [0, 'edit'])[1];
 export function iconesCampos(raiz) {
   // E o dos campos lado a lado (Fecha dia e Vence dia, Saldo e Nível, Para quem e Limite)

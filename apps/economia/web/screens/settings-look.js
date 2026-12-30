@@ -5,7 +5,8 @@ import { $ } from "../core/boot.js";
 import { gravaCor } from "../core/navigation.js";
 import { D, DIAS, INTERESSES, NUNCA, PETS, RESTR, ROTULO_TAG, cap, descrevePets, estado, petsTotal, ui } from "../core/state.js";
 import { aplicaCor, aplicaTema, corAtual, corDiaOn, salvarUI, setDiaDaCor } from "../core/theme.js";
-import { desenhar, html, pedacos, svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, pedacos } from "../shared/lit.js";
 import { PALETA, numeroDoDia } from "../shared/palette.js";
 import { pintaIA } from "./ai-settings.js";
 import { pintaSyncUI } from "./home-assistant-lists.js";
@@ -42,7 +43,7 @@ export function pintaPerfil(){
   picks('pRestr', RESTR.map(function(r){ return {id:r.id, nome:r.nome, ic:IC_TAG[r.id]}; }), p.restricoes);
   picks('pInt', INTERESSES.map(function(t){ return {id:t, nome:cap(ROTULO_TAG[t]), ic:IC_TAG[t]}; }), p.interesses);
   picks('pNunca', NUNCA.map(function(t){ return {id:t, nome:cap(ROTULO_TAG[t]), ic:IC_TAG[t]}; }), p.nunca);
-  desenhar(pedacos(p.nunca_produtos.map(function(t){ return html`<button type="button" class="nunca-t" data-termo="${t}" aria-label="Voltar a mostrar ${t}"><span>${t}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`; })), $('pNuncaProd'));
+  desenhar(pedacos(p.nunca_produtos.map(function(t){ return html`<button type="button" class="nunca-t" data-termo="${t}" aria-label="Voltar a mostrar ${t}"><span>${t}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`; })), $('pNuncaProd'));
   picks('dMercado', DIAS.map(function(d){ return {id:d.id, nome:d.n}; }), r.mercado);
   picks('dFarmacia', DIAS.map(function(d){ return {id:d.id, nome:d.n}; }), r.farmacia);
   pintaPrazo('estoque');
@@ -70,9 +71,9 @@ $('corDia').addEventListener('change', function(){
 });
 function pintaTema(){
   var atual = ui.tema || 'auto';
-  var ic = {auto:svg`<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>`,
-    claro:svg`<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`,
-    escuro:svg`<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>`};
+  var ic = {auto:desenhoSvg(icons.SMARTPHONE),
+    claro:desenhoSvg(icons.SUN),
+    escuro:desenhoSvg(icons.MOON)};
   desenhar(pedacos([['auto', 'Sistema'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(function(t){
     return html`<button type="button" role="radio" data-v="${t[0]}" aria-checked="${atual === t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic[t[0]]}</svg><span>${t[1]}</span></button>`;
   })), $('tema'));

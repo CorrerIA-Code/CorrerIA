@@ -13,7 +13,8 @@ import { D, G, MODO, NENHUMA, SETORES, estado, gravarLocal, lerLocal, ui } from 
 import { dataBR, diasAte, hojeSP, norm, utc } from "../helpers/format.js";
 import { setorDe } from "../helpers/price-math.js";
 import { irNoHA } from "../shared/go-to-panel.js";
-import { attrs, desenhar, emTexto, html, juntar, keyedRow, keyedRows, nothing, pedacos, svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { attrs, desenhar, desenhoSvg, emTexto, html, juntar, keyedRow, keyedRows, nothing, pedacos } from "../shared/lit.js";
 import { dobraTxt, temTudo } from "./ai-memory.js";
 import { chipGratis, gratisDe, linhaGratis } from "./benefits.js";
 import { itemDaLista } from "./chat.js";
@@ -196,13 +197,13 @@ export function pintaReposicao(){
   desenhar(pedacos(vez.map(function(r){
     return html`<li class="rep-vez">${repAgoraLinha('', repFotoDe(r, fotos), r.nome, repAgoraTxt(r))}${linhaGratis(r.nome)}<div
       class="row-form">${botaoPorSel({'data-rep-por':r.id}, naListaSel(r.nome))}<button
-      type="button" class="ghost big" data-rep-tenho="${r.id}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Já tenho</button></div></li>`;
+      type="button" class="ghost big" data-rep-tenho="${r.id}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>Já tenho</button></div></li>`;
   })), $('repAgoraLista'));
   $('repAgoraTodos').hidden = vez.filter(function(r){ return !naListaSel(r.nome); }).length < 2;
   pintaInvAgora(vez); pintaConta();
 }
 // ----- O Pôr na lista dos dois cartões do Agora vai para a lista aberta na tela -----
-var IC_POR = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`, IC_TIRA = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>`;
+var IC_POR = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`, IC_TIRA = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>`;
 // De contorno também no Pôr na lista, como o Já tenho; o verde é do botão principal de um cartão, e aqui cada linha tem o seu
 function botaoPorSel(attr, na){
   return html`<button type="button" class="ghost big" ${attrs(attr)} aria-pressed="${na}">${na ? html`${IC_TIRA}Tirar da lista` : html`${IC_POR}Pôr na lista`}</button>`;
@@ -307,7 +308,7 @@ function repGrupo(r, como){
   return d <= 0 ? ['hora', 'Hora de repor'] : d <= 7 ? ['semana', 'Nesta semana'] : d <= 31 ? ['mes', 'Neste mês'] : ['depois', 'Mais tarde'];
 }
 // O ícone de cada grupo (eram todos o da tela)
-var REP_IC = {mercados:IC_PICK.mercados, farmacias:IC_PICK.farmacias, petshops:IC_PICK.petshops, outros:'tag', hora:'clock', semana:IC_PICK.cal, mes:IC_PICK.cal, depois:IC_PICK.cal, voce:svg`<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>`, cronologia:IC_PICK.farmacias, inventario:svg`<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>`};
+var REP_IC = {mercados:IC_PICK.mercados, farmacias:IC_PICK.farmacias, petshops:IC_PICK.petshops, outros:'tag', hora:'clock', semana:IC_PICK.cal, mes:IC_PICK.cal, depois:IC_PICK.cal, voce:desenhoSvg(icons.USER), cronologia:IC_PICK.farmacias, inventario:desenhoSvg(icons.BOX)};
 var REP_ORDEM = {mercados:1, farmacias:2, petshops:3, outros:9, hora:1, semana:2, mes:3, depois:4, voce:1, cronologia:2, inventario:3};
 function pintaRepAgrupar(){
   var el = $('repAgrupar'), cur = repAgrupar(), shut = altoFechado('repAgruparFechado'), nome = REP_AGRUPAR.filter(function(o){ return o[0] === cur; })[0][1];
@@ -320,8 +321,8 @@ function pintaRepAgrupar(){
 // Na linha, fora do toque que abre o Editar, um dia a menos e um a mais no A cada (o item passa a contar em dias; nunca menos de 1 nem mais de 365);
 // a linha muda na hora e o app grava uma vez, 900 ms depois do último toque, com o Desfazer. Com menos de 380 px, os dois viram o ⋯, que abre a
 // janela com o − e o + grandes
-var IC_DIA = {menos:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>`, mais:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
-  tres:html`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>`};
+var IC_DIA = {menos:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>`, mais:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`,
+  tres:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ELLIPSIS)}</svg>`};
 function repDiasCal(r){ return Math.round((utc(repProxima(r)) - utc(repDesde(r))) / 86400000); }  // o A cada em dias (os meses pelo calendário, como o repor_dias do servidor)
 function repBotoes(r, grande){
   var d = repDiasCal(r), nm = r.nome;

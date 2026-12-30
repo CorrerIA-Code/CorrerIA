@@ -102,7 +102,7 @@ async def main():
                     if nome == "Falar":
                         await pg.wait_for_timeout(500)
                         d = await pg.evaluate("[...document.querySelectorAll('#vozPronto path')].map((x) => x.getAttribute('d')).join()")
-                        check(d == "M5 12.5l4.5 4.5L19 7.5", f"{tag} Falar: o Pronto com o ícone de certo ({d})")
+                        check(d == "M20 6 9 17l-5-5", f"{tag} Falar: o Pronto com o ícone de certo ({d})")
                     m = await pg.evaluate(MEDE)
                     check(17 <= m["alto"] <= 20 and 17 <= m["pe"] <= 19, f"{tag} {nome}: 18 px em cima e embaixo ({m['alto']} e {m['pe']})")
                     check(m["titulo"] == ["22px", "600", True] and m["ic"] == 32, f"{tag} {nome}: o título das janelas ({m['titulo']}, ícone {m['ic']})")

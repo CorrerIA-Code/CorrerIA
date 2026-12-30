@@ -274,7 +274,7 @@ export function montarVerHoras() {
     <div class="cx-resumo hr-nums">${nums}</div>
     ${linhas.length ? '' : html`<p class="nota">Nenhuma hora lançada em ${nomeMesH(ym)}.</p>`}
     ${linhas.length || folgas.length ? html`<div class="hv-lista">${[...linhas, ...folgas].sort((x, y) => String(y.data).localeCompare(String(x.data))).map(x => x.folga
-      ? html`<div class="op"><span class="op-ic neutro">${ic('coffee')}</span><span class="op-t"><b>${diaLongoH(x.data)}</b><span>Não trabalhei</span></span><button class="btn peq" data-a="horas-folga-tirar" data-v="${x.data}" aria-label="Desfazer: ${diaCurtoH(x.data)}">${ic('back', 'ic-s')}Desfazer</button></div>`
+      ? html`<div class="op"><span class="op-ic neutro">${ic('coffee')}</span><span class="op-t"><b>${diaLongoH(x.data)}</b><span>Não trabalhei</span></span><button class="btn peq" data-a="horas-folga-tirar" data-v="${x.data}" aria-label="Desfazer: ${diaCurtoH(x.data)}">${ic('undo-2', 'ic-s')}Desfazer</button></div>`
       : html`<button class="op" data-a="horas-editar" data-id="${x.id}"><span class="op-ic ok">${ic('clock')}</span>
       <span class="op-t"><b>${diaLongoH(x.data)}</b>${x.obs ? html`<span>${x.obs}</span>` : ''}</span><span class="op-n ent">${horasTxt(x.horas)} h</span>${ic('chev', 'chev')}</button>`)}</div>` : ''}`;
   return { titulo: `Horas de ${nomeMesH(ym)}`, icone: 'clock', corpo,

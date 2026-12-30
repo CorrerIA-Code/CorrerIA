@@ -380,7 +380,7 @@ describe("os alertas da Defesa Civil no app", () => {
       useAddresses({ civil_defense_alerts: "https://novo.mdr.gov.br/alertas" });
       tempo.alertsUrl = "";
       await tick(at(10));
-      assert.ok(asked.includes("https://novo.mdr.gov.br/alertas"));
+      assert.ok(asked.some((url) => url === "https://novo.mdr.gov.br/alertas"));
     } finally {
       useAddresses(addresses.data);
     }

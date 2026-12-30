@@ -41,7 +41,7 @@ export const cardsStyles = css`
   .mais-ic .i {
     width: 21px;
     height: 21px;
-    stroke-width: 1.9;
+    stroke-width: 2;
   }
   .panel.dobra.fechada > .mais-head {
     padding-bottom: 16px;
@@ -110,7 +110,7 @@ export const cardsStyles = css`
   }
   .row .label {
     font-size: 16px;
-    font-weight: 500;
+    font-weight: 600;
   }
   .row .tile {
     width: 40px;
@@ -257,7 +257,7 @@ export const cardsStyles = css`
   .opts .ot b {
     display: block;
     font-weight: 600;
-    font-size: 15px;
+    font-size: 16px;
   }
   /* O formato do Exportar com o ícone pequeno antes do nome, e a frase embaixo dele */
   .opts .ot b:has(> .lbl-ic) {

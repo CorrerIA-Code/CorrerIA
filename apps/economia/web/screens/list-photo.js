@@ -5,7 +5,8 @@ import { setVozRec, vozRec } from "../components/voice.js";
 import { $, arr } from "../core/boot.js";
 import { MODO, estado } from "../core/state.js";
 import { norm } from "../helpers/format.js";
-import { desenhar, html, live, nothing, pedacos, travar, valorVivo } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, live, nothing, pedacos, travar, valorVivo } from "../shared/lit.js";
 import { HIST_ABERTO, pintaHist, setHIST_ABERTO } from "./history.js";
 import { casaDe } from "./settings-extras.js";
 import { VOZ_CASA, pararFala, pintaGrav } from "./speak.js";
@@ -15,7 +16,7 @@ import { VOZ_CASA, pararFala, pintaGrav } from "./speak.js";
 // Escolher fotos junta quantas fotos quiser (até 8); a IA só lê ao tocar em Digitalizar com IA
 export var fotosSel = [], leituraT = null, MAX_FOTOS = 8;
 export function setLeituraT(v) { return (leituraT = v); }
-export var ICO_MAIS = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+export var ICO_MAIS = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`;
 /* O Colar mensagem, o Histórico e o Código de barras abrem e fecham no mesmo toque, com o quadrinho marcado enquanto aberto (aria-expanded); abrir
    um fecha os outros (e a caixa das fotos). O Voltar do celular fecha só a caixa aberta (o popstate da janela). O Escolher fotos e o Falar saem da
    janela (a câmera, os arquivos, a janela Falar) e ficam como eram. E a caixa não tem mais o Fechar: o Novo item abre sempre com tudo fechado

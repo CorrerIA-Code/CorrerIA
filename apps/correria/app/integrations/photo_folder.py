@@ -17,6 +17,11 @@ MAX_FILES, MAX_DEPTH = 20_000, 5
 FRESH = 5 * 60  # a lista vale este tempo: a Tela cheia pergunta a cada 20 segundos
 
 
+def _no_link(path, flags):
+    """Abre sem seguir um atalho e sem parar num cano: os dois se põem na pasta depois que ela foi lida."""
+    return os.open(path, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+
+
 class PhotoFolder:
     def __init__(self, media, log=print, clock=time.time):
         self.root, self.log, self.clock = os.path.join(media, *FOLDER.split("/")), log, clock
@@ -92,7 +97,7 @@ class PhotoFolder:
         if not path or not self._is_inside(path):
             return None
         try:
-            with open(os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)), "rb") as f:
+            with open(path, "rb", opener=_no_link) as f:
                 if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
                     return None
                 data = f.read(MAX_PHOTO + 1)

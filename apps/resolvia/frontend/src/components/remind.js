@@ -46,7 +46,7 @@ export const LembrarMixin = (Base) =>
           ${todos === undefined
             ? html`<p class="field-hint">Procurando as pessoas da casa…</p>`
             : todos === null
-              ? html`<p class="field-hint">Não consegui ver as pessoas da casa.</p><button type="button" class="btn outline" @click=${() => ((this._alertPeople = undefined), this._loadAlertPeople())}>${icon("rotate-ccw")}Tentar de novo</button>`
+              ? html`<p class="field-hint">Não consegui ver as pessoas da casa.</p><button type="button" class="btn outline" @click=${() => ((this._alertPeople = undefined), this._loadAlertPeople())}>${icon("rotate-cw")}Tentar de novo</button>`
               : com.length
                 ? html`<div class="who-grid" role="group" aria-label="Quem recebe o lembrete">${com.map(
                     (p) => html`<button type="button" class="who-btn" style=${this._pessoaCor(p.name)} ?disabled=${!!f.indo} @click=${() => this._lembra(p)}><span class="who-av">${f.indo === p.id ? icon("loader-circle", "spin") : p.name.trim().charAt(0).toUpperCase()}</span><b>${p.name}</b></button>`

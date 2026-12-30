@@ -256,7 +256,7 @@ export const windowsStyles = css`
   .opts .ot span {
     display: block;
     margin-top: 2px;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.4;
     color: var(--rv-muted);
   }

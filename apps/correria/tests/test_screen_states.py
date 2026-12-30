@@ -2074,7 +2074,7 @@ class Rondas(Base):
         self.pg.click('.mais-menu [data-a="tela-rondas"]')
         self.pg.wait_for_selector("#ronda-casa")
         pe = """id => { const l = document.querySelector('#ronda-' + id + ' .ronda-av'), s = l.querySelector('.sw');
-            return [l.querySelector('b').innerText.trim(), l.querySelector('span:not(.sw)').innerText.trim(), s.getAttribute('aria-label'), l.querySelector('svg').innerHTML.includes('M6 8a6 6 0 0 1 12 0')]; }"""
+            return [l.querySelector('b').innerText.trim(), l.querySelector('span:not(.sw)').innerText.trim(), s.getAttribute('aria-label'), l.querySelector('svg').innerHTML.includes('M10.268 21')]; }"""
         self.assertEqual(self.pg.evaluate(pe, "casa"), ["Lembrar de cada cômodo", "Avisa quando passa do prazo.", "Lembrar de cada cômodo", True])
         self.assertEqual(self.pg.evaluate(pe, "compras"), ["Lembrar desta ronda", "Avisa quando passa do prazo.", "Lembrar desta ronda", True])
 

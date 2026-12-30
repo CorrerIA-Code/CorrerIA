@@ -107,6 +107,7 @@
 /* Atalho no celular: os passos e o caminho com o Copiar ao lado */
 .passos { margin: 0 0 14px; padding-left: 20px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
 .passos li + li { margin-top: 4px; }
+.passos b { color: var(--text); font-weight: 600; }
 /* Falar › Como configurar (sem fala para texto) e, no Uso da IA, onde ver o consumo de cada IA em uso */
 .passos-box { margin-top: 14px; }
 .passos-box > b { display: block; margin-bottom: 6px; }

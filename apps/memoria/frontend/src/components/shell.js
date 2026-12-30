@@ -46,7 +46,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     return html`<aside class="side" aria-label="Navegação">
       <div class="side-alto">${this._marca("side-brand", this._ladoCurto)}${this._dobraLado()}</div>
       <div class="side-nav">
-        ${item("now", "", "Agora", "clock-3", this._openNow())} ${item("search", "/buscar", "Folhas", "file-text")}
+        ${item("now", "", "Agora", "clock", this._openNow())} ${item("search", "/buscar", "Folhas", "file-text")}
         ${item("shelf", "/blocos", "Blocos", "library")}
         ${item("graficos", "/graficos", "Gráficos", "chart-column")}
         ${item("relatorio", "/relatorio", "Relatório", "clipboard-list")}
@@ -88,7 +88,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     return html`
       <nav>
         <div class="tabs">
-          ${tab(["now"], "", "Agora", "clock-3", this._openNow())} ${tab(["search"], "/buscar", "Folhas", "file-text")}
+          ${tab(["now"], "", "Agora", "clock", this._openNow())} ${tab(["search"], "/buscar", "Folhas", "file-text")}
           <button class="tab fab" @click=${() => this._addHere(view)} aria-label=${this._addRotulo(view)} title=${this._addLabel(view)}>
             <span class="pill">${icon("plus")}</span>
           </button>

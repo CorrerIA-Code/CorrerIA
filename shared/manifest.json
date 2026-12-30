@@ -89,6 +89,16 @@
    "inventaria": "app/tables",
    "odisseia": "app/tables",
    "memoria": "rootfs/app/tables"
+  },
+  "icons": {
+   "correria": "web/shared",
+   "gerencia": "web/shared",
+   "odisseia": "web/shared",
+   "economia": "web/shared",
+   "inventaria": "web/shared",
+   "resolvia": "frontend/src/shared",
+   "cronologia": "frontend/src/shared",
+   "memoria": "frontend/src/shared"
   }
  },
  "files": {
@@ -1782,6 +1792,18 @@
    ],
    "service-errors.json": [
     "correria"
+   ]
+  },
+  "icons": {
+   "icon-set.js": [
+    "correria",
+    "gerencia",
+    "odisseia",
+    "economia",
+    "inventaria",
+    "resolvia",
+    "cronologia",
+    "memoria"
    ]
   }
  }

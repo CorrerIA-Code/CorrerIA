@@ -305,7 +305,7 @@ export const EditPage = (Base) => class extends Base {
           </div>`
         : nothing}
       <div class="field page-opts" data-vazio="Adicionar link, Copiar texto, Versões, ${WIFI_DA_VISITA}${this._temFazer(page) ? ", O que fazer" : ""}${this._temCompras(page) ? ", Lista de compras" : ""}${marcados ? ", Limpar marcados" : ""}">
-        <span class="flabel">${icon("sliders-horizontal", "lbl-ic")}Opções</span>
+        <span class="flabel">${icon("toggle-right", "lbl-ic")}Opções</span>
         <div class="opt-rows">
           ${/* O nome e, embaixo, o que faz */ ""}
           <button class="menu-row op-dica" @click=${() => this._openLinkSheet(page.id)}>${icon("link")}<span class="op-txt"><b>Adicionar link</b><small>Põe no fim da folha um site que abre num toque.</small></span></button>

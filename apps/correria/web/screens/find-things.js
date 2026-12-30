@@ -92,7 +92,7 @@ export const encComodos = () => { delete FALTOU.enc_comodos; render(); return pe
 export function guardarCorpo() {
   const G = S.encG;
   return html`<div class="campo">${rotulo('f-enc-nome', 'tag', 'Nome')}<input id="f-enc-nome" class="inp" type="text" data-f="enc-nome" .value=${valorVivo(S.form['enc-nome'] || '')} maxlength="120" autocomplete="off"></div>
-      <div class="campo" id="enc-comodos">${tituloLinha('casa', 'Cômodo')}${FALTOU.enc_comodos ? deNovo('enc_comodos') : !G.comodos ? html`<p class="vazio">Abrindo…</p>` : !G.comodos.length ? html`<p class="vazio">Nenhum cômodo no InventarIA.</p>`
+      <div class="campo" id="enc-comodos">${tituloLinha('door-open', 'Cômodo')}${FALTOU.enc_comodos ? deNovo('enc_comodos') : !G.comodos ? html`<p class="vazio">Abrindo…</p>` : !G.comodos.length ? html`<p class="vazio">Nenhum cômodo no InventarIA.</p>`
       : html`<div class="chips-tempo" role="radiogroup" aria-label="Cômodo">${G.comodos.map(c => html`<button role="radio" aria-checked="${G.comodo === c.id}" class="chip${G.comodo === c.id ? ' on' : ''}" data-a="enc-comodo" data-v="${c.id}">${ic(c.id === 'Consumíveis' ? 'refresh' : 'casa', 'ic-s')}${c.nome}</button>`)}</div>`}</div>
       <div class="jn-pe"><div class="dados-acoes dois"><button class="btn out" data-a="janela-fechar">${ic('x', 'ic-s')}Agora não</button><button class="btn pri" data-a="enc-guardar-ok" ?disabled=${G.indo}>${ic('check', 'ic-s')}${G.indo ? 'Guardando…' : 'Guardar'}</button></div></div>`;
 }

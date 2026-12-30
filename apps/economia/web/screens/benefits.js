@@ -8,7 +8,8 @@ import { acompanha } from "../core/save.js";
 import { ASS, D, G, LOJA, MKT, MODO, estado } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { ICO_ABRIR, IC_LEVAR, IC_REMEDIO, abreLink } from "../helpers/price-math.js";
-import { desenhar, emTexto, html, live, nothing, pedacos, svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, emTexto, html, live, nothing, pedacos } from "../shared/lit.js";
 import { chaveLoja, host, pintaLojas } from "./stores.js";
 
 // O clube de cada rede, com o preço de membro na loja ou no app: da tabela do servidor (o official_tables.py) ou, sem ele, da que veio com o módulo. Os outros vêm
@@ -21,7 +22,7 @@ function clubeDe(c, l){
   if (clube) return clube.nome || null;
   return arr(c.contas).some(function(a){ return a.rede === l.rede; }) || arr(l.fontes).indexOf('Clube') >= 0 ? 'tem' : '';
 }
-export var SVG_CLUBE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>`;
+export var SVG_CLUBE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TICKET)}</svg>`;
 export function clubeHtml(c, l){
   if (!/^(farmacias|mercados|petshops)$/.test(c.id)) return '';
   var k = clubeDe(c, l), socio = estado.clubes.indexOf(l.rede) >= 0, rb = CLUBES_BEN[chaveLoja(G[l.rede].nome)];
@@ -34,7 +35,7 @@ export function clubeHtml(c, l){
   return html`<button type="button" class="ghost big ic-btn loja-btn clube" data-clube="${l.rede}" aria-pressed="${socio}" aria-label="${rot + ': ' + G[l.rede].nome}" title="${rot}">${
     caixinha(socio)}Sou do clube</button>`;
 }
-function caixinha(on){ return html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/>${on ? svg`<path d="M8 12.5l3 3 5.5-6"/>` : ''}</svg>`; }
+function caixinha(on){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}${on ? desenhoSvg(icons.CHECK) : ''}</svg>`; }
 // Nas lojas online, a assinatura com frete grátis (Prime, Meli+, Clube iFood) é o Sou do clube da linha, como nas outras
 export function assinaturaHtml(nome){
   var n = norm(nome || ''), m = MKT.filter(function(x){ return n.indexOf(norm(x.nome)) === 0; })[0], a = m && ASS.filter(function(x){ return x.loja === m.id; })[0];
@@ -50,7 +51,7 @@ export var BUSCAS_SITE = {};
 export function setBUSCAS_SITE(v) { return (BUSCAS_SITE = v); }  // {loja: a busca do site, com {} no lugar das palavras}, das lojas em que ela funcionou no teste
 export var AMADOS = {};
 export function setAMADOS(v) { return (AMADOS = v); }  // {produto: {nome, porque?, redes}}, os amados do InventarIA (o servidor diz quais lojas têm o amado)
-export var ICO_AMADO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.8 1.2 5.4 3.1 1.6-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
+export var ICO_AMADO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.HEART)}</svg>`;
 // o coração com o porquê e, com preço, a conta do amado contra o mais barato do item (os preços do mesmo tamanho): o que está na lista oficial do
 // programa (o farmacia_popular.py: pelo código de barras ou pelo nome com a dose). A etiqueta vai no item, na Reposição e na oferta; a janela diz o
 // que levar

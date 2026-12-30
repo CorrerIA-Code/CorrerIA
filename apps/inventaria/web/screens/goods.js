@@ -37,7 +37,7 @@ export function viewBens() { // com bens, adicionar é o + de baixo (ou o Adicio
       ${topo}
       ${como ? cheios.map(([name, its, cls]) => grupoHtml("bens-fechados", name, name, como === "garantia" ? "calendar" : { "Imóveis": "home", "Veículos": "car" }[name] || "gem",
       html`${plural(its.length, "bem", "bens")}<b>${moneyR(its.reduce((t, i) => t + vl(i), 0))}</b>`, linhas(its), cls || ""))
-      : grupoHtml("bens-fechados", "-", "Bens", "home", html`${plural(D.bensItems.length, "bem", "bens")}<b>${moneyR(D.bensItems.reduce((t, i) => t + vl(i), 0))}</b>`, linhas(D.bensItems.toSorted(porValor)))}
+      : grupoHtml("bens-fechados", "-", "Bens", "car", html`${plural(D.bensItems.length, "bem", "bens")}<b>${moneyR(D.bensItems.reduce((t, i) => t + vl(i), 0))}</b>`, linhas(D.bensItems.toSorted(porValor)))}
       ${sel ? selBarra(n, plural(n, "bem", "bens")) : ""}
     </div>`;
 }

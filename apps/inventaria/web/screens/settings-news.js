@@ -87,7 +87,7 @@ export function moreNewsOptions() {
       ${on && every ? html`<li class="sub"><div class="sub-box aviso-quando">
           ${horaHtml("news-hora", S.settings.news_hora || "10:00")}
           ${cadaHtml("news-every")}</div></li>
-        <li class=${aviso ? 'tem-sub' : nothing}><div class="ot"><b id="news-aviso-h">${oti("send")}Avisar no celular</b><span>Quando a IA acha uma novidade.</span></div>
+        <li class=${aviso ? 'tem-sub' : nothing}><div class="ot"><b id="news-aviso-h">${oti("bell")}Avisar no celular</b><span>Quando a IA acha uma novidade.</span></div>
           <div class="oa">${switchHtml("news-aviso", aviso, "news-aviso-h")}</div></li>
         ${aviso ? html`<li class="sub"><div class="sub-box aviso-quem" data-slot="news-quem" ${renderInto(quemRecebe())}></div></li>` : ""}` : ""}
       </ul>
@@ -129,7 +129,7 @@ export function quemRecebe(tipo = "news") {
     h = juntar(h, sem.length ? html`<p class="help">Sem celular para ${joinE(sem)}: ${daCasa().comoLigar}</p>` : '');
   }
   const why = newsTestWhy();
-  return html`<div class="field"><span class="lbl" id="${lid}">${oti("user")}Quem recebe</span>${h}</div><button type="button" class="btn block aviso-testar" data-act="${tipo}-notify-test" ?disabled=${why}>${ic("send")}Testar no meu celular</button>${why ? html`<p class="help">${why}</p>` : ""}`;
+  return html`<div class="field"><span class="lbl" id="${lid}">${oti("users")}Quem recebe</span>${h}</div><button type="button" class="btn block aviso-testar" data-act="${tipo}-notify-test" ?disabled=${why}>${ic("send")}Testar no meu celular</button>${why ? html`<p class="help">${why}</p>` : ""}`;
 }
 export async function saveNews(patch, msg) {
   try {

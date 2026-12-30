@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import unittest.mock as mock
 
-from tests import base  # noqa: F401  (o caminho do servidor)
+import tests.base  # noqa: F401  (põe a pasta do app no caminho)
 from tests.photo_samples import PLACE, jpeg, png, webp
 from integrations import photo_album, photo_folder
 

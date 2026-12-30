@@ -193,7 +193,7 @@ export function viewReport() {
         ${kpiCard("wallet", nb ? "Na casa" : "Patrimônio", moneyR(D.houseTotal))}
         ${kpiCard("package", "Itens", int(D.houseCount))}
         ${kpiCard("rooms", "Cômodos", int(D.rooms.length))}
-        ${nb ? kpiCard("home", "Bens", moneyR(D.bensTotal)) : ""}
+        ${nb ? kpiCard("car", "Bens", moneyR(D.bensTotal)) : ""}
         ${nc ? kpiCard("drop", "Consumíveis", int(D.consItems.length)) : ""}
       </div>`,
     ...charts,

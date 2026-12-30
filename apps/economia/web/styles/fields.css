@@ -19,7 +19,7 @@ li.deal.achada,li.item.achada{animation:achada 2.2s ease-out}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
 .sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .sec-head h2{font-family:var(--font-display);font-stretch:80%;font-weight:750;letter-spacing:.01em;text-wrap:balance}
-h3{font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)} /* O título pequeno com a medida do .jn-tit, sem maiúsculas */
+h3{font-size:14px;font-weight:500;line-height:1.3;color:var(--ink-2)} /* O título pequeno com a medida do .jn-tit, sem maiúsculas */
 .sec-meta{font-size:13.5px;color:var(--muted)}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--bg);color:var(--muted);white-space:nowrap}
 .chip.real{background:var(--accent-soft);color:var(--accent-text)}
@@ -30,7 +30,7 @@ h3{font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)} /* O títu
 /* campos */
 .field{font:inherit;line-height:1.4;color:var(--ink);background:var(--bg);border:1.5px solid var(--field-line);border-radius:var(--r-ctl);padding:12px 14px;min-width:0} /* Borda 1.5 px na cor forte, cantos 12, 12px 14px, 16px/1.4 */
 /* a caixa de seleção fechada igual aos outros campos, com a seta do app (abre pelo select-sheet.js, nunca a janela do celular) */
-select.field{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+select.field{appearance:none;-webkit-appearance:none;padding-right:42px;text-overflow:ellipsis;background-image:var(--sel-arrow);background-position:right 14px center;background-size:18px;background-repeat:no-repeat}
 /* sugestões no visual do app, logo abaixo do campo (no lugar do <datalist>) */
 .sug-box{display:flex;flex-direction:column;margin-top:-4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .sug-op{font:inherit;font-size:15px;text-align:left;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);padding:11px 12px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -157,9 +157,8 @@ input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2
 .aviso-quem .row-form{margin-top:18px}
 /* Como os do CorrerIA e as escolhas das janelas (o .seg.escolhas): a borda à vista, sem o fundo preto, o ícone na cor do app, a marcada cheia na cor
    do app e sem o ✓ escrito */
-.pick{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--altura);background:none;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));color:var(--muted);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:500;line-height:1.2;text-align:center;min-width:0}
-.pick > .pick-ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--accent-text)}
-.pick[aria-pressed="true"] > .pick-ic{color:inherit}
+.pick{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--altura);background:none;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));color:var(--ink-2);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:500;line-height:1.2;text-align:center;min-width:0}
+.pick > .pick-ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pick-em{flex:none;font-size:16px;line-height:1}
 .pick > .b-ic{width:17px;height:17px;margin:0;color:var(--accent-text)}
 .pick[aria-pressed="true"] > .b-ic{color:inherit}
@@ -201,5 +200,5 @@ input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2
 
 /* ofertas */
 .sh-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:8px}
-.sh-row label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted)}
+.sh-row label{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;line-height:1.3;color:var(--ink-2)}
 .sh-row label .chip{margin-left:6px;vertical-align:1px}

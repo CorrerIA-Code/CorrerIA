@@ -33,7 +33,7 @@ export const TEMPOS = {
     dito: q => `Recolhe depois de ${q} sem uso` },
   // As planilhas do Google (ler e gravar: fora do config; nomes e icones: os das prontas)
   google_cada: { a: 'google-cada', nome: 'Atualizar as planilhas', icone: 'calendar', prontas: [1, 7, 0], inicio: 1, de: 0, max: 365, rotulo: 'Dias', uns: ['dia', 'dias'],
-    nomes: { 1: 'Todo dia', 7: 'Toda semana', 0: 'Só quando eu pedir' }, icones: { 0: 'user' }, ler: e => (e.google || {}).cada, gravar: (n, dito) => acao('google/quando', { cada: n }, dito),
+    nomes: { 1: 'Todo dia', 7: 'Toda semana', 0: 'Só quando eu pedir' }, icones: { 0: 'hand' }, ler: e => (e.google || {}).cada, gravar: (n, dito) => acao('google/quando', { cada: n }, dito),
     dito: q => (!q ? 'As listas atualizam só quando você pedir' : `As listas atualizam ${{ '1 dia': 'todo dia', '7 dias': 'toda semana' }[q] || `a cada ${q}`}`) },
   // Os e-mails do governo: guardado em minutos, com o Outro em horas (o vezes)
   gov_minutos: { a: 'gov-minutos', nome: 'Conferir a cada', icone: 'clock', prontas: [15, 30, 60, 360, 1440], inicio: 60, de: 15, max: 168, vezes: 60, rotulo: 'Horas', uns: ['hora', 'horas'],
@@ -46,7 +46,7 @@ export const digitado = (id, guardado) => S.num[id] != null ? S.num[id] : guarda
 export function escolhaTempo(k) {
   const T = TEMPOS[k], n = tempoDe(k), id = 'tempo-' + k, outro = !!S.outro[k] || !T.prontas.includes(n);
   const chip = (v, txt, on, icone) => html`<button role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${T.a}" data-k="${k}" data-v="${v}">${ic(icone, 'ic-s')}${txt}</button>`;
-  return html`<div class="chips-tempo" role="radiogroup" aria-label="${T.nome}">${T.prontas.map(v => chip(v, (T.nomes || {})[v] || (v ? `${v} ${T.un}` : 'Sempre'), !outro && n === v, (T.icones || {})[v] || (v ? T.icone : 'check')))}${chip('outro', 'Outro', outro, 'nova')}</div>
+  return html`<div class="chips-tempo" role="radiogroup" aria-label="${T.nome}">${T.prontas.map(v => chip(v, (T.nomes || {})[v] || (v ? `${v} ${T.un}` : 'Sempre'), !outro && n === v, (T.icones || {})[v] || (v ? T.icone : 'check')))}${chip('outro', 'Outro', outro, 'pencil')}</div>
         ${outro ? html`<div class="ch-ed-nova ronda-outro"><input id="${id}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="${String(T.max).length}" autocomplete="off" aria-label="${T.rotulo}" placeholder="${T.rotulo}" .value=${valorVivo(digitado(id, T.prontas.includes(n) ? '' : Math.round(n / (T.vezes || 1))))}>
           <button class="btn pri" id="${id}-ok" data-a="tempo-salvar" data-k="${k}">${ic('check', 'ic-s')}Salvar</button></div><span class="dica">De 1 a ${T.max} ${T.uns[1]}.</span>` : ''}`;
 }
@@ -95,11 +95,11 @@ export function cardMemoria() {
   // O campo no alto da lista filtra as frases
   return html`<section class="card" id="memoria-ia">${cab('sparkles', 'Memória da IA')}
         <p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.</p>
-        <div class="campo">${rotulo('lembrar-texto', 'nova', 'O que lembrar')}
+        <div class="campo">${rotulo('lembrar-texto', 'pencil', 'O que lembrar')}
           <textarea id="lembrar-texto" class="inp" rows="1" maxlength="240" placeholder="Creme é sempre da categoria Higiene" .value=${valorVivo('')}></textarea></div>
         <div class="dados-acoes mem-acoes"><button class="btn nova" data-a="lembrar-nova">${ic('plus', 'ic-s')}Adicionar na memória</button></div>
         ${FALTOU.memoria && !(L || []).length ? deNovo('memoria') : ''}${L && L.length > 1 ? campoBusca('mem', 'Procurar na memória') : ''}
-        ${L && L.length ? html`<ul class="lembrancas">${L.map(x => html`<li ${attrs(bqAttr('mem', x.texto, x.app || '', x.quem || ''))}><span>${x.texto}<small>${[dataCurta(x.em), x.app, x.quem].filter(Boolean).join(' · ')}</small></span>
+        ${L && L.length ? html`<ul class="lembrancas">${L.map(x => html`<li ${attrs(bqAttr('mem', x.texto, x.app || '', x.quem || ''))}><span><b>${x.texto}</b><small>${[dataCurta(x.em), x.app, x.quem].filter(Boolean).join(' · ')}</small></span>
           <button class="bt-icone" data-a="lembrar-apagar" data-v="${x.id}" tabindex="-1" aria-label="Apagar">${ic('trash', 'ic-s')}</button></li>`)}</ul>` : ''}</section>`;
 }
 /* ---------- criar e mudar rondas (Mais › Rondas › Editar ou Nova ronda). No modo simples: o nome, se é por cômodo, quais etapas prontas
@@ -120,7 +120,7 @@ function despOpcoes(D) {
   const sem = gente.filter(p => D.para.includes(p.id) && ((S.desp || {}).sem || []).includes(p.id)).map(p => p.nome);
   return html`<div class="campo">${rotulo('desp-hora', 'clock', 'Horário')}<select id="desp-hora" class="inp" data-desp-hora aria-label="Horário do aviso">${HORAS.map(h => html`<option value="${h}" .selected=${live(h === D.hora)}>${h}</option>`)}</select></div>
       <div class="campo">${tituloLinha('hourglass', 'Quanto antes do compromisso')}
-        <div class="chips-tempo" role="radiogroup" aria-label="Quanto antes do compromisso">${DESP_ANTES.map(([n, txt]) => chip(n, txt, !outro && D.folga === n, 'clock'))}${chip('outro', 'Outro', !!outro, 'nova')}</div>
+        <div class="chips-tempo" role="radiogroup" aria-label="Quanto antes do compromisso">${DESP_ANTES.map(([n, txt]) => chip(n, txt, !outro && D.folga === n, 'clock'))}${chip('outro', 'Outro', !!outro, 'pencil')}</div>
         ${outro ? html`<div class="ch-ed-nova ronda-outro"><input id="desp-outro" class="inp" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Minutos" placeholder="Minutos" .value=${valorVivo(digitado('desp-outro', DESP_ANTES.some(([n]) => n === D.folga) ? '' : D.folga))}>
           <button class="btn pri" data-a="desp-outro">${ic('check', 'ic-s')}Salvar</button></div>` : ''}</div>
       ${quemRecebe({ para: D.para }, 'desp-pessoa', 'desp-testar', 'Escolha quem recebe.')}

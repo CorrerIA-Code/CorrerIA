@@ -65,7 +65,7 @@ export function periodoField(host, icon, f, st, upd) {
     if (!outro) upd({ periodo: "outro", inicio: p.startYmd, fim: p.endYmd });
   };
   return html`<div class="field per-field" role="group" aria-label="Período">
-    <span class="flabel">${icon("calendar-range", "lbl-ic")}Período</span>
+    <span class="flabel">${icon("calendar", "lbl-ic")}Período</span>
     <div class="chip-row">
       ${PERIODOS.map(([k, lbl]) => html`<button type="button" class="pick ${f.periodo === k ? "on" : ""}" aria-pressed=${f.periodo === k ? "true" : "false"} @click=${() => upd({ periodo: k })}>${icon("calendar-range")}<span>${lbl}</span></button>`)}
       ${outroBotao({ on: outro, abre })}

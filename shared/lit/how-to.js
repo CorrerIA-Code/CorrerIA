@@ -66,7 +66,7 @@ export const ComoSeFazMixin = (Base) =>
           : nothing}
         ${resto > 0 ? html`<button type="button" class="eq-more eq-ver" @click=${() => this._setForm({ folhaMore: true })}>${icon("chevron-down")}Ver mais (${resto})</button>` : nothing}
         ${dica ? html`<p class="eq-hint">${dica}</p>` : nothing}
-        ${r.erro ? html`<button type="button" class="btn outline" @click=${() => ((this._folhas = { ...r, erro: "" }), this._loadFolhas(true))}>${icon("rotate-ccw")}Tentar de novo</button>` : nothing}
+        ${r.erro ? html`<button type="button" class="btn outline" @click=${() => ((this._folhas = { ...r, erro: "" }), this._loadFolhas(true))}>${icon("rotate-cw")}Tentar de novo</button>` : nothing}
       </div></div>`;
     }
 

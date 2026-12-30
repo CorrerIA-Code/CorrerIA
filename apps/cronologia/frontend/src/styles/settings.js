@@ -119,7 +119,7 @@ export const settingsStyles = css`
     gap: 6px;
     padding: 0 8px 0 10px;
     border-radius: 10px;
-    background: var(--rv-surface-2);
+    background: var(--rv-bg);
     font-size: 15px;
   }
   .pickf.sm.t .pf-v {
@@ -180,7 +180,7 @@ export const settingsStyles = css`
   .opts .ot span {
     display: block;
     margin-top: 2px;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.4;
     color: var(--rv-muted);
   }

@@ -10,7 +10,8 @@ import { salvar } from "../core/save.js";
 import { estado, setToastT, toastT } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { doHistorico, marcaDesde, medidaTxt } from "../helpers/price-math.js";
-import { desenhar, emTexto, html, juntar, keyed, keyedRow, keyedRows, travar, valorVivo } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, emTexto, html, juntar, keyed, keyedRow, keyedRows, travar, valorVivo } from "../shared/lit.js";
 import { dobraTxt, temTudo } from "./ai-memory.js";
 import { ICO_AMADO } from "./benefits.js";
 import { itemDaLista } from "./chat.js";
@@ -82,11 +83,11 @@ export function filtraMarcas(){
 export function htmlMarcas(m){
   var j = m.dado || {}, nome = m.item, ls = arr(j.linhas), anda = j.estado === 'fila' || j.estado === 'buscando', q = m.q || '', h = '';
   if (ls.length){
-    h = juntar(h, html`<div class="busca-rapida"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input
+    h = juntar(h, html`<div class="busca-rapida"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input
       type="search" id="marcaBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar nas opções" autocomplete="off" enterkeyhint="search" .value=${valorVivo(q)}><button
-      type="button" class="busca-x" id="marcaBuscaX" data-marca-bx aria-label="Limpar a busca" ?hidden=${!q}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`);
+      type="button" class="busca-x" id="marcaBuscaX" data-marca-bx aria-label="Limpar a busca" ?hidden=${!q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`);
   }
-  if (anda) h = juntar(h, html`<p class="hint marca-anda" role="status"><svg class="marca-gira" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>${
+  if (anda) h = juntar(h, html`<p class="hint marca-anda" role="status"><svg class="marca-gira" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>${
     j.estado === 'fila' ? 'Na fila: a busca das marcas de ' + emTexto(nome) + ' começa quando a de agora terminar.' : 'Buscando ' + emTexto(nome.toLowerCase()) + ' nas lojas com busca no site. Leva cerca de 1 minuto.'}</span></p>`);
   else h = juntar(h, (j.estado === 'erro') ? html`<p class="hint err" role="alert">${j.msg || 'A busca falhou. Tente de novo.'}</p>` : '');
   h = juntar(h, j.aviso_gostos ? html`<p class="hint">${j.aviso_gostos}</p>` : '');  // Os amados e os odiados não vêm: diz por quê
@@ -97,7 +98,7 @@ export function htmlMarcas(m){
   } else if (j.em && !anda && j.estado !== 'erro'){
     h = juntar(h, html`<p class="hint">Não achei ${m.troca ? 'um genérico igual' : nome} nas lojas com busca no site${arr(j.lojas).length ? ' (' + emTexto(j.lojas.join(', ')) + ')' : ''}.${m.troca ? '' : ' Tente com outro nome.'}</p>`);
   }
-  h = juntar(h, (j.em && (ls.length || !anda)) ? html`<p class="hint marca-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>${arr(j.lojas).length ? 'Em ' + emTexto(j.lojas.join(', ')) + ' · ' : ''}busca de ${quandoCurto(j.em)}.</span></p>` : '');
+  h = juntar(h, (j.em && (ls.length || !anda)) ? html`<p class="hint marca-info"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INFO)}</svg><span>${arr(j.lojas).length ? 'Em ' + emTexto(j.lojas.join(', ')) + ' · ' : ''}busca de ${quandoCurto(j.em)}.</span></p>` : '');
   return html`<div class="marca-corpo">${h}<div class="row-form jn-acoes"><button type="button" class="ghost big" data-marcas="de-novo" ?disabled=${anda}>Buscar de novo</button></div></div>`;
 }
 function linhaDe(m, chave){ return arr(m.dado.linhas).filter(function(l){ return l.chave === chave; })[0]; }
@@ -160,7 +161,7 @@ export function marcaGosto(l, g, b){
 }
 function toastGosto(msg, desfazer){
   var t = $('toast');
-  desenhar(keyed({}, html`${msg} <button type="button" class="link toast-a" id="gostoDesfazer"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Desfazer</button>`), t);
+  desenhar(keyed({}, html`${msg} <button type="button" class="link toast-a" id="gostoDesfazer"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.UNDO_2)}</svg>Desfazer</button>`), t);
   t.hidden = false; t.classList.add('com-acao'); setGOSTO_DESFAZ(desfazer);
   clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('com-acao'); }, 7000));
 }

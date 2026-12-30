@@ -41,7 +41,7 @@ export function listaZips(origem, lista) {
 // O que muda por decisão de fora, que o servidor busca sozinho (o data/tables.py)
 const tablesCard = () => html`<section class="card" id="tabelas">${cab('sheet', 'Tabelas')}
         <p class="lead">O que muda por decisão de fora. O CorrerIA busca a versão nova sozinho.</p>
-        ${((S.dados || {}).tables || []).map(t => html`<div class="exp-linha"><span class="exp-ic">${ic('sheet', 'ic-s')}</span><div><b>${t.nome}</b><small>Conferida em ${t.conferida.split('-').reverse().join('/')}. <a href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label="Ver a fonte: ${t.nome}">Ver a fonte</a></small></div></div>`)}
+        ${((S.dados || {}).tables || []).map(t => html`<div class="exp-linha"><div><b>${ic('sheet', 'ic-s')}${t.nome}</b><small>Conferida em ${t.conferida.split('-').reverse().join('/')}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label="Ver a fonte: ${t.nome}">Ver a fonte</a></small></div></div>`)}
         <div class="dados-acoes"><button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh', 'ic-s')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></div></section>`;
 export function refreshTables() {
   S.tablesBusy = true;
@@ -65,9 +65,9 @@ export function cardDados(e) {
         <p class="lead">Não consegui passar os dados para o banco. Nada se perdeu: o CorrerIA continua com os arquivos de antes. Confira o espaço livre e reinicie o CorrerIA.</p></section>
       ` : ''}<section class="card" id="exportar">${cab('baixar', 'Exportar')}
         <p class="lead">O ZIP leva as configurações, as conversas e as suas chaves (WhatsApp, Claude, Gemini, ChatGPT, OpenRouter e YouTube): guarde como uma senha. ${(e.agendas || {}).disponivel ? 'O Gemini Notebook, a Conta do Google e a do Outlook, você liga de novo.' : 'O Gemini Notebook e a Conta do Google, você liga de novo.'}${(e.rastreio || {}).ligado ? ' A chave do Rastreio de encomendas, você cola de novo.' : ''}${(e.telegram || {}).bot ? ' O token do Telegram, você cola de novo, e liga cada pessoa outra vez.' : ''}</p>
-        <div class="exp-linha"><span class="exp-ic">${ic('arquivo', 'ic-s')}</span><div><b>Tudo (ZIP)</b><small>As configurações, as conversas, as rondas e o Uso da IA.</small></div>
+        <div class="exp-linha"><div><b>${ic('archive', 'ic-s')}Tudo (ZIP)</b><small>As configurações, as conversas, as rondas e o Uso da IA.</small></div>
           ${ruim ? html`<button class="btn out" disabled>${zip}</button>` : html`<a class="btn out" href="api/dados/exportar" download>${zip}</a>`}</div>
-        ${dono ? html`<div class="exp-linha"><span class="exp-ic">${ic('database', 'ic-s')}</span><div><b>Banco de dados (SQLite)</b><small>Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.</small></div>
+        ${dono ? html`<div class="exp-linha"><div><b>${ic('database', 'ic-s')}Banco de dados (SQLite)</b><small>Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.</small></div>
           ${ruim ? html`<button class="btn out" disabled>${bd}</button>` : html`<a class="btn out" href="api/dados/banco" download>${bd}</a>`}</div>` : ''}</section>
       <section class="card" id="backup">${cab('archive', 'Backup na pasta share')}
         <p class="lead">Cópia completa em <code>share/correria/backups</code>. ${daCasa().backups('CorrerIA')}</p>

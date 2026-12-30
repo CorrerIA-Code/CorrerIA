@@ -5,7 +5,7 @@ import { maisMesesD } from "../screens/benefits.js";
 import { acrescentar, attrs, desenhoSvg, html, live, nothing, renderAtEnd } from "../shared/lit.js";
 import { P } from "./icons.js";
 
-export const ic = (n, c = 'ic') => html`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${desenhoSvg(P[n])}</svg>`;
+export const ic = (n, c = 'ic') => html`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${desenhoSvg(P[n])}</svg>`;
 
 /* ------------------------------------------------------------------ campo de data */
 // O campo de data da família (o modelo é o Prazo do ResolvIA): atalhos em botões (Hoje, Amanhã, Sábado, Próx. semana;

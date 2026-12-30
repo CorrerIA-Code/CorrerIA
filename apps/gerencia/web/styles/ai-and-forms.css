@@ -46,7 +46,7 @@
 .conta-ed .linha-sw + .linha-sw { margin-top: 10px; } /* Tem cartão de débito? e Tem cartão de crédito? */
 /* Cada cartão (débito, crédito, débito global, crédito global) num grupo com o fundo, a chave no alto e o que é só dele embaixo, depois de uma linha
    fina: para não misturar o que é do débito com o que é do crédito */
-.bc-grupo { margin-top: 10px; padding: 2px 12px 12px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--card-2) 55%, var(--card)); }
+.bc-grupo { margin-top: 10px; padding: 2px 12px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); }
 .bc-grupo > .linha-sw { padding: 8px 0 0; }
 .bc-op { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .bc-op > :first-child { margin-top: 0; }
@@ -172,7 +172,7 @@
 .sub-box > .ir-l { margin: 18px 0 0; }
 .ir-l > .seg + .inp { margin-top: 8px; }
 .sub-box > .ir-l + .ajuda { margin-top: 12px; }
-.sub-box { padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--card-2) 55%, var(--card)); }
+.sub-box { padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
 .sub-box > :first-child { margin-top: 0; }
 .sub-box > :last-child { margin-bottom: 0; }
 .sub-box > .campo:first-child > label { margin-top: 0; }
@@ -201,7 +201,7 @@
 
 /* ---------- recebimento: créditos e descontos na fonte */
 /* O Descontos na fonte é um campo que fecha pelo título; o que vai dentro, no quadro recuado */
-.desc-box { margin-left: 26px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--card-2) 55%, var(--card)); }
+.desc-box { margin-left: 26px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
 .desc-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .desc-cab .sub-lbl { margin: 0; }
 .desc-cab .btn.peq { padding-top: 3px; padding-bottom: 3px; }  /* Em duas linhas, nos 50 px */
@@ -290,8 +290,8 @@
 .mais-ic { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--accent) 17%, transparent); color: var(--accent-text); }
 .mais-ic .ic { width: 21px; height: 21px; }
 .mais-aside { font: 600 17px/1 var(--font-d); color: var(--text-2); white-space: nowrap; }
-.painel-lead { margin: 0 0 14px; color: var(--muted); font-size: 15px; }  /* Na largura do cartão */
-.painel-lead code, .card .linha-sw code { font-size: 13px; }
+.painel-lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; }  /* Na largura do cartão */
+.card .linha-sw code { font-size: 13px; }
 .card .linha-sw { padding: 10px 0; } /* Sem a linha entre as opções: o ícone marca onde cada uma começa */
 .card .mais-head + .linha-sw { border-top: 0; padding-top: 4px; }
 .card .painel-lead + .linha-sw { margin-top: 2px; }

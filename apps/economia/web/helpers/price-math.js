@@ -17,7 +17,8 @@ import { juntaE } from "../screens/lists.js";
 import { regional } from "../screens/offers.js";
 import { repDias } from "../screens/restock.js";
 import { mktDe } from "../screens/stores.js";
-import { attrs, emTexto, html, live, pedacos, svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { attrs, desenhoSvg, emTexto, html, live, pedacos } from "../shared/lit.js";
 import { dataAno, dataBR, diaLongo, diasAte, hojeSP, norm, soma, utc } from "./format.js";
 import { catAtiva } from "./offers.js";
 
@@ -112,9 +113,9 @@ export function linkCompra(id, produto, link){
 export function abreLink(l, cls, dentro, mais){
   return html`<a class="${cls}" href="${l.url}" target="_blank" rel="noopener" ${attrs(mais || null)}>${dentro}</a>`;
 }
-export var ICO_ABRIR = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`;
-export var IC_REMEDIO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.farmacias}</svg>`, IC_LEVAR = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v5h5M8 13h7M8 17h5"/></svg>`;
-export function setaLink(l){ return html`<span class="i-abrir">${l.achado ? 'Abrir' : 'Procurar'} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>`; }
+export var ICO_ABRIR = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EXTERNAL_LINK)}</svg>`;
+export var IC_REMEDIO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.farmacias}</svg>`, IC_LEVAR = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.FILE_TEXT)}</svg>`;
+export function setaLink(l){ return html`<span class="i-abrir">${l.achado ? 'Abrir' : 'Procurar'} <svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EXTERNAL_LINK)}</svg></span>`; }
 // O preço que não veio na última busca diz o dia em que foi visto. A última é a de todos (gerado_em) ou a só do item (o preço mais novo dele); a que
 // passa da meia-noite é uma só: 1 hora de folga. O servidor faz a mesma conta para o CorrerIA (vistos_antes)
 export function vistoEm(produto, id){
@@ -180,7 +181,7 @@ export function blocoProcurado(produto, pe){
   if (!t && !pe) return '';
   var k = norm(produto) + '|proc';
   return html`<details class="i-det i-proc" data-det="${k}" ?open=${live(!!(DET_ABERTO[k]))}><summary><svg
-    class="det-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Procurado em</summary><div
+    class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Procurado em</summary><div
     class="i-tam">${t}${pe ? html`<p class="i-sub i-foot">${pe}</p>` : ''}</div></details>`;
 }
 // O desconto fixo da loja (Mais › Lojas › Desconto: o cartão da loja, o cashback): sai do preço, não do frete, e vale em tudo (o mais barato, o
@@ -277,7 +278,7 @@ export function quemConsome(it){
 }
 export function igualQ(a, b){ return Math.abs(a - b) <= b * 0.01; }
 // "Escolher esse": a pessoa fixa uma loja (e um tamanho) para o item, mesmo que não seja o mais barato
-export var SVG_ESC = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+export var SVG_ESC = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`;
 export function ehEscolha(it, id, q, obs){
   var e = it.escolha, info = itemDe(it.produto), q0 = info && info.base ? Number(info.base.quantidade) : null;
   if (!e || e.rede !== id || e.sim) return false;
@@ -304,7 +305,7 @@ export function escolhaDe(it, p){  // a escolha guardada, com o preço da últim
   return o ? {y:{id:o.id, v:o.total, preco:o.preco, frete:o.frete, carrinho:o.carrinho, online:o.online, obs:o.obs || o.emb, link:o.link, novo:o.novo}, emb:o.emb || medidaTxt(o.q, info.base), total:o.total, q:o.q} : null;
 }
 // Similares: produtos da mesma seção da loja (Açougue › Aves) mais em conta pelo preço do quilo ou litro, só para o item que pediu
-export var ICON_SIMILAR = svg`<rect x="3.5" y="7" width="10" height="10" rx="2"/><path d="M10.5 4h8a2 2 0 0 1 2 2v8"/><path d="M6.5 12h4"/>`;
+export var ICON_SIMILAR = desenhoSvg(icons.SIMILAR);
 // os da última busca; sem eles, os guardados de uma busca de antes (simSalvoEm diz de quando)
 export function simSalvoEm(it){
   var info = itemDe(it.produto), sv = SIM_SALVOS[it.produto], d = desdeDe(it.produto);

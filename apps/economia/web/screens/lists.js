@@ -10,7 +10,8 @@ import { salvar } from "../core/save.js";
 import { ICONES_LISTA, NENHUMA, estado, ui } from "../core/state.js";
 import { salvarUI } from "../core/theme.js";
 import { corta, norm } from "../helpers/format.js";
-import { desenhar, html, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { listaDoAdd } from "./item-window.js";
 import { pintaLista, setCOMPRADOS_ABERTO, setRES_ABERTO } from "./list.js";
@@ -98,7 +99,7 @@ export function pintaListas(){
   $('listasWrap').hidden = !on;
   if (!on){ desenhar(nothing, $('listasBar')); desenhar(nothing, $('listasExtra')); return; }
   var n = function(id){ return estado.lista.filter(function(it){ return emLista(it, id); }).length; };
-  desenhar(pedacos([temNenhuma() ? html`<button type="button" class="pick" data-la="" aria-pressed="${!a}">${icPick(IC_PICK.lista)}<span>Nenhuma</span> <small class="num">${n('')}</small></button>` : '', estado.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icLista(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), estado.listas.length < 20 ? html`<button type="button" class="pick lista-nova" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova lista</button>` : '']), $('listasBar'));
+  desenhar(pedacos([temNenhuma() ? html`<button type="button" class="pick" data-la="" aria-pressed="${!a}">${icPick(IC_PICK.lista)}<span>Nenhuma</span> <small class="num">${n('')}</small></button>` : '', estado.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icLista(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), estado.listas.length < 20 ? html`<button type="button" class="pick lista-nova" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>Nova lista</button>` : '']), $('listasBar'));
   var ed = LISTA_ED, h = '';
   // A Nova lista, o Editar, o Apagar lista e o Mover itens abrem numa janela da família (o título com o ícone, os campos com título que fecham, as
   // escolhas numa grade do mesmo tamanho, o botão verde na largura, sem o Cancelar: o X, o toque fora e o Voltar fecham); embaixo da barra ficam só
@@ -119,16 +120,16 @@ export function pintaListas(){
   desenhar(h, $('listasExtra'));
 }
 export var IC_L = {
-  tag:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>`,
-  smile:html`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>`,
-  seta:html`<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
-  para:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
-  lista:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>`,
-  mais:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
-  ok:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`,
-  lixo:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg>`,
-  todos:html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l3 3 6-6M13 12l3 3 6-6"/></svg>`,
-  opcoes:html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="16" cy="12" r="3"/></svg>`  // o desenho da aba Opções
+  tag:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>`,
+  smile:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SMILE)}</svg>`,
+  seta:html`<svg class="seta" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg>`,
+  para:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT)}</svg>`,
+  lista:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.LIST)}</svg>`,
+  mais:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`,
+  ok:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`,
+  lixo:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRASH)}</svg>`,
+  todos:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK_CHECK)}</svg>`,
+  opcoes:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TOGGLE_RIGHT)}</svg>`  // o desenho da aba Opções
 };
 // um campo da janela que fecha pelo título; fechado, o escolhido ao lado (o aparelho lembra os fechados)
 function campoLista(k, ic, tit, val, corpo){

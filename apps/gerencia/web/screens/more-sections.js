@@ -73,7 +73,7 @@ export function cardPerdaBens() {
   // cada categoria perde ou valoriza (um imóvel, por exemplo) uma % por ano; gravado com sinal: negativa é valorizar
   const grows = k => (taxaBem(k) || S.bensSign[k] || 1) < 0;
   const dir = (k, v) => { const on = v < 0 === grows(k); return html`<button type="button" class="" data-a="bens-dir" data-k="${k}" data-v="${v}" ${classes({ on })} ${attrs({ 'aria-pressed': on })}>${ic(v < 0 ? 'trend' : 'minus', 'ic-s')}${v < 0 ? 'Valoriza' : 'Perde'}</button>`; };
-  return html`<section class="card" id="perda-bens">${maisCab('sofa', 'Valor dos bens por ano')}
+  return html`<section class="card" id="perda-bens">${maisCab('car', 'Valor dos bens por ano')}
     ${maisLead('Quanto cada categoria perde ou valoriza por ano.')}
     <div class="bens-taxas">${cats.map(k => { const t = taxaBem(k), n = nomeCatBem(k); return html`<div class="bens-tx"><span>${n}<small>${brl(valor(k), 0)}</small></span>
       <span class="bens-ctl"><span class="seg tx-dir" role="group" aria-label="${n}: perde ou valoriza">${dir(k, 1)}${dir(k, -1)}</span>

@@ -82,7 +82,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
   // (o janelaAdicionou)
   const outro = !item && !dup;
   // no novo, embaixo do nome (o código preenche o produto); nos outros, na Validade
-  const lerBt = html`<button type="button" class="btn f-man-btn" data-ed="codigo">${ic("scan")}Ler código de barras</button>`;
+  const lerBt = html`<button type="button" class="btn f-man-btn" data-ed="codigo">${ic("scan-barcode")}Ler código de barras</button>`;
   const otherCat = BENS_GROUPS.some(([k]) => k && k === F.cat) ? "outros" : F.cat || "outros"; // Outro guarda a categoria de um item que veio de um cômodo
   const tipoBtns = () => pedacos(BENS_GROUPS.map(([k]) => botaoTipo(k, (k || "") === bensGroup(F), { 'data-ed': 'tipo' })));
   // A duração estimada de um consumível: os atalhos (e a de agora, se for outra, como a que veio do CorrerIA). E a Outra, com o número e a
@@ -188,7 +188,7 @@ export function openEditor({ item = null, dup = null, room = null, zone = null, 
     desenhar(html`${F.photos.map((f, i) => html`<div class="ph"><img src="${src(f)}" alt="Foto ${i + 1}" width="96" height="96" loading="lazy" decoding="async">
           ${F.photoSrc[f] ? html`<span class="web" title="Foto ilustrativa de ${siteOf(F.photoSrc[f])}">Internet</span>` : ""}
           ${i === 0 ? html`<span class="cover">Capa</span>` : html`<button type="button" class="mkcover" data-ed="cover" data-i="${i}">${ic("image", "sm")}Usar como capa</button>`}
-          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`)}${Array.from({ length: F.uploading }, () => html`<div class="ph loading"><span class="spin lg"></span></div>`)}${CAMERA ? html`<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="add" data-ed="upload">${ic(COARSE ? "image" : "upload")}Escolher fotos</button>${hasRoomPhotos ? html`<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : ""}${F.photos.length < 12 && (aiOn() || serpFotosOn()) ? html`<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : ""}${aiOn() && !F.id ? html`<button type="button" class="add" data-ed="paste" ?disabled=${!!F.aiBusy}>${ic("paste")}Colar mensagem</button>` : ""}`, slot("photos"));
+          <button type="button" class="x" data-ed="rmphoto" data-i="${i}" aria-label="Remover foto ${i + 1}">${ic("close")}</button></div>`)}${Array.from({ length: F.uploading }, () => html`<div class="ph loading"><span class="spin lg"></span></div>`)}${CAMERA ? html`<button type="button" class="add" data-ed="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="add" data-ed="upload">${ic("image")}Escolher fotos</button>${hasRoomPhotos ? html`<button type="button" class="add" data-ed="roomphotos">${ic("images")}Fotos do cômodo</button>` : ""}${F.photos.length < 12 && (aiOn() || serpFotosOn()) ? html`<button type="button" class="add" data-ed="web">${ic("search")}Buscar na internet</button>` : ""}${aiOn() && !F.id ? html`<button type="button" class="add" data-ed="paste" ?disabled=${!!F.aiBusy}>${ic("paste")}Colar mensagem</button>` : ""}`, slot("photos"));
     renderAi();
   };
   // O Digitalizar com IA e a Dica para a IA só no item novo (também o Duplicar); editando, a caixa nem existe. O Buscar na internet das fotos fica

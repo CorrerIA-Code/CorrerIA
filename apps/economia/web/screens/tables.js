@@ -3,6 +3,7 @@ import flyers from "../../app/tables/flyer-sites.json";
 import stores from "../../app/tables/stores.json";
 import { recarrega } from "../api/search.js";
 import { erroMsg, toast } from "../api/server.js";
+import { svgT } from "../components/title-icons.js";
 import { $, arr } from "../core/boot.js";
 import { MODO } from "../core/state.js";
 import { dataAno } from "../helpers/format.js";
@@ -19,7 +20,7 @@ var EXAMPLE = [{nome:'ICMS dos remédios por estado', conferida:'2026-12-29', fo
 
 export function renderTables(tables){
   desenhar(html`${arr(tables || EXAMPLE).map(function(t){
-    return html`<li><div class="ot"><b>${t.nome}</b><span>Conferida em ${dataAno(t.conferida)}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label=${'Ver a fonte: ' + t.nome}>Ver a fonte</a></span></div></li>`;
+    return html`<li><div class="ot"><b>${svgT('sheet')}${t.nome}</b><span>Conferida em ${dataAno(t.conferida)}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label=${'Ver a fonte: ' + t.nome}>Ver a fonte</a></span></div></li>`;
   })}`, $('tablesList'));
 }
 $('tablesRefresh').addEventListener('click', function(){

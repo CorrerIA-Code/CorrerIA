@@ -260,7 +260,7 @@ export const SelectionMixin = (Base) => class extends Base {
         : nothing}
       ${bensId
         ? html`<div class="field where-field" data-f="onde">
-            <span class="flabel">${icon("pin", "lbl-ic")}Onde</span>
+            <span class="flabel">${icon("map-pin", "lbl-ic")}Onde</span>
             <div class="chip-row where four" role="group" aria-label="Manter, Nenhum, Casa ou Bens">${wOpt(null, "lock", "Manter")}${wOpt("nenhum", "x", "Nenhum")}${wOpt("casa", "house", "Casa")}${wOpt("bens", "car", "Bens")}</div>
           </div>`
         : nothing}

@@ -10,7 +10,7 @@ import { refreshAll } from "../core/render.js";
 import { janelaAdicionou } from "../core/add-window.js";
 import { D, S, derive, setRev, upsertRoom } from "../core/state.js";
 import { campoCor, corLivreRoom, corRoom } from "../helpers/colors.js";
-import { $, CAMERA, COARSE, cursorNo, ic, int, norm, plural, src } from "../helpers/format.js";
+import { $, CAMERA, cursorNo, ic, int, norm, plural, src } from "../helpers/format.js";
 import { moverEm } from "../shared/drag-rows.js";
 import { buildElement, desenhar, html, valorVivo } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
@@ -77,7 +77,7 @@ export function openRoomEdit(id) {
           <div class="row2 re-linha">
             <div class="field"><label for="re-name">Nome</label><textarea id="re-name" class="input grow" rows="1" name="name" aria-required="true" maxlength="60" .value=${valorVivo(R.name)}></textarea></div>
             <div class="field"><label for="re-code">Código</label><input id="re-code" class="input" name="code" maxlength="4" .value=${valorVivo(R.code)}></div>
-            <div class="re-fotos">${CAMERA ? html`<button type="button" class="btn" data-re="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="btn" data-re="upload">${ic(COARSE ? "image" : "upload")}Escolher fotos</button></div>
+            <div class="re-fotos">${CAMERA ? html`<button type="button" class="btn" data-re="camera">${ic("camera")}Tirar foto</button>` : ""}<button type="button" class="btn" data-re="upload">${ic("image")}Escolher fotos</button></div>
           </div>
           ${campoCor("re-cor", R.cor)}
           <div class="field"><span class="lbl">Fotos do cômodo</span><div data-slot="rphotos"></div></div>

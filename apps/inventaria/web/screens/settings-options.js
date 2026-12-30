@@ -17,7 +17,7 @@ export function moreOptions() {
     <section class="panel" id="p-tipos">
       <h2>${secIc("package")}Inventário</h2>
       <ul class="opts">${[["itens-on", "itens-h", "package", "Usar itens da casa", "Os cômodos e o que há em cada um.", itensOn()],
-      ["bens-on", "bens-h", "home", "Usar bens", "Casa, terreno, carro: o que fica fora de casa.", bensOn()],
+      ["bens-on", "bens-h", "car", "Usar bens", "Casa, terreno, carro: o que fica fora de casa.", bensOn()],
       ["cons-on", "cons-h", "drop", "Usar consumíveis", "Sabão, café, pilhas: o que se gasta.", consOn()]]
       // o único ligado fica preso: pelo menos um tipo
       .map(([k, h, i, t, d, on]) => { const so = on && tiposOn() === 1; return html`<li><div class="ot"><b id="${h}">${oti(i)}${t}</b><span>${so ? "Pelo menos um fica ligado." : d}</span></div>
@@ -155,7 +155,7 @@ function moreShortcut() {
       <h2>${secIc("phone")}Atalho no celular</h2>
       <p class="lead">Um ícone na tela inicial do celular que abre o InventarIA direto.</p>
       <ol class="steps"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
-      <div class="field atalho-f"><label for="atalho-c">${oti("external")}Caminho</label><div class="copy-row"><input id="atalho-c" class="input" readonly value="${S.atalho}">
+      <div class="field atalho-f"><label for="atalho-c">${oti("phone")}Caminho</label><div class="copy-row"><input id="atalho-c" class="input" readonly value="${S.atalho}">
         <button type="button" class="btn" data-act="copy-field" data-target="atalho-c">${ic("copy")}Copiar</button></div></div>
     </section>`;
 }

@@ -111,8 +111,8 @@ export const VacinasMixin = (Base) =>
         ${!p.pet && !p.nasc ? html`<span class="field-hint vac-dica">${icon("info")}<span>As vacinas do SUS aparecem pela data de nascimento.</span></span>` : nothing}
         ${this._aiOn() && ai.ready && ai.images && !f.lida && (p.pet || p.nasc)
           ? html`<div class="field imp-field"><span class="flabel">Ler a caderneta com IA</span><div class="imp-tiles">
-              <button type="button" class="imp-tile" @click=${() => this._pickFiles("photos")}>${icon("images")}<span>Escolher fotos ou PDF</span></button>
-              <button type="button" class="imp-tile ${this._camOk() ? "" : "no-cam"}" @click=${() => this._openCamera()}>${icon("scan-text")}<span>Tirar foto</span>${this._camOk() ? nothing : html`<small>Precisa de endereço seguro</small>`}</button>
+              <button type="button" class="imp-tile" @click=${() => this._pickFiles("photos")}>${icon("image")}<span>Escolher fotos ou PDF</span></button>
+              <button type="button" class="imp-tile ${this._camOk() ? "" : "no-cam"}" @click=${() => this._openCamera()}>${icon("camera")}<span>Tirar foto</span>${this._camOk() ? nothing : html`<small>Precisa de endereço seguro</small>`}</button>
             </div></div>`
           : nothing}
         ${f.lida ? this._renderCaderneta(f) : nothing}

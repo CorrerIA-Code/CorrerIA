@@ -54,7 +54,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
 .field .err { font-size: 13px; color: var(--danger); margin: 0; }
 .input, .select, .textarea {
   width: 100%; min-width: 0; height: 44px; padding: 0 12px; border-radius: var(--r); border: 1.5px solid var(--field-line);
-  background: var(--surface); color: var(--ink); font: 400 16px/1.4 var(--font); appearance: none; -webkit-appearance: none;
+  background: var(--paper); color: var(--ink); font: 400 16px/1.4 var(--font); appearance: none; -webkit-appearance: none;
 }
 .input::placeholder, .textarea::placeholder { color: var(--faint); }
 /* Com o foco, a borda fica na cor do app; antes ela ficava transparente e, no clique, o contorno (só do teclado) também saía */
@@ -71,9 +71,9 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
 .input[type="search"] { background: var(--surface-2); border-radius: var(--r); }
 .textarea { height: auto; min-height: 92px; padding: 10px 12px; resize: vertical; line-height: 1.45; }
 .select {
-  padding-right: 36px; cursor: pointer;
+  padding-right: 42px; cursor: pointer;
   background-image: var(--sel-arrow);
-  background-repeat: no-repeat; background-position: right 10px center; background-size: 18px;
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 18px;
 }
 /* sugestões de um campo (no lugar da lista do celular): logo abaixo dele, no visual do app */
 .sug-box { display: flex; flex-direction: column; min-width: 0; margin-top: -2px; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: 0 8px 22px -12px rgba(18, 21, 24, 0.35); overflow: hidden; }

@@ -46,7 +46,7 @@ export function viewVendas() {
   const lista = (ls) => html`<ul class="ilist">${ls.map((it) => itemRow(it, { mode: "venda", ...(sel ? { pick: sel.has(it.id) } : { acoes: true }) }))}</ul>`;
   const linhaV = (v) => html`<li class="vend" data-vid="${v.id}"><div class="vend-t"><b>${v.name}</b>
         <span>${money(v.soldValue || 0)} · ${dataCurta(v.soldAt)}${v.soldRoom ? ` · ${emTexto(v.soldRoom)}` : ""}${v.soldReceived ? " · no GerencIA" : ""}</span></div>
-      <div class="vend-b"><button type="button" class="btn sm" data-act="vendido-desfazer" data-id="${v.id}">${ic("history", "sm")}Desfazer</button>
+      <div class="vend-b"><button type="button" class="btn sm" data-act="vendido-desfazer" data-id="${v.id}">${ic("undo-2", "sm")}Desfazer</button>
         ${S.gerenciaRecebe && !v.soldReceived && +v.soldValue ? html`<button type="button" class="btn sm" data-act="vendido-receber" data-id="${v.id}">${ic("wallet", "sm")}Lançar no GerencIA</button>` : ""}
         ${vendaOn() && String(v.soldAt || "") >= diaMais(-30) ? html`<button type="button" class="btn sm" data-act="vendido-parar" data-id="${v.id}">${ic("ban", "sm")}Parar o resto</button>` : ""}
         ${anxOn() ? html`<button type="button" class="btn sm" data-act="vendido-anexos" data-id="${v.id}">${ic("clip", "sm")}Anexos${(v.anexos || []).length ? ` (${int(v.anexos.length)})` : ""}</button>` : ""}

@@ -21,7 +21,7 @@ const dayOf = (s) => {
 const iconS = (name) =>
   html`<svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || "")}</svg>`;
 /** The arrow of a fold (turns when open), like the CorrerIA. */
-const chevron = html`<svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>`;
+const chevron = html`<svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS["chevron-right"])}</svg>`;
 const n1 = (v) => String(Math.round(v * 10) / 10).replace(".", ",");
 const icon = (name) =>
   html`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS[name] || "")}</svg>`;
@@ -129,7 +129,7 @@ export function usagePanel({ u, day, onDay, head, app, using = "", names = {}, k
     ${provider(ids, names)}
     </div><div class="uso-cons">
     <details class="uso-ult" ?open=${lastOpen ?? (typeof matchMedia === "function" && matchMedia(DESK).matches)} @toggle=${(e) => (lastOpen = e.target.open)}>
-      <summary>${chevron}<svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Últimos pedidos${last.length ? ` (${last.length})` : ""}</summary>
+      <summary>${chevron}<svg class="ic-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${unsafeSVG(ICONS.clock)}</svg>Últimos pedidos${last.length ? ` (${last.length})` : ""}</summary>
       <ul>
         ${last.length
           ? last.map(

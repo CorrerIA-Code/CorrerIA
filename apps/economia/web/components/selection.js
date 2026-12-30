@@ -12,7 +12,8 @@ import { IC_L, icLista, listaAtual, listaObj, listasOn, nomeLista } from "../scr
 import { pintaOfertasTela } from "../screens/offers.js";
 import { maisPago, pagoDoItem } from "../screens/paid-price.js";
 import { pintaReposicao } from "../screens/restock.js";
-import { desenhar, html, svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html } from "../shared/lit.js";
 import { IC_PICK, icPick } from "./icons.js";
 import { pintaLado } from "./nav.js";
 import { T_IC } from "./title-icons.js";
@@ -46,8 +47,8 @@ export function pintaSel(){
 /* O Alterar abre uma janela, como no OdisseIA e no InventarIA. Cada campo começa em Manter; as escolhas são botões com a borda, do mesmo tamanho,
    numa grade até a borda do campo, a escolhida cheia na cor do app; embaixo, o Tirar da lista (ou o Tirar desta lista) e o Salvar, do mesmo tamanho.
    Mudou algo e fechou: «Salvar as mudanças?». */
-var IC_IGUAL = svg`<path d="M5 9h14M5 15h14"/>`;
-var IC_ONDE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>`;
+var IC_IGUAL = desenhoSvg(icons.EQUAL);
+var IC_ONDE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.STORE)}</svg>`;
 function corpoAlt(){
   var alt = SELL.alt, outras = estado.listas.filter(function(l){ return l.id !== listaAtual(); });
   var rot = listaAtual() ? 'Mover para a lista' : 'Pôr na lista';

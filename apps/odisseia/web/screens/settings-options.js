@@ -31,7 +31,7 @@ const cadaVale = t => (/^\d{1,3}$/.test(t) && +t >= 1 && +t <= CADA_MAX ? +t : 0
 export function campoCada(k) {
   const n = S.e.ajustes[k], ab = S.cada[k], outro = !!ab || !CADA[k].some(x => x[0] === n), txt = ab ? ab.txt : String(n), erro = !!(ab && ab.erro);
   const bt = (v, nome, i, on) => html`<button type="button" class="escolha${on ? ' on' : ''}" data-a="cada" data-k="${k}" data-v="${v}" aria-pressed="${on}">${ic(i, 'ic-s')}${nome}</button>`;
-  return html`<div class="campo">${lbl('refresh', 'Conferir a cada')}<div class="escolhas cada${CADA[k].length > 5 ? ' c4' : ''}" role="group" aria-label="Conferir a cada">${CADA[k].map(([v, nome]) => bt(v, nome, v ? 'refresh' : 'hand', !outro && v === n))}${bt('outro', 'Outro', 'nota', outro)}</div>${!outro ? '' : html`
+  return html`<div class="campo">${lbl('refresh', 'Conferir a cada')}<div class="escolhas cada${CADA[k].length > 5 ? ' c4' : ''}" role="group" aria-label="Conferir a cada">${CADA[k].map(([v, nome]) => bt(v, nome, v ? 'calendar' : 'hand', !outro && v === n))}${bt('outro', 'Outro', 'pencil', outro)}</div>${!outro ? '' : html`
       <div class="pag-sel"><span aria-hidden="true">A cada</span><input class="inp" id="cada-${k}" data-cada="${k}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" .value=${valorVivo(txt)} placeholder="10" aria-label="A cada quantos dias" aria-describedby="cada-${k}-erro" ${attrs({ 'aria-invalid': erro ? 'true' : null })}><span aria-hidden="true" .textContent=${live(txt === '1' ? 'dia' : 'dias')}></span></div>
       <p class="status erro" id="cada-${k}-erro" role="alert" ?hidden=${live(!erro)}>De 1 a ${CADA_MAX} dias.</p>`}</div>`;
 }
@@ -71,7 +71,7 @@ function cardSai() {
   const deSaga = guarda() && juntos([a.tipos.filme && 'filmes', a.tipos.jogo && 'jogos'].filter(Boolean)), fora = (a.sagas_fora || []).filter(x => a.tipos[x.tipo]);
   const saga = !deSaga ? '' : html`<div class="linha-sw"><div><b>${ic('layers', 'ic-s')}Continuações</b><span>O Agora mostra a parte nova dos ${deSaga} que a casa já ${a.tipos.filme ? 'viu' : 'jogou'}.${a.sagas && a.sai_aviso ? ' O celular avisa quando ela ganha data.' : ''}</span></div>
       <button class="sw${a.sagas ? ' on' : ''}" data-a="aj" data-k="sagas" role="switch" aria-checked="${!!a.sagas}" aria-label="Continuações"></button></div>${a.sagas && fora.length ? html`<div class="sub-box"><div class="campo">${lbl('layers', 'Sem acompanhar')}<div class="escolhas">${fora.map(x => html`<button class="escolha" data-a="saga-voltar" data-t="${x.tipo}" data-id="${x.id}" aria-label="Voltar a acompanhar ${x.nome}">${ic('back', 'ic-s')}${x.nome}</button>`)}</div></div></div>` : ''}`;
-  return !um.length ? '' : card('sai', 'ticket', 'O que sai', html`<div class="linha-sw"><div><b>${ic('send', 'ic-s')}Avisar no celular</b><span>Um aviso no dia em que sai ${juntos(um, 'ou')} da lista.</span></div>
+  return !um.length ? '' : card('sai', 'ticket', 'O que sai', html`<div class="linha-sw"><div><b>${ic('bell', 'ic-s')}Avisar no celular</b><span>Um aviso no dia em que sai ${juntos(um, 'ou')} da lista.</span></div>
       <button class="sw${a.sai_aviso ? ' on' : ''}" data-a="aj" data-k="sai_aviso" role="switch" aria-checked="${!!a.sai_aviso}" aria-label="Avisar no celular"></button></div>${!a.sai_aviso ? '' : html`
       <div class="sub-box"><div class="campo">${lbl('clock', 'Horário', 'sai-hora')}<select class="inp select" id="sai-hora" data-ic="clock">${NOV_HORAS.map(x => html`<option value="${x}" .selected=${live(x === a.sai_hora)}>${x}</option>`)}</select></div>${quemRecebe('sai')}</div>`}${saga}`);
 }
@@ -99,7 +99,7 @@ function cardStreamings() {
   const bt = n => { const on = streamOn(n); return html`<button class="escolha${on ? ' on' : ''}" data-a="streaming" data-v="${n}" aria-pressed="${on}">${ic(on ? 'check' : 'tv', 'ic-s')}${n}${ger.includes(n) ? html` <small>GerencIA</small>` : ''}</button>`; };
   return card('streamings', 'tv', 'Streamings da casa', html`<p class="lead">Marque os que a casa assina: O que ver hoje sorteia só o que está neles.</p>
       <div class="escolhas c4" role="group" aria-label="Streamings da casa">${(S.e.streamings || []).map(bt)}</div>${!temStream() ? '' : html`
-      <div class="linha-sw"><div><b>${ic('send', 'ic-s')}Avisar no celular</b><span>Um aviso quando um título do Quero ver entra num dos marcados.</span></div>
+      <div class="linha-sw"><div><b>${ic('bell', 'ic-s')}Avisar no celular</b><span>Um aviso quando um título do Quero ver entra num dos marcados.</span></div>
       <button class="sw${a.ser_aviso ? ' on' : ''}" data-a="aj" data-k="ser_aviso" role="switch" aria-checked="${!!a.ser_aviso}" aria-label="Avisar no celular"></button></div>${!(S.e.saidas || {}).chave ? '' : html`
       <div class="linha-sw"><div><b>${ic('hourglass', 'ic-s')}Avisar antes de sair</b><span>Uma vez por semana, o que sai nos próximos 7 dias.</span></div>
       <button class="sw${a.ser_saida ? ' on' : ''}" data-a="aj" data-k="ser_saida" role="switch" aria-checked="${!!a.ser_saida}" aria-label="Avisar antes de sair"></button></div>`}${!(a.ser_aviso || ((S.e.saidas || {}).chave && a.ser_saida)) ? '' : html`

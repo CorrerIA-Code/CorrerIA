@@ -92,7 +92,7 @@ function blocoPerguntas() {
       ${((mais) => mais.length ? html`${edCab('mais', 'ia', `Mais perguntas (${mais.length})`, F.has('mais'), ' ch-ed-mais')}
         ${F.has('mais') ? '' : mais.map(q => html`<button class="ch-ed-lin ch-ed-modelo" data-a="ch-ed-por" data-v="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="ch-ed-mais-ic">${ic('plus')}</span></button>`)}` : '')(
         perguntasModelos().filter(q => !ed.lista.includes(q)))}
-      <div class="ch-ed-bts"><button class="btn" data-a="ch-ed-padrao">${ic('refresh')}Padrão</button><button class="btn pri" data-a="ch-ed-pronto">${ic('check')}Pronto</button></div></div>`;
+      <div class="ch-ed-bts"><button class="btn" data-a="ch-ed-padrao">${ic('rotate-ccw')}Padrão</button><button class="btn pri" data-a="ch-ed-pronto">${ic('check')}Pronto</button></div></div>`;
   const lista = perguntasChat();
   return html`${lista.length ? html`<div class="ch-sug">${lista.map(t => html`<button class="chip" data-a="ch-sug" data-v="${t}">${ic('ia', 'ic-s')}${t}</button>`)}</div>` : ''}
     <button class="ch-ed-abrir" data-a="ch-ed-abrir">${ic('edit', 'ic-s')}Editar perguntas</button>`;

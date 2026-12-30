@@ -9,7 +9,7 @@ papel. Antes de criar uma classe, procure a do papel aqui e no app (`grep -n` no
 |---|---|---|---|---|
 | Onde está o CSS | `apps/<app>/web/styles/` | `apps/inventaria/web/styles/` | `apps/economia/web/styles/` | `apps/<app>/frontend/src/styles/` e `shared/lit/styles/` |
 | Texto | `--text` | `--ink` | `--ink` | `--rv-text` |
-| Cor secundária | `--text-2` | `--ink-2` | `--muted` (não há `-2`) | `--rv-text-2` |
+| Cor secundária | `--text-2` | `--ink-2` | `--ink-2` | `--rv-text-2` |
 | Cinza | `--muted` | `--muted` | `--muted` | `--rv-muted` |
 | Vermelho (e como letra no vermelho clarinho) | `--danger` (`--danger-ink`) | `--danger` (`--danger-ink`) | `--deal` (`--deal-ink`) | `--rv-late` (`--rv-late-ink`) |
 | Verde do que funciona | `--good` | `--ok` | `--ok` | `--rv-ok` |
@@ -18,14 +18,15 @@ papel. Antes de criar uma classe, procure a do papel aqui e no app (`grep -n` no
 | Borda forte (controles) | `--line-2` | `--line-2` | `color-mix(in srgb,var(--surface) 81%,var(--ink))` | `--rv-line-strong` |
 | Borda de um campo | `--field-line` | `--field-line` | `--field-line` | `--rv-field-line` |
 | Linha fina, borda do cartão | `--line` | `--line` | `--line` | `--rv-line` |
-| Fundo do campo | `--bg` | `--surface` | `--bg` | `--rv-bg` |
+| Fundo do campo (o da página) | `--bg` | `--paper` | `--bg` | `--rv-bg` |
+| Fundo da busca (um tom acima do cartão) | `--card-2` | `--surface-2` | a mistura de 95% | `--rv-surface-2` |
 | Altura | `--altura` (50px) | `--altura` (50px) | `--altura` (50px) | `50px` |
 | Cantos dos controles | `--r-ctl` (12) | `--r` (12) | `--r-ctl` (12) | `--rv-r-ctl` (12) |
 | Cantos do cartão | `--r-card` (20) | `--r-card` (20) | `--r-card` (20) | `--rv-r-card` (20) |
 | Letra / condensada | `--font` / `--font-d` | `--font` / `--font-c` | `--font-body` / `--font-display` | `--rv-body` / `--rv-display` |
 | Verde / laranja | `--acao` `#1a7f37` / `--nova` `#c83c0a` (iguais nos 8) | | | |
 
-O fundo do campo varia de um grupo para o outro: num app, use sempre o token dele, nunca um número novo.
+O fundo do campo é o da página nos oito: no tema escuro, mais escuro que o cartão. Use sempre o token do app, nunca um número novo.
 
 **Os tons são os do `DESIGN.md`, num lugar só por jeito de tela**: o alto do `shared/web/parts/common.css` (`--light-text`, `--dark-danger`…), que cada app lê nas
 variáveis dele, e o `shared/lit/styles/tones.js`, nos três em Lit. Letra vermelha em cima do vermelho clarinho usa o da tinta (`--danger-ink`), que é o vermelho puxado
@@ -59,9 +60,19 @@ para a cor do texto: sozinho ele dá 4,2 de contraste. Mudou um tom? Mude no `DE
 | Campo | CorrerIA `.inp` | 100%, borda 1.5px `--field-line`, fundo `--bg`, `--r-ctl`, padding 12px 14px, 400 16px/1.4, 50 px |
 | Campo de número | InventarIA `#nfce-ger-parc-n` | `type="text" inputmode="numeric"`, a classe `.input`, o que não é número sai no `input` |
 | Linha que dobra | `.agrupar-l` (qualquer app) | flex, gap 8, min-height 40, padding 0 2px, 500 15px/1.2, cor do texto |
-| Opção das Configurações | ResolvIA `.opts .ot b` / `.opts .ot span` | 600 15px / 400 13.5px/1.4 `--rv-muted`, margin-top 2; com ícone, a frase recua 26 px |
+| Opção das Configurações | ResolvIA `.opts .ot b` / `.opts .ot span` | 600 16px / 400 14px/1.4 `--rv-muted`, margin-top 2; com ícone, a frase recua 26 px |
 | Cartão | CorrerIA `.card` | borda 1px `--line`, `--r-card`, padding 20px 18px, margin-bottom 18 |
 | Marca de selecionar | InventarIA `.irow .pk` | círculo 26 px, borda 2px `--line-2`, à esquerda |
+
+## O que a régua mostra de propósito
+
+O `python3 tools/measures.py <pasta> --same` compara o mesmo cartão nos oito. Estas linhas são certas; qualquer outra é uma diferença a igualar:
+
+| O que aparece | Por quê |
+|---|---|
+| «Ouro», «Verde» e o fundo de «Sistema» e de «Todos da casa» no CorrerIA; a cor do «Ver a fonte» | a casa de exemplo escolheu Ouro no CorrerIA e Verde nos outros: a marcada e a cor do módulo mudam |
+| a cor da letra em cima do escolhido («Sistema», «Todos da casa») | a tinta sobre a cor cheia é de cada módulo, sempre quase preta |
+| «Só alguns» e «Todos da casa» trocados no GerencIA | na casa de exemplo, só algumas pessoas abrem o GerencIA: a marcada é a outra |
 
 ## A régua (para o teste de tela)
 

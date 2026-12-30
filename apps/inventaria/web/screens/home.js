@@ -119,7 +119,7 @@ export function viewHome() {
       ${D.rooms.length ? "" : html`<div class="nova-fim"><button type="button" class="btn nova room-nova" data-act="room-new">${ic("plus")}Novo cômodo</button></div>`}
     </section>` : "",
   bens: D.bensItems.length ? html`<section class="sec" id="home-bens">
-      <div class="sec-h"><h2>${secIc("home")}Bens</h2><a class="aside" href="#/bens">Ver todos</a></div>
+      <div class="sec-h"><h2>${secIc("car")}Bens</h2><a class="aside" href="#/bens">Ver todos</a></div>
       <ul class="ilist">${D.bensItems.toSorted((a, b) => vl(b) - vl(a)).slice(0, 5).map((it) => itemRow(it, { mode: "bens" }))}</ul>
     </section>` : "",
   recentes: recent.length ? html`<section class="sec" id="home-recentes">

@@ -9,7 +9,8 @@ import { G, LOJA, MODO, NENHUMA, estado, exemplo, ui } from "../core/state.js";
 import { salvarUI } from "../core/theme.js";
 import { dataBR, hojeSP, km, norm } from "../helpers/format.js";
 import { catDe, escolhaDe, pctTxt, precosDe, ritmo, setorDe, vistoHtml } from "../helpers/price-math.js";
-import { desenhar, html, juntar, live, pedacos, svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, juntar, live, pedacos } from "../shared/lit.js";
 import { melhorTamanho, vezesDe } from "./compare.js";
 import { pintaHero } from "./home.js";
 import { comprado, emLista, icLista, listaAtual, listaObj, listasOn, nomeLista, paraComprar, temNenhuma } from "./lists.js";
@@ -158,8 +159,8 @@ function pintaRotCtrl(){
 // itens da parada no carrinho do site (sem comprar) e mostra o preço de agora, o que está fora do estoque, o frete de entregar e de retirar, o frete
 // grátis e as promoções
 var CARRINHO = {}, simulating = {};  // id da parada -> [{produto, quantidade}]; e as que esperam a resposta do site
-var IC_CARRINHO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h10.8L21 8H6.2"/></svg>`;
-var IC_MAPA = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>`;
+var IC_CARRINHO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHOPPING_CART)}</svg>`;
+var IC_MAPA = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MAP)}</svg>`;
 export var LOJAS_CARRINHO = [];
 export function setLOJAS_CARRINHO(v) { return (LOJAS_CARRINHO = v); }  // os nomes que o servidor manda (as lojas com o carrinho no site)
 function carrinhoLoja(id){
@@ -249,10 +250,10 @@ export function pintaRoteiro(){
     if (!itens.length) return '';
     var qtd = itens.length + (itens.length === 1 ? ' item' : ' itens');
     return html`<details class="rot-aviso" ?open=${live(false)}><summary><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span
+      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
       class="ra-t">${titulo}</span><span
       class="ra-n num">${qtd}</span><svg
-      class="ra-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary
+      class="ra-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary
       ><ul class="rot-aviso-lista">${
       itens.map(function(x){ return html`<li>${x.n > 1 ? x.n + ' × ' : ''}${x.it.produto}</li>`; })}</ul
       ></details>`;
@@ -289,7 +290,7 @@ $('rotRes').addEventListener('click', function(e){ var c = e.target.closest('[da
 /* =====: o Comprar agora de cada parada: a lista daquela loja numa tela só, para marcar com uma mão. O que está marcado fica neste aparelho, por
    loja e lista, até 12 horas depois do último toque: a tela pode fechar e a conexão cair. O Terminar é o Comprei hoje dos marcados, com o Desfazer
    (que devolve a compra como estava) e o Quanto pagou?. */
-export var IC_CESTA = svg`<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>`;
+export var IC_CESTA = desenhoSvg(icons.SHOPPING_BASKET);
 export var ROT = null, COMPRA = null, COMPRA_MS = 12 * 3600000, compraT = null;
 export function setCompraT(v) { return (compraT = v); }
 export function setCOMPRA(v) { return (COMPRA = v); }  // ROT: o que o Roteiro mostra, {pl, sem: os itens sem preço}
@@ -323,7 +324,7 @@ function limiteHtml(l){
   if (!l) return '';
   var ate = ' até ' + dataBR(l.ate) + '. ', da = (l.so ? 'Esta lista dá ' : 'No mercado, esta lista dá ') + brl.format(l.soma), sem = l.sem ? (l.sem === 1 ? ' 1 item sem preço fica' : ' ' + l.sem + ' itens sem preço ficam') + ' fora da conta.' : '';
   if (l.passa < 0.005) return html`<p class="hint rot-cabe" id="rotLimite">${l.nome + ': sobram ' + brl.format(l.sobra) + ' do limite' + ate + da + ' e cabe.' + sem}</p>`;
-  return html`<div class="rot-aviso" id="rotLimite"><div class="rot-aviso ra-linha"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span class="ra-t">${
+  return html`<div class="rot-aviso" id="rotLimite"><div class="rot-aviso ra-linha"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span class="ra-t">${
     l.sobra > 0 ? 'Passa ' + brl.format(l.passa) + ' do limite do mês' : 'O limite do mês já ' + (l.sobra < 0 ? 'passou' : 'acabou')}</span></div><div class="rot-aviso-acoes"><p class="rot-lim-t">${
     l.nome + ': ' + (l.sobra > 0 ? 'sobram ' + brl.format(l.sobra) : l.sobra < 0 ? brl.format(-l.sobra) + ' acima' : 'nada sobra') + ate + da + '.' + sem}</p><div
     class="row-form"><button type="button" class="ghost big" id="rotDepois">${icPick(IC_PICK.relogio)}<span>Deixar para depois</span></button></div></div></div>`;

@@ -68,16 +68,16 @@ function blocoPerguntas() {
   const ed = S.ch.editando, F = lerJSON('odisseia-perguntas-fechadas', {});
   if (ed) {
     const mais = perguntas().modelos.filter(q => !ed.lista.includes(q));
-    return html`<div class="perg-ed">${edCab('prontas', 'nota', `Perguntas prontas (${ed.lista.length})`, F.prontas)}
+    return html`<div class="perg-ed">${edCab('prontas', 'pencil', `Perguntas prontas (${ed.lista.length})`, F.prontas)}
         ${F.prontas ? '' : html`${ed.lista.map((q, i) => html`<div class="perg-lin"><textarea class="perg-txt" data-ed-i="${i}" rows="1" maxlength="120" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="perg-x" data-a="perg-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x', 'ic-s')}</button></div>`)}
         <div class="perg-nova"><textarea id="perg-nova" class="inp umalinha" rows="1" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" .value=${valorVivo(ed.rascunho || '')}></textarea><button class="btn nova" data-a="perg-add">${ic('plus', 'ic-s')}Adicionar</button></div>`}
         ${mais.length ? html`${edCab('mais', 'sparkles', `Mais perguntas (${mais.length})`, F.mais)}
           ${F.mais ? '' : mais.map(q => html`<button class="perg-lin perg-modelo" data-a="perg-por" data-v="${q}" aria-label="Pôr “${q}”"><span>${q}</span>${ic('plus', 'ic-s')}</button>`)}` : ''}
-        <div class="acoes dois"><button class="btn out" data-a="perg-padrao">${ic('refresh', 'ic-s')}Padrão</button><button class="btn pri" data-a="perg-pronto">${ic('check', 'ic-s')}Pronto</button></div></div>`;
+        <div class="acoes dois"><button class="btn out" data-a="perg-padrao">${ic('rotate-ccw', 'ic-s')}Padrão</button><button class="btn pri" data-a="perg-pronto">${ic('check', 'ic-s')}Pronto</button></div></div>`;
   }
   const { lista } = perguntas();
   return html`${lista.length ? html`<div class="conv-ideias">${lista.map(t => html`<button class="btn" data-a="conv-ideia" data-v="${t}">${ic('sparkles', 'ic-s')}${t}</button>`)}</div>` : ''}
-      <button class="perg-abrir" data-a="perg-editar">${ic('nota', 'ic-s')}Editar perguntas</button>`;
+      <button class="perg-abrir" data-a="perg-editar">${ic('pencil', 'ic-s')}Editar perguntas</button>`;
 }
 // as perguntas prontas por cima da caixa (o ✨) e o Editar perguntas ocupam uma entrada no histórico: o Voltar fecha
 export function abrirPerguntas(o) {
@@ -119,7 +119,7 @@ export function folhaConversa() {
   const corpo = !S.conv && FALTA.has('conversa') ? faltaHtml('conversa') : !msgs.length && !ch.enviando
     ? html`<div class="conv-vazia"><p class="lead">Pergunte sobre a lista da casa, peça para pôr ou marcar um título, ou mande a foto de um pôster.</p>
           ${blocoPerguntas()}</div>`
-    : html`<div class="conv-topo"><button class="btn fino" data-a="conv-nova" ?disabled=${ch.enviando}>${ic('refresh', 'ic-s')}Nova conversa</button></div>
+    : html`<div class="conv-topo"><button class="btn fino" data-a="conv-nova" ?disabled=${ch.enviando}>${ic('plus', 'ic-s')}Nova conversa</button></div>
         <div class="msgs" aria-live="polite">${msgs.map(bolha)}${ch.enviando ? html`<div class="msg ia pensando"><span class="pontos"><i></i><i></i><i></i></span>Pensando…</div>` : ''}</div>`;
   const f = ch.fala, ouvindo = f === 'ouvindo' || f === 'abrindo';
   const vazio = !ch.texto.trim() && !ch.anexos.length;
@@ -135,7 +135,7 @@ export function folhaConversa() {
   const anexos = ch.anexos.length ? html`<div class="conv-anexos">${ch.anexos.map((a, i) => html`<div class="conv-anexo"><img src="${a.mini}" alt="" width="36" height="36" decoding="async"><span>${a.nome || 'Foto'}</span><button class="conv-bt" data-a="conv-tirar-foto" data-v="${i}" aria-label="Tirar ${a.nome || 'a foto'}" tabindex="-1">${ic('x')}</button></div>`)}${ch.anexos.length < MAX_FOTOS && !ouvindo && !ch.enviando ? html`<button class="conv-mais" data-a="conv-foto">${ic('plus', 'ic-s')}Adicionar mais</button>` : ''}</div>` : '';
   const pe = html`<div class="conv-pe">${rap ? html`<div class="conv-rapidas">${blocoPerguntas()}</div>` : ''}${anexos}
       <div class="conv-linha">${ouvindo ? html`<button class="conv-bt" data-a="conv-falar-x" aria-label="Cancelar">${ic('x')}<span class="cb-n">Cancelar</span></button>`
-      : html`<button class="conv-bt" data-a="conv-foto" aria-label="Escolher fotos" ?disabled=${ch.enviando}>${ic('clip')}<span class="cb-n">Escolher fotos</span></button>`}
+      : html`<button class="conv-bt" data-a="conv-foto" aria-label="Escolher fotos" ?disabled=${ch.enviando}>${ic('image')}<span class="cb-n">Escolher fotos</span></button>`}
         <textarea id="conv-texto" class="inp" rows="1" data-size="off" maxlength="2000" enterkeyhint="${noCelular() ? 'enter' : 'send'}" placeholder="${ouvindo ? 'Ouvindo… toque em ✓ quando terminar' : f === 'entendendo' ? 'Entendendo…' : 'Pergunte ou peça'}" aria-label="Mensagem" ?disabled=${ouvindo || f} .value=${valorVivo(ch.texto)}></textarea>${msgs.length && !ouvindo && !ch.anexos.length ? html`<button class="conv-bt${rap ? ' on' : ''}" data-a="perg-rapidas" aria-label="Perguntas prontas" title="Perguntas prontas" aria-expanded="${rap ? 'true' : 'false'}">${ic('sparkles')}<span class="cb-n">Perguntas prontas</span></button>` : ''}${junto}${pri}</div></div>`;
   return { titulo: 'Conversa', icone: 'chat', alta: true, corpo, pe, conversa: true };
 }

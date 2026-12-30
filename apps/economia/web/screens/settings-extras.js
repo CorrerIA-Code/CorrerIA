@@ -11,7 +11,8 @@ import { ofDe } from "../core/navigation.js";
 import { depoisDeGravar, salvar } from "../core/save.js";
 import { D, MODO, estado } from "../core/state.js";
 import { dataAno, hojeSP, norm } from "../helpers/format.js";
-import { desenhar, emTexto, html, juntar, pedacos, travar } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, emTexto, html, juntar, pedacos, travar } from "../shared/lit.js";
 import { reduz } from "./list-photo.js";
 import { pintaLista } from "./list.js";
 import { juntaE } from "./lists.js";
@@ -110,7 +111,7 @@ $('opCasa').addEventListener('change', function(){
    pessoa põe (fica em /data/fotos-item e ganha da outra) ===== */
 export var FOTOS = null, FOTOS_T = 0, FOTOS_PEDINDO = false, FOTOS_K = '', FOTOS_ESPERA = false, FOTO_PARA = null, NOVA_FOTO = '', FOTO_VAI = null;
 export function setNOVA_FOTO(v) { return (NOVA_FOTO = v); }
-var IC_CAMERA = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+var IC_CAMERA = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CAMERA)}</svg>`;
 // {id, src, tit, sub} do item, ou null
 export function fotoDe(it){
   if (!it || !estado.repor.fotos) return null;

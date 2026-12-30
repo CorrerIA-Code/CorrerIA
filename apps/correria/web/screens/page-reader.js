@@ -32,7 +32,7 @@ const homePart = C => pedacos([
   html`<div class="yt-saiba"><ol><li>Instale o Crawl4AI num computador que fica ligado, com 4 GB de memória livres. O ${site('https://docs.crawl4ai.com/core/self-hosting/', 'passo a passo')} é deles.</li>
       <li>Escreva o endereço e a senha dele, o CRAWL4AI_API_TOKEN, e toque em <b>Salvar e testar</b>.</li></ol></div>`,
   field('f-crawl-address', 'link', 'Endereço', C.endereco ? emTexto(C.endereco) : 'http://192.168.0.10:11235'),
-  field('f-crawl-password', 'lock', 'Senha', C.senha ? 'Escreva outra para trocar' : 'Cole aqui', true),
+  field('f-crawl-password', 'key', 'Senha', C.senha ? 'Escreva outra para trocar' : 'Cole aqui', true),
   buttons('home', !!C.endereco)]);
 
 function status(R) {

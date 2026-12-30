@@ -53,7 +53,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     const tab = (name, path, label, ic, n = 0) => html`<button class="tab ${on(name) ? "on" : ""}" @click=${() => this._goTab(path)} aria-label=${n ? `${label}: ${n} ${n === 1 ? "item precisa" : "itens precisam"} de atenção` : label}>${icon(ic)}<span>${label}</span>${n ? html`<span class="badge">${n > 99 ? "99+" : n}</span>` : nothing}</button>`;
     return html`<nav>
       <div class="tabs">
-        ${tab("now", "", "Agora", "clock-3", badge)} ${tab("calendar", "/calendario", "Calendário", "calendar-days")}
+        ${tab("now", "", "Agora", "clock", badge)} ${tab("calendar", "/calendario", "Calendário", "calendar-days")}
         <button class="tab fab" @click=${() => this._addHere(view)} aria-label=${this._addRotulo(view)} title=${this._addNome(view)}>
           <span class="pill">${icon("plus")}</span>
         </button>
@@ -71,7 +71,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     return html`<aside class="side" aria-label="Navegação">
       <div class="side-alto">${this._marca("side-brand", this._ladoCurto)}${this._dobraLado()}</div>
       <div class="side-nav">
-        ${item("now", "", "Agora", "clock-3", badge)}
+        ${item("now", "", "Agora", "clock", badge)}
         ${item("calendar", "/calendario", "Calendário", "calendar-days")}
         ${this._scoreOn() ? item("routines", "/rotinas", "Rotinas", "repeat") : nothing}
         ${item(...this._fourthTab())}

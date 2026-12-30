@@ -144,7 +144,7 @@ function janelaDaOrdem(host, icon, { cartoes, k: [ajuste, escondidos], nota }) {
   };
   const soltar = (id, para) => host._saveSettings({ app: { [ajuste]: moverGrafico(ordem, id, para) } });
   const propria = ordem.join() !== sempre.join();
-  return html`${host._sheetHead("Ordem dos cartões", null, "grip-vertical")}
+  return html`${host._sheetHead("Ordem dos cartões", null, "sliders-horizontal")}
     <p class="sheet-note top">${nota}</p>
     <ol class="now-cards">
       ${vis.map((id) => {

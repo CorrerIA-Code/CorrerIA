@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.281.1
+
+- **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.
+- **Ícones**: a mesma coisa tem o mesmo desenho em todos os módulos. O lápis é editar, o sino é o aviso no celular e a porta é o cômodo.
+
 ## 1.281.0
 
 - **Já avisa no celular**: você diz, em cada calendário, se ele já avisa por outro aplicativo, como o do Google ou o do Outlook. Nele, o **Avisar antes** some, e o aviso não chega em dobro. Fica em **Mais › Calendários › Personalizar**.

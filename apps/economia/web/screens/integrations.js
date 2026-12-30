@@ -8,7 +8,8 @@ import { salvar } from "../core/save.js";
 import { D, MODO, estado } from "../core/state.js";
 import { marcaMkt } from "../helpers/offers.js";
 import { administra } from "../shared/home-assistant.js";
-import { desenhar, html, nothing } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { pintaSentido } from "./ai-settings.js";
 import { GR, pintaGraficos } from "./charts.js";
 import { semRespostaTxt, tentaAqui } from "./fuel.js";
@@ -296,7 +297,7 @@ export function cotasGraficoHtml(so){
   rows.sort(function(a, b){ return b.pct - a.pct; });
   var nAl = rows.filter(function(x){ return x.alerta; }).length;
   var resumo = nAl ? (nAl + ' perto do limite') : (rows.length + (rows.length === 1 ? ' integração configurada' : ' integrações configuradas'));
-  return html`<section class="panel g-bloco${so ? ' so' : ''}" id="gr-cotas" data-g="cotas" aria-labelledby="gr-cotas-h"><div class="sec-head"><h2 id="gr-cotas-h"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>Cotas das integrações</h2></div><p
+  return html`<section class="panel g-bloco${so ? ' so' : ''}" id="gr-cotas" data-g="cotas" aria-labelledby="gr-cotas-h"><div class="sec-head"><h2 id="gr-cotas-h"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GAUGE)}</svg></span>Cotas das integrações</h2></div><p
     class="g-frase s-${nAl ? 'ruim' : 'neutro'}">${resumo} neste mês.</p><ul
     class="vis-bar">${rows.map(function(x){
       return html`<li class=${x.alerta ? 'atrasado' : nothing}><div class="vis-b-l"><span>${x.nome}</span><b>${x.val}</b></div><span

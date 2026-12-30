@@ -8,6 +8,7 @@ muda só o que mudou. No DOM comum, com as mesmas classes, ids e `data-*`: o CSS
 | `web/main.js` | a entrada: a ordem do que roda ao abrir. Com todas as partes nele (o CorrerIA, o GerencIA e o EconomIA), elas rodam exatamente nessa ordem, mesmo com umas importando as outras em círculo |
 | `web/shared/lit.js` | o Lit e as ajudas: `desenhar`, `renderInto`, `renderAtEnd`, `renderAfter`, `juntar`, `pedacos`, `attrs`, `valorVivo`, `travar`, `markBusy`, `classes`, `keyedRows`, `trechos`, `buildElement`, `renderToText` |
 | `web/shared/*.js` | as partes comuns (`shared/web/parts`): também devolvem `` html`…` `` e recebem de cada app o ícone em `` html`…` `` e os atributos num objeto (`{ 'data-a': 'x' }`) |
+| `web/shared/icon-set.js` | os ícones dos oito módulos (`shared/icons`): `import * as icons` e `icons.TRASH`; na tela, `` svg`…` `` pelo `desenhoSvg`. Só os citados entram no arquivo montado |
 | `tools/build_web.mjs` | junta tudo com o esbuild; o app entra no `LIT` do `tools/build.py` e sai do `web/order.json` (que fica só com o CSS) |
 
 ## Como escrever

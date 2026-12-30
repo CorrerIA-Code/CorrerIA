@@ -113,8 +113,9 @@ body.com-novo { overflow: hidden; }
 /* Exportar: uma linha por formato, como nos outros apps */
 .exp-linha { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .exp-linha > div { flex: 1 1 200px; min-width: 0; display: grid; }
-.exp-linha small { color: var(--muted); font-size: 14px; }
-.exp-ic { width: 28px; height: 28px; display: grid; place-items: center; color: var(--accent-text); }
+.exp-linha b { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.exp-linha b > .ic-s { flex: none; width: 18px; height: 18px; color: var(--accent-text); }
+.exp-linha small { padding-left: 26px; margin-top: 2px; color: var(--muted); font-size: 14px; }
 .exp-linha .btn { flex: 1 1 100%; text-decoration: none; }
 @media (min-width: 1000px) { .exp-linha .btn { flex: none; width: 280px; } }
 .exp-linha + .exp-linha { margin-top: 18px; }
@@ -179,11 +180,11 @@ ul.en-leg li.outros .en-n { color: var(--text-2); }
 .qd-outro { margin-top: 8px; }
 
 /* o Apagar de uma frase da Memória da IA */
-.bt-icone[data-a="lembrar-apagar"] { background: transparent; border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
+.bt-icone[data-a="lembrar-apagar"] { border-radius: var(--r-ctl); background: transparent; border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); color: var(--danger); }
 
 /* O campo sempre no alto da lista, com a lupa dentro e o X que limpa; o que não casa some */
 .busca-rapida { display: flex; align-items: center; position: relative; margin: 0 0 14px; }
-.busca-rapida .inp { flex: 1; padding-left: 42px; padding-right: 46px; }
+.busca-rapida .inp { flex: 1; background: var(--card-2); padding-left: 42px; padding-right: 46px; }
 .busca-rapida .inp::-webkit-search-cancel-button { display: none; }
 .busca-rapida .busca-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .busca-rapida .busca-x[hidden] { display: none; }

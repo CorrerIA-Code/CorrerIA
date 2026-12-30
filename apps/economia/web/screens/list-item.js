@@ -7,7 +7,8 @@ import { chipNovo } from "../core/navigation.js";
 import { G } from "../core/state.js";
 import { hojeSP, norm } from "../helpers/format.js";
 import { abreLink, decisaoOnline, ehSim, freteTxt, linkCompra, setaLink, similaresDe, vistoHtml } from "../helpers/price-math.js";
-import { emTexto, html, live } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhoSvg, emTexto, html, live } from "../shared/lit.js";
 import { abreChat, enviaChat } from "./chat.js";
 import { CMP, CMP_REG, MAX_CMP, baseDe, cmpAttr, entraComparar, linhaCmp, pintaCmp, q0De, saiComparar, vezesDe } from "./compare.js";
 import { consDe, repDoNome, repProxima } from "./restock.js";
@@ -80,7 +81,7 @@ export function blocoHistorico(x){
     class="hist-linha" points="${pts}"/><circle
     class="hist-ponto" cx="${X(ult).toFixed(1)}" cy="${Y(ult[1]).toFixed(1)}" r="3.5"/></svg>`;
   return html`<details class="i-det i-hist" data-det="${k + '|hist'}" ?open=${live(!!(DET_ABERTO[k + '|hist']))}><summary><svg
-    class="det-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Histórico de preços · ${contraMedia(ult[1], media)}</summary><div
+    class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRENDING_UP)}</svg>Histórico de preços · ${contraMedia(ult[1], media)}</summary><div
     class="i-tam">${graf}<p
     class="hist-datas num"><span>${dm(d[0][0])}</span><span>${dm(ult[0])}</span></p><p
     class="i-sub num">${ult[0] === hojeSP() ? 'Hoje' : 'Em ' + dm(ult[0])} <b>${brl.format(ult[1])}</b>${ult[2] ? ' (' + emTexto(ult[2]) + ')' : ''} · média <b>${brl.format(media)}</b> em ${d.length} dias</p><p
@@ -92,12 +93,12 @@ export function detalhesCompra(x, p, dc, mt){
   if (!on && !mt) return '';
   var k = norm(x.it.produto);
   var rot = on && mt ? 'Online e tamanhos' : on ? 'Online ou na loja' : 'Comparar tamanhos (' + mt.n + ')';
-  var ic = on && !mt ? html`<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>`
-    : html`<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="7" height="8" rx="1.2"/><rect x="13" y="5" width="8" height="15" rx="1.2"/><path d="M5.5 15h2M15.5 9h3"/></svg>`;
+  var ic = on && !mt ? html`<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRUCK)}</svg>`
+    : html`<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.COMPARE_SIZES)}</svg>`;
   return html`<details class="i-det" data-det="${k}" ?open=${live(!!(DET_ABERTO[k]))}><summary>${ic}${rot}</summary>${on}${
     mt ? html`${mt.html}<div class="i-tam"><p class="i-sub">${on ? 'Tamanhos (' + mt.n + '), ' : ''}do mais barato por ${mt.un} para o mais caro</p><ul class="tam-list num">${mt.lista}</ul></div>` : ''}</details
     >${
-    mt && mt.nFora ? html`<details class="i-det i-fora" data-det="${k + '|fora'}" ?open=${live(!!(DET_ABERTO[k + '|fora']))}><summary><svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Desconsiderados (${mt.nFora})</summary><div
+    mt && mt.nFora ? html`<details class="i-det i-fora" data-det="${k + '|fora'}" ?open=${live(!!(DET_ABERTO[k + '|fora']))}><summary><svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.BAN)}</svg>Desconsiderados (${mt.nFora})</summary><div
       class="i-tam"><p class="i-sub">${mt.foraTxt}</p><ul class="tam-list num">${mt.fora}</ul></div></details>` : ''}`;
 }
 aoAbrir($('wish'), function(d, abriu){ if (d.classList.contains('i-det')) DET_ABERTO[d.dataset.det] = abriu; });

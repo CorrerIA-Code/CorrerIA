@@ -241,7 +241,7 @@ export function renderChat({ lit, icon, app = "", messages = [], draft = "", bus
     ${menu
       ? html`<div class="chat-menu" role="menu">
           <button type="button" class="chat-op" role="menuitem" @click=${() => attach("camera")}>${icon("camera")}Tirar foto</button>
-          <button type="button" class="chat-op" role="menuitem" @click=${() => attach("fotos")}>${icon("images")}Escolher fotos</button>
+          <button type="button" class="chat-op" role="menuitem" @click=${() => attach("fotos")}>${icon("image")}Escolher fotos</button>
           <button type="button" class="chat-op" role="menuitem" @click=${() => attach("arquivo")}>${icon("file-text")}Escolher arquivo</button>
         </div>`
       : nothing}

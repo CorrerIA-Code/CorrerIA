@@ -328,7 +328,7 @@ export const AwayMixin = (Base) => class extends Base {
     return html`<div class="voos-box">
       <div class="voos-head">
         <span class="label">${icon("plane")}Voos acompanhados</span>
-        ${st.tem_chave && lista.length ? html`<button type="button" class="text-btn" ?disabled=${!!this._voosBusy} @click=${() => this._atualizarVoos()}>${icon("rotate-ccw")}Atualizar</button>` : nothing}
+        ${st.tem_chave && lista.length ? html`<button type="button" class="text-btn" ?disabled=${!!this._voosBusy} @click=${() => this._atualizarVoos()}>${icon("rotate-cw")}Atualizar</button>` : nothing}
       </div>
       ${lista.length
         ? html`<div class="voos-list">
@@ -373,7 +373,7 @@ export const AwayMixin = (Base) => class extends Base {
         <div class="airlabs-cota-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
       </div>` : nothing}
       ${this._administra() ? this._airLabsChave(st) : html`<span class="field-hint">${icon("info")}<span>Só quem administra muda as chaves e as contas da casa.</span></span>
-        ${st.tem_chave ? html`<div class="ai-actions"><button type="button" class="btn outline" ?disabled=${!!this._airlabsBusy} @click=${() => this._testarAirLabs()}>${icon("rotate-ccw")}Testar</button></div>` : nothing}`}
+        ${st.tem_chave ? html`<div class="ai-actions"><button type="button" class="btn outline" ?disabled=${!!this._airlabsBusy} @click=${() => this._testarAirLabs()}>${icon("rotate-cw")}Testar</button></div>` : nothing}`}
     </div>`;
   }
 
@@ -386,7 +386,7 @@ export const AwayMixin = (Base) => class extends Base {
       <div class="ai-actions"><button type="button" class="btn primary" ?disabled=${!!this._airlabsBusy} @click=${() => this._salvarChaveAirLabs()}>${icon("check")}Salvar e testar</button></div>
       ${st.tem_chave
         ? html`<div class="ai-actions two">
-            <button type="button" class="btn outline" ?disabled=${!!this._airlabsBusy} @click=${() => this._testarAirLabs()}>${icon("rotate-ccw")}Testar</button>
+            <button type="button" class="btn outline" ?disabled=${!!this._airlabsBusy} @click=${() => this._testarAirLabs()}>${icon("rotate-cw")}Testar</button>
             <button type="button" class="btn danger" ?disabled=${!!this._airlabsBusy} @click=${() => this._apagarAirLabs()}>${icon("trash")}Apagar</button>
           </div>`
         : nothing}`;

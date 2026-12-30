@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.195.1
+
+- **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.
+- **Ícones**: a mesma coisa tem o mesmo desenho em todos os módulos. O lápis é editar, o sino é o aviso no celular e a porta é o cômodo.
+
 ## 1.195.0
 
 - **O mesmo remédio, mais barato**: o EconomIA acha a tabela da Anvisa mesmo quando o nome do arquivo muda.

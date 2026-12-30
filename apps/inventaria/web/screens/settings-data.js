@@ -49,8 +49,8 @@ function moreExport() {
     <section class="panel" id="p-export">
       <h2>${secIc("download")}Exportar</h2>
       <ul class="opts">
-        <li><div class="ot"><b>${oti("grid")}Planilha (CSV)</b><span>Abre no Excel e no Google Planilhas.</span></div><div class="oa"><button class="btn" data-act="export" data-kind="csv" ${attrs(nao)}>${ic("download")}Baixar CSV</button></div></li>
-        <li><div class="ot"><b>${oti("report")}Dados completos (JSON)</b><span>Todos os campos.</span></div><div class="oa"><button class="btn" data-act="export" data-kind="json" ${attrs(nao)}>${ic("download")}Baixar JSON</button></div></li>
+        <li><div class="ot"><b>${oti("sheet")}Planilha (CSV)</b><span>Abre no Excel e no Google Planilhas.</span></div><div class="oa"><button class="btn" data-act="export" data-kind="csv" ${attrs(nao)}>${ic("download")}Baixar CSV</button></div></li>
+        <li><div class="ot"><b>${oti("braces")}Dados completos (JSON)</b><span>Todos os campos.</span></div><div class="oa"><button class="btn" data-act="export" data-kind="json" ${attrs(nao)}>${ic("download")}Baixar JSON</button></div></li>
         <li><div class="ot"><b>${oti("archive")}Tudo com fotos (ZIP)</b><span>JSON, CSV e fotos. As chaves das Integrações não vão junto.</span></div><div class="oa"><button class="btn" data-act="export" data-kind="zip" ${attrs(nao)}>${ic("download")}Baixar ZIP</button></div></li>${administra() ? html`
         <li><div class="ot"><b>${oti("database")}Banco de dados (SQLite)</b><span>Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.</span></div><div class="oa"><button class="btn" data-act="export" data-kind="db" ${attrs(nao)}>${ic("download")}Baixar banco</button></div></li>` : ""}
       </ul>

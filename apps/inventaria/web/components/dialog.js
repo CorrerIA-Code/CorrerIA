@@ -219,7 +219,7 @@ function perguntaSalvar() {
     let answer = "ficar";
     const entry = openDialog({
       cls: "modal narrow sair", label: "Salvar as mudanças?", routed: true,
-      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("info", "Salvar as mudanças?")}</h2></div>
+      html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("alert", "Salvar as mudanças?")}</h2></div>
           <div class="dlg-b"><p style="margin:0">Você mudou e ainda não salvou.</p></div>
           <div class="dlg-f"><button type="button" class="btn danger" data-r="descartar">${ic("close")}Descartar</button>
           <button type="button" class="btn primary" data-r="salvar">${ic("check")}Salvar</button></div></div>`,

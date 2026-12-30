@@ -284,7 +284,7 @@ export const EditItem = (Base) => class extends Base {
       <p class="sheet-note with-icon">${icon("calendar-clock")}<span>Vem do CronologIA: concluir aqui marca como feito lá${pts ? ` (${pts} pontos)` : ""}. Para editar, use o CronologIA.</span></p>
       <div class="sheet-actions">
         ${canDelete ? html`<button class="btn danger" @click=${() => this._deleteItem()} aria-label="Apagar">${icon("trash")}</button>` : nothing}
-        <button class="btn primary" @click=${() => this._closeSheet()}>${icon("check")}Fechar</button>
+        <button class="btn primary" @click=${() => this._closeSheet()}>${icon("x")}Fechar</button>
       </div>
     `;
   }

@@ -23,6 +23,16 @@ class Style(unittest.TestCase):
         self.assertEqual(left(".x { font-size: 15px; }"), [])
         self.assertEqual(left('<text font-size="11">3</text>'), [("letra", "11px")])
 
+    def test_an_icon_comes_from_the_shared_set(self):
+        drawing, known = '<path d="M5 12h14"/>', {'<path d="M5 12h14"/>'}
+        hand = f'html`<svg viewBox="0 0 24 24" aria-hidden="true">{drawing}</svg>`'
+        for path, text, cases in (("apps/gerencia/web/screens/cash.js", hand, 1), ("apps/gerencia/web/components/icons.js", f"const P = {{ minus: '{drawing}' }}", 1),
+                                  ("apps/gerencia/web/screens/cash.js", 'html`<svg viewBox="0 0 24 24">${desenhoSvg(icons.MINUS)}</svg>`', 0),
+                                  ("apps/gerencia/web/screens/cash.js", "svg`<circle cx=\"${x}\" r=\"4\"/>`", 0),
+                                  ("apps/gerencia/app/reports/common.py", f"IC = {{'minus': '{drawing}'}}", 0), ("apps/gerencia/app/reports/common.py", "IC = {'minus': '<path d=\"M4 12h16\"/>'}", 1)):
+            with self.subTest(path=path, text=text):
+                self.assertEqual(len(S.icones(path, text, known)), cases)
+
     def test_the_big_number_may_leave_the_scale_in_any_rule_of_its_class(self):
         self.assertEqual(left(".n { font: 700 40px/1 var(--font-d); font-variant-numeric: tabular-nums; }\n@media (min-width: 1000px) { .y .n { font-size: 52px; } }"), [])
         self.assertEqual(left(".n { font-variant-numeric: tabular-nums; }\n.n small { font-size: 18px; }"), [("letra", "18px")])

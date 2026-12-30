@@ -58,7 +58,7 @@ export function cardBens(a) {
     <button class="btn out" data-a="bens-atualizar">${ic('refresh')}Tentar de novo</button>`
     : html`${bensOn() ? html`<p class="nota antes">Quanto cada categoria perde ou valoriza por ano fica em <button class="link-in" data-a="tab" data-v="mais" data-ancora="perda-bens">Opções</button>.</p>` : ''}
     ${avisoBens(b)}<button class="btn out" data-a="bens-atualizar">${ic('refresh')}Atualizar do InventarIA</button>`;
-  return html`<section class="card" id="bens">${maisCab('sofa', 'Bens no InventarIA')}
+  return html`<section class="card" id="bens">${maisCab('car', 'Bens no InventarIA')}
     ${maisLead('Os valores dos itens do InventarIA, somados no patrimônio.')}
     ${linhaChave('bens', on, 'Somar os bens', on && b && b.ok ? `${brl(b.hoje, 0)} em ${plural(b.n, 'item', 'itens')} do InventarIA no patrimônio.` : 'Os itens do InventarIA entram no patrimônio, ao lado dos investimentos.')}${rest}</section>`;
 }
@@ -123,7 +123,7 @@ export function cardCorreria(a) {
   // o último uso: uma ferramenta (Claude usou…) ou uma pergunta com foto ou PDF (CorrerIA perguntou…)
   const ult = [S.correriaUso, S.correriaUltimo].filter(u => u && u.em).sort((x, y) => (y.em > x.em ? 1 : -1))[0];
   const quando = ult ? quandoUsou(ult, ult === S.correriaUso ? 'usou' : 'perguntou') : '';
-  return html`<section class="card" id="correria">${maisCab('chat', 'CorrerIA')}
+  return html`<section class="card" id="correria">${maisCab('zap', 'CorrerIA')}
     ${linhaChave('correria', lig, 'Usar com o CorrerIA', 'Veja e mude as finanças pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.')}
     ${lig ? html`<div class="status${quando ? '' : ' manual'}">${quando || 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</div>` : ''}
     ${lig && !iaOn() ? html`<div class="status manual">Fotos e PDFs pelo WhatsApp precisam da IA ligada.</div>` : ''}</section>`;

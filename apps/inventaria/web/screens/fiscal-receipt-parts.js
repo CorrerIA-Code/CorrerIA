@@ -200,7 +200,7 @@ export function listaDaNota(st, corpo, pintar) {
         <button type="button" class="btn nfce-lista-bt" data-nfce="lista-ver">${ic("refresh", "sm")}Tentar de novo</button>`;
     const erro = L.erro ? html`<div class="nfce-alert erro">${ic("alert", "sm")}<span>${L.erro}</span></div>` : "";
     if (L.fase === "feito") return html`${erro}<div class="nfce-alert ok">${ic("cart", "sm")}<span>Comprado na lista do EconomIA: <b>${plural(L.n, "item", "itens")}</b>.</span></div>
-        <button type="button" class="btn nfce-lista-bt" data-nfce="lista-desfazer">${ic("history", "sm")}Desfazer</button>`;
+        <button type="button" class="btn nfce-lista-bt" data-nfce="lista-desfazer">${ic("undo-2", "sm")}Desfazer</button>`;
     const nc = L.certos.length, nd = L.duvidas.length, sel = new Set(listaMarcados().map(([p]) => p)).size, off = L.fase === "pondo";
     if (!nc && !nd) return "";
     const linha = (l) => { const i = st.itens[l]; return [i.nome, `${String(i.qtd).replace(".", ",")} ${i.un}`, i.valor ? money(i.valor) : ""].filter(Boolean).join(" · "); };

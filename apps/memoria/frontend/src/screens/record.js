@@ -298,7 +298,7 @@ export const GravarMixin = (Base) =>
           <button class="btn primary" @click=${() => this._escreveGravacao(g.id)}>${icon("sparkles")}Escrever a folha</button>`);
       if (g.estado === "falhou")
         return cartao("circle-alert", "A folha não saiu", `${quando} ${g.erro}`, html`${apagar}
-          ${g.vazia ? nothing : html`<button class="btn primary" @click=${() => this._escreveGravacao(g.id)}>${icon("rotate-ccw")}Tentar de novo</button>`}`);
+          ${g.vazia ? nothing : html`<button class="btn primary" @click=${() => this._escreveGravacao(g.id)}>${icon("rotate-cw")}Tentar de novo</button>`}`);
       return cartao("audio-lines", g.nome, quando, html`
         ${this._temFazer(this._page(g.page)) ? html`<button class="btn outline" @click=${() => this._openFazer(g.page)}>${icon("list-checks")}O que fazer</button>` : nothing}
         <button class="btn primary" @click=${() => this._abreGravacao(g)}>${icon("notebook-text")}Abrir a folha</button>`);

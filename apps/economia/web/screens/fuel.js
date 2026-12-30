@@ -5,7 +5,8 @@ import { aplicaDobras } from "../components/folds.js";
 import { T_IC, bIc } from "../components/title-icons.js";
 import { $, arr, brl } from "../core/boot.js";
 import { COMB_TIPOS, MODO, estado, ui } from "../core/state.js";
-import { renderAfter, desenhar, emTexto, html, juntar, nothing, svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, emTexto, html, juntar, nothing, renderAfter } from "../shared/lit.js";
 import { dobraTxt, temTudo } from "./ai-memory.js";
 import { pintaOpLojas } from "./settings-options.js";
 
@@ -66,14 +67,14 @@ export function combSel(){
 // O Mapa de um posto, pelo nome e o endereço da ANP (a cidade da casa quando o posto é dela), no Google Maps
 function mapaPosto(x, c){
   var q = [x.posto, x.rua, x.bairro, x.cidade || c.cidade, c.uf].filter(Boolean).join(', ');
-  return html`<a class="src map-a" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(q)}" target="_blank" rel="noopener" aria-label="Abrir ${x.posto} no mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Mapa</a>`;
+  return html`<a class="src map-a" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(q)}" target="_blank" rel="noopener" aria-label="Abrir ${x.posto} no mapa"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MAP_PIN)}</svg>Mapa</a>`;
 }
 export function pintaComb(){
   var el = $('combCorpo'); if (!el) return;
   if (!COMB){ $('combLinha').hidden = $('combNada').hidden = true; desenhar(COMB_ERRO ? semResposta(COMB_ERRO, 'comb') : html`<p class="hint g-esperando">Carregando…</p>`, el); return; }
   var c = COMB, dm = function(iso){ return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }, h = '', sel = combSel(), q = dobraTxt(COMB_Q), achou = false;
   var anpLink = html`<a class="site" href="${c.fonte || COMB_EX.fonte}" target="_blank" rel="noopener noreferrer">ANP</a>`;
-  var fuel = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>`;
+  var fuel = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.FUEL)}</svg>`;
   var ps = arr(c.produtos).filter(function(p){ return sel.indexOf(p.produto) >= 0; });
   ps.forEach(function(p){
     var postos = arr(p.postos).filter(function(x){ return !q || temTudo(dobraTxt([p.nome, x.posto, x.bairro, x.rua].join(' ')), q); });
@@ -102,10 +103,10 @@ $('combBusca').addEventListener('input', function(){ COMB_Q = this.value; pintaC
 // Opções › Lojas, o Encontrar lojas a cada e o Procurar os benefícios a cada (o servidor faz sozinho), cada um com o Avisar no celular e, ligado, o
 // Quem recebe (as pessoas da casa, pelo api/avisos/pessoas) e o Testar no meu celular
 export var AV_PESSOAS, AV_PEDIDO = null;
-var USERS_PATHS = svg`<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>`;
+var USERS_PATHS = desenhoSvg(icons.USERS);
 export var IC_USERS = html`<svg viewBox="0 0 24 24" aria-hidden="true">${USERS_PATHS}</svg>`, ICON_USERS_BUTTON = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${USERS_PATHS}</svg>`;
-export var IC_PESSOA = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`;
-export var IC_MANDAR = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>`;
+export var IC_PESSOA = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.USER)}</svg>`;
+export var IC_MANDAR = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEND)}</svg>`;
 export function pessoasAviso(){
   if (AV_PEDIDO || AV_PESSOAS !== undefined) return;
   if (MODO !== 'addon'){ AV_PESSOAS = {pessoas:[{id:'person.ana', nome:'Ana', celular:true, eu:true}, {id:'person.beto', nome:'Beto', celular:false, eu:false}]}; return; }

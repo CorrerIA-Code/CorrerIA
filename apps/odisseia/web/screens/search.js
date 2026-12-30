@@ -84,7 +84,7 @@ export function telaBuscar() {
   // Todos os botões com o ícone da opção (ou o pontinho da cor), em colunas iguais
   const mini = n => ic(n, 'ic-s');
   if (tipos.length > 1) {
-    grupos.push({ html: filtroGrupo('tipo', 'film', 'Tipo', opsTipo(), tipo), ativo: tipo ? NOMES[tipo] : '', todos: todos.slice(0, -1).join(', ') + ' e ' + todos[todos.length - 1] });
+    grupos.push({ html: filtroGrupo('tipo', 'layers', 'Tipo', opsTipo(), tipo), ativo: tipo ? NOMES[tipo] : '', todos: todos.slice(0, -1).join(', ') + ' e ' + todos[todos.length - 1] });
   }
   const sits = opsSit();
   if (sits.length > 1) {

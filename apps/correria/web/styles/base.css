@@ -20,7 +20,7 @@
   --card-2: color-mix(in srgb, var(--card) 95%, var(--text)); --line: color-mix(in srgb, var(--card) 91%, var(--text));
   --line-2: color-mix(in srgb, var(--card) 81%, var(--text));
   --field-line: color-mix(in srgb, var(--card) 64%, var(--text)); /* a borda de um campo: 3 de contraste com o cartão e com o fundo */
-  --text: var(--dark-text); --text-2: var(--dark-text-2); --muted: var(--dark-muted);
+  --text: var(--dark-text); --text-2: var(--dark-text-2); --muted: var(--dark-muted); --sel-arrow: var(--dark-sel-arrow);
   --terc: #F5B14C; --danger: var(--dark-danger); --danger-ink: var(--danger); --on-danger: #1a0806; --good: var(--dark-good); --chuva: #4a9fe0;
   --accent-text: var(--accent-claro, var(--accent));
   --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
@@ -30,7 +30,7 @@
   color-scheme: light;
   --field-line: color-mix(in srgb, var(--card) 51%, var(--text));
   --bg: var(--ha-bg-light, #fafafa); --card: var(--ha-card-light, #ffffff);
-  --text: var(--light-text); --text-2: var(--light-text-2); --muted: var(--light-muted);
+  --text: var(--light-text); --text-2: var(--light-text-2); --muted: var(--light-muted); --sel-arrow: var(--light-sel-arrow);
   --terc: #8a4c00; --danger: var(--light-danger); --danger-ink: var(--light-danger-ink); --on-danger: #fff; --good: var(--light-good); --chuva: #1d6aa8;
   --accent-text: var(--accent-ink, color-mix(in srgb, var(--accent) 50%, #000));
   --bolha: #e3f3e6;
@@ -107,8 +107,9 @@ button.side-brand.ir-inicio { width: 100%; }
 .card > .sub-op:last-child, .card > .app-l:last-child, .card > .pessoa:last-child { padding-bottom: 0; }
 .rot { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
 .rot h2 { flex: 1; min-width: 0; margin: 0; font: 700 23px/1.1 var(--font-d); } /* igual nos 8 apps */
-.lead { color: var(--muted); margin: -4px 0 16px; font-size: 15px; }
-.status { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; font-size: 15px; overflow-wrap: anywhere; }
+.lead { color: var(--muted); margin: -4px 0 16px; font-size: 14px; }
+.status { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; font-size: 14px; overflow-wrap: anywhere; }
+.status b { font-size: 16px; font-weight: 600; }  /* o estado de uma integração: o nome e a frase, como numa opção */
 .status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-top: 7px; flex: none; }
 .sep { height: 1px; background: var(--line); margin: 18px 0; }
 

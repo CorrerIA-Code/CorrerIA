@@ -44,7 +44,7 @@ export const shellStyles = css`
   }
   /* a site named in a text opens it */
   a.site {
-    color: var(--accent);
+    color: var(--rv-accent-ink);
     font-weight: 600;
   }
   .quick form:focus-within {

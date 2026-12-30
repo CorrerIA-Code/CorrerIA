@@ -34,7 +34,7 @@ function janelaConteudo(e) {
   if (S.tela === 'ronda-editor' && S.ed) return { larga: true, titulo: S.ed.id ? 'Editar ronda' : 'Nova ronda', html: pedacos([cabJ('ronda', S.ed.id ? 'Editar ronda' : 'Nova ronda', foldAll('.rot, .rd-app-h, .dobra-campo')), telaEditor(true)]) };
   if (S.qd && S.tela === 'quadros') return { larga: true, titulo: S.qd.id ? S.qd.nome || 'Quadro' : 'Novo quadro', html: pedacos([cabJ(icLista(S.qd), S.qd.id ? S.qd.nome || 'Quadro' : 'Novo quadro', foldAll('.rot, .rd-app-h, .dobra-campo')), editorQuadro(e)]) };
   const daOrdem = /^(gr|rel)-ordem$/.exec(S.janela || '');  // A dos Gráficos; E a do Relatório
-  if (daOrdem) return { titulo: 'Ordem dos cartões', html: pedacos([cabJ('grip-vertical', 'Ordem dos cartões'), ordemCorpo(daOrdem[1], e)]) };
+  if (daOrdem) return { titulo: 'Ordem dos cartões', html: pedacos([cabJ('sliders-horizontal', 'Ordem dos cartões'), ordemCorpo(daOrdem[1], e)]) };
   if (S.janela === 'chegada' && S.chg) {
     const t = S.chg.id ? 'Editar chegada' : 'Nova chegada';
     return { titulo: t, html: pedacos([cabJ('casa', t, foldAll('.dobra-campo')), chegadaCorpo()]) };

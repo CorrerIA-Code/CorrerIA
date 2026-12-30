@@ -38,7 +38,7 @@ describe("ícones em tudo", () => {
   it("Últimos pedidos: the arrow and the clock before it, how many (like the CorrerIA)", () => {
     const u = { hoje: { chamadas: 1 }, semana: { chamadas: 1 }, mes: { chamadas: 1 }, dias: [], ultimas: [{ tipo: "fotos", ia: "", segundos: 1, tokens: 10, quando: new Date().toISOString() }] };
     const html = render(usagePanel({ u, head: "" })).html;
-    assert.match(html, /<summary><svg class="ic-s"[^>]*><path d="m9 18 6-6-6-6" \/><\/svg><svg class="ic-s"[^>]*>.*?<\/svg>Últimos pedidos \(1\)<\/summary>/s);
+    assert.match(html, /<summary><svg class="ic-s"[^>]*><path d="m9 18 6-6-6-6"\/><\/svg><svg class="ic-s"[^>]*>.*?<\/svg>Últimos pedidos \(1\)<\/summary>/s);
     assert.match(render(usagePanel({ u: { ...u, ultimas: [] }, head: "" })).html, /<\/svg>Últimos pedidos<\/summary>/, "none: no count");
   });
 });

@@ -96,7 +96,7 @@ export function telaInicio() {
     rows.push(html`<button class="hl-row" data-a="inv" data-id="${i.id}"><div><div class="hl-k">${ic('calendar', 'ic-s')}Vence primeiro</div>
       <div class="hl-v">${i.nome}</div></div><div class="hl-n${dias <= 30 ? ' alerta' : ''}">${dias <= 90 ? quandoVence(dias) : fData(dt)}<small>${brl(valorHoje(i), 0)}</small></div></button>`);
   }
-  if (B) rows.push(html`<button class="hl-row" data-a="bens"><div><div class="hl-k">${ic('sofa', 'ic-s')}Bens da casa</div>
+  if (B) rows.push(html`<button class="hl-row" data-a="bens"><div><div class="hl-k">${ic('car', 'ic-s')}Bens da casa</div>
       <div class="hl-v">${plural(B.n, 'item', 'itens')} no InventarIA</div></div><div class="hl-n">${brl(B.hoje, 0)}<small>${varAno(B.perde_ano)}</small></div></button>`);
   const pb = {};
   for (const i of d.investimentos) pb[i.banco || ''] = (pb[i.banco || ''] || 0) + valorHoje(i);

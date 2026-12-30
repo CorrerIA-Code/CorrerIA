@@ -67,13 +67,12 @@
 .tela-ic { width: 44px; height: 44px; border-radius: 12px; }
 .tela-ic .ic { width: 23px; height: 23px; }
 .btn:has(> .ic-s), .chip:has(> .ic-s) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-.chip > .ic-s { flex: none; color: var(--accent-text); }
+.chip > .ic-s { flex: none; }  /* na cor do texto do botão, como nos outros */
 :is(.uso-ult, .uso-onde) summary > .ic-s:first-child { transition: transform .15s; }
 :is(.uso-ult, .uso-onde) summary .ic-s:not(:first-child) { color: var(--accent-text); }
 /* a caixa de seleção fechada igual aos outros campos (a janela é a do select-sheet.js, como nos outros apps) */
 select.inp { appearance: none; -webkit-appearance: none; padding-right: 42px; color: var(--text); cursor: pointer;
-  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23939aa5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; }
-#ia .status b { font-weight: 600; }
+  background: var(--bg) var(--sel-arrow) no-repeat right 14px center / 18px; }
 #ia .btn.larga { margin-top: 2px; }
 .conv:last-child { border-bottom: 0; }
 

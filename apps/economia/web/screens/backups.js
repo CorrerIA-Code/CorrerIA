@@ -8,15 +8,16 @@ import { tudo } from "../core/navigation.js";
 import { DADOS, adota, pintaDados, restaurou } from "../core/save.js";
 import { MODO, estado, indexa, setD, setExemplo } from "../core/state.js";
 import { daCasa } from "../shared/house.js";
-import { attrs, emTexto, html, nothing, travar } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { attrs, desenhoSvg, emTexto, html, nothing, travar } from "../shared/lit.js";
 import { respostaJson, semRespostaTxt, tentaAqui } from "./fuel.js";
 import { setCOMP } from "./offers.js";
 import { pintaSync } from "./settings-house.js";
 
 var fmtDataAs = new Intl.DateTimeFormat('pt-BR', {timeZone:TZ, day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
 export function dataAs(iso){ var p = {}; fmtDataAs.formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; }); return p.day + '/' + p.month + '/' + p.year + ' às ' + p.hour + ':' + p.minute; }
-var ICO_REST = html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h2"/><path d="M20 8v11a2 2 0 0 1-2 2h-2"/><path d="m9 15 3-3 3 3"/><path d="M12 12v9"/></svg>`;
-var ICO_X = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+var ICO_REST = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARCHIVE_RESTORE)}</svg>`;
+var ICO_X = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg>`;
 // chave e i: o botão da linha i leva data-<chave>="i", e na pergunta data-<chave>-sim e data-<chave>-nao
 function linhaRest(nome, sub, conf, chave, pergunta, i){
   var buildButtonAttrs = function(suffix){ return attrs({['data-' + chave + suffix]:i}); };

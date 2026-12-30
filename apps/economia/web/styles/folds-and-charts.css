@@ -17,9 +17,12 @@ input.field,select.field{min-height:var(--altura)}
 /* Entre uma opção e outra, 20 px, como no GerencIA (o vão do cartão, 18 px, mais 1 px de cada lado; antes, 42 px) */
 .panel.settings > .set-row{padding-top:1px;padding-bottom:1px}
 .sub-op{padding:0 0 14px 26px}
-.sub-box{padding:12px 14px 14px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 55%,var(--bg))}
+.sub-box{padding:12px 14px 14px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 95%,var(--ink))}
 .sub-box > .set-row:first-child{padding-top:0}
 .sub-box .set-row{padding:10px 0}
+.set-row:has(.field-title){row-gap:8px} /* um campo: 8 px do título à caixa e 18 até o próximo */
+.sub-box .set-row:has(.field-title){padding:9px 0}
+.sub-box > .set-row:has(.field-title):first-child{padding-top:0}
 @media (max-width:360px){.sub-op{padding-left:10px}.sub-box{padding:10px}}
 .sub-box.sensor-list{display:grid;padding:4px 14px}
 .sensor-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
@@ -78,7 +81,7 @@ input.field,select.field{min-height:var(--altura)}
 .vis-bar li.atrasado .vis-b-t i{background:var(--deal)}
 .panel.dobra.fechada > .set-head{padding-bottom:0}
 /* Paradas, O que comprar, Pets, Dias de mercado… */
-.group > h3{display:flex;align-items:center;margin:0;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+.group > h3{display:flex;align-items:center;margin:0;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-2)}
 .group > h3 label{color:inherit;font:inherit}
 /* o Salvar do CEP na largura do cartão no celular; no computador, 250 px */
 #ondeMsg:empty,#entregaMsg:empty{display:none}

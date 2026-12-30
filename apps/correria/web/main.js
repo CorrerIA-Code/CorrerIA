@@ -1,6 +1,7 @@
 /* A entrada da tela, que o tools/build_web.mjs junta num arquivo só, com o Lit. Estão aqui todas as partes, e elas rodam nesta ordem, uma depois da
    outra: primeiro o que as outras já usam ao carregar; quem ouve a página inteira (os cliques, as teclas, o Voltar), na ordem em que cada um passa por
    elas; e, por fim, o que abre o app. Uma parte nova entra aqui. */
+import "./shared/icon-set.js";
 import "./shared/opening.js";
 import "./shared/access.js";
 import "./shared/frame-size.js";

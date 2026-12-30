@@ -133,7 +133,7 @@
 .vendas .vend-b .btn { min-width: 0; padding-inline: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* o Apagar de uma frase da Memória da IA */
-.btn.icon[data-act="mem-del"] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.btn.icon[data-act="mem-del"] { width: 44px; height: 44px; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
 
 /* A Nova categoria e o Novo cômodo são o botão com contorno no fim da lista, como a Nova lista do ResolvIA */
 .nova-fim { display: flex; margin-top: 12px; }

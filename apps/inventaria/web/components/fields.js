@@ -11,12 +11,12 @@ export const stack = [];
 // lembra os fechados (inv:campos), pelo título.
 const camposFechados = () => new Set(LS.get("campos", []));
 // e o título de cada campo com o ícone pelas palavras dele, quando não traz o seu (o padrão da família)
-const ICONE_CAMPO = [[/^Fotos/, "image"], [/^Nome|^Tarefa|^Título/, "edit"], [/^Detalhes|^Observa/, "report"], [/^Tipo|^Categoria/, "grid"],
-  [/^Cômodo|^Onde/, "rooms"], [/^Zona/, "pin"], [/^Quantidade/, "layers"], [/^Duração/, "clock"], [/^Valor|^Preço/, "wallet"], [/^Código/, "tag"], [/^Lista/, "checks"],
+const ICONE_CAMPO = [[/^Fotos/, "image"], [/^Nome|^Tarefa|^Título/, "edit"], [/^Detalhes|^Observa/, "report"], [/^Tipo/, "layers"], [/^Categoria/, "grid"],
+  [/^Cômodo|^Onde/, "rooms"], [/^Zona/, "pin"], [/^Quantidade/, "layers"], [/^Duração/, "hourglass"], [/^Valor|^Preço/, "wallet"], [/^Código/, "tag"], [/^Lista/, "checks"],
   [/^Prazo|^Data|^Dia da|^Quando|^Garantia|^Validade|^Desde/, "calendar"], [/^Hor/, "clock"], [/^Cor/, "palette"], [/^Mensagem|^Texto/, "chat"], [/^Link|^Endereço|^Página/, "external"],
   [/^Comprei no cartão/, "seguro"], [/^Quem|^Pessoa|^Emprestado/, "user"], [/^Ícone/, "spark"], [/^Opções/, "toggle"], [/^Quantas/, "layers"],
   // O lápis é só de um nome; cada campo, com o ícone do assunto dele
-  [/^Quanto\b|^Unidade|^Trocar a cada/, "clock"], [/^No lugar/, "swap"], [/^Conta|^Lançar/, "wallet"], [/^Cartão|^Parcelas/, "receipt"], [/^Percentual/, "sliders"],
+  [/^Quanto\b|^Unidade|^Trocar a cada/, "clock"], [/^No lugar/, "swap"], [/^Conta|^Lançar/, "wallet"], [/^Cartão/, "credit-card"], [/^Parcelas/, "receipt"], [/^Percentual/, "sliders"],
   [/^À venda|^Marca|^Modelo/, "tag"], [/^Gosto/, "heart"], [/^Por quê|^O que é|^Descrição/, "report"], [/^Tabela FIPE/, "car"], [/^Dica/, "spark"], [/^Legenda/, "image"]];
 const iconeCampo = (t) => (ICONE_CAMPO.find(([re]) => re.test(t)) || [0, "edit"])[1];
 // O nome do que se cria ou se edita fica fora das três regras de baixo, mesmo com escolhas ou um texto longo no campo

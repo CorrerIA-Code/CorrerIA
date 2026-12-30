@@ -122,7 +122,7 @@ function cardAtalho(e) {
   if (!e.atalho) return '';
   return html`<section class="card" id="atalho">${cab('phone', 'Atalho no celular')}<p class="lead">Um ícone na tela inicial do celular que abre o CorrerIA direto.</p>
       <ol class="passos"><li>No app do Home Assistant: <b>Configurações › Aplicativo complementar › Gerenciar atalhos</b>.</li><li>Em <b>Atalho fixado</b>, escolha o tipo <b>Painel</b> e cole o <b>Caminho</b> abaixo.</li></ol>
-      <div class="campo">${rotulo('f-atalho', 'phone', 'Caminho')}<div class="copiar pilha"><input id="f-atalho" class="inp" readonly .value=${valorVivo(e.atalho)}><button class="btn peq out" data-a="copiar" data-v="f-atalho" aria-label="Copiar o caminho">${ic('copy', 'ic-s')}Copiar</button></div></div></section>`;
+      <div class="campo">${rotulo('f-atalho', 'phone', 'Caminho')}<div class="copiar pilha"><input id="f-atalho" class="inp" readonly .value=${valorVivo(e.atalho)}><button class="btn out" data-a="copiar" data-v="f-atalho" aria-label="Copiar o caminho">${ic('copy', 'ic-s')}Copiar</button></div></div></section>`;
 }
 /* O aviso no sino de um app que parou e o de um modelo novo no celular; cada um só com o que ele olha: um app ligado, a chave de uma IA */
 /* O que conta, por tipo; o que está ligado ou aberto agora, para tirar do aviso o que fica ligado de propósito; e quem está sem localização, que é o

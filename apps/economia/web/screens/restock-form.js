@@ -11,7 +11,8 @@ import { salvar } from "../core/save.js";
 import { cap, estado, ui } from "../core/state.js";
 import { salvarUI } from "../core/theme.js";
 import { corta, hojeSP, norm } from "../helpers/format.js";
-import { desenhar, html, pedacos } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, pedacos } from "../shared/lit.js";
 import { recusar } from "../shared/refuse-field.js";
 import { gratisDe, htmlGratis } from "./benefits.js";
 import { escolhasHtml } from "./compare.js";
@@ -100,7 +101,7 @@ function pintaVarios(){
   box.dataset.sujo = REP_VARIOS.map(function(x){ return x.nome; }).join('|');
   desenhar(pedacos(REP_VARIOS.map(function(x, i){
     return html`<div class="field rep-vario"><span class="rep-vario-n">${x.nome}</span><button type="button" class="hist-mais hist-tirar" data-rep-tira="${i}"
-      aria-label="Tirar ${x.nome}" title="Tirar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`;
+      aria-label="Tirar ${x.nome}" title="Tirar"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`;
   })), box);
   $('repNome').placeholder = REP_VARIOS.length ? 'Mais um item (opcional)' : 'Ex.: Filtro de água, Ração 15 kg';
 }

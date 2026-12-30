@@ -211,7 +211,7 @@ export const AddScreen = (Base) => class extends SpeakBase(Base) {
         ${label ? html`<span class="flabel">${icon("sparkles", "lbl-ic")}Fotos e mensagens</span>` : nothing}
         <div class="chip-row grid imp-acts">
           ${bt("text", "clipboard-paste", "Colar mensagem")}
-          ${bt("photos", "images", "Escolher fotos ou PDF", !ai.images)}
+          ${bt("photos", "image", "Escolher fotos ou PDF", !ai.images)}
           ${bt("scan", "scan-text", "Digitalizar com\u00a0IA", !ai.images, this._camOk() ? "" : "Precisa de endereço seguro")}
         </div>
       </div>

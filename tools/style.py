@@ -9,6 +9,7 @@ Lê o CSS e a marcação das telas dos 8 apps e conta, em cada arquivo:
   número       <input type="number"> (as setas do navegador): o campo de texto do app com inputmode="numeric"
   caixinha     <input type="checkbox"> sem role="switch" (a caixinha quadrada do navegador): a chave do app ou o círculo
   espaço       style="…12px…" na marcação: o vão e a letra vêm da classe do papel
+  ícone        um desenho escrito à mão numa tela, ou um que não é do conjunto (shared/icons/icon-set.js) num relatório ou num arquivo solto
 
 O que sai do padrão de propósito é uma regra de DE_PROPOSITO, com o porquê: vale para o papel, em qualquer arquivo. A que não acha
 mais nada também reprova: apague-a. A base (tools/baselines/style.json) guarda os casos antigos por arquivo, e está vazia.
@@ -32,15 +33,18 @@ TELAS = ("apps/correria/web", "apps/odisseia/web", "apps/gerencia/web", "apps/in
          "apps/correria/app/www", "apps/odisseia/app/www", "apps/gerencia/app/www", "apps/inventaria/app/web",
          "apps/cronologia/frontend/src", "apps/memoria/frontend/src", "apps/resolvia/frontend/src", "shared/web", "shared/lit")
 EXT = (".js", ".mjs", ".css", ".html")
+# o que desenha ícone e não importa o conjunto: os relatórios e os gráficos dos servidores e os arquivos soltos da shared/web. O desenho fica escrito, igual ao de lá
+SOLTOS = re.compile(r"^(shared/web/[\w-]+\.js|apps/\w+/(rootfs/)?app/(reports|services)/.+\.(py|js))$")
 ESCALA = {"34", "23", "22", "21", "20", "19", "17", "16", "15", "14", "13.5", "13", "12"}  # a skill ui-standards, «A escala das letras»
 NOMES = {"letra": "letra fora da escala", "maiúsculas": "maiúsculas num título", "número": "campo de número com as setas",
-         "caixinha": "a caixinha do navegador", "espaço": "espaço escrito na marcação (style=…px)"}
+         "caixinha": "a caixinha do navegador", "espaço": "espaço escrito na marcação (style=…px)", "ícone": "ícone fora do conjunto dos oito"}
 CONSERTO = {
     "letra": "use um tamanho da escala, o do papel (a tabela da skill ui-standards)",
     "maiúsculas": "título em frase normal: ícone de 18 px + 500 14px na cor secundária",
     "número": 'campo de texto do app com inputmode="numeric"; o que não é número sai ao digitar',
     "caixinha": 'sim ou não é a chave do app (role="switch"); marcar itens é o círculo à esquerda',
     "espaço": "o vão e a letra vêm da classe do papel, nunca do style na marcação",
+    "ícone": "use o do shared/icons/icon-set.js (icons.TRASH, ou {{icon trash}} no HTML); num relatório, o mesmo desenho de lá",
 }
 
 # (o tipo, onde, a partir de quantos px, o porquê). Onde: na folha de estilo, o seletor inteiro, com o @media em volta; na marcação, o elemento
@@ -73,6 +77,9 @@ R_TIPO = re.compile(r"type\s*=\s*[\"']?(number|checkbox)\b")
 R_NUMERO = re.compile(r"\d+(\.\d+)?")
 R_STYLEPX = re.compile(r"\bstyle\s*=\s*([\"'])((?:(?!\1).){0,400}?)\1", re.S)
 R_TABULAR = re.compile(r"font-variant-numeric\s*:\s*tabular-nums")
+FORMA = r"<(?:path|circle|rect|line|ellipse|polyline|polygon)\b(?:[^<>$'\n]|\$(?!\{))*?/>"
+# o miolo de um ícone: o que vem logo depois de um <svg> de 24 × 24 ou das aspas de uma tabela de desenhos
+R_ICONE = re.compile(rf"(?:viewBox=\\?\"0 0 24 24\\?\"[^<>]*>|[\w\"']\s*[:=]\s*(?:svg)?[\"'`])((?:{FORMA}\s*)+)(?=</svg>|[\"'`])")
 R_CHAVES = re.compile(r"[{}]")
 R_PX = re.compile(r"(?<![\w}$.-])\d*\.?\d+px")
 
@@ -87,14 +94,30 @@ def copias():
 
 def arquivos():
     fora = copias()
-    for pasta in TELAS:
+    for pasta in (*TELAS, *(f"apps/{a}/{p}" for a in sorted(os.listdir(os.path.join(RAIZ, "apps"))) for p in ("app/reports", "app/services", "rootfs/app/reports", "rootfs/app/services"))):
         for raiz, dirs, nomes in os.walk(os.path.join(RAIZ, pasta)):
             dirs[:] = sorted(d for d in dirs if d not in ("node_modules", "vendor", "dist"))
             for n in sorted(nomes):
                 p = os.path.join(raiz, n)
                 rel = os.path.relpath(p, RAIZ).replace(os.sep, "/")
-                if n.endswith(EXT) and ".min." not in n and rel not in fora:
+                if (n.endswith(EXT) and pasta in TELAS or SOLTOS.match(rel)) and ".min." not in n and rel not in fora:
                     yield rel, p
+
+
+def conjunto():
+    """Os desenhos do shared/icons/icon-set.js."""
+    sys.path.insert(0, os.path.join(RAIZ, "tools"))
+    import join_web
+    return set(join_web.icons().values())
+
+
+def icones(rel, texto, desenhos):
+    """Os ícones de um arquivo que não vêm do conjunto, como os de casos()."""
+    out = []
+    for m in R_ICONE.finditer(texto):
+        if not (SOLTOS.match(rel) and m.group(1).replace('\\"', '"').strip() in desenhos):
+            out.append(("ícone", m.group(1)[:40], m.start(1), m.group(0)))
+    return out
 
 
 def _tamanho_ok(v):
@@ -190,11 +213,12 @@ def casos(texto):
 def medir():
     """({arquivo: {"tipo|o que": [linhas]}}, quantos casos cada regra de DE_PROPOSITO explica)"""
     tudo, explicados = {}, [0] * len(DE_PROPOSITO)
+    desenhos = conjunto()
     for rel, p in arquivos():
         with open(p, encoding="utf-8", errors="replace") as f:
             texto = f.read()
         achados = {}
-        for tipo, oque, pos, onde in casos(texto):
+        for tipo, oque, pos, onde in (casos(texto) if rel.startswith(TELAS) else []) + icones(rel, texto, desenhos):
             regra = de_proposito(tipo, oque, onde)
             if regra is not None:
                 explicados[regra] += 1

@@ -109,7 +109,8 @@ details summary { cursor: pointer; font-weight: 600; }
 .idx-row b { display: block; font-size: 16px; font-weight: 600; }
 .idx-row span { color: var(--muted); font-size: 14px; }
 .idx-row .vl { font: 600 19px var(--font-d); color: var(--text); }
-.status { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; font-size: 15px; }
+.status { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; font-size: 14px; }
+.status b { font-size: 16px; font-weight: 600; }  /* o estado de uma integração: o nome e a frase, como numa opção */
 .status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-top: 7px; flex: none; }
 .status.erro { color: var(--danger); }
 .dado { padding: 2px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }

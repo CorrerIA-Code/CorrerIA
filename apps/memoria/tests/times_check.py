@@ -51,7 +51,7 @@ OVER = """(el) => {
 # what the phone would open by itself: a field of time or date, a <datalist> (or a field tied to one)
 NATIVE = """(el) => [...el.renderRoot.querySelectorAll('input[type=time], input[type=date], input[type=datetime-local], input[type=month], input[type=week], datalist, input[list]')].map((e) => e.outerHTML.slice(0, 80))"""
 
-BOX = """(s) => { const c = getComputedStyle(s); return { h: Math.round(s.getBoundingClientRect().height), r: c.borderTopLeftRadius, b: c.borderTopWidth, img: c.backgroundImage.includes('gradient'), fs: c.fontSize, pe: c.pointerEvents }; }"""
+BOX = """(s) => { const c = getComputedStyle(s); return { h: Math.round(s.getBoundingClientRect().height), r: c.borderTopLeftRadius, b: c.borderTopWidth, img: c.backgroundImage.includes('m6 9 6 6 6-6'), fs: c.fontSize, pe: c.pointerEvents }; }"""
 
 
 def sheet_rows(pg):

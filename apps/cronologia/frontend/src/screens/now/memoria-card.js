@@ -357,7 +357,7 @@ export const MemoriaMixin = (Base) =>
       const blocos = full ? this._memoBlocos() : [];
       // Opened by the button inside the CorrerIA, with no block that opens by itself: says so in the place of the sheet
       if (full && this._memoNaConversa() && this._memoResponde() && !(m.trechos || []).length && !blocos.length)
-        return html`<div class="panel memo memo-full memo-vazia" id="memoria"><span class="sec-ic memo-ic">${icon("notebook-pen")}</span><span>Nenhum bloco do MemorIA abre sozinho.</span></div>`;
+        return html`<div class="panel memo memo-full memo-vazia" id="memoria"><span class="sec-ic memo-ic">${icon("book-open")}</span><span>Nenhum bloco do MemorIA abre sozinho.</span></div>`;
       if (!this._memoriaOn() || !m || !m.ligado || m.erro || (!(m.trechos || []).length && !(full && this._memoForce && blocos.length))) return nothing;
       // only the sheet that holds now (the MemorIA 1.14.0 may have none: the time of the one before is over); the next
       // ones only say when to ask again (memoNextChange)
@@ -454,7 +454,7 @@ export const MemoriaMixin = (Base) =>
       const uso = () => { this._memoArmar(); this._memoArmarVolta(); };
       if (full) return html`<div class="panel memo memo-full${ahead ? " memo-ahead" : ""}${forced && !now ? " memo-aberta" : ""}" id="memoria" style=${style} @pointerdown=${uso} @wheel=${uso} @touchmove=${uso} @keydown=${uso}>${pad}</div>`;
       return html`<div class="panel memo" id="memoria" style=${style}>
-        <div class="chores-head sec-head"><span class="sec-ic memo-ic">${icon("notebook-pen")}</span><span class="sec-tx"><span class="overline">MemorIA</span><small>${since}</small></span></div>
+        <div class="chores-head sec-head"><span class="sec-ic memo-ic">${icon("book-open")}</span><span class="sec-tx"><span class="overline">MemorIA</span><small>${since}</small></span></div>
         ${pad}
         ${long ? html`<button class="add-line done-fold memo-more" tabindex="-1" aria-expanded=${open ? "true" : "false"} @click=${() => ((this._memoOpen = !open), this.requestUpdate())}>${icon(open ? "chevron-down" : "chevron-right")}<span>${open ? "Ver menos" : "Ver mais"}</span></button>` : nothing}
       </div>`;
@@ -521,7 +521,7 @@ export const MemoriaMixin = (Base) =>
           </div></div></div>`
         : nothing;
       return html`<div class="panel" id="memoria-config">
-        ${this._secHead("notebook-pen", "MemorIA")}
+        ${this._secHead("book-open", "MemorIA")}
         ${toggle}
         ${state}
         ${backRow}

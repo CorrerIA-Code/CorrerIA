@@ -9,7 +9,8 @@ import { abrirMais, histTela, irPara } from "../core/navigation.js";
 import { salvar } from "../core/save.js";
 import { CONFIG_ABAS, G, MAIS_TELAS, MODO, TITULOS, estado, gravarLocal, lerLocal, ui } from "../core/state.js";
 import { corta, dataAno, norm } from "../helpers/format.js";
-import { desenhar, html, juntar, nothing, pedacos, svg, trechos, valorVivo } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, juntar, nothing, pedacos, trechos, valorVivo } from "../shared/lit.js";
 import { GravadorSimulado } from "../shared/voice-demo.js";
 import { Gravador, VOZ_TAXA, erroMicrofone } from "../shared/voice-recorder.js";
 import { entraNaLista, pintaHist, vaiProHistorico } from "./history.js";
@@ -23,10 +24,10 @@ import { CHAT, CHAT_MAX, CHAT_TURNOS, CHAT_VOZ_MAX_S, KEY_CHAT } from "./speak.j
 
 // Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho); o ✨ abre a qualquer momento
 export var KEY_PERG = 'ofertas-bairro:perguntas', CHAT_MAX_ARQ = 6;  // Até 6, fotos e PDFs juntos
-var SVG_BRILHO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4L2.4 12.5a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"/><path d="M20 3v4M22 5h-4"/></svg>`;
-var SVG_LAPIS = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
-var SVG_CLIPE = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 1 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.8-2.8l8-8"/></svg>`;
-var SVG_PDF = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg>`;
+var SVG_BRILHO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SPARKLES)}</svg>`;
+var SVG_LAPIS = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PENCIL)}</svg>`;
+var SVG_CLIPE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PAPERCLIP)}</svg>`;
+var SVG_PDF = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.FILE_TEXT)}</svg>`;
 // as primeiras de cada tela; as outras vêm de PERG_APP (6 à vista e mais 20 modelos em Editar perguntas)
 var SUG_CHAT = {
   roteiro:['Vale a pena ir em duas lojas?', 'Onde compro tudo de uma vez?'],
@@ -45,17 +46,17 @@ var PERG_APP = ['Onde a compra fica mais barata?', 'O que está acabando?', 'Mon
   'Quanto eu gasto por mês em compras?', 'O que eu esqueço de comprar?', 'Quais lojas eu acompanho?'];
 function modelosPerguntas(){ var at = perguntasPadrao(); return PERG_APP.filter(function(t){ return at.indexOf(t) < 0; }).slice(0, 20); }
 var ACAO_CHAT = {
-  por_na_lista:{ic:svg`<path d="M12 5v14M5 12h14"/>`, faz:'Pôr na lista: ', feito:'Na lista: '},
-  tirar_da_lista:{ic:svg`<path d="M5 12h14"/>`, faz:'Tirar da lista: ', feito:'Saiu da lista: '},
-  comprei:{ic:svg`<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.3 14.2l2 2 3.6-3.7"/>`, faz:'Comprei hoje: ', feito:'Compra registrada: '},
-  buscar:{ic:svg`<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>`, faz:'Buscar o preço: ', feito:'Buscando: '},
-  abrir:{ic:svg`<path d="M5 12h14M13 6l6 6-6 6"/>`, faz:'Abrir ', feito:'Abrir '}
+  por_na_lista:{ic:desenhoSvg(icons.PLUS), faz:'Pôr na lista: ', feito:'Na lista: '},
+  tirar_da_lista:{ic:desenhoSvg(icons.MINUS), faz:'Tirar da lista: ', feito:'Saiu da lista: '},
+  comprei:{ic:desenhoSvg(icons.SHOPPING_BAG_CHECK), faz:'Comprei hoje: ', feito:'Compra registrada: '},
+  buscar:{ic:desenhoSvg(icons.SEARCH), faz:'Buscar o preço: ', feito:'Buscando: '},
+  abrir:{ic:desenhoSvg(icons.ARROW_RIGHT), faz:'Abrir ', feito:'Abrir '}
 };
-var SVG_FEITO = svg`<path d="M5 12.5l4.5 4.5L19 7.5"/>`;
-var SVG_X = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
-var SVG_MAIS = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
-var SVG_DESFAZ = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
-export var SVG_FEITO_BTN = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+var SVG_FEITO = desenhoSvg(icons.CHECK);
+var SVG_X = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg>`;
+var SVG_MAIS = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`;
+var SVG_DESFAZ = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CCW)}</svg>`;
+export var SVG_FEITO_BTN = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`;
 function acaoOk(a){ return !!(a && ACAO_CHAT[a.tipo] && (a.tipo === 'abrir' ? TITULOS[a.tela] : typeof a.produto === 'string' && a.produto.trim().length > 1)); }
 (function(){
   var c = lerLocal(KEY_CHAT);
@@ -77,9 +78,9 @@ window.abreCaminho.mapa = mapaTelas;  // o teste abre cada caminho do manual
 var telaOk = function(c){ return Array.isArray(c) && c.every(function(x){ return typeof x === 'string'; }) && !!window.abreCaminho.sabe(c, mapaTelas()); };
 function telasChat(m){
   return pedacos(arr(m.caminhos).filter(telaOk).map(function(c){
-    return html`<div class="cm-tela"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><span
+    return html`<div class="cm-tela"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${desenhoSvg(icons.MAP_PIN)}</svg></span><span
       class="cm-tela-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(' › ')}</small></span><button
-      type="button" class="ghost big" data-chat-tela="${c.map(encodeURIComponent).join('/')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>Abrir</button></div>`;
+      type="button" class="ghost big" data-chat-tela="${c.map(encodeURIComponent).join('/')}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>Abrir</button></div>`;
   }));
 }
 export var caminhoDe = function(t){ try { return t.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); } catch { return []; } };  // um endereço quebrado
@@ -113,7 +114,7 @@ function guardaPerguntas(l){ if (l === null){ try { localStorage.removeItem(KEY_
 // Em Editar perguntas, Perguntas prontas e Mais perguntas fecham num toque no título, com a seta no canto (o aparelho lembra); de início, as duas
 // abertas. Um toque numa pergunta muda o texto dela.
 var KEY_PERG_FECH = 'ofertas-bairro:perguntas-fechadas';
-var SVG_SETA = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+var SVG_SETA = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
 function edFechadas(){ var v = lerLocal(KEY_PERG_FECH); return Array.isArray(v) ? v : []; }
 function edDobra(k){ var f = edFechadas(), i = f.indexOf(k); if (i < 0) f.push(k); else f.splice(i, 1); gravarLocal(KEY_PERG_FECH, f); }
 function edCab(k, ic, titulo, fechada, cls){

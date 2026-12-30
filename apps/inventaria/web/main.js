@@ -1,6 +1,7 @@
 /* A entrada da tela, que o tools/build_web.mjs junta num arquivo só. A ordem conta: primeiro o que os outros usam já ao carregar (o endereço da
    janela, as cores, os ícones, o estado), depois quem ouve a página, na ordem em que os cliques e as teclas passam por eles, e por fim o que abre
    o app. */
+import "./shared/icon-set.js";
 import "./shared/window-mode.js";
 import "./shared/tab-edges.js";
 import "./shared/palette.js";

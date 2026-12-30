@@ -137,7 +137,7 @@ export const WifiMixin = (Base) =>
         ${f.aberta
           ? nothing
           : html`<div class="field">
-              <label class="flabel" for="wf-senha">${icon("key-round", "lbl-ic")}Senha</label>
+              <label class="flabel" for="wf-senha">${icon("key", "lbl-ic")}Senha</label>
               <div class="wf-campo">
                 <input id="wf-senha" type=${f.senhaOpen ? "text" : "password"} maxlength=${MAX_SENHA} autocomplete="off" autocapitalize="off" spellcheck="false" data-obrigatorio="senha" aria-required="true" aria-invalid=${erro("senha") ? "true" : "false"} .value=${f.senha} placeholder="A senha da rede" @input=${(e) => muda({ senha: e.target.value })} @keydown=${enter} />
                 <button type="button" class="icon-btn" aria-label=${f.senhaOpen ? "Esconder a senha" : "Mostrar a senha"} title=${f.senhaOpen ? "Esconder a senha" : "Mostrar a senha"} aria-pressed=${f.senhaOpen ? "true" : "false"} @click=${() => this._setForm({ senhaOpen: !f.senhaOpen })}>${icon(f.senhaOpen ? "eye-off" : "eye")}</button>
@@ -145,7 +145,7 @@ export const WifiMixin = (Base) =>
               ${erro("senha") ? html`<span class="field-error" role="alert">${erro("senha")}</span>` : nothing}
             </div>`}
         <div class="field cat-opts">
-          <span class="flabel">${icon("sliders-horizontal", "lbl-ic")}Opções</span>
+          <span class="flabel">${icon("toggle-right", "lbl-ic")}Opções</span>
           <div class="opt-rows">
             <div class="row">
               <div class="grow">

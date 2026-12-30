@@ -11,7 +11,8 @@ import { D, G, MODO, SETORES, estado, setToastT, toastT, ui } from "../core/stat
 import { salvarUI } from "../core/theme.js";
 import { hojeSP, norm } from "../helpers/format.js";
 import { abreLink, blocoAParte, blocoProcurado, botaoEscolher, ehEscolha, escolhaDe, igualQ, linkCompra, medidaTxt, pctTxt, precosDe, ritmo, setaLink, setorDe, vistoHtml } from "../helpers/price-math.js";
-import { attrs, desenhar, emTexto, html, keyed, keyedRow, keyedRows, live, nothing, pedacos, svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { attrs, desenhar, desenhoSvg, emTexto, html, keyed, keyedRow, keyedRows, live, nothing, pedacos } from "../shared/lit.js";
 import { AMADOS, ICO_AMADO, blocoAmado, chipGratis, gratisDe, linhaGratis } from "./benefits.js";
 import { noComputador } from "./chat.js";
 import { CMP, baseDe, blocoSimilares, cmpAttr, dicaClube, melhorTamanho, pintaCmp, pintaSetorAdd, plural, q0De, qtdDe, saiComparar, seletorQtd, seletorSetor, setCMP_REG, setoresLigados, vezesDe } from "./compare.js";
@@ -88,12 +89,12 @@ export function pintaLista(){
     var p = precosDe(x.it.produto), soon = x.r.dias != null && x.r.dias <= 3;
     if (resumida && !RES_ABERTO[norm(x.it.produto)]) return linhaResumida(x, p, soon);
     var N = qtdDe(x.it);
-    var comprei = html`<button type="button" class="btn i-comprei" data-comprei="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.3 14.2l2 2 3.6-3.7"/></svg>Comprei hoje</button>`;
+    var comprei = html`<button type="button" class="btn i-comprei" data-comprei="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHOPPING_BAG_CHECK)}</svg>Comprei hoje</button>`;
     // Só a quantidade e o Comprei hoje
     var acoes = html`<div class="i-actions">${seletorQtd(x)}${comprei}</div>`;
     // Buscar de novo, os similares, o setor e o tirar desta lista (ou remover) são botões como os outros do app, dois por linha na largura
     // do cartão; o item sem preço tem só o setor e o tirar
-    var tirar = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>${aberta ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
+    var tirar = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>${aberta ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
     // O Avaliar (a estrela), com a IA ligada; o Tirar da lista fica sozinho na linha de baixo quando sobra
     var avaliar = iaOn() ? html`<button type="button" class="ghost big ic-btn i-avaliar so-ia" data-avaliar="${x.it.produto}">${ICO_ESTRELA}Avaliar</button>` : '';
     var botoes = function(mais){ return html`${seletorSetor(x)}<div class="i-botoes" data-sc-grade>${mais}${avaliar}${botaoFoto(x)}${tirar}</div>`; };
@@ -115,8 +116,8 @@ export function pintaLista(){
         erroB ? html`<span class="i-wait i-erro" role="status">${erroB}</span>` : itNada(x.it.produto) ? html`<span class="i-wait">${itNada(x.it.produto)}</span>` : procurou ? html`<span class="i-wait">A última busca não achou.</span>${sug ? html`<span class="i-quis">Quis dizer <button type="button" class="link corr-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
         >${
         blocoAParte(x)}${blocoProcurado(x.it.produto, '')}${
-        blocoAcoes(html`<button type="button" class="ghost big ic-btn i-busca" data-buscapreco="${x.i}" aria-busy=${buscando ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>${buscando ? itBuscaTxt(x.it.produto) : 'Buscar preço'}</button><button
-          type="button" class="ghost big ic-btn i-marca" data-buscaitem="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar item</button>`)}</li>`;
+        blocoAcoes(html`<button type="button" class="ghost big ic-btn i-busca" data-buscapreco="${x.i}" aria-busy=${buscando ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${buscando ? itBuscaTxt(x.it.produto) : 'Buscar preço'}</button><button
+          type="button" class="ghost big ic-btn i-marca" data-buscaitem="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Buscar item</button>`)}</li>`;
     }
     var best = p[0], conta = {}, mt = melhorTamanho(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
     var es = escolhaDe(x.it, p);
@@ -125,7 +126,7 @@ export function pintaLista(){
     // O próximo mais barato da Melhor compra vai para dentro das Outras opções (que aparecem também só com ele)
     var proxLinha = !es && dc && dc.prox ? html`<p class="i-avulso num">O próximo mais barato: <b>${brl.format(dc.prox.porUn)}</b> por ${dc.un} · ${dc.prox.rot} por ${brl.format(dc.prox.total)} (${abreLink(linkCompra(dc.prox.id, dc.prox.obs || x.it.produto, dc.prox.link), 'i-txtlink', G[dc.prox.id].nome)}${vistoHtml(x.it.produto, dc.prox.id, ', ')})</p>` : '';
     var outrasChips = p.length > 1 && !(dc && dc.comum && !es);
-    var limpaBtn = html`<button type="button" class="i-limpa-preco" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    var limpaBtn = html`<button type="button" class="i-limpa-preco" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`;
     return html`<li class="item" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(fechaRes(x, resumida))}>${iconeItem(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}</p>${fotoItemHtml(x.it.produto)}</div>${
       x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
       linhaAlergia(x)}${linhaGratis(x.it.produto)}${linhaGenerico(x)}${linhaCasa(x, aberta)}${linhaBaixa(x)}${blocoAmado(x, p)}${
@@ -136,7 +137,7 @@ export function pintaLista(){
             : dc.comum ? html`<p class="i-avulso num">O comum é <b>${brl.format(dc.comum)}</b> por ${dc.un}, em ${dc.n} opções.</p>`
             : html`<p class="i-avulso num">Avulso, o mais barato: <b>${brl.format(best.v / dc.q0)}</b> por ${dc.un}${igualQ(dc.q0, 1) ? '' : ' · ' + emTexto(medidaTxt(dc.q0, dc.b)) + ' por ' + brl.format(best.v)} (${abreLink(linkCompra(best.id, best.obs || x.it.produto, best.link), 'i-txtlink', G[best.id].nome)}${vistoHtml(x.it.produto, best.id, ', ')})</p>`}`
         : html`<div class="i-best-wrap">${abreLink(linkCompra(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="por num${acimaCls(x, best.id)}">${brl.format(best.v * N)}${N > 1 ? html`<span class="un">${N} × ${brl.format(best.v)}</span>` : ''}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${best.clube ? html` <span class="chip selo">Clube</span>` : ''}${best.desc ? html` <span class="chip selo">−${pctTxt(best.desc)}%</span>` : ''}${vistoHtml(x.it.produto, best.id)}</span>${setaLink(linkCompra(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0De(x.it.produto), baseDe(x.it.produto)))}${limpaBtn}</div>`}${
-      outrasChips || proxLinha ? html`<details class="i-det i-outras" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_ABERTO[kIt + '|outras'] || CMP))}><summary><svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg>Outras opções (${outrasChips ? p.length - 1 : 1})</summary><div class="i-tam">${proxLinha}${!outrasChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${ehEscolha(x.it, y.id, null, y.obs) ? 'escolhida' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0De(x.it.produto), baseDe(x.it.produto)))}>${abreLink(linkCompra(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].curto}</span><b class="num${acimaCls(x, y.id)}">${brl.format(y.v)}</b>${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${vistoHtml(x.it.produto, y.id)}`)}${botaoEscolher(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(y.v))}</li>`; })}</ul>`}</div></details>` : ''}${
+      outrasChips || proxLinha ? html`<details class="i-det i-outras" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_ABERTO[kIt + '|outras'] || CMP))}><summary><svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>Outras opções (${outrasChips ? p.length - 1 : 1})</summary><div class="i-tam">${proxLinha}${!outrasChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${ehEscolha(x.it, y.id, null, y.obs) ? 'escolhida' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0De(x.it.produto), baseDe(x.it.produto)))}>${abreLink(linkCompra(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].curto}</span><b class="num${acimaCls(x, y.id)}">${brl.format(y.v)}</b>${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${vistoHtml(x.it.produto, y.id)}`)}${botaoEscolher(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(y.v))}</li>`; })}</ul>`}</div></details>` : ''}${
       blocoAParte(x)}${
       dicaClube(p, best)}${
       detalhesCompra(x, p, dc, mt)}${
@@ -144,9 +145,9 @@ export function pintaLista(){
       blocoSimilares(x, p)}${
       blocoProcurado(x.it.produto, 'Em ' + onde + quandoPrecos(p))}${
       // Recolhido, logo embaixo dos Similares
-      blocoAcoes(html`<button type="button" class="ghost big ic-btn i-rebusca" data-buscapreco="${x.i}" aria-busy=${itBuscando(x.it.produto) ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>${itBuscando(x.it.produto) ? itBuscaTxt(x.it.produto) : 'Buscar de novo'}</button>${
+      blocoAcoes(html`<button type="button" class="ghost big ic-btn i-rebusca" data-buscapreco="${x.i}" aria-busy=${itBuscando(x.it.produto) ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${itBuscando(x.it.produto) ? itBuscaTxt(x.it.produto) : 'Buscar de novo'}</button>${
         // Os similares (a mesma seção da loja) só vêm da busca direta; ligados, o mesmo lugar os esconde
-        estado.opcoes.lojas_diretas || x.it.similares ? html`<button type="button" class="ghost big ic-btn i-sim" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itBuscando(x.it.produto)}>${x.it.similares ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5.5-6"/></svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></svg>`}Similares</button>` : ''}`)}${
+        estado.opcoes.lojas_diretas || x.it.similares ? html`<button type="button" class="ghost big ic-btn i-sim" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itBuscando(x.it.produto)}>${x.it.similares ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Similares</button>` : ''}`)}${
       // o erro da busca deste item, só nele
       itErro(x.it.produto) ? html`<p class="i-erro" role="status">${itErro(x.it.produto)}</p>` : ''}</li
       >`;
@@ -190,12 +191,12 @@ window.addEventListener('resize', function(){ clearTimeout(alinhaListaT); alinha
 // preço escolhido: a sua escolha, a melhor compra ou o mais barato; sem preço no fim). O título fecha o bloco (fechado, o escolhido ao lado); cada
 // grupo fecha pelo nome; o aparelho lembra (ui.agrupar, ui.agruparFechado, ui.gruposLista).
 var IC_AG = {
-  layers: svg`<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>`, list: svg`<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>`,
-  tag: svg`<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>`, store: svg`<path d="M3 9l1.5-5h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v7h14v-7"/>`,
-  clock: svg`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`, globe: svg`<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>`,
-  grid: svg`<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,
-  cards: svg`<rect x="3.5" y="4" width="17" height="7" rx="1.5"/><rect x="3.5" y="13" width="17" height="7" rx="1.5"/>`,
-  ordenar: svg`<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>`
+  layers: desenhoSvg(icons.LAYERS), list: desenhoSvg(icons.LIST),
+  tag: desenhoSvg(icons.TAG), store: desenhoSvg(icons.STORE),
+  clock: desenhoSvg(icons.CLOCK), globe: desenhoSvg(icons.GLOBE),
+  grid: desenhoSvg(icons.LAYOUT_GRID),
+  cards: desenhoSvg(icons.ROWS_2),
+  ordenar: desenhoSvg(icons.ARROW_UP_DOWN)
 };
 export function icAg(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_AG[k] || k}</svg>`; }  // Ou o desenho, direto (o do setor)
 // Na primeira vez, o Agrupar por, o Ver como e o Filtros das Lojas nascem fechados no celular (a lista aparece logo, com o escolhido ao lado do
@@ -292,13 +293,13 @@ export function setINV_ANTES(v) { return (INV_ANTES = v); }
 export function setSELL_VOLTA(v) { return (SELL_VOLTA = v); }
 export function setSELL_DESFAZ(v) { return (SELL_DESFAZ = v); }
 export function setSELL(v) { return (SELL = v); }
-export var CHECK = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+export var CHECK = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`;
 export var IC_SEL = {
-  comprei: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.3 14.2l2 2 3.6-3.7"/></svg>`,
-  alterar: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>`,
-  apagar: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`,
-  salvar: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>`,
-  todos: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8M13 12h8M13 19h8"/><path d="m3 17 2 2 4-4M3 7l2 2 4-4"/></svg>`
+  comprei: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHOPPING_BAG_CHECK)}</svg>`,
+  alterar: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PENCIL)}</svg>`,
+  apagar: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRASH)}</svg>`,
+  salvar: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`,
+  todos: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.LIST_CHECKS)}</svg>`
 };
 export function histSel(){ try { return !!(history.state && history.state.sell); } catch { return false; } }
 function linhaSel(x){
@@ -326,7 +327,7 @@ export function toastDesfazer(msg, mais){
   Object.keys(JSON.parse(SELL_DESFAZ || '{}')).forEach(function(k){ if (estado[k] !== undefined) SELL_DEPOIS[k] = copia(estado[k]); });
   mostraDesfazer(msg, mais);
 }
-var ICON_UNDO = html`<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>`;
+var ICON_UNDO = html`<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.UNDO_2)}</svg>`;
 export function mostraDesfazer(msg, mais, noUndo){
   var t = $('toast');
   TOAST_MAIS = mais || null;
@@ -363,7 +364,7 @@ export var KEY_PAGO = 'ofertas-bairro:pago-por-salvar', PAGO = null, PAGO_VAI = 
 export function setPAGO_VAI(v) { return (PAGO_VAI = v); }
 export function setPagoT(v) { return (pagoT = v); }
 export function setPAGO(v) { return (PAGO = v); }
-export var IC_PAGO = svg`<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>`;
+export var IC_PAGO = desenhoSvg(icons.BANKNOTE);
 export function compradosTxt(n){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + ' hoje'; }
 // «1.299,90», «12,5» e «12.50» → o número (0 sem um)
 export function lerReais(t){

@@ -56,7 +56,7 @@ async def main():
                       f"{w}: a chave Item da lista baixou de preço, desligada de início, nos vãos do cartão ({g})")
                 # Com a etiqueta do preço, como as outras opções com o ícone do assunto (era a chave, de quem não tem ícone)
                 ic = await pg.evaluate("() => [...document.querySelectorAll('#opBaixouAvisoOp .set-t svg.t-ic')].map((s) => s.innerHTML)")
-                check(len(ic) == 1 and 'd="M20.6 13.4' in ic[0] and "<rect" not in ic[0], f"{w}: o ícone do preço ({ic})")
+                check(len(ic) == 1 and 'd="M12.586 2.586' in ic[0] and "<rect" not in ic[0], f"{w}: o ícone do preço ({ic})")
                 if w == 390:
                     await pg.click('#opLojasCada .pick[data-v="15"]')
                     await espera(pg, "() => !document.getElementById('opLojasAvisoOp').hidden")

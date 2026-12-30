@@ -436,7 +436,7 @@ export const EditBlock = (Base) => class extends Base {
       ${'' /* A chave Arquivar no campo Opções, com a frase do que faz; vale ao Salvar */}
       ${f.id
         ? html`<div class="field block-opts">
-            <span class="flabel">${icon("sliders-horizontal", "lbl-ic")}Opções</span>
+            <span class="flabel">${icon("toggle-right", "lbl-ic")}Opções</span>
             <div class="opt-rows">
               <div class="row">
                 <div class="grow">
@@ -595,7 +595,7 @@ export const EditBlock = (Base) => class extends Base {
       ${'' /* A chave Inativa no campo Opções (como o Arquivar do bloco), com a frase do que faz; vale ao Salvar */}
       ${f.id
         ? html`<div class="field cat-opts">
-            <span class="flabel">${icon("sliders-horizontal", "lbl-ic")}Opções</span>
+            <span class="flabel">${icon("toggle-right", "lbl-ic")}Opções</span>
             <div class="opt-rows">
               <div class="row">
                 <div class="grow">

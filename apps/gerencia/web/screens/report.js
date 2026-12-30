@@ -46,7 +46,7 @@ export function telaRelatorio() {
   const pdf = botaoPdf(`relatorio.pdf${q ? `?${emTexto(q)}` : ''}`, e.pdf, REL);
   if (!e.tem_bens) return html`<div class="rel-tools rel-so-pdf">${pdf}</div>${corpoRel(REL)}`;
   // O Detalhar no Filtros, num cartão (o alto das listas), e o Baixar PDF ao lado, com 280 px no computador
-  const corpo = html`<div class="linha-sw rel-det"><div>${tituloLinha('sofa', e.rotulo_det)}<span>Um bem por linha, no relatório e no PDF.</span></div><button class="sw${REL.detalhar ? ' on' : ''}" data-a="rel-det" role="switch" aria-checked="${REL.detalhar}" aria-label="${e.rotulo_det}"></button></div>`;
+  const corpo = html`<div class="linha-sw rel-det"><div>${tituloLinha('car', e.rotulo_det)}<span>Um bem por linha, no relatório e no PDF.</span></div><button class="sw${REL.detalhar ? ' on' : ''}" data-a="rel-det" role="switch" aria-checked="${REL.detalhar}" aria-label="${e.rotulo_det}"></button></div>`;
   return html`<div class="rel-tools">
     <div class="card alto-lista">${filtrosHtml('relatorio', REL.detalhar ? 'Bens detalhados' : 'Bens resumidos', corpo)}</div>
     ${pdf}

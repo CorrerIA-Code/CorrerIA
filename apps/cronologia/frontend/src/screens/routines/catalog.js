@@ -138,7 +138,7 @@ export const CatalogScreen = (Base) =>
           const nomes = [...new Set(ativos.flatMap(de).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
           ordem = [...nomes.map((n) => [n, n, "user-round"]), ["", "Sem quem faz", "users"]];
         } else if (como === "comodo") {
-          ordem = [...salas.map((n) => [n, n, "door-open"]), ["", "Sem cômodo", "house"]];
+          ordem = [...salas.map((n) => [n, n, "door-open"]), ["", "Sem cômodo", "door-open"]];
           de = (c) => { const ns = namesOf(c.rooms, c.room); return ns.length ? ns : [""]; };
         } else {
           ordem = FREQS;

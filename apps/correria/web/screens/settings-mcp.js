@@ -14,7 +14,7 @@ import { carregarRondas } from "./settings-messages.js";
 // o conector MCP (para qualquer IA que aceite um, sem nome de marca na tela): o endereço, os pedidos esperando aprovação e quem está conectado
 /* O que cada IA conectada pode fazer, escolhido no pedido e trocado nos Conectados. Em Só ver, as ferramentas que gravam ou agem na casa nem
    aparecem para ela, e o servidor recusa a que ela chamar direto (o mcp.py) */
-const MCP_PODE = [['', 'Ver e mudar', 'nova', 'Lê os módulos e faz o que você pedir.'], ['ver', 'Só ver', 'eye', 'Só lê os módulos. Não muda nada.']];
+const MCP_PODE = [['', 'Ver e mudar', 'pencil', 'Lê os módulos e faz o que você pedir.'], ['ver', 'Só ver', 'eye', 'Só lê os módulos. Não muda nada.']];
 export const mcpPode = (toque, id, nome, soVer, diz) => html`<div class="chips-tempo mcp-pode" role="radiogroup" aria-label="O que ${nome} pode fazer">
         ${MCP_PODE.map(([v, txt, i]) => { const on = !!v === !!soVer; return html`<button type="button" role="radio" aria-checked="${on}" class="chip${on ? ' on' : ''}" data-a="${toque}" data-v="${id}" data-pode="${v}" aria-describedby=${diz ? `mcp-diz-${v || 'mudar'}-${emTexto(id)}` : nothing}>${ic(i, 'ic-s')}${txt}</button>`; })}
         ${diz ? MCP_PODE.map(([v, , , frase]) => html`<span class="dica" id="mcp-diz-${v || 'mudar'}-${id}">${frase}</span>`) : ''}</div>`;

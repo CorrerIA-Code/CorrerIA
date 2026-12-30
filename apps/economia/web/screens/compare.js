@@ -11,7 +11,8 @@ import { D, G, SETORES, estado } from "../core/state.js";
 import { dataBR, norm } from "../helpers/format.js";
 import { catAtiva } from "../helpers/offers.js";
 import { ICON_SIMILAR, SVG_ESC, abreLink, botaoEscolher, comDesc, ehEscolha, ehSim, estoqueDe, estoqueDias, freteTxt, igualQ, itemDe, linkCompra, medidaTxt, nomeUn, porUn, quemConsome, simSalvoEm, similaresDe, tempoTxt, vistoHtml } from "../helpers/price-math.js";
-import { attrs, desenhar, html, live, nothing, pedacos } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { attrs, desenhar, desenhoSvg, html, live, nothing, pedacos } from "../shared/lit.js";
 import { SIM_NOME } from "./benefits.js";
 import { itemDaLista } from "./chat.js";
 import { DET_ABERTO } from "./list-item.js";
@@ -46,8 +47,8 @@ export function blocoSimilares(x, p){
     // O Pôr na lista, o Trocar por este e o Avaliar viram botões com ícone, lado a lado e do mesmo tamanho (o Escolher fica ao lado do nome, para a
     // linha dos três caber)
     return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${abreLink(linkCompra(s.rede, s.nome, s.fonte), 'tam-a', html`<b>${s.nome}</b><span>${G[s.rede].curto} · ${medidaTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${porUn(pr, q, bu)}</span>${s.site_novo ? chipNovo(s.site_novo) : ''}`)}${botaoSim(x.it, s)}<div
-      class="i-botoes sim-acoes"><button type="button" class="ghost big sim-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${naL ? 'M5 12h14' : 'M12 5v14M5 12h14'}"/></svg>${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
-      type="button" class="ghost big sim-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Trocar por este</button>${
+      class="i-botoes sim-acoes"><button type="button" class="ghost big sim-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(naL ? icons.MINUS : icons.PLUS)}</svg>${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
+      type="button" class="ghost big sim-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT_LEFT)}</svg>Trocar por este</button>${
       iaOn() ? html`<button type="button" class="ghost big sim-b so-ia" data-avaliar="${s.nome}" data-avaliar-atual="${x.it.produto}">${ICO_ESTRELA}Avaliar</button>` : ''}</div></li>`;
   }));
   var nota = ref && b && ss[0].unidade === b.unidade ? 'O item pedido sai ' + porUn(best.v, Number(b.quantidade), b) + ' (' + G[best.id].nome + ').' : '';

@@ -9,13 +9,14 @@ identificador do módulo (modules.py), nas pastas de share/ e de media/.
 Num assunto, um título de seis # diz em quais manuais entra o que vem depois dele, até o próximo: `###### Só: GerencIA, EconomIA`,
 `###### Menos: CorrerIA` ou `###### Em todos`. Ele fica à vista de quem lê o assunto no GitHub e não vai para o manual, como a nota do começo (`> `).
 
-docs/icons.json diz o ícone de cada seção: ele sai na cor do módulo, em apps/<app>/docs/icons/. A parte dos módulos do docs/README.md também sai daqui."""
+docs/icons.json diz o ícone de cada seção, pelo nome no shared/icons/icon-set.js: ele sai na cor do módulo, em apps/<app>/docs/icons/. A parte dos módulos do docs/README.md também sai daqui."""
 import html
 import json
 import re
 import sys
 from pathlib import Path
 
+import join_web
 import modules
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,8 +79,8 @@ def titles(text):
 
 def icons():
     """{título da seção: o nome do ícone} e {nome: o desenho}."""
-    all_icons = json.loads((ROOT / "docs" / "icons.json").read_text(encoding="utf-8"))["icons"]
-    return {t: n for n, i in all_icons.items() for t in i["titles"]}, {n: i["svg"] for n, i in all_icons.items()}
+    sections = json.loads((ROOT / "docs" / "icons.json").read_text(encoding="utf-8"))["icons"]
+    return {t: n for n, here in sections.items() for t in here}, join_web.icons()
 
 
 def icon(title, folder, size=18):

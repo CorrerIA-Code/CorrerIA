@@ -8,7 +8,8 @@ from tests.support import fonte_da_tela
 JS = fonte_da_tela()
 IC = JS[JS.index("const IC = {"):]
 IC = IC[:IC.index("\n};")]
-DESENHO = dict(re.findall(r"""(?<![\w-])'?([\w-]+)'?: '(<[^']*)'""", IC))
+CONJUNTO = dict(re.findall(r"""\b([A-Z][A-Z0-9_]*) = '(<[^']*)'""", JS))  # o shared/icons/icon-set.js, que vem junto com as partes da tela
+DESENHO = {n: CONJUNTO[c] for n, c in re.findall(r"""['"]?([\w-]+)['"]?: icons\.([A-Z][A-Z0-9_]*)\b""", IC) if c in CONJUNTO}
 
 # o começo do desenho de cada um: o bastante para saber que é ele
 PADRAO = {"relatorio": '<rect width="8" height="4" x="8" y="2"', "chart": '<path d="M3 3v16a2', "blocks": '<path d="M10 22V7',

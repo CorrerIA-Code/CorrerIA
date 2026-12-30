@@ -2,7 +2,7 @@
 /* O título da janela com o ícone, como o das seções */
 .dlg-h h2:has(> .dlg-ic) { display: flex; align-items: center; gap: 10px; overflow: visible; }
 .dlg-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--tag-soft); color: var(--tag-text); }
-.dlg-ic .ic { width: 18px; height: 18px; stroke-width: 1.9; }
+.dlg-ic .ic { width: 18px; height: 18px; }
 .dlg-tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dlg-b { padding: 20px; overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; }
 /* Em toda janela, os botões do pé dividem a largura por igual, com o ícone e o nome: um só ocupa a janela, dois ficam meio a meio (as confirmações,

@@ -178,7 +178,7 @@ export function ondeValor(c, pre, leads) {
     c.rooms.length ? parte("rooms", "rooms", "Cômodos", pedacos([c.rooms.length > 1 ? lead(c.half === 1 ? `${emTexto(c.rooms[0].r.name)} tem ${pctTxt(c.rooms[0].v, T)} ${of}.` : `${int(c.half)} cômodos somam metade ${of}.`) : "", hbars(c.rooms.map((x) => ({ tag: html`<span class="mt soft">${x.r.code}</span>`, cor: corRoom(x.r.id), name: x.r.name, sub: plural(x.n, "item", "itens"), v: x.v, share: pctTxt(x.v, T) })))])) : "",
     c.cats.length ? parte("cats", "grid", "Categorias", pedacos([c.cats.length > 1 ? lead(`${emTexto(c.cats[0].name)} vale ${pctTxt(c.cats[0].v, T)} do total.`) : "", hbars(c.cats.map((x) => ({ cor: corCat(x.k), name: x.name, sub: plural(x.n, "item", "itens"), v: x.v, share: pctTxt(x.v, T) })))])) : "",
     top.length ? parte("top", "gem", "Itens mais valiosos", pedacos([c.items.length >= 10 ? lead(`Os 10 itens mais caros somam ${pctTxt(c.top10, T)} ${of}.`) : "", hbars(top.map((i) => ({ name: i.name, sub: D.roomById.get(i.room)?.name || "", v: vl(i), share: pctTxt(vl(i), T) })), false, undefined, true)])) : "",
-    nb ? parte("bens", "home", "Bens", pedacos([lead(c.groups.length > 1 ? `${emTexto(c.groups[0].name)} são ${pctTxt(c.groups[0].v, D.bensTotal)} dos bens.` : `${plural(nb, "bem", "bens")} fora de casa, ${moneyR(D.bensTotal)}.`), hbars(c.bens.slice(0, 10).map((i) => ({ name: i.name, sub: { imoveis: "Imóvel", veiculos: "Veículo" }[i.cat] || CAT[i.cat] || "Outro", v: vl(i), share: pctTxt(vl(i), D.bensTotal) })), false, undefined, true)])) : "",
+    nb ? parte("bens", "car", "Bens", pedacos([lead(c.groups.length > 1 ? `${emTexto(c.groups[0].name)} são ${pctTxt(c.groups[0].v, D.bensTotal)} dos bens.` : `${plural(nb, "bem", "bens")} fora de casa, ${moneyR(D.bensTotal)}.`), hbars(c.bens.slice(0, 10).map((i) => ({ name: i.name, sub: { imoveis: "Imóvel", veiculos: "Veículo" }[i.cat] || CAT[i.cat] || "Outro", v: vl(i), share: pctTxt(vl(i), D.bensTotal) })), false, undefined, true)])) : "",
   ]);
 }
 export function viewCharts() {
@@ -264,14 +264,14 @@ export const GRAF_IDS = GRAF_CARTOES.map((x) => x[0]);
 // Os cartões do Agora que mudam de ordem (o alto, com o Procurar e o Resumo, fica em cima); AGORA_VISTOS: os que a tela tem agora,
 // escondidos também (as linhas da janela). Primeiro os três que pedem ação (AGORA_ACAO); Depois deles, as Garantias vencendo (só informam)
 export const AGORA_CARTOES = [["cons", "drop", "Consumíveis acabando"], ["pilhas", "battery", "Pilhas fracas"], ["notas", "receipt", "Pendentes de lançamento"], ["novas", "spark", "Novidades para ler"], ["bilhetes", "seguro", "Bilhetes para emitir"],
-  ["devolver", "package", "Dá para devolver"], ["garantias", "calendar", "Garantias vencendo"], ["comodos", "rooms", "Cômodos"], ["bens", "home", "Bens"], ["recentes", "clock", "Últimos cadastros"]];
+  ["devolver", "package", "Dá para devolver"], ["garantias", "calendar", "Garantias vencendo"], ["comodos", "rooms", "Cômodos"], ["bens", "car", "Bens"], ["recentes", "clock", "Últimos cadastros"]];
 export const AGORA_IDS = AGORA_CARTOES.map((x) => x[0]);
 export let AGORA_VISTOS = [];
 export function setAGORA_VISTOS(v) { return (AGORA_VISTOS = v); }
 // Os do Relatório: os números, cada gráfico, o Onde está o valor e cada lista (o CARTOES do relatorio.py: o PDF segue a mesma ordem)
 export const REL_CARTOES = [["kpis", "gauge", "Resumo"], ["acaba", "hourglass", "O que acaba e quando"], ["garantias", "calendar", "Garantias vencendo"],
   ["valiosos", "image", "Valiosos sem foto"], ["deprec", "clock", "Valor dos bens daqui a um ano"], ["valor", "wallet", "Onde está o valor"],
-  ["comodos", "rooms", "Itens por cômodo"], ["bens", "home", "Bens"], ["cons", "drop", "Consumíveis"]];
+  ["comodos", "rooms", "Itens por cômodo"], ["bens", "car", "Bens"], ["cons", "drop", "Consumíveis"]];
 export const REL_IDS = REL_CARTOES.map((x) => x[0]);
 export let REL_VISTOS = [];
 export function setREL_VISTOS(v) { return (REL_VISTOS = v); }
@@ -316,7 +316,7 @@ export function abrirOrdemGraficos(q = "graficos") {
   const cfg = ordCfg(q);
   const entry = openDialog({
     cls: "modal narrow ordem-graf", label: "Ordem dos cartões", onClose: () => { ordemPinta = null; },
-    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("grip", "Ordem dos cartões")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
+    html: html`<div class="dlg"><div class="dlg-h"><h2>${dlgT("sliders-horizontal", "Ordem dos cartões")}</h2><button type="button" class="btn ghost icon" data-x tabindex="-1" aria-label="Fechar">${ic("close")}</button></div>
         <div class="dlg-b"><p class="muted ord-nota">${cfg.nota}</p><ol class="ord-lista" data-slot="ord"></ol></div>
         <div class="dlg-f"><button type="button" class="btn ord-voltar" data-ord-voltar>${ic("rotate-ccw")}Voltar à ordem de sempre</button></div></div>`,
   });

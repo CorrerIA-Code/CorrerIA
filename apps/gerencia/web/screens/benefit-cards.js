@@ -7,7 +7,8 @@ import { api } from "../core/save.js";
 import { S } from "../core/state.js";
 import { contaDe, contas } from "../helpers/cash-math.js";
 import { NF0, brl, brlFora, plural, store } from "../helpers/format.js";
-import { attrs, html, live, pedacos } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { attrs, desenhoSvg, html, live, pedacos } from "../shared/lit.js";
 import { toast } from "../shared/toast.js";
 import { brlCurto, brlCurtoFora, recolhido } from "./bank-form.js";
 import { fixosBen, nomeOrigem } from "./benefit-form.js";
@@ -94,7 +95,7 @@ function achadosHtml(grupo) {
       ${botaoRedondo('achado-tirar', 'x', 'Descartar', { 'data-v': o })}</div>`;
   }));
   // A faixa de alerta retrátil, aberta de início (o que a IA achou fica à vista), com a contagem na pílula; o aparelho lembra
-  return html`<details class="aviso-det ben-achados" ?open=${live(!!(store.get('achados-aberto', true)))}><summary>${ic('alert', 'ic-s')}<span class="av-t">Para conferir</span><span class="av-n">${ks.length}</span><svg class="av-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+  return html`<details class="aviso-det ben-achados" ?open=${live(!!(store.get('achados-aberto', true)))}><summary>${ic('alert', 'ic-s')}<span class="av-t">Para conferir</span><span class="av-n">${ks.length}</span><svg class="av-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary>
     <div class="av-corpo">${caixaBen(linhas)}</div></details>`;
 }
 export function conferirAchado(o) {

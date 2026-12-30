@@ -43,7 +43,7 @@ export function filtraAppsDet() {
 function sensorsHtml(A) {
   const L = A.da_casa || [];
   if (!L.length) return "";
-  return html`<div class="app-sensors"><p class="help">De quais celulares vêm os apps:</p><ul class="app-det-l">${L.map((x) => {
+  return html`<div class="field app-sensors"><span class="lbl">${oti("phone")}De quais celulares vêm os apps</span><ul class="app-det-l">${L.map((x) => {
     const id = "app-sensor-" + x.entity.replace(/[^a-z0-9]/gi, "-");
     return html`<li class="app-det"><div class="app-det-t"><b id="${id}">${x.nome}</b>
         <span class="nm">${x.sumiu ? "O sensor não existe mais. Desligue." : [!x.on && x.sugestao ? "Sugestão" : "", joinE(x.pessoas || []), x.agora || "Sem app agora"].filter(Boolean).join(" · ")}</span></div>
@@ -202,7 +202,7 @@ export function openAppsFinder(pc = false) {
     desenhar(html`<div class="form">
           ${F.fotos.length ? html`<div class="af-fotos">${F.fotos.map((f, i) => html`<div class="af-foto"><img src="${f}" alt="Print ${i + 1}" loading="lazy" decoding="async"><button type="button" class="btn ghost icon" data-af-rm="${i}" aria-label="Tirar o print ${i + 1}">${ic("close", "sm")}</button></div>`)}</div>` : ""}
           <button type="button" class="btn block" data-af-act="fotos" ?disabled=${F.fotos.length >= 6}>${ic("image")}Escolher fotos</button>
-          <div class="field"><label for="af-txt">${oti("chat")}Colar mensagem</label><textarea id="af-txt" class="input grow" rows="2" data-af-in maxlength="4000" placeholder="${pc ? "Ex.: Editor Fácil, Planilha Lua" : "Ex.: Banco Lua, Mapa Fácil"}" .value=${valorVivo(F.texto)}></textarea></div>
+          <div class="field"><label for="af-txt">${oti("paste")}Colar mensagem</label><textarea id="af-txt" class="input grow" rows="2" data-af-in maxlength="4000" placeholder="${pc ? "Ex.: Editor Fácil, Planilha Lua" : "Ex.: Banco Lua, Mapa Fácil"}" .value=${valorVivo(F.texto)}></textarea></div>
           ${F.erro ? html`<p class="formerr">${F.erro}</p>` : ""}</div>`, body);
     desenhar(html`<button type="button" class="btn primary" data-af-act="ler" ?disabled=${!pode()}>${ic("spark")}Ler com IA</button>`, foot);
   }

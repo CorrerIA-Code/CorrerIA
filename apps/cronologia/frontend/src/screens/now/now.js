@@ -232,7 +232,7 @@ export const NowScreen = (Base) => class extends NowOrderBase(Base) {
       documentos: ["id-card", "Documentos que vencem", () => (this._renderDocumentosAgora() === nothing ? "Só quando um está para vencer" : "")],
       preparos: ["list-checks", "Preparativos", () => (this._renderPreparosAgora() === nothing ? "Só quando um compromisso sai da agenda" : "")],
       noite: ["moon", "A noite", () => (this._renderNoite() === nothing ? "Sem nada agora" : "")],
-      memoria: ["notebook-pen", "MemorIA", () => (off("memoria_on") ? "Integração desligada" : this._renderMemoriaPanel() === nothing ? "Sem nada agora" : "")],
+      memoria: ["book-open", "MemorIA", () => (off("memoria_on") ? "Integração desligada" : this._renderMemoriaPanel() === nothing ? "Sem nada agora" : "")],
       home: ["spray-can", "Rotina da casa", () => (this._renderHomePanel() === nothing ? "Sem nada agora" : "")],
       todos: ["list-checks", "Tarefas do ResolvIA", () => (off("resolvia_on") ? "Integração desligada" : this._renderTodosPanel() === nothing ? "Sem nada agora" : "")],
     };

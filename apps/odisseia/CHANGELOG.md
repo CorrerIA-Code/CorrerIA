@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.120.6
+
+- **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.
+- **Ícones**: a mesma coisa tem o mesmo desenho em todos os módulos. O lápis é editar, o sino é o aviso no celular e a porta é o cômodo.
+
 ## 0.120.5
 
 - **Importar do Prime Video**: o link do exportador vem de uma tabela. Se ele sair do ar, o passo some e fica o caminho pela Amazon.

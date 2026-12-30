@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.249.3
+
+- **Telas**: os cartões que aparecem em mais de um módulo, como **IA**, **Falar** e **Exportar**, ficaram com a mesma letra, os mesmos campos e a mesma cor de fundo nos oito.
+- **Ícones**: a mesma coisa tem o mesmo desenho em todos os módulos. O lápis é editar, o sino é o aviso no celular e a porta é o cômodo.
+
 ## 1.249.2
 
 - **Imposto de renda no relatório**: o link para as regras da Receita vem de uma tabela. Se a página sair do ar, o relatório diz onde procurar.

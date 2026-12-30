@@ -72,7 +72,7 @@ function gruposCarteira(l, como, bens) {
   const n = ordem.length + (bens ? 1 : 0);
   return html`<div class="inv-grupos${n < 2 ? ' um' : ''}" data-resultados>${ordem.map(k => { const xs = m.get(k), [nome, icone, cor] = info(k);
     return grupo(como + ':' + (k || '-'), nome, icone, cor, xs.length, xs.reduce((s, x) => s + x.v, 0), pedacos(xs.map(x => cardInv(x.i, x.v)))); })}${
-    bens ? grupo(como + ':_bens', 'Bens da casa', 'sofa', '#B5B9C2', 1, S.bens.hoje || 0, cardBensInventaria()) : ''}</div>`;
+    bens ? grupo(como + ':_bens', 'Bens da casa', 'car', '#B5B9C2', 1, S.bens.hoje || 0, cardBensInventaria()) : ''}</div>`;
 }
 
 export function telaInvest() {

@@ -102,7 +102,7 @@ export const AcessoMixin = (Base, app) =>
       const cab = this._secHead("lock", "Quem abre este módulo");
       if (!A)
         return this._acessoErro
-          ? html`<div class="panel nao-veio" id="quem-abre">${cab}<p>${this._acessoErro}</p><button type="button" class="btn outline" @click=${() => this._acessoDo()}>${icon("rotate-ccw")}Tentar de novo</button></div>`
+          ? html`<div class="panel nao-veio" id="quem-abre">${cab}<p>${this._acessoErro}</p><button type="button" class="btn outline" @click=${() => this._acessoDo()}>${icon("rotate-cw")}Tentar de novo</button></div>`
           : html`<div class="panel" id="quem-abre">${cab}<div class="imp-loading" role="status"><span class="spin">${icon("loader-circle")}</span><span>Procurando os logins da casa…</span></div></div>`;
       const escolha = (todos, ic, nome) =>
         html`<button type="button" class=${A.todos === todos ? "on" : ""} aria-pressed=${A.todos === todos ? "true" : "false"} @click=${() => this._acessoTodos(todos)}>${icon(ic)}${nome}</button>`;

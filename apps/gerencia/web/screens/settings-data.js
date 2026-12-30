@@ -11,7 +11,6 @@ import { setMEMO, useHolidays } from "../helpers/cash-math.js";
 import { brl, fData, junta, pData, plural } from "../helpers/format.js";
 import { useTaxTable } from "../helpers/investment-tax.js";
 import { useOutsideRules } from "../helpers/outside-rules.js";
-import { site } from "../shared/ai-usage.js";
 import { administra } from "../shared/home-assistant.js";
 import { daCasa } from "../shared/house.js";
 import { html, pedacos } from "../shared/lit.js";
@@ -23,7 +22,7 @@ import { juntarE } from "./saving-tips.js";
 // O que muda por lei ou pelo governo, e o servidor busca sozinho (o data/tables.py)
 const tablesCard = () => html`<section class="card" id="tabelas">${maisCab('sheet', 'Tabelas')}
       ${maisLead('O que muda por decisão de fora. O GerencIA busca a versão nova todo dia.')}
-      <ul class="opts">${S.tables.map(t => html`<li><div class="ot">${tituloLinha('sheet', t.nome)}<span>Conferida em ${fData(pData(t.conferida))}. ${site(t.fonte, 'Ver a fonte')}</span></div></li>`)}</ul>
+      <ul class="opts">${S.tables.map(t => html`<li><div class="ot">${tituloLinha('sheet', t.nome)}<span>Conferida em ${fData(pData(t.conferida))}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label="Ver a fonte: ${t.nome}">Ver a fonte</a></span></div></li>`)}</ul>
       <button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></section>`;
 export function refreshTables() {
   S.tablesBusy = true;
@@ -54,8 +53,8 @@ export function maisDados() {
   const ruim = S.d.dados.nao_abriu, dono = administra(), naoFaz = ruim || semShare();
   const criar = html`<button class="btn pri" data-a="backup" ?disabled=${naoFaz}>${ic('archive')}Criar backup</button>`;
   const exp = (fmt, icone, titulo, texto, rotulo) => html`<li><div class="ot">${tituloLinha(icone, titulo)}<span>${texto}</span></div>${DEMO || ruim
-    ? html`<button class="btn peq" data-a="demo-arq" ?disabled=${ruim}>${ic('download', 'ic-s')}${rotulo}</button>`
-    : html`<a class="btn peq" href="api/export/${fmt}" download>${ic('download', 'ic-s')}${rotulo}</a>`}</li>`;
+    ? html`<button class="btn" data-a="demo-arq" ?disabled=${ruim}>${ic('download', 'ic-s')}${rotulo}</button>`
+    : html`<a class="btn" href="api/export/${fmt}" download>${ic('download', 'ic-s')}${rotulo}</a>`}</li>`;
   return html`${ruim ? html`<section class="card" id="nao-abriu">${maisCab('alert', 'Os dados não abriram')}
       ${maisLead(naoAbriu())}${maisLead('Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma cópia vazia.')}</section>
     ` : ''}${S.d.dados.sem_banco && !ruim ? html`<section class="card" id="sem-banco">${maisCab('alert', 'Os dados não mudaram de lugar')}

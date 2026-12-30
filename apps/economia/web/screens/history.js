@@ -6,7 +6,8 @@ import { salvar } from "../core/save.js";
 import { SETORES, estado } from "../core/state.js";
 import { dataBR, hojeSP, norm } from "../helpers/format.js";
 import { marcaDesde } from "../helpers/price-math.js";
-import { desenhar, html, pedacos } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, pedacos } from "../shared/lit.js";
 import { temTudo } from "./ai-memory.js";
 import { listaDoAdd } from "./item-window.js";
 import { fechaPaineis } from "./list-photo.js";
@@ -63,7 +64,7 @@ export function pintaHist(){
     // o tirar do histórico no mesmo padrão do +, com o ícone de tirar
     return html`<li class="hist-row"><button type="button" class="hist-add" data-hist="${i}"><b>${x.produto}</b><small>${sub}</small></button><button
       type="button" class="hist-mais" data-hist="${i}" aria-label="Pôr ${x.produto} na lista">+</button><button
-      type="button" class="hist-mais hist-tirar" data-hist-rm="${i}" tabindex="-1" aria-label="Tirar ${x.produto} do histórico" title="Tirar do histórico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>`;
+      type="button" class="hist-mais hist-tirar" data-hist-rm="${i}" tabindex="-1" aria-label="Tirar ${x.produto} do histórico" title="Tirar do histórico"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></li>`;
   })), $('histLista'));
 }
 $('histBtn').addEventListener('click', function(){ if (!HIST_ABERTO) fechaPaineis('hist'); HIST_ABERTO = !HIST_ABERTO; pintaHist(); });

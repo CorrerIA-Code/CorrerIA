@@ -46,7 +46,7 @@ export function colorPicker({ palette, value, onPick, rotulo = "Cor do módulo" 
 export const lookStyles = `
   .seg.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin: 2px 0 18px; }
   .seg.themes { min-height: 50px; }
-  .seg.themes button { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; height: auto; min-height: 0; padding: 0 6px; font-size: 15px; }
+  .seg.themes button { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; height: auto; min-height: 0; padding: 0 6px; font-size: 14px; }
   .seg.themes button .i { width: 18px; height: 18px; margin: 0; flex: none; }
   .seg.themes button.on .i { color: inherit; }
   @media (max-width: 340px) { .seg.themes button { gap: 4px; padding: 0 2px; } } /* em 320 px, o ícone mais junto do nome: «Sistema» encostava na borda */
@@ -58,8 +58,7 @@ export const lookStyles = `
   .tsw .sw-ring { stroke: var(--rv-text); stroke-width: 7; }
   .tsw .sw-gap { stroke: var(--sw-bg); stroke-width: 3.6; }
   .tsw .sw-check { stroke: rgba(20, 20, 20, 0.85); stroke-width: 2.4; }
-  .tsw span { font-size: 13px; line-height: 1.2; color: var(--rv-muted); white-space: nowrap; letter-spacing: -0.01em; }
-  @media (max-width: 420px) { .tsw span { font-size: 12px; } .tag-swatches { margin: 0 -10px 14px; gap: 2px; } }
+  .tsw span { font-size: 13px; line-height: 1.2; color: var(--rv-muted); white-space: nowrap; }
   .tsw.on .sw-ring, .tsw.on .sw-gap, .tsw.on .sw-check { visibility: visible; }
   .tsw.on span { color: var(--rv-text); font-weight: 600; }
   .tsw:focus-visible { outline: 2px solid var(--rv-accent); outline-offset: 0; }

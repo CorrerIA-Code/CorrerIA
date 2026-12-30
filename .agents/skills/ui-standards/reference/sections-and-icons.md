@@ -24,13 +24,19 @@ O cartão, o cabeçalho, os espaços, os ícones, as abas e os números do resum
 - Toda seção começa com o cabeçalho: o ícone num quadrado de 38 px e o título em 23 px, condensado, peso 700. O título de cada tela, grupo e janela (e a lista de uma caixa de
   seleção) também tem o ícone; toda linha com título dentro de uma seção (uma chave, uma escolha, um campo, um
   recolhido) tem um ícone pequeno antes; todo botão com texto tem ícone.
-- **O mesmo ícone para a mesma coisa**: quem usa um app reconhece o outro pelo desenho. O nome entre crases é o do Lucide; o traço pode ser o do
-  app, o desenho é este, no Mais, na barra lateral, no título da tela, no cartão e no botão:
+- **O mesmo ícone para a mesma coisa**: quem usa um app reconhece o outro pelo desenho. Os desenhos moram num lugar só, o `shared/icons/icon-set.js`
+  (do Lucide, com o nome dele; os nossos no fim), com traço de 2 px. Cada app só dá o apelido que usa: no CorrerIA, no GerencIA, no OdisseIA e nos três em Lit, a tabela do
+  `icons.js` (`trash: icons.TRASH`); no InventarIA, o `<symbol>` do `page.html` e, no EconomIA, o HTML (`{{icon trash}}`, que o `tools/join_web.py` troca) e o
+  `desenhoSvg(icons.TRASH)`. O manual usa os mesmos (`docs/icons.json`). Desenho escrito à mão numa tela, ou fora do conjunto num relatório, o `tools/style.py` recusa. Falta um?
+  Ponha no conjunto; ninguém mais usa? Apague. O nome entre crases é o do conjunto, e vale no Mais, na barra lateral, no título da tela, no cartão, na janela e no botão:
 
   | O que é | O ícone |
   |---|---|
   | Relatório · Gráficos | a prancheta com linhas (`clipboard-list`) · as colunas com os dois eixos (`chart-column`) |
-  | Outro (o número ou o período que a pessoa escreve) | o lápis (`pencil`) |
+  | Outro (o número ou o período que a pessoa escreve), Editar, Nome, O que lembrar | o lápis (`pencil`) |
+  | Adicionar, Nova, Nova conversa · Salvar, Pronto, Guardar · Cancelar, Fechar, Agora não, Limpar, Parar, Descartar | o mais (`plus`) · o certo (`check`) · o X (`x`) |
+  | Verificar de novo, Tentar de novo, Atualizar agora, Testar, Conferir a cada · Voltar ao padrão, Apagados | a volta para a frente (`rotate-cw`) · a volta para trás (`rotate-ccw`) |
+  | Desfazer · Desconectar · Copiar | a seta que volta (`undo-2`) · o elo partido (`unlink`) · as duas folhas (`copy`) |
   | Configurações · Sobre | as duas réguas com as bolinhas (`settings-2`) · o «i» no círculo (`info`) |
   | Filtros, Ordem dos cartões, Personalizar · Agrupar por | as três réguas (`sliders-horizontal`) · as camadas (`layers`) |
   | Selecionar, Todos · Mostrar itens | a lista com marcas (`list-checks`) · a lista (`list`) |
@@ -38,9 +44,17 @@ O cartão, o cabeçalho, os espaços, os ícones, as abas e os números do resum
   | Dados, Criar backup, Backup na pasta share · Onde ficam os dados | a caixa (`archive`) · o cilindro (`database`) |
   | Ver backups, Versões anteriores, Ver versões, Restaurar | a caixa com a seta (`archive-restore`) |
   | Exportar, Baixar · Importar, Escolher arquivo | a seta que desce na bandeja (`download`) · a que sobe (`upload`) |
-  | IA, Usar IA, Memória da IA, Pesquisas da IA, Perguntas prontas | os brilhos (`sparkles`) |
-  | Conversa · Falar | o balão (`message-circle`) · o microfone (`mic`) |
-  | Testar no meu celular · Atalho no celular | o avião de papel (`send`) · o celular (`smartphone`) |
+  | IA, Usar IA, Memória da IA, Pesquisas da IA, Perguntas prontas, Ler com IA | os brilhos (`sparkles`) |
+  | Conversa, Para conversar · Falar, Fala para texto | o balão (`message-circle`) · o microfone (`mic`) |
+  | Para ler fotos e PDFs · Para pesquisar na internet · Uso da IA | a folha na mira (`scan-text`) · a lupa (`search`) · as colunas (`chart-column`) |
+  | Usar com o CorrerIA · Quem abre este módulo · Tabelas | o raio (`zap`) · o cadeado (`lock`) · a grade (`sheet`) |
+  | Avisar no celular, Avisos · Enviar, Testar no meu celular · Atalho no celular, Caminho | o sino (`bell`) · o avião de papel (`send`) · o celular (`smartphone`) |
+  | Tirar foto · Escolher fotos · Colar mensagem · Ler código de barras | a câmera (`camera`) · a foto (`image`) · a prancheta com a seta (`clipboard-paste`) · o código (`scan-barcode`) |
+  | Planilha · Dados completos (JSON) · Tudo (ZIP) | a grade (`sheet`) · as chaves (`braces`) · a caixa (`archive`) |
+  | Agora, Horário · Cor do dia, Período, Vencimento, uma data · Criar backup sozinho | o relógio (`clock`) · o calendário (`calendar`) · o calendário com o relógio (`calendar-clock`) |
+  | O cartão ou a linha de um módulo: CorrerIA, CronologIA, EconomIA, GerencIA, InventarIA, MemorIA, OdisseIA, ResolvIA | `message-circle` (a ligação com ele, `zap`), `calendar-days`, `receipt`, `wallet`, `package`, `book-open`, `clapperboard`, `list-checks` |
+  | Uma pessoa · Quem recebe, Todos da casa · Cômodo · Bens · Onde | a pessoa (`user`) · as duas (`users`) · a porta aberta (`door-open`) · o carro (`car`) · o alfinete (`map-pin`) |
+  | Tipo · Client ID, Client Secret, Senha, uma chave de acesso · Como configurar | as camadas (`layers`) · a chave (`key`) · o «i» no círculo (`info`) |
   | Sensores no Home Assistant · Cotas das integrações | a linha do batimento (`activity`) · o mostrador (`gauge`) |
   | Categorias · Apagar, Começar do zero · Procurar | a etiqueta (`tag`; no InventarIA, os quadrados: a etiqueta lá é o À venda) · a lixeira (`trash`) · a lupa (`search`) |
 - **O título de um grupo dentro do cartão**: todo título de um grupo de botões ou de um campo dentro de um cartão (o
@@ -52,8 +66,8 @@ O cartão, o cabeçalho, os espaços, os ícones, as abas e os números do resum
   condensado); título do cartão 23 px (700, condensado) com o ícone num quadrado de 38 px; título de uma janela 22 px e nome
   do app no alto 21 px (600, condensado); título de grupo de uma lista 20 px (600, condensado); nome ou valor em destaque
   de uma linha com figura e nome do app no fim do Mais 19 px (600, condensado); nome de uma linha do Mais 17 px (600, a
-  letra comum); texto dentro de um campo 16 px; botão de ação, linha que dobra, nome de uma opção e linha de lista
-  15 px; título de campo e botão de escolha 14 px; a frase embaixo de uma chave 13,5 px; a dica de um campo 13 px; nada
+  letra comum); texto dentro de um campo e nome de uma opção 16 px; botão de ação, linha que dobra e linha de lista
+  15 px; título de campo, botão de escolha, a frase do alto do cartão e a de baixo de uma chave 14 px; a dica de um campo 13 px; nada
   com menos de 12 px, que no celular não se lê (só as marcas do Sobre e do Relatório e o número dentro de um anel). Nenhum
   outro tamanho (nada de meio pixel, `em` ou `rem` num texto comum), e um papel nunca aparece com dois tamanhos na mesma
   tela. A tabela inteira, com a altura, as bordas e os vãos, está no `SKILL.md` da `ui-standards`; um elemento novo usa a classe

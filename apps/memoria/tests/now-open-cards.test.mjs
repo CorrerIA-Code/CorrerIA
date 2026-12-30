@@ -34,8 +34,8 @@ describe("as anotações abertas agora", () => {
     assert.equal(abertasAgora(buildSchedule(data, { person: "Ana" }), at(19, 5)), 1);
   });
   it("na tela: a pílula vermelha do ResolvIA, 99+ acima de 99, e o nome em palavras", () => {
-    assert.equal(app.split('item("now", "", "Agora", "clock-3", this._openNow())').length - 1, 1, "na barra lateral");
-    assert.equal(app.split('tab(["now"], "", "Agora", "clock-3", this._openNow())').length - 1, 1, "na barra de baixo");
+    assert.equal(app.split('item("now", "", "Agora", "clock", this._openNow())').length - 1, 1, "na barra lateral");
+    assert.equal(app.split('tab(["now"], "", "Agora", "clock", this._openNow())').length - 1, 1, "na barra de baixo");
     assert.match(app, /<span class="side-badge">\$\{badge > 99 \? "99\+" : badge\}<\/span>/);
     assert.match(app, /<span class="badge">\$\{badge > 99 \? "99\+" : badge\}<\/span>/);
     assert.match(app, /plural\(n - g, "anotação aberta", "anotações abertas"\)/); // E as conversas gravadas (record.test.mjs)

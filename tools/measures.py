@@ -4,7 +4,7 @@
     python tools/build.py && python site/demo/build.py <pasta>    a demonstração
     python tools/measures.py <pasta> [módulo …]                    o resumo: cada regra, quantos casos por módulo e as medidas que aparecem
     python tools/measures.py <pasta> <módulo> --where [palavra]    cada caso, com a aba, o cartão e o texto (só as regras com a palavra)
-    python tools/measures.py <pasta> --same                        o mesmo cartão nos oito: a letra, a cor, o ícone, os cantos e o fundo que mudam de um para o outro
+    python tools/measures.py <pasta> --same                        o mesmo cartão nos oito: a letra, a cor, o ícone (o desenho, o traço e a cor), os cantos, o fundo e a seta da caixa que mudam de um para o outro
 
 Olha as Configurações, aba por aba, com os cartões abertos, e o Sobre. Mede a altura, os cantos e a borda dos botões e dos campos, a letra, os ícones, a chave, os cartões, os vãos, a fileira de
 botões, o alinhamento, o texto cortado e o link sem cor. O tools/style.py lê o CSS; aqui é o que o navegador desenhou, que é onde duas regras certas dão uma tela errada. Pede o playwright."""
@@ -105,8 +105,10 @@ SAME = r"""() => {
   const all = (root) => { let out = []; for (const n of root.querySelectorAll('*')) { out.push(n); if (n.shadowRoot) out = out.concat(all(n.shadowRoot)); } return out; };
   const up = (n) => n.parentElement || (n.getRootNode() && n.getRootNode().host) || null;
   const own = (n) => [...n.childNodes].filter((c) => c.nodeType === 3).map((c) => c.data).join(' ').replace(/\s+/g, ' ').trim();
-  const light = (c) => { const m = c.match(/[\d.]+/g); return m && (m.length < 4 || +m[3] > 0) ? Math.round((+m[0] * 0.3 + +m[1] * 0.59 + +m[2] * 0.11) / 12) * 12 : null; };
-  const back = (n) => { for (let p = n; p; p = up(p)) { const l = light(getComputedStyle(p).backgroundColor); if (l !== null) return l; } return 0; };
+  // a cor como [r, g, b, transparência]: o navegador devolve rgb(…) ou, numa mistura (color-mix), color(srgb …), de 0 a 1
+  const paint = (c) => { const m = (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return (/^color\(/.test(c) ? [m[0] * 255, m[1] * 255, m[2] * 255] : m.slice(0, 3)).concat(m.length > 3 ? m[3] : 1); };
+  const light = ([r, g, b]) => Math.round((r * 0.3 + g * 0.59 + b * 0.11) / 12) * 12;
+  const back = (n) => { const layers = []; for (let p = n; p; p = up(p)) { const l = paint(getComputedStyle(p).backgroundColor); if (l[3] > 0) layers.push(l); if (l[3] === 1) break; } return light(layers.reverse().reduce((under, over) => under.map((v, i) => over[i] * over[3] + v * (1 - over[3])), [0, 0, 0])); };
   const nodes = all(document).filter((n) => n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden'), out = [];
   for (const c of nodes) {
     const s = getComputedStyle(c); if (parseFloat(s.borderTopLeftRadius) < 18 || c.getBoundingClientRect().width < 240) continue;
@@ -119,10 +121,13 @@ SAME = r"""() => {
       const says = field ? 'campo' : (button && !n.textContent.trim() ? `botão ${n.getAttribute('aria-label') || ''}` : own(n) || (button ? n.textContent : '')).replace(/\s+/g, ' ').trim();
       if (says.length < 3 || says.length > 60 || (!own(n) && !field && !button)) continue;
       const icon = n.querySelector('svg') || (n.previousElementSibling && n.previousElementSibling.tagName === 'svg' ? n.previousElementSibling : null), at = {};
-      at.letra = field || own(n) ? `${parseFloat(g.fontSize)}/${g.fontWeight}` : ''; at.cor = own(n) && !field ? light(g.color) : ''; at.fundo = field || button ? back(n) - back(up(n)) : '';
+      at.letra = field || own(n) ? `${parseFloat(g.fontSize)}/${g.fontWeight}` : ''; at.cor = own(n) && !field ? light(paint(g.color)) : ''; at.fundo = field || button ? back(n) - back(up(n)) : '';
       at.cantos = field || button ? (parseFloat(g.borderTopLeftRadius) * 2 >= r.height ? 'redondo' : parseFloat(g.borderTopLeftRadius)) : ''; at.altura = button || (field && n.tagName !== 'TEXTAREA') ? Math.round(r.height) : '';
+      if (n.tagName === 'SELECT') at.seta = `${/gradient/.test(g.backgroundImage) ? 'cheia' : /url/.test(g.backgroundImage) ? 'risco' : 'do navegador'} ${g.backgroundSize}`;
       if (button && !n.textContent.trim()) at.largura = Math.round(r.width);
       const drawn = icon && (icon.querySelector('use') ? document.querySelector(icon.querySelector('use').getAttribute('href')) || icon : icon);
+      if (icon) at.traço = parseFloat(getComputedStyle(icon).strokeWidth) || '';
+      if (icon && getComputedStyle(icon).stroke !== 'none') at['cor do ícone'] = getComputedStyle(icon).stroke === g.color ? 'a do texto' : 'a do módulo';
       if (icon) at['ícone'] = [...drawn.children].map((x) => (x.getAttribute('d') || x.tagName + (x.getAttribute('r') || '')).replace(/[^\da-zA-Z.-]/g, '')).join('').slice(0, 24);
       out.push([name, says, at]);
     }
@@ -166,7 +171,9 @@ def compare_same(results):
     seen = collections.defaultdict(dict)
     for app, rows in results.items():
         for _, card, says, looks in rows:
-            seen[card, says].setdefault(app, looks)
+            for what, value in looks.items():  # um botão e o texto dele dizem a mesma coisa: juntos, a altura de um e a letra do outro
+                if value != "":
+                    seen[card, says].setdefault(app, {}).setdefault(what, value)
     wrong = 0
     for (card, says), by_app in sorted(seen.items()):
         if len(by_app) < 3:

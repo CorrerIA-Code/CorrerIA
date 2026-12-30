@@ -124,7 +124,7 @@ export function cardEmail() {
   else h = juntar(h, html`<div class="status${C.every(c => c.ok) && E.conectada ? '' : ' manual'}">${C.map(c => emTexto(c.nome) + (c.ok ? '' : ' (com erro no Home Assistant)')).join(' · ')}${E.conectada ? '' : ' · conectando…'}</div>`,
     procurarEmail(E));
   const de = a.email_de || [];
-  h = juntar(h, html`<div class="campo email-campo"><label for="email-de">${ic('mail', 'ic-s')}De quem</label>
+  h = juntar(h, html`<div class="campo email-campo"><label for="email-de">${ic('user', 'ic-s')}De quem</label>
     ${de.length ? html`<div class="chips email-de">${de.map(r => html`<button class="chip on" data-a="email-de-rm" data-v="${r}" aria-label="Tirar ${r}">${r}${ic('x', 'ic-s')}</button>`)}</div>` : ''}
     <div class="email-add"><input id="email-de" class="inp" placeholder="Ex.: bancoazul.com.br" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" enterkeyhint="done"><button class="btn nova" data-a="email-de-add">${ic('plus')}Adicionar</button></div>
     <div class="ajuda">${de.length ? 'Só os e-mails desses remetentes.' : 'Sem nenhum, os e-mails com PDF e “fatura”, “boleto”, “recibo” ou “assinatura” no assunto.'}</div></div>`);
@@ -192,11 +192,11 @@ export function cardOpenFinance() {
       <li>Abra o ${meu}, crie a sua conta e ligue os seus bancos. A Pluggy lê o extrato com a sua autorização e passa para o GerencIA.</li>
       <li>Lá, em <b>Acesso à API</b>, ligue o acesso e escolha os bancos.</li>
       <li>Copie o Client ID, o Client Secret e o itemId de um banco e cole aqui.</li></ol></div>
-    ${campoOF('id', 'lock', 'Client ID', 'Cole aqui')}${campoOF('segredo', 'lock', 'Client Secret', 'Cole aqui', true)}${campoOF('item', 'bank', 'Código do banco', codigo)}
+    ${campoOF('id', 'key', 'Client ID', 'Cole aqui')}${campoOF('segredo', 'key', 'Client Secret', 'Cole aqui', true)}${campoOF('item', 'bank', 'Código do banco', codigo)}
     <button class="btn out larga" data-a="of-salvar" ${attrs(ocupado)}>${ic('check')}Salvar e testar</button></section>`;
   const quando = B.atualizado_em ? quandoCurto(B.atualizado_em) : '';
   h = juntar(h, html`<div class="status${B.erro || B.bancos.some(b => b.situacao !== 'ok') ? ' manual' : ''}">Chave ${B.fim}${quando ? ` · atualizado ${quando}` : ''}${B.erro ? html`<br>${B.erro}` : ''}</div>`);
-  h = juntar(h, (B.trocar && dono) ? html`${campoOF('segredo', 'lock', 'Client Secret', 'Cole o novo aqui', true)}<button class="btn out larga" data-a="of-trocar" ${attrs(ocupado)}>${ic('check')}Salvar e testar</button>` : '');
+  h = juntar(h, (B.trocar && dono) ? html`${campoOF('segredo', 'key', 'Client Secret', 'Cole o novo aqui', true)}<button class="btn out larga" data-a="of-trocar" ${attrs(ocupado)}>${ic('check')}Salvar e testar</button>` : '');
   h = juntar(h, (B.bancos || []).map(b => html`<div class="of-banco"><div class="email-l"><span><b>${b.nome}</b>${b.situacao === 'ok' ? (b.ate ? html`<small>Autorizado até ${fData(pData(b.ate))}</small>` : '') : html`<small class="of-parou">${b.situacao === 'entrar' ? html`Parou. Entre de novo no ${meu}.` : html`Saiu do ${meu}.${dono ? ' Ligue lá de novo e cole o código novo aqui.' : ''}`}</small>`}</span>${dono ? html`
       <button class="icbtn" data-a="of-tirar" data-v="${b.item}" tabindex="-1" aria-label="Tirar ${b.nome}">${ic('trash', 'ic-s')}</button>` : ''}</div>
     <div class="sub-op">${pedacos(b.contas.map(c => { const nome = c.nome + (c.final ? ' final ' + c.final : ''); return html`<div class="linha-sw"><div>${tituloLinha(c.cartao ? 'card' : 'wallet', nome)}</div>

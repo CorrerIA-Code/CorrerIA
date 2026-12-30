@@ -58,7 +58,11 @@ def _tables():
     return official_tables
 
 
-FACTS = open_facts.OpenFacts("EconomIA", lambda: OFF_API or _tables().address(open_facts.ADDRESS), lambda: _tables().barcode_limit())
+def _limit():
+    return _tables().barcode_limit()
+
+
+FACTS = open_facts.OpenFacts("EconomIA", lambda: OFF_API or _tables().address(open_facts.ADDRESS), _limit)
 
 
 def _open_facts_le(ean, campos):

@@ -9,7 +9,7 @@ apps que a linha diz.
 
 Uma página (page.html) recebe cada lista no lugar do {{nome}}: {"page/painel.html": {"template": "page.html", "styles": [...]}}. O {{opening}} é a logo do
 app, animada, que aparece até a tela abrir: o que é de todos (o shared/opening) com o desenho do app (o opening.html ao lado da página). Os três em Node só
-têm aqui a página: apps/<app>/frontend/order.json.
+têm aqui a página: apps/<app>/frontend/order.json. O {{icon archive}}, dentro de um <svg>, é o ícone com esse nome do shared/icons/icon-set.js.
 O que sai daqui não se edita nem vai para o git. Só a biblioteca padrão do Python."""
 import json
 import os
@@ -52,13 +52,20 @@ def opening(app):
     common = re.sub(r"<!--.*?-->\n", "", read(app, f"{shared}/opening.html"), flags=re.S)
     return common.replace("{{css}}\n", css).replace("{{logo}}", logo)
 
+def icons():
+    """{nome: desenho} do conjunto dos oito módulos: o miolo do <svg> de 24 × 24."""
+    with open(os.path.join(ROOT, "shared", "icons", "icon-set.js"), encoding="utf-8") as f:
+        return {n.lower().replace("_", "-"): d for n, d in re.findall(r"^export const (\w+) = '(.*)';$", f.read(), re.M)}
+
 def build(app):
+    drawings = icons()
     for out, parts in order(app).items():
         if isinstance(parts, dict):
             lists = {"opening": opening(app), **{k: join(app, v) for k, v in parts.items() if k != "template"}}
             text = re.sub(r"^(?:/\* )?\{\{(\w+)\}\}(?: \*/)?\n", lambda m: lists.pop(m.group(1)), read(app, parts["template"]), flags=re.M)
             if lists:
                 raise SystemExit(f"{parts['template']} do {app}: falta o lugar de {', '.join(lists)}")
+            text = re.sub(r"\{\{icon ([\w-]+)\}\}", lambda m: drawings[m.group(1)], text)
         else:
             text = f"/* {NOTE.format(app=app)} */\n{join(app, parts)}"
         path = os.path.join(ROOT, "apps", app, out)

@@ -36,7 +36,7 @@ export function emailsGov(e) {
           <button class="sw${on ? ' on' : ''}" data-a="agenda-ligar" role="switch" aria-checked="${on}" aria-label="Compromissos por e-mail" ?disabled=${falta}></button></div>
         ${on ? html`<div class="campo" id="agenda-de">${tituloLinha('plane', 'De quem são os compromissos')}
           ${tem ? html`<div class="chips-tempo um" role="group" aria-label="De quem são os compromissos">${m.agenda.map(r => html`<button class="chip on" data-a="agenda-de" data-v="${r}" aria-pressed="true">${ic('mail', 'ic-s')}${r}</button>`)}
-            <button class="chip${novo ? ' on' : ''}" data-a="agenda-outro" aria-expanded="${novo}">${ic('nova', 'ic-s')}Outro</button></div>` : ''}
+            <button class="chip${novo ? ' on' : ''}" data-a="agenda-outro" aria-expanded="${novo}">${ic('pencil', 'ic-s')}Outro</button></div>` : ''}
           ${novo ? html`<div class="ch-ed-nova ronda-outro"><input id="f-agenda-de" class="inp" type="text" inputmode="email" data-f="agenda-de" .value=${valorVivo(S.form['agenda-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
             <button class="btn pri" id="agenda-de-ok" data-a="agenda-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
           ${novo ? html`<span class="dica">${tem ? '' : 'O da companhia aérea, da clínica ou da loja de ingressos. '}Um endereço, ou só o que vem depois do @.</span>` : ''}</div>` : ''}`;
@@ -51,7 +51,7 @@ export function emailsGov(e) {
           <button class="sw${on ? ' on' : ''}" data-a="entregas-ligar" role="switch" aria-checked="${!!on}" aria-label="Encomendas por e-mail"></button></div>
         ${on ? html`<div class="campo" id="entregas-de">${tituloLinha('cart', 'De quais lojas')}
           <div class="chips-tempo um" role="group" aria-label="De quais lojas">${m.entregas.map(r => loja(r, true))}${achadas.map(r => loja(r, false))}
-            <button class="chip${outra ? ' on' : ''}" data-a="entregas-outro" aria-expanded="${outra}">${ic('nova', 'ic-s')}Outro</button></div>
+            <button class="chip${outra ? ' on' : ''}" data-a="entregas-outro" aria-expanded="${outra}">${ic('pencil', 'ic-s')}Outro</button></div>
           ${outra ? html`<div class="ch-ed-nova ronda-outro"><input id="f-entregas-de" class="inp" type="text" inputmode="email" data-f="entregas-de" .value=${valorVivo(S.form['entregas-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
             <button class="btn pri" id="entregas-de-ok" data-a="entregas-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
           ${outra ? html`<span class="dica">Um endereço, ou só o que vem depois do @.</span>` : Array.isArray(L) && !achadas.length ? html`<span class="dica">Nenhuma outra loja nos e-mails dos últimos 3 meses.</span>` : ''}
@@ -62,13 +62,13 @@ export function emailsGov(e) {
   const veio = m.novos ? `${m.novos} ${m.novos === 1 ? 'novo' : 'novos'}` : 'nada novo';
   return html`${topo}${so ? contaG(e) : ''}
       ${m.erro ? html`<div class="status erro"><span>${m.erro.texto}${m.erro.link ? html` ${site(m.erro.link[1], m.erro.link[0])}` : ''}</span></div>` : ''}
-      <div class="campo">${tituloLinha('landmark', 'De quem')}
+      <div class="campo">${tituloLinha('user', 'De quem')}
         <div class="chips-tempo um" role="group" aria-label="De quem">${chip(m.gov, 'gov.br', 'landmark', 'Todo endereço .gov.br')}${m.outros.map(r => chip(true, r, 'mail', r))}
-          <button class="chip${outro ? ' on' : ''}" data-a="emails-outro" aria-expanded="${outro}">${ic('nova', 'ic-s')}Outro</button></div>
+          <button class="chip${outro ? ' on' : ''}" data-a="emails-outro" aria-expanded="${outro}">${ic('pencil', 'ic-s')}Outro</button></div>
         ${outro ? html`<div class="ch-ed-nova ronda-outro"><input id="f-gov-de" class="inp" type="text" inputmode="email" data-f="gov-de" .value=${valorVivo(S.form['gov-de'] || '')} maxlength="190" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Endereço" placeholder="Endereço">
           <button class="btn pri" id="gov-de-ok" data-a="emails-de-salvar">${ic('check', 'ic-s')}Salvar</button></div>` : ''}
         <span class="dica">${outro ? 'Um endereço, ou só o que vem depois do @.' : m.remetentes.length ? 'O CorrerIA lê só os e-mails de quem está marcado.' : 'Escolha de quem são os e-mails.'}</span></div>
-      <div class="campo">${tituloLinha('repeat', 'Conferir a cada')}${escolhaTempo('gov_minutos')}${m.ultima ? html`<span class="dica" id="gov-ultima">Última vez: ${quandoG(m.ultima)}, ${veio}.</span>` : ''}</div>
+      <div class="campo">${tituloLinha('rotate-cw', 'Conferir a cada')}${escolhaTempo('gov_minutos')}${m.ultima ? html`<span class="dica" id="gov-ultima">Última vez: ${quandoG(m.ultima)}, ${veio}.</span>` : ''}</div>
       ${quemRecebe({ para: m.recebe }, 'emails-pessoa', 'emails-testar', 'Escolha quem recebe.')}
       ${agenda()}
       ${entregas()}

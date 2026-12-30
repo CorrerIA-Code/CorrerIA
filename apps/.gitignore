@@ -112,6 +112,7 @@
 /correria/web/shared/go-to-panel.js
 /correria/web/shared/home-assistant.js
 /correria/web/shared/house.js
+/correria/web/shared/icon-set.js
 /correria/web/shared/keep-focus.js
 /correria/web/shared/keep-scroll.js
 /correria/web/shared/lit.js
@@ -160,6 +161,7 @@
 /cronologia/frontend/src/shared/fonts.js
 /cronologia/frontend/src/shared/ha-theme.js
 /cronologia/frontend/src/shared/how-to.js
+/cronologia/frontend/src/shared/icon-set.js
 /cronologia/frontend/src/shared/icons.js
 /cronologia/frontend/src/shared/keyboard-keys.js
 /cronologia/frontend/src/shared/look.js
@@ -394,6 +396,7 @@
 /economia/web/shared/hold-place.js
 /economia/web/shared/home-assistant.js
 /economia/web/shared/house.js
+/economia/web/shared/icon-set.js
 /economia/web/shared/lit.js
 /economia/web/shared/opening.html
 /economia/web/shared/opening.js
@@ -509,6 +512,7 @@
 /gerencia/web/shared/hold-place.js
 /gerencia/web/shared/home-assistant.js
 /gerencia/web/shared/house.js
+/gerencia/web/shared/icon-set.js
 /gerencia/web/shared/keep-focus.js
 /gerencia/web/shared/lit.js
 /gerencia/web/shared/opening.html
@@ -613,6 +617,7 @@
 /inventaria/web/shared/go-to-panel.js
 /inventaria/web/shared/home-assistant.js
 /inventaria/web/shared/house.js
+/inventaria/web/shared/icon-set.js
 /inventaria/web/shared/lit.js
 /inventaria/web/shared/opening.html
 /inventaria/web/shared/opening.js
@@ -655,6 +660,7 @@
 /memoria/frontend/src/shared/folds.js
 /memoria/frontend/src/shared/fonts.js
 /memoria/frontend/src/shared/ha-theme.js
+/memoria/frontend/src/shared/icon-set.js
 /memoria/frontend/src/shared/icons.js
 /memoria/frontend/src/shared/keyboard-keys.js
 /memoria/frontend/src/shared/look.js
@@ -858,6 +864,7 @@
 /odisseia/web/shared/ean-reader.js
 /odisseia/web/shared/home-assistant.js
 /odisseia/web/shared/house.js
+/odisseia/web/shared/icon-set.js
 /odisseia/web/shared/keep-focus.js
 /odisseia/web/shared/keep-scroll.js
 /odisseia/web/shared/lit.js
@@ -903,6 +910,7 @@
 /resolvia/frontend/src/shared/fonts.js
 /resolvia/frontend/src/shared/ha-theme.js
 /resolvia/frontend/src/shared/how-to.js
+/resolvia/frontend/src/shared/icon-set.js
 /resolvia/frontend/src/shared/icons.js
 /resolvia/frontend/src/shared/keyboard-keys.js
 /resolvia/frontend/src/shared/look.js

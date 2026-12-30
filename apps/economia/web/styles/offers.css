@@ -85,7 +85,8 @@ li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alar
 .site-form .field{flex:1 1 200px}
 .foto-itens select.field{flex:1 1 140px}
 #cupItens li{padding-bottom:10px;border-bottom:1px solid var(--line)}
-.ia-st{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted)}
+.ia-st{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--muted)}
+.ia-st b{font-size:16px} /* o estado de uma integração: o nome e a frase, como numa opção */
 .ia-st::before{content:"";flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--line)}
 .ia-st.ok{color:var(--ink)}
 .ia-st.ok::before{background:var(--accent)}
@@ -102,7 +103,7 @@ li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alar
 .uso-bar i{display:block;width:100%;max-width:26px;min-height:2px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--surface) 62%,var(--ink));transition:background .15s}
 .uso-bar[aria-pressed="true"] i{background:var(--accent)}
 .uso-bar:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:4px}
-.uso-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:13px;color:var(--muted);text-align:center;padding-top:5px}
+.uso-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:12px;color:var(--muted);text-align:center;padding-top:5px}
 .uso-cap{margin:0;font-size:14px;color:var(--muted);padding:8px 0 10px;min-height:1.5em}
 .uso-cap b{color:var(--ink);font-weight:600}
 /* O Uso da IA como o do CorrerIA. O .uso é um bloco (o vão de cada parte é o dela, não o do cartão): o título de cada parte (Custo pelo CorrerIA)
@@ -129,7 +130,7 @@ li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alar
    do resumo a um vão só (o do cartão, 14 px) do que vem em cima (os 6 px do resumo saem da margem) e, por último no cartão, no respiro do cartão */
 :is(.uso-ult,.ml-como){margin:-6px 0 0}
 :is(.uso-ult,.ml-como):last-child{margin-bottom:-6px}
-:is(.uso-ult,.ml-como) > summary{display:inline-flex;align-items:center;gap:6px;padding:6px 0;font-size:14px;font-weight:600;line-height:1.3;color:var(--accent-text);cursor:pointer;list-style:none}
+:is(.uso-ult,.ml-como) > summary{display:inline-flex;align-items:center;gap:6px;padding:6px 0;font-size:16px;font-weight:600;line-height:1.3;color:var(--accent-text);cursor:pointer;list-style:none}
 :is(.uso-ult,.ml-como) > summary::-webkit-details-marker{display:none}
 :is(.uso-ult,.ml-como) > summary .ult-ic{margin:0;width:16px;height:16px;vertical-align:0;transition:transform .15s}
 :is(.uso-ult,.ml-como)[open] > summary > .ult-ic:first-child{transform:rotate(90deg)}

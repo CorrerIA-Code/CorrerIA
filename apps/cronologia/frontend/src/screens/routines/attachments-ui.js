@@ -284,7 +284,7 @@ export const AnexosMixin = (Base) =>
         <div class="anx-acts">
           <a class="btn outline sm" href=${this.api.anexoUrl(a)} download=${a.nome}>${icon("download")}<span>Baixar</span></a>
           ${ia ? html`<button class="btn outline sm" ?disabled=${!!s.lendo} @click=${() => this._anxLer(a, ctx, f)}>${icon("sparkles")}<span>${s.lendo === a.id ? "Lendo…" : "Ler com a IA"}</span></button>` : nothing}
-          ${mandar ? html`<button class="btn outline sm" ?disabled=${s.mandando === a.id} @click=${() => this._anxMandar(a)}>${icon("notebook-pen")}<span>Mandar ao Gemini Notebook</span></button>` : nothing}
+          ${mandar ? html`<button class="btn outline sm" ?disabled=${s.mandando === a.id} @click=${() => this._anxMandar(a)}>${icon("send")}<span>Mandar ao Gemini Notebook</span></button>` : nothing}
           <button class="btn outline sm anx-apagar" aria-label=${`Apagar ${a.nome}`} @click=${() => ((s.apagar = a.id), this.requestUpdate())}>${icon("trash")}<span>Apagar</span></button>
         </div>
         ${s.sug && s.sug.id === a.id ? this._renderAnxSug(ctx, s, f) : nothing}

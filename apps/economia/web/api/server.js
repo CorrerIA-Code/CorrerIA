@@ -3,7 +3,8 @@ import { $, arr } from "../core/boot.js";
 import { juntaChaves, juntaLista } from "../core/save.js";
 import { setToastT, toastT } from "../core/state.js";
 import { daCasa } from "../shared/house.js";
-import { svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhoSvg } from "../shared/lit.js";
 
 // O fetch que cai (sem conexão) dá um TypeError em inglês («Failed to fetch»): a pessoa vê o aviso de sempre. E a página que o Home
 // Assistant devolve enquanto o app reinicia, que não é um JSON («Unexpected token»)
@@ -45,7 +46,7 @@ export function setFILA(v) { return (FILA = v); }
 export function setSALVA_ERRO(v) { return (SALVA_ERRO = v); }
 export function setPOR_SALVAR(v) { return (POR_SALVAR = v); }
 export function setBASE(v) { return (BASE = v); }
-export var IC_SEM_REDE = svg`<path d="M12 20h.01"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.7"/><path d="M19 12.9a10 10 0 0 0-2-1.5"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6"/><path d="M22 8.8a15 15 0 0 0-11.3-3.8"/><path d="m2 2 20 20"/>`;
+export var IC_SEM_REDE = desenhoSvg(icons.WIFI_OFF);
 export function copia(o){ return JSON.parse(JSON.stringify(o)); }
 export function tem(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
 export function igual(a, b){

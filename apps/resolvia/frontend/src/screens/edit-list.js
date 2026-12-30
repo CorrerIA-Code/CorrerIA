@@ -174,7 +174,7 @@ export const EditList = (Base) => class extends Base {
 
   _renderNewList() {
     if (!this._canNewList()) return nothing;
-    return html`<div class="btn-row sec-actions nova-fim"><button class="btn nova" @click=${() => this._newList()}>${icon("list-plus")}Nova lista</button></div>`;
+    return html`<div class="btn-row sec-actions nova-fim"><button class="btn nova" @click=${() => this._newList()}>${icon("plus")}Nova lista</button></div>`;
   }
 
   /** A janela Nova lista (o Adicionar do CorrerIA e o /novo/lista): o Nome e a Cor, como a de uma categoria. */
@@ -182,7 +182,7 @@ export const EditList = (Base) => class extends Base {
     const f = this._form;
     return html`
       <div class="sheet-head">
-        <h3 class="display">${icon("list-plus", "sh-ic")}Nova lista</h3>
+        <h3 class="display">${icon("plus", "sh-ic")}Nova lista</h3>
         <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
       </div>
       <label class="field">
@@ -232,7 +232,7 @@ export const EditList = (Base) => class extends Base {
       </div>
       ${this._renderOwnerPick(f)}
       <div class="field" data-f="opcoes">
-        <span class="flabel">${icon("sliders-horizontal", "lbl-ic")}Opções</span>
+        <span class="flabel">${icon("toggle-right", "lbl-ic")}Opções</span>
         <div class="opt-rows">
       <div class="row">
         <div class="grow">

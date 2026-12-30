@@ -42,7 +42,7 @@ async def main():
                 if not escuro:
                     await abrir_mais(pg, "aparencia")
                     await pg.click('#tema [data-v="claro"]')
-                forma = "(e) => { const c = getComputedStyle(e); return [Math.round(e.getBoundingClientRect().height), c.borderTopLeftRadius, c.borderTopWidth, c.fontSize, c.appearance, c.backgroundImage.includes('gradient')]; }"
+                forma = "(e) => { const c = getComputedStyle(e); return [Math.round(e.getBoundingClientRect().height), c.borderTopLeftRadius, c.borderTopWidth, c.fontSize, c.appearance, c.backgroundImage.includes('m6 9 6 6 6-6')]; }"
                 await abrir_mais(pg, "casa")
                 cep = await pg.locator("#cep").evaluate(forma)
                 await abrir_caixa(pg)

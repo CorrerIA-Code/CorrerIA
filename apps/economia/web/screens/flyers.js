@@ -7,7 +7,8 @@ import { JN, abreJanela, fechaJanela } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
 import { CAT, D, G, MODO } from "../core/state.js";
 import { catAtiva } from "../helpers/offers.js";
-import { desenhar, html, nothing, travar } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, nothing, travar } from "../shared/lit.js";
 import { MAX_FOTOS, reduz } from "./list-photo.js";
 import { distLoja } from "./route.js";
 
@@ -33,7 +34,7 @@ $('encPrev').addEventListener('click', function(e){ var b = e.target.closest('.f
 var ENC_BOX = $('encBox');
 export function abreEnc(){
   var content = html`<div class="jn-form"><p class="hint">Escolha as fotos ou os prints do encarte para a IA ler os preços.</p><div
-    class="row-form"><label class="ghost big" for="encArq" id="encBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Escolher fotos</label></div>${ENC_BOX}</div>`;
+    class="row-form"><label class="ghost big" for="encArq" id="encBtn"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.IMAGE)}</svg>Escolher fotos</label></div>${ENC_BOX}</div>`;
   abreJanela('Encarte ou print de preços', '', content, null, true);
   desenhar(html`<svg viewBox="0 0 24 24" aria-hidden="true">${T_IC.image}</svg>`, $('jnIc'));  // o do Mandar encarte
   JN.aoFechar = function(){ clearTimeout(encT); sugFechar(); $('encSec').appendChild(ENC_BOX); };

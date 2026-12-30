@@ -310,7 +310,7 @@ export const SuggestMixin = (Base) =>
     _renderOrderSheet({ note, rows, drop, reset = null, show = null }) {
       return html`
         <div class="sheet-head">
-          <h3 class="display">${icon("grip-vertical", "sh-ic")}Ordem dos cartões</h3>
+          <h3 class="display">${icon("sliders-horizontal", "sh-ic")}Ordem dos cartões</h3>
           <button class="icon-btn" tabindex="-1" @click=${() => this._fechar()} aria-label="Fechar">${icon("x")}</button>
         </div>
         <p class="sheet-note top">${note}</p>
@@ -416,7 +416,7 @@ export const SuggestMixin = (Base) =>
     _comecar() {
       if (this._L.length && !this._nuncaTeve()) return null;
       if (this.hass.connected === false || this.hass.ha === false || this._dadosNaoAbriu()) return null;
-      const lista = (classe) => ["list-plus", "Nova lista", () => this._newList(), classe];
+      const lista = (classe) => ["plus", "Nova lista", () => this._newList(), classe];
       const importar = this._administra() ? [["upload", "Importar backup", () => this._go("/config/dados")]] : [];
       if (!this._L.length) return this._canNewList() ? comeco("Crie a primeira lista da casa.", [lista("nova"), ...importar]) : null;
       return comeco("Escreva a primeira tarefa da casa.", [["plus", "Nova tarefa", () => this._openAdd(null), "nova"], ...(this._canNewList() ? [lista()] : []), ...importar]);

@@ -38,14 +38,14 @@ export function listaSel(ts, opts = {}) {
     const k = 'grupo:' + (ag || 'nenhum') + ':' + g.k;
     const rot = cab(ag === 'genero' ? 'texto' : ag ? 'tag' : opts.icone || 'list', g.nome, k, gs.length > 1 ? html`<span class="cont">${plural(g.ts.length, un[0], un[1])}</span>` : '', { cor: g.c && g.c.cor });
     return html`<section class="card gcard${F.has(k) ? ' fechada' : ''}" id="grupo-${i}">${rot}${ul(g.ts)}</section>`;
-  })}${sel ? html`<div class="selbar dois"><button class="btn perigo" data-a="sel-apagar" ?disabled=${!n}>${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="sel-alterar" ?disabled=${!n}>${ic('nota', 'ic-s')}${n ? 'Alterar ' + plural(n, 'título', 'títulos') : 'Alterar'}</button></div>` : ''}</div>`;
+  })}${sel ? html`<div class="selbar dois"><button class="btn perigo" data-a="sel-apagar" ?disabled=${!n}>${ic('trash', 'ic-s')}Apagar</button><button class="btn pri" data-a="sel-alterar" ?disabled=${!n}>${ic('pencil', 'ic-s')}${n ? 'Alterar ' + plural(n, 'título', 'títulos') : 'Alterar'}</button></div>` : ''}</div>`;
 }
 // O Capas e o Lista numa linha do cartão do alto, embaixo do Agrupar por e como ele (fecha e abre; fechado, o escolhido ao lado, em cinza)
 const VER = [['capas', 'Capas', 'image'], ['lista', 'Lista', 'list']];
 function verComoBloco() {
   if (S.sel) return '';
   const modo = guardada('odisseia-modo') === 'lista' ? 'lista' : 'capas', vf = dobraFechada('odisseia-ver-fechado');
-  return html`<div class="agrupar vercomo${vf ? ' fechado' : ''}"><button class="agrupar-l" id="vercomo-l" tabindex="-1" data-a="vercomo-dobra" aria-expanded="${!vf}">${ic('image', 'ic-s')}<span>Ver como</span>${vf ? html`<span class="agrupar-val">· ${VER.find(([k]) => k === modo)[1]}</span>` : ''}${ic('chev', 'ic-s seta')}</button>
+  return html`<div class="agrupar vercomo${vf ? ' fechado' : ''}"><button class="agrupar-l" id="vercomo-l" tabindex="-1" data-a="vercomo-dobra" aria-expanded="${!vf}">${ic('layout-grid', 'ic-s')}<span>Ver como</span>${vf ? html`<span class="agrupar-val">· ${VER.find(([k]) => k === modo)[1]}</span>` : ''}${ic('chev', 'ic-s seta')}</button>
       <div class="modo agrupar-seg n2" role="group" aria-labelledby="vercomo-l" ?hidden=${vf}>${VER.map(([k, nome, i]) => html`<button class="${modo === k ? 'on' : ''}" data-a="modo" data-v="${k}" aria-pressed="${modo === k}">${ic(i, 'ic-s')}<span>${nome}</span></button>`)}</div></div>`;
 }
 // O título fecha o bloco (fechado, o escolhido ao lado), as escolhas numa barra só, do mesmo tamanho, e cada grupo com o ícone, o nome,

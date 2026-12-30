@@ -3,7 +3,8 @@ import { erroMsg, lida, toast } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { estado } from "../core/state.js";
 import { administra } from "../shared/home-assistant.js";
-import { desenhar, html, nothing } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { cotaBarra } from "./integrations.js";
 
 function count(n){ return Number(n).toLocaleString('pt-BR'); }
@@ -16,7 +17,7 @@ function limitsCard(card){
     box.hidden = !rows.length;
     desenhar(!rows.length ? nothing : html`${rows.map(function(x){
       return html`${cotaBarra(x.nome, x, '')}${x.parou ? html`<p class="ia-st erro">${x.parou}</p>` : x.limite > x.gratis ? html`<p class="ia-st erro">${card.over(count(x.gratis))}</p>` : ''}`;
-    })}${administra() ? html`<details class="ml-como"><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>Mudar os limites do mês</summary>
+    })}${administra() ? html`<details class="ml-como"><summary><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg><svg class="t-ic ult-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GAUGE)}</svg>Mudar os limites do mês</summary>
       <p class="sec-meta">${card.help}</p>
       <div class="sh-row">${rows.map(function(x){
         return html`<label for=${'gLim-' + x.id}><span>${x.nome}</span><input class="field" id=${'gLim-' + x.id} data-limit=${x.id} type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder=${count(x.padrao)} .value=${x.proprio ? String(x.proprio) : ''}></label>`;

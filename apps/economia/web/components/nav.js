@@ -15,7 +15,8 @@ import { NADA_ACHADO } from "../screens/offers.js";
 import { invAcabando, repNoAgoraLista, vaiComprar } from "../screens/restock.js";
 import { pedeGenericos } from "../screens/settings-extras.js";
 import { abreSecao } from "../screens/speak.js";
-import { desenhar, html, juntar, nothing, svg, valorVivo } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, juntar, nothing, valorVivo } from "../shared/lit.js";
 import { JN, abreJanela } from "./window.js";
 
 // o ícone do app ao lado do nome (no alto e na barra lateral), como nos outros apps: o cupom fiscal do ícone
@@ -24,16 +25,16 @@ export var ICONE_APP = html`<svg class="app-ic" viewBox="0 0 32 32" aria-hidden=
 // ----- barra lateral do computador: telas, Buscar ofertas e as ofertas por tipo de loja -----
 export var BUSCANDO = false;
 export function setBUSCANDO(v) { return (BUSCANDO = v); }
-var IC_LADO = {fecha:svg`<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>`,
-  abre:svg`<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>`,
-  lista:svg`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
-  roteiro:svg`<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>`,
-  ofertas:svg`<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>`,
-  reposicao:svg`<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>`,  // o mesmo do Mais
-  graficos:svg`<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>`,  // os do Mais
-  relatorio:svg`<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>`,
-  mais:svg`<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/>`,
-  busca:svg`<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>`};
+var IC_LADO = {fecha:desenhoSvg(icons.PANEL_LEFT_CLOSE),
+  abre:desenhoSvg(icons.PANEL_LEFT_OPEN),
+  lista:desenhoSvg(icons.CLOCK),
+  roteiro:desenhoSvg(icons.ROUTE),
+  ofertas:desenhoSvg(icons.TAG),
+  reposicao:desenhoSvg(icons.REPEAT),  // o mesmo do Mais
+  graficos:desenhoSvg(icons.CHART_COLUMN),  // os do Mais
+  relatorio:desenhoSvg(icons.CLIPBOARD_LIST),
+  mais:desenhoSvg(icons.ELLIPSIS),
+  busca:desenhoSvg(icons.SEARCH)};
 var LADO_Q = '';
 function aplicaBuscaLado(){
   var q = dobraTxt(LADO_Q), bs = $('ladoItens') ? $('ladoItens').children : [], n = 0;
@@ -102,7 +103,7 @@ export function pintaLado(){
     link('lista')}${link('roteiro')}${link('ofertas')}${link('reposicao')}${link('graficos')}${link('relatorio')}${link('mais')}</nav>`);  // O Buscar ofertas vai para o alto
   var para = itensParaComprar();
   h = juntar(h, html`<div class="side-h"><span>Para comprar</span><small>${para.length}</small></div>`,
-    html`<div class="busca-rapida side-procurar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="ladoBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar nos itens para comprar" autocomplete="off" enterkeyhint="search" .value=${valorVivo(LADO_Q)}><button type="button" class="busca-x" id="ladoBuscaX" tabindex="-1" aria-label="Limpar a busca" ?hidden=${!LADO_Q}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`,
+    html`<div class="busca-rapida side-procurar"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input type="search" id="ladoBuscaIn" class="field" placeholder="Procurar" aria-label="Procurar nos itens para comprar" autocomplete="off" enterkeyhint="search" .value=${valorVivo(LADO_Q)}><button type="button" class="busca-x" id="ladoBuscaX" tabindex="-1" aria-label="Limpar a busca" ?hidden=${!LADO_Q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`,
     html`<div class="side-lista" id="ladoItens" data-resultados>${para.map(function(x){
       var p = precosDe(x.it.produto), k = norm(x.it.produto);  // O preço que a lista mostra (a sua escolha, o tamanho que compensa ou o mais barato)
       return html`<button type="button" class="side-item" data-resultado data-lado-item="${k}" data-bt="${dobraTxt(x.it.produto)}" title="${x.it.produto}"><span class="sl-nome">${x.it.produto}</span>${
@@ -162,9 +163,9 @@ export function itNada(nome){ var e = BUSCA_IT[norm(nome)]; return e && e.estado
    (com o Desfazer); o coração e o polegar para baixo marcam no InventarIA, e o mesmo toque tira. */
 export var MARCAS_JN = null, GOSTO_DESFAZ = null;
 export function setGOSTO_DESFAZ(v) { return (GOSTO_DESFAZ = v); }
-export var ICO_AMAR = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.8 1.2 5.4 3.1 1.6-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
-export var ICO_ODIAR = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h2.7A2.3 2.3 0 0 1 22 4v7a2.3 2.3 0 0 1-2.3 2H17"/></svg>`;
-export var ICO_AVISO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>`;
+export var ICO_AMAR = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.HEART)}</svg>`;
+export var ICO_ODIAR = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.THUMBS_DOWN)}</svg>`;
+export var ICO_AVISO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRIANGLE_ALERT)}</svg>`;
 export function buscarItem(nome){
   if (MODO !== 'addon' || !estado.cep || itBuscando(nome)){ buscaPreco(nome); return; }
   // Buscar item abre direto o Escolher a marca (sem so_generico); Buscar preço chama buscaPreco direto

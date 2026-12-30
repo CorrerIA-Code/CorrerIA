@@ -175,7 +175,7 @@ async def main():
                   and "fechada" in await pg.get_attribute("#resumo", "class"), "o Resumo fecha pelo título")
             await pg.click("#h-ofresumo")
             check(await pg.locator("#factTop").is_visible(), "e abre de novo")
-            check(await pg.locator('#factTop .k svg path[d="M9 6l6 6-6 6"]').count() == 0, "o Destaque sem a seta de fechar")
+            check(await pg.locator('#factTop .k svg path[d="m9 18 6-6-6-6"]').count() == 0, "o Destaque sem a seta de fechar")
             # À vista, o Abrir na loja e as Ações; o resto abre embaixo, num toque nas Ações, e fecha no outro
             check(await pg.locator('#deals .abre-acoes[aria-expanded="false"]').count() == len(await deals(pg)) and await pg.locator('#deals [data-act="avaliar"]').count() == 0,
                   "cada oferta com as Ações, fechadas")

@@ -17,7 +17,7 @@ dia = lambda n: (HOJE + datetime.timedelta(days=n)).isoformat()  # noqa: E731
 # os botões de uma escolha: o texto, a marca e o lápis só no Outro; o que o Outro mostra
 ESCOLHA = """(id) => { const v = (e) => e.getClientRects().length > 0, o = document.getElementById(id + 'Outro'), n = document.getElementById(id + 'N');
   return {ops: [...document.querySelectorAll('#' + id + ' .pick')].map((b) => b.textContent.trim()), marca: [...document.querySelectorAll('#' + id + ' .pick[aria-pressed="true"]')].map((b) => b.textContent.trim()),
-    lapis: document.querySelector('#' + id + ' .pick:last-child svg').innerHTML.includes('M12 20h9'), aberto: v(o), n: n.value, ruim: n.getAttribute('aria-invalid') || '',
+    lapis: document.querySelector('#' + id + ' .pick:last-child svg').innerHTML.includes('M21.174 6.812'), aberto: v(o), n: n.value, ruim: n.getAttribute('aria-invalid') || '',
     faixa: document.getElementById(id + 'Faixa').textContent, un: [...o.querySelectorAll('.escolhas [aria-pressed="true"]')].map((b) => b.textContent.trim()), foco: document.activeElement.id || document.activeElement.textContent.trim()}; }"""
 # as fileiras até a borda do campo, com 50 px e o texto inteiro
 MEDIDAS = """(id) => { const c = document.getElementById(id).closest('.prazo').getBoundingClientRect(), bs = [...document.querySelectorAll('#' + id + ' .pick, #' + id + 'Outro :is(.escolhas button, .field)')].filter((e) => e.getClientRects().length), R = (e) => e.getBoundingClientRect();

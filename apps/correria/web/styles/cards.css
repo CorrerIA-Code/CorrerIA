@@ -19,7 +19,7 @@ button.btn.nova { background: var(--nova, #c83c0a); border-color: transparent; c
 .linha-sw span { color: var(--muted); font-size: 14px; }
 
 /* ---------- passos da Meta */
-.passos { margin: 0 0 16px; padding-left: 22px; color: var(--text-2); font-size: 15px; }
+.passos { margin: 0 0 16px; padding-left: 22px; color: var(--text-2); font-size: 14px; }
 .passos li { margin-bottom: 6px; }
 .passos b { color: var(--text); font-weight: 600; }
 

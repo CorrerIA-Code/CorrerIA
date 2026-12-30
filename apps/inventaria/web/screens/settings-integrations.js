@@ -49,7 +49,7 @@ export function moreIntegrations() {
     </section>` : ""}
     <section class="panel" id="p-correria">
       <h2>${secIc("flash")}CorrerIA</h2>
-      <ul class="opts"><li><div class="ot"><b id="correria-h">${oti("chat")}Usar com o CorrerIA</b><span>Veja e mude o inventário pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
+      <ul class="opts"><li><div class="ot"><b id="correria-h">${oti("flash")}Usar com o CorrerIA</b><span>Veja e mude o inventário pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
         <div class="oa">${switchHtml("correria-on", correriaOn(), "correria-h")}</div></li>
         ${correriaOn() ? html`<li><div class="ot"><b id="venda-h">${oti("tag")}Vendeu? O resto vai junto</b><span class=${S.venda ? nothing : 'motivo'}>${S.venda ? "Ao marcar um item como vendido, escolha o que parar nos outros módulos: a manutenção, o seguro, as tarefas." : "Atualize o CorrerIA para a versão 1.185.0."}</span></div>
         ${S.venda ? html`<div class="oa">${switchHtml("venda-on", S.settings.venda_apps === true, "venda-h")}</div>` : ""}</li>
@@ -131,7 +131,7 @@ function buscaPanel() {
           ${horaHtml("recall-hora", b.recall_hora || "10:00")}
           ${cadaHtml("recall-every")}
           ${cadaHtml("recall-max", html`<p class="help" data-slot="recall-mes">${b.recall_mes ? `${plural(b.recall_mes, "busca", "buscas")} este mês.` : "Nenhuma busca este mês."}</p>`)}</div></li>
-        <li class=${aviso ? 'tem-sub' : nothing}><div class="ot"><b id="recall-aviso-h">${oti("send")}Avisar no celular</b><span>Quando a busca acha um recall.</span></div>
+        <li class=${aviso ? 'tem-sub' : nothing}><div class="ot"><b id="recall-aviso-h">${oti("bell")}Avisar no celular</b><span>Quando a busca acha um recall.</span></div>
           <div class="oa">${switchHtml("recall-aviso", aviso, "recall-aviso-h")}</div></li>
         ${aviso ? html`<li class="sub"><div class="sub-box aviso-quem" data-slot="recall-quem" ${renderInto(quemRecebe("recall"))}></div></li>` : ""}` : ""}`);
   }

@@ -87,7 +87,7 @@ export function telaEditor(naJanela) {
     : html`${ed.erro ? html`<div class="status erro rd-erro" role="alert"><span>${ed.erro}</span></div>` : ''}<div class="dados-acoes${ed.id && ed.minha && !ed.mudada ? ' pe-apagar' : ed.id ? '' : ' dois outro-pe'}">${ed.id && ed.minha && !ed.mudada ? apagarPe('rd-fim', 'Apagar ronda') : ''}${ed.id ? '' : html`<button class="btn out outro" data-a="rd-outro">${ic('plus', 'ic-s')}Adicionar e abrir outro</button>`}<button class="btn pri" data-a="rd-salvar">${ed.id ? html`${ic('check', 'ic-s')}Salvar` : html`${ic('plus', 'ic-s')}Adicionar`}</button></div>`;
   return html`${naJanela ? '' : topoTela(ed.id ? 'Editar ronda' : 'Nova ronda', 'Rondas')}
       <section class="card" id="rd-ronda">
-        <div class="campo">${rotulo('rd-nome', 'nova', 'Nome')}<textarea id="rd-nome" class="inp umalinha" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing} placeholder="Ronda da garagem" .value=${valorVivo(ed.nome)}></textarea></div>
+        <div class="campo">${rotulo('rd-nome', 'pencil', 'Nome')}<textarea id="rd-nome" class="inp umalinha" rows="1" maxlength="40" aria-required="true" aria-invalid=${ed.falta ? 'true' : nothing} placeholder="Ronda da garagem" .value=${valorVivo(ed.nome)}></textarea></div>
         <div class="campo">${rotulo('rd-objetivo', 'info', 'Objetivo')}<textarea id="rd-objetivo" class="inp umalinha" rows="1" maxlength="200" placeholder="Para que serve esta ronda" .value=${valorVivo(ed.resumo || '')}></textarea></div></section>
       <section class="card" id="rd-etapas">${cab('layers', `Etapas${n ? ` (${n})` : ''}`)}
         ${n > 1 ? campoBusca('etapas', 'Procurar etapa', dobrarTudoB('.rd-cab > [aria-expanded]', '#rd-etapas')) : ''}
@@ -95,7 +95,7 @@ export function telaEditor(naJanela) {
         ${ed.add ? '' : html`<div class="dados-acoes"><button class="btn nova" data-a="rd-abrir-add">${ic('plus', 'ic-s')}Adicionar etapa</button></div>`}</section>
       ${ed.add ? html`<section class="card" id="rd-catalogo">${cab('plus', 'Adicionar etapa')}${Object.keys(porApp).length ? campoBusca('catalogo', 'Procurar etapa pronta', dobrarTudoB('.rd-app-h', '#rd-catalogo')) : ''}<div data-resultados>${catalogo}${livre}</div></section>` : ''}
       ${/* Fechado, o título diz as ligadas */ ''}<section class="card" id="rd-opcoes">${cab('toggle', html`Opções<span class="fl-val"> · ${ed.onde ? 'Por cômodo' : 'Nenhuma'}</span>`, '', 'rd-opcoes')}
-        <div class="linha-sw"><div>${tituloLinha('casa', 'Por cômodo')}<span>A ronda passa cômodo por cômodo: você escolhe qual ao começar.</span></div>
+        <div class="linha-sw"><div>${tituloLinha('door-open', 'Por cômodo')}<span>A ronda passa cômodo por cômodo: você escolhe qual ao começar.</span></div>
           <button class="sw${ed.onde ? ' on' : ''}" data-a="rd-onde" role="switch" aria-checked="${!!ed.onde}" aria-label="Por cômodo"></button></div></section>
       ${ed.id && ed.mudada ? html`<div class="dados-acoes rd-fim"><button class="btn out" data-a="dados-pedir" data-v="rd-fim" ?disabled=${S.confirma === 'rd-fim'}>${ic('rotate-ccw', 'ic-s')}Voltar ao original</button></div>` : ''}
       <div class="jn-pe" id="rd-acoes">${fim}</div>`;  // Os botões soltos no fim, como nos outros apps; Presos no fim da janela
@@ -111,7 +111,7 @@ export function telaRondas(e) {
     return html`<div class="linha-sw ronda-av"><div>${tituloLinha('bell', nome)}<span>Avisa quando passa do prazo.</span></div>
           <button class="sw${on ? ' on' : ''}" data-a="ronda-aviso" data-r="${r.id}" role="switch" aria-checked="${on}" aria-label="${nome}"></button></div>
         ${on ? html`<div class="sub-op"><div class="sub-box"><div class="campo">${tituloLinha('calendar', 'Há mais de')}
-          <div class="chips-tempo" role="radiogroup" aria-label="Há mais de">${RONDA_DIAS.map(n => chip(n, n + ' dias', !outro && d === n, 'calendar'))}${chip('outro', 'Outro', !!outro, 'nova')}</div>
+          <div class="chips-tempo" role="radiogroup" aria-label="Há mais de">${RONDA_DIAS.map(n => chip(n, n + ' dias', !outro && d === n, 'calendar'))}${chip('outro', 'Outro', !!outro, 'pencil')}</div>
           ${outro ? html`<div class="ch-ed-nova ronda-outro"><input id="ronda-outro-${r.id}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Dias" placeholder="Dias" .value=${valorVivo(digitado(`ronda-outro-${r.id}`, RONDA_DIAS.includes(d) ? '' : d))}>
             <button class="btn pri" data-a="ronda-outro" data-r="${r.id}">${ic('check', 'ic-s')}Salvar</button></div>` : ''}</div></div></div>` : ''}`;
   };
@@ -121,7 +121,7 @@ export function telaRondas(e) {
     : keyedRows(L.map(r => keyedRow(r.id, html`<section class="card ronda-card" id="ronda-${r.id}" ${attrs(bqAttr('rondas', r.nome, r.resumo || '', r.etapas.map(x => `${x.grupo} ${x.titulo || ''}`).join(' ')))}>${cab('ronda', r.nome)}
           ${r.resumo ? html`<p class="lead">${r.resumo}</p>` : ''}
           <p class="ronda-grupos">${[...new Set(r.etapas.map(x => x.grupo))].join(' › ')} · ${r.etapas.length} ${r.etapas.length === 1 ? 'pergunta' : 'perguntas'}</p>
-          <div class="dados-acoes"><button class="btn out" data-resultado data-a="rd-editar" data-v="${r.id}">${ic('nova', 'ic-s')}Editar</button></div>
+          <div class="dados-acoes"><button class="btn out" data-resultado data-a="rd-editar" data-v="${r.id}">${ic('pencil', 'ic-s')}Editar</button></div>
           ${r.livre ? '' : aviso(r)}</section>`)));
   // Criar uma ronda (o modo avançado foi para Configurações › Opções): a Nova ronda no fim da lista, com contorno: com o Adicionar do alto
   // à vista, só com a lista vazia (carregando, nada)

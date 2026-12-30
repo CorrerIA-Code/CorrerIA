@@ -29,8 +29,8 @@ export function folhaAdicionar() {
   // Com a IA ligada, o Colar mensagem e o Ler com IA (a foto) em cima das listas; o que a IA achou aparece em capas, como a busca
   const comIA = iaOn() && !semChave && !busca;
   /* O Escrever à mão, ao lado dos dois da IA, embaixo do que a busca achou e quando falta a conta */
-  const aMao = html`<button class="btn out" data-a="add-mao">${ic('nota', 'ic-s')}Escrever à mão</button>`;
-  const botoesIA = comIA ? html`<div class="acoes add-ia tres"><button class="btn out" data-a="add-colar" ?disabled=${a.lendo}>${ic('clipboard-paste', 'ic-s')}Colar mensagem</button><button class="btn out" data-a="add-ler" ?disabled=${a.lendo}>${ic('scan-text', 'ic-s')}Ler com IA</button>${aMao}</div><input type="file" id="add-ler-foto" accept="image/*" hidden>` : html`<div class="acoes add-ia">${aMao}</div>`;
+  const aMao = html`<button class="btn out" data-a="add-mao">${ic('pencil', 'ic-s')}Escrever à mão</button>`;
+  const botoesIA = comIA ? html`<div class="acoes add-ia tres"><button class="btn out" data-a="add-colar" ?disabled=${a.lendo}>${ic('clipboard-paste', 'ic-s')}Colar mensagem</button><button class="btn out" data-a="add-ler" ?disabled=${a.lendo}>${ic('sparkles', 'ic-s')}Ler com IA</button>${aMao}</div><input type="file" id="add-ler-foto" accept="image/*" hidden>` : html`<div class="acoes add-ia">${aMao}</div>`;
   const faltaJogo = a.tipo === 'jogo' || (!a.tipo && !l.some(ehTV));
   // Sem a chave do TMDB e a conta do IGDB, em Tudo só os livros têm de onde vir
   const soLivro = a.tipo === 'livro' || (l.length === 1 && l[0] === 'livro') || (!a.tipo && l.includes('livro') && !l.some(k => k !== 'livro' && temFonte(k)));
@@ -53,7 +53,7 @@ export function folhaAdicionar() {
     // (a câmera do celular abre do mesmo jeito) ou o número. Sem o texto da câmera
     const aoVivo = camPode();
     res = html`${botoesIA}
-        <div class="acoes add-cod${aoVivo ? ' dois' : ''}">${aoVivo ? html`<button class="btn out" data-a="add-foto">${ic('image', 'ic-s')}Foto do código</button><button class="btn pri" data-a="add-codigo">${ic('camera', 'ic-s')}Ler código de barras</button>` : html`<button class="btn pri" data-a="add-foto">${ic('camera', 'ic-s')}Foto do código</button>`}</div>
+        <div class="acoes add-cod${aoVivo ? ' dois' : ''}">${aoVivo ? html`<button class="btn out" data-a="add-foto">${ic('image', 'ic-s')}Foto do código</button><button class="btn pri" data-a="add-codigo">${ic('scan-barcode', 'ic-s')}Ler código de barras</button>` : html`<button class="btn pri" data-a="add-foto">${ic('camera', 'ic-s')}Foto do código</button>`}</div>
         <input type="file" id="cod-foto" accept="image/*" capture="environment" hidden>
         <p class="credito">Dados do ${site('https://books.google.com', 'Google Books')}, da ${site('https://brasilapi.com.br', 'BrasilAPI')} e da ${site('https://openlibrary.org', 'Open Library')}.</p>`;
   } else {
@@ -75,7 +75,7 @@ export function folhaAdicionar() {
 export function folhaColar() {
   return { titulo: 'Colar mensagem', icone: 'clipboard-paste', corpo: html`<p class="lead">Cole uma mensagem com filmes, séries, jogos ou livros. A IA acha os títulos.</p>
       <textarea id="add-colar-txt" class="inp" rows="7" placeholder="Cole aqui a mensagem" aria-label="Mensagem" .value=${valorVivo(S.add.colar || '')}></textarea>`,
-    pe: html`<button class="btn pri" data-a="add-colar-ler">${ic('scan-text', 'ic-s')}Ler com IA</button>` };
+    pe: html`<button class="btn pri" data-a="add-colar-ler">${ic('sparkles', 'ic-s')}Ler com IA</button>` };
 }
 export async function lerComIA(corpo, de) {
   const a = S.add;

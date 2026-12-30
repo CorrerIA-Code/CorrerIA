@@ -21,9 +21,9 @@ export function memoriaIaDe(x) {
 
 export const memoriaIaStyles = `
   .mem-ia .mem-campo { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-  .mem-ia .mem-campo .label { display: flex; align-items: center; gap: 8px; }
+  .mem-ia .mem-campo .flabel { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--rv-text-2); }
   .mem-ia textarea { width: 100%; box-sizing: border-box; height: auto; min-height: 50px; max-height: 40vh; field-sizing: content; resize: vertical; padding: 12px 14px; border-radius: 12px;
-    border: 1px solid var(--rv-field-line); background: var(--rv-surface-2); color: var(--rv-text); font: inherit; }
+    border: 1.5px solid var(--rv-field-line); background: var(--rv-bg); color: var(--rv-text); font: inherit; }
   .mem-ia textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mem-ia textarea:focus { outline: none; border-color: var(--rv-accent); }
   .mem-ia .ai-actions { margin-top: 18px; padding-top: 0; }
@@ -33,6 +33,7 @@ export const memoriaIaStyles = `
   .mem-ia .mem-lista li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--rv-line); }
   .mem-ia .mem-lista li:first-child { border-top: 0; padding-top: 0; }
   .mem-ia .mem-lista li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+  .mem-ia .mem-lista b { font-weight: 600; }
   .mem-ia .mem-lista small { color: var(--rv-muted); font-size: 13px; }
   /* PADROES.md, «Apagar sempre em vermelho»: o contorno e a lixeira vermelhos */
   .mem-ia .mem-del { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 12px;
@@ -83,7 +84,7 @@ export const MemoriaIaMixin = (Base) =>
       return html`<div class="panel mem-ia" id="memoria-ia">
         ${this._secHead("sparkles", "Memória da IA", MEMORIA_IA_LEAD)}
         <div class="mem-campo">
-          <label class="label" for="mem-ia-texto">${icon("star", "lbl-ic")}O que lembrar</label>
+          <label class="flabel" for="mem-ia-texto">${icon("pencil", "lbl-ic")}O que lembrar</label>
           <textarea id="mem-ia-texto" rows="1" maxlength="240" placeholder="O café é sempre o da marca azul" aria-label="O que lembrar"></textarea>
         </div>
         <div class="ai-actions"><button class="btn nova" id="mem-ia-salvar" @click=${() => this._memoriaIaAdd()}>${icon("plus")}Adicionar na memória</button></div>

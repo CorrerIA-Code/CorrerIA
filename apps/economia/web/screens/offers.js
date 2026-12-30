@@ -15,7 +15,8 @@ import { aplicaCor, corAtual, corDaPaleta, salvarUI } from "../core/theme.js";
 import { dataAno, dataBR, diasAte, hojeSP, km, linkOferta, norm, pct, validade } from "../helpers/format.js";
 import { SEM_ONLINE, escondida, idOf, nuncaProduto, palavraDe, tiraNunca } from "../helpers/offers.js";
 import { ICO_ABRIR, abreLink, medidaTxt, porUn } from "../helpers/price-math.js";
-import { desenhar, emTexto, html, juntar, keyedRow, keyedRows, live, nothing, pedacos, svg, valorVivo } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, emTexto, html, juntar, keyedRow, keyedRows, live, nothing, pedacos, valorVivo } from "../shared/lit.js";
 import { blocoPrecoBom } from "./ai-settings.js";
 import { linhaGratis } from "./benefits.js";
 import { avaliaOferta } from "./chat.js";
@@ -50,10 +51,10 @@ export function pintaOfertasTela(){
   var sp = semPrecos(CAT);
   $('semPrecos').hidden = !sp.length;
   desenhar(sp.length ? html`<details class="rot-aviso" ?open=${live(false)}><summary><svg
-    class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span
+    class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
     class="ra-t">Sem preços</span><span
     class="ra-n num">${sp.length}${sp.length === 1 ? ' loja' : ' lojas'}</span><svg
-    class="ra-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary
+    class="ra-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary
     ><ul class="rot-aviso-lista">${
     sp.map(function(l){ return html`<li>${G[l.rede].nome}</li>`; })}</ul
     ><div class="i-botoes rot-aviso-acoes"><button
@@ -150,9 +151,9 @@ $('filters').addEventListener('click', function(ev){
 function soLista(on){ ui.ofSoLista = on || undefined; salvarUI(); setMenuAberto(null); marcaFiltro(); pintaDeals(); }
 $('filters').addEventListener('change', function(ev){ if (ev.target.id === 'ofSoLista') soLista(ev.target.checked); });
 // O Ordenar por. O Para você é a ordem de sempre (o que está na lista, os interesses, o desconto)
-var OF_ORDENS = [['voce', 'Para você', svg`<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.9z"/>`],
-  ['desconto', 'Maior desconto', svg`<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>`],
-  ['preco', 'Menor preço', svg`<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>`]];
+var OF_ORDENS = [['voce', 'Para você', desenhoSvg(icons.STAR)],
+  ['desconto', 'Maior desconto', desenhoSvg(icons.PERCENT)],
+  ['preco', 'Menor preço', desenhoSvg(icons.ARROW_DOWN)]];
 function ofOrdem(){ return OF_ORDENS.filter(function(x){ return x[0] === ui.ofOrdem; })[0] || OF_ORDENS[0]; }
 function ordenaOf(l){
   var k = ofOrdem()[0], n = k === 'voce' ? nota : k === 'desconto' ? pct : function(o){ return -o.preco_oferta; };
@@ -221,7 +222,7 @@ export function pintaDeals(){
 }
 export var OCULTAS_ABERTO = false, VENCIDOS_ABERTO = false, OF_ACOES = {};
 export function setVENCIDOS_ABERTO(v) { return (VENCIDOS_ABERTO = v); }  // abertas só até sair do app
-export var IC_ACOES = html`<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="11" cy="18" r="2" fill="var(--surface)"/></svg>`;  // o das Ações, no item do Agora e na oferta
+export var IC_ACOES = html`<svg class="det-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SLIDERS_HORIZONTAL)}</svg>`;  // o das Ações, no item do Agora e na oferta
 // As Ações da oferta e da loja: um botão que mostra o resto embaixo (no item do Agora, a linha que dobra)
 export function botaoAcoes(cls, id, aberta){
   return html`<button type="button" class="ghost big ic-btn ${cls} abre-acoes" data-acoes="${id}" aria-expanded="${!!aberta}">${IC_ACOES}Ações</button>`;
@@ -248,12 +249,12 @@ function linhaOferta(o, oc){
       ? html`<button type="button" class="ghost big ic-btn d-btn" data-act="perfil">Ajustar no perfil</button>`
       : html`<button type="button" class="ghost big ic-btn d-btn" data-act="mostrar" data-id="${id}" data-tag=${oc.tag || nothing} data-termo=${oc.termo || nothing}>Mostrar de novo</button>`;
   } else {
-    acao = pedacos([abreLink(linkOferta(o), 'ghost big ic-btn d-btn d-abrir', html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Abrir na loja`), botaoAcoes('d-btn', id, OF_ACOES[id])]);
+    acao = pedacos([abreLink(linkOferta(o), 'ghost big ic-btn d-btn d-abrir', html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EXTERNAL_LINK)}</svg>Abrir na loja`), botaoAcoes('d-btn', id, OF_ACOES[id])]);
     // O que não é ir à loja fica nas Ações, com o nome e o ícone das Ações do item do Agora; abrem embaixo
-    if (OF_ACOES[id]) resto = html`<button type="button" class="ghost big ic-btn d-btn" data-act="comparar" data-id="${id}" ?disabled=${COMPARANDO[id]}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>${COMPARANDO[id] ? (COMPARANDO[id] === 'fila' ? 'Na fila' : 'Comparando…') : 'Comparar preço'}</button>${
-      iaOn() ? html`<button type="button" class="ghost big ic-btn d-btn so-ia" data-act="avaliar" data-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Vale a pena?</button>` : ''}${
-      PB_ON ? html`<button type="button" class="ghost big ic-btn d-btn" data-act="precobom" data-id="${id}" ?disabled=${PB_PEDE[id]}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12.5l-8 8a1.5 1.5 0 0 1-2.1 0l-6.9-6.9V4h9.6l7.4 7.4a.8.8 0 0 1 0 1.1z"/><circle cx="8" cy="8" r="1.5"/></svg>Esse preço está bom?</button>` : ''}<button
-      type="button" class="ghost big ic-btn d-btn" data-act="menu" data-id="${id}" aria-expanded="${menuAberto === id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-3.3 4.4M6.5 6.6A13 13 0 0 0 2 12c1 2.5 5 7 10 7a9.7 9.7 0 0 0 4.5-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>Não mostrar</button>`;
+    if (OF_ACOES[id]) resto = html`<button type="button" class="ghost big ic-btn d-btn" data-act="comparar" data-id="${id}" ?disabled=${COMPARANDO[id]}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>${COMPARANDO[id] ? (COMPARANDO[id] === 'fila' ? 'Na fila' : 'Comparando…') : 'Comparar preço'}</button>${
+      iaOn() ? html`<button type="button" class="ghost big ic-btn d-btn so-ia" data-act="avaliar" data-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MESSAGE_SQUARE)}</svg>Vale a pena?</button>` : ''}${
+      PB_ON ? html`<button type="button" class="ghost big ic-btn d-btn" data-act="precobom" data-id="${id}" ?disabled=${PB_PEDE[id]}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>Esse preço está bom?</button>` : ''}<button
+      type="button" class="ghost big ic-btn d-btn" data-act="menu" data-id="${id}" aria-expanded="${menuAberto === id}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EYE_OFF)}</svg>Não mostrar</button>`;
   }
   var menu = '';
   if (!oc && menuAberto === id && termoAberto === id){
@@ -332,7 +333,7 @@ function comparar(id){
 // Abrir na loja. E, primeiro, desde quando o site existe, que não pede chave: sem a do SerpApi, só ele
 export var RECLAME_ON = false, RA = null, RA_COR = {ra1000:'selo', great:'selo', good:'selo', bad:'warn', not_recommended:'warn', suspended:'warn'};
 export function setRECLAME_ON(v) { return (RECLAME_ON = v); }
-var ICO_ESCUDO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`;
+var ICO_ESCUDO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHIELD_CHECK)}</svg>`;
 function reclameOn(){ return INTEG && INTEG.serpapi ? !!INTEG.serpapi.tem_chave : RECLAME_ON; }  // a chave que entrou ou saiu agora já vale
 function abreReclame(id, loja){
   var c = COMP[id] || {}, p = arr(c.precos).filter(function(x){ return x.loja === loja; })[0], o = ofertasDaAba().filter(function(x){ return idOf(x) === id; })[0];
@@ -364,7 +365,7 @@ function pedeReclame(){  // o que ainda falta (no Tentar de novo, só o que não
   if (a.nota) pede('dado', 'api/reclame-aqui', 'Não consegui ler o Reclame Aqui. Tente de novo.');
   pintaReclame();
 }
-function raAnda(t){ return html`<p class="hint marca-anda" role="status"><svg class="marca-gira" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>${t}</span></p>`; }
+function raAnda(t){ return html`<p class="hint marca-anda" role="status"><svg class="marca-gira" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>${t}</span></p>`; }
 function siteDaLoja(s){
   if (!s) return raAnda('Vendo desde quando o site existe…');
   if (s.msg) return html`<p class="hint err" role="alert">${s.msg}</p>`;

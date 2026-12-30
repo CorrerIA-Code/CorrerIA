@@ -48,7 +48,7 @@ export function ytEl() {
     el.id = 'yt';
     el.setAttribute('aria-label', 'YouTube');
     desenhar(html`<div class="yt-cab"></div><div class="yt-tela" hidden><div class="yt-erro" hidden></div></div>
-        <div class="yt-escolha"></div><button type="button" class="yt-voltar" data-a="yt-amplo" aria-label="Voltar" title="Voltar">${ic('voltar', 'ic-s')}<span>Voltar</span></button>`, el);
+        <div class="yt-escolha"></div><button type="button" class="yt-voltar" data-a="yt-amplo" aria-label="Voltar" title="Voltar">${ic('back', 'ic-s')}<span>Voltar</span></button>`, el);
     el.addEventListener('mousemove', ytVoltarMostra, { passive: true });
     document.body.insertBefore(el, $('#app'));
   }

@@ -489,7 +489,7 @@ export function setAGORA_VISTOS(v) { return (AGORA_VISTOS = v); }
 /* Os cartões de cada aba do Relatório, o calc.REL_CARTOES: os números (o Resumo), cada gráfico e cada lista. As três abas numa lista só
    (relatorio_ordem, relatorio_ocultos); a janela mostra e muda os da aba aberta, e a página e o PDF, feitos no servidor, seguem a mesma ordem */
 const REL_CARTOES = {
-  patrimonio: [['p_resumo', 'layers', 'Resumo'], ['dinheiro', 'trend', 'Seu dinheiro'], ['bens', 'sofa', 'Bens'], ['terceiros', 'user', 'De terceiros'], ['bancos', 'bank', 'Por banco']],
+  patrimonio: [['p_resumo', 'layers', 'Resumo'], ['dinheiro', 'trend', 'Seu dinheiro'], ['bens', 'car', 'Bens'], ['terceiros', 'user', 'De terceiros'], ['bancos', 'bank', 'Por banco']],
   graficos: [['g_resumo', 'layers', 'Resumo'], ...GRAF_CARTOES.filter(([id]) => !['resumo', 'cotas', 'uso_ia'].includes(id)), ['imposto', 'receipt', 'Imposto de renda'], ['apontamento', 'clock', 'Apontamento de horas']],
   ob: [['o_resumo', 'layers', 'Resumo'], ['beneficios', 'gift', 'Benefícios'], ['milhas', 'plane', 'Milhas'], ['metas', 'trend', 'Para ganhar mais'], ['pos', 'percent', 'Pós-fixado'],
     ['pre', 'calendar', 'Prefixado'], ['ipca', 'trend', 'IPCA+'], ['promos', 'percent', 'Assinaturas em promoção'], ['dicas', 'wallet', 'Dicas de economia']],
@@ -498,7 +498,7 @@ export const REL_IDS = Object.values(REL_CARTOES).flat().map(c => c[0]);
 function ordRel() {
   const R = { patrimonio: REL, graficos: REL_GR, ob: REL_OB }[relAba()], meus = REL_CARTOES[relAba()];
   // o cartão dos bens com o nome que ele tem no relatório
-  const cartoes = R.escolhas && R.escolhas.imoveis ? meus.map(c => (c[0] === 'bens' ? ['bens', 'sofa', 'Bens e imóveis'] : c)) : meus;
+  const cartoes = R.escolhas && R.escolhas.imoveis ? meus.map(c => (c[0] === 'bens' ? ['bens', 'car', 'Bens e imóveis'] : c)) : meus;
   return { cartoes, ids: REL_IDS, meus: meus.map(c => c[0]), vistos: cartoesRel(R), ordem: 'relatorio_ordem', ocultos: 'relatorio_ocultos',
     nota: 'A ordem desta aba e quais cartões aparecem, na tela e no PDF, para todos da casa.' };
 }
@@ -541,7 +541,7 @@ export function abrirOrdemGraficos(q = 'graficos') {
         vistos.length > 1 ? html`<button type="button" class="icbtn grip" data-arrasta="graf" tabindex="-1" aria-label="Arrastar ${nome}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>` : ''}<button
         type="button" class="sw${off ? '' : ' on'}" data-a="graf-mostrar" data-v="${id}" data-q="${q}" role="switch" aria-checked="${!off}" aria-label="Mostrar ${nome}"></button></li>`;
     }));
-    return { titulo: 'Ordem dos cartões', icone: 'grip-vertical',
+    return { titulo: 'Ordem dos cartões', icone: 'sliders-horizontal',
       corpo: html`<p class="da-intro ord-nota">${cfg.nota}</p><ol class="ord-lista" data-q="${q}">${linhas}</ol>`,
       pe: html`<button type="button" class="btn out ord-voltar" data-a="graf-ordem-voltar" data-q="${q}" ?disabled=${ordem.filter(id => cfg.meus.includes(id)).join() === cfg.meus.join()}>${ic('rotate-ccw')}Voltar à ordem de sempre</button>` };
   });

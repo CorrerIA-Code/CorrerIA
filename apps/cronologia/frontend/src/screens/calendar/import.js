@@ -259,7 +259,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
         <span class="flabel">Trazer de mensagem ou foto</span>
         <div class="imp-tiles">
           ${tile("text", "clipboard-paste", "Colar mensagem")}
-          ${tile("photos", "images", "Escolher fotos ou PDF", !ai.images)}
+          ${tile("photos", "image", "Escolher fotos ou PDF", !ai.images)}
           ${tile("scan", "scan-text", "Digitalizar com\u00a0IA", !ai.images, camOk ? "" : "Precisa de endereço seguro")}
         </div>
       </div>
@@ -332,7 +332,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
                 ${dateField(it.date, (v) => this._setItem(i, { date: v }), { label: "Data", cls: "sm", weekStart: this._app("week_start", 1) })}
                 ${it.start
                   ? html`<span class="rv-times">${timeField(it.start, (v) => this._setItem(i, { start: v }), { label: "Começa", cls: "sm" })}<span>–</span>${timeField(it.end, (v) => this._setItem(i, { end: v }), { label: "Termina", cls: "sm" })}</span>`
-                  : html`<button class="pick ghost" @click=${() => this._setItem(i, { start: "09:00", end: "10:00" })}>${icon("clock")}<span>Dia todo</span></button>`}
+                  : html`<button class="pick ghost" @click=${() => this._setItem(i, { start: "09:00", end: "10:00" })}>${icon("sun")}<span>Dia todo</span></button>`}
               </div>
               <p class="rv-meta">${cap(dayLabel(fromYmd(it.date), now))}${it.end_date ? ` até ${dateShort(fromYmd(it.end_date), now)}` : ""}${it.location ? ` · ${it.location}` : ""}${it.repeat || it.rrule ? ` · ${it.rrule ? rruleLabel(it.rrule) : REPEATS.find((r) => r.id === it.repeat.toUpperCase()).label}` : ""}${it.la ? " · já está no calendário" : ""}</p>
               ${it.erro ? html`<div class="imp-error">${icon("circle-alert")}<span>${it.erro}</span></div>` : nothing}
@@ -368,7 +368,7 @@ export const ImportScreen = (Base) => class extends SpeakBase(Base) {
           <span class="imp-ic">${icon("message-square-text")}</span><span class="imp-tx"><b>Colar mensagem</b><small>WhatsApp, e-mail, convite</small></span>${icon("chevron-right")}
         </button>
         <button class="imp-opt" ?disabled=${!ai.images} @click=${() => this._pickFiles("photos")}>
-          <span class="imp-ic">${icon("images")}</span><span class="imp-tx"><b>Escolher fotos ou PDF</b><small>Prints, fotos da galeria ou um PDF</small></span>${icon("chevron-right")}
+          <span class="imp-ic">${icon("image")}</span><span class="imp-tx"><b>Escolher fotos ou PDF</b><small>Prints, fotos da galeria ou um PDF</small></span>${icon("chevron-right")}
         </button>
         <button class="imp-opt" ?disabled=${!ai.images} @click=${() => this._openCamera()}>
           <span class="imp-ic">${icon("scan-text")}</span><span class="imp-tx"><b>Digitalizar com IA</b><small>${this._camOk() ? "Fotografe um convite ou cartão de consulta" : "Precisa de endereço seguro"}</small></span>${icon("chevron-right")}

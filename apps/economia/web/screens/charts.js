@@ -8,7 +8,8 @@ import { CARTOES, KEY, MODO, PAGINA, estado, gravarLocal, ui } from "../core/sta
 import { hojeSP } from "../helpers/format.js";
 import { cartoesGraf, moverGrafico, ordemGraficos } from "../shared/card-order.js";
 import { aoPegarAlca, levarLinha, linhasIrmas } from "../shared/drag-rows.js";
-import { desenhar, emTexto, html, live, pedacos, pronto, svg } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, emTexto, html, live, pedacos, pronto } from "../shared/lit.js";
 import { carregaBackups, carregaVersoes } from "./backups.js";
 import { carregaComb, respostaJson, semResposta, semRespostaTxt, setCOMB_ERRO } from "./fuel.js";
 import { INTEG, carregaShopee, cotasGraficoHtml, hasQuotas } from "./integrations.js";
@@ -19,13 +20,13 @@ import { carregaDiretas } from "./settings-options.js";
 // das mesmas funções) e manda o SVG pronto. Abrir de novo não pisca: o que está à vista fica, apagado depois de 150 ms (aria-busy), até chegar o
 // novo; o «Carregando» só aparece na primeira vez.
 export var GR = null, GR_LENDO = false, GR_T = null;
-var IC_GR = {cesta:svg`<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>`, seta:svg`<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>`,
-  porco:svg`<path d="M19 9c1.5.5 2 2 2 3.5h-2a7 7 0 0 1-2.5 3.5V19h-3v-2h-3v2h-3v-3A6 6 0 0 1 5 9a6 6 0 0 1 6-3h3l3-2v3.5z"/>`,
-  repor:svg`<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>`,
-  subindo:svg`<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M19 9l-5 5-4-4-3 3"/>`,
-  bomba:svg`<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6"/><path d="M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3"/>`,
-  lista:svg`<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>`,
-  resumo:svg`<path d="M21 12c.55 0 1-.45.95-1A10 10 0 0 0 13 2.05c-.55-.05-1 .4-1 .95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>`};
+var IC_GR = {cesta:desenhoSvg(icons.SHOPPING_BAG), seta:desenhoSvg(icons.TRENDING_UP),
+  porco:desenhoSvg(icons.PIGGY_BANK),
+  repor:desenhoSvg(icons.REPEAT),
+  subindo:desenhoSvg(icons.CHART_LINE),
+  bomba:desenhoSvg(icons.FUEL),
+  lista:desenhoSvg(icons.LIST),
+  resumo:desenhoSvg(icons.CHART_PIE)};
 export function icGr(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_GR[k] || IC_GR.lista}</svg>`; }
 export function carregaGraficos(){
   if (MODO !== 'addon'){ GR = GR || {em:hojeSP(), resumo:[], blocos:[], itens:[]}; pintaGraficos(); return; }
@@ -99,9 +100,9 @@ export function pintaGraficos(){
    escondidos ficam no config.json (<tela>_ordem, <tela>_ocultos), os mesmos em todo aparelho, gravados pelo api/graficos/ordem. As
    contas são as do graficos.py (cartoes_graficos, ordem_graficos, cartoes_a_mostrar, ordem_para_guardar). */
 var IC_ORD = {
-  grip:svg`<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>`,
-  sliders:svg`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`,
-  volta:svg`<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>`};
+  grip:desenhoSvg(icons.GRIP_VERTICAL),
+  sliders:desenhoSvg(icons.SLIDERS_HORIZONTAL),
+  volta:desenhoSvg(icons.ROTATE_CCW)};
 export var TUDO_ESCONDIDO = html`<p class="hint ordem-vazio">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`;
 export function botaoOrdem(id, tela){ return html`<button type="button" class="ordem-fim" id="${id}" data-ordem="${tela}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>Ordem dos cartões</button>`; }
 // os ids guardados que existem, sem repetir (um desconhecido sai)
@@ -156,7 +157,7 @@ function abreOrdem(tela){
   });
   JN.ordem = true;
   corpoJanela(ordemCorpo());
-  desenhar(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.grip}</svg>`, $('jnIc'));
+  desenhar(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>`, $('jnIc'));
 }
 function guardaOrdem(k, v){ var muda = {}; muda[ORD_TELA + k] = v; mudaOrdem(muda); }
 function mostraCartao(id, on){

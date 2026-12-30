@@ -189,7 +189,7 @@ function blocoQuadro(e) {
         ${ls.length ? html`<p class="lead qd-vis">${vis} de ${ls.length} à vista${troca ? ` · ${tempoTxt(seg)}` : ''}</p>` : ''}
         ${html`<div class="qd-bloco-corpo">${troca ? html`<div class="campo">${tituloLinha('clock', 'Trocar a cada')}
           <div class="chips-tempo tres" role="radiogroup" aria-label="${nome}: trocar a cada">${Q.tempos.map(t => html`<button role="radio" aria-checked="${!outro && seg === t}" class="chip${!outro && seg === t ? ' on' : ''}" data-a="qd-tempo" data-b="${b}" data-v="${t}">${ic('clock', 'ic-s')}${tempoTxt(t)}</button>`)}
-            <button role="radio" aria-checked="${outro}" class="chip${outro ? ' on' : ''}" data-a="qd-tempo-outro" data-b="${b}">${ic('nova', 'ic-s')}Outro</button></div>
+            <button role="radio" aria-checked="${outro}" class="chip${outro ? ' on' : ''}" data-a="qd-tempo-outro" data-b="${b}">${ic('pencil', 'ic-s')}Outro</button></div>
           ${outro ? html`<div class="ch-ed-nova qd-outro"><input id="qd-outro-${b}" class="inp" type="text" inputmode="numeric" data-digitos maxlength="4" autocomplete="off" aria-label="Segundos" placeholder="Segundos" .value=${valorVivo(digitado(`qd-outro-${b}`, Q.tempos.includes(seg) ? '' : seg))}>
             <button class="btn pri" data-a="qd-tempo-salvar" data-b="${b}">${ic('check', 'ic-s')}Salvar</button></div><span class="dica">Em segundos, de 5 a 3600.</span>` : ''}</div>` : ''}
         ${keyedRows(ls.map(l => keyedRow(l.id, linhaQuadro(l, n, Q.listas.indexOf(l), true, ls.length)))) || html`<p class="vazio">Nenhum quadro aqui.</p>`}</div>`}</section>`;

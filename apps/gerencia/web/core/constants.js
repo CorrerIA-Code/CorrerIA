@@ -5,7 +5,7 @@ import { S } from "./state.js";
 
 export const DEMO = !!window.GERENCIA_DEMO;
 export const noCelular = () => typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
-export const VERSAO = '1.249.2';
+export const VERSAO = '1.249.3';
 
 // ordem para sugerir cor a um banco novo
 export const CORES_BANCO = ['#62B5FF', '#B99BFF', '#4ED3A6', '#FFA23E', '#FF77A9', '#F2C14E', '#FF8A65', '#3CCBDA', '#FF5A4F', '#8F9BFF', '#8BD45F', '#B5B9C2'];
@@ -24,7 +24,7 @@ export const hexDoDia = d => PALETA.find(c => c.id === corDoDia(d)).fill;
 export const SEG_IC = { investido: 'wallet', gasto: 'card', plano: 'repeat', mes: 'calendar-days', ano: 'calendar', nunca: 'x', milhas: 'plane', trechos: 'plane',
   contagem: 'list-checks', saldo: 'wallet', vantagem: 'gift', BRL: 'wallet', USD: 'wallet', 6: 'calendar', 12: 'calendar', 24: 'calendar' };
 export const TIPO_IC = { cdb: 'bank', lci: 'bank', tesouro: 'bank', poupanca: 'wallet', caixinha: 'package', fundo: 'layers', acoes: 'trend', fii: 'home', ouro: 'zap',
-  dinheiro: 'wallet', bens: 'sofa', previdencia: 'clock', outro: 'dots' };
+  dinheiro: 'wallet', bens: 'car', previdencia: 'clock', outro: 'dots' };
 // Os tipos com código na bolsa e cotação (o KINDS do stock_quotes.py)
 export const PAPER_KINDS = ['acoes', 'fii'];
 export const TIPOS = [

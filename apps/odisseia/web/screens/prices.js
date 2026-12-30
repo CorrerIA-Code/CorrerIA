@@ -65,13 +65,13 @@ function blocoLoja(x) {
   if (S.e.ajustes[k] && x.conectada && LOJA_FORM[x.id].colada) {
     h = juntar(h, html`<div class="sub-box"><p class="status${x.atualizando ? ' manual' : ''}" role="status">${x.atualizando || !x.em ? 'Lendo a lista…' : `${plural(x.jogos, 'jogo', 'jogos')}, da lista colada ${quandoNov(x.em)}.`}</p>
         ${S.lojaColar === x.id ? formLoja(x) : html`<p class="lead">Comprou um jogo na ${x.nome}? Cole a lista de novo.</p>
-        <div class="acoes dois"><button class="btn perigo" data-a="loja-sair" data-v="${x.id}">${ic('trash', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-colar" data-v="${x.id}">${ic('refresh', 'ic-s')}Colar de novo</button></div>`}</div>`);
+        <div class="acoes dois"><button class="btn perigo" data-a="loja-sair" data-v="${x.id}">${ic('unlink', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-colar" data-v="${x.id}">${ic('refresh', 'ic-s')}Colar de novo</button></div>`}</div>`);
   } else if (S.e.ajustes[k]) {
     const st = x.atualizando ? `Lendo a biblioteca da ${x.nome}…` : x.erro ? x.erro
       : x.em ? `${plural(x.jogos, 'jogo', 'jogos')}${x.desejos ? ` e ${x.desejos} na lista de desejos` : ''}, lidos ${quandoNov(x.em)}.` : 'Lendo a biblioteca…';
     h = juntar(h, html`<div class="sub-box">${x.conectada ? html`<p class="lead">Conectada como <b>${x.conta}</b>${x.fim ? ` · ${emTexto(x.fim)}` : ''}</p>
         <p class="status${x.atualizando ? ' manual' : x.erro ? ' erro' : ''}" role="status">${st}</p>
-        <div class="acoes dois"><button class="btn perigo" data-a="loja-sair" data-v="${x.id}">${ic('trash', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-atualizar" data-v="${x.id}" ?disabled=${x.atualizando}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
+        <div class="acoes dois"><button class="btn perigo" data-a="loja-sair" data-v="${x.id}">${ic('unlink', 'ic-s')}Desconectar</button><button class="btn out" data-a="loja-atualizar" data-v="${x.id}" ?disabled=${x.atualizando}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
       : pedacos([x.erro ? html`<p class="status erro" role="status">${x.erro}</p>` : '', formLoja(x)])}</div>`);
   }
   return html`<div class="loja" id="loja-${x.id}">${h}</div>`;

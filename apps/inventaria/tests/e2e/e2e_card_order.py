@@ -90,7 +90,7 @@ async def body(r, p):
     await r.open(pg, "#/graficos", ".mscreen.charts")
     await janela(pg)
     r.eq(await pg.evaluate("(h => [h.textContent.trim(), h.querySelector('.dlg-ic use').getAttribute('href')])(document.querySelector('dialog[open] .dlg-h h2'))"),
-         ["Ordem dos cartões", "#i-grip"], "o título com o ícone grip-vertical")
+         ["Ordem dos cartões", "#i-sliders"], "o título com o ícone do botão")
     r.eq((await pg.text_content("dialog[open] .ord-nota")).strip(), "A ordem dos Gráficos e quais cartões aparecem, para todos da casa.", "a frase do ResolvIA")
     r.eq(await pg.evaluate(LINHAS), CARTOES, "uma linha por cartão da tela, na ordem dela")
     linhas = await pg.evaluate("""[...document.querySelectorAll('dialog[open] .ord-linha')].map(l => {

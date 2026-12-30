@@ -171,7 +171,7 @@
 .fundo-op:first-child { border-top: 0; }
 
 /* o Apagar de uma frase da Memória da IA */
-.icbtn[data-a="mem-del"] { color: var(--danger); border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); }
+.icbtn[data-a="mem-del"] { width: 44px; height: 44px; border-radius: var(--r-ctl); color: var(--danger); border: 1.5px solid color-mix(in srgb, var(--danger) 55%, transparent); }
 
 /* o Filtros, uma linha que fecha, como o Agrupar por, e logo acima dele */
 .agrupar.filtros { margin-bottom: 0; }

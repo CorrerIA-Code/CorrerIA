@@ -1,6 +1,7 @@
 /* O que abre e fecha, e as abas que rolam. */
 import { foldButton } from "../shared/fold-title.js";
-import { acrescentar, html } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { acrescentar, desenhoSvg, html } from "../shared/lit.js";
 import { FECHADAS_KEY, fechadas } from "./title-icons.js";
 
 function chaveSecao(p){ var h = p.querySelector('h2'); return (h && h.id) || p.getAttribute('aria-labelledby') || ''; }
@@ -44,7 +45,7 @@ function pontasDasAbas(t){
   var w = t.parentElement;
   if (!w.classList.contains('abas-wrap')){
     w = document.createElement('div'); w.className = 'abas-wrap'; t.parentElement.insertBefore(w, t); w.appendChild(t);
-    acrescentar(html`<span class="abas-fim esq" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></span><span class="abas-fim dir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>`, w);
+    acrescentar(html`<span class="abas-fim esq" aria-hidden="true"><svg viewBox="0 0 24 24">${desenhoSvg(icons.CHEVRON_LEFT)}</svg></span><span class="abas-fim dir" aria-hidden="true"><svg viewBox="0 0 24 24">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></span>`, w);
     t.addEventListener('scroll', function(){ pontasDasAbas(t); });
     if (window.ResizeObserver){ var ro = new ResizeObserver(function(){ pontasDasAbas(t); }); ro.observe(t); Array.prototype.forEach.call(t.querySelectorAll('button'), function(b){ ro.observe(b); }); }
   }

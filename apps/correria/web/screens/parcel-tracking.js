@@ -70,7 +70,7 @@ export function trackingLines(x) {
    tela, sempre à vista */
 export function trackingHistory(x) {
   const R = x.rastreio, busy = (S.trackBusy || {})[x.id];
-  return html`<details class="uso-ult trk-hist" data-v="${x.id}" ?open=${live(!!(S.trackOpen || {})[x.id])}><summary>${ic('chev', 'ic-s')}${ic('map-pin', 'ic-s')}Histórico</summary>
+  return html`<details class="uso-ult trk-hist" data-v="${x.id}" ?open=${live(!!(S.trackOpen || {})[x.id])}><summary>${ic('chev', 'ic-s')}${ic('history', 'ic-s')}Histórico</summary>
       ${R.eventos.length ? html`<ul>${[...R.eventos].reverse().map(ev => html`<li><b>${ev.quando ? quandoG(ev.quando) : 'Sem a hora'}</b><span class="t">${ev.texto}${ev.onde ? ` · ${ev.onde}` : ''}</span></li>`)}</ul>`
     : html`<p class="vazio">Nenhuma movimentação.</p>`}
       ${x.grupo === 'chegou' ? '' : html`<button class="btn out op-testar" data-a="trk-refresh" data-v="${x.id}" ?disabled=${busy} aria-busy=${busy ? 'true' : nothing}>${ic('refresh', 'ic-s')}${busy ? 'Atualizando…' : 'Atualizar agora'}</button>`}

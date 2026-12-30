@@ -104,17 +104,17 @@ const edCab = (k, icone, titulo, fechada) => html`<button type="button" class="c
 function blocoPerguntas(e) {
   const ed = S.ch.editando;
   const F = edFechadas();
-  if (ed) return html`<div class="ch-ed">${dobrarTudoBt('.ch-ed-dobra', '.ch-ed')}${edCab('prontas', 'nova', `Perguntas prontas (${ed.lista.length})`, F.prontas)}
+  if (ed) return html`<div class="ch-ed">${dobrarTudoBt('.ch-ed-dobra', '.ch-ed')}${edCab('prontas', 'pencil', `Perguntas prontas (${ed.lista.length})`, F.prontas)}
         ${F.prontas ? '' : html`${ed.lista.map((q, i) => html`<div class="ch-ed-lin"><textarea id="ch-ed-q-${i}" class="ch-ed-txt" data-ed-i="${i}" rows="${Math.min(4, Math.max(1, Math.ceil(q.length / 32)))}" maxlength="120" enterkeyhint="done" data-size="off" aria-label="Mudar “${q}”" .value=${valorVivo(q)}></textarea><button class="ch-ed-x" data-a="ch-ed-tirar" data-v="${i}" aria-label="Tirar “${q}”" title="Tirar">${ic('x', 'ic-s')}</button></div>`)}
         <div class="ch-ed-nova"><input id="ch-ed-txt" class="inp" maxlength="120" placeholder="Nova pergunta" aria-label="Nova pergunta" enterkeyhint="done" .value=${valorVivo(ed.rascunho || '')}>
           <button class="btn nova" data-a="ch-ed-add">${ic('plus', 'ic-s')}Adicionar</button></div>`}
         ${((mais) => mais.length ? html`${edCab('mais', 'sparkles', `Mais perguntas (${mais.length})`, F.mais)}
           ${F.mais ? '' : mais.map(q => html`<button class="ch-ed-lin ch-ed-modelo" data-a="ch-ed-por" data-v="${q}" aria-label="Pôr “${q}”"><span>${q}</span><span class="ch-ed-mais-ic">${ic('plus', 'ic-s')}</span></button>`)}` : '')(
         perguntas(e).modelos.filter(q => !ed.lista.includes(q)))}
-        <div class="ch-ed-bts"><button class="btn out" data-a="ch-ed-padrao">${ic('refresh', 'ic-s')}Padrão</button><button class="btn pri" data-a="ch-ed-pronto">${ic('check', 'ic-s')}Pronto</button></div></div>`;
+        <div class="ch-ed-bts"><button class="btn out" data-a="ch-ed-padrao">${ic('rotate-ccw', 'ic-s')}Padrão</button><button class="btn pri" data-a="ch-ed-pronto">${ic('check', 'ic-s')}Pronto</button></div></div>`;
   const { lista } = perguntas(e);
   return html`${lista.length ? html`<div class="ch-sug">${lista.map(t => html`<button class="chip" data-a="ch-sug" data-v="${t}">${ic('sparkles', 'ic-s')}${t}</button>`)}</div>` : ''}
-      <button class="ch-ed-abrir" data-a="ch-ed-abrir">${ic('nova', 'ic-s')}Editar perguntas</button>`;
+      <button class="ch-ed-abrir" data-a="ch-ed-abrir">${ic('pencil', 'ic-s')}Editar perguntas</button>`;
 }
 // a casa nova. O passo certo é a IA, que sem ela ninguém responde; depois, o primeiro app
 const semNenhumaIA = e => !((e.ias || {}).lista || []).length && !(e.ia || {}).simulada;
@@ -209,11 +209,11 @@ export function conversa(e) {
   const menu = le && c.menu && !ouvindo ? html`<div class="ch-menu" role="menu">
         <button class="ch-op" role="menuitem" data-a="ch-camera">${ic('camera', 'ic-s')}Tirar foto</button>
         <button class="ch-op" role="menuitem" data-a="ch-galeria">${ic('image', 'ic-s')}Escolher fotos</button>
-        <button class="ch-op" role="menuitem" data-a="ch-anexar">${ic('arquivo', 'ic-s')}Escolher arquivo</button></div>` : '';
+        <button class="ch-op" role="menuitem" data-a="ch-anexar">${ic('file-text', 'ic-s')}Escolher arquivo</button></div>` : '';
   const temMsgs = !!(M && M.length) || c.enviando, aviso = pedacos([S.cheia ? '' : pedacos([linhaGoogle(e), linhasModelos(e)]), avisoDados(e)]);
   return html`<header class="cab"><div class="cab-l">${eyebrowApp()}<h1>${tituloTela('Conversa')}</h1></div>
         <div class="cab-bts">${lateral() ? '' : html`<button class="bt-icone aviso" data-a="conversas" data-novas-nome="Conversas" aria-label=${live(nomeNovas('Conversas'))} title="Conversas">${ic('conversas')}${novasB()}</button>
-          ${M && M.length ? html`<button class="bt-icone" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('nova')}</button>` : ''}`}
+          ${M && M.length ? html`<button class="bt-icone" data-a="ch-nova" aria-label="Nova conversa" title="Nova conversa">${ic('plus')}</button>` : ''}`}
           ${e.apps.length && rondasOn(e) && !lateral() ? html`<button class="bt-icone${c.rondas || c.ronda ? ' on' : ''}${nAtras(e) ? ' aviso' : ''}" data-a="rondas" aria-label="${nAtras(e) ? `Roteiros: ${nAtras(e)} ${nAtras(e) === 1 ? 'ronda atrasada' : 'rondas atrasadas'}` : 'Roteiros'}" title="Roteiros" aria-expanded="${c.rondas ? 'true' : 'false'}">${ic('ronda')}${nAtrasB(nAtras(e))}</button>` : ''}
           ${botaoProcurar(e)}${botaoCheia(e)}${botaoAdicionar(e)}${lateral() || S.cheia ? '' : html`<button class="bt-icone" data-a="mais" aria-label="Mais" title="Mais">${ic('mais')}</button>`}</div></header>
       ${temMsgs ? '' : pedacos([radioNotice(), pendentes(e), progConversa(e), aviso])}

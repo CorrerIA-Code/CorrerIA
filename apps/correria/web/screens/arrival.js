@@ -26,11 +26,11 @@ export function chegadaOpcoes() {
   if (FALTOU.cheg) return deNovo('cheg');
   if (!C) return html`<p class="vazio">Abrindo…</p>`;
   const linha = x => html`<li data-chegada="${x.id}"><span><b>${x.nome}</b><small>${x.onde} · ${x.quando}</small><small>Avisa ${juntarE(x.recebe)}</small><small class="cheg-agora${x.agora.tem ? '' : ' erro'}">${x.agora.texto}</small></span>
-      ${pode ? html`<button class="bt-icone" data-a="chegada-editar" data-v="${x.id}" aria-label="Editar a chegada de ${x.nome}" title="Editar">${ic('nova', 'ic-s')}</button>` : ''}</li>`;
+      ${pode ? html`<button class="bt-icone" data-a="chegada-editar" data-v="${x.id}" aria-label="Editar a chegada de ${x.nome}" title="Editar">${ic('pencil', 'ic-s')}</button>` : ''}</li>`;
   const sem = [...new Set(C.lista.filter(x => !x.agora.tem).map(x => x.nome))];
   return html`${C.lista.length ? html`<ul class="zips">${C.lista.map(linha)}</ul>` : html`<p class="vazio">Nenhuma chegada.</p>`}
       ${sem.length ? html`<p class="dica">${juntarE(sem)}: o CorrerIA não vê a localização. ${daCasa().ha ? 'Ligue-a no app do Home Assistant, no celular de cada um.' : noCel('Localização')}</p>` : ''}
-      <div class="dados-acoes${C.lista.length && pode ? ' dois' : ''}">${C.lista.length ? html`<button class="btn out" data-a="chegada-testar">${ic('bell', 'ic-s')}Testar no meu celular</button>` : ''}${pode ? html`<button class="btn nova" data-a="chegada-nova">${ic('plus', 'ic-s')}Nova chegada</button>` : ''}</div>`;
+      <div class="dados-acoes${C.lista.length && pode ? ' dois' : ''}">${C.lista.length ? html`<button class="btn out" data-a="chegada-testar">${ic('send', 'ic-s')}Testar no meu celular</button>` : ''}${pode ? html`<button class="btn nova" data-a="chegada-nova">${ic('plus', 'ic-s')}Nova chegada</button>` : ''}</div>`;
 }
 export function abrirChegada(x) {
   delete S.num['chg-ate'];

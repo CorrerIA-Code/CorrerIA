@@ -142,9 +142,9 @@ export function pintarMes(muda) {
 // os filtros: o período e o tipo (com mais de um ligado), em botões; no Relatório, o Mostrar itens ao lado do Baixar PDF
 function grFiltros(rel) {
   const g = S.gr, tipos = ligados(), aberto = filtrosAbertos('odisseia-filtros'), outro = g.periodo === 'outro', tipo = tipos.includes(g.tipo) ? g.tipo : '';
-  const ops = G_PERIODOS.map(([k, n]) => [k, n, ic('calendar', 'ic-s')]).concat([['outro', 'Outro', ic('nota', 'ic-s')]]);
+  const ops = G_PERIODOS.map(([k, n]) => [k, n, ic('calendar', 'ic-s')]).concat([['outro', 'Outro', ic('pencil', 'ic-s')]]);
   const grupos = [{ html: filtroGrupo('g-periodo', 'calendar', 'Período', ops, g.periodo, outro ? grDatas() : ''), ativo: outro ? datasTexto(g.de, g.ate) : G_PERIODOS.find(([k]) => k === g.periodo)[1] }];
-  if (tipos.length > 1) grupos.push({ html: filtroGrupo('g-tipo', 'film', 'Tipo', opsTipo(), tipo), ativo: tipo ? NOMES[tipo] : '' });
+  if (tipos.length > 1) grupos.push({ html: filtroGrupo('g-tipo', 'layers', 'Tipo', opsTipo(), tipo), ativo: tipo ? NOMES[tipo] : '' });
   const dobrar = html`<div class="dobrar-linha"><button type="button" class="dobrar-tudo" data-cabecas="#app .card > .rot" data-escopo="#app" hidden></button></div>`;
   // O Filtros dos Gráficos, com o Mostrar itens dentro, e só o Baixar PDF fora dele, sempre à vista
   if (rel) grupos.push({ html: html`<button type="button" class="btn out rel-sw" data-a="rel-itens" role="switch" aria-checked="${relItens()}"><span class="rel-sw-l">${ic('list', 'ic-s')}<span>Mostrar itens</span></span><span class="sw${relItens() ? ' on' : ''}" aria-hidden="true"></span></button>`, ativo: relItens() ? 'com os itens' : '' });
@@ -230,7 +230,7 @@ function grAba(onde) {
 export function folhaOrdem(f) {
   const onde = f.onde || 'graficos', rows = cartoesDe(onde), salvo = S.e.ajustes[ORDEM[onde].ordem] || [];
   const linhas = pedacos(rows.map(r => html`<li class="ord-linha${r.off ? ' off' : ''}" data-cartao="${r.id}"><span class="ord-ic" aria-hidden="true">${ic(r.icone)}</span><b class="ord-nome">${r.nome}</b>${rows.length > 1 ? html`<button type="button" class="icbtn grip" data-arrasta="gr" tabindex="-1" aria-label="Arrastar ${r.nome}" title="Arrastar para mudar a ordem">${ic('grip-vertical')}</button>` : ''}<button type="button" class="sw${r.off ? '' : ' on'}" data-a="gr-mostrar" data-v="${r.id}" role="switch" aria-checked="${!r.off}" aria-label="Mostrar ${r.nome}"></button></li>`));
-  return { titulo: 'Ordem dos cartões', icone: 'grip-vertical', corpo: html`<p class="lead ord-nota">${ORDEM[onde].texto}</p><ol class="ord-lista">${linhas}</ol>`,
+  return { titulo: 'Ordem dos cartões', icone: 'sliders-horizontal', corpo: html`<p class="lead ord-nota">${ORDEM[onde].texto}</p><ol class="ord-lista">${linhas}</ol>`,
     pe: html`<button type="button" class="btn out ord-voltar" data-a="gr-ordem-voltar" ?disabled=${!salvo.length}>${ic('rotate-ccw', 'ic-s')}Voltar à ordem de sempre</button>` };
 }
 export async function salvarGr(corpo) {

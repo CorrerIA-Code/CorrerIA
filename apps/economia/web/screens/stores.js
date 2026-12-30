@@ -14,7 +14,8 @@ import { salvarUI } from "../core/theme.js";
 import { corta, dataBR, km, norm } from "../helpers/format.js";
 import { marcaMkt, raioDe, setAcompanha } from "../helpers/offers.js";
 import { DESC_NOME, descChave, descDe, descNome, pctTxt } from "../helpers/price-math.js";
-import { desenhar, emTexto, html, juntar, keyedRow, keyedRows, live, pedacos, valorVivo } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, emTexto, html, juntar, keyedRow, keyedRows, live, pedacos, valorVivo } from "../shared/lit.js";
 import { temTudo } from "./ai-memory.js";
 import { BEN_LOTE, CLUBE_ABERTO, CLUBE_BUSCA, SVG_CLUBE, assinaturaHtml, beneficiosHtml, buscaBeneficios, clubeHtml, horarioDe, nomeLoja, setAMADOS } from "./benefits.js";
 import { escolhasHtml } from "./compare.js";
@@ -42,7 +43,7 @@ function instaDe(l){
 }
 function instaChip(l){
   var h = instaDe(l);
-  return h ? html`<a class="src map-a" href="https://www.instagram.com/${h}/" target="_blank" rel="noopener" aria-label="Abrir o Instagram de ${G[l.rede].nome}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@${h}</a>` : '';
+  return h ? html`<a class="src map-a" href="https://www.instagram.com/${h}/" target="_blank" rel="noopener" aria-label="Abrir o Instagram de ${G[l.rede].nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INSTAGRAM)}</svg>@${h}</a>` : '';
 }
 export function mktDe(nome){
   var n = norm(nome);
@@ -61,10 +62,10 @@ function siteDe(l){
 }
 function siteChip(l){ return chipSite(siteDe(l), G[l.rede].nome); }
 function chipSite(u, nome){
-  return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir o site de ${nome}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>${host(u)}</a>` : '';
+  return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir o site de ${nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GLOBE)}</svg>${host(u)}</a>` : '';
 }
 function botaoSite(l){
-  return html`<button type="button" class="ghost big ic-btn loja-btn" data-site="${l.rede}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>${siteDe(l) ? 'Trocar site' : 'Adicionar site'}</button>`;
+  return html`<button type="button" class="ghost big ic-btn loja-btn" data-site="${l.rede}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GLOBE)}</svg>${siteDe(l) ? 'Trocar site' : 'Adicionar site'}</button>`;
 }
 // botão Mapa: abre a loja no Google Maps (pelo lugar do Google, pelas coordenadas ou pelo endereço)
 function mapaUrl(l, nome){
@@ -76,7 +77,7 @@ function mapaUrl(l, nome){
 }
 function mapaChip(l, nome){
   var u = mapaUrl(l, nome);
-  return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir ${nome} no mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Mapa</a>`
+  return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir ${nome} no mapa"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MAP_PIN)}</svg>Mapa</a>`
     : '';  // Sem o «Sem localização» (ao lado do «0,6 km», confundia; o grupo das que não estão no mapa já diz)
 }
 var siteAberto = null, INAT_ABERTO = {};
@@ -265,7 +266,7 @@ var TESTANDO = null, FONTE_ABERTA = {}, LOJA_ACOES = {};
 function botaoTestar(l, cid){
   if (!/^(farmacias|mercados|petshops|online)$/.test(cid)) return '';
   return html`<button type="button" class="ghost big ic-btn loja-btn" data-testar="${l.rede}" data-cat="${cid}" ?disabled=${TESTANDO}><svg
-    viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>${TESTANDO === l.rede ? 'Testando…' : 'Testar agora'}</button>`;
+    viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${TESTANDO === l.rede ? 'Testando…' : 'Testar agora'}</button>`;
 }
 function botaoRemover(i){ return html`<button type="button" class="ghost big perigo loja-btn rm" data-loja="${i}">${IC_L.lixo}Tirar</button>`; }
 // Os botões da loja no padrão do app, juntos no fim da linha (dois por linha no celular): Sou do clube, Benefícios do clube, Testar agora e o site
@@ -287,8 +288,8 @@ function botoesLoja(c, l, cid, mi){
   return pedacos([bs.length ? html`<span class="loja-botoes" data-sc-grade>${bs}</span>` : '', aberta && resto.length ? html`<span class="loja-botoes" data-sc-grade>${resto}</span>` : '']);
 }
 // o Desconto da linha da loja; com um, «Desconto 5%»
-var SVG_PCT = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`;
-var SVG_CARTAO = html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>`;
+var SVG_PCT = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PERCENT)}</svg>`;
+var SVG_CARTAO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CREDIT_CARD)}</svg>`;
 var DESC_PCTS = [2, 3, 5, 10];
 // o desconto fixo que a casa já pôs nesta loja
 function findStoreDiscount(l){
@@ -407,7 +408,7 @@ function botaoEntrega(l){
   var e = l.entrega; if (!e || e.atende) return '';
   var sim = entregaSim(l.rede);
   return html`<button type="button" class="ghost big ic-btn loja-btn marca" data-entrega="${l.rede}" aria-pressed="${sim}" aria-label="${'Entrega no meu CEP: ' + G[l.rede].nome}">${
-    sim ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5.5-6"/></svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></svg>`}Entrega aqui</button>`;
+    sim ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Entrega aqui</button>`;
 }
 // A que não respondeu nas duas últimas buscas ou mais (o servidor conta: anota_mudas); os preços que aparecem são os de antes, cada um com o dia
 // dele

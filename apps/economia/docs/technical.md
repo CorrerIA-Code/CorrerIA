@@ -710,7 +710,7 @@ Com o app aberto, `confereCorDoDia` (a cada minuto, no `focus` e ao voltar a fic
 ## Mais › Sobre
 
 A mesma página dos outros apps (o `about.js` do CronologIA), em JavaScript puro na fonte da página: `PRODUTOS` (nome,
-repositório, ícone e a linha de cada app, na ordem), `IC_SOBRE` (ícones do Lucide escritos à mão), `marcaNome` (o "IA"
+repositório, ícone e a linha de cada app, na ordem), `IC_SOBRE` (os ícones, do `shared/icons/icon-set.js`), `marcaNome` (o "IA"
 do nome num `<span>`, sem espaço) e `linkFora` (`target="_blank" rel="noopener"`) montam `#mp-sobre` uma vez. "Este app"
 fica no `economia-ha`, com a versão lida do `#versaoTxt` (a do `config.yaml`, que o `tools/build_page.py` põe no lugar do `"__VERSAO__"`). É a última linha
 do menu de Mais e segue as regras das outras telas de Mais (acima).

@@ -90,7 +90,7 @@ export const tiposOn = () => [itensOn(), bensOn(), consOn()].filter(Boolean).len
 // é Consumíveis, e Cômodos vai para o Mais (o Agora continua com os cômodos): o tipo dos itens da casa é a tela Itens (#/itens, o Buscar só com
 // eles); Cômodos fica no Mais
 export const mainTab = () => (consOn() ? "cons" : itensOn() ? "itens" : bensOn() ? "bens" : "cons");
-export const TIPO = { itens: ["#/itens", "package", "Itens"], bens: ["#/bens", "home", "Bens"], cons: ["#/consumiveis", "drop", "Consumíveis"] };
+export const TIPO = { itens: ["#/itens", "package", "Itens"], bens: ["#/bens", "car", "Bens"], cons: ["#/consumiveis", "drop", "Consumíveis"] };
 export const eBusca = (n) => n === "search" || n === "itens"; // a tela Itens é o Buscar com os itens da casa
 export const correriaOn = () => S.settings.correria === true; // Mais > Configurações > Integrações > CorrerIA (desligado de início)
 export const visionOn = () => !!(S.apis && S.apis.vision);

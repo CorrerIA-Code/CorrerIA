@@ -202,7 +202,7 @@ export const CameraBase = (Base) =>
             ? html`<div class="cam-msg">
                 ${icon("camera")}
                 <p>${c.error}</p>
-                <button class="btn primary" @click=${() => this._cameraFallback()}>${icon("images")}Escolher foto</button>
+                <button class="btn primary" @click=${() => this._cameraFallback()}>${icon("image")}Escolher foto</button>
               </div>`
             : html`<div class="cam-frame"><i></i><i></i><i></i><i></i></div>
                 <p class="cam-hint">${c.status === "starting" ? "Abrindo a câmera…" : n ? `${plural(n, uma, varias)}. Fotografe outra ou toque em Pronto.` : dica}</p>`}

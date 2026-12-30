@@ -1,5 +1,5 @@
 """As medidas da skill padroes-tela: os nomes em maiúsculas espaçadas (o resumo do Caixa, o Fim do mês, as linhas do cartão do Caixa, as Horas) como
-se escrevem; o nome da opção das Configurações em 600 15px; nada passa da largura em 390 e 320 px. Dados inventados da prévia."""
+se escrevem; o nome da opção das Configurações em 600 16px; nada passa da largura em 390 e 320 px. Dados inventados da prévia."""
 import unittest
 
 from tests.screen_base import Tela, LARGURA
@@ -25,12 +25,12 @@ class TestPadroes1186(Tela):
         self.assertEqual(self.js(PAPEIS), [".cx-resumo span none normal 13px 400", ".fim-diz none normal 14px 500",
                                            ".cxv-k none normal 14px 500", ".hr-k none normal 14px 500"])
 
-    def test_o_nome_da_opcao_em_600_15px(self):
+    def test_o_nome_da_opcao_em_600_16px(self):
         self.abrir()
         self.ir_mais("config", "dados")
         b = self.js("[...document.querySelectorAll('#app .opts .ot b')].map(b => (s => s.fontSize + ' ' + s.fontWeight)(getComputedStyle(b)))")
         self.assertTrue(b, "há opções na aba")
-        self.assertEqual(set(b), {"15px 600"})
+        self.assertEqual(set(b), {"16px 600"})
 
     def test_nada_passa_da_largura_em_390_e_320(self):
         self.abrir()

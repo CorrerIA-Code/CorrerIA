@@ -52,7 +52,7 @@
 .ab-report + .ab-github { margin-top: 10px; }
 .ab-report .ic, .ab-github .ic { width: 19px; height: 19px; }
 .panel > h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font: 700 23px/1.1 var(--font-c); letter-spacing: 0.005em; }
-.panel > p.lead, .sec > p.lead { margin: 0 0 14px; color: var(--muted); max-width: 64ch; }
+.panel > p.lead, .sec > p.lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; max-width: 64ch; }
 /* dentro de uma seção, as linhas de opções não têm linha entre elas (o ícone de cada uma marca onde começa); as listas de dados
    (categorias, backups, versões, novidades) continuam com a linha fina entre as entradas, sem a do fim */
 .opts { list-style: none; margin: 0; padding: 0; }
@@ -71,14 +71,15 @@ summary .ot-ic { margin-right: 2px; } /* os recolhidos também: a seta e o ícon
 .opts .ot b { display: block; font-weight: 600; }
 .opts .ot > span { color: var(--muted); font-size: 14px; }
 .opts .oa { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; } /* uma lista com um nome comprido (Automático: …) não passa da linha */
-.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
 .status i { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
 .status.ok i { background: var(--ok); }
 .status.warn i { background: var(--warn); }
 .status.bad i { background: var(--danger); }
 .steps-box { margin-top: 14px; }
 .steps-box > b { display: block; }
-.steps { margin: 10px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 15px; display: grid; gap: 6px; }
+.steps { margin: 10px 0 0; padding-left: 20px; color: var(--ink-2); font-size: 14px; display: grid; gap: 6px; }
+.steps b { color: var(--ink); font-weight: 600; }
 /* Atalho no celular: o caminho com o Copiar ao lado */
 .atalho-f { margin-top: 14px; }
 /* o caminho na largura toda (inteiro também em 320 px), o Copiar embaixo */

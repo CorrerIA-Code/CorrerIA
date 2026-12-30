@@ -522,7 +522,7 @@ export const InkMixin = (Base) => class extends Base {
       ${pop === "foto"
         ? html`<div class="wpop" role="toolbar" aria-label="Foto">
             <button type="button" class="btn outline" @pointerdown=${keep} @mousedown=${keep} @click=${() => this._tirarFotoDaFolha()}>${icon("camera")}Tirar foto</button>
-            <button type="button" class="btn outline" @pointerdown=${keep} @mousedown=${keep} @click=${() => this._escolherFotoDaFolha()}>${icon("images")}Escolher foto</button>
+            <button type="button" class="btn outline" @pointerdown=${keep} @mousedown=${keep} @click=${() => this._escolherFotoDaFolha()}>${icon("image")}Escolher foto</button>
           </div>`
         : nothing}
       <div class="wtools">

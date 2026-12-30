@@ -31,7 +31,7 @@ function campoPeriodo() {
   const chip = (v, txt, icone) => html`<button role="radio" aria-checked="${R.periodo === v}" class="chip${R.periodo === v ? ' on' : ''}" data-a="rel-periodo" data-v="${v}">${ic(icone, 'ic-s')}${txt}</button>`;
   const lado = (v, txt) => html`<button type="button" class="chip" id="rel-${v}" data-a="rel-dia" data-v="${v}" aria-expanded="${!!R.cal && R.cal.lado === v}">${ic('calendar', 'ic-s')}${txt} ${diaBR(R[v])}</button>`;
   return html`<div class="campo">${tituloLinha('calendar', 'Período')}
-        <div class="chips-tempo rel-per" id="rel-periodo" role="radiogroup" aria-label="Período">${REL_PERIODOS.map(([v, txt]) => chip(v, txt, 'calendar'))}${chip('outro', 'Outro', 'nova')}</div>
+        <div class="chips-tempo rel-per" id="rel-periodo" role="radiogroup" aria-label="Período">${REL_PERIODOS.map(([v, txt]) => chip(v, txt, 'calendar'))}${chip('outro', 'Outro', 'pencil')}</div>
         ${R.periodo !== 'outro' ? '' : html`<div class="sub-box rel-datas"><div class="chips-tempo" role="group" aria-label="As datas do período">${lado('de', 'De')}${lado('ate', 'Até')}${R.cal ? calendario(R.cal, R[R.cal.lado], isoDia(new Date())) : ''}</div></div>`}</div>`;
 }
 /* A Ronda em botões, todas à vista, com Todas na frente; com uma só, não há o que escolher */
@@ -92,10 +92,10 @@ export function cartoesRelatorio(e, d) {
         </div></section>`),
     cartao('atrasadas', 'alert', 'Rondas atrasadas', d.atrasadas.length, () => html`<section class="card" id="rel-atras">${cab('alert', 'Rondas atrasadas')}<ul class="rel-list">${d.atrasadas.map(a => html`<li class="atras"><span class="rel-m"><b>${a.nome}${a.onde ? ` — ${emTexto(a.onde)}` : ''}</b><small>Prazo: ${a.prazo} ${a.prazo === 1 ? 'dia' : 'dias'}</small></span><span class="rel-r">${a.dias == null ? 'nunca feita' : `há ${a.dias} dias`}</span></li>`)}</ul></section>`),
     barras('rondas', 'ronda', 'Por ronda', d.por_ronda),
-    barras('comodos', 'casa', 'Por cômodo', d.por_comodo),
+    barras('comodos', 'door-open', 'Por cômodo', d.por_comodo),
     barras('pessoas', 'users', 'Por pessoa', d.por_pessoa.length > 1 ? d.por_pessoa : []),
     ...(S.casaG || []).map(g => cartao('casa:' + g.id, CASA_IC[g.id] || 'chart', g.titulo, true, () => cardCasaG(g), { grafico: true })),
-    cartao('historico', 'clock', 'Histórico', true, () => (d.historico.length ? html`<section class="card" id="rel-hist">${cab('clock', `Histórico (${d.historico_total})`)}<ul class="rel-list">${d.historico.map(h => html`<li><span class="rel-m"><b>${h.nome}${h.onde ? ` · ${emTexto(h.onde)}` : ''}</b><small>${h.pessoa}${h.perguntas ? ` · ${h.perguntas} ${h.perguntas === 1 ? 'etapa' : 'etapas'}` : ''}</small></span><span class="rel-r">${h.quando}</span></li>`)}</ul></section>` : html`<section class="card"><p class="vazio">Nenhuma ronda concluída nesse período.</p></section>`), { off: !relHist(), nota: 'Só neste aparelho' }),
+    cartao('historico', 'history', 'Histórico', true, () => (d.historico.length ? html`<section class="card" id="rel-hist">${cab('clock', `Histórico (${d.historico_total})`)}<ul class="rel-list">${d.historico.map(h => html`<li><span class="rel-m"><b>${h.nome}${h.onde ? ` · ${emTexto(h.onde)}` : ''}</b><small>${h.pessoa}${h.perguntas ? ` · ${h.perguntas} ${h.perguntas === 1 ? 'etapa' : 'etapas'}` : ''}</small></span><span class="rel-r">${h.quando}</span></li>`)}</ul></section>` : html`<section class="card"><p class="vazio">Nenhuma ronda concluída nesse período.</p></section>`), { off: !relHist(), nota: 'Só neste aparelho' }),
   ], G.ordem);
 }
 // Ao filtrar, cada bloco do relatório de antes (o cabeçalho, os cartões e a marca) fica apagado até o novo chegar; O ano da casa também

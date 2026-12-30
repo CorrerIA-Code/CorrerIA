@@ -98,7 +98,7 @@ export const RoomsMixin = (Base) =>
       // Nenhum first, and where a new item starts (the rooms and the items only show after Casa or Bens) 2.93.0: with its title (Onde), so it folds
       // like the other fields ("Onde · Casa")
       return html`<div class="field where-field">
-        <span class="flabel">${icon("pin", "lbl-ic")}Onde</span>
+        <span class="flabel">${icon("map-pin", "lbl-ic")}Onde</span>
         <div class="chip-row where ${so ? "two" : ""}" role="group" aria-label=${so ? "Nenhum ou Bens" : "Nenhum, Casa ou Bens"}>${opt("nenhum", "x", "Nenhum")}${so ? nothing : opt("casa", "house", "Casa")}${opt("bens", "car", "Bens")}</div>
       </div>`;
     }
@@ -357,7 +357,7 @@ export const RoomsMixin = (Base) =>
       const eon = this._app("equips_on", false) === true;
       const nr = (r.comodos || []).length;
       const ne = (r.itens || []).length;
-      const ICON = { "Usar cômodos": "house", "Usar equipamentos": "cpu", "Usar bens": "car" };
+      const ICON = { "Usar cômodos": "door-open", "Usar equipamentos": "package", "Usar bens": "car" };
       const sw = (label, value, hint, change, off = "", locked = false) => html`<div class="row switch-row">
         <div class="grow"><div class="label">${icon(ICON[label], "lbl-ic")}${label}</div><div class="hint" style="white-space:normal">${off || hint}</div></div>
         <label class="switch"><input type="checkbox" switch role="switch" .checked=${value} ?disabled=${locked} @change=${(e) => change(e.target.checked)} aria-label=${label} /><span class="track"></span></label>
@@ -380,12 +380,12 @@ export const RoomsMixin = (Base) =>
           ? ""
           : r.erro || (got ? (on && nr ? r.comodos.map((c) => c.nome).join(", ") : "") : r.encontrado ? "Cadastre os cômodos e os itens no InventarIA." : "Instale ou atualize o InventarIA (1.15.0 ou mais nova) neste Home Assistant.");
         state = html`<div class="sub-op"><div class="sub-box"><div class="ai-state ${tone}"><span class="dot"></span><div><b>${title}</b>${detail ? html`<span>${detail}</span>` : nothing}</div></div>
-          <div class="ai-actions"><button class="btn outline" ?disabled=${this._roomsBusy} @click=${() => this._refreshRooms()}>${icon("rotate-ccw")}Verificar de novo</button></div></div></div>`;
+          <div class="ai-actions"><button class="btn outline" ?disabled=${this._roomsBusy} @click=${() => this._refreshRooms()}>${icon("rotate-cw")}Verificar de novo</button></div></div></div>`;
       }
       // "a IA sugere qual" only with Usar IA on (off, it suggests nothing)
       const ai = this._aiOn() ? ", e a IA sugere qual" : "";
       return html`<div class="panel" id="comodos">
-        ${this._secHead("house", "InventarIA", "Para ligar um item a um cômodo ou a um equipamento da casa.")}
+        ${this._secHead("package", "InventarIA", "Para ligar um item a um cômodo ou a um equipamento da casa.")}
         ${sw("Usar cômodos", on, `Cada item pode ter um cômodo${ai}.`, (v) => this._toggleRooms(v))}
         ${sw("Usar equipamentos", eon, `Cada item pode ser de um equipamento ou móvel${ai}.`, (v) => this._toggleEquips(v))}
         ${bens}

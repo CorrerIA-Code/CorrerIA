@@ -77,7 +77,7 @@ const buscaAgrupar = (q) => (buscaOpcoes(q).length > 1 ? agruparHtml("busca-agru
 function gruposDaBusca(q, list) {
   const como = buscaComo(q), tipo = tipoDaBusca(q);
   let ordem;
-  if (como === "comodo") ordem = [...D.rooms.map((r) => [`r:${r.id}`, r.name, "rooms"]), ["a:bens", "Bens", "home"], ["a:cons", "Consumíveis", "drop"], ["r:", "Sem cômodo", "rooms"]];
+  if (como === "comodo") ordem = [...D.rooms.map((r) => [`r:${r.id}`, r.name, "rooms"]), ["a:bens", "Bens", "car"], ["a:cons", "Consumíveis", "drop"], ["r:", "Sem cômodo", "rooms"]];
   else if (como === "cat") ordem = tipoCons(tipo) ? CCATS.map(([k, v]) => [k, v, "drop"]) : CATS.map(([k, v]) => [k, v, "grid"]);
   else ordem = tipos().filter(([k]) => k).map(([k, v]) => [k, v, { casa: "package", imoveis: "home", veiculos: "car", outros: "gem", consumiveis: "drop" }[k] || "tag"]);
   const by = new Map(ordem.map(([k]) => [k, []]));
@@ -238,7 +238,7 @@ export function resultsHtml(q, itens = false) {
   const { list, toks } = searchItems(q);
   const sum = list.reduce((s, i) => s + vl(i), 0);
   if (!list.length) {
-    const semFiltros = q.room || q.cat || (itens ? faltasDe(q).length || q.emp : q.tipo) ? html`<button type="button" class="btn" data-act="search-reset">${ic("sliders")}Limpar filtros</button>` : "";
+    const semFiltros = q.room || q.cat || (itens ? faltasDe(q).length || q.emp : q.tipo) ? html`<button type="button" class="btn" data-act="search-reset">${ic("close")}Limpar filtros</button>` : "";
     return q.q ? buscaNada("search-q", null, semFiltros) : html`<div class="empty">${emptyMark()}<h2>Nenhum item com esses filtros</h2>${semFiltros ? html`<div class="acts">${semFiltros}</div>` : ""}</div>`;
   }
   const shown = list; // Tudo, sem botão

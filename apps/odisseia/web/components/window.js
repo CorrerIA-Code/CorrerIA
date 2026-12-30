@@ -60,7 +60,7 @@ export function pintarJanela() {
       <div class="folha-corpo" data-k="${chave}"><div class="folha-meio">${j.corpo}</div>${j.conversa ? '' : pe}</div>${j.conversa ? pe : ''}</div>
       ${S.sair && mudouFolha() ? html`<div class="sair-fundo" data-a="sair-ficar"><div class="sair-caixa" role="alertdialog" aria-modal="true" aria-labelledby="sair-t" data-a="sair-nada">
         <h2 id="sair-t"><span class="folha-ic" aria-hidden="true">${ic('alert')}</span>Salvar as mudanças?</h2>
-        <div class="acoes dois"><button class="btn perigo" data-a="sair-descartar">${ic('trash', 'ic-s')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check', 'ic-s')}Salvar</button></div></div></div>` : ''}`), el);
+        <div class="acoes dois"><button class="btn perigo" data-a="sair-descartar">${ic('x', 'ic-s')}Descartar</button><button class="btn pri" data-a="sair-salvar">${ic('check', 'ic-s')}Salvar</button></div></div></div>` : ''}`), el);
   document.body.classList.add('com-folha');
   const corpo = el.querySelector('.folha-corpo');
   // Cada campo da janela fecha e abre pelo título, com a seta no canto; o aparelho lembra (pelo título): o nome do que se cria ou edita fica sempre

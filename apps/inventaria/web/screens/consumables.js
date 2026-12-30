@@ -35,13 +35,13 @@ export function viewCons() {
   const filtro = consFiltro(), lista = D.consItems.filter((it) => venceNo(it, filtro, hoje));
   const groups = (como === "comodo"
     ? [...D.rooms.map((r) => [`r:${r.id}`, r.name, "rooms", lista.filter((it) => usadoEm(it).some((x) => x.id === r.id))]),
-      ["r:", "Sem cômodo", "drop", lista.filter((it) => !usadoEm(it).length)]]
+      ["r:", "Sem cômodo", "rooms", lista.filter((it) => !usadoEm(it).length)]]
     : como === "vence"
       ? VENCE.map(([k, name]) => [`v:${k}`, name, k === "sem" ? "drop" : "clock", lista.filter((it) => venceGrupo(it, hoje) === k)])
         .map(([k, name, i, its]) => [k, k === "v:acabou" && its.some(pelaValidade) ? "Já acabou ou venceu" : name, i, its])
       : CCATS.map(([k, name]) => [`c:${k}`, name, "drop", lista.filter((it) => (CCAT[it.cat] ? it.cat : "c-outros") === k)])
   ).filter((g) => g[3].length);
-  const opcoes = [["cat", "Categoria", "grid"], ["vence", "Vencimento", "clock"], ...(consComodoOn() ? [["comodo", "Cômodo", "rooms"]] : [])];
+  const opcoes = [["cat", "Categoria", "grid"], ["vence", "Vencimento", "calendar"], ...(consComodoOn() ? [["comodo", "Cômodo", "rooms"]] : [])];
   // O Selecionar do Buscar também aqui, na linha da contagem; marcados, o Alterar muda a categoria e, com Consumíveis por cômodo, onde são usados
   const sel = selDaTela("cons", lista);
   const n = sel ? sel.size : 0;

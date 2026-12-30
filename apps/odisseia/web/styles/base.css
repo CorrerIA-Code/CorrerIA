@@ -106,7 +106,7 @@ button.side-brand.ir-inicio { display: block; width: 100%; }
 .card.fechada { padding-top: 0 !important; padding-bottom: 0 !important; }
 .card.fechada > .rot { box-sizing: border-box; min-height: 78px; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 8px !important; padding-bottom: 8px !important; }
 .rot[data-dobra]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 12px; }
-.lead { color: var(--muted); margin: -4px 0 16px; font-size: 15px; }
+.lead { color: var(--muted); margin: -4px 0 16px; font-size: 14px; }
 .lead:last-child { margin-bottom: 0; }
 /* o Adicionar: o aviso, a espera, o erro e os botões do código 14 px abaixo das abas; o Mostrar mais 16 px abaixo da grade */
 .add-msg, .acoes.add-cod, .acoes.add-ia { margin-top: 14px; }
@@ -124,5 +124,6 @@ button.side-brand.ir-inicio { display: block; width: 100%; }
 /* Onde ficam os dados, um arquivo por linha (como o do CorrerIA) */
 .vazio { color: var(--muted); font-size: 15px; margin: 4px 0; }
 .vazio.g-ainda { margin-bottom: 0; }
-.status { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; font-size: 15px; overflow-wrap: anywhere; }
+.status { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; font-size: 14px; overflow-wrap: anywhere; }
+.status b { font-size: 16px; font-weight: 600; }  /* o estado de uma integração: o nome e a frase, como numa opção */
 .status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-top: 7px; flex: none; }

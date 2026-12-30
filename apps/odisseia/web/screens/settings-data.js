@@ -26,8 +26,8 @@ function zips(origem, l) {
   return html`<ul class="zips">${l.map(x => {
     const k = `${origem}:${x.nome}`;
     return html`<li><span><b>${quando(x.em)}</b><small>${origem === 'backup' ? `${emTexto(tamanho(x.tamanho))} · ${emTexto(x.nome)}` : x.motivo || 'automática'}</small></span>
-        ${S.conf === k ? confirma(origem === 'backup' ? 'Restaurar este backup?' : 'Restaurar esta versão?', 'restaurar', 'refresh', 'Restaurar', { 'data-origem': origem, 'data-nome': x.nome })
-        : html`<button class="btn out" data-a="conf" data-v="${k}">${ic('refresh', 'ic-s')}Restaurar</button>`}</li>`;
+        ${S.conf === k ? confirma(origem === 'backup' ? 'Restaurar este backup?' : 'Restaurar esta versão?', 'restaurar', 'archive-restore', 'Restaurar', { 'data-origem': origem, 'data-nome': x.nome })
+        : html`<button class="btn out" data-a="conf" data-v="${k}">${ic('archive-restore', 'ic-s')}Restaurar</button>`}</li>`;
   })}</ul>`;
 }
 // Sem conexão, a janela dizia Carregando… para sempre
@@ -86,8 +86,8 @@ function cardAssistidos() {
     : p ? html`${statusAss(p)}<div class="acoes"><button class="btn pri" data-a="ass-abrir" data-v="${p.fonte}">${ic(andaAss(p) ? 'search' : 'visto', 'ic-s')}${andaAss(p) ? 'Ver o andamento' : 'Conferir'}</button></div>`
       : html`<div class="escolhas c4">${Object.entries(FONTES_ASS).map(([k, [n]]) => html`<button class="escolha" data-a="ass-abrir" data-v="${k}">${ic(k === 'outro' ? 'list' : 'tv', 'ic-s')}${n}</button>`)}</div>`;
   return card('assistidos', 'visto', 'Importar o que já vi', html`<p class="lead">Traz o que a casa viu nos streamings, com o dia de cada título.</p>${corpo}
-      ${u && !p ? html`<div class="ass-ultima">${S.conf === 'ass-desfazer' ? confirma(`Desfazer a importação? ${u.novos ? `${titulosN(u.novos)} ${u.novos === 1 ? 'sai' : 'saem'} da lista.` : 'O que mudou volta ao que era.'}`, 'ass-desfazer', 'back', 'Desfazer')
-  : html`<p class="lead">${FONTES_ASS[u.fonte][0]}, ${dataBR(u.em)}: ${feitosAss(u)}.</p><div class="acoes"><button class="btn out" data-a="conf" data-v="ass-desfazer">${ic('back', 'ic-s')}Desfazer</button></div>`}</div>` : ''}`);
+      ${u && !p ? html`<div class="ass-ultima">${S.conf === 'ass-desfazer' ? confirma(`Desfazer a importação? ${u.novos ? `${titulosN(u.novos)} ${u.novos === 1 ? 'sai' : 'saem'} da lista.` : 'O que mudou volta ao que era.'}`, 'ass-desfazer', 'undo-2', 'Desfazer')
+  : html`<p class="lead">${FONTES_ASS[u.fonte][0]}, ${dataBR(u.em)}: ${feitosAss(u)}.</p><div class="acoes"><button class="btn out" data-a="conf" data-v="ass-desfazer">${ic('undo-2', 'ic-s')}Desfazer</button></div>`}</div>` : ''}`);
 }
 export function folhaAssistidos() {
   pedirAss();
@@ -170,7 +170,7 @@ function conferirAss(p) {
 }
 function peConferirAss(p) {
   const n = contaAss(p);
-  return S.conf === 'ass-cancelar' ? html`<p class="conf">Descartar o que achei neste histórico?</p><button class="btn out" data-a="conf-nao">${ic('x', 'ic-s')}Cancelar</button><button class="btn perigo" data-a="ass-ir" data-v="cancelar">${ic('trash', 'ic-s')}Descartar</button>`
+  return S.conf === 'ass-cancelar' ? html`<p class="conf">Descartar o que achei neste histórico?</p><button class="btn out" data-a="conf-nao">${ic('x', 'ic-s')}Cancelar</button><button class="btn perigo" data-a="ass-ir" data-v="cancelar">${ic('x', 'ic-s')}Descartar</button>`
     : html`<button class="btn perigo so-ic" data-a="conf" data-v="ass-cancelar" aria-label="Descartar" title="Descartar">${ic('trash', 'ic-s')}</button><button class="btn pri" data-a="ass-gravar" ?disabled=${!n}>${ic('check', 'ic-s')}Importar ${titulosN(n)}</button>`;
 }
 export async function lerAss(corpo) {
@@ -188,7 +188,7 @@ export async function lerAss(corpo) {
 }
 // O que muda por decisão de fora, que o servidor busca sozinho (o data/tables.py)
 const tablesCard = () => card('tabelas', 'tabela', 'Tabelas', html`<p class="lead">O que muda por decisão de fora. O OdisseIA busca a versão nova todo dia.</p>
-        ${(S.dados.tables || []).map(t => html`<div class="exp-linha"><div><b>${ic('tabela', 'ic-s')}${t.nome}</b><span>${t.conferida ? `Conferida em ${t.conferida.split('-').reverse().join('/')}.` : 'O Google não publica este número.'} ${site(t.fonte, 'Ver a fonte')}</span></div></div>`)}
+        ${(S.dados.tables || []).map(t => html`<div class="exp-linha"><div><b>${ic('tabela', 'ic-s')}${t.nome}</b><span>${t.conferida ? `Conferida em ${t.conferida.split('-').reverse().join('/')}.` : 'O Google não publica este número.'} <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label="Ver a fonte: ${t.nome}">Ver a fonte</a></span></div></div>`)}
         <div class="acoes"><button class="btn out" data-a="tables-refresh" ?disabled=${!!S.tablesBusy}>${ic('refresh', 'ic-s')}${S.tablesBusy ? 'Buscando…' : 'Atualizar agora'}</button></div>`);
 export function refreshTables() {
   S.tablesBusy = true;
@@ -206,7 +206,7 @@ export function abaDados() {
   // Os dados não passaram para o banco (sem espaço, por exemplo): o app segue nos arquivos de antes
   const semBanco = S.e.sem_banco && !ruim ? card('sem-banco', 'alert', 'Os dados não mudaram de lugar', html`<p class="lead">Não consegui passar os dados para o banco. Nada se perdeu: o OdisseIA continua com os arquivos de antes. Confira o espaço livre e reinicie o OdisseIA.</p>`) : '';
   return pedacos([semBanco, ruim ? card('nao-abriu', 'alert', 'Os dados não abriram', html`<p class="lead">${naoAbriu()}</p><p class="lead">Até lá, o Exportar e o Criar backup ficam desligados, para não guardar uma lista vazia.</p>`) : '', card('exportar', 'baixar', 'Exportar', html`<p class="lead">Um arquivo para guardar ou levar para outra casa.</p>
-        ${linha('package', 'Tudo (ZIP)', 'A lista, as categorias e as capas. As chaves e as contas das lojas não vão junto.', baixar('exportar', zip))}
+        ${linha('archive', 'Tudo (ZIP)', 'A lista, as categorias e as capas. As chaves e as contas das lojas não vão junto.', baixar('exportar', zip))}
         ${linha('tabela', 'Planilha (Excel)', 'A lista, com a situação, quem, a categoria e a data em que viu.', baixar('planilha', html`${ic('baixar', 'ic-s')}Baixar Excel`))}
         ${dono ? linha('database', 'Banco de dados (SQLite)', 'Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.', baixar('banco', html`${ic('baixar', 'ic-s')}Baixar banco`)) : ''}`), card('backup', 'archive', 'Backup na pasta share', html`<p class="lead">Cópia completa em <code>share/odisseia/backups</code>. ${daCasa().backups('OdisseIA')}</p>
         <div class="acoes${dono ? ' dois' : ''}"><button class="btn pri" data-a="backup" ?disabled=${ruim}>${ic('archive', 'ic-s')}Criar backup</button>${dono ? html`<button class="btn out" data-a="ver-zips" data-v="backups">${ic('archive-restore', 'ic-s')}Ver backups</button>` : ''}</div>

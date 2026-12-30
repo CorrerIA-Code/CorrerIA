@@ -433,7 +433,7 @@ export const FilaMixin = (Base) =>
       return html`<div class="panel items fila" data-card="fila">
         <div class="mais-head"><span class="mais-ic ${so ? "late" : ""}" aria-hidden="true">${icon(so ? "circle-alert" : "wifi-off")}</span><h2>${so ? "Não deu para mandar" : "Vai quando a conexão voltar"}</h2><small class="mh-count">${xs.length}</small></div>
         ${repeat(xs, (e) => e.id, (e) => this._renderDaFila(e, !listId))}
-        ${parados ? html`<div class="btn-row sec-actions"><button class="btn outline sm" @click=${() => this._filaDeNovo()}>${icon("rotate-ccw")}Tentar de novo</button></div>` : nothing}
+        ${parados ? html`<div class="btn-row sec-actions"><button class="btn outline sm" @click=${() => this._filaDeNovo()}>${icon("rotate-cw")}Tentar de novo</button></div>` : nothing}
       </div>`;
     }
 

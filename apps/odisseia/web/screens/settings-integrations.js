@@ -111,7 +111,7 @@ export function cardKindle() {
   const corpo = !k ? (FALTA.has('kindle') ? faltaHtml('kindle') : '')
     : !k.pessoa ? html`<p class="status">O OdisseIA não sabe quem é você. Entre com o seu login.</p>`
       : k.conectada ? html`<p class="lead">Conectado como <b>${k.conta}</b></p><p class="status${k.lendo ? ' manual' : k.erro ? ' erro' : ''}" role="status">${kindleTxt(k)}</p>
-          <div class="acoes dois"><button class="btn perigo" data-a="ki-sair">${ic('trash', 'ic-s')}Desconectar</button><button class="btn out" data-a="ki-ler" ?disabled=${k.lendo}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
+          <div class="acoes dois"><button class="btn perigo" data-a="ki-sair">${ic('unlink', 'ic-s')}Desconectar</button><button class="btn out" data-a="ki-ler" ?disabled=${k.lendo}>${ic('refresh', 'ic-s')}Ler de novo</button></div>`
         : html`${k.erro ? html`<p class="status erro" role="status">${k.erro}</p>` : ''}<div class="campo">${lbl('globe', 'País da conta da Amazon')}<div class="escolhas" role="group" aria-label="País da conta da Amazon">${bt('br', 'Brasil')}${bt('us', 'Estados Unidos')}</div></div>
           <p class="lead">Toque em <b>Entrar na Amazon</b> e entre com a sua conta, no site da Amazon. No fim, copie o endereço da página, que tem <code>openid.oa2.authorization_code</code>, e cole aqui. O endereço vale poucos minutos.</p>
           <div class="acoes"><button class="btn out" data-a="ki-entrar">${ic('external-link', 'ic-s')}Entrar na Amazon</button></div>
@@ -121,7 +121,7 @@ export function cardKindle() {
 }
 export function cardCorrerIA() {
   const c = S.e.correria, u = c.ultimo;
-  return card('correria', 'chat', 'CorrerIA', html`<div class="linha-sw"><div><b>${ic('zap', 'ic-s')}Usar com o CorrerIA</b><span>Veja e mude a lista da casa pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
+  return card('correria', 'zap', 'CorrerIA', html`<div class="linha-sw"><div><b>${ic('zap', 'ic-s')}Usar com o CorrerIA</b><span>Veja e mude a lista da casa pela Conversa do CorrerIA, pelo WhatsApp ou por outra IA.</span></div>
       <button class="sw${c.ligado ? ' on' : ''}" data-a="aj" data-k="correria" role="switch" aria-checked="${c.ligado}" aria-label="Usar com o CorrerIA"></button></div>
       ${/* ligado e sem uso, o que fazer, como nos outros apps */ ''}${c.ligado ? html`<p class="lead correria-uso">${u ? `Último uso: ${emTexto(u.app)}, ${emTexto(dia(u.em.slice(0, 10)))} às ${emTexto(u.em.slice(11, 16))}.` : 'Nenhum pedido. Faça um pedido na Conversa do CorrerIA.'}</p>` : ''}`);
 }

@@ -51,7 +51,7 @@ async def main():
             await fecha_janela(pg)
             # O + no meio da barra, só o ícone
             meio = await pg.evaluate("""() => { const b = document.getElementById('tabAdd'), t = b.querySelector('.so-leitor'), c = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
-              return [b.getAttribute('aria-label'), Math.round(t.getBoundingClientRect().width), Math.round(Math.abs(c(b.querySelector('.pill')) - c(document.querySelector('.tabbar [data-view="mais"]')))), !!b.querySelector('.pill svg path[d="M12 5v14M5 12h14"]')]; }""")
+              return [b.getAttribute('aria-label'), Math.round(t.getBoundingClientRect().width), Math.round(Math.abs(c(b.querySelector('.pill')) - c(document.querySelector('.tabbar [data-view="mais"]')))), !!b.querySelector('.pill svg path[d="M12 5v14"]')]; }""")
             check(meio[0] == "Adicionar: novo item" and meio[1] <= 1 and meio[2] <= 3 and meio[3], f"o + só com o ícone, no meio da barra ({meio})")
             # os botões de Mais › Configurações › Integrações
             await abrir_mais(pg, "integracoes")

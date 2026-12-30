@@ -6,7 +6,8 @@ import { JN, abreJanela, corpoJanela } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
 import { MODO } from "../core/state.js";
 import { norm } from "../helpers/format.js";
-import { desenhar, emTexto, html, intercalar, juntar, nothing } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, emTexto, html, intercalar, juntar, nothing } from "../shared/lit.js";
 import { ICO_AMADO } from "./benefits.js";
 import { botaoGosto, marcaGosto } from "./brands.js";
 import { iaOn } from "./settings-options.js";
@@ -16,7 +17,7 @@ import { iaOn } from "./settings-options.js";
    tudo com o link de onde veio. Guardada 30 dias (Avaliar de novo pergunta outra vez); o Amar e o Odiar marcam no InventarIA, como no Escolher a
    marca. */
 var AV_JN = null;
-export var ICO_ESTRELA = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>`;
+export var ICO_ESTRELA = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.STAR)}</svg>`;
 var AV_COMP = {melhor:'Melhor que o de agora', igual:'Igual ao de agora', pior:'Pior que o de agora'};
 export function botaoAvaliar(nome, atual){
   if (!iaOn() || !nome) return '';
@@ -79,7 +80,7 @@ function gostoAv(nome){
 function htmlAvaliacao(a){
   var j = a.dado || {}, anda = j.estado === 'buscando' || j.estado === 'novo', v = j.veredito, h = juntar(html`<p class="av-prod"><b>${a.produto}</b>${
     a.atual ? html`<small>Comparado com «${a.atual}», o item de agora</small>` : ''}</p>`);
-  if (anda) h = juntar(h, html`<p class="hint marca-anda" role="status"><svg class="marca-gira" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>Procurando as avaliações de ${a.produto} na internet. Leva cerca de 1 minuto.</span></p>`);
+  if (anda) h = juntar(h, html`<p class="hint marca-anda" role="status"><svg class="marca-gira" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>Procurando as avaliações de ${a.produto} na internet. Leva cerca de 1 minuto.</span></p>`);
   else if (j.estado === 'erro') h = juntar(h, html`<p class="hint err" role="alert">${j.msg || 'A avaliação falhou. Tente de novo.'}</p>`);
   else {
     h = juntar(h, j.erro ? html`<p class="hint err" role="status">${j.erro}</p>` : '');  // a última tentativa falhou: fica a guardada

@@ -13,7 +13,8 @@ import { COMPARANDO, pintaDeals, setCOMP, setCOMPARANDO, setRECLAME_ON } from ".
 import { carregaRotas } from "../screens/route.js";
 import { pintaSync } from "../screens/settings-house.js";
 import { setPELA_API, setSEM_RESPOSTA } from "../screens/stores.js";
-import { desenhar, html, live, nothing } from "../shared/lit.js";
+import * as icons from "../shared/icon-set.js";
+import { desenhar, desenhoSvg, html, live, nothing } from "../shared/lit.js";
 import { semHA, toast, toastSozinho } from "./server.js";
 
 export function buscaPreco(nome){
@@ -77,7 +78,7 @@ export function mostraBusca(st, inicial){
     botaoBusca(!!tudo, tudo === 'fila' ? 'Na fila' : 'Buscando');
     m.hidden = false; m.className = 'busca-msg';
     desenhar(html`<div class="rot-aviso ra-linha ra-gira"><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg><span
+      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span
       class="ra-t">Buscando ${st.etapa || 'ofertas'}</span>${
       st.total > 1 ? html`<span class="ra-n num">${st.atual} de ${st.total}</span>` : ''}</div
       >`, m);
@@ -88,7 +89,7 @@ export function mostraBusca(st, inicial){
   if (st.erro){
     m.hidden = false; m.className = 'busca-msg err';
     desenhar(html`<div class="rot-aviso ra-linha ra-err"><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span
+      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
       class="ra-t">${st.erro}</span></div
       >`, m);
   }
@@ -97,12 +98,12 @@ export function mostraBusca(st, inicial){
   else if (!inicial && st.terminou_em && arr(st.avisos).length){
     var avs = arr(st.avisos);
     m.hidden = false; m.className = 'busca-msg ok';
-    desenhar(avs.length === 1 ? html`<div class="rot-aviso ra-linha"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span class="ra-t">${avs[0]}</span></div>`
+    desenhar(avs.length === 1 ? html`<div class="rot-aviso ra-linha"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span class="ra-t">${avs[0]}</span></div>`
       : html`<details class="rot-aviso" ?open=${live(false)}><summary><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span
+      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
       class="ra-t">Avisos da busca</span><span
       class="ra-n num">${avs.length}${avs.length === 1 ? ' aviso' : ' avisos'}</span><svg
-      class="ra-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary
+      class="ra-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary
       ><ul class="rot-aviso-lista">${
       avs.map(function(a){ return html`<li>${a}</li>`; })}</ul
       ></details>`, m);

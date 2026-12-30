@@ -20,7 +20,7 @@ MEDE = """(sel) => { const g = document.querySelector(sel), bs = [...g.querySele
   return {alturas: [...new Set(bs.map((b) => Math.round(R(b).height)))], larguras: [...new Set(bs.filter((b) => b !== so).map((b) => Math.round(R(b).width)))],
     borda: Math.max(...fil.map((t) => Math.round(campo.right - Math.max(...na(t).map((b) => R(b).right))))), fileiras: fil.length, n: bs.length,
     cheio: !!p && getComputedStyle(p).backgroundColor === ac, sem_check: antes === 'none' || antes === 'normal', escolhido: p ? p.textContent.trim() : null,
-    letra: (() => { const q = bs.find((b) => b !== p), c = q && getComputedStyle(q), m = document.createElement('div'); m.style.color = 'var(--muted)'; document.body.appendChild(m);
+    letra: (() => { const q = bs.find((b) => b !== p), c = q && getComputedStyle(q), m = document.createElement('div'); m.style.color = 'var(--ink-2)'; document.body.appendChild(m);
       const mu = getComputedStyle(m).color; m.remove(); return q ? [c.fontSize, c.fontWeight, p ? getComputedStyle(p).fontWeight : '600', ['1px', '1.5px'].includes(c.borderTopWidth), c.color === mu] : null; })()}; }"""
 
 

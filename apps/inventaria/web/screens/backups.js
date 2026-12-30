@@ -75,7 +75,7 @@ async function janelaLista(o) {
   });
   await carregar();
 }
-const RESTAURAR = () => ["history", "Restaurar"];
+const RESTAURAR = () => ["archive-restore", "Restaurar"];
 // Ver backups: cada um com a data, o tamanho e o Restaurar
 export function openBackups() {
   let fora = false;

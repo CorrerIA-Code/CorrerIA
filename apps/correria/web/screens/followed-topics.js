@@ -67,7 +67,7 @@ function row(t) {
   return html`<li data-topic="${t.id}"><span><b>${name}</b><small class="${t.grupo === 'erro' ? 'erro' : ''}">${junto(t.frase)}</small><small>${about(t)}</small>
         ${waits && (t.interessa || t.sites.length) ? html`<small>${[t.interessa, t.sites.map(s => s.endereco).join(', ')].filter(Boolean).join(' · ')}</small>` : ''}${t.resto ? html`<small>${t.resto}</small>` : ''}
         ${quiet.length ? html`<small>Nada veio de ${quiet.join(' nem de ')} nas últimas buscas. Confira o endereço em Editar.</small>` : ''}</span>
-      <button class="bt-icone" data-a="tp-edit" data-v="${t.id}" aria-label="Editar ${name}" title="Editar">${ic('nova', 'ic-s')}</button>
+      <button class="bt-icone" data-a="tp-edit" data-v="${t.id}" aria-label="Editar ${name}" title="Editar">${ic('pencil', 'ic-s')}</button>
       <button class="bt-icone" data-a="tp-delete" data-v="${t.id}" aria-label="Apagar ${name}" title="Apagar">${ic('trash', 'ic-s')}</button>${waits ? html`<div class="dados-acoes tp-approve"><button class="btn out" data-a="tp-approve" data-v="${t.id}">${ic('check', 'ic-s')}Acompanhar</button></div>` : newsOf(t)}</li>`;
 }
 export function topicsScreen() {
@@ -119,7 +119,7 @@ export function topicBody() {
       <div class="campo">${rotulo('tp-want', 'target', 'O que interessa')}<textarea id="tp-want" class="inp" rows="2" data-escrito maxlength="400" placeholder="só os que já dá para baixar" .value=${valorVivo(digitado('tp-want', X.interessa))}></textarea>
         <span class="dica">A IA conta tudo o que achar. Para receber menos, escreva aqui: «no máximo 3».</span></div>
       ${sitesField(X)}
-      <div class="campo" id="tp-every">${tituloLinha('calendar', 'De quanto em quanto tempo')}<div class="chips-tempo" role="radiogroup" aria-label="De quanto em quanto tempo">${EVERY.map(([n, name]) => radio('tp-every', n, !X.other && X.cada === n, 'calendar', name))}${radio('tp-every', 'other', X.other, 'nova', 'Outro')}</div>
+      <div class="campo" id="tp-every">${tituloLinha('calendar', 'De quanto em quanto tempo')}<div class="chips-tempo" role="radiogroup" aria-label="De quanto em quanto tempo">${EVERY.map(([n, name]) => radio('tp-every', n, !X.other && X.cada === n, 'calendar', name))}${radio('tp-every', 'other', X.other, 'pencil', 'Outro')}</div>
         ${X.other ? html`<input id="tp-days" class="inp tp-days" type="text" inputmode="numeric" data-digitos maxlength="3" autocomplete="off" aria-label="Dias" placeholder="Dias" .value=${valorVivo(digitado('tp-days', X.cada || ''))}><span class="dica">De 1 a ${MAX_DAYS} dias.</span>` : ''}
         ${T.quem ? html`<span class="dica">Quem pesquisa é ${T.quem}. Cada busca gasta um pouco da chave.</span>` : ''}</div>
       ${X.other && days < 7 ? '' : html`<div class="campo" id="tp-weekday">${tituloLinha('calendar-days', 'Dia da semana')}<div class="chips-tempo sete" data-sc-grade role="group" aria-label="Dia da semana">${WEEKDAYS.map(([name, whole], i) => html`<button class="chip${X.dia === i ? ' on' : ''}" data-a="tp-weekday" data-v="${i}" aria-pressed="${X.dia === i}" aria-label="${whole}">${name}</button>`)}</div>

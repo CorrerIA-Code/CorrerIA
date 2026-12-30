@@ -3,8 +3,10 @@
 /* Os tons do DESIGN.md, no claro e no escuro: cada módulo os lê nas variáveis dele (--text ou --ink, --danger ou --deal…). O par, nos três em Lit, é o
    shared/lit/styles/tones.js. O --light-danger-ink é o vermelho como letra em cima do vermelho clarinho, puxado para a cor do texto: sozinho dava 4,2 */
 :root {
+  --light-sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6977' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); /* a seta das caixas de seleção, na cor --muted */
   --light-text: #121820; --light-text-2: #3d4754; --light-muted: #5f6977; --light-danger: #c63d2f; --light-good: #0a6a48;
   --light-danger-ink: color-mix(in srgb, var(--light-danger) 86%, var(--light-text));
+  --dark-sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --dark-text: #eef2f6; --dark-text-2: #b6bfcb; --dark-muted: #8a94a2; --dark-danger: #ff7a6b; --dark-good: #4cd3a5;
 }
 
@@ -214,8 +216,8 @@ ul.iag-leg i { flex: none; width: 10px; height: 10px; border-radius: 2px; }
 
 /* apps: gerencia economia */
 .mais-abas::-webkit-scrollbar { display: none; }
-.opts .ot b { display: block; font-weight: 600; font-size: 15px; }
-.opts .ot span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.opts .ot b { display: block; font-weight: 600; font-size: 16px; }
+.opts .ot span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .seg button { padding-top: 0; padding-bottom: 0; }
 
 /* apps: gerencia inventaria correria odisseia economia */
@@ -251,6 +253,7 @@ a { color: var(--accent-text); }
 .sensor-row:first-child { border-top: 0; }
 
 /* apps: gerencia correria odisseia */
+a.site { color: var(--accent-text); font-weight: 600; overflow-wrap: anywhere; }  /* um site citado num texto */
 @media (min-width: 1000px) { .comeco-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* apps: inventaria odisseia */

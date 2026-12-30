@@ -35,7 +35,7 @@ export function cardIA() {
   return card('ia', 'sparkles', 'IA', html`<p class="lead">${daCasa().ha ? 'Usa a IA do Home Assistant ou o Claude, o Gemini e o ChatGPT pelo CorrerIA.' : daCasa().ia}</p>${chave}
       <div class="sub-box"><p class="status ${st[0]}">${st[1]}</p>${saiu}
         ${!daCasa().ha && i && !ents.length ? html`<div class="passos-box"><b>Como configurar</b><ol class="passos">${passosDe(daCasa().passosIa)}</ol></div>` : html`<div class="campo">${lbl('chat', 'Para conversar', 'ia-conversa')}<select id="ia-conversa" class="inp select" data-aj-sel="ia_conversa">${op('ia_conversa', daCasa().ha ? 'Padrão do Home Assistant' : 'Escolha uma')}</select></div>
-        <div class="campo">${lbl('image', 'Para ler fotos', 'ia-fotos')}<select id="ia-fotos" class="inp select" data-aj-sel="ia_fotos">${op('ia_fotos', 'Igual à de conversar', true)}</select></div>
+        <div class="campo">${lbl('scan-text', 'Para ler fotos', 'ia-fotos')}<select id="ia-fotos" class="inp select" data-aj-sel="ia_fotos">${op('ia_fotos', 'Igual à de conversar', true)}</select></div>
         <div class="campo">${lbl('search', 'Para pesquisar na internet', 'ia-pesquisa')}<select id="ia-pesquisa" class="inp select" data-aj-sel="ia_pesquisa">${op('ia_pesquisa', 'Igual à de conversar', false, true)}</select></div>
         ${daCasa().ha ? html`<p class="nota">${nota}</p>` : ''}`}</div>
       <div class="acoes"><button class="btn out" data-a="ia-verificar">${ic('refresh', 'ic-s')}Verificar de novo</button></div>`);
@@ -50,7 +50,7 @@ export function cardMemoria() {
   const lista = (S.mem && S.mem.lista) || [];
   const quando = x => { const t = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x.em || ''); return [t ? `${t[3]}/${t[2]}/${t[1]} ${t[4]}:${t[5]}` : '', x.app, x.quem].filter(Boolean).join(' · '); };
   return card('memoria-ia', 'sparkles', 'Memória da IA', html`<p class="lead">O que você escreve aqui a IA lembra em toda conversa, em todos os módulos.</p>
-      <div class="campo">${lbl('texto', 'O que lembrar', 'mem-texto')}<textarea id="mem-texto" class="inp umalinha" rows="1" maxlength="240" placeholder="A Ana não gosta de filme de terror"></textarea></div>
+      <div class="campo">${lbl('pencil', 'O que lembrar', 'mem-texto')}<textarea id="mem-texto" class="inp umalinha" rows="1" maxlength="240" placeholder="A Ana não gosta de filme de terror"></textarea></div>
       <div class="acoes"><button class="btn nova" data-a="mem-add">${ic('plus', 'ic-s')}Adicionar na memória</button></div>
       ${lista.length > 1 ? campoBusca('mem', 'Procurar na memória') : ''}
       ${!S.mem ? FALTA.has('memoria') ? faltaHtml('memoria') : html`<p class="lead mem-vazio">Carregando…</p>` : lista.length ? html`<ul class="mem-lista">${lista.map(x => html`<li><span><b>${x.texto}</b><small>${quando(x)}</small></span>

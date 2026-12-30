@@ -11,7 +11,8 @@ MODERN = ("2026-07-28",)
 LEGACY = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 
 _KEY = "io.modelcontextprotocol/"
-VERSION, CLIENT, CAPABILITIES, SERVER, SUBSCRIPTION = (_KEY + k for k in ("protocolVersion", "clientInfo", "clientCapabilities", "serverInfo", "subscriptionId"))
+VERSION, CLIENT, CAPABILITIES = _KEY + "protocolVersion", _KEY + "clientInfo", _KEY + "clientCapabilities"
+SERVER, SUBSCRIPTION = _KEY + "serverInfo", _KEY + "subscriptionId"
 VERSION_HEADER, METHOD_HEADER, NAME_HEADER = "MCP-Protocol-Version", "Mcp-Method", "Mcp-Name"
 # O que vai no Mcp-Name, por método
 NAMED_BY = {"tools/call": "name", "resources/read": "uri", "prompts/get": "name"}

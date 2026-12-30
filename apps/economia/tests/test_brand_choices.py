@@ -33,7 +33,7 @@ class Escolhas(unittest.TestCase):
             r = regra(sel)
             self.assertIn("border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink))", r, sel)
             self.assertIn("font-weight:500", r, sel)
-            self.assertIn("color:var(--muted)", r, sel)
+            self.assertIn("color:var(--ink-2)", r, sel)
         self.assertIn("font-size:14px", regra(".pick"))
         for sel in ('.seg button[aria-pressed="true"]', '.seg.temas button[aria-checked="true"]', '.pick[aria-pressed="true"]'):
             self.assertIn("font-weight:600", regra(sel), sel)

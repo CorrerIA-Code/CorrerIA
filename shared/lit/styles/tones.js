@@ -13,6 +13,7 @@ export const tonesStyles = css`
     --rv-text: #121820;
     --rv-text-2: #3d4754;
     --rv-muted: #5f6977;
+    --rv-sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6977' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); /* a seta das caixas de seleção, na cor --rv-muted: a mesma dos outros cinco */
     --rv-header-bg: var(--app-header-background-color, var(--rv-bg));
     --rv-header-fg: var(--app-header-text-color, var(--rv-text));
     --rv-late: #c63d2f;
@@ -29,6 +30,7 @@ export const tonesStyles = css`
     --rv-text: #eef2f6;
     --rv-text-2: #b6bfcb;
     --rv-muted: #8a94a2;
+    --rv-sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --rv-late: #ff7a6b;
     --rv-on-late: #1a0806; /* branco sobre o coral claro dá 2,8:1 */
     --rv-late-ink: var(--rv-late);
