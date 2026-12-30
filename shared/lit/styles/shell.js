@@ -126,7 +126,7 @@ export const shellStyles = css`
   .tab.fab .pill {
     width: 62px;
     height: 44px;
-    border-radius: 15px;
+    border-radius: 14px;
     background: var(--rv-accent);
     color: var(--rv-on-accent);
     display: grid;

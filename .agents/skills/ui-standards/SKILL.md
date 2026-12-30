@@ -100,12 +100,14 @@ resto que sai de propósito (a Tela cheia, a letra à mão, a folha impressa) es
 
 1. Cada elemento novo tem um papel da tabela e a classe desse papel no app (`reference/measures.md` › As classes de cada papel).
 2. `python3 tools/check.py` (o GitHub roda e reprova): letra fora da escala, maiúsculas num título, campo de número com as
-   setas, a caixinha do navegador e `style="…px"` novos. Ele diz o arquivo, a linha e o conserto. Corrija o caso: a
+   setas, os cantos de um botão fora dos 12 px, a caixinha do navegador e `style="…px"` novos. Ele diz o arquivo, a linha e o conserto. Corrija o caso: a
    base dos antigos está vazia. O que é de propósito num papel vira uma regra de `DE_PROPOSITO`, com o porquê. O que ele não vê, procure no diff:
    `git diff -U0 -- apps/<app> | grep -n -E '^\+.*(letter-spacing|flex-direction: *column)'`
 3. **A régua dos oito módulos**: `python3 tools/measures.py <pasta da demonstração> [módulo]` abre as telas e mede o que o navegador desenhou: altura, cantos, borda, letra e ícone dos botões e dos
    campos, a chave, os cartões, os vãos, a fileira de botões, o alinhamento à esquerda, o texto cortado e o link na cor do navegador (azul, e roxo depois de aberto). Com `--where <palavra>`, diz a
    aba, o cartão e o texto. Com `--same`, compara **o mesmo cartão nos oito**: a letra, a cor, o ícone, o traço, os cantos e o fundo que mudam de um módulo para outro; o que sobra de propósito está em `reference/measures.md`, **O que a régua mostra de propósito**. É ela que acha as duas regras certas que dão uma tela errada, o que o CSS sozinho não mostra. Medida nova na tabela daqui entra no `STANDARD` dela.
+   Ela só abre as Configurações e o Sobre. Para as outras telas e as janelas, `python3 tools/measures_every.py <pasta> [módulo]` (1 a 3 minutos por módulo) toca em tudo a 1280, 390 e 320 px e diz a
+   letra fora da escala, o ícone com medida quebrada, os cantos, o nome cortado com «…», os botões diferentes na mesma fileira e o botão que não ocupa a largura no celular.
 4. **Opção nova, ou coisa nova que depende de uma opção**: `python3 tools/options_off.py <pasta da demonstração> <módulo> --option <nome da chave>` (menos de 1 minuto; a primeira de um módulo, até 2) liga tudo, desliga essa opção, anda pelas telas e janelas e diz o que é dela e ficou
    (`sections-and-icons.md`, **Opção desligada some de tudo**). Sem o `--option`, todas as do módulo, em segundo plano. Ela acusa e você olha: nem todo achado é erro, e o que fica de propósito entra no `EXCEPTIONS` dela, com o motivo.
 5. No teste de tela do app (o arquivo da tela, nunca a bateria inteira), a **régua** de `reference/measures.md`: o

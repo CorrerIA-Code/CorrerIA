@@ -192,7 +192,7 @@ export const calendarNotesStyles = css`
   }
   code {
     font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-    font-size: 0.92em;
+    font-size: 13px;
     background: var(--rv-surface-2);
     padding: 1px 5px;
     border-radius: 6px;

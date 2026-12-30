@@ -57,8 +57,8 @@ export const notebookStyles = css`
     flex: none;
   }
   .tchip .i {
-    width: 15px;
-    height: 15px;
+    width: 17px;
+    height: 17px;
     color: var(--rv-muted);
   }
   .tchip.on {

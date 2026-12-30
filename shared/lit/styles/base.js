@@ -214,7 +214,7 @@ export const baseStyles = css`
     max-width: min(560px, calc(100% - 28px));
     width: max-content;
     padding: 12px 12px 12px 18px;
-    border-radius: 16px;
+    border-radius: var(--rv-r-ctl);
     background: var(--rv-text);
     color: var(--rv-surface);
     font-size: 15px;

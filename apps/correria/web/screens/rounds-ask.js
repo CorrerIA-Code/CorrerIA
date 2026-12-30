@@ -126,7 +126,7 @@ function roundsBlock() {
         ${r.sem_onde ? (L => html`<div class="ch-round-where one"><button class="btn out${L.cls}" data-resultado data-a="ronda-ir" data-v="${r.id}" data-sem="1" ${attrs(bqAttr('escolha', r.nome, r.resumo || ''))}>${L.icone || ic('chev', 'ic-s')}<span>${L.hoje ? 'Fazer de novo' : 'Começar'}${L.quando}</span></button></div>`)(side(r, ''))
         : r.livre ? html`<div class="ch-ed-new" ${attrs(bqAttr('escolha', r.nome))}><input id="ch-ronda-onde" class="inp" maxlength="60" placeholder="Qual cômodo?" aria-label="Cômodo" enterkeyhint="done" .value=${valorVivo(R.livre || '')}>
             <button class="btn pri" data-resultado data-a="ronda-ir" data-v="${r.id}">${ic('check', 'ic-s')}Começar</button></div>`
-        : html`<div class="ch-round-where">${r.onde.map(n => (L => html`<button class="btn out${L.cls}" data-resultado data-a="ronda-ir" data-v="${r.id}" data-onde="${n}" ${attrs(bqAttr('escolha', r.nome, n))}>${L.icone}<span>${n}${L.quando}</span></button>`)(side(r, n)))}</div>`}${skip(r)}
+        : html`<div class="ch-round-where">${r.onde.map(n => (L => html`<button class="btn out${L.cls}" data-resultado data-a="ronda-ir" data-v="${r.id}" data-onde="${n}" ${attrs(bqAttr('escolha', r.nome, n))}>${L.icone || ic('chev', 'ic-s')}<span>${n}${L.quando}</span></button>`)(side(r, n)))}</div>`}${skip(r)}
       </section>`)}</div>`;
 }
 // O anel dos Remédios de hoje, com «n/total» no meio

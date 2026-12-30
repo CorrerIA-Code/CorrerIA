@@ -218,6 +218,11 @@ dialog:modal { overscroll-behavior: contain; }
   .hbars.itens .hb-v { justify-content: flex-start; }
   .hbars.itens .hb-v span { min-width: 0; text-align: left; }
 }
+/* em 320 px, todas: ao lado do valor e da parte, do nome do cômodo só sobrava a primeira letra */
+@container barras (max-width: 260px) {
+  .hbar { grid-template-columns: minmax(0, 1fr); row-gap: 5px; }
+  .hb-v span { min-width: 0; text-align: left; }
+}
 /* a depreciação: depois de hoje, a linha tracejada (a previsão) */
 .area .ln.prev { stroke-dasharray: 5 4; opacity: 0.8; }
 /* Gráficos › Ordem dos cartões. A linha do fim da tela, como a do Agora do ResolvIA (o .now-order); a janela com o ícone, o nome, a alça e a chave

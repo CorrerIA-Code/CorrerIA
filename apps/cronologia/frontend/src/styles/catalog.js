@@ -444,6 +444,10 @@ export const catalogStyles = css`
     height: 40px;
     font-size: 17px;
   }
+  .person-row > .avatar .i {
+    width: 22px;
+    height: 22px;
+  }
   .person-row .hint {
     white-space: normal;
     line-height: 1.35;

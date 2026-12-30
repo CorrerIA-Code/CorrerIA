@@ -150,6 +150,22 @@ export const listsStyles = css`
     margin-right: 5px;
     vertical-align: -2px;
   }
+  /* sozinha, cresce até caber (o mínimo é a meia largura de sempre) */
+  .item .it-body > .chips > .tag:only-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-width: calc(50% - 3px);
+    max-width: 100%;
+  }
+  /* em 320 px, cada etiqueta do tamanho do que diz: em duas colunas iguais, «toda semana» virava «toda…» */
+  @media (max-width: 359.98px) {
+    .item .it-body > .chips {
+      display: flex;
+    }
+    .item .it-body > .chips > .tag {
+      max-width: 100%;
+    }
+  }
   .tag.pts {
     border-color: transparent;
     background: color-mix(in srgb, #e0a100 18%, transparent);

@@ -134,5 +134,5 @@ export const equipPickerStyles = `
   .eq-sel .eq-ic { background: var(--rv-accent); color: var(--rv-on-accent, #fff); }
   .eq-pick > .eq-pick { gap: 8px; }
   .eq-more, .eq-add { display: inline-flex; align-items: center; gap: 6px; }
-  .eq-more .i, .eq-add .i { width: 16px; height: 16px; flex: none; }
+  .eq-more .i, .eq-add .i { width: 17px; height: 17px; flex: none; }
 `;

@@ -199,8 +199,8 @@ export const scoreSettingsStyles = css`
     gap: 6px;
   }
   .remind-seg .i {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
   }
   /* the exact time, then the line of who gets it and Testar no meu celular */
   .remind-row {

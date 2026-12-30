@@ -38,7 +38,7 @@ ul.rounds-stages > li:last-child { border-bottom: 0; }
 /* Até 359 px, um botão por linha («Salvar e testar» encostava na borda); o Criar backup e o Ver backups cabem lado a lado */
 @media (max-width: 359px) { .data-actions.two-cols { grid-template-columns: 1fr; } #backup .data-actions.two-cols { grid-template-columns: 1fr 1fr; } }
 /* No quadro da Conta do Google e no do Gemini Notebook, um por linha no celular: lado a lado, «Entrar com o Google» perde o ícone */
-@media (max-width: 480px) { #google .data-actions.two-cols, #outlook .data-actions.two-cols, #notebook .data-actions.two-cols { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { #google .data-actions.two-cols, #outlook .data-actions.two-cols, #notebook .data-actions.two-cols, .sub-box .data-actions.two-cols { grid-template-columns: 1fr; } }
 /* Criar backup e Ver backups numa linha também em 320 px (o texto não quebra: o ícone sai antes) */
 .data-actions.two-cols .btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 /* O Criar backup e o Ver backups ficam com o ícone; o no-clipping.js quebra o nome antes */
@@ -47,6 +47,7 @@ ul.rounds-stages > li:last-child { border-bottom: 0; }
 body.full-screen #dados-aviso .data-actions.two-cols { grid-template-columns: 1fr 1fr; justify-content: stretch; }
 .data-actions + .line-sw { margin-top: 18px; }
 .data-actions + .data-actions { margin-top: 8px; }
+.ch-list > .data-actions { justify-content: center; }  /* o Ver as anteriores não é de quem fala: no meio */
 /* O Adicionar e abrir outro e o Adicionar, do mesmo tamanho, na largura da janela; o nome longo quebra a linha */
 .data-actions.other-footer, .window .data-actions.other-footer { grid-template-columns: 1fr 1fr; }
 /* O nome em duas linhas justas, nos 50 px dos outros botões (eram 62), como no ResolvIA */
@@ -60,6 +61,8 @@ body.full-screen #dados-aviso .data-actions.two-cols { grid-template-columns: 1f
 .data-confirm p { margin: 0 0 10px; overflow-wrap: anywhere; }
 ul.zips li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 ul.zips li:last-child { border-bottom: 0; padding-bottom: 0; }
+/* em 320 px, dois botões deixavam menos de 100 px para o texto: vão juntos para a linha de baixo, à direita */
+@media (max-width: 359px) { ul.zips li:has(> button ~ button, > a ~ button) { justify-content: flex-end; } ul.zips li:has(> button ~ button, > a ~ button) > span { flex-basis: 100%; } }
 ul.zips .data-confirm { flex-basis: 100%; }
 /* As planilhas do Google: o erro de cada uma, o Abrir (um link) sem o sublinhado e a lista a 10 px do título dela */
 ul.zips small { overflow-wrap: anywhere; }
@@ -131,7 +134,7 @@ body.sidebar .ch-msg[data-gov] > .ch-bubble { max-width: min(78%, 900px); }
 .ch-bubble.fake { display: flex; gap: 8px; }
 .ch-bubble.fake > .ic-s { margin-top: 3px; color: var(--danger); }
 .ch-open { margin: 8px 0 2px; width: 100%; max-width: 280px; text-decoration: none; }
-.chip { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card); color: var(--text); font-size: 15px; }
+.chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--height); padding: 6px 14px; border-radius: var(--r-ctl); border: 1.5px solid var(--line-2); background: transparent; color: var(--text-2); font: 500 14px/1.2 var(--font); }
 .chip:active { background: var(--card-2); }
 .ch-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--bg); border-top: 1px solid var(--line);
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
@@ -218,7 +221,6 @@ body.with-window #toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .cam-side:last-child { justify-content: flex-end; }
 .cam-last { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; border: 2px solid #fff; }
 .cam-n { margin-left: -14px; margin-top: -40px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; display: grid; place-items: center; background: var(--action, #1a7f37); color: #fff; font-size: 13px; }
-.cam-ready { display: inline-flex; align-items: center; gap: 6px; height: 50px; padding: 0 18px; border-radius: 25px; background: var(--action, #1a7f37); color: #fff; font-weight: 600; font-size: 15px; }
 .ch-more { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px dashed var(--line-2); background: transparent; color: var(--accent-text); font-size: 14px; font-weight: 600; cursor: pointer; }
 
 /* ---------- Mais (o menu) */

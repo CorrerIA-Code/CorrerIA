@@ -14,12 +14,12 @@
 /* No computador, o Sobre na largura toda, como as outras telas */
 @media (min-width: 1000px) { .about { max-width: none; } }
 .about-hero {
-  position: relative; overflow: hidden; margin-top: 22px; padding: 30px 20px 26px; text-align: center;
-  border: 1px solid var(--line); border-radius: var(--r-lg);
+  position: relative; overflow: hidden; margin-top: 8px; padding: 30px 18px 26px; text-align: center;
+  border: 1px solid var(--line); border-radius: var(--r-card);
   background: radial-gradient(120% 90% at 50% 0%, var(--tag-soft), transparent 70%), var(--surface);
 }
 .ab-mark {
-  display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 16px;
+  display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 18px;
   background: var(--tag); border: 1px solid var(--tag-edge); color: var(--tag-ink); transform: rotate(-8deg);
   box-shadow: 0 10px 24px -12px var(--tag-edge);
 }
@@ -29,13 +29,13 @@
 .ab-what { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
 @media (max-width: 360px) { .ab-what { font-size: 12px; letter-spacing: 0.08em; } }
 .ab-tag { margin: 14px 0 0; color: var(--ink); font-size: 16px; font-style: italic; }
-.about-why p { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.55; max-width: 64ch; }
+.about-why p { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.55; max-width: 64ch; }
 /* Novidades da versão (o cartão do CronologIA): a versão, os itens com o marcador na cor do app e, no fim, a linha que dobra com as versões de antes */
 .news-v { margin: 0 0 8px; color: var(--muted); font: 500 14px/1.3 var(--font); }
 .news-l li::marker { color: var(--tag-text); }
 .about-news > .news-before { margin: 12px 0 0; }
 .about-apps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.ab-row { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.ab-row { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
 .ab-row .mb { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .ab-row b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 600 20px/1.2 var(--font-c); letter-spacing: 0.005em; }
 .ab-wm { white-space: nowrap; }
@@ -43,16 +43,14 @@
 .ab-row > .ic { color: var(--muted); flex: none; }
 .ab-here {
   align-self: center; padding: 3px 8px; border-radius: 999px; background: var(--tag-soft); color: var(--tag-text);
-  font: 600 13px/1.1 var(--font); font-style: normal; letter-spacing: 0; white-space: nowrap;
+  font: 600 12px/1.3 var(--font); font-style: normal; letter-spacing: 0; white-space: nowrap;
 }
-.ab-report, .ab-github { display: flex; width: 100%; height: 48px; margin-top: 30px; font-size: 16px; }
-.ab-report + .ab-github { margin-top: 10px; }
-.ab-report .ic, .ab-github .ic { width: 19px; height: 19px; }
+.ab-report, .ab-github { display: flex; width: 100%; margin: 0 0 8px; }
 .panel > h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font: 700 23px/1.1 var(--font-c); letter-spacing: 0.005em; }
 .panel > p.lead, .sec > p.lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; max-width: 64ch; }
 /* dentro de uma seção, as linhas de opções não têm linha entre elas (o ícone de cada uma marca onde começa); as listas de dados
    (categorias, backups, versões, novidades) continuam com a linha fina entre as entradas, sem a do fim */
-.opts > li { display: flex; align-items: center; gap: 16px; padding: 12px 4px; flex-wrap: wrap; }
+.opts > li { display: flex; align-items: center; gap: 16px; padding: 12px 0; flex-wrap: wrap; }
 .opts.cats, .opts.bk-list, .opts.versions { border-top: 1px solid var(--line); }
 .opts.cats > li, .opts.bk-list > li, .opts.versions > li { border-bottom: 1px solid var(--line); }
 .opts.cats > li:last-child, .opts.bk-list > li:last-child, .opts.versions > li:last-child { border-bottom: 0; }
@@ -112,7 +110,7 @@ dialog .toasts { bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 50; 
 dialog:has(> .dlg > .dlg-f:not(:empty)) .toasts { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
 .toast {
   pointer-events: auto; display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 10px 10px 10px 16px;
-  background: var(--toast-bg); color: var(--toast-ink); border-radius: 10px; box-shadow: var(--shadow); font-size: 15px;
+  background: var(--toast-bg); color: var(--toast-ink); border-radius: var(--r); box-shadow: var(--shadow); font-size: 15px;
   animation: toastin 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .toast.err { box-shadow: inset 3px 0 0 var(--dark-danger), var(--shadow); }

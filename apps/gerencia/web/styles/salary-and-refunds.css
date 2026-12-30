@@ -77,6 +77,13 @@ p, .lead, .help, .note-text { text-wrap: pretty; }
 .g-num-n { min-width: 0; font: 600 14px/1.2 var(--font); color: var(--text); }
 .g-num > b { grid-column: 1 / -1; min-width: 0; font: 700 24px/1.1 var(--font-d); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .g-num > small { grid-column: 1 / -1; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
+/* em 320 px, um valor de seis dígitos cabe numa linha, e o nome inteiro ao lado do ícone, sem o quadrado dele (como no OdisseIA) */
+@media (max-width: 359px) {
+  .g-num { grid-template-columns: 18px minmax(0, 1fr); padding: 12px 10px; column-gap: 6px; }
+  .g-num-ic { width: 18px; background: none; }
+  .g-num-n { font-size: 13px; }
+  .g-num > b { font-size: 21px; white-space: nowrap; }
+}
 @media (min-width: 1000px) {
   .g-nums { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   /* As Configurações em linhas de dois, como as Rondas do CorrerIA: os dois de uma linha com a altura do maior; um fechado fica só com o título; um
@@ -137,6 +144,7 @@ p, .lead, .help, .note-text { text-wrap: pretty; }
    direita do nome */
 .home-search-line > .home-search { flex: 1; min-width: 0; margin: 0; }
 .card.home-findings > .rot > b { margin-left: auto; font: 600 16px var(--font-d); color: var(--muted); }
+@media (max-width: 359px) { .card.tips > .rot > b { width: min-content; min-width: 4em; font-size: 16px; line-height: 1.15; text-align: right; white-space: normal; } } /* o valor em duas linhas: o título ia para três */
 .home-findings-l { margin-top: 12px; }
 .home-findings-l > .invest:last-child, .home-findings-l > .entry:last-child { margin-bottom: 0; }
 .home-more { margin: 12px 2px 0; }
@@ -200,7 +208,7 @@ p, .lead, .help, .note-text { text-wrap: pretty; }
 .op-t .refund-st.ok { color: var(--good); }
 .refund-btns > .btn:nth-child(3) { grid-column: 1 / -1; }
 @media (min-width: 1000px) {
-  .refund-btns { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; }
+  .refund-btns { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .refund-btns > .btn { white-space: nowrap; }
   .refund-btns > .btn:nth-child(3) { grid-column: auto; }
 }

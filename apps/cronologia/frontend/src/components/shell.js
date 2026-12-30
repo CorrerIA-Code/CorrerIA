@@ -155,7 +155,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     const name = hello ? this._userName() : "";
     // Nada embaixo do título; sem conexão, quem diz é a faixa do alto (a .offline)
     return html`<header class="brand-head">
-      <div class="head-row"><p class="eyebrow">${this._brand("brand")}${name ? html`<span class="sep"> · </span>Olá, ${name}` : ""}</p>${this._renderChatBtn()}${this._renderMicBtn()}${this._renderTopActs()}</div>
+      <div class="head-row"><p class="eyebrow">${this._brand("brand")}${name ? html`<span class="greeting"><span class="sep"> · </span>Olá, ${name}</span>` : ""}</p>${this._renderChatBtn()}${this._renderMicBtn()}${this._renderTopActs()}</div>
       ${up ? html`<button class="uplink" @click=${() => this._goMenu()}>${icon("chevron-left")}<span>Mais</span></button>` : nothing}
       ${this._withFullBtn(html`<h1 class="page-title">${PAGE_IC[title] ? html`<span class="more-ic page-ic" aria-hidden="true">${icon(PAGE_IC[title])}</span>` : nothing}${title}</h1>`)}
       ${extra}

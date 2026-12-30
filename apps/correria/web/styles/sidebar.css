@@ -68,6 +68,7 @@
 .ch-round-result { margin: 2px 0 10px; color: var(--muted); font-size: 13.5px; }
 .ch-round-where { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ch-round-where .btn { min-width: 0; white-space: normal; }
+@media (max-width: 999px) { .ch-round-where > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; } } /* a que sobra sozinha ocupa a linha */
 /* O cômodo já feito hoje numa cor diferente (verde, cheio); E o que está dentro do prazo do aviso */
 .ch-round-where .btn.completed { background: color-mix(in srgb, var(--good) 22%, var(--card)); border-color: var(--good); color: var(--text); }
 .ch-round-where .btn.completed .ic-s { color: var(--good); }

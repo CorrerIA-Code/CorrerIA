@@ -99,7 +99,7 @@ button.zone-h .arrow { color: var(--muted); flex: none; transition: transform .2
 .grouping-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .grouping-l > svg:first-child { color: var(--tag-text); }
 /* O Agrupar por fecha pelo título (fechado, o escolhido ao lado), com a seta no canto, como os grupos */
-.grouping-l > .grouping-val { color: var(--muted); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grouping-l > .grouping-val { margin-left: -4px; color: var(--muted); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sbar .grouping { margin: 0; }
 /* o Filtros e o Agrupar por num cartão só, com o fundo, a borda e os cantos do `.sec` */
 .upper-list { margin: 0 0 18px; padding: 4px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
@@ -141,6 +141,7 @@ button.zone-h .arrow { color: var(--muted); flex: none; transition: transform .2
 /* a contagem (e a soma) à esquerda, o Selecionar à direita, na cor do app */
 .ssum .ssum-n { min-width: 0; } /* Sem lugar, a soma desce inteira para a linha de baixo (o corte escondia o valor) */
 .ssum .sel-go { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 40px; margin: -8px 0; padding: 0 2px; border: 0; background: none; color: var(--tag-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ssum .sel-go .ic { width: 18px; height: 18px; }
 .ssum b { color: var(--ink); font: 600 19px/1 var(--font-c); white-space: nowrap; }
 /* Na linha da contagem, colado à esquerda do Selecionar */
 .ssum > .fold-all-button { flex: none; margin: -8px 4px -8px auto; }
@@ -262,4 +263,4 @@ dialog[open]::backdrop { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { dialog::backdrop { transition: none; } }
 .dlg { display: flex; flex-direction: column; height: 100%; max-height: inherit; min-height: 0; }
 .dlg-h { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--line); flex: none; }
-.dlg-h h2 { flex: 1; margin: 0; font: 600 22px/1.2 var(--font-c); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlg-h h2 { flex: 1; margin: 0; font: 600 22px/1.2 var(--font-c); min-width: 0; overflow-wrap: break-word; } /* um nome comprido vai para a linha de baixo, nunca «…» */

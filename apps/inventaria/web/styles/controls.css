@@ -118,7 +118,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; }
 @media (min-width: 700px) { .mic-top, .chat-top { margin: 0; } }
 /* No computador, o Conversar e o Falar com o nome */
 @media (min-width: 1000px) {
-  .mh-row .top-acts > .mic-top, .mh-row .top-acts > .chat-top { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; padding: 0 16px 0 12px; border-radius: 10px; font: 600 14px/1 var(--font, inherit); }
+  .mh-row .top-acts > .mic-top, .mh-row .top-acts > .chat-top { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; padding: 0 16px 0 12px; border-radius: var(--r); font: 600 14px/1 var(--font, inherit); }
   .mh-row .top-acts > .mic-top .top-lbl, .mh-row .top-acts > .chat-top .top-lbl { display: inline; }
 }
 /* Sem espaço na coluna dos botões, o Conversar, o Falar e o Catalogar ficam só com o ícone; o Adicionar fica com o nome */

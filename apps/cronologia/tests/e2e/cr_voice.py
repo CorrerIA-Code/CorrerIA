@@ -81,8 +81,9 @@ async def main():
         check(await a.locator(".mic-top:not(.chat-top):visible").count() == 1, "Calendário: the microphone too")
         box = await a.locator(".mic-top:not(.chat-top):visible").bounding_box()
         check(box and box["x"] + box["width"] > 360 and box["y"] < 120, f"Calendário: the microphone at the top right, like on the other screens ({box})")
-        eb = await a.locator(".cal-page .head-row .eyebrow").bounding_box()
-        check(eb and eb["height"] < 40, f"Calendário: CronologIA · Olá, Davi in one line ({eb and eb['height']})")
+        eb = await a.locator(".cal-page .head-row .eyebrow").evaluate("""(e) => { const end = e.getBoundingClientRect().bottom, middle = [...e.children].map((x) => { const r = x.getBoundingClientRect(); return [Math.round((r.top + r.bottom) / 2), r.bottom <= end]; });
+          return { middle, one: middle.every(([y, seen]) => seen && Math.abs(y - middle[0][0]) < 8), text: e.textContent.trim() }; }""")
+        check(eb["one"], f"Calendário: CronologIA · Olá, Davi in one line, all of it in sight ({eb})")
         # Buscar on Agora
         await a.locator(".tab", has_text="Agora").click(); await A.wait_for_timeout(600)
         hs = a.locator("form.home-search input")

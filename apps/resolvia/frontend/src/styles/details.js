@@ -80,12 +80,6 @@ export const detailsStyles = css`
     width: 23px;
     height: 23px;
   }
-  /* os botões de texto (Limpar, Todos, Nenhum, Ver IA…) com o ícone antes */
-  .text-btn > .i {
-    width: 18px;
-    height: 18px;
-    flex: none;
-  }
   .text-btn.inline:has(> .i) {
     display: inline-flex;
     vertical-align: middle;

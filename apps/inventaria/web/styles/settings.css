@@ -95,7 +95,7 @@ dialog.camera::backdrop { background: #000; }
 .cam-shutter span { width: 60px; height: 60px; border-radius: 50%; background: var(--tag); transition: transform 0.1s; }
 .cam-shutter:active span { transform: scale(0.88); }
 .cam-shutter:disabled { opacity: 0.4; }
-.cam-done { justify-self: end; padding: 12px 16px; border: 0; border-radius: var(--r); background: var(--tag); color: var(--tag-ink); font: 600 15px/1 var(--font); }
+.cam-done { justify-self: end; min-height: 50px; padding: 0 18px; border: 0; border-radius: var(--r); background: var(--action, #1a7f37); color: #fff; font: 600 15px/1 var(--font); }
 .cam-done:disabled { background: rgba(255, 255, 255, 0.18); color: rgba(255, 255, 255, 0.6); }
 .cam-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: camflash 0.35s ease-out both; }
 @keyframes camflash { from { opacity: 0.85; } to { opacity: 0; } }

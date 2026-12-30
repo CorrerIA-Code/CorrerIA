@@ -189,11 +189,11 @@ describe("2.177.0: o nome principal de uma linha sai inteiro", () => {
 });
 
 describe("2.177.0 (FA-V06): nenhuma letra com menos de 12 px", () => {
-  it("fora a marca do rodapé e as datas embaixo das colunas do Relatório", () => {
+  it("nas telas, no Relatório e no PDF", () => {
     const tiny = [];
     for (const f of [...SOURCES.map((x) => `frontend/src/${x}`), "rootfs/app/reports/report.js", "rootfs/app/shared/pdf.js", "rootfs/app/www/index.html"])
       for (const [sel, body] of ruleList(read(f)))
         for (const m of body.matchAll(/(?:font-size: ?|font: ?(?:\d+ )?)([\d.]+)px/g)) if (+m[1] < 12) tiny.push(`${nameOf(f)} ${sel.split(" ").slice(-2).join(" ")}`);
-    assert.deepEqual(tiny.sort(), ["report.js .brand-mark small", "report.js .col small"]);
+    assert.deepEqual(tiny, []);
   });
 });

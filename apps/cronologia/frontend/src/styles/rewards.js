@@ -330,8 +330,8 @@ export const rewardsStyles = css`
     color: var(--rv-accent);
   }
   .who-btn.everyone .avatar .i {
-    width: 60%;
-    height: 60%;
+    width: 17px;
+    height: 17px;
   }
   .won.everyone {
     background: var(--rv-ok-soft);

@@ -133,6 +133,12 @@
       return redraw();
     },
     /** O CorrerIA recém-instalado, sem nenhum módulo ligado. */
+    /** O quadro Fotos na lista: a casa gravada está sem a Tela cheia, e ele só aparece com ela. */
+    photoBoard() {
+      const board = state().quadro.modelos.find((m) => m.tipo === "fotos");
+      Object.assign(board, { disponivel: true, porque: "", fora: false });
+      return redraw();
+    },
     alone() {
       Object.assign(state(), { apps: [], adicionar: [] });
       correria().S.ch.msgs = [];

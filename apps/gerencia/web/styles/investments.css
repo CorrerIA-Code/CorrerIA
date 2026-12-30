@@ -93,6 +93,10 @@
   display: block; color: var(--text-2); font: 500 14px/1.3 var(--font); margin-bottom: 8px;
 }
 .help-text { color: var(--muted); font-size: 13px; margin-top: 7px; }
+/* Um número das Opções em botões: 18 px da opção de cima, a ajuda junto dos botões, e dois por linha no cartão de meia tela */
+.line-sw + .number-choice { margin-top: 10px; }
+.number-choice > .seg:has(+ .help-text) { margin-bottom: 0; }
+@media (min-width: 1000px) { .card:not(.is-wide) > .number-choice > .seg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .help-text:empty { margin-top: 0; }  /* Sem nada para dizer, não ocupa lugar (somava 7 px no fim da janela) */
 .help-text.msg-ai { color: var(--danger); margin: 8px 0 0; }
 /* Atalho no celular: os passos e o caminho com o Copiar ao lado */

@@ -105,9 +105,9 @@ export const nowEventsStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  @media (max-width: 360px) {
+  @media (max-width: 430px) {
     .ev-sub {
-      white-space: normal; /* em 320 px, a linha de baixo inteira, em mais linhas */
+      white-space: normal; /* no celular, a linha de baixo inteira, em mais linhas */
     }
   }
   /* A chuva e a temperatura na hora do compromisso */

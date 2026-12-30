@@ -247,10 +247,6 @@ export const themeStyles = css`
     max-width: 100%;
     position: relative;
   }
-  .pick .i {
-    width: 16px;
-    height: 16px;
-  }
   .panel > .overline + .row,
   .panel > .row:first-child,
   .panel > .bl-line:first-child > .row,
@@ -264,6 +260,11 @@ export const themeStyles = css`
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  @media (max-width: 359.98px) {
+    .row .hint {
+      white-space: normal; /* em 320 px, a segunda linha inteira, em duas */
+    }
   }
   .row .hint.view-hint {
     white-space: normal;

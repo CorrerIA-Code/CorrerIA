@@ -81,6 +81,7 @@ li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alar
 .no-prices[hidden]{display:none}
 .site-form{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
 .site-form .field{flex:1 1 200px}
+@media (max-width:999px){.site-form .field{flex-basis:100%}.site-form > button{flex:1 1 0}} /* o campo em cima e os dois botões, iguais, embaixo */
 .photo-items select.field{flex:1 1 140px}
 #coupon-items li{padding-bottom:10px;border-bottom:1px solid var(--line)}
 .ai-st{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--muted)}

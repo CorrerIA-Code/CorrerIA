@@ -105,16 +105,16 @@ export const routinesStyles = css`
 
   /* a pet: the paw in place of the initial */
   .avatar .i {
-    width: 58%;
-    height: 58%;
+    width: 16px;
+    height: 16px;
   }
   /* A janela Nova pessoa ou pet (era o .person-add, direto na tela) */
   .seg.person-kind button {
     gap: 6px;
   }
   .seg.person-kind .i {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
   }
   .avatar {
     width: 28px;
@@ -134,6 +134,10 @@ export const routinesStyles = css`
     height: 22px;
     font-size: 12px;
     margin-left: -4px;
+  }
+  .avatar.sm .i {
+    width: 14px;
+    height: 14px;
   }
   .pick.on .avatar.sm {
     background: rgba(255, 255, 255, 0.4);
@@ -303,6 +307,19 @@ export const routinesStyles = css`
     color: var(--rv-muted);
     line-height: 1.3;
   }
+  /* em 320 px, «Suplemento» inteiro na linha dele */
+  @media (max-width: 359.98px) {
+    .dose-main {
+      gap: 8px;
+    }
+    .dose-time {
+      width: 42px;
+    }
+    .dose .dose-btn {
+      min-width: 0;
+      padding: 0 10px;
+    }
+  }
   .dose.tomado .dose-tx b {
     color: var(--rv-muted);
     text-decoration: line-through;
@@ -327,7 +344,7 @@ export const routinesStyles = css`
     min-width: 84px;
     min-height: 40px;
     padding: 0 14px;
-    border-radius: 13px;
+    border-radius: var(--rv-r-ctl);
     font-weight: 700;
     font-size: 15px;
     border: 1.5px solid var(--rv-line-strong);

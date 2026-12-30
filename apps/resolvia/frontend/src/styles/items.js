@@ -77,10 +77,6 @@ export const itemsStyles = css`
     gap: 6px;
     white-space: nowrap;
   }
-  .result-head .text-btn .i {
-    width: 18px;
-    height: 18px;
-  }
   .result-head .result-n {
     flex: 1;
     min-width: 0;

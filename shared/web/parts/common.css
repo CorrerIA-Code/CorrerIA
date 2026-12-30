@@ -26,7 +26,7 @@ button.go-start { text-align: left; -webkit-tap-highlight-color: transparent; }
 .line-t { flex: 1; min-width: 0; }
 .line-t b { display: block; font: 600 17px/1.2 var(--font); }
 .line-t small { color: var(--muted); font-size: 14px; }
-.about-top { position: relative; overflow: hidden; text-align: center; padding: 30px 20px 26px; margin-bottom: 18px; border-radius: var(--r-card); border: 1px solid var(--line);
+.about-top { position: relative; overflow: hidden; text-align: center; padding: 30px 18px 26px; margin-bottom: 18px; border-radius: var(--r-card); border: 1px solid var(--line);
   background: radial-gradient(120% 90% at 50% 0%, var(--accent-soft), transparent 70%), var(--card); }
 .sb-motto { margin: 14px 0 0; font-size: 16px; font-style: italic; }
 /* O Novidades da versão: «Versão X» como o título de um campo e uma linha por item, com o marcador na cor do app */
@@ -309,6 +309,7 @@ número no canto do ícone; as listas, o Procurar e a versão voltam com a barra
 .order-end .ic { width: 18px; height: 18px; }
 
 /* apps: gerencia inventaria odisseia economia */
+@media (min-width: 1000px) { .top-acts :is(.mic-top, .chat-top, .add-top) svg { width: 18px; height: 18px; } } /* no computador, os botões do alto com o mesmo ícone */
 .usage-last li .t { flex-basis: 100%; font-size: 13px; }
 .grouping.is-closed { gap: 0; }
 .ord-list { list-style: none; margin: 0; padding: 0; }
@@ -394,6 +395,10 @@ html:not([data-focus="teclado"]) :has(> input:focus-visible) { outline: none !im
 .seg { min-height: var(--height); align-items: stretch; }
 
 /* apps: correria gerencia economia */
+/* o Pronto da câmera: o botão principal, como em qualquer janela */
+.cam-ready { justify-self: end; display: inline-flex; align-items: center; gap: 9px; min-height: 50px; padding: 0 18px; border: 0; border-radius: var(--r-ctl); background: var(--action, #1a7f37); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.cam-ready[hidden] { display: none; }
+.cam-ready svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .brand span { color: var(--accent-text); }
 @supports (container-type: scroll-state) {
   .tab-row-wrap { container-type: scroll-state; container-name: sticky-bar; }

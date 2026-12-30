@@ -70,7 +70,7 @@ const STYLE = `
 .wp-cell{min-width:0;min-height:44px;padding:0;border:0;border-radius:12px;background:var(--ss-soft2);color:inherit;font:inherit;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
 .wp-cell:focus-visible{background:var(--ss-soft);outline:none}
 .wp-foot{display:flex;padding:10px 16px 14px;flex:none}
-.wp-ok{flex:1;min-height:48px;border:0;border-radius:999px;background:var(--ss-a);color:var(--wp-on-a);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.wp-ok{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border:0;border-radius:12px;background:var(--action,#1a7f37);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .wp-ok:focus-visible{outline:2px solid var(--wp-ink);outline-offset:2px}
 .wp-mhead{display:flex;align-items:center;gap:4px;padding:0 0 8px}
 .wp-mhead b{flex:1;text-align:center;font-size:17px;font-weight:600}
@@ -80,13 +80,14 @@ const STYLE = `
 .wp-nav svg{width:22px;height:22px}
 .wp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .wp-wd{font-size:12px;font-weight:600;color:var(--ss-mut);text-align:center;padding:2px 0 4px}
-.wp-day{min-width:0;height:44px;padding:0;border:0;border-radius:14px;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer}
+.wp-day{min-width:0;height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer}
 .wp-day:focus-visible{background:var(--ss-soft2);outline:none}
 .wp-day.out{color:var(--ss-mut)}
 .wp-day.today{box-shadow:inset 0 0 0 1.5px var(--ss-a);font-weight:700}
 .wp-day.on{font-weight:700}
 .wp-day:disabled{opacity:.3;cursor:default;background:transparent}
 .wp svg.i{width:20px;height:20px}
+.wp .wp-ok svg.i{width:18px;height:18px}
 .wp .wp-cell.on,.wp .wp-day.on{background:var(--ss-a);color:var(--wp-on-a)}
 .wp .wp-cell.on:focus-visible,.wp .wp-day.on:focus-visible{outline:2px solid var(--wp-ink);outline-offset:2px}
 /* 1.147.0 (o PADROES.md, «O contorno do foco só com o teclado»): com o mouse e o dedo (o data-foco do keyboard-keys.js), nem o contorno nem o fundo do foco */

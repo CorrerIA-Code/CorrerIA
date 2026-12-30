@@ -123,8 +123,8 @@ describe("RE-T25: o texto pequeno com 4,5:1 ou mais", () => {
 
 describe("RE-T27: as letras, os botões e os ícones da tabela", () => {
   const SCALE = new Set([34, 23, 22, 21, 20, 19, 17, 16, 15, 14, 13.5, 13, 12]);
-  // de propósito: o número de destaque (com tabular-nums); no relatório, as datas embaixo das colunas e a linha do rodapé
-  const THEY_STAY = { "styles.js": [], "charts.js": [".g-kpi > b"], "report.js": [".overview b", ".col small", ".brand-mark small"] };
+  // de propósito: o número de destaque (com tabular-nums)
+  const THEY_STAY = { "styles.js": [], "charts.js": [".g-kpi > b"], "report.js": [".overview b"] };
 
   for (const [file, f] of [["styles.js", "frontend/src/styles/styles.js"], ["charts.js", "frontend/src/screens/charts.js"], ["report.js", "rootfs/app/reports/report.js"]]) {
     it(`${file}: só os tamanhos da escala`, () => {

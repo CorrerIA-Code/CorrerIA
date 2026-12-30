@@ -3,7 +3,7 @@
 .dlg-h h2:has(> .dlg-ic) { display: flex; align-items: center; gap: 10px; overflow: visible; }
 .dlg-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--tag-soft); color: var(--tag-text); }
 .dlg-ic .ic { width: 18px; height: 18px; }
-.dlg-tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlg-tt { min-width: 0; }
 .dlg-b { padding: 20px; overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; }
 /* Em toda janela, os botões do pé dividem a largura por igual, com o ícone e o nome: um só ocupa a janela, dois ficam meio a meio (as confirmações,
    o Adicionar e abrir outro com o Adicionar) e três em três colunas (a ficha). O que só tem o ícone fica à esquerda, com 58 px: a lixeira e o Falar

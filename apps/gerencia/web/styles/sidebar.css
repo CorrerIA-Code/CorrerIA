@@ -35,10 +35,10 @@ button.brand-mark { text-align: left; -webkit-tap-highlight-color: transparent; 
   .header-top > .mic-top, .header-line > .icbtn { display: none; }
   .header h1 { margin-top: 8px; }
   .top-acts { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0; container-type: inline-size; }
-  .top-acts .btn { min-height: 40px; padding: 0 16px; border-radius: 10px; }
+  .top-acts .btn { min-height: 40px; padding: 0 16px; }
   .top-acts .btn:not(.pri):not(.new-button) { background: transparent; }
   /* O Conversar e o Falar com o nome */
-  .top-acts .mic-top { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; padding: 0 16px 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+  .top-acts .mic-top { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; padding: 0 16px 0 12px; border-radius: var(--r-ctl); font-size: 14px; font-weight: 600; }
   .top-acts .mic-top .top-lbl, .top-acts .btn .top-lbl { display: inline; }
   @container (max-width: 560px) {
     .top-acts .mic-top .top-lbl, .top-acts .btn[data-a="ia"] .top-lbl { display: none; }

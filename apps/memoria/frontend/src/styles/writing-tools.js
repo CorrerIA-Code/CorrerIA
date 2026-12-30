@@ -289,7 +289,7 @@ export const writingToolsStyles = css`
     height: 44px;
     margin: 0;
     padding: 0 16px 0 12px;
-    border-radius: 10px;
+    border-radius: var(--rv-r-ctl);
     font: inherit;
     font-size: 14px;
     font-weight: 600;

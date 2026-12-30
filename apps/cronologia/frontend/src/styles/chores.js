@@ -226,6 +226,11 @@ export const choresStyles = css`
   .chore > .how-to-line {
     padding-left: 42px;
   }
+  @media (max-width: 359.98px) {
+    .dose > .how-to-line {
+      padding-left: 50px; /* a hora e o vão são menores (o .dose-time do routines.js) */
+    }
+  }
   .maint > .how-to-line {
     padding-left: 56px;
   }

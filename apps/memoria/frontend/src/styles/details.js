@@ -224,16 +224,10 @@ export const detailsStyles = css`
     margin: 0;
     background: none;
   }
-  .text-btn > .i {
-    width: 16px;
-    height: 16px;
-    flex: none;
-  }
   .text-btn.inline:has(> .i) {
     vertical-align: middle;
   }
-  .toast button,
-  .cam-done {
+  .toast button {
     display: inline-flex;
     align-items: center;
     gap: 6px;

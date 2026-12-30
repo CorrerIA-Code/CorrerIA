@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.196.1
+
+- **Medidas acertadas** no **Quem mora** e nos botões estreitos.
+
 ## 1.196.0
 
 - **Folhetos**: você escolhe quantas **Páginas por folheto** a IA lê, em quantas **Lojas com folheto novo por busca**, e quantos **Encartes lidos por busca**, até **Sem limite**. Fica em Mais › Configurações › Opções. Se aumentar as páginas, a IA lê só as que faltavam. Em **Mais › Lojas**, um folheto lido pela metade diz quantas páginas foram lidas. Antes, da página 13 em diante ninguém lia, e nada avisava.

@@ -115,6 +115,7 @@ export const historyStyles = css`
     color: var(--rv-accent);
   }
   .statement .statement-day .statement-n {
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0;
   }
@@ -289,7 +290,7 @@ export const historyStyles = css`
     align-items: center;
     gap: 8px;
     padding: 16px 8px 14px;
-    border-radius: 18px;
+    border-radius: var(--rv-r-ctl);
     border: 1.5px solid var(--c);
     background: var(--cs);
     font-size: 16px;

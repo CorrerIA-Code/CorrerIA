@@ -348,7 +348,7 @@ export const editStyles = css`
       min-height: 50px;
       height: 50px;
       padding: 0 18px 0 14px;
-      border-radius: 10px;
+      border-radius: var(--rv-r-ctl);
       font-size: 14px;
     }
   }
@@ -360,7 +360,7 @@ export const editStyles = css`
       width: auto;
       height: 44px;
       padding: 0 16px 0 12px;
-      border-radius: 10px;
+      border-radius: var(--rv-r-ctl);
       gap: 8px;
       font-size: 14px;
       font-weight: 600;
@@ -434,15 +434,6 @@ export const editStyles = css`
     50% {
       opacity: 0.6;
     }
-  }
-  .cam-done {
-    justify-self: end;
-    padding: 12px 16px;
-    border-radius: var(--rv-r-ctl);
-    background: var(--rv-accent);
-    color: var(--rv-on-accent);
-    font-weight: 600;
-    font-size: 15px;
   }
   .extra-row {
     display: flex;

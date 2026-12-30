@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.155.3
+
+- **Medidas acertadas** no **Repetir uma semana** e no Sobre.
+
 ## 1.155.2
 
 - **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.

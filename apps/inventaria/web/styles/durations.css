@@ -41,7 +41,7 @@
 @media (max-width: 440px) { .iacts.vacts .ai-b.ai-lg .ai-t { max-width: 3.9em; } } /* em duas linhas, o texto da largura dele, junto do ícone */
 @media (max-width: 359px) { .iacts.vacts .ai-b.ai-lg { gap: 4px; padding: 0 3px; } }
 .ai-b.ai-sale .ai-t { display: none; }
-.ai-b.ai-sale { width: 40px; padding: 0; }
+.ai-b.ai-sale { width: 40px; padding: 0; border-radius: 50%; }
 @media (max-width: 360px) {
   .ai-li .irow { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 10px; padding-left: 4px; }
   .ai-li .thumb { width: 40px; height: 40px; }

@@ -56,8 +56,8 @@ html.only-window #speak-btn{display:none!important}  /* No CorrerIA, o Falar é 
 /* As perguntas em linhas, quebrando, como nos outros apps (nada de rolar de lado), cada uma com o ✨ */
 /* No meio, uma por linha, como no CorrerIA e nos outros apps */
 .chat-sug-l{display:flex;flex-direction:column;align-items:center;gap:8px}
-.chat-sug-l button{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;white-space:normal;text-align:left;overflow-wrap:anywhere}
-.chat-sug-l button svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chat-sug-l button{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:var(--height);padding:6px 14px;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);background:var(--surface);color:var(--ink-2);font-size:14px;font-weight:500;line-height:1.2;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.chat-sug-l button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* As perguntas prontas (Editar perguntas; com a conversa andando, pelo ✨), o clipe e os arquivos escolhidos */
 .chat-sug.is-open{margin:0 12px 8px;padding:10px;border:1px solid var(--line);border-radius:16px;max-height:42vh;overflow-y:auto}
 .chat-ed-show{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 4px;border:0;background:none;color:var(--accent-text);font-size:14px;font-weight:600}

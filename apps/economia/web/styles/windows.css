@@ -206,7 +206,6 @@ h1,h2,.brand,.via,.fact .v,.t-ben,.off,.opp-val strong,.r-val,.people .field,.co
 .num,.via,.de,.r-val,.opp-val,.fact .v,.t-ben,.off,.i-save,.i-others,.size-list,.stop,.route-total,.route-op,.code,.people .field{font-variant-numeric:tabular-nums}
 /* campos: 16px para o celular não dar zoom */
 .field,input,select,textarea{font-size:16px}
-.people label{font-size:14px;font-weight:500;color:var(--muted)}
 .hint,.lock{font-size:13px}
 /* botões */
 .route-op{font-size:15px;font-weight:500}

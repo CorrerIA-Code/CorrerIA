@@ -8,6 +8,7 @@ Lê o CSS e a marcação das telas dos 8 apps e conta, em cada arquivo:
   maiúsculas   text-transform: uppercase (título de grupo é em frase normal)
   número       <input type="number"> (as setas do navegador): o campo de texto do app com inputmode="numeric"
   caixinha     <input type="checkbox"> sem role="switch" (a caixinha quadrada do navegador): a chave do app ou o círculo
+  cantos       um controle (a regra com 44 a 52 px de altura) com cantos que não são os de 12 px do app
   espaço       style="…12px…" na marcação: o vão e a letra vêm da classe do papel
   ícone        um desenho escrito à mão numa tela, ou um que não é do conjunto (shared/icons/icon-set.js) num relatório ou num arquivo solto
 
@@ -31,17 +32,19 @@ BASE = os.path.join(ROOT, "tools", "baselines", "style.json")
 # as pastas das telas: a de cada app e a parte comum
 SCREEN_LIST = ("apps/correria/web", "apps/odisseia/web", "apps/gerencia/web", "apps/inventaria/web", "apps/economia/web",
          "apps/correria/app/www", "apps/odisseia/app/www", "apps/gerencia/app/www", "apps/inventaria/app/web",
-         "apps/cronologia/frontend/src", "apps/memoria/frontend/src", "apps/resolvia/frontend/src", "shared/web", "shared/lit", "shared/browser")
+         "apps/cronologia/frontend/src", "apps/memoria/frontend/src", "apps/resolvia/frontend/src", "shared/web", "shared/lit", "shared/browser",
+         "apps/cronologia/rootfs/app/reports", "apps/memoria/rootfs/app/reports", "apps/resolvia/rootfs/app/reports")  # a página do Relatório sai do servidor
 EXT = (".js", ".mjs", ".css", ".html")
 # o que desenha ícone e não importa o conjunto: os relatórios e os gráficos dos servidores e os arquivos soltos da shared/web. O desenho fica escrito, igual ao de lá
 LOOSE_ONES = re.compile(r"^(shared/web/[\w-]+\.js|apps/\w+/(rootfs/)?app/(reports|services)/.+\.(py|js))$")
 SCALE = {"34", "23", "22", "21", "20", "19", "17", "16", "15", "14", "13.5", "13", "12"}  # a skill ui-standards, «A escala das letras»
 NAMES = {"letra": "letra fora da escala", "maiúsculas": "maiúsculas num título", "número": "campo de número com as setas",
-         "caixinha": "a caixinha do navegador", "espaço": "espaço escrito na marcação (style=…px)", "ícone": "ícone fora do conjunto dos oito"}
+         "caixinha": "a caixinha do navegador", "cantos": "cantos fora da medida num controle", "espaço": "espaço escrito na marcação (style=…px)", "ícone": "ícone fora do conjunto dos oito"}
 REPAIR = {
     "letra": "use um tamanho da escala, o do papel (a tabela da skill ui-standards)",
     "maiúsculas": "título em frase normal: ícone de 18 px + 500 14px na cor secundária",
     "número": 'campo de texto do app com inputmode="numeric"; o que não é número sai ao digitar',
+    "cantos": "use o token dos controles do app: var(--r-ctl), var(--r) no InventarIA ou var(--rv-r-ctl) nos três em Lit",
     "caixinha": 'sim ou não é a chave do app (role="switch"); marcar itens é o círculo à esquerda',
     "espaço": "o vão e a letra vêm da classe do papel, nunca do style na marcação",
     "ícone": "use o do shared/icons/icon-set.js (icons.TRASH, ou {{icon trash}} no HTML); num relatório, o mesmo desenho de lá",
@@ -59,9 +62,15 @@ DE_PROPOSITO = (
     ("letra", r"\.long( b)?$", 0, "o número de três algarismos dentro de um anel"),
     ("letra", r"\.(ink|sticker b|dialog-t)$", 24, "a letra à mão do papel (Caveat), miúda para o tamanho dela"),
     ("letra", r"\.tag-value$", 0, "o valor na etiqueta do Agora do InventarIA: do tamanho que cabe nela, com os algarismos juntos"),
-    ("letra", r"\.fmt\.big$", 0, "o texto grande de uma folha: acompanha a letra do papel, seja qual for"),
+    ("letra", r"\.fmt\.big$|\.page-sheet \.fg$", 0, "o texto grande de uma folha: acompanha a letra do papel, seja qual for"),
     ("letra", r"@media print", 0, "a folha impressa, em pontos"),
     ("letra", r'^<svg class="app-ic"', 0, "a letra desenhada dentro do ícone do app, na medida do desenho"),
+    ("cantos", r"\.(more-tab-row|tab-row|more-tabs|bank-account-tabs|cal-mode)$", 0, "a barra das abas: 14 px por fora, 10 em cada aba"),
+    ("cantos", r"(\.ch-bar \.inp|\.conv-line textarea|\.chat-in \.input|\.chat-form textarea|\.wall-ask)$", 0, "a caixa em que se escreve na Conversa, redonda"),
+    ("cantos", r"\.pill$", 0, "o + da barra de baixo"),
+    ("cantos", r"\.(aw-doc|tk-row)$", 0, "uma linha que é um quadro recuado, com os 14 px dele"),
+    ("cantos", r"\.(rph img|gal-thumbs button)$", 0, "a miniatura de uma foto"),
+    ("cantos", r"\.(ss-opt|add-menu-op|chat-op)$", 0, "a linha de um menu aberto, que só ganha fundo quando marcada"),
     ("caixinha", r'class="([^"]* )?circle"|><span class="(pk|mk)"', 0, "o círculo de marcar itens, que é uma caixa desenhada"),
 )
 
@@ -75,6 +84,10 @@ R_UPPER = re.compile(r"text-transform\s*:\s*uppercase")
 R_INPUT = re.compile(r"<input\b")
 R_KIND = re.compile(r"type\s*=\s*[\"']?(number|checkbox)\b")
 R_NUMERO = re.compile(r"\d+(\.\d+)?")
+R_RULE = re.compile(r"[^{};`]+\{([^{}]*)\}")
+R_CORNER = re.compile(r"border-radius\s*:\s*([^;}]+)")
+R_CONTROL = re.compile(r"(?<![\w-])(?:min-)?height\s*:\s*(var\(--height[^)]*\)|(?:4[4-9]|5[0-2])px)")
+R_CORNER_OK = re.compile(r"(12px|50%|0|inherit|var\(--(r|r-ctl|rv-r-ctl)(,\s*12px)?\))$")
 R_STYLEPX = re.compile(r"\bstyle\s*=\s*([\"'])((?:(?!\1).){0,400}?)\1", re.S)
 R_TABULAR = re.compile(r"font-variant-numeric\s*:\s*tabular-nums")
 FORMA = r"<(?:path|circle|rect|line|ellipse|polyline|polygon)\b(?:[^<>$'\n]|\$(?!\{))*?/>"
@@ -204,6 +217,10 @@ def cases(text):
             out.append(("número", 'type="number"', m.start(), tag))
         elif "switch" not in tag:
             out.append(("caixinha", 'type="checkbox"', m.start(), cleaned[m.start():m.start() + 400].split("\n")[0]))
+    for m in R_RULE.finditer(cleaned):  # um quadrado (a mesma largura) é um ícone ou uma foto, não um botão com texto
+        corner, height = R_CORNER.search(m.group(1)), R_CONTROL.search(m.group(1))
+        if corner and height and not R_CORNER_OK.match(corner.group(1).strip()) and not re.search(rf"(?<![\w-])width\s*:\s*{re.escape(height.group(1))}", m.group(1)):
+            out.append(("cantos", corner.group(1).strip(), m.start(1) + corner.start(), _where(cleaned, m.start(1) + corner.start())))
     for m in R_STYLEPX.finditer(cleaned):
         if R_PX.search(m.group(2)):
             out.append(("espaço", "style=…px", m.start(), m.group(0)))

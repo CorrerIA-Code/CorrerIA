@@ -500,7 +500,7 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
 .cb{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px}
 .cb i{display:block;flex:0 1 12px;min-width:4px;border-radius:4px 4px 0 0}
-.col small{margin:0 -3px -21px;padding-top:5px;font-size:11px;line-height:16px;color:var(--mut);text-align:center;white-space:nowrap}
+.col small{margin:0 -3px -21px;padding-top:5px;font-size:12px;line-height:16px;color:var(--mut);text-align:center;white-space:nowrap}
 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .leg i{display:block;width:10px;height:10px;border-radius:3px}
@@ -510,7 +510,7 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 .bolt svg{width:19px;height:19px;fill:#1a1210}
 .brand-mark .name{display:block;font:700 20px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg)}
 .brand-mark .name i{font-style:normal;color:var(--at)}
-.brand-mark small{display:block;margin-top:4px;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}`;
+.brand-mark small{display:block;margin-top:4px;color:var(--mut);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}`;
 
 /**
  * The page (HTML): a header with the app, what the report is, when and which lists; the choice of the lists and Baixar PDF (not on paper); the

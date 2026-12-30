@@ -12,7 +12,7 @@
 .uplink:active{background:var(--surface);color:var(--ink)}
 /* no menu de Mais e em Sobre, sem a linha da busca e o aviso de exemplo */
 .in-menu #banner,.in-about #banner{display:none!important}
-.about-top{position:relative;overflow:hidden;text-align:center;padding:30px 20px 26px;border-radius:var(--r-card);border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,var(--accent-soft),transparent 70%),var(--surface)}
+.about-top{position:relative;overflow:hidden;text-align:center;padding:30px 18px 26px;border-radius:var(--r-card);border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,var(--accent-soft),transparent 70%),var(--surface)}
 .sb-bolt svg{width:30px;height:30px;fill:currentColor;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .sb-name{margin:16px 0 4px;font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.05;color:var(--ink)}
 .sb-name span,.sb-wm span{color:var(--accent-text)}
@@ -28,8 +28,8 @@
 .sb-app b{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-family:var(--font-display);font-size:20px;font-weight:600;line-height:1.2}
 .sb-ext{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sb-here{padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-family:var(--font-body);font-size:12px;font-style:normal;font-weight:600;line-height:1.3}
-.sb-report,.sb-github{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:12px;text-decoration:none}
-.sb-report svg,.sb-github svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sb-report,.sb-github{width:100%;text-decoration:none}
+.sb-report+.sb-github{margin-top:-10px}  /* 8 px entre os dois: a tela separa os cartões com 18 */
 /* o Tema: três escolhas numa linha, como as outras (.seg.choices), com o ícone ao lado. Ele aparece também nas telas de até 380 px (uma regra daqui
    o tirava); por falta de lugar, só o no-clipping.js tira o ícone de um botão, e por último */
 .seg.theme-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}

@@ -282,11 +282,6 @@ export const detailsStyles = css`
     align-items: center;
     gap: 6px;
   }
-  .text-btn > .i {
-    width: 16px;
-    height: 16px;
-    flex: none;
-  }
   /* every card with a heading folds (a tap on it, the arrow at the end); each field of choices of a window too */
   .panel.fold > .fold-head,
   .sheet .field.foldable > .flabel,
@@ -422,9 +417,8 @@ export const detailsStyles = css`
     justify-content: center;
     min-width: 0;
   }
-  /* the buttons of the Agora (Tomei, Paguei, Feito, Entregue), the camera and the toast with their icons */
+  /* the buttons of the Agora (Tomei, Paguei, Feito, Entregue) and the toast with their icons */
   .dose-btn,
-  .cam-done,
   .toast button {
     display: inline-flex;
     align-items: center;
@@ -432,10 +426,9 @@ export const detailsStyles = css`
     gap: 5px;
   }
   .dose-btn > .i,
-  .cam-done > .i,
   .toast button > .i {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     flex: none;
   }
   /* Entre dois blocos de uma tela, 18 px (a busca, o cartão do Filtros e do Agrupar por, as abas, cada cartão); a linha sem cartão (a da contagem

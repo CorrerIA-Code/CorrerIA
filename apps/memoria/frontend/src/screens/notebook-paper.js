@@ -562,7 +562,7 @@ export const NotebookPaper = (Base) => class extends Base {
    */
   _renderBlockHead(name, over = "", color = nothing) {
     return html`<div class="detail-head">
-      <div class="head-row dh-brand"><p class="eyebrow">${this._brand("brand")}${this._userName() ? html`<span class="sep"> · </span>Olá, ${this._userName()}` : ""}</p><div class="top-acts">${this._renderChatBtn()}${this._renderMicBtn()}${this._renderAddTop()}</div></div>
+      <div class="head-row dh-brand"><p class="eyebrow">${this._brand("brand")}${this._userName() ? html`<span class="greeting"><span class="sep"> · </span>Olá, ${this._userName()}</span>` : ""}</p><div class="top-acts">${this._renderChatBtn()}${this._renderMicBtn()}${this._renderAddTop()}</div></div>
       <div class="dh-row dh-title-row">
         <button class="icon-btn" @click=${() => this._back()} aria-label="Voltar">${icon("chevron-left")}</button>
         <span class="tile dh-ic" style=${color} aria-hidden="true">${icon("notebook")}</span>

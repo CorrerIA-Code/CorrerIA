@@ -206,6 +206,15 @@ export const themeStyles = css`
       grid-column: span 3;
     }
   }
+  /* em 320 px, «30 dias» numa linha só (o Período da folha do médico): dois por linha, e o último na linha toda */
+  @media (max-width: 359.98px) {
+    .chip-row.five-cols.two-narrow > .pick:nth-child(n) {
+      grid-column: span 3;
+    }
+    .chip-row.five-cols.two-narrow > .pick:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
   .seg.seg-grid.six-cols {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }

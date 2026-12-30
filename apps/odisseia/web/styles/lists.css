@@ -70,7 +70,7 @@ ul.zips .confirm-box { flex-basis: 100%; }
 /* A pergunta que abre no fim da tela rola até aparecer inteira, acima da barra de baixo e da seta de voltar ao começo */
 #app :is(.confirm-box, .cal) { scroll-margin: 20px 0 calc(var(--nav-h) + 68px + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 1000px) { #app :is(.confirm-box, .cal) { scroll-margin-bottom: 80px; } }
-code { font-size: 14px; background: var(--card-2); padding: 1px 6px; border-radius: 6px; }
+code { font-size: 14px; background: var(--card-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
 
 /* ---------- a barra de baixo (o padrão da família: Agora, Buscar, o + no meio, Mais) */
 #nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--nav); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px)); padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); }

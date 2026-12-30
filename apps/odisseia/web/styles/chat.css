@@ -44,7 +44,7 @@
 .conv-attachment span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-2); }
 /* Várias fotos de uma vez e o Adicionar mais (o mesmo das fotos) */
 .conv-attachments { display: grid; gap: 6px; }
-.conv-more { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1.5px dashed var(--line-2); border-radius: 14px; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.conv-more { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1.5px dashed var(--line-2); border-radius: var(--r-ctl); background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .msg-minis { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .msg-minis .msg-mini { width: 72px; margin: 0; }
 .conv-line { display: flex; align-items: flex-end; gap: 8px; }

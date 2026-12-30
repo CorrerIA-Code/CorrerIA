@@ -1,5 +1,9 @@
 # Mudanças
 
+## 0.121.1
+
+- **Medidas acertadas**, e o **Outro** com o lápis, como nos outros módulos.
+
 ## 0.121.0
 
 - **Sem limite** de títulos, categorias, pessoas em cada título, sagas deixadas de lado e fotos por mensagem. Antes, a partir de certo número, uns o OdisseIA recusava e outros sumiam sem dizer.

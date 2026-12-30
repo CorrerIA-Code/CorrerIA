@@ -1,5 +1,4 @@
 /* O que abre e fecha e os Gráficos. */
-.cam-ready{justify-self:end;min-height:50px;padding:0 18px;border:0;border-radius:12px;background:var(--action,#1a7f37);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .cam-gal{justify-self:end;display:inline-flex;align-items:center;min-height:50px;padding:0 14px;border:1px solid rgba(255,255,255,.45);border-radius:12px;color:#fff;font-weight:600;cursor:pointer}
 body.with-cam{overflow:hidden}
 /* uma altura só, a mesma em todos os apps da família (50 px): botões, campos, caixas de seleção, botões de escolha (as

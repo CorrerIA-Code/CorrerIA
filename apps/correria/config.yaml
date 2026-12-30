@@ -1,5 +1,5 @@
 name: CorrerIA
-version: "1.240.0"
+version: "1.240.1"
 image: ghcr.io/correria-code/correria
 slug: correria
 description: "A central do CorrerIA: os módulos na Conversa, no WhatsApp e em qualquer IA com MCP. Pergunte, lance e marque como feito."

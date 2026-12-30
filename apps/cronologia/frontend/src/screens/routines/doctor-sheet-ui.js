@@ -67,7 +67,7 @@ export const SheetMixin = (Base) =>
         </div>`}
         <div class="field">
           <span class="flabel">Período</span>
-          <div class="chip-row five-cols">
+          <div class="chip-row five-cols two-narrow">
             ${READY_LIST.map(([d, name]) => {
               const on = !f.outro && f.dias === d;
               return html`<button type="button" class="pick ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} @click=${() => this._setForm({ dias: d, outro: null })}>${icon("calendar-range")}<span>${name}</span></button>`;

@@ -313,7 +313,7 @@ html.selection-on #list-bar{display:none}
 .lists-wrap > .lists-bar:where(:has(> :nth-child(6):last-child)){grid-template-columns:repeat(auto-fit,minmax(max(min(100%,140px),(100% - 17px)/3),1fr))}
 .lists-wrap > .lists-bar .pick{width:100%;min-height:var(--height);padding:6px 12px;white-space:normal}
 .lists-wrap > .lists-bar .list-new{gap:6px}
-.lists-bar .list-new svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lists-bar .list-new svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .move-list-items .set-line{min-height:36px}
 .move-list-end{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .move-list-end .btn:disabled,#mp-dados .btn:disabled,#mp-dados a[aria-disabled],#report-pdf:disabled{opacity:.45;cursor:default}

@@ -649,7 +649,7 @@ export const panelWideStyles = css`
     width: auto;
     height: 44px;
     padding: 0 16px 0 12px;
-    border-radius: 10px;
+    border-radius: var(--rv-r-ctl);
     display: inline-flex;
     align-items: center;
     gap: 8px;

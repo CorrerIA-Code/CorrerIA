@@ -26,6 +26,10 @@ export const peopleStyles = css`
     background: var(--cs, var(--rv-accent-soft));
     color: var(--ci, var(--rv-accent-ink));
   }
+  .avatar.xl .i {
+    width: 32px;
+    height: 32px;
+  }
   .avatar.sm2 {
     width: 30px;
     height: 30px;

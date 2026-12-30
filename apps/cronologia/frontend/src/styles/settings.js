@@ -445,7 +445,7 @@ export const settingsStyles = css`
       width: auto;
       height: 44px;
       padding: 0 16px 0 12px;
-      border-radius: 10px;
+      border-radius: var(--rv-r-ctl);
       gap: 8px;
       font-size: 14px;
       font-weight: 600;

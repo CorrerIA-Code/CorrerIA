@@ -149,7 +149,7 @@ dialog.viewer { width: 100vw; height: 100vh; height: 100dvh; background: var(--p
 .ilist.device-l > li > .irow.selr > .pk { grid-row: auto; }
 .ilist.device-l > li > .irow .meta .z { display: block; white-space: normal; }
 .field.device-room { margin: 12px 0 15px; }
-@media (max-width: 360px) { .device-l .ai-b { width: 40px; padding: 0; } .device-l .ai-t { display: none; } }
+@media (max-width: 360px) { .device-l .ai-b { width: 40px; padding: 0; border-radius: 50%; } .device-l .ai-t { display: none; } }
 .duration-other .row2:has(> [hidden]) { grid-template-columns: 1fr; } /* A Pilha de um tipo dos botões: só o Quantas */
 .hbars { container: barras / inline-size; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .hbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 7px; padding: 12px 4px 13px; border-bottom: 1px solid var(--line); }

@@ -4,6 +4,7 @@
 .dialog-body > .fixed-end { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; }
 .dialog-body > .imp-field + .fixed-ini { border-top: 0; padding-top: 0; }
 .fold-c.shut > .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 359px) { .fold-c.shut > .lbl { white-space: normal; } } /* em 320 px, o nome do campo inteiro, em duas linhas */
 .fold-c.shut > :not(.lbl):not(.benefit-group-header) { display: none !important; }
 .fold-c > .lbl > .fl-val { display: none; }
 .fold-c.shut > .lbl > .fl-val { display: inline; margin-left: 6px; color: var(--muted); font-weight: 400; }
@@ -265,8 +266,11 @@ header.header { margin-bottom: 18px; }
 .scoreboard { margin-top: 0; }
 .menu-list { margin-top: 0; }
 .cash-side .cash-balance { margin-bottom: 18px; }
-#app > .fold-all-line, .month-nav, .lsum:not(.sel) { margin-top: -10px; margin-bottom: 8px; }
+#app > .fold-all-line, .sb-page > .fold-all-line, .month-nav, .lsum:not(.sel) { margin-top: -10px; margin-bottom: 8px; }
 .lsum.sel { margin-bottom: 8px; }
+.dialog-body > .lsum.sel { padding: 0; }  /* na janela das atrasadas, alinhada com a lista */
+.late-several, .op-all[data-a="late-more"] { margin: 0 0 18px; }
+@media (max-width: 999px) { .late-several { width: 100%; } }
 .cash-group-h { margin-top: 18px; }
 .cash-group:first-of-type .cash-group-h { margin-top: 0; }
 .card.upper-list > .grouping:last-child { margin-bottom: 4px; }
@@ -296,7 +300,6 @@ header.header::after {
 /* 18 px também no Relatório (entre os filtros, o Baixar PDF e o relatório) e no Sobre; a lista do Caixa a 8 px da linha da contagem. */
 .report-tools { gap: 18px; }
 .report-body { margin-top: 18px; }
-.sb-page > .about-top:first-child { margin-top: 0; }
 
 /* O mês fecha (Configurações › Opções › Fluxo de caixa) e de que dia a que dia vai o mês do caixa */
 .composition-field { margin-top: 14px; }

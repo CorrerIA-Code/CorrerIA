@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.285.1
+
+- **Medidas acertadas**: o ícone de **Todos** e o **Período** da folha do médico, que agora cabe numa tela estreita.
+
 ## 1.285.0
 
 - **Horário dos avisos**: escolha a hora do aviso da chuva, da diarista, das vacinas e dos documentos. Fica embaixo da chave de cada um, em **Mais › Configurações**. Sem mexer, sai na hora de antes.

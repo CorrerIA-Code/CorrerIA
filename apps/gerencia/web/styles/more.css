@@ -1,7 +1,7 @@
 /* O Mais, o Sobre e o Uso da IA. */
 /* ---------- Mais › Sobre: CorrerIA Code, os apps e o GitHub (a página do CronologIA, nas cores e fontes daqui) */
 .about-top {
-  position: relative; overflow: hidden; text-align: center; padding: 30px 20px 26px; margin: 22px 0 18px;
+  position: relative; overflow: hidden; text-align: center; padding: 30px 18px 26px; margin: 0 0 18px;
   border-radius: var(--r-card); border: 1px solid var(--line);
   background: radial-gradient(120% 90% at 50% 0%, var(--accent-soft), transparent 70%), var(--card);
 }
@@ -115,7 +115,7 @@
 .imp-tiles.two-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .imp-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 88px; padding: 12px 8px;
-  border: 1.5px dashed var(--line-2); border-radius: 14px; color: var(--text); font: 500 14px/1.25 var(--font); text-align: center;
+  border: 1.5px dashed var(--line-2); border-radius: var(--r-ctl); color: var(--text); font: 500 14px/1.25 var(--font); text-align: center;
 }
 .imp-tile .ic { width: 22px; height: 22px; color: var(--accent-text); }
 .imp-tile:focus-visible { border-color: var(--text-2); background: var(--card-2); }
@@ -138,7 +138,6 @@
 .cam-photos { display: flex; align-items: center; }
 .cam-photos img { width: 44px; height: 56px; object-fit: cover; border-radius: 8px; border: 2px solid #fff; margin-right: -18px; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
 .cam-photos span { margin-left: 24px; font-weight: 600; font-size: 14px; }
-.cam-ready { justify-self: end; padding: 12px 16px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 15px; }
 .cam-ready:disabled { background: rgba(255,255,255,.18); color: rgba(255,255,255,.6); }
 
 /* IA desligada em Mais › Configurações › Integrações: os botões de IA somem */

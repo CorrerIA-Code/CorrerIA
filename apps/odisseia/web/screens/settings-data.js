@@ -85,7 +85,7 @@ function watchedCard() {
   const p = searchSignature(), u = S.ass.r && S.ass.r.ultima;
   const body = !S.e.tmdb.chave ? html`<p class="lead">Falta a chave do TMDB.</p><div class="actions"><button class="btn out" data-a="ir-config" data-v="integracoes">${ic('key', 'ic-s')}Pôr a chave</button></div>`
     : p ? html`${statusAss(p)}<div class="actions"><button class="btn pri" data-a="ass-abrir" data-v="${p.fonte}">${ic(advanceSubscription(p) ? 'search' : 'visto', 'ic-s')}${advanceSubscription(p) ? 'Ver o andamento' : 'Conferir'}</button></div>`
-      : html`<div class="choices c4">${sourcesAss().map(({ id: k, nome: n }) => html`<button class="choice" data-a="ass-abrir" data-v="${k}">${ic(k === 'outro' ? 'list' : 'tv', 'ic-s')}${n}</button>`)}</div>`;
+      : html`<div class="choices c4">${sourcesAss().map(({ id: k, nome: n }) => html`<button class="choice" data-a="ass-abrir" data-v="${k}">${ic(k === 'outro' ? 'pencil' : 'tv', 'ic-s')}${n}</button>`)}</div>`;
   return card('assistidos', 'visto', 'Importar o que já vi', html`<p class="lead">Traz o que a casa viu nos streamings, com o dia de cada título.</p>${body}
       ${u && !p ? html`<div class="watched-last">${S.conf === 'ass-desfazer' ? confirms(`Desfazer a importação? ${u.novos ? `${titlesN(u.novos)} ${u.novos === 1 ? 'sai' : 'saem'} da lista.` : 'O que mudou volta ao que era.'}`, 'ass-desfazer', 'undo-2', 'Desfazer')
   : html`<p class="lead">${sourceAss(u.fonte).nome}, ${brDate(u.em)}: ${doneAss(u)}.</p><div class="actions"><button class="btn out" data-a="conf" data-v="ass-desfazer">${ic('undo-2', 'ic-s')}Desfazer</button></div>`}</div>` : ''}`);

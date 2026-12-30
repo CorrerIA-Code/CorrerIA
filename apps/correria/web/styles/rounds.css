@@ -31,17 +31,19 @@
 .ch-round-where.one { grid-template-columns: 1fr; }
 /* Quem recebe e Testar no meu celular (os mesmos dos outros apps) */
 .who.one { grid-template-columns: minmax(0, 1fr); margin-bottom: 8px; }  /* Quem conectou a IA, na largura toda, em cima das pessoas */
-.who-p { display: flex; justify-content: center; align-items: center; gap: 7px; min-width: 0; min-height: 50px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
-.who-p b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-.who-p { flex-wrap: wrap; row-gap: 0; }
+.who-p { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 6px; min-width: 0; min-height: 50px; padding: 6px 10px; border-radius: var(--r-ctl); border: 1.5px solid var(--line-2); background: transparent; color: var(--text-2);
+  font: 500 14px/1.2 var(--font); cursor: pointer; }
+.who-p b { font-weight: inherit; min-width: 0; overflow-wrap: anywhere; }
+.who-p .ic-s { width: 17px; height: 17px; }
 .who-p span { flex-basis: 100%; text-align: center; color: var(--muted); font-size: 12px; white-space: nowrap; line-height: 1.1; }
-.who-p.on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.who-p.on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .who-p.on .ic-s, .who-p.on span { color: inherit; }
 /* A pessoa com a cor da CronologIA: o pontinho de 10 px e, marcada, o fundo com 18% da cor e a borda na cor, não na cor do app */
 .who-p .pdot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
 .who-p.pcor.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--card)); color: var(--text); }
 .who-p.pcor.on span { color: var(--muted); }
 .op-test { width: 100%; margin-top: 18px; }
+@media (max-width: 999px) { .form-field > .btn:only-child { width: 100%; } }
 .form-field + .op-test { margin-top: 0; }  /* o campo de cima já tem os 16 px embaixo: o vão é um só */
 #ronda-aviso .sub-box .form-field + .form-field { margin-top: 14px; }
 
@@ -86,6 +88,7 @@
 .opener-sep { flex: none; width: 1px; height: 32px; background: var(--line-2); }
 .line-sw span.opener-sep { font-size: 0; }
 .opener-sep.hidden { visibility: hidden; }
+@media (max-width: 359px) { .board-list { gap: 8px; } .board-list .opener-sep { display: none; } } /* em 320 px, o lugar do risco fica para o nome */
 .data-actions.new-end { margin-top: 6px; }
 /* O Salvar da Memória da IA na largura do cartão, como os outros */
 .data-actions.mem-actions { margin-top: 4px; }

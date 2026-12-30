@@ -409,9 +409,6 @@ export const tasksCalendarStyles = css`
   .page > .result-head {
     margin: -10px 2px 8px;
   }
-  .page > .fold-all-line {
-    margin: -10px 0 8px;
-  }
   .tabs-wrap {
     margin-bottom: 18px;
   }
@@ -459,10 +456,6 @@ export const tasksCalendarStyles = css`
     background: color-mix(in srgb, var(--rv-muted) 14%, transparent);
     color: var(--rv-text-2);
   }
-  .pick .i {
-    width: 17px;
-    height: 17px;
-  }
   .row .hint {
     font-size: 14px;
     color: var(--rv-muted);
@@ -470,6 +463,11 @@ export const tasksCalendarStyles = css`
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  @media (max-width: 359.98px) {
+    .row .hint {
+      white-space: normal; /* em 320 px, a segunda linha inteira, em duas */
+    }
   }
   .sheet {
     position: fixed;

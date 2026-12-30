@@ -418,7 +418,7 @@ const CSS_A = `.header{display:flex;gap:14px;align-items:center;background:var(-
 .header .app{font:600 13.5px/1.2 Barlow,sans-serif;color:var(--mut)}
 .header .app .wm{font:700 19px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg);letter-spacing:.01em}
 .header .app .wm b{color:var(--at)}
-.header h1{font:700 30px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0 4px;letter-spacing:-.01em}
+.header h1{font:700 34px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0 4px;letter-spacing:-.01em}
 .header p{margin:0;color:var(--mut);font-size:13.5px}
 section{background:var(--card);border:1px solid var(--rule-line);border-radius:16px;padding:6px 16px 10px;margin-top:18px}
 h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;border-bottom:2px solid var(--b,var(--a));padding:8px 0 6px;margin:0 0 4px}
@@ -426,9 +426,9 @@ h2 span{font:700 20px/1.2 "Barlow Condensed",Barlow,sans-serif}
 h2 small{color:var(--mut);font-size:13px;font-weight:400}
 .page-sheet{padding:10px 0 12px;border-bottom:1px solid var(--rule-line-2)}
 .page-sheet:last-child{border-bottom:0}
-.fm{margin:0;color:var(--mut);font-size:12.5px}
+.fm{margin:0;color:var(--mut);font-size:13px}
 .page-sheet h3{margin:2px 0 0;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.tx{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.tx{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .ft{display:inline-block;height:224px;max-width:100%;margin:4px 8px 4px 0;object-fit:cover;border-radius:10px;vertical-align:bottom}.ft-h{width:300px}.ft-v{width:168px}.ft-q{width:224px}
 .page-sheet .fb{font-weight:700}.page-sheet .fg{font-size:1.25em;line-height:1.2}`;
 const CSS_B = `.page-sheet a{color:inherit;text-decoration-color:var(--a);text-decoration-thickness:2px;text-underline-offset:2px}
@@ -443,7 +443,7 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 .overview div:last-child:nth-child(odd){grid-column:1/-1}
 @media (min-width:560px){.overview{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.overview div:last-child:nth-child(odd){grid-column:auto}}
 .overview div{container:kpi/inline-size;display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;align-items:center;background:var(--card);border:1px solid var(--rule-line);border-radius:12px;padding:10px 12px}
-.overview b{grid-column:1/-1;display:block;font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif}
+.overview b{grid-column:1/-1;display:block;font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
 .overview small{grid-column:1/-1;margin-top:-4px;color:var(--mut);font-size:12px}
 .overview .late b{color:var(--late)}
 .overview .late .hic,.g .ruim .hic{--b:var(--late)}
@@ -452,7 +452,7 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 .gsub{margin:-4px 0 8px;color:var(--mut);font-size:13px}
 .gsub.ruim{color:var(--late);font-weight:600}
 .gl.ruim .v{color:var(--late)}
-.nm small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;max-width:420px;margin:4px 0 6px}
 .cal i{display:block;aspect-ratio:1;border-radius:3px}
 .cal .n0{background:var(--rule-line-2)}
@@ -479,7 +479,7 @@ h2 > span:first-child{display:inline-flex;align-items:center;gap:10px}
 .bolt svg{width:19px;height:19px;fill:#1a1210}
 .brand-mark .name{display:block;font:700 20px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--fg)}
 .brand-mark .name i{font-style:normal;color:var(--at)}
-.brand-mark small{display:block;margin-top:4px;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}`;
+.brand-mark small{display:block;margin-top:4px;color:var(--mut);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}`;
 
 /**
  * The page (HTML). tema: "claro" | "escuro" (the one of the app; none: the one of the device); cor: the color of the

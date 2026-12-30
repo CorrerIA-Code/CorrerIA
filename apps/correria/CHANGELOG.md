@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.240.1
+
+- **Botões e espaços** no mesmo tamanho em todas as telas: as pessoas da casa, as perguntas prontas, o Rastreio e **Ver as anteriores**. Numa tela estreita, os botões de uma encomenda descem juntos.
+
 ## 1.240.0
 
 - **As conversas ficam guardadas**: nenhuma conversa nem mensagem sai mais por causa do número. Antes, a 31ª conversa apagava a mais velha, e a mensagem 41 apagava a primeira, até para quem escolheu guardar **Sempre**. Agora só o prazo de **Configurações › Opções › Conversas** apaga. O que já tinha saído não volta.

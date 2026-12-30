@@ -52,7 +52,7 @@ button.chip { font: 500 14px/1.2 var(--font); text-align: left; }
 .chat-in > [data-slot="pri"] { display: contents; }
 .msg-file { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
 .chat-quick { max-height: 42dvh; overflow-y: auto; padding: 10px; border-radius: 14px; background: var(--surface-2); }
-.chat-ed-open { margin-top: 10px; }
+.btn.chat-ed-open { margin-top: 10px; color: var(--tag-text); font-weight: 600; }
 .chat-ed { display: grid; gap: 8px; color: var(--ink); }
 .chat-ed-h { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; }
 .chat-ed-row { display: flex; align-items: center; gap: 8px; padding: 2px 2px 2px 12px; border-radius: 12px; background: var(--surface); }

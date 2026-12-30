@@ -23,6 +23,15 @@ class Style(unittest.TestCase):
         self.assertEqual(left(".x { font-size: 15px; }"), [])
         self.assertEqual(left('<text font-size="11">3</text>'), [("letra", "11px")])
 
+    def test_the_corners_of_a_control_are_the_ones_of_the_app(self):
+        for text in (".b { min-height: 50px; border-radius: 14px; }", ".b{height:var(--height, 50px);border-radius:999px}", "css`.b { border-radius: 10px; height: 44px; }`"):
+            with self.subTest(text=text):
+                self.assertEqual([kind for kind, _ in left(text)], ["cantos"])
+        for text in (".b { min-height: 50px; border-radius: var(--r-ctl); }", ".b { min-height: 50px; border-radius: 12px; }", ".box { padding: 14px; border-radius: 14px; }", ".row { min-height: 40px; border-radius: 10px; }",
+                     ".ic { width: 48px; height: 48px; border-radius: 14px; }", ".tab-row { min-height: 50px; border-radius: 14px; }"):
+            with self.subTest(text=text):
+                self.assertEqual(left(text), [])
+
     def test_an_icon_comes_from_the_shared_set(self):
         drawing, known = '<path d="M5 12h14"/>', {'<path d="M5 12h14"/>'}
         hand = f'html`<svg viewBox="0 0 24 24" aria-hidden="true">{drawing}</svg>`'

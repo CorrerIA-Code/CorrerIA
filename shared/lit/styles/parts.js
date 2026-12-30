@@ -20,6 +20,10 @@ export const partsStyles = css`
     background: var(--rv-today-soft);
     color: var(--rv-today);
   }
+  .pick .i {
+    width: 17px;
+    height: 17px;
+  }
   .pick.list .dot {
     width: 10px;
     height: 10px;
@@ -79,6 +83,26 @@ export const partsStyles = css`
     color: var(--rv-late);
     border: 1.5px solid color-mix(in srgb, var(--rv-late) 55%, transparent);
   }
+  /* o Pronto da câmera: o botão principal, como em qualquer janela */
+  .cam-done {
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 50px;
+    padding: 0 18px;
+    border-radius: var(--rv-r-ctl);
+    background: var(--action, #1a7f37);
+    color: #fff;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  /* os botões de texto (Limpar, Todos, Selecionar…) com o ícone antes */
+  .text-btn > .i {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
   .icon-btn.mini .i {
     width: 18px;
     height: 18px;
@@ -114,6 +138,26 @@ export const partsStyles = css`
     flex: 1;
     min-width: 0;
   }
+  .eyebrow .greeting {
+    white-space: nowrap;
+  }
+  .eyebrow .sep {
+    white-space: pre;
+  }
+  /* o «Olá, nome» que não cabe ao lado do nome do app cai na segunda linha, fora da vista: nada de um pontinho solto. O respiro guarda a área do toque do nome */
+  @media (max-width: 999.98px) {
+    .head-row > .eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      row-gap: 40px;
+      box-sizing: border-box;
+      max-height: 42px;
+      margin-block: -8px;
+      padding-block: 8px;
+      overflow: hidden;
+    }
+  }
   .mic-top {
     flex: none;
     width: 44px;
@@ -127,6 +171,13 @@ export const partsStyles = css`
   }
   .mic-top:active {
     transform: scale(0.94);
+  }
+  /* no computador, o mesmo ícone do Adicionar, ao lado */
+  @media (min-width: 1000px) {
+    .top-acts .mic-top .i {
+      width: 18px;
+      height: 18px;
+    }
   }
   :host([dark]) .toast button {
     color: var(--rv-accent-ink-light);

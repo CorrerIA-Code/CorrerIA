@@ -169,10 +169,11 @@
 }
 @container (max-width: 330px) { .cash-view-l.under { grid-template-areas: "ic k v" "ic s s"; } }  /* a 320 px, a previsão na linha dela */
 .cash-values .cash-card-footers { border-top: 1px solid var(--line); }
-.cash-balance { display: flex; align-items: center; gap: 12px; margin: 0 2px 16px; }
-.cash-balance > div { flex: 1; min-width: 0; }
+.cash-balance { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 2px 16px; }
+.cash-balance > div { flex: 1 0 min-content; }
+@media (max-width: 359px) { .cash-balance > .btn { flex: 1 1 100%; } } /* em 320 px, o botão encostava no valor */
 .cash-balance span { display: block; color: var(--muted); font-size: 14px; }
-.cash-balance b { display: block; font: 700 30px/1.05 var(--font-d); font-variant-numeric: tabular-nums; }
+.cash-balance b { display: block; font: 700 30px/1.05 var(--font-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cash-balance small { color: var(--muted); font-size: 13px; }
 .entry { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 6px; cursor: pointer; }
 .entry:active { background: var(--card-2); }

@@ -85,6 +85,12 @@ select.inp { appearance: none; -webkit-appearance: none; padding-right: 42px; co
 .card > .find-list + .tip-text { margin-top: 24px; }
 /* seis botões no alto do celular (com o Procurar): um pouco mais juntos, para o nome do app caber ao lado */
 @media (max-width: 430px) { .header-bts:has(> .bt-icon:nth-child(6)) { gap: 4px; } .header-bts:has(> .bt-icon:nth-child(6)) .bt-icon { width: 38px; height: 38px; } }
+/* em 320 px não sobra lugar para o nome: fica só o ícone do CorrerIA, inteiro */
+@media (max-width: 359px) {
+  .header:has(.header-bts > .bt-icon:nth-child(6)) :is(.brand > span, .greeting) { display: none; }
+  .header:has(.header-bts > .bt-icon:nth-child(6)) .brand { width: 24px; font-size: 0; }
+  .header:has(.header-bts > .bt-icon:nth-child(6)) .brand .app-ic { width: 24px; height: 24px; margin: 0; }
+}
 @media (max-width: 360px) { .sub-op { padding-left: 10px; } .sub-box { padding: 10px; } }
 
 /* Toda seção contrai e expande num toque no cabeçalho (a seta no canto); o aparelho lembra as fechadas */

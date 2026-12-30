@@ -307,7 +307,7 @@ export const calendarPageStyles = css`
     width: 100%;
     margin: 0 0 8px;
     padding: 11px 14px;
-    border-radius: 14px;
+    border-radius: var(--rv-r-ctl);
     background: var(--rv-accent-soft);
     color: var(--rv-accent-ink);
     font-weight: 600;

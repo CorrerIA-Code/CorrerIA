@@ -122,7 +122,7 @@ function cashList() {
   const search = html`<div class="search-line cash-search-line"><div class="search cash-search">${ic('search', 'ic-s')}<input id="cash-q" type="search" data-ui="cx-busca" .value=${valorVivo(u.cxBusca || '')} placeholder="Procurar" autocomplete="off" enterkeyhint="search" aria-label="Procurar nos lançamentos"><kbd aria-hidden="true">/</kbd>
     ${u.cxBusca ? html`<button class="icbtn mini" data-a="cx-busca-limpar" aria-label="Limpar a busca">${ic('x', 'ic-s')}</button>` : ''}</div>${fold}</div>`;
   const month = monthName(ym).split(' ')[0];
-  const lateHead = u.cxFiltro !== 'pendentes' || !current || S.lsel || q ? '' : html`${lateBills().length > 1 || lateBills()[0]?.times > 1 ? html`<button class="btn" data-a="late-open">${ic('list-checks')}Resolver várias atrasadas</button>` : ''}
+  const lateHead = u.cxFiltro !== 'pendentes' || !current || S.lsel || q ? '' : html`${lateBills().length > 1 || lateBills()[0]?.times > 1 ? html`<button class="btn late-several" data-a="late-open">${ic('list-checks')}Resolver várias atrasadas</button>` : ''}
     ${hiddenLate ? html`<button class="link op-all" data-a="late-more">${ic('chev', 'ic-s')}Ver mais ${plural(hiddenLate, 'atrasada', 'atrasadas')}</button>` : ''}`;
   const list = inputs.length ? chunks([lateHead, sel.cab, cashGroups(inputs, how, hj), sel.pe])
     : html`<div class="empty-text">${q ? nothingFound({ 'data-a': 'cx-busca-limpar' }, ` em ${month}`) : html`Nada ${u.cxFiltro === 'tudo' ? 'lançado' : 'com esse filtro'} em ${month}.<br><br>

@@ -276,10 +276,6 @@ export const settingsStyles = css`
     min-height: 40px;
     text-decoration: none;
   }
-  .attachment-acts .text-btn .i {
-    width: 18px;
-    height: 18px;
-  }
   .attachment-confirm,
   .attachment-sug {
     display: flex;

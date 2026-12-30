@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.252.3
+
+- **Medidas acertadas**: o **Resolver várias atrasadas** não encosta mais na contagem, e os três botões do reembolso ficaram iguais.
+
 ## 1.252.2
 
 - **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.

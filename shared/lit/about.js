@@ -106,7 +106,7 @@ export const aboutStyles = css`
     position: relative;
     overflow: hidden;
     text-align: center;
-    padding: 30px 20px 26px;
+    padding: 30px 18px 26px;
     margin-bottom: 18px;
     border-radius: var(--rv-r-card, 20px);
     border: 1px solid var(--rv-line);
@@ -297,12 +297,7 @@ export const aboutStyles = css`
   .ab-github {
     display: flex;
     width: 100%;
-    margin: 4px 0 8px;
+    margin: 0 0 8px;
     text-decoration: none;
-  }
-  .ab-report .i,
-  .ab-github .i {
-    width: 19px;
-    height: 19px;
   }
 `;

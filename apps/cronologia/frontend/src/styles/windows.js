@@ -395,15 +395,6 @@ export const windowsStyles = css`
     width: 34px;
     height: 34px;
   }
-  .cam-done {
-    justify-self: end;
-    padding: 12px 16px;
-    border-radius: 14px;
-    background: var(--rv-accent);
-    color: var(--rv-on-accent);
-    font-weight: 600;
-    font-size: 15px;
-  }
   .more-row {
     display: flex;
     gap: 8px;

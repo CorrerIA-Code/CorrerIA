@@ -20,8 +20,8 @@
     grid-column: 2; grid-row: 1 / span 3; display: flex; flex-wrap: wrap; justify-content: flex-end; align-content: flex-start;
     align-items: center; gap: 8px; min-width: 0; container-type: inline-size;
   }
-  .mh-row .top-acts > .add-top { display: inline-flex; flex: none; width: auto; height: 44px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 10px; font-size: 14px; }
-  .mh-row .top-acts > .chat-top, .mh-row .top-acts > .mic-top { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; margin: 0; padding: 0 16px 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+  .mh-row .top-acts > .add-top { display: inline-flex; flex: none; width: auto; height: 44px; min-height: 44px; padding: 0 18px 0 14px; border-radius: var(--r-ctl); font-size: 14px; }
+  .mh-row .top-acts > .chat-top, .mh-row .top-acts > .mic-top { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 44px; margin: 0; padding: 0 16px 0 12px; border-radius: var(--r-ctl); font-size: 14px; font-weight: 600; }
   .mh-row .top-acts > .chat-top .top-lbl, .mh-row .top-acts > .mic-top .top-lbl { display: inline; }
   .page-sheet.conversation { top: 0 !important; bottom: 0 !important; left: auto !important; right: 0 !important; width: 440px !important; max-width: 440px; height: auto !important; max-height: none !important; transform: none !important; margin: 0; border-radius: 0 !important; border-left: 1px solid var(--line); }
   #window:has(.page-sheet.conversation) .veil { background: rgba(0, 0, 0, .12); }

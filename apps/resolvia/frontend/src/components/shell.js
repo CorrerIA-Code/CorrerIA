@@ -144,7 +144,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
 
   /** The top line of every screen: the app, the hello, Conversar and Falar. */
   _renderBrandRow(name, micList = undefined) {
-    return html`<div class="head-row"><p class="eyebrow">${this._brand("brand")}${name ? html`<span class="sep"> · </span>Olá, ${name}` : ""}</p>${this._renderChatBtn()}${this._renderMicBtn(micList)}${this._renderTopActs()}</div>`;
+    return html`<div class="head-row"><p class="eyebrow">${this._brand("brand")}${name ? html`<span class="greeting"><span class="sep"> · </span>Olá, ${name}</span>` : ""}</p>${this._renderChatBtn()}${this._renderMicBtn(micList)}${this._renderTopActs()}</div>`;
   }
 
   // ---------- home

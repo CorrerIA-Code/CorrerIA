@@ -115,7 +115,7 @@ export const ShellMixin = (Base) => class extends ShellBase(Base) {
     // Embaixo do título, só o Espiando, que tem o Voltar para agora; sem conexão, quem diz é a faixa do alto (a .offline)
     const st = status && status.extra ? status : null;
     return html`<header class="brand-head">
-      <div class="head-row"><p class="eyebrow">${this._brand("brand")}${name ? html`<span class="sep"> · </span>Olá, ${name}` : ""}</p><div class="top-acts">${this._renderChatBtn()}${this._renderMicBtn()}${full ? this._renderFullBtn() : nothing}${this._renderAddTop()}</div></div>
+      <div class="head-row"><p class="eyebrow">${this._brand("brand")}${name ? html`<span class="greeting"><span class="sep"> · </span>Olá, ${name}</span>` : ""}</p><div class="top-acts">${this._renderChatBtn()}${this._renderMicBtn()}${full ? this._renderFullBtn() : nothing}${this._renderAddTop()}</div></div>
       ${up ? html`<button class="uplink" @click=${() => this._toMenu()}>${icon("chevron-left")}Mais</button>` : nothing}
       ${side !== nothing
         ? html`<div class="title-row"><h1 class="page-title ${fit ? "fit-title" : ""}"><span class="more-ic page-ic" aria-hidden="true">${icon(PAGE_IC[ic || title] || "notebook")}</span>${title}</h1>${side}</div>`

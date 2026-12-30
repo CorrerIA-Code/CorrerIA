@@ -293,14 +293,12 @@ export const chatStyles = `
   .chat-title .i { width: 32px; height: 32px; padding: 7px; border-radius: 9px; background: var(--rv-accent-soft); color: var(--rv-accent-ink, var(--rv-accent)); }
   .chat-head .text-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   @media (max-width: 340px) { .chat-new span { display: none; } }
-  .chat-head .text-btn .i { width: 16px; height: 16px; }
   .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 2px; overscroll-behavior: contain; }
   /* as perguntas prontas no meio da largura, uma por linha, como no CorrerIA (igual em todos os apps) */
   .chat-empty { margin: auto 0 0; color: var(--rv-muted); font-size: 15px; line-height: 1.45; text-align: center; }
   .chat-empty p { margin: 0 0 12px; }
   .chat-ex { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .chat-ex .pick { font-size: 14px; padding: 8px 12px; min-height: 0; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; text-align: left; }
-  .chat-ex .pick .i { width: 16px; height: 16px; flex: none; color: var(--rv-accent-ink, var(--rv-accent)); }
+  .chat-ex .pick { min-height: 50px; padding: 6px 14px; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; text-align: left; }
   .chat-msg { display: flex; flex-direction: column; gap: 6px; max-width: 88%; }
   .chat-msg.me { align-self: flex-end; align-items: flex-end; }
   .chat-msg.ai-mark { align-self: flex-start; }
@@ -322,7 +320,7 @@ export const chatStyles = `
   .chat-act-tx small { font-weight: 400; font-size: 13px; color: var(--rv-muted); }
   .chat-act-ok { font-size: 13px; font-weight: 600; color: var(--rv-muted); padding: 0 8px; }
   .chat-act .btn.sm { min-height: 36px; padding: 0 14px; gap: 6px; }
-  .chat-act .btn.sm .i, .chat-all .i { width: 16px; height: 16px; }
+  .chat-act .btn.sm .i, .chat-all .i { width: 17px; height: 17px; }
   .chat-all { justify-self: start; }
   .chat-error { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--rv-late); }
   .chat-error .i { width: 18px; height: 18px; flex: none; }
@@ -358,7 +356,6 @@ export const chatStyles = `
   .chat-attached .i { width: 15px; height: 15px; flex: none; }
   .chat-quick { max-height: 42vh; overflow-y: auto; padding: 10px 2px; border-top: 1px solid var(--rv-line); text-align: center; }
   .chat-ed-open { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
-  .chat-ed-open .i { width: 16px; height: 16px; }
   .chat-ed { display: grid; gap: 8px; color: var(--rv-text); text-align: left; }
   .chat-ed-h { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
   .chat-ed-h .i { width: 18px; height: 18px; color: var(--rv-accent-ink, var(--rv-accent)); }
@@ -383,5 +380,5 @@ export const chatStyles = `
   .chat-ed-new input:focus { outline: none; border-color: var(--rv-accent); }
   .chat-ed-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .chat-ed .btn.sm { min-height: 44px; justify-content: center; gap: 6px; }
-  .chat-ed .btn.sm .i { width: 16px; height: 16px; }
+  .chat-ed .btn.sm .i { width: 17px; height: 17px; }
 `;

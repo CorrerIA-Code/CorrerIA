@@ -190,6 +190,9 @@ export const cardsStyles = css`
     gap: 12px;
     margin: 0 0 10px;
   }
+  :is(.page, .about, .chart-page) > .fold-all-line {
+    margin: -10px 0 8px;
+  }
   .fold-all-line::before {
     content: "";
     flex: 1;

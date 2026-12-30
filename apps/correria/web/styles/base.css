@@ -51,7 +51,7 @@
 .header-bts .bt-icon.bt-add { background: var(--new, #c83c0a); color: #fff; }
 .header-bts .bt-icon.bt-add:active { background: color-mix(in srgb, var(--new, #c83c0a) 85%, #000); }
 /* O botão com o nome ao lado do ícone (a Tela cheia, no computador), como o Conversar e o Falar dos outros apps */
-.header-bts .bt-icon.bt-name { width: auto; padding: 0 16px 0 12px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;
+.header-bts .bt-icon.bt-name { width: auto; padding: 0 16px 0 12px; border-radius: var(--r-ctl); display: inline-flex; align-items: center; gap: 8px;
   font: 600 14px/1 var(--font); white-space: nowrap; }
 body[data-screen="conversa"] .header { margin-bottom: 18px; }
 /* Na Conversa, o cabeçalho fica sempre no alto ao rolar as mensagens (fora da Tela cheia, que já o prende) */

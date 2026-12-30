@@ -1,5 +1,9 @@
 # Mudanças
 
+## 2.211.4
+
+- **Medidas acertadas**: a etiqueta comprida de uma tarefa cresce até caber.
+
 ## 2.211.3
 
 - **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.

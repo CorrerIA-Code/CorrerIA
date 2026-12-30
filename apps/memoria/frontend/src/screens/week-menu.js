@@ -118,7 +118,7 @@ export const MealPlanMixin = (Base) =>
         <p class="sheet-note top">O que foi em cada dia vai para o mesmo dia da semana. O dia que já tem algo escolhido fica como está.</p>
         <div class="meal-plan-days">
           ${pastWeeks(this._data, b, this._today()).map(
-            (w) => html`<button class="menu-row op-tip" ?disabled=${this._form.busy} @click=${() => this._repeatWeek(b, w)}><span class="op-txt"><b>${w.rotulo}</b><small>${w.nomes.join(" · ")}</small></span></button>`,
+            (w) => html`<button class="menu-row op-tip" ?disabled=${this._form.busy} @click=${() => this._repeatWeek(b, w)}><span class="op-txt"><b>${w.rotulo}</b><small>${w.nomes.join(" · ")}</small></span>${icon("plus", "arrow")}</button>`,
           )}
         </div>
       `;
@@ -214,6 +214,7 @@ export const mealPlanStyles = `
   .meal-plan-today b { font-weight: 600; }
   .meal-plan-lines { display: grid; gap: 8px; margin-bottom: 12px; }
   .meal-plan-lines > .meal-plan-today { margin: 0; }
+  .meal-plan-days > .menu-row { padding-inline: 0; }
   .meal-plan-days > .menu-row + .menu-row { border-top: 1px solid var(--rv-line); }
   .meal-plan-days .op-txt { flex: 1; min-width: 0; }
   .meal-plan-days .op-txt > small { overflow-wrap: anywhere; }

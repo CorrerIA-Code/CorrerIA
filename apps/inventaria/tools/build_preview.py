@@ -67,7 +67,9 @@ body = body.replace('<div class="app">', '<div class="pv-note" role="note">Prév
 theme = re.search(r"<script>try\{.*?</script>", html).group(0)
 opening = re.search(r"<style data-opening>.*?</div>", html, re.S).group(0)  # a logo da abertura, como na página do app
 
-page = f"""<meta charset="utf-8">
+page = f"""<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
 <title>Prévia do InventarIA</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">

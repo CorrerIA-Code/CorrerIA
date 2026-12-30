@@ -116,7 +116,7 @@ ul.zips b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .dot[data-age] { box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); }
 .line-heading { display: flex; align-items: center; gap: 8px; }
 .line-heading .heading { flex: 1; }
-.plus-one { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 600 14px/1 var(--font); }
+.plus-one { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 12px; border-radius: var(--r-ctl); background: var(--accent-soft); color: var(--accent-text); font: 600 14px/1 var(--font); }
 .plus-one:active { transform: scale(.96); }
 /* A situação de agora na linha de Mídias (o toque abre as outras): no celular, só o ícone */
 .status-tap { min-width: 50px; justify-content: center; border: 1.5px solid var(--line-2); background: none; color: var(--text-2); }

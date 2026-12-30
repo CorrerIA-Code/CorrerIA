@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.264.15
+
+- **Medidas acertadas** no Sobre, nas opções e no **Fechar tudo** da busca.
+
 ## 1.264.14
 
 - **Por dentro**: o visual e os ícones que se repetiam nos módulos têm um código só. Nada muda na tela nem no que está guardado.

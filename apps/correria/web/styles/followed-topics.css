@@ -1,7 +1,9 @@
 /* Os assuntos acompanhados: cada novidade com o link, a frase e os dois botões, e os sites de preferência na janela. */
 .tp-news > a { flex-basis: 100%; display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-size: 15px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .tp-news > small { flex-basis: 100%; }
-.tp-taste { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.tp-taste { flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0 4px; }
+.tp-taste .btn { min-width: 0; padding-inline: 10px; }
+@media (min-width: 1000px) { .tp-taste { grid-template-columns: repeat(2, minmax(0, 280px)); } }
 .tp-taste .btn.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 .tp-taste .btn.on > .ic-s { color: inherit; }
 .trk-hist .trk-hist:not([open]) > summary > .ic-s:first-child { transform: none; }  /* fechada dentro de uma aberta */

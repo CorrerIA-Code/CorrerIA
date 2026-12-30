@@ -240,18 +240,6 @@ export const importStyles = css`
   .brand span {
     color: var(--rv-accent-ink);
   }
-  .cam-done {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    justify-self: end;
-    padding: 12px 16px;
-    border-radius: var(--rv-r-ctl);
-    background: var(--rv-accent);
-    color: var(--rv-on-accent);
-    font-weight: 600;
-    font-size: 15px;
-  }
   /* the Mais fotos and the Digitalizar mais of Ler com IA. Era .more-row, o nome das linhas do Mais, e esta regra (que vinha depois) passava por
      cima delas: a margem de -6 px em cima e 18 px embaixo deixava o conteúdo no alto */
   .more-photos {
